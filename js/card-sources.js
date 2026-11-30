@@ -1,6 +1,6 @@
 /* v95.10 · F3 · ways to get new cards after the intro (cards go into the collection s.village.cardPool through StarterKit.unlock).
    1. Card shop at the market ("ร้านการ์ด" at the buy/sell counter): 4 offers a day from the cards the hero does not own yet, priced by tier.
-   2. Boss drops on the world map: beating a destination's boss gives one card the hero does not own (rare tier first).
+   2. Boss lairs on the world map: beating a destination's boss lets you search its lair — one card someone carried in and lost there (Canon A §6: monsters never make or drop cards), rare tier first.
    3. Trainers in the village: Sigrid (inn), Sister Orla (temple) and Olwen (inn) teach the cards of their own line for gold —
       a "📖 เรียนท่า" button in their talk box (js/interior.js asks CardSources.teaches(id) / CardSources.teach(id)).
    Old saves without a collection already use every card, so the shop says so and sells nothing. */
@@ -70,10 +70,10 @@
     if (legacy()) { try { root.CardForge?.reward('boss') } catch (e) { } return Promise.resolve(null) }
     const pick = ['rare', 'uncommon', 'common'].map(t => TIER[t].cards.filter(k => !owned(k))).find(l => l.length);
     const bonus = () => { try { return root.CardForge?.reward('boss') } catch (e) { return null } };   /* v98.955 · shards + a chip from every boss */
-    if (!pick) { const dup = TIER.rare.cards.filter(k => k.startsWith('c:')), k = dup[Math.floor(Math.random() * dup.length)], c = parse(k); try { root.CardForge?.giveCopy(c.id, 1); toast('ได้ใบซ้ำ ' + esc(nameOf(k)) + ' จากบอส · รวมเป็นดาวได้', 'good') } catch (e) { } bonus(); doSave(); return Promise.resolve(null) }
+    if (!pick) { const dup = TIER.rare.cards.filter(k => k.startsWith('c:')), k = dup[Math.floor(Math.random() * dup.length)], c = parse(k); try { root.CardForge?.giveCopy(c.id, 1); toast('พบใบซ้ำ ' + esc(nameOf(k)) + ' ในรังบอส · รวมเป็นดาวได้', 'good') } catch (e) { } bonus(); doSave(); return Promise.resolve(null) }
     const k = pick[Math.floor(Math.random() * pick.length)], c = parse(k);
     bonus();
-    return Promise.resolve(root.StarterKit?.unlock?.([{ group: c.group, id: c.id, n: 1 }], { kicker: 'ของจากบอส', title: nameOf(k), text: (bossName ? bossName + ' ทิ้งไว้ · ' : '') + 'เพิ่มเข้าคอลเลกชันแล้ว' })).then(() => k);
+    return Promise.resolve(root.StarterKit?.unlock?.([{ group: c.group, id: c.id, n: 1 }], { kicker: 'พบในรังบอส', title: nameOf(k), text: (bossName ? 'พบในรังของ' + bossName + ' · ' : '') + 'การ์ดที่มีคนเคยพกเข้ามาแล้วทำหล่นไว้ (สัตว์ไม่ได้สร้างการ์ด) · เพิ่มเข้าคอลเลกชันแล้ว' })).then(() => k);
   }
 
   /* ---------- 3 · trainers ---------- */
