@@ -1015,6 +1015,7 @@
     if (enhanced) { const tier = BattleVFX.impactTier(o); fx('impactCore', u, o.from, { tier, duration: BattleVFX.impactSpec(tier).duration, reducedMotion: !CINE }) }
     if (kind === 'fire' && offensive) smokeUp(u, 750);   /* v98.635 · fire hit → smoke wisps */
     u.flashUntil = now() + (big ? 190 : 120);
+    if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
     glows.push({ u: u.vu, v: u.vv, col, r: UNIT * (enhanced ? .65 : big ? 1.8 : 1.2), t0: now(), dur: big ? 620 : 420 });
     if (o.sound !== false) hitSound(kind, { big, crit: o.crit, kill: o.kill });
     if (kind === 'heal' || kind === 'shield' && !o.from) return;
@@ -2014,6 +2015,17 @@
   function footRing(g, unit, foe, t) { if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * FP, t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * FP, t) }
   /* v98.360 · draw(g, t, mode): the village page calls it twice per frame — 'ground' BEFORE its buildings/props are drawn (the grid, its colours and the markers lie on the ground, so every object stands over them
      and the grid shows through only where the picture is transparent) and 'rest' after (units, effects, HUD overlays). battle-field.html calls it once with no mode (it clips the ground overlays itself, FieldOcc). */
+  /* v98.1209 · ELEMENT TINT — a unit hit by fire / water-ice / lightning is dyed for a moment: fire red, water icy blue, lightning white. The unit is drawn again on a side canvas, turned into a flat silhouette of the tint colour, and laid over the unit
+     with the 'color' blend (hue + saturation of the dye, the unit's own light and dark kept — folds, face, gear stay readable) · lightning brightens with 'screen' and flickers. Cheap: only a box around that unit, only while the tint lasts. */
+  const TINT = { fire: { c: '#ff2a10', mode: 'color', a: .92, add: '#ff5a1e', addA: .2, dur: 720 }, ice: { c: '#43bdff', mode: 'color', a: .9, add: '#c4f0ff', addA: .32, dur: 820 }, lightning: { c: '#ffffff', mode: 'screen', a: .78, add: null, addA: 0, dur: 520, flicker: true } };
+  TINT.water = TINT.ice;
+  let tintCv = null;
+  function tintK(u, t) {
+    const k = u.tint; if (!k) return 0; const d = TINT[k.k], el = t - k.t0; if (el < 0) return 0; if (el >= d.dur) { u.tint = null; return 0 }
+    let a = Math.min(1, el / 70) * (1 - (el / d.dur) ** 2);
+    if (d.flicker && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) a *= .72 + .28 * Math.abs(Math.sin(el * .045));
+    return a;
+  }
   function draw(g, t0, mode) {
     if (!ready || typeof locations === 'undefined' || !locations.length) return;
     const t = now();
@@ -2073,6 +2085,22 @@
     window.__fieldOrder = order;   /* v98.284 · read by tools/check-field-occlusion.cjs */
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
+    const tintPass = (u, t, o, fnDraw) => {   /* g is draw()'s own binding, so drawUnit(u) paints wherever g points */
+      const k = tintK(u, t); if (k <= .02) return; const d = TINT[u.tint.k], m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return;
+      const q = project(u.vu, u.vv), big = u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1, cw = g.canvas.width, ch = g.canvas.height;
+      const bx = Math.max(0, Math.floor(m.a * (q.x + o.x - UNIT * 1.5 * big) + m.e)), by = Math.max(0, Math.floor(m.d * (q.y + o.y - UNIT * 3.1 * big) + m.f));
+      const bw = Math.min(cw, Math.ceil(m.a * (q.x + o.x + UNIT * 1.5 * big) + m.e)) - bx, bh = Math.min(ch, Math.ceil(m.d * (q.y + o.y + UNIT * .7 * big) + m.f)) - by; if (bw < 4 || bh < 4) return;
+      if (!tintCv) tintCv = document.createElement('canvas'); if (tintCv.width < cw || tintCv.height < ch) { tintCv.width = cw; tintCv.height = ch }
+      const og = tintCv.getContext('2d'), main = g;
+      og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.clearRect(bx, by, bw, bh);
+      og.save(); og.beginPath(); og.rect(bx, by, bw, bh); og.clip(); og.setTransform(m); og.translate(o.x, o.y);
+      g = og; try { fnDraw(u) } finally { g = main }
+      og.restore(); og.save(); og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = d.c; og.fillRect(bx, by, bw, bh); og.restore();
+      main.save(); main.setTransform(1, 0, 0, 1, 0, 0);
+      main.globalCompositeOperation = d.mode; main.globalAlpha = Math.min(1, k * d.a); main.drawImage(tintCv, bx, by, bw, bh, bx, by, bw, bh);
+      if (d.add) { main.globalCompositeOperation = 'screen'; main.globalAlpha = k * d.addA; main.drawImage(tintCv, bx, by, bw, bh, bx, by, bw, bh) }
+      main.restore();
+    };
     const drawUnit = u => { const ld = u.dir, rdy = isReady(u), lp = u.pose, fsh = frontShown(u); if (rdy) { u.pose = 'windup'; u._rdy = true } if (fsh) { let sd = window.viewDir ? viewDir(u.frontDir) : u.frontDir; if (sd === 'NE') sd = 'SE'; else if (sd === 'NW') sd = 'SW';
         /* v98.1121 · the opening pose faces the ENEMY on screen: SW when the nearest opponent stands to the left of this unit on the screen, SE when to the right (only these two, never the backs) */
         try { const opp = FB.opponents(st, u).filter(o => o.hp > 0).sort((a, b) => FB.dist(u, a) - FB.dist(u, b))[0]; if (opp) { const dx = project(opp.vu, opp.vv).x - project(u.vu, u.vv).x; if (Math.abs(dx) > 2) sd = dx < 0 ? 'SW' : 'SE' } } catch (e) { }
@@ -2088,7 +2116,7 @@
       const u = it.unit, o = kbOff(u, t); g.save(); g.translate(o.x, o.y);
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
-      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore();
+      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit);
     }
     smokeDraw(g, t);
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
@@ -2251,6 +2279,6 @@
     return o;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
-  window.TownBattle = { units: () => st?.units, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
+  window.TownBattle = { units: () => st?.units, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
     act: { undo: undoWalk, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();
