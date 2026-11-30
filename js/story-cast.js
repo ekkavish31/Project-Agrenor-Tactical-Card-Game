@@ -161,6 +161,7 @@
     return out;
   }
 
+  const mayaHeld = g => { const b = g.village?.bag || {}, ids = Object.values(root.ADVENTURE_DATA?.MAYA_OF || {}); return ids.filter(id => num(b[id]) > 0) };
   /* ---------- สถานที่/ปุ่มใหม่ของเมือง ---------- */
   const SPOTS = {
     /* กระดานข่าวสงคราม (N7): ทุกเมืองเมื่อสงครามเริ่มส่งเสียง · อ่านจาก MainStory.signs */
@@ -172,6 +173,8 @@
     dragon: { label: '🔥 ปากปล่องใต้ · ถิ่นมังกรดำ (บอสเสริม)', towns: ['vinehollow', 'haven'], when: g => !!MS()?.flag(g, 'dragonNamed') && at(g, 'mine') && !MS()?.flag(g, 'dragonFate') },
     /* v98.1242 · เสียงในปลอกคอ (ทุกเมือง · วันละครั้ง) → หมุด release: คุยกับเซอร์เรียนและตัดสินใจเรื่องปลอกคอ (js/endings.js collar*) */
     collar: { label: '🦊 นั่งฟังปลอกคอของ Mip', towns: null, when: g => at(g, 'wake') && !!root.Endings?.collarHeld(g) && !root.Endings?.collarDecisionReady(g), daily: true },
+    /* v98.1243 · ป้อน ❖ ให้ Mip (Canon D · TODO §47 H7 · m4/m4c): ทีละชิ้น · Mip ดำขึ้น · เตือนก่อนถึงเพดาน · ก่อนหมุด release ป้อนต่อไม่ได้เมื่อใกล้เพดาน (ไม่ข้ามการเปิดเผย S2) · หลัง release ป้อนเกิน = ยืนยันสองครั้งแล้วปลอกคอแตกเอง */
+    feed: { label: '❖ ป้อนชิ้นส่วนให้ Mip', towns: null, when: g => !!root.Endings?.collarHeld(g) && mayaHeld(g).length > 0 },
     collarTalk: { label: '⛓ คุยกับเสียงในปลอกคอ', towns: null, when: g => !!root.Endings?.collarDecisionReady(g) },
     finale: { label: '⚑ ลงชั้นล่าง · จุดตัดสินใจสุดท้าย', towns: ['deepcairn'], when: g => !!root.Endings?.ready(g) },
     pit: { label: '⛏ ปากเหมืองชั้นล่าง', towns: ['deepcairn'], when: g => war(g) >= 3, daily: true },
@@ -235,6 +238,21 @@
     }
     if (k === 'collar') { const r = root.Endings?.collarListen(g); if (r && r.heard === 1) try { T()?.log(g, 'mage.voice') } catch (e) { } return { lines: r ? r.lines : [] } }
     if (k === 'collarTalk') return { lines: [], panel: 'collar' };
+    if (k === 'feed') {
+      const m = M.mip(g), dark = num(m.dark), id = mayaHeld(g)[0]; if (!id) return { lines: ['ไม่มีชิ้นส่วน ❖ ติดตัว'] };
+      if (dark >= 90 && !M.atLeast(g, 'release')) return { lines: ['ปลอกคอของ Mip ร้อนจนแตะไม่ได้ Mip ส่ายหัวไม่ยอมกินอีก — ตอนนี้ป้อนต่อไม่ได้'] };
+      if (dark >= 90) {
+        if (!M.flag(g, 'feedWarned')) { M.set(g, 'feedWarned', true); return { lines: ['⚠ ปลอกคอสั่นแรงตอนคุณยื่นชิ้นส่วนให้ เสียงในปลอกคอพูดเร็ว "พอเถอะ… ถ้าอีกชิ้น ข้าคุมไม่อยู่" — ถ้าป้อนอีกครั้ง ปลอกคอจะแตกเองและ Mip จะหนีไป (การชำระ Mip จะยากขึ้น)'] } }
+        const r = M.feed(g, id); root.Endings?.releaseCollar(g, 'wait'); try { T()?.log(g, 'mip.fed') } catch (e) { }
+        return { lines: ['ปลอกคอร้าวเสียงดังตอน Mip กลืนชิ้นสุดท้าย แล้วแตกออก — Mip ส่งเสียงที่ไม่ใช่ของมันและวิ่งหายไปทางดีปแคร์น', 'แสงฟ้าจาง ๆ ลอยค้างข้างไหล่คุณ "ข้าจะตามไปถึงที่ที่มันไป"'] };
+      }
+      const r = M.feed(g, id); if (!r) return { lines: [] };
+      const name = (root.ADVENTURE_DATA?.GOODS?.[id]?.name) || 'ชิ้นส่วน';
+      const out = ['🦊 Mip กินชิ้นส่วน ' + name + (r.fresh ? ' · มันจำรูปร่างของสัตว์ตัวนั้นได้แล้ว' : ' · ขนของมันดำขึ้นเล็กน้อย')];
+      if (r.dark >= 90) out.push('⚠ ปลอกคอร้อนจัด — ชิ้นต่อไปอาจเป็นชิ้นสุดท้ายที่มันรับไหว');
+      else if (r.dark >= 60 && dark < 60) out.push('⚠ ขนของ Mip ดำลงจนเห็นชัด — ถ้าป้อนต่อ การพาตัวตนเดิมของมันกลับมาภายหลังจะยากขึ้น');
+      return { lines: out };
+    }
     if (k === 'finale') return { lines: [], panel: 'finale' };
     if (k === 'dragon') return { lines: [], panel: 'dragon' };
     if (k === 'epilogue') return { lines: root.Endings?.afterLines(g, town) || [] };
