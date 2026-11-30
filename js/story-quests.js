@@ -491,6 +491,7 @@ const walkFrame=()=>{try{const V=root.VillageTown,f=/^place:/.test(scene())?V.ma
 const heroXY=()=>{try{return walkFrame()?.ResumeHook?.get?.()||null}catch(e){return null}};
 let walkTipEl=null;
 function walkTips(){const v=V();if(!v||(v.story||{}).walkTipSeen)return;v.story.walkTipSeen=true;doSave();
+ return;/* v98.1233 · ONE tips window only: the walking lesson card (js/tips.js, right edge) already lists everything this dark card repeated */
  const fine=!!(root.matchMedia&&matchMedia('(pointer:fine)').matches);
  const rows=[fine&&['⇧','กด Shift ค้างไว้ → เคอร์เซอร์เป็นรอยเท้า คลิกพื้นตรงไหนก็เดินไปตรงนั้นอย่างเดียว (ไม่คุย ไม่เข้าสถานที่ ไม่หยิบของ)'],['E','กด E หรือ Space = ทำสิ่งตรงหน้า (คุย เข้าอาคาร เก็บของ) · กดค้างครึ่งวินาทีเปิดวงกลมตัวเลือก'],['🖱','ลากพื้นเพื่อเลื่อนกล้อง · หมุนล้อเมาส์เพื่อซูม'],['Esc','กด Esc เปิดเมนู (สมุดผนึก สำรับ ตัวละคร บันทึกเกม)']].filter(Boolean);
  if(!document.getElementById('walkTipCss')){const c=document.createElement('style');c.id='walkTipCss';c.textContent=`#walkTip{position:fixed;right:14px;bottom:14px;z-index:1500;width:min(380px,calc(100vw - 28px));padding:12px 14px 12px;border-radius:12px;background:#14231ff4;border:1px solid #b9c48a88;box-shadow:0 10px 28px #000b;color:#f5e6c4;font:13px/1.5 VillageThai,AgThai,system-ui,sans-serif}

@@ -8,8 +8,8 @@
 import re, os, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 PAGES = ['index.html', 'village-town.html', 'village-place.html', 'place-interior.html', 'world-map.html', 'battle-field.html']
-IMG = re.compile(r'assets/[A-Za-z0-9_\-./]+?\.(?:webp|png|jpe?g|gif|svg)')
-UI = re.compile(r'^assets/(?:ui/|icons/|v03/(?:hud|ivory)|cards/frame|cards/frames/)')
+IMG = re.compile(r'assets/[A-Za-z0-9_\-./@]+?\.(?:webp|png|jpe?g|gif|svg)')
+UI = re.compile(r'^assets/(?:ui/|icons/|v03/(?:hud|ivory)|cards/frame|cards/frames/|cursor)')
 SKIP_JS = {'asset-manifest.js', 'game-settings.js', 'card-design.js', 'cards-data.js', 'placeable-art.js', 'village-layout-v67.js', 'ui-preload-list.js'}   # data tables: every picture of the game, not interface
 SKIP_UI = re.compile(r'^assets/ui/(?:_|mockups?/)|/legacy/|-old\.')
 def read(p):
