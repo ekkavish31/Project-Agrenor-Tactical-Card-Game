@@ -126,4 +126,30 @@ def water():
     rip = lp(noise(int(1.8 * SR)), 1200) * env_ad(int(1.8 * SR), .05, .6, 2) * (1 + .5 * np.sin(2 * np.pi * 9 * t_of(1.8))); put(out, rip, 1.4, .25)
     out = room(out, .28, 1.5); finish(out, 'water')
 
-lightning(); ice(); water()
+# ------------------------------------------------------------ WIND  (charge .18-.90 · release · blade flight .90-1.20 · cuts at 1.20 · leaves · gust · life 4.0 s)
+def wind():
+    L = 4.0; n = int(L * SR); out = np.zeros(n)
+    tc = t_of(.74); k = tc / .74
+    howl = sweep_noise(len(tc), 260, 1900, .22) * (1 + .4 * np.sin(2 * np.pi * (3 + 9 * k) * tc)) * (.15 + .85 * k ** 1.3)
+    low = lp(noise(len(tc)), 500) * (.3 + .7 * k) * (1 + .3 * np.sin(2 * np.pi * 2.2 * tc))
+    put(out, (howl * 1.6 + low * .6) * np.minimum(1, tc / .1), .18, .6)
+    for _ in range(34):   # leaves rustling in the vortex
+        at = .25 + rng.random() * .6; c = hp(noise(int(.05 * SR)), 3500) * env_ad(int(.05 * SR), .002, .015, 3); put(out, c, at, .22 * (.3 + at))
+    put(out, sweep_noise(int(.22 * SR), 5000, 900, .4) * env_ad(int(.22 * SR), .004, .07, 3), .88, .8)   # release
+    nb = int(.32 * SR); tb = t_of(.32); f = 2400 + 1300 * np.sin(tb / .32 * np.pi)   # the blade's whistle: narrow band, pitch rises as it nears
+    whistle = band(noise(nb), 1900, 2300, 3) * 4 + sweep_noise(nb, 1800, 4200, .08) * 2.2
+    put(out, whistle * np.sin(np.linspace(0, np.pi, nb)) ** 1.1, .9, .6)
+    # HIT: two quick cuts (fast downward sweeps), an air burst and its pressure
+    def cut(at, g):
+        nn = int(.16 * SR); c = sweep_noise(nn, 9000, 1100, .35) * env_ad(nn, .002, .045, 3); put(out, c, at, g)
+        put(out, hp(noise(int(.05 * SR)), 3000) * env_ad(int(.05 * SR), .0004, .012, 3), at, .5 * g)
+    cut(1.19, 1.0); cut(1.285, .85)
+    th = t_of(.5); put(out, np.sin(2 * np.pi * (60 + 80 * np.exp(-th * 22)) * th) * np.exp(-th * 7.5), 1.2, .75)
+    put(out, band(noise(int(.8 * SR)), 250, 3500) * env_ad(int(.8 * SR), .01, .25, 2.5), 1.2, .8)
+    for _ in range(48):   # leaves blown away: dry ticks that spread and fade
+        at = 1.25 + rng.random() ** 1.1 * 1.2; c = hp(noise(int(.04 * SR)), 2800) * env_ad(int(.04 * SR), .002, .012, 3); put(out, c, at, .35 * rng.uniform(.3, 1) * (1.3 - (at - 1.25) / 1.2))
+    gust = sweep_noise(int(2.2 * SR), 700, 320, .3) * env_ad(int(2.2 * SR), .08, .9, 2) * (1 + .5 * np.sin(2 * np.pi * 3.4 * t_of(2.2)))
+    put(out, gust, 1.35, .7)
+    out = room(out, .25, 1.4); finish(out, 'wind')
+
+lightning(); ice(); water(); wind()
