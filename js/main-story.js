@@ -82,7 +82,7 @@
       if (is(g, 'signs') && lv >= 7) moved = advanceTo(g, 'wake') || moved;
       /* each gate = what the player did, OR a level fallback two steps higher — the story must never stall just because someone skipped the optional places (found by tools/sim-life.cjs: a low-curiosity life sat on "wake" for 280 days) */
       if (is(g, 'wake') && ((lv >= 9 && (mi >= 1 || ru >= 1)) || lv >= 11)) moved = advanceTo(g, 'release') || moved;
-      if (is(g, 'release') && ((lv >= 10 && mi >= 1) || lv >= 12)) moved = advanceTo(g, 'chase') || moved;
+      if (is(g, 'release') && ((lv >= 10 && (mi >= 1 || flag(g, 'mipRan'))) || lv >= 12)) moved = advanceTo(g, 'chase') || moved;   /* v98.1242 · + Mip ran off after an early collar release */
       if (is(g, 'chase') && ((lv >= 11 && flag(g, 'pitSeen')) || lv >= 13)) moved = advanceTo(g, 'mine') || moved;
       if (is(g, 'mine') && ((lv >= 12 && mi >= 2) || lv >= 14)) moved = advanceTo(g, 'climax') || moved }
     /* v98.477 · after the intro the little fox comes back on its own and follows the hero (no party slot · the player cannot steer it) */

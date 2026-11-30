@@ -40,4 +40,17 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   const res = E.run(g, {}, { release: 'free', side: 'third' }); ok(res.pages.length >= 8, 'ending pages include the epilogue'); ok(SC.services(g, 'deepcairn').some(s => s.key === 'st:epilogue') && SC.run(g, 'deepcairn', 'st:epilogue', {}, {}).lines.length === 1, 'after the ending: a button that describes the place now'); ok(!SC.services(at('mine'), 'deepcairn').some(s => s.key === 'st:epilogue'), 'not before the ending');
   ok(E.AFTER.deepcairn.third && ['deepcairn', 'thornwatch', 'northgate'].every(t => ['third', 'light', 'shadow', 'aldren'].every(e => E.AFTER[t][e])), 'every ending describes all three places');
   ok(E.DUNGEON.boss.foe === 'hunger' && E.DUNGEON.foes.includes('murk') && E.DUNGEON.kinds.length >= 5 && E.DUNGEON.intro.length >= 2, 'dungeon definition') }
+// v98.1242 · ปลอกคอช่วงกลางเกม (docs/lore/NORCHORTHAL-COLLAR-IMPACT-TH.md)
+{ const g = at('wake', { mipJoined: true }, 8); ok(SC.services(g, 'fernvale').some(s => s.key === 'st:collar'), 'collar listening spot from wake, any town');
+  let r = SC.run(g, 'fernvale', 'st:collar', {}, {}); ok(M.flag(g, 'serrienHeard') === 1 && !/เซอร์เรียน/.test(r.lines.join('')), 'first voice: no name (S1)');
+  SC.run(g, 'fernvale', 'st:collar', {}, {}); r = SC.run(g, 'fernvale', 'st:collar', {}, {}); ok(M.flag(g, 'serrienHeard') === 2, 'S1 cap: line 3 (the suppression) waits for release');
+  ok(!E.collarDecisionReady(g) && !SC.services(g, 'fernvale').some(s => s.key === 'st:collarTalk'), 'no decision before release');
+  M.advanceTo(g, 'release', { silent: true }); ok(E.collarDecisionReady(g) && SC.services(g, 'lakenhold').some(s => s.key === 'st:collarTalk'), 'decision opens at release after hearing the voice twice');
+  ok(E.collarRevealPages(g).some(p => /เซอร์เรียน/.test(p.text)) && E.collarRevealPages(g).some(p => /ไม่ได้คิดมันขึ้นจากความว่างเปล่า/.test(p.text)), 'S2 reveal: name + not the inventor of the first seal');
+  ok(E.releaseCollar(g, 'free') && M.flag(g, 'finaleRelease') === 'free' && M.mip(g).state === 'mad' && M.flag(g, 'mipRan'), 'early release: Mip turns and runs');
+  ok(!E.releaseCollar(g, 'trade') && M.flag(g, 'finaleRelease') === 'free', 'released ONCE only'); ok(T.has(g, 'mip.released'), 'chronicle → collarfree title');
+  ok(!SC.services(g, 'fernvale').some(s => /^st:collar/.test(s.key)), 'no collar buttons after release');
+  ok(!E.openingPages(at('climax', { finaleRelease: 'free', mipJoined: true })).some(p => p.who === 'mip'), 'mine mouth: Mip not sitting there after an early release');
+  g.village.character.level = 10; M.check(g); ok(M.is(g, 'chase'), 'Mip ran → chase opens at level 10'); }
+{ const g = at('release', { mipJoined: true }, 10); ok(!E.collarDecisionReady(g), 'non-feeder who never listened: no forced decision'); ok(!E.releaseCollar(g, 'bogus'), 'unknown release rejected'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
