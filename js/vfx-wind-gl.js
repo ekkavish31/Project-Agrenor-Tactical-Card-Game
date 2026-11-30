@@ -1,5 +1,5 @@
-/* v98.1216 · WIND GL — the wind attack in the same standard as Fireball I / Lightning / Ice (js/vfx-gl.js runtime, stage space = world / (cw/217)).
-   Charge: a vortex at the palm that TWISTS the picture behind it (rotated refraction), streaks of air spiralling in, leaves orbiting, gusts swirling on a seal on the ground, lens collapsing → release
+/* v98.1217 · WIND GL — the wind attack in the same standard as Fireball I / Lightning / Ice (js/vfx-gl.js runtime, stage space = world / (cw/217)).
+   Charge: a volumetric vortex (fbm air, spiral-warped) at the palm that TWISTS the picture behind it (rotated refraction), streaks of air spiralling in, leaves orbiting, gusts swirling on a seal on the ground, lens collapsing → release
    → the flight: a crescent of wind (pointed tips, white-green edge) with a refractive wake of curved streaks, leaves torn from the ground along the path
    → HIT: two crossing cuts swept across the target, a refractive air burst, radial speed lines, a dust ring over the floor, 26 leaves blown out and curling away, and a gust that keeps climbing the target in a helix before it fades.
    WindGL.draw(g, e, t01, p, a, cw) · TIMING = {life, hit} ms · opt-in look 'windGL' of 'wind' (VfxKit) · view in vfx-gl-preview.html */
@@ -58,13 +58,16 @@ vec4 leaf(vec2 p,vec2 c,float ang,float len,float seed){
  col+=vec3(.5,.7,.3)*exp(-pow(q.y/(w*.12+.3),2.))*.8;   // midrib
  return vec4(col,a);
 }
-// crescent blade: x forward, outer circle radius R, the inner circle (same radius) set back by thick
-vec4 crescent(vec2 q,float R,float thick){
+float cm=0.;
+// crescent blade: x forward, outer circle radius R, the inner circle (same radius) set back by thick. cm = signed distance to its surface (inside > 0)
+vec4 crescent(vec2 q,float R,float thick,float flow,float age){
  float dO=R-length(q-vec2(-R*.18,0.)),dI=length(q-vec2(-R*.18-thick,0.))-R;
- float m=min(dO,dI);if(m<-1.)return vec4(0.);
- float a=smoothstep(-.6,.6,m);
- float core=exp(-m/(thick*.35+.5));
- vec3 col=vec3(.45,1.0,.7)*(.7+.5*sat(m/(thick*.5)))+vec3(3.,3.6,3.)*core*core;
+ float m=min(dO,dI);cm=m;
+ if(m<-3.)return vec4(0.);
+ float a=smoothstep(-3.,6.,m);
+ float n=fbm(vec3(q.x*.07-age*flow,q.y*.18,age*1.2));
+ float rim=exp(-abs(m-1.5)/2.2);
+ vec3 col=mix(vec3(.14,.55,.38),vec3(.85,1.5,1.15),n)*(.8+.5*sat(m/(thick*.6)))+vec3(3.,3.6,3.)*rim;
  return vec4(col,a);
 }
 void main(){
@@ -91,12 +94,16 @@ void main(){
  }
  // ---- charge: a vortex at the palm that twists the air itself, streaks spiralling in, leaves orbiting, a swirl on the ground ----
  if(charge>.5){
-  vec2 d=px-caster;float r=length(d),R=(26.+ch*34.);
+  vec2 d=px-caster;float r=length(d),R=(36.+ch*48.);
   if(r<R*1.6&&r>.5){
    float twist=ch*2.6*exp(-r/(R*.55));   // the picture behind turns around the palm, more near the centre
    vec2 dd=rot(twist)*d;vec2 off=(dd-d)*vec2(1.,-1.)/u_size;
    bg=texture2D(u_bg,v_uv+off).rgb;
    float a=atan(d.y,d.x);
+   {float sp=a+log(r+2.)*2.6-t*8.;vec2 w=vec2(cos(sp),sin(sp))*(r*.045+.4);float n=fbm(vec3(w*2.4+vec2(r*.04,0.),t*.4));
+    float env=(1.-smoothstep(R*.45,R*1.7,r))*smoothstep(0.,R*.12,r)*ch*smoothstep(.18,.32,t);
+    float dens=smoothstep(.24,.62,n)*env;vec3 col=mix(vec3(.12,.50,.36),vec3(.9,1.6,1.25),smoothstep(.55,.9,n));
+    wc=mix(wc,col,dens*.62);wa=max(wa,dens*.62);}
    float arms=0.;
    for(int k=0;k<3;k++){float ph=a*(2.+float(k))+log(r+1.)*3.1-t*(9.+float(k)*3.)+float(k)*2.1;arms+=pow(.5+.5*sin(ph),14.)*(.5+.5*sin(ph*.37+float(k)));}
    sum+=vec3(.55,1.6,1.05)*arms*exp(-r/(R*.7))*smoothstep(0.,6.,r)*ch*smoothstep(.18,.32,t)*1.1;
@@ -105,8 +112,9 @@ void main(){
   for(int k=0;k<9;k++){
    float j=float(k),aa=j*.698+t*(3.+hash(j)*2.),rr=(22.+hash(j+3.)*42.)*(.4+ch*.8);
    vec2 c=caster+vec2(cos(aa)*rr,sin(aa)*rr*.72);
-   vec4 lf=leaf(px,c,aa+1.57+t*4.,5.+hash(j+5.)*6.,j);
+   vec4 lf=leaf(px,c,aa+1.57+t*4.,7.+hash(j+5.)*8.,j);
    float a=lf.a*smoothstep(.18,.34,t);wc=mix(wc,lf.rgb,a);wa=max(wa,a);
+   vec2 tg=vec2(-sin(aa),cos(aa)*.72)*18.;sum+=vec3(.5,1.3,.8)*exp(-pow(segment(px,c-tg,c),2.)/2.)*smoothstep(.18,.34,t)*.5;
   }
  }
  float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
@@ -141,21 +149,24 @@ void main(){
   vec2 rel=px-center;vec2 q=vec2(dot(rel,dir),dot(rel,nor));
   // the air behind the blade: refraction in bands that bend away from the path
   float behind=-q.x;
-  if(behind>-10.&&behind<300.&&abs(q.y)<70.){
-   float k=behind/300.;
-   float wob=sin(behind*.05-age*40.)*5.*k;
-   float band=exp(-pow((abs(q.y)-(18.+34.*k)-wob)/(5.+7.*k),2.))*(1.-k)*smoothstep(-10.,10.,behind);
-   vec2 off=nor*vec2(1.,-1.)*sign(q.y)*band*9./u_size;
-   bg=vec3(texture2D(u_bg,v_uv-off*1.2).r,texture2D(u_bg,v_uv-off).g,texture2D(u_bg,v_uv-off*.8).b);
+  if(behind>-10.&&behind<340.&&abs(q.y)<96.){
+   float k=behind/340.;
+   vec2 off=nor*vec2(1.,-1.)*sign(q.y)*exp(-pow((abs(q.y)-(20.+40.*k))/(9.+14.*k),2.))*(1.-k)*smoothstep(-10.,10.,behind)*13./u_size;
+   bg=vec3(texture2D(u_bg,v_uv-off*1.25).r,texture2D(u_bg,v_uv-off).g,texture2D(u_bg,v_uv-off*.8).b);
+   float n=fbm(vec3(behind*.04-age*14.,q.y*.075,age*.8));
+   float env=exp(-pow(q.y/(30.+80.*k),2.))*(1.-pow(k,1.3))*smoothstep(-10.,16.,behind);
+   float dens=smoothstep(.26,.62,n)*env;
+   wc=mix(wc,mix(vec3(.16,.52,.38),vec3(.8,1.4,1.1),n),dens*.7);wa=max(wa,dens*.7);
    for(int i=0;i<5;i++){
-    float j=float(i),yy=(j-2.)*15.*(.6+k*1.3)+sin(behind*.06-age*30.+j)*4.*k;
-    float streak=exp(-pow((q.y-yy)/(1.2+k*1.5),2.))*smoothstep(0.,20.,behind)*(1.-smoothstep(.3,1.,k))*step(.4,.5+.5*sin(behind*.11-age*55.+j*2.));
-    sum+=vec3(.7,1.8,1.2)*streak*.6;
+    float j=float(i),yy=(j-2.)*(13.+30.*k)+sin(behind*.05-age*28.+j*1.3)*(3.+9.*k);
+    float streak=exp(-pow((q.y-yy)/(1.3+k*2.),2.))*smoothstep(0.,24.,behind)*(1.-smoothstep(.25,1.,k))*(.4+.6*fbm(vec3(behind*.09-age*30.,j*3.,1.)));
+    sum+=vec3(.8,2.0,1.4)*streak*.75;
    }
   }
-  vec4 cr=crescent(q,48.,11.);
+  vec4 cr=crescent(q,88.,30.,26.,age);
   wc=mix(wc,cr.rgb,cr.a);wa=max(wa,cr.a);
-  vec2 hl=vec2(q.x/70.,q.y/55.);sum+=vec3(.25,.9,.55)*exp(-dot(hl,hl)*2.5)*.5;
+  if(cm<0.&&cm>-40.){float hn=fbm(vec3(q*.05,age*2.));sum+=vec3(.3,1.0,.65)*exp(cm/11.)*(.5+.8*hn)*.7;}   // a soft cloud of air around the blade
+  vec2 hl=vec2(q.x/110.,q.y/90.);sum+=vec3(.25,.9,.55)*exp(-dot(hl,hl)*2.3)*.45;
   for(int k=0;k<8;k++){   // leaves torn along the way
    float fi=float(k),u0=(fi+hash(fi))/8.,born=.90+(u_hit-.90)*u0,a=t-born,life=.55+hash(fi+9.)*.5;
    if(a<0.||a>life)continue;
@@ -177,9 +188,9 @@ void main(){
    float span=1.0,u=an/span;
    if(abs(u)<1.){
     float rev=smoothstep(-1.,-1.+2.*sweep,u)*step(-1.,u);
-    float th=(1.-abs(u))*(5.5*size+1.)+.8;
+    float th=(1.-abs(u))*(16.*size+1.)+1.5;
     float d=abs(rr-Rc);
-    float core=exp(-d*d/(th*th*.5))*rev,glow=exp(-d/(th*3.))*rev;
+    float tn=fbm(vec3(u*6.+j*4.,d*.12,el*3.));float core=exp(-d*d/(th*th*.5))*rev*(.65+.7*tn),glow=exp(-d/(th*3.5))*rev*(.6+.8*tn);
     float fade=exp(-max(0.,el-.10)*8.);
     sum+=(vec3(4.2,5.2,4.4)*core+vec3(.5,1.5,1.0)*glow)*fade*(1.-j*.15);
    }
@@ -190,6 +201,14 @@ void main(){
    vec2 deflect=vec2(normal.x,-normal.y)*pressure*30.*size/u_size;
    bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
    sum+=vec3(.6,1.5,1.1)*pressure*(.3+.7*pow(abs(dot(normal,vec2(.81,-.58))),3.))*.7;
+  }
+  // a vortex ring: air rolling outward, textured, bright on its lit edge
+  if(el<.7){
+   vec2 rv=(px-(target+vec2(0.,40.*size)))/vec2(1.,.8);float rr=length(rv),Rv=size*(60.+210.*(1.-exp(-el*7.)));
+   float an=atan(rv.y,rv.x);float rn=fbm(vec3(cos(an)*2.+rr*.02,sin(an)*2.,el*3.));
+   float ring=exp(-pow((rr-Rv)/(size*(26.+30.*el)),2.))*exp(-el*3.0);
+   float dens=ring*smoothstep(.2,.6,rn);
+   wc=mix(wc,mix(vec3(.2,.6,.45),vec3(.95,1.6,1.3),rn),dens*.6);wa=max(wa,dens*.6);
   }
   // radial speed lines
   if(el<.4&&length(tq)<260.*size){
@@ -205,7 +224,15 @@ void main(){
   // dust ring on the ground
   vec2 rq=(px-floorAt)/vec2(1.,.33);float rd=length(rq),Rr=size*(30.+230.*(1.-exp(-el*5.)));
   float dust=exp(-pow((rd-Rr)/(26.*size),2.))*exp(-el*2.3)*(.4+.6*fbm(vec3(rq*.04,el*1.5)));
-  bg=mix(bg,vec3(.62,.60,.52),dust*.5);
+  bg=mix(bg,vec3(.62,.60,.52),dust*.55);
+  if(el>.05&&el<2.2&&abs(px.x-target.x)<260.&&px.y>floorAt.y-110.&&px.y<floorAt.y+30.){
+   for(int k=0;k<12;k++){   // puffs of dust rolling out over the floor
+    float fi=float(k),a=el-.04-hash(fi+80.)*.2,life=1.1+hash(fi+81.)*.8;if(a<0.||a>life)continue;
+    float ang=fi*.5236+hash(fi+82.)*.4,sp=(70.+hash(fi+83.)*120.)*size;
+    vec2 c=floorAt+vec2(cos(ang)*sp*(1.-exp(-a*2.))/2.,sin(ang)*sp*.33*(1.-exp(-a*2.))/2.-a*(6.+hash(fi+84.)*14.));
+    vec2 qq=(px-c)/vec2(28.+a*30.,16.+a*16.);if(length(qq)<1.6){float n=fbm(vec3(qq*2.,fi*1.7-t*.3)),shape=1.-length(qq)+(n-.5)*.5;float o=smoothstep(-.1,.7,shape)*sin(a/life*3.14159)*.34;wc=mix(wc,mix(vec3(.5,.5,.42),vec3(.82,.84,.72),n),o);wa=max(wa,o);}
+   }
+  }
   // leaves and debris blown out and curling away
   for(int k=0;k<26;k++){
    float fi=float(k),a=el-hash(fi+4.)*.04,life=.9+hash(fi+31.)*1.1;
@@ -217,16 +244,19 @@ void main(){
    float fade=1.-smoothstep(.6,1.,a/life);
    wc=mix(wc,lf.rgb,lf.a*fade);wa=max(wa,lf.a*fade);
   }
-  // the lingering gust: a little helix of air climbing the target's body
-  if(el>.1&&el<2.4&&abs(px.x-target.x)<90.&&px.y>target.y-130.&&px.y<floorAt.y+20.){
-   float keep=smoothstep(.1,.4,el)*(1.-smoothstep(1.4,2.4,el));
-   for(int k=0;k<18;k++){
-    float j=float(k),u=fract(j/18.+el*.55),ph=j*1.7+el*9.+u*5.;
-    vec2 c=vec2(target.x+cos(ph)*(34.+16.*u)*size,floorAt.y-u*150.*size+sin(ph)*8.*size);
-    vec2 tg=vec2(-sin(ph),cos(ph)*.25)*16.*size;
-    float dl=segment(px,c,c+tg);
-    float vis=step(0.,sin(ph))*.55+.45;
-    sum+=vec3(.9,2.6,1.8)*exp(-dl*dl/(1.6*size))*sin(u*3.14159)*keep*vis*.9;
+  // the lingering gust: a volumetric spiral of air climbing the target, with bright filaments and leaves inside
+  if(el>.1&&el<2.5&&abs(px.x-target.x)<110.&&px.y>target.y-140.&&px.y<floorAt.y+20.){
+   float keep=smoothstep(.1,.4,el)*(1.-smoothstep(1.5,2.5,el));
+   float u=sat((floorAt.y-px.y)/(160.*size)),wd=(40.+70.*u)*size;
+   float x=px.x-target.x+sin(u*7.-el*8.)*12.*u*size;
+   float n=fbm(vec3(x*.045+cos(u*9.-el*10.)*.6,u*2.6-el*2.6,el*.4));
+   float dens=smoothstep(.28,.60,n)*exp(-pow(x/wd,2.))*smoothstep(0.,.08,u)*(1.-smoothstep(.75,1.,u))*keep;
+   wc=mix(wc,mix(vec3(.16,.55,.4),vec3(.9,1.55,1.2),smoothstep(.55,.9,n)),dens*.62);wa=max(wa,dens*.62);
+   for(int k=0;k<14;k++){
+    float j=float(k),uu=fract(j/14.+el*.5),ph=j*1.7+el*9.+uu*5.;
+    vec2 c=vec2(target.x+cos(ph)*(30.+22.*uu)*size,floorAt.y-uu*150.*size+sin(ph)*8.*size);
+    vec2 tg=vec2(-sin(ph),cos(ph)*.25)*22.*size;
+    sum+=vec3(1.0,2.8,2.0)*exp(-pow(segment(px,c,c+tg),2.)/(1.8*size))*sin(uu*3.14159)*keep*(step(0.,sin(ph))*.55+.45)*.8;
    }
   }
  }
