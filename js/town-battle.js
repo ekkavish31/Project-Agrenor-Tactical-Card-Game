@@ -106,7 +106,7 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/battle-hud-art.css');
-    const want = { 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
+    const want = { 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
@@ -335,7 +335,8 @@
     const fs = fillOf(stat, 0, 0, stat.naturalWidth, stat.naturalHeight), fa = fillOf(af0.image, af0.sx, af0.sy, af0.sw, af0.sh), k = fs > .1 && fa > .1 ? Math.max(.5, Math.min(1.6, fs / fa)) : 1;
     fillCache.set(kind, k); return k;
   }
-  function hitSound(fx, o = {}) { sfx(SFXK[fx] || 'sword', o.big ? .85 : .6); if (o.crit || o.kill) { sfx('critical', .8); sfx('hammer', .55) } else if (o.big) sfx('hammer', .35) }
+  const recMute = {};   /* v98.1241 · kind → game time until which its WebGL recording is playing (the catalog element sound stays quiet) */
+  function hitSound(fx, o = {}) { if (!((recMute[fx] || 0) > now())) sfx(SFXK[fx] || 'sword', o.big ? .85 : .6); if (o.crit || o.kill) { sfx('critical', .8); sfx('hammer', .55) } else if (o.big) sfx('hammer', .35) }
   function shake(px, ms) { if (!CINE || window.BattlePolish?.shake === false) return; kick.shake = Math.max(kick.shake, px); kick.shakeT = performance.now(); kick.shakeDur = ms }
   function roll(deg) { if (CINE) kick.roll += deg }
   /* game clock: freezes during hit stop so poses, clips and effects hold for a beat */
@@ -1518,7 +1519,8 @@
   }
   const kdraw = (g, name, col, x, y, w, rot, alpha) => { const c = kimg(name, col); if (!c || alpha <= 0) return; g.save(); g.globalAlpha = Math.min(1, alpha); g.translate(x, y); g.rotate(rot); g.drawImage(c.cv, -w / 2, -w / 2, w, w); g.restore() };
   function fx(kind, to, from, o = {}) {
-    const tm = !o.duration && from && from !== to && window.VfxKit?.timingOf?.(kind);   /* a look with its own timeline plays for tm.life; the fight waits only until the contact (tm.hit) */
+    const tm = !o.duration && (from && from !== to || kind === 'heal') && window.VfxKit?.timingOf?.(kind);   /* heal: also when the healer heals himself */
+    if (tm) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + tm.life }   /* a look with its own timeline plays for tm.life; the fight waits only until the contact (tm.hit) */
     const dur = o.duration || (tm ? tm.life : kind === 'heal' || kind === 'shield' ? 900 : 650), hitMs = tm ? tm.hit : dur;
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
@@ -1527,7 +1529,7 @@
     /* v98.332 · free CC0 light / slash sprites (Kenney Particle Pack, assets/fx/kenney) on top of the old effects: a sweep for melee, a flare + star + ring for elements */
     if (to && !o.noK) { const base = effects[effects.length - 1], col = KFX_BURST[kind];
       const visual = window.VfxKit?.choiceOf(kind);
-      if (visual === 'atlas' || visual === 'painted8' || visual === 'drawnImpact' || visual === 'drawnSequence' || visual === 'paintedLight' || visual === 'fireball' || visual === 'lightningGL' || visual === 'lightningCall' || visual === 'iceGL' || visual === 'iceRay' || visual === 'waterGL' || visual === 'waterLance' || visual === 'windGL' || SPECIAL_ART[kind]) return hitMs;
+      if (visual === 'atlas' || visual === 'painted8' || visual === 'drawnImpact' || visual === 'drawnSequence' || visual === 'paintedLight' || visual === 'fireball' || visual === 'lightningGL' || visual === 'lightningCall' || visual === 'iceGL' || visual === 'iceRay' || visual === 'waterGL' || visual === 'waterLance' || visual === 'windGL' || visual === 'earthGL' || visual === 'holyGL' || visual === 'darkGL' || visual === 'arcaneGL' || visual === 'healGL' || SPECIAL_ART[kind]) return hitMs;
       if (KFX_MELEE.has(kind)) effects.push({ ...base, kind: 'kslash', color: '#fff0c0', duration: 380 });
       else if (col) effects.push({ ...base, kind: 'kburst', color: col, duration: 560 }) }
     return hitMs;
@@ -1605,7 +1607,7 @@
       p, keepSource || e.kind === 'sigHeavyM' ? a : p, g, { w: UNIT });
   }
   let silFn = null, silCv = null;   /* set by draw() each frame · see the silhouette note there */
-  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL)$/;
+  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL)$/;
   function fxDraw(g, now) {
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of effects) {
@@ -2030,6 +2032,8 @@
      with the 'color' blend (hue + saturation of the dye, the unit's own light and dark kept — folds, face, gear stay readable) · lightning brightens with 'screen' and flickers. Cheap: only a box around that unit, only while the tint lasts. */
   const TINT = { fire: { c: '#ff2a10', mode: 'color', a: .92, add: '#ff5a1e', addA: .2, dur: 720 }, ice: { c: '#43bdff', mode: 'color', a: .9, add: '#c4f0ff', addA: .32, dur: 1700 }, lightning: { c: '#ffffff', mode: 'screen', a: .78, add: null, addA: 0, dur: 520, flicker: true } };
   TINT.water = TINT.ice;
+  /* v98.1241 · the new WebGL elements dye the target too */
+  Object.assign(TINT, { earth: { c: '#c08038', mode: 'color', a: .75, add: null, addA: 0, dur: 900 }, holy: { c: '#ffe08a', mode: 'screen', a: .6, add: null, addA: 0, dur: 900 }, dark: { c: '#7a3cff', mode: 'color', a: .85, add: '#2a0a40', addA: .0, dur: 1300 }, arcane: { c: '#c070ff', mode: 'color', a: .8, add: '#f0d0ff', addA: .2, dur: 900 }, wind: { c: '#9cffc8', mode: 'color', a: .6, add: '#e0fff0', addA: .25, dur: 700 } });
   let tintCv = null;
   function tintK(u, t) {
     const k = u.tint; if (!k) return 0; const d = TINT[k.k], el = t - k.t0; if (el < 0) return 0; if (el >= d.dur) { u.tint = null; return 0 }
