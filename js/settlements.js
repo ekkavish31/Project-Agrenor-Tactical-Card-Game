@@ -17,21 +17,21 @@
     fernvale: { name: 'หมู่บ้านเฟิร์นเวล', size: 'village', farmland: true, ruler: 'village', leader: 'ผู้ใหญ่บ้านโอเรน', land: 15, cheap: ['wood', 'herbs', 'food'], dear: ['salt', 'ore'],
       text: 'หมู่บ้านบ้านเกิดริมป่า มีโรงตีเหล็ก ตลาดเล็ก และสมาคมนักผจญภัย' },
     brookmere: { name: 'หมู่บ้านบรู๊คเมียร์', size: 'village', farmland: true, ruler: 'village', leader: 'ผู้ใหญ่บ้านแอนนา', land: 12, cheap: ['food', 'cloth'], dear: ['iron', 'potion'],
-      text: 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี' },
+      text: 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี และมีคนรับจ้างเกี่ยวข้าวให้หมู่บ้านใกล้เคียงเป็นฤดู' },
     haven: { name: 'ท่าเรือซอลต์เฮเวน', size: 'city', ruler: 'merchants', leader: 'สภาพ่อค้าแห่งท่าเรือ', land: 60, cheap: ['fish', 'salt', 'potion'], dear: ['wood', 'fur'],
-      text: 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า' },
+      text: 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า รอกยกของและเครื่องหมายคลังสินค้าติดทุกโกดัง' },
     northgate: { name: 'ด่านหินเหนือ', size: 'town', ruler: 'garrison', leader: 'แม่ทัพเฝ้าด่าน', land: 30, cheap: ['iron', 'ore', 'fur'], dear: ['food', 'herbs'],
-      text: 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทางแวะพักก่อนข้ามเขา' },
+      text: 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทาง พ่อค้า และผู้แสวงบุญแวะพักก่อนข้ามเขา' },
     /* v97.72 · the Kingdom of Aldren (docs/PROPOSAL-SETTLEMENTS.md): its royal capital on the lake, and four villages around the plain.
        Lakenhold is the "เมืองใหญ่" the villagers talk about — closed until the prologue is over (js/world-map.js). */
     lakenhold: { name: 'นครหลวงลาเคนฮอลด์', size: 'city', ruler: 'crown', leader: 'เจ้าเมืองผู้ปกครองแทนพระราชา', land: 80, cheap: ['dye', 'cloth', 'potion'], dear: ['food', 'wood', 'fur', 'crystal'],
       text: 'นครหลวงแห่งราชอาณาจักรอัลเดรน ริมทะเลสาบ กำแพงสูง สะพานหิน หอคอยเวท พิพิธภัณฑ์ และตลาดที่ใหญ่ที่สุดในที่ราบ', capital: true },
     willowshore: { name: 'หมู่บ้านวิลโลว์ชอร์', size: 'village', farmland: true, ruler: 'crown', leader: 'ผู้ใหญ่บ้านมาร์ติน', land: 12, cheap: ['fish', 'cloth', 'food'], dear: ['iron', 'wood'],
-      text: 'หมู่บ้านชาวประมงใต้ต้นหลิว เรือพายจอดเรียงริมทะเลสาบ มีเรือข้ามฟากไปนครหลวง' },
+      text: 'หมู่บ้านชาวประมงใต้ต้นหลิว เรือพายจอดเรียงริมทะเลสาบ มีเรือข้ามฟากไปนครหลวง เรือนพยาบาลของผู้ลี้ภัย และเรือจากอีกฝั่งของทะเลสาบแวะมาเป็นระยะ' },
     deepcairn: { name: 'หมู่บ้านดีปแคร์น', size: 'village', ruler: 'crown', leader: 'หัวหน้าคนงานเหมืองโบดิล', land: 10, cheap: ['ore', 'crystal', 'iron'], dear: ['food', 'herbs', 'wine'],
       text: 'หมู่บ้านคนงานเหมืองบนลานหิน เสียงค้อนดังทั้งวัน ปากเหมืองเรืองแสงจาง ๆ ตอนกลางคืน' },
     thornwatch: { name: 'ธอร์นวอตช์', size: 'village', ruler: 'guild', leader: 'ผู้ดูแลค่ายของสมาคม', land: 8, cheap: ['fur', 'herbs', 'wood'], dear: ['salt', 'potion', 'cloth'],
-      text: 'ค่ายรั้วไม้ที่ปากช่องเขาตะวันออก จุดพักสุดท้ายของนายพรานและนักสำรวจก่อนเข้าป่าใหญ่' },
+      text: 'ค่ายรั้วไม้ของสมาคมนักผจญภัยที่ปากช่องเขาตะวันออก จุดพักสุดท้ายของนายพรานและนักสำรวจก่อนเข้าป่าใหญ่ — สมาคมดูแลเฉพาะค่าย ไม่ได้เป็นเจ้าของป่า' },
     vinehollow: { name: 'หมู่บ้านไวน์ฮอลโลว์', size: 'village', farmland: true, ruler: 'temple', leader: 'นักบวชผู้ดูแลศาลเจ้า', land: 12, cheap: ['wine', 'food'], dear: ['fish', 'cloth'],
       text: 'หมู่บ้านไร่องุ่นบนดินแดงทางใต้ มีบ่อน้ำร้อนข้างศาลเจ้าเก่า ไอน้ำลอยขึ้นทุกเช้า' }
   };

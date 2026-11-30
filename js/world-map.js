@@ -587,9 +587,9 @@
 
   /* ---------- v94 · settlements: inn, shop, rumours and the travellers who are away from Fernvale today ---------- */
   const TOWN_TEXT = new Proxy({
-    brookmere: 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี',
-    haven: 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า',
-    northgate: 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทางแวะพักก่อนข้ามเขา'
+    brookmere: 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี และมีคนรับจ้างเกี่ยวข้าวให้หมู่บ้านใกล้เคียงเป็นฤดู',
+    haven: 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า รอกยกของและเครื่องหมายคลังสินค้าติดทุกโกดัง',
+    northgate: 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทาง พ่อค้า และผู้แสวงบุญแวะพักก่อนข้ามเขา'
   }, { get: (o, k) => o[k] || window.Settlements?.SETTLEMENTS?.[k]?.text || '' });   /* v97.72 · the new towns describe themselves in js/settlements.js */
   /* v97.84 · the village exit-gate pictures we already have, on the towns they suit */
   const TOWN_PIC = { deepcairn: 'mine', haven: 'coast', thornwatch: 'forest', northgate: 'frost' };
