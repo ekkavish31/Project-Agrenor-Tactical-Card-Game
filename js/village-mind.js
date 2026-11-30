@@ -202,10 +202,19 @@
         if (ws?.done) pool.push(...ws.def.after, ...ws.def.after);
         if (ws?.asked && !ws.done && rng() < .3) pool.push('ยังรอเรื่องที่ข้าขอไว้นะ — ' + ws.def.hint);
         if (n.flags.hurtUntil > now) pool.push('แผลจากงานคราวก่อนยังเจ็บอยู่เลย … แต่ไม่เป็นไรหรอก');
+        for (const l of warTalk()) pool.push(l);   /* v98.1245 · the war reaches village small talk (LN.WAR_TALK) */
         if (away(id, now)) pool = ['…'];
         out = { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
       }
       save(); return out;
+    }
+    /* v98.1245 · what the village says about the war right now (js/main-story.js war phase · read from the shared game save) */
+    function warTalk() {
+      try {
+        const W = [root, root.parent, root.top].filter(Boolean), MS = W.map(w => { try { return w.MainStory } catch (e) { return null } }).find(Boolean), g = W.map(w => { try { return w.WorldState?.game?.() || null } catch (e) { return null } }).find(Boolean);
+        if (!MS || !g || !LN.WAR_TALK) return []; if (MS.flag(g, 'ending')) return LN.WAR_TALK.after || [];
+        return LN.WAR_TALK[MS.war(g)] || [];
+      } catch (e) { return [] }
     }
     /* a short line said aloud in the room (does not use up news; still avoids repeats) */
     function bubble(id, ctx = {}) {

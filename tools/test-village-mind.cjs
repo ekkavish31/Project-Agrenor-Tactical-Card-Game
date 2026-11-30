@@ -103,5 +103,12 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
 /* v97.34 · ask(): every topic answers with filled text for every villager */
 { const W = world(), M = W.M || W; M.emit(Object.keys(L.EVENTS)[0], { who: 'may' });
   for (const id of Object.keys(P).slice(0, 12)) for (const tp of ['news', 'people', 'road']) { const t = M.ask(id, tp); ok(typeof t === 'string' && t.length > 3 && !leftover(t), 'ask ' + id + ' ' + tp + ': ' + t) } }
+/* v98.1245 · the war reaches small talk (LN.WAR_TALK by MainStory.war) */
+{ const war = { v: 0, end: false }; globalThis.MainStory = { war: () => war.v, flag: (g, k) => k === 'ending' ? war.end : undefined }; globalThis.WorldState = { game: () => ({}) };
+  const all = () => { const { M, adv } = world({ seed: 11 }); const out = []; for (let i = 0; i < 60; i++) { out.push(M.talk('marta', { period: 'day' }).text); adv(.4) } return out.join('\n') };
+  war.v = 0; let txt = all(); ok(!L.WAR_TALK[2].some(l => txt.includes(l)) && !L.WAR_TALK[3].some(l => txt.includes(l)), 'no war talk before the war');
+  war.v = 2; txt = all(); ok(L.WAR_TALK[2].some(l => txt.includes(l)), 'phase 2: call-up / prices come up in small talk'); ok(!L.WAR_TALK[4].some(l => txt.includes(l)), 'phase 2 never says phase-4 things');
+  war.v = 0; war.end = true; txt = all(); ok(L.WAR_TALK.after.some(l => txt.includes(l)), 'after the ending: the after-war lines');
+  delete globalThis.MainStory; delete globalThis.WorldState; }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
