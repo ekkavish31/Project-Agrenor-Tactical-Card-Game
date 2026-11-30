@@ -124,7 +124,7 @@ addEventListener('error',e=>{if(e.message)window.lineupLoading('Scale Lineup เ
 <p class="hint" id="note"></p></section>
 <aside class="card"><button id="inspToggle" type="button" aria-expanded="true" title="ยุบหน้าต่างปรับขนาดไปด้านขวา เพื่อดู Scale Lineup เต็ม ๆ">▶ ยุบ</button><div id="inspBody"><div id="insp"></div><div id="ctl"></div></div></aside>
 </main>
-<script src="js/village-layout-v67.js?v=v98.920"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/vendor-kinds.js?v=v98.947"></script><script src="js/game-settings.js?v=v98.1148"></script><script src="js/char-size.js?v=v98.572"></script><script src="js/character-scale-adjust-data.js?v=v98.894"></script><script src="js/character-scale-adjust.js?v=v98.1133"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script><script src="js/proportion-tool.js?v=v98.411"></script><script src="js/proportion-adjust.js?v=v98.936"></script><script src="js/proportion-zones.js?v=v98.413"></script><script src="js/proportion-datum.js?v=v98.456"></script><script src="js/proportion-rulers.js?v=v98.444"></script>
+<script src="js/village-layout-v67.js?v=v98.920"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/vendor-kinds.js?v=v98.947"></script><script src="js/game-settings.js?v=v98.1148"></script><script src="js/char-size.js?v=v98.572"></script><script src="js/character-scale-adjust-data.js?v=v98.894"></script><script src="js/character-scale-adjust.js?v=v98.1209"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script><script src="js/proportion-tool.js?v=v98.411"></script><script src="js/proportion-adjust.js?v=v98.936"></script><script src="js/proportion-zones.js?v=v98.413"></script><script src="js/proportion-datum.js?v=v98.1209"></script><script src="js/proportion-rulers.js?v=v98.444"></script>
 <script>
 'use strict';
 /* v98.40 · Scale Lineup phase 1 — everything is MEASURED from the real pictures, nothing is saved.
@@ -143,7 +143,7 @@ const PICK = {};
    A character's own frame chosen in the 📏 inspector (PICK) still wins. Adjusting proportion writes THIS pose·direction and its OPPOSITE (SW↔SE · NW↔NE). */
 /* v98.942 · LOCKED: the lineup compares ONE pose and direction — standing (idle) · SW · first frame. Every other pose is made the same height per character in Asset Studio → Animation → 📐 เรียงท่า, so the lineup only needs the standing one (docs/TODO.md §35.0). */
 const VP = { action: 'idle', view: 'SW', index: 0 };
-const OPPV = { SW: 'SE', SE: 'SW', NW: 'NE', NE: 'NW' }, VP_ACT = [['idle', 'ยืน'], ['walk', 'เดิน'], ['windup', 'เตรียมโจมตี'], ['strike', 'โจมตี'], ['guard', 'ป้องกัน'], ['hit', 'โดนโจมตี'], ['down', 'ล้ม']];
+const OPPV = { SW: 'SE', SE: 'SW', NW: 'NE', NE: 'NW' }, VP_ACT = [['idle', 'ยืน'], ['walk', 'เดิน'], ['windup', 'เตรียมโจมตี'], ['strike', 'โจมตี'], ['guard', 'ป้องกัน'], ['hit', 'โดนโจมตี'], ['down', 'ล้ม'], ['slash', 'ฟัน (ชุดอาวุธ)'], ['thrust', 'แทงมือเดียว'], ['thrust2', 'แทงสองมือ']];
 /* follow-up: which character·pose·direction has been checked as correct ('ok') or adjusted and waiting for a check ('adj') */
 const DONE_KEY = 'proportion-done-v1', DONE = (() => { try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {} } catch (e) { return {} } })();
 const doneKey = (id, a = VP.action, v = VP.view) => AK(id) + '|' + a + '|' + v, saveDone = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(DONE)) } catch (e) { } };
@@ -302,7 +302,7 @@ async function build() {
   if (DOCK) showNow();   /* v98.962 · the row is usable now; the monsters below keep loading and the row refreshes when they arrive */
   /* monsters: read the battle table straight from the game's source so this page never drifts from it */
   try {
-    const src = await (await fetch('js/town-battle.js?v=v98.1206
+    const src = await (await fetch('js/town-battle.js?v=' + (window.GAME_VERSION?.v || 'v98.1047'))).text();   /* v98.1207 · restored: an old version-bump `sed` had cut this line at the first double quote (the whole Scale Lineup page failed with a SyntaxError) */
     const start = src.indexOf('const MON = {');
     const blk = src.slice(start, src.indexOf('};', start));
     const MONS = [...blk.matchAll(/^\s*(\w+):\s*\{\s*name:\s*'([^']+)'.*?scale:\s*([\d.]+).*?img:\s*'([^']+)'/gm)];

@@ -12,7 +12,7 @@
   'use strict';
   const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const B = () => window.StudioBrowser, toast = m => { try { window.toast ? window.toast(m) : console.log(m) } catch (e) { } };
-  const POSE_NAME = { idle: 'ยืน', windup: 'เตรียมโจมตี', strike: 'โจมตี', guard: 'ป้องกัน', hit: 'โดนโจมตี', down: 'ล้ม', walk: 'เดิน' };
+  const POSE_NAME = { slash: 'ฟัน (ชุดอาวุธ)', thrust: 'แทงมือเดียว', thrust2: 'แทงสองมือ', idle: 'ยืน', windup: 'เตรียมโจมตี', strike: 'โจมตี', guard: 'ป้องกัน', hit: 'โดนโจมตี', down: 'ล้ม', walk: 'เดิน' };
   /* kind → what goes in the sheet (poses in order) and which directions get their own file */
   const KINDS = [
     { id: 'combat', label: 'ท่าต่อสู้ (1+2)', sub: 'ยืน · เตรียมโจมตี · โจมตี · ป้องกัน · โดนโจมตี · ล้ม (3×2)', poses: ['idle', 'windup', 'strike', 'guard', 'hit', 'down'], views: ['SW', 'NE'], cols: 3 },   /* v98.826 · the two combat sheets are ONE sheet per direction: 6 poses in 3 columns × 2 rows, reading order = the importer's standard order */

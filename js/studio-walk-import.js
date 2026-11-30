@@ -120,7 +120,7 @@
   finally{setBusy(false);drawUI()}
  }
  let savedOk=false; // set only when a save really committed (all three commit paths); the editor's save button closes the modal on it
- const HERO_POSES=['walk','idle','windup','strike','guard','hit','down'],heroPose=()=>targetClip&&(targetClip.entity==='hero'||String(targetClip.id).startsWith('runtime:hero:'))&&HERO_POSES.includes(targetClip.action)?targetClip.action:null;
+ const HERO_POSES=['walk','idle','windup','strike','guard','hit','down','slash','thrust','thrust2'],heroPose=()=>targetClip&&(targetClip.entity==='hero'||String(targetClip.id).startsWith('runtime:hero:'))&&HERO_POSES.includes(targetClip.action)?targetClip.action:null;
  async function save(opts={}){if(saving||!order.length)return;if(!eraser.hidden)closeEraser();if(targetClip&&!heroPose())return saveGeneric(opts);const action=heroPose()||'walk';await saveDraft().catch(e=>message(e.message));if(!opts.batch&&!clipOk())return;
   // A direction copied mirrored from its opposite saves into that source (flipped back), so both directions stay linked.
   const view=el('dir').value,mirrorLinks=action==='walk'?M.studioWalkMirrors||{}:M.studioPoseMirrors?.[action]||{},source=!ownImport&&opposite[view]&&mirrorLinks[view]===opposite[view]?opposite[view]:null;
