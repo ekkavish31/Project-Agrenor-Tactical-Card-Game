@@ -23,8 +23,9 @@
     { id: 'wait', label: 'ยังไม่ปลด — รอให้ปลอกคอทนต่อไป', desc: 'ปลอกคอจะแตกเองระหว่างทาง · Mip จะดำขึ้นก่อนถึงตอนนั้น' }
   ].map(o => ({ ...o, ok: o.ok !== false, why: o.ok === false ? o.why : '' }));
   const knowledge = g => num(flag(g, 'ruinStudy')) + (flag(g, 'studyKept') || flag(g, 'studyShared') ? 1 : 0) + (flag(g, 'sealFound') ? 1 : 0);   /* v98.1247 · + the museum route (Odette · a sealed sheet with its own provenance) = a backup path to the knowledge if the forest school was skipped */
+  const laborHelp = g => flag(g, 'laborEvidence') ? 1 : 0;   /* v98.1248 · a copied labour ledger (js/crossroads.js prisonerLedger) counts as one "helped" — evidence for the negotiated ending */
   const medsHelp = g => flag(g, 'clinicMeds') === 'ontime' ? 1 : 0;   /* v98.1241 · medicine that reached Irene in time (js/crossroads.js caravanEscort) — the team's own clinic stays do not count (Handoff H6) */
-  const helped = g => num(flag(g, 'infectedHelped')) + Math.floor(num(flag(g, 'campHelped')) / 2) + medsHelp(g) + num(flag(g, 'clinicVisits')) + (num(flag(g, 'greed')) === 0 ? 1 : 0);
+  const helped = g => num(flag(g, 'infectedHelped')) + Math.floor(num(flag(g, 'campHelped')) / 2) + medsHelp(g) + laborHelp(g) + num(flag(g, 'clinicVisits')) + (num(flag(g, 'greed')) === 0 ? 1 : 0);
   function sideOptions(g) {
     const L = leans(g), neutral = Math.abs(L.light - L.shadow) <= 2, third = neutral && L.village >= 1 && knowledge(g) >= 2 && helped(g) >= 2;
     return [
