@@ -271,4 +271,73 @@ def encounter():
     put(out, np.sin(2 * np.pi * 36.7 * t_of(1.3)) * np.exp(-t_of(1.3) * 2.4), A, .8)
     out = room(out, .24, 1.3); finish(out, 'encounter')
 
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter()
+# ------------------------------------------------------------ v98.1241 · the five spells built by tools/gen-gl-spells.py (same clocks as their pictures)
+def charge_common(out, tone, bright, g=1.0):   # the shared charge: a swell + gathering sparkles, released with a zing at .88
+    tc = t_of(.74); k = tc / .74
+    sw = band(noise(len(tc)), tone * .6, tone * 4) * k ** 1.5 * .35 + lp(noise(len(tc)), tone * .4) * k * .18
+    put(out, sw * np.minimum(1, tc / .1), .18, .8 * g)
+    for _ in range(18):
+        at = .22 + rng.random() ** .7 * .64; put(out, ping(bright * rng.uniform(.8, 1.4), .2, n=int(.7 * SR)), at, .16 * (.4 + at) * g)
+    put(out, sweep_noise(int(.2 * SR), tone, tone * 6, .4) * env_ad(int(.2 * SR), .004, .06, 3), .88, .6 * g)
+def chord(fs, d, g=1.0, att=.04):
+    y = np.zeros(int(d * SR))
+    for f in fs: y += lp(saw(f, d, 6), 2400) * .3
+    t = t_of(d); return y * np.minimum(1, t / att) * np.exp(-t / (d * .5)) * g
+def earth():
+    L = 4.2; n = int(L * SR); out = np.zeros(n); H = 1.15
+    charge_common(out, 180, 700, .8)
+    put(out, lp(noise(int(.8 * SR)), 260) * np.minimum(1, t_of(.8) / .3) * 1.2, .3, .5)   # rumble under the charge
+    nb = int(.3 * SR); put(out, band(noise(nb), 300, 3000) * np.linspace(.3, 1, nb) + lp(noise(nb), 200) * np.linspace(.4, 1.2, nb), .88, .6)   # the fissure tearing
+    for _ in range(20): at = .9 + rng.random() * .25; c = band(noise(int(.04 * SR)), 900, 4000) * env_ad(int(.04 * SR), .001, .012, 3); put(out, c, at, .4)
+    put(out, band(noise(int(.7 * SR)), 80, 3000) * env_ad(int(.7 * SR), .002, .18, 3), H, 1.0)   # the eruption crash
+    th = t_of(.9); put(out, np.sin(2 * np.pi * (38 + 70 * np.exp(-th * 14)) * th) * np.exp(-th * 4), H, 1.0)
+    for _ in range(50):   # stones landing
+        at = H + .2 + rng.random() ** 1.2 * 1.6; c = band(noise(int(.06 * SR)), 400, 3500) * env_ad(int(.06 * SR), .001, .02, 3); put(out, c, at, .35 * rng.uniform(.3, 1))
+    put(out, lp(noise(int(2.2 * SR)), 300) * env_ad(int(2.2 * SR), .05, .9, 2.2), H + .05, .5)
+    put(out, band(noise(int(.6 * SR)), 120, 2500) * env_ad(int(.6 * SR), .01, .2, 3), H + 1.05, .7)   # the crumble
+    out = room(out, .22, 1.4); finish(out, 'earth')
+def holy():
+    L = 3.6; n = int(L * SR); out = np.zeros(n); H = 1.10
+    charge_common(out, 900, 2600, .9)
+    put(out, chord([293.7, 370.0, 440.0, 587.3], 1.4, 1., .5), .2, .45)   # a choir-like swell (D major)
+    put(out, sweep_noise(int(.25 * SR), 3000, 600, .4) * np.linspace(.2, 1, int(.25 * SR)), .9, .5)   # the light coming down
+    put(out, chord([293.7, 370.0, 440.0, 587.3, 740.0], 2.2, 1., .02), H, .9)
+    for i, f in enumerate([1174.7, 1480, 1760, 2349.3, 2960, 3520]): put(out, ping(f, .5, n=int(1.6 * SR), inh=(1, 2.0, 3.0)), H + i * .07, .35)   # an ascending peal
+    put(out, hp(noise(int(1.6 * SR)), 5000) * env_ad(int(1.6 * SR), .02, .6, 2), H, .35)
+    for _ in range(40): put(out, ping(rng.uniform(3000, 8000), .05, n=int(.3 * SR)), H + .2 + rng.random() * 1.8, .1)
+    out = room(out, .35, 2.0); finish(out, 'holy')
+def dark():
+    L = 4.2; n = int(L * SR); out = np.zeros(n); H = 1.25
+    tc = t_of(.74); drone = (np.sin(2 * np.pi * 55 * tc) + .6 * np.sin(2 * np.pi * 58.3 * tc) + .4 * np.sin(2 * np.pi * 82.4 * tc)) * (tc / .74) ** 1.2
+    put(out, drone * .5 + band(noise(len(tc)), 300, 1800) * (tc / .74) * .25 * (1 + np.sin(2 * np.pi * 3 * tc)), .18, .8)
+    nb = int(.38 * SR); tb = t_of(.38); put(out, (lp(noise(nb), 500) * 1.2 + sweep_noise(nb, 300, 1400, .4)) * np.sin(np.linspace(0, np.pi, nb)), .9, .7)
+    sk_ = t_of(.14); put(out, band(noise(len(sk_)), 200, 3000) * (sk_ / .14) ** 2.5, H - .02, .9)   # the implosion: a sucked-in swell
+    put(out, band(noise(int(.8 * SR)), 60, 2500) * env_ad(int(.8 * SR), .002, .2, 3), H + .12, 1.0)
+    th = t_of(1.2); put(out, np.sin(2 * np.pi * (34 + 60 * np.exp(-th * 10)) * th) * np.exp(-th * 2.6), H + .12, 1.0)
+    put(out, (np.sin(2 * np.pi * 61.7 * t_of(2.4)) + .5 * np.sin(2 * np.pi * 92.5 * t_of(2.4))) * env_ad(int(2.4 * SR), .1, .9, 2), H + .15, .4)
+    for _ in range(30): put(out, band(noise(int(.25 * SR)), 1500, 5000) * env_ad(int(.25 * SR), .05, .08, 3), H + .3 + rng.random() * 2., .12)   # whispers of smoke
+    out = room(out, .32, 2.0); finish(out, 'dark')
+def arcane():
+    L = 3.8; n = int(L * SR); out = np.zeros(n); H = 1.15
+    charge_common(out, 1200, 3000, .8)
+    for i, f in enumerate([587.3, 698.5, 880, 1046.5, 1174.7, 1396.9, 1760, 2093]): put(out, pluck(f, .2, .6), .3 + i * .07, .4)   # a rising arpeggio
+    for k in range(3):   # three missiles: zips that land one after another
+        a0 = .9 + k * .05; nb = int((H + k * .05 - a0) * SR); put(out, sweep_noise(nb, 1500, 7000, .3) * np.linspace(.2, 1, nb), a0, .4)
+        put(out, ping(1600 * (1 + k * .25), .18, n=int(.6 * SR), inh=(1, 2.4, 4.1)) * 1.2, H + k * .05, .6)
+    put(out, hp(noise(int(.5 * SR)), 2000) * env_ad(int(.5 * SR), .001, .1, 3), H, .7)
+    put(out, chord([587.3, 740, 880, 1174.7], 1.4, 1., .01), H, .45)
+    put(out, sweep_noise(int(.3 * SR), 6000, 1200, .4) * np.linspace(.3, 1, int(.3 * SR)), H + 1.06, .5)   # the rings collapsing
+    put(out, ping(2349, .3, n=int(1. * SR)), H + 1.36, .8); put(out, hp(noise(int(.3 * SR)), 3000) * env_ad(int(.3 * SR), .001, .06, 3), H + 1.36, .6)
+    for _ in range(36): put(out, ping(rng.uniform(2500, 9000), .05, n=int(.3 * SR)), H + .1 + rng.random() * 2.2, .1)
+    out = room(out, .3, 1.6); finish(out, 'arcane')
+def heal():
+    L = 3.4; n = int(L * SR); out = np.zeros(n); H = 1.05
+    tc = t_of(.74); put(out, chord([392, 493.9, 587.3], .9, .9, .3), .2, .35)
+    for i, f in enumerate([392, 493.9, 587.3, 784, 987.8, 1174.7]): put(out, pluck(f, .4, .5), .25 + i * .1, .5); put(out, ping(f * 2, .3, n=int(.6 * SR), inh=(1, 2.0)) * .2, .25 + i * .1, .5)   # a soft harp
+    put(out, sweep_noise(int(.2 * SR), 800, 4000, .4) * env_ad(int(.2 * SR), .01, .06, 3), .88, .35)
+    put(out, chord([392, 493.9, 587.3, 784], 2.0, 1., .08), H, .6)
+    for i, f in enumerate([1568, 1975.5, 2349.3, 3136]): put(out, ping(f, .6, n=int(1.8 * SR), inh=(1, 2.0, 3.0)), H + .05 + i * .12, .3)
+    for _ in range(30): put(out, ping(rng.uniform(3000, 7000), .06, n=int(.3 * SR)), H + .2 + rng.random() * 1.6, .1)
+    out = room(out, .35, 1.8); finish(out, 'heal')
+
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal()
