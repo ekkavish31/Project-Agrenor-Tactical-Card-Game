@@ -1,4 +1,4 @@
-/* v98.1205 · WATER GL (sample, NOT wired into the game) — the water attack in the same standard as Fireball I / Lightning (js/vfx-gl.js runtime, stage space = world / (cw/217)).
+/* v98.1208 · WATER GL (sample, NOT wired into the game) — the water attack in the same standard as Fireball I / Lightning (js/vfx-gl.js runtime, stage space = world / (cw/217)).
    Timeline (s): charge at the palm .18–.90 (a ball of water, a seal + ripples on the ground, orbiting droplets, drops drawn inward, lens collapsing on the palm) → release .90 → the jet flies to the target (a swaying rope of water that bends the scene behind it, a bright head, drops shed along the path) → HIT
    → white-blue flash, a refractive pressure ring, a central column and a crown of spikes, ballistic droplets, rain falling back, mist, a wet patch on the floor with ripples + caustics + glints.   Not registered in VfxKit / town-battle on purpose: view it in vfx-gl-preview.html.
    WaterGL.draw(g, e, t01, p, a, cw) · TIMING = {life, hit} ms */
