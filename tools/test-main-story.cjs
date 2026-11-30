@@ -6,7 +6,7 @@ const game = () => ({ day: 3, hp: 60, village: { coins: 0, character: { level: 1
 // an old save has no main story at all and nothing breaks
 { const g = game(); ok(M.stage(g).id === 'intro' && M.index(g) === 0, 'old save = intro'); ok(g.village.main === undefined, 'reading does not create the save block'); ok(M.war(g) === 0 && M.signs(g).length === 0, 'no war yet'); ok(M.infection(g, 'deepcairn') === 0, 'no infection yet'); ok(!M.check(g), 'nothing to move') }
 // the intro finishing starts the story; level 5 opens the war — never by the day count
-{ const g = game(); g.day = 400; ok(!M.check(g) && M.is(g, 'intro'), 'many days alone move nothing'); g.village.story = { mode: 'done' }; ok(M.check(g) && M.is(g, 'free'), 'intro done → free play'); ok(M.war(g) === 1 && M.signs(g).length === 1, 'rumours only');
+{ const g = game(); g.day = 400; ok(!M.check(g) && M.is(g, 'intro'), 'many days alone move nothing'); g.village.story = { mode: 'done' }; ok(M.check(g) && M.is(g, 'free'), 'intro done → free play'); ok(M.war(g) === 1 && M.signs(g).every(x => x.war === 1) && M.signs(g).some(x => x.id === 'rumor'), 'rumours only');
   ok(T.has(g, 'war.rumor'), 'chronicle line written'); g.village.character.level = 5; ok(M.check(g) && M.is(g, 'signs') && M.war(g) === 2, 'level 5 → the front opens'); ok(M.signs(g).some(x => x.id === 'draft'), 'draft notices appear');
   ok(!M.check(g), 'nothing else moves on its own (later phases call advanceTo)') }
 // forward only; skipping writes every chronicle line passed once

@@ -53,4 +53,12 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   ok(!E.openingPages(at('climax', { finaleRelease: 'free', mipJoined: true })).some(p => p.who === 'mip'), 'mine mouth: Mip not sitting there after an early release');
   g.village.character.level = 10; M.check(g); ok(M.is(g, 'chase'), 'Mip ran → chase opens at level 10'); }
 { const g = at('release', { mipJoined: true }, 10); ok(!E.collarDecisionReady(g), 'non-feeder who never listened: no forced decision'); ok(!E.releaseCollar(g, 'bogus'), 'unknown release rejected'); }
+// v98.1243 · ป้อน ❖ ให้ Mip: เตือน · ไม่ข้าม S2 · ป้อนเกินหลัง release = ยืนยันแล้วปลอกคอแตก (ครั้งเดียว)
+{ const id = ADVENTURE_DATA.MAYA_OF.wolf, g = at('wake', { mipJoined: true }, 8); g.village.bag[id] = 30;
+  ok(SC.services(g, 'fernvale').some(s => s.key === 'st:feed'), 'feed button when holding ❖');
+  let r = SC.run(g, 'fernvale', 'st:feed', {}, {}); ok(M.mip(g).dark > 0 && g.village.bag[id] === 29, 'feeding eats one part');
+  M.mip(g).dark = 92; r = SC.run(g, 'fernvale', 'st:feed', {}, {}); ok(g.village.bag[id] === 29 && !M.flag(g, 'finaleRelease'), 'before release: refuses at the cap (no S2 skip)');
+  M.advanceTo(g, 'release', { silent: true }); r = SC.run(g, 'fernvale', 'st:feed', {}, {}); ok(M.flag(g, 'feedWarned') && !M.flag(g, 'finaleRelease') && /⚠/.test(r.lines[0]), 'after release: warns first');
+  r = SC.run(g, 'fernvale', 'st:feed', {}, {}); ok(M.flag(g, 'finaleRelease') === 'wait' && M.mip(g).state === 'mad', 'second push: the collar breaks itself');
+  ok(!SC.services(g, 'fernvale').some(s => s.key === 'st:feed'), 'no feeding after the collar is gone'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
