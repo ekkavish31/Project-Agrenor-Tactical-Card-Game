@@ -602,17 +602,37 @@
   const faceBox = (who, w = 84, h = 96, mood = 'neutral') => { const f = who && window.StoryCast?.face(who, mood); return f ? `<span style="float:left;width:${w}px;height:${h}px;margin:0 12px 6px 0;background:url('${f.src}') ${f.pos}/${f.size} no-repeat #1a2b26;border:2px solid #d8b46a;border-radius:6px"></span>` : '' };
   /* v98.487 · ฉากจบ (js/endings.js · N5): ลงชั้นล่างที่ดีปแคร์นเมื่อถึงหมุดไคลแมกซ์ — ตัดสินใจ 2 ครั้ง อ่านแนวโน้มจากทางแยกที่ผ่านมา */
   async function pageSeq(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
+  /* v98.1242 · จุดตัดสินใจเรื่องปลอกคอช่วงกลางเกม (หมุด release · js/endings.js) — ปลดได้ครั้งเดียว · "ยังก่อน" ไม่มีโทษ */
+  async function collarScene() {
+    return atDialogue({}, async () => {
+    const g = WS.game(), E = window.Endings, M = window.MainStory; if (!E || !E.collarDecisionReady(g)) return;
+    if (!M.flag(g, 'serrienNamed')) { await pageSeq('⛓ เสียงในปลอกคอ', E.collarRevealPages(g)); M.set(g, 'serrienNamed', true); WS.commit(); save() }
+    const ro = E.collarOptions(g);
+    const rel = await modal(`<h2>⑂ ปลอกคอของเซอร์เรียน</h2>${faceBox('mage')}<p>เซอร์เรียนรอคำตอบ — ไม่ได้เร่ง</p>${ro.map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}${o.ok ? '' : ' · ' + esc(o.why)}</small></p>`).join('')}<div style="clear:both"></div>`, ro.map(o => ({ label: o.label, value: o.id, disabled: !o.ok })));
+    if (rel == null || rel === 'wait') { M.set(g, 'collarOffered', true); WS.commit(); save(); if (rel === 'wait') log('⛓ ยังไม่ปลดปลอกคอ — กลับมาคุยได้เสมอ'); hudSync(); return }
+    if (!E.releaseCollar(g, rel)) return;
+    WS.commit(); save(); await pageSeq('⛓ ปลอกคอ', E.earlyReleasePages(g, rel));
+    log('⛓ ปลดปลอกคอแล้ว — Mip หนีไปทางดีปแคร์น'); hudSync();
+    });
+  }
   async function finaleScene() {
     return atDialogue({ town: 'deepcairn', location: 'deep-mine' }, async () => {
     const g = WS.game(), E = window.Endings, M = window.MainStory; if (!E || !E.ready(g)) return;
     /* ขั้น 1 · ปากเหมือง + ปลอกคอเซอร์เรียน (ทำครั้งเดียว · จำไว้ถ้าถอยออกมา) */
     let rel = M.flag(g, 'finaleRelease');
+    /* v98.1242 · ผู้เล่นที่เคยถูกถามเรื่องปลอกคอช่วงกลางเกมแล้วเลือก "ยังก่อน": ที่นี่ไม่มีตัวเลือกอีก — เตือนก่อน แล้วปลอกคอแตกเอง ('wait') · เซฟที่ไม่เคยถูกถาม (เก่า/ข้าม) ยังเลือกได้ตามเดิม */
+    if (!rel && M.flag(g, 'collarOffered')) {
+      await pageSeq('⚑ ปากเหมืองชั้นล่าง', E.openingPages(g));
+      const W = E.mineWarning(g), ok = await modal(`<h2>${esc(W.title)}</h2>${faceBox('mage')}<p>${esc(W.text)}</p><div style="clear:both"></div>`, [{ label: 'ลงไป', value: 'go' }, { label: 'ถอยออกมาก่อน', value: null }]);
+      if (ok !== 'go') { toast('ถอยออกมา — ยังคุยกับเสียงในปลอกคอได้ที่ปุ่ม ⛓ ในเมือง'); hudSync(); return }
+      E.releaseCollar(g, 'wait'); rel = 'wait'; WS.commit(); save(); await pageSeq('⚑ ปลอกคอ', E.releasePages(g, rel));
+    }
     if (!rel) {
       await pageSeq('⚑ ปากเหมืองชั้นล่าง', E.openingPages(g));
       const ro = E.releaseOptions(g);
       rel = await modal(`<h2>⑂ ปลอกคอของเซอร์เรียน</h2>${faceBox('mage')}<p>ถึงเวลาตัดสินว่าจะทำอย่างไรกับปลอกคอที่กดเงาไว้ใน Mip</p>${ro.map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}${o.ok ? '' : ' · 🔒 ' + esc(o.why)}</small></p>`).join('')}<div style="clear:both"></div>`, ro.map(o => ({ label: o.label, value: o.id, disabled: !o.ok })));
       if (rel == null) return;
-      await pageSeq('⚑ ปลอกคอ', E.releasePages(g, rel)); M.set(g, 'finaleRelease', rel); WS.commit(); save();
+      E.releaseCollar(g, rel); await pageSeq('⚑ ปลอกคอ', E.releasePages(g, rel)); WS.commit(); save();
     }
     /* ขั้น 2 · ดันเจี้ยนเหมืองชั้นล่าง + บอสก้อนหิว (ถอยออกมาแล้วกลับลงใหม่ได้) */
     if (!M.flag(g, 'finaleWon')) {
@@ -723,6 +743,7 @@
       else if (v === 'petition') { const pol = await ST.petitionPanel(id); if (pol) { log('📜 ' + poi.name + ' เปลี่ยนนโยบายเป็น ' + ST.POLICIES[pol].name); toast('📜 นโยบายใหม่: ' + ST.POLICIES[pol].name) } }
       else if (typeof v === 'string' && v.startsWith('svc:')) {   /* v97.72 · the town's own service (js/town-services.js) */
         const r = TownServices.run(S, id, v.slice(4), { passTime, healParty, game: () => window.WorldState.game(), reveal: n => { for (const [a, b] of G.within(S.pos.c, S.pos.r, n)) S.known[K(a, b)] = 1; fogDirty = true; reveal() } });
+        if (r.panel === 'collar') { await collarScene() }
         if (r.panel === 'finale') { await finaleScene() }
         if (r.panel === 'dragon') { await dragonScene() }
         if (r.panel === 'bounty' && window.Bounties) { await Bounties.panel(S, id, () => { save(); hudSync() }); Bounties.place(S, world, G); fogDirty = true; save(); hudSync() }

@@ -52,7 +52,7 @@
     if (L.shadow >= 1) P.push({ who: 'lorrik', text: 'ลอร์ริกพิงผนังหินใต้เงา "มันเรียกเรามาทั้งสองฝั่งของเทือกเขา… เจ้าเลี้ยงสัตว์ตัวเล็กตัวนั้นมาถึงนี่ได้ ถือว่าเก่งกว่าที่ข้าคิด"' });
     if (num(flag(g, 'convoyFollowed')) || num(flag(g, 'faithHeard'))) P.push({ who: 'helga', text: 'เฮลกากับผู้แสวงบุญนั่งสวดข้างปากทาง "ข้ารู้ว่าเจ้าไม่ได้เชื่อเหมือนเรา แต่ขอให้เจ้ารู้ว่ามีคนภาวนาให้เจ้าอยู่"' });
     P.push({face:'think', who: 'third', text: 'นายพลคอร์วิน แธเรล เดินมาพร้อมบัญชีเสบียงม้วนหนึ่ง สีหน้าเปลี่ยนไปมากจากที่คุณเคยเห็น "ข้าอยากให้เหมืองขุดต่อ… แต่ข้ารู้แล้วว่ามันกินแร่ไปมากกว่าที่กินคนงาน ข้าอยากรู้ว่าเจ้าจะเลือกอะไร"' });
-    P.push({ who: 'mip', text: 'Mip นั่งอยู่ข้างเท้าคุณ ปลอกที่คอเรืองแสงสั่น ๆ มันมองเข้าไปในความมืดแล้วมองกลับมาที่คุณ — เหมือนรอให้คุณพูดอะไรสักอย่าง' });
+    if (!flag(g, 'finaleRelease')) P.push({ who: 'mip', text: 'Mip นั่งอยู่ข้างเท้าคุณ ปลอกที่คอเรืองแสงสั่น ๆ มันมองเข้าไปในความมืดแล้วมองกลับมาที่คุณ — เหมือนรอให้คุณพูดอะไรสักอย่าง' });
     return P;
   }
   const releasePages = (g, id) => id === 'free' ? [{face:'happy', who: 'mage', text: 'เซอร์เรียน: "ขอบใจ… ข้าอยู่ในที่เล็ก ๆ นี้นานเกินไปแล้ว" แสงสีฟ้าอ่อนไหลออกจากปลอกคอ ลอยขึ้นเหนือหัว Mip แล้วจางหาย — ก่อนหายไป เขาพยักหน้าให้คุณครั้งเดียว'}, {face:'surprised', who: 'mip', text: 'ขนของ Mip ตั้งชัน ตาเปลี่ยนจากฟ้าเป็นเงามืด มันส่งเสียงที่ไม่ใช่เสียงของมัน แล้ววิ่งพุ่งเข้าความมืดของเหมือง' }]
@@ -156,7 +156,46 @@
     return { ending: side, fate, pages: [...E.pages, ...epilogue(g, side), ...MIP[fate], { who: null, text: '🌍 ' + E.world }], name: E.name, tone: E.tone };
   }
 
-  const api = { epilogue, afterLines, AFTER, DUNGEON, ready, done, releaseOptions, sideOptions, mipFate, openingPages, releasePages, run, ENDINGS, MIP, CLASH, knowledge, helped };
+
+  /* ---------- v98.1242 · ปลอกคอช่วงกลางเกม (docs/lore/NORCHORTHAL-COLLAR-IMPACT-TH.md · TODO §47 3.3/3.6) ----------
+     "เสียงในปลอกคอ" ฟังได้ตั้งแต่หมุด wake (S1: ไม่บอกชื่อ) · หมุด release (S2): เสียงบอกชื่อเซอร์เรียน + จุดตัดสินใจ ปลด / รับตรา / ยังก่อน
+     ปลดได้ครั้งเดียว (ธง finaleRelease เดิม) · ยังไม่ปลดจนถึงปากเหมือง → เตือนแล้วปลอกคอแตกเอง (= 'wait') · ไม่ป้อน Mip ก็ได้ยินเสียงนี้ */
+  const collarHeld = g => !!flag(g, 'mipJoined') && !flag(g, 'finaleRelease');
+  const COLLAR_VOICE = [
+    'คืนนั้น Mip นอนขดข้างกองไฟ ปลอกที่คอเรืองแสงจาง ๆ เป็นจังหวะเหมือนหายใจ — แล้วคุณได้ยินเสียงแผ่วมากจากตรงนั้น ไม่ใช่เสียงของ Mip: "…ยังอยู่… ข้ายังอยู่ตรงนี้"',
+    'เสียงในปลอกคอดังชัดขึ้นตอนเมืองเงียบ "เจ้าได้ยินข้า… ดี ข้าไม่ได้อยากทำร้ายเจ้าตัวเล็กนี่ ข้าแค่ถูกขังอยู่ตรงนี้นานเกินไป" Mip กระดิกหูแต่ไม่ตื่น',
+    'เสียงในปลอกคอพูดยาวที่สุดเท่าที่เคย "ตราบที่ข้ายังอยู่ในนี้ สิ่งมืดที่ติดตัวมันจะยังถูกกดไว้… ถ้าข้าออกไป มันจะไม่ใช่เจ้าตัวเล็กที่เจ้ารู้จักไปพักหนึ่ง ข้าอยากออก แต่ไม่ได้อยากให้เจ้าเสียเพื่อน"'
+  ];
+  /* ฟังได้วันละครั้ง: บรรทัดที่ 3 (บอกว่าการกักกดรอยหมองไว้) เป็น S2 → ต้องถึงหมุด release */
+  function collarListen(g) {
+    if (!collarHeld(g)) return null; const M = MS(), n = num(flag(g, 'serrienHeard')), cap = M.atLeast(g, 'release') ? 3 : 2;
+    if (n >= cap) return { lines: ['ปลอกคอของ Mip เงียบอยู่ — เสียงนั้นเหมือนรอให้คุณพร้อมจะคุยมากกว่านี้'], heard: n };
+    setf(g, 'serrienHeard', n + 1); return { lines: [COLLAR_VOICE[n]], heard: n + 1 };
+  }
+  const collarDecisionReady = g => collarHeld(g) && !!MS()?.atLeast(g, 'release') && num(flag(g, 'serrienHeard')) >= 2;
+  const collarRevealPages = g => [
+    { face: 'calm', who: 'mage', text: 'เสียงในปลอกคอบอกชื่อตัวเองเป็นครั้งแรก "ข้าชื่อเซอร์เรียน… หอคอยของพวกเจ้าคงสอนว่าข้าเป็นคนคิดการ์ดขึ้นมา"' },
+    { face: 'worry', who: 'mage', text: '"แต่ข้าไม่ได้คิดมันขึ้นจากความว่างเปล่า ข้าถอดแบบจากแผ่นผนึกที่เก่ากว่าข้ามาก แล้วทำให้คนทั่วไปใช้ได้ ใครทำแผ่นแรก ข้าก็ไม่รู้"' },
+    { who: 'mage', text: '"ข้าถูกขังอยู่ในนี้ และการที่ข้าอยู่ตรงนี้กดสิ่งมืดที่ติดตัวเจ้าตัวเล็กไว้ ถ้าข้าออก มันจะวิ่งไปหาสิ่งที่เรียกมันอยู่ใต้ดิน ข้ารู้แค่นั้น ข้างล่างนั่นมีอะไรทั้งหมด ข้าก็ไม่รู้"' },
+    { face: 'calm', who: 'mage', text: '"ข้าอยากออก แต่ไม่ขอให้เจ้ารีบ เจ้าเลือกได้ — วันนี้ หรือวันที่เจ้าพร้อมกว่านี้"' }
+  ];
+  const collarOptions = g => releaseOptions(g).map(o => o.id === 'wait' ? { ...o, label: 'ยังก่อน — ขอคิดอีกหน่อย', desc: 'ไม่มีอะไรเสียจากการรอ · กลับมาคุยได้เสมอ · แต่ถ้ายังไม่ปลดจนถึงปากเหมืองชั้นล่าง ปลอกคออาจคุมไม่อยู่' } : o);
+  const earlyReleasePages = (g, id) => [
+    id === 'trade' ? { who: 'mage', text: 'เซอร์เรียนยื่นตราเล็ก ๆ ที่เรืองแสงจางให้คุณ "ตราผู้วางราก — ของนี้จำสิ่งที่ผูกกับสิ่งที่ไม่ใช่ตัวมันได้ ไม่ใช่การ์ด ไม่ใช่คำตอบ แต่ถ้าเจ้าใช้ถูกตอน ข้าเชื่อว่ามันช่วยได้"' }
+      : { face: 'happy', who: 'mage', text: 'เซอร์เรียน: "ขอบใจ… ข้าอยู่ในที่เล็ก ๆ นี้นานเกินไปแล้ว"' },
+    { who: null, text: 'แสงสีฟ้าอ่อนไหลออกจากปลอกคอ ลอยค้างอยู่ข้างไหล่คุณ "ข้าอยู่แบบนี้ได้ไม่นาน แต่ข้าจะตามไปถึงที่ที่มันไป"' },
+    { face: 'surprised', who: 'mip', text: 'ขนของ Mip ตั้งชัน ตาเปลี่ยนจากฟ้าเป็นเงามืด มันส่งเสียงที่ไม่ใช่เสียงของมัน แล้ววิ่งหายไปทางตะวันออก — ทางเดียวกับที่สัตว์ป่าช่วงนี้วิ่งไป ทางดีปแคร์น' }
+  ];
+  /* ปลดครั้งเดียว · ใช้ได้ทั้งช่วงกลางเกมและที่ปากเหมือง */
+  function releaseCollar(g, id) {
+    if (!['free', 'trade', 'wait'].includes(id) || flag(g, 'finaleRelease')) return false;
+    setf(g, 'finaleRelease', id); const m = MS()?.mip(g); if (m) m.state = 'mad';
+    if (!MS()?.atLeast(g, 'climax')) setf(g, 'mipRan', true);
+    if (id !== 'wait') try { T()?.log?.(g, 'mip.released') } catch (e) { }   /* → title collarfree (js/titles.js) */
+    return true;
+  }
+  const mineWarning = g => ({ title: '⛓ ปลอกคอสั่น', text: 'ปลอกคอของ Mip สั่นแรงจนได้ยินเสียง เซอร์เรียนพูดเร็วกว่าที่เคย "ใกล้เกินไปแล้ว… ถ้าลงไปตอนนี้ ข้าคุมไม่อยู่" — ถ้าลงไป ปลอกคอจะแตกเองและ Mip จะหนีลงไปก่อน (การชำระ Mip จะยากขึ้น)' });
+  const api = { collarHeld, collarListen, collarDecisionReady, collarRevealPages, collarOptions, earlyReleasePages, releaseCollar, mineWarning, COLLAR_VOICE, epilogue, afterLines, AFTER, DUNGEON, ready, done, releaseOptions, sideOptions, mipFate, openingPages, releasePages, run, ENDINGS, MIP, CLASH, knowledge, helped };
   root.Endings = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -170,6 +170,9 @@
     epilogue: { label: '🕯 ดูว่าที่นี่เป็นอย่างไรหลังจบเรื่อง', towns: ['deepcairn', 'thornwatch', 'northgate'], when: g => !!root.Endings?.done(g) },
     /* v98.514 · ถิ่นมังกรดำจ้าววิญญาณ (เจ้าของเลือก 15 พ.ย.) — ปากปล่องภูเขาไฟใต้ · ต้องรู้ชื่อจากจารึกก่อน */
     dragon: { label: '🔥 ปากปล่องใต้ · ถิ่นมังกรดำ (บอสเสริม)', towns: ['vinehollow', 'haven'], when: g => !!MS()?.flag(g, 'dragonNamed') && at(g, 'mine') && !MS()?.flag(g, 'dragonFate') },
+    /* v98.1242 · เสียงในปลอกคอ (ทุกเมือง · วันละครั้ง) → หมุด release: คุยกับเซอร์เรียนและตัดสินใจเรื่องปลอกคอ (js/endings.js collar*) */
+    collar: { label: '🦊 นั่งฟังปลอกคอของ Mip', towns: null, when: g => at(g, 'wake') && !!root.Endings?.collarHeld(g) && !root.Endings?.collarDecisionReady(g), daily: true },
+    collarTalk: { label: '⛓ คุยกับเสียงในปลอกคอ', towns: null, when: g => !!root.Endings?.collarDecisionReady(g) },
     finale: { label: '⚑ ลงชั้นล่าง · จุดตัดสินใจสุดท้าย', towns: ['deepcairn'], when: g => !!root.Endings?.ready(g) },
     pit: { label: '⛏ ปากเหมืองชั้นล่าง', towns: ['deepcairn'], when: g => war(g) >= 3, daily: true },
     /* v98.486 · สถานที่เพิ่ม */
@@ -230,6 +233,8 @@
       S.gold = num(S.gold) + total; S.traded = num(S.traded) + n; F()?.add('crown', 1, 'ขายเสบียงให้ทัพ'); F()?.add('garrison', 1, 'ขายเสบียงให้ทัพ'); M.set(g, 'armyOrders', num(M.flag(g, 'armyOrders')) + 1);
       out.push('📦 ส่งเสบียง ' + n + ' หน่วยให้ทัพในราคาพิเศษ +25% = ' + total + ' 💰 · ชื่อเสียงราชสำนัก/กองทหารเพิ่ม'); if (num(M.flag(g, 'armyOrders')) === 1) T()?.log(g, 'site.army'); return { lines: out };
     }
+    if (k === 'collar') { const r = root.Endings?.collarListen(g); if (r && r.heard === 1) try { T()?.log(g, 'mage.voice') } catch (e) { } return { lines: r ? r.lines : [] } }
+    if (k === 'collarTalk') return { lines: [], panel: 'collar' };
     if (k === 'finale') return { lines: [], panel: 'finale' };
     if (k === 'dragon') return { lines: [], panel: 'dragon' };
     if (k === 'epilogue') return { lines: root.Endings?.afterLines(g, town) || [] };
