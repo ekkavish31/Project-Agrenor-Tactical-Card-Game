@@ -1,0 +1,129 @@
+"""v98.1215 · procedural sound for the WebGL spells, laid on the SAME timeline as the picture (charge .18-.90 · release .90 · hit at HIT).
+   python3 tools/synth-vfx-sounds.py   → assets/audio/sfx/vfx/{lightning,ice,water}.mp3   (numpy + scipy + ffmpeg)
+   Every sound is built from noise / modal / FM voices with envelopes and a small room — no samples. """
+import numpy as np, subprocess, os
+from scipy import signal
+SR = 44100
+rng = np.random.default_rng(7)
+def t_of(d): return np.arange(int(d * SR)) / SR
+def env_ad(n, a, d, p=2.0):  # attack seconds, exponential-ish decay
+    t = np.arange(n) / SR; e = np.minimum(1, t / max(a, 1e-4)) * np.exp(-np.maximum(0, t - a) / d * p); return e
+def band(x, lo, hi, order=3):
+    nyq = SR / 2; lo = max(20, lo); hi = min(hi, nyq * .98)
+    sos = signal.butter(order, [lo / nyq, hi / nyq], btype='band', output='sos'); return signal.sosfilt(sos, x)
+def lp(x, f, order=3): return signal.sosfilt(signal.butter(order, f / (SR / 2), btype='low', output='sos'), x)
+def hp(x, f, order=3): return signal.sosfilt(signal.butter(order, f / (SR / 2), btype='high', output='sos'), x)
+def noise(n): return rng.standard_normal(n)
+def put(buf, x, at, g=1.0):
+    i = int(at * SR); n = min(len(x), len(buf) - i)
+    if n > 0 and i >= 0: buf[i:i + n] += x[:n] * g
+def sweep_noise(n, f0, f1, q=.25):   # noise through a band that glides f0 -> f1
+    x = noise(n); out = np.zeros(n); blocks = 24; bl = n // blocks + 1
+    for b in range(blocks):
+        f = f0 * (f1 / f0) ** (b / max(1, blocks - 1)); s = slice(b * bl, min(n, (b + 1) * bl))
+        seg = band(x[s], f * (1 - q), f * (1 + q), 2) if len(x[s]) > 20 else x[s]; out[s] = seg
+    return out
+def ping(f, d, a=.001, n=None, g=1.0, inh=(1, 2.76, 5.4, 8.9)):   # glass / crystal: inharmonic modes
+    n = n or int(d * 5 * SR); t = np.arange(n) / SR; y = np.zeros(n)
+    for k, r in enumerate(inh): y += np.sin(2 * np.pi * f * r * t + rng.uniform(0, 6.28)) * np.exp(-t / (d / (1 + k * .7))) / (1 + k * 1.2)
+    return y * np.minimum(1, t / a) * g
+def room(x, wet=.25, rt=1.2):
+    n = int(rt * SR); ir = noise(n) * np.exp(-np.arange(n) / SR / (rt / 5)); ir = lp(ir, 5200); ir /= np.sqrt((ir ** 2).sum()) + 1e-9
+    r = signal.fftconvolve(x, ir)[:len(x)]; return x * (1 - wet * .5) + r * wet * 2.2
+def finish(x, name, peak=.8, stereo_delay=.0006):
+    x = x / (np.abs(x).max() + 1e-9) * peak
+    l = x; r = np.roll(x, int(stereo_delay * SR)) * .98
+    st = np.stack([l, r], 1); pcm = (st * 32767).astype(np.int16)
+    tmp = f'/tmp/{name}.raw'; pcm.tofile(tmp)
+    out = os.path.join(os.path.dirname(__file__), '..', 'assets', 'audio', 'sfx', 'vfx', name + '.mp3'); os.makedirs(os.path.dirname(out), exist_ok=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', tmp, '-codec:a', 'libmp3lame', '-b:a', '112k', out], check=True)
+    print(name, round(len(x) / SR, 2), 's', os.path.getsize(out) // 1024, 'KB')
+
+# ------------------------------------------------------------ LIGHTNING  (charge .18-.90 · call .90 · strike 1.05 · restrikes +.11/+.24 · life 3.8 s)
+def lightning():
+    L = 3.8; n = int(L * SR); out = np.zeros(n)
+    # charge: a rising mains-like hum with growing crackle and a glassy shimmer
+    tc = t_of(.74); k = (tc / .74)
+    hum = np.zeros_like(tc); ph = np.cumsum(2 * np.pi * (70 + 150 * k ** 1.5) / SR)
+    for h in (1, 2, 3, 5): hum += np.sin(ph * h) / h
+    hum *= (.25 + .75 * k) * (1 + .35 * np.sin(2 * np.pi * (6 + 18 * k) * tc))
+    shim = band(noise(len(tc)), 2200, 9000) * k ** 2 * .35 * (1 + np.sin(2 * np.pi * 40 * tc) * .5)
+    crack = np.zeros_like(tc)
+    for _ in range(int(40 + 240 * 1)):   # sparks: more and more of them
+        at = rng.random() ** .6 * .74; i = int(at * SR)
+        if i < len(tc) - 400: c = noise(300) * np.exp(-np.arange(300) / 40); crack[i:i + 300] += c * (.2 + at / .74) * rng.uniform(.4, 1)
+    put(out, (hum * .16 + shim + hp(crack, 1500) * .8) * np.minimum(1, tc / .08) * np.minimum(1, (.74 - tc) / .02), .18)
+    # the call: a bright zap leaving the palm
+    z = t_of(.28); f = 6000 * np.exp(-z * 9) + 400; zap = np.sin(np.cumsum(2 * np.pi * f / SR)) * np.exp(-z * 9) + band(noise(len(z)), 1500, 9000) * np.exp(-z * 14) * .6
+    put(out, zap, .88, .5)
+    # leader: a ticking thread of sparks descending
+    ld = np.zeros(int(.2 * SR))
+    for _ in range(26): i = int(rng.random() * (len(ld) - 300)); ld[i:i + 300] += hp(noise(300), 2500) * np.exp(-np.arange(300) / 50) * rng.uniform(.2, .6)
+    put(out, ld, .90, .6)
+    # THE STRIKE: a crack (broadband transient) + a snap in the highs + a body thump + the electric tearing
+    def strike(at, g):
+        c = noise(int(.35 * SR)); e = env_ad(len(c), .0004, .05, 3)
+        put(out, hp(c, 400) * e, at, 1.0 * g)
+        put(out, band(noise(int(.6 * SR)), 2500, 14000) * env_ad(int(.6 * SR), .0006, .16, 3), at, .85 * g)
+        th = t_of(.9); put(out, np.sin(2 * np.pi * (46 + 90 * np.exp(-th * 18)) * th) * np.exp(-th * 4.2) , at, 1.1 * g)
+        tear = band(noise(int(.5 * SR)), 900, 7000) * (1 + np.sin(2 * np.pi * 95 * t_of(.5)) * .8) * env_ad(int(.5 * SR), .003, .22, 3)
+        put(out, tear, at + .01, .55 * g)
+    strike(1.05, 1.0); strike(1.16, .55); strike(1.29, .4)
+    # the ionised channel: sizzle that dies away
+    sz = np.zeros(int(1.8 * SR))
+    for _ in range(520): i = int(rng.random() ** 1.5 * (len(sz) - 400)); sz[i:i + 400] += hp(noise(400), 3000) * np.exp(-np.arange(400) / 55) * rng.uniform(.2, .9) * (1 - i / len(sz))
+    put(out, sz, 1.1, .45)
+    # thunder: a long low roll that grows, shudders and falls
+    th = t_of(2.5); roll = lp(noise(len(th)), 160, 4) + .6 * lp(noise(len(th)), 420, 3)
+    amp = (1 - np.exp(-th / .12)) * np.exp(-th / .95); wob = 1 + .5 * np.sin(2 * np.pi * 7 * th + 1.3) * np.exp(-th / 1.2) + .3 * np.sin(2 * np.pi * 3.1 * th)
+    put(out, roll * amp * wob * 7.5, 1.12, .9)
+    out = room(out, .22, 1.4); finish(out, 'lightning')
+
+# ------------------------------------------------------------ ICE  (charge .18-.90 · whoosh · hit 1.30 · bloom creaks · end shatter 2.4 · life 5.0 s)
+def ice():
+    L = 5.0; n = int(L * SR); out = np.zeros(n)
+    tc = t_of(.74); k = tc / .74
+    air = band(noise(len(tc)), 3000, 11000) * k ** 1.5 * .25 + lp(noise(len(tc)), 600) * k * .12
+    put(out, air * np.minimum(1, tc / .1), .18)
+    for _ in range(30):   # crystal chimes gathering
+        at = .2 + rng.random() ** .7 * .66; f = rng.choice([1760, 2217, 2637, 3322, 3951, 4699]) * rng.uniform(.99, 1.01)
+        put(out, ping(f, .28, g=.5 * (.4 + at), n=int(1.0 * SR)), at, .35)
+    put(out, sweep_noise(int(.16 * SR), 6000, 1500) * env_ad(int(.16 * SR), .005, .05, 3), .88, .5)   # release
+    n2 = int(.42 * SR); w = sweep_noise(n2, 1400, 5200, .4) * np.sin(np.linspace(0, np.pi, n2)) ** 1.2; put(out, w, .9, .5)   # the lance's whistle
+    # HIT: glass cracking
+    def crack(at, g):
+        c = hp(noise(int(.25 * SR)), 1200) * env_ad(int(.25 * SR), .0003, .03, 3); put(out, c, at, .9 * g)
+        for f in (900, 1500, 2300, 3700, 5200): put(out, ping(f * rng.uniform(.97, 1.03), .35, n=int(1.4 * SR)), at, .5 * g)
+        put(out, np.sin(2 * np.pi * (70 + 120 * np.exp(-t_of(.4) * 25)) * t_of(.4)) * np.exp(-t_of(.4) * 9), at, .5 * g)
+    crack(1.30, 1.0)
+    for i in range(10):   # the bloom grows with creaks
+        at = 1.32 + rng.random() * .45; c = band(noise(int(.09 * SR)), 1800, 6500) * env_ad(int(.09 * SR), .002, .03, 3); put(out, c, at, .35)
+    def shatter(at, count, g):
+        for _ in range(count):
+            a2 = at + rng.random() ** 1.3 * .9; f = rng.uniform(1800, 9500)
+            put(out, ping(f, rng.uniform(.04, .16), n=int(.5 * SR)), a2, g * rng.uniform(.15, .55))
+        put(out, hp(noise(int(.2 * SR)), 2500) * env_ad(int(.2 * SR), .0008, .05, 3), at, .5 * g)
+    shatter(1.31, 70, 1.0); shatter(2.38, 90, .85); shatter(2.5, 40, .5)
+    out = room(out, .3, 1.8); finish(out, 'ice')
+
+# ------------------------------------------------------------ WATER  (charge .18-.90 · jet · hit 1.30 · splash · rain · life 4.2 s)
+def water():
+    L = 4.2; n = int(L * SR); out = np.zeros(n)
+    tc = t_of(.74); k = tc / .74
+    bub = lp(noise(len(tc)), 900) * (.5 + .5 * np.sin(2 * np.pi * (5 + 14 * k) * tc)) * k * .5
+    put(out, bub * np.minimum(1, tc / .08), .18, .6)
+    for _ in range(45):   # bubbles: rising chirps
+        at = .2 + rng.random() * .68; f0 = rng.uniform(300, 900); d = rng.uniform(.03, .08); tt = t_of(d)
+        b = np.sin(np.cumsum(2 * np.pi * f0 * (1 + 4 * tt / d) / SR)) * np.exp(-tt / d * 3.5); put(out, b, at, .22 * (.4 + at))
+    nn = int(.42 * SR); jet = sweep_noise(nn, 800, 3400, .5) * np.sin(np.linspace(0, np.pi, nn)) ** .8; put(out, jet, .9, .65)
+    # HIT: a wet slap + the spray
+    sl = band(noise(int(.5 * SR)), 300, 7000) * env_ad(int(.5 * SR), .001, .13, 3); put(out, sl, 1.30, 1.0)
+    th = t_of(.5); put(out, np.sin(2 * np.pi * (55 + 80 * np.exp(-th * 20)) * th) * np.exp(-th * 7), 1.30, .8)
+    spray = hp(noise(int(1.4 * SR)), 2500) * env_ad(int(1.4 * SR), .01, .45, 2.5); put(out, spray, 1.32, .45)
+    for _ in range(90):   # droplets falling back
+        at = 1.4 + rng.random() ** 1.2 * 1.7; f0 = rng.uniform(900, 2800); d = rng.uniform(.02, .06); tt = t_of(d)
+        dr = np.sin(np.cumsum(2 * np.pi * f0 * (1 + 2.5 * tt / d) / SR)) * np.exp(-tt / d * 4); put(out, dr, at, .28 * rng.uniform(.3, 1) * (1.1 - (at - 1.4) / 2.2))
+    rip = lp(noise(int(1.8 * SR)), 1200) * env_ad(int(1.8 * SR), .05, .6, 2) * (1 + .5 * np.sin(2 * np.pi * 9 * t_of(1.8))); put(out, rip, 1.4, .25)
+    out = room(out, .28, 1.5); finish(out, 'water')
+
+lightning(); ice(); water()
