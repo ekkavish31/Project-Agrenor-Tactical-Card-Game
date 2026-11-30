@@ -187,7 +187,7 @@ def ice2():
 
 # ------------------------------------------------------------ WATER 2 "Water Lance" (charge .18-.90 · jet .90-2.0 · strike 1.0 · end splash 2.15 · life 4.0 s)
 def water2():
-    L = 4.0; n = int(L * SR); out = np.zeros(n)
+    L = 5.0; n = int(L * SR); out = np.zeros(n)
     tc = t_of(.74); k = tc / .74
     bub = lp(noise(len(tc)), 900) * (.5 + .5 * np.sin(2 * np.pi * (5 + 14 * k) * tc)) * k * .5
     put(out, bub * np.minimum(1, tc / .08), .18, .6)
@@ -195,24 +195,27 @@ def water2():
         at = .2 + rng.random() * .68; f0 = rng.uniform(300, 900); d = rng.uniform(.03, .08); tt = t_of(d)
         put(out, np.sin(np.cumsum(2 * np.pi * f0 * (1 + 4 * tt / d) / SR)) * np.exp(-tt / d * 3.5), at, .22 * (.4 + at))
     put(out, sweep_noise(int(.2 * SR), 1200, 5200, .4) * env_ad(int(.2 * SR), .004, .06, 3), .88, .7)   # release
-    # the jet: a rush of water held for ~1.1 s — broad band noise with a gurgling amplitude, a low pressure body
-    nb = int(1.25 * SR); tb = t_of(1.25); env = np.minimum(1, tb / .05) * np.minimum(1, (1.25 - tb) / .3)
-    rush = band(noise(nb), 500, 7000) * (.6 + .4 * np.sin(2 * np.pi * (9 + 3 * np.sin(tb * 2)) * tb)) + lp(noise(nb), 420) * 1.1 * (.7 + .3 * np.sin(2 * np.pi * 4.6 * tb))
-    for _ in range(60):   # spray ticks
-        at = rng.random() * 1.2; i = int(at * SR)
-        if i < nb - 400: rush[i:i + 300] += hp(noise(300), 3500) * np.exp(-np.arange(300) / 60) * rng.uniform(.3, 1)
-    put(out, rush * env, .90, .7)
-    # STRIKE: a heavy slap, a body thump, a burst of spray
-    put(out, band(noise(int(.55 * SR)), 250, 8000) * env_ad(int(.55 * SR), .001, .14, 3), 1.0, 1.0)
-    th = t_of(.55); put(out, np.sin(2 * np.pi * (52 + 90 * np.exp(-th * 20)) * th) * np.exp(-th * 7), 1.0, .85)
-    put(out, hp(noise(int(1.4 * SR)), 2500) * env_ad(int(1.4 * SR), .01, .45, 2.5), 1.02, .45)
-    # THE END: the column collapses — a big wet crash and a second burst of droplets
-    put(out, band(noise(int(.8 * SR)), 200, 7000) * env_ad(int(.8 * SR), .002, .2, 3), 2.12, .95)
-    tt2 = t_of(.6); put(out, np.sin(2 * np.pi * (46 + 70 * np.exp(-tt2 * 16)) * tt2) * np.exp(-tt2 * 6), 2.12, .8)
-    put(out, hp(noise(int(1.2 * SR)), 2500) * env_ad(int(1.2 * SR), .01, .4, 2.5), 2.14, .5)
-    for _ in range(130):   # droplets falling back, both bursts
-        at = 1.15 + rng.random() ** 1.1 * 2.2; f0 = rng.uniform(900, 2800); d = rng.uniform(.02, .06); tt = t_of(d)
-        put(out, np.sin(np.cumsum(2 * np.pi * f0 * (1 + 2.5 * tt / d) / SR)) * np.exp(-tt / d * 4), at, .28 * rng.uniform(.3, 1) * max(.15, 1.1 - (at - 1.15) / 2.5))
+    # the water ball in flight (.90 → 1.25): a wet whoosh that rises as it nears, a gurgling body and shed drops
+    nb = int(.4 * SR); tb = t_of(.4); sh = np.sin(np.linspace(0, np.pi, nb)) ** .9
+    whoosh = sweep_noise(nb, 600, 3200, .45) * sh + lp(noise(nb), 380) * .9 * sh * (.7 + .3 * np.sin(2 * np.pi * 7 * tb))
+    for _ in range(40):
+        at = rng.random() * .38; i = int(at * SR)
+        if i < nb - 300: whoosh[i:i + 260] += hp(noise(260), 3200) * np.exp(-np.arange(260) / 55) * rng.uniform(.3, 1)
+    put(out, whoosh, .90, .8)
+    # STRIKE at 1.25: a heavy slap, a body thump, a burst of spray
+    HS = 1.25
+    put(out, band(noise(int(.55 * SR)), 250, 8000) * env_ad(int(.55 * SR), .001, .14, 3), HS, 1.0)
+    th = t_of(.55); put(out, np.sin(2 * np.pi * (52 + 90 * np.exp(-th * 20)) * th) * np.exp(-th * 7), HS, .85)
+    put(out, hp(noise(int(1.4 * SR)), 2500) * env_ad(int(1.4 * SR), .01, .45, 2.5), HS + .02, .45)
+    # THE END (1.1 s after the strike): the water falls back — a big wet crash and a second burst of droplets
+    ET = HS + 1.1
+    put(out, band(noise(int(.8 * SR)), 200, 7000) * env_ad(int(.8 * SR), .002, .2, 3), ET - .03, .95)
+    tt2 = t_of(.6); put(out, np.sin(2 * np.pi * (46 + 70 * np.exp(-tt2 * 16)) * tt2) * np.exp(-tt2 * 6), ET - .03, .8)
+    put(out, hp(noise(int(1.2 * SR)), 2500) * env_ad(int(1.2 * SR), .01, .4, 2.5), ET - .01, .5)
+    for _ in range(140):   # droplets falling back, both bursts
+        at = HS + .15 + rng.random() ** 1.1 * 2.4; f0 = rng.uniform(900, 2800); d = rng.uniform(.02, .06); tt = t_of(d)
+        put(out, np.sin(np.cumsum(2 * np.pi * f0 * (1 + 2.5 * tt / d) / SR)) * np.exp(-tt / d * 4), at, .28 * rng.uniform(.3, 1) * max(.15, 1.1 - (at - HS - .15) / 2.6))
+    rip = lp(noise(int(1.8 * SR)), 1200) * env_ad(int(1.8 * SR), .05, .6, 2) * (1 + .5 * np.sin(2 * np.pi * 9 * t_of(1.8))); put(out, rip, HS + .2, .22)
     out = room(out, .28, 1.5); finish(out, 'water2')
 
 lightning(); ice(); water(); wind(); ice2(); water2()

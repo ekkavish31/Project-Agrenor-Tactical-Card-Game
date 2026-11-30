@@ -13,13 +13,16 @@ let ready=false,marketReady=false,initialized=false,lastStamp='',lastMotion='',i
 // Cover the iframe before navigation, including the gap before its own scripts run.
 const loading=window.StdLoader?window.StdLoader.make({title:'กำลังเตรียมสถานที่',step:'กำลังเปิดหน้าบันทึกการเดินทาง',absolute:true}):document.createElement('div');loading.hidden=true;host.appendChild(loading);   /* v98.1108 · the standard loading screen (js/game-loader.js) */
 let loadTimer=0;(loading.querySelector('.gl-retry')||{}).onclick=()=>{if(marketOpen){marketReady=false;marketFrame.src=marketFrame.src;sync()}};
-let loadingWait=false,loadEndToken=0;
+let loadingWait=false,loadEndToken=0,loadVal=0,loadShown=0,loadStart=0,loadTick=0;
+/* v98.1234 · the sub-map loading bar SHOWS PROGRESS (same bar as the standard loader) instead of the sliding "working" bar: the place page reports how many of its pictures are decoded (img-gate.js → 'loadprogress'); before it reports (the page itself is still arriving) the bar creeps up to ~30 % on its own, so it never stands still. It never goes backwards and stays under 97 % until the place says it is ready. */
+function paintLoad(){const f=Math.max(loadVal*.95,.3*(1-Math.exp(-(performance.now()-loadStart)/2200)));loadShown=Math.max(loadShown,f);window.StdLoader?.progress(loading,Math.min(.97,loadShown))}
+function stopLoadTick(){clearInterval(loadTick);loadTick=0}
 function syncLoading(){
  const wait=marketOpen&&!marketReady;if(wait===loadingWait)return;loadingWait=wait;const token=++loadEndToken;clearTimeout(loadTimer);
  const rb=loading.querySelector('.gl-retry');if(rb)rb.hidden=true;
  if(wait){loading.hidden=false;document.body.classList.toggle('scene-loading',true);window.MipLoader?.still(loading,false);
-  window.StdLoader?.progress(loading,null);const sp=loading.querySelector('.gl-step');if(sp)sp.textContent='กำลังเปิดหน้าบันทึกการเดินทาง';loadTimer=setTimeout(()=>{if(sp)sp.textContent='กำลังรอภาพของสถานที่…';if(rb)rb.hidden=false},15000);
- }else{const end=()=>{if(token!==loadEndToken)return;loading.hidden=true;document.body.classList.toggle('scene-loading',false)};
+  loadVal=0;loadShown=0;loadStart=performance.now();stopLoadTick();paintLoad();loadTick=setInterval(paintLoad,120);const sp=loading.querySelector('.gl-step');if(sp)sp.textContent='กำลังเปิดหน้าบันทึกการเดินทาง';loadTimer=setTimeout(()=>{if(sp)sp.textContent='กำลังรอภาพของสถานที่…';if(rb)rb.hidden=false},15000);
+ }else{stopLoadTick();const end=()=>{if(token!==loadEndToken)return;loading.hidden=true;document.body.classList.toggle('scene-loading',false)};
   if(!marketOpen||loading.hidden){window.MipLoader?.still(loading,false);end()}
   else{window.StdLoader?.progress(loading,1);Promise.resolve(window.StdLoader?.finish(loading)||window.MipLoader?.still(loading,true)).then(()=>setTimeout(end,350))}
  }
@@ -74,6 +77,7 @@ window.addEventListener('message',e=>{const m=e.data;if(e.source===frame.content
  else if(m.type==='menu')menu(m.id);
  }else if(e.source===marketFrame.contentWindow&&m?.source==='project-a-place'){
  if(m.type==='ready'){if(m.place&&m.place!==placeId.replace(/^in:/,''))return;marketReady=true;post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});sync()}
+ else if(m.type==='loadprogress'&&typeof m.value==='number'){if(m.place&&m.place!==placeId.replace(/^in:/,''))return;loadVal=Math.max(loadVal,Math.min(1,m.value/100));if(loadingWait)paintLoad()}
  else if(m.type==='leave'&&marketOpen&&!busy)openTown();
  else if(m.type==='action'&&marketOpen&&!busy&&s.mode!=='battle'&&(s.village.location===placeAct||placeId.startsWith('in:'))&&typeof m.id==='string')Promise.resolve(runPlaceAction(m.id)).then(()=>{lastStamp='';sync()});
  else if(m.type==='menu')menu(m.id);

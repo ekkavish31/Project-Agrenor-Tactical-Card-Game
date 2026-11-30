@@ -31,6 +31,7 @@
   const n=list.filter(settled).length,stable=count===list.length;count=list.length;
   const complete=list.length>0&&n===list.length&&document.readyState!=='loading'&&painted;
   progress.value=Math.min(99,Math.round(n/Math.max(1,list.length)*95));
+  try{if(root.parent&&root.parent!==root)root.parent.postMessage({source:'project-a-place',type:'loadprogress',value:Math.min(99,Math.round(n/Math.max(1,list.length)*95)),place:new URLSearchParams(location.search).get('place')||''},'*')}catch(e){}   /* v98.1234 · the town's sub-map loader shows this as its progress bar */
   quiet=complete&&stable?quiet+1:0;
   if(quiet>=3){open=false;progress.value=100;if(root.Image===TrackedImage)root.Image=Orig;Promise.resolve(root.StdLoader?.finish(veil)).then(()=>setTimeout(()=>{root.__imgGateOpen=false;veil.remove();list.length=0;resolve();root.dispatchEvent(new Event('agrenor-scene-ready'))},350));return}
   if(performance.now()-t0>15000){msg.textContent='กำลังรอภาพของฉาก หากรอนานลองโหลดใหม่ได้';retry.hidden=false}
