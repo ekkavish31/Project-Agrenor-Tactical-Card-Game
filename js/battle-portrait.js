@@ -95,7 +95,8 @@
   function face(u, m, o = {}) {
     const j = jobOf(u), look = o.look === 'female' ? 'female' : 'male', other = look === 'female' ? 'male' : 'female';
     if (u.side === 'monster') {
-      const mk = u.evoShow || u.kind;
+      const ART_AS = { soldier: 'bandit', blightBeetle: 'pest' };   /* v98.1246 · temporary stand-in kinds borrow another kind's portrait (js/town-battle.js MON artAs) until their own pictures exist */
+      const mk = ART_AS[u.evoShow || u.kind] || u.evoShow || u.kind;
       if (!o.monCode && bossPortrait(u)) return { src: `assets/portraits/boss-${mk}-${BOSS_EXPR[m] || 'neutral'}.webp`, pos: '50% 8%', size: '100%', kind: 'real' };
       return o.monCode && root.CodeMonsters ? { src: root.CodeMonsters.icon(mk), pos: '50% 50%', size: '100%', kind: 'still' } : { src: `assets/cards/portraits/en-${mk}.webp`, pos: '50% 28%', size: '150%', kind: 'still' };
     }
