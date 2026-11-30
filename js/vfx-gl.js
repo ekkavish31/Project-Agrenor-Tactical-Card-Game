@@ -12,7 +12,7 @@
   const url = path => { if (!SRC) return path; const u = new URL('../' + path, SRC), v = new URL(SRC).searchParams.get('v'); if (v) u.searchParams.set('v', v); return u.href };
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) };
   const VERT = 'attribute vec2 a;varying vec2 v_uv;void main(){v_uv=(a+1.)*.5;gl_Position=vec4(a,0.,1.);}';
-  let gl = null, glc = null, failed = false, noiseTex = null, buf = null, stage = null, sg = null, GW = 0, GH = 0;
+  let gl = null, glc = null, failed = false, noiseTex = null, buf = null, stage = null, sg = null, stage2 = null, sg2 = null, GW = 0, GH = 0;
   const images = {}, texs = {}, progs = [];
   function init() {
     if (gl || failed) return !!gl;
@@ -21,7 +21,7 @@
       gl = glc.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
       if (!gl) throw Error('no webgl');
       glc.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; progs.forEach(p => p.p = null); for (const k in texs) delete texs[k]; noiseTex = null; buf = null });
-      stage = document.createElement('canvas'); sg = stage.getContext('2d');
+      stage = document.createElement('canvas'); sg = stage.getContext('2d'); stage2 = document.createElement('canvas'); sg2 = stage2.getContext('2d');
       GW = GH = 256;
     } catch (_) { failed = true; gl = null; return false }
     return true;
@@ -43,6 +43,7 @@
   function shared() {
     if (!buf) { buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW) }
     if (!texs.bg) texs.bg = texture(0, false);
+    if (!texs.mask) { texs.mask = texture(3, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0])) }
     if (!noiseTex) {
       noiseTex = texture(1, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       let seed = 872361; const bytes = new Uint8Array(256 * 256 * 4);
@@ -71,6 +72,15 @@
         sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cvs, x0, y0, cwid, chei, 0, 0, w, h);
         shared(); gl.useProgram(P.p);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texs.bg); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, stage);
+        /* v98.1234 · OCCLUSION: o.mask = a canvas (same pixel grid as the game canvas) holding the TARGET UNIT drawn alone — its alpha tells the shader where the character stands, so the parts of the effect that are BEHIND it (far half of the floor effects, rear petals / spikes / arcs) are hidden by the body, while the parts in front are drawn over it */
+        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texs.mask);
+        const hasMask = !!o.mask;
+        if (hasMask) {
+          if (stage2.width !== w || stage2.height !== h) { stage2.width = w; stage2.height = h }
+          sg2.setTransform(1, 0, 0, 1, 0, 0); sg2.globalCompositeOperation = 'copy'; sg2.drawImage(o.mask, x0, y0, cwid, chei, 0, 0, w, h);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, stage2);
+        }
+        gl.uniform1i(uni(P, 'u_mask'), 3); gl.uniform1f(uni(P, 'u_hasMask'), hasMask ? 1 : 0);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noiseTex);
         if (P.atlas) {
           if (!P.atlasTex || P.atlasOf !== images[P.atlas]) { P.atlasTex = texture(2, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[P.atlas]); P.atlasOf = images[P.atlas] }
@@ -96,6 +106,7 @@
 
   /* ---------------------------------------------------------------- FIREBALL I ---------------------------------------------------------------- */
   const FRAG = `precision highp float;
+uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;
 uniform sampler2D u_noise;
 uniform sampler2D u_flames;
@@ -222,6 +233,7 @@ vec3 seal(vec2 q,float r,float clock){
 }
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
+ float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;   /* 1 = nothing of the target here, 0 = the body hides whatever is BEHIND it */
  float t=u_t,flight=step(.90,t)*(1.-step(u_hit,t));
  float ch=sat((t-.18)/.48),charge=step(.18,t)*(1.-step(.90,t));
  vec2 caster=u_caster,target=u_target;
@@ -251,6 +263,7 @@ void main(){
  }
  float elapsed=t-u_hit;
  vec2 floorAt=target+vec2(0.,141.);
+ float farB=(px.y<floorAt.y)?behindW:1.;
  float size=sqrt(u_blastScale/.40);
  // A refractive front extends beyond both the hot core and the spreading fuel.
  if(elapsed>=0.&&elapsed<.48){
@@ -307,7 +320,7 @@ void main(){
    vec2 uv=vec2(.5+q.x*.47,.50+q.y*.45);
    skin+=painted(uv,2.5+age*4.+seed*.7)*vec3(1.05,.58,.31);
    float erosion=smoothstep(.20+age*.27,.50+age*.23,n+.065*profile);
-   float alpha=coverage*(.29+.63*split)*erosion*smoothstep(0.,.042,local);
+   float alpha=coverage*(.29+.63*split)*erosion*smoothstep(0.,.042,local)*(z<.5?behindW:1.);
    sum=mix(sum,skin,alpha);trans*=1.-alpha;
    if(mod(j,3.)<1.5){
     vec2 axis=normalize(vec2(cos(angle)*.96,sin(angle)*.52-.58));
@@ -385,8 +398,8 @@ void main(){
   bg*=1.-patch*(.23+.56*grain)*smoothstep(.02,.30,elapsed);
   float spread=1.-exp(-elapsed*14.);
   float front=exp(-abs(length(patchQ)+.16*(grain-.5)-spread)*12.)*exp(-elapsed*4.);
-  sum+=vec3(4.,.58,.07)*front*(.23+.9*grain);
-  sum+=vec3(1.60,.14,.016)*burn*patch*smoothstep(.38,.71,grain)*(.40+.60*spread);
+  sum+=vec3(4.,.58,.07)*front*(.23+.9*grain)*farB;
+  sum+=vec3(1.60,.14,.016)*burn*patch*smoothstep(.38,.71,grain)*(.40+.60*spread)*farB;
   if(burn>.001){
    for(int k=0;k<34;k++){
     float j=float(k),seed=hash(j+10.),angle=j*2.39996+seed*.55;
@@ -406,7 +419,7 @@ void main(){
      vec2 q=vec2((px.x-root.x)/w,(root.y-px.y)/h);
      q.x-=q.y*q.y*(.11*sin(local*3.7+j)+.14*cos(angle));
      float pose=mix(2.9+.95*sin(local*(5.+seed*4.)+j),6.7,smoothstep(.43,1.,phase));
-     sum+=plume(q,local+j*.41,seed,family,pose)*vec3(.94,.80,.65)*strength*burn;
+     sum+=plume(q,local+j*.41,seed,family,pose)*vec3(.94,.80,.65)*strength*burn*(root.y<floorAt.y-6.?behindW:1.);
     }
    }
   }
@@ -562,7 +575,7 @@ void main(){
     if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * 1.6) return false;   /* no shooter / point blank: the caller uses the painted look */
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
     const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    if (!FB.draw(g, { t, s, caster: C, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
+    if (!FB.draw(g, { t, s, caster: C, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
     overlay(g, t, C, T, s, low ? .5 : 1); return true;
   }
   root.VfxGL = { make, ready: () => init() };

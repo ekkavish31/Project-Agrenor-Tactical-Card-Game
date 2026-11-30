@@ -1599,10 +1599,13 @@
     return battle.draw({ ...e, kind, from: keepSource ? e.from : null }, (t - strike) / (1 - strike),
       p, keepSource || e.kind === 'sigHeavyM' ? a : p, g, { w: UNIT });
   }
+  let silFn = null, silCv = null;   /* set by draw() each frame · see the silhouette note there */
+  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL)$/;
   function fxDraw(g, now) {
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of effects) {
       const t = Math.min(1, (now - e.start) / e.duration), p = project(e.to.x, e.to.y), a = e.from ? project(e.from.x, e.from.y) : p;
+      if (silFn && e.to && GL_LOOKS.test(window.VfxKit?.choiceOf(e.kind) || '')) { try { e.maskCv = silFn(e) } catch (_) { e.maskCv = null } }
       g.save(); let ok = specialArt(g, e, t, p, a);
       if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, p, a, g, { w: UNIT, h: UNIT / 2 }) } catch (err) { ok = false }
       if (!ok) { g.globalAlpha = 1 - t; g.strokeStyle = e.color || '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .6, Math.max(0, UNIT * (.3 + t * .6)), Math.max(0, UNIT * (.18 + t * .35)), 0, 0, 7); g.stroke() }
@@ -2086,6 +2089,19 @@
     window.__fieldOrder = order;   /* v98.284 · read by tools/check-field-occlusion.cjs */
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
+    /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */
+    silFn = e => {
+      if (!e.to || window.BattlePolish?.quality === 'low') return null;
+      const u = st.units.find(x => Math.abs(x.vu - e.to.x) < .01 && Math.abs(x.vv - e.to.y) < .01); if (!u || u.hp <= 0 && u.deadAt) return null;
+      const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return null;
+      const cw = g.canvas.width, ch = g.canvas.height, o = kbOff(u, t);
+      if (!silCv) silCv = document.createElement('canvas'); if (silCv.width !== cw || silCv.height !== ch) { silCv.width = cw; silCv.height = ch }
+      const og = silCv.getContext('2d'), main = g;
+      og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.clearRect(0, 0, cw, ch);
+      og.save(); og.setTransform(m); og.translate(o.x, o.y);
+      g = og; try { drawUnit(u) } finally { g = main }
+      og.restore(); return silCv;
+    };
     const tintPass = (u, t, o, fnDraw) => {   /* g is draw()'s own binding, so drawUnit(u) paints wherever g points */
       const k = tintK(u, t); if (k <= .02) return; const d = TINT[u.tint.k], m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return;
       const q = project(u.vu, u.vv), big = u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1, cw = g.canvas.width, ch = g.canvas.height;
