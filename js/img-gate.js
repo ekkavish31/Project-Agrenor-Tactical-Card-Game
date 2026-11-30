@@ -9,6 +9,8 @@
  root.SceneLoad={done,painted:()=>{painted=true}};
  function TrackedImage(w,h){const im=new Orig(w,h);if(open)list.push(im);return im}
  TrackedImage.prototype=Orig.prototype;root.Image=TrackedImage;
+ /* v98.1219 · the HUD pictures / paper frames started by js/ui-preload.js are part of the first screen: the veil waits for them too (they were created before this gate and were never tracked) */
+ try{for(const im of root.UIPreload?.critical||[])list.push(im)}catch(e){}
  /* v98.1108 · the standard loading screen (js/game-loader.js: same look as the game's own loading screen) */
  const veil=(root.StdLoader?root.StdLoader.make({id:'imgGateVeil',title:'กำลังเตรียมฉาก',step:'กำลังเปิดหน้าบันทึกการเดินทาง'}):document.createElement('div'));veil.id='imgGateVeil';
  document.documentElement.appendChild(veil);
