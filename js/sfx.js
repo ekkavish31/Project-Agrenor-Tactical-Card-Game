@@ -59,7 +59,12 @@
     if (off) return false; const v = vol(); if (!v) return false;
     try { if (encAudio) encAudio.pause(); encAudio = new Audio('assets/audio/sfx/vfx/encounter.mp3'); encAudio.volume = Math.min(1, v * 1.15); const p = encAudio.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
   }
-  const api = root.Sfx = { V, BATTLE, encounter, gainOf, mix, MIXKEY, play, back, hover, battle, walk, preload, has: n => !!V[n], ready, set(p) { Object.assign(cfg, p); try { localStorage.setItem('project-a-sfx', JSON.stringify(cfg)) } catch (e) { } }, off: v => { off = !!v } };
+  /* v98.1241 · a whole recording of an effect (the WebGL spells' sounds) · rate = the battle speed (pitch kept) · several can overlap */
+  function recording(file, rate = 1, gain = 1) {
+    if (off) return false; const v = vol(); if (!v) return false;
+    try { const a = new Audio(file); a.volume = Math.min(1, v * 1.1 * gain); a.playbackRate = Math.max(.5, Math.min(3, rate)); try { a.preservesPitch = true } catch (e) { } const p = a.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
+  }
+  const api = root.Sfx = { V, BATTLE, encounter, recording, gainOf, mix, MIXKEY, play, back, hover, battle, walk, preload, has: n => !!V[n], ready, set(p) { Object.assign(cfg, p); try { localStorage.setItem('project-a-sfx', JSON.stringify(cfg)) } catch (e) { } }, off: v => { off = !!v } };
 
   /* ---- automatic UI sounds ---- */
   const HIT = 'button,[role=button],a[href],summary,select,input[type=checkbox],input[type=radio],.btn,label.chk,[data-a],[data-act]';
