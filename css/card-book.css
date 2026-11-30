@@ -207,3 +207,7 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side button em{position:absolute!important;top:calc(var(--u)*.25)!important;left:calc(var(--u)*3.3)!important;right:auto!important;min-width:calc(var(--u)*1.35);height:calc(var(--u)*1.35);font-size:calc(var(--u)*.85)!important;line-height:1!important;z-index:1}
 .cb-v2 .cb-tabs.cb-side.R button em{left:calc(var(--u)*2.3)!important}
 .cb-v2 .cb-tabs.cb-side button b{font-size:calc(var(--u)*1.05)!important;margin-left:calc(var(--u)*.2)!important}
+/* v98.1229 · side ribbons: no count, and every ribbon the SAME size and place (the open one was longer / pushed out) — the open tab is shown by its colour only, so the pictures and names line up in one column */
+.cb-v2 .cb-tabs.cb-side button em{display:none!important}
+.cb-v2 .cb-tabs.cb-side button,.cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*10.5)!important;transform:none!important;margin:0!important}
+.cb-v2 .cb-tabs.cb-side button.on{box-shadow:0 0 0 calc(var(--u)*.12) #ffe08a inset,calc(var(--u)*.15) calc(var(--u)*.25) calc(var(--u)*.4) #0007}
