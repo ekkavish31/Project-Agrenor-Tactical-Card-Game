@@ -152,4 +152,37 @@ def wind():
     put(out, gust, 1.35, .7)
     out = room(out, .25, 1.4); finish(out, 'wind')
 
-lightning(); ice(); water(); wind()
+# ------------------------------------------------------------ ICE 2 "Ray of Frost" (charge .18-.90 · beam .90-2.0 · strike 1.0 · end shatter 2.15 · life 4.0 s)
+def ice2():
+    L = 4.0; n = int(L * SR); out = np.zeros(n)
+    tc = t_of(.74); k = tc / .74
+    swell = (band(noise(len(tc)), 2500, 11000) * k ** 1.6 * .3 + lp(noise(len(tc)), 500) * k * .12) * np.minimum(1, tc / .1)
+    put(out, swell, .18, .9)
+    for _ in range(26):
+        at = .2 + rng.random() ** .7 * .66; f = rng.choice([1760, 2217, 2637, 3322, 3951, 4699]) * rng.uniform(.99, 1.01)
+        put(out, ping(f, .3, g=.5 * (.4 + at), n=int(1.0 * SR)), at, .35)
+    put(out, sweep_noise(int(.2 * SR), 2500, 9000, .4) * env_ad(int(.2 * SR), .004, .06, 3), .88, .7)   # the release zing
+    # the beam: a sustained crystalline sizzle with a thin whine, amplitude-modulated, it settles, wavers and lets go
+    nb = int(1.25 * SR); tb = t_of(1.25); env = np.minimum(1, tb / .06) * np.minimum(1, (1.25 - tb) / .3)
+    siz = band(noise(nb), 2200, 8500) * (.55 + .45 * np.sin(2 * np.pi * (70 + 10 * np.sin(tb * 3)) * tb))
+    whine = np.sin(np.cumsum(2 * np.pi * (1650 + 120 * np.sin(2 * np.pi * 5.5 * tb)) / SR)) * .22 + np.sin(np.cumsum(2 * np.pi * (2480 + 160 * np.sin(2 * np.pi * 4.1 * tb)) / SR)) * .12
+    hum = np.sin(2 * np.pi * 118 * tb) * .22 + lp(noise(nb), 300) * .3
+    put(out, (siz * .9 + whine + hum) * env, .90, .75)
+    for _ in range(40):   # frost crackle riding the beam
+        at = 1.0 + rng.random() * 1.0; c = hp(noise(int(.05 * SR)), 3500) * env_ad(int(.05 * SR), .001, .012, 3); put(out, c, at, .3 * rng.uniform(.3, 1))
+    # STRIKE: glass crack, a "shing" of spikes shooting out, and the thump
+    c = hp(noise(int(.3 * SR)), 1200) * env_ad(int(.3 * SR), .0003, .04, 3); put(out, c, 1.0, 1.0)
+    put(out, sweep_noise(int(.22 * SR), 2000, 10000, .35) * env_ad(int(.22 * SR), .003, .07, 3), 1.0, .95)
+    for f in (1100, 1700, 2600, 3900, 5600): put(out, ping(f * rng.uniform(.97, 1.03), .4, n=int(1.5 * SR)), 1.0, .5)
+    th = t_of(.5); put(out, np.sin(2 * np.pi * (62 + 110 * np.exp(-th * 24)) * th) * np.exp(-th * 8), 1.0, .6)
+    def shat(at, count, g):
+        for _ in range(count):
+            a2 = at + rng.random() ** 1.3 * 1.0; f = rng.uniform(1800, 9500)
+            put(out, ping(f, rng.uniform(.04, .16), n=int(.5 * SR)), a2, g * rng.uniform(.15, .55))
+        put(out, hp(noise(int(.2 * SR)), 2500) * env_ad(int(.2 * SR), .0008, .05, 3), at, .5 * g)
+    shat(1.02, 50, .8); shat(2.15, 95, .85); shat(2.28, 40, .5)
+    for _ in range(40):   # snow glitter settling
+        at = 1.3 + rng.random() * 2.2; put(out, ping(rng.uniform(5000, 11000), .03, n=int(.2 * SR)), at, .12 * rng.uniform(.4, 1))
+    out = room(out, .3, 1.8); finish(out, 'ice2')
+
+lightning(); ice(); water(); wind(); ice2()
