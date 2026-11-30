@@ -96,4 +96,10 @@ ok(!/Paelasael|Veshra|Wyridean|Zern-Va|Grat\b|Heracean|Borak|Aeth/.test(JSON.str
 { const g = game('release'); M.set(g, 'war', 3); const S = S0(); const r = C.resolve(g, S, C.byId.caravanEscort, 2, {}); ok(M.flag(g, 'clinicMeds') === 'late' || r.check || r.blocked, 'detour with the civilian pass → medicine late (or the knowledge check runs)'); }
 { const g = game('release'); const S = S0(); C.resolve(g, S, C.byId.caravanEscort, 1, {}); ok(M.flag(g, 'clinicMeds') === 'ontime' && M.flag(g, 'caravan') === 'hired', 'hired guards → medicine on time'); }
 { const g = game('climax'); const S = S0(); C.expire(g, S); ok(M.flag(g, 'clinicMeds') === 'short' && M.flag(g, 'cr_caravanEscort') === 'fb', 'skipped → clinic open with short medicine (fallback)'); ok(!M.flag(g, 'clinicVisits'), 'no clinicVisits handed out by the caravan'); }
+/* v98.1248 · knightWatch / prisonerLedger (TODO §47 3.4) */
+{ const g = game('release'); M.set(g, 'war', 3); const S = S0({ gold: 50 }); ok(C.byId.knightWatch && C.byId.prisonerLedger, 'both events exist');
+  let r = C.resolve(g, S, C.byId.knightWatch, 0, {}); ok(M.flag(g, 'knightWatch') === 'carried' && S.gold === 35 && M.flag(g, 'infectedHelped') === 1 && !/Xyriel|ก้อนหิว/.test(C.byId.knightWatch.text), 'carry the knight to Irene: -15g, counts as helping, no spoiler names');
+  const g2 = game('release'); r = C.resolve(g2, S0(), C.byId.prisonerLedger, 0, {}); ok(M.flag(g2, 'prisonerLedger') === 'copied' && M.flag(g2, 'laborEvidence') === true && M.flag(g2, 'mineInfo') === 1, 'copy the ledger: labour evidence + mine info');
+  const g3 = game('release'); r = C.resolve(g3, S0(), C.byId.prisonerLedger, 2, {}); ok(M.flag(g3, 'prisonerLedger') === 'skipped' && !M.flag(g3, 'laborEvidence'), 'skip: no evidence, nothing locked');
+  const g4 = game('climax'); C.expire(g4, S0()); ok(M.flag(g4, 'cr_knightWatch') === 'fb' && M.flag(g4, 'cr_prisonerLedger') === 'fb', 'skipped events fall back without claiming a choice'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
