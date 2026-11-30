@@ -365,12 +365,12 @@ const SCENES={
  awaken:{bg:B.market,tint:'night',fx:['stars','embers'],lines:[
   {text:'การต่อสู้ใกล้จบ แต่หัวหน้าโจรยังไม่ยอม มันเงื้อดาบใส่{hero}ที่หมดแรง'},
   {face:'angry',who:'boss',shake:true,text:'จบแค่นี้แหละ เด็กหมู่บ้าน!'},
-  {wait:500,flash:'#ffd27a',shake:'big',burst:{x:.5,y:.5,hue:36,n:180,speed:9,ringColor:'rgba(255,200,110,.95)'},tint:'warm',fx:['embers','motes','rays'],text:'แล้วบางอย่างในอกก็ตื่นขึ้น'},
+  {wait:500,flash:'#ffd27a',shake:'big',burst:{x:.5,y:.5,hue:36,n:180,speed:9,ringColor:'rgba(255,200,110,.95)'},tint:'warm',fx:['embers','motes','rays'],text:'แต่{hero}ยังไม่ยอมล้ม'},
   {burst:{x:.5,y:.75,hue:30,n:80,speed:5,grav:.1,ring:false},text:'แสงสีอำพันระเบิดออกจากตัว{hero} พื้นดินใต้เท้าสั่นสะเทือน ดาบของโจรกระเด็นหลุดมือ'},
-  {face:'surprised',who:'boss',text:'แก่นพลัง... เด็กนี่มีแก่นพลัง!? ถอย! ถอยไป!'},
+  /* v98.1241 · Nor'Chorthal rework: no NPC reads the fight as an awakening core / bloodline (Narrative Handoff §03) — the player sees what happened, nobody explains it */{face:'surprised',who:'boss',text:'เด็กพวกนี้... ไม่ยอมแพ้เลย! ถอย! ถอยไป!'},
   {tint:'night',fx:['stars','fireflies'],text:'พวกโจรหนีหายไปในความมืด ทิ้งถุงผ้าไว้ใบหนึ่ง'},
   {face:'think',who:'hero',text:'นี่มัน... แผนที่ กับจานหินเก่า ๆ'},
-  {text:'ได้รับ: แผนที่สมบัติเก่า · จานหินโบราณ\nแก่นพลังธาตุดินตื่นขึ้น (+1 แต้มสเตตัส)'}]},
+  {text:'ได้รับ: แผนที่สมบัติเก่า · จานหินโบราณ\nผ่านศึกแรกที่บ้าน (+1 แต้มสเตตัส)'}]},
  plate:{bg:B.market,tint:'night',fx:['lanterns','stars'],lines:[
   {face:'think',who:'elder',text:'อักษรแบบนี้ข้าไม่เคยเห็น... ไม่ใช่ของโจรแถวนี้แน่'},
   {face:'think',who:'hero',text:'ผู้ใหญ่พอจะรู้ไหมว่าใครอ่านออก'},

@@ -40,7 +40,7 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   M.advanceTo(g, 'release', { silent: true }); ok(SC.services(g, 'willowshore').some(s => s.key === 'st:clinic'), 'clinic at war 3');
   let r = SC.run(g, 'northgate', 'st:faith', S, ctx); ok(M.flag(g, 'faithVisits') === 1 && T.has(g, 'site.faith') && M.flag(g, 'faithHeard') === 1, 'faith house step 1'); SC.run(g, 'northgate', 'st:faith', S, ctx); SC.run(g, 'northgate', 'st:faith', S, ctx); SC.run(g, 'northgate', 'st:faith', S, ctx); ok(M.flag(g, 'faithVisits') === 3, 'faith capped at 3');
   r = SC.run(g, 'lakenhold', 'st:army', S, ctx); ok(S.gold > 100 && !S.cargo.iron && !S.cargo.fish && M.flag(g, 'armyOrders') === 1 && T.has(g, 'site.army'), 'army buys the cargo at a premium'); r = SC.run(g, 'lakenhold', 'st:army', S, ctx); ok(/ไม่มี/.test(r.lines[0]), 'nothing to sell');
-  r = SC.run(g, 'willowshore', 'st:clinic', S, ctx); ok(M.flag(g, 'clinicVisits') === 1 && T.has(g, 'site.clinic'), 'clinic visit');
+  r = SC.run(g, 'willowshore', 'st:clinic', S, ctx); ok(M.flag(g, 'clinicStays') === 1 && !M.flag(g, 'clinicVisits') && T.has(g, 'site.clinic'), 'clinic stay (not counted as helping)');
   ok(SC.face('vik').src.startsWith('data:') === (typeof document !== 'undefined') || SC.face('vik') !== null, 'face helper') }
 // v98.489 · NPC พูดถึงสิ่งที่ผู้เล่นทำ (REACT)
 { const allLocal = Object.values(ST.LOCALS).flat().map(x => x[0]), ids = SC.CAST.map(c => c.id);
