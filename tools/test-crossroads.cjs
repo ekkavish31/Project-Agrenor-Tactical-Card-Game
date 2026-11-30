@@ -92,4 +92,8 @@ ok(!/Paelasael|Veshra|Wyridean|Zern-Va|Grat\b|Heracean|Borak|Aeth/.test(JSON.str
   const S = S0(); C.resolve(g, S, C.byId.dragonName, 2, {}); ok(M.flag(g, 'dragonNamed') === 'asked' && M.flag(g, 'dragonSediment') === true, 'asking about the sediment: flags');
   const g2 = game('mine'); ok(!C.eligible(g2, S0(), 'thornwatch', C.byId.dragonWell), 'Mierris tells nothing before the name is known'); M.set(g2, 'dragonNamed', 'kept'); ok(C.eligible(g2, S0(), 'thornwatch', C.byId.dragonWell), 'after the name she explains what it guards');
   const S2 = S0(); C.resolve(g2, S2, C.byId.dragonWell, 1, {}); ok(M.flag(g2, 'dragonAlly') === true && M.flag(g2, 'dragonPlan') === 'ally', 'ask her to come along'); }
+/* v98.1241 · vertical slice: the medicine caravan for Irene (TODO §47 H6) */
+{ const g = game('release'); M.set(g, 'war', 3); const S = S0(); const r = C.resolve(g, S, C.byId.caravanEscort, 2, {}); ok(M.flag(g, 'clinicMeds') === 'late' || r.check || r.blocked, 'detour with the civilian pass → medicine late (or the knowledge check runs)'); }
+{ const g = game('release'); const S = S0(); C.resolve(g, S, C.byId.caravanEscort, 1, {}); ok(M.flag(g, 'clinicMeds') === 'ontime' && M.flag(g, 'caravan') === 'hired', 'hired guards → medicine on time'); }
+{ const g = game('climax'); const S = S0(); C.expire(g, S); ok(M.flag(g, 'clinicMeds') === 'short' && M.flag(g, 'cr_caravanEscort') === 'fb', 'skipped → clinic open with short medicine (fallback)'); ok(!M.flag(g, 'clinicVisits'), 'no clinicVisits handed out by the caravan'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
