@@ -100,7 +100,7 @@
     return { pts, cuts, floor: +((m.bottom + 1) / m.h).toFixed(4), at: Date.now() } }
   /* store a guess in rec.auto[dir] (never over the player's own points / lines) and set the floor when it is missing */
   function setAuto(rec, dir, g, m) { if (!rec || !g) return false; (rec.auto ||= {})[dir] = { pts: g.pts, cuts: g.cuts, at: g.at }; if (m) ensureFloor(rec, dir, m); return true }
-  const REQUIRED = ['eyeL', 'eyeR', 'chin', 'shL', 'shR'], ARM_DEFAULT = { windup: 'raised', strike: 'raised' };
+  const REQUIRED = ['eyeL', 'eyeR', 'chin', 'shL', 'shR'], ARM_DEFAULT = { windup: 'raised', strike: 'raised', slash: 'raised', thrust: 'raised', thrust2: 'raised' };
   const armMode = (rec, pose) => rec?.armMode || ARM_DEFAULT[pose] || 'none';
   const flowKeys = (rec, pose) => { const m = armMode(rec, pose); return ['eyeL', 'eyeR', 'chin', 'crown', 'shL', 'shR', ...(m === 'raised' ? ['wristL', 'wristR'] : m === 'custom' ? ['elbowL', 'wristL', 'elbowR', 'wristR'] : [])] };
   /* the floor = lowest solid pixel of the picture (fraction of its height) — set once per direction from the picture, never over a value that is already there */
@@ -263,7 +263,7 @@
   const HEAD_EXP = 1 / 3, headFactor = (hT, hR) => hT > 0 && hR > 0 ? 1 + (hT / hR - 1) / 3 : 1, thickFactor = (hT, hR) => hT > 0 && hR > 0 ? hT / hR / headFactor(hT, hR) : 1;
   /* HEIGHT GUIDE of a pose against the same character's standing pose (idle · frame 1 · same direction): stack height ÷ face, so it does not depend on the picture's size.
      Only a guide — believable once head and thickness already match the template (the height changes with the pose by itself). Not for lying poses. */
-  const POSE_HEIGHT = { walk: [.97, 1.01], windup: [.80, .90], guard: [.90, .95], hit: [.90, .97], strike: [.88, 1.0] };
+  const POSE_HEIGHT = { walk: [.97, 1.01], windup: [.80, .90], guard: [.90, .95], hit: [.90, .97], strike: [.88, 1.0], slash: [.82, 1.0], thrust: [.80, .98], thrust2: [.78, .98] };
   /* the same for ANY record (e.g. the warped result's moved points): stack height ÷ face of `rec` against the character's standing pose */
   function heightGuideRec(id, pose, rec, dir, w = 384, h = 384) {
     const g = POSE_HEIGHT[pose]; if (!g || pose === 'idle' || !rec) return null; const ref = get(id, 'idle', 0); if (!ref) return null;

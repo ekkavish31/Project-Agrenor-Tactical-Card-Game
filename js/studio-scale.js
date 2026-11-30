@@ -1,7 +1,7 @@
 /* v97.67 · Asset Studio · ⚖ scale check + helpers for the frame editor (standards: js/character-scale.js) */
 (function (root) {
   'use strict';
-  const KEY = 'project-a-char-scale-v1', DIRS = ['SW', 'NW', 'NE', 'SE'], POSES = ['idle', 'walk', 'windup', 'strike', 'guard', 'hit', 'down'];
+  const KEY = 'project-a-char-scale-v1', DIRS = ['SW', 'NW', 'NE', 'SE'], POSES = ['idle', 'walk', 'windup', 'strike', 'guard', 'hit', 'down', 'slash', 'thrust', 'thrust2'], HERO_ONLY = ['slash', 'thrust', 'thrust2'];   /* v98.1207 · the weapon-attack sets exist for the hero only (no loose per-ally pictures) */
   const cfg = () => root.CHARACTER_SCALE || { characters: {}, tolerance: .06, drawSize: CharSize.DRAW };
   const over = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } };
   function standard(ch, ctx, dir) {
@@ -32,7 +32,7 @@
         if (ff.length) (sets[pose] ||= {})[dir] = ff.map(f => ({ src: f.src, flip: !!f.flipImage })) } }
       out.push({ ctx: 'battle', label: 'สนามรบ / ในเมือง (ภาพฮีโร่ชุดเดียวกัน)', sets });
     } else {
-      const b = {}; for (const dir of DIRS) for (const pose of POSES) if (pose !== 'walk') (b[pose] ||= {})[dir] = [{ src: `assets/tactics/${ch}_${dir.toLowerCase()}_${pose}.webp`, flip: false }];
+      const b = {}; for (const dir of DIRS) for (const pose of POSES) if (pose !== 'walk' && !HERO_ONLY.includes(pose)) (b[pose] ||= {})[dir] = [{ src: `assets/tactics/${ch}_${dir.toLowerCase()}_${pose}.webp`, flip: false }];
       out.push({ ctx: 'battle', label: 'สนามรบ', sets: b });
       const v = {}; for (const dir of DIRS) { (v.stand ||= {})[dir] = [{ src: `assets/village-town/npc/${ch}/${dir.toLowerCase()}-stand.webp`, flip: false }]; (v.walk ||= {})[dir] = [1, 2, 3, 4].map(n => ({ src: `assets/village-town/npc/${ch}/${dir.toLowerCase()}-walk${n}.webp`, flip: false })) }
       out.push({ ctx: 'village', label: 'หมู่บ้าน / ห้องภายใน', sets: v });

@@ -13,7 +13,7 @@
    Stores: localStorage 'pose-sheet-v1' (points · ticks · pending moves) → pushed with the editor settings · 'pose-sheet.scaleDraft' (sizes) · 'pose-sheet.rulers'.  Cross-character comparison stays in ⚖ Scale Lineup. */
 (function (root) {
   'use strict';
-  const POSES = [['idle', 'ยืน'], ['walk', 'เดิน'], ['windup', 'เตรียมโจมตี'], ['strike', 'โจมตี'], ['guard', 'ป้องกัน'], ['hit', 'โดนโจมตี'], ['down', 'นอน / ล้ม']];
+  const POSES = [['idle', 'ยืน'], ['walk', 'เดิน'], ['windup', 'เตรียมโจมตี'], ['strike', 'โจมตี'], ['guard', 'ป้องกัน'], ['hit', 'โดนโจมตี'], ['down', 'นอน / ล้ม'], ['slash', 'ฟัน (ชุดอาวุธ)'], ['thrust', 'แทงมือเดียว'], ['thrust2', 'แทงสองมือ']];
   const ROWS = [['SW', 'SW (SE = กลับด้าน)'], ['NE', 'NE (NW = กลับด้าน)']], MIR = { SW: 'SE', NE: 'NW' };
   const KEY = 'pose-sheet-v1', SKEY = 'pose-sheet.scaleDraft', RKEY = 'pose-sheet.rulers';
   /* v98.711 · the datum points, in the old 📍 Datum way: both eyes · chin · skull top (a dashed head ellipse suggests it) · neck cut LINE (click the points one after another, they are joined by a line; a click-and-HOLD ends it) · shoulders L/R ·

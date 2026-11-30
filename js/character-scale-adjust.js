@@ -12,7 +12,7 @@
   /* v98.465 · an extra factor for ONE pose (windup · strike · guard · hit): a crouching pose must not be drawn as tall as the standing one (POSE_HEIGHT guide in js/proportion-datum.js). 1 when nothing is set. */
   /* v98.656 · dir (SW · SE · NE · NW): the 📐 เรียงท่า tool sets one size per pose × direction ('walk@SW', 'walk@NE'); SE uses SW and NW uses NE (mirror copies). Falls back to the per-pose value. */
   const BASE = { SW: 'SW', SE: 'SW', NE: 'NE', NW: 'NE' };
-  const POSE_FALLBACK = { run: 'walk', pant: 'idle', graze: 'idle', bleat: 'idle', sleep: 'idle', happy: 'idle' };
+  const POSE_FALLBACK = { slash: 'strike', thrust: 'strike', thrust2: 'strike', run: 'walk', pant: 'idle', graze: 'idle', bleat: 'idle', sleep: 'idle', happy: 'idle' };
   function poseFactor(id, pose, data, dir) { const d = data || root.CHARACTER_SCALE_ADJUST || {}; let k = clean(id);
     if (k === 'hero' && !data) { try { if (root.HeroVariant?.get?.() === 'female') k = 'hero-female' } catch (e) { } }
     const m = d.pose?.[k]; if (!m) return 1; const b = BASE[String(dir || '').toUpperCase()];

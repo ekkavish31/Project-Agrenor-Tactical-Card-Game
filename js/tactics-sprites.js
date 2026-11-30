@@ -1136,7 +1136,7 @@ const TACTICS_SPRITES = {
   for(let [pose,links]of Object.entries(manifest?.studioPoseMirrors||{}))for(let [target,source]of Object.entries(links||{})){let a=t.directions[target],b=t.directions[source];if(!a||!b||target===source)continue;if(b[pose+'Frames']?.length){a[pose+'Frames']=b[pose+'Frames'].map(flipFrame);a[pose]={...a[pose+'Frames'][0]}}else if(b[pose]){delete a[pose+'Frames'];a[pose]=flipFrame(b[pose])}}
  }
  function flipFrame(f){return {...f,flipImage:!f.flipImage,mirrored:!f.mirrored,right:f.right?[1-f.right[0],f.right[1]]:[.5,.5],left:f.left?[1-f.left[0],f.left[1]]:[.5,.5],rotation:-(f.rotation||0)}}
- const POSES=['idle','windup','strike','guard','hit','down'];
+ const POSES=['idle','windup','strike','guard','hit','down','slash','thrust','thrust2'];
  function frame(frames,time){if(!frames?.length)return null;let total=frames.reduce((n,f)=>n+(Number(f.ms)||110),0),t=((time%total)+total)%total;for(let f of frames){let ms=Number(f.ms)||110;if(t<ms)return f;t-=ms}return frames.at(-1)}
  root.StudioWalks={apply,frame};apply(TACTICS_SPRITES,root.ASSET_MANIFEST);
 })(globalThis);
