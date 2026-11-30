@@ -1,4 +1,4 @@
-/* v98.1221 · ICE "Ray of Frost" (sample) — a second ice look from the owner's reference screenshots (a cast flare with rays + snow glitter · a bright cyan BEAM from caster to target with a halo and sparkles · an expanding frost sphere · a burst of long sharp white crystal spikes).
+/* v98.1222 · ICE "Ray of Frost" (sample) — a second ice look from the owner's reference screenshots (a cast flare with rays + snow glitter · a bright cyan BEAM from caster to target with a halo and sparkles · an expanding frost sphere · a burst of long sharp white crystal spikes).
    Charge: a soft refractive frost sphere at the palm with a shimmering rim, a flare with rays, snow glitter, the seal + snowflake arms → release .90: the beam reaches the target within 0.1 s and holds (wavering, bending the scene behind it) until ~2 s
    → STRIKE at 1.0 s: white-blue flash with an anamorphic streak and rays, an expanding frost bubble (refraction), a fan of 30 glowing crystal spikes that grow in an instant and shatter into splinters at the end, frost + cracks on the floor, falling snow glitter.
    IceRayGL.draw(g, e, t01, p, a, cw) · TIMING = {life, hit} ms · opt-in look 'iceRay' of 'ice' · sound assets/audio/sfx/vfx/ice2.mp3 */
@@ -187,7 +187,7 @@ void main(){
   float light=bell(lq)*(.9*exp(-el*4.)+.25*exp(-el*1.6));
   bg=bg*(1.+vec3(.4,1.0,1.8)*light)+vec3(.03,.10,.2)*light;
   // the burst of spikes: long, sharp, glowing icicles shot out in a fan from the strike
-  float grow=1.-exp(-el*15.),die=1.-smoothstep(1.5,2.4,el);
+  float grow=1.-exp(-el*15.),die=1.-smoothstep(1.08,1.45,el);   /* the crystals crack at ~1.1 s after the strike (t = 2.1 s, the same moment as the sound) and burst */
   if(abs(px.x-target.x)<330.*sk&&abs(px.y-target.y)<260.*sk){
    for(int k=0;k<18;k++){
     float j=float(k),u=hash(j+3.);
@@ -211,6 +211,26 @@ void main(){
      }
     }
    }
+  }
+  // THE END: the standing crystals crack with a flash and burst into many chunky pieces that fly out, tumble and fall, with a puff of frost dust and glitter
+  if(el>1.05&&el<2.9&&abs(px.x-target.x)<360.*sk&&abs(px.y-target.y)<280.*sk){
+   sum+=vec3(2.2,3.8,6.)*exp(-pow((el-1.12)/.1,2.))*bell((px-c0)/(vec2(170.,110.)*sk))*.9;
+   for(int k=0;k<48;k++){
+    float fi=float(k),born=1.10+hash(fi+60.)*.25,a=el-born,life=.6+hash(fi+61.)*.6;
+    if(a<0.||a>life)continue;
+    float jj=floor(hash(fi+62.)*18.),angj=(jj/18.-.5)*5.0+(hash(jj+5.)-.5)*.45;
+    float lj=(62.+hash(jj+9.)*72.)*sk*(.6+.4*cos(angj*.55))*.55;
+    vec2 p0=c0+vec2(sin(angj),-cos(angj))*lj*hash(fi+63.);
+    vec2 outv=normalize(p0-c0+vec2(hash(fi+64.)-.5,hash(fi+65.)-.5)*14.+vec2(.001));
+    float sp=(60.+hash(fi+66.)*240.)*sk;
+    vec2 c=p0+(outv*sp+vec2(0.,-50.*sk*hash(fi+67.)))*(1.-exp(-a*2.2))/2.2+vec2(0.,.5*440.*sk*a*a);
+    float fade=1.-smoothstep(.55,1.,a/life);
+    vec4 sh=crystalB(px,c,fi*1.9+a*(4.+hash(fi)*10.),(7.+hash(fi+2.)*11.)*sk*(1.-.35*a/life),(3.4+hash(fi+3.)*3.4)*sk,fi);
+    wc=mix(wc,sh.rgb*(1.+.5*step(.7,hash(fi+9.))),sh.a*fade);wa=max(wa,sh.a*fade);
+    sum+=vec3(2.4,3.6,5.)*exp(-dot((px-c)/(2.6*sk+1.),(px-c)/(2.6*sk+1.))*1.6)*fade*step(.55,hash(fi+11.))*.7;
+   }
+   float puff=fbm(vec3((px-c0)*.03,el*2.))*exp(-pow(length((px-c0)/vec2(150.,90.)/sk),2.))*exp(-(el-1.1)*2.2);
+   sum+=vec3(.5,1.1,1.7)*puff*.6;
   }
   // frost laid on the floor, with cracks
   float spread=1.-exp(-el*5.);
