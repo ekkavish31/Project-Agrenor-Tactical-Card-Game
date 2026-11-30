@@ -195,7 +195,7 @@
   const addVariant = (k, id, label, fn) => { k = nameOf(k); if (!id || id === 'old' || id === 'new' || typeof fn !== 'function') return false; (EXTRA[k] = EXTRA[k] || {})[id] = { label: label || id, fn }; return true };
   root.addEventListener?.('storage', e => { if (e.key === KEY || e.key === null) cache = null; });
   /* a look with its own timeline: {life, hit} in ms — the effect plays for `life`, the fight waits only until `hit` (the contact) */
-  const OWN_TIMING = { fire: { fireball: () => root.FireballGL?.ready?.() && root.FireballGL.TIMING }, lightning: { lightningGL: () => root.LightningGL?.ready?.() && root.LightningGL.TIMING }, ice: { iceGL: () => root.IceGL?.ready?.() && root.IceGL.TIMING }, water: { waterGL: () => root.WaterGL?.ready?.() && root.WaterGL.TIMING } };
+  const OWN_TIMING = { fire: { fireball: () => root.FireballGL?.ready?.() && root.FireballGL.TIMING }, lightning: { lightningGL: () => root.LightningGL?.ready?.() && root.LightningGL.TIMING }, ice: { iceGL: () => root.IceGL?.ready?.() && root.IceGL.TIMING }, water: { waterGL: () => root.WaterGL?.ready?.() && root.WaterGL.TIMING }, wind: { windGL: () => root.WindGL?.ready?.() && root.WindGL.TIMING } };
   const timingOf = kind => { const k = nameOf(kind), f = OWN_TIMING[k]?.[choiceOf(k)]; return f ? f() || null : null };
   const defaultChoice = kind => {
     const looks = EXTRA[nameOf(kind)];
@@ -364,7 +364,7 @@
   }
   /* v98.1215 · ICE "iceGL" and WATER "waterGL" (opt-in looks, WebGL): js/vfx-ice-gl.js (hard faceted crystals that shatter) · js/vfx-water-gl.js (jet + splash). Not the default of anything: pick them in the editor. */
   const glLook = (name, mod) => (g, e, t, p, a, cw) => { const reduced = e.reducedMotion || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches; return !reduced && !!root[mod] && root[mod].draw(g, e, t, p, a, cw) };
-  if (root.VfxKit && root.VfxKit.addVariant) { root.VfxKit.addVariant('ice', 'iceGL', 'น้ำแข็ง · ผลึกเหลี่ยม WebGL', glLook('ice', 'IceGL')); root.VfxKit.addVariant('water', 'waterGL', 'น้ำ · ลำน้ำ+สาด WebGL', glLook('water', 'WaterGL')) }
+  if (root.VfxKit && root.VfxKit.addVariant) { root.VfxKit.addVariant('ice', 'iceGL', 'น้ำแข็ง · ผลึกเหลี่ยม WebGL', glLook('ice', 'IceGL')); root.VfxKit.addVariant('water', 'waterGL', 'น้ำ · ลำน้ำ+สาด WebGL', glLook('water', 'WaterGL')); root.VfxKit.addVariant('wind', 'windGL', 'ลม · ใบมีดลม WebGL', glLook('wind', 'WindGL')) }
   if (root.VfxKit && root.VfxKit.addVariant) root.VfxKit.addVariant('lightning', 'lightningGL', 'สายฟ้า · WebGL (ตัวอย่าง)', lightningGL);
   if (root.VfxKit && root.VfxKit.addVariant) root.VfxKit.addVariant('fire', 'layered', 'ไฟ · หลายชั้น (ต้นแบบ)', fireLayered);
 
