@@ -30,3 +30,10 @@
 ต้นฉบับ: ไฟล์ที่ผู้สร้างเกมส่งมา 30 ต.ค. 2026
 
 > 8 พ.ย. 2026: `docs/lore/CURRENT-ERA-CANON.md` ถูกแก้ตามผู้ใช้ให้ตัวเอกเป็นพี่ชาย+น้องสาว (ทีมขั้นต่ำสองคน) ไฟล์ Complete_Canon.docx แก้ย่อหน้าตัวเอกให้ตรงกันแล้ว (Revision_Brief.docx ไม่ได้แตะ)
+
+> 30 พ.ย. 2026: รับชุด Nor'Chorthal (ข้อเสนอ — **ไม่ใช่ Canon** เว้นข้อที่เอกสารระบุเองว่าเป็น Canon/ตกลงแล้ว) · แผนงานอยู่ใน `docs/TODO.md` §37
+> | ไฟล์ | SHA-256 |
+> |---|---|
+> | `Agrenor_Story_Rework_NorChorthal_TH.docx` (ผู้ใช้ส่งมา 3 สำเนา ไบต์ตรงกัน เก็บไว้ 1) | `55dce9e9985c627058cf7e43e42e5079f1347425c5ed4e9738143dbce67e8816` |
+> | `Agrenor_NorChorthal_Reference_TH.docx` | `98098d7862b751ac8b912b31a7c095be04f3b7da7c8212afe08bd6c437ad9cfc` |
+> | `Agrenor_NorChorthal_Working_Report.docx` (EN) | `89b3e6ea9b43e2dc1387dbb7e4a42631e5849d4bbe2c8736de2ea71f7892d0dc` |
