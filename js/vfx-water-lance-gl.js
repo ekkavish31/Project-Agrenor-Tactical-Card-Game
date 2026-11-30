@@ -1,4 +1,4 @@
-/* v98.1223 · WATER "Water Lance" — the water attack rebuilt on the SAME PATTERN as the three finished spells (Fireball · Ray of Frost · Call Lightning):
+/* v98.1224 · WATER "Water Lance" — the water attack rebuilt on the SAME PATTERN as the three finished spells (Fireball · Ray of Frost · Call Lightning):
    CHARGE (.18–.90): a refractive ball of water at the palm + a flare with rays + the seal with ripples + droplets orbiting / drawn in + the lens collapsing → RELEASE .90 →
    a thick water LANCE reaches the target within 0.1 s and holds (swaying, bending the scene behind it, foam + a hard highlight, spray torn off) →
    STRIKE at 1.0 s: white-blue flash, an anamorphic streak and rays, an expanding dome that bends the scene, a column and a crown of water, droplets, rain, mist, a wet floor with ripples + caustics →
@@ -65,6 +65,7 @@ vec4 sphere(vec2 q,float t,float seed){
  return vec4(c,1.-smoothstep(.93,1.,l));
 }
 
+vec2 bez(vec2 a,vec2 b,vec2 c,float t){float u=1.-t;return u*u*a+2.*u*t*b+t*t*c;}
 float sparkle(vec2 p,vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d)*2.2)+.6*(exp(-abs(d.x)*3.-abs(d.y)*22.)+exp(-abs(d.y)*3.-abs(d.x)*22.));}
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
@@ -201,36 +202,91 @@ void main(){
   float rid=1.-abs(2.*fbm(vec3(px*.045+vec2(el*.7,0.),el*.8))-1.);
   sum+=vec3(.25,.95,1.35)*pow(rid,6.)*patch*exp(-el*.7)*1.5;
   sum+=vec3(3.,3.4,3.8)*step(.94,n3(vec3(px*.33,floor(el*16.))))*patch*exp(-el*1.0);
-  // THE END (~1.1 s after the strike): the standing column collapses into a second big splash — a wave runs out over the floor, droplets burst
-  float collapse=smoothstep(1.05,1.5,el);
+  // THE END (~1.1 s after the strike): the water falls back into a second splash — a wave runs out over the floor, droplets burst
   if(el>1.05&&el<2.9){
    float e2=el-1.1;float Rw=sk*(20.+230.*(1.-exp(-e2*4.2)));
    sum+=vec3(1.4,3.4,5.)*exp(-pow((rd-Rw)/(10.*sk),2.))*exp(-e2*2.4)*.9*step(0.,e2);
    sum+=vec3(1.6,3.2,4.6)*exp(-pow((el-1.12)/.09,2.))*bell((px-floorAt-vec2(0.,-40.*sk))/(vec2(130.,80.)*sk))*.8;
   }
-  // column + crown
-  if(el<1.7&&abs(px.x-target.x)<340.*sk&&px.y>target.y-280.*sk&&px.y<floorAt.y+40.){
-   float h=185.*sk*(1.-exp(-el*10.))*(1.-collapse);
-   float ly=floorAt.y-px.y,lx=px.x-target.x-sin(ly*.05-el*22.)*4.*sk;
-   if(h>2.&&ly>-4.&&ly<h){
-    float w2=(64.*sk)*pow(max(.001,1.-ly/h),.5)*(1.+.14*sin(ly*.09-el*28.));
-    float nn=fbm(vec3(lx*.09,ly*.06-el*6.,el));
-    float edge=abs(lx)/max(w2,1.),bd=(1.-smoothstep(.7,1.,edge))*(1.-smoothstep(.82,1.,ly/h)*.5);
-    wc=mix(wc,waterShade(edge,nn,exp(-pow((lx+w2*.4)/(w2*.14),2.))*.6),bd*.88);wa=max(wa,bd*.88);
+  // ---- THE SPLASH (references: glossy water forms, thick sheets flowing out to a pool, drop-tipped petals, fine strands + mist) ----
+  // phase 0 at the strike; phase 1, a smaller splash of the falling water, at the end (~1.1 s later)
+  float ph=el<1.05?0.:1.1,le=el-ph,amp=el<1.05?1.:.78;
+  float grow=1.-exp(-le*9.),fall=smoothstep(.5,1.0,le),act=step(0.,le)*(1.-step(1.05,le));
+  // the pool: a glossy, rippling sheet of water on the floor with a bright foamy rim
+  {
+   float spreadP=1.-exp(-el*3.6);
+   vec2 pq2=(px-floorAt)/vec2((60.+170.*spreadP)*sk,(21.+58.*spreadP)*sk);
+   float rP=length(pq2),inP=1.-smoothstep(.86,1.,rP),keepP=smoothstep(0.,.2,el)*(1.-smoothstep(2.7,3.9,el));
+   if(inP>.002){
+    float nP=fbm(vec3(px*.035+vec2(el*.5,0.),el*.6));
+    float rim=exp(-pow((rP-.9)/.07,2.));
+    vec3 colP=waterShade(sat(rP*.8),nP,rim*.9+.5*exp(-pow((rP-.55-.05*sin(el*6.))/.05,2.)))+vec3(2.2,2.8,3.2)*rim*.5;
+    wc=mix(wc,colP,inP*.62*keepP);wa=max(wa,inP*.62*keepP);
    }
-   for(int k=0;k<16;k++){
-    float j=float(k),a=j*.3927+hash(j+3.)*.3;
-    float Rk=(28.+hash(j+9.)*80.)*sk*(1.-exp(-el*8.));
-    vec2 root=floorAt+vec2(cos(a)*Rk,sin(a)*Rk*.33);
-    float Hk=(50.+hash(j+5.)*115.)*sk*(1.-exp(-(el-.01*hash(j))*12.))*exp(-el*1.5)*(1.-collapse);
-    float ly2=root.y-px.y,lx2=px.x-root.x-cos(a)*(.45*ly2+.9*ly2*ly2/max(Hk,1.));
-    if(Hk>2.&&ly2>-3.&&ly2<Hk){
-     float w3=(24.+hash(j+1.)*14.)*sk*pow(max(.001,1.-ly2/Hk),.6);
-     float n2=fbm(vec3(lx2*.12,ly2*.1-el*5.,j));
-     float e3=abs(lx2)/max(w3,.8),b3=(1.-smoothstep(.65,1.,e3))*step(0.,w3);
-     wc=mix(wc,waterShade(e3*.8,n2*.8,exp(-pow((lx2+w3*.35)/(w3*.2+.5),2.))*.4),b3*.8);wa=max(wa,b3*.8);
+  }
+  if(act>.5&&abs(px.x-target.x)<360.*sk&&px.y>target.y-300.*sk&&px.y<floorAt.y+40.){
+   // the column: a fat, wavering trunk with a bulb at its head
+   float h=(250.*sk)*amp*grow*(1.-fall*.9);
+   vec2 base=floorAt+vec2(0.,6.*sk),top=base+vec2(sin(le*11.)*7.*sk,-h);
+   if(h>3.){
+    vec2 ab=top-base;float tn=clamp(dot(px-base,ab)/dot(ab,ab),0.,1.);
+    vec2 pn=base+ab*tn;float rc=mix(80.,30.,tn)*sk*amp*(1.+.12*sin(tn*18.-le*26.));
+    float bulb=length(px-top)/(34.*sk*amp);
+    float ec=min(length(px-pn)/rc,bulb);
+    float nc=fbm(vec3(px.x*.07,px.y*.05-le*7.,le));
+    float bd=1.-smoothstep(.8,1.,ec);
+    if(bd>.002){
+     float side=(px.x-pn.x)/rc;
+     float spec=exp(-pow((side+.42)/.13,2.))*.75+.45*exp(-pow((side-.55)/.1,2.))*nc;
+     vec3 col=waterShade(ec,nc,spec);
+     wc=mix(wc,col,bd*.92);wa=max(wa,bd*.92);
     }
    }
+   // petals: thick sheets leave the base, rise in an arc and fall outward, each ending in a drop
+   for(int k=0;k<12;k++){
+    float j=float(k),sd=(j-5.5)/5.5,hk=hash(j+3.);
+    float side=sign(sd+.0001);
+    vec2 root=floorAt+vec2(sd*(34.+hk*40.)*sk*amp,(hash(j+8.)-.3)*12.*sk);
+    float H=(140.+hash(j+5.)*150.)*sk*amp*grow*(1.-fall*.95);
+    float reach=(70.+hash(j+9.)*110.)*sk*amp*(.4+.6*grow);
+    vec2 p0=root,p1=root+vec2(side*reach*.35,-H*1.45),p2=root+vec2(side*reach*1.25,-H*.28+fall*H*.3);
+    if(H>3.){
+     float dmin=1e5,tt=0.;vec2 cp=p0,prev=p0;
+     for(int i=1;i<=9;i++){
+      float f=float(i)/9.;vec2 pt=bez(p0,p1,p2,f);
+      vec2 d=pt-prev;float pr=clamp(dot(px-prev,d)/dot(d,d),0.,1.);vec2 c=prev+d*pr;float dd=length(px-c);
+      if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/9.;cp=c;}
+      prev=pt;
+     }
+     float wdk=mix(48.,13.,pow(tt,.8))*sk*amp*(.75+.25*hk);
+     float tipD=length(px-p2)/(17.*sk*amp+.5);
+     float e=min(dmin/wdk,tipD);
+     float bd=1.-smoothstep(.78,1.,e);
+     if(bd>.002){
+      float nk=fbm(vec3(tt*4.-le*5.,dmin*.1,j));
+      float up=sat((cp.y-px.y)/(wdk*.8)+.5);
+      float spec=exp(-pow((e-.5)/.14,2.))*up*.9+.4*exp(-pow((e-.2)/.1,2.))*nk;
+      vec3 col=waterShade(e,nk,spec)+vec3(1.6,2.2,2.6)*smoothstep(.6,.85,nk)*.25;
+      wc=mix(wc,col,bd*.95);wa=max(wa,bd*.95);
+     }
+    }
+   }
+   // thin strands with beads thrown far out
+   for(int k=0;k<14;k++){
+    float j=float(k),sd=(hash(j+31.)-.5)*2.,side=sign(sd+.0001);
+    vec2 root=floorAt+vec2(sd*30.*sk,-6.*sk);
+    float H=(70.+hash(j+33.)*150.)*sk*amp*grow*(1.-fall*.9),reach=(120.+hash(j+35.)*170.)*sk*amp*(.5+.5*grow);
+    vec2 p0=root,p1=root+vec2(side*reach*.5,-H*1.6),p2=root+vec2(side*reach*1.3,-H*.1);
+    if(H>3.){
+     float dmin=1e5,tt=0.;vec2 prev=p0;
+     for(int i=1;i<=8;i++){float f=float(i)/8.;vec2 pt=bez(p0,p1,p2,f);vec2 d=pt-prev;float pr=clamp(dot(px-prev,d)/dot(d,d),0.,1.);float dd=length(px-(prev+d*pr));if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/8.;}prev=pt;}
+     float bead=.55+.7*pow(.5+.5*sin(tt*34.+j*2.+le*18.),3.);
+     float wdk=(1.5+1.6*(1.-tt))*sk*bead;
+     float c=exp(-dmin*dmin/(wdk*wdk*.6))*(1.-smoothstep(.8,1.,tt))*(1.-fall);
+     sum+=vec3(1.6,3.4,4.8)*c*.9;
+    }
+   }
+   sum+=vec3(.15,.6,1.2)*bell((px-floorAt-vec2(0.,-60.*sk))/(vec2(150.,110.)*sk))*exp(-le*2.)*act*.7;   // the cool glow around the splash
   }
   // droplets thrown out (the first splash) and, at the end, the second burst
   if(el<2.8&&abs(px.x-target.x)<360.&&px.y>target.y-320.&&px.y<floorAt.y+60.){
