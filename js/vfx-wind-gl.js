@@ -6,6 +6,7 @@
 (function (root) {
   'use strict';
   const FRAG = `precision highp float;
+uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
 uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
 uniform float u_dist;uniform float u_t;uniform float u_hit;uniform float u_blastScale;
@@ -72,9 +73,11 @@ vec4 crescent(vec2 q,float R,float thick,float flow,float age){
 }
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
+ float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;   /* 1 = nothing of the target here, 0 = the body hides whatever is BEHIND it */
  float t=u_t,el=t-u_hit;
  float flight=step(.90,t)*(1.-step(u_hit,t)),ch=sat((t-.18)/.48),charge=step(.18,t)*(1.-step(.90,t));
  vec2 caster=u_caster,target=u_target,floorAt=target+vec2(0.,141.);
+ float farB=(px.y<floorAt.y)?behindW:1.;   /* the FAR half of anything on the floor is behind the body */
  vec3 bg=texture2D(u_bg,v_uv).rgb,bg0=bg,sum=vec3(0.),wc=vec3(0.);float wa=0.;
  float size=sqrt(u_blastScale/.40);
  vec2 dir=normalize(target-caster),nor=vec2(-dir.y,dir.x);
@@ -224,13 +227,13 @@ void main(){
   // dust ring on the ground
   vec2 rq=(px-floorAt)/vec2(1.,.33);float rd=length(rq),Rr=size*(30.+230.*(1.-exp(-el*5.)));
   float dust=exp(-pow((rd-Rr)/(26.*size),2.))*exp(-el*2.3)*(.4+.6*fbm(vec3(rq*.04,el*1.5)));
-  bg=mix(bg,vec3(.62,.60,.52),dust*.55);
+  bg=mix(bg,vec3(.62,.60,.52),dust*.55*farB);
   if(el>.05&&el<2.2&&abs(px.x-target.x)<260.&&px.y>floorAt.y-110.&&px.y<floorAt.y+30.){
    for(int k=0;k<12;k++){   // puffs of dust rolling out over the floor
     float fi=float(k),a=el-.04-hash(fi+80.)*.2,life=1.1+hash(fi+81.)*.8;if(a<0.||a>life)continue;
     float ang=fi*.5236+hash(fi+82.)*.4,sp=(70.+hash(fi+83.)*120.)*size;
     vec2 c=floorAt+vec2(cos(ang)*sp*(1.-exp(-a*2.))/2.,sin(ang)*sp*.33*(1.-exp(-a*2.))/2.-a*(6.+hash(fi+84.)*14.));
-    vec2 qq=(px-c)/vec2(28.+a*30.,16.+a*16.);if(length(qq)<1.6){float n=fbm(vec3(qq*2.,fi*1.7-t*.3)),shape=1.-length(qq)+(n-.5)*.5;float o=smoothstep(-.1,.7,shape)*sin(a/life*3.14159)*.34;wc=mix(wc,mix(vec3(.5,.5,.42),vec3(.82,.84,.72),n),o);wa=max(wa,o);}
+    vec2 qq=(px-c)/vec2(28.+a*30.,16.+a*16.);if(length(qq)<1.6){float n=fbm(vec3(qq*2.,fi*1.7-t*.3)),shape=1.-length(qq)+(n-.5)*.5;float o=smoothstep(-.1,.7,shape)*sin(a/life*3.14159)*.34*farB;wc=mix(wc,mix(vec3(.5,.5,.42),vec3(.82,.84,.72),n),o);wa=max(wa,o);}
    }
   }
   // leaves and debris blown out and curling away
@@ -256,7 +259,7 @@ void main(){
     float j=float(k),uu=fract(j/14.+el*.5),ph=j*1.7+el*9.+uu*5.;
     vec2 c=vec2(target.x+cos(ph)*(30.+22.*uu)*size,floorAt.y-uu*150.*size+sin(ph)*8.*size);
     vec2 tg=vec2(-sin(ph),cos(ph)*.25)*22.*size;
-    sum+=vec3(1.0,2.8,2.0)*exp(-pow(segment(px,c,c+tg),2.)/(1.8*size))*sin(uu*3.14159)*keep*(step(0.,sin(ph))*.55+.45)*.8;
+    sum+=vec3(1.0,2.8,2.0)*exp(-pow(segment(px,c,c+tg),2.)/(1.8*size))*sin(uu*3.14159)*keep*(step(0.,sin(ph))*.55+.45)*.8*(sin(ph)<0.?behindW:1.);
    }
   }
  }
@@ -274,7 +277,7 @@ void main(){
     const pr = prog(); if (!pr || !a || Math.hypot(p.x - a.x, p.y - a.y) < cw * 1.6) return false;
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
     const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 360, b: 320 }, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
+    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 360, b: 320 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
   }
   root.WindGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
 })(globalThis);

@@ -5,6 +5,7 @@
 (function (root) {
   'use strict';
   const FRAG = `precision highp float;
+uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
 uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
 uniform float u_dist;uniform float u_t;uniform float u_hit;uniform float u_blastScale;
@@ -64,9 +65,11 @@ vec4 sphere(vec2 q,float t,float seed){
 }
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
+ float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;   /* 1 = nothing of the target here, 0 = the body hides whatever is BEHIND it */
  float t=u_t,el=t-u_hit;
  float flight=step(.90,t)*(1.-step(u_hit,t)),ch=sat((t-.18)/.48),charge=step(.18,t)*(1.-step(.90,t));
  vec2 caster=u_caster,target=u_target,floorAt=target+vec2(0.,141.);
+ float farB=(px.y<floorAt.y)?behindW:1.;   /* the FAR half of anything on the floor is behind the body */
  vec3 bg=texture2D(u_bg,v_uv).rgb,bg0=bg,sum=vec3(0.),wc=vec3(0.);float wa=0.;
  float size=sqrt(u_blastScale/.40);
  vec2 dir=normalize(target-caster),nor=vec2(-dir.y,dir.x);
@@ -200,9 +203,9 @@ void main(){
   vec2 rp=(px-floorAt)/vec2(1.,.33);float rd=length(rp);
   float rip=0.;
   for(int k=0;k<4;k++){float rk=(el*150.-float(k)*34.)*size;if(rk>0.)rip+=exp(-pow((rd-rk)/(5.*size),2.))*exp(-float(k)*.4);}
-  sum+=vec3(.35,1.1,1.7)*rip*patch*exp(-el*1.3)*.9;
+  sum+=vec3(.35,1.1,1.7)*rip*patch*exp(-el*1.3)*.9*farB;
   float rid=1.-abs(2.*fbm(vec3(px*.045+vec2(el*.7,0.),el*.8))-1.);
-  sum+=vec3(.25,.95,1.35)*pow(rid,6.)*patch*exp(-el*.75)*1.5;   // caustics
+  sum+=vec3(.25,.95,1.35)*pow(rid,6.)*patch*exp(-el*.75)*1.5*farB;   // caustics
   sum+=vec3(3.,3.4,3.8)*step(.94,n3(vec3(px*.33,floor(el*16.))))*patch*exp(-el*1.0);
   // central column and the crown
   if(el<1.7&&abs(px.x-target.x)<330.*size&&px.y>target.y-270.*size&&px.y<floorAt.y+40.){
@@ -225,7 +228,7 @@ void main(){
      float w2=(22.+hash(j+1.)*14.)*size*pow(max(.001,1.-ly2/Hk),.6);
      float n2=fbm(vec3(lx2*.12,ly2*.1-el*5.,j));
      float e2=abs(lx2)/max(w2,.8),b2=(1.-smoothstep(.65,1.,e2))*step(0.,w2);
-     wc=mix(wc,waterShade(e2*.8,n2*.8,exp(-pow((lx2+w2*.35)/(w2*.2+.5),2.))*.35),b2*.78);wa=max(wa,b2*.78);
+     float bk2=hash(j+77.)<.5?behindW:1.;wc=mix(wc,waterShade(e2*.8,n2*.8,exp(-pow((lx2+w2*.35)/(w2*.2+.5),2.))*.35),b2*.78*bk2);wa=max(wa,b2*.78*bk2);
     }
    }
   }
@@ -288,7 +291,7 @@ void main(){
     const pr = prog(); if (!pr || !a || Math.hypot(p.x - a.x, p.y - a.y) < cw * 1.6) return false;
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
     const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 360, b: 320 }, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
+    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 360, b: 320 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
   }
   root.WaterGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
 })(globalThis);

@@ -6,7 +6,7 @@
 <p>เอฟเฟกต์ WebGL จาก <code>js/vfx-gl.js</code> · วาดบนฉากจำลอง (ตัวละครสองตัว) เพื่อดูการชาร์จ ยิง/ผ่า กระทบ · ขยับแถบเวลาเพื่อตรวจทีละช่วง</p></main>
 <script src="js/sfx.js"></script><script src="js/vfx-gl.js"></script><script src="js/vfx-lightning-gl.js"></script><script src="js/vfx-lightning-call-gl.js"></script><script src="js/vfx-water-gl.js"></script><script src="js/vfx-water-lance-gl.js"></script><script src="js/vfx-ice-gl.js"></script><script src="js/vfx-ice-ray-gl.js"></script><script src="js/vfx-wind-gl.js"></script>
 <script>
-const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);let t=0,run=true,last=0;
+const cv=document.getElementById('c'),$=id=>document.getElementById(id);let g=cv.getContext('2d');let t=0,run=true,last=0;
 const MOD=()=>({fire:FireballGL,lightning:LightningGL,lightcall:LightningCallGL,water:WaterGL,waterlance:WaterLanceGL,ice:IceGL,iceray:IceRayGL,wind:WindGL})[$('kind').value];const LIFE=()=>MOD().TIMING.life;
 $('play').onclick=()=>{run=!run;$('play').textContent=run?'หยุด':'เล่น'};$('again').onclick=()=>{t=0;seedN++;prevT=0;stopRec();run=true;$('play').textContent='หยุด'};$('t').oninput=()=>{t=+$('t').value*LIFE()/1000;run=false;$('play').textContent='เล่น'};
 const grd=(()=>{const q=document.createElement('canvas');q.width=1100;q.height=560;const k=q.getContext('2d'),gr=k.createLinearGradient(0,0,0,560);gr.addColorStop(0,'#27322e');gr.addColorStop(1,'#475640');k.fillStyle=gr;k.fillRect(0,0,1100,560);
@@ -14,9 +14,10 @@ const grd=(()=>{const q=document.createElement('canvas');q.width=1100;q.height=5
 function figure(x,y,cw,col){g.fillStyle='#00000055';g.beginPath();g.ellipse(x,y,cw*.4,cw*.14,0,0,7);g.fill();g.fillStyle=col;g.fillRect(x-cw*.2,y-cw*.95,cw*.4,cw*.95);g.fillStyle='#e8c9a0';g.beginPath();g.arc(x,y-cw*1.05,cw*.17,0,7);g.fill()}
 const TINTS={fire:['#ff2a10','color',.72],lightning:['#ffffff','screen',.52],lightcall:['#ffffff','screen',.52],ice:['#43bdff','color',1.7],iceray:['#43bdff','color',1.7],water:['#43bdff','color',.82],waterlance:['#43bdff','color',1.7]};
 function tintK(kind,t){const d=TINTS[kind];if(!d)return 0;const el=t-MOD().TIMING.hit/1000;if(el<0||el>=d[2])return 0;let a=Math.min(1,el/.07)*(1-(el/d[2])**2);if(d[1]==='screen')a*=.72+.28*Math.abs(Math.sin(el*28));return a}
-let seedN=1;
+let seedN=1,maskCv=null;
 function frame(){const cw=+$('cw').value,d=+$('dist').value,ax=550-d/2,px=550+d/2,y=400;g.setTransform(1,0,0,1,0,0);g.drawImage(grd,0,0);figure(ax,y,cw,'#3a4a7a');figure(px,y,cw,'#7a3a3a');{const k=tintK($('kind').value,t);if(k>.02){const d=TINTS[$('kind').value];g.save();g.globalCompositeOperation=d[1];g.globalAlpha=Math.min(1,k*(d[1]==='screen'?.78:.92));figure(px,y,cw,d[0]);g.restore()}}
- const T=LIFE()/1000,tt=t/T,kind=$('kind').value,M=MOD();const ok=M.draw(g,{scale:1,seed:seedN},tt,{x:px,y},{x:ax,y},cw);
+ const T=LIFE()/1000,tt=t/T,kind=$('kind').value,M=MOD();const mk=maskCv||(maskCv=document.createElement('canvas'));if(mk.width!==cv.width){mk.width=cv.width;mk.height=cv.height}const mg=mk.getContext('2d');mg.setTransform(1,0,0,1,0,0);mg.clearRect(0,0,mk.width,mk.height);{const sv=g;g=mg;figure(px,y,cw,'#000');g=sv}
+ const ok=M.draw(g,{scale:1,seed:seedN,maskCv:mk},tt,{x:px,y},{x:ax,y},cw);
  if(!ok){g.fillStyle='#fff';g.fillText('WebGL ใช้ไม่ได้ / ยังโหลดไม่เสร็จ',20,30)}}
 /* ---- SOUND bound to the play button: the timeline of the effect drives the sound ----
    every spell has its own recording (assets/audio/sfx/vfx/*.mp3: fireball from the reference, the others built by tools/synth-vfx-sounds.py on the same timeline) laid on the same clock — played / paused / seeked / slowed with the picture */
