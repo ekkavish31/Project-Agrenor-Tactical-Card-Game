@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1201';
+  const V = '98.1205';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1858,7 +1858,9 @@
     g.save(); g.translate(left + size * (.5 + side * (['knife', 'tome', 'bow'].includes(wk) ? .2 : away ? .06 : .15)), top + size * (flatBack ? .62 : wk === 'knife' ? .52 : tipUp ? .56 : .38)); g.rotate(flatBack ? 0 : (side * (away ? 38 : -38) + (tipUp ? 0 : 180)) * Math.PI / 180); g.drawImage(i2, -W.pivot[0] * w, -W.pivot[1] * h, w, h); g.restore()
   }
   function drawHero(g, u, t) {
-    const A = sprites(), p = project(u.vu, u.vv), f = heroFrame(u, t); if (!A || !f) return;
+    const A = sprites(), p = project(u.vu, u.vv); let f = heroFrame(u, t); if (!A || !f) return;
+    /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
+    let atk = null; if (!OLDPOSE && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && ['SE', 'SW'].includes(u.dir) && u.key !== 'sib' && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa); if (atk) atk.ft = atk.n === 3 ? S0.e : atk.n === 4 ? S0.e - (PRa.strikeMs + PRa.hold * .5) : atk.n === 2 ? S0.e - PRa.windMs * .45 : S0.e; if (atk) f = { ...f, src: atk.src, flipImage: u.dir === 'SE' } }
     const size = UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * (window.CharScaleAdjust?.poseFactor('hero', u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose, null, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];
     let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
@@ -1871,7 +1873,7 @@
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
-    const anchoredW = anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
+    const anchoredW = atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.name + ':' + atk.n, direct: true, prev: atk.name + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
     jobAura(g, u, p, size, t, false);
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
     else if (useFloat) { if (faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size) }
@@ -1900,11 +1902,12 @@
     const fa = _assetById.get(fr.assetId), src = (fa?.file || fr.src) + (fa?.artRevision ? '?r=' + fa.artRevision : ''); return im(src);
   }
   /* v98.1194 · the weapon IN THE HAND for a real attack picture (windup / strike / guard): anchor + profile solve (js/weapon-anchors.js · js/attack-profiles.js) → { an, Wd, wi, ghosts, PR, pose } | null */
-  function anchoredAttack(u, t, A0, wk, char, dirKey, pose) {
+  function anchoredAttack(u, t, A0, wk, char, dirKey, pose, o) {   /* o = { cur, wind, direct } — picture-specific anchor keys (hero attack sets: 'slash:3' …) */
     const WA = window.WeaponAnchors; if (OLDPOSE || !WA || !A0 || !wk || u.hp <= 0 || u._rdy || u.walking || !['windup', 'strike', 'guard'].includes(pose) || !FLOATPOSE.includes(actState(u, t).act)) return null;
-    const an = WA.get(char, pose, dirKey), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
-    const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR ? WA.get(char, 'windup', dirKey) : null, S0 = actState(u, t); let cur = an, ghosts = null;
+    const an = WA.get(char, (o && o.cur) || pose, dirKey), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
+    const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR && !(o && o.direct) ? WA.get(char, (o && o.wind) || 'windup', dirKey) : null, S0 = actState(u, t); let cur = an, ghosts = null;
     if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } } }
+    if (o && o.direct) { cur = an; ghosts = null; if (o.prev && o.ft < 90) { const pa = WA.get(char, o.prev, dirKey); if (pa) ghosts = [pa] } }   /* hero attack sets: the picture itself carries the motion — the weapon snaps to each picture's anchor, a faint copy stays at the previous one */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
