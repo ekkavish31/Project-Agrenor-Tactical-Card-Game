@@ -61,11 +61,18 @@
     document.head.append(s);
   }
 
+  /* load + decode every <img src> / url() of a piece of HTML (at most 10 s — a missing picture must not block the reward) */
+  function preloadPics(html) {
+    const urls = new Set(); for (const m of String(html).matchAll(/(?:src="|url\(\s*["']?)([^"')]+)/g)) { const u = m[1].replace(/&amp;/g, '&'); if (!/^(data:|blob:)/.test(u)) urls.add(u) }
+    const one = u => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => { }).then(res); im.onerror = res; im.src = u; (preloadPics.keep ||= []).push(im) });
+    return Promise.race([Promise.all([...urls].map(one)), new Promise(r => setTimeout(r, 10000))]);
+  }
   function run(list, opt) {
     const items = (list || []).filter(x => x && (x.key || x.id) && (x.n || 1) > 0).map(x => ({ ...info(x.key ?? String(x.id).replace(/^[a-z]+-/, ''), x.id), n: x.n || 1, text: x.text, kicker: x.kicker }));
     if (!items.length || !document.body) return Promise.resolve();
     css();
-    return new Promise(resolve => {
+    /* v98.1227 · EVERY picture of the cards (art · frame · element orb · icons) is downloaded and decoded BEFORE the scene opens: the card used to rise out of the light with an empty green art window that filled in later */
+    return preloadPics(items.map(it => it.html || '').join('') + items.map(it => it.key ? `src="assets/cards/item/${it.key}.webp"` : '').join('')).then(() => new Promise(resolve => {
       const el = document.createElement('div'); el.id = 'itemGet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'ได้รับไอเทม');
       const sparks = Array.from({ length: 22 }, (_, i) => { const a = Math.random() * 6.283, r = 90 + Math.random() * 190; return `<i class="ig-spark" style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 40)}px;--t:${(Math.random() * 1.6).toFixed(2)}s;--d:${(1.4 + Math.random() * 1.2).toFixed(2)}s"></i>` }).join('');
       el.innerHTML = `<div class="cfx-aura"></div>${root.ConfettiFX ? root.ConfettiFX.html(46) : ''}${sparks}<div class="ig-box"><div class="ig-card"><div class="ig-in"></div><div class="ig-shine"></div><b class="ig-cnt"></b></div><div class="ig-info"></div></div>`;
@@ -97,7 +104,7 @@
       document.addEventListener('keydown', key, true);
       el.addEventListener('click', e => e.stopPropagation());   /* v98.1053 · only the button moves on / closes: a click anywhere else does nothing */
       requestAnimationFrame(() => { el.classList.add('on'); paint() });
-    });
+    }));
   }
 
   /* queued: two rewards in a row never stack on screen */
