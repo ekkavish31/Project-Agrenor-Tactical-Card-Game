@@ -8769,3 +8769,6 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 ## v98.1240 (เอกสาร ต่อ) — 30 พฤศจิกายน 2026
 - รับ Narrative Handoff ฉบับรวม เก็บใน `docs/lore/source/` · เพิ่มรายการ H0–H14 ใน `docs/TODO.md` §47 · แก้ 2.1 (ฟักทองวันที่ 1+2) และ 5.5 (`dragonLair` มีแล้วเป็นฉากใน `js/set-pieces.js`)
+
+## v98.1240 (เอกสาร · Phase 0) — 30 พฤศจิกายน 2026
+- ตารางสถานะรีเวิร์ก Nor'Chorthal เทียบโค้ด: `docs/lore/NORCHORTHAL-PHASE0-STATUS-TH.md` (ไม่แก้โค้ด) · เทสต์ main-story/crossroads/endings ผ่านทั้งหมด

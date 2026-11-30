@@ -1399,7 +1399,7 @@
 
 
 ### เพิ่มจาก `Agrenor_Narrative_Handoff_TH.docx` (ฉบับรวม · รับ 30 พ.ย. 2026)
-- [ ] H0 **Phase 0 (ส่งให้ผู้สร้างก่อนแก้เกม):** ตารางสถานะทุกรายการ = มีครบ / มีบางส่วน / ยังไม่มี / ขัด Canon / ยังตรวจไม่ได้ + ไฟล์และหลักฐาน · เทียบกับ `CURRENT-ERA-CANON.md` ส่วน A · `MAIN-STORY-CANON.md` · `GAME-ERA.md` · `MAIN-STORY-IMPACT-REVIEW-TH.md` · `docs/STORY-INTRO.md` · `docs/STORY-FINAL-DRAFT-TH.md` · ห้ามอ้างว่ารันเกมแล้วถ้ายังไม่ได้รัน
+- [x] H0 (ทำแล้ว 30 พ.ย. 2026 → `docs/lore/NORCHORTHAL-PHASE0-STATUS-TH.md` · รอผู้สร้างตัดสิน) **Phase 0 (ส่งให้ผู้สร้างก่อนแก้เกม):** ตารางสถานะทุกรายการ = มีครบ / มีบางส่วน / ยังไม่มี / ขัด Canon / ยังตรวจไม่ได้ + ไฟล์และหลักฐาน · เทียบกับ `CURRENT-ERA-CANON.md` ส่วน A · `MAIN-STORY-CANON.md` · `GAME-ERA.md` · `MAIN-STORY-IMPACT-REVIEW-TH.md` · `docs/STORY-INTRO.md` · `docs/STORY-FINAL-DRAFT-TH.md` · ห้ามอ้างว่ารันเกมแล้วถ้ายังไม่ได้รัน
 - [ ] H1 (P0 เพิ่ม) **ชะตา Mip ต่อตอนจบ:** Handoff เสนอให้ชำระได้เฉพาะ `third`/`light` (เมื่อเงื่อนไขครบ) · `shadow`/`aldren` = ผนึกหลับ — ถ้าต้องการให้ชำระได้ทุกทาง ผู้สร้างต้องตัดสินก่อนแก้ตารางตอนจบ
 - [ ] H2 หมุดเรื่อง (ตรวจแล้วตรงกับ `js/main-story.js:82–87`): signs Lv5 · wake Lv7 · release Lv9+สืบ/ศึกษา 1 หรือ Lv11 · chase Lv10+สืบ 1 หรือ Lv12 · mine Lv11+`pitSeen` หรือ Lv13 · climax Lv12+สืบ 2 หรือ Lv14 → **คงไว้ ไม่เปลี่ยนโดยปริยาย**
 - [ ] H3 กฎเวลาข้ามหมุด: หน้าต่างที่ปิดเพราะข้ามหมุดต้องมีผลพื้นฐาน + ร่องรอยย้อนหลัง ไม่ปิดเควสหลัก · ใช้ `war 0–4` / `infection 0–3` เดิม ไม่สร้าง state รายเมืองซ้ำ ไม่ทับค่าจาก ending resolver
