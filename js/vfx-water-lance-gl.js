@@ -1,4 +1,4 @@
-/* v98.1224 · WATER "Water Lance" — the water attack rebuilt on the SAME PATTERN as the three finished spells (Fireball · Ray of Frost · Call Lightning):
+/* v98.1225 · WATER "Water Lance" — the water attack rebuilt on the SAME PATTERN as the three finished spells (Fireball · Ray of Frost · Call Lightning):
    CHARGE (.18–.90): a refractive ball of water at the palm + a flare with rays + the seal with ripples + droplets orbiting / drawn in + the lens collapsing → RELEASE .90 →
    a thick water LANCE reaches the target within 0.1 s and holds (swaying, bending the scene behind it, foam + a hard highlight, spray torn off) →
    STRIKE at 1.0 s: white-blue flash, an anamorphic streak and rays, an expanding dome that bends the scene, a column and a crown of water, droplets, rain, mist, a wet floor with ripples + caustics →
@@ -224,7 +224,7 @@ void main(){
     wc=mix(wc,colP,inP*.62*keepP);wa=max(wa,inP*.62*keepP);
    }
   }
-  if(act>.5&&abs(px.x-target.x)<360.*sk&&px.y>target.y-300.*sk&&px.y<floorAt.y+40.){
+  if(act>.5&&abs(px.x-target.x)<360.*sk&&px.y>target.y-300.*sk&&px.y<floorAt.y+110.*sk){
    // the column: a fat, wavering trunk with a bulb at its head
    float h=(250.*sk)*amp*grow*(1.-fall*.9);
    vec2 base=floorAt+vec2(0.,6.*sk),top=base+vec2(sin(le*11.)*7.*sk,-h);
@@ -232,14 +232,20 @@ void main(){
     vec2 ab=top-base;float tn=clamp(dot(px-base,ab)/dot(ab,ab),0.,1.);
     vec2 pn=base+ab*tn;float rc=mix(80.,30.,tn)*sk*amp*(1.+.12*sin(tn*18.-le*26.));
     float bulb=length(px-top)/(34.*sk*amp);
-    float ec=min(length(px-pn)/rc,bulb);
+    float rag=(fbm(vec3(px*.09,le*4.))-.5)*.55;   // a torn, turbulent outline
+    float ec=min(length(px-pn)/rc,bulb)+rag;
     float nc=fbm(vec3(px.x*.07,px.y*.05-le*7.,le));
     float bd=1.-smoothstep(.8,1.,ec);
     if(bd>.002){
-     float side=(px.x-pn.x)/rc;
-     float spec=exp(-pow((side+.42)/.13,2.))*.75+.45*exp(-pow((side-.55)/.1,2.))*nc;
-     vec3 col=waterShade(ec,nc,spec);
-     wc=mix(wc,col,bd*.92);wa=max(wa,bd*.92);
+     float sideC=(px.x-pn.x)/rc;
+     float flow=pow(1.-abs(2.*fbm(vec3(px.x*.05,px.y*.03-le*9.,3.))-1.),5.);   // streaks of water running up the trunk
+     float spec=exp(-pow((sideC+.42)/.12,2.))*.6+.35*exp(-pow((sideC-.55)/.1,2.))*nc;
+     float rimL=exp(-pow((ec-.9)/.08,2.));
+     vec3 colC=waterShade(ec,nc,spec)+vec3(1.3,2.2,2.8)*rimL*.9+vec3(.8,1.6,2.0)*flow*.6;
+     float aC=bd*mix(.38,.95,smoothstep(.4,.95,ec));
+     vec2 nrm=normalize(px-pn+vec2(.001));
+     bg=texture2D(u_bg,v_uv-nrm*vec2(1.,-1.)*bd*(1.-ec)*9./u_size).rgb;
+     wc=mix(wc,colC,aC);wa=max(wa,aC);
     }
    }
    // petals: thick sheets leave the base, rise in an arc and fall outward, each ending in a drop
@@ -258,16 +264,26 @@ void main(){
       if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/9.;cp=c;}
       prev=pt;
      }
-     float wdk=mix(48.,13.,pow(tt,.8))*sk*amp*(.75+.25*hk);
-     float tipD=length(px-p2)/(17.*sk*amp+.5);
-     float e=min(dmin/wdk,tipD);
+     float wdk=mix(46.,12.,pow(tt,.8))*sk*amp*(.75+.25*hk);
+     float tipD=length(px-p2)/(15.*sk*amp+.5);
+     // a ragged, tearing outline: the sheet frays into fingers towards its end
+     float rag=(fbm(vec3(px*.10+vec2(j*3.,0.),le*3.))-.5)*(.35+.75*smoothstep(.15,1.,tt));
+     float e=min(dmin/wdk,tipD)+rag;
      float bd=1.-smoothstep(.78,1.,e);
+     // the far end breaks up into ligaments and drops
+     float brk=smoothstep(0.,.3,fbm(vec3(tt*5.-le*6.,dmin*.14,j+9.))-tt*.5+.18);
+     bd*=mix(1.,brk,smoothstep(.35,.8,tt));
      if(bd>.002){
       float nk=fbm(vec3(tt*4.-le*5.,dmin*.1,j));
       float up=sat((cp.y-px.y)/(wdk*.8)+.5);
-      float spec=exp(-pow((e-.5)/.14,2.))*up*.9+.4*exp(-pow((e-.2)/.1,2.))*nk;
-      vec3 col=waterShade(e,nk,spec)+vec3(1.6,2.2,2.6)*smoothstep(.6,.85,nk)*.25;
-      wc=mix(wc,col,bd*.95);wa=max(wa,bd*.95);
+      float flow=pow(1.-abs(2.*fbm(vec3(tt*9.-le*8.,dmin*.12,j+4.))-1.),6.);   // thin streams running along the sheet
+      float rimL=exp(-pow((e-.9)/.07,2.));
+      float spec=exp(-pow((e-.5)/.13,2.))*up*.7+.35*exp(-pow((e-.2)/.1,2.))*nk;
+      vec3 col=waterShade(e,nk,spec)+vec3(1.5,2.4,3.0)*rimL*.9+vec3(.8,1.7,2.1)*flow*.55+vec3(1.6,2.2,2.6)*smoothstep(.62,.85,nk)*.2;
+      float aK=bd*mix(.3,.95,smoothstep(.38,.95,e));   // see-through in the middle, solid and bright at the rim
+      vec2 nr=normalize(px-cp+vec2(.001));
+      bg=texture2D(u_bg,v_uv-nr*vec2(1.,-1.)*bd*(1.-e)*8./u_size).rgb;   // the sheet bends what is behind it
+      wc=mix(wc,col,aK);wa=max(wa,aK);
      }
     }
    }
@@ -285,6 +301,17 @@ void main(){
      float c=exp(-dmin*dmin/(wdk*wdk*.6))*(1.-smoothstep(.8,1.,tt))*(1.-fall);
      sum+=vec3(1.6,3.4,4.8)*c*.9;
     }
+   }
+   for(int k=0;k<90;k++){   // a fine mist of tiny droplets thrown off the crown
+    float fi=float(k),aa=le-.02-hash(fi+90.)*.18,lf=.35+hash(fi+91.)*.6;
+    if(aa<0.||aa>=lf)continue;
+    float ang=hash(fi+92.)*3.14159,spd=(60.+hash(fi+93.)*260.)*sk*amp;
+    vec2 vel=vec2(cos(ang)*spd*(hash(fi+94.)<.5?-1.:1.),-(80.+hash(fi+95.)*240.)*sk*amp);
+    vec2 c=floorAt+vec2(0.,-20.*sk)+vel*aa+vec2(0.,.5*480.*sk*aa*aa);
+    vec2 tl=-(vel+vec2(0.,480.*sk*aa))*.016;
+    float rr=(1.1+hash(fi+96.)*1.5)*sqrt(sk);
+    float u=sat(dot(px-c,tl)/max(.5,dot(tl,tl))),sd=length(px-c-tl*u);
+    sum+=vec3(1.5,3.2,4.4)*exp(-sd*sd/(rr*rr))*(1.-aa/lf)*.9;
    }
    sum+=vec3(.15,.6,1.2)*bell((px-floorAt-vec2(0.,-60.*sk))/(vec2(150.,110.)*sk))*exp(-le*2.)*act*.7;   // the cool glow around the splash
   }
