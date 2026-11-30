@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1219';
+  const V = '98.1226';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -120,8 +120,8 @@
     } catch (e) { }
     fn();
   }
-  /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena */
-  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready(3000).then(arenaReady) } return } if (veil0) { veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) } if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { } }
+  /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena (v98.1220: no short cap — the HUD must be complete before the fight is shown) */
+  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return } if (veil0) { veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) } if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { } }
   boot();
   /* v98.252 · while a fight is on screen the story tracker of the main page is hidden (body.fb-open) */
   try { if (window.top !== window) { const tb = window.top.document.body; tb.classList.add('fb-open'); addEventListener('pagehide', () => tb.classList.remove('fb-open')) } } catch (e) { }
