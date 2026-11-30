@@ -82,4 +82,6 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   ok(!th({ infectedHelped: 2 }).ok && /พยานจากฝั่งด่าน/.test(th({ infectedHelped: 2 }).why), 'evidence but no gate witness → closed, says why');
   ok(th({ laborEvidence: true, knightWatch: 'reported' }).ok, 'ledger + a knight reported to Darren → open'); ok(th({ listKept: true, corvinHelped: true }).ok, "Bodil's list + worked with Corvin → open"); ok(th({ convoyFollowed: true, lean_crown: 1 }).ok, 'followed the convoy + a crown lean → open');
   ok(so({}).find(o => o.id === 'aldren').ok, 'aldren is always the open fallback'); }
+// v98.1253 · A3: Lorrik at the mine mouth knows Mip went down first when it ran mid-game
+{ const a = E.openingPages(at('climax', { lean_shadow: 1, mipRan: true, finaleRelease: 'free' })).find(p => p.who === 'lorrik'), b = E.openingPages(at('climax', { lean_shadow: 1 })).find(p => p.who === 'lorrik'); ok(/ลงไปก่อนเราแล้ว/.test(a.text) && /มาถึงนี่ได้/.test(b.text), 'Lorrik line follows whether Mip is still with you'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);

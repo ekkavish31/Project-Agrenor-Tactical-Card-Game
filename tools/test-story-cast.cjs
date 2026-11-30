@@ -15,7 +15,7 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   ok(!names(g, 'thornwatch').includes('ลอร์ริก') && !names(g, 'thornwatch').includes('เมียร์ริส'), 'rangers not yet');
   ok(SC.services(g, 'northgate').some(s => s.key === 'st:news') && SC.services(g, 'northgate').some(s => s.key === 'st:camp'), 'news board + refugee camp at war 2');
   ok(!SC.services(g, 'deepcairn').some(s => s.key === 'st:pit'), 'mine mouth not yet');
-  M.advanceTo(g, 'wake', { silent: true }); ok(names(g, 'thornwatch').includes('ลอร์ริก') && SC.services(g, 'thornwatch').some(s => s.key === 'st:ruin'), 'shadow hunter + ruin at wake');
+  M.advanceTo(g, 'wake', { silent: true }); ok(!names(g, 'thornwatch').includes('ลอร์ริก') && names(g, 'thornwatch').includes('ชายเสื้อคลุมดำ') && SC.services(g, 'thornwatch').some(s => s.key === 'st:ruin'), 'shadow hunter at wake is still a stranger (C7) + ruin at wake'); { const h = JSON.parse(JSON.stringify(g)); M.advanceTo(h, 'release', { silent: true }); ok(names(h, 'thornwatch').includes('ลอร์ริก'), 'his name from release') }
   const lorrikEarly = JSON.stringify(SC.locals(g, 'thornwatch', ST.LOCALS.thornwatch).find(x => x[0] === 'ลอร์ริก')); ok(!/Duum/.test(lorrikEarly), 'no Vaelari name before release');
   M.advanceTo(g, 'release', { silent: true }); ok(names(g, 'thornwatch').includes('เมียร์ริส') && names(g, 'deepcairn').includes('เซอร์ดาร์เรน') && SC.services(g, 'deepcairn').some(s => s.key === 'st:pit'), 'light ranger + knight + mine mouth at release');
   ok(/Duum'Lorien/.test(JSON.stringify(SC.locals(g, 'thornwatch', ST.LOCALS.thornwatch).find(x => x[0] === 'ลอร์ริก'))), 'Vaelari name after release');
