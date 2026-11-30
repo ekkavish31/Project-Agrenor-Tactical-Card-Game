@@ -1189,6 +1189,7 @@
   }
   async function encounterFx(text) {
     const d = document.createElement('div'); d.className = 'wm-enc'; d.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="top:${i * 12.5}%;animation-delay:${(i % 2 ? .06 : 0) + i * .03}s"></i>`).join('') + `<b>${esc(text)}</b>`;
+    try { window.Sfx?.encounter?.() } catch (e) { }   /* v98.1236 · the exciting encounter sting */
     document.body.append(d); await wait(1150);
   }
   async function bossFight(d) {
