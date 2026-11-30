@@ -1892,6 +1892,7 @@
     else if (useFloat) { if (!faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size); if (!anchoredW) actionTrail(g, u, t, u.weapon, p.x, top, size, p.y, .52); else if (anchoredW.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) }
     else if (OLDPOSE && !f.rightBehind) sword();
     if (anchoredW && anchoredW.an.layer === 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
+    if (anchoredW && i) window.WeaponAnchors.coverDraw(g, i, !!f.flipImage, 'hero-' + heroLookOf(u), atk ? atk.name + ':' + atk.n : u.pose, u.dir, size, left, top);   /* v98.1237 · painted cover mask: fingers / arm stay in front of the weapon */
     jobAura(g, u, p, size, t, true);
     g.restore();
     bar(g, p, top + size * .12, u.shown / u.maxHp, '#6fd18a'); staBar(g, p, top + size * .12, u); jobEmblem(g, u, p, top + size * .12);
@@ -1948,6 +1949,7 @@
     g.drawImage(i, -size / 2, -size * .94, size, size);
     if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; g.drawImage(i, -size / 2, -size * .94, size, size); g.drawImage(i, -size / 2, -size * .94, size, size) }
     if (anchoredW && anchoredW.an.layer === 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94);
+    if (anchoredW) window.WeaponAnchors.coverDraw(g, i, false, u.key, pose, useFlip ? (back ? 'NE' : 'SE') : u.dir, size, -size / 2, -size * .94);
     if (stowK && aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     g.restore();
     { const A = sprites(), wk = ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */

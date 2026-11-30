@@ -93,5 +93,43 @@
       return { layer: an.layer, draw: g => draw(g, wi, def, an, o.size, -o.size * o.a[0], -o.size * o.a[1]) };
     } catch (e) { return null }
   }
-  root.WeaponAnchors = { heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  /* ---------- COVER MASKS (Editor › 🗡 › ระบายจุดที่ตัวละครบังอาวุธ) ----------
+     The artist paints, on a picture, the parts of the body that must stay IN FRONT of the weapon (fingers closing over the grip, an arm, a sleeve). Stored per character · picture key · displayed direction as brush strokes
+     { e: 1 = eraser, r: radius (fraction of the picture), p: [x, y, x, y …] (fractions of the picture) } in localStorage 'project-a-weapon-cover-v1'.
+     coverDraw(g, bodyImg, flipped, char, key, dir, size, x0, y0): AFTER the weapon has been drawn, draws the body again, only inside the painted strokes. */
+  const CKEY = 'project-a-weapon-cover-v1';
+  let cRaw = null, cCache = {};
+  const cUser = () => { let r = null; try { r = localStorage.getItem(CKEY) } catch (e) { } if (r !== cRaw) { cRaw = r; try { cCache = JSON.parse(r || '{}') || {} } catch (e) { cCache = {} } } return cCache };
+  const cFlip = st => st.map(q => ({ ...q, p: q.p.map((v, i) => i % 2 ? v : 1 - v) }));
+  function coverGet(char, key, dir) {
+    const own = cUser()?.[char]?.[key]?.[dir]; if (own) return own.length ? own : null;
+    const m = cUser()?.[char]?.[key]?.[MIR[dir]]; return m?.length ? cFlip(m) : null;
+  }
+  function coverOwn(char, key, dir) { return cUser()?.[char]?.[key]?.[dir] || [] }
+  function coverSet(char, key, dir, strokes) {
+    const u = cUser(); const c = ((u[char] ||= {})[key] ||= {}); if (strokes) c[dir] = strokes; else delete c[dir];
+    try { const r = JSON.stringify(u); localStorage.setItem(CKEY, r); cRaw = r } catch (e) { }
+    try { root.dispatchEvent(new Event('weaponcover')) } catch (e) { }
+  }
+  const CN = 256, CC = new Map();
+  function paintStrokes(q, st) {
+    q.lineCap = q.lineJoin = 'round';
+    for (const k of st) { q.globalCompositeOperation = k.e ? 'destination-out' : 'source-over'; q.strokeStyle = q.fillStyle = '#fff'; q.lineWidth = Math.max(1, k.r * 2 * CN); q.beginPath();
+      if (k.p.length < 4) { q.arc(k.p[0] * CN, k.p[1] * CN, k.r * CN, 0, 7); q.fill() } else { q.moveTo(k.p[0] * CN, k.p[1] * CN); for (let i = 2; i < k.p.length; i += 2) q.lineTo(k.p[i] * CN, k.p[i + 1] * CN); q.stroke() } }
+    q.globalCompositeOperation = 'source-over';
+  }
+  /* the mask (strokes) as a plain highlight canvas, for the editor */
+  function coverMask(strokes) { const c = document.createElement('canvas'); c.width = c.height = CN; paintStrokes(c.getContext('2d'), strokes); return c }
+  function coverDraw(g, body, flipped, char, key, dir, size, x0, y0) {
+    try {
+      const st = coverGet(char, key, dir); if (!st || !body) return;
+      const id = (body.src || '') + '|' + (flipped ? 1 : 0) + '|' + char + '|' + key + '|' + dir; let e = CC.get(id);
+      if (!e || e.st !== st) {
+        const c = coverMask(st), q = c.getContext('2d'); q.globalCompositeOperation = 'source-in'; q.save(); if (flipped) { q.translate(CN, 0); q.scale(-1, 1) } q.drawImage(body, 0, 0, CN, CN); q.restore();
+        e = { st, c }; CC.set(id, e); if (CC.size > 300) CC.delete(CC.keys().next().value);
+      }
+      g.drawImage(e.c, x0, y0, size, size);
+    } catch (er) { }
+  }
+  root.WeaponAnchors = { coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);
