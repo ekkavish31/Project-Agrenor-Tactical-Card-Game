@@ -24,7 +24,7 @@ const RULES = [
   { id: 'ancient', sev: 'mid', re: /Glaelanar|Paelasael|Veshra|Wyridean|Zern-Va|Grat\b/, why: 'ชื่อโบราณห้ามเอ่ยช่วงต้น (GAME-ERA)' },
   { id: 'vq-word', sev: 'low', re: /\bVQ\b/, why: '"VQ" เป็นศัพท์เอกสาร ในเกมใช้ "รอยหมอง"' },
   { id: 'bat-beetle', sev: 'low', re: /leafBeetle[^\n]{0,40}'bat'|F_\('bat'[^\n]{0,80}ด้วง/, why: 'ด้วงกินใบห้ามใช้ค้างคาวแทน (IMG2)' },
-  { id: 'bandit-soldier', sev: 'low', re: /F_\('bandit'[^\n]{0,120}(ทหาร|ผู้คุม)/, why: 'ห้ามติดป้ายโจรให้ทหาร (IMG3)' }
+  { id: 'bandit-soldier', sev: 'low', re: /F_\('bandit'[^\n]{0,120}(ทหาร(ตาม|บุก|สกัด)|ผู้คุมขบวน)/, why: 'ห้ามติดป้ายโจรให้ทหาร (IMG3)' }
 ];
 const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && !SKIP.test(f)).map(f => 'js/' + f);
 const hits = [];

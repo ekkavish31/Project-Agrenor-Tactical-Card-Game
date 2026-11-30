@@ -56,6 +56,10 @@
     hungerRoot: { name: 'ปมหิว', hp: 42, iq: 0, move: 0, atk: 0, scale: .9, fx: 'blunt', img: 'hungerRoot', passive: true, el: 'dark' },
     hunger: { name: 'ก้อนหิว', hp: 150, iq: 2, move: 2, atk: 14, scale: 1.7, fx: 'blunt', img: 'hunger', range: 3, shove: true, el: 'dark' },
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
+    /* v98.1246 · Nor'Chorthal rework (TODO §47 IMG2/IMG3): TEMPORARY stand-ins until real pictures — artAs = borrow another kind's animation clips, tint = recolour (js/job-look.js tint)
+       soldier = ทหารหลวง (the crossroads fugitive / convoy fights must not call soldiers "bandits") · blightBeetle = ด้วงรอยหมอง (leafBeetle must not be a bat) */
+    soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'bandit', artAs: 'bandit', tint: { hue: 200, light: .82, sat: .45 }, shove: true, standIn: true, el: 'earth' },
+    blightBeetle: { name: 'ด้วงรอยหมอง', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'pest', artAs: 'pest', tint: { hue: 230, light: .62, sat: 1.4 }, standIn: true, el: 'dark' },
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'bog-slime', range: 2, standIn: true, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'bog-hunter', range: 3, standIn: true, el: 'nature' },
     rockApe: { name: 'ลิงขว้างหิน', hp: 32, iq: 1, move: 3, atk: 8, scale: .95, fx: 'blunt', img: 'kobold-foreman', range: 4, shove: true, standIn: true, el: 'earth' },
@@ -326,7 +330,7 @@
   const fillCache = new Map();
   function fillOf(img, sx, sy, sw, sh) { try { const W = Math.min(128, sw), H = Math.max(1, Math.round(sh * W / sw)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, sx, sy, sw, sh, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data; let top = -1, bot = -1; for (let y = 0; y < H; y++) { let any = false; for (let xx = 0; xx < W; xx++) if (d[(y * W + xx) * 4 + 3] > 24) { any = true; break } if (any) { if (top < 0) top = y; bot = y } } return top < 0 ? 0 : (bot - top + 1) / H } catch (e) { return 0 } }
   function monNorm(kind, T) {
-    if (fillCache.has(kind)) return fillCache.get(kind); const stat = im('assets/enemies/' + (T?.img || kind) + '.webp'); const af0 = window.MonsterArt?.frame(kind, 'SW', 0, 1, 0, 'norm-' + kind);
+    if (fillCache.has(kind)) return fillCache.get(kind); const stat = im('assets/enemies/' + (T?.img || kind) + '.webp'); const af0 = window.MonsterArt?.frame(T?.artAs || kind, 'SW', 0, 1, 0, 'norm-' + kind);
     if (!stat || !af0 || !af0.image || !af0.image.complete || !stat.complete) return 1;   /* not loaded yet: draw at 1 now, measure on a later frame */
     const fs = fillOf(stat, 0, 0, stat.naturalWidth, stat.naturalHeight), fa = fillOf(af0.image, af0.sx, af0.sy, af0.sw, af0.sh), k = fs > .1 && fa > .1 ? Math.max(.5, Math.min(1.6, fs / fa)) : 1;
     fillCache.set(kind, k); return k;
@@ -645,7 +649,7 @@
       const face = BattlePortrait.face(u, 'idle'); if (face.kind === 'real') return face;
     }
     const lookNow = (() => { try { return window.HeroVariant?.get?.() === 'female' ? 'female' : 'male' } catch (e) { return 'male' } })(), otherLook = lookNow === 'female' ? 'male' : 'female';
-    return u.side === 'monster' ? (MON[u.evoShow || u.kind]?.code && window.CodeMonsters ? { src: CodeMonsters.icon(u.evoShow || u.kind), pos: '50% 50%', size: '100%' } : { src: `assets/cards/portraits/en-${u.evoShow || u.kind}.webp`, pos: '50% 28%', size: '150%' })
+    return u.side === 'monster' ? (MON[u.evoShow || u.kind]?.code && window.CodeMonsters ? { src: CodeMonsters.icon(u.evoShow || u.kind), pos: '50% 50%', size: '100%' } : { src: `assets/cards/portraits/en-${MON[u.evoShow || u.kind]?.artAs || u.evoShow || u.kind}.webp`, pos: '50% 28%', size: '150%' })
       : u === FB.hero(st) ? { src: `assets/portraits/hero-${lookNow}-neutral.webp`, pos: '50% 4%', size: '230%' }
       : u.key === 'sib' ? { src: `assets/portraits/hero-${otherLook}-neutral.webp`, pos: '50% 4%', size: '230%' }
       : ['kier', 'bram', 'luna', 'mil'].includes(u.key) ? { src: `assets/cards/portraits/u-${u.key}.webp`, pos: '50% 22%', size: '165%' }
@@ -1989,7 +1993,7 @@
     // A harvested pumpkin keeps its real loot pose after defeat; it is not a living unit.
     const isLoot = u.hp <= 0 && T.loot && u.deadAt && t > u.deadAt;
     if (lootGone(u, T, t)) return;
-    const af = window.MonsterArt?.frame(kind, u.dir, isLoot ? { pose: 'loot' } : v, isLoot ? 1 : u.hp, t, 'fb-' + u.id);
+    const af = window.MonsterArt?.frame(T.artAs || kind, u.dir, isLoot ? { pose: 'loot' } : v, isLoot ? 1 : u.hp, t, 'fb-' + u.id);
     /* v97.26 · B3: fliers hover half a cell up and bob; their shadow stays on the ground, smaller as they rise */
     const lift = (u.fly || T.fly) && u.hp > 0 ? UNIT * (.42 + .07 * Math.sin(t * .005 + (u.id.length * 1.7))) : 0, p = { x: p0.x, y: p0.y - lift };
     shadow(g, p0, UNIT * .26 * T.scale * (lift ? .7 - lift / UNIT * .3 : 1));
@@ -1998,7 +2002,7 @@
       evoAura(g, u, p, h, t);
       const ec = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? 1 + .06 * Math.sin(t * .05) : 1, ex = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? Math.sin(t * .09) * 3 : 0;
       g.save(); g.translate(p.x + ex, p.y); g.scale(ec, ec); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
-      const ai = u.variant || u.leader ? window.JobLook?.tint(af.image, JobLook.VARIANT[u.variant || 'elite']) || af.image : af.image;   /* v97.26 · J6 */
+      const ai = u.variant || u.leader ? window.JobLook?.tint(af.image, JobLook.VARIANT[u.variant || 'elite']) || af.image : T.tint ? window.JobLook?.tint(af.image, T.tint) || af.image : af.image;   /* v97.26 · J6 */
       g.drawImage(ai, af.sx, af.sy, af.sw, af.sh, -w * pv[0], -h * pv[1], w, h);
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; for (let k = 0; k < 2; k++) g.drawImage(af.image, af.sx, af.sy, af.sw, af.sh, -w * pv[0], -h * pv[1], w, h) }
       g.restore();
@@ -2008,7 +2012,7 @@
     const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight;
     evoAura(g, u, p, h, t);
     g.save(); g.translate(p.x + ((u.hitUntil || 0) > t ? Math.sin(t * .08) * 4 : 0), p.y); if (['SE', 'NE'].includes(u.dir)) g.scale(-1, 1); if (u.hp <= 0) { g.rotate(Math.PI * .4); g.globalAlpha = .5 }
-    g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
+    g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
   }
   /* v98.282 · the user's ground pictures (js/ground-art.js): ring under the active / targeted fighter, frame on a cell, glowing corners on the hovered cell — all fitted to the grid cell (width = 2 half-widths, read from project()) */
   const cellW = (u, v) => Math.abs(project(u + 1, v).x - project(u, v + 1).x);
