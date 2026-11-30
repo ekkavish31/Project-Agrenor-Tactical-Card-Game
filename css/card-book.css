@@ -194,3 +194,16 @@ body.gt-on dialog#collectionFocus.grim{--gw:min(86vw,140vh);margin-top:2vh;--sx:
 dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-close:hover,dialog#collectionFocus.grim .collection-close:hover{transform:scale(1.1)!important;filter:drop-shadow(0 0 5px #ffd0a0) brightness(1.1)!important}
 .cb-v2 .cb-close:focus-visible,dialog#collectionFocus.grim .collection-close:focus-visible{outline:2px solid #ffd77a!important;outline-offset:2px}
+/* v98.1228 · SIDE RIBBONS: compact — [picture] [count · name] on ONE row (the icon above the label made each ribbon 7.4 u tall). Height 4.2 u, the count is a small badge in front of the name. */
+.cb-v2 .cb-tabs.cb-side button{height:calc(var(--u)*4.2)!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:calc(var(--u)*.45)!important}
+.cb-v2 .cb-tabs.cb-side button img{width:calc(var(--u)*2.8)!important;height:calc(var(--u)*2.8)!important;flex:none}
+.cb-v2 .cb-tabs.cb-side button em{position:static!important;order:1;flex:none;min-width:calc(var(--u)*1.55);height:calc(var(--u)*1.55);font-size:calc(var(--u)*.95)!important;line-height:calc(var(--u)*1.45)!important;padding:0 calc(var(--u)*.3)!important;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+.cb-v2 .cb-tabs.cb-side button b{order:2;margin:0!important;font-size:calc(var(--u)*1.05)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cb-v2 .cb-tabs.cb-side button::before{inset:calc(var(--u)*.3) calc(var(--u)*.35) calc(var(--u)*.3) calc(var(--u)*1.1)!important}
+.cb-v2 .cb-tabs.cb-side.R button::before{inset:calc(var(--u)*.3) calc(var(--u)*1.1) calc(var(--u)*.3) calc(var(--u)*.35)!important}
+.cb-v2 .cb-tabs.cb-side{gap:calc(var(--u)*.55)!important}
+.cb-v2 .cb-tabs.cb-side button img{width:calc(var(--u)*2.5)!important;height:calc(var(--u)*2.5)!important}
+/* the count sits on the picture's corner (a badge) so the full name fits the 10.5 u ribbon */
+.cb-v2 .cb-tabs.cb-side button em{position:absolute!important;top:calc(var(--u)*.25)!important;left:calc(var(--u)*3.3)!important;right:auto!important;min-width:calc(var(--u)*1.35);height:calc(var(--u)*1.35);font-size:calc(var(--u)*.85)!important;line-height:1!important;z-index:1}
+.cb-v2 .cb-tabs.cb-side.R button em{left:calc(var(--u)*2.3)!important}
+.cb-v2 .cb-tabs.cb-side button b{font-size:calc(var(--u)*1.05)!important;margin-left:calc(var(--u)*.2)!important}
