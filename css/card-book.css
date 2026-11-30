@@ -211,3 +211,12 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side button em{display:none!important}
 .cb-v2 .cb-tabs.cb-side button,.cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*10.5)!important;transform:none!important;margin:0!important}
 .cb-v2 .cb-tabs.cb-side button.on{box-shadow:0 0 0 calc(var(--u)*.12) #ffe08a inset,calc(var(--u)*.15) calc(var(--u)*.25) calc(var(--u)*.4) #0007}
+/* v98.1230 · side ribbons: a ribbon that is NOT open is SHORT — only its picture shows; the open one is long and shows its name too.
+   The picture sits at the book end of every ribbon (L: right end · R: left end), so all pictures stay in one line whatever the length. */
+.cb-v2 .cb-tabs.cb-side button{width:calc(var(--u)*5)!important}
+.cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*10.5)!important}
+.cb-v2 .cb-tabs.cb-side.L button{flex-direction:row-reverse!important;justify-content:flex-start!important;padding:0 calc(var(--u)*.6) 0 calc(var(--u)*1.6)!important}
+.cb-v2 .cb-tabs.cb-side.R button{flex-direction:row!important;justify-content:flex-start!important;padding:0 calc(var(--u)*1.6) 0 calc(var(--u)*.6)!important}
+.cb-v2 .cb-tabs.cb-side button:not(.on) b{display:none!important}
+.cb-v2 .cb-tabs.cb-side button.on b{margin:0 calc(var(--u)*.3)!important}
+.cb-v2 .cb-tabs.cb-side button{transition:width .18s ease-out}
