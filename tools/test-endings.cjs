@@ -61,4 +61,11 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   M.advanceTo(g, 'release', { silent: true }); r = SC.run(g, 'fernvale', 'st:feed', {}, {}); ok(M.flag(g, 'feedWarned') && !M.flag(g, 'finaleRelease') && /⚠/.test(r.lines[0]), 'after release: warns first');
   r = SC.run(g, 'fernvale', 'st:feed', {}, {}); ok(M.flag(g, 'finaleRelease') === 'wait' && M.mip(g).state === 'mad', 'second push: the collar breaks itself');
   ok(!SC.services(g, 'fernvale').some(s => s.key === 'st:feed'), 'no feeding after the collar is gone'); }
+// v98.1249 · เส้นไล่ตาม Mip: ปลดกลางเกม = มีรอยให้ตาม 3 ขั้น · ปลดที่ปากเหมือง = ไม่มีเส้นนี้ · ข้ามได้ไม่ล็อก
+{ const g = at('release', { mipJoined: true, serrienHeard: 2 }, 9); ok(!SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'no trail before Mip ran');
+  E.releaseCollar(g, 'free'); ok(SC.services(g, 'thornwatch').some(s => s.key === 'st:trail') && SC.services(g, 'northgate').some(s => s.key === 'st:trail') && !SC.services(g, 'fernvale').some(s => s.key === 'st:trail'), 'trail spots in the east/north towns after an early release');
+  for (let i = 1; i <= 3; i++) SC.run(g, 'thornwatch', 'st:trail', {}, {}); ok(M.flag(g, 'trailStep') === 3 && M.flag(g, 'mineInfo') === 1 && T.has(g, 'site.trail'), '3 steps → points to Deepcairn (+1 mine info)');
+  ok(!SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'trail ends'); ok(!/เซอร์เรียน/.test(SC.run(g, 'thornwatch', 'st:trail', {}, {}).lines.join('')), 'no extra name leaks'); }
+{ const g = at('climax', { mipJoined: true }, 14); E.releaseCollar(g, 'wait'); ok(!M.flag(g, 'mipRan') && !SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'late release at the mine mouth: no long chase (short chase = the finale)'); }
+{ const g = at('release', { mipJoined: true }, 10); ok(!SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'skippers: chase gate still opens by level, nothing locked'); g.village.character.level = 12; M.check(g); ok(M.is(g, 'chase'), 'level fallback to chase'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);

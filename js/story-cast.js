@@ -183,6 +183,8 @@
     collarTalk: { label: '⛓ คุยกับเสียงในปลอกคอ', towns: null, when: g => !!root.Endings?.collarDecisionReady(g) },
     /* v98.1247 · ภารกิจศึกษา (TODO §47 3.4 · Story Rework §04): โอเดตต์ที่พิพิธภัณฑ์เทียบลายวงจรกับร่องรอยสำนักชายป่า สอน Vaelari ทีละส่วนจากหลักฐานที่ตรวจได้ · ไม่ต้องมีลูน่าในทีม · ไม่ใช้วัตถุหินบทนำเป็นหลักฐาน · ขั้น 3 = แผ่นผนึกโบราณที่มีที่มาของตัวเอง (ทางสำรองของความรู้เมื่อข้ามร่องรอยสำนัก) */
     circuit: { label: '📜 เทียบลายวงจรกับท่านหญิงโอเดตต์', towns: ['lakenhold'], when: g => at(g, 'wake') && num(MS()?.flag(g, 'vaelari')) < 3, daily: true },
+    /* v98.1249 · เส้นไล่ตาม Mip (TODO §47 3.7 · Story Rework §05): ปลดช่วงกลางเกม (mipRan) → ตามรอยข้ามจุดที่สัตว์เปลี่ยนพฤติกรรมไปทางดีปแคร์น · ปลดที่ปากเหมือง/แตกเอง → ไม่มีเส้นนี้ (ตามช่วงสั้นจากปากเหมืองลงชั้นล่างในฉากจบ) · ทำกี่ครั้งก็ได้ไม่ล็อกเรื่อง (หมุด chase→mine ยังเดินตามเลเวล/pitSeen เดิม) */
+    trail: { label: '🐾 ตามรอยที่ Mip ทิ้งไว้', towns: ['thornwatch', 'willowshore', 'northgate', 'vinehollow'], when: g => !!MS()?.flag(g, 'mipRan') && !!MS()?.flag(g, 'finaleRelease') && num(MS()?.flag(g, 'trailStep')) < 3 && !MS()?.is(g, 'climax') && !MS()?.is(g, 'end'), daily: true },
     finale: { label: '⚑ ลงชั้นล่าง · จุดตัดสินใจสุดท้าย', towns: ['deepcairn'], when: g => !!root.Endings?.ready(g) },
     pit: { label: '⛏ ปากเหมืองชั้นล่าง', towns: ['deepcairn'], when: g => war(g) >= 3, daily: true },
     /* v98.486 · สถานที่เพิ่ม */
@@ -269,6 +271,15 @@
       ];
       out.push(L[n - 1]); if (n === 1) { try { T()?.log(g, 'site.circuit') } catch (e) { } }
       if (n === 3) { M.set(g, 'sealFound', true); M.set(g, 'mineInfo', num(M.flag(g, 'mineInfo')) + (num(M.flag(g, 'ruinStudy')) >= 1 ? 0 : 1)); out.push('✦ ได้ความรู้โบราณครบชุดแรกจากพิพิธภัณฑ์ — ใช้เป็นทางสำรองของการศึกษาที่ชายป่าได้') }
+      return { lines: out };
+    }
+    if (k === 'trail') {
+      ctx.passTime?.(2); const n = Math.min(3, num(M.flag(g, 'trailStep')) + 1); M.set(g, 'trailStep', n);
+      const L = ['🐾 รอยเท้าเล็ก ๆ ที่ไม่ใช่รอยหมา ทอดไปตามขอบทุ่ง คนเลี้ยงสัตว์ที่นี่เล่าว่าเมื่อวานฝูงแกะวิ่งหนีออกจากคอกพร้อมกัน ทั้งหมดหันไปทางทิศเดียวกัน — ตะวันออกเฉียงใต้',
+        '🐾 ใต้ต้นไม้ใหญ่ ชั้นขนสีเทาติดเปลือกไม้ ขนาดเท่ากับของ Mip แต่สีเข้มกว่าที่คุณจำได้ หมาป่าสองตัวนอนนิ่งข้างกัน ไม่ขยับแม้คุณเดินผ่าน พวกมันไม่ได้หลับ — ตามองไปทางเดียวกัน',
+        '🐾 ปลายทางของรอยพาไปจบที่ถนนสายเก่าที่ลาดลงไปทางดีปแคร์น แสงสีฟ้าจาง ๆ ลอยค้างอยู่เหนือรอยสุดท้าย ไม่ใช่ของ Mip — เสียงแผ่วพูดขึ้นมา "ข้าบอกแล้วว่าจะตามไปถึงที่ที่มันไป… ข้าไม่กล้าเข้าใกล้กว่านี้"'];
+      out.push(L[n - 1]); if (n === 1) { try { T()?.log(g, 'site.trail') } catch (e) { } }
+      if (n === 3) { M.set(g, 'mineInfo', num(M.flag(g, 'mineInfo')) + 1); out.push('✦ รู้แล้วว่า Mip ไปทางดีปแคร์น — ปากเหมืองที่ปิดอยู่คือที่ที่ต้องไปดู') }
       return { lines: out };
     }
     if (k === 'finale') return { lines: [], panel: 'finale' };
