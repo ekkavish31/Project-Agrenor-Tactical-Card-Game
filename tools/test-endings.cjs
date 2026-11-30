@@ -84,4 +84,6 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   ok(so({}).find(o => o.id === 'aldren').ok, 'aldren is always the open fallback'); }
 // v98.1253 · A3: Lorrik at the mine mouth knows Mip went down first when it ran mid-game
 { const a = E.openingPages(at('climax', { lean_shadow: 1, mipRan: true, finaleRelease: 'free' })).find(p => p.who === 'lorrik'), b = E.openingPages(at('climax', { lean_shadow: 1 })).find(p => p.who === 'lorrik'); ok(/ลงไปก่อนเราแล้ว/.test(a.text) && /มาถึงนี่ได้/.test(b.text), 'Lorrik line follows whether Mip is still with you'); }
+// v98.1254 · bond_* (ความผูกพันจากทางแยก) ถูกอ่านในบทส่งท้ายแล้ว — เฉพาะคนที่ผู้เล่นมีส่วน
+{ const j = g => E.epilogue(g, 'third').map(p => p.text).join('\n'); ok(/งานต่อไปของเธอ/.test(j(at('climax', { sigridChoice: 'both', bond_sigrid: 1 }))) && !/งานต่อไปของเธอ/.test(j(at('climax', { sigridChoice: 'leave' }))), 'Sigrid bond line only when the player built the bond'); ok(!/ลูน่าเขียนชื่อคุณ/.test(j(at('climax', { bond_luna: 2 }))), 'no bond line without the companion\'s own choice'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
