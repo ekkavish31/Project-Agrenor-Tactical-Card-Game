@@ -1314,3 +1314,5 @@
 - [x] Fireball I (ท่าไฟ) — `js/vfx-gl.js` v98.1202 · ค่าเริ่มต้นของ fire
 - [~] Lightning (สายฟ้า) — ตัวอย่างทำแล้ว v98.1203 (`js/vfx-lightning-gl.js`, ดูที่ `vfx-gl-preview.html`) รอผู้ใช้ตรวจแล้วค่อยตั้งเป็นค่าเริ่มต้น · เป้าหมายเดิม: charge ที่ผู้ร่าย → ฟ้าผ่าลงเป้าตรง ๆ (ไม่มี projectile) → impact + เลนส์ + แสงวาบ + กระแสไฟฟ้าวิ่งตามพื้น/ตัว · ใช้ `VfxGL.make` + atlas ภาพวาด `lightning-cast.webp` (รอผู้ใช้ส่งชุดอ้างอิงถ้ามี)
 - [ ] ผูกเสียง `fireball.wav` · วัด FPS บนเครื่องจริง · ปรับ res/quality ตามผล
+- [~] Water (น้ำ) — ตัวอย่าง v98.1205 (`js/vfx-water-gl.js`, `vfx-gl-preview.html`) **ยังไม่เข้าเกม** รอผู้ใช้ตรวจ · ถ้าอนุมัติ: ลงทะเบียน variant `water` ใน vfx-kit.js (OWN_TIMING) + โหลดใน town-battle
+- [ ] VFX editor (vfx-kit-preview.html): คำสั่งลบ VFX (ซ่อน/ลบ look ออกจากรายการ + กู้คืน) และตัวเล่นเสียงของ VFX (ใช้ Sfx.battle(kind) + เสียงที่ตั้งใน 🔊 เสียง) — ผู้ใช้ขอแล้ว ยังไม่ทำ
