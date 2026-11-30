@@ -35,7 +35,7 @@
     { id: 'mierris', n: 'เมียร์ริส', r: 'ผู้เฝ้าแสง', town: 'thornwatch', from: 'release',
       lines: g => ["ข้าเห็นพวกเจ้าขุดเหมือนที่พวกเราเคยเห็นมาก่อน… ในเมืองที่ไม่มีใครจำชื่อได้อีกแล้ว", 'เรามาจากเมืองในป่าลึก เราเรียกตัวเองว่า Elu\'Mierwaa ผู้เฝ้าแสง ไม่ได้มาเป็นศัตรู ถ้าการขุดหยุดอย่างสงบ',
         'อย่าไว้ใจพวกที่ตามรอยเงา — เป้าหมายของเราคล้ายกัน แต่วิธีไม่เหมือนกัน'] },
-    { id: 'lorrik', n: 'ลอร์ริก', r: 'นักล่าเงา', town: 'thornwatch', from: 'wake',
+    { id: 'lorrik', n: 'ลอร์ริก', r: 'นักล่าเงา', early: ['ชายเสื้อคลุมดำ', 'คนแปลกหน้าท้ายค่าย'], town: 'thornwatch', from: 'wake',   /* v98.1253 · C7: name + role only from release (shown as a stranger before) */
       lines: g => at(g, 'release')
         ? ['ข้าชื่อลอร์ริก พวกข้าเรียกตัวเองว่า Duum\'Lorien — นักล่าเงา เจ้าเลี้ยงสัตว์ตัวเล็ก ๆ ที่มีสิ่งอื่นอยู่ข้างในไม่ใช่หรือ?', 'เราไม่ได้อยากทำร้ายมัน เราแค่ต้องการให้มันนำทางไปยังต้นตอ']
         : ['ข้าไม่ถามว่าเจ้ามาจากไหน และเจ้าก็ไม่ต้องถามข้า… แต่รอยเท้าที่ตามเจ้ามามันเล็กกว่ารอยคน'] }
@@ -165,7 +165,7 @@
   function locals(g, town, base) {
     const w3 = a => a.concat(a, a);   /* ข้อความเฉพาะเหตุการณ์ ×3 */
     const out = (base || []).map(([n, role, ls]) => { const add = (EXTRA[town]?.[n] || []).filter(d => extraOK(g, d, town)).map(d => d.t), rc = reactFor(g, n, null); return [n, role, ls.concat(add, w3(rc))] });
-    for (const c of CAST) if (c.town === town && at(g, c.from)) out.push([c.n, c.r, c.lines(g).concat(w3(reactFor(g, null, c.id))), c.id]);
+    for (const c of CAST) if (c.town === town && at(g, c.from)) { const early = c.early && !at(g, 'release'); out.push([early ? c.early[0] : c.n, early ? c.early[1] : c.r, c.lines(g).concat(w3(reactFor(g, null, c.id))), c.id]) }
     return out;
   }
 

@@ -26,7 +26,7 @@
   /* ---------- ข้อมูลอีเวนต์ ---------- */
   const EVENTS = [
     /* ===== ทางแยกเล็ก (X-A) ===== */
-    { id: 'fugitive', icon: '🏃', title: 'เชลยที่หนีมา', towns: ['willowshore', 'northgate'], from: 'release', until: 'mine', who: 'vik', cast: 'เชลยศึกคนหนึ่ง',
+    { id: 'fugitive', icon: '🏃', title: 'เชลยที่หนีมา', towns: ['willowshore', 'northgate'], from: 'release', until: 'mine', who: null,   /* v98.1253 · was Vik's face — Vik is not in this scene */ cast: 'เชลยศึกคนหนึ่ง',
       when: g => war(g) >= 3,
       text: 'ชายผอมซีดในเสื้อขาดวิ่งเข้าซอยหลังตลาด หอบจนพูดไม่เป็นคำ "ข้าหนีมาจากข้างล่าง… ชั้นล่างของเหมือง ได้ยินแล้วใช่ไหม เสียงขุดนั่น ไม่ได้หยุดเลย" ทหารสองนายกำลังตามหาเขาอยู่',
       choices: [
@@ -44,7 +44,7 @@
         { label: 'ให้เขาหลบไปก่อน', run: c => { rep('village', 1, 'ช่วยผู้ถูกเกณฑ์หลบ'); rep('garrison', -2, 'ช่วยผู้ถูกเกณฑ์หลบ'); lean(c.g, 'village'); return ['คุณชี้ทางเก่าไปทางป่าให้ หนุ่มคนนั้นพยักหน้าเงียบ ๆ แล้วหายไป — ต่อไปคงต้องระวังทหารตรวจ'] } }
       ],
       fallback: c => { rep('garrison', 1, 'ผู้ถูกเกณฑ์ถูกรับตัวไป'); return ['หนุ่มคนนั้นถูกรับตัวไปเมื่อเช้า ไม่มีเสียงขัดขืน ไม่มีใครมาส่ง'] } },
-    { id: 'firstSick', icon: '🩺', title: 'ผู้ติดเชื้อรายแรก', towns: ['willowshore', 'deepcairn', 'thornwatch'], from: 'mine', until: 'climax', who: 'irene', cast: 'ชาวบ้านที่มีอาการรอยหมอง',
+    { id: 'firstSick', icon: '🩺', title: 'ผู้ติดเชื้อรายแรก', towns: ['willowshore', 'deepcairn', 'thornwatch'], from: 'release', until: 'climax',   /* v98.1253 · S2 (Canon A7) — was 'mine': the knight of knightWatch was ill before the "first" case */ who: 'irene', cast: 'ชาวบ้านที่มีอาการรอยหมอง',
       when: (g, S, t) => inf(g, t) >= 1 && war(g) >= 3,
       text: 'ชายวัยกลางคนนั่งหลังโรงน้ำชา ตาขุ่นเหมือนมีควันดำลอยอยู่ข้างใน มือของเขาเย็นเฉียบ "เมื่อคืนข้าไปเก็บฟืนทางโพรงหินแล้วเจอสัตว์ตัวหนึ่ง… มันไม่ได้โจมตี มันแค่มองข้า" นี่คือรอยหมอง ระยะแรก',
       choices: [
@@ -58,7 +58,7 @@
       text: 'ชายใต้ผ้าคลุมเลื่อนถุงเล็ก ๆ มาให้คุณดู "ของที่คุณถืออยู่นั่น… ❖ ใช่ไหม ราคาตลาดเดี๋ยวนี้ไม่ธรรมดา ทั้งอัศวินทั้งคนแปลกหน้าถามหากันอยู่" เขาไม่ยอมบอกว่าใครเป็นผู้ซื้อ',
       choices: [
         { label: 'ขายให้ตลาด', run: c => { const id = takeMaya(c.g); const p = Math.round(vendor(id) * 1.6); gold(c.S, p); rep('merchants', 1, 'ขายชิ้นส่วน ❖'); return ['ขายชิ้นส่วนไปในราคา ' + p + ' 💰 — ' + (AD().GOODS[id]?.name || '')] } },
-        { label: 'เก็บไว้ให้ Mip', run: c => { lean(c.g, 'village'); return ['คุณเก็บถุงไว้ในกระเป๋า วิกยักไหล่ "ถ้าเปลี่ยนใจ ข้าอยู่แถวนี้เสมอ"'] } },
+        { label: 'เก็บไว้ให้ Mip', ok: g => flag(g, 'finaleRelease') ? 'Mip ไม่ได้อยู่กับคุณแล้ว' : '', run: c => { lean(c.g, 'village'); return ['คุณเก็บถุงไว้ในกระเป๋า วิกยักไหล่ "ถ้าเปลี่ยนใจ ข้าอยู่แถวนี้เสมอ"'] } },
         { label: 'ขายให้ผู้ซื้อลึกลับ', run: c => { const id = takeMaya(c.g); const p = Math.round(vendor(id) * 2.2); gold(c.S, p); rep('shadow', 2, 'ขายชิ้นส่วน ❖ ให้ผู้ซื้อลึกลับ'); rep('merchants', -1, 'ขายนอกตลาด'); lean(c.g, 'shadow'); return ['มีมือสวมถุงมือดำรับถุงไปโดยไม่เห็นหน้า คุณได้ ' + p + ' 💰 และความรู้สึกว่ามีคนจดชื่อคุณไว้'] } }
       ] },
     { id: 'corvinInvite', icon: '🎖', title: 'คำเชิญของคอร์วิน', towns: ['lakenhold'], from: 'wake', until: 'chase', who: 'corvin', cast: 'นายพลคอร์วิน แธเรล',
@@ -137,7 +137,7 @@
     /* ===== เรื่องย่อยที่ต่อเข้าเส้นเดิม (v98.488 · docs/PROPOSAL-SUBPLOTS-TH.md) ===== */
     /* v98.1248 · Nor'Chorthal (TODO §47 3.4 · Canon A6/A7/E): the knights who guard the mine in secret fall ill easily (long wear of Xyriel armour) · the missing workers are replaced by prisoners.
        Evidence has backup paths: nobody has to do this one — the same facts reach the player through boudilList / convoy / the pit. Flags: knightWatch = carried | reported | ignored · prisonerLedger = copied | asked | skipped */
-    { id: 'knightWatch', icon: '🛡', title: 'อัศวินที่ทรุดตัวลง', towns: ['deepcairn'], from: 'release', until: 'mine', who: 'darren', cast: 'เซอร์ดาร์เรนกับอัศวินเวรกลางคืน',
+    { id: 'knightWatch', icon: '🛡', title: 'อัศวินที่ทรุดตัวลง', towns: ['deepcairn'], from: 'chase', until: 'climax', who: 'darren',   /* v98.1253 · after the first villager case (firstSick from release) */ cast: 'เซอร์ดาร์เรนกับอัศวินเวรกลางคืน',
       when: g => war(g) >= 3,
       text: 'ตอนเปลี่ยนเวรกลางคืนที่ปากเหมือง อัศวินหนุ่มคนหนึ่งทรุดตัวลงข้างไม้ขวางโดยไม่ส่งเสียง เกราะสีเงินหม่นที่เขาใส่ส่งเสียงกรอบแกรบเบา ๆ ทั้งที่ไม่มีลม ดาร์เรนเหลือบมองรอบตัวก่อนจะพูดเบา ๆ "สามวันแล้วที่เขาบอกว่าหูอื้อ… พวกเราใส่เกราะรุ่นนี้กันมาตั้งแต่ก่อนเหมืองถูกปิด ข้าไม่รู้ว่ามันเกี่ยวกันไหม แต่คนที่ใส่นานที่สุดล้มก่อนเสมอ" ชายหนุ่มยังหายใจ แต่ตาเริ่มมีควันจาง ๆ',
       choices: [
@@ -365,7 +365,7 @@
        need : ใช้ของจริง (วัตถุดิบหีบ/โรงตีเหล็ก materials · ของในกระเป๋า bag) — ไม่มีของ = กดไม่ได้
      win/lose = 'run' (ใช้ผลเดิมของทางเลือก) หรือฟังก์ชัน c=>lines · ผลแพ้ต้องมีราคาที่เห็นได้ (ชื่อเสียง เงิน ของหาย Mip ดำขึ้น) ไม่ใช่แค่ข้อความ */
   const STAT_NAME = { strength: 'พละกำลัง', endurance: 'ความทนทาน', precision: 'ความแม่นยำ', knowledge: 'ความรู้' };
-  const STAT_BONUS = { sigrid: { strength: 2 }, bram: { strength: 2, endurance: 1 }, kier: { precision: 2 }, luna: { knowledge: 2 } };
+  const STAT_BONUS = { sigrid: { strength: 2, precision: 1 }, bram: { strength: 2, endurance: 1 }, kier: { precision: 2 }, luna: { knowledge: 2 } };
   const MAT_NAME = { iron: 'เหล็ก', coal: 'ถ่าน', wood: 'ไม้', food: 'เสบียง' };
   const itemName = k => AD()?.GOODS?.[k]?.name || AD()?.CONSUMABLES?.[k]?.name || k;
   const statOf = (g, S, k) => { const c = g.village?.character || {}; let v = num(c.stats?.[k]) + Math.floor(num(c.level, 1) / 2); for (const [who, b] of Object.entries(STAT_BONUS)) if (inParty(S, who) && b[k]) v += b[k]; return v };

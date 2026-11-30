@@ -101,5 +101,8 @@ ok(!/Paelasael|Veshra|Wyridean|Zern-Va|Grat\b|Heracean|Borak|Aeth/.test(JSON.str
   let r = C.resolve(g, S, C.byId.knightWatch, 0, {}); ok(M.flag(g, 'knightWatch') === 'carried' && S.gold === 35 && M.flag(g, 'infectedHelped') === 1 && !/Xyriel|ก้อนหิว/.test(C.byId.knightWatch.text), 'carry the knight to Irene: -15g, counts as helping, no spoiler names');
   const g2 = game('release'); r = C.resolve(g2, S0(), C.byId.prisonerLedger, 0, {}); ok(M.flag(g2, 'prisonerLedger') === 'copied' && M.flag(g2, 'laborEvidence') === true && M.flag(g2, 'mineInfo') === 1, 'copy the ledger: labour evidence + mine info');
   const g3 = game('release'); r = C.resolve(g3, S0(), C.byId.prisonerLedger, 2, {}); ok(M.flag(g3, 'prisonerLedger') === 'skipped' && !M.flag(g3, 'laborEvidence'), 'skip: no evidence, nothing locked');
-  const g4 = game('climax'); C.expire(g4, S0()); ok(M.flag(g4, 'cr_knightWatch') === 'fb' && M.flag(g4, 'cr_prisonerLedger') === 'fb', 'skipped events fall back without claiming a choice'); }
+  const g4 = game('end'); C.expire(g4, S0()); ok(M.flag(g4, 'cr_knightWatch') === 'fb' && M.flag(g4, 'cr_prisonerLedger') === 'fb', 'skipped events fall back without claiming a choice'); }
+/* v98.1253 · coherence fixes (docs/lore/STORY-COHERENCE-REVIEW-TH.md A1/A4/A5) */
+{ ok(C.byId.firstSick.from === 'release' && C.byId.knightWatch.from === 'chase', 'A1: the first villager case comes before the knight'); ok(C.byId.fugitive.who == null, 'A5: no Vik face on the fugitive');
+  const g = game('release'); const S = S0(); M.set(g, 'finaleRelease', 'free'); const i = C.byId.mayaBroker.choices.findIndex(c => /เก็บไว้ให้ Mip/.test(c.label)); ok(i >= 0 && !!C.why(g, S, C.byId.mayaBroker, i), 'A4: "keep for Mip" is closed once Mip ran off'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
