@@ -218,4 +218,57 @@ def water2():
     rip = lp(noise(int(1.8 * SR)), 1200) * env_ad(int(1.8 * SR), .05, .6, 2) * (1 + .5 * np.sin(2 * np.pi * 9 * t_of(1.8))); put(out, rip, HS + .2, .22)
     out = room(out, .28, 1.5); finish(out, 'water2')
 
-lightning(); ice(); water(); wind(); ice2(); water2()
+# ------------------------------------------------------------ ENCOUNTER stinger (the "ENCOUNTER!" cut of js/battle-launcher.js: the black bars sweep in with a flash at once, the arena opens ~1.6 s later)
+#   0.00 rising whoosh → 0.10 HIT (crash + brass stab + timpani + sub) → 0.25-1.45 driving ostinato (16th arpeggio · kick/snare/hats, D minor, 160 bpm) → 1.0-1.6 snare-roll riser → 1.6 final accent as the bars open → tail
+def saw(f, d, n=10):
+    t = t_of(d); y = np.zeros_like(t)
+    for k in range(1, n + 1): y += np.sin(2 * np.pi * f * k * t + rng.uniform(0, .5)) / k
+    return y
+def brass(f, d, g=1.0, attack=.03):
+    y = saw(f, d) + saw(f * 1.004, d) * .8
+    e = np.minimum(1, t_of(d) / attack) * np.exp(-t_of(d) / (d * .55))
+    ef = 1 - np.exp(-t_of(d) / .06)
+    return (lp(y, 900) * (1 - ef) + lp(y, 4200) * ef) * e * g
+def pluck(f, d=.22, g=1.0):
+    y = saw(f, d); return lp(y, 3200) * np.exp(-t_of(d) / .06) * g
+def kick(g=1.0):
+    t = t_of(.3); return np.sin(2 * np.pi * (48 + 130 * np.exp(-t * 32)) * t) * np.exp(-t * 11) * g
+def snare(g=1.0):
+    t = t_of(.25); return (band(noise(len(t)), 1700, 8500) * np.exp(-t * 20) + np.sin(2 * np.pi * 190 * t) * np.exp(-t * 26) * .7) * g
+def hat(g=.4): t = t_of(.06); return hp(noise(len(t)), 7500) * np.exp(-t * 90) * g
+def timpani(f=70, g=1.0):
+    t = t_of(1.2); return (np.sin(2 * np.pi * (f + 40 * np.exp(-t * 14)) * t) * np.exp(-t * 3.2) + lp(noise(len(t)), 600) * np.exp(-t * 30) * .6) * g
+def encounter():
+    L = 3.2; n = int(L * SR); out = np.zeros(n)
+    BPM = 160; st = 60 / BPM / 4   # a 16th
+    put(out, sweep_noise(int(.14 * SR), 600, 9000, .5) * np.linspace(0, 1, int(.14 * SR)) ** 1.5, 0.0, .8)   # the whoosh into the flash
+    H = .10   # THE HIT
+    put(out, hp(noise(int(1.8 * SR)), 2500) * env_ad(int(1.8 * SR), .002, .55, 2.2), H, .7)   # crash
+    for f in (146.8, 220.0, 293.7, 349.2): put(out, brass(f, 1.0), H, .5)
+    put(out, np.sin(2 * np.pi * 36.7 * t_of(1.4)) * np.exp(-t_of(1.4) * 2.2), H, .9)           # sub D1
+    put(out, timpani(73.4), H, .9); put(out, kick(1.0), H, 1.0); put(out, snare(1.0), H, .8)
+    # the driving ostinato: D minor → Bb → C → D, a bar = 16 sixteenths
+    bars = [[146.8, 220.0, 293.7, 349.2], [116.5, 174.6, 233.1, 293.7], [130.8, 196.0, 261.6, 329.6], [146.8, 220.0, 293.7, 349.2]]
+    t0 = .25; step = 0
+    while t0 + step * st < 1.5:
+        bar = bars[(step // 16) % 4]; pat = [0, 1, 2, 3, 1, 2, 3, 2, 0, 1, 2, 3, 1, 2, 3, 2]; i = step % 16
+        at = t0 + step * st; put(out, pluck(bar[pat[i]] * (2 if i % 4 == 3 else 1), .2, .5 + .18 * (i % 4 == 0)), at, .55)
+        if i % 4 == 0: put(out, kick(1.0), at, .85)
+        if i in (4, 12): put(out, snare(1.0), at, .7)
+        put(out, hat(.4 if i % 2 else .25), at, .6)
+        if i == 0: put(out, brass(bar[0] / 2, .45), at, .35)    # low pulse of brass on each bar
+        step += 1
+    # the riser into the arena: a snare roll that speeds up + a rising saw + a cymbal swell
+    t1 = 1.0; k = 0; at = t1
+    while at < 1.58:
+        put(out, snare(1.0), at, .35 + .5 * (at - t1) / .6); at += .11 * (1 - .6 * (at - t1) / .6) + .02; k += 1
+    ry = t_of(.62); fr = 220 * 2 ** (ry / .62 * 2); rs = np.sin(np.cumsum(2 * np.pi * fr / SR)) + .5 * np.sin(np.cumsum(2 * np.pi * fr * 2 / SR)); put(out, lp(rs, 5000) * (ry / .62) ** 1.6 * .5, t1, .5)
+    put(out, hp(noise(int(.62 * SR)), 3000) * (t_of(.62) / .62) ** 2, t1, .5)
+    # the final accent as the bars open (1.6 s), then a tail
+    A = 1.6
+    for f in (146.8, 220.0, 293.7, 349.2, 440.0): put(out, brass(f, 1.1), A, .45)
+    put(out, timpani(73.4), A, .8); put(out, kick(1.0), A, .9); put(out, hp(noise(int(1.6 * SR)), 2500) * env_ad(int(1.6 * SR), .002, .5, 2.2), A, .6)
+    put(out, np.sin(2 * np.pi * 36.7 * t_of(1.3)) * np.exp(-t_of(1.3) * 2.4), A, .8)
+    out = room(out, .24, 1.3); finish(out, 'encounter')
+
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter()

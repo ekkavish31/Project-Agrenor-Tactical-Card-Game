@@ -52,7 +52,14 @@
   let stepT = 0, stepI = 0;
   function walk(dt, moving, surface = 'grass', every = .36) { if (!moving) { stepT = every * .6; return } stepT += dt; if (stepT >= every) { stepT = 0; stepI++; play('step-' + surface, { vol: .8 + (stepI % 2) * .1 }) } }
   function preload(list) { for (const n of list) if (V[n]) for (let i = 1; i <= V[n]; i++) load(n, i) }
-  const api = root.Sfx = { V, BATTLE, gainOf, mix, MIXKEY, play, back, hover, battle, walk, preload, has: n => !!V[n], ready, set(p) { Object.assign(cfg, p); try { localStorage.setItem('project-a-sfx', JSON.stringify(cfg)) } catch (e) { } }, off: v => { off = !!v } };
+  /* v98.1236 · ENCOUNTER stinger: the exciting 3-second sting (rising whoosh → a hit with the flash → a driving D-minor ostinato → a snare-roll riser → a final accent as the bars open) played with the "ENCOUNTER!" cut
+     (js/battle-launcher.js) and the world map's ENCOUNTER! / BOSS! / AMBUSH! screens. Synthesised by tools/synth-vfx-sounds.py → assets/audio/sfx/vfx/encounter.mp3 · volume = the game's effect volume. */
+  let encAudio = null;
+  function encounter() {
+    if (off) return false; const v = vol(); if (!v) return false;
+    try { if (encAudio) encAudio.pause(); encAudio = new Audio('assets/audio/sfx/vfx/encounter.mp3'); encAudio.volume = Math.min(1, v * 1.15); const p = encAudio.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
+  }
+  const api = root.Sfx = { V, BATTLE, encounter, gainOf, mix, MIXKEY, play, back, hover, battle, walk, preload, has: n => !!V[n], ready, set(p) { Object.assign(cfg, p); try { localStorage.setItem('project-a-sfx', JSON.stringify(cfg)) } catch (e) { } }, off: v => { off = !!v } };
 
   /* ---- automatic UI sounds ---- */
   const HIT = 'button,[role=button],a[href],summary,select,input[type=checkbox],input[type=radio],.btn,label.chk,[data-a],[data-act]';
