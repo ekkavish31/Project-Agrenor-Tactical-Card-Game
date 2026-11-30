@@ -95,6 +95,7 @@
         gl.uniform2f(uni(P, 'u_caster'), C.x / s, C.y / s); gl.uniform2f(uni(P, 'u_target'), T.x / s, T.y / s);
         gl.uniform1f(uni(P, 'u_dist'), Math.hypot(T.x - C.x, T.y - C.y) / s); gl.uniform1f(uni(P, 'u_t'), o.t);
         for (const k in o.u) gl.uniform1f(uni(P, k), o.u[k]);
+        for (const k in o.vec4 || {}) gl.uniform4fv(uni(P, k), o.vec4[k]);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;
         g.drawImage(glc, 0, GH - h, w, h, x0, y0, cwid, chei); g.restore();
