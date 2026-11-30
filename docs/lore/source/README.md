@@ -37,3 +37,4 @@
 > | `Agrenor_Story_Rework_NorChorthal_TH.docx` (ผู้ใช้ส่งมา 3 สำเนา ไบต์ตรงกัน เก็บไว้ 1) | `55dce9e9985c627058cf7e43e42e5079f1347425c5ed4e9738143dbce67e8816` |
 > | `Agrenor_NorChorthal_Reference_TH.docx` | `98098d7862b751ac8b912b31a7c095be04f3b7da7c8212afe08bd6c437ad9cfc` |
 > | `Agrenor_NorChorthal_Working_Report.docx` (EN) | `89b3e6ea9b43e2dc1387dbb7e4a42631e5849d4bbe2c8736de2ea71f7892d0dc` |
+> | `Agrenor_Narrative_Handoff_TH.docx` (ฉบับรวม · ไฟล์ผู้ใช้ชื่อ _TH_4) | `23b12e87e3c22ad54cb8bdcfd58ae534c312ff608b34ea8aa7586af0c79525b4` |
