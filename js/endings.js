@@ -22,7 +22,7 @@
     { id: 'trade', label: 'รับตราผู้วางราก แล้วปลดปลอกคอ', desc: 'เซอร์เรียนมอบวัตถุล้ำค่าให้ก่อนไป · ช่วยเรื่องชำระ Mip', ok: num(flag(g, 'serrienHeard')) >= 1 || num(flag(g, 'faithHeard')) >= 1, why: 'ยังไม่เคยได้ยินเสียงของเซอร์เรียนตอบกลับ' },
     { id: 'wait', label: 'ยังไม่ปลด — รอให้ปลอกคอทนต่อไป', desc: 'ปลอกคอจะแตกเองระหว่างทาง · Mip จะดำขึ้นก่อนถึงตอนนั้น' }
   ].map(o => ({ ...o, ok: o.ok !== false, why: o.ok === false ? o.why : '' }));
-  const knowledge = g => num(flag(g, 'ruinStudy')) + (flag(g, 'studyKept') || flag(g, 'studyShared') ? 1 : 0);
+  const knowledge = g => num(flag(g, 'ruinStudy')) + (flag(g, 'studyKept') || flag(g, 'studyShared') ? 1 : 0) + (flag(g, 'sealFound') ? 1 : 0);   /* v98.1247 · + the museum route (Odette · a sealed sheet with its own provenance) = a backup path to the knowledge if the forest school was skipped */
   const medsHelp = g => flag(g, 'clinicMeds') === 'ontime' ? 1 : 0;   /* v98.1241 · medicine that reached Irene in time (js/crossroads.js caravanEscort) — the team's own clinic stays do not count (Handoff H6) */
   const helped = g => num(flag(g, 'infectedHelped')) + Math.floor(num(flag(g, 'campHelped')) / 2) + medsHelp(g) + num(flag(g, 'clinicVisits')) + (num(flag(g, 'greed')) === 0 ? 1 : 0);
   function sideOptions(g) {
