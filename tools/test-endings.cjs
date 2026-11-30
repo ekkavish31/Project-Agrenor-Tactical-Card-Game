@@ -17,7 +17,7 @@ const at = (st, flags = {}, lv = 12) => { const g = game(lv); M.advanceTo(g, st,
 { const g = at('climax'); let so = E.sideOptions(g); ok(so.find(o => o.id === 'aldren').ok && !so.find(o => o.id === 'third').ok && !so.find(o => o.id === 'light').ok && !so.find(o => o.id === 'shadow').ok, 'no leans: only the baseline path (aldren)'); ok(so.filter(o => !o.ok).every(o => o.why), 'locked paths say why');
   M.set(g, 'lean_light', 2); so = E.sideOptions(g); ok(so.find(o => o.id === 'light').ok && !so.find(o => o.id === 'shadow').ok, 'light lean opens light');
   const h = at('climax', { lean_shadow: 1 }); ok(E.sideOptions(h).find(o => o.id === 'shadow').ok, 'shadow lean opens shadow');
-  const t = at('climax', { lean_light: 1, lean_shadow: 1, lean_village: 2, ruinStudy: 3, infectedHelped: 1, campHelped: 2 }); ok(E.sideOptions(t).find(o => o.id === 'third').ok, 'balanced + village + knowledge + helping → third path opens');
+  const t = at('climax', { lean_light: 1, lean_shadow: 1, lean_village: 2, lean_crown: 1, ruinStudy: 3, infectedHelped: 1, campHelped: 2 }); ok(E.sideOptions(t).find(o => o.id === 'third').ok, 'balanced + village + knowledge + helping → third path opens');
   const u = at('climax', { lean_light: 3, lean_shadow: 0, lean_village: 2, ruinStudy: 3, infectedHelped: 2 }); ok(!E.sideOptions(u).find(o => o.id === 'third').ok, 'leaning to one side closes the third path');
   const r = at('climax'); ok(!E.releaseOptions(r).find(o => o.id === 'trade').ok && E.releaseOptions(r).find(o => o.id === 'free').ok, 'trade needs the hero to have heard Serrien'); M.set(r, 'serrienHeard', 1); ok(E.releaseOptions(r).find(o => o.id === 'trade').ok, 'after hearing him, trade opens') }
 // ชะตา Mip ตามตาราง Draft §6
@@ -76,4 +76,10 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   ok(/การขุดหยุดแล้ว/.test(j(a)) && /คนที่ถูกบังคับได้ออกมา/.test(j(a)) && /พักรบ/.test(j(a)), 'all three minimum results are stated before the sides are chosen');
   ok(/สัญญาไว้ว่าจะตามไป/.test(j(b)) && /ปลอกที่แตก/.test(j(a)), "Serrien's last help differs by how the collar went");
   ok(!/Paelasael|Veshra|Wyridean|Glaelanar|Grat\b/.test(j(a) + j(b)), 'no ancient names in the climax'); }
+// v98.1251 · ตอนจบทางเจรจาต้องมีหลักฐานแรงงาน + พยานฝั่งด่าน · aldren เปิดเสมอ · ข้อความบอกว่าขาดอะไร
+{ const base = { lean_village: 2, ruinStudy: 3, campHelped: 4 }, so = f => E.sideOptions(at('climax', { ...base, ...f })), th = f => so(f).find(o => o.id === 'third');
+  ok(!th({ lean_crown: 1 }).ok && /หลักฐานเรื่องแรงงาน/.test(th({ lean_crown: 1 }).why), 'no labour evidence → closed, and it says why');
+  ok(!th({ infectedHelped: 2 }).ok && /พยานจากฝั่งด่าน/.test(th({ infectedHelped: 2 }).why), 'evidence but no gate witness → closed, says why');
+  ok(th({ laborEvidence: true, knightWatch: 'reported' }).ok, 'ledger + a knight reported to Darren → open'); ok(th({ listKept: true, corvinHelped: true }).ok, "Bodil's list + worked with Corvin → open"); ok(th({ convoyFollowed: true, lean_crown: 1 }).ok, 'followed the convoy + a crown lean → open');
+  ok(so({}).find(o => o.id === 'aldren').ok, 'aldren is always the open fallback'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
