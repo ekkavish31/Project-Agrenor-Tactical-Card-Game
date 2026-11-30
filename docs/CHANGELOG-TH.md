@@ -8632,3 +8632,6 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - **ตัวเล่นเสียง**: ปุ่ม 🔊 ที่หัวการ์ดของแต่ละท่า และบนทุกแบบในหน้าต่างเลือก → เล่นเสียงที่เกมใช้กับท่านั้น (`Sfx.battle` ตามที่ตั้งในแท็บ 🔊 เสียง) · แบบ `ไฟ · ลูกไฟ WebGL` มีเสียงของตัวเอง `assets/audio/sfx/vfx/fireball.mp3` (จากชุด Fireball I)
 - ยังไม่ผูกเสียง fireball.mp3 เข้าเกมตอนต่อสู้ (เล่นได้เฉพาะในตัวพรีวิว)
 
+## v98.1214 · 30 พ.ย. 2026 — จัดคลาสคีย์ localStorage ที่ยังไม่มีสังกัด (test-sot-keys ผ่านอีกครั้ง)
+- `farm-layout-v1` (ผังไร่ที่แก้ใน editor) → SYNC · `projectA.crowd`, `projectA.crowdDebug`, `gh-skip-until`, `vfx-cat`, `vfx-tile` → DEVICE
+
