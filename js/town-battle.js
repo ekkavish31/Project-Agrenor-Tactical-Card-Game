@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1257';
+  const V = '98.1258';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1940,7 +1940,8 @@
     const sheet = im(art.file), WA = window.WeaponAnchors, A = sprites(), def = A && weaponDef(A, u.weapon, u);
     const weaponImage = def && im(def.src);
     if (!sheet || !WA || !weaponImage) return false;
-    const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1);
+    const scale = window.CharScaleAdjust;
+    const size = UNIT * CharSize.DRAW.ally * MAPK * (scale?.factor('battle', u.key) || 1) * (scale?.poseFactor(u.key, pose, null, u.dir) || 1);
     const left = -size / 2, top = -size * .94, cell = sheet.naturalWidth / 4;
     const pm = poseMotion(u, t), grip = art.grip;
     shadow(g, p, UNIT * .24);
