@@ -1,4 +1,4 @@
-/* v98.1220 · ICE "Ray of Frost" (sample) — a second ice look from the owner's reference screenshots (a cast flare with rays + snow glitter · a bright cyan BEAM from caster to target with a halo and sparkles · an expanding frost sphere · a burst of long sharp white crystal spikes).
+/* v98.1221 · ICE "Ray of Frost" (sample) — a second ice look from the owner's reference screenshots (a cast flare with rays + snow glitter · a bright cyan BEAM from caster to target with a halo and sparkles · an expanding frost sphere · a burst of long sharp white crystal spikes).
    Charge: a soft refractive frost sphere at the palm with a shimmering rim, a flare with rays, snow glitter, the seal + snowflake arms → release .90: the beam reaches the target within 0.1 s and holds (wavering, bending the scene behind it) until ~2 s
    → STRIKE at 1.0 s: white-blue flash with an anamorphic streak and rays, an expanding frost bubble (refraction), a fan of 30 glowing crystal spikes that grow in an instant and shatter into splinters at the end, frost + cracks on the floor, falling snow glitter.
    IceRayGL.draw(g, e, t01, p, a, cw) · TIMING = {life, hit} ms · opt-in look 'iceRay' of 'ice' · sound assets/audio/sfx/vfx/ice2.mp3 */
@@ -63,6 +63,26 @@ vec4 crystal(vec2 p,vec2 b,float ang,float L,float W,float seed){
  return vec4(col,a);
 }
 
+// a BLUNT, chunky crystal: a thick prism with a flat chisel-cut top (not a needle): three flat facets, bevelled edges, a bright ridge
+vec4 crystalB(vec2 p,vec2 b,float ang,float L,float W,float seed){
+ vec2 d=p-b;float c=cos(ang),s=sin(ang);
+ vec2 ax=vec2(s,-c),nx=vec2(c,s);
+ float x=dot(d,ax),y=dot(d,nx);
+ if(x<-1.||x>L+1.)return vec4(0.);
+ float f=clamp(x/L,0.,1.);
+ float w=W*(.86+.14*smoothstep(0.,.25,f))*(1.-.30*smoothstep(.6,1.,f));   // only a slight taper
+ if(abs(y)>w+1.)return vec4(0.);
+ float u=y/max(w,.001);
+ float cut=L-W*(.9+.55*u);                                              // the slanted flat top
+ if(x>cut+1.)return vec4(0.);
+ float a=(1.-smoothstep(w-.8,w+.2,abs(y)))*(1.-smoothstep(cut-.8,cut+.4,x))*smoothstep(-1.,.6,x);
+ vec3 col=u<-.34?vec3(.34,.66,1.0):u<.34?vec3(.96,1.06,1.16):vec3(.16,.42,.84);
+ col*=.84+.28*(.5+.5*sin(f*7.+seed*9.+u*2.));
+ float ridge=exp(-pow((abs(u)-.34)/.045,2.))*.7+exp(-pow((1.-abs(u))/.07,2.))*.8;
+ float bevel=exp(-(cut-x)/(W*.12+.5))*.8;                                // glint along the cut top
+ col+=vec3(1.3,1.8,2.3)*(ridge*.7+bevel);
+ return vec4(col,a);
+}
 float sparkle(vec2 p,vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d)*2.2)+.6*(exp(-abs(d.x)*3.-abs(d.y)*22.)+exp(-abs(d.y)*3.-abs(d.x)*22.));}
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
@@ -169,24 +189,24 @@ void main(){
   // the burst of spikes: long, sharp, glowing icicles shot out in a fan from the strike
   float grow=1.-exp(-el*15.),die=1.-smoothstep(1.5,2.4,el);
   if(abs(px.x-target.x)<330.*sk&&abs(px.y-target.y)<260.*sk){
-   for(int k=0;k<30;k++){
+   for(int k=0;k<18;k++){
     float j=float(k),u=hash(j+3.);
-    float ang=(j/30.-.5)*5.0+(hash(j+5.)-.5)*.35;   // fan: straight up ±143°, nothing straight down
-    float len=(70.+hash(j+9.)*150.)*sk*(.55+.45*cos(ang*.55))*grow*(.3+.7*die);
-    float wd=(7.+hash(j+11.)*8.)*sk*(.35+.65*die);
-    vec4 c=crystal(px,c0,ang,len,wd,j);
+    float ang=(j/18.-.5)*5.0+(hash(j+5.)-.5)*.45;   // a fan: straight up ±143°, nothing straight down
+    float len=(62.+hash(j+9.)*72.)*sk*(.6+.4*cos(ang*.55))*grow*(.35+.65*die);
+    float wd=(19.+hash(j+11.)*14.)*sk*(.4+.6*die);
+    vec4 c=crystalB(px,c0,ang,len,wd,j);
     float flare=1.+.8*exp(-pow((el-.05*u)/.12,2.));
     wc=mix(wc,c.rgb*flare,c.a);wa=max(wa,c.a);
-    sum+=vec3(.2,.6,1.2)*exp(-segment(px,c0,c0+vec2(sin(ang),-cos(ang))*len)/(3.*sk))*grow*die*.18;
+    sum+=vec3(.2,.6,1.2)*exp(-segment(px,c0,c0+vec2(sin(ang),-cos(ang))*len)/(4.*sk))*grow*die*.2;
    }
    if(el<1.6){   // splinters flying off
-    for(int k=0;k<24;k++){
+    for(int k=0;k<20;k++){
      float fi=float(k),a=el-hash(fi+4.)*.03,life=.5+hash(fi+31.)*.9;
      if(a>=0.&&a<life){
       float ang=fi*2.39996,sp=(120.+hash(fi+21.)*340.)*sk;
       vec2 vel=vec2(cos(ang)*sp,-(50.+hash(fi+8.)*260.)*sk);
       vec2 c=c0+vel*(1.-exp(-a*2.6))/2.6+vec2(0.,.5*480.*sk*a*a);
-      vec4 s=crystal(px,c,fi*1.7+a*(4.+hash(fi)*8.),(8.+hash(fi+2.)*12.)*sk*(1.-.5*a/life),(2.4+hash(fi+3.)*2.6)*sk,fi);
+      vec4 s=crystalB(px,c,fi*1.7+a*(4.+hash(fi)*8.),(9.+hash(fi+2.)*9.)*sk*(1.-.5*a/life),(4.2+hash(fi+3.)*3.6)*sk*(1.-.3*a/life),fi);
       wc=mix(wc,s.rgb,s.a*(1.-a/life*.5));wa=max(wa,s.a*(1.-a/life*.5));
      }
     }
