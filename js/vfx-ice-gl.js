@@ -206,6 +206,24 @@ void main(){
     float tip=1.+.4*exp(-pow((el-.06*j-.35)/.07,2.));
     wc=mix(wc,c.rgb*tip,c.a);wa=max(wa,c.a);
    }
+   if(el>2.25&&el<4.){   // the end: the standing crystals crack and burst into small splinters that glitter and fall
+    sum+=vec3(1.6,2.6,3.6)*exp(-pow((el-2.4)/.12,2.))*bell((px-floorAt-vec2(0.,-45.*size))/(vec2(140.,80.)*size))*.7;
+    for(int k=0;k<56;k++){
+     float fi=float(k),born=2.35+hash(fi+60.)*.55,a=el-born,life=.55+hash(fi+61.)*.55;
+     if(a<0.||a>life)continue;
+     float j=floor(hash(fi+62.)*9.),sd=(j-4.)/4.;
+     vec2 root=floorAt+vec2(sd*(60.+hash(j+3.)*50.)*size,(hash(j+8.)-.5)*16.*size);
+     float ca=sd*.62+(hash(j+6.)-.5)*.3,cl=(80.+hash(j+5.)*110.)*size*(1.-abs(sd)*.35)*.55;
+     vec2 p0=root+vec2(sin(ca),-cos(ca))*cl*hash(fi+63.);
+     float an=hash(fi+64.)*6.2832,sp=(40.+hash(fi+65.)*190.)*size;
+     vec2 vel=vec2(cos(an)*sp+sd*60.*size,-(30.+hash(fi+66.)*150.)*size+sin(an)*sp*.3);
+     vec2 c=p0+vel*(1.-exp(-a*2.2))/2.2+vec2(0.,.5*430.*size*a*a);
+     float fade=1.-smoothstep(.55,1.,a/life);
+     vec4 sh=crystal(px,c,fi*1.9+a*(5.+hash(fi)*9.),(4.+hash(fi+2.)*9.)*size,(1.5+hash(fi+3.)*1.8)*size,fi);
+     wc=mix(wc,sh.rgb*(1.+.5*step(.7,hash(fi+9.))),sh.a*fade);wa=max(wa,sh.a*fade);
+     vec2 gq=(px-c)/(2.6*size+1.);sum+=vec3(2.4,3.4,4.4)*exp(-dot(gq,gq)*1.6)*fade*step(.55,hash(fi+11.))*.8;
+    }
+   }
    if(el<1.5){
     for(int k=0;k<36;k++){
      float fi=float(k),a=el-hash(fi+4.)*.03,life=.5+hash(fi+31.)*.9;
@@ -245,7 +263,7 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.30, LIFE = 4200, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const HIT = 1.30, LIFE = 5000, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
   function draw(g, e, t01, p, a, cw) {
