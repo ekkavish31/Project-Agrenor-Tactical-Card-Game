@@ -183,7 +183,15 @@
   };
   /* v98.594 · each effect has a LIST of looks: 'old' (the painted picture) · 'new' (this kit) · any extra look added later with VfxKit.addVariant(kind, id, label, fn) — the editor shows them all and the game uses the one chosen. */
   const EXTRA = {};
-  const variants = k => { k = nameOf(k); return [['old', 'เดิม (ภาพวาดแปะ)'], ['new', 'ใหม่ (วาดด้วยโค้ด)'], ...Object.entries(EXTRA[k] || {}).map(([id, v]) => [id, v.label])] };
+  /* v98.1213 · DELETE a look: the editor can remove ('hide') any look except 'old' (the safe fallback) from an effect's list — it is no longer offered or used, and can be restored. Stored per effect in 'vfx-kit-hidden-v1' (pushed like the choices). */
+  const HKEY = 'vfx-kit-hidden-v1';
+  const hiddenMap = () => { try { return JSON.parse(root.localStorage?.getItem(HKEY) || '{}') || {} } catch (_) { return {} } };
+  const hidden = k => hiddenMap()[nameOf(k)] || [];
+  const saveHidden = m => { try { root.localStorage.setItem(HKEY, JSON.stringify(m)) } catch (_) { } cache = null };
+  const hide = (k, id) => { k = nameOf(k); if (!id || id === 'old') return false; const m = hiddenMap(); const l = m[k] || []; if (!l.includes(id)) l.push(id); m[k] = l; saveHidden(m); return true };
+  const unhide = (k, id) => { k = nameOf(k); const m = hiddenMap(); m[k] = (m[k] || []).filter(x => id && x !== id); if (!m[k].length) delete m[k]; saveHidden(m) };   /* no id = restore all of that effect */
+  const allVariants = k => { k = nameOf(k); return [['old', 'เดิม (ภาพวาดแปะ)'], ['new', 'ใหม่ (วาดด้วยโค้ด)'], ...Object.entries(EXTRA[k] || {}).map(([id, v]) => [id, v.label])] };
+  const variants = k => { const h = hidden(k); return allVariants(k).filter(([id]) => !h.includes(id)) };
   const addVariant = (k, id, label, fn) => { k = nameOf(k); if (!id || id === 'old' || id === 'new' || typeof fn !== 'function') return false; (EXTRA[k] = EXTRA[k] || {})[id] = { label: label || id, fn }; return true };
   root.addEventListener?.('storage', e => { if (e.key === KEY || e.key === null) cache = null; });
   /* a look with its own timeline: {life, hit} in ms — the effect plays for `life`, the fight waits only until `hit` (the contact) */
@@ -191,14 +199,15 @@
   const timingOf = kind => { const k = nameOf(kind), f = OWN_TIMING[k]?.[choiceOf(k)]; return f ? f() || null : null };
   const defaultChoice = kind => {
     const looks = EXTRA[nameOf(kind)];
-    return ['fireball', 'drawnImpact', 'drawnSequence', 'painted8', 'atlas', 'paintedLight'].find(id => looks?.[id]) || 'old';
+    const h = hidden(kind);
+    return ['fireball', 'drawnImpact', 'drawnSequence', 'painted8', 'atlas', 'paintedLight'].find(id => looks?.[id] && !h.includes(id)) || 'old';
   };
   const choiceOf = kind => {
     const k = nameOf(kind);
     if (mode === 'old' || mode === '0') return 'old';
     if (mode === 'new' || mode === '1') return FX[k] ? 'new' : 'old';
     const saved = choices()[k];
-    if (saved === 'old' || (saved === 'new' && FX[k]) || EXTRA[k]?.[saved]) return saved;
+    if (saved === 'old' || (!hidden(k).includes(saved) && ((saved === 'new' && FX[k]) || EXTRA[k]?.[saved]))) return saved;
     return defaultChoice(k);
   };
   const resetChoices = () => {
@@ -208,7 +217,7 @@
   const setChoice = (k, v) => { try { const c = JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; c[nameOf(k)] = (v === 'new' || (v && v !== 'old')) ? String(v) : 'old'; root.localStorage.setItem(KEY, JSON.stringify(c)); cache = null } catch (_) { } };
   const enabled = () => Object.keys(FX).some(uses);
   function draw(e, t, p, a, g, camera, variant) { const k = nameOf(e.kind), id = variant || choiceOf(k), f = (id !== 'old' && id !== 'new' && EXTRA[k]?.[id]?.fn) || FX[k]; if (!f) return false; g.save(); try { return !!f(g, e, clamp(t), p, a || p, camera.w) } catch (err) { return false } finally { g.restore() } }
-  root.VfxKit = { KEY, draw, has: k => !!FX[nameOf(k)], resetChoices, timingOf, kinds: Object.keys(FX), uses, setChoice, choiceOf, variants, addVariant, enabled, setEnabled: v => { for (const k of Object.keys(FX)) setChoice(k, v ? 'new' : 'old') } };
+  root.VfxKit = { KEY, draw, has: k => !!FX[nameOf(k)], resetChoices, timingOf, hidden, hide, unhide, allVariants, kinds: Object.keys(FX), uses, setChoice, choiceOf, variants, addVariant, enabled, setEnabled: v => { for (const k of Object.keys(FX)) setChoice(k, v ? 'new' : 'old') } };
 
   /* v98.621 · FIRE — hand-painted frame animation (two 4×4 sheets, 16 frames each: assets/fx/anim/fire-ball.webp = the flying fireball, fire-impact.webp = the burst that grows, burns and fades into smoke).
      Added as an extra look of 'fire' (id 'atlas'); the editor lists it next to 'old' and 'new', and the game plays it when it is the chosen one. Frames cross-fade, so it stays smooth at any frame rate. */
