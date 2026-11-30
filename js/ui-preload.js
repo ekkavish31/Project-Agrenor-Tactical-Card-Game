@@ -15,13 +15,16 @@
   /* built from a name at run time (HUD icon rows · battle HUD · map markers) — measured from the pages' real requests */
   const HUDV2 = ['v2-card-book', 'v2-character', 'v2-deck', 'v2-help', 'v2-journal', 'v2-options', 'v2-party', 'v2-system-menu', 'v2-today', 'v2-town-map', 'v2-travel', 'v2-items', 'v2-reputation', 'v2-jobs', 'v2-elements', 'v2-quests', 'v2-market'].map(M);
   const EXTRA_ALL = [...HUDV2, ...['calendar', 'cardbook', 'map', 'party', 'quest', 'settings', 'stats', 'village', 'spellbook'].map(M), A + 'icons/pack/light.webp', A + 'v03/hud-glyphs-flat.webp', U('va-frame'), U('sealbook/panel'), U('close-x'), U('battle-btn'), U('battle-btn-hot'), U('battle-btn-warn'), U('story-controls/skip-scene'), U('quest-marker')];
+  /* v98.1233 · CURSORS (js/game-cursor.js): the OS still pictures of every kind (1× + 2×) + the animated atlases + the old fantasy arrow — a cursor whose picture was not in yet showed the plain Windows arrow for a moment */
+  const CK = ['arrow', 'pointer', 'grab', 'grabbing', 'zoom', 'talk', 'walk', 'door'], CUR = [...CK.flatMap(k => [A + 'cursor/os-' + k + '.png', A + 'cursor/os-' + k + '@2x.png']), ...['cursor-atlas', 'cursor-gold-atlas', 'talk-atlas', 'walk-atlas', 'door-atlas'].map(n => A + 'cursor/' + n + '.webp'), A + 'cursor-fantasy.png', A + 'cursor-fantasy-active.png'];
+  EXTRA_ALL.push(...CUR);
   const EXTRA = {
     'world-map': ['chest', 'foe', 'lair', 'lore', 'prize', 'spring'].map(n => A + 'icons/exploration/' + n + '.webp'),
     'battle-field': [...['atk', 'fusion', 'refresh', 'speed', 'target', 'time-back', 'time', 'def', 'burst', 'power', 'fire', 'shuriken', 'arrow', 'nature', 'skull', 'heal', 'crown'].map(n => A + 'icons/pack/' + n + '.webp'), U('bar-green'), U('bar-yellow'), U('battle-bar'), U('battle-panel'), U('gem-on'), U('gem-off'),
       ...['auto-play', 'crystal-absorb', 'crystal-redraw', 'discard-pile', 'draw-pile', 'end-turn', 'grid', 'menu', 'undo-move'].map(n => U('battle-actions/' + n)), ...['portrait-gem', 'portrait-grey', 'portrait-gold', 'portrait-blue'].map(n => U('frames/' + n)), U('hud/compass-frame'), U('hud/compass-rose'), U('hud/rot-left'), U('hud/rot-right')]
   };
   const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
-  const isUI = s => /\/?assets\/(ui\/|icons\/|v03\/(hud|ivory)|cards\/frame)/.test(s);
+  const isUI = s => /\/?assets\/(ui\/|icons\/|v03\/(hud|ivory)|cards\/frame|cursor)/.test(s);
   const seen = new Map(), crit = [], keep = [], late = [];
   let total = 0, settled = 0, readyP = null, done = false;
   const norm = s => { const i = s.indexOf('assets/'); return i < 0 ? s : s.slice(i).split(/[?#]/)[0] };
@@ -35,7 +38,7 @@
   for (const s of [...(L.pages[page] || []), ...EXTRA_ALL, ...(EXTRA[page] || [])]) load(s, true);
   /* safety net: every interface picture any stylesheet of this page uses (also styles a script adds later) */
   function scanSheet(sh) { let rules; try { rules = sh.cssRules } catch (e) { return } if (!rules) return; const base = sh.href || location.href;
-    const walk = rs => { for (const r of rs) { if (r.cssRules) walk(r.cssRules); const st = r.style; if (!st) continue; for (const prop of ['background-image', 'border-image-source', 'mask-image', '-webkit-mask-image', 'list-style-image', 'content']) { const v = st.getPropertyValue(prop); if (!v || v.indexOf('url(') < 0) continue; for (const m of v.matchAll(/url\(\s*["']?([^"')]+)/g)) { try { const u = new URL(m[1], base).pathname; if (isUI(u)) load(u, !done) } catch (e) { } } } } };
+    const walk = rs => { for (const r of rs) { if (r.cssRules) walk(r.cssRules); const st = r.style; if (!st) continue; for (const prop of ['background-image', 'border-image-source', 'mask-image', '-webkit-mask-image', 'list-style-image', 'content', 'cursor']) { const v = st.getPropertyValue(prop); if (!v || v.indexOf('url(') < 0) continue; for (const m of v.matchAll(/url\(\s*["']?([^"')]+)/g)) { try { const u = new URL(m[1], base).pathname; if (isUI(u)) load(u, !done) } catch (e) { } } } } };
     walk(rules) }
   const scanAll = () => { for (const sh of document.styleSheets) scanSheet(sh) };
   document.addEventListener('DOMContentLoaded', scanAll); root.addEventListener('load', scanAll);
@@ -54,6 +57,11 @@
     load
   };
   api.ready();
+  /* cursors are also REGISTERED with the browser before they are needed: one invisible element per cursor picture (a cursor image is fetched / decoded when a style first uses it, not when it is cached) */
+  const warmCursors = () => { if (!document.body || document.getElementById('uiCurWarm')) return; const w = document.createElement('div'); w.id = 'uiCurWarm'; w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;left:-10px;top:-10px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    for (const k of CK) { const d = document.createElement('i'); d.style.cssText = `display:block;width:1px;height:1px;cursor:url(${A}cursor/os-${k}.png) 1 1,auto;cursor:-webkit-image-set(url(${A}cursor/os-${k}.png) 1x,url(${A}cursor/os-${k}@2x.png) 2x) 1 1,auto`; w.appendChild(d) }
+    document.body.appendChild(w); for (const d of w.children) getComputedStyle(d).cursor };
+  if (document.body) warmCursors(); else document.addEventListener('DOMContentLoaded', warmCursors, { once: true });
   /* the world map has no loading cover of its own: a plain cover until its pictures are ready (only shown if it takes longer than 120 ms) */
   if (page === 'world-map') {
     const show = setTimeout(() => { if (done || !document.body) return; const c = root.StdLoader?.make ? root.StdLoader.make({ id: 'uiPreloadCover', title: 'กำลังเตรียมแผนที่โลก' }) : Object.assign(document.createElement('div'), { id: 'uiPreloadCover' }); c.style.cssText += ';position:fixed;inset:0;z-index:99999;background:#0b0f14'; document.body.appendChild(c); const tick = setInterval(() => { try { root.StdLoader?.progress(c, api.progress()) } catch (e) { } }, 120); api.ready().then(() => { clearInterval(tick); c.style.transition = 'opacity .35s'; c.style.opacity = '0'; setTimeout(() => c.remove(), 380) }) }, 120);

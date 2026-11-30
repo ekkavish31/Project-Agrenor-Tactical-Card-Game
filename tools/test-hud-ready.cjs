@@ -14,15 +14,17 @@ const PAGES = [
 ];
 const AUDIT = () => {
   const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05 };
-  const ui = u => /\/assets\/(ui\/|icons\/|v03\/(hud|ivory)|cards\/frame)/.test(u);
+  const ui = u => /\/assets\/(ui\/|icons\/|v03\/(hud|ivory)|cards\/frame|cursor)/.test(u);
   const done = new Map(performance.getEntriesByType('resource').map(e => [new URL(e.name).pathname, e.responseEnd]));
   const now = performance.now(), bad = [], urls = v => [...String(v || '').matchAll(/url\(\s*["']?([^"')]+)/g)].map(m => new URL(m[1], location.href).pathname);
   let n = 0;
   for (const el of document.querySelectorAll('body *')) {
     if (!vis(el)) continue;
     if (el.tagName === 'IMG' && el.src && ui(new URL(el.src).pathname)) { n++; if (!(el.complete && el.naturalWidth)) bad.push('<img> ' + new URL(el.src).pathname) }
-    for (const pseudo of [null, '::before', '::after']) { const cs = getComputedStyle(el, pseudo); for (const p of ['background-image', 'border-image-source', 'mask-image', '-webkit-mask-image']) for (const u of urls(cs.getPropertyValue(p))) { if (!ui(u)) continue; n++; const t = done.get(u); if (t == null || t > now) bad.push(p + ' ' + u) } }
+    for (const pseudo of [null, '::before', '::after']) { const cs = getComputedStyle(el, pseudo); for (const p of ['background-image', 'border-image-source', 'mask-image', '-webkit-mask-image', 'cursor']) for (const u of urls(cs.getPropertyValue(p))) { if (!ui(u)) continue; n++; const t = done.get(u); if (t == null || t > now) bad.push(p + ' ' + u) } }
   }
+  /* v98.1233 · every game-cursor picture (OS stills 1×/2× + atlases) must be in before play — the cursor changes the moment the pointer moves */
+  for (const im of window.UIPreload?.keep || []) if (/\/assets\/cursor/.test(im.src)) { n++; if (!(im.complete && im.naturalWidth)) bad.push('cursor ' + new URL(im.src).pathname) }
   return { checked: n, bad: [...new Set(bad)], late: window.UIPreload?.late || [] };
 };
 (async () => {

@@ -232,3 +232,8 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*2.9)!important}
 .cb-v2 .cb-tabs.cb-side.L button::before{clip-path:polygon(evenodd,calc(var(--u)*0.480) calc(var(--u)*0.300),100% calc(var(--u)*0.300),100% calc(100% - var(--u)*0.300),calc(var(--u)*0.480) calc(100% - var(--u)*0.300),calc(var(--u)*1.690) 50%,calc(var(--u)*0.704) calc(var(--u)*0.440),100% calc(var(--u)*0.440),100% calc(100% - var(--u)*0.440),calc(var(--u)*0.704) calc(100% - var(--u)*0.440),calc(var(--u)*1.872) 50%)!important}
 .cb-v2 .cb-tabs.cb-side.R button::before{clip-path:polygon(evenodd,0% calc(var(--u)*0.300),calc(100% - var(--u)*0.480) calc(var(--u)*0.300),calc(100% - var(--u)*1.690) 50%,calc(100% - var(--u)*0.480) calc(100% - var(--u)*0.300),0% calc(100% - var(--u)*0.300),0% calc(var(--u)*0.440),calc(100% - var(--u)*0.704) calc(var(--u)*0.440),calc(100% - var(--u)*1.872) 50%,calc(100% - var(--u)*0.704) calc(100% - var(--u)*0.440),0% calc(100% - var(--u)*0.440))!important}
+/* v98.1233 · the ribbons reach a little INTO the paper (on some screens a sliver of the leather edge still showed between ribbon and paper) */
+.cb-v2 .cb-tabs.cb-side button{width:calc(var(--u)*8.1)!important}
+.cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*13.6)!important}
+.cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*3.7)!important}
+.cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*3.7)!important}

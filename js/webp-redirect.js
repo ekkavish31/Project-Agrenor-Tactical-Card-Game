@@ -3,7 +3,7 @@
    If no .webp exists the original .png is tried (so old or not-yet-converted files keep working). Cursors and history snapshots stay PNG. */
 (function () {
   if (window.__webpRedirect) return; window.__webpRedirect = 1;
-  const SKIP = /\/(cursor-[^/]*|_versions\/.*|_reviews\/.*)$/i;
+  const SKIP = /\/(cursor-[^/]*|cursor\/.*|_versions\/.*|_reviews\/.*)$/i;   /* v98.1233 · + the assets/cursor/ folder: its PNGs were first tried as .webp (404) — the cursor arrived late */
   function conv(u) {
     if (typeof u === 'string' && /(?:^|\/)assets\/generated-village\//.test(u)) return u;
     if (typeof u !== 'string' || u.startsWith('data:') || u.startsWith('blob:')) return u;

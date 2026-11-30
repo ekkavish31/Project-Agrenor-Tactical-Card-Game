@@ -61,7 +61,14 @@ html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=b
   };
   const place = () => { const hs = kind === 'arrow' ? GOLD_HS : (HAND[kind]?.hs || [0, 0]), k = SC[kind] || 1; el.style.transform = `translate(${Math.round(x - hs[0] * k)}px,${Math.round(y - hs[1] * k)}px)` + (k !== 1 ? ` scale(${k})` : '') };
   /* ---- what is under the pointer? read its authored cursor with our own class lifted ---- */
+  /* v98.1233 · the "thick jelly" feel when sweeping over things: every pointerover used to lift the html cursor classes, read getComputedStyle and put them back = TWO whole-document style recalcs per element entered (the html.agc-os-* rule matches every element). The authored kind of an element is now cached per element (key: class + style + disabled) so re-entering costs nothing */
+  const kindCache = new WeakMap(), kindKey = e => (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) + '|' + (e.getAttribute && e.getAttribute('style')) + '|' + (e.disabled ? 1 : 0) + '|' + (e.parentNode && e.parentNode.className);
   const classify = e => {
+    let ck = null;
+    if (e && e.nodeType === 1 && !(e.dataset && 'agc' in e.dataset)) { ck = kindKey(e); const c = kindCache.get(e); if (c && c.k === ck && performance.now() - c.t < 1500) return c.v }
+    const v = classify0(e); if (ck !== null) kindCache.set(e, { k: ck, t: performance.now(), v }); return v;
+  };
+  const classify0 = e => {
     const hid = H.classList.contains('agc-hide'), fan = H.classList.contains('agc-fantasy'), osk = [...H.classList].filter(c => c.startsWith('agc-os-')); if (hid) H.classList.remove('agc-hide'); if (fan) H.classList.remove('agc-fantasy'); for (const c of osk) H.classList.remove(c);
     let k = '';
     try {
@@ -82,6 +89,7 @@ html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=b
   };
   /* ---- apply a kind: which cursor is drawn, whether the OS cursor is hidden ---- */
   /* ---- apply a kind: the OS draws its still picture (no lag); the page cursor only runs a short animation (tap / glitter) ---- */
+  const ZOOM_GLITTER = false;   /* v98.1233 · the magnifier's glitter hid the OS cursor and drew a page sprite that trails the real pointer by a frame — that was the drag/lag feeling; the OS magnifier now stays put */
   const osSet = k => { for (const c of [...H.classList]) if (c.startsWith('agc-os-')) H.classList.remove(c); if (k) H.classList.add('agc-os-' + k) };
   const animEnd = () => { seq = null; el.style.display = 'none'; H.classList.remove('agc-hide') };
   const apply = k => {
@@ -89,7 +97,7 @@ html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=b
     const drawn = !!HAND[k] || (k === 'arrow' && O.arrow === 'gold');
     H.classList.toggle('agc-fantasy', k === 'arrow' && O.arrow === 'fantasy'); osSet(drawn ? k : '');
     if (seq) animEnd(); cancelAnimationFrame(raf); raf = 0;
-    if (k === 'zoom' && was !== 'zoom') play(1, [1, 2, 3, 4, 5, 6, 7], 55);
+    if (ZOOM_GLITTER && k === 'zoom' && was !== 'zoom') play(1, [1, 2, 3, 4, 5, 6, 7], 55);
     /* v98.1012 · over a villager you can talk to: the speech-bubble cursor animates again (8 frames of assets/cursor/talk-atlas.webp, looping) — it was a still picture since v98.852 (the lag / double-cursor fix); only this kind is page-drawn, with the OS cursor hidden meanwhile, so it cannot double */
     if (k === 'door') doorPlay();
     if (k === 'talk') play(0, [0, 1, 2, 3, 4, 5, 6, 7], HAND.talk.loop, true);
