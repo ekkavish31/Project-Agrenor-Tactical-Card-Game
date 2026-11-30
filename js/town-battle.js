@@ -106,7 +106,11 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/battle-hud-art.css');
+<<<<<<< Updated upstream
     const want = { 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
+=======
+    const want = { 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
+>>>>>>> Stashed changes
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
@@ -1537,7 +1541,7 @@
     /* v98.332 · free CC0 light / slash sprites (Kenney Particle Pack, assets/fx/kenney) on top of the old effects: a sweep for melee, a flare + star + ring for elements */
     if (to && !o.noK) { const base = effects[effects.length - 1], col = KFX_BURST[kind];
       const visual = window.VfxKit?.choiceOf(kind);
-      if (visual === 'atlas' || visual === 'painted8' || visual === 'drawnImpact' || visual === 'drawnSequence' || visual === 'paintedLight' || visual === 'fireball' || visual === 'lightningGL' || visual === 'lightningCall' || visual === 'iceGL' || visual === 'iceRay' || visual === 'waterGL' || visual === 'waterLance' || visual === 'windGL' || visual === 'earthGL' || visual === 'holyGL' || visual === 'darkGL' || visual === 'arcaneGL' || visual === 'healGL' || SPECIAL_ART[kind]) return hitMs;
+      if (visual === 'atlas' || visual === 'painted8' || visual === 'drawnImpact' || visual === 'drawnSequence' || visual === 'paintedLight' || visual === 'fireball' || visual === 'lightningGL' || visual === 'lightningCall' || visual === 'iceGL' || visual === 'iceRay' || visual === 'waterGL' || visual === 'waterLance' || visual === 'windGL' || visual === 'webgl' || visual === 'earthGL' || visual === 'holyGL' || visual === 'darkGL' || visual === 'arcaneGL' || visual === 'healGL' || SPECIAL_ART[kind]) return hitMs;
       if (KFX_MELEE.has(kind)) effects.push({ ...base, kind: 'kslash', color: '#fff0c0', duration: 380 });
       else if (col) effects.push({ ...base, kind: 'kburst', color: col, duration: 560 }) }
     return hitMs;
@@ -1614,8 +1618,10 @@
     return battle.draw({ ...e, kind, from: keepSource ? e.from : null }, (t - strike) / (1 - strike),
       p, keepSource || e.kind === 'sigHeavyM' ? a : p, g, { w: UNIT });
   }
-  let silFn = null, silCv = null;   /* set by draw() each frame · see the silhouette note there */
-  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL)$/;
+  let silFn = null, silCv = null, stGLfail = false;
+  const stKeys = u => { const k = Object.keys(u.sts || {}); if (u.stun) k.push('freeze'); if (u.slowed) k.push('shock'); return k };
+  const stGLon = () => !stGLfail && !!window.StatusGL?.ready?.() && window.BattlePolish?.quality !== 'low';   /* set by draw() each frame · see the silhouette note there */
+  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL|webgl)$/;
   function fxDraw(g, now) {
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of effects) {
@@ -1723,8 +1729,9 @@
       g.globalCompositeOperation = 'source-over'; gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, `rgba(36,40,50,${.38 * ak})`); gr.addColorStop(1, 'rgba(36,40,50,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore();
     }
     let h = 7; for (const c of String(u.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    let dm = null; if (silFn && window.VfxKit?.choiceOf?.('death') === 'webgl') { try { dm = silFn({ to: { x: u.vu, y: u.vv } }) } catch (_) { } }   /* v98.1257 · the dissolve needs the body's silhouette */
     if (window.VfxKit?.uses('death') && window.BattleVFX?.draw(
-      { kind: 'death', seed: h, scale: big }, e / 2300, p, p, g, { w: UNIT }
+      { kind: 'death', seed: h, scale: big, maskCv: dm }, e / 2300, p, p, g, { w: UNIT }
     )) return;
     for (let i = 0; i < 9; i++) {
       const k = (e - i * 110) / 1500; if (k < 0 || k > 1) continue; const rnd = ((h >> i) & 7) / 7, x = p.x + Math.sin(k * 5 + i * 1.7 + rnd * 6) * UNIT * .22 * (.4 + k), y = p.y - UNIT * .5 * big - k * UNIT * 1.9 * big, r = UNIT * (.16 + .2 * k) * big;
@@ -2139,7 +2146,7 @@
     /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */
     silFn = e => {
       if (!e.to || window.BattlePolish?.quality === 'low') return null;
-      const u = st.units.find(x => Math.abs(x.vu - e.to.x) < .01 && Math.abs(x.vv - e.to.y) < .01); if (!u || u.hp <= 0 && u.deadAt) return null;
+      const u = st.units.find(x => Math.abs(x.vu - e.to.x) < .01 && Math.abs(x.vv - e.to.y) < .01); if (!u) return null;
       const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return null;
       const cw = g.canvas.width, ch = g.canvas.height, o = kbOff(u, t);
       if (!silCv) silCv = document.createElement('canvas'); if (silCv.width !== cw || silCv.height !== ch) { silCv.width = cw; silCv.height = ch }
@@ -2149,7 +2156,13 @@
       g = og; try { drawUnit(u) } finally { g = main }
       og.restore(); return silCv;
     };
-    const tintPass = (u, t, o, fnDraw) => {   /* g is draw()'s own binding, so drawUnit(u) paints wherever g points */
+    /* v98.1257 · STATUS EFFECTS in WebGL (js/vfx-status-gl.js): drawn ON the fighter through its silhouette, after the fighter · the code-drawn StatusFX is the fallback (no WebGL / quality low / a failure) */
+  const statusPass = (u, t, o) => {
+    const k = stKeys(u); if (!k.length) return; const q = project(u.vu, u.vv), sh = UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1);
+    let m = null; try { m = silFn ? silFn({ to: { x: u.vu, y: u.vv } }) : null } catch (_) { }
+    if (!window.StatusGL.draw(g, k, q.x + o.x, q.y + o.y, sh, t, m, (u.id || '').length + 1)) stGLfail = true;
+  };
+  const tintPass = (u, t, o, fnDraw) => {   /* g is draw()'s own binding, so drawUnit(u) paints wherever g points */
       const k = tintK(u, t); if (k <= .02) return; const d = TINT[u.tint.k], m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return;
       const q = project(u.vu, u.vv), big = u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1, cw = g.canvas.width, ch = g.canvas.height;
       const bx = Math.max(0, Math.floor(m.a * (q.x + o.x - UNIT * 1.5 * big) + m.e)), by = Math.max(0, Math.floor(m.d * (q.y + o.y - UNIT * 3.1 * big) + m.f));
@@ -2170,17 +2183,17 @@
         try { const opp = FB.opponents(st, u).filter(o => o.hp > 0).sort((a, b) => FB.dist(u, a) - FB.dist(u, b))[0]; if (opp) { const dx = project(opp.vu, opp.vv).x - project(u.vu, u.vv).x; if (Math.abs(dx) > 2) sd = dx < 0 ? 'SW' : 'SE' } } catch (e) { }
         u.dir = sd } else if (window.viewDir) u.dir = viewDir(u.dir);   /* v98.1109 · the opening pose is chosen ON SCREEN: with the camera turned (saved view rotation) the old order (front dir → viewDir) showed the backs (NE / NW) — now always SW / SE */
       const SFX = window.StatusFX, sp = SFX && u.hp > 0 && (u.sts || u.stun || u.slowed) ? project(u.vu, u.vv) : null, sh = sp ? UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1) : 0;   /* v98.397 · the status shows on the body (js/status-fx.js): bubbles, flames + smoke, ice … */
-      if (sp) SFX.back(g, u, sp.x, sp.y, sh, t);
+      if (sp && !stGLon()) SFX.back(g, u, sp.x, sp.y, sh, t);
       const ch = u._chg && u.side === 'monster' && u.hp > 0 ? u._chg : null, pp = ch ? project(u.vu, u.vv) : null;   /* v98.958 · the charge before a monster strikes: tremble + squat that grows */
       if (ch) { const k = Math.min(1, Math.max(0, (now() - ch.t0) / Math.max(1, ch.dur))); g.save(); g.translate(pp.x + Math.sin(t * .09) * (.6 + 2.6 * k), pp.y); g.scale(1 + .035 * k, 1 - .07 * k); g.translate(-pp.x, -pp.y) }
       try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (rdy) { u.pose = lp; u._rdy = false } }
-      if (sp) SFX.front(g, u, sp.x, sp.y, sh, t) };
+      if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     for (const it of order) {
       if (!it.unit) { it.draw(g, t); continue }
       const u = it.unit, o = kbOff(u, t); g.save(); g.translate(o.x, o.y);
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
-      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit);
+      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o);
     }
     smokeDraw(g, t);
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
