@@ -117,12 +117,12 @@ const LESSON={
  rest:['การผจญภัยของเจ้าเริ่มแล้ว',['จบบทนำแล้วเล่นได้อิสระ: บอร์ดเควส ร้านการ์ด ครูฝึก เมืองบนแผนที่โลก และบอสในตำนาน','เพื่อนเก่งขึ้นตามเลเวล · ไพ่ใหม่ได้จากเลเวล บอส ร้าน และครู']]
 };
 function rememberLesson(id){const st=V().story;(st.lessons||=[]).includes(id)||st.lessons.push(id);doSave()}
-function lessonCard(id){const L=LESSON[id];if(!L)return Promise.resolve();const step=STEPS.find(x=>x.id===id);
- return root.QuestAnnouncement.show({title:step?.title||L[0],lesson:{title:L[0],lines:L[1]}}).then(()=>rememberLesson(id))}
+/* v98.1227 · LESSONS are no longer part of the quest details: they open in the tips window (js/tips.js Tips.lesson) — the quest card shows only the quest */
+function lessonCard(id){const L=LESSON[id];if(!L)return Promise.resolve();try{root.Tips?.lesson?.(id,L[0],L[1])}catch(e){}rememberLesson(id);return Promise.resolve()}
 async function questBriefing(step,d){
  const L=!d.lessonSeen&&LESSON[step.id];
- await root.QuestAnnouncement.show({title:step.title,details:[step.goal,...(!L&&step.hint?[step.hint]:[])].filter(Boolean),lesson:L?{title:L[0],lines:L[1]}:null,todo:step.todo?.(d)||null});
- d.briefingPending=false;if(L){d.lessonSeen=true;rememberLesson(step.id)}doSave();
+ await root.QuestAnnouncement.show({title:step.title,details:[step.goal,...(step.hint?[step.hint]:[])].filter(Boolean),todo:step.todo?.(d)||null});
+ d.briefingPending=false;if(L){d.lessonSeen=true;lessonCard(step.id)}doSave();
 }
 /* world map only when the prologue sends you out (or you are already out on a step) */
 const WORLD_STEPS=['cave','caveBack','expedition','return'];
