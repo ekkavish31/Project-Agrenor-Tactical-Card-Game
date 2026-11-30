@@ -60,4 +60,12 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
 { const g = game(); M.advanceTo(g, 'release', { silent: true }); const r1 = SC.run(g, 'northgate', 'st:news', { gold: 0 }, {}), r2 = SC.run(g, 'northgate', 'st:news', { gold: 0 }, {});
   ok(r1.lines.filter(l => l.startsWith('•')).length >= 3, 'first read: the signs of this phase'); ok(r2.lines.some(l => /ไม่มีข่าวใหม่/.test(l)) && !r2.lines.some(l => /ภาษีขึ้น/.test(l)), 'second read: nothing new, the old items are not repeated');
   M.advanceTo(g, 'mine', { silent: true }); const r3 = SC.run(g, 'northgate', 'st:news', { gold: 0 }, {}); ok(r3.lines.some(l => /สัตว์ผิดปกติ/.test(l)) && !r3.lines.some(l => /ภาษีขึ้น/.test(l)), 'a new phase brings only the new item') }
+// v98.1247 · ทางสำรองของความรู้ผ่านพิพิธภัณฑ์ (โอเดตต์) — 3 ขั้น · ไม่ต้องมีลูน่า · ขั้น 3 = แผ่นผนึกที่มีที่มาของตัวเอง
+{ const g = game(); M.advanceTo(g, 'signs', { silent: true }); ok(!SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit'), 'museum lessons not before wake'); M.advanceTo(g, 'wake', { silent: true });
+  ok(SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit') && !SC.services(g, 'fernvale').some(s => s.key === 'st:circuit'), 'museum lessons at Lakenhold from wake (no party member needed)');
+  let r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 1 && !M.flag(g, 'sealFound') && /Vaelari/.test(r.lines[0]) && T.has(g, 'site.circuit'), 'step 1: Vaelari word by word, chronicle line');
+  r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 2 && !/เซอร์เรียน/.test(r.lines.join('')), 'step 2: no founder name before S2');
+  r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 3 && M.flag(g, 'sealFound') === true && /ไม่ใช่ของโจร/.test(r.lines[0]) && !/จานหิน|วัตถุหิน/.test(r.lines.join('')), 'step 3: a sealed sheet with its own provenance, not the prologue stone');
+  ok(!SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit'), 'lessons end after step 3');
+  ok(require(J('endings.js')).knowledge(g) === 1, 'museum route counts as one step of knowledge (backup path)'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
