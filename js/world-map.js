@@ -642,7 +642,7 @@
       const r = await areaExplore({ title: D.title, sub: D.sub, biome: D.biome, seed: world.seed ^ 0x7a1e, dang: .95, foes: D.foes, roster: D.roster, kinds: D.kinds, boss: D.boss, loreText: D.loreText, lairText: D.lairText });
       if (r !== 'win') { toast(r === 'left' ? 'ถอยออกจากเหมือง — กลับลงใหม่ได้ที่ปุ่ม ⚑' : 'ยังไม่ชนะก้อนหิว — พักแล้วกลับมาใหม่ได้'); hudSync(); return }
       M.set(g, 'finaleWon', true); WS.commit(); save(); log('☠ ก้อนหิวล้มลง (ยังไม่ตาย) — รอคำตัดสิน');
-      await atDialogue({ location: 'deep-mine-inner' }, () => pageSeq('⚑ ก้อนหิว', E.CLASH));
+      await atDialogue({ location: 'deep-mine-inner' }, () => pageSeq('⚑ ก้อนหิว', E.clashPages ? E.clashPages(g) : E.CLASH));
     }
     /* ขั้น 3 · คำตัดสินสุดท้าย (อ่านแนวโน้ม) */
     const so = E.sideOptions(g);

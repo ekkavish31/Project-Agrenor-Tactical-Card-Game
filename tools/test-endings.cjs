@@ -68,4 +68,12 @@ for (const side of ['third', 'light', 'shadow', 'aldren']) { const g = at('clima
   ok(!SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'trail ends'); ok(!/เซอร์เรียน/.test(SC.run(g, 'thornwatch', 'st:trail', {}, {}).lines.join('')), 'no extra name leaks'); }
 { const g = at('climax', { mipJoined: true }, 14); E.releaseCollar(g, 'wait'); ok(!M.flag(g, 'mipRan') && !SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'late release at the mine mouth: no long chase (short chase = the finale)'); }
 { const g = at('release', { mipJoined: true }, 10); ok(!SC.services(g, 'thornwatch').some(s => s.key === 'st:trail'), 'skippers: chase gate still opens by level, nothing locked'); g.village.character.level = 12; M.check(g); ok(M.is(g, 'chase'), 'level fallback to chase'); }
+// v98.1250 · ไคลแมกซ์ 4 ขั้น (clashPages): ข้อความตามหลักฐานที่มีจริง · ผู้ติดเชื้อลึกไม่หาย · ไม่ฆ่า Mip · สามผลขั้นต่ำ · ไม่รั่วชื่อโบราณ
+{ const g0 = at('climax', {}), g1 = at('climax', { listKept: true, laborEvidence: true, convoyFollowed: true, mipRan: true }); const a = E.clashPages(g0), b = E.clashPages(g1), j = x => x.map(p => p.text).join('\n');
+  ok(!/รายชื่อที่คุณรับไว้/.test(j(a)) && /ยังไม่มีรายชื่อ/.test(j(a)), 'no list kept → the knights call names from memory, nothing claimed');
+  ok(/รายชื่อที่คุณรับไว้/.test(j(b)) && /เลขรายการในทะเบียน/.test(j(b)) && /ตามขบวน/.test(j(b)), 'with the list / ledger / convoy the scene uses them');
+  ok(/ไม่ได้ทำให้คนระยะลึกกลับมา/.test(j(a)) && /ผนึก|ตัดเส้น/.test(j(a)) && !/ฆ่า Mip|Mip ตาย/.test(j(a)), 'deep-stage victims stay lost (Canon A7); Mip is separated, not killed');
+  ok(/การขุดหยุดแล้ว/.test(j(a)) && /คนที่ถูกบังคับได้ออกมา/.test(j(a)) && /พักรบ/.test(j(a)), 'all three minimum results are stated before the sides are chosen');
+  ok(/สัญญาไว้ว่าจะตามไป/.test(j(b)) && /ปลอกที่แตก/.test(j(a)), "Serrien's last help differs by how the collar went");
+  ok(!/Paelasael|Veshra|Wyridean|Glaelanar|Grat\b/.test(j(a) + j(b)), 'no ancient names in the climax'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
