@@ -68,4 +68,9 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 3 && M.flag(g, 'sealFound') === true && /ไม่ใช่ของโจร/.test(r.lines[0]) && !/จานหิน|วัตถุหิน/.test(r.lines.join('')), 'step 3: a sealed sheet with its own provenance, not the prologue stone');
   ok(!SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit'), 'lessons end after step 3');
   ok(require(J('endings.js')).knowledge(g) === 1, 'museum route counts as one step of knowledge (backup path)'); }
+// v98.1264 · รอยหมองถึงแนวรบ (3.8): ด่านหินเหนือ · สงครามระยะ 4 · 3 ขั้น · ไม่เอ่ยชื่อที่ยังไม่เปิด
+{ const g = game(); M.advanceTo(g, 'climax', { silent: true }); const early = game(); M.advanceTo(early, 'signs', { silent: true });
+  ok(!SC.services(early, 'northgate').some(s => s.key === 'st:front'), 'no front view before war phase 4'); ok(SC.services(g, 'northgate').some(s => s.key === 'st:front') && !SC.services(g, 'fernvale').some(s => s.key === 'st:front'), 'front view only at Northgate from phase 4');
+  for (let i = 1; i <= 3; i++) SC.run(g, 'northgate', 'st:front', {}, {}); ok(M.flag(g, 'frontStep') === 3 && T.has(g, 'site.front') && !SC.services(g, 'northgate').some(s => s.key === 'st:front'), 'three steps, chronicle, then done');
+  ok(!/ก้อนหิว|กากวิญญาณ|Xyriel|เซอร์เรียน/.test(['🏔'].concat(SC.run(game(), 'northgate', 'st:front', {}, {}).lines).join('')), 'step text names nothing early'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
