@@ -5,6 +5,7 @@
 (function (root) {
   'use strict';
   const FRAG = `precision highp float;
+uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
 uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
 uniform float u_dist;uniform float u_t;uniform float u_hit;uniform float u_blastScale;
@@ -64,9 +65,11 @@ vec4 crystal(vec2 p,vec2 b,float ang,float L,float W,float seed){
 }
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
+ float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;   /* 1 = nothing of the target here, 0 = the body hides whatever is BEHIND it */
  float t=u_t,el=t-u_hit;
  float flight=step(.90,t)*(1.-step(u_hit,t)),ch=sat((t-.18)/.48),charge=step(.18,t)*(1.-step(.90,t));
  vec2 caster=u_caster,target=u_target,floorAt=target+vec2(0.,141.);
+ float farB=(px.y<floorAt.y)?behindW:1.;   /* the FAR half of anything on the floor is behind the body */
  vec3 bg=texture2D(u_bg,v_uv).rgb,bg0=bg,sum=vec3(0.),wc=vec3(0.);float wa=0.;
  float size=sqrt(u_blastScale/.40);
  vec2 dir=normalize(target-caster),nor=vec2(-dir.y,dir.x);
@@ -180,8 +183,8 @@ void main(){
   float keep=smoothstep(0.,.25,el)*(1.-smoothstep(2.6,3.9,el));
   float vein=1.-abs(2.*fbm(vec3(px*.05,3.))-1.);
   vec3 frost=mix(vec3(.62,.82,.98),vec3(.92,.98,1.),pow(vein,5.));
-  bg=mix(bg,frost*(.45+.9*dot(bg,vec3(.33))),patch*.58*keep);
-  sum+=vec3(1.,2.1,3.)*pow(vein,12.)*patch*keep*.8;
+  bg=mix(bg,frost*(.45+.9*dot(bg,vec3(.33))),patch*.58*keep*farB);
+  sum+=vec3(1.,2.1,3.)*pow(vein,12.)*patch*keep*.8*farB;
   if(patch>.001){
    for(int k=0;k<10;k++){   // cracks racing out across the floor
     float j=float(k),ang=j*.6283+hash(j+2.)*.4,R=(70.+hash(j+3.)*90.)*size*spread;
@@ -192,7 +195,7 @@ void main(){
      float f=float(i)/6.;vec2 qv=d*f+vec2(-d.y,d.x)/max(length(d),1.)*(hash(j*7.+float(i))-.5)*16.*size*sin(f*3.14);
      best=min(best,segment(pp,prev,qv));prev=qv;
     }
-    sum+=vec3(1.4,2.5,3.6)*exp(-best*best/1.4)*keep*.7;
+    sum+=vec3(1.4,2.5,3.6)*exp(-best*best/1.4)*keep*.7*farB;
    }
   }
   // crystal bloom from the floor + shatter shards
@@ -204,7 +207,7 @@ void main(){
     float len=(80.+hash(j+5.)*110.)*size*(1.-abs(side)*.35)*grow*(.35+.65*die),wd=(16.+hash(j+1.)*10.)*size*(.35+.65*die);
     vec4 c=crystal(px,root,side*.62+(hash(j+6.)-.5)*.3,len,wd,j);
     float tip=1.+.4*exp(-pow((el-.06*j-.35)/.07,2.));
-    wc=mix(wc,c.rgb*tip,c.a);wa=max(wa,c.a);
+    float bk=hash(j+77.)<.5?behindW:1.;wc=mix(wc,c.rgb*tip,c.a*bk);wa=max(wa,c.a*bk);
    }
    if(el>2.25&&el<4.){   // the end: the standing crystals crack and burst into small splinters that glitter and fall
     sum+=vec3(1.6,2.6,3.6)*exp(-pow((el-2.4)/.12,2.))*bell((px-floorAt-vec2(0.,-45.*size))/(vec2(140.,80.)*size))*.7;
@@ -270,7 +273,7 @@ void main(){
     const pr = prog(); if (!pr || !a || Math.hypot(p.x - a.x, p.y - a.y) < cw * 1.6) return false;
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
     const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 380, b: 320 }, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
+    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 380, b: 320 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
   }
   root.IceGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
 })(globalThis);
