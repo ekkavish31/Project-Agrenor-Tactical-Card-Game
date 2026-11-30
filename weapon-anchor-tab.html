@@ -26,6 +26,11 @@ canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:cro
 <label>ขนาดอาวุธ <input id="h" type="range" min=".15" max="1.3" step=".01"><b id="hv" style="width:40px"></b></label>
 <label>มุม (°) <input id="a" type="range" min="-180" max="180" step="1"><input id="av" type="number" min="-180" max="180" style="width:64px"></label>
 <div class="row"><button id="lu" class="on">วาดใต้ตัวละคร (บังด้วยตัว)</button><button id="lo">วาดทับตัวละคร (อยู่หน้าตัว)</button></div><div class="row"><button id="layAll" title="ตั้งชั้นนี้ให้ทุกภาพของตัวละคร+ทิศนี้ (ท่าง้าง/โจมตี/รับ และฟัน/แทงทุกเฟรม) — เช่น SW/SE = ทับ, NE/NW = ใต้">ใช้ชั้นนี้กับทุกท่าของทิศนี้</button></div>
+<h2>ระบายจุดที่ตัวละครบังอาวุธ</h2>
+<label><input type="checkbox" id="cvOn"> โหมดระบาย (ไฮไลต์สีเขียว = ส่วนของตัวที่อยู่หน้าอาวุธ)</label>
+<div class="row"><button id="cvBrush" class="on">🖌 ระบาย</button><button id="cvErase">🧽 ลบ</button><button id="cvUndo">↶ ย้อน</button><button id="cvClr">ล้างทั้งภาพ</button></div>
+<label>ขนาดพู่กัน <input id="cvR" type="range" min=".008" max=".09" step=".002" value=".03"></label>
+<div class="hint" style="margin:0 0 4px">ระบายทับนิ้ว แขน หรือเสื้อที่ต้องบังอาวุธ แล้วอาวุธจะ "สอด" เข้าไปหลังส่วนนั้น (ใช้ตอนเล่นเกมจริงด้วย) · แยกตามภาพ+ทิศ · ทิศคู่ (SE↔SW, NE↔NW) ใช้ภาพสะท้อนให้ถ้ายังไม่ได้ระบาย</div>
 <h2>แสดงผล</h2>
 <label><input type="checkbox" id="sil"> เงาสีชมพู (ตัวจองตำแหน่ง)</label>
 <label><input type="checkbox" id="onion" checked> เห็นท่าอีกท่าจางๆ เทียบ</label>
@@ -40,7 +45,7 @@ canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:cro
 <div class="hint">คลิกหรือลากบนภาพ = ย้ายจุดจับ (วงกลมเหลือง) · ลากสี่เหลี่ยมฟ้าที่ปลายอาวุธ = หมุนมุม<br>ค่าบันทึกอัตโนมัติในเบราว์เซอร์ · ต้องการให้ถาวรทุกเครื่อง: เปิด 🛒 Cart แล้ว Push<br>ทิศที่ไม่มีจุดของตัวเองจะใช้ภาพสะท้อนของทิศคู่ (SE↔SW · NE↔NW) · แก้ทิศนั้นเมื่อภาพสองด้านไม่เหมือนกันพอดี</div>
 </aside>
 <main><canvas id="cv" width="768" height="768"></canvas><div id="msg"></div></main>
-<script src="js/editor-store.js?v=v98.1214"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1209"></script><script src="js/attack-profiles.js?v=v98.1192"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/weapon-anchors.js?v=v98.1236"></script>
+<script src="js/editor-store.js?v=v98.1214"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1209"></script><script src="js/attack-profiles.js?v=v98.1192"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/weapon-anchors.js?v=v98.1237"></script>
 <script>
 (function(){
 const WA=window.WeaponAnchors,A=(typeof TACTICS_SPRITES!=='undefined'?TACTICS_SPRITES:null),$=id=>document.getElementById(id);
@@ -91,6 +96,7 @@ function draw(){if(isStow()&&!playing){drawStow(frameInfo(S.ch,'idle',S.dir),'�
  if(a&&a.layer!=='over')drawWeapon(a,sil);
  drawFrame(pose,S.dir);
  if(a&&a.layer==='over')drawWeapon(a,sil);
+ cover(pose,S.dir);hilite();
  if(a&&!playPose){const t=tipPt(a);g.save();g.strokeStyle='#ffe05a';g.lineWidth=2.5;g.fillStyle='rgba(255,224,90,.25)';g.beginPath();g.arc(a.x*size,a.y*size,13,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(a.x*size-18,a.y*size);g.lineTo(a.x*size+18,a.y*size);g.moveTo(a.x*size,a.y*size-18);g.lineTo(a.x*size,a.y*size+18);g.stroke();
   if(t){g.strokeStyle='#4ac8ff';g.fillStyle='#4ac8ff';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(a.x*size,a.y*size);g.lineTo(t[0],t[1]);g.stroke();g.setLineDash([]);g.fillRect(t[0]-7,t[1]-7,14,14)}g.restore()}
  if(!a&&!playPose){g.fillStyle='#b8321f';g.font='20px system-ui';g.fillText('ยังไม่มีจุดจับในภาพนี้ — คลิกที่มือเพื่อตั้งจุด (ตอนนี้ใช้อาวุธลอย)',20,40)}}
@@ -109,12 +115,21 @@ $('reset').onclick=()=>{WA.set(S.ch,key(),S.dir,null);sync(true)};$('off').oncli
 $('cpMir').onclick=()=>{if(isStow()){const w=work(),m=WA.MIR[S.dir];WA.set(S.ch,key().replace(/^/,''),m,{rel:1,x:-w.x,y:w.y,a:-w.a,h:w.h,layer:w.layer});$('msg').textContent='คัดลอกไปทิศ '+m+' แล้ว (สะท้อน)';return}const w=cur();if(!w)return;const m=WA.MIR[S.dir];WA.set(S.ch,S.pose,m,{x:1-w.x,y:w.y,a:-w.a,h:w.h||defaultH(),layer:w.layer||'under'});$('msg').textContent='คัดลอกไปทิศ '+m+' แล้ว (สะท้อนซ้าย-ขวา)'};
 $('cpPose').onclick=()=>{const o=S.pose==='windup'?'strike':'windup',w=WA.get(S.ch,o,S.dir);if(!w)return;WA.set(S.ch,S.pose,S.dir,{x:w.x,y:w.y,a:w.a,h:w.h||defaultH(),layer:w.layer||'under'});sync(true)};
 let drag=null;
+function cover(p,d){if(isStow()&&!playing)return;const fi=frameInfo(S.ch,p,d),i=fi.src&&img(fi.src);if(i)WA.coverDraw(g,i,!!fi.flip,S.ch,p,d,size,0,0)}
+function hilite(){if(!$('cvOn').checked||isStow())return;const st=WA.coverGet(S.ch,S.pose,S.dir)||[],m=WA.coverMask(st),q=m.getContext('2d');q.globalCompositeOperation='source-in';q.fillStyle='rgba(40,230,120,.5)';q.fillRect(0,0,256,256);g.drawImage(m,0,0,size,size)}
+let cvTool='brush',cvStrokes=null;
+const cvBegin=()=>{cvStrokes=(WA.coverGet(S.ch,S.pose,S.dir)||[]).map(k=>({...k,p:k.p.slice()}))};
+$('cvOn').onchange=()=>{cv.style.cursor=$('cvOn').checked?'crosshair':'';draw()};
+$('cvBrush').onclick=()=>{cvTool='brush';$('cvBrush').classList.add('on');$('cvErase').classList.remove('on')};$('cvErase').onclick=()=>{cvTool='erase';$('cvErase').classList.add('on');$('cvBrush').classList.remove('on')};
+$('cvUndo').onclick=()=>{cvBegin();cvStrokes.pop();WA.coverSet(S.ch,S.pose,S.dir,cvStrokes);draw()};
+$('cvClr').onclick=()=>{WA.coverSet(S.ch,S.pose,S.dir,[]);draw()};
+addEventListener('weaponcover',()=>{});
 function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*size,(e.clientY-r.top)/r.height*size]}
 const lmNow=()=>{const l=WA.landmarks(idleImg());return idleFlip()?{...l,cx:1-l.cx}:l};
 const handFromPt=(w,x,y)=>{if(isStow()){const lm=lmNow();w.x=(x/size-lm.cx)/lm.H;w.y=(y/size-lm.top)/lm.H}else{w.x=Math.max(0,Math.min(1,x/size));w.y=Math.max(0,Math.min(1,y/size))}};
-cv.onpointerdown=e=>{if($('play').checked)return;const [x,y]=pt(e),a=cur(),t=a&&tipPt({...a,h:a.h||defaultH()});cv.setPointerCapture(e.pointerId);
+cv.onpointerdown=e=>{if($('play').checked)return;if($('cvOn').checked&&!isStow()){const [x,y]=pt(e);cv.setPointerCapture(e.pointerId);cvBegin();cvStrokes.push({e:cvTool==='erase'?1:0,r:+$('cvR').value,p:[x/size,y/size]});WA.coverSet(S.ch,S.pose,S.dir,cvStrokes);drag='paint';draw();return}const [x,y]=pt(e),a=cur(),t=a&&tipPt({...a,h:a.h||defaultH()});cv.setPointerCapture(e.pointerId);
  if(t&&Math.hypot(x-t[0],y-t[1])<16){drag='tip'}else{drag='hand';edit(w=>handFromPt(w,x,y))}};
-cv.onpointermove=e=>{if(!drag)return;const [x,y]=pt(e);if(drag==='hand')edit(w=>handFromPt(w,x,y));else edit(w=>{const hx=isStow()?(lmNow().cx+w.x*lmNow().H)*size:w.x*size,hy=isStow()?(lmNow().top+w.y*lmNow().H)*size:w.y*size;let ang=Math.atan2(x-hx,-(y-hy))*180/Math.PI;if(e.shiftKey)ang=Math.round(ang/15)*15;w.a=Math.round(ang)})};
+cv.onpointermove=e=>{if(!drag)return;const [x,y]=pt(e);if(drag==='paint'){const k=cvStrokes[cvStrokes.length-1];k.p.push(x/size,y/size);WA.coverSet(S.ch,S.pose,S.dir,cvStrokes);draw();return}if(drag==='hand')edit(w=>handFromPt(w,x,y));else edit(w=>{const hx=isStow()?(lmNow().cx+w.x*lmNow().H)*size:w.x*size,hy=isStow()?(lmNow().top+w.y*lmNow().H)*size:w.y*size;let ang=Math.atan2(x-hx,-(y-hy))*180/Math.PI;if(e.shiftKey)ang=Math.round(ang/15)*15;w.a=Math.round(ang)})};
 cv.onpointerup=cv.onpointercancel=()=>{drag=null};
 /* ---- attack profiles (js/attack-profiles.js) ---- */
 const AP=window.AttackProfiles;let kind=AP.kindOf(S.wk);
@@ -134,11 +149,11 @@ function drawPlay(e,P){g.clearRect(0,0,size,size);g.fillStyle='#d8d8dc';g.fillRe
  const aw=WA.get(S.ch,'windup',S.dir),as=WA.get(S.ch,'strike',S.dir);if(!aw||!as){g.fillStyle='#b8321f';g.font='20px system-ui';g.fillText('ต้องมีจุดจับทั้งท่าง้างและท่าโจมตีของทิศนี้',20,40);return}
  const dh=defaultH(),A0={...aw,h:aw.h||dh},A1={...as,h:as.h||dh},wind=P.windMs+250;
  if(e<wind){tip=[];const k=ease(e/P.windMs);g.save();g.translate(size*.5,size*.94);g.translate(-k*7,0);g.rotate(-.15*k);g.scale(1+.03*k,1-.05*k);g.translate(-size*.5,-size*.94);
-  if(A0.layer!=='over')drawWeapon(A0,$('sil').checked);drawFrame('windup',S.dir);if(A0.layer==='over')drawWeapon(A0,$('sil').checked);g.restore();return}
+  if(A0.layer!=='over')drawWeapon(A0,$('sil').checked);drawFrame('windup',S.dir);if(A0.layer==='over')drawWeapon(A0,$('sil').checked);cover('windup',S.dir);g.restore();return}
  const es=e-wind,an=AP.solve(P,A0,A1,es,1),b=AP.body(P,es,1);g.save();g.translate(size*.5,size*.94);g.translate(b.dx,0);g.rotate(b.rot);g.scale(b.sx,b.sy);g.translate(-size*.5,-size*.94);
  if(es<P.strikeMs+60)for(let j=1;j<=P.smear;j++){const ee=es-j*15;if(ee>=0)drawWeapon(AP.solve(P,A0,A1,ee,1),false,.3/j)}
  const d=def(),L=d?an.h*size*d.pivot[1]:0,r=an.a*Math.PI/180,m=g.getTransform();const tp=new DOMPoint(an.x*size+Math.sin(r)*L,an.y*size-Math.cos(r)*L).matrixTransform(m);tip.push({x:tp.x,y:tp.y,t:es});if(tip.length>14)tip.shift();
- if(an.layer!=='over')drawWeapon(an,$('sil').checked);drawFrame('strike',S.dir);if(an.layer==='over')drawWeapon(an,$('sil').checked);g.restore();
+ if(an.layer!=='over')drawWeapon(an,$('sil').checked);drawFrame('strike',S.dir);if(an.layer==='over')drawWeapon(an,$('sil').checked);cover('strike',S.dir);g.restore();
  if(es<P.strikeMs+P.hold){const pts=tip.filter(p=>es-p.t<(P.trail==='line'?120:170));if(pts.length>1){g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(let i=1;i<pts.length;i++){const k=i/(pts.length-1),w=(P.trail==='line'?.012:.05*k)*size,age=Math.max(0,1-(es-pts[i].t)/170);for(const [wm,al,col] of [[2.4,.16,'255,205,130'],[1,.55,'255,236,200'],[.38,.95,'255,255,248']]){g.strokeStyle=`rgba(${col},${al*age*(P.trail==='line'?1:k)})`;g.lineWidth=Math.max(1,w*wm);g.beginPath();g.moveTo(pts[i-1].x,pts[i-1].y);g.lineTo(pts[i].x,pts[i].y);g.stroke()}}g.restore()}}}
 function loop(ts){if(!$('play').checked)return;if(isStow()){const f=walkSrcs();if(!t0)t0=ts;if(!f.length){drawStow(frameInfo(S.ch,'idle',S.dir),'ไม่มีเฟรมเดินของตัวละคร/ทิศนี้ในสตูดิโอ');raf=requestAnimationFrame(loop);return}const n=Math.floor((ts-t0)/80)%f.length;drawStow(f[n],'เฟรมเดิน '+(n+1)+' / '+f.length);raf=requestAnimationFrame(loop);return}const P=AP.get(kind),cyc=P.windMs+250+P.strikeMs+P.hold+520;if(!t0)t0=ts;drawPlay((ts-t0)%cyc,P);raf=requestAnimationFrame(loop)}
 $('play').onchange=()=>{cancelAnimationFrame(raf);t0=0;tip=[];playing=$('play').checked;if(playing)raf=requestAnimationFrame(loop);else draw()};
