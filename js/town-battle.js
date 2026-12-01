@@ -258,7 +258,7 @@
      Only the state of the rules (st) is stored — a few KB of JSON; the field comes back from the same seed, the pictures from the same URL (+ &resume=1). */
   const SNAP_KEY = 'projectA.battleSnap'; let snapT = 0;
   function snapNow() {
-    if (!EMBED || !st || !FB || reported || st.outcome || busy || facing || st.turn !== 'hero') return;
+    if (!EMBED || Q.get('sandbox') === '1' || !st || !FB || reported || st.outcome || busy || facing || st.turn !== 'hero') return;
     try {
       const raw = JSON.parse(JSON.stringify(st, (k, v) => (k[0] === '_' || k === 'arena' || k === 'drawn' || k === 'cur' || k === 'active') ? undefined : v));
       if (raw.deck) delete raw.deck.cardEvents; raw.active = st.active && st.active.id;
@@ -884,7 +884,34 @@
   }
   /* the odd goat is Mip in disguise: it cannot die. Beaten (HP 1) it drops the shape, speaks, runs off the street and is gone */
   if (Q.get('dbg') === '1') window.__FB = { get st() { return st }, mysteryCheck: () => mysteryCheck(), eventTalk: () => eventTalk(), endTalk: () => endTalk(), runTalk: (l, f) => runTalk(l, f) };   /* test hook (tools/*) */
-  let mysteryBusy = false;
+
+  /* v98.1291 · ?sandbox=1 — Editor play-test: the editor page (battleground.html) drives this to spawn monsters / allies / weapons / cards at will, make the hero unkillable, skip or rewind a turn. Never touches the real save (the page also passes nosave) */
+  if (Q.get('sandbox') === '1') window.__SANDBOX = (() => { let n = 0, mark0 = null;
+    const alive = u => u.hp > 0, cellsFree = () => { const b = st.bounds, out = []; for (let u = b.u0; u <= b.u1; u++) for (let v = b.v0; v <= b.v1; v++) if (FB.free(st, u, v)) out.push({ u, v }); return out };
+    const place = (u, v) => { if (u != null && v != null && FB.free(st, u, v)) return { u, v }; const f = cellsFree(); if (!f.length) return null; if (u != null) { f.sort((a, b) => Math.hypot(a.u - u, a.v - v) - Math.hypot(b.u - u, b.v - v)); return f[0] } return f[Math.floor(Math.random() * f.length)] };
+    const finish = u => { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.pose = 'idle'; const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st); u.dir = u.face = o ? dirTo(u, o) : 'SE'; u.frontDir = u.dir; u.guard = 0; if (st.fp) u.fp = st.fp; u.ct = Math.floor(Math.random() * u.speed * 5); st.units.push(u); return u };
+    return {
+      ready: () => !!(st && TD && FB && st.deck),
+      kinds: () => Object.entries(MON).map(([k, v]) => ({ key: k, name: v.name, hp: v.hp })),
+      allyKeys: () => Object.entries(ALLY).filter(([k]) => k !== 'sib').map(([k, v]) => ({ key: k, name: v.name })),
+      cardKeys: () => ({ movement: Object.keys(TD.MOVE), combat: Object.keys(TD.COMBAT) }),
+      spawnMon(kind, u, v, mult) { const T = MON[kind], at = T && place(u, v); if (!at) return null; const m = +mult || 1;
+        return finish({ id: 'sbm' + (++n), side: 'monster', ai: true, kind, name: T.name, hp: Math.round(T.hp * m), maxHp: Math.round(T.hp * m), atk: T.atk, def: 0, move: T.move, range: T.range || 1, iq: T.iq || 0, shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: T.evoGroup || null, speed: Math.max(5, Math.min(10, Math.round(5 + (T.move || 3)))), ...at }) },
+      spawnAlly(key, u, v) { const A = ALLY[key], at = A && place(u, v); if (!at) return null;
+        return finish({ id: 'sba' + (++n), side: 'hero', ai: true, key, kind: 'ally', name: A.name, hp: A.hp, maxHp: A.hp, atk: A.atk, level: 1, def: A.def || 0, armor: A.def || 0, move: A.move, range: A.range, fx: A.fx, healer: !!A.healer, order: 'charge', weapon: ALLYW[key], speed: { bram: 6, luna: 7, kier: 8, mil: 9 }[key] || 8, ...at }) },
+      setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; return h.weapon },
+      giveCard(id) { const g = TD.MOVE[id] ? 'movement' : TD.COMBAT[id] ? 'combat' : null; if (!g) return false; const d = st.deck[g]; d.hand.push({ id, uid: id + '-sb' + (++n), used: false }); return true },
+      god(on) { for (const u of st.units) if (u.side === 'hero') u.immortal = !!on; st.sbGod = !!on; return !!on },
+      heal() { for (const u of st.units) if (u.side === 'hero') { u.hp = u.maxHp; u.stamina = 100 } },
+      killFoes() { for (const u of FB.monsters(st)) u.hp = 0 },
+      clear() { const keep = st.units.filter(u => u.side === 'hero'); st.units.length = 0; st.units.push(...keep); st.outcome = null; refresh() },
+      mark() { const raw = JSON.parse(JSON.stringify(st, (k, v) => (k[0] === '_' || k === 'arena' || k === 'drawn' || k === 'cur' || k === 'active') ? undefined : v)); raw.active = st.active && st.active.id; mark0 = raw; return true },
+      skip() { if (st.outcome) st.outcome = null; this.mark(); try { FB.endTurnCT ? FB.endTurnCT(st) : FB.endTurn(st) } catch (e) { return e.message } refresh(); return 'ok' },
+      units: () => st.units.filter(alive).map(u => ({ id: u.id, side: u.side, name: u.name, hp: u.hp, maxHp: u.maxHp, u: u.u, v: u.v })),
+      rewind() { const sn = mark0; if (!sn) return false; const cur = new Map(st.units.map(u => [u.id, u])), out = sn.units.map(su => { const c = cur.get(su.id); if (c) { for (const k of Object.keys(c)) if (!(k in su) && k[0] !== '_') delete c[k]; Object.assign(c, JSON.parse(JSON.stringify(su))); return c } return JSON.parse(JSON.stringify(su)) }); st.units.length = 0; st.units.push(...out);
+        for (const k of Object.keys(sn)) if (!['units', 'active', 'deck', 'arena', 'drawn', 'cur'].includes(k)) st[k] = JSON.parse(JSON.stringify(sn[k])); if (sn.deck) Object.assign(st.deck, JSON.parse(JSON.stringify(sn.deck))); st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = [];
+        for (const u of st.units) { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.walking = false; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' } st.outcome = null; busy = false; refresh(); return true }
+    } })();  let mysteryBusy = false;
   async function mysteryCheck() {
     if (mysteryBusy || !st) return; const u = st.units.find(x => x.mystery && !x._rev && x.hp <= 1 && x.hp < x.maxHp); if (!u) return;
     mysteryBusy = true; try { await mysteryReveal(u, false) } finally { mysteryBusy = false }

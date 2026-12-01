@@ -11,7 +11,7 @@ button,select,input{font:inherit;color:var(--text);background:#233a2e;border:1px
 #cv{display:block;width:100vw;height:100dvh;cursor:crosshair;touch-action:none}.cmini canvas{width:64px;height:48px}
 .muted{color:var(--muted)}
 /* top bar — same layout as the village / sub-map editors */
-#bar{position:fixed;left:calc((100vw - 360px)/2);top:14px;transform:translateX(-50%);z-index:9;display:flex;gap:4px;align-items:stretch;background:#1b302af2;border:1px solid var(--edge);border-radius:12px;padding:5px;box-shadow:0 8px 24px #0006;max-width:calc(100vw - 380px)}
+#bar{position:fixed;left:calc((100vw - 360px)/2);top:14px;transform:translateX(-50%);z-index:9;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:stretch;background:#1b302af2;border:1px solid var(--edge);border-radius:12px;padding:5px;box-shadow:0 8px 24px #0006;max-width:calc(100vw - 380px)}
 #bar button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:56px;padding:5px 6px;font-size:11px;position:relative}#bar b{font-size:17px;line-height:1.1}#bar kbd{position:absolute;right:3px;top:2px;font-size:9px;color:#9fb19a;font-family:inherit}#bar button.on kbd{color:#5b4a20}
 #bar i{width:1px;background:var(--line);margin:2px 3px}#bar select{max-width:170px;background:#132621}#bar .pp{background:var(--accent);color:#fff;border-color:#8a5a20}
 /* catalog: what the current tool paints */
@@ -30,6 +30,7 @@ details{margin:6px 0}summary{cursor:pointer;color:#fff0c7}table{width:100%;borde
 #tileInfo{position:fixed;left:14px;top:14px;background:#1b302ae8;border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--muted);z-index:8}#tileInfo:empty{display:none}
 #status{position:fixed;left:14px;bottom:14px;max-width:340px;background:#1b302ae8;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:#e6d3a9;z-index:8}#status:empty{display:none}
 #realFrame{position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:7;background:#0f1713;display:none}
+#sbPanel{display:none}body.sb #sbPanel{display:block}body.sb #realBar details:not(#sbPanel){display:none}#sbPanel label{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}#sbPanel select,#sbPanel input{max-width:130px}.sb-row{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}.sb-row button,#sbPanel>button{width:100%}
 #realBar{position:fixed;left:10px;top:12px;width:236px;z-index:12;display:none;flex-direction:column;gap:4px;background:#1b302af2;border:1px solid var(--edge);border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px #0008}
 body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #bar,body.real #cat,body.real #side,body.real #tileInfo,body.real #warn,body.real #cv{display:none!important}
 #realBar .rb-h{display:flex;gap:6px;justify-content:space-between}#realBar details{border-top:1px solid #4d665688;padding-top:3px}#realBar summary{cursor:pointer;font-weight:700;color:#f4dc9f;padding:3px 0}
@@ -50,13 +51,19 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
  <button data-tool="erase"><b>🧽</b><span>ลบ</span><kbd>4</kbd></button><button data-tool="spawnAllies"><b>🟢</b><span>จุดเกิดเรา</span></button><button data-tool="spawnEnemies"><b>🔴</b><span>จุดเกิดศัตรู</span></button><button data-tool="spawnErase"><b>⌫</b><span>ลบจุดเกิด</span></button><i></i>
  <button id="undo" title="Ctrl+Z"><b>↶</b><span>ย้อน</span></button><button id="redo" title="Ctrl+Shift+Z"><b>↷</b><span>ทำซ้ำ</span></button>
  <button id="rotL" title="หมุนมุมมอง ["><b>⟲</b><span>หมุน</span></button><button id="rotR" title="หมุนมุมมอง ]"><b>⟳</b><span>หมุน</span></button><i></i>
- <button id="viewMode" title="สลับมุมมอง: ภาพโค้ด (แบบเดิม) ↔ ภาพสนามจริง (วาดด้วยตัววาดสนามของเกม · ปุ่ม V) · แก้ได้เหมือนกันทั้งสองมุมมอง"><b>🖼</b><span>ภาพโค้ด</span><kbd>V</kbd></button><button id="real" title="เปิดฉากต่อสู้จริงของเกมในโหมดแก้ไข: ซูม เลื่อน ย้ายตัวละครและของ แล้วบันทึก"><b>🎬</b><span>แก้บนฉากจริง</span></button><button id="pushBtn" class="pp"><b>⬆</b><span>push</span></button>
+ <button id="viewMode" title="สลับมุมมอง: ภาพโค้ด (แบบเดิม) ↔ ภาพสนามจริง (วาดด้วยตัววาดสนามของเกม · ปุ่ม V) · แก้ได้เหมือนกันทั้งสองมุมมอง"><b>🖼</b><span>ภาพโค้ด</span><kbd>V</kbd></button><button id="real" title="เปิดฉากต่อสู้จริงของเกมในโหมดแก้ไข: ซูม เลื่อน ย้ายตัวละครและของ แล้วบันทึก"><b>🎬</b><span>แก้บนฉากจริง</span></button><button id="sbBtn" title="ทดลองเล่น: เข้าฉากต่อสู้จริงแล้วเสกมอน/ตัวละคร/อาวุธ/การ์ดเองได้ · ไม่แตะเซฟจริง"><b>🧪</b><span>ทดลองเล่น</span></button><button id="pushBtn" class="pp"><b>⬆</b><span>push</span></button>
 </div>
 <div id="cat"></div>
 <iframe id="realFrame" title="ฉากต่อสู้จริง"></iframe>
 <div id="realBar"><div class="rb-h"><button id="realBack">← กลับไปแก้ชิ้น</button><button id="railToggle" title="ย่อ / ขยายแผงซ้าย">◀</button></div>
 <details open><summary>🗺 สนาม</summary><label>พื้นที่ <select id="realBiome"></select></label><label>Seed <span class="rb-seed"><input type="number" id="realSeed"><button id="realDice" title="สุ่มฉากใหม่">🎲</button></span></label></details>
-<details open><summary>⚔ ฝ่ายต่อสู้</summary><label>ศัตรู <select id="realFoes"></select></label><label>ทีม <select id="realParty"></select></label></details></div>
+<details open><summary>⚔ ฝ่ายต่อสู้</summary><label>ศัตรู <select id="realFoes"></select></label><label>ทีม <select id="realParty"></select></label></details><details id="sbPanel" open><summary>🧪 ทดลองเล่น (เสกเอง)</summary>
+<label>มอนสเตอร์ <select id="sbMon"></select></label><label>ตัวคูณ HP <input type="number" id="sbMult" value="1" min="0.2" max="10" step="0.2"></label><button id="sbAddMon">＋ เสกมอน</button>
+<label>ตัวละคร <select id="sbAlly"></select></label><button id="sbAddAlly">＋ เสกตัวละคร</button>
+<label>อาวุธฮีโร่ <select id="sbWeap"></select></label>
+<label>การ์ด <select id="sbCard"></select></label><button id="sbAddCard">＋ ใส่การ์ดในมือ</button>
+<div class="sb-row"><button id="sbGod">🛡 อมตะ: ปิด</button><button id="sbHeal">💚 เติมเลือด</button><button id="sbKill">☠ ฆ่าศัตรู</button><button id="sbClear">🧹 ล้างศัตรู</button><button id="sbSkip">⏭ ข้ามเทิร์น</button><button id="sbRew">⏪ ย้อนเทิร์น</button><button id="sbReset">🔄 รีเซ็ตฉาก</button></div>
+<div class="muted" id="sbMsg">เสกลงช่องว่างสุ่ม · ไม่เซฟลงเกมจริง</div></details></div>
 <div id="animDrawer"><div class="ad-h"><b id="adTitle">🎞 แก้อนิเมชัน</b><button id="adClose">✕ ปิด</button></div><iframe id="adFrame" title="ตัวแก้อนิเมชัน"></iframe></div>
 <aside id="side">
  <h3>⚔ สนามต่อสู้</h3>
@@ -271,7 +278,33 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
  $('realDice').onclick=()=>{$('realSeed').value=Math.floor(Math.random()*9e5)+1e5;load()};
  
 })();
+/* v98.1291 · 🧪 ทดลองเล่น: the real battle scene with ?sandbox=1 (js/town-battle.js → window.__SANDBOX) — spawn monsters / allies / weapons / cards freely, god mode, skip / rewind turn, reset. Separate from the real save. */
+(function(){
+ let frame=$('realFrame'),god=false,api=null;const msg=t=>$('sbMsg').textContent=t;
+ const WEAPONS={sword:'ดาบ',knife:'มีด',axe:'ขวาน',hammer:'ค้อน',spear:'หอก',rapier:'เรเพียร์',staff:'คทา',bow:'ธนู',tome:'ตำรา',unarmed:'มือเปล่า'};
+ function url(){const g=id=>$(id).value,seed=+g('realSeed')||1;return 'battle-field.html?battle=1&embed=1&sandbox=1&dbg=1&warm=1&cine=0&r=7&night=0&noflee=1&biome='+g('realBiome')+'&seed='+seed+'&ms=dummy*30&party='+encodeURIComponent('sib:50:50:charge:1')}
+ function fillSel(id,list){$(id).innerHTML=list.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}
+ function bind(){let n=0;const t=setInterval(()=>{try{const a=frame.contentWindow.__SANDBOX;if(a&&a.ready()){clearInterval(t);api=a;
+   fillSel('sbMon',a.kinds().map(k=>[k.key,k.name+' · '+k.key]));fillSel('sbAlly',a.allyKeys().map(k=>[k.key,k.name]));fillSel('sbWeap',Object.entries(WEAPONS));
+   const c=a.cardKeys();fillSel('sbCard',[...c.movement.map(k=>[k,'🦶 '+k]),...c.combat.map(k=>[k,'⚔ '+k])]);god=false;$('sbGod').textContent='🛡 อมตะ: ปิด';msg("พร้อม — เสกลงช่องว่างสุ่ม")}}catch(e){console.error("sb",e.message)}if(++n>80)clearInterval(t)},250)}
+ function load(){api=null;msg('กำลังโหลดฉาก…');frame.src=url();bind()}
+ $('sbBtn').onclick=()=>{if(!$('realSeed').value)$('realSeed').value=Math.floor(Math.random()*9e5)+1e5;document.body.classList.add('real','sb');load()};
+ $('realBack').addEventListener('click',()=>document.body.classList.remove('sb'));
+ const need=f=>()=>{if(!api)return msg('ฉากยังไม่พร้อม');try{f()}catch(e){msg('ผิดพลาด: '+e.message)}};
+ $('sbAddMon').onclick=need(()=>msg(api.spawnMon($('sbMon').value,null,null,+$('sbMult').value||1)?'เสกแล้ว':'ไม่มีช่องว่าง'));
+ $('sbAddAlly').onclick=need(()=>msg(api.spawnAlly($('sbAlly').value)?'เสกแล้ว':'ไม่มีช่องว่าง'));
+ $('sbWeap').onchange=need(()=>msg('อาวุธ: '+api.setWeapon($('sbWeap').value)));
+ $('sbAddCard').onclick=need(()=>msg(api.giveCard($('sbCard').value)?'ใส่การ์ดแล้ว':'ไม่รู้จักการ์ด'));
+ $('sbGod').onclick=need(()=>{god=!god;api.god(god);$('sbGod').textContent='🛡 อมตะ: '+(god?'เปิด':'ปิด')});
+ $('sbHeal').onclick=need(()=>{api.heal();msg('เติมเลือดทีมเราแล้ว')});
+ $('sbKill').onclick=need(()=>{api.killFoes();msg('ฆ่าศัตรูแล้ว')});
+ $('sbClear').onclick=need(()=>{api.clear();msg('ล้างศัตรูแล้ว')});
+ $('sbSkip').onclick=need(()=>msg('ข้ามเทิร์น: '+api.skip()+' (กด ⏪ เพื่อย้อน)'));
+ $('sbRew').onclick=need(()=>msg(api.rewind()?'ย้อนกลับจุดก่อนข้ามเทิร์นแล้ว':'ยังไม่มีจุดให้ย้อน'));
+ $('sbReset').onclick=()=>load();
+})();
 setView(realView);
+
 </script>
 </body>
 </html>
