@@ -166948,6 +166948,129 @@
     480
    ],
    "artRevision": "v98.1280"
+  },
+  {
+   "id": "item-bandage",
+   "category": "items",
+   "file": "assets/cards/item/bandage.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-antidote",
+   "category": "items",
+   "file": "assets/cards/item/antidote.webp",
+   "status": "final",
+   "size": [
+    520,
+    374
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-smokeBomb",
+   "category": "items",
+   "file": "assets/cards/item/smokeBomb.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-whetstone",
+   "category": "items",
+   "file": "assets/cards/item/whetstone.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-oilFlask",
+   "category": "items",
+   "file": "assets/cards/item/oilFlask.webp",
+   "status": "final",
+   "size": [
+    520,
+    374
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-flashPowder",
+   "category": "items",
+   "file": "assets/cards/item/flashPowder.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigLightM",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigLightM.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigHeavyM",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigHeavyM.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigLightF",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigLightF.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigHeavyF",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigHeavyF.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "portrait-story-torben-neutral",
+   "category": "characters",
+   "file": "assets/portraits/story/torben-neutral.webp",
+   "status": "final",
+   "size": [
+    760,
+    731
+   ],
+   "transparent": true,
+   "subject": "ทอร์เบน",
+   "artRevision": "v98.1281"
   }
  ],
  "studioReviews": {

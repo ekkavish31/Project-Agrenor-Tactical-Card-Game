@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6753 ไฟล์ (524.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6758 ไฟล์ (523.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -16,13 +16,13 @@
 ## จำนวนต่อหมวดหมู่
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
-| 🗣 ภาพสนทนา (portrait) | 256 | 35.9 MB | `assets/portraits` 253 · `assets/generated-village` 3 | 120 | 4 |
+| 🗣 ภาพสนทนา (portrait) | 257 | 36.0 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 2929 | 105.2 MB | `assets/tactics` 2890 · `assets/characters` 34 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2833 | 518 |
 | 👥 ชาวบ้าน / NPC | 547 | 17.4 MB | `assets/village-town` 546 · `assets/generated-village` 1 | 435 | 23 |
 | 🤝 เพื่อนร่วมทีม | 360 | 12.9 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 16 |
 | 👹 มอนสเตอร์ | 571 | 78.2 MB | `assets/enemies` 571 | 532 | 14 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 600 | 32.1 MB | `assets/tactics` 592 · `assets/objects` 7 · `assets/generated-village` 1 | 557 | 33 |
-| 🃏 การ์ด | 186 | 44.6 MB | `assets/cards` 184 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 173 | 16 |
+| 🃏 การ์ด | 190 | 43.5 MB | `assets/cards` 188 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 183 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 331 | 16.2 MB | `assets/ui` 148 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 105 | 5 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 172 | 22.8 MB | `assets/village-town` 157 · `assets/objects` 15 | 38 | 8 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
@@ -39,7 +39,7 @@
 
 ### 🗣 ภาพสนทนา (portrait)
 - ตัวเอก · ชาวบ้าน — 208
-- ตัวละครเนื้อเรื่อง (4 อารมณ์) — 45
+- ตัวละครเนื้อเรื่อง (4 อารมณ์) — 46
 - ภาพสนทนาหมู่บ้าน — 3
 
 ### 🧑‍🎤 ตัวเอก
@@ -77,7 +77,7 @@
 
 ### 🃏 การ์ด
 - ภาพการ์ดยูนิต — 63
-- กรอบ · การ์ดทั่วไป — 51
+- กรอบ · การ์ดทั่วไป — 55
 - การ์ด item — 38
 - การ์ด event — 12
 - การ์ด elements — 10
@@ -137,17 +137,12 @@
 
 ## ไฟล์ซ้ำที่กินที่มากสุด (เนื้อหาเหมือนกันทุกไบต์ — ตรวจแล้วลบสำเนาได้ ถ้าไม่มีโค้ดอ้างพาธนั้น)
 - 0.8 MB เสียไปกับสำเนา 3 ไฟล์: `assets/objects/_workshop/iron-fence3-corner/L0.webp`, `assets/objects/_workshop/iron-fence4-corner-new-2/L0.webp`, `assets/objects/_workshop/iron-fence4-corner-new/L0.webp`
-- 0.6 MB เสียไปกับสำเนา 3 ไฟล์: `assets/cards/item/antidote.webp`, `assets/cards/item/momWater.webp`, `assets/cards/item/tonic.webp`
 - 0.5 MB เสียไปกับสำเนา 6 ไฟล์: `assets/_versions/unified/mw02nwy3/tactics-bram-sw-idle.png`, `assets/_versions/unified/mw0uam46/tactics-bram-sw-idle.png`, `assets/_versions/unified/mw0uc858/tactics-bram-sw-idle.png` …
 - 0.4 MB เสียไปกับสำเนา 4 ไฟล์: `assets/_versions/tactics-sigrid-se-idle/mw4gjiin-xa7u.webp`, `assets/_versions/unified/mw4fxa65/tactics-sigrid-se-idle.png`, `assets/_versions/unified/mw4guele/tactics-sigrid-se-idle.png` …
 - 0.4 MB เสียไปกับสำเนา 4 ไฟล์: `assets/_versions/tactics-sigrid-sw-idle/mw4gjiin-xa7u.webp`, `assets/_versions/unified/mw4fxf1j/tactics-sigrid-sw-idle.png`, `assets/_versions/unified/mw4gudb7/tactics-sigrid-sw-idle.png` …
 - 0.4 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/props/large/ancient-tree.webp`, `assets/village-town/nature/old-oak.webp`
-- 0.3 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/firebomb.webp`, `assets/cards/item/oilFlask.webp`
-- 0.3 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/bandage.webp`, `assets/cards/item/potion.webp`
-- 0.3 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/crystalShard.webp`, `assets/cards/item/flashPowder.webp`
-- 0.3 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/iceCore.webp`, `assets/cards/item/smokeBomb.webp`
+- 0.3 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/momWater.webp`, `assets/cards/item/tonic.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/bandit-before-ground-v98.317/se-walk.webp`, `assets/enemies/animations/bandit/se-walk.webp`
-- 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/boneCharm.webp`, `assets/cards/item/whetstone.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/bandit-before-ground-v98.317/ne-walk.webp`, `assets/enemies/animations/bandit/ne-walk.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/tree.webp`, `assets/village-town/nature/broadleaf.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/portraits/hero-female-calm.webp`, `assets/portraits/hero-female-neutral.webp`
@@ -161,3 +156,8 @@
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_sw_idle.webp`, `assets/village-town/npc/bram/sw-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_se_idle.webp`, `assets/village-town/npc/bram/se-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_se_idle.webp`, `assets/village-town/npc/luna/se-stand.webp`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_sw_idle.webp`, `assets/village-town/npc/luna/sw-stand.webp`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_ne_idle.webp`, `assets/village-town/npc/bram/ne-stand.webp`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_nw_idle.webp`, `assets/village-town/npc/bram/nw-stand.webp`
+- 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/_versions/studio-hero-sw-windup-mw4kyto8-bdbh-1/20261112-162121.webp`, `assets/tactics/imported/windup-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/windup-sw-mw4kvvuh-sbyz/frame-01.webp`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-ne-idle/mw4lke3k-07cw.webp`, `assets/village-town/npc/luna/ne-stand.webp`
