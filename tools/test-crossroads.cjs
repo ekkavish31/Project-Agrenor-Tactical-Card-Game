@@ -9,7 +9,7 @@ const game = (stage, day = 5) => { const g = { day, hp: 60, village: { coins: 0,
 const S0 = (o = {}) => ({ gold: 100, party: [], bench: [], ...o });
 // โครงข้อมูล
 ok(C.EVENTS.length >= 15 && new Set(C.EVENTS.map(e => e.id)).size === C.EVENTS.length, 'unique events');
-ok(C.EVENTS.every(e => e.title && e.text && e.icon && e.choices.length === 3 && e.choices.every(c => c.label && typeof c.run === 'function')), 'each event: text + exactly 3 priced choices');
+ok(C.EVENTS.every(e => e.title && e.text && e.icon && (e.choices.length === 3 || e.choices.length === 4 && typeof e.choices[3].ok === 'function' && /^เฉพาะ/.test(e.choices[3].ok({ village: { character: { job: 'adventurer' } } }, {}))) && e.choices.every(c => c.label && typeof c.run === 'function')), 'each event: text + 3 normal choices (+ at most one class-only 4th choice)');
 ok(C.EVENTS.every(e => M.STAGES.some(s => s.id === e.from) && (!e.until || M.STAGES.some(s => s.id === e.until))), 'stage ids exist');
 ok(C.EVENTS.every(e => !e.until || e.fallback || e.id === 'mayaBroker' || e.companion), 'timed events have a fallback (or are optional)');
 ok(!/Paelasael|Veshra|Wyridean|Zern-Va|Grat\b|Heracean|Borak|Aeth/.test(JSON.stringify(C.EVENTS.map(e => [e.title, e.text, e.choices.map(c => c.label)]))), 'no ancient names in player text'); ok(C.EVENTS.filter(e => /Byrexael/.test(JSON.stringify([e.title, e.text, e.choices.map(c => c.label), e.fallback?.toString()]))).every(e => e.id === 'dragonName'), 'the dragon\'s old name appears only in the inscription event');
@@ -105,4 +105,12 @@ ok(!/Paelasael|Veshra|Wyridean|Zern-Va|Grat\b|Heracean|Borak|Aeth/.test(JSON.str
 /* v98.1253 · coherence fixes (docs/lore/STORY-COHERENCE-REVIEW-TH.md A1/A4/A5) */
 { ok(C.byId.firstSick.from === 'release' && C.byId.knightWatch.from === 'chase', 'A1: the first villager case comes before the knight'); ok(C.byId.fugitive.who == null, 'A5: no Vik face on the fugitive');
   const g = game('release'); const S = S0(); M.set(g, 'finaleRelease', 'free'); const i = C.byId.mayaBroker.choices.findIndex(c => /เก็บไว้ให้ Mip/.test(c.label)); ok(i >= 0 && !!C.why(g, S, C.byId.mayaBroker, i), 'A4: "keep for Mip" is closed once Mip ran off'); }
+const num0 = x => Number.isFinite(+x) ? +x : 0;
+/* v98.1265 · R3 class-flavoured extra choices: only the right class can pick them; every event keeps its normal three ways in */
+{ const cls = { knightWatch: ['warrior', 'talked'], scent: ['ranger', null], northPriest: ['cleric', 'heard'], languageLeaf: ['mage', null] };
+  for (const [id, [job, flagv]] of Object.entries(cls)) { const e = C.byId[id], i = e.choices.length - 1, g = game('release'), S = S0({ gold: 100 }); M.set(g, 'mipJoined', true);
+    ok(i === 3 && !!C.why(g, S, e, i), `R3(${id}): closed for an adventurer`); g.village.character = { job, level: 9 }; ok(!C.why(g, S, e, i), `R3(${id}): open for the ${job}`);
+    const before = num0(M.flag(g, 'mineInfo')) + num0(M.flag(g, 'faithHeard')) + num0(M.flag(g, 'ruinStudy')); C.resolve(g, S, e, i, {}); const after = num0(M.flag(g, 'mineInfo')) + num0(M.flag(g, 'faithHeard')) + num0(M.flag(g, 'ruinStudy'));
+    ok(after > before, `R3(${id}): gives the same kind of evidence the other ways give`); ok(flagv == null || M.flag(g, id === 'knightWatch' ? 'knightWatch' : 'priestChant') === flagv, `R3(${id}): flag set`);
+    const g2 = game('release'); g2.village.character = { job: 'warrior', level: 9 }; ok(e.choices.slice(0, 3).every((c, k) => !C.why(g2, S0({ gold: 100 }), e, k) || !!c.cost || !!c.ok), `R3(${id}): the three normal choices are unchanged`); } }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
