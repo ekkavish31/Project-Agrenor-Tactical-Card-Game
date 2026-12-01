@@ -879,6 +879,13 @@
 - (12 พ.ย. v98.431) ไม้บรรทัดความหนา: ทำแล้ว ขั้น 1 (หัวต่อตัว) + ขั้น 2 (ความหนารายส่วน) · ยังไม่ทำ: ตัวบิดภาพตั้งฉากกับกระดูกสำหรับท่าเฉียง/ย่อ (ตอนนี้ยืดแถบแนวนอน) · ไม้บรรทัดสำรองเมื่อท่านั้นไม่เห็นตา (ท่านอน/หันหลัง) · ลองกับ datum จริงของตัวละครที่วางครบ (ที่ทดสอบใช้ datum สมมติ) · ท่าล้มควรมีมาตรฐานของตัวเอง
 - (12 พ.ย. v98.433) คางด้านหลังจากด้านหน้า + เทียบข้ามหน้า/หลัง: ทำแล้ว · ยังไม่ทำ: จุดแนะนำสำหรับท่าที่ลำตัวก้ม/เอียงมาก (ความยาวลำตัวในภาพสั้นลง สัดส่วนอาจคลาด) · ไม้บรรทัดท่านอน/ท่าที่มองไม่เห็นตาทั้งสองด้าน (ใช้ความหนาท่อนกลมเทียบกัน) · ลองกับ datum จริง
 
+- [ ] (สแกน v98.1279 · 1 ธ.ค. 2026) ภาพที่มีแต่ไม่มีที่ใช้ 42 ไฟล์ (ไม่นับดัชนี/manifest):
+  - ผิวหน้าผา `terrain/cliff/` 11 แบบ (basalt-columns · cave-wet · crystal-vein · granite · granite-moss · ice-wall · ivy · limestone · mesa · moss-heavy · rubble-face) → ผนังข้างที่สูงในสนามรบตามไบโอม
+  - ลายพื้น `terrain/decal/` 7 แบบ (cracks · flowers · leaves · moss-patch · mushrooms · pebbles · rubble) → โปรยบนช่องสนามรบ · `terrain/hill-textures.*` (เก่า)
+  - UI: `ui/ground/ring-ally|foe` (วงใต้ตัวละคร) · `ui/arrows/face-ne|nw|se|sw` (ลูกศรทิศที่หัน) · `ui/battle-compass-frame|rose` · `ui/cardbook2-flip1|2` (พลิกหน้าสมุด) · `ui/cursor-target.svg` · `ui/return-village-v34` · `ui/mip-sit-source|mip-rest-source` (ภาพต้นฉบับ)
+  - ไอคอนปุ่มแบบเก่า (ถอดระบบปุ่มเก่าแล้ว §27): `action-chest|deck|orders` · `ui-bag|develop|map`
+  - การ์ด: `cards/portraits/en-pumpkinBoss` (ภาพบอสฟักทองบนการ์ด) · `cards/src/frame-gold-master` (ต้นฉบับกรอบ)
+
 ## 27. ถอดระบบปุ่มกดเก่า (12 พ.ย. 2026 · v98.434 · รอผู้ใช้อนุมัติขั้น 1) — ดู docs/LEGACY-BUTTON-SYSTEM-TH.md
 - [x] ตัดรายการภาพปุ่มเก่าที่ไม่มีไฟล์ 6 รายการออกจาก manifest (ไม่ต้องเจน)
 - [x] (v98.437) เทสต์ครอบทุกกิจกรรม `tools/test-station-actions.cjs` (--write/--compare) · ถอด editor/developer/card-drag/interface-v02 + CSS 7 ไฟล์ + ภาพ 14 ไฟล์ · manifest `retired` กัน Cart เก่า
