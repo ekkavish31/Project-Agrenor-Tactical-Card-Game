@@ -50,7 +50,7 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
  <button data-tool="erase"><b>🧽</b><span>ลบ</span><kbd>4</kbd></button><button data-tool="spawnAllies"><b>🟢</b><span>จุดเกิดเรา</span></button><button data-tool="spawnEnemies"><b>🔴</b><span>จุดเกิดศัตรู</span></button><button data-tool="spawnErase"><b>⌫</b><span>ลบจุดเกิด</span></button><i></i>
  <button id="undo" title="Ctrl+Z"><b>↶</b><span>ย้อน</span></button><button id="redo" title="Ctrl+Shift+Z"><b>↷</b><span>ทำซ้ำ</span></button>
  <button id="rotL" title="หมุนมุมมอง ["><b>⟲</b><span>หมุน</span></button><button id="rotR" title="หมุนมุมมอง ]"><b>⟳</b><span>หมุน</span></button><i></i>
- <button id="real" title="เปิดฉากต่อสู้จริงของเกมในโหมดแก้ไข: ซูม เลื่อน ย้ายตัวละครและของ แล้วบันทึก"><b>🎬</b><span>แก้บนฉากจริง</span></button><button id="pushBtn" class="pp"><b>⬆</b><span>push</span></button>
+ <button id="viewMode" title="สลับมุมมอง: ภาพโค้ด (แบบเดิม) ↔ ภาพสนามจริง (วาดด้วยตัววาดสนามของเกม · ปุ่ม V) · แก้ได้เหมือนกันทั้งสองมุมมอง"><b>🖼</b><span>ภาพโค้ด</span><kbd>V</kbd></button><button id="real" title="เปิดฉากต่อสู้จริงของเกมในโหมดแก้ไข: ซูม เลื่อน ย้ายตัวละครและของ แล้วบันทึก"><b>🎬</b><span>แก้บนฉากจริง</span></button><button id="pushBtn" class="pp"><b>⬆</b><span>push</span></button>
 </div>
 <div id="cat"></div>
 <iframe id="realFrame" title="ฉากต่อสู้จริง"></iframe>
@@ -73,7 +73,7 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
  <p class="muted">โอกาสใส่ชิ้น = ทุกกี่ศึกจะมีชิ้นทำมือหนึ่งชิ้นวางบนแผนที่ (ถ้าวางแล้วทำให้ทางไปจุดเกิดขาด ระบบจะย้ายที่หรือไม่วาง) · กลางคืน = โอกาสเป็นฉากกลางคืน</p></details>
 </aside>
 <div id="tileInfo"></div><div id="warn"></div><div id="status"></div>
-<script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/game-settings.js?v=v98.1268"></script>
+<script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/terrain-height.js?v=v98.1288"></script><script src="js/field-diorama.js?v=v98.1288"></script><script src="js/game-settings.js?v=v98.1268"></script>
 <script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script>
 <script>
 'use strict';
@@ -124,6 +124,7 @@ $('dup').onclick=()=>{if(!C())return;checkpoint();const c=JSON.parse(JSON.string
 $('del').onclick=()=>{if(!C()||!confirm('ลบชิ้น "'+C().name+'"?'))return;checkpoint();data.chunks.splice(cur,1);cur=Math.max(0,cur-1);if(!data.chunks.length)data.chunks.push(blank(7,7,'ชิ้นใหม่'));save();draw()};
 $('undo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(data));data=JSON.parse(undo.pop());cur=Math.min(cur,data.chunks.length-1);save();draw()};
 $('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(data));data=JSON.parse(redo.pop());cur=Math.min(cur,data.chunks.length-1);save();draw()};
+$('viewMode').onclick=()=>setView(!realView);
 $('rotL').onclick=()=>{view=(view+3)%4;draw()};$('rotR').onclick=()=>{view=(view+1)%4;draw()};
 
 /* ---------- tools + catalog ---------- */
@@ -160,10 +161,11 @@ document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select'))re
  else if(k==='5')setMode('select');else if(k==='g'){const i=tool.type==='k'?(kinds.indexOf(tool.v)+(e.shiftKey?-1:1)+kinds.length)%kinds.length:0;set('kind',{type:'k',v:kinds[i]})}
  else if(k==='p'){const i=tool.type==='p'?(props.indexOf(tool.v)+(e.shiftKey?-1:1)+props.length)%props.length:0;set('prop',{type:'p',v:props[i]})}
  else if(k==='b'){brush=brush%3+1;renderCat()}
- else if(k==='['||k===']')(k==='['?$('rotL'):$('rotR')).click();else if(k==='n')$('new').click();});
+ else if(k==='['||k===']')(k==='['?$('rotL'):$('rotR')).click();else if(k==='n')$('new').click();else if(k==='v')$('viewMode').click();});
 
 /* ---------- iso view + painting ---------- */
-const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,TW=56,TH=28,ZH=16,origin={x:0,y:0},pan={x:0,y:0};
+const cv=$('cv'),g=cv.getContext('2d');let realView=false;try{realView=localStorage.getItem('battleground-view-v1')==='real'}catch(e){}
+let W=0,H=0,TW=56,TH=28,ZH=realView?18:16,origin={x:0,y:0},pan={x:0,y:0};
 function fit(){W=innerWidth;H=innerHeight;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;draw()}
 function rv(x,y,c){return[[x,y],[c.h-1-y,x],[c.w-1-x,c.h-1-y],[y,c.w-1-x]][view]}
 function vdims(c){return view%2?[c.h,c.w]:[c.w,c.h]}
@@ -174,8 +176,30 @@ let hover=null,drawList=[];
 const inBrush=(o,h)=>{if(!h)return false;const lo=Math.floor((brush-1)/2),hi=brush-1-lo;return o.x>=h.x-lo&&o.x<=h.x+hi&&o.y>=h.y-lo&&o.y<=h.y+hi};
  
 function brushCells(o){const c=C(),out=[];for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(inBrush({x,y},o))out.push({x,y});return out}
+/* ---- v98.1289 · REAL VIEW: the same piece drawn by the game's own field renderer (js/field-diorama.js: painted tops, earth lips, rock cliffs, grass overhang, light) — ZH = 18 px per rule level like the game, so every cell sits exactly where the code view puts it and ALL tools (pick, brush, spawns, props, ⚙) work unchanged ---- */
+const AREA_BIOME={training:'grass',forest:'forest',mine:'hills',swamp:'swamp',coast:'sand',frost:'snow',quarry:'hills',ruins:'grass'};
+let dioReady=false,dioCache=null,dioKey='';
+try{window.FieldDiorama&&FieldDiorama.ready().then(()=>{dioReady=true;draw()})}catch(e){}
+function dioBiome(c){const n={};for(const q of c.cells)n[q.k]=(n[q.k]||0)+1;const t=c.cells.length||1,f=k=>(n[k]||0)/t;if(f('snow')+f('ice')>.35)return'snow';if(f('sand')>.35)return'sand';if(f('mud')+f('shallow')+f('water')>.4)return'swamp';return AREA_BIOME[(c.areas||[])[0]]||'grass'}
+function dioMap(c){const w=c.w,h=c.h,n=w*h,m={w,h,origin:{u:0,v:0},levels:new Array(n).fill(0),ramp:new Array(n).fill(0),stair:new Array(n).fill(0),flat:new Array(n).fill(0),water:new Array(n).fill(0),mat:new Array(n).fill(0)};
+ for(let i=0;i<n;i++){const q=c.cells[i];m.levels[i]=Math.round(q.h*2);if(q.k==='water'||q.k==='shallow')m.water[i]=1;else if(q.k==='path'||q.k==='mud'||q.k==='rubble'||q.k==='sand')m.flat[i]=1;else if(q.k==='stone')m.mat[i]=3}return m}
+function dioView(c){if(!dioReady||!window.FieldDiorama)return null;const key=JSON.stringify([c.w,c.h,view,c.cells.map(q=>q.h+q.k)]);if(dioCache&&dioKey===key)return dioCache;
+ let m=dioMap(c);if(view)m=FieldDiorama.rotate(m,view);const HWd=28,HHd=14,PXd=9,OXd=2240,OYd=1232,maxz=Math.max(0,...m.levels)*PXd,pad=40;
+ const ox=m.h*HWd+pad,oy=maxz+pad+20,cw=(m.w+m.h)*HWd+pad*2,chh=oy+(m.w+m.h)*HHd+pad+80,cvn=document.createElement('canvas');cvn.width=cw;cvn.height=chh;const q=cvn.getContext('2d');
+ q.translate(ox-OXd,oy-OYd);try{FieldDiorama.paint(q,m,{biome:dioBiome(c),poi:null})}catch(e){console.warn('diorama',e);return null}
+ dioKey=key;dioCache={cv:cvn,ox,oy};return dioCache}
+const PROPSZ={tree:2.6,bush:1.05,rock:1.8,mossrock:1.2,pillar:.9,log:1.5,crystal:1,cart:1.9};
+function propReal(k,cx,cy){const src=PROPS[k]?.[2],im=src&&loadImg(propImages,src,src);if(!im){prop(k,{x:cx,y:cy});return}const w=TW*zoom*(PROPSZ[k]||1.2),h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,cx-w/2,cy+TH*zoom*.18-h,w,h)}
+function setView(v){realView=!!v;ZH=realView?18:16;try{localStorage.setItem('battleground-view-v1',realView?'real':'code')}catch(e){}const b=$('viewMode');if(b){b.classList.toggle('on',realView);b.querySelector('span').textContent=realView?'ภาพสนามจริง':'ภาพโค้ด'}draw()}
 function draw(){const c=C();g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);g.fillStyle='#14201b';g.fillRect(0,0,W,H);if(!c)return;const[vw,vh]=vdims(c),cx=(W-360)/2;
  origin={x:cx+pan.x-(vw-vh)*TW/4*zoom,y:H/2+pan.y-(vw+vh)*TH/4*zoom+20};drawList=[];
+ if(realView){const D=dioView(c);if(D){g.fillStyle='#10190f';g.fillRect(0,0,W,H);g.drawImage(D.cv,origin.x-D.ox*zoom,origin.y-D.oy*zoom,D.cv.width*zoom,D.cv.height*zoom);
+  for(const o of order(c)){const q=c.cells[o.y*c.w+o.x],z=q.h,p=[proj(o.vx,o.vy,z),proj(o.vx+1,o.vy,z),proj(o.vx+1,o.vy+1,z),proj(o.vx,o.vy+1,z)];drawList.push({o,p});
+   g.strokeStyle='#ffffff26';g.lineWidth=1;g.beginPath();p.forEach((v,i)=>g[i?'lineTo':'moveTo'](v.x,v.y));g.closePath();g.stroke();
+   if(inBrush(o,hover))poly(p,'#ffffff40','#fff');if(selectedTile&&selectedTile.x===o.x&&selectedTile.y===o.y)poly(p,'#ffd36a55','#ffe59a');
+   if(q.p)propReal(q.p,(p[0].x+p[2].x)/2,(p[0].y+p[2].y)/2)}
+  for(const s of c.spawns||[]){const r=rv(s.x,s.y,c),tile=c.cells[s.y*c.w+s.x],sp=proj(r[0]+.5,r[1]+.5,tile?.h||0);g.fillStyle=s.team==='allies'?'#5de08b':'#ff6c63';g.strokeStyle='#101510';g.lineWidth=2;g.beginPath();g.arc(sp.x,sp.y,Math.max(7,10*zoom),0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#101510';g.font='bold 10px AgThai,system-ui';g.textAlign='center';g.fillText(s.team==='allies'?'A':'E',sp.x,sp.y+3)}
+  checks();return}}
  for(const o of order(c)){const q=c.cells[o.y*c.w+o.x],z=q.h,col=KINDS[q.k]?.[1]||'#888',p=[proj(o.vx,o.vy,z),proj(o.vx+1,o.vy,z),proj(o.vx+1,o.vy+1,z),proj(o.vx,o.vy+1,z)];
   const b1=proj(o.vx+1,o.vy,0),b2=proj(o.vx+1,o.vy+1,0),b3=proj(o.vx,o.vy+1,0),wall=q.k==='water'||q.k==='shallow'?'#4c6f86':'#7b6a52';
   if(z>0){poly([p[1],p[2],b2,b1],shade(wall,.8));poly([p[3],p[2],b2,b3],shade(wall,.6));for(let k=1;k<z;k++){const a=proj(o.vx+1,o.vy,k),bb=proj(o.vx+1,o.vy+1,k),cc=proj(o.vx,o.vy+1,k);g.strokeStyle='#0003';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(bb.x,bb.y);g.lineTo(cc.x,cc.y);g.stroke()}}
@@ -247,6 +271,7 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
  $('realDice').onclick=()=>{$('realSeed').value=Math.floor(Math.random()*9e5)+1e5;load()};
  
 })();
+setView(realView);
 </script>
 </body>
 </html>
