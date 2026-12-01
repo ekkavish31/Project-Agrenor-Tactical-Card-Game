@@ -1,0 +1,107 @@
+/* v98.1279 · TODO §48.5 (creator 1 Dec 2026 · Canon L4): walkable towns ONLY for the towns that carry the story — ดีปแคร์น · ด่านหินเหนือ · ลาเคนฮอลด์ (one district) · ธอร์นวอตช์.
+   Every other town stays a menu.
+   • Each map is a sub-map of the 2.5D place engine (village-place.html · kind 'town') with the key m-<town>-square (the same key js/place-catalog.js gives
+     "ลานกลางเมือง", so the creator can re-arrange it in the sub-map editor; an edited copy in place-maps-v1 wins over these defaults).
+   • TEMPORARY: built only from pictures that already exist (no new art · 48.5c asks the creator before any picture is generated).
+   • Stations hold ANCHORS (at:*), not actions. The world map sends the town's live options (the same list as the town menu) and each option joins the
+     station whose anchor it names (anchor() below) — so every rule stays in js/world-map.js / js/town-services.js / js/story-cast.js.
+   API: TownWalkMaps.MAPS · has(town) · key(town) · anchor(value, town, map?) */
+(function (root) {
+  'use strict';
+  const TOWNS = ['deepcairn', 'northgate', 'lakenhold', 'thornwatch'];
+  const key = t => 'm-' + t + '-square';
+  const P = (art, u, v, s = 1, width) => ({ art, u, v, s, ...(width ? { width } : {}) });
+  const ST = (id, name, at, u, v, w, d, door, art, width) => ({ id, name, actions: [].concat(at), u, v, w, d, door, art, width });
+  /* shared stations every walkable town has (positions differ) */
+  const board = (u, v) => ST('board', 'กระดานข่าว', 'at:board', u, v, 1, .6, { du: 0, dv: 1.6 }, 'decor:v1-notice-board', 210);
+  const people = (u, v, name = 'ลานคนในเมือง') => ST('people', name, 'at:people', u, v, 1.4, .8, { du: 0, dv: 1.6 }, 'img:assets/village-town/props/picnic-bench.webp', 220);
+  const MAPS = {
+    [key('deepcairn')]: { name: 'หมู่บ้านดีปแคร์น', sub: 'หมู่บ้านเหมืองบนเชิงเขาเหนือ · ปากเหมืองอยู่ท้ายหมู่บ้าน', kind: 'town', town: 'deepcairn', temp: true,
+      floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
+      stations: [
+        ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/tactics/ruins-stone-arch-v01.webp', 430),
+        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 520),
+        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'vt:shop.png', 460),
+        ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
+        board(3.5, 0.5),
+        ST('rest', 'กองไฟพักเหนื่อย', 'at:rest', -3, 3.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
+        people(6.5, 5.5, 'ลานคนงานเหมือง')
+      ],
+      props: [P('img:assets/tactics/props/large/mine-wagon.webp', 3.4, -6.2), P('img:assets/tactics/props/orepile.webp', -3.4, -6.6), P('img:assets/tactics/props/orepile.webp', 4.6, -8.6, .8),
+        P('img:assets/tactics/props/crystal.webp', -4.6, -8.8, .8), P('img:assets/tactics/props/large/rock-outcrop.webp', -10.6, -9.4), P('img:assets/tactics/props/large/rock-outcrop.webp', 10.6, -9.4),
+        P('img:assets/tactics/props/beam.webp', 1.8, -4.6, .8), P('img:assets/tactics/props/crates.webp', 10.4, -1), P('img:assets/tactics/props/barrel.webp', -10.4, -0.6),
+        P('decor:lamp-post', -2.4, -2.6, .5), P('decor:lamp-post', 2.4, -2.6, .5), P('decor:woodpile', -10.6, 8.6), P('decor:cart', 9.8, 9), P('decor:signpost', 3.2, 9.6),
+        P('img:assets/tactics/rock.webp', -6, 9.6, .8), P('img:assets/village-town/nature/w1-fir-tree.webp', -11.2, 3), P('img:assets/village-town/nature/w1-fir-tree.webp', 11.2, 2.6)] },
+    [key('northgate')]: { name: 'ด่านหินเหนือ', sub: 'ด่านบนช่องเขาเหนือ · ทหาร ผู้แสวงบุญ และค่ายผู้อพยพอยู่ในกำแพงเดียวกัน', kind: 'town', town: 'northgate', temp: true,
+      floor: { w: 12, d: 11, tex: 'paving', walls: false }, exit: { u: 0, v: 10.4 },
+      stations: [
+        ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-stone', 540),
+        ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
+        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/tactics/props/crates.webp', 300),
+        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500),
+        ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, 'decor:trail-tent', 300),
+        ST('faith', 'ที่พักผู้แสวงบุญ', 'at:faith', -3.5, 7.5, 1, 1, { du: 1.8, dv: 0 }, 'img:assets/tactics/props/standstone.webp', 200),
+        board(3, -1.5),
+        ST('rest', 'กองไฟยาม', 'at:rest', -2.5, 1.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
+        people(4, 7.5, 'ลานกลางด่าน')
+      ],
+      props: [P('decor:trail-tent', 10.6, 7.4, .8), P('decor:trail-bedroll-pack', 6.6, 6.2), P('decor:trail-tent', 10.8, 1.4, .7), P('img:assets/tactics/props/b1-barricade.webp', -4, -6.4, .8), P('img:assets/tactics/props/b1-barricade.webp', 4, -6.4, .8),
+        P('decor:trail-watch-platform', -10.8, -8.8), P('decor:trail-watch-platform', 10.8, -8.8), P('decor:banner-pole', -2.6, -5.6, .62), P('decor:banner-pole', 2.6, -5.6, .62),
+        P('img:assets/village-town/edge/snow-pine-l.webp', -11.4, 8.6), P('img:assets/village-town/edge/snow-rock-m.webp', 11.2, 9.6), P('img:assets/village-town/edge/snowdrift.webp', -6.6, 10.2),
+        P('img:assets/village-town/edge/snow-pine-m.webp', -11.6, -1.4), P('int:brazier', -2.2, 8.6, .8), P('img:assets/tactics/props/barrel.webp', 6.6, -2.4), P('decor:signpost', 2.6, 9.8)] },
+    [key('lakenhold')]: { name: 'นครหลวงลาเคนฮอลด์ · ย่านจัตุรัส', sub: 'ย่านจัตุรัสกลางนครหลวง · สมาคม หอคอย พิพิธภัณฑ์ และมหาวิหารอยู่รอบลาน', kind: 'town', town: 'lakenhold', temp: true,
+      floor: { w: 12, d: 11, tex: 'ground/cobble.png', walls: false, fence: 'stone' }, exit: { u: 0, v: 10.4 },
+      stations: [
+        ST('temple', 'มหาวิหาร', 'at:temple', 0, -8, 3.4, 2.6, { du: 0, dv: 3.4 }, 'vt:temple.png', 560),
+        ST('guild', 'สำนักใหญ่สมาคม', 'at:guild', -8.5, -5, 3, 2.6, { du: 3.4, dv: 0 }, 'img:assets/objects/adventurer-guild.webp', 480),
+        ST('museum', 'พิพิธภัณฑ์', 'at:museum', 8.5, -5, 2.6, 2.4, { du: -3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 440),
+        ST('tower', 'ลานหอคอยเวท', 'at:tower', 8.5, 2.5, 1.2, 1.2, { du: -2, dv: 0 }, 'int:telescope', 200),
+        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500),
+        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, 'vt:shop.png', 440),
+        ST('hall', 'ศาลาว่าการเมือง', 'at:hall', 4.5, 7.5, 1, .8, { du: -1.8, dv: 0 }, 'int:reg-desk', 200),
+        ST('gate', 'ท่าเรือข้ามฟาก', 'at:gate', 11, 8.6, 1.4, 1, { du: -1.8, dv: 0 }, 'decor:v1-rowboat', 240),
+        board(-2.5, -3),
+        ST('rest', 'น้ำพุกลางจัตุรัส', 'at:rest', 0, 1.5, 2.4, 2.4, { du: 0, dv: 3 }, 'vt:fountain.png', 420),
+        people(3.5, -2.5, 'ลานจัตุรัส')
+      ],
+      props: [P('img:assets/village-town/props/angel-statue.webp', 4.6, -7.4, .8), P('int:statue', 10.6, -1.4, .8), P('decor:lamp-post', -3.6, -1.4, .5), P('decor:lamp-post', 3.6, -1.4, .5), P('decor:lamp-post', -3.6, 5, .5), P('decor:lamp-post', 3.6, 5, .5),
+        P('decor:bench', -4.4, 1.5), P('decor:bench', 4.4, 1.5), P('decor:flower-bed', -11, 0), P('decor:flower-bed', 11, 5.2), P('decor:banner-pole', -3.8, 10.2, .62), P('decor:banner-pole', 3.8, 10.2, .62),
+        P('img:assets/village-town/props/flower-urn.webp', -5.4, -7.8), P('int:astrolabe-table', 10.4, 4.4, .8), P('img:assets/village-town/nature/tree-round.webp', -11.4, 9.6)] },
+    [key('thornwatch')]: { name: 'ธอร์นวอตช์', sub: 'ค่ายชายป่าของสมาคม · ประตูไม้เปิดออกสู่ป่าใหญ่ทางตะวันออก', kind: 'town', town: 'thornwatch', temp: true,
+      floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
+      stations: [
+        ST('gate', 'ประตูชายป่า', 'at:gate', 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-timber', 520),
+        ST('lodge', 'ที่พักพรานนำทาง', 'at:lodge', -8.5, -4.5, 2, 1.6, { du: 3, dv: 0 }, 'decor:trail-map-shelter', 340),
+        ST('fire', 'กองไฟเล่าเรื่อง', ['at:fire', 'at:rest'], 0, 0.5, 1, 1, { du: 0, dv: 1.8 }, 'int:fire-pit', 180),
+        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, 'vt:inn.png', 500),
+        ST('shop', 'แผงเสบียง', 'at:shop', 8.5, 4, 2, 1.6, { du: -2.8, dv: 0 }, 'decor:market-stall-red', 300),
+        ST('hall', 'บ้านผู้ดูแลค่าย', 'at:hall', -8.5, 4, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
+        board(-3.5, -3),
+        people(4, 6.5, 'ลานค่าย')
+      ],
+      props: [P('decor:trail-tent', -10.6, 0, .8), P('decor:trail-tent', 10.8, 8.6, .7), P('decor:trail-watch-platform', 10.8, -9), P('decor:trail-cairn', -5, -8.6), P('decor:trail-milestone', 5, -8.6),
+        P('decor:bench', -1.8, 2.6), P('decor:bench', 1.8, 2.6), P('decor:woodpile', -10.8, 8.6), P('decor:v1-chopping-block', -6, 8.4), P('decor:signpost', 3, 9.6),
+        P('img:assets/village-town/nature/w1-oak-grove.webp', -11.2, -9.4), P('img:assets/village-town/nature/w1-fir-tree.webp', 11.4, -1.6), P('img:assets/village-town/nature/pine.webp', -11.6, -5.6),
+        P('img:assets/village-town/nature/w1-oak-tree.webp', 11.6, 3), P('img:assets/tactics/props/log.webp', 4.4, 2.4, .8), P('img:assets/tactics/decor/fern.webp', -3, -6.6)] }
+  };
+  /* town-menu value → station anchor (js/world-map.js townVisit options) */
+  const ANCHOR = {
+    inn: 'at:inn', food: 'at:shop', pot: 'at:shop', trade: 'at:shop', hall: 'at:hall', rumor: 'at:board', event: 'at:board', people: 'at:people',
+    'svc:st:news': 'at:board', 'svc:st:epilogue': 'at:board', 'svc:st:collar': 'at:rest', 'svc:st:collarTalk': 'at:rest', 'svc:st:feed': 'at:rest',
+    'svc:mine': 'at:mine', 'svc:st:pit': 'at:mine', 'svc:st:finale': 'at:mine',
+    'svc:st:camp': 'at:camp', 'svc:st:front': 'at:wall', 'svc:st:faith': 'at:faith', 'svc:st:army': 'at:depot', 'svc:st:trail': 'at:gate',
+    'svc:bounty': 'at:guild', 'svc:tower': 'at:tower', 'svc:museum': 'at:museum', 'svc:st:circuit': 'at:museum', 'svc:blessing': 'at:temple', 'svc:ferry': 'at:gate',
+    'svc:guide': 'at:lodge', 'svc:tales': 'at:fire', 'svc:st:ruin': 'at:gate'
+  };
+  const has = t => TOWNS.includes(t);
+  /* the map the player will see: the creator's edited copy (place-maps-v1) first, else the default here */
+  function mapOf(t) { try { const all = JSON.parse(root.localStorage?.getItem('place-maps-v1') || '{}') || {}; if (all[key(t)]?.stations?.length) return all[key(t)] } catch (e) { } return MAPS[key(t)] || null }
+  /* an option with no station of its anchor in this map goes to the notice board (never lost) */
+  function anchor(value, t, map) {
+    const m = map || mapOf(t), a = ANCHOR[value] || 'at:board';
+    const there = x => (m?.stations || []).some(s => (s.actions || []).includes(x));
+    return there(a) ? a : there('at:board') ? 'at:board' : ((m?.stations || [])[0]?.actions || [])[0] || a;
+  }
+  root.TownWalkMaps = { TOWNS, MAPS, ANCHOR, key, has, mapOf, anchor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TownWalkMaps;
+})(typeof window !== 'undefined' ? window : globalThis);

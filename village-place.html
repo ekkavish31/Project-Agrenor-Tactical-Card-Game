@@ -26,7 +26,7 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 <script src="js/place-hud.js?v=v98.1185"></script><script src="js/town-hud.js?v=v98.1185"></script><div id="status" role="status">คลิกจุดทำงานเพื่อเดินไปใช้ · ลากเพื่อเลื่อนกล้อง · หมุนล้อเพื่อซูม</div>
 <section id="pick" hidden></section><section id="edit" hidden></section>
 <script src="js/game-settings.js?v=v98.1268"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.572"></script><script src="js/character-scale-adjust-data.js?v=v98.1253"></script><script src="js/character-scale-adjust.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1268"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1237"></script><script src="js/hero-follower.js?v=v98.1187"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1197"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script>
-<script src="js/ground-paint.js?v=v98.910"></script><script src="js/village-layout-v67.js?v=v98.920"></script><script src="js/village-painted-art.js?v=v98.946"></script><script src="js/placeable-art.js?v=v98.1090"></script><script>
+<script src="js/ground-paint.js?v=v98.910"></script><script src="js/village-layout-v67.js?v=v98.920"></script><script src="js/town-walk-maps.js?v=v98.1279"></script><script src="js/village-painted-art.js?v=v98.946"></script><script src="js/placeable-art.js?v=v98.1090"></script><script>
 'use strict';
 /* v38m · One 2.5D sub-map engine for every place (market, forge, home). Layout = data (localStorage 'place-maps-v1',
    defaults below, pushed into js/game-settings.js?v=v98.1268 A station walks the hero to its door and runs the game's own place
@@ -40,7 +40,7 @@ const PA_ITEMS = (window.PLACEABLE_ART?.items || []), PA_BY = Object.fromEntries
 const CODE_SWAP = { 'code:furnace': 'int:furnace', 'code:anvil': 'int:anvil', 'code:tub': 'int:quench', 'code:board': 'int:writing-desk', 'code:crate': 'int:crate', 'code:lamp': 'decor:lamp-post', 'code:table': 'int:table-square', 'code:bed': 'int:bed-double', 'code:chest': 'int:trunk', 'code:hearth': 'int:fireplace-stone', 'code:shelf': 'int:shelf-store' };
 let SAVED_MAP = null;
 try { SAVED_MAP = (JSON.parse(localStorage.getItem(KEY) || '{}') || {})[PLACE] || null } catch (e) {}
-const KINDS_OK = ['market', 'forge', 'home', 'guild'];   /* v98.585 · + guild (the Adventurers' Guild hall · js/guild-desk.js) */
+const KINDS_OK = ['market', 'forge', 'home', 'guild', 'town'];   /* v98.1279 · + town: a walkable world town (js/town-walk-maps.js · TODO §48.5) */   /* v98.585 · + guild (the Adventurers' Guild hall · js/guild-desk.js) */
 const KIND = KINDS_OK.includes(PLACE) ? PLACE : (KINDS_OK.includes(Q.get('kind')) ? Q.get('kind') : (KINDS_OK.includes(SAVED_MAP?.kind) ? SAVED_MAP.kind : 'market'));
 const cv = document.getElementById('world'),
  $ = id => document.getElementById(id),
@@ -72,6 +72,10 @@ const ACTIONS = {
   bounty: 'ประกาศจับ',
   cards: 'ตู้การ์ด'
  },
+ /* v98.1279 · town: stations hold anchors; the world map sends the live options that join them (js/town-walk-maps.js) */
+ town: { 'at:inn': 'โรงเตี๊ยม', 'at:shop': 'ร้าน/เสบียง', 'at:hall': 'ศาลากลาง', 'at:board': 'กระดานข่าว', 'at:people': 'คนในเมือง', 'at:rest': 'จุดพัก (ปลอกคอ/ป้อน Mip)',
+  'at:mine': 'ปากเหมือง', 'at:camp': 'ค่ายผู้อพยพ', 'at:wall': 'กำแพงด่าน', 'at:faith': 'ผู้แสวงบุญ', 'at:depot': 'คลังเสบียง', 'at:gate': 'ประตู/ทางออกพิเศษ',
+  'at:guild': 'สมาคม', 'at:tower': 'หอคอยเวท', 'at:museum': 'พิพิธภัณฑ์', 'at:temple': 'วิหาร', 'at:lodge': 'พรานนำทาง', 'at:fire': 'กองไฟเล่าเรื่อง' },
  home: {
   sleep: 'นอนพัก',
   rest: 'พักหายใจ',
@@ -350,7 +354,7 @@ const DEFAULTS = {
  }
 };
 const copy = x => JSON.parse(JSON.stringify(x));
-const defaultMap = id => copy(DEFAULTS[id]);   /* frames now come from ArtFrames (js/art-frames.js): the picture's template, else an automatic one */
+const defaultMap = id => copy(DEFAULTS[id] || window.TownWalkMaps?.MAPS?.[id]);   /* v98.1279 · + walkable towns */   /* frames now come from ArtFrames (js/art-frames.js): the picture's template, else an automatic one */
 window.defaultMap = defaultMap;   /* v98.553 */
 // v82.1 · the hero's size / image on this map come from the map itself (M.cast), else from the village
 const VILLAGE_HERO = (() => {
@@ -378,6 +382,7 @@ window.PLACE_CHAR_K = PLACE_CHAR_K;
 { const hook = () => window.ArtFrames?.setWidthHook(o => o.id == null && o.art ? (o.width || 110) * ArtFrames.nominal(o.art) / 110 * (o.s || 1) : null); hook(); addEventListener('DOMContentLoaded', hook) }
 window.placeScale = () => (window.MapScale ? MapScale.get('place', PLACE) : (VILLAGE_HERO.s || 1)) * PLACE_CHAR_K;
 
+if (!DEFAULTS[PLACE] && window.TownWalkMaps?.MAPS?.[PLACE]) DEFAULTS[PLACE] = JSON.parse(JSON.stringify(TownWalkMaps.MAPS[PLACE]));   /* v98.1279 · walkable town default */
 if (!DEFAULTS[PLACE]) DEFAULTS[PLACE] = {
  name: SAVED_MAP?.name || PLACE,
  sub: SAVED_MAP?.sub || '',
@@ -1300,6 +1305,7 @@ function stationActs(s) {
  const all = [...own, ...extra];
  /* v98.1178 · when other actions joined this station, keep the game's own order (the bed: นอนพัก 3 ชม. · นอนถึงเช้า · นาฬิกาปลุก · จัดการเตียง) */
  if (extra.length) { const ord = (state?.actions || []).map(a => a.id); all.sort((a, b) => (ord.indexOf(a) < 0 ? 99 : ord.indexOf(a)) - (ord.indexOf(b) < 0 ? 99 : ord.indexOf(b))) }
+ if (KIND === 'town') return all.filter(id => !String(id).startsWith('at:'));   /* v98.1279 · anchors are not actions: only the town's live options show */
  return all
 }
 
@@ -1329,6 +1335,7 @@ function arrive() {
  hero.dir = s.v < hero.v ? (s.u < hero.u ? 'NW' : 'NE') : (s.u < hero.u ? 'SW' : 'SE');
  const acts = stationActs(s);
  vendorSay(s, 'wave', 1800);   /* v98.946 · greeting */
+ if (!acts.length) { $('status').textContent = s.name + ' · ตอนนี้ยังไม่มีอะไรให้ทำที่นี่'; return }   /* v98.1279 · town stations can be empty for now */
  if (acts.length === 1) use(tg.i, acts[0]);
  else showPick(tg.i)
 }
