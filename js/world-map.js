@@ -717,7 +717,9 @@
     const CSx = topCutscene(); let told = false;
     if (CSx) { try { CSx.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; const sc = storyScene(e.icon + ' ' + e.title, [{ who: null, text: e.text }], { town: id, event: e.id }); sc.card = { kicker: e.cast || '', title: e.title }; await CSx.play(sc); told = true } catch (x) { told = false } }
     const lab = (c, i) => c.label + (C.hint(g, S, e, i) ? ' · ' + C.hint(g, S, e, i) : '') + (C.why(g, S, e, i) ? ' (' + C.why(g, S, e, i) + ')' : '') + (backs(i).length ? ' · 💬 ' + backs(i).join(', ') : '');
-    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
+    const art = e.localeArt;
+    const illustration = art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}" style="display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%;border-radius:8px;margin-bottom:12px">` : '';
+    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${illustration}${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
       [...e.choices.map((c, i) => ({ label: lab(c, i), value: i, disabled: !!C.why(g, S, e, i) })), { label: 'ยังไม่ตัดสินใจ', value: -1, ghost: true }]);
     if (v == null || v < 0) return;
     const b = C.begin(g, S, e, v, { passTime });
