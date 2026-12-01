@@ -14,7 +14,7 @@
   const cv = document.getElementById('wm'), g = cv.getContext('2d');
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let bord = null, bordSegs = [], bordNames = [], hamletList = [];   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
+  let bord = null, bordSegs = [], bordNames = [], hamletList = [], placeList = [];   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
   let W = 0, H = 0, dpr = 1, world = null, S = null, busy = false, modalOpen = false, hover = null;
   const cam = { x: WW / 2, y: WH / 2, z: 1, tx: null, ty: null, tz: null }, token = { x: 0, y: 0, bob: 0, walking: false, face: 1 };
 
@@ -117,12 +117,28 @@
   let TILELIST = [];
   function wtile(t, n, p, flip) { TILELIST.push({ n, x: p.x, y: p.y, flip }); return false }
   /* v98.1295 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
+  const REALM_TH = { aldren: 'อัลเดรน', frostmere: 'ฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'ซอลต์เฮเวน' };
+  /* a drawn badge (no emoji font needed): fort = a crenellated tower · capital = a domed hall with a flag · port = an anchor */
+  function placeBadge(kind, x, y, fs) {
+    const r = fs * .62; g.save(); g.globalAlpha = .96; g.fillStyle = 'rgba(20,14,8,.78)'; g.strokeStyle = '#d8b46a'; g.lineWidth = fs * .08; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#f2e2b8'; g.strokeStyle = '#f2e2b8'; const u = fs / 16;
+    if (kind === 'fort') { g.fillRect(x - 4 * u, y - 4 * u, 8 * u, 9 * u); for (const dx of [-4, -1, 2]) g.fillRect(x + dx * u, y - 6.5 * u, 2 * u, 2.5 * u); g.fillStyle = 'rgba(20,14,8,.9)'; g.fillRect(x - 1.2 * u, y + 1 * u, 2.4 * u, 4 * u) }
+    else if (kind === 'capital') { g.fillRect(x - 6 * u, y + 3 * u, 12 * u, 2 * u); for (const dx of [-5, -2, 1, 4]) g.fillRect(x + dx * u, y - 2 * u, 1.4 * u, 5 * u); g.beginPath(); g.arc(x, y - 2 * u, 4.5 * u, Math.PI, 0); g.fill(); g.fillRect(x - .4 * u, y - 9.5 * u, .8 * u, 3.5 * u); g.fillStyle = '#c0503a'; g.fillRect(x + .4 * u, y - 9.5 * u, 3 * u, 1.8 * u) }
+    else { g.lineWidth = 1.6 * u; g.beginPath(); g.moveTo(x, y - 6 * u); g.lineTo(x, y + 5 * u); g.moveTo(x - 3.5 * u, y - 3 * u); g.lineTo(x + 3.5 * u, y - 3 * u); g.stroke(); g.beginPath(); g.arc(x, y - 1 * u, 6 * u, Math.PI * .2, Math.PI * .8); g.stroke(); g.beginPath(); g.arc(x, y - 7 * u, 1.4 * u, 0, 7); g.stroke() }
+    g.restore();
+  }
+  const placeName = o => (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[o.realm] || o.realm);
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH);
     /* v98.1301 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
     if (hamletList.length && cam.z > .28) { const vx0h = cam.x - W / 2 / cam.z - 30, vx1h = cam.x + W / 2 / cam.z + 30, vy0h = cam.y - H / 2 / cam.z - 30, vy1h = cam.y + H / 2 / cam.z + 30; g.save(); g.globalAlpha = Math.min(1, (cam.z - .28) / .12);
       for (const hm of hamletList) { const p = center(hm.c, hm.r); if (p.x < vx0h || p.x > vx1h || p.y < vy0h || p.y > vy1h) continue; const sz = 9 * hm.s * (hm.big ? 1.35 : 1);
         house(g, p.x - sz * .4, p.y + 2, sz, '#a8462f'); if (hm.big) house(g, p.x + sz * .45, p.y + 5, sz * .85, '#b4523a') }
+      g.restore() }
+    /* v98.1307 · canon places with no name yet (§M14): a sign on the map + a role label when zoomed in */
+    if (placeList.length) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const o of placeList) { const p = center(o.c, o.r), fs = Math.max(16, 16 / cam.z); placeBadge(o.kind, p.x, p.y, fs);
+        if (cam.z > .3) { const ls = 12 / cam.z; g.font = `700 ${ls}px VillageThai, sans-serif`; g.lineWidth = ls / 4; g.strokeStyle = 'rgba(15,10,6,.8)'; g.fillStyle = '#f2e2b8'; const t = placeName(o); g.strokeText(t, p.x, p.y + fs * .9); g.fillText(t, p.x, p.y + fs * .9) } }
       g.restore() }
     if (!bordSegs.length) return;
     const lw = 2.6 / cam.z, vx0 = cam.x - W / 2 / cam.z - 40, vx1 = cam.x + W / 2 / cam.z + 40, vy0 = cam.y - H / 2 / cam.z - 40, vy1 = cam.y + H / 2 / cam.z + 40;
@@ -209,6 +225,9 @@
       const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
       for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
       hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
+      /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Northgate is already a town */
+      placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
+      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing') continue; const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
       t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
       const segs = [];
@@ -591,6 +610,7 @@
     if (!h || modalOpen || drag?.moved) { tipEl.style.display = 'none'; return }
     const k = K(h.c, h.r), t = tile(h.c, h.r), known = isKnown(k), adj = G.dist(S.pos, h) === 1;
     let txt = known || adj ? G.BIOME[t.biome].name + (t.road ? ' · ถนน' : '') + (t.river ? ' · แม่น้ำ' : '') : 'หมอกดำ — ไม่รู้ว่ามีอะไร';
+    { const pl = (known || adj) && placeList.find(o => o.c === t.c && o.r === t.r); if (pl) txt = (pl.kind === 'fort' ? '🏰 ' : pl.kind === 'capital' ? '🏛 ' : '⚓ ') + placeName(pl) + ' (ยังไม่มีชื่อในบันทึก) · ' + txt }   /* v98.1307 · §M14 */
     const sc = G.stepCost(t); if ((known || adj) && sc < Infinity) txt += ' · ' + sc + ' ชม.'; else if (known && sc === Infinity) txt += ' · ผ่านไม่ได้';
     if (known && t.enc && !S.cleared[k] && t.enc.type !== 'trap' && t.enc.type !== 'battle' && !(t.enc.hidden && !visible.has(k))) txt += ' · ' + ({ battle: '⚔ ศัตรู', chest: '🎁 หีบ', camp: '⛺ จุดพัก', shrine: '✦ ศาลเจ้า', merchant: '💰 พ่อค้า', oldmap: '📜 แผนที่เก่า' }[t.enc.type] || '');
     if (known && t.enc?.landmark && !S.cleared[k]) txt = t.enc.name + ' · ' + txt;
