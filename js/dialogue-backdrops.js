@@ -17,7 +17,7 @@
   const TOWNS = { fernvale: 'square', home: 'square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere' };
   const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'square', square: 'square', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'forest' };
   const INTRO = {
-    breadHungry: 'square', breadDone: 'square', tomHint: 'square',   /* v98.1311 · the bread tutorial + Tom's hint happen at the market (their own bg = assets/market.webp) */
+    breadHungry: 'square', breadDone: 'square', tomHint: 'square',   /* v98.1316 · the bread tutorial + Tom's hint happen at the market (their own bg = assets/market.webp) */
     opening: 'home', bookExit: 'house', bookFirst: 'house', elderMeet: 'square', goatsLook: 'square', goatsDone: 'square', homeWelcome: 'home',
     pumpkinDone: 'farm', seeds: 'farm', tomStall: 'square', stallDone: 'square', day2: 'home', guardTalk: 'village-gate',
     crystal: 'mine', gusLantern: 'forge', lanternsDone: 'workshop', craftDone: 'forge', hireDone: 'square', day3: 'square',
@@ -26,7 +26,7 @@
     departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'square'
   };
   const EVENTS = {
-    knightWatch: 'deep-mine', prisonerLedger: 'holding-room',   /* v98.1311 · the night watch at the mine mouth · the prisoners' list in a guard room */
+    knightWatch: 'deep-mine', prisonerLedger: 'holding-room',   /* v98.1316 · the night watch at the mine mouth · the prisoners' list in a guard room */
     fugitive: 'market-alley', callup: null, firstSick: 'teahouse-yard', mayaBroker: 'market-alley', corvinInvite: 'royal-office',
     convoy: 'northgate', moonRite: 'moon-shrine', scent: 'forest-camp', armor: null, sickRefugee: 'refugee-camp',
     languageLeaf: 'royal-library', gouge: null, boudilList: 'mine-tool-yard', lightPass: 'forest-camp', sigrid: null,
@@ -37,7 +37,7 @@
     dragonName: 'royal-library', dragonWell: 'forest-camp'
   };
   const SERVICES = {
-    collar: 'forest-camp', collarTalk: 'forest-camp', feed: 'forest-camp', circuit: 'museum', trail: 'forest', front: 'northgate',   /* v98.1311 · the collar scenes at a campfire · Odette's circuit study at the museum · Mip's trail in the wild · the front from the Mirnul wall */
+    collar: 'forest-camp', collarTalk: 'forest-camp', feed: 'forest-camp', circuit: 'museum', trail: 'forest', front: 'northgate',   /* v98.1316 · the collar scenes at a campfire · Odette's circuit study at the museum · Mip's trail in the wild · the front from the Mirnul wall */
     news: null, camp: 'refugee-camp', ruin: 'ruins', epilogue: null, dragon: 'volcanic-crater', finale: 'deep-mine',
     pit: 'deep-mine', faith: 'pilgrim-room', clinic: 'war-clinic', army: 'supply-warehouse',
     ferry: null, bounty: 'guild', tower: 'mage-hall', museum: 'museum', blessing: 'cathedral',
