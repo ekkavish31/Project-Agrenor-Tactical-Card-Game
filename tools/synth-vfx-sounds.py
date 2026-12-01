@@ -340,4 +340,102 @@ def heal():
     for _ in range(30): put(out, ping(rng.uniform(3000, 7000), .06, n=int(.3 * SR)), H + .2 + rng.random() * 1.6, .1)
     out = room(out, .35, 1.8); finish(out, 'heal')
 
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal()
+# ------------------------------------------------------------ v98.1262 · the ordinary attacks (js/vfx-melee-gl.js): one recording per weapon, its strike at the same ms as the picture (TIME in tools/gen-gl-melee.py)
+def swish(d, f0, f1, q=.35):
+    n = int(d * SR); return sweep_noise(n, f0, f1, q) * np.sin(np.linspace(0, np.pi, n)) ** 1.4
+def ring(f, d, g=1.):   # a metal ring: inharmonic partials, long tail
+    return ping(f, d, n=int(d * 4 * SR), inh=(1, 2.32, 4.25, 6.63)) * g
+def thump(f0, f1, d, g=1.):
+    t = t_of(d); return np.sin(2 * np.pi * (f1 + (f0 - f1) * np.exp(-t * 26)) * t) * np.exp(-t / (d * .3)) * g
+def flesh(g=1.):   # the blow landing on a body
+    n = int(.18 * SR); return (band(noise(n), 200, 2500) * env_ad(n, .001, .03, 3) + thump(160, 60, .18) * .8) * g
+def melee(name, L, body):
+    out = np.zeros(int(L * SR)); body(out); out = room(out, .16, .9); finish(out, 'w-' + name)
+def w_sword(o):
+    H = .26; put(o, swish(.22, 900, 5200, .4), H - .17, .9); put(o, ring(1850, .25), H, .35); put(o, ring(2930, .2), H, .2)
+    put(o, flesh(), H, .85); put(o, hp(noise(int(.06 * SR)), 4000) * env_ad(int(.06 * SR), .0005, .012, 3), H, .6)
+def w_knife(o):
+    for i, H in enumerate((.17, .26)):
+        put(o, swish(.12, 1500, 7000, .4), H - .09, .75); put(o, ring(2600 + i * 400, .14), H, .22); put(o, flesh(.6), H, .6)
+def w_blunt(o):
+    H = .36; put(o, swish(.3, 300, 1500, .45), H - .26, .9)
+    put(o, thump(110, 42, .5, 1.3), H, 1.); put(o, band(noise(int(.35 * SR)), 120, 2800) * env_ad(int(.35 * SR), .001, .08, 3), H, .9)
+    for _ in range(14): put(o, band(noise(int(.04 * SR)), 900, 4500) * env_ad(int(.04 * SR), .001, .012, 3), H + .05 + rng.random() * .3, .25)   # debris
+def w_spear(o):
+    H = .27; n = int(.2 * SR); put(o, sweep_noise(n, 600, 4200, .3) * np.linspace(.2, 1, n) ** 2, H - .2, .9)
+    put(o, hp(noise(int(.05 * SR)), 2500) * env_ad(int(.05 * SR), .0005, .01, 3), H, .8); put(o, flesh(1.1), H, .9)
+    put(o, swish(.22, 3000, 600, .4), H + .01, .35)   # the shock behind the tip
+def w_rapier(o):
+    for i in range(3):
+        H = .2 + i * .07; put(o, swish(.07, 2500, 8000, .3), H - .05, .5); put(o, ring(3200 + i * 260, .12), H, .35); put(o, flesh(.4), H, .4)
+def w_arrow(o):
+    t = t_of(.25); put(o, np.sin(2 * np.pi * (180 + 40 * np.exp(-t * 30)) * t) * np.exp(-t * 18) + band(noise(len(t)), 600, 3000) * np.exp(-t * 40) * .5, 0., .8)   # the twang
+    n = int(.4 * SR); put(o, sweep_noise(n, 2500, 1200, .2) * np.linspace(.3, 1, n), .03, .45)   # the whiz
+    H = .43; put(o, thump(220, 90, .15, .9), H, 1.); put(o, band(noise(int(.08 * SR)), 1500, 6000) * env_ad(int(.08 * SR), .001, .02, 3), H, .5)
+    for _ in range(8): put(o, band(noise(int(.03 * SR)), 2000, 6000) * env_ad(int(.03 * SR), .001, .008, 3), H + .03 + rng.random() * .2, .2)
+def w_shield(o):
+    t = t_of(.85); hum = (np.sin(2 * np.pi * 220 * t) + .5 * np.sin(2 * np.pi * 330 * t) + .25 * np.sin(2 * np.pi * 440 * t)) * (1 + .3 * np.sin(2 * np.pi * 6 * t))
+    put(o, hum * np.minimum(1, t / .06) * np.exp(-t * 2.4) * .5, .05, .7)
+    put(o, sweep_noise(int(.3 * SR), 800, 5000, .3) * env_ad(int(.3 * SR), .01, .1, 3), .05, .45)
+    for i, f in enumerate((1320, 1760, 2200)): put(o, ping(f, .4, n=int(1.2 * SR), inh=(1, 2.0, 3.0)), .08 + i * .06, .25)
+def w_parry(o):
+    H = .2; put(o, swish(.12, 1200, 6000, .35), H - .1, .5)
+    put(o, ring(1480, .5, 1.2), H, .7); put(o, ring(2350, .4), H, .45); put(o, ring(3710, .3), H, .3)
+    put(o, hp(noise(int(.05 * SR)), 3500) * env_ad(int(.05 * SR), .0003, .008, 3), H, .9)
+    for _ in range(12): put(o, ping(rng.uniform(4000, 9000), .03, n=int(.15 * SR)), H + .02 + rng.random() * .15, .12)   # sparks
+
+# ------------------------------------------------------------ v98.1262 · status sounds: a sting when a status takes hold ('s-<kind>') and a short tick when it bites at the start of a turn ('t-<kind>', burn / poison)
+def st(name, L, body):
+    out = np.zeros(int(L * SR)); body(out); out = room(out, .25, 1.2); finish(out, name, peak=.7)
+def s_burn(o):
+    n = int(.7 * SR); put(o, sweep_noise(n, 300, 2500, .5) * env_ad(n, .02, .3, 2), 0., .8)   # the fire catching
+    for _ in range(40): put(o, band(noise(int(.02 * SR)), 1500, 7000) * env_ad(int(.02 * SR), .0005, .006, 3), rng.random() * .9, .3)   # crackle
+    put(o, lp(noise(int(.8 * SR)), 300) * env_ad(int(.8 * SR), .05, .35, 2), 0., .5)
+def s_poison(o):
+    for _ in range(14):
+        at = rng.random() * .7; f0 = rng.uniform(250, 700); d = rng.uniform(.04, .09); tt = t_of(d)
+        put(o, np.sin(np.cumsum(2 * np.pi * f0 * (1 + 3 * tt / d) / SR)) * np.exp(-tt / d * 3), at, .45)   # bubbles
+    t = t_of(.9); put(o, np.sin(2 * np.pi * (300 - 120 * t) * t) * (1 + .5 * np.sin(2 * np.pi * 7 * t)) * np.exp(-t * 2.5) * .3, 0., .7)   # a sickly falling wobble
+    put(o, band(noise(int(.9 * SR)), 400, 1500) * env_ad(int(.9 * SR), .1, .3, 2) * .5, 0., .5)
+def s_sleep(o):
+    for i, f in enumerate((1046.5, 880, 698.5, 587.3)): put(o, ping(f, .5, n=int(1.4 * SR), inh=(1, 2.0, 3.0)), i * .13, .35)   # a descending lullaby chime
+    t = t_of(1.2); put(o, (np.sin(2 * np.pi * 220 * t) + .5 * np.sin(2 * np.pi * 330 * t)) * np.minimum(1, t / .3) * np.exp(-t * 2) * .3, 0., .5)
+def s_freeze(o):
+    put(o, hp(noise(int(.25 * SR)), 1500) * env_ad(int(.25 * SR), .0005, .05, 3), 0., .7)   # the crack
+    for _ in range(22): put(o, ping(rng.uniform(2500, 8000), rng.uniform(.04, .12), n=int(.4 * SR)), rng.random() ** 1.5 * .6, .2)
+    n = int(.8 * SR); put(o, band(noise(n), 3000, 9000) * env_ad(n, .05, .3, 2), 0., .3)   # frost hiss
+def s_shock(o):
+    for i in range(4):
+        at = i * .09 + rng.random() * .03; c = np.zeros(int(.12 * SR))
+        for _ in range(30): j = int(rng.random() * (len(c) - 200)); c[j:j + 200] += hp(noise(200), 2000) * np.exp(-np.arange(200) / 30)
+        put(o, c * (1 - i * .15), at, .7)
+    t = t_of(.5); put(o, np.sin(2 * np.pi * 120 * t) * (np.sin(2 * np.pi * 60 * t) > 0) * np.exp(-t * 6) * .3, 0., .5)   # a buzz
+def s_weak(o):
+    t = t_of(1.); put(o, (np.sin(np.cumsum(2 * np.pi * (440 * 2 ** (-t * 1.2)) / SR)) + .4 * np.sin(np.cumsum(2 * np.pi * (660 * 2 ** (-t * 1.2)) / SR))) * np.minimum(1, t / .03) * np.exp(-t * 2.2) * .35, 0., .8)
+    put(o, lp(noise(int(.6 * SR)), 400) * env_ad(int(.6 * SR), .05, .2, 2) * .5, .05, .5)
+def s_silence(o):
+    put(o, thump(180, 90, .3, .9), 0., .8); put(o, lp(noise(int(.2 * SR)), 500) * env_ad(int(.2 * SR), .001, .05, 3), 0., .5)   # a muffled thud
+    put(o, ping(1567, .5, n=int(1.4 * SR), inh=(1, 2.76)), .08, .25)   # a sealed bell
+    put(o, sweep_noise(int(.4 * SR), 3000, 400, .3) * env_ad(int(.4 * SR), .01, .15, 3), .02, .4)
+def s_bind(o):
+    for _ in range(10): put(o, band(noise(int(.06 * SR)), 300, 2500) * env_ad(int(.06 * SR), .005, .02, 3), rng.random() * .6, .4)   # rustle
+    t = t_of(.6); cr = np.sin(np.cumsum(2 * np.pi * (90 + 40 * np.sin(2 * np.pi * 3 * t)) / SR)) * (np.sin(2 * np.pi * 28 * t) > .2) * np.exp(-t * 3)
+    put(o, lp(cr, 1200) * .45, .1, .7)   # the creak of the vines tightening
+    put(o, thump(140, 70, .2, .6), .35, .6)
+def t_burn(o):
+    put(o, sweep_noise(int(.35 * SR), 400, 2200, .5) * env_ad(int(.35 * SR), .01, .12, 3), 0., .7)
+    for _ in range(14): put(o, band(noise(int(.02 * SR)), 1500, 7000) * env_ad(int(.02 * SR), .0005, .006, 3), rng.random() * .35, .25)
+def t_poison(o):
+    for _ in range(6):
+        at = rng.random() * .25; f0 = rng.uniform(250, 600); d = rng.uniform(.04, .08); tt = t_of(d)
+        put(o, np.sin(np.cumsum(2 * np.pi * f0 * (1 + 3 * tt / d) / SR)) * np.exp(-tt / d * 3), at, .5)
+    put(o, lp(noise(int(.3 * SR)), 600) * env_ad(int(.3 * SR), .01, .1, 3), 0., .4)
+
+def melee_and_status():
+    for n, L, f in (('sword', .65, w_sword), ('knife', .65, w_knife), ('blunt', .9, w_blunt), ('spear', .65, w_spear), ('rapier', .6, w_rapier), ('arrow', .8, w_arrow), ('shield', .95, w_shield), ('parry', .65, w_parry)): melee(n, L, f)
+    for n, L, f in (('s-burn', 1., s_burn), ('s-poison', 1., s_poison), ('s-sleep', 1.4, s_sleep), ('s-freeze', .9, s_freeze), ('s-shock', .6, s_shock), ('s-weak', 1., s_weak), ('s-silence', .8, s_silence), ('s-bind', .9, s_bind), ('t-burn', .45, t_burn), ('t-poison', .4, t_poison)): st(n, L, f)
+
+import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'melee':
+    melee_and_status(); sys.exit()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status()
