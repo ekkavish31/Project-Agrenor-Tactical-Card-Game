@@ -15,7 +15,7 @@
   const inf = (g, town) => MS() ? MS().infection(g, town) : 0;
 
   /* ---------- คนใหม่ [id, ชื่อ, บทบาท, เมือง, หมุดที่เริ่มพบ, (g)=>คำพูด[]] ---------- */
-  /* v98.1277 · H9: Ingrid is away from the camp when the hero walked past her, or the window closed after she was met (fallback: sent to the checkpoint) */
+  /* v98.1278 · H9: Ingrid is away from the camp when the hero walked past her, or the window closed after she was met (fallback: sent to the checkpoint) */
   const ingridGone = g => { const sr = MS()?.flag(g, 'cr_sickRefugee'); return !MS()?.flag(g, 'ending') && (sr === 3 || (sr === 'fb' && num(MS()?.flag(g, 'campHelped')) >= 1)) };
   const CAST = [
     { id: 'corvin', n: 'นายพลคอร์วิน แธเรล', r: 'ผู้ตรวจการเสบียงหลวง', town: 'lakenhold', from: 'signs',
@@ -37,7 +37,7 @@
     { id: 'mierris', n: 'เมียร์ริส', r: 'ผู้เฝ้าแสง', town: 'thornwatch', from: 'release',
       lines: g => ["ข้าเห็นพวกเจ้าขุดเหมือนที่พวกเราเคยเห็นมาก่อน… ในเมืองที่ไม่มีใครจำชื่อได้อีกแล้ว", 'เรามาจากเมืองในป่าลึก เราเรียกตัวเองว่า Elu\'Mierwaa ผู้เฝ้าแสง ไม่ได้มาเป็นศัตรู ถ้าการขุดหยุดอย่างสงบ',
         'อย่าไว้ใจพวกที่ตามรอยเงา — เป้าหมายของเราคล้ายกัน แต่วิธีไม่เหมือนกัน'] },
-    /* v98.1277 · H9 (creator 1 Dec: add): a refugee family from a village on the northern pass — the north's voice that is not a pilgrim.
+    /* v98.1278 · H9 (creator 1 Dec: add): a refugee family from a village on the northern pass — the north's voice that is not a pilgrim.
        Not a nation speaking (Story Rework §09: home ≠ allegiance) · she is the woman of crossroad sickRefugee · son Torben speaks when she is gone */
     { id: 'ingrid', n: 'อิงริด', r: 'ผู้อพยพจากหมู่บ้านบนช่องเขา', town: 'northgate', from: 'signs',
       lines: g => { const sr = MS()?.flag(g, 'cr_sickRefugee'), gone = ingridGone(g);
@@ -76,7 +76,7 @@
     { id: 'corvin', c: cr('armor', 1), t: 'เกราะชุดแรกถึงแนวรบก่อนใบไม้ร่วงแล้ว ขอบใจ — แม้ข้าจะเริ่มสงสัยว่ามันสวมแล้วเป็นอย่างไร' },
     { id: 'corvin', c: cr('armor', 2), t: 'เกราะล่าช้าไปเดือนหนึ่ง… ข้าได้ยินว่าเจ้าบอกว่าวัตถุดิบไม่พอ ข้าไม่ถาม แต่ข้าจำ' },
     { id: 'corvin', c: cr('armor', 3), t: 'ข้าหาช่างอื่นสั่งเกราะแทนแล้ว ไม่ถูกเท่า — แต่เจ้ามีสิทธิ์ปฏิเสธ' },
-    /* v98.1277 · H9 อิงริด / ทอร์เบน */
+    /* v98.1278 · H9 อิงริด / ทอร์เบน */
     { id: 'ingrid', c: g => fln('campHelped', 1)(g) && !ingridGone(g), t: 'ขนมปังที่เจ้าแบ่งให้ ข้าแบ่งครึ่งให้ทอร์เบน อีกครึ่งให้ยายเต็นท์ข้าง ๆ … อย่าบอกลูกข้านะ' },
     { id: 'ingrid', c: cr('sickRefugee', 1), t: 'เจ้าคือคนที่พยุงข้าไปหาหมอ … ตาข้าใสขึ้นแล้ว ทอร์เบนวาดรูปเจ้าไว้บนผ้าห่ม รูปไม่เหมือนหรอก แต่เขาตั้งใจ' },
     { id: 'ingrid', c: cr('sickRefugee', 2), t: 'เต็นท์แยกนั่นหนาวกว่าข้างนอก แต่อย่างน้อยลูกข้าไม่ต้องเห็นคนถอยหนีจากแม่ของเขา' },
