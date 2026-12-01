@@ -14,6 +14,7 @@
   const cv = document.getElementById('wm'), g = cv.getContext('2d');
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let bord = null, bordSegs = [], bordNames = [];   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
   let W = 0, H = 0, dpr = 1, world = null, S = null, busy = false, modalOpen = false, hover = null;
   const cam = { x: WW / 2, y: WH / 2, z: 1, tx: null, ty: null, tz: null }, token = { x: 0, y: 0, bob: 0, walking: false, face: 1 };
 
@@ -111,6 +112,18 @@
   /* drawn live (full-resolution pictures, only while zoomed in and only the hexes in view) instead of baked into the half-size terrain picture, where their detail would turn to mush */
   let TILELIST = [];
   function wtile(t, n, p, flip) { TILELIST.push({ n, x: p.x, y: p.y, flip }); return false }
+  /* v98.1295 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
+  function drawBorders() {
+    if (bord) g.drawImage(bord, 0, 0, WW, WH); if (!bordSegs.length) return;
+    const lw = 2.6 / cam.z, vx0 = cam.x - W / 2 / cam.z - 40, vx1 = cam.x + W / 2 / cam.z + 40, vy0 = cam.y - H / 2 / cam.z - 40, vy1 = cam.y + H / 2 / cam.z + 40;
+    const vis = bordSegs.filter(q => q[0] > vx0 && q[0] < vx1 && q[1] > vy0 && q[1] < vy1);
+    g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(15,10,6,.55)'; g.lineWidth = lw * 2.2; g.beginPath(); for (const q of vis) { g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]) } g.stroke();
+    g.lineWidth = lw; g.setLineDash([lw * 3.2, lw * 2.2]); const byC = {}; for (const q of vis) (byC[q[4]] ||= []).push(q);
+    for (const [c, L] of Object.entries(byC)) { g.strokeStyle = c; g.beginPath(); for (const q of L) { g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]) } g.stroke() }
+    g.setLineDash([]); g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const o of bordNames) { const fs = Math.min(Math.sqrt(o.n) * 4, 22 / cam.z); if (fs * cam.z < 10) continue; g.font = `700 ${fs}px VillageThai, sans-serif`; g.lineWidth = fs / 5; g.strokeStyle = 'rgba(15,10,6,.7)'; g.globalAlpha = .9; g.strokeText(o.t, o.x, o.y); g.fillStyle = o.c; g.fillText(o.t, o.x, o.y) }
+    g.restore();
+  }
   function drawTiles() {
     if (cam.z < .3 || !TILELIST.length) return; const a = Math.min(1, (cam.z - .3) / .18), vx0 = cam.x - W / 2 / cam.z - 60, vx1 = cam.x + W / 2 / cam.z + 60, vy0 = cam.y - H / 2 / cam.z - 60, vy1 = cam.y + H / 2 / cam.z + 60;
     g.save(); g.globalAlpha = a;
@@ -177,6 +190,25 @@
       else if (h.biome === 'swamp' && rnd() < .3 && wsprite(t, 'marsh-mound', p.x + (rnd() - .5) * 8, p.y + R * .45, HW * .95)) { }
       else if (h.biome === 'swamp') for (let i = 0; i < 4; i++) reed(t, p.x + (rnd() - .5) * HW * .7, p.y + (rnd() - .5) * R, rnd);
       else if (h.biome === 'grass' && rnd() < .5) { t.strokeStyle = 'rgba(60,90,40,.5)'; t.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const x = p.x + (rnd() - .5) * 40, y = p.y + (rnd() - .5) * 30; t.beginPath(); t.moveTo(x - 3, y); t.lineTo(x - 1, y - 5); t.moveTo(x, y); t.lineTo(x + 1, y - 6); t.moveTo(x + 3, y); t.lineTo(x + 3, y - 4); t.stroke() } }
+    }
+    /* v98.1295 · borders of Nor'Chorthal's polities (MAIN-STORY-CANON §M · js/story-map-world.js ZONES): a faint tint per realm and a dashed line on the
+       land edges where the realm changes (no line along coasts). Painted on its own layer (bord) drawn over the tile pictures and under the fog, so a border shows where the map is explored. */
+    bord = null; bordSegs = []; bordNames = []; if (world.real && window.StoryMapWorld?.realmAtCell) {
+      bord = document.createElement('canvas'); bord.width = terr.width; bord.height = terr.height; const t = bord.getContext('2d'); t.scale(TS, TS);   /* drawn over the tile pictures (frame) */
+      const SW = window.StoryMapWorld, k = window.NORCHORTAL?.scale || 1, land = h => h && h.biome !== 'water', realm = new Map();
+      for (const h of all) if (land(h)) realm.set(h, SW.realmAtCell(h.c, h.r, k));
+      const col = z => (SW.ZONES[z]?.c || '#cccccc');
+      t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
+      const segs = [];
+      for (const [h, z] of realm) { const p = center(h.c, h.r);
+        for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r); if (!land(n) || K(c, r) < K(h.c, h.r)) continue; const zn = realm.get(n); if (zn === z || (!z && !zn)) continue;
+          const q = center(c, r), cs = []; for (let i = 0; i < 6; i++) { const ang = Math.PI / 180 * (60 * i - 30); cs.push({ x: p.x + R * Math.cos(ang), y: p.y + R * Math.sin(ang) }) }
+          cs.sort((u, v) => Math.hypot(u.x - q.x, u.y - q.y) - Math.hypot(v.x - q.x, v.y - q.y)); segs.push([cs[0], cs[1], z || zn]) } }
+      /* lines and names are drawn every frame as vectors (drawBorders) so they keep their width at every zoom */
+      const sum = {}; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r), o = sum[z] || (sum[z] = { x: 0, y: 0, n: 0 }); o.x += p.x; o.y += p.y; o.n++ }
+      const NAME = { aldren: 'ราชอาณาจักรอัลเดรน', frostmere: 'ราชอาณาจักรฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'นครรัฐซอลต์เฮเวน', autoNE: 'เขตปกครองตนเอง', autoE: 'เขตปกครองตนเอง', autoSE: 'เขตปกครองตนเอง' };
+      bordSegs = segs.map(([a0, b0, z]) => [a0.x, a0.y, b0.x, b0.y, col(z)]);
+      bordNames = Object.entries(sum).filter(([, o]) => o.n >= 6).map(([z, o]) => ({ t: NAME[z] || z, x: o.x / o.n, y: o.y / o.n, c: col(z), n: o.n }));
     }
     /* hex grid, faint */
     /* v97.94 · no hex grid lines */
@@ -449,7 +481,7 @@
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080c'; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z));
     if (terr) g.drawImage(terr, 0, 0, WW, WH);
-    drawTiles(); drawLandmarks(now); drawTrail(); drawMarks(now); drawHover(); drawFollower(now); drawToken(now); drawTalk(now);
+    drawTiles(); drawBorders();   /* v98.1295 · borders (Canon §M) */ drawLandmarks(now); drawTrail(); drawMarks(now); drawHover(); drawFollower(now); drawToken(now); drawTalk(now);
     drawFog(now); drawBeacon(now);
     drawSky(); drawCompass();
   }
