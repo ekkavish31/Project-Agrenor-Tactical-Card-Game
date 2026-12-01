@@ -36,7 +36,7 @@
   }
   function foe(ctx = {}, pick) {
     const war = ctx.war || 0, inEnemy = ctx.realm === 'frostmere' && war >= 1, atFront = ctx.front != null && ctx.front < 60 && war >= 2;
-    if ((inEnemy || atFront) && (ctx.roll ?? Math.random()) < (inEnemy ? .6 : .35)) return 'soldier';
+    if ((inEnemy || atFront) && (ctx.roll ?? Math.random()) < (inEnemy ? .6 : .35)) return 'nulethSoldier';   /* v98.1317 · the north's patrol, not ทาลชอร์'s royal soldier */
     return pick;
   }
   root.RealmRules = { NAME, TOLL, crossing, danger, foe };
