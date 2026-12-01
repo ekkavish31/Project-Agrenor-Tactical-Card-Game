@@ -49,6 +49,8 @@
       if (touch.size === 1) { const z = [...touch][0]; for (const t of comp) out.set(t, z) }
     }
     for (const t of out.keys()) { if (!inBand(t) || !barrier(t)) continue; const v = {}; for (const n of nb(t)) if (!barrier(n)) v[out.get(n)] = (v[out.get(n)] || 0) + 1; const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0]; if (top) out.set(t, top[0] === 'null' ? null : top[0]) }
+    /* a small realm (a city-state) is its zone and no more: it never grows into its neighbours' land */
+    for (const [t, z] of out) if (z && (inner[z] || 0) < 12 * g.k * g.k && poly.get(t) !== z) out.set(t, poly.get(t));
     const map = new Map(); for (const [t, z] of out) map.set(key(t.c, t.r), z);
     memo = { tag, world, map }; return map;
   }
