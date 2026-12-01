@@ -717,7 +717,9 @@
     const CSx = topCutscene(); let told = false;
     if (CSx) { try { CSx.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; const sc = storyScene(e.icon + ' ' + e.title, [{ who: null, text: e.text }], { town: id, event: e.id }); sc.card = { kicker: e.cast || '', title: e.title }; await CSx.play(sc); told = true } catch (x) { told = false } }
     const lab = (c, i) => c.label + (C.hint(g, S, e, i) ? ' · ' + C.hint(g, S, e, i) : '') + (C.why(g, S, e, i) ? ' (' + C.why(g, S, e, i) + ')' : '') + (backs(i).length ? ' · 💬 ' + backs(i).join(', ') : '');
-    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
+    const art = e.localeArt;
+    const illustration = art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}" style="display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%;border-radius:8px;margin-bottom:12px">` : '';
+    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${illustration}${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
       [...e.choices.map((c, i) => ({ label: lab(c, i), value: i, disabled: !!C.why(g, S, e, i) })), { label: 'ยังไม่ตัดสินใจ', value: -1, ghost: true }]);
     if (v == null || v < 0) return;
     const b = C.begin(g, S, e, v, { passTime });
@@ -737,7 +739,7 @@
   }
 
   window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene;   /* ใช้ทดสอบ/ดีบัก */
-  /* v98.1279 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
+  /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   function walkTown(id, opts) {
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
@@ -752,7 +754,7 @@
     ev('town:visit', { town: id, townName: poi.name }); log('ถึง ' + poi.name); S.townVisits = (S.townVisits || 0) + 1; try { const g0 = WS.game(); if (g0 && window.MainStory?.atLeast(g0, 'signs')) window.MainStory.set(g0, 'seen_' + id, true) } catch (e) { }   /* v98.1255 · the bestiary (js/village-ui.js) lists the blight levels of the towns you have actually reached (TODO §47 R5) */   /* v97.55 · T7 duty counter */
     if (window.TownEvents) for (const m of TownEvents.arrive(S, id)) { log(m); toast(m) }
     try { const gA = WS.game(); for (const m of window.StoryCast?.arrive(gA, id) || []) { log(m); toast(m) } const prevS = window.MainStory?.stage(gA)?.id; window.MainStory?.check(gA); window.MilestoneScenes?.after(gA, prevS) } catch (e) { }   /* v98.487 · หมุดเรื่องที่เกมรู้เอง (ด่านระดับ + สิ่งที่ผู้เล่นทำ) */
-    let walking = false;   /* v98.1279 · TODO §48.5: the player chose to walk this town (js/town-walk-maps.js) — after each choice the walk map opens again */
+    let walking = false;   /* v98.1283 · TODO §48.5: the player chose to walk this town (js/town-walk-maps.js) — after each choice the walk map opens again */
     await crossroadsAt(id);   /* v98.486 · ทางแยกของเนื้อเรื่องหลัก (js/crossroads.js) */   /* v97.68 · T8 events: the toll is paid at the gate */
     for (;;) {
       const folk = townsfolk(id), per = window.WorldState?.period(S.hour) || 'day';

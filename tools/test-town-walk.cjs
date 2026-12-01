@@ -1,4 +1,4 @@
-/* v98.1279 · node tools/test-town-walk.cjs — walkable towns (TODO §48.5 · js/town-walk-maps.js): only the story towns · maps are valid · every town-menu option finds a station */
+/* v98.1283 · node tools/test-town-walk.cjs — walkable towns (TODO §48.5 · js/town-walk-maps.js): only the story towns · maps are valid · every town-menu option finds a station */
 const fs = require('fs'), path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
 const T = require(J('town-walk-maps.js')); require(J('placeable-art.js')); const SC = require(J('story-cast.js')); const TS0 = fs.readFileSync(J('town-services.js'), 'utf8');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };
