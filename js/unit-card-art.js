@@ -37,13 +37,13 @@ window.UNIT_CARD_ART={
       "assets/allies/kier.webp"
     ],
     "ctCrop": [
-      0.66,
-      0.27,
+      0.5,
+      0.28,
       0.5
     ],
     "ctSize": [
-      1200,
-      900
+      1120,
+      800
     ]
   },
   "u-bram": {

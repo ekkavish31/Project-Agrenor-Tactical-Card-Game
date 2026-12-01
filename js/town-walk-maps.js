@@ -2,7 +2,7 @@
    Every other town stays a menu.
    • Each map is a sub-map of the 2.5D place engine (village-place.html · kind 'town') with the key m-<town>-square (the same key js/place-catalog.js gives
      "ลานกลางเมือง", so the creator can re-arrange it in the sub-map editor; an edited copy in place-maps-v1 wins over these defaults).
-   • TEMPORARY: built only from pictures that already exist (no new art · 48.5c asks the creator before any picture is generated).
+     • v98.1311 · The mine portal and Mirnul gate have dedicated sprites; other stations still use temporary art.
      v98.1285 · creator 1 Dec: NO Fernvale buildings here (inn/shop/temple/guild … are Fernvale's own) — only plain houses stand in for every building until real art.
    • Stations hold ANCHORS (at:*), not actions. The world map sends the town's live options (the same list as the town menu) and each option joins the
      station whose anchor it names (anchor() below) — so every rule stays in js/world-map.js / js/town-services.js / js/story-cast.js.
@@ -20,7 +20,7 @@
     [key('deepcairn')]: { name: 'หมู่บ้านดีปแคร์น', sub: 'หมู่บ้านเหมืองบนเชิงเขาเหนือ · ปากเหมืองอยู่ท้ายหมู่บ้าน', kind: 'town', town: 'deepcairn', temp: true,
       floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
-        ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/tactics/ruins-stone-arch-v01.webp', 430),
+        ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/village-town/buildings/deepcairn-mine-portal.png', 430),
         ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-8.webp', 520, 'f1'),
         ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'img:assets/village-town/buildings/npc-house-5.webp', 440, 'm1'),
         ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
@@ -36,7 +36,7 @@
     [key('northgate')]: { name: 'ด่านเมียร์นูล', sub: 'ด่านบนช่องเขาเหนือ · ทหาร ผู้แสวงบุญ และค่ายผู้อพยพอยู่ในกำแพงเดียวกัน', kind: 'town', town: 'northgate', temp: true,
       floor: { w: 12, d: 11, tex: 'paving', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
-        ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-stone', 540),
+        ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'img:assets/village-town/buildings/mirnul-gatehouse.png', 470),
         ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/tactics/props/crates.webp', 300, 'm2'),
         ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-1.webp', 500, 'f2'),
