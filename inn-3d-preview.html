@@ -1,0 +1,36 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>โรงแรม 3D (WebGL · จากภาพในเกม)</title>
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(#3c4a3a,#141a16);color:#f1e2bd;font:14px system-ui;height:100vh;display:flex;flex-direction:column}#c{flex:1;width:100%;display:block;cursor:grab}#c:active{cursor:grabbing}nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#0008}button{background:#3b2f1d;color:#f9deb2;border:1px solid #8a7040;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}label{display:flex;gap:6px;align-items:center}small{color:#b6a47c}</style>
+<nav><b>โรงแรม 3D</b><button id="home">มุมภาพเดิม</button><label><input type="checkbox" id="spin"> หมุนเอง</label><label>มุม <input id="ang" type="range" min="-180" max="180" value="0"></label><label><input type="checkbox" id="wire"> โครงตัวอาคาร</label><small>ลากเพื่อหมุน · ล้อเมาส์ซูม · สร้างจาก assets/village-town/inn.webp ด้วย projection mapping (tools/gen-inn-3d.py)</small></nav>
+<canvas id="c"></canvas>
+<script src="js/inn-3d-data.js"></script>
+<script>
+(function(){
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true,alpha:true});
+if(!gl){document.body.insertAdjacentHTML('beforeend','<p style="padding:20px">WebGL ใช้ไม่ได้บนเครื่องนี้</p>');return}
+const VS=`attribute vec3 p;attribute vec2 uv;attribute float sh;uniform float cs,sn,zoom,asp;uniform vec2 cen;uniform vec2 pan;varying vec2 vuv;varying float vsh;
+void main(){vec3 q=p;float x=q.x-cen.x,z=q.z-cen.y;float X=x*cs-z*sn,Z=x*sn+z*cs;   // turntable about the centre
+ vec2 s=vec2(X+Z,.375*X-.56*Z-q.y);                                                  // the painting's own camera
+ float d=(-X-.935*q.y+Z)/3000.;
+ gl_Position=vec4((s.x*zoom+pan.x)/asp,-(s.y*zoom)+pan.y,d,1.);vuv=uv;vsh=sh;}`;
+const FS=`precision mediump float;uniform sampler2D tex;uniform float wire;varying vec2 vuv;varying float vsh;
+void main(){vec4 c=texture2D(tex,vuv);if(c.a<.35){if(wire>.5){gl_FragColor=vec4(.35,.3,.22,1.);return;}discard;}gl_FragColor=vec4(c.rgb*vsh,1.);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const D=new Float32Array(InnModel.tris),buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,D,gl.STATIC_DRAW);
+const at=(n,k,o)=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,24,o)};at('p',3,0);at('uv',2,12);at('sh',1,20);
+const U=n=>gl.getUniformLocation(pr,n);
+const tex=gl.createTexture(),img=new Image();img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);ready=true};img.src=InnModel.img;
+let ready=false,ang=0,zoom=1,spin=false,drag=null;
+const $=id=>document.getElementById(id);
+$('home').onclick=()=>{ang=0;$('ang').value=0};$('spin').onchange=e=>spin=e.target.checked;$('ang').oninput=e=>ang=+e.target.value;
+cv.onpointerdown=e=>{drag={x:e.clientX,a:ang};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){ang=drag.a+(e.clientX-drag.x)*.4;ang=((ang+540)%360)-180;$('ang').value=ang}};cv.onpointerup=()=>drag=null;
+cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)))};
+window.innView=(a,z)=>{ang=a;if(z)zoom=z};
+let last=0;function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(spin&&!drag){ang+=dt*20;if(ang>180)ang-=360;$('ang').value=ang}
+ const w=cv.clientWidth*devicePixelRatio,h=cv.clientHeight*devicePixelRatio;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ if(ready){const r=ang*Math.PI/180,k=1.75/1100*zoom;gl.uniform1f(U('cs'),Math.cos(r));gl.uniform1f(U('sn'),Math.sin(r));gl.uniform1f(U('zoom'),k);gl.uniform1f(U('asp'),w/h);gl.uniform2f(U('cen'),InnModel.center[0],InnModel.center[2]);
+  gl.uniform2f(U('pan'),0,-.25);gl.uniform1f(U('wire'),$('wire').checked?1:0);gl.drawArrays(gl.TRIANGLES,0,D.length/6)}
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+})();
+</script></html>
