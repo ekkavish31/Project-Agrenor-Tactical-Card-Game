@@ -17,7 +17,7 @@
     smash:  { path: 'arc',  windMs: 260, strikeMs: 130, hold: 260, lunge: 12, lean: .22, squash: .08, bulge: .24, overshoot: .05, smear: 3, trail: 'arc',  roll: 2.2, shake: 12, sfx: 'swing' },
     jab:    { path: 'line', windMs: 100, strikeMs: 55,  hold: 100, lunge: 22, lean: .04, squash: .05, bulge: 0,   overshoot: .04, smear: 2, trail: 'line', roll: .2,  shake: 3,  sfx: 'knife', pull: .08 }
   };
-  const KIND_OF = { sword: 'slash', rapier: 'thrust', spear: 'thrust', knife: 'jab', oldKnife: 'jab', axe: 'smash', hammer: 'smash', staff: 'smash', tome: 'slash', bow: 'thrust' };
+  const KIND_OF = { sword: 'slash', rapier: 'thrust', spear: 'thrust', knife: 'jab', oldKnife: 'jab', axe: 'smash', hammer: 'smash', staff: 'smash', tome: 'slash', bow: 'thrust', log: 'smash' };   /* v98.1283 · the fir log is a hammer (see WeaponAnchors.cat) */
   const kindOf = wk => KIND_OF[wk] || 'slash';
   let cache = null, raw = null;
   const user = () => { let r = null; try { r = localStorage.getItem(KEY) } catch (e) { } if (r !== raw || !cache) { raw = r; try { cache = JSON.parse(r || '{}') || {} } catch (e) { cache = {} } } return cache };
