@@ -4,7 +4,7 @@
 <meta charset="utf-8"><link rel="icon" type="image/webp" href="assets/favicon.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Battleground Editor</title>
-<link rel="stylesheet" href="css/thai-font.css?v=1"><script src="js/editor-store.js?v=v98.1214"></script><script src="js/key-layout.js?v=1"></script><style>
+<link rel="stylesheet" href="css/thai-font.css?v=1"><script src="js/editor-store.js?v=v98.1292"></script><script src="js/key-layout.js?v=1"></script><style>
 :root{--panel:#1b302af7;--line:#4d6656;--edge:#b9c48f;--text:#f3ead0;--muted:#c9d2b8;--gold:#e5c06b;--accent:#c9893a}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#14201b;color:var(--text);font:13px/1.45 AgThai,system-ui,"Noto Sans Thai",sans-serif}
 button,select,input{font:inherit;color:var(--text);background:#233a2e;border:1px solid #7f9170;border-radius:8px;padding:5px 9px}button{cursor:pointer}button:hover{border-color:var(--gold)}button.on{background:var(--gold);color:#1b302a;border-color:var(--gold)}
@@ -278,7 +278,7 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
  $('realDice').onclick=()=>{$('realSeed').value=Math.floor(Math.random()*9e5)+1e5;load()};
  
 })();
-/* v98.1291 · 🧪 ทดลองเล่น: the real battle scene with ?sandbox=1 (js/town-battle.js → window.__SANDBOX) — spawn monsters / allies / weapons / cards freely, god mode, skip / rewind turn, reset. Separate from the real save. */
+/* v98.1292 · 🧪 ทดลองเล่น: the real battle scene with ?sandbox=1 (js/town-battle.js → window.__SANDBOX) — spawn monsters / allies / weapons / cards freely, god mode, skip / rewind turn, reset. Separate from the real save. */
 (function(){
  let frame=$('realFrame'),god=false,api=null;const msg=t=>$('sbMsg').textContent=t;
  const WEAPONS={sword:'ดาบ',knife:'มีด',axe:'ขวาน',hammer:'ค้อน',spear:'หอก',rapier:'เรเพียร์',staff:'คทา',bow:'ธนู',tome:'ตำรา',unarmed:'มือเปล่า'};
