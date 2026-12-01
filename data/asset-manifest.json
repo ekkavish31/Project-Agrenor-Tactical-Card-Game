@@ -118438,7 +118438,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118477,7 +118477,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118516,7 +118516,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118555,7 +118555,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118594,7 +118594,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118633,7 +118633,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118672,7 +118672,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118711,7 +118711,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118750,7 +118750,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118789,7 +118789,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118828,7 +118828,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118867,7 +118867,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118906,7 +118906,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118945,7 +118945,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -118984,7 +118984,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -119023,7 +119023,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -119062,7 +119062,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -119101,7 +119101,7 @@
     1024
    ],
    "transparent": true,
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "artRevision": "v98.515",
    "pivot": [
     0.5,
@@ -119132,7 +119132,7 @@
    "file": "assets/enemies/murk.webp",
    "status": "final",
    "category": "enemies",
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "size": [
     512,
     512
@@ -119144,7 +119144,7 @@
    "file": "assets/enemies/murk-back.webp",
    "status": "final",
    "category": "enemies",
-   "subject": "สัตว์รอยหมอง ด้านหลัง",
+   "subject": "สัตว์ทมิฬ ด้านหลัง",
    "size": [
     512,
     512
@@ -119156,7 +119156,7 @@
    "file": "assets/cards/portraits/en-murk.webp",
    "status": "final",
    "category": "unit-card-art",
-   "subject": "สัตว์รอยหมอง",
+   "subject": "สัตว์ทมิฬ",
    "size": [
     512,
     512

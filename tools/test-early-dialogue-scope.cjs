@@ -6,7 +6,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert'), { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
-const NAMES = /Glae|Paelas|Aeth|Veshra|Zern|Wyridean|Vaelari|Nul'Duum|Xyriel|ไซรีเอล|\bVQ\b|รอยหมอง|ก้อนหิว|กากวิญญาณ|ผู้เฝ้าแสง|นักล่าเงา|Frostmere|ฟรอสต์เมียร์|นิกายรอรุ่งอรุณ|เซอร์เรียน|Corvin|คอร์วิน/;
+const NAMES = /Glae|Paelas|Aeth|Veshra|Zern|Wyridean|Vaelari|Nul'Duum|Xyriel|ไซรีเอล|\bVQ\b|รอยทมิฬ|ก้อนหิว|กากวิญญาณ|ผู้เฝ้าแสง|นักล่าเงา|Frostmere|ฟรอสต์เมียร์|นิกายรอรุ่งอรุณ|เซอร์เรียน|Corvin|คอร์วิน/;
 const PLATE = /จานหิน|แผ่นหิน|หินที่มีเส้นแสง/;
 const EXEMPT = new Set(['SCENES[41].lines[2][1]']);   /* Lin's half-remembered chant "Glae… Glaela…" — a fragment, not explained; owner to decide */
 (async () => {
