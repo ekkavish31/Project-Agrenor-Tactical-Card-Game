@@ -26,6 +26,7 @@
     departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'square'
   };
   const EVENTS = {
+    firstRumor: 'inn', brookHarvest: 'wheat-field', brookBees: 'wheat-field', nirtalToll: 'haven', noluthCaravan: 'road', urathalGrain: 'granary', mirnulPapers: 'northgate', texiaLetter: 'inn',   /* v98.1318 */
     knightWatch: 'deep-mine', prisonerLedger: 'holding-room',   /* v98.1316 · the night watch at the mine mouth · the prisoners' list in a guard room */
     fugitive: 'market-alley', callup: null, firstSick: 'teahouse-yard', mayaBroker: 'market-alley', corvinInvite: 'royal-office',
     convoy: 'northgate', moonRite: 'moon-shrine', scent: 'forest-camp', armor: null, sickRefugee: 'refugee-camp',

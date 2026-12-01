@@ -132,6 +132,11 @@
   const placeName = o => o.name ? (o.kind === 'fort' ? 'ป้อม' : o.kind === 'capital' ? 'นคร' : 'ท่าเรือ') + o.name : (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[o.realm] || o.realm);   /* v98.1310 · Canon N1 names */
   /* v98.1308 · step 4 · the rules of the borders (js/realm-rules.js) need: the war stage, and a hex's realm / frontier / town / war-line distances */
   function warNow() { try { const g0 = WS.game(); if (!window.MainStory || window.MainStory.flag(g0, 'ending')) return 0; return window.MainStory.stage(g0)?.war || 0 } catch (e) { return 0 } }
+  /* v98.1318 · สัตว์ทมิฬ: how strong the infection is on this hex (0–3) — the story's level (MainStory stage inf) minus one per ~150 km from Deepcairn
+     (the same gradient as MainStory.DIST · Canon A5: dense near the mine) — and a beast here may be its infected form */
+  function infAt(t) { try { const g0 = WS.game(), M = window.MainStory; if (!M) return 0; const dc = (world.towns || []).find(x => x.id === 'deepcairn'); if (!dc) return 0; const km = G.dist(dc, t) * (G.KM || 12); return Math.max(0, Math.min(3, (M.stage(g0)?.inf || 0) - Math.floor(km / 150))) } catch (e) { return 0 } }
+  const BLIGHT = { wolf: 'blightWolf', frostWolf: 'blightWolf', bat: 'blightBat', rockApe: 'blightApe' };
+  function blightFoe(t, foe) { const lv = infAt(t); if (!lv) return foe; if (BLIGHT[foe] && Math.random() < .25 * lv) return BLIGHT[foe]; if (/grass|forest/.test(t.biome) && Math.random() < .06 * lv) return 'blightBeetle'; return foe }
   function realmCtx(t) {
     if (!realmMap || !t) return {}; const k = K(t.c, t.r), z = realmMap.has(k) ? realmMap.get(k) : undefined, km = G.KM || 12;
     const homes = [...(world.towns || []), world.home, ...placeList.filter(o => o.kind !== 'fort')].filter(o => o && realmMap.get(K(o.c, o.r)) === z);
@@ -987,7 +992,7 @@
     S.calm = Math.max(0, (S.calm || 0) - 1);
     const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Nuleth at war */
     const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
-    if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t), dang, { ambush: true }) }
+    if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(blightFoe(t, window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t)), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
     chatter('walk', .35);
     return false;

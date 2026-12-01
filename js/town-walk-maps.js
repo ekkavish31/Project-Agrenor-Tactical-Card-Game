@@ -96,7 +96,7 @@
   };
   /* v98.1284 · TODO §48.5d: who stands where — a person (story cast id, companion id, or a local's Thai name from js/settlements.js LOCALS) waits at the station of their work */
   const PERSON = { corvin: 'at:hall', helga: 'at:faith', darren: 'at:mine', mierris: 'at:fire', lorrik: 'at:gate', ingrid: 'at:camp', torben: 'at:camp', luna: 'at:inn', hugo: 'at:inn', finn: 'at:inn',
-    'โบดิล': 'at:mine', 'เทลมา': 'at:shop', 'อาจารย์ซีลัส': 'at:tower', 'ท่านหญิงโอเดตต์': 'at:museum', 'จ่าฮาโรลด์': 'at:gate', 'เรนัลด์': 'at:hall', 'ไอวี': 'at:lodge' };
+    'โบดิล': 'at:mine', 'เทลมา': 'at:shop', 'อาจารย์ซีลัส': 'at:tower', 'ท่านหญิงโอเดตต์': 'at:museum', 'จ่าฮาโรลด์': 'at:gate', 'เรนัลด์': 'at:hall', 'ไอวี': 'at:lodge', 'ผู้กองโรว์แลนด์': 'at:wall', 'โทบี': 'at:camp' };
   const has = t => TOWNS.includes(t);
   /* the map the player will see: the creator's edited copy (place-maps-v1) first, else the default here */
   function mapOf(t) { try { const all = JSON.parse(root.localStorage?.getItem('place-maps-v1') || '{}') || {}; if (all[key(t)]?.stations?.length) return all[key(t)] } catch (e) { } return MAPS[key(t)] || null }

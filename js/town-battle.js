@@ -59,6 +59,11 @@
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
     soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'soldier', shove: true, el: 'earth' },
     nulethSoldier: { name: 'ทหารลาดตระเวนนูเลท', hp: 34, iq: 2, move: 4, atk: 9, scale: 1, fx: 'sword', img: 'soldier', artAs: 'soldier', tint: { hue: 185, light: .9, sat: .55 }, shove: true, standIn: true, el: 'water' },   /* v98.1317 · the enemy patrols inside Nuleth / at the war line were drawn as ทาลชอร์'s own royal soldiers — a cold-tinted stand-in until it has its own picture */
+    /* v98.1318 · สัตว์ทมิฬ (Canon: beasts touched by รอยทมิฬ — smoke-dark eyes, hungrier, not evil): infected forms of beasts the land already has.
+       Stand-ins: the beast's own picture tinted dusky violet until each has its own art. More of them where the infection is strong (js/world-map.js blightFoe). */
+    blightWolf: { name: 'หมาป่าทมิฬ', hp: 30, iq: 1, move: 4, atk: 9, scale: .92, fx: 'knife', img: 'wolf', artAs: 'wolf', tint: { hue: 265, light: .62, sat: .55 }, standIn: true, el: 'dark' },
+    blightBat: { name: 'ค้างคาวทมิฬ', hp: 24, iq: 1, move: 5, atk: 8, scale: .82, fx: 'knife', img: 'bat', artAs: 'bat', fly: true, tint: { hue: 270, light: .6, sat: .6 }, standIn: true, el: 'dark' },
+    blightApe: { name: 'ลิงทมิฬ', hp: 36, iq: 1, move: 3, atk: 9, scale: .97, fx: 'blunt', img: 'rockApe', artAs: 'rockApe', range: 4, shove: true, tint: { hue: 262, light: .62, sat: .5 }, standIn: true, el: 'dark' },
     blightBeetle: { name: 'ด้วงทมิฬ', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'blightBeetle', el: 'dark' },
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'sporeCap', range: 2, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'webSpinner', range: 3, el: 'nature' },
