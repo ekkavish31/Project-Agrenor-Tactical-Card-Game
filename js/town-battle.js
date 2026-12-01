@@ -343,7 +343,15 @@
     const fs = fillOf(stat, 0, 0, stat.naturalWidth, stat.naturalHeight), fa = fillOf(af0.image, af0.sx, af0.sy, af0.sw, af0.sh), k = fs > .1 && fa > .1 ? Math.max(.5, Math.min(1.6, fs / fa)) : 1;
     fillCache.set(kind, k); return k;
   }
-  const recMute = {};   /* v98.1241 · kind → game time until which its WebGL recording is playing (the catalog element sound stays quiet) */
+  const recMute = {};
+  /* v98.1262 · STATUS SOUNDS: a sting when a status takes hold (assets/audio/sfx/vfx/s-<kind>.mp3) and a short tick when burn / poison bite (t-<kind>.mp3) · tools/synth-vfx-sounds.py */
+  const stSeen = new WeakMap(), stLast = {};
+  function stSound(u) {
+    const ks = Object.keys(u.sts || {}); if (u.stun) ks.push('freeze'); if (u.slowed) ks.push('shock');
+    const prev = stSeen.get(u); stSeen.set(u, new Set(ks)); if (!prev) return;
+    const tn = performance.now();
+    for (const k of ks) if (!prev.has(k) && !(tn - (stLast[k] || 0) < 350)) { stLast[k] = tn; window.Sfx?.recording?.('assets/audio/sfx/vfx/s-' + k + '.mp3', SPD(), .9) }
+  }   /* v98.1241 · kind → game time until which its WebGL recording is playing (the catalog element sound stays quiet) */
   function hitSound(fx, o = {}) { if (!((recMute[fx] || 0) > now())) sfx(SFXK[fx] || 'sword', o.big ? .85 : .6); if (o.crit || o.kill) { sfx('critical', .8); sfx('hammer', .55) } else if (o.big) sfx('hammer', .35) }
   function shake(px, ms) { if (!CINE || window.BattlePolish?.shake === false) return; kick.shake = Math.max(kick.shake, px); kick.shakeT = performance.now(); kick.shakeDur = ms }
   function roll(deg) { if (CINE) kick.roll += deg }
@@ -1198,7 +1206,7 @@
       if (s.type === 'move') await walkAnim(s.unit, s.path);
       else if (s.type === 'attack') await unitAttack(s.unit, s.target, s);
       else if (s.type === 'stun') { floatText(s.unit, 'FROZEN — SKIP', '#bfe8ff', true); await wait(420) }
-      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0 } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a'); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
+      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0 } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a'); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
       else if (s.type === 'evolve') await playEvolve(s)
       else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,210,90', r: UNIT * 1.5, t0: now(), dur: 1100 }); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await wait(700) }
@@ -1530,6 +1538,7 @@
     const tm = !o.duration && (from && from !== to || kind === 'heal') && window.VfxKit?.timingOf?.(kind);   /* heal: also when the healer heals himself */
     if (tm) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + tm.life }   /* a look with its own timeline plays for tm.life; the fight waits only until the contact (tm.hit) */
     const dur = o.duration || (tm ? tm.life : kind === 'heal' || kind === 'shield' ? 900 : 650), hitMs = tm ? tm.hit : dur;
+    if (!tm && !o.duration) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + dur + 250 }   /* v98.1262 · the ordinary attacks: the weapon's own recording, its strike on the same ms as the picture */
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
     effects.push({ kind, tier: o.tier, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, start: now(), duration: dur });
@@ -2189,7 +2198,7 @@
       const u = it.unit, o = kbOff(u, t); g.save(); g.translate(o.x, o.y);
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
-      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o);
+      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
     smokeDraw(g, t);
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
