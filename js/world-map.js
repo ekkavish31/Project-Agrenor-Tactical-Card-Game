@@ -601,7 +601,23 @@
   /* ---------- v98.486 · ทางแยก ⑂ / อีเวนต์คาบเกี่ยว: สถานการณ์ในเมือง + ทางเลือกที่มีราคา (js/crossroads.js · docs/PROPOSAL-CROSSROADS-TH.md) ---------- */
   const faceBox = (who, w = 84, h = 96, mood = 'neutral') => { const f = who && window.StoryCast?.face(who, mood); return f ? `<span style="float:left;width:${w}px;height:${h}px;margin:0 12px 6px 0;background:url('${f.src}') ${f.pos}/${f.size} no-repeat #1a2b26;border:2px solid #d8b46a;border-radius:6px"></span>` : '' };
   /* v98.487 · ฉากจบ (js/endings.js · N5): ลงชั้นล่างที่ดีปแคร์นเมื่อถึงหมุดไคลแมกซ์ — ตัดสินใจ 2 ครั้ง อ่านแนวโน้มจากทางแยกที่ผ่านมา */
-  async function pageSeq(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
+  /* v98.1270 · TODO §48.1: the story beats of the mid/late game play in the SAME cutscene player as the prologue (typed text · faces · voices · backdrop · log/auto/skip)
+     when the game page hosts it (window.top.Cutscene); a stand-alone world map falls back to the old modal pages. Choices stay modals. */
+  const WHO_CS = { mage: 'serrien', third: 'corvin', hero: 'B', sib: 'S' };
+  function storyScene(title, pages, ctx) {
+    const shot = window.DialogueBackdrops?.resolve(ctx || {}), lines = pages.map((p, i) => { const w = p.who ? (WHO_CS[p.who] || p.who) : null; const emo = p.face || p.mood || p.emo; return { who: w, text: p.text, ...(emo ? { face: emo } : {}) } });
+    return { bg: shot ? shot.src : null, card: title ? { kicker: '', title: String(title).replace(/^[^ก-๛A-Za-z]+/, '') } : null, lines };
+  }
+  window.__wmStoryScene = storyScene;
+  const topCutscene = () => { try { const t = window.top; return t && t !== window && t.Cutscene && t.Cutscene.play ? t.Cutscene : null } catch (e) { return null } };
+  async function pageSeq(title, pages) {
+    const CS = topCutscene();
+    if (CS && pages && pages.length) {
+      try { CS.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; const here = tile(S.pos.c, S.pos.r); await CS.play(storyScene(title, pages, dialogueContext || { town: here?.poi?.id, biome: here?.biome })); return } catch (e) { /* fall through to the modal pages */ }
+    }
+    return pageSeq0(title, pages);
+  }
+  async function pageSeq0(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
   /* v98.1242 · จุดตัดสินใจเรื่องปลอกคอช่วงกลางเกม (หมุด release · js/endings.js) — ปลดได้ครั้งเดียว · "ยังก่อน" ไม่มีโทษ */
   async function collarScene() {
     return atDialogue({}, async () => {

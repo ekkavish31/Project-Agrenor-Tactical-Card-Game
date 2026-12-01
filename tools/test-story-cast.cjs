@@ -73,4 +73,6 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   ok(!SC.services(early, 'northgate').some(s => s.key === 'st:front'), 'no front view before war phase 4'); ok(SC.services(g, 'northgate').some(s => s.key === 'st:front') && !SC.services(g, 'fernvale').some(s => s.key === 'st:front'), 'front view only at Northgate from phase 4');
   for (let i = 1; i <= 3; i++) SC.run(g, 'northgate', 'st:front', {}, {}); ok(M.flag(g, 'frontStep') === 3 && T.has(g, 'site.front') && !SC.services(g, 'northgate').some(s => s.key === 'st:front'), 'three steps, chronicle, then done');
   ok(!/ก้อนหิว|กากวิญญาณ|Xyriel|เซอร์เรียน/.test(['🏔'].concat(SC.run(game(), 'northgate', 'st:front', {}, {}).lines).join('')), 'step text names nothing early'); }
+// v98.1270 · ลูน่าในทีมเพิ่มบทเทียบลาย (ไม่บังคับ)
+{ const g = game(); M.advanceTo(g, 'wake', { silent: true }); const r = SC.run(g, 'lakenhold', 'st:circuit', { party: [{ key: 'luna' }] }, {}); ok(r.lines.some(l => /ลูน่า/.test(l)), 'Luna in the team adds her comparison'); const g2 = game(); M.advanceTo(g2, 'wake', { silent: true }); ok(!SC.run(g2, 'lakenhold', 'st:circuit', { party: [] }, {}).lines.some(l => /ลูน่า/.test(l)), 'without her the lesson still runs'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
