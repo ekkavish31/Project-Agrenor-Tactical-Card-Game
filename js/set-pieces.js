@@ -234,6 +234,10 @@
     }
   };
   const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet };
+  /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
+  for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
+  /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
+  try { if (/[?&]labscene=1/.test(root.location?.search || '')) { const o = JSON.parse(root.sessionStorage.getItem('agrenor-lab-scene') || 'null'); if (o && Array.isArray(o.map)) SCENES.__lab = o } } catch (e) { }
 
   /* ---------- ข้อมูลช่อง ---------- */
   function cell(sc, u, v) {
