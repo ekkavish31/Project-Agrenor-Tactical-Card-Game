@@ -208,8 +208,9 @@ const AREA_BIOME={training:'grass',forest:'forest',mine:'hills',swamp:'swamp',co
 let dioReady=false,dioCache=null,dioKey='';
 try{window.FieldDiorama&&FieldDiorama.ready().then(()=>{dioReady=true;draw()})}catch(e){}
 function dioBiome(c){const n={};for(const q of c.cells)n[q.k]=(n[q.k]||0)+1;const t=c.cells.length||1,f=k=>(n[k]||0)/t;if(f('snow')+f('ice')>.35)return'snow';if(f('sand')>.35)return'sand';if(f('mud')+f('shallow')+f('water')>.4)return'swamp';return AREA_BIOME[(c.areas||[])[0]]||'grass'}
-function dioMap(c){const w=c.w,h=c.h,n=w*h,m={w,h,origin:{u:0,v:0},levels:new Array(n).fill(0),ramp:new Array(n).fill(0),stair:new Array(n).fill(0),flat:new Array(n).fill(0),water:new Array(n).fill(0),mat:new Array(n).fill(0)};
- for(let i=0;i<n;i++){const q=c.cells[i];m.levels[i]=Math.round(q.h*2);if(q.k==='water'||q.k==='shallow')m.water[i]=1;else if(q.k==='path'||q.k==='mud'||q.k==='rubble'||q.k==='sand')m.flat[i]=1;else if(q.k==='stone')m.mat[i]=3}return m}
+const GROUNDTEX={path:'dirt',mud:'mud',sand:'sand',snow:'snow',ice:'snowd',rubble:'cobble'};
+function dioMap(c){const w=c.w,h=c.h,n=w*h,m={w,h,origin:{u:0,v:0},levels:new Array(n).fill(0),ramp:new Array(n).fill(0),stair:new Array(n).fill(0),flat:new Array(n).fill(0),water:new Array(n).fill(0),mat:new Array(n).fill(0),ground:new Array(n).fill(null)};
+ for(let i=0;i<n;i++){const q=c.cells[i];m.levels[i]=Math.round(q.h*2);if(q.k==='water'||q.k==='shallow')m.water[i]=1;else if(q.k==='path'||q.k==='mud'||q.k==='rubble'||q.k==='sand')m.flat[i]=1;else if(q.k==='stone')m.mat[i]=3;m.ground[i]=GROUNDTEX[q.k]||null}return m}
 function dioView(c){if(!dioReady||!window.FieldDiorama)return null;const key=JSON.stringify([c.w,c.h,view,c.cells.map(q=>q.h+q.k)]);if(dioCache&&dioKey===key)return dioCache;
  let m=dioMap(c);if(view)m=FieldDiorama.rotate(m,view);const HWd=28,HHd=14,PXd=9,OXd=2240,OYd=1232,maxz=Math.max(0,...m.levels)*PXd,pad=40;
  const ox=m.h*HWd+pad,oy=maxz+pad+20,cw=(m.w+m.h)*HWd+pad*2,chh=oy+(m.w+m.h)*HHd+pad+80,cvn=document.createElement('canvas');cvn.width=cw;cvn.height=chh;const q=cvn.getContext('2d');
@@ -310,7 +311,8 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
   const free=()=>{for(let y=c.h-1;y>=0;y--)for(let x=0;x<c.w;x++)if(okc(x,y)&&!sp.some(s=>s.x===x&&s.y===y))return{x,y};return{x:0,y:0}};
   const hero=al[0]||free(),allies=al.slice(1,4).map(a=>({u:U(a.x),v:V(a.y)}));
   const foes=en.length?en:[(()=>{let b={x:Math.floor(c.w/2),y:0};for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(okc(x,y)&&Math.hypot(x-hero.x,y-hero.y)>Math.hypot(b.x-hero.x,b.y-hero.y))b={x,y};return b})()];
-  return{id:'__lab',name:c.name,R,biome:dioBiome(c),poi:null,noFlee:true,obj:{},map:map.map(r=>r.join('')),hero:{u:U(hero.x),v:V(hero.y)},allies,enemies:foes.map((e,i)=>({id:'dm'+i,kind:'dummy',u:U(e.x),v:V(e.y),hp:30,name:'หุ่นฟาง',ct:24+i})),hints:[],talk:{}}}
+  const ground=Array(n*n).fill(null),water=Array(n*n).fill(0);for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const q=c.cells[y*c.w+x],i=(oy+y)*n+ox+x;ground[i]=GROUNDTEX[q.k]||(q.k==='shallow'?'mud':null);if(q.k==='water')water[i]=1}
+  return{id:'__lab',name:c.name,R,biome:dioBiome(c),poi:null,noFlee:true,obj:{},ground,water,map:map.map(r=>r.join('')),hero:{u:U(hero.x),v:V(hero.y)},allies,enemies:foes.map((e,i)=>({id:'dm'+i,kind:'dummy',u:U(e.x),v:V(e.y),hp:30,name:'หุ่นฟาง',ct:24+i})),hints:[],talk:{}}}
  function url(){const g=id=>$(id).value,seed=+g('realSeed')||1,party='&party='+encodeURIComponent('sib:50:50:charge:1'),c=C();
   if(g('sbField')==='lab'&&c){try{sessionStorage.setItem('agrenor-lab-scene',JSON.stringify(labScene(c)));return 'battle-field.html?battle=1&embed=1&sandbox=1&dbg=1&warm=1&cine=0&night=0&noflee=1&labscene=1&scene=__lab'+party}catch(e){console.warn('lab scene',e)}}
   return 'battle-field.html?battle=1&embed=1&sandbox=1&dbg=1&warm=1&cine=0&r=7&night=0&noflee=1&biome='+g('realBiome')+'&seed='+seed+'&ms=dummy*30'+party}
