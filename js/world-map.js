@@ -248,7 +248,7 @@
         frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
       /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Mirnul is already a town */
       placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
-      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing') continue; const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
+      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
       t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
       const segs = [];
@@ -840,6 +840,8 @@
   async function townVisit(poi) {
     const id = poi.town;
     /* v97.72 · the capital's gate stays shut until the prologue is over */
+    /* v98.1318 · Nuleth's capital keeps its gate shut to people from Talchor while the war lasts (js/settlements.js enemyGate) */
+    if (window.Settlements?.SETTLEMENTS?.[id]?.enemyGate && warNow() >= 1) { await modal(`<h2>🏰 ${esc(poi.name)}</h2><p>${esc(window.Settlements.SETTLEMENTS[id].text)}</p><p>ทหารบนกำแพงเห็นตราทาลชอร์บนเสื้อผ้าคุณ ประตูไม่เปิดให้คนจากแดนศัตรูระหว่างสงคราม — "กลับไปเสียก่อนที่ธนูจะถามแทนเรา"</p>`, [{ label: 'ถอยออกมา', value: null }]); return }
     if (window.TownServices && window.Settlements?.SETTLEMENTS?.[id]?.capital && !TownServices.capitalOpen()) { await modal(`<h2>🏰 ${esc(poi.name)}</h2><p>${esc(TOWN_TEXT[id])}</p><p>ทหารหน้าประตูเมืองยกหอกกั้น: "ช่วงนี้นครหลวงปิดรับคนนอก กลับไปก่อนเถอะ"</p><p style="font-size:12px;opacity:.75">เส้นทางไปเมืองใหญ่จะเปิดหลังจบบทนำ</p>`); return }
     ev('town:visit', { town: id, townName: poi.name }); log('ถึง ' + poi.name); S.townVisits = (S.townVisits || 0) + 1; try { const g0 = WS.game(); if (g0 && window.MainStory?.atLeast(g0, 'signs')) window.MainStory.set(g0, 'seen_' + id, true) } catch (e) { }   /* v98.1255 · the bestiary (js/village-ui.js) lists the blight levels of the towns you have actually reached (TODO §47 R5) */   /* v97.55 · T7 duty counter */
     if (window.TownEvents) for (const m of TownEvents.arrive(S, id)) { log(m); toast(m) }
