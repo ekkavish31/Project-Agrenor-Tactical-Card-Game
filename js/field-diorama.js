@@ -206,9 +206,10 @@
       g.strokeStyle = 'rgba(220,245,255,.28)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(t4[3].x, t4[3].y); g.lineTo(t4[0].x, t4[0].y); g.lineTo(t4[1].x, t4[1].y); g.stroke();
       return;
     }
-    const isPath = m.flat && m.flat[i] && !mt, timg = mt ? C.matTop[mt] : isPath ? C.path : C.top;
+    const isPath = m.flat && m.flat[i] && !mt, gimg = !mt && m.ground && m.ground[i] ? (loaded(IMG[m.ground[i]]) ? IMG[m.ground[i]] : null) : null,   /* v98.1301 · m.ground[i] = a painted ground picture for this cell only (snow / sand / mud / dirt / cobble … drawn in the lab or a play-test field) */
+      timg = mt ? C.matTop[mt] : gimg || (isPath ? C.path : C.top);
     { const pat = groundPattern(g, timg, avg); poly(g, t4); g.fillStyle = pat; g.fill(); g.strokeStyle = pat; g.lineWidth = .9; g.lineJoin = 'round'; g.stroke() }   /* the same picture on the outline too: no hairline gaps between neighbouring cells */
-    const tw = mt ? null : C.wash(isPath ? 'path' : 'top'); if (tw) { g.fillStyle = tw; g.fill() }
+    const tw = mt || gimg ? null : C.wash(isPath ? 'path' : 'top'); if (tw) { g.fillStyle = tw; g.fill() }
     /* v98.1280 · a decal on some flat natural cells (flowers / leaves / mushrooms / moss / pebbles / cracks / rubble by biome), laid on the ground plane */
     if (!mt && C.decals && c[0] === c[1] && c[1] === c[2] && c[2] === c[3] && !(m.ramp && m.ramp[i])) {
       const pool = isPath ? C.decalPath : C.decals, r0 = hashi(C.decalSeed, u * 7 + 1, v * 13 + 5);
@@ -368,11 +369,11 @@
   /* the same map turned by quarter turns (view space): cell (u,v) → (−v, u) per turn around the field centre; ramps turn with it */
   function rotate(m, turns) {
     turns = ((turns % 4) + 4) % 4; if (!turns) return m;
-    const n = m.w * m.h, out = { ...m, levels: new Uint8Array(n), flat: new Uint8Array(n), blocked: new Uint8Array(n), ramp: new Uint8Array(n), stair: new Uint8Array(n), mat: new Uint8Array(n), water: new Uint8Array(n), _dio: null };
+    const n = m.w * m.h, out = { ...m, levels: new Uint8Array(n), flat: new Uint8Array(n), blocked: new Uint8Array(n), ramp: new Uint8Array(n), stair: new Uint8Array(n), mat: new Uint8Array(n), water: new Uint8Array(n), ground: m.ground ? new Array(n).fill(null) : null, _dio: null };
     const R = { 1: 3, 3: 2, 2: 4, 4: 1 };   // +u → +v → −u → −v
     for (let v = 0; v < m.h; v++) for (let u = 0; u < m.w; u++) {
       let a = u, b = v; for (let t = 0; t < turns; t++) { const na = m.w - 1 - b; b = a; a = na }
-      const i = v * m.w + u, j = b * m.w + a; for (const k of ['levels', 'flat', 'blocked', 'stair', 'mat', 'water']) if (m[k]) out[k][j] = m[k][i];
+      const i = v * m.w + u, j = b * m.w + a; for (const k of ['levels', 'flat', 'blocked', 'stair', 'mat', 'water', 'ground']) if (m[k]) out[k][j] = m[k][i];
       let d = m.ramp ? m.ramp[i] : 0; for (let t = 0; t < turns && d; t++) d = R[d]; out.ramp[j] = d;
     }
     return out;
