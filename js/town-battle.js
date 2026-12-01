@@ -885,7 +885,7 @@
   /* the odd goat is Mip in disguise: it cannot die. Beaten (HP 1) it drops the shape, speaks, runs off the street and is gone */
   if (Q.get('dbg') === '1') window.__FB = { get st() { return st }, mysteryCheck: () => mysteryCheck(), eventTalk: () => eventTalk(), endTalk: () => endTalk(), runTalk: (l, f) => runTalk(l, f) };   /* test hook (tools/*) */
 
-  /* v98.1291 · ?sandbox=1 — Editor play-test: the editor page (battleground.html) drives this to spawn monsters / allies / weapons / cards at will, make the hero unkillable, skip or rewind a turn. Never touches the real save (the page also passes nosave) */
+  /* v98.1292 · ?sandbox=1 — Editor play-test: the editor page (battleground.html) drives this to spawn monsters / allies / weapons / cards at will, make the hero unkillable, skip or rewind a turn. Never touches the real save (the page also passes nosave) */
   if (Q.get('sandbox') === '1') window.__SANDBOX = (() => { let n = 0, mark0 = null;
     const alive = u => u.hp > 0, cellsFree = () => { const b = st.bounds, out = []; for (let u = b.u0; u <= b.u1; u++) for (let v = b.v0; v <= b.v1; v++) if (FB.free(st, u, v)) out.push({ u, v }); return out };
     const place = (u, v) => { if (u != null && v != null && FB.free(st, u, v)) return { u, v }; const f = cellsFree(); if (!f.length) return null; if (u != null) { f.sort((a, b) => Math.hypot(a.u - u, a.v - v) - Math.hypot(b.u - u, b.v - v)); return f[0] } return f[Math.floor(Math.random() * f.length)] };
