@@ -56,7 +56,7 @@
   /* v98.612 · a save made at another hex scale (S.worldScale, 1 when missing) is converted: position, previous hex, trail, cleared fights and the explored hexes (a new hex counts as explored when the
      old hex under it was, and the other way round) */
   function convertSave() {
-    /* v98.1296 · a grid is its scale + the base cell of its corner (the cropped k = 2 world starts at origin [0, 8]) — saves before had no origin ([0, 0]) */
+    /* v98.1301 · a grid is its scale + the base cell of its corner (the cropped k = 2 world starts at origin [0, 8]) — saves before had no origin ([0, 0]) */
     const WSc = window.WorldScale, from = { k: S.worldScale || 1, o: S.worldOrigin || [0, 0] }, to = WSc?.geo || { k: SCx, o: [0, 0] };
     if (!WSc || (from.k === to.k && from.o[0] === to.o[0] && from.o[1] === to.o[1])) { S.worldScale = to.k; S.worldOrigin = to.o; return }
     const cvt = (c, r) => WSc.convertCell(c, r, from, to), parse = k => String(k).split(',').map(Number), mapKey = k => { const [c, r] = parse(k), [a, b] = cvt(c, r); return K(a, b) };
@@ -119,7 +119,7 @@
   /* v98.1295 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH);
-    /* v98.1296 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
+    /* v98.1301 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
     if (hamletList.length && cam.z > .28) { const vx0h = cam.x - W / 2 / cam.z - 30, vx1h = cam.x + W / 2 / cam.z + 30, vy0h = cam.y - H / 2 / cam.z - 30, vy1h = cam.y + H / 2 / cam.z + 30; g.save(); g.globalAlpha = Math.min(1, (cam.z - .28) / .12);
       for (const hm of hamletList) { const p = center(hm.c, hm.r); if (p.x < vx0h || p.x > vx1h || p.y < vy0h || p.y > vy1h) continue; const sz = 9 * hm.s * (hm.big ? 1.35 : 1);
         house(g, p.x - sz * .4, p.y + 2, sz, '#a8462f'); if (hm.big) house(g, p.x + sz * .45, p.y + 5, sz * .85, '#b4523a') }
@@ -206,7 +206,7 @@
     bord = null; bordSegs = []; bordNames = []; if (world.real && window.StoryMapWorld?.realmAtCell) {
       bord = document.createElement('canvas'); bord.width = terr.width; bord.height = terr.height; const t = bord.getContext('2d'); t.scale(TS, TS);   /* drawn over the tile pictures (frame) */
       const SW = window.StoryMapWorld, gk = window.WorldScale?.geo || { k: window.NORCHORTAL?.scale || 1, o: [0, 0] }, land = h => h && h.biome !== 'water', realm = new Map();
-      const RMm = window.RealmMap?.realms(world, gk);   /* v98.1296 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
+      const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
       for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
       hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
@@ -915,7 +915,7 @@
     token.walking = false;
     S.prev = { ...S.pos }; S.pos = { c: to.c, r: to.r }; S.steps++; const k = K(to.c, to.r); if (S.trail.at(-1) !== k) S.trail.push(k); if (S.trail.length > 200) S.trail.shift();
     const wasNight = nightness() > .6;
-    passTime(cost + (wasNight ? 1 / SCx : 0));   /* v98.1296 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
+    passTime(cost + (wasNight ? 1 / SCx : 0));   /* v98.1301 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
        /* v97.35 · R3 projects */
     /* v95.26 · the heights are cold: walking there tires you faster and eats more */
     if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = t.biome === 'snow' ? 1 : .5;  S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }

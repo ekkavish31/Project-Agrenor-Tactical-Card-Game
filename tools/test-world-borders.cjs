@@ -13,7 +13,7 @@ for (const k of [1, 2]) {
   const counts = {}; for (const h of Object.values(w.tiles)) if (h.biome !== 'water') { const z = SW.realmAtCell(h.c, h.r, k); counts[z] = (counts[z] || 0) + 1 }
   ok(SW.POLITICAL.every(z => counts[z] > 0), `k=${k} every polity has land on the world map (${SW.POLITICAL.map(z => z + ':' + (counts[z] || 0)).join(' ')})`);
 }
-/* v98.1296 · the DEFAULT world: cropped half-size hexes re-read from the painting (js/world-norchorthal-k2.js) + borders that follow the land (js/realm-map.js) */
+/* v98.1301 · the DEFAULT world: cropped half-size hexes re-read from the painting (js/world-norchorthal-k2.js) + borders that follow the land (js/realm-map.js) */
 { for (const f of ['world-gen.js', 'world-scale.js', 'story-map-world.js', 'realm-map.js', 'world-norchorthal-k2.js']) delete require.cache[J(f)];
   global.NORCHORTAL = BASE; delete global.NORCHORTAL_BASE; require(J('world-norchorthal-k2.js')); const WSc = require(J('world-scale.js'));
   ok(WSc.want === 2 && WSc.geo.k === 2 && WSc.geo.o[1] === 8 && global.NORCHORTAL === global.NORCHORTAL_K2, 'the cropped k=2 world is the default');

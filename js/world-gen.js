@@ -48,9 +48,9 @@
   function dist(a, b) { const p = cube(a.c, a.r), q = cube(b.c, b.r); return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2])) }
   function within(c, r, n) { const out = []; for (let rr = r - n; rr <= r + n; rr++) for (let cc = c - n - 1; cc <= c + n + 1; cc++) if (inside(cc, rr) && dist({ c, r }, { c: cc, r: rr }) <= n) out.push([cc, rr]); return out }
 
-  function stepCost(t) { if (!t || !BIOME[t.biome].pass) return Infinity; return (t.road ? ROAD_COST : BIOME[t.biome].cost + (t.river ? 2 : 0)) / SC }   /* v98.1296 · hours: a half-size hex (SC = 2) takes half the time — the same trip takes the same time on both maps (creator 1 Dec) */
+  function stepCost(t) { if (!t || !BIOME[t.biome].pass) return Infinity; return (t.road ? ROAD_COST : BIOME[t.biome].cost + (t.river ? 2 : 0)) / SC }   /* v98.1301 · hours: a half-size hex (SC = 2) takes half the time — the same trip takes the same time on both maps (creator 1 Dec) */
   /* cheapest path (Dijkstra) from a to b; ok(tile) may restrict the tiles (e.g. only known ones) */
-  /* v98.1296 · numeric Dijkstra (cell index = r·COLS + c, typed arrays): the k = 2 map has ~50,000 hexes. b = null → the whole tree from a. */
+  /* v98.1301 · numeric Dijkstra (cell index = r·COLS + c, typed arrays): the k = 2 map has ~50,000 hexes. b = null → the whole tree from a. */
   function arr(w) { if (w._arr && w._arr.length === COLS * ROWS) return w._arr; const A = new Array(COLS * ROWS); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) A[r * COLS + c] = w.tiles[key(c, r)]; Object.defineProperty(w, '_arr', { value: A, enumerable: false, configurable: true, writable: true }); return A }
   function path(w, a, b, ok = () => true) {   // v95.22: binary heap
     const A = arr(w), N = COLS * ROWS, start = a.r * COLS + a.c, goal = b ? b.r * COLS + b.c : -1, best = new Float64Array(N).fill(Infinity), from = new Int32Array(N).fill(-1);
@@ -150,7 +150,7 @@
     const T = (c, r) => tiles[key(c, r)];
     /* the nearest passable hex to a mark (optionally preferring a biome) */
     const near = (m, n) => { const o = []; for (let r = m[1] - n; r <= m[1] + n; r++) for (let c = m[0] - n - 1; c <= m[0] + n + 1; c++) { const t = tiles[key(c, r)]; if (t) o.push(t) } return o };
-    const snap = (m, want) => { let best = null, bd = 1e9; for (const t of (near(m, 10 * SC).some(t => BIOME[t.biome].pass) ? near(m, 10 * SC) : Object.values(tiles))) {   /* v98.1296 · look near the mark first (the k = 2 map has ~50,000 hexes) */ if (!BIOME[t.biome].pass) continue; const d = dist(t, { c: m[0], r: m[1] }) + (want && !want.includes(t.biome) ? 3 : 0); if (d < bd) { bd = d; best = t } } return best };
+    const snap = (m, want) => { let best = null, bd = 1e9; for (const t of (near(m, 10 * SC).some(t => BIOME[t.biome].pass) ? near(m, 10 * SC) : Object.values(tiles))) {   /* v98.1301 · look near the mark first (the k = 2 map has ~50,000 hexes) */ if (!BIOME[t.biome].pass) continue; const d = dist(t, { c: m[0], r: m[1] }) + (want && !want.includes(t.biome) ? 3 : 0); if (d < bd) { bd = d; best = t } } return best };
     const home = snap(NC.marks.home, ['grass']);
     for (const [c, r] of within(home.c, home.r, 1)) { const t = T(c, r); if (t.biome !== 'water' && !BIOME[t.biome].pass) t.biome = 'hills' }
     home.biome = 'grass'; home.river = false; home.poi = { id: 'home', name: 'หมู่บ้านเฟิร์นเวล', icon: 'village' };
@@ -165,7 +165,7 @@
       const m = NC.marks[d.id] || (d.mark && (SC > 1 && root.WorldScale ? root.WorldScale.convertCell(d.mark[0], d.mark[1], 1, root.WorldScale.geo || SC) : d.mark)); if (!m) continue; const t = snap(m, d.biomes); if (!t || t.poi) continue;
       t.poi = { id: 'town:' + d.id, town: d.id, name: d.name, icon: d.icon || 'town' }; t.river = false; w.towns.push({ ...d, c: t.c, r: t.r });
     }
-    /* v98.1296 · one search from Fernvale serves every target until the land or the roads change */
+    /* v98.1301 · one search from Fernvale serves every target until the land or the roads change */
     let tree = null; const hpath = t => trace(tree || (tree = path(w, home, null)), t);
     /* every destination and town must be reachable: where a range or a channel cuts one off, open a pass (mountain → hills) or a ford (water → beach) on the cheapest way through */
     const cut = [...w.dests, ...w.towns].filter(t => !hpath(t)); tree = null;   /* one search finds every cut-off place, then each gets its pass */
