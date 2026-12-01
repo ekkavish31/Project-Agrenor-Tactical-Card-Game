@@ -213,11 +213,11 @@
      world keeps its roads, destinations and encounters. A town that finds no spot is simply left out. */
   const TOWNS = [
     { id: 'brookmere', name: 'หมู่บ้านบรู๊คเมียร์', min: 3, max: 6, side: 'west', biomes: ['grass', 'forest'] },
-    { id: 'haven', name: 'ท่าเรือซอลต์เฮเวน', min: 7, max: 13, side: 'coast', biomes: ['sand', 'grass'] },
-    { id: 'northgate', name: 'ด่านหินเหนือ', min: 6, max: 12, side: 'north', biomes: ['hills', 'snow', 'grass'] },
-    /* v97.72 · the Kingdom of Aldren (js/settlements.js): placed after the old three so their spots stay where saves left them.
+    { id: 'haven', name: 'ท่าเรือฟาลเฟรน', min: 7, max: 13, side: 'coast', biomes: ['sand', 'grass'] },
+    { id: 'northgate', name: 'ด่านเมียร์นูล', min: 6, max: 12, side: 'north', biomes: ['hills', 'snow', 'grass'] },
+    /* v97.72 · the Kingdom of Talchor (js/settlements.js): placed after the old three so their spots stay where saves left them.
        mark = where they sit on the real map (the lake south-west of Fernvale, the stony north, the foot of the eastern pass, the red southern plain) */
-    { id: 'lakenhold', name: 'นครหลวงลาเคนฮอลด์', min: 8, max: 16, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [65, 71], icon: 'city' },
+    { id: 'lakenhold', name: 'นครหลวงชอราซา', min: 8, max: 16, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [65, 71], icon: 'city' },
     { id: 'willowshore', name: 'หมู่บ้านวิลโลว์ชอร์', min: 5, max: 14, side: 'lake', biomes: ['grass', 'swamp', 'sand'], mark: [54, 71] },
     { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [67, 31] },
     { id: 'thornwatch', name: 'ธอร์นวอตช์', min: 5, max: 14, side: 'east', biomes: ['hills', 'forest', 'stone'], mark: [81, 44] },

@@ -24,7 +24,7 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
 { const g = game(); const ing = () => SC.locals(g, 'northgate', ST.LOCALS.northgate || []).find(x => x[3] === 'ingrid');
   const torben = () => SC.locals(g, 'northgate', ST.LOCALS.northgate || []).find(x => x[3] === 'torben');
   ok(!ing() && !torben(), 'ingrid hidden at start'); M.advanceTo(g, 'signs', { silent: true }); ok(ing() && ing()[0] === 'อิงริด', 'ingrid at northgate from signs');
-  ok(!/ฟรอสต์เมียร์|สัญชาติ|สังกัด/.test(JSON.stringify(ing())), 'ingrid does not state a nation');
+  ok(!/นูเลท|สัญชาติ|สังกัด/.test(JSON.stringify(ing())), 'ingrid does not state a nation');
   M.set(g, 'campHelped', 1); ok(ing()[2].some(t => /ขนมปัง/.test(t)), 'ingrid remembers the camp food');
   M.set(g, 'cr_sickRefugee', 3); ok(!ing() && torben()?.[0] === 'ทอร์เบน' && /แม่ไปอยู่/.test(torben()[2][0]) && SC.face('torben').src.endsWith('/torben-neutral.webp'), 'walked past → only her son speaks with his portrait');
   M.set(g, 'cr_sickRefugee', 1); ok(ing()[2].some(t => /พยุงข้าไปหาหมอ/.test(t)), 'helped → she thanks the hero');
@@ -72,15 +72,15 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   M.advanceTo(g, 'mine', { silent: true }); const r3 = SC.run(g, 'northgate', 'st:news', { gold: 0 }, {}); ok(r3.lines.some(l => /สัตว์ผิดปกติ/.test(l)) && !r3.lines.some(l => /ภาษีขึ้น/.test(l)), 'a new phase brings only the new item') }
 // v98.1247 · ทางสำรองของความรู้ผ่านพิพิธภัณฑ์ (โอเดตต์) — 3 ขั้น · ไม่ต้องมีลูน่า · ขั้น 3 = แผ่นผนึกที่มีที่มาของตัวเอง
 { const g = game(); M.advanceTo(g, 'signs', { silent: true }); ok(!SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit'), 'museum lessons not before wake'); M.advanceTo(g, 'wake', { silent: true });
-  ok(SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit') && !SC.services(g, 'fernvale').some(s => s.key === 'st:circuit'), 'museum lessons at Lakenhold from wake (no party member needed)');
+  ok(SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit') && !SC.services(g, 'fernvale').some(s => s.key === 'st:circuit'), 'museum lessons at Chorasa from wake (no party member needed)');
   let r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 1 && !M.flag(g, 'sealFound') && /Vaelari/.test(r.lines[0]) && T.has(g, 'site.circuit'), 'step 1: Vaelari word by word, chronicle line');
   r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 2 && !/เซอร์เรียน/.test(r.lines.join('')), 'step 2: no founder name before S2');
   r = SC.run(g, 'lakenhold', 'st:circuit', {}, {}); ok(M.flag(g, 'vaelari') === 3 && M.flag(g, 'sealFound') === true && /ไม่ใช่ของโจร/.test(r.lines[0]) && !/จานหิน|วัตถุหิน/.test(r.lines.join('')), 'step 3: a sealed sheet with its own provenance, not the prologue stone');
   ok(!SC.services(g, 'lakenhold').some(s => s.key === 'st:circuit'), 'lessons end after step 3');
   ok(require(J('endings.js')).knowledge(g) === 1, 'museum route counts as one step of knowledge (backup path)'); }
-// v98.1264 · รอยทมิฬถึงแนวรบ (3.8): ด่านหินเหนือ · สงครามระยะ 4 · 3 ขั้น · ไม่เอ่ยชื่อที่ยังไม่เปิด
+// v98.1264 · รอยทมิฬถึงแนวรบ (3.8): ด่านเมียร์นูล · สงครามระยะ 4 · 3 ขั้น · ไม่เอ่ยชื่อที่ยังไม่เปิด
 { const g = game(); M.advanceTo(g, 'climax', { silent: true }); const early = game(); M.advanceTo(early, 'signs', { silent: true });
-  ok(!SC.services(early, 'northgate').some(s => s.key === 'st:front'), 'no front view before war phase 4'); ok(SC.services(g, 'northgate').some(s => s.key === 'st:front') && !SC.services(g, 'fernvale').some(s => s.key === 'st:front'), 'front view only at Northgate from phase 4');
+  ok(!SC.services(early, 'northgate').some(s => s.key === 'st:front'), 'no front view before war phase 4'); ok(SC.services(g, 'northgate').some(s => s.key === 'st:front') && !SC.services(g, 'fernvale').some(s => s.key === 'st:front'), 'front view only at Mirnul from phase 4');
   for (let i = 1; i <= 3; i++) SC.run(g, 'northgate', 'st:front', {}, {}); ok(M.flag(g, 'frontStep') === 3 && T.has(g, 'site.front') && !SC.services(g, 'northgate').some(s => s.key === 'st:front'), 'three steps, chronicle, then done');
   ok(!/ก้อนหิว|กากวิญญาณ|Xyriel|เซอร์เรียน/.test(['🏔'].concat(SC.run(game(), 'northgate', 'st:front', {}, {}).lines).join('')), 'step text names nothing early'); }
 // v98.1270 · ลูน่าในทีมเพิ่มบทเทียบลาย (ไม่บังคับ)

@@ -1,5 +1,5 @@
 /* v97.73 · T3 bounties (docs/TODO.md "T ที่อยู่ เมือง แฟคชั่น และการปกครอง" · also the first step of L1 "นักผจญภัย").
-   Two boards: the adventurers' guild in Fernvale (the guild room, js/interior.js) and the guild headquarters in Lakenhold
+   Two boards: the adventurers' guild in Fernvale (the guild room, js/interior.js) and the guild headquarters in Chorasa
    (a service on the town card, js/town-services.js). Each board posts 3 bounties a week (seeded by board and week).
    Take up to 2 at once, 10 days each. A bounty gets its place on the world map when the map next loads (place() — the board pages
    have no map): a free hex 5–9 (tier 1) · 9–14 (tier 2) · 14–20 (tier 3) hexes from Fernvale, its foe chosen by the land there.

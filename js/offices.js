@@ -1,4 +1,4 @@
-/* v97.55 · T7 public office by job, phase 1 (phase 2 v97.68: rank ladders, offices in Northgate and Saltharbour) (docs/TODO.md "T ที่อยู่ เมือง แฟคชั่น และการปกครอง").
+/* v97.55 · T7 public office by job, phase 1 (phase 2 v97.68: rank ladders, offices in Mirnul and Saltharbour) (docs/TODO.md "T ที่อยู่ เมือง แฟคชั่น และการปกครอง").
    Each job can serve one body in the valley, from the mayor's house in Fernvale (ผู้ใหญ่บ้านโอเรน → 🏛 รับราชการ):
      warrior / guardian → village watch (village)      duty: win 2 battles a week
      ranger            → royal hunter (village)        duty: win 2 battles a week
@@ -12,7 +12,7 @@
   'use strict';
   /* v97.68 · T7 phase 2: every office is a ladder of ranks [title, job level, standing, weekly pay] and belongs to a town
      (Fernvale's are given out by the mayor, the others at the town's hall on the world map).
-     Northgate garrison: private → squad leader → captain → vice-general → general (แม่ทัพ, job Lv.5 and standing 90).
+     Mirnul garrison: private → squad leader → captain → vice-general → general (แม่ทัพ, job Lv.5 and standing 90).
      Saltharbour harbour office: clerk → inspector → harbour master, any job, duty = goods sold at a market. */
   const OFFICES = {
     watch: { name: 'ยามหมู่บ้าน', icon: '🛡', body: 'village', town: 'fernvale', jobs: ['warrior', 'guardian'], duty: 'battles', n: 2, dutyText: 'ชนะการต่อสู้ 2 ครั้งต่อสัปดาห์', ranks: [['ยามหมู่บ้าน', 2, 20, 40], ['หัวหน้ายาม', 4, 50, 70]] },
@@ -20,8 +20,8 @@
     magus: { name: 'นักเวทประจำสมาคม', icon: '✶', body: 'guild', town: 'fernvale', jobs: ['mage'], duty: 'contracts', n: 1, dutyText: 'ส่งงานกิลด์ 1 งานต่อสัปดาห์', ranks: [['นักเวทประจำสมาคม', 2, 20, 40], ['ที่ปรึกษาเวทของสมาคม', 4, 50, 70]] },
     warden: { name: 'ผู้ดูแลวิหาร', icon: '✚', body: 'temple', town: 'fernvale', jobs: ['cleric'], duty: 'prays', n: 2, dutyText: 'ภาวนาที่วิหาร 2 วันต่อสัปดาห์', ranks: [['ผู้ดูแลวิหาร', 2, 20, 40], ['นักบวชผู้ใหญ่', 4, 50, 70]] },
     eye: { name: 'สายข่าวพ่อค้า', icon: '☾', body: 'merchants', town: 'fernvale', jobs: ['rogue'], duty: 'townVisits', n: 1, dutyText: 'แวะเมืองอื่น 1 ครั้งต่อสัปดาห์', ranks: [['สายข่าวพ่อค้า', 2, 20, 40], ['หัวหน้าสายข่าว', 4, 50, 70]] },
-    garrison: { name: 'ทหารด่านหินเหนือ', icon: '⚔', body: 'garrison', town: 'northgate', jobs: ['warrior', 'guardian', 'ranger'], duty: 'battles', n: 3, dutyText: 'ชนะการต่อสู้ 3 ครั้งต่อสัปดาห์', ranks: [['พลทหารด่าน', 2, 20, 50], ['นายกอง', 3, 40, 80], ['ผู้กองด่าน', 4, 60, 120], ['แม่ทัพรอง', 5, 75, 170], ['แม่ทัพ', 5, 90, 240]] },
-    royal: { name: 'องครักษ์นครหลวง', icon: '👑', body: 'crown', town: 'lakenhold', jobs: ['warrior', 'guardian', 'ranger', 'mage', 'cleric'], duty: 'battles', n: 3, dutyText: 'ชนะการต่อสู้ 3 ครั้งต่อสัปดาห์', ranks: [['ยามนครหลวง', 2, 20, 60], ['นายร้อยองครักษ์', 3, 40, 100], ['นายพันองครักษ์', 4, 60, 160], ['แม่ทัพใหญ่แห่งอัลเดรน', 5, 90, 320]] },   /* v97.72 */
+    garrison: { name: 'ทหารด่านเมียร์นูล', icon: '⚔', body: 'garrison', town: 'northgate', jobs: ['warrior', 'guardian', 'ranger'], duty: 'battles', n: 3, dutyText: 'ชนะการต่อสู้ 3 ครั้งต่อสัปดาห์', ranks: [['พลทหารด่าน', 2, 20, 50], ['นายกอง', 3, 40, 80], ['ผู้กองด่าน', 4, 60, 120], ['แม่ทัพรอง', 5, 75, 170], ['แม่ทัพ', 5, 90, 240]] },
+    royal: { name: 'องครักษ์นครหลวง', icon: '👑', body: 'crown', town: 'lakenhold', jobs: ['warrior', 'guardian', 'ranger', 'mage', 'cleric'], duty: 'battles', n: 3, dutyText: 'ชนะการต่อสู้ 3 ครั้งต่อสัปดาห์', ranks: [['ยามนครหลวง', 2, 20, 60], ['นายร้อยองครักษ์', 3, 40, 100], ['นายพันองครักษ์', 4, 60, 160], ['แม่ทัพใหญ่แห่งทาลชอร์', 5, 90, 320]] },   /* v97.72 */
     harbor: { name: 'เจ้าหน้าที่ท่าเรือ', icon: '⚓', body: 'merchants', town: 'haven', jobs: null, duty: 'traded', n: 10, dutyText: 'ขายสินค้าในตลาด 10 ชิ้นต่อสัปดาห์', ranks: [['เสมียนท่าเรือ', 2, 20, 45], ['ผู้ตรวจสินค้า', 3, 45, 80], ['นายท่า', 4, 70, 130]] }
   };
   const title = (id, rank) => OFFICES[id]?.ranks[Math.max(0, Math.min(OFFICES[id].ranks.length, rank) - 1)]?.[0] || '';

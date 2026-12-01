@@ -9,7 +9,7 @@ for (const k of [1, 2]) {
   if (k === 2) { require(J('world-scale.js')); global.NORCHORTAL = global.WorldScale.up(BASE, 2) }
   const G = require(J('world-gen.js')), SW = require(J('story-map-world.js')), w = G.generate(12345);
   for (const t of w.towns) { const want = ST.SETTLEMENTS[t.id]?.realm, got = SW.realmAtCell(t.c, t.r, k); ok(want && got === want, `k=${k} ${t.id} at (${t.c},${t.r}) → ${got} (want ${want})`) }
-  const home = SW.realmAtCell(w.home.c, w.home.r, k); ok(home === 'aldren', `k=${k} Fernvale (home) in Aldren`);
+  const home = SW.realmAtCell(w.home.c, w.home.r, k); ok(home === 'aldren', `k=${k} Fernvale (home) in Talchor`);
   const counts = {}; for (const h of Object.values(w.tiles)) if (h.biome !== 'water') { const z = SW.realmAtCell(h.c, h.r, k); counts[z] = (counts[z] || 0) + 1 }
   ok(SW.POLITICAL.every(z => counts[z] > 0), `k=${k} every polity has land on the world map (${SW.POLITICAL.map(z => z + ':' + (counts[z] || 0)).join(' ')})`);
 }
@@ -20,7 +20,7 @@ for (const k of [1, 2]) {
   const G = require(J('world-gen.js')), SW = require(J('story-map-world.js')), RM = require(J('realm-map.js')), w = G.generate(777), R = RM.realms(w, WSc.geo);
   ok(G.COLS === 242 && G.ROWS === 208 && G.COLS * G.ROWS < 300 * 260 * .7, 'cropped: fewer hexes than the full ×2 map (less east forest, far north, south)');
   for (const t of w.towns) ok(R.get(t.c + ',' + t.r) === ST.SETTLEMENTS[t.id]?.realm, 'k2 ' + t.id + ' in its realm (' + R.get(t.c + ',' + t.r) + ')');
-  ok(R.get(w.home.c + ',' + w.home.r) === 'aldren', 'k2 Fernvale in Aldren');
+  ok(R.get(w.home.c + ',' + w.home.r) === 'aldren', 'k2 Fernvale in Talchor');
   const by = {}; for (const z of R.values()) by[z] = (by[z] || 0) + 1; ok(SW.POLITICAL.every(z => by[z] > 0), 'k2 every polity has land (' + SW.POLITICAL.map(z => z + ':' + (by[z] || 0)).join(' ') + ')');
   /* step 1: borders sit on rivers / ridges more often than the straight zone lines did */
   const edgeStats = M => { let n = 0, good = 0; for (const t of Object.values(w.tiles)) { if (t.biome === 'water') continue; const z = M(t); for (const [c, r] of G.neighbors(t.c, t.r)) { const u = w.tiles[c + ',' + r]; if (!u || u.biome === 'water' || c + ',' + r < t.c + ',' + t.r) continue; if (M(u) !== z) { n++; if (!!t.river !== !!u.river || /mountain|highland/.test(t.biome + u.biome)) good++ } } } return good / Math.max(1, n) };

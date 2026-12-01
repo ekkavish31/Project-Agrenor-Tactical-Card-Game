@@ -19,15 +19,15 @@
       text: 'หมู่บ้านบ้านเกิดริมป่า มีโรงตีเหล็ก ตลาดเล็ก และสมาคมนักผจญภัย' },
     brookmere: { name: 'หมู่บ้านบรู๊คเมียร์', size: 'village', realm: 'aldren', farmland: true, ruler: 'village', leader: 'ผู้ใหญ่บ้านแอนนา', land: 12, cheap: ['food', 'cloth'], dear: ['iron', 'potion'],
       text: 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี และมีคนรับจ้างเกี่ยวข้าวให้หมู่บ้านใกล้เคียงเป็นฤดู' },
-    haven: { name: 'ท่าเรือซอลต์เฮเวน', size: 'city', realm: 'saltHaven', ruler: 'merchants', leader: 'สภาพ่อค้าแห่งท่าเรือ', land: 60, cheap: ['fish', 'salt', 'potion'], dear: ['wood', 'fur'],
+    haven: { name: 'ท่าเรือฟาลเฟรน', size: 'city', realm: 'saltHaven', ruler: 'merchants', leader: 'สภาพ่อค้าแห่งท่าเรือ', land: 60, cheap: ['fish', 'salt', 'potion'], dear: ['wood', 'fur'],
       text: 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า รอกยกของและเครื่องหมายคลังสินค้าติดทุกโกดัง' },
-    northgate: { name: 'ด่านหินเหนือ', size: 'town', realm: 'aldren', ruler: 'garrison', leader: 'แม่ทัพเฝ้าด่าน', land: 30, cheap: ['iron', 'ore', 'fur'], dear: ['food', 'herbs'],
+    northgate: { name: 'ด่านเมียร์นูล', size: 'town', realm: 'aldren', ruler: 'garrison', leader: 'แม่ทัพเฝ้าด่าน', land: 30, cheap: ['iron', 'ore', 'fur'], dear: ['food', 'herbs'],
       text: 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทาง พ่อค้า และผู้แสวงบุญแวะพักก่อนข้ามเขา' },
-    /* v97.72 · the Kingdom of Aldren (docs/PROPOSAL-SETTLEMENTS.md): its royal capital on the lake, and villages around the plain.
-       v98.1291 · which polity each town belongs to is `realm` (MAIN-STORY-CANON §M): Vinehollow = the southern river federation · Salt Haven = a city-state.
-       Lakenhold is the "เมืองใหญ่" the villagers talk about — closed until the prologue is over (js/world-map.js). */
-    lakenhold: { name: 'นครหลวงลาเคนฮอลด์', size: 'city', realm: 'aldren', ruler: 'crown', leader: 'เจ้าเมืองผู้ปกครองแทนพระราชา', land: 80, cheap: ['dye', 'cloth', 'potion'], dear: ['food', 'wood', 'fur', 'crystal'],
-      text: 'นครหลวงแห่งราชอาณาจักรอัลเดรน ริมทะเลสาบ กำแพงสูง สะพานหิน หอคอยเวท พิพิธภัณฑ์ และตลาดที่ใหญ่ที่สุดในที่ราบ', capital: true },
+    /* v97.72 · the Kingdom of Talchor (docs/PROPOSAL-SETTLEMENTS.md): its royal capital on the lake, and villages around the plain.
+       v98.1291 · which polity each town belongs to is `realm` (MAIN-STORY-CANON §M): Vinehollow = the southern river federation · Palfren = a city-state.
+       Chorasa is the "เมืองใหญ่" the villagers talk about — closed until the prologue is over (js/world-map.js). */
+    lakenhold: { name: 'นครหลวงชอราซา', size: 'city', realm: 'aldren', ruler: 'crown', leader: 'เจ้าเมืองผู้ปกครองแทนพระราชา', land: 80, cheap: ['dye', 'cloth', 'potion'], dear: ['food', 'wood', 'fur', 'crystal'],
+      text: 'นครหลวงแห่งราชอาณาจักรทาลชอร์ ริมทะเลสาบ กำแพงสูง สะพานหิน หอคอยเวท พิพิธภัณฑ์ และตลาดที่ใหญ่ที่สุดในที่ราบ', capital: true },
     willowshore: { name: 'หมู่บ้านวิลโลว์ชอร์', size: 'village', realm: 'aldren', farmland: true, ruler: 'crown', leader: 'ผู้ใหญ่บ้านมาร์ติน', land: 12, cheap: ['fish', 'cloth', 'food'], dear: ['iron', 'wood'],
       text: 'หมู่บ้านชาวประมงใต้ต้นหลิว เรือพายจอดเรียงริมทะเลสาบ มีเรือข้ามฟากไปนครหลวง เรือนพยาบาลของผู้ลี้ภัย และเรือจากอีกฝั่งของทะเลสาบแวะมาเป็นระยะ' },
     deepcairn: { name: 'หมู่บ้านดีปแคร์น', size: 'village', realm: 'aldren', ruler: 'crown', leader: 'หัวหน้าคนงานเหมืองโบดิล', land: 10, cheap: ['ore', 'crystal', 'iron'], dear: ['food', 'herbs', 'wine'],
@@ -175,7 +175,7 @@
     });
   }
   /* v98.1291 · MAIN-STORY-CANON §M: the polities of Nor'Chorthal (role names — the official names are not set yet) */
-  const REALMS = { aldren: 'ราชอาณาจักรอัลเดรน', frostmere: 'ราชอาณาจักรฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'นครรัฐการค้าซอลต์เฮเวน', autonomous: 'เขตปกครองตนเองชายเขา' };
+  const REALMS = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐการค้าฟาลเฟรน', autonomous: 'เขตปกครองตนเองเท็กเซีย' };
   const realmOf = id => REALMS[SETTLEMENTS[id]?.realm] || '';
   root.Settlements = { REALMS, realmOf, LOCALS, POLICIES, policy, petition, petitionPanel, COUNCIL_PAY, COUNCIL_REP, councillor, councilWhy, joinCouncil, councilSettle, SIZE, GOODS, SETTLEMENTS, BASE, price, info, card, TRADE, CARGO_MAX, WAGON, ESCORT, cargoMax, wagonUp, escorted, hireEscort, loseCargo, swing, news, buyPrice, sellPrice, load, trade, tradePanel };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Settlements;

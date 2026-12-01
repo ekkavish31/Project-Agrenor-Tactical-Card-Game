@@ -19,9 +19,9 @@
   const TOWNS = [
     { id: 'fernvale', name: 'หมู่บ้านเฟิร์นเวล', icon: '🏡', places: FERNVALE },
     { id: 'brookmere', name: 'หมู่บ้านบรู๊คเมียร์', icon: '🌾', places: [] },
-    { id: 'haven', name: 'ท่าเรือซอลต์เฮเวน', icon: '⚓', places: [] },
-    { id: 'northgate', name: 'ด่านหินเหนือ', icon: '🏔', places: [] },
-    { id: 'lakenhold', name: 'นครหลวงลาเคนฮอลด์', icon: '🏛', places: [['bounty', 'สำนักใหญ่สมาคม'], ['tower', 'หอคอยเวท'], ['museum', 'พิพิธภัณฑ์'], ['blessing', 'มหาวิหาร'], ['ferry', 'ท่าเรือข้ามฟาก']] },
+    { id: 'haven', name: 'ท่าเรือฟาลเฟรน', icon: '⚓', places: [] },
+    { id: 'northgate', name: 'ด่านเมียร์นูล', icon: '🏔', places: [] },
+    { id: 'lakenhold', name: 'นครหลวงชอราซา', icon: '🏛', places: [['bounty', 'สำนักใหญ่สมาคม'], ['tower', 'หอคอยเวท'], ['museum', 'พิพิธภัณฑ์'], ['blessing', 'มหาวิหาร'], ['ferry', 'ท่าเรือข้ามฟาก']] },
     { id: 'willowshore', name: 'หมู่บ้านวิลโลว์ชอร์', icon: '⛵', places: [['ferry', 'ท่าเรือข้ามฟาก']] },
     { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', icon: '⛏', places: [['mine', 'ปากเหมืองดีปแคร์น']] },
     { id: 'thornwatch', name: 'ธอร์นวอตช์', icon: '🧭', places: [['guide', 'ที่พักพรานนำทาง'], ['tales', 'กองไฟเล่าเรื่อง']] },

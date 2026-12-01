@@ -14,7 +14,7 @@ const G = require(J('world-gen.js')), SW = require(J('story-map-world.js')), RM 
 const w = G.generate(1), geo = WSc.geo, R = RM.realms(w, geo), T = w.tiles, K = (c, r) => c + ',' + r, at = (c, r) => T[K(c, r)];
 const realmOf = t => (t ? R.get(K(t.c, t.r)) : undefined);
 const nbs = t => G.neighbors(t.c, t.r).map(([c, r]) => at(c, r)).filter(Boolean);
-const NAME = { aldren: 'อัลเดรน', frostmere: 'ฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'ซอลต์เฮเวน', autoNE: 'เขตปกครองตนเอง (ตอ.เฉียงเหนือ)', autoE: 'เขตปกครองตนเอง (ตะวันออก)', autoSE: 'เขตปกครองตนเอง (ตอ.เฉียงใต้)' };
+const NAME = { aldren: 'ทาลชอร์', frostmere: 'นูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'ฟาลเฟรน', autoNE: 'เท็กเซีย · นูลคอร์', autoE: 'เท็กเซีย · คอรัล์ม', autoSE: 'เท็กเซีย · ไดคอร์' };
 const toPx = (c, r) => { const [xb, yb] = WSc.baseXY(c, r, geo); return [Math.round(540 + 4 * xb), Math.round(48 + 4 * yb)] };
 const toBase = (c, r) => WSc.convertCell(c, r, geo, 1);
 const pass = t => t && G.stepCost(t) < Infinity;
@@ -46,7 +46,7 @@ for (const z of ['frostmere', 'westPlains', 'lakeState', 'riverConf']) {
   if (best) { cores[z] = best; const nb = nbs(best); add({ id: 'cap_' + z, kind: 'capital', type: 'capital', realm: z, why: 'ที่ราบดิน' + (FERT[best.biome] >= 3 ? 'ดี' : 'พอใช้') + (best.river || nb.some(n => n.river) ? ' · ริมแม่น้ำ' : '') + (nb.some(n => n.biome === 'water' && !sea.has(n)) ? ' · ริมทะเลสาบ' : '') + (nb.some(n => sea.has(n)) ? ' · ติดทะเล' : '') + ' · ลึกจากชายแดน ' + (depth.get(best) || 0) + ' ช่อง (~' + Math.round((depth.get(best) || 0) * G.KM) + ' กม.)' }, best) }
 }
 /* ---------- ports (a realm with a sea coast, unless its capital is already on the sea) ---------- */
-/* Aldren has NO sea port of its own: canon M8 — the lake state holds the way from the central lake to the sea (its leverage) */
+/* Talchor has NO sea port of its own: canon M8 — the lake state holds the way from the central lake to the sea (its leverage) */
 for (const z of ['frostmere', 'westPlains', 'lakeState', 'riverConf']) {
   const cap = cores[z]; if (cap && nbs(cap).some(n => sea.has(n))) continue;
   let best = null, bs = -1e9;
@@ -67,8 +67,8 @@ const typeOf = t => { const nb = nbs(t), hard = nb.filter(n => !pass(n) || n.bio
   return ['open', 'ด่านทุ่ง', 'ไม่มีชัยภูมิ ต้องสร้างกำแพงเอง'] };
 const PAIRS = [['aldren', 'frostmere'], ['aldren', 'westPlains'], ['aldren', 'lakeState'], ['aldren', 'riverConf'], ['aldren', 'autoNE'], ['aldren', 'autoE'], ['aldren', 'autoSE'], ['westPlains', 'lakeState'], ['westPlains', 'frostmere'], ['lakeState', 'riverConf'], ['riverConf', 'saltHaven'], ['riverConf', 'autoSE']];
 const NG = w.towns.find(t => t.id === 'northgate');
-/* Aldren ↔ Frostmere: the way north already has its fort — Northgate (canon) */
-if (NG) out.push({ id: 'fort_aldren_frostmere', kind: 'fort', type: 'existing', realm: 'aldren', other: 'frostmere', c: NG.c, r: NG.r, base: toBase(NG.c, NG.r), px: toPx(NG.c, NG.r), why: 'มีอยู่แล้ว = ด่านหินเหนือ (canon) · ทางหลักขึ้นเหนือผ่านตรงนี้' });
+/* Talchor ↔ Nuleth: the way north already has its fort — Mirnul (canon) */
+if (NG) out.push({ id: 'fort_aldren_frostmere', kind: 'fort', type: 'existing', realm: 'aldren', other: 'frostmere', c: NG.c, r: NG.r, base: toBase(NG.c, NG.r), px: toPx(NG.c, NG.r), why: 'มีอยู่แล้ว = ด่านเมียร์นูล (canon) · ทางหลักขึ้นเหนือผ่านตรงนี้' });
 for (const [a, b] of PAIRS) {
   if (a === 'aldren' && b === 'frostmere') continue;
   const A = cores[a] || centroid(cells(a)), B = cores[b] || (() => { const m = centroid(cells(b)); return cells(b).filter(pass).sort((x, y) => Math.hypot(x.c - m.c, x.r - m.r) - Math.hypot(y.c - m.c, y.r - m.r))[0] })();
@@ -97,12 +97,20 @@ const LABEL = { capital: 'เมืองหลวง', port: 'เมือง�
   console.log('realm cells: ' + runs.length + ' runs') }
 for (const o of out) o.approved = APPROVED.has(o.id);
 const miss = out.filter(o => !o.approved).map(o => o.id); if (miss.length) console.log('⚠ NOT APPROVED (new since approval):', miss.join(', '));
-for (const o of out) o.n = (o.kind === 'fort' ? (o.type === 'existing' ? 'ด่านหินเหนือ (มีอยู่แล้ว)' : o.label) : LABEL[o.kind]) + ' · ' + NAME[o.realm] + (o.other ? ' ↔ ' + NAME[o.other] : '');
+for (const o of out) o.n = (o.kind === 'fort' ? (o.type === 'existing' ? 'ด่านเมียร์นูล (มีอยู่แล้ว)' : o.label) : LABEL[o.kind]) + ' · ' + NAME[o.realm] + (o.other ? ' ↔ ' + NAME[o.other] : '');
+/* v98.1310 · Canon N1 names (creator 1 Dec 2026 "เอาตามนี้" · docs/lore/NAMING-PROPOSAL-TH.md ★): reduced Vaelari — capitals = realm root + Tasia, ports = + Fren, forts = feature + Mier ("-มีร์") */
+const PROPER = { cap_frostmere: ['นูลาซา', 'Nulasa'], cap_westPlains: ['โนลาซา', 'Nolasa'], cap_lakeState: ['เนียราซา', 'Nirasa'], cap_riverConf: ['ฟาลาซา', 'Palasa'],
+  port_frostmere: ['นูลเฟรน', 'Nulfren'], port_westPlains: ['ลูทเฟรน', 'Lutfren'], port_lakeState: ['ทาลเฟรน', 'Talfren'], port_riverConf: ['ฮิคเรน', 'Hikren'], fort_aldren_frostmere: ['เมียร์นูล', 'Mirnul'] };
+const FORT = { ford: ['ทาลมีร์', 'Talmir'], pass: ['คอร์มีร์', 'Kormir'], open: ['โนลมีร์', 'Nolmir'], valley: ['ซิทมีร์', 'Sitmir'], foothill: ['คอร์มีร์', 'Kormir'] };
+const SHORT = { aldren: 'ทาลชอร์', frostmere: 'นูเลท', westPlains: 'โนลูท', lakeState: 'เนียร์ทาล', riverConf: 'อูราทาล', saltHaven: 'ฟาลเฟรน', autoNE: 'นูลคอร์', autoE: 'คอรัล์ม', autoSE: 'ไดคอร์' };
+for (const o of out) { const P = PROPER[o.id] || (o.kind === 'fort' ? FORT[o.type] : null); if (P) { o.name = P[0]; o.latin = P[1] } }
+/* forts with the same name: add the border they guard ("ทาลมีร์ ทาลชอร์–โนลูท") */
+{ const cnt = {}; for (const o of out) if (o.name) cnt[o.name] = (cnt[o.name] || 0) + 1; for (const o of out) if (o.name && cnt[o.name] > 1 && o.kind === 'fort') o.name += ' ' + SHORT[o.realm] + '–' + SHORT[o.other] }
 const hdr = '/* Generated by tools/build-realm-proposals.cjs (v98.1306 · TODO §48.7) — PROPOSALS ONLY, not canon until the creator approves an id (docs/lore/REALM-PROPOSALS-TH.md). */\n';
 fs.writeFileSync(J('realm-proposals.js'), hdr + 'window.REALM_PROPOSALS=' + JSON.stringify(out) + ';\nif (typeof module !== "undefined" && module.exports) module.exports = window.REALM_PROPOSALS;\n');
 console.log(out.length + ' proposals'); for (const o of out) console.log(o.id.padEnd(28), o.type.padEnd(9), JSON.stringify(o.base), o.why);
 if (process.argv.includes('--md')) {
-  const ic = { capital: '🏛', port: '⚓', fort: '🏰' }, rows = out.map((o, i) => `| ${i + 1} | \`${o.id}\` | ${ic[o.kind]} ${o.n} | ${o.why} | ช่อง ${o.base.join(',')} (แผนที่เก่า) · ${o.c},${o.r} (แผนที่เกม) | ⬜ |`);
+  const ic = { capital: '🏛', port: '⚓', fort: '🏰' }, rows = out.map((o, i) => `| ${i + 1} | \`${o.id}\` | ${ic[o.kind]} **${o.name || ''}** ${o.latin ? '(' + o.latin + ')' : ''} · ${o.n} | ${o.why} | ช่อง ${o.base.join(',')} (แผนที่เก่า) · ${o.c},${o.r} (แผนที่เกม) | ⬜ |`);
   fs.writeFileSync(path.join(ROOT, 'docs/lore/REALM-PROPOSALS-TH.md'), `# เมืองหลวง เมืองท่า และป้อมปราการของ Nor'Chorthal (ขั้น 3 ของแผนเขตแดน · TODO §48.7)\n\n> **ผู้สร้างอนุมัติทั้งหมด 1 ธ.ค. 2026 ("อนุมัติทั้งหมดตามที่เสนอ") → canon: MAIN-STORY-CANON §M14** · ตำแหน่งกับบทบาทเป็น canon · ชื่อเฉพาะยังไม่ตั้ง
 
 > สร้างโดย \`node tools/build-realm-proposals.cjs --md\` · ${new Date().toISOString().slice(0, 10)} · ข้อที่ ✅ = canon แล้ว · ข้อที่ ⬜ = ยังเป็นข้อเสนอ (ถ้ารันใหม่แล้วมีจุดใหม่)

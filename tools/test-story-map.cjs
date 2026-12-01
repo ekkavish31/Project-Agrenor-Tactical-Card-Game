@@ -39,9 +39,9 @@ ok(Object.values(D.CAST).every(c => !c.code || CP.has(c.code)), 'code portraits 
   { const ST = require(path.join(__dirname, '..', 'js', 'settlements.js')), inP = (x, y, P) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o } return o };
     const POL = ['aldren', 'westPlains', 'lakeState', 'riverConf', 'saltHaven', 'autoNE', 'autoE', 'autoSE', 'frostmere'];
     for (const [t, o] of Object.entries(ST.SETTLEMENTS)) { const [x, y] = SW.WPOS[t], inside = POL.filter(z => inP(x, y, SW.ZONES[z].pts)); ok(o.realm && inside.length === 1 && inside[0] === o.realm, t + ' lies in its realm ' + o.realm + ' (found: ' + inside.join(',') + ')') }
-    ok(ST.SETTLEMENTS.lakenhold.realm === 'aldren' && ST.SETTLEMENTS.willowshore.realm === 'aldren', 'the central lake is Aldren\'s (Lakenhold + Willowshore)');
+    ok(ST.SETTLEMENTS.lakenhold.realm === 'aldren' && ST.SETTLEMENTS.willowshore.realm === 'aldren', 'the central lake is Talchor\'s (Chorasa + Willowshore)');
     ok(POL.every(z => SW.ZONES[z] && !SW.ZONES[z].dashed && /§M/.test(SW.ZONES[z].src)), 'the 7 units are canon zones (§M)') }
-  ok(['aldren', 'frostmere', 'south', 'westIsles'].every(z => SW.ZONES[z]) && Object.values(SW.ZONES).every(z => z.pts.length >= 3 && z.c && z.n), 'kingdom zones: Aldren, Frostmere, south and island placeholders exist');
+  ok(['aldren', 'frostmere', 'south', 'westIsles'].every(z => SW.ZONES[z]) && Object.values(SW.ZONES).every(z => z.pts.length >= 3 && z.c && z.n), 'kingdom zones: Talchor, Nuleth, south and island placeholders exist');
   ok(SW.ROADS.every(([a, b]) => L[a] && L[b]) && JSON.stringify(SW.ROADS) === JSON.stringify(D.ROADS), 'roads reference real towns and match the data file'); }
 // v98.506 เครื่องมือกำหนดพื้นที่ (js/story-map-geo.js)
 { const GEO = require(path.join(__dirname, '..', 'js', 'story-map-geo.js')), SW = require(path.join(__dirname, '..', 'js', 'story-map-world.js'));
@@ -50,7 +50,7 @@ ok(Object.values(D.CAST).every(c => !c.code || CP.has(c.code)), 'code portraits 
   ok(GEO.NEEDS.every(n => n.type === 'decision' || GEO.KINDS[n.type][n.kind]), 'every need has a valid default kind');
   ok(GEO.NEEDS.filter(n => n.hex).every(n => { const p = SW.hex(n.hex[0], n.hex[1]); return p[0] > 0 && p[0] < SW.W && p[1] > 0 && p[1] < SW.H && SW.isLandHex(n.hex[0], n.hex[1]) }), 'seed hexes are land tiles inside the picture');
   const g = GEO.blank(), CN = GEO.NEEDS.filter(n => n.canon).length; ok(CN === 3 && GEO.progress(g).missing === GEO.NEEDS.length - CN && GEO.progress(g).settled === CN, 'fresh state: everything missing except what canon §M answered');
-  const z = GEO.add(g, 'point', { x: 10, y: 10, need: 'p_elu' }); ok(GEO.needStatus(g, GEO.NEEDS.find(n => n.id === 'p_elu')) === 'proposed' && z.status === 'proposed', 'a drawn shape is a proposal until confirmed'); ok(GEO.needStatus(g, GEO.NEEDS.find(n => n.id === 'z_aldren')) === 'done', 'Aldren border answered by canon §M');
+  const z = GEO.add(g, 'point', { x: 10, y: 10, need: 'p_elu' }); ok(GEO.needStatus(g, GEO.NEEDS.find(n => n.id === 'p_elu')) === 'proposed' && z.status === 'proposed', 'a drawn shape is a proposal until confirmed'); ok(GEO.needStatus(g, GEO.NEEDS.find(n => n.id === 'z_aldren')) === 'done', 'Talchor border answered by canon §M');
   z.status = 'confirmed'; ok(GEO.needStatus(g, GEO.NEEDS.find(n => n.id === 'p_elu')) === 'done', 'confirmed → done');
   g.needs.p_frostcap = { state: 'skip' }; g.needs.d_names = { state: 'decided' }; const pr = GEO.progress(g); ok(pr.done === 3 && pr.skip === 1 && pr.decided === 2 && pr.settled === 6, 'progress counts done/skip/decided (incl. canon §M)');
   const back = GEO.parse(GEO.serialize(g)); ok(back.points.length === 1 && back.needs.p_frostcap.state === 'skip', 'export → import round trip');

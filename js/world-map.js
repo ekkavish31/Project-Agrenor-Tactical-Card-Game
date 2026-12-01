@@ -119,7 +119,7 @@
   let TILELIST = [];
   function wtile(t, n, p, flip) { TILELIST.push({ n, x: p.x, y: p.y, flip }); return false }
   /* v98.1295 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
-  const REALM_TH = { aldren: 'อัลเดรน', frostmere: 'ฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'ซอลต์เฮเวน' };
+  const REALM_TH = { aldren: 'ทาลชอร์', frostmere: 'นูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'ฟาลเฟรน' };
   /* a drawn badge (no emoji font needed): fort = a crenellated tower · capital = a domed hall with a flag · port = an anchor */
   function placeBadge(kind, x, y, fs) {
     const r = fs * .62; g.save(); g.globalAlpha = .96; g.fillStyle = 'rgba(20,14,8,.78)'; g.strokeStyle = '#d8b46a'; g.lineWidth = fs * .08; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
@@ -129,7 +129,7 @@
     else { g.lineWidth = 1.6 * u; g.beginPath(); g.moveTo(x, y - 6 * u); g.lineTo(x, y + 5 * u); g.moveTo(x - 3.5 * u, y - 3 * u); g.lineTo(x + 3.5 * u, y - 3 * u); g.stroke(); g.beginPath(); g.arc(x, y - 1 * u, 6 * u, Math.PI * .2, Math.PI * .8); g.stroke(); g.beginPath(); g.arc(x, y - 7 * u, 1.4 * u, 0, 7); g.stroke() }
     g.restore();
   }
-  const placeName = o => (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[o.realm] || o.realm);
+  const placeName = o => o.name ? (o.kind === 'fort' ? 'ป้อม' : o.kind === 'capital' ? 'นคร' : 'ท่าเรือ') + o.name : (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[o.realm] || o.realm);   /* v98.1310 · Canon N1 names */
   /* v98.1308 · step 4 · the rules of the borders (js/realm-rules.js) need: the war stage, and a hex's realm / frontier / town / war-line distances */
   function warNow() { try { const g0 = WS.game(); if (!window.MainStory || window.MainStory.flag(g0, 'ending')) return 0; return window.MainStory.stage(g0)?.war || 0 } catch (e) { return 0 } }
   function realmCtx(t) {
@@ -235,13 +235,13 @@
       const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
       for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
       hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
-      /* v98.1308 · step 4 (js/realm-rules.js): who holds each hex + how far it is from the frontier and from the Aldren–Frostmere war line */
+      /* v98.1308 · step 4 (js/realm-rules.js): who holds each hex + how far it is from the frontier and from the Talchor–Nuleth war line */
       realmMap = new Map(); for (const [h, z] of realm) realmMap.set(K(h.c, h.r), z);
       { const bfs = seed => { const d = new Map(), q = []; for (const h of seed) { d.set(K(h.c, h.r), 0); q.push(h) } for (let i = 0; i < q.length; i++) { const h = q[i], dd = d.get(K(h.c, h.r)); if (dd >= 40) continue; for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r), k = K(c, r); if (!land(n) || d.has(k)) continue; d.set(k, dd + 1); q.push(n) } } return d };
         const nb = h => G.neighbors(h.c, h.r).map(([c, r]) => tile(c, r)).filter(land);
         frontierD = bfs(all.filter(h => land(h) && nb(h).some(n => realm.get(n) !== realm.get(h))));
         frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
-      /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Northgate is already a town */
+      /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Mirnul is already a town */
       placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
       for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing') continue; const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
@@ -253,7 +253,7 @@
           cs.sort((u, v) => Math.hypot(u.x - q.x, u.y - q.y) - Math.hypot(v.x - q.x, v.y - q.y)); segs.push([cs[0], cs[1], z || zn]) } }
       /* lines and names are drawn every frame as vectors (drawBorders) so they keep their width at every zoom */
       const sum = {}; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r), o = sum[z] || (sum[z] = { x: 0, y: 0, n: 0 }); o.x += p.x; o.y += p.y; o.n++ }
-      const NAME = { aldren: 'ราชอาณาจักรอัลเดรน', frostmere: 'ราชอาณาจักรฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'นครรัฐซอลต์เฮเวน', autoNE: 'เขตปกครองตนเอง', autoE: 'เขตปกครองตนเอง', autoSE: 'เขตปกครองตนเอง' };
+      const NAME = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐฟาลเฟรน', autoNE: 'เท็กเซีย · นูลคอร์', autoE: 'เท็กเซีย · คอรัล์ม', autoSE: 'เท็กเซีย · ไดคอร์' };
       bordSegs = segs.map(([a0, b0, z]) => [a0.x, a0.y, b0.x, b0.y, col(z)]);
       bordNames = Object.entries(sum).filter(([, o]) => o.n >= 6).map(([z, o]) => ({ t: NAME[z] || z, x: o.x / o.n, y: o.y / o.n, c: col(z), n: o.n }));
     }
@@ -281,7 +281,7 @@
   }
   function reed(t, x, y, rnd) { t.strokeStyle = '#3d4a2a'; t.lineWidth = 1.3; for (let i = -1; i <= 1; i++) { t.beginPath(); t.moveTo(x + i * 3, y); t.lineTo(x + i * 4 + (rnd() - .5) * 2, y - 8 - rnd() * 4); t.stroke() } t.fillStyle = 'rgba(70,90,60,.5)'; t.beginPath(); t.ellipse(x, y + 1, 7, 2.5, 0, 0, 7); t.fill() }
   function house(t, x, y, s, roof) { t.fillStyle = 'rgba(0,0,0,.25)'; t.fillRect(x - s * .5 + 2, y - 1, s, 3); t.fillStyle = '#e9dcc0'; t.fillRect(x - s * .5, y - s * .55, s, s * .55); t.fillStyle = roof; t.beginPath(); t.moveTo(x - s * .65, y - s * .5); t.lineTo(x, y - s * 1.05); t.lineTo(x + s * .65, y - s * .5); t.closePath(); t.fill(); t.fillStyle = '#5a3d22'; t.fillRect(x - 2, y - s * .3, 4, s * .3) }
-  /* v97.72 · Lakenhold: a ring wall, a keep and the mages' tower */
+  /* v97.72 · Chorasa: a ring wall, a keep and the mages' tower */
   function city(t, x, y) { t.fillStyle = 'rgba(120,100,70,.4)'; t.beginPath(); t.ellipse(x, y + 4, 42, 20, 0, 0, 7); t.fill(); t.strokeStyle = '#8f8778'; t.lineWidth = 4; t.beginPath(); t.ellipse(x, y + 2, 36, 16, 0, Math.PI * .95, Math.PI * 2.05); t.stroke();
     house(t, x - 22, y + 4, 12, '#b4523a'); house(t, x + 20, y + 6, 12, '#a8462f'); house(t, x - 6, y + 12, 13, '#c0603f'); house(t, x + 8, y - 4, 14, '#9c4a33');
     t.fillStyle = '#b8b0a0'; t.fillRect(x - 6, y - 26, 12, 26); t.fillStyle = '#6a4ab0'; t.beginPath(); t.moveTo(x - 9, y - 26); t.lineTo(x, y - 40); t.lineTo(x + 9, y - 26); t.fill(); t.fillStyle = '#d8b04a'; t.fillRect(x - 1, y - 48, 2, 9) }
@@ -630,7 +630,7 @@
     if (!h || modalOpen || drag?.moved) { tipEl.style.display = 'none'; return }
     const k = K(h.c, h.r), t = tile(h.c, h.r), known = isKnown(k), adj = G.dist(S.pos, h) === 1;
     let txt = known || adj ? G.BIOME[t.biome].name + (t.road ? ' · ถนน' : '') + (t.river ? ' · แม่น้ำ' : '') : 'หมอกดำ — ไม่รู้ว่ามีอะไร';
-    { const pl = (known || adj) && placeList.find(o => o.c === t.c && o.r === t.r); if (pl) txt = (pl.kind === 'fort' ? '🏰 ' : pl.kind === 'capital' ? '🏛 ' : '⚓ ') + placeName(pl) + ' (ยังไม่มีชื่อในบันทึก) · ' + txt }   /* v98.1307 · §M14 */
+    { const pl = (known || adj) && placeList.find(o => o.c === t.c && o.r === t.r); if (pl) txt = (pl.kind === 'fort' ? '🏰 ' : pl.kind === 'capital' ? '🏛 ' : '⚓ ') + placeName(pl) + ' · ' + (pl.kind === 'fort' ? pl.label : pl.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[pl.realm] || pl.realm) + ' · ' + txt }   /* v98.1307 · §M14 */
     const sc = G.stepCost(t); if ((known || adj) && sc < Infinity) txt += ' · ' + sc + ' ชม.'; else if (known && sc === Infinity) txt += ' · ผ่านไม่ได้';
     if (known && t.enc && !S.cleared[k] && t.enc.type !== 'trap' && t.enc.type !== 'battle' && !(t.enc.hidden && !visible.has(k))) txt += ' · ' + ({ battle: '⚔ ศัตรู', chest: '🎁 หีบ', camp: '⛺ จุดพัก', shrine: '✦ ศาลเจ้า', merchant: '💰 พ่อค้า', oldmap: '📜 แผนที่เก่า' }[t.enc.type] || '');
     if (known && t.enc?.landmark && !S.cleared[k]) txt = t.enc.name + ' · ' + txt;
@@ -947,7 +947,7 @@
   }
   /* one hex: move the token, spend time and food, reveal, then resolve what is there. Returns true to stop an auto-walk. */
   async function step(to) {
-    /* v98.1308 · crossing a border (js/realm-rules.js): a post on the road takes a toll; Frostmere at war asks first */
+    /* v98.1308 · crossing a border (js/realm-rules.js): a post on the road takes a toll; Nuleth at war asks first */
     if (window.RealmRules && realmMap) { const t0 = tile(to.c, to.r), a = realmMap.get(K(S.pos.c, S.pos.r)), b = realmMap.has(K(to.c, to.r)) ? realmMap.get(K(to.c, to.r)) : undefined;
       if (a !== undefined && b !== undefined && a !== b) { const x = RealmRules.crossing(a, b, { road: !!(t0?.road && tile(S.pos.c, S.pos.r)?.road), war: warNow() });
         if (x) {
@@ -985,7 +985,7 @@
     const night = nightness() > .6, dang = G.danger(world, t);
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
-    const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Frostmere at war */
+    const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Nuleth at war */
     const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
