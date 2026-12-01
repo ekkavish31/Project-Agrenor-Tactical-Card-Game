@@ -10,6 +10,7 @@ for (const t of T.TOWNS) {
   ok(m.exit && m.floor && Math.abs(m.exit.v) <= m.floor.d && Math.abs(m.exit.u) <= m.floor.w, t + ': exit on the floor');
   const all = [...m.stations, ...m.props]; ok(all.every(x => Math.abs(x.u) <= m.floor.w && Math.abs(x.v) <= m.floor.d), t + ': everything on the floor');
   ok(all.every(x => x.art.startsWith('img:') ? fs.existsSync(path.join(__dirname, '..', x.art.slice(4))) : subs.has(x.art)), t + ': every picture already exists (no new art)');
+  ok(all.every(x => !/^vt:(inn|shop|temple|healer|forge|market|player-house)|adventurer-guild|house-hero/.test(x.art)), t + ': no Fernvale buildings (creator 1 Dec · houses only)');
   ok(new Set(m.stations.map(s => s.id)).size === m.stations.length, t + ': station ids unique');
   ok(m.stations.every(s => s.actions.length && s.actions.every(a => a.startsWith('at:')) && s.door), t + ': stations hold anchors + a door');
   for (const a of ['at:inn', 'at:shop', 'at:hall', 'at:board', 'at:people', 'at:rest']) ok(m.stations.some(s => s.actions.includes(a)), t + ': has ' + a);
@@ -40,4 +41,6 @@ const VP = fs.readFileSync(path.join(__dirname, '..', 'village-place.html'), 'ut
 ok(/KINDS_OK = \[[^\]]*'town'/.test(VP) && /town-walk-maps\.js/.test(VP) && /TownWalkMaps\.MAPS\[PLACE\]/.test(VP), 'village-place: town kind + defaults');
 ok(/function walkTown\(/.test(BR) && /walkTown,walking/.test(BR) && /townWalk\?townWalk\.actions/.test(BR), 'bridge: walkTown + live actions');
 ok(/🚶 เดินในเมือง/.test(WM) && /walkTown\(id, opts, talkers\)/.test(WM) && /startsWith\('talk:'\)/.test(WM) && /town-walk-maps\.js/.test(fs.readFileSync(path.join(__dirname, '..', 'world-map.html'), 'utf8')), 'world map: walk button + loop');
+ok(/function townPeople\(\)/.test(VP) && /npc\/' \+ a\.who \+ '\/sw-stand\.webp/.test(VP) && /who: p\.pid/.test(WM), 'story people appear when their walk picture exists');
+{ const MF = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/asset-manifest.json'), 'utf8')).assets; for (const w of ['darren', 'helga', 'ingrid']) for (const k of ['stand', 'walk1']) { const e = MF.find(x => x.file === 'assets/village-town/npc/' + w + '/sw-' + k + '.webp'); ok(e && (e.status === 'missing' ? e.prompt.length > 100 : true), w + ' sw-' + k + ' registered (prompt while missing)') } }
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);

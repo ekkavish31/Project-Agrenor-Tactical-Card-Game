@@ -167071,6 +167071,141 @@
    "transparent": true,
    "subject": "ทอร์เบน",
    "artRevision": "v98.1281"
+  },
+  {
+   "id": "npc-darren-sw-stand",
+   "file": "assets/village-town/npc/darren/sw-stand.webp",
+   "category": "allies",
+   "status": "missing",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "เซอร์ดาร์เรน · ยืน (ทิศ SW)",
+   "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/darren-neutral.webp. Subject: Sir Darren, a tired middle-aged human knight guarding a closed mine: dented steel half-plate over a grey surcoat, plumed open helm, short dark hair, longsword at the hip, steady weary posture. Standing idle.",
+   "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
+   "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
+   "artRevision": "v98.1285"
+  },
+  {
+   "id": "npc-darren-sw-walk1",
+   "file": "assets/village-town/npc/darren/sw-walk1.webp",
+   "category": "allies",
+   "status": "missing",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "walk",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "เซอร์ดาร์เรน · เดินก้าวสั้น (ทิศ SW)",
+   "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/darren-neutral.webp. Subject: Sir Darren, a tired middle-aged human knight guarding a closed mine: dented steel half-plate over a grey surcoat, plumed open helm, short dark hair, longsword at the hip, steady weary posture. Short walking step (one leg forward), same scale as the standing picture.",
+   "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
+   "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
+   "artRevision": "v98.1285",
+   "frame": 1
+  },
+  {
+   "id": "npc-helga-sw-stand",
+   "file": "assets/village-town/npc/helga/sw-stand.webp",
+   "category": "allies",
+   "status": "missing",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "พี่น้องเฮลกา · ยืน (ทิศ SW)",
+   "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/helga-neutral.webp. Subject: Sister Helga, an elderly human pilgrim woman of a northern dawn-waiting faith: grey-blue hooded wool robe, silver-white hair under the hood, small ember lantern in hand, calm upright posture. Standing idle.",
+   "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
+   "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
+   "artRevision": "v98.1285"
+  },
+  {
+   "id": "npc-helga-sw-walk1",
+   "file": "assets/village-town/npc/helga/sw-walk1.webp",
+   "category": "allies",
+   "status": "missing",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "walk",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "พี่น้องเฮลกา · เดินก้าวสั้น (ทิศ SW)",
+   "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/helga-neutral.webp. Subject: Sister Helga, an elderly human pilgrim woman of a northern dawn-waiting faith: grey-blue hooded wool robe, silver-white hair under the hood, small ember lantern in hand, calm upright posture. Short walking step (one leg forward), same scale as the standing picture.",
+   "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
+   "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
+   "artRevision": "v98.1285",
+   "frame": 1
+  },
+  {
+   "id": "npc-ingrid-sw-stand",
+   "file": "assets/village-town/npc/ingrid/sw-stand.webp",
+   "category": "allies",
+   "status": "missing",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "อิงริด · ยืน (ทิศ SW)",
+   "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/ingrid-neutral.webp. Subject: Ingrid, a human refugee mother from a mountain-pass village: patched brown-grey wool hood and shawl, honey-blond hair, worn travelling boots, a cloth bundle on her back, tired but steady posture. Standing idle.",
+   "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
+   "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
+   "artRevision": "v98.1285"
+  },
+  {
+   "id": "npc-ingrid-sw-walk1",
+   "file": "assets/village-town/npc/ingrid/sw-walk1.webp",
+   "category": "allies",
+   "status": "missing",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "walk",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "อิงริด · เดินก้าวสั้น (ทิศ SW)",
+   "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/ingrid-neutral.webp. Subject: Ingrid, a human refugee mother from a mountain-pass village: patched brown-grey wool hood and shawl, honey-blond hair, worn travelling boots, a cloth bundle on her back, tired but steady posture. Short walking step (one leg forward), same scale as the standing picture.",
+   "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
+   "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
+   "artRevision": "v98.1285",
+   "frame": 1
   }
  ],
  "studioReviews": {

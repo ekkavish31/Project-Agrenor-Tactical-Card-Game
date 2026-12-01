@@ -25,8 +25,8 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 <nav id="shortcuts" aria-label="จุดทำงาน" hidden></nav><style>#shortcuts{display:none!important}</style>
 <script src="js/place-hud.js?v=v98.1185"></script><script src="js/town-hud.js?v=v98.1185"></script><div id="status" role="status">คลิกจุดทำงานเพื่อเดินไปใช้ · ลากเพื่อเลื่อนกล้อง · หมุนล้อเพื่อซูม</div>
 <section id="pick" hidden></section><section id="edit" hidden></section>
-<script src="js/game-settings.js?v=v98.1268"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.572"></script><script src="js/character-scale-adjust-data.js?v=v98.1253"></script><script src="js/character-scale-adjust.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1281"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1237"></script><script src="js/hero-follower.js?v=v98.1187"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1197"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script>
-<script src="js/ground-paint.js?v=v98.910"></script><script src="js/village-layout-v67.js?v=v98.920"></script><script src="js/town-walk-maps.js?v=v98.1284"></script><script src="js/village-painted-art.js?v=v98.946"></script><script src="js/placeable-art.js?v=v98.1090"></script><script>
+<script src="js/game-settings.js?v=v98.1268"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.572"></script><script src="js/character-scale-adjust-data.js?v=v98.1253"></script><script src="js/character-scale-adjust.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1285"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1237"></script><script src="js/hero-follower.js?v=v98.1187"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1197"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script>
+<script src="js/ground-paint.js?v=v98.910"></script><script src="js/village-layout-v67.js?v=v98.920"></script><script src="js/town-walk-maps.js?v=v98.1285"></script><script src="js/village-painted-art.js?v=v98.946"></script><script src="js/placeable-art.js?v=v98.1090"></script><script>
 'use strict';
 /* v38m · One 2.5D sub-map engine for every place (market, forge, home). Layout = data (localStorage 'place-maps-v1',
    defaults below, pushed into js/game-settings.js?v=v98.1268 A station walks the hero to its door and runs the game's own place
@@ -1032,6 +1032,22 @@ function vendorDefault(s) {
 window.vendorDefault = vendorDefault;
 const vendorFace = s => ({ SW: 'SW', SE: 'SE' })[s.vendor?.face] || vendorDefault(s).face;
 const vendorWorld = s => { const df = vendorDefault(s), v = s.vendor || {}; return { u: s.u + (v.du ?? df.du), v: s.v + (v.dv ?? df.dv) } };
+/* v98.1285 · TODO §48.5: in a walkable town, the story people the world map lists (talk actions with `who`) stand beside the station of their work —
+   ONLY when their walk picture exists (assets/village-town/npc/<id>/sw-stand.webp · registered as "missing" in the asset manifest until painted). Clicking them = the station. */
+function townPeople() {
+ if (KIND !== 'town') return [];
+ const out = [], count = {};
+ for (const a of state?.actions || []) {
+  if (!a.who || !Array.isArray(a.with) || !/^[a-z0-9_-]+$/i.test(a.who)) continue;
+  const i = M.stations.findIndex(s => (s.actions || []).some(x => a.with.includes(x))); if (i < 0) continue;
+  const im = TownArt.image('assets/village-town/npc/' + a.who + '/sw-stand.webp'); if (!im || (im.complete && !im.naturalWidth)) continue;
+  const s = M.stations[i], d = s.door || { du: 0, dv: 1.5 }, n = count[i] = (count[i] || 0) + 1, side = (n % 2 ? 1 : -1) * Math.ceil(n / 2) * .9;
+  const wu = s.u + d.du * .75 + (d.dv ? side : 0), wv = s.v + d.dv * .75 + (d.du ? side : 0), p = project(wu, wv), px = CharSize.VILLAGE_HERO_PX * (CharSize.DRAW.ally / CharSize.DRAW.hero) * window.placeScale();
+  hits.push({ type: 'station', i, r: { x: p.x - px * .22, y: p.y - px * .9, w: px * .44, h: px * .95 } });
+  out.push({ y: p.y, vendor: true, wu, wv, draw: () => { if (im.complete && im.naturalWidth) { g.fillStyle = 'rgba(20,16,10,.28)'; g.beginPath(); g.ellipse(p.x, p.y, 15 * PLACE_CHAR_K, 6 * PLACE_CHAR_K, 0, 0, 7); g.fill(); g.drawImage(im, p.x - px / 2, p.y - px * 360 / 384, px, px) } } });
+ }
+ return out
+}
 function vendorObj(s, i) {
  if (!s.vendor?.kind || !VENDOR_KINDS[s.vendor.kind]) return null;
  const w = vendorWorld(s), p = project(w.u, w.v), face = vendorFace(s), kind = s.vendor.kind, hash = [...kind + s.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 628 / 100,
@@ -1196,6 +1212,7 @@ function draw(t) {
   })
  });
  M.stations.forEach((s, i) => { const o = vendorObj(s, i); if (o) objects.push(o) });   /* v98.556 */
+ for (const o of townPeople()) objects.push(o);   /* v98.1285 · §48.5 */
  /* v98.309 · composite props (same `cmp` id): one shared footprint = union box, member boxes kept as .parts */
  const cmpFp = new Map();
  for (const o of M.props) if (o.cmp) { const b = PieceGeometry.footprint(o, o.u, o.v); let U = cmpFp.get(o.cmp); if (!U) cmpFp.set(o.cmp, U = { ...b, parts: [] }); else { U.u0 = Math.min(U.u0, b.u0); U.u1 = Math.max(U.u1, b.u1); U.v0 = Math.min(U.v0, b.v0); U.v1 = Math.max(U.v1, b.v1) } U.parts.push(...(b.parts || [b])) }

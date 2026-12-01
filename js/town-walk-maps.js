@@ -3,6 +3,7 @@
    • Each map is a sub-map of the 2.5D place engine (village-place.html · kind 'town') with the key m-<town>-square (the same key js/place-catalog.js gives
      "ลานกลางเมือง", so the creator can re-arrange it in the sub-map editor; an edited copy in place-maps-v1 wins over these defaults).
    • TEMPORARY: built only from pictures that already exist (no new art · 48.5c asks the creator before any picture is generated).
+     v98.1285 · creator 1 Dec: NO Fernvale buildings here (inn/shop/temple/guild … are Fernvale's own) — only plain houses stand in for every building until real art.
    • Stations hold ANCHORS (at:*), not actions. The world map sends the town's live options (the same list as the town menu) and each option joins the
      station whose anchor it names (anchor() below) — so every rule stays in js/world-map.js / js/town-services.js / js/story-cast.js.
    API: TownWalkMaps.MAPS · has(town) · key(town) · anchor(value, town, map?) */
@@ -20,8 +21,8 @@
       floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/tactics/ruins-stone-arch-v01.webp', 430),
-        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 520, 'f1'),
-        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'vt:shop.png', 460, 'm1'),
+        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-8.webp', 520, 'f1'),
+        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'img:assets/village-town/buildings/npc-house-5.webp', 440, 'm1'),
         ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         board(3.5, 0.5),
         ST('rest', 'กองไฟพักเหนื่อย', 'at:rest', -3, 3.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
@@ -38,7 +39,7 @@
         ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-stone', 540),
         ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/tactics/props/crates.webp', 300, 'm2'),
-        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500, 'f2'),
+        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-1.webp', 500, 'f2'),
         ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, 'decor:trail-tent', 300),
         ST('faith', 'ที่พักผู้แสวงบุญ', 'at:faith', -3.5, 7.5, 1, 1, { du: 1.8, dv: 0 }, 'img:assets/tactics/props/standstone.webp', 200),
         board(3, -1.5),
@@ -52,12 +53,12 @@
     [key('lakenhold')]: { name: 'นครหลวงลาเคนฮอลด์ · ย่านจัตุรัส', sub: 'ย่านจัตุรัสกลางนครหลวง · สมาคม หอคอย พิพิธภัณฑ์ และมหาวิหารอยู่รอบลาน', kind: 'town', town: 'lakenhold', temp: true,
       floor: { w: 12, d: 11, tex: 'ground/cobble.png', walls: false, fence: 'stone' }, exit: { u: 0, v: 10.4 },
       stations: [
-        ST('temple', 'มหาวิหาร', 'at:temple', 0, -8, 3.4, 2.6, { du: 0, dv: 3.4 }, 'vt:temple.png', 560),
-        ST('guild', 'สำนักใหญ่สมาคม', 'at:guild', -8.5, -5, 3, 2.6, { du: 3.4, dv: 0 }, 'img:assets/objects/adventurer-guild.webp', 480),
+        ST('temple', 'มหาวิหาร', 'at:temple', 0, -8, 3.4, 2.6, { du: 0, dv: 3.4 }, 'img:assets/village-town/buildings/house-02.webp', 480),
+        ST('guild', 'สำนักใหญ่สมาคม', 'at:guild', -8.5, -5, 3, 2.6, { du: 3.4, dv: 0 }, 'img:assets/village-town/buildings/house-03.webp', 460),
         ST('museum', 'พิพิธภัณฑ์', 'at:museum', 8.5, -5, 2.6, 2.4, { du: -3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 440),
         ST('tower', 'ลานหอคอยเวท', 'at:tower', 8.5, 2.5, 1.2, 1.2, { du: -2, dv: 0 }, 'int:telescope', 200),
-        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500, 'f3'),
-        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, 'vt:shop.png', 440, 'm3'),
+        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-4.webp', 480, 'f3'),
+        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, 'img:assets/village-town/buildings/npc-house-6.webp', 420, 'm3'),
         ST('hall', 'ศาลาว่าการเมือง', 'at:hall', 4.5, 7.5, 1, .8, { du: -1.8, dv: 0 }, 'int:reg-desk', 200),
         ST('gate', 'ท่าเรือข้ามฟาก', 'at:gate', 11, 8.6, 1.4, 1, { du: -1.8, dv: 0 }, 'decor:v1-rowboat', 240),
         board(-2.5, -3),
@@ -73,7 +74,7 @@
         ST('gate', 'ประตูชายป่า', 'at:gate', 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-timber', 520),
         ST('lodge', 'ที่พักพรานนำทาง', 'at:lodge', -8.5, -4.5, 2, 1.6, { du: 3, dv: 0 }, 'decor:trail-map-shelter', 340),
         ST('fire', 'กองไฟเล่าเรื่อง', ['at:fire', 'at:rest'], 0, 0.5, 1, 1, { du: 0, dv: 1.8 }, 'int:fire-pit', 180),
-        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, 'vt:inn.png', 500, 'f1'),
+        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-7.webp', 460, 'f1'),
         ST('shop', 'แผงเสบียง', 'at:shop', 8.5, 4, 2, 1.6, { du: -2.8, dv: 0 }, 'decor:market-stall-red', 300, 'm1'),
         ST('hall', 'บ้านผู้ดูแลค่าย', 'at:hall', -8.5, 4, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         board(-3.5, -3),
