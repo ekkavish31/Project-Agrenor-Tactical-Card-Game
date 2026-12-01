@@ -35,7 +35,7 @@ ok(Object.values(D.CAST).every(c => !c.code || CP.has(c.code)), 'code portraits 
   ok(SW.GREY.every(g => g.src && g.r && g.n && Number.isFinite(g.x) && g.x >= 0 && g.x <= SW.W && g.y >= 0 && g.y <= SW.H), 'every grey node has a source, a description and a position on the picture');
   ok(SW.GREY.every(g => !g.placeholder || /ยังไม่ตั้งชื่อ|ตัวยึด/.test(g.n + g.src)), 'placeholders are labelled as not canon');
   ok(SW.GREY.every(g => !g.zone || SW.ZONES[g.zone]), 'grey nodes point to real zones');
-  /* v98.1290 · Canon §M: every town lies inside the zone of its realm (js/settlements.js realm) and in no other political zone */
+  /* v98.1291 · Canon §M: every town lies inside the zone of its realm (js/settlements.js realm) and in no other political zone */
   { const ST = require(path.join(__dirname, '..', 'js', 'settlements.js')), inP = (x, y, P) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o } return o };
     const POL = ['aldren', 'westPlains', 'lakeState', 'riverConf', 'saltHaven', 'autoNE', 'autoE', 'autoSE', 'frostmere'];
     for (const [t, o] of Object.entries(ST.SETTLEMENTS)) { const [x, y] = SW.WPOS[t], inside = POL.filter(z => inP(x, y, SW.ZONES[z].pts)); ok(o.realm && inside.length === 1 && inside[0] === o.realm, t + ' lies in its realm ' + o.realm + ' (found: ' + inside.join(',') + ')') }
