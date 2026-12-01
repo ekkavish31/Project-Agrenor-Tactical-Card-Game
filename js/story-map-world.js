@@ -35,7 +35,7 @@
   /* v98.1306 · TODO §48.7 step 3: PROPOSED capitals / ports / forts (js/realm-proposals.js · tools/build-realm-proposals.cjs) — grey dashed pins, not canon until approved
      (docs/lore/REALM-PROPOSALS-TH.md). Northgate (already canon) is not repeated. */
   { const PR = root.REALM_PROPOSALS || (typeof require === 'function' ? (() => { try { return require('./realm-proposals.js') } catch (e) { return null } })() : null), IC = { capital: '🏛', port: '⚓', fort: '🏰' };
-    for (const o of PR || []) if (o.type !== 'existing') GREY.push(g('prop_' + o.id, 'ข้อเสนอ: ' + (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า'), IC[o.kind] || '◇', o.kind === 'fort' ? 'wonder' : 'city', o.px[0], o.px[1], o.n + ' · ' + o.why, 'ข้อเสนอ · ตัวยึด (รออนุมัติ · REALM-PROPOSALS-TH.md · ' + o.id + ')', { placeholder: true, loc: 'approx', proposal: o.id, zone: o.realm })) }
+    for (const o of PR || []) if (o.type !== 'existing') GREY.push(g('prop_' + o.id, (o.approved ? '' : 'ข้อเสนอ: ') + (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + ' (ยังไม่ตั้งชื่อ)', IC[o.kind] || '◇', o.kind === 'fort' ? 'wonder' : 'city', o.px[0], o.px[1], o.n + ' · ' + o.why, o.approved ? 'MAIN-STORY-CANON §M14 · ' + o.id + ' (ชื่อยังไม่ตั้ง)' : 'ข้อเสนอ · ตัวยึด (รออนุมัติ · REALM-PROPOSALS-TH.md · ' + o.id + ')', { placeholder: true, loc: 'approx', proposal: o.id, zone: o.realm })) }   /* v98.1307 · approved = canon (§M14), still unnamed */
   /* โซน (hex โดยประมาณ → พิกัดภาพ) · hexPts ใช้วาดบน canvas ตัดด้วยแผ่นดิน */
   const Z = (n, c, hexPts, r, src, more = {}) => ({ n, c, hex: hexPts, pts: hexPts.map(([a, b]) => hex(a, b)), r, src, ...more });
   const ZONES = {
