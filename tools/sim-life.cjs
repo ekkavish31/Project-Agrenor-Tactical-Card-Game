@@ -37,7 +37,7 @@ const score = (w, noise = .35) => Object.entries(w).reduce((a, [k, v]) => a + v 
 
 /* ---------- บันทึกเหตุการณ์ ---------- */
 const out = [], say = (t, lvl = 0) => out.push((lvl ? '  '.repeat(lvl) : '') + t);
-const place = { fernvale: 'เฟิร์นเวล', lakenhold: 'นครหลวงลาเคนฮอลด์', willowshore: 'วิลโลว์ชอร์', deepcairn: 'ดีปแคร์น', northgate: 'ด่านหินเหนือ', thornwatch: 'ธอร์นวอตช์', vinehollow: 'ไวน์ฮอลโลว์', brookmere: 'บรู๊คเมียร์', haven: 'ซอลต์เฮเวน' };
+const place = { fernvale: 'เฟิร์นเวล', lakenhold: 'นครหลวงชอราซา', willowshore: 'วิลโลว์ชอร์', deepcairn: 'ดีปแคร์น', northgate: 'ด่านเมียร์นูล', thornwatch: 'ธอร์นวอตช์', vinehollow: 'ไวน์ฮอลโลว์', brookmere: 'บรู๊คเมียร์', haven: 'ฟาลเฟรน' };
 const TOWNS = ['northgate', 'lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'haven', 'vinehollow', 'brookmere'];
 const S = { gold: 70, party: [], bench: [], cargo: {}, svc: {}, hp: 60 }; let lastStage = M.stage(g).id, seenChron = 0, seenPlace = {}, visits = 0, fights = 0, mayaHeld = 0;
 const stageName = () => M.stage(g).name;

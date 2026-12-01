@@ -1,4 +1,4 @@
-/* v97.72 · the Kingdom of Aldren: the capital and four villages (js/settlements.js · js/world-gen.js · js/town-services.js) */
+/* v97.72 · the Kingdom of Talchor: the capital and four villages (js/settlements.js · js/world-gen.js · js/town-services.js) */
 const assert = require('node:assert/strict');
 const g = { day: 1, village: { coins: 100, story: { mode: 'active' }, character: { job: 'mage', jobs: { mage: { lv: 1, jp: 0 } } } } };
 globalThis.WorldState = { game: () => g, commit: () => { }, world: () => null };
@@ -8,7 +8,7 @@ const G = require('../js/world-gen.js'); const TS = require('../js/town-services
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ }, eq = (a, b, m) => { assert.equal(a, b, m); n++ };
 const NEW = ['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow'];
 for (const id of NEW) { const T = ST.SETTLEMENTS[id]; ok(T && T.text && T.cheap.length && ST.LOCALS[id]?.length >= 2, id + ' has data and people'); ok(F.FACTIONS[T.ruler], id + ' ruler is a faction') }
-ok(ST.SETTLEMENTS.lakenhold.capital && ST.SETTLEMENTS.lakenhold.size === 'city', 'Lakenhold is the capital'); ok(F.FACTIONS.crown, 'the crown is a faction');
+ok(ST.SETTLEMENTS.lakenhold.capital && ST.SETTLEMENTS.lakenhold.size === 'city', 'Chorasa is the capital'); ok(F.FACTIONS.crown, 'the crown is a faction');
 for (const k of ['dye', 'crystal', 'wine']) ok(ST.TRADE[k] && ST.GOODS[k], k + ' is a trade good');
 /* names: no element names (Kaelam) in any settlement name */
 const ELEM = ['Elu', 'Lutha', 'Fren', 'Grat', 'Caelim', 'Sylfae', 'Nytha', 'Dephor', 'Yalm', 'ไฟ', 'น้ำแข็ง', 'แสง', 'ลม', 'ดิน', 'มืด'];
@@ -28,6 +28,6 @@ eq(TS.list(S, 'deepcairn')[0].disabled, true, 'one shift a day');
 r = TS.run(S, 'lakenhold', 'museum', {}); ok(!S.cargo.crystal && S.gold > 102, 'the museum buys the crystal');
 S.gold = 100; r = TS.run(S, 'lakenhold', 'tower', { game: () => g }); eq(g.village.character.jobs.mage.jp, 20, 'a lesson in the tower: +20 job points');
 r = TS.run(S, 'vinehollow', 'spring', { healParty: () => { } }); eq(S.hp, 60); eq(S.fatigue, 0);
-/* the royal guard ladder at Lakenhold ends at the grand general */
-eq(O.OFFICES.royal.town, 'lakenhold'); eq(O.OFFICES.royal.ranks.at(-1)[0], 'แม่ทัพใหญ่แห่งอัลเดรน');
+/* the royal guard ladder at Chorasa ends at the grand general */
+eq(O.OFFICES.royal.town, 'lakenhold'); eq(O.OFFICES.royal.ranks.at(-1)[0], 'แม่ทัพใหญ่แห่งทาลชอร์');
 console.log('kingdom: ' + n + ' checks passed');

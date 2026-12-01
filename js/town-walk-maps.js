@@ -1,4 +1,4 @@
-/* v98.1283 · TODO §48.5 (creator 1 Dec 2026 · Canon L4): walkable towns ONLY for the towns that carry the story — ดีปแคร์น · ด่านหินเหนือ · ลาเคนฮอลด์ (one district) · ธอร์นวอตช์.
+/* v98.1283 · TODO §48.5 (creator 1 Dec 2026 · Canon L4): walkable towns ONLY for the towns that carry the story — ดีปแคร์น · ด่านเมียร์นูล · ชอราซา (one district) · ธอร์นวอตช์.
    Every other town stays a menu.
    • Each map is a sub-map of the 2.5D place engine (village-place.html · kind 'town') with the key m-<town>-square (the same key js/place-catalog.js gives
      "ลานกลางเมือง", so the creator can re-arrange it in the sub-map editor; an edited copy in place-maps-v1 wins over these defaults).
@@ -33,7 +33,7 @@
         P('img:assets/tactics/props/beam.webp', 1.8, -4.6, .8), P('img:assets/tactics/props/crates.webp', 10.4, -1), P('img:assets/tactics/props/barrel.webp', -10.4, -0.6),
         P('decor:lamp-post', -2.4, -2.6, .5), P('decor:lamp-post', 2.4, -2.6, .5), P('decor:woodpile', -10.6, 8.6), P('decor:cart', 9.8, 9), P('decor:signpost', 3.2, 9.6),
         P('img:assets/tactics/rock.webp', -6, 9.6, .8), P('img:assets/village-town/nature/w1-fir-tree.webp', -11.2, 3), P('img:assets/village-town/nature/w1-fir-tree.webp', 11.2, 2.6)] },
-    [key('northgate')]: { name: 'ด่านหินเหนือ', sub: 'ด่านบนช่องเขาเหนือ · ทหาร ผู้แสวงบุญ และค่ายผู้อพยพอยู่ในกำแพงเดียวกัน', kind: 'town', town: 'northgate', temp: true,
+    [key('northgate')]: { name: 'ด่านเมียร์นูล', sub: 'ด่านบนช่องเขาเหนือ · ทหาร ผู้แสวงบุญ และค่ายผู้อพยพอยู่ในกำแพงเดียวกัน', kind: 'town', town: 'northgate', temp: true,
       floor: { w: 12, d: 11, tex: 'paving', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-stone', 540),
@@ -50,7 +50,7 @@
         P('decor:trail-watch-platform', -10.8, -8.8), P('decor:trail-watch-platform', 10.8, -8.8), P('decor:banner-pole', -2.6, -5.6, .62), P('decor:banner-pole', 2.6, -5.6, .62),
         P('img:assets/village-town/edge/snow-pine-l.webp', -11.4, 8.6), P('img:assets/village-town/edge/snow-rock-m.webp', 11.2, 9.6), P('img:assets/village-town/edge/snowdrift.webp', -6.6, 10.2),
         P('img:assets/village-town/edge/snow-pine-m.webp', -11.6, -1.4), P('int:brazier', -2.2, 8.6, .8), P('img:assets/tactics/props/barrel.webp', 6.6, -2.4), P('decor:signpost', 2.6, 9.8)] },
-    [key('lakenhold')]: { name: 'นครหลวงลาเคนฮอลด์ · ย่านจัตุรัส', sub: 'ย่านจัตุรัสกลางนครหลวง · สมาคม หอคอย พิพิธภัณฑ์ และมหาวิหารอยู่รอบลาน', kind: 'town', town: 'lakenhold', temp: true,
+    [key('lakenhold')]: { name: 'นครหลวงชอราซา · ย่านจัตุรัส', sub: 'ย่านจัตุรัสกลางนครหลวง · สมาคม หอคอย พิพิธภัณฑ์ และมหาวิหารอยู่รอบลาน', kind: 'town', town: 'lakenhold', temp: true,
       floor: { w: 12, d: 11, tex: 'ground/cobble.png', walls: false, fence: 'stone' }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('temple', 'มหาวิหาร', 'at:temple', 0, -8, 3.4, 2.6, { du: 0, dv: 3.4 }, 'img:assets/village-town/buildings/house-02.webp', 480),

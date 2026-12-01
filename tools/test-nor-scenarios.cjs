@@ -17,7 +17,7 @@ const txt = pages => pages.map(p => p.text).join('\n');
 { const g = game(3); M.check(g); for (const lv of [5, 7, 9, 11, 12, 13, 14]) { g.village.character.level = lv; M.check(g) }
   ok(M.is(g, 'climax'), 'S1: levels alone walk the story to the climax (nothing blocks on skipped optional places)');
   ok(!M.flag(g, 'mipJoined') || !M.flag(g, 'finaleRelease'), 'S1: nobody forced a collar release');
-  const so = E.sideOptions(g), open = so.filter(o => o.ok); ok(open.length >= 1 && open.some(o => o.id === 'aldren'), 'S1: with nothing done, at least the Aldren end is open'); ok(so.filter(o => !o.ok).every(o => o.why), 'S1: every closed end says why');
+  const so = E.sideOptions(g), open = so.filter(o => o.ok); ok(open.length >= 1 && open.some(o => o.id === 'aldren'), 'S1: with nothing done, at least the Talchor end is open'); ok(so.filter(o => !o.ok).every(o => o.why), 'S1: every closed end says why');
   const r = E.run(g, S0(), { release: 'wait', side: 'aldren' }); ok(r && r.ending === 'aldren' && M.is(g, 'end'), 'S1: the ending runs and the story reaches the end'); }
 
 /* ---- 2 · release: fast / trade / wait / over-feed → exactly ONE release, clash before the ending ---- */
@@ -45,7 +45,7 @@ for (const how of ['free', 'trade', 'wait']) {
 
 /* ---- 4 · Sigrid (creator 30 Nov: giantfolk, known from the start) is the same everywhere ---- */
 { const P = globalThis.VillageLife.P; const s = P.sigrid; ok(/เผ่าคนยักษ์/.test(s.story) && /เผ่าคนยักษ์/.test(s.origin), 'S4: her profile says giantfolk from the north');
-  const letter = C.byId.sigrid; ok(!/สัญชาติ|เรียกข้ากลับเข้าสังกัด/.test(letter.text) && /ไม่ใช่ของคนเขียน|ตราบนซอง/.test(letter.text), 'S4: the Frostmere seal proves neither nationality nor allegiance');
+  const letter = C.byId.sigrid; ok(!/สัญชาติ|เรียกข้ากลับเข้าสังกัด/.test(letter.text) && /ไม่ใช่ของคนเขียน|ตราบนซอง/.test(letter.text), 'S4: the Nuleth seal proves neither nationality nor allegiance');
   const all = fs.readFileSync(J('village-life.js'), 'utf8') + fs.readFileSync(J('crossroads.js'), 'utf8') + fs.readFileSync(J('endings.js'), 'utf8'); ok(!/ซิกริด[^\n]{0,60}(เป็นมนุษย์|คนแคระ)/.test(all), 'S4: no text calls her human or a dwarf');
   ok(P.olwen && /คนแคระ/.test(P.olwen.story), 'S4: Olwen is a dwarf'); }
 

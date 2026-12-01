@@ -27,7 +27,7 @@
     for (const [t, z] of poly) if (nb(t).some(n => poly.get(n) !== z)) { dB.set(t, 0); q.push(t) }
     for (let h = 0; h < q.length; h++) { const t = q[h], d = dB.get(t); if (d >= band) continue; for (const n of nb(t)) if (!dB.has(n)) { dB.set(n, d + 1); q.push(n) } }
     const pins = new Map(); for (const p of [...(world.towns || []), ...(world.home ? [world.home] : [])]) { const t = T[key(p.c, p.r)]; if (land(t)) pins.set(t, poly.get(t)) }
-    /* a small realm with no interior (Salt Haven) keeps all of its zone */
+    /* a small realm with no interior (Palfren) keeps all of its zone */
     const inner = {}; for (const [t, z] of poly) if (!dB.has(t) || dB.get(t) >= band) inner[z] = (inner[z] || 0) + 1;
     for (const [t, z] of poly) if (z && (inner[z] || 0) < 12 * g.k * g.k) pins.set(t, z);
     const out = new Map(), best = new Map(), heap = [];

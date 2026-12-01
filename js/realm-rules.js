@@ -5,12 +5,12 @@
          Off the road there is no post — but the wild way is where ambushes are (danger()).
        - into FROSTMERE while the war is on (war stage ≥ 1): it is the enemy's land — the walk stops and asks first (ctx.ask).
    • danger(ctx) — a multiplier for the ambush chance of one hex: safer near a town of the realm, riskier on the frontier and in unclaimed land,
-     much riskier inside Frostmere during the war; the war front (Aldren ↔ Frostmere) gets riskier as the war grows.
-   • foe(ctx, pick) — near the war front, or inside Frostmere at war, some ambushes are soldiers instead of beasts.
-   No names are invented: the posts are named by role ("ด่านของอัลเดรน"). */
+     much riskier inside Nuleth during the war; the war front (Talchor ↔ Nuleth) gets riskier as the war grows.
+   • foe(ctx, pick) — near the war front, or inside Nuleth at war, some ambushes are soldiers instead of beasts.
+   No names are invented: the posts are named by role ("ด่านของทาลชอร์"). */
 (function (root) {
   'use strict';
-  const NAME = { aldren: 'อัลเดรน', frostmere: 'ฟรอสต์เมียร์', westPlains: 'รัฐที่ราบตะวันตก', lakeState: 'รัฐลุ่มทะเลสาบ', riverConf: 'สมาพันธ์ลุ่มแม่น้ำใต้', saltHaven: 'ซอลต์เฮเวน', autoNE: 'เขตปกครองตนเองชายเขา', autoE: 'เขตปกครองตนเองชายเขา', autoSE: 'เขตปกครองตนเองชายเขา' };
+  const NAME = { aldren: 'ทาลชอร์', frostmere: 'นูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'ฟาลเฟรน', autoNE: 'เท็กเซีย · นูลคอร์', autoE: 'เท็กเซีย · คอรัล์ม', autoSE: 'เท็กเซีย · ไดคอร์' };
   const auto = z => /^auto/.test(z || '');
   /* toll by the realm you ENTER (a city-state asks little; the war kingdom asks a lot of foreigners) */
   const TOLL = { aldren: 6, westPlains: 6, lakeState: 8, riverConf: 5, saltHaven: 4, frostmere: 12 };
@@ -18,14 +18,14 @@
     if (from === to || to === undefined) return null;
     const war = ctx.war || 0, road = !!ctx.road;
     if (to === null) return { kind: 'leave', msg: 'ออกจากเขต' + (NAME[from] || '') + ' — ที่นี่ไม่มีใครปกครอง' };
-    if (auto(to)) return { kind: 'enter', msg: 'เข้าเขตปกครองตนเองชายเขา — หมู่บ้านดูแลกันเอง ไม่มีด่าน', toll: 0 };
-    if (to === 'frostmere' && war >= 1) return { kind: 'enemy', ask: true, msg: 'ข้างหน้าคือแดนฟรอสต์เมียร์ — สงครามยังไม่จบ ทหารลาดตระเวนของฝ่ายเหนือจะไม่ถามว่าเจ้ามาจากไหน', toll: road ? TOLL.frostmere : 0 };
-    if (to === 'aldren') return { kind: 'home', msg: 'กลับเข้าเขตอัลเดรน' + (road ? ' — ทหารด่านโบกให้ผ่าน คนของราชอาณาจักรไม่เสียค่าผ่าน' : ''), toll: 0 };   /* the hero is from Fernvale: Aldren's own posts let them through */
+    if (auto(to)) return { kind: 'enter', msg: 'เข้าเขตปกครองตนเองเท็กเซีย — หมู่บ้านดูแลกันเอง ไม่มีด่าน', toll: 0 };
+    if (to === 'frostmere' && war >= 1) return { kind: 'enemy', ask: true, msg: 'ข้างหน้าคือแดนนูเลท — สงครามยังไม่จบ ทหารลาดตระเวนของฝ่ายเหนือจะไม่ถามว่าเจ้ามาจากไหน', toll: road ? TOLL.frostmere : 0 };
+    if (to === 'aldren') return { kind: 'home', msg: 'กลับเข้าเขตทาลชอร์' + (road ? ' — ทหารด่านโบกให้ผ่าน คนของราชอาณาจักรไม่เสียค่าผ่าน' : ''), toll: 0 };   /* the hero is from Fernvale: Talchor's own posts let them through */
     if (!road) return { kind: 'enter', msg: 'เข้าเขต' + NAME[to] + ' ทางป่า — ไม่ผ่านด่าน', toll: 0 };
     const toll = TOLL[to] ?? 6;
     return { kind: 'post', msg: '🏰 ด่านของ' + NAME[to] + ' — ค่าผ่าน ' + toll + ' 💰', toll };
   }
-  /* ctx: { realm, frontier (hexes to the nearest other realm, in 12-km units), nearTown (km to the nearest town of the same realm), war, front (km to the Aldren–Frostmere line) } */
+  /* ctx: { realm, frontier (hexes to the nearest other realm, in 12-km units), nearTown (km to the nearest town of the same realm), war, front (km to the Talchor–Nuleth line) } */
   function danger(ctx = {}) {
     const z = ctx.realm, war = ctx.war || 0; let m = 1;
     if (z === null) m *= 1.4; else if (auto(z)) m *= 1.1;

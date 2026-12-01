@@ -127,8 +127,8 @@ def to_new(c, r):           # base cell → nearest new cell
             if d < bd: bd, best = d, [cc, r2]
     return best
 marks = {k: to_new(*m) for k, m in old['marks'].items()}
-# v98.1308 · the rumoured abandoned stone mine (a quest place, not the story's Deepcairn) sat in Frostmere's snowfields after the crop — it moves to Aldren's northern hills (TODO §48.7 step 4)
-marks['mine'] = [116, 40]   # k2 cell: hills inside Aldren, ~50 km from the Frostmere line
+# v98.1308 · the rumoured abandoned stone mine (a quest place, not the story's Deepcairn) sat in Nuleth's snowfields after the crop — it moves to Talchor's northern hills (TODO §48.7 step 4)
+marks['mine'] = [116, 40]   # k2 cell: hills inside Talchor, ~50 km from the Nuleth line
 for k, (c, r) in marks.items():           # every mark stands on land
     if grid[r][c] in 'wmMv': grid[r][c] = 'g' if k != 'frost' else 'H'
 

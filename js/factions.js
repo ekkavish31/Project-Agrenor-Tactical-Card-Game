@@ -11,8 +11,8 @@
     guild: { name: 'สมาคมนักผจญภัย', icon: '⚔', col: '#b0502e', perk: 'ค่าจ้างงานกิลด์สูงขึ้น' },
     merchants: { name: 'พ่อค้าแห่งหุบเขา', icon: '⚖', col: '#c9902e', perk: 'ของในร้านค้าและตลาดถูกลง' },
     temple: { name: 'วิหารธาตุ', icon: '⛩', col: '#7a6ac8', perk: 'ถวายได้น้ำมนต์มากขึ้น' },
-    garrison: { name: 'กองทหารด่านเหนือ', icon: '🛡', col: '#4f7fb0', perk: 'ของที่ด่านหินเหนือถูกลง' },   /* v97.43 · rules Northgate (js/settlements.js) */
-    crown: { name: 'ราชสำนักอัลเดรน', icon: '👑', col: '#8a5ab0', perk: 'ของในนครหลวงและหมู่บ้านหลวงถูกลง' }   /* v97.72 · the king's court at Lakenhold */
+    garrison: { name: 'กองทหารด่านเหนือ', icon: '🛡', col: '#4f7fb0', perk: 'ของที่ด่านเมียร์นูลถูกลง' },   /* v97.43 · rules Mirnul (js/settlements.js) */
+    crown: { name: 'ราชสำนักทาลชอร์', icon: '👑', col: '#8a5ab0', perk: 'ของในนครหลวงและหมู่บ้านหลวงถูกลง' }   /* v97.72 · the king's court at Chorasa */
     ,
     /* v98.474 · main story (docs/lore/MAIN-STORY-CANON.md): shown in the panel only once MainStory.reveal(g, needs) is true — names are placeholders until the author names them */
     north: { name: 'อาณาจักรเหนือ', icon: '❄', col: '#6a8ab0', perk: 'ข่าวจากแนวรบเหนือ', needs: 'north' },

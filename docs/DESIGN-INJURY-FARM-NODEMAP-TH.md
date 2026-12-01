@@ -115,9 +115,9 @@
 | deepcairn | หมู่บ้านดีปแคร์น (เหมืองผลึก) | village |
 | vinehollow | หมู่บ้านไวน์ฮอลโลว์ | village |
 | thornwatch | ธอร์นวอตช์ | village |
-| northgate | ด่านหินเหนือ | town |
-| haven | ท่าเรือซอลต์เฮเวน | city |
-| lakenhold | นครหลวงลาเคนฮอลด์ | city |
+| northgate | ด่านเมียร์นูล | town |
+| haven | ท่าเรือฟาลเฟรน | city |
+| lakenhold | นครหลวงชอราซา | city |
 - จุดอื่นที่มีบนแผนที่เดิม (ถ้ำ รังโจร หอคอย จุดพักแรม ซากโบราณ ฯลฯ ใน `js/world-map.js` / `js/adventure-data.js`) เป็น **node ป่า/สนาม** — ต้องไล่รายการจริงจากโค้ดก่อนทำตาราง (ยังไม่ได้ตรวจครบ)
 - ตำแหน่งจริงของ Fernvale ใน Nor'Chorthal ยังขาดตามที่ `WORLD-GEOGRAPHY.md` ระบุ → ใช้ตำแหน่งที่เกมมีอยู่ ไม่แต่งเพิ่ม
 

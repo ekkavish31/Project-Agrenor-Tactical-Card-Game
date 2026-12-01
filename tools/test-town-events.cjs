@@ -5,7 +5,7 @@ globalThis.WorldState = { game: () => g, commit: () => { } };
 globalThis.Progression = require('../js/progression.js'); const F = require('../js/factions.js'); const ST = require('../js/settlements.js');
 const O = require('../js/offices.js'); const E = require('../js/town-events.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ }, eq = (a, b, m) => { assert.equal(a, b, m); n++ };
-/* --- T7: Northgate garrison ladder up to general --- */
+/* --- T7: Mirnul garrison ladder up to general --- */
 const S = { battles: 0 };
 Object.defineProperty(S, 'gold', { get: () => g.village.coins, set: v => { g.village.coins = v }, enumerable: true });
 eq(O.OFFICES.garrison.ranks.length, 5, 'garrison has five ranks'); eq(O.OFFICES.garrison.ranks[4][0], 'แม่ทัพ', 'the top rank is general');

@@ -1,10 +1,10 @@
-/* v97.72 · what each new settlement of the Kingdom of Aldren is known for (docs/PROPOSAL-SETTLEMENTS.md · js/settlements.js).
+/* v97.72 · what each new settlement of the Kingdom of Talchor is known for (docs/PROPOSAL-SETTLEMENTS.md · js/settlements.js).
    Buttons on the world-map town card: list(S, id) → [{ key, label, cost, disabled, title }] · run(S, id, key, ctx) → { lines, goto? }.
    ctx (from js/world-map.js) = { passTime(h), healParty(f), reveal(radius), game(), rng }.
-     Willowshore  ⛵ ferry to the capital (and back from Lakenhold)       Deepcairn ⛏ a shift in the mine: pay, ore, sometimes a crystal
+     Willowshore  ⛵ ferry to the capital (and back from Chorasa)       Deepcairn ⛏ a shift in the mine: pay, ore, sometimes a crystal
      Thornwatch   🧭 a hunter maps the country around · 🔥 tales of the great forest by the fire
      Vinehollow   ♨ the hot spring: full rest in two hours
-     Lakenhold    🗼 the mages' tower (job lesson) · 🏛 the museum buys crystals for study · ⛩ the great temple's blessing
+     Chorasa    🗼 the mages' tower (job lesson) · 🏛 the museum buys crystals for study · ⛩ the great temple's blessing
    Once-a-day services remember the day in S.svc[id:key]. */
 (function (root) {
   'use strict';

@@ -16,7 +16,7 @@
   };
   /* ผลเฉพาะที่: แนวหน้าต้องการเหล็ก · นครหลวงกว้านผลึก · เมืองที่ติดเชื้อหนักอาหารขาด (infection ≥ 2) */
   const LOCAL = { northgate: { iron: 1.08, potion: 1.08 }, lakenhold: { crystal: 1.10 }, deepcairn: { crystal: 1.08 } };
-  /* หลังจบ (afterWorld ← ตอนจบ): easing = ทางที่สาม · strict = ผู้เฝ้าแสง · blackmarket = นักล่าเงา · high = อัลเดรนชนะ */
+  /* หลังจบ (afterWorld ← ตอนจบ): easing = ทางที่สาม · strict = ผู้เฝ้าแสง · blackmarket = นักล่าเงา · high = ทาลชอร์ชนะ */
   const AFTER = {
     easing: { _: 1.0, iron: .96, food: .96 },
     strict: { _: 1.08 },
