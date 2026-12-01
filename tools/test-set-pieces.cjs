@@ -7,7 +7,9 @@ const SC = SP.get('hungerPit');
 ok(SP.validate(SC).length === 0, 'scene validates: ' + SP.validate(SC).join(' | ')); ok(SC.map.length === 25 && SC.map.every(r => r.length === 25), '25×25 map');
 ok(Object.keys(SP.SCENES).every(id => SP.validate(SP.SCENES[id]).length === 0), 'every registered scene is valid'); ok(SP.get('nope') === null, 'unknown scene → null');
 const lv = (u, v) => SP.cell(SC, u, v).level; ok(lv(0, -6) === 2 && lv(0, -2) === 1 && lv(0, 1) === 0, 'plateau 2 → steps 1 → floor 0'); ok(!SP.walk(SC, -5, 2) && SP.walk(SC, 0, 11), 'pillars block, the entry tunnel is open');
-ok(SC.enemies.filter(e => e.kind === 'hungerRoot').length === 3 && SC.enemies.some(e => e.boss && e.kind === 'hunger') && SC.enemies.filter(e => e.kind === 'murk').length === 2, 'enemies: boss + 3 roots + 2 murk');
+ok(SC.enemies.filter(e => e.kind === 'hungerRoot').length === 3 && SC.enemies.some(e => e.boss && e.kind === 'hunger') && SC.enemies.filter(e => e.kind === 'murk' && !e.mystery).length === 2, 'enemies: boss + 3 roots + 2 murk');
+// v98.1266 · Mip in a blight shape: a mystery unit (cannot die · never has to be cleared) + the lines for its reveal
+const mip = SC.enemies.find(e => e.id === 'mipDark'); ok(mip && mip.mystery && mip.atkMul < 1 && SC.talk.reveal && SC.talk.reveal.length >= 2 && SC.talk.soft && SC.talk.soft.length >= 1, 'Mip-in-blight-shape: mystery unit with light attack + reveal/soft talk'); ok(!/(?<!ไม่)ฆ่า|ตาย/.test(JSON.stringify(SC.talk.reveal) + JSON.stringify(SC.talk.soft)), 'the separation lines never kill Mip'); ok(SP.walk(SC, mip.u, mip.v), 'Mip starts on a walkable tile');
 ok(SC.enemies.length > SC.allies.length + 1, 'the enemy side is larger than the party (set-piece = enemy advantage)'); ok(SC.noFlee === true && SC.obj.type === 'boss', 'no flee; boss objective');
 // ไม่สุ่ม: สร้างสองครั้งต้องเหมือนกันทุกอย่าง
 const mkState = (rng) => { const U = SP.units(SC); let n = 0; const st = B.create({ bounds: { u0: -9, v0: -9, u1: 9, v1: 9 }, kindAt: (u, v) => SP.cell(SC, u, v).k, levelAt: (u, v) => SP.cell(SC, u, v).level, cards: true, ct: true, rng: rng || (() => .5), objective: { ...SC.obj },
