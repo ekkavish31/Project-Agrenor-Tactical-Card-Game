@@ -886,12 +886,17 @@
   if (Q.get('dbg') === '1') window.__FB = { get st() { return st }, mysteryCheck: () => mysteryCheck(), eventTalk: () => eventTalk(), endTalk: () => endTalk(), runTalk: (l, f) => runTalk(l, f) };   /* test hook (tools/*) */
 
   /* v98.1292 · ?sandbox=1 — Editor play-test: the editor page (battleground.html) drives this to spawn monsters / allies / weapons / cards at will, make the hero unkillable, skip or rewind a turn. Never touches the real save (the page also passes nosave) */
-  if (Q.get('sandbox') === '1') window.__SANDBOX = (() => { let n = 0, mark0 = null;
+  if (Q.get('sandbox') === '1') window.__SANDBOX = (() => { let n = 0, mark0 = null, armed = null;
     const alive = u => u.hp > 0, cellsFree = () => { const b = st.bounds, out = []; for (let u = b.u0; u <= b.u1; u++) for (let v = b.v0; v <= b.v1; v++) if (FB.free(st, u, v)) out.push({ u, v }); return out };
     const place = (u, v) => { if (u != null && v != null && FB.free(st, u, v)) return { u, v }; const f = cellsFree(); if (!f.length) return null; if (u != null) { f.sort((a, b) => Math.hypot(a.u - u, a.v - v) - Math.hypot(b.u - u, b.v - v)); return f[0] } return f[Math.floor(Math.random() * f.length)] };
     const finish = u => { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.pose = 'idle'; const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st); u.dir = u.face = o ? dirTo(u, o) : 'SE'; u.frontDir = u.dir; u.guard = 0; if (st.fp) u.fp = st.fp; u.ct = Math.floor(Math.random() * u.speed * 5); st.units.push(u); return u };
+    addEventListener('keydown', e => { if (e.key === 'Escape' && armed) { armed = null; cv.style.cursor = ''; try { parent.postMessage({ type: 'sandbox-disarm' }, '*') } catch (x) { } } });
     return {
       ready: () => !!(st && TD && FB && st.deck),
+      /* click-to-place: arm({type:'mon'|'ally', key, mult}) → every click on a free cell spawns there until arm(null) */
+      arm(spec) { armed = spec || null; cv.style.cursor = armed ? 'crosshair' : ''; return !!armed },
+      get armed() { return armed },
+      clickCell(g) { if (!armed) return false; const at = anchorAt(g); let r = null; if (FB.free(st, at.u, at.v)) r = armed.type === 'ally' ? this.spawnAlly(armed.key, at.u, at.v) : this.spawnMon(armed.key, at.u, at.v, armed.mult); try { parent.postMessage({ type: 'sandbox-spawn', ok: !!r, u: at.u, v: at.v }, '*') } catch (e) { } refresh(); return true },
       kinds: () => Object.entries(MON).map(([k, v]) => ({ key: k, name: v.name, hp: v.hp })),
       allyKeys: () => Object.entries(ALLY).filter(([k]) => k !== 'sib').map(([k, v]) => ({ key: k, name: v.name })),
       cardKeys: () => ({ movement: Object.keys(TD.MOVE), combat: Object.keys(TD.COMBAT) }),
@@ -2348,7 +2353,7 @@
     cv.addEventListener('pointermove', e => { if (!st || e.pointerType === 'touch') return; const u = unitAt(world(e)); if (u !== hoverU) { hoverU = u; cv.style.cursor = u ? 'pointer' : ''; inspectSync() } });
     cv.addEventListener('pointerleave', () => { if (hoverU) { hoverU = null; inspectSync() } });
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || !st) return; const u = unitAt(world(e)); if (u && u !== pickU) { pickU = u; sfx('cast', .15); inspectSync(); if (u.side === 'monster' && u.hp > 0) { try { FB.setTarget(st, u.id) } catch (e) { } } handSync() } else if (!u && pickU && !hoverU) { /* clicking the ground keeps the mark: it clears when that unit acts or falls */ } }, true);
-    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (moved) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) click(world(e)) }, true);
+    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (moved) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else click(world(e)) } }, true);
     cv.addEventListener('wheel', () => { userCam = true; try { follow = false } catch (e) { } }, true) }
   /* runs before the frame's camera transform: TownUX re-centres on the village hero every frame, so the arena has to win after it */
   function pre() { if (st && userCam) { try { follow = false } catch (e) { } }   /* v98.354 · zoom / drag: the village must not pull the camera back to the hero's house */
