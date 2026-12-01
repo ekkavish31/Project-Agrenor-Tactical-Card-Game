@@ -50,3 +50,7 @@
 
 ## ลำดับที่แนะนำ
 ดู ART-TODO.md (สร้างใหม่ได้ด้วย `python3 tools/art-todo.py`)
+
+## อ้างอิงเคียร์ปัจจุบัน
+
+ใช้ `assets/tactics/kier_sw_idle.webp` และ `kier_ne_idle.webp` ที่ลงทะเบียนในสล็อตยืนปัจจุบันเป็นแบบของใบหน้า สัดส่วน และชุดม่วงขอบทอง ส่วนชุดเดินใช้ `studioAllyWalks.kier` ใน manifest ภาพสำรองเคียร์ใน `assets/village-town/npc/kier/` และภาพชุดน้ำเงินเป็นรุ่นเก่าที่ลบแล้ว

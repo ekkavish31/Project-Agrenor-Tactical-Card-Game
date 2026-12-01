@@ -3910,7 +3910,8 @@
       "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: companion Kier, a lean young swordsman with a short cape, same chibi art style as the hero reference, full body, isometric 3/4 view facing down-right (SE), weapon in hand. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
       "usedIn": "เพื่อนร่วมทีม: ภาพการ์ด/หน้าตัวละคร (ถ้ายังไม่มีชุดภาพในสนาม เกมใช้ภาพนี้ในสนามแทน)",
       "note": "ใส่ไฟล์แล้วเกมใช้แทนภาพฮีโร่ทันที ทั้งในสนามและหน้าจ้าง",
-      "artRevision": "v16"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "ally-mil",
@@ -8000,22 +8001,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw2x9y8t",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw2x9y8t/tactics-kier-se-idle.png",
-          "at": "2026-11-05T02:24:28.996Z",
-          "stamp": "mw2x9y8t",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw03xwh7/tactics-kier-se-idle.png",
-          "at": "2026-11-03T03:07:45.607Z",
-          "stamp": "mw03xwh7",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-se-windup",
@@ -8032,22 +8018,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "20261112-132932",
-      "history": [
-        {
-          "file": "assets/_versions/tactics-kier-se-windup/20261112-132931.webp",
-          "at": "2026-11-12T06:29:32.086Z",
-          "stamp": "20261112-132931",
-          "status": "final",
-          "note": "ก่อนใส่ภาพใหม่"
-        },
-        {
-          "file": "assets/_versions/unified/mw31mejn/tactics-kier-se-windup.png",
-          "at": "2026-11-05T04:26:08.423Z",
-          "stamp": "mw31mejn",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-se-strike",
@@ -8064,15 +8035,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31p1cn",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31p1cn/tactics-kier-se-strike.png",
-          "at": "2026-11-05T04:28:11.257Z",
-          "stamp": "mw31p1cn",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-se-guard",
@@ -8089,15 +8052,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31zcwe",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31zcwe/tactics-kier-se-guard.png",
-          "at": "2026-11-05T04:36:12.807Z",
-          "stamp": "mw31zcwe",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-se-hit",
@@ -8114,15 +8069,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw3217vh",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw3217vh/tactics-kier-se-hit.png",
-          "at": "2026-11-05T04:37:39.611Z",
-          "stamp": "mw3217vh",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-se-down",
@@ -8139,15 +8086,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw3233l0",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw3233l0/tactics-kier-se-down.png",
-          "at": "2026-11-05T04:39:07.392Z",
-          "stamp": "mw3233l0",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-ne-idle",
@@ -8171,20 +8110,6 @@
           "stamp": "20261126-160014",
           "status": "final",
           "note": "ก่อนใส่ภาพใหม่"
-        },
-        {
-          "file": "assets/_versions/unified/mw2xbghx/tactics-kier-ne-idle.png",
-          "at": "2026-11-05T02:25:39.303Z",
-          "stamp": "mw2xbghx",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw03zghw/tactics-kier-ne-idle.png",
-          "at": "2026-11-03T03:08:58.173Z",
-          "stamp": "mw03zghw",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
         }
       ]
     },
@@ -8203,15 +8128,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31nuvs",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31nuvs/tactics-kier-ne-windup.png",
-          "at": "2026-11-05T04:27:16.239Z",
-          "stamp": "mw31nuvs",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-ne-strike",
@@ -8228,15 +8145,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31pmle",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31pmle/tactics-kier-ne-strike.png",
-          "at": "2026-11-05T04:28:38.808Z",
-          "stamp": "mw31pmle",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-ne-guard",
@@ -8253,15 +8162,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31zpnf",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31zpnf/tactics-kier-ne-guard.png",
-          "at": "2026-11-05T04:36:29.342Z",
-          "stamp": "mw31zpnf",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-ne-hit",
@@ -8278,29 +8179,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw3222fa",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw3222fa/tactics-kier-ne-hit.png",
-          "at": "2026-11-05T04:38:19.210Z",
-          "stamp": "mw3222fa",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw321p49/tactics-kier-ne-hit.png",
-          "at": "2026-11-05T04:38:01.962Z",
-          "stamp": "mw321p49",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw321mz8/tactics-kier-ne-hit.png",
-          "at": "2026-11-05T04:37:59.195Z",
-          "stamp": "mw321mz8",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-ne-down",
@@ -8317,15 +8196,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw323hyf",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw323hyf/tactics-kier-ne-down.png",
-          "at": "2026-11-05T04:39:25.961Z",
-          "stamp": "mw323hyf",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-mil-se-idle",
@@ -10536,7 +10407,8 @@
       "subject": "kier — ภาพการ์ด",
       "prompt": "Use case: stylized-concept. Asset type: full-bleed premium fantasy RPG unit card artwork, landscape 4:3. Reference image specifies exact identity, clothing, colors and creature design; preserve these recognizably, upgrade composition and rendering. Calm blue-haired swordsman executing a precise low diagonal draw-cut, blue cloak sweeping dramatically, focused face. Painted anime fantasy art, rich material texture, striking silhouette, expressive motion, cinematic lighting. Subject large and close, face and principal weapon readable, fill 85–95% of frame with figure/action, crop lower legs if needed, no tiny full-body cutout. Background: atmospheric woodland adventurer setting with layered depth integrated edge to edge. Keep face and main torso inside central 75% safe crop. One featured subject. No card frame, no typography, no logo, no UI, no watermark. Not a sprite sheet.",
       "usedIn": "Card Studio / การ์ดยูนิต (แยกจากสไปรต์สนาม)",
-      "artRevision": "v20"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "card-u-bram",
@@ -55887,20 +55759,6 @@
           "stamp": "20261126-160014",
           "status": "final",
           "note": "ก่อนใส่ภาพใหม่"
-        },
-        {
-          "file": "assets/_versions/unified/mw2x9voy/tactics-kier-sw-idle.png",
-          "at": "2026-11-05T02:24:25.665Z",
-          "stamp": "mw2x9voy",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw03xrxs/tactics-kier-sw-idle.png",
-          "at": "2026-11-03T03:07:39.785Z",
-          "stamp": "mw03xrxs",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
         }
       ]
     },
@@ -55919,22 +55777,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "20261112-132932",
-      "history": [
-        {
-          "file": "assets/_versions/tactics-kier-sw-windup/20261112-132931.webp",
-          "at": "2026-11-12T06:29:32.012Z",
-          "stamp": "20261112-132931",
-          "status": "final",
-          "note": "ก่อนใส่ภาพใหม่"
-        },
-        {
-          "file": "assets/_versions/unified/mw31m9t3/tactics-kier-sw-windup.png",
-          "at": "2026-11-05T04:26:02.198Z",
-          "stamp": "mw31m9t3",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-sw-strike",
@@ -55951,15 +55794,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31oy8m",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31oy8m/tactics-kier-sw-strike.png",
-          "at": "2026-11-05T04:28:07.256Z",
-          "stamp": "mw31oy8m",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-sw-guard",
@@ -55976,15 +55811,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31z7lv",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31z7lv/tactics-kier-sw-guard.png",
-          "at": "2026-11-05T04:36:05.920Z",
-          "stamp": "mw31z7lv",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-sw-hit",
@@ -56001,15 +55828,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw32158v",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw32158v/tactics-kier-sw-hit.png",
-          "at": "2026-11-05T04:37:36.192Z",
-          "stamp": "mw32158v",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-sw-down",
@@ -56026,15 +55845,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw322zwb",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw322zwb/tactics-kier-sw-down.png",
-          "at": "2026-11-05T04:39:02.582Z",
-          "stamp": "mw322zwb",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-nw-idle",
@@ -56051,36 +55862,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw2xbir2",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw2xbir2/tactics-kier-nw-idle.png",
-          "at": "2026-11-05T02:25:42.256Z",
-          "stamp": "mw2xbir2",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw2xb4ck/tactics-kier-nw-idle.png",
-          "at": "2026-11-05T02:25:23.579Z",
-          "stamp": "mw2xb4ck",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw2xags9/tactics-kier-nw-idle.png",
-          "at": "2026-11-05T02:24:52.995Z",
-          "stamp": "mw2xags9",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw03zb9w/tactics-kier-nw-idle.png",
-          "at": "2026-11-03T03:08:51.476Z",
-          "stamp": "mw03zb9w",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-nw-windup",
@@ -56097,22 +55879,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31nxby",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31nxby/tactics-kier-nw-windup.png",
-          "at": "2026-11-05T04:27:19.401Z",
-          "stamp": "mw31nxby",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        },
-        {
-          "file": "assets/_versions/unified/mw31n558/tactics-kier-nw-windup.png",
-          "at": "2026-11-05T04:26:42.891Z",
-          "stamp": "mw31n558",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-nw-strike",
@@ -56129,15 +55896,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31ppsd",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31ppsd/tactics-kier-nw-strike.png",
-          "at": "2026-11-05T04:28:42.959Z",
-          "stamp": "mw31ppsd",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-nw-guard",
@@ -56154,15 +55913,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw31zshs",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw31zshs/tactics-kier-nw-guard.png",
-          "at": "2026-11-05T04:36:32.957Z",
-          "stamp": "mw31zshs",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-nw-hit",
@@ -56179,15 +55930,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw3224xs",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw3224xs/tactics-kier-nw-hit.png",
-          "at": "2026-11-05T04:38:22.454Z",
-          "stamp": "mw3224xs",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-kier-nw-down",
@@ -56204,15 +55947,7 @@
       "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
       "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
       "artRevision": "mw323l97",
-      "history": [
-        {
-          "file": "assets/_versions/unified/mw323l97/tactics-kier-nw-down.png",
-          "at": "2026-11-05T04:39:30.278Z",
-          "stamp": "mw323l97",
-          "status": "final",
-          "note": "ก่อนแก้ใน modal"
-        }
-      ]
+      "history": []
     },
     {
       "id": "tactics-bram-sw-walk-1",
@@ -57015,4218 +56750,6 @@
       "view": "NE",
       "pose": "idle",
       "artRevision": "mwcast2"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-1",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-2",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-3",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-4",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-5",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-6",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-7",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-8",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-9",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-10",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-11",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lbbm-12",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lbbm"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-1",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-2",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-3",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-4",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-5",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-6",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-7",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-8",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-9",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-10",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-11",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lfmj-12",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lfmj"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-1",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-2",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-3",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-4",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-5",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-6",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-7",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-8",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-9",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-10",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-11",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07lny6-12",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07lny6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-1",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-2",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-3",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-4",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-5",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-6",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-7",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-8",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-9",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-10",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-11",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw07mpdl-12",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw07mpdl"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-1",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-2",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-3",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-4",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-5",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-6",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-7",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-8",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-9",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-10",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-11",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0a54h0-12",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a54h0"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-1",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-2",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-3",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-4",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-5",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-6",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-7",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-8",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-9",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-10",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-11",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0a58k2-12",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0a58k2"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-1",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-2",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-3",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-4",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-5",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-6",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-7",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-8",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-9",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-10",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-11",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0brm12-12",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0brm12"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-1",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-2",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-3",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-4",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-5",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-6",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-7",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-8",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-9",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-10",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-11",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bv2kl-12",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bv2kl"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-1",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-2",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-3",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-4",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-5",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-6",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-7",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-8",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-9",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-10",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-11",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-se-walk-mw0bvcx6-12",
-      "file": "assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvcx6"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-1",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-2",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-3",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-4",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-5",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-6",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-7",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-8",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-9",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-10",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-11",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-sw-walk-mw0bvj3l-12",
-      "file": "assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvj3l"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-1",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-2",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-3",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-4",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-5",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-6",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-7",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-8",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-9",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-10",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-11",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bvpmp-12",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bvpmp"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-1",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-2",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-3",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-4",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-5",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-6",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-7",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-8",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-9",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-10",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-11",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-nw-walk-mw0bw245-12",
-      "file": "assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NW",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw245"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-1",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-01.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 1,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-2",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-02.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 2,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-3",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-03.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 3,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-4",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-04.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 4,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-5",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-05.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 5,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-6",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-06.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 6,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-7",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-07.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 7,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-8",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-08.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 8,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-9",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-09.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 9,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-10",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-11",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
-    },
-    {
-      "id": "studio-ally-kier-ne-walk-mw0bw6pn-12",
-      "file": "assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "NE",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "ally:kier",
-        "name": "Kier",
-        "group": "characters"
-      },
-      "artRevision": "mw0bw6pn"
     },
     {
       "id": "studio-ally-luna-sw-walk-mw0c7b5a-1",
@@ -167312,7 +162835,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash-sw-2",
@@ -167335,7 +162859,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash-sw-3",
@@ -167358,7 +162883,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash-sw-4",
@@ -167381,7 +162907,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust-sw-1",
@@ -167404,7 +162931,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust-sw-2",
@@ -167427,7 +162955,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust-sw-3",
@@ -167450,7 +162979,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust-sw-4",
@@ -167473,7 +163003,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash2-sw-1",
@@ -167496,7 +163027,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash2-sw-2",
@@ -167519,7 +163051,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash2-sw-3",
@@ -167542,7 +163075,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-slash2-sw-4",
@@ -167565,7 +163099,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust2-sw-1",
@@ -167588,7 +163123,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust2-sw-2",
@@ -167611,7 +163147,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust2-sw-3",
@@ -167634,7 +163171,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-kier-thrust2-sw-4",
@@ -167657,7 +163195,8 @@
       "studioOwner": {
         "id": "kier"
       },
-      "artRevision": "v98.1313"
+      "artRevision": "v98.1314",
+      "reference": "assets/tactics/kier_sw_idle.webp"
     },
     {
       "id": "weapon-bram-slash-sw-1",
@@ -169829,25 +165368,6 @@
       "frames": {},
       "approvedAt": "2026-11-03T04:47:39.698Z"
     },
-    "[\"allywalk:kier:SW\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw07lbbm-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-01.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-2\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-02.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-3\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-03.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-4\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-04.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-5\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-05.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-6\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-06.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-7\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-07.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-8\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-08.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-9\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-09.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-10\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-10.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-11\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-11.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lbbm-12\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-12.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {}
-    },
-    "[\"allywalk:kier:SW\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw07lfmj-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-01.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-2\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-02.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-3\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-03.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-4\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-04.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-5\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-05.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-6\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-06.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-7\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-07.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-8\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-08.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-9\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-09.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-10\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-10.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-11\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-11.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lfmj-12\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lfmj/frame-12.webp\",0,\"mw07lfmj\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T04:50:02.787Z"
-    },
-    "[\"allywalk:kier:SW\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw07lny6-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-01.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-2\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-02.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-3\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-03.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-4\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-04.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-5\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-05.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-6\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-06.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-7\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-07.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-8\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-08.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-9\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-09.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-10\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-10.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-11\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-11.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07lny6-12\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lny6/frame-12.webp\",0,\"mw07lny6\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T04:50:13.654Z"
-    },
-    "[\"allywalk:kier:SW\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw07mpdl-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-01.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-2\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-02.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-3\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-03.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-4\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-04.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-5\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-05.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-6\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-06.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-7\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-07.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-8\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-08.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-9\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-09.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-10\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-10.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-11\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-11.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw07mpdl-12\",\"assets/tactics/imported/ally-kier-walk-sw-mw07mpdl/frame-12.webp\",0,\"mw07mpdl\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {},
-      "approvedAt": "2026-11-03T04:51:02.273Z"
-    },
     "[\"tactics.windup.se\",\"SE\",false,[[\"look-female-characters-hero-female-idle-sw\",\"assets/characters/hero-female/idle-sw.webp\",0,\"\",null,120,true,[0.5,0.9375],[384,384],1]]]": {
       "status": "approved",
       "frames": {},
@@ -169858,20 +165378,6 @@
       "frames": {},
       "approvedAt": "2026-11-03T06:01:25.949Z"
     },
-    "[\"allywalk:kier:SW\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw0a54h0-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-01.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-2\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-02.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-3\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-03.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-4\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-04.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-5\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-05.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-6\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-06.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-7\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-07.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-8\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-08.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-9\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-09.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-10\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-10.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-11\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-11.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0a54h0-12\",\"assets/tactics/imported/ally-kier-walk-sw-mw0a54h0/frame-12.webp\",0,\"mw0a54h0\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T06:01:20.631Z"
-    },
-    "[\"allywalk:kier:SE\",\"SE\",true,[[\"studio-ally-kier-se-walk-mw0a58k2-1\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-01.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-2\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-02.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-3\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-03.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-4\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-04.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-5\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-05.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-6\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-06.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-7\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-07.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-8\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-08.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-9\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-09.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-10\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-10.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-11\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-11.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0a58k2-12\",\"assets/tactics/imported/ally-kier-walk-se-mw0a58k2/frame-12.webp\",0,\"mw0a58k2\",null,1000,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {}
-    },
-    "[\"allywalk:kier:SE\",\"SE\",true,[[\"studio-ally-kier-se-walk-mw0brm12-1\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-01.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-2\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-02.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-3\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-03.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-4\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-04.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-5\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-05.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-6\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-06.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-7\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-07.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-8\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-08.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-9\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-09.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-10\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-10.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-11\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-11.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0brm12-12\",\"assets/tactics/imported/ally-kier-walk-se-mw0brm12/frame-12.webp\",0,\"mw0brm12\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T06:46:49.591Z"
-    },
     "[\"tactics-kier-nw-walk-1\",\"NW\",true,[[\"tactics-kier-nw-walk-1\",\"assets/tactics/kier_nw_walk_01.webp\",0,\"v16\",null,1000,false,[0.5,0.95],[384,384],1]]]": {
       "status": "approved",
       "frames": {},
@@ -169881,33 +165387,6 @@
       "status": "approved",
       "frames": {},
       "approvedAt": "2026-11-03T06:49:31.002Z"
-    },
-    "[\"allywalk:kier:SE\",\"SE\",true,[[\"studio-ally-kier-se-walk-mw0bvcx6-1\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-01.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-2\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-02.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-3\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-03.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-4\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-04.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-5\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-05.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-6\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-06.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-7\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-07.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-8\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-08.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-9\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-09.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-10\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-10.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-11\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-11.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-se-walk-mw0bvcx6-12\",\"assets/tactics/imported/ally-kier-walk-se-mw0bvcx6/frame-12.webp\",0,\"mw0bvcx6\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T06:49:44.651Z"
-    },
-    "[\"allywalk:kier:SW\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw0bvj3l-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-01.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-2\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-02.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-3\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-03.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-4\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-04.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-5\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-05.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-6\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-06.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-7\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-07.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-8\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-08.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-9\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-09.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-10\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-10.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-11\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-11.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-sw-walk-mw0bvj3l-12\",\"assets/tactics/imported/ally-kier-walk-sw-mw0bvj3l/frame-12.webp\",0,\"mw0bvj3l\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {}
-    },
-    "[\"allywalk:kier:NE\",\"NE\",true,[[\"studio-ally-kier-ne-walk-mw0bv2kl-1\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-01.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-2\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-02.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-3\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-03.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-4\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-04.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-5\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-05.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-6\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-06.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-7\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-07.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-8\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-08.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-9\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-09.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-10\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-10.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-11\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-11.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bv2kl-12\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bv2kl/frame-12.webp\",0,\"mw0bv2kl\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {}
-    },
-    "[\"allywalk:kier:NW\",\"NW\",true,[[\"studio-ally-kier-nw-walk-mw0bvpmp-1\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-01.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-2\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-02.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-3\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-03.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-4\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-04.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-5\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-05.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-6\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-06.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-7\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-07.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-8\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-08.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-9\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-09.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-10\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-10.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-11\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-11.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bvpmp-12\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bvpmp/frame-12.webp\",0,\"mw0bvpmp\",null,1000,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {}
-    },
-    "[\"allywalk:kier:NW\",\"NW\",true,[[\"studio-ally-kier-nw-walk-mw0bw245-1\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-01.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-2\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-02.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-3\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-03.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-4\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-04.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-5\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-05.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-6\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-06.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-7\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-07.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-8\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-08.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-9\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-09.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-10\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-10.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-11\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-11.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-nw-walk-mw0bw245-12\",\"assets/tactics/imported/ally-kier-walk-nw-mw0bw245/frame-12.webp\",0,\"mw0bw245\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T06:50:17.233Z"
-    },
-    "[\"allywalk:kier:NE\",\"NE\",true,[[\"studio-ally-kier-ne-walk-mw0bw6pn-1\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-01.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-2\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-02.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-3\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-03.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-4\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-04.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-5\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-05.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-6\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-06.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-7\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-07.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-8\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-08.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-9\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-09.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-10\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-10.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-11\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-11.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-kier-ne-walk-mw0bw6pn-12\",\"assets/tactics/imported/ally-kier-walk-ne-mw0bw6pn/frame-12.webp\",0,\"mw0bw6pn\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "approvedAt": "2026-11-03T06:50:23.277Z"
     },
     "[\"allywalk:luna:SW\",\"SW\",true,[[\"studio-ally-luna-sw-walk-mw0c7b5a-1\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-01.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-2\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-02.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-3\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-03.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-4\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-04.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-5\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-05.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-6\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-06.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-7\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-07.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-8\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-08.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-9\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-09.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-10\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-10.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-11\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-11.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-luna-sw-walk-mw0c7b5a-12\",\"assets/tactics/imported/ally-luna-walk-sw-mw0c7b5a/frame-12.webp\",0,\"mw0c7b5a\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
       "status": "unreviewed",
@@ -170741,10 +166220,6 @@
       "status": "approved",
       "frames": {},
       "approvedAt": "2026-11-03T09:37:34.468Z"
-    },
-    "[\"studio-ally-kier-sw-walk-mw07lbbm-1\",\"SW\",true,[[\"studio-ally-kier-sw-walk-mw07lbbm-1\",\"assets/tactics/imported/ally-kier-walk-sw-mw07lbbm/frame-01.webp\",0,\"mw07lbbm\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "unreviewed",
-      "frames": {}
     },
     "[\"tactics.walk.se\",\"SE\",true,[[\"studio-hero-sw-walk-mwwalk12-m-1\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-01.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-2\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-02.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-3\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-03.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-4\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-04.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-5\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-05.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-6\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-06.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-7\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-07.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-8\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-08.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-9\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-09.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-10\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-10.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-11\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-11.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1],[\"studio-hero-sw-walk-mwwalk12-m-12\",\"assets/tactics/imported/walk-sw-mwwalk12-m/frame-12.webp\",0,\"mwwalk12-m\",null,100,true,[0.5,0.9375],[384,384],1]]]": {
       "status": "unreviewed",
@@ -176192,17 +171667,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw03xrxs",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw03xrxs/tactics-kier-sw-idle.png",
-                  "at": "2026-11-03T03:07:39.785Z",
-                  "stamp": "mw03xrxs",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw2x9voy/tactics-kier-sw-idle.png"
+              "history": []
+            }
           }
         ]
       },
@@ -176225,8 +171691,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw03xrxs/tactics-kier-sw-idle.png"
+            }
           }
         ]
       }
@@ -176251,17 +171716,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw03xwh7",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw03xwh7/tactics-kier-se-idle.png",
-                  "at": "2026-11-03T03:07:45.607Z",
-                  "stamp": "mw03xwh7",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw2x9y8t/tactics-kier-se-idle.png"
+              "history": []
+            }
           }
         ]
       },
@@ -176284,8 +171740,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw03xwh7/tactics-kier-se-idle.png"
+            }
           }
         ]
       }
@@ -176310,31 +171765,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw2xb4ck",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw2xb4ck/tactics-kier-nw-idle.png",
-                  "at": "2026-11-05T02:25:23.579Z",
-                  "stamp": "mw2xb4ck",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                },
-                {
-                  "file": "assets/_versions/unified/mw2xags9/tactics-kier-nw-idle.png",
-                  "at": "2026-11-05T02:24:52.995Z",
-                  "stamp": "mw2xags9",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                },
-                {
-                  "file": "assets/_versions/unified/mw03zb9w/tactics-kier-nw-idle.png",
-                  "at": "2026-11-03T03:08:51.476Z",
-                  "stamp": "mw03zb9w",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw2xbir2/tactics-kier-nw-idle.png"
+              "history": []
+            }
           }
         ]
       },
@@ -176357,24 +171789,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw2xags9",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw2xags9/tactics-kier-nw-idle.png",
-                  "at": "2026-11-05T02:24:52.995Z",
-                  "stamp": "mw2xags9",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                },
-                {
-                  "file": "assets/_versions/unified/mw03zb9w/tactics-kier-nw-idle.png",
-                  "at": "2026-11-03T03:08:51.476Z",
-                  "stamp": "mw03zb9w",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw2xb4ck/tactics-kier-nw-idle.png"
+              "history": []
+            }
           }
         ]
       },
@@ -176397,17 +171813,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw03zb9w",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw03zb9w/tactics-kier-nw-idle.png",
-                  "at": "2026-11-03T03:08:51.476Z",
-                  "stamp": "mw03zb9w",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw2xags9/tactics-kier-nw-idle.png"
+              "history": []
+            }
           }
         ]
       },
@@ -176430,8 +171837,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw03zb9w/tactics-kier-nw-idle.png"
+            }
           }
         ]
       }
@@ -176456,17 +171862,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw03zghw",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw03zghw/tactics-kier-ne-idle.png",
-                  "at": "2026-11-03T03:08:58.173Z",
-                  "stamp": "mw03zghw",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw2xbghx/tactics-kier-ne-idle.png"
+              "history": []
+            }
           }
         ]
       },
@@ -176489,8 +171886,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw03zghw/tactics-kier-ne-idle.png"
+            }
           }
         ]
       }
@@ -176926,8 +172322,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31m9t3/tactics-kier-sw-windup.png"
+            }
           }
         ]
       }
@@ -176952,8 +172347,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31mejn/tactics-kier-se-windup.png"
+            }
           }
         ]
       }
@@ -176978,17 +172372,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw31n558",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw31n558/tactics-kier-nw-windup.png",
-                  "at": "2026-11-05T04:26:42.891Z",
-                  "stamp": "mw31n558",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw31nxby/tactics-kier-nw-windup.png"
+              "history": []
+            }
           }
         ]
       },
@@ -177011,8 +172396,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31n558/tactics-kier-nw-windup.png"
+            }
           }
         ]
       }
@@ -177037,8 +172421,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31nuvs/tactics-kier-ne-windup.png"
+            }
           }
         ]
       }
@@ -177063,8 +172446,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31oy8m/tactics-kier-sw-strike.png"
+            }
           }
         ]
       }
@@ -177089,8 +172471,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31p1cn/tactics-kier-se-strike.png"
+            }
           }
         ]
       }
@@ -177115,8 +172496,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31pmle/tactics-kier-ne-strike.png"
+            }
           }
         ]
       }
@@ -177141,8 +172521,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31ppsd/tactics-kier-nw-strike.png"
+            }
           }
         ]
       }
@@ -177167,8 +172546,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31z7lv/tactics-kier-sw-guard.png"
+            }
           }
         ]
       }
@@ -177193,8 +172571,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31zcwe/tactics-kier-se-guard.png"
+            }
           }
         ]
       }
@@ -177219,8 +172596,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31zpnf/tactics-kier-ne-guard.png"
+            }
           }
         ]
       }
@@ -177245,8 +172621,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw31zshs/tactics-kier-nw-guard.png"
+            }
           }
         ]
       }
@@ -177271,8 +172646,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw32158v/tactics-kier-sw-hit.png"
+            }
           }
         ]
       }
@@ -177297,8 +172671,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw3217vh/tactics-kier-se-hit.png"
+            }
           }
         ]
       }
@@ -177323,24 +172696,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw321p49",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw321p49/tactics-kier-ne-hit.png",
-                  "at": "2026-11-05T04:38:01.962Z",
-                  "stamp": "mw321p49",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                },
-                {
-                  "file": "assets/_versions/unified/mw321mz8/tactics-kier-ne-hit.png",
-                  "at": "2026-11-05T04:37:59.195Z",
-                  "stamp": "mw321mz8",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw3222fa/tactics-kier-ne-hit.png"
+              "history": []
+            }
           }
         ]
       },
@@ -177363,17 +172720,8 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "mw321mz8",
-              "history": [
-                {
-                  "file": "assets/_versions/unified/mw321mz8/tactics-kier-ne-hit.png",
-                  "at": "2026-11-05T04:37:59.195Z",
-                  "stamp": "mw321mz8",
-                  "status": "final",
-                  "note": "ก่อนแก้ใน modal"
-                }
-              ]
-            },
-            "archive": "assets/_versions/unified/mw321p49/tactics-kier-ne-hit.png"
+              "history": []
+            }
           }
         ]
       },
@@ -177396,8 +172744,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw321mz8/tactics-kier-ne-hit.png"
+            }
           }
         ]
       }
@@ -177422,8 +172769,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw3224xs/tactics-kier-nw-hit.png"
+            }
           }
         ]
       }
@@ -177448,8 +172794,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw322zwb/tactics-kier-sw-down.png"
+            }
           }
         ]
       }
@@ -177474,8 +172819,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw3233l0/tactics-kier-se-down.png"
+            }
           }
         ]
       }
@@ -177500,8 +172844,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw323hyf/tactics-kier-ne-down.png"
+            }
           }
         ]
       }
@@ -177526,8 +172869,7 @@
               "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
               "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
               "artRevision": "v16"
-            },
-            "archive": "assets/_versions/unified/mw323l97/tactics-kier-nw-down.png"
+            }
           }
         ]
       }
