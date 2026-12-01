@@ -20,7 +20,7 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   M.advanceTo(g, 'release', { silent: true }); ok(names(g, 'thornwatch').includes('เมียร์ริส') && names(g, 'deepcairn').includes('เซอร์ดาร์เรน') && SC.services(g, 'deepcairn').some(s => s.key === 'st:pit'), 'light ranger + knight + mine mouth at release');
   ok(/Duum'Lorien/.test(JSON.stringify(SC.locals(g, 'thornwatch', ST.LOCALS.thornwatch).find(x => x[0] === 'ลอร์ริก'))), 'Vaelari name after release');
   ok(SC.locals(g, 'deepcairn', ST.LOCALS.deepcairn).find(x => x[0] === 'โบดิล')[2].length > ST.LOCALS.deepcairn.find(x => x[0] === 'โบดิล')[2].length, 'existing local gets war lines') }
-// v98.1277 · H9 อิงริด (ผู้อพยพจากช่องเขา) = ผู้หญิงในทางแยก sickRefugee · ทอร์เบนพูดแทนเมื่อแม่ถูกแยกไป
+// v98.1278 · H9 อิงริด (ผู้อพยพจากช่องเขา) = ผู้หญิงในทางแยก sickRefugee · ทอร์เบนพูดแทนเมื่อแม่ถูกแยกไป
 { const g = game(); const ing = () => SC.locals(g, 'northgate', ST.LOCALS.northgate || []).find(x => x[3] === 'ingrid');
   ok(!ing(), 'ingrid hidden at start'); M.advanceTo(g, 'signs', { silent: true }); ok(ing() && ing()[0] === 'อิงริด', 'ingrid at northgate from signs');
   ok(!/ฟรอสต์เมียร์|สัญชาติ|สังกัด/.test(JSON.stringify(ing())), 'ingrid does not state a nation');

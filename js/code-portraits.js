@@ -14,7 +14,7 @@
     serrien: { skin: '#e6dccb', hair: '#bfc8e8', style: 'long', cloth: '#3a3f7a', accent: '#a8c4ff', extra: ['ghost', 'beard'], bg: '#171a38' },
     irene: { skin: '#e3bf9d', hair: '#7a4a2a', style: 'bun', cloth: '#d8e6d4', accent: '#7fbf8a', extra: ['crosscap'], bg: '#1d2e24' },
     clerk: { skin: '#ddb592', hair: '#5a4030', style: 'short', cloth: '#3f5a74', accent: '#d8b46a', extra: [], bg: '#22303a' },   /* v98.584 · the guild counter clerk (unnamed) */
-    ingrid: { skin: '#e9cdb0', hair: '#c9a46a', style: 'hood', cloth: '#7a6a58', accent: '#c8b8a0', extra: [], bg: '#26221c' },   /* v98.1277 · H9 refugee mother from the northern pass (temporary code portrait) */
+    ingrid: { skin: '#e9cdb0', hair: '#c9a46a', style: 'hood', cloth: '#7a6a58', accent: '#c8b8a0', extra: [], bg: '#26221c' },   /* v98.1278 · H9 refugee mother from the northern pass (temporary code portrait) */
     vik: { skin: '#c9a283', hair: '#1f1a16', style: 'hood', cloth: '#4a3a2a', accent: '#d8a33a', extra: ['mask', 'coin'], bg: '#241c14' }
   };
   const cache = {};
