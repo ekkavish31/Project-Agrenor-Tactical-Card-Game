@@ -1,4 +1,4 @@
-/* v98.1292 · node tools/test-world-borders.cjs — Canon §M borders on the IN-GAME world map (js/world-map.js drawBorders · js/story-map-world.js realmAtCell):
+/* v98.1294 · node tools/test-world-borders.cjs — Canon §M borders on the IN-GAME world map (js/world-map.js drawBorders · js/story-map-world.js realmAtCell):
    every town the world generator places lands in the realm js/settlements.js gives it — on the normal map and on the half-size-hex map (js/world-scale.js k = 2). */
 const path = require('path'), J = f => path.join(__dirname, '..', 'js', f); global.window = global;
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };

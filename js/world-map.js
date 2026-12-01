@@ -14,7 +14,7 @@
   const cv = document.getElementById('wm'), g = cv.getContext('2d');
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let bord = null, bordSegs = [], bordNames = [];   /* v98.1292 · the polity border layer (tint) + border lines + realm names */
+  let bord = null, bordSegs = [], bordNames = [];   /* v98.1294 · the polity border layer (tint) + border lines + realm names */
   let W = 0, H = 0, dpr = 1, world = null, S = null, busy = false, modalOpen = false, hover = null;
   const cam = { x: WW / 2, y: WH / 2, z: 1, tx: null, ty: null, tz: null }, token = { x: 0, y: 0, bob: 0, walking: false, face: 1 };
 
@@ -112,7 +112,7 @@
   /* drawn live (full-resolution pictures, only while zoomed in and only the hexes in view) instead of baked into the half-size terrain picture, where their detail would turn to mush */
   let TILELIST = [];
   function wtile(t, n, p, flip) { TILELIST.push({ n, x: p.x, y: p.y, flip }); return false }
-  /* v98.1292 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
+  /* v98.1294 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH); if (!bordSegs.length) return;
     const lw = 2.6 / cam.z, vx0 = cam.x - W / 2 / cam.z - 40, vx1 = cam.x + W / 2 / cam.z + 40, vy0 = cam.y - H / 2 / cam.z - 40, vy1 = cam.y + H / 2 / cam.z + 40;
@@ -191,7 +191,7 @@
       else if (h.biome === 'swamp') for (let i = 0; i < 4; i++) reed(t, p.x + (rnd() - .5) * HW * .7, p.y + (rnd() - .5) * R, rnd);
       else if (h.biome === 'grass' && rnd() < .5) { t.strokeStyle = 'rgba(60,90,40,.5)'; t.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const x = p.x + (rnd() - .5) * 40, y = p.y + (rnd() - .5) * 30; t.beginPath(); t.moveTo(x - 3, y); t.lineTo(x - 1, y - 5); t.moveTo(x, y); t.lineTo(x + 1, y - 6); t.moveTo(x + 3, y); t.lineTo(x + 3, y - 4); t.stroke() } }
     }
-    /* v98.1292 · borders of Nor'Chorthal's polities (MAIN-STORY-CANON §M · js/story-map-world.js ZONES): a faint tint per realm and a dashed line on the
+    /* v98.1294 · borders of Nor'Chorthal's polities (MAIN-STORY-CANON §M · js/story-map-world.js ZONES): a faint tint per realm and a dashed line on the
        land edges where the realm changes (no line along coasts). Painted on its own layer (bord) drawn over the tile pictures and under the fog, so a border shows where the map is explored. */
     bord = null; bordSegs = []; bordNames = []; if (world.real && window.StoryMapWorld?.realmAtCell) {
       bord = document.createElement('canvas'); bord.width = terr.width; bord.height = terr.height; const t = bord.getContext('2d'); t.scale(TS, TS);   /* drawn over the tile pictures (frame) */
@@ -481,7 +481,7 @@
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080c'; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z));
     if (terr) g.drawImage(terr, 0, 0, WW, WH);
-    drawTiles(); drawBorders();   /* v98.1292 · borders (Canon §M) */ drawLandmarks(now); drawTrail(); drawMarks(now); drawHover(); drawFollower(now); drawToken(now); drawTalk(now);
+    drawTiles(); drawBorders();   /* v98.1294 · borders (Canon §M) */ drawLandmarks(now); drawTrail(); drawMarks(now); drawHover(); drawFollower(now); drawToken(now); drawTalk(now);
     drawFog(now); drawBeacon(now);
     drawSky(); drawCompass();
   }
