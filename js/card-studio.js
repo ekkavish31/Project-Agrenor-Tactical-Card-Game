@@ -37,7 +37,7 @@ const FAMILY_BG={move:'#2f5577',action:'#6b2630',consumable:'#2f6a55',event:'#4a
 const DEFAULT_RARITIES=[{key:'common',name:'ธรรมดา',color:'#c9ccd2',strength:0},{key:'good',name:'ดี',color:'#c8783a',strength:.55},{key:'rare',name:'หายาก',color:'#3f8fd6',strength:.6},{key:'epic',name:'ยอดเยี่ยม',color:'#9a52d8',strength:.6},{key:'legend',name:'ตำนาน',color:'#e0a92a',strength:.7}];
 // zones: % of the card (x,y,w,h); fs = base font in % of card width; dir row|col; justify start|center|end|between; valign start|center|end
 const DEFAULT_ZONES={
- art:{label:'หน้าต่างภาพ',x:6,y:15.6,w:87.1,h:42.6},
+ art:{label:'หน้าต่างภาพ',x:5.8,y:15.5,w:87.9,h:42.9},
  orb:{label:'มุมลูกแก้ว',x:-0.5,y:0.9,w:21,h:14.3,fs:4,square:true,dir:'row',justify:'center',valign:'center'},
  title:{label:'แถบหัว · ชื่อ',x:18,y:5.6,w:52,h:7.6,fs:6.2,dir:'row',justify:'center',valign:'center'},
  cost:{label:'แถบหัว · ค่าใช้',x:69,y:6,w:22,h:7,fs:3.6,dir:'row',justify:'end',valign:'center',gap:1.2},
@@ -245,6 +245,28 @@ function retireUsageField(d){
  }
  for(let c of Array.isArray(d.cards)?d.cards:Object.values(d.cards||{}))delete c.context;
 }
+// Artwork whose painted composition is taller or wider than its frame aperture.
+const fullImageFiles = new Set([
+ ...['backstab','dive','ambush','tide','perch','formation','climb','counter','chaosBolt','rockfall','chaosRend','firstAid','chaosWard','thunder','evade'].map(id=>'assets/cards/tactic-'+id+'.webp'),
+ ...['mayBread','glowCrystal'].map(id=>'assets/cards/item/'+id+'.webp'),
+ ...['spear','bow','staff','axe','rapier','knife','tome'].map(id=>'assets/weapons/'+id+'.webp'),
+ ...['u-hero','u-luna','u-bram','u-mil','u-kier','en-dummy','en-archer','en-straw','en-captain','en-pumpkinBoss'].map(id=>'assets/cards/portraits/'+id+'.webp')
+]);
+function fitShippedArtwork(design){
+ if(design.artFramingVersion===1)return;
+ for(const group of ['play','goods']){
+  const z=design.templates[group]?.zones?.art;
+  if(design.frame===FRAME && z?.x===5.1 && z.y===14.1 && z.w===89.2 && z.h===64.8 && !z.square){
+   const {x,y,w,h}=DEFAULT_ZONES.art;
+   Object.assign(z,{x,y,w,h});
+  }
+ }
+ for(const card of Object.values(design.cards)){
+  const a=card.art;
+  if(a && !a.data && fullImageFiles.has(a.src) && a.fit==='cover' && !a.x && !a.y && !a.rot && !a.flipX && a.scale===1)a.fit='contain';
+ }
+ design.artFramingVersion=1;
+}
 function migrate(){
  retireUsageField(store);
  // v19: no dot separator in the play-card middle bar (user request) — once; the field can still be set again
@@ -267,7 +289,7 @@ function migrate(){
 // v19: card-design.js (window.CARD_DESIGN) is the permanent design; this browser's edits (localStorage) sit on top of it
 function fromDesign(D){let cards={},order=[];for(let c of D.cards||[]){cards[c.id]=clone(c);order.push(c.id)}
  let symbols=Object.fromEntries(Object.entries(D.symbols||{}).map(([k,s2])=>{let o=clone(s2);delete o.svg;return [k,o]}));
- return {version:2,frame:D.frame||FRAME,templates:clone(D.templates),rarities:clone(D.rarities||DEFAULT_RARITIES),symbols,cards,order,sepFix19:true,fromDesign:D.exportedAt}}
+ return {version:2,artFramingVersion:D.artFramingVersion,frame:D.frame||FRAME,templates:clone(D.templates),rarities:clone(D.rarities||DEFAULT_RARITIES),symbols,cards,order,sepFix19:true,fromDesign:D.exportedAt}}
 function load(){try{store=JSON.parse(localStorage.getItem(KEY))}catch(e){store=null}
  if(!store&&window.CARD_DESIGN?.templates)store=fromDesign(window.CARD_DESIGN);
  if(!store||![1,2].includes(store.version))store={version:2,frame:FRAME,templates:DEFAULT_TEMPLATES(),rarities:clone(DEFAULT_RARITIES),cards:{},order:[]};
@@ -284,6 +306,7 @@ function load(){try{store=JSON.parse(localStorage.getItem(KEY))}catch(e){store=n
     old.art={...c.art,...old.art,src:c.art.src};
   }
  }
+ fitShippedArtwork(store);
  store.order=store.order.filter(id=>store.cards[id]);if(!store.cards[curId])curId=store.current&&store.cards[store.current]?store.current:store.order[0];last=JSON.stringify(store)}
 function persist(){store.current=curId;try{localStorage.setItem(KEY,JSON.stringify(store));status('บันทึกอัตโนมัติแล้ว')}catch(e){status('⚠ พื้นที่เบราว์เซอร์เต็ม — ส่งออก ZIP แล้วลบภาพที่อัปโหลดออกบางส่วน')}}
 function syncShared(){let src=tpl();for(let [g,T] of Object.entries(store.templates)){if(T===src)continue;
@@ -328,6 +351,10 @@ function cardHTML(c,d,opt={}){upgradeUnitCardArt(c);retireUsageField(d);let TP=d
   let sel=opt.zones&&opt.sel===k;
   return `<div class="g-zone ${col?'gz-col':'gz-row'}${sel?' sel':''}${body?'':' g-empty'}" data-zone="${k}" ${z.hide?'data-hide':''} style="${st}">${body}${sel?'<span class="g-handle" data-handle></span>':''}</div>`}).join('');
  let img=src?`<img src="${esc(src)}" alt="" draggable="false" style="object-fit:${a.fit||(['enemy','unit'].includes(c.family)?'contain':'cover')};transform:translate(-50%,-50%) translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale||1)*(a.flipX?-1:1)},${a.scale||1})">`:`<div class="g-noart">${c.element?`<img src="${elementFile(c.element)}" alt="">`:'✦'}</div>`;
+ // Extend the colours into the margins of contained pictures without enlarging their subject.
+ if(a.fit==='contain' && !a.data && fullImageFiles.has(src)){
+  img=`<img aria-hidden="true" alt="" draggable="false" src="${esc(src)}" style="object-fit:cover;transform:translate(-50%,-50%) scale(1.12);filter:blur(3cqw) brightness(.65)">`+img;
+ }
  let style=`--g-tint:${r.color};--g-tint-a:${rf?0:r.strength};--g-bg:${FAMILY_BG[c.family]||'#444'};--g-accent:${ELEMENT_COLOR[c.element]||'#a98'};--g-gem:${r.strength?r.color:'#7d2f14'}`;
  return `<div class="gcard${opt.mini?' mini':''}${opt.zones?' edit-zones':''}${opt.art?' edit-art':''}${opt.items?' edit-items':''}" style="${style}" data-card="${esc(c.id)}">
  <div class="g-artbox${opt.sel==='art'&&opt.zones?' sel':''}" data-zone="art" style="${box('art',Z.art)}">${img}${opt.sel==='art'&&opt.zones?'<span class="g-handle" data-handle></span>':''}</div>
@@ -517,7 +544,7 @@ function openLayout(){if(mode!=='layout'){mode='layout';topBar()}preview();if(ro
 // ---------------- export / import ----------------
 function exportCard(c){let o=clone(c);delete o.context;if(o.art?.data){delete o.art.data;o.art.src=o.art.src||'assets/cards/art/'+o.id+'.webp'}o.effects=(o.effects||[]).filter(x=>String(x).trim());return o}
 function exportSymbols(){return Object.fromEntries(Object.entries(store.symbols).map(([k,s])=>{let o=clone(s);if(o.data){delete o.data;o.src='assets/cards/symbols/'+k+'.webp'}if(!o.src&&BUILTIN[k])o.svg=`<svg viewBox="0 0 24 24" fill="none">${BUILTIN[k]}</svg>`;return [k,o]}))}
-function design(){retireUsageField(store);return {format:'card-design',version:2,exportedAt:new Date().toISOString(),size:[750,1101],frame:store.frame,groups:GROUPS,templateInfo:TEMPLATES,templateRule:'enemy + attr.rank หัวหน้า → boss; enemy → enemy; อื่นๆ ตามกลุ่ม',fields:FIELDS,templates:store.templates,itemLabels:Object.fromEntries(Object.entries(ITEMS).map(([k,v])=>[k,v.label])),symbols:exportSymbols(),elements:Object.fromEntries(Object.entries(ELEMENTS).map(([k,n])=>[k,{name:n,orb:elementFile(k),color:ELEMENT_COLOR[k]}])),families:FAMILIES,rarities:store.rarities,cards:store.order.map(id=>exportCard(store.cards[id]))}}
+function design(){retireUsageField(store);return {format:'card-design',version:2,artFramingVersion:store.artFramingVersion,exportedAt:new Date().toISOString(),size:[750,1101],frame:store.frame,groups:GROUPS,templateInfo:TEMPLATES,templateRule:'enemy + attr.rank หัวหน้า → boss; enemy → enemy; อื่นๆ ตามกลุ่ม',fields:FIELDS,templates:store.templates,itemLabels:Object.fromEntries(Object.entries(ITEMS).map(([k,v])=>[k,v.label])),symbols:exportSymbols(),elements:Object.fromEntries(Object.entries(ELEMENTS).map(([k,n])=>[k,{name:n,orb:elementFile(k),color:ELEMENT_COLOR[k]}])),families:FAMILIES,rarities:store.rarities,cards:store.order.map(id=>exportCard(store.cards[id]))}}
 const jsText=()=>'// Exported from the card studio — permanent card design data.\nwindow.CARD_DESIGN='+JSON.stringify(design(),null,1)+';\n';
 // v19: every designer setting the game keeps in this browser (play saves excluded) → one ZIP for making it permanent
 const SETTING_NAMES={'three-card-config-v2':'ตัวเลขกลไกเดิม (ค่าในเกม)','tactics-anchors-v1':'จุดมือถืออาวุธ / จุดยืนในสนามรบ','menu-icons-v1':'ไอคอนเมนู','everyday-village-map-v03':'แผนที่หมู่บ้าน','everyday-village-routes-v1':'เส้นทางเดินในหมู่บ้าน','three-card-routes-v1':'เส้นทางผจญภัย','everyday-layout-v1':'layout หน้าจอเกม'};
@@ -541,7 +568,8 @@ function importFile(e){let file=e.target.files[0];e.target.value='';if(!file)ret
   undo.push(last);if(d.templates)store.templates=d.templates;else if(d.template)store.templates.play={zones:d.template.zones,items:d.template.items||clone(DEFAULT_ITEMS)};store.frame=d.frame||d.template?.frame||store.frame;if(Array.isArray(d.rarities))store.rarities=d.rarities;
   if(d.symbols)for(let [k,s] of Object.entries(d.symbols)){let old=store.symbols[k];delete s.svg;if(old?.data&&s.src==='assets/cards/symbols/'+k+'.webp'){s.data=old.data}store.symbols[k]={...(DEFAULT_SYMBOLS[k]||SYM(k,'')),...s}}
   for(let c of d.cards){let old=store.cards[c.id];if(old?.art?.data&&c.art&&c.art.src===old.art.src)c.art.data=old.art.data;store.cards[c.id]={...blank(c.id,c.family||'action'),...c};if(!store.order.includes(c.id))store.order.push(c.id)}
-  migrate();last=JSON.stringify(store);persist();closeModal();renderAll();status('นำเข้า '+d.cards.length+' ใบแล้ว')}).catch(err=>alert('นำเข้าไม่ได้: '+err.message))}
+  store.artFramingVersion=d.artFramingVersion;
+  migrate();fitShippedArtwork(store);last=JSON.stringify(store);persist();closeModal();renderAll();status('นำเข้า '+d.cards.length+' ใบแล้ว')}).catch(err=>alert('นำเข้าไม่ได้: '+err.message))}
 // ---------------- uploads (downscaled webp, kept in this browser until exported) ----------------
 function shrink(file,max,done){let img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);done(c.toDataURL('image/webp',.9))};img.src=u}
 function upload(e){let file=e.target.files[0];e.target.value='';if(!file)return;shrink(file,900,data=>{let card=cur();card.art.data=data;card.art.src='assets/cards/art/'+card.id+'.webp';Object.assign(card.art,{x:0,y:0,scale:1,rot:0});commit();form();preview()})}

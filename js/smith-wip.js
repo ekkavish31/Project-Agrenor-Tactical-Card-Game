@@ -18,7 +18,8 @@ function cardHtml(w,r,st,finished){const S=root.CardStudio,base=S?.cardById('e-'
  const pct=finished?100:st===0?0:st===1?Math.round(w.heat/40*25):st===2?25+Math.round(w.shape*.6):90;
  c.main={value:finished?'✓':pct+'%',label:finished?'ได้รับการ์ดอุปกรณ์':['ยังไม่เริ่ม','ขั้น 1/3 · หลอม','ขั้น 2/3 · ตีขึ้นรูป','ขั้น 3/3 · ชุบแข็ง'][st]};
  c.effects=finished?['เพิ่มเข้าสมุดผนึกแล้ว · สวมหรือขายได้']:[st===0?'วัตถุดิบ: '+materialCost(r):'ความร้อน '+w.heat+' · ขึ้นรูป '+w.shape+'/100'];
- c.art={src:art(w,r,st,finished),fit:'cover',x:0,y:0,scale:1,rot:0,flipX:false};
+ const src=art(w,r,st,finished);
+ c.art={src,fit:src===base.art?.src?base.art.fit:'cover',x:0,y:0,scale:1,rot:0,flipX:false};
  return S.cardHTML(c,design)}
 function sparks(n,cls){const host=el.querySelector('.sw-sparks');for(let i=0;i<n;i++){const p=document.createElement('i');if(cls)p.className=cls;p.style.setProperty('--x',(Math.random()*2-1)*90+'px');p.style.setProperty('--y',-(40+Math.random()*90)+'px');p.style.left=(40+Math.random()*20)+'%';p.style.animationDelay=(Math.random()*.15)+'s';host.appendChild(p);setTimeout(()=>p.remove(),900)}}
 /* ---------- v98.20 · juice: every step of progress answers with light, particles, a floating number and a sound; the station in the room glows too ---------- */

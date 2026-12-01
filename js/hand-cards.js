@@ -1,7 +1,10 @@
 // Compact hand summaries; the full Card Studio design appears in a viewport-clamped preview.
 (function(){
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function compact(id,name,summary,fallback=''){let c=window.CardStudio?.cardById(id),a=c?.art||{},src=a.data||a.src||fallback,style=`object-fit:${a.fit||'cover'};transform:translate(${+a.x||0}%,${+a.y||0}%) rotate(${+a.rot||0}deg) scale(${(a.scale||1)*(a.flipX?-1:1)},${a.scale||1})`;
+ function compact(id,name,summary,fallback=''){let c=window.CardStudio?.cardById(id),a=c?.art||{},src=a.data||a.src||fallback;
+  // The short hand slot is wider than the illustration. Keep the whole stock subject in view.
+  const stock=src.startsWith('assets/')&&!a.data&&!a.x&&!a.y&&!a.rot&&!a.flipX&&(a.scale||1)===1;
+  const style=`object-fit:${stock?'contain':a.fit||'cover'};transform:translate(${+a.x||0}%,${+a.y||0}%) rotate(${+a.rot||0}deg) scale(${(a.scale||1)*(a.flipX?-1:1)},${a.scale||1})`;
   return `<strong class="hc-name">${esc(c?.name||name)}</strong><span class="hc-art">${src?`<img src="${esc(src)}" alt="" draggable="false" style="${style}">`:'✦'}</span><span class="hc-summary">${esc(summary)}</span>`}
  let popup=null,active=null,timer=null,suppress=null;
  function hide(){clearTimeout(timer);if(popup)popup.hidden=true;if(active)active.removeAttribute('aria-describedby');active=null}
