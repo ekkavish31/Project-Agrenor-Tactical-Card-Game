@@ -47,10 +47,16 @@ const kierFrames = manifest.assets.filter(a => a.file?.startsWith('assets/tactic
 assert.equal(kierFrames.length, 16);
 for (const frame of kierFrames) {
   assert.equal(frame.reference, kierIdle.file);
-  assert.equal(frame.artRevision, 'v98.1314');
+  assert.equal(frame.headReferenceSha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,kierIdle.file))).digest('hex'));
+  assert.equal(frame.artRevision, 'v98.1315');
 }
 for (const clip of Object.values(manifest.studioAllyWalks.kier)) for (const frame of clip.frames) {
   const src = manifest.assets.find(a => a.id === frame.assetId)?.file || frame.src;
   assert.ok(fs.existsSync(path.join(root, src)), src);
 }
 console.log('current Kier reference and obsolete-art cleanup PASS');
+
+vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust-data.js'),'utf8').replace(/window\./g,'globalThis.'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust.js'),'utf8'),context);
+for(const pose of ['slash','thrust','slash2','thrust2'])for(const dir of ['SW','SE','NE','NW'])assert.equal(context.CharScaleAdjust.poseFactor('kier',pose,null,dir),context.CharScaleAdjust.poseFactor('kier','idle',null,dir));
+console.log('Kier attack poses inherit approved standing scale PASS');
