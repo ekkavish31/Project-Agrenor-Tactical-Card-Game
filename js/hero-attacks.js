@@ -8,9 +8,9 @@
   'use strict';
   const BASE = 'assets/characters/hero-male/attack/', mk = n => [1, 2, 3, 4].map(i => `${BASE}${n}-${i}.webp`);
   /* which attack type uses which set: the profile kinds (js/attack-profiles.js): slash / smash → slash set · thrust / jab → thrust set */
-  const SETS = { male: { slash: { srcs: mk('slash') }, thrust: { srcs: mk('thrust') }, thrust2: { srcs: mk('thrust2') } } };   /* thrust2 = two-handed thrust (spear) */
+  const SETS = { male: { slash: { srcs: mk('slash') }, thrust: { srcs: mk('thrust') }, thrust2: { srcs: mk('thrust2') }, slash2: { srcs: [1, 2, 3, 4].map(i => `${BASE}slash2-${i}.png`) } } };   /* thrust2 = two-handed thrust (spear) */
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
-  const ONE_HAND = k => !['spear', 'staff', 'hammer', 'axe', 'bow'].includes(k), SET_OF_WEAPON = { spear: 'thrust2' };   /* two-handed weapons wait for their own pictures (the user sends them) — the spear has its thrust set */
+  const ONE_HAND = k => !['spear', 'staff', 'hammer', 'axe', 'bow'].includes(k), SET_OF_WEAPON = { spear: 'thrust2', hammer: 'slash2', axe: 'slash2' };   /* two-handed weapons wait for their own pictures (the user sends them) — the spear has its thrust set */
   function setFor(look, weapon) {
     const AP = root.AttackProfiles; if (!weapon || !AP || !SETS[look] || !(ONE_HAND(weapon) || SET_OF_WEAPON[weapon])) return null;
     const name = SET_OF_WEAPON[weapon] || SET_OF_KIND[AP.kindOf(weapon)]; return name && SETS[look][name] ? { name, srcs: SETS[look][name].srcs } : null;
