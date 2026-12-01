@@ -226,6 +226,7 @@
     /* v98.1241 · Nor'Chorthal vertical slice (docs/TODO.md §47 H5/H6 · Narrative Handoff §08): the caravan carries MEDICINE for Irene's clinic at Willowshore; the direct road is held at the checkpoint.
        What it changes later: flag 'clinicMeds' = 'ontime' | 'late' | 'short' → Irene / ป้ากรีตา lines (js/story-cast.js) and the endings' "helped people" count (js/endings.js medsHelp). No new currency, no sea scene. */
     { id: 'caravanEscort', icon: '🐪', title: 'ยาที่ติดด่าน', towns: ['haven', 'willowshore'], from: 'release', until: 'mine', who: 'graven', cast: 'เกรเวนกับเกวียนยาและเกลือ',
+      localeArt: { file: 'assets/generated-village/events/salt-haven-medicine-quay.webp', alt: 'รอกขนของ เกวียนยา และตราคลังที่ท่าซอลต์เฮเวน', line: 'เกรเวนชี้รอกหน้าโกดัง “หมุนรอกยกลังขึ้นเกวียน แล้วคนเฝ้าคลังก็ประทับตราตอนนับเสร็จ ยาที่ส่งไปจะได้ครบตามบัญชี”' },
       when: g => war(g) >= 3,
       text: 'ที่ท่าซอลต์เฮเวน เกรเวนชี้เกวียนสองเล่มที่บรรทุกยาและเกลือ "ของพวกนี้หมอไอรีนที่วิลโลว์ชอร์สั่งไว้ เตียงมีแล้ว แต่ยายังอยู่ฝั่งนี้" ทางตรงถูกด่านรั้งไว้ให้เกวียนของกองทัพผ่านก่อน "เส้นข้างไม่มีทหารคุม โจรชุก… จะคุ้มกันไปเอง จ้างคน หรือรู้ทางอ้อมก็บอกมา"',
       choices: [
