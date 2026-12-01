@@ -54,7 +54,7 @@
   const LABELS = [...Object.entries(ZONES).map(([k, z]) => ({ t: z.n, c: z.c, p: (z.lab ? hex(z.lab[0], z.lab[1]) : centroid(z.pts).map(Math.round)), zone: k })), { t: "Nul'Duum · แดนหนาว", c: '#e8f0f8', p: [820, 60], region: true }, { t: "Dhai-Nor'Qrad", c: '#e8f0f8', p: [1330, 330], region: true }, { t: "Chel'Koranor", c: '#ffd9c0', p: [1040, 805], region: true }, { t: "Duna'Pharinor", c: '#c8f0ff', p: [300, 250], region: true }];
   const ROADS = [['fernvale', 'lakenhold'], ['fernvale', 'northgate'], ['fernvale', 'deepcairn'], ['fernvale', 'thornwatch'], ['fernvale', 'willowshore'], ['lakenhold', 'willowshore'], ['lakenhold', 'brookmere'], ['brookmere', 'haven'], ['willowshore', 'vinehollow'], ['haven', 'vinehollow'], ['deepcairn', 'northgate'], ['northgate', 'thornwatch'], ['deepcairn', 'deepmine'], ['thornwatch', 'ruinsite']];
   const inRect = (x, y, R = CLOSE) => x >= R.x && x <= R.x + R.w && y >= R.y && y <= R.y + R.h;
-  /* v98.1294 · Canon §M on the IN-GAME world map (js/world-map.js): which polity a world hex belongs to.
+  /* v98.1295 · Canon §M on the IN-GAME world map (js/world-map.js): which polity a world hex belongs to.
      (c, r) = a hex of the world map at scale k (js/world-scale.js: 1 = the 150×130 map, 2 = the half-size-hex map) → the same point on this picture → the zone that holds it.
      Enclaves first (Salt Haven inside the south), then the rest. Uses only ZONES + hex(): independent of which NORCHORTAL is loaded. */
   const POLITICAL = ['saltHaven', 'autoNE', 'autoE', 'autoSE', 'aldren', 'frostmere', 'westPlains', 'lakeState', 'riverConf'];
