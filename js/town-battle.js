@@ -903,12 +903,15 @@
       kinds: () => Object.entries(MON).map(([k, v]) => ({ key: k, name: v.name, hp: v.hp })),
       allyKeys: () => Object.entries(ALLY).filter(([k]) => k !== 'sib').map(([k, v]) => ({ key: k, name: v.name })),
       cardKeys: () => ({ movement: Object.keys(TD.MOVE), combat: Object.keys(TD.COMBAT) }),
+      cardList: () => [...Object.entries(TD.MOVE).map(([id, c]) => ({ id, name: c.name || id, group: 'movement' })), ...Object.entries(TD.COMBAT).map(([id, c]) => ({ id, name: c.name || id, group: 'combat' }))],
+      deckInfo: () => ({ movement: { hand: st.deck.movement.hand.length, draw: st.deck.movement.draw.length, discard: st.deck.movement.discard.length }, combat: { hand: st.deck.combat.hand.length, draw: st.deck.combat.draw.length, discard: st.deck.combat.discard.length } }),
       spawnMon(kind, u, v, mult) { const T = MON[kind], at = T && place(u, v); if (!at) return null; const m = +mult || 1;
         return finish({ id: 'sbm' + (++n), side: 'monster', ai: true, kind, name: T.name, hp: Math.round(T.hp * m), maxHp: Math.round(T.hp * m), atk: T.atk, def: 0, move: T.move, range: T.range || 1, iq: T.iq || 0, shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: T.evoGroup || null, speed: Math.max(5, Math.min(10, Math.round(5 + (T.move || 3)))), ...at }) },
       spawnAlly(key, u, v) { const A = ALLY[key], at = A && place(u, v); if (!at) return null;
         return finish({ id: 'sba' + (++n), side: 'hero', ai: true, key, kind: 'ally', name: A.name, hp: A.hp, maxHp: A.hp, atk: A.atk, level: 1, def: A.def || 0, armor: A.def || 0, move: A.move, range: A.range, fx: A.fx, healer: !!A.healer, order: 'charge', weapon: ALLYW[key], speed: { bram: 6, luna: 7, kier: 8, mil: 9 }[key] || 8, ...at }) },
       setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; return h.weapon },
-      giveCard(id) { const g = TD.MOVE[id] ? 'movement' : TD.COMBAT[id] ? 'combat' : null; if (!g) return false; const d = st.deck[g]; d.hand.push({ id, uid: id + '-sb' + (++n), used: false }); return true },
+      /* dest: 'hand' (now) · 'top' (drawn next) · 'deck' (shuffled into the draw pile) */
+      giveCard(id, dest = 'hand') { const g = TD.MOVE[id] ? 'movement' : TD.COMBAT[id] ? 'combat' : null; if (!g) return false; const d = st.deck[g], c = { id, uid: id + '-sb' + (++n), used: false }; if (dest === 'hand') d.hand.push(c); else if (dest === 'top') d.draw.push(c); else d.draw.splice(Math.floor(Math.random() * (d.draw.length + 1)), 0, c); refresh(); return true },
       god(on) { for (const u of st.units) if (u.side === 'hero') u.immortal = !!on; st.sbGod = !!on; return !!on },
       heal() { for (const u of st.units) if (u.side === 'hero') { u.hp = u.maxHp; u.stamina = 100 } },
       killFoes() { for (const u of FB.monsters(st)) u.hp = 0 },
