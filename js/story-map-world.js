@@ -32,6 +32,10 @@
     g('westPlains', 'รัฐที่ราบตะวันตก (ยังไม่ตั้งชื่อ)', '🐎', 'kingdom', 682, 432, 'พึ่งคาราวานและสัญญาค้า · แข่งกับอัลเดรนโดยไม่ต้องรบ · เห็นผ่านเส้นคาราวานอ้อมด่าน', 'Canon §M · ชื่อยังไม่ตั้ง (ยังไม่ตั้งชื่อ)', { placeholder: true, loc: 'approx', zone: 'westPlains' }),
     g('riverConf', 'สมาพันธ์ลุ่มแม่น้ำใต้ (ยังไม่ตั้งชื่อ)', '🌾', 'kingdom', 1028, 600, 'ถือเสบียงและทางขนส่ง สมาชิกไม่จำเป็นต้องเห็นตรงกัน · เห็นผ่านใบส่งข้าวแยกพลเรือน/กองทัพ', 'Canon §M · ชื่อยังไม่ตั้ง (ยังไม่ตั้งชื่อ)', { placeholder: true, loc: 'approx', zone: 'riverConf' }),
   ];
+  /* v98.1304 · TODO §48.7 step 3: PROPOSED capitals / ports / forts (js/realm-proposals.js · tools/build-realm-proposals.cjs) — grey dashed pins, not canon until approved
+     (docs/lore/REALM-PROPOSALS-TH.md). Northgate (already canon) is not repeated. */
+  { const PR = root.REALM_PROPOSALS || (typeof require === 'function' ? (() => { try { return require('./realm-proposals.js') } catch (e) { return null } })() : null), IC = { capital: '🏛', port: '⚓', fort: '🏰' };
+    for (const o of PR || []) if (o.type !== 'existing') GREY.push(g('prop_' + o.id, 'ข้อเสนอ: ' + (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า'), IC[o.kind] || '◇', o.kind === 'fort' ? 'wonder' : 'city', o.px[0], o.px[1], o.n + ' · ' + o.why, 'ข้อเสนอ · ตัวยึด (รออนุมัติ · REALM-PROPOSALS-TH.md · ' + o.id + ')', { placeholder: true, loc: 'approx', proposal: o.id, zone: o.realm })) }
   /* โซน (hex โดยประมาณ → พิกัดภาพ) · hexPts ใช้วาดบน canvas ตัดด้วยแผ่นดิน */
   const Z = (n, c, hexPts, r, src, more = {}) => ({ n, c, hex: hexPts, pts: hexPts.map(([a, b]) => hex(a, b)), r, src, ...more });
   const ZONES = {
