@@ -186,6 +186,9 @@
 body.anim-mode main{grid-template-rows:auto minmax(0,1fr)}body.anim-mode main>#lineupDock{grid-column:1/-1;grid-row:1;margin:10px 12px 0}body.anim-mode main>#cats,body.anim-mode main>#gridWrap,body.anim-mode main>#detail{grid-row:2}
 body.sheet-mode #filters,body.sheet-mode #grid{display:none!important}body.sheet-mode main>#cats,body.sheet-mode main>#detail{display:none}body.sheet-mode main>#gridWrap{grid-column:1/-1}
 #poseSheet{display:none}body.sheet-mode #poseSheet{display:block}
+/* v98.1283 · ⚔ โจมตี mode: the weapon-anchor page (weapon-anchor-tab.html) fills the Animation tab */
+#weaponMode{display:none}body.weapon-mode #weaponMode{display:block}body.weapon-mode #lineupDock{display:none!important}body.weapon-mode #filters,body.weapon-mode #grid{display:none!important}body.weapon-mode main>#cats,body.weapon-mode main>#detail{display:none}body.weapon-mode main>#gridWrap{grid-column:1/-1}
+#weaponMode iframe{width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid #333;border-radius:8px;background:#14130f}
 #poseSheet .ps-app{display:grid;grid-template-columns:268px minmax(0,1fr);grid-template-areas:"top top" "side zone";column-gap:12px;align-items:start}
 #poseSheet .ps-top{grid-area:top;position:sticky;top:0;z-index:30;background:#f4f2e8;border-bottom:1px solid #d6dccb;padding:6px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 2px 6px #0002}
 #poseSheet .ps-top .ps-name{font-size:17px;white-space:nowrap}
@@ -226,14 +229,16 @@ body.sheet-mode #filters,body.sheet-mode #grid{display:none!important}body.sheet
     const wrap = $('gridWrap'), dock = $('lineupDock'), main = wrap?.parentElement; if (!wrap || !dock || $('poseSheet')) return;
     css(); main.insertBefore(dock, main.firstChild);
     const sw = document.createElement('div'); sw.id = 'sheetSwitch'; sw.setAttribute('role', 'tablist');
-    sw.innerHTML = '<button type="button" data-m="anim" role="tab">🎞 Animation</button><button type="button" data-m="sheet" role="tab">📐 เรียงท่า · สัดส่วน</button>';
+    sw.innerHTML = '<button type="button" data-m="anim" role="tab">🎞 Animation</button><button type="button" data-m="sheet" role="tab">📐 เรียงท่า · สัดส่วน</button><button type="button" data-m="weapon" role="tab">⚔ โจมตี · จุดจับอาวุธ</button>';
     wrap.insertBefore(sw, wrap.firstChild);
     const ps = document.createElement('section'); ps.id = 'poseSheet'; ps.setAttribute('aria-label', 'เรียงท่า · สัดส่วน'); wrap.insertBefore(ps, sw.nextSibling);
+    const wm = document.createElement('section'); wm.id = 'weaponMode'; wm.setAttribute('aria-label', 'โจมตี · จุดจับอาวุธ'); wrap.insertBefore(wm, ps.nextSibling);
     const chk = document.createElement('span'); chk.className = 'ps-check'; chk.id = 'psCheck'; chk.hidden = true; dock.querySelector('.dock-bar b')?.after(chk);
     sw.onclick = e => { const b = e.target.closest('[data-m]'); if (b) mode(b.dataset.m) };
-    mode(localStorage.getItem('pose-sheet.mode') === 'sheet' ? 'sheet' : 'anim');
+    { const mm = localStorage.getItem('pose-sheet.mode'); mode(mm === 'sheet' || mm === 'weapon' ? mm : 'anim') }
   }
-  function mode(m) { document.body.classList.toggle('sheet-mode', m === 'sheet'); $('sheetSwitch')?.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-selected', String(b.dataset.m === m)) }); try { localStorage.setItem('pose-sheet.mode', m) } catch (e) { } if (m === 'sheet') load() }
+  function weaponFrame() { const wm = $('weaponMode'); if (!wm || wm.querySelector('iframe')) return; const f = document.createElement('iframe'); f.title = 'โจมตี · จุดจับอาวุธ'; f.src = 'weapon-anchor-tab.html?embed=1&v=' + encodeURIComponent((root.GAME_VERSION && root.GAME_VERSION.v) || ''); wm.append(f) }
+  function mode(m) { document.body.classList.toggle('weapon-mode', m === 'weapon'); if (m === 'weapon') weaponFrame(); document.body.classList.toggle('sheet-mode', m === 'sheet'); $('sheetSwitch')?.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-selected', String(b.dataset.m === m)) }); try { localStorage.setItem('pose-sheet.mode', m) } catch (e) { } if (m === 'sheet') load() }
   function status() {
     const el = $('psCheck'); if (!el) return; if (!cur || !Object.keys(cur.cells).length) { el.hidden = true; return }
     const { ok, all } = counts(); el.hidden = false; el.className = 'ps-check ' + (ok === all ? 'full' : 'part');

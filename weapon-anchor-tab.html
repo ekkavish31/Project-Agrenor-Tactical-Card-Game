@@ -14,13 +14,16 @@ label{display:flex;align-items:center;gap:6px;margin:3px 0}input[type=range]{fle
 main{display:grid;place-items:center;background:#0e0d0a;position:relative;overflow:hidden}
 canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:crosshair;touch-action:none;border:1px solid #444}
 #msg{position:absolute;left:10px;bottom:8px;color:#9fe39f}
+#hist{position:absolute;left:10px;top:8px;z-index:3;display:flex;gap:6px;align-items:center}#hist button{padding:4px 10px}#hist button:disabled{opacity:.4;cursor:default}#histn{color:#9a9a8a;font-size:12px}
+.row small{color:#9a9a8a}.pgrp{width:100%;color:#ffd98a;font-size:12px;margin:4px 0 0}button.ph{border-style:dashed;color:#cfcfa8}
 </style></head><body>
 <aside>
 <h1>🗡 จุดจับอาวุธ</h1>
 <h2>ตัวละคร</h2><div class="row" id="chars"></div>
-<h2>ท่า</h2><div class="row" id="poses"></div>
 <h2>ทิศของภาพ</h2><div class="row" id="dirs"></div>
-<h2>อาวุธที่ใช้ทดลอง</h2><div class="row"><select id="wsel"></select></div>
+<h2>อาวุธ (ประเภท)</h2><div class="row" id="wcats"></div><div class="row" id="wmem" style="display:none"><label style="margin:0">ภาพอาวุธที่ใช้ทดลอง <select id="wsel"></select></label></div>
+<h2>ท่า <small style="color:#9a9a8a;font-weight:400" id="poseNote"></small></h2><div class="row" id="poses"></div>
+<div class="row" id="autoRow" style="display:none"><button id="autoPose" title="ตั้งจุดจับของท่านี้ให้ตามตำแหน่งในท่ายืน (เหน็บหลัง) ของตัวละครนี้ โดยวัดลำตัวของภาพท่านี้เอง">⚙ อัตโนมัติ ตามท่ายืน</button><button id="autoAll" title="ตั้งท่ารับ + โดนโจมตี ของทิศนี้ให้ตามท่ายืนทีเดียว">⚙ ทุกท่า Passive (ทิศนี้)</button></div>
 <div class="st" id="src"></div>
 <h2>ค่าของจุดนี้</h2>
 <label>ขนาดอาวุธ <input id="h" type="range" min=".15" max="1.3" step=".01"><b id="hv" style="width:40px"></b></label>
@@ -44,42 +47,65 @@ canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:cro
 <div class="row"><button id="expSil" title="ดาวน์โหลดภาพของท่านี้พร้อมเงาอาวุธสีชมพู (PNG พื้นโปร่ง) ไว้ส่งให้ตัววาดภาพ">⬇ เงาสีชมพู (PNG)</button><button id="cpMir">คัดลอกไปทิศสะท้อน</button><button id="cpPose">คัดลอกจากท่าอื่น</button><button id="reset">รีเซ็ตเป็นค่าเริ่มต้น</button><button id="off">ปิดจุดนี้ (ใช้อาวุธลอย)</button></div>
 <div class="hint">คลิกหรือลากบนภาพ = ย้ายจุดจับ (วงกลมเหลือง) · ลากสี่เหลี่ยมฟ้าที่ปลายอาวุธ = หมุนมุม<br>ค่าบันทึกอัตโนมัติในเบราว์เซอร์ · ต้องการให้ถาวรทุกเครื่อง: เปิด 🛒 Cart แล้ว Push<br>ทิศที่ไม่มีจุดของตัวเองจะใช้ภาพสะท้อนของทิศคู่ (SE↔SW · NE↔NW) · แก้ทิศนั้นเมื่อภาพสองด้านไม่เหมือนกันพอดี</div>
 </aside>
+<<<<<<< Updated upstream
 <main><canvas id="cv" width="768" height="768"></canvas><div id="msg"></div></main>
-<script src="js/editor-store.js?v=v98.1214"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1285"></script><script src="js/attack-profiles.js?v=v98.1192"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/weapon-anchors.js?v=v98.1237"></script>
+<script src="js/editor-store.js?v=v98.1214"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1285"></script><script src="js/attack-profiles.js?v=v98.1286"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/weapon-anchors.js?v=v98.1286"></script>
+=======
+<main><div id="hist"><button id="undo" title="ย้อนกลับ (Ctrl+Z) · ได้ 10 ขั้น">↶ ย้อน</button><button id="redo" title="ไปข้างหน้า (Ctrl+Y)">↷ ไปต่อ</button><span id="histn"></span></div><canvas id="cv" width="768" height="768"></canvas><div id="msg"></div></main>
+<script src="js/editor-store.js?v=v98.1214"></script><script src="js/tactics-sprites.js?v=v98.1209"></script><script src="js/asset-manifest.js?v=v98.1285"></script><script src="js/attack-profiles.js?v=v98.1286"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/weapon-anchors.js?v=v98.1286"></script>
+>>>>>>> Stashed changes
 <script>
 (function(){
 const WA=window.WeaponAnchors,A=(typeof TACTICS_SPRITES!=='undefined'?TACTICS_SPRITES:null),$=id=>document.getElementById(id);
-const CHARS={'hero-male':'sword','hero-female':'sword',kier:'sword',bram:'hammer',luna:'staff',mil:'knife'},POSES=[['windup','ท่าง้าง'],['strike','ท่าโจมตี'],['guard','ท่ารับ'],['stow','เหน็บหลัง (ยืน/เดิน)']],DIRS=['SE','SW','NE','NW'];
-const WEAPONS=['sword','rapier','knife','oldKnife','spear','axe','hammer','staff','bow','tome','log'];
-const S={ch:'kier',pose:'windup',dir:'SE',wk:'sword'},IM={},size=768;
+const CHARS={'hero-male':'sword','hero-female':'sword',kier:'sword',bram:'hammer',luna:'staff',mil:'knife'},DIRS=['SE','SW','NE','NW'];
+/* v98.1283 · WEAPON CATEGORIES decide which attack poses exist: 1H = one hand · 2H = two hands. A category can have members (the fir log is a hammer, the old knife is a knife): they share the category's anchors, stowed place and attack profile — only the picture differs */
+const WCATS=[['knife','มีด'],['sword','ดาบ'],['rapier','เรเปียร์'],['spear','หอก'],['axe','ขวาน'],['hammer','ค้อน'],['staff','ไม้เท้า'],['bow','ธนู'],['tome','หนังสือ']];
+const WMEM={knife:[['knife','มีด'],['oldKnife','มีดเก่า (ไอเทมในเกม)']],hammer:[['hammer','ค้อน'],['log','ท่อนซุง (ไอเทมในเกม)']]};
+const ATKSETS={knife:['slash','thrust'],sword:['slash','thrust','slash2','thrust2'],rapier:['thrust'],spear:['thrust','thrust2'],axe:['slash','slash2'],hammer:['slash','slash2'],staff:['thrust','thrust2'],bow:['bowdraw'],tome:['read']};
+const SETNAME={slash:'ฟัน 1 มือ',thrust:'แทง 1 มือ',slash2:'ฟัน 2 มือ',thrust2:'แทง 2 มือ'};
+const PASSIVE=[['stow','ยืน / เดิน (เหน็บหลัง)'],['guard','ป้องกัน'],['hit','โดนโจมตี'],['down','ล้ม · อาวุธตกพื้นข้างตัว']];
+const S={ch:'kier',pose:'windup',dir:'SE',wk:'sword',item:'sword'},IM={},size=768;
 const img=src=>{if(IM[src])return IM[src].ok?IM[src].i:null;const i=new Image();IM[src]={i,ok:false};i.onload=()=>{IM[src].ok=true;draw()};i.onerror=()=>{IM[src].bad=true};i.src=src;return null};
 const cv=$('cv'),g=cv.getContext('2d');
 const isHero=c=>c.startsWith('hero-');
 /* a picture of a character: allies = assets/tactics/<char>_<dir>_<pose>.webp · the hero = the sprite table of its look (poses saved in Asset Studio; a direction may be the MIRROR of another picture) → { src, flip } */
-function frameInfo(c,p,d){const m=/^(slash|thrust2|thrust):(\d)$/.exec(p);if(m&&c==='hero-male')return{src:`assets/characters/hero-male/attack/${m[1]}-${m[2]}.webp`,flip:d==='SE'||d==='NE'};if(!isHero(c))return{src:`assets/tactics/${c}_${d.toLowerCase()}_${p}.webp`,flip:false};try{const t=HeroVariant.tableFor(c.slice(5)),D=t.directions[d];const e=(p!=='idle'&&D[p+'Frames']&&D[p+'Frames'][0])||D[p]||D.idle;return{src:e.src,flip:!!e.flipImage}}catch(e){return{src:'',flip:false}}}
+const REAL_SETS=['slash','thrust','thrust2'];
+function frameInfo(c,p,d){const m=/^(slash2|slash|thrust2|thrust):(\d)$/.exec(p);if(p==='bowdraw'||p==='read'||(m&&!(c==='hero-male'&&REAL_SETS.includes(m[1]))))return{src:'',flip:false,ph:true};if(m&&c==='hero-male')return{src:`assets/characters/hero-male/attack/${m[1]}-${m[2]}.webp`,flip:d==='SE'||d==='NE'};if(!isHero(c))return{src:`assets/tactics/${c}_${d.toLowerCase()}_${p}.webp`,flip:false};try{const t=HeroVariant.tableFor(c.slice(5)),D=t.directions[d];const e=(p!=='idle'&&D[p+'Frames']&&D[p+'Frames'][0])||D[p]||D.idle;return{src:e.src,flip:!!e.flipImage}}catch(e){return{src:'',flip:false}}}
 const frameSrc=(c,p,d)=>frameInfo(c,p,d).src;
-function btns(el,list,key,fmt){el.innerHTML='';for(const v of list){const b=document.createElement('button');b.textContent=fmt?fmt(v):v;b.dataset.v=Array.isArray(v)?v[0]:v;b.onclick=()=>{S[key]=b.dataset.v;if(key==='ch'){S.wk=CHARS[S.ch]||S.wk;kind=AP.kindOf(S.wk);if(!poseList().some(p=>(Array.isArray(p)?p[0]:p)===S.pose))S.pose='windup';buildPoses();profUI()}sync()};el.append(b)}}
-btns($('chars'),Object.keys(CHARS),'ch');btns($('dirs'),DIRS,'dir');
-/* the hero's own 4-picture attack animations (js/hero-attacks.js): poses 'slash:1…4' / 'thrust:1…4' — pictures face LEFT (SW), SE = mirrored; the preview weapon follows the set (slash = sword · thrust = rapier) */
-const ATKPOSES=[1,2,3,4].map(n=>['slash:'+n,'ฟัน '+n]).concat([1,2,3,4].map(n=>['thrust:'+n,'แทง '+n])).concat([1,2,3,4].map(n=>['thrust2:'+n,'แทงสองมือ '+n]));
-function poseList(){return S.ch==='hero-male'?POSES.concat(ATKPOSES):POSES}
-function buildPoses(){btns($('poses'),poseList(),'pose',v=>v[1]);for(const b of $('poses').children)b.onclick=()=>{S.pose=b.dataset.v;const m=/^(slash|thrust2|thrust):/.exec(S.pose);if(m){S.wk=m[1]==='slash'?'sword':m[1]==='thrust2'?'spear':'rapier';kind=AP.kindOf(S.wk);if(!['SW','SE'].includes(S.dir))S.dir='SW';profUI()}sync()}}
+function btns(el,list,key,fmt){el.innerHTML='';for(const v of list){const b=document.createElement('button');b.textContent=fmt?fmt(v):v;b.dataset.v=Array.isArray(v)?v[0]:v;b.onclick=()=>{S[key]=b.dataset.v;if(key==='ch'){setWeapon(CHARS[S.ch]||S.wk);return}sync()};el.append(b)}}
+btns($('chars'),Object.keys(CHARS),'ch');btns($('dirs'),DIRS,'dir');buildWeapons();
+/* the hero's own 4-picture attack animations (js/hero-attacks.js): poses 'slash:1…4' / 'thrust:1…4' / 'thrust2:1…4' — pictures face LEFT (SW), SE = mirrored. Every other set has NO picture yet: the page shows a placeholder figure ("ภาพชั่วคราว") until the pictures are made — another pose is never used instead */
+const hasPic=(p)=>{const m=/^(slash2|slash|thrust2|thrust):/.exec(p);if(p==='bowdraw'||p==='read')return false;if(m)return S.ch==='hero-male'&&REAL_SETS.includes(m[1]);return true};
+const SETPOSES=(set)=>set==='bowdraw'?[['bowdraw','ง้างยิง']]:set==='read'?[['read','อ่านหนังสือ']]:[1,2,3,4].map(n=>[set+':'+n,SETNAME[set]+' · '+n]);
+function poseList(){const out=[['__g','ท่าโจมตี'],['windup','ท่าง้าง (พื้นฐาน)'],['strike','ท่าโจมตี (พื้นฐาน)']];for(const set of ATKSETS[S.wk]||[])out.push(...SETPOSES(set));out.push(['__g','Passive']);out.push(...PASSIVE);return out}
+function buildPoses(){const el=$('poses');el.innerHTML='';for(const v of poseList()){if(v[0]==='__g'){const d=document.createElement('div');d.className='pgrp';d.textContent=v[1];el.append(d);continue}const b=document.createElement('button');b.textContent=v[1];b.dataset.v=v[0];if(!hasPic(v[0]))b.classList.add('ph'),b.title='ยังไม่มีภาพท่านี้ — ใช้ภาพชั่วคราวไปก่อน (รอเจนภาพ)';b.onclick=()=>{S.pose=b.dataset.v;if(/^(slash|thrust|thrust2|slash2):/.test(S.pose)&&!['SW','SE'].includes(S.dir)&&S.ch==='hero-male')S.dir='SW';sync()};el.append(b)}
+ $('poseNote').textContent='· '+(WCATS.find(c=>c[0]===S.wk)?.[1]||S.wk)}
 buildPoses();
-$('wsel').innerHTML=WEAPONS.map(w=>`<option>${w}</option>`).join('');$('wsel').onchange=()=>{S.wk=$('wsel').value;draw()};
+function buildWeapons(){const el=$('wcats');el.innerHTML='';for(const [k,n] of WCATS){const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.onclick=()=>{setWeapon(k)};el.append(b)}}
+function setWeapon(k,item){S.wk=k;const mem=WMEM[k];$('wmem').style.display=mem?'flex':'none';if(mem){$('wsel').innerHTML=mem.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');S.item=item&&mem.some(m=>m[0]===item)?item:mem[0][0];$('wsel').value=S.item}else S.item=k;
+ const ok=poseList().some(p=>p[0]===S.pose);if(!ok)S.pose='windup';kind=AP.kindOf(S.wk);buildPoses();profUI();sync()}
+$('wsel').onchange=()=>{S.item=$('wsel').value;draw()};
 const isStow=()=>S.pose==='stow',key=()=>isStow()?'stow:'+S.wk:S.pose;
 /* STOW (carried on the back): the anchor is stored relative to the figure of each picture (js/weapon-anchors.js) — here shown on the standing picture; ▶ cycles the walk frames */
 const idleImg=()=>img(frameSrc(S.ch,'idle',S.dir)),idleFlip=()=>frameInfo(S.ch,'idle',S.dir).flip;
 function stowAbs(im2,fl){const d=def();const i=im2||idleImg();if(!d||!i)return null;const a=WA.stow(S.ch,S.wk,S.dir,d,i,im2?!!fl:idleFlip());return a}
 function walkSrcs(){try{if(isHero(S.ch)){const D=HeroVariant.tableFor(S.ch.slice(5)).directions[S.dir];return (D.walk||[]).map(f=>({src:f.src,flip:!!f.flipImage})).filter(f=>f.src)}const M=window.ASSET_MANIFEST,c=M.studioAllyWalks?.[S.ch]?.[S.dir];if(!c?.frames?.length)return[];const by=new Map((M.assets||[]).map(a=>[a.id,a]));return c.frames.map(f=>({src:by.get(f.assetId)?.file||f.src,flip:false})).filter(f=>f.src)}catch(e){return[]}}
 const cur=()=>isStow()?(stowAbs()&&{...stowAbs(),rel:WA.stowRel(S.ch,S.wk,S.dir,def())}):WA.get(S.ch,S.pose,S.dir),srcOf=()=>WA.source(S.ch,key(),S.dir);
-const def=()=>WA.defFor(S.wk,A);
+const def=()=>WA.defFor(S.item||S.wk,A);
 const defaultH=()=>def()?.scale||.63;
 /* the working copy: always an explicit anchor of THIS direction (editing a mirror / default makes it the direction's own) */
 function work(){if(isStow()){const r=WA.stowRel(S.ch,S.wk,S.dir,def());return{x:r.x,y:r.y,a:r.a,h:r.h||defaultH(),layer:r.layer||'under'}}const a=cur();return a?{x:a.x,y:a.y,a:a.a,h:a.h||defaultH(),layer:a.layer||'under'}:{x:.5,y:.4,a:0,h:defaultH(),layer:'under'}}
 function save(a){WA.set(S.ch,key(),S.dir,a&&isStow()?{...a,rel:1}:a);sync(true)}
 function drawWeapon(a,sil,alpha,pose,dir){const d=def(),wi=d&&img(d.src);if(!d||!wi)return;g.save();g.globalAlpha=alpha??1;
  if(sil){const t=document.createElement('canvas');t.width=t.height=size;const q=t.getContext('2d');WA.draw(q,wi,d,a,size,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#ff00ff';q.fillRect(0,0,size,size);g.drawImage(t,0,0)}else WA.draw(g,wi,d,a,size,0,0);g.restore()}
-function drawFrame(p,d,alpha){const fi=frameInfo(S.ch,p,d),i=fi.src&&img(fi.src);if(i){g.save();g.globalAlpha=alpha??1;if(fi.flip){g.translate(size,0);g.scale(-1,1)}g.drawImage(i,0,0,size,size);g.restore()}}
+/* a stand-in for a picture that does not exist yet (a pose set not made, or a file that fails to load): a plain mannequin + the words "ภาพชั่วคราว" — the real picture replaces it when it is made */
+function drawPlaceholder(p,alpha,missing){g.save();g.globalAlpha=alpha??1;const cx=size*.5,top=size*.16;g.fillStyle='#b9bbc4';g.strokeStyle='#7d8090';g.lineWidth=3;
+ g.beginPath();g.arc(cx,top+size*.07,size*.06,0,7);g.fill();g.stroke();
+ g.beginPath();g.roundRect(cx-size*.09,top+size*.14,size*.18,size*.3,18);g.fill();g.stroke();
+ g.beginPath();g.roundRect(cx-size*.08,top+size*.44,size*.07,size*.32,12);g.fill();g.stroke();g.beginPath();g.roundRect(cx+size*.01,top+size*.44,size*.07,size*.32,12);g.fill();g.stroke();
+ g.beginPath();g.roundRect(cx-size*.17,top+size*.15,size*.07,size*.26,14);g.fill();g.stroke();g.beginPath();g.roundRect(cx+size*.1,top+size*.15,size*.07,size*.26,14);g.fill();g.stroke();
+ g.fillStyle='#5a5c68';g.font='bold 22px system-ui';g.textAlign='center';g.fillText(missing?'ภาพชั่วคราว · ไฟล์ภาพของท่านี้โหลดไม่ได้':'ภาพชั่วคราว · ยังไม่มีภาพท่านี้ (รอเจนภาพ)',cx,size*.93);g.font='16px system-ui';g.fillText('ตั้งจุดจับบนหุ่นนี้ไว้ก่อนได้ · เมื่อมีภาพจริงให้ตรวจจุดอีกครั้ง',cx,size*.965);g.restore()}
+function drawFrame(p,d,alpha){const fi=frameInfo(S.ch,p,d);if(fi.ph){drawPlaceholder(p,alpha);return}const i=fi.src&&img(fi.src);if(i){g.save();g.globalAlpha=alpha??1;if(fi.flip){g.translate(size,0);g.scale(-1,1)}g.drawImage(i,0,0,size,size);g.restore()}else if(fi.src&&IM[fi.src]?.bad)drawPlaceholder(p,alpha,true)}
 function tipPt(a){const d=def();if(!d)return null;const L=a.h*size*d.pivot[1],r=a.a*Math.PI/180;return [a.x*size+Math.sin(r)*L,a.y*size-Math.cos(r)*L]}
 let playPose=null;
 function drawStow(fr,label){const frameSrcStr=fr.src,flip=!!fr.flip;g.clearRect(0,0,size,size);g.fillStyle='#d8d8dc';g.fillRect(0,0,size,size);g.strokeStyle='#c4c4ca';for(let v=0;v<size;v+=96){g.beginPath();g.moveTo(v,0);g.lineTo(v,size);g.moveTo(0,v);g.lineTo(size,v);g.stroke()}
@@ -91,7 +117,7 @@ function drawStow(fr,label){const frameSrcStr=fr.src,flip=!!fr.flip;g.clearRect(
 let playing=false;
 function draw(){if(isStow()&&!playing){drawStow(frameInfo(S.ch,'idle',S.dir),'ท่ายืน · เส้นประแดง = แนวกลางลำตัวที่ระบบวัดเอง');return}g.clearRect(0,0,size,size);g.fillStyle='#d8d8dc';g.fillRect(0,0,size,size);g.strokeStyle='#c4c4ca';g.lineWidth=1;for(let v=0;v<size;v+=96){g.beginPath();g.moveTo(v,0);g.lineTo(v,size);g.moveTo(0,v);g.lineTo(size,v);g.stroke()}
  const pose=playPose||S.pose,a0=WA.get(S.ch,pose,S.dir),sil=$('sil').checked;
- if($('onion').checked&&!playPose){const other=S.pose==='windup'?'strike':'windup';drawFrame(other,S.dir,.28);const ao=WA.get(S.ch,other,S.dir);if(ao)drawWeapon({...ao,h:ao.h||defaultH()},false,.28)}
+ if($('onion').checked&&!playPose&&!frameInfo(S.ch,S.pose,S.dir).ph){const other=S.pose==='windup'?'strike':'windup';drawFrame(other,S.dir,.28);const ao=WA.get(S.ch,other,S.dir);if(ao)drawWeapon({...ao,h:ao.h||defaultH()},false,.28)}
  const a=a0&&{...a0,h:a0.h||defaultH()};
  if(a&&a.layer!=='over')drawWeapon(a,sil);
  drawFrame(pose,S.dir);
@@ -101,7 +127,9 @@ function draw(){if(isStow()&&!playing){drawStow(frameInfo(S.ch,'idle',S.dir),'�
   if(t){g.strokeStyle='#4ac8ff';g.fillStyle='#4ac8ff';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(a.x*size,a.y*size);g.lineTo(t[0],t[1]);g.stroke();g.setLineDash([]);g.fillRect(t[0]-7,t[1]-7,14,14)}g.restore()}
  if(!a&&!playPose){g.fillStyle='#b8321f';g.font='20px system-ui';g.fillText('ยังไม่มีจุดจับในภาพนี้ — คลิกที่มือเพื่อตั้งจุด (ตอนนี้ใช้อาวุธลอย)',20,40)}}
 function sync(saved){for(const b of $('chars').children)b.classList.toggle('on',b.dataset.v===S.ch);for(const b of $('poses').children)b.classList.toggle('on',b.dataset.v===S.pose);for(const b of $('dirs').children)b.classList.toggle('on',b.dataset.v===S.dir);
- $('wsel').value=S.wk;const a=cur(),w=work(),s=srcOf();
+ for(const b of $('wcats').children)b.classList.toggle('on',b.dataset.v===S.wk);if(WMEM[S.wk])$('wsel').value=S.item;
+ $('autoRow').style.display=['guard','hit','down'].includes(S.pose)?'flex':'none';$('autoPose').textContent=S.pose==='down'?'⚙ วางอาวุธนอนบนพื้นข้างตัว':'⚙ อัตโนมัติ ตามท่ายืน';$('autoAll').style.display=S.pose==='down'?'none':'';
+ const a=cur(),w=work(),s=srcOf();
  const T={user:['บันทึกไว้เอง (ของคุณ)',''],default:['ค่าเริ่มต้นของเกม','warn'],mirror:['ใช้ภาพสะท้อนของทิศคู่ — คลิกเพื่อแก้เป็นจุดของทิศนี้เอง','warn'],none:[isStow()?'ค่าเริ่มต้นของเกม (สูตรเหน็บหลังตามชนิดอาวุธ)':'ยังไม่มีจุด — ใช้อาวุธลอยแบบเดิม','warn'],off:['ปิดจุดนี้ไว้ — ใช้อาวุธลอยแบบเดิม','warn']}[s];$('src').textContent='สถานะ: '+T[0]+(saved?' · บันทึกแล้ว':'');$('src').className='st '+T[1];
  $('h').value=w.h;$('hv').textContent=w.h.toFixed(2);$('a').value=Math.round(w.a);$('av').value=Math.round(w.a);$('lu').classList.toggle('on',w.layer!=='over');$('lo').classList.toggle('on',w.layer==='over');
  for(const id of ['h','a','av','lu','lo','layAll'])$(id).disabled=!a;if(!$('play')?.checked)draw()}
@@ -115,7 +143,7 @@ $('reset').onclick=()=>{WA.set(S.ch,key(),S.dir,null);sync(true)};$('off').oncli
 $('cpMir').onclick=()=>{if(isStow()){const w=work(),m=WA.MIR[S.dir];WA.set(S.ch,key().replace(/^/,''),m,{rel:1,x:-w.x,y:w.y,a:-w.a,h:w.h,layer:w.layer});$('msg').textContent='คัดลอกไปทิศ '+m+' แล้ว (สะท้อน)';return}const w=cur();if(!w)return;const m=WA.MIR[S.dir];WA.set(S.ch,S.pose,m,{x:1-w.x,y:w.y,a:-w.a,h:w.h||defaultH(),layer:w.layer||'under'});$('msg').textContent='คัดลอกไปทิศ '+m+' แล้ว (สะท้อนซ้าย-ขวา)'};
 $('cpPose').onclick=()=>{const o=S.pose==='windup'?'strike':'windup',w=WA.get(S.ch,o,S.dir);if(!w)return;WA.set(S.ch,S.pose,S.dir,{x:w.x,y:w.y,a:w.a,h:w.h||defaultH(),layer:w.layer||'under'});sync(true)};
 let drag=null;
-function cover(p,d){if(isStow()&&!playing)return;const fi=frameInfo(S.ch,p,d),i=fi.src&&img(fi.src);if(i)WA.coverDraw(g,i,!!fi.flip,S.ch,p,d,size,0,0)}
+function cover(p,d){if(isStow()&&!playing)return;const fi=frameInfo(S.ch,p,d),i=!fi.ph&&fi.src&&img(fi.src);if(i)WA.coverDraw(g,i,!!fi.flip,S.ch,p,d,size,0,0)}
 function hilite(){if(!$('cvOn').checked||isStow())return;const st=WA.coverGet(S.ch,S.pose,S.dir)||[],m=WA.coverMask(st),q=m.getContext('2d');q.globalCompositeOperation='source-in';q.fillStyle='rgba(40,230,120,.5)';q.fillRect(0,0,256,256);g.drawImage(m,0,0,size,size)}
 let cvTool='brush',cvStrokes=null;
 const cvBegin=()=>{cvStrokes=(WA.coverGet(S.ch,S.pose,S.dir)||[]).map(k=>({...k,p:k.p.slice()}))};
@@ -141,7 +169,7 @@ function profUI(){const P=AP.get(kind);for(const b of $('kinds').children)b.clas
  for(const [k,label,min,max,step] of FIELDS){if(k==='pull'&&P.path!=='line')continue;const l=document.createElement('label');const sp=document.createElement('span');sp.textContent=label;sp.style.cssText='width:150px;font-size:12px';const r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.step=step;r.value=P[k]??0;const v=document.createElement('b');v.style.width='42px';v.textContent=(+r.value).toFixed(step<1?2:0);r.oninput=()=>{v.textContent=(+r.value).toFixed(step<1?2:0);AP.set(kind,{[k]:+r.value})};l.append(sp,r,v);profEl.append(l)}}
 for(const k of Object.keys(AP.NAMES)){const b=document.createElement('button');b.textContent=AP.NAMES[k];b.dataset.v=k;b.onclick=()=>{kind=k;profUI()};$('kinds').append(b)}
 $('profReset').onclick=()=>{AP.set(kind,null);profUI()};
-const oldWsel=$('wsel').onchange;$('wsel').onchange=()=>{S.wk=$('wsel').value;kind=AP.kindOf(S.wk);profUI();draw()};
+
 /* ---- play: windup hold → strike with the profile (weapon path · body lunge · smear · tip trail) ---- */
 let raf=0,t0=0,tip=[];
 const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
@@ -157,8 +185,26 @@ function drawPlay(e,P){g.clearRect(0,0,size,size);g.fillStyle='#d8d8dc';g.fillRe
  if(es<P.strikeMs+P.hold){const pts=tip.filter(p=>es-p.t<(P.trail==='line'?120:170));if(pts.length>1){g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(let i=1;i<pts.length;i++){const k=i/(pts.length-1),w=(P.trail==='line'?.012:.05*k)*size,age=Math.max(0,1-(es-pts[i].t)/170);for(const [wm,al,col] of [[2.4,.16,'255,205,130'],[1,.55,'255,236,200'],[.38,.95,'255,255,248']]){g.strokeStyle=`rgba(${col},${al*age*(P.trail==='line'?1:k)})`;g.lineWidth=Math.max(1,w*wm);g.beginPath();g.moveTo(pts[i-1].x,pts[i-1].y);g.lineTo(pts[i].x,pts[i].y);g.stroke()}}g.restore()}}}
 function loop(ts){if(!$('play').checked)return;if(isStow()){const f=walkSrcs();if(!t0)t0=ts;if(!f.length){drawStow(frameInfo(S.ch,'idle',S.dir),'ไม่มีเฟรมเดินของตัวละคร/ทิศนี้ในสตูดิโอ');raf=requestAnimationFrame(loop);return}const n=Math.floor((ts-t0)/80)%f.length;drawStow(f[n],'เฟรมเดิน '+(n+1)+' / '+f.length);raf=requestAnimationFrame(loop);return}const P=AP.get(kind),cyc=P.windMs+250+P.strikeMs+P.hold+520;if(!t0)t0=ts;drawPlay((ts-t0)%cyc,P);raf=requestAnimationFrame(loop)}
 $('play').onchange=()=>{cancelAnimationFrame(raf);t0=0;tip=[];playing=$('play').checked;if(playing)raf=requestAnimationFrame(loop);else draw()};
+/* ---- ⚙ AUTO: the weapon of a passive pose follows where it sits in the standing picture (stowed place), measured on THIS pose's own picture ---- */
+function autoOne(pose){const fi=frameInfo(S.ch,pose,S.dir);if(fi.ph||!fi.src)return false;const im=img(fi.src),d=def();if(!im||!d)return false;
+ if(pose==='down'){const lm=WA.landmarks(im),cx=fi.flip?1-lm.cx:lm.cx,side=fi.flip?-1:1;WA.set(S.ch,'down',S.dir,{x:Math.max(.05,Math.min(.95,cx+side*(lm.H*.55))),y:Math.min(.95,lm.top+lm.H*.9),a:side*90+0,h:(d.scale||.63)*.9,layer:'under'});return true}
+ const a=WA.stow(S.ch,S.wk,S.dir,d,im,!!fi.flip);WA.set(S.ch,pose,S.dir,{x:Math.max(0,Math.min(1,a.x)),y:Math.max(0,Math.min(1,a.y)),a:a.a,h:a.h,layer:a.layer});return true}
+$('autoPose').onclick=()=>{const ok=autoOne(S.pose);$('msg').textContent=ok?'ตั้งจุดอัตโนมัติแล้ว · ปรับต่อด้วยมือได้':'ยังโหลดภาพท่านี้ไม่ได้ (ลองใหม่อีกครั้ง)';sync(true)};
+$('autoAll').onclick=()=>{let n=0;for(const p of ['guard','hit'])if(autoOne(p))n++;$('msg').textContent='ตั้งอัตโนมัติ '+n+' ท่า (ทิศ '+S.dir+')';sync(true)};
+/* ---- ↶ ↷ HISTORY (10 steps): a snapshot of everything this page changes — anchors · cover brush · attack profiles — taken a moment after each change ---- */
+const HKEYS=[WA.KEY,WA.CKEY,AP.KEY],HMAX=10;let hist=[],hi=-1,htimer=0,hrestoring=false;
+const snap=()=>JSON.stringify(HKEYS.map(k=>{try{return localStorage.getItem(k)}catch(e){return null}}));
+function hinit(){hist=[snap()];hi=0;hbtn()}
+function hbtn(){$('undo').disabled=hi<=0;$('redo').disabled=hi>=hist.length-1;$('histn').textContent=hist.length>1?`ขั้น ${hi}/${hist.length-1}`:''}
+function hcommit(){if(hrestoring)return;const x=snap();if(x===hist[hi])return;hist=hist.slice(0,hi+1);hist.push(x);if(hist.length>HMAX+1)hist.shift();hi=hist.length-1;hbtn()}
+function hschedule(){clearTimeout(htimer);htimer=setTimeout(hcommit,400)}
+function hgo(d){clearTimeout(htimer);hcommit();const n=hi+d;if(n<0||n>=hist.length)return;hi=n;hrestoring=true;const v=JSON.parse(hist[hi]);HKEYS.forEach((k,i)=>{try{if(v[i]===null)localStorage.removeItem(k);else localStorage.setItem(k,v[i])}catch(e){}});hrestoring=false;profUI();sync(true);hbtn();$('msg').textContent=d<0?'ย้อนกลับแล้ว':'ไปต่อแล้ว'}
+$('undo').onclick=()=>hgo(-1);$('redo').onclick=()=>hgo(1);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')&&e.target.type!=='checkbox'&&e.target.type!=='range')return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();hgo(-1)}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();hgo(1)}});
+for(const t of ['pointerup','input','change','click'])addEventListener(t,hschedule,true);
+hinit();
 /* characters without pictures are dropped */
-Promise.all(Object.keys(CHARS).map(c=>new Promise(r=>{if(isHero(c)){r(c);return}const i=new Image();i.onload=()=>r(c);i.onerror=()=>r(null);i.src=frameSrc(c,'windup','SE')}))).then(l=>{const ok=l.filter(Boolean);for(const b of [...$('chars').children])if(!ok.includes(b.dataset.v))b.remove();if(!ok.includes(S.ch)&&ok[0])S.ch=ok[0];S.wk=CHARS[S.ch]||'sword';sync()});
-profUI();sync();addEventListener('storage',()=>sync());
+Promise.all(Object.keys(CHARS).map(c=>new Promise(r=>{if(isHero(c)){r(c);return}const i=new Image();i.onload=()=>r(c);i.onerror=()=>r(null);i.src=frameSrc(c,'windup','SE')}))).then(l=>{const ok=l.filter(Boolean);for(const b of [...$('chars').children])if(!ok.includes(b.dataset.v))b.remove();if(!ok.includes(S.ch)&&ok[0])S.ch=ok[0];setWeapon(CHARS[S.ch]||'sword')});
+setWeapon(CHARS[S.ch]||'sword');addEventListener('storage',()=>sync());
 })();
 </script></body></html>
