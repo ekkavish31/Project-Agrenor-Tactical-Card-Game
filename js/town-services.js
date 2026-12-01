@@ -47,7 +47,7 @@
     if (o.cost) S.gold -= o.cost; if (o.daily) use(S, id, key);
     const r = ctx.rng || Math.random, out = [];
     if (key === 'bounty') return { lines: [], panel: 'bounty' };
-    if (key === 'ferry') { ctx.passTime?.(8); return { lines: ['⛵ ล่องเรือข้ามทะเลสาบแปดชั่วโมง ลมเย็นสบาย — เร็วกว่าเดินอ้อมเกือบครึ่ง'],   /* v98.1304 · the new map: the lake crossing is ~130 km (walking round ~16 h) — 3 h was too fast */ goto: id === 'willowshore' ? 'lakenhold' : 'willowshore' } }
+    if (key === 'ferry') { ctx.passTime?.(8); return { lines: ['⛵ ล่องเรือข้ามทะเลสาบแปดชั่วโมง ลมเย็นสบาย — เร็วกว่าเดินอ้อมเกือบครึ่ง'],   /* v98.1306 · the new map: the lake crossing is ~130 km (walking round ~16 h) — 3 h was too fast */ goto: id === 'willowshore' ? 'lakenhold' : 'willowshore' } }
     if (key === 'mine') {
       ctx.passTime?.(4);  S.gold += 12; out.push('⛏ ทำงานกะหนึ่ง ได้ค่าแรง 12 💰');
       const room = () => (ST()?.cargoMax(S) || 12) - (ST()?.load(S) || 0); S.cargo ||= {};
