@@ -41,7 +41,7 @@
   function adoptVillage() {
     while (S.revealQueue > 0) {
       S.revealQueue--; const d = destOf() || world.dests.find(x => !S.done[x.id]);
-      if (d) { const p = G.path(world, world.home, d); if (p) p.forEach((x, i) => { if (i % 2 === 0 || i < 6) for (const [a, b] of G.within(x.c, x.r, 1)) S.known[K(a, b)] = 1 }); log('ผู้สำรวจจากหมู่บ้านวาดทางไป ' + d.name + ' มาให้') }
+      if (d) { const p = G.path(world, world.home, d); if (p) p.forEach((x, i) => { if (i % 2 === 0 || i < 6 * SCx) for (const [a, b] of G.within(x.c, x.r, SCx)) S.known[K(a, b)] = 1 }); log('ผู้สำรวจจากหมู่บ้านวาดทางไป ' + d.name + ' มาให้') }
       else revealArea(world.home.c, world.home.r, 4);
       fogDirty = true; setTimeout(() => toast('🗺 ผู้สำรวจกลับมาพร้อมแผนที่ทาง'), 900);
     }
@@ -65,6 +65,8 @@
     /* a position that falls in the sea or on a peak of the new map (or outside its crop) moves to the nearest hex you can stand on */
     { const t0 = tile(S.pos.c, S.pos.r); if (!t0 || G.stepCost(t0) === Infinity) { let best = null, bd = 1e9; for (const t of Object.values(world.tiles)) { if (G.stepCost(t) === Infinity) continue; const d = G.dist(t, S.pos); if (d < bd) { bd = d; best = t } } if (best) S.pos = { c: best.c, r: best.r }; S.prev = null } }
     const cl = {}; for (const k in S.cleared || {}) cl[mapKey(k)] = S.cleared[k]; S.cleared = cl;
+    /* v98.1309 · bounties already placed: move them too (a hex you cannot stand on → placed again by js/bounties.js) */
+    for (const b of S.bounties || []) { if (b.c == null) continue; const [c, r] = cvt(b.c, b.r), t = tile(c, r); if (t && G.stepCost(t) < Infinity && !t.poi) { b.c = c; b.r = r } else { b.c = null; b.r = null } }
     const nk = {};
     if (to.k > from.k) { for (let r = 0; r < G.ROWS; r++) for (let c = 0; c < G.COLS; c++) { const [oc, or] = WSc.convertCell(c, r, to, from); if (S.known[K(oc, or)]) nk[K(c, r)] = 1 } }
     else for (const k in S.known || {}) nk[mapKey(k)] = 1;
@@ -89,16 +91,16 @@
 
   /* ---------- fog ---------- */
   let visible = new Set(), fogDirty = true;
-  function sight() { const t = tile(S.pos.c, S.pos.r), night = S.hour >= 21 || S.hour < 4; return Math.max(1, 1 + (t.biome === 'hills' ? 1 : 0) + (t.poi?.id === 'home' ? 1 : 0) - (night ? 1 : 0)) }   // night: the hill bonus is lost
+  function sight() { const t = tile(S.pos.c, S.pos.r), night = S.hour >= 21 || S.hour < 4; return SCx * Math.max(1, 1 + (t.biome === 'hills' ? 1 : 0) + (t.poi?.id === 'home' ? 1 : 0) - (night ? 1 : 0)) }   /* v98.1309 · sight in 12-km steps (a half-size hex counts half) */   // night: the hill bonus is lost
   function reveal() {
     visible = new Set(G.within(S.pos.c, S.pos.r, sight()).map(([c, r]) => K(c, r)));
     for (const k of visible) S.known[k] = 1;
-    for (const [c, r] of G.within(world.home.c, world.home.r, 1)) S.known[K(c, r)] = 1;
-    for (const id in S.done) { const d = world.dests.find(x => x.id === id); if (d) for (const [c, r] of G.within(d.c, d.r, 2)) S.known[K(c, r)] = 1 }
+    for (const [c, r] of G.within(world.home.c, world.home.r, SCx)) S.known[K(c, r)] = 1;
+    for (const id in S.done) { const d = world.dests.find(x => x.id === id); if (d) for (const [c, r] of G.within(d.c, d.r, 2 * SCx)) S.known[K(c, r)] = 1 }
     fogDirty = true;
   }
   const isKnown = k => !!S.known[k] || visible.has(k);
-  function revealArea(c, r, n) { for (const [a, b] of G.within(c, r, n)) S.known[K(a, b)] = 1; fogDirty = true }
+  function revealArea(c, r, n) { for (const [a, b] of G.within(c, r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true }   /* v98.1309 · n in 12-km steps */
 
   /* ---------- terrain painting (once per world) ---------- */
   const PAL = { mine: ['#3a3547', '#443e53', '#322d3f'], grass: ['#7fa35a', '#8db365', '#6f9450'], forest: ['#4f7a3f', '#5a8646', '#456c37'], hills: ['#a09060', '#b0a06c', '#8f8054'], mountain: ['#8a8378', '#9b948a', '#77706a'],
@@ -181,7 +183,7 @@
       t.save(); t.imageSmoothingEnabled = true; t.imageSmoothingQuality = 'high'; t.drawImage(L, 0, 0, WW, WH); t.restore() }
     /* (water takes its edge from the soft base layer) */
     /* soft blending + speckles */
-    for (const h of all) { const p = center(h.c, h.r), pal = PAL[h.biome]; t.save(); for (let i = 0; i < (world.real ? 6 : 26); i++) { t.fillStyle = pal[1 + (i & 1)]; t.globalAlpha = .4; t.beginPath(); t.arc(p.x + (rnd() - .5) * HW * 1.1, p.y + (rnd() - .5) * 2.1 * R, 2 + rnd() * 6, 0, 7); t.fill() } t.restore() }   /* v97.94 · no clipping: speckles run across the old hex edges */
+    for (const h of all) { const p = center(h.c, h.r), pal = PAL[h.biome]; t.save(); for (let i = 0, nSp = world.real ? Math.max(2, Math.round(6 / (SCx * SCx))) : 26; i < nSp; i++) { t.fillStyle = pal[1 + (i & 1)];   /* v98.1309 · same speckles per km² on half-size hexes */ t.globalAlpha = .4; t.beginPath(); t.arc(p.x + (rnd() - .5) * HW * 1.1, p.y + (rnd() - .5) * 2.1 * R, 2 + rnd() * 6, 0, 7); t.fill() } t.restore() }   /* v97.94 · no clipping: speckles run across the old hex edges */
     /* coast foam on water next to land */
     /* v97.94 · the shore is the soft edge of the base layer */
     /* river */
@@ -208,7 +210,7 @@
       else if (free && h.biome === 'swamp' && wtile(t, 'swamp', p, fl)) { }
       else if (free && h.biome === 'sand' && wtile(t, 'sand-dunes', p, fl)) { }
       else if (free && h.biome === 'snow' && pick < .4 && wtile(t, 'snow-forest', p, fl)) { }
-      else if (h.biome === 'forest') for (let i = 0; i < 5; i++) tree(t, p.x + (rnd() - .5) * HW * .7, p.y + (rnd() - .4) * R * .9, 9 + rnd() * 5, rnd);
+      else if (h.biome === 'forest') for (let i = 0, nT = Math.max(2, Math.round(5 / SCx)); i < nT; i++) tree(t, p.x + (rnd() - .5) * HW * .7, p.y + (rnd() - .4) * R * .9, 9 + rnd() * 5, rnd);
       else if (h.biome === 'snow' && rnd() < .14 && wsprite(t, 'ice-spires', p.x + (rnd() - .5) * 8, p.y + R * .5, HW * .9)) { }
       else if (h.biome === 'snow' && rnd() < .35) tree(t, p.x + (rnd() - .5) * 20, p.y + (rnd() - .5) * 18, 9, rnd, true);
       else if (h.biome === 'hills' && wsprite(t, rnd() < .5 ? 'hill-large' : 'hill-small', p.x + (rnd() - .5) * 8, p.y + R * .5, HW * (1 + rnd() * .1))) { }
@@ -258,8 +260,9 @@
     /* hex grid, faint */
     /* v97.94 · no hex grid lines */
     /* paper grain + vignette */
-    const grain = t.createImageData(terr.width, terr.height); for (let i = 0; i < grain.data.length; i += 4) { const v = rnd() * 255; grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v; grain.data[i + 3] = 14 }
-    const gc = document.createElement('canvas'); gc.width = terr.width; gc.height = terr.height; gc.getContext('2d').putImageData(grain, 0, 0); t.globalCompositeOperation = 'overlay'; t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.drawImage(gc, 0, 0); t.restore(); t.globalCompositeOperation = 'source-over';
+    /* v98.1309 · paper grain from one 256 px tile repeated (was one random value per pixel of the whole map: ~26 M on the k = 2 map) */
+    { const GS = 256, gc = document.createElement('canvas'); gc.width = gc.height = GS; const gx = gc.getContext('2d'), grain = gx.createImageData(GS, GS); for (let i = 0; i < grain.data.length; i += 4) { const v = rnd() * 255; grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v; grain.data[i + 3] = 14 } gx.putImageData(grain, 0, 0);
+      t.globalCompositeOperation = 'overlay'; t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.fillStyle = t.createPattern(gc, 'repeat'); t.fillRect(0, 0, terr.width, terr.height); t.restore(); t.globalCompositeOperation = 'source-over' }
     /* village + destinations */
     const hp = center(world.home.c, world.home.r); village(t, hp.x, hp.y);
     for (const tw of world.towns || []) { const q = center(tw.c, tw.r); (tw.icon === 'city' ? city : village)(t, q.x, q.y) }   // v94: other settlements · v97.72 the walled capital
@@ -424,7 +427,7 @@
   }
   async function meetTraveller(tv) {
     (S.metTv ||= {})[tv.p.id] = S.day; const per = window.WorldState?.period(S.hour) || 'day', ls = tv.p.lines?.[per] || tv.p.lines?.day || ['…'];
-    const road = roadCache[tv.p.from] || []; for (const q of road) for (const [a, b] of G.within(q.c, q.r, 1)) S.known[K(a, b)] = 1; fogDirty = true; reveal();
+    const road = roadCache[tv.p.from] || []; for (const q of road) for (const [a, b] of G.within(q.c, q.r, SCx)) S.known[K(a, b)] = 1; fogDirty = true; reveal();
     await modal(`<h2>🧳 ${esc(tv.p.name)}</h2><p><small>${esc(tv.p.role || '')} · ${tv.dir === 'in' ? 'กำลังเดินทางไปเฟิร์นเวล' : 'กำลังกลับ' + esc(tv.town.name)}</small></p><p>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p><p style="font-size:12.5px;opacity:.8">🗺 ${esc(tv.p.name)}วาดทางไป${esc(tv.town.name)}ให้ดู · เส้นทางเปิดบนแผนที่แล้ว</p>`);
     save(); hudSync();
   }
@@ -467,7 +470,7 @@
   const lmName = (poi, tw) => poi.id === 'home' ? 'village' : tw ? (CITY_ART.has(tw.id) ? tw.id : tw.icon === 'city' ? 'town' : tw.side === 'lake' || tw.side === 'coast' ? 'harbor' : 'village') : ({ mine: 'mine', ruin: 'ruins' }[poi.icon] || (poi.id === 'frost' ? 'frost-camp' : 'den'));
   function drawLandmark(now, c, r, name, done, label2) {
     const im = LMIMG[name], m = LM[name]; if (!im || !im.complete || !im.naturalWidth) return false;
-    const p = center(c, r), near = G.dist(S.pos, { c, r }) <= 2, breathe = 1 + Math.sin(now * .002 + c * 1.7) * .012, pop = near ? 1.1 : 1;
+    const p = center(c, r), near = G.dist(S.pos, { c, r }) <= 2 * SCx, breathe = 1 + Math.sin(now * .002 + c * 1.7) * .012, pop = near ? 1.1 : 1;
     const k = HW * 1.75 / m[4] * breathe * pop, col = done ? '150,255,180' : LM_COL[name] || '255,214,120', pulse = (Math.sin(now * .003 + r) + 1) / 2;
     g.save(); g.globalCompositeOperation = 'lighter';
     const rad = HW * (1.2 + pulse * .15 + (near ? .15 : 0)), gr = g.createRadialGradient(p.x, p.y, rad * .25, p.x, p.y, rad); gr.addColorStop(0, `rgba(${col},${.0})`); gr.addColorStop(.7, `rgba(${col},${.16 + pulse * .1})`); gr.addColorStop(1, `rgba(${col},0)`);
@@ -503,7 +506,7 @@
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (n > 0) { g.fillStyle = `rgba(12,22,60,${n * .45})`; g.fillRect(0, 0, W, H) }
     if (dusk > 0) { g.fillStyle = `rgba(255,140,60,${dusk * .12})`; g.fillRect(0, 0, W, H) }
-    const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${cam.z < .3 ? .18 : .45})`);   /* v98.1309 · lighter edges when looking at the whole map */ g.fillStyle = v; g.fillRect(0, 0, W, H);
     g.restore();
   }
   /* arrow on the screen edge pointing at the destination when it is off screen */
@@ -522,6 +525,7 @@
     requestAnimationFrame(frame);
     const dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
     if (cam.tx != null) { const k = 1 - Math.exp(-dt * 4); cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; if (cam.tz) cam.z += (cam.tz - cam.z) * k }
+    if (world?.real && cam.z <= minZoom() * 1.08) { const k = 1 - Math.exp(-dt * 6); cam.x += (WW / 2 - cam.x) * k; cam.y += (WH / 2 - cam.y) * k }   /* v98.1309 · fully zoomed out: the whole map sits in the middle */
     token.bob += dt * 12;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080c'; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z));
@@ -530,7 +534,9 @@
     drawFog(now); drawBeacon(now);
     drawSky(); drawCompass();
   }
-  function resize() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cam.z = Math.max(world?.real ? .18 / SCx : .55, Math.min(1.4, cam.z)) }
+  function resize() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cam.z = Math.max(minZoom(), Math.min(1.4, cam.z)) }
+  /* v98.1309 · zoom out far enough to see the whole map at once (the cropped k = 2 map is wider than the old limit allowed) */
+  function minZoom() { return world?.real ? Math.min(.18 / SCx, .96 * Math.min(W / WW, H / WH)) : .55 }
   addEventListener('resize', resize);
   function follow(z) { const p = center(S.pos.c, S.pos.r); cam.tx = p.x; cam.ty = p.y; if (z) cam.tz = z }
 
@@ -543,7 +549,7 @@
     if (drag.moved) { cv.classList.add('drag'); cam.tx = null; cam.tz = null; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z }
   });
   cv.addEventListener('pointerup', e => { const d = drag; drag = null; cv.classList.remove('drag'); if (d && !d.moved) { const w = toWorld(e.clientX, e.clientY), h = pixelToHex(w.x, w.y); if (h) clickHex(h) } });
-  cv.addEventListener('wheel', e => { e.preventDefault(); cam.tz = null; cam.z = Math.max(world.real ? .18 / SCx : .55, Math.min(2, cam.z * (e.deltaY < 0 ? 1.12 : .89))) }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); cam.tz = null; cam.z = Math.max(minZoom(), Math.min(2, cam.z * (e.deltaY < 0 ? 1.12 : .89))) }, { passive: false });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal() });
 
   /* ---------- UI (HUD, tooltip, modal, toast) ---------- */
@@ -589,7 +595,7 @@
         const dir = near ? (() => { const dx = near.b.c - S.pos.c, dy = near.b.r - S.pos.r; if (!dx && !dy) return 'ตรงนี้'; const a = Math.atan2(dy, dx), k = Math.round(a / (Math.PI / 4)) & 7; return ['ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ', 'เหนือ', 'ตะวันออกเฉียงเหนือ'][k] })() : '';
         return `<div class="row" style="color:#ffb0a0"><span>☠ ค่าหัว${open ? ' ' + open + ' ใบ' : ''}</span><span>${won ? '✔ รอรับรางวัล ' + won : 'เหลือ ' + Math.max(0, Math.min(...bs.filter(b => b.state === 'open').map(b => b.until)) - S.day) + ' วัน'}</span></div>${near && !won ? `<div style="color:#ffb0a0;font-size:11.5px">ใกล้สุด ${esc(near.b.name)} · ทาง${dir} ${world.real ? near.d * 12 + ' กม.' : near.d + ' ช่อง'}</div>` : ''}` })()}
       <div class="row"><span>ความลึกของหมอก</span><span style="color:#ff9a7a">${stars}</span></div>
-      <div class="row"><span>จุดหมาย</span><span style="color:#ffe2a8">${d ? esc(d.name) + (S.done[d.id] ? ' ✔' : ' · ' + G.dist(S.pos, d) + ' ช่อง') : '—'}</span></div>
+      <div class="row"><span>จุดหมาย</span><span style="color:#ffe2a8">${d ? esc(d.name) + (S.done[d.id] ? ' ✔' : ' · ' + (world.real ? G.dist(S.pos, d) * (G.KM || 12) + ' กม.' : G.dist(S.pos, d) + ' ช่อง')) : '—'}</span></div>
       <div class="btns">${atHome() ? `<button id="wmQuest">📜 เรื่องที่ได้ยินมา</button><button id="wmVillage" class="ghost">🏠 เข้าหมู่บ้าน</button>` : `<button id="wmCamp">⛺ พักแรม</button><button id="wmHome" class="ghost">🏠 กลับหมู่บ้าน</button>`}${landHere() ? `<button id="wmLand" class="ghost">🏡 ที่ดิน${Estates.at(S, landHere()).length ? ' (' + Estates.at(S, landHere()).length + ')' : ''}</button>` : ''}<button id="wmPotion" class="ghost" ${S.potions && S.hp < S.maxHp ? '' : 'disabled'}>🧪 ดื่มยา</button>${eventCards().length ? `<button id="wmCards" class="ghost">🎴 การ์ดเหตุการณ์ (${eventCards().reduce((a, x) => a + x.n, 0)})</button>` : ''}</div>
       <div id="wmLog">${S.log.slice(0, 8).map(x => '<div>' + esc(x) + '</div>').join('')}</div>
       <div style="margin-top:6px;font-size:11px;color:#9a8a6a">คลิกที่ไหนก็ได้ = เดินไป · ในหมอกจะเดินไปให้ใกล้ที่สุดเท่าที่รู้ทาง · ลากเพื่อเลื่อน · ล้อเมาส์ซูม <a href="?new=1" style="${(() => { try { return /[?&]edit=1/.test(location.search) || localStorage.getItem('projectA.dev') === '1' } catch (e) { return false } })() ? '' : 'display:none;'}color:#c9a86a">โลกใหม่</a> · <a href="#" id="wmScale" title="ทดลอง: ช่องหกเหลี่ยมเล็กลงครึ่งหนึ่ง (ช่องมากขึ้น 4 เท่า) ตำแหน่งที่เคยไปจะถูกแปลงให้" style="${(() => { try { return /[?&]edit=1/.test(location.search) || localStorage.getItem('projectA.dev') === '1' } catch (e) { return false } })() ? '' : 'display:none;'}color:#c9a86a">${SCx === 2 ? 'กลับกริดปกติ' : 'กริดละเอียด 2× (ทดลอง)'}</a></div>`;
@@ -867,7 +873,7 @@
       else if (v === 'food') { S.gold -= pFood; S.food += 4; log('ซื้อเสบียง 4 ที่ ' + poi.name) }
       else if (v === 'petition') { const pol = await ST.petitionPanel(id); if (pol) { log('📜 ' + poi.name + ' เปลี่ยนนโยบายเป็น ' + ST.POLICIES[pol].name); toast('📜 นโยบายใหม่: ' + ST.POLICIES[pol].name) } }
       else if (typeof v === 'string' && v.startsWith('svc:')) {   /* v97.72 · the town's own service (js/town-services.js) */
-        const r = TownServices.run(S, id, v.slice(4), { passTime, healParty, game: () => window.WorldState.game(), reveal: n => { for (const [a, b] of G.within(S.pos.c, S.pos.r, n)) S.known[K(a, b)] = 1; fogDirty = true; reveal() } });
+        const r = TownServices.run(S, id, v.slice(4), { passTime, healParty, game: () => window.WorldState.game(), reveal: n => { for (const [a, b] of G.within(S.pos.c, S.pos.r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true; reveal() } });
         if (r.panel === 'collar') { await collarScene() }
         if (r.panel === 'finale') { await finaleScene() }
         if (r.panel === 'dragon') { await dragonScene() }
@@ -880,7 +886,7 @@
       else if (v === 'trade') { await ST.tradePanel(id, S, () => { save(); hudSync() }) }
       else if (v === 'land') { for (const m of Estates.tickAll(S)) log(m); const r = await Estates.panel(S, 'town:' + id, poi.name, () => { save(); hudSync() }); if (enterFarm(r)) return; if (r === 'sleep') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('🛏 นอนพักที่บ้านของตัวเองใน ' + poi.name); toast('🛏 พักเต็มอิ่ม · HP เต็ม') } }
       else if (v === 'pot') { S.gold -= pPot; S.potions++; log('ซื้อยาฟื้นฟูที่ ' + poi.name) }
-      else if (v === 'rumor') { const d = destOf() || world.dests.find(x => !S.done[x.id]); if (d) { const p = G.path(world, tile(S.pos.c, S.pos.r), d); if (p) p.slice(0, 6).forEach(x => { for (const [a, b] of G.within(x.c, x.r, 1)) S.known[K(a, b)] = 1 }); fogDirty = true; reveal(); await modal(`<h2>📜 ข่าวลือ</h2><p>คนในโรงเตี๊ยมเล่าถึง <b>${esc(d.name)}</b> และวาดทางช่วงแรกให้</p>`) } else await modal('<h2>📜 ข่าวลือ</h2><p>ช่วงนี้ไม่มีข่าวใหม่</p>') }
+      else if (v === 'rumor') { const d = destOf() || world.dests.find(x => !S.done[x.id]); if (d) { const p = G.path(world, tile(S.pos.c, S.pos.r), d); if (p) p.slice(0, 6 * SCx).forEach(x => { for (const [a, b] of G.within(x.c, x.r, SCx)) S.known[K(a, b)] = 1 }); fogDirty = true; reveal(); await modal(`<h2>📜 ข่าวลือ</h2><p>คนในโรงเตี๊ยมเล่าถึง <b>${esc(d.name)}</b> และวาดทางช่วงแรกให้</p>`) } else await modal('<h2>📜 ข่าวลือ</h2><p>ช่วงนี้ไม่มีข่าวใหม่</p>') }
       else break;
       save(); hudSync();
     }
@@ -893,8 +899,8 @@
     const heard = world.dests.filter(d => S.leads?.[d.id]);
     if (!heard.length) { await modal(`<h2>📜 เรื่องที่ได้ยินมา</h2><p>ยังไม่เคยได้ยินข่าวจุดหมายที่ไหนเลย — ลองไปคุยกับชาวบ้านที่หมู่บ้าน รับเควสจากคนที่ต้องการความช่วยเหลือ ดูกระดานสมาคมเมื่อเปิด หรือเดินสำรวจเองทีละช่องก็ได้</p>`); return }
     const cards = heard.map(d => {
-      const p = G.path(world, world.home, d), hours = p.slice(1).reduce((a, x) => a + G.stepCost(tile(x.c, x.r)), 0), dg = Math.min(3, 1 + Math.round(G.dist(world.home, d) / 6));
-      return `<div class="wm-q ${S.done[d.id] ? 'done' : ''}"><h3>${esc(d.name)}</h3><div class="meta">${esc(G.BIOME[d.biome].name)} · ห่าง ~${G.dist(world.home, d)} ช่อง · เดินราว ${Math.ceil(hours / 12)} วัน</div>
+      const p = G.path(world, world.home, d), hours = p.slice(1).reduce((a, x) => a + G.stepCost(tile(x.c, x.r)), 0), dg = Math.min(3, 1 + Math.round(G.dist(world.home, d) / (6 * SCx)));
+      return `<div class="wm-q ${S.done[d.id] ? 'done' : ''}"><h3>${esc(d.name)}</h3><div class="meta">${esc(G.BIOME[d.biome].name)} · ห่าง ~${world.real ? G.dist(world.home, d) * (G.KM || 12) + ' กม.' : G.dist(world.home, d) + ' ช่อง'} · เดินราว ${Math.ceil(hours / 12)} วัน</div>
         <div class="stars">${'★'.repeat(dg)}${'☆'.repeat(3 - dg)}</div><p style="font-size:13px">“${esc(d.rumor)}”</p><div class="meta">รู้จาก: ${esc(S.leads?.[d.id]?.src || 'ข่าวลือ')} · รางวัล ${d.reward} 💰 · บอส: ${esc(BOSS_NAME[d.boss] || d.boss)}</div>
         <button data-pick="${d.id}" ${S.done[d.id] ? 'disabled' : ''}>${S.done[d.id] ? '✔ สำเร็จแล้ว' : S.dest === d.id ? 'กำลังเดินทาง' : 'รับภารกิจนี้'}</button></div>`;
     }).join('');
@@ -970,7 +976,7 @@
     if (t.poi?.id === 'home') { await arriveHome(); return true }
     if (t.poi?.town) { await townVisit(t.poi); return true }
     if (await plotRaid()) return true;   /* v97.49 · T5 */
-    { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= 1 && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv); return true } }   /* v97.90 · W2 */
+    { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv); return true } }   /* v97.90 · W2 */
     { const b = window.Bounties?.at(S, to.c, to.r); if (b) {   /* v97.73 · T3: the wanted one is here */
       const v = await modal(`<h2>☠ ${esc(b.name)}</h2><div style="display:flex;gap:12px;align-items:center"><img src="${Bounties.picOf(b)}" alt="" style="height:120px;filter:drop-shadow(0 4px 6px #0008)"><div><p>${esc(b.text)}</p><p>ค่าหัว ${b.reward} 💰 · HP ตอนนี้ ${S.hp}/${S.maxHp}</p></div></div>`, [{ label: '⚔ ลงมือ', value: 'go' }, { label: 'ถอยไปก่อน', value: null, ghost: true }]);
       if (v === 'go') { const r = await battle(b.foe, Math.min(1, G.danger(world, t) + .15 * b.tier), b.tier >= 3 ? { boss: true } : {}); if (r === 'win') { const m = Bounties.slain(S, b); log(m); toast(m); save(); hudSync() } }
@@ -980,7 +986,7 @@
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
     const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Frostmere at war */
-    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
+    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
     chatter('walk', .35);
@@ -989,7 +995,7 @@
   /* things that only happen after dark */
   async function nightEvent(t) {
     const d = destOf(), r = Math.random();
-    if (r < .4 && d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 5).forEach(x => S.known[K(x.c, x.r)] = 1); fogDirty = true; log('ดวงไฟวิญญาณนำทาง'); ev('night:wisp', { biome: t.biome }); await modal(`<h2>✧ ดวงไฟวิญญาณ</h2><p>แสงสีฟ้าลอยวนอยู่กลางความมืด แล้วค่อย ๆ ล่องไปทางหนึ่ง… หมอกตามทางนั้นจางลงชั่วครู่</p>`); return true }
+    if (r < .4 && d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 5 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); fogDirty = true; log('ดวงไฟวิญญาณนำทาง'); ev('night:wisp', { biome: t.biome }); await modal(`<h2>✧ ดวงไฟวิญญาณ</h2><p>แสงสีฟ้าลอยวนอยู่กลางความมืด แล้วค่อย ๆ ล่องไปทางหนึ่ง… หมอกตามทางนั้นจางลงชั่วครู่</p>`); return true }
     if (r < .75) { log('เสียงหอนทั้งคืน ไม่ค่อยได้หลับ'); await modal(`<h2>🐺 เสียงหอนในความมืด</h2><p>เสียงหอนรอบทิศทำให้ต้องเดินระวังตัวทุกฝีก้าว ความเหนื่อย +15</p>`); return true }
     const gold = Math.round(20 + Math.random() * 30); S.gold += gold; log('พบของมีค่าใต้แสงจันทร์ +' + gold); await modal(`<h2>🌙 ประกายใต้แสงจันทร์</h2><p>มีบางอย่างสะท้อนแสงจันทร์อยู่ในพงหญ้า — ถุงเหรียญของนักเดินทาง <b>+${gold} 💰</b></p>`); return true;
   }
@@ -1025,7 +1031,7 @@
       const v = await modal(`<h2>⛺ จุดพักแรมปลอดภัย</h2><p>ซากกองไฟเก่ากับเพิงหินกันลม ที่นี่ปลอดภัยพอจะพักได้หนึ่งคืน (ใช้เสบียง 1 · ผ่านไป 8 ชม. · HP เต็ม · ไม่มีใครซุ่มโจมตี)</p>`, [{ label: 'พักที่นี่', value: 'rest' }, { label: 'เดินต่อ', value: null, ghost: true }]);
       if (v === 'rest') await camp(true); else S.cleared[k] = false;
     } else if (e.type === 'shrine') {
-      revealArea(t.c, t.r, 3); const d = destOf(); let hint = ''; if (d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) { p.slice(0, 7).forEach(x => S.known[K(x.c, x.r)] = 1); hint = ' และเห็นทางช่วงต่อไปสู่ ' + d.name } }
+      revealArea(t.c, t.r, 3); const d = destOf(); let hint = ''; if (d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) { p.slice(0, 7 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); hint = ' และเห็นทางช่วงต่อไปสู่ ' + d.name } }
       fogDirty = true; log('ศาลเจ้าเผยหมอกรอบตัว' + hint); await modal(`<h2>✦ ศาลเจ้าโบราณ</h2><p>คุณจุดเทียนบนแท่นหิน ลมพัดหมอกดำถอยออกไปรอบทิศ${esc(hint)}</p>`);
     } else if (e.type === 'oldmap') {
       const d = destOf(); if (d) { revealArea(d.c, d.r, 2); const p = G.path(world, world.home, d); if (p) p.forEach((x, i) => { if (i % 2 === 0) S.known[K(x.c, x.r)] = 1 }) }

@@ -38,11 +38,11 @@
   function take(S, o) { if (why(S, o)) return false; list(S).push({ id: o.id, name: o.name, text: o.text, kind: o.kind, pic: o.pic, tier: o.tier, reward: o.reward, board: o.board, until: day() + 10, state: 'open' }); return true }
   /* fail the old ones · returns lines */
   function expire(S) { const out = []; for (const b of list(S)) if (b.state === 'open' && day() > b.until) { b.state = 'failed'; root.Factions?.add('guild', -2, 'ปล่อยค่าหัว' + b.name + 'หลุดมือ'); out.push('📜 ค่าหัว ' + b.name + ' หมดเวลาแล้ว') } S.bounties = list(S).filter(b => b.state !== 'failed' && b.state !== 'paid' || day() - b.until < 14); return out }
-  /* world map: give each open bounty a hex · w = world, G = WorldGen */
+  /* world map: give each open bounty a hex · w = world, G = WorldGen · v98.1309: tiers count 12-km steps (× G.SCALE on the half-size-hex map) */
   function place(S, w, G) {
     for (const b of list(S)) {
       if (b.state !== 'open' || b.c != null) continue; const T = TIERS[b.tier], h = hash(b.id);
-      const cands = Object.values(w.tiles).filter(t => G.BIOME[t.biome].pass && !t.poi && !t.road && !t.enc && G.dist(t, w.home) >= T.min && G.dist(t, w.home) <= T.max && !list(S).some(x => x !== b && x.c === t.c && x.r === t.r));
+      const cands = Object.values(w.tiles).filter(t => G.BIOME[t.biome].pass && !t.poi && !t.road && !t.enc && G.dist(t, w.home) >= T.min * (G.SCALE || 1) && G.dist(t, w.home) <= T.max * (G.SCALE || 1) && !list(S).some(x => x !== b && x.c === t.c && x.r === t.r));
       if (!cands.length) continue; const t = cands[h % cands.length], foes = G.FOES[t.biome] || ['bandit'];
       b.c = t.c; b.r = t.r; b.foe = foes.includes(b.kind) ? b.kind : foes[(h >>> 5) % foes.length];
       (S.known ||= {})[t.c + ',' + t.r] = 1;   /* the poster comes with a sketch of where it was last seen */
