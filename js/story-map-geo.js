@@ -43,7 +43,7 @@
   function remove(geo, id) { for (const k of ['zones', 'routes', 'points']) { const i = geo[k].findIndex(o => o.id === id); if (i >= 0) { geo[k].splice(i, 1); return true } } return false }
   /* 'done' ยืนยันแล้ว · 'proposed' มีข้อเสนอ · 'skip' ไม่ใช้ · 'decided' ตัดสินแล้ว (decision) · 'missing' ยังไม่ทำ */
   function needStatus(geo, n) {
-    if (n.canon) return n.type === 'decision' ? 'decided' : 'done';   /* v98.1290 · answered by canon (MAIN-STORY-CANON §M) */
+    if (n.canon) return n.type === 'decision' ? 'decided' : 'done';   /* v98.1291 · answered by canon (MAIN-STORY-CANON §M) */
     const st = geo.needs?.[n.id]?.state; if (st === 'skip') return 'skip'; if (n.type === 'decision') return st === 'decided' ? 'decided' : 'missing';
     const objs = find(geo, n.id); if (objs.some(o => o.status === 'confirmed')) return 'done'; return objs.length ? 'proposed' : 'missing';
   }
