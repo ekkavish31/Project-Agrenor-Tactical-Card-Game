@@ -59,7 +59,7 @@
      Enclaves first (Salt Haven inside the south), then the rest. Uses only ZONES + hex(): independent of which NORCHORTAL is loaded. */
   const POLITICAL = ['saltHaven', 'autoNE', 'autoE', 'autoSE', 'aldren', 'frostmere', 'westPlains', 'lakeState', 'riverConf'];
   const inPoly = (x, y, P) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o } return o };
-  function realmAtCell(c, r, k = 1, o = [0, 0]) { const x = 540 + 4 * Math.sqrt(3) * ((c + .5 * (r & 1) + .5) / k + o[0]), y = 48 + 6 * (r / k + o[1]);   /* v98.1296 · o = base cell of the grid's corner (cropped world) */ for (const z of POLITICAL) if (inPoly(x, y, ZONES[z].pts)) return z; return null }
+  function realmAtCell(c, r, k = 1, o = [0, 0]) { const x = 540 + 4 * Math.sqrt(3) * ((c + .5 * (r & 1) + .5) / k + o[0]), y = 48 + 6 * (r / k + o[1]);   /* v98.1301 · o = base cell of the grid's corner (cropped world) */ for (const z of POLITICAL) if (inPoly(x, y, ZONES[z].pts)) return z; return null }
   const REALM_OF_ZONE = z => /^auto/.test(z || '') ? 'autonomous' : z;   /* the three foothill strips are one kind of land (js/settlements.js REALMS.autonomous) */
   const api = { W, H, IMG, CLOSE, hex, isLandHex, MARK, WPOS, GREY, ZONES, ROADS, LABELS, inRect, POLITICAL, realmAtCell, REALM_OF_ZONE };
   root.StoryMapWorld = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;

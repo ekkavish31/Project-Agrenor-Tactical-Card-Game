@@ -1,7 +1,7 @@
 /* v98.612/613 · WorldScale — a world map with TWICE as many hexes each way (k = 2: four times as many hexes), drawn at the SAME hex size next to the characters, so the world is twice as wide and tall and there is room for many more places.
    window.NORCHORTAL (js/world-norchorthal.js, 150×130 hexes of 12 km) is re-sampled into 300×260 hexes of 6 km: every new hex takes the terrain letter / river flag of the OLD hex whose centre
    is nearest to its own centre (so shorelines, ranges and rivers keep their shape), and every mark (Fernvale, the mine, the towns …) moves to the new hex nearest to the old one.
-   v98.1296: DEFAULT ON — and the default k = 2 world is js/world-norchorthal-k2.js (re-read from the painting, cropped to Nor'Chorthal, origin = base cell of its corner).
+   v98.1301: DEFAULT ON — and the default k = 2 world is js/world-norchorthal-k2.js (re-read from the painting, cropped to Nor'Chorthal, origin = base cell of its corner).
    Switch: URL ?world=1 (old 150×130 map) · ?world=2x (old full map re-sampled ×2) · localStorage 'projectA.worldScale' = '1' / '2x'.
    Must be loaded AFTER js/world-norchorthal.js and BEFORE js/world-gen.js.   WorldScale.up(NC, k) · WorldScale.convertCell(c, r, from, to) · WorldScale.want
    Saves: a world-map save remembers its scale (S.worldScale); js/world-map.js converts position / explored hexes when the scale differs. */
@@ -16,7 +16,7 @@
     return best || [Math.max(0, Math.min(cols - 1, Math.round(x / (SQ3 * R)))), Math.max(0, Math.min(rows - 1, r0))];
   }
   /* a cell of one world grid → the nearest cell of another. A grid is a scale k (1 = the old 150×130 map) or a geometry { k, o: [c0, r0], cols, rows }
-     (v98.1296: the cropped half-size-hex world NORCHORTAL_K2 starts at base cell origin o). A plain number means that scale with no crop. */
+     (v98.1301: the cropped half-size-hex world NORCHORTAL_K2 starts at base cell origin o). A plain number means that scale with no crop. */
   const geoOf = g => typeof g === 'number' ? { k: g, o: [0, 0] } : { k: g?.k || 1, o: g?.o || [0, 0], cols: g?.cols, rows: g?.rows };
   function convertCell(c, r, from, to) {
     const F = geoOf(from), T = geoOf(to); if (F.k === T.k && F.o[0] === T.o[0] && F.o[1] === T.o[1]) return [c, r];
@@ -37,7 +37,7 @@
     const marks = {}; for (const [id, m] of Object.entries(NC.marks || {})) marks[id] = nearest(cx(m[0], m[1], Ro), cy(m[1], Ro), Rn, cols, rows);
     return { ...NC, cols, rows, km: NC.km / k, scale: k, grid, river, marks };
   }
-  /* v98.1296 · the DEFAULT world is now the cropped half-size-hex Nor'Chorthal re-read from the painting (js/world-norchorthal-k2.js · TODO §48 · creator 1 Dec 2026).
+  /* v98.1301 · the DEFAULT world is now the cropped half-size-hex Nor'Chorthal re-read from the painting (js/world-norchorthal-k2.js · TODO §48 · creator 1 Dec 2026).
      ?world=1 (or localStorage 'projectA.worldScale' = '1') = the old 150×130 map · ?world=2x = the old full map re-sampled ×2 (no crop) */
   let want = 2, full = false;
   try { const q = new URLSearchParams(root.location?.search || '').get('world'), ls = root.localStorage?.getItem('projectA.worldScale'); if (q === '1' || (!q && ls === '1')) want = 1; if (q === '2x' || (!q && ls === '2x')) full = true } catch (e) { }

@@ -1,4 +1,4 @@
-/* v98.1296 · RealmMap — Nor'Chorthal's polities on the IN-GAME world grid (MAIN-STORY-CANON §M) · creator 1 Dec 2026: border plan steps 1 + 2.
+/* v98.1301 · RealmMap — Nor'Chorthal's polities on the IN-GAME world grid (MAIN-STORY-CANON §M) · creator 1 Dec 2026: border plan steps 1 + 2.
    1 BORDERS FOLLOW THE LAND. The canon zones (js/story-map-world.js ZONES) say who holds what; near a border (BAND hexes) the line is re-drawn by
      letting each side grow from its own interior with terrain costs: crossing a river, a ridge or a range is expensive, so the border settles on
      rivers, ridgelines and mountain walls. Towns are pinned to their realm, so canon §M (who borders whom · which town is where) never changes —
