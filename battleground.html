@@ -58,10 +58,12 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
 <div id="realBar"><div class="rb-h"><button id="realBack">← กลับไปแก้ชิ้น</button><button id="railToggle" title="ย่อ / ขยายแผงซ้าย">◀</button></div>
 <details open><summary>🗺 สนาม</summary><label>พื้นที่ <select id="realBiome"></select></label><label>Seed <span class="rb-seed"><input type="number" id="realSeed"><button id="realDice" title="สุ่มฉากใหม่">🎲</button></span></label></details>
 <details open><summary>⚔ ฝ่ายต่อสู้</summary><label>ศัตรู <select id="realFoes"></select></label><label>ทีม <select id="realParty"></select></label></details><details id="sbPanel" open><summary>🧪 ทดลองเล่น (เสกเอง)</summary>
-<label>มอนสเตอร์ <select id="sbMon"></select></label><label>ตัวคูณ HP <input type="number" id="sbMult" value="1" min="0.2" max="10" step="0.2"></label><button id="sbAddMon">＋ เสกมอน</button>
-<label>ตัวละคร <select id="sbAlly"></select></label><button id="sbAddAlly">＋ เสกตัวละคร</button>
+<label>สนาม <select id="sbField"><option value="lab">ชิ้นที่เลือกในแล็บ</option><option value="rand">สุ่มจาก biome/seed</option></select></label>
+<label>มอนสเตอร์ <select id="sbMon"></select></label><label>ตัวคูณ HP <input type="number" id="sbMult" value="1" min="0.2" max="10" step="0.2"></label><div class="sb-row"><button id="sbPutMon">📍 คลิกช่องวางมอน</button><button id="sbAddMon">🎲 สุ่มช่อง</button></div>
+<label>ตัวละคร <select id="sbAlly"></select></label><div class="sb-row"><button id="sbPutAlly">📍 คลิกช่องวางตัว</button><button id="sbAddAlly">🎲 สุ่มช่อง</button></div>
 <label>อาวุธฮีโร่ <select id="sbWeap"></select></label>
 <label>การ์ด <select id="sbCard"></select></label><button id="sbAddCard">＋ ใส่การ์ดในมือ</button>
+<div class="sb-row"><button id="sbFps">📊 วัด FPS 5 วิ</button><button id="sbStress">🔥 ทดสอบหนัก (12 ตัว)</button></div>
 <div class="sb-row"><button id="sbGod">🛡 อมตะ: ปิด</button><button id="sbHeal">💚 เติมเลือด</button><button id="sbKill">☠ ฆ่าศัตรู</button><button id="sbClear">🧹 ล้างศัตรู</button><button id="sbSkip">⏭ ข้ามเทิร์น</button><button id="sbRew">⏪ ย้อนเทิร์น</button><button id="sbReset">🔄 รีเซ็ตฉาก</button></div>
 <div class="muted" id="sbMsg">เสกลงช่องว่างสุ่ม · ไม่เซฟลงเกมจริง</div></details></div>
 <div id="animDrawer"><div class="ad-h"><b id="adTitle">🎞 แก้อนิเมชัน</b><button id="adClose">✕ ปิด</button></div><iframe id="adFrame" title="ตัวแก้อนิเมชัน"></iframe></div>
@@ -80,7 +82,7 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
  <p class="muted">โอกาสใส่ชิ้น = ทุกกี่ศึกจะมีชิ้นทำมือหนึ่งชิ้นวางบนแผนที่ (ถ้าวางแล้วทำให้ทางไปจุดเกิดขาด ระบบจะย้ายที่หรือไม่วาง) · กลางคืน = โอกาสเป็นฉากกลางคืน</p></details>
 </aside>
 <div id="tileInfo"></div><div id="warn"></div><div id="status"></div>
-<script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/terrain-height.js?v=v98.1288"></script><script src="js/set-pieces.js?v=v98.1294"></script><script src="js/field-diorama.js?v=v98.1288"></script><script src="js/game-settings.js?v=v98.1268"></script>
+<script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/terrain-height.js?v=v98.1288"></script><script src="js/set-pieces.js?v=v98.1299"></script><script src="js/field-diorama.js?v=v98.1288"></script><script src="js/game-settings.js?v=v98.1268"></script>
 <script src="js/manifest-merge.js?v=v98.444"></script><script src="js/github-push.js?v=v98.1044"></script>
 <script>
 'use strict';
@@ -300,15 +302,34 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
 (function(){
  let frame=$('realFrame'),god=false,api=null;const msg=t=>$('sbMsg').textContent=t;
  const WEAPONS={sword:'ดาบ',knife:'มีด',axe:'ขวาน',hammer:'ค้อน',spear:'หอก',rapier:'เรเพียร์',staff:'คทา',bow:'ธนู',tome:'ตำรา',unarmed:'มือเปล่า'};
- function url(){const g=id=>$(id).value,seed=+g('realSeed')||1;return 'battle-field.html?battle=1&embed=1&sandbox=1&dbg=1&warm=1&cine=0&r=7&night=0&noflee=1&biome='+g('realBiome')+'&seed='+seed+'&ms=dummy*30&party='+encodeURIComponent('sib:50:50:charge:1')}
+ /* the chunk drawn in the lab → a temporary fixed scene (js/set-pieces.js ?labscene=1): char map (height 1-8, tall grass +, mud ~, props → blocked), square, padded with walls */
+ function labScene(c){const R=Math.ceil(Math.max(c.w,c.h)/2),n=2*R+1,ox=R-Math.floor(c.w/2),oy=R-Math.floor(c.h/2),map=Array.from({length:n},()=>Array(n).fill('x'));
+  const ch=q=>q.p?(PCH[q.p]||'#'):q.k==='water'?'x':q.k==='shallow'?'~':q.h>=1?String(Math.min(8,q.h)):q.k==='tallgrass'?'+':q.k==='mud'?'~':'.';
+  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)map[oy+y][ox+x]=ch(c.cells[y*c.w+x]);
+  const U=x=>ox+x-R,V=y=>oy+y-R,okc=(x,y)=>{const q=c.cells[y*c.w+x];return q&&!q.p&&q.k!=='water'},sp=c.spawns||[],al=sp.filter(s=>s.team==='allies'),en=sp.filter(s=>s.team==='enemies');
+  const free=()=>{for(let y=c.h-1;y>=0;y--)for(let x=0;x<c.w;x++)if(okc(x,y)&&!sp.some(s=>s.x===x&&s.y===y))return{x,y};return{x:0,y:0}};
+  const hero=al[0]||free(),allies=al.slice(1,4).map(a=>({u:U(a.x),v:V(a.y)}));
+  const foes=en.length?en:[(()=>{let b={x:Math.floor(c.w/2),y:0};for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(okc(x,y)&&Math.hypot(x-hero.x,y-hero.y)>Math.hypot(b.x-hero.x,b.y-hero.y))b={x,y};return b})()];
+  return{id:'__lab',name:c.name,R,biome:dioBiome(c),poi:null,noFlee:true,obj:{},map:map.map(r=>r.join('')),hero:{u:U(hero.x),v:V(hero.y)},allies,enemies:foes.map((e,i)=>({id:'dm'+i,kind:'dummy',u:U(e.x),v:V(e.y),hp:30,name:'หุ่นฟาง',ct:24+i})),hints:[],talk:{}}}
+ function url(){const g=id=>$(id).value,seed=+g('realSeed')||1,party='&party='+encodeURIComponent('sib:50:50:charge:1'),c=C();
+  if(g('sbField')==='lab'&&c){try{sessionStorage.setItem('agrenor-lab-scene',JSON.stringify(labScene(c)));return 'battle-field.html?battle=1&embed=1&sandbox=1&dbg=1&warm=1&cine=0&night=0&noflee=1&labscene=1&scene=__lab'+party}catch(e){console.warn('lab scene',e)}}
+  return 'battle-field.html?battle=1&embed=1&sandbox=1&dbg=1&warm=1&cine=0&r=7&night=0&noflee=1&biome='+g('realBiome')+'&seed='+seed+'&ms=dummy*30'+party}
  function fillSel(id,list){$(id).innerHTML=list.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}
  function bind(){let n=0;const t=setInterval(()=>{try{const a=frame.contentWindow.__SANDBOX;if(a&&a.ready()){clearInterval(t);api=a;
    fillSel('sbMon',a.kinds().map(k=>[k.key,k.name+' · '+k.key]));fillSel('sbAlly',a.allyKeys().map(k=>[k.key,k.name]));fillSel('sbWeap',Object.entries(WEAPONS));
    const c=a.cardKeys();fillSel('sbCard',[...c.movement.map(k=>[k,'🦶 '+k]),...c.combat.map(k=>[k,'⚔ '+k])]);god=false;$('sbGod').textContent='🛡 อมตะ: ปิด';msg("พร้อม — เสกลงช่องว่างสุ่ม")}}catch(e){console.error("sb",e.message)}if(++n>80)clearInterval(t)},250)}
- function load(){api=null;msg('กำลังโหลดฉาก…');frame.src=url();bind()}
+ function load(){api=null;putting=null;msg('กำลังโหลดฉาก…');frame.src=url();bind()}
  $('sbBtn').onclick=()=>{if(!$('realSeed').value)$('realSeed').value=Math.floor(Math.random()*9e5)+1e5;document.body.classList.add('real','sb');load()};
  $('realBack').addEventListener('click',()=>document.body.classList.remove('sb'));
  const need=f=>()=>{if(!api)return msg('ฉากยังไม่พร้อม');try{f()}catch(e){msg('ผิดพลาด: '+e.message)}};
+ const putBtns={mon:$('sbPutMon'),ally:$('sbPutAlly')},putLbl={mon:'📍 คลิกช่องวางมอน',ally:'📍 คลิกช่องวางตัว'};let putting=null;
+ function disarm(){putting=null;try{api&&api.arm(null)}catch(e){}for(const k in putBtns){putBtns[k].textContent=putLbl[k];putBtns[k].style.outline=''}}
+ function arm(t){if(putting===t){disarm();msg('หยุดวางแล้ว');return}disarm();putting=t;api.arm({type:t,key:$(t==='mon'?'sbMon':'sbAlly').value,mult:+$('sbMult').value||1});putBtns[t].textContent='✋ กำลังวาง · คลิกเพื่อหยุด';putBtns[t].style.outline='2px solid #e8c25a';msg('คลิกช่องว่างในฉากเพื่อวาง (วางต่อเนื่อง · Esc หยุด)')}
+ $('sbPutMon').onclick=need(()=>arm('mon'));$('sbPutAlly').onclick=need(()=>arm('ally'));
+ for(const id of ['sbMon','sbAlly','sbMult'])$(id).addEventListener('change',()=>{if(putting)arm2()});
+ function arm2(){const t=putting;putting=null;arm(t)}
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&putting){disarm();msg('หยุดวางแล้ว')}});
+ addEventListener('message',e=>{if(e.source!==frame.contentWindow||!e.data)return;if(e.data.type==='sandbox-disarm'){disarm();msg('หยุดวางแล้ว');return}if(e.data.type!=='sandbox-spawn')return;msg(e.data.ok?'วางแล้ว ('+e.data.u+','+e.data.v+') · คลิกต่อได้':'ช่องนี้วางไม่ได้ (มีของ/ตัวละคร/กั้นอยู่)')});
  $('sbAddMon').onclick=need(()=>msg(api.spawnMon($('sbMon').value,null,null,+$('sbMult').value||1)?'เสกแล้ว':'ไม่มีช่องว่าง'));
  $('sbAddAlly').onclick=need(()=>msg(api.spawnAlly($('sbAlly').value)?'เสกแล้ว':'ไม่มีช่องว่าง'));
  $('sbWeap').onchange=need(()=>msg('อาวุธ: '+api.setWeapon($('sbWeap').value)));
@@ -319,7 +340,10 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
  $('sbClear').onclick=need(()=>{api.clear();msg('ล้างศัตรูแล้ว')});
  $('sbSkip').onclick=need(()=>msg('ข้ามเทิร์น: '+api.skip()+' (กด ⏪ เพื่อย้อน)'));
  $('sbRew').onclick=need(()=>msg(api.rewind()?'ย้อนกลับจุดก่อนข้ามเทิร์นแล้ว':'ยังไม่มีจุดให้ย้อน'));
+ $('sbFps').onclick=need(async()=>{msg('กำลังวัด 5 วิ… (อย่าสลับแท็บ)');const r=await api.fps(5000);msg('FPS เฉลี่ย '+r.avg+' · ต่ำสุด '+r.min+' · 1% ต่ำ '+r.low1+' · GL '+(r.gl?'ใช้':'ไม่ใช้/ตก')+' ('+r.frames+' เฟรม)')});
+ $('sbStress').onclick=need(()=>msg('วางมอนมีสถานะครบ '+api.stress(12)+' ตัว — กด 📊 วัด FPS ต่อได้'));
  $('sbReset').onclick=()=>load();
+ $('sbField').onchange=()=>load();
 })();
 setView(realView);
 
