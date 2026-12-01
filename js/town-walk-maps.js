@@ -11,7 +11,7 @@
   const TOWNS = ['deepcairn', 'northgate', 'lakenhold', 'thornwatch'];
   const key = t => 'm-' + t + '-square';
   const P = (art, u, v, s = 1, width) => ({ art, u, v, s, ...(width ? { width } : {}) });
-  const ST = (id, name, at, u, v, w, d, door, art, width) => ({ id, name, actions: [].concat(at), u, v, w, d, door, art, width });
+  const ST = (id, name, at, u, v, w, d, door, art, width, staff) => ({ id, name, actions: [].concat(at), u, v, w, d, door, art, width, ...(staff ? { vendor: { kind: staff } } : {}) });   /* staff = an unnamed seller (js/vendor-kinds.js · art exists) */
   /* shared stations every walkable town has (positions differ) */
   const board = (u, v) => ST('board', 'กระดานข่าว', 'at:board', u, v, 1, .6, { du: 0, dv: 1.6 }, 'decor:v1-notice-board', 210);
   const people = (u, v, name = 'ลานคนในเมือง') => ST('people', name, 'at:people', u, v, 1.4, .8, { du: 0, dv: 1.6 }, 'img:assets/village-town/props/picnic-bench.webp', 220);
@@ -20,8 +20,8 @@
       floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/tactics/ruins-stone-arch-v01.webp', 430),
-        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 520),
-        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'vt:shop.png', 460),
+        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 520, 'f1'),
+        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'vt:shop.png', 460, 'm1'),
         ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         board(3.5, 0.5),
         ST('rest', 'กองไฟพักเหนื่อย', 'at:rest', -3, 3.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
@@ -37,8 +37,8 @@
       stations: [
         ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-stone', 540),
         ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
-        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/tactics/props/crates.webp', 300),
-        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500),
+        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/tactics/props/crates.webp', 300, 'm2'),
+        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500, 'f2'),
         ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, 'decor:trail-tent', 300),
         ST('faith', 'ที่พักผู้แสวงบุญ', 'at:faith', -3.5, 7.5, 1, 1, { du: 1.8, dv: 0 }, 'img:assets/tactics/props/standstone.webp', 200),
         board(3, -1.5),
@@ -56,8 +56,8 @@
         ST('guild', 'สำนักใหญ่สมาคม', 'at:guild', -8.5, -5, 3, 2.6, { du: 3.4, dv: 0 }, 'img:assets/objects/adventurer-guild.webp', 480),
         ST('museum', 'พิพิธภัณฑ์', 'at:museum', 8.5, -5, 2.6, 2.4, { du: -3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 440),
         ST('tower', 'ลานหอคอยเวท', 'at:tower', 8.5, 2.5, 1.2, 1.2, { du: -2, dv: 0 }, 'int:telescope', 200),
-        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500),
-        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, 'vt:shop.png', 440),
+        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, 'vt:inn.png', 500, 'f3'),
+        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, 'vt:shop.png', 440, 'm3'),
         ST('hall', 'ศาลาว่าการเมือง', 'at:hall', 4.5, 7.5, 1, .8, { du: -1.8, dv: 0 }, 'int:reg-desk', 200),
         ST('gate', 'ท่าเรือข้ามฟาก', 'at:gate', 11, 8.6, 1.4, 1, { du: -1.8, dv: 0 }, 'decor:v1-rowboat', 240),
         board(-2.5, -3),
@@ -73,8 +73,8 @@
         ST('gate', 'ประตูชายป่า', 'at:gate', 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-timber', 520),
         ST('lodge', 'ที่พักพรานนำทาง', 'at:lodge', -8.5, -4.5, 2, 1.6, { du: 3, dv: 0 }, 'decor:trail-map-shelter', 340),
         ST('fire', 'กองไฟเล่าเรื่อง', ['at:fire', 'at:rest'], 0, 0.5, 1, 1, { du: 0, dv: 1.8 }, 'int:fire-pit', 180),
-        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, 'vt:inn.png', 500),
-        ST('shop', 'แผงเสบียง', 'at:shop', 8.5, 4, 2, 1.6, { du: -2.8, dv: 0 }, 'decor:market-stall-red', 300),
+        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, 'vt:inn.png', 500, 'f1'),
+        ST('shop', 'แผงเสบียง', 'at:shop', 8.5, 4, 2, 1.6, { du: -2.8, dv: 0 }, 'decor:market-stall-red', 300, 'm1'),
         ST('hall', 'บ้านผู้ดูแลค่าย', 'at:hall', -8.5, 4, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         board(-3.5, -3),
         people(4, 6.5, 'ลานค่าย')
@@ -93,6 +93,9 @@
     'svc:bounty': 'at:guild', 'svc:tower': 'at:tower', 'svc:museum': 'at:museum', 'svc:st:circuit': 'at:museum', 'svc:blessing': 'at:temple', 'svc:ferry': 'at:gate',
     'svc:guide': 'at:lodge', 'svc:tales': 'at:fire', 'svc:st:ruin': 'at:gate'
   };
+  /* v98.1284 · TODO §48.5d: who stands where — a person (story cast id, companion id, or a local's Thai name from js/settlements.js LOCALS) waits at the station of their work */
+  const PERSON = { corvin: 'at:hall', helga: 'at:faith', darren: 'at:mine', mierris: 'at:fire', lorrik: 'at:gate', ingrid: 'at:camp', torben: 'at:camp', luna: 'at:inn', hugo: 'at:inn', finn: 'at:inn',
+    'โบดิล': 'at:mine', 'เทลมา': 'at:shop', 'อาจารย์ซีลัส': 'at:tower', 'ท่านหญิงโอเดตต์': 'at:museum', 'จ่าฮาโรลด์': 'at:gate', 'เรนัลด์': 'at:hall', 'ไอวี': 'at:lodge' };
   const has = t => TOWNS.includes(t);
   /* the map the player will see: the creator's edited copy (place-maps-v1) first, else the default here */
   function mapOf(t) { try { const all = JSON.parse(root.localStorage?.getItem('place-maps-v1') || '{}') || {}; if (all[key(t)]?.stations?.length) return all[key(t)] } catch (e) { } return MAPS[key(t)] || null }
@@ -102,6 +105,11 @@
     const there = x => (m?.stations || []).some(s => (s.actions || []).includes(x));
     return there(a) ? a : there('at:board') ? 'at:board' : ((m?.stations || [])[0]?.actions || [])[0] || a;
   }
-  root.TownWalkMaps = { TOWNS, MAPS, ANCHOR, key, has, mapOf, anchor };
+  /* a person's station: their own (PERSON) when this map has it, else the people's square */
+  function person(who, name, t, map) {
+    const m = map || mapOf(t), there = x => (m?.stations || []).some(s => (s.actions || []).includes(x));
+    const a = PERSON[who] || PERSON[name]; return a && there(a) ? a : anchor('people', t, m);
+  }
+  root.TownWalkMaps = { TOWNS, MAPS, ANCHOR, PERSON, key, has, mapOf, anchor, person };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownWalkMaps;
 })(typeof window !== 'undefined' ? window : globalThis);

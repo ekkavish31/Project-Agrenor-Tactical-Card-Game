@@ -27,9 +27,17 @@ ok(T.anchor('nonsense', 'deepcairn') === 'at:board', 'unknown option → notice 
 /* every story spot of a walkable town is in the anchor table */
 for (const [k, o] of Object.entries(SC.SPOTS || {})) if ((o.towns || []).some(t => T.has(t)) || !o.towns) ok(T.ANCHOR['svc:st:' + k], 'anchor for story spot ' + k);
 for (const t of T.TOWNS) for (const k of [...TS0.matchAll(new RegExp(t + ":\\s*\\[([^\\n]*)", 'g'))].flatMap(m => [...m[1].matchAll(/key: '([a-z]+)'/g)].map(x => x[1]))) ok(T.ANCHOR['svc:' + k], t + ': anchor for service ' + k);
+/* v98.1284 · §48.5d: people wait at the station of their work · staff are unnamed sellers with existing art */
+{ const ST0 = require(J('settlements.js')); global.MainStory = require(J('main-story.js')); const g = { day: 3, village: { coins: 0 } }; MainStory.advanceTo(g, 'mine', { silent: true });
+  for (const t of T.TOWNS) { const L = SC.locals(g, t, ST0.LOCALS[t] || []); ok(L.length >= 2, t + ': has people at mine stage');
+    for (const [n, , , pid] of L) { const a = T.person(pid, n, t); ok(T.MAPS[T.key(t)].stations.some(s => s.actions.includes(a)), t + ': ' + n + ' has a station'); } }
+  ok(T.person('darren', '', 'deepcairn') === 'at:mine' && T.person('ingrid', '', 'northgate') === 'at:camp' && T.person(null, 'ท่านหญิงโอเดตต์', 'lakenhold') === 'at:museum' && T.person('lorrik', '', 'thornwatch') === 'at:gate', 'story people stand at their work');
+  ok(T.person('nobody', 'ใครก็ไม่รู้', 'deepcairn') === 'at:people', 'unknown person → people square');
+  const VK = fs.readFileSync(J('vendor-kinds.js'), 'utf8'); ok(Object.values(T.MAPS).every(m => m.stations.filter(s => s.vendor).every(s => new RegExp('\\b' + s.vendor.kind + ':').test(VK) && fs.existsSync(path.join(__dirname, '..', 'assets/village-town/vendors/' + s.vendor.kind + '-sw.webp')))), 'staff use existing vendor kinds + art');
+  ok(Object.values(T.MAPS).every(m => m.stations.some(s => s.vendor)), 'every walk map has staff') }
 /* the engine and the bridge know the town kind */
 const VP = fs.readFileSync(path.join(__dirname, '..', 'village-place.html'), 'utf8'), BR = fs.readFileSync(J('village-town-bridge.js'), 'utf8'), WM = fs.readFileSync(J('world-map.js'), 'utf8');
 ok(/KINDS_OK = \[[^\]]*'town'/.test(VP) && /town-walk-maps\.js/.test(VP) && /TownWalkMaps\.MAPS\[PLACE\]/.test(VP), 'village-place: town kind + defaults');
 ok(/function walkTown\(/.test(BR) && /walkTown,walking/.test(BR) && /townWalk\?townWalk\.actions/.test(BR), 'bridge: walkTown + live actions');
-ok(/🚶 เดินในเมือง/.test(WM) && /walkTown\(id, opts\)/.test(WM) && /town-walk-maps\.js/.test(fs.readFileSync(path.join(__dirname, '..', 'world-map.html'), 'utf8')), 'world map: walk button + loop');
+ok(/🚶 เดินในเมือง/.test(WM) && /walkTown\(id, opts, talkers\)/.test(WM) && /startsWith\('talk:'\)/.test(WM) && /town-walk-maps\.js/.test(fs.readFileSync(path.join(__dirname, '..', 'world-map.html'), 'utf8')), 'world map: walk button + loop');
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
