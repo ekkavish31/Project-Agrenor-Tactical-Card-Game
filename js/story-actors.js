@@ -21,7 +21,7 @@
   /* v98.1025 · b:<kind> shares the authored battle boss portrait set. */
   for (const id of ["treant", "crystalKing", "bogHydra", "coralGolem", "frostQueen", "pumpkinBoss", "voidKing", "hunger", "byrexael", "wolf", "golem", "slime", "bandit", "kobold"]) PAINTED['b:' + id] = ['boss-' + id, STORY_FACES];
   for (const id of ['bryn', 'ella', 'joe', 'ken', 'finn', 'berg', 'shep', 'pim', 'tess', 'ash', 'pell', 'hugo']) PAINTED[id] = [id, STORY_FACES];
-  PAINTED.ingrid = ['story/ingrid', ['neutral']];
+  for (const id of ['ingrid', 'torben']) PAINTED[id] = ['story/' + id, ['neutral']];
   PAINTED.graven = PAINTED.grev;
   PAINTED.elder = PAINTED.oren;
   PAINTED.third = PAINTED.corvin;
