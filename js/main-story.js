@@ -26,7 +26,7 @@
   const IDX = Object.fromEntries(STAGES.map((d, i) => [d.id, i]));
   const WAR = ['ไม่มีข่าวสงคราม', 'ข่าวลือจากด่านเหนือ', 'แนวรบเปิดแล้ว', 'อาวุธใหม่และขบวนนักโทษ', 'ผู้ติดเชื้อหลุดถึงแนวรบ'];
   /* distance from the mine (the lower levels of Deepcairn · Canon A3): 0 = at the mine. level = clamp(stage.inf − distance, 0, 3) */
-  const DIST = { deepcairn: 0, thornwatch: 1, fernvale: 1, willowshore: 2, lakenhold: 2, northgate: 2, brookmere: 3, haven: 3, vinehollow: 3 };
+  const DIST = { deepcairn: 0, thornwatch: 1, fernvale: 1, willowshore: 2, lakenhold: 2, northgate: 2, brookmere: 3, haven: 3, vinehollow: 3, nirasa: 4, nolasa: 4, palasa: 3, nulasa: 4 };   /* v98.1318 · + the neighbours' capitals (far from the mine) */
   /* what the world says, by war phase (each line only needs to be true from that phase on) */
   const SIGNS = [
     { war: 1, id: 'rumor', text: 'ผู้เดินทางพูดถึงการรบที่ด่านเหนือ แต่ยังไม่มีใครรู้เรื่องจริง' },

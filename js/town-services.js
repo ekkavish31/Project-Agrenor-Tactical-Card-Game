@@ -31,7 +31,11 @@
     ],
     deepcairn: [{ key: 'mine', label: '⛏ ทำงานในเหมือง 4 ชั่วโมง', cost: 0, daily: true }],
     thornwatch: [{ key: 'guide', label: '🧭 จ้างพรานนำทางสำรวจ', cost: 20, daily: true }, { key: 'tales', label: '🔥 ฟังเรื่องป่าใหญ่', cost: 0 }],
-    vinehollow: [{ key: 'spring', label: '♨ แช่บ่อน้ำร้อน', cost: 8 }]
+    vinehollow: [{ key: 'spring', label: '♨ แช่บ่อน้ำร้อน', cost: 8 }],
+    /* v98.1318 · the neighbours' capitals: one service each from their canon role (M3 water way · M4 caravans · M5 grain) */
+    nirasa: [{ key: 'barge', label: '⛵ จ้างเรือล่องปากน้ำไปฟาลเฟรน', cost: 18 }],
+    nolasa: [{ key: 'caravan', label: '🐎 ร่วมคาราวานไปฟาลเฟรน (ไม่ผ่านด่าน)', cost: 12 }],
+    palasa: [{ key: 'granary', label: '🌾 ซื้อข้าวราคาสมาพันธ์ (เสบียง 6 ห่อ)', cost: 12, daily: true }]
   };
   const gm = ctx => { try { return (ctx && ctx.game && ctx.game()) || root.WorldState?.game?.() } catch (e) { return null } };
   /* v98.485 · ปุ่มสถานที่ของเนื้อเรื่องหลัก (js/story-cast.js) ต่อท้ายปุ่มเดิม */
@@ -47,6 +51,9 @@
     if (o.cost) S.gold -= o.cost; if (o.daily) use(S, id, key);
     const r = ctx.rng || Math.random, out = [];
     if (key === 'bounty') return { lines: [], panel: 'bounty' };
+    if (key === 'barge') { ctx.passTime?.(12); return { lines: ['⛵ เรือของเนียร์ทาลล่องผ่านโซ่สองชั้นที่ปากน้ำ คราวนี้คุณอยู่ฝั่งที่ไม่ต้องจ่ายค่าผ่าน — สิบสองชั่วโมงถึงทะเล'], goto: 'haven' } }
+    if (key === 'caravan') { ctx.passTime?.(30); return { lines: ['🐎 คาราวานโนลูทพาอ้อมทุกด่านของทาลชอร์ — ช้ากว่าถนนหลวงแต่ไม่มีใครเรียกเก็บอะไร'], goto: 'haven' } }
+    if (key === 'granary') { S.food = (S.food || 0) + 6; F()?.add('merchants', 1, 'ซื้อข้าวจากยุ้งสมาพันธ์'); return { lines: ['🌾 ป้าเมริลตักข้าวใส่ถุงให้ "ราคาเดียวกับที่ขายให้ทุกฝ่าย"', '✦ เสบียง +6'] } }
     if (key === 'ferry') { ctx.passTime?.(8); return { lines: ['⛵ ล่องเรือข้ามทะเลสาบแปดชั่วโมง ลมเย็นสบาย — เร็วกว่าเดินอ้อมเกือบครึ่ง'],   /* v98.1306 · the new map: the lake crossing is ~130 km (walking round ~16 h) — 3 h was too fast */ goto: id === 'willowshore' ? 'lakenhold' : 'willowshore' } }
     if (key === 'mine') {
       ctx.passTime?.(4);  S.gold += 12; out.push('⛏ ทำงานกะหนึ่ง ได้ค่าแรง 12 💰');

@@ -15,6 +15,15 @@
   };
   const GOODS = { food: 'เสบียง', potion: 'ยาฟื้นฟู', iron: 'แท่งเหล็ก', wood: 'ไม้', fish: 'ปลาเค็ม', salt: 'เกลือ', cloth: 'ผ้าทอ', herbs: 'สมุนไพร', fur: 'ขนสัตว์', ore: 'แร่', dye: 'ผ้าย้อมสี', crystal: 'ผลึก', wine: 'ไวน์' };
   const SETTLEMENTS = {
+    /* v98.1318 · the neighbours' capitals (Canon M14 · names N2) open as menu towns — roles from Canon M3–M5; Nulasa (Nuleth) keeps its gate shut to Talchor while the war lasts (js/world-map.js) */
+    nirasa: { name: 'นครเนียราซา', size: 'city', realm: 'lakeState', ruler: 'merchants', leader: 'สภาเรือแห่งเนียร์ทาล', land: 40, cheap: ['fish', 'salt'], dear: ['iron', 'wood'], neighbour: true,
+      text: 'เมืองริมทะเลสาบที่เรือทุกลำต้องผ่านก่อนลงทะเล ท่าน้ำมีโซ่กั้นสองชั้น — ชั้นหนึ่งไว้เก็บค่าผ่าน อีกชั้นไว้ให้เห็นว่าเก็บได้' },
+    nolasa: { name: 'นครโนลาซา', size: 'city', realm: 'westPlains', ruler: 'merchants', leader: 'สมาคมนายกองคาราวาน', land: 50, cheap: ['cloth', 'salt'], dear: ['fish', 'potion'], neighbour: true,
+      text: 'เมืองตลาดกลางทุ่งกว้าง ลานจอดคาราวานใหญ่กว่าตัวเมือง ลมพัดธงสัญญาค้าบนเสาทุกต้นจนเสียงผ้าดังทั้งวัน' },
+    palasa: { name: 'นครฟาลาซา', size: 'city', realm: 'riverConf', ruler: 'merchants', leader: 'สภาสมาพันธ์อูราทาล', land: 50, farmland: true, cheap: ['food', 'wine'], dear: ['iron', 'ore'], neighbour: true,
+      text: 'เมืองที่ประชุมของสมาพันธ์ ริมแม่น้ำและยุ้งข้าวเรียงเป็นแถว ห้องสภาไม่มีเก้าอี้หัวโต๊ะ — ทุกหมู่บ้านนั่งระดับเดียวกัน' },
+    nulasa: { name: 'นครนูลาซา', size: 'city', realm: 'frostmere', ruler: 'north', leader: 'ราชสำนักนูเลท', land: 60, cheap: ['fur', 'iron'], dear: ['food', 'herbs'], neighbour: true, enemyGate: true,
+      text: 'นครหลวงของนูเลทบนที่ราบริมแม่น้ำ กำแพงหินเทาสูงกว่าเมืองใดในทาลชอร์ ระฆังบนหอดังทุกรุ่งอรุณ' },
     fernvale: { name: 'หมู่บ้านเฟิร์นเวล', size: 'village', realm: 'aldren', farmland: true, ruler: 'village', leader: 'ผู้ใหญ่บ้านโอเรน', land: 15, cheap: ['wood', 'herbs', 'food'], dear: ['salt', 'ore'],
       text: 'หมู่บ้านบ้านเกิดริมป่า มีโรงตีเหล็ก ตลาดเล็ก และสมาคมนักผจญภัย' },
     brookmere: { name: 'หมู่บ้านบรู๊คเมียร์', size: 'village', realm: 'aldren', farmland: true, ruler: 'village', leader: 'ผู้ใหญ่บ้านแอนนา', land: 12, cheap: ['food', 'cloth'], dear: ['iron', 'potion'],
@@ -55,6 +64,12 @@
       ['โทบี', 'เด็กส่งสารของกองทหาร', ['ข้าวิ่งจากกำแพงไปค่ายวันละยี่สิบรอบ! ขาข้าแข็งกว่าทหารอีก', 'พี่ไปนครหลวงบ่อยไหม? ข้าอยากเห็นหอคอยสักครั้ง']]],
     haven: [['นายวาเลน', 'สมาชิกสภาพ่อค้า', ['ฟาลเฟรนขายให้ทุกคนที่จ่ายตรงเวลา — นั่นแหละความเป็นกลางของเรา', 'เรือจากเนียร์ทาลเก็บค่าผ่านปากน้ำแพงขึ้นทุกเดือน ข้าเลยให้คาราวานโนลูทวิ่งทางบกแทน']],
       ['เจ้าท่ามาร์ลา', 'ผู้ดูแลท่าเรือ', ['เรือทุกลำต้องจดชื่อ จดสินค้า จดว่าไปไหน — ข้าจำได้ทุกลำ', 'ข้าวจากอูราทาลมาทางเรือเล็กตามแม่น้ำ ถ้าน้ำลดก็มาช้า ถ้ามาช้าราคาขนมปังก็ขึ้น']]],
+    nirasa: [['นายเรือเซลด้า', 'ผู้เก็บค่าผ่านปากน้ำ', ['ทาลชอร์บ่นเรื่องค่าผ่านทุกเดือน แต่ก็ส่งเรือมาทุกเดือน', 'น้ำในทะเลสาบไม่มีเจ้าของ แต่ปากน้ำมี — นั่นคือสิ่งเดียวที่เรามี']],
+      ['ยายฮัลดา', 'แม่ค้าปลาย่าง', ['ปลาจากทะเลสาบกลางตัวโตกว่าปลาทะเล เพราะมันไม่ต้องหนีอะไร', 'คนทาลชอร์ชอบถามว่าเราอยู่ข้างไหน เราอยู่ข้างเรือ']]],
+    nolasa: [['นายกองเดเมียน', 'นายกองคาราวาน', ['ถนนหลวงของทาลชอร์มีด่านทุกสองวันเดิน ทางของเรามีแค่ลม', 'สัญญาค้าคือกฎหมายเดียวที่ทุกเมืองในทุ่งยอมรับ']],
+      ['เด็กหญิงลีส', 'คนเลี้ยงอูฐ', ['อูฐตัวนี้ชื่อลมใต้ มันจำทางกลับบ้านได้ดีกว่าข้า', 'พ่อข้าบอกว่าถ้าทาลชอร์กับนูเลทหยุดรบ เกลือจะถูกลงครึ่งหนึ่ง']]],
+    palasa: [['ผู้แทนเอดริน', 'ผู้แทนหมู่บ้านในสภาสมาพันธ์', ['ทุกหมู่บ้านมีเสียงเท่ากัน — ช้าหน่อย แต่ไม่มีใครถูกลืม', 'ข้าวของเราเลี้ยงสองฝั่งของสงคราม เราไม่ภูมิใจ แต่ก็ไม่ปล่อยให้ใครอดตาย']],
+      ['ป้าเมริล', 'คนดูแลยุ้งข้าว', ['ยุ้งนี้ไม่เคยเต็มตั้งแต่สงครามเริ่ม แต่ก็ไม่เคยว่าง', 'ถ้าเจ้ามาจากไวน์ฮอลโลว์ ฝากบอกนักบวชเบเนดิกต์ว่ายุ้งเรายังรอไวน์ของเขาอยู่']]],
     vinehollow: [['นักบวชเบเนดิกต์', 'ผู้ดูแลศาลเจ้า', ['บ่อน้ำร้อนนี้อุ่นมาตั้งแต่ก่อนมีหมู่บ้าน ชาวบ้านเชื่อว่าเป็นพรจากใต้พิภพ', 'ทางใต้ไกลออกไปคือแดนภูเขาไฟ อย่าเดินทางไปโดยไม่มีน้ำติดตัว']],
       ['ซาบีน', 'เจ้าของไร่องุ่น', ['ไวน์ปีนี้หวานกว่าทุกปี ดินแดงตรงนี้ปลูกอะไรก็งาม', 'พ่อค้าจากนครหลวงชอบไวน์เรา แต่ต่อราคาเก่งเหลือเกิน']]]
   };
@@ -137,7 +152,7 @@
   function card(id) {
     const T = info(id); if (!T) return ''; const F = root.Factions, R = F?.FACTIONS[T.ruler], tier = F?.tier(T.ruler);
     const g = list => list.map(k => GOODS[k] || k).join(' · ');
-    return `<div style="font-size:12.5px;line-height:1.7;margin:6px 0;padding:8px 10px;border-radius:10px;background:#0001">🏛 <b>${T.sizeInfo.name}</b> · ปกครองโดย ${R ? R.icon + ' ' + R.name : T.ruler} (${T.leader})${tier ? ` · ชื่อเสียงของคุณ: <b style="color:${tier[2]}">${tier[1]}</b>` : ''}<br>🛡 ${T.sizeInfo.defence} · ⬇ ของถูก: ${g(T.cheap)} · ⬆ ของแพง: ${g(T.dear)}<br>📜 นโยบายเดือนนี้: ${POLICIES[policy(id)].icon} <b>${POLICIES[policy(id)].name}</b> — ${POLICIES[policy(id)].text}<br>🏠 เช่าที่ในเมือง ${T.land} 💰/สัปดาห์ · นอกเมืองจับจองฟรีแต่เสี่ยงโดนบุก</div>`;
+    return `<div style="font-size:12.5px;line-height:1.7;margin:6px 0;padding:8px 10px;border-radius:10px;background:#0001">🏛 <b>${T.sizeInfo.name}</b> · ปกครองโดย ${T.neighbour ? '🏳 ' + T.leader : (R ? R.icon + ' ' + R.name : T.ruler) + ' (' + T.leader + ')'}${tier ? ` · ชื่อเสียงของคุณ: <b style="color:${tier[2]}">${tier[1]}</b>` : ''}<br>🛡 ${T.sizeInfo.defence} · ⬇ ของถูก: ${g(T.cheap)} · ⬆ ของแพง: ${g(T.dear)}<br>📜 นโยบายเดือนนี้: ${POLICIES[policy(id)].icon} <b>${POLICIES[policy(id)].name}</b> — ${POLICIES[policy(id)].text}<br>🏠 เช่าที่ในเมือง ${T.land} 💰/สัปดาห์ · นอกเมืองจับจองฟรีแต่เสี่ยงโดนบุก</div>`;
   }
   /* ---------- v97.44 · T6 lite: trade goods between towns ----------
      Buy where a good is made (cheap), sell where it is brought in (dear). Selling pays 80 % of the local price. Cargo lives in the world

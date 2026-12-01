@@ -14,7 +14,7 @@
   };
   for (const id of 'northgate haven brookmere refugee-camp royal-office deep-mine market-alley teahouse-yard forest-camp royal-library moon-shrine pilgrim-room wheat-field granary war-clinic supply-warehouse forest-stream village-gate vineyard volcanic-crater hot-spring mage-hall museum holding-room army-camp mine-tool-yard deep-mine-inner cathedral'.split(' ')) IMG[id] = painted(id);
   for (const id of ['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow']) IMG[id] = painted(id);
-  const TOWNS = { fernvale: 'square', home: 'square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere' };
+  const TOWNS = { fernvale: 'square', home: 'square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere', nirasa: 'haven', nolasa: 'road', palasa: 'granary', nulasa: 'snow' };   /* v98.1318 · neighbours' capitals: nearest existing scenes until they have their own */
   const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'square', square: 'square', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'forest' };
   const INTRO = {
     breadHungry: 'square', breadDone: 'square', tomHint: 'square',   /* v98.1316 · the bread tutorial + Tom's hint happen at the market (their own bg = assets/market.webp) */
@@ -38,6 +38,7 @@
     dragonName: 'royal-library', dragonWell: 'forest-camp'
   };
   const SERVICES = {
+    barge: 'haven', caravan: 'road', granary: 'granary',   /* v98.1318 */
     collar: 'forest-camp', collarTalk: 'forest-camp', feed: 'forest-camp', circuit: 'museum', trail: 'forest', front: 'northgate',   /* v98.1316 · the collar scenes at a campfire · Odette's circuit study at the museum · Mip's trail in the wild · the front from the Mirnul wall */
     news: null, camp: 'refugee-camp', ruin: 'ruins', epilogue: null, dragon: 'volcanic-crater', finale: 'deep-mine',
     pit: 'deep-mine', faith: 'pilgrim-room', clinic: 'war-clinic', army: 'supply-warehouse',
