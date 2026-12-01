@@ -40,8 +40,7 @@
     /* v98.1278 · H9 (creator 1 Dec: add): a refugee family from a village on the northern pass — the north's voice that is not a pilgrim.
        Not a nation speaking (Story Rework §09: home ≠ allegiance) · she is the woman of crossroad sickRefugee · son Torben speaks when she is gone */
     { id: 'ingrid', n: 'อิงริด', r: 'ผู้อพยพจากหมู่บ้านบนช่องเขา', town: 'northgate', from: 'signs',
-      lines: g => { const sr = MS()?.flag(g, 'cr_sickRefugee'), gone = ingridGone(g);
-        if (gone) return ['(เด็กชายนั่งคนเดียวหน้าเต็นท์) แม่ไปอยู่ที่ไกล ๆ เขาไม่ให้ผมเข้าไป … ผมชื่อทอร์เบน ถ้าพี่เจอแม่ บอกแม่ด้วยว่าผมยังเช็ดตาตัวเองทุกเช้า'];
+      lines: g => { const sr = MS()?.flag(g, 'cr_sickRefugee');
         return ['หมู่บ้านข้าอยู่บนทางช่องเขา ทหารฝั่งหนึ่งมาเอาข้าว อีกฝั่งมาเอาฟืน พอไม่เหลืออะไรให้เอา เราก็เดินลงมา', 'ลูกชายข้า ทอร์เบน ถามทุกคืนว่าเมื่อไหร่จะได้กลับบ้าน … ข้าบอกว่าเมื่อหิมะละลาย ข้าโกหกมาสองฤดูแล้ว',
           ...(war(g) >= 2 ? ['ที่บ้านเราไม่มีใครถามว่าเจ้าอยู่ฝั่งไหน เราถามว่าเจ้ามีเกลือไหม … ตอนนี้ทุกคนถามคำแรกก่อน'] : []),
           ...(war(g) >= 3 && (!sr || sr === 'fb') ? ['คนในค่ายเริ่มไม่กล้ามองตากัน กลัวเห็นควัน … ข้าเช็ดตาลูกทุกเช้าก่อนเขาตื่น'] : [])] } },
@@ -180,7 +179,12 @@
   function locals(g, town, base) {
     const w3 = a => a.concat(a, a);   /* ข้อความเฉพาะเหตุการณ์ ×3 */
     const out = (base || []).map(([n, role, ls]) => { const add = (EXTRA[town]?.[n] || []).filter(d => extraOK(g, d, town)).map(d => d.t), rc = reactFor(g, n, null); return [n, role, ls.concat(add, w3(rc))] });
-    for (const c of CAST) if (c.town === town && at(g, c.from)) { const early = c.early && !at(g, 'release'); out.push([early ? c.early[0] : c.n, early ? c.early[1] : c.r, c.lines(g).concat(w3(reactFor(g, null, c.id))), c.id]) }
+    for (const c of CAST) if (c.town === town && at(g, c.from)) {
+      if (c.id === 'ingrid' && ingridGone(g)) {
+        out.push(['ทอร์เบน', 'ลูกชายของอิงริด', ['แม่ไปอยู่ที่ไกล ๆ เขาไม่ให้ผมเข้าไป … ผมชื่อทอร์เบน ถ้าพี่เจอแม่ บอกแม่ด้วยว่าผมยังเช็ดตาตัวเองทุกเช้า'], 'torben']);
+        continue;
+      }
+      const early = c.early && !at(g, 'release'); out.push([early ? c.early[0] : c.n, early ? c.early[1] : c.r, c.lines(g).concat(w3(reactFor(g, null, c.id))), c.id]) }
     return out;
   }
 
@@ -336,6 +340,7 @@
       const mood = ({ happy: 'happy', angry: 'angry', worry: 'worry', sad: 'worry', surprised: 'worry' })[emotion] || 'neutral';
       return { src: `assets/portraits/story/${id}-${mood}.webp`, pos: '50% 4%', size: '200%' };
     }
+    if (id === 'ingrid' || id === 'torben') return { src: `assets/portraits/story/${id}-neutral.webp`, pos: '50% 4%', size: '175%' };
     if (id === 'mip') return { src: 'assets/ui/mip-sheet.webp?v=2', pos: '0% 50%', size: '1200% auto' };
     if (['corvin', 'helga', 'darren', 'mierris', 'lorrik', 'serrien', 'irene', 'vik'].includes(id)) {
       const mood = ({ happy: 'happy', angry: 'angry', worry: 'worry', sad: 'worry', surprised: 'worry' })[emotion] || 'neutral';

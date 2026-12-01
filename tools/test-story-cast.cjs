@@ -22,12 +22,13 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   ok(SC.locals(g, 'deepcairn', ST.LOCALS.deepcairn).find(x => x[0] === 'โบดิล')[2].length > ST.LOCALS.deepcairn.find(x => x[0] === 'โบดิล')[2].length, 'existing local gets war lines') }
 // v98.1278 · H9 อิงริด (ผู้อพยพจากช่องเขา) = ผู้หญิงในทางแยก sickRefugee · ทอร์เบนพูดแทนเมื่อแม่ถูกแยกไป
 { const g = game(); const ing = () => SC.locals(g, 'northgate', ST.LOCALS.northgate || []).find(x => x[3] === 'ingrid');
-  ok(!ing(), 'ingrid hidden at start'); M.advanceTo(g, 'signs', { silent: true }); ok(ing() && ing()[0] === 'อิงริด', 'ingrid at northgate from signs');
+  const torben = () => SC.locals(g, 'northgate', ST.LOCALS.northgate || []).find(x => x[3] === 'torben');
+  ok(!ing() && !torben(), 'ingrid hidden at start'); M.advanceTo(g, 'signs', { silent: true }); ok(ing() && ing()[0] === 'อิงริด', 'ingrid at northgate from signs');
   ok(!/ฟรอสต์เมียร์|สัญชาติ|สังกัด/.test(JSON.stringify(ing())), 'ingrid does not state a nation');
   M.set(g, 'campHelped', 1); ok(ing()[2].some(t => /ขนมปัง/.test(t)), 'ingrid remembers the camp food');
-  M.set(g, 'cr_sickRefugee', 3); ok(/ทอร์เบน/.test(ing()[2][0]) && !ing()[2].some(t => /ขนมปัง/.test(t)), 'walked past → only her son speaks');
+  M.set(g, 'cr_sickRefugee', 3); ok(!ing() && torben()?.[0] === 'ทอร์เบน' && /แม่ไปอยู่/.test(torben()[2][0]) && SC.face('torben').src.endsWith('/torben-neutral.webp'), 'walked past → only her son speaks with his portrait');
   M.set(g, 'cr_sickRefugee', 1); ok(ing()[2].some(t => /พยุงข้าไปหาหมอ/.test(t)), 'helped → she thanks the hero');
-  M.set(g, 'cr_sickRefugee', 'fb'); ok(/ทอร์เบน/.test(ing()[2][0]), 'window closed after meeting her → sent away');
+  M.set(g, 'cr_sickRefugee', 'fb'); ok(!ing() && !!torben(), 'window closed after meeting her → sent away');
   M.set(g, 'ending', 'third'); ok(ing()[2].some(t => /หิมะละลาย … คราวนี้/.test(t)), 'post-ending line') }
 // ใช้งานปุ่ม
 { const g = game(); M.advanceTo(g, 'release', { silent: true }); const S = { gold: 50 }, ctx = { passTime() { } };

@@ -45,8 +45,8 @@
       { id: 'rootW', kind: 'hungerRoot', u: -11, v: 3, hp: 1, name: 'ปมหิวตะวันตก' },
       { id: 'rootE', kind: 'hungerRoot', u: 11, v: 3, hp: 1, name: 'ปมหิวตะวันออก' },
       { id: 'rootC', kind: 'hungerRoot', u: 0, v: 5, hp: 1, name: 'ปมหิวกลางห้อง' },
-      /* v98.1266 · TODO §47 3.10 / Story Rework §06 step 3: Mip, tied to the hunger by a black thread, stands in the room in the SHAPE of a blight beast. It cannot die (mystery · like the goat of the prologue): beat it to 1 HP — or finish the room — and the shape drops; Mip is SEPARATED, never killed. atkMul = it hits lightly. TEMPORARY look: the blight beast picture until Mip's full-blight art exists (IMG1) */
-      { id: 'mipDark', kind: 'murk', u: 0, v: 2, hp: .75, atkMul: .45, name: 'Mip (ติดรอยทมิฬ)', ct: 18, mystery: true },
+      /* v98.1266 · TODO §47 3.10 / Story Rework §06 step 3: Mip, tied to the hunger by a black thread, stands in the room in the SHAPE of a blight beast. It cannot die (mystery · like the goat of the prologue): beat it to 1 HP — or finish the room — and the shape drops; Mip is SEPARATED, never killed. atkMul = it hits lightly. */
+      { id: 'mipDark', kind: 'murk', artKind: 'mipDark', u: 0, v: 2, hp: .75, atkMul: .45, name: 'Mip (ติดรอยทมิฬ)', ct: 18, mystery: true },
       { id: 'm1', kind: 'murk', u: -1, v: 3, hp: 1, ct: 30 },
       { id: 'm2', kind: 'murk', u: 1, v: 3, hp: 1, ct: 22 }
     ],

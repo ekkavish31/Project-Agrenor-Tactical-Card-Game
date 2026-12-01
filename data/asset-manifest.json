@@ -5229,46 +5229,6 @@
    "artRevision": "v16"
   },
   {
-   "id": "enemy-wisp",
-   "file": "assets/enemies/wisp.webp",
-   "category": "enemies",
-   "status": "final",
-   "size": [
-    512,
-    768
-   ],
-   "transparent": true,
-   "subject": "ดวงวิญญาณ (ทั่วไป) monster of ซากวิหารตะวันตกเฉียงใต้",
-   "prompt": "Clean cel-shaded fantasy game enemy sprite matching the scarecrow reference style, full body, feet at the bottom centre, facing down-left (3/4 view), nothing cropped. Subject: ดวงวิญญาณ (ทั่วไป) monster of ซากวิหารตะวันตกเฉียงใต้. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "ศัตรูผจญภัย · ดวงวิญญาณ · ซากวิหารตะวันตกเฉียงใต้ (ด้านหน้า)",
-   "pivot": [
-    0.5,
-    1
-   ],
-   "note": "ด้านหน้า หันซ้ายล่าง (เกมกลับซ้าย-ขวาให้เอง) · ตอนนี้วาดด้วยโค้ด/ย้อมสีชั่วคราว",
-   "artRevision": "v16"
-  },
-  {
-   "id": "enemy-wisp-back",
-   "file": "assets/enemies/wisp-back.webp",
-   "category": "enemies",
-   "status": "final",
-   "size": [
-    512,
-    768
-   ],
-   "transparent": true,
-   "subject": "ดวงวิญญาณ (ทั่วไป) seen from behind — back view, facing up-left away from the viewer (3/4 back view), same design as the front image",
-   "prompt": "Clean cel-shaded fantasy game enemy sprite matching the scarecrow reference style, full body, feet at the bottom centre, facing down-left (3/4 view), nothing cropped. Subject: ดวงวิญญาณ (ทั่วไป) seen from behind — back view, facing up-left away from the viewer (3/4 back view), same design as the front image. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "ศัตรู · ดวงวิญญาณ (ด้านหลัง)",
-   "pivot": [
-    0.5,
-    1
-   ],
-   "note": "ด้านหลัง หันซ้ายบน · ใช้ตอนศัตรูหันหลังให้กล้อง · ทำหลังจากได้ภาพด้านหน้าแล้ว แนบภาพด้านหน้าเป็นภาพอ้างอิง",
-   "artRevision": "v16"
-  },
-  {
    "id": "enemy-cultist",
    "file": "assets/enemies/cultist.webp",
    "category": "enemies",
@@ -32095,312 +32055,6 @@
    "qaIssueIds": []
   },
   {
-   "id": "enemy-anim-wisp-se-idle",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "idle",
-   "view": "SE",
-   "subject": "wisp · idle · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 1,
-    "indices": [
-     0
-    ],
-    "regions": [
-     [
-      75,
-      30,
-      221,
-      301
-     ]
-    ],
-    "pivots": [
-     [
-      0.38687782805429866,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.901951219512195
-    ],
-    "timings": [
-     1000
-    ],
-    "loop": true
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-se-walk",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "walk",
-   "view": "SE",
-   "subject": "wisp · walk · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 4,
-    "indices": [
-     1,
-     0,
-     2,
-     0
-    ],
-    "regions": [
-     [
-      393,
-      43,
-      219,
-      285
-     ],
-     [
-      75,
-      30,
-      221,
-      301
-     ],
-     [
-      703,
-      35,
-      244,
-      296
-     ],
-     [
-      75,
-      30,
-      221,
-      301
-     ]
-    ],
-    "pivots": [
-     [
-      0.4041095890410959,
-      0.99
-     ],
-     [
-      0.38687782805429866,
-      0.99
-     ],
-     [
-      0.4077868852459016,
-      0.99
-     ],
-     [
-      0.38687782805429866,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.8540069686411149,
-     0.901951219512195,
-     0.8869686411149825,
-     0.901951219512195
-    ],
-    "timings": [
-     130,
-     80,
-     130,
-     80
-    ],
-    "loop": true
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-se-windup",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "windup",
-   "view": "SE",
-   "subject": "wisp · windup · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     0,
-     3
-    ],
-    "regions": [
-     [
-      75,
-      30,
-      221,
-      301
-     ],
-     [
-      1039,
-      8,
-      215,
-      327
-     ]
-    ],
-    "pivots": [
-     [
-      0.38687782805429866,
-      0.99
-     ],
-     [
-      0.3930232558139535,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.901951219512195,
-     0.9798606271777002
-    ],
-    "timings": [
-     100,
-     180
-    ],
-    "loop": false
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-se-strike",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "strike",
-   "view": "SE",
-   "subject": "wisp · strike · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     3,
-     4
-    ],
-    "regions": [
-     [
-      1039,
-      8,
-      215,
-      327
-     ],
-     [
-      47,
-      361,
-      313,
-      269
-     ]
-    ],
-    "pivots": [
-     [
-      0.3930232558139535,
-      0.99
-     ],
-     [
-      0.36261980830670926,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.9798606271777002,
-     0.8060627177700348
-    ],
-    "timings": [
-     80,
-     180
-    ],
-    "loop": false,
-    "impactMs": 80
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
    "id": "enemy-anim-wisp-se-guard",
    "category": "enemy-animations",
    "enemy": "wisp",
@@ -32451,79 +32105,6 @@
     "timings": [
      80,
      300
-    ],
-    "loop": false
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-se-hit",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "hit",
-   "view": "SE",
-   "subject": "wisp · hit · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     6,
-     0
-    ],
-    "regions": [
-     [
-      719,
-      369,
-      233,
-      255
-     ],
-     [
-      75,
-      30,
-      221,
-      301
-     ]
-    ],
-    "pivots": [
-     [
-      0.3583690987124464,
-      0.99
-     ],
-     [
-      0.38687782805429866,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.7641114982578396,
-     0.901951219512195
-    ],
-    "timings": [
-     140,
-     100
     ],
     "loop": false
    },
@@ -32620,385 +32201,6 @@
    "qaIssueIds": []
   },
   {
-   "id": "enemy-anim-wisp-se-cast",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "cast",
-   "view": "SE",
-   "subject": "wisp · cast · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     3,
-     4
-    ],
-    "regions": [
-     [
-      1039,
-      8,
-      215,
-      327
-     ],
-     [
-      47,
-      361,
-      313,
-      269
-     ]
-    ],
-    "pivots": [
-     [
-      0.3930232558139535,
-      0.99
-     ],
-     [
-      0.36261980830670926,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.9798606271777002,
-     0.8060627177700348
-    ],
-    "timings": [
-     220,
-     220
-    ],
-    "loop": false
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ท่าร่ายใช้ key pose ง้าง/โจมตีร่วมกัน และมี VFX เฉพาะธาตุ",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-ne-idle",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "idle",
-   "view": "NE",
-   "subject": "wisp · idle · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 1,
-    "indices": [
-     8
-    ],
-    "regions": [
-     [
-      91,
-      659,
-      215,
-      273
-     ]
-    ],
-    "pivots": [
-     [
-      0.32325581395348835,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.8180487804878048
-    ],
-    "timings": [
-     1000
-    ],
-    "loop": true
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-ne-walk",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "walk",
-   "view": "NE",
-   "subject": "wisp · walk · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 4,
-    "indices": [
-     9,
-     8,
-     10,
-     8
-    ],
-    "regions": [
-     [
-      397,
-      660,
-      239,
-      270
-     ],
-     [
-      91,
-      659,
-      215,
-      273
-     ],
-     [
-      725,
-      651,
-      236,
-      281
-     ],
-     [
-      91,
-      659,
-      215,
-      273
-     ]
-    ],
-    "pivots": [
-     [
-      0.35355648535564854,
-      0.99
-     ],
-     [
-      0.32325581395348835,
-      0.99
-     ],
-     [
-      0.3283898305084746,
-      0.99
-     ],
-     [
-      0.32325581395348835,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.8090592334494773,
-     0.8180487804878048,
-     0.8420209059233449,
-     0.8180487804878048
-    ],
-    "timings": [
-     130,
-     80,
-     130,
-     80
-    ],
-    "loop": true
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-ne-windup",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "windup",
-   "view": "NE",
-   "subject": "wisp · windup · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     8,
-     11
-    ],
-    "regions": [
-     [
-      91,
-      659,
-      215,
-      273
-     ],
-     [
-      1033,
-      643,
-      226,
-      297
-     ]
-    ],
-    "pivots": [
-     [
-      0.32325581395348835,
-      0.99
-     ],
-     [
-      0.4004424778761062,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.8180487804878048,
-     0.889965156794425
-    ],
-    "timings": [
-     100,
-     180
-    ],
-    "loop": false
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-ne-strike",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "strike",
-   "view": "NE",
-   "subject": "wisp · strike · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     11,
-     12
-    ],
-    "regions": [
-     [
-      1033,
-      643,
-      226,
-      297
-     ],
-     [
-      32,
-      952,
-      346,
-      261
-     ]
-    ],
-    "pivots": [
-     [
-      0.4004424778761062,
-      0.99
-     ],
-     [
-      0.3713872832369942,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.889965156794425,
-     0.7820905923344947
-    ],
-    "timings": [
-     80,
-     180
-    ],
-    "loop": false,
-    "impactMs": 80
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
    "id": "enemy-anim-wisp-ne-guard",
    "category": "enemy-animations",
    "enemy": "wisp",
@@ -33049,79 +32251,6 @@
     "timings": [
      80,
      300
-    ],
-    "loop": false
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-ne-hit",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "hit",
-   "view": "NE",
-   "subject": "wisp · hit · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     14,
-     8
-    ],
-    "regions": [
-     [
-      732,
-      955,
-      245,
-      255
-     ],
-     [
-      91,
-      659,
-      215,
-      273
-     ]
-    ],
-    "pivots": [
-     [
-      0.28775510204081634,
-      0.99
-     ],
-     [
-      0.32325581395348835,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.7641114982578396,
-     0.8180487804878048
-    ],
-    "timings": [
-     140,
-     100
     ],
     "loop": false
    },
@@ -33203,79 +32332,6 @@
    "artRevision": "v32",
    "qaStatus": "reviewed-static",
    "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
-   "previousArt": {
-    "file": null,
-    "qaStatus": null,
-    "qaIssueIds": null
-   },
-   "qaResolvedIds": [],
-   "qaIssueIds": []
-  },
-  {
-   "id": "enemy-anim-wisp-ne-cast",
-   "category": "enemy-animations",
-   "enemy": "wisp",
-   "pose": "cast",
-   "view": "NE",
-   "subject": "wisp · cast · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
-   "size": [
-    1284,
-    1225
-   ],
-   "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     11,
-     12
-    ],
-    "regions": [
-     [
-      1033,
-      643,
-      226,
-      297
-     ],
-     [
-      32,
-      952,
-      346,
-      261
-     ]
-    ],
-    "pivots": [
-     [
-      0.4004424778761062,
-      0.99
-     ],
-     [
-      0.3713872832369942,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.889965156794425,
-     0.7820905923344947
-    ],
-    "timings": [
-     220,
-     220
-    ],
-    "loop": false
-   },
-   "status": "final",
-   "sourceFlip": false,
-   "artRevision": "v32",
-   "qaStatus": "reviewed-static",
-   "qaNote": "ท่าร่ายใช้ key pose ง้าง/โจมตีร่วมกัน และมี VFX เฉพาะธาตุ",
    "pivot": [
     0.5,
     0.95
@@ -162726,6 +161782,5295 @@
     2,
     0
    ]
+  },
+  {
+   "id": "enemy-mipDark",
+   "file": "assets/enemies/mipDark.webp",
+   "category": "enemies",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-mipDark-se-idle",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-se-walk",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-se-windup",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-se-strike",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-se-cast",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-se-hit",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-mipDark-back",
+   "file": "assets/enemies/mipDark-back.webp",
+   "category": "enemies",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-mipDark-ne-idle",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6719,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-ne-walk",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6719,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-ne-windup",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6719,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-ne-strike",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6719,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-ne-cast",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6719,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-mipDark-ne-hit",
+   "file": "assets/enemies/new-art/mipDark-poses.webp",
+   "category": "enemy-animations",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "mipDark",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6719,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-mipDark",
+   "file": "assets/cards/portraits/en-mipDark.webp",
+   "category": "unit-card-art",
+   "subject": "Mip ร่างทมิฬ",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-stoneScorpion",
+   "file": "assets/enemies/stoneScorpion.webp",
+   "category": "enemies",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-se-idle",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5813,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-se-walk",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5813,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-se-windup",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5813,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-se-strike",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5813,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-se-cast",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5813,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-se-hit",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5813,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-stoneScorpion-back",
+   "file": "assets/enemies/stoneScorpion-back.webp",
+   "category": "enemies",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-ne-idle",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.55,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-ne-walk",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.55,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-ne-windup",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.55,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-ne-strike",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.55,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-ne-cast",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.55,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-stoneScorpion-ne-hit",
+   "file": "assets/enemies/new-art/stoneScorpion-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "stoneScorpion",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.55,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-stoneScorpion",
+   "file": "assets/cards/portraits/en-stoneScorpion.webp",
+   "category": "unit-card-art",
+   "subject": "แมงป่องหิน",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-blightBeetle",
+   "file": "assets/enemies/blightBeetle.webp",
+   "category": "enemies",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-blightBeetle-se-idle",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4562,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-se-walk",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4562,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-se-windup",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4562,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-se-strike",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4562,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-se-cast",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4562,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-se-hit",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4562,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-blightBeetle-back",
+   "file": "assets/enemies/blightBeetle-back.webp",
+   "category": "enemies",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-blightBeetle-ne-idle",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-ne-walk",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-ne-windup",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-ne-strike",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-ne-cast",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBeetle-ne-hit",
+   "file": "assets/enemies/new-art/blightBeetle-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "blightBeetle",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-blightBeetle",
+   "file": "assets/cards/portraits/en-blightBeetle.webp",
+   "category": "unit-card-art",
+   "subject": "ด้วงทมิฬ",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-soldier",
+   "file": "assets/enemies/soldier.webp",
+   "category": "enemies",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-soldier-se-idle",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-se-walk",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-se-windup",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-se-strike",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-se-cast",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-se-hit",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8781,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-soldier-back",
+   "file": "assets/enemies/soldier-back.webp",
+   "category": "enemies",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-soldier-ne-idle",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-ne-walk",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-ne-windup",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-ne-strike",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-ne-cast",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-soldier-ne-hit",
+   "file": "assets/enemies/new-art/soldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "soldier",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-soldier",
+   "file": "assets/cards/portraits/en-soldier.webp",
+   "category": "unit-card-art",
+   "subject": "ทหารหลวง",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-sporeCap",
+   "file": "assets/enemies/sporeCap.webp",
+   "category": "enemies",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-sporeCap-se-idle",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-se-walk",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-se-windup",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-se-strike",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-se-cast",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-se-hit",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-sporeCap-back",
+   "file": "assets/enemies/sporeCap-back.webp",
+   "category": "enemies",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-sporeCap-ne-idle",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-ne-walk",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-ne-windup",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-ne-strike",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-ne-cast",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sporeCap-ne-hit",
+   "file": "assets/enemies/new-art/sporeCap-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "sporeCap",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-sporeCap",
+   "file": "assets/cards/portraits/en-sporeCap.webp",
+   "category": "unit-card-art",
+   "subject": "เห็ดพิษเดิน",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-webSpinner",
+   "file": "assets/enemies/webSpinner.webp",
+   "category": "enemies",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-webSpinner-se-idle",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-se-walk",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-se-windup",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-se-strike",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-se-cast",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-se-hit",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4906,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-webSpinner-back",
+   "file": "assets/enemies/webSpinner-back.webp",
+   "category": "enemies",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-webSpinner-ne-idle",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-ne-walk",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-ne-windup",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-ne-strike",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-ne-cast",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-webSpinner-ne-hit",
+   "file": "assets/enemies/new-art/webSpinner-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "webSpinner",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.4844,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-webSpinner",
+   "file": "assets/cards/portraits/en-webSpinner.webp",
+   "category": "unit-card-art",
+   "subject": "แมงมุมป่า",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-rockApe",
+   "file": "assets/enemies/rockApe.webp",
+   "category": "enemies",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-rockApe-se-idle",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.7438,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-se-walk",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.7438,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-se-windup",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.7438,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-se-strike",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.7438,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-se-cast",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.7438,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-se-hit",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.7438,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-rockApe-back",
+   "file": "assets/enemies/rockApe-back.webp",
+   "category": "enemies",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-rockApe-ne-idle",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-ne-walk",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-ne-windup",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-ne-strike",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-ne-cast",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-rockApe-ne-hit",
+   "file": "assets/enemies/new-art/rockApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "rockApe",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8094,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-rockApe",
+   "file": "assets/cards/portraits/en-rockApe.webp",
+   "category": "unit-card-art",
+   "subject": "ลิงขว้างหิน",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-wisp",
+   "file": "assets/enemies/wisp.webp",
+   "category": "enemies",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-wisp-se-idle",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5969,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-se-walk",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5969,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-se-windup",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5969,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-se-strike",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5969,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-se-cast",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5969,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-se-hit",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5969,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-wisp-back",
+   "file": "assets/enemies/wisp-back.webp",
+   "category": "enemies",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-wisp-ne-idle",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-ne-walk",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-ne-windup",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-ne-strike",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-ne-cast",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-wisp-ne-hit",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "wisp",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.6,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-wisp",
+   "file": "assets/cards/portraits/en-wisp.webp",
+   "category": "unit-card-art",
+   "subject": "ไฟพราย",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "enemy-snowOwl",
+   "file": "assets/enemies/snowOwl.webp",
+   "category": "enemies",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-snowOwl-se-idle",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5938,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-se-walk",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5938,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-se-windup",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5938,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-se-strike",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5938,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-se-cast",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5938,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-se-hit",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5938,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-snowOwl-back",
+   "file": "assets/enemies/snowOwl-back.webp",
+   "category": "enemies",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    320,
+    320
+   ],
+   "artRevision": "v98.1280",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-snowOwl-ne-idle",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5656,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-ne-walk",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5656,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-ne-windup",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5656,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-ne-strike",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5656,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-ne-cast",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5656,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      320,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-snowOwl-ne-hit",
+   "file": "assets/enemies/new-art/snowOwl-poses.webp",
+   "category": "enemy-animations",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    640,
+    640
+   ],
+   "artRevision": "v98.1280",
+   "enemy": "snowOwl",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.5656,
+   "animation": {
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      320,
+      320,
+      320
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-portrait-snowOwl",
+   "file": "assets/cards/portraits/en-snowOwl.webp",
+   "category": "unit-card-art",
+   "subject": "นกเค้าหิมะ",
+   "status": "final",
+   "size": [
+    288,
+    288
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "art-ingrid",
+   "file": "assets/portraits/story/ingrid-neutral.webp",
+   "category": "characters",
+   "subject": "อิงริด",
+   "status": "final",
+   "size": [
+    800,
+    731
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "art-haven",
+   "file": "assets/generated-village/events/salt-haven-medicine-quay.webp",
+   "category": "scenes",
+   "subject": "ยาที่ติดด่าน · ท่าซอลต์เฮเวน",
+   "status": "final",
+   "size": [
+    1440,
+    810
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-ghostStep",
+   "file": "assets/cards/tactic-ghostStep.webp",
+   "category": "tactic-cards",
+   "subject": "ghostStep",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-sweepFoot",
+   "file": "assets/cards/tactic-sweepFoot.webp",
+   "category": "tactic-cards",
+   "subject": "sweepFoot",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-windBlade",
+   "file": "assets/cards/tactic-windBlade.webp",
+   "category": "tactic-cards",
+   "subject": "windBlade",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-lightLance",
+   "file": "assets/cards/tactic-lightLance.webp",
+   "category": "tactic-cards",
+   "subject": "lightLance",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-shadowDrain",
+   "file": "assets/cards/tactic-shadowDrain.webp",
+   "category": "tactic-cards",
+   "subject": "shadowDrain",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-sleepMist",
+   "file": "assets/cards/tactic-sleepMist.webp",
+   "category": "tactic-cards",
+   "subject": "sleepMist",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "tactic-card-lightningArc",
+   "file": "assets/cards/tactic-lightningArc.webp",
+   "category": "tactic-cards",
+   "subject": "lightningArc",
+   "status": "final",
+   "size": [
+    480,
+    480
+   ],
+   "artRevision": "v98.1280"
+  },
+  {
+   "id": "item-bandage",
+   "category": "items",
+   "file": "assets/cards/item/bandage.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-antidote",
+   "category": "items",
+   "file": "assets/cards/item/antidote.webp",
+   "status": "final",
+   "size": [
+    520,
+    374
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-smokeBomb",
+   "category": "items",
+   "file": "assets/cards/item/smokeBomb.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-whetstone",
+   "category": "items",
+   "file": "assets/cards/item/whetstone.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-oilFlask",
+   "category": "items",
+   "file": "assets/cards/item/oilFlask.webp",
+   "status": "final",
+   "size": [
+    520,
+    374
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "item-flashPowder",
+   "category": "items",
+   "file": "assets/cards/item/flashPowder.webp",
+   "status": "final",
+   "size": [
+    508,
+    508
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigLightM",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigLightM.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigHeavyM",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigHeavyM.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigLightF",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigLightF.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "tactic-card-sigHeavyF",
+   "category": "tactic-cards",
+   "file": "assets/cards/tactic-sigHeavyF.webp",
+   "status": "final",
+   "size": [
+    520,
+    520
+   ],
+   "artRevision": "v98.1281"
+  },
+  {
+   "id": "portrait-story-torben-neutral",
+   "category": "characters",
+   "file": "assets/portraits/story/torben-neutral.webp",
+   "status": "final",
+   "size": [
+    760,
+    731
+   ],
+   "transparent": true,
+   "subject": "ทอร์เบน",
+   "artRevision": "v98.1281"
   }
  ],
  "studioReviews": {

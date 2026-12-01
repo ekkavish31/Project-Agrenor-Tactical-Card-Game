@@ -83,6 +83,10 @@
      names not listed here live in assets/terrain/diorama/<name>.webp */
   const TEXFILE = { wood: 'terrain/ground/planks', brick: 'terrain/cliff/ruin-wall', slab: 'terrain/ground/slabs', water: 'terrain/ground/water-deep', swampw: 'terrain/ground/swamp',
     mud: 'terrain/ground/mud-wet', soil_dark: 'terrain/ground/soil-dark', grass_worn: 'terrain/ground/grass-worn', lip_earth: 'terrain/cliff/earth-strata', snowd: 'terrain/ground/snow-deep', sandc: 'terrain/ground/sand-coarse', cliff_snow: 'terrain/cliff/snow-rock', cliff_sand: 'terrain/cliff/sandstone', cliff_swamp: 'terrain/cliff/swamp-roots',
+    /* v98.1280 · the other painted cliff faces and the ground decals (they were in the repo but unused) */
+    cl_basalt: 'terrain/cliff/basalt-columns', cl_cave: 'terrain/cliff/cave-wet', cl_crystal: 'terrain/cliff/crystal-vein', cl_granite: 'terrain/cliff/granite', cl_granmoss: 'terrain/cliff/granite-moss', cl_ice: 'terrain/cliff/ice-wall',
+    cl_ivy: 'terrain/cliff/ivy', cl_lime: 'terrain/cliff/limestone', cl_mesa: 'terrain/cliff/mesa', cl_moss: 'terrain/cliff/moss-heavy', cl_rubble: 'terrain/cliff/rubble-face',
+    dc_cracks: 'terrain/decal/cracks', dc_flowers: 'terrain/decal/flowers', dc_leaves: 'terrain/decal/leaves', dc_moss: 'terrain/decal/moss-patch', dc_mushrooms: 'terrain/decal/mushrooms', dc_pebbles: 'terrain/decal/pebbles', dc_rubble: 'terrain/decal/rubble',
     lip_grass: 'terrain/lip/lip-grass', lip_moss: 'terrain/lip/lip-moss', lip_snow: 'terrain/lip/lip-snow', lip_sand: 'terrain/lip/lip-sand',
     bg_forest: 'scenes/area-forest', bg_coast: 'scenes/area-coast', bg_frost: 'scenes/area-frost', bg_mine: 'scenes/area-mine', bg_quarry: 'scenes/area-quarry', bg_ruins: 'scenes/area-ruins', bg_swamp: 'scenes/area-swamp' };
   const SRC = document.currentScript?.src || '', IMG = {}, CORE = ['grass', 'drygrass', 'dirt', 'cobble', 'snow', 'sand', 'cliff', 'earth'], WANT = CORE.concat(Object.keys(TEXFILE).filter(n => !n.startsWith('bg_')));
@@ -102,6 +106,10 @@
   };
   PAINTED.grass.hang = PAINTED.forest.hang = PAINTED.hills.hang = 'lip_grass'; PAINTED.swamp.hang = 'lip_moss'; PAINTED.swamp.cliff = 'cliff_swamp';
   delete PAINTED.swamp.wash.cliff;
+  /* v98.1280 · CLIFF VARIETY: each map takes a main rock face from its biome's list (seeded) and a second one in patches (3×3 cells); DECALS: flowers, leaves, mushrooms, moss, pebbles, cracks, rubble scattered on flat cells */
+  const CLIFFS = { grass: ['cl_granmoss', 'cl_granite', 'cl_ivy', 'cliff'], forest: ['cl_moss', 'cl_granmoss', 'cl_ivy'], hills: ['cl_mesa', 'cl_lime', 'cl_rubble', 'cl_granite'], swamp: ['cliff_swamp', 'cl_moss', 'cl_cave'], snow: ['cliff_snow', 'cl_ice', 'cl_granite'], sand: ['cliff_sand', 'cl_mesa', 'cl_lime'], mine: ['cl_cave', 'cl_crystal', 'cl_basalt', 'cl_rubble'] };
+  const DECALS = { grass: ['dc_flowers', 'dc_pebbles', 'dc_leaves', 'dc_moss', 'dc_flowers'], forest: ['dc_leaves', 'dc_mushrooms', 'dc_moss', 'dc_leaves'], hills: ['dc_pebbles', 'dc_cracks', 'dc_rubble'], swamp: ['dc_moss', 'dc_mushrooms', 'dc_leaves'], snow: ['dc_pebbles', 'dc_cracks'], sand: ['dc_cracks', 'dc_pebbles', 'dc_rubble'], mine: ['dc_rubble', 'dc_pebbles', 'dc_cracks'], ruin: ['dc_cracks', 'dc_rubble', 'dc_moss'], town: ['dc_cracks', 'dc_moss'] };
+  const DECAL_PATH = ['dc_pebbles', 'dc_cracks'], hashi = (a, b, c) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2246822519); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296 };
   /* material slots (cobble, wood, brick, slab) share one painted file each across biomes */
   const MAT_SLOT = { 1: { top: 'cobble', wall: 'brick' }, 2: { top: 'wood', wall: 'wood' }, 3: { top: 'slab', wall: 'brick' }, 4: { top: 'slab', wall: 'brick' } };
 
@@ -146,6 +154,11 @@
     const slot = (name, proc, seed) => loaded(IMG[name]) ? IMG[name] : tex(proc[0], proc[1], seed);
     const img = k => slot(PT[k], mat[k], k.length * 97), wash = k => (loaded(IMG[PT[k]]) && PT.wash?.[k]) || null;
     const r = rng(1234), ctx = { o, mat, hang: loaded(IMG[PT.hang]) ? IMG[PT.hang] : null, img, wash, top: img('top'), path: img('path'), lip: img('lip'), cliff: img('cliff'), vary: Array.from({ length: m.w * m.h }, () => r()), tiles: new Map(), pools: o.pools || (() => false) };
+    { const own = o.poi === 'ruin' || o.poi === 'patch' || o.poi === 'town', list = (CLIFFS[o.poi === 'mine' ? 'mine' : o.biome] || CLIFFS.grass).filter(n => loaded(IMG[n])), sd = (o.seed | 0) || (m.w * 31 + m.h * 7);
+      if (!own && list.length) { const a = Math.floor(hashi(sd, 1, 2) * list.length), b = (a + 1 + Math.floor(hashi(sd, 3, 4) * (list.length - 1))) % list.length; ctx.cliffMain = IMG[list[a]]; ctx.cliffAlt = list.length > 1 ? IMG[list[b]] : null; ctx.cliff = ctx.cliffMain }
+      ctx.cliffAt = (u, v) => ctx.cliffAlt && hashi(sd, Math.floor(u / 3), Math.floor(v / 3)) < .3 ? ctx.cliffAlt : ctx.cliff;
+      const dk = o.poi === 'patch' ? null : DECALS[o.poi && DECALS[o.poi] ? o.poi : o.biome] || DECALS.grass;
+      ctx.decals = dk ? dk.filter(n => loaded(IMG[n])).map(n => IMG[n]) : []; ctx.decalPath = DECAL_PATH.filter(n => loaded(IMG[n])).map(n => IMG[n]); ctx.decalSeed = sd; ctx.decalRate = o.poi === 'town' ? .05 : .13 }
     ctx.matTop = { 1: slot('cobble', mat.cobble, 11), 2: slot('wood', mat.wood, 12), 3: slot('slab', mat.slab, 13), 4: slot('slab', mat.slab, 13) };
     ctx.matWall = { 1: slot('brick', mat.brick, 14), 2: slot('wood', mat.wood, 12), 3: slot('brick', mat.brick, 14), 4: slot('brick', mat.brick, 14) };
     return ctx;
@@ -162,7 +175,7 @@
       if (za <= na && zb <= nb) continue;
       const pa = du ? [u + 1, v] : [u, v + 1], pb = [u + 1, v + 1], la = Math.min(za, na), lb = Math.min(zb, nb), drop = Math.max(za - na, zb - nb);
       const pts = [P(m, pa[0], pa[1], za), P(m, pb[0], pb[1], zb), P(m, pb[0], pb[1], lb), P(m, pa[0], pa[1], la)];
-      const cliff = edge || drop > ST, dir = du ? -1 : 1, built = mt && !water, wimg = built ? C.matWall[mt] : cliff ? C.cliff : C.lip;
+      const cliff = edge || drop > ST, dir = du ? -1 : 1, built = mt && !water, wimg = built ? C.matWall[mt] : cliff ? (C.cliffAt ? C.cliffAt(u, v) : C.cliff) : C.lip;
       poly(g, pts); g.fillStyle = wallPattern(g, wimg, dir); g.fill(); const wsh = built ? null : C.wash(cliff ? 'cliff' : 'lip'); if (wsh) { g.fillStyle = wsh; g.fill() }
       /* light: left faces lit, right faces in shade; darker toward the foot (and fading into the dark under the island) */
       const top = Math.min(pts[0].y, pts[1].y), bot = Math.max(pts[2].y, pts[3].y), gr = g.createLinearGradient(0, top, 0, bot), side = du ? .38 : .1;
@@ -196,6 +209,15 @@
     const isPath = m.flat && m.flat[i] && !mt, timg = mt ? C.matTop[mt] : isPath ? C.path : C.top;
     { const pat = groundPattern(g, timg, avg); poly(g, t4); g.fillStyle = pat; g.fill(); g.strokeStyle = pat; g.lineWidth = .9; g.lineJoin = 'round'; g.stroke() }   /* the same picture on the outline too: no hairline gaps between neighbouring cells */
     const tw = mt ? null : C.wash(isPath ? 'path' : 'top'); if (tw) { g.fillStyle = tw; g.fill() }
+    /* v98.1280 · a decal on some flat natural cells (flowers / leaves / mushrooms / moss / pebbles / cracks / rubble by biome), laid on the ground plane */
+    if (!mt && C.decals && c[0] === c[1] && c[1] === c[2] && c[2] === c[3] && !(m.ramp && m.ramp[i])) {
+      const pool = isPath ? C.decalPath : C.decals, r0 = hashi(C.decalSeed, u * 7 + 1, v * 13 + 5);
+      if (pool.length && r0 < (isPath ? C.decalRate * .5 : C.decalRate)) {
+        const im = pool[Math.floor(hashi(C.decalSeed, u + 101, v + 7) * pool.length)], sc = .55 + hashi(C.decalSeed, u, v + 31) * .35, k = sc / (im.naturalWidth || 256);
+        const ou = u + (1 - sc) * hashi(C.decalSeed, u + 3, v), ov = v + (1 - sc) * hashi(C.decalSeed, u, v + 3), q = P(m, ou, ov, avg);
+        g.save(); poly(g, t4); g.clip(); g.transform(HW * k, HH * k, -HW * k, HH * k, q.x, q.y); g.globalAlpha = .92; g.drawImage(im, 0, 0); g.restore();
+      }
+    }
     /* stairs: step edges across the slope (dark riser + lit nose) */
     const rd = m.ramp ? m.ramp[i] : 0;
     const simg = RAMP === 'wood' ? (C.matTop[2] || timg) : timg;

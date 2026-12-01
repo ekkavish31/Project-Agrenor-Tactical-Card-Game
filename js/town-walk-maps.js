@@ -1,4 +1,4 @@
-/* v98.1279 · TODO §48.5 (creator 1 Dec 2026 · Canon L4): walkable towns ONLY for the towns that carry the story — ดีปแคร์น · ด่านหินเหนือ · ลาเคนฮอลด์ (one district) · ธอร์นวอตช์.
+/* v98.1283 · TODO §48.5 (creator 1 Dec 2026 · Canon L4): walkable towns ONLY for the towns that carry the story — ดีปแคร์น · ด่านหินเหนือ · ลาเคนฮอลด์ (one district) · ธอร์นวอตช์.
    Every other town stays a menu.
    • Each map is a sub-map of the 2.5D place engine (village-place.html · kind 'town') with the key m-<town>-square (the same key js/place-catalog.js gives
      "ลานกลางเมือง", so the creator can re-arrange it in the sub-map editor; an edited copy in place-maps-v1 wins over these defaults).

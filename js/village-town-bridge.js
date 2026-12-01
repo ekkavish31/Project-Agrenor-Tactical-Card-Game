@@ -30,7 +30,7 @@ function syncLoading(){
 
 function post(f,data){f.contentWindow?.postMessage({source:'project-a-game',...data},'*')}
 function send(data){if(ready)post(frame,data)}
-let townWalk=null;   /* v98.1279 · TODO §48.5: a walkable world town (js/town-walk-maps.js) opened from the world map's town menu — {town,res,actions} */
+let townWalk=null;   /* v98.1283 · TODO §48.5: a walkable world town (js/town-walk-maps.js) opened from the world map's town menu — {town,res,actions} */
 function stateData(){return{location:s.village.location,name:heroName(),day:s.day,minutes:s.minutes,hp:s.hp,stamina:s.stamina,coins:s.village.coins,message:s.log,exits:Object.entries(window.ADVENTURE_DATA.AREAS).map(([id,a])=>({id,name:a.name,exit:a.exit})),actions:townWalk?townWalk.actions:placeActions().map(a=>({id:a.id,name:a.name,cost:a.cost,effect:a.effect,reason:a.reason||'',with:a.with}))}}
 function modalOpen(){return !!document.querySelector('dialog[open]')}
 function activeHide(){return !!window.TitleScreen?.active||inside||s.mode==='battle'||!!window.Adventure?.state()||!$('tacticsLayer').hidden}
@@ -52,7 +52,7 @@ function sync(){host.hidden=activeHide();back.hidden=!inside||s.mode==='battle'|
  let motion=HeroMotion.snapshot(TACTICS_SPRITES);if(!motionIsOwn(motion)){try{HeroVariant.apply(HeroVariant.get());motion=HeroMotion.snapshot(TACTICS_SPRITES);console.warn('[hero-motion] walk frames of the other look were on the hero table — chosen look re-applied')}catch(e){}}
  const sig=JSON.stringify(motion);if(sig!==lastMotion){lastMotion=sig;send({type:'motion',data:motion});if(marketReady)post(marketFrame,{type:'motion',data:motion})}
 }
-/* v98.1279 · the world map asks: show the town as a walkable sub-map; resolves with the option the player picked at a station, or 'leave' at the exit */
+/* v98.1283 · the world map asks: show the town as a walkable sub-map; resolves with the option the player picked at a station, or 'leave' at the exit */
 function walkTown(town,map,actions){return new Promise(res=>{if(townWalk)townWalk.res('leave');townWalk={town,res,actions:Array.isArray(actions)?actions:[]};lastStamp='';enterPlace('town',map);sync()})}
 function endWalk(v){const w=townWalk;townWalk=null;marketOpen=false;inside=false;lastStamp='';sync();send({type:'focus'});w?.res(v)}
 function openTown(){if(townWalk){endWalk('leave');return}if(busy||s.mode==='battle')return;if(inside||marketOpen){const why=window.Story?.homeLock?.();if(why){villageDialog('ยังออกไปไม่ได้','<p>'+why.replace(/[<>&]/g,'')+'</p>');return}}   /* v98.605 · day-1 evening: no going out until bed */
@@ -82,7 +82,7 @@ window.addEventListener('message',e=>{const m=e.data;if(e.source===frame.content
  }else if(e.source===marketFrame.contentWindow&&m?.source==='project-a-place'){
  if(m.type==='ready'){if(m.place&&m.place!==placeId.replace(/^in:/,''))return;marketReady=true;post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});sync()}
  else if(m.type==='loadprogress'&&typeof m.value==='number'){if(m.place&&m.place!==placeId.replace(/^in:/,''))return;loadVal=Math.max(loadVal,Math.min(1,m.value/100));if(loadingWait)paintLoad()}
- else if(townWalk&&(m.type==='leave'||m.type==='action')){if(m.type==='leave')endWalk('leave');else if(typeof m.id==='string')endWalk(m.id)}   /* v98.1279 · walkable town → back to the world map with the choice */
+ else if(townWalk&&(m.type==='leave'||m.type==='action')){if(m.type==='leave')endWalk('leave');else if(typeof m.id==='string')endWalk(m.id)}   /* v98.1283 · walkable town → back to the world map with the choice */
  else if(m.type==='leave'&&marketOpen&&!busy)openTown();
  else if(m.type==='action'&&marketOpen&&!busy&&s.mode!=='battle'&&(s.village.location===placeAct||placeId.startsWith('in:'))&&typeof m.id==='string')Promise.resolve(runPlaceAction(m.id)).then(()=>{lastStamp='';sync()});
  else if(m.type==='menu')menu(m.id);
