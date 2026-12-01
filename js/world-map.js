@@ -14,7 +14,7 @@
   const cv = document.getElementById('wm'), g = cv.getContext('2d');
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let bord = null, bordSegs = [], bordNames = [];   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
+  let bord = null, bordSegs = [], bordNames = [], hamletList = [];   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
   let W = 0, H = 0, dpr = 1, world = null, S = null, busy = false, modalOpen = false, hover = null;
   const cam = { x: WW / 2, y: WH / 2, z: 1, tx: null, ty: null, tz: null }, token = { x: 0, y: 0, bob: 0, walking: false, face: 1 };
 
@@ -50,21 +50,25 @@
   function healParty(f) { for (const p of S.party) p.hp = Math.min(p.max, f >= 1 ? p.max : p.hp + Math.round(p.max * f)) }
   function fresh(seed) {
     world = G.generate(seed);
-    S = WS.bind({ worldScale: SCx, seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
+    S = WS.bind({ worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
     reveal(); save();
   }
   /* v98.612 · a save made at another hex scale (S.worldScale, 1 when missing) is converted: position, previous hex, trail, cleared fights and the explored hexes (a new hex counts as explored when the
      old hex under it was, and the other way round) */
   function convertSave() {
-    const from = S.worldScale || 1, to = SCx; if (from === to || !window.WorldScale) { S.worldScale = to; return }
-    const cvt = (c, r) => window.WorldScale.convertCell(c, r, from, to), parse = k => String(k).split(',').map(Number), mapKey = k => { const [c, r] = parse(k), [a, b] = cvt(c, r); return K(a, b) };
+    /* v98.1296 · a grid is its scale + the base cell of its corner (the cropped k = 2 world starts at origin [0, 8]) — saves before had no origin ([0, 0]) */
+    const WSc = window.WorldScale, from = { k: S.worldScale || 1, o: S.worldOrigin || [0, 0] }, to = WSc?.geo || { k: SCx, o: [0, 0] };
+    if (!WSc || (from.k === to.k && from.o[0] === to.o[0] && from.o[1] === to.o[1])) { S.worldScale = to.k; S.worldOrigin = to.o; return }
+    const cvt = (c, r) => WSc.convertCell(c, r, from, to), parse = k => String(k).split(',').map(Number), mapKey = k => { const [c, r] = parse(k), [a, b] = cvt(c, r); return K(a, b) };
     const pos = p => { if (!p) return p; const [c, r] = cvt(p.c, p.r); return { c, r } };
     S.pos = pos(S.pos); S.prev = pos(S.prev); S.trail = (S.trail || []).map(mapKey);
+    /* a position that falls in the sea or on a peak of the new map (or outside its crop) moves to the nearest hex you can stand on */
+    { const t0 = tile(S.pos.c, S.pos.r); if (!t0 || G.stepCost(t0) === Infinity) { let best = null, bd = 1e9; for (const t of Object.values(world.tiles)) { if (G.stepCost(t) === Infinity) continue; const d = G.dist(t, S.pos); if (d < bd) { bd = d; best = t } } if (best) S.pos = { c: best.c, r: best.r }; S.prev = null } }
     const cl = {}; for (const k in S.cleared || {}) cl[mapKey(k)] = S.cleared[k]; S.cleared = cl;
     const nk = {};
-    if (to > from) { for (let r = 0; r < G.ROWS; r++) for (let c = 0; c < G.COLS; c++) { const [oc, or] = window.WorldScale.convertCell(c, r, to, from); if (S.known[K(oc, or)]) nk[K(c, r)] = 1 } }
+    if (to.k > from.k) { for (let r = 0; r < G.ROWS; r++) for (let c = 0; c < G.COLS; c++) { const [oc, or] = WSc.convertCell(c, r, to, from); if (S.known[K(oc, or)]) nk[K(c, r)] = 1 } }
     else for (const k in S.known || {}) nk[mapKey(k)] = 1;
-    S.known = nk; S.worldScale = to; save();
+    S.known = nk; S.worldScale = to.k; S.worldOrigin = to.o; save();
   }
   function load() {
     if (Q.get('new') === '1') { fresh(+Q.get('seed') || undefined); history.replaceState(null, '', location.pathname); return }
@@ -114,7 +118,13 @@
   function wtile(t, n, p, flip) { TILELIST.push({ n, x: p.x, y: p.y, flip }); return false }
   /* v98.1295 · Canon §M: realm tint + dashed borders + realm names (data from paint()) · widths in screen pixels */
   function drawBorders() {
-    if (bord) g.drawImage(bord, 0, 0, WW, WH); if (!bordSegs.length) return;
+    if (bord) g.drawImage(bord, 0, 0, WW, WH);
+    /* v98.1296 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
+    if (hamletList.length && cam.z > .28) { const vx0h = cam.x - W / 2 / cam.z - 30, vx1h = cam.x + W / 2 / cam.z + 30, vy0h = cam.y - H / 2 / cam.z - 30, vy1h = cam.y + H / 2 / cam.z + 30; g.save(); g.globalAlpha = Math.min(1, (cam.z - .28) / .12);
+      for (const hm of hamletList) { const p = center(hm.c, hm.r); if (p.x < vx0h || p.x > vx1h || p.y < vy0h || p.y > vy1h) continue; const sz = 9 * hm.s * (hm.big ? 1.35 : 1);
+        house(g, p.x - sz * .4, p.y + 2, sz, '#a8462f'); if (hm.big) house(g, p.x + sz * .45, p.y + 5, sz * .85, '#b4523a') }
+      g.restore() }
+    if (!bordSegs.length) return;
     const lw = 2.6 / cam.z, vx0 = cam.x - W / 2 / cam.z - 40, vx1 = cam.x + W / 2 / cam.z + 40, vy0 = cam.y - H / 2 / cam.z - 40, vy1 = cam.y + H / 2 / cam.z + 40;
     const vis = bordSegs.filter(q => q[0] > vx0 && q[0] < vx1 && q[1] > vy0 && q[1] < vy1);
     g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(15,10,6,.55)'; g.lineWidth = lw * 2.2; g.beginPath(); for (const q of vis) { g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]) } g.stroke();
@@ -195,8 +205,10 @@
        land edges where the realm changes (no line along coasts). Painted on its own layer (bord) drawn over the tile pictures and under the fog, so a border shows where the map is explored. */
     bord = null; bordSegs = []; bordNames = []; if (world.real && window.StoryMapWorld?.realmAtCell) {
       bord = document.createElement('canvas'); bord.width = terr.width; bord.height = terr.height; const t = bord.getContext('2d'); t.scale(TS, TS);   /* drawn over the tile pictures (frame) */
-      const SW = window.StoryMapWorld, k = window.NORCHORTAL?.scale || 1, land = h => h && h.biome !== 'water', realm = new Map();
-      for (const h of all) if (land(h)) realm.set(h, SW.realmAtCell(h.c, h.r, k));
+      const SW = window.StoryMapWorld, gk = window.WorldScale?.geo || { k: window.NORCHORTAL?.scale || 1, o: [0, 0] }, land = h => h && h.biome !== 'water', realm = new Map();
+      const RMm = window.RealmMap?.realms(world, gk);   /* v98.1296 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
+      for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
+      hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
       t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
       const segs = [];
@@ -903,7 +915,7 @@
     token.walking = false;
     S.prev = { ...S.pos }; S.pos = { c: to.c, r: to.r }; S.steps++; const k = K(to.c, to.r); if (S.trail.at(-1) !== k) S.trail.push(k); if (S.trail.length > 200) S.trail.shift();
     const wasNight = nightness() > .6;
-    passTime(cost + (wasNight ? 1 : 0));                                              // walking in the dark is slower
+    passTime(cost + (wasNight ? 1 / SCx : 0));   /* v98.1296 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
        /* v97.35 · R3 projects */
     /* v95.26 · the heights are cold: walking there tires you faster and eats more */
     if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = t.biome === 'snow' ? 1 : .5;  S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }
@@ -926,9 +938,9 @@
     const night = nightness() > .6, dang = G.danger(world, t);
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
-    const odds = Math.min(.42, (.05 + dang * .24) * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
-    if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(pickFoe(t), dang, { ambush: true }) }
-    if (night && Math.random() < .07) return await nightEvent(t);
+    const odds = Math.min(.42, (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
+    if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(pickFoe(t), dang, { ambush: true }) }
+    if (night && Math.random() < .07 / SCx) return await nightEvent(t);
     chatter('walk', .35);
     return false;
   }

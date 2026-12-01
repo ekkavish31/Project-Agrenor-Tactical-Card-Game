@@ -7,7 +7,7 @@
    ใช้: StoryMapWorld.{W,H,IMG,CLOSE,WPOS,GREY,ZONES,ROADS,LABELS,hex(c,r),inRect(x,y),isLandHex(c,r)} */
 (function (root) {
   'use strict';
-  const NC = root.NORCHORTAL || (typeof require === 'function' ? (() => { try { global.window = global; require('./world-norchorthal.js'); return global.NORCHORTAL } catch (e) { return null } })() : null);
+  const NC = root.NORCHORTAL_BASE || root.NORCHORTAL || (typeof require === 'function' ? (() => { try { global.window = global; require('./world-norchorthal.js'); return global.NORCHORTAL } catch (e) { return null } })() : null);
   const W = 1870, H = 841, IMG = 'docs/lore/maps/world-wide.webp';
   const CLOSE = { src: 'docs/lore/maps/norchorthal-close-hd.webp', x: 651, y: 167, w: 732, h: 512, natW: 1596, natH: 1124 };   /* v98.508 · เย็บจากภาพ 4 มุม NW/NE/SW/SE ที่เจ้าของส่ง (ขยายแล้ว ~1.07×) — ภาพเดิมยังอยู่ที่ norchorthal-close.webp */
   const hex = (c, r) => [Math.round(540 + 4.0 * (c + .5 * (r & 1) + .5) * Math.sqrt(3)), Math.round(44 + 4.0 * (1 + 1.5 * r))];
@@ -59,7 +59,7 @@
      Enclaves first (Salt Haven inside the south), then the rest. Uses only ZONES + hex(): independent of which NORCHORTAL is loaded. */
   const POLITICAL = ['saltHaven', 'autoNE', 'autoE', 'autoSE', 'aldren', 'frostmere', 'westPlains', 'lakeState', 'riverConf'];
   const inPoly = (x, y, P) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o } return o };
-  function realmAtCell(c, r, k = 1) { const x = 540 + 4 * Math.sqrt(3) * (c + .5 * (r & 1) + .5) / k, y = 48 + 6 * r / k; for (const z of POLITICAL) if (inPoly(x, y, ZONES[z].pts)) return z; return null }
+  function realmAtCell(c, r, k = 1, o = [0, 0]) { const x = 540 + 4 * Math.sqrt(3) * ((c + .5 * (r & 1) + .5) / k + o[0]), y = 48 + 6 * (r / k + o[1]);   /* v98.1296 · o = base cell of the grid's corner (cropped world) */ for (const z of POLITICAL) if (inPoly(x, y, ZONES[z].pts)) return z; return null }
   const REALM_OF_ZONE = z => /^auto/.test(z || '') ? 'autonomous' : z;   /* the three foothill strips are one kind of land (js/settlements.js REALMS.autonomous) */
   const api = { W, H, IMG, CLOSE, hex, isLandHex, MARK, WPOS, GREY, ZONES, ROADS, LABELS, inRect, POLITICAL, realmAtCell, REALM_OF_ZONE };
   root.StoryMapWorld = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
