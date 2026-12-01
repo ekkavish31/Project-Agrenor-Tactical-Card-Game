@@ -1,6 +1,6 @@
 /* v98.1191 · WEAPON ANCHORS — where the hand holds the weapon in an attack picture (windup / strike / guard) of a character, per direction.
    The weapon is drawn UNDER the body (layer 'under': the fingers close over the grip) or over it, at that point and angle — instead of floating in front of the fighter.
-   Edited in Editor › 🗡 จุดจับอาวุธ (weapon-anchor-tab.html) · stored in localStorage 'project-a-weapon-anchors-v1' (pushed like other editor values; see EditorStore.SYNC).
+   Edited in Editor › A.Studio › Animation › ⚔ โจมตี (weapon-anchor-tab.html, embedded) · stored in localStorage 'project-a-weapon-anchors-v1' (pushed like other editor values; see EditorStore.SYNC).
    An anchor = { x, y }  the grip centre, 0–1 of the picture's width / height (the picture as it is on disk, NOT mirrored)
               · a   angle in degrees, clockwise from "blade up" (0 = up · 90 = right · 123 = down-right)
               · h   weapon height as a fraction of the picture size (default = the weapon's own scale)
@@ -9,6 +9,8 @@
    WeaponAnchors.get(char, pose, dir) → anchor | null  ·  set(char, pose, dir, anchor | null)  ·  draw(g, img, def, anchor, size, x0, y0)  ·  defFor(weaponKey, spriteTable) */
 (function (root) {
   'use strict';
+  /* v98.1283 · CATEGORIES: an item with no pose set of its own uses the set of its category — the fir LOG is a hammer, the OLD KNIFE is a knife (their anchors, stowed place and attack profile are the category's; only the picture is the item's) */
+  const CAT = { log: 'hammer', oldKnife: 'knife' }, cat = wk => CAT[wk] || wk;
   const KEY = 'project-a-weapon-anchors-v1', MIR = { SE: 'SW', SW: 'SE', NE: 'NW', NW: 'NE' };
   /* measured by eye on the 384 px frames (assets/tactics/<char>_<se|ne>_<windup|strike>.webp): the grip sits in the lead fist (kier's sword · mil's knife) · bram's hammer: over the shoulder (windup) / between the hands (strike) · luna's staff: the REAR hand, so its tip comes out just past the front fist; the angle follows the arm / the line between the hands. Fine-tune in Editor › 🗡 จุดจับอาวุธ — these are starting values, not final art. Bram / Luna / Mil frames are punching stances, so hammer / staff / knife fit only roughly until they get their own grip poses */
   const DEFAULTS = {'kier':{'windup':{'SE':{x:0.617,y:0.219,a:-24,h:0.53,layer:'over'},'NE':{x:0.638,y:0.185,a:-20,h:0.53,layer:'under'}},'strike':{'SE':{x:0.641,y:0.646,a:123,h:0.53,layer:'over'},'NE':{x:0.701,y:0.583,a:115,h:0.53,layer:'under'}}},'bram':{'windup':{'SE':{x:0.695,y:0.398,a:-30,h:0.62,layer:'over'},'NE':{x:0.711,y:0.378,a:-30,h:0.62,layer:'under'}},'strike':{'SE':{x:0.578,y:0.404,a:135,h:0.62,layer:'over'},'NE':{x:0.555,y:0.349,a:125,h:0.62,layer:'under'}}},'luna':{'windup':{'SE':{x:0.443,y:0.424,a:35,h:0.72,layer:'over'},'NE':{x:0.32,y:0.404,a:40,h:0.72,layer:'under'}},'strike':{'SE':{x:0.37,y:0.456,a:78,h:0.72,layer:'over'},'NE':{x:0.273,y:0.43,a:75,h:0.72,layer:'under'}}},'mil':{'windup':{'SE':{x:0.721,y:0.417,a:60,h:0.34,layer:'over'},'NE':{x:0.669,y:0.388,a:60,h:0.34,layer:'under'}},'strike':{'SE':{x:0.794,y:0.417,a:95,h:0.34,layer:'over'},'NE':{x:0.794,y:0.336,a:85,h:0.34,layer:'under'}}},'hero-male':{'thrust2:1':{'SW':{x:0.547,y:0.51,a:-118,layer:'over'}},'thrust2:2':{'SW':{x:0.43,y:0.51,a:-110,layer:'over'}},'thrust2:3':{'SW':{x:0.365,y:0.534,a:-113,layer:'over'}},'thrust2:4':{'SW':{x:0.346,y:0.536,a:-113,layer:'over'}},'slash:1':{'SW':{x:0.344,y:0.333,a:-60,layer:'over'}},'slash:2':{'SW':{x:0.326,y:0.198,a:-20,layer:'over'}},'slash:3':{'SW':{x:0.271,y:0.492,a:-105,layer:'over'}},'slash:4':{'SW':{x:0.607,y:0.544,a:-150,layer:'over'}},'thrust:1':{'SW':{x:0.312,y:0.448,a:-85,layer:'over'}},'thrust:2':{'SW':{x:0.414,y:0.484,a:-85,layer:'over'}},'thrust:3':{'SW':{x:0.104,y:0.461,a:-92,layer:'over'}},'thrust:4':{'SW':{x:0.18,y:0.492,a:-90,layer:'over'}},'windup':{'SE':{x:0.667,y:0.385,a:30,layer:'over'},'NE':{x:0.646,y:0.357,a:30,layer:'under'}},'strike':{'SE':{x:0.815,y:0.385,a:100,layer:'over'},'NE':{x:0.794,y:0.294,a:100,layer:'under'}}},'hero-female':{'windup':{'SE':{x:0.672,y:0.365,a:30,layer:'over'},'NE':{x:0.646,y:0.378,a:30,layer:'under'}},'strike':{'SE':{x:0.805,y:0.354,a:100,layer:'over'},'NE':{x:0.836,y:0.315,a:100,layer:'under'}}}};
@@ -58,7 +60,7 @@
     if (img.complete !== false) LM.set(img, r); return r;
   }
   function stowDefault(wk, dir, def) {
-    const away = dir === 'NE' || dir === 'NW', side = (dir === 'SE' || dir === 'NE') ? -1 : 1, tipUp = ['spear', 'staff', 'bow'].includes(wk), flat = wk === 'tome', knife = wk === 'knife' || wk === 'oldKnife', h = (def?.scale || .63) * .9;
+    wk = cat(wk); const away = dir === 'NE' || dir === 'NW', side = (dir === 'SE' || dir === 'NE') ? -1 : 1, tipUp = ['spear', 'staff', 'bow'].includes(wk), flat = wk === 'tome', knife = wk === 'knife', h = (def?.scale || .63) * .9;
     if (!away) {   /* facing the camera: the weapon is slung on the BACK — its grip sits behind the torso (hidden by the body, which is drawn on top) and only the part that sticks out past the shoulder shows */
       if (flat) return { rel: 1, x: side * .13, y: .5, a: side * 8, h };
       if (knife) return { rel: 1, x: side * .02, y: .52, a: side * 55, h };
@@ -68,7 +70,7 @@
     return { rel: 1, x: side * (['knife', 'oldKnife', 'tome', 'bow'].includes(wk) ? .27 : .1), y: flat ? .56 : knife ? .43 : tipUp ? .48 : .24, a: flat ? 0 : side * 38 + (tipUp ? 0 : 180) + 0, h };   /* facing away: over the back, as before */
   }
   /* the body-relative anchor (user value → else the default for the weapon class) */
-  function stowRel(char, wk, dir, def) { const u = get(char, 'stow:' + wk, dir); return u ? { ...u, rel: 1 } : stowDefault(wk, dir, def) }
+  function stowRel(char, wk, dir, def) { const u = get(char, 'stow:' + cat(wk), dir) || (cat(wk) !== wk ? get(char, 'stow:' + wk, dir) : null); return u ? { ...u, rel: 1 } : stowDefault(wk, dir, def) }
   /* the anchor in picture coordinates for THIS picture `img` · flipped = the picture is drawn mirrored (its landmarks mirror too) */
   function stow(char, wk, dir, def, img, flipped) {
     const a = stowRel(char, wk, dir, def), lm = landmarks(img), cx = flipped ? 1 - lm.cx : lm.cx, away = dir === 'NE' || dir === 'NW';
@@ -131,5 +133,5 @@
       g.drawImage(e.c, x0, y0, size, size);
     } catch (er) { }
   }
-  root.WeaponAnchors = { coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  root.WeaponAnchors = { cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);
