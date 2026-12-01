@@ -198,7 +198,7 @@
     "rank": "normal"
   },
   "murk": {
-    "name": "สัตว์รอยหมอง",
+    "name": "สัตว์ทมิฬ",
     "art": "enemy-murk",
     "rank": "normal"
   },

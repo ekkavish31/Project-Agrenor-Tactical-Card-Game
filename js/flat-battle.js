@@ -436,7 +436,7 @@
     const opp = opponents(st, u), hitAll = (list, mult, name, fx, extra) => { const hits = []; for (const o of list) { const r = hurt(st, o, u.atk * mult(o) * weakMult(u)); if (extra) extra(o, r); hits.push({ target: o, damage: r.damage, notes: r.notes }) }
       st.log.push(u.name + ' ใช้ ' + name + ' (' + hits.map(h => h.target.name + ' −' + h.damage).join(', ') + ')'); steps.push({ unit: u, type: 'bossSkill', name, fx, hits }); checkOutcome(st); return true };
     /* v98.489 · ก้อนหิว (boss of the Deepcairn mine · docs/lore/MAIN-STORY-CANON.md A4): it only hungers. Three specials in turn, each announced the turn before —
-       กลืนกิน: bites the weakest foe within 3 and feeds on it (heals 60 % of the damage, weakens) · หนวดกวาด: everyone within 3 cells (its reach), poison · เสียงเรียกหิว: a fallen สัตว์รอยหมอง gets up at half health (no fallen one → it devours instead) */
+       กลืนกิน: bites the weakest foe within 3 and feeds on it (heals 60 % of the damage, weakens) · หนวดกวาด: everyone within 3 cells (its reach), poison · เสียงเรียกหิว: a fallen สัตว์ทมิฬ gets up at half health (no fallen one → it devours instead) */
     if (u.kind === 'hunger') {
       const k = (Math.floor(u.bossT / 3) - 1) % 3, fallen = st.units.filter(f => f.side === 'monster' && f.kind === 'murk' && f.hp <= 0 && !st.units.some(o => alive(o) && o.u === f.u && o.v === f.v));
       if (k === 2 && fallen.length) { const f = fallen[0]; f.hp = Math.max(1, Math.round(f.maxHp * .5)); f.shown = f.hp; f.deadAt = 0; f.pose = 'idle'; f.stun = 0; f.revived = (f.revived | 0) + 1;

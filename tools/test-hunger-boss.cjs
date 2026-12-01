@@ -12,8 +12,8 @@ const run = (st, n) => { for (let i = 0; i < n && !st.outcome; i++) { B.endTurn(
 { const st = B.create({ bounds: { u0: 0, v0: 0, u1: 10, v1: 9 }, kindAt: () => 'normal', hero: { u: 5, v: 4, hp: 900, maxHp: 900 }, allies: [{ u: 5, v: 5, key: 'kier', name: 'เคียร์', hp: 400, maxHp: 400, atk: 10, move: 3, range: 1, order: 'hold' }],
     monsters: [{ u: 6, v: 4, name: 'ก้อนหิว', kind: 'hunger', boss: true, hp: 800, maxHp: 800, atk: 14, move: 2, range: 3, el: 'dark', iq: 2 }] }); run(st, 6); const log = st.log.join('\n');
   ok(/หนวดกวาด/.test(log), 'sweep is used on the second special'); const m = /หนวดกวาด \(([^)]*)\)/.exec(log); ok(m && m[1].length > 0, 'sweep hits whoever is within reach: ' + (m && m[1])) }
-// ท่า 3 · เสียงเรียกหิว: สัตว์รอยหมองที่ล้มแล้วลุกขึ้นที่ครึ่งเลือด
-{ const st = mk([{ u: 7, v: 5, name: 'สัตว์รอยหมอง 1', kind: 'murk', hp: 40, maxHp: 40, atk: 9, move: 4, el: 'dark', iq: 1 }]), mu = B.monsters(st).find(m => m.kind === 'murk'); mu.hp = 0;
+// ท่า 3 · เสียงเรียกหิว: สัตว์ทมิฬที่ล้มแล้วลุกขึ้นที่ครึ่งเลือด
+{ const st = mk([{ u: 7, v: 5, name: 'สัตว์ทมิฬ 1', kind: 'murk', hp: 40, maxHp: 40, atk: 9, move: 4, el: 'dark', iq: 1 }]), mu = B.monsters(st).find(m => m.kind === 'murk'); mu.hp = 0;
   run(st, 9); const log = st.log.join('\n'); ok(/เสียงเรียกหิว/.test(log) && mu.hp > 0 && mu.hp <= 20 && mu.revived === 1, 'call of hunger: the fallen murk rises at half health (hp ' + mu.hp + ')') }
 // ไม่มีตัวให้ฟื้น → กลืนกินแทน (ไม่ท่าว่าง)
 { const st = mk(); run(st, 9); const log = st.log.join('\n'); ok(!/เสียงเรียกหิว/.test(log) && (log.match(/กลืนกิน|หนวดกวาด/g) || []).length >= 2, 'no fallen one: it devours/sweeps instead of wasting the turn') }

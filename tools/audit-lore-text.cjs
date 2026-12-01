@@ -22,7 +22,7 @@ const RULES = [
   { id: 'rangers', sev: 'mid', re: /เมียร์ริส|ลอร์ริก|Elu.?Mierwaa|Duum.?Lorien/, why: 'ชื่อ/โปรไฟล์เปิดตาม C7 พร้อมฉาก — ห้ามรั่วผ่านร้าน บันทึก บทย้อนหลัง' },
   { id: 'hunger', sev: 'mid', re: /ก้อนหิว|กากวิญญาณ|ก้อน VQ/, why: 'ก้อนหิว = S3 · กากวิญญาณ = S2' },
   { id: 'ancient', sev: 'mid', re: /Glaelanar|Paelasael|Veshra|Wyridean|Zern-Va|Grat\b/, why: 'ชื่อโบราณห้ามเอ่ยช่วงต้น (GAME-ERA)' },
-  { id: 'vq-word', sev: 'low', re: /\bVQ\b/, why: '"VQ" เป็นศัพท์เอกสาร ในเกมใช้ "รอยหมอง"' },
+  { id: 'vq-word', sev: 'low', re: /\bVQ\b/, why: '"VQ" เป็นศัพท์เอกสาร ในเกมใช้ "รอยทมิฬ"' },
   { id: 'bat-beetle', sev: 'low', re: /leafBeetle[^\n]{0,40}'bat'|F_\('bat'[^\n]{0,80}ด้วง/, why: 'ด้วงกินใบห้ามใช้ค้างคาวแทน (IMG2)' },
   { id: 'bandit-soldier', sev: 'low', re: /F_\('bandit'[^\n]{0,120}(ทหาร(ตาม|บุก|สกัด)|ผู้คุมขบวน)/, why: 'ห้ามติดป้ายโจรให้ทหาร (IMG3)' }
 ];

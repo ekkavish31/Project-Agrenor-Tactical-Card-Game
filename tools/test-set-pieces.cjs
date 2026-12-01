@@ -26,7 +26,7 @@ const A = mkState(), A2 = mkState(); ok(JSON.stringify(A.units.map(u => [u.id, u
 { const st = mkState(), boss = st.units.find(u => u.boss); boss.hp = 100; let steps = st.rules.onHeroTurn(st); ok(st.round === 1 && steps.some(s => s.type === 'say' && s.big), 'round 1: the rules are announced'); ok(boss.hp === 100, 'no feeding on round 1');
   steps = st.rules.onHeroTurn(st); ok(boss.hp === 112 && steps.some(s => s.heal === 12), 'round 2: 3 roots feed +12 (4 each)'); const roots = st.units.filter(u => u.kind === 'hungerRoot'); roots[0].hp = 0; st.rules.onHeroTurn(st); ok(boss.hp === 120, 'with 2 roots: +8');
   roots[1].hp = 0; roots[2].hp = 0; steps = st.rules.onHeroTurn(st); ok(boss.stun === 1 && st.rootsCut && steps.some(s => /ตัดอาหาร/.test(s.text || '')), 'all roots cut → the boss is staggered once'); const hp = boss.hp; st.rules.onHeroTurn(st); ok(boss.hp === hp, 'no feeding after the cut') }
-// คลื่นสัตว์รอยหมอง: รอบ 4, 8, 12 · ประกาศก่อน · เพดาน 3
+// คลื่นสัตว์ทมิฬ: รอบ 4, 8, 12 · ประกาศก่อน · เพดาน 3
 { const st = mkState(); st.units = st.units.filter(u => u.kind !== 'murk'); const murks = () => st.units.filter(u => u.kind === 'murk' && u.hp > 0).length, log = [];
   for (let r = 1; r <= 12; r++) { const steps = st.rules.onHeroTurn(st); log.push([r, murks(), steps.some(s => s.type === 'spawn'), steps.some(s => s.type === 'say' && /อุโมงค์เหนือ/.test(s.text || ''))]) }
   ok(log[2][3] && !log[2][2], 'round 3: the wave is announced first'); ok(log[3][2] && log[3][1] === 2, 'round 4: two murk arrive (one per mouth)'); ok(log.slice(0, 3).every(x => x[1] === 0), 'nothing before round 4');

@@ -15,7 +15,7 @@
   const PLAIN = new Set('pip oren hilda lin guard grev gus tom may marta mira saf mil luna bram kier orla ren nadia sigrid mom'.split(' '));
   const STORY = new Set('corvin helga darren mierris lorrik serrien irene vik'.split(' '));
   const ALIAS = { elder: 'oren' };
-  const NAMES = { elder: 'ผู้ใหญ่บ้านโอเรน', mip: 'Mip', unknown: '???', goat: 'แพะ', murk: 'สัตว์รอยหมอง', mom: 'แม่' };
+  const NAMES = { elder: 'ผู้ใหญ่บ้านโอเรน', mip: 'Mip', unknown: '???', goat: 'แพะ', murk: 'สัตว์ทมิฬ', mom: 'แม่' };
   const ICONS = { goat: '🐐', murk: '🐺', unknown: '❔', boss: '👁' };
   const MOODS = { neutral: 'neutral', happy: 'happy', angry: 'angry', worry: 'worry', sad: 'worry', surprised: 'worry', calm: 'neutral' };
   /* v98.1021 · boss speakers: who = 'b:<kind>' */

@@ -4,7 +4,7 @@
    Everything is drawn from the feet up, facing right when dir is SE/NE (the caller flips for SW/NW like a picture). */
 (function (root) {
   'use strict';
-  const KINDS = { goat: 1, pumpkin: 1, pumpkinBoss: 1, pest: 1, hunger: 1, murk: 1, hungerRoot: 1, alarmHorn: 1, byrexael: 1, soulCore: 1 };   /* v98.488 · hunger = ก้อนหิว (boss of the mine) · murk = สัตว์รอยหมอง */
+  const KINDS = { goat: 1, pumpkin: 1, pumpkinBoss: 1, pest: 1, hunger: 1, murk: 1, hungerRoot: 1, alarmHorn: 1, byrexael: 1, soulCore: 1 };   /* v98.488 · hunger = ก้อนหิว (boss of the mine) · murk = สัตว์ทมิฬ */
   const E = (g, x, y, rx, ry, fill, rot = 0) => { g.beginPath(); g.ellipse(x, y, Math.max(.01, rx), Math.max(.01, ry), rot, 0, Math.PI * 2); g.fillStyle = fill; g.fill() };
   const line = (g, x0, y0, x1, y1, col, w) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.stroke() };
   const shade = (c, k) => { const n = parseInt(c.slice(1), 16), r = Math.min(255, Math.round((n >> 16) * k)), gg = Math.min(255, Math.round(((n >> 8) & 255) * k)), b = Math.min(255, Math.round((n & 255) * k)); return `rgb(${r},${gg},${b})` };
@@ -109,7 +109,7 @@
     if (!dead) { g.strokeStyle = 'rgba(255,220,120,' + (.5 * (1 - ring)) + ')'; g.lineWidth = h * .025; g.beginPath(); g.arc(w * .35, -h * .7, h * .12 + ring * h * .35, -1, 1); g.stroke() }
     g.restore();
   }
-  /* สัตว์รอยหมอง: a lean beast gone dark — smoke curling off it, violet eyes */
+  /* สัตว์ทมิฬ: a lean beast gone dark — smoke curling off it, violet eyes */
   function drawMurk(g, o) {
     const { h, t, walking } = o, w = h * 1.25, bob = Math.sin(t * (walking ? .02 : .005)) * h * .03, st = walking ? Math.sin(t * .02) : 0;
     g.save(); g.translate(0, -bob);

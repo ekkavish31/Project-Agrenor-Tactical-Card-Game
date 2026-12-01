@@ -74,7 +74,7 @@ const MAYA_GOODS={
  mayaKobold:{name:'❖ เสี้ยวผลึกคนขุด',element:'fusion',price:90,text:'เสี้ยวผลึกที่สะท้อนแสงตะเกียงเป็นสีม่วง'},
  mayaSnowKobold:{name:'❖ ตะขอน้ำแข็งเหมือง',element:'ice',price:100,text:'ตะขอเหล็กเคลือบน้ำแข็งที่ไม่ยอมละลาย'},
  mayaHunger:{name:'❖ ผลึกหิวจาง',element:'dark',price:260,text:'เศษของก้อนหิวที่ยังเย็นเฉียบ — ของที่ใครก็อยากได้ แต่ไม่มีใครอยากถือนาน'},
- mayaMurk:{name:'❖ เสี้ยวหมองดำ',element:'dark',price:105,text:'เศษเงามืดจากสัตว์ที่ถูกรอยหมอง ยังเต้นเบา ๆ เหมือนมีชีวิต'},
+ mayaMurk:{name:'❖ เสี้ยวทมิฬ',element:'dark',price:105,text:'เศษเงามืดจากสัตว์ที่ถูกรอยทมิฬ ยังเต้นเบา ๆ เหมือนมีชีวิต'},
  mayaSporeCap:{name:'❖ เกสรสปอร์เรืองแสง',element:'nature',price:75,text:'ผงสปอร์ที่เรืองจาง ๆ ในที่มืด'},
  mayaWebSpinner:{name:'❖ ใยเหนียวสะท้อนแสง',element:'nature',price:80,text:'ใยที่เหนียวจนมีดสั้นตัดไม่ขาด'},
  mayaRockApe:{name:'❖ ก้อนหินกลมเกลี้ยง',element:'earth',price:85,text:'ก้อนหินที่กลมเกินกว่าจะเป็นธรรมชาติ'},

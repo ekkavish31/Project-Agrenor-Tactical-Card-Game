@@ -48,8 +48,8 @@
     pumpkin: { name: 'ฟักทองในไร่', hp: 30, iq: 0, move: 0, atk: 0, scale: .75, fx: 'blunt', img: 'pumpkin', passive: true, loot: true, evoGroup: 'pumpkin', el: 'earth' },
     pumpkinBoss: { name: 'บอสฟักทอง', hp: 70, iq: 1, move: 2, atk: 6, scale: 1.05, fx: 'blunt', img: 'pumpkinBoss', range: 3, el: 'earth' },
     pest: { name: 'ด้วงกินใบ', hp: 9, iq: 0, move: 3, atk: 2, scale: .5, fx: 'knife', img: 'pest', el: 'wind' },
-    /* v98.488 · mine of Deepcairn (docs/lore/MAIN-STORY-CANON.md · §H): murk = สัตว์รอยหมอง (infected beast) · hunger = ก้อนหิว (boss) — drawn by code (js/code-monsters.js) until real pictures exist */
-    murk: { name: 'สัตว์รอยหมอง', hp: 38, iq: 1, move: 4, atk: 9, scale: .95, fx: 'knife', img: 'murk', el: 'dark' },
+    /* v98.488 · mine of Deepcairn (docs/lore/MAIN-STORY-CANON.md · §H): murk = สัตว์ทมิฬ (infected beast) · hunger = ก้อนหิว (boss) — drawn by code (js/code-monsters.js) until real pictures exist */
+    murk: { name: 'สัตว์ทมิฬ', hp: 38, iq: 1, move: 4, atk: 9, scale: .95, fx: 'knife', img: 'murk', el: 'dark' },
     alarmHorn: { name: 'แตรสัญญาณ', hp: 30, iq: 0, move: 0, atk: 0, scale: .85, fx: 'blunt', img: 'alarmHorn', passive: true, el: 'earth' },
     byrexael: { name: 'มังกรดำจ้าววิญญาณ', hp: 170, iq: 2, move: 1, atk: 13, scale: 2.3, fx: 'fire', img: 'byrexael', range: 3, shove: true, el: 'fire' },
     soulCore: { name: 'แก่นตะกอนวิญญาณ', hp: 46, iq: 0, move: 0, atk: 0, scale: .95, fx: 'blunt', img: 'soulCore', passive: true, el: 'dark' },
@@ -57,9 +57,9 @@
     hunger: { name: 'ก้อนหิว', hp: 150, iq: 2, move: 2, atk: 14, scale: 1.7, fx: 'blunt', img: 'hunger', range: 3, shove: true, el: 'dark' },
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
     /* v98.1246 · Nor'Chorthal rework (TODO §47 IMG2/IMG3): TEMPORARY stand-ins until real pictures — artAs = borrow another kind's animation clips, tint = recolour (js/job-look.js tint)
-       soldier = ทหารหลวง (the crossroads fugitive / convoy fights must not call soldiers "bandits") · blightBeetle = ด้วงรอยหมอง (leafBeetle must not be a bat) */
+       soldier = ทหารหลวง (the crossroads fugitive / convoy fights must not call soldiers "bandits") · blightBeetle = ด้วงทมิฬ (leafBeetle must not be a bat) */
     soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'bandit', artAs: 'bandit', tint: { hue: 200, light: .82, sat: .45 }, shove: true, standIn: true, el: 'earth' },
-    blightBeetle: { name: 'ด้วงรอยหมอง', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'pest', artAs: 'pest', tint: { hue: 230, light: .62, sat: 1.4 }, standIn: true, el: 'dark' },
+    blightBeetle: { name: 'ด้วงทมิฬ', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'pest', artAs: 'pest', tint: { hue: 230, light: .62, sat: 1.4 }, standIn: true, el: 'dark' },
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'bog-slime', range: 2, standIn: true, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'bog-hunter', range: 3, standIn: true, el: 'nature' },
     rockApe: { name: 'ลิงขว้างหิน', hp: 32, iq: 1, move: 3, atk: 8, scale: .95, fx: 'blunt', img: 'kobold-foreman', range: 4, shove: true, standIn: true, el: 'earth' },
