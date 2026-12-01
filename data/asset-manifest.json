@@ -167290,6 +167290,1294 @@
       "view": "SW",
       "pose": "read",
       "frame": 1
+    },
+    {
+      "id": "weapon-kier-slash-sw-1",
+      "file": "assets/tactics/companion-attacks/kier/slash-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash 1",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash-sw-2",
+      "file": "assets/tactics/companion-attacks/kier/slash-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash 2",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash-sw-3",
+      "file": "assets/tactics/companion-attacks/kier/slash-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash 3",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash-sw-4",
+      "file": "assets/tactics/companion-attacks/kier/slash-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash 4",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust-sw-1",
+      "file": "assets/tactics/companion-attacks/kier/thrust-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust 1",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust-sw-2",
+      "file": "assets/tactics/companion-attacks/kier/thrust-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust 2",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust-sw-3",
+      "file": "assets/tactics/companion-attacks/kier/thrust-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust 3",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust-sw-4",
+      "file": "assets/tactics/companion-attacks/kier/thrust-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust 4",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash2-sw-1",
+      "file": "assets/tactics/companion-attacks/kier/slash2-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash2 1",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash2-sw-2",
+      "file": "assets/tactics/companion-attacks/kier/slash2-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash2 2",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash2-sw-3",
+      "file": "assets/tactics/companion-attacks/kier/slash2-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash2 3",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-slash2-sw-4",
+      "file": "assets/tactics/companion-attacks/kier/slash2-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier slash2 4",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust2-sw-1",
+      "file": "assets/tactics/companion-attacks/kier/thrust2-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust2 1",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust2-sw-2",
+      "file": "assets/tactics/companion-attacks/kier/thrust2-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust2 2",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust2-sw-3",
+      "file": "assets/tactics/companion-attacks/kier/thrust2-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust2 3",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-kier-thrust2-sw-4",
+      "file": "assets/tactics/companion-attacks/kier/thrust2-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "kier thrust2 4",
+      "studioOwner": {
+        "id": "kier"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash-sw-1",
+      "file": "assets/tactics/companion-attacks/bram/slash-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash 1",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash-sw-2",
+      "file": "assets/tactics/companion-attacks/bram/slash-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash 2",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash-sw-3",
+      "file": "assets/tactics/companion-attacks/bram/slash-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash 3",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash-sw-4",
+      "file": "assets/tactics/companion-attacks/bram/slash-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash 4",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash2-sw-1",
+      "file": "assets/tactics/companion-attacks/bram/slash2-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash2 1",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash2-sw-2",
+      "file": "assets/tactics/companion-attacks/bram/slash2-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash2 2",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash2-sw-3",
+      "file": "assets/tactics/companion-attacks/bram/slash2-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash2 3",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-bram-slash2-sw-4",
+      "file": "assets/tactics/companion-attacks/bram/slash2-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "bram slash2 4",
+      "studioOwner": {
+        "id": "bram"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust-sw-1",
+      "file": "assets/tactics/companion-attacks/luna/thrust-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust 1",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust-sw-2",
+      "file": "assets/tactics/companion-attacks/luna/thrust-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust 2",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust-sw-3",
+      "file": "assets/tactics/companion-attacks/luna/thrust-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust 3",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust-sw-4",
+      "file": "assets/tactics/companion-attacks/luna/thrust-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust 4",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust2-sw-1",
+      "file": "assets/tactics/companion-attacks/luna/thrust2-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust2 1",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust2-sw-2",
+      "file": "assets/tactics/companion-attacks/luna/thrust2-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust2 2",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust2-sw-3",
+      "file": "assets/tactics/companion-attacks/luna/thrust2-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust2 3",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-luna-thrust2-sw-4",
+      "file": "assets/tactics/companion-attacks/luna/thrust2-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "luna thrust2 4",
+      "studioOwner": {
+        "id": "luna"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-slash-sw-1",
+      "file": "assets/tactics/companion-attacks/mil/slash-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil slash 1",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-slash-sw-2",
+      "file": "assets/tactics/companion-attacks/mil/slash-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil slash 2",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-slash-sw-3",
+      "file": "assets/tactics/companion-attacks/mil/slash-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil slash 3",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-slash-sw-4",
+      "file": "assets/tactics/companion-attacks/mil/slash-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil slash 4",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-thrust-sw-1",
+      "file": "assets/tactics/companion-attacks/mil/thrust-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil thrust 1",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-thrust-sw-2",
+      "file": "assets/tactics/companion-attacks/mil/thrust-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil thrust 2",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-thrust-sw-3",
+      "file": "assets/tactics/companion-attacks/mil/thrust-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil thrust 3",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-mil-thrust-sw-4",
+      "file": "assets/tactics/companion-attacks/mil/thrust-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "mil thrust 4",
+      "studioOwner": {
+        "id": "mil"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash-sw-1",
+      "file": "assets/characters/hero-female/attack/slash-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash 1",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash-sw-2",
+      "file": "assets/characters/hero-female/attack/slash-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash 2",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash-sw-3",
+      "file": "assets/characters/hero-female/attack/slash-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash 3",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash-sw-4",
+      "file": "assets/characters/hero-female/attack/slash-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash 4",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust-sw-1",
+      "file": "assets/characters/hero-female/attack/thrust-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust 1",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust-sw-2",
+      "file": "assets/characters/hero-female/attack/thrust-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust 2",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust-sw-3",
+      "file": "assets/characters/hero-female/attack/thrust-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust 3",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust-sw-4",
+      "file": "assets/characters/hero-female/attack/thrust-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust 4",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash2-sw-2",
+      "file": "assets/characters/hero-female/attack/slash2-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash2 2",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash2-sw-1",
+      "file": "assets/characters/hero-female/attack/slash2-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash2 1",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash2-sw-3",
+      "file": "assets/characters/hero-female/attack/slash2-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash2 3",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-slash2-sw-4",
+      "file": "assets/characters/hero-female/attack/slash2-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "slash2",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female slash2 4",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust2-sw-1",
+      "file": "assets/characters/hero-female/attack/thrust2-1.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 1,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust2 1",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust2-sw-2",
+      "file": "assets/characters/hero-female/attack/thrust2-2.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 2,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust2 2",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust2-sw-3",
+      "file": "assets/characters/hero-female/attack/thrust2-3.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 3,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust2 3",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
+    },
+    {
+      "id": "weapon-hero-female-thrust2-sw-4",
+      "file": "assets/characters/hero-female/attack/thrust2-4.webp",
+      "category": "allies",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        384,
+        384
+      ],
+      "view": "SW",
+      "pose": "thrust2",
+      "frame": 4,
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "subject": "hero-female thrust2 4",
+      "studioOwner": {
+        "id": "hero-female"
+      },
+      "artRevision": "v98.1313"
     }
   ],
   "studioReviews": {
@@ -178931,6 +180219,286 @@
               }
             ]
           }
+        },
+        "slash": {
+          "SW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-slash-sw-1",
+                "src": "assets/characters/hero-female/attack/slash-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash-sw-2",
+                "src": "assets/characters/hero-female/attack/slash-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-slash-sw-3",
+                "src": "assets/characters/hero-female/attack/slash-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash-sw-4",
+                "src": "assets/characters/hero-female/attack/slash-4.webp",
+                "ms": 180
+              }
+            ]
+          },
+          "NW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-slash-sw-1",
+                "src": "assets/characters/hero-female/attack/slash-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash-sw-2",
+                "src": "assets/characters/hero-female/attack/slash-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-slash-sw-3",
+                "src": "assets/characters/hero-female/attack/slash-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash-sw-4",
+                "src": "assets/characters/hero-female/attack/slash-4.webp",
+                "ms": 180
+              }
+            ]
+          }
+        },
+        "thrust": {
+          "SW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-thrust-sw-1",
+                "src": "assets/characters/hero-female/attack/thrust-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust-sw-2",
+                "src": "assets/characters/hero-female/attack/thrust-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-thrust-sw-3",
+                "src": "assets/characters/hero-female/attack/thrust-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust-sw-4",
+                "src": "assets/characters/hero-female/attack/thrust-4.webp",
+                "ms": 180
+              }
+            ]
+          },
+          "NW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-thrust-sw-1",
+                "src": "assets/characters/hero-female/attack/thrust-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust-sw-2",
+                "src": "assets/characters/hero-female/attack/thrust-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-thrust-sw-3",
+                "src": "assets/characters/hero-female/attack/thrust-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust-sw-4",
+                "src": "assets/characters/hero-female/attack/thrust-4.webp",
+                "ms": 180
+              }
+            ]
+          }
+        },
+        "slash2": {
+          "SW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-slash2-sw-1",
+                "src": "assets/characters/hero-female/attack/slash2-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash2-sw-2",
+                "src": "assets/characters/hero-female/attack/slash2-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-slash2-sw-3",
+                "src": "assets/characters/hero-female/attack/slash2-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash2-sw-4",
+                "src": "assets/characters/hero-female/attack/slash2-4.webp",
+                "ms": 180
+              }
+            ]
+          },
+          "NW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-slash2-sw-1",
+                "src": "assets/characters/hero-female/attack/slash2-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash2-sw-2",
+                "src": "assets/characters/hero-female/attack/slash2-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-slash2-sw-3",
+                "src": "assets/characters/hero-female/attack/slash2-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-slash2-sw-4",
+                "src": "assets/characters/hero-female/attack/slash2-4.webp",
+                "ms": 180
+              }
+            ]
+          }
+        },
+        "thrust2": {
+          "SW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-1",
+                "src": "assets/characters/hero-female/attack/thrust2-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-2",
+                "src": "assets/characters/hero-female/attack/thrust2-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-3",
+                "src": "assets/characters/hero-female/attack/thrust2-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-4",
+                "src": "assets/characters/hero-female/attack/thrust2-4.webp",
+                "ms": 180
+              }
+            ]
+          },
+          "NW": {
+            "version": 1,
+            "canvas": [
+              384,
+              384
+            ],
+            "anchor": [
+              0.5,
+              0.9375
+            ],
+            "loop": false,
+            "frames": [
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-1",
+                "src": "assets/characters/hero-female/attack/thrust2-1.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-2",
+                "src": "assets/characters/hero-female/attack/thrust2-2.webp",
+                "ms": 120
+              },
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-3",
+                "src": "assets/characters/hero-female/attack/thrust2-3.webp",
+                "ms": 90
+              },
+              {
+                "assetId": "weapon-hero-female-thrust2-sw-4",
+                "src": "assets/characters/hero-female/attack/thrust2-4.webp",
+                "ms": 180
+              }
+            ]
+          }
         }
       },
       "studioPoseMirrors": {
@@ -178941,6 +180509,22 @@
         "hit": {},
         "down": {
           "SW": "SE"
+        },
+        "slash": {
+          "SE": "SW",
+          "NE": "NW"
+        },
+        "thrust": {
+          "SE": "SW",
+          "NE": "NW"
+        },
+        "slash2": {
+          "SE": "SW",
+          "NE": "NW"
+        },
+        "thrust2": {
+          "SE": "SW",
+          "NE": "NW"
         }
       },
       "studioPoseHistory": {

@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6758 ไฟล์ (523.2 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6822 ไฟล์ (531.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,14 +17,14 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 36.0 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 2929 | 105.2 MB | `assets/tactics` 2890 · `assets/characters` 34 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2833 | 518 |
+| 🧑‍🎤 ตัวเอก | 2951 | 109.3 MB | `assets/tactics` 2890 · `assets/characters` 56 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2855 | 518 |
 | 👥 ชาวบ้าน / NPC | 547 | 17.4 MB | `assets/village-town` 546 · `assets/generated-village` 1 | 435 | 23 |
 | 🤝 เพื่อนร่วมทีม | 360 | 12.9 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 16 |
 | 👹 มอนสเตอร์ | 571 | 78.2 MB | `assets/enemies` 571 | 532 | 14 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 600 | 32.1 MB | `assets/tactics` 592 · `assets/objects` 7 · `assets/generated-village` 1 | 557 | 33 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 640 | 34.1 MB | `assets/tactics` 632 · `assets/objects` 7 · `assets/generated-village` 1 | 597 | 33 |
 | 🃏 การ์ด | 190 | 43.7 MB | `assets/cards` 188 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 183 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 331 | 16.2 MB | `assets/ui` 148 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 105 | 5 |
-| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 172 | 22.8 MB | `assets/village-town` 157 · `assets/objects` 15 | 38 | 8 |
+| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 174 | 25.1 MB | `assets/village-town` 159 · `assets/objects` 15 | 38 | 8 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 113 | 9.0 MB | `assets/terrain` 77 · `assets/world` 32 · `assets/v03` 4 | 9 | 2 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
@@ -44,7 +44,7 @@
 
 ### 🧑‍🎤 ตัวเอก
 - ท่าตัวเอกที่นำเข้าจากสตูดิโอ — 2890
-- ลุคตัวเอก (ชาย/หญิง) — 34
+- ลุคตัวเอก (ชาย/หญิง) — 56
 - ตัวเอก (เดิม) — 3
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
@@ -71,7 +71,7 @@
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 398
-- ท่าต่อสู้ · อาวุธในมือ — 194
+- ท่าต่อสู้ · อาวุธในมือ — 234
 - วัตถุ · รั้ว · บ้านจาก Workshop — 7
 - ของฟาร์มและไอคอน (atlas) — 1
 
@@ -96,8 +96,8 @@
 - ภาพหมู่บ้านอื่น ๆ — 48
 - ขอบ — 24
 - วัตถุ · รั้ว · บ้านจาก Workshop — 15
+- อาคาร — 13
 - พื้น — 13
-- อาคาร — 11
 
 ### 🏠 ภายในอาคาร
 - เฟอร์นิเจอร์ · ของในห้อง — 185
