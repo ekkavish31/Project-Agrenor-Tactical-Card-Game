@@ -31,4 +31,7 @@ const WM = fs.readFileSync(J('world-map.js'), 'utf8'), HT = fs.readFileSync(path
 ok(/RealmRules\.crossing\(/.test(WM) && /RealmRules\.danger\(rc\)/.test(WM) && /RealmRules\.foe\(rc,/.test(WM) && /realm-rules\.js/.test(HT), 'world map uses the rules');
 ok(/ไม่มีค่าผ่านด่าน/.test(WM) && /'ถอยกลับ'/.test(WM), 'no money → turned back · enemy land → can turn back');
 ok(/nulethSoldier: \{ name: 'ทหารลาดตระเวนนูเลท'/.test(fs.readFileSync(J('town-battle.js'), 'utf8')), 'the Nuleth patrol foe exists in battle (not ทาลชอร์ royal soldiers)');
+/* v98.1318 · สัตว์ทมิฬ: infected forms of existing beasts, more of them near the mine as the story's infection grows */
+{ const TB = fs.readFileSync(J('town-battle.js'), 'utf8'); for (const [k, base] of [['blightWolf', 'wolf'], ['blightBat', 'bat'], ['blightApe', 'rockApe']]) ok(new RegExp(k + ": \\{ name: '[^']*ทมิฬ'[^\\n]*artAs: '" + base + "'[^\\n]*standIn: true[^\\n]*el: 'dark'").test(TB), k + ' is the infected ' + base + ' (dark, stand-in art)');
+  ok(/function infAt\(t\)/.test(WM) && /Math\.floor\(km \/ 150\)/.test(WM) && /blightFoe\(t, /.test(WM), 'world map: infection by distance from Deepcairn picks blight beasts') }
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
