@@ -36,3 +36,21 @@ assert.equal(attacks.pick('female', 'sword', 'guard', 0, profile, 'SW'), null);
 assert.equal(attacks.setFor('bram', 'bow'), null);
 assert.equal(attacks.frameInfo('mil', 'slash2:1', 'SW'), null);
 console.log('weapon attack sets PASS');
+// Kier's current standing slot is the reference for replacement poses and public character art.
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/asset-manifest.json'), 'utf8'));
+const kierIdle = manifest.assets.find(a => a.id === 'tactics-kier-sw-idle');
+assert.equal(kierIdle.file, 'assets/tactics/kier_sw_idle.webp');
+assert.deepEqual(fs.readFileSync(path.join(root, 'assets/allies/kier.webp')), fs.readFileSync(path.join(root, kierIdle.file)));
+assert.equal(fs.existsSync(path.join(root, 'assets/village-town/npc/kier')), false);
+assert.equal(fs.existsSync(path.join(root, 'assets/tactics/companion-attacks/kier.webp')), false);
+const kierFrames = manifest.assets.filter(a => a.file?.startsWith('assets/tactics/companion-attacks/kier/'));
+assert.equal(kierFrames.length, 16);
+for (const frame of kierFrames) {
+  assert.equal(frame.reference, kierIdle.file);
+  assert.equal(frame.artRevision, 'v98.1314');
+}
+for (const clip of Object.values(manifest.studioAllyWalks.kier)) for (const frame of clip.frames) {
+  const src = manifest.assets.find(a => a.id === frame.assetId)?.file || frame.src;
+  assert.ok(fs.existsSync(path.join(root, src)), src);
+}
+console.log('current Kier reference and obsolete-art cleanup PASS');
