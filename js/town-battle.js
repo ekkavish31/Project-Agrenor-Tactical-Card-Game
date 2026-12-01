@@ -893,6 +893,9 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && armed) { armed = null; cv.style.cursor = ''; try { parent.postMessage({ type: 'sandbox-disarm' }, '*') } catch (x) { } } });
     return {
       ready: () => !!(st && TD && FB && st.deck),
+      /* performance probe (TODO §46): fps(ms) → {avg,min,low1,frames,gl} · stress(n) = n wolves each carrying every status (burn poison freeze shock weak silence sleep bind) */
+      fps(ms = 5000) { return new Promise(res => { const d = []; let last = performance.now(), t0 = last; const f = t => { d.push(t - last); last = t; if (t - t0 < ms) requestAnimationFrame(f); else { const s = d.slice(1).sort((a, b) => a - b), avg = s.reduce((a, b) => a + b, 0) / (s.length || 1), worst = s.slice(Math.floor(s.length * .99)); res({ frames: s.length, avg: +(1000 / avg).toFixed(1), min: +(1000 / (s[s.length - 1] || 1)).toFixed(1), low1: +(1000 / ((worst.reduce((a, b) => a + b, 0) / (worst.length || 1)) || 1)).toFixed(1), gl: !!(window.StatusGL && window.StatusGL.ready()) }) } }; requestAnimationFrame(f) }) },
+      stress(n = 12) { let k = 0; for (let i = 0; i < n; i++) { const u = this.spawnMon('wolf', null, null, 50); if (!u) break; k++; u.sts = {}; for (const s of ['burn', 'poison', 'freeze', 'shock', 'weak', 'silence', 'sleep', 'bind']) u.sts[s] = 99 } refresh(); return k },
       /* click-to-place: arm({type:'mon'|'ally', key, mult}) → every click on a free cell spawns there until arm(null) */
       arm(spec) { armed = spec || null; cv.style.cursor = armed ? 'crosshair' : ''; return !!armed },
       get armed() { return armed },
