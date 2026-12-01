@@ -607,7 +607,7 @@
      when the game page hosts it (window.top.Cutscene); a stand-alone world map falls back to the old modal pages. Choices stay modals. */
   const WHO_CS = { mage: 'serrien', third: 'corvin', hero: 'B', sib: 'S' };
   function storyScene(title, pages, ctx) {
-    const shot = window.DialogueBackdrops?.resolve(ctx || {}), lines = pages.map((p, i) => { const w = p.who ? (WHO_CS[p.who] || p.who) : null; const emo = p.face || p.mood || p.emo; return { who: w, text: p.text, ...(emo ? { face: emo } : {}) } });
+    const shot = window.DialogueBackdrops?.resolve(ctx || {}), lines = pages.map((p, i) => { const w = p.who ? (WHO_CS[p.who] || p.who) : null; const emo = p.face || p.mood || p.emo; const fx = {}; for (const k of ['shake', 'flash', 'burst', 'tint', 'fx', 'wait']) if (p[k] != null) fx[k] = p[k]; return { who: w, text: p.text, ...(emo ? { face: emo } : {}), ...fx } });   /* v98.1276 · per-page effects pass through (48.1) */
     return { bg: shot ? shot.src : null, card: title ? { kicker: '', title: String(title).replace(/^[^ก-๛A-Za-z]+/, '') } : null, lines };
   }
   window.__wmStoryScene = storyScene;
