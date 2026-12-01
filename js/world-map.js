@@ -407,6 +407,8 @@
     const hp = world.home; if (isKnown(K(hp.c, hp.r))) drawLandmark(now, hp.c, hp.r, 'village', false);
     for (const tw of world.towns || []) if (isKnown(K(tw.c, tw.r))) drawLandmark(now, tw.c, tw.r, lmName({ id: 'town:' + tw.id }, tw), false);
     for (const d of world.dests || []) if (isKnown(K(d.c, d.r)) || S.done[d.id]) drawLandmark(now, d.c, d.r, lmName(d), !!S.done[d.id]);
+    /* v98.1274 · TODO §48.4: a gold ◆ over the town the main story points at (js/milestone-scenes.js goal) — like the ◆ guide of the prologue */
+    try { const gid = window.MilestoneScenes?.goal(WS.game()), tw = gid && (world.towns || []).find(t => t.id === gid); if (tw && isKnown(K(tw.c, tw.r))) { const p = center(tw.c, tw.r), y = p.y - 52 + Math.sin(now * .004) * 4; g.save(); g.shadowColor = 'rgba(255,210,90,.9)'; g.shadowBlur = 12; g.fillStyle = '#ffd35a'; g.strokeStyle = '#5a3a08'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, y - 10); g.lineTo(p.x + 8, y); g.lineTo(p.x, y + 10); g.lineTo(p.x - 8, y); g.closePath(); g.fill(); g.stroke(); g.restore() } } catch (e) { }
   }
   function drawTrail() {
     if (S.trail.length < 2) return; g.save(); g.setLineDash([2, 7]); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,226,150,.9)'; g.lineWidth = 3;
@@ -711,8 +713,11 @@
     const vs = (() => { try { return C.voices?.(g, S, e) || [] } catch (x) { return [] } })(), backs = i => vs.filter(v => v.pick === i).map(v => v.name);
     const vface = v => v.who === 'sib' ? `<img src="assets/portraits/hero-${window.HeroVariant?.get?.() === 'female' ? 'male' : 'female'}-neutral.webp" alt="" style="width:40px;height:40px;object-fit:cover;object-position:50% 8%;border-radius:8px;border:1px solid #b49a5a;flex:none">` : `<span style="flex:none">${faceBox(v.who, 40, 40)}</span>`;
     const vhtml = vs.length ? `<div style="margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:#00000018">${vs.map(v => `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">${vface(v)}<span><b>${esc(v.name)}</b>: ${esc(v.text)}</span></div>`).join('')}</div>` : '';
+    /* v98.1274 · TODO §48.2: the situation is TOLD first in the prologue's cutscene player (backdrop of this place · title card · the speaker's face), then the choice window shows only the choices */
+    const CSx = topCutscene(); let told = false;
+    if (CSx) { try { CSx.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; const sc = storyScene(e.icon + ' ' + e.title, [{ who: null, text: e.text }], { town: id, event: e.id }); sc.card = { kicker: e.cast || '', title: e.title }; await CSx.play(sc); told = true } catch (x) { told = false } }
     const lab = (c, i) => c.label + (C.hint(g, S, e, i) ? ' · ' + C.hint(g, S, e, i) : '') + (C.why(g, S, e, i) ? ' (' + C.why(g, S, e, i) + ')' : '') + (backs(i).length ? ' · 💬 ' + backs(i).join(', ') : '');
-    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p><p>${esc(e.text)}</p><div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
+    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
       [...e.choices.map((c, i) => ({ label: lab(c, i), value: i, disabled: !!C.why(g, S, e, i) })), { label: 'ยังไม่ตัดสินใจ', value: -1, ghost: true }]);
     if (v == null || v < 0) return;
     const b = C.begin(g, S, e, v, { passTime });
@@ -726,6 +731,7 @@
     log(e.icon + ' ' + e.title + ' — ' + (b.choice || '') + (outcome ? ' (' + ({ win: 'ชนะ', flee: 'หนี' })[outcome] + (outcome === 'win' || outcome === 'flee' ? '' : 'แพ้') + ')' : '')); WS.commit();
     /* v98.536 · the speaker answers with a face that fits how it went: won / safe → happy · lost / fled / failed check → worry · else from the words of the result */
     const rm = outcome === 'win' ? 'happy' : (outcome === 'lose' || outcome === 'flee' || b.checkFailed) ? 'worry' : (e.choices[v]?.mood || window.StoryCast?.mood?.(lines.join(' ')));
+    if (CSx) { try { const sc = storyScene('', [{ who: null, text: '▸ ' + (b.choice || '') }, ...lines.filter(l => !/^✦/.test(l)).map(l => ({ who: null, text: l }))], { town: id, event: e.id }); sc.card = null; await CSx.play(sc); const notes = lines.filter(l => /^✦/.test(l)); for (const n of notes) toast(n); return } catch (x) { } }
     await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(e.who, 84, 96, rm)}<p><b>${esc(b.choice || '')}</b></p>${lines.map(l => `<p>${esc(l)}</p>`).join('')}<div style="clear:both"></div>`);
     });
   }
