@@ -63,6 +63,7 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
 <label>ตัวละคร <select id="sbAlly"></select></label><div class="sb-row"><button id="sbPutAlly">📍 คลิกช่องวางตัว</button><button id="sbAddAlly">🎲 สุ่มช่อง</button></div>
 <label>อาวุธฮีโร่ <select id="sbWeap"></select></label>
 <label>การ์ด <select id="sbCard"></select></label><button id="sbAddCard">＋ ใส่การ์ดในมือ</button>
+<div class="sb-row"><button id="sbFps">📊 วัด FPS 5 วิ</button><button id="sbStress">🔥 ทดสอบหนัก (12 ตัว)</button></div>
 <div class="sb-row"><button id="sbGod">🛡 อมตะ: ปิด</button><button id="sbHeal">💚 เติมเลือด</button><button id="sbKill">☠ ฆ่าศัตรู</button><button id="sbClear">🧹 ล้างศัตรู</button><button id="sbSkip">⏭ ข้ามเทิร์น</button><button id="sbRew">⏪ ย้อนเทิร์น</button><button id="sbReset">🔄 รีเซ็ตฉาก</button></div>
 <div class="muted" id="sbMsg">เสกลงช่องว่างสุ่ม · ไม่เซฟลงเกมจริง</div></details></div>
 <div id="animDrawer"><div class="ad-h"><b id="adTitle">🎞 แก้อนิเมชัน</b><button id="adClose">✕ ปิด</button></div><iframe id="adFrame" title="ตัวแก้อนิเมชัน"></iframe></div>
@@ -339,6 +340,8 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
  $('sbClear').onclick=need(()=>{api.clear();msg('ล้างศัตรูแล้ว')});
  $('sbSkip').onclick=need(()=>msg('ข้ามเทิร์น: '+api.skip()+' (กด ⏪ เพื่อย้อน)'));
  $('sbRew').onclick=need(()=>msg(api.rewind()?'ย้อนกลับจุดก่อนข้ามเทิร์นแล้ว':'ยังไม่มีจุดให้ย้อน'));
+ $('sbFps').onclick=need(async()=>{msg('กำลังวัด 5 วิ… (อย่าสลับแท็บ)');const r=await api.fps(5000);msg('FPS เฉลี่ย '+r.avg+' · ต่ำสุด '+r.min+' · 1% ต่ำ '+r.low1+' · GL '+(r.gl?'ใช้':'ไม่ใช้/ตก')+' ('+r.frames+' เฟรม)')});
+ $('sbStress').onclick=need(()=>msg('วางมอนมีสถานะครบ '+api.stress(12)+' ตัว — กด 📊 วัด FPS ต่อได้'));
  $('sbReset').onclick=()=>load();
  $('sbField').onchange=()=>load();
 })();
