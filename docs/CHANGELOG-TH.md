@@ -9280,3 +9280,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
   - เอกสารต้นฉบับ/ฉบับถอดความ และประวัติ CHANGELOG
   - ชื่อเดิมบันทึกไว้ใน `MAIN-STORY-CANON.md` §N2
 - **เทสต์:** ทุกชุดผ่าน (story-map · story-cast · crossroads · nor-scenarios · endings · milestone · town-walk · world-borders · realm-rules · world-gen · world-scale · kingdom · story-world · place-catalog · e2e-town-walk)
+
+## v98.1311 — 1 ธันวาคม 2026
+
+- เพิ่มภาพปากเหมืองดีปแคร์นและประตูกำแพงด่านเมียร์นูลในแมพเมืองเดินได้ คงจุดเข้าและคำสั่งเดิม
+- อัปเดต `docs/TODO.md` และ `docs/ART-NEEDED-TH.md` ให้ตรงกับภาพที่เชื่อมจริง
