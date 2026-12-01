@@ -58,6 +58,7 @@
     hunger: { name: 'ก้อนหิว', hp: 150, iq: 2, move: 2, atk: 14, scale: 1.7, fx: 'blunt', img: 'hunger', range: 3, shove: true, el: 'dark' },
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
     soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'soldier', shove: true, el: 'earth' },
+    nulethSoldier: { name: 'ทหารลาดตระเวนนูเลท', hp: 34, iq: 2, move: 4, atk: 9, scale: 1, fx: 'sword', img: 'soldier', artAs: 'soldier', tint: { hue: 185, light: .9, sat: .55 }, shove: true, standIn: true, el: 'water' },   /* v98.1317 · the enemy patrols inside Nuleth / at the war line were drawn as ทาลชอร์'s own royal soldiers — a cold-tinted stand-in until it has its own picture */
     blightBeetle: { name: 'ด้วงทมิฬ', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'blightBeetle', el: 'dark' },
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'sporeCap', range: 2, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'webSpinner', range: 3, el: 'nature' },
