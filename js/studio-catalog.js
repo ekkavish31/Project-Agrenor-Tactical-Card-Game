@@ -167,6 +167,46 @@
     "art": "enemy-frost-queen",
     "rank": "boss"
   },
+  "mipDark": {
+    "name": "Mip (ติดรอยทมิฬ)",
+    "art": "enemy-mipDark",
+    "rank": "miniboss"
+  },
+  "soldier": {
+    "name": "ทหารหลวง",
+    "art": "enemy-soldier",
+    "rank": "normal"
+  },
+  "blightBeetle": {
+    "name": "ด้วงทมิฬ",
+    "art": "enemy-blightBeetle",
+    "rank": "normal"
+  },
+  "sporeCap": {
+    "name": "เห็ดพิษเดิน",
+    "art": "enemy-sporeCap",
+    "rank": "normal"
+  },
+  "webSpinner": {
+    "name": "แมงมุมป่า",
+    "art": "enemy-webSpinner",
+    "rank": "normal"
+  },
+  "rockApe": {
+    "name": "ลิงขว้างหิน",
+    "art": "enemy-rockApe",
+    "rank": "normal"
+  },
+  "stoneScorpion": {
+    "name": "แมงป่องหิน",
+    "art": "enemy-stoneScorpion",
+    "rank": "normal"
+  },
+  "snowOwl": {
+    "name": "นกเค้าหิมะ",
+    "art": "enemy-snowOwl",
+    "rank": "normal"
+  },
   "skeleton": {
     "name": "โครงกระดูกทหาร",
     "art": "enemy-skeleton",
