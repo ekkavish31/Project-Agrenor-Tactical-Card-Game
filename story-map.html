@@ -157,7 +157,7 @@ body.split #split{display:block}
  <span><i style="background:#9a8cff"></i>เส้นเรื่อง</span><span><i style="background:#ffb347;border-radius:8px"></i>⑂ จุดตัดสินใจ (แตกกิ่ง)</span><span><i style="background:#3f7f7f"></i>ผลของทางเลือก</span><span><i style="background:#ff7fb0"></i>★ ตอนจบ</span><span><i style="background:#4a86c9"></i>⚙ ระบบเกม</span><span><i style="border:1px dashed #c77dff"></i>🔒 ยังไม่ตัดสิน</span>
  <span><i style="background:#5fbf7a"></i>ทำแล้ว</span><span><i style="background:#e6b84d"></i>ทำบางส่วน</span><span><i style="background:#7f8aa8"></i>ยังไม่ทำ</span><span style="color:#7fd6ff">╌╌ เส้นเชื่อมข้ามเส้น</span>
 </div>
-<script src="js/editor-store.js?v=v98.1292"></script><script src="js/main-story.js"></script><script src="js/story-cast.js?v=v98.1281"></script><script src="js/code-portraits.js"></script><script src="js/crossroads.js"></script><script src="js/realm-proposals.js?v=v98.1307"></script><script src="js/story-map-world.js"></script><script src="js/story-map-geo.js"></script><script src="js/story-map-data.js?v=v98.1276"></script>
+<script src="js/editor-store.js?v=v98.1292"></script><script src="js/main-story.js"></script><script src="js/story-cast.js?v=v98.1281"></script><script src="js/code-portraits.js"></script><script src="js/crossroads.js"></script><script src="js/realm-cells.js?v=v98.1309"></script><script src="js/realm-proposals.js?v=v98.1309"></script><script src="js/story-map-world.js"></script><script src="js/story-map-geo.js"></script><script src="js/story-map-data.js?v=v98.1276"></script>
 <script>
 (function(){
 'use strict';
@@ -351,7 +351,15 @@ function focusPlaces(pl){if(!mapOn)return;if(pl.length===1){focusTown(pl[0]);ret
 /* โซนอาณาจักร: วาดเป็นขอบเรืองแสง + เติมบาง ตัดด้วยแผ่นดินที่อ่านจากสีของภาพ (น้ำ = ฟ้าเข้ม) */
 function drawZones(){const im=$('worldimg'),go=()=>{const W=SW.W,H=SW.H,cv=$('zonecv'),q=cv.getContext('2d'),off=document.createElement('canvas');q.clearRect(0,0,W,H);const ov=new Set(geo.zones.map(z=>z.base).filter(Boolean));off.width=W;off.height=H;const o=off.getContext('2d');o.drawImage(im,0,0,W,H);
   try{const d=o.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const water=a[i+2]>a[i]+25&&a[i+2]>a[i+1];a[i]=a[i+1]=a[i+2]=255;a[i+3]=water?0:255}o.putImageData(d,0,0)}catch(e){off.width=1}
-  for(const [zk,z] of Object.entries(SW.ZONES)){if(ov.has(zk))continue;q.save();q.beginPath();z.pts.forEach((p,i)=>q[i?'lineTo':'moveTo'](p[0],p[1]));q.closePath();q.fillStyle=z.c+(z.hatch?'1c':'30');q.fill();q.lineWidth=3.2;q.strokeStyle=z.c;q.shadowColor=z.c;q.shadowBlur=9;if(z.dashed)q.setLineDash([12,8]);q.stroke();q.restore()}
+  /* v98.1309 · the realms as the game draws them (terrain-following borders · js/realm-cells.js), so the editor and the world map show the same lines */
+  const RC=window.REALM_CELLS,RCz=new Set(RC?RC.zones.filter(z=>!ov.has(z)):[]);
+  if(RC){const S3=Math.sqrt(3),k=RC.k,o=RC.o,px=(c,r)=>[540+4*(S3*(c+.5*(r&1)+.5)/k+S3*o[0]),48+4*(1.5*r/k+1.5*o[1])],rad=4/k*1.08,grid=new Int8Array(RC.cols*RC.rows).fill(-1);
+    for(const [r,c0,n,zi] of RC.runs)for(let c=c0;c<c0+n;c++)grid[r*RC.cols+c]=zi;
+    const hexP=(x,y)=>{q.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);q.lineTo(x+rad*Math.cos(a),y+rad*Math.sin(a))}q.closePath()};
+    for(const [r,c0,n,zi] of RC.runs){const z=SW.ZONES[RC.zones[zi]];if(!RCz.has(RC.zones[zi])||!z)continue;q.fillStyle=z.c+(z.hatch?'22':'38');for(let c=c0;c<c0+n;c++){const [x,y]=px(c,r);hexP(x,y);q.fill()}}
+    const NB=[[[1,0],[0,1],[-1,1]],[[1,0],[1,1],[0,1]]];q.lineWidth=2.4;q.lineCap='round';
+    for(let r=0;r<RC.rows;r++)for(let c=0;c<RC.cols;c++){const a=grid[r*RC.cols+c];for(const [dc,dr] of NB[r&1]){const cc=c+dc,rr=r+dr;if(cc<0||rr>=RC.rows||cc>=RC.cols)continue;const b=grid[rr*RC.cols+cc];if(a===b||(a<0&&b<0))continue;const z=SW.ZONES[RC.zones[a>=0?a:b]];if(!z)continue;const [x1,y1]=px(c,r),[x2,y2]=px(cc,rr),mx=(x1+x2)/2,my=(y1+y2)/2,dx=(y2-y1)*.5,dy=-(x2-x1)*.5,L=Math.hypot(dx,dy)||1,h=rad*.58;q.strokeStyle=z.c;q.beginPath();q.moveTo(mx-dx/L*h,my-dy/L*h);q.lineTo(mx+dx/L*h,my+dy/L*h);q.stroke()}}}
+  for(const [zk,z] of Object.entries(SW.ZONES)){if(ov.has(zk)||RCz.has(zk))continue;q.save();q.beginPath();z.pts.forEach((p,i)=>q[i?'lineTo':'moveTo'](p[0],p[1]));q.closePath();q.fillStyle=z.c+(z.hatch?'1c':'30');q.fill();q.lineWidth=3.2;q.strokeStyle=z.c;q.shadowColor=z.c;q.shadowBlur=9;if(z.dashed)q.setLineDash([12,8]);q.stroke();q.restore()}
   if(off.width>1){q.globalCompositeOperation='destination-in';q.drawImage(off,0,0);q.globalCompositeOperation='source-over'}
   $('zlabels').innerHTML=SW.LABELS.filter(l=>!(l.zone&&ov.has(l.zone))).map(l=>`<div class="zl${l.region?' rg':''}" style="left:${l.p[0]}px;top:${l.p[1]}px;color:${l.c}">${esc(l.t)}</div>`).join('')};
   im.complete&&im.naturalWidth?go():im.addEventListener('load',go)}
