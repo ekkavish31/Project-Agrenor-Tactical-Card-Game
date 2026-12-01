@@ -14,7 +14,7 @@
   const cv = document.getElementById('wm'), g = cv.getContext('2d');
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let bord = null, bordSegs = [], bordNames = [], hamletList = [], placeList = [];   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
+  let bord = null, bordSegs = [], bordNames = [], hamletList = [], placeList = [], realmMap = null, frontierD = new Map(), frontD = new Map();   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
   let W = 0, H = 0, dpr = 1, world = null, S = null, busy = false, modalOpen = false, hover = null;
   const cam = { x: WW / 2, y: WH / 2, z: 1, tx: null, ty: null, tz: null }, token = { x: 0, y: 0, bob: 0, walking: false, face: 1 };
 
@@ -128,6 +128,14 @@
     g.restore();
   }
   const placeName = o => (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[o.realm] || o.realm);
+  /* v98.1308 · step 4 · the rules of the borders (js/realm-rules.js) need: the war stage, and a hex's realm / frontier / town / war-line distances */
+  function warNow() { try { const g0 = WS.game(); if (!window.MainStory || window.MainStory.flag(g0, 'ending')) return 0; return window.MainStory.stage(g0)?.war || 0 } catch (e) { return 0 } }
+  function realmCtx(t) {
+    if (!realmMap || !t) return {}; const k = K(t.c, t.r), z = realmMap.has(k) ? realmMap.get(k) : undefined, km = G.KM || 12;
+    const homes = [...(world.towns || []), world.home, ...placeList.filter(o => o.kind !== 'fort')].filter(o => o && realmMap.get(K(o.c, o.r)) === z);
+    let near = null; for (const o of homes) { const d = G.dist(o, t) * km; if (near == null || d < near) near = d }
+    return { realm: z, frontier: frontierD.has(k) ? frontierD.get(k) * km / 12 : 99, nearTown: near, war: warNow(), front: frontD.has(k) ? frontD.get(k) * km : 999 };
+  }
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH);
     /* v98.1301 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
@@ -225,6 +233,12 @@
       const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
       for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
       hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
+      /* v98.1308 · step 4 (js/realm-rules.js): who holds each hex + how far it is from the frontier and from the Aldren–Frostmere war line */
+      realmMap = new Map(); for (const [h, z] of realm) realmMap.set(K(h.c, h.r), z);
+      { const bfs = seed => { const d = new Map(), q = []; for (const h of seed) { d.set(K(h.c, h.r), 0); q.push(h) } for (let i = 0; i < q.length; i++) { const h = q[i], dd = d.get(K(h.c, h.r)); if (dd >= 40) continue; for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r), k = K(c, r); if (!land(n) || d.has(k)) continue; d.set(k, dd + 1); q.push(n) } } return d };
+        const nb = h => G.neighbors(h.c, h.r).map(([c, r]) => tile(c, r)).filter(land);
+        frontierD = bfs(all.filter(h => land(h) && nb(h).some(n => realm.get(n) !== realm.get(h))));
+        frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
       /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Northgate is already a town */
       placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
       for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing') continue; const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
@@ -927,6 +941,13 @@
   }
   /* one hex: move the token, spend time and food, reveal, then resolve what is there. Returns true to stop an auto-walk. */
   async function step(to) {
+    /* v98.1308 · crossing a border (js/realm-rules.js): a post on the road takes a toll; Frostmere at war asks first */
+    if (window.RealmRules && realmMap) { const t0 = tile(to.c, to.r), a = realmMap.get(K(S.pos.c, S.pos.r)), b = realmMap.has(K(to.c, to.r)) ? realmMap.get(K(to.c, to.r)) : undefined;
+      if (a !== undefined && b !== undefined && a !== b) { const x = RealmRules.crossing(a, b, { road: !!(t0?.road && tile(S.pos.c, S.pos.r)?.road), war: warNow() });
+        if (x) {
+          if (x.ask) { const v = await modal(`<h2>⚔ แดนข้าศึก</h2><p>${esc(x.msg)}</p>${x.toll ? `<p>ด่านบนถนนเก็บ ${x.toll} 💰 จากคนต่างแดน — ทางป่าไม่มีด่าน แต่มีหน่วยลาดตระเวน</p>` : ''}`, [{ label: 'เข้าไป', value: 'go' }, { label: 'ถอยกลับ', value: null, ghost: true }]); if (v !== 'go') return true }
+          if (x.toll) { if ((S.gold || 0) < x.toll) { log('ด่านไม่ให้ผ่าน: ไม่มีค่าผ่าน ' + x.toll + ' 💰'); toast('🏰 ไม่มีค่าผ่านด่าน (' + x.toll + ' 💰) — ลองอ้อมทางป่า'); return true } S.gold -= x.toll; log(x.msg); toast(x.msg); hudSync() }
+          else { log(x.msg); toast(x.msg) } } } }
     const t = tile(to.c, to.r), cost = G.stepCost(t), from = center(S.pos.c, S.pos.r), dst = center(to.c, to.r);
     token.walking = true; token.face = dst.x >= from.x ? 1 : -1;
     try { const b = t.biome, sf = b === 'snow' ? 'snow' : /hills|stone|ash|volcano|highland|ruins/.test(b) ? 'stone' : 'grass'; window.Sfx?.play('step-' + sf, { vol: .9 }) } catch (e) { }   /* v98.298 · a footstep per tile */
@@ -958,8 +979,9 @@
     const night = nightness() > .6, dang = G.danger(world, t);
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
-    const odds = Math.min(.42, (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
-    if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(pickFoe(t), dang, { ambush: true }) }
+    const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Frostmere at war */
+    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
+    if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
     chatter('walk', .35);
     return false;
