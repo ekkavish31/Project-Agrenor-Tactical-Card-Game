@@ -35,6 +35,17 @@ const CONSUMABLES={
  bigStew:{name:'ซุปเนื้อเต็มชาม',element:'earth',rarity:'good',kind:'ฟื้นฟู',use:'ทุกที่',hp:30,stamina:0,price:32,text:'ฟื้น HP 30'},
  sleepDart:{name:'ลูกดอกกล่อมหลับ',element:'water',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:6,range:4,price:22,text:'ยิงไกล 4 ช่อง ความเสียหาย 6 · ทำให้หลับ 60% (ถูกตีแล้วตื่น)'},
  glueFlask:{name:'ขวดกาวเหนียว',element:'nature',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:4,range:3,price:24,text:'สาดใส่ศัตรูในระยะ 3 ช่อง ความเสียหาย 4 · ตรึงเดิน 90%'},
+ hasteDust:{name:'ผงเร่งฝีเท้า',element:'wind',rarity:'common',kind:'เสริมพลัง',use:'ต่อสู้',price:24,text:'ในสนามรบ: เดินได้เพิ่ม 2 ช่องในเทิร์นนี้'},
+ hookRope:{name:'เชือกเกี่ยวเหล็ก',element:'earth',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:4,range:3,price:26,text:'เกี่ยวศัตรูในระยะ 3 ช่อง ความเสียหาย 4 · ลากเข้ามาหา 2 ช่อง'},
+ bangPetard:{name:'ประทัดไล่สัตว์',element:'fire',rarity:'common',kind:'เสริมพลัง',use:'ต่อสู้',price:20,text:'ในสนามรบ: เสียงดังไล่ศัตรูที่ยืนติดตัวถอยไป 1 ช่อง (ชนของข้างหลัง −6)'},
+ thornCloak:{name:'เสื้อคลุมหนาม',element:'earth',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:34,text:'ในสนามรบ: ป้องกัน 10 · ศัตรูที่ตีประชิดโดนหนาม −4 (3 ครั้ง)'},
+ emberOil:{name:'น้ำมันลุกไหม้',element:'fire',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:28,text:'ทาอาวุธ: การ์ดโจมตีใบถัดไปที่โดนเป้า ทำให้ติดไหม้ 70%'},
+ frostSalve:{name:'ขี้ผึ้งเยือกเย็น',element:'ice',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:28,text:'ทาอาวุธ: การ์ดโจมตีใบถัดไปที่โดนเป้า ทำให้แข็ง 40%'},
+ venomOil:{name:'น้ำมันพิษ',element:'nature',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:28,text:'ทาอาวุธ: การ์ดโจมตีใบถัดไปที่โดนเป้า ทำให้ติดพิษ 90%'},
+ focusTea:{name:'ชาตั้งสมาธิ',element:'light',rarity:'common',kind:'เสริมพลัง',use:'ต่อสู้',price:22,text:'ในสนามรบ: การ์ดธาตุ/เวทใบถัดไปแรงขึ้น ×1.3'},
+ wardTag:{name:'ป้ายเครื่องรางม่านกัน',element:'light',rarity:'rare',kind:'เสริมพลัง',use:'ต่อสู้',price:38,text:'ในสนามรบ: หลบการโจมตีครั้งถัดไป ทั้งตัวเองและเพื่อนที่ยืนติดตัว'},
+ trapSpike:{name:'กับดักหนามพื้น',element:'earth',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:2,range:3,price:30,text:'วางใต้ศัตรูในระยะ 3 ช่อง: ตอนมันเริ่มเทิร์นบนช่องนั้น −12 และติดเถาวัลย์ (อยู่ 3 รอบ)'},
+ flareStone:{name:'หินส่องแสงวาบ',element:'light',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:26,text:'ในสนามรบ: ศัตรูในรัศมี 2 ช่องรอบตัวอ่อนแรง (ตีเบาลง 25%)'},
  flashPowder:{name:'ผงแสงวาบ',element:'light',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:6,range:3,price:24,text:'ในระยะ 3 ช่อง ความเสียหาย 6 · ทำให้ศัตรูตาพร่าพลาดเทิร์นถัดไป'}
 };
 // ---------- goods: sell at the market or hand in for quests ----------
