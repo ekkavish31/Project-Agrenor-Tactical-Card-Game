@@ -62,7 +62,7 @@
   const CRIT = { hero: .15, ally: .12, monster: .08, mult: 1.5 };
   const CRYSTALS = 2, CRYSTAL_STAMINA = 15, HAND = { movement: 4, combat: 6 };
   /* v95.00 · the hero's growth in card battles: weapon cards add h.power (level, weapon, strength), element cards add h.spell (knowledge) */
-  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge', 'markBrand', 'markBurst', 'toxicSpread', 'thornBind', 'emberTrail', 'frostPath', 'stonePillar']);
+  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge', 'markBrand', 'markBurst', 'toxicSpread', 'thornBind', 'emberTrail', 'frostPath', 'stonePillar', 'runeBolt', 'stoneSpike', 'galeLance', 'holyRay', 'chillWave', 'blinkBolt', 'windStep', 'emberDash']);
   const cardBonus = (h, id) => Math.max(0, SPELL_CARDS.has(id) ? h.spell || 0 : h.power || 0) + (h.meleePlus && CARD[id] && CARD[id].range === 1 && !CARD[id].self ? h.meleePlus : 0);
   const jobMult = (h, id) => SPELL_CARDS.has(id) ? h.spellMult || 1 : 1;   /* v97.18: mage */
   const crystals = st => Math.max(0, (st.crystalMax || CRYSTALS) - (st.spent || 0));
@@ -148,7 +148,17 @@
     calmMind: { self: true, guard: 6, focus: 1.4, st: 6, fx: 'arcane' }, passBaton: { self: true, baton: 1, st: 8, fx: 'heal' },
     /* v98.1322 · E5: tile (fire / ice on the target's cell + tileR around it, 2 rounds) · pillar (a stone pillar on the free cell behind the target, 2 rounds — push it into the pillar next) */
     emberTrail: { range: 3, dmg: 12, st: 16, tile: 'fire', tileR: 0, fx: 'fire' }, frostPath: { range: 3, dmg: 10, st: 16, tile: 'ice', tileR: 1, fx: 'ice' },
-    stonePillar: { range: 3, dmg: 8, st: 14, pillar: 1, fx: 'earth' }
+    stonePillar: { range: 3, dmg: 8, st: 14, pillar: 1, fx: 'earth' },
+    /* v98.1329 · new set (owner: "attack · move · attack+move · spell · spell+move · weapon cards …"): weapon = only usable while holding one of those weapons (element = the weapon's) · momentum (from a move card) adds to the next attack */
+    crossSlash: { range: 1, dmg: 11, st: 16, hits: 2, weapon: ['sword'], fx: 'sword' }, vitalStab: { range: 1, dmg: 14, st: 12, behind: 14, weapon: ['knife', 'rapier'], fx: 'rapier' },
+    spearReach: { range: 2, dmg: 16, st: 16, pierce: 1, weapon: ['spear'], fx: 'spear' }, axeSweep: { range: 1, dmg: 15, st: 18, aoe: 'self', big: 1.1, weapon: ['axe'], fx: 'blunt' },
+    groundPound: { range: 1, dmg: 16, st: 18, aoe: 'splash', slow: 1, weapon: ['hammer'], fx: 'earth' }, pinShot: { range: 5, dmg: 12, st: 14, weapon: ['bow'], fx: 'arrow' },
+    staffSpin: { range: 1, dmg: 10, st: 10, push: 1, guardAfter: 6, weapon: ['staff'], fx: 'blunt' }, runeBolt: { range: 4, dmg: 12, st: 14, mark: 1, weapon: ['tome'], fx: 'arcane' },
+    lunge: { range: 2, dmg: 15, st: 14, leap: 1, pierce: 1, fx: 'spear' }, tumbleCut: { range: 1, dmg: 12, st: 14, retreat: 1, evadeAfter: 1, fx: 'knife' },
+    stoneSpike: { range: 3, dmg: 14, st: 14, slow: 1, fx: 'earth' }, galeLance: { range: 4, dmg: 12, st: 14, pierce: 2, fx: 'wind' },
+    holyRay: { range: 4, dmg: 13, st: 14, drain: 6, fx: 'arcane' }, chillWave: { range: 3, dmg: 9, st: 16, aoe: 'splash', statusAll: 1, fx: 'ice' },
+    blinkBolt: { range: 4, dmg: 12, st: 14, retreat: 2, fx: 'arcane' }, windStep: { range: 3, dmg: 10, st: 14, through: 1, behind: 6, fx: 'wind' },
+    emberDash: { range: 3, dmg: 12, st: 16, leap: 1, fx: 'fire' }
   };
   const hero = st => st.units[0];
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
@@ -194,8 +204,9 @@
   /* ---------- Kaelam elements (v94.02, js/elements.js): the attack's element vs the target's element ---------- */
   const EW = () => root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null);
   const WEAPON_EL = { bow: 'wind', axe: 'earth', tome: 'light', sword: 'fire', hammer: 'earth', staff: 'fusion', unarmed: 'earth', log: 'earth', knife: 'wind', spear: 'wind', rapier: 'water' };
-  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water', slipCut: 'wind', hitRun: 'wind', rushLine: 'earth', vault: 'wind', hookSwap: 'wind', throwOver: 'earth', teamStrike: 'earth', followUp: 'wind', markBrand: 'light', markBurst: 'light', toxicSpread: 'nature', thornBind: 'nature', emberTrail: 'fire', frostPath: 'ice', stonePillar: 'earth' };
+  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water', slipCut: 'wind', hitRun: 'wind', rushLine: 'earth', vault: 'wind', hookSwap: 'wind', throwOver: 'earth', teamStrike: 'earth', followUp: 'wind', markBrand: 'light', markBurst: 'light', toxicSpread: 'nature', thornBind: 'nature', emberTrail: 'fire', frostPath: 'ice', stonePillar: 'earth', lunge: 'wind', tumbleCut: 'wind', stoneSpike: 'earth', galeLance: 'wind', holyRay: 'light', chillWave: 'ice', blinkBolt: 'fusion', windStep: 'wind', emberDash: 'fire' };
   const FX_EL = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', earth: 'earth', holy: 'light', heal: 'light', water: 'water', arcane: 'fusion' };
+  const WEAPON_TH = { sword: 'ดาบ', knife: 'มีด', rapier: 'เรเพียร์', spear: 'หอก', axe: 'ขวาน', hammer: 'ค้อน', staff: 'ไม้เท้า', bow: 'ธนู', tome: 'ตำรา', log: 'ท่อนไม้', unarmed: 'มือเปล่า' };
   const cardEl = (id, h) => CARD_EL[id] || WEAPON_EL[h.weapon] || 'earth';
   function elOf(u) { return u.el || null }
   function elMult(st, el, tgt, notes) { const W = EW(); if (!W || !el) return 1; const m = W.mult(el, elOf(tgt)); if (m !== 1) notes.push(W.note(el, elOf(tgt))); if (W.isSecret(el)) W.reveal(el); return m }
@@ -265,7 +276,7 @@
      burn 🔥 / poison ☠: HP lost at the start of the unit's own turn · sleep 💤: skips its turns, a hit wakes it · silence 🔇: no element
      cards or skills · weak ⬇: hits ×0.75 · freeze and shock reuse the old stun (skip a turn) and slow (−2 move). */
   const STATUS = { burn: { name: 'ไหม้', icon: '🔥', dot: 4, turns: 2 }, poison: { name: 'พิษ', icon: '☠', dot: 3, turns: 3 }, sleep: { name: 'หลับ', icon: '💤', turns: 2 }, silence: { name: 'ใบ้', icon: '🔇', turns: 2 }, weak: { name: 'อ่อนแรง', icon: '⬇', turns: 2 }, freeze: { name: 'แข็ง', icon: '❄' }, shock: { name: 'ชา', icon: '⚡' }, bind: { name: 'ติดเถาวัลย์', icon: '🌿', turns: 1 }, mark: { name: 'ตรา', icon: '✦', turns: 3 }, toxin: { name: 'พิษทวี', icon: '☣', dot: 3, turns: 3 }, seed: { name: 'เมล็ดดูด', icon: '🌱', dot: 4, turns: 2 } };   /* v98.331 · bind: no walking until it ends */
-  const CARD_STATUS = { frostPath: ['freeze', .35], toxicSpread: ['toxin', .85], thornBind: ['bind', 1], flame: ['burn', .5], emberBurst: ['burn', .6], snipe: ['weak', .35], frost: ['freeze', .35], thunder: ['shock', .45], tide: ['weak', .4], quake: ['weak', .3], gust: ['silence', .3], chaosBolt: ['weak', .5], chaosRend: ['silence', .4], sigLightF: ['weak', .75], sigHeavyF: ['shock', .6], shadowDrain: ['weak', .9], sleepMist: ['sleep', .55], lightningArc: ['shock', .4] };
+  const CARD_STATUS = { pinShot: ['bind', .5], chillWave: ['freeze', .25], emberDash: ['burn', .5], frostPath: ['freeze', .35], toxicSpread: ['toxin', .85], thornBind: ['bind', 1], flame: ['burn', .5], emberBurst: ['burn', .6], snipe: ['weak', .35], frost: ['freeze', .35], thunder: ['shock', .45], tide: ['weak', .4], quake: ['weak', .3], gust: ['silence', .3], chaosBolt: ['weak', .5], chaosRend: ['silence', .4], sigLightF: ['weak', .75], sigHeavyF: ['shock', .6], shadowDrain: ['weak', .9], sleepMist: ['sleep', .55], lightningArc: ['shock', .4] };
   /* v98.955 · CARD FORGE (js/card-forge.js): stars / element / mod chip change a card's rule. CARD, CARD_STATUS and CARD_EL are rebuilt from the untouched originals each time a battle is created, so nothing sticks between fights. */
   const CARD_BASE = JSON.parse(JSON.stringify(CARD)), CARD_STATUS_BASE = JSON.parse(JSON.stringify(CARD_STATUS)), CARD_EL_BASE = { ...CARD_EL };
   function applyForge() {
@@ -687,6 +698,7 @@
     if (h.sts?.bind) return { ok: false, reason: '🌿 ติดเถาวัลย์ เดินไม่ได้ (เทิร์นนี้)' };
     const def = TD.MOVE[card.id]; if (h.stamina < def.stamina) return { ok: false, reason: 'แรงไม่พอ (ต้อง ' + def.stamina + ')' };
     spend(st, 'movement', index); st.spent++; h.stamina -= def.stamina; st.mp += def.move;
+    /* v98.1329 · move cards with a side effect */ if (def.climb) h.climb = 1; if (def.guard) h.guard = Math.max(h.guard || 0, def.guard); if (def.restore) h.stamina = Math.min(h.stMax || 100, h.stamina + def.restore); if (def.momentum) h.momentum = def.momentum;
     st.log.push('ไพ่ ' + def.name + ' +' + def.move + ' แต้มเดิน');
     return { ok: true, card: card.id, uid: card.uid, name: def.name, move: def.move };
   }
@@ -760,6 +772,7 @@
     if (st.outcome) return 'จบการต่อสู้แล้ว'; if (st.turn !== 'hero') return 'ไม่ใช่ตาคุณ';
     const TD = deckLib(), c = st.deck.combat.hand[index]; if (!c) return 'ไม่มีไพ่ใบนี้';
     const rule = CARD[c.id]; if (!rule) return TD.COMBAT[c.id].name + ' ยังไม่รองรับในสนามแบน';
+    if (rule.weapon && !rule.weapon.includes(hero(st).weapon)) return 'ต้องถือ' + rule.weapon.map(w => WEAPON_TH[w] || w).join('/') + ' (ตอนนี้ถือ' + (WEAPON_TH[hero(st).weapon] || hero(st).weapon || 'มือเปล่า') + ')';
     if (hero(st).sts?.silence && SPELL_CARDS.has(c.id)) return '🔇 ใบ้ ใช้การ์ดธาตุไม่ได้ (' + hero(st).sts.silence + ' เทิร์น)';
     if (!crystals(st)) return 'คริสตัลหมดแล้วในเทิร์นนี้';
     { const F = st.loan?.force, tg = F && !F.done && !rule.self ? pickTarget(st, rule) : null; if (tg && tg.kind === F.on && c.id !== F.card) return F.why }   /* v98.332 · Hilda's lesson: the first hit on a pumpkin must be the wrong element */
@@ -801,6 +814,7 @@
       if (free(st, to.u, to.v, h) && Math.abs(lv(st, to.u, to.v) - lv(st, t.u, t.v)) <= 1) { out.leap = { from: { u: h.u, v: h.v }, to }; h.u = to.u; h.v = to.v; out.through = true } }
     h.face = faceOf(h, t);
     let bonus = 0, mult = 1; const extra = [];
+    if (h.momentum) { bonus += h.momentum; extra.push('แรงส่ง +' + h.momentum); h.momentum = 0 }
     if (rule.followUp && t._mvT === st.turns) { bonus += rule.followUp; extra.push('ต่อยอด +' + rule.followUp) }
     if (rule.burst && t.marks) { bonus += rule.burst * t.marks; extra.push('ตรา ×' + t.marks) }
     if (h.focus && SPELL_CARDS.has(id)) { mult *= h.focus; extra.push('สมาธิ ×' + h.focus); h.focus = 0 }
@@ -1057,7 +1071,7 @@
     if (r.push) t.push('ผลัก'); if (r.pull || r.vortex) t.push('ดึง'); if (r.bumpDmg || r.bounce || r.pillar) t.push('ชน'); if (r.swap) t.push('สลับ'); if (r.throwBack) t.push('เหวี่ยง');
     if (r.mark) t.push('ตรา'); if (r.burst) t.push('ใช้ตรา'); if (r.followUp) t.push('ต่อยอด'); if (r.team || r.baton || r.ward) t.push('ทีม');
     if (r.leap || r.through || r.retreat) t.push('เคลื่อนที่'); if (r.aoe || r.vortex || r.pierce || r.chain || r.tileR) t.push('วงกว้าง'); if (r.tile || r.pillar) t.push('พื้น');
-    if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
+    if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore) t.push('ฟื้นฟู'); if (r.ambush || r.focus) t.push('เสริมพลัง');
     return t }
   const api = { cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
