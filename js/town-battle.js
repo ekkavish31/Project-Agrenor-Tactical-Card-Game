@@ -73,6 +73,11 @@
     charger: { name: 'หมูป่าพุ่งชน', hp: 38, iq: 1, move: 3, atk: 9, scale: .95, fx: 'blunt', img: 'wolf', artAs: 'wolf', tint: { hue: 22, light: .55, sat: .45 }, standIn: true, el: 'earth' },
     iceStag: { name: 'กวางหิมะเขาน้ำแข็ง', hp: 48, iq: 1, move: 4, atk: 11, scale: 1.02, fx: 'ice', img: 'frost-wolf', artAs: 'frostWolf', tint: { hue: 15, light: 1.08, sat: .7 }, standIn: true, el: 'ice' },
     swampCroc: { name: 'จระเข้บึง', hp: 52, iq: 1, move: 2, atk: 11, scale: 1.05, fx: 'knife', img: 'mud-troll', artAs: 'mudTroll', tint: { hue: 95, light: .6, sat: .5 }, standIn: true, el: 'water' },
+    /* v98.1324 · more proposal §4 monsters (thorns · drain · shell · poison) — tinted stand-in sprites until their own pictures exist */
+    thornHog: { name: 'เม่นหนามเหล็ก', hp: 34, iq: 0, move: 2, atk: 6, scale: .7, fx: 'knife', img: 'wolf', artAs: 'wolf', tint: { hue: 0, light: .55, sat: .3 }, standIn: true, el: 'earth' },
+    leech: { name: 'ปลิงยักษ์', hp: 26, iq: 0, move: 3, atk: 6, scale: .8, fx: 'knife', img: 'slime', artAs: 'slime', tint: { hue: 140, light: .5, sat: .8 }, standIn: true, el: 'water' },
+    sandCrab: { name: 'ปูก้ามยักษ์', hp: 44, iq: 1, move: 2, atk: 10, scale: .9, fx: 'blunt', img: 'stoneScorpion', artAs: 'stoneScorpion', tint: { hue: 330, light: .9, sat: 1.4 }, standIn: true, el: 'water' },
+    sandCentipede: { name: 'ตะขาบทราย', hp: 40, iq: 1, move: 5, atk: 9, scale: .78, fx: 'knife', img: 'blightBeetle', artAs: 'blightBeetle', tint: { hue: 30, light: 1.7, sat: .8 }, standIn: true, el: 'earth' },
     stoneScorpion: { name: 'แมงป่องหิน', hp: 36, iq: 1, move: 3, atk: 10, scale: .85, fx: 'knife', img: 'stoneScorpion', el: 'earth' },
     wisp: { name: 'ไฟพราย', hp: 20, iq: 1, move: 4, atk: 9, scale: .7, fx: 'fire', img: 'wisp', range: 3, fly: true, el: 'fire' },
     snowOwl: { name: 'นกเค้าหิมะ', hp: 26, iq: 1, move: 5, atk: 8, scale: .85, fx: 'wind', img: 'snowOwl', range: 3, fly: true, el: 'ice' },
@@ -1074,6 +1079,7 @@
       if (r.thrown) { shake(10, 320); await slide(m, r.thrown.from, r.thrown.to); fx('fallDust', m); if (r.thrown.fall) floatText(m, 'FALL −' + r.thrown.fall, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
       if (r.retreat) await slide(h, r.retreat.from, r.retreat.to);
       if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
+      if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
       if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { al.pose = 'idle' }, 420) }
       if (kill) { banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(260); h.pose = 'idle';
     }, { z: heavy ? 1.95 : 1.75 });
