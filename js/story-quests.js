@@ -356,6 +356,7 @@ function draw(force){const el=tracker(),st=story();if(!st||st.mode==='off'||root
  if(st.closed&&st.mode!=='offer'){el.hidden=true;badgeSync();return}   /* v98.337 · closed: only the badge on the 'วันนี้' icon remains */
  let html='';el.classList.toggle('stk-done',st.mode==='done');el.classList.toggle('stk-folded',!!st.fold);
  if(st.mode==='offer')html=`<div class="stk-head"><small>บทนำใหม่</small><b>เทศกาลเฟิร์นเวล</b>${stkFold(st.fold)}</div><div class="stk-body"><p class="stk-goal">เล่นบทนำ 3 วันของงานเทศกาล และการเดินทางครั้งแรก</p><p class="stk-hint">เหมาะกับเซฟใหม่ · เซฟเดิมเล่นได้ บางขั้นจะผ่านเองถ้าทำไว้แล้ว</p><div class="stk-acts"><button data-act="start" class="txt primary go" type="button">เล่นบทนำ</button><button data-act="off" class="txt" type="button">ซ่อน</button></div></div>`;
+ else if(st.mode==='done'&&root.MainQuests?.tracker?.(G()))html=mainCard(root.MainQuests.tracker(G()),st);   /* v98.1328 · TODO §48.13: after the prologue the tracker follows the main story (js/main-quests.js) */
  else if(st.mode==='done')html=`<div class="stk-head"><small>เล่นอิสระ</small><b>เบาะแสที่ได้</b>${stkFold(st.fold)}${STK_X}</div><div class="stk-body"><p class="stk-hint">• จานหินโบราณที่มีเส้นแสง<br>• จดหมายของ "G." ถึงเมืองใหญ่<br>• ผลึกม่วงจากเหมืองเก่าที่อุ่นเมื่อแตะ<br>• แผนที่สมบัติเก่าในสมุดผนึก</p><p class="stk-hint">เส้นทางไปเมืองใหญ่ยังไม่เปิด (อยู่ในแผน)</p><div class="stk-acts"><button data-act="off" class="txt" type="button">ซ่อนกล่องนี้</button></div></div>`;
  else{const step=STEPS[st.i];if(!step){el.hidden=true;return}const d=dataOf(step),chap=chapterOf(st.i),acts=(step.acts||[]).filter(a=>!a.hide?.(d));
   const p=step.progress?.(d);const night=late()&&!/^sleep|^rest/.test(step.id)?'<p class="stk-hint stk-night">ดึกแล้ว กลับบ้านนอนแล้วทำต่อพรุ่งนี้ได้</p>':'';
@@ -363,11 +364,19 @@ function draw(force){const el=tracker(),st=story();if(!st||st.mode==='off'||root
   <div class="stk-body"><p class="stk-goal">${esc(step.goal)}</p>${p!=null?`<div class="stk-prog"><i style="width:${Math.round(p*100)}%"></i></div>`:''}${step.hint?`<p class="stk-hint">${esc(step.hint).replace(/◆/g,'<img class="stk-gem" src="assets/ui/quest-marker.webp" alt="◆" draggable="false">')}</p>`:''}${night}
   <div class="stk-acts">${acts.map((a,j)=>{const at=`data-act="${(step.acts||[]).indexOf(a)}"`;return a.icon?stkIcon(a,at):stkTxt(a,at)}).join('')}${stkIcon({icon:'replay',alt:'spellbook',label:'ดูฉากซ้ำ',tip:'ดูฉากล่าสุดอีกครั้ง'},'data-act="replay"')}${(()=>{try{return localStorage.getItem('projectA.dev')==='1'}catch(e){return false}})()?'<button type="button" class="txt" data-act="skipall" title="ข้ามบทนำทั้งหมด">ข้ามบทนำ</button>':''}</div></div>`}
  if(html!==lastHtml||force){el.innerHTML=html;lastHtml=html}el.hidden=false}
+/* v98.1328 · the main quest card: chapter · step · where to go · 📍 walks there on the world map (or opens it from the village) */
+function mainCard(q,st){const p=q.progress!=null?`<div class="stk-prog"><i style="width:${Math.round(q.progress*100)}%"></i></div>`:'';
+ const go=q.town?stkIcon({icon:'guide',alt:'map',label:'นำทาง',tip:'เดินไป'+(q.townName||'เมืองนั้น')+'บนแผนที่โลก',primary:true},'data-act="mq-go"'):'';
+ return `<div class="stk-head"><small>เรื่องหลัก · ${esc(q.chapter)}</small><b>${esc(q.title)}</b>${stkFold(st.fold)}${STK_X}</div><div class="stk-body"><p class="stk-goal">${esc(q.goal)}</p>${p}${q.hint?`<p class="stk-hint">${esc(q.hint).replace(/◆/g,'<img class="stk-gem" src="assets/ui/quest-marker.webp" alt="◆" draggable="false">')}</p>`:''}<div class="stk-acts">${go}</div></div>`}
+async function mainGo(){const q=root.MainQuests?.tracker?.(G());if(!q?.town)return;const VT=root.VillageTown;
+ if(!onWorld()){if(VT?.openWorld){VT.openWorld();toast('ออกเดินทาง · ◆ สีทองอยู่เหนือ'+(q.townName||'เมืองเป้าหมาย'));setTimeout(()=>{try{VT.frame.contentWindow.WorldMap?.goTown(q.town)}catch(e){}},6000)}return}
+ try{if(!VT.frame.contentWindow.WorldMap?.goTown(q.town))toast('ยังไม่รู้ทางไป'+(q.townName||''))}catch(e){}}
 function chapterOf(i){for(let j=i;j>=0;j--)if(STEPS[j].chapter)return STEPS[j].chapter;return ''}
 async function act(a){const st=story();if(!st)return;
  if(a==='start'){st.mode='active';st.i=0;st.data={};doSave();draw(true);return}
  if(a==='off'){if(st.mode==='active')return;st.mode='off';doSave();draw(true);return}   /* v97.16: an active prologue cannot be switched off */
  if(a==='skipall'){const ok=root.GameDialog?await root.GameDialog.confirm('ข้ามบทนำทั้งหมด?\nจะไม่ได้รางวัลและฉากที่เหลือ (เปิดเล่นใหม่ได้จาก Story.reset() ในโหมดนักพัฒนา)'):confirm('ข้ามบทนำทั้งหมด?');if(!ok)return;st.mode='done';doSave();draw(true);return}
+ if(a==='mq-go'){await mainGo();return}
  if(a==='replay'){const sc=lastScene();if(sc)root.Cutscene.play(sceneAt(sc));return}
  const step=cur();const x=step?.acts?.[+a];if(x)await x.run(dataOf(step));draw(true)}
 function lastScene(){const st=story();for(let j=st.i;j>=0;j--){const s1=STEPS[j],o=typeof s1.outro==='function'?s1.outro():s1.outro,n=typeof s1.intro==='function'?s1.intro():s1.intro;if(j<st.i&&o)return o;if(n&&(j<st.i||st.data[s1.id]?.introSeen))return n}return null}
@@ -408,7 +417,7 @@ if(document.readyState!=='loading')setTimeout(boot,0);else document.addEventList
 
 /* v98.337 · the quest window can be closed: the 'วันนี้' icon of the village HUD (js/town-hud.js) shows a number and a ภารกิจ entry that opens it again */
 function badgeSync(){try{const st=story();root.dispatchEvent(new CustomEvent('story-tracker',{detail:trackerInfo()}))}catch{}}
-function trackerInfo(){const st=story(),on=!!st&&st.mode!=='off'&&st.mode!=='offer'&&!!st.closed;return {closed:on,count:on?Math.max(1,st.unseen||0)+(st.mode==='active'?0:0):0,fresh:!!(on&&st.unseen),title:st&&st.mode==='active'?STEPS[st.i]?.title||'':'เบาะแสที่ได้'}}
+function trackerInfo(){const st=story(),on=!!st&&st.mode!=='off'&&st.mode!=='offer'&&!!st.closed;return {closed:on,count:on?Math.max(1,st.unseen||0)+(st.mode==='active'?0:0):0,fresh:!!(on&&st.unseen),title:st&&st.mode==='active'?STEPS[st.i]?.title||'':(root.MainQuests?.tracker?.(G())?.title||'เบาะแสที่ได้')}}
 function openTracker(){const st=story();if(!st)return false;st.closed=false;st.unseen=0;doSave();draw(true);badgeSync();return true}
 /* v98.340 · temporary save: re-open the story fight that was on screen when the game was closed (js/resume.js) */
 async function resumeFight(){const step=cur();if(!step)return false;const d=dataOf(step);if(!(d.fighting||(step.id==='raid'&&!d.won))||document.getElementById('storyBattle'))return false;
