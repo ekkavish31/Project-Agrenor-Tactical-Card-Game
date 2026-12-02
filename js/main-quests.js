@@ -1,4 +1,4 @@
-/* v98.1320 · MAIN QUESTS — the main story after the prologue, played like the prologue (creator 2 Dec 2026: "fewest button presses · the story moves
+/* v98.1322 · MAIN QUESTS — the main story after the prologue, played like the prologue (creator 2 Dec 2026: "fewest button presses · the story moves
    through play · to the standard of the prologue quests" · TODO §48.13).
    Before: the mid/late story moved through town-menu buttons that answered with a text box, and each study needed the SAME button on THREE
    different days (ruin · circuit · faith · trail · front · pit). Now each of those is one quest step you walk to:

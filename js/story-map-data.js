@@ -263,7 +263,7 @@
      POS = ตำแหน่งโดยประมาณ (x%, y% ของภาพ docs/lore/maps/norchorthal-region.webp 662×684) ตามคำอธิบายใน js/world-gen.js / js/settlements.js
      (ทะเลสาบทางตะวันตกเฉียงใต้ของเฟิร์นเวล · เหนือที่เป็นหิน · เชิงช่องเขาตะวันออก · ที่ราบแดงทางใต้) — **ไม่ใช่พิกัดทางการ** เจ้าของแก้เลขเหล่านี้ได้ที่นี่
      ในเกมจริงโลกบนแผนที่สร้างจาก seed ของเซฟ ตำแหน่งต่างจากนี้ได้ */
-  const POS = { fernvale: [49.8, 43.9], lakenhold: [43.0, 50.6], willowshore: [47.4, 53.0], deepcairn: [50.6, 34.4], northgate: [56.2, 38.3], thornwatch: [65.3, 46.5], vinehollow: [45.3, 64.3], brookmere: [34.0, 49.0], haven: [32.3, 56.3], deepmine: [48.3, 31.4], ruinsite: [67.4, 43.6], nirasa: [33.1, 52.5], nolasa: [29.8, 44.2], palasa: [49.5, 51.4], nulasa: [27.1, 37.2] };   /* v98.1320 · the neighbours' capitals (v98.1319 towns) */
+  const POS = { fernvale: [49.8, 43.9], lakenhold: [43.0, 50.6], willowshore: [47.4, 53.0], deepcairn: [50.6, 34.4], northgate: [56.2, 38.3], thornwatch: [65.3, 46.5], vinehollow: [45.3, 64.3], brookmere: [34.0, 49.0], haven: [32.3, 56.3], deepmine: [48.3, 31.4], ruinsite: [67.4, 43.6], nirasa: [33.1, 52.5], nolasa: [29.8, 44.2], palasa: [49.5, 51.4], nulasa: [27.1, 37.2] };   /* v98.1322 · the neighbours' capitals (v98.1319 towns) */
   const PLACE = {
     nirasa: { n: 'นครเนียราซา', ic: '⛵', r: 'เมืองหลวงรัฐเนียร์ทาล · คุมทางน้ำออกทะเล' }, nolasa: { n: 'นครโนลาซา', ic: '🐎', r: 'เมืองหลวงรัฐโนลูท · คาราวาน' },
     palasa: { n: 'นครฟาลาซา', ic: '🌾', r: 'ที่ประชุมสมาพันธ์อูราทาล · ยุ้งข้าว' }, nulasa: { n: 'นครนูลาซา', ic: '🏰', r: 'นครหลวงของนูเลท · ปิดประตูช่วงสงคราม' },
