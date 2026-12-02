@@ -68,6 +68,11 @@
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'sporeCap', range: 2, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'webSpinner', range: 3, el: 'nature' },
     rockApe: { name: 'ลิงขว้างหิน', hp: 32, iq: 1, move: 3, atk: 8, scale: .95, fx: 'blunt', img: 'rockApe', range: 4, shove: true, el: 'earth' },
+    /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4): knock back / drag in on a hit (MON_PUSH in js/flat-battle.js) · no own picture yet = a tinted stand-in sprite */
+    forestBear: { name: 'หมีป่า', hp: 62, iq: 1, move: 2, atk: 12, scale: 1.12, fx: 'blunt', img: 'yeti', artAs: 'yeti', tint: { hue: 342, light: .5, sat: .6 }, standIn: true, el: 'earth' },
+    charger: { name: 'หมูป่าพุ่งชน', hp: 38, iq: 1, move: 3, atk: 9, scale: .95, fx: 'blunt', img: 'wolf', artAs: 'wolf', tint: { hue: 22, light: .55, sat: .45 }, standIn: true, el: 'earth' },
+    iceStag: { name: 'กวางหิมะเขาน้ำแข็ง', hp: 48, iq: 1, move: 4, atk: 11, scale: 1.02, fx: 'ice', img: 'frost-wolf', artAs: 'frostWolf', tint: { hue: 15, light: 1.08, sat: .7 }, standIn: true, el: 'ice' },
+    swampCroc: { name: 'จระเข้บึง', hp: 52, iq: 1, move: 2, atk: 11, scale: 1.05, fx: 'knife', img: 'mud-troll', artAs: 'mudTroll', tint: { hue: 95, light: .6, sat: .5 }, standIn: true, el: 'water' },
     stoneScorpion: { name: 'แมงป่องหิน', hp: 36, iq: 1, move: 3, atk: 10, scale: .85, fx: 'knife', img: 'stoneScorpion', el: 'earth' },
     wisp: { name: 'ไฟพราย', hp: 20, iq: 1, move: 4, atk: 9, scale: .7, fx: 'fire', img: 'wisp', range: 3, fly: true, el: 'fire' },
     snowOwl: { name: 'นกเค้าหิมะ', hp: 26, iq: 1, move: 5, atk: 8, scale: .85, fx: 'wind', img: 'snowOwl', range: 3, fly: true, el: 'ice' },
@@ -1142,6 +1147,7 @@
       t.shown = t.hp; hudSync();
       await wait(full ? Math.max(300, Math.min(900, (ts?.duration || 500) - (ts?.impactMs ?? 160))) : 260);
       if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, a.hp <= 0); t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); fx('sword', a, t, {}); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = a.hp; hudSync(); if (a.hp <= 0) a.deadAt = now() + 300; await wait(420) }
+      if (s.knock && t.hp > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } t.shown = t.hp; hudSync() }   /* v98.1323 */
       if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, true); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); t.shown = t.hp; hudSync() }   /* v94: knocked off a ledge */
       a.pose = 'idle'; if (t.hp > 0) t.pose = 'idle';
     }, full ? { z: 1.7 } : { z: 1.4, bars: false, lead: 170, tail: 90 });

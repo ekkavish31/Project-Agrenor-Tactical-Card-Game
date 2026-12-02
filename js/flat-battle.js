@@ -277,6 +277,7 @@
       if (d && d.el) CARD_EL[id] = d.el; else if (CARD_EL_BASE[id]) CARD_EL[id] = CARD_EL_BASE[id]; else delete CARD_EL[id];
     }
   }
+  const MON_PUSH = { forestBear: 1, charger: 1, iceStag: 2, swampCroc: -1 };   /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) */
   const MON_STATUS = { hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
@@ -425,12 +426,12 @@
     if (u.side === 'monster' && (u.iq | 0) >= 1) return smartAct(st, u, steps);   /* v97.01 · tactics by intelligence */
     let tgt = targets(st, u).find(t => t.id === st.target && u.side === 'hero') || targets(st, u)[0], field = null;
     /* companion orders: guard = hold the ground (+6 guard, hit only what is already in range) · follow = stay by the hero */
-    if (u.side === 'hero' && u.order === 'guard') { u.guard = Math.max(u.guard || 0, 6); steps.push({ unit: u, type: 'hold' }); if (tgt) { const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall }) } return steps }
+    if (u.side === 'hero' && u.order === 'guard') { u.guard = Math.max(u.guard || 0, 6); steps.push({ unit: u, type: 'hold' }); if (tgt) { const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) } return steps }
     if (u.side === 'hero' && u.order === 'follow' && !tgt) {
       const h = hero(st), r = reach(st, u, u.move); let bestE = null, bestS = 1e9;
       for (const e of r.values()) { const near = opponents(st, u).filter(o => dist(o, e) <= u.range && dist(o, h) <= 3); const sc = near.length ? -100 + dist(e, h) : Math.abs(dist(e, h) - 1) * 10 + e.cost * .1; if (sc < bestS) { bestS = sc; bestE = e } }
       if (bestE && (bestE.u !== u.u || bestE.v !== u.v)) { const path = pathTo(r, bestE), pv = path[path.length - 2] || u; u.face = faceOf(pv, bestE); u.u = bestE.u; u.v = bestE.v; steps.push({ unit: u, type: 'move', path }) }
-      tgt = targets(st, u).find(o => dist(o, h) <= 3); if (tgt) { const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall }) }
+      tgt = targets(st, u).find(o => dist(o, h) <= 3); if (tgt) { const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
       return steps;
     }
     /* v98.494 · defend scenes with a leash: a companion on "charge" holds the camp (within `leash` cells of the guarded cell) instead of chasing foes out into the dark */
@@ -438,7 +439,7 @@
       const g = st.obj.cells[0], L = st.obj.leash, r = reach(st, u, u.move), nearO = opp.slice().sort((a, b) => dist(a, g) - dist(b, g))[0]; let bestE = null, bestS = 1e9;
       for (const e of r.values()) { if (dist(e, g) > L) continue; const hit = opp.some(o => dist(o, e) <= u.range && dist(o, g) <= L + 1); const sc = hit ? -100 + dist(e, g) * .4 + e.cost * .1 : (nearO ? dist(e, nearO) : Math.max(0, dist(e, g) - 2)) * 10 + e.cost * .1; if (sc < bestS) { bestS = sc; bestE = e } }
       if (bestE && (bestE.u !== u.u || bestE.v !== u.v)) { const path = pathTo(r, bestE), pv = path[path.length - 2] || u; u.face = faceOf(pv, bestE); u.u = bestE.u; u.v = bestE.v; steps.push({ unit: u, type: 'move', path }) }
-      tgt = targets(st, u).find(o => dist(o, g) <= L + 1); if (tgt) { st.cur = u; const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall }) }
+      tgt = targets(st, u).find(o => dist(o, g) <= L + 1); if (tgt) { st.cur = u; const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
       return steps;
     }
     if (!tgt) {
@@ -450,7 +451,7 @@
       if (bestE && (bestE.u !== u.u || bestE.v !== u.v)) { const path = pathTo(r, bestE), pv = path[path.length - 2] || u; u.face = faceOf(pv, bestE); u.u = bestE.u; u.v = bestE.v; st.log.push(u.name + ' เดิน'); steps.push({ unit: u, type: 'move', path }) }
       tgt = targets(st, u)[0];
     }
-    if (tgt) { st.cur = u; const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall }) }
+    if (tgt) { st.cur = u; const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
     return steps;
   }
   /* ---------- v97.20 · boss mechanics (B1): FFT-style tells and specials ----------
@@ -533,7 +534,7 @@
       for (const f of guardWeak) { const thr = opp.slice().sort((a, b) => dist(a, f) - dist(b, f))[0]; if (thr && dist(e, thr) + dist(e, f) <= dist(f, thr) + 1 && dist(e, thr) < dist(f, thr)) sc += 25 }   // stand between the weak friend and its attacker
       if (!pick || sc > pick.sc) pick = { o, e, sc };
     }
-    if (pick) { move(pick.e); st.cur = u; const at = strike(st, u, pick.o); steps.push({ unit: u, type: 'attack', target: pick.o, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall }); return steps }
+    if (pick) { move(pick.e); st.cur = u; const at = strike(st, u, pick.o); steps.push({ unit: u, type: 'attack', target: pick.o, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }); return steps }
     /* 3. nobody in reach: close in on the foe worth the most, keeping with the pack and out of crossfire */
     let tgt = null, bs = -1e9;
     for (const o of opp) { const f = fields.get(o), d = f.get(key(u.u, u.v)), sc = want(o, u) - (d === undefined ? 1e3 : d) * 3; if (sc > bs) { bs = sc; tgt = o } }
@@ -543,7 +544,7 @@
     for (const e of cells) { let sc = dOf(e) + e.cost * .05; if (iq >= 2) { sc += exposure(e) * 1.2; const near = friends.length ? Math.min(...friends.map(x => dist(x, e))) : 0; sc += near * .4 } if (sc < bestS) { bestS = sc; bestE = e } }
     if (bestE) move(bestE);
     const inR = targets(st, u).sort((a, b) => want(b, u) - want(a, u))[0];
-    if (inR) { st.cur = u; const at = strike(st, u, inR); steps.push({ unit: u, type: 'attack', target: inR, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall }) }
+    if (inR) { st.cur = u; const at = strike(st, u, inR); steps.push({ unit: u, type: 'attack', target: inR, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
     /* v97.14 · a clever monster that only walked turns to face the nearest foe, so its back is not left open */
     else if (iq >= 2) { const n = opp.slice().sort((a, b) => dist(a, u) - dist(b, u))[0]; if (n) u.face = faceOf(u, n) }
     return steps;
@@ -560,7 +561,11 @@
       let counter = 0; if (st.cards && t.counter && alive(t) && dist(a, t) <= 1) { t.counter = 0; counter = hurt(st, a, 12).damage; st.log.push(t.name + ' สวนกลับ −' + counter) }
       /* v94: heavy monsters (shove) knock a target standing at a ledge off it — down 2+ levels costs 5 HP per level */
       let fall = null; if (st.cards && a.shove && alive(t) && !t.fly && dist(a, t) <= 1 && st.levelAt) { const fu = t.u, fv = t.v, du = Math.sign(t.u - a.u), dv = du ? 0 : Math.sign(t.v - a.v), nu = t.u + du, nv = t.v + dv; if (free(st, nu, nv, t) && lv(st, fu, fv) - lv(st, nu, nv) >= 2) { const drop = lv(st, fu, fv) - lv(st, nu, nv), fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.u = nu; t.v = nv; t.hp -= fd; fall = { from: { u: fu, v: fv }, drop, damage: fd }; r.notes.push('ผลักตก ' + drop + ' ระดับ −' + fd); st.log.push(a.name + ' ผลัก ' + t.name + ' ตกลงไป −' + fd) } }
-      return { ok: true, damage: r.damage, target: t, notes: r.notes, crit, counter, fall } })();
+      /* v98.1323 · monsters that knock the target back (n cells · bumps when blocked) or drag it in (−1) — MON_PUSH */
+      let knock = null; const kn = st.cards && MON_PUSH[a.kind]; if (kn && alive(t) && r.damage > 0 && !t.fly && !fall) { const from = { u: t.u, v: t.v }, o = {};
+        if (kn < 0) { if (shove(st, t, a, -1)) knock = { from, pull: true } } else { let k = 0; for (; k < kn; k++) if (!shove(st, t, a, 1)) { bump(st, t, o); break } if (k || o.bump) knock = { from, bump: o.bump ? o.bump.damage : 0 } }
+        if (knock) { r.notes.push(knock.pull ? 'ถูกลากเข้า' : knock.bump ? 'กระเด็นชน −' + knock.bump : 'กระเด็น'); st.log.push(t.name + (knock.pull ? ' ถูกลากเข้าหา ' : ' กระเด็นจาก ') + a.name) } }
+      return { ok: true, damage: r.damage, target: t, notes: r.notes, crit, counter, fall, knock } })();
     st.acted = keep.acted; st.mp = keep.mp; st.turn = keep.turn; st.cur = keep.cur; checkOutcome(st);
     return at;
   }
