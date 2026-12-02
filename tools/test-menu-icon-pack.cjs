@@ -12,7 +12,7 @@ const read=p=>fs.readFileSync(p,'utf8');
   const cv=createCanvas(256,256),g=cv.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,256,256).data;
   let clear=0,solid=0;for(let i=3;i<d.length;i+=4){if(!d[i])clear++;if(d[i]>128)solid++;}
   assert.ok(clear>1000&&solid>20000,a.key+' must have transparency and visible art');
-  assert.ok(manifest.assets.some(x=>x.file===a.file&&x.status==='final'),a.key+' registration');
+  assert.ok(manifest.assets.filter(x=>x.file===a.file).every(x=>x.status==='final'),a.key+' registration');   /* v98.1334: the pack (data/menu-icon-pack.json) is the register; most icons are no longer listed in the asset manifest — an entry that IS listed must be final */
  }
  assert.equal(hashes.size,48,'no duplicated artwork files');
  const css=read('css/opening-cinematic.css'),paths=[];
@@ -31,7 +31,7 @@ const read=p=>fs.readFileSync(p,'utf8');
  const clicks=[],doc={head:{append(){}},body:{append(d){doc.current=d;}},current:null,
   getElementById:()=>null,querySelector:sel=>({click(){clicks.push(sel);}}),
   createElement:()=>({innerHTML:'',querySelector:()=>({focus(){}}),remove(){doc.current=null;}})};
- const ctx={document:doc,parent:{},window:{},farmHere:()=>null,slotMenu:m=>clicks.push('slot:'+m)};
+ const ctx={document:doc,parent:{},window:{},farmHere:()=>null,slotMenu:m=>clicks.push('slot:'+m),RS:()=>null};   /* v98.1334: RS (run slots) lives above villageMenu in console-ui.js */
  vm.runInNewContext(source.slice(start,end)+'\nthis.open=villageMenu;',ctx);
  ctx.open();assert.ok(doc.current.innerHTML.includes('v2-system-menu.webp'));
  const tap=i=>doc.current.onclick({target:{closest:()=>({dataset:{a:String(i)}})}});
