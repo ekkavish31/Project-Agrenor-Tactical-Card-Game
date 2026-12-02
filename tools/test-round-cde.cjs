@@ -29,3 +29,6 @@ test('passBaton: the nearest ally gets guard 8 and ×1.3', () => { const st = mk
 const read = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
 test('every new card is sold / taught and has text, lore, art fallback', () => { for (const id of IDS) { assert.ok(read('js/card-sources.js').includes("'c:" + id + "'"), 'source ' + id); assert.ok(new RegExp(id + ":\\['").test(read('js/card-studio.js')), 'INFO ' + id); assert.ok(read('js/card-lore.js').includes("'t-" + id + "'"), 'lore ' + id); assert.ok(new RegExp(id + ": '").test(read('js/town-battle.js')), 'ART_SUB ' + id); assert.ok(read('js/card-forge.js').includes("'" + id + "'"), 'forge ' + id) } });
 console.log(n + ' ok');
+/* v98.1326 · combo tags */
+test('cardTags: every new card has at least one tag and the chain tags line up', () => { for (const id of [...IDS.filter(x => !['calmMind'].includes(x)), 'knockback', 'wallSlam', 'bounceBall', 'vortex', 'tideSurge', 'emberTrail', 'frostPath', 'stonePillar']) assert.ok(B.cardTags(id).length, id); assert.deepEqual(B.cardTags('knockback'), ['ผลัก', 'ชน']); assert.ok(B.cardTags('markBurst').includes('ใช้ตรา') && B.cardTags('followUp').includes('ต่อยอด')) });
+console.log('tags ok');

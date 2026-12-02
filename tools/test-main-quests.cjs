@@ -1,4 +1,4 @@
-/* v98.1322 · node tools/test-main-quests.cjs — TODO §48.13 the main story after the prologue as walked quest steps (js/main-quests.js)
+/* v98.1327 · node tools/test-main-quests.cjs — TODO §48.13 the main story after the prologue as walked quest steps (js/main-quests.js)
    Plays a save from the end of the prologue to the last step with a fake world (scenes / fights are recorded, not drawn) and checks:
    the steps come in story order · each writes the SAME flags as the old town buttons (3 visits → 1 step) · a lost fight keeps the step ·
    old saves that already pressed the buttons skip the step · the replaced buttons are hidden · tracker / goal / town match. */
