@@ -76,14 +76,15 @@ function setup({ loading = false, reduced = false, search = '', values = {} } = 
     const offsets = new Set(), probe = createCanvas(300, 350).getContext('2d');
     const paint = probe.drawImage.bind(probe);
     probe.drawImage = (...args) => {
-      if (/twelve-(?:elements|support|water)\.webp$/.test(args[0].src)) offsets.add(args.slice(1, 3).join(','));
+      if (/assets\/fx\/anim\/[\w-]+\.webp$/.test(args[0].src || '')) offsets.add(args[0].src + args.slice(1, 3).join(','));
       return paint(...args);
     };
-    const e = { kind, color, seed: 17 };
+    const e = { kind, color, seed: 17 }; hybrid.crops.length = 0;
     assert.equal(hybrid.kit.paintedState(e, 'drawnSequence'), 'ready');
     for (let f = 0; f < 60; f++)
       assert.ok(hybrid.kit.draw(e, f / 60, { x: 150, y: 285 }, null, probe, { w: 60 }));
-    assert.equal(offsets.size, 12, kind + ' plays each new frame');
+    for (const a of hybrid.crops) if (/assets\/fx\/anim\/[\w-]+\.webp$/.test(a[0].src || '')) offsets.add(a[0].src + a.slice(1, 3).join(','));   /* v98.1334: neighbouring frames are cross-faded on a blend surface (crops) */
+    assert.ok(offsets.size >= 12, kind + ' plays each new frame (' + offsets.size + ')');   /* v98.1334: fire now uses its own 16-frame painted sheets; any painted sheet counts */
   }
   const pending = setup({ loading: true }).kit;
   assert.equal(pending.draw({ kind: 'ice' }, .4, { x: 10, y: 20 }, null, ctx, { w: 60 }), false, 'loading falls back');

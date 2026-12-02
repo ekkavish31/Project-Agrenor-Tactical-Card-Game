@@ -4,12 +4,12 @@ function element(id) {
   const classes = new Set();
   const e = { id, dataset: {}, attributes: {}, caption: { innerHTML: '' }, badge: { textContent: '0' },
     classList: { add: x => classes.add(x), contains: x => classes.has(x), toggle(x, on) { if (on) classes.add(x); else classes.delete(x) } },
-    setAttribute(k, v) { this.attributes[k] = v }, querySelector(s) { return s === '.fb-control-label' ? this.caption : s === '.fb-pile-count' ? this.badge : null } };
+    setAttribute(k, v) { this.attributes[k] = v }, removeAttribute(k) { delete this.attributes[k] }, getAttribute(k) { return this.attributes[k] ?? null }, addEventListener() { }, removeEventListener() { }, querySelector(s) { return s === '.fb-control-label' ? this.caption : s === '.fb-pile-count' ? this.badge : null } };
   return e;
 }
 const handlers = {}, vars = {}, nodes = Object.fromEntries(['fbEnd', 'fbUndo', 'fbAuto', 'fbCrSt', 'fbCrDraw', 'gridBtn', 'fbMenu'].map(id => [id, element(id)]));
 let observer, disconnected = false;
-const ctx = { innerHeight: 800, document: { documentElement: { style: { setProperty(k, v) { vars[k] = v } } } },
+const ctx = { innerHeight: 800, document: { documentElement: { style: { setProperty(k, v) { vars[k] = v } } }, addEventListener() { }, removeEventListener() { }, querySelector: () => null, querySelectorAll: () => [] },
   addEventListener(k, fn) { handlers[k] = fn }, removeEventListener(k) { delete handlers[k] },
   ResizeObserver: class { constructor(fn) { observer = fn } observe(e) { this.element = e } disconnect() { disconnected = true } } };
 ctx.window = ctx; vm.createContext(ctx); vm.runInContext(read('js/battle-hud-art.js'), ctx); const A = ctx.BattleHudArt;
