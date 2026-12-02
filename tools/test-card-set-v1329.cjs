@@ -1,4 +1,4 @@
-/* node tools/test-card-set-v1328.cjs — v98.1328 · การ์ดชุดใหม่: อาวุธเฉพาะ 8 · โจมตี+เคลื่อนที่ 2 · เวท 4 · เวท+เคลื่อนที่ 3 · การ์ดเดิน 4 */
+/* node tools/test-card-set-v1329.cjs — v98.1329 · การ์ดชุดใหม่: อาวุธเฉพาะ 8 · โจมตี+เคลื่อนที่ 2 · เวท 4 · เวท+เคลื่อนที่ 3 · การ์ดเดิน 4 */
 const assert = require('node:assert/strict'); global.window = global;
 const B = require('../js/flat-battle.js'), TD = require('../js/tactics-decks.js'), fs = require('fs'), read = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
 let n = 0; const test = (name, fn) => { try { fn(); n++ } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1 } };

@@ -149,7 +149,7 @@
     /* v98.1322 · E5: tile (fire / ice on the target's cell + tileR around it, 2 rounds) · pillar (a stone pillar on the free cell behind the target, 2 rounds — push it into the pillar next) */
     emberTrail: { range: 3, dmg: 12, st: 16, tile: 'fire', tileR: 0, fx: 'fire' }, frostPath: { range: 3, dmg: 10, st: 16, tile: 'ice', tileR: 1, fx: 'ice' },
     stonePillar: { range: 3, dmg: 8, st: 14, pillar: 1, fx: 'earth' },
-    /* v98.1328 · new set (owner: "attack · move · attack+move · spell · spell+move · weapon cards …"): weapon = only usable while holding one of those weapons (element = the weapon's) · momentum (from a move card) adds to the next attack */
+    /* v98.1329 · new set (owner: "attack · move · attack+move · spell · spell+move · weapon cards …"): weapon = only usable while holding one of those weapons (element = the weapon's) · momentum (from a move card) adds to the next attack */
     crossSlash: { range: 1, dmg: 11, st: 16, hits: 2, weapon: ['sword'], fx: 'sword' }, vitalStab: { range: 1, dmg: 14, st: 12, behind: 14, weapon: ['knife', 'rapier'], fx: 'rapier' },
     spearReach: { range: 2, dmg: 16, st: 16, pierce: 1, weapon: ['spear'], fx: 'spear' }, axeSweep: { range: 1, dmg: 15, st: 18, aoe: 'self', big: 1.1, weapon: ['axe'], fx: 'blunt' },
     groundPound: { range: 1, dmg: 16, st: 18, aoe: 'splash', slow: 1, weapon: ['hammer'], fx: 'earth' }, pinShot: { range: 5, dmg: 12, st: 14, weapon: ['bow'], fx: 'arrow' },
@@ -698,7 +698,7 @@
     if (h.sts?.bind) return { ok: false, reason: '🌿 ติดเถาวัลย์ เดินไม่ได้ (เทิร์นนี้)' };
     const def = TD.MOVE[card.id]; if (h.stamina < def.stamina) return { ok: false, reason: 'แรงไม่พอ (ต้อง ' + def.stamina + ')' };
     spend(st, 'movement', index); st.spent++; h.stamina -= def.stamina; st.mp += def.move;
-    /* v98.1328 · move cards with a side effect */ if (def.climb) h.climb = 1; if (def.guard) h.guard = Math.max(h.guard || 0, def.guard); if (def.restore) h.stamina = Math.min(h.stMax || 100, h.stamina + def.restore); if (def.momentum) h.momentum = def.momentum;
+    /* v98.1329 · move cards with a side effect */ if (def.climb) h.climb = 1; if (def.guard) h.guard = Math.max(h.guard || 0, def.guard); if (def.restore) h.stamina = Math.min(h.stMax || 100, h.stamina + def.restore); if (def.momentum) h.momentum = def.momentum;
     st.log.push('ไพ่ ' + def.name + ' +' + def.move + ' แต้มเดิน');
     return { ok: true, card: card.id, uid: card.uid, name: def.name, move: def.move };
   }
