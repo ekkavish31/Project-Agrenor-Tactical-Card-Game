@@ -31,7 +31,7 @@ function syncLoading(){
 function post(f,data){f.contentWindow?.postMessage({source:'project-a-game',...data},'*')}
 function send(data){if(ready)post(frame,data)}
 let townWalk=null;   /* v98.1283 · TODO §48.5: a walkable world town (js/town-walk-maps.js) opened from the world map's town menu — {town,res,actions} */
-function stateData(){return{location:s.village.location,name:heroName(),day:s.day,minutes:s.minutes,hp:s.hp,stamina:s.stamina,coins:s.village.coins,message:s.log,exits:Object.entries(window.ADVENTURE_DATA.AREAS).map(([id,a])=>({id,name:a.name,exit:a.exit})),actions:townWalk?townWalk.actions:placeActions().map(a=>({id:a.id,name:a.name,cost:a.cost,effect:a.effect,reason:a.reason||'',with:a.with}))}}
+function stateData(){return{location:s.village.location,name:heroName(),day:s.day,minutes:s.minutes,hp:s.hp,stamina:s.stamina,coins:s.village.coins,message:s.log,exits:Object.entries(window.ADVENTURE_DATA.AREAS).map(([id,a])=>({id,name:a.name,exit:a.exit})),actions:townWalk?townWalk.actions:placeActions().map(a=>({id:a.id,name:a.name,cost:a.cost,effect:a.effect,reason:a.reason||(window.Story?.actionLock?.(a.id)?'ยังไม่ถึงเวลา · ทำเควสตรงหน้าก่อน':''),with:a.with}))}}
 function modalOpen(){return !!document.querySelector('dialog[open]')}
 function activeHide(){return !!window.TitleScreen?.active||inside||s.mode==='battle'||!!window.Adventure?.state()||!$('tacticsLayer').hidden}
 /* v98.198 · keyboard focus follows the visible frame: after entering/leaving a place the iframe that is now on screen was never focused (the key presses went to the hidden one or the parent), so WASD/arrows did nothing until the player clicked */
@@ -84,7 +84,7 @@ window.addEventListener('message',e=>{const m=e.data;if(e.source===frame.content
  else if(m.type==='loadprogress'&&typeof m.value==='number'){if(m.place&&m.place!==placeId.replace(/^in:/,''))return;loadVal=Math.max(loadVal,Math.min(1,m.value/100));if(loadingWait)paintLoad()}
  else if(townWalk&&(m.type==='leave'||m.type==='action')){if(m.type==='leave')endWalk('leave');else if(typeof m.id==='string')endWalk(m.id)}   /* v98.1283 · walkable town → back to the world map with the choice */
  else if(m.type==='leave'&&marketOpen&&!busy)openTown();
- else if(m.type==='action'&&marketOpen&&!busy&&s.mode!=='battle'&&(s.village.location===placeAct||placeId.startsWith('in:'))&&typeof m.id==='string')Promise.resolve(runPlaceAction(m.id)).then(()=>{lastStamp='';sync()});
+ else if(m.type==='action'&&marketOpen&&!busy&&s.mode!=='battle'&&(s.village.location===placeAct||placeId.startsWith('in:'))&&typeof m.id==='string'&&!(()=>{const why=window.Story?.actionLock?.(m.id);if(why){window.Story.sibBlock?.(why);return true}return false})())Promise.resolve(runPlaceAction(m.id)).then(()=>{lastStamp='';sync()});
  else if(m.type==='menu')menu(m.id);
  }});
 /* v94: the old area adventure (adventure.js node maps) is archived — leaving the village always opens the world map in the town frame */
