@@ -67,7 +67,7 @@
 
   /* ---------- 2 · boss drop (called from the world map) ---------- */
   /* v98.1322 · bosses with their own card (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §3, approved 24 Nov): that card first while the hero does not own it */
-  const BOSS_CARD = { 'ราชินีน้ำแข็งแห่งศาลหิมะ': 'c:frostPath', 'โกเล็มหิน': 'c:stonePillar' };
+  const BOSS_CARD = { 'ราชินีน้ำแข็งแห่งศาลหิมะ': 'c:frostPath', 'โกเล็มหิน': 'c:stonePillar', 'เจ้าป่ากวางงาม': 'c:thornBind', 'แม่ปลิงบึง': 'c:toxicSpread' };
   function bossDrop(bossName) {
     if (legacy()) { try { root.CardForge?.reward('boss') } catch (e) { } return Promise.resolve(null) }
     const own = BOSS_CARD[bossName], pick = own && !owned(own) ? [own] : ['rare', 'uncommon', 'common'].map(t => TIER[t].cards.filter(k => !owned(k))).find(l => l.length);

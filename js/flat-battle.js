@@ -278,10 +278,10 @@
     }
   }
   /* v98.1324 · more monster traits (proposal §4): thorns hurt whoever hits them in melee · drain heals the attacker · shell = armour from the start */
-  const MON_THORN = { thornHog: 4 }, MON_DRAIN = { leech: 4 }, MON_ARMOR = { sandCrab: 3 };
+  const MON_THORN = { thornHog: 4 }, MON_DRAIN = { leech: 4, bogMother: 8 }, MON_ARMOR = { sandCrab: 3, gladeStag: 2 }, MON_ANCHOR = { gladeStag: 1 };   /* anchor = cannot be pushed / pulled / thrown (and so never bumps) */
   const armorOf = u => u.armor || (u.side === 'monster' && MON_ARMOR[u.kind]) || 0;
   const MON_PUSH = { forestBear: 1, charger: 1, iceStag: 2, swampCroc: -1 };   /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) */
-  const MON_STATUS = { sandCrab: ['bind', .35], sandCentipede: ['poison', .4],  hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
+  const MON_STATUS = { gladeStag: ['bind', .5], bogMother: ['weak', .35], sandCrab: ['bind', .35], sandCentipede: ['poison', .4],  hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
     if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
@@ -616,7 +616,7 @@
     for (const o of list) for (let i = 0; i < (sk.hits || 1); i++) { if (!alive(o)) break; const crit = (st.rng || Math.random)() < CRIT.ally, en = [], r = hurt(st, o, sk.dmg * heightMult(st, a, o) * elMult(st, FX_EL[sk.fx] || a.el, o, en) * (crit ? CRIT.mult : 1)); r.notes.push(...en); out.hits.push({ target: o, damage: r.damage, notes: r.notes, crit }) }
     if (sk.stun && alive(t)) { t.stun = 1; out.stun = t }
     if (sk.status) { out.statuses = []; for (const o of list) { const k = alive(o) && inflict(st, o, sk.status[0], sk.status[1]); if (k) out.statuses.push({ unit: o, kind: k }) } }   /* v98.1019 */
-    if (sk.push && alive(t)) { out.moved = shove(st, t, a, 1); if (!out.moved) bump(st, t, out) }
+    if (sk.push && alive(t)) { const sv = shove(st, t, a, 1); out.moved = !!sv; if (sv === false) bump(st, t, out) }
     st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); checkOutcome(st);
     return out;
   }
@@ -811,8 +811,9 @@
     if (rule.burst) { t.marks = 0; if (t.sts) delete t.sts.mark }
     if (rule.mark && alive(t)) { t.marks = Math.min(3, (t.marks || 0) + 1); (t.sts ||= {}).mark = STATUS.mark.turns; out.marked = { unit: t, n: t.marks }; st.log.push(t.name + ' ติดตรา ' + t.marks + ' ชั้น') }
     if (rule.seed && alive(t)) { (t.sts ||= {}).seed = STATUS.seed.turns; t.seedBy = h.id; (out.statuses ||= []).push({ unit: t, kind: 'seed' }) }
-    if (rule.swap && alive(t)) { const a0 = { u: h.u, v: h.v }, b0 = { u: t.u, v: t.v }; h.u = b0.u; h.v = b0.v; t.u = a0.u; t.v = a0.v; t._mvT = st.turns; out.swap = { hero: { from: a0, to: b0 }, target: { from: b0, to: a0 } } }
-    if (rule.throwBack && alive(t)) { const su = Math.sign(h.u - t.u), sv = su ? 0 : Math.sign(h.v - t.v), b0 = { u: t.u, v: t.v };
+    const rooted = t.side === 'monster' && MON_ANCHOR[t.kind]; if (rooted && (rule.swap || rule.throwBack)) out.rooted = true;
+    if (rule.swap && alive(t) && !rooted) { const a0 = { u: h.u, v: h.v }, b0 = { u: t.u, v: t.v }; h.u = b0.u; h.v = b0.v; t.u = a0.u; t.v = a0.v; t._mvT = st.turns; out.swap = { hero: { from: a0, to: b0 }, target: { from: b0, to: a0 } } }
+    if (rule.throwBack && alive(t) && !rooted) { const su = Math.sign(h.u - t.u), sv = su ? 0 : Math.sign(h.v - t.v), b0 = { u: t.u, v: t.v };
       for (let k = rule.throwBack; k >= 1; k--) { const u = h.u + su * k, v = h.v + sv * k; if (!free(st, u, v, t)) continue; let ok = true; for (let j = 1; j < k; j++) if (kind(st, h.u + su * j, h.v + sv * j) === 'blocked') ok = false; if (!ok) continue;
         t.u = u; t.v = v; t._mvT = st.turns; const drop = Math.max(0, lv(st, b0.u, b0.v) - lv(st, u, v)), fd = drop ? Math.min(t.hp - (t.immortal ? 1 : 0), 5 * drop) : 0; if (fd > 0) t.hp -= fd; out.thrown = { from: b0, to: { u, v }, fall: fd }; st.log.push(t.name + ' ถูกเหวี่ยงไป ' + k + ' ช่อง' + (fd ? ' ตก −' + fd : '')); break } }
     if (rule.tile) { out.tiles = []; const R = rule.tileR || 0; for (let du = -R; du <= R; du++) for (let dv = -R; dv <= R; dv++) { if (Math.abs(du) + Math.abs(dv) > R) continue; const u = t.u + du, v = t.v + dv; if (setTile(st, u, v, rule.tile, 2)) out.tiles.push({ u, v, k: rule.tile }) } st.log.push((rule.tile === 'fire' ? 'เปลวไฟลุกบนพื้น ' : 'พื้นเป็นน้ำแข็งลื่น ') + out.tiles.length + ' ช่อง (2 เทิร์น)') }
@@ -829,7 +830,7 @@
       out.doused = st.units.filter(u => alive(u) && u.sts?.burn && line(u)); for (const u of out.doused) delete u.sts.burn }
     if (rule.vortex) { out.pulled = []; for (const o of opponents(st, h)) { if (o === t || !alive(o) || dist(o, t) > rule.vortex + 1) continue; const from = { u: o.u, v: o.v }; if (shove(st, o, t, -1)) out.pulled.push({ unit: o, from }) } if (out.pulled.length) st.log.push('วงวนดูด ' + out.pulled.length + ' ตัว') }
     if (alive(t) && (rule.push || rule.pull)) { const fu = t.u, fv = t.v, n = rule.pull ? 1 : Math.max(1, rule.push | 0); let steps = 0;
-      for (let k = 0; k < n; k++) { const behind = rule.push ? blocker(st, t, h) : null; if (shove(st, t, h, rule.push ? 1 : -1)) { steps++; continue }
+      for (let k = 0; k < n; k++) { const behind = rule.push ? blocker(st, t, h) : null, sv = shove(st, t, h, rule.push ? 1 : -1); if (sv) { steps++; continue } if (sv === null) { out.rooted = true; break }
         if (rule.push) { bump(st, t, out, rule.bumpDmg); if (out.bump && rule.bumpStatus && alive(t)) { const k2 = inflict(st, t, rule.bumpStatus, 1); if (k2) (out.statuses ||= []).push({ unit: t, kind: k2 }) }
           if (rule.bounce && behind && alive(behind)) { const r2 = hurt(st, behind, rule.bounce); out.hits.push({ target: behind, damage: r2.damage, notes: ['โดนชนกระดอน', ...r2.notes], crit: false, splash: true }); out.bounce = { unit: behind, damage: r2.damage } } }
         break }
@@ -1011,6 +1012,7 @@
   }
   /* push (dir 1) the target one cell away from `from`, or pull (dir −1) it one cell toward; stays put when blocked */
   function shove(st, t, from, dir) {
+    if (t.side === 'monster' && MON_ANCHOR[t.kind]) return null;   /* v98.1325 · rooted: does not move, and does not count as a collision */
     const du = t.u - from.u, dv = t.v - from.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv);
     const nu = t.u + su * dir, nv = t.v + sv * dir;
     if (dir < 0 && nu === from.u && nv === from.v) return false;
