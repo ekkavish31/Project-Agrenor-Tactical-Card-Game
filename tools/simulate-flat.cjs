@@ -28,6 +28,8 @@ function deckFor(lv) {
   const d = JSON.parse(JSON.stringify(D.STARTER));
   d.combat.skill = 1; d.combat.line = 2; d.combat.formation = 1; d.combat.quake = 2; d.combat.counter = 1;   // the intro's cards
   for (let l = 2; l <= lv; l++) for (const c of P.LEVEL_CARDS[l] || []) d.combat[c.id] = (d.combat[c.id] || 0) + c.n;
+  /* v98.1332 · SIM_KIT=1 adds the weapon line's own cards (2 each) — compare a weapon with / without its line */
+  if (process.env.SIM_KIT && process.env.SIM_WEAPON) for (const [id, ws] of Object.entries(D.WEAPON_ONLY)) if (ws.includes(process.env.SIM_WEAPON)) d.combat[id] = 2;
   try { return D.validate(d) } catch (e) { return d }
 }
 function fight(lv, dang) {
@@ -41,7 +43,7 @@ function fight(lv, dang) {
   for (let turn = 0; turn < 40 && !st.outcome; turn++) {
     for (let guard = 0; guard < 8 && B.crystals(st) && !st.outcome; guard++) {
       const hand = st.deck.combat.hand; let best = -1, bestV = -1;
-      for (let i = 0; i < hand.length; i++) { if (!hand[i] || B.combatBlock(st, i)) continue; const r = B.CARD[hand[i].id]; let v = r.self ? (r.heal && h.hp < h.maxHp * .45 ? 40 : r.restore && h.stamina < 30 ? 25 : r.guard ? 4 : 1) : (r.dmg + (r.perLevel || 0)) * (r.hits || 1) + (r.aoe ? 6 : 0); if (v > bestV) { bestV = v; best = i } }
+      for (let i = 0; i < hand.length; i++) { if (!hand[i] || B.combatBlock(st, i)) continue; const r = B.CARD[hand[i].id]; let v = r.self ? (r.heal && h.hp < h.maxHp * .45 ? 40 : r.aura?.heal && h.hp < h.maxHp * .45 ? 30 : r.restore && h.stamina < 30 ? 25 : r.aura?.amp && !h.ambush ? 7 : r.guard || r.aura?.guard ? 4 : 1) : (r.dmg + (r.perLevel || 0)) * (r.hits || 1) + (r.aoe ? 6 : 0) + (B.CARD_STATUS?.[hand[i].id] ? B.statusP(h, B.CARD_STATUS[hand[i].id][1]) * 8 : 0);   /* v98.1332: a status is worth ~8 damage */ if (v > bestV) { bestV = v; best = i } }
       if (best >= 0 && bestV > 5) { B.playCombat(st, best); continue }
       if (!st.acted && !B.targets(st, h, 1).length) {
         const mv = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[b[0].id].move - D.MOVE[a[0].id].move)[0];
