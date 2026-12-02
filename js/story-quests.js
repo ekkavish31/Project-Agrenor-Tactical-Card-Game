@@ -549,8 +549,13 @@ function menuLock(k){const st=story();if(!st||st.mode!=='active')return '';const
  if(key==='go')return lock();
  return ''}
 /* v98.1106 · a place / the world map the story keeps closed: the SIBLING cuts in with the reason (a talk line) instead of a system window */
+/* v98.1335 · the market's shopping counters stay shut during the prologue until a step actually needs them (creator 2 Dec: "ยังไม่ถึงคิว"): materials · card shop */
+const BUY_STEPS=['lanterns','craft','sibSword','potions','prep'];
+function actionLock(id){const st=story();if(!st||st.mode!=='active'||!['buy','cards'].includes(id))return '';const step=STEPS[st.i];if(!step)return '';
+ if(id==='buy'&&BUY_STEPS.includes(step.id))return '';
+ return 'ยังไม่ถึงเวลาซื้อของ — ตอนนี้ให้ทำ "'+step.title+'" ก่อน'}
 function sibBlock(why){const t='เดี๋ยวก่อนนะ! '+String(why||'').replace(/[<>&]/g,'');try{if(root.GuidedTour?.interject){root.GuidedTour.interject(t);return true}}catch(e){}return false}
-root.Story={phase,itemUsed,menuLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>(V()?.story?.lessons||[]).map(id=>({id,title:LESSON[id]?.[0],lines:LESSON[id]?.[1]})),lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
+root.Story={phase,itemUsed,menuLock,actionLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>(V()?.story?.lessons||[]).map(id=>({id,title:LESSON[id]?.[0],lines:LESSON[id]?.[1]})),lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
  reset(){if(!V())return;delete V().story;init();V().story.mode='active';doSave();draw(true)},
  goto(id){const st=story()||(init(),story());const i=byId(id);if(i<0)return false;st.mode='active';st.i=i;delete st.data[id];doSave();draw(true);return true},
  skip(){const st=story();if(st){st.mode='done';doSave();draw(true)}},
