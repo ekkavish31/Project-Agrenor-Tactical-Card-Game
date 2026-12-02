@@ -277,8 +277,11 @@
       if (d && d.el) CARD_EL[id] = d.el; else if (CARD_EL_BASE[id]) CARD_EL[id] = CARD_EL_BASE[id]; else delete CARD_EL[id];
     }
   }
+  /* v98.1324 · more monster traits (proposal §4): thorns hurt whoever hits them in melee · drain heals the attacker · shell = armour from the start */
+  const MON_THORN = { thornHog: 4 }, MON_DRAIN = { leech: 4 }, MON_ARMOR = { sandCrab: 3 };
+  const armorOf = u => u.armor || (u.side === 'monster' && MON_ARMOR[u.kind]) || 0;
   const MON_PUSH = { forestBear: 1, charger: 1, iceStag: 2, swampCroc: -1 };   /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) */
-  const MON_STATUS = { hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
+  const MON_STATUS = { sandCrab: ['bind', .35], sandCentipede: ['poison', .4],  hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
     if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
@@ -297,7 +300,7 @@
     let d = Math.max(1, Math.round(raw)), notes = [];
     if (st.rules?.dmgMod) d = Math.max(1, st.rules.dmgMod(st, tgt, d, notes) | 0);   /* v98.492 · set-piece rules (js/set-pieces.js) */
     if (kind(st, tgt.u, tgt.v) === 'cover') { d = Math.max(1, Math.round(d * (1 - KINDS.cover.reduce))); notes.push('กำบัง −30%') }
-    if (st.cards && tgt.armor > 0 && d > 1) { const a = Math.min(tgt.armor, d - 1); d -= a; notes.push('เกราะ −' + a) }   /* v95.00: DEF of the hero (level) and of armoured companions */
+    if (st.cards && armorOf(tgt) > 0 && d > 1) { const a = Math.min(armorOf(tgt), d - 1); d -= a; notes.push('เกราะ −' + a) }   /* v95.00: DEF of the hero (level) and of armoured companions */
     if (tgt.guard > 0) { const a = Math.min(tgt.guard, d); tgt.guard -= a; d -= a; notes.push('ป้องกัน −' + a) }
     tgt.hp = Math.max(tgt.immortal ? 1 : 0, tgt.hp - d);   /* v98.331 · u.immortal (prologue tutorials): HP never below 1 */ if (d > 0 && tgt.sts?.sleep) { delete tgt.sts.sleep; notes.push('ตื่น') }
     return { damage: d, notes };
@@ -565,6 +568,8 @@
       let knock = null; const kn = st.cards && MON_PUSH[a.kind]; if (kn && alive(t) && r.damage > 0 && !t.fly && !fall) { const from = { u: t.u, v: t.v }, o = {};
         if (kn < 0) { if (shove(st, t, a, -1)) knock = { from, pull: true } } else { let k = 0; for (; k < kn; k++) if (!shove(st, t, a, 1)) { bump(st, t, o); break } if (k || o.bump) knock = { from, bump: o.bump ? o.bump.damage : 0 } }
         if (knock) { r.notes.push(knock.pull ? 'ถูกลากเข้า' : knock.bump ? 'กระเด็นชน −' + knock.bump : 'กระเด็น'); st.log.push(t.name + (knock.pull ? ' ถูกลากเข้าหา ' : ' กระเด็นจาก ') + a.name) } }
+      if (st.cards && MON_DRAIN[a.kind] && r.damage > 0 && alive(a)) { const b0 = a.hp; a.hp = Math.min(a.maxHp, a.hp + MON_DRAIN[a.kind]); if (a.hp > b0) r.notes.push('ดูดเลือด +' + (a.hp - b0)) }
+      if (st.cards && MON_THORN[t.kind] && a.side === 'hero' && dist(a, t) <= 1 && r.damage > 0) { const th = hurt(st, a, MON_THORN[t.kind]); r.notes.push('โดนหนาม −' + th.damage); st.log.push(a.name + ' โดนหนาม −' + th.damage) }
       return { ok: true, damage: r.damage, target: t, notes: r.notes, crit, counter, fall, knock } })();
     st.acted = keep.acted; st.mp = keep.mp; st.turn = keep.turn; st.cur = keep.cur; checkOutcome(st);
     return at;
@@ -813,6 +818,7 @@
     if (rule.tile) { out.tiles = []; const R = rule.tileR || 0; for (let du = -R; du <= R; du++) for (let dv = -R; dv <= R; dv++) { if (Math.abs(du) + Math.abs(dv) > R) continue; const u = t.u + du, v = t.v + dv; if (setTile(st, u, v, rule.tile, 2)) out.tiles.push({ u, v, k: rule.tile }) } st.log.push((rule.tile === 'fire' ? 'เปลวไฟลุกบนพื้น ' : 'พื้นเป็นน้ำแข็งลื่น ') + out.tiles.length + ' ช่อง (2 เทิร์น)') }
     if (rule.pillar && alive(t)) { const du = t.u - h.u, dv = t.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), u = t.u + su, v = t.v + sv;
       if (free(st, u, v, null) && setTile(st, u, v, 'stone', 2)) { out.tiles = [{ u, v, k: 'stone' }]; st.log.push('เสาหินผุดขึ้นข้างหลัง ' + t.name + ' (2 เทิร์น)') } }
+    { const th = MON_THORN[t.kind]; if (th && dist(h, t) <= 1 && out.hits.some(x => x.target === t && x.damage > 0)) { const r = hurt(st, h, th); out.thorns = r.damage; st.log.push(h.name + ' โดนหนาม −' + r.damage) } }
     if (rule.drain) { const b0 = h.hp, got = out.hits.some(x => x.damage > 0) ? rule.drain : 0; h.hp = Math.min(h.maxHp, h.hp + got); out.drain = h.hp - b0 }
     if (rule.evadeAfter) { h.evade = 1; out.evade = true }
     if (rule.turnAway && alive(t)) { const OPP = { SE: 'NW', NW: 'SE', SW: 'NE', NE: 'SW' }; t.face = OPP[faceOf(t, h)]; out.turned = t }
@@ -839,7 +845,7 @@
   function soak(st, tgt, raw, guardLeft) {
     let d = Math.max(1, Math.round(raw)); const notes = [];
     if (kind(st, tgt.u, tgt.v) === 'cover') { d = Math.max(1, Math.round(d * (1 - KINDS.cover.reduce))); notes.push('กำบัง −30%') }
-    if (st.cards && tgt.armor > 0 && d > 1) { const a = Math.min(tgt.armor, d - 1); d -= a; notes.push('เกราะ −' + a) }
+    if (st.cards && armorOf(tgt) > 0 && d > 1) { const a = Math.min(armorOf(tgt), d - 1); d -= a; notes.push('เกราะ −' + a) }
     if (guardLeft.v > 0) { const a = Math.min(guardLeft.v, d); guardLeft.v -= a; d -= a; notes.push('ป้องกัน −' + a) }
     return { damage: d, notes };
   }
