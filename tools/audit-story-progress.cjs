@@ -1,0 +1,93 @@
+/* v98.1329 · node tools/audit-story-progress.cjs [lives=24] — creator 2 Dec 2026: "does what NPCs / dialogue windows / quests say match the path the player took?"
+   Plays many lives through the real story code (MainStory · Crossroads · MainQuests · StoryCast · Endings) with different choices, and at every milestone
+   (and after each ending) collects EVERYTHING a player could read at that moment:
+     town people (StoryCast.locals · every town) · news board · milestone scene · the open crossroads (text + choices) · main-quest scenes ·
+     Fernvale small talk about the war (VillageLines.WAR_TALK) · Mip's collar voice.
+   Then checks each line against the save's progress (rules below). REPORT ONLY — prints each finding once with where it showed and why. */
+'use strict';
+const path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
+const N = +(process.argv[2] || 24);
+let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }; Math.random = rnd;
+const T = global.Titles = require(J('titles.js')), M = global.MainStory = require(J('main-story.js'));
+global.Factions = { add: () => { }, priceMult: () => 1, rep: () => 0, tier: () => null };
+try { global.ADVENTURE_DATA = require(J('adventure-data.js')) } catch (e) { }
+const ST = require(J('settlements.js')); const C = global.Crossroads = require(J('crossroads.js')); global.StoryWorld = require(J('story-world.js'));
+const E = global.Endings = require(J('endings.js')); const SC = global.StoryCast = require(J('story-cast.js')); const MQ = require(J('main-quests.js'));
+const MSN = require(J('milestone-scenes.js')); let VL = null; try { VL = require(J('village-lines.js')) } catch (e) { VL = global.VillageLines || null }
+const TOWNS = Object.keys(ST.LOCALS);
+/* ---------- rules: a line is wrong when it says something the save has not reached / has left behind ---------- */
+const fl = (g, k) => M.flag(g, k), war = g => M.war(g), atL = (g, s) => M.atLeast(g, s), ended = g => !!fl(g, 'ending');
+const RULES = [
+  { id: 'name:serrien', re: /เซอร์เรียน|Serrien/, bad: g => !atL(g, 'release'), why: 'ชื่อจอมเวทในปลอกคอโผล่ก่อนหมุด release (Canon S2)' },
+  { id: 'name:hunger', re: /ก้อนหิว/, bad: g => !atL(g, 'mine'), why: '"ก้อนหิว" โผล่ก่อนหมุด mine (S3)' },
+  { id: 'name:ancient', re: /Paelas|Aeth|กากวิญญาณ|Glae|Wyridean|Veshra/, bad: g => !atL(g, 'mine'), why: 'ชื่อโบราณ/ความลับปลายเกมโผล่ก่อน S3 (Xyriel = S1 อนุญาต)' },
+  { id: 'name:supply', re: /กลุ่มคุมเสบียง/, bad: g => !fl(g, 'supplyExposed') && !ended(g), why: 'ชื่อกลุ่มคุมเสบียงโผล่ก่อนถูกเปิดโปง (reveal supply)' },
+  { id: 'name:rangers', re: /ผู้เฝ้าแสง|นักล่าเงา|Elu'Mierwaa|Duum'Lorien/, bad: g => !M.reveal(g, 'light'), why: 'ชื่อกลุ่มเรนเจอร์โผล่ก่อนเปิดเผย (wake / rangersSeen)' },
+  { id: 'name:nuleth', re: /นูเลท|Nuleth/, bad: g => !M.reveal(g, 'north') && !ended(g), why: 'ชื่ออาณาจักรเหนือโผล่ก่อนแนวรบเปิด (war 2)' },
+  { id: 'war:early', re: /ใบเรียกพล|เกณฑ์ทหาร|แนวรบเปิด|ป้ายเรียกพล/, bad: g => war(g) < 2 && !ended(g), why: 'พูดถึงการเกณฑ์/แนวรบ ทั้งที่สงครามยังอยู่ระยะข่าวลือ' },
+  { id: 'blight:early', re: /ไข้ทมิฬ|ตาควัน|สัตว์ทมิฬ|ไข้ควัน/, bad: (g, town) => (town ? M.infection(g, town) < 1 : war(g) < 3) && !ended(g), why: 'สัตว์/ไข้ทมิฬโผล่ในที่ที่การระบาดยังไปไม่ถึง (Canon A5: ระดับ = หมุด − ระยะจากเหมือง)' },
+  { id: 'war:after', re: /สงครามยังไม่จบ|ยังรบกันอยู่|แนวรบยังเปิด|ทัพยังต้องการ/, bad: g => ended(g), why: 'หลังจบเรื่อง ยังพูดว่าสงครามดำเนินอยู่' },
+  { id: 'mip:present', re: /Mip (นอน|ตาม|กิน|กระดิก|ขด)|ปลอกคอของ Mip|ปลอกเล็ก ๆ ที่คอ/, bad: g => !!fl(g, 'mipRan') || ended(g), why: 'พูดถึง Mip/ปลอกคอเหมือนยังอยู่กับทีม ทั้งที่ Mip หนีไปแล้ว/เรื่องจบแล้ว' },
+  { id: 'collar:after', re: /ฟังปลอกคอ|เสียงในปลอกคอ(อยาก|พูด)/, bad: g => !!fl(g, 'finaleRelease'), why: 'ชวนไปฟังปลอกคอ ทั้งที่ปลดปลอกคอไปแล้ว' }
+];
+const where = new Map();   // finding key → {rule, text, where:Set, sample}
+function check(g, src, text, ctx, town) {
+  if (!text) return; const t = String(text);
+  for (const r of RULES) if (r.re.test(t) && r.bad(g, town)) {
+    const k = r.id + '|' + t.slice(0, 140); const o = where.get(k) || { r, t, src: new Set(), at: new Set() };
+    o.src.add(src); o.at.add(ctx); where.set(k, o);
+  }
+}
+/* everything readable right now */
+function sweep(g, S, label) {
+  const ctx = label + ' · war ' + war(g) + (fl(g, 'mipRan') ? ' · Mip หนีแล้ว' : '') + (ended(g) ? ' · จบ ' + fl(g, 'ending') : '');
+  for (const town of TOWNS) {
+    for (const [n, role, ls] of SC.locals(g, town, ST.LOCALS[town] || [])) for (const l of ls) check(g, 'คนเมือง ' + town + ' · ' + n, l, ctx, town);
+    const e = C.pick(g, S, town); if (e) { check(g, 'ทางแยก ' + e.id + ' @' + town, e.text, ctx, town); for (const c of e.choices) check(g, 'ทางเลือก ' + e.id + ' @' + town, c.label, ctx, town) }
+  }
+  const news = SC.run(g, 'lakenhold', 'st:news', S, {}); for (const l of news.lines || []) check(g, 'กระดานข่าว', l, ctx); M.set(g, 'newsSeen', '');
+  for (const s of M.signs(g)) check(g, 'ข่าว (signs)', s.text, ctx);
+  const sc = MSN.SCENES[M.stage(g).id]; if (sc && !ended(g)) for (const l of sc.lines) check(g, 'ฉากหมุด ' + M.stage(g).id, l.text, ctx);
+  if (VL?.WAR_TALK) { const pool = ended(g) ? VL.WAR_TALK.after : VL.WAR_TALK[war(g)]; for (const l of pool || []) check(g, 'ชาวบ้านเฟิร์นเวล (WAR_TALK)', l, ctx) }
+  const q = MQ.tracker(g); if (q) for (const l of [q.goal, q.hint, q.nudge]) check(g, 'แถบเควสหลัก', l, ctx);
+}
+async function life(n) {
+  seed = 1000 + n * 7919; for (let i = 0; i < 5; i++) rnd();
+  const g = { day: 1, hp: 60, inventory: [], village: { coins: 0, bag: {}, character: { level: 1, xp: 0 }, story: { mode: 'done' } } };
+  const S = { gold: 200, food: 10, potions: 3, party: [{ key: 'kier' }, { key: 'luna' }, { key: 'olwen' }].filter(() => rnd() < .6), bench: [], cargo: {}, hp: 60, maxHp: 60 };
+  const earlyRelease = n % 4 === 1 ? 'free' : n % 4 === 2 ? 'trade' : null;
+  const run = (town) => key => SC.run(g, town, key, S, { passTime() { }, healParty() { } });
+  const visit = async town => {
+    g.day++; SC.arrive(g, town); M.check(g);
+    const s = MQ.stepAt(g, town); if (s && s.id !== 'finale') { const rec = []; await MQ.play(g, s, { S, run: run(town), toast() { }, collar: () => run(town)('st:collar'), collarTalk: async () => { if (earlyRelease) E.releaseCollar(g, earlyRelease) }, finale: async () => { },
+      scene: async (t, pages) => { for (const p of pages || []) rec.push(p.text) }, battle: async () => rnd() < .8 ? 'win' : 'lose' }); for (const l of rec) check(g, 'ฉากเควส ' + s.id + ' @' + town, l, M.stage(g).id, town) }
+    const e = C.pick(g, S, town); if (e) { const ok = e.choices.map((c, i) => i).filter(i => !C.why(g, S, e, i)); if (ok.length) { const i = ok[Math.floor(rnd() * ok.length)]; const r = C.resolve(g, S, e, i, { passTime() { }, rng: rnd, battle: () => rnd() < .7 ? 'win' : 'lose' }); for (const l of r?.lines || []) check(g, 'ผลทางแยก ' + e.id + ' @' + town, l, M.stage(g).id + ' · ติดเชื้อที่นี่ ' + M.infection(g, town), town) } }
+    g.day++;
+  };
+  M.check(g);
+  for (const [lv, label] of [[1, 'free'], [5, 'signs'], [7, 'wake'], [9, 'release'], [10, 'chase'], [11, 'mine'], [12, 'climax']]) {
+    g.village.character.level = lv; M.check(g);
+    for (let k = 0; k < 10; k++) { const goal = MQ.goal(g); await visit(goal && rnd() < .6 ? goal : TOWNS[Math.floor(rnd() * TOWNS.length)]); M.check(g) }
+    if (n % 3 === 0 && atL(g, 'release') && E.collarHeld(g) && rnd() < .5) E.releaseCollar(g, 'free');
+    sweep(g, S, M.stage(g).id);
+  }
+  if (E.ready(g)) {
+    const ro = E.releaseOptions(g).filter(o => o.ok); if (!fl(g, 'finaleRelease') && ro.length) M.set(g, 'finaleRelease', ro[n % ro.length].id);
+    const so = E.sideOptions(g).filter(o => o.ok); const side = so[n % so.length]?.id || 'third';
+    const res = E.run(g, S, { release: fl(g, 'finaleRelease'), side }); for (const p of res?.pages || []) check(g, 'ฉากจบ ' + side, p.text, 'end');
+    M.advanceTo?.(g, 'end', { silent: true }); sweep(g, S, 'หลังจบ');
+    for (const town of ['deepcairn', 'thornwatch', 'northgate']) for (const l of E.afterLines?.(g, town) || []) check(g, 'หลังจบ ' + town, l, 'end');
+  }
+  return { ending: fl(g, 'ending'), mipRan: !!fl(g, 'mipRan'), rel: fl(g, 'finaleRelease') };
+}
+(async () => {
+  const ends = {}; for (let n = 0; n < N; n++) { const r = await life(n); const k = (r.ending || 'ไม่จบ') + '/' + (r.rel || '-'); ends[k] = (ends[k] || 0) + 1 }
+  console.log('# ตรวจคำพูดเทียบความคืบหน้า · ' + N + ' ชีวิต · เส้นทาง: ' + Object.entries(ends).map(([k, v]) => k + ' ×' + v).join(' · '));
+  const by = {}; for (const o of where.values()) (by[o.r.id] ||= []).push(o);
+  if (!where.size) console.log('✓ ไม่พบคำพูดที่ขัดกับความคืบหน้า');
+  for (const [id, list] of Object.entries(by)) {
+    console.log('\n## ' + id + ' — ' + list[0].r.why + ' (' + list.length + ' บรรทัด)');
+    for (const o of list.slice(0, 12)) console.log('- [' + [...o.src].slice(0, 3).join(' / ') + '] @ ' + [...o.at].slice(0, 2).join(' | ') + '\n  “' + o.t.slice(0, 160) + '”');
+  }
+  console.log('\nรวม ' + where.size + ' บรรทัดที่ต้องดู');
+})();
