@@ -1299,7 +1299,10 @@ list.sort((a, b) => a.y - b.y);
   if (window.NamePlate) window.NamePlate.draw(g, s.name, p.x, p.y + 6, { size: 14, dir: 'down' });   /* v98.606 · shared name plate */
  }
  /* v98.1328 · TODO §48.13: the gold ◆ over the station of the main quest step (js/main-quests.js · the world map sends it as a quest action) */
- if (KIND === 'town' && !editing) for (const s of M.stations) if (stationActs(s).some(id => actionInfo(id)?.quest)) { const p = project(s.u, s.v, 0); window.QuestGem?.draw(g, p.x, p.y - Math.max(230, (s.width || 300) * .85), t, { k: 1.7 }) } if (editing) {   /* v98.548 · players see the light + arrow instead of the old sign */
+ if (KIND === 'town' && !editing) for (const s of M.stations) { const qa = stationActs(s).map(actionInfo).filter(a => a?.quest); if (!qa.length) continue; const p = project(s.u, s.v, 0), top = p.y - Math.max(230, (s.width || 300) * .85);
+  /* v98.1331 · TODO §48.14 C: the person of the crossroad / quest waits here — their portrait in a gold ring (code stand-in until they have a walk sprite) */
+  const fa = qa.find(a => a.face); if (fa) faceBadge(g, fa.face, fa.faceName, p.x, top + 92, t);
+  window.QuestGem?.draw(g, p.x, top, t, { k: 1.7 }) } if (editing) {   /* v98.548 · players see the light + arrow instead of the old sign */
   const p = project(M.exit.u, M.exit.v);
   g.fillStyle = '#233a2ee0';
   g.fillRect(p.x - 58, p.y + 10, 116, 26);
@@ -1314,6 +1317,15 @@ list.sort((a, b) => a.y - b.y);
 }
 
 /* ---------- play ---------- */
+/* v98.1331 · a portrait medallion (top-centre of the painted bust, like the dialogue faces at 200%) */
+const FACE_IMG = new Map();
+function faceBadge(g, src, name, x, y, t) {
+ let im = FACE_IMG.get(src); if (!im) { im = new Image(); im.src = src; FACE_IMG.set(src, im) } if (!im.complete || !im.naturalWidth) return;
+ const r = 38, bob = Math.sin(t / 420) * 3, w = im.naturalWidth, sw = w * .5;
+ g.save(); g.translate(x, y + bob); g.shadowColor = '#0008'; g.shadowBlur = 10; g.beginPath(); g.arc(0, 0, r + 5, 0, 7); g.fillStyle = '#d8b46a'; g.fill(); g.shadowBlur = 0;
+ g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#1a2b26'; g.fill(); g.clip(); g.drawImage(im, w * .25, w * .02, sw, sw, -r, -r, r * 2, r * 2); g.restore();
+ if (name && window.NamePlate) window.NamePlate.draw(g, name, x, y + bob + r + 8, { size: 13, dir: 'down' });
+}
 function actionInfo(id) {
  return state?.actions?.find(a => a.id === id)
 }

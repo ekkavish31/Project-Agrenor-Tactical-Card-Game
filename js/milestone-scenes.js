@@ -43,13 +43,21 @@
       { who: null, text: '📍 ไปที่ดีปแคร์น แล้วเดินไปที่ปากเหมือง (◆) — จุดตัดสินใจสุดท้าย · เตรียมยาและทีมให้พร้อม' }
     ] }
   };
+  /* v98.1331 · TODO 48.14 A1: the collar was already released / broke before this milestone (early release · fed too much) — the voice cannot "want to say its name" any more.
+     Only facts from Canon A10 + js/endings.js earlyReleasePages (the blue light stays beside you · Mip ran toward the mine); no name. */
+  const RELEASED = { bg: BG('deepcairn'), tint: 'dusk', card: { kicker: 'เรื่องหลัก', title: 'เหมืองที่ปิด แต่ยังมีเสียงขุด' }, lines: [
+    { who: null, text: 'ข่าวจากดีปแคร์นมาถึงพร้อมกับเกวียนหุ้มเหล็กที่ผ่านถนนหลวงตอนรุ่งสาง ไม่มีใครบอกว่ามันไปไหน' },
+    { who: 'darren', face: 'worry', text: 'ชั้นล่างปิดต่อสาธารณะ … ข้าได้รับคำสั่งให้ยืนตรงนี้ แต่ข้าไม่ได้หูหนวก' },
+    { who: null, flash: '#9fd8ff', text: 'แสงสีฟ้าจาง ๆ ที่ลอยข้างไหล่คุณมาตั้งแต่คืนที่ Mip วิ่งหายไป หันไปทางเดียวกับที่มันไป — ทางดีปแคร์น' },
+    { who: null, text: '📍 ดีปแคร์น (ทางเหนือ): ไปฟังเสียงที่ปากเหมือง · ธอร์นวอตช์มีคนแปลกหน้ามาจากป่า — เดินตาม ◆' }
+  ] };
   const ORDER = ['signs', 'wake', 'release', 'chase', 'mine', 'climax'];
   function after(g, prev) {
     try {
       const M = root.MainStory, CS = root.Cutscene || (() => { try { return root.top !== root ? root.top.Cutscene : null } catch (e) { return null } })(); if (!M || !CS || !g?.village) return false; if (g.village.story?.mode === 'active') return false;
       const now = M.stage(g).id; if (!prev || now === prev || !SCENES[now]) return false;
       const flag = 'ms_' + now; if (M.flag(g, flag)) return false; M.set(g, flag, true);
-      CS.play(SCENES[now]); return true;
+      CS.play(now === 'release' && M.flag(g, 'finaleRelease') ? RELEASED : SCENES[now]); return true;
     } catch (e) { return false }
   }
   /* old saves already at a later stage: mark the passed stages so nothing replays */
@@ -59,6 +67,6 @@
   function goal(g) { try { if (root.MainQuests) { const q = root.MainQuests.current(g); return q && !q.wait ? root.MainQuests.goal(g) : null }   /* v98.1328 · the walked main quest (js/main-quests.js) decides the ◆ town */
     const M = root.MainStory; if (!M || !g?.village?.main) return null; const id = M.stage(g).id; if (id === 'chase' && M.flag(g, 'pitSeen')) return M.flag(g, 'mipRan') && !M.flag(g, 'trailStep') ? 'thornwatch' : null; if (id === 'mine' && num(M.flag(g, 'frontStep')) >= 3) return 'deepcairn'; return GOAL[id] || null } catch (e) { return null } }
   const num = x => Number.isFinite(+x) ? +x : 0;
-  root.MilestoneScenes = { SCENES, ORDER, GOAL, goal, after, seed };
+  root.MilestoneScenes = { RELEASED, SCENES, ORDER, GOAL, goal, after, seed };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MilestoneScenes;
 })(typeof window !== 'undefined' ? window : globalThis);

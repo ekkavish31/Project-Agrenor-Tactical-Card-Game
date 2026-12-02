@@ -15,7 +15,7 @@ const leftover = s => /\{[a-z]+\}/.test(s);
 const voices = Object.keys(L.V);
 for (const v of voices) {
   for (const k of ['open', 'close', 'small', 'meet', 'friend']) ok(Array.isArray(L.V[v][k]) && L.V[v][k].length >= 2, `voice ${v}.${k} has ≥2 lines`);
-  for (const ev of Object.keys(L.EVENTS)) ok((L.V[v].react[ev] || []).length >= 2, `voice ${v} reacts to ${ev} (≥2 lines)`);
+  for (const ev of Object.keys(L.EVENTS)) if (!/^story:/.test(ev)) ok((L.V[v].react[ev] || []).length >= 2, `voice ${v} reacts to ${ev} (≥2 lines)`);   /* v98.1331 · story:* use STORY_REACT (by what was chosen), checked below */
 }
 for (const p of Object.values(P)) ok(voices.includes(p.voice), `${p.id} has a known voice (${p.voice})`), ok(p.gossip >= 0 && p.gossip <= 3, `${p.id} gossip 0–3`);
 for (const sc of L.SCENES) { for (const w of sc.who) ok(P[w], `scene ${sc.id}: ${w} exists`); for (const [w] of sc.lines) ok(sc.who.includes(w), `scene ${sc.id}: speaker ${w} is in who`); if (sc.when?.ev) ok(L.EVENTS[sc.when.ev.split('@')[0]], `scene ${sc.id}: event ${sc.when.ev}`) }
@@ -110,5 +110,17 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   war.v = 2; txt = all(); ok(L.WAR_TALK[2].some(l => txt.includes(l)), 'phase 2: call-up / prices come up in small talk'); ok(!L.WAR_TALK[4].some(l => txt.includes(l)), 'phase 2 never says phase-4 things');
   war.v = 0; war.end = true; txt = all(); ok(L.WAR_TALK.after.some(l => txt.includes(l)), 'after the ending: the after-war lines');
   delete globalThis.MainStory; delete globalThis.WorldState; }
+/* v98.1331 · TODO §48.14 B1/B2: main-story news reaches the village by what the player chose */
+{ const SR = L.STORY_REACT; ok(!!SR, 'STORY_REACT exists');
+  for (const k of ['village', 'crown', 'north', 'light', 'shadow', 'none']) ok((SR.cross[k] || []).length >= 2, 'crossroad news for kind ' + k);
+  for (const k of ['third', 'light', 'shadow', 'aldren']) ok((SR.ending[k] || []).length >= 2, 'ending talk for ' + k);
+  ok(SR.quest.length >= 2 && SR.mipRan.length >= 2 && L.INF_TALK[1].length >= 2 && L.INF_TALK[2].length >= 2, 'quest / Mip / infection pools');
+  const NAMES = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ/;
+  const all = [...Object.values(SR.cross).flat(), ...SR.quest, ...SR.mipRan, ...Object.values(SR.ending).flat(), ...Object.values(L.INF_TALK).flat()];
+  ok(all.every(t => !NAMES.test(t)), 'village news never uses names the villagers cannot know');
+  const { M: M2 } = world({ seed: 3 });
+  M2.emit('story:cross', { event: 'ใบเรียกพล', destName: 'ด่านเมียร์นูล', kind: 'village', witness: ['marta'] });
+  const r = M2.talk('marta', { period: 'day' }); const txt = r?.text || '';
+  ok(/ใบเรียกพล|ด่านเมียร์นูล|คนตัวเล็ก|ภูมิใจ|ตอบแทน/.test(txt), 'a villager who saw it talks about the choice: ' + txt.slice(0, 80)) }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

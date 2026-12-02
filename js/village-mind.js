@@ -69,7 +69,7 @@
         .replace(/\{self\}/g, self ? nm(self) : '').replace(/\{role\}/g, self ? P[self]?.role || '' : '').replace(/\{name\}/g, heroName())
         .replace(/\{dest\}/g, e.destName || 'ที่นั่น').replace(/\{foe\}/g, LN.FOE[e.foe] || e.foeName || 'ศัตรู').replace(/\{biome\}/g, LN.BIOME[e.biome] || 'นอกหมู่บ้าน')
         .replace(/\{who\}/g, e.who ? nm(e.who) : (e.whoName || 'เพื่อนร่วมทาง')).replace(/\{other\}/g, e.who ? nm(e.who) : 'ใครบางคน')
-        .replace(/\{days\}/g, e.days ?? 'หลาย').replace(/\{gold\}/g, e.gold ?? '').replace(/\{job\}/g, e.jobName || 'งาน').replace(/\{result\}/g, e.result || 'เรียบร้อยดี');
+        .replace(/\{days\}/g, e.days ?? 'หลาย').replace(/\{gold\}/g, e.gold ?? '').replace(/\{job\}/g, e.jobName || 'งาน').replace(/\{result\}/g, e.result || 'เรียบร้อยดี').replace(/\{event\}/g, e.event || 'เรื่องนั้น');
     }
     /* choose a line nobody said recently (this person: last 15, anyone: last 30); falls back to the least recent */
     function fresh(id, list) {
@@ -93,6 +93,8 @@
       return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
     function reactLines(id, e) {
+      /* v98.1331 · TODO §48.14 B1: main-story news — by what the player chose (e.kind), the same for every voice (compose() adds the voice) */
+      if (/^story:/.test(e.type) && LN.STORY_REACT) { const R = LN.STORY_REACT[e.type.slice(6)] || LN.STORY_REACT[{ cross: 'cross', quest: 'quest', mipRan: 'mipRan', ending: 'ending' }[e.type.slice(6)]]; const list = Array.isArray(R) ? R : (R?.[e.kind] || R?.none || []); return { list, personal: false } }
       const per = LN.PERSONAL[id] || {}, keys = [e.type + '@' + e.dest, e.type + '@' + e.biome, e.type];
       for (const k of keys) if (per[k]?.length) return { list: per[k], personal: true };
       if (e.who && e.who !== id && LN.GOSSIP[e.type] && rng() < .4) return { list: LN.GOSSIP[e.type], personal: false };
@@ -212,8 +214,10 @@
     function warTalk() {
       try {
         const W = [root, root.parent, root.top].filter(Boolean), MS = W.map(w => { try { return w.MainStory } catch (e) { return null } }).find(Boolean), g = W.map(w => { try { return w.WorldState?.game?.() || null } catch (e) { return null } }).find(Boolean);
-        if (!MS || !g || !LN.WAR_TALK) return []; if (MS.flag(g, 'ending')) return LN.WAR_TALK.after || [];
-        return LN.WAR_TALK[MS.war(g)] || [];
+        if (!MS || !g || !LN.WAR_TALK) return []; const en = MS.flag(g, 'ending');
+        if (en) return [...(LN.WAR_TALK.after || []), ...(LN.STORY_REACT?.ending?.[en] || [])];   /* v98.1331 · B2: the ending the player reached, not one "after" for all */
+        const fi = Math.min(2, MS.infection?.(g, 'fernvale') || 0);
+        return [...(LN.WAR_TALK[MS.war(g)] || []), ...(fi ? LN.INF_TALK?.[fi] || [] : [])];
       } catch (e) { return [] }
     }
     /* a short line said aloud in the room (does not use up news; still avoids repeats) */

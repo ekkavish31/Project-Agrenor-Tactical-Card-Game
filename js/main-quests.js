@@ -38,7 +38,7 @@
   const notes = lines => lines.filter(l => /^✦/.test(String(l)));
   /* ---------- the steps, in story order ---------- */
   const STEPS = [
-    { id: 'faith', stage: 'signs', chapter: 'สงครามเริ่มส่งเสียง', title: 'คำของผู้แสวงบุญ', town: 'northgate', at: 'at:faith',
+    { id: 'faith', stage: 'signs', chapter: 'สงครามเริ่มส่งเสียง', title: 'คำของผู้แสวงบุญ', town: 'northgate', at: 'at:faith', who: 'helga', whoName: 'พี่น้องเฮลกา',
       goal: 'ไปด่านเมียร์นูล (ทางเหนือ) แล้วเดินไปที่พักผู้แสวงบุญ', hint: 'พี่น้องเฮลกาจุดเทียนอยู่ที่นั่น · เดินไปที่ ◆ ในด่าน',
       done: g => num(fl(g, 'faithVisits')) >= 3,
       nudge: 'คนจากทางเหนือมาถึงด่านเยอะขึ้นทุกวัน … ไปฟังเขาเล่าเองดีกว่าฟังข่าวลือ',
@@ -72,7 +72,7 @@
       goal: 'ไปนครหลวงชอราซา เดินไปพิพิธภัณฑ์ เทียบลายวงจรกับท่านหญิงโอเดตต์', hint: 'พิพิธภัณฑ์อยู่ริมจัตุรัส (◆) · เรียนสามบทติดกันในวันเดียว',
       done: g => num(fl(g, 'vaelari')) >= 3,
       async play(g, ctx) { const L = runTimes(ctx, 'st:circuit', 3 - num(fl(g, 'vaelari'))); await ctx.scene('📜 ลายวงจร', L.flatMap(l => pages(l))); return { lines: L } } },
-    { id: 'pit', stage: 'release', chapter: 'การปลดปล่อย', title: 'เสียงขุดใต้ดีปแคร์น', town: 'deepcairn', at: 'at:mine',
+    { id: 'pit', stage: 'release', chapter: 'การปลดปล่อย', title: 'เสียงขุดใต้ดีปแคร์น', town: 'deepcairn', at: 'at:mine', who: 'darren', whoName: 'เซอร์ดาร์เรน',
       goal: 'ไปดีปแคร์น (ทางเหนือ) แล้วเดินไปปากเหมือง ฟังเสียงจากชั้นล่าง', hint: 'ปากเหมืองอยู่ท้ายหมู่บ้าน (◆) · เซอร์ดาร์เรนเฝ้าอยู่',
       done: g => num(fl(g, 'pitListen')) >= 2,
       nudge: 'เกวียนหุ้มเหล็กพวกนั้นไปทางดีปแคร์น … ไปดูเองว่าข้างล่างนั่นมีอะไร',
