@@ -581,7 +581,7 @@
   /* ---------- card faces (old CardStudio design) ---------- */
   const cardKey = (group, id) => (group === 'movement' ? 'm-' : 'a-') + id;
   /* cards that have no picture yet borrow a close one */
-  const ART_SUB = { backstab: 'twin', dive: 'dash', tide: 'gust', formation: 'skill', counter: 'guard', evade: 'creep', firstAid: 'mend', ambush: 'creep', thunder: 'spell', chaosBolt: 'spell', chaosRend: 'quake', chaosWard: 'guard', cleave: 'quake', shieldBash: 'wall', volley: 'line', snipe: 'aimed', smite: 'spell', bless: 'mend', shadowStep: 'twin', ghostStep: 'twin', sweepFoot: 'push', windBlade: 'gust', lightLance: 'line', shadowDrain: 'spell', sleepMist: 'frost', lightningArc: 'thunder', emberBurst: 'flame', warCry: 'guard', sigLightM: 'dash', sigHeavyM: 'skill', sigLightF: 'spell', sigHeavyF: 'thunder' };
+  const ART_SUB = { backstab: 'twin', dive: 'dash', tide: 'gust', formation: 'skill', counter: 'guard', evade: 'creep', firstAid: 'mend', ambush: 'creep', thunder: 'spell', chaosBolt: 'spell', chaosRend: 'quake', chaosWard: 'guard', cleave: 'quake', shieldBash: 'wall', volley: 'line', snipe: 'aimed', smite: 'spell', bless: 'mend', shadowStep: 'twin', ghostStep: 'twin', sweepFoot: 'push', windBlade: 'gust', lightLance: 'line', shadowDrain: 'spell', sleepMist: 'frost', lightningArc: 'thunder', knockback: 'push', wallSlam: 'push', bounceBall: 'push', vortex: 'gust', tideSurge: 'tide', slipCut: 'twin', hitRun: 'attack', rushLine: 'dash', vault: 'dash', hookSwap: 'pull', throwOver: 'push', teamStrike: 'formation', followUp: 'twin', markBrand: 'spell', markBurst: 'spell', toxicSpread: 'spell', thornBind: 'spell', wardVeil: 'guard', mirrorCoat: 'guard', calmMind: 'guard', passBaton: 'mend', emberBurst: 'flame', warCry: 'guard', sigLightM: 'dash', sigHeavyM: 'skill', sigLightF: 'spell', sigHeavyF: 'thunder' };
   function faceHTML(group, id, mini) {
     const html = window.CardStudio?.renderCard(cardKey(group, id), { mini, fallbackArt: 'assets/cards/tactic-' + (ART_SUB[id] || id) + '.webp' });
     if (html) return html;
@@ -1034,7 +1034,7 @@
     const h = FB.hero(st), m = r.target || FB.monster(st);
     if (r.self) {
       h.pose = r.guard ? 'guard' : 'idle'; fx(r.fx, h, h, { color: r.heal ? '#7fe08a' : '#f4d36a' }); if (r.card === 'climb') fx('climbUp', h); if (r.card === 'perch') fx('perchFlag', h); impact(h, r.fx, false); h.flashUntil = 0;
-      await wait(260); if (r.heal) { STAT.healed.hero = (STAT.healed.hero || 0) + r.heal; floatText(h, '+' + r.heal, '#7fe08a') } if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff'); if (r.restore) floatText(h, 'STAMINA +' + r.restore, '#ffe08a'); if (r.cured?.length) floatText(h, 'CURED', '#c8f0ff'); if (r.evade) floatText(h, 'EVADE READY', '#bfe8ff'); if (r.counter) floatText(h, 'COUNTER READY', '#ffd9a0'); if (r.ambush) floatText(h, 'AMBUSH ×1.6', '#d9b8ff');
+      await wait(260); if (r.heal) { STAT.healed.hero = (STAT.healed.hero || 0) + r.heal; floatText(h, '+' + r.heal, '#7fe08a') } if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff'); if (r.restore) floatText(h, 'STAMINA +' + r.restore, '#ffe08a'); if (r.cured?.length) floatText(h, 'CURED', '#c8f0ff'); if (r.evade) floatText(h, 'EVADE READY', '#bfe8ff'); if (r.counter) floatText(h, 'COUNTER READY', '#ffd9a0'); if (r.ambush) floatText(h, 'AMBUSH ×1.6', '#d9b8ff'); if (r.warded) for (const u of r.warded) floatText(u, 'EVADE READY', '#bfe8ff'); if (r.mirror) floatText(h, 'MIRROR', '#d8e8ff'); if (r.focus) floatText(h, 'FOCUS ×' + r.focus, '#ffe9a0'); if (r.baton) { floatText(r.baton.unit, 'GUARD 8 · ×1.3', '#9cc8ff'); fx('shield', r.baton.unit, r.baton.unit, {}) }
       h.shown = h.hp; hudSync(); await wait(520); h.pose = 'idle'; return;
     }
     const last = !FB.monsters(st).some(u => u.hp > 0), kill = last, heavy = r.big > 1 || r.hits.reduce((a, x) => a + x.damage, 0) >= 20;
@@ -1060,6 +1060,16 @@
       for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
       if (r.bump) { const bu = r.bump.unit || m; shake(11, 320); fx('fallDust', bu); floatText(bu, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(bu, '💫 สตันท์', '#ffe08a', true); bu.shown = bu.hp; hudSync() }   /* v98.1166 · pushed into an obstacle */
       if (r.fall) { shake(12, 380); fx('fallDust', m); floatText(m, 'FALL −' + r.fall.damage, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
+      /* v98.1321 · the new card effects (rounds B–E): who else got moved / hit, and the hero's own repositioning */
+      const slide = (u, from, to) => walkAnim(u, [{ u: from.u + OFF - .5, v: from.v + OFF - .5 }, { u: to.u, v: to.v }], 5, true);
+      if (r.bounce) { fx('fallDust', r.bounce.unit); floatText(r.bounce.unit, 'BOUNCE −' + r.bounce.damage, '#ffb08a', false, true); r.bounce.unit.shown = r.bounce.unit.hp; hudSync() }
+      if (r.pulled?.length) { shake(5, 240); await Promise.all(r.pulled.map(p => slide(p.unit, p.from, p.unit))) }
+      for (const u of r.doused || []) floatText(u, 'DOUSED', '#9fe0ff', true);
+      if (r.swap) { shake(6, 220); await Promise.all([slide(h, r.swap.hero.from, r.swap.hero.to), slide(m, r.swap.target.from, r.swap.target.to)]); floatText(m, 'SWAP', '#cfe4ff', true) }
+      if (r.thrown) { shake(10, 320); await slide(m, r.thrown.from, r.thrown.to); fx('fallDust', m); if (r.thrown.fall) floatText(m, 'FALL −' + r.thrown.fall, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
+      if (r.retreat) await slide(h, r.retreat.from, r.retreat.to);
+      if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
+      if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { al.pose = 'idle' }, 420) }
       if (kill) { banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(260); h.pose = 'idle';
     }, { z: heavy ? 1.95 : 1.75 });
   }
@@ -1164,6 +1174,9 @@
         }
         if (r.moved && t.hp > 0) { const from = { u: t.vu - .5, v: t.vv - .5 }; shake(6, 200); await walkAnim(t, [from, { u: t.u, v: t.v }], 5, true) }
         if (r.bump) { shake(11, 320); fx('fallDust', t); floatText(t, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true); t.shown = t.hp; hudSync() }   /* v98.1163 */
+        if (r.bounce) { fx('fallDust', r.bounce.unit); floatText(r.bounce.unit, 'กระดอน −' + r.bounce.damage, '#ffb08a', false, true); r.bounce.unit.shown = r.bounce.unit.hp; hudSync() }   /* v98.1306 · round B */
+        if (r.pulled?.length) { shake(5, 240); await Promise.all(r.pulled.map(p => walkAnim(p.unit, [{ u: p.from.u + OFF - .5, v: p.from.v + OFF - .5 }, { u: p.unit.u, v: p.unit.v }], 5, true))) }
+        for (const u of r.doused || []) floatText(u, '💧 ดับไฟ', '#9fe0ff', true);
         for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
         if (r.stun && r.stun.hp > 0) { floatText(r.stun, 'FROZEN', '#bfe8ff', true); glows.push({ u: r.stun.vu, v: r.stun.vv, col: '150,220,255', r: UNIT * 1.4, t0: now(), dur: 700 }) }
         for (const x of r.hits) x.target.shown = x.target.hp; hudSync();
