@@ -62,7 +62,7 @@
   const CRIT = { hero: .15, ally: .12, monster: .08, mult: 1.5 };
   const CRYSTALS = 2, CRYSTAL_STAMINA = 15, HAND = { movement: 4, combat: 6 };
   /* v95.00 · the hero's growth in card battles: weapon cards add h.power (level, weapon, strength), element cards add h.spell (knowledge) */
-  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge']);
+  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge', 'markBrand', 'markBurst', 'toxicSpread', 'thornBind']);
   const cardBonus = (h, id) => Math.max(0, SPELL_CARDS.has(id) ? h.spell || 0 : h.power || 0) + (h.meleePlus && CARD[id] && CARD[id].range === 1 && !CARD[id].self ? h.meleePlus : 0);
   const jobMult = (h, id) => SPELL_CARDS.has(id) ? h.spellMult || 1 : 1;   /* v97.18: mage */
   const crystals = st => Math.max(0, (st.crystalMax || CRYSTALS) - (st.spent || 0));
@@ -132,8 +132,20 @@
        push: n (pushed n cells, stops at the first obstacle) · bumpDmg (collision damage instead of BUMP_DMG) · bumpStatus (status on a collision) · bounce (the unit it is slammed into is hurt too)
        vortex: r (every other foe within r+1 cells of the target is pulled one cell toward it) · douse (puts out burning on the target and on our side in the line) */
     knockback: { range: 1, dmg: 12, st: 14, push: 2, bumpDmg: 18, fx: 'blunt' }, wallSlam: { range: 1, dmg: 8, st: 12, push: 1, bumpDmg: 22, bumpStatus: 'shock', fx: 'blunt' },
-    bounceBall: { range: 1, dmg: 12, st: 14, push: 2, bounce: 8, fx: 'blunt' }, vortex: { range: 4, dmg: 6, st: 14, vortex: 1, fx: 'wind' },
-    tideSurge: { range: 3, dmg: 9, st: 14, push: 2, douse: 1, fx: 'water' }
+    bounceBall: { range: 1, dmg: 12, st: 14, push: 2, bounce: 8, fx: 'blunt' }, vortex: { range: 4, dmg: 6, st: 10, vortex: 1, fx: 'wind' },
+    tideSurge: { range: 3, dmg: 9, st: 14, push: 2, douse: 1, fx: 'water' },
+    /* v98.1321 · rounds C–E of the same proposal (balance: damage per stamina within the range of the existing cards of the same tier · see docs/CHANGELOG-TH.md):
+       through (dash to the cell behind the target) · retreat n (step back n cells after the hit) · upLevel (bonus per level the target stands higher) · followUp (bonus if the target was moved this turn)
+       team (each ally next to the target adds a hit) · swap · throwBack n (throw the adjacent foe behind you) · mark / burst (brand stacks ≤3 · burst per brand) · seed (drains 4/turn for 2 turns back to the user)
+       self: ward (dodge for you + allies next to you) · mirror (the next RANGED hit is sent back ×1.5) · focus (the next spell card ×1.4) · baton (nearest ally: guard 8 + next hit ×1.3) */
+    slipCut: { range: 3, dmg: 13, st: 14, through: 1, behind: 8, fx: 'knife' }, hitRun: { range: 1, dmg: 14, st: 12, retreat: 2, fx: 'sword' },
+    rushLine: { range: 4, dmg: 14, st: 14, leap: 1, push: 1, fx: 'blunt' }, vault: { range: 3, dmg: 12, st: 14, leap: 1, upLevel: 6, fx: 'blunt' },
+    hookSwap: { range: 3, dmg: 6, st: 10, swap: 1, fx: 'arcane' }, throwOver: { range: 1, dmg: 12, st: 14, throwBack: 3, fx: 'blunt' },
+    teamStrike: { range: 1, dmg: 14, st: 16, team: 8, fx: 'sword' }, followUp: { range: 1, dmg: 12, st: 12, followUp: 10, fx: 'knife' },
+    markBrand: { range: 4, dmg: 6, st: 10, mark: 1, fx: 'arcane' }, markBurst: { range: 4, dmg: 8, st: 14, burst: 12, fx: 'arcane' },
+    toxicSpread: { range: 3, dmg: 4, st: 12, fx: 'arcane' }, thornBind: { range: 4, dmg: 8, st: 14, seed: 1, fx: 'arcane' },
+    wardVeil: { self: true, ward: 1, st: 12, fx: 'shield' }, mirrorCoat: { self: true, mirror: 1, st: 10, fx: 'shield' },
+    calmMind: { self: true, guard: 6, focus: 1.4, st: 6, fx: 'arcane' }, passBaton: { self: true, baton: 1, st: 8, fx: 'heal' }
   };
   const hero = st => st.units[0];
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
@@ -175,7 +187,7 @@
   /* ---------- Kaelam elements (v94.02, js/elements.js): the attack's element vs the target's element ---------- */
   const EW = () => root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null);
   const WEAPON_EL = { bow: 'wind', axe: 'earth', tome: 'light', sword: 'fire', hammer: 'earth', staff: 'fusion', unarmed: 'earth', log: 'earth', knife: 'wind', spear: 'wind', rapier: 'water' };
-  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water' };
+  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water', slipCut: 'wind', hitRun: 'wind', rushLine: 'earth', vault: 'wind', hookSwap: 'wind', throwOver: 'earth', teamStrike: 'earth', followUp: 'wind', markBrand: 'light', markBurst: 'light', toxicSpread: 'nature', thornBind: 'nature' };
   const FX_EL = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', earth: 'earth', holy: 'light', heal: 'light', water: 'water', arcane: 'fusion' };
   const cardEl = (id, h) => CARD_EL[id] || WEAPON_EL[h.weapon] || 'earth';
   function elOf(u) { return u.el || null }
@@ -245,8 +257,8 @@
   /* ---------- v97.19 · status effects (unit.sts = {kind: turns left}) tied to elements and monster kinds ----------
      burn 🔥 / poison ☠: HP lost at the start of the unit's own turn · sleep 💤: skips its turns, a hit wakes it · silence 🔇: no element
      cards or skills · weak ⬇: hits ×0.75 · freeze and shock reuse the old stun (skip a turn) and slow (−2 move). */
-  const STATUS = { burn: { name: 'ไหม้', icon: '🔥', dot: 4, turns: 2 }, poison: { name: 'พิษ', icon: '☠', dot: 3, turns: 3 }, sleep: { name: 'หลับ', icon: '💤', turns: 2 }, silence: { name: 'ใบ้', icon: '🔇', turns: 2 }, weak: { name: 'อ่อนแรง', icon: '⬇', turns: 2 }, freeze: { name: 'แข็ง', icon: '❄' }, shock: { name: 'ชา', icon: '⚡' }, bind: { name: 'ติดเถาวัลย์', icon: '🌿', turns: 1 } };   /* v98.331 · bind: no walking until it ends */
-  const CARD_STATUS = { flame: ['burn', .5], emberBurst: ['burn', .6], snipe: ['weak', .35], frost: ['freeze', .35], thunder: ['shock', .45], tide: ['weak', .4], quake: ['weak', .3], gust: ['silence', .3], chaosBolt: ['weak', .5], chaosRend: ['silence', .4], sigLightF: ['weak', .75], sigHeavyF: ['shock', .6], shadowDrain: ['weak', .9], sleepMist: ['sleep', .55], lightningArc: ['shock', .4] };
+  const STATUS = { burn: { name: 'ไหม้', icon: '🔥', dot: 4, turns: 2 }, poison: { name: 'พิษ', icon: '☠', dot: 3, turns: 3 }, sleep: { name: 'หลับ', icon: '💤', turns: 2 }, silence: { name: 'ใบ้', icon: '🔇', turns: 2 }, weak: { name: 'อ่อนแรง', icon: '⬇', turns: 2 }, freeze: { name: 'แข็ง', icon: '❄' }, shock: { name: 'ชา', icon: '⚡' }, bind: { name: 'ติดเถาวัลย์', icon: '🌿', turns: 1 }, mark: { name: 'ตรา', icon: '✦', turns: 3 }, toxin: { name: 'พิษทวี', icon: '☣', dot: 3, turns: 3 }, seed: { name: 'เมล็ดดูด', icon: '🌱', dot: 4, turns: 2 } };   /* v98.331 · bind: no walking until it ends */
+  const CARD_STATUS = { toxicSpread: ['toxin', .85], thornBind: ['bind', 1], flame: ['burn', .5], emberBurst: ['burn', .6], snipe: ['weak', .35], frost: ['freeze', .35], thunder: ['shock', .45], tide: ['weak', .4], quake: ['weak', .3], gust: ['silence', .3], chaosBolt: ['weak', .5], chaosRend: ['silence', .4], sigLightF: ['weak', .75], sigHeavyF: ['shock', .6], shadowDrain: ['weak', .9], sleepMist: ['sleep', .55], lightningArc: ['shock', .4] };
   /* v98.955 · CARD FORGE (js/card-forge.js): stars / element / mod chip change a card's rule. CARD, CARD_STATUS and CARD_EL are rebuilt from the untouched originals each time a battle is created, so nothing sticks between fights. */
   const CARD_BASE = JSON.parse(JSON.stringify(CARD)), CARD_STATUS_BASE = JSON.parse(JSON.stringify(CARD_STATUS)), CARD_EL_BASE = { ...CARD_EL };
   function applyForge() {
@@ -267,8 +279,10 @@
   /* start of a unit's own turn: damage over time, count down; true = asleep (skip the turn) */
   function tickStatus(st, u, steps) {
     const s = u.sts; if (!s) return false; let skip = false;
-    for (const k of Object.keys(s)) { const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - (u.immortal ? 1 : 0), S.dot)); u.hp -= d; st.log.push(u.name + ' ' + S.name + ' −' + d); steps?.push({ unit: u, type: 'dot', kind: k, damage: d }) } if (k === 'sleep') skip = true; if (--s[k] <= 0) delete s[k] }
-    if (!Object.keys(s).length) delete u.sts; checkOutcome(st); return skip && alive(u);
+    for (const k of Object.keys(s)) { const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - (u.immortal ? 1 : 0), k === 'toxin' ? S.dot * (4 - Math.min(3, s[k])) : S.dot)); u.hp -= d;
+        if (k === 'seed' && d > 0) { const by = st.units.find(x => x.id === u.seedBy && alive(x)); if (by) by.hp = Math.min(by.maxHp, by.hp + d) }
+        if (k === 'toxin' && !alive(u)) { const nx = st.units.find(x => x !== u && x.side === u.side && alive(x) && dist(x, u) <= 1 && !x.sts?.toxin); if (nx) { (nx.sts ||= {}).toxin = STATUS.toxin.turns; st.log.push('พิษทวีลามไป ' + nx.name) } } st.log.push(u.name + ' ' + S.name + ' −' + d); steps?.push({ unit: u, type: 'dot', kind: k, damage: d }) } if (k === 'sleep') skip = true; if (--s[k] <= 0) delete s[k] }
+    if (!s.mark) u.marks = 0; if (!Object.keys(s).length) delete u.sts; checkOutcome(st); return skip && alive(u);
   }
   const weakMult = u => u.sts?.weak ? .75 : 1;
   function hurt(st, tgt, raw) {
@@ -530,7 +544,9 @@
     st.cur = a; st.acted = false; if (a.side === 'hero') st.turn = 'monster';   // let attack() resolve for this attacker
     const at = (() => { a.face = faceOf(a, t);
       if (st.cards && t.evade) { t.evade = 0; st.log.push(t.name + ' ก้าวหลบ ' + a.name + ' พลาด'); return { ok: true, damage: 0, target: t, notes: ['หลบ'], evaded: true } }
-      const crit = st.cards && (st.rng || Math.random)() < (a.side === 'monster' ? CRIT.monster : CRIT.ally), hm = st.cards ? heightMult(st, a, t) : 1, en = [], em = st.cards ? elMult(st, a.el, t, en) : 1, sm = sideMult(st, a, t, en), r = st.cards ? hurt(st, t, a.atk * (a.kind === 'pumpkinBoss' && dist(a, t) > 1 ? .55 : 1) * hm * em * sm * weakMult(a) * (crit ? CRIT.mult : 1)) : damageFor(st, a, t); if (st.cards && r.damage > 0 && MON_STATUS[a.kind] && (a.kind !== 'pumpkinBoss' || dist(a, t) > 1)) inflict(st, t, MON_STATUS[a.kind][0], MON_STATUS[a.kind][1], r.notes); r.notes.push(...en); if (crit) r.notes.unshift('คริติคอล'); if (hm !== 1) r.notes.push(heightNote(hm)); if (!st.cards) t.hp = Math.max(t.immortal ? 1 : 0, t.hp - r.damage);
+      if (st.cards && t.mirror && dist(a, t) > 1) { t.mirror = 0; const back = hurt(st, a, a.atk * 1.5); st.log.push(t.name + ' สะท้อนการโจมตีกลับ −' + back.damage); return { ok: true, damage: 0, target: t, notes: ['สะท้อน −' + back.damage], evaded: true, reflected: back.damage } }
+      const amb = a.id !== 'hero' && a.ambush ? a.ambush : 1; if (amb !== 1) a.ambush = 0;
+      const crit = st.cards && (st.rng || Math.random)() < (a.side === 'monster' ? CRIT.monster : CRIT.ally), hm = st.cards ? heightMult(st, a, t) : 1, en = [], em = st.cards ? elMult(st, a.el, t, en) : 1, sm = sideMult(st, a, t, en), r = st.cards ? hurt(st, t, a.atk * amb * (a.kind === 'pumpkinBoss' && dist(a, t) > 1 ? .55 : 1) * hm * em * sm * weakMult(a) * (crit ? CRIT.mult : 1)) : damageFor(st, a, t); if (st.cards && r.damage > 0 && MON_STATUS[a.kind] && (a.kind !== 'pumpkinBoss' || dist(a, t) > 1)) inflict(st, t, MON_STATUS[a.kind][0], MON_STATUS[a.kind][1], r.notes); r.notes.push(...en); if (crit) r.notes.unshift('คริติคอล'); if (hm !== 1) r.notes.push(heightNote(hm)); if (!st.cards) t.hp = Math.max(t.immortal ? 1 : 0, t.hp - r.damage);
       st.log.push(a.name + ' ตี ' + t.name + ' −' + r.damage + (r.notes.length ? ' (' + r.notes.join(', ') + ')' : ''));
       let counter = 0; if (st.cards && t.counter && alive(t) && dist(a, t) <= 1) { t.counter = 0; counter = hurt(st, a, 12).damage; st.log.push(t.name + ' สวนกลับ −' + counter) }
       /* v94: heavy monsters (shove) knock a target standing at a ledge off it — down 2+ levels costs 5 HP per level */
@@ -721,7 +737,7 @@
   /* the chosen target (st.target = unit id, set by clicking a monster) if it is in range, else the nearest one in range */
   /* v97.18 · job passives on the hero: rangePlus (ranger) · meleePlus (warrior) · spellMult (mage) · supportMult (cleric) · flankPlus (rogue) · guardPlus (guardian) */
   const reachOf = (h, rule) => rule.range > 1 ? rule.range + (h.rangePlus || 0) : rule.range;
-  function pickTarget(st, rule) { const h = hero(st), inR = targets(st, h, reachOf(h, rule)).filter(t => rule.high ? gap(st, h, t) >= rule.high : rule.leap ? gap(st, h, t) >= -1 : rule.aoe === 'splash' ? gap(st, t, h) < 2 : true), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
+  function pickTarget(st, rule) { const h = hero(st), inR = targets(st, h, reachOf(h, rule)).filter(t => rule.high ? gap(st, h, t) >= rule.high : rule.leap ? gap(st, h, t) >= (rule.upLevel ? -2 : -1) : rule.aoe === 'splash' ? gap(st, t, h) < 2 : true), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
   function setTarget(st, id) { const t = st.units.find(u => u.id === id && u.side === 'monster' && alive(u)); st.target = t ? t.id : null; return t || null }
   function playCombat(st, index) {
     const why = combatBlock(st, index); if (why) return { ok: false, reason: why };
@@ -738,19 +754,29 @@
       if (rule.restore) { h.stamina = Math.min(h.stMax || 100, h.stamina + rule.restore); out.restore = rule.restore }
       if (rule.heal) { const b = h.hp; h.hp = Math.min(h.maxHp, h.hp + Math.round(rule.heal * (h.supportMult || 1))); out.heal = h.hp - b }
       if (rule.perch) { h.perch = rule.perch; out.perch = true } if (rule.climb) { h.climb = 1; out.climb = true } if (rule.evade) { h.evade = 1; out.evade = true } if (rule.counter) { h.counter = 1; out.counter = true } if (rule.ambush) { h.ambush = rule.ambush; out.ambush = true }
+      if (rule.ward) { out.warded = st.units.filter(u => u.side === h.side && alive(u) && (u === h || dist(u, h) <= 1)); for (const u of out.warded) u.evade = 1; st.log.push(name + ' (หลบการโจมตีครั้งถัดไป ' + out.warded.length + ' คน)') }
+      if (rule.mirror) { h.mirror = 1; out.mirror = true; st.log.push(name + ' (สะท้อนการโจมตีระยะไกลครั้งถัดไป ×1.5)') }
+      if (rule.focus) { h.focus = rule.focus; out.focus = rule.focus; st.log.push(name + ' (การ์ดธาตุใบถัดไป ×' + rule.focus + ')') }
+      if (rule.baton) { const al = st.units.filter(u => u.side === h.side && u !== h && alive(u)).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (al) { al.guard = Math.max(al.guard || 0, 8); al.ambush = 1.3; out.baton = { unit: al }; st.log.push(name + ' → ' + al.name + ' (ป้องกัน 8 · ตีครั้งถัดไป ×1.3)') } else out.baton = null }
       st.log.push(name + (out.guard ? ' ป้องกัน ' + out.guard : out.heal ? ' ฟื้น ' + out.heal : out.restore ? ' แรง +' + out.restore : out.perch ? ' (ยึดที่สูง · โบนัสความสูง ×2)' : out.climb ? ' (ตานี้ปีนต่างระดับได้ 2 · ขึ้นเนินไม่เสียแต้ม)' : out.evade ? ' (หลบการโจมตีครั้งถัดไป)' : out.counter ? ' (สวนกลับเมื่อโดนตี)' : out.ambush ? ' (ตีครั้งถัดไป ×1.6)' : ''));
       return out;
     }
     heroActed(st);
     const d0 = gap(st, h, t);   // height difference before a dive moves the hero
     if (rule.leap) { const spot = leapSpot(st, h, t); if (spot) { out.leap = { from: { u: h.u, v: h.v }, to: spot }; h.u = spot.u; h.v = spot.v } }
+    if (rule.through) { const du = t.u - h.u, dv = t.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), to = { u: t.u + su, v: t.v + sv };
+      if (free(st, to.u, to.v, h) && Math.abs(lv(st, to.u, to.v) - lv(st, t.u, t.v)) <= 1) { out.leap = { from: { u: h.u, v: h.v }, to }; h.u = to.u; h.v = to.v; out.through = true } }
     h.face = faceOf(h, t);
     let bonus = 0, mult = 1; const extra = [];
+    if (rule.followUp && t._mvT === st.turns) { bonus += rule.followUp; extra.push('ต่อยอด +' + rule.followUp) }
+    if (rule.burst && t.marks) { bonus += rule.burst * t.marks; extra.push('ตรา ×' + t.marks) }
+    if (h.focus && SPELL_CARDS.has(id)) { mult *= h.focus; extra.push('สมาธิ ×' + h.focus); h.focus = 0 }
     if (rule.behind && t.face && faceOf(t, h) !== t.face) { bonus = rule.behind; extra.push('ข้างหลัง +' + rule.behind) }
     if (h.ambush) { mult = h.ambush; h.ambush = 0; extra.push('ซุ่ม ×1.6') }
     if (rule.leap) { const k = d0 > 0 ? 1 + .25 * Math.min(3, d0) : .85; mult *= k; extra.push(d0 > 0 ? 'กระโจนจากที่สูง ×' + k.toFixed(2) : 'ระดับเดียวกัน ×0.85') }
     else { const hm = heightMult(st, h, t); if (hm !== 1) { mult *= hm; extra.push(heightNote(hm)) } }
     if (rule.perLevel) bonus += Math.round(rule.perLevel * Math.max(0, d0));
+    if (rule.upLevel && d0 < 0) { bonus += rule.upLevel * -d0; extra.push('ขึ้นสูง +' + rule.upLevel * -d0) }
     if (rule.aoe === 'splash' && d0 >= 1) { mult *= 1.5; extra.push('ต่ำกว่า ×1.5') }
     out.target = t; { const F = st.loan?.force; if (F && !F.done && id === F.card && t.kind === F.on) F.done = true }
     const sm = sideMult(st, h, t, extra);
@@ -762,6 +788,14 @@
     if (rule.aoe) { const c = rule.aoe === 'self' ? h : t; for (const o of opponents(st, h)) { if (o === t || dist(o, c) > 1) continue; const g2 = gap(st, h, o); if (rule.aoe === 'splash' && g2 <= -2) continue; const crit = (st.rng || Math.random)() < CRIT.hero + (h.crit || 0), r = hurt(st, o, (rule.dmg + cardBonus(h, id)) * (rule.aoe === 'splash' ? (g2 >= 1 ? 1.5 : 1) * (h.ambush || 1) : mult) * sideMult(st, h, o) * (crit ? CRIT.mult : 1)); out.hits.push({ target: o, damage: r.damage, notes: r.notes, crit, splash: true }) } }
     if (rule.pierce) { const du = Math.abs(t.u - h.u) >= Math.abs(t.v - h.v) ? Math.sign(t.u - h.u) : 0, dv = du ? 0 : Math.sign(t.v - h.v); for (let k = 1; k < rule.pierce + 1 && !out.pierced; k++) { const o = opponents(st, h).find(x => x !== t && x.u === t.u + du * k && x.v === t.v + dv * k); if (o) { const r = hurt(st, o, (rule.dmg + cardBonus(h, id)) * mult * sm * elMult(st, cardEl(id, h), o, [])); out.hits.push({ target: o, damage: r.damage, notes: ['ทะลุ', ...r.notes], crit: false, splash: true }); out.pierced = o } } }
     if (rule.chain) { const nx = opponents(st, h).filter(x => x !== t && dist(x, t) <= rule.chain.r).sort((a, b) => dist(a, t) - dist(b, t))[0]; if (nx && (st.rng || Math.random)() < rule.chain.p) { const r = hurt(st, nx, (rule.dmg + cardBonus(h, id)) * .8 * elMult(st, cardEl(id, h), nx, [])); out.hits.push({ target: nx, damage: r.damage, notes: ['เด้งต่อ', ...r.notes], crit: false, splash: true }); out.chained = nx; if (CARD_STATUS[id] && r.damage > 0) { const k = inflict(st, nx, CARD_STATUS[id][0], CARD_STATUS[id][1]); if (k) (out.statuses ||= []).push({ unit: nx, kind: k }) } } }
+    if (rule.team) { for (const al of st.units.filter(u => u.side === h.side && u !== h && alive(u) && dist(u, t) <= 1)) { if (!alive(t)) break; const r = hurt(st, t, rule.team); out.hits.push({ target: t, damage: r.damage, notes: [al.name + ' ตีเสริม', ...r.notes], crit: false, by: al }); (out.team ||= []).push(al) } }
+    if (rule.burst) { t.marks = 0; if (t.sts) delete t.sts.mark }
+    if (rule.mark && alive(t)) { t.marks = Math.min(3, (t.marks || 0) + 1); (t.sts ||= {}).mark = STATUS.mark.turns; out.marked = { unit: t, n: t.marks }; st.log.push(t.name + ' ติดตรา ' + t.marks + ' ชั้น') }
+    if (rule.seed && alive(t)) { (t.sts ||= {}).seed = STATUS.seed.turns; t.seedBy = h.id; (out.statuses ||= []).push({ unit: t, kind: 'seed' }) }
+    if (rule.swap && alive(t)) { const a0 = { u: h.u, v: h.v }, b0 = { u: t.u, v: t.v }; h.u = b0.u; h.v = b0.v; t.u = a0.u; t.v = a0.v; t._mvT = st.turns; out.swap = { hero: { from: a0, to: b0 }, target: { from: b0, to: a0 } } }
+    if (rule.throwBack && alive(t)) { const su = Math.sign(h.u - t.u), sv = su ? 0 : Math.sign(h.v - t.v), b0 = { u: t.u, v: t.v };
+      for (let k = rule.throwBack; k >= 1; k--) { const u = h.u + su * k, v = h.v + sv * k; if (!free(st, u, v, t)) continue; let ok = true; for (let j = 1; j < k; j++) if (kind(st, h.u + su * j, h.v + sv * j) === 'blocked') ok = false; if (!ok) continue;
+        t.u = u; t.v = v; t._mvT = st.turns; const drop = Math.max(0, lv(st, b0.u, b0.v) - lv(st, u, v)), fd = drop ? Math.min(t.hp - (t.immortal ? 1 : 0), 5 * drop) : 0; if (fd > 0) t.hp -= fd; out.thrown = { from: b0, to: { u, v }, fall: fd }; st.log.push(t.name + ' ถูกเหวี่ยงไป ' + k + ' ช่อง' + (fd ? ' ตก −' + fd : '')); break } }
     if (rule.drain) { const b0 = h.hp, got = out.hits.some(x => x.damage > 0) ? rule.drain : 0; h.hp = Math.min(h.maxHp, h.hp + got); out.drain = h.hp - b0 }
     if (rule.evadeAfter) { h.evade = 1; out.evade = true }
     if (rule.turnAway && alive(t)) { const OPP = { SE: 'NW', NW: 'SE', SW: 'NE', NE: 'SW' }; t.face = OPP[faceOf(t, h)]; out.turned = t }
@@ -778,6 +812,7 @@
         break }
       out.moved = steps > 0; if (steps) out.pushSteps = steps; if (out.moved) { const drop = lv(st, fu, fv) - lv(st, t.u, t.v); if (drop >= 2 && !t.fly) { const fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.hp -= fd; out.fall = { drop, damage: fd }; st.log.push(t.name + ' ตกลง ' + drop + ' ระดับ −' + fd) } } }
     if (rule.slow && alive(t)) { t.slowed = 1; out.slowed = t }
+    if (rule.retreat) { const from = { u: h.u, v: h.v }; let k = 0; for (; k < rule.retreat; k++) if (!shove(st, h, t, 1)) break; if (k) out.retreat = { from, to: { u: h.u, v: h.v } } }
     if (CARD_STATUS[id] && out.hits.some(x => x.target === t && x.damage > 0)) { const k = inflict(st, t, CARD_STATUS[id][0], CARD_STATUS[id][1]); if (k) out.status = { unit: t, kind: k } }   /* v97.19 */
     if (CARD_STATUS[id] && rule.statusAll) { out.statuses = []; for (const o of new Set(out.hits.filter(x => x.damage > 0 && x.target !== t).map(x => x.target))) { const k = inflict(st, o, CARD_STATUS[id][0], CARD_STATUS[id][1]); if (k) out.statuses.push({ unit: o, kind: k }) } }   /* v98.1019 · splash cards that mark everyone they hit */
     checkOutcome(st);
@@ -957,7 +992,7 @@
     const nu = t.u + su * dir, nv = t.v + sv * dir;
     if (dir < 0 && nu === from.u && nv === from.v) return false;
     if (!free(st, nu, nv, t) || lv(st, nu, nv) - lv(st, t.u, t.v) > 1) return false;
-    t.u = nu; t.v = nv; return true;
+    t.u = nu; t.v = nv; t._mvT = st.turns; return true;
   }
   const setLoan = (st, L) => { st.loan = L; if (st.cards) { const drawn = []; ensureLoan(st, drawn); st.drawn = [...(st.drawn || []), ...drawn] } };
   /* v98.359 · what can be played right now (for the card chooser next to a clicked target / cell):
