@@ -595,7 +595,7 @@
   /* ---------- card faces (old CardStudio design) ---------- */
   const cardKey = (group, id) => (group === 'movement' ? 'm-' : 'a-') + id;
   /* cards that have no picture yet borrow a close one */
-  const ART_SUB = { backstab: 'twin', dive: 'dash', tide: 'gust', formation: 'skill', counter: 'guard', evade: 'creep', firstAid: 'mend', ambush: 'creep', thunder: 'spell', chaosBolt: 'spell', chaosRend: 'quake', chaosWard: 'guard', cleave: 'quake', shieldBash: 'wall', volley: 'line', snipe: 'aimed', smite: 'spell', bless: 'mend', shadowStep: 'twin', ghostStep: 'twin', sweepFoot: 'push', windBlade: 'gust', lightLance: 'line', shadowDrain: 'spell', sleepMist: 'frost', lightningArc: 'thunder', knockback: 'push', wallSlam: 'push', bounceBall: 'push', vortex: 'gust', tideSurge: 'tide', slipCut: 'twin', hitRun: 'attack', rushLine: 'dash', vault: 'dash', hookSwap: 'pull', throwOver: 'push', teamStrike: 'formation', followUp: 'twin', markBrand: 'spell', markBurst: 'spell', toxicSpread: 'spell', thornBind: 'spell', wardVeil: 'guard', mirrorCoat: 'guard', calmMind: 'guard', passBaton: 'mend', emberTrail: 'flame', frostPath: 'frost', stonePillar: 'quake', emberBurst: 'flame', warCry: 'guard', sigLightM: 'dash', sigHeavyM: 'skill', sigLightF: 'spell', sigHeavyF: 'thunder' };
+  const ART_SUB = { backstab: 'twin', dive: 'dash', tide: 'gust', formation: 'skill', counter: 'guard', evade: 'creep', firstAid: 'mend', ambush: 'creep', thunder: 'spell', chaosBolt: 'spell', chaosRend: 'quake', chaosWard: 'guard', cleave: 'quake', shieldBash: 'wall', volley: 'line', snipe: 'aimed', smite: 'spell', bless: 'mend', shadowStep: 'twin', ghostStep: 'twin', sweepFoot: 'push', windBlade: 'gust', lightLance: 'line', shadowDrain: 'spell', sleepMist: 'frost', lightningArc: 'thunder', knockback: 'push', wallSlam: 'push', bounceBall: 'push', vortex: 'gust', tideSurge: 'tide', slipCut: 'twin', hitRun: 'attack', rushLine: 'dash', vault: 'dash', hookSwap: 'pull', throwOver: 'push', teamStrike: 'formation', followUp: 'twin', markBrand: 'spell', markBurst: 'spell', toxicSpread: 'spell', thornBind: 'spell', wardVeil: 'guard', mirrorCoat: 'guard', calmMind: 'guard', passBaton: 'mend', emberTrail: 'flame', frostPath: 'frost', stonePillar: 'quake', crossSlash: 'twin', vitalStab: 'backstab', spearReach: 'line', axeSweep: 'whirl', groundPound: 'quake', pinShot: 'snipe', staffSpin: 'push', runeBolt: 'spell', lunge: 'line', tumbleCut: 'evade', stoneSpike: 'rockfall', galeLance: 'gust', holyRay: 'smite', chillWave: 'frost', blinkBolt: 'spell', windStep: 'gust', emberDash: 'flame', emberBurst: 'flame', warCry: 'guard', sigLightM: 'dash', sigHeavyM: 'skill', sigLightF: 'spell', sigHeavyF: 'thunder' };
   function faceHTML(group, id, mini) {
     const html = window.CardStudio?.renderCard(cardKey(group, id), { mini, fallbackArt: 'assets/cards/tactic-' + (ART_SUB[id] || id) + '.webp' });
     if (html) return html;
@@ -604,7 +604,7 @@
   }
   function cardName(group, id) { return group === 'movement' ? TD.MOVE[id]?.name : TD.COMBAT[id]?.name }
   function cardLine(group, id) {
-    if (group === 'movement') { const m = TD.MOVE[id]; return 'เดิน ' + m.move + (m.stamina ? ' · แรง ' + m.stamina : '') }
+    if (group === 'movement') { const m = TD.MOVE[id]; return 'เดิน ' + m.move + (m.stamina ? ' · แรง ' + m.stamina : '') + (m.note ? ' · ' + m.note : '') }
     const r = FB.cardRule(id); if (!r) return 'ยังไม่รองรับ';
     const stc = r.st ? ' · แรง ' + r.st : '';
     if (r.self && r.guard && r.heal) return 'ป้องกัน ' + r.guard + ' · ฟื้น HP ' + r.heal + stc;
