@@ -1,0 +1,131 @@
+{
+ "img:assets/objects/house-01.webp": {
+  "template": {
+   "ref": 1050,
+   "sw": 10.0,
+   "sh": 12.5,
+   "orderU": -6.0,
+   "orderV": -6.75,
+   "fw": 10.5,
+   "fh": 13.0,
+   "blockU": -5.75,
+   "blockV": -6.5,
+   "block": true,
+   "ps": {
+    "cx": -0.0687,
+    "l": 0.0213,
+    "r": -0.0373
+   }
+  },
+  "heroRatio": 7.271,
+  "enter": [
+   [
+    -4.27,
+    0.1
+   ]
+  ]
+ },
+ "img:assets/village-town/buildings/npc-house-8.webp": {
+  "template": {
+   "ref": 1005,
+   "sw": 17.5,
+   "sh": 3.5,
+   "orderU": -4.75,
+   "orderV": -4.75,
+   "fw": 18.0,
+   "fh": 4.0,
+   "blockU": -4.5,
+   "blockV": -4.5,
+   "block": true,
+   "ps": {
+    "cx": 0.3125,
+    "l": 0.3858,
+    "r": 0.0331
+   }
+  },
+  "heroRatio": 6.959,
+  "enter": [
+   [
+    -3.59,
+    -2.4
+   ]
+  ]
+ },
+ "img:assets/village-town/buildings/npc-house-6.webp": {
+  "template": {
+   "ref": 590,
+   "sw": 6.0,
+   "sh": 6.0,
+   "orderU": -2.5,
+   "orderV": -2.5,
+   "fw": 6.5,
+   "fh": 6.5,
+   "blockU": -2.25,
+   "blockV": -2.25,
+   "block": true,
+   "ps": {
+    "cx": -0.0187,
+    "l": 0.3234,
+    "r": -0.248
+   }
+  },
+  "heroRatio": 4.086,
+  "enter": [
+   [
+    -0.89,
+    1.1
+   ]
+  ]
+ },
+ "img:assets/village-town/buildings/npc-house-7.webp": {
+  "template": {
+   "ref": 795,
+   "sw": 12.5,
+   "sh": 4.0,
+   "orderU": -3.25,
+   "orderV": -3.5,
+   "fw": 13.0,
+   "fh": 4.5,
+   "blockU": -3.0,
+   "blockV": -3.25,
+   "block": true,
+   "ps": {
+    "cx": 0.275,
+    "l": 0.4531,
+    "r": 0.0113
+   }
+  },
+  "heroRatio": 5.505,
+  "enter": [
+   [
+    -4.83,
+    -0.9
+   ],
+   [
+    1.24,
+    -0.9
+   ]
+  ]
+ },
+ "img:assets/tactics/props/large/mine-wagon.webp": {
+  "template": {
+   "ref": 320,
+   "sw": 3.0,
+   "sh": 4.0,
+   "orderU": -1.0,
+   "orderV": -1.0,
+   "fw": 3.5,
+   "fh": 4.5,
+   "blockU": -0.75,
+   "blockV": -0.75,
+   "block": true,
+   "ps": {
+    "cx": -0.0812,
+    "l": 0.0638,
+    "r": -0.1624
+   }
+  },
+  "heroRatio": 2.216,
+  "enter": []
+ }
+}
