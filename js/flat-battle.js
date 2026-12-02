@@ -351,6 +351,7 @@
       const list = st.units.filter(alive), g = new Map(list.map(u => [u, u.ct || 0])), u = pickNext(list, g);
       for (const x of list) x.ct = g.get(x); if (u !== hero(st)) u.ct -= 100; st.active = u;   // the hero pays when his turn ends
       /* v97.19: burns / poison tick, sleepers lose the turn · v98.1322: a unit that starts its turn on a burning tile catches fire */
+      if (tileAt(st, u.u, u.v)?.k === 'spike' && u.side === 'monster') { delete st.tiles[u.u + ',' + u.v]; const sp = hurt(st, u, 12); (u.sts ||= {}).bind = STATUS.bind.turns; st.log.push(u.name + ' เหยียบกับดักหนาม −' + sp.damage + ' · ติดเถาวัลย์'); steps.push({ unit: u, type: 'tile', kind: 'spike', damage: sp.damage }); if (!alive(u)) { checkOutcome(st); continue } }
       if (tileAt(st, u.u, u.v)?.k === 'fire' && !u.sts?.burn) { (u.sts ||= {}).burn = STATUS.burn.turns; st.log.push(u.name + ' ยืนบนเปลวไฟ ติดไหม้'); steps.push({ unit: u, type: 'tile', kind: 'fire' }) }
       if (u.sts) { const slept = tickStatus(st, u, steps); if (st.outcome) break; if (!alive(u)) continue; if (slept) { st.log.push(u.name + ' หลับอยู่'); steps.push({ unit: u, type: 'sleep' }); if (u === hero(st)) u.ct -= 100; continue } }
       if (u === hero(st)) { if (st.rules?.onHeroTurn) steps.push(...(st.rules.onHeroTurn(st) || [])); beginHeroTurn(st); steps.push({ type: 'turn', unit: u }); return steps }   /* v98.492 · scene rules: round start */
@@ -569,6 +570,7 @@
         if (kn < 0) { if (shove(st, t, a, -1)) knock = { from, pull: true } } else { let k = 0; for (; k < kn; k++) if (!shove(st, t, a, 1)) { bump(st, t, o); break } if (k || o.bump) knock = { from, bump: o.bump ? o.bump.damage : 0 } }
         if (knock) { r.notes.push(knock.pull ? 'ถูกลากเข้า' : knock.bump ? 'กระเด็นชน −' + knock.bump : 'กระเด็น'); st.log.push(t.name + (knock.pull ? ' ถูกลากเข้าหา ' : ' กระเด็นจาก ') + a.name) } }
       if (st.cards && MON_DRAIN[a.kind] && r.damage > 0 && alive(a)) { const b0 = a.hp; a.hp = Math.min(a.maxHp, a.hp + MON_DRAIN[a.kind]); if (a.hp > b0) r.notes.push('ดูดเลือด +' + (a.hp - b0)) }
+      if (st.cards && t.thorns && a.side === 'monster' && dist(a, t) <= 1) { const th = hurt(st, a, t.thorns.dmg); r.notes.push('โดนหนามเสื้อ −' + th.damage); if (--t.thorns.n <= 0) t.thorns = null }
       if (st.cards && MON_THORN[t.kind] && a.side === 'hero' && dist(a, t) <= 1 && r.damage > 0) { const th = hurt(st, a, MON_THORN[t.kind]); r.notes.push('โดนหนาม −' + th.damage); st.log.push(a.name + ' โดนหนาม −' + th.damage) }
       return { ok: true, damage: r.damage, target: t, notes: r.notes, crit, counter, fall, knock } })();
     st.acted = keep.acted; st.mp = keep.mp; st.turn = keep.turn; st.cur = keep.cur; checkOutcome(st);
@@ -700,9 +702,14 @@
     flashPowder: { el: 'light', range: 3, dmg: 6, fx: 'arcane', status: ['freeze', 1] },
     /* v98.1033 · round A items */
     antiShock: { cure: 1, guard: 6, fx: 'shield' }, antiSilence: { cure: 1, restore: 15, fx: 'heal' }, wakeSalt: { cure: 1, fx: 'heal' }, echoBell: { cure: 1, restore: 30, fx: 'heal' }, guardBalm: { guard: 14, fx: 'shield' },
-    mendKit: { heal: 20, cure: 1, fx: 'heal' }, bigStew: { heal: 30, fx: 'heal' }, sleepDart: { el: 'water', range: 4, dmg: 6, fx: 'spear', status: ['sleep', .6] }, glueFlask: { el: 'nature', range: 3, dmg: 4, fx: 'earth', status: ['bind', .9] }
+    mendKit: { heal: 20, cure: 1, fx: 'heal' }, bigStew: { heal: 30, fx: 'heal' }, sleepDart: { el: 'water', range: 4, dmg: 6, fx: 'spear', status: ['sleep', .6] }, glueFlask: { el: 'nature', range: 3, dmg: 4, fx: 'earth', status: ['bind', .9] },
+    /* v98.1327 · the other 11 items of the proposal §5: move (+walking points) · pullN (drag n cells) · blast (push every adjacent foe 1) · thorns (next 3 melee hits taken: −4 to the attacker)
+       coat (the next attack card adds a status) · focus (next spell ×) · ward (dodge: you + allies next to you) · spike (a trap on the target's cell: −12 + bind when its turn starts there) · flare (weakens foes within n) */
+    hasteDust: { move: 2, fx: 'wind' }, hookRope: { el: 'earth', range: 3, dmg: 4, pullN: 2, fx: 'arcane' }, bangPetard: { blast: 1, fx: 'earth' }, thornCloak: { guard: 10, thorns: 4, fx: 'shield' },
+    emberOil: { coat: ['burn', .7], fx: 'fire' }, frostSalve: { coat: ['freeze', .4], fx: 'ice' }, venomOil: { coat: ['poison', .9], fx: 'arcane' }, focusTea: { focus: 1.3, fx: 'arcane' },
+    wardTag: { ward: 1, fx: 'shield' }, trapSpike: { el: 'earth', range: 3, dmg: 2, spike: 1, fx: 'earth' }, flareStone: { flare: 2, fx: 'arcane' }
   };
-  const ITEM_NAME = { mayBread: 'ขนมปังป้าเมย์', potion: 'ยาฟื้นฟู', bigPotion: 'ยาฟื้นฟูชั้นดี', elixir: 'น้ำอมฤต', tonic: 'ชาเรี่ยวแรง', bread: 'ขนมปังเดินทาง', mushroomSoup: 'ซุปเห็ดอุ่น ๆ', energyDrink: 'น้ำผึ้งป่าเข้มข้น', bandage: 'ผ้าพันแผลสะอาด', antidote: 'ยาถอนพิษ', stoneSkin: 'ยาผิวศิลา', guardCharm: 'เครื่องรางคุ้มกัน', smokeBomb: 'ระเบิดควัน', whetstone: 'หินลับมีด', firebomb: 'ระเบิดไฟ', iceBomb: 'ระเบิดน้ำแข็ง', thunderJar: 'โถสายฟ้า', holyWater: 'น้ำมนต์', poisonDart: 'ลูกดอกพิษ', oilFlask: 'ขวดน้ำมันไฟ', flashPowder: 'ผงแสงวาบ', antiShock: 'ยาแก้ชา', antiSilence: 'ลูกอมแก้ใบ้', wakeSalt: 'เกลือปลุกสติ', echoBell: 'กระดิ่งเรียกสติ', guardBalm: 'ยาทาเกราะแข็ง', mendKit: 'ชุดเย็บแผลเดินทาง', bigStew: 'ซุปเนื้อเต็มชาม', sleepDart: 'ลูกดอกกล่อมหลับ', glueFlask: 'ขวดกาวเหนียว' };
+  const ITEM_NAME = { mayBread: 'ขนมปังป้าเมย์', potion: 'ยาฟื้นฟู', bigPotion: 'ยาฟื้นฟูชั้นดี', elixir: 'น้ำอมฤต', tonic: 'ชาเรี่ยวแรง', bread: 'ขนมปังเดินทาง', mushroomSoup: 'ซุปเห็ดอุ่น ๆ', energyDrink: 'น้ำผึ้งป่าเข้มข้น', bandage: 'ผ้าพันแผลสะอาด', antidote: 'ยาถอนพิษ', stoneSkin: 'ยาผิวศิลา', guardCharm: 'เครื่องรางคุ้มกัน', smokeBomb: 'ระเบิดควัน', whetstone: 'หินลับมีด', firebomb: 'ระเบิดไฟ', iceBomb: 'ระเบิดน้ำแข็ง', thunderJar: 'โถสายฟ้า', holyWater: 'น้ำมนต์', poisonDart: 'ลูกดอกพิษ', oilFlask: 'ขวดน้ำมันไฟ', flashPowder: 'ผงแสงวาบ', antiShock: 'ยาแก้ชา', antiSilence: 'ลูกอมแก้ใบ้', wakeSalt: 'เกลือปลุกสติ', echoBell: 'กระดิ่งเรียกสติ', guardBalm: 'ยาทาเกราะแข็ง', mendKit: 'ชุดเย็บแผลเดินทาง', bigStew: 'ซุปเนื้อเต็มชาม', sleepDart: 'ลูกดอกกล่อมหลับ', glueFlask: 'ขวดกาวเหนียว', hasteDust: 'ผงเร่งฝีเท้า', hookRope: 'เชือกเกี่ยวเหล็ก', bangPetard: 'ประทัดไล่สัตว์', thornCloak: 'เสื้อคลุมหนาม', emberOil: 'น้ำมันลุกไหม้', frostSalve: 'ขี้ผึ้งเยือกเย็น', venomOil: 'น้ำมันพิษ', focusTea: 'ชาตั้งสมาธิ', wardTag: 'ป้ายเครื่องรางม่านกัน', trapSpike: 'กับดักหนามพื้น', flareStone: 'หินส่องแสงวาบ' };
   const itemRule = k => ITEM[k] || null;
   function itemDraw(st) {
     const bag = st.bag || {}, held = {}; for (const k of st.itemHand || []) held[k] = (held[k] || 0) + 1;
@@ -732,12 +739,19 @@
       if (r.heal) { const b = h.hp; h.hp = Math.min(h.maxHp, h.hp + r.heal); out.heal = h.hp - b }
       if (r.cure && h.sts) { out.cured = Object.keys(h.sts); delete h.sts; if (h.stun) h.stun = 0; h.slowed = 0 }
       if (r.evade) { h.evade = 1; out.evade = true } if (r.ambush) { h.ambush = r.ambush; out.ambush = true }
+      if (r.move) { st.mp += r.move; out.move = r.move } if (r.focus) { h.focus = r.focus; out.focus = r.focus } if (r.coat) { h.coat = r.coat; out.coat = r.coat[0] }
+      if (r.thorns) { h.thorns = { dmg: r.thorns, n: 3 }; out.thorns = r.thorns }
+      if (r.ward) { out.warded = st.units.filter(u => u.side === h.side && alive(u) && (u === h || dist(u, h) <= 1)); for (const u of out.warded) u.evade = 1 }
+      if (r.blast) { out.pushed = []; for (const o of opponents(st, h)) { if (dist(o, h) > 1 || !alive(o)) continue; const from = { u: o.u, v: o.v }, o2 = {}, sv = shove(st, o, h, 1); if (sv) out.pushed.push({ unit: o, from }); else if (sv === false) { bump(st, o, o2, 6); if (o2.bump) (out.bumps ||= []).push(o2.bump) } } }
+      if (r.flare) { out.statuses = []; for (const o of opponents(st, h)) if (alive(o) && dist(o, h) <= r.flare) { const k2 = inflict(st, o, 'weak', 1); if (k2) out.statuses.push({ unit: o, kind: k2 }) } }
       st.log.push(h.name + ' ใช้' + name + (out.heal ? ' ฟื้น ' + out.heal : '') + (out.restore ? ' แรง +' + out.restore : '') + (out.guard ? ' ป้องกัน ' + out.guard : '') + (out.cured ? ' · รักษาสถานะ' : ''));
       return out;
     }
     const t = itemTarget(st, r); heroActed(st); h.face = faceOf(h, t); out.target = t;
     const hit = (u, mult) => { const en = [], em = elMult(st, r.el, u, en), rr = hurt(st, u, r.dmg * mult * em); out.hits.push({ target: u, damage: rr.damage, notes: [...en, ...rr.notes], crit: false }); if (r.status && alive(u)) { const sk = inflict(st, u, r.status[0], r.status[1]); if (sk && u === t) out.status = { unit: u, kind: sk } } };
     hit(t, 1); if (r.aoe) for (const o of opponents(st, h)) if (o !== t && dist(o, t) <= r.aoe) hit(o, .7);
+    if (r.pullN && alive(t)) { const from = { u: t.u, v: t.v }; let k = 0; for (; k < r.pullN; k++) if (!shove(st, t, h, -1)) break; if (k) { out.moved = true; out.pulledFrom = from } }
+    if (r.spike && alive(t) && setTile(st, t.u, t.v, 'spike', 3)) out.tiles = [{ u: t.u, v: t.v, k: 'spike' }];
     st.log.push(h.name + ' ใช้' + name + ' −' + out.hits.reduce((a, x) => a + x.damage, 0)); checkOutcome(st); return out;
   }
   function cardRule(id) { return CARD[id] || null }
@@ -819,6 +833,7 @@
     if (rule.tile) { out.tiles = []; const R = rule.tileR || 0; for (let du = -R; du <= R; du++) for (let dv = -R; dv <= R; dv++) { if (Math.abs(du) + Math.abs(dv) > R) continue; const u = t.u + du, v = t.v + dv; if (setTile(st, u, v, rule.tile, 2)) out.tiles.push({ u, v, k: rule.tile }) } st.log.push((rule.tile === 'fire' ? 'เปลวไฟลุกบนพื้น ' : 'พื้นเป็นน้ำแข็งลื่น ') + out.tiles.length + ' ช่อง (2 เทิร์น)') }
     if (rule.pillar && alive(t)) { const du = t.u - h.u, dv = t.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), u = t.u + su, v = t.v + sv;
       if (free(st, u, v, null) && setTile(st, u, v, 'stone', 2)) { out.tiles = [{ u, v, k: 'stone' }]; st.log.push('เสาหินผุดขึ้นข้างหลัง ' + t.name + ' (2 เทิร์น)') } }
+    if (h.coat && alive(t) && out.hits.some(x => x.target === t && x.damage > 0)) { const k2 = inflict(st, t, h.coat[0], h.coat[1]); if (k2) (out.statuses ||= []).push({ unit: t, kind: k2 }); out.coated = h.coat[0]; h.coat = null }
     { const th = MON_THORN[t.kind]; if (th && dist(h, t) <= 1 && out.hits.some(x => x.target === t && x.damage > 0)) { const r = hurt(st, h, th); out.thorns = r.damage; st.log.push(h.name + ' โดนหนาม −' + r.damage) } }
     if (rule.drain) { const b0 = h.hp, got = out.hits.some(x => x.damage > 0) ? rule.drain : 0; h.hp = Math.min(h.maxHp, h.hp + got); out.drain = h.hp - b0 }
     if (rule.evadeAfter) { h.evade = 1; out.evade = true }
