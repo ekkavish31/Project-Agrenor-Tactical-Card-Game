@@ -1,4 +1,4 @@
-/* v98.1329 · node tools/audit-story-progress.cjs [lives=24] — creator 2 Dec 2026: "does what NPCs / dialogue windows / quests say match the path the player took?"
+/* v98.1331 · node tools/audit-story-progress.cjs [lives=24] — creator 2 Dec 2026: "does what NPCs / dialogue windows / quests say match the path the player took?"
    Plays many lives through the real story code (MainStory · Crossroads · MainQuests · StoryCast · Endings) with different choices, and at every milestone
    (and after each ending) collects EVERYTHING a player could read at that moment:
      town people (StoryCast.locals · every town) · news board · milestone scene · the open crossroads (text + choices) · main-quest scenes ·
@@ -30,9 +30,18 @@ const RULES = [
   { id: 'mip:present', re: /Mip (นอน|ตาม|กิน|กระดิก|ขด)|ปลอกคอของ Mip|ปลอกเล็ก ๆ ที่คอ/, bad: g => !!fl(g, 'mipRan') || ended(g), why: 'พูดถึง Mip/ปลอกคอเหมือนยังอยู่กับทีม ทั้งที่ Mip หนีไปแล้ว/เรื่องจบแล้ว' },
   { id: 'collar:after', re: /ฟังปลอกคอ|เสียงในปลอกคอ(อยาก|พูด)/, bad: g => !!fl(g, 'finaleRelease'), why: 'ชวนไปฟังปลอกคอ ทั้งที่ปลดปลอกคอไปแล้ว' }
 ];
+/* lines that LOOK early but are canon (creator 2 Dec 2026 "ทำไปเลย" after reading MAIN-STORY-CANON A5: "ตัวเบาบางไปไกลได้" — thinly infected animals travel far) */
+const EXEMPT = [
+  [/สัตว์ทมิฬดมกลิ่น Mip|สัตว์ทมิฬตัวสุดท้ายล้มลงข้างเทียน/, 'moonRite: ตัวเบาบางถูกกลิ่น Mip ดึงมา (A5 · A8)'],
+  [/ชาวบ้านเรียกมันว่าไข้ควันหรือไข้ทมิฬ/, 'หมอไอรีน: ผู้ป่วยเดินทางมาหา (A5 · A7)'],
+  [/รวงผึ้งด้านตะวันออกมีคราบดำ/, 'brookBees: ผึ้งบินไปทางตะวันออก ตัวเบาบางไปไกลได้ (A5)']
+];
+/* a line that names a place happens THERE (e.g. a crossroad in one town that travels to Deepcairn) */
+const PLACE = { 'ดีปแคร์น': 'deepcairn', 'ธอร์นวอตช์': 'thornwatch', 'เมียร์นูล': 'northgate', 'ชอราซา': 'lakenhold' };
 const where = new Map();   // finding key → {rule, text, where:Set, sample}
 function check(g, src, text, ctx, town) {
-  if (!text) return; const t = String(text);
+  if (!text) return; const t = String(text); if (EXEMPT.some(([re]) => re.test(t))) return;
+  for (const [n, id] of Object.entries(PLACE)) if (t.includes(n)) { town = id; break }
   for (const r of RULES) if (r.re.test(t) && r.bad(g, town)) {
     const k = r.id + '|' + t.slice(0, 140); const o = where.get(k) || { r, t, src: new Set(), at: new Set() };
     o.src.add(src); o.at.add(ctx); where.set(k, o);
@@ -47,8 +56,9 @@ function sweep(g, S, label) {
   }
   const news = SC.run(g, 'lakenhold', 'st:news', S, {}); for (const l of news.lines || []) check(g, 'กระดานข่าว', l, ctx); M.set(g, 'newsSeen', '');
   for (const s of M.signs(g)) check(g, 'ข่าว (signs)', s.text, ctx);
-  const sc = MSN.SCENES[M.stage(g).id]; if (sc && !ended(g)) for (const l of sc.lines) check(g, 'ฉากหมุด ' + M.stage(g).id, l.text, ctx);
-  if (VL?.WAR_TALK) { const pool = ended(g) ? VL.WAR_TALK.after : VL.WAR_TALK[war(g)]; for (const l of pool || []) check(g, 'ชาวบ้านเฟิร์นเวล (WAR_TALK)', l, ctx) }
+  const sc = M.stage(g).id === 'release' && fl(g, 'finaleRelease') ? MSN.RELEASED : MSN.SCENES[M.stage(g).id]; if (sc && !ended(g)) for (const l of sc.lines) check(g, 'ฉากหมุด ' + M.stage(g).id, l.text, ctx);
+  if (VL?.WAR_TALK) { const pool = ended(g) ? [...VL.WAR_TALK.after, ...(VL.STORY_REACT?.ending?.[fl(g, 'ending')] || [])] : [...(VL.WAR_TALK[war(g)] || []), ...(VL.INF_TALK?.[Math.min(2, M.infection(g, 'fernvale'))] || [])]; for (const l of pool || []) check(g, 'ชาวบ้านเฟิร์นเวล (WAR_TALK/INF_TALK/ตอนจบ)', l, ctx, 'fernvale') }
+  if (VL?.STORY_REACT && fl(g, 'mipRan')) for (const l of VL.STORY_REACT.mipRan) check(g, 'ชาวบ้านเฟิร์นเวล (Mip หาย)', l, ctx, 'fernvale');
   const q = MQ.tracker(g); if (q) for (const l of [q.goal, q.hint, q.nudge]) check(g, 'แถบเควสหลัก', l, ctx);
 }
 async function life(n) {
