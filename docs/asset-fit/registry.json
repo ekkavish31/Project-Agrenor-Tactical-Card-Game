@@ -1,0 +1,772 @@
+{
+ "note": "one row per fitted picture · id AF-### never changes · status: proposed = waiting for the creator · ready = fixed + checked, ready to use · in-game = already replaced in the game",
+ "items": [
+  {
+   "id": "AF-001",
+   "art": "img:assets/village-town/buildings/npc-house-5.webp",
+   "name": "บ้านไม้ npc-house-5",
+   "src": "assets/village-town/buildings/npc-house-5.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/npc-house-5.webp",
+   "width_for_map": 680,
+   "shift_uv": [
+    0.63,
+    0.63
+   ],
+   "heroRatio": 4.709,
+   "enter": [
+    [
+     -3.19,
+     0.1
+    ]
+   ],
+   "template": {
+    "ref": 680,
+    "sw": 10.0,
+    "sh": 4.0,
+    "orderU": -2.5,
+    "orderV": -2.5,
+    "fw": 10.5,
+    "fh": 4.5,
+    "blockU": -2.25,
+    "blockV": -2.25,
+    "block": true,
+    "ps": {
+     "cx": 0.1777,
+     "l": 0.3242,
+     "r": 0.0055
+    }
+   },
+   "size_rule": {
+    "what": "ประตูสูง 1.0 เท่าตัวละคร",
+    "frac": 0.212890625,
+    "target": 1.0
+   },
+   "note": "ผ่าน ชุด 1"
+  },
+  {
+   "id": "AF-002",
+   "art": "img:assets/tactics/props/crates.webp",
+   "name": "กองลัง crates",
+   "src": "assets/tactics/props/crates.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/crates.webp",
+   "width_for_map": 205,
+   "shift_uv": [
+    0.31,
+    0.31
+   ],
+   "heroRatio": 1.42,
+   "enter": [],
+   "template": {
+    "ref": 205,
+    "sw": 2.5,
+    "sh": 2.5,
+    "orderU": -0.75,
+    "orderV": -0.75,
+    "fw": 3.0,
+    "fh": 3.0,
+    "blockU": -0.5,
+    "blockV": -0.5,
+    "block": true,
+    "ps": {
+     "cx": -0.0187,
+     "l": -0.1561,
+     "r": -0.0484
+    }
+   },
+   "size_rule": {
+    "what": "ลังใบบนสูง 0.5 เท่าตัวละคร",
+    "frac": 0.35375,
+    "target": 0.5
+   },
+   "note": "ผ่าน ชุด 1"
+  },
+  {
+   "id": "AF-003",
+   "art": "img:assets/village-town/buildings/mirnul-gatehouse.webp",
+   "name": "ประตูด่านเมียร์นูล",
+   "src": "assets/village-town/buildings/mirnul-gatehouse.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/mirnul-gatehouse.webp",
+   "width_for_map": 737,
+   "shift_uv": [
+    2.65,
+    0.13
+   ],
+   "heroRatio": 3.532,
+   "enter": [
+    [
+     -2.92,
+     0.6
+    ],
+    [
+     -2.92,
+     -1.6
+    ]
+   ],
+   "template": {
+    "ref": 510,
+    "sw": 9.5,
+    "sh": 1.0,
+    "orderU": -3.25,
+    "orderV": -0.5,
+    "blockU": 0,
+    "blockV": 0,
+    "block": true,
+    "zb": [
+     [
+      -16,
+      -2
+     ],
+     [
+      -16,
+      -1
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -15,
+      -2
+     ],
+     [
+      -15,
+      -1
+     ],
+     [
+      -15,
+      0
+     ],
+     [
+      -14,
+      -2
+     ],
+     [
+      -14,
+      -1
+     ],
+     [
+      -14,
+      0
+     ],
+     [
+      -13,
+      -2
+     ],
+     [
+      -13,
+      -1
+     ],
+     [
+      -13,
+      0
+     ],
+     [
+      -12,
+      -2
+     ],
+     [
+      -12,
+      -1
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -11,
+      -2
+     ],
+     [
+      -11,
+      -1
+     ],
+     [
+      -11,
+      0
+     ],
+     [
+      -10,
+      -2
+     ],
+     [
+      -10,
+      -1
+     ],
+     [
+      -10,
+      0
+     ],
+     [
+      -3,
+      -2
+     ],
+     [
+      -3,
+      -1
+     ],
+     [
+      -3,
+      0
+     ],
+     [
+      -2,
+      -2
+     ],
+     [
+      -2,
+      -1
+     ],
+     [
+      -2,
+      0
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -2
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      -2
+     ],
+     [
+      2,
+      -1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      -2
+     ],
+     [
+      3,
+      -1
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "ps": {
+     "cx": 0.3524,
+     "l": 0.3358,
+     "r": 0.3333
+    },
+    "depth": {
+     "front": [
+      [
+       [
+        0,
+        107.53
+       ],
+       [
+        411,
+        185.62
+       ],
+       [
+        411,
+        541.076
+       ],
+       [
+        0,
+        473.672
+       ]
+      ],
+      [
+       [
+        10,
+        66
+       ],
+       [
+        117,
+        86.33
+       ],
+       [
+        117,
+        131.76
+       ],
+       [
+        10,
+        111.43
+       ]
+      ],
+      [
+       [
+        156,
+        82
+       ],
+       [
+        256,
+        101.0
+       ],
+       [
+        256,
+        158.17000000000002
+       ],
+       [
+        156,
+        139.17000000000002
+       ]
+      ],
+      [
+       [
+        293,
+        113
+       ],
+       [
+        412,
+        135.61
+       ],
+       [
+        412,
+        187.81
+       ],
+       [
+        293,
+        165.2
+       ]
+      ]
+     ],
+     "f": 1.5
+    }
+   },
+   "size_rule": {
+    "what": "ช่องประตูโค้งสูง 2.3 เท่าตัวละคร",
+    "frac": 0.65,
+    "target": 2.3
+   },
+   "note": "ผ่าน ชุด 1 (ดันข้างหลัง ×1.5)"
+  },
+  {
+   "id": "AF-004",
+   "art": "img:assets/objects/house-01.webp",
+   "name": "บ้านสวน house-01",
+   "src": "assets/objects/house-01.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/house-01.webp",
+   "width_for_map": 1050,
+   "shift_uv": [
+    0.02,
+    0.02
+   ],
+   "heroRatio": 7.271,
+   "enter": [
+    [
+     -4.23,
+     0.1
+    ]
+   ],
+   "template": {
+    "ref": 1050,
+    "sw": 10.0,
+    "sh": 12.5,
+    "orderU": -6.0,
+    "orderV": -6.75,
+    "fw": 10.5,
+    "fh": 13.0,
+    "blockU": -5.75,
+    "blockV": -6.5,
+    "block": true,
+    "ps": {
+     "cx": -0.0687,
+     "l": 0.0213,
+     "r": -0.0373
+    }
+   },
+   "size_rule": {
+    "what": "ประตูสูง 1.0 เท่าตัวละคร",
+    "frac": 0.1375,
+    "target": 1.0
+   },
+   "note": "ผ่าน ชุด 2"
+  },
+  {
+   "id": "AF-005",
+   "art": "img:assets/village-town/buildings/npc-house-8.webp",
+   "name": "บ้านยาว npc-house-8",
+   "src": "assets/village-town/buildings/npc-house-8.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/npc-house-8.webp",
+   "width_for_map": 1005,
+   "shift_uv": [
+    2.27,
+    2.27
+   ],
+   "heroRatio": 6.959,
+   "enter": [
+    [
+     -3.16,
+     -1.9
+    ]
+   ],
+   "template": {
+    "ref": 1005,
+    "sw": 17.5,
+    "sh": 3.5,
+    "orderU": -4.25,
+    "orderV": -4.25,
+    "fw": 18.0,
+    "fh": 4.0,
+    "blockU": -4.0,
+    "blockV": -4.0,
+    "block": true,
+    "ps": {
+     "cx": 0.3125,
+     "l": 0.3858,
+     "r": 0.0331
+    }
+   },
+   "size_rule": {
+    "what": "ประตูสูง 1.0 เท่าตัวละคร",
+    "frac": 0.14375,
+    "target": 1.0
+   },
+   "note": "ผ่าน ชุด 2"
+  },
+  {
+   "id": "AF-006",
+   "art": "img:assets/village-town/buildings/npc-house-6.webp",
+   "name": "บ้านไม้ npc-house-6",
+   "src": "assets/village-town/buildings/npc-house-6.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/npc-house-6.webp",
+   "width_for_map": 590,
+   "shift_uv": [
+    -0.1,
+    -0.1
+   ],
+   "heroRatio": 4.086,
+   "enter": [
+    [
+     -0.73,
+     1.6
+    ]
+   ],
+   "template": {
+    "ref": 590,
+    "sw": 5.5,
+    "sh": 6.5,
+    "orderU": -2.25,
+    "orderV": -2.25,
+    "fw": 6.0,
+    "fh": 7.0,
+    "blockU": -2.0,
+    "blockV": -2.0,
+    "block": true,
+    "ps": {
+     "cx": -0.0187,
+     "l": 0.3234,
+     "r": -0.248
+    }
+   },
+   "size_rule": {
+    "what": "ประตูสูง 1.0 เท่าตัวละคร",
+    "frac": 0.24375,
+    "target": 1.0
+   },
+   "note": "ผ่าน ชุด 2"
+  },
+  {
+   "id": "AF-007",
+   "art": "img:assets/village-town/buildings/npc-house-7.webp",
+   "name": "บ้านแฝด npc-house-7",
+   "src": "assets/village-town/buildings/npc-house-7.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/npc-house-7.webp",
+   "width_for_map": 949,
+   "shift_uv": [
+    2.46,
+    0.75
+   ],
+   "heroRatio": 5.505,
+   "enter": [
+    [
+     -5.09,
+     0.6
+    ],
+    [
+     0.98,
+     0.6
+    ]
+   ],
+   "template": {
+    "ref": 795,
+    "sw": 12.5,
+    "sh": 6.0,
+    "orderU": -3.25,
+    "orderV": -3.0,
+    "fw": 13.0,
+    "fh": 6.5,
+    "blockU": -3.0,
+    "blockV": -2.75,
+    "block": true,
+    "ps": {
+     "cx": 0.275,
+     "l": 0.4531,
+     "r": 0.0113
+    },
+    "depth": {
+     "front": [
+      [
+       52.5,
+       829.5
+      ],
+      [
+       52.5,
+       414.7
+      ],
+      [
+       262.7,
+       117.5
+      ],
+      [
+       494.9,
+       456.2
+      ],
+      [
+       638.7,
+       248.8
+      ],
+      [
+       868.2,
+       481.1
+      ],
+      [
+       868.2,
+       829.5
+      ]
+     ],
+     "f": 1.5
+    }
+   },
+   "size_rule": {
+    "what": "ประตูสูง 1.0 เท่าตัวละคร",
+    "frac": 0.18125,
+    "target": 1.0
+   },
+   "note": "ผ่าน ชุด 2 (ดันข้างหลัง ×1.5)"
+  },
+  {
+   "id": "AF-008",
+   "art": "img:assets/tactics/props/large/mine-wagon.webp",
+   "name": "เกวียนแร่ mine-wagon",
+   "src": "assets/tactics/props/large/mine-wagon.webp",
+   "batch": "1-2",
+   "status": "ready",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/mine-wagon.webp",
+   "width_for_map": 272,
+   "shift_uv": [
+    0.02,
+    0.02
+   ],
+   "heroRatio": 2.043,
+   "enter": [],
+   "template": {
+    "ref": 295,
+    "sw": 2.5,
+    "sh": 3.0,
+    "orderU": -0.75,
+    "orderV": -0.5,
+    "fw": 3.0,
+    "fh": 3.5,
+    "blockU": -0.5,
+    "blockV": -0.25,
+    "block": true,
+    "pm": [
+     0.9211,
+     -0.0078,
+     0,
+     1.0857
+    ]
+   },
+   "size_rule": {
+    "what": "ล้อสูง 0.5 เท่าตัวละคร",
+    "frac": 0.225,
+    "target": 0.5
+   },
+   "note": "ผ่าน ชุด 2 (ดัดทั้งภาพ · ของกลม)"
+  },
+  {
+   "id": "AF-009",
+   "art": "img:assets/village-town/buildings/npc-house-4.webp",
+   "name": "บ้านโรงเตี๊ยม npc-house-4 (ชอราซา)",
+   "src": "assets/village-town/buildings/npc-house-4.webp",
+   "batch": "3",
+   "status": "proposed",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/npc-house-4.webp",
+   "width_for_map": 700,
+   "shift_uv": [
+    1.54,
+    1.54
+   ],
+   "heroRatio": 4.847,
+   "enter": [
+    [
+     -3.05,
+     -0.4
+    ]
+   ],
+   "template": {
+    "ref": 700,
+    "sw": 11.5,
+    "sh": 3.0,
+    "orderU": -2.75,
+    "orderV": -2.5,
+    "fw": 12.0,
+    "fh": 3.5,
+    "blockU": -2.5,
+    "blockV": -2.25,
+    "block": true,
+    "ps": {
+     "cx": 0.2681,
+     "l": 0.3661,
+     "r": 0.1077
+    }
+   },
+   "size_rule": {
+    "what": "ประตูสูง 1.0 เท่าตัวละคร",
+    "frac": 0.2065,
+    "target": 1.0
+   },
+   "note": "ฐานหินใต้ผนังยาวด้านซ้าย (7.7°) · ข้างขวาสั้นและชัน (31°) · ไม่นับขั้นบันไดหน้าประตู"
+  },
+  {
+   "id": "AF-010",
+   "art": "img:assets/village-town/buildings/deepcairn-mine-portal.webp",
+   "name": "ปากเหมืองดีปแคร์น",
+   "src": "assets/village-town/buildings/deepcairn-mine-portal.webp",
+   "batch": "3",
+   "status": "proposed",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/deepcairn-mine-portal.webp",
+   "width_for_map": 580,
+   "shift_uv": [
+    0.87,
+    0.87
+   ],
+   "heroRatio": 4.016,
+   "enter": [
+    [
+     -1.87,
+     0.1
+    ]
+   ],
+   "template": {
+    "ref": 580,
+    "sw": 9.0,
+    "sh": 3.5,
+    "orderU": -2.0,
+    "orderV": -2.25,
+    "fw": 9.5,
+    "fh": 4.0,
+    "blockU": -1.75,
+    "blockV": -2.0,
+    "block": true,
+    "ps": {
+     "cx": 0.2356,
+     "l": 0.2368,
+     "r": 0.1053
+    }
+   },
+   "size_rule": {
+    "what": "ช่องปากเหมืองสูง 1.5 เท่า (เสนอ)",
+    "frac": 0.374,
+    "target": 1.5
+   },
+   "note": "⚑ ขนาดช่องปากเหมือง 1.5 เท่าเป็นข้อเสนอ ให้ผู้สร้างยืนยัน · ฐานเกาะขอบเสาหิน"
+  },
+  {
+   "id": "AF-011",
+   "art": "img:assets/village-town/props/picnic-bench.webp",
+   "name": "โต๊ะปิกนิก",
+   "src": "assets/village-town/props/picnic-bench.webp",
+   "batch": "3",
+   "status": "proposed",
+   "updated": "2026-12-02",
+   "baked": "docs/asset-fit/baked/picnic-bench.webp",
+   "width_for_map": 300,
+   "shift_uv": [
+    0.4,
+    0.4
+   ],
+   "heroRatio": 2.077,
+   "enter": [],
+   "template": {
+    "ref": 300,
+    "sw": 3.5,
+    "sh": 2.0,
+    "orderU": -1.75,
+    "orderV": -1.5,
+    "fw": 4.0,
+    "fh": 2.5,
+    "blockU": -1.5,
+    "blockV": -1.25,
+    "block": true,
+    "ps": {
+     "cx": 0.0556,
+     "l": 0.006,
+     "r": 0.1455
+    }
+   },
+   "size_rule": {
+    "what": "โต๊ะสูง 0.43 เท่า (เสนอ)",
+    "frac": 0.207,
+    "target": 0.43
+   },
+   "note": "⚑ ภาพเล็ก (324 px) · ฐานเกือบ 2:1 อยู่แล้ว ปรับน้อย · ขนาดโต๊ะ 0.43 เท่าเป็นข้อเสนอ"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{"batch": "3", "items": [
+ {"no": 1, "name": "บ้านโรงเตี๊ยม npc-house-4 (ชอราซา)", "src": "assets/village-town/buildings/npc-house-4.webp", "art": "img:assets/village-town/buildings/npc-house-4.webp",
+  "L": [30, 739], "M": [904, 856], "R": [1113, 729], "size": {"what": "ประตูสูง 1.0 เท่าตัวละคร", "frac": 0.2065, "target": 1.0}, "enter": [[449, 800, "+v"]], "now": 480,
+  "note": "ฐานหินใต้ผนังยาวด้านซ้าย (7.7°) · ข้างขวาสั้นและชัน (31°) · ไม่นับขั้นบันไดหน้าประตู"},
+ {"no": 2, "name": "ปากเหมืองดีปแคร์น", "src": "assets/village-town/buildings/deepcairn-mine-portal.webp", "art": "img:assets/village-town/buildings/deepcairn-mine-portal.webp",
+  "L": [30, 452], "M": [448, 562], "R": [600, 470], "size": {"what": "ช่องปากเหมืองสูง 1.5 เท่า (เสนอ)", "frac": 0.374, "target": 1.5}, "enter": [[251, 530, "+v"]], "now": 430,
+  "note": "⚑ ขนาดช่องปากเหมือง 1.5 เท่าเป็นข้อเสนอ ให้ผู้สร้างยืนยัน · ฐานเกาะขอบเสาหิน"},
+ {"no": 3, "name": "โต๊ะปิกนิก", "src": "assets/village-town/props/picnic-bench.webp", "art": "img:assets/village-town/props/picnic-bench.webp",
+  "L": [12, 128], "M": [180, 211], "R": [290, 140], "size": {"what": "โต๊ะสูง 0.43 เท่า (เสนอ)", "frac": 0.207, "target": 0.43}, "now": 220,
+  "note": "⚑ ภาพเล็ก (324 px) · ฐานเกือบ 2:1 อยู่แล้ว ปรับน้อย · ขนาดโต๊ะ 0.43 เท่าเป็นข้อเสนอ"}
+]}

@@ -4,7 +4,9 @@
   python3 assetfit.py grid  <picture> <out.png>                      picture at 800 px wide with a labelled grid (pick points here)
   python3 assetfit.py crop  <picture> <out.png> x0 y0 x1 y1         zoom in ORIGINAL pixel coordinates (refine a point)
   python3 assetfit.py edge  <picture> x0 x1                          lowest opaque pixel per column (snap a base point)
-  python3 assetfit.py review <spec.json> <out-prefix>               review sheet (<out>.png) + proposal data (<out>.json)
+  python3 assetfit.py review <spec.json> <out-prefix>               review sheet (<out>.png) + proposal data (<out>.json) + BAKED picture (docs/asset-fit/baked/)
+  python3 assetfit.py register <spec.json> <out.json> <batch> <status>   put the pieces in docs/asset-fit/registry.json with an id (AF-###) · status: proposed (waiting for the creator) | ready (checked by the creator, ready to use)
+  python3 assetfit.py status <AF-id|art-path> <proposed|ready|in-game>  change one piece's status after the creator's check
 
 Spec (points in ORIGINAL picture pixels; the "800 px grid" values must be divided by the scale `grid` prints):
   {"batch": "3", "items": [{
@@ -121,7 +123,8 @@ def review(spec_path, outp):
                 P, oy = deepen(P, Fs > .5, f); place0 = place; place = lambda p, _o=oy: (place0(p)[0], place0(p)[1] + _o)
                 how += f' + ดันข้างหลัง ×{f:g}'; geo['depth'] = {'front': o['front'], 'f': f}
         sz = o['size']; Wm = round(sz['target'] * HERO / (sz['frac'] * dscale) / 5) * 5; k = Wm / iw
-        anc = place((iw / 2, ANCHOR_Y * ih))   # the picture's anchor, after the warp (the warp keeps it as a fixed reference)
+        anc_old = place((iw / 2, ANCHOR_Y * ih))   # where the ORIGINAL anchor pixel went after the warp
+        anc = (P.shape[1] / 2, ANCHOR_Y * P.shape[0])   # BAKED picture: its own anchor pixel (centre · 92 %) — no padding; the frames are measured from it (below)
         tr = lambda p: ((place(p)[0] - anc[0]) * k, (place(p)[1] - anc[1]) * k)
         gp = [uv(*tr(p)) for p in o.get('ground', [L, M, R])]
         u0 = h2(min(p[0] for p in gp)); u1 = h2(max(p[0] for p in gp)); v0 = min(p[1] for p in gp); v1 = h2(max(p[1] for p in gp))
@@ -139,7 +142,15 @@ def review(spec_path, outp):
             yb = (L[1] + m1 * (x - L[0])) if x <= M[0] else (M[1] + m2 * (x - M[0]))
             eu, _ = uv(*tr((x, yb))); ents.append((eu, v1 + .6))
             if kind == 'through': ents.append((eu, v0 - .6))
-        out[o['art']] = dict(template={**tpl, **geo}, heroRatio=round(Wm / HERO, 3), enter=[[round(a_, 2), round(b_, 2)] for a_, b_ in ents])
+        # ---- BAKE (creator 2 Dec: "fix the ORIGINAL picture — the map already draws by one formula"): the corrected picture saved as a file (no runtime shear).
+        #      The map draws every picture with its anchor pixel (centre · 92 % of height) on (u,v); the template above is measured from THAT pixel of the baked file, so frames/entrances stay exact.
+        #      shift_uv = how far to move the station (u,v) if the picture must stay where it looked before (the anchor pixel is a different ground point now). width_for_map = drawn width px.
+        bk = Image.fromarray(P.clip(0, 255).astype(np.uint8), 'RGBA'); bdir = os.path.join(ROOT, 'docs', 'asset-fit', 'baked'); os.makedirs(bdir, exist_ok=True); bname = os.path.basename(o['src'])
+        bk.save(os.path.join(bdir, bname), 'WEBP', quality=95, method=6)
+        shv = ((anc[0] - anc_old[0]) * k, (anc[1] - anc_old[1]) * k); su, sv = uv(*shv)
+        bake = dict(file='docs/asset-fit/baked/' + bname, original=o['src'], size=[bk.width, bk.height], width_for_map=int(round(bk.width * k)), shift_uv=[round(su, 2), round(sv, 2)],
+                    note='replace the original file with this one; draw at width_for_map; add shift_uv to the station u,v to keep the picture where it was')
+        out[o['art']] = dict(template={**tpl, **geo}, heroRatio=round(Wm / HERO, 3), enter=[[round(a_, 2), round(b_, 2)] for a_, b_ in ents], bake=bake)
         # ---- preview on the sub-map grid
         CW, CH = 2600, 2200; cv = Image.new('RGBA', (CW, CH), (52, 74, 60, 255)); g = ImageDraw.Draw(cv)
         ax, ay = CW / 2 - (u0 + u1 - v0 - v1) * S / 2, CH * .80 - (u0 + u1 + v0 + v1) * S / 4
@@ -184,10 +195,30 @@ def review(spec_path, outp):
     for p_ in panels: sheet.paste(p_.convert('RGB'), (x, 44)); x += p_.width + 20
     sheet.save(outp + '.png'); json.dump(out, open(outp + '.json', 'w'), ensure_ascii=False, indent=1); print('wrote', outp + '.png', outp + '.json')
 
+REG = os.path.join(ROOT, 'docs', 'asset-fit', 'registry.json')
+def reg_load():
+    return json.load(open(REG)) if os.path.exists(REG) else {'note': 'one row per fitted picture · id AF-### never changes · status: proposed = waiting for the creator · ready = fixed + checked, ready to use · in-game = already replaced in the game', 'items': []}
+def register(spec_path, data_path, batch, status):
+    import datetime
+    R = reg_load(); spec = json.load(open(spec_path)); data = json.load(open(data_path)); today = datetime.date.today().isoformat()
+    for o in spec['items']:
+        d = data[o['art']]; row = next((r for r in R['items'] if r['art'] == o['art']), None)
+        if not row: row = {'id': 'AF-%03d' % (len(R['items']) + 1), 'art': o['art']}; R['items'].append(row)
+        row.update(name=o['name'], src=o['src'], batch=str(batch), status=status, updated=today, baked=d['bake']['file'], width_for_map=d['bake']['width_for_map'], shift_uv=d['bake']['shift_uv'],
+                   heroRatio=d['heroRatio'], enter=d['enter'], template=d['template'], size_rule=o['size'], note=o.get('note', ''))
+    json.dump(R, open(REG, 'w'), ensure_ascii=False, indent=1); print('registry:', len(R['items']), 'pieces ·', ', '.join(r['id'] + ' ' + r['status'] for r in R['items'][-len(spec['items']):]))
+def set_status(key, status):
+    R = reg_load(); n = 0
+    for r in R['items']:
+        if key in (r['id'], r['art'], r['src']): r['status'] = status; n += 1
+    json.dump(R, open(REG, 'w'), ensure_ascii=False, indent=1); print('updated', n)
+
 if __name__ == '__main__':
     c = sys.argv[1] if len(sys.argv) > 1 else ''
     if c == 'grid': grid(sys.argv[2], sys.argv[3])
     elif c == 'crop': crop(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]))
     elif c == 'edge': edge(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
     elif c == 'review': review(sys.argv[2], sys.argv[3])
+    elif c == 'register': register(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+    elif c == 'status': set_status(sys.argv[2], sys.argv[3])
     else: print(__doc__)

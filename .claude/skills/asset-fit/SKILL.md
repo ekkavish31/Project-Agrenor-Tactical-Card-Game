@@ -14,6 +14,13 @@ description: Prepare game pictures (buildings, props) for AI town building in Pr
 - ตรวจภาพรีวิวเองก่อนส่งทุกครั้ง (เปิดดูด้วย Read) · ชิ้นที่ไม่มั่นใจติด ⚑ และบอกเหตุผล
 - ตอบผู้สร้างเป็นภาษาไทย
 
+## งานที่ต้องได้ต่อชิ้น (ผู้สร้างย้ำ 2 ธ.ค.) — ครบทุกข้อก่อนส่งตรวจ
+1. **ฐานเอียง** → ดัดเข้ามุมเกม 2:1 · **แก้ที่ไฟล์ภาพต้นฉบับ (bake)** ไม่ใช่เก็บค่าเฉือนให้ตัววาดแก้ตอนวาด — สูตรวาดในแมพมีอยู่แล้ว ต้องเป็นสูตรเดียว (ไฟล์ออกที่ `docs/asset-fit/baked/`)
+2. **ขนาดที่ถูกต้อง** → `width_for_map` (px ที่ใส่ที่จุดวางภาพ) จากเกณฑ์ความสูงตัวละคร + `shift_uv` (ขยับจุดวาง u,v เท่านี้เพื่อให้ภาพอยู่ที่เดิม)
+3. **กริดฟ้า = กริดกำหนดการบัง (order)** · **กริดแดง = บล็อกการเดิน (block)** → ได้จาก `template` (`sw sh orderU orderV fw fh blockU blockV zb`) ใช้รูปแบบเดียวกับ `js/art-frames.js`
+4. **ทางเข้า (`enter`)** ถ้าเป็นอาคาร (ประตู/บันได) · ของที่ไม่ใช่อาคารไม่มี
+5. **ขึ้นทะเบียน + id** → `register` ใส่ `docs/asset-fit/registry.json` (id `AF-###` ไม่เปลี่ยน) · สถานะ `proposed` = รอผู้สร้างตรวจ · `ready` = แก้และตรวจแล้ว พร้อมใช้ · `in-game` = ใส่ในเกมแล้ว · **ผู้สร้างตรวจผ่านแล้วค่อย `status <id> ready`** · แล้วอัปเดตตารางใน `docs/ASSET-FIT-METHOD-TH.md` + TODO 48.15 TB1c ทุกครั้ง
+
 ## ขั้นตอน (สคริปต์: `.claude/skills/asset-fit/scripts/assetfit.py` · ต้องมี Pillow + numpy)
 1. **เลือกชิ้น** — เริ่มจากภาพที่แมพเมืองใช้จริง (`grep -o "'img:assets/[^']*'" js/town-walk-maps.js | sort | uniq -c`) · ห้ามใช้อาคารเฉพาะของเฟิร์นเวลกับเมืองอื่น
 2. **ดูภาพบนกริด**: `python3 assetfit.py grid <ภาพ> <out.png>` → Read ภาพ → วาง 3 จุดฐาน ตามกติกา §2 ของเอกสาร (พิกัดกริด ÷ scale ที่สคริปต์พิมพ์ = พิกัดภาพจริง)
@@ -21,7 +28,7 @@ description: Prepare game pictures (buildings, props) for AI town building in Pr
 4. **ตรวจความหนา**: ชิ้นที่หน้าตรงมาก (มุมขอบหน้า ≤ ~10°) มักบาง → ใส่ `front` (+ `holes`) + `depth` (เพดาน 1.5)
 5. **ชิ้นที่มีของกลม** (ล้อ ถัง) หรือเส้นแบ่งการเฉือนจะผ่านส่วนสำคัญ → `"mode": "affine"` (ยอมบีบเล็กน้อย)
 6. **เขียน spec** `docs/asset-fit/batchN-spec.json` (รูปแบบใน docstring ของสคริปต์ · ตัวอย่างที่ผ่านแล้ว `docs/asset-fit/passed-spec.json`)
-7. **ทำรีวิว**: `python3 assetfit.py review docs/asset-fit/batchN-spec.json <scratchpad>/batchN` → Read ตรวจเอง → แก้ → ส่งภาพให้ผู้สร้างด้วย SendUserFile
+7. **ทำรีวิว**: `python3 assetfit.py review docs/asset-fit/batchN-spec.json <scratchpad>/batchN` (ได้ภาพรีวิว + ไฟล์ bake) → Read ตรวจเอง → แก้ → `register … proposed` → ส่งภาพให้ผู้สร้างด้วย SendUserFile
 8. ผลตรวจ → อัปเดตเอกสารวิธีทำงาน + ย้ายชิ้นที่ผ่านเข้า `passed-spec.json` · commit/push บรานช์
 
 ## ข้อมูลที่ได้ต่อชิ้น (`<out>.json`)

@@ -851,7 +851,7 @@ function drawFloor() {
  t.clearRect(0, 0, 2200, 1400);
  t.fillStyle = TownArt.pattern(t, 'grass') || '#7d906b';
  t.fillRect(0, 0, 2200, 1400);
- if (surroundOn()) { try { if (SURROUND_TREES) PlaceSurround.ground(t, F, project, surroundBiome(), surroundSeed()); else PlaceSurround.paintBackdrop(t, TownArt.image(PlaceSurround.backdropSrc(surroundTown(), KIND), true)) } catch (e) { console.warn('[surround]', e) } }   /* v98.1337 · around the floor: a painted scene of the place, blurred like the battle arena (the sprite trees of v98.1336 were too busy · ?surround=trees brings them back) */
+ if (surroundOn()) { try { if (SURROUND_TREES) PlaceSurround.ground(t, F, project, surroundBiome(), surroundSeed()); else { const src = PlaceSurround.backdropSrc(surroundTown(), KIND); if (src) PlaceSurround.paintBackdrop(t, TownArt.image(src, true)); else PlaceSurround.paintGreen(t) } } catch (e) { console.warn('[surround]', e) } }   /* v98.1337 · around the floor: a painted scene of the place, blurred like the battle arena (the sprite trees of v98.1336 were too busy · ?surround=trees brings them back) */
  const pts = [
   [-F.w, -F.d],
   [F.w, -F.d],
