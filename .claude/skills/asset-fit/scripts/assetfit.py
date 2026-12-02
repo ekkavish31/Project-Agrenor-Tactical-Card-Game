@@ -96,7 +96,7 @@ def deepen(P, Fs, f, T=420):
 
 # ---------------- review sheet ----------------
 def review(spec_path, outp):
-    spec = json.load(open(spec_path)); out = {}; panels = []
+    spec = json.load(open(spec_path)); out = {}; panels = []; PH1 = str(spec.get('phase', '2')) == '1'   # phase 1 = base + size ONLY (creator 2 Dec: pass base + size first, THEN do the blue/red frames + entrances)
     for o in spec['items']:
         im = Image.open(path(o['src'])).convert('RGBA'); iw, ih = im.size; A = np.array(im).astype(np.float32)
         L, M, R = [tuple(o[k]) for k in 'LMR']; m1, m2 = slopes(L, M, R); mode = o.get('mode', 'split'); f = float(o.get('depth', 1))
@@ -158,14 +158,18 @@ def review(spec_path, outp):
         for gu in range(-16, 17): g.line([Pm(gu, -16), Pm(gu, 16)], fill=(80, 104, 88, 255)); g.line([Pm(-16, gu), Pm(16, gu)], fill=(80, 104, 88, 255))
         wi = Image.fromarray(P.clip(0, 255).astype(np.uint8), 'RGBA'); wi = wi.resize((max(1, int(wi.width * k)), max(1, int(wi.height * k))), Image.LANCZOS)
         px0, py0 = int(ax - anc[0] * k), int(ay - anc[1] * k); cv.alpha_composite(wi, (px0, py0))
+        if PH1: zb = None; ents_draw = []
+        else: ents_draw = ents
         ov = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); go = ImageDraw.Draw(ov); dia = lambda a0, b0, a1, b1: [Pm(a0, b0), Pm(a1, b0), Pm(a1, b1), Pm(a0, b1)]
-        if zb:
+        if PH1: pass
+        elif zb:
             for i, j in zb: go.polygon(dia(i * .5, j * .5, (i + 1) * .5, (j + 1) * .5), fill=(255, 60, 60, 70))
         else:
             bu, bv = tpl['blockU'], tpl['blockV']; go.polygon(dia(bu - tpl['fw'] / 2, bv - tpl['fh'] / 2, bu + tpl['fw'] / 2, bv + tpl['fh'] / 2), fill=(255, 60, 60, 55), outline=(255, 70, 70, 255))
-        go.polygon(dia(u0, v0, u1, v1), outline=(70, 180, 255, 255), width=3); cv.alpha_composite(ov); g = ImageDraw.Draw(cv)
+        if not PH1: go.polygon(dia(u0, v0, u1, v1), outline=(70, 180, 255, 255), width=3)
+        cv.alpha_composite(ov); g = ImageDraw.Draw(cv)
         fx, fy = Pm(u1, v1); g.line([(fx - 300, fy - 150), (fx, fy), (fx + 300, fy - 150)], fill=(90, 240, 130, 255), width=2)
-        for (eu, ev) in ents: x, y = Pm(eu, ev); g.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(255, 210, 0, 255), outline=(60, 40, 0, 255))
+        for (eu, ev) in ents_draw: x, y = Pm(eu, ev); g.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(255, 210, 0, 255), outline=(60, 40, 0, 255))
         hu, hv = ents[0] if ents else (u1 + .3, (v0 + v1) / 2 + 1.2); hx, hy = Pm(hu, hv); Wb = HERO * .30
         g.ellipse([hx - Wb * .6, hy - 6, hx + Wb * .6, hy + 6], fill=(0, 0, 0, 90)); g.rounded_rectangle([hx - Wb / 2, hy - HERO * .78, hx + Wb / 2, hy], radius=int(Wb / 2.5), fill=(225, 90, 70, 235))
         g.ellipse([hx - HERO * .11, hy - HERO, hx + HERO * .11, hy - HERO * .78], fill=(245, 205, 170, 255))
