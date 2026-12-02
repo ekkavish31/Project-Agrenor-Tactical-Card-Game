@@ -67,7 +67,7 @@ function talkStep(o){return {tag:'real',...o,talk:o.talk,check:d=>!!d.talked,act
 const PLACE_BG={forge:{bg:'assets/forge.webp'},market:{bg:'assets/market.webp'},shop:{bg:'assets/market.webp'},square:{bg:'assets/market.webp'},inn:{art:'innHall'},guild:{art:'guildHall'},temple:{art:'temple'},healer:{art:'hearth'}};
 let TALK_NPC=null;
 function talkNpcOf(id){if(!TALK_NPC){TALK_NPC={};for(const s of STEPS)if((s.talk||s.npc)&&s.outro&&typeof s.outro==='string')TALK_NPC[s.outro]=s.talk||s.npc}return TALK_NPC[id]||null}
-function sceneAt(id){const sc=D().SCENES[id];if(!sc)return sc;try{const npc=talkNpcOf(id);if(!npc)return sc;const at=String(npcPlace(npc)||'');
+function sceneAt(id){const sc=D().SCENES[id];if(!sc||sc.mode==='S')return sc;try{const npc=talkNpcOf(id);if(!npc)return sc;const at=String(npcPlace(npc)||'');
   if(root.DialogueBackdrops)return root.DialogueBackdrops.intro(id,sc,at);
   let o=PLACE_BG[at];if(!o){o=npc==='hilda'?{art:'hildaFarm'}:{bg:'assets/market.webp'}}   /* v98.617 · outdoors in the village = the painted market square (owner's request), not the code-drawn countryside */   /* her own farm / a house door → outdoors */
   return {...sc,art:o.art||null,bg:o.bg||null}}catch(e){return sc}}
@@ -144,8 +144,8 @@ const STEPS=[
    if(r==='win'){d.got=2;try{root.Story?.mystery?.('seen')}catch(e){}return {msg:'🐐 จับแพะได้ครบ 2 ตัวแล้ว!',consume:true}}return {msg:r==='busy'?'':'แพะยังหนีอยู่ · กลับไปจับต่อได้เลย',consume:false}}},
  talkStep({id:'goatsBack',outro:'goatsDone',reward:()=>{addCoins(15);toast('รางวัล: +15 เหรียญ')},title:'พาแพะกลับไปคืน',talk:'pip',goal:'เอาแพะไปคืนปิ๊บ',hint:'ปิ๊บอยู่ที่ลานกลางหมู่บ้านช่วงเช้า บ่ายไปตลาด · '+HINT_WALK}),
 /* v98.1179 · after the goats: the hero is hungry → open the card-book and EAT the bread (the card turns into the real item with a restoring effect, js/item-use-fx.js) */
-{id:'bread',tag:'real',intro:'breadHungry',outro:'breadDone',title:'หิวแล้ว',goal:'เปิดสมุดผนึก แล้วกินขนมปังป้าเมย์',hint:'กดไอคอน สมุดผนึก มุมขวาบน → แท็บ ของใช้ → การ์ดขนมปังป้าเมย์ → กด ใช้',
-  begin:d=>{try{const b=V().bag||(V().bag={});if(!((b.mayBread||0)>0||(b.bread||0)>0||(b.smallPumpkin||0)>0)){b.mayBread=1;doSave();toast('🍞 แม่ยัดขนมปังป้าเมย์ไว้ในสมุดให้ 1 ก้อน')}}catch(e){}},check:d=>!!d.ate,acts:[]},
+{id:'bread',tag:'real',intro:'breadHungry',outro:'breadDone',title:'หิวแล้ว',goal:'ดูแรงของตัวเอง แล้วเปิดสมุดผนึกกินขนมปังป้าเมย์',hint:'ไอคอน ตัวเรา → ตัวละคร (ดูแรง/HP) · แล้วไอคอน สมุดผนึก → แท็บ ของใช้ → การ์ดขนมปังป้าเมย์ → กด ใช้',
+  begin:d=>{try{const g=G();if(g){const mx=g.stMax||100,t=Math.round(mx*.3);if((g.stamina??mx)>t){g.stamina=t;doSave()}}   /* v98.1335 · after the goat chase the stamina is down to 30 % */}catch(e){}try{const b=V().bag||(V().bag={});if(!((b.mayBread||0)>0||(b.bread||0)>0||(b.smallPumpkin||0)>0)){b.mayBread=1;doSave();toast('🍞 แม่ยัดขนมปังป้าเมย์ไว้ในสมุดให้ 1 ก้อน')}}catch(e){}},check:d=>!!d.ate,acts:[]},
 talkStep({id:'seeds',outro:'seeds',title:'งานในไร่ของฮิลดา',talk:'hilda',goal:'ไปหาฮิลดาชาวนา ถามว่าช่วยอะไรได้บ้าง',hint:'เช้าอยู่ที่ไร่ เที่ยงถึงบ่ายสามขายผักที่ตลาด · '+HINT_WALK,
   reward:()=>{V().story.seeds=true}}),
 {id:'pumpkin',tag:'real',outro:'pumpkinDone',npc:'hilda',todo:d=>[{t:'เก็บฟักทองสุกในไร่ 3 ลูก',done:(d.got||0)>=3},{t:'ดูแลฟักทองประกวดของฮิลดา (วันละครั้ง)',done:waterDays()>=1}],title:'ช่วยงานในไร่',goal:'เก็บฟักทองสุกในไร่ 3 ลูก แล้วดูแลฟักทองประกวดของฮิลดา',hint:'เดินไปแตะฟักทองสุก 🎃 ในไร่ฮิลดา · แล้วแตะฟักทองประกวด 🌿 เพื่อดูแล (วันละครั้ง ยิ่งดูแลครบทุกวัน ฟักทองยิ่งใหญ่ ประกวดวันที่ 3)',
@@ -397,7 +397,7 @@ async function tick(){if(busy||root.QuestAnnouncement?.busy()||!G()||!V())return
  busy=true;try{
   if(!d.begun){d.begun=true;d.briefingPending=true;step.begin?.(d);doSave()}
   const introId=typeof step.intro==='function'?step.intro():step.intro;
-  if(introId&&!d.introSeen){d.introSeen=true;if(introId==='opening'){V().story.bookSeen=true;V().story.bookIntro=true}doSave();draw();await root.Cutscene.play(sceneAt(introId));if(introId==='opening')await bookTour()}
+  if(introId&&!d.introSeen){d.introSeen=true;if(introId==='opening'){V().story.bookSeen=true;V().story.bookIntro=true}doSave();draw();await root.Cutscene.play(sceneAt(introId));if(introId==='opening')await bookTour();if(introId==='breadHungry'&&!d.ate){d.tourSeen=true;doSave();await breadTour(d)}}
   /* v98.1177 · the step was already finished before its briefing could open (e.g. the fight started the moment the hero arrived): do NOT pop the briefing after the fight — go straight to the outro. The lesson is still filed in the journal. */
   if((d.briefingPending||LESSON[step.id]&&!d.lessonSeen)&&step.check(d)){d.briefingPending=false;if(LESSON[step.id]&&!d.lessonSeen){d.lessonSeen=true;rememberLesson(step.id)}doSave()}
   if(d.briefingPending||LESSON[step.id]&&!d.lessonSeen){if(['cave','expedition'].includes(step.id))V().story.tut=step.id;doSave();if(step.id==='wake'&&root.GuidedTour&&!V().story.walkTour)await walkTour();await questBriefing(step,d)}
@@ -493,6 +493,29 @@ const BOOK_TOUR=[   /* v98.659 · the lesson is a talk between the two siblings 
  {face:'think',who:'B',text:'…ทำไมทุกเรื่องวกมาที่ข้าทำของหายตลอดเลย'},
  {face:'happy',who:'S',text:'งั้นกดกากบาทมุมขวาบนปิดสมุด แล้วไปหาผู้ใหญ่บ้านโอเรนกัน!',target:'#panel .cb-close'}];
 let tourBusy=false;
+/* v98.1335 · SYSTEM-LESSON TEMPLATE (use this shape for every later "how does X work" lesson — the card-book tour above and this one are the models):
+   the siblings talk on the LIVE map · the player is forced to click the lit target (arrow + ring, everything else blocked) · "wait:'next'" steps only point and explain · Esc skips · the quest never depends on the tour (the hint text still works by hand).
+   THE HUNGRY LESSON (step bread): stamina dropped → ตัวเรา → ตัวละคร (the status page, unlocked here) → close → สมุดผนึก → ของใช้ → ใช้ the bread → blue +แรง → "full, hurry to Hilda". */
+const HUD_ST='#townGameHud .hb-chip[title="แรง (stamina)"]';
+function breadTourSteps(d){return [
+ {who:'S',text:'ท้องร้องทั้งที ดูแถบด้านบนสิ ตัวเลขข้างไอคอนสายฟ้าคือ "แรง" ของ{S2B} วิ่งตามแพะมาทั้งเช้า เหลือแค่ 30% เองนะ',target:HUD_ST,wait:'next'},
+ {who:'B',text:'ถ้าแรงหมดจะเป็นไง'},
+ {who:'S',text:'เดินก็ช้า ตีก็ไม่แรง ในสนามรบก็ใช้ท่าไม่ได้ — ต้องรู้จักดูแลตัวเอง ลองกดไอคอน ตัวเรา ดูก่อน',target:'.hud-ico[data-hud="me"]'},
+ {who:'S',text:'เลือก "ตัวละคร"',target:'.hud-pop:not([hidden]) button'},
+ {who:'S',text:'ฝั่งซ้ายคือรูปกับชื่อของ{S2B} ส่วนฝั่งขวาคือเลเวลกับค่าสถานะต่าง ๆ',target:'.character-sheet>div:first-child',wait:'next'},
+ {who:'B',text:'เลเวลกับค่าสถานะ เอาไว้ทำอะไร'},
+ {who:'S',text:'ฝั่งนี้แหละ ต่อสู้ ทำเควสต์ แล้วเลเวลขึ้น จะได้แต้มสแตตมาแจกใส่ค่าพื้นฐานได้ — ส่วนล่างคือทักษะคราฟต์ที่โตจากการผลิตของ',target:'.character-sheet>div:nth-child(2)',wait:'next'},
+ {who:'S',text:'ส่วนปุ่มด้านล่าง (สำรับ ฉายา รูปลักษณ์) ยังไม่ต้องรีบ เดี๋ยวค่อยสอนทีหลัง ตอนนี้ปิดหน้านี้ก่อน',target:'#panel .panelhead button'},
+ {face:'happy',who:'B',text:'ท้องข้าร้องอีกแล้ว ขนมปังป้าเมย์ที่แม่ใส่สมุดไว้ให้ล่ะ'},
+ {who:'S',text:'กดไอคอน สมุดผนึก ที่ข้างบนเลย',target:'.hud-ico[data-hud="bag"]'},
+ {who:'S',text:'แท็บ "ของใช้" คืออาหารกับยาที่ใช้แล้วหมดไป',target:'.cb-tabs button[data-t="use"]',prep:()=>{if(!document.getElementById('panel').open)openPanel('bag')}},
+ {who:'S',text:'การ์ดขนมปังป้าเมย์อยู่ตรงนี้ กดปุ่ม "ใช้" ใต้การ์ดได้เลย',target:'button[data-use="mayBread"], button[data-use="bread"], button[data-use="smallPumpkin"]'},
+ {face:'happy',who:'S',text:'เห็นไหม ตัวเลขสีฟ้า "แรง +" ลอยขึ้นมา นั่นคือแรงที่ฟื้นคืนมา การ์ดก็หมดไปหนึ่งใบด้วยนะ'},
+ {face:'happy',who:'B',text:'อิ่มแล้ว! พลังกลับมาแล้ว!'},
+ {who:'S',text:'ปิดสมุดแล้วดูแถบด้านบนอีกที',target:'#panel .cb-close',prep:()=>{}},
+ {who:'S',text:'ตัวเลขแรงกลับขึ้นมาแล้ว ต่อไปอยากดูเมื่อไหร่ก็กด ตัวเรา กับ สมุดผนึก ได้เองเลย — แต่ตอนนี้ต้องรีบไปหาฮิลดาที่ไร่ก่อน เธอรออยู่!',target:HUD_ST,wait:'next'}]}
+async function breadTour(d){if(tourBusy||!root.GuidedTour)return false;tourBusy=true;
+ try{const ok=await root.GuidedTour.run(breadTourSteps(d),{bright:true});try{if($('panel')?.open)$('panel').close()}catch(e){}return ok}finally{tourBusy=false}}
 /* v98.1094 · WALKING LESSON woven into the first quest (go to the village head): the sibling teaches ONE thing at a time and waits until the player really does it
    (click the ground → keyboard (mouse/keyboard devices only) → "stuck? the 📍 auto-walk button"). The player keeps playing (free steps: nothing is blocked). Esc skips.
    When it is done a small 💡 tips card lists the extras once (Shift-walk · E/Space · camera · Esc menu). Old saves that already saw the lesson card are not taught again. */
@@ -544,7 +567,7 @@ const MENU_KEY={bag:'bag',character:'me',deck:'me',upgrade:'me',tdeck:'me',job:'
 function menuLock(k){const st=story();if(!st||st.mode!=='active')return '';const key=MENU_KEY[k]||k,step=STEPS[st.i];if(!step)return '';const v=V()||{},sv=v.story||{};
  const why=(w)=>'ยังไม่ถึงเวลา'+w+' — เดี๋ยวค่อยสอนทีหลัง · ตอนนี้ให้ทำ "'+step.title+'" ก่อน';
  if(key==='bag')return sv.bookIntro||sv.bookSeen?'':why('ใช้สมุดผนึก');
- if(key==='me')return st.i>=byId('deckLesson')?'':why('ใช้เมนูตัวเรา');
+ if(key==='me'){const status=(k==='me'||k==='character');return st.i>=byId(status?'bread':'deckLesson')?'':why(status?'ดูหน้าตัวละคร':'ใช้เมนูตัวเรา')}   /* v98.1335 · the status page (ตัวเรา → ตัวละคร) is taught in the bread lesson; the deck / jobs / elements still wait for the deck lesson */
  if(key==='map')return st.i>=byId('goats')?'':why('ใช้แผนที่');
  if(key==='go')return lock();
  return ''}
