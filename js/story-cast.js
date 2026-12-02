@@ -221,7 +221,8 @@
   };
   function services(g, town) {
     const out = [];
-    for (const [k, o] of Object.entries(SPOTS)) if ((!o.towns || o.towns.includes(town)) && o.when(g)) out.push({ key: 'st:' + k, label: o.label, cost: o.cost || 0, daily: !!o.daily });
+    const owned = root.MainQuests?.OWNED || [];   /* v98.1320 · TODO §48.13: these are walked quest steps now (js/main-quests.js) — no button for them */
+    for (const [k, o] of Object.entries(SPOTS)) if (!owned.includes(k) && (!o.towns || o.towns.includes(town)) && o.when(g)) out.push({ key: 'st:' + k, label: o.label, cost: o.cost || 0, daily: !!o.daily });
     return out;
   }
   /* v98.490 · เข้าเมืองแล้วเกิดเองโดยไม่ต้องกดปุ่ม: ไปถึงดีปแคร์นช่วงสงครามขั้น 3 ขึ้นไป = เห็นปากเหมืองที่ถูกปิด (หมุด "เหมือง" ไม่ควรค้างเพราะผู้เล่นไม่เคยกดปุ่มเสริม — พบจากตัวจำลองชีวิต tools/sim-life.cjs) */
