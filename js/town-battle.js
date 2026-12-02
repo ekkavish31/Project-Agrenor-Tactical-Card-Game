@@ -44,7 +44,7 @@
     /* v95.00: the training-ground scarecrow (does not move or hit back) */
     /* v98.331 · prologue tutorials (docs/TODO.md §14): drawn by code (js/code-monsters.js) until real pictures exist — add assets/enemies/<img>.webp and drop `code: true` to replace.
        goat = Pip's goat (light counter-attacks) · pumpkin = the harvest pumpkin (stands still; 2–3 hits; pops into a pumpkin to collect) · pumpkinBoss = the one that evolves (event, never random) · pest = crop pest (one hit) */
-    goat: { name: 'แพะของปิ๊บ', hp: 24, iq: 1, move: 4, atk: 3, scale: .8, fx: 'blunt', img: 'goat', el: 'earth' },   /* v98.361 · painted (assets/enemies/animations/goat) */
+    goat: { name: 'แพะของปิ๊บ', hp: 24, iq: 1, move: 4, atk: 3, scale: 1.7, fx: 'blunt', img: 'goat', el: 'earth' },   /* v98.361 · painted (assets/enemies/animations/goat) */
     pumpkin: { name: 'ฟักทองในไร่', hp: 30, iq: 0, move: 0, atk: 0, scale: .75, fx: 'blunt', img: 'pumpkin', passive: true, loot: true, evoGroup: 'pumpkin', el: 'earth' },
     pumpkinBoss: { name: 'บอสฟักทอง', hp: 70, iq: 1, move: 2, atk: 6, scale: 1.05, fx: 'blunt', img: 'pumpkinBoss', range: 3, el: 'earth' },
     pest: { name: 'ด้วงกินใบ', hp: 9, iq: 0, move: 3, atk: 2, scale: .5, fx: 'knife', img: 'pest', el: 'wind' },
@@ -137,16 +137,20 @@
   /* v98.576 · WARM-UP: the arena is not announced as ready (the cover stays) until every animation clip of the monsters in this fight and every prop picture of the field has been
      downloaded and decoded (at most ~3.5 s) — the first strike / first walk / first hit of each creature used to be a stall in the middle of the fight */
   async function warmThen(fn) {
+    prog(.55);
     try {
       const kinds = [...new Set((st?.units || []).filter(u => u.side === 'monster').map(u => u.artKind || u.kind))], jobs = kinds.map(k => window.MonsterArt?.prepare?.(k)).filter(Boolean);
       const props = (async () => { for (let i = 0; i < 35; i++) { try { if (Object.values(PIMG).every(x => x.ok || x.complete)) break } catch (e) { break } await wait(100) } })();
       await Promise.race([Promise.all([...jobs, props]), wait(3500)]);
     } catch (e) { }
-    fn();
+    prog(.85); fn();
   }
   /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena (v98.1220: no short cap — the HUD must be complete before the fight is shown) */
-  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return } if (veil0) { veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) } if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { } }
-  boot();
+  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return } prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
+    /* v98.1331 · the veil fades AFTER the parent's cover has started to lift (it used to fade at the same moment: "PREPARING BATTLE…" flashed through the opening shards) */
+    if (veil0) setTimeout(() => { if (!veil0) return; veil0.textContent = ''; veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) }, Q.get('warm') === '1' ? 0 : 700) }
+  const prog = p => { if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-progress', p }, '*') } catch (e) { } };   /* v98.1331 · feeds the encounter cut's loading bar */
+  prog(.12); boot();
   /* v98.252 · while a fight is on screen the story tracker of the main page is hidden (body.fb-open) */
   try { if (window.top !== window) { const tb = window.top.document.body; tb.classList.add('fb-open'); addEventListener('pagehide', () => tb.classList.remove('fb-open')) } } catch (e) { }
 

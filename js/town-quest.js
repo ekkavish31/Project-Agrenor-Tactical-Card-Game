@@ -61,7 +61,9 @@
       if (!o) break; const base = door(o); let spot = null;
       for (let k = 0; k < 60 && !spot; k++) {
         const u = base.u + (r() - .5) * 2 * spread, v = base.v + (r() - .5) * 2 * spread;
-        if (free(u, v) && list.every(x => dist(x, { u, v }) > 2.2) && dist(hero, { u, v }) > (sp.flee ? 4 : 1.5)) spot = { u, v };
+        /* v98.1332 · a fleeing flock starts together: the 2nd, 3rd … goat appears 1.8–3 cells from the first */
+        const lead = sp.flee && list[0], uu = lead ? lead.u + (r() - .5) * 5.6 : u, vv = lead ? lead.v + (r() - .5) * 5.6 : v;
+        if (free(uu, vv) && list.every(x => dist(x, { u: uu, v: vv }) > (lead ? 1.8 : 2.2)) && (!lead || dist(lead, { u: uu, v: vv }) < 3.4) && dist(hero, { u: uu, v: vv }) > (sp.flee ? 4 : 1.5)) spot = { u: uu, v: vv };
       }
       if (!spot) { const n = typeof nearest === 'function' ? nearest(base) : base; spot = n ? { u: n.u, v: n.v } : null }
       if (spot) list.push({ key: sp.key, kind: sp.kind, label: sp.label || '', flee: !!sp.flee, u: spot.u, v: spot.v, i: list.length, mode: 'idle', t: 0, phase: r() * 6, cool: 0 });
@@ -72,7 +74,9 @@
       let m = mys[0];
       if (!m) {
         const o = loc([].concat(sp.near || 'square')[1 % [].concat(sp.near || 'square').length]) || locations[0]; let spot = null;
-        if (o) { const base = door(o); for (let k = 0; k < 80 && !spot; k++) { const u = base.u + (r() - .5) * 2 * spread, v = base.v + (r() - .5) * 2 * spread; if (free(u, v) && list.every(x => dist(x, { u, v }) > 2.6) && dist(hero, { u, v }) > 6) spot = { u, v } } }
+        /* v98.1332 · the odd goat stands among the flock (3 cells or so from the first goat) so the fight that follows has the same three */
+        if (list[0]) for (let k = 0; k < 80 && !spot; k++) { const u = list[0].u + (r() - .5) * 7, v = list[0].v + (r() - .5) * 7; if (free(u, v) && list.every(x => dist(x, { u, v }) > 2.2) && dist(hero, { u, v }) > 4.5) spot = { u, v } }
+        if (!spot && o) { const base = door(o); for (let k = 0; k < 80 && !spot; k++) { const u = base.u + (r() - .5) * 2 * spread, v = base.v + (r() - .5) * 2 * spread; if (free(u, v) && list.every(x => dist(x, { u, v }) > 2.6) && dist(hero, { u, v }) > 6) spot = { u, v } } }
         if (spot) m = { key: sp.key, kind: 'goat', label: '', flee: false, mystery: true, u: spot.u, v: spot.v, i: 99, mode: 'idle', t: 0, phase: r() * 6, cool: 0, stare: 0 };
       }
       if (m) list.push(m);
@@ -97,6 +101,39 @@
       for (let k = 0; k < 12; k++) {
         const a = k / 12 * Math.PI * 2 + Math.random() * .3, du = Math.cos(a), dv = Math.sin(a), u = o.u + du * 1.2, v = o.v + dv * 1.2;
         if (!free(u, v)) continue; const sc = Math.hypot(u - hero.u, v - hero.v) + Math.random() * .6;
+        if (sc > bs) { bs = sc; best = { du, dv } }
+      }
+      o.dir = best;
+    }
+    if (o.dir) { const sp = 6.4, u = o.u + o.dir.du * sp * dt, v = o.v + o.dir.dv * sp * dt; if (free(u, v)) { o.u = u; o.v = v } else o.dir = null }
+    if (o.t <= 0) { o.mode = 'rest'; o.t = 2 + Math.random() * 1.2; o.dir = null }
+  }
+  /* v98.1332 · FLOCK: the fleeing goats of one quest spot run as one — one leader decides (runs when the hero comes near any of them, rests together), the others copy its mode and keep close
+     (cohesion toward the leader) instead of every goat running off on its own */
+  function herdStep(list, dt) {
+    const gs = list.filter(o => o.flee && !o.mystery); if (!gs.length) return; const lead = gs[0];
+    if (lead.mode === 'idle') { const near = gs.reduce((m, o) => Math.min(m, dist(hero, o)), 1e9); if (near < 3.4) { lead.mode = 'run'; lead.t = 1.3 + Math.random() * 1.2; lead.turn = 0 } }
+    if (lead.mode !== 'idle') {
+      fleeStepCore(lead, dt, gs);
+    }
+    for (const o of gs.slice(1)) {
+      o.mode = lead.mode; o.t = lead.t;
+      if (o.mode === 'run') {
+        const dl = dist(o, lead), cu = lead.u - o.u, cv = lead.v - o.v, L = Math.hypot(cu, cv) || 1, base = lead.dir || { du: 0, dv: 0 }, k = dl > 2.4 ? .9 : dl > 1.5 ? .35 : 0;
+        let du = base.du * (1 - k * .5) + cu / L * k, dv = base.dv * (1 - k * .5) + cv / L * k; const m = Math.hypot(du, dv) || 1; du /= m; dv /= m; o.dir = { du, dv };
+        const sp = 6.4 * (dl > 2.4 ? 1.08 : .96), u = o.u + du * sp * dt, v = o.v + dv * sp * dt; if (free(u, v)) { o.u = u; o.v = v } else if (free(o.u + du * sp * dt, o.v)) o.u += du * sp * dt; else if (free(o.u, o.v + dv * sp * dt)) o.v += dv * sp * dt;
+      } else o.dir = null;
+    }
+  }
+  /* the leader's step: like fleeStep, but it also steers away from the whole flock's danger (the nearest goat to the hero) and keeps the others from being left behind */
+  function fleeStepCore(o, dt, gs) {
+    if (o.mode === 'rest') { o.t -= dt; if (o.t <= 0) o.mode = 'idle'; return }
+    o.t -= dt; o.turn -= dt;
+    if (o.turn <= 0 || !o.dir) {
+      o.turn = .3; let best = null, bs = -1e9;
+      for (let k = 0; k < 12; k++) {
+        const a = k / 12 * Math.PI * 2 + Math.random() * .3, du = Math.cos(a), dv = Math.sin(a), u = o.u + du * 1.2, v = o.v + dv * 1.2;
+        if (!free(u, v)) continue; const sc = Math.min(...gs.map(g => Math.hypot(g.u + du * 1.2 - hero.u, g.v + dv * 1.2 - hero.v))) + Math.random() * .6;
         if (sc > bs) { bs = sc; best = { du, dv } }
       }
       o.dir = best;
@@ -133,10 +170,10 @@
   function update(dt, now) {
     if (frozen()) { pending = null; chaseTo = null; return }
     poll(now);
+    for (const list of objs.values()) herdStep(list, dt);   /* v98.1332 · the flock runs as one */
     for (const list of objs.values()) for (const o of list) {
       o.cool = Math.max(0, o.cool - dt);
       if (o.mystery) { mysteryStep(o, dt); continue }
-      if (o.flee) fleeStep(o, dt);
       const reach = o.flee ? 1.05 : 1.35;
       if (dist(hero, o) < reach && (o.flee || pending === o || !path.length)) use(o);
     }
@@ -255,7 +292,7 @@
   function goatFace(o) { return o.dir ? (o.dir.du + o.dir.dv < 0 ? (o.dir.du - o.dir.dv > 0 ? 'NE' : 'NW') : (o.dir.du - o.dir.dv > 0 ? 'SE' : 'SW')) : (o.artFace || 'SE') }
   function goatLoading(o, t) {
     const MA = root.MonsterArt; if (!MA) return false; goatPreload();
-    const pose = o.mode === 'run' ? 'run' : o.mode === 'rest' ? 'pant' : 'graze', face = goatFace(o);
+    const pose = o.mode === 'run' ? 'run' : o.mode === 'rest' ? 'pant' : 'idle', face = goatFace(o);
     if (o.lastArt) return false; if (!MA.resolveClip('goat', face, pose)) return false;   // no clip at all → the code goat is drawn
     return !MA.frame('goat', face, { pose }, 1, t, 'quest-goat-probe-' + o.key + '-' + o.i) && !MA.frame('goat', face, { pose: 'idle' }, 1, t, 'quest-goat-probe2-' + o.key + '-' + o.i);
   }
@@ -263,7 +300,7 @@
     /* v98.444 · chase states use the existing authored goat extras. Remember
        facing while resting; MonsterArt owns SW/NW mirroring (never flip twice). */
     if (o.dir) o.artFace = o.dir.du + o.dir.dv < 0 ? (o.dir.du - o.dir.dv > 0 ? 'NE' : 'NW') : (o.dir.du - o.dir.dv > 0 ? 'SE' : 'SW');
-    const pose = o.mode === 'run' ? 'run' : o.mode === 'rest' ? 'pant' : 'graze';
+    const pose = o.mode === 'run' ? 'run' : o.mode === 'rest' ? 'pant' : 'idle';
     /* v98.999 · each goat pose is its own picture file, loaded the first time it is used — until then frame() is null and the CODE goat below flashed (e.g. the moment a chase starts).
        Now: all goat poses are preloaded once; while one is still loading we keep the last picture (or the standing one) and only draw the code goat when the goat has no clip at all. */
     const MA = root.MonsterArt; if (MA && !goat.pre) { goat.pre = 1; try { MA.preload(['goat'], ['idle', 'walk', 'run', 'pant', 'graze']) } catch (e) { } }
