@@ -19,10 +19,13 @@
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
   const SET_OF_WEAPON = { spear: 'thrust2', staff: 'thrust2', hammer: 'slash2', log: 'slash2', axe: 'slash2', bow: 'bowdraw', tome: 'read' };
-  function setFor(char, weapon) {
+  /* v98.1330 · the card's attack style (js/tactics-decks.js STYLE) picks slash / thrust; two-handed weapons use the heavy variant */
+  const TWO_H = { spear: 1, staff: 1, hammer: 1, log: 1, axe: 1 }, SET_OF_STYLE = { slash: ['slash', 'slash2'], thrust: ['thrust', 'thrust2'], smash: ['slash2', 'slash2'] };
+  function setFor(char, weapon, style) {
     const AP = root.AttackProfiles;
     if (!weapon || !AP) return null;
-    const name = SET_OF_WEAPON[weapon] || SET_OF_KIND[AP.kindOf(weapon)];
+    const byStyle = style && SET_OF_STYLE[style] && SETS[owner(char)]?.[SET_OF_STYLE[style][TWO_H[weapon] ? 1 : 0]] ? SET_OF_STYLE[style][TWO_H[weapon] ? 1 : 0] : null;
+    const name = byStyle || SET_OF_WEAPON[weapon] || SET_OF_KIND[AP.kindOf(weapon)];
     const set = SETS[owner(char)]?.[name];
     return set ? { name, srcs: set.srcs } : null;
   }
@@ -38,9 +41,9 @@
     if (!['SW', 'SE', 'NW', 'NE'].includes(dir)) return null;
     return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE' }));
   }
-  function pick(char, weapon, pose, elapsed, profile, dir, dirTable) {
+  function pick(char, weapon, pose, elapsed, profile, dir, dirTable, style) {
     if (!['windup', 'strike'].includes(pose)) return null;
-    const set = setFor(char, weapon);
+    const set = setFor(char, weapon, style);
     if (!set || !profile) return null;
     const frames = framesOf(set, char, dirTable, dir);
     if (!frames) return null;
