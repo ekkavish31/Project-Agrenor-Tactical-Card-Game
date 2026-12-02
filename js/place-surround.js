@@ -86,13 +86,19 @@
      (layout()/ground() stay for tests and for ?surround=trees; the maps no longer call them) */
   const SCENE = 'assets/scenes/dialogue/', AREA = 'assets/scenes/';
   const SCENES = new Set(['brookmere', 'deepcairn', 'haven', 'lakenhold', 'northgate', 'thornwatch', 'vinehollow', 'willowshore', 'village-gate', 'wheat-field', 'forest-camp', 'granary']);
-  const BY_TOWN = { nirasa: 'haven', nolasa: 'wheat-field', palasa: 'granary', nulasa: AREA + 'area-frost.webp', fernvale: 'village-gate' };
-  const BY_KIND = { market: 'village-gate', forge: 'village-gate', guild: 'village-gate', home: 'wheat-field' };
+  /* creator 2 Dec 2026: towns with no scene of their own stay a plain GREEN ground for now (the scene is generated later) — '' = green */
+  const BY_TOWN = { nirasa: '', nolasa: '', palasa: '', nulasa: '', fernvale: '' };
+  const BY_KIND = { market: '', forge: '', guild: '', home: '' };   /* the Fernvale sub-maps had borrowed the village gate / a wheat field → green until their own scene exists (creator 2 Dec) */
   function backdropSrc(town, kind) {
-    const pick = BY_TOWN[town] || (SCENES.has(town) ? town : BY_KIND[kind] || 'village-gate');
-    return /\//.test(pick) ? pick : SCENE + pick + '.webp';
+    const pick = town in BY_TOWN ? BY_TOWN[town] : (SCENES.has(town) ? town : (BY_KIND[kind] ?? ''));
+    return !pick ? '' : /\//.test(pick) ? pick : SCENE + pick + '.webp';
   }
   /* paint the scene over the terrain canvas (cover-fit, blurred, darker, slight vignette) — returns false while the picture is still loading */
+  /* the plain green stand-in: flat grass tone with the same soft dark edge as the scenes */
+  function paintGreen(t) {
+    const W = CANVAS[0], H = CANVAS[1]; t.save(); t.fillStyle = '#4f7a3c'; t.fillRect(0, 0, W, H);
+    const e = t.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1300); e.addColorStop(0, 'rgba(14,22,16,0)'); e.addColorStop(1, 'rgba(14,22,16,.5)'); t.fillStyle = e; t.fillRect(0, 0, W, H); t.restore(); return true;
+  }
   function paintBackdrop(t, im) {
     if (!im || !im.complete || !im.naturalWidth) return false;
     const W = CANVAS[0], H = CANVAS[1], k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * 1.08, w = im.naturalWidth * k, h = im.naturalHeight * k;
@@ -100,6 +106,6 @@
     const e = t.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1300); e.addColorStop(0, 'rgba(14,22,16,0)'); e.addColorStop(1, 'rgba(14,22,16,.5)'); t.fillStyle = e; t.fillRect(0, 0, W, H);
     t.restore(); return true;
   }
-  root.PlaceSurround = { layout, ground, biomeOf, backdropSrc, paintBackdrop, BIOME, hash };
+  root.PlaceSurround = { layout, ground, biomeOf, backdropSrc, paintBackdrop, paintGreen, BIOME, hash };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PlaceSurround;
 })(typeof window !== 'undefined' ? window : globalThis);

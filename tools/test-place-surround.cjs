@@ -14,8 +14,8 @@ for (const biome of ['temperate', 'forest', 'snow']) {
 }
 /* v98.1337 · the default is a painted scene (blurred), the sprite ring is opt-in */
 { const towns = ['fernvale', 'northgate', 'deepcairn', 'thornwatch', 'lakenhold', 'willowshore', 'brookmere', 'haven', 'vinehollow', 'nirasa', 'nolasa', 'palasa', 'nulasa', ''], kinds = ['market', 'forge', 'guild', 'home', 'town'];
-  for (const t of towns) for (const k of kinds) { const src = P.backdropSrc(t, k); ok(fs.existsSync(path.join(__dirname, '..', src)), 'scene exists for ' + (t || '(none)') + '/' + k + ' → ' + src) }
-  ok(P.backdropSrc('northgate', 'town').endsWith('northgate.webp') && P.backdropSrc('nulasa', 'town').endsWith('area-frost.webp') && P.backdropSrc('', 'market').endsWith('village-gate.webp'), 'town scene first · then the kind') }
+  for (const t of towns) for (const k of kinds) { const src = P.backdropSrc(t, k); if (!src) { ok(['nirasa', 'nolasa', 'palasa', 'nulasa', 'fernvale', ''].includes(t) || ['market', 'forge', 'guild', 'home'].includes(k), 'plain green only where no scene of its own: ' + t + '/' + k); continue } ok(fs.existsSync(path.join(__dirname, '..', src)), 'scene exists for ' + (t || '(none)') + '/' + k + ' → ' + src) }
+  ok(P.backdropSrc('northgate', 'town').endsWith('northgate.webp') && P.backdropSrc('nulasa', 'town') === '' && P.backdropSrc('', 'market') === '' && P.backdropSrc('fernvale', 'town') === '', 'town scene first · then the kind') }
 ok(P.biomeOf('northgate') === 'snow' && P.biomeOf('deepcairn') === 'snow' && P.biomeOf('thornwatch') === 'forest' && P.biomeOf('lakenhold') === 'temperate' && P.biomeOf('x', 'snow') === 'snow', 'biome by town');
 ok(P.layout({ F: { w: 6, d: 5 }, project, biome: 'temperate', seed: 1 }).length > 60, 'a small map is dressed too');
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
