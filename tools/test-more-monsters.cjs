@@ -15,4 +15,8 @@ for (const k of ['thornHog', 'leech', 'sandCrab', 'sandCentipede', 'iceStag']) t
   const m = tb.match(new RegExp('\\n\\s+' + k + ": \\{[^\\n]*img: '([^']+)'")); assert.ok(m, 'MON entry'); assert.ok(fs.existsSync(__dirname + '/../assets/enemies/' + m[1] + '.webp'), 'sprite ' + m[1]);
   const G = (() => { global.window = global; delete require.cache[require.resolve('../js/world-gen.js')]; require('../js/world-gen.js'); return global.WorldGen || window.WorldGen })(); assert.ok(Object.values(G.FOES).some(l => l.includes(k)), 'reachable in FOES (not hidden by a duplicate key)');
   const d = read('js/world-map.js').match(new RegExp(k + ": \\['(\\w+)'\\]")); assert.ok(d && AD.GOODS[d[1]], 'drop goods'); assert.ok(AD.GOODS[AD.MAYA_OF[k]]?.maya, 'maya goods') });
+/* v98.1325 · minibosses */
+test('gladeStag is rooted: push / swap / throw do not move it and do not bump', () => { for (const id of ['knockback', 'hookSwap', 'throwOver']) { const st = mk('gladeStag'); const m = B.monster(st); m.u = 3; const r = play(st, id); assert.ok(m.u === 3 && !r.bump && r.rooted, id) } });
+test('bogMother drains 8 on a hit', () => { const st = mk('bogMother'); const m = B.monster(st); m.hp = 40; B.aiAct(st, m); assert.equal(m.hp, 48) });
+test('minibosses: world-map table · HP · drops · their own card in BOSS_CARD', () => { const wm = read('js/world-map.js'); assert.match(wm, /MINIBOSS = \{ forest: 'gladeStag', swamp: 'bogMother' \}/); assert.match(wm, /gladeStag: 100/); assert.ok(AD.GOODS.gladeCore && AD.GOODS[AD.MAYA_OF.gladeStag]?.maya && AD.GOODS[AD.MAYA_OF.bogMother]?.maya); const cs = read('js/card-sources.js'); assert.match(cs, /'เจ้าป่ากวางงาม': 'c:thornBind'/) });
 console.log(n + ' ok');

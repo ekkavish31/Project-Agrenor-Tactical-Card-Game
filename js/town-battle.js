@@ -78,6 +78,9 @@
     leech: { name: 'ปลิงยักษ์', hp: 26, iq: 0, move: 3, atk: 6, scale: .8, fx: 'knife', img: 'slime', artAs: 'slime', tint: { hue: 140, light: .5, sat: .8 }, standIn: true, el: 'water' },
     sandCrab: { name: 'ปูก้ามยักษ์', hp: 44, iq: 1, move: 2, atk: 10, scale: .9, fx: 'blunt', img: 'stoneScorpion', artAs: 'stoneScorpion', tint: { hue: 330, light: .9, sat: 1.4 }, standIn: true, el: 'water' },
     sandCentipede: { name: 'ตะขาบทราย', hp: 40, iq: 1, move: 5, atk: 9, scale: .78, fx: 'knife', img: 'blightBeetle', artAs: 'blightBeetle', tint: { hue: 30, light: 1.7, sat: .8 }, standIn: true, el: 'earth' },
+    /* v98.1325 · area minibosses (forest / swamp): rooted / draining — stand-in sprites until their own pictures exist */
+    gladeStag: { name: 'เจ้าป่ากวางงาม', hp: 100, iq: 2, move: 3, atk: 12, scale: 1.25, fx: 'arcane', img: 'alpha', artAs: 'alpha', range: 2, tint: { hue: 70, light: 1, sat: 1.1 }, standIn: true, el: 'nature' },
+    bogMother: { name: 'แม่ปลิงบึง', hp: 110, iq: 1, move: 2, atk: 10, scale: 1.3, fx: 'knife', img: 'bog-slime', artAs: 'bogSlime', tint: { hue: 300, light: .7, sat: 1 }, standIn: true, el: 'water' },
     stoneScorpion: { name: 'แมงป่องหิน', hp: 36, iq: 1, move: 3, atk: 10, scale: .85, fx: 'knife', img: 'stoneScorpion', el: 'earth' },
     wisp: { name: 'ไฟพราย', hp: 20, iq: 1, move: 4, atk: 9, scale: .7, fx: 'fire', img: 'wisp', range: 3, fly: true, el: 'fire' },
     snowOwl: { name: 'นกเค้าหิมะ', hp: 26, iq: 1, move: 5, atk: 8, scale: .85, fx: 'wind', img: 'snowOwl', range: 3, fly: true, el: 'ice' },
@@ -1079,6 +1082,7 @@
       if (r.thrown) { shake(10, 320); await slide(m, r.thrown.from, r.thrown.to); fx('fallDust', m); if (r.thrown.fall) floatText(m, 'FALL −' + r.thrown.fall, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
       if (r.retreat) await slide(h, r.retreat.from, r.retreat.to);
       if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
+      if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
       if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
       if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { al.pose = 'idle' }, 420) }
       if (kill) { banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(260); h.pose = 'idle';
