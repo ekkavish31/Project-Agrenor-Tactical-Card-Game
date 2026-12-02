@@ -81,6 +81,25 @@
     const e = t.createRadialGradient(CANVAS[0] / 2, CANVAS[1] / 2, 480, CANVAS[0] / 2, CANVAS[1] / 2, 1250); e.addColorStop(0, 'rgba(20,32,22,0)'); e.addColorStop(1, 'rgba(20,32,22,.55)'); t.fillStyle = e; t.fillRect(0, 0, CANVAS[0], CANVAS[1]);
     t.restore();
   }
-  root.PlaceSurround = { layout, ground, biomeOf, BIOME, hash };
+  /* v98.1337 · creator 2 Dec 2026 ("เอาเป็นภาพฉากแล้วใส่ฟิลเตอร์เบลอแบบฉากต่อสู้ · ต้นไม้เยอะมันรก"): the sprite dressing above was too busy.
+     The default is now a PAINTED SCENE of the place, stretched over the whole canvas and blurred + darkened a little — the same look as the battle arena and the village's own blurred edge.
+     (layout()/ground() stay for tests and for ?surround=trees; the maps no longer call them) */
+  const SCENE = 'assets/scenes/dialogue/', AREA = 'assets/scenes/';
+  const SCENES = new Set(['brookmere', 'deepcairn', 'haven', 'lakenhold', 'northgate', 'thornwatch', 'vinehollow', 'willowshore', 'village-gate', 'wheat-field', 'forest-camp', 'granary']);
+  const BY_TOWN = { nirasa: 'haven', nolasa: 'wheat-field', palasa: 'granary', nulasa: AREA + 'area-frost.webp', fernvale: 'village-gate' };
+  const BY_KIND = { market: 'village-gate', forge: 'village-gate', guild: 'village-gate', home: 'wheat-field' };
+  function backdropSrc(town, kind) {
+    const pick = BY_TOWN[town] || (SCENES.has(town) ? town : BY_KIND[kind] || 'village-gate');
+    return /\//.test(pick) ? pick : SCENE + pick + '.webp';
+  }
+  /* paint the scene over the terrain canvas (cover-fit, blurred, darker, slight vignette) — returns false while the picture is still loading */
+  function paintBackdrop(t, im) {
+    if (!im || !im.complete || !im.naturalWidth) return false;
+    const W = CANVAS[0], H = CANVAS[1], k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * 1.08, w = im.naturalWidth * k, h = im.naturalHeight * k;
+    t.save(); t.filter = 'blur(9px) brightness(.8) saturate(.88)'; t.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); t.filter = 'none';
+    const e = t.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1300); e.addColorStop(0, 'rgba(14,22,16,0)'); e.addColorStop(1, 'rgba(14,22,16,.5)'); t.fillStyle = e; t.fillRect(0, 0, W, H);
+    t.restore(); return true;
+  }
+  root.PlaceSurround = { layout, ground, biomeOf, backdropSrc, paintBackdrop, BIOME, hash };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PlaceSurround;
 })(typeof window !== 'undefined' ? window : globalThis);
