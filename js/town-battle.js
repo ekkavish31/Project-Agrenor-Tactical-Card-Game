@@ -68,6 +68,19 @@
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'sporeCap', range: 2, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'webSpinner', range: 3, el: 'nature' },
     rockApe: { name: 'ลิงขว้างหิน', hp: 32, iq: 1, move: 3, atk: 8, scale: .95, fx: 'blunt', img: 'rockApe', range: 4, shove: true, el: 'earth' },
+    /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4): knock back / drag in on a hit (MON_PUSH in js/flat-battle.js) · no own picture yet = a tinted stand-in sprite */
+    forestBear: { name: 'หมีป่า', hp: 62, iq: 1, move: 2, atk: 12, scale: 1.12, fx: 'blunt', img: 'yeti', artAs: 'yeti', tint: { hue: 342, light: .5, sat: .6 }, standIn: true, el: 'earth' },
+    charger: { name: 'หมูป่าพุ่งชน', hp: 38, iq: 1, move: 3, atk: 9, scale: .95, fx: 'blunt', img: 'wolf', artAs: 'wolf', tint: { hue: 22, light: .55, sat: .45 }, standIn: true, el: 'earth' },
+    iceStag: { name: 'กวางหิมะเขาน้ำแข็ง', hp: 48, iq: 1, move: 4, atk: 11, scale: 1.02, fx: 'ice', img: 'frost-wolf', artAs: 'frostWolf', tint: { hue: 15, light: 1.08, sat: .7 }, standIn: true, el: 'ice' },
+    swampCroc: { name: 'จระเข้บึง', hp: 52, iq: 1, move: 2, atk: 11, scale: 1.05, fx: 'knife', img: 'mud-troll', artAs: 'mudTroll', tint: { hue: 95, light: .6, sat: .5 }, standIn: true, el: 'water' },
+    /* v98.1324 · more proposal §4 monsters (thorns · drain · shell · poison) — tinted stand-in sprites until their own pictures exist */
+    thornHog: { name: 'เม่นหนามเหล็ก', hp: 34, iq: 0, move: 2, atk: 6, scale: .7, fx: 'knife', img: 'wolf', artAs: 'wolf', tint: { hue: 0, light: .55, sat: .3 }, standIn: true, el: 'earth' },
+    leech: { name: 'ปลิงยักษ์', hp: 26, iq: 0, move: 3, atk: 6, scale: .8, fx: 'knife', img: 'slime', artAs: 'slime', tint: { hue: 140, light: .5, sat: .8 }, standIn: true, el: 'water' },
+    sandCrab: { name: 'ปูก้ามยักษ์', hp: 44, iq: 1, move: 2, atk: 10, scale: .9, fx: 'blunt', img: 'stoneScorpion', artAs: 'stoneScorpion', tint: { hue: 330, light: .9, sat: 1.4 }, standIn: true, el: 'water' },
+    sandCentipede: { name: 'ตะขาบทราย', hp: 40, iq: 1, move: 5, atk: 9, scale: .78, fx: 'knife', img: 'blightBeetle', artAs: 'blightBeetle', tint: { hue: 30, light: 1.7, sat: .8 }, standIn: true, el: 'earth' },
+    /* v98.1325 · area minibosses (forest / swamp): rooted / draining — stand-in sprites until their own pictures exist */
+    gladeStag: { name: 'เจ้าป่ากวางงาม', hp: 100, iq: 2, move: 3, atk: 12, scale: 1.25, fx: 'arcane', img: 'alpha', artAs: 'alpha', range: 2, tint: { hue: 70, light: 1, sat: 1.1 }, standIn: true, el: 'nature' },
+    bogMother: { name: 'แม่ปลิงบึง', hp: 110, iq: 1, move: 2, atk: 10, scale: 1.3, fx: 'knife', img: 'bog-slime', artAs: 'bogSlime', tint: { hue: 300, light: .7, sat: 1 }, standIn: true, el: 'water' },
     stoneScorpion: { name: 'แมงป่องหิน', hp: 36, iq: 1, move: 3, atk: 10, scale: .85, fx: 'knife', img: 'stoneScorpion', el: 'earth' },
     wisp: { name: 'ไฟพราย', hp: 20, iq: 1, move: 4, atk: 9, scale: .7, fx: 'fire', img: 'wisp', range: 3, fly: true, el: 'fire' },
     snowOwl: { name: 'นกเค้าหิมะ', hp: 26, iq: 1, move: 5, atk: 8, scale: .85, fx: 'wind', img: 'snowOwl', range: 3, fly: true, el: 'ice' },
@@ -530,6 +543,7 @@
   #fbBar{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:42;background:#2b1712f2;border:1px solid #ff8a6a88;border-radius:10px;padding:8px 12px;color:#ffe9dc;font:13px AgThai,system-ui,"Noto Sans Thai",sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px #0008}
   #fbBar button{font:inherit;border:0;border-radius:7px;padding:6px 10px;cursor:pointer;background:#d25a3c;color:#fff}#fbBar button.ghost{background:#5a4a44}#fbBar button:disabled{opacity:.45}
   .fb-show{position:fixed;z-index:43;width:210px;pointer-events:none;filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));transition:opacity .2s}
+  .fb-show .fb-tag{display:inline-block;margin:0 0 0 4px;padding:0 6px;border-radius:8px;background:rgba(255,215,130,.18);border:1px solid rgba(255,215,130,.45);color:#ffe3a6;font-size:11px;line-height:16px;vertical-align:1px}
   .fb-show .face{position:relative;border-radius:14px;overflow:hidden}.fb-show .face .gcard{width:100%}
   .fb-show.play{animation:fbIn .42s cubic-bezier(.2,1.5,.4,1) both}.fb-show.play .face{box-shadow:0 0 0 3px var(--tone),0 0 30px 6px var(--tone)}
   .fb-show.play .face::after{content:'';position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-70%);animation:fbSweep .7s ease-out .12s both}
@@ -581,7 +595,7 @@
   /* ---------- card faces (old CardStudio design) ---------- */
   const cardKey = (group, id) => (group === 'movement' ? 'm-' : 'a-') + id;
   /* cards that have no picture yet borrow a close one */
-  const ART_SUB = { backstab: 'twin', dive: 'dash', tide: 'gust', formation: 'skill', counter: 'guard', evade: 'creep', firstAid: 'mend', ambush: 'creep', thunder: 'spell', chaosBolt: 'spell', chaosRend: 'quake', chaosWard: 'guard', cleave: 'quake', shieldBash: 'wall', volley: 'line', snipe: 'aimed', smite: 'spell', bless: 'mend', shadowStep: 'twin', ghostStep: 'twin', sweepFoot: 'push', windBlade: 'gust', lightLance: 'line', shadowDrain: 'spell', sleepMist: 'frost', lightningArc: 'thunder', knockback: 'push', wallSlam: 'push', bounceBall: 'push', vortex: 'gust', tideSurge: 'tide', slipCut: 'twin', hitRun: 'attack', rushLine: 'dash', vault: 'dash', hookSwap: 'pull', throwOver: 'push', teamStrike: 'formation', followUp: 'twin', markBrand: 'spell', markBurst: 'spell', toxicSpread: 'spell', thornBind: 'spell', wardVeil: 'guard', mirrorCoat: 'guard', calmMind: 'guard', passBaton: 'mend', emberBurst: 'flame', warCry: 'guard', sigLightM: 'dash', sigHeavyM: 'skill', sigLightF: 'spell', sigHeavyF: 'thunder' };
+  const ART_SUB = { backstab: 'twin', dive: 'dash', tide: 'gust', formation: 'skill', counter: 'guard', evade: 'creep', firstAid: 'mend', ambush: 'creep', thunder: 'spell', chaosBolt: 'spell', chaosRend: 'quake', chaosWard: 'guard', cleave: 'quake', shieldBash: 'wall', volley: 'line', snipe: 'aimed', smite: 'spell', bless: 'mend', shadowStep: 'twin', ghostStep: 'twin', sweepFoot: 'push', windBlade: 'gust', lightLance: 'line', shadowDrain: 'spell', sleepMist: 'frost', lightningArc: 'thunder', knockback: 'push', wallSlam: 'push', bounceBall: 'push', vortex: 'gust', tideSurge: 'tide', slipCut: 'twin', hitRun: 'attack', rushLine: 'dash', vault: 'dash', hookSwap: 'pull', throwOver: 'push', teamStrike: 'formation', followUp: 'twin', markBrand: 'spell', markBurst: 'spell', toxicSpread: 'spell', thornBind: 'spell', wardVeil: 'guard', mirrorCoat: 'guard', calmMind: 'guard', passBaton: 'mend', emberTrail: 'flame', frostPath: 'frost', stonePillar: 'quake', emberBurst: 'flame', warCry: 'guard', sigLightM: 'dash', sigHeavyM: 'skill', sigLightF: 'spell', sigHeavyF: 'thunder' };
   function faceHTML(group, id, mini) {
     const html = window.CardStudio?.renderCard(cardKey(group, id), { mini, fallbackArt: 'assets/cards/tactic-' + (ART_SUB[id] || id) + '.webp' });
     if (html) return html;
@@ -817,7 +831,7 @@
       /* v94.02 · push / pull forecast: where the target lands and how far it falls */
       if (rr && (rr.push || rr.pull) && window.FieldHeight) { const h = FB.hero(st), tg = FB.pickTarget(st, rr); if (tg) { const dir = rr.push ? 1 : -1, du = tg.u - h.u, dv = tg.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), nu = tg.u + su * dir, nv = tg.v + sv * dir, drop = FB.lv(st, tg.u, tg.v) - FB.lv(st, nu, nv), free = cells.get(nu + ',' + nv) && cells.get(nu + ',' + nv) !== 'blocked' && !st.units.some(x => x.hp > 0 && x.u === nu && x.v === nv) && drop >= -1; pushShow = free ? { u: nu, v: nv, drop, dmg: drop >= 2 ? 5 * drop : 0 } : { u: nu, v: nv, stuck: true } } } }
     pv = document.createElement('div'); pv.className = 'fb-show';
-    pv.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b><br>${esc(cardLine(group, id))}${dmgShow ? `<br><b style="color:${dmgShow.kill ? '#ffe14d' : '#ffd0a0'}">≈ −${dmgShow.total}${dmgShow.kill ? ' · ล้ม!' : ''}</b> <small>${esc(dmgShow.target.name)}${dmgShow.notes.length ? ' · ' + esc(dmgShow.notes.join(', ')) : ''}</small>` : ''}${(() => { const e = elTip(group, id); return e?.text ? `<br><span style="color:${e.cls === 'adv' ? '#7fe08a' : e.cls === 'dis' ? '#ff9a8a' : '#cdbb92'}">${esc(e.text)}</span>` : '' })()}${why && st.turn === 'hero' ? '<br><span style="color:#ff9a8a">' + esc(why) + '</span>' : ''}</div>`;
+    pv.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${group === 'combat' && FB.cardTags ? FB.cardTags(id).map(x => `<span class="fb-tag">${esc(x)}</span>`).join('') : ''}<br>${esc(cardLine(group, id))}${dmgShow ? `<br><b style="color:${dmgShow.kill ? '#ffe14d' : '#ffd0a0'}">≈ −${dmgShow.total}${dmgShow.kill ? ' · ล้ม!' : ''}</b> <small>${esc(dmgShow.target.name)}${dmgShow.notes.length ? ' · ' + esc(dmgShow.notes.join(', ')) : ''}</small>` : ''}${(() => { const e = elTip(group, id); return e?.text ? `<br><span style="color:${e.cls === 'adv' ? '#7fe08a' : e.cls === 'dis' ? '#ff9a8a' : '#cdbb92'}">${esc(e.text)}</span>` : '' })()}${why && st.turn === 'hero' ? '<br><span style="color:#ff9a8a">' + esc(why) + '</span>' : ''}</div>`;
     document.body.append(pv); const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
   }
   function hidePreview() { pv?.remove(); pv = null; rangeShow = 0; pushShow = null; dmgShow = null }
@@ -1069,6 +1083,8 @@
       if (r.thrown) { shake(10, 320); await slide(m, r.thrown.from, r.thrown.to); fx('fallDust', m); if (r.thrown.fall) floatText(m, 'FALL −' + r.thrown.fall, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
       if (r.retreat) await slide(h, r.retreat.from, r.retreat.to);
       if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
+      if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
+      if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
       if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { al.pose = 'idle' }, 420) }
       if (kill) { banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(260); h.pose = 'idle';
     }, { z: heavy ? 1.95 : 1.75 });
@@ -1142,6 +1158,7 @@
       t.shown = t.hp; hudSync();
       await wait(full ? Math.max(300, Math.min(900, (ts?.duration || 500) - (ts?.impactMs ?? 160))) : 260);
       if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, a.hp <= 0); t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); fx('sword', a, t, {}); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = a.hp; hudSync(); if (a.hp <= 0) a.deadAt = now() + 300; await wait(420) }
+      if (s.knock && t.hp > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } t.shown = t.hp; hudSync() }   /* v98.1323 */
       if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, true); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); t.shown = t.hp; hudSync() }   /* v94: knocked off a ledge */
       a.pose = 'idle'; if (t.hp > 0) t.pose = 'idle';
     }, full ? { z: 1.7 } : { z: 1.4, bars: false, lead: 170, tail: 90 });
@@ -2181,6 +2198,11 @@
       if (!col && !lines) continue;
       OV(u, v, () => { polyC(g, u, v); if (col) { g.fillStyle = col; g.fill() } if (lines) { g.lineWidth = 1; g.strokeStyle = k === 'blocked' ? 'rgba(255,120,120,.35)' : 'rgba(255,255,255,.22)'; g.stroke() } });
     }
+    /* v98.1322 · E5 field tiles: burning ground · slippery ice · a stone pillar (2 rounds) */
+    if (st.tiles) for (const [kk, T] of Object.entries(st.tiles)) { const [u, v] = kk.split(',').map(Number), pul = .5 + .5 * Math.sin(t * .006 + u + v);
+      OV(u, v, () => { polyC(g, u, v); g.fillStyle = T.k === 'fire' ? `rgba(255,120,40,${.30 + .22 * pul})` : T.k === 'ice' ? `rgba(170,225,255,${.40 + .12 * pul})` : 'rgba(120,112,100,.55)'; g.fill(); g.strokeStyle = T.k === 'fire' ? '#ffb070' : T.k === 'ice' ? '#e6f7ff' : '#d8cfbf'; g.lineWidth = 2; g.stroke() });
+      if (T.k !== 'ice') { const p = project(u + .5, v + .5); g.save(); if (T.k === 'stone') { const w = 15, hh = 34; g.fillStyle = '#8a8274'; g.fillRect(p.x - w, p.y - hh, w * 2, hh); g.fillStyle = '#a79e8c'; g.beginPath(); g.ellipse(p.x, p.y - hh, w, w * .45, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeRect(p.x - w, p.y - hh, w * 2, hh) }
+        else { g.font = (16 + 4 * pul) + 'px system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.globalAlpha = .9; g.fillText('🔥', p.x, p.y + 2) } g.restore() } }
     if (inspectMap && !busy && !EDIT) { const foeI = inspectU.side === 'monster'; for (const e of inspectMap.values()) { if (e.cost === 0) continue; OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = foeI ? 'rgba(236,96,72,.30)' : 'rgba(150,200,255,.28)'; g.fill(); g.strokeStyle = foeI ? 'rgba(255,170,150,.9)' : 'rgba(200,225,255,.9)'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]) }) } }   /* next-turn cells of the picked fighter */
     /* v98.1078 · walking range in two layers: green = reached now or with one more walking step · yellow = needs two steps */
     if (!busy && !EDIT) { const inG = k => (reachMap && reachMap.has(k)) || (farMap && farMap.has(k));

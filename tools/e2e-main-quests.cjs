@@ -1,4 +1,4 @@
-/* v98.1322 · node tools/e2e-main-quests.cjs — TODO §48.13 the main story's walked quest steps, played through the REAL game:
+/* v98.1327 · node tools/e2e-main-quests.cjs — TODO §48.13 the main story's walked quest steps, played through the REAL game:
    1 after the prologue the tracker shows the main quest (+ 📍 นำทาง)   2 the world map's gold ◆ town = the step's town
    3 visiting that town opens its walk map at once (no menu)   4 the station carries the ◆ action   5 walking onto it plays the cutscene
    6 the step's flags are written (same as the old three visits)   7 back in the walk map · the tracker moves on. Screenshots only with SP=<dir>. */

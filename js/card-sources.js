@@ -16,11 +16,11 @@
   const TIER = {
     common: { price: 60, label: 'ทั่วไป', cards: ['c:skill', 'c:line', 'c:pull', 'c:wall', 'c:gust', 'c:mend', 'c:aimed', 'c:shieldBash', 'c:warCry', 'c:windBlade', 'c:sweepFoot', 'c:knockback', 'm:sprint', 'm:creep'] },
     uncommon: { price: 110, label: 'หายาก', cards: ['c:twin', 'c:whirl', 'c:flame', 'c:frost', 'c:spell', 'c:tide', 'c:formation', 'c:evade', 'c:firstAid', 'c:climb', 'c:volley', 'c:smite', 'c:bless', 'c:emberBurst', 'c:ghostStep', 'c:lightLance', 'c:shadowDrain', 'c:sleepMist', 'c:wallSlam', 'c:vortex', 'c:tideSurge', 'c:hitRun', 'c:vault', 'c:markBrand', 'c:calmMind', 'm:dash'] },
-    rare: { price: 180, label: 'หายากมาก', cards: ['c:thunder', 'c:quake', 'c:backstab', 'c:dive', 'c:counter', 'c:ambush', 'c:rockfall', 'c:perch', 'c:cleave', 'c:snipe', 'c:shadowStep', 'c:bounceBall', 'c:slipCut', 'c:rushLine', 'c:hookSwap', 'c:markBurst', 'c:wardVeil', 'c:mirrorCoat', 'c:toxicSpread', 'c:teamStrike', 'c:followUp'] }
+    rare: { price: 180, label: 'หายากมาก', cards: ['c:thunder', 'c:quake', 'c:backstab', 'c:dive', 'c:counter', 'c:ambush', 'c:rockfall', 'c:perch', 'c:cleave', 'c:snipe', 'c:shadowStep', 'c:bounceBall', 'c:slipCut', 'c:rushLine', 'c:hookSwap', 'c:markBurst', 'c:wardVeil', 'c:mirrorCoat', 'c:toxicSpread', 'c:teamStrike', 'c:followUp', 'c:emberTrail'] }
   };
   const TRAINERS = {
     sigrid: { line: 'ทหารรับจ้าง · ท่าแนวหน้า', cards: ['c:whirl', 'c:wall', 'c:counter', 'c:twin', 'c:cleave', 'c:shieldBash', 'c:warCry', 'c:knockback', 'c:wallSlam', 'c:throwOver', 'c:teamStrike', 'c:followUp', 'c:slipCut'] },
-    orla: { line: 'นักบวชวิหารธาตุดิน · ท่าผืนดินและการรักษา', cards: ['c:mend', 'c:quake', 'c:firstAid', 'c:rockfall', 'c:bless', 'c:smite', 'c:thornBind', 'c:wardVeil', 'c:passBaton'] },
+    orla: { line: 'นักบวชวิหารธาตุดิน · ท่าผืนดินและการรักษา', cards: ['c:mend', 'c:quake', 'c:firstAid', 'c:rockfall', 'c:bless', 'c:smite', 'c:thornBind', 'c:wardVeil', 'c:passBaton', 'c:stonePillar'] },
     olwen: { line: 'จอมเวทเกษียณ · ท่าเวท', cards: ['c:spell', 'c:frost', 'c:flame', 'c:thunder', 'c:emberBurst', 'c:lightningArc', 'c:markBrand', 'c:markBurst', 'c:mirrorCoat', 'c:calmMind'] }
   };
   const parse = k => { const [g, id] = k.split(':'); return { group: g === 'm' ? 'movement' : 'combat', id } };
@@ -66,9 +66,11 @@
   }
 
   /* ---------- 2 · boss drop (called from the world map) ---------- */
+  /* v98.1322 · bosses with their own card (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §3, approved 24 Nov): that card first while the hero does not own it */
+  const BOSS_CARD = { 'ราชินีน้ำแข็งแห่งศาลหิมะ': 'c:frostPath', 'โกเล็มหิน': 'c:stonePillar', 'เจ้าป่ากวางงาม': 'c:thornBind', 'แม่ปลิงบึง': 'c:toxicSpread' };
   function bossDrop(bossName) {
     if (legacy()) { try { root.CardForge?.reward('boss') } catch (e) { } return Promise.resolve(null) }
-    const pick = ['rare', 'uncommon', 'common'].map(t => TIER[t].cards.filter(k => !owned(k))).find(l => l.length);
+    const own = BOSS_CARD[bossName], pick = own && !owned(own) ? [own] : ['rare', 'uncommon', 'common'].map(t => TIER[t].cards.filter(k => !owned(k))).find(l => l.length);
     const bonus = () => { try { return root.CardForge?.reward('boss') } catch (e) { return null } };   /* v98.955 · shards + a chip from every boss */
     if (!pick) { const dup = TIER.rare.cards.filter(k => k.startsWith('c:')), k = dup[Math.floor(Math.random() * dup.length)], c = parse(k); try { root.CardForge?.giveCopy(c.id, 1); toast('พบใบซ้ำ ' + esc(nameOf(k)) + ' ในรังบอส · รวมเป็นดาวได้', 'good') } catch (e) { } bonus(); doSave(); return Promise.resolve(null) }
     const k = pick[Math.floor(Math.random() * pick.length)], c = parse(k);
@@ -98,5 +100,5 @@
     if (typeof openPanel === 'function' && !openPanel.cardShop) { const base = openPanel; openPanel = function (w) { if (w === 'cardshop') { renderShop(); return } return base.apply(this, arguments) }; openPanel.cardShop = true }
   }
   if (document.readyState !== 'loading') setTimeout(hook, 0); else document.addEventListener('DOMContentLoaded', () => setTimeout(hook, 0));
-  root.CardSources = { TIER, TRAINERS, offers, renderShop, bossDrop, teaches, teach, hook };
+  root.CardSources = { BOSS_CARD, TIER, TRAINERS, offers, renderShop, bossDrop, teaches, teach, hook };
 })(globalThis);

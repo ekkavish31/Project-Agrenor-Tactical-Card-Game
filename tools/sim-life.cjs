@@ -12,7 +12,7 @@ const g = { day: 1, hp: 60, fatigue: 0, inventory: [], village: { coins: 0, bag:
 global.WorldState = { game: () => g, world: () => null };
 let F = null; try { F = require(J('factions.js')) } catch (e) { }
 const repLog = []; if (!F || !F.add) { global.Factions = { add: (id, n, why) => repLog.push([id, n, why]), priceMult: () => 1 } } else { global.Factions = F }
-const ST = require(J('settlements.js')); global.Crossroads = require(J('crossroads.js')); global.StoryWorld = require(J('story-world.js')); const E = global.Endings = require(J('endings.js')); const SC = require(J('story-cast.js')); const MQ = require(J('main-quests.js'));   /* v98.1322 · the walked main quests (TODO §48.13) */
+const ST = require(J('settlements.js')); global.Crossroads = require(J('crossroads.js')); global.StoryWorld = require(J('story-world.js')); const E = global.Endings = require(J('endings.js')); const SC = require(J('story-cast.js')); const MQ = require(J('main-quests.js'));   /* v98.1327 · the walked main quests (TODO §48.13) */
 const C = global.Crossroads;
 
 /* ---------- ตัวละคร: สุ่มหนึ่งคนจากชาวเฟิร์นเวล ---------- */
@@ -74,7 +74,7 @@ function talk(town) {
   const L = SC.locals(g, town, ST.LOCALS[town] || []); if (!L.length) return; const sp = L.filter(x => x[2].length), withR = sp.filter(x => SC.reactFor(g, x[0], x[3]).length); const x = (withR.length && rnd() < .8) ? pick(withR) : pick(sp); const r = SC.reactFor(g, x[0], x[3]), line = r.length ? pick(r) : pick(x[2]);
   say(`👤 ${x[0]} (${x[1]}): “${line.replace('{name}', persona.name)}”${r.length ? ' ← พูดถึงสิ่งที่เจ้าตัวทำมา' : ''}`, 1);
 }
-/* v98.1322 · TODO §48.13: the main quest step of this town is played like a player following the ◆ (fights by level, like the crossroads) */
+/* v98.1327 · TODO §48.13: the main quest step of this town is played like a player following the ◆ (fights by level, like the crossroads) */
 async function questStep(town) {
   const s = MQ.stepAt(g, town); if (!s || s.id === 'finale') return;
   const run = key => SC.run(g, town, key, S, { passTime() { }, healParty() { } });
@@ -124,7 +124,7 @@ while (guard++ < 700 && !finaleDone) {
       for (const p of res.pages) say(`> ${p.who ? '**' + p.who + '**: ' : ''}${p.text}`, 1);
       stageWatch(); finaleDone = true; break;
     }
-    const pend = TOWNS.filter(t => C.pick(g, S, t)), qt = MQ.goal(g); await visit(qt && rnd() < .5 ? qt : pend.length && rnd() < .55 + traits.curious * .3 ? pick(pend) : pick(TOWNS));   /* v98.1322 · half the trips follow the ◆ */
+    const pend = TOWNS.filter(t => C.pick(g, S, t)), qt = MQ.goal(g); await visit(qt && rnd() < .5 ? qt : pend.length && rnd() < .55 + traits.curious * .3 ? pick(pend) : pick(TOWNS));   /* v98.1327 · half the trips follow the ◆ */
   }
 }
 /* ---------- หลังจบ ---------- */

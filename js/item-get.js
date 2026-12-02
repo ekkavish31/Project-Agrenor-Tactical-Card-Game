@@ -18,7 +18,8 @@
     const name = card?.name || d.name || (explicitId && root.TacticsDecks && ((explicitId[0] === 'm' ? root.TacticsDecks.MOVE : root.TacticsDecks.COMBAT)?.[key]?.name)) || key, kind = (id && root.CardLore?.kindLine?.(id, card)) || d.kind || '';
     const rule = lore?.use || (d.text || '').split(' · ')[0] || '';
     const desc = lore?.desc || d.text || '';
-    return { key, id, name, kind, desc, rule, note: lore?.note || '', html: id ? root.CardStudio.renderCard(id, { mini: false }) : '', icon: d.icon || '🎁' };
+    const tags = /^[at]-/.test(id || '') && root.FlatBattle?.cardTags ? root.FlatBattle.cardTags(id.slice(2)) : [];   /* v98.1326 · combo tags */
+    return { key, id, name, kind: kind + (tags.length ? ' · ' + tags.map(t => '#' + t).join(' ') : ''), desc, rule, note: lore?.note || '', html: id ? root.CardStudio.renderCard(id, { mini: false }) : '', icon: d.icon || '🎁' };
   }
 
   function css() {

@@ -13,7 +13,7 @@
   const hex = (c, r) => [Math.round(540 + 4.0 * (c + .5 * (r & 1) + .5) * Math.sqrt(3)), Math.round(44 + 4.0 * (1 + 1.5 * r))];
   const tile = (c, r) => NC && c >= 0 && r >= 0 && c < NC.cols && r < NC.rows ? NC.grid[r][c] : 'w';
   const isLandHex = (c, r) => tile(c, r) !== 'w';
-  const MARK = { fernvale: NC?.marks.home || [76, 53], brookmere: NC?.marks.brookmere || [35, 66], haven: NC?.marks.haven || [54, 99], northgate: NC?.marks.northgate || [46, 24], lakenhold: [65, 71], willowshore: [54, 71], deepcairn: [67, 31], thornwatch: [81, 44], vinehollow: [74, 88], deepmine: [66, 28], ruinsite: [84, 47], nirasa: [32, 85], nolasa: [24, 54], palasa: [75, 81], nulasa: [17, 28] };   /* v98.1322 · + the neighbours' capitals (js/settlements.js · js/world-gen.js marks) */
+  const MARK = { fernvale: NC?.marks.home || [76, 53], brookmere: NC?.marks.brookmere || [35, 66], haven: NC?.marks.haven || [54, 99], northgate: NC?.marks.northgate || [46, 24], lakenhold: [65, 71], willowshore: [54, 71], deepcairn: [67, 31], thornwatch: [81, 44], vinehollow: [74, 88], deepmine: [66, 28], ruinsite: [84, 47], nirasa: [32, 85], nolasa: [24, 54], palasa: [75, 81], nulasa: [17, 28] };   /* v98.1327 · + the neighbours' capitals (js/settlements.js · js/world-gen.js marks) */
   const WPOS = Object.fromEntries(Object.entries(MARK).map(([k, m]) => [k, hex(m[0], m[1])]));
   const g = (id, n, ic, kind, x, y, r, src, more = {}) => ({ id, n, ic, kind, x, y, r, src, ...more });
   const GREY = [

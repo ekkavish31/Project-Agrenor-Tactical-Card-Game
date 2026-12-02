@@ -56,7 +56,7 @@
   function seed(g) { try { const M = root.MainStory; if (!M || !g?.village?.main) return; const i = M.index(g); for (const id of ORDER) { const k = M.STAGES.findIndex(s => s.id === id); if (k >= 0 && k <= i && !M.flag(g, 'ms_' + id)) M.set(g, 'ms_' + id, true) } } catch (e) { } }
   /* v98.1274 · TODO §48.4: which town the story points at now (a gold ◆ over it on the world map · js/world-map.js) — null when nothing is due (intro / free / after the end) */
   const GOAL = { signs: 'northgate', wake: 'thornwatch', release: 'deepcairn', chase: 'deepcairn', mine: 'northgate', climax: 'deepcairn' };
-  function goal(g) { try { if (root.MainQuests) { const q = root.MainQuests.current(g); return q && !q.wait ? root.MainQuests.goal(g) : null }   /* v98.1322 · the walked main quest (js/main-quests.js) decides the ◆ town */
+  function goal(g) { try { if (root.MainQuests) { const q = root.MainQuests.current(g); return q && !q.wait ? root.MainQuests.goal(g) : null }   /* v98.1327 · the walked main quest (js/main-quests.js) decides the ◆ town */
     const M = root.MainStory; if (!M || !g?.village?.main) return null; const id = M.stage(g).id; if (id === 'chase' && M.flag(g, 'pitSeen')) return M.flag(g, 'mipRan') && !M.flag(g, 'trailStep') ? 'thornwatch' : null; if (id === 'mine' && num(M.flag(g, 'frontStep')) >= 3) return 'deepcairn'; return GOAL[id] || null } catch (e) { return null } }
   const num = x => Number.isFinite(+x) ? +x : 0;
   root.MilestoneScenes = { SCENES, ORDER, GOAL, goal, after, seed };
