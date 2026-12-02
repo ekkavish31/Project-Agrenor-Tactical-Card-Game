@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict'); global.window = global;
 const B = require('../js/flat-battle.js'), TD = require('../js/tactics-decks.js'), fs = require('fs');
 let n = 0; const test = (name, fn) => { try { fn(); n++ } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1 } };
-const mk = (o = {}) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: o.kindAt || (() => 'normal'), cards: true, rng: o.rng || (() => .1), hero: { u: 0, v: 0, hp: 60, maxHp: 60, ...o.hero }, monster: { u: 1, v: 0, hp: 200, maxHp: 200, atk: 5, ...o.monster } });
+const mk = (o = {}) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: o.kindAt || (() => 'normal'), cards: true, rng: o.rng || (() => .1), hero: { u: 0, v: 0, hp: 60, maxHp: 60, weapon: 'axe', ...o.hero }, monster: { u: 1, v: 0, hp: 200, maxHp: 200, atk: 5, ...o.monster } });
 const foe = (u, v) => ({ id: 'm' + u + v, side: 'monster', kind: 'slime', name: 'x', u, v, hp: 200, maxHp: 200, atk: 5, move: 3, def: 0, guard: 0 });
 const play = (id, o = {}) => { const st = mk(o); st.turn = 'hero'; if (o.extra) st.units.push(...o.extra); st.deck.combat.hand[0] = { id, uid: id + '-t', used: false }; const r = B.playCombat(st, 0); return { st, r, m: B.monster(st) } };
 const IDS = ['knockback', 'wallSlam', 'bounceBall', 'vortex', 'tideSurge'];

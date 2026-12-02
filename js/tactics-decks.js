@@ -47,5 +47,18 @@ function next(d,rng){d._turnSwap=true;commitMovement(d);d._turnSwap=false;for(le
 function selectMove(d,hero,index){let card=d.movement.hand[index];if(!card||card.used)return {ok:false,reason:'ใช้ไพ่ใบนี้ไปแล้ว'};let why=actionBlock(d,'move');if(why)return {ok:false,reason:why};let def=MOVE[card.id];if(hero.stamina<def.stamina)return {ok:false,reason:'แรงไม่พอสำหรับไพ่ใบนี้'};card.used=true;d.moveUsed++;hero.mp+=def.move;hero.stamina-=def.stamina;return {ok:true,card:def}}
 function canCombat(d,index){let c=d.combat.hand[index];return !!c&&!c.used&&!actionBlock(d,'combat')}
 function consumeCombat(d,index){if(!canCombat(d,index))return false;let c=d.combat.hand.splice(index,1)[0];d.combat.discard.push({...c,used:false});event(d,'discard','combat',[c]);commitMovement(d);d.combatUsed++;draw(d,'combat',6,Math.random);return true}// v73: a fresh card replaces the one just played
-root.TacticsDecks={MOVE,COMBAT,DEFAULT,STARTER,SIZE,SIGNATURE,MOVE_HAND,CRYSTALS,PER_KIND,defaultFor,allowed,validate,shuffle,create,next,commitMovement,selectMove,canCombat,consumeCombat,consumeItem,spent,crystals,actionBlock,walkPlan,walkRange};if(typeof module!=='undefined'&&module.exports)module.exports=root.TacticsDecks;
+/* v98.1330 · ATTACK STYLES (owner 2 Dec: melee cards need a melee weapon, ranged ones a different card, slash / thrust follow the weapon):
+   a card that is swung with the weapon has a style; the equipped weapon decides which styles the hero can use. Spells, self cards and 'general' cards (body moves,
+   the basic weapon attack which adapts to the weapon) work with anything. Weapons not listed (new / chaos kinds) allow every style, so no deck is ever left dead. */
+const STYLE_TH={slash:'ฟัน',thrust:'แทง',smash:'ทุบ',shoot:'ยิง'};
+const WEAPON_STYLES={sword:['slash','thrust'],knife:['slash','thrust'],axe:['slash','smash'],rapier:['thrust'],spear:['thrust'],staff:['thrust','smash'],hammer:['smash'],log:['smash'],unarmed:['smash'],bow:['shoot'],tome:[]};
+const STYLE={hitRun:'slash',tumbleCut:'slash',cleave:'slash',whirl:'slash',twin:'slash',ghostStep:'slash',slipCut:'slash',
+ followUp:'thrust',line:'thrust',aimed:'thrust',backstab:'thrust',lunge:'thrust',shadowStep:'thrust',
+ knockback:'smash',bounceBall:'smash',
+ volley:'shoot',snipe:'shoot'};
+const WEAPON_TH={sword:'ดาบ',knife:'มีด',rapier:'เรเพียร์',spear:'หอก',axe:'ขวาน',hammer:'ค้อน',staff:'ไม้เท้า',bow:'ธนู',tome:'ตำรา',log:'ท่อนไม้',unarmed:'มือเปล่า'};
+const WEAPON_ONLY={crossSlash:['sword'],vitalStab:['knife','rapier'],spearReach:['spear'],axeSweep:['axe'],groundPound:['hammer'],pinShot:['bow'],staffSpin:['staff'],runeBolt:['tome']};
+function styleOk(weapon,id){if(WEAPON_ONLY[id])return WEAPON_ONLY[id].includes(weapon);const st=STYLE[id];if(!st)return true;const W=WEAPON_STYLES[weapon||'unarmed'];return !W||W.includes(st)}
+function styleWhy(weapon,id){if(styleOk(weapon,id))return '';if(WEAPON_ONLY[id])return 'ต้องถือ'+WEAPON_ONLY[id].map(w=>WEAPON_TH[w]).join('/')+' (ตอนนี้ถือ'+(WEAPON_TH[weapon]||weapon||'มือเปล่า')+')';const w=Object.keys(WEAPON_STYLES).filter(k=>WEAPON_STYLES[k].includes(STYLE[id])&&k!=='log'&&k!=='unarmed').map(k=>WEAPON_TH[k]).join(' ');return 'การ์ด'+STYLE_TH[STYLE[id]]+' ใช้กับ'+(WEAPON_TH[weapon]||weapon||'มือเปล่า')+'ไม่ได้ (ใช้กับ: '+w+')'}
+root.TacticsDecks={WEAPON_ONLY,STYLE,STYLE_TH,WEAPON_STYLES,WEAPON_TH,styleOk,styleWhy,MOVE,COMBAT,DEFAULT,STARTER,SIZE,SIGNATURE,MOVE_HAND,CRYSTALS,PER_KIND,defaultFor,allowed,validate,shuffle,create,next,commitMovement,selectMove,canCombat,consumeCombat,consumeItem,spent,crystals,actionBlock,walkPlan,walkRange};if(typeof module!=='undefined'&&module.exports)module.exports=root.TacticsDecks;
 })(typeof globalThis!=='undefined'?globalThis:this);
