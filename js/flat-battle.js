@@ -62,7 +62,7 @@
   const CRIT = { hero: .15, ally: .12, monster: .08, mult: 1.5 };
   const CRYSTALS = 2, CRYSTAL_STAMINA = 15, HAND = { movement: 4, combat: 6 };
   /* v95.00 · the hero's growth in card battles: weapon cards add h.power (level, weapon, strength), element cards add h.spell (knowledge) */
-  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance']);
+  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge']);
   const cardBonus = (h, id) => Math.max(0, SPELL_CARDS.has(id) ? h.spell || 0 : h.power || 0) + (h.meleePlus && CARD[id] && CARD[id].range === 1 && !CARD[id].self ? h.meleePlus : 0);
   const jobMult = (h, id) => SPELL_CARDS.has(id) ? h.spellMult || 1 : 1;   /* v97.18: mage */
   const crystals = st => Math.max(0, (st.crystalMax || CRYSTALS) - (st.spent || 0));
@@ -127,7 +127,13 @@
     ghostStep: { range: 2, dmg: 10, st: 12, leap: 1, evadeAfter: 1, fx: 'knife' }, sweepFoot: { range: 1, dmg: 10, st: 10, turnAway: 1, slow: 1, fx: 'blunt' },
     windBlade: { range: 3, dmg: 8, st: 14, hits: 2, push: 1, fx: 'wind' }, lightLance: { range: 4, dmg: 14, st: 14, pierce: 2, fx: 'spear' },
     shadowDrain: { range: 3, dmg: 10, st: 12, drain: 6, fx: 'arcane' }, sleepMist: { range: 3, dmg: 4, st: 14, aoe: 'splash', statusAll: 1, fx: 'ice' },
-    lightningArc: { range: 4, dmg: 14, st: 14, chain: { p: .6, r: 2 }, fx: 'lightning' }
+    lightningArc: { range: 4, dmg: 14, st: 14, chain: { p: .6, r: 2 }, fx: 'lightning' },
+    /* v98.1306 · round B of docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md (E1 = collision; the bump itself exists since v98.1166):
+       push: n (pushed n cells, stops at the first obstacle) · bumpDmg (collision damage instead of BUMP_DMG) · bumpStatus (status on a collision) · bounce (the unit it is slammed into is hurt too)
+       vortex: r (every other foe within r+1 cells of the target is pulled one cell toward it) · douse (puts out burning on the target and on our side in the line) */
+    knockback: { range: 1, dmg: 12, st: 14, push: 2, bumpDmg: 18, fx: 'blunt' }, wallSlam: { range: 1, dmg: 8, st: 12, push: 1, bumpDmg: 22, bumpStatus: 'shock', fx: 'blunt' },
+    bounceBall: { range: 1, dmg: 12, st: 14, push: 2, bounce: 8, fx: 'blunt' }, vortex: { range: 4, dmg: 6, st: 14, vortex: 1, fx: 'wind' },
+    tideSurge: { range: 3, dmg: 9, st: 14, push: 2, douse: 1, fx: 'water' }
   };
   const hero = st => st.units[0];
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
@@ -169,7 +175,7 @@
   /* ---------- Kaelam elements (v94.02, js/elements.js): the attack's element vs the target's element ---------- */
   const EW = () => root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null);
   const WEAPON_EL = { bow: 'wind', axe: 'earth', tome: 'light', sword: 'fire', hammer: 'earth', staff: 'fusion', unarmed: 'earth', log: 'earth', knife: 'wind', spear: 'wind', rapier: 'water' };
-  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning' };
+  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water' };
   const FX_EL = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', earth: 'earth', holy: 'light', heal: 'light', water: 'water', arcane: 'fusion' };
   const cardEl = (id, h) => CARD_EL[id] || WEAPON_EL[h.weapon] || 'earth';
   function elOf(u) { return u.el || null }
@@ -762,7 +768,15 @@
     if (rule.guardAfter) { h.guard = Math.max(h.guard, rule.guardAfter); out.guard = h.guard }
     const total = out.hits.reduce((a, x) => a + x.damage, 0);
     st.log.push(h.name + ' ' + name + ' −' + total + (out.hits[0]?.notes.length ? ' (' + out.hits[0].notes.join(', ') + ')' : ''));
-    if (alive(t) && (rule.push || rule.pull)) { const fu = t.u, fv = t.v; out.moved = shove(st, t, h, rule.push ? 1 : -1); if (!out.moved && rule.push) bump(st, t, out); if (out.moved) { const drop = lv(st, fu, fv) - lv(st, t.u, t.v); if (drop >= 2 && !t.fly) { const fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.hp -= fd; out.fall = { drop, damage: fd }; st.log.push(t.name + ' ตกลง ' + drop + ' ระดับ −' + fd) } } }
+    if (rule.douse) { const du = Math.sign(t.u - h.u), dv = Math.sign(t.v - h.v), line = u => u === t || (u.side === h.side && (du ? u.v === h.v && Math.sign(u.u - h.u) !== -du && Math.abs(u.u - h.u) <= Math.abs(t.u - h.u) : u.u === h.u && Math.sign(u.v - h.v) !== -dv && Math.abs(u.v - h.v) <= Math.abs(t.v - h.v)));
+      out.doused = st.units.filter(u => alive(u) && u.sts?.burn && line(u)); for (const u of out.doused) delete u.sts.burn }
+    if (rule.vortex) { out.pulled = []; for (const o of opponents(st, h)) { if (o === t || !alive(o) || dist(o, t) > rule.vortex + 1) continue; const from = { u: o.u, v: o.v }; if (shove(st, o, t, -1)) out.pulled.push({ unit: o, from }) } if (out.pulled.length) st.log.push('วงวนดูด ' + out.pulled.length + ' ตัว') }
+    if (alive(t) && (rule.push || rule.pull)) { const fu = t.u, fv = t.v, n = rule.pull ? 1 : Math.max(1, rule.push | 0); let steps = 0;
+      for (let k = 0; k < n; k++) { const behind = rule.push ? blocker(st, t, h) : null; if (shove(st, t, h, rule.push ? 1 : -1)) { steps++; continue }
+        if (rule.push) { bump(st, t, out, rule.bumpDmg); if (out.bump && rule.bumpStatus && alive(t)) { const k2 = inflict(st, t, rule.bumpStatus, 1); if (k2) (out.statuses ||= []).push({ unit: t, kind: k2 }) }
+          if (rule.bounce && behind && alive(behind)) { const r2 = hurt(st, behind, rule.bounce); out.hits.push({ target: behind, damage: r2.damage, notes: ['โดนชนกระดอน', ...r2.notes], crit: false, splash: true }); out.bounce = { unit: behind, damage: r2.damage } } }
+        break }
+      out.moved = steps > 0; if (steps) out.pushSteps = steps; if (out.moved) { const drop = lv(st, fu, fv) - lv(st, t.u, t.v); if (drop >= 2 && !t.fly) { const fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.hp -= fd; out.fall = { drop, damage: fd }; st.log.push(t.name + ' ตกลง ' + drop + ' ระดับ −' + fd) } } }
     if (rule.slow && alive(t)) { t.slowed = 1; out.slowed = t }
     if (CARD_STATUS[id] && out.hits.some(x => x.target === t && x.damage > 0)) { const k = inflict(st, t, CARD_STATUS[id][0], CARD_STATUS[id][1]); if (k) out.status = { unit: t, kind: k } }   /* v97.19 */
     if (CARD_STATUS[id] && rule.statusAll) { out.statuses = []; for (const o of new Set(out.hits.filter(x => x.damage > 0 && x.target !== t).map(x => x.target))) { const k = inflict(st, o, CARD_STATUS[id][0], CARD_STATUS[id][1]); if (k) out.statuses.push({ unit: o, kind: k }) } }   /* v98.1019 · splash cards that mark everyone they hit */
@@ -931,8 +945,10 @@
   /* v98.1166 · COLLISION: a push that cannot move the target because something is in the way (blocked cell, another unit, a wall 2+ levels higher, the map edge) slams it into the obstacle:
      it takes BUMP_DMG extra damage and is STUNNED (skips its next turn). A pull never collides. out.bump = {damage} for the UI. */
   const BUMP_DMG = 8;
-  function bump(st, t, out) {
-    if (!alive(t)) return; const d = Math.max(0, Math.min(t.hp - (t.immortal ? 1 : 0), BUMP_DMG));
+  /* the unit standing in the cell a push would move t into (for bounce) */
+  function blocker(st, t, from) { const du = t.u - from.u, dv = t.v - from.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv); return st.units.find(x => x !== t && alive(x) && overlap(st, x, t.u + su, t.v + sv)) || null }
+  function bump(st, t, out, dmg = BUMP_DMG) {
+    if (!alive(t)) return; const d = Math.max(0, Math.min(t.hp - (t.immortal ? 1 : 0), dmg));
     t.hp -= d; t.stun = 1; out.bump = { unit: t, damage: d }; st.log.push(t.name + ' ชนสิ่งกีดขวาง −' + d + ' · มึนงง (สตันท์)');
   }
   /* push (dir 1) the target one cell away from `from`, or pull (dir −1) it one cell toward; stays put when blocked */
