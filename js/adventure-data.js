@@ -54,14 +54,14 @@ const GOODS={
  soulGem:{name:'อัญมณีวิญญาณ',element:'chaos',rarity:'good',use:'ขาย',price:38,text:'แสงสีม่วงวนอยู่ข้างใน'},
  mirrorShard:{name:'ผลึกสะท้อน',element:'light',rarity:'rare',use:'สะสม',price:150,text:'ของที่ระลึกจากเพื่อนตัวเล็กที่กลับป่าไปแล้ว · ไม่ใช่การ์ด'},
  sporeCap:{name:'หมวกเห็ดพิษ',element:'nature',rarity:'common',use:'ขาย',price:9,text:'หมวกเห็ดสีสดจากป่า ร้านยารับซื้อไปสกัดพิษ'},
- spiderSilk:{name:'ใยแมงมุม',element:'nature',rarity:'common',use:'ขาย',price:11,text:'ใยเหนียวที่ช่างทำเชือกชอบ'},
+ spiderSilk:{name:'ใยแมงมุม',element:'nature',rarity:'common',use:'ขาย',price:11,text:'ใยเหนียวที่ช่างทำเชือกชอบ'},bearPelt:{name:'หนังหมี',element:'earth',rarity:'common',use:'ขาย',price:16,text:'หนังหนาขนแน่น ช่างเครื่องหนังให้ราคาดี'},boarTusk:{name:'งาหมูป่า',element:'earth',rarity:'common',use:'ขาย',price:12,text:'งาโค้งแข็ง ใช้ทำด้ามมีดหรือเครื่องราง'},antlerIce:{name:'เขาเยือกแข็ง',element:'ice',rarity:'common',use:'ขาย',price:15,text:'เขากวางที่เย็นเฉียบแม้วางไว้ในห้องอุ่น'},crocHide:{name:'หนังจระเข้',element:'water',rarity:'common',use:'ขาย',price:15,text:'หนังเป็นเกล็ดแข็ง กันน้ำได้ดี'},
  rockBit:{name:'เศษหิน',element:'earth',rarity:'common',use:'ขาย',price:7,text:'เศษหินแข็งจากเนินเขา ใช้ผสมยาทา'},
  scorpionTail:{name:'หางแมงป่อง',element:'earth',rarity:'common',use:'ขาย',price:14,text:'ปลายหางที่ยังมีพิษ ต้องจับด้วยถุงมือ'},
  wispAsh:{name:'ขี้เถ้าพราย',element:'fire',rarity:'common',use:'ขาย',price:10,text:'ผงเถ้าอุ่น ๆ ที่เหลือจากดวงไฟในบึง'},
  owlFeather:{name:'ขนนกเค้า',element:'ice',rarity:'common',use:'ขาย',price:12,text:'ขนที่นุ่มจนเงียบ ช่างทำหมอนชอบ'},
  relic:{name:'ตราประทับหัวหน้า',element:'chaos',rarity:'rare',use:'เควส',price:60,text:'หลักฐานการปราบหัวหน้าพื้นที่'}};
 /* v98.478 · ชิ้นส่วนหายากของมอนแต่ละชนิด (Canon D): ชื่อม่วง + สัญลักษณ์ ❖ แทนคำว่า "(มายา)" · ขายได้ ส่งเควสได้ และ Mip กินแล้วหาย (maya:true) */
-const MAYA_OF={hunger:'mayaHunger',murk:'mayaMurk',wolf:'mayaWolf',shadowWolf:'mayaShadowWolf',frostWolf:'mayaFrostWolf',yeti:'mayaYeti',bat:'mayaBat',gull:'mayaGull',bandit:'mayaBandit',slime:'mayaSlime',kobold:'mayaKobold',snowKobold:'mayaSnowKobold',golem:'mayaGolem',sporeCap:'mayaSporeCap',webSpinner:'mayaWebSpinner',rockApe:'mayaRockApe',stoneScorpion:'mayaScorpion',wisp:'mayaWisp',snowOwl:'mayaOwl'};
+const MAYA_OF={hunger:'mayaHunger',murk:'mayaMurk',wolf:'mayaWolf',shadowWolf:'mayaShadowWolf',frostWolf:'mayaFrostWolf',yeti:'mayaYeti',bat:'mayaBat',gull:'mayaGull',bandit:'mayaBandit',slime:'mayaSlime',kobold:'mayaKobold',snowKobold:'mayaSnowKobold',golem:'mayaGolem',sporeCap:'mayaSporeCap',webSpinner:'mayaWebSpinner',forestBear:'mayaBear',charger:'mayaBoar',iceStag:'mayaIceStag',swampCroc:'mayaCroc',rockApe:'mayaRockApe',stoneScorpion:'mayaScorpion',wisp:'mayaWisp',snowOwl:'mayaOwl'};
 const MAYA_GOODS={
  mayaWolf:{name:'❖ เขี้ยวเรืองรอง',element:'dark',price:70,text:'เขี้ยวหมาป่าที่ยังมีประกายแปลก ๆ ซ่อนอยู่ข้างใน'},
  mayaShadowWolf:{name:'❖ ขนเงาไม่สะท้อนแสง',element:'dark',price:95,text:'ขนที่ดูดแสงรอบตัวไปหมด'},
@@ -76,7 +76,7 @@ const MAYA_GOODS={
  mayaHunger:{name:'❖ ผลึกหิวจาง',element:'dark',price:260,text:'เศษของก้อนหิวที่ยังเย็นเฉียบ — ของที่ใครก็อยากได้ แต่ไม่มีใครอยากถือนาน'},
  mayaMurk:{name:'❖ เสี้ยวทมิฬ',element:'dark',price:105,text:'เศษเงามืดจากสัตว์ที่ถูกรอยทมิฬ ยังเต้นเบา ๆ เหมือนมีชีวิต'},
  mayaSporeCap:{name:'❖ เกสรสปอร์เรืองแสง',element:'nature',price:75,text:'ผงสปอร์ที่เรืองจาง ๆ ในที่มืด'},
- mayaWebSpinner:{name:'❖ ใยเหนียวสะท้อนแสง',element:'nature',price:80,text:'ใยที่เหนียวจนมีดสั้นตัดไม่ขาด'},
+ mayaWebSpinner:{name:'❖ ใยเหนียวสะท้อนแสง',element:'nature',price:80,text:'ใยที่เหนียวจนมีดสั้นตัดไม่ขาด'},mayaBear:{name:'❖ กรงเล็บหนาหนัก',element:'earth',price:90,text:'กรงเล็บที่ใหญ่ผิดปกติ หนักจนต้องใช้สองมือถือ'},mayaBoar:{name:'❖ งาแตกลาย',element:'earth',price:80,text:'งาที่แตกเป็นลายเหมือนสายฟ้า'},mayaIceStag:{name:'❖ ปลายเขาใส',element:'ice',price:90,text:'ปลายเขาใสเหมือนแก้ว ไม่ละลาย'},mayaCroc:{name:'❖ ฟันใหญ่ขาดครึ่ง',element:'water',price:85,text:'ฟันใหญ่เท่านิ้วโป้ง แตกครึ่งแต่ยังคม'},
  mayaRockApe:{name:'❖ ก้อนหินกลมเกลี้ยง',element:'earth',price:85,text:'ก้อนหินที่กลมเกินกว่าจะเป็นธรรมชาติ'},
  mayaScorpion:{name:'❖ เหล็กไนใส',element:'earth',price:90,text:'เหล็กไนใสเหมือนแก้ว มีของเหลวสีม่วงอยู่ข้างใน'},
  mayaWisp:{name:'❖ ประกายกลมลอย',element:'fire',price:85,text:'ประกายที่ลอยค้างกลางอากาศจนกว่าจะถูกจับ'},
