@@ -255,7 +255,7 @@ function hookActions(){if(typeof placeActions!=='function'||placeActions.storyHo
    (?imm=1 · HP never below 1) and cannot flee (?noflee=1), so the fight always ends in a win once it is played through. */
 /* v98.354 · ENCOUNTER CUT (Final Fantasy style): the village zooms + blurs, black bars whip across the screen and close, the fight loads BEHIND them (no half-loaded village / home flash),
    then the bars open on the arena. battleCut() → {open()} ; the iframe sends 'agrenor-battle-ready' when the arena has been built. */
-function battleCut(){return root.BattleLauncher.cut()}  /* v98.1146 · moved to js/battle-launcher.js */
+function battleCut(o){return root.BattleLauncher.cut(o)}  /* v98.1146 · moved to js/battle-launcher.js */
 function battleReady(fr){return root.BattleLauncher.ready(fr)}
 /* v98.996 · the old story victory ceremony moved to js/victory-screen.js (one report for every battle, shown over the battle scene). Kept as a thin adapter for Story.victory. */
 function victorySummary(r){return root.VictoryScreen?root.VictoryScreen.show({title:r.title,kills:r.kills,members:(r.party||[]).map(p=>({id:p.key,name:p.name||p.key,pic:p.key,hp:p.hp,max:p.max,gain:p.xp}))}):Promise.resolve()}
@@ -295,7 +295,7 @@ function questBattle(d,o){return new Promise(resolve=>{
   const cleanup=()=>{if(win)holdCover();fr.remove();doRender();heroBack(spot);VS?.fightUI?.(false)};
   /* v98.996 · the Victory report opens OVER the battle scene (the frame is removed only after its Continue button). v98.597 · the "fighting" lock stays ON while it is up — otherwise another goat standing next to the hero started a second fight behind it */
   if(win&&VS)VS.show({title:o.title,goal:r.goal,kills:r.kills||0,turns:r.turns,members:VS.members(g,before,xpGot,{fought:(r.party||[]).map(x=>x.key)}),stat:r.stat}).then(()=>{cleanup();d.fighting=false;doSave();resolve('win')});else if(win){cleanup();d.fighting=false;doSave();resolve('win')}else if(r.outcome==='lose'&&VS)VS.show({defeat:true,title:o.title,goal:r.goal,kills:r.kills||0,turns:r.turns,members:VS.members(g,null,0,{fought:(r.party||[]).map(x=>x.key)}),stat:r.stat}).then(()=>{cleanup();d.fighting=false;doSave();resolve('out')});else{cleanup();d.fighting=false;doSave();resolve('out')}};
- {const cut=battleCut();battleReady(fr).then(()=>cut.open())}addEventListener('message',done);root.VictoryScreen?.fightUI?.(true);document.body.appendChild(fr)})}
+ {const cut=battleCut({foes:o.title||''});battleReady(fr).then(()=>cut.open())}addEventListener('message',done);root.VictoryScreen?.fightUI?.(true);document.body.appendChild(fr)})}
 
 /* ---------- raid battle (v94: the flat card battle drawn on the village square, in a frame over the game) ---------- */
 function startRaid(d){if(d.fighting)return;if(onWorld()){toast('กลับหมู่บ้านก่อน');return}
