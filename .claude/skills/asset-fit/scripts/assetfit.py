@@ -17,6 +17,7 @@ Spec (points in ORIGINAL picture pixels; the "800 px grid" values must be divide
      "front": [[x,y],...] | [[[x,y],...],...], "depth": 1.5,   optional depth push: polygon(s) of the face that stays · factor (cap 1.5)
      "holes": [[[x,y],...]],                        optional: openings in that face (an arch) — what is seen through them is behind
      "size": {"what": "...", "frac": 0.21, "target": 1.0},   a feature of height frac × picture width must be target × hero high
+     "kind": "building" | "prop" | "deco",         building (default) = entrance dots · prop / deco (benches, crates, wagons, ornaments) = never an entrance
      "enter": [[x, y, "+v" | "through"]],           door x on the left base line → entrance in front (through = both sides)
      "passage": [x0, x1],                           optional: walk-through opening along the front base (red frame leaves it open)
      "now": 440, "note": "..."}]}
@@ -138,10 +139,15 @@ def review(spec_path, outp):
                   for j in range(int(round(v0 / .5)), int(round((v1 + .5) / .5)))]
             tpl.update(zb=zb, blockU=0, blockV=0); tpl.pop('fw'); tpl.pop('fh')
         ents = []
-        for (x, y, kind) in o.get('enter', []):
+        for (x, y, kind) in (o.get('enter', []) if o.get('kind', 'building') == 'building' else []):   # kind: building = has an entrance · prop (blocks / hides) · deco (ornament) = NO entrance (creator 2 Dec)
             yb = (L[1] + m1 * (x - L[0])) if x <= M[0] else (M[1] + m2 * (x - M[0]))
-            eu, _ = uv(*tr((x, yb))); ents.append((eu, v1 + .6))
-            if kind == 'through': ents.append((eu, v0 - .6))
+            eu, _ = uv(*tr((x, yb))); ents.append((eu, v1 + .1))   # creator 2 Dec: the entrance sits AT the door / door step (just in front of the wall), not 0.6 away
+            if kind == 'through': ents.append((eu, v0 - .1))
+        # ---- walk-block NOTCH (creator 2 Dec): where an entrance stands inside the red frame, the red frame is cut away (a 1-cell-wide gap from the wall to the front edge) so the hero can reach the door
+        if ents:
+            cells = zb if zb is not None else [[i, j] for i in range(int(round(u0 / .5)), int(round((u1 + .5) / .5))) for j in range(int(round(v0 / .5)), int(round((v1 + .5) / .5)))]
+            gap = lambda i, j: any(abs((i + .5) * .5 - eu_) < .5 and (j + .5) * .5 > v1 - .01 and ev_ >= v1 - .01 for (eu_, ev_) in ents)
+            zb = [[i, j] for i, j in cells if not gap(i, j)]; tpl.update(zb=zb, blockU=0, blockV=0); tpl.pop('fw', None); tpl.pop('fh', None)
         # ---- BAKE (creator 2 Dec: "fix the ORIGINAL picture — the map already draws by one formula"): the corrected picture saved as a file (no runtime shear).
         #      The map draws every picture with its anchor pixel (centre · 92 % of height) on (u,v); the template above is measured from THAT pixel of the baked file, so frames/entrances stay exact.
         #      shift_uv = how far to move the station (u,v) if the picture must stay where it looked before (the anchor pixel is a different ground point now). width_for_map = drawn width px.
