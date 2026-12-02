@@ -19,5 +19,28 @@
   const sibVoice = () => { try { return root.HeroVariant?.get?.() === 'female' ? 'sibBrother' : 'sibSister' } catch (e) { return 'sibSister' } };
   const voiceOf = key => key === 'sib' ? sibVoice() : (root.VillageLife?.P?.[key]?.voice || 'cheerful');
   const line = (key, kind) => { const set = (SAY[voiceOf(key)] || SAY.cheerful)[kind] || SAY.cheerful[kind]; return set ? set[Math.floor(Math.random() * set.length)] : '' };
-  root.PartyTalk = { SAY, voiceOf, line };
+  /* v98.1333 · TODO 48.14 B5: on the road a companion sometimes talks about the main quest step the party is on (js/main-quests.js current()).
+     NO NEW CANON: every line only repeats what the quest tracker / step nudge already tells the player (where to go, who waits there, what to prepare).
+     Steps about the voice in the collar (voice1 · voice2 · collarTalk) have no lines: what the collar says stays between the hero and Mip. */
+  const STORY = {
+    wait: ['ยังไม่มีเรื่องเร่งด่วน … รับงานตามทางไปก่อน ฝึกมือไว้ดีกว่า', 'ทางแยกข้างหน้าอาจมีคนต้องการความช่วยเหลือนะ'],
+    faith: ['คนจากทางเหนือมาถึงด่านเมียร์นูลเยอะขึ้นทุกวัน … ไปฟังเขาเล่าเองดีกว่าฟังข่าวลือ', 'ได้ยินว่าพี่น้องเฮลกาจุดเทียนให้ผู้แสวงบุญอยู่ที่ด่าน'],
+    camp: ['ค่ายผู้อพยพในด่านคงขาดอาหาร … เราแบ่งของในกระเป๋าไปให้ได้นะ'],
+    ruin: ['กระท่อมเก่าชายป่าธอร์นวอตช์ … ได้ยินว่าแถวนั้นมีสัตว์ป่าทำรัง ระวังกันหน่อย'],
+    circuit: ['พิพิธภัณฑ์ที่นครหลวงชอราซาอยู่ริมจัตุรัส … ท่านหญิงโอเดตต์คงช่วยดูลายนั่นได้'],
+    pit: ['เกวียนหุ้มเหล็กพวกนั้นไปทางดีปแคร์น … ข้าก็อยากรู้ว่าข้างล่างนั่นมีอะไร', 'ได้ยินว่าเซอร์ดาร์เรนเฝ้าปากเหมืองดีปแคร์นอยู่'],
+    trail1: ['รอยเท้าเริ่มที่ประตูชายป่าธอร์นวอตช์ … รีบไปก่อนรอยจะจาง'],
+    trail2: ['รอยพาไปทางวิลโลว์ชอร์ … เร่งฝีเท้าหน่อยเถอะ'],
+    trail3: ['รอยขึ้นเหนือไปทางด่านเมียร์นูล … ใกล้แล้วล่ะ'],
+    front: ['ข่าวว่าสัตว์ตาควันเข้าค่ายทั้งสองฝั่ง … ถ้าจะขึ้นกำแพงด่าน ต้องเตรียมทีมให้พร้อม'],
+    finale: ['ก่อนลงชั้นล่าง เตรียมยาให้พร้อมก่อนนะ … ข้าไปด้วยถึงที่สุด']
+  };
+  const said = new Set();
+  /* a line about the current step (each line once per page load) or null */
+  function story(g) {
+    let s = null; try { s = root.MainQuests?.current?.(g) } catch (e) { s = null } if (!s) return null;
+    const left = (STORY[s.wait ? 'wait' : s.id] || []).filter(t => !said.has(t)); if (!left.length) return null;
+    const t = left[Math.floor(Math.random() * left.length)]; said.add(t); return t;
+  }
+  root.PartyTalk = { SAY, STORY, voiceOf, line, story };
 })(typeof window !== 'undefined' ? window : globalThis);

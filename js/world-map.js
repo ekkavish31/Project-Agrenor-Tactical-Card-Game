@@ -336,7 +336,8 @@
     const mates = (S.party || []).filter(p => p.hp > 0); if (!mates.length || Math.random() > chance) return;
     if (kind === 'walk') { if (talkCD > 0) { talkCD--; return } kind = nightness() > .6 ? 'night' : S.food <= 0 ? 'hungry' : S.fatigue >= 70 ? 'tired' : 'walk'; talkCD = 5 }
     const m = mates[Math.floor(Math.random() * mates.length)], voice = window.PartyTalk?.voiceOf(m.key) || 'cheerful', set = (SAY[voice] || SAY.cheerful || {})[kind] || SAY.cheerful?.[kind];
-    if (!set) return; const text = set[Math.floor(Math.random() * set.length)]; talkB = { who: m.name, text, until: performance.now() + 3200 }; log('💬 ' + m.name + ': ' + text);
+    const told = kind === 'walk' && Math.random() < .4 ? (() => { try { return window.PartyTalk?.story?.(WS.game()) } catch (e) { return null } })() : null;   /* v98.1333 · TODO 48.14 B5: talk about the main quest step */
+    if (!set && !told) return; const text = told || set[Math.floor(Math.random() * set.length)]; talkB = { who: m.name, text, until: performance.now() + 3200 }; log('💬 ' + m.name + ': ' + text);
   }
   function drawTalk(now) {
     if (!talkB || now > talkB.until) return; const a = Math.min(1, (talkB.until - now) / 400, (now - talkB.until + 3200) / 200);
