@@ -12,7 +12,7 @@ const g = { day: 1, hp: 60, fatigue: 0, inventory: [], village: { coins: 0, bag:
 global.WorldState = { game: () => g, world: () => null };
 let F = null; try { F = require(J('factions.js')) } catch (e) { }
 const repLog = []; if (!F || !F.add) { global.Factions = { add: (id, n, why) => repLog.push([id, n, why]), priceMult: () => 1 } } else { global.Factions = F }
-const ST = require(J('settlements.js')); global.Crossroads = require(J('crossroads.js')); global.StoryWorld = require(J('story-world.js')); const E = global.Endings = require(J('endings.js')); const SC = require(J('story-cast.js'));
+const ST = require(J('settlements.js')); global.Crossroads = require(J('crossroads.js')); global.StoryWorld = require(J('story-world.js')); const E = global.Endings = require(J('endings.js')); const SC = require(J('story-cast.js')); const MQ = require(J('main-quests.js'));   /* v98.1328 · the walked main quests (TODO §48.13) */
 const C = global.Crossroads;
 
 /* ---------- ตัวละคร: สุ่มหนึ่งคนจากชาวเฟิร์นเวล ---------- */
@@ -74,9 +74,20 @@ function talk(town) {
   const L = SC.locals(g, town, ST.LOCALS[town] || []); if (!L.length) return; const sp = L.filter(x => x[2].length), withR = sp.filter(x => SC.reactFor(g, x[0], x[3]).length); const x = (withR.length && rnd() < .8) ? pick(withR) : pick(sp); const r = SC.reactFor(g, x[0], x[3]), line = r.length ? pick(r) : pick(x[2]);
   say(`👤 ${x[0]} (${x[1]}): “${line.replace('{name}', persona.name)}”${r.length ? ' ← พูดถึงสิ่งที่เจ้าตัวทำมา' : ''}`, 1);
 }
-function visit(town) {
+/* v98.1328 · TODO §48.13: the main quest step of this town is played like a player following the ◆ (fights by level, like the crossroads) */
+async function questStep(town) {
+  const s = MQ.stepAt(g, town); if (!s || s.id === 'finale') return;
+  const run = key => SC.run(g, town, key, S, { passTime() { }, healParty() { } });
+  const r = await MQ.play(g, s, { S, run, toast: m => say(m, 2), collar: () => run('st:collar'), collarTalk: async () => { }, finale: async () => { },
+    scene: async (t, pages) => { for (const p of (pages || []).slice(0, 3)) say('› ' + (p.who ? '[' + p.who + '] ' : '') + p.text, 2) },
+    battle: async (foe, dang, o) => { const p = clamp(.6 + (lvl() - 4 - dang * 6) * .08 + S.party.length * .05, .2, .95), w = rnd() < p; say(`⚔ ${o.title || foe} ×${o.n} → ${w ? 'ชนะ' : 'แพ้'}`, 2); return w ? 'win' : 'lose' } });
+  say(`◆ เควสหลัก: ${s.title} → ${r}`, 1); quests.push(s.id + ':' + r);
+}
+const quests = [];
+async function visit(town) {
   visits++; say(`\n**วันที่ ${g.day} · ${place[town]}** (เลเวล ${lvl()}${S.party.length ? ' · ทีม: ' + S.party.map(p => p.key).join(', ') : ''})`);
   for (const m of SC.arrive(g, town)) say('👁 ' + m, 1); M.check(g); stageWatch();
+  await questStep(town); M.check(g); stageWatch();
   for (const n of (C.expire(g, S) || [])) say('📰 ' + n, 1);
   spotChoice(town); if (!seenPlace[town] || rnd() < .55) talk(town); seenPlace[town] = 1;
   const px = StoryWorld.describe(g, town, 2); if (px.length && rnd() < .5) say('🏷 ' + px.join(' · '), 1);
@@ -90,12 +101,13 @@ function visit(town) {
   g.day += 1; M.check(g); stageWatch();
 }
 /* ---------- วงชีวิต ---------- */
+(async () => {
 let guard = 0, finaleDone = false, tries = 0;
 while (guard++ < 700 && !finaleDone) {
   dailyLife();
   if (g.day % 2 === 0 || E.ready(g)) {
     if (E.ready(g)) { /* ไปดีปแคร์น แล้วทำฉากจบ */
-      say(`\n## ช่วงสุดท้าย — ⚑ ปากเหมืองชั้นล่างที่ดีปแคร์น (วันที่ ${g.day} · เลเวล ${lvl()})`); visit('deepcairn');
+      say(`\n## ช่วงสุดท้าย — ⚑ ปากเหมืองชั้นล่างที่ดีปแคร์น (วันที่ ${g.day} · เลเวล ${lvl()})`); await visit('deepcairn');
       for (const p of E.openingPages(g)) say(`> ${p.who ? '[' + p.who + '] ' : ''}${p.text}`, 1);
       const ro = E.releaseOptions(g).filter(o => o.ok), rsc = ro.map(o => ({ o, sc: ({ free: tv('light') + tv('heart') * .5, trade: tv('curious') + tv('faith') * .6, wait: tv('greed') + (1 - tv('heart')) * .3 })[o.id] + (rnd() - .5) * .3 })).sort((a, b) => b.sc - a.sc), rel = rsc[0].o;
       say(`⑂ **ปลอกคอของเซอร์เรียน** — ตัวเลือกที่เปิด: ${ro.map(o => o.label).join(' / ')} → 👉 **${rel.label}**`, 1); for (const p of E.releasePages(g, rel.id)) say(`> ${p.text}`, 2);
@@ -112,7 +124,7 @@ while (guard++ < 700 && !finaleDone) {
       for (const p of res.pages) say(`> ${p.who ? '**' + p.who + '**: ' : ''}${p.text}`, 1);
       stageWatch(); finaleDone = true; break;
     }
-    const pend = TOWNS.filter(t => C.pick(g, S, t)); visit(pend.length && rnd() < .55 + traits.curious * .3 ? pick(pend) : pick(TOWNS));
+    const pend = TOWNS.filter(t => C.pick(g, S, t)), qt = MQ.goal(g); await visit(qt && rnd() < .5 ? qt : pend.length && rnd() < .55 + traits.curious * .3 ? pick(pend) : pick(TOWNS));   /* v98.1328 · half the trips follow the ◆ */
   }
 }
 /* ---------- หลังจบ ---------- */
@@ -125,5 +137,7 @@ say(`- แนวโน้ม: ${JSON.stringify(C.leans(g))}`);
 say(`- ทางแยกที่ตัดสิน: ${Object.entries(fl).filter(([k]) => k.startsWith('cr_')).map(([k, v]) => k.slice(3) + '=' + v).join(' · ')}`);
 say(`- ฉายา ${rows.length} ใบ: ${rows.map(r => r.name || r.id).join(' · ') || '—'}`);
 say(`- Chronicle ${T.chronicle(g).length} บรรทัด`);
+say(`- เควสหลัก: ${quests.join(' · ') || '—'}`);
 const txt = out.join('\n'); console.log(txt);
 if (WRITE) { fs.mkdirSync(path.join(__dirname, '..', 'docs', 'sim'), { recursive: true }); fs.writeFileSync(path.join(__dirname, '..', 'docs', 'sim', `SIM-RUN-${seedArg}-TH.md`), txt + '\n') }
+})();

@@ -1297,7 +1297,9 @@ list.sort((a, b) => a.y - b.y);
   const d = door(s),
    p = project(d.u, d.v);
   if (window.NamePlate) window.NamePlate.draw(g, s.name, p.x, p.y + 6, { size: 14, dir: 'down' });   /* v98.606 · shared name plate */
- } if (editing) {   /* v98.548 · players see the light + arrow instead of the old sign */
+ }
+ /* v98.1328 · TODO §48.13: the gold ◆ over the station of the main quest step (js/main-quests.js · the world map sends it as a quest action) */
+ if (KIND === 'town' && !editing) for (const s of M.stations) if (stationActs(s).some(id => actionInfo(id)?.quest)) { const p = project(s.u, s.v, 0); window.QuestGem?.draw(g, p.x, p.y - Math.max(230, (s.width || 300) * .85), t, { k: 1.7 }) } if (editing) {   /* v98.548 · players see the light + arrow instead of the old sign */
   const p = project(M.exit.u, M.exit.v);
   g.fillStyle = '#233a2ee0';
   g.fillRect(p.x - 58, p.y + 10, 116, 26);
@@ -1352,7 +1354,8 @@ function arrive() {
  hero.dir = s.v < hero.v ? (s.u < hero.u ? 'NW' : 'NE') : (s.u < hero.u ? 'SW' : 'SE');
  const acts = stationActs(s);
  vendorSay(s, 'wave', 1800);   /* v98.946 · greeting */
- if (!acts.length) { $('status').textContent = s.name + ' · ตอนนี้ยังไม่มีอะไรให้ทำที่นี่'; return }   /* v98.1283 · town stations can be empty for now */
+ if (!acts.length) { $('status').textContent = s.name + ' · ตอนนี้ยังไม่มีอะไรให้ทำที่นี่'; return }
+ { const q = acts.find(id => actionInfo(id)?.quest); if (q) { use(tg.i, q); return } }   /* v98.1328 · TODO §48.13: the ◆ station starts the main quest step at once (no menu) */   /* v98.1283 · town stations can be empty for now */
  if (acts.length === 1) use(tg.i, acts[0]);
  else showPick(tg.i)
 }

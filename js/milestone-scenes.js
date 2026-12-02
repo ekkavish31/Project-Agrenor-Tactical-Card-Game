@@ -18,29 +18,29 @@
       { who: null, text: 'คืนนั้นข้างกองไฟ Mip นอนขดอยู่ข้างเท้า ปลอกเล็ก ๆ ที่คอของมันเรืองแสงจาง ๆ เป็นจังหวะเหมือนหายใจ' },
       { who: null, flash: '#9fd8ff', text: 'แล้วมีเสียงแผ่วมาก ไม่ใช่เสียงของ Mip … "…ยังอยู่… ข้ายังอยู่ตรงนี้"' },
       { who: 'B', face: 'worry', text: 'ได้ยินไหม … เสียงนั่นมาจากปลอกคอ' },
-      { who: null, text: '📍 ปุ่ม "🦊 นั่งฟังปลอกคอของ Mip" ในทุกเมือง (วันละครั้ง) · ธอร์นวอตช์ (ทางตะวันออก) มีร่องรอยสำนักเก่าที่ชายป่า · พิพิธภัณฑ์ชอราซาสอนอ่านลายวงจร' }
+      { who: null, text: '📍 เข้าเมืองไหนก็ได้แล้วฟังปลอกคอ · ธอร์นวอตช์ (ทางตะวันออก) มีร่องรอยสำนักเก่าที่ชายป่า · พิพิธภัณฑ์ชอราซาสอนอ่านลายวงจร — ดูแถบเรื่องหลักแล้วเดินตาม ◆' }
     ] },
     release: { bg: BG('deepcairn'), tint: 'dusk', card: { kicker: 'เรื่องหลัก', title: 'เหมืองที่ปิด แต่ยังมีเสียงขุด' }, lines: [
       { who: null, text: 'ข่าวจากดีปแคร์นมาถึงพร้อมกับเกวียนหุ้มเหล็กที่ผ่านถนนหลวงตอนรุ่งสาง ไม่มีใครบอกว่ามันไปไหน' },
       { who: 'darren', face: 'worry', text: 'ชั้นล่างปิดต่อสาธารณะ … ข้าได้รับคำสั่งให้ยืนตรงนี้ แต่ข้าไม่ได้หูหนวก' },
       { who: null, text: 'คืนนั้นเสียงในปลอกคอพูดยาวกว่าทุกครั้ง มันอยากบอกชื่อของตัวเอง — ถ้าคุณพร้อมจะฟัง' },
-      { who: null, text: '📍 ดีปแคร์น (ทางเหนือ) มีโบดิลกับรายชื่อคนงานที่หาย · ปุ่ม "⛓ คุยกับเสียงในปลอกคอ" เปิดแล้ว · ธอร์นวอตช์มีคนแปลกหน้ามาจากป่า' }
+      { who: null, text: '📍 ดีปแคร์น (ทางเหนือ): ไปฟังเสียงที่ปากเหมือง · เสียงในปลอกคออยากคุยด้วย · ธอร์นวอตช์มีคนแปลกหน้ามาจากป่า — เดินตาม ◆' }
     ] },
     chase: { bg: BG('thornwatch'), tint: 'day', card: { kicker: 'เรื่องหลัก', title: 'ตามรอย' }, lines: [
       { who: null, fx: ['leaves', 'motes'], text: 'สัตว์ป่าแถวชายป่าเปลี่ยนไป ฝูงแกะหันหน้าไปทางเดียวกัน หมาป่านอนนิ่งแต่ไม่หลับ ทุกตัวมองไปทางเหนือ — ทางดีปแคร์น' },
       { who: 'mierris', text: 'พวกเจ้าขุดเหมือนที่พวกเราเคยเห็นมาก่อน … ในเมืองที่ไม่มีใครจำชื่อได้อีกแล้ว' },
-      { who: null, text: '📍 ถ้า Mip หนีไปแล้ว ตามรอยได้ที่ปุ่ม "🐾" ในเมืองตะวันออก/เหนือ · ไปดูปากเหมืองชั้นล่างที่ดีปแคร์นด้วยตาตัวเอง' }
+      { who: null, text: '📍 ถ้า Mip หนีไปแล้ว เริ่มตามรอยที่ประตูชายป่าธอร์นวอตช์ · ไปดูปากเหมืองชั้นล่างที่ดีปแคร์นด้วยตาตัวเอง — เดินตาม ◆' }
     ] },
     mine: { bg: BG('northgate'), tint: 'dusk', fx: ['embers'], card: { kicker: 'เรื่องหลัก', title: 'สัตว์ทมิฬถึงแนวรบ' }, lines: [
       { who: null, shake: true, text: 'ข่าวจากด่านเมียร์นูลมาพร้อมคนเจ็บจากทั้งสองฝั่ง สัตว์ตาควันเข้าค่ายของใครก็ได้ มันไม่เลือกข้าง' },
       { who: 'helga', face: 'worry', text: 'คนของเราเรียกมันว่าการลงโทษ ทหารของเจ้าเรียกมันว่ากลอุบาย … ข้าว่าทั้งสองฝั่งกำลังผิด' },
       { who: 'irene', face: 'worry', text: 'ไข้ทมิฬระยะแรกยังช่วยได้ ถ้ามาหาข้าเร็วพอ … คนที่ตาเป็นควันหนาแล้ว ข้าทำได้แค่ให้เขานอนสบาย' },
-      { who: null, text: '📍 ด่านเมียร์นูล: "🏔 ขึ้นกำแพงด่านดูแนวรบ" · วิลโลว์ชอร์: เรือนพยาบาล · ดีปแคร์น: ปากเหมืองชั้นล่าง' }
+      { who: null, text: '📍 ด่านเมียร์นูล: ขึ้นกำแพงด่านดูแนวรบ (◆) · วิลโลว์ชอร์: เรือนพยาบาล · ดีปแคร์น: ปากเหมืองชั้นล่าง' }
     ] },
     climax: { bg: BG('deep-mine'), tint: 'night', card: { kicker: 'เรื่องหลัก', title: 'ปากเหมืองชั้นล่าง' }, lines: [
       { who: 'darren', face: 'worry', text: 'ไม้ขวางถูกยกออกหมดแล้ว … ข้างล่างมีคนที่ยังรอให้ใครสักคนเรียกชื่อ ถ้าเจ้าจะลงไป ข้าจะลงด้วยถึงชั้นสาม' },
       { who: 'B', text: 'ทุกอย่างที่เราเก็บมาตลอดทาง … คงต้องใช้ข้างล่างนั่นแหละ' },
-      { who: null, text: '📍 ไปที่ดีปแคร์น แล้วกดปุ่ม "⚑ ลงชั้นล่าง · จุดตัดสินใจสุดท้าย" · เตรียมยาและทีมให้พร้อม' }
+      { who: null, text: '📍 ไปที่ดีปแคร์น แล้วเดินไปที่ปากเหมือง (◆) — จุดตัดสินใจสุดท้าย · เตรียมยาและทีมให้พร้อม' }
     ] }
   };
   const ORDER = ['signs', 'wake', 'release', 'chase', 'mine', 'climax'];
@@ -56,7 +56,8 @@
   function seed(g) { try { const M = root.MainStory; if (!M || !g?.village?.main) return; const i = M.index(g); for (const id of ORDER) { const k = M.STAGES.findIndex(s => s.id === id); if (k >= 0 && k <= i && !M.flag(g, 'ms_' + id)) M.set(g, 'ms_' + id, true) } } catch (e) { } }
   /* v98.1274 · TODO §48.4: which town the story points at now (a gold ◆ over it on the world map · js/world-map.js) — null when nothing is due (intro / free / after the end) */
   const GOAL = { signs: 'northgate', wake: 'thornwatch', release: 'deepcairn', chase: 'deepcairn', mine: 'northgate', climax: 'deepcairn' };
-  function goal(g) { try { const M = root.MainStory; if (!M || !g?.village?.main) return null; const id = M.stage(g).id; if (id === 'chase' && M.flag(g, 'pitSeen')) return M.flag(g, 'mipRan') && !M.flag(g, 'trailStep') ? 'thornwatch' : null; if (id === 'mine' && num(M.flag(g, 'frontStep')) >= 3) return 'deepcairn'; return GOAL[id] || null } catch (e) { return null } }
+  function goal(g) { try { if (root.MainQuests) { const q = root.MainQuests.current(g); return q && !q.wait ? root.MainQuests.goal(g) : null }   /* v98.1328 · the walked main quest (js/main-quests.js) decides the ◆ town */
+    const M = root.MainStory; if (!M || !g?.village?.main) return null; const id = M.stage(g).id; if (id === 'chase' && M.flag(g, 'pitSeen')) return M.flag(g, 'mipRan') && !M.flag(g, 'trailStep') ? 'thornwatch' : null; if (id === 'mine' && num(M.flag(g, 'frontStep')) >= 3) return 'deepcairn'; return GOAL[id] || null } catch (e) { return null } }
   const num = x => Number.isFinite(+x) ? +x : 0;
   root.MilestoneScenes = { SCENES, ORDER, GOAL, goal, after, seed };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MilestoneScenes;
