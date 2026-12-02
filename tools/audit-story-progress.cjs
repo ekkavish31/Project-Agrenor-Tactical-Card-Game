@@ -2,7 +2,7 @@
    Plays many lives through the real story code (MainStory · Crossroads · MainQuests · StoryCast · Endings) with different choices, and at every milestone
    (and after each ending) collects EVERYTHING a player could read at that moment:
      town people (StoryCast.locals · every town) · news board · milestone scene · the open crossroads (text + choices) · main-quest scenes ·
-     Fernvale small talk about the war (VillageLines.WAR_TALK) · Mip's collar voice.
+     Fernvale small talk about the war (VillageLines.WAR_TALK) · Fernvale's reactions to crossroads / quests / endings (STORY_REACT) · companions on the road (PartyTalk.story) · Mip's collar voice.
    Then checks each line against the save's progress (rules below). REPORT ONLY — prints each finding once with where it showed and why. */
 'use strict';
 const path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
@@ -77,8 +77,8 @@ async function life(n) {
   const visit = async town => {
     g.day++; SC.arrive(g, town); M.check(g);
     const s = MQ.stepAt(g, town); if (s && s.id !== 'finale') { const rec = []; await MQ.play(g, s, { S, run: run(town), toast() { }, collar: () => run(town)('st:collar'), collarTalk: async () => { if (earlyRelease) E.releaseCollar(g, earlyRelease) }, finale: async () => { },
-      scene: async (t, pages) => { for (const p of pages || []) rec.push(p.text) }, battle: async () => rnd() < .8 ? 'win' : 'lose' }); for (const l of rec) check(g, 'ฉากเควส ' + s.id + ' @' + town, l, M.stage(g).id, town, S) }
-    const e = C.pick(g, S, town); if (e) { const ok = e.choices.map((c, i) => i).filter(i => !C.why(g, S, e, i)); if (ok.length) { const i = ok[Math.floor(rnd() * ok.length)]; const r = C.resolve(g, S, e, i, { passTime() { }, rng: rnd, battle: () => rnd() < .7 ? 'win' : 'lose' }); for (const l of r?.lines || []) check(g, 'ผลทางแยก ' + e.id + ' @' + town, l, M.stage(g).id + ' · ติดเชื้อที่นี่ ' + M.infection(g, town), town, S) } }
+      scene: async (t, pages) => { for (const p of pages || []) rec.push(p.text) }, battle: async () => rnd() < .8 ? 'win' : 'lose' }); for (const l of rec) check(g, 'ฉากเควส ' + s.id + ' @' + town, l, M.stage(g).id, town, S); if (VL?.STORY_REACT?.quest) for (const l of VL.STORY_REACT.quest) check(g, 'ชาวบ้านเฟิร์นเวล (ข่าวเควสหลัก)', l, M.stage(g).id, 'fernvale') }   /* v98.1334 · D: what Fernvale says when the news arrives */
+    const e = C.pick(g, S, town); if (e) { const ok = e.choices.map((c, i) => i).filter(i => !C.why(g, S, e, i)); if (ok.length) { const i = ok[Math.floor(rnd() * ok.length)]; const r = C.resolve(g, S, e, i, { passTime() { }, rng: rnd, battle: () => rnd() < .7 ? 'win' : 'lose' }); for (const l of r?.lines || []) check(g, 'ผลทางแยก ' + e.id + ' @' + town, l, M.stage(g).id + ' · ติดเชื้อที่นี่ ' + M.infection(g, town), town, S); if (VL?.STORY_REACT?.cross) for (const L2 of Object.values(VL.STORY_REACT.cross)) for (const l of L2) check(g, 'ชาวบ้านเฟิร์นเวล (ข่าวทางแยก)', String(l).replace(/\{event\}/g, e.title), M.stage(g).id, 'fernvale') } }
     g.day++;
   };
   M.check(g);

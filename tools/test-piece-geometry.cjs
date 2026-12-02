@@ -27,7 +27,8 @@ assert.equal(G.extra({ pm: [1, 0, 0, 1] }).pm[0], 1); assert.equal(duplicate.blo
 console.log('PASS geometry: separate world footprints, bounds, composed fit and all 3 fit modes');
 // Small DOM/canvas doubles exercise the actual production event handlers, not a copy of their logic.
 let nodes = [], dialog, nativeCanvas = null; const byId = new Map();
-const context = new Proxy({ getImageData: () => ({ data: new Uint8ClampedArray(620 * 500 * 4) }) }, { get: (o, k) => k in o ? o[k] : () => {} });
+let opaque = true;   /* v98.1334: the mock picture covers the canvas (so 👆 on it drags the picture) until the walker test below */
+const context = new Proxy({ getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray((w || 620) * (h || 500) * 4).fill(opaque ? 255 : 0) }) }, { get: (o, k) => k in o ? o[k] : () => {} });
 class Element {
   constructor(tag) { this.tag = tag; this.style = {}; this.dataset = {}; this.captured = new Set(); this.value = ''; this._html = ''; this.checked = false }
   set innerHTML(s) { this._html = s; if (this.tag !== 'dialog') return; nodes = []; for (const m of s.matchAll(/<([a-z]+)\b([^>]*)>/gi)) { const e = new Element(m[1]); for (const a of m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)) { const [_, k, v = ''] = a; if (k === 'id') { e.id = v; byId.set(v, e) } if (k === 'value') e.value = v; if (k === 'checked') e.checked = true; if (k.startsWith('data-')) e.dataset[k.slice(5)] = v } nodes.push(e) } }
@@ -48,13 +49,13 @@ class Element {
 const document = { head: new Element('head'), body: new Element('body'), getElementById: id => byId.get(id) || null, createElement: tag => { const e = new Element(tag); if (tag === 'dialog') dialog = e; return e } };
 let saved = {}, persisted = '{}', checkpoints = 0;
 const window = { PieceGeometry: G, DepthStyle: { walkerInFront: (b, u, v) => u + v > (b.u0 + b.u1 + b.v0 + b.v1) / 2, isLow: () => true, get: () => ({ alpha: .35 }), styleFor: () => 'solid' }, VillageAssetEdit: { detail: { item: () => ({ label: 'Bench', ax: 0, ay: 0 }), ov: () => saved, drawTo() {}, edit(k, fn, cp) { if (cp) checkpoints++; fn(saved); persisted = JSON.stringify(saved) } } } };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/piece-detail.js'), 'utf8'), { window, document, innerWidth: 1440, innerHeight: 800, addEventListener() { }, requestAnimationFrame() { return 0 }, Image: class { }, localStorage: { getItem: () => null, setItem() { } }, performance, setTimeout, clearTimeout, console });
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/piece-detail.js'), 'utf8'), { window, document, innerWidth: 1036, innerHeight: 690,   /* v98.1334: fitCanvas() → a 620×500 canvas (centre 310,330), the size the drags below are measured on */ addEventListener() { }, requestAnimationFrame() { return 0 }, Image: class { }, localStorage: { getItem: () => null, setItem() { } }, performance, setTimeout, clearTimeout, console });
 window.PieceDetail.open('bench');
 const button = (key, v) => nodes.find(e => e.dataset[key] === v);
 const e = (x, y) => ({ button: 0, pointerId: 1, clientX: 10 + x / 2, clientY: 20 + y / 2, preventDefault() {} });
 const drag = (a, b) => { const cv = byId.get('pdCv'); cv.onpointerdown(e(...a)); cv.onpointermove(e(...b)); cv.onpointerup(e(...b)) };
 byId.get('pdSnap').onchange({ target: { checked: false } });   // the old drags are measured without snapping
-button('mode', 'art').onclick(); drag([300, 300], [338, 319]);
+button('mode', 'walk').onclick();   /* v98.1334: the picture mode was merged into 👆 walk (drag ON the picture moves it) */ drag([300, 300], [338, 319]);
 assert.equal(saved.artX, 20); assert.equal(saved.artY, 10); assert.equal(saved.orderU, undefined); assert.equal(checkpoints, 1);
 byId.get('pdUndo').onclick(); assert.equal(saved.artX, undefined);
 button('mode', 'order').onclick(); drag([310, 330], [416.4, 383.2]); assert.equal(saved.orderU, 2); assert.equal(saved.orderV, 0);
@@ -73,7 +74,7 @@ byId.get('pdSnap').onchange({ target: { checked: false } });
 button('mode', 'fit').onclick();
 const cv = byId.get('pdCv'); for (const p of [[160, 300], [300, 390], [480, 300]]) { cv.onpointerdown(e(...p)); cv.onpointerup(e(...p)) }
 assert.equal(button('fit', 'height').disabled, false); button('fit', 'height').onclick(); assert(Array.isArray(saved.pm)); assert.equal(saved.pm[3], 1);
-const before = persisted; button('mode', 'walk').onclick(); drag([400, 200], [400, 400]); assert.equal(persisted, before, 'testing the walker must not edit the asset');
+opaque = false; const before = persisted; button('mode', 'walk').onclick(); drag([400, 200], [400, 400]); assert.equal(persisted, before, 'testing the walker must not edit the asset');
 saved = JSON.parse(persisted); window.PieceDetail.open('bench'); assert.equal(saved.blockU, 2); assert(Array.isArray(saved.pm));
 console.log('PASS detail: scaled-canvas art/order/block drags, undo, fit, walker isolation and saved-state reopen');
 
