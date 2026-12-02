@@ -320,3 +320,7 @@ body.quest-announcement-open #storyTracker{visibility:hidden}
 .cs-ib.on img,.cs-ib:hover img{filter:brightness(1.12) drop-shadow(0 0 6px #ffffffaa)}
 .cs-ib:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cs-ib.on,.cs-ib:hover,.cs-ib:focus-visible{color:#fff!important;-webkit-text-fill-color:#fff}   /* v98.1157 · the label stays white on the black bar in every highlighted state (a global button:hover colour made it dark brown) */
+
+/* v98.1335 · CvstS (semi cutscene): the live map is the backdrop — no black stage / letterbox, a soft shade at the bottom for the talk box; clicks still advance */
+.cs.cs-semi{background:transparent}.cs.cs-semi .cut-stage,.cs.cs-semi .cs-bar{display:none}
+.cs.cs-semi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34vh;background:linear-gradient(transparent,#0007);pointer-events:none;z-index:1}

@@ -1005,6 +1005,7 @@ function fitView() {
   y: 60
  }
  followPan = { ...pan }; dragOff = { x: 0, y: 0 }
+ window.__zoom0 = null
  if (zoom !== 1 && typeof hero !== 'undefined' && typeof M !== 'undefined') focus()
 }
 
@@ -1547,7 +1548,9 @@ addEventListener('blur', () => { drag = null }); document.addEventListener('visi
 cv.onwheel = e => {
  e.preventDefault();
  const old = zoom;
- zoom = Math.max(editing ? .35 : .6, Math.min(editing ? 4 : 6, zoom * Math.exp(-e.deltaY * .001)));
+ /* v98.1335 · play view: only a little in / out around the default zoom (the camera is already centred on the hero every frame) */
+ if (!editing && !window.__zoom0) window.__zoom0 = zoom;
+ zoom = editing ? Math.max(.35, Math.min(4, zoom * Math.exp(-e.deltaY * .001))) : Math.max((window.__zoom0 || zoom) * .82, Math.min((window.__zoom0 || zoom) * 1.3, zoom * Math.exp(-e.deltaY * .001)));
  const x = e.clientX - cvLeft - W / 2,
   y = e.clientY - cvTop - H / 2;
  if (editing) pan = {

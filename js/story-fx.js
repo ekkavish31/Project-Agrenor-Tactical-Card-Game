@@ -1,6 +1,6 @@
 /* v93 · Cutscene player + light effects for story scenes.
    Cutscene.play(scene) → Promise (resolves when the scene ends or is skipped).
-   scene = {bg, pan:'in'|'out'|'left'|'right', tint:'dawn'|'day'|'dusk'|'night'|'cave'|'warm',
+   scene = {mode:'F'|'S' (F = full backdrop · S = semi: the live map is the backdrop, portraits only), bg, pan:'in'|'out'|'left'|'right', tint:'dawn'|'day'|'dusk'|'night'|'cave'|'warm',
             fx:['motes','rays','orb','embers','lanterns','fireflies','crystals','stars','mist','dust','leaves'],
             card:{kicker,title} (chapter card shown first), lines:[{who,text,fx,bg,tint,shake,flash,burst}]}
    Speakers come from Cutscene.speakers[who] = {name, portrait?, color?}. Text may use {hero}.
@@ -115,12 +115,14 @@ function play(scene){if(!scene)return Promise.resolve();scene=root.VillagePainte
  build();playing=new Promise(async resolve=>{
   const lines=(scene.lines||[]).filter(l=>!l.lead||(l.lead==='sister')===leadFemale()).map(l=>l.who==='B'||l.who==='S'?{...l,who:roleWho(l.who)}:l);let i=-1,done=false,busy=false;
   try{await Promise.all([Promise.all([...el.querySelectorAll('.cs-ib img')].map(im=>im.decode().catch(()=>{}))),root.StoryActors?.preload?.(lines,speaker),root.VillagePaintedArt?.preload([scene.bg,...lines.map(l=>(root.VillagePaintedArt?.scene(l)||l).bg)])])}catch(e){}   /* v98.621 · portraits are decoded before the scene opens */
+  /* v98.1335 · CvstS (scene.mode:'S' = semi): no backdrop, no letterbox — the map the hero stands on is the scene and the portraits talk over it · CvstF (default) = full-screen backdrop + portraits */
+  el.classList.toggle('cs-semi',scene.mode==='S');
   el.hidden=false;root.StoryActors?.begin(el);document.body.classList.add('cs-open');parts.size();parts.start();
   setArt(scene.art);setBg(scene.bg,scene.pan,true);setLook({tint:scene.tint||'',fx:scene.fx||[]});$('.cs-box').hidden=true;
   requestAnimationFrame(()=>el.classList.add('cs-live'));
   const end=async()=>{if(done)return;done=true;T?.stop();T=null;el.classList.remove('cs-live');el.classList.add('cs-leaving');await wait(reduced()?0:520);el.hidden=true;el.classList.remove('cs-leaving');parts.stop();setArt(null);root.StoryActors?.end();document.body.classList.remove('cs-open');$('.cs-box').hidden=true;
    const st=$('.cut-stage');st.dataset.tint='';st.className='cut-stage';el.querySelectorAll('.cs-bg').forEach(b=>{b.dataset.src='';b.style.backgroundImage=''});
-   el.onclick=null;document.removeEventListener('keydown',key,true);document.removeEventListener('keyup',keyUp,true);curNext=null;ff(false);clearTimeout(autoT);playing=null;resolve()};
+   el.classList.remove('cs-semi');el.onclick=null;document.removeEventListener('keydown',key,true);document.removeEventListener('keyup',keyUp,true);curNext=null;ff(false);clearTimeout(autoT);playing=null;resolve()};
   /* v98.16 · "ข้ามฉาก" skips only to the next part of a scene (a line marked seg:true) — e.g. the opening narration → the talk with mum; the last part ends the scene */
   const skip=()=>{if(done)return;let j=-1;for(let k=i+1;k<lines.length;k++)if(lines[k].seg){j=k;break}if(j<0){end();return}if(busy)return;T?.stop();T=null;clearTimeout(autoT);i=j-1;next()};
   const next=async()=>{if(done||busy)return;if(finishTyping())return;if(T&&T.hasMore()){T.nextPage();return}i++;if(i>=lines.length)return end();const line=lines[i];applyLine(line);

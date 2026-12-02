@@ -45,9 +45,9 @@
         const mk = (txt, col, n, spread, t0) => { for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'iu-p'; p.textContent = txt; p.style.color = col; const a = Math.random() * 6.283, d = 30 + Math.random() * spread; p.style.left = cx - 8 + Math.cos(a) * 14 + 'px'; p.style.top = cy - 8 + Math.sin(a) * 14 + 'px'; p.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px'); p.style.setProperty('--y', Math.round(Math.sin(a) * d - 70 - Math.random() * 50) + 'px'); p.style.setProperty('--r', Math.round(Math.random() * 90 - 45) + 'deg'); p.style.setProperty('--t0', (t0 + Math.random() * .35) + 's'); p.style.setProperty('--d', (.9 + Math.random() * .5) + 's'); el.append(p) } };
         const water = o.key === 'momWater' || o.key === 'holyWater';
         if (o.hp > 0) mk('✚', '#7be07b', 9, 110, .7);
-        if (o.st > 0) mk(water ? '●' : '✦', water ? '#7fd0ff' : '#ffd24a', 10, 130, .8);
+        if (o.st > 0) mk(water ? '●' : '✦', '#7fd0ff', 10, 130, .8);   /* v98.1335 · stamina = BLUE (the HUD's stamina chip) */
         const num = (txt, col, dy) => { const n = document.createElement('b'); n.className = 'iu-n'; n.textContent = txt; n.style.color = col; n.style.left = cx + 'px'; n.style.top = r.top - 10 + dy + 'px'; el.append(n) };
-        let dy = 0; if (o.hp > 0) { num('HP +' + o.hp, '#9cf29c', dy); dy -= 30 } if (o.st > 0) num('แรง +' + o.st, '#ffe07a', dy);
+        let dy = 0; if (o.hp > 0) { num('HP +' + o.hp, '#9cf29c', dy); dy -= 30 } if (o.st > 0) num('แรง +' + o.st, '#8fd6ff', dy);
         host.append(el);
         try { root.Sfx?.play?.('mg-heal', { vol: .9 }) } catch (e) { }
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
