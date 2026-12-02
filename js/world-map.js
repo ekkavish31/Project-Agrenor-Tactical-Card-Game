@@ -815,7 +815,7 @@
     if (b.blocked) { toast(b.lines[0]); return }
     let lines = b.lines, outcome = null;
     if (b.pending) {
-      /* v98.1327 · TODO §48.13: the lead-in is told in the cutscene player and the fight starts — no extra "⚔ สู้" button */
+      /* v98.1328 · TODO §48.13: the lead-in is told in the cutscene player and the fight starts — no extra "⚔ สู้" button */
       let toldFight = false; if (CSx) { try { const sc = storyScene('', [{ who: null, text: '▸ ' + (b.choice || '') }, ...b.lines.map(l => ({ who: null, text: l })), { who: null, shake: true, text: '⚔ เข้าสู่การต่อสู้' }], { town: id, event: e.id }); sc.card = null; await CSx.play(sc); toldFight = true } catch (x) { } }
       if (!toldFight) await modal(`<h2>${e.icon} ${esc(e.title)}</h2><p><b>${esc(b.choice)}</b></p>${b.lines.map(l => `<p>${esc(l)}</p>`).join('')}<p><small>⚔ เข้าสู่การต่อสู้</small></p>`, [{ label: '⚔ สู้', value: true }]);
       const sp = b.pending; outcome = await battle(sp.foe, sp.dang ?? .6, { n: sp.n, obj: sp.obj ?? '', ambush: true, scene: sp.scene });
@@ -829,7 +829,7 @@
     });
   }
 
-  /* v98.1327 · TODO §48.13 the main story's walked quest steps (js/main-quests.js): told in the prologue's cutscene player, some with a fight */
+  /* v98.1328 · TODO §48.13 the main story's walked quest steps (js/main-quests.js): told in the prologue's cutscene player, some with a fight */
   const MQ_SVC = { faith: 'st:faith', camp: 'st:camp', ruin: 'st:ruin', circuit: 'st:circuit', pit: 'st:pit', trail1: 'st:trail', trail2: 'st:trail', trail3: 'st:trail', front: 'st:front', voice1: 'st:collar', voice2: 'st:collar' };
   async function playQuest(step, id) {
     const MQ = window.MainQuests, g = WS.game(); if (!MQ || !step || !g) return null;
@@ -850,7 +850,7 @@
   function walkTown(id, opts, talkers = []) {
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
     const map = TW.mapOf(id), acts = opts.filter(o => o && o.value).map(o => ({ id: String(o.value), name: o.label, reason: o.disabled ? 'ยังใช้ไม่ได้' : '', with: [TW.anchor(String(o.value), id, map)] }));
-    { const mq = (() => { try { return window.MainQuests?.stepAt(WS.game(), id) } catch (e) { return null } })(); if (mq?.at) acts.unshift({ id: 'mq:' + mq.id, name: '◆ ' + mq.title, reason: '', with: [mq.at], quest: true }) }   /* v98.1327 · TODO §48.13 */
+    { const mq = (() => { try { return window.MainQuests?.stepAt(WS.game(), id) } catch (e) { return null } })(); if (mq?.at) acts.unshift({ id: 'mq:' + mq.id, name: '◆ ' + mq.title, reason: '', with: [mq.at], quest: true }) }   /* v98.1328 · TODO §48.13 */
     talkers.forEach((p, i) => acts.push({ id: 'talk:' + i, name: '💬 ' + p.n + ' · ' + p.role, reason: '', with: [TW.person(p.pid, p.n, id, map)], ...(p.pid ? { who: p.pid } : {}) }));   /* v98.1284 · §48.5d */
     acts.push({ id: 'people', name: '👥 คุยกับคนในเมือง', reason: '', with: [TW.anchor('people', id, map)] });
     return VT.walkTown(id, TW.key(id), acts);
@@ -866,7 +866,7 @@
     try { const gA = WS.game(); for (const m of window.StoryCast?.arrive(gA, id) || []) { log(m); toast(m) } const prevS = window.MainStory?.stage(gA)?.id; window.MainStory?.check(gA); window.MilestoneScenes?.after(gA, prevS) } catch (e) { }   /* v98.487 · หมุดเรื่องที่เกมรู้เอง (ด่านระดับ + สิ่งที่ผู้เล่นทำ) */
     let walking = false;   /* v98.1283 · TODO §48.5: the player chose to walk this town (js/town-walk-maps.js) — after each choice the walk map opens again */
     await crossroadsAt(id);
-    /* v98.1327 · TODO §48.13: the main quest step of this town — no button: an anywhere / menu-town step plays now; a station step opens the walk map with ◆ on it */
+    /* v98.1328 · TODO §48.13: the main quest step of this town — no button: an anywhere / menu-town step plays now; a station step opens the walk map with ◆ on it */
     let questWalk = false;
     { const mq = (() => { try { return window.MainQuests?.stepAt(WS.game(), id) } catch (e) { return null } })(), walkable = !!(window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown);
       if (mq && mq.at && walkable && window.TownWalkMaps.mapOf(id)?.stations?.some(st => (st.actions || []).includes(mq.at))) { walking = true; questWalk = true }
@@ -886,11 +886,11 @@
       const opts = [...(tev?.button ? [tev.button] : []), ...(window.TownServices ? TownServices.list(S, id).map(o => ({ label: o.label + (o.disabled && o.title ? ' (' + o.title + ')' : ''), value: 'svc:' + o.key, disabled: o.disabled })) : []), { label: '🛏 พักโรงเตี๊ยม · ' + pInn + ' 💰', value: 'inn', disabled: S.gold < pInn }, { label: 'เสบียง 4 ห่อ · ' + pFood + ' 💰', value: 'food', disabled: S.gold < pFood }, { label: 'ยาฟื้นฟู · ' + pPot + ' 💰', value: 'pot', disabled: S.gold < pPot }, ...(ST ? [{ label: '🛒 ซื้อขายสินค้า', value: 'trade' }] : []), ...(window.Estates || ST || window.Offices ? [{ label: '🏛 ศาลากลาง', value: 'hall' }] : []), { label: '📜 ฟังข่าวลือ', value: 'rumor' }];
       const canWalk = !!(window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown);
       let v;
-      if (walking && canWalk) { v = await walkTown(id, opts, talkers); if (v === 'leave') { if (questWalk) break; walking = false; continue } }   /* v98.1327 · came in for a quest: the exit leaves the town (no menu in between) */
+      if (walking && canWalk) { v = await walkTown(id, opts, talkers); if (v === 'leave') { if (questWalk) break; walking = false; continue } }   /* v98.1328 · came in for a quest: the exit leaves the town (no menu in between) */
       else v = await modal(`${CITY_ART.has(id) ? `<img src="assets/world/settlements/${id}.webp" alt="${esc(poi.name)}" style="display:block;width:min(100%,420px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 12px">` : TOWN_PIC[id] ? `<img src="assets/village-town/decor/gate-${TOWN_PIC[id]}.webp" alt="" style="float:right;width:150px;margin:-6px 0 4px 10px;filter:drop-shadow(0 4px 8px #0006)">` : ''}<h2>${ST?.SETTLEMENTS?.[id]?.capital ? '🏰' : '🏘'} ${esc(poi.name)}</h2>${ST?.realmOf?.(id) ? `<p style="margin:-4px 0 6px;font-size:13px;opacity:.8">🏳 ${esc(ST.realmOf(id))}</p>` : ''}<p>${esc(TOWN_TEXT[id] || '')}</p>${ST ? ST.card(id) : ''}${tev ? tev.html : ''}${locals ? '<h3 style="margin:8px 0 2px;font-size:14px">ผู้คนที่นี่</h3>' + locals : ''}${folk.length || !locals ? '<h3 style="margin:8px 0 2px;font-size:14px">คนรู้จักจากเฟิร์นเวล</h3>' + people : ''}<p style="font-size:12px;opacity:.75">💰 ${S.gold} · 🍞 ${S.food} · 🧪 ${S.potions} · HP ${S.hp}/${S.maxHp}</p>`,
         [...(canWalk ? [{ label: '🚶 เดินในเมือง', value: 'walk' }] : []), ...opts, { label: 'ออกเดินทางต่อ', value: null, ghost: true }]);
       if (v === 'walk') { walking = true; continue }
-      if (typeof v === 'string' && v.startsWith('mq:')) { const mq = window.MainQuests?.stepAt(WS.game(), id); if (mq && mq.id === v.slice(3)) await playQuest(mq, id); continue }   /* v98.1327 · the ◆ station */
+      if (typeof v === 'string' && v.startsWith('mq:')) { const mq = window.MainQuests?.stepAt(WS.game(), id); if (mq && mq.id === v.slice(3)) await playQuest(mq, id); continue }   /* v98.1328 · the ◆ station */
       if (typeof v === 'string' && v.startsWith('talk:')) {   /* v98.1284 · a person in the walk map */
         const p = talkers[+v.slice(5)]; if (p) { const line = String(p.ls[Math.floor(Math.random() * p.ls.length)] || '…').replace(/\{name\}/g, window.WorldState?.heroName() || '');
           await atDialogue({ town: id, who: p.pid }, () => modal(`<h2>${esc(p.n)}</h2><p>${faceBox(p.pid)}<small>${esc(p.role)}</small></p><p>“${esc(line)}”</p>`, [{ label: 'กลับ', value: 'back' }])) }

@@ -221,7 +221,7 @@
   };
   function services(g, town) {
     const out = [];
-    const owned = root.MainQuests?.OWNED || [];   /* v98.1327 · TODO §48.13: these are walked quest steps now (js/main-quests.js) — no button for them */
+    const owned = root.MainQuests?.OWNED || [];   /* v98.1328 · TODO §48.13: these are walked quest steps now (js/main-quests.js) — no button for them */
     for (const [k, o] of Object.entries(SPOTS)) if (!owned.includes(k) && (!o.towns || o.towns.includes(town)) && o.when(g)) out.push({ key: 'st:' + k, label: o.label, cost: o.cost || 0, daily: !!o.daily });
     return out;
   }
