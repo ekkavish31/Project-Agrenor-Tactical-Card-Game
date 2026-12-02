@@ -62,7 +62,7 @@
   const CRIT = { hero: .15, ally: .12, monster: .08, mult: 1.5 };
   const CRYSTALS = 2, CRYSTAL_STAMINA = 15, HAND = { movement: 4, combat: 6 };
   /* v95.00 · the hero's growth in card battles: weapon cards add h.power (level, weapon, strength), element cards add h.spell (knowledge) */
-  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge', 'markBrand', 'markBurst', 'toxicSpread', 'thornBind']);
+  const SPELL_CARDS = new Set(['spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge', 'markBrand', 'markBurst', 'toxicSpread', 'thornBind', 'emberTrail', 'frostPath', 'stonePillar']);
   const cardBonus = (h, id) => Math.max(0, SPELL_CARDS.has(id) ? h.spell || 0 : h.power || 0) + (h.meleePlus && CARD[id] && CARD[id].range === 1 && !CARD[id].self ? h.meleePlus : 0);
   const jobMult = (h, id) => SPELL_CARDS.has(id) ? h.spellMult || 1 : 1;   /* v97.18: mage */
   const crystals = st => Math.max(0, (st.crystalMax || CRYSTALS) - (st.spent || 0));
@@ -145,7 +145,10 @@
     markBrand: { range: 4, dmg: 6, st: 10, mark: 1, fx: 'arcane' }, markBurst: { range: 4, dmg: 8, st: 14, burst: 12, fx: 'arcane' },
     toxicSpread: { range: 3, dmg: 4, st: 12, fx: 'arcane' }, thornBind: { range: 4, dmg: 8, st: 14, seed: 1, fx: 'arcane' },
     wardVeil: { self: true, ward: 1, st: 12, fx: 'shield' }, mirrorCoat: { self: true, mirror: 1, st: 10, fx: 'shield' },
-    calmMind: { self: true, guard: 6, focus: 1.4, st: 6, fx: 'arcane' }, passBaton: { self: true, baton: 1, st: 8, fx: 'heal' }
+    calmMind: { self: true, guard: 6, focus: 1.4, st: 6, fx: 'arcane' }, passBaton: { self: true, baton: 1, st: 8, fx: 'heal' },
+    /* v98.1322 · E5: tile (fire / ice on the target's cell + tileR around it, 2 rounds) · pillar (a stone pillar on the free cell behind the target, 2 rounds — push it into the pillar next) */
+    emberTrail: { range: 3, dmg: 12, st: 16, tile: 'fire', tileR: 0, fx: 'fire' }, frostPath: { range: 3, dmg: 10, st: 16, tile: 'ice', tileR: 1, fx: 'ice' },
+    stonePillar: { range: 3, dmg: 8, st: 14, pillar: 1, fx: 'earth' }
   };
   const hero = st => st.units[0];
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
@@ -172,7 +175,11 @@
   const insideCell = (st, u, v) => u >= st.bounds.u0 && u <= st.bounds.u1 && v >= st.bounds.v0 && v <= st.bounds.v1;
   /* an anchor is valid when the whole fp×fp block lies inside the arena */
   const inside = (st, u, v) => { const f = st.fp || 1; return insideCell(st, u, v) && insideCell(st, u + f - 1, v + f - 1) };
-  function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const k = st.kindAt(u, v); return KINDS[k] ? k : 'normal' }
+  /* v98.1322 · E5 field tiles (st.tiles 'u,v' → { k: 'fire' | 'ice' | 'stone', t: rounds left }): stone = a pillar (blocked) · ice = slippery (slow ground) · fire = burns whoever starts a turn on it.
+     They count down at the start of every round (beginHeroTurn) and are gone at 0. */
+  const tileAt = (st, u, v) => st.tiles?.[u + ',' + v] || null;
+  function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const T = st.tiles && st.tiles[u + ',' + v]; if (T) { if (T.k === 'stone') return 'blocked'; if (T.k === 'ice') return 'slow' } const k = st.kindAt(u, v); return KINDS[k] ? k : 'normal' }
+  function setTile(st, u, v, k, t) { if (!insideCell(st, u, v) || st.kindAt(u, v) === 'blocked') return false; (st.tiles ||= {})[u + ',' + v] = { k, t }; return true }
   /* a block costs as much as its worst cell (any blocked cell blocks it) */
   const cost = (st, u, v) => { const f = st.fp || 1; if (f < 2) return KINDS[kind(st, u, v)].cost; let c = 0; for (let i = 0; i < f; i++) for (let j = 0; j < f; j++) c = Math.max(c, KINDS[kind(st, u + i, v + j)].cost); return c };
   const overlap = (st, x, u, v) => { const f = st.fp || 1; return Math.abs(x.u - u) < f && Math.abs(x.v - v) < f };
@@ -187,7 +194,7 @@
   /* ---------- Kaelam elements (v94.02, js/elements.js): the attack's element vs the target's element ---------- */
   const EW = () => root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null);
   const WEAPON_EL = { bow: 'wind', axe: 'earth', tome: 'light', sword: 'fire', hammer: 'earth', staff: 'fusion', unarmed: 'earth', log: 'earth', knife: 'wind', spear: 'wind', rapier: 'water' };
-  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water', slipCut: 'wind', hitRun: 'wind', rushLine: 'earth', vault: 'wind', hookSwap: 'wind', throwOver: 'earth', teamStrike: 'earth', followUp: 'wind', markBrand: 'light', markBurst: 'light', toxicSpread: 'nature', thornBind: 'nature' };
+  const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water', slipCut: 'wind', hitRun: 'wind', rushLine: 'earth', vault: 'wind', hookSwap: 'wind', throwOver: 'earth', teamStrike: 'earth', followUp: 'wind', markBrand: 'light', markBurst: 'light', toxicSpread: 'nature', thornBind: 'nature', emberTrail: 'fire', frostPath: 'ice', stonePillar: 'earth' };
   const FX_EL = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', earth: 'earth', holy: 'light', heal: 'light', water: 'water', arcane: 'fusion' };
   const cardEl = (id, h) => CARD_EL[id] || WEAPON_EL[h.weapon] || 'earth';
   function elOf(u) { return u.el || null }
@@ -258,7 +265,7 @@
      burn 🔥 / poison ☠: HP lost at the start of the unit's own turn · sleep 💤: skips its turns, a hit wakes it · silence 🔇: no element
      cards or skills · weak ⬇: hits ×0.75 · freeze and shock reuse the old stun (skip a turn) and slow (−2 move). */
   const STATUS = { burn: { name: 'ไหม้', icon: '🔥', dot: 4, turns: 2 }, poison: { name: 'พิษ', icon: '☠', dot: 3, turns: 3 }, sleep: { name: 'หลับ', icon: '💤', turns: 2 }, silence: { name: 'ใบ้', icon: '🔇', turns: 2 }, weak: { name: 'อ่อนแรง', icon: '⬇', turns: 2 }, freeze: { name: 'แข็ง', icon: '❄' }, shock: { name: 'ชา', icon: '⚡' }, bind: { name: 'ติดเถาวัลย์', icon: '🌿', turns: 1 }, mark: { name: 'ตรา', icon: '✦', turns: 3 }, toxin: { name: 'พิษทวี', icon: '☣', dot: 3, turns: 3 }, seed: { name: 'เมล็ดดูด', icon: '🌱', dot: 4, turns: 2 } };   /* v98.331 · bind: no walking until it ends */
-  const CARD_STATUS = { toxicSpread: ['toxin', .85], thornBind: ['bind', 1], flame: ['burn', .5], emberBurst: ['burn', .6], snipe: ['weak', .35], frost: ['freeze', .35], thunder: ['shock', .45], tide: ['weak', .4], quake: ['weak', .3], gust: ['silence', .3], chaosBolt: ['weak', .5], chaosRend: ['silence', .4], sigLightF: ['weak', .75], sigHeavyF: ['shock', .6], shadowDrain: ['weak', .9], sleepMist: ['sleep', .55], lightningArc: ['shock', .4] };
+  const CARD_STATUS = { frostPath: ['freeze', .35], toxicSpread: ['toxin', .85], thornBind: ['bind', 1], flame: ['burn', .5], emberBurst: ['burn', .6], snipe: ['weak', .35], frost: ['freeze', .35], thunder: ['shock', .45], tide: ['weak', .4], quake: ['weak', .3], gust: ['silence', .3], chaosBolt: ['weak', .5], chaosRend: ['silence', .4], sigLightF: ['weak', .75], sigHeavyF: ['shock', .6], shadowDrain: ['weak', .9], sleepMist: ['sleep', .55], lightningArc: ['shock', .4] };
   /* v98.955 · CARD FORGE (js/card-forge.js): stars / element / mod chip change a card's rule. CARD, CARD_STATUS and CARD_EL are rebuilt from the untouched originals each time a battle is created, so nothing sticks between fights. */
   const CARD_BASE = JSON.parse(JSON.stringify(CARD)), CARD_STATUS_BASE = JSON.parse(JSON.stringify(CARD_STATUS)), CARD_EL_BASE = { ...CARD_EL };
   function applyForge() {
@@ -330,6 +337,7 @@
   }
   function beginHeroTurn(st) {
     st.turn = 'hero'; st.cur = null; st.turns++; checkOutcome(st); st.acted = false; st.mp = 0; st.emergency = 0; st.redrawn = 0;
+    if (st.tiles) for (const k of Object.keys(st.tiles)) if (--st.tiles[k].t <= 0) delete st.tiles[k];
     if (st.cards) { const h = hero(st); h.guard = 0; if (h.perch && --h.perch <= 0) h.perch = 0; for (const a of allies(st)) if (a.cd) a.cd--; refill(st) }
   }
   /* after the hero ends the turn: run the AI units' turns in CT order until the hero is up again. Returns the steps (type 'turn' marks each unit's start) */
@@ -338,7 +346,8 @@
     for (let guard = 0; guard < 300 && !st.outcome; guard++) {
       const list = st.units.filter(alive), g = new Map(list.map(u => [u, u.ct || 0])), u = pickNext(list, g);
       for (const x of list) x.ct = g.get(x); if (u !== hero(st)) u.ct -= 100; st.active = u;   // the hero pays when his turn ends
-      /* v97.19: burns / poison tick, sleepers lose the turn */
+      /* v97.19: burns / poison tick, sleepers lose the turn · v98.1322: a unit that starts its turn on a burning tile catches fire */
+      if (tileAt(st, u.u, u.v)?.k === 'fire' && !u.sts?.burn) { (u.sts ||= {}).burn = STATUS.burn.turns; st.log.push(u.name + ' ยืนบนเปลวไฟ ติดไหม้'); steps.push({ unit: u, type: 'tile', kind: 'fire' }) }
       if (u.sts) { const slept = tickStatus(st, u, steps); if (st.outcome) break; if (!alive(u)) continue; if (slept) { st.log.push(u.name + ' หลับอยู่'); steps.push({ unit: u, type: 'sleep' }); if (u === hero(st)) u.ct -= 100; continue } }
       if (u === hero(st)) { if (st.rules?.onHeroTurn) steps.push(...(st.rules.onHeroTurn(st) || [])); beginHeroTurn(st); steps.push({ type: 'turn', unit: u }); return steps }   /* v98.492 · scene rules: round start */
       st.turn = 'monster'; st.cur = u; steps.push({ type: 'turn', unit: u }); if (u.side === 'hero') u.guard = 0;
@@ -796,6 +805,9 @@
     if (rule.throwBack && alive(t)) { const su = Math.sign(h.u - t.u), sv = su ? 0 : Math.sign(h.v - t.v), b0 = { u: t.u, v: t.v };
       for (let k = rule.throwBack; k >= 1; k--) { const u = h.u + su * k, v = h.v + sv * k; if (!free(st, u, v, t)) continue; let ok = true; for (let j = 1; j < k; j++) if (kind(st, h.u + su * j, h.v + sv * j) === 'blocked') ok = false; if (!ok) continue;
         t.u = u; t.v = v; t._mvT = st.turns; const drop = Math.max(0, lv(st, b0.u, b0.v) - lv(st, u, v)), fd = drop ? Math.min(t.hp - (t.immortal ? 1 : 0), 5 * drop) : 0; if (fd > 0) t.hp -= fd; out.thrown = { from: b0, to: { u, v }, fall: fd }; st.log.push(t.name + ' ถูกเหวี่ยงไป ' + k + ' ช่อง' + (fd ? ' ตก −' + fd : '')); break } }
+    if (rule.tile) { out.tiles = []; const R = rule.tileR || 0; for (let du = -R; du <= R; du++) for (let dv = -R; dv <= R; dv++) { if (Math.abs(du) + Math.abs(dv) > R) continue; const u = t.u + du, v = t.v + dv; if (setTile(st, u, v, rule.tile, 2)) out.tiles.push({ u, v, k: rule.tile }) } st.log.push((rule.tile === 'fire' ? 'เปลวไฟลุกบนพื้น ' : 'พื้นเป็นน้ำแข็งลื่น ') + out.tiles.length + ' ช่อง (2 เทิร์น)') }
+    if (rule.pillar && alive(t)) { const du = t.u - h.u, dv = t.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), u = t.u + su, v = t.v + sv;
+      if (free(st, u, v, null) && setTile(st, u, v, 'stone', 2)) { out.tiles = [{ u, v, k: 'stone' }]; st.log.push('เสาหินผุดขึ้นข้างหลัง ' + t.name + ' (2 เทิร์น)') } }
     if (rule.drain) { const b0 = h.hp, got = out.hits.some(x => x.damage > 0) ? rule.drain : 0; h.hp = Math.min(h.maxHp, h.hp + got); out.drain = h.hp - b0 }
     if (rule.evadeAfter) { h.evade = 1; out.evade = true }
     if (rule.turnAway && alive(t)) { const OPP = { SE: 'NW', NW: 'SE', SW: 'NE', NE: 'SW' }; t.face = OPP[faceOf(t, h)]; out.turned = t }
@@ -1012,6 +1024,6 @@
     const cards = []; st.deck.movement.hand.forEach((c, i) => { const m = TD.MOVE[c.id]; if (!m || h.stamina < m.stamina) return; const e = reach(st, h, st.mp + m.move).get(key); if (e && e.cost > 0) cards.push({ index: i, uid: c.uid, id: c.id, name: m.name, move: m.move, stamina: m.stamina, cost: e.cost }) });
     return { cards };
   }
-  const api = { setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
