@@ -36,7 +36,7 @@ function fight(lv, dang) {
   const fs = P.foeScale(lv), n = Math.max(2, Math.min(5, 2 + Math.round(dang * 2) + (rng() < .25 ? 1 : 0))), mult = (1.4 + dang * .8) * fs.hp, main = pick(FOES);
   const monsters = Array.from({ length: n }, (_, i) => { const k = i && rng() > .6 ? pick(FOES) : main, T = MON[k], m = i ? (1.2 + dang * .6) * fs.hp : mult; return { u: 8 + (i % 2), v: 2 + i * 1.5 | 0, name: k, hp: Math.round(T.hp * m), maxHp: Math.round(T.hp * m), atk: Math.round(T.atk * fs.atk), move: T.move, el: T.el, fly: !!T.fly, iq: process.env.IQ === '0' ? 0 : IQ[k] || 0 } });
   const st = B.create({ bounds: { u0: 0, v0: 0, u1: 10, v1: 9 }, kindAt: () => 'normal', cards: true, ct: !!process.env.CT, rng, deckConfig: deckFor(lv),
-    hero: { u: 2, v: 5, hp: g.maxHp, maxHp: g.maxHp, el: 'earth', stamina: bh.st, stMax: bh.stMax, power: bh.power, spell: bh.spell, crit: bh.crit, armor: bh.armor }, allies, monsters });
+    hero: { u: 2, v: 5, ...(process.env.SIM_WEAPON ? { weapon: process.env.SIM_WEAPON } : {}), hp: g.maxHp, maxHp: g.maxHp, el: 'earth', stamina: bh.st, stMax: bh.stMax, power: bh.power, spell: bh.spell, crit: bh.crit, armor: bh.armor }, allies, monsters });
   const h = B.hero(st);
   for (let turn = 0; turn < 40 && !st.outcome; turn++) {
     for (let guard = 0; guard < 8 && B.crystals(st) && !st.outcome; guard++) {

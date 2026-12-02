@@ -168,3 +168,6 @@ body.editor-menu main>header{display:flex!important}
 #menuPicker .mp-opt img{width:64px;height:64px;object-fit:contain}#menuPicker .mp-opt small{font-size:10px;color:#bba57f}
 #menuPicker .mp-opt:hover{border-color:#8a6a35}#menuPicker .mp-opt.on{border-color:#ffd27a;box-shadow:0 0 8px #ffd27a}
 @media(max-width:760px){#menuPicker .mp-detail{grid-template-columns:1fr}}
+
+/* v98.1330 · attack-style warnings in the deck builder */
+.tdk-card small.tdk-warn{color:#ffb38a;opacity:1;min-height:0}.tdk-warnline{margin:4px 0;padding:4px 8px;border-radius:8px;background:rgba(255,140,90,.14);border:1px solid rgba(255,160,110,.45);color:#ffd2b8;font-size:12px}
