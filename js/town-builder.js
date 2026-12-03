@@ -81,7 +81,7 @@
     const sizes = [[2, 1.8], [2.4, 2.1], [2.8, 2.4], [3.2, 2.6], [3.6, 3], [2.6, 3.1]];
     const sizeOf = k => { const b = sizes[Math.floor(R(k) * sizes.length)]; return [b[0] * (.9 + R(k + 1) * .25), b[1] * (.9 + R(k + 2) * .25)] };
     function tryPlot(road, p, side, along, k, shift) {
-      const nu = -p.tv * side, nv = p.tu * side, [bw, bd] = sizeOf(k), toU = -nu, toV = -nv, face = Math.abs(toV) >= Math.abs(toU) ? (toV > 0 ? 'S' : 'N') : (toU > 0 ? 'E' : 'W');
+      const nu = -p.tv * side, nv = p.tu * side, [bw, bd] = sizeOf(k), toU = -nu, toV = -nv, face0 = Math.abs(toV) >= Math.abs(toU) ? (toV > 0 ? 'S' : 'N') : (toU > 0 ? 'E' : 'W'), face = spec.village ? (face0 === 'N' ? 'S' : face0 === 'W' ? 'E' : face0) : face0;   /* village map (Fernvale engine): buildings only face SW (S) or SE (E) — one on the far side of a road turns its back to it */
       const w = face === 'S' || face === 'N' ? bw : bd, d = face === 'S' || face === 'N' ? bd : bw, ext = Math.abs(nu) * w / 2 + Math.abs(nv) * d / 2, off = road.w / 2 + .35 + R(k + 3) * .5 + ext;
       const u = p.u + nu * off + p.tu * (shift || 0), v = p.v + nv * off + p.tv * (shift || 0);
       if (!inside(u, v, w, d) || clash(u, v, w, d, .15) || !offRoad(u, v, w, d, .3)) return null;

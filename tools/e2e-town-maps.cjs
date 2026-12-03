@@ -14,6 +14,9 @@ srv.listen(0, async () => {
     t(id + ': saves use the @' + id + ' suffix only', p.keys.length > 0 && p.keys.every(k => k.endsWith('@' + id)), p.keys.join());
     t(id + ': one gate on', p.exitOn === 1, p.exitOn);
     t(id + ': no Fernvale custom places leaked in', p.custom === 0, p.custom);
+    await pg.waitForTimeout(6500);
+    const bad = await pg.evaluate(() => locations.filter(o => { if (o.id === 'square') return false; const d = door(o); return blockedFree(d.u, d.v) || !findPath(hero, d).length }).map(o => o.id));
+    t(id + ': door fixer — at most 1 place unreachable', bad.length <= 1, bad.join());
     t(id + ': no page errors', !errs.length, errs.join('|').slice(0, 200)); await pg.close();
   }
   { const { pg, errs } = await open('?edit=1&town=haven&towns=1'); const n = await pg.evaluate(() => ({ sel: document.querySelectorAll('#townPick option').length, cur: document.querySelector('#townPick')?.value }));
