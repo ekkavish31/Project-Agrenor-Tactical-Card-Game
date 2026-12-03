@@ -31,7 +31,7 @@
       const keep = (window.ASSET_KEEP || []).find(k => p.startsWith(k.prefix));
       let st = real.length ? 'real' : code.length ? 'code' : guess.length ? 'guess' : 'none';
       if (/^assets\/_versions\//.test(p) || slot?.old) st = st === 'real' || st === 'code' ? st : 'old';
-      if (keep && st !== 'real') st = 'keep';   /* v98.1352 · creator says keep: art waiting to be wired */
+      if (keep && !['real', 'code'].includes(st)) st = 'keep';   /* v98.1352 · creator says keep: art waiting to be wired */
       const ws = [];
       if (keep) ws.push('🔒 เก็บไว้ · รอเชื่อม: ' + keep.why);
       if (slot && !slot.old) { let w = ''; try { w = typeof where === 'function' ? where(slot) : (slot.usedIn || '') } catch (e) { } ws.push('ช่องใน Asset Studio: ' + slot.id + (w ? ' (' + w + ')' : '')) }
