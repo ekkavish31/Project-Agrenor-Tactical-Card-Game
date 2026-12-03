@@ -45,8 +45,11 @@
   function drop(S) { const G = contract(S); G.active = null; return 'ยกเลิกงานแล้ว' }
 
   /* ---------- the contract window ---------- */
+  /* v98.1391 · TODO 48.16 e: turning a finished contract in is WALKING to the officer's desk — no window, no button: the pay arrives with a floating message (the window stays for the real choices: take a job · give one up) */
+  const progress = S => { const a = contract(S).active; return a ? { a, k: Math.max(0, (S.kills || 0) - a.base), done: (S.kills || 0) - a.base >= a.n } : null };
   function openContracts() {
     const lib = L(); if (!lib?.save) return; let S = lib.save();
+    { const pr = progress(S); if (pr?.done) { const m = turnin(S); lib.writeSave(S); try { root.render?.() } catch (x) { } if (m) toast(STAFF.officer.name + ': “ขอบใจที่ช่วยนะ” · ' + m); return } }
     document.getElementById('gdUI')?.remove(); const d = document.createElement('div'); d.id = 'gdUI';
     d.style.cssText = 'position:fixed;inset:0;z-index:2120;display:grid;place-items:center;background:#05080dcc;font-family:VillageThai,AgThai,system-ui,sans-serif';
     const btn = (a, l, dis) => `<button data-a="${a}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''} style="display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;border-radius:9px;border:1px solid #7a4b06;background:${dis ? '#d8c9a4' : 'linear-gradient(#f0c560,#c99a38)'};color:#3a2a14;font:600 14.5px inherit;cursor:${dis ? 'default' : 'pointer'}">${l}</button>`;
@@ -56,7 +59,7 @@
         <button data-x style="float:right;background:none;border:0;font-size:20px;cursor:pointer">✕</button>
         <h2 style="margin:0 0 2px;font:800 21px AgThai,Georgia,serif">📜 งานกิลด์</h2>
         <p style="margin:0 0 10px;font-size:13px;color:#6a5030">${esc(st.name)} · ${esc(st.title)}: “${esc(st.lines[a ? 1 : 0])}”</p>
-        ${a ? btn('turnin', done ? `✔ ส่งงาน ${esc(a.label)} · +${a.reward}💰` : `⏳ ${esc(a.label)} · ${k}/${a.n}`, done ? '' : 'ล้มศัตรูบนแผนที่โลกให้ครบก่อน') + (done ? '' : btn('drop', '✕ ยกเลิกงานนี้'))
+        ${a ? btn('turnin', done ? `✔ ส่งงาน ${esc(a.label)} · +${a.reward}💰` : `⏳ ${esc(a.label)} · ${k}/${a.n} · ◆ ฟ้าบนแผนที่โลกชี้ที่ล่า`, done ? '' : 'ล้มศัตรูบนแผนที่โลกให้ครบก่อน แล้วเดินกลับมาที่โต๊ะนี้') + (done ? '' : btn('drop', '✕ ยกเลิกงานนี้'))
           : G.offers.map((o, i) => btn('take:' + i, `📜 ${esc(o.label)} → ${o.reward}💰`, G.taken ? 'วันนี้รับงานไปแล้ว พรุ่งนี้มีงานใหม่' : '')).join('')}
         <p style="font-size:12px;color:#6a5030;margin:10px 0 0">งานใหม่ทุกวัน · รับได้ทีละงาน · นับจากศัตรูที่ล้มบนแผนที่โลก${G.done ? ' · ส่งงานสำเร็จแล้ว ' + G.done + ' ครั้ง' : ''}</p>${note ? `<p style="margin:8px 0 0;font-weight:700">${esc(note)}</p>` : ''}</div>`;
     };
@@ -95,6 +98,6 @@
     { id: 'bounty', name: ACTIONS.bounty, image: 'action-orders', kind: 'guild', cost: 'ทุกสัปดาห์', effect: 'ค่าหัวมอนสเตอร์' },
     { id: 'cards', name: ACTIONS.cards, image: 'action-buy', kind: 'guild', cost: '◉', effect: 'ซื้อการ์ดใหม่' }
   ];
-  root.GuildDesk = { STAFF, ACTIONS, contract, take, turnin, drop, run, actions, openContracts, openBounty, register };
+  root.GuildDesk = { STAFF, ACTIONS, contract, take, turnin, drop, progress, run, actions, openContracts, openBounty, register };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.GuildDesk;
 })(typeof window !== 'undefined' ? window : globalThis);
