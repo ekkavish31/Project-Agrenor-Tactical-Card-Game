@@ -793,7 +793,7 @@
     modalOpen = true;
     window.Garden.open(G, { title: fp.name, pick, onChange: () => { L.writeSave(S0); farmCache = null; hud._html = ''; hudSync() }, onClose: () => { modalOpen = false; L.writeSave(S0); farmCache = null; if (G.plots.length !== size0 || !!G.have.barn !== barn0 || JSON.stringify(G.have) !== have0) location.reload() } });
   }
-  function toast(t) { const d = document.createElement('div'); d.className = 'in-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2300) }
+  function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 2300 }); const d = document.createElement('div'); d.className = 'in-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2300) }
 
   /* ---------- v97.24 · B5: the place's own services (only while somebody of the place is in the room) ----------
      healer: treat the whole party (1 💰 per 4 HP missing) · buy potions · shop / market: potions, travel food · temple: a free prayer once a day
