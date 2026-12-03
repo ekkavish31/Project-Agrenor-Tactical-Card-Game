@@ -1,4 +1,4 @@
-/* v98.1386 · TownEnclosure — the wall / fence around each town, drawn ENTIRELY with WebGL (rule: nothing that is not a picture is drawn with canvas 2D).
+/* v98.1389 · TownEnclosure — the wall / fence around each town, drawn ENTIRELY with WebGL (rule: nothing that is not a picture is drawn with canvas 2D).
    Replaces "forest all around" with a border that fits the settlement: high stone wall · low stone wall · timber palisade · log wall · wooden fence · picket fence · dry-stone fence · hedge.
    • The line follows VillageForest.ring() (the village outline); gates open where the exit roads / biome patches / painted ground cross it, with a gate pier on each side.
    • Two layers: 'back' (the far half + ground shadows, drawn before the sprites) and 'front' (the near half, drawn after them) — one GL canvas, blitted into the game's 2D canvas.
