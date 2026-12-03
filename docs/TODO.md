@@ -1259,7 +1259,7 @@
 
 ### D. ระบบเล็ก ๆ ที่มีหลายสำเนา
 - [ ] D1 toast อย่างน้อย 9 ตัว (`interior.js`, `world-map.js`, `town-battle.js`, `player-shop.js`, `touch-controls.js`, `training-flat.js`, `main-story.js`, `story-fx.js .st-toast`, `editor-ui-memory.js`) → ทำ `Toast.show` กลาง (ตำแหน่ง/สี/เวลาเดียวกัน)
-- [ ] D2 ฟอนต์ไทยหลายชุด: `VillageThai`, `AgThai`, `TownThai`, `ProjectThai`, `Wizzta` + ค่า `system-ui` → ตรวจว่าอันไหนใช้หน้าไหน ควรเหลือ 1–2 ชุด
+- [x] (ตรวจ 3 ธ.ค.: `ProjectThai` กับ `TownThai` ชี้ไฟล์ Noto Sans Thai ตัวเดียวกัน (`assets/village-town/noto-sans-thai-*.woff2`) = ซ้ำแค่ชื่อ · `VillageThai`/`AgThai` = ฟอนต์เกม (VillageThai 40 จุด) · `Wizzta` = โลโก้หน้าเปิดเท่านั้น → ไม่มีของซ้ำที่ต้องรวมเพิ่ม) D2 ฟอนต์ไทยหลายชุด: `VillageThai`, `AgThai`, `TownThai`, `ProjectThai`, `Wizzta` + ค่า `system-ui` → ตรวจว่าอันไหนใช้หน้าไหน ควรเหลือ 1–2 ชุด
 - [ ] D3 กล่องโมดัล/เมนู: `<dialog>` (town/place/console-ui) vs `wm-modal-bg` (แมพโลก) vs แผงเขียนเองใน `interior.js` (`in-party`) vs `pauseEl` ในสนามรบ → สไตล์ VA ให้ตรงกัน (ตาม AGENTS: VA)
 - [ ] D4 ปุ่ม Esc: จัดการแยกกัน 7+ จุด (town 4, place 1, interior 1, world-map 2, town-battle 4, console-ui 2) ไม่มีลำดับชั้นเดียว (เมนู > กล่อง > เมนูหยุด) → ตัวจัดการ Esc กลาง
 - [ ] D5 กล้อง: ลาก/ซูมมี 5 ชุดโค้ดแยก (ค่าความเร็ว/ขีดจำกัดซูม/ปุ่มคีย์ไม่รับประกันว่าตรงกัน)
