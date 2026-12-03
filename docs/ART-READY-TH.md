@@ -2,10 +2,12 @@
 
 > สร้างโดย `node tools/report-art-ready.cjs --write` จากค่าที่ ⬆ Push ไว้ (`js/game-settings.js`) · ดู/แก้บทบาท-ภูมิประเทศที่ `asset-ready.html` · 🟦 กำหนดการบัง · 🟥 บล็อกการเดิน · 📐 สัดส่วนเทียบตัวละคร
 
-ภาพทั้งหมด **388** · พร้อมใช้ **37** · ติ๊กบางข้อ **0** · บทบาท: deco 17 · fence 4 · prop 16
+ภาพทั้งหมด **389** · พร้อมใช้ **46** · ติ๊กบางข้อ **0** · บทบาท: building 9 · deco 17 · fence 4 · prop 16
 
 | คีย์ภาพ | บทบาท | ภูมิประเทศ | ที่มาของค่า |
 |---|---|---|---|
+| `img:assets/village-town/buildings/house-02.webp` | building | any | AI เดา |
+| `img:assets/village-town/buildings/house-hero.webp` | building | any | AI เดา |
 | `decor:flower-box` | deco | any | AI เดา |
 | `decor:woodpile` | deco | any | AI เดา |
 | `decor:cart` | deco | any | AI เดา |
@@ -43,3 +45,10 @@
 | `decor:v1-wheelbarrow` | prop | farm | AI เดา |
 | `int:map-table` | prop | any | AI เดา |
 | `int:trunk` | deco | any | AI เดา |
+| `vt:market.png` | building | any | AI เดา |
+| `img:assets/objects/house-01.webp` | building | any | AI เดา |
+| `vt:shop.png` | building | any | AI เดา |
+| `vt:inn.png` | building | any | AI เดา |
+| `vt:temple.png` | building | any | AI เดา |
+| `vt:healer.png` | building | any | AI เดา |
+| `img:assets/objects/adventurer-guild.webp` | building | any | AI เดา |
