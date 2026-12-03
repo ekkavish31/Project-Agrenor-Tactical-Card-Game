@@ -70,5 +70,13 @@ ok(win >= 25 && win <= 40, 'ordinary win ≈ 25–40 XP (' + win + ')');
 ok(P.battleXp({ boss: true }) > P.battleXp({ dang: 1, elite: true }), 'boss gives the most');
 ok(Math.ceil(100 / win) >= 3 && Math.ceil(100 / win) <= 4, 'level 2 after 3–4 wins');
 
+// v98.1387 · defeat costs XP: 30 % of the current level's need, never more than held, never de-levels
+{ const q = game(); P.sync(q); q.village.character.level = 3; q.village.character.xp = 50; const need = P.heroNeed ? P.heroNeed(3) : 60 + 40 * 3;
+  ok(P.loseHeroXp(q, .3, true) === Math.min(50, Math.round(need * .3)) && q.village.character.xp === 50, 'loseHeroXp dry run reports the amount and takes nothing');
+  const lost = P.loseHeroXp(q, .3); ok(lost > 0 && q.village.character.xp === 50 - lost && q.village.character.level === 3, 'loseHeroXp takes the amount, keeps the level');
+  const z = game(); P.sync(z); ok(P.loseHeroXp(z, .3) === 0 && z.village.character.xp === 0 && z.village.character.level === 1, 'no XP held → loses nothing (cannot go negative)'); }
+// the return flare is a map-only, non-loot, shop-able item
+{ global.window = global; require(path.join(__dirname, '..', 'js', 'adventure-data.js')); const AD = global.ADVENTURE_DATA, f2 = AD && AD.CONSUMABLES.returnFlare;
+  ok(f2 && f2.use === 'แผนที่' && f2.noLoot && f2.price > 0 && !f2.gift, 'returnFlare: map-use, no random loot, has a price'); }
 console.log(`progression: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

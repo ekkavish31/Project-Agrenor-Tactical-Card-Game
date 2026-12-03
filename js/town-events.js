@@ -58,15 +58,15 @@
       let got = 0, n = 0; for (const [k, q] of Object.entries(S.cargo || {})) { got += Math.round(q * ST().sellPrice(id, k) * 1.15); n += q }
       S.cargo = {}; S.gold += got; S.traded = (S.traded || 0) + n; F()?.add('merchants', 2, 'ขายสินค้าให้คาราวานต่างแดน'); out.push('🐫 ขายสินค้า ' + n + ' ชิ้นให้คาราวาน ได้ ' + got + ' 💰');
     } else if (E.id === 'patrol') {
-      ctx.passTime?.(ctx.walked ? 2 : 4);   /* v98.1385 · walked the posts yourself: the rest of the round */
+      ctx.passTime?.(ctx.walked ? 2 : 4);   /* v98.1389 · walked the posts yourself: the rest of the round */
       if (r() < .3 && ctx.battle) { out.push('⚔ เจอโจรขณะลาดตระเวน!'); const res = await ctx.battle(); if (res !== 'win') { out.push('ยามช่วยไล่โจรไปได้ แต่ไม่ได้ค่าแรง'); return out } S.gold += 15; F()?.add(R, 2, 'ปราบโจรระหว่างลาดตระเวน') }
       S.gold += 15; F()?.add(R, 3, 'ช่วยยามลาดตระเวนที่' + townName(id)); const f = root.Law?.file(S, id); if (f?.heat) f.heat--; out.push('🛡 ลาดตระเวนครบ ได้ค่าแรง' + (out.length ? ' และรางวัลปราบโจร' : '') + ' · ชื่อเสียง +3');
     } else if (E.id === 'thief') {
-      const quick = ['rogue', 'ranger'].includes(ctx.job); if (ctx.walked || r() < (quick ? .8 : .5)) {   /* v98.1385 · §48.16d: caught him in the town map = caught */ S.gold += 10; F()?.add(R, 3, 'จับขโมยที่' + townName(id)); out.push('🗝 จับขโมยได้! เจ้าของร้านให้ 10 💰 · ชื่อเสียง +3') } else out.push('💨 ขโมยหายเข้าซอยไปแล้ว');
+      const quick = ['rogue', 'ranger'].includes(ctx.job); if (ctx.walked || r() < (quick ? .8 : .5)) {   /* v98.1389 · §48.16d: caught him in the town map = caught */ S.gold += 10; F()?.add(R, 3, 'จับขโมยที่' + townName(id)); out.push('🗝 จับขโมยได้! เจ้าของร้านให้ 10 💰 · ชื่อเสียง +3') } else out.push('💨 ขโมยหายเข้าซอยไปแล้ว');
     }
     return out;
   }
-  /* v98.1385 · TODO §48.16d · today's event as something to DO in the walkable town map (js/story-quests.js townEv · js/town-quest.js spots) — null when there is nothing (done today · auto · not enough gold / cargo) */
+  /* v98.1389 · TODO §48.16d · today's event as something to DO in the walkable town map (js/story-quests.js townEv · js/town-quest.js spots) — null when there is nothing (done today · auto · not enough gold / cargo) */
   const WALK = {
     thief: { kind: 'thief', n: 1, flee: true, near: ['market', 'shop', 'square'], spread: 4, label: '🏃 ขโมย!', doneMsg: '🗝 จับได้แล้ว!' },
     patrol: { kind: 'post', n: 3, near: ['gate', 'square', 'market', 'inn', 'temple', 'guild'], spread: 9, label: '🛡 จุดตรวจ', stepMsg: '🛡 ตรวจจุดนี้แล้ว', doneMsg: '🛡 ตรวจครบทุกจุด' },
