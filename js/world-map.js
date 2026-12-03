@@ -859,6 +859,7 @@
   window.WMArea = areaExplore; window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
+  let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
   function walkTown(id, opts, talkers = []) {
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
     const map = TW.mapOf(id), acts = opts.filter(o => o && o.value).map(o => ({ id: String(o.value), name: o.label, reason: o.disabled ? 'ยังใช้ไม่ได้' : '', with: [TW.anchor(String(o.value), id, map)] }));
@@ -866,7 +867,11 @@
     { const e = (() => { try { return window.Crossroads?.pick(WS.game(), S, id) } catch (x) { return null } })(); if (e) { const f = e.who && window.StoryCast?.face(e.who, e.mood || window.StoryCast?.mood?.(e.text)); acts.unshift({ id: 'cr:' + e.id, name: '⑂ ' + e.title + (e.cast ? ' · ' + e.cast : ''), reason: '', with: [e.who ? TW.person(e.who, e.cast, id, map) : TW.anchor('people', id, map)], quest: true, ...(e.who ? { who: e.who } : {}), ...(f?.src ? { face: f.src, faceName: topCutscene()?.speakers?.[e.who]?.name || e.cast || '' } : {}) }) } }   /* v98.1331 · TODO §48.14 C */
     talkers.forEach((p, i) => acts.push({ id: 'talk:' + i, name: '💬 ' + p.n + ' · ' + p.role, reason: '', with: [TW.person(p.pid, p.n, id, map)], ...(p.pid ? { who: p.pid } : {}) }));   /* v98.1284 · §48.5d */
     acts.push({ id: 'people', name: '👥 คุยกับคนในเมือง', reason: '', with: [TW.anchor('people', id, map)] });
-    return VT.walkTown(id, TW.key(id), acts);
+    /* v98.1385 · TODO §48.16d: today's town event is DONE in the map (chase the thief · walk the patrol posts · walk up to the stall / box / caravan) — no 'event' button at a station */
+    const te = (() => { try { return window.TownEvents?.walkSpec?.(S, id) || null } catch (e) { return null } })();
+    VT.walkEvent = te; walkedEvent = te;
+    const acts2 = te ? acts.filter(a => a.id !== 'event') : acts;
+    return VT.walkTown(id, TW.key(id), acts2).finally(() => { if (VT.walkEvent === te) VT.walkEvent = null });
   }
   async function townVisit(poi) {
     const id = poi.town;
@@ -936,7 +941,8 @@
           else await atDialogue({ town: id, service: v.slice(4) }, () => modal('<h2>' + esc(poi.name) + '</h2>' + r.lines.map(m => '<p>' + esc(m) + '</p>').join(''))) }
         if (r.goto) { const tw = world.towns.find(x => x.id === r.goto); if (tw) { S.pos = { c: tw.c, r: tw.r }; S.known[K(tw.c, tw.r)] = 1; fogDirty = true; reveal(); save(); hudSync(); { const p = center(tw.c, tw.r); token.x = p.x; token.y = p.y; follow() } await townVisit(tile(tw.c, tw.r).poi); return } }
       }
-      else if (v === 'event') { const here = tile(S.pos.c, S.pos.r), lines = await TownEvents.act(S, id, { job: window.Progression?.jobsOf(window.WorldState.game()).job, passTime, battle: () => battle(pickFoe(here), Math.max(.2, G.danger(world, here)), {}) }); for (const m of lines) log(m); if (lines.length) await modal('<h2>' + TownEvents.EVENTS[TownEvents.today(id)?.id]?.icon + ' ' + esc(poi.name) + '</h2>' + lines.map(m => '<p>' + esc(m) + '</p>').join('')) }
+      else if (v === 'event' && canWalk && !(walkedEvent && walkedEvent.done) && window.TownEvents?.walkSpec?.(S, id)) { walking = true; continue }   /* v98.1385 · §48.16d: the event button of the town card opens the town map — the event is done there */
+      else if (v === 'event') { const here = tile(S.pos.c, S.pos.r), walked = !!(walkedEvent && walkedEvent.done); walkedEvent = null; const lines = await TownEvents.act(S, id, { walked, job: window.Progression?.jobsOf(window.WorldState.game()).job, passTime, battle: () => battle(pickFoe(here), Math.max(.2, G.danger(world, here)), {}) }); for (const m of lines) log(m); if (walked) { for (const m of lines) toast(m) } else if (lines.length) await modal('<h2>' + TownEvents.EVENTS[TownEvents.today(id)?.id]?.icon + ' ' + esc(poi.name) + '</h2>' + lines.map(m => '<p>' + esc(m) + '</p>').join('')) }   /* v98.1385 · §48.16d: done in the town map → the result as toasts, no window */
       else if (v === 'office') { await Offices.panel(S, () => { save(); hudSync() }, id) }   /* v97.68 · T7 offices in other towns */
       else if (v === 'trade') { await ST.tradePanel(id, S, () => { save(); hudSync() }) }
       else if (v === 'land') { for (const m of Estates.tickAll(S)) log(m); const r = await Estates.panel(S, 'town:' + id, poi.name, () => { save(); hudSync() }); if (enterFarm(r)) return; if (r === 'sleep') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('🛏 นอนพักที่บ้านของตัวเองใน ' + poi.name); toast('🛏 พักเต็มอิ่ม · HP เต็ม') } }
