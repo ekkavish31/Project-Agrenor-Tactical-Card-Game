@@ -3,6 +3,8 @@ name: asset-fit
 description: Prepare game pictures (buildings, props) for AI town building in Project A — pick the 3 base points, bend the picture to the game's 2:1 angle (two-side shear / whole-picture fit / depth push), make the blue order frame, red block frame, entrances and map size, and render a review sheet for the creator. Use for TODO 48.15 step 1 ("จัดการ asset", "ปรับฐานเอียง", "กริดฟ้า แดง", "ทำชุดให้ตรวจ").
 ---
 
+> ⛔ **เลิกใช้ 3 ธ.ค. 2026 (ผู้สร้างตัดสิน):** ไม่ให้ AI ปรับภาพเองอีก — ใช้ "เช็ค 3 สี" ในหน้า 🔍 แก้ละเอียดเป็นตัวตัดสิน (ผู้สร้างติ๊กเอง) · อย่าเรียกสกิลนี้ทำงานใหม่ · เก็บไว้เป็นบันทึกวิธี/บทเรียนเท่านั้น
+
 # asset-fit — ปรับ asset ให้พร้อมวางเมือง (ขั้น ① ของ TODO 48.15)
 
 กติกาเต็ม บันทึกผลตรวจทุกชุด และสิ่งที่ผู้สร้างตัดสินแล้ว: **`docs/ASSET-FIT-METHOD-TH.md` — อ่านก่อนเริ่มทุกครั้ง** (ไฟล์นั้นคือความจริง · ไฟล์นี้คือวิธีลงมือ)
