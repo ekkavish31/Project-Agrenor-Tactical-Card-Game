@@ -207,5 +207,21 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   { const w = world({ seed: 9, know: () => true, draftBeats: true }); const n = w.M.npc('kier'); n.aff = 3; w.M.emit('recruit:join', { who: 'kier', witness: ['kier'] }); for (let i = 0; i < 3; i++) w.M.emit('battle:win', { witness: ['kier'] });
     const got = say(w, 'kier', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(got.includes('kier.1') && got.includes('kier.2') && got.includes('kier.3'), 'Kier: own-log and hero-bond beats play (' + got.join(',') + ')') }
   { const w = world({ seed: 5, know: n => !(n.war != null) , draftBeats: true }); w.M.npc('gus').aff = 9; const got = say(w, 'gus', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(!got.includes('gus.7'), 'a war-2 beat waits for the war (the gate / trigger agree)') } }
+/* v98.1371 · TODO §48.14 B3: the village's actions follow the story — job injury odds by war phase · the herbalist nurses the sick (inf ≥ 1) and does not forage */
+{ const stories = { calm: { war: 1, inf: 0 }, war3: { war: 3, inf: 0 }, war4: { war: 4, inf: 1 }, sick1: { war: 2, inf: 1 }, sick2: { war: 4, inf: 2 } };
+  const mk = k => create({ lines: L, people: P, storage: mem(), rng: seeded(11), clock: () => 5, story: () => stories[k] });
+  ok(L.JOB_RISK[1] === .15 && L.JOB_RISK[3] > L.JOB_RISK[1] && L.JOB_RISK[4] > L.JOB_RISK[3], 'job injury odds rise with the war phase');
+  ok(mk('calm').canWork('saf').includes('forage') && mk('war3').canWork('saf').includes('forage') && mk('sick1').canWork('hilda').includes('forage'), 'herbalist forages normally; others are not blocked');
+  ok(!mk('sick1').canWork('saf').includes('forage') && !mk('sick2').canWork('saf').includes('forage'), 'infection at Fernvale ≥1: saf takes no foraging job');
+  ok(/ผู้ป่วย/.test(mk('sick1').workWhy('saf')) && mk('calm').workWhy('saf') === '' && mk('sick1').workWhy('ken') === '', 'workWhy only for the blocked person');
+  ok(mk('sick1').canWork('ken').length === L.WORKERS.ken.length, 'others keep their jobs');
+  /* run real ticks: 300 jobs per phase with a clock that has passed the job end */
+  const rate = k => { let hurt = 0, n = 300; for (let i = 0; i < n; i++) { let t = 5; const st = mem(); const M = create({ lines: L, people: P, storage: st, rng: seeded(1000 + i), clock: () => t, story: () => stories[k] }); M.startJob('ken', 'hunt', { gold: 999 }); t = M.load().jobs.ken.end + 1; const r = M.tick({ gold: 0, food: 0, potions: 0 }); if (r[0]?.hurt) hurt++ } return hurt / n };
+  const rc = rate('calm'), r3 = rate('war3'), r4 = rate('war4');
+  ok(rc > .08 && rc < .24 && r3 > .2 && r3 < .4 && r4 > .3 && r4 < .5, `injury rate measured: calm ${rc.toFixed(2)} · war3 ${r3.toFixed(2)} · war4 ${r4.toFixed(2)}`);
+  const chat = k => { let tt = 40; const M = create({ lines: L, people: P, storage: mem(), rng: seeded(21), clock: () => tt, heroName: () => 'เอริน', story: () => stories[k], know: () => true }); const out = []; for (let i = 0; i < 80; i++) { out.push(M.talk('saf', { period: 'day' }).text); tt += 5 } return out };
+  ok(chat('sick1').some(x => /นอนอยู่หลังบ้าน|เฝ้าผู้ป่วย/.test(x)) && chat('sick2').some(x => /เตียงที่บ้านข้า|นั่งฟังจนเช้า/.test(x)), 'saf mentions the patients in small talk when the infection is at Fernvale');
+  ok(!chat('calm').some(x => /นอนอยู่หลังบ้าน|เฝ้าผู้ป่วย|เตียงที่บ้านข้า/.test(x)), 'no patient talk while the infection has not reached Fernvale');
+  ok(L.JOB_HURT_WAR.every(t => !/นูเลท|ทมิฬ|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ/.test(t)) && Object.values(L.PATIENT.saf).flat().every(t => !/นูเลท|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ/.test(t)), 'new lines open nothing the story has not opened') }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
