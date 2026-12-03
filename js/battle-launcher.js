@@ -45,7 +45,7 @@
   }
   async function mount(fr, o) {
     o = o || {}; const c = cut(); try { root.VictoryScreen?.fightUI?.(true) } catch (e) { }
-    /* v98.1358 · duel / training / camp fights have NO resume path (by design: short, optional) — drop any snapshot a fight left behind so it can never be mistaken for a story fight's (TODO §42 B3) */
+    /* v98.1359 · duel / training / camp fights have NO resume path (by design: short, optional) — drop any snapshot a fight left behind so it can never be mistaken for a story fight's (TODO §42 B3) */
     try { localStorage.removeItem('projectA.battleSnap') } catch (e) { }
     document.body.appendChild(fr); await battleReady(fr); await c.open(); return fr;
   }
