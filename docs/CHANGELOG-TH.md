@@ -9890,3 +9890,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 - ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 12 ใบ เหลือภาพวาดด้วยโค้ด 40 ใบ
 - การ์ดที่เพิ่ม `axeSweep`, `markBurst`, `rapidShot`, `toxicSpread`, `vault`, `wardVeil`, `tideSurge`, `passBaton`, `mirrorCoat`, `pinShot`, `calmMind`, `emberTrail`
+
+## v98.1382 — 3 ธันวาคม 2026
+
+- ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 40 ใบ เหลือภาพวาดด้วยโค้ด 0 ใบ
+- การ์ดที่เพิ่ม `vortex`, `slipCut`, `hitRun`, `rushLine`, `hookSwap`, `throwOver`, `teamStrike`, `followUp`, `markBrand`, `crossSlash`, `vitalStab`, `groundPound`, `staffSpin`, `runeBolt`, `lunge`, `tumbleCut`, `stoneSpike`, `galeLance`, `holyRay`, `chillWave`, `blinkBolt`, `windStep`, `emberDash`, `pierceShot`, `arcShot`, `fireArrow`, `backShot`, `empowerAura`, `shieldAura`, `vigorAura`, `staffCrack`, `weakCurse`, `sealGlyph`, `sunderRune`, `inkPoison`, `tomeSlam`, `glide`, `guardStep`, `breathStep`, `chargeRun`

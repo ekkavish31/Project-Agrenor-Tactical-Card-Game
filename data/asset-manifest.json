@@ -164910,6 +164910,526 @@
         500
       ],
       "transparent": false
+    },
+    {
+      "id": "tactic-card-vortex",
+      "file": "assets/cards/skills/vortex.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "วงวนดูด",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-slipCut",
+      "file": "assets/cards/skills/slipCut.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "เฉือนผ่านหลัง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-hitRun",
+      "file": "assets/cards/skills/hitRun.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ฟันแล้วถอย",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-rushLine",
+      "file": "assets/cards/skills/rushLine.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "พุ่งไถเส้นตรง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-hookSwap",
+      "file": "assets/cards/skills/hookSwap.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ตะขอสลับที่",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-throwOver",
+      "file": "assets/cards/skills/throwOver.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "เหวี่ยงข้ามไหล่",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-teamStrike",
+      "file": "assets/cards/skills/teamStrike.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "โจมตีรวมพลัง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-followUp",
+      "file": "assets/cards/skills/followUp.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ต่อยอด",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-markBrand",
+      "file": "assets/cards/skills/markBrand.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ประทับตรา",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-crossSlash",
+      "file": "assets/cards/skills/crossSlash.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ฟันกากบาท",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-vitalStab",
+      "file": "assets/cards/skills/vitalStab.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "แทงจุดตาย",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-groundPound",
+      "file": "assets/cards/skills/groundPound.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ค้อนทุบแผ่นดิน",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-staffSpin",
+      "file": "assets/cards/skills/staffSpin.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ไม้เท้าหมุนปัด",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-runeBolt",
+      "file": "assets/cards/skills/runeBolt.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "อักษรเวทพุ่ง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-lunge",
+      "file": "assets/cards/skills/lunge.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "พุ่งแทง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-tumbleCut",
+      "file": "assets/cards/skills/tumbleCut.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "กลิ้งฟัน",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-stoneSpike",
+      "file": "assets/cards/skills/stoneSpike.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "หนามดินแทง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-galeLance",
+      "file": "assets/cards/skills/galeLance.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "หอกลมทะลุ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-holyRay",
+      "file": "assets/cards/skills/holyRay.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ลำแสงศักดิ์สิทธิ์",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-chillWave",
+      "file": "assets/cards/skills/chillWave.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "คลื่นเย็นยะเยือก",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-blinkBolt",
+      "file": "assets/cards/skills/blinkBolt.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ยิงแล้ววาบหาย",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-windStep",
+      "file": "assets/cards/skills/windStep.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ก้าวลมแทรก",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-emberDash",
+      "file": "assets/cards/skills/emberDash.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "พุ่งเปลวไฟ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-pierceShot",
+      "file": "assets/cards/skills/pierceShot.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ศรทะลวงแถว",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-arcShot",
+      "file": "assets/cards/skills/arcShot.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ศรโค้งข้ามกำบัง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-fireArrow",
+      "file": "assets/cards/skills/fireArrow.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ศรเพลิง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-backShot",
+      "file": "assets/cards/skills/backShot.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ยิงพลางถอย",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-empowerAura",
+      "file": "assets/cards/skills/empowerAura.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ปลุกพลังทีม",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-shieldAura",
+      "file": "assets/cards/skills/shieldAura.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ม่านโล่ทีม",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-vigorAura",
+      "file": "assets/cards/skills/vigorAura.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ไม้เท้าฟื้นแรง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-staffCrack",
+      "file": "assets/cards/skills/staffCrack.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ทุบไม้เท้าสะท้าน",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-weakCurse",
+      "file": "assets/cards/skills/weakCurse.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "คำสาปอ่อนแรง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-sealGlyph",
+      "file": "assets/cards/skills/sealGlyph.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "อักษรผนึกท่า",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-sunderRune",
+      "file": "assets/cards/skills/sunderRune.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "อักษรสลายเกราะ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-inkPoison",
+      "file": "assets/cards/skills/inkPoison.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "หมึกพิษ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-tomeSlam",
+      "file": "assets/cards/skills/tomeSlam.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ฟาดตำราผนึก",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-glide",
+      "file": "assets/cards/skills/glide.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "เหินลม",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-guardStep",
+      "file": "assets/cards/skills/guardStep.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ก้าวตั้งรับ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-breathStep",
+      "file": "assets/cards/skills/breathStep.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ก้าวหายใจ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-chargeRun",
+      "file": "assets/cards/skills/chargeRun.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "วิ่งเข้าชาร์จ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
     }
   ],
   "studioReviews": {
