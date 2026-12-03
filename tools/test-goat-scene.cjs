@@ -3,12 +3,12 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
 const calls = [], flips = [];
 const context = new Proxy({}, { get: (o, k) => o[k] || (k === 'measureText' ? () => ({ width: 10 }) : k === 'scale' ? (x, y) => flips.push([x, y]) : () => {}), set: (o, k, v) => (o[k] = v, true) });
-const s = { console, URLSearchParams, location: { search: '' }, performance: { now: () => 1000 },
+const s = { console, URLSearchParams, setTimeout: () => 0, clearTimeout() { }, setInterval: () => 0, clearInterval() { }, requestAnimationFrame: () => 0, location: { search: '' }, performance: { now: () => 1000 },
   parent: { Story: { questTargets: () => ({ spots: [{ key: 'goats', kind: 'goat', n: 1, near: ['square'], flee: true }] }) } },
   locations: [{ id: 'square' }], hero: { u: 0, v: 0 }, path: [], scale: 1, zoom: 1, editing: false,
   W: 800, H: 600, WORLD_W: 100, WORLD_H: 100, pan: { x: 0, y: 0 }, devicePixelRatio: 1,
   blocked: () => false, door: () => ({ u: 12, v: 12 }), project: (u, v) => ({ x: u, y: v }), addEventListener() {},
-  MonsterArt: { frame(kind, dir, state) { calls.push({ kind, dir, pose: state.pose }); return { image: {}, sw: 512, sh: 512, sx: 0, sy: 0, pivot: [.5, .95], flip: ['SW', 'NW'].includes(dir) }; } } };
+  MonsterArt: { preload() { }, resolveClip: () => true, frame(kind, dir, state) { calls.push({ kind, dir, pose: state.pose }); return { image: {}, sw: 512, sh: 512, sx: 0, sy: 0, pivot: [.5, .95], flip: ['SW', 'NW'].includes(dir) }; } } };
 vm.createContext(s); vm.runInContext(fs.readFileSync('js/town-quest.js', 'utf8'), s);
 s.TownQuest.draw(context, 1000);
 const goat = s.TownQuest.objects()[0]; assert(goat);

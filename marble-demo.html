@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Agrenor — ลูกแก้วหลุม (เดโม)</title>
 <link rel="stylesheet" href="css/thai-font.css?v=1">
-<!-- v98.1334 · (rules: hunter keeps the turn on hole or eat; a miss ends the turn and the hunter status · eaten players re-throw from their bag until empty · x/y/z physics) · Standalone playable demo of the proposed marble minigame (TODO 51) — "hole + hunter" rules set by the creator.
+<!-- v98.1335 · (rules: hunter keeps the turn on hole or eat; a miss ends the turn and the hunter status · eaten players re-throw from their bag until empty · x/y/z physics) · Standalone playable demo of the proposed marble minigame (TODO 52) — "hole + hunter" rules set by the creator.
      Not linked from the game; writes no save data. Physics: circles on a flat ground plane drawn 2.5D (ground squashed by SQ).
      Shot = drag to aim (length = wanted power = Hit zone) → power gauge runs up/down while the hand sways → tap to shoot.
      Names, lines and items here are proposals, not canon. -->
@@ -147,7 +147,7 @@ function step(bs,dt,F,ev){
   // hole: only the shot marble can drop in (on the ground); a fast one lips over and is pulled a little
   const h=F.hole,hd=Math.hypot(b.x-h.x,b.y-h.y);
   if(b.ghost){if(hd>HOLE_R+b.r)b.ghost=0}
-  else if(hd<HOLE_R*.8&&b.z<3){const s2=Math.hypot(b.vx,b.vy);if(b.isShot&&s2<CAP){b.sunk=1;b.x=h.x;b.y=h.y;b.vx=b.vy=b.vz=0;b.z=0;ev&&ev.hole&&ev.hole(b)}else{b.vx*=.97;b.vy*=.97;b.vx+=(h.x-b.x)*2.2;b.vy+=(h.y-b.y)*2.2}}}
+  else if(hd<HOLE_R*.8&&b.z<3){const s2=Math.hypot(b.vx,b.vy);if(b.isShot&&s2<CAP){b.sunk=1;b.x=h.x;b.y=h.y;b.vx=b.vy=b.vz=0;b.z=0;ev&&ev.hole&&ev.hole(b)}else if(b.isShot){b.vx*=.97;b.vy*=.97;b.vx+=(h.x-b.x)*2.2;b.vy+=(h.y-b.y)*2.2}else if(s2<120){const a=Math.atan2(b.y-h.y,b.x-h.x)||0;b.x=h.x+Math.cos(a)*(HOLE_R+b.r);b.y=h.y+Math.sin(a)*(HOLE_R+b.r);b.vx*=.3;b.vy*=.3}}}
  for(let i=0;i<bs.length;i++){const a=bs[i];if(a.gone||a.sunk||a.ghost)continue;for(let j=i+1;j<bs.length;j++){const b=bs[j];if(b.gone||b.sunk||b.ghost)continue;
   if(Math.abs((a.z||0)-(b.z||0))>(a.r+b.r)*.8)continue;   // one flies over the other
   const dx=b.x-a.x,dy=b.y-a.y,rr=a.r+b.r,d2=dx*dx+dy*dy;if(d2>=rr*rr||d2===0)continue;const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;
@@ -396,9 +396,9 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;lineT+=dt;
  if(G&&G.state==='roll'){const bs=G.pl.filter(p=>!p.out),sh=G.shot;
   const ev={hit:(a,b,v)=>{if(!sh.first){if(a===sh.p)sh.first=b;else if(b===sh.p)sh.first=a}if(v>40){clack(v);if(v>500)shake=Math.min(8,v/120)}},hole:b=>{if(b===sh.p){sh.holed=true;thud()}},wall:v=>{if(v>60)clack(v*.6)},land:(b,v)=>{if(v>150)clack(v*.5)}};
-  for(let i=0;i<8;i++)step(bs,dt/8,G.F,ev);if(!moving(bs)){bs.forEach(b=>b.vx=b.vy=0);G.state='settle';setTimeout(endRoll,250)}}
+  G.rollT=(G.rollT||0)+dt;for(let i=0;i<8;i++)step(bs,dt/8,G.F,ev);if(!moving(bs)||G.rollT>12){G.rollT=0;bs.forEach(b=>{b.vx=b.vy=b.vz=0;b.z=0});G.state='settle';setTimeout(endRoll,250)}}
  if(G&&G.state==='throwRoll'){const bs=G.pl.filter(p=>p.thrown&&!p.dead&&!p.out),ev={hit:(a,b,v)=>{if(v>40)clack(v)},land:(b,v)=>{if(v>150){thud();const [px,py]=P(b.x,b.y);for(let i=0;i<8;i++)fx.push({x:px,y:py,vx:(Math.random()-.5)*100,vy:-Math.random()*50,life:.5,c:'rgba(150,110,70,'})}},wall:v=>{if(v>60)clack(v*.6)}};
-  for(let i=0;i<8;i++)step(bs,dt/8,G.F,ev);if(!moving(bs)){bs.forEach(b=>{b.vx=b.vy=b.vz=0;b.z=0});G.state='settle';setTimeout(endThrow,200)}}
+  G.rollT=(G.rollT||0)+dt;for(let i=0;i<8;i++)step(bs,dt/8,G.F,ev);if(!moving(bs)||G.rollT>12){G.rollT=0;bs.forEach(b=>{b.vx=b.vy=b.vz=0;b.z=0});G.state='settle';setTimeout(endThrow,200)}}
  x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt*30)}
  if(bg)x.drawImage(bg,0,0);else{x.fillStyle='#2a3a1a';x.fillRect(0,0,1280,720)}
  if(G&&G.F){

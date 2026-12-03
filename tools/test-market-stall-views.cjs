@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const src=fs.readFileSync('js/field-host.js','utf8');const code=src.match(/function marketStallView\([\s\S]*?\n\}/)[0]+'\n'+src.match(/function prop\(ctx,[\s\S]*?\n\}/)[0];
 const images=new Map(),calls=[];let missingRear=false;
-const ctx={ROT:0,propSpec:k=>['village-town/decor/market-stall-'+(k==='stallR'?'red':'blue'),104,'w'],propImg:f=>{if(missingRear&&f.endsWith('-ne'))return null;if(!images.has(f))images.set(f,{file:f,base:f.endsWith('-ne')?.8:.98});return images.get(f)},propBox:()=>({w:104,h:114}),project:()=>({x:20,y:30}),propCode:()=>{throw Error('unexpected placeholder')}};
+const ctx={ROT:0,TURN:null,effRot(){return ctx.ROT&3},propSpec:k=>['village-town/decor/market-stall-'+(k==='stallR'?'red':'blue'),104,'w'],propImg:f=>{if(missingRear&&f.endsWith('-ne'))return null;if(!images.has(f))images.set(f,{file:f,base:f.endsWith('-ne')?.8:.98});return images.get(f)},propBox:()=>({w:104,h:114}),project:()=>({x:20,y:30}),propCode:()=>{throw Error('unexpected placeholder')}};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 const painter={save(){},restore(){},translate(){},transform(){throw Error('rigid stall must not sway')},scale(x,y){calls.push(['flip',x,y])},drawImage(im,...args){calls.push(['draw',im.file,...args])}};
 for(const kind of ['stallR','stallB'])for(const seed of [.0015,.002]){
@@ -17,5 +17,5 @@ for(const kind of ['stallR','stallB'])for(const seed of [.0015,.002]){
 assert.equal(ctx.marketStallView('crates',.5),null);
 ctx.ROT=2;missingRear=true;calls.length=0;ctx.prop(painter,'stallR',0,0,.0015,0,false);assert(!calls.find(x=>x[0]==='draw')[1].endsWith('-ne'),'slow rear falls back to existing front');
 const M=JSON.parse(fs.readFileSync('data/asset-manifest.json')),warm=JSON.parse(fs.readFileSync('data/warm-battle.json'));
-for(const color of ['red','blue']){const f=`assets/village-town/decor/market-stall-${color}-ne.webp`;assert(fs.existsSync(f));assert(M.assets.some(a=>a.file===f));assert(warm.goat.includes(f));}
+for(const color of ['red','blue']){const f=`assets/village-town/decor/market-stall-${color}-ne.webp`;assert(fs.existsSync(f));assert(warm.goat.includes(f));/* v98.1334: stall art is read by path (field-host propImg), it is no longer listed in the manifest */}
 console.log('PASS red/blue × two seeded facings × four rotations; mirror, stable base/size, rigid art, fallback, manifest/preload');

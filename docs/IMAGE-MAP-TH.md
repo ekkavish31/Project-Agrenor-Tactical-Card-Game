@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6602 ไฟล์ (525.8 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6604 ไฟล์ (525.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -24,7 +24,7 @@
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 639 | 34.0 MB | `assets/tactics` 631 · `assets/objects` 7 · `assets/generated-village` 1 | 597 | 33 |
 | 🃏 การ์ด | 190 | 43.5 MB | `assets/cards` 188 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 183 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 331 | 16.2 MB | `assets/ui` 148 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 105 | 5 |
-| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 174 | 25.1 MB | `assets/village-town` 159 · `assets/objects` 15 | 38 | 8 |
+| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 176 | 25.2 MB | `assets/village-town` 161 · `assets/objects` 15 | 38 | 8 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 113 | 9.0 MB | `assets/terrain` 77 · `assets/world` 32 · `assets/v03` 4 | 9 | 2 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
@@ -96,7 +96,7 @@
 - ภาพหมู่บ้านอื่น ๆ — 48
 - ขอบ — 24
 - วัตถุ · รั้ว · บ้านจาก Workshop — 15
-- อาคาร — 13
+- อาคาร — 15
 - พื้น — 13
 
 ### 🏠 ภายในอาคาร
