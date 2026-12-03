@@ -164133,6 +164133,526 @@
         "id": "hero-female"
       },
       "artRevision": "v98.1313"
+    },
+    {
+      "id": "enemy-blightWolf",
+      "file": "assets/enemies/blightWolf.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "หมาป่าทมิฬ (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-blightWolf-back",
+      "file": "assets/enemies/blightWolf-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "หมาป่าทมิฬ (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-blightBat",
+      "file": "assets/enemies/blightBat.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ค้างคาวทมิฬ (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-blightBat-back",
+      "file": "assets/enemies/blightBat-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ค้างคาวทมิฬ (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-blightApe",
+      "file": "assets/enemies/blightApe.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ลิงทมิฬ (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-blightApe-back",
+      "file": "assets/enemies/blightApe-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ลิงทมิฬ (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-forestBear",
+      "file": "assets/enemies/forestBear.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "หมีป่า (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-forestBear-back",
+      "file": "assets/enemies/forestBear-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "หมีป่า (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-charger",
+      "file": "assets/enemies/charger.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "หมูป่าพุ่งชน (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-charger-back",
+      "file": "assets/enemies/charger-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "หมูป่าพุ่งชน (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-iceStag",
+      "file": "assets/enemies/iceStag.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "กวางหิมะเขาน้ำแข็ง (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-iceStag-back",
+      "file": "assets/enemies/iceStag-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "กวางหิมะเขาน้ำแข็ง (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-swampCroc",
+      "file": "assets/enemies/swampCroc.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "จระเข้บึง (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-swampCroc-back",
+      "file": "assets/enemies/swampCroc-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "จระเข้บึง (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-thornHog",
+      "file": "assets/enemies/thornHog.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "เม่นหนามเหล็ก (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-thornHog-back",
+      "file": "assets/enemies/thornHog-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "เม่นหนามเหล็ก (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-leech",
+      "file": "assets/enemies/leech.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ปลิงยักษ์ (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-leech-back",
+      "file": "assets/enemies/leech-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ปลิงยักษ์ (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-sandCrab",
+      "file": "assets/enemies/sandCrab.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ปูก้ามยักษ์ (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-sandCrab-back",
+      "file": "assets/enemies/sandCrab-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ปูก้ามยักษ์ (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-sandCentipede",
+      "file": "assets/enemies/sandCentipede.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ตะขาบทราย (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-sandCentipede-back",
+      "file": "assets/enemies/sandCentipede-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ตะขาบทราย (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-gladeStag",
+      "file": "assets/enemies/gladeStag.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "เจ้าป่ากวางงาม (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-gladeStag-back",
+      "file": "assets/enemies/gladeStag-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "เจ้าป่ากวางงาม (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "enemy-bogMother",
+      "file": "assets/enemies/bogMother.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "แม่ปลิงบึง (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-bogMother-back",
+      "file": "assets/enemies/bogMother-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "แม่ปลิงบึง (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "tactic-card-bounceBall",
+      "file": "assets/cards/skills/bounceBall.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ตีกระดอน",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-frostPath",
+      "file": "assets/cards/skills/frostPath.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "พื้นเยือกลื่น",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-pierceDash",
+      "file": "assets/cards/skills/pierceDash.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ทะลวงแนว",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-stonePillar",
+      "file": "assets/cards/skills/stonePillar.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "เสาหินผุด",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
     }
   ],
   "studioReviews": {
