@@ -9663,3 +9663,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - เพิ่ม `js/toast.js` (`Toast.show(text,{ms,kind})`: ตำแหน่ง/สี/ฟอนต์/เฟดเดียวกัน ซ้อนกันได้สูงสุด 4) โหลดใน 6 หน้าเกม; `interior.js`, `world-map.js`, `town-battle.js`, `touch-controls.js`, `player-shop.js` เรียกผ่านตัวกลาง (ยังมี fallback เดิมถ้าไฟล์ไม่โหลด)
 - D4 (Esc กลาง) ตรวจแล้วแต่ยังไม่รื้อ — บันทึกเหตุผลไว้ใน TODO §42
 - ยังไม่ได้ทดสอบในเบราว์เซอร์ (รันเฉพาะ `node --check` + test-version)
+
+## v98.1351 — §42 รอบ 2: หน้าโหลด + อุ่นเครื่องการต่อสู้
+- `BattleLauncher.warm()` (iframe ซ่อนโหลด battle-field ตอนว่าง) เรียกจากโรงเตี๊ยม (ดวล) และลานฝึก → ต่อสู้ครั้งแรกไม่กระตุก (A3)
+- `world-map.html` โหลด `game-loader.js/css` ให้ปกคลุมตอนเปิดแมพโลกเป็นหน้าโหลดมาตรฐาน (A1 บางส่วน; เหลือ `#townLoading`, title-screen, pill ใน world-map.js)
+- ยังไม่ได้ทดสอบในเบราว์เซอร์

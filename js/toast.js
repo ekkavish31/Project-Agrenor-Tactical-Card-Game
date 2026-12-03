@@ -1,4 +1,4 @@
-/* v98.1350 · ONE toast for every page (TODO §42 D1) — same place (top 16 %), same pill, same font, same fade; several at once stack downwards.
+/* v98.1351 · ONE toast for every page (TODO §42 D1) — same place (top 16 %), same pill, same font, same fade; several at once stack downwards.
    Toast.show(text, { ms = 2300, kind = 'info'|'quest'|'warn' }) → the element.  Pages keep a fallback of their own if this file is missing. */
 (function (root) {
   'use strict';
