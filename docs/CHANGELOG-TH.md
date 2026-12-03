@@ -9987,3 +9987,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - **ใหม่:** `js/code-bld-gl.js` (`CodeBldGL.house/crate/draw/ok`) — บ้าน `code:bld:…` และลัง `code:crate` ของเมืองที่ตัวสร้างสร้าง ถูกเรนเดอร์ด้วย WebGL ครั้งเดียวต่อแบบ (ซูเปอร์แซมเปิล 2×) แล้วเก็บเป็นบิตแมป ทุกเฟรมเหลือแค่ `drawImage` · ผนังไม้ตั้ง · หลังคากระเบื้องสลับแถว · ประตูพร้อมลูกบิด · หน้าต่างเรืองแสงมีกรอบแบ่ง · เงามืดที่ฐาน · ขนาด/ตำแหน่ง/ด้านประตูเท่าของเดิม
 - **fallback:** ถ้า WebGL ใช้ไม่ได้หรือ `CodeBldGL.off=true` ใช้โค้ด 2D เดิมใน `village-place.html` (`codeBuilding`/`box`)
 - **ตรวจ:** เรนเดอร์ 3 แบบบ้าน + ลัง ด้วย chromium swiftshader ผ่าน ไม่มี error · แก้ `village-place.html` (เพิ่ม script `?v=` + hook สองจุด)
+
+## v98.1395 — ตัวนักเดินทาง/ขโมยวาดด้วย WebGL
+- **ใหม่:** `js/code-figure-gl.js` (`CodeFigureGL.stranger/draw`) — เสื้อคลุม เข็มขัด หน้า ฮู้ด ตา ถุงเงิน/ไม้เท้า วาดด้วย SDF fragment shader (เส้นขอบ+ลบรอยหยัก) เก็บ cache ต่อ (ชนิด × วิ่ง × ระดับการโยก 13 ขั้น) → ทุกเฟรมเหลือ `drawImage` · `town-quest.js` `strangerDraw` เรียกก่อน ถ้า WebGL ไม่ได้ใช้โค้ด 2D เดิม
+- **ตรวจ:** เรนเดอร์ 5 ท่า (เดิน/โยก/ขโมยวิ่งเอียง) ด้วย chromium swiftshader หน้าตาเท่าของเดิม ไม่มี error
+- **ยังไม่ทำ (ข้อ 2–4 ของรายการ WebGL-only):** พื้น/ถนนหมู่บ้าน · code-card-art/monsters/portraits · field-diorama/bg-field — แต่ละอันเป็นภาพประกอบโค้ดยาว (ต้องเขียน shader ใหม่ทั้งชุด) แยกทำทีละไฟล์

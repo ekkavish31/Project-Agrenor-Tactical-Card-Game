@@ -240,6 +240,7 @@
   /* v98.1374 · TODO §48.13 · a crossroad visitor who is not a villager (soldier of the supply corps, travelling merchant …) waits in Fernvale as a code-drawn cloaked traveller (no asset yet) */
   /* v98.1390 · §48.16d · the town-event thief = the same figure in a dark cloak, leaning forward while he runs (o.mode 'run') */
   function strangerDraw(gx, o, t) {
+    if (root.CodeFigureGL && !CodeFigureGL.off) { const thief0 = o.kind === 'thief', sp = CodeFigureGL.stranger(thief0, thief0 && o.mode === 'run', Math.sin(t * (thief0 ? .02 : .002) + o.phase) * 1.5); if (sp) { gx.save(); gx.translate(0, 6); CodeFigureGL.draw(gx, sp); gx.restore(); return } }   /* v98.1395 · WebGL (the 2D code below is only the fallback) */
     gx.save(); gx.translate(0, 6); gx.lineJoin = 'round'; gx.lineWidth = 2.2; gx.strokeStyle = '#3b2412'; const thief = o.kind === 'thief'; if (thief && o.mode === 'run') gx.rotate(.18);
     const sway = Math.sin(t * (thief ? .02 : .002) + o.phase) * 1.5;
     gx.fillStyle = thief ? '#2f2a3a' : '#6b4a2e'; gx.beginPath(); gx.moveTo(-15, 0); gx.quadraticCurveTo(-17, -26, -9 + sway * .3, -40); gx.lineTo(9 + sway * .3, -40); gx.quadraticCurveTo(17, -26, 15, 0); gx.closePath(); gx.fill(); gx.stroke();   /* cloak */
