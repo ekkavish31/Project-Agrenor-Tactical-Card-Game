@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1400';
+  const V = '98.1401';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -2279,7 +2279,7 @@
     if (pendAlly?.to && !busy) { poly(g, pendAlly.to.u, pendAlly.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pendAlly.to.u, pendAlly.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     if (pend?.to && !busy) { poly(g, pend.to.u, pend.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pend.to.u, pend.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     const hc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null);
-    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); G?.corners(g, p.x, p.y, w, w * .56, t) }) }   /* v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
+    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if (Q?.sloped && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
     g.restore();
     }   /* end of the ground pass */
     if (mode === 'ground') return;
