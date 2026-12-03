@@ -1,6 +1,11 @@
 /* Shared painted parchment: the seal-book's paper, fine brass and leather. */
 :root{--ivory-art:url('../assets/ui/ivory-panel.webp');--ivory-ink:#3e2a18;--ivory-muted:#705737;--ivory-gold:#9b722f}
-html body #storyTracker,html body #townPreview,html body #npcTalk{
+html body #npcTalk{background:transparent!important;border:12px solid transparent!important;border-image:url('../assets/ui/ivory-plain.webp') 3% fill / 12px / 0 stretch!important;border-radius:0!important;color:var(--ivory-ink)!important;box-shadow:none!important;filter:drop-shadow(0 5px 8px #22150960)!important;text-shadow:none!important}
+html body #npcTalk .nt-head{justify-content:center;text-align:center;padding-right:0}
+html body #npcTalk .nt-head b{color:#6a3410!important;text-shadow:none!important}html body #npcTalk .nt-head small{color:#5a4020!important;font-weight:700}
+html body #npcTalk .nt-ask span{color:#4a3419!important;font-weight:700;font-size:15px!important}
+html body #npcTalk .nt-x{border:0!important;border-image:none!important;background:none!important}
+html body #storyTracker,html body #townPreview{
  background:transparent!important;border:18px solid transparent!important;border-image:var(--ivory-art) 12% fill / 18px / 0 stretch!important;border-radius:0!important;color:var(--ivory-ink)!important;box-shadow:none!important;filter:drop-shadow(0 5px 8px #22150960)!important;text-shadow:none!important
 }
 /* v98.1049 · hover preview card (ชื่อสถานที่/คำอธิบาย) was cream text on cream paper: use dark ink */

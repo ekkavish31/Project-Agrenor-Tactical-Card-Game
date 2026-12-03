@@ -643,7 +643,7 @@
     const d = destOf(); if (d && d.c === h.c && d.r === h.r) txt = '★ ' + d.name + ' — ' + txt;
     tipEl.textContent = txt; tipEl.style.display = 'block'; tipEl.style.left = (e.clientX + 14) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
   }
-  function toast(t) { const d = document.createElement('div'); d.className = 'wm-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1900) }
+  function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 1900 }); const d = document.createElement('div'); d.className = 'wm-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1900) }
   let modalEl = null, modalResolve = null;
   let dialogueContext = null;
   async function atDialogue(context, run) { const previous = dialogueContext; dialogueContext = context; try { return await run() } finally { dialogueContext = previous } }
@@ -1247,7 +1247,20 @@
     const left = world.dests.filter(d => !S.done[d.id]).length;
     await modal(`<h2>🏠 หมู่บ้านเฟิร์นเวล</h2><p>ชาวบ้านออกมารับ HP ฟื้นเต็ม · เสบียงเหลือ ${S.food} ห่อ${S.food < 4 ? ' (ซื้อเพิ่มได้ที่ตลาด)' : ''}</p><p>${left ? 'ยังมีข่าวลือรออยู่อีก ' + left + ' แห่งที่กระดานภารกิจ' : 'ทุกข่าวลือถูกพิสูจน์แล้ว — ลองสร้าง “โลกใหม่” ได้'}</p>`);
     if (S.dest && S.done[S.dest]) S.dest = null; hudSync();
-    await crossroadsAt('fernvale');   /* v98.510 · R4 เฟิร์นเวลยามสงคราม (js/crossroads.js towns:['fernvale']) */
+    /* v98.1348 · TODO §48.13: a Fernvale crossroad whose person lives in the village (not in the team) does not pop up here — ◆ over them in the village (js/story-quests.js crHome) */
+    { const g = WS.game(), C = window.Crossroads; if (g?.village) delete g.village.crHome;
+      const e = (() => { try { if (!C || !g) return null; for (const m of C.expire(g, S)) { log(m); toast(m) } return C.pick(g, S, 'fernvale') } catch (x) { return null } })();
+      if (e && crHomeOk(e)) { const name = window.VillageLife.P[e.who].name; g.village.crHome = { id: e.id, who: e.who, name }; WS.commit(); save(); log('◆ ' + name + ' อยากคุยกับคุณ — ' + e.title); toast('◆ ' + name + ' อยากคุยกับคุณ · หาเขาในหมู่บ้าน'); return }
+      await crossroadsAt('fernvale') }   /* v98.510 · R4 เฟิร์นเวลยามสงคราม (js/crossroads.js towns:['fernvale']) */
+  }
+  /* the person waits in the village only when they are a villager who is not travelling with the team */
+  function crHomeOk(e) { const k = e?.who; return !!(k && window.VillageLife?.P?.[k] && ![...(S.party || []), ...(S.bench || [])].some(p => p.key === k)) }
+  /* the villager was talked to (s.village.crRun): play that crossroad here, then straight back to the village */
+  async function crHomeRun() {
+    const g = WS.game(), v = g?.village, id = v?.crRun; if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
+    const e = (() => { try { return window.Crossroads?.pick(g, S, 'fernvale') } catch (x) { return null } })();
+    if (e && e.id === id) await crossroadsAt('fernvale');
+    save(); syncClock(); location.href = 'village-town.html';
   }
 
   /* ---------- battles (the flat card battle in an iframe) ---------- */
@@ -1430,5 +1443,6 @@
   try { if (sessionStorage.getItem('projectA.wmResume') === '1') { sessionStorage.removeItem('projectA.wmResume'); const rec = JSON.parse(localStorage.getItem('projectA.wmFight') || 'null'), sn = JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null');
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
-  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, step: h => clickHex(h), questBoard, chooseDest, busy: () => busy, center };
+  setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
+  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), questBoard, chooseDest, busy: () => busy, center };
 })();

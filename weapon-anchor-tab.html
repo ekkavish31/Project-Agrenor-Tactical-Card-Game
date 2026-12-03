@@ -16,6 +16,12 @@ canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:cro
 #msg{position:absolute;left:10px;bottom:8px;color:#9fe39f}
 #hist{position:absolute;left:10px;top:8px;z-index:3;display:flex;gap:6px;align-items:center}#hist button{padding:4px 10px}#hist button:disabled{opacity:.4;cursor:default}#histn{color:#9a9a8a;font-size:12px}
 .row small{color:#9a9a8a}.pgrp{width:100%;color:#ffd98a;font-size:12px;margin:4px 0 0}button.ph{border-style:dashed;color:#cfcfa8}
+#modeBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:94%}
+#modeBar .mb{display:flex;gap:6px;padding:5px;border-radius:10px;background:#14130fe6;border:1px solid #4a5140}#modeBar .mb button{padding:6px 14px;font-weight:700}
+#modeBar .mt{display:none;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:6px 10px;border-radius:10px;background:#14130fe6;border:1px solid #4a5140;max-width:100%}#modeBar .mt.on{display:flex}
+#modeBar .mt .row{margin:0}#modeBar .mt label{margin:0}#modeBar .mt .st{margin:0}#modeBar .mt .cutRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#modeBar .ms{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#14130fe6;border:1px solid #6a7a50;color:#e8f2cf;font-weight:600}#modeBar .ms i{display:flex;gap:3px}#modeBar .ms i b{width:22px;height:6px;border-radius:3px;background:#3a4032}#modeBar .ms i b.on{background:#8fc27a}
+.modeOff{display:none!important}
 </style></head><body>
 <aside>
 <h1>🗡 จุดจับอาวุธ</h1>
@@ -44,7 +50,7 @@ canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:cro
 <div id="cutBox"><div class="st" id="cutHint"></div>
 <label>หมุน (°) <input id="cutA" type="range" min="-180" max="180" step="1" value="0"><input id="cutAv" type="number" min="-180" max="180" value="0" style="width:64px"></label>
 <label>ระยะต่อสีที่ข้อมือ (px) <input id="cutR" type="range" min="4" max="90" value="28"><b id="cutRv" style="width:30px">28</b></label>
-<div class="row"><button id="cutOk">✓ ยืนยันการหมุน</button><button id="cutNo">✗ ยกเลิก</button><button id="cutNew">เริ่มตัดใหม่</button></div></div>
+<div class="row"><button id="cutRot" class="on" title="ลากรอบจุดหมุน = หมุนส่วนที่ตัด">↻ หมุน</button><button id="cutMov" title="ลาก = ย้ายส่วนที่ตัด (ลูกศรคีย์บอร์ดขยับทีละพิกเซล)">✥ ย้าย</button><button id="cutOk">✓ ยืนยัน</button><button id="cutNo">✗ ยกเลิก</button><button id="cutNew">เริ่มตัดใหม่</button></div></div>
 <div class="row"><button id="edSave" title="เขียนภาพที่แก้ทับไฟล์ภาพเดิมของท่านี้ (ภาพเดิมเก็บในประวัติของ A.Studio) · แล้วกด Push ที่แก้">💾 บันทึกภาพที่แก้เข้าเกม</button><button id="edRevert">↺ ทิ้งที่ยังไม่บันทึก</button></div>
 <div class="st" id="edSt"></div>
 <div class="hint" style="margin:0 0 4px">ตัดมือ: ลากวงรอบมือ → คลิกจุดข้อมือ → หมุน (ระบบต่อสีข้อมือให้) · ย้อน/ไปต่อ 10 ขั้นที่มุมซ้ายบนของภาพรวมการแก้ภาพด้วย</div>
@@ -63,7 +69,7 @@ canvas{background:#d8d8dc;max-width:96%;max-height:96%;aspect-ratio:1;cursor:cro
 <div class="hint">คลิกหรือลากบนภาพ = ย้ายจุดจับ (วงกลมเหลือง) · ลากสี่เหลี่ยมฟ้าที่ปลายอาวุธ = หมุนมุม<br>ค่าบันทึกอัตโนมัติในเบราว์เซอร์ · ต้องการให้ถาวรทุกเครื่อง: เปิด 🛒 Cart แล้ว Push<br>ทิศที่ไม่มีจุดของตัวเองจะใช้ภาพสะท้อนของทิศคู่ (SE↔SW · NE↔NW) · แก้ทิศนั้นเมื่อภาพสองด้านไม่เหมือนกันพอดี</div>
 </aside>
 <main><div id="hist"><button id="undo" title="ย้อนกลับ (Ctrl+Z) · ได้ 10 ขั้น">↶ ย้อน</button><button id="redo" title="ไปข้างหน้า (Ctrl+Y)">↷ ไปต่อ</button><span id="histn"></span></div><canvas id="cv" width="768" height="768"></canvas><div id="msg"></div></main>
-<script src="js/editor-store.js?v=v98.1292"></script><script src="js/tactics-sprites.js?v=v98.1313"></script><script src="js/asset-manifest.js?v=v98.1334"></script><script src="js/attack-profiles.js?v=v98.1286"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/hero-attacks.js?v=v98.1330"></script><script src="js/weapon-anchors.js?v=v98.1315"></script>
+<script src="js/editor-store.js?v=v98.1359"></script><script src="js/tactics-sprites.js?v=v98.1313"></script><script src="js/asset-manifest.js?v=v98.1334"></script><script src="js/attack-profiles.js?v=v98.1286"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/hero-attacks.js?v=v98.1330"></script><script src="js/weapon-anchors.js?v=v98.1315"></script>
 <script>
 (function(){
 const WA=window.WeaponAnchors,A=(typeof TACTICS_SPRITES!=='undefined'?TACTICS_SPRITES:null),$=id=>document.getElementById(id);
@@ -229,18 +235,21 @@ function strokeTo(ed,a,b){const q=ed.cv.getContext('2d'),r=+$('edR').value*ed.cv
  if(edTool==='erase'){q.globalCompositeOperation='destination-out';q.strokeStyle='#000'}else{q.globalCompositeOperation=$('edIn').checked?'source-atop':'source-over';q.strokeStyle=$('edC').value}
  q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0]+.01,b[1]);q.stroke();q.restore()}
 /* ---- the cutter ---- */
-function cutHintUpdate(){if(edTool!=='cut'){return}const T={lasso:'1) ลากวงรอบส่วนที่จะหมุน (เช่น มือ) แล้วปล่อยเมาส์',pivot:'2) คลิกจุดหมุน (ข้อมือ)',rotate:'3) ลากเมาส์รอบจุดหมุน หรือใช้แถบหมุน แล้วกด ✓ ยืนยัน'};$('cutHint').textContent=T[cut?.stage||'lasso'];$('cutHint').className='st'}
+function cutHintUpdate(){if(edTool!=='cut'){return}const T={lasso:'1) ลากวงรอบส่วนที่จะหมุน (เช่น มือ) แล้วปล่อยเมาส์',pivot:'2) คลิกจุดหมุน (ข้อมือ)',rotate:'3) ↻ หมุน (ลากรอบจุดหมุน) หรือ ✥ ย้าย (ลากส่วนที่ตัด) แล้วกด ✓ ยืนยัน'};$('cutHint').textContent=T[cut?.stage||'lasso'];$('cutHint').className='st'}
 function cutCancelSilent(){if(cut){const ed=EDITS.get(cut.src);if(ed&&cut.B0){const q=ed.cv.getContext('2d');q.clearRect(0,0,ed.cv.width,ed.cv.height);q.drawImage(cut.B0,0,0)}}cut=null;cutHintUpdate()}
 $('cutNo').onclick=()=>{cutCancelSilent();draw()};$('cutNew').onclick=()=>{cutCancelSilent();draw()};
+let cutSub='rot';function cutSubUi(){tone($('cutRot'),cutSub==='rot');tone($('cutMov'),cutSub==='move')}
+$('cutRot').onclick=()=>{cutSub='rot';cutSubUi()};$('cutMov').onclick=()=>{cutSub='move';cutSubUi()};
+addEventListener('keydown',e=>{if(!cut||cut.stage!=='rotate'||cutSub!=='move'||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m)return;e.preventDefault();cut.dx=(cut.dx||0)+m[0];cut.dy=(cut.dy||0)+m[1];cutPreview()});
 $('cutOk').onclick=()=>{if(cut&&cut.stage==='rotate'){const ed=EDITS.get(cut.src);if(ed){ed.saved=false;editVer++}cut=null;cutHintUpdate();edStatus();draw();hschedule()}};
 $('cutA').oninput=()=>{$('cutAv').value=$('cutA').value;if(cut&&cut.stage==='rotate')cutPreview()};$('cutAv').onchange=()=>{$('cutA').value=Math.max(-180,Math.min(180,+$('cutAv').value||0));$('cutAv').value=$('cutA').value;if(cut&&cut.stage==='rotate')cutPreview()};
 function polyMask(w,h,poly){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.fillStyle='#fff';q.beginPath();poly.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.fill();q.lineWidth=2;q.strokeStyle='#fff';q.stroke();return c}
-function cutBuild(ed){const w=ed.cv.width,h=ed.cv.height,B0=cloneCv(ed.cv),M=polyMask(w,h,cut.poly),P=document.createElement('canvas');P.width=w;P.height=h;const pq=P.getContext('2d');pq.drawImage(B0,0,0);pq.globalCompositeOperation='destination-in';pq.drawImage(M,0,0);
+function cutBuild(ed){cut.dx=0;cut.dy=0;const w=ed.cv.width,h=ed.cv.height,B0=cloneCv(ed.cv),M=polyMask(w,h,cut.poly),P=document.createElement('canvas');P.width=w;P.height=h;const pq=P.getContext('2d');pq.drawImage(B0,0,0);pq.globalCompositeOperation='destination-in';pq.drawImage(M,0,0);
  const B=cloneCv(B0),bq=B.getContext('2d');bq.globalCompositeOperation='destination-out';bq.drawImage(M,0,0);
  const aM=M.getContext('2d').getImageData(0,0,w,h).data,aB=B0.getContext('2d').getImageData(0,0,w,h).data;const inH=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(aM[i*4+3]>100&&aB[i*4+3]>8)inH[i]=1;
  cut.B0=B0;cut.B=B;cut.P=P;cut.inH=inH;cut.w=w;cut.h=h}
 function cutPreview(){const ed=EDITS.get(cut.src);if(!ed)return;const w=cut.w,h=cut.h,ang=(+$('cutA').value)*Math.PI/180,R=+$('cutR').value;
- const C=cloneCv(cut.B),q=C.getContext('2d');q.save();q.translate(cut.pivot[0],cut.pivot[1]);q.rotate(ang);q.translate(-cut.pivot[0],-cut.pivot[1]);q.drawImage(cut.P,0,0);q.restore();
+ const C=cloneCv(cut.B),q=C.getContext('2d');q.save();q.translate(cut.dx||0,cut.dy||0);q.translate(cut.pivot[0],cut.pivot[1]);q.rotate(ang);q.translate(-cut.pivot[0],-cut.pivot[1]);q.drawImage(cut.P,0,0);q.restore();
  const id=q.getImageData(0,0,w,h),d=id.data;let known=new Uint8Array(w*h),unk=[];
  for(let i=0;i<w*h;i++){if(d[i*4+3]>8)known[i]=1;else if(cut.inH[i]){const x=i%w,y=(i-x)/w;if(Math.hypot(x-cut.pivot[0],y-cut.pivot[1])<=R)unk.push(i)}}
  /* fill the gap at the wrist: onion-peel from the neighbouring colours, one ring at a time */
@@ -253,11 +262,12 @@ function edDown(e){const ed=ensureEdit();if(!ed){$('msg').textContent='ภาพ
  if(e.altKey||edTool==='pick'){pickColor(ed,x,y);if(edTool==='pick')return;return}
  if(edTool==='cut'){if(!cut||cut.src!==ed.src)cut={stage:'lasso',src:ed.src,poly:[]};
   if(cut.stage==='lasso'){cut.poly=[[x,y]];edDrag='lasso';return}
-  if(cut.stage==='pivot'){cut.pivot=[x,y];cut.stage='rotate';cut.ang0=null;$('cutA').value=0;$('cutAv').value=0;cutBuild(ed);cutHintUpdate();cutPreview();edDrag='rotate';return}
-  if(cut.stage==='rotate'){cut.a0=Math.atan2(y-cut.pivot[1],x-cut.pivot[0]);cut.base=+$('cutA').value;edDrag='rotate';return}}
+  if(cut.stage==='pivot'){cutSub='rot';cutSubUi();cut.pivot=[x,y];cut.stage='rotate';cut.ang0=null;$('cutA').value=0;$('cutAv').value=0;cutBuild(ed);cutHintUpdate();cutPreview();edDrag='rotate';return}
+  if(cut.stage==='rotate'){if(cutSub==='move'){cut.m0=[x,y];cut.d0=[cut.dx||0,cut.dy||0];edDrag='move';return}cut.a0=Math.atan2(y-cut.pivot[1],x-cut.pivot[0]);cut.base=+$('cutA').value;edDrag='rotate';return}}
  else{edDrag={k:'brush',last:[x,y]};strokeTo(ed,[x,y],[x,y]);ed.saved=false;editVer++;draw()}}
 function edMove(e){const ed=curEdit();if(!ed){return}const [x,y]=toImg(e,ed);hover=[x,y];
  if(edDrag==='lasso'){cut.poly.push([x,y])}
+ else if(edDrag==='move'&&cut&&cut.stage==='rotate'){cut.dx=Math.round(cut.d0[0]+x-cut.m0[0]);cut.dy=Math.round(cut.d0[1]+y-cut.m0[1]);cutPreview();return}
  else if(edDrag==='rotate'&&cut&&cut.stage==='rotate'){const a=Math.atan2(y-cut.pivot[1],x-cut.pivot[0]);if(cut.a0==null)cut.a0=a;let d=(a-cut.a0)*180/Math.PI+(cut.base||0);d=((d+540)%360)-180;$('cutA').value=Math.round(d);$('cutAv').value=Math.round(d);cutPreview();return}
  else if(edDrag&&edDrag.k==='brush'){strokeTo(ed,edDrag.last,[x,y]);edDrag.last=[x,y];editVer+=0}
  draw()}
@@ -266,7 +276,7 @@ function edUp(e){const ed=curEdit();if(edDrag==='lasso'&&cut){if(cut.poly.length
  edDrag=null;draw();edStatus()}
 function edOverlay(){if(!$('edOn').checked||isStow())return;const ed=curEdit()||(()=>{const fi=frameInfo(S.ch,S.pose,S.dir);return fi.ph?null:{cv:{width:384,height:384}}})();if(!ed)return;const k=size/ed.cv.width;
  g.save();if(cut&&cut.poly&&cut.poly.length>1&&cut.stage==='lasso'||cut&&cut.stage==='pivot'){g.strokeStyle='#4ac8ff';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();cut.poly.forEach((p,i)=>i?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));if(cut.stage!=='lasso')g.closePath();g.stroke();g.setLineDash([])}
- if(cut&&cut.stage==='rotate'&&cut.pivot){g.strokeStyle='#ff5a5a';g.fillStyle='rgba(255,90,90,.3)';g.lineWidth=2;g.beginPath();g.arc(cut.pivot[0]*k,cut.pivot[1]*k,9,0,7);g.fill();g.stroke();g.setLineDash([4,4]);g.beginPath();g.arc(cut.pivot[0]*k,cut.pivot[1]*k,(+$('cutR').value)*k,0,7);g.stroke()}
+ if(cut&&cut.stage==='rotate'&&cut.pivot){g.strokeStyle='#ff5a5a';g.fillStyle='rgba(255,90,90,.3)';g.lineWidth=2;g.beginPath();g.arc((cut.pivot[0]+(cut.dx||0))*k,(cut.pivot[1]+(cut.dy||0))*k,9,0,7);g.fill();g.stroke();g.setLineDash([4,4]);g.beginPath();g.arc(cut.pivot[0]*k,cut.pivot[1]*k,(+$('cutR').value)*k,0,7);g.stroke()}
  if(hover&&(edTool==='erase'||edTool==='paint')){g.strokeStyle=edTool==='erase'?'#ff6a6a':'#fff';g.lineWidth=1.5;g.beginPath();g.arc(hover[0]*k,hover[1]*k,Math.max(2,+$('edR').value*1.1+.3),0,7);g.stroke()}
  g.restore()}
 /* ---- 💾 save the edited pictures into the game ---- */
@@ -298,5 +308,30 @@ hinit();
 /* characters without pictures are dropped */
 Promise.all(Object.keys(CHARS).map(c=>new Promise(r=>{if(isHero(c)){r(c);return}const i=new Image();i.onload=()=>r(c);i.onerror=()=>r(null);i.src=frameSrc(c,'windup','SE')}))).then(l=>{const ok=l.filter(Boolean);for(const b of [...$('chars').children])if(!ok.includes(b.dataset.v))b.remove();if(!ok.includes(S.ch)&&ok[0])S.ch=ok[0];setWeapon(CHARS[S.ch]||'sword')});
 setWeapon(CHARS[S.ch]||'sword');addEventListener('storage',()=>sync());
+/* ---- v98.1335 · MODE BAR on the canvas: ONE mode at a time — 🗡 move weapon (default, nothing ticked) · 🖌 paint cover · ✂ edit picture. Its tools live here, over the picture, with a step line ---- */
+{const main=document.querySelector('main'),bar=document.createElement('div');bar.id='modeBar';
+ bar.innerHTML='<div class="mb"><button data-m="move" class="on">🗡 ย้ายอาวุธ</button><button data-m="paint">🖌 ระบาย (บังอาวุธ)</button><button data-m="cut">✂ แก้ภาพ (ตัด · แปรง)</button></div><div class="mt" id="mtPaint"></div><div class="mt" id="mtEdit"></div><div class="ms" id="mbStep"></div>';
+ main.append(bar);
+ const mv=(el,to)=>{if(el&&to)to.append(el)};
+ mv($('cvBrush').parentElement,$('mtPaint'));mv($('cvR').parentElement,$('mtPaint'));
+ mv($('tCut').parentElement,$('mtEdit'));mv($('brushBox'),$('mtEdit'));mv($('cutBox'),$('mtEdit'));
+ for(const id of ['cvOn','edOn'])$(id).parentElement.classList.add('modeOff');
+ for(const h of [...document.querySelectorAll('aside h2')])if(/^ระบายจุด/.test(h.textContent))h.classList.add('modeOff');
+ let mode='move';
+ const fire=id=>{$(id).dispatchEvent(new Event('change'))};
+ function setMode(m){if(m!=='move'&&isStow()){$('msg').textContent='ท่ายืน/เดิน/เหน็บหลัง ใช้ได้แค่โหมดย้ายอาวุธ — เลือกท่าโจมตี/ป้องกัน/โดนโจมตีก่อน';m='move'}
+  mode=m;$('cvOn').checked=m==='paint';$('edOn').checked=m==='cut';fire('cvOn');fire('edOn');
+  for(const b of bar.querySelectorAll('.mb button'))tone(b,b.dataset.m===m);$('mtPaint').classList.toggle('on',m==='paint');$('mtEdit').classList.toggle('on',m==='cut');
+  cv.style.cursor=m==='move'?'':'crosshair';mbStep()}
+ bar.querySelector('.mb').onclick=e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m)};
+ function mbStep(){const el=$('mbStep');let t,n=0;
+  if(mode==='move'){t='โหมดย้ายอาวุธ — คลิก/ลากบนภาพ = ย้ายจุดจับ · ลากสี่เหลี่ยมฟ้าที่ปลายอาวุธ = หมุน (ไม่ติ๊กอะไร = โหมดนี้)'}
+  else if(mode==='paint'){t='โหมดระบาย — ลากบนภาพเพื่อระบายส่วนที่บังอาวุธ (🧽 ลบ = ลบรอยระบาย) · จะไม่ย้ายอาวุธในโหมดนี้'}
+  else if(edTool==='cut'){const st=cut?.stage||'lasso';n={lasso:1,pivot:2,rotate:3}[st];t='โหมดตัดมือ · ขั้น '+n+'/3 — '+{lasso:'ลากวงรอบมือ',pivot:'คลิกจุดข้อมือ',rotate:cutSub==='move'?'ลากย้ายส่วนที่ตัด (หรือลูกศรคีย์บอร์ด) แล้วกด ✓ ยืนยัน':'ลากหมุนรอบจุดข้อมือ (หรือใช้แถบหมุน) แล้วกด ✓ ยืนยัน'}[st]}
+  else t='โหมดแปรง — '+({erase:'ลากเพื่อลบเศษ',paint:'ลากเพื่อเติมสี',pick:'คลิกเพื่อดูดสี'}[edTool]||'');
+  const h=(n?'<i>'+[1,2,3].map(i=>'<b class="'+(i<=n?'on':'')+'"></b>').join('')+'</i>':'')+'<span>'+t+'</span>';if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h}}
+ setInterval(mbStep,200);setMode('move');
+ /* a pose that cannot be edited drops back to move mode */
+ setInterval(()=>{if(mode!=='move'&&isStow())setMode('move')},400)}
 })();
 </script></body></html>

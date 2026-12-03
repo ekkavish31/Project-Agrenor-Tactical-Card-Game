@@ -13,7 +13,26 @@
   /* v98.838 · ONE picture = ONE template in every editor: the village map names its decor pictures 'v:decor:<name>', the sub-maps 'decor:<name>' — same picture, so both ids share the same template (a frame / ticks saved in either appear in the other) */
   /* v98.917 · the village's built-in street lamp ('v:lamp') draws assets/village-town/decor/lamp-post.webp — the SAME picture as 'decor:lamp-post' in the sub-maps, so they share one template */
   const ALIAS = { 'v:lamp': 'decor:lamp-post' };
+  /* v98.1348 · ONE PICTURE = ONE KEY (creator 2 Dec 2026 · TODO 48.15 TB1): the same picture file has different ids on different maps — village map 'v:pic:<path>' / 'v:repoasset:<path>', sub-maps 'img:<path>' · 'int:<name>' · 'decor:<name>' · 'vt:<file>'.
+     Every id is resolved to its FILE, then to the catalogue's id for that file (js/placeable-art.js `sub`), so the 3 ticks + frames are saved and read ONCE per picture (tools/scan-art-aliases.cjs lists the groups). */
+  const webp = p => String(p).replace(/\.png$/i, '.webp');
+  const srcOf = a => {
+    let m = a.match(/^v:(?:pic|repoasset):(.+)$/); if (m) return webp(m[1]);
+    if (a.startsWith('img:')) return webp(a.slice(4)); if (a.startsWith('int:')) return 'assets/interior/' + a.slice(4) + '.webp';
+    if (a.startsWith('decor:')) return 'assets/village-town/decor/' + a.slice(6) + '.webp'; if (a.startsWith('vt:')) return webp('assets/village-town/' + a.slice(3));
+    return null;
+  };
+  let SUBS = null;
+  const subOfSrc = src => { if (!SUBS) { SUBS = {}; for (const i of root.PLACEABLE_ART?.items || []) { SUBS[webp(i.src)] = i.sub; const s2 = i.sub && srcOf(i.sub); if (s2) SUBS[s2] = i.sub } } return SUBS[src] };
+  /* norm = the key a FRAME is stored under (the old rule: v:decor:x → decor:x · v:lamp) — frames are NOT shared between the village map and the sub-maps because a template is scaled by the piece's width in px and the two maps draw one cell at different sizes
+     (sharing them made a picnic bench's block frame 7 cells wide in a sub-map · caught by tools/e2e-town-walk.cjs).  same = the key of the PICTURE (every id of one file): the 3 review TICKS are shared across maps through it (tickOf). */
   const norm = a => typeof a === 'string' ? (ALIAS[a] || (a.startsWith('v:decor:') ? a.slice(2) : a)) : a;
+  const same = a => {
+    if (typeof a !== 'string') return a; a = ALIAS[a] || (a.startsWith('v:decor:') ? a.slice(2) : a);
+    const src = srcOf(a); if (!src) return a; const sub = subOfSrc(src); return sub || (a.startsWith('v:') ? 'img:' + src : a);
+  };
+  /* the ticks of a picture from ANY id of it (sub-map or village template) — the first template with ticks wins, sub-map ids before village ones */
+  const tickOf = art => { const k = same(art), st = load(); let best = (st[norm(art)] || {}).chk; if (best && Object.keys(best).length) return best; for (const id of Object.keys(st)) if (same(id) === k && st[id].chk && Object.keys(st[id].chk).length && !/^v:/.test(id)) return st[id].chk; for (const id of Object.keys(st)) if (same(id) === k && st[id].chk && Object.keys(st[id].chk).length) return st[id].chk; return {} };
   let migrated = false;
   /* once: review ticks (🟦 🟥 📐) that were ticked piece by piece in the sub-maps (before the ticks travelled with the picture) → the picture's template, when the template has none yet and that piece follows it */
   function migrateTicks() {
@@ -56,14 +75,14 @@
     if (e.zo) t.zo = f ? swapCells(e.zo) : e.zo; if (e.zb) t.zb = f ? swapCells(e.zb) : e.zb; if (e.block) t.block = true;
     for (const x of Object.keys(t)) if (t[x] == null) delete t[x];
     /* v98.832 · the 3 review ticks (กรอบฟ้า · กรอบแดง · สัดส่วน) travel with the picture too: the piece's own ticks become the template's; with none of its own, the template keeps the ticks it already had */
-    const own = o.chk && Object.keys(o.chk).length ? o.chk : (load()[norm(o.art)] || {}).chk; if (own && Object.keys(own).length) t.chk = { ...own };
+    const own = o.chk && Object.keys(o.chk).length ? o.chk : ((load()[norm(o.art)] || {}).chk || tickOf(o.art)); if (own && Object.keys(own).length) t.chk = { ...own };
     load()[norm(o.art)] = t; persist(); return t;
   }
   /* the ticks a piece shows: its own (a piece that was ticked by hand) · else — when it follows the picture's frame (own = isOwn) — the picture's saved ticks */
-  const chkOf = (o, own) => { if (!o) return {}; if (o.chk && Object.keys(o.chk).length) return o.chk; if (own != null ? own : isOwn(o)) return {}; const t = get(o.art); return (t && t.chk) || {} };
+  const chkOf = (o, own) => { if (!o) return {}; if (o.chk && Object.keys(o.chk).length) return o.chk; if (own != null ? own : isOwn(o)) return {}; const t = get(o.art); return (t && t.chk && Object.keys(t.chk).length ? t.chk : tickOf(o.art)) || {} };   /* v98.1353 · the ticks follow the PICTURE across maps (tickOf) */
   const clear = art => { delete load()[norm(art)]; persist() };
   const strip = o => { for (const k of [...FIELDS, 'fo']) delete o[k]; return o };
   const useTemplate = o => strip(o);
   const materialize = o => { const e = effective(o); for (const k of FIELDS) if (e[k] != null) o[k] = e[k]; return o };
-  root.ArtFrames = { setWidthHook: fn => { widthHook = fn }, nominal, KEY, FIELDS, get, has, effective, isOwn, chkOf, saveFrom, clear, useTemplate, materialize, strip, auto, all: () => ({ ...load() }), reload: () => { store = null } };
+  root.ArtFrames = { norm, same, tickOf, setWidthHook: fn => { widthHook = fn }, nominal, KEY, FIELDS, get, has, effective, isOwn, chkOf, saveFrom, clear, useTemplate, materialize, strip, auto, all: () => ({ ...load() }), reload: () => { store = null } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -155,7 +155,7 @@
   }
   /* v98.866 · editor DATA kept in this browser that must follow the repo (pushed into js/game-settings.js by the Cart even when the page that edits it
      has no push button of its own). Preferences of one browser (zoom, open panels, filters, token) and game saves are NOT listed. */
-  const SYNC = ['art-lights-v1', 'depth-style-v1', 'portrait-facing-v1', 'progress-review-v1', 'project-a-char-scale-v1', 'project-a-place-prefabs-v1', 'project-a-village-prefabs-v1',
+  const SYNC = ['art-lights-v1', 'art-meta-v1', 'depth-style-v1', 'portrait-facing-v1', 'progress-review-v1', 'project-a-char-scale-v1', 'project-a-place-prefabs-v1', 'project-a-village-prefabs-v1',
     'set-piece-edits-v1', 'proportion-rulers-v1', 'proportion-datum-v1', 'proportion-done-v1', 'proportion-girth-v1', 'proportion-master-v1', 'proportion-standard-v1', 'proportion-templates-v1', 'scale-lineup-ok-v1',
     'pose-sheet.rulers', 'project-a-uploaded-decor-v1', 'project-a-village-asset-lib-v1', 'card-studio-v1',
     'battleground-v1', 'battleground-view-v1', 'object-asset-preset-v1', 'storyMapPos', 'storyMapGeo', 'projectA.roadEdgeStyle', 'vfx-kit-kinds-v2', 'vfx-kit-hidden-v1', 'farm-layout-v1', 'asset-batches-v1',
