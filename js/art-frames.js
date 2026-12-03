@@ -24,16 +24,15 @@
   };
   let SUBS = null;
   const subOfSrc = src => { if (!SUBS) { SUBS = {}; for (const i of root.PLACEABLE_ART?.items || []) { SUBS[webp(i.src)] = i.sub; const s2 = i.sub && srcOf(i.sub); if (s2) SUBS[s2] = i.sub } } return SUBS[src] };
-  const norm = a => {
+  /* norm = the key a FRAME is stored under (the old rule: v:decor:x → decor:x · v:lamp) — frames are NOT shared between the village map and the sub-maps because a template is scaled by the piece's width in px and the two maps draw one cell at different sizes
+     (sharing them made a picnic bench's block frame 7 cells wide in a sub-map · caught by tools/e2e-town-walk.cjs).  same = the key of the PICTURE (every id of one file): the 3 review TICKS are shared across maps through it (tickOf). */
+  const norm = a => typeof a === 'string' ? (ALIAS[a] || (a.startsWith('v:decor:') ? a.slice(2) : a)) : a;
+  const same = a => {
     if (typeof a !== 'string') return a; a = ALIAS[a] || (a.startsWith('v:decor:') ? a.slice(2) : a);
     const src = srcOf(a); if (!src) return a; const sub = subOfSrc(src); return sub || (a.startsWith('v:') ? 'img:' + src : a);
   };
-  /* once: templates saved under an older id of the same picture move to its one key (the one already there wins) */
-  let rekeyed = false;
-  function rekey() {
-    if (rekeyed || !root.PLACEABLE_ART) return; rekeyed = true;
-    try { let ch = false; for (const k of Object.keys(store)) { const nk = norm(k); if (nk !== k) { if (!store[nk]) store[nk] = store[k]; delete store[k]; ch = true } } if (ch) localStorage.setItem(KEY, JSON.stringify(store)) } catch (e) { }
-  }
+  /* the ticks of a picture from ANY id of it (sub-map or village template) — the first template with ticks wins, sub-map ids before village ones */
+  const tickOf = art => { const k = same(art), st = load(); let best = (st[norm(art)] || {}).chk; if (best && Object.keys(best).length) return best; for (const id of Object.keys(st)) if (same(id) === k && st[id].chk && Object.keys(st[id].chk).length && !/^v:/.test(id)) return st[id].chk; for (const id of Object.keys(st)) if (same(id) === k && st[id].chk && Object.keys(st[id].chk).length) return st[id].chk; return {} };
   let migrated = false;
   /* once: review ticks (🟦 🟥 📐) that were ticked piece by piece in the sub-maps (before the ticks travelled with the picture) → the picture's template, when the template has none yet and that piece follows it */
   function migrateTicks() {
@@ -50,7 +49,7 @@
   }
   /* v98.858 · another tab / iframe saved the frames (or js/editor-store.js merged this page's write onto theirs) → read them again, never keep a stale copy */
   try { addEventListener('storage', e => { if (e.key === KEY || e.key === null) store = null }); addEventListener('editorstore:merged', e => { if (e.detail?.key === KEY) store = null }) } catch (e) { }
-  const load = () => { if (store) return store; try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { store = {} } migrateTicks(); rekey(); return store };
+  const load = () => { if (store) return store; try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { store = {} } migrateTicks(); return store };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(load())) } catch (e) { } try { root.dispatchEvent(new Event('art-frames')) } catch (e) { } };
   const nominal = art => { if (!PA) PA = Object.fromEntries((root.PLACEABLE_ART?.items || []).map(i => [i.sub, i])); return PA[art]?.sw || (String(art).startsWith('vt:') ? 400 : 110) };
   const wRaw = o => (o.width || nominal(o.art)) * (o.s || 1);
@@ -76,14 +75,14 @@
     if (e.zo) t.zo = f ? swapCells(e.zo) : e.zo; if (e.zb) t.zb = f ? swapCells(e.zb) : e.zb; if (e.block) t.block = true;
     for (const x of Object.keys(t)) if (t[x] == null) delete t[x];
     /* v98.832 · the 3 review ticks (กรอบฟ้า · กรอบแดง · สัดส่วน) travel with the picture too: the piece's own ticks become the template's; with none of its own, the template keeps the ticks it already had */
-    const own = o.chk && Object.keys(o.chk).length ? o.chk : (load()[norm(o.art)] || {}).chk; if (own && Object.keys(own).length) t.chk = { ...own };
+    const own = o.chk && Object.keys(o.chk).length ? o.chk : ((load()[norm(o.art)] || {}).chk || tickOf(o.art)); if (own && Object.keys(own).length) t.chk = { ...own };
     load()[norm(o.art)] = t; persist(); return t;
   }
   /* the ticks a piece shows: its own (a piece that was ticked by hand) · else — when it follows the picture's frame (own = isOwn) — the picture's saved ticks */
-  const chkOf = (o, own) => { if (!o) return {}; if (o.chk && Object.keys(o.chk).length) return o.chk; if (own != null ? own : isOwn(o)) return {}; const t = get(o.art); return (t && t.chk) || {} };
+  const chkOf = (o, own) => { if (!o) return {}; if (o.chk && Object.keys(o.chk).length) return o.chk; if (own != null ? own : isOwn(o)) return {}; const t = get(o.art); return (t && t.chk && Object.keys(t.chk).length ? t.chk : tickOf(o.art)) || {} };   /* v98.1352 · the ticks follow the PICTURE across maps (tickOf) */
   const clear = art => { delete load()[norm(art)]; persist() };
   const strip = o => { for (const k of [...FIELDS, 'fo']) delete o[k]; return o };
   const useTemplate = o => strip(o);
   const materialize = o => { const e = effective(o); for (const k of FIELDS) if (e[k] != null) o[k] = e[k]; return o };
-  root.ArtFrames = { norm, setWidthHook: fn => { widthHook = fn }, nominal, KEY, FIELDS, get, has, effective, isOwn, chkOf, saveFrom, clear, useTemplate, materialize, strip, auto, all: () => ({ ...load() }), reload: () => { store = null } };
+  root.ArtFrames = { norm, same, tickOf, setWidthHook: fn => { widthHook = fn }, nominal, KEY, FIELDS, get, has, effective, isOwn, chkOf, saveFrom, clear, useTemplate, materialize, strip, auto, all: () => ({ ...load() }), reload: () => { store = null } };
 })(typeof window !== 'undefined' ? window : globalThis);

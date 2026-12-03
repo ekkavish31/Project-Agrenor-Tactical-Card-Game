@@ -28,17 +28,17 @@
   function setMeta(key, m) { const s = store(); s[key] = { ...(s[key] || {}), ...m, by: 'creator' }; try { root.localStorage.setItem(KEY, JSON.stringify(s)); root.dispatchEvent?.(new Event('art-meta')) } catch (e) { } return s[key] }
   /* the roof zone of a building picture (js/roof-tint.js): { poly:[[x,y]…] in picture pixels, w, h, hmax } — saved with the role so the guess never hides it */
   function setRoof(key, roof, item) { const m = meta(key, item); return setMeta(key, { role: m.role, biome: m.biome, roof: roof && roof.poly && roof.poly.length >= 3 ? roof : undefined }) }
-  const norm = a => root.ArtFrames?.norm ? root.ArtFrames.norm(a) : a;
+  const norm = a => root.ArtFrames?.same ? root.ArtFrames.same(a) : a;
   /* every picture we know: the catalogue + the pictures the walkable-town maps use (the buildings folder is not in the catalogue) */
   function pictures() {
     const out = new Map();
-    for (const i of root.PLACEABLE_ART?.items || []) out.set(norm(i.sub), { key: norm(i.sub), src: i.src, n: i.n, g: i.g });
+    for (const i of root.PLACEABLE_ART?.items || []) out.set(norm(i.sub), { key: norm(i.sub), src: i.src, n: i.n, g: i.g, width: i.sw || i.tw });
     const add = a => { if (typeof a !== 'string' || !/^img:/.test(a)) return; const k = norm(a); if (!out.has(k)) out.set(k, { key: k, src: a.slice(4), n: a.split('/').pop().replace(/\.webp$/, ''), g: '(แมพเมือง)' }) };
     for (const m of Object.values(root.TownWalkMaps?.MAPS || {})) { for (const s of m.stations || []) add(s.art); for (const p of m.props || []) add(p.art) }
     return [...out.values()];
   }
   function rows() {
-    const AF = root.ArtFrames; const rs = pictures().map(p => { const t = AF?.get?.(p.key) || {}, c = t.chk || {}; return { ...p, chk: { b: !!c.b, r: !!c.r, s: !!c.s }, ready: TICKS.every(k => !!c[k]), meta: meta(p.key, p) } });
+    const AF = root.ArtFrames; const rs = pictures().map(p => { const c = AF?.tickOf?.(p.key) || AF?.get?.(p.key)?.chk || {}; return { ...p, chk: { b: !!c.b, r: !!c.r, s: !!c.s }, ready: TICKS.every(k => !!c[k]), meta: meta(p.key, p) } });
     return rs.sort((a, b) => (b.ready - a.ready) || String(a.g).localeCompare(String(b.g)) || String(a.n).localeCompare(String(b.n)));
   }
   const ready = (f = {}) => rows().filter(r => r.ready && (!f.role || r.meta.role === f.role) && (!f.biome || r.meta.biome === f.biome || r.meta.biome === 'any'));
