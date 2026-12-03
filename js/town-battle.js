@@ -1371,7 +1371,9 @@
   /* ---------- v97.16 · battle coach for the prologue's fights (?tut=cave|raid|expedition): one tip at a time at the top of the screen;
      a tip with a check moves on by itself when the player has done it, the others have "ถัดไป". ---------- */
   const TUT = Q.get('tut'), coachState = { i: 0, moved: false, t0: 0 };
-  try { if (TUT && sessionStorage.getItem('fbCoachOff:' + TUT) === '1') coachState.i = 1e9 } catch (e) { }   /* v98.1335 · ✕ on a lesson = off for the rest of this fight (and its retries) — the other lessons do not pop up again */
+  /* v98.1372 · the lesson card has ONE button, "เข้าใจแล้ว" (it replaces ✕ and ถัดไป ▸): it closes THAT lesson step only. A step that waits for something the player does (a `done` condition) stays closed until it is met, then the next step pops up by itself; a step with no condition just moves on. Steps already understood stay closed when the fight is retried (per tab) — the old ✕ switched every lesson off for the whole fight. */
+  const coachSeen = new Set(); try { for (const k of JSON.parse(sessionStorage.getItem('fbCoachSeen:' + TUT) || '[]')) coachSeen.add(k) } catch (e) { }
+  const coachSave = () => { try { sessionStorage.setItem('fbCoachSeen:' + TUT, JSON.stringify([...coachSeen])) } catch (e) { } };
   const COACH = {
     cave: [
       { t: 'แถบบนสุดคือคิวเทิร์น · กรอบทองคือตัวที่ได้เล่นตอนนี้ — ตอนนี้ตาคุณ' },
@@ -1409,8 +1411,12 @@
     const list = TUT && COACH[TUT]; let d = document.getElementById('fbCoach');
     if (!list || !st || st.outcome || coachState.i >= list.length) { d?.remove(); try { spotCard(null) } catch (e) { } return }
     const c = list[coachState.i]; if (c.done && c.done()) { coachState.i++; sfx('cast', .25); return coach() }
-    if (!d) { d = document.createElement('div'); d.id = 'fbCoach'; document.body.append(d); d.onclick = e => { const a = e.target.closest('[data-c]')?.dataset.c; if (a === 'next') { coachState.i++; coach() } else if (a === 'close') { coachState.i = 1e9; try { sessionStorage.setItem('fbCoachOff:' + TUT, '1') } catch (e) { } coach() } } }
-    const html = `<small>📘 บทเรียน ${coachState.i + 1}/${list.length}</small><span>${esc(c.t)}</span>${c.done ? '' : '<button data-c="next">ถัดไป ▸</button>'}<button data-c="close" class="x" title="ปิดบทเรียน">✕</button>`;
+    if (coachSeen.has(coachState.i)) {   /* understood: a step with no condition is finished · a step that waits for an action stays closed until that action happens (then the next step appears above) */
+      if (!c.done) { coachState.i++; return coach() }
+      d?.remove(); try { spotCard(null) } catch (e) { } return
+    }
+    if (!d) { d = document.createElement('div'); d.id = 'fbCoach'; document.body.append(d); d.onclick = e => { if (e.target.closest('[data-c="ok"]')) { coachSeen.add(coachState.i); coachSave(); sfx('cast', .2); coach() } } }
+    const html = `<small>📘 บทเรียน ${coachState.i + 1}/${list.length}</small><span>${esc(c.t)}</span><button data-c="ok" title="ปิดข้อนี้ — ข้อถัดไปจะขึ้นเองเมื่อถึงเงื่อนไข">เข้าใจแล้ว</button>`;
     if (d.dataset.k !== TUT + coachState.i) { d.dataset.k = TUT + coachState.i; d.innerHTML = html; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on') }
     spotCard(c.spot);
   }
