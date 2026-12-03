@@ -1,4 +1,4 @@
-/* v98.1352 · node tools/build-town-maps.cjs [--svg <dir>] — builds the generated maps (js/town-builder.js) for every town without a hand-made map, from the READY list (docs/art-ready.json),
+/* v98.1353 · node tools/build-town-maps.cjs [--svg <dir>] — builds the generated maps (js/town-builder.js) for every town without a hand-made map, from the READY list (docs/art-ready.json),
    checks them and prints a table. --svg <dir> writes a top-down sketch (roads · plots · doors) per town for a quick look. Exit 1 when a map still has issues after the retries. */
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
 require(R('js/settlements.js')); require(R('js/town-services.js')); require(R('js/placeable-art.js')); const TW = require(R('js/town-walk-maps.js')), TB = require(R('js/town-builder.js'));

@@ -1,4 +1,4 @@
-/* v98.1352 · node tools/test-town-builder.cjs — generated towns (js/town-builder.js): deterministic · playable (checker clean) · only READY pictures + code stand-ins · varied (sizes · facings · roads) */
+/* v98.1353 · node tools/test-town-builder.cjs — generated towns (js/town-builder.js): deterministic · playable (checker clean) · only READY pictures + code stand-ins · varied (sizes · facings · roads) */
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
 require(R('js/settlements.js')); require(R('js/town-services.js')); require(R('js/placeable-art.js')); const TW = require(R('js/town-walk-maps.js')), TB = require(R('js/town-builder.js'));
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };

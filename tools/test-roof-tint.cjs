@@ -1,4 +1,4 @@
-/* v98.1351 · node tools/test-roof-tint.cjs — roof tint (js/roof-tint.js): only the roof zone + roof-tile hues change · stale zones are ignored · palette per town is deterministic */
+/* v98.1352 · node tools/test-roof-tint.cjs — roof tint (js/roof-tint.js): only the roof zone + roof-tile hues change · stale zones are ignored · palette per town is deterministic */
 'use strict'; global.window = global; const RT = require('../js/roof-tint.js'); let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };
 const px = (r, g, b, a = 255) => [r, g, b, a], img = arr => ({ data: new Uint8ClampedArray(arr.flat()) });
 const hsvH = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h };

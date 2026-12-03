@@ -1,4 +1,4 @@
-/* v98.1350 · ART READY LIST — which pictures the town builder (TODO 48.15 TB4) may use (creator 3 Dec 2026).
+/* v98.1352 · ART READY LIST — which pictures the town builder (TODO 48.15 TB4) may use (creator 3 Dec 2026).
    "Ready" = the creator ticked ALL THREE review checks in the 🔍 detail window: 🟦 order frame (กรอบฟ้า · การบัง) · 🟥 block frame (กรอบแดง · บล็อกการเดิน) · 📐 size against the hero (สัดส่วน).
    The ticks live per PICTURE (ArtFrames template `chk {b,r,s}` · js/art-frames.js · one key per picture file after ArtFrames.norm) — this file only READS them. The AI builder uses ONLY ready pictures,
    from every town (no more "fernvale-only").

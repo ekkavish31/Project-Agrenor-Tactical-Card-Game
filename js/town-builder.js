@@ -1,4 +1,4 @@
-/* v98.1352 · TOWN BUILDER — a town SPEC → a walkable map (TODO 48.15 TB4 · creator 3 Dec 2026: "ทำตัวสร้างเมืองอัตโนมัติ").
+/* v98.1353 · TOWN BUILDER — a town SPEC → a walkable map (TODO 48.15 TB4 · creator 3 Dec 2026: "ทำตัวสร้างเมืองอัตโนมัติ").
    Output has exactly the shape of TownWalkMaps.MAPS[...] (js/town-walk-maps.js), so the sub-map engine (village-place.html), the world map's town menu and the editor (js/place-build.js) take it as it is,
    and a hand-edited copy (place-maps-v1) still wins over the generated one.
    RULES (creator):

@@ -79,7 +79,7 @@
     load()[norm(o.art)] = t; persist(); return t;
   }
   /* the ticks a piece shows: its own (a piece that was ticked by hand) · else — when it follows the picture's frame (own = isOwn) — the picture's saved ticks */
-  const chkOf = (o, own) => { if (!o) return {}; if (o.chk && Object.keys(o.chk).length) return o.chk; if (own != null ? own : isOwn(o)) return {}; const t = get(o.art); return (t && t.chk && Object.keys(t.chk).length ? t.chk : tickOf(o.art)) || {} };   /* v98.1352 · the ticks follow the PICTURE across maps (tickOf) */
+  const chkOf = (o, own) => { if (!o) return {}; if (o.chk && Object.keys(o.chk).length) return o.chk; if (own != null ? own : isOwn(o)) return {}; const t = get(o.art); return (t && t.chk && Object.keys(t.chk).length ? t.chk : tickOf(o.art)) || {} };   /* v98.1353 · the ticks follow the PICTURE across maps (tickOf) */
   const clear = art => { delete load()[norm(art)]; persist() };
   const strip = o => { for (const k of [...FIELDS, 'fo']) delete o[k]; return o };
   const useTemplate = o => strip(o);
