@@ -142,7 +142,7 @@
        team (each ally next to the target adds a hit) · swap · throwBack n (throw the adjacent foe behind you) · mark / burst (brand stacks ≤3 · burst per brand) · seed (drains 4/turn for 2 turns back to the user)
        self: ward (dodge for you + allies next to you) · mirror (the next RANGED hit is sent back ×1.5) · focus (the next spell card ×1.4) · baton (nearest ally: guard 8 + next hit ×1.3) */
     slipCut: { range: 3, dmg: 13, st: 14, through: 1, behind: 8, fx: 'knife' }, hitRun: { range: 1, dmg: 14, st: 12, retreat: 2, fx: 'sword' },
-    pierceDash: { range: 4, dmg: 9, st: 18, leap: 1, pierce: 2, pierceAll: 1, fx: 'blunt' },   /* v98.1347 · boss reward (จ่าฝูงหมาป่า): dash into the first foe and run through up to 2 more in the same line · 9 each */
+    pierceDash: { range: 4, dmg: 9, st: 18, leap: 1, pierce: 2, pierceAll: 1, fx: 'blunt' },   /* v98.1348 · boss reward (จ่าฝูงหมาป่า): dash into the first foe and run through up to 2 more in the same line · 9 each */
     rushLine: { range: 4, dmg: 14, st: 14, leap: 1, push: 1, fx: 'blunt' }, vault: { range: 3, dmg: 12, st: 14, leap: 1, upLevel: 6, fx: 'blunt' },
     hookSwap: { range: 3, dmg: 6, st: 10, swap: 1, fx: 'arcane' }, throwOver: { range: 1, dmg: 12, st: 14, throwBack: 3, fx: 'blunt' },
     teamStrike: { range: 1, dmg: 14, st: 16, team: 8, fx: 'sword' }, followUp: { range: 1, dmg: 12, st: 12, followUp: 10, fx: 'knife' },
