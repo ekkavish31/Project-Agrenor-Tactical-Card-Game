@@ -102,4 +102,16 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
     ok(towns.filter(t => Object.keys(SC.NEWS[t]).some(n => SC.newsFor(g, t, n).length > 0)).length >= 5, 'ending ' + e + ' reaches at least 5 of the 8 towns');
     ok(towns.every(t => Object.keys(SC.NEWS[t]).every(n => SC.newsFor(g, t, n).every(l => SC.NEWS[t][n].find(d => d.t === l).e === e))), 'after ' + e + ' only ' + e + ' news is told (no war-time lines)') }
   const gs = game(); M.advanceTo(gs, 'climax', { silent: true }); M.set(gs, 'ending', 'shadow'); ok(!has(gs, 'lakenhold', 'จ่าฮาโรลด์', /ขบวนนักโทษผ่านมาหลายขบวน/), 'war-time news silent after the ending') }
+// v98.1369 · ข่าวหมุด wake/chase + คนที่สองของทุกเมือง (16 คน)
+{ const towns = Object.keys(SC.NEWS), far = towns.filter(t => (M.DIST[t] ?? 0) >= 3), near = towns.filter(t => !far.includes(t));
+  ok(towns.every(t => Object.keys(SC.NEWS[t]).length === 2) && towns.flatMap(t => Object.keys(SC.NEWS[t])).length === 16, 'two speakers per town (16)');
+  ok(towns.every(t => Object.values(SC.NEWS[t]).every(L => ['wake', 'chase', 'release', 'mine'].every(k => L.some(d => d.s === k)) && ['third', 'light', 'aldren', 'shadow'].every(k => L.some(d => d.e === k) || (k === 'aldren' && t === 'lakenhold' && SC.REACT.some(x => x.post && x.n === 'จ่าฮาโรลด์'))))), 'every speaker has wake · chase · release · mine · all 4 endings');
+  ok(far.every(t => Object.values(SC.NEWS[t]).every(L => !L.some(d => d.s === 'climax'))) && near.every(t => Object.values(SC.NEWS[t]).every(L => L.some(d => d.s === 'climax'))), 'climax only for the near towns (both speakers)');
+  const has = (g, t, n, re) => SC.locals(g, t, ST.LOCALS[t] || []).find(x => x[0] === n)?.[2].some(l => re.test(l));
+  const g = game(); M.advanceTo(g, 'wake', { silent: true });
+  ok(has(g, 'lakenhold', 'จ่าฮาโรลด์', /เกวียนหลวงผ่านประตูเมืองบ่อยขึ้น/) && has(g, 'lakenhold', 'ท่านหญิงโอเดตต์', /แผนที่ใต้ดินเก่า/) && !has(g, 'brookmere', 'ลุงโอดริก', /เกวียนหลวงขนของเหนือ/) && !has(g, 'brookmere', 'ผู้ใหญ่บ้านแอนนา', /ใบเรียกพลมาถึงอีกฉบับ/), 'wake: near hears it, far town not yet');
+  M.advanceTo(g, 'release', { silent: true });
+  ok(has(g, 'brookmere', 'ลุงโอดริก', /เกวียนหลวงขนของเหนือ/) && has(g, 'palasa', 'ป้าเมริล', /เกวียนหลวงผ่านบ่อยขึ้นทางทาลชอร์/) && !has(g, 'nolasa', 'นายกองเดเมียน', /ตรวจเกวียนทุกคัน/) && !has(g, 'willowshore', 'ป้ากรีตา', /ไม่ถามชื่อ/), 'release: far towns hear the wake news · chase news not yet');
+  M.advanceTo(g, 'chase', { silent: true }); ok(has(g, 'willowshore', 'ป้ากรีตา', /ไม่ถามชื่อ/) && !has(g, 'nolasa', 'นายกองเดเมียน', /ตรวจเกวียนทุกคัน/), 'chase: near towns hear it, far town one step behind');
+  M.advanceTo(g, 'mine', { silent: true }); ok(has(g, 'nolasa', 'นายกองเดเมียน', /ตรวจเกวียนทุกคัน/), 'mine: far town hears the chase news') }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
