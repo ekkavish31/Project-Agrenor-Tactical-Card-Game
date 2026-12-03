@@ -50,21 +50,21 @@
   @keyframes tdSpin{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
   @media (orientation:portrait) and (max-width:600px){html.touch #turnDevice{display:flex}}
   /* battle (town-battle.js) */
-  html.compact #fbHud{width:190px;padding:6px 8px;font-size:11px;max-height:calc(100vh - 140px)}
+  html.compact #fbHud{width:190px;padding:6px 8px;font-size:12px;max-height:calc(100vh - 140px)}
   html.compact #fbHud .bar{height:5px}html.compact #fbHud #fbLog{display:none}
   html.compact #fbHand{bottom:2px;gap:4px;padding:4px 6px}
   html.compact .fb-card,html.compact .fb-card .face{width:58px}html.compact .fb-card .fb-tag{font-size:9px}
   html.compact .fb-pile{transform:scale(.8)}html.compact .fb-show{transform:scale(.7);transform-origin:top left}
   html.touch #fbHud button{padding:8px 10px}
   /* world map, interiors */
-  html.compact #wmHud,html.compact #inHud{width:200px;padding:7px 9px;font-size:11px;max-height:calc(100vh - 20px);overflow:auto}
+  html.compact #wmHud,html.compact #inHud{width:200px;padding:7px 9px;font-size:12px;max-height:calc(100vh - 20px);overflow:auto}
   html.compact .wm-modal,html.compact .in-dlg{max-height:92vh;overflow:auto;font-size:13px}
   /* village (village-town.html) */
   html.compact .toolbar{top:8px!important;right:8px!important;gap:4px!important}
   html.compact .toolbar button{font-size:9px!important;padding:4px 5px!important}html.compact .toolbar button img{width:22px!important;height:22px!important;margin-bottom:1px!important}
   html.compact header{top:8px!important;left:10px!important}html.compact header h1{font-size:14px!important}html.compact #menuBtn{top:44px!important;left:10px!important}
   html.compact #townGameHud{top:86px!important;left:10px!important;font-size:11px!important;padding:6px 9px!important}
-  html.compact #status{bottom:8px!important;left:10px!important;font-size:11px!important}html.compact #help{display:none}
+  html.compact #status{bottom:8px!important;left:10px!important;font-size:12px!important}html.compact #help{display:none}
   html.touch #help{display:none}
   /* game (index.html): story tracker, dialogs */
   html.compact #storyTracker{transform:scale(.82);transform-origin:top right}
