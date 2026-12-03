@@ -643,7 +643,7 @@
     const d = destOf(); if (d && d.c === h.c && d.r === h.r) txt = '★ ' + d.name + ' — ' + txt;
     tipEl.textContent = txt; tipEl.style.display = 'block'; tipEl.style.left = (e.clientX + 14) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
   }
-  function toast(t) { const d = document.createElement('div'); d.className = 'wm-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1900) }
+  function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 1900 }); const d = document.createElement('div'); d.className = 'wm-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1900) }
   let modalEl = null, modalResolve = null;
   let dialogueContext = null;
   async function atDialogue(context, run) { const previous = dialogueContext; dialogueContext = context; try { return await run() } finally { dialogueContext = previous } }
