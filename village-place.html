@@ -768,8 +768,9 @@ function drawArt0(a, u, v, width, s = 1, flip = false, t = 0, hp = null, geometr
   g.restore();
   return
  }
- const im = imgOf(a);
- if (!im?.complete || !im.naturalWidth) return;
+ const im0 = imgOf(a);
+ if (!im0?.complete || !im0.naturalWidth) return;
+ const im = roofCanvas(a, im0);
  const p = project(u, v),
   w = width * s,
   h = w * im.naturalHeight / im.naturalWidth;
@@ -800,8 +801,11 @@ function artLightMap(a, u, v, width, s, flip, geo) {
  return { M: c.getTransform(), x: p.x - w / 2, y: p.y - h * (a.startsWith('vt:') ? .86 : .92), w, h };
 }
 window.artLightMap = artLightMap;
+/* v98.1351 · ROOF TINT (js/roof-tint.js): a READY building (3 ticks + roof zone) is drawn through its town's roof colour — drawn, never stored; the picture file and its frames are untouched */
+let ROOF_PIECE = null;
+const roofCanvas = (a, im) => { try { if (!window.RoofTint || !im?.naturalWidth || g.canvas !== cv) return im; const key = window.ArtFrames?.norm ? ArtFrames.norm(a) : a, pal = RoofTint.pieceTint(surroundTown(), key, ROOF_PIECE, im); const c = pal && pal !== 'terra' ? RoofTint.get(im, key, pal) : null; return c || im } catch (e) { return im } };
 function drawArt(a, u, v, width, s = 1, flip = false, t = 0, hp = null, geometry = null) {
- drawArt0(a, u, v, width, s, flip, t, hp, geometry);
+ ROOF_PIECE = geometry || null; try { drawArt0(a, u, v, width, s, flip, t, hp, geometry) } finally { ROOF_PIECE = null }
  if (!DAYLIGHT_ON || !window.ArtLights || !window.DayLight || a.startsWith('code:') || g.canvas !== cv) return;   /* (the piece window draws on its own canvas) */
  const pts = ArtLights.get(a); if (!pts.length) return; const m = artLightMap(a, u, v, width, s, flip, geometry); if (!m) return;
  const hpx = window.AssetSize ? AssetSize.heroPx('place') : 144;
@@ -1889,4 +1893,4 @@ window.TouchControls?.attach({
  act(c) { if (c.option?.run) c.option.run(c); else c.run?.(c) },
  buttons: [{ id: 'bag', icon: 'v2-card-book', title: 'สมุดผนึก', run: () => send('menu', { id: 'bag' }) }, { id: 'menu', icon: 'v2-system-menu', title: 'เมนู', run: () => send('menu', { id: 'settings' }) }, ...(KIND === 'forge' ? [{ id: 'wip', icon: 'forge', title: 'ซ่อน/แสดงการ์ดงาน', run: () => send('wip-toggle') }] : [])]
 });
-</script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-frames.js?v=v98.1348"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.894"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1031"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/villager-draw.js?v=v98.1004"></script><script src="js/village-life.js?v=v98.1335"></script><script src="js/village-lines.js?v=v98.1335"></script><script src="js/village-mind.js?v=v98.1331"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1189"></script><script src="js/editor-tools.js?v=98.99"></script></html>
+</script><script src="js/art-ready.js?v=v98.1351"></script><script src="js/roof-tint.js?v=v98.1351"></script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-frames.js?v=v98.1348"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.894"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1031"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/villager-draw.js?v=v98.1004"></script><script src="js/village-life.js?v=v98.1335"></script><script src="js/village-lines.js?v=v98.1335"></script><script src="js/village-mind.js?v=v98.1331"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1189"></script><script src="js/editor-tools.js?v=98.99"></script></html>
