@@ -9886,7 +9886,17 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - จัดมุมตามจังหวะท่า มองข้ามไหล่ใน `knockback` ด้านข้างใน `wallSlam` มุมสูงใน `spearReach` ระดับพื้นใน `thornBind` และมุมเงยด้านหน้าใน `staffNova`
 - ใช้ภาพ Staff Nova ฉบับแรกที่ผู้สร้างเกมเลือก โดยคงสัดส่วนของตัวละครตามมุมเงย
 
-## v98.1381 — 3 ธันวาคม 2026 · ด่านและดันเจี้ยนผ่านด้วยการเดิน ไม่ใช่ปุ่ม (TODO §48.16a)
+## v98.1381 — 3 ธันวาคม 2026
+
+- ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 12 ใบ เหลือภาพวาดด้วยโค้ด 40 ใบ
+- การ์ดที่เพิ่ม `axeSweep`, `markBurst`, `rapidShot`, `toxicSpread`, `vault`, `wardVeil`, `tideSurge`, `passBaton`, `mirrorCoat`, `pinShot`, `calmMind`, `emberTrail`
+
+## v98.1382 — 3 ธันวาคม 2026
+
+- ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 40 ใบ เหลือภาพวาดด้วยโค้ด 0 ใบ
+- การ์ดที่เพิ่ม `vortex`, `slipCut`, `hitRun`, `rushLine`, `hookSwap`, `throwOver`, `teamStrike`, `followUp`, `markBrand`, `crossSlash`, `vitalStab`, `groundPound`, `staffSpin`, `runeBolt`, `lunge`, `tumbleCut`, `stoneSpike`, `galeLance`, `holyRay`, `chillWave`, `blinkBolt`, `windStep`, `emberDash`, `pierceShot`, `arcShot`, `fireArrow`, `backShot`, `empowerAura`, `shieldAura`, `vigorAura`, `staffCrack`, `weakCurse`, `sealGlyph`, `sunderRune`, `inkPoison`, `tomeSlam`, `glide`, `guardStep`, `breathStep`, `chargeRun`
+
+## v98.1383 — 3 ธันวาคม 2026 · ด่านและดันเจี้ยนผ่านด้วยการเดิน ไม่ใช่ปุ่ม (TODO §48.16a)
 - เหยียบจุดหมายบนแผนที่โลกแล้วเข้าแมพพื้นที่เลย ไม่มีหน้าต่าง "⚔ บุกเข้าไป / ถอยออกมาก่อน" — ถอยได้ด้วยปุ่ม ↩ ในพื้นที่ หรือเดินกลับก่อนถึงรัง
 - ห้องในพื้นที่ (หีบเก่า · ตาน้ำใส · ศิลาจารึก · ห้องสมบัติ) บอกผลเป็นแถบข้อความล่างจอ ไม่ต้องกดปิด · ห้องสมบัติจบพื้นที่เองไม่ต้องกด "กลับออกไป"
 - หีบให้ของประจำพื้นที่ด้วย นอกจากเงิน (ตารางเดียวกับของดรอปจากศึก: สมุนไพร ไม้ แร่ ฯลฯ → ใช้คราฟและขายในระบบการค้าได้)

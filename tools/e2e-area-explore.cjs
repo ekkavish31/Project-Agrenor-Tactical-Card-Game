@@ -1,4 +1,4 @@
-/* v98.1381 · node tools/e2e-area-explore.cjs — TODO §48.16a: the area maps of destinations / ruins / the deep mine are passed by playing, not by windows.
+/* v98.1383 · node tools/e2e-area-explore.cjs — TODO §48.16a: the area maps of destinations / ruins / the deep mine are passed by playing, not by windows.
    Real game → world map → areaExplore: chest / spring / tablet / treasure room are told in a caption (no .wm-modal) · the chest also gives a thing of the land (materials / goods)
    · a lair: walking up stops one cell before it with a warning (the choice = walk in or ↩ out) · ↩ leaves ('left'). */
 'use strict';
