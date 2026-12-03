@@ -1,4 +1,4 @@
-/* v98.1346 · node tools/e2e-fernvale-crossroad.cjs — TODO §48.13: a Fernvale crossroad whose person is a villager waits in the village.
+/* v98.1348 · node tools/e2e-fernvale-crossroad.cjs — TODO §48.13: a Fernvale crossroad whose person is a villager waits in the village.
    Real game: arrive home on the world map → no pop-up, s.village.crHome set → village: ◆ target = that villager → talk → the world map plays the crossroad → back in the village. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
