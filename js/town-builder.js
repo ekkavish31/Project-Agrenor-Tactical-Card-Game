@@ -97,8 +97,9 @@
     const services = [...spec.need].filter(a => ROLE[a]?.kind === 'building').sort((a, b) => (ROLE[b].w * ROLE[b].d) - (ROLE[a].w * ROLE[a].d));
     const free = plots.slice(), take = (vis) => { const c = free.filter(x => !vis || x.visible).sort((a, b) => (area(b) - area(a)) * .55 + (near(a) - near(b)) * .45); return c[0] };
     let hn = 0; const mk = (pl, id, name, anchors, art, width, staff, temp, flip) => { const s = { id, name, actions: [].concat(anchors), u: pl.u, v: pl.v, w: pl.w, d: pl.d, door: pl.door, art, width, face: pl.face }; if (flip) s.f = true; if (staff) s.vendor = { kind: staff }; if (temp) s.temp = true; stations.push(s) };
-    const artFor = (pl, i, role) => { const pic = pickFrom(bld, R(600 + i)); if (pic) return { art: pic.key, width: num(pic.width, 450), temp: false, flip: pl.face === 'E' || pl.face === 'W' };
-      return { art: bldArt(+(pl.w / 2).toFixed(2), +(pl.d / 2).toFixed(2), style, role ? 94 : 70 + Math.round(R(700 + i) * 22), pl.face), width: 480, temp: true, flip: false } };
+    /* v98.1375 · variety (creator 3 Dec 2026): some buildings are the CODE-drawn ones even when ready pictures exist — services lean to pictures, houses mix ~40% code */
+    const artFor = (pl, i, role) => { const pic = pickFrom(bld, R(600 + i)); if (pic && R(650 + i) >= (role ? .22 : .4)) return { art: pic.key, width: num(pic.width, 450), temp: false, flip: pl.face === 'E' || pl.face === 'W' };
+      return { art: bldArt(+(pl.w / 2).toFixed(2), +(pl.d / 2).toFixed(2), style, role ? 94 : 70 + Math.round(R(700 + i) * 22), pl.face), width: 480, temp: !pic, flip: false } };
     services.forEach((a, i) => { const pl = take(true) || take(false); if (!pl) return; free.splice(free.indexOf(pl), 1); const r = artFor(pl, i, true); mk(pl, a.replace('at:', ''), ROLE[a].n, [a], r.art, r.width, ROLE[a].staff, r.temp, r.flip) });
     free.forEach((pl, i) => { if (hn >= spec.houses) { used.splice(used.indexOf(pl), 1); return } const r = artFor(pl, 40 + i, false); mk(pl, 'house' + (++hn), 'บ้านในเมือง ' + hn, [], r.art, r.width, null, r.temp, r.flip) });
     /* ---- small stations (board · people · rest …): by the road, near the heart, never on it ---- */
