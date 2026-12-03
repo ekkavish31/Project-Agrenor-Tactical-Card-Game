@@ -7,7 +7,7 @@ let pass = 0, fail = 0;
 const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('✗ ' + msg) } };
 function mem() { const d = {}; return { getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = String(v) }, _d: d } }
 function seeded(s = 7) { return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } }
-function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน' }); return { M, store, adv: h => { t += h }, at: () => t } }
+function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน', ...(opts.know ? { know: opts.know } : {}) }); return { M, store, adv: h => { t += h }, at: () => t } }
 const SLOT = /\{(name|self|role|dest|foe|biome|who|other|days|gold|job|result|a|b|arole|brole|aline|bline)\}/g;
 const leftover = s => /\{[a-z]+\}/.test(s);
 
@@ -118,7 +118,7 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   const NAMES = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ/;
   const all = [...Object.values(SR.cross).flat(), ...SR.quest, ...SR.mipRan, ...Object.values(SR.ending).flat(), ...Object.values(L.INF_TALK).flat()];
   ok(all.every(t => !NAMES.test(t)), 'village news never uses names the villagers cannot know');
-  const { M: M2 } = world({ seed: 3 });
+  const { M: M2 } = world({ seed: 3, know: () => true });   /* v98.1363 · N3: this test is about the news text, so the story is treated as reached */
   M2.emit('story:cross', { event: 'ใบเรียกพล', destName: 'ด่านเมียร์นูล', kind: 'village', witness: ['marta'] });
   const r = M2.talk('marta', { period: 'day' }); const txt = r?.text || '';
   ok(/ใบเรียกพล|ด่านเมียร์นูล|คนตัวเล็ก|ภูมิใจ|ตอบแทน/.test(txt), 'a villager who saw it talks about the choice: ' + txt.slice(0, 80)) }

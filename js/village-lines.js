@@ -479,6 +479,23 @@
       'scene': { min: 3, lines: ['ข้ากับ{who}คุยกันบ่อยจนเริ่มเดาได้ว่าอีกฝ่ายจะพูดอะไร'] }
     }
   };
-  root.VillageLines = { MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
+  /* v98.1363 · N3 — KNOWLEDGE GATE (docs/NPC-DIALOGUE-LAYERS-TH.md §2). A villager may only say what (a) is confirmed canon and (b) the story has reached.
+     Instead of tagging every line, each TOPIC is a row: `re` = what a line says · `status` = confirmed | awaiting-lore | proposal · `need` = when it may be said
+       { stage: id } MainStory.atLeast · { reveal: key } MainStory.reveal · { flag: key } · { war: n } MainStory.war ≥ n · { inf: n } infection at Fernvale ≥ n
+     `awaiting-lore` / `proposal` rows use the earliest stage that is still safe and stay visible here so a decision of the owner is one edit.
+     The engine (js/village-mind.js gateOk) drops every line that matches a row whose `need` is not met: small talk, news, wants, scenes, ask, bubbles.
+     Adding a new secret to any text = adding one row here. Sources: docs/lore/MAIN-STORY-CANON.md (S0–S3 spoiler levels · A5 infection · reveal keys) · tools/audit-story-progress.cjs RULES. */
+  const GATES = [
+    { id: 'ancient', re: /Glae|Paelas|Aeth|Veshra|Zern|Wyridean|Vaelari|Nul'Duum|กากวิญญาณ/, status: 'confirmed', need: { stage: 'mine' }, src: 'MAIN-STORY-CANON S3' },
+    { id: 'hunger', re: /ก้อนหิว/, status: 'confirmed', need: { stage: 'mine' }, src: 'MAIN-STORY-CANON S3' },
+    { id: 'serrien', re: /เซอร์เรียน|Serrien/, status: 'confirmed', need: { stage: 'release' }, src: 'MAIN-STORY-CANON S2' },
+    { id: 'supply', re: /กลุ่มคุมเสบียง/, status: 'confirmed', need: { reveal: 'supply' }, src: 'MainStory.reveal supply' },
+    { id: 'rangers', re: /ผู้เฝ้าแสง|นักล่าเงา|Elu'Mierwaa|Duum'Lorien/, status: 'confirmed', need: { reveal: 'light' }, src: 'MainStory.reveal light' },
+    { id: 'north', re: /นูเลท|Nuleth/, status: 'confirmed', need: { reveal: 'north' }, src: 'MainStory.reveal north (war ≥ 2)' },
+    { id: 'plate', re: /จานหิน|แผ่นหิน|หินที่มีเส้นแสง/, status: 'awaiting-lore', need: { stage: 'free' }, src: 'GAME-LORE-REVISION-BRIEF (stone-object retcon pending) · never before the prologue ends' },
+    { id: 'draft', re: /ใบเรียกพล|เกณฑ์ทหาร|แนวรบเปิด|ป้ายเรียกพล/, status: 'confirmed', need: { war: 2 }, src: 'MainStory.WAR phase 2' },
+    { id: 'blight', re: /ไข้ทมิฬ|ตาควัน|สัตว์ทมิฬ|ไข้ควัน/, status: 'confirmed', need: { inf: 1 }, src: 'MAIN-STORY-CANON A5 (infection level at Fernvale)' }
+  ];
+  root.VillageLines = { GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
