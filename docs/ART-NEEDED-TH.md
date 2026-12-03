@@ -1,4 +1,4 @@
-# ภาพที่ยังต้องเจนมาใส่ — ตรวจใหม่ 3 ธ.ค. 2026 (v98.1376)
+# ภาพที่ยังต้องเจนมาใส่ — ตรวจใหม่ 3 ธ.ค. 2026 (v98.1381)
 
 ตรวจจากโค้ด/ดิสก์จริงตอนเขียน (`js/town-battle.js` `standIn:true` · `js/code-card-art.js` เทียบ `js/asset-manifest.js` · ไฟล์ใน `assets/`) · ของที่ **เกมเล่นได้อยู่แล้วแต่ใช้ภาพแทน** = ต้องเจนจริง · ของที่ "ขาดในทะเบียน" แต่เกมใช้ภาพกลับด้านแทนได้ = **ไม่ต้องเจน**
 
@@ -24,12 +24,11 @@
 | `gladeStag` | เจ้าป่ากวางงาม (มินิบอส) | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 | `bogMother` | แม่ปลิงบึง (มินิบอส) | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 
-### 2) ภาพการ์ดสนาม · เข้าเกมแล้ว 9/61 · เหลือภาพวาดด้วยโค้ด 52 ใบ (`js/code-card-art.js`)
+### 2) ภาพการ์ดสนาม · เข้าเกมแล้ว 21/61 · เหลือภาพวาดด้วยโค้ด 40 ใบ (`js/code-card-art.js`)
 สเปก: `assets/cards/skills/<id>.webp` · **700×500** พื้นทึบ (ไม่โปร่งใส) · กรอบ/ชื่อ/ข้อความเป็นของ Card Studio อยู่แล้ว วาดเฉพาะช่องภาพ · ตัวอย่างสไตล์: `assets/cards/skills/cleave.webp` · แล้วผมลงทะเบียน `tactic-card-<id>` ใน manifest ให้ (ภาพจริงชนะโค้ดอัตโนมัติ)
 
-`vortex` `tideSurge` `slipCut` `hitRun` `rushLine` `vault` `hookSwap` `throwOver` `teamStrike` `followUp` `markBrand` `markBurst` `toxicSpread` `wardVeil` `mirrorCoat` `calmMind` `passBaton` `emberTrail` `crossSlash` `vitalStab` `axeSweep` `groundPound` `pinShot` `staffSpin` `runeBolt` `lunge` `tumbleCut` `stoneSpike` `galeLance` `holyRay` `chillWave` `blinkBolt` `windStep` `emberDash` `pierceShot` `arcShot` `fireArrow` `backShot` `rapidShot` `empowerAura` `shieldAura` `vigorAura` `staffCrack` `weakCurse` `sealGlyph` `sunderRune` `inkPoison` `tomeSlam` `glide` `guardStep` `breathStep` `chargeRun`
+`vortex` `slipCut` `hitRun` `rushLine` `hookSwap` `throwOver` `teamStrike` `followUp` `markBrand` `crossSlash` `vitalStab` `groundPound` `staffSpin` `runeBolt` `lunge` `tumbleCut` `stoneSpike` `galeLance` `holyRay` `chillWave` `blinkBolt` `windStep` `emberDash` `pierceShot` `arcShot` `fireArrow` `backShot` `empowerAura` `shieldAura` `vigorAura` `staffCrack` `weakCurse` `sealGlyph` `sunderRune` `inkPoison` `tomeSlam` `glide` `guardStep` `breathStep` `chargeRun`
 
-ชุดที่ควรทำก่อน: การ์ดที่ผู้เล่นได้ตั้งแต่ต้น/ได้จากบอส (`pierceDash` `thornBind` `frostPath` `stonePillar` ฯลฯ) · ชุดอาวุธ (`spearReach` `axeSweep` `pinShot` `rapidShot` `staffNova` ฯลฯ)
 
 ## ตัวเลือก/ทีหลัง (เกมเล่นได้แล้ว ไม่บล็อก)
 - **ชุดเดินเต็มของแอช (12 เฟรม/ทิศ):** แอชมียืน + เดินก้าวเดียวครบ 4 ทิศแล้ว (`assets/village-town/npc/ash/`) · ชุดเต็มทำให้เดินเนียนขึ้นเท่านั้น
