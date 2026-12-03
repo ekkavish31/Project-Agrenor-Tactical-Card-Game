@@ -9899,3 +9899,7 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 - ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 40 ใบ เหลือภาพวาดด้วยโค้ด 0 ใบ
 - การ์ดที่เพิ่ม `vortex`, `slipCut`, `hitRun`, `rushLine`, `hookSwap`, `throwOver`, `teamStrike`, `followUp`, `markBrand`, `crossSlash`, `vitalStab`, `groundPound`, `staffSpin`, `runeBolt`, `lunge`, `tumbleCut`, `stoneSpike`, `galeLance`, `holyRay`, `chillWave`, `blinkBolt`, `windStep`, `emberDash`, `pierceShot`, `arcShot`, `fireArrow`, `backShot`, `empowerAura`, `shieldAura`, `vigorAura`, `staffCrack`, `weakCurse`, `sealGlyph`, `sunderRune`, `inkPoison`, `tomeSlam`, `glide`, `guardStep`, `breathStep`, `chargeRun`
+
+## 3 ธ.ค. 2026 — §33 ตรวจซ้ำ (ไม่มีการแก้โค้ดรันไทม์)
+- วัด fps ด้วย Playwright (ซอฟต์แวร์เรนเดอร์ 1280×720): ตลาด ~34 · หมู่บ้าน ~24; ลอง light map ครึ่งความละเอียดของ DayLight แล้ว fps ไม่ขยับ จึงย้อนกลับ
+- ติ๊ก `[x]`: `AssetSize.key` · GitHub API หน้าแรก · เทสต์ที่ไม่ผ่านเดิม · `?v=` ข้ามหน้า; จดผลตรวจ manifest (1,061 รายการไม่มีไฟล์) และขนาด manifest (gzip ~250 KB)
