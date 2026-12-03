@@ -1502,6 +1502,26 @@
     - [~] **TB1e (ผู้สร้างตัดสิน 3 ธ.ค. 2026 · แทน TB1b–d)** เลิกใช้ asset-fit · ใช้ **"เช็ค 3 สี" ในหน้า 🔍 แก้ละเอียด** (✔ กรอบฟ้า=การบัง · ✔ กรอบแดง=บล็อกการเดิน · ✔ สัดส่วนเทียบตัวละคร · เก็บเป็น `chk {b,r,s}` ต่อ "ภาพ" ใน `place-art-frames-v1` ผ่าน `ArtFrames.chkOf`) เป็นตัวตัดสิน · **asset ที่ติ๊กครบ 3 สี = "พร้อมใช้"** (ทั้งของประกอบฉากและอาคาร) · **AI ใช้ได้เฉพาะ asset ในรายการพร้อมใช้** สร้างเมืองอัตโนมัติ (ถนน ลาน ผังเมือง วางตึก) · **ยกเลิกป้าย `fernvale-only`** (TB1) ใช้ได้ทุกเมือง · อาคารที่ใช้ซ้ำข้ามเมือง → เปลี่ยนสีหลังคา/เพิ่มของตกแต่งให้ต่างกัน (เสนอ: ย้อมสีหลังคาตอนวาด ไม่สร้างไฟล์ใหม่ · ทดลอง 1–2 หลังให้ผู้สร้างดูก่อน)
       - [x] (v98.1347) **ผูกชื่อภาพข้ามแมพ:** `ArtFrames.norm` แปลงทุก id ของภาพเดียวกัน (`v:pic:` `v:repoasset:` `img:` `int:` `decor:` `vt:`) เป็นคีย์เดียว · ติ๊กครั้งเดียวมีผลทุกแมพ · เซฟเก่าย้ายคีย์เองครั้งเดียว · ตาราง `docs/ART-ALIASES-TH.md` (`node tools/scan-art-aliases.cjs --write`) · เทสต์ `tools/test-art-aliases.cjs` · ⚠ ข้อยกเว้น: `v:crate` `v:prop:N` `v:flowers:N` เป็นสไปรท์จากแผ่น (ไม่ใช่ไฟล์เดี่ยว) จึงไม่ผูกกับ `int:crate-stack` · ไฟแสงต่อภาพ (`art-lights-v1`) ยังใช้คีย์เดิม
       - [x] ของเดิม AF-001–008 ลบแล้ว (3 ธ.ค.) · AF-009–011 ยกเลิก
+      - [x] (v98.1350) **(1) รายการ asset พร้อมใช้:**  ( อ่านติ๊ก  ครบ 3 สี) · หน้า  (ตัวกรอง · ตัวนับ · แก้บทบาท/ภูมิประเทศ · ⬆ Push) · pictures 388 · ready (all 3 ticks) 37 · partly ticked 0 · by role {"deco":17,"fence":4,"prop":16}
+ ✔ decor:flower-box · deco/any (AI guess)
+ ✔ decor:woodpile · deco/any (AI guess)
+ ✔ decor:cart · deco/any (AI guess)
+ ✔ img:assets/village-town/props/picnic-bench.webp · deco/any (AI guess)
+ ✔ decor:well · deco/any (AI guess)
+ ✔ decor:pond-lilies · deco/any (AI guess)
+ ✔ decor:flower-bed · deco/any (AI guess)
+ ✔ decor:bench · deco/any (AI guess)
+ ✔ decor:lamp-post · deco/any (AI guess)
+ ✔ decor:banner-pole · deco/any (AI guess)
+ ✔ int:plant-large · deco/forest (AI guess)
+ ✔ img:assets/village-town/nature/w1-oak-grove.webp · deco/forest (AI guess)
+ ✔ img:assets/tactics/tree.webp · deco/forest (AI guess)
+ ✔ img:assets/village-town/nature/w1-oak-tree.webp · deco/forest (AI guess)
+ ✔ img:assets/tactics/props/bush.webp · deco/forest (AI guess)
+wrote docs/ART-READY-TH.md docs/art-ready.json →  +  (ตัวสร้างเมืองอ่านไฟล์นี้) · ตอนวัด: ภาพ 388 · **พร้อมใช้ 37** (deco 17 · prop 16 · fence 4 · **อาคาร 0**)
+      - [x] **(2) บทบาท/ภูมิประเทศ:** AI เดาจากกลุ่ม/ชื่อไฟล์ (building · prop · deco · fence × any · temperate · snow · coast · forest · ruins · mine · farm) แสดงสีส้ม = ยังไม่ยืนยัน · ผู้สร้างแก้ในหน้า  เก็บ  (ถูกเพิ่มในรายการ Push แล้ว) · **จุดประตู:** ยังไม่ทำ (ตอนนี้อ่านจาก  ของ station ในแมพ · อาคารที่ยังไม่ผ่าน 3 สีไม่มี)
+      - [x] **(3) ตัวเช็คเดินถึงทุกประตู:** 4 maps checked · all playable — station อยู่ในพื้น · ไม่ทับกัน · ประตูอยู่ในพื้น/ไม่ทับ station/**เดินถึงจากทางออก** (0.5 ช่อง · station บล็อก) · มีกระดานข่าว · 4 แมพผ่านทั้งหมด
+      - [~] **(4) ย้อมสีหลังคา:** ทดลองแล้ว ( · 2 หลัง × 4 สี) — ย้อมเฉพาะกระเบื้องหลังคาด้วยสี (hue) + โซนหลังคาต่อภาพ ผนัง/ประตู/บานเกล็ดไม่เปลี่ยน · **รอผู้สร้างดูว่าใช้ได้ไหม** แล้วค่อยทำจริง (ต้องเก็บ "โซนหลังคา" เป็นข้อมูลต่อภาพ · วาดตอนแสดงผล ไม่สร้างไฟล์ใหม่)
       - [ ] **ต่อไป:** (1) รายการ asset พร้อมใช้ (อ่าน `chk` ครบ 3 สี) + ตัวนับ/หน้ารายการให้ผู้สร้างดู (2) ค่า `role` / จุดประตู / ภูมิประเทศ ให้ AI เดาก่อน ผู้สร้างแก้ (3) ตัวเช็คอัตโนมัติ "เดินถึงทุกประตู" (TB5) (4) ทดลองย้อมสีหลังคา
     - [superseded TB1e] TB1d (ผู้สร้างสั่ง 2 ธ.ค. · **แก้ที่ต้นฉบับ**) ภาพที่ปรับแล้วบันทึกเป็นไฟล์ใหม่ (`docs/asset-fit/baked/`) แทนการเก็บค่าเฉือนให้ตัววาด — ตัววาดในแมพใช้สูตรเดียว · ทะเบียน `docs/asset-fit/registry.json` มี id `AF-###` + สถานะ (`proposed` รอตรวจ · `ready` แก้และตรวจแล้วพร้อมใช้ · `in-game`) · ตอนนี้ **ready 8 ชิ้น (AF-001–008)** · **proposed 3 ชิ้น รอผู้สร้างตรวจ (AF-009 npc-house-4 · AF-010 ปากเหมืองดีปแคร์น · AF-011 โต๊ะปิกนิก)** · ยังไม่เข้าเกม
     - [~] TB1c (ผู้สร้างสั่ง 2 ธ.ค.) **ทำทีละชุดให้ผู้สร้างตรวจ · ชิ้นที่ผ่านเข้าเกมเมื่อผู้สร้างสั่งเท่านั้น** · วิธีทำงานที่ปรับตามผลตรวจทุกชุด `docs/ASSET-FIT-METHOD-TH.md` · ข้อมูลชุด `docs/asset-fit/batchN.json` · วิธีดัดใหม่ "เฉือนแยกสองฝั่ง" (ผู้สร้างอนุมัติ) ยังไม่ได้ใส่ตัววาดในเกม · ชุด 1–2 ผ่านครบ 8 ชิ้น (รอสั่งเข้าเกม) · skill `.claude/skills/asset-fit/`
