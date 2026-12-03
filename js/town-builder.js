@@ -81,7 +81,7 @@
     const sizes = [[2, 1.8], [2.4, 2.1], [2.8, 2.4], [3.2, 2.6], [3.6, 3], [2.6, 3.1]];
     const sizeOf = k => { const b = sizes[Math.floor(R(k) * sizes.length)]; return [b[0] * (.9 + R(k + 1) * .25), b[1] * (.9 + R(k + 2) * .25)] };
     function tryPlot(road, p, side, along, k, shift) {
-      const nu = -p.tv * side, nv = p.tu * side, [bw, bd] = sizeOf(k), toU = -nu, toV = -nv, face = Math.abs(toV) >= Math.abs(toU) ? (toV > 0 ? 'S' : 'N') : (toU > 0 ? 'E' : 'W');
+      const nu = -p.tv * side, nv = p.tu * side, [bw, bd] = sizeOf(k), toU = -nu, toV = -nv, face0 = Math.abs(toV) >= Math.abs(toU) ? (toV > 0 ? 'S' : 'N') : (toU > 0 ? 'E' : 'W'), face = spec.village ? (face0 === 'N' ? 'S' : face0 === 'W' ? 'E' : face0) : face0;   /* village map (Fernvale engine): buildings only face SW (S) or SE (E) — one on the far side of a road turns its back to it */
       const w = face === 'S' || face === 'N' ? bw : bd, d = face === 'S' || face === 'N' ? bd : bw, ext = Math.abs(nu) * w / 2 + Math.abs(nv) * d / 2, off = road.w / 2 + .35 + R(k + 3) * .5 + ext;
       const u = p.u + nu * off + p.tu * (shift || 0), v = p.v + nv * off + p.tv * (shift || 0);
       if (!inside(u, v, w, d) || clash(u, v, w, d, .15) || !offRoad(u, v, w, d, .3)) return null;
@@ -97,8 +97,9 @@
     const services = [...spec.need].filter(a => ROLE[a]?.kind === 'building').sort((a, b) => (ROLE[b].w * ROLE[b].d) - (ROLE[a].w * ROLE[a].d));
     const free = plots.slice(), take = (vis) => { const c = free.filter(x => !vis || x.visible).sort((a, b) => (area(b) - area(a)) * .55 + (near(a) - near(b)) * .45); return c[0] };
     let hn = 0; const mk = (pl, id, name, anchors, art, width, staff, temp, flip) => { const s = { id, name, actions: [].concat(anchors), u: pl.u, v: pl.v, w: pl.w, d: pl.d, door: pl.door, art, width, face: pl.face }; if (flip) s.f = true; if (staff) s.vendor = { kind: staff }; if (temp) s.temp = true; stations.push(s) };
-    const artFor = (pl, i, role) => { const pic = pickFrom(bld, R(600 + i)); if (pic) return { art: pic.key, width: num(pic.width, 450), temp: false, flip: pl.face === 'E' || pl.face === 'W' };
-      return { art: bldArt(+(pl.w / 2).toFixed(2), +(pl.d / 2).toFixed(2), style, role ? 94 : 70 + Math.round(R(700 + i) * 22), pl.face), width: 480, temp: true, flip: false } };
+    /* v98.1375 · variety (creator 3 Dec 2026): some buildings are the CODE-drawn ones even when ready pictures exist — services lean to pictures, houses mix ~40% code */
+    const artFor = (pl, i, role) => { const pic = pickFrom(bld, R(600 + i)); if (pic && R(650 + i) >= (role ? .22 : .4)) return { art: pic.key, width: num(pic.width, 450), temp: false, flip: pl.face === 'E' || pl.face === 'W' };
+      return { art: bldArt(+(pl.w / 2).toFixed(2), +(pl.d / 2).toFixed(2), style, role ? 94 : 70 + Math.round(R(700 + i) * 22), pl.face), width: 480, temp: !pic, flip: false } };
     services.forEach((a, i) => { const pl = take(true) || take(false); if (!pl) return; free.splice(free.indexOf(pl), 1); const r = artFor(pl, i, true); mk(pl, a.replace('at:', ''), ROLE[a].n, [a], r.art, r.width, ROLE[a].staff, r.temp, r.flip) });
     free.forEach((pl, i) => { if (hn >= spec.houses) { used.splice(used.indexOf(pl), 1); return } const r = artFor(pl, 40 + i, false); mk(pl, 'house' + (++hn), 'บ้านในเมือง ' + hn, [], r.art, r.width, null, r.temp, r.flip) });
     /* ---- small stations (board · people · rest …): by the road, near the heart, never on it ---- */

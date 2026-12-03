@@ -14,7 +14,7 @@
   const life = () => { try { return root.VillageLife || root.parent?.VillageLife } catch (e) { return null } };
   const objs = new Map();               // spot key → [{key,kind,u,v,i,...}]
   let chaseTo = null, T = null, lastPoll = 0, lastT = 0, chaseAt = 0, pending = null, floats = [], down = null;
-  const ICON = { goat: '🐐', plank: '🪵', plot: '🌿', ripe: '🎃', stall: '🛠️', pumpkin: '🎃' };
+  const ICON = { stranger: '🧑', goat: '🐐', plank: '🪵', plot: '🌿', ripe: '🎃', stall: '🛠️', pumpkin: '🎃' };
 
   /* ---------- helpers ---------- */
   const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 };
@@ -237,6 +237,18 @@
     board(-3, -3, 56, 11, -.10, '#c8955a', '#a06a36'); board(4, -12, 54, 11, .06, '#d6a468', '#b07a40'); board(-2, -21, 50, 11, -.04, '#c08a50', '#9a6430');
     gx.restore();
   }
+  /* v98.1374 · TODO §48.13 · a crossroad visitor who is not a villager (soldier of the supply corps, travelling merchant …) waits in Fernvale as a code-drawn cloaked traveller (no asset yet) */
+  function strangerDraw(gx, o, t) {
+    gx.save(); gx.translate(0, 6); gx.lineJoin = 'round'; gx.lineWidth = 2.2; gx.strokeStyle = '#3b2412';
+    const sway = Math.sin(t * .002 + o.phase) * 1.5;
+    gx.fillStyle = '#6b4a2e'; gx.beginPath(); gx.moveTo(-15, 0); gx.quadraticCurveTo(-17, -26, -9 + sway * .3, -40); gx.lineTo(9 + sway * .3, -40); gx.quadraticCurveTo(17, -26, 15, 0); gx.closePath(); gx.fill(); gx.stroke();   /* cloak */
+    gx.fillStyle = '#8a6a3e'; gx.fillRect(-14, -20, 28, 4); gx.strokeRect(-14, -20, 28, 4);   /* belt */
+    gx.fillStyle = '#f0c9a0'; gx.beginPath(); gx.arc(sway * .4, -48, 9, 0, 7); gx.fill(); gx.stroke();   /* face */
+    gx.fillStyle = '#4e3220'; gx.beginPath(); gx.arc(sway * .4, -50, 12, Math.PI * 1.05, Math.PI * 1.95); gx.lineTo(sway * .4 + 9, -42); gx.lineTo(sway * .4 - 9, -42); gx.closePath(); gx.fill(); gx.stroke();   /* hood */
+    gx.fillStyle = '#3b2412'; for (const x of [-3, 3]) { gx.beginPath(); gx.arc(sway * .4 + x, -47, 1.2, 0, 7); gx.fill() }
+    gx.strokeStyle = '#7a5a34'; gx.lineWidth = 3; gx.beginPath(); gx.moveTo(17, 2); gx.lineTo(19, -52); gx.stroke();   /* walking staff */
+    gx.restore();
+  }
   function pumpAura(gx, p, t) {
     const d = contestDays(), R = 62 + d * 9, pulse = .78 + Math.sin(t * .004) * .22;
     gx.save(); gx.globalCompositeOperation = 'lighter';
@@ -256,13 +268,15 @@
     if (o.kind === 'goat' && !o.mystery && goatLoading(o, t)) return;   /* v98.1074 · picture still loading: nothing yet (no bare shadow) */
     const p = project(o.u, o.v), hop = o.flee ? (o.mode === 'run' ? Math.abs(Math.sin(t * .026 + o.phase)) * 15 : o.mode === 'idle' ? Math.abs(Math.sin(t * .004 + o.phase)) * 2 : 0) : Math.sin(t * .003 + o.phase) * 2;
     gx.save();
-    gx.fillStyle = 'rgba(20,30,20,.35)'; gx.beginPath(); gx.ellipse(p.x, p.y, 16, 7, 0, 0, 7); gx.fill();
+    /* v98.1368 · the shadow sits UNDER the feet and follows the hop (smaller / lighter in the air). Before, the goat picture was lifted a further 6 px (an emoji baseline) while its shadow stayed on the ground, so the goat looked to hover above its shadow (creator 3 Dec) */
+    const air = Math.max(0, hop), sh = 1 - Math.min(.35, air / 45);
+    gx.fillStyle = 'rgba(20,30,20,' + (.35 * (1 - Math.min(.5, air / 30))).toFixed(3) + ')'; gx.beginPath(); gx.ellipse(p.x, p.y, 16 * sh, 7 * sh, 0, 0, 7); gx.fill();
     const pump = o.kind === 'plot' || o.kind === 'ripe' || o.kind === 'pumpkin';
     if (pump && o.kind === 'plot') pumpAura(gx, p, t);   /* v98.598 · the contest pumpkin: big, with a golden aura */
     if (!o.flee || pending === o) { gx.strokeStyle = 'rgba(255,214,90,' + (.45 + Math.sin(t * .006) * .3) + ')'; gx.lineWidth = 2.5; gx.beginPath(); gx.ellipse(p.x, p.y, 24, 11, 0, 0, 7); gx.stroke() }
     gx.font = '34px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; gx.textAlign = 'center';
-    gx.translate(p.x, p.y - 6 - hop); { const right = o.flee && o.dir && o.dir.du - o.dir.dv > 0; if (o.kind !== 'goat' && right) gx.scale(-1, 1) }
-    if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
+    gx.translate(p.x, p.y - (o.kind === 'goat' ? 0 : 6) - hop); { const right = o.flee && o.dir && o.dir.du - o.dir.dv > 0; if (o.kind !== 'goat' && right) gx.scale(-1, 1) }
+    if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else if (o.kind === 'stranger') strangerDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
     if (o.flee && o.mode === 'rest') { gx.save(); gx.font = `700 ${12}px AgThai,system-ui`; gx.fillStyle = '#e8f4ff'; gx.textAlign = 'center'; gx.fillText('หอบ…', p.x, p.y - 46); gx.restore() }
   }
   /* v97.14 · the goat is drawn (solid colours with a dark outline) instead of the pale 🐐 emoji that washed out on the light cobbles:

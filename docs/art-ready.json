@@ -1,16 +1,31 @@
 {
  "updated": "2026-12-03",
  "counts": {
-  "all": 388,
-  "ready": 37,
+  "all": 389,
+  "ready": 46,
   "partial": 0,
   "byRole": {
+   "building": 9,
    "deco": 17,
    "fence": 4,
    "prop": 16
   }
  },
  "ready": [
+  {
+   "key": "img:assets/village-town/buildings/house-02.webp",
+   "src": "assets/village-town/buildings/house-02.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/village-town/buildings/house-hero.webp",
+   "src": "assets/village-town/buildings/house-hero.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
   {
    "key": "decor:flower-box",
    "src": "assets/village-town/decor/flower-box.webp",
@@ -267,6 +282,55 @@
    "key": "int:trunk",
    "src": "assets/interior/trunk.webp",
    "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "vt:market.png",
+   "src": "assets/village-town/market.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/objects/house-01.webp",
+   "src": "assets/objects/house-01.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "vt:shop.png",
+   "src": "assets/village-town/shop.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "vt:inn.png",
+   "src": "assets/village-town/inn.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "vt:temple.png",
+   "src": "assets/village-town/temple.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "vt:healer.png",
+   "src": "assets/village-town/healer.webp",
+   "role": "building",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/objects/adventurer-guild.webp",
+   "src": "assets/objects/adventurer-guild.webp",
+   "role": "building",
    "biome": "any",
    "by": "ai"
   }
