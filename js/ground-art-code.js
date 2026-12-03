@@ -93,8 +93,18 @@
     pts.forEach(([px, py], i) => { const [a, b] = dirs[i]; for (const [wd, al] of [[Math.max(5, w * .07), .14], [Math.max(3, w * .04), .3], [Math.max(1.4, w * .016), 1]]) { g.strokeStyle = `rgba(255,236,160,${al * (.7 + .3 * e)})`; g.lineWidth = wd; g.beginPath(); g.moveTo(px + a[0] * L * .7, py + a[1] * L * .35); g.lineTo(px, py); g.lineTo(px + b[0] * L * .7, py + b[1] * L * .35); g.stroke() } });
     g.restore();
   }
+  /* v98.1401 · same glowing corner marks, but laid on the 4 real corners of a SLOPED cell: q = [{x,y}×4] in the order top, right, bottom, left (u,v · u+1,v · u+1,v+1 · u,v+1) */
+  function cornersQuad(g, q, t = 0) {
+    const e = .5 + .5 * Math.sin(t * .006), cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4, w = Math.hypot(q[1].x - q[3].x, q[1].y - q[3].y);
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
+    q.forEach((p, i) => { const px = p.x + (p.x - cx) * .02 * e, py = p.y + (p.y - cy) * .02 * e, n = [q[(i + 1) % 4], q[(i + 3) % 4]];
+      for (const [wd, al] of [[Math.max(5, w * .07), .14], [Math.max(3, w * .04), .3], [Math.max(1.4, w * .016), 1]]) { g.strokeStyle = `rgba(255,236,160,${al * (.7 + .3 * e)})`; g.lineWidth = wd; g.beginPath();
+        const a = n[0], b = n[1], la = Math.hypot(a.x - px, a.y - py) || 1, lb = Math.hypot(b.x - px, b.y - py) || 1, L = w * .15;
+        g.moveTo(px + (a.x - px) / la * L, py + (a.y - py) / la * L); g.lineTo(px, py); g.lineTo(px + (b.x - px) / lb * L, py + (b.y - py) / lb * L); g.stroke() } });
+    g.restore();
+  }
   /* ONE switch for everything that draws these (battle, BG editor): ?gart=pic or localStorage project-a-gart = pic → the old picture sets */
   const enabled = () => { try { if (new URLSearchParams(root.location?.search || '').get('gart') === 'pic') return false; return root.localStorage.getItem('project-a-gart') !== 'pic' } catch (e) { return true } };
   const ringStyle = () => { try { return +root.localStorage.getItem('project-a-gart-ring') || 1 } catch (e) { return 1 } };
-  root.GroundArtCode = { crystal, ring, frame, corners, enabled, ringStyle, COL: Object.keys(COL) };
+  root.GroundArtCode = { crystal, ring, frame, corners, cornersQuad, enabled, ringStyle, COL: Object.keys(COL) };
 })(typeof window !== 'undefined' ? window : globalThis);
