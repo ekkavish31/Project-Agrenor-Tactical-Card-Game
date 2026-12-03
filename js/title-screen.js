@@ -308,14 +308,14 @@ function storyEnd(){if(prologueDone)return;prologueDone=true;TS?.stop();TS=null;
  f.querySelectorAll('.ts-edit').forEach(b=>b.addEventListener('click',()=>{const i=b.previousElementSibling;i.focus();i.select()}));   /* v98.335 · the pencil: this name can be changed */
  for(const i of Object.values(inputs)){i.addEventListener('focus',()=>i.select());i.addEventListener('input',refresh)}   /* the name fields live outside the picker: typing a name never changes who you play */
 f.onsubmit=async e=>{e.preventDefault();refresh();if(go.disabled||!look)return;const nm=(v,d)=>v.trim().slice(0,16)||d,nameM=nm(inputs.male.value,'Arz'),nameF=nm(inputs.female.value,'Liz'),n=look==='male'?nameM:nameF,sib=look==='male'?nameF:nameM;if(game()?.village){const v=game().village;v.heroName=n;v.siblingName=sib;v.heroNames={male:nameM,female:nameF};doSave()}root.HeroIdentity?.syncHeroName?.();try{root.HeroVariant?.set?.(look);root.HeroVariant?.apply?.(look);root.dispatchEvent(new CustomEvent('hero-look-changed',{detail:look}));const tf=document.querySelector('#villageTownLayer iframe');tf?.contentWindow?.HeroVariant?.set?.(look);tf?.contentWindow?.HeroVariant?.apply?.(look)}catch{}
-  f.hidden=true;showPage({...BRIDGE,text:BRIDGE.text.replace('{hero}',n).replace('{sib}',sib)});st.onclick=null;st.onkeydown=null;await wait(reduced?600:4200);enter(true)}}
+  f.hidden=true;/* v98.1368 · no 'bridge' card any more (creator 3 Dec: after the name form → loading screen → straight into the mother scene; the scene's own first line already says 'เช้าวันแรกก่อนงานเทศกาล') */st.onclick=null;st.onkeydown=null;enter(true)}}
 
 /* ---------- v95.02 · New Game: load everything first, then play the prologue (no stutter while the game page and the town frame are still loading) ---------- */
 const fonts=()=>[()=>loadFont('VillageThai','assets/village-town/noto-sans-thai-thai-400-normal.woff2'),()=>document.fonts?.ready];
 const pageLoaded=()=>document.readyState==='complete'?Promise.resolve():Promise.race([new Promise(r=>root.addEventListener('load',r,{once:true})),wait(15000)]);
 const settle=()=>new Promise(r=>{let n=0;const f=()=>++n>=12?r():requestAnimationFrame(f);requestAnimationFrame(f)});   // a few quiet frames after the heavy work
 /* v98.1359 · BACKGROUND LOAD behind the prologue cutscene */
-const prologueArt=()=>uniq([...PROLOGUE.map(p=>p.bg),BRIDGE.bg,'assets/ui/va-frame.webp','assets/ui/va-ribbon.webp','assets/ui/battle-btn.webp','assets/ui/battle-btn-hot.webp','assets/ui/mip-sheet.webp','assets/ui/mip-rest-sheet.webp','assets/ui/mip-sit-sheet.webp'].filter(Boolean));
+const prologueArt=()=>uniq([...PROLOGUE.map(p=>p.bg),'assets/ui/va-frame.webp','assets/ui/va-ribbon.webp','assets/ui/battle-btn.webp','assets/ui/battle-btn-hot.webp','assets/ui/mip-sheet.webp','assets/ui/mip-rest-sheet.webp','assets/ui/mip-sit-sheet.webp'].filter(Boolean));
 let bgl=null;   // {frac, label, done, promise}
 function startBgLoad(){if(bgl)return bgl;const S={frac:0,label:'',done:false},G=[{label:'หมู่บ้าน',w:.4,items:villageSet()},{label:'ตัวละครและบทสนทนา',w:.2,items:portraitSet()},{label:'สร้างฉากหมู่บ้าน',w:.15,items:[Promise.race([whenTownDrawn(),wait(16000)])]},{label:'เตรียมเกม',w:.05,items:[()=>pageLoaded().then(settle)]}];
  for(const g of G){g.n=g.items.length;g.d=0}let hudDone=false;const queue=G.flatMap(g=>g.items.map(it=>({it,g})));
@@ -336,6 +336,8 @@ function endBgWidget(){if(!bgW||bgW.gone)return;bgW.gone=true;clearInterval(bgW.
  el.append(fx);
  if(!tr||reduced){setTimeout(()=>{el.remove();bgW=null},1400);return}
  setTimeout(()=>{tr.classList.remove('mip-still');flip.style.transform='none';go.style.transform='translateX(0)';void go.offsetWidth;go.style.transition='transform .85s cubic-bezier(.45,0,.85,.5)';go.style.transform='translateX(calc(-1 * (var(--bgl-s) + 70px)))';setTimeout(()=>{el.remove();bgW=null},1000)},950)}
+/* v98.1366 · the widget leaves AT ONCE (the loading screen takes over the wait). enter() called this but it was never defined → ReferenceError when the cutscene was skipped before the background load finished: enter() died with busyTitle already true and the game froze on the bridge card with the hourglass at ~72 % */
+function endBgWidgetNow(){if(!bgW)return;bgW.gone=true;clearInterval(bgW.iv);try{bgW.el.remove()}catch{}bgW=null}
 let storyReady=false,preparing=false;
 async function prepareStory(){if(preparing)return;preparing=true;title.classList.add('ts-quick','ts-story-pre');try{root.GameBGM?.refresh?.()}catch{}   /* v98.213 · switch the music NOW (the 100 ms timer can be starved while the village frame loads) */   /* v98.201 · the menu stays hidden behind the loading screen (it flashed up before the first picture) */
  /* v98.1359 · the prologue loading screen loads ONLY what the prologue cutscene itself needs (font · pictures · music · name form); everything for the game after it (village · portraits · village scene · every interface picture) loads quietly behind the cutscene — Mip + hourglass, bottom left */
@@ -349,7 +351,8 @@ async function prepareStory(){if(preparing)return;preparing=true;title.classList
 function hudReady(){const U=root.UIPreload;if(!U)return Promise.resolve();const town=()=>{try{return root.VillageTown?.frame?.contentWindow?.UIPreload||document.querySelector('iframe[src*="village-town"]')?.contentWindow?.UIPreload}catch(e){return null}};
  return Promise.all([U.loadAll(),U.ready(),new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{const W=town();if((W&&W.done)||(!W&&Date.now()-t0>20000)||Date.now()-t0>60000){clearInterval(iv);res()}},150)})])}
 /* ---------- into the game ---------- */
-async function enter(isNew){if(busyTitle)return;busyTitle=true;try{localStorage.setItem(STARTED,'1')}catch{}
+async function enter(isNew){if(busyTitle)return;busyTitle=true;try{await enter0(isNew)}catch(e){busyTitle=false;try{console.error('[title] enter failed',e)}catch{}throw e}}   /* v98.1366 · a failure inside no longer leaves busyTitle stuck (the title could never be re-entered) */
+async function enter0(isNew){try{localStorage.setItem(STARTED,'1')}catch{}
  if(!isNew&&title)title.style.visibility='hidden';   /* v98.352 · the menu must not show again while the loading screen fades out */
  if(isNew&&bgl&&!bgl.done){if(bgW)endBgWidgetNow();await run('กำลังเตรียมเกม',[{label:'โหลดส่วนที่เหลือ',items:[bgl.promise]}],{bg:'assets/home.webp',minMs:0,lore0:true,progress:()=>bgl.frac,label:()=>bgl.label||'เตรียมเกม',noSkip:true})}   /* v98.1359 · the cutscene is over (or skipped) before the background load finished: the loading screen covers the wait, then the mother scene */
  else if(!(isNew&&storyReady))   /* v98.1060 · New Game: everything was already loaded by the prologue loading screen, so no second loading screen after the name form */
