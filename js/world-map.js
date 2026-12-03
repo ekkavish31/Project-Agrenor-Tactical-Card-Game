@@ -745,7 +745,7 @@
     /* ขั้น 2 · ดันเจี้ยนเหมืองชั้นล่าง + บอสก้อนหิว (ถอยออกมาแล้วกลับลงใหม่ได้) */
     if (!M.flag(g, 'finaleWon')) {
       await pageSeq('⚑ ลงชั้นล่าง', E.DUNGEON.intro);
-      const D = E.DUNGEON;   /* v98.1381 · §48.16a: no "go down / not yet" window after the intro — ↩ in the area climbs back out (progress in the deep level is not kept; the collar choice is) */
+      const D = E.DUNGEON;   /* v98.1383 · §48.16a: no "go down / not yet" window after the intro — ↩ in the area climbs back out (progress in the deep level is not kept; the collar choice is) */
       toast('⛏ ' + D.title + ' · ↩ ออกจากพื้นที่ = ถอยกลับขึ้นมาได้');
       const r = await areaExplore({ title: D.title, sub: D.sub, biome: D.biome, seed: world.seed ^ 0x7a1e, dang: .95, foes: D.foes, roster: D.roster, kinds: D.kinds, boss: D.boss, loreText: D.loreText, lairText: D.lairText });
       if (r !== 'win') { toast(r === 'left' ? 'ถอยออกจากเหมือง — กลับลงใหม่ได้ที่ปุ่ม ⚑' : 'ยังไม่ชนะก้อนหิว — พักแล้วกลับมาใหม่ได้'); hudSync(); return }
@@ -1165,7 +1165,7 @@
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
       document.body.append(box); busy = true;
       const cvA = box.querySelector('canvas'), gA = cvA.getContext('2d'), st = box.querySelector('.st');
-      /* v98.1381 · TODO §48.16a: what a room gives is told in a caption at the bottom of the area (no window to click away) · sayT keeps the newest one */
+      /* v98.1383 · TODO §48.16a: what a room gives is told in a caption at the bottom of the area (no window to click away) · sayT keeps the newest one */
       const sayEl = box.querySelector('.say'); let sayT = 0, warned = false;
       const say = (html, ms = 3200) => { sayEl.innerHTML = html; sayEl.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), ms) };
       let sc = 1, ox = 0, oy = 0;
@@ -1432,7 +1432,7 @@
     document.body.append(d); await wait(1150);
   }
   async function bossFight(d) {
-    /* v98.1381 · TODO §48.16a: no "attack / retreat" window — stepping on the place walks you into its area; ↩ in the area (or turning back before the lair) is the retreat */
+    /* v98.1383 · TODO §48.16a: no "attack / retreat" window — stepping on the place walks you into its area; ↩ in the area (or turning back before the lair) is the retreat */
     toast('☠ ' + d.name + ' · ' + (BOSS_NAME[d.boss] || d.boss) + ' อยู่ลึกเข้าไป');
     /* v95.26: the destination is an area map — walk in past its guards to the lair */
     const r = await areaExplore({ title: d.name, sub: 'ลึกเข้าไปคือที่อยู่ของ ' + (BOSS_NAME[d.boss] || d.boss), biome: d.biome, seed: world.seed ^ 0x5eed ^ (d.c * 131 + d.r), dang: Math.max(.5, G.danger(world, d)), foes: G.FOES[d.biome] || G.FOES.grass, boss: { foe: d.boss, name: BOSS_NAME[d.boss] || d.boss } });
@@ -1440,7 +1440,7 @@
     S.done[d.id] = true; S.gold += d.reward; ev('boss:win', { dest: d.id, destName: d.name, biome: d.biome }); revealArea(d.c, d.r, 2); log('พิชิต ' + d.name + '! +' + d.reward + ' 💰'); save(); hudSync();
     /* v95.10 · F3: a boss leaves a card the hero does not own yet (js/card-sources.js in the game page) */
     try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(BOSS_NAME[d.boss] || d.boss) } catch (e) { }
-    toast('🏆 พิชิต ' + d.name + ' · +' + d.reward + ' 💰 · ข่าวลือกลายเป็นตำนาน');   /* v98.1381 · §48.16a: the fight's own victory screen already showed the rewards — no second window; the player walks on or home (🏠) themselves */
+    toast('🏆 พิชิต ' + d.name + ' · +' + d.reward + ' 💰 · ข่าวลือกลายเป็นตำนาน');   /* v98.1383 · §48.16a: the fight's own victory screen already showed the rewards — no second window; the player walks on or home (🏠) themselves */
   }
 
   /* ---------- start ---------- */
