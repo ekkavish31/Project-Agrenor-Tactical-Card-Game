@@ -27,7 +27,7 @@
     const g = json(FORGE); if (!hasProgress(g)) return null;
     const run = reg().active || 0; let list = tmList(); const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     if (extra.step && !extra.old) { for (const e of list.filter(x => x.run === run && !x.old && x.step === extra.step)) { ls.del(TM_PRE + e.id) } list = list.filter(x => !(x.run === run && !x.old && x.step === extra.step)) }   /* the same step again: keep only the latest */
-    const entry = { id, run, t: Date.now(), text: summary(g), ...extra };
+    const entry = { id, run, t: Date.now(), text: summary(g), thumb: thumbNow(true), ...extra };
     let ok = ls.set(TM_PRE + id, JSON.stringify({ data: copyOut(MANUAL_KEYS) })), guard = 0;
     while (!ok && list.length && guard++ < 6) { const o = list.shift(); ls.del(TM_PRE + o.id); ok = ls.set(TM_PRE + id, JSON.stringify({ data: copyOut(MANUAL_KEYS) })) }   /* browser storage full: drop the oldest and retry */
     if (!ok) return null;
@@ -36,6 +36,29 @@
     tmPut(list); return entry;
   }
 
+  /* ---------- v98.1332 · THUMBNAIL of where the hero is: the visible game canvases (the village / place / world frames, nested frames included) are drawn, in page order,
+     into a 320×180 JPEG (≈10–15 KB) kept with the save. A blank picture (loading screen, black cut) is thrown away and the last good one is kept. ---------- */
+  let lastThumb = '', lastShot = 0, closing = false;
+  function shot() {
+    try {
+      const W = 320, H = 180, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#10161c'; g.fillRect(0, 0, W, H); const vw = Math.max(1, innerWidth), vh = Math.max(1, innerHeight); let n = 0;
+      const walk = (win, ox, oy, depth) => {
+        const d = win.document; for (const el of d.querySelectorAll('canvas,iframe')) {
+          const r = el.getBoundingClientRect(), cs = win.getComputedStyle(el); if (r.width < 8 || r.height < 8 || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+          if (el.tagName === 'IFRAME') { if (depth < 3) try { walk(el.contentWindow, ox + r.left, oy + r.top, depth + 1) } catch (e) { } continue }
+          if (r.width * r.height < vw * vh * .2) continue;
+          try { g.drawImage(el, (ox + r.left) * W / vw, (oy + r.top) * H / vh, r.width * W / vw, r.height * H / vh); if (depth > 0) n++ } catch (e) { }   /* only a canvas inside a game frame counts: the title screen / menus alone are not a place */
+        }
+      };
+      walk(window, 0, 0, 0); if (!n) return '';
+      const px = g.getImageData(0, 0, W, H).data; let sum = 0, cnt = 0; for (let i = 0; i < px.length; i += 160) { sum += px[i] + px[i + 1] + px[i + 2]; cnt++ } if (sum / cnt / 3 < 14) return '';   /* black / loading */
+      return c.toDataURL('image/jpeg', .6);
+    } catch (e) { return '' }
+  }
+  const onTitle = () => !!document.getElementById('titleScreen') || !!document.getElementById('gameLoader') || document.documentElement.classList.contains('title-boot');   /* title / loading screen on top: the game frames underneath are not drawn yet */
+  const thumbNow = force => { if (document.hidden || closing || onTitle()) return lastThumb;   /* the page is going away: its canvases are already cleared — keep the last good picture */
+    const now = Date.now(); if (force || now - lastShot > 45000 || !lastThumb) { const t = shot(); if (t) { lastThumb = t; lastShot = now } } return lastThumb };
   function summary(g) { if (!g) return 'ว่าง'; const v = g.village || {}, h = Math.floor((g.minutes || 480) / 60), m = (g.minutes || 480) % 60; return `${v.heroName || 'นักผจญภัย'} · Lv.${v.character?.level || 1} · วันที่ ${g.day || 1} · ${h}:${String(m).padStart(2, '0')}` }
   const hasProgress = g => !!g && !!(ls.get('project-a-started-v1') || g.village?.heroName || g.day > 1 || g.inventory?.length || g.wins);
   function reg() { const r = json(REG); return r && typeof r === 'object' && r.runs ? r : { v: 1, active: 0, runs: {} } }
@@ -62,14 +85,14 @@
       if (o?.data) {
         if (p.kind === 'manual') { copyIn(o.data, MANUAL_KEYS); ls.del(RESUME); try { sessionStorage.setItem(HOME, '1') } catch (e) { } }
         else copyIn(o.data, AUTO_KEYS);
-        r.active = p.n; if (!r.runs[p.n]) r.runs[p.n] = { created: Date.now() }; changed = true;
+        r.active = p.n; if (!r.runs[p.n]) r.runs[p.n] = { created: Date.now() }; changed = true; try { sessionStorage.setItem('projectA.autoEnter', '1') } catch (e) { }   /* v98.1332 · pressing Load / a rewind goes straight into the game */
         try { sessionStorage.removeItem('project-a-newgame') } catch (e) { }
       }
     }
     /* v98.1080 · TIME MACHINE: a pending rewind (set by RunSlots.tm.rewind) copies that checkpoint over the working keys and starts at home, like loading a manual save */
     let q = null; try { q = sessionStorage.getItem(TM_PENDING); sessionStorage.removeItem(TM_PENDING) } catch (e) { }
     if (q) { const e = tmList().find(x => x.id === q), o = e && json(TM_PRE + q);
-      if (o?.data) { copyIn(o.data, MANUAL_KEYS); ls.del(RESUME); try { sessionStorage.setItem(HOME, '1'); sessionStorage.removeItem('project-a-newgame') } catch (er) { } if (e.run) { r.active = e.run; if (!r.runs[e.run]) r.runs[e.run] = { created: Date.now() }; changed = true } } }
+      if (o?.data) { copyIn(o.data, MANUAL_KEYS); ls.del(RESUME); try { sessionStorage.setItem(HOME, '1'); sessionStorage.removeItem('project-a-newgame') } catch (er) { } if (e.run) { r.active = e.run; if (!r.runs[e.run]) r.runs[e.run] = { created: Date.now() }; changed = true } try { sessionStorage.setItem('projectA.autoEnter', '1') } catch (er) { } } }
     if (changed) putReg(r);
   }
 
@@ -81,7 +104,8 @@
     const data = copyOut(AUTO_KEYS), sig = AUTO_KEYS.map(k => (data[k] || '').length + ':' + (data[k] || '').slice(-40)).join('|');
     if (!force && sig === last) return true; last = sig;
     const now = Date.now(); r.runs[r.active] = { ...(r.runs[r.active] || { created: now }), at: now, text: summary(g) };
-    const ok = ls.set(runKey(r.active), JSON.stringify({ at: now, text: summary(g), data }));
+    const thumb = thumbNow(force) || json(runKey(r.active))?.thumb || '';   /* never lose the last good picture (the title screen cannot take a new one) */
+    const ok = ls.set(runKey(r.active), JSON.stringify({ at: now, text: summary(g), thumb, data }));
     if (ok) putReg(r); return ok;
   }
   /* ---------- manual saves of the active run ---------- */
@@ -91,11 +115,11 @@
     active: () => reg().active || 0,
     /* the five runs for the title screen: { n, empty, text, at, active, manual:[{i,empty,text,at}×3] } */
     list() { const r = reg(); return Array.from({ length: N }, (_, k) => { const n = k + 1, d = r.runs[n], o = json(runKey(n)); const empty = !o?.data;
-      return { n, empty, active: r.active === n, text: empty ? 'ว่าง' : (o.text || d?.text || ''), at: empty ? 0 : (o.at || d?.at || 0),
-        manual: Array.from({ length: MANUAL }, (_, j) => { const m = json(manKey(n, j + 1)); return { i: j + 1, empty: !m?.data, text: m?.data ? m.text : 'ว่าง', at: m?.at || 0 } }) } }) },
+      return { n, empty, active: r.active === n, text: empty ? 'ว่าง' : (o.text || d?.text || ''), at: empty ? 0 : (o.at || d?.at || 0), thumb: empty ? '' : (o.thumb || ''),
+        manual: Array.from({ length: MANUAL }, (_, j) => { const m = json(manKey(n, j + 1)); return { i: j + 1, empty: !m?.data, text: m?.data ? m.text : 'ว่าง', at: m?.at || 0, thumb: m?.thumb || '' } }) } }) },
     anyRun: () => api.list().some(x => !x.empty),
     /* New Game in slot n: the current run is kept, slot n is emptied (its manual saves too) and becomes the active run. The caller then clears the working keys. */
-    beginNew(n) { mirror(true); const r = reg(); ls.del(runKey(n)); for (let i = 1; i <= MANUAL; i++) ls.del(manKey(n, i)); r.active = n; r.runs[n] = { created: Date.now(), at: Date.now(), text: 'เกมใหม่' }; putReg(r); last = ''; return true },
+    beginNew(n) { mirror(true); const r = reg(); ls.del(runKey(n)); for (let i = 1; i <= MANUAL; i++) ls.del(manKey(n, i)); r.active = n; r.runs[n] = { created: Date.now(), at: Date.now(), text: 'เกมใหม่' }; putReg(r); last = ''; lastThumb = ''; lastShot = 0; return true },
     /* load run n (auto save) / one of its manual saves: remember the choice and reload — boot() above applies it before the game reads anything */
     load(n, kind = 'auto', i = 0) { const o = kind === 'manual' ? json(manKey(n, i)) : json(runKey(n)); if (!o?.data) return false; mirror(true);
       try { sessionStorage.setItem(PENDING, JSON.stringify({ n, kind, i })) } catch (e) { return false } try { top.location.reload() } catch (e) { location.reload() } return true },
@@ -103,7 +127,7 @@
     manual: {
       info: i => { const n = reg().active; return n ? json(manKey(n, i)) : null },
       save(i) { let n = reg().active; if (!n) { const free = api.list().find(x => x.empty); n = free ? free.n : 1; const r = reg(); r.active = n; r.runs[n] = { created: Date.now() }; putReg(r) }
-        hostSave(); const g = json(FORGE); if (!g) return false; const now = Date.now(); const ok = ls.set(manKey(n, i), JSON.stringify({ at: now, text: summary(g), data: copyOut(MANUAL_KEYS) })); mirror(true); return ok },
+        hostSave(); const g = json(FORGE); if (!g) return false; const now = Date.now(); const ok = ls.set(manKey(n, i), JSON.stringify({ at: now, text: summary(g), thumb: thumbNow(true), data: copyOut(MANUAL_KEYS) })); mirror(true); return ok },
       load(i) { const n = reg().active; return n ? api.load(n, 'manual', i) : false }
     },
     summary
@@ -120,12 +144,13 @@
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     /* v98.1088 · pick a slot (it turns into a paper card, dark ink) and then press the Start button: nothing happens on the slot click itself */
     const css = 'display:block;width:100%;text-align:left;margin:5px 0;cursor:pointer';
+    const th = t => t ? `<img class="rs-th" src="${t}" alt="">` : '<span class="rs-th rs-th0">🏞</span>';   /* v98.1332 · where the hero was when the save was made */
     const rows = api.list().map(r => {
       if (mode === 'new') return `<button class="rs-slot" style="${css}" aria-pressed="false" data-n="${r.n}" data-full="${r.empty ? '' : '1'}"><b>Run ${r.n}</b>${r.active ? ' · กำลังเล่น' : ''} · ${esc(r.empty ? 'ว่าง' : r.text)}<br><small data-hint>${r.empty ? 'เริ่มเกมใหม่ที่ช่องนี้' : 'มีเซฟอยู่แล้ว · เริ่มใหม่จะแทนที่ (เซฟมือของ Run นี้ถูกลบด้วย)'}</small></button>`;
       if (r.empty) return '';
       return `<div class="rs-group"><b>Run ${r.n}</b>${r.active ? ' · กำลังเล่น' : ''}`
-        + `<button class="rs-slot" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="auto">เซฟอัตโนมัติ · ${esc(r.text)}<br><small>${when(r.at)}</small></button>`
-        + r.manual.filter(m => !m.empty).map(m => `<button class="rs-slot" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="manual" data-i="${m.i}">💾 เซฟมือ ${m.i} · ${esc(m.text)}<br><small>${when(m.at)}</small></button>`).join('') + '</div>';
+        + `<button class="rs-slot rs-wt" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="auto">${th(r.thumb)}<span>เซฟอัตโนมัติ · ${esc(r.text)}<br><small>${when(r.at)}</small></span></button>`
+        + r.manual.filter(m => !m.empty).map(m => `<button class="rs-slot rs-wt" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="manual" data-i="${m.i}">${th(m.thumb)}<span>💾 เซฟมือ ${m.i} · ${esc(m.text)}<br><small>${when(m.at)}</small></span></button>`).join('') + '</div>';
     }).join('');
     /* v98.1122 · VA shared parchment and stitched leather frame. */
     d.innerHTML = `<style>
@@ -135,6 +160,7 @@
 #runSlotsUI .rs-group{margin:8px 0;padding:8px;border:1px solid #a5804b66;border-radius:5px;background:#fff5d533}
 #runSlotsUI .rs-slot,#runSlotsUI .rs-close{box-sizing:border-box;padding:10px 12px;border:1px solid #ad874d;border-radius:5px;background:linear-gradient(#fff3d6dd,#ead5aaa6);color:#493019;font:inherit;box-shadow:inset 0 1px #fff8,0 2px 3px #6a42151c;text-shadow:none}
 #runSlotsUI .rs-slot small{color:#765a36;line-height:1.5}
+#runSlotsUI .rs-wt{display:flex!important;gap:12px;align-items:center}#runSlotsUI .rs-th{flex:none;width:128px;height:72px;object-fit:cover;border-radius:4px;border:1px solid #8b6a3a;box-shadow:0 1px 3px #0005;background:#2a2218}#runSlotsUI .rs-th0{display:flex;align-items:center;justify-content:center;font-size:26px;opacity:.6}
 #runSlotsUI .rs-slot:hover,#runSlotsUI .rs-close:hover{background:#fff0c9;border-color:#89602c}
 #runSlotsUI .rs-slot[aria-pressed=true]{background:linear-gradient(#ffe9aa,#e7c47c)!important;color:#3e2913!important;border-color:#92601d!important;box-shadow:inset 4px 0 #8a5222,0 0 0 2px #b783314d}
 #runSlotsUI .rs-slot[aria-pressed=true] small{color:#604018}
@@ -166,7 +192,9 @@
     dev: tmDev,
     /* called by js/story-quests.js each time the story moves to a new step */
     mark() { try { const S = root.Story, st = S?.state?.(); if (!st || st.mode === 'off' || st.mode === 'offer') return null; const x = S.steps?.[st.i]; return tmSnap({ step: st.mode === 'done' ? 'end' : (x?.id || 'step' + st.i), title: st.mode === 'done' ? 'จบเรื่องหลักช่วงนี้' : (x?.title || '') }) } catch (e) { return null } },
-    list: () => { const act = reg().active || 0; return tmList().filter(x => x.run === act || !x.run).sort((a, b) => b.t - a.t) },   /* run 0 = taken before any Run slot existed: shown for whatever run is active */
+    list: () => { const act = reg().active || 0; return tmList().filter(x => x.run === act || !x.run).sort((a, b) => b.t - a.t) },
+    /* v98.1332 · every checkpoint of every Run, grouped: [{ run, active, items:[…newest first] }] — each Run keeps its own rewinds (TM_MAX per run) */
+    groups: () => { const act = reg().active || 0, all = tmList(), runs = [...new Set(all.map(x => x.run || 0))].sort((a, b) => (b === act) - (a === act) || a - b); return runs.map(n => ({ run: n, active: n === act, items: all.filter(x => (x.run || 0) === n).sort((a, b) => b.t - a.t) })) },   /* run 0 = taken before any Run slot existed: shown for whatever run is active */
     rewind(id) { const e = tmList().find(x => x.id === id); if (!e || !json(TM_PRE + id)?.data) return false; mirror(true); tmSnap({ old: true, step: e.step, title: 'สายเดิม · ก่อนย้อนไป "' + (e.title || e.step) + '"' });
       try { sessionStorage.setItem(TM_PENDING, id) } catch (er) { return false } try { top.location.reload() } catch (er) { location.reload() } return true },
     remove(id) { ls.del(TM_PRE + id); tmPut(tmList().filter(x => x.id !== id)) },
@@ -176,8 +204,10 @@
       const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีก่อน' : m < 1440 ? Math.round(m / 60) + ' ชม.ก่อน' : Math.round(m / 1440) + ' วันก่อน' };
       const css = 'display:block;width:100%;text-align:left;margin:4px 0;padding:8px 12px;border-radius:9px;border:1px solid #b9c48a77;background:#1d2f29;color:#f5e6c4;font:inherit;cursor:pointer';
-      const rows = api.tm.list().map(e => `<button style="${css}${e.old ? ';border-style:dashed' : ''}" data-id="${e.id}"><b>${e.old ? '↩ ' : '⏪ '}${esc(e.old ? e.title : 'ก่อน: ' + (e.title || e.step))}</b><br><small data-hint style="color:#cdbb92">${esc(e.text)} · ${ago(e.t)}</small></button>`).join('');
-      d.innerHTML = `<div style="width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:18px;border-radius:14px;background:#14231ff7;border:1px solid #b9c48a77;color:#f5e6c4"><h2 style="margin:0 0 4px">⏪ ย้อนโปรเกรส (dev)</h2><p style="margin:0 0 8px;color:#cdbb92;font-size:13px">เช็กพอยต์อัตโนมัติทุกครั้งที่เควสขยับไปขั้นใหม่ (เก็บ ${TM_MAX} ล่าสุดต่อ Run) · ย้อนแล้วสายที่เล่นอยู่ถูกเก็บเป็น "↩ สายเดิม" ย้อนกลับมาได้ · เริ่มที่บ้านหลังโหลด</p>${rows || '<p>ยังไม่มีเช็กพอยต์ — เล่นต่อจนเควสขยับขั้นแล้วจะมาเอง</p>'}<button style="${css};text-align:center" data-x="1">ปิด</button></div>`;
+      const one = e => `<button style="${css}${e.old ? ';border-style:dashed' : ''};display:flex;gap:12px;align-items:center" data-id="${e.id}">${e.thumb ? `<img src="${e.thumb}" alt="" style="flex:none;width:128px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #b9c48a77">` : '<span style="flex:none;width:128px;height:72px;display:flex;align-items:center;justify-content:center;font-size:26px;opacity:.5;border-radius:6px;border:1px dashed #b9c48a55">🏞</span>'}<span><b>${e.old ? '↩ ' : '⏪ '}${esc(e.old ? e.title : 'ก่อน: ' + (e.title || e.step))}</b><br><small data-hint style="color:#cdbb92">${esc(e.text)} · ${ago(e.t)}</small></span></button>`;
+      /* v98.1332 · one block per Run (the Run being played first) — each Run keeps its own rewinds */
+      const rows = api.tm.groups().map(G => `<div style="margin:10px 0 4px;padding-top:6px;border-top:1px solid #b9c48a44"><b style="color:#ffe7a6">${G.run ? 'Run ' + G.run : 'เช็กพอยต์เก่า (ก่อนมีระบบ Run)'}</b>${G.active ? ' <span style="color:#9fe0a0">· กำลังเล่น</span>' : ''} <small style="color:#cdbb92">· ${G.items.length} จุด</small></div>` + G.items.map(one).join('')).join('');
+      d.innerHTML = `<div style="width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:18px;border-radius:14px;background:#14231ff7;border:1px solid #b9c48a77;color:#f5e6c4"><h2 style="margin:0 0 4px">⏪ ย้อนโปรเกรส (dev)</h2><p style="margin:0 0 8px;color:#cdbb92;font-size:13px">เช็กพอยต์อัตโนมัติทุกครั้งที่เควสขยับไปขั้นใหม่ (เก็บ ${TM_MAX} ล่าสุดต่อ Run · แยกกันแต่ละ Run) · กดย้อน = เข้าเกมที่จุดนั้นทันที (เริ่มที่บ้าน) · สายที่เล่นอยู่ถูกเก็บเป็น "↩ สายเดิม" ย้อนกลับมาได้</p>${rows || '<p>ยังไม่มีเช็กพอยต์ — เล่นต่อจนเควสขยับขั้นแล้วจะมาเอง</p>'}<button style="${css};text-align:center" data-x="1">ปิด</button></div>`;
       document.body.append(d);
       d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || b?.dataset.x) { d.remove(); return } if (!b?.dataset.id) return;
         if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('[data-hint]').textContent = 'กดอีกครั้งเพื่อยืนยัน · เกมจะโหลดใหม่ที่จุดนี้'; return } d.remove(); api.tm.rewind(b.dataset.id) };
@@ -190,7 +220,7 @@
   if (!(new URLSearchParams(location.search).has('editor')) && root.top === root) {
     const tick = () => { try { mirror(false) } catch (e) { } };
     setInterval(tick, 6000);
-    for (const ev of ['pagehide', 'beforeunload']) addEventListener(ev, () => { try { mirror(true) } catch (e) { } });
+    for (const ev of ['pagehide', 'beforeunload']) addEventListener(ev, () => { closing = true; try { mirror(true) } catch (e) { } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) tick() });
   }
 })(globalThis);

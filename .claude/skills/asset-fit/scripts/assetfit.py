@@ -4,7 +4,9 @@
   python3 assetfit.py grid  <picture> <out.png>                      picture at 800 px wide with a labelled grid (pick points here)
   python3 assetfit.py crop  <picture> <out.png> x0 y0 x1 y1         zoom in ORIGINAL pixel coordinates (refine a point)
   python3 assetfit.py edge  <picture> x0 x1                          lowest opaque pixel per column (snap a base point)
-  python3 assetfit.py review <spec.json> <out-prefix>               review sheet (<out>.png) + proposal data (<out>.json)
+  python3 assetfit.py review <spec.json> <out-prefix>               review sheet (<out>.png) + proposal data (<out>.json) + BAKED picture (docs/asset-fit/baked/)
+  python3 assetfit.py register <spec.json> <out.json> <batch> <status>   put the pieces in docs/asset-fit/registry.json with an id (AF-###) · status: proposed (waiting for the creator) | ready (checked by the creator, ready to use)
+  python3 assetfit.py status <AF-id|art-path> <proposed|ready|in-game>  change one piece's status after the creator's check
 
 Spec (points in ORIGINAL picture pixels; the "800 px grid" values must be divided by the scale `grid` prints):
   {"batch": "3", "items": [{
@@ -15,6 +17,7 @@ Spec (points in ORIGINAL picture pixels; the "800 px grid" values must be divide
      "front": [[x,y],...] | [[[x,y],...],...], "depth": 1.5,   optional depth push: polygon(s) of the face that stays · factor (cap 1.5)
      "holes": [[[x,y],...]],                        optional: openings in that face (an arch) — what is seen through them is behind
      "size": {"what": "...", "frac": 0.21, "target": 1.0},   a feature of height frac × picture width must be target × hero high
+     "kind": "building" | "prop" | "deco",         building (default) = entrance dots · prop / deco (benches, crates, wagons, ornaments) = never an entrance
      "enter": [[x, y, "+v" | "through"]],           door x on the left base line → entrance in front (through = both sides)
      "passage": [x0, x1],                           optional: walk-through opening along the front base (red frame leaves it open)
      "now": 440, "note": "..."}]}
@@ -94,7 +97,7 @@ def deepen(P, Fs, f, T=420):
 
 # ---------------- review sheet ----------------
 def review(spec_path, outp):
-    spec = json.load(open(spec_path)); out = {}; panels = []
+    spec = json.load(open(spec_path)); out = {}; panels = []; PH1 = str(spec.get('phase', '2')) == '1'   # phase 1 = base + size ONLY (creator 2 Dec: pass base + size first, THEN do the blue/red frames + entrances)
     for o in spec['items']:
         im = Image.open(path(o['src'])).convert('RGBA'); iw, ih = im.size; A = np.array(im).astype(np.float32)
         L, M, R = [tuple(o[k]) for k in 'LMR']; m1, m2 = slopes(L, M, R); mode = o.get('mode', 'split'); f = float(o.get('depth', 1))
@@ -121,7 +124,8 @@ def review(spec_path, outp):
                 P, oy = deepen(P, Fs > .5, f); place0 = place; place = lambda p, _o=oy: (place0(p)[0], place0(p)[1] + _o)
                 how += f' + ดันข้างหลัง ×{f:g}'; geo['depth'] = {'front': o['front'], 'f': f}
         sz = o['size']; Wm = round(sz['target'] * HERO / (sz['frac'] * dscale) / 5) * 5; k = Wm / iw
-        anc = place((iw / 2, ANCHOR_Y * ih))   # the picture's anchor, after the warp (the warp keeps it as a fixed reference)
+        anc_old = place((iw / 2, ANCHOR_Y * ih))   # where the ORIGINAL anchor pixel went after the warp
+        anc = (P.shape[1] / 2, ANCHOR_Y * P.shape[0])   # BAKED picture: its own anchor pixel (centre · 92 %) — no padding; the frames are measured from it (below)
         tr = lambda p: ((place(p)[0] - anc[0]) * k, (place(p)[1] - anc[1]) * k)
         gp = [uv(*tr(p)) for p in o.get('ground', [L, M, R])]
         u0 = h2(min(p[0] for p in gp)); u1 = h2(max(p[0] for p in gp)); v0 = min(p[1] for p in gp); v1 = h2(max(p[1] for p in gp))
@@ -135,11 +139,24 @@ def review(spec_path, outp):
                   for j in range(int(round(v0 / .5)), int(round((v1 + .5) / .5)))]
             tpl.update(zb=zb, blockU=0, blockV=0); tpl.pop('fw'); tpl.pop('fh')
         ents = []
-        for (x, y, kind) in o.get('enter', []):
+        for (x, y, kind) in (o.get('enter', []) if o.get('kind', 'building') == 'building' else []):   # kind: building = has an entrance · prop (blocks / hides) · deco (ornament) = NO entrance (creator 2 Dec)
             yb = (L[1] + m1 * (x - L[0])) if x <= M[0] else (M[1] + m2 * (x - M[0]))
-            eu, _ = uv(*tr((x, yb))); ents.append((eu, v1 + .6))
-            if kind == 'through': ents.append((eu, v0 - .6))
-        out[o['art']] = dict(template={**tpl, **geo}, heroRatio=round(Wm / HERO, 3), enter=[[round(a_, 2), round(b_, 2)] for a_, b_ in ents])
+            eu, _ = uv(*tr((x, yb))); ents.append((eu, v1 + .1))   # creator 2 Dec: the entrance sits AT the door / door step (just in front of the wall), not 0.6 away
+            if kind == 'through': ents.append((eu, v0 - .1))
+        # ---- walk-block NOTCH (creator 2 Dec): where an entrance stands inside the red frame, the red frame is cut away (a 1-cell-wide gap from the wall to the front edge) so the hero can reach the door
+        if ents:
+            cells = zb if zb is not None else [[i, j] for i in range(int(round(u0 / .5)), int(round((u1 + .5) / .5))) for j in range(int(round(v0 / .5)), int(round((v1 + .5) / .5)))]
+            gap = lambda i, j: any(abs((i + .5) * .5 - eu_) < .5 and (j + .5) * .5 > v1 - .01 and ev_ >= v1 - .01 for (eu_, ev_) in ents)
+            zb = [[i, j] for i, j in cells if not gap(i, j)]; tpl.update(zb=zb, blockU=0, blockV=0); tpl.pop('fw', None); tpl.pop('fh', None)
+        # ---- BAKE (creator 2 Dec: "fix the ORIGINAL picture — the map already draws by one formula"): the corrected picture saved as a file (no runtime shear).
+        #      The map draws every picture with its anchor pixel (centre · 92 % of height) on (u,v); the template above is measured from THAT pixel of the baked file, so frames/entrances stay exact.
+        #      shift_uv = how far to move the station (u,v) if the picture must stay where it looked before (the anchor pixel is a different ground point now). width_for_map = drawn width px.
+        bk = Image.fromarray(P.clip(0, 255).astype(np.uint8), 'RGBA'); bdir = os.path.join(ROOT, 'docs', 'asset-fit', 'baked'); os.makedirs(bdir, exist_ok=True); bname = os.path.basename(o['src'])
+        bk.save(os.path.join(bdir, bname), 'WEBP', quality=95, method=6)
+        shv = ((anc[0] - anc_old[0]) * k, (anc[1] - anc_old[1]) * k); su, sv = uv(*shv)
+        bake = dict(file='docs/asset-fit/baked/' + bname, original=o['src'], size=[bk.width, bk.height], width_for_map=int(round(bk.width * k)), shift_uv=[round(su, 2), round(sv, 2)],
+                    note='replace the original file with this one; draw at width_for_map; add shift_uv to the station u,v to keep the picture where it was')
+        out[o['art']] = dict(template={**tpl, **geo}, heroRatio=round(Wm / HERO, 3), enter=[[round(a_, 2), round(b_, 2)] for a_, b_ in ents], bake=bake)
         # ---- preview on the sub-map grid
         CW, CH = 2600, 2200; cv = Image.new('RGBA', (CW, CH), (52, 74, 60, 255)); g = ImageDraw.Draw(cv)
         ax, ay = CW / 2 - (u0 + u1 - v0 - v1) * S / 2, CH * .80 - (u0 + u1 + v0 + v1) * S / 4
@@ -147,14 +164,18 @@ def review(spec_path, outp):
         for gu in range(-16, 17): g.line([Pm(gu, -16), Pm(gu, 16)], fill=(80, 104, 88, 255)); g.line([Pm(-16, gu), Pm(16, gu)], fill=(80, 104, 88, 255))
         wi = Image.fromarray(P.clip(0, 255).astype(np.uint8), 'RGBA'); wi = wi.resize((max(1, int(wi.width * k)), max(1, int(wi.height * k))), Image.LANCZOS)
         px0, py0 = int(ax - anc[0] * k), int(ay - anc[1] * k); cv.alpha_composite(wi, (px0, py0))
+        if PH1: zb = None; ents_draw = []
+        else: ents_draw = ents
         ov = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); go = ImageDraw.Draw(ov); dia = lambda a0, b0, a1, b1: [Pm(a0, b0), Pm(a1, b0), Pm(a1, b1), Pm(a0, b1)]
-        if zb:
+        if PH1: pass
+        elif zb:
             for i, j in zb: go.polygon(dia(i * .5, j * .5, (i + 1) * .5, (j + 1) * .5), fill=(255, 60, 60, 70))
         else:
             bu, bv = tpl['blockU'], tpl['blockV']; go.polygon(dia(bu - tpl['fw'] / 2, bv - tpl['fh'] / 2, bu + tpl['fw'] / 2, bv + tpl['fh'] / 2), fill=(255, 60, 60, 55), outline=(255, 70, 70, 255))
-        go.polygon(dia(u0, v0, u1, v1), outline=(70, 180, 255, 255), width=3); cv.alpha_composite(ov); g = ImageDraw.Draw(cv)
+        if not PH1: go.polygon(dia(u0, v0, u1, v1), outline=(70, 180, 255, 255), width=3)
+        cv.alpha_composite(ov); g = ImageDraw.Draw(cv)
         fx, fy = Pm(u1, v1); g.line([(fx - 300, fy - 150), (fx, fy), (fx + 300, fy - 150)], fill=(90, 240, 130, 255), width=2)
-        for (eu, ev) in ents: x, y = Pm(eu, ev); g.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(255, 210, 0, 255), outline=(60, 40, 0, 255))
+        for (eu, ev) in ents_draw: x, y = Pm(eu, ev); g.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(255, 210, 0, 255), outline=(60, 40, 0, 255))
         hu, hv = ents[0] if ents else (u1 + .3, (v0 + v1) / 2 + 1.2); hx, hy = Pm(hu, hv); Wb = HERO * .30
         g.ellipse([hx - Wb * .6, hy - 6, hx + Wb * .6, hy + 6], fill=(0, 0, 0, 90)); g.rounded_rectangle([hx - Wb / 2, hy - HERO * .78, hx + Wb / 2, hy], radius=int(Wb / 2.5), fill=(225, 90, 70, 235))
         g.ellipse([hx - HERO * .11, hy - HERO, hx + HERO * .11, hy - HERO * .78], fill=(245, 205, 170, 255))
@@ -184,10 +205,30 @@ def review(spec_path, outp):
     for p_ in panels: sheet.paste(p_.convert('RGB'), (x, 44)); x += p_.width + 20
     sheet.save(outp + '.png'); json.dump(out, open(outp + '.json', 'w'), ensure_ascii=False, indent=1); print('wrote', outp + '.png', outp + '.json')
 
+REG = os.path.join(ROOT, 'docs', 'asset-fit', 'registry.json')
+def reg_load():
+    return json.load(open(REG)) if os.path.exists(REG) else {'note': 'one row per fitted picture · id AF-### never changes · status: proposed = waiting for the creator · ready = fixed + checked, ready to use · in-game = already replaced in the game', 'items': []}
+def register(spec_path, data_path, batch, status):
+    import datetime
+    R = reg_load(); spec = json.load(open(spec_path)); data = json.load(open(data_path)); today = datetime.date.today().isoformat()
+    for o in spec['items']:
+        d = data[o['art']]; row = next((r for r in R['items'] if r['art'] == o['art']), None)
+        if not row: row = {'id': 'AF-%03d' % (len(R['items']) + 1), 'art': o['art']}; R['items'].append(row)
+        row.update(name=o['name'], src=o['src'], batch=str(batch), status=status, updated=today, baked=d['bake']['file'], width_for_map=d['bake']['width_for_map'], shift_uv=d['bake']['shift_uv'],
+                   heroRatio=d['heroRatio'], enter=d['enter'], template=d['template'], size_rule=o['size'], note=o.get('note', ''))
+    json.dump(R, open(REG, 'w'), ensure_ascii=False, indent=1); print('registry:', len(R['items']), 'pieces ·', ', '.join(r['id'] + ' ' + r['status'] for r in R['items'][-len(spec['items']):]))
+def set_status(key, status):
+    R = reg_load(); n = 0
+    for r in R['items']:
+        if key in (r['id'], r['art'], r['src']): r['status'] = status; n += 1
+    json.dump(R, open(REG, 'w'), ensure_ascii=False, indent=1); print('updated', n)
+
 if __name__ == '__main__':
     c = sys.argv[1] if len(sys.argv) > 1 else ''
     if c == 'grid': grid(sys.argv[2], sys.argv[3])
     elif c == 'crop': crop(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]))
     elif c == 'edge': edge(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
     elif c == 'review': review(sys.argv[2], sys.argv[3])
+    elif c == 'register': register(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+    elif c == 'status': set_status(sys.argv[2], sys.argv[3])
     else: print(__doc__)
