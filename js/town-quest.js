@@ -238,7 +238,7 @@
     gx.restore();
   }
   /* v98.1374 · TODO §48.13 · a crossroad visitor who is not a villager (soldier of the supply corps, travelling merchant …) waits in Fernvale as a code-drawn cloaked traveller (no asset yet) */
-  /* v98.1389 · §48.16d · the town-event thief = the same figure in a dark cloak, leaning forward while he runs (o.mode 'run') */
+  /* v98.1390 · §48.16d · the town-event thief = the same figure in a dark cloak, leaning forward while he runs (o.mode 'run') */
   function strangerDraw(gx, o, t) {
     gx.save(); gx.translate(0, 6); gx.lineJoin = 'round'; gx.lineWidth = 2.2; gx.strokeStyle = '#3b2412'; const thief = o.kind === 'thief'; if (thief && o.mode === 'run') gx.rotate(.18);
     const sway = Math.sin(t * (thief ? .02 : .002) + o.phase) * 1.5;
@@ -365,7 +365,7 @@
     const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t; update(dt, performance.now());
     if (!T) return;
     const k = Math.min(2.2, K());
-    const ms = targets(); for (const m of ms) if (!m.spot || !m.spot.flee || m.spot.kind === 'thief') marker(gx, m.x, m.y, t, m.label, k);   /* v98.1389 · the one running thief keeps his ◆ (a flock of goats does not) */
+    const ms = targets(); for (const m of ms) if (!m.spot || !m.spot.flee || m.spot.kind === 'thief') marker(gx, m.x, m.y, t, m.label, k);   /* v98.1390 · the one running thief keeps his ◆ (a flock of goats does not) */
     const now = performance.now(); floats = floats.filter(f => now - f.t0 < 1800);
     for (const f of floats) { const p = project(f.u, f.v), e = (now - f.t0) / 1800; gx.save(); gx.globalAlpha = 1 - e; gx.font = `700 ${14 * k}px VillageThai,system-ui`; gx.textAlign = 'center'; gx.lineWidth = 3 * k; gx.strokeStyle = '#2a1a0a'; gx.fillStyle = '#ffe28a'; gx.strokeText(f.text, p.x, p.y - 60 - e * 40); gx.fillText(f.text, p.x, p.y - 60 - e * 40); gx.restore() }
     const goats = [...objs.values()].flat().filter(o => o.flee && o.kind === 'goat');

@@ -1,4 +1,4 @@
-/* v98.1389 · node tools/e2e-road-events.cjs — TODO §48.16b: what happens on the road is told in a caption, the walk goes on (no window to click away).
+/* v98.1390 · node tools/e2e-road-events.cjs — TODO §48.16b: what happens on the road is told in a caption, the walk goes on (no window to click away).
    Real game → world map → encounter chest / shrine / old map / trap / night event: no .wm-modal · .wm-say shows it · returns false (does not stop the walk)
    · the chest also gives a thing of the land · the travelling merchant (a real choice: buying) keeps its window. */
 'use strict';
