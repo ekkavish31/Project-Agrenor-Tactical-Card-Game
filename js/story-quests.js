@@ -228,7 +228,7 @@ function water(){const st=V().story;st.water||={};if(st.water[G().day])return '�
  st.seeds=true;st.water[G().day]=true;doSave();doRender();return '🌿 ดูแลฟักทองประกวดของฮิลดาแล้ว ('+waterDays()+'/3 วัน)'}
 
 /* ---------- v95.01: hooks the village pages call (same origin, through parent) ---------- */
-/* v98.1346 · TODO §48.13 · a Fernvale crossroad waits for the player in the village (js/world-map.js arriveHome sets s.village.crHome = {id, who, name}):
+/* v98.1347 · TODO §48.13 · a Fernvale crossroad waits for the player in the village (js/world-map.js arriveHome sets s.village.crHome = {id, who, name}):
    ◆ over that villager (town-quest / place-people / interior draw T.npc) · talking to them opens the world map, which plays the crossroad (crRun) and comes back to the village */
 function crHome(){const c=V()?.crHome;return c&&c.id&&c.who?c:null}
 function questTargets(){const step=cur();if(!step){const c=crHome();return c&&!onWorld()?{id:'cr:'+c.id,npc:[c.who],place:[],exit:false,spots:[],label:'◆ '+(c.name||'')}:null}if(onWorld())return null;const d=dataOf(step);return {id:step.id,...targetsOf(step,d)}}
