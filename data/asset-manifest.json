@@ -164754,6 +164754,162 @@
         500
       ],
       "transparent": false
+    },
+    {
+      "id": "tactic-card-axeSweep",
+      "file": "assets/cards/skills/axeSweep.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ขวานเหวี่ยงรอบ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-markBurst",
+      "file": "assets/cards/skills/markBurst.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ตราแตก",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-rapidShot",
+      "file": "assets/cards/skills/rapidShot.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ยิงรัวสามดอก",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-toxicSpread",
+      "file": "assets/cards/skills/toxicSpread.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "พิษแพร่",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-vault",
+      "file": "assets/cards/skills/vault.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ตีลังกาข้ามหัว",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-wardVeil",
+      "file": "assets/cards/skills/wardVeil.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ม่านกันครั้งเดียว",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-tideSurge",
+      "file": "assets/cards/skills/tideSurge.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "คลื่นซัดกลบ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-passBaton",
+      "file": "assets/cards/skills/passBaton.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ส่งต่อพลัง",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-mirrorCoat",
+      "file": "assets/cards/skills/mirrorCoat.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "กระจกสะท้อนการโจมตี",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-pinShot",
+      "file": "assets/cards/skills/pinShot.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ศรตรึงเท้า",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-calmMind",
+      "file": "assets/cards/skills/calmMind.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "สงบจิตรวมสมาธิ",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-emberTrail",
+      "file": "assets/cards/skills/emberTrail.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "เปลวลามพื้น",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
     }
   ],
   "studioReviews": {
