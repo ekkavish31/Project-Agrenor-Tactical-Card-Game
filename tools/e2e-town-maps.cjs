@@ -24,10 +24,11 @@ srv.listen(0, async () => {
     t('editor: picker switches town', (await pg.evaluate(() => TownMaps.id)) === 'brookmere'); t('editor: no page errors', !errs.length, errs.join('|').slice(0, 200)); await pg.close() }
   /* v98.1375 · step 3: a HAND-MADE town (deepcairn) on the Fernvale engine · arriving at a place reports the place's anchors to the parent (the world map's options are tied to them) */
   for (const id of ['deepcairn', 'lakenhold']) {
-    const { pg, errs } = await open('?town=' + id);
+    const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }), errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.addInitScript(() => { window.__arr = []; window.__chk = null; const fake = { postMessage: m => { if (m?.source !== 'project-a-town') return; if (m.type === 'arrive') window.__arr.push(m); if (m.type === 'townCheck') window.__chk = m } }; try { Object.defineProperty(window, 'parent', { get: () => fake }) } catch (e) { } });   /* stands in for the host page (the page is not in an iframe here) */
+    await pg.goto(`http://localhost:${port}/village-town.html?town=${id}`); await pg.waitForFunction(() => typeof locations !== 'undefined' && locations.length > 0);
     const info = await pg.evaluate(() => { const A = TownMaps.get().acts; return { n: locations.length, withActs: Object.keys(A).filter(k => A[k].length), nA: Object.values(A).flat().length } });
     t(id + ': hand-made plan converted (places + anchors)', info.n > 4 && info.withActs.length > 2 && info.nA > 3, JSON.stringify(info));
-    await pg.evaluate(() => { window.__arr = []; window.__chk = null; addEventListener('message', e => { if (e.data?.source !== 'project-a-town') return; if (e.data.type === 'arrive') window.__arr.push(e.data); if (e.data.type === 'townCheck') window.__chk = e.data }) });
     await pg.waitForTimeout(8500);
     const chk = await pg.evaluate(() => window.__chk);
     t(id + ': host is told which places cannot be reached (townCheck → sub-map fallback)', !!chk && Array.isArray(chk.bad), JSON.stringify(chk));
