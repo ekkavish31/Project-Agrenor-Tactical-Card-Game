@@ -1,4 +1,4 @@
-/* v98.1348 · node tools/report-art-ready.cjs [--write] — the pictures the town builder may use: ALL THREE ticks (🟦 order · 🟥 block · 📐 size) in the pushed settings
+/* v98.1350 · node tools/report-art-ready.cjs [--write] — the pictures the town builder may use: ALL THREE ticks (🟦 order · 🟥 block · 📐 size) in the pushed settings
    (js/game-settings.js → place-art-frames-v1 · art-meta-v1 for role / biome). --write → docs/ART-READY-TH.md (and docs/art-ready.json = the list the AI builder reads). Exit 0 always (it is a report). */
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
 const settings = (() => { try { global.window = global; require(R('js/game-settings.js')); return global.GAME_SETTINGS || {} } catch (e) { return {} } })();

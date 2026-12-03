@@ -1,4 +1,4 @@
-/* v98.1348 · node tools/check-town-maps.cjs — TODO 48.15 TB5 (lite): the walkable-town maps (js/town-walk-maps.js) must be playable:
+/* v98.1350 · node tools/check-town-maps.cjs — TODO 48.15 TB5 (lite): the walkable-town maps (js/town-walk-maps.js) must be playable:
    every station inside the floor · no two stations on top of each other · every station's DOOR point inside the floor, not inside a station, and REACHABLE on foot from the exit (0.5-cell grid · stations block)
    · the notice board (at:board) exists (every option without a station falls back to it) · every PERSON anchor has a station in that map. Exit 1 on any failure. */
 'use strict'; global.window = global; const TW = require('../js/town-walk-maps.js'); let fail = 0, n = 0; const bad = m => { fail++; console.log('✗', m) };
