@@ -5,7 +5,7 @@
      • the AI uses ONLY pictures from the READY list (all 3 ticks · js/art-ready.js → docs/art-ready.json), from any town (no "fernvale-only"). Where no ready picture fits a role the builder uses a
        code-drawn stand-in (`code:bld:…` house · `code:crate`) marked temp:true — never a picture that has not passed the checks.
      • deterministic: seed = town id (+ attempt) → the same map every time · it retries with the next seed until the checker (validate) finds nothing.
-     • layouts: plaza (done) · avenue · lanes · camp · waterfront · hillside · hamlet (later — they fall back to plaza).
+     • layouts: plaza (done) · avenue · lanes · camp · waterfront (water band + quay) · hillside (slope + terraces) done v98.1379 · hamlet (later — falls back to plaza).
    Pure (no DOM): tools/test-town-builder.cjs · tools/build-town-maps.cjs.
    API: TIERS · ROLE · specFor(town, ctx) · build(spec, ready) → { map, issues, seed } · validate(map) → [issues] · install(TownWalkMaps, ready) (browser: registers every town that has no hand map) */
 (function (root) {
@@ -27,7 +27,7 @@
     snow: { wall: '#9d9a94', side: '#807d77', roof: '#e8eef3', roofD: '#c4ced6' }, port: { wall: '#ece6d8', side: '#cfc8b6', roof: '#5d7390', roofD: '#475a74' }, river: { wall: '#9a7d58', side: '#7d6445', roof: '#5f8a52', roofD: '#486c3f' } };
   const STYLE_OF = { fernvale: 'common', brookmere: 'timber', lakenhold: 'stone', willowshore: 'port', deepcairn: 'stone', northgate: 'snow', thornwatch: 'timber', haven: 'port', vinehollow: 'river', nirasa: 'port', nolasa: 'timber', palasa: 'river', nulasa: 'snow' };
   const BIOME_OF = { northgate: 'snow', deepcairn: 'snow', nulasa: 'snow', thornwatch: 'forest', brookmere: 'forest', willowshore: 'coast', haven: 'coast', nirasa: 'coast', lakenhold: 'any' };
-  const LAYOUT_OF = { haven: 'lanes', willowshore: 'lanes', northgate: 'avenue', deepcairn: 'avenue', nirasa: 'lanes', palasa: 'plaza', nolasa: 'avenue' };
+  const LAYOUT_OF = { haven: 'waterfront', willowshore: 'waterfront', northgate: 'avenue', deepcairn: 'hillside', nirasa: 'waterfront', thornwatch: 'camp', palasa: 'plaza', nolasa: 'avenue' };
   const hash = (a, b, c) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 };
   const strSeed = s => { let h = 7; for (const c of String(s)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h };
   const strSeed2 = strSeed;
@@ -68,12 +68,18 @@
     if (spec.tier !== 'village' && spec.tier !== 'hamlet') roads.push({ pts: wob(mainU, cy, -side * (F.w - 2.4), F.d - 3 - R(13) * 2, 3, 1.6, 70), w: 1.5, kind: 'lane' });   /* a second lane on the other side (town / capital) */
     if (spec.tier === 'capital') roads.push({ pts: wob(side * (F.w - 2.6), -F.d + 4.5, side * (F.w - 2.6), cy, 2, 1.4, 90), w: 1.4, kind: 'lane' });
     if (L === 'lanes') roads.push({ pts: wob(-side * (F.w - 2), -F.d + 3.5, heartU, heartV - 1, 3, 2.2, 110), w: 1.4, kind: 'lane' });
-    return { roads, heart: { u: heartU, v: heartV }, exit: { u: ex, v: F.d - .6 } };
+    /* v98.1379 · step 4 — terrain zones (u/v rectangles, no plots inside): waterfront = water along the back + a quay lane along its shore · hillside = a rocky slope on one side + terrace lanes · camp = open ring around a fire */
+    const zones = [];
+    if (L === 'waterfront') { const wv = -F.d + 2.6 + R(14) * 1.2; zones.push({ kind: 'water', u0: -F.w, u1: F.w, v0: -F.d - 1, v1: wv }); roads.push({ pts: [[-F.w + 1.2, wv + 1.5], [lerp(-F.w, heartU, .5), wv + 1.8 + j(15, .5)], [heartU, wv + 1.6], [lerp(F.w, heartU, .5), wv + 1.8 + j(16, .5)], [F.w - 1.2, wv + 1.5]], w: 1.8, kind: 'quay' }) }
+    if (L === 'hillside') { const sd = R(17) > .5 ? 1 : -1, e = sd * (F.w - 3.2 - R(18) * 1.2); zones.push({ kind: 'slope', u0: Math.min(e, sd * F.w), u1: Math.max(e, sd * F.w), v0: -F.d, v1: F.d - 5 }); for (const f of [.3, .6]) roads.push({ pts: wob(heartU, lerp(-F.d, F.d, f), e - sd * 1.6, lerp(-F.d, F.d, f) - 1.5, 2, 1, 120 + f * 10), w: 1.3, kind: 'terrace' }) }
+    if (L === 'camp') zones.push({ kind: 'fire', u0: heartU - 1.4, u1: heartU + 1.4, v0: heartV - 1.2, v1: heartV + 1.2 });
+    return { roads, zones, heart: { u: heartU, v: heartV }, exit: { u: ex, v: F.d - .6 } };
   }
   function layoutOrganic(spec, ready, seed) {
     const T = TIERS[spec.tier] || TIERS.village, F = { w: T.w, d: T.d, tex: spec.biome === 'snow' || spec.biome === 'forest' ? 'soil' : 'grass', walls: false }, R = k => hash(seed, k, 11);
-    const { roads, heart, exit } = makeRoads(spec, F, R), stations = [], props = [], used = [], style = spec.style, biome = spec.biome, bld = pool(ready, 'building', biome);
-    const inside = (u, v, w, d) => Math.abs(u) + w / 2 <= F.w - .3 && v - d / 2 >= -F.d + .2 && v + d / 2 <= F.d - .7;
+    const { roads, zones, heart, exit } = makeRoads(spec, F, R), stations = [], props = [], used = [], style = spec.style, biome = spec.biome, bld = pool(ready, 'building', biome);
+    const inZone = (u, v, w, d) => zones.some(z => u + w / 2 > z.u0 && u - w / 2 < z.u1 && v + d / 2 > z.v0 && v - d / 2 < z.v1);
+    const inside = (u, v, w, d) => Math.abs(u) + w / 2 <= F.w - .3 && v - d / 2 >= -F.d + .2 && v + d / 2 <= F.d - .7 && !inZone(u, v, w, d);
     const clash = (u, v, w, d, pad) => used.some(o => Math.abs(u - o.u) < (w + o.w) / 2 + pad && Math.abs(v - o.v) < (d + o.d) / 2 + pad);
     const offRoad = (u, v, w, d, m) => { for (const [a, b] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) if (roadGap(roads, u + a * w / 2, v + b * d / 2) < m) return false; return true };
     /* ---- plots along every road, both sides · sizes differ · now and then a second building touches the first ---- */
@@ -97,13 +103,14 @@
     const services = [...spec.need].filter(a => ROLE[a]?.kind === 'building').sort((a, b) => (ROLE[b].w * ROLE[b].d) - (ROLE[a].w * ROLE[a].d));
     const free = plots.slice(), take = (vis) => { const c = free.filter(x => !vis || x.visible).sort((a, b) => (area(b) - area(a)) * .55 + (near(a) - near(b)) * .45); return c[0] };
     let hn = 0; const mk = (pl, id, name, anchors, art, width, staff, temp, flip) => { const s = { id, name, actions: [].concat(anchors), u: pl.u, v: pl.v, w: pl.w, d: pl.d, door: pl.door, art, width, face: pl.face }; if (flip) s.f = true; if (staff) s.vendor = { kind: staff }; if (temp) s.temp = true; stations.push(s) };
-    const artFor = (pl, i, role) => { const pic = pickFrom(bld, R(600 + i)); if (pic) return { art: pic.key, width: num(pic.width, 450), temp: false, flip: pl.face === 'E' || pl.face === 'W' };
-      return { art: bldArt(+(pl.w / 2).toFixed(2), +(pl.d / 2).toFixed(2), style, role ? 94 : 70 + Math.round(R(700 + i) * 22), pl.face), width: 480, temp: true, flip: false } };
+    /* v98.1375 · variety (creator 3 Dec 2026): some buildings are the CODE-drawn ones even when ready pictures exist — services lean to pictures, houses mix ~40% code */
+    const artFor = (pl, i, role) => { const pic = pickFrom(bld, R(600 + i)); if (pic && R(650 + i) >= (role ? .22 : .4)) return { art: pic.key, width: num(pic.width, 450), temp: false, flip: pl.face === 'E' || pl.face === 'W' };
+      return { art: bldArt(+(pl.w / 2).toFixed(2), +(pl.d / 2).toFixed(2), style, role ? 94 : 70 + Math.round(R(700 + i) * 22), pl.face), width: 480, temp: !pic, flip: false } };
     services.forEach((a, i) => { const pl = take(true) || take(false); if (!pl) return; free.splice(free.indexOf(pl), 1); const r = artFor(pl, i, true); mk(pl, a.replace('at:', ''), ROLE[a].n, [a], r.art, r.width, ROLE[a].staff, r.temp, r.flip) });
     free.forEach((pl, i) => { if (hn >= spec.houses) { used.splice(used.indexOf(pl), 1); return } const r = artFor(pl, 40 + i, false); mk(pl, 'house' + (++hn), 'บ้านในเมือง ' + hn, [], r.art, r.width, null, r.temp, r.flip) });
     /* ---- small stations (board · people · rest …): by the road, near the heart, never on it ---- */
     const smalls = spec.need.filter(a => ROLE[a]?.kind === 'prop'), spots = [];
-    for (let i = 0; i < 40; i++) { const a = R(900 + i) * Math.PI * 2, r = 2.6 + R(940 + i) * 4.5; spots.push([heart.u + Math.cos(a) * r * 1.3, heart.v + Math.sin(a) * r * .9]) }
+    for (let i = 0; i < 120; i++) { const a = R(900 + i) * Math.PI * 2, r = 2.6 + R(1940 + i) * (i < 40 ? 4.5 : 9); spots.push([heart.u + Math.cos(a) * r * 1.3, heart.v + Math.sin(a) * r * .9]) }
     smalls.forEach((a, i) => { const r = ROLE[a]; const p = spots.find(([u, v]) => inside(u, v, r.w, r.d) && !clash(u, v, r.w + .4, r.d + .4, .3) && roadGap(roads, u, v) > r.w / 2 + .5 && roadGap(roads, u, v) < 3.5) || spots.find(([u, v]) => inside(u, v, r.w, r.d) && !clash(u, v, r.w + .4, r.d + .4, .3) && roadGap(roads, u, v) > r.w / 2 + .3); if (!p) return;
       used.push({ u: p[0], v: p[1], w: r.w, d: r.d }); stations.push({ id: a.replace('at:', ''), name: r.n, actions: [a], u: +p[0].toFixed(2), v: +p[1].toFixed(2), w: r.w, d: r.d, door: { du: 0, dv: r.d / 2 + 1.1 }, art: 'code:crate', width: 140, temp: true }) });
     /* ---- decoration from the READY list only ---- */
@@ -117,7 +124,7 @@
     const dens = Math.round(T.w * T.d * T.dens / 55);
     for (let i = 0, tries = 0; i < dens && tries < dens * 14; tries++) { const u = (R(1000 + tries) * 2 - 1) * (F.w - 1), v = -F.d + 1 + R(1400 + tries) * (2 * F.d - 2), edge = Math.abs(u) > F.w - 3.5 || v < -F.d + 3.5, a = edge && trees.length ? pickFrom(trees, R(1800 + tries)) : pickFrom(low.concat(trees.length ? [] : []), R(1800 + tries)); if (a && add(a, u, v, edge ? 1 : .85)) i++ }
     for (const f of fence.slice(0, 3)) for (const pl of plots.slice(0, 4)) if (R(kk++) < .4) add(f, pl.u - pl.door.du * .3 + pl.w * .6, pl.v - pl.door.dv * .3 - pl.d * .6, 1);
-    return { name: spec.name, sub: 'สร้างอัตโนมัติ (' + spec.layout + ') · ' + spec.tier, kind: 'town', town: spec.id, generated: true, temp: stations.some(s => s.temp), floor: F, exit, roads: roads.map(r => ({ pts: r.pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]), w: r.w, kind: r.kind })), stations, props };
+    return { name: spec.name, sub: 'สร้างอัตโนมัติ (' + spec.layout + ') · ' + spec.tier, kind: 'town', town: spec.id, generated: true, temp: stations.some(s => s.temp), floor: F, terrain: zones, exit, roads: roads.map(r => ({ pts: r.pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]), w: r.w, kind: r.kind })), stations, props };
   }
   /* ---------- the checker (same rules as tools/check-town-maps.cjs) ---------- */
   function validate(m) {

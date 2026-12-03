@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1358';
+  const V = '98.1388';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -58,29 +58,29 @@
     hunger: { name: 'ก้อนหิว', hp: 150, iq: 2, move: 2, atk: 14, scale: 1.7, fx: 'blunt', img: 'hunger', range: 3, shove: true, el: 'dark' },
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
     soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'soldier', shove: true, el: 'earth' },
-    nulethSoldier: { name: 'ทหารลาดตระเวนนูเลท', hp: 34, iq: 2, move: 4, atk: 9, scale: 1, fx: 'sword', img: 'soldier', artAs: 'soldier', tint: { hue: 185, light: .9, sat: .55 }, shove: true, standIn: true, el: 'water' },   /* v98.1317 · the enemy patrols inside Nuleth / at the war line were drawn as ทาลชอร์'s own royal soldiers — a cold-tinted stand-in until it has its own picture */
+    nulethSoldier: { name: 'ทหารลาดตระเวนนูเลท', hp: 34, iq: 2, move: 4, atk: 9, scale: 1, fx: 'sword', img: 'nulethSoldier', spritePortrait: true, shove: true, el: 'water' },
     /* v98.1318 · สัตว์ทมิฬ (Canon: beasts touched by รอยทมิฬ — smoke-dark eyes, hungrier, not evil): infected forms of beasts the land already has.
        Stand-ins: the beast's own picture tinted dusky violet until each has its own art. More of them where the infection is strong (js/world-map.js blightFoe). */
-    blightWolf: { name: 'หมาป่าทมิฬ', hp: 30, iq: 1, move: 4, atk: 9, scale: .92, fx: 'knife', img: 'wolf', artAs: 'wolf', tint: { hue: 265, light: .62, sat: .55 }, standIn: true, el: 'dark' },
-    blightBat: { name: 'ค้างคาวทมิฬ', hp: 24, iq: 1, move: 5, atk: 8, scale: .82, fx: 'knife', img: 'bat', artAs: 'bat', fly: true, tint: { hue: 270, light: .6, sat: .6 }, standIn: true, el: 'dark' },
-    blightApe: { name: 'ลิงทมิฬ', hp: 36, iq: 1, move: 3, atk: 9, scale: .97, fx: 'blunt', img: 'rockApe', artAs: 'rockApe', range: 4, shove: true, tint: { hue: 262, light: .62, sat: .5 }, standIn: true, el: 'dark' },
+    blightWolf: { name: 'หมาป่าทมิฬ', hp: 30, iq: 1, move: 4, atk: 9, scale: .92, fx: 'knife', img: 'blightWolf', spritePortrait: true, el: 'dark' },
+    blightBat: { name: 'ค้างคาวทมิฬ', hp: 24, iq: 1, move: 5, atk: 8, scale: .82, fx: 'knife', img: 'blightBat', spritePortrait: true, fly: true, el: 'dark' },
+    blightApe: { name: 'ลิงทมิฬ', hp: 36, iq: 1, move: 3, atk: 9, scale: .97, fx: 'blunt', img: 'blightApe', spritePortrait: true, range: 4, shove: true, el: 'dark' },
     blightBeetle: { name: 'ด้วงทมิฬ', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'blightBeetle', el: 'dark' },
     sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'sporeCap', range: 2, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'webSpinner', range: 3, el: 'nature' },
     rockApe: { name: 'ลิงขว้างหิน', hp: 32, iq: 1, move: 3, atk: 8, scale: .95, fx: 'blunt', img: 'rockApe', range: 4, shove: true, el: 'earth' },
     /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4): knock back / drag in on a hit (MON_PUSH in js/flat-battle.js) · no own picture yet = a tinted stand-in sprite */
-    forestBear: { name: 'หมีป่า', hp: 62, iq: 1, move: 2, atk: 12, scale: 1.12, fx: 'blunt', img: 'yeti', artAs: 'yeti', tint: { hue: 342, light: .5, sat: .6 }, standIn: true, el: 'earth' },
-    charger: { name: 'หมูป่าพุ่งชน', hp: 38, iq: 1, move: 3, atk: 9, scale: .95, fx: 'blunt', img: 'wolf', artAs: 'wolf', tint: { hue: 22, light: .55, sat: .45 }, standIn: true, el: 'earth' },
-    iceStag: { name: 'กวางหิมะเขาน้ำแข็ง', hp: 48, iq: 1, move: 4, atk: 11, scale: 1.02, fx: 'ice', img: 'frost-wolf', artAs: 'frostWolf', tint: { hue: 15, light: 1.08, sat: .7 }, standIn: true, el: 'ice' },
-    swampCroc: { name: 'จระเข้บึง', hp: 52, iq: 1, move: 2, atk: 11, scale: 1.05, fx: 'knife', img: 'mud-troll', artAs: 'mudTroll', tint: { hue: 95, light: .6, sat: .5 }, standIn: true, el: 'water' },
+    forestBear: { name: 'หมีป่า', hp: 62, iq: 1, move: 2, atk: 12, scale: 1.12, fx: 'blunt', img: 'forestBear', spritePortrait: true, el: 'earth' },
+    charger: { name: 'หมูป่าพุ่งชน', hp: 38, iq: 1, move: 3, atk: 9, scale: .95, fx: 'blunt', img: 'charger', spritePortrait: true, el: 'earth' },
+    iceStag: { name: 'กวางหิมะเขาน้ำแข็ง', hp: 48, iq: 1, move: 4, atk: 11, scale: 1.02, fx: 'ice', img: 'iceStag', spritePortrait: true, el: 'ice' },
+    swampCroc: { name: 'จระเข้บึง', hp: 52, iq: 1, move: 2, atk: 11, scale: 1.05, fx: 'knife', img: 'swampCroc', spritePortrait: true, el: 'water' },
     /* v98.1324 · more proposal §4 monsters (thorns · drain · shell · poison) — tinted stand-in sprites until their own pictures exist */
-    thornHog: { name: 'เม่นหนามเหล็ก', hp: 34, iq: 0, move: 2, atk: 6, scale: .7, fx: 'knife', img: 'wolf', artAs: 'wolf', tint: { hue: 0, light: .55, sat: .3 }, standIn: true, el: 'earth' },
-    leech: { name: 'ปลิงยักษ์', hp: 26, iq: 0, move: 3, atk: 6, scale: .8, fx: 'knife', img: 'slime', artAs: 'slime', tint: { hue: 140, light: .5, sat: .8 }, standIn: true, el: 'water' },
-    sandCrab: { name: 'ปูก้ามยักษ์', hp: 44, iq: 1, move: 2, atk: 10, scale: .9, fx: 'blunt', img: 'stoneScorpion', artAs: 'stoneScorpion', tint: { hue: 330, light: .9, sat: 1.4 }, standIn: true, el: 'water' },
-    sandCentipede: { name: 'ตะขาบทราย', hp: 40, iq: 1, move: 5, atk: 9, scale: .78, fx: 'knife', img: 'blightBeetle', artAs: 'blightBeetle', tint: { hue: 30, light: 1.7, sat: .8 }, standIn: true, el: 'earth' },
+    thornHog: { name: 'เม่นหนามเหล็ก', hp: 34, iq: 0, move: 2, atk: 6, scale: .7, fx: 'knife', img: 'thornHog', spritePortrait: true, el: 'earth' },
+    leech: { name: 'ปลิงยักษ์', hp: 26, iq: 0, move: 3, atk: 6, scale: .8, fx: 'knife', img: 'leech', spritePortrait: true, el: 'water' },
+    sandCrab: { name: 'ปูก้ามยักษ์', hp: 44, iq: 1, move: 2, atk: 10, scale: .9, fx: 'blunt', img: 'sandCrab', spritePortrait: true, el: 'water' },
+    sandCentipede: { name: 'ตะขาบทราย', hp: 40, iq: 1, move: 5, atk: 9, scale: .78, fx: 'knife', img: 'sandCentipede', spritePortrait: true, el: 'earth' },
     /* v98.1325 · area minibosses (forest / swamp): rooted / draining — stand-in sprites until their own pictures exist */
-    gladeStag: { name: 'เจ้าป่ากวางงาม', hp: 100, iq: 2, move: 3, atk: 12, scale: 1.25, fx: 'arcane', img: 'alpha', artAs: 'alpha', range: 2, tint: { hue: 70, light: 1, sat: 1.1 }, standIn: true, el: 'nature' },
-    bogMother: { name: 'แม่ปลิงบึง', hp: 110, iq: 1, move: 2, atk: 10, scale: 1.3, fx: 'knife', img: 'bog-slime', artAs: 'bogSlime', tint: { hue: 300, light: .7, sat: 1 }, standIn: true, el: 'water' },
+    gladeStag: { name: 'เจ้าป่ากวางงาม', hp: 100, iq: 2, move: 3, atk: 12, scale: 1.25, fx: 'arcane', img: 'gladeStag', spritePortrait: true, range: 2, el: 'nature' },
+    bogMother: { name: 'แม่ปลิงบึง', hp: 110, iq: 1, move: 2, atk: 10, scale: 1.3, fx: 'knife', img: 'bogMother', spritePortrait: true, el: 'water' },
     stoneScorpion: { name: 'แมงป่องหิน', hp: 36, iq: 1, move: 3, atk: 10, scale: .85, fx: 'knife', img: 'stoneScorpion', el: 'earth' },
     wisp: { name: 'ไฟพราย', hp: 20, iq: 1, move: 4, atk: 9, scale: .7, fx: 'fire', img: 'wisp', range: 3, fly: true, el: 'fire' },
     snowOwl: { name: 'นกเค้าหิมะ', hp: 26, iq: 1, move: 5, atk: 8, scale: .85, fx: 'wind', img: 'snowOwl', range: 3, fly: true, el: 'ice' },
@@ -687,6 +687,10 @@
   /* v98.253 · the face picture of a fighter (queue chips + inspect card) */
   function faceFor(u) {
     if (window.BattlePortrait?.bossPortrait(u)) return BattlePortrait.face(u, 'idle');
+    if (u.side === 'monster') {
+      const art = MON[u.artKind || u.evoShow || u.kind];
+      if (art?.spritePortrait) return { src: 'assets/enemies/' + art.img + '.webp', pos: '50% 100%', size: 'contain' };
+    }
     if (u.side !== 'monster' && u !== FB.hero(st) && u.key !== 'sib' && window.BattlePortrait) {
       const face = BattlePortrait.face(u, 'idle'); if (face.kind === 'real') return face;
     }

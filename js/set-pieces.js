@@ -265,7 +265,36 @@
     enemies: [{ id: 'b1', kind: 'blightWolf', u: -4, v: -7, hp: 1.95, ct: 16 }, { id: 'b2', kind: 'blightWolf', u: 4, v: -7, hp: 1.95, ct: 18 }, { id: 'b3', kind: 'blightWolf', u: 0, v: -6, hp: 1.95, ct: 20 }],   /* ×1.95 = 1.4 + danger .7 × .8 */
     hints: ['สัตว์ทมิฬวิ่งลงมาจากหุบเขา — ล้มให้หมด', 'แนวเครื่องกีดขวางมีช่องประตูช่องเดียว — ยืนอุดช่องให้มันเข้ามาทีละตัว · ที่กำบังหลังแนวช่วยกันดาเมจ', 'เชิงเทินสองข้างเป็นที่สูง ยิงหรือตีลงได้แรงขึ้น']
   };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, ruinHut, wallFront };
+  /* ===================================================================================================
+     v98.1362 · TODO §42 B5 — the last two fights that still ran on the village page (village-town.html?battle=1) now have FIXED fields on battle-field.html, like every other fight:
+       • festivalRaid = the festival night raid of the prologue (bandits + wolves on the village square) — the same square as goatStreet, different fight (not "imm": the hero can fall; may retreat)
+       • trainingYard = the scarecrow yard (dummies that never fight back) — a small walled yard with hay, benches (cover) and lamps; may retreat any time
+     =================================================================================================== */
+  const festivalRaid = {
+    id: 'festivalRaid', name: 'คืนเทศกาล · โจรป่าบุก', R: RG, biome: 'grass', poi: 'town', night: true, obj: { type: 'rout' },
+    map: goatStreet.map,
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 3 }],
+    enemies: [
+      { id: 'b1', kind: 'bandit', u: -3, v: -2, hp: 1.2, ct: 22 }, { id: 'w1', kind: 'wolf', u: -1, v: -3, hp: 1.1, ct: 18 },
+      { id: 'b2', kind: 'bandit', u: 3, v: -2, hp: 1.2, ct: 26 }, { id: 'w2', kind: 'wolf', u: 1, v: -3, hp: 1.1, ct: 20 }
+    ],
+    hints: []
+  };
+  const RT = 5;
+  const trainingYard = {
+    id: 'trainingYard', name: 'ลานฝึกหุ่นฟาง', R: RT, biome: 'grass', poi: 'town', obj: { type: 'rout' },
+    map: makeGrid(RT, [
+      ['.', -4, -4, 4, 4],
+      ['f', -4, -4, 4, -4], ['f', -4, -3, -4, 3], ['f', 4, -3, 4, 3],
+      ['y', -3, -3, -3, -3], ['y', 3, -3, 3, -3], ['L', -3, 3, -3, 3], ['L', 3, 3, 3, 3], ['B', -2, 2, -2, 2], ['B', 2, 2, 2, 2]
+    ], 'x'),
+    hero: { u: 0, v: 3 }, allies: [{ u: -1, v: 3 }, { u: 1, v: 3 }, { u: 0, v: 2 }],
+    enemies: [
+      { id: 'd1', kind: 'dummy', u: -2, v: -2, hp: 1, ct: 30 }, { id: 'd2', kind: 'dummy', u: 0, v: -3, hp: 1, ct: 30 }, { id: 'd3', kind: 'dummy', u: 2, v: -2, hp: 1, ct: 30 }
+    ],
+    hints: []
+  };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */

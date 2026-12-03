@@ -55,7 +55,15 @@
   #cuMenu .box{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:8px;padding:18px;border-radius:14px;background:#14231ff7;border:1px solid #b9c48a77;box-shadow:0 16px 40px #000a;max-width:92vw}
   #cuMenu .box.one{grid-template-columns:minmax(260px,420px)}#cuMenu button small{color:#cdbb92;font-weight:400}#cuMenu button:disabled{opacity:.45;cursor:default}
   #cuMenu h2{grid-column:1/-1;margin:0 0 4px;color:#f3e9c9;font-size:18px}#cuMenu small{grid-column:1/-1;color:#cdbb92;font-size:12px}
-  #cuMenu button.cu-group{display:flex;flex-direction:column;gap:2px;font-size:16px;padding:13px 16px}#cuMenu button.cu-group small{grid-column:auto;font-size:12px}#cuMenu button.cu-back{background:none;border-style:dashed}#cuMenu button{padding:11px 14px;border-radius:10px;border:1px solid #b9c48a66;background:#1b302a;color:#f3e9c9;font:600 14px inherit;font-family:inherit;text-align:left;cursor:pointer}#cuMenu button:hover,#cuMenu button:focus-visible{background:#2d4a40}#cuMenu button,#cuMenu button.cu-group{display:flex;flex-direction:row;align-items:center;gap:10px}#cuMenu .cu-art{width:38px;height:38px;object-fit:contain;flex:none}#cuMenu button small{display:block}`;
+  #cuMenu button.cu-group{display:flex;flex-direction:column;gap:2px;font-size:16px;padding:13px 16px}#cuMenu button.cu-group small{grid-column:auto;font-size:12px}#cuMenu button.cu-back{background:none;border-style:dashed}#cuMenu button{padding:11px 14px;border-radius:10px;border:1px solid #b9c48a66;background:#1b302a;color:#f3e9c9;font:600 14px inherit;font-family:inherit;text-align:left;cursor:pointer}#cuMenu button:hover,#cuMenu button:focus-visible{background:#2d4a40}#cuMenu button,#cuMenu button.cu-group{display:flex;flex-direction:row;align-items:center;gap:10px}#cuMenu .cu-art{width:38px;height:38px;object-fit:contain;flex:none}#cuMenu button small{display:block}
+  /* v98.1359 · VA look (TODO §42 E4): the in-game menu / save menu wear the same paper + stitched-leather frame as the title screen's slot picker (js/run-slots.js) */
+  #cuMenu{background:#05080dc4}
+  #cuMenu .box{border:32px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill / 32px / 0 stretch;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 10px 18px #000a);padding:8px 10px;color:#493019}
+  #cuMenu h2{color:#573611;font-size:22px}#cuMenu small,#cuMenu button small{color:#765a36}
+  #cuMenu button{border:1px solid #ad874d;border-radius:5px;background:linear-gradient(#fff3d6dd,#ead5aaa6);color:#493019;box-shadow:inset 0 1px #fff8,0 2px 3px #6a42151c}
+  #cuMenu button:hover,#cuMenu button:focus-visible{background:#fff0c9;border-color:#89602c;outline:3px solid #8d652a;outline-offset:1px}
+  #cuMenu button.cu-back{background:none;border-style:dashed}
+  @media(max-width:480px),(max-height:560px){#cuMenu .box{border-width:24px;border-image-width:24px;padding:4px}}`;
   document.head.append(css);
 
   /* ---------- village main menu (Esc) ---------- */
