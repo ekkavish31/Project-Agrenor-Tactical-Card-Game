@@ -1,7 +1,7 @@
 /* v98.1348 · node tools/scan-art-aliases.cjs [--write] — TODO 48.15 TB1: which picture files are called by MORE THAN ONE id (village map 'v:pic:<path>' · 'v:repoasset:<path>' · sub-maps 'img:' 'int:' 'decor:' 'vt:'),
-   and does ArtFrames.norm (js/art-frames.js) put them on ONE key? (the 3 ticks 🟦🟥📐 + frames are saved per key). Exit 1 if two ids of one file get different keys. --write → docs/ART-ALIASES-TH.md */
+   and does ArtFrames.same (js/art-frames.js) put them on ONE key? (the 3 ticks 🟦🟥📐 are shared per picture key; frames stay per map family). Exit 1 if two ids of one file get different keys. --write → docs/ART-ALIASES-TH.md */
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
-global.localStorage = { getItem: () => null, setItem() { } }; require(R('js/placeable-art.js')); require(R('js/art-frames.js')); const norm = ArtFrames.norm;
+global.localStorage = { getItem: () => null, setItem() { } }; require(R('js/placeable-art.js')); require(R('js/art-frames.js')); const norm = ArtFrames.same;   /* the picture key (frames stay per map family — see js/art-frames.js) */
 const files = [...fs.readdirSync(R('js')).filter(f => f.endsWith('.js') && !/^(asset-manifest|placeable-art)/.test(f)).map(f => 'js/' + f), ...fs.readdirSync(R('.')).filter(f => f.endsWith('.html'))];
 const RE = /(?:['"`])((?:img|int|decor|vt):[A-Za-z0-9_./\-]+|v:(?:pic|repoasset|decor):[A-Za-z0-9_./\-]+)(?:['"`])/g, seen = new Map();   // id → files that use it
 for (const f of files) { const t = fs.readFileSync(R(f), 'utf8'); let m; while ((m = RE.exec(t))) { const s = seen.get(m[1]) || new Set(); s.add(f); seen.set(m[1], s) } }
