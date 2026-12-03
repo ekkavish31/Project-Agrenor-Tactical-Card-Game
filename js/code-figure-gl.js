@@ -1,4 +1,4 @@
-/* v98.1395 · CodeFigureGL — code-drawn little people drawn with WebGL (rule 3 Dec 2026: not a picture → WebGL only).
+/* v98.1398 · CodeFigureGL — code-drawn little people drawn with WebGL (rule 3 Dec 2026: not a picture → WebGL only).
    First user: the cloaked traveller / the thief of js/town-quest.js (`strangerDraw`).
    How: a fragment shader draws the figure with signed-distance shapes (fill + dark outline, anti-aliased) into an offscreen GL canvas; the result is cached per
    (kind, run, quantised sway) so a frame costs one drawImage. API: CodeFigureGL.stranger(thief, run, sway) → sprite|null · CodeFigureGL.draw(g, sprite) · .off = true → caller keeps its 2D code.

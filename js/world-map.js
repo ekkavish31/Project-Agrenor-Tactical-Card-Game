@@ -498,6 +498,12 @@
     for (const d of world.dests || []) if (isKnown(K(d.c, d.r)) || S.done[d.id]) drawLandmark(now, d.c, d.r, lmName(d), !!S.done[d.id]);
     /* v98.1274 · TODO §48.4: a gold ◆ over the town the main story points at (js/milestone-scenes.js goal) — like the ◆ guide of the prologue */
     try { const gid = window.MilestoneScenes?.goal(WS.game()), tw = gid && (world.towns || []).find(t => t.id === gid); if (tw && isKnown(K(tw.c, tw.r))) { const p = center(tw.c, tw.r), y = p.y - 52 + Math.sin(now * .004) * 4; g.save(); g.shadowColor = 'rgba(255,210,90,.9)'; g.shadowBlur = 12; g.fillStyle = '#ffd35a'; g.strokeStyle = '#5a3a08'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, y - 10); g.lineTo(p.x + 8, y); g.lineTo(p.x, y + 10); g.lineTo(p.x - 8, y); g.closePath(); g.fill(); g.stroke(); g.restore() } } catch (e) { }
+    /* v98.1391 · TODO 48.16 e: the GUILD CONTRACT on the map — a pale-blue ◆ (a little to the right of the story's gold one) over the nearest known hunting ground while the contract is open, and over the home village once it is finished (walk to the officer's desk to hand it in); "k/n" under it */
+    try { const gc = S.guild?.active; if (gc) { const k = Math.max(0, (S.kills || 0) - gc.base), done = k >= gc.n; let tgt = null;
+      if (done) tgt = (world.towns || []).find(t => t.c === world.home.c && t.r === world.home.r) || world.home;
+      else { let bd = 1e9; for (const d of world.dests || []) { if (S.done[d.id] || !isKnown(K(d.c, d.r))) continue; const dd = G.dist(S.pos, d); if (dd < bd) { bd = dd; tgt = d } } }
+      if (tgt && isKnown(K(tgt.c, tgt.r))) { const p = center(tgt.c, tgt.r), x = p.x + 16, y = p.y - 52 + Math.sin(now * .004 + 1.3) * 4; g.save(); g.shadowColor = 'rgba(140,210,255,.9)'; g.shadowBlur = 12; g.fillStyle = '#9fdcff'; g.strokeStyle = '#123a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x + 8, y); g.lineTo(x, y + 10); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.stroke(); g.shadowBlur = 0;
+        g.font = '700 11px AgThai,system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0b2438'; g.fillStyle = '#e8f7ff'; const t = done ? '📜 ส่งงาน' : '📜 ' + k + '/' + gc.n; g.strokeText(t, x, y - 16); g.fillText(t, x, y - 16); g.restore() } } } catch (e) { }
   }
   function drawTrail() {
     if (S.trail.length < 2) return; g.save(); g.setLineDash([2, 7]); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,226,150,.9)'; g.lineWidth = 3;
@@ -863,7 +869,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
@@ -880,12 +886,17 @@
     const acts2 = te ? acts.filter(a => a.id !== 'event') : acts;
     return VT.walkTown(id, TW.key(id), acts2).finally(() => { if (VT.walkEvent === te) VT.walkEvent = null });
   }
+  /* v98.1391 · TODO 48.16 f: a gate that is SHUT (the enemy capital in wartime · the great cities before the prologue ends) is only told in the caption, and the token steps back to the hex it came from — no window to click away (entering enemy land and the warrant's arrest stay choices) */
+  function turnAway(title, html) {
+    say(title, html, 6200); const back = S.prev;
+    if (back && (back.c !== S.pos.c || back.r !== S.pos.r)) { S.pos = { c: back.c, r: back.r }; S.prev = null; const p = center(back.c, back.r); token.x = p.x; token.y = p.y; cam.tx = p.x; cam.ty = p.y; try { reveal(); save(); hudSync() } catch (e) { } }
+  }
   async function townVisit(poi) {
     const id = poi.town;
     /* v97.72 · the capital's gate stays shut until the prologue is over */
     /* v98.1318 · Nuleth's capital keeps its gate shut to people from Talchor while the war lasts (js/settlements.js enemyGate) */
-    if (window.Settlements?.SETTLEMENTS?.[id]?.enemyGate && warNow() >= 1) { await modal(`<h2>🏰 ${esc(poi.name)}</h2><p>${esc(window.Settlements.SETTLEMENTS[id].text)}</p><p>ทหารบนกำแพงเห็นตราทาลชอร์บนเสื้อผ้าคุณ ประตูไม่เปิดให้คนจากแดนศัตรูระหว่างสงคราม — "กลับไปเสียก่อนที่ธนูจะถามแทนเรา"</p>`, [{ label: 'ถอยออกมา', value: null }]); return }
-    if (window.TownServices && window.Settlements?.SETTLEMENTS?.[id]?.capital && !TownServices.capitalOpen()) { await modal(`<h2>🏰 ${esc(poi.name)}</h2><p>${esc(TOWN_TEXT[id])}</p><p>ทหารหน้าประตูเมืองยกหอกกั้น: "ช่วงนี้นครหลวงปิดรับคนนอก กลับไปก่อนเถอะ"</p><p style="font-size:12px;opacity:.75">เส้นทางไปเมืองใหญ่จะเปิดหลังจบบทนำ</p>`); return }
+    if (window.Settlements?.SETTLEMENTS?.[id]?.enemyGate && warNow() >= 1) { turnAway('🏰 ' + poi.name, `<p>${esc(window.Settlements.SETTLEMENTS[id].text)}</p><p>ทหารบนกำแพงเห็นตราทาลชอร์บนเสื้อผ้าคุณ ประตูไม่เปิดให้คนจากแดนศัตรูระหว่างสงคราม — "กลับไปเสียก่อนที่ธนูจะถามแทนเรา"</p>`); return }
+    if (window.TownServices && window.Settlements?.SETTLEMENTS?.[id]?.capital && !TownServices.capitalOpen()) { turnAway('🏰 ' + poi.name, `<p>${esc(TOWN_TEXT[id])}</p><p>ทหารหน้าประตูเมืองยกหอกกั้น: "ช่วงนี้นครหลวงปิดรับคนนอก กลับไปก่อนเถอะ"</p><p style="font-size:12px;opacity:.75">เส้นทางไปเมืองใหญ่จะเปิดหลังจบบทนำ</p>`); return }
     ev('town:visit', { town: id, townName: poi.name }); log('ถึง ' + poi.name); S.townVisits = (S.townVisits || 0) + 1; try { const g0 = WS.game(); if (g0 && window.MainStory?.atLeast(g0, 'signs')) window.MainStory.set(g0, 'seen_' + id, true) } catch (e) { }   /* v98.1255 · the bestiary (js/village-ui.js) lists the blight levels of the towns you have actually reached (TODO §47 R5) */   /* v97.55 · T7 duty counter */
     if (window.TownEvents) for (const m of TownEvents.arrive(S, id)) { log(m); toast(m) }
     try { const te = window.TownEvents?.today?.(id); if (te?.id) { S.tevSeen ||= {}; const key = te.id + ':' + S.day; if (S.tevSeen[id] !== key) { S.tevSeen[id] = key; ev('town:event', { kind: te.id, event: te.name, destName: townName(id), witness: [...S.party.map(p => p.key), ...(window.Settlements?.localIds?.(id) || [])] }) } } } catch (e) { }   /* v98.1366 · N4: the village hears what the hero saw in town (once per town per day) */
@@ -1119,29 +1130,30 @@
   /* ---------- v95.26 · landmarks on the way ---------- */
   async function landmark(t, k) {
     const e = t.enc, dang = G.danger(world, t); S.lmk = S.lmk || {};
+    /* v98.1391 · TODO 48.16 c: roadside places are walked, not clicked. The NEWS is heard on arrival (printed in the same card · no "ฟังข่าว" button) · the tower is climbed and the candle lit the moment you step there (told in the caption) · ruins: walking TO them on purpose goes straight in (passing through still asks) · only real choices keep a window: sleeping / buying / moving on */
     if (e.type === 'hamlet') {
+      let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('ชาวบ้านที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); news = `<p>🗨 <b>ข่าวจากชาวบ้าน</b> — ${lead ? 'ชาวบ้านเล่าถึง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'ชาวบ้านชี้ทางรอบ ๆ ให้ ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ'}</p>` }
       for (;;) {
-        const v = await modal(`<h2>🏘 ${esc(e.name)}</h2><p>หมู่บ้านเล็ก ๆ ไม่กี่หลังคาเรือน ควันไฟลอยจากปล่อง ชาวบ้านมองนักเดินทางอย่างสงสัยแต่ไม่ไม่เป็นมิตร</p><p>มี ${S.gold} 💰 · เสบียง ${S.food} · HP ${S.hp}/${S.maxHp}</p>`,
-          [{ label: 'พักค้างคืน · 8 💰', value: 'rest', disabled: S.gold < 8 }, { label: 'ซื้อเสบียง 2 ห่อ · 14 💰', value: 'food', disabled: S.gold < 14 }, { label: 'ฟังข่าวรอบ ๆ', value: 'news', disabled: S.lmk[k] === S.day }, { label: 'ไปต่อ', value: null, ghost: true }]);
+        const v = await modal(`<h2>🏘 ${esc(e.name)}</h2><p>หมู่บ้านเล็ก ๆ ไม่กี่หลังคาเรือน ควันไฟลอยจากปล่อง ชาวบ้านมองนักเดินทางอย่างสงสัยแต่ไม่ไม่เป็นมิตร</p>${news}<p>มี ${S.gold} 💰 · เสบียง ${S.food} · HP ${S.hp}/${S.maxHp}</p>`,
+          [{ label: 'พักค้างคืน · 8 💰', value: 'rest', disabled: S.gold < 8 }, { label: 'ซื้อเสบียง 2 ห่อ · 14 💰', value: 'food', disabled: S.gold < 14 }, { label: 'ไปต่อ', value: null, ghost: true }]);
         if (v === 'rest') { S.gold -= 8; passTime(S.hour < 8 ? 8 - S.hour : 32 - S.hour); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('พักที่ ' + e.name); toast('🛏 พักที่ ' + e.name + ' · ฟื้นเต็ม'); ev('rest:inn', { place: e.name }) }
         else if (v === 'food') { S.gold -= 14; S.food += 2; log('ซื้อเสบียงที่ ' + e.name) }
-        else if (v === 'news') { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('ชาวบ้านที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); await modal(`<h2>🗨 ข่าวจาก${esc(e.name)}</h2><p>${lead ? 'ชาวบ้านเล่าถึง <b>' + esc(lead.name) + '</b> — “' + esc(lead.rumor) + '”' : 'ชาวบ้านชี้ทางรอบ ๆ ให้ ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ'}</p>`) }
         else break; hudSync(); save();
       }
     } else if (e.type === 'outpost') {
-      const v = await modal(`<h2>🚩 ${esc(e.name)}</h2><p>ด่านไม้ล้อมรั้ว ทหารสองสามคนผลัดกันเฝ้าทาง ที่นี่ปลอดภัยพอให้ได้นั่งพักใต้หลังคา</p>`,
-        [{ label: 'ถามข่าวจากทหาร', value: 'news', disabled: S.lmk[k] === S.day }, { label: 'พักใต้หลังคา 4 ชม.', value: 'rest' }, { label: 'ไปต่อ', value: null, ghost: true }]);
-      if (v === 'news') { S.lmk[k] = S.day; const lead = newLead('ทหารที่ ' + e.name); for (const d of world.dests) if (S.leads?.[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 10).forEach(x => S.known[K(x.c, x.r)] = 1) } fogDirty = true; await modal(`<h2>🗨 ทหารที่${esc(e.name)}</h2><p>${lead ? 'มีข่าวลือเรื่อง <b>' + esc(lead.name) + '</b> — “' + esc(lead.rumor) + '”' : 'ทหารชี้ทางช่วงแรกไปยังที่ที่เจ้ากำลังตามหาให้'}</p>`) }
-      else if (v === 'rest') { passTime(4); S.fatigue = Math.round(S.fatigue / 2); S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .15)); log('พักที่ ' + e.name) }
+      let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; const lead = newLead('ทหารที่ ' + e.name); for (const d of world.dests) if (S.leads?.[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 10).forEach(x => S.known[K(x.c, x.r)] = 1) } fogDirty = true; news = `<p>🗨 <b>ข่าวจากทหาร</b> — ${lead ? 'มีข่าวลือเรื่อง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'ทหารชี้ทางช่วงแรกไปยังที่ที่เจ้ากำลังตามหาให้'}</p>` }
+      const v = await modal(`<h2>🚩 ${esc(e.name)}</h2><p>ด่านไม้ล้อมรั้ว ทหารสองสามคนผลัดกันเฝ้าทาง ที่นี่ปลอดภัยพอให้ได้นั่งพักใต้หลังคา</p>${news}`,
+        [{ label: 'พักใต้หลังคา 4 ชม.', value: 'rest' }, { label: 'ไปต่อ', value: null, ghost: true }]);
+      if (v === 'rest') { passTime(4); S.fatigue = Math.round(S.fatigue / 2); S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .15)); log('พักที่ ' + e.name) }
     } else if (e.type === 'tower') {
-      if (S.lmk[k]) { toast('เคยขึ้นไปดูแล้ว'); return false }
-      const v = await modal(`<h2>🗼 ${esc(e.name)}</h2><p>บันไดหินผุ ๆ วนขึ้นไปถึงยอด ถ้าปีนขึ้นไปจะมองเห็นไปได้ไกล (ใช้เวลา 1 ชม.)</p>`, [{ label: 'ปีนขึ้นไปดู', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
-      if (v === 'go') { S.lmk[k] = 1; passTime(1); revealArea(t.c, t.r, 7); log('มองจาก ' + e.name); toast('🗼 เห็นไกลรอบทิศ') }
+      if (S.lmk[k]) { say('🗼 ' + e.name, 'เคยขึ้นมามองแล้ว — เห็นทางรอบ ๆ อยู่แล้ว'); return false }
+      S.lmk[k] = 1; passTime(1); revealArea(t.c, t.r, 7); log('มองจาก ' + e.name); say('🗼 ' + e.name, 'ปีนบันไดหินวนขึ้นไปถึงยอด (1 ชม.) — มองเห็นไกลรอบทิศ');
     } else if (e.type === 'shrine') {
-      const v = await modal(`<h2>✦ ${esc(e.name)}</h2><p>แท่นหินเล็ก ๆ ริมทาง มีเทียนไขที่ใครสักคนจุดทิ้งไว้</p>`, [{ label: 'จุดเทียนอธิษฐาน', value: 'pray', disabled: S.lmk[k] === S.day }, { label: 'ไปต่อ', value: null, ghost: true }]);
-      if (v === 'pray') { S.lmk[k] = S.day; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); S.fatigue = Math.max(0, S.fatigue - 20); revealArea(t.c, t.r, 3); log('อธิษฐานที่ศาลริมทาง'); toast('✦ HP +30% · หายเหนื่อยบ้าง') }
+      if (S.lmk[k] === S.day) { say('✦ ' + e.name, 'เทียนที่จุดไว้ยังไม่ทันหมด — วันนี้ได้พรไปแล้ว พรุ่งนี้แวะมาใหม่'); return false }
+      S.lmk[k] = S.day; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); S.fatigue = Math.max(0, S.fatigue - 20); revealArea(t.c, t.r, 3); log('อธิษฐานที่ศาลริมทาง'); say('✦ ' + e.name, 'จุดเทียนอธิษฐานที่แท่นหินริมทาง — HP +30% หายเหนื่อยบ้าง');
     } else if (e.type === 'ruins') {
-      const v = await modal(`<h2>🏛 ${esc(e.name)}</h2><p>ซากหินที่ถูกเถาวัลย์กลืน ดูเหมือนข้างในยังมีทางเดินลึกเข้าไป อาจมีของมีค่า… หรือมีอะไรอาศัยอยู่</p>`, [{ label: 'เข้าไปสำรวจ', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
+      const meant = walkGoal && walkGoal.c === t.c && walkGoal.r === t.r;   /* v98.1391 · walked TO the ruins on purpose = in (↩ in the area map steps back) · only passing through still asks */
+      const v = meant ? 'go' : await modal(`<h2>🏛 ${esc(e.name)}</h2><p>ซากหินที่ถูกเถาวัลย์กลืน ดูเหมือนข้างในยังมีทางเดินลึกเข้าไป อาจมีของมีค่า… หรือมีอะไรอาศัยอยู่</p>`, [{ label: 'เข้าไปสำรวจ', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
       if (v === 'go') {
         const r = await areaExplore({ title: e.name, sub: 'สำรวจซากปรักหักพัง · หาห้องสมบัติให้เจอ', biome: t.biome, seed: world.seed ^ (t.c * 977 + t.r * 131), dang, foes: G.FOES[t.biome] || G.FOES.grass, prize: { gold: Math.round(40 + dang * 120), potion: 1 } });
         if (r === 'done') { S.cleared[k] = true; ev('ruins:explored', { place: e.name, biome: t.biome }) }
@@ -1370,6 +1382,7 @@
     let TM = {}; try { const T = window.Titles; if (T) { const g0 = WS.game(); { const ev = res.evolved || []; if (ev.length) { T.note(g0, 'evolve', ev.length); const k = ev.filter(e => e.dead).length; if (k) T.note(g0, 'evolveKill', k); window.Chaos?.seen(g0, ev) } } const got = T.battle(g0, { outcome: res.outcome, foe, boss: !!o.boss, elite, night, kills: res.kills || 0, hp0, hp1: S.hp, maxHp: S.maxHp, party: fighters.length, allyDown: (res.party || []).filter(r => r.hp <= 0).length }); TM = T.mods(g0); for (const d of got) { log('🏅 ได้รับฉายา «' + d.name + '» (' + T.TIERS[d.tier].name + ')'); toast('🏅 ฉายาใหม่ «' + d.name + '»'); if (d.tier >= 3) T.reveal(d) } if (got.length) WS.commit() } } catch (e) { }
     if (res.outcome === 'win') {
       S.battles++; S.kills += res.kills || 0; const gold = o.boss ? 0 : Math.round((10 + dang * 30 + (elite ? 20 : 0)) * (night ? 1.5 : 1) * (1 + (TM.gold || 0)) * (OBJ_GOLD[obj.split(':')[0]] || 1)); S.gold += gold; S.hp = Math.max(1, S.hp);
+      try { const gc = S.guild?.active; if (gc) { const was = (S.kills - (res.kills || 0)) - gc.base, now = S.kills - gc.base; if (was < gc.n && now >= gc.n) { log('📜 งานกิลด์ครบแล้ว: ' + gc.label); say('📜 งานกิลด์ครบแล้ว', 'เดินกลับหมู่บ้านไปที่โต๊ะงานกิลด์ — ◆ สีฟ้าบนหมู่บ้านชี้ทาง ส่งงานรับเงินได้เลย ไม่ต้องกดปุ่ม', 6500) } } } catch (e) { }   /* v98.1391 · 48.16 e */
       if (mini) { log('👑 ล้ม' + (MON_NAME_MINI[mini] || mini) + '!'); try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(MON_NAME_MINI[mini]) } catch (e) { } }   /* v98.1325 · a miniboss leaves a card too (its own first: card-sources BOSS_CARD) */
       const loot = dropLoot(foe, here.biome, dang, o.boss, res.evolved); if (loot && (loot.length || Object.keys(loot).length)) window.Sfx?.play('item-get');
       { const hp = window.Offices?.perk(S, 'hunter') || 0; if (hp) { S.food += hp; log('➶ พรานหลวงได้เสบียง +' + hp) } }   /* v97.57 · office perk */

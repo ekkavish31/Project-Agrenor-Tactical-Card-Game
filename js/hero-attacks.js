@@ -7,8 +7,8 @@
   const SETS = {
     male: {
       slash: { srcs: sequence(BASE, 'slash') }, thrust: { srcs: sequence(BASE, 'thrust') },
-      thrust2: { srcs: sequence(BASE, 'thrust2') }, slash2: { srcs: sequence(BASE, 'slash2', 'png') },
-      bowdraw: { srcs: [BASE + 'bowdraw.png'] }, read: { srcs: [BASE + 'read.png'] }
+      thrust2: { srcs: sequence(BASE, 'thrust2') }, slash2: { srcs: sequence(BASE, 'slash2') },   /* v98.1394 · the male two-hand slash / bow / read pictures are WebP now (they were PNG — the game asked for .webp first and fell back: 6 × 404 per page) */
+      bowdraw: { srcs: [BASE + 'bowdraw.webp'] }, read: { srcs: [BASE + 'read.webp'] }
     }
   };
   const available = { female: ['slash', 'thrust', 'slash2', 'thrust2'], kier: ['slash', 'thrust', 'slash2', 'thrust2'], bram: ['slash', 'slash2'], luna: ['thrust', 'thrust2'], mil: ['slash', 'thrust'] };

@@ -648,7 +648,7 @@
     return im;
   }
   if (typeof Image !== 'undefined') for (const [group, kinds] of Object.entries(SEQUENCE_GROUPS)) {
-    const extension = group === 'elements' || group === 'support' ? '.png' : '.webp';
+    const extension = '.webp';   /* v98.1394 · sequence-elements / sequence-support are WebP now (lossless · pixel-identical) — the .png name made every page 404 first */
     const im = loadSequenceImage('assets/fx/anim/sequence-' + group + extension);
     const more = loadSequenceImage('assets/fx/anim/twelve-' + group + '.webp');
     kinds.forEach((kind, row) => {

@@ -162732,7 +162732,7 @@
     },
     {
       "id": "male-slash2-1312-0",
-      "file": "assets/characters/hero-male/attack/slash2-1.png",
+      "file": "assets/characters/hero-male/attack/slash2-1.webp",
       "category": "allies",
       "status": "final",
       "size": [
@@ -162746,7 +162746,7 @@
     },
     {
       "id": "male-slash2-1312-1",
-      "file": "assets/characters/hero-male/attack/slash2-2.png",
+      "file": "assets/characters/hero-male/attack/slash2-2.webp",
       "category": "allies",
       "status": "final",
       "size": [
@@ -162760,7 +162760,7 @@
     },
     {
       "id": "male-slash2-1312-2",
-      "file": "assets/characters/hero-male/attack/slash2-3.png",
+      "file": "assets/characters/hero-male/attack/slash2-3.webp",
       "category": "allies",
       "status": "final",
       "size": [
@@ -162774,7 +162774,7 @@
     },
     {
       "id": "male-slash2-1312-3",
-      "file": "assets/characters/hero-male/attack/slash2-4.png",
+      "file": "assets/characters/hero-male/attack/slash2-4.webp",
       "category": "allies",
       "status": "final",
       "size": [
@@ -162788,7 +162788,7 @@
     },
     {
       "id": "male-bowdraw-1312-4",
-      "file": "assets/characters/hero-male/attack/bowdraw.png",
+      "file": "assets/characters/hero-male/attack/bowdraw.webp",
       "category": "allies",
       "status": "final",
       "size": [
@@ -162802,7 +162802,7 @@
     },
     {
       "id": "male-read-1312-5",
-      "file": "assets/characters/hero-male/attack/read.png",
+      "file": "assets/characters/hero-male/attack/read.webp",
       "category": "allies",
       "status": "final",
       "size": [
@@ -179034,22 +179034,22 @@
             "frames": [
               {
                 "assetId": "male-slash2-1312-0",
-                "src": "assets/characters/hero-male/attack/slash2-1.png",
+                "src": "assets/characters/hero-male/attack/slash2-1.webp",
                 "ms": 90
               },
               {
                 "assetId": "male-slash2-1312-1",
-                "src": "assets/characters/hero-male/attack/slash2-2.png",
+                "src": "assets/characters/hero-male/attack/slash2-2.webp",
                 "ms": 120
               },
               {
                 "assetId": "male-slash2-1312-2",
-                "src": "assets/characters/hero-male/attack/slash2-3.png",
+                "src": "assets/characters/hero-male/attack/slash2-3.webp",
                 "ms": 90
               },
               {
                 "assetId": "male-slash2-1312-3",
-                "src": "assets/characters/hero-male/attack/slash2-4.png",
+                "src": "assets/characters/hero-male/attack/slash2-4.webp",
                 "ms": 180
               }
             ]
@@ -179070,7 +179070,7 @@
             "frames": [
               {
                 "assetId": "male-bowdraw-1312-4",
-                "src": "assets/characters/hero-male/attack/bowdraw.png",
+                "src": "assets/characters/hero-male/attack/bowdraw.webp",
                 "ms": 90
               }
             ]
@@ -179091,7 +179091,7 @@
             "frames": [
               {
                 "assetId": "male-read-1312-5",
-                "src": "assets/characters/hero-male/attack/read.png",
+                "src": "assets/characters/hero-male/attack/read.webp",
                 "ms": 90
               }
             ]
