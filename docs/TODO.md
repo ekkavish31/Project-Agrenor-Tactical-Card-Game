@@ -1676,3 +1676,10 @@
 - ที่เป็น WebGL แล้ว: `js/vfx-*-gl.js` เอฟเฟกต์การรบ · `js/town-water.js` น้ำ · (ใหม่) `js/town-enclosure.js` กำแพง/รั้วรอบเมือง
 **ผลกับ fps:** WebGL วาดของที่เป็นรูปทรง/พื้นผิวโค้ดได้เร็วกว่า 2D (GPU) แต่มีต้นทุนคงที่ต่อเฟรม = วาดลง canvas GL แล้วคัดลอกเข้า canvas 2D ของเกม (`drawImage`) · ลดด้วย: เรนเดอร์ครึ่งความละเอียด · ข้ามเมื่อไม่มีของในจอ · cache เมื่อไม่ขยับ · ใช้ GL context เดียวร่วมกัน (ตอนนี้แยกต่อโมดูล — ควรรวมเมื่อย้ายหลายอย่าง) · มือถือรุ่นเก่าเสี่ยงสุด
 
+## Handoff — TB1f ขั้น 4 + กำแพงเมือง (สรุป 3 ธ.ค. 2026 · v98.1389)
+**ทำแล้ว (main):** ผังริมน้ำ/เนิน/ค่ายใน `js/town-builder.js` (โซน `terrain`) · วาดน้ำ/ลาด/ลานไฟลงพื้นผ่าน `TownMaps.paintTerrain` (`js/town-maps.js`, เรียกจาก `js/village-asset-edit.js`) · น้ำ WebGL `js/town-water.js` · กำแพง/รั้ว 8 แบบ WebGL `js/town-enclosure.js` (เส้น hull ตรง · หอมุม · เสาประตู · เว้นหน้าน้ำ) + `js/village-forest.js` (`style`, `ring`, hull กำหนดพื้นที่ป่า) · กฎ WebGL-only ใน AGENTS.md
+**วิธีตรวจ:** `node tools/test-town-builder.cjs` · `tools/check-town-maps.cjs` · `tools/e2e-town-maps.cjs` (29) · `tools/e2e-town-walk.cjs` · `tools/e2e-generated-towns.cjs` (รันทีละตัว ไม่รันพร้อมกัน — เคยล้มเพราะชนกัน) · ภาพทดสอบ: เปิด `village-town.html?town=<id>` แล้ว `zoom=.32` ใน console (ต้องมี WebGL: chromium `--use-gl=swiftshader`)
+**ต่อไป (ลำดับแนะนำ):** (1) ย้ายอาคารตัวแทน `code:bld`/`code:crate` เป็น WebGL (2) ย้ายของ 2D ตามรายการ "WebGL-only" ด้านบน และรวม GL context ของน้ำ/กำแพง (3) ฉากหลังเมือง · NPC Life รายเมือง/TB6 · TB3 ย่าน (4) ส่วนค้างขั้น 3: ส่งภาพอาคารแมพทำมือเข้า layout เฟินเวล · ปากเหมือง deepcairn เดินไม่ถึง · ◆ เควสบนสถานที่ · 404 `assets/tactics/imported/ally-guard-walk-sw/*` (ยังไม่รู้ว่ามีมาก่อนไหม)
+**รอผู้สร้าง (`docs/USER-TODO.md`):** อนุมัติชนิดกำแพงต่อเมือง (canon มีแค่ชอราซา=กำแพงสูง) · ดูหน้าตาในเกม/วัด fps · คำถามค้าง: เปลี่ยนฟอนต์ serif→sans ทั้งเกมไหม · รีวิว `docs/NPC-VOICE-TEMPLATES-REVIEW-TH.md` / `docs/NPC-BEATS-A1-REVIEW-TH.md` · ตรวจภาพเมนูหนังสือ/ฟองพูด NPC (v98.1360–1361)
+**ระวัง:** เซสชันอื่นรัน sed เปลี่ยนเลขเวอร์ชันทั้ง repo → ชนกันบ่อย: ก่อน push ให้ `git fetch` ดูเลขล่าสุด, merge, แก้ conflict โดยเลือกฝั่ง origin แล้วเลื่อนเลขใหม่
+
