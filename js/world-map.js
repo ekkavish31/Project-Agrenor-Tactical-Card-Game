@@ -853,7 +853,9 @@
   function storyEv(type, data) { ev(type, data); storyWatch() }
   function storyWatch() { try { const g = WS.game(), M = window.MainStory; if (!g || !M) return; const ran = !!M.flag(g, 'mipRan'), en = M.flag(g, 'ending') || null;
     if (ran && !M.flag(g, 'ev_mipRan')) { M.set(g, 'ev_mipRan', true); ev('story:mipRan', {}) }
-    if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) } } catch (e) { } }
+    if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
+    const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
+    if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
   window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
@@ -874,6 +876,7 @@
     if (window.TownServices && window.Settlements?.SETTLEMENTS?.[id]?.capital && !TownServices.capitalOpen()) { await modal(`<h2>🏰 ${esc(poi.name)}</h2><p>${esc(TOWN_TEXT[id])}</p><p>ทหารหน้าประตูเมืองยกหอกกั้น: "ช่วงนี้นครหลวงปิดรับคนนอก กลับไปก่อนเถอะ"</p><p style="font-size:12px;opacity:.75">เส้นทางไปเมืองใหญ่จะเปิดหลังจบบทนำ</p>`); return }
     ev('town:visit', { town: id, townName: poi.name }); log('ถึง ' + poi.name); S.townVisits = (S.townVisits || 0) + 1; try { const g0 = WS.game(); if (g0 && window.MainStory?.atLeast(g0, 'signs')) window.MainStory.set(g0, 'seen_' + id, true) } catch (e) { }   /* v98.1255 · the bestiary (js/village-ui.js) lists the blight levels of the towns you have actually reached (TODO §47 R5) */   /* v97.55 · T7 duty counter */
     if (window.TownEvents) for (const m of TownEvents.arrive(S, id)) { log(m); toast(m) }
+    try { const te = window.TownEvents?.today?.(id); if (te?.id) { S.tevSeen ||= {}; const key = te.id + ':' + S.day; if (S.tevSeen[id] !== key) { S.tevSeen[id] = key; ev('town:event', { kind: te.id, event: te.name, destName: townName(id) }) } } } catch (e) { }   /* v98.1366 · N4: the village hears what the hero saw in town (once per town per day) */
     try { const gA = WS.game(); for (const m of window.StoryCast?.arrive(gA, id) || []) { log(m); toast(m) } const prevS = window.MainStory?.stage(gA)?.id; window.MainStory?.check(gA); window.MilestoneScenes?.after(gA, prevS) } catch (e) { }   /* v98.487 · หมุดเรื่องที่เกมรู้เอง (ด่านระดับ + สิ่งที่ผู้เล่นทำ) */
     let walking = false;   /* v98.1283 · TODO §48.5: the player chose to walk this town (js/town-walk-maps.js) — after each choice the walk map opens again */
     /* v98.1331 · TODO §48.14 C: in a walkable town the crossroad does not pop up at the gate — the person waits at their station with a ◆ (walkTown 'cr:') */
