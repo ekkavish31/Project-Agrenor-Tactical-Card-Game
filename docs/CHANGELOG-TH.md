@@ -9896,6 +9896,15 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 40 ใบ เหลือภาพวาดด้วยโค้ด 0 ใบ
 - การ์ดที่เพิ่ม `vortex`, `slipCut`, `hitRun`, `rushLine`, `hookSwap`, `throwOver`, `teamStrike`, `followUp`, `markBrand`, `crossSlash`, `vitalStab`, `groundPound`, `staffSpin`, `runeBolt`, `lunge`, `tumbleCut`, `stoneSpike`, `galeLance`, `holyRay`, `chillWave`, `blinkBolt`, `windStep`, `emberDash`, `pierceShot`, `arcShot`, `fireArrow`, `backShot`, `empowerAura`, `shieldAura`, `vigorAura`, `staffCrack`, `weakCurse`, `sealGlyph`, `sunderRune`, `inkPoison`, `tomeSlam`, `glide`, `guardStep`, `breathStep`, `chargeRun`
 
+## v98.1385 — 3 ธันวาคม 2026 (กำแพง/รั้วรอบเมืองแบบ WebGL แทนป่าล้อม · กฎ WebGL-only)
+- `js/town-enclosure.js` (ใหม่) `TownEnclosure`: กำแพง/รั้วรอบเมืองวาดด้วย **WebGL ล้วน** 8 แบบ — กำแพงเมืองสูง (บล็อกหิน · ชายคาเมอร์ลอน · ช่องธนู) · กำแพงเตี้ย · รั้วไม้แหลม (ซุงตั้ง) · กำแพงซุง (ซุงนอน) · รั้วไม้ · รั้วไม้ซี่ · รั้วหินแห้ง · แนวพุ่ม — เงาบนพื้น · เสาประตูสองข้างทางออก · วาด 2 ชั้น (ครึ่งหลัง+เงาก่อนสไปรต์ · ครึ่งหน้าหลังสไปรต์)
+- เส้นกำแพงเป็น **เส้นตรงต่อเนื่อง** (convex hull ของเส้นขอบหมู่บ้าน ลดจุดให้เหลือไม่กี่ด้าน) ไม่โค้งงอตามขอบ · ป่าอยู่ **นอกกำแพงเท่านั้น** (`js/village-forest.js`: `style({wall,back,thin})`, `ring(step)`, hull กำหนดทั้งการวางต้นไม้และพื้นที่ป่ากั้นเดิน → ไม่มีกำแพงลอย/ป่าทับกำแพง) · ป่านอกกำแพงบางลงและเริ่มห่างออกไป
+- ตารางชนิดตามเมือง (`TownEnclosure.table`): **canon เดียว = ชอราซา กำแพงเมืองสูง** (CURRENT-ERA-CANON) · ที่เหลือเป็น **ข้อเสนอรอผู้สร้างอนุมัติ** (northgate สูง · haven เตี้ย · thornwatch รั้วไม้แหลม · deepcairn กำแพงซุง · willowshore รั้วไม้ซี่ · vinehollow รั้วหิน · brookmere พุ่ม · เมืองอื่นตามขนาด) → `docs/USER-TODO.md`
+- **เฟิร์นเวล:** ไม่มีรั้ว (ตามที่ผู้สร้างสั่ง) · ลดความหนาแน่นป่าลง 40%
+- กฎใหม่ใน `AGENTS.md` + หัวข้อ "WebGL-only" ใน `docs/TODO.md`: สิ่งที่ไม่ใช่ภาพต้องวาดด้วย WebGL เท่านั้น พร้อมรายการของ 2D ที่ต้องย้าย
+- เทสต์: e2e town-maps 29 · town-walk 8 ผ่าน · ตรวจภาพ lakenhold/deepcairn/fernvale/haven
+- ยังไม่ได้ทำ: มุมกำแพงเป็นเหลี่ยมแบบตัดตรง (ยังไม่มีหอที่มุม) · เมืองริมน้ำ (haven) ยังไม่ปรับกำแพงให้เว้นฝั่งน้ำ · ผู้สร้างตรวจรูปลักษณ์ในเกม
+
 ## v98.1384 — 3 ธันวาคม 2026 (TB1f ขั้น 4 ต่อ · วาดน้ำ/ทางลาดลงพื้น + น้ำ WebGL)
 - `js/town-maps.js` `paintTerrain(P)`: โซน `terrain` ของตัวสร้างถูกวาดลงพื้น `TownPaint` ตอนเปิด `?town=<id>` ที่ยังไม่มีพื้นที่บันทึกไว้ (น้ำ=`water`/`pond` เดินไม่ได้ · ทางลาด=`rock`/`scree` · ลานไฟ=`ash`) · เรียกจาก `js/village-asset-edit.js` `set()`
 - `js/town-water.js` (ใหม่) `TownWater`: น้ำ WebGL เคลื่อนไหว วาดทับพื้นก่อนวัตถุ — สีตามความลึก (ฟ้าอมเขียวตื้น → น้ำเงินลึก) · ลายไหล 2 ชั้น · ลายแสงใต้น้ำ · ประกายแดด · ฟองที่ชายฝั่ง · ขอบเนียน · เรนเดอร์ครึ่งความละเอียด · ปิดเองถ้า WebGL ใช้ไม่ได้ (`TownWater.off`) · เรียกใน `village-town.html` หลังวาดพื้น
