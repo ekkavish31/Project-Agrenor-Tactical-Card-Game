@@ -42,7 +42,22 @@
     for (const r of map.roads || []) { if (!r.pts || r.pts.length < 2) continue; roads.push(r.pts.map(([u, v]) => { const p = proj(u * K, v * K); return { x: Math.round(p.x), y: Math.round(p.y), w: r.kind === 'main' ? .745 : .5 } })); kinds.push(r.kind === 'main' ? 'main' : 'lane') }
     const ex = map.exit || { u: 0, v: 13.4 }, ep = pct(proj(ex.u * K, ex.v * K), 2, 98), sp = proj(ex.u * K, ex.v * K - 3);
     const exits = [['ทางเข้าออกหมู่บ้าน', 51, 5], ['ประตูหมู่บ้าน', 92, 10], ['ทางเข้าออกหมู่บ้าน', 94, 52], ['ทางเข้าออกหมู่บ้าน', 92, 87], ['ประตูหมู่บ้าน', ep.x, ep.y], ['ทางเข้าออกหมู่บ้าน', 6, 17]];
-    return { acts, id: tid, name: (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
+    return { acts, terrain: map.terrain || [], id: tid, name: (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
+  }
+  /* v98.1380 · step 4: the builder's terrain zones (water band · rocky slope · camp fire) painted onto the ground (TownPaint masks) when the town has no saved ground of its own */
+  function paintTerrain(P, tid) {
+    const m = tid || id ? get(tid) : null, Z = m?.terrain || []; if (!P || !Z.length) return 0; let n = 0;
+    for (const z of Z) {
+      const u0 = z.u0 * K, u1 = z.u1 * K, v0 = z.v0 * K, v1 = z.v1 * K, edge = Math.min(2.5, (v1 - v0) / 3);
+      for (let u = u0; u <= u1; u += 1) for (let v = v0; v <= v1; v += 1) {
+        const c = proj(u, v); let mat = null, r = 40;
+        if (z.kind === 'water') mat = v1 - v < edge || u - u0 < 1 || u1 - u < 1 ? 'water' : 'pond';
+        else if (z.kind === 'slope') mat = ((u * 7 + v * 13) | 0) % 5 === 0 ? 'scree' : 'rock';
+        else if (z.kind === 'fire') { mat = 'ash'; r = 34 }
+        if (mat) { P.dab(mat, c.x, c.y, r, .55, 1); n++ }
+      }
+    }
+    return n;
   }
   const cache = {};
   function get(tid) {
@@ -79,6 +94,6 @@
     }
     return n;
   }
-  root.TownMaps = { id, on: !!id, keys: KEYS, suffix, get, fromSub, fixDoors };
+  root.TownMaps = { paintTerrain, id, on: !!id, keys: KEYS, suffix, get, fromSub, fixDoors };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownMaps;
 })(typeof window !== 'undefined' ? window : globalThis);
