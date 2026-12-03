@@ -4,6 +4,7 @@
 - For World Event / Event Atlas work, also read section 10, the U6 decision gate, `docs/lore/GAME-ERA.md` and `docs/lore/WORLD-GEOGRAPHY.md`. Verify the current commit and actual files before describing implementation status.
 - Preserve confirmed lore. Keep proposals, awaiting-lore decisions and implementation readiness separate. Do not invent canon to fill missing content or unblock U6.
 - Audit required places, characters, factions and items against real repository sources. Cite paths and IDs, distinguish missing from unchecked, and consider existing entities before proposing new ones. Explain conflicts and evidence for suggested story links.
+- **งานของผู้ใช้แยกไฟล์ (3 ธ.ค. 2026):** `docs/TODO.md` = งาน AI เท่านั้น · งานที่ผู้ใช้ต้องทำเอง (เล่นทดสอบจริง · ตัดสิน/อนุมัติ canon · ตรวจ/รีวิว · วัดบนเครื่องจริง · เจนภาพนอกระบบ) อยู่ที่ `docs/USER-TODO.md` — เจองานแบบนี้ให้เพิ่มที่นั่น ไม่ใช่ใน TODO.md · ผู้ใช้ตัดสินแล้ว ให้ย้ายคำตอบเข้าเอกสาร canon/TODO ที่เกี่ยวข้องแล้วติ๊กข้อนั้นใน USER-TODO
 - Keep remaining tasks and cross-session handoff in `docs/TODO.md`; record completed changes in `docs/CHANGELOG-TH.md`. Documentation describing future tools does not mean those tools are implemented.
 - Follow version, cache, save ownership and validation rules in `docs/TODO.md`. Documentation-only changes do not need runtime script or asset changes.
 - Respond to the user in Thai.
