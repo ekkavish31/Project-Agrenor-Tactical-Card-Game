@@ -37,8 +37,21 @@
     for (const m of Object.values(root.TownWalkMaps?.MAPS || {})) { for (const s of m.stations || []) add(s.art); for (const p of m.props || []) add(p.art) }
     return [...out.values()];
   }
+  /* v98.1373 · BUILDING ticks live in the village layout (assets.buildings[id].chk · saved by the 🔍 detail window of a building), NOT in the ArtFrames store — so they were invisible here (creator 3 Dec 2026: "ticked Hotel, list says 0 buildings").
+     A building's picture: default building id → assets/village-town/<id>.webp · art 'house-02/03/hero' → assets/village-town/buildings/ · any other art name → assets/objects/<name>.webp. Browser: the live editor data (localStorage project-a-village-editor-v67) wins over the pushed default layout. */
+  const DEFAULT_B = /^(forge|healer|inn|market|shop|temple)$/;
+  const bSrc = (id, o) => { const n = o.art || id; if (DEFAULT_B.test(n)) return 'assets/village-town/' + n + '.webp'; if (/^house-(02|03|hero)$/.test(n)) return 'assets/village-town/buildings/' + n + '.webp'; return 'assets/objects/' + n + '.webp' };
+  function buildingTicks() {
+    const out = new Map(); let L = root.VillageDefaultLayout;
+    try { const live = JSON.parse(root.localStorage?.getItem('project-a-village-editor-v67') || 'null'); if (live) L = live } catch (e) { }
+    const B = L?.assets?.buildings || {};
+    for (const [id, o] of Object.entries(B)) { if (!o || !o.chk || !Object.keys(o.chk).length) continue; const src = bSrc(id, o), cur = out.get(src) || {}; for (const k of TICKS) if (o.chk[k]) cur[k] = 1; out.set(src, cur) }
+    return out;
+  }
   function rows() {
-    const AF = root.ArtFrames; const rs = pictures().map(p => { const c = AF?.tickOf?.(p.key) || AF?.get?.(p.key)?.chk || {}; return { ...p, chk: { b: !!c.b, r: !!c.r, s: !!c.s }, ready: TICKS.every(k => !!c[k]), meta: meta(p.key, p) } });
+    const AF = root.ArtFrames, BT = buildingTicks(), seen = new Set();
+    const rs = pictures().map(p => { seen.add(p.src); const c = { ...(AF?.tickOf?.(p.key) || AF?.get?.(p.key)?.chk || {}), ...(BT.get(p.src) || {}) }; return { ...p, chk: { b: !!c.b, r: !!c.r, s: !!c.s }, ready: TICKS.every(k => !!c[k]), meta: meta(p.key, p) } });
+    for (const [src, c] of BT) if (!seen.has(src)) { const p = { key: 'img:' + src, src, n: src.split('/').pop().replace(/\.webp$/, ''), g: '(อาคารหมู่บ้าน)' }; rs.push({ ...p, chk: { b: !!c.b, r: !!c.r, s: !!c.s }, ready: TICKS.every(k => !!c[k]), meta: meta(p.key, p) }) }
     return rs.sort((a, b) => (b.ready - a.ready) || String(a.g).localeCompare(String(b.g)) || String(a.n).localeCompare(String(b.n)));
   }
   const ready = (f = {}) => rows().filter(r => r.ready && (!f.role || r.meta.role === f.role) && (!f.biome || r.meta.biome === f.biome || r.meta.biome === 'any'));

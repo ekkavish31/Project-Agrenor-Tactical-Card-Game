@@ -58,14 +58,23 @@
       let got = 0, n = 0; for (const [k, q] of Object.entries(S.cargo || {})) { got += Math.round(q * ST().sellPrice(id, k) * 1.15); n += q }
       S.cargo = {}; S.gold += got; S.traded = (S.traded || 0) + n; F()?.add('merchants', 2, 'ขายสินค้าให้คาราวานต่างแดน'); out.push('🐫 ขายสินค้า ' + n + ' ชิ้นให้คาราวาน ได้ ' + got + ' 💰');
     } else if (E.id === 'patrol') {
-      ctx.passTime?.(4);
+      ctx.passTime?.(ctx.walked ? 2 : 4);   /* v98.1390 · walked the posts yourself: the rest of the round */
       if (r() < .3 && ctx.battle) { out.push('⚔ เจอโจรขณะลาดตระเวน!'); const res = await ctx.battle(); if (res !== 'win') { out.push('ยามช่วยไล่โจรไปได้ แต่ไม่ได้ค่าแรง'); return out } S.gold += 15; F()?.add(R, 2, 'ปราบโจรระหว่างลาดตระเวน') }
       S.gold += 15; F()?.add(R, 3, 'ช่วยยามลาดตระเวนที่' + townName(id)); const f = root.Law?.file(S, id); if (f?.heat) f.heat--; out.push('🛡 ลาดตระเวนครบ ได้ค่าแรง' + (out.length ? ' และรางวัลปราบโจร' : '') + ' · ชื่อเสียง +3');
     } else if (E.id === 'thief') {
-      const quick = ['rogue', 'ranger'].includes(ctx.job); if (r() < (quick ? .8 : .5)) { S.gold += 10; F()?.add(R, 3, 'จับขโมยที่' + townName(id)); out.push('🗝 จับขโมยได้! เจ้าของร้านให้ 10 💰 · ชื่อเสียง +3') } else out.push('💨 ขโมยหายเข้าซอยไปแล้ว');
+      const quick = ['rogue', 'ranger'].includes(ctx.job); if (ctx.walked || r() < (quick ? .8 : .5)) {   /* v98.1390 · §48.16d: caught him in the town map = caught */ S.gold += 10; F()?.add(R, 3, 'จับขโมยที่' + townName(id)); out.push('🗝 จับขโมยได้! เจ้าของร้านให้ 10 💰 · ชื่อเสียง +3') } else out.push('💨 ขโมยหายเข้าซอยไปแล้ว');
     }
     return out;
   }
-  root.TownEvents = { EVENTS, today, arrive, card, act };
+  /* v98.1390 · TODO §48.16d · today's event as something to DO in the walkable town map (js/story-quests.js townEv · js/town-quest.js spots) — null when there is nothing (done today · auto · not enough gold / cargo) */
+  const WALK = {
+    thief: { kind: 'thief', n: 1, flee: true, near: ['market', 'shop', 'square'], spread: 4, label: '🏃 ขโมย!', doneMsg: '🗝 จับได้แล้ว!' },
+    patrol: { kind: 'post', n: 3, near: ['gate', 'square', 'market', 'inn', 'temple', 'guild'], spread: 9, label: '🛡 จุดตรวจ', stepMsg: '🛡 ตรวจจุดนี้แล้ว', doneMsg: '🛡 ตรวจครบทุกจุด' },
+    games: { kind: 'target', n: 1, near: ['square'], spread: 3, label: '🎯 ซุ้มเกม', doneMsg: '🎯 เล่นเกม' },
+    collect: { kind: 'donate', n: 1, near: ['square', 'temple'], spread: 3, label: '🙏 กล่องเรี่ยไร', doneMsg: '🙏 บริจาค' },
+    caravan: { kind: 'caravan', n: 1, near: ['market', 'square'], spread: 4, label: '🐫 คาราวาน', doneMsg: '🐫 ขายสินค้า' }
+  };
+  function walkSpec(S, id) { const c = card(S, id), E = today(id); if (!E || !c?.button || c.button.disabled || !WALK[E.id]) return null; return { key: 'tev:' + id + ':' + E.id + ':' + day(), event: E.id, got: 0, done: false, ...WALK[E.id] } }
+  root.TownEvents = { EVENTS, WALK, today, arrive, card, act, walkSpec };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownEvents;
 })(typeof window !== 'undefined' ? window : globalThis);
