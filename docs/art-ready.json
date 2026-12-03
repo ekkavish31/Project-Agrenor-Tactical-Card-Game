@@ -1,0 +1,274 @@
+{
+ "updated": "2026-12-03",
+ "counts": {
+  "all": 388,
+  "ready": 37,
+  "partial": 0,
+  "byRole": {
+   "deco": 17,
+   "fence": 4,
+   "prop": 16
+  }
+ },
+ "ready": [
+  {
+   "key": "decor:flower-box",
+   "src": "assets/village-town/decor/flower-box.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:woodpile",
+   "src": "assets/village-town/decor/woodpile.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:cart",
+   "src": "assets/village-town/decor/cart.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/village-town/props/picnic-bench.webp",
+   "src": "assets/village-town/props/picnic-bench.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:well",
+   "src": "assets/village-town/decor/well.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:pond-lilies",
+   "src": "assets/village-town/decor/pond-lilies.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:flower-bed",
+   "src": "assets/village-town/decor/flower-bed.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:bench",
+   "src": "assets/village-town/decor/bench.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:lamp-post",
+   "src": "assets/village-town/decor/lamp-post.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:banner-pole",
+   "src": "assets/village-town/decor/banner-pole.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:plant-large",
+   "src": "assets/interior/plant-large.webp",
+   "role": "deco",
+   "biome": "forest",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/village-town/nature/w1-oak-grove.webp",
+   "src": "assets/village-town/nature/w1-oak-grove.webp",
+   "role": "deco",
+   "biome": "forest",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/tactics/tree.webp",
+   "src": "assets/tactics/tree.webp",
+   "role": "deco",
+   "biome": "forest",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/village-town/nature/w1-oak-tree.webp",
+   "src": "assets/village-town/nature/w1-oak-tree.webp",
+   "role": "deco",
+   "biome": "forest",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/tactics/props/bush.webp",
+   "src": "assets/tactics/props/bush.webp",
+   "role": "deco",
+   "biome": "forest",
+   "by": "ai"
+  },
+  {
+   "key": "int:crate-stack",
+   "src": "assets/interior/crate-stack.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:stone-wall-low",
+   "src": "assets/village-town/decor/stone-wall-low.webp",
+   "role": "fence",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:hedge-row",
+   "src": "assets/village-town/decor/hedge-row.webp",
+   "role": "fence",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/objects/iron-fence2.webp",
+   "src": "assets/objects/iron-fence2.webp",
+   "role": "fence",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "img:assets/objects/iron-fence4.webp",
+   "src": "assets/objects/iron-fence4.webp",
+   "role": "fence",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:sack-pile",
+   "src": "assets/interior/sack-pile.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:weapon-display",
+   "src": "assets/interior/weapon-display.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:cloth-shelf",
+   "src": "assets/interior/cloth-shelf.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:veg-basket",
+   "src": "assets/interior/veg-basket.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:till-scale",
+   "src": "assets/interior/till-scale.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:cheese-table",
+   "src": "assets/interior/cheese-table.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:stall-green",
+   "src": "assets/interior/stall-green.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:stall-red",
+   "src": "assets/interior/stall-red.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:stall-gold",
+   "src": "assets/interior/stall-gold.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:market-stall-blue",
+   "src": "assets/village-town/decor/market-stall-blue.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:v1-veg-stand",
+   "src": "assets/village-town/decor/v1-veg-stand.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:fruit-crate",
+   "src": "assets/interior/fruit-crate.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:rack-weapons",
+   "src": "assets/interior/rack-weapons.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "decor:hay",
+   "src": "assets/village-town/decor/hay.webp",
+   "role": "prop",
+   "biome": "farm",
+   "by": "ai"
+  },
+  {
+   "key": "decor:v1-wheelbarrow",
+   "src": "assets/village-town/decor/v1-wheelbarrow.webp",
+   "role": "prop",
+   "biome": "farm",
+   "by": "ai"
+  },
+  {
+   "key": "int:map-table",
+   "src": "assets/interior/map-table.webp",
+   "role": "prop",
+   "biome": "any",
+   "by": "ai"
+  },
+  {
+   "key": "int:trunk",
+   "src": "assets/interior/trunk.webp",
+   "role": "deco",
+   "biome": "any",
+   "by": "ai"
+  }
+ ]
+}

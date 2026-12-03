@@ -1,0 +1,34 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>asset พร้อมใช้ · Project A</title>
+<style>
+body{margin:0;background:#18231f;color:#f0e8d0;font:14px/1.5 VillageThai,system-ui,"Noto Sans Thai",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#1f3029;border-bottom:1px solid #4a6a58;padding:10px 16px}
+h1{margin:0 0 4px;font-size:18px}small,.muted{color:#b9c8b0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+select,input,button{font:inherit;background:#26382f;color:#f0e8d0;border:1px solid #5a7a68;border-radius:8px;padding:4px 8px}button{cursor:pointer;background:#c9902e;color:#2a1a04;font-weight:700}
+.stats span{display:inline-block;margin-right:14px}.stats b{color:#ffd27a}
+table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid #2e4338;text-align:left;vertical-align:middle}th{position:sticky;top:96px;background:#1c2b24}
+td img{height:54px;max-width:96px;object-fit:contain;background:#243a30;border-radius:6px}
+.t{font-weight:700;letter-spacing:.1em}.on{color:#7be08a}.off{color:#5c6e62}.ready td:first-child{box-shadow:inset 3px 0 #7be08a}.guess{color:#ffb86a}
+</style></head><body>
+<header><h1>🧱 asset พร้อมใช้ <small>(ติ๊กครบ 3 สีในหน้า 🔍 แก้ละเอียด · AI ใช้สร้างเมืองได้เฉพาะรายการนี้)</small></h1>
+<div class="stats" id="stats"></div>
+<div class="bar"><select id="fReady"><option value="">ทั้งหมด</option><option value="1">พร้อมใช้</option><option value="p">ติ๊กบางข้อ</option><option value="0">ยังไม่ติ๊ก</option></select>
+<select id="fRole"><option value="">ทุกบทบาท</option><option>building</option><option>prop</option><option>deco</option><option>fence</option></select>
+<input id="q" placeholder="ค้นหาชื่อ / ไฟล์"><button id="push">⬆ Push บทบาท/ภูมิประเทศ</button><span class="muted" id="msg"></span></div>
+<small class="muted">🟦 กรอบฟ้า=การบัง · 🟥 กรอบแดง=บล็อกการเดิน · 📐 สัดส่วนเทียบตัวละคร · ค่า <span class="guess">สีส้ม</span> = AI เดาให้ ยังไม่ได้ยืนยัน (แก้แล้วเปลี่ยนเป็นของคุณ) · ดูไฟล์ใน repo: <code>node tools/report-art-ready.cjs</code></small></header>
+<table><thead><tr><th>ภาพ</th><th>ชื่อ · กลุ่ม</th><th>🟦</th><th>🟥</th><th>📐</th><th>บทบาท</th><th>ภูมิประเทศ</th></tr></thead><tbody id="rows"></tbody></table>
+<script src="js/editor-store.js"></script><script src="js/game-settings.js"></script><script src="js/placeable-art.js"></script><script src="js/piece-geometry.js"></script><script src="js/art-frames.js"></script><script src="js/town-walk-maps.js"></script><script src="js/art-ready.js"></script><script src="js/github-push.js"></script>
+<script>
+const ROLES=['building','prop','deco','fence'],BIOMES=['any','temperate','snow','coast','forest','ruins','mine','farm'],esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opt=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+function draw(){const f=document.getElementById('fReady').value,fr=document.getElementById('fRole').value,q=document.getElementById('q').value.trim().toLowerCase(),c=ArtReady.counts();
+ document.getElementById('stats').innerHTML=`<span>ทั้งหมด <b>${c.all}</b></span><span>พร้อมใช้ <b>${c.ready}</b></span><span>ติ๊กบางข้อ <b>${c.partial}</b></span><span>${Object.entries(c.byRole).map(([k,v])=>k+' <b>'+v+'</b>').join(' · ')||'— ยังไม่มีชิ้นไหนพร้อม'}</span>`;
+ const rs=ArtReady.rows().filter(r=>(!f||(f==='1'?r.ready:f==='0'?!r.chk.b&&!r.chk.r&&!r.chk.s:!r.ready&&(r.chk.b||r.chk.r||r.chk.s)))&&(!fr||r.meta.role===fr)&&(!q||(r.n+' '+r.src+' '+r.g).toLowerCase().includes(q)));
+ document.getElementById('rows').innerHTML=rs.slice(0,600).map(r=>`<tr class="${r.ready?'ready':''}" data-k="${esc(r.key)}"><td><img loading="lazy" src="${esc(r.src)}" alt=""></td><td>${esc(r.n)}<br><small class="muted">${esc(r.g)} · ${esc(r.src.split('/').pop())}</small></td>
+ ${['b','r','s'].map(k=>`<td class="t ${r.chk[k]?'on':'off'}">${r.chk[k]?'✔':'—'}</td>`).join('')}
+ <td><select data-f="role" class="${r.meta.by==='ai'?'guess':''}">${opt(ROLES,r.meta.role)}</select></td><td><select data-f="biome" class="${r.meta.by==='ai'?'guess':''}">${opt(BIOMES,r.meta.biome)}</select></td></tr>`).join('')+(rs.length>600?`<tr><td colspan="7" class="muted">แสดง 600 จาก ${rs.length} · ใช้ตัวกรอง</td></tr>`:'')}
+document.getElementById('rows').addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(!s)return;const k=s.closest('tr').dataset.k;ArtReady.setMeta(k,{[s.dataset.f]:s.value});const r=ArtReady.rows().find(x=>x.key===k);if(r){for(const x of s.closest('tr').querySelectorAll('select'))x.classList.remove('guess')}});
+for(const id of['fReady','fRole','q'])document.getElementById(id).addEventListener('input',draw);addEventListener('art-frames',draw);
+document.getElementById('push').onclick=async()=>{const m=document.getElementById('msg');try{m.textContent='กำลัง push …';await GitHubPush.pushSettings([ArtReady.KEY],'บทบาท/ภูมิประเทศของ asset',[],t=>m.textContent=t||'');m.textContent='เรียบร้อย'}catch(e){m.textContent='ไม่สำเร็จ: '+(e.message||e)}};
+draw();
+</script></body></html>
