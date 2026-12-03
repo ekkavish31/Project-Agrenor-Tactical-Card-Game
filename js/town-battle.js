@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1402';
+  const V = '98.1405';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -86,6 +86,8 @@
     snowOwl: { name: 'นกเค้าหิมะ', hp: 26, iq: 1, move: 5, atk: 8, scale: .85, fx: 'wind', img: 'snowOwl', range: 3, fly: true, el: 'ice' },
     dummy: { name: 'หุ่นฟาง', hp: 40, iq: 0, move: 0, atk: 0, scale: 1, fx: 'blunt', img: '../scarecrow', passive: true, el: 'earth' }
   };
+  /* v98.1405 · Master Audit: monsters marked spritePortrait have no card portrait (en-<kind>.webp → 404 in the duel window) — js/battle-portrait.js asks here for the sprite instead */
+  window.FbMonSprite = k => { const a = MON[k]; return a?.spritePortrait ? 'assets/enemies/' + a.img + '.webp' : null };
   /* v98.58 · evolution (วิวัฒน์): the next form of a monster, fought mid-battle (rules + hidden odds: js/flat-battle.js evolveCheck). Data only — add a pair to give another monster a next form. */
   const EVOLVE = { pumpkin: ['pumpkinBoss', 3], wolf: ['shadowWolf', 1], frostWolf: ['yeti', 2], snowKobold: ['yeti', 2], kobold: ['golem', 2] };   /* [next form, tier: 1 → elite · 2 → mini-boss · 3 → boss] — the tier decides the chaos item it leaves (js/chaos.js) */
   const MK = MON[Q.get('m')] ? Q.get('m') : 'bandit', MT = MON[MK];

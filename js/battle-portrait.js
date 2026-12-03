@@ -97,6 +97,7 @@
     if (u.side === 'monster') {
       const mk = u.artKind || u.evoShow || u.kind;
       if (!o.monCode && bossPortrait(u)) return { src: `assets/portraits/boss-${mk}-${BOSS_EXPR[m] || 'neutral'}.webp`, pos: '50% 8%', size: '100%', kind: 'real' };
+      const sp = !o.monCode && root.FbMonSprite?.(mk); if (sp) return { src: sp, pos: '50% 100%', size: 'contain', kind: 'still' };   /* v98.1405 · no en- card portrait for these (same rule as the turn queue in js/town-battle.js faceFor) */
       return o.monCode && root.CodeMonsters ? { src: root.CodeMonsters.icon(mk), pos: '50% 50%', size: '100%', kind: 'still' } : { src: `assets/cards/portraits/en-${mk}.webp`, pos: '50% 28%', size: '150%', kind: 'still' };
     }
     const isHero = u.id === 'hero', isSib = u.key === 'sib';
