@@ -36,8 +36,9 @@
   let tries = 0; const t = setInterval(() => {
     if (++tries > 40) { clearInterval(t); return }
     if (!row.querySelector('.hud-ico')) return; clearInterval(t);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-ico'; b.dataset.hud = 'leave'; b.title = 'กลับหมู่บ้าน';
-    b.innerHTML = '<span class="hud-medal has-img"><img src="assets/icons/menu/village.webp" alt="" draggable="false"></span><span class="hud-lbl">กลับหมู่บ้าน</span>';
-    b.onclick = () => { if ($('leave')) $('leave').click(); else root.InteriorUI?.leave?.() }; const first = row.querySelector('.hud-ico'); row.insertBefore(b, first);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-ico'; b.dataset.hud = 'leave'; const WLD = !!root.__hudWorld; b.title = WLD ? 'เข้าหมู่บ้าน' : 'กลับหมู่บ้าน';   /* v98.1386 · on the world map (world-map.html sets __hudWorld) the same slot enters the village — TODO §42 C1 */
+    b.innerHTML = '<span class="hud-medal has-img"><img src="assets/icons/menu/village.webp" alt="" draggable="false"></span><span class="hud-lbl">' + (WLD ? 'เข้าหมู่บ้าน' : 'กลับหมู่บ้าน') + '</span>';
+    if (WLD) row.querySelector('[data-hud="map"]')?.remove();   /* the world map IS the map: no "แผนที่" icon */
+    b.onclick = () => { if (WLD) { $('wmVillage')?.click(); return } if ($('leave')) $('leave').click(); else root.InteriorUI?.leave?.() }; const first = row.querySelector('.hud-ico'); row.insertBefore(b, first);
   }, 100);
 })(window);
