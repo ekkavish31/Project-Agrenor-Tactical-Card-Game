@@ -18,7 +18,6 @@ dialog#collectionFocus.grim::after{content:'';position:absolute;inset:0;pointer-
 /* v98.853 · new book (16:9): the frame, card, divider and text follow its pages; the page-turn frames hide the frame and the page content while they play */
 dialog#collectionFocus.grim.cb-turning::after,dialog#collectionFocus.grim.cb-turning>*{opacity:0}
 dialog#collectionFocus.grim::after,dialog#collectionFocus.grim>*{transition:opacity .12s}
-body.gt-on dialog#collectionFocus.grim{--gw:min(86vw,140vh);margin-top:calc(2vh + 6px)}
 dialog#collectionFocus.grim.in-book{animation:none}dialog#collectionFocus.grim.in-book::before{filter:none}dialog#collectionFocus.grim.in-book::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}dialog#collectionFocus.grim.in-book .gm-ember{display:none}
 #collectionFocus.grim .collection-close{right:calc(var(--gw)*-.081)!important;top:calc(var(--gw)*.004)!important;width:calc(var(--gw)*.07)!important;height:auto!important;padding:calc(var(--gw)*.035) 0 0!important;background:url(assets/ui/close-x.webp) center top/auto calc(var(--gw)*.032) no-repeat!important;justify-content:center;align-items:flex-end;font-size:calc(var(--gw)*.0125)!important}   /* the same place and look as the book's close (right of the top-right corner) */
 #collectionFocus.grim>*{z-index:1}
