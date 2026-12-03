@@ -1,0 +1,82 @@
+/* v98.1359 · TOWN MAPS — every town on the FERNVALE-TYPE map (village-town.html?town=<id>) (creator 3 Dec 2026 · TODO 48.15 TB1f).
+   "A town must use the Fernvale kind of map, not the sub-map" — so village-town.html is now multi-town:
+   • ?town=<id> (id ≠ fernvale) → this file decides the town's places (`base`), gates (`exits`), starting layout (VillageDefaultLayout format: places x/y %, facing SW/SE, roads as polylines, kinds) and where the hero appears.
+   • OWN SAVES PER TOWN: the 5 browser-storage keys of the village page get the suffix '@<id>' (layout, positions, custom places, hidden places, prefabs). Fernvale (no ?town) keeps its keys untouched, so nothing of Fernvale can leak into a town or the other way round.
+   • The layout starts as VillageDefaultLayout of the TOWN (assigned AFTER editor-store.js, so the editor seeds the town's own key — never Fernvale's).
+   • Source of a town (step 1): the auto town builder (js/town-builder.js) → fromSub() converts its plan (cells, door sides) to the village format. Step 2 (TODO 48.15) makes the builder emit this format directly.
+   API: TownMaps.{id, on, get(id), fromSub(map, id), keys, suffix(key)} · load this file FIRST in village-town.html (it patches Storage before editor-store.js). */
+(function (root) {
+  'use strict';
+  let id = null; try { id = new URLSearchParams(root.location.search).get('town') } catch (e) { }
+  if (id === 'fernvale' || !/^[a-z0-9_-]+$/i.test(id || '')) id = null;
+  const KEYS = ['project-a-village-editor-v67', 'project-a-village-main-v1', 'project-a-village-custom-places-v1', 'project-a-village-hidden-places-v1', 'project-a-village-prefabs-v1'];
+  const PRE = 'es-base:';   /* editor-store keeps the pushed copy of each key under this prefix */
+  const suffix = k => { if (!id || typeof k !== 'string') return k; const b = k.startsWith(PRE) ? k.slice(PRE.length) : k; return KEYS.includes(b) ? k + '@' + id : k };
+  if (id && root.Storage) {
+    const P = root.Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem;
+    P.getItem = function (k) { return g.call(this, suffix(k)) };
+    P.setItem = function (k, v) { return s.call(this, suffix(k), v) };
+    P.removeItem = function (k) { return r.call(this, suffix(k)) };
+  }
+  /* the pushed game settings (js/game-settings.js) hold Fernvale's copy of these keys (custom places, hidden places…): a town must not be seeded with them → strip them before editor-store sees the settings
+     (non-configurable on purpose: editor-store.js then cannot replace this accessor, and calls seed itself through ours) */
+  if (id) { let gs; try { Object.defineProperty(root, 'GAME_SETTINGS', { configurable: false, enumerable: true, get: () => gs, set: v => { gs = v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !KEYS.includes(k))) : v; try { root.EditorStore?.seed?.(gs) } catch (e) { } } }) } catch (e) { } }
+  const MX = 44.8, MY = 25.2, K = 2;   /* K = village cells per sub-map cell */
+  const proj = (u, v) => ({ x: 2240 + (u - v) * 28, y: 1232 + (u + v) * 14 });
+  const pct = (p, lo = 3, hi = 97) => ({ x: Math.max(lo, Math.min(hi, +(p.x / MX).toFixed(3))), y: Math.max(lo, Math.min(hi, +(p.y / MY).toFixed(3))) });
+  const FACE = { S: 'SW', N: 'SW', E: 'SE', W: 'SE' };
+  const hOf = s => { const m = /^code:bld:[\d.]+:[\d.]+:(\d+)/.exec(s.art || ''); return m ? +m[1] : 90 };
+  const ROOF = ['#a75939', '#ac5735', '#944937', '#4d7b78', '#aa6039', '#b65d45'];
+  /* a builder plan (sub-map format: stations / roads / exit, cells) → { base, exits, EXIT_ON, layout, spawn } of the village format */
+  function fromSub(map, tid) {
+    const st = map.stations || [], base = [], places = {};
+    const sq = { id: 'square', name: 'ลานกลางเมือง', ...pct({ x: proj(0, 0).x, y: proj(0, 0).y + 3.4 * 14 }) };
+    base.push(['square', sq.name, sq.x, sq.y, 1.7, 1.7, 35, '#82b6b5']); places.square = { x: sq.x, y: sq.y, facing: 'SW' };
+    st.forEach((s, i) => {
+      const u = s.u * K, v = s.v * K, w = Math.max(1.2, s.w * K / 2), d = Math.max(1.2, s.d * K / 2), c = proj(u, v), p = pct({ x: c.x, y: c.y + (w + d) * 14 });   /* village w / d are HALF extents */
+      const house = /^house/.test(s.id), facing = FACE[s.face] || 'SW';
+      base.push([house ? 'npc-' + s.id : s.id, s.name, p.x, p.y, w / 2, d / 2, Math.round(hOf(s) * .6), ROOF[i % ROOF.length]]);
+      places[house ? 'npc-' + s.id : s.id] = { x: p.x, y: p.y, facing };
+    });
+    const roads = [], kinds = [];
+    for (const r of map.roads || []) { if (!r.pts || r.pts.length < 2) continue; roads.push(r.pts.map(([u, v]) => { const p = proj(u * K, v * K); return { x: Math.round(p.x), y: Math.round(p.y), w: r.kind === 'main' ? .745 : .5 } })); kinds.push(r.kind === 'main' ? 'main' : 'lane') }
+    const ex = map.exit || { u: 0, v: 13.4 }, ep = pct(proj(ex.u * K, ex.v * K), 2, 98), sp = proj(ex.u * K, ex.v * K - 3);
+    const exits = [['ทางเข้าออกหมู่บ้าน', 51, 5], ['ประตูหมู่บ้าน', 92, 10], ['ทางเข้าออกหมู่บ้าน', 94, 52], ['ทางเข้าออกหมู่บ้าน', 92, 87], ['ประตูหมู่บ้าน', ep.x, ep.y], ['ทางเข้าออกหมู่บ้าน', 6, 17]];
+    return { id: tid, name: (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
+  }
+  const cache = {};
+  function get(tid) {
+    tid = tid || id; if (!tid) return null; if (cache[tid]) return cache[tid];
+    const TB = root.TownBuilder, SET = root.Settlements; if (!TB || !SET) return null;
+    const spec = TB.specFor(tid, {}); if (!spec) return null; spec.village = true; const b = TB.build(spec); if (!b) return null;
+    return (cache[tid] = fromSub(b.map, tid));
+  }
+  /* EDITOR: in the editor's 🏘 เมือง tab (village-town.html?edit=1&town=<id>) a small picker switches town (each town has its own saves) */
+  function picker() {
+    let q; try { q = new URLSearchParams(root.location.search) } catch (e) { return }
+    if (q.get('edit') !== '1' || !(id || q.get('towns') === '1')) return;
+    const SET = root.Settlements, ids = Object.keys((SET && SET.SETTLEMENTS) || {}).filter(t => t !== 'fernvale' && root.TownBuilder?.specFor?.(t, {}));
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:99999;background:#fff8e6;border:2px solid #8a5a2b;border-radius:8px;padding:4px 8px;font:13px AgThai,system-ui,sans-serif;color:#3a2410;display:flex;gap:6px;align-items:center';
+    box.innerHTML = '<b>🏘 เมือง</b><select id="townPick">' + ['fernvale', ...ids].map(t => `<option value="${t}"${(id || 'fernvale') === t ? ' selected' : ''}>${(SET.SETTLEMENTS[t] && SET.SETTLEMENTS[t].name) || t}</option>`).join('') + '</select><small>เซฟแยกรายเมือง · เมืองใหม่เริ่มจากผังอัตโนมัติ</small>';
+    document.body.appendChild(box);
+    box.querySelector('select').onchange = e => { const t = e.target.value; q.delete('town'); if (t !== 'fernvale') q.set('town', t); q.set('towns', '1'); root.location.search = '?' + q.toString() };
+  }
+  if (root.document) root.document.addEventListener('DOMContentLoaded', () => setTimeout(picker, 400));
+  /* DOOR FIXER (runs in the village page, only for ?town): the engine draws every place with its own picture and red frame, whose size the plan does not know. A place whose default door falls
+     inside a red frame (or cannot be reached) gets an `entry` = the nearest free spot to its front, found with the page's own walking rules. Places that already have an entry (creator / earlier run) are left alone.
+     Returns the number of doors set. */
+  function fixDoors(P) {
+    let n = 0; const start = P.hero;
+    for (const o of P.locations) {
+      if (o.id === 'square' || o.entry) continue;
+      const d = P.door(o); if (!P.blockedFree(d.u, d.v) && P.findPath(start, d).length) continue;
+      const cand = []; for (let a = -40; a <= 40; a++) for (let b = -40; b <= 40; b++) { const q = { u: d.u + a * .5, v: d.v + b * .5 }; if (!P.blockedFree(q.u, q.v)) cand.push([Math.hypot(a, b), q]) }
+      cand.sort((x, y) => x[0] - y[0]); const c = P.center(o); let ok = false;
+      for (const [, q] of cand.slice(0, 500)) { const k = P.canonical(o, q.u, q.v); o.entry = { du: Math.round((k.u - c.u) * 2) / 2, dv: Math.round((k.v - c.v) * 2) / 2 }; const e = P.door(o); if (!P.blockedFree(e.u, e.v) && P.findPath(start, e).length) { ok = true; n++; break } }   /* judged with the page's own door(o) (it snaps entries to the half cell) */
+      if (!ok) delete o.entry;
+    }
+    return n;
+  }
+  root.TownMaps = { id, on: !!id, keys: KEYS, suffix, get, fromSub, fixDoors };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TownMaps;
+})(typeof window !== 'undefined' ? window : globalThis);

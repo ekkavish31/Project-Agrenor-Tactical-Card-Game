@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1315';
+  const V = '98.1358';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -875,7 +875,7 @@
     await wait(450); els.forEach(e => { e.style.transition = '' });
     setTimeout(() => els.forEach(e => e.classList.remove('new')), 2200);
   }
-  function toast(t) { const d = document.createElement('div'); d.className = 'fb-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1700) }
+  function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 1700 }); const d = document.createElement('div'); d.className = 'fb-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1700) }
   /* v97.12 · battle opening (B13, first part): the field's name and the win / lose rule come in, the camera looks at the enemy leader,
      then back to the party. Skipped when the arena is only warming up and with reduced motion (CINE off). */
   /* ---------- v98.573 · battle conversations (js/battle-talk.js) ---------- */
@@ -1340,10 +1340,26 @@
       return { foes, turns: st.turns, secs: Math.round((Date.now() - STAT.t0) / 1000), dealt: STAT.dealt, taken: STAT.taken, kills: STAT.kills, healed: STAT.healed, dotFoe: STAT.dotFoe, dotUs: STAT.dotUs, crit: STAT.crit, adv: STAT.adv, dis: STAT.dis, flank: STAT.flank, high: STAT.high, cards, items: Object.values(st.itemsUsed || {}).reduce((a, n) => a + n, 0), maxHit: STAT.max } } catch (e) { return null }
   }
   let reported = false;
+  /* v98.1335 · objective check: the moment the fight (and its after-talk) ends, a VA paper window lists this fight's conditions with ✓ / ✗ — no waiting; "รับทราบ" (Space / Enter / click) then opens VICTORY or DEFEAT by whether they were met */
+  function conditionCheck(outcome) {
+    if (outcome !== 'win' && outcome !== 'lose') return Promise.resolve();
+    if (!document.getElementById('fbCondCss')) { const c = document.createElement('style'); c.id = 'fbCondCss'; c.textContent = `#fbCond{position:fixed;inset:0;z-index:2900;display:grid;place-items:center;background:#0008;animation:fbCondIn .25s ease both}@keyframes fbCondIn{from{opacity:0}}#fbCond .cp{box-sizing:border-box;width:min(520px,94vw);padding:6px 10px 8px;border:44px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill/44px stretch;color:#4a2e12;filter:drop-shadow(0 20px 30px #000b);font:15px VillageThai,"Noto Sans Thai",system-ui,sans-serif;text-align:center}#fbCond h3{margin:0 0 10px;font:800 21px/1.2 VillageThai,"Noto Sans Thai",system-ui,sans-serif;color:#7a3a14;letter-spacing:.04em}#fbCond ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#fbCond li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:#fff6dcaa;border:1px solid #b98a4a66;font-weight:700}#fbCond li b{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#fff}#fbCond li.ok b{background:#3f9a56}#fbCond li.no b{background:#b8402f}#fbCond li.no{color:#8a2a1e}#fbCond .rs{margin:0 0 12px;font-weight:800;font-size:16px}#fbCond .rs.ok{color:#2c6a3c}#fbCond .rs.no{color:#a3322a}#fbCond button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:150px;padding:0 22px;border:8px solid transparent;border-image:url(assets/ui/battle-btn-hot.webp) 14 fill/8px stretch;color:#2a1a05;font:700 16px/1 VillageThai,"Noto Sans Thai",system-ui,sans-serif}#fbCond button:hover{filter:brightness(1.12)}#fbCond button:focus-visible{outline:2px solid #6a3a10;outline-offset:2px}`; document.head.append(c) }
+    const win = outcome === 'win', hero = FB.hero(st), o = st.obj, rows = [];
+    const alive = hero.hp > 0, type = o?.type || 'rout', foesLeft = FB.monsters(st).some(m => m.hp > 0 && !m.mystery);
+    let goalOk = win;
+    if (!win) { if (type === 'defend' && alive) goalOk = false; else if (type === 'survive' && alive) goalOk = false }
+    try { rows.push({ ok: goalOk, t: 'เป้าหมาย: ' + FB.objText(st) }) } catch (e) { rows.push({ ok: win, t: 'เป้าหมาย: ล้มศัตรูทั้งหมด' }) }
+    if (type === 'rout' || type === 'leader') { const n = FB.monsters(st).filter(m => m.hp <= 0).length; rows.push({ ok: !foesLeft || win, t: 'ล้มศัตรูไปแล้ว ' + n + ' ตัว' }) }
+    rows.push({ ok: alive, t: alive ? 'ตัวเอกยังยืนอยู่ (HP ' + hero.hp + ')' : 'ตัวเอกล้มลง' });
+    const d = document.createElement('div'); d.id = 'fbCond';
+    d.innerHTML = `<div class="cp"><h3>เช็กเงื่อนไขการต่อสู้</h3><ul>${rows.map(r => `<li class="${r.ok ? 'ok' : 'no'}"><b>${r.ok ? '✓' : '✗'}</b><span>${esc(r.t)}</span></li>`).join('')}</ul><div class="rs ${win ? 'ok' : 'no'}">${win ? 'ผ่านเงื่อนไข → VICTORY!' : 'ไม่ผ่านเงื่อนไข → DEFEAT…'}</div><button type="button">รับทราบ</button></div>`;
+    document.body.append(d); sfx('cast', .3);
+    return new Promise(res => { let on = true; const go = () => { if (!on) return; on = false; removeEventListener('keydown', key, true); d.remove(); res() }, key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); go() } }; addEventListener('keydown', key, true); d.querySelector('button').onclick = go; d.querySelector('button').focus({ preventScroll: true }) });
+  }
   function report(outcome) { if (reported || !EMBED) return; reported = true; try { localStorage.removeItem(SNAP_KEY) } catch (e) { } try { parent.postMessage({ type: 'agrenor-battle', outcome, hp: FB.hero(st).hp, kills: FB.monsters(st).filter(m => m.hp <= 0).length, party: FB.allies(st).map(a => ({ key: a.key, hp: a.hp, order: a.order || 'charge' })), used: st.itemsUsed || {}, goal: (() => { try { return FB.objText(st) } catch (e) { return '' } })(), turns: st.turns, stat: statOut(), evolved: FB.monsters(st).filter(m => m.evolved).map(m => ({ from: m.evoFrom, kind: m.kind, tier: m.evoTier || 1, line: m.evoLine || m.el, dead: m.hp <= 0 })) }, '*') } catch (e) { } }
   function finish() {
     if (st.outcome === 'win') { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'win') }
-    if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => setTimeout(() => report(st.outcome), st.outcome === 'win' ? 1800 : 3600)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
+    if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => conditionCheck(st.outcome)).then(() => report(st.outcome)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
   function flash(msg) { texts.push({ u: FB.hero(st).vu, v: FB.hero(st).vv, txt: msg, col: '#f6d79b', t0: now(), small: true }) }
   function floatText(unit, txt, col, small, big) { const t = now(), stack = texts.filter(x => x.unit === unit && t - x.t0 < 450).length; texts.push({ unit, u: unit.vu, v: unit.vv, txt, col, t0: t, small, big, dx: (Math.random() - .5) * 18, dy: -stack * 22 }) }   // texts on the same unit stack upward
   function walkAnim(unit, path, speed = 4.2, slide = false) { return new Promise(res => { anims.push({ unit, pts: path.slice(1), i: 0, res, speed, slide }) }) }
@@ -1351,6 +1367,7 @@
   /* ---------- v97.16 · battle coach for the prologue's fights (?tut=cave|raid|expedition): one tip at a time at the top of the screen;
      a tip with a check moves on by itself when the player has done it, the others have "ถัดไป". ---------- */
   const TUT = Q.get('tut'), coachState = { i: 0, moved: false, t0: 0 };
+  try { if (TUT && sessionStorage.getItem('fbCoachOff:' + TUT) === '1') coachState.i = 1e9 } catch (e) { }   /* v98.1335 · ✕ on a lesson = off for the rest of this fight (and its retries) — the other lessons do not pop up again */
   const COACH = {
     cave: [
       { t: 'แถบบนสุดคือคิวเทิร์น · กรอบทองคือตัวที่ได้เล่นตอนนี้ — ตอนนี้ตาคุณ' },
@@ -1388,7 +1405,7 @@
     const list = TUT && COACH[TUT]; let d = document.getElementById('fbCoach');
     if (!list || !st || st.outcome || coachState.i >= list.length) { d?.remove(); try { spotCard(null) } catch (e) { } return }
     const c = list[coachState.i]; if (c.done && c.done()) { coachState.i++; sfx('cast', .25); return coach() }
-    if (!d) { d = document.createElement('div'); d.id = 'fbCoach'; document.body.append(d); d.onclick = e => { const a = e.target.closest('[data-c]')?.dataset.c; if (a === 'next') { coachState.i++; coach() } else if (a === 'close') { coachState.i = 1e9; coach() } } }
+    if (!d) { d = document.createElement('div'); d.id = 'fbCoach'; document.body.append(d); d.onclick = e => { const a = e.target.closest('[data-c]')?.dataset.c; if (a === 'next') { coachState.i++; coach() } else if (a === 'close') { coachState.i = 1e9; try { sessionStorage.setItem('fbCoachOff:' + TUT, '1') } catch (e) { } coach() } } }
     const html = `<small>📘 บทเรียน ${coachState.i + 1}/${list.length}</small><span>${esc(c.t)}</span>${c.done ? '' : '<button data-c="next">ถัดไป ▸</button>'}<button data-c="close" class="x" title="ปิดบทเรียน">✕</button>`;
     if (d.dataset.k !== TUT + coachState.i) { d.dataset.k = TUT + coachState.i; d.innerHTML = html; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on') }
     spotCard(c.spot);
@@ -1514,7 +1531,7 @@
     if (!w.cards.length) {   /* v98.1078 · only two steps reach it (yellow layer): offer that pair, with both card pictures */
       const o = FB.walkPlan?.(st, to); if (!o || o.steps.length < 2) return false;
       const nm = s => s.emergency ? 'เดินฉุกเฉิน' : cardName('movement', s.id), cards = o.steps.filter(s => !s.emergency);
-      showPick('ใช้ไพ่เดิน 2 ขั้น?', 'ช่องเหลือง', [{ name: o.steps.map(nm).join(' + '), badge: 'เดิน +' + o.move, note: 'ใช้ ' + cards.length + ' คริสตัล · แรง ' + o.stamina, best: true, go: 'ใช้ทั้ง ' + cards.length + ' ใบ ▶', faces: cards.map(s => ({ group: 'movement', uid: s.uid, id: s.id })), run: async () => { if (await playSteps(o)) await heroMove(to) } }], to.u + OFF, to.v + OFF); return true;
+      showPick('ใช้ไพ่เดิน 2 ขั้น?', 'ช่องเหลือง', [{ name: o.steps.map(nm).join(' + '), badge: 'เดิน +' + o.move, note: 'ใช้ ' + cards.length + ' คริสตัล · แรง ' + o.stamina, best: true, go: 'ใช้ทั้ง ' + cards.length + ' ใบ ▶', faces: cards.map(s => ({ group: 'movement', uid: s.uid, id: s.id })), run: async () => { if (await playWalkSteps(o)) await heroMove(to) } }], to.u + OFF, to.v + OFF); return true;
     }
     const cnt = {}; for (const c of w.cards) cnt[c.id] = (cnt[c.id] || 0) + 1; const uniq = w.cards.filter((c, i) => w.cards.findIndex(x => x.id === c.id) === i);
     const rows = uniq.map((c, i) => ({ name: cardName('movement', c.id) + (cnt[c.id] > 1 ? ' ×' + cnt[c.id] : ''), badge: 'เดิน +' + c.move, note: 'ใช้ ' + c.cost + ' แต้ม · แรง ' + c.stamina, best: i === 0, faces: [{ group: 'movement', uid: c.uid, id: c.id }],
@@ -1896,6 +1913,20 @@
   function tipTrail(g, u, P, t, size) {
     const pts = (u._tip || []).filter(p => t - p.t < (P.trail === 'line' ? 120 : 170)); if (pts.length < 2) return; const sc = g.getTransform().a || 1;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (P.trail !== 'line') {   /* v98.1335 · SLASH / SMASH: the hero attack sets snap the weapon between a few pictures, so the raw tip points were 2–3 far-apart jumps (a jittery, stab-like line). The crescent is now ONE smooth curve from the first to the last tip point, bowed forward/up like a real swing, revealed head-first and tapered */
+      const a0 = pts[0], b0 = pts[pts.length - 1], dx = b0.x - a0.x, dy = b0.y - a0.y, ch = Math.hypot(dx, dy);
+      if (ch > 3 * sc) {
+        const fwd = (u.dir === 'SE' || u.dir === 'NE') ? 1 : -1; let nx = dy / ch, ny = -dx / ch; if (nx * fwd * .7 - ny * .7 < -nx * fwd * .7 + ny * .7) { nx = -nx; ny = -ny }
+        const bow = ch * (P.bulge ? Math.min(.7, P.bulge * 2.6) : .45), cx = (a0.x + b0.x) / 2 + nx * bow, cy = (a0.y + b0.y) / 2 + ny * bow;
+        const reveal = Math.min(1, 1 - Math.pow(1 - Math.min(1, (t - a0.t) / 110), 2)), fade = Math.max(0, 1 - (t - b0.t) / 170), N = 26, n = Math.max(2, Math.round(N * reveal));
+        const bz = f => { const v = 1 - f; return [v * v * a0.x + 2 * v * f * cx + f * f * b0.x, v * v * a0.y + 2 * v * f * cy + f * f * b0.y] };
+        let prev = bz(0);
+        for (let i = 1; i <= n; i++) { const f = i / N, q = bz(f), k = Math.sin(Math.PI * Math.min(1, f * .92 + .06)), w = .055 * size * sc * k;
+          for (const [wm, al, col] of [[2.4, .16, '255,205,130'], [1, .55, '255,236,200'], [.38, .95, '255,255,248']]) { g.strokeStyle = `rgba(${col},${al * fade * (.35 + .65 * f / Math.max(.01, reveal))})`; g.lineWidth = Math.max(1, w * wm); g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(q[0], q[1]); g.stroke() }
+          prev = q }
+      }
+      g.restore(); return;
+    }
     for (let i = 1; i < pts.length; i++) { const k = i / (pts.length - 1), age = 1 - (t - pts[i].t) / 170, w = (P.trail === 'line' ? .012 : .05 * k) * size * sc;
       for (const [wm, al, col] of [[2.4, .16, '255,205,130'], [1, .55, '255,236,200'], [.38, .95, '255,255,248']]) { g.strokeStyle = `rgba(${col},${al * Math.max(0, age) * (P.trail === 'line' ? 1 : k)})`; g.lineWidth = Math.max(1, w * wm); g.beginPath(); g.moveTo(pts[i - 1].x, pts[i - 1].y); g.lineTo(pts[i].x, pts[i].y); g.stroke() } }
     const l = pts[pts.length - 1]; if (P.trail === 'line') { const r = size * sc * .035, gr = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = gr; g.beginPath(); g.arc(l.x, l.y, r, 0, 7); g.fill() }

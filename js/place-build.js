@@ -917,7 +917,7 @@ const PB_ART = (() => {
    return
   }
   try {
-   const sha = await GitHubPush.pushSettings([KEY, 'map-char-scale-v1', 'place-art-frames-v1', 'art-lights-v1', 'asset-hero-ratio-v1'], 'แผนที่ย่อย', [], status);
+   const sha = await GitHubPush.pushSettings([KEY, 'map-char-scale-v1', 'place-art-frames-v1', 'art-lights-v1', 'art-meta-v1', 'asset-hero-ratio-v1'], 'แผนที่ย่อย', [], status);
    status(sha ? '⬆ push แผนที่ย่อยแล้ว · ' + sha : 'ไม่มีค่าที่ต้อง push')
   } catch (err) {
    status('push ไม่สำเร็จ: ' + err.message)

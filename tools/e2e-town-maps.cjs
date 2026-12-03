@@ -1,0 +1,30 @@
+/* TODO 48.15 TB1f · village-town.html?town=<id> — a town on the Fernvale-type engine: own places / gates / saves, Fernvale untouched.  node tools/e2e-town-maps.cjs */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
+let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; console.log((c ? '✔ ' : '✘ ') + n + (c ? '' : '  ' + x)) };
+srv.listen(0, async () => {
+  const port = srv.address().port, b = await chromium.launch();
+  const open = async (q) => { const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(`http://localhost:${port}/village-town.html${q}`); await pg.waitForFunction(() => typeof locations !== 'undefined' && locations.length > 0, null, { timeout: 15000 }); await pg.waitForTimeout(2500); return { pg, errs } };
+  const probe = pg => pg.evaluate(() => ({ ids: locations.map(o => o.id), hero: [hero.u, hero.v], free: !blockedFree(hero.u, hero.v), keys: Object.keys(localStorage).filter(k => /^(es-base:)?project-a-village-(editor-v67|main-v1|custom-places-v1|hidden-places-v1)/.test(k)), exitOn: EXIT_ON.filter(Boolean).length, title: document.querySelector('h1').textContent, custom: locations.filter(o => o.custom).length }));
+  for (const id of ['haven', 'brookmere']) {
+    const { pg, errs } = await open('?town=' + id), p = await probe(pg);
+    t(id + ': own places (square + stations + houses)', p.ids.includes('square') && p.ids.length > 8 && !p.ids.includes('home') && !p.ids.includes('market'), p.ids.join());
+    t(id + ': hero stands on walkable ground at the gate', p.free && p.hero[1] > 10, JSON.stringify(p.hero));
+    t(id + ': saves use the @' + id + ' suffix only', p.keys.length > 0 && p.keys.every(k => k.endsWith('@' + id)), p.keys.join());
+    t(id + ': one gate on', p.exitOn === 1, p.exitOn);
+    t(id + ': no Fernvale custom places leaked in', p.custom === 0, p.custom);
+    await pg.waitForTimeout(6500);
+    const bad = await pg.evaluate(() => locations.filter(o => { if (o.id === 'square') return false; const d = door(o); return blockedFree(d.u, d.v) || !findPath(hero, d).length }).map(o => o.id));
+    t(id + ': door fixer — at most 1 place unreachable', bad.length <= 1, bad.join());
+    t(id + ': no page errors', !errs.length, errs.join('|').slice(0, 200)); await pg.close();
+  }
+  { const { pg, errs } = await open('?edit=1&town=haven&towns=1'); const n = await pg.evaluate(() => ({ sel: document.querySelectorAll('#townPick option').length, cur: document.querySelector('#townPick')?.value }));
+    t('editor: town picker lists fernvale + towns', n.sel > 8 && n.cur === 'haven', JSON.stringify(n)); await pg.selectOption('#townPick', 'brookmere'); await pg.waitForTimeout(3500);
+    t('editor: picker switches town', (await pg.evaluate(() => TownMaps.id)) === 'brookmere'); t('editor: no page errors', !errs.length, errs.join('|').slice(0, 200)); await pg.close() }
+  const f = await open(''), pf = await probe(f.pg);
+  t('fernvale: unchanged places (inn, shop, market, square)', ['market', 'square', 'inn', 'shop'].every(i => pf.ids.includes(i)), pf.ids.join());
+  t('fernvale: keys have no @suffix', pf.keys.length > 0 && pf.keys.every(k => !k.includes('@')), pf.keys.join());
+  t('fernvale: two gates', pf.exitOn === 2, pf.exitOn); t('fernvale: no page errors', !f.errs.length, f.errs.join('|').slice(0, 200));
+  await b.close(); srv.close(); console.log(`\n${ok} ผ่าน · ${bad} ไม่ผ่าน`); process.exit(bad ? 1 : 0);
+});

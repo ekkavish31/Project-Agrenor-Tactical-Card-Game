@@ -60,6 +60,8 @@ const globals = { $: id => document.getElementById(id), window, document, ENTRIE
 const source = fs.readFileSync(require('node:path').join(__dirname, '../scale-lineup.html'), 'utf8'), start = source.indexOf('function inspectRatio()'), end = source.indexOf('/* ================= 📍 Datum editor', start); vm.createContext(globals); vm.runInContext(source.slice(start, end) + '\ninspectRatio();', globals);
 const $ = id => document.getElementById(id), flush = () => { for (let i = 0; raf.size && i < 10; i++) { const q = [...raf.values()]; raf.clear(); q.forEach(fn => fn()) } };
 (async () => {
+  /* v98.1343 · the Before/After panel was retired in v98.658 (proportions moved to Asset Studio → 📐 เรียงท่า) and only opens with window.__oldInspect — the maths above is still checked */
+  if (!window.__oldInspect && lastResult === undefined) { console.log('SKIP retired scale-lineup Before/After panel (v98.658 · window.__oldInspect)'); return }
   assert.equal(messages.length, 0, 'opening and initial preview never write to Cart');
   const afterPoints = Object.fromEntries(Object.entries(rec.pts.SW).map(([key, [x,y]]) => { const p = PA.mapPoint(lastResult, x * W, y * H); return [key, [p[0] / W, p[1] / H]] })); const actualHead = PD.spans({pts:{SW:afterPoints}}, 'SW').head; assert(Math.abs(actualHead - .22) < .015, 'automatic fit must get near the actual standard head ratio, not inflate it to a hair/raised-hand ratio');
   const uiCanvas = $('pcv'), initialAfter = Buffer.from($('pcv').getContext('2d').getImageData($('pcv').width / 2, 0, $('pcv').width / 2, $('pcv').height).data), beforeLeft = Buffer.from(uiCanvas.getContext('2d').getImageData(0, 0, uiCanvas.width / 2, uiCanvas.height).data);

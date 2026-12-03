@@ -162,6 +162,7 @@
 
   /* ---------- toast + news ---------- */
   function toast(msg) {
+    if (root.Toast) return root.Toast.show(msg, { ms: 4200 });
     let el = document.getElementById('pshopToast');
     if (!el) { el = document.createElement('div'); el.id = 'pshopToast'; el.setAttribute('role', 'status'); document.body.appendChild(el) }
     el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 4200);
