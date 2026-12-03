@@ -62,7 +62,7 @@
   /* village (village-town.html) */
   html.compact .toolbar{top:8px!important;right:8px!important;gap:4px!important}
   html.compact .toolbar button{font-size:9px!important;padding:4px 5px!important}html.compact .toolbar button img{width:22px!important;height:22px!important;margin-bottom:1px!important}
-  html.compact header{top:8px!important;left:10px!important}html.compact header h1{font-size:14px!important}html.compact #menuBtn{top:44px!important;left:10px!important}
+  html.compact header{top:66px!important;left:10px!important}   /* v98.1397 · §33: under the status pill, not behind it */html.compact header h1{font-size:14px!important}html.compact #menuBtn{top:44px!important;left:10px!important}
   html.compact #townGameHud{top:86px!important;left:10px!important;font-size:11px!important;padding:6px 9px!important}
   html.compact #status{bottom:8px!important;left:10px!important;font-size:12px!important}html.compact #help{display:none}
   html.touch #help{display:none}
