@@ -10074,3 +10074,9 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 ## v98.1404 (4/4) — merge main + แก้ world-map.html ที่มีเครื่องหมาย conflict ค้างบน main
 - `world-map.html` บน main (v98.1403) มีบรรทัด `<<<<<<< HEAD` / `=======` / `>>>>>>> origin/main` ค้างจากการ merge ก่อนหน้า → สคริปต์ชุดใหญ่โหลดซ้ำสองรอบ · รวมเหลือบรรทัดเดียว (code-portraits v98.1399 ของ main + marker-gl/world-map v98.1404)
+
+## v98.1405 · 3 ธ.ค. 2026 — Master Audit รอบที่ 1
+- รายงาน `docs/audit/MASTER-AUDIT-2026-12-03-TH.md` (15 หมวด) · งาน AI ที่เปิดอยู่ทั้งหมดเรียงใหม่ใน TODO §59 · งานผู้ใช้ใหม่ USER-TODO ⑧ · ติ๊กปิด 5 ข้อที่เสร็จแล้ว (เทสต์ที่ล้มจาก v98.1028 · 48.16 · คำศัพท์ CvstF/CvstS · run-tests ของ §54 · `[-]` เครื่องมือ bump ฝั่งภาพ) · ย้าย R4 R6 และ "คนแน่น" ไป USER-TODO
+- **แก้:** คำอธิบายการ์ดต่อสู้ 77 ใบไม่เคยแสดง (`js/card-lore.js` เขียนเป็น `t-` แต่การ์ดเป็น `a-` → อ่านได้ทั้งสองแบบ · 20 → 97/109 ใบ) · บอสราชินีน้ำแข็งแห่งศาลหิมะ HP ≈456 เพราะ `MON_HP` ไม่มีศัตรูหิมะ (`js/world-map.js` → ≈130 เท่าบอสโลกตัวอื่น) · `scale-lineup.html` บรรทัด fetch ถูกตัดตอน merge บน main (หน้า Scale Lineup พังทั้งหน้า) · `?v=` ของ game-version ไม่ตรงกับไฟล์หลัง PMM · `data/precache-list.json` แถวเสีย 7 แถว · หน้าต่างดวลขอกรอบหน้าศัตรู 4 ตัวที่ไม่มี (404) → ใช้ภาพตัวแบบแถวคิวเทิร์น (`js/battle-portrait.js` + `window.FbMonSprite` ใน `js/town-battle.js`)
+- อัปเดตรายงาน `docs/lore/LORE-TEXT-AUDIT-TH.md` และ `docs/ASSET-UNLISTED-REPORT-TH.md`
+- ตรวจ: `bash tools/run-tests.sh` 126/129 → 3 ที่ล้มแก้/ผ่านแล้ว · audit-story-progress 40 ชีวิต = 0 · check-places 75/75 · audit-404 = 0
