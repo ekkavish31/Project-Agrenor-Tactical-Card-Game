@@ -233,7 +233,7 @@ function water(){const st=V().story;st.water||={};if(st.water[G().day])return '�
 /* v98.1374 · §48.13 · a visitor who is not a villager (or a villager travelling with the team) has crHome.spot = true: a code-drawn traveller waits by the square / market (js/town-quest.js kind 'stranger'), walking to them plays the crossroad */
 function crHome(){const c=V()?.crHome;return c&&c.id&&(c.who||c.spot)?c:null}
 function crSpot(c){return {key:'cr:'+c.id,kind:'stranger',n:1,near:['square','market'],spread:3,label:'◆ '+(c.name||''),mark:true}}
-/* v98.1385 · TODO §48.16d · TODAY'S TOWN EVENT while walking a town (js/world-map.js sets VillageTown.walkEvent = {key, kind, n, flee, near, label, got, done}):
+/* v98.1389 · TODO §48.16d · TODAY'S TOWN EVENT while walking a town (js/world-map.js sets VillageTown.walkEvent = {key, kind, n, flee, near, label, got, done}):
    the town map (js/town-quest.js) shows it as quest spots — a thief who runs away · patrol posts to visit · a game stall / donation box / caravan to walk up to.
    Touching the last one ends the walk with the option 'event' (the world map then runs js/town-events.js act with walked:true). */
 function townEv(){try{const VT=root.VillageTown,w=VT?.walkEvent;return w&&VT.walking?.()&&!w.done?w:null}catch(e){return null}}
