@@ -123,7 +123,7 @@ async function runNow(title,groups,opt={}){const el=loadingScreen(),items=groups
     Now such a group owns e.g. 30 % of the bar and, while it is still running, its part CRAWLS up smoothly (never reaching the end until it is really done) — same total time, no long stall. */
  const sumShare=groups.reduce((a,g)=>a+(g.share&&g.items.length?g.share:0),0),others=items.filter(x=>!x.share).length;for(const x of items)x.w=x.share?x.share/x.n:(others?(1-sumShare)/others:0);
  let lastLabel='',doneW=0,shown=!opt.quiet,start=performance.now();const running=new Set();let shownF=0;
- const frac=()=>{let f=doneW;const now=performance.now();for(const x of running)f+=x.w*.93*(1-Math.exp(-(now-x.t0)/4500));if(opt.progress)f=Math.max(f,opt.progress());shownF=Math.max(shownF,Math.min(.995,f));return shownF};   /* v98.1356 · opt.progress: a real 0–1 value from outside (the background load) */
+ const frac=()=>{let f=doneW;const now=performance.now();for(const x of running)f+=x.w*.93*(1-Math.exp(-(now-x.t0)/4500));if(opt.progress)f=Math.max(f,opt.progress());shownF=Math.max(shownF,Math.min(.995,f));return shownF};   /* v98.1357 · opt.progress: a real 0–1 value from outside (the background load) */
  el.querySelector('.gl-title').textContent=title;el.querySelector('.gl-tip .gl-note-text').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];{const lo=el.querySelector('.gl-lore'),tx=pickLore(opt.lore0?0:loreLevel());lo.querySelector('.gl-note-text').textContent=tx||'';lo.hidden=!tx}el.querySelector('.gl-bg').style.backgroundImage=opt.bg?`url("${opt.bg}")`:'';root.MipLoader?.still(el,false);setProgress(el,0,groups[0]?.label||'');
  const reveal=()=>{if(!el.hidden)return;el.hidden=false;el.classList.remove('gl-out');shown=true};if(shown)reveal();const timer=opt.quiet?setTimeout(reveal,150):0;
  // a few at a time, in order, so the bar moves steadily and the first scene's files come first
@@ -314,7 +314,7 @@ f.onsubmit=async e=>{e.preventDefault();refresh();if(go.disabled||!look)return;c
 const fonts=()=>[()=>loadFont('VillageThai','assets/village-town/noto-sans-thai-thai-400-normal.woff2'),()=>document.fonts?.ready];
 const pageLoaded=()=>document.readyState==='complete'?Promise.resolve():Promise.race([new Promise(r=>root.addEventListener('load',r,{once:true})),wait(15000)]);
 const settle=()=>new Promise(r=>{let n=0;const f=()=>++n>=12?r():requestAnimationFrame(f);requestAnimationFrame(f)});   // a few quiet frames after the heavy work
-/* v98.1356 · BACKGROUND LOAD behind the prologue cutscene */
+/* v98.1357 · BACKGROUND LOAD behind the prologue cutscene */
 const prologueArt=()=>uniq([...PROLOGUE.map(p=>p.bg),BRIDGE.bg,'assets/ui/va-frame.webp','assets/ui/va-ribbon.webp','assets/ui/battle-btn.webp','assets/ui/battle-btn-hot.webp','assets/ui/mip-sheet.webp','assets/ui/mip-rest-sheet.webp','assets/ui/mip-sit-sheet.webp'].filter(Boolean));
 let bgl=null;   // {frac, label, done, promise}
 function startBgLoad(){if(bgl)return bgl;const S={frac:0,label:'',done:false},G=[{label:'หมู่บ้าน',w:.4,items:villageSet()},{label:'ตัวละครและบทสนทนา',w:.2,items:portraitSet()},{label:'สร้างฉากหมู่บ้าน',w:.15,items:[Promise.race([whenTownDrawn(),wait(16000)])]},{label:'เตรียมเกม',w:.05,items:[()=>pageLoaded().then(settle)]}];
@@ -336,7 +336,7 @@ function endBgWidget(){if(!bgW||bgW.gone)return;bgW.gone=true;clearInterval(bgW.
  setTimeout(()=>{tr.classList.remove('mip-still');flip.style.transform='none';go.style.transform='translateX(0)';void go.offsetWidth;go.style.transition='transform 1.3s cubic-bezier(.5,0,.9,.6)';go.style.transform='translateX(calc(-1 * (var(--bgl-s) + 60px)))';setTimeout(()=>{el.remove();bgW=null},1500)},450)}
 let storyReady=false,preparing=false;
 async function prepareStory(){if(preparing)return;preparing=true;title.classList.add('ts-quick','ts-story-pre');try{root.GameBGM?.refresh?.()}catch{}   /* v98.213 · switch the music NOW (the 100 ms timer can be starved while the village frame loads) */   /* v98.201 · the menu stays hidden behind the loading screen (it flashed up before the first picture) */
- /* v98.1356 · the prologue loading screen loads ONLY what the prologue cutscene itself needs (font · pictures · music · name form); everything for the game after it (village · portraits · village scene · every interface picture) loads quietly behind the cutscene — Mip + hourglass, bottom left */
+ /* v98.1357 · the prologue loading screen loads ONLY what the prologue cutscene itself needs (font · pictures · music · name form); everything for the game after it (village · portraits · village scene · every interface picture) loads quietly behind the cutscene — Mip + hourglass, bottom left */
  await run('กำลังเตรียมบทนำ',[{label:'ฟอนต์',items:fonts()},{label:'ฉากบทนำ',items:[()=>root.SceneArt?.warm?.(),...prologueArt()]},{label:'เพลงบทนำ',items:[()=>root.GameBGM?.preloadPrologue?.()]}],{minMs:900,gate:'กดปุ่มใดก็ได้เพื่อไปต่อ',lore0:true,noSkip:true});
  startBgLoad();
  storyReady=true;story();showBgWidget()}
@@ -349,7 +349,7 @@ function hudReady(){const U=root.UIPreload;if(!U)return Promise.resolve();const 
 /* ---------- into the game ---------- */
 async function enter(isNew){if(busyTitle)return;busyTitle=true;try{localStorage.setItem(STARTED,'1')}catch{}
  if(!isNew&&title)title.style.visibility='hidden';   /* v98.352 · the menu must not show again while the loading screen fades out */
- if(isNew&&bgl&&!bgl.done){if(bgW)endBgWidgetNow();await run('กำลังเตรียมเกม',[{label:'โหลดส่วนที่เหลือ',items:[bgl.promise]}],{bg:'assets/home.webp',minMs:0,lore0:true,progress:()=>bgl.frac,label:()=>bgl.label||'เตรียมเกม',noSkip:true})}   /* v98.1356 · the cutscene is over (or skipped) before the background load finished: the loading screen covers the wait, then the mother scene */
+ if(isNew&&bgl&&!bgl.done){if(bgW)endBgWidgetNow();await run('กำลังเตรียมเกม',[{label:'โหลดส่วนที่เหลือ',items:[bgl.promise]}],{bg:'assets/home.webp',minMs:0,lore0:true,progress:()=>bgl.frac,label:()=>bgl.label||'เตรียมเกม',noSkip:true})}   /* v98.1357 · the cutscene is over (or skipped) before the background load finished: the loading screen covers the wait, then the mother scene */
  else if(!(isNew&&storyReady))   /* v98.1060 · New Game: everything was already loaded by the prologue loading screen, so no second loading screen after the name form */
  await run(isNew?'เริ่มต้นการผจญภัย':'กำลังโหลดเซฟ',[{label:'ฟอนต์',items:fonts()},{label:'หมู่บ้าน',items:villageSet()},{label:'ตัวละครและบทสนทนา',items:portraitSet()},{label:'สร้างฉากหมู่บ้าน',share:.3,items:[Promise.race([whenTownDrawn(),wait(16000)])]},...(isNew?[]:[{label:'กลับไปที่เดิม',items:[Promise.race([Promise.resolve(root.Resume?.prepare?.()).catch(()=>{}),wait(16000)])]}])],{bg:'assets/home.webp',minMs:storyReady?0:isNew?900:500,quiet:storyReady,lore0:isNew,must:hudReady()});
  /* v97.04 · New Game: the opening cutscene (mother wakes the hero) fades in over the last prologue page and the title goes away underneath it,
