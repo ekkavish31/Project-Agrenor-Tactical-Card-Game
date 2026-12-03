@@ -53,7 +53,16 @@ function sync(){host.hidden=activeHide();back.hidden=!inside||s.mode==='battle'|
  const sig=JSON.stringify(motion);if(sig!==lastMotion){lastMotion=sig;send({type:'motion',data:motion});if(marketReady)post(marketFrame,{type:'motion',data:motion})}
 }
 /* v98.1283 · the world map asks: show the town as a walkable sub-map; resolves with the option the player picked at a station, or 'leave' at the exit */
-function walkTown(town,map,actions){return new Promise(res=>{if(townWalk)townWalk.res('leave');townWalk={town,res,actions:Array.isArray(actions)?actions:[]};lastStamp='';enterPlace('town',map);sync()})}
+/* v98.1375 · TODO 48.15 TB1f step 3: a walkable town opens on the FERNVALE-TYPE map (village-town.html?town=<id> in the place frame), not the sub-map. The page tells us which place the hero reached ('arrive' + the place's anchors); the options of the world map tied to those anchors are offered there. localStorage 'town-walk-legacy'='1' brings the old sub-map back. */
+let legacyTown=false;try{legacyTown=localStorage.getItem('town-walk-legacy')==='1'}catch{}
+const badTowns=new Set();   /* towns whose Fernvale-type map has an unreachable place with options → old sub-map (set by the page's 'townCheck') */
+function walkTown(town,map,actions){return new Promise(res=>{if(townWalk)townWalk.res('leave');const village=!legacyTown&&!badTowns.has(town);townWalk={town,res,actions:Array.isArray(actions)?actions:[],village,map};lastStamp='';
+ if(village){const sub='town:'+town;placeAct='town';inside=false;marketOpen=true;if(placeId!==sub){placeId=sub;marketReady=false;marketFrame.src='village-town.html?town='+encodeURIComponent(town)+'&v='+(GV||'95.01')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}sync();return}
+ enterPlace('town',map);sync()})}
+/* the player reached a place of the town map: the options tied to its anchors (a house id 'npc-house1' ↔ anchor list is sent by the page) */
+function townArrive(m){const w=townWalk;if(!w)return;const id=String(m.id||'');if(id.startsWith('exit:')){endWalk('leave');return}
+ const an=Array.isArray(m.anchors)?m.anchors:[],acts=w.actions.filter(a=>(a.with||[]).some(x=>an.includes(x)));
+ post(marketFrame,{type:'place',id,ok:true,message:acts.length?'':'ที่นี่ยังไม่มีกิจกรรม',actions:acts.map(a=>({id:a.id,name:a.name,cost:'',effect:'',reason:a.reason||''}))})}
 function endWalk(v){const w=townWalk;townWalk=null;marketOpen=false;inside=false;lastStamp='';sync();send({type:'focus'});w?.res(v)}
 function openTown(){if(townWalk){endWalk('leave');return}if(busy||s.mode==='battle')return;if(inside||marketOpen){const why=window.Story?.homeLock?.();if(why){villageDialog('ยังออกไปไม่ได้','<p>'+why.replace(/[<>&]/g,'')+'</p>');return}}   /* v98.605 · day-1 evening: no going out until bed */
 inside=false;marketOpen=false;if($('panel').open)$('panel').close();send({type:'return'});sync();send({type:'focus'})}
@@ -78,6 +87,12 @@ function menu(k){if(busy)return;{const why=window.Story?.menuLock?.(k);if(why){w
 window.addEventListener('message',e=>{const m=e.data;if(e.source===frame.contentWindow&&m?.source==='project-a-town'){
  if(m.type==='ready'){ready=true;initialized=true;send({type:'init',data:stateData()});send({type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});lastStamp='';sync()}
  else if(m.type==='arrive'&&typeof m.id==='string')arrived(m.id,typeof m.map==='string'?m.map:'',{placeId:typeof m.placeId==='string'?m.placeId:'',name:typeof m.name==='string'?m.name:'',custom:!!m.custom});
+ else if(m.type==='menu')menu(m.id);
+ }else if(townWalk?.village&&e.source===marketFrame.contentWindow&&m?.source==='project-a-town'){
+ if(m.type==='ready'){marketReady=true;post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});lastStamp='';sync()}
+ else if(m.type==='townCheck'){if(Array.isArray(m.bad)&&m.bad.length&&townWalk){console.warn('[town] unreachable places on the Fernvale-type map, using the sub-map:',townWalk.town,m.bad);badTowns.add(townWalk.town);townWalk.village=false;enterPlace('town',townWalk.map);sync()}}
+ else if(m.type==='arrive')townArrive(m);
+ else if(m.type==='action'&&typeof m.id==='string')endWalk(m.id);
  else if(m.type==='menu')menu(m.id);
  }else if(e.source===marketFrame.contentWindow&&m?.source==='project-a-place'){
  if(m.type==='ready'){if(m.place&&m.place!==placeId.replace(/^in:/,''))return;marketReady=true;post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});sync()}

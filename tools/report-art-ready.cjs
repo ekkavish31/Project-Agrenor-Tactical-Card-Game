@@ -3,7 +3,7 @@
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
 const settings = (() => { try { global.window = global; require(R('js/game-settings.js')); return global.GAME_SETTINGS || {} } catch (e) { return {} } })();
 const mem = {}; for (const [k, v] of Object.entries(settings)) mem[k] = v; global.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v } }; global.addEventListener = () => { };
-require(R('js/placeable-art.js')); require(R('js/art-frames.js')); require(R('js/town-walk-maps.js')); const AR = require(R('js/art-ready.js'));
+require(R('js/village-layout-v67.js')); require(R('js/placeable-art.js')); require(R('js/art-frames.js')); require(R('js/town-walk-maps.js')); const AR = require(R('js/art-ready.js'));
 const c = AR.counts(), rows = AR.rows(), ready = rows.filter(r => r.ready);
 console.log(`pictures ${c.all} · ready (all 3 ticks) ${c.ready} · partly ticked ${c.partial} · by role ${JSON.stringify(c.byRole)}`);
 for (const r of ready.slice(0, 15)) console.log(' ✔', r.key, '·', r.meta.role + '/' + r.meta.biome + (r.meta.by === 'ai' ? ' (AI guess)' : ''));

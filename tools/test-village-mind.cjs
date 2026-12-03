@@ -7,7 +7,7 @@ let pass = 0, fail = 0;
 const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('✗ ' + msg) } };
 function mem() { const d = {}; return { getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = String(v) }, _d: d } }
 function seeded(s = 7) { return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } }
-function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน' }); return { M, store, adv: h => { t += h }, at: () => t } }
+function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน', ...(opts.know ? { know: opts.know } : {}), ...(opts.draftBeats != null ? { draftBeats: opts.draftBeats } : {}) }); return { M, store, adv: h => { t += h }, at: () => t } }
 const SLOT = /\{(name|self|role|dest|foe|biome|who|other|days|gold|job|result|a|b|arole|brole|aline|bline)\}/g;
 const leftover = s => /\{[a-z]+\}/.test(s);
 
@@ -15,7 +15,7 @@ const leftover = s => /\{[a-z]+\}/.test(s);
 const voices = Object.keys(L.V);
 for (const v of voices) {
   for (const k of ['open', 'close', 'small', 'meet', 'friend']) ok(Array.isArray(L.V[v][k]) && L.V[v][k].length >= 2, `voice ${v}.${k} has ≥2 lines`);
-  for (const ev of Object.keys(L.EVENTS)) if (!/^story:/.test(ev)) ok((L.V[v].react[ev] || []).length >= 2, `voice ${v} reacts to ${ev} (≥2 lines)`);   /* v98.1331 · story:* use STORY_REACT (by what was chosen), checked below */
+  for (const ev of Object.keys(L.EVENTS)) if (!/^(story|town):/.test(ev)) ok((L.V[v].react[ev] || []).length >= 2, `voice ${v} reacts to ${ev} (≥2 lines)`);   /* v98.1331 · story:* use STORY_REACT (by what was chosen), checked below · v98.1366 town:event uses TOWN_REACT · story:stage uses VOICE_NEWS (tests below) */
 }
 for (const p of Object.values(P)) ok(voices.includes(p.voice), `${p.id} has a known voice (${p.voice})`), ok(p.gossip >= 0 && p.gossip <= 3, `${p.id} gossip 0–3`);
 for (const sc of L.SCENES) { for (const w of sc.who) ok(P[w], `scene ${sc.id}: ${w} exists`); for (const [w] of sc.lines) ok(sc.who.includes(w), `scene ${sc.id}: speaker ${w} is in who`); if (sc.when?.ev) ok(L.EVENTS[sc.when.ev.split('@')[0]], `scene ${sc.id}: event ${sc.when.ev}`) }
@@ -118,9 +118,110 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   const NAMES = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ/;
   const all = [...Object.values(SR.cross).flat(), ...SR.quest, ...SR.mipRan, ...Object.values(SR.ending).flat(), ...Object.values(L.INF_TALK).flat()];
   ok(all.every(t => !NAMES.test(t)), 'village news never uses names the villagers cannot know');
-  const { M: M2 } = world({ seed: 3 });
+  const { M: M2 } = world({ seed: 3, know: () => true });   /* v98.1363 · N3: this test is about the news text, so the story is treated as reached */
   M2.emit('story:cross', { event: 'ใบเรียกพล', destName: 'ด่านเมียร์นูล', kind: 'village', witness: ['marta'] });
   const r = M2.talk('marta', { period: 'day' }); const txt = r?.text || '';
   ok(/ใบเรียกพล|ด่านเมียร์นูล|คนตัวเล็ก|ภูมิใจ|ตอบแทน/.test(txt), 'a villager who saw it talks about the choice: ' + txt.slice(0, 80)) }
+/* v98.1362 · N2: per-person log (L3) + bond table (L4) + "remember when" lines */
+{ const { M, store, adv } = world({ seed: 5 });
+  /* L3 — what happened to THEM */
+  M.emit('job:done', { who: 'marta', jobName: 'เก็บสมุนไพร', witness: ['marta'] }); let n = M.npc('marta');
+  ok(n.log.length === 1 && n.log[0].k === 'job:done' && n.log[0].x === 'เก็บสมุนไพร', 'L3: the event is logged for the person it happened to'); ok(M.did('marta', 'job:done') === 1, 'did() counts it');
+  ok(M.npc('gus').log.length === 0, 'L3: nobody else gets it');
+  /* the log is capped and older entries become permanent facts */
+  for (let i = 0; i < 50; i++) { adv(1); M.emit('want:done', { who: 'gus', witness: ['gus'] }) }
+  n = M.npc('gus'); ok(n.log.length === 30, 'L3: only the latest 30 entries stay in detail (' + n.log.length + ')'); ok(M.did('gus', 'want:done') === 50 && n.facts['want:done'].n === 20, 'L3: older ones folded into a permanent fact, total still 50');
+  /* L4 — who was there, counted per other person */
+  M.emit('party:ko', { who: 'kier', witness: ['luna', 'olwen'] }); ok(M.npc('luna').with.kier?.k['party:ko'] === 1 && M.npc('olwen').with.kier?.n === 1, 'L4: witnesses remember it about the one who fell, each separately');
+  ok(!M.npc('kier').with.kier, 'L4: nobody bonds with themselves');
+  for (let i = 0; i < 3; i++) M.emit('battle:win', { witness: ['kier', 'luna'] }); ok(M.npc('kier').with.hero?.k['battle:win'] === 3 && M.npc('luna').with.hero?.k['battle:win'] === 3, 'L4: fights at the hero\'s side are counted per companion');
+  ok(M.npc('luna').with.kier && M.npc('luna').with.hero && Object.keys(M.npc('luna').with).length === 2, 'L4: one table per person, one row per other person');
+  /* the table is capped */
+  for (let i = 0; i < 40; i++) M.bond('pim', 'x' + i, 'chat'); ok(Object.keys(M.npc('pim').with).length <= 24, 'L4: at most 24 others per person');
+  /* scenes between villagers leave a bond both ways */
+  const sc = M.scene(['marta', 'gus'], { period: 'day', place: 'inn' }); ok(!!sc && M.npc('marta').with.gus?.n >= 1 && M.npc('gus').with.marta?.n >= 1, 'L4: two villagers who talked together remember each other (both ways)');
+  /* persisted + survives another page */
+  const W2 = VillageMind.create({ lines: L, people: P, storage: store, rng: seeded(9), clock: () => 40, heroName: () => 'เอริน' });
+  ok(W2.npc('gus').facts['want:done'].n === 20 && W2.npc('luna').with.kier.k['party:ko'] === 1, 'log / bonds are in the saved text and load on another page');
+  /* old / broken saves */
+  const old = { v: 1, seq: 0, events: [], npc: { marta: { said: {}, recent: [], aff: 2, flags: {} }, gus: { log: 'oops', facts: [], with: 7 }, bad: null }, rel: {}, scenes: {}, jobs: {}, wants: {}, recent: [], counts: {} };
+  const st2 = mem(); st2.setItem('agrenor-mind-v1', JSON.stringify(old)); const W3 = VillageMind.create({ lines: L, people: P, storage: st2, rng: seeded(2), clock: () => 5, heroName: () => 'เอริน' });
+  ok(W3.npc('marta').aff === 2 && Array.isArray(W3.npc('marta').log) && W3.npc('gus').log.length === 0 && !Array.isArray(W3.npc('gus').facts) && !W3.state.npc.bad, 'old save gets empty L3/L4; broken fields are reset, never thrown');
+  ok(typeof W3.talk('marta', { period: 'day' }).text === 'string', 'talking works on the migrated save'); }
+/* "remember when" lines: only after it happened · filled · no names the villagers cannot know · shown in small talk */
+{ const MEM = L.MEMORY, BON = L.BOND; ok(!!MEM && !!BON?.hero && !!BON?.other, 'MEMORY / BOND exist');
+  for (const k of [...Object.keys(MEM), ...Object.keys(BON.hero), ...Object.keys(BON.other)]) ok(L.EVENTS[k] || k === 'scene' || k === 'chat', 'memory key is a real event: ' + k);
+  const lines = [...Object.values(MEM).flat(), ...Object.values(BON.hero).flatMap(d => d.lines), ...Object.values(BON.other).flatMap(d => d.lines)];
+  ok(lines.length >= 20 && lines.every(t => /[ก-๛]/.test(t)), 'enough lines (' + lines.length + ')'); ok(lines.every(t => !/ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|Mip|ปลอกคอ|จานหิน/.test(t)), 'no names / secrets the villagers cannot know');
+  const { M: Mx } = world({ seed: 8 });
+  ok(Mx.memoryLines('kier').length === 0, 'nothing to remember before anything happened');
+  for (let i = 0; i < 3; i++) Mx.emit('battle:win', { witness: ['kier'] }); Mx.emit('party:ko', { who: 'luna', witness: ['kier'] });
+  const ml = Mx.memoryLines('kier'); ok(ml.some(t => BON.hero['battle:win'].lines.includes(t)) && ml.some(t => /ลูน่า/.test(t)) && ml.every(t => !leftover(t)), 'after fights and a fall: bond lines, with the other person\'s name filled');
+  ok(Mx.memoryLines('marta').length === 0, 'someone who was not there remembers nothing of it');
+  const say = []; const w = world({ seed: 4 }); for (let i = 0; i < 3; i++) w.M.emit('battle:win', { witness: ['kier'] });
+  for (let i = 0; i < 90; i++) { say.push(w.M.talk('kier', { period: 'day' }).text); w.adv(.4) }
+  ok(BON.hero['battle:win'].lines.some(l => say.some(t => t.includes(l))), 'the companion says it in real small talk') }
+/* v98.1366 · N4: level-B templates per voice (VOICE_NEWS) + the village hears stage changes and town events */
+{ const VN = L.VOICE_NEWS, voicesN = Object.keys(L.V), TOP = ['war1', 'war2', 'war3', 'war4', 'blight1', 'blight2'];
+  ok(voicesN.every(v => VN[v]) && Object.keys(VN).length === voicesN.length, 'a news template set for every voice');
+  const NAMES2 = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|นูเลท|Nuleth|Mip|ปลอกคอ|จานหิน|รอยทมิฬ/;
+  const seen = new Map(), PH = { war1: { war: 1, inf: 0 }, war2: { war: 2, inf: 0 }, war3: { war: 3, inf: 0 }, war4: { war: 4, inf: 0 }, blight1: { war: 2, inf: 1 }, blight2: { war: 3, inf: 2 } };
+  for (const v of voicesN) for (const t of TOP) { const ls = VN[v][t]; ok(Array.isArray(ls) && ls.length >= 4, v + '.' + t + ' has ≥4 lines');
+    const ph = PH[t], Mt = create({ lines: L, people: P, storage: mem(), rng: seeded(1), clock: () => 5, know: n => n.war != null ? ph.war >= n.war : n.inf != null ? ph.inf >= n.inf : n.reveal === 'north' ? ph.war >= 2 : false });
+    for (const l of ls) { ok(!leftover(l) && l.length > 12 && !NAMES2.test(l), 'clean line ' + v + '.' + t + ': ' + l.slice(0, 30)); ok(Mt.gateOk(l), 'speakable at its own phase (not silently dropped) ' + v + '.' + t + ': ' + l.slice(0, 30)); ok(!seen.has(l), 'no line shared between voices/topics: ' + l.slice(0, 30)); seen.set(l, 1) } }
+  /* war1 lines never use call-up / draft words; phase-2+ words stay in phase-2+ topics (the gate would hide them, so the topic must not need them earlier) */
+  ok(VN.warm.war1.every(l => !/ใบเรียกพล|เกณฑ์|แนวรบเปิด/.test(l)) && voicesN.every(v => VN[v].war1.every(l => !/ใบเรียกพล|เกณฑ์ทหาร|แนวรบเปิด|ไข้ทมิฬ|สัตว์ทมิฬ/.test(l))), 'rumour-phase lines say nothing from later phases');
+  /* the stage-change news: each villager answers in HER voice */
+  const { M: Ms } = world({ seed: 2, know: () => true }); Ms.emit('story:stage', { stage: 'signs', war: 2, inf: 1, witness: ['marta', 'gus'] });
+  const mv = P.marta.voice, gv = P.gus.voice, tm = Ms.talk('marta', { period: 'day' }), tg = Ms.talk('gus', { period: 'day' });
+  ok(tm.kind === 'news' && [...VN[mv].war2, ...VN[mv].blight1].some(l => tm.text.includes(l)), 'story:stage → marta tells it in her voice (' + mv + '): ' + tm.text.slice(0, 50));
+  ok(tg.kind === 'news' && [...VN[gv].war2, ...VN[gv].blight1].some(l => tg.text.includes(l)), 'story:stage → gus tells it in his voice (' + gv + '): ' + tg.text.slice(0, 50));
+  /* town events heard by the village */
+  const { M: Mt2 } = world({ seed: 4, know: () => true }); Mt2.emit('town:event', { kind: 'toll', event: 'ด่านเก็บภาษี', destName: 'ธอร์นวอตช์', witness: ['kier'] });
+  const tt = Mt2.talk('kier', { period: 'day' }); ok(tt.kind === 'news' && /ธอร์นวอตช์/.test(tt.text) && !leftover(tt.text), 'town:event → a companion who was there tells it with the town name: ' + tt.text.slice(0, 60));
+  for (const k of ['games', 'toll', 'collect', 'caravan', 'patrol', 'thief']) ok((L.TOWN_REACT[k] || []).length >= 2 && L.TOWN_REACT[k].every(t => /\{dest\}/.test(t)), 'TOWN_REACT.' + k);
+  /* small talk carries the voice's own words while the war / infection is on */
+  const wd = { war: 2, inf: 0 }; globalThis.MainStory = { war: () => wd.war, infection: () => wd.inf, flag: () => undefined, atLeast: () => true, reveal: () => true }; globalThis.WorldState = { game: () => ({}) };
+  const wsay = vid => { const w = world({ seed: 21 }); const out = []; for (let i = 0; i < 80; i++) { out.push(w.M.talk(vid, { period: 'day' }).text); w.adv(.4) } return out.join('\n') };
+  const mt = wsay('marta'); ok(VN[mv].war2.some(l => mt.includes(l)), 'war phase 2: marta says one of her own war2 lines in small talk');
+  wd.war = 1; const m1 = wsay('marta'); ok(!VN[mv].war2.some(l => m1.includes(l)) && VN[mv].war1.some(l => m1.includes(l)), 'phase 1: only her rumour lines, never phase-2 ones');
+  delete globalThis.MainStory; delete globalThis.WorldState; }
+/* v98.1367 · N5: level-A beats (LN.BEATS) */
+{ const BE = L.BEATS, ids2 = new Set(), WHEN = ['aff', 'talks', 'count', 'did', 'hero', 'want', 'war', 'stage', 'after'], ST = ['proposal', 'approved'];
+  ok(!!BE && ['marta', 'gus', 'kier'].every(k => BE[k]?.length >= 5 && BE[k].length <= 8), 'batch 1 (marta · gus · kier) has 5–8 beats each');
+  const NAMES3 = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|นูเลท|Nuleth|Mip|ปลอกคอ|จานหิน|รอยทมิฬ/;
+  for (const [pid, list] of Object.entries(BE)) { ok(!!P[pid], 'beats belong to a real person: ' + pid);
+    for (const b of list) { ok(b.id.startsWith(pid + '.') && !ids2.has(b.id), 'beat id unique: ' + b.id); ids2.add(b.id); ok(ST.includes(b.status), b.id + ' has a status'); ok(Object.keys(b.when || {}).length >= 1 && Object.keys(b.when).every(k => WHEN.includes(k)), b.id + ' has a known trigger');
+      ok(b.say.length > 25 && !leftover(b.say) && !NAMES3.test(b.say), b.id + ' is clean text'); if (b.q) ok(/^Q-/.test(b.q), b.id + ' names its canon question') } }
+  /* the lines stay clear of what the creator forbade (docs/CHARACTER-VOICES-TH.md · NPC-DIALOGUE-LAYERS §3) */
+  ok([...BE.marta, ...BE.gus].every(b => !/สามี|ตาย|ศพ|หายไป|กลับมาไม่ได้/.test(b.say)), 'Marta / Gus never say what happened to Marta\'s husband'); ok(BE.kier.every(b => !/อัศวิน|หมาป่ากัด|พักรักษา|โรงพยาบาล/.test(b.say)), 'Kier: no knighthood line, no injury details');
+  /* draft beats stay silent until approved; the switch turns them on; each plays once, in order */
+  const say = (w, id, n = 12) => { const out = []; for (let i = 0; i < n; i++) { out.push(w.M.talk(id, { period: 'day' })); w.adv(4) } return out };
+  { const w = world({ seed: 6, know: () => true, draftBeats: false }); for (let i = 0; i < 12; i++) { w.M.npc('marta').aff = 6 } const r = say(w, 'marta'); ok(r.every(x => x.kind !== 'beat'), 'draft off: a proposal beat never plays') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: true }); w.M.npc('marta').aff = 6; const r = say(w, 'marta', 14), got = r.filter(x => x.kind === 'beat').map(x => x.beat);
+    ok(got.includes('marta.1') && got.includes('marta.4'), 'draft on, close enough: the affinity beats play (' + got.join(',') + ')'); ok(new Set(got).size === got.length, 'every beat plays at most once'); ok(!got.includes('marta.2') && !got.includes('marta.5') && !got.includes('marta.6'), 'beats whose moment has not come stay silent') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: true }); w.M.npc('marta').aff = 6; w.M.emit('journey:start', { destName: 'x' }); for (let i = 0; i < 3; i++) w.M.emit('journey:home', {}); w.M.emit('boss:win', { dest: 'den', witness: ['marta'] });
+    const got = say(w, 'marta', 24).filter(x => x.kind === 'beat').map(x => x.beat); ok(['marta.2', 'marta.3', 'marta.5'].every(b => got.includes(b)), 'event beats play after the events (' + got.join(',') + ')') }
+  { const ap = JSON.parse(JSON.stringify(L.BEATS)); for (const b of ap.gus) b.status = 'approved'; const LL = { ...L, BEATS: ap }; const store2 = mem(); const M2 = create({ lines: LL, people: P, storage: store2, rng: seeded(3), clock: () => 50, know: () => true, draftBeats: false, heroName: () => 'เอริน' }); M2.npc('gus').aff = 3;
+    const r = []; for (let i = 0; i < 6; i++) r.push(M2.talk('gus', { period: 'day' })); ok(r.some(x => x.kind === 'beat' && x.beat === 'gus.1'), 'an approved beat plays without the draft switch') }
+  { const w = world({ seed: 9, know: () => true, draftBeats: true }); const n = w.M.npc('kier'); n.aff = 3; w.M.emit('recruit:join', { who: 'kier', witness: ['kier'] }); for (let i = 0; i < 3; i++) w.M.emit('battle:win', { witness: ['kier'] });
+    const got = say(w, 'kier', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(got.includes('kier.1') && got.includes('kier.2') && got.includes('kier.3'), 'Kier: own-log and hero-bond beats play (' + got.join(',') + ')') }
+  { const w = world({ seed: 5, know: n => !(n.war != null) , draftBeats: true }); w.M.npc('gus').aff = 9; const got = say(w, 'gus', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(!got.includes('gus.7'), 'a war-2 beat waits for the war (the gate / trigger agree)') } }
+/* v98.1371 · TODO §48.14 B3: the village's actions follow the story — job injury odds by war phase · the herbalist nurses the sick (inf ≥ 1) and does not forage */
+{ const stories = { calm: { war: 1, inf: 0 }, war3: { war: 3, inf: 0 }, war4: { war: 4, inf: 1 }, sick1: { war: 2, inf: 1 }, sick2: { war: 4, inf: 2 } };
+  const mk = k => create({ lines: L, people: P, storage: mem(), rng: seeded(11), clock: () => 5, story: () => stories[k] });
+  ok(L.JOB_RISK[1] === .15 && L.JOB_RISK[3] > L.JOB_RISK[1] && L.JOB_RISK[4] > L.JOB_RISK[3], 'job injury odds rise with the war phase');
+  ok(mk('calm').canWork('saf').includes('forage') && mk('war3').canWork('saf').includes('forage') && mk('sick1').canWork('hilda').includes('forage'), 'herbalist forages normally; others are not blocked');
+  ok(!mk('sick1').canWork('saf').includes('forage') && !mk('sick2').canWork('saf').includes('forage'), 'infection at Fernvale ≥1: saf takes no foraging job');
+  ok(/ผู้ป่วย/.test(mk('sick1').workWhy('saf')) && mk('calm').workWhy('saf') === '' && mk('sick1').workWhy('ken') === '', 'workWhy only for the blocked person');
+  ok(mk('sick1').canWork('ken').length === L.WORKERS.ken.length, 'others keep their jobs');
+  /* run real ticks: 300 jobs per phase with a clock that has passed the job end */
+  const rate = k => { let hurt = 0, n = 300; for (let i = 0; i < n; i++) { let t = 5; const st = mem(); const M = create({ lines: L, people: P, storage: st, rng: seeded(1000 + i), clock: () => t, story: () => stories[k] }); M.startJob('ken', 'hunt', { gold: 999 }); t = M.load().jobs.ken.end + 1; const r = M.tick({ gold: 0, food: 0, potions: 0 }); if (r[0]?.hurt) hurt++ } return hurt / n };
+  const rc = rate('calm'), r3 = rate('war3'), r4 = rate('war4');
+  ok(rc > .08 && rc < .24 && r3 > .2 && r3 < .4 && r4 > .3 && r4 < .5, `injury rate measured: calm ${rc.toFixed(2)} · war3 ${r3.toFixed(2)} · war4 ${r4.toFixed(2)}`);
+  const chat = k => { let tt = 40; const M = create({ lines: L, people: P, storage: mem(), rng: seeded(21), clock: () => tt, heroName: () => 'เอริน', story: () => stories[k], know: () => true }); const out = []; for (let i = 0; i < 80; i++) { out.push(M.talk('saf', { period: 'day' }).text); tt += 5 } return out };
+  ok(chat('sick1').some(x => /นอนอยู่หลังบ้าน|เฝ้าผู้ป่วย/.test(x)) && chat('sick2').some(x => /เตียงที่บ้านข้า|นั่งฟังจนเช้า/.test(x)), 'saf mentions the patients in small talk when the infection is at Fernvale');
+  ok(!chat('calm').some(x => /นอนอยู่หลังบ้าน|เฝ้าผู้ป่วย|เตียงที่บ้านข้า/.test(x)), 'no patient talk while the infection has not reached Fernvale');
+  ok(L.JOB_HURT_WAR.every(t => !/นูเลท|ทมิฬ|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ/.test(t)) && Object.values(L.PATIENT.saf).flat().every(t => !/นูเลท|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ/.test(t)), 'new lines open nothing the story has not opened') }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -1,4 +1,5 @@
 // Village default layout — saved from the in-game editor 2026-11-26T06:53:17.701Z.
+// v98.1344 · lower residential zone re-planned (13 villager houses on 3 new lanes, 4 districts) — docs/TODO.md 48.16
 window.VillageDefaultLayout={
   "version": 1,
   "grid": 1,
@@ -147,44 +148,40 @@ window.VillageDefaultLayout={
       }
     },
     "npc1": {
-      "x": 64,
-      "y": 75.5,
+      "x": 74.375,
+      "y": 66.777778,
       "facing": "SW"
     },
     "npc3": {
-      "x": 37,
-      "y": 65,
-      "facing": "SE",
+      "x": 22.5,
+      "y": 67.333333,
+      "facing": "SW",
       "label": {
         "dx": -66.99030448299254,
         "dy": -176.1630868333425
       }
     },
     "npc4": {
-      "x": 51.25,
-      "y": 70.111111,
+      "x": 55,
+      "y": 71.777778,
       "facing": "SW",
-      "entry": {
-        "du": -0.213693260830901,
-        "dv": 4.15
-      },
       "label": {
         "dx": -75.61132624905758,
         "dy": -173.64112344956447
       }
     },
     "npc6": {
-      "x": 20.030423128429195,
-      "y": 79.04053081628986,
-      "facing": "SE",
+      "x": 68.75,
+      "y": 84,
+      "facing": "SW",
       "label": {
         "dx": 87.71396489749804,
         "dy": -182.16037911626313
       }
     },
     "npc7": {
-      "x": 46.630114750323145,
-      "y": 79.54646266609215,
+      "x": 61.875,
+      "y": 77.888889,
       "facing": "SW",
       "label": {
         "dx": -73.5181540089718,
@@ -192,62 +189,52 @@ window.VillageDefaultLayout={
       }
     },
     "npc8": {
-      "x": 31.5625,
-      "y": 54.277778,
-      "facing": "SE",
-      "entry": {
-        "du": -1.502,
-        "dv": 1.795,
-        "deep": true
-      },
+      "x": 36.875,
+      "y": 54.555556,
+      "facing": "SW",
       "label": {
         "dx": 85,
         "dy": -179
       }
     },
     "npc9": {
-      "x": 41.5,
-      "y": 61,
-      "facing": "SE",
-      "entry": {
-        "du": -1.273,
-        "dv": 1.374,
-        "deep": true
-      },
+      "x": 29.375,
+      "y": 47.888889,
+      "facing": "SW",
       "label": {
         "dx": -72.59796748816461,
         "dy": -181.9472228451009
       }
     },
     "npc10": {
-      "x": 57.1875,
-      "y": 65.944444,
-      "facing": "SE"
+      "x": 43.75,
+      "y": 60.666667,
+      "facing": "SW"
     },
     "npc11": {
-      "x": 73.125,
-      "y": 72.888889,
-      "facing": "SE"
+      "x": 67.5,
+      "y": 60.666667,
+      "facing": "SW"
     },
     "npc12": {
-      "x": 55,
-      "y": 86,
-      "facing": "SE"
+      "x": 29.375,
+      "y": 73.444444,
+      "facing": "SW"
     },
     "npc13": {
-      "x": 7,
-      "y": 80,
-      "facing": "SE"
+      "x": 41.25,
+      "y": 84,
+      "facing": "SW"
     },
     "npc14": {
-      "x": 26,
-      "y": 60,
-      "facing": "SE"
+      "x": 15,
+      "y": 60.666667,
+      "facing": "SW"
     },
     "npc15": {
-      "x": 72,
-      "y": 87,
-      "facing": "SE"
+      "x": 81.25,
+      "y": 72.888889,
+      "facing": "SW"
     },
     "custom-mvq8veu1": {
       "x": 9.375,
@@ -514,6 +501,36 @@ window.VillageDefaultLayout={
         "x": 3332,
         "y": 938
       }
+    ],
+    [
+      {
+        "x": 532,
+        "y": 1050
+      },
+      {
+        "x": 2744,
+        "y": 2156
+      }
+    ],
+    [
+      {
+        "x": 224,
+        "y": 1512
+      },
+      {
+        "x": 1736,
+        "y": 2268
+      }
+    ],
+    [
+      {
+        "x": 2492,
+        "y": 1470
+      },
+      {
+        "x": 3472,
+        "y": 1960
+      }
     ]
   ],
   "kinds": [
@@ -523,7 +540,10 @@ window.VillageDefaultLayout={
     "exit",
     "main",
     "main",
-    "main"
+    "main",
+    "lane",
+    "lane",
+    "lane"
   ],
   "links": [
     {

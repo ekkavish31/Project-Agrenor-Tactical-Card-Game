@@ -44,6 +44,10 @@
     try { if (roadHit(x, y, 60)) return false } catch (e) { }
     return corridorDist(x, y) > CORRIDOR;
   }
+  function canopyHidesRoad(x, y, w) {   /* the crown spans about w wide and w tall above the trunk point */
+    try { for (const f of [.2, .45, .7, .95]) for (const dx of [-.3, 0, .3]) if (roadHit(x + dx * w, y - f * w, 6)) return true } catch (e) { }
+    return false;
+  }
   function build() {
     if (!outline()) return [];
     const r = rng(97047), out = [], W = WORLD_W, H = WORLD_H, step = 78;
@@ -52,9 +56,11 @@
       if (!forestAt(jx, jy)) { r(); r(); continue }
       const depth = sd(jx, jy, mid.x, mid.y) - rimAt(jx, jy);   /* thinner at the forest edge, dense inside */
       if (depth < 120 && r() < .45) continue;
-      const T = pick(TREES, r), w = T[1] * (.8 + r() * .45);
-      out.push({ n: T[0], x: jx, y: jy, w, flip: r() < .5, tree: true });
-      if (r() < .55) { const U = pick(UNDER, r), a = r() * 6.283; out.push({ n: U[0], x: jx + Math.cos(a) * 46, y: jy + 12 + Math.sin(a) * 18, w: U[1] * (.8 + r() * .5), flip: r() < .5 }) }
+      const T = pick(TREES, r), w = T[1] * (.8 + r() * .45), tree = { n: T[0], x: jx, y: jy, w, flip: r() < .5, tree: true };
+      /* v98.1344 · a tree whose crown would hide a road (the trunk stands just below it on screen) is left out — the random draws stay the same, so the rest of the forest does not move */
+      const hides = canopyHidesRoad(jx, jy, w);
+      if (!hides) out.push(tree);
+      if (r() < .55) { const U = pick(UNDER, r), a = r() * 6.283, u = { n: U[0], x: jx + Math.cos(a) * 46, y: jy + 12 + Math.sin(a) * 18, w: U[1] * (.8 + r() * .5), flip: r() < .5 }; if (!hides) out.push(u) }
     }
     return out;
   }

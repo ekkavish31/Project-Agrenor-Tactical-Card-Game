@@ -122,9 +122,7 @@
 .cb-v2 .cb-pg .collection-tile>.card-thumb,.cb-v2 .cb-pg .bag-item-card>.card-thumb{margin-inline:calc((100% - var(--u)*10.6)/2)!important}
 .cb-v2 .cb-pg .collection-tile>button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb){margin:calc(var(--u)*.3) 0 0!important;background:linear-gradient(#f0c560,#c99a38)!important;border:1px solid #7a4b06!important;color:#3a2a14!important;font-weight:700!important}
 .cb-v2 .cb-pg .collection-count{top:calc(var(--u)*-.55)!important}   /* the row-wrap layout moved its static spot: pin it to the card top-right */
-/* v98.831 · during the guided lesson (body.gt-on) the book is a little smaller so the dialogue box at the bottom never covers it (book + ribbons ≈ 83 % of the screen height) */
-body.gt-on .card-book.cb-v2{--w:min(99vw,138vh)}
-body.gt-on dialog#collectionFocus.grim{--gw:min(99vw,138vh)}
+/* v98.831 → v98.1360 · the guided lesson used to shrink the book (body.gt-on) to leave room for the dialogue box; now the book keeps its normal size and the box lies over its bottom edge */
 /* v98.831 · the card book is a NON-modal panel (js/layout-v08.js): its fog is the panel shade, stretched over the whole screen (the game bar too) */
 body:has(#panel[open] .card-book.cb-v2) #panelShade{top:0;z-index:249;background:radial-gradient(80% 70% at 50% 45%,rgba(255,236,205,.30),rgba(40,28,18,.55) 100%),rgba(60,44,32,.35);backdrop-filter:blur(26px) saturate(.7);-webkit-backdrop-filter:blur(26px) saturate(.7)}
 
@@ -134,7 +132,6 @@ body:has(#panel[open] .card-book.cb-v2) #panelShade{top:0;z-index:249;background
    • close = the gold X right of the book's top-right corner */
 /* centred on the screen: (screen height − book height) / 2 */
 .card-book.cb-v2{--w:min(86vw,166vh);--pt:max(.6vh,calc((100vh - var(--w)*.5628)/2 - 6px));padding-top:var(--pt)!important}
-body.gt-on .card-book.cb-v2{--w:min(86vw,140vh);--pt:2vh}   /* lesson: book at the top, the dialogue box stays free below */
 .cb-v2 .cb-open{aspect-ratio:1672/941!important;background:var(--cb-page,url(../assets/ui/cardbook2-open.webp)) center/100% 100% no-repeat!important;z-index:1}
 .cb-v2 .cb-open.cb-turning .cb-page,.cb-v2 .cb-open.cb-turning .cb-nav{opacity:0;transition:opacity .06s}
 .cb-v2 .cb-page,.cb-v2 .cb-nav{transition:opacity .12s}
@@ -185,8 +182,6 @@ body:has(#collectionFocus[open]) #panel .cb-close{visibility:hidden!important}
 .card-book.cb-v2{--w:min(92vw,170vh);--pt:max(.6vh,calc((100vh - var(--w)*.5628)/2 - 6px));transform:translateX(var(--sx))}
 /* no transform here: a transformed dialog becomes the containing block of everything `position:fixed` inside it, and the guided tour mounts its whole UI (portraits, text box, spotlight) inside the open dialog — it got squeezed into the book's box. The shift is a margin instead. */
 dialog#collectionFocus.grim{--gw:min(92vw,170vh);--u:calc(var(--gw)/100);margin-top:max(.6vh,calc((100vh - var(--gw)*.5628)/2 - 6px));margin-left:calc((100vw - var(--gw))/2 + var(--sx));margin-right:auto;transform:none}
-body.gt-on .card-book.cb-v2{--w:min(86vw,140vh);--pt:2vh;--sx:0px}
-body.gt-on dialog#collectionFocus.grim{--gw:min(86vw,140vh);margin-top:2vh;--sx:0px;margin-left:calc((100vw - var(--gw))/2);margin-right:auto}
 .cb-v2 .cb-close,dialog#collectionFocus.grim .collection-close{position:absolute!important;right:calc(var(--u)*8.1)!important;left:auto!important;bottom:auto!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;color:transparent!important;font-size:0!important;z-index:6!important;cursor:pointer;display:block!important;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='10' y1='8' x2='54' y2='56'%3E%3Cstop offset='0' stop-color='%23fff1b0'/%3E%3Cstop offset='.38' stop-color='%23f2c24a'/%3E%3Cstop offset='.7' stop-color='%23c58a1c'/%3E%3Cstop offset='1' stop-color='%238e5a0c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cpath d='M16 17L48 49M48 17L16 49' stroke='%23000' stroke-opacity='.35' stroke-width='15' transform='translate(1.5 3)'/%3E%3Cpath d='M16 16L48 48M48 16L16 48' stroke='%234a2a05' stroke-width='15'/%3E%3Cpath d='M16 16L48 48M48 16L16 48' stroke='url(%23g)' stroke-width='10.5'/%3E%3Cpath d='M15.2 14.6L46 45.6M48.8 14.6L18 45.6' stroke='%23fff' stroke-opacity='.65' stroke-width='2.6' transform='translate(-.4 -.5)'/%3E%3Cpath d='M17.4 18.4L47 48M46.6 18.4L17 48' stroke='%236b3d06' stroke-opacity='.45' stroke-width='2.4' transform='translate(1.6 1.8)'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat!important;
  filter:drop-shadow(0 2px 3px #0008)!important;box-shadow:none!important;outline:0!important;text-shadow:none!important;transition:transform .12s,filter .12s}
@@ -237,3 +232,8 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*13.6)!important}
 .cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*3.7)!important}
 .cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*3.7)!important}
+/* v98.1368 · side ribbons: the book end no longer runs across the paper (creator 3 Dec: "ริบบิ้นยาวเกินไป · ตัดโซนที่วงออก"). Measured at 1600×900 (u = 14.7 px): the ribbons ended 2.9 u INSIDE the paper (paper edge 3.1 % in); now they stop ~0.3 u past the edge (just enough that no sliver of leather shows). Width and the icon's padding both shrink by the same 2.6 u, so the picture and the name stay exactly where they were. */
+.cb-v2 .cb-tabs.cb-side button{width:calc(var(--u)*5.5)!important}
+.cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*11)!important}
+.cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*1.1)!important}
+.cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*1.1)!important}
