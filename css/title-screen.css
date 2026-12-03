@@ -344,14 +344,19 @@ html.title-boot,html.title-boot body{background:#070b10!important}
 #titleScreen .ts-name .ts-inw input{display:block;margin:0;height:44px}   /* fixed so the button's 5 px gaps (44 − 34) stay equal */
 
 /* v98.1354 · background load behind the prologue cutscene: Mip sits bottom left, an hourglass turns BESIDE it (as tall as Mip) with a small % above the hourglass; when the load is done the hourglass goes and Mip runs out to the left */
-#titleScreen .ts-bgl{--bgl-s:clamp(70px,11vh,104px);--bgl-h:calc(var(--bgl-s)*.62);position:absolute;left:clamp(8px,1.6vw,22px);bottom:clamp(6px,1.4vh,16px);z-index:7;width:calc(var(--bgl-s)*1.5);height:var(--bgl-s);pointer-events:none}
+#titleScreen .ts-bgl{--bgl-s:clamp(70px,11vh,104px);--bgl-h:calc(var(--bgl-s)*.304);position:absolute;left:clamp(8px,1.6vw,22px);bottom:clamp(6px,1.4vh,16px);z-index:7;width:calc(var(--bgl-s)*1.5);height:var(--bgl-s);pointer-events:none}
 #titleScreen .ts-bgl .mip-track{position:absolute;left:0;bottom:0}
-#titleScreen .bgl-side{position:absolute;left:calc(var(--bgl-s)*.78);bottom:calc(var(--bgl-s)*.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--bgl-s)*.05);transition:opacity .35s}
+#titleScreen .bgl-side{position:absolute;left:calc(var(--bgl-s)*.84);bottom:calc(var(--bgl-s)*.228);display:flex;flex-direction:column;align-items:center;gap:calc(var(--bgl-s)*.05);transition:opacity .35s}
 #titleScreen .bgl-pct{font:700 11px/1 AgThai,system-ui,sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #0008}
 #titleScreen .bgl-hg{display:block;height:var(--bgl-h);width:calc(var(--bgl-h)*.8);animation:bgl-flip 1.8s ease-in-out infinite;filter:drop-shadow(0 1px 2px #0009)}
 #titleScreen .bgl-w path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 #titleScreen .bgl-o{fill:none;stroke:#6b4410;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #titleScreen .bgl-f{fill:#f2c75c}
-#titleScreen .ts-bgl.bgl-done .bgl-side{opacity:0}
+#titleScreen .ts-bgl.bgl-done .bgl-side{opacity:0;transform:scale(1.5);transition:opacity .16s,transform .16s}
+#titleScreen .bgl-fx{position:absolute;left:calc(var(--bgl-s)*.962);bottom:calc(var(--bgl-s)*.38);width:0;height:0;z-index:3;pointer-events:none}
+#titleScreen .bgl-fx i{position:absolute;left:0;top:0;width:var(--w,5px);height:calc(var(--w,5px)*1.6);background:var(--c);border-radius:1px;box-shadow:0 0 0 .5px #0005;opacity:0;animation:bgl-conf var(--d,1s) cubic-bezier(.15,.7,.3,1) forwards}
+#titleScreen .bgl-fin{position:absolute;left:0;bottom:calc(var(--bgl-s)*.22);transform:translateX(-50%);white-space:nowrap;font:800 clamp(17px,2.4vh,24px)/1 AgThai,system-ui,sans-serif;letter-spacing:.04em;color:#b9741a;-webkit-text-stroke:4px #fff;paint-order:stroke fill;text-shadow:0 2px 6px #0008;animation:bgl-fin 1.5s ease-out forwards}
+@keyframes bgl-conf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.3)}30%{opacity:1;transform:translate(calc(var(--dx)*1px),calc(var(--dy)*1px)) rotate(calc(var(--rot)*.4)) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx)*1.2px),calc(var(--dy)*1px + 80px)) rotate(var(--rot)) scale(1)}}
+@keyframes bgl-fin{0%{opacity:0;transform:translateX(-50%) scale(.3)}18%{opacity:1;transform:translateX(-50%) scale(1.25)}30%{transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(1)}}
 @keyframes bgl-flip{0%,55%{transform:rotate(0)}85%,100%{transform:rotate(180deg)}}
 @media (prefers-reduced-motion:reduce){#titleScreen .bgl-hg{animation:none}}
