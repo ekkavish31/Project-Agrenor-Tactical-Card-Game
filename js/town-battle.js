@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1388';
+  const V = '98.1392';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -470,7 +470,7 @@
   #fbDuel:not(.min) .dc{flex-direction:column;align-items:stretch;gap:6px;min-width:0;max-width:none;padding:8px 10px 10px;width:calc(var(--pw) + 22px)}
   #fbDuel:not(.min) .dc.t{margin-right:0;width:calc(var(--pw) + 22px);margin-top:0}
   #fbDuel:not(.min) .pf{width:var(--pw);height:var(--pw);border-radius:16px}#fbDuel:not(.min) .dc.t .pf{width:var(--pw);height:var(--pw)}
-  #fbDuel:not(.min) .nm b{font-size:16px}#fbDuel:not(.min) .nm small{font-size:12px}#fbDuel:not(.min) .hp{height:9px}#fbDuel:not(.min) .mo{font-size:15px;min-height:19px}
+  #fbDuel:not(.min) .nm b{font-size:18px}#fbDuel:not(.min) .nm small{font-size:12px}#fbDuel:not(.min) .hp{height:9px}#fbDuel:not(.min) .mo{font-size:15px;min-height:19px}
   #fbDuel:not(.min) .tools{position:absolute;right:0;bottom:-28px}
   /* v98.1077 · the two portrait cards (you vs the foe) sit ABOVE the camera compass (bottom right) at 70 % size (was top right, full size) */
   @media (min-width:861px) and (min-height:561px){#fbDuel:not(.min){top:auto;bottom:128px;right:14px;transform:scale(.7);transform-origin:100% 100%}}
@@ -542,7 +542,7 @@
   .fb-card.picked::before{content:'✕';position:absolute;z-index:2;top:30%;left:50%;transform:translateX(-50%);font:700 30px AgThai,system-ui;color:#ff6a55;text-shadow:0 2px 6px #000}
   #fbHand.discarding .fb-card:not(.picked){filter:none}
   .fb-pile{position:relative;width:56px;height:82px;border-radius:8px;background:repeating-linear-gradient(45deg,#3c2b4a,#3c2b4a 6px,#46335a 6px,#46335a 12px);border:2px solid #c7a96a;box-shadow:3px 3px 0 #2a2131,6px 6px 0 #1e1824;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:700;color:#f6e7c1;text-shadow:0 1px 2px #000}
-  .fb-pile.discard{background:#2a2622;border-style:dashed;box-shadow:none}.fb-pile small{font-weight:400;font-size:10px;opacity:.85}
+  .fb-pile.discard{background:#2a2622;border-style:dashed;box-shadow:none}.fb-pile small{font-weight:400;font-size:12px;opacity:.85}   /* v98.1392 · §33 min 12px */
   .sti{width:16px;height:16px;vertical-align:-3px;display:inline-block}
   #fbBar{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:42;background:#2b1712f2;border:1px solid #ff8a6a88;border-radius:10px;padding:8px 12px;color:#ffe9dc;font:13px AgThai,system-ui,"Noto Sans Thai",sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px #0008}
   #fbBar button{font:inherit;border:0;border-radius:7px;padding:6px 10px;cursor:pointer;background:#d25a3c;color:#fff}#fbBar button.ghost{background:#5a4a44}#fbBar button:disabled{opacity:.45}

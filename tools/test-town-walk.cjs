@@ -39,7 +39,7 @@ for (const t of T.TOWNS) for (const k of [...TS0.matchAll(new RegExp(t + ":\\s*\
 /* the engine and the bridge know the town kind */
 const VP = fs.readFileSync(path.join(__dirname, '..', 'village-place.html'), 'utf8'), BR = fs.readFileSync(J('village-town-bridge.js'), 'utf8'), WM = fs.readFileSync(J('world-map.js'), 'utf8');
 ok(/KINDS_OK = \[[^\]]*'town'/.test(VP) && /town-walk-maps\.js/.test(VP) && /TownWalkMaps\.(MAPS\[PLACE\]|defaultOf\(PLACE\))/.test(VP), 'village-place: town kind + defaults');
-ok(/function walkTown\(/.test(BR) && /walkTown,walking/.test(BR) && /townWalk\?townWalk\.actions/.test(BR), 'bridge: walkTown + live actions');
+ok(/function walkTown\(/.test(BR) && /walkTown,walkPick[\s\S]*?walking:/.test(BR) && /townWalk\?townWalk\.actions/.test(BR), 'bridge: walkTown + live actions');
 ok(/🚶 เดินในเมือง/.test(WM) && /walkTown\(id, opts, talkers\)/.test(WM) && /startsWith\('talk:'\)/.test(WM) && /town-walk-maps\.js/.test(fs.readFileSync(path.join(__dirname, '..', 'world-map.html'), 'utf8')), 'world map: walk button + loop');
 ok(/function townPeople\(\)/.test(VP) && /npc\/' \+ a\.who \+ '\/sw-stand\.webp/.test(VP) && /who: p\.pid/.test(WM), 'story people appear when their walk picture exists');
 { const MF = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/asset-manifest.json'), 'utf8')).assets; for (const w of ['darren', 'helga', 'ingrid']) for (const k of ['stand', 'walk1']) { const e = MF.find(x => x.file === 'assets/village-town/npc/' + w + '/sw-' + k + '.webp'); ok(e && (e.status === 'missing' ? e.prompt.length > 100 : true), w + ' sw-' + k + ' registered (prompt while missing)') } }
