@@ -7,7 +7,7 @@ let pass = 0, fail = 0;
 const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('✗ ' + msg) } };
 function mem() { const d = {}; return { getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = String(v) }, _d: d } }
 function seeded(s = 7) { return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } }
-function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน', ...(opts.know ? { know: opts.know } : {}) }); return { M, store, adv: h => { t += h }, at: () => t } }
+function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน', ...(opts.know ? { know: opts.know } : {}), ...(opts.draftBeats != null ? { draftBeats: opts.draftBeats } : {}) }); return { M, store, adv: h => { t += h }, at: () => t } }
 const SLOT = /\{(name|self|role|dest|foe|biome|who|other|days|gold|job|result|a|b|arole|brole|aline|bline)\}/g;
 const leftover = s => /\{[a-z]+\}/.test(s);
 
@@ -186,5 +186,26 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   const mt = wsay('marta'); ok(VN[mv].war2.some(l => mt.includes(l)), 'war phase 2: marta says one of her own war2 lines in small talk');
   wd.war = 1; const m1 = wsay('marta'); ok(!VN[mv].war2.some(l => m1.includes(l)) && VN[mv].war1.some(l => m1.includes(l)), 'phase 1: only her rumour lines, never phase-2 ones');
   delete globalThis.MainStory; delete globalThis.WorldState; }
+/* v98.1367 · N5: level-A beats (LN.BEATS) */
+{ const BE = L.BEATS, ids2 = new Set(), WHEN = ['aff', 'talks', 'count', 'did', 'hero', 'want', 'war', 'stage', 'after'], ST = ['proposal', 'approved'];
+  ok(!!BE && ['marta', 'gus', 'kier'].every(k => BE[k]?.length >= 5 && BE[k].length <= 8), 'batch 1 (marta · gus · kier) has 5–8 beats each');
+  const NAMES3 = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|นูเลท|Nuleth|Mip|ปลอกคอ|จานหิน|รอยทมิฬ/;
+  for (const [pid, list] of Object.entries(BE)) { ok(!!P[pid], 'beats belong to a real person: ' + pid);
+    for (const b of list) { ok(b.id.startsWith(pid + '.') && !ids2.has(b.id), 'beat id unique: ' + b.id); ids2.add(b.id); ok(ST.includes(b.status), b.id + ' has a status'); ok(Object.keys(b.when || {}).length >= 1 && Object.keys(b.when).every(k => WHEN.includes(k)), b.id + ' has a known trigger');
+      ok(b.say.length > 25 && !leftover(b.say) && !NAMES3.test(b.say), b.id + ' is clean text'); if (b.q) ok(/^Q-/.test(b.q), b.id + ' names its canon question') } }
+  /* the lines stay clear of what the creator forbade (docs/CHARACTER-VOICES-TH.md · NPC-DIALOGUE-LAYERS §3) */
+  ok([...BE.marta, ...BE.gus].every(b => !/สามี|ตาย|ศพ|หายไป|กลับมาไม่ได้/.test(b.say)), 'Marta / Gus never say what happened to Marta\'s husband'); ok(BE.kier.every(b => !/อัศวิน|หมาป่ากัด|พักรักษา|โรงพยาบาล/.test(b.say)), 'Kier: no knighthood line, no injury details');
+  /* draft beats stay silent until approved; the switch turns them on; each plays once, in order */
+  const say = (w, id, n = 12) => { const out = []; for (let i = 0; i < n; i++) { out.push(w.M.talk(id, { period: 'day' })); w.adv(4) } return out };
+  { const w = world({ seed: 6, know: () => true, draftBeats: false }); for (let i = 0; i < 12; i++) { w.M.npc('marta').aff = 6 } const r = say(w, 'marta'); ok(r.every(x => x.kind !== 'beat'), 'draft off: a proposal beat never plays') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: true }); w.M.npc('marta').aff = 6; const r = say(w, 'marta', 14), got = r.filter(x => x.kind === 'beat').map(x => x.beat);
+    ok(got.includes('marta.1') && got.includes('marta.4'), 'draft on, close enough: the affinity beats play (' + got.join(',') + ')'); ok(new Set(got).size === got.length, 'every beat plays at most once'); ok(!got.includes('marta.2') && !got.includes('marta.5') && !got.includes('marta.6'), 'beats whose moment has not come stay silent') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: true }); w.M.npc('marta').aff = 6; w.M.emit('journey:start', { destName: 'x' }); for (let i = 0; i < 3; i++) w.M.emit('journey:home', {}); w.M.emit('boss:win', { dest: 'den', witness: ['marta'] });
+    const got = say(w, 'marta', 24).filter(x => x.kind === 'beat').map(x => x.beat); ok(['marta.2', 'marta.3', 'marta.5'].every(b => got.includes(b)), 'event beats play after the events (' + got.join(',') + ')') }
+  { const ap = JSON.parse(JSON.stringify(L.BEATS)); for (const b of ap.gus) b.status = 'approved'; const LL = { ...L, BEATS: ap }; const store2 = mem(); const M2 = create({ lines: LL, people: P, storage: store2, rng: seeded(3), clock: () => 50, know: () => true, draftBeats: false, heroName: () => 'เอริน' }); M2.npc('gus').aff = 3;
+    const r = []; for (let i = 0; i < 6; i++) r.push(M2.talk('gus', { period: 'day' })); ok(r.some(x => x.kind === 'beat' && x.beat === 'gus.1'), 'an approved beat plays without the draft switch') }
+  { const w = world({ seed: 9, know: () => true, draftBeats: true }); const n = w.M.npc('kier'); n.aff = 3; w.M.emit('recruit:join', { who: 'kier', witness: ['kier'] }); for (let i = 0; i < 3; i++) w.M.emit('battle:win', { witness: ['kier'] });
+    const got = say(w, 'kier', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(got.includes('kier.1') && got.includes('kier.2') && got.includes('kier.3'), 'Kier: own-log and hero-bond beats play (' + got.join(',') + ')') }
+  { const w = world({ seed: 5, know: n => !(n.war != null) , draftBeats: true }); w.M.npc('gus').aff = 9; const got = say(w, 'gus', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(!got.includes('gus.7'), 'a war-2 beat waits for the war (the gate / trigger agree)') } }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

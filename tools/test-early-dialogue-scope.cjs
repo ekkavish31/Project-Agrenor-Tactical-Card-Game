@@ -14,7 +14,7 @@ const EXEMPT = new Set(['SCENES[41].lines[2][1]']);   /* Lin's half-remembered c
   await p.goto(base + 'village-town.html'); await p.waitForTimeout(12000);
   const rows = await p.evaluate(() => { const out = []; const walk = (v, k, src) => { if (typeof v === 'string') { if (/[฀-๿]/.test(v) && v.length > 6) out.push({ src, k, t: v }) } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, k + '[' + i + ']', src)); else if (v && typeof v === 'object') for (const q of Object.keys(v)) { if (typeof v[q] !== 'function') walk(v[q], k ? k + '.' + q : q, src) } };
     for (const [id, pp] of Object.entries(window.VillageLife.P)) { const { look, sched, visit, recruit, home, gate, ...rest } = pp; walk(rest, id, 'life') }
-    const L = window.VillageLines; for (const k of ['V', 'PERSONAL', 'GOSSIP', 'PAIR', 'SCENES', 'WANTS', 'VOICE_NEWS', 'TOWN_REACT', 'MEMORY', 'BOND']) walk(L[k], k, 'lines'); return out });
+    const L = window.VillageLines; for (const k of ['V', 'PERSONAL', 'GOSSIP', 'PAIR', 'SCENES', 'WANTS', 'VOICE_NEWS', 'TOWN_REACT', 'MEMORY', 'BOND', 'BEATS']) walk(L[k], k, 'lines'); return out });
   await b.close(); srv.close();
   const early = r => (r.src === 'life' && !/\.story$/.test(r.k)) ||   /* `story` = the writer's background note for the NPC (never shown to the player; only the fallback of ❔ เรื่องของเขา) — still checked for NAMES */  /^(PAIR|GOSSIP|SCENES)/.test(r.k) || /^V\.[a-z]+\.(open|close|small|meet|friend)\b/.test(r.k);   /* always available */
   const bad = [];

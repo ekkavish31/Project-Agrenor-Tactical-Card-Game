@@ -33,7 +33,7 @@ for (const [variant, setup] of [['plain', () => ({})], ['supply exposed + ranger
   for (const sid of ST.map(s => s.id)) {
     const g = { day: 1, village: { coins: 0, bag: {}, character: { level: 1, xp: 0 }, story: { mode: 'done' } } }; MS.advanceTo(g, sid, { silent: true }); const o = setup(g), i = idxOf(sid);
     global.WorldState = { game: () => g };
-    const M = create({ lines: L, people: P, storage: mem(), rng: seeded(11 + i), clock: () => 100, heroName: () => 'เอริน' });
+    const M = create({ lines: L, people: P, storage: mem(), rng: seeded(11 + i), clock: () => 100, heroName: () => 'เอริน', draftBeats: true });   /* v98.1367 · N5: the draft beats are spoken too, so they are checked at every stage as well */
     const texts = talkAll(M, g, o); let leak = 0;
     for (const t of texts) { ok(t.length > 0, 'never empty'); for (const gt of L.GATES) if (gt.re.test(t)) { if (OPEN[gt.id](i, o)) seenGated++; else { leak++; console.log('✗ leak [' + variant + ' · ' + sid + '] gate ' + gt.id + ' · ' + t.slice(0, 90)) } } }
     ok(leak === 0, variant + ' · stage ' + sid + ': nothing gated leaked from ' + texts.length + ' lines'); if (leak) fail++;
