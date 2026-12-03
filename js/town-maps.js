@@ -1,4 +1,4 @@
-/* v98.1355 · TOWN MAPS — every town on the FERNVALE-TYPE map (village-town.html?town=<id>) (creator 3 Dec 2026 · TODO 48.15 TB1f).
+/* v98.1356 · TOWN MAPS — every town on the FERNVALE-TYPE map (village-town.html?town=<id>) (creator 3 Dec 2026 · TODO 48.15 TB1f).
    "A town must use the Fernvale kind of map, not the sub-map" — so village-town.html is now multi-town:
    • ?town=<id> (id ≠ fernvale) → this file decides the town's places (`base`), gates (`exits`), starting layout (VillageDefaultLayout format: places x/y %, facing SW/SE, roads as polylines, kinds) and where the hero appears.
    • OWN SAVES PER TOWN: the 5 browser-storage keys of the village page get the suffix '@<id>' (layout, positions, custom places, hidden places, prefabs). Fernvale (no ?town) keeps its keys untouched, so nothing of Fernvale can leak into a town or the other way round.
@@ -51,6 +51,17 @@
     const spec = TB.specFor(tid, {}); if (!spec) return null; const b = TB.build(spec); if (!b) return null;
     return (cache[tid] = fromSub(b.map, tid));
   }
+  /* EDITOR: in the editor's 🏘 เมือง tab (village-town.html?edit=1&town=<id>) a small picker switches town (each town has its own saves) */
+  function picker() {
+    let q; try { q = new URLSearchParams(root.location.search) } catch (e) { return }
+    if (q.get('edit') !== '1' || !(id || q.get('towns') === '1')) return;
+    const SET = root.Settlements, ids = Object.keys((SET && SET.SETTLEMENTS) || {}).filter(t => t !== 'fernvale' && root.TownBuilder?.specFor?.(t, {}));
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:99999;background:#fff8e6;border:2px solid #8a5a2b;border-radius:8px;padding:4px 8px;font:13px AgThai,system-ui,sans-serif;color:#3a2410;display:flex;gap:6px;align-items:center';
+    box.innerHTML = '<b>🏘 เมือง</b><select id="townPick">' + ['fernvale', ...ids].map(t => `<option value="${t}"${(id || 'fernvale') === t ? ' selected' : ''}>${(SET.SETTLEMENTS[t] && SET.SETTLEMENTS[t].name) || t}</option>`).join('') + '</select><small>เซฟแยกรายเมือง · เมืองใหม่เริ่มจากผังอัตโนมัติ</small>';
+    document.body.appendChild(box);
+    box.querySelector('select').onchange = e => { const t = e.target.value; q.delete('town'); if (t !== 'fernvale') q.set('town', t); q.set('towns', '1'); root.location.search = '?' + q.toString() };
+  }
+  if (root.document) root.document.addEventListener('DOMContentLoaded', () => setTimeout(picker, 400));
   root.TownMaps = { id, on: !!id, keys: KEYS, suffix, get, fromSub };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownMaps;
 })(typeof window !== 'undefined' ? window : globalThis);
