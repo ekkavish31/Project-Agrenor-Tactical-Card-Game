@@ -466,29 +466,29 @@
 - [-] K10 ตัวเอก/NPC ในแผนที่ย่อยสเกล ×90/56 (v98.725: `PLACE_CHAR_K` รวมอยู่ใน `placeScale()` แล้ว ค่าเดียว) — ปรับตามที่ผู้ใช้เห็นว่าพอดี
 
 
-## 7. P3 · เก็บกวาดและงานใหญ่ระยะยาว
+## 7. P3 · เก็บกวาดและงานใหญ่ระยะยาว — **ปิดแล้ว 3 ธ.ค. 2026 (ผู้ใช้สั่ง: เก่าเกินไป) · ข้อที่ติด `[-]` = ปิดโดยไม่ทำ ห้ามหยิบมาทำต่อโดยไม่ถามผู้ใช้**
 
-- [ ] C1 ระบบการ์ดงานเก่า 8 ใบ (`js/cards-data.js` และ `defs` ใน `core.js`, `ui.js`, `card-drag.js`, `village-core.js`): **ยังลบไม่ได้** เพราะโรงตีเหล็กยังอ่านตัวเลขจากมัน (พลังงาน นาที ความร้อน) ต้องย้ายตัวเลขไปไว้ที่ `RECIPES` หรือ station ก่อน แล้วค่อยลบ
+- [-] C1 ระบบการ์ดงานเก่า 8 ใบ (`js/cards-data.js` และ `defs` ใน `core.js`, `ui.js`, `card-drag.js`, `village-core.js`): **ยังลบไม่ได้** เพราะโรงตีเหล็กยังอ่านตัวเลขจากมัน (พลังงาน นาที ความร้อน) ต้องย้ายตัวเลขไปไว้ที่ `RECIPES` หรือ station ก่อน แล้วค่อยลบ
 - [x] C2 ยุบโค้ดชั้นลึกใน `js/tactics-ui.js` — **ไม่ต้องยุบแล้ว: เก็บทั้งไฟล์เข้า `archive/old-scene/js/` (v98.275)** พร้อม `battle-flow.js` และ `battle-juice.js` เพราะ UI สนามกริดเก่าไม่มีทางถูกเรียก (`openTactical` ถูก `training-flat.js` แทนด้วยสนามจริงเสมอ ไม่มีใครส่ง expedition/adventure) · e2e ผ่าน 21/21 หลังถอด · `tactics-core.js` ยังต้องอยู่ (ข้อมูลอาวุธ/ค่าที่ deck builder และ Card Studio ใช้)
-- [~] C3 (v97.96 ขั้น 1: ลบสคริปต์ฉากรบเก่า 15 ไฟล์ที่ไม่มีอะไรเรียกใช้แล้ว (battle-art, battle-idle, battle-diagnostics, battle-controls-v34, tactics-terraced-hill, tactics-map-modules, tactics-fft-terrain, tactics-scenery, tactics-surface, battle-card-flow, tactics-hill-art, battle-fft, battle-cardshow, battle-night, battle-intro) + เทสต์ของเครื่องรบเก่า 7 ไฟล์ · ทดสอบด้วยการบล็อกไฟล์ในเบราว์เซอร์ก่อนลบ · ขั้น 2 ที่เหลือ: tactics-core (ยังให้ EDITOR_MODE และข้อมูล TacticsCore แก่ settings/card-studio/elements/game-bgm/collection/village-ui/bag/companions), tactics-ui (TacticsLab), tactics-bridge (openTactical ตัวหลัก), battle-flow (GAME_SPEED), battle-polish, battle-vfx, battle-juice (BattleCrystals), tactics-deckbuilder — ต้องย้ายของที่ยังใช้ออกมาก่อน) ลานฝึกย้ายแล้ว (v95.00) เหลือลบโค้ดเก่า: เอา `openTactical` ทาง expedition/adventure ออก แล้วลบ `tactics-core/ui/bridge/fft-terrain/map-modules/hill-art/surface`, `battle-flow` ฯลฯ ที่ index โหลด และเทสต์ที่ผูกกับไฟล์เหล่านี้ · ต้องเปิดเล่นในเบราว์เซอร์ตรวจหลังลบ เพราะหลายไฟล์ยังอ้าง `TacticsCore` (เช่น `WEAPON_TRAITS` ในสมุดแบบงาน)
-- [ ] C4 แยกไฟล์ใหญ่ `js/village-layout-v67.js` (ข้อมูล editor) และ `js/village-asset-edit.js` (ราว 3,100 บรรทัด)
-- [ ] C5 Battle Ground Editor (`battleground.html`): วาด collision และ occlusion mask เองต่อชิ้น · ทดสอบ asset ที่หมุน กลับด้าน และยืดแกน · ต่อชิ้นภูมิประเทศ (chunk) เข้าสนามรบแผนที่โลก
-- [ ] C6 เกม: bounty · ของหายาก · achievement · หอคอยไม่รู้จบ · New Game+
+- [-] C3 (v97.96 ขั้น 1: ลบสคริปต์ฉากรบเก่า 15 ไฟล์ที่ไม่มีอะไรเรียกใช้แล้ว (battle-art, battle-idle, battle-diagnostics, battle-controls-v34, tactics-terraced-hill, tactics-map-modules, tactics-fft-terrain, tactics-scenery, tactics-surface, battle-card-flow, tactics-hill-art, battle-fft, battle-cardshow, battle-night, battle-intro) + เทสต์ของเครื่องรบเก่า 7 ไฟล์ · ทดสอบด้วยการบล็อกไฟล์ในเบราว์เซอร์ก่อนลบ · ขั้น 2 ที่เหลือ: tactics-core (ยังให้ EDITOR_MODE และข้อมูล TacticsCore แก่ settings/card-studio/elements/game-bgm/collection/village-ui/bag/companions), tactics-ui (TacticsLab), tactics-bridge (openTactical ตัวหลัก), battle-flow (GAME_SPEED), battle-polish, battle-vfx, battle-juice (BattleCrystals), tactics-deckbuilder — ต้องย้ายของที่ยังใช้ออกมาก่อน) ลานฝึกย้ายแล้ว (v95.00) เหลือลบโค้ดเก่า: เอา `openTactical` ทาง expedition/adventure ออก แล้วลบ `tactics-core/ui/bridge/fft-terrain/map-modules/hill-art/surface`, `battle-flow` ฯลฯ ที่ index โหลด และเทสต์ที่ผูกกับไฟล์เหล่านี้ · ต้องเปิดเล่นในเบราว์เซอร์ตรวจหลังลบ เพราะหลายไฟล์ยังอ้าง `TacticsCore` (เช่น `WEAPON_TRAITS` ในสมุดแบบงาน)
+- [-] C4 แยกไฟล์ใหญ่ `js/village-layout-v67.js` (ข้อมูล editor) และ `js/village-asset-edit.js` (ราว 3,100 บรรทัด)
+- [-] C5 Battle Ground Editor (`battleground.html`): วาด collision และ occlusion mask เองต่อชิ้น · ทดสอบ asset ที่หมุน กลับด้าน และยืดแกน · ต่อชิ้นภูมิประเทศ (chunk) เข้าสนามรบแผนที่โลก
+- [-] C6 เกม: bounty · ของหายาก · achievement · หอคอยไม่รู้จบ · New Game+
 - [x] C7 ตัวจำลองสมดุล `tools/simulate-flat.cjs` ใช้กติกา flat-battle ปัจจุบัน + เลเวล อาวุธ การ์ดเลเวล เพื่อน ความอันตราย · v95.00 (ตัวเก่า `simulate-*-v32` ยังเป็น engine เก่า)
-- [ ] C8 ภาพ: เจนตาม `docs/ART-TODO.md`
+- [-] C8 ภาพ: เจนตาม `docs/ART-TODO.md`
   - การ์ด 12 ใบที่ยังวาดด้วยโค้ด: อัสนีบาต แทงข้างหลัง กระโจนฟาด คลื่นซัด จู่โจมประสาน ท่าสวนกลับ ก้าวหลบ ยาฉุกเฉิน ซุ่มโจมตี หินถล่ม ยึดที่สูง ปีนป่าย
   - เฟรมเดินตัวเอกเพิ่ม 4 ทิศ
   - ท่าโจมตีชุดใหม่ เพราะชุดเก่าเป็นผ้าคลุมเขียวคนละชุดกับตอนยืน/เดิน
   - portrait ของ NPC
-- [ ] C9 เสียงและเพลงจริง · ใส่เครดิตเพลง
+- [-] C9 เสียงและเพลงจริง · ใส่เครดิตเพลง
 - [x] C10 (v97.89 คำแนะนำครั้งแรก `js/tips.js` ของไร่ ประกาศจับ ศาลากลาง รับราชการ ประกวดผลผลิต · v97.93 สนามรบ: ธาตุ ความสูง ตีหลัง (การรบละ 1 เรื่อง) และสั่งเพื่อน · ปิดได้ในตั้งค่า) สอนเล่น: เดิน · คริสตัล · ธาตุ · ความสูง · การ์ดตอบโต้ · ทิศหลัง · สั่งเพื่อน
-- [ ] C11 ไอเดียการ์ดที่เก็บไว้: ยก-ขว้างแบบ Disgaea · การ์ดเปลี่ยนพื้น · เกจพลังสะสม · คอมโบธาตุ (ไฟ+ลม = พายุไฟ)
-- [ ] C12 แตกสายธาตุของตัวเอกหลังได้ธาตุดิน (ผูกกับธาตุ Kaelam)
+- [-] C11 ไอเดียการ์ดที่เก็บไว้: ยก-ขว้างแบบ Disgaea · การ์ดเปลี่ยนพื้น · เกจพลังสะสม · คอมโบธาตุ (ไฟ+ลม = พายุไฟ)
+- [-] C12 แตกสายธาตุของตัวเอกหลังได้ธาตุดิน (ผูกกับธาตุ Kaelam)
 
 ### ฉายา (v98.44 · ทำแล้วส่วนหลัก `js/titles.js`)
 - [x] 33 ฉายา 5 ระดับ เงื่อนไขซ่อน · โบนัสเข้า `heroCombat` · ช่องใส่ตามเลเวล · UI ในหน้าตัวละคร
-- [ ] ต่อตัวนับเพิ่ม: คราฟต์/ขาย/เควสต์/ความสนิท/ค้นพบสถานที่ · แสดงฉายาที่ใส่ข้างชื่อตัวเอก · ฉายาของเพื่อนร่วมทีม
-- [ ] ฉายาลับอีก (ต้องคิดเงื่อนไขแปลก ๆ เช่น ทำอะไรครบในวันเดียว) · เสียง/เอฟเฟกต์ตอนได้ฉายาระดับ ตำนาน+
+- [-] ต่อตัวนับเพิ่ม: คราฟต์/ขาย/เควสต์/ความสนิท/ค้นพบสถานที่ · แสดงฉายาที่ใส่ข้างชื่อตัวเอก · ฉายาของเพื่อนร่วมทีม
+- [-] ฉายาลับอีก (ต้องคิดเงื่อนไขแปลก ๆ เช่น ทำอะไรครบในวันเดียว) · เสียง/เอฟเฟกต์ตอนได้ฉายาระดับ ตำนาน+
 
 ### P3 · เครื่องมือ Scale Lineup (คอนเสปต์ — ยังไม่เริ่มทำ)
 เทียบเฟรม animation ของทุกตัวในที่เดียว เพื่อปรับสเกลให้สมส่วนกัน (mock: https://claude.ai/artifact/X8itoY2SYbjon2Y5uJhsE6)
