@@ -841,7 +841,7 @@
     const r = await atDialogue({ town: id, service: MQ_SVC[step.id] || '' }, () => MQ.play(g, step, {
       S, run, toast, collar: () => run('st:collar'), collarTalk: () => collarScene(), finale: () => finaleScene(),
       scene: (title, pages) => pages?.length ? pageSeq(title, pages) : null,
-      battle: (foe, dang, o = {}) => battle(foe, Math.max(.3, Math.min(1, dang)), { n: o.n, obj: o.obj ?? '', ambush: false, biome: here?.biome })
+      battle: (foe, dang, o = {}) => battle(foe, Math.max(.3, Math.min(1, dang)), { n: o.n, obj: o.obj ?? '', ambush: false, biome: here?.biome, scene: o.scene })   /* v98.1335 · §48.13 fixed quest fields (js/set-pieces.js ruinHut · wallFront) */
     }));
     storyWatch();
     if (r === 'done') { log('◆ ' + step.title); toast('◆ เควสหลัก: ' + step.title + ' สำเร็จ'); storyEv('story:quest', { event: step.title, destName: townName(id) }) }
@@ -925,7 +925,11 @@
         if (r.panel === 'finale') { await finaleScene() }
         if (r.panel === 'dragon') { await dragonScene() }
         if (r.panel === 'bounty' && window.Bounties) { await Bounties.panel(S, id, () => { save(); hudSync() }); Bounties.place(S, world, G); fogDirty = true; save(); hudSync() }
-        storyWatch(); for (const m of r.lines) log(m); save(); hudSync(); if (r.lines.length) await atDialogue({ town: id, service: v.slice(4) }, () => modal('<h2>' + esc(poi.name) + '</h2>' + r.lines.map(m => '<p>' + esc(m) + '</p>').join('')));
+        storyWatch(); for (const m of r.lines) log(m); save(); hudSync();
+        /* v98.1335 · TODO §48.13 "ปุ่มบริการเมืองเล่าเป็นฉาก": the result is told in the prologue's cutscene player (this place's backdrop · speakers from the quotes), ✦ notes as toasts — the old text box only when the player is not available */
+        if (r.lines.length) { const told = r.lines.filter(m => !/^✦/.test(String(m))), notes = r.lines.filter(m => /^✦/.test(String(m))), pg = told.flatMap(m => window.MainQuests?.pages ? window.MainQuests.pages(m, null) : [{ who: null, text: m }]).filter(x => x && x.text);
+          if (pg.length && topCutscene()) { await atDialogue({ town: id, service: v.slice(4) }, () => pageSeq('', pg)); for (const n of notes) toast(n) }
+          else await atDialogue({ town: id, service: v.slice(4) }, () => modal('<h2>' + esc(poi.name) + '</h2>' + r.lines.map(m => '<p>' + esc(m) + '</p>').join(''))) }
         if (r.goto) { const tw = world.towns.find(x => x.id === r.goto); if (tw) { S.pos = { c: tw.c, r: tw.r }; S.known[K(tw.c, tw.r)] = 1; fogDirty = true; reveal(); save(); hudSync(); { const p = center(tw.c, tw.r); token.x = p.x; token.y = p.y; follow() } await townVisit(tile(tw.c, tw.r).poi); return } }
       }
       else if (v === 'event') { const here = tile(S.pos.c, S.pos.r), lines = await TownEvents.act(S, id, { job: window.Progression?.jobsOf(window.WorldState.game()).job, passTime, battle: () => battle(pickFoe(here), Math.max(.2, G.danger(world, here)), {}) }); for (const m of lines) log(m); if (lines.length) await modal('<h2>' + TownEvents.EVENTS[TownEvents.today(id)?.id]?.icon + ' ' + esc(poi.name) + '</h2>' + lines.map(m => '<p>' + esc(m) + '</p>').join('')) }
