@@ -35,3 +35,22 @@ html body #fbActions.fb-art-controls #fbMenu{bottom:12px}html body #fbActions.fb
 /* v98.1171 · Grid + Menu: the same width and the same centre line (their pictures were different widths, so the left edges / centres did not line up) */
 html body #fbActions.fb-art-controls #gridBtn,html body #fbActions.fb-art-controls #fbMenu{left:14px;width:64px!important;min-width:64px!important;max-width:64px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;padding-left:0!important;padding-right:0!important;margin:0!important}
 html body #fbActions.fb-art-controls #gridBtn .fb-control-art,html body #fbActions.fb-art-controls #fbMenu .fb-control-art{margin-left:auto;margin-right:auto}
+
+/* v98.1393 · TODO §33 "สนามรบจอแคบ" — phone landscape (height ≤ 480, e.g. 844×390 · 667×375 · 932×430).
+   Before: the action bar (576×107) floated in the middle of the field, the status panel was 190×190 (title · goal · turn · gems · unit · log), the compass sat on top of the hand → over a third of the field was covered.
+   Now: icon-only action row right above the hand (the end-turn word stays) · status panel = turn · crystals · unit bars only · compass lifted above the hand · duel portraits a little smaller. Nothing is removed from the game: every button keeps its title / tooltip, the log and help stay in the ☰ menu. */
+@media (max-height:480px){
+  html body #fbActions.fb-art-controls{gap:3px;padding:2px 6px;bottom:max(8px,calc(var(--fb-actions-bottom,104px) - 18px))!important;flex-wrap:nowrap}
+  html body #fbActions.fb-art-controls button.fb-art-button,html body #fbActions.fb-art-controls button.fb-wide-control{width:44px}
+  html body #fbActions.fb-art-controls #fbEnd{zoom:1.1;width:56px}
+  #fbActions.fb-art-controls .fb-control-art{width:40px;height:40px}
+  #fbActions.fb-art-controls .fb-control-label{display:none}
+  #fbActions.fb-art-controls #fbEnd .fb-control-label{display:block;font-size:12px;min-height:0}
+  html body #fbHud{width:176px;padding:5px 8px}
+  #fbHud .hd,#fbHud #fbGoal,#fbHud .fb-sec{display:none!important}
+  #fbHud #fbUnits{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}#fbHud #fbUnits button{width:auto;min-height:0;padding:2px 8px;font-size:12px;line-height:1.3}
+  #fbHud #fbUnitSlot .unit{display:block}#fbHud #fbUnitSlot .unit canvas{display:none}   /* the portrait is already in the turn queue and the duel panel — here only the name and bars */
+  #fbHud #fbUnitSlot .unit>div{width:100%}
+  html body #fieldCompass{bottom:calc(var(--fb-actions-bottom,104px) - 14px)!important;right:8px!important;transform:scale(.62)!important}
+  html body #fbDuel:not(.min){transform:scale(.8);transform-origin:100% 0}
+}
