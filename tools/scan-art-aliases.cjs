@@ -1,4 +1,4 @@
-/* v98.1346 · node tools/scan-art-aliases.cjs [--write] — TODO 48.15 TB1: which picture files are called by MORE THAN ONE id (village map 'v:pic:<path>' · 'v:repoasset:<path>' · sub-maps 'img:' 'int:' 'decor:' 'vt:'),
+/* v98.1347 · node tools/scan-art-aliases.cjs [--write] — TODO 48.15 TB1: which picture files are called by MORE THAN ONE id (village map 'v:pic:<path>' · 'v:repoasset:<path>' · sub-maps 'img:' 'int:' 'decor:' 'vt:'),
    and does ArtFrames.norm (js/art-frames.js) put them on ONE key? (the 3 ticks 🟦🟥📐 + frames are saved per key). Exit 1 if two ids of one file get different keys. --write → docs/ART-ALIASES-TH.md */
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
 global.localStorage = { getItem: () => null, setItem() { } }; require(R('js/placeable-art.js')); require(R('js/art-frames.js')); const norm = ArtFrames.norm;
@@ -14,7 +14,7 @@ for (const [f, ks] of byFile) if (ks.length > 1) bad.push([f, ks]);
 console.log('ids seen:', seen.size, '· pictures:', groups.size, '· pictures with 2+ ids (now one key):', multi.length, '· misses:', bad.length);
 for (const [f, ks] of bad.slice(0, 20)) console.log('✗', f, ks.join(' | '));
 if (process.argv.includes('--write')) {
-  let md = '# ตารางผูกชื่อภาพ (alias) — ภาพเดียวกันหลายชื่อ → คีย์เดียว\n\n> สร้างโดย `node tools/scan-art-aliases.cjs --write` (v98.1346) · `ArtFrames.norm` ใน `js/art-frames.js` ใช้ผูกให้ · ติ๊ก 🟦🟥📐 + กรอบ เก็บต่อ "คีย์" นี้ ติ๊กครั้งเดียวมีผลทุกแมพ\n> ชื่อที่ใช้: แมพหมู่บ้าน `v:pic:<path>` `v:repoasset:<path>` · แมพย่อย `img:<path>` `int:<ชื่อ>` `decor:<ชื่อ>` `vt:<ไฟล์>`\n\n';
+  let md = '# ตารางผูกชื่อภาพ (alias) — ภาพเดียวกันหลายชื่อ → คีย์เดียว\n\n> สร้างโดย `node tools/scan-art-aliases.cjs --write` (v98.1347) · `ArtFrames.norm` ใน `js/art-frames.js` ใช้ผูกให้ · ติ๊ก 🟦🟥📐 + กรอบ เก็บต่อ "คีย์" นี้ ติ๊กครั้งเดียวมีผลทุกแมพ\n> ชื่อที่ใช้: แมพหมู่บ้าน `v:pic:<path>` `v:repoasset:<path>` · แมพย่อย `img:<path>` `int:<ชื่อ>` `decor:<ชื่อ>` `vt:<ไฟล์>`\n\n';
   md += `ภาพที่มีหลายชื่อในโค้ด/แมพตอนนี้: **${multi.length}** · พลาด (ไฟล์เดียวสองคีย์): **${bad.length}**\n\n| คีย์เดียว | ชื่อที่ใช้อยู่ |\n|---|---|\n`;
   for (const [k, g] of multi.sort((a, b) => a[0].localeCompare(b[0]))) md += `| \`${k}\` | ${g.map(([id]) => '`' + id + '`').join(' · ')} |\n`;
   fs.writeFileSync(R('docs/ART-ALIASES-TH.md'), md); console.log('wrote docs/ART-ALIASES-TH.md');

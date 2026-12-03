@@ -13,7 +13,7 @@
   /* v98.838 · ONE picture = ONE template in every editor: the village map names its decor pictures 'v:decor:<name>', the sub-maps 'decor:<name>' — same picture, so both ids share the same template (a frame / ticks saved in either appear in the other) */
   /* v98.917 · the village's built-in street lamp ('v:lamp') draws assets/village-town/decor/lamp-post.webp — the SAME picture as 'decor:lamp-post' in the sub-maps, so they share one template */
   const ALIAS = { 'v:lamp': 'decor:lamp-post' };
-  /* v98.1346 · ONE PICTURE = ONE KEY (creator 2 Dec 2026 · TODO 48.15 TB1): the same picture file has different ids on different maps — village map 'v:pic:<path>' / 'v:repoasset:<path>', sub-maps 'img:<path>' · 'int:<name>' · 'decor:<name>' · 'vt:<file>'.
+  /* v98.1347 · ONE PICTURE = ONE KEY (creator 2 Dec 2026 · TODO 48.15 TB1): the same picture file has different ids on different maps — village map 'v:pic:<path>' / 'v:repoasset:<path>', sub-maps 'img:<path>' · 'int:<name>' · 'decor:<name>' · 'vt:<file>'.
      Every id is resolved to its FILE, then to the catalogue's id for that file (js/placeable-art.js `sub`), so the 3 ticks + frames are saved and read ONCE per picture (tools/scan-art-aliases.cjs lists the groups). */
   const webp = p => String(p).replace(/\.png$/i, '.webp');
   const srcOf = a => {
