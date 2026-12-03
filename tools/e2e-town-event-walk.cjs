@@ -1,4 +1,4 @@
-/* v98.1389 · node tools/e2e-town-event-walk.cjs — TODO §48.16d: today's town event is done by playing in the walkable town map, not by a button.
+/* v98.1390 · node tools/e2e-town-event-walk.cjs — TODO §48.16d: today's town event is done by playing in the walkable town map, not by a button.
    Real game → world map → a town whose event today is 🗝 the thief → the town card's event button opens the town map (Fernvale-type) → a running thief with ◆ (js/town-quest.js)
    → touching him ends the walk with 'event' → TownEvents.act(walked) = caught for sure (+10 💰) → told as toasts, no window. */
 'use strict';
