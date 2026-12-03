@@ -21,6 +21,7 @@
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() };
   function draw(id) {
     const s = SPEC[id]; if (!s || typeof document === 'undefined') return null;
+    { const u = root.CodePortraitGL && !root.CodePortraitGL.off ? root.CodePortraitGL.render(s, id) : null; if (u) return u }   /* v98.1399 · WebGL first (the 2D code below is the fallback) */
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), has = k => s.extra.includes(k);
     const g = c.createRadialGradient(64, 54, 8, 64, 64, 96); g.addColorStop(0, s.bg); g.addColorStop(1, '#0b0a10'); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
     if (has('ghost')) { c.fillStyle = '#a8c4ff22'; c.beginPath(); c.arc(64, 60, 56, 0, 7); c.fill() }
