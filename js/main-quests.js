@@ -60,7 +60,7 @@
         if (num(fl(g, 'ruinStudy')) < 1) { const a = runTimes(ctx, 'st:ruin', 1); L.push(...a); await ctx.scene('🏚 ร่องรอยสำนักชายป่า', a.flatMap(l => pages(l))) }
         if (!fl(g, 'mq_ruinWon')) {
           await ctx.scene('', [{ who: null, text: 'มีเสียงกิ่งไม้หักรอบกระท่อม ฝูงสัตว์ป่าที่ทำรังแถวนี้ไม่ชอบให้ใครเข้าใกล้' }]);
-          const r = await ctx.battle('wolf', .55, { n: 3, obj: '', title: 'สัตว์ป่าชายขอบ' }); if (r !== 'win') return { lost: true, lines: L };
+          const r = await ctx.battle('wolf', .55, { n: 3, obj: '', title: 'สัตว์ป่าชายขอบ', scene: 'ruinHut' }); if (r !== 'win') return { lost: true, lines: L };
           MS().set(g, 'mq_ruinWon', true);
         }
         const b = runTimes(ctx, 'st:ruin', Math.max(0, 3 - num(fl(g, 'ruinStudy')))); L.push(...b); await ctx.scene('', b.flatMap(l => pages(l))); return { lines: L } } },
@@ -102,7 +102,7 @@
         if (num(fl(g, 'frontStep')) < 1) { const a = runTimes(ctx, 'st:front', 1); L.push(...a); await ctx.scene('🏔 บนกำแพงด่าน', a.flatMap(l => pages(l))) }
         if (!fl(g, 'mq_frontWon')) {
           await ctx.scene('', [{ who: null, shake: true, text: 'สัตว์ตัวหนึ่งในหุบเขาหันมาทางกำแพง แล้วทั้งฝูงก็พุ่งตามมา — ทหารบนกำแพงตะโกนเรียกทุกคนที่ถืออาวุธได้' }]);
-          const r = await ctx.battle('blightWolf', .7, { n: 3, obj: '', title: 'สัตว์ทมิฬที่เชิงกำแพง' }); if (r !== 'win') return { lost: true, lines: L };
+          const r = await ctx.battle('blightWolf', .7, { n: 3, obj: '', title: 'สัตว์ทมิฬที่เชิงกำแพง', scene: 'wallFront' }); if (r !== 'win') return { lost: true, lines: L };
           MS().set(g, 'mq_frontWon', true);
         }
         const b = runTimes(ctx, 'st:front', Math.max(0, 3 - num(fl(g, 'frontStep')))); L.push(...b); await ctx.scene('', b.flatMap(l => pages(l))); return { lines: L } } },
