@@ -10,6 +10,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
 (async () => {
   await new Promise(r => server.listen(0, r)); const BASE = 'http://localhost:' + server.address().port + '/';
   const { chromium } = require('playwright'), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 800 } }), er = [];
+  await p.addInitScript(() => { try { localStorage.setItem('town-walk-legacy', '1') } catch (e) { } });   /* v98.1375 · this test drives the station list of the old sub-map (village-place.html); the Fernvale-type map (TB1f step 3) is covered by e2e-town-walk */
   try {
     await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(10000);
     await p.evaluate(() => { s.village.story = Object.assign(s.village.story || {}, { mode: 'done', closed: false }); MainStory.check(s); s.village.character.level = 5; MainStory.check(s); MainStory.set(s, 'ms_signs', true); save() });
