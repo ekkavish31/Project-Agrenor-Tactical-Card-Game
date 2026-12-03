@@ -14,7 +14,7 @@
   const life = () => { try { return root.VillageLife || root.parent?.VillageLife } catch (e) { return null } };
   const objs = new Map();               // spot key → [{key,kind,u,v,i,...}]
   let chaseTo = null, T = null, lastPoll = 0, lastT = 0, chaseAt = 0, pending = null, floats = [], down = null;
-  const ICON = { stranger: '🧑', goat: '🐐', plank: '🪵', plot: '🌿', ripe: '🎃', stall: '🛠️', pumpkin: '🎃' };
+  const ICON = { stranger: '🧑', thief: '🏃', post: '🛡', target: '🎯', donate: '🙏', caravan: '🐫', goat: '🐐', plank: '🪵', plot: '🌿', ripe: '🎃', stall: '🛠️', pumpkin: '🎃' };
 
   /* ---------- helpers ---------- */
   const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 };
@@ -238,15 +238,17 @@
     gx.restore();
   }
   /* v98.1374 · TODO §48.13 · a crossroad visitor who is not a villager (soldier of the supply corps, travelling merchant …) waits in Fernvale as a code-drawn cloaked traveller (no asset yet) */
+  /* v98.1385 · §48.16d · the town-event thief = the same figure in a dark cloak, leaning forward while he runs (o.mode 'run') */
   function strangerDraw(gx, o, t) {
-    gx.save(); gx.translate(0, 6); gx.lineJoin = 'round'; gx.lineWidth = 2.2; gx.strokeStyle = '#3b2412';
-    const sway = Math.sin(t * .002 + o.phase) * 1.5;
-    gx.fillStyle = '#6b4a2e'; gx.beginPath(); gx.moveTo(-15, 0); gx.quadraticCurveTo(-17, -26, -9 + sway * .3, -40); gx.lineTo(9 + sway * .3, -40); gx.quadraticCurveTo(17, -26, 15, 0); gx.closePath(); gx.fill(); gx.stroke();   /* cloak */
+    gx.save(); gx.translate(0, 6); gx.lineJoin = 'round'; gx.lineWidth = 2.2; gx.strokeStyle = '#3b2412'; const thief = o.kind === 'thief'; if (thief && o.mode === 'run') gx.rotate(.18);
+    const sway = Math.sin(t * (thief ? .02 : .002) + o.phase) * 1.5;
+    gx.fillStyle = thief ? '#2f2a3a' : '#6b4a2e'; gx.beginPath(); gx.moveTo(-15, 0); gx.quadraticCurveTo(-17, -26, -9 + sway * .3, -40); gx.lineTo(9 + sway * .3, -40); gx.quadraticCurveTo(17, -26, 15, 0); gx.closePath(); gx.fill(); gx.stroke();   /* cloak */
     gx.fillStyle = '#8a6a3e'; gx.fillRect(-14, -20, 28, 4); gx.strokeRect(-14, -20, 28, 4);   /* belt */
     gx.fillStyle = '#f0c9a0'; gx.beginPath(); gx.arc(sway * .4, -48, 9, 0, 7); gx.fill(); gx.stroke();   /* face */
     gx.fillStyle = '#4e3220'; gx.beginPath(); gx.arc(sway * .4, -50, 12, Math.PI * 1.05, Math.PI * 1.95); gx.lineTo(sway * .4 + 9, -42); gx.lineTo(sway * .4 - 9, -42); gx.closePath(); gx.fill(); gx.stroke();   /* hood */
     gx.fillStyle = '#3b2412'; for (const x of [-3, 3]) { gx.beginPath(); gx.arc(sway * .4 + x, -47, 1.2, 0, 7); gx.fill() }
-    gx.strokeStyle = '#7a5a34'; gx.lineWidth = 3; gx.beginPath(); gx.moveTo(17, 2); gx.lineTo(19, -52); gx.stroke();   /* walking staff */
+    if (thief) { gx.fillStyle = '#c9a24a'; gx.beginPath(); gx.ellipse(15, -14, 7, 9, .3, 0, 7); gx.fill(); gx.stroke() }   /* the stolen purse */
+    else { gx.strokeStyle = '#7a5a34'; gx.lineWidth = 3; gx.beginPath(); gx.moveTo(17, 2); gx.lineTo(19, -52); gx.stroke() }   /* walking staff */
     gx.restore();
   }
   function pumpAura(gx, p, t) {
@@ -276,7 +278,7 @@
     if (!o.flee || pending === o) { gx.strokeStyle = 'rgba(255,214,90,' + (.45 + Math.sin(t * .006) * .3) + ')'; gx.lineWidth = 2.5; gx.beginPath(); gx.ellipse(p.x, p.y, 24, 11, 0, 0, 7); gx.stroke() }
     gx.font = '34px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; gx.textAlign = 'center';
     gx.translate(p.x, p.y - (o.kind === 'goat' ? 0 : 6) - hop); { const right = o.flee && o.dir && o.dir.du - o.dir.dv > 0; if (o.kind !== 'goat' && right) gx.scale(-1, 1) }
-    if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else if (o.kind === 'stranger') strangerDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
+    if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else if (o.kind === 'stranger' || o.kind === 'thief') strangerDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
     if (o.flee && o.mode === 'rest') { gx.save(); gx.font = `700 ${12}px AgThai,system-ui`; gx.fillStyle = '#e8f4ff'; gx.textAlign = 'center'; gx.fillText('หอบ…', p.x, p.y - 46); gx.restore() }
   }
   /* v97.14 · the goat is drawn (solid colours with a dark outline) instead of the pale 🐐 emoji that washed out on the light cobbles:
@@ -363,10 +365,10 @@
     const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t; update(dt, performance.now());
     if (!T) return;
     const k = Math.min(2.2, K());
-    const ms = targets(); for (const m of ms) if (!m.spot || !m.spot.flee) marker(gx, m.x, m.y, t, m.label, k);
+    const ms = targets(); for (const m of ms) if (!m.spot || !m.spot.flee || m.spot.kind === 'thief') marker(gx, m.x, m.y, t, m.label, k);   /* v98.1385 · the one running thief keeps his ◆ (a flock of goats does not) */
     const now = performance.now(); floats = floats.filter(f => now - f.t0 < 1800);
     for (const f of floats) { const p = project(f.u, f.v), e = (now - f.t0) / 1800; gx.save(); gx.globalAlpha = 1 - e; gx.font = `700 ${14 * k}px VillageThai,system-ui`; gx.textAlign = 'center'; gx.lineWidth = 3 * k; gx.strokeStyle = '#2a1a0a'; gx.fillStyle = '#ffe28a'; gx.strokeText(f.text, p.x, p.y - 60 - e * 40); gx.fillText(f.text, p.x, p.y - 60 - e * 40); gx.restore() }
-    const goats = [...objs.values()].flat().filter(o => o.flee);
+    const goats = [...objs.values()].flat().filter(o => o.flee && o.kind === 'goat');
     edgeArrows(gx, [...ms, ...goats.slice(0, 1).map(o => { const p = project(o.u, o.v); return { x: p.x, y: p.y, label: ICON[o.kind] + ' ' + goats.length } })]);
   }
 
