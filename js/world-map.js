@@ -434,7 +434,7 @@
   async function meetTraveller(tv) {
     (S.metTv ||= {})[tv.p.id] = S.day; const per = window.WorldState?.period(S.hour) || 'day', ls = tv.p.lines?.[per] || tv.p.lines?.day || ['…'];
     const road = roadCache[tv.p.from] || []; for (const q of road) for (const [a, b] of G.within(q.c, q.r, SCx)) S.known[K(a, b)] = 1; fogDirty = true; reveal();
-    await modal(`<h2>🧳 ${esc(tv.p.name)}</h2><p><small>${esc(tv.p.role || '')} · ${tv.dir === 'in' ? 'กำลังเดินทางไปเฟิร์นเวล' : 'กำลังกลับ' + esc(tv.town.name)}</small></p><p>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p><p style="font-size:12.5px;opacity:.8">🗺 ${esc(tv.p.name)}วาดทางไป${esc(tv.town.name)}ให้ดู · เส้นทางเปิดบนแผนที่แล้ว</p>`);
+    say('🧳 ' + tv.p.name, `<small>${esc(tv.p.role || '')} · ${tv.dir === 'in' ? 'กำลังเดินทางไปเฟิร์นเวล' : 'กำลังกลับ' + esc(tv.town.name)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”<br><small>🗺 วาดทางไป${esc(tv.town.name)}ให้ดู · เส้นทางเปิดบนแผนที่แล้ว</small>`, 6500, tv.p.id || null); log('พบ ' + tv.p.name + ' ระหว่างทาง');
     save(); hudSync();
   }
   /* v97.84 · the target's own picture stands over its wanted mark */
@@ -574,6 +574,7 @@
   .wm-q{background:#fff7e3;border:1px solid #b89a62;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 10px #0002}
   .wm-q h3{margin:0;font-size:17px;color:#6a3010}.wm-q .meta{font-size:12px;color:#7a5a30}.wm-q .stars{color:#c0392b;letter-spacing:2px}.wm-q.done{opacity:.55}
   .wm-q canvas{width:100%;height:70px;background:#2b2418;border-radius:6px}
+  .wm-say{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:29;max-width:min(620px,92vw);padding:10px 16px;border-radius:12px;background:#20190fe8;border:1px solid #8a6a3a;color:#f3e6c6;font:15px/1.5 VillageThai,system-ui,sans-serif;box-shadow:0 6px 18px #0007;pointer-events:none;opacity:0;transition:opacity .35s;display:flow-root}.wm-say.on{opacity:1}.wm-say b{color:#ffd98a}.wm-say .t{font-weight:700;color:#ffd98a;margin-right:6px}
   .wm-toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:30;padding:9px 20px;border-radius:999px;background:#14100bee;color:#ffe2a8;font:700 16px VillageThai,system-ui;box-shadow:0 6px 20px #000a;animation:wmToast 1.8s forwards;pointer-events:none}
   @keyframes wmToast{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
   @keyframes wmFade{from{opacity:0}}
@@ -643,6 +644,9 @@
     const d = destOf(); if (d && d.c === h.c && d.r === h.r) txt = '★ ' + d.name + ' — ' + txt;
     tipEl.textContent = txt; tipEl.style.display = 'block'; tipEl.style.left = (e.clientX + 14) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
   }
+  /* v98.1389 · TODO §48.16b: what happened on the road is told in a caption above the bottom bar — the walk goes on, nothing to click away (decisions keep their window) */
+  let sayEl = null, sayT = 0;
+  function say(title, html, ms = 4200, who = null) { if (!sayEl) { sayEl = document.createElement('div'); sayEl.className = 'wm-say'; document.body.append(sayEl) } sayEl.innerHTML = (who ? faceBox(who, 46, 52) : '') + '<span class="t">' + esc(title) + '</span>' + html; sayEl.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), ms) }
   function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 1900 }); const d = document.createElement('div'); d.className = 'wm-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1900) }
   let modalEl = null, modalResolve = null;
   let dialogueContext = null;
@@ -856,7 +860,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
@@ -998,8 +1002,9 @@
     const p = G.path(world, S.pos, h, x => x && isKnown(K(x.c, x.r))); if (!p) { toast('ยังไม่มีทางที่รู้จักไปถึง'); return }
     walk(p);
   }
+  let walkGoal = null;   /* v98.1389 · the hex the player clicked (the last of the walk) */
   async function walk(p) {
-    busy = true; hudSync();
+    busy = true; hudSync(); walkGoal = p[p.length - 1] || null;
     for (let i = 1; i < p.length; i++) {
       const stop = await step(p[i]); if (stop) break;
       if (S.hp <= 0) break;
@@ -1037,9 +1042,11 @@
     if (t.poi?.id === 'home') { await arriveHome(); return true }
     if (t.poi?.town) { await townVisit(t.poi); return true }
     if (await plotRaid()) return true;   /* v97.49 · T5 */
-    { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv); return true } }   /* v97.90 · W2 */
+    { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv) } }   /* v98.1389 · §48.16b: a word in passing — the walk goes on */   /* v97.90 · W2 */
     { const b = window.Bounties?.at(S, to.c, to.r); if (b) {   /* v97.73 · T3: the wanted one is here */
-      const v = await modal(`<h2>☠ ${esc(b.name)}</h2><div style="display:flex;gap:12px;align-items:center"><img src="${Bounties.picOf(b)}" alt="" style="height:120px;filter:drop-shadow(0 4px 6px #0008)"><div><p>${esc(b.text)}</p><p>ค่าหัว ${b.reward} 💰 · HP ตอนนี้ ${S.hp}/${S.maxHp}</p></div></div>`, [{ label: '⚔ ลงมือ', value: 'go' }, { label: 'ถอยไปก่อน', value: null, ghost: true }]);
+      const meant = walkGoal && walkGoal.c === to.c && walkGoal.r === to.r;   /* v98.1389 · §48.16b: walked TO the wanted one on purpose = the fight (no window) · only passing through still asks */
+      if (meant) await encounterFx('☠ ' + b.name);
+      const v = meant ? 'go' : await modal(`<h2>☠ ${esc(b.name)}</h2><div style="display:flex;gap:12px;align-items:center"><img src="${Bounties.picOf(b)}" alt="" style="height:120px;filter:drop-shadow(0 4px 6px #0008)"><div><p>${esc(b.text)}</p><p>ค่าหัว ${b.reward} 💰 · HP ตอนนี้ ${S.hp}/${S.maxHp}</p></div></div>`, [{ label: '⚔ ลงมือ', value: 'go' }, { label: 'ถอยไปก่อน', value: null, ghost: true }]);
       if (v === 'go') { const r = await battle(b.foe, Math.min(1, G.danger(world, t) + .15 * b.tier), b.tier >= 3 ? { boss: true } : {}); if (r === 'win') { const m = Bounties.slain(S, b); log(m); toast(m); save(); hudSync() } }
       return true } }
     if (t.enc && !S.cleared[k]) return await encounter(t, k);
@@ -1056,9 +1063,9 @@
   /* things that only happen after dark */
   async function nightEvent(t) {
     const d = destOf(), r = Math.random();
-    if (r < .4 && d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 5 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); fogDirty = true; log('ดวงไฟวิญญาณนำทาง'); ev('night:wisp', { biome: t.biome }); await modal(`<h2>✧ ดวงไฟวิญญาณ</h2><p>แสงสีฟ้าลอยวนอยู่กลางความมืด แล้วค่อย ๆ ล่องไปทางหนึ่ง… หมอกตามทางนั้นจางลงชั่วครู่</p>`); return true }
-    if (r < .75) { log('เสียงหอนทั้งคืน ไม่ค่อยได้หลับ'); await modal(`<h2>🐺 เสียงหอนในความมืด</h2><p>เสียงหอนรอบทิศทำให้ต้องเดินระวังตัวทุกฝีก้าว ความเหนื่อย +15</p>`); return true }
-    const gold = Math.round(20 + Math.random() * 30); S.gold += gold; log('พบของมีค่าใต้แสงจันทร์ +' + gold); await modal(`<h2>🌙 ประกายใต้แสงจันทร์</h2><p>มีบางอย่างสะท้อนแสงจันทร์อยู่ในพงหญ้า — ถุงเหรียญของนักเดินทาง <b>+${gold} 💰</b></p>`); return true;
+    if (r < .4 && d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 5 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); fogDirty = true; log('ดวงไฟวิญญาณนำทาง'); ev('night:wisp', { biome: t.biome }); say('✧ ดวงไฟวิญญาณ', 'แสงสีฟ้าลอยวนอยู่กลางความมืด แล้วค่อย ๆ ล่องไปทางหนึ่ง… หมอกตามทางนั้นจางลงชั่วครู่'); return false }
+    if (r < .75) { S.fatigue = Math.min(100, (S.fatigue || 0) + 15); log('เสียงหอนทั้งคืน ไม่ค่อยได้หลับ'); say('🐺 เสียงหอนในความมืด', 'เสียงหอนรอบทิศทำให้ต้องเดินระวังตัวทุกฝีก้าว <b>ความเหนื่อย +15</b>'); hudSync(); return false }
+    const gold = Math.round(20 + Math.random() * 30); S.gold += gold; log('พบของมีค่าใต้แสงจันทร์ +' + gold); try { window.Sfx?.play('item-get') } catch (e) { } say('🌙 ประกายใต้แสงจันทร์', `มีบางอย่างสะท้อนแสงจันทร์อยู่ในพงหญ้า — ถุงเหรียญของนักเดินทาง <b>+${gold} 💰</b>`); hudSync(); return false;
   }
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
   const pickFoe = t => { const a = G.FOES[t.biome] || G.FOES.grass; return a[Math.floor(Math.random() * a.length)] };
@@ -1084,26 +1091,27 @@
     if (t.enc.landmark) return await landmark(t, k);
     const e = t.enc, dang = G.danger(world, t);
     if (e.type === 'battle') { const r = await battle(e.foe, dang, {}); if (r === 'win') S.cleared[k] = true; return true }
-    S.cleared[k] = true;
+    S.cleared[k] = true; let quiet = false;   /* v98.1389 · §48.16b: a told-only event (chest · shrine · old map · trap) does not stop the walk */
     if (e.type === 'chest') {
       const gold = Math.round(15 + Math.random() * 25 + dang * 40), pot = Math.random() < .35; S.gold += gold; if (pot) S.potions++;
-      log('เปิดหีบ +' + gold + ' 💰' + (pot ? ' +ยา 1' : '')); ev('chest:found', { gold, biome: t.biome }); await modal(`<h2>🎁 หีบสมบัติ</h2><p>ใต้รากไม้มีหีบเก่าถูกฝังไว้ ข้างในมี <b>${gold} เหรียญ</b>${pot ? ' และ <b>ยาฟื้นฟู 1 ขวด</b>' : ''}</p>`);
+      const loot = dropLoot('', t.biome, dang * .5, false, []);   /* + a thing of this land (materials / goods — same table as the fights' drops) */
+      log('เปิดหีบ +' + gold + ' 💰' + (pot ? ' +ยา 1' : '') + (loot ? ' · ' + loot : '')); ev('chest:found', { gold, biome: t.biome }); try { window.Sfx?.play('item-get') } catch (e) { } say('🎁 หีบสมบัติ', `ใต้รากไม้มีหีบเก่าถูกฝังไว้ ข้างในมี <b>${gold} เหรียญ</b>${pot ? ' และ <b>ยาฟื้นฟู 1 ขวด</b>' : ''}${loot ? ' · ' + esc(loot) : ''}`); quiet = true;
     } else if (e.type === 'camp') {
-      const v = await modal(`<h2>⛺ จุดพักแรมปลอดภัย</h2><p>ซากกองไฟเก่ากับเพิงหินกันลม ที่นี่ปลอดภัยพอจะพักได้หนึ่งคืน (ใช้เสบียง 1 · ผ่านไป 8 ชม. · HP เต็ม · ไม่มีใครซุ่มโจมตี)</p>`, [{ label: 'พักที่นี่', value: 'rest' }, { label: 'เดินต่อ', value: null, ghost: true }]);
-      if (v === 'rest') await camp(true); else S.cleared[k] = false;
+      S.cleared[k] = false;   /* v98.1389 · §48.16b: the safe camp stays on the map — the walk stops here and ⛺ (bottom bar) camps without the ambush risk / question */
+      say('⛺ จุดพักแรมปลอดภัย', 'ซากกองไฟเก่ากับเพิงหินกันลม ที่นี่ปลอดภัยพอจะพักได้หนึ่งคืน · กด <b>⛺ พักแรม</b> ตรงนี้ = ไม่มีใครซุ่มโจมตี', 6000);
     } else if (e.type === 'shrine') {
       revealArea(t.c, t.r, 3); const d = destOf(); let hint = ''; if (d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) { p.slice(0, 7 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); hint = ' และเห็นทางช่วงต่อไปสู่ ' + d.name } }
-      fogDirty = true; log('ศาลเจ้าเผยหมอกรอบตัว' + hint); await modal(`<h2>✦ ศาลเจ้าโบราณ</h2><p>คุณจุดเทียนบนแท่นหิน ลมพัดหมอกดำถอยออกไปรอบทิศ${esc(hint)}</p>`);
+      fogDirty = true; log('ศาลเจ้าเผยหมอกรอบตัว' + hint); say('✦ ศาลเจ้าโบราณ', 'คุณจุดเทียนบนแท่นหิน ลมพัดหมอกดำถอยออกไปรอบทิศ' + esc(hint)); quiet = true;
     } else if (e.type === 'oldmap') {
       const d = destOf(); if (d) { revealArea(d.c, d.r, 2); const p = G.path(world, world.home, d); if (p) p.forEach((x, i) => { if (i % 2 === 0) S.known[K(x.c, x.r)] = 1 }) }
-      fogDirty = true; log('พบแผนที่เก่า เผยรอบจุดหมาย'); await modal(`<h2>📜 แผนที่เก่า</h2><p>กระดาษเปื่อยในกระเป๋าของนักเดินทางที่ไม่ได้กลับบ้าน มีเส้นประจาง ๆ ลากไปถึง${d ? ' <b>' + esc(d.name) + '</b>' : 'ที่ใดสักแห่ง'}</p>`);
+      fogDirty = true; log('พบแผนที่เก่า เผยรอบจุดหมาย'); say('📜 แผนที่เก่า', `กระดาษเปื่อยในกระเป๋าของนักเดินทางที่ไม่ได้กลับบ้าน มีเส้นประจาง ๆ ลากไปถึง${d ? ' <b>' + esc(d.name) + '</b>' : 'ที่ใดสักแห่ง'}`); quiet = true;
     } else if (e.type === 'merchant') {
       await merchant();
     } else if (e.type === 'trap') {
       const dmg = Math.round(6 + Math.random() * 8 + dang * 6); S.hp = Math.max(1, S.hp - dmg); document.body.classList.add('wm-shake'); setTimeout(() => document.body.classList.remove('wm-shake'), 420);
-      log('กับดัก! −' + dmg + ' HP'); await modal(`<h2>⚠ กับดัก!</h2><p>กิ่งไม้ดีดขึ้นจากใต้ใบไม้ใส่เต็ม ๆ เสีย <b>${dmg} HP</b></p>`);
+      log('กับดัก! −' + dmg + ' HP'); say('⚠ กับดัก!', `กิ่งไม้ดีดขึ้นจากใต้ใบไม้ใส่เต็ม ๆ เสีย <b>${dmg} HP</b>`); quiet = true;
     }
-    hudSync(); save(); return true;
+    hudSync(); save(); return !quiet;
   }
   /* ---------- v95.26 · landmarks on the way ---------- */
   async function landmark(t, k) {
@@ -1237,6 +1245,7 @@
      Out in the wild the camp can be attacked — more likely at night and deeper in the fog. A marked safe camp is never attacked. */
   async function camp(safe) {
     if (busy && !safe) return;
+    { const h = tile(S.pos.c, S.pos.r); if (!safe && h?.enc?.type === 'camp') safe = true }   /* v98.1389 · §48.16b: standing on a safe camp spot */
     const here = tile(S.pos.c, S.pos.r), dang = G.danger(world, here), night = nightness() > .5, fed = S.food > 0;
     const risk = safe ? 0 : Math.min(.45, (night ? .24 : .1) * (.5 + dang * 1.5)) * (VP('watch') ? .5 : 1);
     if (!safe) { const v = await modal(`<h2>⛺ พักแรมที่นี่?</h2><p>${night ? 'นอนจนถึงเช้า' : 'พัก 6 ชั่วโมง'} · ${fed ? 'ใช้เสบียง 1 · HP เต็ม' : 'ไม่มีเสบียง · ฟื้น HP แค่ 30%'} · ความเหนื่อยหาย</p><p>โอกาสถูกบุกค่าย <b style="color:#a0281a">${Math.round(risk * 100)}%</b>${night ? ' (กลางคืนเสี่ยงกว่า)' : ''}</p>`, [{ label: '⛺ ตั้งแคมป์', value: true }, { label: 'ยังก่อน', value: null, ghost: true }]); if (!v) return }
