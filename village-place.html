@@ -832,12 +832,26 @@ const terrain = document.createElement('canvas');
 terrain.width = 2200;
 terrain.height = 1400;
 
+/* v98.1336 · dressing around the floor of an OUTDOOR sub-map (js/place-surround.js) — render-only objects: never saved, never clickable, never blocking */
+const surroundOn = () => !!window.PlaceSurround && M.surround !== false && !/[?&]plain=1/.test(location.search);   /* every sub-map: a cut-away building (forge · guild · home) stands in a yard, a plaza in its town */
+const SURROUND_TREES = /[?&]surround=trees/.test(location.search);
+const surroundTown = () => M.town || (PLACE.match(/^m-([a-z]+)-/) || [])[1] || '';
+const surroundBiome = () => PlaceSurround.biomeOf(M.town || (PLACE.match(/^m-([a-z]+)-/) || [])[1] || '', M.biome);
+const surroundSeed = () => { let h = 7; for (const c of String(PLACE || M.name || 'x')) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h };
+let surroundKey = '', surroundList = [];
+function surroundObjects() {
+ if (!surroundOn() || !SURROUND_TREES) return [];
+ const F = M.floor, key = [F.w, F.d, surroundBiome(), surroundSeed(), M.exit?.u, M.exit?.v].join('|');
+ if (key !== surroundKey) { surroundKey = key; surroundList = PlaceSurround.layout({ F, project, biome: surroundBiome(), seed: surroundSeed(), exit: M.exit }) }
+ return surroundList;
+}
 function drawFloor() {
  const t = terrain.getContext('2d'),
   F = M.floor;
  t.clearRect(0, 0, 2200, 1400);
  t.fillStyle = TownArt.pattern(t, 'grass') || '#7d906b';
  t.fillRect(0, 0, 2200, 1400);
+ if (surroundOn()) { try { if (SURROUND_TREES) PlaceSurround.ground(t, F, project, surroundBiome(), surroundSeed()); else { const src = PlaceSurround.backdropSrc(surroundTown(), KIND); if (src) PlaceSurround.paintBackdrop(t, TownArt.image(src, true)); else PlaceSurround.paintGreen(t) } } catch (e) { console.warn('[surround]', e) } }   /* v98.1337 · around the floor: a painted scene of the place, blurred like the battle arena (the sprite trees of v98.1336 were too busy · ?surround=trees brings them back) */
  const pts = [
   [-F.w, -F.d],
   [F.w, -F.d],
@@ -892,12 +906,7 @@ function drawFloor() {
  t.lineWidth = 10;
  t.lineJoin = 'round';
  t.stroke();
- for (let i = 0; i < 90; i++) {
-  const u = -F.w - 6 + (Math.sin(i * 72.7) * .5 + .5) * (F.w * 2 + 12),
-   v = -F.d - 6 + (Math.sin(i * 16.9) * .5 + .5) * (F.d * 2 + 12);
-  if (u > -F.w - 1 && u < F.w + 1 && v > -F.d - 1 && v < F.d + 2) continue;
-  TownArt.detail(t, i % 5 === 0 ? 1 : 0, project(u, v), 35)
- }
+ /* v98.1340 · the little grass tufts / flower sprites scattered outside the floor are gone (creator 2 Dec: the surroundings are the blurred scene only) */
 }
 
 function walls() {
@@ -1237,6 +1246,7 @@ function draw(t) {
    draw: () => drawArt(o.art, o.u, o.v, o.width || 110, o.s || 1, o.f, t, hp, o)
   })
  });
+ for (const o of surroundObjects()) objects.push({ y: project(o.u, o.v).y, z: -1, draw: () => drawArt(o.art, o.u, o.v, o.width, o.s, o.flip, t, hp, null) });   /* v98.1336 */
  for (const f of fencePieces()) objects.push({ y: project(f.m.u, f.m.v).y, draw: () => drawFencePiece(f, hp) });
  objects.push(...(window.HeroFollower?.objects(hero, dt, t, { show: !editing, project, g, ellipse: (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill() }, face: (du, dv, pd) => { if (window.WalkSpeed) return WalkSpeed.dir.face(FOLLOW_FACE, du, dv); const dx = du - dv, dy = du + dv; return dy >= 0 ? (dx >= 0 ? 'SE' : 'SW') : (dx >= 0 ? 'NE' : 'NW') }, size: CharSize.VILLAGE_HERO_PX * window.placeHeroScale(), scale: window.placeScale() }) || []));
  objects.push({
@@ -1876,4 +1886,4 @@ window.TouchControls?.attach({
  act(c) { if (c.option?.run) c.option.run(c); else c.run?.(c) },
  buttons: [{ id: 'bag', icon: 'v2-card-book', title: 'สมุดผนึก', run: () => send('menu', { id: 'bag' }) }, { id: 'menu', icon: 'v2-system-menu', title: 'เมนู', run: () => send('menu', { id: 'settings' }) }, ...(KIND === 'forge' ? [{ id: 'wip', icon: 'forge', title: 'ซ่อน/แสดงการ์ดงาน', run: () => send('wip-toggle') }] : [])]
 });
-</script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-frames.js?v=v98.917"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.894"></script><script src="js/place-build.js?v=v98.894"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1031"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/villager-draw.js?v=v98.1004"></script><script src="js/village-life.js?v=v98.1278"></script><script src="js/village-lines.js?v=v98.1331"></script><script src="js/village-mind.js?v=v98.1331"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1189"></script><script src="js/editor-tools.js?v=98.99"></script></html>
+</script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-frames.js?v=v98.917"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.894"></script><script src="js/place-build.js?v=v98.894"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1031"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/villager-draw.js?v=v98.1004"></script><script src="js/village-life.js?v=v98.1335"></script><script src="js/village-lines.js?v=v98.1335"></script><script src="js/village-mind.js?v=v98.1331"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1189"></script><script src="js/editor-tools.js?v=98.99"></script></html>
