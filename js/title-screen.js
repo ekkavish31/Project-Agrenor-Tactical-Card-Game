@@ -336,6 +336,8 @@ function endBgWidget(){if(!bgW||bgW.gone)return;bgW.gone=true;clearInterval(bgW.
  el.append(fx);
  if(!tr||reduced){setTimeout(()=>{el.remove();bgW=null},1400);return}
  setTimeout(()=>{tr.classList.remove('mip-still');flip.style.transform='none';go.style.transform='translateX(0)';void go.offsetWidth;go.style.transition='transform .85s cubic-bezier(.45,0,.85,.5)';go.style.transform='translateX(calc(-1 * (var(--bgl-s) + 70px)))';setTimeout(()=>{el.remove();bgW=null},1000)},950)}
+/* v98.1366 · the widget leaves AT ONCE (the loading screen takes over the wait). enter() called this but it was never defined → ReferenceError when the cutscene was skipped before the background load finished: enter() died with busyTitle already true and the game froze on the bridge card with the hourglass at ~72 % */
+function endBgWidgetNow(){if(!bgW)return;bgW.gone=true;clearInterval(bgW.iv);try{bgW.el.remove()}catch{}bgW=null}
 let storyReady=false,preparing=false;
 async function prepareStory(){if(preparing)return;preparing=true;title.classList.add('ts-quick','ts-story-pre');try{root.GameBGM?.refresh?.()}catch{}   /* v98.213 · switch the music NOW (the 100 ms timer can be starved while the village frame loads) */   /* v98.201 · the menu stays hidden behind the loading screen (it flashed up before the first picture) */
  /* v98.1359 · the prologue loading screen loads ONLY what the prologue cutscene itself needs (font · pictures · music · name form); everything for the game after it (village · portraits · village scene · every interface picture) loads quietly behind the cutscene — Mip + hourglass, bottom left */
@@ -349,7 +351,8 @@ async function prepareStory(){if(preparing)return;preparing=true;title.classList
 function hudReady(){const U=root.UIPreload;if(!U)return Promise.resolve();const town=()=>{try{return root.VillageTown?.frame?.contentWindow?.UIPreload||document.querySelector('iframe[src*="village-town"]')?.contentWindow?.UIPreload}catch(e){return null}};
  return Promise.all([U.loadAll(),U.ready(),new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{const W=town();if((W&&W.done)||(!W&&Date.now()-t0>20000)||Date.now()-t0>60000){clearInterval(iv);res()}},150)})])}
 /* ---------- into the game ---------- */
-async function enter(isNew){if(busyTitle)return;busyTitle=true;try{localStorage.setItem(STARTED,'1')}catch{}
+async function enter(isNew){if(busyTitle)return;busyTitle=true;try{await enter0(isNew)}catch(e){busyTitle=false;try{console.error('[title] enter failed',e)}catch{}throw e}}   /* v98.1366 · a failure inside no longer leaves busyTitle stuck (the title could never be re-entered) */
+async function enter0(isNew){try{localStorage.setItem(STARTED,'1')}catch{}
  if(!isNew&&title)title.style.visibility='hidden';   /* v98.352 · the menu must not show again while the loading screen fades out */
  if(isNew&&bgl&&!bgl.done){if(bgW)endBgWidgetNow();await run('กำลังเตรียมเกม',[{label:'โหลดส่วนที่เหลือ',items:[bgl.promise]}],{bg:'assets/home.webp',minMs:0,lore0:true,progress:()=>bgl.frac,label:()=>bgl.label||'เตรียมเกม',noSkip:true})}   /* v98.1359 · the cutscene is over (or skipped) before the background load finished: the loading screen covers the wait, then the mother scene */
  else if(!(isNew&&storyReady))   /* v98.1060 · New Game: everything was already loaded by the prologue loading screen, so no second loading screen after the name form */
