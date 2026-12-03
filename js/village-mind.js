@@ -93,6 +93,26 @@
     }
     const known = (id, now = clock()) => load().events.filter(e => knows(id, e, now));
 
+    /* ---------- v98.1363 · N3 · knowledge gate (LN.GATES) ---------- */
+    const worldNow = () => { const W = [root, root.parent, root.top].filter(Boolean), pick1 = f => W.map(w => { try { return f(w) } catch (e) { return null } }).find(Boolean); return { MS: pick1(w => w.MainStory), g: pick1(w => w.WorldState?.game?.()) } };
+    /* may the story's current point be spoken of? (opt.know(need) lets tests / other pages answer instead). No story available = nothing gated may be said. */
+    function know(need) {
+      if (opt.know) return !!opt.know(need);
+      const { MS, g } = worldNow(); if (!MS || !g || !need) return false;
+      try {
+        const told = !!MS.flag(g, 'ending');   /* after an ending the war / infection variables are reset, but what the story opened stays opened (same rule as tools/audit-story-progress.cjs) */
+        if (need.stage) return !!MS.atLeast(g, need.stage);
+        if (need.reveal) return told || !!MS.reveal(g, need.reveal);
+        if (need.flag) return !!MS.flag(g, need.flag);
+        if (need.war != null) return told || (MS.war(g) || 0) >= need.war;
+        if (need.inf != null) return told || (MS.infection?.(g, 'fernvale') || 0) >= need.inf;
+      } catch (e) { }
+      return false;
+    }
+    /* a line is speakable when every gate whose topic it touches is open */
+    const gateOk = txt => { const s = String(txt || ''); for (const gt of LN.GATES || []) if (gt.re.test(s) && !know(gt.need)) return false; return true };
+    const sayable = list => (list || []).filter(gateOk);
+
     /* ---------- text ---------- */
     function fillSlots(txt, e = {}, self) {
       const P = people(), nm = id => P[id]?.name || id;
@@ -104,6 +124,7 @@
     }
     /* choose a line nobody said recently (this person: last 15, anyone: last 30); falls back to the least recent */
     function fresh(id, list) {
+      list = sayable(list);   /* v98.1363 · N3 */
       if (!list?.length) return null;
       const n = npc(id), g = load().recent, ok = list.filter(x => !n.recent.includes(x) && !g.includes(x));
       if (ok.length) return pick(ok);
@@ -123,7 +144,18 @@
       remember(id, core); if (o) n.recent.push(o); if (c) n.recent.push(c); n.recent = n.recent.slice(-NPC_RECENT);
       return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
+    /* v98.1366 · N4 · level-B lines: this voice's own words for the current public development (LN.VOICE_NEWS · war phase 1–4 · infection at Fernvale 1–2) */
+    function voiceNews(id, war, inf) {
+      const V = LN.VOICE_NEWS?.[people()[id]?.voice] || LN.VOICE_NEWS?.warm; if (!V) return [];
+      return [...(war >= 1 && war <= 4 ? V['war' + war] || [] : []), ...(inf >= 1 ? V['blight' + Math.min(2, inf)] || [] : [])];
+    }
+    function voiceNewsNow(id) {
+      const { MS, g } = worldNow(); if (!MS || !g) return [];
+      try { if (MS.flag(g, 'ending')) return []; return voiceNews(id, MS.war(g) || 0, MS.infection?.(g, 'fernvale') || 0) } catch (e) { return [] }
+    }
     function reactLines(id, e) {
+      if (e.type === 'story:stage') return { list: voiceNews(id, e.war || 0, e.inf || 0), personal: false };   /* v98.1366 · N4: the stage changed → each voice reacts in its own words */
+      if (e.type === 'town:event') return { list: LN.TOWN_REACT?.[e.kind] || [], personal: false };
       /* v98.1331 · TODO §48.14 B1: main-story news — by what the player chose (e.kind), the same for every voice (compose() adds the voice) */
       if (/^story:/.test(e.type) && LN.STORY_REACT) { const R = LN.STORY_REACT[e.type.slice(6)] || LN.STORY_REACT[{ cross: 'cross', quest: 'quest', mipRan: 'mipRan', ending: 'ending' }[e.type.slice(6)]]; const list = Array.isArray(R) ? R : (R?.[e.kind] || R?.none || []); return { list, personal: false } }
       const per = LN.PERSONAL[id] || {}, keys = [e.type + '@' + e.dest, e.type + '@' + e.biome, e.type];
@@ -182,7 +214,8 @@
     const TIPS = ['กลางคืนข้างนอกอันตรายกว่า พักแรมก่อนมืดดีกว่า', 'เดินบนถนนโดนซุ่มน้อยกว่าในป่าเกินครึ่ง', 'เสบียงหมดกลางทางจะหิวจนเสียเลือดทุกช่อง ซื้อติดตัวไว้ก่อน',
       'ตีจากด้านหลังแรงกว่าตีตรงหน้า ด้านข้างก็ยังดี', 'ถ้าเห็นตัวใหญ่ส่องแสงรวบรวมพลัง แยกกันยืนเข้าไว้', 'ยืนบนที่สูงตีแรงกว่า ศัตรูก็รู้เรื่องนี้เหมือนกัน',
       'หมอยารักษาทั้งทีมได้ในครั้งเดียว ถูกกว่าใช้ยาทีละขวด', 'ที่วิหารภาวนาได้วันละครั้ง หายเหนื่อยไปเยอะ', 'กระดานออร์เดอร์ที่ตลาดมีงานใหม่ทุกวัน'];
-    function ask(id, topic) {
+    function ask(id, topic) { return guarded(id, () => ask0(id, topic)) }
+    function ask0(id, topic) {
       const P = people(), now = clock(), pick = a => a[Math.floor(rng() * a.length)];
       if (topic === 'news') { const e = known(id, now).filter(x => x.who !== id).sort((a, b) => b.t - a.t)[0];
         if (!e) return compose(id, pick(['ช่วงนี้เงียบดี ไม่มีข่าวอะไรใหม่', 'ยังไม่ได้ยินอะไรเลย ถ้าเจ้ามีเรื่องเล่าก็มาเล่าให้ฟังสิ']));
@@ -193,6 +226,7 @@
       const per = LN.PERSONAL[id] || {}, stake = Object.keys(per).filter(k => k.startsWith('journey:start@'));
       return compose(id, stake.length && rng() < .5 ? pick(per[pick(stake)]) : 'ข้าบอกอะไรเจ้าอย่างหนึ่งนะ — ' + pick(TIPS));
     }
+    const guarded = (id, f) => { const t = f(); return gateOk(t) ? t : compose(id, 'เรื่องนั้นข้าไม่ค่อยรู้หรอก ลองถามเรื่องอื่นดูนะ', {}, { open: 0, close: 0 }) };   /* v98.1363 · N3 */
 
     /* ---------- relationships ---------- */
     const pairKey = (a, b) => [a, b].sort().join('|');
@@ -228,7 +262,7 @@
       if (!out && !n.met && p.familiar) { n.met = now; const fam = ['{name}! มาคุยกับข้าแบบนี้นาน ๆ ทีนะ', 'อ้าว {name} โตขึ้นเยอะเลยนะ จำได้ไหมตอนเด็ก ๆ เจ้าชอบวิ่งเล่นแถวนี้', 'ไง {name} วันนี้มีอะไรให้ช่วยไหม']; out = { kind: 'meet', text: compose(id, fam[(id.length + now) % fam.length], {}, { open: .3, close: .5 }) } }
       if (!out && !n.met) { n.met = now; const v = voiceOf(id); out = { kind: 'meet', text: compose(id, fresh(id, v.meet), {}, { open: 0, close: .5 }) } }
       /* 6 · small talk: their own lines for the time of day, their voice, how close you are, what changed for them */
-      if (!out) {
+      const smallTalk = () => {
         const v = voiceOf(id), own = [...(ctx.place === 'inn' ? p.lines?.inn || [] : []), ...(p.lines?.[per] || p.lines?.day || [])];
         let pool = [...own, ...own, ...v.small];
         if (n.aff >= 3) pool.push(...v.friend);
@@ -236,10 +270,14 @@
         if (ws?.asked && !ws.done && rng() < .3) pool.push('ยังรอเรื่องที่ข้าขอไว้นะ — ' + ws.def.hint);
         if (n.flags.hurtUntil > now) pool.push('แผลจากงานคราวก่อนยังเจ็บอยู่เลย … แต่ไม่เป็นไรหรอก');
         for (const l of memoryLines(id)) pool.push(l, l);   /* v98.1362 · N2: "remember when" — what they did / went through with you or others (L3 · L4) */
+        for (const l of voiceNewsNow(id)) pool.push(l, l);   /* v98.1366 · N4: this voice's own words for the war / infection right now */
         for (const l of warTalk()) pool.push(l);   /* v98.1245 · the war reaches village small talk (LN.WAR_TALK) */
         if (away(id, now)) pool = ['…'];
-        out = { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
-      }
+        return { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
+      };
+      if (!out) out = smallTalk();
+      if (!gateOk(out.text)) out = { ...smallTalk(), kind: 'small' };   /* v98.1363 · N3: a news / job / want line that touches something the story has not opened is swapped for small talk (which is filtered line by line) */
+      if (!gateOk(out.text)) out = { kind: 'small', text: '…' };
       save(); return out;
     }
     /* v98.1245 · what the village says about the war right now (js/main-story.js war phase · read from the shared game save) */
@@ -255,10 +293,10 @@
     /* a short line said aloud in the room (does not use up news; still avoids repeats) */
     function bubble(id, ctx = {}) {
       const P = people(), p = P[id] || {}, n = npc(id), now = clock(), per = ctx.period || 'day';
-      if (rng() < .35) { const e = known(id, now).filter(e => LN.EVENTS[e.type].sal >= 2 && e.who !== id).sort((a, b) => b.t - a.t)[0]; if (e) { const core = fresh(id, reactLines(id, e).list); if (core) { remember(id, core); save(); return fillSlots(core, e, id) } } }
+      if (rng() < .35) { const e = known(id, now).filter(e => LN.EVENTS[e.type].sal >= 2 && e.who !== id).sort((a, b) => b.t - a.t)[0]; if (e) { const core = fresh(id, reactLines(id, e).list), t = core && fillSlots(core, e, id); if (t && gateOk(t)) { remember(id, core); save(); return t } } }   /* v98.1363 · N3: a filled slot (e.g. {event}) can bring a gated word in, so the FINAL text is checked */
       const own = [...(ctx.place === 'inn' ? p.lines?.inn || [] : []), ...(p.lines?.[per] || p.lines?.day || [])], v = voiceOf(id);
       const core = fresh(id, [...own, ...own, ...v.small]); if (!core) return '';
-      remember(id, core); save(); return fillSlots(core, {}, id);
+      remember(id, core); save(); const t = fillSlots(core, {}, id); return gateOk(t) ? t : '';
     }
 
     /* ---------- scenes ---------- people sharing a room talk to each other */
@@ -274,7 +312,7 @@
     }
     function scene(present, ctx = {}) {
       const now = clock(), m = load(); present = present.filter(id => !away(id, now));
-      const ok = LN.SCENES.filter(sc => sceneOk(sc, present, ctx, now));
+      const ok = LN.SCENES.filter(sc => sceneOk(sc, present, ctx, now) && sc.lines.every(([, t]) => gateOk(t)));   /* v98.1363 · N3 */
       let sc = ok.find(s => s.when?.ev) || (ok.length ? pick(ok) : null), e = {};
       if (sc) { m.scenes[sc.id] = now; for (const a of sc.who) for (const b of sc.who) bond(a, b, 'scene');   /* v98.1362 · N2: L4 — they talked together */
         if (sc.effect?.rel) addRel(...sc.effect.rel); const ev = sc.when?.ev?.split('@'); if (ev) e = load().events.filter(x => x.type === ev[0] && (!ev[1] || x.dest === ev[1])).slice(-1)[0] || {}; save(); return { id: sc.id, lines: sc.lines.map(([who, t]) => [who, fillSlots(t, e, who)]) } }
@@ -289,7 +327,7 @@
       return { id: key, lines: tpl.map(([w, t]) => { const self = w === 'a' ? a : b; return [self, fillSlots(t.replace(/\{a\}/g, P[a].name).replace(/\{b\}/g, P[b].name).replace(/\{arole\}/g, P[a].role).replace(/\{brole\}/g, P[b].role).replace(/\{aline\}/g, al).replace(/\{bline\}/g, bl), {}, self)] }) };
     }
 
-    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, fillSlots, get state() { return load() } };
+    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, gateOk, know, fillSlots, get state() { return load() } };
   }
 
   root.VillageMind = { create };
