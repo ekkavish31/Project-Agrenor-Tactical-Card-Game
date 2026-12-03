@@ -122,5 +122,44 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   M2.emit('story:cross', { event: 'ใบเรียกพล', destName: 'ด่านเมียร์นูล', kind: 'village', witness: ['marta'] });
   const r = M2.talk('marta', { period: 'day' }); const txt = r?.text || '';
   ok(/ใบเรียกพล|ด่านเมียร์นูล|คนตัวเล็ก|ภูมิใจ|ตอบแทน/.test(txt), 'a villager who saw it talks about the choice: ' + txt.slice(0, 80)) }
+/* v98.1362 · N2: per-person log (L3) + bond table (L4) + "remember when" lines */
+{ const { M, store, adv } = world({ seed: 5 });
+  /* L3 — what happened to THEM */
+  M.emit('job:done', { who: 'marta', jobName: 'เก็บสมุนไพร', witness: ['marta'] }); let n = M.npc('marta');
+  ok(n.log.length === 1 && n.log[0].k === 'job:done' && n.log[0].x === 'เก็บสมุนไพร', 'L3: the event is logged for the person it happened to'); ok(M.did('marta', 'job:done') === 1, 'did() counts it');
+  ok(M.npc('gus').log.length === 0, 'L3: nobody else gets it');
+  /* the log is capped and older entries become permanent facts */
+  for (let i = 0; i < 50; i++) { adv(1); M.emit('want:done', { who: 'gus', witness: ['gus'] }) }
+  n = M.npc('gus'); ok(n.log.length === 30, 'L3: only the latest 30 entries stay in detail (' + n.log.length + ')'); ok(M.did('gus', 'want:done') === 50 && n.facts['want:done'].n === 20, 'L3: older ones folded into a permanent fact, total still 50');
+  /* L4 — who was there, counted per other person */
+  M.emit('party:ko', { who: 'kier', witness: ['luna', 'olwen'] }); ok(M.npc('luna').with.kier?.k['party:ko'] === 1 && M.npc('olwen').with.kier?.n === 1, 'L4: witnesses remember it about the one who fell, each separately');
+  ok(!M.npc('kier').with.kier, 'L4: nobody bonds with themselves');
+  for (let i = 0; i < 3; i++) M.emit('battle:win', { witness: ['kier', 'luna'] }); ok(M.npc('kier').with.hero?.k['battle:win'] === 3 && M.npc('luna').with.hero?.k['battle:win'] === 3, 'L4: fights at the hero\'s side are counted per companion');
+  ok(M.npc('luna').with.kier && M.npc('luna').with.hero && Object.keys(M.npc('luna').with).length === 2, 'L4: one table per person, one row per other person');
+  /* the table is capped */
+  for (let i = 0; i < 40; i++) M.bond('pim', 'x' + i, 'chat'); ok(Object.keys(M.npc('pim').with).length <= 24, 'L4: at most 24 others per person');
+  /* scenes between villagers leave a bond both ways */
+  const sc = M.scene(['marta', 'gus'], { period: 'day', place: 'inn' }); ok(!!sc && M.npc('marta').with.gus?.n >= 1 && M.npc('gus').with.marta?.n >= 1, 'L4: two villagers who talked together remember each other (both ways)');
+  /* persisted + survives another page */
+  const W2 = VillageMind.create({ lines: L, people: P, storage: store, rng: seeded(9), clock: () => 40, heroName: () => 'เอริน' });
+  ok(W2.npc('gus').facts['want:done'].n === 20 && W2.npc('luna').with.kier.k['party:ko'] === 1, 'log / bonds are in the saved text and load on another page');
+  /* old / broken saves */
+  const old = { v: 1, seq: 0, events: [], npc: { marta: { said: {}, recent: [], aff: 2, flags: {} }, gus: { log: 'oops', facts: [], with: 7 }, bad: null }, rel: {}, scenes: {}, jobs: {}, wants: {}, recent: [], counts: {} };
+  const st2 = mem(); st2.setItem('agrenor-mind-v1', JSON.stringify(old)); const W3 = VillageMind.create({ lines: L, people: P, storage: st2, rng: seeded(2), clock: () => 5, heroName: () => 'เอริน' });
+  ok(W3.npc('marta').aff === 2 && Array.isArray(W3.npc('marta').log) && W3.npc('gus').log.length === 0 && !Array.isArray(W3.npc('gus').facts) && !W3.state.npc.bad, 'old save gets empty L3/L4; broken fields are reset, never thrown');
+  ok(typeof W3.talk('marta', { period: 'day' }).text === 'string', 'talking works on the migrated save'); }
+/* "remember when" lines: only after it happened · filled · no names the villagers cannot know · shown in small talk */
+{ const MEM = L.MEMORY, BON = L.BOND; ok(!!MEM && !!BON?.hero && !!BON?.other, 'MEMORY / BOND exist');
+  for (const k of [...Object.keys(MEM), ...Object.keys(BON.hero), ...Object.keys(BON.other)]) ok(L.EVENTS[k] || k === 'scene' || k === 'chat', 'memory key is a real event: ' + k);
+  const lines = [...Object.values(MEM).flat(), ...Object.values(BON.hero).flatMap(d => d.lines), ...Object.values(BON.other).flatMap(d => d.lines)];
+  ok(lines.length >= 20 && lines.every(t => /[ก-๛]/.test(t)), 'enough lines (' + lines.length + ')'); ok(lines.every(t => !/ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|Mip|ปลอกคอ|จานหิน/.test(t)), 'no names / secrets the villagers cannot know');
+  const { M: Mx } = world({ seed: 8 });
+  ok(Mx.memoryLines('kier').length === 0, 'nothing to remember before anything happened');
+  for (let i = 0; i < 3; i++) Mx.emit('battle:win', { witness: ['kier'] }); Mx.emit('party:ko', { who: 'luna', witness: ['kier'] });
+  const ml = Mx.memoryLines('kier'); ok(ml.some(t => BON.hero['battle:win'].lines.includes(t)) && ml.some(t => /ลูน่า/.test(t)) && ml.every(t => !leftover(t)), 'after fights and a fall: bond lines, with the other person\'s name filled');
+  ok(Mx.memoryLines('marta').length === 0, 'someone who was not there remembers nothing of it');
+  const say = []; const w = world({ seed: 4 }); for (let i = 0; i < 3; i++) w.M.emit('battle:win', { witness: ['kier'] });
+  for (let i = 0; i < 90; i++) { say.push(w.M.talk('kier', { period: 'day' }).text); w.adv(.4) }
+  ok(BON.hero['battle:win'].lines.some(l => say.some(t => t.includes(l))), 'the companion says it in real small talk') }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
