@@ -1255,6 +1255,8 @@
     { const g = WS.game(), C = window.Crossroads; if (g?.village) delete g.village.crHome;
       const e = (() => { try { if (!C || !g) return null; for (const m of C.expire(g, S)) { log(m); toast(m) } return C.pick(g, S, 'fernvale') } catch (x) { return null } })();
       if (e && crHomeOk(e)) { const name = window.VillageLife.P[e.who].name; g.village.crHome = { id: e.id, who: e.who, name }; WS.commit(); save(); log('◆ ' + name + ' อยากคุยกับคุณ — ' + e.title); toast('◆ ' + name + ' อยากคุยกับคุณ · หาเขาในหมู่บ้าน'); return }
+      /* v98.1374 · a visitor who is not a villager (granaryAsk's supply soldier, firstRumor's merchant …) or a villager travelling with the team: a traveller waits by the square (crHome.spot) */
+      if (e && g?.village) { const name = (e.who && window.VillageLife?.P?.[e.who]?.name) || e.cast || e.title; g.village.crHome = { id: e.id, who: null, spot: true, name }; WS.commit(); save(); log('◆ ' + name + ' รอคุณอยู่ที่ลานกลางหมู่บ้าน — ' + e.title); toast('◆ ' + name + ' รออยู่ที่ลานกลางหมู่บ้าน'); return }
       await crossroadsAt('fernvale') }   /* v98.510 · R4 เฟิร์นเวลยามสงคราม (js/crossroads.js towns:['fernvale']) */
   }
   /* the person waits in the village only when they are a villager who is not travelling with the team */
