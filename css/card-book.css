@@ -232,3 +232,8 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*13.6)!important}
 .cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*3.7)!important}
 .cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*3.7)!important}
+/* v98.1368 · side ribbons: the book end no longer runs across the paper (creator 3 Dec: "ริบบิ้นยาวเกินไป · ตัดโซนที่วงออก"). Measured at 1600×900 (u = 14.7 px): the ribbons ended 2.9 u INSIDE the paper (paper edge 3.1 % in); now they stop ~0.3 u past the edge (just enough that no sliver of leather shows). Width and the icon's padding both shrink by the same 2.6 u, so the picture and the name stay exactly where they were. */
+.cb-v2 .cb-tabs.cb-side button{width:calc(var(--u)*5.5)!important}
+.cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*11)!important}
+.cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*1.1)!important}
+.cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*1.1)!important}

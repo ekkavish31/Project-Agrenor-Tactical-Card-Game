@@ -308,14 +308,14 @@ function storyEnd(){if(prologueDone)return;prologueDone=true;TS?.stop();TS=null;
  f.querySelectorAll('.ts-edit').forEach(b=>b.addEventListener('click',()=>{const i=b.previousElementSibling;i.focus();i.select()}));   /* v98.335 · the pencil: this name can be changed */
  for(const i of Object.values(inputs)){i.addEventListener('focus',()=>i.select());i.addEventListener('input',refresh)}   /* the name fields live outside the picker: typing a name never changes who you play */
 f.onsubmit=async e=>{e.preventDefault();refresh();if(go.disabled||!look)return;const nm=(v,d)=>v.trim().slice(0,16)||d,nameM=nm(inputs.male.value,'Arz'),nameF=nm(inputs.female.value,'Liz'),n=look==='male'?nameM:nameF,sib=look==='male'?nameF:nameM;if(game()?.village){const v=game().village;v.heroName=n;v.siblingName=sib;v.heroNames={male:nameM,female:nameF};doSave()}root.HeroIdentity?.syncHeroName?.();try{root.HeroVariant?.set?.(look);root.HeroVariant?.apply?.(look);root.dispatchEvent(new CustomEvent('hero-look-changed',{detail:look}));const tf=document.querySelector('#villageTownLayer iframe');tf?.contentWindow?.HeroVariant?.set?.(look);tf?.contentWindow?.HeroVariant?.apply?.(look)}catch{}
-  f.hidden=true;showPage({...BRIDGE,text:BRIDGE.text.replace('{hero}',n).replace('{sib}',sib)});st.onclick=null;st.onkeydown=null;await wait(reduced?600:4200);enter(true)}}
+  f.hidden=true;/* v98.1368 · no 'bridge' card any more (creator 3 Dec: after the name form → loading screen → straight into the mother scene; the scene's own first line already says 'เช้าวันแรกก่อนงานเทศกาล') */st.onclick=null;st.onkeydown=null;enter(true)}}
 
 /* ---------- v95.02 · New Game: load everything first, then play the prologue (no stutter while the game page and the town frame are still loading) ---------- */
 const fonts=()=>[()=>loadFont('VillageThai','assets/village-town/noto-sans-thai-thai-400-normal.woff2'),()=>document.fonts?.ready];
 const pageLoaded=()=>document.readyState==='complete'?Promise.resolve():Promise.race([new Promise(r=>root.addEventListener('load',r,{once:true})),wait(15000)]);
 const settle=()=>new Promise(r=>{let n=0;const f=()=>++n>=12?r():requestAnimationFrame(f);requestAnimationFrame(f)});   // a few quiet frames after the heavy work
 /* v98.1359 · BACKGROUND LOAD behind the prologue cutscene */
-const prologueArt=()=>uniq([...PROLOGUE.map(p=>p.bg),BRIDGE.bg,'assets/ui/va-frame.webp','assets/ui/va-ribbon.webp','assets/ui/battle-btn.webp','assets/ui/battle-btn-hot.webp','assets/ui/mip-sheet.webp','assets/ui/mip-rest-sheet.webp','assets/ui/mip-sit-sheet.webp'].filter(Boolean));
+const prologueArt=()=>uniq([...PROLOGUE.map(p=>p.bg),'assets/ui/va-frame.webp','assets/ui/va-ribbon.webp','assets/ui/battle-btn.webp','assets/ui/battle-btn-hot.webp','assets/ui/mip-sheet.webp','assets/ui/mip-rest-sheet.webp','assets/ui/mip-sit-sheet.webp'].filter(Boolean));
 let bgl=null;   // {frac, label, done, promise}
 function startBgLoad(){if(bgl)return bgl;const S={frac:0,label:'',done:false},G=[{label:'หมู่บ้าน',w:.4,items:villageSet()},{label:'ตัวละครและบทสนทนา',w:.2,items:portraitSet()},{label:'สร้างฉากหมู่บ้าน',w:.15,items:[Promise.race([whenTownDrawn(),wait(16000)])]},{label:'เตรียมเกม',w:.05,items:[()=>pageLoaded().then(settle)]}];
  for(const g of G){g.n=g.items.length;g.d=0}let hudDone=false;const queue=G.flatMap(g=>g.items.map(it=>({it,g})));
