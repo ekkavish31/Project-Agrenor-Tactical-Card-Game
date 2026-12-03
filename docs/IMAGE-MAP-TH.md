@@ -22,7 +22,7 @@
 | 🤝 เพื่อนร่วมทีม | 360 | 12.9 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 18 |
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 14 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 639 | 34.0 MB | `assets/tactics` 631 · `assets/objects` 7 · `assets/generated-village` 1 | 597 | 33 |
-| 🃏 การ์ด | 199 | 44.5 MB | `assets/cards` 197 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 192 | 5 |
+| 🃏 การ์ด | 199 | 44.6 MB | `assets/cards` 197 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 192 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 332 | 16.3 MB | `assets/ui` 149 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 105 | 5 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 176 | 25.2 MB | `assets/village-town` 161 · `assets/objects` 15 | 38 | 8 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
