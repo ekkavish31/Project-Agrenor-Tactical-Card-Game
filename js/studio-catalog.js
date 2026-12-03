@@ -182,6 +182,76 @@
     "art": "enemy-blightBeetle",
     "rank": "normal"
   },
+  "blightWolf": {
+    "name": "หมาป่าทมิฬ",
+    "art": "enemy-blightWolf",
+    "rank": "normal"
+  },
+  "forestBear": {
+    "name": "หมีป่า",
+    "art": "enemy-forestBear",
+    "rank": "normal"
+  },
+  "charger": {
+    "name": "หมูป่าพุ่งชน",
+    "art": "enemy-charger",
+    "rank": "normal"
+  },
+  "blightApe": {
+    "name": "ลิงทมิฬ",
+    "art": "enemy-blightApe",
+    "rank": "normal"
+  },
+  "swampCroc": {
+    "name": "จระเข้บึง",
+    "art": "enemy-swampCroc",
+    "rank": "normal"
+  },
+  "leech": {
+    "name": "ปลิงยักษ์",
+    "art": "enemy-leech",
+    "rank": "normal"
+  },
+  "iceStag": {
+    "name": "กวางหิมะเขาน้ำแข็ง",
+    "art": "enemy-iceStag",
+    "rank": "normal"
+  },
+  "thornHog": {
+    "name": "เม่นหนามเหล็ก",
+    "art": "enemy-thornHog",
+    "rank": "normal"
+  },
+  "bogMother": {
+    "name": "แม่ปลิงบึง",
+    "art": "enemy-bogMother",
+    "rank": "miniboss"
+  },
+  "sandCrab": {
+    "name": "ปูก้ามยักษ์",
+    "art": "enemy-sandCrab",
+    "rank": "normal"
+  },
+  "sandCentipede": {
+    "name": "ตะขาบทราย",
+    "art": "enemy-sandCentipede",
+    "rank": "normal"
+  },
+  "gladeStag": {
+    "name": "เจ้าป่ากวางงาม",
+    "art": "enemy-gladeStag",
+    "rank": "miniboss"
+  },
+  "blightBat": {
+    "name": "ค้างคาวทมิฬ",
+    "art": "enemy-blightBat",
+    "rank": "normal"
+  },
+  "nulethSoldier": {
+    "name": "ทหารลาดตระเวนนูเลท",
+    "art": "enemy-nulethSoldier",
+    "rank": "normal"
+  },
   "sporeCap": {
     "name": "เห็ดพิษเดิน",
     "art": "enemy-sporeCap",

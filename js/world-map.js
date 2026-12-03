@@ -437,7 +437,7 @@
   async function meetTraveller(tv) {
     (S.metTv ||= {})[tv.p.id] = S.day; const per = window.WorldState?.period(S.hour) || 'day', ls = tv.p.lines?.[per] || tv.p.lines?.day || ['…'];
     const road = roadCache[tv.p.from] || []; for (const q of road) for (const [a, b] of G.within(q.c, q.r, SCx)) S.known[K(a, b)] = 1; fogDirty = true; reveal();
-    await modal(`<h2>🧳 ${esc(tv.p.name)}</h2><p><small>${esc(tv.p.role || '')} · ${tv.dir === 'in' ? 'กำลังเดินทางไปเฟิร์นเวล' : 'กำลังกลับ' + esc(tv.town.name)}</small></p><p>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p><p style="font-size:12.5px;opacity:.8">🗺 ${esc(tv.p.name)}วาดทางไป${esc(tv.town.name)}ให้ดู · เส้นทางเปิดบนแผนที่แล้ว</p>`);
+    say('🧳 ' + tv.p.name, `<small>${esc(tv.p.role || '')} · ${tv.dir === 'in' ? 'กำลังเดินทางไปเฟิร์นเวล' : 'กำลังกลับ' + esc(tv.town.name)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”<br><small>🗺 วาดทางไป${esc(tv.town.name)}ให้ดู · เส้นทางเปิดบนแผนที่แล้ว</small>`, 6500, tv.p.id || null); log('พบ ' + tv.p.name + ' ระหว่างทาง');
     save(); hudSync();
   }
   /* v97.84 · the target's own picture stands over its wanted mark */
@@ -577,6 +577,7 @@
   .wm-q{background:#fff7e3;border:1px solid #b89a62;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 10px #0002}
   .wm-q h3{margin:0;font-size:17px;color:#6a3010}.wm-q .meta{font-size:12px;color:#7a5a30}.wm-q .stars{color:#c0392b;letter-spacing:2px}.wm-q.done{opacity:.55}
   .wm-q canvas{width:100%;height:70px;background:#2b2418;border-radius:6px}
+  .wm-say{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:29;max-width:min(620px,92vw);padding:10px 16px;border-radius:12px;background:#20190fe8;border:1px solid #8a6a3a;color:#f3e6c6;font:15px/1.5 VillageThai,system-ui,sans-serif;box-shadow:0 6px 18px #0007;pointer-events:none;opacity:0;transition:opacity .35s;display:flow-root}.wm-say.on{opacity:1}.wm-say b{color:#ffd98a}.wm-say .t{font-weight:700;color:#ffd98a;margin-right:6px}
   .wm-toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:30;padding:9px 20px;border-radius:999px;background:#14100bee;color:#ffe2a8;font:700 16px VillageThai,system-ui;box-shadow:0 6px 20px #000a;animation:wmToast 1.8s forwards;pointer-events:none}
   @keyframes wmToast{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
   @keyframes wmFade{from{opacity:0}}
@@ -584,7 +585,7 @@
   .wm-enc i{position:absolute;left:-10%;width:120%;height:12.5%;background:#07080c;transform:translateX(-110%) skewX(-20deg);animation:wmShard .5s cubic-bezier(.7,0,.3,1) forwards}
   .wm-enc b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(2.2);font:italic 900 64px AgThai,system-ui,sans-serif;color:#fff3b0;letter-spacing:3px;text-shadow:0 0 22px #ff6a2a,0 6px 0 #7a2400;opacity:0;animation:wmEncT .9s .25s forwards}
   @keyframes wmShard{to{transform:translateX(0) skewX(-20deg)}}@keyframes wmEncT{20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
-  .wm-area{position:fixed;inset:0;z-index:15;background:#07080c;animation:wmFade .3s}.wm-area canvas{position:absolute;inset:0;cursor:pointer}
+  .wm-area{position:fixed;inset:0;z-index:15;background:#07080c;animation:wmFade .3s}.wm-area .say{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(640px,92vw);padding:10px 16px;background:#20190fe6;border:1px solid #8a6a3a;border-radius:10px;color:#f3e6c6;font:15px/1.5 VillageThai,system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}.wm-area .say.on{opacity:1}.wm-area .say b{color:#ffd98a}.wm-area canvas{position:absolute;inset:0;cursor:pointer}
   .wm-area header{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#20190fe6;border:1px solid #8a6a3a;border-radius:10px;color:#f3e6c6;font-family:VillageThai,system-ui,sans-serif}
   .wm-area header b{font-size:17px;color:#ffd98a}.wm-area header small{opacity:.8;flex:1}.wm-area header .st{font-size:13px;opacity:.9}.wm-area header button{background:#4a3e2e;color:#fff;border:0;border-radius:8px;padding:6px 10px}
   #wmBattle{position:fixed;inset:0;z-index:35;border:0;width:100%;height:100%;background:#000;opacity:0;transition:opacity .35s}#wmBattle.on{opacity:1}
@@ -605,12 +606,12 @@
         return `<div class="row" style="color:#ffb0a0"><span>☠ ค่าหัว${open ? ' ' + open + ' ใบ' : ''}</span><span>${won ? '✔ รอรับรางวัล ' + won : 'เหลือ ' + Math.max(0, Math.min(...bs.filter(b => b.state === 'open').map(b => b.until)) - S.day) + ' วัน'}</span></div>${near && !won ? `<div style="color:#ffb0a0;font-size:11.5px">ใกล้สุด ${esc(near.b.name)} · ทาง${dir} ${world.real ? near.d * 12 + ' กม.' : near.d + ' ช่อง'}</div>` : ''}` })()}
       <div class="row"><span>ความลึกของหมอก</span><span style="color:#ff9a7a">${stars}</span></div>
       <div class="row"><span>จุดหมาย</span><span style="color:#ffe2a8">${d ? esc(d.name) + (S.done[d.id] ? ' ✔' : ' · ' + (world.real ? G.dist(S.pos, d) * (G.KM || 12) + ' กม.' : G.dist(S.pos, d) + ' ช่อง')) : '—'}</span></div>
-      <div class="btns">${atHome() ? `<button id="wmQuest">📜 เรื่องที่ได้ยินมา</button><button id="wmVillage" class="ghost">🏠 เข้าหมู่บ้าน</button>` : `<button id="wmCamp">⛺ พักแรม</button><button id="wmHome" class="ghost">🏠 กลับหมู่บ้าน</button>`}${landHere() ? `<button id="wmLand" class="ghost">🏡 ที่ดิน${Estates.at(S, landHere()).length ? ' (' + Estates.at(S, landHere()).length + ')' : ''}</button>` : ''}<button id="wmPotion" class="ghost" ${S.potions && S.hp < S.maxHp ? '' : 'disabled'}>🧪 ดื่มยา</button>${eventCards().length ? `<button id="wmCards" class="ghost">🎴 การ์ดเหตุการณ์ (${eventCards().reduce((a, x) => a + x.n, 0)})</button>` : ''}</div>
+      <div class="btns">${atHome() ? `<button id="wmQuest">📜 เรื่องที่ได้ยินมา</button><button id="wmVillage" class="ghost">🏠 เข้าหมู่บ้าน</button>` : `<button id="wmCamp">⛺ พักแรม</button><button id="wmFlare" class="ghost" ${flareN() ? '' : 'disabled'} title="${flareN() ? 'ยิงพลุเรียกเกวียนพากลับหมู่บ้านทันที (ใช้แล้วหมดไป)' : 'ไม่มีปุ่มกลับบ้านแล้ว — เดินกลับเอง หรือซื้อ พลุเรียกเกวียน ที่ร้านค้า/พ่อค้าเร่'}">🎆 พลุเรียกเกวียน${flareN() ? ' ×' + flareN() : ''}</button>`}${landHere() ? `<button id="wmLand" class="ghost">🏡 ที่ดิน${Estates.at(S, landHere()).length ? ' (' + Estates.at(S, landHere()).length + ')' : ''}</button>` : ''}<button id="wmPotion" class="ghost" ${S.potions && S.hp < S.maxHp ? '' : 'disabled'}>🧪 ดื่มยา</button>${eventCards().length ? `<button id="wmCards" class="ghost">🎴 การ์ดเหตุการณ์ (${eventCards().reduce((a, x) => a + x.n, 0)})</button>` : ''}</div>
       <div id="wmLog">${S.log.slice(0, 8).map(x => '<div>' + esc(x) + '</div>').join('')}</div>
       <div style="margin-top:6px;font-size:11px;color:#9a8a6a">คลิกที่ไหนก็ได้ = เดินไป · ในหมอกจะเดินไปให้ใกล้ที่สุดเท่าที่รู้ทาง · ลากเพื่อเลื่อน · ล้อเมาส์ซูม <a href="?new=1" style="${(() => { try { return /[?&]edit=1/.test(location.search) || localStorage.getItem('projectA.dev') === '1' } catch (e) { return false } })() ? '' : 'display:none;'}color:#c9a86a">โลกใหม่</a> · <a href="#" id="wmScale" title="ทดลอง: ช่องหกเหลี่ยมเล็กลงครึ่งหนึ่ง (ช่องมากขึ้น 4 เท่า) ตำแหน่งที่เคยไปจะถูกแปลงให้" style="${(() => { try { return /[?&]edit=1/.test(location.search) || localStorage.getItem('projectA.dev') === '1' } catch (e) { return false } })() ? '' : 'display:none;'}color:#c9a86a">${SCx === 2 ? 'กลับกริดปกติ' : 'กริดละเอียด 2× (ทดลอง)'}</a></div>`;
     const on = (id, fn) => { const b = hud.querySelector('#' + id); if (b) b.onclick = fn };
     { const l = hud.querySelector('#wmScale'); if (l) l.onclick = e => { e.preventDefault(); try { localStorage.setItem('projectA.worldScale', SCx === 2 ? '1' : '2') } catch (x) { } const u = new URL(location.href); u.searchParams.delete('world'); location.href = u.toString() } }   /* v98.612 · experimental world-scale switch */
-    on('wmCards', useEventCard); on('wmQuest', questBoard); on('wmVillage', () => { save(); syncClock(); location.href = 'village-town.html' }); on('wmCamp', () => camp(false)); on('wmHome', goHome); on('wmLand', () => landPanel(landHere(), atHome() ? 'หมู่บ้านเฟิร์นเวล' : 'ที่ดินกลางป่า'));
+    on('wmCards', useEventCard); on('wmQuest', questBoard); on('wmVillage', () => { save(); syncClock(); location.href = 'village-town.html' }); on('wmCamp', () => camp(false)); on('wmFlare', useFlare); on('wmLand', () => landPanel(landHere(), atHome() ? 'หมู่บ้านเฟิร์นเวล' : 'ที่ดินกลางป่า'));
     on('wmPotion', () => { if (!S.potions) return; S.potions--; const b = S.hp; S.hp = Math.min(S.maxHp, S.hp + 25); log('ดื่มยาฟื้นฟู +' + (S.hp - b) + ' HP'); save(); hudSync() });
     hud.querySelectorAll('button').forEach(b => b.disabled = b.disabled || busy);
   }
@@ -646,6 +647,9 @@
     const d = destOf(); if (d && d.c === h.c && d.r === h.r) txt = '★ ' + d.name + ' — ' + txt;
     tipEl.textContent = txt; tipEl.style.display = 'block'; tipEl.style.left = (e.clientX + 14) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
   }
+  /* v98.1390 · TODO §48.16b: what happened on the road is told in a caption above the bottom bar — the walk goes on, nothing to click away (decisions keep their window) */
+  let sayEl = null, sayT = 0;
+  function say(title, html, ms = 4200, who = null) { if (!sayEl) { sayEl = document.createElement('div'); sayEl.className = 'wm-say'; document.body.append(sayEl) } sayEl.innerHTML = (who ? faceBox(who, 46, 52) : '') + '<span class="t">' + esc(title) + '</span>' + html; sayEl.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), ms) }
   function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 1900 }); const d = document.createElement('div'); d.className = 'wm-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1900) }
   let modalEl = null, modalResolve = null;
   let dialogueContext = null;
@@ -748,8 +752,8 @@
     /* ขั้น 2 · ดันเจี้ยนเหมืองชั้นล่าง + บอสก้อนหิว (ถอยออกมาแล้วกลับลงใหม่ได้) */
     if (!M.flag(g, 'finaleWon')) {
       await pageSeq('⚑ ลงชั้นล่าง', E.DUNGEON.intro);
-      const D = E.DUNGEON, go = await modal(`<h2>⛏ ${esc(D.title)}</h2><p>${esc(D.sub)}</p><p>HP ตอนนี้ ${S.hp}/${S.maxHp} · ลงไปแล้วถอยออกมาได้ ความคืบหน้าในชั้นล่างไม่บันทึก แต่ปลอกคอที่เลือกไว้จำไว้แล้ว</p>`, [{ label: '⚔ ลงไป', value: 'go' }, { label: 'ถอยก่อน', value: null, ghost: true }]);
-      if (go !== 'go') return;
+      const D = E.DUNGEON;   /* v98.1390 · §48.16a: no "go down / not yet" window after the intro — ↩ in the area climbs back out (progress in the deep level is not kept; the collar choice is) */
+      toast('⛏ ' + D.title + ' · ↩ ออกจากพื้นที่ = ถอยกลับขึ้นมาได้');
       const r = await areaExplore({ title: D.title, sub: D.sub, biome: D.biome, seed: world.seed ^ 0x7a1e, dang: .95, foes: D.foes, roster: D.roster, kinds: D.kinds, boss: D.boss, loreText: D.loreText, lairText: D.lairText });
       if (r !== 'win') { toast(r === 'left' ? 'ถอยออกจากเหมือง — กลับลงใหม่ได้ที่ปุ่ม ⚑' : 'ยังไม่ชนะก้อนหิว — พักแล้วกลับมาใหม่ได้'); hudSync(); return }
       M.set(g, 'finaleWon', true); WS.commit(); save(); log('☠ ก้อนหิวล้มลง (ยังไม่ตาย) — รอคำตัดสิน');
@@ -859,9 +863,10 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest;   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
+  let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
   function walkTown(id, opts, talkers = []) {
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
     const map = TW.mapOf(id), acts = opts.filter(o => o && o.value).map(o => ({ id: String(o.value), name: o.label, reason: o.disabled ? 'ยังใช้ไม่ได้' : '', with: [TW.anchor(String(o.value), id, map)] }));
@@ -869,7 +874,11 @@
     { const e = (() => { try { return window.Crossroads?.pick(WS.game(), S, id) } catch (x) { return null } })(); if (e) { const f = e.who && window.StoryCast?.face(e.who, e.mood || window.StoryCast?.mood?.(e.text)); acts.unshift({ id: 'cr:' + e.id, name: '⑂ ' + e.title + (e.cast ? ' · ' + e.cast : ''), reason: '', with: [e.who ? TW.person(e.who, e.cast, id, map) : TW.anchor('people', id, map)], quest: true, ...(e.who ? { who: e.who } : {}), ...(f?.src ? { face: f.src, faceName: topCutscene()?.speakers?.[e.who]?.name || e.cast || '' } : {}) }) } }   /* v98.1331 · TODO §48.14 C */
     talkers.forEach((p, i) => acts.push({ id: 'talk:' + i, name: '💬 ' + p.n + ' · ' + p.role, reason: '', with: [TW.person(p.pid, p.n, id, map)], ...(p.pid ? { who: p.pid } : {}) }));   /* v98.1284 · §48.5d */
     acts.push({ id: 'people', name: '👥 คุยกับคนในเมือง', reason: '', with: [TW.anchor('people', id, map)] });
-    return VT.walkTown(id, TW.key(id), acts);
+    /* v98.1390 · TODO §48.16d: today's town event is DONE in the map (chase the thief · walk the patrol posts · walk up to the stall / box / caravan) — no 'event' button at a station */
+    const te = (() => { try { return window.TownEvents?.walkSpec?.(S, id) || null } catch (e) { return null } })();
+    VT.walkEvent = te; walkedEvent = te;
+    const acts2 = te ? acts.filter(a => a.id !== 'event') : acts;
+    return VT.walkTown(id, TW.key(id), acts2).finally(() => { if (VT.walkEvent === te) VT.walkEvent = null });
   }
   async function townVisit(poi) {
     const id = poi.town;
@@ -939,7 +948,8 @@
           else await atDialogue({ town: id, service: v.slice(4) }, () => modal('<h2>' + esc(poi.name) + '</h2>' + r.lines.map(m => '<p>' + esc(m) + '</p>').join(''))) }
         if (r.goto) { const tw = world.towns.find(x => x.id === r.goto); if (tw) { S.pos = { c: tw.c, r: tw.r }; S.known[K(tw.c, tw.r)] = 1; fogDirty = true; reveal(); save(); hudSync(); { const p = center(tw.c, tw.r); token.x = p.x; token.y = p.y; follow() } await townVisit(tile(tw.c, tw.r).poi); return } }
       }
-      else if (v === 'event') { const here = tile(S.pos.c, S.pos.r), lines = await TownEvents.act(S, id, { job: window.Progression?.jobsOf(window.WorldState.game()).job, passTime, battle: () => battle(pickFoe(here), Math.max(.2, G.danger(world, here)), {}) }); for (const m of lines) log(m); if (lines.length) await modal('<h2>' + TownEvents.EVENTS[TownEvents.today(id)?.id]?.icon + ' ' + esc(poi.name) + '</h2>' + lines.map(m => '<p>' + esc(m) + '</p>').join('')) }
+      else if (v === 'event' && canWalk && !(walkedEvent && walkedEvent.done) && window.TownEvents?.walkSpec?.(S, id)) { walking = true; continue }   /* v98.1390 · §48.16d: the event button of the town card opens the town map — the event is done there */
+      else if (v === 'event') { const here = tile(S.pos.c, S.pos.r), walked = !!(walkedEvent && walkedEvent.done); walkedEvent = null; const lines = await TownEvents.act(S, id, { walked, job: window.Progression?.jobsOf(window.WorldState.game()).job, passTime, battle: () => battle(pickFoe(here), Math.max(.2, G.danger(world, here)), {}) }); for (const m of lines) log(m); if (walked) { for (const m of lines) toast(m) } else if (lines.length) await modal('<h2>' + TownEvents.EVENTS[TownEvents.today(id)?.id]?.icon + ' ' + esc(poi.name) + '</h2>' + lines.map(m => '<p>' + esc(m) + '</p>').join('')) }   /* v98.1390 · §48.16d: done in the town map → the result as toasts, no window */
       else if (v === 'office') { await Offices.panel(S, () => { save(); hudSync() }, id) }   /* v97.68 · T7 offices in other towns */
       else if (v === 'trade') { await ST.tradePanel(id, S, () => { save(); hudSync() }) }
       else if (v === 'land') { for (const m of Estates.tickAll(S)) log(m); const r = await Estates.panel(S, 'town:' + id, poi.name, () => { save(); hudSync() }); if (enterFarm(r)) return; if (r === 'sleep') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('🛏 นอนพักที่บ้านของตัวเองใน ' + poi.name); toast('🛏 พักเต็มอิ่ม · HP เต็ม') } }
@@ -995,8 +1005,9 @@
     const p = G.path(world, S.pos, h, x => x && isKnown(K(x.c, x.r))); if (!p) { toast('ยังไม่มีทางที่รู้จักไปถึง'); return }
     walk(p);
   }
+  let walkGoal = null;   /* v98.1390 · the hex the player clicked (the last of the walk) */
   async function walk(p) {
-    busy = true; hudSync();
+    busy = true; hudSync(); walkGoal = p[p.length - 1] || null;
     for (let i = 1; i < p.length; i++) {
       const stop = await step(p[i]); if (stop) break;
       if (S.hp <= 0) break;
@@ -1034,9 +1045,11 @@
     if (t.poi?.id === 'home') { await arriveHome(); return true }
     if (t.poi?.town) { await townVisit(t.poi); return true }
     if (await plotRaid()) return true;   /* v97.49 · T5 */
-    { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv); return true } }   /* v97.90 · W2 */
+    { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv) } }   /* v98.1390 · §48.16b: a word in passing — the walk goes on */   /* v97.90 · W2 */
     { const b = window.Bounties?.at(S, to.c, to.r); if (b) {   /* v97.73 · T3: the wanted one is here */
-      const v = await modal(`<h2>☠ ${esc(b.name)}</h2><div style="display:flex;gap:12px;align-items:center"><img src="${Bounties.picOf(b)}" alt="" style="height:120px;filter:drop-shadow(0 4px 6px #0008)"><div><p>${esc(b.text)}</p><p>ค่าหัว ${b.reward} 💰 · HP ตอนนี้ ${S.hp}/${S.maxHp}</p></div></div>`, [{ label: '⚔ ลงมือ', value: 'go' }, { label: 'ถอยไปก่อน', value: null, ghost: true }]);
+      const meant = walkGoal && walkGoal.c === to.c && walkGoal.r === to.r;   /* v98.1390 · §48.16b: walked TO the wanted one on purpose = the fight (no window) · only passing through still asks */
+      if (meant) await encounterFx('☠ ' + b.name);
+      const v = meant ? 'go' : await modal(`<h2>☠ ${esc(b.name)}</h2><div style="display:flex;gap:12px;align-items:center"><img src="${Bounties.picOf(b)}" alt="" style="height:120px;filter:drop-shadow(0 4px 6px #0008)"><div><p>${esc(b.text)}</p><p>ค่าหัว ${b.reward} 💰 · HP ตอนนี้ ${S.hp}/${S.maxHp}</p></div></div>`, [{ label: '⚔ ลงมือ', value: 'go' }, { label: 'ถอยไปก่อน', value: null, ghost: true }]);
       if (v === 'go') { const r = await battle(b.foe, Math.min(1, G.danger(world, t) + .15 * b.tier), b.tier >= 3 ? { boss: true } : {}); if (r === 'win') { const m = Bounties.slain(S, b); log(m); toast(m); save(); hudSync() } }
       return true } }
     if (t.enc && !S.cleared[k]) return await encounter(t, k);
@@ -1053,9 +1066,9 @@
   /* things that only happen after dark */
   async function nightEvent(t) {
     const d = destOf(), r = Math.random();
-    if (r < .4 && d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 5 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); fogDirty = true; log('ดวงไฟวิญญาณนำทาง'); ev('night:wisp', { biome: t.biome }); await modal(`<h2>✧ ดวงไฟวิญญาณ</h2><p>แสงสีฟ้าลอยวนอยู่กลางความมืด แล้วค่อย ๆ ล่องไปทางหนึ่ง… หมอกตามทางนั้นจางลงชั่วครู่</p>`); return true }
-    if (r < .75) { log('เสียงหอนทั้งคืน ไม่ค่อยได้หลับ'); await modal(`<h2>🐺 เสียงหอนในความมืด</h2><p>เสียงหอนรอบทิศทำให้ต้องเดินระวังตัวทุกฝีก้าว ความเหนื่อย +15</p>`); return true }
-    const gold = Math.round(20 + Math.random() * 30); S.gold += gold; log('พบของมีค่าใต้แสงจันทร์ +' + gold); await modal(`<h2>🌙 ประกายใต้แสงจันทร์</h2><p>มีบางอย่างสะท้อนแสงจันทร์อยู่ในพงหญ้า — ถุงเหรียญของนักเดินทาง <b>+${gold} 💰</b></p>`); return true;
+    if (r < .4 && d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 5 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); fogDirty = true; log('ดวงไฟวิญญาณนำทาง'); ev('night:wisp', { biome: t.biome }); say('✧ ดวงไฟวิญญาณ', 'แสงสีฟ้าลอยวนอยู่กลางความมืด แล้วค่อย ๆ ล่องไปทางหนึ่ง… หมอกตามทางนั้นจางลงชั่วครู่'); return false }
+    if (r < .75) { S.fatigue = Math.min(100, (S.fatigue || 0) + 15); log('เสียงหอนทั้งคืน ไม่ค่อยได้หลับ'); say('🐺 เสียงหอนในความมืด', 'เสียงหอนรอบทิศทำให้ต้องเดินระวังตัวทุกฝีก้าว <b>ความเหนื่อย +15</b>'); hudSync(); return false }
+    const gold = Math.round(20 + Math.random() * 30); S.gold += gold; log('พบของมีค่าใต้แสงจันทร์ +' + gold); try { window.Sfx?.play('item-get') } catch (e) { } say('🌙 ประกายใต้แสงจันทร์', `มีบางอย่างสะท้อนแสงจันทร์อยู่ในพงหญ้า — ถุงเหรียญของนักเดินทาง <b>+${gold} 💰</b>`); hudSync(); return false;
   }
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
   const pickFoe = t => { const a = G.FOES[t.biome] || G.FOES.grass; return a[Math.floor(Math.random() * a.length)] };
@@ -1081,26 +1094,27 @@
     if (t.enc.landmark) return await landmark(t, k);
     const e = t.enc, dang = G.danger(world, t);
     if (e.type === 'battle') { const r = await battle(e.foe, dang, {}); if (r === 'win') S.cleared[k] = true; return true }
-    S.cleared[k] = true;
+    S.cleared[k] = true; let quiet = false;   /* v98.1390 · §48.16b: a told-only event (chest · shrine · old map · trap) does not stop the walk */
     if (e.type === 'chest') {
       const gold = Math.round(15 + Math.random() * 25 + dang * 40), pot = Math.random() < .35; S.gold += gold; if (pot) S.potions++;
-      log('เปิดหีบ +' + gold + ' 💰' + (pot ? ' +ยา 1' : '')); ev('chest:found', { gold, biome: t.biome }); await modal(`<h2>🎁 หีบสมบัติ</h2><p>ใต้รากไม้มีหีบเก่าถูกฝังไว้ ข้างในมี <b>${gold} เหรียญ</b>${pot ? ' และ <b>ยาฟื้นฟู 1 ขวด</b>' : ''}</p>`);
+      const loot = dropLoot('', t.biome, dang * .5, false, []);   /* + a thing of this land (materials / goods — same table as the fights' drops) */
+      log('เปิดหีบ +' + gold + ' 💰' + (pot ? ' +ยา 1' : '') + (loot ? ' · ' + loot : '')); ev('chest:found', { gold, biome: t.biome }); try { window.Sfx?.play('item-get') } catch (e) { } say('🎁 หีบสมบัติ', `ใต้รากไม้มีหีบเก่าถูกฝังไว้ ข้างในมี <b>${gold} เหรียญ</b>${pot ? ' และ <b>ยาฟื้นฟู 1 ขวด</b>' : ''}${loot ? ' · ' + esc(loot) : ''}`); quiet = true;
     } else if (e.type === 'camp') {
-      const v = await modal(`<h2>⛺ จุดพักแรมปลอดภัย</h2><p>ซากกองไฟเก่ากับเพิงหินกันลม ที่นี่ปลอดภัยพอจะพักได้หนึ่งคืน (ใช้เสบียง 1 · ผ่านไป 8 ชม. · HP เต็ม · ไม่มีใครซุ่มโจมตี)</p>`, [{ label: 'พักที่นี่', value: 'rest' }, { label: 'เดินต่อ', value: null, ghost: true }]);
-      if (v === 'rest') await camp(true); else S.cleared[k] = false;
+      S.cleared[k] = false;   /* v98.1390 · §48.16b: the safe camp stays on the map — the walk stops here and ⛺ (bottom bar) camps without the ambush risk / question */
+      say('⛺ จุดพักแรมปลอดภัย', 'ซากกองไฟเก่ากับเพิงหินกันลม ที่นี่ปลอดภัยพอจะพักได้หนึ่งคืน · กด <b>⛺ พักแรม</b> ตรงนี้ = ไม่มีใครซุ่มโจมตี', 6000);
     } else if (e.type === 'shrine') {
       revealArea(t.c, t.r, 3); const d = destOf(); let hint = ''; if (d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) { p.slice(0, 7 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); hint = ' และเห็นทางช่วงต่อไปสู่ ' + d.name } }
-      fogDirty = true; log('ศาลเจ้าเผยหมอกรอบตัว' + hint); await modal(`<h2>✦ ศาลเจ้าโบราณ</h2><p>คุณจุดเทียนบนแท่นหิน ลมพัดหมอกดำถอยออกไปรอบทิศ${esc(hint)}</p>`);
+      fogDirty = true; log('ศาลเจ้าเผยหมอกรอบตัว' + hint); say('✦ ศาลเจ้าโบราณ', 'คุณจุดเทียนบนแท่นหิน ลมพัดหมอกดำถอยออกไปรอบทิศ' + esc(hint)); quiet = true;
     } else if (e.type === 'oldmap') {
       const d = destOf(); if (d) { revealArea(d.c, d.r, 2); const p = G.path(world, world.home, d); if (p) p.forEach((x, i) => { if (i % 2 === 0) S.known[K(x.c, x.r)] = 1 }) }
-      fogDirty = true; log('พบแผนที่เก่า เผยรอบจุดหมาย'); await modal(`<h2>📜 แผนที่เก่า</h2><p>กระดาษเปื่อยในกระเป๋าของนักเดินทางที่ไม่ได้กลับบ้าน มีเส้นประจาง ๆ ลากไปถึง${d ? ' <b>' + esc(d.name) + '</b>' : 'ที่ใดสักแห่ง'}</p>`);
+      fogDirty = true; log('พบแผนที่เก่า เผยรอบจุดหมาย'); say('📜 แผนที่เก่า', `กระดาษเปื่อยในกระเป๋าของนักเดินทางที่ไม่ได้กลับบ้าน มีเส้นประจาง ๆ ลากไปถึง${d ? ' <b>' + esc(d.name) + '</b>' : 'ที่ใดสักแห่ง'}`); quiet = true;
     } else if (e.type === 'merchant') {
       await merchant();
     } else if (e.type === 'trap') {
       const dmg = Math.round(6 + Math.random() * 8 + dang * 6); S.hp = Math.max(1, S.hp - dmg); document.body.classList.add('wm-shake'); setTimeout(() => document.body.classList.remove('wm-shake'), 420);
-      log('กับดัก! −' + dmg + ' HP'); await modal(`<h2>⚠ กับดัก!</h2><p>กิ่งไม้ดีดขึ้นจากใต้ใบไม้ใส่เต็ม ๆ เสีย <b>${dmg} HP</b></p>`);
+      log('กับดัก! −' + dmg + ' HP'); say('⚠ กับดัก!', `กิ่งไม้ดีดขึ้นจากใต้ใบไม้ใส่เต็ม ๆ เสีย <b>${dmg} HP</b>`); quiet = true;
     }
-    hudSync(); save(); return true;
+    hudSync(); save(); return !quiet;
   }
   /* ---------- v95.26 · landmarks on the way ---------- */
   async function landmark(t, k) {
@@ -1165,9 +1179,12 @@
       let pos = { ...entry }, prev = null, walking = false, done = false; look(0, 4);
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
-      box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header>`;
+      box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
       document.body.append(box); busy = true;
       const cvA = box.querySelector('canvas'), gA = cvA.getContext('2d'), st = box.querySelector('.st');
+      /* v98.1390 · TODO §48.16a: what a room gives is told in a caption at the bottom of the area (no window to click away) · sayT keeps the newest one */
+      const sayEl = box.querySelector('.say'); let sayT = 0, warned = false;
+      const say = (html, ms = 3200) => { sayEl.innerHTML = html; sayEl.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), ms) };
       let sc = 1, ox = 0, oy = 0;
       const fit = () => { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1; cvA.width = w * d; cvA.height = h * d; cvA.style.width = w + 'px'; cvA.style.height = h + 'px'; sc = Math.min(w / (AHW * (AW + .5) + 60), (h - 90) / (AVS * (AH - 1) + 2 * RAD + 40)); ox = (w - AHW * (AW + .5) * sc) / 2 + AHW * .5 * sc; oy = 70 + (h - 70 - (AVS * (AH - 1) + 2 * RAD) * sc) / 2 + RAD * sc };
       fit(); addEventListener('resize', fit);
@@ -1192,16 +1209,18 @@
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame); status();
+      box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking, cv: cvA };   /* tools/e2e-area-explore.cjs */
       const finish = v => { done = true; removeEventListener('resize', fit); box.remove(); busy = false; hudSync(); save(); resolve(v) };
       box.querySelector('header button').onclick = () => { if (!walking && !modalOpen) finish('left') };
       async function arrive(s) {
         const k = KK(s.c, s.r);
         if (s.kind === 'foe') { const r = await battle(s.foe, o.dang, o.roster ? { roster: o.roster } : {}); if (r === 'win') delete spots[k]; else if (prev) pos = { ...prev } }
-        else if (s.kind === 'chest') { const gold = Math.round(12 + Math.random() * 20 + o.dang * 40); S.gold += gold; delete spots[k]; log('พบหีบใน ' + o.title + ' +' + gold); await modal(`<h2>🎁 หีบเก่า</h2><p>ได้ <b>${gold} เหรียญ</b></p>`) }
-        else if (s.kind === 'spring') { S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(.3); delete spots[k]; await modal(`<h2>💧 ตาน้ำใส</h2><p>น้ำเย็นชื่นใจ ทีมฟื้น HP 30%</p>`) }
-        else if (s.kind === 'lore') { delete spots[k]; await modal(`<h2>🪨 ศิลาจารึก</h2><p>${esc(o.loreText || 'ตัวอักษรเก่าเลือนจนอ่านไม่ออก มีเพียงรูปแสงที่แตกออกเป็นหลายสายสลักอยู่ตรงกลาง… เหมือนนิทานที่ผู้เฒ่าเคยเล่า')}</p>`) }
-        else if (s.kind === 'prize') { const P = o.prize || {}; S.gold += P.gold || 0; S.potions += P.potion || 0; log('พบห้องสมบัติใน ' + o.title + ' +' + (P.gold || 0)); await modal(`<h2>💎 ห้องสมบัติ</h2><p>ลึกสุดของ${esc(o.title)} มี <b>${P.gold || 0} เหรียญ</b>${P.potion ? ' และยาฟื้นฟู ' + P.potion + ' ขวด' : ''}</p>`, [{ label: 'กลับออกไป', value: 1 }]); finish('done'); return }
-        else if (s.kind === 'lair') { const v = await modal(`<h2>☠ ${esc(o.boss.name || o.title)}</h2><p>${esc(o.lairText || 'ลมหายใจของบางอย่างดังอยู่ข้างหน้า…')} HP ตอนนี้ ${S.hp}/${S.maxHp}</p>`, [{ label: '⚔ บุก', value: 'go' }, { label: 'ถอยก่อน', value: null, ghost: true }]); if (v !== 'go') { if (prev) pos = { ...prev }; return } const r = await battle(o.boss.foe, 1, { boss: true, scene: o.boss.scene, ...(o.roster ? { roster: o.roster } : {}) }); if (r === 'win') { finish('win'); return } if (prev) pos = { ...prev } }
+        else if (s.kind === 'chest') { const gold = Math.round(12 + Math.random() * 20 + o.dang * 40); S.gold += gold; delete spots[k]; const loot = dropLoot('', o.biome, o.dang * .5, false, []); log('พบหีบใน ' + o.title + ' +' + gold + (loot ? ' · ' + loot : '')); try { window.Sfx?.play('item-get') } catch (e) { } say(`🎁 หีบเก่า · <b>+${gold} 💰</b>${loot ? ' · ' + esc(loot) : ''}`) }   /* + one thing of this land (materials / trade goods, the same table as the fights' drops) */
+        else if (s.kind === 'spring') { S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(.3); delete spots[k]; say('💧 ตาน้ำใส · น้ำเย็นชื่นใจ ทีมฟื้น <b>HP 30%</b>') }
+        else if (s.kind === 'lore') { delete spots[k]; say('🪨 <b>ศิลาจารึก</b> · ' + esc(o.loreText || 'ตัวอักษรเก่าเลือนจนอ่านไม่ออก มีเพียงรูปแสงที่แตกออกเป็นหลายสายสลักอยู่ตรงกลาง… เหมือนนิทานที่ผู้เฒ่าเคยเล่า'), 9000); log('อ่านศิลาจารึกใน ' + o.title) }
+        else if (s.kind === 'prize') { const P = o.prize || {}; S.gold += P.gold || 0; S.potions += P.potion || 0; delete spots[k]; log('พบห้องสมบัติใน ' + o.title + ' +' + (P.gold || 0)); try { window.Sfx?.play('item-get') } catch (e) { } say(`💎 ห้องสมบัติ · <b>${P.gold || 0} เหรียญ</b>${P.potion ? ' และยาฟื้นฟู ' + P.potion + ' ขวด' : ''} — เดินออกจากที่นี่`, 2600); walking = true; await wait(2400); finish('done'); return }
+        /* the lair: walking in IS the choice (the exit button / walking away is the retreat) — a story lair tells its words first, any other starts with the encounter sting */
+        else if (s.kind === 'lair') { if (o.lairText) await pageSeq('☠ ' + (o.boss.name || o.title), [{ who: null, text: o.lairText }]); else await encounterFx('☠ ' + (o.boss.name || o.title)); const r = await battle(o.boss.foe, 1, { boss: true, scene: o.boss.scene, ...(o.roster ? { roster: o.roster } : {}) }); if (r === 'win') { finish('win'); return } if (prev) pos = { ...prev } }
         hudSync(); status();
       }
       cvA.addEventListener('click', async e => {
@@ -1212,7 +1231,7 @@
         while (qq.length) { const [c, r] = qq.shift(); if (KK(c, r) === goal) break; for (const [a, b] of nb(c, r)) { const kk = KK(a, b); if (from.has(kk) || cells[kk].block) continue; from.set(kk, KK(c, r)); qq.push([a, b]) } }
         if (!from.has(goal)) return; const path = []; for (let k = goal; k && k !== start; k = from.get(k)) path.unshift(k);
         walking = true;
-        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); status(); await wait(170); if (spots[k]) { walking = false; await arrive(spots[k]); if (done) return; break } }
+        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); status(); await wait(170); if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k]) { walking = false; await arrive(spots[k]); if (done) return; break } }
         walking = false; save();
       });
     });
@@ -1229,6 +1248,7 @@
      Out in the wild the camp can be attacked — more likely at night and deeper in the fog. A marked safe camp is never attacked. */
   async function camp(safe) {
     if (busy && !safe) return;
+    { const h = tile(S.pos.c, S.pos.r); if (!safe && h?.enc?.type === 'camp') safe = true }   /* v98.1390 · §48.16b: standing on a safe camp spot */
     const here = tile(S.pos.c, S.pos.r), dang = G.danger(world, here), night = nightness() > .5, fed = S.food > 0;
     const risk = safe ? 0 : Math.min(.45, (night ? .24 : .1) * (.5 + dang * 1.5)) * (VP('watch') ? .5 : 1);
     if (!safe) { const v = await modal(`<h2>⛺ พักแรมที่นี่?</h2><p>${night ? 'นอนจนถึงเช้า' : 'พัก 6 ชั่วโมง'} · ${fed ? 'ใช้เสบียง 1 · HP เต็ม' : 'ไม่มีเสบียง · ฟื้น HP แค่ 30%'} · ความเหนื่อยหาย</p><p>โอกาสถูกบุกค่าย <b style="color:#a0281a">${Math.round(risk * 100)}%</b>${night ? ' (กลางคืนเสี่ยงกว่า)' : ''}</p>`, [{ label: '⛺ ตั้งแคมป์', value: true }, { label: 'ยังก่อน', value: null, ghost: true }]); if (!v) return }
@@ -1242,12 +1262,14 @@
     } else { passTime(hours); S.fatigue = 0; S.hp = fed ? S.maxHp : Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(fed ? 1 : .3); log('พักแรม ' + (fed ? 'ทีม HP เต็ม' : 'HP +30%') + ' หายเหนื่อย') }
     reveal(); busy = false; hudSync(); save();
   }
-  async function goHome() {
-    if (busy) return; const p = G.path(world, S.pos, world.home, x => x && isKnown(K(x.c, x.r)));
-    if (!p) { toast('ยังไม่มีทางที่รู้จักกลับหมู่บ้าน'); return }
-    const hours = p.slice(1).reduce((a, x) => a + G.stepCost(tile(x.c, x.r)), 0), food = p.slice(1).filter(x => !tile(x.c, x.r).road && !tile(x.c, x.r).poi).length;
-    const v = await modal(`<h2>🏠 กลับหมู่บ้าน</h2><p>เดินย้อนตามทางที่รู้จัก ${p.length - 1} ช่อง ราว ${hours} ชม. ใช้เสบียง ~${food}</p><p>ทางที่เดินผ่านแล้วปลอดภัย (ศัตรูที่ยังไม่ได้ปราบอาจขวางทาง)</p>`, [{ label: 'ออกเดิน', value: true }, { label: 'ยกเลิก', value: null, ghost: true }]);
-    if (v) walk(p);
+  /* v98.1387 · NO "walk home" button any more (TODO §42 — going home must not be one click): the way back is to walk, or to spend a พลุเรียกเกวียน (bag item `returnFlare`, bought at the shop / travelling merchant) */
+  const flareN = () => { try { return Math.max(0, (WS.game().village.bag || {}).returnFlare || 0) } catch (e) { return 0 } };
+  async function useFlare() {
+    if (busy || !flareN()) return;
+    const v = await modal(`<h2>🎆 พลุเรียกเกวียน</h2><p>ยิงพลุขึ้นฟ้า เกวียนที่ผ่านมาจะพากลับหมู่บ้านเฟิร์นเวลทันที</p><p>พลุจะถูกใช้หมด (เหลืออีก ${flareN() - 1} กระบอก)</p>`, [{ label: 'ยิงพลุ', value: true }, { label: 'ยกเลิก', value: false }]);
+    if (!v || !flareN()) return;
+    const bag = WS.game().village.bag; bag.returnFlare--; if (bag.returnFlare <= 0) delete bag.returnFlare; WS.commit();
+    S.pos = { ...world.home }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal(); follow(); log('🎆 ยิงพลุเรียกเกวียน — กลับถึงหมู่บ้าน'); await arriveHome();
   }
   async function arriveHome() {
     S.hp = S.maxHp; healParty(1); ev('journey:home', { days: Math.max(1, S.day - (S.leftDay ?? S.day)), destName: destOf()?.name }); S.leftDay = S.day; syncClock(); log('กลับถึงหมู่บ้าน พักฟื้นเต็มที่'); save(); hudSync();
@@ -1258,6 +1280,8 @@
     { const g = WS.game(), C = window.Crossroads; if (g?.village) delete g.village.crHome;
       const e = (() => { try { if (!C || !g) return null; for (const m of C.expire(g, S)) { log(m); toast(m) } return C.pick(g, S, 'fernvale') } catch (x) { return null } })();
       if (e && crHomeOk(e)) { const name = window.VillageLife.P[e.who].name; g.village.crHome = { id: e.id, who: e.who, name }; WS.commit(); save(); log('◆ ' + name + ' อยากคุยกับคุณ — ' + e.title); toast('◆ ' + name + ' อยากคุยกับคุณ · หาเขาในหมู่บ้าน'); return }
+      /* v98.1374 · a visitor who is not a villager (granaryAsk's supply soldier, firstRumor's merchant …) or a villager travelling with the team: a traveller waits by the square (crHome.spot) */
+      if (e && g?.village) { const name = (e.who && window.VillageLife?.P?.[e.who]?.name) || e.cast || e.title; g.village.crHome = { id: e.id, who: null, spot: true, name }; WS.commit(); save(); log('◆ ' + name + ' รอคุณอยู่ที่ลานกลางหมู่บ้าน — ' + e.title); toast('◆ ' + name + ' รออยู่ที่ลานกลางหมู่บ้าน'); return }
       await crossroadsAt('fernvale') }   /* v98.510 · R4 เฟิร์นเวลยามสงคราม (js/crossroads.js towns:['fernvale']) */
   }
   /* the person waits in the village only when they are a villager who is not travelling with the team */
@@ -1325,9 +1349,11 @@
     const res = await resP; try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }
     /* v98.996 · a WIN keeps the battle frame under the Victory report (js/victory-screen.js) until its Continue button; every other result closes it now as before */
     const dropFrame = async () => { if (!fr.isConnected) return; fr.classList.remove('on'); await wait(380); fr.remove() };
+    /* v98.1387 · being carried home after a defeat costs money (half), experience (30 % of the current level's need — never de-levels) and the hero is hurt for sure unless the roll protects — shown in the defeat report, taken below */
+    const penGold = res.outcome === 'lose' ? Math.floor(S.gold / 2) : 0, penXp = res.outcome === 'lose' ? (window.Progression?.loseHeroXp?.(WS.game(), .3, true) || 0) : 0;
     if (res.outcome === 'lose' && window.VictoryScreen) {   /* v98.1019 · the defeat report, over the battle scene, before the "หมดสติ" window */
       const fem = (() => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } })();
-      await VictoryScreen.show({ defeat: true, title, goal: res.goal, kills: res.kills || 0, turns: res.turns, stat: res.stat, notes: ['ถูกพากลับหมู่บ้าน'],
+      await VictoryScreen.show({ defeat: true, title, goal: res.goal, kills: res.kills || 0, turns: res.turns, stat: res.stat, notes: ['ถูกพากลับหมู่บ้าน', 'เสียเงิน ' + penGold + ' 💰', 'เสีย EXP ' + penXp + ' แต้ม', 'อาจบาดเจ็บ'],
         members: [{ id: 'hero', name: WS.heroName?.() || 'ตัวเอก', pic: fem ? 'hero-female' : 'hero-male', hp: Math.max(0, res.hp ?? 0), max: S.maxHp, gain: 0 },
           ...(res.party || []).map(x => { const p = S.party.find(q => q.key === x.key); return p && { id: p.key, name: p.name, pic: p.key === 'sib' ? (fem ? 'hero-male' : 'hero-female') : p.key, hp: Math.max(0, x.hp), max: p.max, gain: 0 } }).filter(Boolean)] }) }
     if (res.outcome !== 'win') { await dropFrame(); window.VictoryScreen?.fightUI?.(false) }
@@ -1367,8 +1393,10 @@
     } else if (res.outcome === 'flee') {
       log('หนีออกมาได้'); if (S.prev) { S.pos = { ...S.prev }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal() } S.hp = Math.max(1, S.hp);
     } else {
-      const lost = Math.floor(S.gold / 2); S.gold -= lost; S.hp = Math.ceil(S.maxHp / 2); healParty(.5); S.pos = { ...world.home }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal(); follow();
-      log('พ่ายแพ้… ถูกพากลับหมู่บ้าน เสีย ' + lost + ' 💰'); await modal(`<h2>💀 หมดสติ</h2><p>พรานผ่านมาเจอคุณนอนอยู่กลางทาง พากลับถึงหมู่บ้าน ข้าวของหล่นหายไป <b>${lost} เหรียญ</b></p><p>ทางที่เคยเดินยังจำได้ — ลองใหม่อีกครั้ง</p>`);
+      const lost = penGold; S.gold -= lost; const xpLost = window.Progression?.loseHeroXp?.(WS.game(), .3) || 0; S.hp = Math.ceil(S.maxHp / 2); healParty(.5); S.pos = { ...world.home }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal(); follow();
+      if ((res.hp ?? 1) > 0) woundRoll('hero', WS.heroName?.() || 'ตัวเอก', 'lose');   /* the hero is carried home: maybe hurt (a fall in the fight already rolled above) */
+      log('พ่ายแพ้… ถูกพากลับหมู่บ้าน เสีย ' + lost + ' 💰' + (xpLost ? ' · เสีย EXP ' + xpLost : '')); WS.commit();
+      await modal(`<h2>💀 หมดสติ</h2><p>พรานผ่านมาเจอคุณนอนอยู่กลางทาง พากลับถึงหมู่บ้าน ข้าวของหล่นหายไป <b>${lost} เหรียญ</b>${xpLost ? ` และประสบการณ์ที่สั่งสมไว้หายไป <b>${xpLost} EXP</b>` : ''}</p><p>อาจได้แผลติดตัวมาด้วย (ดูที่ห้องพยาบาล) · ทางที่เคยเดินยังจำได้ — ลองใหม่อีกครั้ง</p>`);
     }
     busy = false; hudSync(); save(); return res.outcome;
   }
@@ -1428,17 +1456,15 @@
     document.body.append(d); await wait(1150);
   }
   async function bossFight(d) {
-    const v = await modal(`<h2>☠ ${esc(d.name)}</h2><p>${esc(d.rumor)}</p><p>บางอย่างขยับอยู่ในเงามืด… <b>${esc(BOSS_NAME[d.boss] || d.boss)}</b></p><p>HP ตอนนี้ ${S.hp}/${S.maxHp}</p>`, [{ label: '⚔ บุกเข้าไป', value: 'go' }, { label: 'ถอยออกมาก่อน', value: null, ghost: true }]);
-    if (v !== 'go') { if (S.prev) { S.pos = { ...S.prev }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal(); hudSync() } return }
+    /* v98.1390 · TODO §48.16a: no "attack / retreat" window — stepping on the place walks you into its area; ↩ in the area (or turning back before the lair) is the retreat */
+    toast('☠ ' + d.name + ' · ' + (BOSS_NAME[d.boss] || d.boss) + ' อยู่ลึกเข้าไป');
     /* v95.26: the destination is an area map — walk in past its guards to the lair */
     const r = await areaExplore({ title: d.name, sub: 'ลึกเข้าไปคือที่อยู่ของ ' + (BOSS_NAME[d.boss] || d.boss), biome: d.biome, seed: world.seed ^ 0x5eed ^ (d.c * 131 + d.r), dang: Math.max(.5, G.danger(world, d)), foes: G.FOES[d.biome] || G.FOES.grass, boss: { foe: d.boss, name: BOSS_NAME[d.boss] || d.boss } });
     if (r !== 'win') { if (r === 'left' && S.prev) { S.pos = { ...S.prev }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal(); hudSync() } return }
     S.done[d.id] = true; S.gold += d.reward; ev('boss:win', { dest: d.id, destName: d.name, biome: d.biome }); revealArea(d.c, d.r, 2); log('พิชิต ' + d.name + '! +' + d.reward + ' 💰'); save(); hudSync();
     /* v95.10 · F3: a boss leaves a card the hero does not own yet (js/card-sources.js in the game page) */
     try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(BOSS_NAME[d.boss] || d.boss) } catch (e) { }
-    await modal(`<h2>🏆 พิชิต ${esc(d.name)}</h2><p>ข่าวลือกลายเป็นตำนาน หมอกรอบ ${esc(d.name)} จางหายไปถาวร</p>
-      <p>รางวัล <b>${d.reward} 💰</b> · ต่อสู้ ${S.battles} ครั้ง · เดิน ${S.steps} ช่อง · วันที่ ${S.day}</p>`, [{ label: '🏠 เดินทางกลับหมู่บ้าน', value: true }]);
-    goHome();
+    toast('🏆 พิชิต ' + d.name + ' · +' + d.reward + ' 💰 · ข่าวลือกลายเป็นตำนาน');   /* v98.1390 · §48.16a: the fight's own victory screen already showed the rewards — no second window; the player walks on or home (🏠) themselves */
   }
 
   /* ---------- start ---------- */
