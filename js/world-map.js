@@ -335,7 +335,10 @@
   function chatter(kind, chance = 1) {
     const mates = (S.party || []).filter(p => p.hp > 0); if (!mates.length || Math.random() > chance) return;
     if (kind === 'walk') { if (talkCD > 0) { talkCD--; return } kind = nightness() > .6 ? 'night' : S.food <= 0 ? 'hungry' : S.fatigue >= 70 ? 'tired' : 'walk'; talkCD = 5 }
-    const m = mates[Math.floor(Math.random() * mates.length)], voice = window.PartyTalk?.voiceOf(m.key) || 'cheerful', set = (SAY[voice] || SAY.cheerful || {})[kind] || SAY.cheerful?.[kind];
+    const m = mates[Math.floor(Math.random() * mates.length)];
+    if ((kind === 'walk' || kind === 'camp') && Math.random() < .35) { let bt = null; try { bt = window.Mind?.beatFor?.(m.key) } catch (e) { bt = null }   /* v98.1369 · TODO §41 N5: a companion's hand-written beat (kier · the sibling) is said on the road, once */
+      if (bt) { talkB = { who: m.name, text: bt, until: performance.now() + 4200 }; log('💬 ' + m.name + ': ' + bt); return } }
+    const voice = window.PartyTalk?.voiceOf(m.key) || 'cheerful', set = (SAY[voice] || SAY.cheerful || {})[kind] || SAY.cheerful?.[kind];
     const told = kind === 'walk' && Math.random() < .4 ? (() => { try { return window.PartyTalk?.story?.(WS.game()) } catch (e) { return null } })() : null;   /* v98.1333 · TODO 48.14 B5: talk about the main quest step */
     if (!set && !told) return; const text = told || set[Math.floor(Math.random() * set.length)]; talkB = { who: m.name, text, until: performance.now() + 3200 }; log('💬 ' + m.name + ': ' + text);
   }
