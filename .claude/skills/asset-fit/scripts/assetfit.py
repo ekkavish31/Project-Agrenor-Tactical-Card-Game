@@ -92,6 +92,14 @@ def deepen(P, Fs, f, T=420):
     out = Sm(x0, y0) * (1 - ax) * (1 - ay) + Sm(x0 + 1, y0) * ax * (1 - ay) + Sm(x0, y0 + 1) * (1 - ax) * ay + Sm(x0 + 1, y0 + 1) * ax * ay
     return out, oy
 
+def front_mask(o, iw, ih, A):
+    """the face that stays fixed in a depth push: polygon(s) minus holes, limited to the picture's opaque pixels"""
+    Fm = Image.new('L', (iw, ih), 0); dF = ImageDraw.Draw(Fm)
+    polys = o['front'] if isinstance(o['front'][0][0], (list, tuple)) else [o['front']]
+    for pg in polys: dF.polygon([tuple(p) for p in pg], fill=255)
+    for pg in o.get('holes', []): dF.polygon([tuple(p) for p in pg], fill=0)
+    return Image.fromarray(((np.array(Fm) > 0) & (A[:, :, 3] > 20)).astype(np.uint8) * 255)
+
 # ---------------- review sheet ----------------
 def review(spec_path, outp):
     spec = json.load(open(spec_path)); out = {}; panels = []
@@ -107,17 +115,18 @@ def review(spec_path, outp):
             W2 = im.transform((OW, OH), Image.AFFINE, coef, resample=Image.BICUBIC); P = np.array(W2).astype(np.float32)
             place = lambda p: (tr_img(p)[0] + ox, tr_img(p)[1] + oyy); dscale = d; how = f'ดัดทั้งภาพ (กว้าง ×{a:.2f} สูง ×{d:.2f})'
             geo = {'pm': [round(a, 4), round(c, 4), 0, round(d, 4)]}
+            if f > 1:   # depth push after the whole-picture fit: the front mask goes through the same transform
+                Fm = front_mask(o, iw, ih, A)
+                Fs = np.array(Fm.transform((OW, OH), Image.AFFINE, coef, resample=Image.NEAREST)) > 127
+                P, oy = deepen(P, Fs, f); place0 = place; place = lambda p, _o=oy: (place0(p)[0], place0(p)[1] + _o)
+                how += f' + ดันข้างหลัง ×{f:g}'; geo['depth'] = {'front': o['front'], 'f': f}
         else:
             sl, sr = .5 - m1, -.5 - m2; P, top = warp_split(A, M[0], sl, sr)
             dyf = lambda x: sl * (x - M[0]) if x < M[0] else sr * (x - M[0])
             place = lambda p: (p[0], p[1] + dyf(p[0]) + top); dscale = 1; how = 'เฉือนแยกสองฝั่ง (กว้าง/สูงเท่าเดิม)'
             geo = {'ps': {'cx': round((M[0] - iw / 2) / iw, 4), 'l': round(sl, 4), 'r': round(sr, 4)}}
             if f > 1:
-                Fm = Image.new('L', (iw, ih), 0); dF = ImageDraw.Draw(Fm)
-                polys = o['front'] if isinstance(o['front'][0][0], (list, tuple)) else [o['front']]
-                for pg in polys: dF.polygon([tuple(p) for p in pg], fill=255)
-                for pg in o.get('holes', []): dF.polygon([tuple(p) for p in pg], fill=0)
-                Fa = (np.array(Fm) > 0) & (A[:, :, 3] > 20); Fs, _ = warp_split(Fa.astype(np.float32), M[0], sl, sr, True)
+                Fa = np.array(front_mask(o, iw, ih, A)) > 0; Fs, _ = warp_split(Fa.astype(np.float32), M[0], sl, sr, True)
                 P, oy = deepen(P, Fs > .5, f); place0 = place; place = lambda p, _o=oy: (place0(p)[0], place0(p)[1] + _o)
                 how += f' + ดันข้างหลัง ×{f:g}'; geo['depth'] = {'front': o['front'], 'f': f}
         sz = o['size']; Wm = round(sz['target'] * HERO / (sz['frac'] * dscale) / 5) * 5; k = Wm / iw
@@ -125,7 +134,7 @@ def review(spec_path, outp):
         tr = lambda p: ((place(p)[0] - anc[0]) * k, (place(p)[1] - anc[1]) * k)
         gp = [uv(*tr(p)) for p in o.get('ground', [L, M, R])]
         u0 = h2(min(p[0] for p in gp)); u1 = h2(max(p[0] for p in gp)); v0 = min(p[1] for p in gp); v1 = h2(max(p[1] for p in gp))
-        if f > 1 and 'ground' not in o: v0 = v1 - (v1 - v0) * f
+        if f > 1: v0 = v1 - (v1 - v0) * f   # the back corner moves back with the depth push
         v0 = h2(v0); sw, sh = u1 - u0, v1 - v0; oU, oV = (u0 + u1) / 2, (v0 + v1) / 2
         tpl = dict(ref=Wm, sw=sw, sh=sh, orderU=q4(oU), orderV=q4(oV), fw=sw + .5, fh=sh + .5, blockU=q4(oU + .25), blockV=q4(oV + .25), block=True)
         zb = None
