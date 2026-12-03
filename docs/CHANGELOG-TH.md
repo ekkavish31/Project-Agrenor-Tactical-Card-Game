@@ -10046,3 +10046,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 ## v98.1400 (ต่อ) — ถอน WebGL ของ code-portraits
 - ผู้ใช้ชี้ว่าตัวละครเหล่านี้มีภาพวาดจริงอยู่แล้ว (`assets/portraits/story/*`) → ถอน `js/code-portrait-gl.js` และ hook/`<script>` ใน `code-portraits.js` / `story-map.html` / `world-map.html` · `CodePortraits` กลับเป็นโค้ด 2D สำรองของตัวที่ยังไม่มีภาพ (clerk, ingrid) · TODO ระบุว่าไม่ต้องย้าย
+
+## v98.1401 — ตรวจรายการ WebGL-only: code-monsters / code-card-art ไม่ต้องย้าย
+- `js/code-monsters.js`: ทั้ง 10 หน่วย (แพะ ฟักทอง บอสฟักทอง ศัตรูพืช murk hunger hungerRoot alarmHorn byrexael soulCore) มีภาพจริงใน `assets/enemies/*` และไม่มี `MON` ตัวไหนติด `code:` → ไม่ย้าย · แก้คอมเมนต์เก่าใน `js/town-battle.js` ให้ตรงความจริง
+- `js/code-card-art.js`: วัดในเกม `CodeCardArt.made` = 0 (การ์ดทุกใบมีภาพจริง) → ไม่ย้าย
+- TODO: ทั้งสองไฟล์ติดป้าย "ไม่ย้าย" · ไม่ลบโค้ด เก็บเป็นตัวสำรอง
