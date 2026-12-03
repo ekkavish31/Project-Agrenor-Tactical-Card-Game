@@ -25,10 +25,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
       ok(bs.some(t => /เดินในเมือง/.test(t)), town + ': the town menu offers 🚶 เดินในเมือง');
       await press('/เดินในเมือง/'); await p.waitForTimeout(9000);
       const st = await p.evaluate(() => ({ w: VillageTown.walking(), src: VillageTown.marketFrame.src }));
-      ok(st.w && new RegExp('place=m-' + town + '-square').test(st.src), town + ': the generated map opens');
-      const PF = p.frames().find(f => /village-place\.html/.test(f.url()));
-      const info = await PF.evaluate(() => ({ st: M.stations.length, roads: (M.roads || []).length, gen: !!M.generated, sc: [...document.querySelectorAll('#shortcuts button')].length }));
-      ok(info.gen && info.st >= 10 && info.roads >= 4 && info.sc >= 5, town + ': stations ' + info.st + ' · roads ' + info.roads + ' · shortcut buttons ' + info.sc);
+      ok(st.w && new RegExp('village-town\\.html\\?town=' + town).test(st.src), town + ': the generated town opens on the Fernvale-type map (v98.1375 · TB1f step 3)');
+      const PF = p.frames().find(f => /village-town\.html/.test(f.url()) && new RegExp('town=' + town).test(f.url()));
+      const info = await PF.evaluate(() => { const G = TownMaps.get(); return { st: locations.length, roads: (G.layout.roads || []).length, ac: Object.values(G.acts).filter(a => a.length).length } });
+      ok(info.st >= 10 && info.roads >= 4 && info.ac >= 5, town + ': places ' + info.st + ' · roads ' + info.roads + ' · places with options ' + info.ac);
       await p.screenshot({ path: (process.env.SP || require('os').tmpdir()) + '/gen-' + town + '-game.png' });
       await p.evaluate(() => VillageTown.open()); await p.waitForTimeout(3000); await press('/ออกเดินทาง/'); await p.waitForTimeout(1500);
     }
