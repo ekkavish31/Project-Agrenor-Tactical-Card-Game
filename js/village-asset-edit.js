@@ -42,9 +42,10 @@
 
  function set(v) {
   data = empty();
-  if (!v || typeof v !== 'object') window.TownPaint?.load(null);
+  if (!v || typeof v !== 'object') { window.TownPaint?.load(null); if (window.TownMaps?.on) window.TownMaps.paintTerrain?.(window.TownPaint) }
   if (v && typeof v === 'object') {
    window.TownPaint?.load(v.ground || null);
+   if (!v.ground && window.TownMaps?.on) window.TownMaps.paintTerrain?.(window.TownPaint);   /* v98.1380 · builder terrain (water / slope / camp) on a town with no saved ground */
    if (v.edit && typeof v.edit === 'object') data.edit = copy(v.edit);
    if (Array.isArray(v.added)) data.added = copy(v.added).filter(a => a && a.id && a.owner && a.kind);
    if (v.buildings && typeof v.buildings === 'object') data.buildings = copy(v.buildings);
