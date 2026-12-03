@@ -11,7 +11,7 @@
     const VP = id => !!window.VillageProjects?.has(id);   /* v97.35 · R3 village projects: herb garden, granary, shrine */
     /* v97.41 · prices also follow your standing (js/factions.js): merchants for the shop and market, the village for the healer */
     const FC = () => window.Factions, standing = () => FC()?.priceMult(KIND === 'healer' ? 'village' : 'merchants') ?? 1;
-    const PRICE = { get potion() { return Math.max(5, Math.round(((KIND === 'healer' ? 15 : 18) - (VP('herbs') ? 3 : 0)) * standing())) }, get food() { return Math.max(2, Math.round((VP('granary') ? 3 : 4) * standing())) } };
+    const PRICE = { get potion() { return Math.max(5, Math.round(((KIND === 'healer' ? 15 : 18) - (VP('herbs') ? 3 : 0)) * standing())) }, get flare() { return Math.max(30, Math.round((window.ADVENTURE_DATA?.CONSUMABLES?.returnFlare?.price || 60) * standing())) }, get food() { return Math.max(2, Math.round((VP('granary') ? 3 : 4) * standing())) } };
     const keeperIn = () => [...people.values()].some(a => !a.leaving && (OWNER ? a.id === OWNER : !a.p.benched && !L.inParty(E.S, a.id)));   /* somebody of the place is in (not one of your own party) */
     const missing = () => { E.S = L.save(); return Math.max(0, (E.S.maxHp || 60) - (E.S.hp ?? 60)) + [...E.S.party, ...E.S.bench].reduce((n, m) => n + Math.max(0, m.max - m.hp), 0) };
     const healCost = () => Math.max(3, Math.ceil(missing() / 4 * (VP('herbs') ? .6 : 1) * standing()));
@@ -22,7 +22,7 @@
       const LW = window.Law, lawWhy = LW && !LW.clean(E.S, 'fernvale') ? 'มีคดีค้าง — ไปจ่ายค่าปรับที่บ้านยามดอร์ก' : '', steal = LW && (KIND === 'shop' || KIND === 'market') ? B('steal', '🤫 ลักของ', 0, '') : '';
       if (lawWhy && ['healer', 'shop', 'market', 'guild'].includes(KIND)) return B('x', '⚖ ' + lawWhy, 0, lawWhy) + steal;
       if (KIND === 'healer') return B('heal', '✚ รักษาทั้งทีม', missing() ? healCost() : 0, away || (missing() ? '' : 'ทุกคนแข็งแรงดี')) + B('potion', '🧪 ซื้อยา', PRICE.potion, away);
-      if (KIND === 'shop' || KIND === 'market') return B('potion', '🧪 ซื้อยา', PRICE.potion, away) + B('food', '🍞 เสบียง ×3', PRICE.food * 3, away) + (KIND === 'market' && window.Settlements ? B('trade', '🛒 ซื้อขายสินค้า', 0, away) : '') + steal;
+      if (KIND === 'shop' || KIND === 'market') return B('potion', '🧪 ซื้อยา', PRICE.potion, away) + B('food', '🍞 เสบียง ×3', PRICE.food * 3, away) + B('flare', '🎆 พลุเรียกเกวียน', PRICE.flare, away) + (KIND === 'market' && window.Settlements ? B('trade', '🛒 ซื้อขายสินค้า', 0, away) : '') + steal;
       /* v97.40 · the guild's contracts and what each household offers */
       if (KIND === 'guild') { const c = contract(); if (away) return B('x', '📜 งานกิลด์', 0, 'ซิกริดไม่อยู่ที่เคาน์เตอร์ (8:00–17:00)');
         const bn = window.Bounties ? B('bounty', '☠ ประกาศจับ' + (window.Bounties.active(E.S).some(b => b.state === 'slain') ? ' · มีรางวัลรอรับ' : ''), 0) : '';   /* v97.73 · T3 */
@@ -64,6 +64,7 @@
       else if (k === 'safety') { const VPj = window.VillageProjects; const w = VPj?.has('watch'), r = VPj?.has('road'); const a = [...people.values()].find(x => x.id === 'dork'); const line = (w ? 'หอเฝ้ายามตะวันออกช่วยได้มาก ข้ามองเห็นได้ไกลถึงแนวป่า' : 'รั้วตะวันออกยังโหว่ ถ้ามีหอเฝ้ายามสักหลังข้าจะนอนหลับขึ้น') + ' · ' + (r ? 'ถนนใหม่ทำให้พวกพ่อค้ามาบ่อยขึ้น' : 'ถนนออกหมู่บ้านยังพังอยู่ คาราวานบ่นกันทุกคน'); if (a) talk(a, line); else toast('🛡 ' + line) }
       else if (k === 'heal') { const c = healCost(); if (!missing() || !pay(c)) return; E.S.hp = E.S.maxHp || 60; for (const m of [...E.S.party, ...E.S.bench]) m.hp = m.max; L.writeSave(E.S); toast('✚ รักษาแล้ว · ทุกคน HP เต็ม (−' + c + '💰)') }
       else if (k === 'potion') { if (!pay(PRICE.potion)) return; E.S.potions = (E.S.potions || 0) + 1; L.writeSave(E.S); toast('🧪 ได้ยาฟื้นฟู 1 ขวด (มี ' + E.S.potions + ')') }
+      else if (k === 'flare') { if (!pay(PRICE.flare)) return; const bag = E.S.village.bag ||= {}; bag.returnFlare = (bag.returnFlare || 0) + 1; L.writeSave(E.S); toast('🎆 ได้พลุเรียกเกวียน 1 กระบอก (มี ' + bag.returnFlare + ') · ใช้บนแผนที่โลกเพื่อกลับหมู่บ้านทันที') }   /* v98.1387 · the only quick way home */
       else if (k === 'food') { if (!pay(PRICE.food * 3)) return; E.S.food = (E.S.food || 0) + 3; L.writeSave(E.S); toast('🍞 ได้เสบียง 3 ห่อ (มี ' + E.S.food + ')') }
       else if (k === 'pray') { const day = CLK.read().day; if ((E.S.prayDay || 0) === day) return; E.S.prayDay = day; E.S.prays = (E.S.prays || 0) + 1; { const wp = window.Offices?.perk(E.S, 'warden') || 0; if (wp) for (const m of [...E.S.party, ...E.S.bench]) m.hp = Math.min(m.max, m.hp + Math.round(m.max * .3 * wp)) } FC()?.add('temple', 1, 'ภาวนาที่วิหาร'); E.S.fatigue = (E.S.fatigue || 0) - 40; const k2 = VP('shrine') ? .5 : .3; E.S.hp = Math.min(E.S.maxHp || 60, (E.S.hp ?? 60) + Math.round((E.S.maxHp || 60) * k2)); L.writeSave(E.S); toast('🙏 ใจสงบลง · HP +' + Math.round(k2 * 100) + '%') }
       else if (k === 'offer') { if (!pay(25)) return; E.S.potions = (E.S.potions || 0) + 1 + (FC()?.rank('temple') >= 2 ? 1 : 0); FC()?.add('temple', 4, 'ถวายเงินบำรุงวิหาร'); L.writeSave(E.S); toast('🕯 ถวายแล้ว · ได้น้ำมนต์ (ยาฟื้นฟู) 1 ขวด') }
