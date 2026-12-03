@@ -1,4 +1,4 @@
-/* v98.1346 · node tools/test-art-aliases.cjs — one picture = one key (ArtFrames.norm) + templates saved under an older id move to it */
+/* v98.1347 · node tools/test-art-aliases.cjs — one picture = one key (ArtFrames.norm) + templates saved under an older id move to it */
 'use strict'; global.window = global; let mem = {}; global.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v } };
 require('../js/placeable-art.js'); let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };
 mem['place-art-frames-v1'] = JSON.stringify({ 'v:pic:assets/village-town/decor/bench.webp': { ref: 100, sw: 2, sh: 1, chk: { b: 1 } }, 'v:decor:well': { ref: 50, sw: 1 }, 'v:repoasset:assets/tactics/tree.webp': { ref: 80, sw: 1 }, 'v:crate': { ref: 10 }, 'v:prop:4': { ref: 11 } });
