@@ -228,7 +228,10 @@ function water(){const st=V().story;st.water||={};if(st.water[G().day])return '�
  st.seeds=true;st.water[G().day]=true;doSave();doRender();return '🌿 ดูแลฟักทองประกวดของฮิลดาแล้ว ('+waterDays()+'/3 วัน)'}
 
 /* ---------- v95.01: hooks the village pages call (same origin, through parent) ---------- */
-function questTargets(){const step=cur();if(!step||onWorld())return null;const d=dataOf(step);return {id:step.id,...targetsOf(step,d)}}
+/* v98.1345 · TODO §48.13 · a Fernvale crossroad waits for the player in the village (js/world-map.js arriveHome sets s.village.crHome = {id, who, name}):
+   ◆ over that villager (town-quest / place-people / interior draw T.npc) · talking to them opens the world map, which plays the crossroad (crRun) and comes back to the village */
+function crHome(){const c=V()?.crHome;return c&&c.id&&c.who?c:null}
+function questTargets(){const step=cur();if(!step){const c=crHome();return c&&!onWorld()?{id:'cr:'+c.id,npc:[c.who],place:[],exit:false,spots:[],label:'◆ '+(c.name||'')}:null}if(onWorld())return null;const d=dataOf(step);return {id:step.id,...targetsOf(step,d)}}
 async function questEvent(ev){const step=cur();if(!step||!ev)return null;const d=dataOf(step);
  if(ev.key==='plot')return {msg:water(),consume:wateredToday()};
  if(step.spot?.key===ev.key&&step.onSpot){const r=await step.onSpot(d);doSave();try{if(step.check?.(d))setTimeout(()=>tick().catch(()=>{}),30);else dropHold()}catch(e){dropHold()}return r}
@@ -237,7 +240,7 @@ async function questEvent(ev){const step=cur();if(!step||!ev)return null;const d
 function itemUsed(key,msg){const step=cur();if(!step||step.id!=='bread'||!/^ใช้/.test(msg||''))return;const d=dataOf(step);if(!d.ate){d.ate=true;doSave();setTimeout(()=>tick().catch(()=>{}),1700)}}
 /* v98.1184 · the player's story phase for loading-screen tips (js/game-loader.js): 0 = day 1 daytime · 1 = day 1 evening (chest / deck) · 2 = day 2–3 festival · 3 = after the raid → leaving · 4 = free play / done */
 function phase(){try{const st=story();if(!st)return 0;if(st.mode!=='active')return 4;const i=st.i,B=id=>{const k=byId(id);return k<0?1e9:k};return i<B('homeWelcome')?0:i<=B('sleep1')?1:i<B('raid')?2:i<B('expedition')?3:4}catch(e){return 0}}
-function talked(id){const step=cur();if(!step)return false;const d=dataOf(step);if(step.talk===id&&!d.talked){d.talked=true;doSave();setTimeout(()=>tick().catch(()=>{}),50);return true}return false}
+function talked(id){const step=cur();if(!step){const c=crHome();if(!c||c.who!==id)return false;V().crRun=c.id;doSave();setTimeout(()=>{try{root.VillageTown?.resumeWorld?.()}catch(e){}},400);return true}const d=dataOf(step);if(step.talk===id&&!d.talked){d.talked=true;doSave();setTimeout(()=>tick().catch(()=>{}),50);return true}return false}
 /* lanterns are made at the forge's anvil like any other station work (village-place.html joins actions with `with` to that station) */
 /* v98.1022 · the glowing crystals are a card in the book (bag.glowCrystal); an old save's counter (story.crystals) is moved into the bag once */
 function crystalBag(){const v=V(),b=v.bag||(v.bag={});if(v.story&&v.story.crystals>0){b.glowCrystal=(b.glowCrystal||0)+v.story.crystals;v.story.crystals=0}return b}
