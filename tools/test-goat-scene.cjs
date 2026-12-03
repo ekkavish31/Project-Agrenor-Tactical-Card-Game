@@ -16,7 +16,7 @@ for (const [mode, dir, pose, face] of [
   ['run', { du: 1, dv: 0 }, 'run', 'SE'],
   ['run', { du: 0, dv: -1 }, 'run', 'NE'],
   ['rest', null, 'pant', 'NE'],
-  ['idle', null, 'graze', 'NE'],
+  ['idle', null, 'idle', 'NE'],   // v98.1337 (creator): standing = the 'idle' picture, not the bent 'graze'
   ['run', { du: -1, dv: 0 }, 'run', 'NW'],
   ['rest', null, 'pant', 'NW'],
 ]) {
@@ -25,4 +25,4 @@ for (const [mode, dir, pose, face] of [
   assert.equal(calls.at(-1).pose, pose); assert.equal(calls.at(-1).dir, face);
   assert.equal(flips.length, face === 'NW' ? 1 : 0, 'must not mirror twice');
 }
-console.log('PASS: quest goats use run/pant/graze, remember facing and mirror once.');
+console.log('PASS: quest goats use run/pant/idle, remember facing and mirror once.');

@@ -13,7 +13,27 @@
   /* v98.838 · ONE picture = ONE template in every editor: the village map names its decor pictures 'v:decor:<name>', the sub-maps 'decor:<name>' — same picture, so both ids share the same template (a frame / ticks saved in either appear in the other) */
   /* v98.917 · the village's built-in street lamp ('v:lamp') draws assets/village-town/decor/lamp-post.webp — the SAME picture as 'decor:lamp-post' in the sub-maps, so they share one template */
   const ALIAS = { 'v:lamp': 'decor:lamp-post' };
-  const norm = a => typeof a === 'string' ? (ALIAS[a] || (a.startsWith('v:decor:') ? a.slice(2) : a)) : a;
+  /* v98.1347 · ONE PICTURE = ONE KEY (creator 2 Dec 2026 · TODO 48.15 TB1): the same picture file has different ids on different maps — village map 'v:pic:<path>' / 'v:repoasset:<path>', sub-maps 'img:<path>' · 'int:<name>' · 'decor:<name>' · 'vt:<file>'.
+     Every id is resolved to its FILE, then to the catalogue's id for that file (js/placeable-art.js `sub`), so the 3 ticks + frames are saved and read ONCE per picture (tools/scan-art-aliases.cjs lists the groups). */
+  const webp = p => String(p).replace(/\.png$/i, '.webp');
+  const srcOf = a => {
+    let m = a.match(/^v:(?:pic|repoasset):(.+)$/); if (m) return webp(m[1]);
+    if (a.startsWith('img:')) return webp(a.slice(4)); if (a.startsWith('int:')) return 'assets/interior/' + a.slice(4) + '.webp';
+    if (a.startsWith('decor:')) return 'assets/village-town/decor/' + a.slice(6) + '.webp'; if (a.startsWith('vt:')) return webp('assets/village-town/' + a.slice(3));
+    return null;
+  };
+  let SUBS = null;
+  const subOfSrc = src => { if (!SUBS) { SUBS = {}; for (const i of root.PLACEABLE_ART?.items || []) { SUBS[webp(i.src)] = i.sub; const s2 = i.sub && srcOf(i.sub); if (s2) SUBS[s2] = i.sub } } return SUBS[src] };
+  const norm = a => {
+    if (typeof a !== 'string') return a; a = ALIAS[a] || (a.startsWith('v:decor:') ? a.slice(2) : a);
+    const src = srcOf(a); if (!src) return a; const sub = subOfSrc(src); return sub || (a.startsWith('v:') ? 'img:' + src : a);
+  };
+  /* once: templates saved under an older id of the same picture move to its one key (the one already there wins) */
+  let rekeyed = false;
+  function rekey() {
+    if (rekeyed || !root.PLACEABLE_ART) return; rekeyed = true;
+    try { let ch = false; for (const k of Object.keys(store)) { const nk = norm(k); if (nk !== k) { if (!store[nk]) store[nk] = store[k]; delete store[k]; ch = true } } if (ch) localStorage.setItem(KEY, JSON.stringify(store)) } catch (e) { }
+  }
   let migrated = false;
   /* once: review ticks (🟦 🟥 📐) that were ticked piece by piece in the sub-maps (before the ticks travelled with the picture) → the picture's template, when the template has none yet and that piece follows it */
   function migrateTicks() {
@@ -30,7 +50,7 @@
   }
   /* v98.858 · another tab / iframe saved the frames (or js/editor-store.js merged this page's write onto theirs) → read them again, never keep a stale copy */
   try { addEventListener('storage', e => { if (e.key === KEY || e.key === null) store = null }); addEventListener('editorstore:merged', e => { if (e.detail?.key === KEY) store = null }) } catch (e) { }
-  const load = () => { if (store) return store; try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { store = {} } migrateTicks(); return store };
+  const load = () => { if (store) return store; try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { store = {} } migrateTicks(); rekey(); return store };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(load())) } catch (e) { } try { root.dispatchEvent(new Event('art-frames')) } catch (e) { } };
   const nominal = art => { if (!PA) PA = Object.fromEntries((root.PLACEABLE_ART?.items || []).map(i => [i.sub, i])); return PA[art]?.sw || (String(art).startsWith('vt:') ? 400 : 110) };
   const wRaw = o => (o.width || nominal(o.art)) * (o.s || 1);
@@ -65,5 +85,5 @@
   const strip = o => { for (const k of [...FIELDS, 'fo']) delete o[k]; return o };
   const useTemplate = o => strip(o);
   const materialize = o => { const e = effective(o); for (const k of FIELDS) if (e[k] != null) o[k] = e[k]; return o };
-  root.ArtFrames = { setWidthHook: fn => { widthHook = fn }, nominal, KEY, FIELDS, get, has, effective, isOwn, chkOf, saveFrom, clear, useTemplate, materialize, strip, auto, all: () => ({ ...load() }), reload: () => { store = null } };
+  root.ArtFrames = { norm, setWidthHook: fn => { widthHook = fn }, nominal, KEY, FIELDS, get, has, effective, isOwn, chkOf, saveFrom, clear, useTemplate, materialize, strip, auto, all: () => ({ ...load() }), reload: () => { store = null } };
 })(typeof window !== 'undefined' ? window : globalThis);

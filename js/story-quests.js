@@ -228,7 +228,10 @@ function water(){const st=V().story;st.water||={};if(st.water[G().day])return '�
  st.seeds=true;st.water[G().day]=true;doSave();doRender();return '🌿 ดูแลฟักทองประกวดของฮิลดาแล้ว ('+waterDays()+'/3 วัน)'}
 
 /* ---------- v95.01: hooks the village pages call (same origin, through parent) ---------- */
-function questTargets(){const step=cur();if(!step||onWorld())return null;const d=dataOf(step);return {id:step.id,...targetsOf(step,d)}}
+/* v98.1346 · TODO §48.13 · a Fernvale crossroad waits for the player in the village (js/world-map.js arriveHome sets s.village.crHome = {id, who, name}):
+   ◆ over that villager (town-quest / place-people / interior draw T.npc) · talking to them opens the world map, which plays the crossroad (crRun) and comes back to the village */
+function crHome(){const c=V()?.crHome;return c&&c.id&&c.who?c:null}
+function questTargets(){const step=cur();if(!step){const c=crHome();return c&&!onWorld()?{id:'cr:'+c.id,npc:[c.who],place:[],exit:false,spots:[],label:'◆ '+(c.name||'')}:null}if(onWorld())return null;const d=dataOf(step);return {id:step.id,...targetsOf(step,d)}}
 async function questEvent(ev){const step=cur();if(!step||!ev)return null;const d=dataOf(step);
  if(ev.key==='plot')return {msg:water(),consume:wateredToday()};
  if(step.spot?.key===ev.key&&step.onSpot){const r=await step.onSpot(d);doSave();try{if(step.check?.(d))setTimeout(()=>tick().catch(()=>{}),30);else dropHold()}catch(e){dropHold()}return r}
@@ -237,7 +240,7 @@ async function questEvent(ev){const step=cur();if(!step||!ev)return null;const d
 function itemUsed(key,msg){const step=cur();if(!step||step.id!=='bread'||!/^ใช้/.test(msg||''))return;const d=dataOf(step);if(!d.ate){d.ate=true;doSave();setTimeout(()=>tick().catch(()=>{}),1700)}}
 /* v98.1184 · the player's story phase for loading-screen tips (js/game-loader.js): 0 = day 1 daytime · 1 = day 1 evening (chest / deck) · 2 = day 2–3 festival · 3 = after the raid → leaving · 4 = free play / done */
 function phase(){try{const st=story();if(!st)return 0;if(st.mode!=='active')return 4;const i=st.i,B=id=>{const k=byId(id);return k<0?1e9:k};return i<B('homeWelcome')?0:i<=B('sleep1')?1:i<B('raid')?2:i<B('expedition')?3:4}catch(e){return 0}}
-function talked(id){const step=cur();if(!step)return false;const d=dataOf(step);if(step.talk===id&&!d.talked){d.talked=true;doSave();setTimeout(()=>tick().catch(()=>{}),50);return true}return false}
+function talked(id){const step=cur();if(!step){const c=crHome();if(!c||c.who!==id)return false;V().crRun=c.id;doSave();setTimeout(()=>{try{root.VillageTown?.resumeWorld?.()}catch(e){}},400);return true}const d=dataOf(step);if(step.talk===id&&!d.talked){d.talked=true;doSave();setTimeout(()=>tick().catch(()=>{}),50);return true}return false}
 /* lanterns are made at the forge's anvil like any other station work (village-place.html joins actions with `with` to that station) */
 /* v98.1022 · the glowing crystals are a card in the book (bag.glowCrystal); an old save's counter (story.crystals) is moved into the bag once */
 function crystalBag(){const v=V(),b=v.bag||(v.bag={});if(v.story&&v.story.crystals>0){b.glowCrystal=(b.glowCrystal||0)+v.story.crystals;v.story.crystals=0}return b}
@@ -255,7 +258,7 @@ function hookActions(){if(typeof placeActions!=='function'||placeActions.storyHo
    (?imm=1 · HP never below 1) and cannot flee (?noflee=1), so the fight always ends in a win once it is played through. */
 /* v98.354 · ENCOUNTER CUT (Final Fantasy style): the village zooms + blurs, black bars whip across the screen and close, the fight loads BEHIND them (no half-loaded village / home flash),
    then the bars open on the arena. battleCut() → {open()} ; the iframe sends 'agrenor-battle-ready' when the arena has been built. */
-function battleCut(){return root.BattleLauncher.cut()}  /* v98.1146 · moved to js/battle-launcher.js */
+function battleCut(o){return root.BattleLauncher.cut(o)}  /* v98.1146 · moved to js/battle-launcher.js */
 function battleReady(fr){return root.BattleLauncher.ready(fr)}
 /* v98.996 · the old story victory ceremony moved to js/victory-screen.js (one report for every battle, shown over the battle scene). Kept as a thin adapter for Story.victory. */
 function victorySummary(r){return root.VictoryScreen?root.VictoryScreen.show({title:r.title,kills:r.kills,members:(r.party||[]).map(p=>({id:p.key,name:p.name||p.key,pic:p.key,hp:p.hp,max:p.max,gain:p.xp}))}):Promise.resolve()}
@@ -295,7 +298,7 @@ function questBattle(d,o){return new Promise(resolve=>{
   const cleanup=()=>{if(win)holdCover();fr.remove();doRender();heroBack(spot);VS?.fightUI?.(false)};
   /* v98.996 · the Victory report opens OVER the battle scene (the frame is removed only after its Continue button). v98.597 · the "fighting" lock stays ON while it is up — otherwise another goat standing next to the hero started a second fight behind it */
   if(win&&VS)VS.show({title:o.title,goal:r.goal,kills:r.kills||0,turns:r.turns,members:VS.members(g,before,xpGot,{fought:(r.party||[]).map(x=>x.key)}),stat:r.stat}).then(()=>{cleanup();d.fighting=false;doSave();resolve('win')});else if(win){cleanup();d.fighting=false;doSave();resolve('win')}else if(r.outcome==='lose'&&VS)VS.show({defeat:true,title:o.title,goal:r.goal,kills:r.kills||0,turns:r.turns,members:VS.members(g,null,0,{fought:(r.party||[]).map(x=>x.key)}),stat:r.stat}).then(()=>{cleanup();d.fighting=false;doSave();resolve('out')});else{cleanup();d.fighting=false;doSave();resolve('out')}};
- {const cut=battleCut();battleReady(fr).then(()=>cut.open())}addEventListener('message',done);root.VictoryScreen?.fightUI?.(true);document.body.appendChild(fr)})}
+ {const cut=battleCut({foes:o.title||''});battleReady(fr).then(()=>cut.open())}addEventListener('message',done);root.VictoryScreen?.fightUI?.(true);document.body.appendChild(fr)})}
 
 /* ---------- raid battle (v94: the flat card battle drawn on the village square, in a frame over the game) ---------- */
 function startRaid(d){if(d.fighting)return;if(onWorld()){toast('กลับหมู่บ้านก่อน');return}
@@ -572,8 +575,13 @@ function menuLock(k){const st=story();if(!st||st.mode!=='active')return '';const
  if(key==='go')return lock();
  return ''}
 /* v98.1106 · a place / the world map the story keeps closed: the SIBLING cuts in with the reason (a talk line) instead of a system window */
+/* v98.1335 · the market's shopping counters stay shut during the prologue until a step actually needs them (creator 2 Dec: "ยังไม่ถึงคิว"): materials · card shop */
+const BUY_STEPS=['lanterns','craft','sibSword','potions','prep'];
+function actionLock(id){const st=story();if(!st||st.mode!=='active'||!['buy','cards'].includes(id))return '';const step=STEPS[st.i];if(!step)return '';
+ if(id==='buy'&&BUY_STEPS.includes(step.id))return '';
+ return 'ยังไม่ถึงเวลาซื้อของ — ตอนนี้ให้ทำ "'+step.title+'" ก่อน'}
 function sibBlock(why){const t='เดี๋ยวก่อนนะ! '+String(why||'').replace(/[<>&]/g,'');try{if(root.GuidedTour?.interject){root.GuidedTour.interject(t);return true}}catch(e){}return false}
-root.Story={phase,itemUsed,menuLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>(V()?.story?.lessons||[]).map(id=>({id,title:LESSON[id]?.[0],lines:LESSON[id]?.[1]})),lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
+root.Story={phase,itemUsed,menuLock,actionLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>(V()?.story?.lessons||[]).map(id=>({id,title:LESSON[id]?.[0],lines:LESSON[id]?.[1]})),lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
  reset(){if(!V())return;delete V().story;init();V().story.mode='active';doSave();draw(true)},
  goto(id){const st=story()||(init(),story());const i=byId(id);if(i<0)return false;st.mode='active';st.i=i;delete st.data[id];doSave();draw(true);return true},
  skip(){const st=story();if(st){st.mode='done';doSave();draw(true)}},

@@ -841,7 +841,7 @@
     const r = await atDialogue({ town: id, service: MQ_SVC[step.id] || '' }, () => MQ.play(g, step, {
       S, run, toast, collar: () => run('st:collar'), collarTalk: () => collarScene(), finale: () => finaleScene(),
       scene: (title, pages) => pages?.length ? pageSeq(title, pages) : null,
-      battle: (foe, dang, o = {}) => battle(foe, Math.max(.3, Math.min(1, dang)), { n: o.n, obj: o.obj ?? '', ambush: false, biome: here?.biome })
+      battle: (foe, dang, o = {}) => battle(foe, Math.max(.3, Math.min(1, dang)), { n: o.n, obj: o.obj ?? '', ambush: false, biome: here?.biome, scene: o.scene })   /* v98.1335 · §48.13 fixed quest fields (js/set-pieces.js ruinHut · wallFront) */
     }));
     storyWatch();
     if (r === 'done') { log('◆ ' + step.title); toast('◆ เควสหลัก: ' + step.title + ' สำเร็จ'); storyEv('story:quest', { event: step.title, destName: townName(id) }) }
@@ -925,7 +925,11 @@
         if (r.panel === 'finale') { await finaleScene() }
         if (r.panel === 'dragon') { await dragonScene() }
         if (r.panel === 'bounty' && window.Bounties) { await Bounties.panel(S, id, () => { save(); hudSync() }); Bounties.place(S, world, G); fogDirty = true; save(); hudSync() }
-        storyWatch(); for (const m of r.lines) log(m); save(); hudSync(); if (r.lines.length) await atDialogue({ town: id, service: v.slice(4) }, () => modal('<h2>' + esc(poi.name) + '</h2>' + r.lines.map(m => '<p>' + esc(m) + '</p>').join('')));
+        storyWatch(); for (const m of r.lines) log(m); save(); hudSync();
+        /* v98.1335 · TODO §48.13 "ปุ่มบริการเมืองเล่าเป็นฉาก": the result is told in the prologue's cutscene player (this place's backdrop · speakers from the quotes), ✦ notes as toasts — the old text box only when the player is not available */
+        if (r.lines.length) { const told = r.lines.filter(m => !/^✦/.test(String(m))), notes = r.lines.filter(m => /^✦/.test(String(m))), pg = told.flatMap(m => window.MainQuests?.pages ? window.MainQuests.pages(m, null) : [{ who: null, text: m }]).filter(x => x && x.text);
+          if (pg.length && topCutscene()) { await atDialogue({ town: id, service: v.slice(4) }, () => pageSeq('', pg)); for (const n of notes) toast(n) }
+          else await atDialogue({ town: id, service: v.slice(4) }, () => modal('<h2>' + esc(poi.name) + '</h2>' + r.lines.map(m => '<p>' + esc(m) + '</p>').join(''))) }
         if (r.goto) { const tw = world.towns.find(x => x.id === r.goto); if (tw) { S.pos = { c: tw.c, r: tw.r }; S.known[K(tw.c, tw.r)] = 1; fogDirty = true; reveal(); save(); hudSync(); { const p = center(tw.c, tw.r); token.x = p.x; token.y = p.y; follow() } await townVisit(tile(tw.c, tw.r).poi); return } }
       }
       else if (v === 'event') { const here = tile(S.pos.c, S.pos.r), lines = await TownEvents.act(S, id, { job: window.Progression?.jobsOf(window.WorldState.game()).job, passTime, battle: () => battle(pickFoe(here), Math.max(.2, G.danger(world, here)), {}) }); for (const m of lines) log(m); if (lines.length) await modal('<h2>' + TownEvents.EVENTS[TownEvents.today(id)?.id]?.icon + ' ' + esc(poi.name) + '</h2>' + lines.map(m => '<p>' + esc(m) + '</p>').join('')) }
@@ -1243,7 +1247,20 @@
     const left = world.dests.filter(d => !S.done[d.id]).length;
     await modal(`<h2>🏠 หมู่บ้านเฟิร์นเวล</h2><p>ชาวบ้านออกมารับ HP ฟื้นเต็ม · เสบียงเหลือ ${S.food} ห่อ${S.food < 4 ? ' (ซื้อเพิ่มได้ที่ตลาด)' : ''}</p><p>${left ? 'ยังมีข่าวลือรออยู่อีก ' + left + ' แห่งที่กระดานภารกิจ' : 'ทุกข่าวลือถูกพิสูจน์แล้ว — ลองสร้าง “โลกใหม่” ได้'}</p>`);
     if (S.dest && S.done[S.dest]) S.dest = null; hudSync();
-    await crossroadsAt('fernvale');   /* v98.510 · R4 เฟิร์นเวลยามสงคราม (js/crossroads.js towns:['fernvale']) */
+    /* v98.1346 · TODO §48.13: a Fernvale crossroad whose person lives in the village (not in the team) does not pop up here — ◆ over them in the village (js/story-quests.js crHome) */
+    { const g = WS.game(), C = window.Crossroads; if (g?.village) delete g.village.crHome;
+      const e = (() => { try { if (!C || !g) return null; for (const m of C.expire(g, S)) { log(m); toast(m) } return C.pick(g, S, 'fernvale') } catch (x) { return null } })();
+      if (e && crHomeOk(e)) { const name = window.VillageLife.P[e.who].name; g.village.crHome = { id: e.id, who: e.who, name }; WS.commit(); save(); log('◆ ' + name + ' อยากคุยกับคุณ — ' + e.title); toast('◆ ' + name + ' อยากคุยกับคุณ · หาเขาในหมู่บ้าน'); return }
+      await crossroadsAt('fernvale') }   /* v98.510 · R4 เฟิร์นเวลยามสงคราม (js/crossroads.js towns:['fernvale']) */
+  }
+  /* the person waits in the village only when they are a villager who is not travelling with the team */
+  function crHomeOk(e) { const k = e?.who; return !!(k && window.VillageLife?.P?.[k] && ![...(S.party || []), ...(S.bench || [])].some(p => p.key === k)) }
+  /* the villager was talked to (s.village.crRun): play that crossroad here, then straight back to the village */
+  async function crHomeRun() {
+    const g = WS.game(), v = g?.village, id = v?.crRun; if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
+    const e = (() => { try { return window.Crossroads?.pick(g, S, 'fernvale') } catch (x) { return null } })();
+    if (e && e.id === id) await crossroadsAt('fernvale');
+    save(); syncClock(); location.href = 'village-town.html';
   }
 
   /* ---------- battles (the flat card battle in an iframe) ---------- */
@@ -1426,5 +1443,6 @@
   try { if (sessionStorage.getItem('projectA.wmResume') === '1') { sessionStorage.removeItem('projectA.wmResume'); const rec = JSON.parse(localStorage.getItem('projectA.wmFight') || 'null'), sn = JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null');
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
-  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, step: h => clickHex(h), questBoard, chooseDest, busy: () => busy, center };
+  setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1346 · §48.13 Fernvale crossroad asked for from the village */
+  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), questBoard, chooseDest, busy: () => busy, center };
 })();

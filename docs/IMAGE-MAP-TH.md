@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6604 ไฟล์ (525.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6615 ไฟล์ (529.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -33,7 +33,7 @@
 | 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 84.0 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🕘 ประวัติเวอร์ชัน (เก็บไว้ย้อน) | 213 | 18.6 MB | `assets/_versions` 213 | 0 | 43 |
-| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 8 | 3.5 MB | `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 · `art-production/hud-frames-4x4.webp` 1 · `art-production/hud-sheet-8x4.webp` 1 | 0 | 0 |
+| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 19 | 6.5 MB | `docs/asset-fit` 11 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 · `art-production/hud-frames-4x4.webp` 1 | 0 | 0 |
 
 ## หมวดย่อยในแต่ละหมวด
 
@@ -132,6 +132,7 @@
 - ประวัติของ slot — 213
 
 ### 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง
+- asset-fit (ภาพที่ปรับฐานแล้ว รอใช้แทนของเดิม) — 11
 - art-production (แผ่นสไปรต์ต้นฉบับ) — 6
 - dev — 2
 

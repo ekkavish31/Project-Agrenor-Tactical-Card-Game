@@ -186,7 +186,7 @@ function buildTitle(){const el=document.createElement('div');el.id='titleScreen'
   <button data-act="new"><span>New Game</span><small>เริ่มเกมใหม่</small></button>
   <button data-act="continue" ${hasSave?'':'disabled hidden'}><span>Continue</span><small>${hasSave?saveSummary():'ยังไม่มีเซฟ'}</small></button>
   ${(()=>{if(root.RunSlots)return root.RunSlots.anyRun()?`<button data-act="load"><span>Load</span><small>เลือก Run · เซฟอัตโนมัติ / เซฟมือ</small></button>`:'';const n=[1,2,3].filter(i=>{try{return !!localStorage.getItem('projectA.slot.'+i)}catch(e){return false}}).length;return n?`<button data-act="load"><span>Load</span><small>โหลดจากช่องเซฟ (${n} ช่อง)</small></button>`:''})()}
-  ${(()=>{try{return DEV&&root.RunSlots?.tm?.list().length?`<button data-act="tm"><span>⏪ ย้อนโปรเกรส</span><small>เช็กพอยต์เควส (dev) · ${root.RunSlots.tm.list().length} จุด</small></button>`:''}catch(e){return ''}})()}
+  ${(()=>{try{return DEV&&root.RunSlots?.tm?.groups().length?`<button data-act="tm"><span>⏪ ย้อนโปรเกรส</span><small>เช็กพอยต์เควส (dev) · แยกตาม Run · ${root.RunSlots.tm.groups().reduce((a,g)=>a+g.items.length,0)} จุด</small></button>`:''}catch(e){return ''}})()}
   <button data-act="options"><span>Options</span><small>ตั้งค่าเกม</small></button>
   <button data-act="extra"><span>Extra</span><small>วิธีเล่น · คลังภาพ · เครดิต</small></button>
   <div class="ts-tools" ${DEV?'':'hidden'}><a href="editor.html" target="_blank" rel="noopener" title="แก้ภาพ/แอนิเมชัน การ์ด แผนที่ สนามต่อสู้ (เปิดแท็บใหม่)"><img src="assets/icons/menu/v2-editor.webp" alt="" draggable="false">Editor</a></div>
@@ -341,7 +341,9 @@ async function enter(isNew){if(busyTitle)return;busyTitle=true;try{localStorage.
 function boot(){hookScenes();setInterval(()=>Gallery.track(),2000);
  if(skip){startPrefetch();return}
  buildTitle();loadImage('assets/scenes/area-forest.webp');for(const p of PROLOGUE)if(p.bg&&(!p.art||!root.SceneArt))loadImage(p.bg);
- if(newGame)prepareStory()}
+ if(newGame)prepareStory();
+ /* v98.1332 · Load / ⏪ rewind: the chosen save is already copied in (js/run-slots.js) → go straight into the game, no second click on Continue */
+ try{if(sessionStorage.getItem('projectA.autoEnter')==='1'){sessionStorage.removeItem('projectA.autoEnter');if(hasSave&&!newGame)setTimeout(()=>enter(false),60)}}catch{}}
 // the title is built once every game script ran (DOMContentLoaded — not window load, which waits for the town frame) (settings, adventure, battle hooks exist by then)
 if(document.readyState!=='loading')boot();else document.addEventListener('DOMContentLoaded',boot);
 T.run=run;T.load=load;T.prefetch=prefetch;T.sets={village:villageSet,battle:battleCore,battleExtra,enemies:enemySet,area:areaKinds};

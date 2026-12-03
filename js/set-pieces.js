@@ -233,7 +233,39 @@
       win: [{ who: 'hero', emo: 'happy', text: 'ครบแล้ว! เอาแพะกลับไปคืนปิ๊บ… ส่วนตัวที่สามนั่น ไม่รู้จะเล่าให้ใครฟังดี' }, { who: 'sib', emo: 'happy', text: 'เล่าให้ปิ๊บฟังสิ เดี๋ยวพรุ่งนี้มันจะกลายเป็นแพะสามหัวพ่นไฟ' }]
     }
   };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet };
+  /* ===================================================================================================
+     v98.1335 · TODO §48.13 "ฉากศึกตายตัวของเควส" — the two fights inside main-quest steps (js/main-quests.js) get a fixed field instead of a random one.
+     No new story: who and what are the step's own (wild animals around the old hut at Thornwatch's forest edge · blighted wolves at the foot of Mirnul's wall).
+     No talk lines — only tactical hints (UI text).
+     กระท่อมเก่าชายป่า (ขั้น "ร่องรอยสำนักชายป่า"): ซากเสากระท่อมกลางลาน · เศษหินในกระท่อมเป็นที่กำบัง · ฝูงสัตว์ป่าออกจากชายป่าสองทาง
+     คำตอบ: เข้าไปยืนในซากกระท่อม ให้เสาบังด้านข้าง · อย่าแยกกันไกล หมาป่าเร็ว
+     =================================================================================================== */
+  const RH = 8;
+  const ruinHut = {
+    id: 'ruinHut', name: 'กระท่อมเก่าชายป่า', R: RH, biome: 'forest', obj: { type: 'rout' },
+    map: makeGrid(RH, [['.', -8, -8, 8, 8],
+      ['#', -8, -8, -5, -7], ['#', 5, -8, 8, -7], ['#', -8, -6, -7, -3], ['#', 7, -6, 8, -3], ['#', -8, 3, -7, 8], ['#', 7, 3, 8, 8],   // ชายป่า (ก้อนหิน/ตอไม้)
+      ['p', -2, -2, -2, -2], ['p', 2, -2, 2, -2], ['p', -2, 2, -2, 2], ['p', 2, 2, 2, 2], ['p', 0, -2, 0, -2],                       // เสากระท่อมที่เหลือ
+      ['+', -1, -1, -1, -1], ['+', 1, 0, 1, 0], ['+', 0, 1, 0, 1], ['+', -4, 4, -4, 4], ['+', 4, -4, 4, -4],                          // เศษหิน
+      ['~', -6, 5, -4, 6], ['~', 4, 5, 6, 6], ['1', -3, -6, 3, -5]]),                                                               // โคลน · เนินหลังกระท่อม
+    hero: { u: 0, v: 6 }, allies: [{ u: -1, v: 6 }, { u: 1, v: 6 }, { u: 0, v: 7 }],
+    enemies: [{ id: 'w1', kind: 'wolf', u: -4, v: -6, hp: 1.85, ct: 18 }, { id: 'w2', kind: 'wolf', u: 4, v: -6, hp: 1.85, ct: 20 }, { id: 'w3', kind: 'wolf', u: 0, v: -7, hp: 1.85, ct: 22 }],   /* hp ×1.85 = the random quest fight's (1.4 + danger .55 × .8) — a scene field gets mult 1 in world-map battle() */
+    hints: ['สัตว์ป่ารอบกระท่อมเก่า — ล้มให้หมด', 'ซากเสาและเศษหินในกระท่อมใช้กันการโจมตีจากด้านข้างได้ · ยืนบนเนินหลังกระท่อมตีลงได้แรงขึ้น', 'หมาป่าวิ่งเร็ว — อย่าแยกทีมไกลกัน ให้มันเข้ามาหาทีละตัว']
+  };
+  /* เชิงกำแพงด่าน (ขั้น "บนกำแพงด่าน"): แนวเครื่องกีดขวางหน้ากำแพงมีช่องประตูช่องเดียว · หุบเขาด้านเหนือเป็นโคลน · สัตว์ทมิฬวิ่งลงมาจากหุบ
+     คำตอบ: ยืนอุดช่องประตูให้มันเข้ามาทีละตัว · ใช้ที่กำบังหลังแนว */
+  const RW = 9;
+  const wallFront = {
+    id: 'wallFront', name: 'เชิงกำแพงด่าน', R: RW, biome: 'hills', obj: { type: 'rout' },
+    map: makeGrid(RW, [['.', -9, -9, 9, 9],
+      ['f', -9, 2, -2, 2], ['f', 2, 2, 9, 2], ['+', -3, 4, -3, 4], ['+', 3, 4, 3, 4], ['+', 0, 6, 0, 6],                         // แนวเครื่องกีดขวาง · ช่องประตู u −1..1
+      ['1', -9, 5, -5, 9], ['1', 5, 5, 9, 9],                                                                                       // เชิงเทินสองข้าง (ที่สูง)
+      ['~', -6, -4, -2, -2], ['~', 2, -6, 6, -4], ['#', -9, -9, -7, -6], ['#', 7, -9, 9, -6], ['#', -1, -9, 1, -8], ['+', -5, -1, -5, -1], ['+', 5, 0, 5, 0]]),   // หุบเขา: โคลน · หิน
+    hero: { u: 0, v: 5 }, allies: [{ u: -1, v: 5 }, { u: 1, v: 5 }, { u: 0, v: 6 }],
+    enemies: [{ id: 'b1', kind: 'blightWolf', u: -4, v: -7, hp: 1.95, ct: 16 }, { id: 'b2', kind: 'blightWolf', u: 4, v: -7, hp: 1.95, ct: 18 }, { id: 'b3', kind: 'blightWolf', u: 0, v: -6, hp: 1.95, ct: 20 }],   /* ×1.95 = 1.4 + danger .7 × .8 */
+    hints: ['สัตว์ทมิฬวิ่งลงมาจากหุบเขา — ล้มให้หมด', 'แนวเครื่องกีดขวางมีช่องประตูช่องเดียว — ยืนอุดช่องให้มันเข้ามาทีละตัว · ที่กำบังหลังแนวช่วยกันดาเมจ', 'เชิงเทินสองข้างเป็นที่สูง ยิงหรือตีลงได้แรงขึ้น']
+  };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, ruinHut, wallFront };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
