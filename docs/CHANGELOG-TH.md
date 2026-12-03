@@ -10031,6 +10031,10 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ◆ นำทางสีทอง (เรื่องหลัก) และ ◆ สีฟ้า (งานสมาคม · เพิ่มใน v98.1392 ด้วย canvas 2D ซึ่งขัดกฎใหม่) ย้ายเป็น WebGL: `js/marker-gl.js` วาดครั้งเดียวต่อสี (2× supersample) แล้วเก็บเป็นภาพ · ทุกเฟรมแค่ `drawImage` ไม่มีงาน GL ต่อเฟรม · หน้าตา: เพชรสองหน้า (ซ้ายบนสว่าง ขวาล่างเข้ม) ขอบเข้ม + แสงเรือง · WebGL ใช้ไม่ได้ → วาด 2D เดิม
 - ตรวจ: `tools/e2e-guild-contract.cjs` 13 ผ่าน + ดูภาพ ◆ บนแผนที่จริง
 
+## v98.1400 — ภาพหน้าตัวละคร (code-portraits) วาดด้วย WebGL
+- **ใหม่:** `js/code-portrait-gl.js` (`CodePortraitGL.render(spec,id)`) — fragment shader SDF วาดครึ่งตัว 128×128 ครบ 10 ตัวละคร (ไหล่ คอ หัว ผม/ฮู้ด/หมวกเหล็ก หน้า และของประจำตัว: หนวด/แผล/เครื่องหมายอาทิตย์/กากบาท/หน้ากาก/เหรียญ/ไฟ ฯลฯ + vignette) อ่านเป็น PNG data URL ครั้งเดียว `CodePortraits.get` เก็บ cache เหมือนเดิม → ไม่มีงานวาดต่อเฟรม
+- **fallback:** WebGL ใช้ไม่ได้ (หรือเทสต์ใน node) → ใช้โค้ด 2D เดิมใน `code-portraits.js`
+- **ตรวจ:** เทียบ 10 ตัวละคร GL vs 2D เคียงกันด้วย chromium swiftshader — เหมือนกันเกือบทุกจุด (ฮู้ดบางลงเล็กน้อย) ไม่มี error · เพิ่ม `<script>` ใน story-map.html / world-map.html
 # v98.1400 — 3 ธ.ค. 2026 (ไอคอนจุดพบ ย้ายเลขจาก v98.1398)
 
 - **ไอคอนจุดพบบนแมพโลก:** `js/world-map.js` โหลดภาพ `assets/ui/wm-icons/<type>.webp` ถ้ามี ไม่มี = ใช้อีโมจิเดิม (ไม่เกิด 404) · ภาพ 9 ไฟล์ยังต้องเจนนอกระบบ → `docs/USER-TODO.md` ข้อ ⑤
@@ -10040,6 +10044,13 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 - **§42 E1 (ผู้ใช้เลือก ข):** สนามรบแสดงชื่อเหนือหัวด้วย `NamePlate` เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู (`js/town-battle.js` · `battle-field.html` โหลด `name-plate.js` เพิ่ม) · ถ่ายภาพ desktop แล้ว · e2e สนามรบจอแคบ 25 ผ่าน · ยังไม่ได้ลองบนมือถือจริง
 
-# v98.1401 — 3 ธ.ค. 2026
+## v98.1400 (ต่อ) — ถอน WebGL ของ code-portraits
+- ผู้ใช้ชี้ว่าตัวละครเหล่านี้มีภาพวาดจริงอยู่แล้ว (`assets/portraits/story/*`) → ถอน `js/code-portrait-gl.js` และ hook/`<script>` ใน `code-portraits.js` / `story-map.html` / `world-map.html` · `CodePortraits` กลับเป็นโค้ด 2D สำรองของตัวที่ยังไม่มีภาพ (clerk, ingrid) · TODO ระบุว่าไม่ต้องย้าย
+
+## v98.1401 — ตรวจรายการ WebGL-only: code-monsters / code-card-art ไม่ต้องย้าย
+- `js/code-monsters.js`: ทั้ง 10 หน่วย (แพะ ฟักทอง บอสฟักทอง ศัตรูพืช murk hunger hungerRoot alarmHorn byrexael soulCore) มีภาพจริงใน `assets/enemies/*` และไม่มี `MON` ตัวไหนติด `code:` → ไม่ย้าย · แก้คอมเมนต์เก่าใน `js/town-battle.js` ให้ตรงความจริง
+- `js/code-card-art.js`: วัดในเกม `CodeCardArt.made` = 0 (การ์ดทุกใบมีภาพจริง) → ไม่ย้าย
+- TODO: ทั้งสองไฟล์ติดป้าย "ไม่ย้าย" · ไม่ลบโค้ด เก็บเป็นตัวสำรอง
+# v98.1402 — 3 ธ.ค. 2026
 
 - **เคอร์เซอร์กริดบนพื้นลาด:** ช่องสีฟ้าเอียงตามผิวอยู่แล้ว แต่เครื่องหมายสี่มุมสีขาวถูกวางแบนเป็นข้าวหลามตัดตรง → เพิ่ม `FieldCellQuad` (`js/field-host.js`) + `GroundArtCode.cornersQuad` (`js/ground-art-code.js`) วางมุมทั้ง 4 ตามมุมจริงของช่องลาด · `js/town-battle.js` ใช้เมื่อช่องนั้นลาด (ช่องเรียบใช้ของเดิม · โหมดภาพ `?gart=pic` ยังเป็นมุมแบนเดิม) · ถ่ายภาพตรวจ 1 ช่องลาดแล้ว ยังไม่ได้ดูบนบันไดช่องอื่น/มือถือ
