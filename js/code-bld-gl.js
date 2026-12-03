@@ -1,4 +1,4 @@
-/* v98.1393 · CodeBldGL — the code-drawn stand-in buildings (`code:bld:…` house of a generated town · `code:crate`) drawn with WebGL
+/* v98.1394 · CodeBldGL — the code-drawn stand-in buildings (`code:bld:…` house of a generated town · `code:crate`) drawn with WebGL
    (rule of the creator, 3 Dec 2026: anything that is not a picture is drawn with WebGL only — TODO "WebGL-only").
    How: each distinct building / crate is rendered ONCE into an offscreen GL canvas (2× supersampled) and the finished bitmap is cached; every frame is just a drawImage() of the cached bitmap
    (so the cost per frame is the same as a picture sprite · no GL work per frame · no GL canvas sitting in the game's frame).
