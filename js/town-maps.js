@@ -29,24 +29,26 @@
   const ROOF = ['#a75939', '#ac5735', '#944937', '#4d7b78', '#aa6039', '#b65d45'];
   /* a builder plan (sub-map format: stations / roads / exit, cells) → { base, exits, EXIT_ON, layout, spawn } of the village format */
   function fromSub(map, tid) {
-    const st = map.stations || [], base = [], places = {};
+    const st = map.stations || [], base = [], places = {}, acts = {};   /* acts: place id → the station's anchors ('at:inn' …) — the world map's options are tied to them (TODO 48.15 TB1f step 3) */
     const sq = { id: 'square', name: 'ลานกลางเมือง', ...pct({ x: proj(0, 0).x, y: proj(0, 0).y + 3.4 * 14 }) };
     base.push(['square', sq.name, sq.x, sq.y, 1.7, 1.7, 35, '#82b6b5']); places.square = { x: sq.x, y: sq.y, facing: 'SW' };
     st.forEach((s, i) => {
       const u = s.u * K, v = s.v * K, w = Math.max(1.2, s.w * K / 2), d = Math.max(1.2, s.d * K / 2), c = proj(u, v), p = pct({ x: c.x, y: c.y + (w + d) * 14 });   /* village w / d are HALF extents */
       const house = /^house/.test(s.id), facing = FACE[s.face] || 'SW';
       base.push([house ? 'npc-' + s.id : s.id, s.name, p.x, p.y, w / 2, d / 2, Math.round(hOf(s) * .6), ROOF[i % ROOF.length]]);
-      places[house ? 'npc-' + s.id : s.id] = { x: p.x, y: p.y, facing };
+      places[house ? 'npc-' + s.id : s.id] = { x: p.x, y: p.y, facing }; acts[house ? 'npc-' + s.id : s.id] = [].concat(s.actions || []);
     });
     const roads = [], kinds = [];
     for (const r of map.roads || []) { if (!r.pts || r.pts.length < 2) continue; roads.push(r.pts.map(([u, v]) => { const p = proj(u * K, v * K); return { x: Math.round(p.x), y: Math.round(p.y), w: r.kind === 'main' ? .745 : .5 } })); kinds.push(r.kind === 'main' ? 'main' : 'lane') }
     const ex = map.exit || { u: 0, v: 13.4 }, ep = pct(proj(ex.u * K, ex.v * K), 2, 98), sp = proj(ex.u * K, ex.v * K - 3);
     const exits = [['ทางเข้าออกหมู่บ้าน', 51, 5], ['ประตูหมู่บ้าน', 92, 10], ['ทางเข้าออกหมู่บ้าน', 94, 52], ['ทางเข้าออกหมู่บ้าน', 92, 87], ['ประตูหมู่บ้าน', ep.x, ep.y], ['ทางเข้าออกหมู่บ้าน', 6, 17]];
-    return { id: tid, name: (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
+    return { acts, id: tid, name: (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
   }
   const cache = {};
   function get(tid) {
     tid = tid || id; if (!tid) return null; if (cache[tid]) return cache[tid];
+    /* v98.1375 · step 3: the 4 HAND-MADE towns (deepcairn · northgate · lakenhold · thornwatch) keep their hand-made plan (or the creator's edited copy) and are converted the same way */
+    const TW = root.TownWalkMaps; if (TW?.TOWNS?.includes(tid)) { const m = TW.mapOf(tid); return m ? (cache[tid] = fromSub(m, tid)) : null }
     const TB = root.TownBuilder, SET = root.Settlements; if (!TB || !SET) return null;
     const spec = TB.specFor(tid, {}); if (!spec) return null; spec.village = true; const b = TB.build(spec); if (!b) return null;
     return (cache[tid] = fromSub(b.map, tid));
