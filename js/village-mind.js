@@ -113,6 +113,27 @@
     const gateOk = txt => { const s = String(txt || ''); for (const gt of LN.GATES || []) if (gt.re.test(s) && !know(gt.need)) return false; return true };
     const sayable = list => (list || []).filter(gateOk);
 
+    /* ---------- v98.1367 · N5 · level-A beats (LN.BEATS) ---------- */
+    /* draft beats (status 'proposal') play only when the switch is on: opt.draftBeats · ?beats=1 on any page of the game · localStorage agrenor-draft-beats=1 — the creator tries them before approving */
+    function draftOn() {
+      if (opt.draftBeats != null) return !!opt.draftBeats;
+      try { for (const w of [root, root.parent, root.top].filter(Boolean)) { try { if (/[?&]beats=1\b/.test(w.location?.search || '') || w.localStorage?.getItem('agrenor-draft-beats') === '1') return true } catch (e) { } } } catch (e) { }
+      return false;
+    }
+    function beatOk(id, b) {
+      const w = b.when || {}, n = npc(id), m = load();
+      if (w.aff != null && n.aff < w.aff) return false; if (w.talks != null && (n.talks || 0) < w.talks) return false;
+      for (const [k, c] of Object.entries(w.count || {})) if ((m.counts[k] || 0) < c) return false;
+      for (const [k, c] of Object.entries(w.did || {})) if (did(id, k) < c) return false;
+      for (const [k, c] of Object.entries(w.hero || {})) if ((n.with.hero?.k[k] || 0) < c) return false;
+      if (w.want && !wantState(id)?.done) return false;
+      if (w.war != null && !know({ war: w.war })) return false; if (w.stage && !know({ stage: w.stage })) return false;
+      if (w.after && !n.flags.beats?.[w.after]) return false;
+      return true;
+    }
+    /* the first beat of this person that is due and speakable (approved, or draft switch on), or null */
+    const dueBeat = id => { const n = npc(id), draft = draftOn(); return (LN.BEATS?.[id] || []).find(b => !n.flags.beats?.[b.id] && (b.status === 'approved' || draft) && beatOk(id, b) && gateOk(b.say)) || null };
+
     /* ---------- text ---------- */
     function fillSlots(txt, e = {}, self) {
       const P = people(), nm = id => P[id]?.name || id;
@@ -136,7 +157,9 @@
       n.recent = [...n.recent.filter(x => x !== core), core].slice(-NPC_RECENT);
       m.recent = [...m.recent.filter(x => x !== core), core].slice(-GLOBAL_RECENT);
     }
-    const voiceOf = id => LN.V[people()[id]?.voice] || LN.V.warm;
+    /* v98.1367 · N6 · town people (js/settlements.js LOCAL_ID) are not in VillageLife.P: their descriptor is handed in by the caller and kept here, their L0 (voice) comes from LN.LOCAL_L0 */
+    const localPeople = {};
+    const voiceOf = id => LN.V[(localPeople[id] || people()[id])?.voice] || LN.V.warm;
     function compose(id, core, e, { open = .5, close = .35 } = {}) {
       const v = voiceOf(id), n = npc(id);
       const o = rng() < open ? fresh(id, v.open) : '', c = rng() < close ? fresh(id, v.close.filter(Boolean)) : '';
@@ -228,6 +251,19 @@
     }
     const guarded = (id, f) => { const t = f(); return gateOk(t) ? t : compose(id, 'เรื่องนั้นข้าไม่ค่อยรู้หรอก ลองถามเรื่องอื่นดูนะ', {}, { open: 0, close: 0 }) };   /* v98.1363 · N3 */
 
+    /* v98.1367 · N6 · talking to a town person: their own (stage-aware) lines — never repeated while others are fresh, filtered by the knowledge gate, in their voice — plus
+       news they WITNESSED (never gossip from far away) and the same L3/L4 memory as the villagers (affinity grows, 'hero' bond counts the talks). d = { name, role, lines } from StoryCast.locals */
+    function talkLocal(id, d = {}, ctx = {}) {
+      const L0 = LN.LOCAL_L0?.[id] || {}; localPeople[id] = { id, name: d.name, role: d.role, voice: L0.voice || 'warm', gossip: L0.gossip ?? 1, local: true };
+      const n = npc(id), m = load(), now = clock(); n.talks = (n.talks || 0) + 1; if ((n.lastTalk || -99) < now - 3) { affect(id, 1); n.lastTalk = now } bond(id, 'hero', 'talk');
+      let out = null;
+      const news = m.events.filter(e => e.seen?.includes(id) && !n.said[e.id]).sort((a, b) => (LN.EVENTS[b.type].sal - LN.EVENTS[a.type].sal) || (b.t - a.t));
+      for (const e of news.slice(0, 2)) { n.said[e.id] = 1; const core = fresh(id, reactLines(id, e).list); if (core) { out = { kind: 'news', event: e.type, text: compose(id, core, e) }; break } }
+      if (!out) { const own = (d.lines || []).filter(Boolean), pool = [...own]; if (n.aff >= 3) pool.push(...voiceOf(id).friend); out = { kind: 'small', text: compose(id, fresh(id, pool) || '…', {}, { open: .15, close: .1 }) } }
+      if (!gateOk(out.text)) out = { kind: 'small', text: '…' };
+      save(); return out;
+    }
+
     /* ---------- relationships ---------- */
     const pairKey = (a, b) => [a, b].sort().join('|');
     const rel = (a, b) => load().rel[pairKey(a, b)] || 0;
@@ -245,6 +281,8 @@
       /* 2 · the favour you did for them */
       const ws = wantState(id);
       if (!out && ws?.met) { const reward = finishWant(id, S); out = { kind: 'want-done', reward, text: compose(id, ws.def.thanks, {}, { open: .6, close: 0 }) } }
+      /* 2b · v98.1367 N5: a hand-written beat of theirs whose moment has come (once ever) */
+      if (!out) { const b = dueBeat(id); if (b) { (n.flags.beats ||= {})[b.id] = now; out = { kind: 'beat', beat: b.id, text: compose(id, b.say, {}, { open: .25, close: 0 }) } } }
       /* 3 · news they heard and have not told you yet (most important first) */
       if (!out) {
         const news = known(id, now).filter(e => !n.said[e.id] && !(e.who === id && /^(job|recruit|want)/.test(e.type)))
@@ -327,7 +365,7 @@
       return { id: key, lines: tpl.map(([w, t]) => { const self = w === 'a' ? a : b; return [self, fillSlots(t.replace(/\{a\}/g, P[a].name).replace(/\{b\}/g, P[b].name).replace(/\{arole\}/g, P[a].role).replace(/\{brole\}/g, P[b].role).replace(/\{aline\}/g, al).replace(/\{bline\}/g, bl), {}, self)] }) };
     }
 
-    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, gateOk, know, fillSlots, get state() { return load() } };
+    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, talkLocal, dueBeat, beatOk, draftOn, gateOk, know, fillSlots, get state() { return load() } };
   }
 
   root.VillageMind = { create };

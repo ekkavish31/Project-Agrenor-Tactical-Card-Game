@@ -47,6 +47,22 @@
       text: 'หมู่บ้านไร่องุ่นบนดินแดงทางใต้ มีบ่อน้ำร้อนข้างศาลเจ้าเก่า ไอน้ำลอยขึ้นทุกเช้า' }
   };
   /* v97.72 · people you meet in the new places: [name, role, lines] (lines may use {name} for the hero) */
+  /* v98.1367 · N6 — PERMANENT IDs for the town people (TODO §41): ASCII, never reused, so their memory (agrenor-mind-v1 L3/L4) survives a rename of the Thai name. Key = town → Thai name as written in LOCALS.
+     A new local needs a row here (tools/test-local-people.cjs fails otherwise). People who come from the story cast (js/story-cast.js CAST) already have their own ids. */
+  const LOCAL_ID = {
+    lakenhold: { 'อาจารย์ซีลัส': 'lakenhold.silas', 'ท่านหญิงโอเดตต์': 'lakenhold.odette', 'จ่าฮาโรลด์': 'lakenhold.harold' },
+    willowshore: { 'ป้ากรีตา': 'willowshore.greta', 'ลุงเฟอร์กัส': 'willowshore.fergus' },
+    deepcairn: { 'โบดิล': 'deepcairn.bodil', 'เทลมา': 'deepcairn.telma' },
+    thornwatch: { 'เรนัลด์': 'thornwatch.renald', 'ไอวี': 'thornwatch.ivy' },
+    brookmere: { 'ผู้ใหญ่บ้านแอนนา': 'brookmere.anna', 'ลุงโอดริก': 'brookmere.odric' },
+    northgate: { 'ผู้กองโรว์แลนด์': 'northgate.rowland', 'โทบี': 'northgate.toby' },
+    haven: { 'นายวาเลน': 'haven.valen', 'เจ้าท่ามาร์ลา': 'haven.marla' },
+    nirasa: { 'นายเรือเซลด้า': 'nirasa.selda', 'ยายฮัลดา': 'nirasa.halda' },
+    nolasa: { 'นายกองเดเมียน': 'nolasa.damien', 'เด็กหญิงลีส': 'nolasa.lis' },
+    palasa: { 'ผู้แทนเอดริน': 'palasa.edrin', 'ป้าเมริล': 'palasa.meril' },
+    vinehollow: { 'นักบวชเบเนดิกต์': 'vinehollow.benedict', 'ซาบีน': 'vinehollow.sabine' }
+  };
+  const localId = (town, name) => LOCAL_ID[town]?.[name] || null, localIds = town => Object.values(LOCAL_ID[town] || {});
   const LOCALS = {
     lakenhold: [['อาจารย์ซีลัส', 'นักเวทแห่งหอคอย', ['มิรายังสอนเด็ก ๆ อยู่ที่เฟิร์นเวลหรือ? บอกนางด้วยว่าหอคอยยังเก็บห้องทดลองของนางไว้… ห้องที่ไหม้ไปครึ่งหนึ่งคืนเดียวกับที่ปีกห้องสมุดไฟลุกนั่นแหละ', 'เวทไม่ใช่ของเล่น แต่ก็ไม่ใช่ของต้องห้าม หอคอยรับคนที่อยากเรียนจริงเสมอ']],
       ['ท่านหญิงโอเดตต์', 'นักโบราณคดีของพิพิธภัณฑ์', ['ผลึกเรืองแสงพวกนั้น … ไม่มีใครรู้ว่ามันเรืองเพราะอะไร ถ้าเจออีกเอามาให้ข้าดูก่อนใคร', 'จารึกที่พบในป่าตะวันออกใช้ตัวอักษรที่ไม่มีใครอ่านออก แต่ลายเส้นบางเส้นซ้ำกันอย่างจงใจ']],
@@ -199,6 +215,6 @@
   /* v98.1291 · MAIN-STORY-CANON §M: the polities of Nor'Chorthal (role names — the official names are not set yet) */
   const REALMS = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐการค้าฟาลเฟรน', autonomous: 'เขตปกครองตนเองเท็กเซีย' };
   const realmOf = id => REALMS[SETTLEMENTS[id]?.realm] || '';
-  root.Settlements = { REALMS, realmOf, LOCALS, POLICIES, policy, petition, petitionPanel, COUNCIL_PAY, COUNCIL_REP, councillor, councilWhy, joinCouncil, councilSettle, SIZE, GOODS, SETTLEMENTS, BASE, price, info, card, TRADE, CARGO_MAX, WAGON, ESCORT, cargoMax, wagonUp, escorted, hireEscort, loseCargo, swing, news, buyPrice, sellPrice, load, trade, tradePanel };
+  root.Settlements = { LOCAL_ID, localId, localIds, REALMS, realmOf, LOCALS, POLICIES, policy, petition, petitionPanel, COUNCIL_PAY, COUNCIL_REP, councillor, councilWhy, joinCouncil, councilSettle, SIZE, GOODS, SETTLEMENTS, BASE, price, info, card, TRADE, CARGO_MAX, WAGON, ESCORT, cargoMax, wagonUp, escorted, hireEscort, loseCargo, swing, news, buyPrice, sellPrice, load, trade, tradePanel };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Settlements;
 })(typeof window !== 'undefined' ? window : globalThis);
