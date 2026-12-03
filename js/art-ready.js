@@ -26,6 +26,8 @@
   const store = () => { try { return JSON.parse(root.localStorage?.getItem(KEY) || '{}') || {} } catch (e) { return {} } };
   const meta = (key, item) => { const s = store()[key]; return s && s.role ? s : GUESS(item || { src: String(key).replace(/^(img|v:pic|v:repoasset):/, '') }) };
   function setMeta(key, m) { const s = store(); s[key] = { ...(s[key] || {}), ...m, by: 'creator' }; try { root.localStorage.setItem(KEY, JSON.stringify(s)); root.dispatchEvent?.(new Event('art-meta')) } catch (e) { } return s[key] }
+  /* the roof zone of a building picture (js/roof-tint.js): { poly:[[x,y]…] in picture pixels, w, h, hmax } — saved with the role so the guess never hides it */
+  function setRoof(key, roof, item) { const m = meta(key, item); return setMeta(key, { role: m.role, biome: m.biome, roof: roof && roof.poly && roof.poly.length >= 3 ? roof : undefined }) }
   const norm = a => root.ArtFrames?.norm ? root.ArtFrames.norm(a) : a;
   /* every picture we know: the catalogue + the pictures the walkable-town maps use (the buildings folder is not in the catalogue) */
   function pictures() {
@@ -41,6 +43,6 @@
   }
   const ready = (f = {}) => rows().filter(r => r.ready && (!f.role || r.meta.role === f.role) && (!f.biome || r.meta.biome === f.biome || r.meta.biome === 'any'));
   function counts() { const rs = rows(), by = {}; for (const r of rs) if (r.ready) by[r.meta.role] = (by[r.meta.role] || 0) + 1; return { all: rs.length, ready: rs.filter(r => r.ready).length, partial: rs.filter(r => !r.ready && TICKS.some(k => r.chk[k])).length, byRole: by } }
-  root.ArtReady = { KEY, TICKS, GUESS, meta, setMeta, pictures, rows, ready, counts };
+  root.ArtReady = { KEY, TICKS, GUESS, meta, setMeta, setRoof, pictures, rows, ready, counts };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.ArtReady;
 })(typeof window !== 'undefined' ? window : globalThis);
