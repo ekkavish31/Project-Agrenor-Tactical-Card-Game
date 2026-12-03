@@ -415,6 +415,8 @@
     const im = EXPLORE_ICONS[kind]; if (!im || !im.complete || !im.naturalWidth) return false;
     ctx.drawImage(im, x - size / 2, y - size / 2, size, size); return true;
   }
+  /* v98.1398 · จุดพบบนแมพ: ใช้ภาพ assets/ui/wm-icons/<type>.webp ถ้ามี (ไม่มี = อีโมจิเดิม · ไม่ 404 เพราะโหลดแบบ onerror เงียบ) */
+  const ENC_IMG = {}; const encImg = t => { if (ENC_IMG[t] === undefined) { ENC_IMG[t] = null; const im = new Image(); im.onload = () => { ENC_IMG[t] = im; try { fogDirty = true } catch (e) { } }; im.onerror = () => { ENC_IMG[t] = false }; im.src = 'assets/ui/wm-icons/' + t + '.webp' } return ENC_IMG[t] || null };
   const ENC_ICON = { hamlet: '🏘', outpost: '🚩', tower: '🗼', ruins: '🏛', chest: '🎁', camp: '⛺', shrine: '✦', merchant: '💰', oldmap: '📜' };
   /* v97.90 · W2 travellers on the road: villagers who come from another town (VillageLife P.from + P.visit) walk the real road
      the day before they arrive (town → Fernvale) and the day after they leave (Fernvale → town), between 7:00 and 19:00.
@@ -459,7 +461,7 @@
       const painted = { chest: 'bin', oldmap: 'oldmap', merchant: 'm2' }[h.enc.type];
       if (painted && window.VillagePaintedArt?.draw(g, painted, x, y + 12, 28, h.enc.type === 'merchant' ? { height: 40 } : {})) { if (lmk && visible.has(k)) label(g, h.enc.name, x, y + 24, '#ffe6b0', 11); continue; }
       g.save(); g.fillStyle = lmk ? 'rgba(70,50,20,.85)' : 'rgba(25,30,40,.75)'; g.beginPath(); g.arc(x, y, lmk ? 14 : 12, 0, 7); g.fill(); g.strokeStyle = lmk ? '#ffd27a' : '#e8d8a8'; g.lineWidth = 1.5; g.stroke();
-      g.font = '13px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ENC_ICON[h.enc.type] || '?', x, y + 1); g.restore();
+      g.font = '13px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; { const im = encImg(h.enc.type); if (im) g.drawImage(im, x - 11, y - 11, 22, 22); else g.fillText(ENC_ICON[h.enc.type] || '?', x, y + 1) } g.restore();
       if (lmk && visible.has(k)) label(g, h.enc.name, x, y + 24, '#ffe6b0', 11);
     }
     if (window.Bounties) for (const b of Bounties.active(S)) { if (b.state !== 'open' || b.c == null || !isKnown(b.c + ',' + b.r)) continue; const p = center(b.c, b.r), y = p.y - 8 + Math.sin(now * .005 + b.c) * 2;   /* v97.73 · wanted */
