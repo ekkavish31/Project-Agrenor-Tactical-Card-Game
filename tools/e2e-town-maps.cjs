@@ -16,6 +16,9 @@ srv.listen(0, async () => {
     t(id + ': no Fernvale custom places leaked in', p.custom === 0, p.custom);
     t(id + ': no page errors', !errs.length, errs.join('|').slice(0, 200)); await pg.close();
   }
+  { const { pg, errs } = await open('?edit=1&town=haven&towns=1'); const n = await pg.evaluate(() => ({ sel: document.querySelectorAll('#townPick option').length, cur: document.querySelector('#townPick')?.value }));
+    t('editor: town picker lists fernvale + towns', n.sel > 8 && n.cur === 'haven', JSON.stringify(n)); await pg.selectOption('#townPick', 'brookmere'); await pg.waitForTimeout(3500);
+    t('editor: picker switches town', (await pg.evaluate(() => TownMaps.id)) === 'brookmere'); t('editor: no page errors', !errs.length, errs.join('|').slice(0, 200)); await pg.close() }
   const f = await open(''), pf = await probe(f.pg);
   t('fernvale: unchanged places (inn, shop, market, square)', ['market', 'square', 'inn', 'shop'].every(i => pf.ids.includes(i)), pf.ids.join());
   t('fernvale: keys have no @suffix', pf.keys.length > 0 && pf.keys.every(k => !k.includes('@')), pf.keys.join());
