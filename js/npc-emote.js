@@ -7,28 +7,29 @@
    The text size is fixed in SCREEN pixels (o.k undoes the map zoom) so it reads the same at any zoom. */
 (function (root) {
   'use strict';
+  /* v98.1361 · only confident matches get a badge; vague lines show none (the old catch-all 💬 ❗ and one-syllable keywords like กิน/งาน/พร/ไอ้ made the faces look random) */
   const RULES = [
-    [/ฮ่า|ฮะฮะ|555|ตลก|สนุก|ดีใจ|ยินดี|เยี่ยม|วิเศษ/, '😄'], [/ขอบใจ|ขอบคุณ|ขอบพระคุณ/, '😊'], [/รัก|คิดถึง|ที่รัก|หวานใจ/, '🥰'],
-    [/กลัว|อันตราย|ระวัง|โจร|สัตว์ร้าย|ปีศาจ|หอน|ผี|น่าขนลุก/, '😨'], [/โกรธ|โมโห|บ้าเอ๊ย|รำคาญ|เหลืออด|ไอ้/, '😠'], [/เศร้า|เสียใจ|ร้องไห้|อาลัย|น่าสงสาร/, '😢'],
-    [/เหนื่อย|ง่วง|เมื่อย|ปวด|หาว|นอนไม่/, '😩'], [/เหล้า|เบียร์|เอล|ดื่ม|แก้ว/, '🍺'], [/หิว|อร่อย|ขนม|ข้าว|ซุป|สตู|ขนมปัง|กิน/, '🍖'],
-    [/เพลง|ร้อง|ดนตรี|พิณ|ขลุ่ย/, '🎵'], [/ฝน|หนาว|ร้อน|อากาศ|ลม|หิมะ|เมฆ/, '☁️'], [/เงิน|เหรียญ|ราคา|ขาย|ซื้อ|กำไร|ทอง/, '💰'],
-    [/ตีเหล็ก|ค้อน|ซ่อม|สร้าง|งาน|เก็บเกี่ยว|ไร่|ไถ/, '🔨'], [/ได้ยินว่า|ข่าว|ลือ|เขาว่า/, '👂'], [/สวด|ภาวนา|วิหาร|เทพ|พร/, '🙏'], [/สวัสดี|อรุณสวัสดิ์|ราตรีสวัสดิ์|หวัดดี/, '👋']
+    [/ฮ่า|ฮะฮะ|555|ตลกดี|ดีใจ|ยินดีด้วย|เยี่ยมไปเลย/, '😄'], [/ขอบใจ|ขอบคุณ|ขอบพระคุณ/, '😊'], [/คิดถึง|ที่รัก|หวานใจ/, '🥰'],
+    [/กลัว|อันตราย|โจร|สัตว์ร้าย|ปีศาจ|น่าขนลุก/, '😨'], [/โกรธ|โมโห|บ้าเอ๊ย|เหลืออด/, '😠'], [/เศร้า|เสียใจ|ร้องไห้|อาลัย/, '😢'],
+    [/เหนื่อย|ง่วง|เมื่อยล้า|หาวนอน|นอนไม่หลับ/, '😩'], [/เหล้า|เบียร์|เอลสด|ดื่มกัน/, '🍺'], [/หิวจัง|อร่อย|ขนมปัง|ซุปร้อน|สตูว์/, '🍞'],
+    [/เสียงเพลง|ร้องเพลง|พิณ|ขลุ่ย/, '🎵'], [/ฝนตก|หนาวจัด|อากาศร้อน|หิมะ/, '☁️'], [/เหรียญทอง|ราคา|กำไร|ขายดี/, '💰'],
+    [/ตีเหล็ก|ค้อน|ซ่อมแซม|เก็บเกี่ยว/, '🔨'], [/ได้ยินว่า|เขาลือ|เขาว่ากันว่า/, '👂'], [/สวดมนต์|ภาวนา|วิหาร/, '🙏'], [/สวัสดี|อรุณสวัสดิ์|ราตรีสวัสดิ์|หวัดดี/, '👋']
   ];
-  function pick(text) { const s = String(text || ''); for (const [re, e] of RULES) if (re.test(s)) return e; return /[?？]|ไหม|หรือเปล่า|เหรอ|หรือ$/.test(s) ? '❓' : /!|！/.test(s) ? '❗' : /…|\.\.\./.test(s) ? '💭' : '💬' }
+  function pick(text) { const s = String(text || ''); for (const [re, e] of RULES) if (re.test(s)) return e; return /[?？]|ไหมนะ|หรือเปล่า|เหรอ\?/.test(s) ? '❓' : '' }
   function idle(o = {}) { const L = o.near ? ['👋', '😊', '👋'] : o.walking ? ['🎵', '💭', '😊', '🎵'] : ['💭', '😌', '🤔', '🎵']; if (o.period === 'evening' || o.period === 'night') L.push('🥱', '🌙'); if (o.period === 'morning') L.push('☀️'); return L[Math.floor(Math.random() * L.length)] }
   const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
   function wrap(g, txt, maxW) { const lines = []; let cur = ''; for (const ch of [...String(txt)]) { if (ch === '\n') { lines.push(cur); cur = ''; continue } if (cur && g.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch.trim() ? ch : '' } else cur += ch } if (cur) lines.push(cur); return lines }
   const paper = typeof Image !== 'undefined' ? new Image() : null;
-  if(paper)paper.src='assets/ui/ivory-panel.webp';
+  if(paper)paper.src='assets/ui/ivory-plain.webp';
   function paperFrame(g,x,y,w,h,k){
     if(!paper?.complete||!paper.naturalWidth)return false;
-    const sw=paper.naturalWidth,sh=paper.naturalHeight,bx=sw*.12,by=sh*.12,d=Math.min(17*k,w/3,h/3);
+    const sw=paper.naturalWidth,sh=paper.naturalHeight,bx=sw*.03,by=sh*.03,d=Math.min(8*k,w/3,h/3);
     const Sx=[0,bx,sw-bx,sw],Sy=[0,by,sh-by,sh],Dx=[x,x+d,x+w-d,x+w],Dy=[y,y+d,y+h-d,y+h];
     for(let j=0;j<3;j++)for(let i=0;i<3;i++)g.drawImage(paper,Sx[i],Sy[j],Sx[i+1]-Sx[i],Sy[j+1]-Sy[j],Dx[i],Dy[j],Dx[i+1]-Dx[i],Dy[j+1]-Dy[j]);
     return true;
   }
   function bubble(g, x, tipY, text, o = {}) {
-    const view=g.getTransform?.();if(view&&g.canvas&&view.a>0&&view.d>0)o={minX:(8*(root.devicePixelRatio||1)-view.e)/view.a,maxX:(g.canvas.width-(o.edgeR||8)*(root.devicePixelRatio||1)-view.e)/view.a,minY:(8*(root.devicePixelRatio||1)-view.f)/view.d,...o};
+    const view=g.getTransform?.();if(!o.free&&view&&g.canvas&&view.a>0&&view.d>0)o={minX:(8*(root.devicePixelRatio||1)-view.e)/view.a,maxX:(g.canvas.width-(o.edgeR||8)*(root.devicePixelRatio||1)-view.e)/view.a,minY:(8*(root.devicePixelRatio||1)-view.f)/view.d,...o};
     const k = o.k || 1, F = 18 * k, NF = 14 * k, LH = 26 * k, PAD = 13 * k, maxW = Math.max(60*k,Math.min(300*k,(o.maxX??Infinity)-(o.minX??0)-60*k)), ER = o.emoji ? 19 * k : 0;
     g.save(); g.font = `600 ${F}px VillageThai,AgThai,system-ui,"Noto Sans Thai",sans-serif`;
     const lines = wrap(g, text, maxW), nameW = o.name ? (g.font = `800 ${NF}px VillageThai,AgThai,system-ui,sans-serif`, g.measureText(o.name).width) : 0; g.font = `600 ${F}px VillageThai,AgThai,system-ui,"Noto Sans Thai",sans-serif`;
