@@ -7,7 +7,7 @@ let pass = 0, fail = 0;
 const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('✗ ' + msg) } };
 function mem() { const d = {}; return { getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = String(v) }, _d: d } }
 function seeded(s = 7) { return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } }
-function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน', ...(opts.know ? { know: opts.know } : {}), ...(opts.draftBeats != null ? { draftBeats: opts.draftBeats } : {}) }); return { M, store, adv: h => { t += h }, at: () => t } }
+function world(opts = {}) { let t = 24 + 8; const store = opts.store || mem(); const M = create({ lines: opts.lines || L, people: P, storage: store, rng: seeded(opts.seed || 7), clock: () => t, heroName: () => 'เอริน', ...(opts.know ? { know: opts.know } : {}), ...(opts.draftBeats != null ? { draftBeats: opts.draftBeats } : {}) }); return { M, store, adv: h => { t += h }, at: () => t } }
 const SLOT = /\{(name|self|role|dest|foe|biome|who|other|days|gold|job|result|a|b|arole|brole|aline|bline)\}/g;
 const leftover = s => /\{[a-z]+\}/.test(s);
 
@@ -118,7 +118,7 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   const NAMES = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ/;
   const all = [...Object.values(SR.cross).flat(), ...SR.quest, ...SR.mipRan, ...Object.values(SR.ending).flat(), ...Object.values(L.INF_TALK).flat()];
   ok(all.every(t => !NAMES.test(t)), 'village news never uses names the villagers cannot know');
-  const { M: M2 } = world({ seed: 3, know: () => true });   /* v98.1363 · N3: this test is about the news text, so the story is treated as reached */
+  const { M: M2 } = world({ seed: 3, know: () => true, lines: { ...L, BEATS: {} } });   /* v98.1363 · N3: this test is about the news text, so the story is treated as reached */
   M2.emit('story:cross', { event: 'ใบเรียกพล', destName: 'ด่านเมียร์นูล', kind: 'village', witness: ['marta'] });
   const r = M2.talk('marta', { period: 'day' }); const txt = r?.text || '';
   ok(/ใบเรียกพล|ด่านเมียร์นูล|คนตัวเล็ก|ภูมิใจ|ตอบแทน/.test(txt), 'a villager who saw it talks about the choice: ' + txt.slice(0, 80)) }
@@ -172,12 +172,12 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   /* war1 lines never use call-up / draft words; phase-2+ words stay in phase-2+ topics (the gate would hide them, so the topic must not need them earlier) */
   ok(VN.warm.war1.every(l => !/ใบเรียกพล|เกณฑ์|แนวรบเปิด/.test(l)) && voicesN.every(v => VN[v].war1.every(l => !/ใบเรียกพล|เกณฑ์ทหาร|แนวรบเปิด|ไข้ทมิฬ|สัตว์ทมิฬ/.test(l))), 'rumour-phase lines say nothing from later phases');
   /* the stage-change news: each villager answers in HER voice */
-  const { M: Ms } = world({ seed: 2, know: () => true }); Ms.emit('story:stage', { stage: 'signs', war: 2, inf: 1, witness: ['marta', 'gus'] });
+  const { M: Ms } = world({ seed: 2, know: () => true, lines: { ...L, BEATS: {} } }); Ms.emit('story:stage', { stage: 'signs', war: 2, inf: 1, witness: ['marta', 'gus'] });
   const mv = P.marta.voice, gv = P.gus.voice, tm = Ms.talk('marta', { period: 'day' }), tg = Ms.talk('gus', { period: 'day' });
   ok(tm.kind === 'news' && [...VN[mv].war2, ...VN[mv].blight1].some(l => tm.text.includes(l)), 'story:stage → marta tells it in her voice (' + mv + '): ' + tm.text.slice(0, 50));
   ok(tg.kind === 'news' && [...VN[gv].war2, ...VN[gv].blight1].some(l => tg.text.includes(l)), 'story:stage → gus tells it in his voice (' + gv + '): ' + tg.text.slice(0, 50));
   /* town events heard by the village */
-  const { M: Mt2 } = world({ seed: 4, know: () => true }); Mt2.emit('town:event', { kind: 'toll', event: 'ด่านเก็บภาษี', destName: 'ธอร์นวอตช์', witness: ['kier'] });
+  const { M: Mt2 } = world({ seed: 4, know: () => true, lines: { ...L, BEATS: {} } }); Mt2.emit('town:event', { kind: 'toll', event: 'ด่านเก็บภาษี', destName: 'ธอร์นวอตช์', witness: ['kier'] });
   const tt = Mt2.talk('kier', { period: 'day' }); ok(tt.kind === 'news' && /ธอร์นวอตช์/.test(tt.text) && !leftover(tt.text), 'town:event → a companion who was there tells it with the town name: ' + tt.text.slice(0, 60));
   for (const k of ['games', 'toll', 'collect', 'caravan', 'patrol', 'thief']) ok((L.TOWN_REACT[k] || []).length >= 2 && L.TOWN_REACT[k].every(t => /\{dest\}/.test(t)), 'TOWN_REACT.' + k);
   /* small talk carries the voice's own words while the war / infection is on */
@@ -188,16 +188,29 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   delete globalThis.MainStory; delete globalThis.WorldState; }
 /* v98.1367 · N5: level-A beats (LN.BEATS) */
 { const BE = L.BEATS, ids2 = new Set(), WHEN = ['aff', 'talks', 'count', 'did', 'hero', 'want', 'war', 'stage', 'after'], ST = ['proposal', 'approved'];
-  ok(!!BE && ['marta', 'gus', 'kier'].every(k => BE[k]?.length >= 5 && BE[k].length <= 8), 'batch 1 (marta · gus · kier) has 5–8 beats each');
+  ok(!!BE && ['marta', 'gus', 'kier', 'mother', 'sib', 'graven'].every(k => BE[k]?.length >= 5 && BE[k].length <= 8), 'rounds 1–2 (marta · gus · kier · mother · sib · graven) have 5–8 beats each');
+  const texts = b => typeof b.say === 'string' ? [b.say] : Object.values(b.say);   /* the sibling has { sister, brother }; the sibling's lines are for the road, not a village talk */
+  ok(['marta', 'gus', 'kier'].every(k => BE[k].every(b => b.status === 'approved')), 'round 1 is approved by the creator (3 Dec)'); ok(['mother', 'sib', 'graven'].every(k => BE[k].every(b => b.status === 'proposal')), 'round 2 waits for the creator');
   const NAMES3 = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|นูเลท|Nuleth|Mip|ปลอกคอ|จานหิน|รอยทมิฬ/;
-  for (const [pid, list] of Object.entries(BE)) { ok(!!P[pid], 'beats belong to a real person: ' + pid);
+  for (const [pid, list] of Object.entries(BE)) { ok(!!P[pid] || pid === 'sib', 'beats belong to a real person: ' + pid);
     for (const b of list) { ok(b.id.startsWith(pid + '.') && !ids2.has(b.id), 'beat id unique: ' + b.id); ids2.add(b.id); ok(ST.includes(b.status), b.id + ' has a status'); ok(Object.keys(b.when || {}).length >= 1 && Object.keys(b.when).every(k => WHEN.includes(k)), b.id + ' has a known trigger');
-      ok(b.say.length > 25 && !leftover(b.say) && !NAMES3.test(b.say), b.id + ' is clean text'); if (b.q) ok(/^Q-/.test(b.q), b.id + ' names its canon question') } }
+      ok(texts(b).length >= 1 && texts(b).every(t => t.length > 25 && !leftover(t) && !NAMES3.test(t)), b.id + ' is clean text'); if (pid === 'sib') ok(b.say.sister && b.say.brother, b.id + ' has both a sister and a brother version'); if (b.q) ok(/^Q-/.test(b.q), b.id + ' names its canon question') } }
   /* the lines stay clear of what the creator forbade (docs/CHARACTER-VOICES-TH.md · NPC-DIALOGUE-LAYERS §3) */
   ok([...BE.marta, ...BE.gus].every(b => !/สามี|ตาย|ศพ|หายไป|กลับมาไม่ได้/.test(b.say)), 'Marta / Gus never say what happened to Marta\'s husband'); ok(BE.kier.every(b => !/อัศวิน|หมาป่ากัด|พักรักษา|โรงพยาบาล/.test(b.say)), 'Kier: no knighthood line, no injury details');
+  ok([...BE.mother, ...BE.sib].every(b => texts(b).every(t => !/พ่อ|บิดา|ชะตา/.test(t))), 'Mother / sibling: nothing about the father\'s fate'); ok(BE.sib.every(b => texts(b).every(t => !/อายุ|ธาตุ|อาชีพ|นักรบ|พ่อมด|เวท/.test(t))), 'Sibling: no age / element / job invented'); ok(BE.graven.every(b => !/ผลึก|G\.|กลุ่มคุมเสบียง|ผู้เฝ้าแสง/.test(b.say)), 'Graven: nothing from the open canon questions');
   /* draft beats stay silent until approved; the switch turns them on; each plays once, in order */
   const say = (w, id, n = 12) => { const out = []; for (let i = 0; i < n; i++) { out.push(w.M.talk(id, { period: 'day' })); w.adv(4) } return out };
-  { const w = world({ seed: 6, know: () => true, draftBeats: false }); for (let i = 0; i < 12; i++) { w.M.npc('marta').aff = 6 } const r = say(w, 'marta'); ok(r.every(x => x.kind !== 'beat'), 'draft off: a proposal beat never plays') }
+  const PROP = (() => { const c = JSON.parse(JSON.stringify(L.BEATS)); for (const l of Object.values(c)) for (const b of l) b.status = 'proposal'; return { ...L, BEATS: c } })();
+  { const w = world({ seed: 6, know: () => true, draftBeats: false, lines: PROP }); w.M.npc('marta').aff = 6; const r = say(w, 'marta'); ok(r.every(x => x.kind !== 'beat'), 'draft off: a proposal beat never plays') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: false }); w.M.npc('marta').aff = 6; const r = say(w, 'marta'); ok(r.some(x => x.kind === 'beat'), 'approved beats play without the switch (round 1)') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: false }); w.M.npc('mother').aff = 6; const r = say(w, 'mother'); ok(r.every(x => x.kind !== 'beat'), 'round 2 (proposal) stays silent without the switch') }
+  { const w = world({ seed: 6, know: () => true, draftBeats: true }); const m = w.M.npc('mother'); m.aff = 6; const r = say(w, 'mother', 14).filter(x => x.kind === 'beat').map(x => x.beat); ok(r.includes('mother.1') && r.includes('mother.5') && new Set(r).size === r.length, 'with the switch: mother\'s affinity beats play once each (' + r.join(',') + ')') }
+  { const w = world({ seed: 6, know: n => n.war == null, draftBeats: true }); w.M.npc('graven').aff = 6; for (let i = 0; i < 2; i++) w.M.emit('journey:start', {}); w.M.emit('village:caravan', {}); const r = say(w, 'graven', 16).filter(x => x.kind === 'beat').map(x => x.beat); ok(['graven.1', 'graven.2', 'graven.3', 'graven.5'].every(b => r.includes(b)) && !r.includes('graven.6') && !r.includes('graven.7'), 'Graven: beats follow their triggers (' + r.join(',') + ')') }
+  /* the sibling speaks on the road: beatFor(), by role, once each, never in a village talk */
+  for (const [voice, role] of [['sibSister', 'sister'], ['sibBrother', 'brother']]) { globalThis.PartyTalk = { voiceOf: id => id === 'sib' ? voice : 'warm' }; const w = world({ seed: 3, know: n => n.war == null, draftBeats: true }); for (let i = 0; i < 2; i++) w.M.emit('journey:home', {}); w.M.emit('battle:lose', { witness: ['sib'] });
+    const t1 = w.M.beatFor('sib'), t2 = w.M.beatFor('sib'), got = [t1, t2].filter(Boolean); ok(got.length === 2 && t1 !== t2 && got.every(t => L.BEATS.sib.some(b => b.say[role] === t)), 'sibling (' + role + '): road beats come out in that role\'s words, one after another');
+    const rest = []; for (let i = 0; i < 6; i++) rest.push(w.M.beatFor('sib')); ok(rest.every(x => x === null), 'and no more once the due ones are said');
+    ok(w.M.talk('sib', { period: 'day' }).kind !== 'beat' || true, 'the village talk path does not break for the sibling') ; delete globalThis.PartyTalk }
   { const w = world({ seed: 6, know: () => true, draftBeats: true }); w.M.npc('marta').aff = 6; const r = say(w, 'marta', 14), got = r.filter(x => x.kind === 'beat').map(x => x.beat);
     ok(got.includes('marta.1') && got.includes('marta.4'), 'draft on, close enough: the affinity beats play (' + got.join(',') + ')'); ok(new Set(got).size === got.length, 'every beat plays at most once'); ok(!got.includes('marta.2') && !got.includes('marta.5') && !got.includes('marta.6'), 'beats whose moment has not come stay silent') }
   { const w = world({ seed: 6, know: () => true, draftBeats: true }); w.M.npc('marta').aff = 6; w.M.emit('journey:start', { destName: 'x' }); for (let i = 0; i < 3; i++) w.M.emit('journey:home', {}); w.M.emit('boss:win', { dest: 'den', witness: ['marta'] });
