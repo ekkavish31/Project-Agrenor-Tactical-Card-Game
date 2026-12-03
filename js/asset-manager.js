@@ -31,7 +31,7 @@
       const keep = (window.ASSET_KEEP || []).find(k => p.startsWith(k.prefix));
       let st = real.length ? 'real' : code.length ? 'code' : guess.length ? 'guess' : 'none';
       if (/^assets\/_versions\//.test(p) || slot?.old) st = st === 'real' || st === 'code' ? st : 'old';
-      if (keep && st !== 'real') st = 'keep';   /* v98.1351 · creator says keep: art waiting to be wired */
+      if (keep && st !== 'real') st = 'keep';   /* v98.1352 · creator says keep: art waiting to be wired */
       const ws = [];
       if (keep) ws.push('🔒 เก็บไว้ · รอเชื่อม: ' + keep.why);
       if (slot && !slot.old) { let w = ''; try { w = typeof where === 'function' ? where(slot) : (slot.usedIn || '') } catch (e) { } ws.push('ช่องใน Asset Studio: ' + slot.id + (w ? ' (' + w + ')' : '')) }
@@ -44,7 +44,7 @@
       if (cc.cat === 'archive' || cc.cat === 'lore') { if (st === 'none') st = cc.cat === 'archive' ? 'old' : 'none' }
       list.set(p, { p, st, where: ws.filter(Boolean), folder: p.split('/').slice(0, 2).join('/'), cat: cc.cat, sub: cc.sub || '', bytes: ix ? ix[1] : 0, w: ix ? ix[2] : 0, h: ix ? ix[3] : 0, dup: ix ? ix[8] : 0, hash: ix ? ix[4] : '', slot: ix ? ix[7] : (slot && !slot.old ? slot.id : '') });
     }
-    /* v98.1351 · duplicates (byte-identical files, same hash): a copy is SAFE TO DELETE when nothing uses it AND another copy of the same picture is in use (or it is not the first of an all-unused group) */
+    /* v98.1352 · duplicates (byte-identical files, same hash): a copy is SAFE TO DELETE when nothing uses it AND another copy of the same picture is in use (or it is not the first of an all-unused group) */
     const rowsAll = [...list.values()], grp = new Map(); for (const r of rowsAll) if (r.hash && r.dup) (grp.get(r.hash) || grp.set(r.hash, []).get(r.hash)).push(r);
     const usedSt = r => r.st === 'real' || r.st === 'code';
     for (const g of grp.values()) { g.sort((a, b) => a.p.localeCompare(b.p)); const used = g.filter(usedSt); for (const r of g) { r.copies = g.filter(x => x !== r).map(x => x.p); r.copiesUsed = used.filter(x => x !== r).map(x => x.p); r.dupSafe = !usedSt(r) && r.st !== 'keep' && (used.length > 0 || (r.st !== 'guess' && r !== g[0])) } }

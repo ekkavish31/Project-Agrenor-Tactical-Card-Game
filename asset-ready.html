@@ -9,6 +9,8 @@ select,input,button{font:inherit;background:#26382f;color:#f0e8d0;border:1px sol
 table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid #2e4338;text-align:left;vertical-align:middle}th{position:sticky;top:96px;background:#1c2b24}
 td img{height:54px;max-width:96px;object-fit:contain;background:#243a30;border-radius:6px}
 .t{font-weight:700;letter-spacing:.1em}.on{color:#7be08a}.off{color:#5c6e62}.ready td:first-child{box-shadow:inset 3px 0 #7be08a}.guess{color:#ffb86a}
+dialog{background:#1f3029;color:#f0e8d0;border:2px solid #c9a050;border-radius:12px;padding:12px;max-width:min(96vw,980px)}dialog::backdrop{background:#000a}
+#rz canvas{max-width:100%;background:#243a30;border-radius:8px;cursor:crosshair;display:block}.zbtn{background:#26382f;color:#f0e8d0;border:1px solid #5a7a68;font-weight:400}
 </style></head><body>
 <header><h1>🧱 asset พร้อมใช้ <small>(ติ๊กครบ 3 สีในหน้า 🔍 แก้ละเอียด · AI ใช้สร้างเมืองได้เฉพาะรายการนี้)</small></h1>
 <div class="stats" id="stats"></div>
@@ -16,8 +18,12 @@ td img{height:54px;max-width:96px;object-fit:contain;background:#243a30;border-r
 <select id="fRole"><option value="">ทุกบทบาท</option><option>building</option><option>prop</option><option>deco</option><option>fence</option></select>
 <input id="q" placeholder="ค้นหาชื่อ / ไฟล์"><button id="push">⬆ Push บทบาท/ภูมิประเทศ</button><span class="muted" id="msg"></span></div>
 <small class="muted">🟦 กรอบฟ้า=การบัง · 🟥 กรอบแดง=บล็อกการเดิน · 📐 สัดส่วนเทียบตัวละคร · ค่า <span class="guess">สีส้ม</span> = AI เดาให้ ยังไม่ได้ยืนยัน (แก้แล้วเปลี่ยนเป็นของคุณ) · ดูไฟล์ใน repo: <code>node tools/report-art-ready.cjs</code></small></header>
-<table><thead><tr><th>ภาพ</th><th>ชื่อ · กลุ่ม</th><th>🟦</th><th>🟥</th><th>📐</th><th>บทบาท</th><th>ภูมิประเทศ</th></tr></thead><tbody id="rows"></tbody></table>
-<script src="js/editor-store.js?v=v98.1351"></script><script src="js/game-settings.js?v=v98.1351"></script><script src="js/placeable-art.js?v=v98.1351"></script><script src="js/piece-geometry.js?v=v98.1351"></script><script src="js/art-frames.js?v=v98.1351"></script><script src="js/town-walk-maps.js?v=v98.1351"></script><script src="js/art-ready.js?v=v98.1351"></script><script src="js/github-push.js?v=v98.1351"></script>
+<table><thead><tr><th>ภาพ</th><th>ชื่อ · กลุ่ม</th><th>🟦</th><th>🟥</th><th>📐</th><th>บทบาท</th><th>ภูมิประเทศ</th><th>🏠 หลังคา</th></tr></thead><tbody id="rows"></tbody></table>
+<dialog id="rz"><b id="rzt"></b> <small class="muted">คลิกบนภาพเพื่อวางจุดรอบ "หลังคา" (ปิดรูปเองเมื่อบันทึก) · ผนัง/ประตู/ชายคาไม้ ไม่ต้องล้อม · สีที่ใกล้ส้มของไม้จะไม่ถูกย้อมถ้าอยู่นอกรูป</small>
+<canvas id="rzc"></canvas><div class="bar"><button class="zbtn" id="rzUndo">↶ ลบจุดล่าสุด</button><button class="zbtn" id="rzClr">ล้าง</button>
+<label>ตัดสี (hue สูงสุด) <input id="rzH" type="range" min="18" max="34" value="24" style="width:120px"> <b id="rzHv">24</b></label>
+<label>ดูสี <select id="rzP"></select></label><button id="rzSave">บันทึกโซนหลังคา</button><button class="zbtn" id="rzDel">ลบโซน</button><button class="zbtn" id="rzX">ปิด</button><span class="muted" id="rzm"></span></div></dialog>
+<script src="js/editor-store.js?v=v98.1352"></script><script src="js/game-settings.js?v=v98.1352"></script><script src="js/placeable-art.js?v=v98.1352"></script><script src="js/piece-geometry.js?v=v98.1352"></script><script src="js/art-frames.js?v=v98.1352"></script><script src="js/town-walk-maps.js?v=v98.1352"></script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/art-ready.js?v=v98.1352"></script><script src="js/github-push.js?v=v98.1352"></script>
 <script>
 const ROLES=['building','prop','deco','fence'],BIOMES=['any','temperate','snow','coast','forest','ruins','mine','farm'],esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const opt=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
@@ -26,9 +32,23 @@ function draw(){const f=document.getElementById('fReady').value,fr=document.getE
  const rs=ArtReady.rows().filter(r=>(!f||(f==='1'?r.ready:f==='0'?!r.chk.b&&!r.chk.r&&!r.chk.s:!r.ready&&(r.chk.b||r.chk.r||r.chk.s)))&&(!fr||r.meta.role===fr)&&(!q||(r.n+' '+r.src+' '+r.g).toLowerCase().includes(q)));
  document.getElementById('rows').innerHTML=rs.slice(0,600).map(r=>`<tr class="${r.ready?'ready':''}" data-k="${esc(r.key)}"><td><img loading="lazy" src="${esc(r.src)}" alt=""></td><td>${esc(r.n)}<br><small class="muted">${esc(r.g)} · ${esc(r.src.split('/').pop())}</small></td>
  ${['b','r','s'].map(k=>`<td class="t ${r.chk[k]?'on':'off'}">${r.chk[k]?'✔':'—'}</td>`).join('')}
- <td><select data-f="role" class="${r.meta.by==='ai'?'guess':''}">${opt(ROLES,r.meta.role)}</select></td><td><select data-f="biome" class="${r.meta.by==='ai'?'guess':''}">${opt(BIOMES,r.meta.biome)}</select></td></tr>`).join('')+(rs.length>600?`<tr><td colspan="7" class="muted">แสดง 600 จาก ${rs.length} · ใช้ตัวกรอง</td></tr>`:'')}
+ <td><select data-f="role" class="${r.meta.by==='ai'?'guess':''}">${opt(ROLES,r.meta.role)}</select></td><td><select data-f="biome" class="${r.meta.by==='ai'?'guess':''}">${opt(BIOMES,r.meta.biome)}</select></td><td>${r.meta.role==='building'?`<button class="zbtn" data-roof="${esc(r.key)}" data-src="${esc(r.src)}">${r.meta.roof?(r.ready?'✔ แก้โซน':'✔ มีโซน (รอติ๊ก 3 สี)'):'วางโซน'}</button>`:'<span class="off">—</span>'}</td></tr>`).join('')+(rs.length>600?`<tr><td colspan="7" class="muted">แสดง 600 จาก ${rs.length} · ใช้ตัวกรอง</td></tr>`:'')}
 document.getElementById('rows').addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(!s)return;const k=s.closest('tr').dataset.k;ArtReady.setMeta(k,{[s.dataset.f]:s.value});const r=ArtReady.rows().find(x=>x.key===k);if(r){for(const x of s.closest('tr').querySelectorAll('select'))x.classList.remove('guess')}});
 for(const id of['fReady','fRole','q'])document.getElementById(id).addEventListener('input',draw);addEventListener('art-frames',draw);
 document.getElementById('push').onclick=async()=>{const m=document.getElementById('msg');try{m.textContent='กำลัง push …';await GitHubPush.pushSettings([ArtReady.KEY],'บทบาท/ภูมิประเทศของ asset',[],t=>m.textContent=t||'');m.textContent='เรียบร้อย'}catch(e){m.textContent='ไม่สำเร็จ: '+(e.message||e)}};
 draw();
+
+/* ---------- roof zone editor ---------- */
+const rz=document.getElementById('rz'),rzc=document.getElementById('rzc'),zx=rzc.getContext('2d');let ZK=null,ZIm=null,ZPoly=[],ZPrev=null,ZH=24;
+document.getElementById('rzP').innerHTML=Object.entries(RoofTint.PALETTES).map(([k,v])=>`<option value="${k}">${k}${v?' · '+v.n:' · เดิม'}</option>`).join('');
+function zdraw(){const W=ZIm.naturalWidth,H=ZIm.naturalHeight;rzc.width=W;rzc.height=H;zx.clearRect(0,0,W,H);zx.drawImage(ZPrev||ZIm,0,0);
+ if(ZPoly.length){zx.lineWidth=Math.max(2,W/300);zx.strokeStyle='#4fc3ff';zx.fillStyle='#4fc3ff33';zx.beginPath();ZPoly.forEach(([x,y],i)=>i?zx.lineTo(x,y):zx.moveTo(x,y));if(ZPoly.length>2)zx.closePath();zx.fill();zx.stroke();zx.fillStyle='#ffd24a';for(const [x,y] of ZPoly){zx.beginPath();zx.arc(x,y,Math.max(4,W/160),0,7);zx.fill()}}}
+function zpreview(){const id=document.getElementById('rzP').value;ZPrev=ZPoly.length>=3&&id!=='terra'?RoofTint.preview(ZIm,{poly:ZPoly,hmax:ZH},id):null;zdraw()}
+document.getElementById('rows').addEventListener('click',e=>{const b=e.target.closest('[data-roof]');if(!b)return;ZK=b.dataset.roof;const im=new Image();im.onload=()=>{ZIm=im;const z=ArtReady.meta(ZK).roof;ZPoly=z&&z.w===im.naturalWidth&&z.h===im.naturalHeight?z.poly.map(p=>[...p]):[];ZH=z?.hmax||24;document.getElementById('rzH').value=ZH;document.getElementById('rzHv').textContent=ZH;
+  document.getElementById('rzt').textContent='โซนหลังคา · '+ZK;document.getElementById('rzm').textContent=z&&!ZPoly.length?'โซนเก่าใช้ไม่ได้แล้ว (ขนาดภาพเปลี่ยน) — วางใหม่':'';ZPrev=null;zdraw();rz.showModal()};im.src=b.dataset.src});
+rzc.addEventListener('click',e=>{const r=rzc.getBoundingClientRect();ZPoly.push([Math.round((e.clientX-r.left)*rzc.width/r.width),Math.round((e.clientY-r.top)*rzc.height/r.height)]);zpreview()});
+document.getElementById('rzUndo').onclick=()=>{ZPoly.pop();zpreview()};document.getElementById('rzClr').onclick=()=>{ZPoly=[];ZPrev=null;zdraw()};
+document.getElementById('rzH').oninput=e=>{ZH=+e.target.value;document.getElementById('rzHv').textContent=ZH;zpreview()};document.getElementById('rzP').onchange=zpreview;
+document.getElementById('rzSave').onclick=()=>{if(ZPoly.length<3){document.getElementById('rzm').textContent='ต้องมีอย่างน้อย 3 จุด';return}ArtReady.setRoof(ZK,{poly:ZPoly,w:ZIm.naturalWidth,h:ZIm.naturalHeight,hmax:ZH});RoofTint.clear();rz.close();draw()};
+document.getElementById('rzDel').onclick=()=>{ArtReady.setRoof(ZK,null);RoofTint.clear();rz.close();draw()};document.getElementById('rzX').onclick=()=>rz.close();
 </script></body></html>
