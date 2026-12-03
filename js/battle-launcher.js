@@ -32,8 +32,8 @@
      camp raid on the village square) · training (scarecrows on the village square) · duel (inn, one on one, night) · wild (world-map fights: set up in js/world-map.js — still its own URL, not moved yet). */
   const PROFILES = {
     quest: { page: 'battle-field.html', imm: 1, noflee: 1, r: 6, biome: 'grass', seed: 4100 },
-    raid: { page: 'village-town.html', r: 6 },
-    training: { page: 'village-town.html', r: 5 },
+    raid: { page: 'battle-field.html', r: 6, biome: 'grass', scene: 'festivalRaid' },
+    training: { page: 'battle-field.html', r: 5, biome: 'grass', scene: 'trainingYard' },
     duel: { page: 'battle-field.html', r: 5, biome: 'grass', night: 1, m: 'bandit' },
     wild: { page: 'battle-field.html', r: 7 }
   };
