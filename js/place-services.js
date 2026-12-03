@@ -225,6 +225,7 @@
       if (rec.kind === 'duel') { if (!(hour >= 20 || hour < 4)) { talk(a, 'กลางวันข้าไม่ดวลกับใคร'); return } E.close(); duel(a); return }
     }
     /* a 1-vs-1 duel in the battle field (hero alone) */
+    try { window.BattleLauncher?.warm() } catch (e) { }
     async function duel(a) {
       E.S = L.save(); E.modalOpen = true;
       const fr = document.createElement('iframe'); fr.id = 'inBattle';

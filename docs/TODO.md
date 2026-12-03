@@ -1237,9 +1237,9 @@
 ที่มา: สำรวจโค้ดจริง (v98.1145) + ถ่ายภาพ 5 หน้า (`village-town`, `village-place`, `place-interior`, `world-map`, `battle-field`) ที่ 1486×692 · เรียงตามผลต่อผู้เล่น · ติ๊กเมื่อแก้แล้ว
 
 ### A. หน้าโหลด / ฉากเปลี่ยน
-- [ ] A1 มี 4 แบบที่ไม่ใช่ `StdLoader`: `#townLoading` ใน `village-town.html` (HTML เขียนซ้ำเลียนแบบ) · `title-screen.js` (สร้างโครง `gl-*` เอง) · pill เล็ก `wm-toast`+MipLoader ใน `world-map.js:1089` (รอได้ถึง 20 วิ) · `world-map.html`/`battle-field.html` เปิดตรง ๆ ไม่มีหน้าโหลดเลย (จอดำ/ว่างจนพร้อม) → ให้ทุกกรณีใช้ `StdLoader.make` (หรือ `battleCut`) ที่เดียว
+- [~] (v98.1351: world-map.html โหลด StdLoader แล้ว — ปกคลุม `uiPreloadCover` ใช้หน้าโหลดมาตรฐานจริง แทน div เปล่า; battle-field มีม่านดำของตัวเองอยู่แล้ว · ยังเหลือ `#townLoading` ที่ HTML ซ้ำ, title-screen, pill ใน world-map.js:1089 · ยังไม่ได้ดูในเบราว์เซอร์) A1 มี 4 แบบที่ไม่ใช่ `StdLoader`: `#townLoading` ใน `village-town.html` (HTML เขียนซ้ำเลียนแบบ) · `title-screen.js` (สร้างโครง `gl-*` เอง) · pill เล็ก `wm-toast`+MipLoader ใน `world-map.js:1089` (รอได้ถึง 20 วิ) · `world-map.html`/`battle-field.html` เปิดตรง ๆ ไม่มีหน้าโหลดเลย (จอดำ/ว่างจนพร้อม) → ให้ทุกกรณีใช้ `StdLoader.make` (หรือ `battleCut`) ที่เดียว
 - [x] (ตรวจ 1 ธ.ค.: ดวล/ลานฝึกใช้ BattleLauncher.mount (หน้าตัด + รอ ready) แล้วตั้งแต่ v98.1146; เหลือแมพโลกที่ยังมี URL/ฉากเปลี่ยนของตัวเอง) A2 ฉากเปลี่ยนเข้าสู้ 3 แบบ: เควส/ค่ายโจร = `battleCut` (เศษกระจก+แถบ) + รอ `agrenor-battle-ready` · แมพโลกสุ่ม = fade + pill + รอ ready · ดวลในโรงเตี๊ยม (`interior.js:965`) และลานฝึก (`training-flat.js`) = **ไม่มีทั้งหน้าโหลด ไม่รอ ready** (เฟรมโผล่ทันทีเปล่า ๆ) → รวมเป็นฟังก์ชันเดียว `openBattleFrame()`
-- [ ] A3 อุ่นเครื่อง (`warm`) การต่อสู้มีเฉพาะเควสกับแมพโลก · ดวล/ลานฝึกไม่มี → ครั้งแรกกระตุก
+- [x] (v98.1351 `BattleLauncher.warm()` เรียกจากโรงเตี๊ยม `place-services.js` และ `training-flat.js` · ยังไม่ได้ดูในเบราว์เซอร์) A3 อุ่นเครื่อง (`warm`) การต่อสู้มีเฉพาะเควสกับแมพโลก · ดวล/ลานฝึกไม่มี → ครั้งแรกกระตุก
 
 ### B. แมพต่อสู้: สุ่ม vs ตายตัว
 - [x] (ตาราง PROFILES ใน js/battle-launcher.js แล้ว (quest/raid/training/duel); เหลือ wild = แมพโลกยังประกอบ URL เอง) B1 พารามิเตอร์ไม่เหมือนกัน: เควส `r=4..6 imm=1 noflee=1 seed` · แมพโลก `r=7 night obj poi` ไม่มี `noflee` · ดวล `r=5` ไม่มี `party` · ลานฝึก/ค่ายโจรเปิดผ่าน `village-town.html?battle=1` (เครื่อง/โฮสต์คนละตัวกับ `battle-field.html`) → ทำตารางโปรไฟล์การต่อสู้ (ขนาด/ธีม/กติกาหนี/อุ่นเครื่อง) ที่เดียว
@@ -1250,18 +1250,18 @@
 
 ### C. แมพหมู่บ้าน vs แมพย่อย vs ภายใน vs แมพโลก (HUD/เลย์เอาต์)
 - [~] C1 (v98.1185: **ภายใน `place-interior` มีแถบบน + แถวไอคอนแล้ว** ผ่าน `js/place-hud.js` + `js/town-hud.js` เหมือน place; การ์ดซ้ายเหลือชื่อไทย + ทีม + ปุ่มกิจกรรม + รายชื่อคนในห้อง · **เหลือแมพโลก (`world-map.html`) ที่ยังไม่มี**) แถบบนสุด (ชื่อ/เวลา/ค่า/ปุ่มไอคอน) มีเฉพาะ town + place · ~~ภายใน กับ~~ แมพโลกไม่มี และใช้การ์ดข้อมูลมุมซ้ายสไตล์เก่า (สีครีม/ดำ ขอบมน) ที่ไม่ใช่ VA/HUD เกม
-- [ ] C2 หัวข้อมุมซ้ายบน: town = "PROJECT A / VILLAGE" ตัวเล็ก · place = ชื่อสถานที่ตัวใหญ่+บรรทัดย่อย · interior = การ์ด "Inn" ภาษาอังกฤษ (ยังเป็น id ไม่ใช่ชื่อไทย) · wmap = "🗺 Agrenor"
-- [ ] C3 ปุ่มแถวขวาบน: town 6 ปุ่ม · place 7 ปุ่ม (เพิ่ม "กลับหมู่บ้าน" นำหน้า) · interior ใช้ปุ่มปุ่มในการ์ด "ออกไปข้างนอก" · ชื่อ/ลำดับ/ไอคอนต้องมาจากรายการเดียว
+- [ ] C2 (ตรวจ v98.1351: `interior.js:12` ใช้ชื่อไทย `NAME` อยู่แล้ว เช่น 'โรงแรมเขากวางทอง' — ข้อ "Inn" น่าจะเกิดเมื่อไม่มี ?name= ต้องดูในเบราว์เซอร์ก่อนแก้) หัวข้อมุมซ้ายบน: town = "PROJECT A / VILLAGE" ตัวเล็ก · place = ชื่อสถานที่ตัวใหญ่+บรรทัดย่อย · interior = การ์ด "Inn" ภาษาอังกฤษ (ยังเป็น id ไม่ใช่ชื่อไทย) · wmap = "🗺 Agrenor"
+- [ ] C3 (C2–C7 เป็นงานรูปลักษณ์ 4 หน้า ต้องดูภาพก่อน/หลังในเบราว์เซอร์ — ยังไม่ลงมือแบบมองไม่เห็น) ปุ่มแถวขวาบน: town 6 ปุ่ม · place 7 ปุ่ม (เพิ่ม "กลับหมู่บ้าน" นำหน้า) · interior ใช้ปุ่มปุ่มในการ์ด "ออกไปข้างนอก" · ชื่อ/ลำดับ/ไอคอนต้องมาจากรายการเดียว
 - [ ] C4 ข้อความคำใบ้ล่างซ้าย 5 แบบ ("คลิกพื้นเพื่อลองเดิน", "ลากเพื่อเลื่อนกล้อง…", "คลิกพื้น = เดิน · คลิกคน = คุย…", "คลิกที่ไหนก็ได้ = เดินไป…") · town มีปุ่ม "เลือกสถานที่…" เพิ่ม place ไม่มี → ทำ hint component เดียว แยกข้อความตามโหมด
 - [ ] C5 ขาดโมดูลใน place เทียบ town: `town-ux`, `hud-art`, `console-ui`, `hd2d`, `town-mood`, `town-npcs`, `town-quest` (ตรวจว่าตั้งใจหรือหลุด — เช่นผลกระทบกับคริสตัลเควส/อารมณ์แสง)
 - [ ] C6 แมพโลกเป็นหย่อมวงรีกลางจอดำ ไม่มีกรอบ/พื้นหลังเหมือนแมพอื่น · interior มีพื้นดำรอบห้องขณะที่ place เป็นฉากเต็มจอ
 - [ ] C7 ทางออก: place = ปุ่ม "กลับหมู่บ้าน" (+PlaceGuide) · interior = "ออกไปข้างนอก" ในการ์ด + ประตูในฉาก → ใช้คำและตำแหน่งเดียวกัน
 
 ### D. ระบบเล็ก ๆ ที่มีหลายสำเนา
-- [ ] D1 toast อย่างน้อย 9 ตัว (`interior.js`, `world-map.js`, `town-battle.js`, `player-shop.js`, `touch-controls.js`, `training-flat.js`, `main-story.js`, `story-fx.js .st-toast`, `editor-ui-memory.js`) → ทำ `Toast.show` กลาง (ตำแหน่ง/สี/เวลาเดียวกัน)
+- [~] D1 (v98.1350 `js/toast.js` — `Toast.show(text,{ms,kind})` โหลดใน 6 หน้าเกม; interior/world-map/town-battle/touch-controls/player-shop เรียกผ่านตัวกลาง มี fallback เดิม · ยังไม่ได้เปิดดูในเบราว์เซอร์ · เหลือ main-story/story-fx `.st-toast`/editor ซึ่งตั้งใจเว้น) toast อย่างน้อย 9 ตัว (`interior.js`, `world-map.js`, `town-battle.js`, `player-shop.js`, `touch-controls.js`, `training-flat.js`, `main-story.js`, `story-fx.js .st-toast`, `editor-ui-memory.js`) → ทำ `Toast.show` กลาง (ตำแหน่ง/สี/เวลาเดียวกัน)
 - [x] (ตรวจ 3 ธ.ค.: `ProjectThai` กับ `TownThai` ชี้ไฟล์ Noto Sans Thai ตัวเดียวกัน (`assets/village-town/noto-sans-thai-*.woff2`) = ซ้ำแค่ชื่อ · `VillageThai`/`AgThai` = ฟอนต์เกม (VillageThai 40 จุด) · `Wizzta` = โลโก้หน้าเปิดเท่านั้น → ไม่มีของซ้ำที่ต้องรวมเพิ่ม) D2 ฟอนต์ไทยหลายชุด: `VillageThai`, `AgThai`, `TownThai`, `ProjectThai`, `Wizzta` + ค่า `system-ui` → ตรวจว่าอันไหนใช้หน้าไหน ควรเหลือ 1–2 ชุด
 - [ ] D3 กล่องโมดัล/เมนู: `<dialog>` (town/place/console-ui) vs `wm-modal-bg` (แมพโลก) vs แผงเขียนเองใน `interior.js` (`in-party`) vs `pauseEl` ในสนามรบ → สไตล์ VA ให้ตรงกัน (ตาม AGENTS: VA)
-- [ ] D4 ปุ่ม Esc: จัดการแยกกัน 7+ จุด (town 4, place 1, interior 1, world-map 2, town-battle 4, console-ui 2) ไม่มีลำดับชั้นเดียว (เมนู > กล่อง > เมนูหยุด) → ตัวจัดการ Esc กลาง
+- [ ] D4 (ตรวจแล้ว v98.1350: ~50 จุด ส่วนใหญ่ใช้ capture+stopPropagation ตามชั้นอยู่แล้ว — รวมศูนย์ต้องทดสอบในเบราว์เซอร์ทีละหน้า จึงยังไม่รื้อ) ปุ่ม Esc: จัดการแยกกัน 7+ จุด (town 4, place 1, interior 1, world-map 2, town-battle 4, console-ui 2) ไม่มีลำดับชั้นเดียว (เมนู > กล่อง > เมนูหยุด) → ตัวจัดการ Esc กลาง
 - [ ] D5 กล้อง: ลาก/ซูมมี 5 ชุดโค้ดแยก (ค่าความเร็ว/ขีดจำกัดซูม/ปุ่มคีย์ไม่รับประกันว่าตรงกัน)
 - [ ] D6 Shift-walk/จอยสติ๊ก (`shift-walk`, `touch-controls`) ลงทะเบียนในแมพเดินอิสระ 3 หน้า ตามที่ตั้งใจ · ตรวจว่า place-interior ใช้ปุ่ม/เคอร์เซอร์เดียวกับ town
 

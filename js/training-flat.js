@@ -10,6 +10,7 @@
   if (typeof s === 'undefined') return;
   const XP_EACH = 6, XP_DAY = 36, MINUTES = 30, FATIGUE = 6;
   function toast(msg) { try { root.PlayerShop?.toast?.(msg) } catch (e) { } try { $('message').textContent = msg } catch (e) { } }
+  try { root.BattleLauncher?.warm() } catch (e) { }
   function open() {
     if (document.getElementById('trainBattle')) return;
     const g = s, v = s.village;
