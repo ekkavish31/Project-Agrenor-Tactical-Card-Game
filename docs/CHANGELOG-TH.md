@@ -10035,3 +10035,14 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - **ใหม่:** `js/code-portrait-gl.js` (`CodePortraitGL.render(spec,id)`) — fragment shader SDF วาดครึ่งตัว 128×128 ครบ 10 ตัวละคร (ไหล่ คอ หัว ผม/ฮู้ด/หมวกเหล็ก หน้า และของประจำตัว: หนวด/แผล/เครื่องหมายอาทิตย์/กากบาท/หน้ากาก/เหรียญ/ไฟ ฯลฯ + vignette) อ่านเป็น PNG data URL ครั้งเดียว `CodePortraits.get` เก็บ cache เหมือนเดิม → ไม่มีงานวาดต่อเฟรม
 - **fallback:** WebGL ใช้ไม่ได้ (หรือเทสต์ใน node) → ใช้โค้ด 2D เดิมใน `code-portraits.js`
 - **ตรวจ:** เทียบ 10 ตัวละคร GL vs 2D เคียงกันด้วย chromium swiftshader — เหมือนกันเกือบทุกจุด (ฮู้ดบางลงเล็กน้อย) ไม่มี error · เพิ่ม `<script>` ใน story-map.html / world-map.html
+# v98.1400 — 3 ธ.ค. 2026 (ไอคอนจุดพบ ย้ายเลขจาก v98.1398)
+
+- **ไอคอนจุดพบบนแมพโลก:** `js/world-map.js` โหลดภาพ `assets/ui/wm-icons/<type>.webp` ถ้ามี ไม่มี = ใช้อีโมจิเดิม (ไม่เกิด 404) · ภาพ 9 ไฟล์ยังต้องเจนนอกระบบ → `docs/USER-TODO.md` ข้อ ⑤
+- **ตรวจค้าง §33:** ปุ่มผู้สร้าง/คำเมนู/ชื่อธาตุ แก้แล้วหรือตั้งใจ (บันทึกใน TODO) 
+
+# v98.1400 — 3 ธ.ค. 2026
+
+- **§42 E1 (ผู้ใช้เลือก ข):** สนามรบแสดงชื่อเหนือหัวด้วย `NamePlate` เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู (`js/town-battle.js` · `battle-field.html` โหลด `name-plate.js` เพิ่ม) · ถ่ายภาพ desktop แล้ว · e2e สนามรบจอแคบ 25 ผ่าน · ยังไม่ได้ลองบนมือถือจริง
+
+## v98.1400 (ต่อ) — ถอน WebGL ของ code-portraits
+- ผู้ใช้ชี้ว่าตัวละครเหล่านี้มีภาพวาดจริงอยู่แล้ว (`assets/portraits/story/*`) → ถอน `js/code-portrait-gl.js` และ hook/`<script>` ใน `code-portraits.js` / `story-map.html` / `world-map.html` · `CodePortraits` กลับเป็นโค้ด 2D สำรองของตัวที่ยังไม่มีภาพ (clerk, ingrid) · TODO ระบุว่าไม่ต้องย้าย
