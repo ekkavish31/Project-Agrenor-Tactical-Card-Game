@@ -39,6 +39,7 @@ function absentMate(t, S) { for (const [n, k] of Object.entries(MATES)) if (!wit
 const EXEMPT = [
   [/สัตว์ทมิฬดมกลิ่น Mip|สัตว์ทมิฬตัวสุดท้ายล้มลงข้างเทียน/, 'moonRite: ตัวเบาบางถูกกลิ่น Mip ดึงมา (A5 · A8)'],
   [/ชาวบ้านเรียกมันว่าไข้ควันหรือไข้ทมิฬ/, 'หมอไอรีน: ผู้ป่วยเดินทางมาหา (A5 · A7)'],
+  [/คาราวานสองขบวนเห็นสัตว์ตาควัน/, 'nolasaVote: ขบวนที่ผ่านชายเขาตะวันออกเห็นตัวเบาบาง แล้วเล่าต่อ (A5 · เล่าว่าเห็นระหว่างทาง ไม่ใช่ที่โนลาซา)'],
   [/รวงผึ้งด้านตะวันออกมีคราบดำ/, 'brookBees: ผึ้งบินไปทางตะวันออก ตัวเบาบางไปไกลได้ (A5)']
 ];
 /* a line that names a place happens THERE (e.g. a crossroad in one town that travels to Deepcairn) */

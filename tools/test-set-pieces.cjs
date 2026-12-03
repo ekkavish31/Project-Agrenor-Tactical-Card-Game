@@ -60,4 +60,8 @@ for (const id of ['campDefense', 'moonGuard']) { const { st, S2 } = mkDef(id); o
   ok(!!(G.talk.start && G.talk.reveal && G.talk.soft && G.talk.win), 'goatStreet has start / reveal / soft / win talk');
   for (const id of ['hungerPit', 'convoyPass', 'campDefense', 'moonGuard', 'dragonLair']) ok(!!SP.get(id).talk?.win && !!SP.get(id).talk?.lose, id + ' has win + lose talk');
   const { st } = mkDef('moonGuard'); st.round = 2; const r3 = st.rules.onHeroTurn(st); ok(r3.some(x => x.type === 'talk' && x.lines.length), 'moonGuard round 3 emits a talk step'); }
+/* v98.1335 · §48.13 fixed fields of the main-quest fights */
+{ const fs = require('fs'), MQsrc = fs.readFileSync(__dirname + '/../js/main-quests.js', 'utf8'), WMsrc = fs.readFileSync(__dirname + '/../js/world-map.js', 'utf8');
+  for (const [id, kind, n] of [['ruinHut', 'wolf', 3], ['wallFront', 'blightWolf', 3]]) { const S = SP.get(id); ok(S && SP.validate(S).length === 0 && S.obj.type === 'rout', id + ' valid rout scene'); ok(S.enemies.length === n && S.enemies.every(e => e.kind === kind), id + ' has the quest\'s ' + n + ' × ' + kind); ok(new RegExp("scene: '" + id + "'").test(MQsrc), id + ' used by its quest step'); ok(!S.talk && !S.intro, id + ' adds no story lines') }
+  ok(/scene: o\.scene/.test(WMsrc), 'world-map passes the quest scene to battle()'); }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
