@@ -76,6 +76,14 @@ function codeScan() {
   }
 }
 
+/* v98.1354 · pictures whose names a script BUILDS at load time (so no file name is written anywhere): ask the script itself. hero-attacks.js lists every attack frame of the heroes + Bram · Luna · Kier · Mil in HeroAttacks.SETS */
+function registered() {
+  try {
+    global.window = global; delete require.cache[require.resolve('../js/hero-attacks.js')]; require('../js/hero-attacks.js');
+    for (const [who, sets] of Object.entries(global.HeroAttacks?.SETS || {})) for (const [name, set] of Object.entries(sets)) for (const src of set.srcs) { add(src, 'เขียนไว้ใน: ท่าโจมตีของตัวละคร (' + who + ' · ' + name + ' · js/hero-attacks.js)'); add(twin(src), 'เขียนไว้ใน: ท่าโจมตีของตัวละคร (' + who + ' · ' + name + ' · js/hero-attacks.js)') }
+  } catch (e) { console.error('registered(): ' + e.message) }
+}
+
 async function runtime() {
   const { chromium } = require('playwright'), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 800 } });
   let cur = null; p.on('request', r => { const u = r.url(); if (!u.startsWith(BASE)) return; const f = decodeURIComponent(u.slice(BASE.length).split('?')[0]); if (/^assets\//.test(f)) { add(f, 'เห็นโหลดจริงตอน: ' + cur); add(twin(f), 'เห็นโหลดจริงตอน: ' + cur) } });
@@ -84,7 +92,7 @@ async function runtime() {
 }
 
 (async () => {
-  codeScan(); if (!process.argv.includes('--code-only')) await runtime();
+  codeScan(); registered(); if (!process.argv.includes('--code-only')) await runtime();
   /* v98.1352 · --merge: redo only the code scan, keep the 'เห็นโหลดจริง' (runtime) lines of the current data/asset-usage.js (the page runs are slow) */
   if (process.argv.includes('--merge')) { try { global.window = {}; require(path.join(ROOT, 'data/asset-usage.js')); for (const [k, L] of Object.entries(global.window.ASSET_USAGE || {})) for (const x of L) if (x.startsWith('เห็นโหลดจริง')) add('assets/' + k, x) } catch (e) { console.error('merge: no old usage file', e.message) } }   /* --code-only: skip the (slow) page runs, for quick checks */
   const out = {}; let none = 0;
