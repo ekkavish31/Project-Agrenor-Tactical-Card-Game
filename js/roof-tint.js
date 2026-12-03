@@ -1,4 +1,4 @@
-/* v98.1351 · ROOF TINT — the same building, a different roof colour per town (creator 3 Dec 2026 · TODO 48.15 TB1e).
+/* v98.1352 · ROOF TINT — the same building, a different roof colour per town (creator 3 Dec 2026 · TODO 48.15 TB1e).
    • DRAWN, NOT STORED: the picture file is never changed and no copy is made. A building piece draws the ORIGINAL picture through a tint (cached canvas per picture × palette), so editing the
      main picture / its frames / its 3 ticks is picked up at once. The tint changes colour only (no shape) → the blue / red frames and the size ticks of the picture stay valid for every colour.
    • ONLY READY BUILDINGS: a picture is tinted only when ArtReady says it is a `building` that passed all 3 ticks (🟦 🟥 📐) — the same list the town builder uses — AND it has a roof zone.

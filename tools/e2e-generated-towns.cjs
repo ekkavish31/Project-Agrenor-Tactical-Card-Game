@@ -1,4 +1,4 @@
-/* v98.1352 · node tools/e2e-generated-towns.cjs — the generated towns (js/town-builder.js) in the REAL game: world map → town menu offers 🚶 → the generated map opens with stations + roads. Screenshots with SP=<dir>. */
+/* v98.1353 · node tools/e2e-generated-towns.cjs — the generated towns (js/town-builder.js) in the REAL game: world map → town menu offers 🚶 → the generated map opens with stations + roads. Screenshots with SP=<dir>. */
 /* v98.1289 · node tools/e2e-town-walk.cjs — TODO §48.5 walkable towns, played through the REAL game (index.html → world map → town menu → 🚶 → sub-map → station → back):
    1 the Deepcairn town menu offers "🚶 เดินในเมือง"   2 it opens village-place.html?place=m-deepcairn-square (world frame hidden)
    3 the stations carry the live menu options (+ people)   4 a choice at a station returns to the world map and runs there   5 after it the walk map opens again
