@@ -51,6 +51,7 @@
     [/^assets\/[^/]+\.(webp|png|jpg)$/, 'village', 'ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets)'],
     [/^docs\/lore\//, 'lore', 'แผนที่โลกที่เจ้าของวาด'],
     [/^(archive|_archive|dev|tools\/out)\//, 'archive', m => m[1]],
+    [/^docs\/asset-fit\/baked\//, 'archive', 'asset-fit (ภาพที่ปรับฐานแล้ว รอใช้แทนของเดิม)'],   /* v98.1342 · the asset-fit session's baked copies (docs/asset-fit/registry.json) */
     [/^art-production\//, 'archive', 'art-production (แผ่นสไปรต์ต้นฉบับ)'],
     [/^[^/]+\.(png|webp|jpe?g|gif|svg)$/, 'archive', 'ไฟล์ระดับบนสุดของรีโป'],
   ];
