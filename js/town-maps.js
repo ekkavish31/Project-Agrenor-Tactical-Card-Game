@@ -1,4 +1,4 @@
-/* v98.1356 · TOWN MAPS — every town on the FERNVALE-TYPE map (village-town.html?town=<id>) (creator 3 Dec 2026 · TODO 48.15 TB1f).
+/* v98.1359 · TOWN MAPS — every town on the FERNVALE-TYPE map (village-town.html?town=<id>) (creator 3 Dec 2026 · TODO 48.15 TB1f).
    "A town must use the Fernvale kind of map, not the sub-map" — so village-town.html is now multi-town:
    • ?town=<id> (id ≠ fernvale) → this file decides the town's places (`base`), gates (`exits`), starting layout (VillageDefaultLayout format: places x/y %, facing SW/SE, roads as polylines, kinds) and where the hero appears.
    • OWN SAVES PER TOWN: the 5 browser-storage keys of the village page get the suffix '@<id>' (layout, positions, custom places, hidden places, prefabs). Fernvale (no ?town) keeps its keys untouched, so nothing of Fernvale can leak into a town or the other way round.
