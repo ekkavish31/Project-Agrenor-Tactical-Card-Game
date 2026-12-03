@@ -454,6 +454,31 @@
     1: ['หมาบ้านท้ายหมู่บ้านไม่ยอมกินข้าวมาสองวัน ตามันขุ่นแปลก ๆ', 'แกะของคนเลี้ยงแกะตัวหนึ่งยืนนิ่งหันไปทางเหนือทั้งคืน', 'หมอยาบอกว่าถ้าเห็นสัตว์ตาขุ่น อย่าเข้าใกล้ บอกนางก่อน'],
     2: ['เมื่อคืนมีสัตว์ตาควันเดินผ่านรั้วทุ่ง ยามไล่มันไปได้ แต่ไม่มีใครนอนหลับ', 'บ้านหมอยาเปิดห้องแยกแล้ว เผื่อมีใครในหมู่บ้านตาเป็นควัน', 'ข้าเลิกปล่อยเด็ก ๆ ไปเล่นริมป่าแล้ว ช่วงนี้ไม่ไว้ใจอะไรเลย']
   };
-  root.VillageLines = { STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
+  /* v98.1362 · N2 — "remember when" lines (TODO §41). No new facts: they only say that a thing the game itself recorded happened.
+     MEMORY[type] = what THEY went through (their own L3 log) · BOND.hero[type] = {min, lines} what they went through at your side (L4 with 'hero' · count ≥ min)
+     BOND.other[type] = what they saw happen to someone else ({who} = that person). Slots as everywhere else ({self} {name} {who} {job} {dest}). */
+  const MEMORY = {
+    'want:done': ['ข้ายังจำได้ที่เจ้าช่วยเรื่องที่ข้าขอไว้ — ขอบใจอีกครั้งนะ', 'ครั้งก่อนเจ้าช่วยข้าไว้ ข้าไม่ลืมหรอก'],
+    'job:done': ['งาน{job}ที่ข้าไปทำคราวก่อน ยังนึกถึงอยู่เลย', 'ตั้งแต่กลับจากงานคราวก่อน ข้าเดินเร็วขึ้นนะ ลองถามดูได้'],
+    'job:hurt': ['แผลจากงานคราวก่อน ทำให้ข้าระวังตัวขึ้นเยอะ', 'คราวก่อนข้าเจ็บมา เลยรู้ว่าอะไรควรเตรียมไว้'],
+    'recruit:join': ['ตั้งแต่ข้าเข้าร่วมทีมกับเจ้า วันเวลาก็ผ่านไปเร็วขึ้นเยอะ', 'วันที่ข้าตกลงไปกับเจ้า ข้ายังจำได้ชัด']
+  };
+  const BOND = {
+    hero: {
+      'battle:win': { min: 3, lines: ['ข้าอยู่ข้างเจ้ามาหลายศึกแล้ว เริ่มรู้ใจกันแล้วนะ', 'สู้ข้างกันมาหลายครั้ง ข้าอ่านจังหวะเจ้าออกแล้ว'] },
+      'battle:lose': { min: 1, lines: ['ศึกที่เราแพ้คราวก่อน ข้ายังจำได้ — คราวหน้าไม่พลาดแล้ว', 'เราเคยแพ้มาด้วยกัน ข้าไม่ลืมว่ามันรู้สึกยังไง'] },
+      'camp:ambush': { min: 1, lines: ['คืนที่ค่ายถูกบุก ข้าไม่ลืมแน่', 'หลังคืนนั้นที่ค่าย ข้านอนหลับไม่สนิทไปหลายวัน'] },
+      'boss:win': { min: 1, lines: ['ตอนเราล้มตัวใหญ่นั่น ข้ายังใจเต้นแรงอยู่เลย', 'เรื่องที่เราจัดการตัวใหญ่นั่นได้ ข้าอยากเล่าให้ใครสักคนฟังอยู่ตลอด'] },
+      'chest:found': { min: 2, lines: ['หลายครั้งแล้วที่เราเจอของดีระหว่างทาง ข้าว่าเจ้ามีโชคนะ'] }
+    },
+    other: {
+      'party:ko': { min: 1, lines: ['ตอน{who}ล้มคราวก่อน ข้ายังจำภาพนั้นได้ติดตา', '{who}เคยล้มต่อหน้าข้า ตั้งแต่นั้นข้าเตือนให้ระวังตัวเสมอ'] },
+      'recruit:join': { min: 1, lines: ['วันที่{who}เข้าร่วมทีม ข้าอยู่ตรงนั้นด้วย ยังนึกถึงอยู่เลย'] },
+      'duel:win': { min: 1, lines: ['ดวลของ{who}คราวนั้น ข้าเห็นกับตา'] },
+      'duel:lose': { min: 1, lines: ['ตอน{who}แพ้ดวล ข้าอยู่แถวนั้น ไม่มีใครกล้าหัวเราะเลย'] },
+      'scene': { min: 3, lines: ['ข้ากับ{who}คุยกันบ่อยจนเริ่มเดาได้ว่าอีกฝ่ายจะพูดอะไร'] }
+    }
+  };
+  root.VillageLines = { MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -8,7 +8,7 @@
    Content lives in js/village-lines.js; this file is logic only and runs in node for tests (tools/test-village-mind.cjs). */
 (function (root) {
   'use strict';
-  const KEY = 'agrenor-mind-v1', VERSION = 1, MAX_EVENTS = 120, NPC_RECENT = 15, GLOBAL_RECENT = 30;
+  const KEY = 'agrenor-mind-v1', VERSION = 1, MAX_EVENTS = 120, NPC_RECENT = 15, GLOBAL_RECENT = 30, MAX_LOG = 30, MAX_WITH = 24;   /* v98.1362 · N2: per-person log (L3) and bond table (L4) — additive fields of the same save, so VERSION stays 1 */
 
   function create(opt = {}) {
     const LN = opt.lines || root.VillageLines;
@@ -27,6 +27,9 @@
       if (!m.v) m = { ...blank(), events: Array.isArray(m.events) ? m.events : [] };   // v0 (pre-release) → v1
       const b = blank(); for (const k in b) if (m[k] == null || typeof m[k] !== typeof b[k] || Array.isArray(m[k]) !== Array.isArray(b[k])) m[k] = b[k];
       m.events = m.events.filter(e => e && typeof e.type === 'string' && typeof e.t === 'number' && LN.EVENTS[e.type]);
+      for (const id of Object.keys(m.npc)) { const n = m.npc[id]; if (!n || typeof n !== 'object') { delete m.npc[id]; continue }   /* v98.1362 · N2: old saves have no log / facts / with; broken ones are reset, never thrown */
+        if (!Array.isArray(n.log)) n.log = []; else n.log = n.log.filter(x => x && typeof x.k === 'string' && typeof x.t === 'number').slice(-MAX_LOG);
+        if (!n.facts || typeof n.facts !== 'object' || Array.isArray(n.facts)) n.facts = {}; if (!n.with || typeof n.with !== 'object' || Array.isArray(n.with)) n.with = {} }
       m.v = VERSION; return m;
     }
     /* v97.21 (R5): several pages (village, world map, rooms) each keep a Mind; each used to write its whole cached copy and wipe what another
@@ -36,13 +39,41 @@
     function load() { let raw = null; try { raw = store?.getItem(KEY) ?? null } catch (e) { } if (M && raw === lastRaw) return M; let obj = null; try { obj = JSON.parse(raw || 'null') } catch (e) { } M = migrate(obj); lastRaw = raw; return M }
     function save() { try { const s = JSON.stringify(M); store?.setItem(KEY, s); lastRaw = s } catch (e) { } }
     function reload() { M = null; return load() }
-    const npc = id => { const m = load(); const n = (m.npc[id] ||= {}); n.said ||= {}; n.recent ||= []; n.aff ??= 0; n.flags ||= {}; return n };
+    const npc = id => { const m = load(); const n = (m.npc[id] ||= {}); n.said ||= {}; n.recent ||= []; n.aff ??= 0; n.flags ||= {}; n.log ||= []; n.facts ||= {}; n.with ||= {}; return n };
+
+    /* ---------- v98.1362 · N2 · L3 / L4 per-person memory (docs/NPC-DIALOGUE-LAYERS-TH.md §4.4–4.5) ----------
+       L3 log: what THIS person did / went through (events whose `who` is them): the latest MAX_LOG entries in detail {t, k: type, x: short detail};
+       the older ones are folded into permanent facts[type] = {n, first, last} so a long game never grows the save.
+       L4 with[other]: who was around when something happened to / with `other` (witnesses, scenes) — counted per other person {n, last, k:{type:count}};
+       `other` is a villager id, a companion key, or 'hero' (the player). Nothing here is shown by itself: talk() picks a "remember when" line from LN.MEMORY / LN.BOND. */
+    const short = s => String(s || '').slice(0, 40);
+    function note(id, type, x) {
+      const n = npc(id), t = clock(); n.log.push({ t, k: type, ...(x ? { x: short(x) } : {}) });
+      while (n.log.length > MAX_LOG) { const o = n.log.shift(), f = (n.facts[o.k] ||= { n: 0, first: o.t, last: o.t }); f.n++; f.last = Math.max(f.last, o.t); if (o.x) f.x = o.x }
+    }
+    const did = (id, type) => { const n = npc(id); return (n.facts[type]?.n || 0) + n.log.filter(x => x.k === type).length };
+    const lastDetail = (id, type) => { const n = npc(id); return [...n.log].reverse().find(x => x.k === type)?.x || n.facts[type]?.x || '' };
+    function bond(id, other, type) {
+      if (!id || !other || id === other) return; const n = npc(id), t = clock(), w = (n.with[other] ||= { n: 0, last: t, k: {} });
+      w.n++; w.last = t; w.k[type] = (w.k[type] || 0) + 1;
+      const ks = Object.keys(n.with); if (ks.length > MAX_WITH) { const old = ks.sort((a, b) => n.with[a].last - n.with[b].last)[0]; if (old !== other) delete n.with[old] }
+    }
+    /* "remember when" lines for small talk: own history (LN.MEMORY[type]) and what they went through with someone else / with you (LN.BOND) */
+    function memoryLines(id) {
+      const n = npc(id), out = [], M1 = LN.MEMORY || {}, B1 = LN.BOND || {};
+      for (const k of Object.keys(M1)) if (did(id, k)) { const x = lastDetail(id, k), e = { jobName: x, destName: x, event: x }; for (const t of M1[k]) out.push(fillSlots(t, e, id)) }
+      for (const [o, w] of Object.entries(n.with)) for (const k of Object.keys(w.k)) { const def = (o === 'hero' ? B1.hero : B1.other)?.[k]; if (def && w.k[k] >= (def.min || 1)) for (const t of def.lines) out.push(fillSlots(t, { who: o === 'hero' ? null : o }, id)) }
+      return out;
+    }
 
     /* ---------- events ---------- */
     function emit(type, data = {}) {
       const m = load(), def = LN.EVENTS[type]; if (!def) return null;
       const e = { id: ++m.seq, type, t: data.t ?? clock(), ...data }; delete e.witness; if (data.witness) e.seen = [].concat(data.witness);
       m.events.push(e); m.counts[type] = (m.counts[type] || 0) + 1;
+      { const subj = typeof e.who === 'string' && e.who ? e.who : 'hero';   /* v98.1362 · N2: L3 for the one it happened to · L4 for everyone who was there */
+        if (subj !== 'hero') note(subj, type, e.jobName || e.destName || e.event || '');
+        for (const w of e.seen || []) bond(w, subj, type) }
       if (e.biome) m.counts[type + '@' + e.biome] = (m.counts[type + '@' + e.biome] || 0) + 1;
       if (e.dest) m.counts[type + '@' + e.dest] = (m.counts[type + '@' + e.dest] || 0) + 1;
       prune(); save(); return e;
@@ -204,6 +235,7 @@
         if (ws?.done) pool.push(...ws.def.after, ...ws.def.after);
         if (ws?.asked && !ws.done && rng() < .3) pool.push('ยังรอเรื่องที่ข้าขอไว้นะ — ' + ws.def.hint);
         if (n.flags.hurtUntil > now) pool.push('แผลจากงานคราวก่อนยังเจ็บอยู่เลย … แต่ไม่เป็นไรหรอก');
+        for (const l of memoryLines(id)) pool.push(l, l);   /* v98.1362 · N2: "remember when" — what they did / went through with you or others (L3 · L4) */
         for (const l of warTalk()) pool.push(l);   /* v98.1245 · the war reaches village small talk (LN.WAR_TALK) */
         if (away(id, now)) pool = ['…'];
         out = { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
@@ -244,7 +276,8 @@
       const now = clock(), m = load(); present = present.filter(id => !away(id, now));
       const ok = LN.SCENES.filter(sc => sceneOk(sc, present, ctx, now));
       let sc = ok.find(s => s.when?.ev) || (ok.length ? pick(ok) : null), e = {};
-      if (sc) { m.scenes[sc.id] = now; if (sc.effect?.rel) addRel(...sc.effect.rel); const ev = sc.when?.ev?.split('@'); if (ev) e = load().events.filter(x => x.type === ev[0] && (!ev[1] || x.dest === ev[1])).slice(-1)[0] || {}; save(); return { id: sc.id, lines: sc.lines.map(([who, t]) => [who, fillSlots(t, e, who)]) } }
+      if (sc) { m.scenes[sc.id] = now; for (const a of sc.who) for (const b of sc.who) bond(a, b, 'scene');   /* v98.1362 · N2: L4 — they talked together */
+        if (sc.effect?.rel) addRel(...sc.effect.rel); const ev = sc.when?.ev?.split('@'); if (ev) e = load().events.filter(x => x.type === ev[0] && (!ev[1] || x.dest === ev[1])).slice(-1)[0] || {}; save(); return { id: sc.id, lines: sc.lines.map(([who, t]) => [who, fillSlots(t, e, who)]) } }
       /* nothing written for them: a small generic chat between two people (once per pair every half day) */
       const P = people(), cand = present.filter(id => P[id] && !P[id].benched);
       if (cand.length < 2) return null;
@@ -252,11 +285,11 @@
       if (m.scenes[key] != null && now - m.scenes[key] < 12) return null;
       const tpl = pick(LN.PAIR), line = id => { const p = P[id]; const own = p.lines?.[ctx.period] || p.lines?.day || []; return fresh(id, [...own, ...voiceOf(id).small]) || '…' };
       const al = line(a), bl = line(b);
-      m.scenes[key] = now; addRel(a, b, .5); save();
+      m.scenes[key] = now; addRel(a, b, .5); bond(a, b, 'chat'); bond(b, a, 'chat'); save();
       return { id: key, lines: tpl.map(([w, t]) => { const self = w === 'a' ? a : b; return [self, fillSlots(t.replace(/\{a\}/g, P[a].name).replace(/\{b\}/g, P[b].name).replace(/\{arole\}/g, P[a].role).replace(/\{brole\}/g, P[b].role).replace(/\{aline\}/g, al).replace(/\{bline\}/g, bl), {}, self)] }) };
     }
 
-    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, fillSlots, get state() { return load() } };
+    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, fillSlots, get state() { return load() } };
   }
 
   root.VillageMind = { create };
