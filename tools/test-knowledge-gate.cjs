@@ -40,6 +40,11 @@ for (const [variant, setup] of [['plain', () => ({})], ['supply exposed + ranger
   }
 }
 ok(seenGated > 20, 'the gate opens: gated topics DO appear once the story reached them (' + seenGated + ' lines)');
+/* ---- every hand-written beat (all statuses, both sibling versions): speakable exactly when every gate it touches is open ---- */
+{ const beatTexts = Object.values(L.BEATS).flat().flatMap(b => typeof b.say === 'string' ? [[b.id, b.say]] : Object.entries(b.say).map(([r, t]) => [b.id + '/' + r, t]));
+  for (const sid of ST.map(x => x.id)) { const g = { day: 1, village: { coins: 0, bag: {}, character: { level: 1, xp: 0 }, story: { mode: 'done' } } }; MS.advanceTo(g, sid, { silent: true }); global.WorldState = { game: () => g };
+    const M = create({ lines: L, people: P, storage: mem(), rng: seeded(2), clock: () => 5, heroName: () => 'เอริน' }), i = idxOf(sid);
+    for (const [id, t] of beatTexts) { const want = L.GATES.filter(gt => gt.re.test(t)).every(gt => OPEN[gt.id](i, {})); ok(M.gateOk(t) === want, 'beat ' + id + ' @' + sid + ': gate agrees with the oracle') } } }
 /* ---- no story at all → nothing gated is said ---- */
 { delete global.WorldState; delete global.MainStory; const M = create({ lines: L, people: P, storage: mem(), rng: seeded(3), clock: () => 5, heroName: () => 'เอริน' });
   ok(!M.gateOk('ก้อนหิวกำลังตื่น') && !M.gateOk('มีใบเรียกพลมาถึงแล้ว') && M.gateOk('วันนี้อากาศดี'), 'without a story the gated topics are closed and ordinary talk is open'); }
