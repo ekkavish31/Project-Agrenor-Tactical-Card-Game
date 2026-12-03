@@ -486,6 +486,13 @@
      `awaiting-lore` / `proposal` rows use the earliest stage that is still safe and stay visible here so a decision of the owner is one edit.
      The engine (js/village-mind.js gateOk) drops every line that matches a row whose `need` is not met: small talk, news, wants, scenes, ask, bubbles.
      Adding a new secret to any text = adding one row here. Sources: docs/lore/MAIN-STORY-CANON.md (S0–S3 spoiler levels · A5 infection · reveal keys) · tools/audit-story-progress.cjs RULES. */
+  /* v98.1371 · TODO §48.14 B3 · the village's actions follow the story (not only the words) — all of it stops after an ending (the war / infection variables reset)
+     JOB_RISK[war] = chance that a job ends in an injury (war 3+: the roads and the forests are worse) · JOB_HURT_WAR = what happened (war ≥ 3 only, no new facts: sourced from SIGNS / A5 "animals near the mine")
+     WORK_BLOCK = who cannot take which job while the infection has reached Fernvale (inf ≥ 1): the herbalist is at home with the sick (Canon A7: early-stage carriers can still be helped) · PATIENT = what he says then */
+  const JOB_RISK = { 0: .15, 1: .15, 2: .15, 3: .30, 4: .40 };
+  const JOB_HURT_WAR = ['ถูกสัตว์ป่าที่ดุกว่าปกติกัดที่ขา', 'เจอด่านทหารบนถนนแล้วถูกผลักล้มข้อมือแพลง', 'วิ่งหนีสัตว์ที่ตาขุ่นจนตกเนิน', 'ถูกคนที่หมดหนทางแย่งห่อเสบียงไปแล้วโดนผลัก'];
+  const WORK_BLOCK = [{ who: 'saf', job: 'forage', inf: 1, why: 'หมอยาซาฟไม่ออกไปเก็บสมุนไพร — มีผู้ป่วยนอนอยู่ที่บ้านและเขาต้องเฝ้าไข้' }];
+  const PATIENT = { saf: { 1: ['มีคนนอนอยู่หลังบ้านข้าสองคืนแล้ว ตาเขาขุ่นแปลก ๆ ข้าจึงไม่ไปเก็บยาไกลบ้านช่วงนี้', 'ข้าไม่ไปป่าสมุนไพรหรอก ตอนนี้ต้องนั่งเฝ้าผู้ป่วยทั้งวัน — สมุนไพรรอได้ คนรอไม่ได้'], 2: ['เตียงที่บ้านข้าเต็มแล้ว ข้าให้คนเฝ้าสลับกัน แต่ข้าไม่กล้าออกไปไหนไกล ยาที่ใช้ได้ผลต้องต้มสดทุกคืน', 'คนป่วยบางคนพูดเรื่องที่ข้าไม่เข้าใจ ข้าเลยนั่งฟังจนเช้า … ระยะแรกยังช่วยได้ ข้าจะไม่ยอมให้ใครเลยจุดนั้น'] } };
   const GATES = [
     { id: 'ancient', re: /Glae|Paelas|Aeth|Veshra|Zern|Wyridean|Vaelari|Nul'Duum|กากวิญญาณ/, status: 'confirmed', need: { stage: 'mine' }, src: 'MAIN-STORY-CANON S3' },
     { id: 'hunger', re: /ก้อนหิว/, status: 'confirmed', need: { stage: 'mine' }, src: 'MAIN-STORY-CANON S3' },
@@ -623,6 +630,6 @@
     'palasa.edrin': { voice: 'formal', gossip: 2 }, 'palasa.meril': { voice: 'warm', gossip: 2 },
     'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 }
   };
-  root.VillageLines = { LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
+  root.VillageLines = { LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, JOB_RISK, JOB_HURT_WAR, WORK_BLOCK, PATIENT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
