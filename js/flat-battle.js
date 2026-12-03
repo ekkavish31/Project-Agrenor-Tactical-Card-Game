@@ -934,13 +934,17 @@
     if (!st.cards || st.outcome || st.turn !== 'hero') return { type: 'end' };
     const h = hero(st), foes = opponents(st, h); if (!foes.length) return { type: 'end' };
     const TD = deckLib(), left = crystals(st), hand = st.deck.combat.hand;
+    { /* v98.1332 · staff team cards: buff before the hit when an ally stands close · team heal / shield when someone near is hurt */
+      const near = r => st.units.filter(u => u.side === h.side && alive(u) && dist(u, h) <= r.aura.r), auraAt = test => hand.findIndex((c, k) => { const r = CARD[c.id]; return r?.aura && test(r, near(r)) && !combatBlock(st, k) });
+      let i = left ? auraAt((r, g) => (r.aura.heal || r.aura.guard) && g.some(u => u.hp < u.maxHp * .45) && g.length > 1) : -1; if (i >= 0) return { type: 'combat', index: i };
+      i = left >= 2 && !st.acted ? auraAt((r, g) => r.aura.amp && !h.ambush && g.length > 1 && foes.some(o => dist(o, h) <= 4)) : -1; if (i >= 0) return { type: 'combat', index: i } }
     if (left && !st.acted) {   // 1. the hit that does the most (a kill counts triple)
       let best = null;
       hand.forEach((c, i) => { const r = CARD[c.id]; if (!r || r.self || combatBlock(st, i)) return; const pv = preview(st, i); if (!pv || pv.self) return; const sc = pv.total * (pv.kill ? 3 : 1) - r.st * .3; if (!best || sc > best.sc) best = { i, sc } });
       if (best) return { type: 'combat', index: best.i };
     }
     if (left && h.hp < h.maxHp * .4) {   // 2. hurt: heal / guard / dodge
-      const i = hand.findIndex((c, k) => { const r = CARD[c.id]; return r?.self && (r.heal || r.guard || r.evade || r.counter) && !combatBlock(st, k) }); if (i >= 0) return { type: 'combat', index: i };
+      const i = hand.findIndex((c, k) => { const r = CARD[c.id]; return r?.self && (r.heal || r.guard || r.evade || r.counter || r.aura?.heal || r.aura?.guard) && !combatBlock(st, k) }); if (i >= 0) return { type: 'combat', index: i };
     }
     if (left && h.stamina < 25) { const i = hand.findIndex((c, k) => CARD[c.id]?.restore && !combatBlock(st, k)); if (i >= 0) return { type: 'combat', index: i } }
     if (!st.acted) {   // 3. close in: walk with the points we have, else spend a crystal on the biggest move card

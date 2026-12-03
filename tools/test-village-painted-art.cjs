@@ -30,7 +30,7 @@ vm.runInNewContext(read('js/village-painted-art.js'), loading);
 assert.equal(loading.VillagePaintedArt.draw(g, 'g1', 0, 0, 20), false, 'loading keeps existing fallback available');
 vm.runInNewContext(read('js/story-actors.js'), c);
 for (const id of ['clerk', 'vera', 'boss']) for (const mood of ['neutral', 'happy', 'angry', 'sad', 'surprised']) {
-  const src = c.StoryActors.facePic(id, {}, mood); assert.equal(src, 'assets/generated-village/' + id + '.png'); assert.ok(fs.existsSync(path.join(root, src)));
+  const src = c.StoryActors.facePic(id, {}, mood); assert.match(src, new RegExp('^assets/(generated-village/' + id + '\\.png|portraits/story/' + id + '-[a-z]+\\.webp)$'), id + ' ' + mood + ' → ' + src); assert.ok(fs.existsSync(path.join(root, src)), src);   /* v98.1334: a painted story portrait (per mood) wins over the old generated face when it exists */
 }
 c.s = { village: { party: [{ key: 'sib' }, { key: 'sigrid' }] } }; c.Companions = { ROSTER: { sigrid: { name: 'Sigrid' } } };
 vm.runInNewContext(read('js/story-data.js'), c);
@@ -43,7 +43,7 @@ for (const [page, consumer] of [['index.html', 'js/story-fx.js'], ['village-plac
 }
 assert.ok(read('js/webp-redirect.js').includes('generated-village'), 'native PNG files must bypass legacy WebP rewriting');
 const M = JSON.parse(read('data/asset-manifest.json'));
-for (const a of M.assets.filter(a => (a.file || '').startsWith('assets/generated-village/'))) {
+for (const a of M.assets.filter(a => (a.file || '').startsWith('assets/generated-village/') && a.file.endsWith('.png'))) {   /* v98.1334: later event art is stored as WebP */
   const bytes = fs.readFileSync(path.join(root, a.file)); assert.equal(bytes.subarray(1, 4).toString(), 'PNG', a.file);
   const w = bytes.readUInt32BE(16), h = bytes.readUInt32BE(20); assert.ok(w >= 1000 && h >= 700, a.file);
   if (a.transparent) assert.equal(bytes[25], 6, a.file + ' alpha channel');
