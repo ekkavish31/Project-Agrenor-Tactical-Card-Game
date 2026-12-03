@@ -144,7 +144,18 @@
       remember(id, core); if (o) n.recent.push(o); if (c) n.recent.push(c); n.recent = n.recent.slice(-NPC_RECENT);
       return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
+    /* v98.1366 · N4 · level-B lines: this voice's own words for the current public development (LN.VOICE_NEWS · war phase 1–4 · infection at Fernvale 1–2) */
+    function voiceNews(id, war, inf) {
+      const V = LN.VOICE_NEWS?.[people()[id]?.voice] || LN.VOICE_NEWS?.warm; if (!V) return [];
+      return [...(war >= 1 && war <= 4 ? V['war' + war] || [] : []), ...(inf >= 1 ? V['blight' + Math.min(2, inf)] || [] : [])];
+    }
+    function voiceNewsNow(id) {
+      const { MS, g } = worldNow(); if (!MS || !g) return [];
+      try { if (MS.flag(g, 'ending')) return []; return voiceNews(id, MS.war(g) || 0, MS.infection?.(g, 'fernvale') || 0) } catch (e) { return [] }
+    }
     function reactLines(id, e) {
+      if (e.type === 'story:stage') return { list: voiceNews(id, e.war || 0, e.inf || 0), personal: false };   /* v98.1366 · N4: the stage changed → each voice reacts in its own words */
+      if (e.type === 'town:event') return { list: LN.TOWN_REACT?.[e.kind] || [], personal: false };
       /* v98.1331 · TODO §48.14 B1: main-story news — by what the player chose (e.kind), the same for every voice (compose() adds the voice) */
       if (/^story:/.test(e.type) && LN.STORY_REACT) { const R = LN.STORY_REACT[e.type.slice(6)] || LN.STORY_REACT[{ cross: 'cross', quest: 'quest', mipRan: 'mipRan', ending: 'ending' }[e.type.slice(6)]]; const list = Array.isArray(R) ? R : (R?.[e.kind] || R?.none || []); return { list, personal: false } }
       const per = LN.PERSONAL[id] || {}, keys = [e.type + '@' + e.dest, e.type + '@' + e.biome, e.type];
@@ -259,6 +270,7 @@
         if (ws?.asked && !ws.done && rng() < .3) pool.push('ยังรอเรื่องที่ข้าขอไว้นะ — ' + ws.def.hint);
         if (n.flags.hurtUntil > now) pool.push('แผลจากงานคราวก่อนยังเจ็บอยู่เลย … แต่ไม่เป็นไรหรอก');
         for (const l of memoryLines(id)) pool.push(l, l);   /* v98.1362 · N2: "remember when" — what they did / went through with you or others (L3 · L4) */
+        for (const l of voiceNewsNow(id)) pool.push(l, l);   /* v98.1366 · N4: this voice's own words for the war / infection right now */
         for (const l of warTalk()) pool.push(l);   /* v98.1245 · the war reaches village small talk (LN.WAR_TALK) */
         if (away(id, now)) pool = ['…'];
         return { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
@@ -315,7 +327,7 @@
       return { id: key, lines: tpl.map(([w, t]) => { const self = w === 'a' ? a : b; return [self, fillSlots(t.replace(/\{a\}/g, P[a].name).replace(/\{b\}/g, P[b].name).replace(/\{arole\}/g, P[a].role).replace(/\{brole\}/g, P[b].role).replace(/\{aline\}/g, al).replace(/\{bline\}/g, bl), {}, self)] }) };
     }
 
-    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, gateOk, know, fillSlots, get state() { return load() } };
+    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, gateOk, know, fillSlots, get state() { return load() } };
   }
 
   root.VillageMind = { create };
