@@ -1,0 +1,153 @@
+{
+ "img:assets/village-town/buildings/npc-house-1.webp": {
+  "template": {
+   "ref": 1005,
+   "sw": 12.5,
+   "sh": 9.0,
+   "orderU": -2.75,
+   "orderV": -3.0,
+   "fw": 13.0,
+   "fh": 9.5,
+   "blockU": -2.5,
+   "blockV": -2.75,
+   "block": true,
+   "ps": {
+    "cx": 0.1875,
+    "l": 0.2789,
+    "r": -0.225
+   }
+  },
+  "heroRatio": 6.959,
+  "enter": [
+   [
+    -3.93,
+    2.1
+   ]
+  ]
+ },
+ "img:assets/village-town/buildings/npc-house-4.webp": {
+  "template": {
+   "ref": 745,
+   "sw": 11.5,
+   "sh": 3.5,
+   "orderU": -1.25,
+   "orderV": -1.25,
+   "fw": 12.0,
+   "fh": 4.0,
+   "blockU": -1.0,
+   "blockV": -1.0,
+   "block": true,
+   "ps": {
+    "cx": 0.2392,
+    "l": 0.3667,
+    "r": 0.0022
+   }
+  },
+  "heroRatio": 5.159,
+  "enter": [
+   [
+    -1.61,
+    1.1
+   ]
+  ]
+ },
+ "img:assets/village-town/buildings/house-02.webp": {
+  "template": {
+   "ref": 825,
+   "sw": 9.5,
+   "sh": 7.5,
+   "orderU": -2.75,
+   "orderV": -3.25,
+   "fw": 10.0,
+   "fh": 8.0,
+   "blockU": -2.5,
+   "blockV": -3.0,
+   "block": true,
+   "ps": {
+    "cx": 0.1125,
+    "l": 0.1707,
+    "r": -0.1089
+   }
+  },
+  "heroRatio": 5.713,
+  "enter": [
+   [
+    -5.59,
+    1.1
+   ]
+  ]
+ },
+ "img:assets/village-town/buildings/house-03.webp": {
+  "template": {
+   "ref": 855,
+   "sw": 10.5,
+   "sh": 7.5,
+   "orderU": -4.25,
+   "orderV": -4.25,
+   "fw": 11.0,
+   "fh": 8.0,
+   "blockU": -4.0,
+   "blockV": -4.0,
+   "block": true,
+   "ps": {
+    "cx": 0.0625,
+    "l": -0.0227,
+    "r": -0.0385
+   }
+  },
+  "heroRatio": 5.921,
+  "enter": [
+   [
+    0.88,
+    0.1
+   ]
+  ]
+ },
+ "img:assets/tactics/props/b1-barricade.webp": {
+  "template": {
+   "ref": 230,
+   "sw": 3.0,
+   "sh": 1.5,
+   "orderU": -0.5,
+   "orderV": -0.75,
+   "fw": 3.5,
+   "fh": 2.0,
+   "blockU": -0.25,
+   "blockV": -0.5,
+   "block": true,
+   "ps": {
+    "cx": 0.1615,
+    "l": 0.1667,
+    "r": 0.0238
+   }
+  },
+  "heroRatio": 1.593,
+  "enter": []
+ },
+ "img:assets/village-town/buildings/deepcairn-mine-portal.webp": {
+  "template": {
+   "ref": 560,
+   "sw": 8.5,
+   "sh": 3.0,
+   "orderU": -1.25,
+   "orderV": -1.5,
+   "fw": 9.0,
+   "fh": 3.5,
+   "blockU": -1.0,
+   "blockV": -1.25,
+   "block": true,
+   "ps": {
+    "cx": 0.2389,
+    "l": 0.2429,
+    "r": 0.0867
+   }
+  },
+  "heroRatio": 3.878,
+  "enter": [
+   [
+    -0.88,
+    0.6
+   ]
+  ]
+ }
+}
