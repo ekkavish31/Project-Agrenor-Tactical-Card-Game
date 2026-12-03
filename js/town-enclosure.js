@@ -1,4 +1,4 @@
-/* v98.1385 · TownEnclosure — the wall / fence around each town, drawn ENTIRELY with WebGL (rule: nothing that is not a picture is drawn with canvas 2D).
+/* v98.1386 · TownEnclosure — the wall / fence around each town, drawn ENTIRELY with WebGL (rule: nothing that is not a picture is drawn with canvas 2D).
    Replaces "forest all around" with a border that fits the settlement: high stone wall · low stone wall · timber palisade · log wall · wooden fence · picket fence · dry-stone fence · hedge.
    • The line follows VillageForest.ring() (the village outline); gates open where the exit roads / biome patches / painted ground cross it, with a gate pier on each side.
    • Two layers: 'back' (the far half + ground shadows, drawn before the sprites) and 'front' (the near half, drawn after them) — one GL canvas, blitted into the game's 2D canvas.
@@ -91,10 +91,11 @@ void main(){
     const E = pick(); if (E.type === 'none') return { back: new Float32Array(0), front: new Float32Array(0), type: 'none' }; const T = TYPES[E.type] || TYPES.fence, R = root.VillageForest?.ring(46); if (!R) return null;
     const P = R.pts, n = P.length, quads = { back: [], front: [] }, shadow = [], H = T.h, mid = R.mid;
     const quad = (arr, A, B, hA, hB, uA, uB, ty, lt, sd) => { const v = (p, h, u, vv) => [p.x, p.y - h, u, vv, ty, H, sd, lt]; const a = v(A, 0, uA, 0), b = v(B, 0, uB, 0), c = v(B, hB, uB, hB), d = v(A, hA, uA, hA); arr.push(a, b, c, a, c, d) };
-    let u = 0; const piers = [];
+    let u = 0; const piers = [], corners = [];
     for (let i = 0; i < n; i++) {
       const A = P[i], B = P[(i + 1) % n]; const dx = B.x - A.x, dy = (B.y - A.y) * 2, L = Math.hypot(dx, dy) || 1;
       if (A.gap || B.gap) { if (A.gap !== B.gap) piers.push(A.gap ? B : A); u = 0; continue }
+      if (A.corner && P[(i + n - 1) % n].gap === false) corners.push(A)
       const side = ((A.y + B.y) / 2 < mid.y) ? 'back' : 'front', lt = .88 + .2 * (dx / L), sd = Math.floor(i / 20);
       const tx = dx / L, ty2 = dy / L; let nx = -ty2, ny = tx; if (ny > 0) { nx = -nx; ny = -ny }
       const th = T.k <= 2 ? 15 : T.k <= 4 ? 11 : 5;
@@ -111,6 +112,11 @@ void main(){
       const a = v(A, 0, 0, 0), b = v(B, 0, w, 0), c = v(B, arrH, w, arrH), d = v(A, arrH, 0, arrH); quads[side].push(a, b, c, a, c, d);
       const ca = [A.x, A.y - ph, 0, 0, 20 + sv, ph, sd, 1.05], cb = [B.x, B.y - ph, 0, 0, 20 + sv, ph, sd, 1.05], cc = [B.x + 6, B.y - ph - 7, 0, 0, 20 + sv, ph, sd, 1.05], cd = [A.x + 6, A.y - ph - 7, 0, 0, 20 + sv, ph, sd, 1.05]; quads[side].push(ca, cb, cc, ca, cc, cd);
       shadow.push([A.x, A.y, 0, 0, 30, H, 0, 1], [B.x, B.y, 0, 0, 30, H, 0, 1], [B.x + 34, B.y + 18, 0, 1, 30, H, 0, 1], [A.x, A.y, 0, 0, 30, H, 0, 1], [B.x + 34, B.y + 18, 0, 1, 30, H, 0, 1], [A.x + 34, A.y + 18, 0, 1, 30, H, 0, 1]) }
+    /* corner towers (stone) / corner posts (timber) where two straight runs meet */
+    if (T.k <= 4) for (const p of corners) { const side = p.y < mid.y ? 'back' : 'front', st = T.k <= 2, w = st ? 62 : 34, ph = st ? H + (T.k === 1 ? 70 : 34) : H + 34, ty = st ? 1 : 3, sd = 5, A = { x: p.x - w / 2, y: p.y }, B = { x: p.x + w / 2, y: p.y };
+      const v = (q, h, u, vv) => [q.x, q.y - h, u, vv, ty, ph, sd, .96]; quads[side].push(v(A, 0, 0, 0), v(B, 0, w, 0), v(B, ph, w, ph), v(A, 0, 0, 0), v(B, ph, w, ph), v(A, ph, 0, ph));
+      const c = [[A.x, A.y - ph], [B.x, B.y - ph], [B.x + 8, B.y - ph - 9], [A.x + 8, A.y - ph - 9]].map(q => [q[0], q[1], 0, 0, 20 + ty, ph, sd, 1.08]); quads[side].push(c[0], c[1], c[2], c[0], c[2], c[3]);
+      shadow.push([A.x, A.y, 0, 0, 30, H, 0, 1], [B.x, B.y, 0, 0, 30, H, 0, 1], [B.x + 36, B.y + 19, 0, 1, 30, H, 0, 1], [A.x, A.y, 0, 0, 30, H, 0, 1], [B.x + 36, B.y + 19, 0, 1, 30, H, 0, 1], [A.x + 36, A.y + 19, 0, 1, 30, H, 0, 1]) }
     /* painter order: far → near */
     for (const s of ['back', 'front']) { const q = quads[s], tri = []; for (let i = 0; i < q.length; i += 6) tri.push(q.slice(i, i + 6)); tri.sort((a, b) => Math.max(...a.map(v => v[1] + 0)) - Math.max(...b.map(v => v[1] + 0))); quads[s] = tri.flat() }
     const pack = arr => new Float32Array(arr.flat());

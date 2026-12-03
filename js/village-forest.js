@@ -13,7 +13,7 @@
   let imgTimer = 0; const img = {}; for (const [n] of [...TREES, ...UNDER]) { const im = new Image(); im.onload = () => { clearTimeout(imgTimer); imgTimer = setTimeout(() => { try { terrainDirty = true } catch (e) { } }, 500) };   /* v98.241 · one ground repaint after the last tree picture arrives, not one per picture (each repaint is 0.1–2 s) */ im.src = 'assets/village-town/nature/' + n + '.webp'; img[n] = im }
   const SECT = 48, MARGIN = 230, CORRIDOR = 190;
   let rim = null, items = null, mid = null, roadsAt = null;
-  const STY = { back: 0, thin: 0, wall: false, poly: null };   /* v98.1385 · town enclosure (js/town-enclosure.js): trees start `back` px beyond the rim and a share `thin` of them is left out */
+  const STY = { back: 0, thin: 0, wall: false, poly: null };   /* v98.1386 · town enclosure (js/town-enclosure.js): trees start `back` px beyond the rim and a share `thin` of them is left out */
   const rng = s => () => { s = Math.imul(s ^ s >>> 15, 2246822507) + 0x9e3779b9 | 0; return ((s >>> 0) % 100000) / 100000 };
   const pick = (list, r) => { const tot = list.reduce((a, x) => a + x[2], 0); let k = r() * tot; for (const x of list) if ((k -= x[2]) <= 0) return x; return list[0] };
   /* screen-space distance with the iso squash undone (y × 2) */
@@ -36,7 +36,7 @@
     try { for (const e of exitDoors()) { if (e.off) continue; const p = project(e.u, e.v); best = Math.min(best, sd(x, y, p.x, p.y) * .5)   /* v98.20 · a wider clearing around the two town gates */ } } catch (e) { }
     return best;
   }
-  /* v98.1385 · walled town: the forest starts beyond a STRAIGHT-sided wall line (convex hull of the village outline, y squashed ×2) — never inside it, never touching it */
+  /* v98.1386 · walled town: the forest starts beyond a STRAIGHT-sided wall line (convex hull of the village outline, y squashed ×2) — never inside it, never touching it */
   function computeHull() {
     if (!rim && !outline()) return null; const P = [];
     for (let i = 0; i < 180; i++) { const a = i / 180 * Math.PI * 2, r = rimAt(mid.x + Math.cos(a) * 1000, mid.y + Math.sin(a) * 500); P.push([mid.x + Math.cos(a) * r, (mid.y + Math.sin(a) * r / 2) * 2]) }
@@ -100,12 +100,14 @@
     if (!b) { b = forestAt(cx * CELL + CELL / 2, cy * CELL + CELL / 2) ? 2 : 1; grid[i] = b }
     return b === 2;
   }
-  /* v98.1385 · the wall line: straight runs along the hull, sampled every `step` px · gap = a gate / road / biome patch / painted ground / off the map */
+  /* v98.1386 · the wall line: straight runs along the hull, sampled every `step` px · gap = a gate / road / biome patch / painted ground / off the map */
   function ring(step) {
     const Q = STY.poly || computeHull(); if (!Q) return null; const out = [];
     for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], L = Math.hypot(b.x - a.x, (b.y - a.y) * 2), n = Math.max(1, Math.round(L / step));
       for (let k = 0; k < n; k++) { const t = k / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; let gap = x < 20 || y < 20 || x > WORLD_W - 20 || y > WORLD_H - 20 || corridorDist(x, y) < 85;
-        if (!gap) { try { if (root.TownBiome?.at?.(x, y)) gap = true; const P = root.TownPaint; if (P && P.walk(x, y) !== 0) gap = true; if (roadHit(x, y, 50)) gap = true } catch (e) { } }
+        if (!gap) { try { if (root.TownBiome?.at?.(x, y)) gap = true; const P = root.TownPaint; if (P && P.walk(x, y) !== 0) gap = true; if (roadHit(x, y, 50)) gap = true;
+          /* water (sea / lake / painted) inside the line is its own border: no wall in front of it */
+          if (!gap && P) for (const f of [.12, .25, .4]) { const wx = x + (mid.x - x) * f, wy = y + (mid.y - y) * f; if (P.walk(wx, wy) < 0) { gap = true; break } } } catch (e) { } }
         out.push({ x, y, gap, corner: k === 0 }) } }
     return { pts: out, mid: { x: mid.x, y: mid.y } };
   }

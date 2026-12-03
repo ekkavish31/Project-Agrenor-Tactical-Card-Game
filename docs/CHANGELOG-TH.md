@@ -9896,6 +9896,11 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ใช้ภาพวาดจริงบนการ์ดสนามเพิ่ม 40 ใบ เหลือภาพวาดด้วยโค้ด 0 ใบ
 - การ์ดที่เพิ่ม `vortex`, `slipCut`, `hitRun`, `rushLine`, `hookSwap`, `throwOver`, `teamStrike`, `followUp`, `markBrand`, `crossSlash`, `vitalStab`, `groundPound`, `staffSpin`, `runeBolt`, `lunge`, `tumbleCut`, `stoneSpike`, `galeLance`, `holyRay`, `chillWave`, `blinkBolt`, `windStep`, `emberDash`, `pierceShot`, `arcShot`, `fireArrow`, `backShot`, `empowerAura`, `shieldAura`, `vigorAura`, `staffCrack`, `weakCurse`, `sealGlyph`, `sunderRune`, `inkPoison`, `tomeSlam`, `glide`, `guardStep`, `breathStep`, `chargeRun`
 
+## v98.1386 — 3 ธันวาคม 2026 (กำแพง: หอมุม + เว้นฝั่งน้ำ)
+- `js/town-enclosure.js`: หอมุมหิน (กำแพงสูง/เตี้ย) และเสามุมไม้ (รั้วไม้แหลม/กำแพงซุง) ที่จุดมุมของเส้นกำแพง พร้อมเงา
+- `js/village-forest.js` `ring()`: ไม่สร้างกำแพงหน้าน้ำ (ทะเล/ทะเลสาบ/น้ำที่วาด) — น้ำเป็นขอบเมืองเอง ปลายกำแพงมีเสาประตูเหมือนช่องทางออก
+- เทสต์ e2e town-maps ผ่าน · ตรวจภาพ lakenhold / haven
+
 ## v98.1385 — 3 ธันวาคม 2026 (กำแพง/รั้วรอบเมืองแบบ WebGL แทนป่าล้อม · กฎ WebGL-only)
 - `js/town-enclosure.js` (ใหม่) `TownEnclosure`: กำแพง/รั้วรอบเมืองวาดด้วย **WebGL ล้วน** 8 แบบ — กำแพงเมืองสูง (บล็อกหิน · ชายคาเมอร์ลอน · ช่องธนู) · กำแพงเตี้ย · รั้วไม้แหลม (ซุงตั้ง) · กำแพงซุง (ซุงนอน) · รั้วไม้ · รั้วไม้ซี่ · รั้วหินแห้ง · แนวพุ่ม — เงาบนพื้น · เสาประตูสองข้างทางออก · วาด 2 ชั้น (ครึ่งหลัง+เงาก่อนสไปรต์ · ครึ่งหน้าหลังสไปรต์)
 - เส้นกำแพงเป็น **เส้นตรงต่อเนื่อง** (convex hull ของเส้นขอบหมู่บ้าน ลดจุดให้เหลือไม่กี่ด้าน) ไม่โค้งงอตามขอบ · ป่าอยู่ **นอกกำแพงเท่านั้น** (`js/village-forest.js`: `style({wall,back,thin})`, `ring(step)`, hull กำหนดทั้งการวางต้นไม้และพื้นที่ป่ากั้นเดิน → ไม่มีกำแพงลอย/ป่าทับกำแพง) · ป่านอกกำแพงบางลงและเริ่มห่างออกไป
