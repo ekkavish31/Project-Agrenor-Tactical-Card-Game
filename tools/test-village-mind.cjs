@@ -15,7 +15,7 @@ const leftover = s => /\{[a-z]+\}/.test(s);
 const voices = Object.keys(L.V);
 for (const v of voices) {
   for (const k of ['open', 'close', 'small', 'meet', 'friend']) ok(Array.isArray(L.V[v][k]) && L.V[v][k].length >= 2, `voice ${v}.${k} has ≥2 lines`);
-  for (const ev of Object.keys(L.EVENTS)) if (!/^story:/.test(ev)) ok((L.V[v].react[ev] || []).length >= 2, `voice ${v} reacts to ${ev} (≥2 lines)`);   /* v98.1331 · story:* use STORY_REACT (by what was chosen), checked below */
+  for (const ev of Object.keys(L.EVENTS)) if (!/^(story|town):/.test(ev)) ok((L.V[v].react[ev] || []).length >= 2, `voice ${v} reacts to ${ev} (≥2 lines)`);   /* v98.1331 · story:* use STORY_REACT (by what was chosen), checked below · v98.1366 town:event uses TOWN_REACT · story:stage uses VOICE_NEWS (tests below) */
 }
 for (const p of Object.values(P)) ok(voices.includes(p.voice), `${p.id} has a known voice (${p.voice})`), ok(p.gossip >= 0 && p.gossip <= 3, `${p.id} gossip 0–3`);
 for (const sc of L.SCENES) { for (const w of sc.who) ok(P[w], `scene ${sc.id}: ${w} exists`); for (const [w] of sc.lines) ok(sc.who.includes(w), `scene ${sc.id}: speaker ${w} is in who`); if (sc.when?.ev) ok(L.EVENTS[sc.when.ev.split('@')[0]], `scene ${sc.id}: event ${sc.when.ev}`) }
@@ -161,5 +161,30 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   const say = []; const w = world({ seed: 4 }); for (let i = 0; i < 3; i++) w.M.emit('battle:win', { witness: ['kier'] });
   for (let i = 0; i < 90; i++) { say.push(w.M.talk('kier', { period: 'day' }).text); w.adv(.4) }
   ok(BON.hero['battle:win'].lines.some(l => say.some(t => t.includes(l))), 'the companion says it in real small talk') }
+/* v98.1366 · N4: level-B templates per voice (VOICE_NEWS) + the village hears stage changes and town events */
+{ const VN = L.VOICE_NEWS, voicesN = Object.keys(L.V), TOP = ['war1', 'war2', 'war3', 'war4', 'blight1', 'blight2'];
+  ok(voicesN.every(v => VN[v]) && Object.keys(VN).length === voicesN.length, 'a news template set for every voice');
+  const NAMES2 = /ผู้เฝ้าแสง|นักล่าเงา|Elu'|Duum'|เซอร์เรียน|ก้อนหิว|Paelas|Aeth|กากวิญญาณ|นูเลท|Nuleth|Mip|ปลอกคอ|จานหิน|รอยทมิฬ/;
+  const seen = new Map(), PH = { war1: { war: 1, inf: 0 }, war2: { war: 2, inf: 0 }, war3: { war: 3, inf: 0 }, war4: { war: 4, inf: 0 }, blight1: { war: 2, inf: 1 }, blight2: { war: 3, inf: 2 } };
+  for (const v of voicesN) for (const t of TOP) { const ls = VN[v][t]; ok(Array.isArray(ls) && ls.length >= 4, v + '.' + t + ' has ≥4 lines');
+    const ph = PH[t], Mt = create({ lines: L, people: P, storage: mem(), rng: seeded(1), clock: () => 5, know: n => n.war != null ? ph.war >= n.war : n.inf != null ? ph.inf >= n.inf : n.reveal === 'north' ? ph.war >= 2 : false });
+    for (const l of ls) { ok(!leftover(l) && l.length > 12 && !NAMES2.test(l), 'clean line ' + v + '.' + t + ': ' + l.slice(0, 30)); ok(Mt.gateOk(l), 'speakable at its own phase (not silently dropped) ' + v + '.' + t + ': ' + l.slice(0, 30)); ok(!seen.has(l), 'no line shared between voices/topics: ' + l.slice(0, 30)); seen.set(l, 1) } }
+  /* war1 lines never use call-up / draft words; phase-2+ words stay in phase-2+ topics (the gate would hide them, so the topic must not need them earlier) */
+  ok(VN.warm.war1.every(l => !/ใบเรียกพล|เกณฑ์|แนวรบเปิด/.test(l)) && voicesN.every(v => VN[v].war1.every(l => !/ใบเรียกพล|เกณฑ์ทหาร|แนวรบเปิด|ไข้ทมิฬ|สัตว์ทมิฬ/.test(l))), 'rumour-phase lines say nothing from later phases');
+  /* the stage-change news: each villager answers in HER voice */
+  const { M: Ms } = world({ seed: 2, know: () => true }); Ms.emit('story:stage', { stage: 'signs', war: 2, inf: 1, witness: ['marta', 'gus'] });
+  const mv = P.marta.voice, gv = P.gus.voice, tm = Ms.talk('marta', { period: 'day' }), tg = Ms.talk('gus', { period: 'day' });
+  ok(tm.kind === 'news' && [...VN[mv].war2, ...VN[mv].blight1].some(l => tm.text.includes(l)), 'story:stage → marta tells it in her voice (' + mv + '): ' + tm.text.slice(0, 50));
+  ok(tg.kind === 'news' && [...VN[gv].war2, ...VN[gv].blight1].some(l => tg.text.includes(l)), 'story:stage → gus tells it in his voice (' + gv + '): ' + tg.text.slice(0, 50));
+  /* town events heard by the village */
+  const { M: Mt2 } = world({ seed: 4, know: () => true }); Mt2.emit('town:event', { kind: 'toll', event: 'ด่านเก็บภาษี', destName: 'ธอร์นวอตช์', witness: ['kier'] });
+  const tt = Mt2.talk('kier', { period: 'day' }); ok(tt.kind === 'news' && /ธอร์นวอตช์/.test(tt.text) && !leftover(tt.text), 'town:event → a companion who was there tells it with the town name: ' + tt.text.slice(0, 60));
+  for (const k of ['games', 'toll', 'collect', 'caravan', 'patrol', 'thief']) ok((L.TOWN_REACT[k] || []).length >= 2 && L.TOWN_REACT[k].every(t => /\{dest\}/.test(t)), 'TOWN_REACT.' + k);
+  /* small talk carries the voice's own words while the war / infection is on */
+  const wd = { war: 2, inf: 0 }; globalThis.MainStory = { war: () => wd.war, infection: () => wd.inf, flag: () => undefined, atLeast: () => true, reveal: () => true }; globalThis.WorldState = { game: () => ({}) };
+  const wsay = vid => { const w = world({ seed: 21 }); const out = []; for (let i = 0; i < 80; i++) { out.push(w.M.talk(vid, { period: 'day' }).text); w.adv(.4) } return out.join('\n') };
+  const mt = wsay('marta'); ok(VN[mv].war2.some(l => mt.includes(l)), 'war phase 2: marta says one of her own war2 lines in small talk');
+  wd.war = 1; const m1 = wsay('marta'); ok(!VN[mv].war2.some(l => m1.includes(l)) && VN[mv].war1.some(l => m1.includes(l)), 'phase 1: only her rumour lines, never phase-2 ones');
+  delete globalThis.MainStory; delete globalThis.WorldState; }
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
