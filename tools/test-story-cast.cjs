@@ -85,4 +85,21 @@ const names = (g, town) => SC.locals(g, town, ST.LOCALS[town] || []).map(x => x[
   ok(!/ก้อนหิว|กากวิญญาณ|Xyriel|เซอร์เรียน/.test(['🏔'].concat(SC.run(game(), 'northgate', 'st:front', {}, {}).lines).join('')), 'step text names nothing early'); }
 // v98.1270 · ลูน่าในทีมเพิ่มบทเทียบลาย (ไม่บังคับ)
 { const g = game(); M.advanceTo(g, 'wake', { silent: true }); const r = SC.run(g, 'lakenhold', 'st:circuit', { party: [{ key: 'luna' }] }, {}); ok(r.lines.some(l => /ลูน่า/.test(l)), 'Luna in the team adds her comparison'); const g2 = game(); M.advanceTo(g2, 'wake', { silent: true }); ok(!SC.run(g2, 'lakenhold', 'st:circuit', { party: [] }, {}).lines.some(l => /ลูน่า/.test(l)), 'without her the lesson still runs'); }
+// v98.1365 · TODO §48.15 ข่าวเรื่องหลักไปทุกเมือง (SC.NEWS · SC.newsFor) — หน่วงตามระยะเหมือง · ไม่เฉลยเกินสปอยล์ · ครบทุกเมืองที่มีคน
+{ const towns = Object.keys(SC.NEWS), has = (g, town, name, re) => SC.locals(g, town, ST.LOCALS[town] || []).find(x => x[0] === name)?.[2].some(t => re.test(t));
+  ok(towns.length === 8 && ['lakenhold', 'willowshore', 'brookmere', 'vinehollow', 'haven', 'nirasa', 'nolasa', 'palasa'].every(t => towns.includes(t)), 'news covers the 8 towns that had no stage/ending voice');
+  ok(towns.every(t => Object.keys(SC.NEWS[t]).every(n => (ST.LOCALS[t] || []).some(l => l[0] === n))), 'every news speaker exists in Settlements.LOCALS');
+  const all = towns.flatMap(t => Object.values(SC.NEWS[t]).flat().map(d => d.t)).join('\n');
+  ok(!/Mip|มิพ|Paelasael|Aeth|VQ|Xyriel|ไซเรียล|กากวิญญาณ|จอมเวท|Elu|Duum|ก้อนหิว|นูเลท|ทมิฬ/.test(all), 'news stays rumour: no Mip / mage / blob / ancient names');
+  const g0 = game(); ok(towns.every(t => Object.keys(SC.NEWS[t]).every(n => SC.newsFor(g0, t, n).length === 0)), 'no news before the story reaches it');
+  const g1 = game(); M.advanceTo(g1, 'release', { silent: true });
+  ok(has(g1, 'lakenhold', 'จ่าฮาโรลด์', /ขบวนนักโทษผ่านมาหลายขบวน/) && has(g1, 'willowshore', 'ลุงเฟอร์กัส', /เรือบรรทุกคนถูกล่าม/), 'near towns hear the release at once');
+  ok(!has(g1, 'brookmere', 'ลุงโอดริก', /ขบวนนักโทษผ่านบ่อย/) && !has(g1, 'nirasa', 'ยายฮัลดา', /ขบวนคนถูกล่าม/) && !has(g1, 'palasa', 'ป้าเมริล', /ขบวนนักโทษผ่านบ่อย/), 'far towns do not hear it yet (distance lag)');
+  M.advanceTo(g1, 'chase', { silent: true }); ok(has(g1, 'brookmere', 'ลุงโอดริก', /ขบวนนักโทษผ่านบ่อย/) && has(g1, 'nolasa', 'เด็กหญิงลีส', /มือติดกัน/), 'far towns hear it one step later');
+  M.advanceTo(g1, 'mine', { silent: true }); ok(has(g1, 'lakenhold', 'จ่าฮาโรลด์', /เงียบขนาดนั้น/) && !has(g1, 'lakenhold', 'จ่าฮาโรลด์', /ปากเหมืองมีเรื่องใหญ่/), 'mine news, not the climax yet');
+  M.advanceTo(g1, 'climax', { silent: true }); ok(has(g1, 'lakenhold', 'จ่าฮาโรลด์', /ปากเหมืองมีเรื่องใหญ่/) && has(g1, 'willowshore', 'ลุงเฟอร์กัส', /ลงไปจัดการอะไรบางอย่าง/) && !SC.NEWS.nirasa['ยายฮัลดา'].some(d => d.s === 'climax'), 'climax reaches the near towns only');
+  for (const e of ['third', 'light', 'aldren', 'shadow']) { const g = game(); M.advanceTo(g, 'climax', { silent: true }); M.set(g, 'ending', e);
+    ok(towns.filter(t => Object.keys(SC.NEWS[t]).some(n => SC.newsFor(g, t, n).length > 0)).length >= 5, 'ending ' + e + ' reaches at least 5 of the 8 towns');
+    ok(towns.every(t => Object.keys(SC.NEWS[t]).every(n => SC.newsFor(g, t, n).every(l => SC.NEWS[t][n].find(d => d.t === l).e === e))), 'after ' + e + ' only ' + e + ' news is told (no war-time lines)') }
+  const gs = game(); M.advanceTo(gs, 'climax', { silent: true }); M.set(gs, 'ending', 'shadow'); ok(!has(gs, 'lakenhold', 'จ่าฮาโรลด์', /ขบวนนักโทษผ่านมาหลายขบวน/), 'war-time news silent after the ending') }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
