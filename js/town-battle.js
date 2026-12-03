@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1396';
+  const V = '98.1402';
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -42,13 +42,13 @@
     frostQueen: { name: 'ราชินีน้ำแข็ง', hp: 120, iq: 3, move: 3, atk: 16, scale: 1.25, fx: 'ice', img: 'frost-queen', range: 3, el: 'ice' },
     shadowWolf: { name: 'หมาป่าเงา', hp: 44, iq: 2, move: 5, atk: 11, scale: 1.05, fx: 'knife', img: 'shadow-wolf' , el: 'dark' },
     /* v95.00: the training-ground scarecrow (does not move or hit back) */
-    /* v98.331 · prologue tutorials (docs/TODO.md §14): drawn by code (js/code-monsters.js) until real pictures exist — add assets/enemies/<img>.webp and drop `code: true` to replace.
+    /* v98.331 · prologue tutorials (docs/TODO.md §14): (v98.1401 note: every unit below now has a real picture in assets/enemies/ — js/code-monsters.js is no longer used by any MON entry; kept only as a spare).
        goat = Pip's goat (light counter-attacks) · pumpkin = the harvest pumpkin (stands still; 2–3 hits; pops into a pumpkin to collect) · pumpkinBoss = the one that evolves (event, never random) · pest = crop pest (one hit) */
     goat: { name: 'แพะของปิ๊บ', hp: 24, iq: 1, move: 4, atk: 3, scale: .8, fx: 'blunt', img: 'goat', el: 'earth' },   /* v98.361 · painted (assets/enemies/animations/goat) */
     pumpkin: { name: 'ฟักทองในไร่', hp: 30, iq: 0, move: 0, atk: 0, scale: .75, fx: 'blunt', img: 'pumpkin', passive: true, loot: true, evoGroup: 'pumpkin', el: 'earth' },
     pumpkinBoss: { name: 'บอสฟักทอง', hp: 70, iq: 1, move: 2, atk: 6, scale: 1.05, fx: 'blunt', img: 'pumpkinBoss', range: 3, el: 'earth' },
     pest: { name: 'ด้วงกินใบ', hp: 9, iq: 0, move: 3, atk: 2, scale: .5, fx: 'knife', img: 'pest', el: 'wind' },
-    /* v98.488 · mine of Deepcairn (docs/lore/MAIN-STORY-CANON.md · §H): murk = สัตว์ทมิฬ (infected beast) · hunger = ก้อนหิว (boss) — drawn by code (js/code-monsters.js) until real pictures exist */
+    /* v98.488 · mine of Deepcairn (docs/lore/MAIN-STORY-CANON.md · §H): murk = สัตว์ทมิฬ (infected beast) · hunger = ก้อนหิว (boss) — real pictures exist (assets/enemies/*); js/code-monsters.js is a spare only */
     murk: { name: 'สัตว์ทมิฬ', hp: 38, iq: 1, move: 4, atk: 9, scale: .95, fx: 'knife', img: 'murk', el: 'dark' },
     mipDark: { name: 'Mip (ติดรอยทมิฬ)', hp: 38, iq: 1, move: 4, atk: 9, fx: 'knife', el: 'dark', scale: .95, img: 'mipDark' },
     alarmHorn: { name: 'แตรสัญญาณ', hp: 30, iq: 0, move: 0, atk: 0, scale: .85, fx: 'blunt', img: 'alarmHorn', passive: true, el: 'earth' },
@@ -2279,7 +2279,7 @@
     if (pendAlly?.to && !busy) { poly(g, pendAlly.to.u, pendAlly.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pendAlly.to.u, pendAlly.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     if (pend?.to && !busy) { poly(g, pend.to.u, pend.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pend.to.u, pend.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     const hc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null);
-    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); G?.corners(g, p.x, p.y, w, w * .56, t) }) }   /* v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
+    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if (Q?.sloped && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
     g.restore();
     }   /* end of the ground pass */
     if (mode === 'ground') return;
@@ -2347,6 +2347,8 @@
       if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
     smokeDraw(g, t);
+    /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
+    if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
     /* v96: units hidden behind higher ground show through as a ghost in normal colours (Tactics Ogre / Triangle Strategy style) */
     for (const u of st.units) if (u._occ && u.hp > 0) { const o = kbOff(u, t); g.save(); g.translate(o.x, o.y); g.globalAlpha = .78; drawUnit(u); g.restore() }

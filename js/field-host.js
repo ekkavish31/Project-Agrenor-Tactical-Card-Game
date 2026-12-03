@@ -382,6 +382,9 @@ function waterFx(ctx, now) {
   ctx.restore();
 }
 /* a logical cell's outline on its (possibly sloped) top, for town-battle's highlights */
+/* v98.1401 · the 4 screen corners of a cell on its real (sloped) surface + whether it is sloped — the white corner marks follow the slope with this */
+window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], PX = TerrainHeight.LEVEL_PX, P = (x, y, z) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - z * PX } };
+  return { q: [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])], sloped: !(c[0] === c[1] && c[1] === c[2] && c[2] === c[3]) } } : null;
 window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], PX = TerrainHeight.LEVEL_PX;
   const P = (x, y, z) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - z * PX } }, q = [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])];
   g.beginPath(); g.moveTo(q[0].x, q[0].y); for (let k = 1; k < 4; k++) g.lineTo(q[k].x, q[k].y); g.closePath() } : null;
