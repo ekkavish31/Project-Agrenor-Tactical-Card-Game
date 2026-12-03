@@ -204,7 +204,14 @@
 
     /* ---------- jobs ---------- */
     const away = (id, now = clock()) => { const j = load().jobs[id]; return !!j && !j.back && now < j.end };
-    function canWork(id, benched) { return (LN.WORKERS[id] || (benched ? Object.keys(LN.JOBS) : [])).filter(k => LN.JOBS[k]) }
+    /* v98.1371 · TODO §48.14 B3: the story as it is NOW (war phase · infection at Fernvale) — 0 after an ending · opt.story() lets tests answer */
+    function storyNow() {
+      try { if (opt.story) return opt.story(); const { MS, g } = worldNow(); if (!MS || !g || MS.flag(g, 'ending')) return { war: 0, inf: 0 }; return { war: MS.war(g) || 0, inf: MS.infection?.(g, 'fernvale') || 0 } } catch (e) { return { war: 0, inf: 0 } }
+    }
+    const workBlocked = (id, k, st = storyNow()) => (LN.WORK_BLOCK || []).find(b => b.who === id && b.job === k && st.inf >= b.inf);
+    function canWork(id, benched) { const st = storyNow(); return (LN.WORKERS[id] || (benched ? Object.keys(LN.JOBS) : [])).filter(k => LN.JOBS[k] && !workBlocked(id, k, st)) }
+    /* why this person is not taking a job right now ('' = no reason) */
+    function workWhy(id) { const st = storyNow(); const b = (LN.WORK_BLOCK || []).find(x => x.who === id && st.inf >= x.inf && (LN.WORKERS[id] || []).includes(x.job)); return b ? b.why : '' }
     function startJob(id, kind, S) {
       const J = LN.JOBS[kind], m = load(); if (!J || m.jobs[id] && !m.jobs[id].back) return { ok: false, why: 'busy' };
       if (S && (S.gold || 0) < J.cost) return { ok: false, why: 'gold' };
@@ -217,14 +224,14 @@
       for (const [id, j] of Object.entries(m.jobs)) {
         if (j.back || now < j.end) continue;
         const J = LN.JOBS[j.kind]; if (!J) { delete m.jobs[id]; continue }
-        const hurt = rng() < .15, story = J.stories[j.story] || pick(J.stories);
+        const st = storyNow(), hurt = rng() < (LN.JOB_RISK?.[st.war] ?? .15), story = J.stories[j.story] || pick(J.stories);
         let gain = '';
         if (J.give === 'potions') { const n = hurt ? 1 : 2; if (S) S.potions = (S.potions || 0) + n; gain = `ยาฟื้นฟู +${n}` }
         else if (J.give === 'food') { const n = hurt ? 3 : 6; if (S) S.food = (S.food || 0) + n; gain = `เสบียง +${n}` }
         else if (J.give === 'gold') { const n = (hurt ? 20 : 40) + Math.floor(rng() * 15); if (S) S.gold = (S.gold || 0) + n; gain = `+${n} 💰` }
         else if (J.give === 'reveal') { if (S) S.revealQueue = (S.revealQueue || 0) + 1; gain = 'แผนที่ทางไปจุดหมายชัดขึ้น' }
         j.back = now; j.gain = gain; j.hurt = hurt; j.storyText = story; j.reported = false;
-        const result = story + (hurt ? ' แต่' + pick(LN.JOB_HURT) : '');
+        const result = story + (hurt ? ' แต่' + pick(st.war >= 3 && LN.JOB_HURT_WAR ? [...LN.JOB_HURT, ...LN.JOB_HURT_WAR, ...LN.JOB_HURT_WAR] : LN.JOB_HURT) : '');
         emit(hurt ? 'job:hurt' : 'job:done', { who: id, job: j.kind, jobName: J.name, result, witness: [id], t: j.end });
         if (hurt) npc(id).flags.hurtUntil = j.end + 24;
         out.push({ id, kind: j.kind, gain, hurt, story: result });
@@ -309,6 +316,7 @@
         if (n.flags.hurtUntil > now) pool.push('แผลจากงานคราวก่อนยังเจ็บอยู่เลย … แต่ไม่เป็นไรหรอก');
         for (const l of memoryLines(id)) pool.push(l, l);   /* v98.1362 · N2: "remember when" — what they did / went through with you or others (L3 · L4) */
         for (const l of voiceNewsNow(id)) pool.push(l, l);   /* v98.1366 · N4: this voice's own words for the war / infection right now */
+        { const pt = LN.PATIENT?.[id]?.[Math.min(2, storyNow().inf)]; if (pt) for (const l of pt) pool.push(l, l, l) }   /* v98.1371 · B3: the herbalist is nursing the sick (infection at Fernvale ≥ 1) */
         for (const l of warTalk()) pool.push(l);   /* v98.1245 · the war reaches village small talk (LN.WAR_TALK) */
         if (away(id, now)) pool = ['…'];
         return { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
@@ -365,7 +373,7 @@
       return { id: key, lines: tpl.map(([w, t]) => { const self = w === 'a' ? a : b; return [self, fillSlots(t.replace(/\{a\}/g, P[a].name).replace(/\{b\}/g, P[b].name).replace(/\{arole\}/g, P[a].role).replace(/\{brole\}/g, P[b].role).replace(/\{aline\}/g, al).replace(/\{bline\}/g, bl), {}, self)] }) };
     }
 
-    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, talkLocal, dueBeat, beatOk, draftOn, gateOk, know, fillSlots, get state() { return load() } };
+    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, workWhy, storyNow, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, talkLocal, dueBeat, beatOk, draftOn, gateOk, know, fillSlots, get state() { return load() } };
   }
 
   root.VillageMind = { create };
