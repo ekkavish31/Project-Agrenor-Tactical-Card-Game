@@ -1,15 +1,15 @@
-# ภาพที่ยังต้องเจนมาใส่ — ตรวจใหม่ 3 ธ.ค. 2026 (v98.1375)
+# ภาพที่ยังต้องเจนมาใส่ — ตรวจใหม่ 3 ธ.ค. 2026 (v98.1376)
 
 ตรวจจากโค้ด/ดิสก์จริงตอนเขียน (`js/town-battle.js` `standIn:true` · `js/code-card-art.js` เทียบ `js/asset-manifest.js` · ไฟล์ใน `assets/`) · ของที่ **เกมเล่นได้อยู่แล้วแต่ใช้ภาพแทน** = ต้องเจนจริง · ของที่ "ขาดในทะเบียน" แต่เกมใช้ภาพกลับด้านแทนได้ = **ไม่ต้องเจน**
 
 ## ต้องเจนจริง (ลำดับแนะนำ)
 
-### 1) มอนสเตอร์ · เข้าเกมแล้ว 13/14 · เหลือภาพแทน 1 ตัว (`standIn:true` ใน `js/town-battle.js`)
+### 1) มอนสเตอร์ · ภาพเฉพาะตัวครบ 14/14 (`standIn:true` ใน `js/town-battle.js`)
 สเปก: `assets/enemies/<id>.webp` + `<id>-back.webp` · **512×768 พื้นโปร่งใส (เจนบนเขียว #00FF00)** · ตัวเต็ม ตีนอยู่กลางล่าง · หน้าหันซ้ายล่าง (เกมกลับซ้าย-ขวาเอง) · ด้านหลังหันขวาบน · สไตล์ cel-shaded เหมือน `assets/enemies/yeti.webp` · เมื่อใส่ไฟล์แล้ว กำหนด `img` เป็น ID ของมอนสเตอร์เอง และนำ `standIn`, `tint`, `artAs` เดิมออกจาก `town-battle.js`
 
 | id | ชื่อ | ตอนนี้ยืมภาพ |
 |---|---|---|
-| `nulethSoldier` | ทหารลาดตระเวนนูเลท | soldier |
+| `nulethSoldier` | ทหารลาดตระเวนนูเลท | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 | `blightWolf` | หมาป่าทมิฬ | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 | `blightBat` | ค้างคาวทมิฬ | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 | `blightApe` | ลิงทมิฬ | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
@@ -24,10 +24,10 @@
 | `gladeStag` | เจ้าป่ากวางงาม (มินิบอส) | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 | `bogMother` | แม่ปลิงบึง (มินิบอส) | ภาพหน้า–หลังเฉพาะตัวเข้าเกมแล้ว |
 
-### 2) ภาพการ์ดสนาม · เข้าเกมแล้ว 4/61 · เหลือภาพวาดด้วยโค้ด 57 ใบ (`js/code-card-art.js`)
+### 2) ภาพการ์ดสนาม · เข้าเกมแล้ว 9/61 · เหลือภาพวาดด้วยโค้ด 52 ใบ (`js/code-card-art.js`)
 สเปก: `assets/cards/skills/<id>.webp` · **700×500** พื้นทึบ (ไม่โปร่งใส) · กรอบ/ชื่อ/ข้อความเป็นของ Card Studio อยู่แล้ว วาดเฉพาะช่องภาพ · ตัวอย่างสไตล์: `assets/cards/skills/cleave.webp` · แล้วผมลงทะเบียน `tactic-card-<id>` ใน manifest ให้ (ภาพจริงชนะโค้ดอัตโนมัติ)
 
-`knockback` `wallSlam` `vortex` `tideSurge` `slipCut` `hitRun` `rushLine` `vault` `hookSwap` `throwOver` `teamStrike` `followUp` `markBrand` `markBurst` `toxicSpread` `thornBind` `wardVeil` `mirrorCoat` `calmMind` `passBaton` `emberTrail` `crossSlash` `vitalStab` `spearReach` `axeSweep` `groundPound` `pinShot` `staffSpin` `runeBolt` `lunge` `tumbleCut` `stoneSpike` `galeLance` `holyRay` `chillWave` `blinkBolt` `windStep` `emberDash` `pierceShot` `arcShot` `fireArrow` `backShot` `rapidShot` `staffNova` `empowerAura` `shieldAura` `vigorAura` `staffCrack` `weakCurse` `sealGlyph` `sunderRune` `inkPoison` `tomeSlam` `glide` `guardStep` `breathStep` `chargeRun`
+`vortex` `tideSurge` `slipCut` `hitRun` `rushLine` `vault` `hookSwap` `throwOver` `teamStrike` `followUp` `markBrand` `markBurst` `toxicSpread` `wardVeil` `mirrorCoat` `calmMind` `passBaton` `emberTrail` `crossSlash` `vitalStab` `axeSweep` `groundPound` `pinShot` `staffSpin` `runeBolt` `lunge` `tumbleCut` `stoneSpike` `galeLance` `holyRay` `chillWave` `blinkBolt` `windStep` `emberDash` `pierceShot` `arcShot` `fireArrow` `backShot` `rapidShot` `empowerAura` `shieldAura` `vigorAura` `staffCrack` `weakCurse` `sealGlyph` `sunderRune` `inkPoison` `tomeSlam` `glide` `guardStep` `breathStep` `chargeRun`
 
 ชุดที่ควรทำก่อน: การ์ดที่ผู้เล่นได้ตั้งแต่ต้น/ได้จากบอส (`pierceDash` `thornBind` `frostPath` `stonePillar` ฯลฯ) · ชุดอาวุธ (`spearReach` `axeSweep` `pinShot` `rapidShot` `staffNova` ฯลฯ)
 
