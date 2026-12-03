@@ -575,6 +575,54 @@
     patrol: ['กองยามที่{dest}ขอคนช่วยเดินตรวจรอบเมือง ฟังดูเป็นงานที่ต้องใจกล้า', 'ที่{dest}ยามขอคนช่วยลาดตระเวน เจ้ารับงานนั้นไหม'],
     thief: ['ที่{dest}มีขโมยวิ่งราวด้วย ระวังของไว้นะ', 'ได้ยินว่าที่{dest}มีคนตะโกนจับขโมยกลางลาน']
   };
-  root.VillageLines = { TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
+  /* v98.1367 · N5 — LEVEL A beats (hand-written, TODO §41 · docs/NPC-BEATS-A1-REVIEW-TH.md = what the creator reviews). One beat = one moment a person says ONCE, when its `when` is true:
+       aff · talks (how close / how often) · count { event: n } (the world total) · did { event: n } (own L3 log) · hero { event: n } (L4 with the player) · want: true (their favour is done) · war: n · stage: id · after: beatId
+     `status`: 'proposal' = written, creator has NOT approved it → it is NOT played unless the draft switch is on (?beats=1 on the page, or localStorage agrenor-draft-beats=1) · 'approved' = plays for everyone.
+     `q` = the canon question the line stays clear of. The knowledge gate (GATES) still applies. Batch 1 (first 3 of the 8 A1 people): Marta · Gus · Kier. Voice cards: docs/CHARACTER-VOICES-TH.md. */
+  const BEATS = {
+    marta: [
+      { id: 'marta.1', when: { aff: 2 }, status: 'proposal', say: 'นั่งสิ ยืนค้ำประตูอยู่แบบนั้นแขกคนอื่นจะนึกว่าข้าเก็บค่ายืน … เอ้า ซุปร้อน ๆ รอบนี้ไม่คิดเงิน แต่จดไว้ในใจนะ' },
+      { id: 'marta.2', when: { count: { 'journey:start': 1 } }, status: 'proposal', say: 'เจ้าออกประตูไปแล้วอย่าลืมว่าห้องหลังโรงแรมยังมีเตียงของเจ้า … ไม่ได้ห่วงหรอก ข้าแค่ไม่ชอบเห็นห้องว่างเฉย ๆ' },
+      { id: 'marta.3', when: { count: { 'journey:home': 3 } }, status: 'proposal', say: 'กลับมาอีกแล้วเหรอ … บังเอิญจริง ๆ ที่ข้าเพิ่งต้มซุปหม้อใหม่พอดี นั่งเถอะ' },
+      { id: 'marta.4', when: { aff: 4 }, status: 'proposal', say: 'โรงแรมนี้ข้าเปิดต่อจากแม่ ต่อจากยาย … ทุกคนที่เคยนั่งโต๊ะนี้ข้าเก็บไว้ในหัวหมด หน้ากับหนี้ค่าเหล้าด้วย' },
+      { id: 'marta.5', when: { count: { 'boss:win': 1 } }, status: 'proposal', say: 'ได้ยินว่าเจ้าล้มตัวใหญ่ ๆ มาแล้ว … ข้าไม่ถามรายละเอียดหรอก กินข้าวเถอะ ตัวใหญ่ ๆ พวกนั้นไม่ได้ทำให้ใครอิ่ม' },
+      { id: 'marta.6', when: { want: true }, status: 'proposal', q: 'Q-M2 ฝักดาบใหม่จะเปลี่ยนจริงไหม (ฉาก marta-gus-closure พูดแค่ "อาจ")', say: 'ฝักดาบใหม่น่ะเหรอ … ข้าแค่ให้กัสลองวัดดู ยังไม่ได้บอกว่าจะเปลี่ยนจริงสักหน่อย ไม่ต้องมองข้าแบบนั้น' },
+      { id: 'marta.7', when: { war: 2 }, status: 'proposal', say: 'ป้ายเรียกพลที่ลานนั่น ข้าอ่านแล้วนึกถึงสมุดจดหนี้ค่าเหล้า … ต่างกันตรงที่ข้าไม่อยากให้ใครจ่ายหนี้อันนี้ด้วยวิธีนั้น' }
+    ],
+    gus: [
+      { id: 'gus.1', when: { aff: 2 }, status: 'proposal', q: 'Q-G1 ห้ามบอกว่าสามีมาร์ธาเป็นอะไร (voice card)', say: 'ดาบทุกเล่มที่ออกจากเตาข้า ข้าจำได้หมดว่าตีให้ใคร … ทุกเล่มนะ … ไม่ต้องถามต่อ ไปดูเหล็กตรงนั้นแทน' },
+      { id: 'gus.2', when: { count: { 'journey:start': 1 } }, status: 'proposal', say: 'ก่อนออกไปทุกครั้งเอาอาวุธมาให้ข้าดูนะ … ไม่ได้ห่วงอะไรหรอก ข้าแค่ขี้เกียจมีเรื่องค้างใจ' },
+      { id: 'gus.3', when: { want: true }, status: 'proposal', say: 'แกนโกเล็มเล่มนี้ … (เงียบไปนิดหนึ่ง) … ข้าอยากเห็นมันถูกใช้จริง ๆ ไม่ใช่แขวนผนัง จำไว้' },
+      { id: 'gus.4', when: { aff: 5 }, status: 'proposal', say: 'บางเย็นข้าไปนั่งที่โรงแรม ไม่ได้สั่งอะไรเลย … มาร์ธาก็ไม่ไล่ แค่นั้นแหละ' },
+      { id: 'gus.5', when: { count: { 'battle:lose': 1 } }, status: 'proposal', say: 'ดาบที่แพ้ศึกมาข้าซ่อมให้ได้ ส่วนคนที่แพ้ศึกมาน่ะพักก่อนเถอะ ข้าไม่มีเครื่องมือซ่อมคน' },
+      { id: 'gus.6', when: { count: { 'boss:win': 1 } }, status: 'proposal', say: 'เอาตัวกลับมาจากที่แบบนั้นได้ยังไม่เป็นอะไร … ข้าตีของให้คนแบบเจ้าแล้วสบายใจกว่าเดิมนิดนึง ไปได้แล้ว อย่ามัวยืน' },
+      { id: 'gus.7', when: { war: 2 }, status: 'proposal', say: 'เหล็กแพงขึ้นแต่ข้าไม่ขึ้นราคาให้คนในหมู่บ้านนี้หรอก … แต่เหล็กข้าก็ไม่พอตีให้ทุกคนที่มาขอแล้วเหมือนกัน' }
+    ],
+    kier: [
+      { id: 'kier.1', when: { aff: 2 }, status: 'proposal', say: 'เจ้านับว่าข้าแพ้ดาบไม้ตอนเด็กกี่ครั้งนะ … ข้านับได้ยี่สิบ เจ้าบอกสามร้อย ใครเป็นคนนับก็ไม่แฟร์ทั้งนั้น' },
+      { id: 'kier.2', when: { did: { 'recruit:join': 1 } }, status: 'proposal', say: 'คืนก่อนตัดสินใจไปกับเจ้า ข้านอนไม่หลับ ไม่ใช่เพราะกลัวนะ … ตื่นเต้นล้วน ๆ' },
+      { id: 'kier.3', when: { hero: { 'battle:win': 3 } }, status: 'proposal', say: 'ข้าเริ่มรู้แล้วว่าเจ้าจะก้าวขาไหนก่อนตอนสู้ … ไม่บอกเจ้าหรอก เดี๋ยวได้ใจ' },
+      { id: 'kier.4', when: { did: { 'party:ko': 1 } }, status: 'proposal', q: 'Q-K1 ห้ามเล่ารายละเอียดช่วงบาดเจ็บ/พักรักษา (TODO §15 ยังเป็นข้อเสนอ)', say: 'ตอนที่ข้าล้มคราวก่อน ข้าได้ยินเสียงเจ้านะ … ไม่ได้เห็นอะไรเลย แต่ได้ยิน' },
+      { id: 'kier.5', when: { hero: { 'battle:lose': 1 } }, status: 'proposal', say: 'ศึกที่เราแพ้ ข้าโกรธตัวเองมากกว่าโกรธศัตรูอีก … คราวหน้าข้าจะไม่ก้าวช้าแบบนั้นแล้ว' },
+      { id: 'kier.6', when: { aff: 6 }, status: 'proposal', say: 'ถ้าวันไหนข้าตามเจ้าไม่ทัน เจ้าอย่าหยุดรอนะ … ล้อเล่น ๆ ข้าไม่ไปไหนหรอก' },
+      { id: 'kier.7', when: { war: 2 }, status: 'proposal', q: 'Q-K2 ไม่แตะเส้น "ชวนเป็นอัศวิน" (ทางแยก kier กลางเกม)', say: 'ข่าวสงครามทำให้ข้านึกถึงดาบไม้สมัยเด็ก … ตอนนั้นมันคือเกม ตอนนี้ข้ายังรักมันเหมือนเดิม แต่หนักขึ้นนิดหน่อย' }
+    ]
+  };
+  /* v98.1367 · N6 — L0 DRAFT for the town people (TODO §41): which VOICE they speak in and how much they gossip (0–3). Taken only from their role and the tone of their existing lines — no backstory, no new facts.
+     status proposal: the creator may change any row; a person without a row speaks 'warm'. */
+  const LOCAL_L0 = {
+    'lakenhold.silas': { voice: 'scholar', gossip: 1 }, 'lakenhold.odette': { voice: 'scholar', gossip: 2 }, 'lakenhold.harold': { voice: 'formal', gossip: 1 },
+    'willowshore.greta': { voice: 'cheerful', gossip: 3 }, 'willowshore.fergus': { voice: 'gruff', gossip: 2 },
+    'deepcairn.bodil': { voice: 'gruff', gossip: 1 }, 'deepcairn.telma': { voice: 'gentle', gossip: 1 },
+    'thornwatch.renald': { voice: 'formal', gossip: 2 }, 'thornwatch.ivy': { voice: 'sly', gossip: 1 },
+    'brookmere.anna': { voice: 'warm', gossip: 2 }, 'brookmere.odric': { voice: 'gentle', gossip: 1 },
+    'northgate.rowland': { voice: 'formal', gossip: 1 }, 'northgate.toby': { voice: 'cheerful', gossip: 3 },
+    'haven.valen': { voice: 'sly', gossip: 2 }, 'haven.marla': { voice: 'formal', gossip: 2 },
+    'nirasa.selda': { voice: 'gruff', gossip: 1 }, 'nirasa.halda': { voice: 'warm', gossip: 3 },
+    'nolasa.damien': { voice: 'gruff', gossip: 2 }, 'nolasa.lis': { voice: 'cheerful', gossip: 1 },
+    'palasa.edrin': { voice: 'formal', gossip: 2 }, 'palasa.meril': { voice: 'warm', gossip: 2 },
+    'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 }
+  };
+  root.VillageLines = { LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
