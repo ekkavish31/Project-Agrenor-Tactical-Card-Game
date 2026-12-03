@@ -164653,6 +164653,107 @@
         500
       ],
       "transparent": false
+    },
+    {
+      "id": "enemy-nulethSoldier",
+      "file": "assets/enemies/nulethSoldier.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ทหารลาดตระเวนนูเลท (ด้านหน้า)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+    },
+    {
+      "id": "enemy-nulethSoldier-back",
+      "file": "assets/enemies/nulethSoldier-back.webp",
+      "status": "final",
+      "category": "enemies",
+      "subject": "ทหารลาดตระเวนนูเลท (ด้านหลัง)",
+      "usedIn": "สนามต่อสู้",
+      "size": [
+        512,
+        768
+      ],
+      "transparent": true,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+    },
+    {
+      "id": "tactic-card-knockback",
+      "file": "assets/cards/skills/knockback.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ทุบกระเด็น",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-spearReach",
+      "file": "assets/cards/skills/spearReach.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "หอกแทงไกล",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-staffNova",
+      "file": "assets/cards/skills/staffNova.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ลูกแก้วเวทระเบิด",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-thornBind",
+      "file": "assets/cards/skills/thornBind.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "เถาวัลย์ตรึงดูด",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
+    },
+    {
+      "id": "tactic-card-wallSlam",
+      "file": "assets/cards/skills/wallSlam.webp",
+      "status": "final",
+      "category": "tactic-cards",
+      "subject": "ผลักชนฝา",
+      "generated": true,
+      "size": [
+        700,
+        500
+      ],
+      "transparent": false
     }
   ],
   "studioReviews": {

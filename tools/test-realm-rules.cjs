@@ -32,6 +32,13 @@ ok(/RealmRules\.crossing\(/.test(WM) && /RealmRules\.danger\(rc\)/.test(WM) && /
 ok(/ไม่มีค่าผ่านด่าน/.test(WM) && /'ถอยกลับ'/.test(WM), 'no money → turned back · enemy land → can turn back');
 ok(/nulethSoldier: \{ name: 'ทหารลาดตระเวนนูเลท'/.test(fs.readFileSync(J('town-battle.js'), 'utf8')), 'the Nuleth patrol foe exists in battle (not ทาลชอร์ royal soldiers)');
 /* v98.1318 · สัตว์ทมิฬ: infected forms of existing beasts, more of them near the mine as the story's infection grows */
-{ const TB = fs.readFileSync(J('town-battle.js'), 'utf8'); for (const [k, base] of [['blightWolf', 'wolf'], ['blightBat', 'bat'], ['blightApe', 'rockApe']]) ok(new RegExp(k + ": \\{ name: '[^']*ทมิฬ'[^\\n]*artAs: '" + base + "'[^\\n]*standIn: true[^\\n]*el: 'dark'").test(TB), k + ' is the infected ' + base + ' (dark, stand-in art)');
+{ const TB = fs.readFileSync(J('town-battle.js'), 'utf8');
+  for (const id of ['blightWolf', 'blightBat', 'blightApe']) {
+    const definition = TB.split('\n').find(line => line.trimStart().startsWith(id + ':')) || '';
+    const hasPair = ['', '-back'].every(suffix => fs.existsSync(path.join(__dirname, '..', 'assets', 'enemies', id + suffix + '.webp')));
+    ok(definition.includes('ทมิฬ') && definition.includes("el: 'dark'") &&
+      definition.includes("img: '" + id + "'") && !definition.includes('standIn: true') && hasPair,
+    id + ' is a dark infected beast with its own front and back art');
+  }
   ok(/function infAt\(t\)/.test(WM) && /Math\.floor\(km \/ 150\)/.test(WM) && /blightFoe\(t, /.test(WM), 'world map: infection by distance from Deepcairn picks blight beasts') }
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
