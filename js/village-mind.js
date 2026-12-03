@@ -132,7 +132,12 @@
       return true;
     }
     /* the first beat of this person that is due and speakable (approved, or draft switch on), or null */
-    const dueBeat = id => { const n = npc(id), draft = draftOn(); return (LN.BEATS?.[id] || []).find(b => !n.flags.beats?.[b.id] && (b.status === 'approved' || draft) && beatOk(id, b) && gateOk(b.say)) || null };
+    /* a beat's text: one string, or { sister, brother } for the sibling (D1: male hero → sister follows, female hero → brother — read from PartyTalk / HeroVariant) */
+    const beatRole = () => { try { const v = [root, root.parent, root.top].filter(Boolean).map(w => { try { return w.PartyTalk?.voiceOf?.('sib') } catch (e) { return null } }).find(Boolean); return v === 'sibBrother' ? 'brother' : 'sister' } catch (e) { return 'sister' } };
+    const sayOf = b => typeof b.say === 'string' ? b.say : (b.say?.[beatRole()] || b.say?.sister || '');
+    const dueBeat = id => { const n = npc(id), draft = draftOn(); return (LN.BEATS?.[id] || []).find(b => !n.flags.beats?.[b.id] && (b.status === 'approved' || draft) && beatOk(id, b) && gateOk(sayOf(b))) || null };
+    /* a due beat spoken OUTSIDE a conversation (a companion on the road): marks it as said and returns the text, or null */
+    function beatFor(id) { const b = dueBeat(id); if (!b) return null; (npc(id).flags.beats ||= {})[b.id] = clock(); const t = fillSlots(sayOf(b), {}, id); save(); return t }
 
     /* ---------- text ---------- */
     function fillSlots(txt, e = {}, self) {
@@ -289,7 +294,7 @@
       const ws = wantState(id);
       if (!out && ws?.met) { const reward = finishWant(id, S); out = { kind: 'want-done', reward, text: compose(id, ws.def.thanks, {}, { open: .6, close: 0 }) } }
       /* 2b · v98.1367 N5: a hand-written beat of theirs whose moment has come (once ever) */
-      if (!out) { const b = dueBeat(id); if (b) { (n.flags.beats ||= {})[b.id] = now; out = { kind: 'beat', beat: b.id, text: compose(id, b.say, {}, { open: .25, close: 0 }) } } }
+      if (!out) { const b = dueBeat(id); if (b) { (n.flags.beats ||= {})[b.id] = now; out = { kind: 'beat', beat: b.id, text: compose(id, sayOf(b), {}, { open: .25, close: 0 }) } } }
       /* 3 · news they heard and have not told you yet (most important first) */
       if (!out) {
         const news = known(id, now).filter(e => !n.said[e.id] && !(e.who === id && /^(job|recruit|want)/.test(e.type)))
@@ -373,7 +378,7 @@
       return { id: key, lines: tpl.map(([w, t]) => { const self = w === 'a' ? a : b; return [self, fillSlots(t.replace(/\{a\}/g, P[a].name).replace(/\{b\}/g, P[b].name).replace(/\{arole\}/g, P[a].role).replace(/\{brole\}/g, P[b].role).replace(/\{aline\}/g, al).replace(/\{bline\}/g, bl), {}, self)] }) };
     }
 
-    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, workWhy, storyNow, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, talkLocal, dueBeat, beatOk, draftOn, gateOk, know, fillSlots, get state() { return load() } };
+    return { KEY, VERSION, load, save, reload, migrate, emit, prune, known, knows, talk, ask, bubble, scene, startJob, tick, away, canWork, workWhy, storyNow, wantState, rel, addRel, affect, npc, note, did, bond, memoryLines, voiceNews, talkLocal, dueBeat, beatOk, draftOn, gateOk, know, fillSlots, beatFor, sayOf, get state() { return load() } };
   }
 
   root.VillageMind = { create };
