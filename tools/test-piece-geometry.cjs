@@ -83,8 +83,11 @@ if (nativeCanvas) {
   let alphas = []; saved = {}; window.DepthStyle.isLow = () => false; window.DepthStyle.styleFor = () => 'both';
   window.VillageAssetEdit.detail.drawTo = q => { alphas.push(q.globalAlpha); q.fillStyle = '#a87848'; q.fillRect(-55, -90, 110, 90) };
   window.PieceDetail.open('bench');
-  drag([310, 75], [310, 75]); assert.equal(alphas.at(-1), 1); assert(byId.get('pdState').innerHTML.includes('ไม่ได้โดนชิ้นนี้บัง'));
-  drag([310, 280], [310, 280]); assert(Math.abs(alphas.at(-1) - .35) < .01); assert(byId.get('pdState').innerHTML.includes('ภาพซ้อนกัน'));
-  drag([580, 300], [580, 300]); assert.equal(alphas.at(-1), 1); assert(byId.get('pdState').innerHTML.includes('ไม่ได้โดนชิ้นนี้บัง'));
+  /* v98.1343 · 👆 now drags the PICTURE when pressed on it, so the test person is grabbed where it stands (start u −.6 v 3.4 → canvas 97,404) and carried */
+  let at = [97, 404]; const carry = to => { drag(at, to); at = to };
+  carry([310, 75]); assert.equal(alphas.at(-1), 1); assert(byId.get('pdState').innerHTML.includes('ไม่ได้โดนชิ้นนี้บัง'));
+  carry([310, 280]); assert(Math.abs(alphas.at(-1) - .35) < .01, 'near walker fades the art: ' + alphas.at(-1)); assert(byId.get('pdState').innerHTML.includes('ภาพซ้อนกัน'));
+  carry([580, 300]); assert.equal(alphas.at(-1), 1); assert(byId.get('pdState').innerHTML.includes('ไม่ได้โดนชิ้นนี้บัง'));
+  assert.deepEqual(saved.artX ?? 0, 0, 'carrying the person never moved the picture');
   console.log('PASS actual raster overlap: far/side walkers keep solid art, near overlapping walker fades it');
 } else console.log('SKIP optional raster check (@napi-rs/canvas unavailable)');
