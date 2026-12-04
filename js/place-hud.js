@@ -5,7 +5,8 @@
   'use strict';
   if (root.__placeHud || /[?&]edit=1/.test(location.search)) return; root.__placeHud = 1;
   const $ = id => document.getElementById(id);
-  const toParent = (type, id) => { try { parent.postMessage({ source: 'project-a-town', type, id }, '*') } catch (e) { } };
+  /* v98.1408 · a sub-map / room frame must speak as 'project-a-place' (js/village-town-bridge.js only listens to that from the market frame; 'project-a-town' from there is dropped unless a walkable town map is open) — so the top icons (สมุดผนึก · ตัวเรา · วันนี้ ▸ กิจกรรม/สมุดหมู่บ้าน · เมนู) did nothing in the market and the rooms. The world map frame keeps 'project-a-town'. */
+  const toParent = (type, id) => { try { parent.postMessage({ source: root.__hudWorld ? 'project-a-town' : 'project-a-place', type, id, place: new URLSearchParams(location.search).get('place') || undefined }, '*') } catch (e) { } };
   const W = () => { try { return parent.WorldState || root.WorldState } catch (e) { return root.WorldState } };
   const row = document.createElement('div'); row.id = 'townGameMenu'; row.className = 'town-icon-row';
   const stub = (tag, attrs, fn) => { const b = document.createElement(tag); if (tag === 'button') b.type = 'button'; for (const [k, v] of Object.entries(attrs || {})) b.setAttribute(k, v); b.onclick = fn; row.append(b); return b };

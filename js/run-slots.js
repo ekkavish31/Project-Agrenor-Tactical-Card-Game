@@ -123,6 +123,12 @@
     /* load run n (auto save) / one of its manual saves: remember the choice and reload — boot() above applies it before the game reads anything */
     load(n, kind = 'auto', i = 0) { const o = kind === 'manual' ? json(manKey(n, i)) : json(runKey(n)); if (!o?.data) return false; mirror(true);
       try { sessionStorage.setItem(PENDING, JSON.stringify({ n, kind, i })) } catch (e) { return false } try { top.location.reload() } catch (e) { location.reload() } return true },
+    /* v98.1411 · delete from the load dialog: a manual save, or a whole Run (auto save + its manual saves). Deleting the active Run also clears the working copy so nothing re-adopts it. */
+    remove(n, kind = 'auto', i = 0) { const r = reg();
+      if (kind === 'manual') { ls.del(manKey(n, i)); return true }
+      ls.del(runKey(n)); for (let k = 1; k <= MANUAL; k++) ls.del(manKey(n, k)); delete r.runs[n];
+      if (r.active === n) { r.active = 0; for (const k of AUTO_KEYS) ls.del(k); last = '' }
+      putReg(r); return true },
     mirror,
     manual: {
       info: i => { const n = reg().active; return n ? json(manKey(n, i)) : null },
@@ -149,8 +155,8 @@
       if (mode === 'new') return `<button class="rs-slot" style="${css}" aria-pressed="false" data-n="${r.n}" data-full="${r.empty ? '' : '1'}"><b>Run ${r.n}</b>${r.active ? ' · กำลังเล่น' : ''} · ${esc(r.empty ? 'ว่าง' : r.text)}<br><small data-hint>${r.empty ? 'เริ่มเกมใหม่ที่ช่องนี้' : 'มีเซฟอยู่แล้ว · เริ่มใหม่จะแทนที่ (เซฟมือของ Run นี้ถูกลบด้วย)'}</small></button>`;
       if (r.empty) return '';
       return `<div class="rs-group"><b>Run ${r.n}</b>${r.active ? ' · กำลังเล่น' : ''}`
-        + `<button class="rs-slot rs-wt" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="auto">${th(r.thumb)}<span>เซฟอัตโนมัติ · ${esc(r.text)}<br><small>${when(r.at)}</small></span></button>`
-        + r.manual.filter(m => !m.empty).map(m => `<button class="rs-slot rs-wt" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="manual" data-i="${m.i}">${th(m.thumb)}<span>💾 เซฟมือ ${m.i} · ${esc(m.text)}<br><small>${when(m.at)}</small></span></button>`).join('') + '</div>';
+        + `<button class="rs-slot rs-wt" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="auto">${th(r.thumb)}<span>เซฟอัตโนมัติ · ${esc(r.text)}<br><small>${when(r.at)}</small></span><span class="rs-del" role="button" tabindex="0" data-del="auto" data-n="${r.n}" title="ลบทั้ง Run นี้">🗑 ลบ Run</span></button>`
+        + r.manual.filter(m => !m.empty).map(m => `<button class="rs-slot rs-wt" style="${css}" aria-pressed="false" data-n="${r.n}" data-kind="manual" data-i="${m.i}">${th(m.thumb)}<span>💾 เซฟมือ ${m.i} · ${esc(m.text)}<br><small>${when(m.at)}</small></span><span class="rs-del" role="button" tabindex="0" data-del="manual" data-n="${r.n}" data-i="${m.i}" title="ลบเซฟนี้">🗑 ลบ</span></button>`).join('') + '</div>';
     }).join('');
     /* v98.1122 · VA shared parchment and stitched leather frame. */
     d.innerHTML = `<style>
@@ -159,6 +165,7 @@
 #runSlotsUI .rs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 3px;scrollbar-color:#aa8046 #ead6ab}
 #runSlotsUI .rs-group{margin:8px 0;padding:8px;border:1px solid #a5804b66;border-radius:5px;background:#fff5d533}
 #runSlotsUI .rs-slot,#runSlotsUI .rs-close{box-sizing:border-box;padding:10px 12px;border:1px solid #ad874d;border-radius:5px;background:linear-gradient(#fff3d6dd,#ead5aaa6);color:#493019;font:inherit;box-shadow:inset 0 1px #fff8,0 2px 3px #6a42151c;text-shadow:none}
+#runSlotsUI .rs-del{flex:none;margin-left:auto;padding:5px 9px;border:1px solid #a4503a;border-radius:5px;background:#fff0e0aa;color:#8a2f1c;font-size:13px;white-space:nowrap;cursor:pointer}#runSlotsUI .rs-del:hover,#runSlotsUI .rs-del.sure{background:#c8452d;color:#fff;border-color:#8a2f1c}
 #runSlotsUI .rs-slot small{color:#765a36;line-height:1.5}
 #runSlotsUI .rs-wt{display:flex!important;gap:12px;align-items:center}#runSlotsUI .rs-th{flex:none;width:128px;height:72px;object-fit:cover;border-radius:4px;border:1px solid #8b6a3a;box-shadow:0 1px 3px #0005;background:#2a2218}#runSlotsUI .rs-th0{display:flex;align-items:center;justify-content:center;font-size:26px;opacity:.6}
 #runSlotsUI .rs-slot:hover,#runSlotsUI .rs-close:hover{background:#fff0c9;border-color:#89602c}
@@ -182,10 +189,12 @@
       note.textContent = mode === 'new' && b.dataset.full ? '⚠ Run นี้มีเซฟอยู่ · กด Start จะเริ่มใหม่ทับ' : 'พร้อมแล้ว · กด Start'; note.style.color = mode === 'new' && b.dataset.full ? '#98451e' : '#38612d' };
     const start = () => { if (!sel) return; const n = +sel.dataset.n; d.remove(); if (mode === 'new') cb && cb(n); else api.load(n, sel.dataset.kind || 'auto', +sel.dataset.i || 0) };
     d.onclick = e => {
+      const x = e.target.closest('.rs-del'); if (x) { e.stopPropagation(); if (!x.classList.contains('sure')) { x.classList.add('sure'); x.textContent = 'กดอีกครั้งเพื่อลบ'; clearTimeout(x._t); x._t = setTimeout(() => { x.classList.remove('sure'); x.textContent = x.dataset.del === 'auto' ? '🗑 ลบ Run' : '🗑 ลบ' }, 4000); return }
+        api.remove(+x.dataset.n, x.dataset.del, +x.dataset.i || 0); if (sel && x.closest('.rs-slot') === sel) sel = null; d.remove(); api.ui(mode, cb); return }
       const b = e.target.closest('button'); if (e.target === d || b?.dataset.x) { d.remove(); return }
       if (b === go) { start(); return } if (b?.classList.contains('rs-slot')) pick(b);
     };
-    d.addEventListener('keydown', e => { if (e.key === 'Escape') d.remove(); else if (e.key === 'Enter' && sel && !e.target.closest?.('.rs-slot')) { e.preventDefault(); start() } });
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') d.remove(); else if (e.key === 'Enter' && e.target.closest?.('.rs-del')) { e.preventDefault(); e.target.click() } else if (e.key === 'Enter' && sel && !e.target.closest?.('.rs-slot')) { e.preventDefault(); start() } });
     d.querySelector('button')?.focus();
   };
   api.tm = {

@@ -269,7 +269,9 @@
   }
   function drawObj(gx, o, t, k) {
     if (o.kind === 'goat' && !o.mystery && goatLoading(o, t)) return;   /* v98.1074 · picture still loading: nothing yet (no bare shadow) */
-    const p = project(o.u, o.v), hop = o.flee ? (o.mode === 'run' ? Math.abs(Math.sin(t * .026 + o.phase)) * 15 : o.mode === 'idle' ? Math.abs(Math.sin(t * .004 + o.phase)) * 2 : 0) : Math.sin(t * .003 + o.phase) * 2;
+    /* v98.1408 · a fleeing GOAT hops slower (was one hop per ~120 ms = a flea) and each goat has its OWN tempo that also drifts a little over time, so two goats never hop in step (run speed unchanged) */
+    const gHop = o => { const dt = o.hpT ? Math.min(80, Math.max(0, t - o.hpT)) : 0; o.hpT = t; const own = .0078 + ((Math.abs(o.phase) * 7.31) % 1) * .0042; o.hp = (o.hp ?? o.phase * 3) + dt * own * (1 + .22 * Math.sin(t * .0011 + o.phase * 5)); return Math.abs(Math.sin(o.hp)) * (12 + 4 * Math.sin(t * .0017 + o.phase * 2)) };
+    const p = project(o.u, o.v), hop = o.flee ? (o.mode === 'run' ? (o.kind === 'goat' ? gHop(o) : Math.abs(Math.sin(t * .026 + o.phase)) * 15) : o.mode === 'idle' ? Math.abs(Math.sin(t * .004 + o.phase)) * 2 : 0) : Math.sin(t * .003 + o.phase) * 2;
     gx.save();
     /* v98.1368 · the shadow sits UNDER the feet and follows the hop (smaller / lighter in the air). Before, the goat picture was lifted a further 6 px (an emoji baseline) while its shadow stayed on the ground, so the goat looked to hover above its shadow (creator 3 Dec) */
     const air = Math.max(0, hop), sh = 1 - Math.min(.35, air / 45);
