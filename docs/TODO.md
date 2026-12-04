@@ -1740,3 +1740,257 @@
 - [ ] **1ค พฤติกรรม NPC:** สร้างเครื่องมือตรวจ B1–B11 (`docs/NPC-DIALOGUE-LAYERS-TH.md` §8) แล้วตรวจทุกคน
 - [ ] **1ง ตัวละครในทุกระบบ** (V1–V4 · G1–G5 · T1–T4 · C1 — ตารางใน `.claude/skills/npc-authoring/SKILL.md` §2ค): สร้างเครื่องมือตรวจรายคน แล้วตรวจทุกคน · **เริ่มที่ G1** (ขั้นเควส/ทางแยกที่ต้องใช้คน × `sched`/การมีอยู่ → หาทางตัน) → V3 (`P.name` เทียบ `SPEAKERS`) + V2 (อารมณ์ในบทเทียบไฟล์ `assets/portraits/`) → T1+T2 → C1 → G2
 - [ ] หมวด Master Audit อื่น (1 ส่วนอื่น · 2–15) ยังไม่ได้ตรวจ
+
+### HANDOFF · Authoring + Audit ของ เมือง · ทางแยก · เควส + ระดับตัวละคร + โหมดกันถอย (เขียน 4 ธ.ค. 2026 · main `5f77349b` · ผู้ใช้อนุมัติแล้ว ยังไม่เริ่มลงมือ)
+
+**คำสั่งผู้ใช้ (4 ธ.ค. 2026):**
+- "ทำเลยทั้งหมด 1 2 3 4 ที่เสนอมา" — ลำดับที่เสนอ: (1) เมือง (2) ทางแยก/เหตุการณ์ (3) เควส (4) โหมด `--check` กันถอย
+- คำตอบ 4 ข้อที่ตัดสินแล้ว:
+  - Town ครอบ **ทั้ง 13 เมืองที่มีอยู่ และเมืองใหม่จาก 48.15**
+  - **แบ่งระดับตัวละคร**
+  - **ทำทางแยกและเควสพร้อมกัน**
+  - **เขียน skill/เอกสาร + สร้างเครื่องมือตรวจ + รันตรวจจริง**
+- ข้อเสนอเสริมที่รวมอยู่ในคำว่า "ทั้งหมด":
+  - สแกนข้อความที่ผู้เล่นเห็นหา id ดิบหรือคำอังกฤษ (Master Audit ข้อ 3)
+  - "สัญญาของเหตุการณ์" — ทุกจุด `emit` ต้องส่งชื่อที่แสดงได้
+- **ไม่รวมในงานนี้ (ยังรอผู้ใช้ตัดสิน · อยู่ใน USER-TODO ⑧):** ที่เก็บสถานะกลาง (บาดเจ็บ/จากไป/อยู่ในทีม/เมืองถูกยึด) · hook เตือนอัตโนมัติ
+
+**สถานะตอนส่งต่อ:**
+- เซสชันก่อนแค่สำรวจโครงข้อมูล (ด้านล่าง) **ยังไม่ได้เขียนไฟล์ใดของงานนี้**
+- มีอยู่แล้วให้ใช้เป็นแบบ:
+  - `.claude/skills/npc-authoring/SKILL.md` — โครง: ที่อยู่ข้อมูล → ประตูความพร้อม → ประตูพฤติกรรม B1–B11 → ประตูทุกระบบ V/G/T/C §2ค → ขั้นตอน → คำสั่งตรวจ
+  - `.claude/skills/master-audit/SKILL.md` ข้อ 1ข/1ค/1ง — รวมบทเรียนวิธีตรวจ 5 ข้อ ให้อ่านก่อนเริ่ม
+  - `tools/audit-npc-situations.cjs` — ใช้ต่อได้:
+    - ตัวโหลดโมดูล
+    - `gAt(stage, flags)` / `gEnd(en)`
+    - ลูปทางแยก `begin`/`settle` ด้วย rng 0 กับ .999 ครอบทุกผล (ชนะ/แพ้ · ทอยผ่าน/พลาด · `fb`)
+    - grep ผู้อ่านธง
+    - `BAD_TEXT` regex
+    - รูปแบบรายงาน `--write`/`--npc`
+
+**กฎที่ต้องทำตาม (สรุปจาก AGENTS.md และรอบก่อน):**
+- **ตรวจอย่างเดียว:** ห้ามแก้บท/เนื้อหา/โค้ดเกมเอง
+  - ข้อที่เจอ → รายงาน แล้วบันทึก USER-TODO (ตัดสิน) หรือ TODO (งาน AI)
+  - บท/ตัวละครที่ AI ร่าง = [ข้อเสนอ]
+- **อ้างหลักฐาน:** `ไฟล์:บรรทัด` และ id ทุกข้อ · แยก "ขาดจริง" กับ "ยังไม่ได้ตรวจ"
+- **อ่านยืนยันด้วยตาก่อนรายงาน:** ผลเครื่องมือเป็นแค่ผู้สมัคร · ส่งเหตุการณ์ได้เฉพาะแบบที่เกมส่งจริง (อ่านจุด `emit`/`ev(` ก่อน)
+- **ห้ามแตะโค้ดของ 48.15 TB1** (อีกเซสชันทำ) — อ่านได้อย่างเดียว:
+  - `js/town-maps.js` · `js/town-builder.js` · `js/village-town-bridge.js`
+  - `js/town-walk-maps.js` · `tools/build-town-maps.cjs`
+  - skill `asset-fit`
+  - skill เมืองต้อง "ชี้ไป" `docs/TOWN-BUILDER-STANDARD-TH.md` และ `asset-fit` ไม่เขียนกติกาแผนที่/asset ซ้ำ
+- **canon:**
+  - ภูมิศาสตร์/เมือง: อ่าน `docs/lore/WORLD-GEOGRAPHY.md` · `docs/lore/CURRENT-ERA-CANON.md` · `docs/lore/GAME-ERA.md`
+  - ทางแยกที่เป็น World Event/Event Atlas: อ่าน TODO ข้อ 10 + ประตู U6 ก่อน
+  - ไม่แต่ง canon เติมช่องว่าง · ข้อเสนอใน `GAME-LORE-REVISION-BRIEF.md` ห้ามกลายเป็น canon
+- **เวอร์ชัน/PMM:**
+  - เอกสาร/เครื่องมือล้วน = ไม่ bump · บันทึก `docs/CHANGELOG-TH.md`
+  - push บรานช์ของเซสชัน · merge main เฉพาะเมื่อผู้ใช้พิมพ์ PMM
+- **WebGL-only:** เครื่องมือเป็น node ล้วน ไม่วาดอะไร · e2e ใช้ Playwright ที่ติดตั้งแล้ว (`--trace off`)
+- ตอบผู้ใช้เป็นภาษาไทย · รายงานความคืบหน้าระหว่างทาง (งานใหญ่)
+
+**ลำดับงานและสิ่งที่ต้องส่ง:**
+
+- [ ] **H1 ระดับตัวละคร (แก้ `.claude/skills/npc-authoring/SKILL.md` + master-audit 1ข/1ค/1ง)**
+  - เสนอ 3 ระดับ:
+    - **ระดับ 1 ตัวหลัก** = กลุ่ม A1 (`docs/NPC-DIALOGUE-LAYERS-TH.md` §3: แม่ · พี่น้อง `sib` · เคียร์ · มาร์ธา · กัส · เกรเวน · คอร์วิน · ไอรีน) + ตัวละครเนื้อเรื่องที่มีฉาก/ทางแยกของตัวเอง
+    - **ระดับ 2 คนมีชื่อ** = `VillageLife.P` · `Settlements.LOCALS` + `LOCAL_ID` (`js/settlements.js:52`, `:66`) · `StoryCast.CAST`/`EXTRA` (`js/story-cast.js:20`, `:54`)
+    - **ระดับ 3 ตัวประกอบ** = ไม่มีชื่อ/id: `cast:` ในทางแยก (เช่น 'เชลยศึกคนหนึ่ง') · คนขายไม่มีชื่อ (`vendor.kind` ใน `js/town-walk-maps.js`, `js/vendor-kinds.js`) · ฝูงชน
+  - ตารางประตู × ระดับ (ร่าง):
+    - ระดับ 1 = ทุกประตู (บทพูด · B1–B11 · V/G/T/C) และต้องได้ A ในจังหวะสำคัญ
+    - ระดับ 2 = ตัวตน/สรรพนาม · ไม่ซ้ำ · L0–L2 · ไม่พูดล่วงหน้า · หลังจบไม่ขัด · G1 · V1–V3 · T1–T2
+    - ระดับ 3 = ไม่ซ้ำกับคนมีชื่อ · ไม่พูดล่วงหน้า · ไม่มี id ดิบ · ภาพไม่ตกเป็นตัวโค้ด
+  - ตัวเลขในตารางเป็นข้อเสนอ → ลง USER-TODO ⑧ ให้ผู้ใช้ยืนยัน
+  - เพิ่ม "การเลื่อนระดับ" (ตัวประกอบได้ชื่อ → ต้องผ่านประตูระดับ 2 ก่อน)
+  - เครื่องมือ `audit-npc-*` พิมพ์ระดับในการ์ด และสรุปเกรดแยกตามระดับ
+
+- [ ] **H2 เมือง — skill `.claude/skills/town-authoring/SKILL.md` + Master Audit ข้อ 1จ "เมือง" + `tools/audit-town.cjs [--write] [--town <id>] [--check]` → `docs/audit/TOWN-AUDIT-TH.md`**
+  - **เมืองหนึ่งเมืองกระจายอยู่ใน ~20 ไฟล์** (`grep -rl <id> js` → เฟิร์นเวล 28 · ลาเคนโฮลด์ 24 · ดีปแคร์น 24 · ธอร์นวอตช์ 23 · บรู๊คเมียร์ 20 · ไวน์ฮอลโลว์ 18)
+  - **ตัวตน/เศรษฐกิจ:**
+    - `js/settlements.js:17-48` `SETTLEMENTS` (size village/town/city · realm · ruler · leader · land · cheap/dear · text · capital/neighbour/enemyGate/farmland)
+    - `SIZE` `:11` · `POLICIES` + `policy()`/`petition()` · `price()`/`TRADE` · `REALMS` (ท้ายไฟล์)
+  - **ที่ตั้ง:**
+    - `js/world-gen.js:214` `TOWNS` (13 เมือง · side/biomes/mark/icon · เมืองที่หาที่ไม่ได้ถูกตัดทิ้งเงียบ ๆ `:237`)
+    - เขตดินแดน `js/realm-map.js` · `js/realm-rules.js`
+  - **การเข้าเมือง** `js/world-map.js:897` `townVisit`:
+    - ประตูปิด: `enemyGate` เมื่อ war ≥ 1 `:901` · นครหลวงปิดจนจบบทนำ `:902` (`TownServices.capitalOpen`)
+    - `ev('town:visit')`
+    - `TownEvents.arrive` + `ev('town:event')`
+    - `StoryCast.arrive`
+    - ทางแยก `crossroadsAt` `:813` / ◆ ในเมืองที่เดินได้ (`crWalk` `:909`)
+    - เควส `MainQuests.stepAt` → `playQuest` `:853`
+    - เมนูเมือง (โรงเตี๊ยม/เสบียง/ยา/บริการ/ศาลากลาง/ที่ดิน/คำร้อง/ตำแหน่ง/การค้า/ข่าวลือ)
+    - เดินในเมือง `walkTown` `:879`
+  - **ภาพ:**
+    - `CITY_ART` `js/world-map.js:477` (มีภาพเมืองแค่ 5: lakenhold willowshore deepcairn thornwatch vinehollow · `assets/world/settlements/`)
+    - `TOWN_PIC` `:703`
+    - `js/dialogue-backdrops.js:17` (นครเพื่อนบ้านยืมฉากเมืองอื่น เช่น nirasa→haven)
+    - `js/town-enclosure.js` `ENCLOSURE` (basis canon/proposal)
+  - **คน:**
+    - `Settlements.LOCALS`/`LOCAL_ID`
+    - `StoryCast.locals` `js/story-cast.js:384` (base + EXTRA + REACT + `newsFor` `:377` + CAST)
+    - `townsfolk` `js/world-map.js:704` (ชาวเฟิร์นเวลที่ `from` = เมืองนั้น)
+    - ⚠ ผู้สมัคร: ปุ่ม "คนในเมือง" สุ่มบทตรง ๆ ไม่ผ่าน `Mind.talkLocal` แต่ในแผนที่เดินผ่าน → ตรวจว่าความจำ/ตัวกรองความรู้ต่างกันไหม
+  - **บริการ:**
+    - `js/town-services.js:23` `SVC` + `StoryCast.services` `:424` (ปุ่มที่เควสแทนแล้วถูกซ่อนด้วย `MainQuests.OWNED` `js/main-quests.js:115`)
+  - **เหตุการณ์:** `js/town-events.js:11` `EVENTS` ตามนโยบาย · `today`/`arrive`/`card`/`act`/`walkSpec`
+  - **โลกเปลี่ยนตามเรื่อง:**
+    - `js/story-world.js` (`WAR` · `LOCAL` · `AFTER` ตามตอนจบ)
+    - `MainStory.infection(g, town)`
+    - `seen_<town>` (ตั้งที่ `:903`)
+  - **แผนที่เดินได้ (48.15 — อ่านอย่างเดียว):**
+    - `js/town-walk-maps.js:12` (ทำมือ 4 เมือง)
+    - `js/town-builder.js` (`TIERS` hamlet/village/town/capital · `ROLE` · `specFor` · `validate`)
+    - `js/town-maps.js` (`?town=` บนเครื่องยนต์เฟิร์นเวล · เซฟแยก `@<id>`)
+    - `js/place-catalog.js:19`
+  - **ระบบอื่นที่อ้างเมือง:** `Estates` (ที่ดิน/`farmland`) · `Law` · `Offices` · `Bounties` · `Factions` (ruler)
+  - **เครื่องมือที่มีแล้ว (ใช้ก่อนเขียนใหม่):**
+    - `tools/report-town-density.cjs` — ตารางมาตรฐานความเข้มต่อเมือง · ตอนนี้ "ไม่ถึงมาตรฐาน 12/13"
+    - `tools/check-town-maps.cjs`
+    - `tools/build-town-maps.cjs`
+    - `tools/test-settlements.cjs` · `tools/test-town-events.cjs` · `tools/test-story-world.cjs` · `tools/test-story-cast.cjs` · `tools/test-local-people.cjs` · `tools/test-town-builder.cjs`
+    - `tools/e2e-town-walk.cjs` · `tools/e2e-generated-towns.cjs` · `tools/e2e-town-maps.cjs`
+    - `tools/check-places.cjs` (ห้องในเฟิร์นเวล)
+  - **โครง skill (ล้อ npc-authoring):**
+    - **ชั้นเมือง TL0–TL4:**
+      - TL0 ตัวตน (ชื่อ · ดินแดน · ขนาด · ผู้ปกครอง · สไตล์/รั้ว · ภูมิศาสตร์ canon)
+      - TL1 เส้นเรื่อง (ช่วงเรื่อง · สงคราม · การระบาด · ตอนจบ · ประตูเปิด/ปิด)
+      - TL2 สถานะ (นโยบาย · ราคา · เหตุการณ์ · เทศกาล · ความปลอดภัย)
+      - TL3 สิ่งที่ผู้เล่นทำ (ทางแยก · เควส · ที่ดิน · ชื่อเสียง · หมายจับ)
+      - TL4 ความสัมพันธ์ (เส้นทาง · การค้า cheap/dear · ข่าวลือ/เพื่อนบ้าน)
+    - **ประตูทุกระบบ:**
+      - ข้อมูลครบทุกทะเบียน (ทุกจุดในรายการด้านบน · เมืองใหม่ต้องเพิ่มทุกจุด)
+      - เข้าได้/แผนที่เดินได้ตามมาตรฐาน
+      - บริการและคนตามขนาด (ทุกคนผ่าน `npc-authoring` ตามระดับ H1)
+      - **G1 เมือง:** ทางแยก/เควส/คนที่ต้องเจอ เข้าถึงได้ในช่วงที่เปิด ไม่ชนประตูปิด
+      - ภาพ/ฉากหลังของตัวเอง หรือฉากยืมที่ระบุชัด
+      - เซฟ (`@<id>` · `svc` · `townEv` · `policy`)
+      - ทะเบียน/precache
+      - fps/WebGL
+      - canon
+    - **ตารางสถานการณ์:** เมือง × ช่วงเรื่อง (7) × ตอนจบ (4) × นโยบาย (5) → สิ่งที่เมนู/คนพูด/ราคา/บริการแสดงต้องตรงสถานะ (เช่น หลังจบยังพูดเรื่องสงคราม = ✗)
+    - **ขั้นตอนสร้างเมืองใหม่ (48.15):** ทะเบียนครบ → สเปก TownBuilder → คน (npc-authoring) → ทางแยก/เควส (H3/H4) → รันเครื่องมือ
+  - **เครื่องมือ:**
+    - อ่านรายชื่อเมืองแบบไดนามิก (`SETTLEMENTS` ∪ `world-gen TOWNS` ∪ town ids ใน `TownWalkMaps`/`TownBuilder`) → เมืองใหม่ถูกตรวจเองโดยไม่ต้องแก้เครื่องมือ
+    - การ์ดรายเมือง: ทุกระบบมี/ไม่มี พร้อม `ไฟล์:บรรทัด`
+    - ตารางสถานการณ์ (`gAt`/`gEnd` แบบ audit-npc-situations: `StoryCast.locals` · `TownServices.list` · `TownEvents.today` · `Crossroads.pick` · `MainQuests.stepAt` · `StoryWorld.describe` · ประตูปิด)
+    - G1 เมือง
+    - เรียก `report-town-density` มารวม
+  - **จุดที่ตรวจแล้วระหว่างสำรวจ (ไม่ใช่ปัญหา):**
+    - `nulasaThaw` เปิดช่วง `end` (war = 0) → ประตู `enemyGate` เปิดแล้ว ✓
+  - **ผู้สมัครที่ต้องยืนยัน:**
+    - `firstRumor` [free→signs] ที่ lakenhold กับ `capitalOpen`
+    - ชื่อชั้นขนาด `TownBuilder.TIERS` (hamlet/village/town/capital) ไม่ตรง `Settlements.SIZE` (village/town/city) — ดูว่าแปลงที่ไหน
+    - เมืองที่ `placeTowns` หาที่ไม่ได้จะหายไปเงียบ ๆ (`js/world-gen.js:237`)
+
+- [ ] **H3 ทางแยก/เหตุการณ์ — skill `.claude/skills/crossroads-authoring/SKILL.md` + Master Audit ข้อ (เช่น 1ฉ) + `tools/audit-crossroads.cjs [--write] [--id <id>] [--check]` → `docs/audit/CROSSROADS-AUDIT-TH.md`**
+  - **ข้อมูล:** `js/crossroads.js` `EVENTS` (48 อัน)
+    - ฟิลด์ของอีเวนต์: `id icon title towns from until who cast when text choices fallback`
+    - ฟิลด์ของทางเลือก: `label cost ok run` + กลไกต่อสู้/ทอย ผ่าน `mechOf` · `need`
+    - ทางเลือกตามอาชีพต้องเป็นทางเลือกสุดท้ายเสมอ (คอมเมนต์ต้นไฟล์ · กันดัชนีเลื่อน)
+  - **API:**
+    - `pick(g,S,town)` `:555`
+    - `begin`/`settle`/`resolve` `:559–580`
+    - `expire` `:582`
+    - `leans`
+    - `voices` `:612` (คำพูดพี่ชาย/พี่สาว)
+    - `hint`
+    - `record` `:556`: ธง `cr_<id>` = i+1 หรือ `'fb'` · `crDay` · `Titles.log 'cr.<id>'` · `lean_*`
+  - **คนอ่านผลทางแยก:**
+    - `STORY_REACT.cross` (กลาง)
+    - `StoryCast.REACT` `js/story-cast.js:80`
+    - `js/endings.js:146-147` (บทส่งท้าย)
+    - แนวโน้มคำนวณที่ `js/world-map.js:842`
+    - **VillageMind ไม่อ่านธง `cr_`** (`js/village-mind.js:188`)
+  - **กระจายตามเมือง** (นับ 4 ธ.ค.): lakenhold 15 · northgate 13 · thornwatch 10 · haven 9 · fernvale 7 · willowshore 7 · deepcairn 5 · vinehollow 5 · brookmere 4 · nirasa/nolasa/palasa/nulasa 1 · ไม่มีเมือง 1 (`gouge`)
+  - **ประตู:**
+    1. ทุกทางเลือกและ `fb` มีข้อความผล + ธง + ราคา
+    2. ธงทุกตัวมีคนอ่านในเกม (ไม่ใช่แค่บทส่งท้าย)
+    3. ผู้พูด (`who`) มีบทตามผลในที่ที่ผู้เล่นจะเจอเขาต่อ
+    4. ผู้พูดอยู่ในเมืองนั้นในช่วง `from..until` (G1 · `sched`/`CAST.from`/ธงย้าย)
+    5. เมืองเข้าได้ตลอดหน้าต่าง (ประตูปิด)
+    6. พี่ชาย/พี่สาวครบ (`voices`)
+    7. ไม่พูดล่วงหน้า (ตัวกรองความรู้)
+    8. ไม่มีใครตาย/ทิ้งทีมถาวร · วันละ 1
+    9. ระดับตัวละครของ `cast:` (ตัวประกอบ)
+    10. World Event → TODO ข้อ 10 / U6
+  - **ผลที่รู้แล้วจาก 1ข ภาค C–F** (ยกมาเป็นจุดตั้งต้น ไม่ต้องหาใหม่):
+    - ทางแยก 14 อันที่ผู้พูดเป็นชาวเฟิร์นเวล/ผู้มาเยือน ไม่มีบทตามผลในหมู่บ้าน
+    - `granaryAsk` 0/5 ผล
+    - `fb` เกือบทุกอันไม่มีบทตาม
+    - ตัวละครเนื้อเรื่อง: ไอรีน `firstSick` (กักตัว) · ดาร์เรน `knightWatch` ×2 · เฮลกา `prisonerLedger` ×2, `northPriest`, `manMadeGod` · ลอร์ริก `scent` (อ่านรอยเท้า) · เมียร์ริส `dragonWell`
+  - **เครื่องมือ:**
+    - ย้าย/ใช้ซ้ำลูปทางแยกจาก `tools/audit-npc-situations.cjs` (แยกเป็นโมดูลกลาง `tools/lib/` ถ้าใช้หลายตัว)
+    - เพิ่ม: ตาราง อีเวนต์ × ผล → ธง/แนวโน้ม/ข้อความ/ผู้อ่าน/ผู้พูดมีบทตามผล/ผู้พูดอยู่ไหม/เมืองเข้าได้ไหม/voices ครบไหม
+  - เทสต์เดิมที่ต้องผ่าน: `tools/test-crossroads.cjs` · `tools/e2e-fernvale-crossroad*.cjs` · `tools/audit-story-progress.cjs`
+
+- [ ] **H4 เควส — skill `.claude/skills/quest-authoring/SKILL.md` + Master Audit ข้อ (เช่น 1ช · ผูกข้อ 4–5) + `tools/audit-quests.cjs [--write] [--step <id>] [--check]` → `docs/audit/QUESTS-AUDIT-TH.md`**
+  - **ระบบเควส 2 ชุด:**
+    - **บทนำ** `js/story-quests.js:138` `STEPS`
+      - ราว 35 ขั้น (wake … home · นับแบบ grep ได้ 34–37 → นับให้แน่ด้วยการโหลดจริง)
+      - `talkStep` `:64`
+      - ฟิลด์ `tag real/temp · title goal hint · talk · spot · check(d) · acts · intro/outro`
+      - สถานะเก็บที่ `s.village.story {mode, i, data}`
+      - ทุกเควสต้องเล่นจริง (คอมเมนต์ต้นไฟล์ v95.01)
+    - **เรื่องหลัก** `js/main-quests.js:40` `STEPS`
+      - 13 ขั้น: faith camp voice1 ruin voice2 circuit pit collarTalk trail1 trail2 trail3 front finale
+      - ฟิลด์ `id stage chapter title town at who whoName goal hint done play nudge`
+      - API `current`/`stepAt`/`goal`/`tracker`/`play`
+      - ข้อความบอกทางแปลงเป็นหน้าคัทซีนด้วย `pages()` `:28`
+  - **ที่เกี่ยว:**
+    - `js/town-quest.js` (◆ และลูกศรของเควสบทนำในหมู่บ้าน · ของที่เดินไปเก็บ เช่น แพะ ไม้กระดาน)
+    - `js/story-data.js` (`SCENES`, `SPEAKERS` `:8`)
+    - `js/milestone-scenes.js`
+    - `js/endings.js`
+    - ◆ บนแผนที่โลก/สถานี
+  - **ประตู:**
+    1. ผ่านด้วยการเล่น (เดิน/คุย/สำรวจ/สู้/คราฟต์) ไม่ใช่ปุ่มล้วน (ข้อ 4)
+    2. ไม่มีทางตัน (ข้อ 5): คนที่ต้องคุยอยู่ที่นั่นจริงในเวลา/ช่วงเรื่องของขั้น (`talk:` × `VillageLife.P[..].sched`/`present`)
+       - เช่น `wake` บอก "ช่วงเช้าผู้ใหญ่บ้านอยู่ที่ตลาด" → ตรวจตารางของ `oren` ว่าตรง
+    3. สถานี `at:` มีในแผนที่เดินของเมือง (`check-town-maps` ตรวจ anchor แล้ว — ใช้ต่อ)
+    4. เมืองเข้าได้ (ประตูปิด)
+    5. แพ้แล้วขั้นยังอยู่
+    6. รีโหลดกลางขั้น/เซฟเก่า (ธงที่ตั้งแล้ว = ข้าม)
+    7. ข้อความ goal/hint ถูกต้อง เป็นภาษาไทย ไม่มี id ดิบ และ hint ตรงกับความจริง (ตำแหน่ง/เวลา)
+    8. ธงที่เขียน = ธงที่ตอนจบ/หมุดอ่าน
+    9. รางวัล
+    10. ผู้นำพี่ชาย/พี่สาว
+    11. ตัวกรองความรู้
+    12. คนที่ขั้นอ้าง (`who`) ผ่าน npc-authoring ระดับ 1–2
+  - **เครื่องมือ:**
+    - ตารางขั้น: ผ่านด้วยอะไร · ใคร · ที่ไหน · คนอยู่ไหม · สถานีมีไหม · ธงเขียน/อ่าน · hint ตรงไหม
+    - ใช้การเล่นจำลองแบบ `tools/test-main-quests.cjs`
+    - ส่วนบทนำอ่านโครงสร้าง `STEPS` แบบสถิต (ต้องใช้ DOM เต็มเมื่อรันจริง → e2e ภายหลัง)
+  - เทสต์เดิม: `tools/test-main-quests.cjs` · `tools/e2e-main-quests.cjs` · `tools/test-quest-announcement.cjs` · `tools/test-quest-ribbon.cjs` · `tools/e2e-quest-recursion.cjs` · `tools/audit-story-progress.cjs`
+
+- [ ] **H5 โหมดกันถอย `--check` + สแกนข้อความ + สัญญาเหตุการณ์**
+  - **ค่าฐาน:**
+    - เก็บที่ `docs/audit/baselines/<tool>.json`: จำนวน ✗/ช่องว่างต่อหมวด + รายการ id ของ ✗
+    - `--check`: ✗ เพิ่ม หรือมี ✗ ใหม่ → exit 1 พร้อมบอกช่อง · ✗ ลด → แจ้งให้รัน `--write-baseline`
+    - ใส่ทั้ง `audit-npc-lines` · `audit-npc-situations` (~26 วินาที) · `audit-town` · `audit-crossroads` · `audit-quests`
+  - **เข้าชุดเทสต์:**
+    - `tools/run-tests.sh` รันทุก `tools/test-*.cjs` (timeout 300 วินาที/ไฟล์)
+    - → เพิ่ม `tools/test-audit-baselines.cjs` ที่เรียกทุกเครื่องมือด้วย `--check`
+  - **สแกนข้อความที่ผู้เล่นเห็น (Master Audit 3):**
+    - ใช้ `BAD_TEXT` จาก audit-npc-situations กับผลจำลองทุกเครื่องมือ + ข้อความใน data (goal/hint/label/text/lines)
+    - ยกเว้นชื่อเฉพาะที่ตั้งใจ เช่น `Byrexael-Cean` → ใส่ allowlist พร้อมเหตุผล
+  - **สัญญาเหตุการณ์:**
+    - ไล่ทุกจุด `ev(`/`emit(` (`js/world-map.js` · `js/place-services.js` · `js/player-shop.js` · …)
+    - ว่าส่ง `whoName`/`destName`/`townName` ที่แสดงได้ เมื่อ id ไม่อยู่ใน `VillageLife.P`
+    - ต้นเหตุ "sib" = `js/world-map.js:1378` + `js/village-mind.js:148`
+
+- [ ] **H6 เอกสารปิดงาน**
+  - รายงานรอบใหม่ `docs/audit/MASTER-AUDIT-<วันที่>-TH.md`: หัวข้อ เมือง/ทางแยก/เควส/กันถอย · ✅ / ⚠ (อ่านยืนยันแล้ว + `ไฟล์:บรรทัด`) / ⏸
+  - ปรับ master-audit SKILL (ข้อใหม่ + "วิธีเรียก")
+  - AGENTS.md: บรรทัดบังคับใช้ skill ใหม่ทั้ง 3 ตัว (เหมือนบรรทัด npc-authoring)
+  - ตารางประตู × ระดับ (H1) และสิ่งที่ต้องตัดสินจากผลตรวจ → `docs/USER-TODO.md` ⑧
+  - งาน AI ที่เหลือ → หัวข้อนี้
+  - `docs/CHANGELOG-TH.md`
+  - commit + push บรานช์ (ไม่ merge จนผู้ใช้สั่ง PMM)
+
+**เกณฑ์เสร็จ:**
+- skill 3 ตัวใหม่ + npc-authoring มีระดับ
+- เครื่องมือ 3 ตัวใหม่รันได้ และมี `--write`/`--<id>`/`--check`
+- ค่าฐานถูก commit · `test-audit-baselines` ผ่านใน `run-tests.sh`
+- รายงานผลตรวจจริงทุกเมือง/ทางแยก/เควส อ่านยืนยันแล้ว
+- เอกสารทั้งหมดอัปเดต
