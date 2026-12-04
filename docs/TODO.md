@@ -1791,7 +1791,7 @@
 
 **ลำดับงานและสิ่งที่ต้องส่ง:**
 
-- [ ] **H1 ระดับตัวละคร (แก้ `.claude/skills/npc-authoring/SKILL.md` + master-audit 1ข/1ค/1ง)**
+- [x] **H1 ระดับตัวละคร (แก้ `.claude/skills/npc-authoring/SKILL.md` + master-audit 1ข/1ค/1ง)** — เสร็จ 4 ธ.ค. 2026 (`a92bb923`): โมดูลกลาง `tools/lib/npc-tier.cjs` (ระดับ 1/2/3 = 13/60/20 + ตัวประกอบจาก `cast:`) · skill npc-authoring §2ง · `audit-npc-lines`/`audit-npc-situations` พิมพ์ระดับ + สรุปแยกระดับ (ตัวเลขเดิมไม่เปลี่ยน) · ข้อตัดสินลง USER-TODO ⑧ "ระดับตัวละคร"
   - เสนอ 3 ระดับ:
     - **ระดับ 1 ตัวหลัก** = กลุ่ม A1 (`docs/NPC-DIALOGUE-LAYERS-TH.md` §3: แม่ · พี่น้อง `sib` · เคียร์ · มาร์ธา · กัส · เกรเวน · คอร์วิน · ไอรีน) + ตัวละครเนื้อเรื่องที่มีฉาก/ทางแยกของตัวเอง
     - **ระดับ 2 คนมีชื่อ** = `VillageLife.P` · `Settlements.LOCALS` + `LOCAL_ID` (`js/settlements.js:52`, `:66`) · `StoryCast.CAST`/`EXTRA` (`js/story-cast.js:20`, `:54`)
@@ -1804,7 +1804,7 @@
   - เพิ่ม "การเลื่อนระดับ" (ตัวประกอบได้ชื่อ → ต้องผ่านประตูระดับ 2 ก่อน)
   - เครื่องมือ `audit-npc-*` พิมพ์ระดับในการ์ด และสรุปเกรดแยกตามระดับ
 
-- [ ] **H2 เมือง — skill `.claude/skills/town-authoring/SKILL.md` + Master Audit ข้อ 1จ "เมือง" + `tools/audit-town.cjs [--write] [--town <id>] [--check]` → `docs/audit/TOWN-AUDIT-TH.md`**
+- [x] **H2 เมือง — skill `.claude/skills/town-authoring/SKILL.md` + Master Audit ข้อ 1จ "เมือง" + `tools/audit-town.cjs [--write] [--town <id>] [--check]` → `docs/audit/TOWN-AUDIT-TH.md`** — เสร็จ 4 ธ.ค. 2026 (`1c30a4b0`): 13 เมือง · ✗ 1 (นูลาซาไม่มีคน) · ⚠ 9 (ภาพการ์ดเมือง 5 · รั้วนครเพื่อนบ้าน 4) · ผู้สมัครทั้ง 4 ข้อด้านล่างตรวจแล้ว (ผลในรายงานภาค G) · ข้อตัดสินลง USER-TODO ⑧ "เมือง" · **งาน AI ที่เหลือ:** แถว `TownEnclosure` ของนครเพื่อนบ้าน 4 แห่ง (nirasa · nolasa · palasa · nulasa) → ทำใน 48.15 (ไฟล์ของ TB1)
   - **เมืองหนึ่งเมืองกระจายอยู่ใน ~20 ไฟล์** (`grep -rl <id> js` → เฟิร์นเวล 28 · ลาเคนโฮลด์ 24 · ดีปแคร์น 24 · ธอร์นวอตช์ 23 · บรู๊คเมียร์ 20 · ไวน์ฮอลโลว์ 18)
   - **ตัวตน/เศรษฐกิจ:**
     - `js/settlements.js:17-48` `SETTLEMENTS` (size village/town/city · realm · ruler · leader · land · cheap/dear · text · capital/neighbour/enemyGate/farmland)
@@ -1883,7 +1883,7 @@
     - ชื่อชั้นขนาด `TownBuilder.TIERS` (hamlet/village/town/capital) ไม่ตรง `Settlements.SIZE` (village/town/city) — ดูว่าแปลงที่ไหน
     - เมืองที่ `placeTowns` หาที่ไม่ได้จะหายไปเงียบ ๆ (`js/world-gen.js:237`)
 
-- [ ] **H3 ทางแยก/เหตุการณ์ — skill `.claude/skills/crossroads-authoring/SKILL.md` + Master Audit ข้อ (เช่น 1ฉ) + `tools/audit-crossroads.cjs [--write] [--id <id>] [--check]` → `docs/audit/CROSSROADS-AUDIT-TH.md`**
+- [x] **H3 ทางแยก/เหตุการณ์ — skill `.claude/skills/crossroads-authoring/SKILL.md` + Master Audit ข้อ (เช่น 1ฉ) + `tools/audit-crossroads.cjs [--write] [--id <id>] [--check]` → `docs/audit/CROSSROADS-AUDIT-TH.md`** — เสร็จ 4 ธ.ค. 2026: ตัวจำลองกลาง `tools/lib/crossroads-sim.cjs` (ภาค E ของ `audit-npc-situations` ย้ายมาใช้ — ผลเท่าเดิมทุกตัว) · Master Audit ข้อ 1ฉ · 48 ทางแยก × 218 ผล · **✗ 0 · ⚠ 148** · เทสต์เดิมผ่าน (`test-crossroads` 325 ok · `audit-story-progress`) · ผลที่รู้แล้วจาก 1ข ตรงทุกข้อ (14 ทางแยกชาวเฟิร์นเวล · granaryAsk 0/5 · fb · ตัวละครเนื้อเรื่อง) · ข้อตัดสินลง USER-TODO ⑧ "ทางแยก" (fallback ข่าวว่าง 5 · who ไม่ใช่คนในฉาก 8 · ธงไม่มีใครอ่าน 20 · บทตามผล · ราคาแพ้ · คำล่วงหน้า 2 · คนมีชื่อเป็น cast 8) · **งาน AI ที่เหลือ:** (1) เมื่อผู้สร้างเลือกแก้ "ข่าวว่าง" แบบ (ข) → แก้ `expire` ไม่ขึ้นข่าวเมื่อไม่มี fallback (รันไทม์ · bump) · (2) เมื่อผู้สร้างยืนยัน `dragonName` ไม่ใช่การบอกใบ้ → เพิ่มคำ "ตะกอนความทุกข์" ใน `GATES` ancient (`js/village-lines.js:497`) · (3) ⏸ เงื่อนไข `when` เป็นจริงได้จริงไหมระหว่างเล่น (ธงที่ต้องมาก่อน) ยังไม่มีเครื่องมือเล่นทั้งเกม — ดู `audit-story-progress` + `audit-town` ภาค E
   - **ข้อมูล:** `js/crossroads.js` `EVENTS` (48 อัน)
     - ฟิลด์ของอีเวนต์: `id icon title towns from until who cast when text choices fallback`
     - ฟิลด์ของทางเลือก: `label cost ok run` + กลไกต่อสู้/ทอย ผ่าน `mechOf` · `need`

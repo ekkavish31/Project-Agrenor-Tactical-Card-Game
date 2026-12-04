@@ -252,31 +252,17 @@ for (const [id, rows] of Object.entries(localRows)) {
 
 /* ---------- E · crossroads × every outcome ---------- */
 const stubS = e => ({ gold: 9999, potions: 9, food: 9, party: [{ key: 'sib', name: 'น้อง' }, ...(e.companion ? [{ key: e.companion, name: e.companion }] : []), ...(e.who && P[e.who] ? [{ key: e.who, name: P[e.who].name }] : [])], bench: [], day: 5, bag: {} });
-const flagsOf = g => JSON.parse(JSON.stringify(g.village.main?.flags || {}));
-const diff = (a, b) => { const out = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (JSON.stringify(a[k]) !== JSON.stringify(b[k]) && !/^(crDay)$/.test(k)) out[k] = b[k]; return out };
+const XS = require('./lib/crossroads-sim.cjs'), { flagsOf, diff, leanKind } = XS, readers = k => XS.readers(ROOT, srcOf, k);   /* shared with tools/audit-crossroads.cjs */
 const linesByPerson = g => { const m = {}; for (const x of localsAt(g)) m[x.id] = { name: x.name, ls: new Set(x.ls) }; return m };
-const JS_FILES = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'));
-const readers = (k, notIn = 'crossroads.js') => { const out = []; for (const f of JS_FILES) { if (f === notIn) continue; const ls = srcOf(f); for (let i = 0; i < ls.length; i++) if (ls[i].includes("'" + k + "'") && !/setf\(|set\(g, *'/.test(ls[i].split("'" + k + "'")[0].slice(-12))) { out.push('js/' + f + ':' + (i + 1)); break } } return out };
-const leanKind = (L0, L1) => { let kind = 'none', best = 0; for (const k of Object.keys(L1)) { const d = (L1[k] || 0) - (L0[k] || 0); if (d > best) { best = d; kind = k } } return kind };   /* js/world-map.js:842 */
 const crossRows = [], crossErr = [];
 for (const e of CR.EVENTS) {
   if (ONLY && e.who !== ONLY && !SC.REACT.some(r => r.id === ONLY && String(r.c).includes(e.id))) continue;
-  const stage = e.from || 'free', outcomes = [];
-  e.choices.forEach((ch, i) => { const mode = CR.modeOf(ch.mech); if (mode === 'fight') outcomes.push([i, 'win'], [i, 'lose']); else if (mode === 'check') outcomes.push([i, 'pass'], [i, 'fail']); else outcomes.push([i, '']) });
-  if (e.fallback) outcomes.push(['fb', '']);
+  const stage = e.from || 'free', outcomes = XS.outcomesOf(CR, e);
   const g0 = gAt(stage), before = linesByPerson(g0);
   for (const [i, how] of outcomes) {
-    const g = gAt(stage), S = stubS(e), L0 = CR.leans(g), f0 = flagsOf(g); let res = null, label;
-    try {
-      if (i === 'fb') { label = 'ไม่ได้ตัดสินใจ (หน้าต่างปิด)'; res = { lines: e.fallback({ g, S, ctx: {} }) || [] }; M.set(g, 'cr_' + e.id, 'fb') }
-      else {
-        label = e.choices[i].label + (how ? ' · ' + { win: 'ชนะ', lose: 'แพ้', pass: 'ทอยผ่าน', fail: 'ทอยพลาด' }[how] : '');
-        const b = CR.begin(g, S, e, i, { rng: () => how === 'fail' ? .999 : 0 });
-        if (b.blocked) { res = { lines: b.lines, blocked: true }; const c = { g, S, ctx: {} }; res.lines = (e.choices[i].run(c) || []); M.set(g, 'cr_' + e.id, i + 1) }
-        else if (b.pending) res = CR.settle(g, S, e, i, how === 'lose' ? 'lose' : 'win');
-        else res = b;
-      }
-    } catch (er) { crossErr.push(e.id + '#' + i + ': ' + er.message); continue }
+    const g = gAt(stage), S = stubS(e), L0 = CR.leans(g), f0 = flagsOf(g), label = XS.labelOf(e, i, how);
+    const res = XS.play({ CR, M, e, i, how, g, S });
+    if (res.err) { crossErr.push(e.id + '#' + i + ': ' + res.err); continue }
     const fl = diff(f0, flagsOf(g)), kind = leanKind(L0, CR.leans(g)), after = linesByPerson(g), gained = [];
     for (const [pid, x] of Object.entries(after)) { const old = before[pid]?.ls || new Set(); const add = [...x.ls].filter(t => !old.has(t)); if (add.length) gained.push({ id: pid, name: x.name, add }) }
     for (const pid of Object.keys(before)) if (!after[pid]) gained.push({ id: pid, name: before[pid].name, gone: true });
