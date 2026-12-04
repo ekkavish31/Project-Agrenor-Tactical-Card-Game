@@ -1,0 +1,17 @@
+{
+ "tool": "e2e-chaos",
+ "date": "2026-12-04",
+ "total": {
+  "x": 1,
+  "warn": 0
+ },
+ "sections": {
+  "I3": {
+   "x": 1,
+   "warn": 0
+  }
+ },
+ "x": [
+  "I3:key-mash"
+ ]
+}

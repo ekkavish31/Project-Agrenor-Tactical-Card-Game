@@ -360,6 +360,10 @@ html.title-boot,html.title-boot body{background:#070b10!important}
 @keyframes bgl-fin{0%{opacity:0;transform:translateX(-50%) scale(.3)}18%{opacity:1;transform:translateX(-50%) scale(1.25)}30%{transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(1)}}
 @keyframes bgl-flip{0%,55%{transform:rotate(0)}85%,100%{transform:rotate(180deg)}}
 @media (prefers-reduced-motion:reduce){#titleScreen .bgl-hg{animation:none}}
+
+/* v98.1415 · Options from the title screen: the settings panel and its shade sit above the title (z 1900) — js/title-screen.js */
+#panel.over-title{z-index:2001}
+#panelShade.over-title{z-index:2000}
 /* v98.1406 · the same Mip + hourglass on the GAME PAGE after "เข้าเกมเลย · โหลดส่วนที่เหลือเบื้องหลัง" (js/title-screen.js bgWidget · class bgl-page): fixed bottom left above the game, never takes a click */
 .ts-bgl.bgl-page{--bgl-s:clamp(70px,11vh,104px);--bgl-h:calc(var(--bgl-s)*.304);position:absolute;left:clamp(8px,1.6vw,22px);bottom:clamp(6px,1.4vh,16px);z-index:7;width:calc(var(--bgl-s)*1.5);height:var(--bgl-s);pointer-events:none}
 .ts-bgl.bgl-page .mip-track{position:absolute;left:0;bottom:0}

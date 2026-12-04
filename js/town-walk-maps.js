@@ -21,9 +21,9 @@
       floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/village-town/buildings/deepcairn-mine-portal.webp', 430),
-        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-8.webp', 520, 'f1'),
+        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/towns/deepcairn-inn.webp', 520, 'f1'),
         ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'img:assets/village-town/buildings/npc-house-5.webp', 440, 'm1'),
-        ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
+        ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/village-town/buildings/towns/deepcairn-hall.webp', 420),
         board(3.5, 0.5),
         ST('rest', 'กองไฟพักเหนื่อย', 'at:rest', -3, 3.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
         people(6.5, 5.5, 'ลานคนงานเหมือง')
@@ -37,10 +37,10 @@
       floor: { w: 12, d: 11, tex: 'paving', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'img:assets/village-town/buildings/mirnul-gatehouse.webp', 470),
-        ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
-        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/tactics/props/crates.webp', 300, 'm2'),
-        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/npc-house-1.webp', 500, 'f2'),
-        ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, 'decor:trail-tent', 300),
+        ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-hall.webp', 420),
+        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-depot.webp', 300, 'm2'),
+        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-inn.webp', 500, 'f2'),
+        ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-camp.webp', 300),
         ST('faith', 'ที่พักผู้แสวงบุญ', 'at:faith', -3.5, 7.5, 1, 1, { du: 1.8, dv: 0 }, 'img:assets/tactics/props/standstone.webp', 200),
         board(3, -1.5),
         ST('rest', 'กองไฟยาม', 'at:rest', -2.5, 1.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
