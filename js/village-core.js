@@ -10,7 +10,7 @@ const ORDERS=[{id:'guard',name:'ดาบสำหรับยามหมู่
    an order you took stays on the board until you deliver it · the 3 prototype orders above stay as one-time jobs */
 const ORDER_WHO=[['ยามหมู่บ้าน','สำหรับเวรยามคืนนี้'],['นายพราน','ไว้ล่าหมาป่าที่ลงมาจากเขา'],['คาราวานพ่อค้า','ขายต่อที่เมืองใต้'],['ช่างไม้','เครื่องมือหักกลางงาน'],['ทหารรับจ้าง','ก่อนออกเดินทางพรุ่งนี้'],['ชาวไร่','ไล่สัตว์ป่าออกจากไร่']];
 function dailyOrders(){let v=s.village,d=s.day||1;v.daily||={day:0,list:[]};if(v.daily.day!==d){let keep=v.daily.list.filter(o=>v.orders[o.id]==='active');for(const o of v.daily.list)if(!keep.includes(o))delete v.orders[o.id];
-  let seed=d*7919+13,rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,keys=Object.keys(RECIPES).filter(k=>RECIPES[k].sell),list=[];
+  let seed=d*7919+13,rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,keys=Object.keys(RECIPES).filter(k=>RECIPES[k].sell&&RECIPES[k].kind!=='armor'),list=[];
   for(let i=0;i<3&&keys.length;i++){let k=keys[Math.floor(rnd()*keys.length)],R=RECIPES[k],q=1+Math.floor(rnd()*rnd()*3),[who,why]=ORDER_WHO[Math.floor(rnd()*ORDER_WHO.length)];list.push({id:'d'+d+'-'+i,name:R.name+' · '+who,note:why,recipe:k,quality:q,reward:Math.round(R.sell*(1.3+.3*(q-1))),xp:Math.round((R.xp||20)*.6),daily:true})}
   v.daily={day:d,list:[...keep,...list]}}return v.daily.list}
 const allOrders=()=>[...ORDERS,...dailyOrders()];
@@ -57,11 +57,11 @@ function itemRecipe(x){return x.recipe||x.kind}
 function itemValue(x){return (RECIPES[itemRecipe(x)]||RECIPES.sword).sell+(x.quality-1)*5}
 /* v95.00 · shops buy at 65% of the base price — selling at full price is what "ร้านของเรา" is for */
 const VENDOR_RATE=.65;function vendorValue(x){return Math.max(1,Math.round(itemValue(x)*VENDOR_RATE))}function vendorGoods(k){return Math.max(1,Math.round((window.ADVENTURE_DATA?.GOODS?.[k]?.price||0)*VENDOR_RATE))}
-function sellItem(id){let v=s.village,j=s.inventory.findIndex(x=>x.id===id);if(v.location!=='market'||s.mode==='battle'||j<0||s.equipped===id)return false;v.coins+=vendorValue(s.inventory[j]);s.inventory.splice(j,1);save();return true}
+function sellItem(id){let v=s.village,j=s.inventory.findIndex(x=>x.id===id);if(v.location!=='market'||s.mode==='battle'||j<0||s.equipped===id||s.equippedArmor===id)return false;v.coins+=vendorValue(s.inventory[j]);s.inventory.splice(j,1);save();return true}
 function acceptOrder(id){let v=s.village;if(v.location!=='market'||s.mode==='battle'||v.orders[id]||!allOrders().some(o=>o.id===id))return false;v.orders[id]='active';save();return true}
-function orderItem(o){return s.inventory.find(x=>itemRecipe(x)===o.recipe&&x.quality>=o.quality&&x.id!==s.equipped)}
+function orderItem(o){return s.inventory.find(x=>itemRecipe(x)===o.recipe&&x.quality>=o.quality&&x.id!==s.equipped&&x.id!==s.equippedArmor)}
 function fulfillOrder(id){let v=s.village,o=allOrders().find(o=>o.id===id);if(v.location!=='market'||s.mode==='battle'||!o||v.orders[id]!=='active')return false;let x=orderItem(o);if(!x)return false;s.inventory.splice(s.inventory.indexOf(x),1);v.orders[id]='done';v.coins+=o.reward;try{window.Factions?.add('merchants',3,'ส่งออร์เดอร์ '+o.name);window.Factions?.add('village',1,'ส่งของให้ชาวบ้าน')}catch(e){};gainSmithXP(o.xp);s.log='ส่งงาน '+o.name+' · +'+o.reward+' เหรียญ / คราฟต์ +'+o.xp+' EXP';save();return true}
 function transferMaterial(k,deposit){let v=s.village;if(v.location!=='home'||s.mode==='battle'||!MATERIALS[k])return false;let from=deposit?v.materials:v.chest.materials,to=deposit?v.chest.materials:v.materials;if(from[k]<1)return false;from[k]--;to[k]++;save();return true}
-function transferItem(id,deposit){let v=s.village;if(v.location!=='home'||s.mode==='battle'||deposit&&s.equipped===id)return false;let from=deposit?s.inventory:v.chest.items,to=deposit?v.chest.items:s.inventory,j=from.findIndex(x=>x.id===id);if(j<0)return false;to.push(from.splice(j,1)[0]);save();return true}
+function transferItem(id,deposit){let v=s.village;if(v.location!=='home'||s.mode==='battle'||deposit&&(s.equipped===id||s.equippedArmor===id))return false;let from=deposit?s.inventory:v.chest.items,to=deposit?v.chest.items:s.inventory,j=from.findIndex(x=>x.id===id);if(j<0)return false;to.push(from.splice(j,1)[0]);save();return true}
 function toggleDeck(i){let v=s.village;if(v.location!=='home'||s.mode==='battle'||!Number.isInteger(i)||i<0||i>7||!owned(i))return false;let j=v.deck.indexOf(i);if(j>=0){if([1,2].includes(i)&&v.deck.filter(n=>[1,2].includes(n)).length===1)return false;v.deck.splice(j,1)}else{if(v.deck.length>=6)return false;v.deck.push(i);v.deck.sort((a,b)=>a-b)}save();return true}
 function improveBed(){let v=s.village;if(v.location!=='home'||v.bed>=2||v.coins<60)return false;v.coins-=60;v.bed=2;save();return true}

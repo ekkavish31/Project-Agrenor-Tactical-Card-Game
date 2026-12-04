@@ -34,6 +34,14 @@
     chaosFang: { chaos: 'dark', name: 'เขี้ยวโกลาหล', kind: 'sword', level: 3, cost: { iron: 3, coal: 2 }, goods: { chaosShardDark: 4, wolfFang: 2 }, sell: 190, xp: 70, star: 3, zone: 'ได้จากมอนวิวัฒน์สายราตรี (หมาป่าเงา)' },
     chaosMaul: { chaos: 'earth', name: 'ค้อนแก่นโกลาหล', kind: 'hammer', level: 4, cost: { iron: 4, coal: 3 }, goods: { chaosCoreEarth: 2, chaosShardEarth: 3, crystalShard: 2 }, sell: 260, xp: 90, star: 3, zone: 'ได้จากมอนวิวัฒน์สายผืนดิน (โกเล็ม)' },
     rimeChaosBlade: { chaos: 'ice', name: 'ดาบน้ำค้างโกลาหล', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { chaosCoreIce: 2, chaosShardIce: 3, frostFur: 1 }, sell: 250, xp: 90, star: 3, zone: 'ได้จากมอนวิวัฒน์สายน้ำแข็ง (เยติ)' },
+    /* v98.1426 · เกราะเฟส 1 (TODO §60 U5 · docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md) — ช่องเดียว g.equippedArmor · armor/ahp = ค่าที่ให้ · ไม่เข้าออร์เดอร์รายวัน (kind 'armor') */
+    clothVest: { name: 'เสื้อบุผ้าช่างฝึก', kind: 'armor', armor: 1, ahp: 0, level: 1, cost: { iron: 1, wood: 2 }, sell: 30, xp: 15, zone: 'ช่างตี (เริ่มต้น)' },
+    wolfJerkin: { name: 'เสื้อหนังหมาป่า', kind: 'armor', armor: 1, ahp: 6, level: 2, cost: { iron: 1, wood: 1 }, goods: { wolfFang: 2 }, sell: 55, xp: 25, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
+    chainMail: { name: 'เกราะโซ่ช่างตี', kind: 'armor', armor: 2, ahp: 0, level: 2, cost: { iron: 4, coal: 2 }, sell: 70, xp: 30, zone: 'ช่างตี' },
+    scorpionScale: { name: 'เกราะเกล็ดแมงป่องหิน', kind: 'armor', armor: 2, ahp: 8, level: 3, cost: { iron: 2, coal: 1 }, goods: { scorpionTail: 3, rockBit: 2 }, sell: 100, xp: 40, zone: 'แมงป่องหิน · เศษหิน' },
+    snowCloak: { name: 'เสื้อคลุมขนหิมะ', kind: 'armor', armor: 1, ahp: 14, level: 3, cost: { wood: 1 }, goods: { frostFur: 3, owlFeather: 2 }, sell: 90, xp: 35, zone: 'ทุ่งหิมะ' },
+    crystalMail: { name: 'เกราะผลึกแร่', kind: 'armor', armor: 3, ahp: 0, level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 3 }, sell: 130, xp: 45, zone: 'เนินเขา · บึง' },
+    frostPlate: { name: 'เกราะน้ำค้างแข็งหนา', kind: 'armor', armor: 3, ahp: 10, level: 4, cost: { iron: 3, coal: 2 }, goods: { iceCore: 1, frostFur: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
     frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' }
   };
 
@@ -115,14 +123,17 @@
   }
   function jobCombat(g) { const id = jobsOf(g).job, J = JOBS[id] || JOBS.adventurer; return { id, mods: J.mods || {}, pass: J.pass || {}, look: J.look, icon: J.icon, col: J.col, name: J.name, lv: jobLevel(g, id) } }
   /* what the card battle uses (js/flat-battle.js): bonus damage on weapon cards / element cards, crit chance, armour, stamina cap */
+  /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
+  function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0 } }
   function heroCombat(g, recipes) {
+    const AB = armorBonus(g, recipes);
     const lv = heroLevel(g), w = equipped(g), wb = weaponAtk(w, recipes);
     const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2), spell = Math.floor(stat(g, 'knowledge') / 2) + Math.floor((lv - 1) / 3);
     const armor = Math.floor((lv - 1) / 3), stMax = (g.maxStamina || heroMaxStamina(lv)) + 4 * stat(g, 'endurance');
     const J = jobCombat(g).mods;   /* v97.18: the job's stat changes */
     const TM = root.Titles?.mods(g) || {};   /* v98.41: equipped titles (js/titles.js) */
     { const AM = root.Chaos?.affixMods(w?.affix) || {}; for (const k of Object.keys(AM)) TM[k] = (TM[k] || 0) + AM[k] }   /* v98.66 · the weapon's chaos affix (js/chaos.js) */
-    return { power: power + (J.power || 0) + (TM.power || 0), spell: spell + (J.spell || 0) + (TM.spell || 0), crit: Math.min(.35, .02 * stat(g, 'precision') + (J.crit || 0) + (TM.crit || 0)), armor: Math.max(0, armor + (J.armor || 0) + (TM.armor || 0)), stMax: stMax + (TM.st || 0), level: lv, weapon: wb, atk: BASE_ATK + power + (J.power || 0) + (TM.power || 0), def: BASE_DEF + armor + (TM.armor || 0), hpMod: (J.hp || 0) + (TM.hp || 0) };
+    return { power: power + (J.power || 0) + (TM.power || 0), spell: spell + (J.spell || 0) + (TM.spell || 0), crit: Math.min(.35, .02 * stat(g, 'precision') + (J.crit || 0) + (TM.crit || 0)), armor: Math.max(0, armor + (J.armor || 0) + (TM.armor || 0) + AB.armor), stMax: stMax + (TM.st || 0), level: lv, weapon: wb, atk: BASE_ATK + power + (J.power || 0) + (TM.power || 0), def: BASE_DEF + armor + (TM.armor || 0) + AB.armor, hpMod: (J.hp || 0) + (TM.hp || 0) + AB.hp };
   }
   /* the hero as sent into a battle frame: combat profile + the stamina to start with (tired heroes start lower) */
   function battleHero(g, recipes) {
@@ -153,7 +164,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { armorBonus, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
