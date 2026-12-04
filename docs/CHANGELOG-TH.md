@@ -10085,3 +10085,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `docs/PLACE-AUTHORING-CONCEPT-TH.md`: ขยายหัวข้อ "เมือง" เป็น "สถานที่" ครอบ เมืองทุกประเภท · แมพย่อย/ห้องในอาคาร · สนามต่อสู้ตายตัว (บอส/เควส/ตามสถานที่) · ชั้น PL0–PL4 · ประตูตามกลุ่ม · ตารางสถานการณ์ · ขั้นตอน audit/creation · ชื่อ skill `place-authoring`
 - TODO §59 MA6 · USER-TODO ⑨ · ไม่มีโค้ดเปลี่ยน · ยังไม่ได้ตรวจกับงานของอีกเซสชันที่ถือ handoff H1–H4
 
+## v98.1405 (ต่อ) · 4 ธ.ค. 2026 — กติกา authoring ↔ audit (เอกสารเท่านั้น)
+- `AGENTS.md`: นิยาม `*-authoring` = สร้าง/แก้ ไม่รวมตรวจ · เพิ่ม authoring ตัวใหม่ต้องมีหัวข้อคู่ใน Master Audit + เครื่องมือ + บรรทัด TODO ใน commit เดียวกัน
+- `.claude/skills/master-audit/SKILL.md`: เพิ่ม "ตารางคู่ skill" (npc · place · crossroads · quest)
+- ยังไม่ได้ทำ: เทสต์ตรวจคู่อัตโนมัติ (รอผู้ใช้สั่ง)
+
