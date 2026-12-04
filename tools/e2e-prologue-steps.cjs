@@ -40,9 +40,11 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
       let skips = 0;   /* a player skips the step's opening scene and closes the card windows */
       for (let t = 0; t < 12; t++) {
         const busy = await p.evaluate(() => !!window.Cutscene?.isPlaying?.()).catch(() => false);
-        let hit = false; for (const t of ['เข้าใจแล้ว', 'เก็บเข้าสมุดผนึก']) { const c = p.locator('button', { hasText: t }).first(); if (await c.isVisible().catch(() => false)) { await c.click({ timeout: 2000 }).catch(() => { }); hit = true; break } }   /* quest announcement · card-get window */
-        if (hit) { await p.waitForTimeout(1200); continue }
-        if (!busy) break; skips++; const sk = p.locator('text=ข้ามฉาก').first(); if (await sk.isVisible().catch(() => false)) await sk.click({ timeout: 2000 }).catch(() => { }); else await p.keyboard.press('Escape'); await p.waitForTimeout(1500);
+        /* quest announcement · card-get window · tips card: only a button that is really ON TOP is pressed (the tips card can sit under a cutscene — a player cannot press it either) */
+        const top = await p.evaluate(() => { for (const b of document.querySelectorAll('button')) { if (!/เข้าใจแล้ว|เก็บเข้าสมุดผนึก/.test(b.textContent)) continue; const r = b.getBoundingClientRect(); if (r.width < 4) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y); if (e && (e === b || b.contains(e))) return { x, y } } return null }).catch(() => null);
+        if (top) { await p.mouse.click(top.x, top.y); await p.waitForTimeout(1200); continue }
+        if (!busy) break; skips++; const sk = p.locator('text=ข้ามฉาก').first(); if (t % 2 === 0 && await sk.isVisible().catch(() => false)) await sk.click({ timeout: 2000 }).catch(() => { }); else await p.mouse.click(640, 640);   /* skip, then click the text box like a player (the last line of a scene waits for a click; skip alone does not close it) */
+        await p.waitForTimeout(1500);
       }
       await p.waitForTimeout(1500);
       const r = await p.evaluate(() => {
