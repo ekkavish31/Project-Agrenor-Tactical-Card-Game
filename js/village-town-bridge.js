@@ -36,16 +36,25 @@ function modalOpen(){return !!document.querySelector('dialog[open]')}
 function activeHide(){return !!window.TitleScreen?.active||inside||s.mode==='battle'||!!window.Adventure?.state()||!$('tacticsLayer').hidden}
 /* v98.198 · keyboard focus follows the visible frame: after entering/leaving a place the iframe that is now on screen was never focused (the key presses went to the hidden one or the parent), so WASD/arrows did nothing until the player clicked */
 let lastFocusKey='';
-function focusActive(force){if(host.hidden||modalOpen())return;const f=marketOpen?marketFrame:frame;try{if(document.activeElement&&document.activeElement!==document.body&&document.activeElement!==f)document.activeElement.blur?.();f.contentWindow?.focus()}catch{}}
+/* v98.1414 · the quest announcement (js/quest-announcement.js · listens on window) and a cutscene (js/story-fx.js · listens on document) own the keyboard of THIS page: the frame must not take the focus while one is up — it did (250 ms after the change), so Enter / Space / Esc went into the village iframe and the scene did not move on until a mouse click (Master Audit ข้อ 5/14 · tools/test-cutscene-keys.cjs) */
+/* v98.1417 · same for the other windows of THIS page that read Enter / Space / Esc themselves: the item / card window (#itemGet · js/item-get.js), the card reveal (.ck-reveal · js/starter-kit.js) and victory / defeat (#vsv · js/victory-screen.js) — found by tools/e2e-chaos.cjs key-mash: keys 3 → E → Space opened #itemGet with the focus in the village, and only a mouse click could close it */
+const KEY_OVERLAYS='#itemGet,.ck-reveal,#vsv,#gameDialog';   /* v98.1418 · + the game's confirm / alert window (js/game-dialog.js): its Enter / Esc were going into the village */
+function overlayUp(){return !!document.querySelector(KEY_OVERLAYS)}
+function keyOwner(){return document.body.classList.contains('quest-announcement-open')||!!window.Cutscene?.isPlaying?.()||overlayUp()}
+function focusKey(){return JSON.stringify([!host.hidden,marketOpen,placeId,ready,marketReady,modalOpen(),document.body.classList.contains('quest-announcement-open'),!!window.Cutscene?.isPlaying?.(),overlayUp()])}   /* both, apart: the announcement closing during a scene puts the old focus back (maybe this frame) → refocus check */
+function focusActive(force){if(host.hidden||modalOpen())return;if(keyOwner()){const a=document.activeElement;if(a&&a.tagName==='IFRAME'){try{a.blur();window.focus()}catch{}}return}const f=marketOpen?marketFrame:frame;try{if(document.activeElement&&document.activeElement!==document.body&&document.activeElement!==f)document.activeElement.blur?.();f.contentWindow?.focus()}catch{}}
 /* v98.240 · safety net for the scene change: if a key press still lands on the page itself (focus was never moved into the iframe that is on screen, or was lost when it reloaded) it is handed to that iframe and the iframe is focused — no click on the screen needed */
 for(const type of ['keydown','keyup'])document.addEventListener(type,e=>{
- if(!e.isTrusted||host.hidden||modalOpen()||e.defaultPrevented)return;
+ if(!e.isTrusted||host.hidden||modalOpen()||keyOwner()||e.defaultPrevented)return;
  const tg=e.target;if(tg&&tg!==document.body&&tg!==document.documentElement)return;
  const f=marketOpen?marketFrame:frame,w=f?.contentWindow;if(!w||f.hidden)return;
  try{focusActive();w.document.dispatchEvent(new w.KeyboardEvent(type,{key:e.key,code:e.code,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,repeat:e.repeat,bubbles:true,cancelable:true}));e.preventDefault();e.stopPropagation()}catch{}
 },true);
-function sync(){host.hidden=activeHide();back.hidden=!inside||s.mode==='battle'||!!window.Adventure?.state()||!$('tacticsLayer').hidden;frame.hidden=marketOpen;marketFrame.hidden=!marketOpen;syncLoading();
- {const fk=JSON.stringify([!host.hidden,marketOpen,placeId,ready,marketReady,modalOpen()]);if(fk!==lastFocusKey){lastFocusKey=fk;setTimeout(focusActive,0);setTimeout(focusActive,250)}}
+/* v98.1418 · the old forge screen (<main>: hand, recipes, the "เริ่มใหม่ทั้งหมด" button) stays under the village layer and could still take the keyboard focus:
+   tools/e2e-chaos.cjs key-mash found Tab → Enter → Enter = reset the whole game (day 40 → 1). While the village covers it, it is inert (no focus, no keys, no clicks). */
+const legacyMain=document.querySelector('body > main');
+function sync(){host.hidden=activeHide();if(legacyMain)legacyMain.inert=!host.hidden;back.hidden=!inside||s.mode==='battle'||!!window.Adventure?.state()||!$('tacticsLayer').hidden;frame.hidden=marketOpen;marketFrame.hidden=!marketOpen;syncLoading();
+ {const fk=focusKey();if(fk!==lastFocusKey){lastFocusKey=fk;setTimeout(focusActive,0);setTimeout(focusActive,250)}}
  const vis=JSON.stringify([!host.hidden,marketOpen,ready,marketReady,modalOpen()]);if(vis!==lastVisible){lastVisible=vis;send({type:'visibility',visible:!host.hidden&&!marketOpen&&!modalOpen()});if(marketReady)post(marketFrame,{type:'visibility',visible:!host.hidden&&marketOpen&&!modalOpen()})}
  const data=stateData(),stamp=JSON.stringify(data);if(stamp!==lastStamp){lastStamp=stamp;send({type:'state',data});if(marketReady)post(marketFrame,{type:'state',data})}
  /* v98.1183 · SELF-HEAL (walk sprite turned female after the goat quest · reload fixed it · cause not reproduced): if the walk frames that are about to be sent belong to the OTHER look, re-apply the chosen look to the table first */
@@ -113,7 +122,7 @@ function chooseExpedition(){openWorld()}function expedition(){openWorld()}
 function resumePlace(src){if(!src)return false;let u;try{u=new URL(src,location.href)}catch{return false}const pl=u.searchParams.get('place')||'',interior=/place-interior/.test(u.pathname);if(!pl)return false;placeAct=interior?pl:(u.searchParams.get('kind')||pl);inside=false;marketOpen=true;placeId=interior?'in:'+pl:pl;marketReady=false;marketFrame.src=u.pathname.split('/').pop()+u.search;sync();return true}
 function resumeWorld(){if(busy)return false;openTown();ready=false;frame.src='world-map.html';sync();return true}
 window.VillageTown={resumePlace,resumeWorld,isMarketReady:()=>marketReady,isTownReady:()=>ready,open:openTown,frame,marketFrame,host,sync,expedition,openWorld,openInterior,onWorld,getScene:()=>inside?s.village.location:marketOpen?'place:'+placeId:'town',enterPlace,walkTown,walkPick:v=>{if(townWalk)endWalk(v)},walking:()=>!!townWalk};
-new MutationObserver(()=>{const hide=activeHide();if(host.hidden!==hide||lastVisible!==JSON.stringify([!hide,marketOpen,ready,marketReady,modalOpen()]))sync()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open']});
+new MutationObserver(()=>{const hide=activeHide();if(host.hidden!==hide||lastVisible!==JSON.stringify([!hide,marketOpen,ready,marketReady,modalOpen()])||lastFocusKey!==focusKey())sync()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open']});
 setInterval(()=>{if(!document.hidden)sync()},800);
 try{const channel=new BroadcastChannel('project-a-hero-motion');channel.onmessage=e=>{if(e.data?.kind!=='hero-walk'||!e.data.data?.directions)return;for(const[d,p]of Object.entries(e.data.data.directions)){if(!TACTICS_SPRITES.directions[d])TACTICS_SPRITES.directions[d]={};TACTICS_SPRITES.directions[d].walk=p.walk}lastMotion='';sync()}}catch{}
 if(deferTown){let loaded=false;const loadTown=()=>{if(loaded)return;loaded=true;clearTimeout(fallback);window.removeEventListener('maker-intro-finished',loadTown);if(!frame.getAttribute('src'))frame.src='village-town.html?v='+(GV||'97.17');};const fallback=setTimeout(loadTown,65000);window.addEventListener('maker-intro-finished',loadTown,{once:true});}

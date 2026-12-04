@@ -1,6 +1,6 @@
 ---
 name: master-audit
-description: Master Audit — the creator's full game-completeness check for Project A (Agrenor) in 15 sections: story/dialogue/NPC/item/monster/card consistency, canon vs proposals, Thai text, play-driven progress (not button-only), softlocks, saves, balance, onboarding, HUD/VA unity, missing 2D art, audio, performance, unused/missing files, devices/input, and cleaning docs/TODO.md to what is really open. Use when the creator says "Master Audit", "ตรวจความสมบูรณ์เกม", "audit ทั้งเกม" or names one section ("Master Audit ข้อ 10").
+description: Master Audit — the creator's full game-completeness check for Project A (Agrenor) in 17 sections: story/dialogue/NPC/item/monster/card consistency, canon vs proposals, Thai text, play-driven progress (not button-only), softlocks, saves, balance, onboarding, HUD/VA unity, missing 2D art, audio, performance, unused/missing files, devices/input, and cleaning docs/TODO.md to what is really open, robustness (rapid input, tab hide, resize, reload, keyboard focus — code scan + chaos bot), and juiciness (feedback scoring rubric). Use when the creator says "Master Audit", "ตรวจความสมบูรณ์เกม", "audit ทั้งเกม" or names one section ("Master Audit ข้อ 10").
 ---
 
 # Master Audit — ตรวจความสมบูรณ์เกม (ผู้สร้างตั้งชื่อ 3 ธ.ค. 2026)
@@ -25,6 +25,7 @@ description: Master Audit — the creator's full game-completeness check for Pro
   - `ข้อ 1ข` บทพูด NPC รายตัว (`tools/audit-npc-lines.cjs` · ภาค C–F `tools/audit-npc-situations.cjs`) · `ข้อ 1ค` พฤติกรรม · `ข้อ 1ง` ตัวละครในทุกระบบ
   - `ข้อ 1จ` / "เมือง" → `tools/audit-town.cjs` · `ข้อ 1ฉ` / "ทางแยก" → `tools/audit-crossroads.cjs` · `ข้อ 1ช` / "เควส" → `tools/audit-quests.cjs` · `ข้อ 1ซ` / "การ์ด" "มอนสเตอร์" "ไอเทม" → `tools/audit-cards.cjs`
   - `ข้อ 3` / "ข้อความที่ผู้เล่นเห็น" → `tools/audit-player-text.cjs` (+ ตรวจด้วยตาส่วนที่เครื่องมือทำไม่ได้)
+- `ข้อ 16` / "ความทนทาน" / "Robustness" → `tools/audit-robustness.cjs` + `tools/e2e-chaos.cjs` · `ข้อ 17` / "Juiciness" → ให้คะแนนตามเกณฑ์ 7 ข้อ (ยังไม่มีเครื่องมือ)
 - `Master Audit ด่วน` / `Master Audit กันถอย` (regression) = `node tools/test-audit-baselines.cjs` — รันทุกเครื่องมือที่มีค่าฐานด้วย `--check` (10 ตัว ~1 นาที · อยู่ใน `tools/run-tests.sh` แล้ว · **รันก่อน PMM ทุกครั้ง**) · `--browser` เพิ่ม `audit-404` + `audit-saves` (Playwright + เซิร์ฟเวอร์ `PORT` หรือ :8765 · ~1 นาที) · เทียบกับค่าฐาน `docs/audit/baselines/<tool>.json` · ✗ ใหม่หรือ ✗ ในหมวดเพิ่ม = ล้ม (exit 1) · ✗ ลด = แจ้งให้เขียนค่าฐานใหม่
 - ถ้าผู้ใช้ไม่ระบุ: ถามสั้น ๆ ว่าทุกหมวดหรือหมวดไหน (เสนอให้เริ่ม 15 → 1 → 13)
 
@@ -38,7 +39,7 @@ description: Master Audit — the creator's full game-completeness check for Pro
 - **ค่าฐาน (กันถอย):** เครื่องมือ 12 ตัว — ข้อ 1: `audit-npc-lines` · `audit-npc-situations` · `audit-town` · `audit-crossroads` · `audit-quests` · `audit-story-progress` · `audit-cards` · ข้อ 2: `audit-lore-text` (คำสปอยล์ระดับ high นอกไฟล์เรื่อง = ✗) · ข้อ 3: `audit-player-text` · ข้อ 13: `check-manifest-paths` (ภาพสถานะ final ที่ไม่มีไฟล์ = ✗ · unused/planned/missing/`_versions` = ⚠) · `audit-404` (URL ที่ตอบ 4xx = ✗ · ใช้เบราว์เซอร์) · ข้อ 6: `audit-saves` (เซฟเก่าโหลดไม่ครบ = ✗ · ใช้เบราว์เซอร์) รับ `--check` / `--write-baseline` (`tools/lib/audit-baseline.cjs`) · เขียนค่าฐานใหม่ได้เมื่อ (1) ✗ ลดเพราะแก้จริงแล้ว หรือ (2) ผู้ใช้ยอมรับข้อพบใหม่ — **ห้ามเขียนค่าฐานใหม่เพื่อกลบ ✗ ที่เพิ่ม** · บันทึกในข้อความ commit ทุกครั้งที่เขียนค่าฐาน
 - กฎข้อความต้องห้ามกลาง `tools/lib/bad-text.cjs` (ช่อง {slot} ไม่ถูกเติม · undefined/null/NaN · คำละตินตัวเล็ก = id ดิบ) — ชื่อเฉพาะที่ตั้งใจเขียนละตินใส่ `ALLOW` พร้อมเหตุผล ไม่ใช่ข้ามในเครื่องมือแต่ละตัว
 
-## 15 หมวด
+## 17 หมวด (เดิม 15 · +16 ความทนทาน · +17 Juiciness)
 
 ### ก. เนื้อหาและเรื่อง
 1. **ความสอดคล้องของเนื้อหา** — เส้นเรื่อง (`js/story-quests.js` STEPS, `js/main-quests.js`) ต่อกันได้ ไม่อ้างสิ่งที่ยังไม่เกิด · บทสนทนา: ชื่อ/สรรพนาม/น้ำเสียงของแต่ละ NPC ตรงกันทุกฉาก · NPC อยู่ถูกที่ตามเวลาและบท · ไอเทม/มอนสเตอร์/การ์ด/สถานที่: ทุก ID ที่ถูกอ้างมีจริง ไม่มีตัวที่ประกาศแต่ไม่ถูกใช้ ชื่อ/คำอธิบายตรง canon
@@ -132,6 +133,21 @@ description: Master Audit — the creator's full game-completeness check for Pro
 12. **ประสิทธิภาพ** — เวลาโหลด (`window.__loadTimes`, `?perf=1`) · fps หมู่บ้าน/แผนที่โลก/ต่อสู้ · ขนาดไฟล์รวม (`js/asset-manifest.js`) · รายการ "WebGL-only" ใน TODO
 13. **ไฟล์ที่ไม่ได้ใช้/หาย** — 404 · ภาพที่ไม่มีใครอ้าง · error ใน console · เครื่องมือ: `tools/audit-404.cjs` · `tools/check-manifest-paths.cjs` · `tools/report-unlisted-assets.py` · `data/precache-list.json` (`tools/build-precache-list.cjs`)
 14. **อุปกรณ์/การควบคุม** — มือถือ/จอสัมผัส · ขนาดจอหลายแบบ · คีย์บอร์ดล้วน (Playwright viewport หลายขนาด · เครื่องจริง = ผู้ใช้)
+
+### ฉ. ความทนทานและความรู้สึกตอนเล่น (เพิ่ม 4 ธ.ค. 2026 · ผู้สร้างสั่ง "ทำลง Master Audit - Robustness" และ "Juiciness")
+16. **ความทนทาน (Robustness)** — เกมไม่ "เอ๋อ" เมื่อผู้เล่นใจร้อน: คลิก/กดรัว · ทำผิดลำดับ · พับจอ/สลับแท็บ · ย่อขยายจอ · โหลดหน้าใหม่กลางฉาก · คีย์บอร์ด/จอยล้วน
+   - ชั้น 1 สแกนโค้ด `node tools/audit-robustness.cjs [--write] [--file js/x.js]` → `docs/audit/ROBUSTNESS-AUDIT-TH.md`: R1 ตัวรับการกดที่ await โดยไม่กันกดซ้ำ · R2 ธง busy ที่ไม่อยู่ใน try/finally · R3 ตัวจับเวลาที่เปลี่ยนสถานะเกมตอนแท็บซ่อน · R4 ตัวฟังคีย์ระดับหน้าที่ไม่ดูเจ้าของคีย์ — **ทุกข้อเป็นจุดต้องสงสัย ⚠** ต้องอ่านโค้ดยืนยันก่อนเรียกบั๊ก แล้วจดในหัวข้อ "ยืนยันแล้ว" ท้ายรายงาน
+   - ชั้น 2 บอทป่วน `node tools/e2e-chaos.cjs [--only <สถานการณ์>] [--seed N] [--write]` (~4 นาที) → `docs/audit/CHAOS-BOT-TH.md`: spam-click · tab-hide (จำลองใน headless) · resize · key-mash · reload-mid แล้วตรวจ I1 ไม่มี error · I2 หลังป่วนกด Esc ปิดของ แล้ว**กดปุ่มเดินตัวเอกต้องขยับ** · I3 ไม่มีหน้าต่างซ้อน/คัทซีนค้าง (ปิดด้วยคีย์บอร์ดเท่านั้น) · I4 เซฟไม่พัง/ไม่ถอยหลัง
+   - ชั้น 3 เจอแล้วแก้ = เทสต์กันถอยเฉพาะอาการเสมอ (ตัวอย่าง `tools/test-cutscene-keys.cjs`) · ลอง**ถอยโค้ดแก้**แล้วเทสต์ต้องล้มก่อนจะเชื่อ
+   - หาลำดับคีย์ที่ทำให้พัง: ตัดลำดับครึ่งทีละรอบ (seed เดิม = ลำดับเดิมทุกครั้ง) จนเหลือ 2–3 คีย์ แล้วถ่ายภาพ
+   - บทเรียน (รอบ 4 ธ.ค. 2026): บั๊กกลุ่มใหญ่ที่สุด = **โฟกัสคีย์บอร์ดอยู่ผิดชั้น** — หน้าหลัก (`index.html`) มีหน้าต่างที่ฟังคีย์เอง (หน้าต่างประกาศเควส · คัทซีน · ได้ของ `#itemGet` · เปิดการ์ด `.ck-reveal` · ชนะ/แพ้ `#vsv`) แต่ตัวเชื่อม `js/village-town-bridge.js` ย้ายโฟกัสเข้า iframe หมู่บ้าน → Enter/Space/Esc หาย ต้องคลิกเมาส์ · หน้าต่างใหม่ที่ฟังคีย์ในหน้าหลัก **ต้องเพิ่มลง `KEY_OVERLAYS`** ใน bridge · headless Chromium ไม่ซ่อนแท็บจริง (bringToFront ไม่ช่วย) ต้องจำลอง visibilitychange เอง
+   - บทเรียนที่ 2 (v98.1418): **ของที่ถูกบังแต่ยังรับคีย์ได้** — ปุ่ม "เริ่มใหม่ทั้งหมด" ของหน้าจอเก่าใต้หมู่บ้าน: Tab → Enter → Enter = เซฟหายทั้งเกม · ชั้นที่ถูกบังเต็มจอต้อง `inert` · คำถามที่ล้าง/ลบ ต้องเริ่มที่ "ยกเลิก" · ตรวจซ้ำ: `node tools/test-no-hidden-reset.cjs` · บอทผลไม่นิ่ง (จังหวะเวลา) → รันหลาย seed (`--seed N`) และ `CHAOS_DEBUG=1` ใส่ตัวดัก (เซฟถอยหลัง · stack · CPU profile)
+17. **Juiciness (ความรู้สึกตอนกด/ตี/ได้ของ)** — ทุกการกระทำของผู้เล่นได้การตอบสนองพอดีกับความสำคัญ · ให้คะแนนรายการกระทำ 7 ข้อ ข้อละ 0–2 (เต็ม 14 · รายงานเป็น /10 ด้วย):
+   1. ตอบทันที (≤ 0.1 วิ มีอะไรเกิด) · 2. ภาพ (เคลื่อนไหว แสง อนุภาค ตัวเลขเด้ง — วาดด้วย WebGL ตามกฎ) · 3. เสียงตรงจังหวะ · 4. น้ำหนัก/จังหวะ (ง้าง · hit-stop · จอสั่น) · 5. สมสัดส่วน (เรื่องเล็กเบา เรื่องใหญ่หนัก)
+   6. **แยกท่าออก (readability)** — ท่าต่างชนิดต้องดูต่างกันที่รูปร่างการเคลื่อนไหว ไม่ใช่แค่เอฟเฟกต์ (ผู้สร้าง: "การฟันยังดูใกล้เคียงการแทง")
+   7. **ลื่นไหล/โทนเดียว (flow)** — ช่วงต่อระหว่าง phase (ฉากปิด → รางวัล → ประกาศขั้นถัดไป) ไม่สะดุด และฉลองแบบ VA เดียวกัน (ออร่า + กระดาษสี ไม่ใช่รังสีแบบพระอาทิตย์) (ผู้สร้าง: "การเปลี่ยน phase ในเควสยังตะกุกตะกัก vibe ไม่ไปทางเดียวกัน")
+   - เทียบเกณฑ์กับผู้สร้างแล้ว (4 ธ.ค. 2026): ตีโดนในสนามรบ AI 9 / ผู้สร้าง 8 · จบขั้นเควสบทนำ AI 4 / ผู้สร้าง 5 → ห่าง ±1 ใช้ได้ · AI ให้คะแนนจากโค้ด + ภาพ/วิดีโอจริงถ้ามี แล้ว**ผู้สร้างตัดสินสุดท้าย** (ความพอดีต้องลองเล่น → `docs/USER-TODO.md`)
+   - การแก้ = เพิ่มการตอบสนองด้วยโค้ด (จังหวะ · tween · WebGL fx · เสียงที่มีอยู่) · ภาพ/เสียงใหม่ที่ไม่มีไฟล์ → USER-TODO
 
 ### จ. เอกสาร
 15. **TODO เปิดจริง** — อ่าน `docs/TODO.md` ทั้งไฟล์: ข้อที่เสร็จแล้ว (ยืนยันจากโค้ด/CHANGELOG) ให้ติ๊ก · ข้อซ้ำรวม · ข้อที่เป็นงานผู้ใช้ย้ายไป `docs/USER-TODO.md` · สรุปรายการ "AI ทำได้ทั้งหมดที่ยังเปิด" เรียงตามความสำคัญ · อย่าแตะงานที่อีกเซสชันกำลังทำ (ดูหมายเหตุในข้อนั้น เช่น 48.15)

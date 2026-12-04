@@ -250,7 +250,7 @@ async function act(a){if(busyTitle)return;
  if(a==='continue'&&hasSave){enter(false);return}
  if(a==='load'){if(root.RunSlots)root.RunSlots.ui('load');else root.ConsoleUI?.slotMenu('load');return}
  if(a==='tm'){root.RunSlots?.tm?.ui();return}
- if(a==='options'){if(typeof root.openSettings==='function')root.openSettings();return}
+ if(a==='options'){if(typeof root.openSettings==='function'){root.openSettings();/* v98.1415 · #panel opens non-modal under the HUD bar (js/layout-v08.js · z 250) — on the title screen (z 1900) it was open but hidden behind it, so Options seemed to do nothing (Master Audit ข้อ 9 · shot-va-windows) → lift it and its shade above the title until it closes */const pn=document.getElementById('panel'),sh=document.getElementById('panelShade');if(pn?.open){pn.classList.add('over-title');sh?.classList.add('over-title');pn.addEventListener('close',()=>{pn.classList.remove('over-title');sh?.classList.remove('over-title')},{once:true})}}return}
  if(a==='extra'){title.querySelector('.ts-extra').hidden=false;tab('howto');return}
  if(a==='close-extra'){title.querySelector('.ts-extra').hidden=true;title.querySelector('[data-act="extra"]').focus();return}
  if(a==='skip'){storyEnd();return}}
