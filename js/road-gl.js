@@ -1,4 +1,4 @@
-/* v98.1406 · RoadGL — village roads drawn with WebGL at SCREEN resolution (prototype · TODO "WebGL-only" · road step 1).
+/* v98.1407 · RoadGL — village roads drawn with WebGL at SCREEN resolution (prototype · TODO "WebGL-only" · road step 1).
    Why: the old roads are painted once into a 4480×2520 ground bitmap from a 343×196 cobble picture and then magnified ~3.7× by the camera → blurry,
    and every road edit repaints the whole bitmap (0.1–2 s). Here the road LINES are the data; every frame a shader builds the stones where the camera looks,
    so they stay sharp at any zoom and an edited road shows at once.
@@ -34,11 +34,13 @@ void main(){
   if(inner<rim){col=vec3(.27,.23,.17);}
   else{
    /* blocks: Voronoi of the curb's own centre line point → every block ~26 px long on the curb itself (inner side of a curve too), joints across the road */
-   vec2 nd=(p-q)/max(d,1e-3);vec2 cp=q+nd*(R-curb*.5);vec2 cc2;vec4 cv=vor(cp/26.,cc2);float across=(inner-rim)/(curb-rim);float k=h21(cv.zw)*97.;
-   float m=smoothstep(.04,.14,cv.y)*smoothstep(1.02,.85,across);
-   vec3 st=vec3(.80,.73,.61)*(.86+.22*h21(vec2(k,3.)))*(.9+.18*fbm(p*.09));
-   st*=.86+.24*smoothstep(1.,.2,across);st*=.93+.1*smoothstep(.1,.6,cv.y);
-   col=mix(vec3(.33,.29,.22),st,m);
+   /* v98.1407 · blocks: regular, short (BL px) and with thin even joints — position along the road measured on the curb line itself (unclamped projection on the segment;
+      the depth test already picks one segment per pixel, so no overlaps), joint width a fixed ~1.3 px on screen (fwidth) */
+   float L=sqrt(L2);vec2 tg=e/L;float sl=vrs.y+dot(p-A,tg);float BL=13.;float k=floor(sl/BL);float fs=fract(sl/BL)*BL;
+   float jw=max(.9,fwidth(sl)*1.3);float m=smoothstep(0.,jw,fs)*smoothstep(BL,BL-jw,fs);float across=(inner-rim)/(curb-rim);
+   vec3 st=vec3(.80,.73,.61)*(.88+.18*h21(vec2(k,3.)))*(.92+.14*fbm(p*.09));
+   st*=.88+.2*smoothstep(1.,.2,across);st*=1.-.12*smoothstep(BL-3.,BL,fs)+.08*smoothstep(3.,0.,fs);
+   col=mix(vec3(.47,.41,.32),st,m);
    col*=.85+.15*smoothstep(0.,2.5,inner-rim);
   }
   o=vec4(col*a,a);return;}
