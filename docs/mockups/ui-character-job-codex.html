@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ภาพตัวอย่าง · ตัวละคร / อาชีพ / สารานุกรม (VA)</title>
+<!-- MOCKUP เท่านั้น: ไม่ผูกกับเกม ไม่ใช่โค้ดจริง · ตัวเลขเป็นตัวอย่าง · ข้อความที่ AI ร่าง = ข้อเสนอรอผู้สร้างอนุมัติ -->
+<link rel="stylesheet" href="../../css/town-font.css">
+<style>
+:root{--ink:#493019;--ink2:#765a36;--gold:#d4a34e;--paper:#fff3d6;--line:#ad874d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 ProjectThai,Tahoma,sans-serif;color:var(--ink);background:#1b2a22 url(../../assets/home.webp) center/cover fixed}
+body::before{content:"";position:fixed;inset:0;background:#0009}
+.demo{position:fixed;top:8px;left:8px;z-index:9;display:flex;gap:6px}
+.demo button{padding:5px 10px;border-radius:6px;border:1px solid #fff5;background:#000a;color:#fff;font:inherit;cursor:pointer}
+.demo button.on{background:#d4a34e;color:#2a1a06}
+.stage{position:relative;display:grid;place-items:center;min-height:100vh;padding:40px 12px 16px}
+.panel{width:min(1060px,100%);padding:14px 16px 12px;border:34px solid transparent;border-image:url(../../assets/ui/va-frame.webp) 128 fill/34px/0 stretch;filter:drop-shadow(0 14px 26px #000a);color:var(--ink)}
+.rib{display:flex;justify-content:center;margin:-6px 0 8px}
+.rib b{min-width:260px;text-align:center;padding:9px 46px 12px;background:url(../../assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:21px;text-shadow:0 2px 2px #4a1208}
+.x{position:absolute;right:30px;top:22px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:15px}
+/* buttons = battle-btn 9-slice */
+.btn{border:8px solid transparent;border-image:url(../../assets/ui/battle-btn.webp) 14 fill/8px stretch;background:none;color:#fff3d6;font:700 15px/1.3 inherit;padding:6px 16px;cursor:pointer;text-shadow:0 1px 2px #000a}
+.btn.hot{border-image-source:url(../../assets/ui/battle-btn-hot.webp);color:#3a2408;text-shadow:0 1px #fff7}
+.btn:disabled{opacity:.5;cursor:default}
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px;border-bottom:2px solid #ad874d88}
+.tab{padding:7px 14px 6px;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:linear-gradient(#f7e6bd,#e4cb97);color:var(--ink2);cursor:pointer;font:inherit}
+.tab.on{background:linear-gradient(#fff6dc,#ffe6a2);color:#3e2913;font-weight:700;box-shadow:0 2px #ffe6a2;transform:translateY(2px)}
+.tab small{opacity:.7;margin-left:4px}
+.card{border:1px solid #a5804b88;border-radius:8px;background:#fff5d588;padding:10px 12px}
+.card h4{margin:0 0 6px;font-size:14px;color:#6a4620;letter-spacing:.02em}
+.chip{display:inline-flex;gap:6px;align-items:baseline;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(#fff3d6,#ead5aa);font-size:13px}
+.chip b{color:#3e2913;font-size:15px}.chip.up b{color:#2f6a22}.chip.dn b{color:#9b3a1c}
+.bar{height:9px;border-radius:5px;background:#5a3c1a33;border:1px solid #8b6a3a77;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(#f7d874,#d49a30)}
+.bar.hp i{background:linear-gradient(#8fdc7e,#4a9a3c)}.bar.st i{background:linear-gradient(#f0d36e,#caa22e)}
+.muted{color:var(--ink2);font-size:13px}.i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);font-size:11px;color:var(--ink2);cursor:help;margin-left:4px}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
+.pg{display:none}.pg.on{display:block}
+/* character */
+.who{display:flex;gap:8px;margin:0 0 10px}
+.mem{display:flex;gap:8px;align-items:center;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:linear-gradient(#f7e6bd,#e4cb97);cursor:pointer;color:var(--ink2)}
+.mem img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #8b6a3a}
+.mem.on{background:linear-gradient(#fff6dc,#ffe6a2);color:#3e2913;font-weight:700;box-shadow:0 0 0 2px #d4a34e}
+.mem small{display:block;font-weight:400;font-size:11.5px;color:var(--ink2);line-height:1.1}
+.cgrid{display:grid;grid-template-columns:250px 1fr;gap:14px}
+.port{position:relative;border:3px solid #8b6a3a;border-radius:10px;overflow:hidden;background:#2a2218;aspect-ratio:3/4}.port img{width:100%;height:100%;object-fit:cover;object-position:top}
+.lvl{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;background:#3a2408e6;color:#ffe29a;font-weight:700;border:1px solid #d4a34e}
+.job{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;padding:3px 10px 3px 4px;border-radius:999px;background:#1b130aE6;color:#fff3d6;font-size:13px;border:1px solid #d4a34e}
+.seal{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c,#c8402e);color:#fff8e8;border:2px solid #1a140c;font-size:14px}
+.stat{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed #ad874d77}.stat:last-child{border:0}
+.stat .n{font-weight:700}.stat small{display:block;color:var(--ink2);font-size:12.5px}
+.plus{width:30px;height:30px;border-radius:7px;border:1px solid #8b5a1f;background:linear-gradient(#f4d68e,#d4a34e);color:#3e2810;font:700 18px/1 inherit;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+/* jobs */
+.jtop{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:10px}
+.cur{border:2px solid var(--c);box-shadow:inset 0 0 0 1px #fff8,0 0 14px #ffe29a55}
+.big{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff8e8;font-size:32px;border:3px solid #1a140c;box-shadow:0 3px 6px #0006}
+.jbody{display:grid;grid-template-columns:260px 1fr;gap:12px}
+.jl{display:flex;flex-direction:column;gap:5px;max-height:330px;overflow:auto;padding-right:4px}
+.ji{display:flex;gap:9px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:linear-gradient(#fff3d6dd,#ead5aaa6);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.ji.on{background:linear-gradient(#ffe9aa,#e7c47c);box-shadow:inset 4px 0 #8a5222,0 0 0 2px #b783314d}.ji.lock{opacity:.6}
+.ji small{display:block;color:var(--ink2);font-size:12px}
+.mini{display:inline-block;width:70px;height:98px;margin-right:8px;border-radius:5px;border:2px solid #6b4a1e;background:linear-gradient(160deg,#8a3b2a,#3a1d12);color:#ffe29a;font-size:11px;padding:4px;vertical-align:top;box-shadow:0 2px 5px #0006}
+.mini b{display:block;font-size:12px;color:#fff3d6}
+/* codex */
+.cx{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wheel{position:relative;width:min(380px,100%);aspect-ratio:1;margin:0 auto}
+.wheel .ring{position:absolute;inset:11%;border-radius:50%;border:2px dashed #ad874d88}
+.node{position:absolute;width:15%;aspect-ratio:1;margin:-7.5%;border-radius:50%;display:grid;place-items:center;border:3px solid #6b4a1e;background:var(--c);font-size:21px;cursor:pointer;box-shadow:0 2px 6px #0007;transition:transform .15s}
+.node:hover,.node.on{transform:scale(1.18);box-shadow:0 0 0 3px #fff8,0 0 14px var(--c)}
+.node.q{background:#8d7a58;color:#3a2a14;font-weight:700;font-size:18px;filter:saturate(.4)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:34%;font-size:12.5px;color:var(--ink2)}
+.rel{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #ad874d66;font-size:14px}.rel:last-child{border:0}
+.up{color:#2f6a22;font-weight:700}.dn{color:#9b3a1c;font-weight:700}
+.ent{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ent .e{padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff5d5aa;text-align:center;font-size:13px}.ent .e.q{opacity:.55;filter:grayscale(1)}
+.prog{margin:0 0 8px;display:flex;gap:10px;align-items:center}.prog .bar{flex:1}
+@media(max-width:820px){.cgrid,.two,.jtop,.jbody,.cx{grid-template-columns:1fr}.panel{border-width:24px;border-image-width:24px}}
+</style></head><body>
+<div class="demo"><button data-p="ch" class="on">① ตัวละคร</button><button data-p="jb">② อาชีพ</button><button data-p="cx">③ สารานุกรม</button><button data-p="mn">④ เมนู "ตัวเรา"</button></div>
+<div class="stage">
+
+<!-- ================= ① ตัวละคร ================= -->
+<section class="panel pg on" id="ch">
+ <button class="x">✕</button>
+ <div class="rib"><b>ตัวละคร</b></div>
+ <div class="who">
+  <div class="mem on"><img src="../../assets/portraits/hero-male-neutral.webp" alt=""><span>Arz<small>Lv.4 · นักผจญภัย</small></span></div>
+  <div class="mem"><img src="../../assets/portraits/hero-female-neutral.webp" alt=""><span>Liz<small>Lv.4 · นักผจญภัย</small></span></div>
+  <div class="mem"><img src="../../assets/portraits/bram-neutral.webp" alt=""><span>บรัม<small>Lv.3 · เพื่อนร่วมทีม</small></span></div>
+  <div class="mem"><img src="../../assets/portraits/luna-neutral.webp" alt=""><span>ลูน่า<small>Lv.3 · เพื่อนร่วมทีม</small></span></div>
+  <div class="mem"><img src="../../assets/portraits/mil-neutral.webp" alt=""><span>มิล<small>Lv.2 · เพื่อนร่วมทีม</small></span></div>
+ </div>
+ <div class="cgrid">
+  <div>
+   <div class="port"><img src="../../assets/portraits/hero-male-neutral.webp" alt=""><span class="lvl">Lv.4</span><span class="job"><span class="seal" style="--c:#8a9a6a">✦</span>นักผจญภัย</span></div>
+   <div class="muted" style="margin:8px 0 3px">ประสบการณ์ 62 / 120</div><div class="bar"><i style="width:52%"></i></div>
+   <div class="muted" style="margin:8px 0 3px">♥ HP <b>41 / 60</b></div><div class="bar hp"><i style="width:68%"></i></div>
+   <div class="muted" style="margin:8px 0 3px">ϟ แรง <b>72 / 100</b></div><div class="bar st"><i style="width:72%"></i></div>
+  </div>
+  <div>
+   <div class="tabs"><button class="tab on">ภาพรวม</button><button class="tab">สเตตัส <small>● 3 แต้ม</small></button><button class="tab">คราฟต์</button><button class="tab">ตัวตน</button></div>
+   <div class="card"><h4>พลังในสนามรบ</h4>
+    <span class="chip">♥ HP สูงสุด <b>60</b></span><span class="chip">ϟ แรง <b>100</b></span><span class="chip up">⚔ การ์ดอาวุธ <b>+2</b></span><span class="chip">✧ การ์ดธาตุ <b>+0</b></span><span class="chip">⛨ เกราะ <b>1</b></span><span class="chip">✦ คริติคอล <b>15%</b></span>
+    <div class="muted" style="margin-top:6px">อาวุธที่ถือ: <b>ดาบเหล็ก ★★☆</b> · โบนัส +3</div></div>
+   <div class="two" style="margin-top:10px">
+    <div class="card"><h4>เลเวลถัดไป · Lv.5</h4><span class="mini"><b>การ์ดใหม่</b>ท่าตัวอย่าง</span><span class="muted">ได้การ์ดต่อสู้ 1 ใบ<br>และ +2 แต้มสเตตัส</span></div>
+    <div class="card"><h4>อาชีพ</h4><div class="row"><span class="seal" style="--c:#8a9a6a;width:38px;height:38px;font-size:19px">✦</span><div class="grow"><b>นักผจญภัย</b><div class="muted">ยังไม่เลือกทาง · ทุกอย่างสมดุล</div></div><button class="btn" style="padding:2px 10px">เปลี่ยน</button></div></div>
+   </div>
+   <div class="card" style="margin-top:10px"><h4>สถานะทีม</h4>
+    <div class="row" style="gap:18px;flex-wrap:wrap"><span>บรัม <span class="chip"><b>Lv.3</b></span></span><span>ลูน่า <span class="chip"><b>Lv.3</b></span></span><span>มิล <span class="chip"><b>Lv.2</b></span></span></div></div>
+  </div>
+ </div>
+ <div class="foot"><button class="btn">🂠 จัดสำรับ</button><button class="btn hot">ปิด</button></div>
+</section>
+
+<!-- ================= ② อาชีพ ================= -->
+<section class="panel pg" id="jb">
+ <button class="x">✕</button>
+ <div class="rib"><b>อาชีพ</b></div>
+ <div class="who"><div class="mem on"><img src="../../assets/portraits/hero-male-neutral.webp" alt=""><span>Arz<small>นักรบ Lv.2</small></span></div><div class="mem"><img src="../../assets/portraits/hero-female-neutral.webp" alt=""><span>Liz<small>นักผจญภัย</small></span></div><div class="mem"><img src="../../assets/portraits/luna-neutral.webp" alt=""><span>ลูน่า<small>จอมเวท Lv.1</small></span></div></div>
+ <div class="jtop">
+  <div class="card cur" style="--c:#c8402e"><div class="row"><span class="big" style="--c:#c8402e">⚔</span><div class="grow"><div class="muted">อาชีพปัจจุบัน</div><b style="font-size:21px">นักรบ</b> <span class="chip"><b>Lv.2</b>/5</span>
+    <div class="muted">ประชิดตัว ทนทาน</div><div class="bar" style="margin-top:5px"><i style="width:44%"></i></div><div class="muted" style="font-size:12px">แต้มอาชีพ 44 / 100 · ชนะการต่อสู้เพื่อได้แต้ม</div></div></div></div>
+  <div class="card"><h4>สิ่งที่อาชีพนี้สอน</h4>
+   <div><span class="mini"><b>การ์ด Lv.2</b>ปลดแล้ว ✓</span><span class="mini" style="opacity:.55"><b>การ์ด Lv.4</b>🔒 อีก 2 เลเวล</span></div></div>
+ </div>
+ <div class="jbody">
+  <div class="jl">
+   <button class="ji on" style="--c:#c8402e"><span class="seal" style="--c:#c8402e">⚔</span><span><b>นักรบ</b><small>ประชิด ทนทาน</small></span></button>
+   <button class="ji" style="--c:#3f8f3a"><span class="seal" style="--c:#3f8f3a">➶</span><span><b>นักล่า</b><small>ระยะไกล แม่นยำ</small></span></button>
+   <button class="ji" style="--c:#7a4fd0"><span class="seal" style="--c:#7a4fd0">✶</span><span><b>จอมเวท</b><small>พลังธาตุ ตัวบาง</small></span></button>
+   <button class="ji" style="--c:#d8c06a"><span class="seal" style="--c:#d8c06a">✚</span><span><b>นักบวช</b><small>ฟื้นฟูและปกป้อง</small></span></button>
+   <button class="ji lock" style="--c:#4a4f74"><span class="seal" style="--c:#4a4f74">☾</span><span><b>นักฉวย</b><small>🔒 ต้อง นักล่า Lv.2</small></span></button>
+   <button class="ji lock" style="--c:#4f7fb0"><span class="seal" style="--c:#4f7fb0">⛨</span><span><b>อัศวินโล่</b><small>🔒 ต้อง นักรบ Lv.3</small></span></button>
+   <button class="ji" style="--c:#8a9a6a"><span class="seal" style="--c:#8a9a6a">✦</span><span><b>นักผจญภัย</b><small>ยังไม่เลือกทาง</small></span></button>
+  </div>
+  <div class="card"><div class="row"><span class="big" style="--c:#c8402e;width:48px;height:48px;font-size:24px">⚔</span><div><b style="font-size:19px">นักรบ</b><div class="muted">ประชิดตัว ทนทาน</div></div></div>
+   <div class="two" style="margin-top:8px">
+    <div><h4 style="margin:0 0 4px">ค่าสเตตัส</h4><span class="chip up">การ์ดอาวุธ <b>+2</b></span><span class="chip up">เกราะ <b>+1</b></span><span class="chip up">HP <b>+8</b></span></div>
+    <div><h4 style="margin:0 0 4px">ท่าติดตัว</h4><div>การ์ดโจมตีประชิด <b class="up">+3</b></div></div>
+   </div>
+   <h4 style="margin:10px 0 4px">การ์ดที่สอน</h4><span class="mini"><b>Lv.2</b>การ์ดที่ 1</span><span class="mini"><b>Lv.4</b>การ์ดที่ 2</span>
+   <div class="foot"><button class="btn hot" disabled>✓ อาชีพปัจจุบัน</button></div></div>
+ </div>
+</section>
+
+<!-- ================= ③ สารานุกรม ================= -->
+<section class="panel pg" id="cx">
+ <button class="x">✕</button>
+ <div class="rib"><b>สารานุกรม</b></div>
+ <div class="tabs"><button class="tab on">ธาตุ <small>6/9</small></button><button class="tab">สัตว์ประหลาด <small>8/30</small></button><button class="tab">การ์ด <small>24/109</small></button><button class="tab">ไอเทม <small>15/60</small></button><button class="tab">ผู้คน <small>12/66</small></button><button class="tab">สถานที่ <small>3/20</small></button><button class="tab">ฉายา <small>2/20</small></button><button class="tab">บทเรียน <small>4/12</small></button></div>
+ <div class="cx">
+  <div><div class="wheel" id="wheel"><div class="ring"></div><div class="center">เลือกธาตุเพื่อดู<br>ว่าชนะ/แพ้อะไร</div></div></div>
+  <div id="eldet"></div>
+ </div>
+ <div class="row" style="margin-top:8px"><input placeholder="ค้นหา…" style="flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff8e6;font:inherit"><span class="muted">เจอแล้ว 6 / 9 ธาตุ · ธาตุที่ยังไม่เจอจะแสดงเป็น ???</span></div>
+</section>
+
+<!-- ================= ④ เมนู ================= -->
+<section class="panel pg" id="mn" style="width:min(520px,100%)">
+ <button class="x">✕</button>
+ <div class="rib"><b>ตัวเรา</b></div>
+ <div style="display:grid;gap:8px">
+  <button class="btn hot" style="text-align:left">👤 ตัวละคร<br><small style="font-weight:400">เลเวล · สเตตัส · คราฟต์ · ฉายา · รูปลักษณ์ · ทุกคนในทีม</small></button>
+  <button class="btn" style="text-align:left">⚔ อาชีพ<br><small style="font-weight:400">เลือกและดูความก้าวหน้าของทุกคน</small></button>
+  <button class="btn" style="text-align:left">🂠 สำรับ<br><small style="font-weight:400">จัดการ์ดต่อสู้</small></button>
+  <button class="btn" style="text-align:left">📖 สารานุกรม<br><small style="font-weight:400">ธาตุ · สัตว์ประหลาด · การ์ด · ไอเทม · ผู้คน · สถานที่ · ฉายา · บทเรียน</small></button>
+  <button class="btn" style="text-align:left">⬅ กลับไปเล่น</button>
+ </div>
+ <p class="muted" style="margin:10px 0 0">สมุดผนึกกับสมุดหมู่บ้านอยู่ที่เดิม (ใช้เล่นจริง ไม่ใช่ข้อมูลอ้างอิง) · ปุ่ม "ตารางธาตุ" เดิมถูกแทนด้วยสารานุกรม</p>
+</section>
+</div>
+<script>
+const EL=[['light','Elu','แสง','#f6e08a','☀'],['wind','Lutha','ลม','#a8e6c8','🌀'],['water','Fren','น้ำ','#6fb2ec','💧'],['chaos','Grat','โกลาหล','#e06ab8','✷'],['fire','Caelim','ไฟ','#ff8a5a','🔥'],['nature','Sylfae','พฤกษา','#8fd06a','🌿'],['ice','Nytha','น้ำแข็ง','#bfe8ff','❄'],['dark','Dephor','ราตรี','#a88ad8','🌑'],['earth','Yalm','ผืนดิน','#c9a46a','⛰']];
+const FOUND=new Set(['fire','water','nature','wind','earth','ice']);
+const STR={fire:[['nature','เผาพืชพรรณ'],['ice','หลอมน้ำแข็ง']],water:[['fire','ดับไฟ'],['earth','กัดเซาะผืนดิน']],earth:[['chaos','ผืนดินมั่นคง'],['fire','กลบไฟให้มอด']],nature:[['water','รากดูดซับน้ำ'],['earth','รากชอนไชแผ่นดิน']],wind:[['nature','พัดพืชให้ล้ม'],['chaos','ลมพัดความโกลาหลให้กระจาย']],ice:[['wind','ทำให้ลมนิ่ง'],['water','แช่แข็งน้ำ']],light:[['dark','แสงขับไล่ความมืด']],dark:[['light','ความมืดกลืนแสง']],chaos:[['water','ปั่นกระแสน้ำ'],['wind','ฉีกกระแสลม']]};
+const nm=id=>EL.find(e=>e[0]===id);
+const w=document.getElementById('wheel');
+EL.forEach((e,i)=>{const a=i/EL.length*2*Math.PI-Math.PI/2,b=document.createElement('button');b.className='node'+(FOUND.has(e[0])?'':' q');b.style.cssText=`left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%;--c:${e[3]}`;b.textContent=FOUND.has(e[0])?e[4]:'?';b.title=FOUND.has(e[0])?e[2]:'???';b.onclick=()=>show(e[0]);w.append(b)});
+function show(id){const e=nm(id),d=document.getElementById('eldet');[...w.querySelectorAll('.node')].forEach((n,i)=>n.classList.toggle('on',EL[i][0]===id));
+ if(!FOUND.has(id)){d.innerHTML=`<div class="card"><div class="row"><span class="big" style="--c:#8d7a58;filter:saturate(.3)">?</span><div><b style="font-size:20px">???</b><div class="muted">ยังไม่เคยพบธาตุนี้ · ลองเดินทางและต่อสู้เพิ่ม</div></div></div></div>`;return}
+ const beats=(STR[id]||[]).map(([t,why])=>`<div class="rel"><span>ชนะ <b>${nm(t)[2]}</b> <span class="muted">· ${why}</span></span><span class="up">×1.3</span></div>`).join('');
+ const weak=Object.entries(STR).filter(([k,v])=>v.some(x=>x[0]===id)).map(([k])=>`<div class="rel"><span>แพ้ <b>${nm(k)[2]}</b></span><span class="dn">×0.7</span></div>`).join('');
+ d.innerHTML=`<div class="card"><div class="row"><span class="big" style="--c:${e[3]};color:#2a1a06">${e[4]}</span><div><b style="font-size:21px">${e[2]}</b> <span class="chip"><b>${e[1]}</b></span><div class="muted">ธาตุดั้งเดิมของ Kaelam</div></div></div></div>
+ <div class="card" style="margin-top:8px"><h4>ถูกกับ / แพ้ต่อ</h4>${beats||'<div class="muted">—</div>'}${weak}</div>
+ <div class="card" style="margin-top:8px"><h4>เกี่ยวข้องกับ</h4><span class="chip">จอมเวท: การ์ดธาตุ ×1.15</span><span class="chip">การ์ดธาตุนี้ (ตัวอย่าง) 3 ใบ</span><span class="chip">สัตว์ธาตุนี้ (ตัวอย่าง) 2 ชนิด</span></div>`}
+show('fire');
+document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.demo button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{t.parentNode.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t))});
+document.querySelectorAll('.mem').forEach(t=>t.onclick=()=>{t.parentNode.querySelectorAll('.mem').forEach(x=>x.classList.toggle('on',x===t))});
+document.querySelectorAll('.ji').forEach(t=>t.onclick=()=>{t.parentNode.querySelectorAll('.ji').forEach(x=>x.classList.toggle('on',x===t))});
+</script></body></html>
