@@ -18,7 +18,8 @@
 #charUI *{box-sizing:border-box}
 #charUI .cu-pn{position:relative;width:min(1060px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;padding:12px 14px 10px;border:34px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill/34px/0 stretch;filter:drop-shadow(0 14px 26px #000a)}
 #charUI .cu-rib{display:flex;justify-content:center;margin:-6px 0 8px}#charUI .cu-rib b{min-width:240px;text-align:center;padding:9px 46px 12px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:21px;text-shadow:0 2px 2px #4a1208}
-#charUI .cu-x{position:absolute;right:2px;top:-4px;width:30px;height:30px;border-radius:50%;border:1px solid #ad874d;background:#fff3d6;color:#493019;cursor:pointer;font-size:15px}
+#charUI .cu-x:hover{transform:scale(1.12)}
+#charUI .cu-x{position:absolute;right:0;top:-6px;width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;border-radius:0;font-size:0;color:transparent;background:url(assets/ui/close-x.webp) center/contain no-repeat;box-shadow:none;cursor:pointer;filter:drop-shadow(0 1px 2px #0008);transition:transform .12s}
 #charUI .cu-who{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 #charUI .cu-mem{display:flex;gap:8px;align-items:center;padding:4px 12px 4px 4px;border:1px solid #ad874d;border-radius:999px;background:linear-gradient(#f7e6bd,#e4cb97);cursor:pointer;color:#765a36;font:inherit}
 #charUI .cu-mem img,#charUI .cu-mem i{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #8b6a3a;background:#2a2218}

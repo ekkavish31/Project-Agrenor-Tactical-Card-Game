@@ -3,12 +3,14 @@
 const scope='#panel:not(.unified-editor),#gameDialog,.ew-bg,#townMap';
 const menu=name=>'assets/icons/menu/v2-'+name+'.webp';
 const rules=[[/สมุดผนึก|คลังไพ่/,'card-book'],[/บันทึก|เซฟ/,'save-game'],[/จัดสำรับ|สำรับ/,'deck'],[/ฉายา|รางวัล/,'achievements'],[/วิวัฒน์|ทักษะ/,'skills'],[/รูปลักษณ์|ตัวละคร/,'character'],[/แผนที่/,'town-map'],[/ยืนยัน|ตกลง|ใช้ชุดนี้|ใช้บริการ/,'check'],[/ยกเลิก|ยังไม่เข้า|ย้อนกลับ|กลับ/,'back'],[/ซื้อ|ขาย/,'market'],[/คราฟต์|ผลิต|ตีเหล็ก/,'forge'],[/ช่วย|วิธีเล่น/,'help']];
-function decorate(container){
+/* v98.1423 · U6: every player-facing overlay appended to <body> gets the painted ✕ (assets/ui/close-x.webp) on its bare ✕ buttons — text "ปิด" buttons stay text (closeOnly) */
+const BARE_X=/^[✕×✖]$/;
+function decorate(container,closeOnly){
  if(!container?.querySelectorAll||container.closest?.('.card-book,.unified-editor'))return;
  const buttons=[...(container.matches?.('button')?[container]:[]),...container.querySelectorAll('button')];
  for(const b of buttons){
   if(b.dataset.sealIcon||b.querySelector('img,canvas,svg')||b.closest('.card-book,.unified-editor,.collection-grid'))continue;
-  const text=b.textContent.trim();if(!text)continue;
+  const text=b.textContent.trim();if(!text)continue;if(closeOnly&&!BARE_X.test(text))continue;
   let art,kind='';
   if(/^(?:✕|×|✖|X)?\s*ปิด(?:สมุด)?$|^[✕×✖]$/.test(text)||b.matches('.tm-x,.ew-close')){art='assets/ui/close-x.webp';kind='close'}
   else if(/^[+＋]$/.test(text)){art='assets/ui/hud/plus.webp';kind='step'}
@@ -24,7 +26,8 @@ function decorate(container){
 function boot(){
  const panel=document.getElementById('panel');if(panel){decorate(panel);new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1)decorate(n)}).observe(panel,{childList:true,subtree:true})}
  // Only top-level overlays: avoid observing the animated game/map subtree.
- new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.matches(scope))decorate(n)}).observe(document.body,{childList:true});
+ new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches(scope))decorate(n);else decorate(n,true)}}).observe(document.body,{childList:true});
+ for(const n of document.body.children)if(!n.matches(scope))decorate(n,true);
  document.querySelectorAll(scope).forEach(decorate);
 }
 root.SealUI={decorate};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
