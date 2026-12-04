@@ -56,7 +56,7 @@
       ['character', 'ตัวละคร', () => click('[data-game="character"]')],
       ['deck', 'สำรับ', () => click('[data-game="deck"]')],
       ['job', 'อาชีพ', () => call('JobsUI')],
-      ['element', 'ตารางธาตุ', () => click('#elChart')]
+      ['element', 'สารานุกรม', () => call('CodexUI')]
     ]
   };
   const ICONS = [
