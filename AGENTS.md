@@ -19,3 +19,6 @@
 
 
 - **Master Audit** (ผู้ใช้ตั้งชื่อ 3 ธ.ค. 2026): ชุดตรวจความสมบูรณ์เกม 15 หมวด = skill `.claude/skills/master-audit/SKILL.md` · เมื่อผู้ใช้พิมพ์ "Master Audit" (หรือระบุหมวด) ให้ทำตาม skill นั้น
+
+- **Authoring กับ Audit (ผู้ใช้ตกลง 4 ธ.ค. 2026):** skill `*-authoring` = **สร้าง/แก้** สิ่งนั้น (creation เป็นขั้นตอนข้างใน ไม่ใช่ skill แยก) **ไม่รวมการตรวจ** · การตรวจย้อนหลังทั้งระบบอยู่ที่ Master Audit · **เพิ่ม skill `*-authoring` ตัวใหม่ต้องทำใน commit เดียวกัน 3 อย่าง:** (1) หัวข้อคู่ใน `.claude/skills/master-audit/SKILL.md` และเพิ่มแถวใน "ตารางคู่ skill" (2) เครื่องมือ `tools/audit-*.cjs` ที่ skill ระบุ (หรือเขียนใน TODO ว่ายังไม่สร้าง) (3) บรรทัดงานใน `docs/TODO.md` · ชื่อรูปแบบ `<สิ่งที่สร้าง>-authoring` (เช่น `npc-authoring` · `place-authoring` ที่ยังเป็นคอนเซปต์ `docs/PLACE-AUTHORING-CONCEPT-TH.md`)
+
