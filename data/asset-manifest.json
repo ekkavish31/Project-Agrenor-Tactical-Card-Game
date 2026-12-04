@@ -102124,32 +102124,26 @@
       "id": "npc-berg-sw-stand",
       "file": "assets/village-town/npc/berg/sw-stand.webp",
       "category": "allies",
-      "status": "missing",
+      "status": "final",
       "size": [
         384,
         384
       ],
       "transparent": true,
+      "subject": "นายพรานเบิร์ก · ยืนในหมู่บ้าน",
       "view": "SW",
       "pose": "idle",
       "pivot": [
         0.5,
         0.9375
       ],
-      "artRevision": "mwp2mng4",
-      "usedIn": "NPC เบิร์ก · ยืน",
+      "villageStand": true,
       "studioOwner": {
         "id": "npc:berg",
-        "name": "เบิร์ก",
+        "name": "นายพรานเบิร์ก",
         "group": "npcs"
       },
-      "normalization": {
-        "commonScale": 0.9125,
-        "baseline": 360,
-        "sharedAcross": "whole sheet, both views"
-      },
-      "sourceLibraryFile": "libfile_7226da7533f88191aca37da451300a52",
-      "note": "ท่ายืนจริง SW/NE; SE/NW กลับด้านและบันทึกไฟล์จริง; ยังไม่มีภาพก้าวขา",
+      "usedIn": "หมู่บ้าน · ภายในอาคาร",
       "history": [
         {
           "file": "assets/_versions/npc-berg-sw-stand/20261114-074827.webp",
@@ -102164,33 +102158,26 @@
       "id": "npc-berg-se-stand",
       "file": "assets/village-town/npc/berg/se-stand.webp",
       "category": "allies",
-      "status": "missing",
+      "status": "final",
       "size": [
         384,
         384
       ],
       "transparent": true,
+      "subject": "นายพรานเบิร์ก · ยืนในหมู่บ้าน",
       "view": "SE",
       "pose": "idle",
       "pivot": [
         0.5,
         0.9375
       ],
-      "artRevision": "mwp2mngp",
-      "usedIn": "NPC เบิร์ก · ยืน",
+      "villageStand": true,
       "studioOwner": {
         "id": "npc:berg",
-        "name": "เบิร์ก",
+        "name": "นายพรานเบิร์ก",
         "group": "npcs"
       },
-      "normalization": {
-        "commonScale": 0.9125,
-        "baseline": 360,
-        "sharedAcross": "whole sheet, both views"
-      },
-      "sourceLibraryFile": "libfile_7226da7533f88191aca37da451300a52",
-      "note": "ท่ายืนจริง SW/NE; SE/NW กลับด้านและบันทึกไฟล์จริง; ยังไม่มีภาพก้าวขา",
-      "mirroredFrom": "npc-berg-sw-stand",
+      "usedIn": "หมู่บ้าน · ภายในอาคาร",
       "history": [
         {
           "file": "assets/_versions/npc-berg-se-stand/20261114-074827.webp",
@@ -102457,32 +102444,26 @@
       "id": "npc-berg-ne-stand",
       "file": "assets/village-town/npc/berg/ne-stand.webp",
       "category": "allies",
-      "status": "missing",
+      "status": "final",
       "size": [
         384,
         384
       ],
       "transparent": true,
+      "subject": "นายพรานเบิร์ก · ยืนในหมู่บ้าน",
       "view": "NE",
       "pose": "idle",
       "pivot": [
         0.5,
         0.9375
       ],
-      "artRevision": "mwp2mnhg",
-      "usedIn": "NPC เบิร์ก · ยืน",
+      "villageStand": true,
       "studioOwner": {
         "id": "npc:berg",
-        "name": "เบิร์ก",
+        "name": "นายพรานเบิร์ก",
         "group": "npcs"
       },
-      "normalization": {
-        "commonScale": 0.9125,
-        "baseline": 360,
-        "sharedAcross": "whole sheet, both views"
-      },
-      "sourceLibraryFile": "libfile_7226da7533f88191aca37da451300a52",
-      "note": "ท่ายืนจริง SW/NE; SE/NW กลับด้านและบันทึกไฟล์จริง; ยังไม่มีภาพก้าวขา",
+      "usedIn": "หมู่บ้าน · ภายในอาคาร",
       "history": [
         {
           "file": "assets/_versions/npc-berg-ne-stand/20261115-214855.webp",
@@ -102504,33 +102485,26 @@
       "id": "npc-berg-nw-stand",
       "file": "assets/village-town/npc/berg/nw-stand.webp",
       "category": "allies",
-      "status": "missing",
+      "status": "final",
       "size": [
         384,
         384
       ],
       "transparent": true,
+      "subject": "นายพรานเบิร์ก · ยืนในหมู่บ้าน",
       "view": "NW",
       "pose": "idle",
       "pivot": [
         0.5,
         0.9375
       ],
-      "artRevision": "mwp2mni3",
-      "usedIn": "NPC เบิร์ก · ยืน",
+      "villageStand": true,
       "studioOwner": {
         "id": "npc:berg",
-        "name": "เบิร์ก",
+        "name": "นายพรานเบิร์ก",
         "group": "npcs"
       },
-      "normalization": {
-        "commonScale": 0.9125,
-        "baseline": 360,
-        "sharedAcross": "whole sheet, both views"
-      },
-      "sourceLibraryFile": "libfile_7226da7533f88191aca37da451300a52",
-      "note": "ท่ายืนจริง SW/NE; SE/NW กลับด้านและบันทึกไฟล์จริง; ยังไม่มีภาพก้าวขา",
-      "mirroredFrom": "npc-berg-ne-stand",
+      "usedIn": "หมู่บ้าน · ภายในอาคาร",
       "history": [
         {
           "file": "assets/_versions/npc-berg-nw-stand/20261115-214855.webp",
@@ -165430,6 +165404,387 @@
         500
       ],
       "transparent": false
+    },
+    {
+      "id": "wm-icon-tower",
+      "file": "assets/ui/wm-icons/tower.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "หอคอย",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "wm-icon-oldmap",
+      "file": "assets/ui/wm-icons/oldmap.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "แผนที่เก่า",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "npc-mil-sw-stand",
+      "file": "assets/village-town/npc/mil/sw-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "มิล · ยืนในหมู่บ้าน",
+      "view": "SW",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:mil",
+        "name": "มิล",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "npc-mil-se-stand",
+      "file": "assets/village-town/npc/mil/se-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "มิล · ยืนในหมู่บ้าน",
+      "view": "SE",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:mil",
+        "name": "มิล",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "npc-mil-ne-stand",
+      "file": "assets/village-town/npc/mil/ne-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "มิล · ยืนในหมู่บ้าน",
+      "view": "NE",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:mil",
+        "name": "มิล",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "npc-mil-nw-stand",
+      "file": "assets/village-town/npc/mil/nw-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "มิล · ยืนในหมู่บ้าน",
+      "view": "NW",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:mil",
+        "name": "มิล",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "wm-icon-hamlet",
+      "file": "assets/ui/wm-icons/hamlet.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "หมู่บ้าน",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "wm-icon-shrine",
+      "file": "assets/ui/wm-icons/shrine.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "ศาล",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "quest-actor-stranger",
+      "file": "assets/village-town/quest/stranger.webp",
+      "category": "village-map",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "นักเดินทาง",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "usedIn": "เหตุการณ์บนแผนที่เมือง"
+    },
+    {
+      "id": "wm-icon-outpost",
+      "file": "assets/ui/wm-icons/outpost.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "ด่าน",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "quest-actor-thief",
+      "file": "assets/village-town/quest/thief.webp",
+      "category": "village-map",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "ขโมยยืน",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "usedIn": "เหตุการณ์บนแผนที่เมือง"
+    },
+    {
+      "id": "quest-actor-thief-run",
+      "file": "assets/village-town/quest/thief-run.webp",
+      "category": "village-map",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "ขโมยวิ่ง",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "usedIn": "เหตุการณ์บนแผนที่เมือง"
+    },
+    {
+      "id": "item-returnFlare",
+      "file": "assets/cards/item/returnFlare.webp",
+      "category": "items",
+      "status": "final",
+      "size": [
+        1120,
+        800
+      ],
+      "transparent": false,
+      "subject": "พลุเรียกเกวียน",
+      "usedIn": "การ์ดของใช้ · แผนที่โลก"
+    },
+    {
+      "id": "npc-kier-sw-stand",
+      "file": "assets/village-town/npc/kier/sw-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "เคียร์ · ยืนในหมู่บ้าน",
+      "view": "SW",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:kier",
+        "name": "เคียร์",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "npc-kier-se-stand",
+      "file": "assets/village-town/npc/kier/se-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "เคียร์ · ยืนในหมู่บ้าน",
+      "view": "SE",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:kier",
+        "name": "เคียร์",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "npc-kier-ne-stand",
+      "file": "assets/village-town/npc/kier/ne-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "เคียร์ · ยืนในหมู่บ้าน",
+      "view": "NE",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:kier",
+        "name": "เคียร์",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "npc-kier-nw-stand",
+      "file": "assets/village-town/npc/kier/nw-stand.webp",
+      "category": "allies",
+      "status": "final",
+      "size": [
+        384,
+        384
+      ],
+      "transparent": true,
+      "subject": "เคียร์ · ยืนในหมู่บ้าน",
+      "view": "NW",
+      "pose": "idle",
+      "pivot": [
+        0.5,
+        0.9375
+      ],
+      "villageStand": true,
+      "studioOwner": {
+        "id": "npc:kier",
+        "name": "เคียร์",
+        "group": "npcs"
+      },
+      "usedIn": "หมู่บ้าน · ภายในอาคาร"
+    },
+    {
+      "id": "wm-icon-merchant",
+      "file": "assets/ui/wm-icons/merchant.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "พ่อค้า",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "wm-icon-camp",
+      "file": "assets/ui/wm-icons/camp.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "ค่าย",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "wm-icon-ruins",
+      "file": "assets/ui/wm-icons/ruins.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "ซากโบราณ",
+      "usedIn": "แผนที่โลก · จุดพบ"
+    },
+    {
+      "id": "wm-icon-chest",
+      "file": "assets/ui/wm-icons/chest.webp",
+      "category": "ui",
+      "status": "final",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "subject": "หีบ",
+      "usedIn": "แผนที่โลก · จุดพบ"
     }
   ],
   "studioReviews": {
