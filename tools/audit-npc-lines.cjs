@@ -1,4 +1,4 @@
-/* node tools/audit-npc-lines.cjs [--write] [--npc <id>] — Master Audit ข้อ 1ข: บทพูด NPC รายตัว "unique + เพียงพอ" (docs/NPC-DIALOGUE-LAYERS-TH.md §7 · .claude/skills/master-audit).
+/* node tools/audit-npc-lines.cjs [--write] [--npc <id>] [--check] [--write-baseline] — Master Audit ข้อ 1ข: บทพูด NPC รายตัว "unique + เพียงพอ" (docs/NPC-DIALOGUE-LAYERS-TH.md §7 · .claude/skills/master-audit).
    REPORT ONLY — never edits a line.
    Part A (static): every line a person owns, from the real data, each with its file:line —
      VillageLife.P (lines · about) · VillageLines PERSONAL / BEATS (string or {sister,brother}) / WANTS / SCENES / PATIENT · PartyTalk.SAY own pools (sibling) ·
@@ -235,3 +235,14 @@ if (ONLY) {
   const shared = [...heard.values()].filter(h => h.who.has(ONLY) && h.who.size >= 4); if (shared.length) console.log(`ได้ยินประโยคแม่แบบที่คนอื่น ≥ 4 คนก็พูด: ${shared.length}`);
 } else console.log(JSON.stringify(sum, null, 1));
 if (process.argv.includes('--write') && !ONLY) { fs.mkdirSync(path.join(ROOT, 'docs', 'audit'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'docs', 'audit', 'NPC-LINES-AUDIT-TH.md'), o); console.log('written docs/audit/NPC-LINES-AUDIT-TH.md') }
+/* --check / --write-baseline (TODO HANDOFF H5 · tools/lib/audit-baseline.cjs): ✗ = U1 exact repeat · S1 silent · S3 time words against the time · ⚠ = the rest */
+const BL = (() => { try { return require('./lib/audit-baseline.cjs') } catch (e) { return null } })();
+if (BL && !ONLY) { const k = s => norm(s).slice(0, 40), FX = [];
+  for (const f of F.U1) FX.push({ key: 'U1:' + k(f.text), sev: '✗', text: f.who.join(',') + ' ' + f.text });
+  for (const f of F.S1) FX.push({ key: 'S1:' + f.id, sev: '✗', text: f.who + ' ไม่มีบท' });
+  for (const f of F.S3) FX.push({ key: 'S3:' + f.who + ':' + k(f.text), sev: '✗', text: f.who + ' ' + f.why });
+  for (const f of F.U2) FX.push({ key: 'U2:' + [f.a, f.b].sort().join('|') + ':' + k(f.ta).slice(0, 16), sev: '⚠', text: f.a + ' ↔ ' + f.b });
+  for (const f of F.U4) FX.push({ key: 'U4:' + f.id, sev: '⚠', text: f.who });
+  for (const f of F.S2) FX.push({ key: 'S2:' + f.id, sev: '⚠', text: f.who });
+  for (const f of F.S6) FX.push({ key: 'S6:' + f.id + ':' + k(f.why).slice(0, 24), sev: '⚠', text: f.who + ' ' + f.why });
+  BL.run('audit-npc-lines', FX, process.argv) }

@@ -1,0 +1,22 @@
+{
+ "tool": "audit-player-text",
+ "date": "2026-12-04",
+ "total": {
+  "x": 2,
+  "warn": 0
+ },
+ "sections": {
+  "T": {
+   "x": 1,
+   "warn": 0
+  },
+  "V": {
+   "x": 1,
+   "warn": 0
+  }
+ },
+ "x": [
+  "T:Endings.ENDINGS.third.world:นูเลทกับทาลชอร์สงบศึกแบบ",
+  "V:fill:sib"
+ ]
+}

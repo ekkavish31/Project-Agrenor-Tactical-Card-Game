@@ -1963,7 +1963,17 @@
     - ส่วนบทนำอ่านโครงสร้าง `STEPS` แบบสถิต (ต้องใช้ DOM เต็มเมื่อรันจริง → e2e ภายหลัง)
   - เทสต์เดิม: `tools/test-main-quests.cjs` · `tools/e2e-main-quests.cjs` · `tools/test-quest-announcement.cjs` · `tools/test-quest-ribbon.cjs` · `tools/e2e-quest-recursion.cjs` · `tools/audit-story-progress.cjs`
 
-- [ ] **H5 โหมดกันถอย `--check` + สแกนข้อความ + สัญญาเหตุการณ์**
+- [x] **H5 โหมดกันถอย `--check` + สแกนข้อความ + สัญญาเหตุการณ์** (ทำแล้ว 4 ธ.ค. 2026 · ไม่แก้บท/โค้ดเกม)
+  - **ผล:**
+    - `tools/lib/audit-baseline.cjs` (`--write-baseline`/`--check`) ใส่ใน 6 เครื่องมือ · ค่าฐาน `docs/audit/baselines/*.json` · `tools/test-audit-baselines.cjs` 6 ok (~40 วินาที, อยู่ใน `run-tests.sh`) · ลองลบค่าฐาน audit-town แล้ว `--check` จับได้ exit 1
+    - `tools/lib/bad-text.cjs` = กฎ `BAD_TEXT` + allowlist มีเหตุผล + ช่อง {slot} ที่เกมเติมได้ (อ่านจากโค้ด 32 ชื่อ)
+    - `tools/audit-player-text.cjs` → `docs/audit/PLAYER-TEXT-AUDIT-TH.md`: ข้อความไทยในข้อมูล 4,263 ข้อความ 16 โมดูล + จุดส่งเหตุการณ์ 27 จุด · ✗ 2 (อ่านยืนยันแล้ว):
+      - `js/endings.js:99` ตอนจบ third `world` มีคำอังกฤษ "ranger" ปนในข้อความที่ผู้เล่นเห็น (`js/endings.js:175` แสดง '🌍 ' + world) → USER-TODO เลือกคำไทย
+      - `js/village-mind.js:148` `fillSlots` ใช้ `nm(e.who)` ก่อน `whoName` → id "sib" (สมาชิกทีม ไม่อยู่ใน `VillageLife.P`) หลุดเป็น "sib" ทั้ง `{who}` และ `{other}` · ผู้ส่ง `js/world-map.js:1378` ส่ง whoName ถูกแล้ว · id แหล่งอื่น (RECRUIT · TRAINERS · VillageJournal.EV · 'may') อยู่ใน P ทั้งหมด
+  - **งาน AI ต่อ (H5):**
+    - [ ] แก้ `fillSlots` `js/village-mind.js:148`: `{who}`/`{other}` ใช้ `P[e.who]?.name || e.whoName || คำกลาง` (โค้ดเกม → bump เวอร์ชัน + เทสต์) แล้วรัน `node tools/audit-player-text.cjs --write-baseline`
+    - [ ] หลังผู้ใช้เลือกคำแทน "ranger" (USER-TODO) แก้ `js/endings.js:99` + `--write-baseline`
+    - [ ] ขยายการสแกนข้อความไปโมดูล UI/toast ที่ยังไม่อยู่ในรายการ `MODS` ของ `tools/audit-player-text.cjs` (⏸ ในรายงาน)
   - **ค่าฐาน:**
     - เก็บที่ `docs/audit/baselines/<tool>.json`: จำนวน ✗/ช่องว่างต่อหมวด + รายการ id ของ ✗
     - `--check`: ✗ เพิ่ม หรือมี ✗ ใหม่ → exit 1 พร้อมบอกช่อง · ✗ ลด → แจ้งให้รัน `--write-baseline`
@@ -1979,7 +1989,7 @@
     - ว่าส่ง `whoName`/`destName`/`townName` ที่แสดงได้ เมื่อ id ไม่อยู่ใน `VillageLife.P`
     - ต้นเหตุ "sib" = `js/world-map.js:1378` + `js/village-mind.js:148`
 
-- [ ] **H6 เอกสารปิดงาน**
+- [ ] **H6 เอกสารปิดงาน** ← **ส่งต่อ (4 ธ.ค. 2026): H1–H5 เสร็จและ merge เข้า main แล้ว · เริ่มที่นี่** อ่านผลจาก `docs/audit/TOWN-AUDIT-TH.md` · `CROSSROADS-AUDIT-TH.md` · `QUESTS-AUDIT-TH.md` · `PLAYER-TEXT-AUDIT-TH.md` · baselines · เฉพาะ skill master-audit มีข้อ 1ช เควสแล้ว (H4) แต่ยังไม่มีข้อเมือง/ทางแยก/กันถอยใน "วิธีเรียก"
   - รายงานรอบใหม่ `docs/audit/MASTER-AUDIT-<วันที่>-TH.md`: หัวข้อ เมือง/ทางแยก/เควส/กันถอย · ✅ / ⚠ (อ่านยืนยันแล้ว + `ไฟล์:บรรทัด`) / ⏸
   - ปรับ master-audit SKILL (ข้อใหม่ + "วิธีเรียก")
   - AGENTS.md: บรรทัดบังคับใช้ skill ใหม่ทั้ง 3 ตัว (เหมือนบรรทัด npc-authoring)

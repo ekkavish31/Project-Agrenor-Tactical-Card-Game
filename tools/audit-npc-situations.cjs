@@ -1,4 +1,4 @@
-/* node tools/audit-npc-situations.cjs [--write] [--npc <id>] — Master Audit ข้อ 1ข ภาค C–F: บทตามสถานการณ์ (.claude/skills/master-audit · docs/NPC-DIALOGUE-LAYERS-TH.md §1 ข้อ 2 · §7)
+/* node tools/audit-npc-situations.cjs [--write] [--npc <id>] [--check] [--write-baseline] — Master Audit ข้อ 1ข ภาค C–F: บทตามสถานการณ์ (.claude/skills/master-audit · docs/NPC-DIALOGUE-LAYERS-TH.md §1 ข้อ 2 · §7)
    REPORT ONLY — never edits a line. "Unique" is checked by tools/audit-npc-lines.cjs; this tool asks: does every situation get an answer that fits it?
    C · Layer card per person: L0 identity · L1 story · L2 town · L3 what they did · L4 relations → what data exists (source), whether it is theirs or a shared template, "ว่าง" when nothing.
    D · Situation matrix (Fernvale villagers + visitors, through the real VillageMind): real events sent with VillageMind.emit (every EVENTS type · the dest / biome
@@ -444,3 +444,18 @@ if (ONLY) {
   if (periodNotes.find(x => x.id === ONLY)) console.log(' D เวลา', JSON.stringify(periodNotes.find(x => x.id === ONLY)));
 } else console.log(JSON.stringify(sum, null, 1));
 if (argv.includes('--write') && !ONLY) { fs.mkdirSync(path.join(ROOT, 'docs', 'audit'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'docs', 'audit', 'NPC-SITUATIONS-AUDIT-TH.md'), o); console.log('written docs/audit/NPC-SITUATIONS-AUDIT-TH.md') }
+/* --check / --write-baseline (TODO HANDOFF H5 · tools/lib/audit-baseline.cjs): ✗ = situation / town cells graded ✗ · crossroad errors · REACT/NEWS pointing at a missing outcome · a gate test failing
+   ⚠ = own lines that can never be spoken · patient lines blocked · continuity candidates · beats that do not play */
+const BL = (() => { try { return require('./lib/audit-baseline.cjs') } catch (e) { return null } })();
+if (BL && !ONLY) { const k = t => norm(t).slice(0, 32), FX = [];
+  for (const c of xs) FX.push({ key: 'D:' + c.id + ':' + c.axis + ':' + k(c.key), sev: '✗', text: c.id + ' ' + c.key + ' ' + c.why });
+  for (const x of xsLocal) FX.push({ key: 'Dt:' + x.id + ':' + x.pt, sev: '✗', text: x.name + ' ' + x.pt + ' ' + x.why });
+  for (const x of crossErr) FX.push({ key: 'E:err:' + k(x), sev: '✗', text: x });
+  for (const x of reactBad) FX.push({ key: 'E:react:' + k(x.why), sev: '✗', text: x.why });
+  for (const [f, r] of gateTests) if (!r.ok) FX.push({ key: 'F:test:' + f, sev: '✗', text: f + ' ไม่ผ่าน' });
+  for (const x of deadOwn) FX.push({ key: 'F:dead:' + x.id + ':' + k(x.t), sev: '⚠', text: x.name + ' ' + x.t });
+  for (const x of patientBlocked) FX.push({ key: 'F:patient:' + x.id + ':' + x.k + ':' + x.s + ':' + k(x.t), sev: '⚠', text: x.id + ' ' + x.t });
+  for (const x of contEndU) FX.push({ key: 'F:end:' + x.id + ':' + k(x.t), sev: '⚠', text: x.id + ' ' + x.t });
+  for (const x of contMip) FX.push({ key: 'F:mip:' + x.id + ':' + k(x.t), sev: '⚠', text: x.name + ' ' + x.t });
+  for (const r of beatRows.filter(r => r.got !== 'เล่น')) FX.push({ key: 'C:beat:' + r.id + ':' + r.b, sev: '⚠', text: r.id + ' ' + r.b + ' ' + r.got });
+  BL.run('audit-npc-situations', FX, argv) }
