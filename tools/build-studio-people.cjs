@@ -13,9 +13,10 @@ function build() {
   const allyName = {}; for (const m of block.slice(0, end).matchAll(/^\s*([a-z0-9]+):\s*\{\s*name:\s*'([^']+)'/gm)) allyName[m[1]] = m[2];
   const dirs = fs.readdirSync(path.join(ROOT, 'assets/village-town/npc')).filter(d => fs.statSync(path.join(ROOT, 'assets/village-town/npc', d)).isDirectory());
   const allies = {}, npcs = {};
+  const storyNames = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'js/story-cast.js'), 'utf8').matchAll(/\{ id: '([a-z0-9]+)', n: '([^']+)'/g)].map(m => [m[1], m[2]]));
   for (const k of allyKeys) allies[k] = allyName[k] || people[k]?.name || k;
   for (const id of order) { const f = people[id].folder; if (allies[id] || allies[f] || npcs[f]) continue; if (dirs.includes(f)) npcs[f] = people[id].name }
-  for (const d of dirs) if (!allies[d] && !npcs[d]) npcs[d] = d === 'mother' ? 'แม่' : d;   /* a picture folder nobody names yet still gets a row */
+  for (const d of dirs) if (!allies[d] && !npcs[d]) npcs[d] = d === 'mother' ? 'แม่' : storyNames[d] || d;   /* a picture folder nobody names yet still gets a row */
   return { allies, npcs };
 }
 module.exports = { build };
