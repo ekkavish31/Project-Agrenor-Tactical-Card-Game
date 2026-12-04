@@ -10193,3 +10193,10 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - USER-TODO ⑧ ข้อ "ranger": เพิ่มบริบท canon "ผู้เฝ้าแสง" / "นักล่าเงา" (`docs/lore/MAIN-STORY-CANON.md:38-39`) ให้ผู้ใช้เลือก
 - `tools/audit-player-text.cjs`: บรรทัดสรุปแยก "รวมทุกภาค" · รายการ "ผู้เล่นไม่เห็น" ไม่ซ้ำ/ไม่แสดงช่อง 0 (ผลเท่าเดิม)
 - TODO: ติ๊ก H6 · รวมงาน AI ที่เหลือจาก H2–H5 ไว้ที่ H6 (ทำได้เลย / รอผู้ใช้ / ของ 48.15)
+
+# v98.1412 (ต่อ) — ขยาย Master Audit ข้อ (2): ค่าฐานให้เครื่องมือเดิม (เครื่องมือ/เอกสาร)
+- `--check` / `--write-baseline` ใน `tools/audit-lore-text.cjs` (✗ = คำสปอยล์ระดับ high นอกไฟล์เรื่อง · ✗ 0 · ⚠ 201) · `tools/check-manifest-paths.cjs` (✗ = ภาพสถานะ final ที่ไม่มีไฟล์ · ✗ 81 · ⚠ 949 · exit code ของ `--check` ไม่ถูกทับแล้ว) · `tools/audit-story-progress.cjs` (✗ 0 · ตัวเลขชีวิตไม่อ่าน `--check` เป็นตัวเลข) · `tools/audit-404.cjs` (✗ 0 · `PORT=`)
+- `tools/test-audit-baselines.cjs` = "Master Audit ด่วน": 9 เครื่องมือ (~1 นาที) · `--browser` เพิ่ม audit-404 · ลองใส่คำสปอยล์ปลอม/ภาพปลอมแล้ว `--check` exit 1
+- พบ: manifest มีภาพสถานะ final ที่ไม่มีไฟล์ 81 รายการ (ตัวเอกชาย/หญิง 56 ถูกลบตั้งแต่ v98.321 แต่ถูกแทนด้วย studioWalks · `audit-404` 0 URL พัง) → งาน AI ใน TODO "ขยาย Master Audit"
+- skill master-audit: "Master Audit ด่วน" (รันก่อน PMM) · รายการเครื่องมือที่มีค่าฐาน 10 ตัว · TODO หัวข้อ "ขยาย Master Audit" (ลำดับ 2 → 1 → 3 → 4)
+

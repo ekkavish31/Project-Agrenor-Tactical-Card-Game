@@ -1,10 +1,12 @@
 /* node tools/test-audit-baselines.cjs — the audit tools must not get worse (TODO HANDOFF H5 · tools/lib/audit-baseline.cjs).
    Runs every audit tool with --check against its committed baseline (docs/audit/baselines/<tool>.json): a new ✗, or more ✗ in a section, fails.
-   Fewer ✗ passes (the tool says to run --write-baseline to lock the gain in). ⚠ changes are printed, never fail. Part of tools/run-tests.sh (≈ 40 s).
+   Fewer ✗ passes (the tool says to run --write-baseline to lock the gain in). ⚠ changes are printed, never fail. Part of tools/run-tests.sh (≈ 50 s). = "Master Audit ด่วน" (skill master-audit) · --browser also runs audit-404.
    After a deliberate change that adds a ✗ the creator accepted: node tools/<tool>.cjs --write-baseline (and say why in docs/CHANGELOG-TH.md). */
 'use strict';
 const cp = require('child_process'), path = require('path'), ROOT = path.join(__dirname, '..');
-const TOOLS = [['audit-npc-lines'], ['audit-npc-situations'], ['audit-town'], ['audit-crossroads', '--no-tests'], ['audit-quests', '--no-tests'], ['audit-player-text']];
+/* v98.1412 · + audit-lore-text (ข้อ 2) · check-manifest-paths (ข้อ 13) · audit-story-progress (ข้อ 1) · --browser adds audit-404 (ข้อ 13 · Playwright + a server on PORT or :8765 · ~1 min) */
+const TOOLS = [['audit-npc-lines'], ['audit-npc-situations'], ['audit-town'], ['audit-crossroads', '--no-tests'], ['audit-quests', '--no-tests'], ['audit-player-text'], ['audit-lore-text'], ['check-manifest-paths'], ['audit-story-progress']];
+if (process.argv.includes('--browser')) TOOLS.push(['audit-404']);
 let fail = 0;
 for (const [tool, ...extra] of TOOLS) {
   const r = cp.spawnSync(process.execPath, [path.join(__dirname, tool + '.cjs'), '--check', ...extra], { cwd: ROOT, encoding: 'utf8', timeout: 240000 });
