@@ -148124,114 +148124,6 @@
       ]
     },
     {
-      "id": "studio-ally-may-se-walk-10",
-      "file": "assets/tactics/imported/ally-may-walk-se/frame-10.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 10,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "npc:may",
-        "name": "ป้าเมย์",
-        "group": "npcs"
-      },
-      "artRevision": "20261123-114702",
-      "history": [
-        {
-          "file": "assets/_versions/studio-ally-may-se-walk-10/20261123-114700.webp",
-          "at": "2026-11-23T04:47:02.208Z",
-          "stamp": "20261123-114700",
-          "status": "final",
-          "note": "ก่อนใส่ภาพใหม่"
-        }
-      ]
-    },
-    {
-      "id": "studio-ally-may-se-walk-11",
-      "file": "assets/tactics/imported/ally-may-walk-se/frame-11.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 11,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "npc:may",
-        "name": "ป้าเมย์",
-        "group": "npcs"
-      },
-      "artRevision": "20261123-114702",
-      "history": [
-        {
-          "file": "assets/_versions/studio-ally-may-se-walk-11/20261123-114700.webp",
-          "at": "2026-11-23T04:47:02.367Z",
-          "stamp": "20261123-114700",
-          "status": "final",
-          "note": "ก่อนใส่ภาพใหม่"
-        }
-      ]
-    },
-    {
-      "id": "studio-ally-may-se-walk-12",
-      "file": "assets/tactics/imported/ally-may-walk-se/frame-12.webp",
-      "category": "allies",
-      "status": "final",
-      "size": [
-        384,
-        384
-      ],
-      "transparent": true,
-      "view": "SE",
-      "pose": "walk",
-      "frame": 12,
-      "frames": 12,
-      "ms": 100,
-      "pivot": [
-        0.5,
-        0.9375
-      ],
-      "studioAllyWalk": true,
-      "studioOwner": {
-        "id": "npc:may",
-        "name": "ป้าเมย์",
-        "group": "npcs"
-      },
-      "artRevision": "20261123-114702",
-      "history": [
-        {
-          "file": "assets/_versions/studio-ally-may-se-walk-12/20261123-114700.webp",
-          "at": "2026-11-23T04:47:02.546Z",
-          "stamp": "20261123-114700",
-          "status": "final",
-          "note": "ก่อนใส่ภาพใหม่"
-        }
-      ]
-    },
-    {
       "id": "npc-tess-sw-walk2",
       "file": "assets/village-town/npc/tess/sw-walk2.webp",
       "category": "allies",
@@ -172286,12 +172178,6 @@
       "at": 1795410578329,
       "approvedAt": "2026-11-23T05:09:38.248Z"
     },
-    "[\"allywalk:may:SE\",\"SE\",true,[[\"studio-ally-may-se-walk-1\",\"assets/tactics/imported/ally-may-walk-se/frame-01.webp\",0,\"20261123-114700\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-2\",\"assets/tactics/imported/ally-may-walk-se/frame-02.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-3\",\"assets/tactics/imported/ally-may-walk-se/frame-03.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-4\",\"assets/tactics/imported/ally-may-walk-se/frame-04.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-5\",\"assets/tactics/imported/ally-may-walk-se/frame-05.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-6\",\"assets/tactics/imported/ally-may-walk-se/frame-06.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-7\",\"assets/tactics/imported/ally-may-walk-se/frame-07.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-8\",\"assets/tactics/imported/ally-may-walk-se/frame-08.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-9\",\"assets/tactics/imported/ally-may-walk-se/frame-09.webp\",0,\"20261123-114701\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-10\",\"assets/tactics/imported/ally-may-walk-se/frame-10.webp\",0,\"20261123-114702\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-11\",\"assets/tactics/imported/ally-may-walk-se/frame-11.webp\",0,\"20261123-114702\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-se-walk-12\",\"assets/tactics/imported/ally-may-walk-se/frame-12.webp\",0,\"20261123-114702\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
-      "status": "approved",
-      "frames": {},
-      "at": 1795410578331,
-      "approvedAt": "2026-11-23T05:09:38.248Z"
-    },
     "[\"allywalk:may:NE\",\"NE\",true,[[\"studio-ally-may-ne-walk-1\",\"assets/tactics/imported/ally-may-walk-ne/frame-01.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-2\",\"assets/tactics/imported/ally-may-walk-ne/frame-02.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-3\",\"assets/tactics/imported/ally-may-walk-ne/frame-03.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-4\",\"assets/tactics/imported/ally-may-walk-ne/frame-04.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-5\",\"assets/tactics/imported/ally-may-walk-ne/frame-05.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-6\",\"assets/tactics/imported/ally-may-walk-ne/frame-06.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-7\",\"assets/tactics/imported/ally-may-walk-ne/frame-07.webp\",0,\"20261123-115224\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-8\",\"assets/tactics/imported/ally-may-walk-ne/frame-08.webp\",0,\"20261123-115219\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-9\",\"assets/tactics/imported/ally-may-walk-ne/frame-09.webp\",0,\"20261123-115220\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-10\",\"assets/tactics/imported/ally-may-walk-ne/frame-10.webp\",0,\"20261123-115220\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-11\",\"assets/tactics/imported/ally-may-walk-ne/frame-11.webp\",0,\"20261123-115221\",null,100,false,[0.5,0.9375],[384,384],1],[\"studio-ally-may-ne-walk-12\",\"assets/tactics/imported/ally-may-walk-ne/frame-12.webp\",0,\"20261123-115221\",null,100,false,[0.5,0.9375],[384,384],1]]]": {
       "status": "approved",
       "frames": {},
@@ -184091,81 +183977,6 @@
           {
             "assetId": "studio-ally-may-sw-walk-12",
             "src": "assets/tactics/imported/ally-may-walk-sw/frame-12.webp",
-            "ms": 100
-          }
-        ]
-      },
-      "SE": {
-        "version": 1,
-        "canvas": [
-          384,
-          384
-        ],
-        "anchor": [
-          0.5,
-          0.9375
-        ],
-        "loop": true,
-        "createdAt": "2026-11-23T04:40:06.796Z",
-        "frames": [
-          {
-            "assetId": "studio-ally-may-se-walk-1",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-01.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-2",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-02.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-3",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-03.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-4",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-04.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-5",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-05.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-6",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-06.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-7",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-07.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-8",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-08.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-9",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-09.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-10",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-10.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-11",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-11.webp",
-            "ms": 100
-          },
-          {
-            "assetId": "studio-ally-may-se-walk-12",
-            "src": "assets/tactics/imported/ally-may-walk-se/frame-12.webp",
             "ms": 100
           }
         ]

@@ -41,7 +41,18 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/asset-manifest
 const kierIdle = manifest.assets.find(a => a.id === 'tactics-kier-sw-idle');
 assert.equal(kierIdle.file, 'assets/tactics/kier_sw_idle.webp');
 assert.deepEqual(fs.readFileSync(path.join(root, 'assets/allies/kier.webp')), fs.readFileSync(path.join(root, kierIdle.file)));
-assert.equal(fs.existsSync(path.join(root, 'assets/village-town/npc/kier')), false);
+/* v98.1420 · v98.1314 removed Kier's OLD village sprites (stand + 12-frame walks). v98.1408 (cb4950bc) added NEW village standing poses on purpose
+   (same as Mil / Berg) — the creator said to keep them (4 Dec 2026). So the folder may exist, but only with the 4 new stand pictures the manifest lists,
+   and none of the removed old pictures may come back (checked by content). */
+{ const dir = path.join(root, 'assets/village-town/npc/kier'), OLD = new Set(['128a5524c5bb6e02', '4c3ea021bd89e646', '3ccede43242a03cf', 'd180c9441a42ce2a', '79f01eb50f1d15b5', 'cef7c74c3d063e0b', 'fc04c2155274560d', '69239ca468daec77', '23624f32b08c8bf4', '79cde7bec3b44f75', 'faaf6c322004c0e1', '43f6f30956696642', 'cbc7f371cefad3ae', 'e4fec6676c5d2a99', '9624a21880b2eb23', '78bb53de503aff11', '52591da142dead48', '37a830d566a20b36', '9424d4077e4c596b', '9eda37ae683fb1f7', '016358cb702de93b', '109edcc7df0e9c82', '24e6490b8441ef03', 'b54730dfbce7511a', '5ee242c167c4bbb0', '4464245e025b6464', '0fc9b6e7bb75d1c6', '744a737100b80a2d']);
+  if (fs.existsSync(dir)) {
+    const listed = new Set(manifest.assets.filter(a => a.file?.startsWith('assets/village-town/npc/kier/')).map(a => path.basename(a.file)));
+    for (const f of fs.readdirSync(dir)) {
+      assert.ok(listed.has(f), 'assets/village-town/npc/kier/' + f + ' is not in the manifest');
+      assert.equal(/walk/.test(f), false, 'old Kier village walk frame came back: ' + f);
+      assert.equal(OLD.has(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex').slice(0, 16)), false, 'old Kier village picture came back: ' + f);
+    }
+  } }
 assert.equal(fs.existsSync(path.join(root, 'assets/tactics/companion-attacks/kier.webp')), false);
 const kierFrames = manifest.assets.filter(a => a.file?.startsWith('assets/tactics/companion-attacks/kier/'));
 assert.equal(kierFrames.length, 16);
