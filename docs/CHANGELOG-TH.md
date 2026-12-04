@@ -10148,3 +10148,11 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ผลที่อ่านยืนยันแล้ว: ✗ 1 ใหม่ — "ranger" ในคำอธิบายตอนจบ third (`js/endings.js:35` แสดงในหน้าต่างจุดตัดสินใจสุดท้าย `js/world-map.js:773`) · ⚠ 2 — ป้าย "วัดประสิทธิภาพ (fps)" (`js/settings.js:19`) · เครดิตแสดง path "assets/audio/bgm" (`js/title-screen.js:47`) → USER-TODO ⑧ ให้ผู้ใช้เลือกคำ
 - `tools/lib/bad-text.cjs`: รู้จักช่องที่เติมแบบ `.replace('{c}', …)` / `.replaceAll` / regex ไม่มี g (ช่อง 32 → 35: `{c}` `{to}` ของเสียงทีมในทางแยก · `{n}`) · ALLOW "Aetheryn Studio" (โลโก้หน้าแรก)
 - ค่าฐาน audit-player-text ✗ 2 · ⚠ 2 · `tools/test-audit-baselines.cjs` 6 ok
+
+# 4 ธ.ค. 2026 — HANDOFF H6 เอกสารปิดงาน (เอกสาร/เครื่องมือ ไม่แตะรันไทม์ ไม่ bump)
+- รายงาน `docs/audit/MASTER-AUDIT-2026-12-04-TH.md` หัวข้อใหม่ "รอบ HANDOFF H2–H6" (ตรวจกับ `34abbb33`): เมือง ✗ 1 · ⚠ 9 · ทางแยก ✗ 0 · ⚠ 148 · เควส ✗ 0 · ⚠ 6 · ข้อความ ✗ 2 · ⚠ 2 · กันถอย 6 ok — ตรวจด้วยตา: นครนูลาซาไม่มีคน (`js/settlements.js:66`) · ข่าวว่างตอนทางแยกไม่มี fallback (`js/crossroads.js:590`) · คำใบ้ `hire` ไม่ตรงตารางเคียร์ (`js/village-life.js:187`) · ปุ่ม `camp` ไม่อยู่ใน `OWNED` (`js/main-quests.js:115`)
+- skill master-audit: "วิธีเรียก" ข้อย่อย 1ข–1ช · ข้อ 3 · `Master Audit กันถอย` · กฎค่าฐาน · ข้อ 3 ใช้ `tools/audit-player-text.cjs` (ภาค T/U/V + บทเรียน)
+- `AGENTS.md`: บังคับใช้ skill `town-authoring` · `crossroads-authoring` · `quest-authoring` เมื่อสร้าง/แก้ เมือง · ทางแยก · เควส + รัน `test-audit-baselines` ก่อนบอกว่าเสร็จ
+- USER-TODO ⑧ ข้อ "ranger": เพิ่มบริบท canon "ผู้เฝ้าแสง" / "นักล่าเงา" (`docs/lore/MAIN-STORY-CANON.md:38-39`) ให้ผู้ใช้เลือก
+- `tools/audit-player-text.cjs`: บรรทัดสรุปแยก "รวมทุกภาค" · รายการ "ผู้เล่นไม่เห็น" ไม่ซ้ำ/ไม่แสดงช่อง 0 (ผลเท่าเดิม)
+- TODO: ติ๊ก H6 · รวมงาน AI ที่เหลือจาก H2–H5 ไว้ที่ H6 (ทำได้เลย / รอผู้ใช้ / ของ 48.15)
