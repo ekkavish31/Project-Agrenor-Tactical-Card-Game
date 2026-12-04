@@ -13,8 +13,10 @@ function show(kind,msg,def,done){if(open){queue.push([kind,msg,def,done]);return
  el.innerHTML=`<div class="gd-box"><header>${title(kind)}</header><p>${esc(msg).replace(/\n/g,'<br>')}</p>${kind==='prompt'?`<input type="text" value="${esc(def||'')}">`:''}<footer>${kind==='alert'?'':'<button type="button" data-no>ยกเลิก</button>'}<button type="button" class="primary" data-ok>ตกลง</button></footer></div>`;
  document.body.appendChild(el);open=el;let input=el.querySelector('input'),finish=ok=>{el.remove();open=null;let v=kind==='prompt'?(ok?input.value:null):ok;done?.(v);let n=queue.shift();if(n)show(...n)};
  el.querySelector('[data-ok]').onclick=()=>finish(true);el.querySelector('[data-no]')?.addEventListener('click',()=>finish(false));
- el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();finish(kind==='alert')}if(e.key==='Enter'){e.stopPropagation();e.preventDefault();finish(true)}});
- setTimeout(()=>(input||el.querySelector('[data-ok]')).focus(),20)}
+ el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();finish(kind==='alert')}if(e.key==='Enter'){e.stopPropagation();e.preventDefault();const f=document.activeElement;finish(input?true:!(f&&f.hasAttribute?.('data-no')))}});
+ /* v98.1418 · a question that wipes something (ล้าง · ลบ · เริ่มใหม่ · ทิ้ง) starts on ยกเลิก: Enter alone must not say yes to it (a fast Enter-Enter wiped the whole save) */
+ const risky=kind==='confirm'&&/ล้าง|ลบ|เริ่มใหม่|ทิ้ง|รีเซ็ต|reset|delete/i.test(msg);
+ setTimeout(()=>(input||(risky?el.querySelector('[data-no]'):null)||el.querySelector('[data-ok]')).focus(),20)}
 function replay(ev){if(!ev||!ev.target?.isConnected)return false;if(ev.type==='click'){ev.target.click();return true}if(ev.type==='keydown'){ev.target.dispatchEvent(new KeyboardEvent('keydown',{key:ev.key,code:ev.code,bubbles:true,cancelable:true}));return true}if(ev.type==='change'){ev.target.dispatchEvent(new Event('change',{bubbles:true}));return true}return false}
 function ask(kind,msg,def){msg=String(msg??'');if(approved.has(msg)){let v=approved.get(msg);return v}let ev=last&&performance.now()-last.time<1500?last:null;
  if(!ev)return kind==='prompt'?native.prompt(msg,def):native.confirm(msg);// nothing to replay: keep the browser window as a fallback
