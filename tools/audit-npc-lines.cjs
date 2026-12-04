@@ -1,4 +1,4 @@
-/* node tools/audit-npc-lines.cjs [--write] — Master Audit ข้อ 1ข: บทพูด NPC รายตัว "unique + เพียงพอ" (docs/NPC-DIALOGUE-LAYERS-TH.md §7 · .claude/skills/master-audit).
+/* node tools/audit-npc-lines.cjs [--write] [--npc <id>] — Master Audit ข้อ 1ข: บทพูด NPC รายตัว "unique + เพียงพอ" (docs/NPC-DIALOGUE-LAYERS-TH.md §7 · .claude/skills/master-audit).
    REPORT ONLY — never edits a line.
    Part A (static): every line a person owns, from the real data, each with its file:line —
      VillageLife.P (lines · about) · VillageLines PERSONAL / BEATS (string or {sister,brother}) / WANTS / SCENES / PATIENT · PartyTalk.SAY own pools (sibling) ·
@@ -217,5 +217,15 @@ o += `\n## ประโยคแม่แบบที่ได้ยินจา
 for (const h of many.slice(0, 40)) o += `- ${h.who.size} คน · ${h.n} ครั้ง · ${where(h.t)} · “${md(h.t, 90)}”\n`;
 if (many.length > 40) o += `… และอีก ${many.length - 40} ประโยค\n`;
 o += `\n## ⏸ ยังไม่ได้ตรวจ / ต้องให้คนตัดสิน\n- **S4 ขัดตัวตน** นอกจากสรรพนาม และ **S5 ความสัมพันธ์สองทาง**: ต้องอ่านเทียบ \`docs/CHARACTER-VOICES-TH.md\` ทีละคู่\n- **เกรด A · B · B− · C · ✗ รายช่อง** รอตัวเลขเป้า §7.4\n- การจำลองไม่ส่งเหตุการณ์ (ศึก งาน คำขอ beat ข่าว) — บทเหล่านั้นนับแบบ static ในภาค A เท่านั้น\n- บทในทางแยก (\`js/crossroads.js\`) ผู้พูดเป็นตัวประกอบไม่มีชื่อ (\`cast\`) ไม่นับเป็นรายคน · บท S/B (ตัวเอกหรือน้องแล้วแต่ใครนำ) ไม่นับเป็นของ \`sib\`\n- ตัวจับสรรพนามดูจากตัวอักษรรอบคำ (ข้าง/ข้าว/ข้าม · เส้นผม · หนูตัว) อาจพลาดได้ ทุกบรรทัดที่รายงานมีที่อยู่ให้เปิดดู\n- BEATS สถานะ proposal ([รอตรวจ]) นับรวมในภาค A\n`;
-console.log(JSON.stringify(sum, null, 1));
-if (process.argv.includes('--write')) { fs.mkdirSync(path.join(ROOT, 'docs', 'audit'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'docs', 'audit', 'NPC-LINES-AUDIT-TH.md'), o); console.log('written docs/audit/NPC-LINES-AUDIT-TH.md') }
+/* --npc <id>: one person only (the skill npc-authoring runs this after creating / editing a character) */
+const ONLY = process.argv.includes('--npc') ? process.argv[process.argv.indexOf('--npc') + 1] : null;
+if (ONLY) {
+  const r = rec.get(ONLY), s = sim[ONLY]; if (!r && !s) { console.log('ไม่พบ id: ' + ONLY); process.exit(1) }
+  const nm = r?.name || s?.name, hit = x => JSON.stringify(x).includes('"' + ONLY + '"') || (nm && JSON.stringify(x).includes(nm));
+  console.log(`== ${nm} (${ONLY}) · ${r?.kind || ''} · voice ${r?.voice || '—'} ==`);
+  if (r) console.log(`บทประจำตัวไม่ซ้ำ ${r.own} · ชั้น ${JSON.stringify(r.byLayer)} · สรรพนาม ${JSON.stringify(r.pron)}`);
+  for (const [k, a] of Object.entries(F)) for (const x of a.filter(hit)) console.log(k, JSON.stringify(x).slice(0, 400));
+  if (s) console.log(`จำลอง: คุย ${s.talks} · ไม่ซ้ำ ${s.distinct} · ซ้ำครั้งแรกที่ ${s.firstRepeat || '—'} · ของตัวเอง ${s.ownShare} · "…" ${s.dots} · สรรพนามที่ได้ยิน ${JSON.stringify(s.pronSeen)}`);
+  const shared = [...heard.values()].filter(h => h.who.has(ONLY) && h.who.size >= 4); if (shared.length) console.log(`ได้ยินประโยคแม่แบบที่คนอื่น ≥ 4 คนก็พูด: ${shared.length}`);
+} else console.log(JSON.stringify(sum, null, 1));
+if (process.argv.includes('--write') && !ONLY) { fs.mkdirSync(path.join(ROOT, 'docs', 'audit'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'docs', 'audit', 'NPC-LINES-AUDIT-TH.md'), o); console.log('written docs/audit/NPC-LINES-AUDIT-TH.md') }
