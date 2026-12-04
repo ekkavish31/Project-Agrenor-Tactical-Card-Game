@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6840 ไฟล์ (541.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6839 ไฟล์ (541.8 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -21,7 +21,7 @@
 | 👥 ชาวบ้าน / NPC | 537 | 16.5 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 23 |
 | 🤝 เพื่อนร่วมทีม | 360 | 12.9 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 18 |
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 14 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 735 | 36.1 MB | `assets/tactics` 727 · `assets/objects` 7 · `assets/generated-village` 1 | 645 | 33 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 733 | 36.1 MB | `assets/tactics` 725 · `assets/objects` 7 · `assets/generated-village` 1 | 643 | 33 |
 | 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 341 | 16.4 MB | `assets/ui` 158 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 114 | 5 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 185 | 27.1 MB | `assets/village-town` 170 · `assets/objects` 15 | 47 | 8 |
@@ -34,6 +34,7 @@
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🕘 ประวัติเวอร์ชัน (เก็บไว้ย้อน) | 213 | 18.6 MB | `assets/_versions` 213 | 0 | 43 |
 | 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 16 | 9.9 MB | `docs/asset-fit` 3 · `docs/img` 3 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 | 0 | 0 |
+| 📦 อื่น ๆ (ยังไม่มีหมวด) | 1 | 0.1 MB | `docs/img` 1 | 0 | 0 |
 
 ## หมวดย่อยในแต่ละหมวด
 
@@ -70,7 +71,7 @@
 - มอนสเตอร์ (หน้า/หลัง) — 157
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
-- ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 494
+- ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 492
 - ท่าต่อสู้ · อาวุธในมือ — 233
 - วัตถุ · รั้ว · บ้านจาก Workshop — 7
 - ของฟาร์มและไอคอน (atlas) — 1
@@ -138,6 +139,9 @@
 - dev — 2
 - ภาพตัวอย่างโทนสีหลังคา — 1
 - ไฟล์ระดับบนสุดของรีโป — 1
+
+### 📦 อื่น ๆ (ยังไม่มีหมวด)
+- docs/img — 1
 
 ## ไฟล์ซ้ำที่กินที่มากสุด (เนื้อหาเหมือนกันทุกไบต์ — ตรวจแล้วลบสำเนาได้ ถ้าไม่มีโค้ดอ้างพาธนั้น)
 - 0.8 MB เสียไปกับสำเนา 3 ไฟล์: `assets/objects/_workshop/iron-fence3-corner/L0.webp`, `assets/objects/_workshop/iron-fence4-corner-new-2/L0.webp`, `assets/objects/_workshop/iron-fence4-corner-new/L0.webp`
