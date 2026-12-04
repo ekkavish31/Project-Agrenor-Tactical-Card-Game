@@ -237,6 +237,8 @@
     if (Q.get('imm') === '1') for (const u of st.units) if (u.side === 'hero' && (u.id === 'hero' || u.key === 'sib')) u.immortal = true;   /* v98.331 · prologue tutorials: HP can drop, never below 1 */
     pend = null; walks = [];
     st.arena = { cu, cv, r };
+    /* v98.1424 · สารานุกรม: บันทึกว่าเจอสัตว์ประหลาดพวกนี้แล้ว (CodexUI อยู่ที่หน้าหลัก — เดินขึ้น parent) */
+    try { const ks = [...new Set((st.units || []).filter(u => u.side === 'monster' && u.kind).map(u => u.kind))]; let w = window; for (let i = 0; i < 4 && ks.length; i++) { if (w.CodexUI) { w.CodexUI.see('mon', ks); break } if (w.parent === w) break; w = w.parent } } catch (e) { }
     texts = []; anims = []; effects = []; busy = false; seenUids.clear();
     if (Q.get('resume') === '1') applyResume(); else makeFlee();
     if (SCENE) attachScene();
