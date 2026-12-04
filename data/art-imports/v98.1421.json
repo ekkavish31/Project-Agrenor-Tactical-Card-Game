@@ -1,0 +1,147 @@
+{
+  "version": "v98.1421",
+  "sourceBatch": "Generated in this conversation on 2026-12-02",
+  "imports": [
+    {
+      "source": "Sir Darren knight sprite atlas.png",
+      "sourceSha256": "62d28adf2d582280abe669b2d3d5c2bba2f5886bff629b6a2ddf473a741760ab",
+      "files": [
+        "assets/village-town/npc/darren/sw-stand.webp",
+        "assets/village-town/npc/darren/sw-walk1.webp"
+      ]
+    },
+    {
+      "source": "Helga’s Two-Frame Hooded Sprite.png",
+      "sourceSha256": "8352431be2bef35b0efd1c27475022a173a4ba8b85d39efaed84e1c6e5f65f6d",
+      "files": [
+        "assets/village-town/npc/helga/sw-stand.webp",
+        "assets/village-town/npc/helga/sw-walk1.webp"
+      ]
+    },
+    {
+      "source": "Ingrid’s idle and walking sprite atlas.png",
+      "sourceSha256": "fbc1f94c6203c3d84bc0f3dba4c787bc53cc1906d3789c3bb998fd1e1883a27a",
+      "files": [
+        "assets/village-town/npc/ingrid/sw-stand.webp",
+        "assets/village-town/npc/ingrid/sw-walk1.webp"
+      ]
+    },
+    {
+      "source": "Agrenor 12-Frame Walk Cycle Atlas.png",
+      "sourceSha256": "017147bb5e4da72350e8bf861d8c28658174e3565bf95f56ceceb0060514aff6",
+      "files": [
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-01.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-01.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-02.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-02.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-03.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-03.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-04.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-04.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-05.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-05.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-06.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-06.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-07.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-07.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-08.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-08.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-09.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-09.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-10.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-10.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-11.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-11.webp",
+        "assets/tactics/imported/ally-ash-walk-sw-v98-1416/frame-12.webp",
+        "assets/tactics/imported/ally-ash-walk-se-v98-1416/frame-12.webp"
+      ]
+    },
+    {
+      "source": "Agrenor Walk Cycle Sprite Atlas.png",
+      "sourceSha256": "c6607a5916a9c185903d13379c8d54e6009daf79dc0f96334f0995c4a95db54c",
+      "files": [
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-01.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-01.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-02.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-02.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-03.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-03.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-04.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-04.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-05.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-05.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-06.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-06.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-07.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-07.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-08.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-08.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-09.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-09.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-10.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-10.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-11.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-11.webp",
+        "assets/tactics/imported/ally-ash-walk-ne-v98-1416/frame-12.webp",
+        "assets/tactics/imported/ally-ash-walk-nw-v98-1416/frame-12.webp"
+      ]
+    },
+    {
+      "source": "Rustic miners' inn with warm windows.png",
+      "sourceSha256": "1e364fb941e47d1c5d9b9f0d149e1a7cbb09893b48ced2f351fbdd425ca86aa2",
+      "files": [
+        "assets/village-town/buildings/towns/deepcairn-inn.webp"
+      ]
+    },
+    {
+      "source": "Mine Foreman’s Timber-Stone Cottage.png",
+      "sourceSha256": "e9a013dee7946b1646a75273fc6c5575eb4edff7968b2b359b1088e95ee1d766",
+      "files": [
+        "assets/village-town/buildings/towns/deepcairn-hall.webp"
+      ]
+    },
+    {
+      "source": "Snowy Mirnul Garrison House.png",
+      "sourceSha256": "04742152214d1a99cfc7be20e2e9ecd99aef2e68657afee8dad5abd9fa84c9ca",
+      "files": [
+        "assets/village-town/buildings/towns/northgate-hall.webp"
+      ]
+    },
+    {
+      "source": "Mirnul's Snowy Stone Supply Depot.png",
+      "sourceSha256": "33d4ded868c994f2c23e05f33ccdf912b0437935fad49b50bf38a382f5444cf1",
+      "files": [
+        "assets/village-town/buildings/towns/northgate-depot.webp"
+      ]
+    },
+    {
+      "source": "Snowcapped Mirnul Inn Beneath the Fort.png",
+      "sourceSha256": "878a75601baae303a598240012eeceb58692b57f27d20fe274524b4938a5c4c5",
+      "files": [
+        "assets/village-town/buildings/towns/northgate-inn.webp"
+      ]
+    },
+    {
+      "source": "Mirnul patched canvas shelter.png",
+      "sourceSha256": "2ad276fcb0781d637c9491351f9bc168c66365d381f0abcb221a6ebaa538afb0",
+      "files": [
+        "assets/village-town/buildings/towns/northgate-camp.webp"
+      ]
+    }
+  ],
+  "supersededCardIds": [
+    "wallSlam",
+    "tideSurge",
+    "knockback",
+    "vortex",
+    "bounceBall",
+    "hookSwap",
+    "throwOver",
+    "teamStrike",
+    "followUp",
+    "rushLine",
+    "vault",
+    "toxicSpread"
+  ],
+  "cardPolicy": "Keep the newer final card artwork already merged on main."
+}
