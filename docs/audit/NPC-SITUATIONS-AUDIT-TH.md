@@ -18,116 +18,125 @@
 - ทางแยก 48 อัน · 218 ผล (เล่นจริงผ่าน `Crossroads.begin/settle`) · ผู้พูดของทางแยกได้บทตามผล: — 74 · A 44 · C 39 · B 61 · REACT ชี้ผลที่เกิดไม่ได้ 0
 - ตัวกรองความรู้: tools/test-knowledge-gate.cjs ผ่าน · tools/test-early-dialogue-scope.cjs ผ่าน · บทของตัวเองที่ไม่มีช่วงไหนพูดได้ 0 · บท PATIENT ถูกบล็อกในช่วงของมัน 0 · ผู้สมัครความต่อเนื่อง: หลังจบยังพูดเรื่องสงคราม 0 · พูดถึงมิปหลังหนี 0
 
+### แยกตามระดับตัวละคร ([ข้อเสนอ] `tools/lib/npc-tier.cjs` · ประตูของแต่ละระดับ: skill npc-authoring §2ง · รอผู้ใช้ยืนยัน USER-TODO ⑧)
+| ระดับ | คน | ช่องชาวเฟิร์นเวล (D1) | ช่องคนเมือง (D5) | ผู้พูดทางแยก (E1) | จังหวะสำคัญ (ต้องได้ A) |
+|---|---|---|---|---|---|
+| ระดับ 1 ตัวหลัก | 13 | A 60 · B 455 · ✗ 6 · C 18 | A 43 · C 21 | A 44 · C 39 · B 23 | A 144 · B 73 · C 65 |
+| ระดับ 2 คนมีชื่อ | 54 | B 2796 · A 263 · ✗ 50 · C 107 | C 85 · A 201 | B 38 | ไม่บังคับ |
+| ระดับ 3 ตัวประกอบ | 0 | — | — | — | ไม่บังคับ |
+- ระดับ 3 (ตัวประกอบไม่มีชื่อ) ไม่มีช่องในเครื่องมือนี้ → ตรวจใน `tools/audit-crossroads.cjs` (ผู้พูด `cast:`) และ `tools/audit-town.cjs` (คนขาย)
+- **เสนอเลื่อนเป็นระดับ 1** (ผู้ใช้ตัดสิน): ซิกริด (`sigrid` · ทางแยก sigrid) · โอลเวน (`olwen` · ทางแยก texiaLetter) · ผู้ใหญ่บ้านโอเรน (`oren` · ทางแยก farmLabor, ทางแยก refugeeShelter, ทางแยก leafBeetle) · บรัม (`bram` · ทางแยก bram) · ลูน่า (`luna` · ทางแยก luna) · ฮิวโก้ (`hugo` · ทางแยก pilgrimTwo, ทางแยก godAnswers)
+
 # C · การ์ด Layer รายคน
-| คน | ชนิด | L0 ตัวตน | L1 เส้นเรื่อง | L2 เมือง | L3 สิ่งที่ทำ | L4 ความสัมพันธ์ |
-|---|---|---|---|---|---|---|
-| มาร์ธา (`marta`) | ชาวเฟิร์นเวล | voice warm · บทตามช่วงเวลา morning 2 / day 2 / evening 2 / night 2 · about 2 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@den, journey:start@den, journey:home · BEATS 7 (7 อนุมัติ) · WANTS · คัทซีน 1 บรรทัด | แม่แบบ voice: VOICE_NEWS.warm · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 7 กับ กัส, โอลเวน, ฮิลดา, ป้าเมย์, บรัม, ฟินน์ · คนอื่นพูดถึง 7 บรรทัด · PAIR (แม่แบบร่วม) |
-| ฟินน์ (`finn`) | ผู้มาเยือน | voice cheerful · บทตามช่วงเวลา day 1 / evening 2 / night 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, battle:lose | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 5 กับ เอลลา, เคน, มาร์ธา · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 4 บรรทัด · PAIR (แม่แบบร่วม) |
-| ซิกริด (`sigrid`) | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 2 / night 1 · about 3 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:lose, camp:ambush · ทางแยก sigrid (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ ยามดอร์ก, มิล · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| เรน (`ren`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 2 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@den, night:terror | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน hunt/scout · รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ นายพรานเบิร์ก · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| โอลเวน (`olwen`) | ชาวเฟิร์นเวล | voice scholar · บทตามช่วงเวลา day 1 / evening 1 / night 1 · about 4 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:terror, boss:win@mine · ทางแยก texiaLetter (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ มาร์ธา, ครูมิรา, นาเดีย · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 4 บรรทัด · PAIR (แม่แบบร่วม) |
-| นาเดีย (`nadia`) | ผู้มาเยือน | voice sly · บทตามช่วงเวลา night 2 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found, boss:win | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ เกรเวน, โอลเวน · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
-| มิล (`mil`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | ว่าง | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน scout/hunt · รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ ซิกริด, กัส · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
-| ซิสเตอร์ออร์ลา (`orla`) | ชาวเฟิร์นเวล | voice gentle · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL party:ko, night:wisp | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ หมอยาซาฟ, คุณยายลิน, เทส · ผลต่อความสัมพันธ์ 2 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| นายพรานเบิร์ก (`berg`) | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@den, night:terror, battle:win@forest | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน hunt/scout · รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ เรน, ปิแอร์ · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
-| ป้าเมย์ (`may`) | ชาวเฟิร์นเวล | voice warm · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL journey:start, boss:win · คัทซีน 2 บรรทัด | แม่แบบ voice: VOICE_NEWS.warm · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 5 กับ ลุงทอม, มารีนา, บริน, เวร่า, มาร์ธา · ผลต่อความสัมพันธ์ 2 · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
-| ลุงทอม (`tom`) | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL camp:ambush, village:fire · คัทซีน 29 บรรทัด | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ ป้าเมย์, เคน, กัส, หมอยาซาฟ · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
-| คุณยายลิน (`lin`) | ชาวเฟิร์นเวล | voice scholar · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:wisp, boss:win@ruin · WANTS | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ พิม, ปิ๊บ, ซิสเตอร์ออร์ลา, ครูมิรา · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| ครูมิรา (`mira`) | ชาวเฟิร์นเวล | voice scholar · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@ruin, journey:start@ruin · WANTS | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ โอลเวน, คุณยายลิน · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
-| หมอยาซาฟ (`saf`) | ชาวเฟิร์นเวล | voice gentle · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL party:ko, village:herbs · คัทซีน 11 บรรทัด | PATIENT (การระบาด 1/2) · WORK_BLOCK · แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ ซิสเตอร์ออร์ลา, ปิแอร์, ลุงทอม · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
-| เคน (`ken`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:wisp · WANTS | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage/hunt · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ ฟินน์, ลุงทอม, ฮิลดา · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
-| เอลลา (`ella`) | ชาวเฟิร์นเวล | voice gentle · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win · WANTS | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ ฟินน์, เทส · ผลต่อความสัมพันธ์ 2 · PAIR (แม่แบบร่วม) |
-| โจ (`joe`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found · WANTS | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน hunt · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 1 กับ ปิแอร์ · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
-| ปิแอร์ (`shep`) | ชาวเฟิร์นเวล | voice anxious · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win@grass, night:terror, village:sheep · WANTS | แม่แบบ voice: VOICE_NEWS.anxious · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ นายพรานเบิร์ก, โจ, หมอยาซาฟ, ปิ๊บ · PAIR (แม่แบบร่วม) |
-| พิม (`pim`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win, boss:win | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ คุณยายลิน, ปิ๊บ, เคียร์ · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| ยามดอร์ก (`dork`) | ชาวเฟิร์นเวล | voice formal · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:terror, village:wolves · คัทซีน 25 บรรทัด | แม่แบบ voice: VOICE_NEWS.formal · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 5 กับ ซิกริด, ผู้ใหญ่บ้านโอเรน, ปิ๊บ, กัส · PAIR (แม่แบบร่วม) |
-| กัส (`gus`) | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@mine, journey:start@mine · BEATS 7 (7 อนุมัติ) · WANTS · คัทซีน 11 บรรทัด | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 6 กับ มาร์ธา, มิล, ลุงทอม, บริน, ยามดอร์ก · คนอื่นพูดถึง 5 บรรทัด · PAIR (แม่แบบร่วม) |
-| เวร่า (`vera`) | ชาวเฟิร์นเวล | voice sly · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found · คัทซีน 4 บรรทัด | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน trade · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ เกรเวน, ป้าเมย์ · PAIR (แม่แบบร่วม) |
-| เกรเวน (`graven`) | ผู้มาเยือน | voice sly · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, journey:start, village:caravan · BEATS 7 (0 อนุมัติ) · ทางแยก armySupply, caravanEscort, gravenWar, nirtalToll (ผลไม่ถึงบทหมู่บ้าน) · คัทซีน  | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน trade · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ เวร่า, ผู้ใหญ่บ้านโอเรน, นาเดีย · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
-| ผู้ใหญ่บ้านโอเรน (`oren`) | ชาวเฟิร์นเวล | voice formal · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, night:wisp · WANTS · ทางแยก farmLabor, refugeeShelter, leafBeetle (ผลไม่ถึงบทหมู่บ้าน) · คัทซีน 30 บรรทัด | แม่แบบ voice: VOICE_NEWS.formal · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ เกรเวน, ยามดอร์ก, มารีนา · PAIR (แม่แบบร่วม) |
-| มารีนา (`mother`) | ชาวเฟิร์นเวล | voice warm · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL journey:start, journey:home, battle:lose, party:ko, boss:win · BEATS 8 (0 อนุมัติ) · WANTS · คัทซีน 35 บรรทัด | แม่แบบ voice: VOICE_NEWS.warm · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ ป้าเมย์, ผู้ใหญ่บ้านโอเรน · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
-| ปิ๊บ (`pip`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win, night:terror · WANTS · คัทซีน 16 บรรทัด | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ คุณยายลิน, พิม, ยามดอร์ก, ปิแอร์ · คนอื่นพูดถึง 4 บรรทัด · PAIR (แม่แบบร่วม) |
-| บริน (`bryn`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน trade · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ ฮิลดา, ป้าเมย์, กัส · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
-| ฮิลดา (`hilda`) | ชาวเฟิร์นเวล | voice anxious · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:terror, battle:win@grass · WANTS · คัทซีน 34 บรรทัด | แม่แบบ voice: VOICE_NEWS.anxious · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ บริน, มาร์ธา, เคน · คนอื่นพูดถึง 3 บรรทัด · PAIR (แม่แบบร่วม) |
-| เทส (`tess`) | ผู้มาเยือน | voice gentle · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ เอลลา, ซิสเตอร์ออร์ลา · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| เคียร์ (`kier`) | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา morning 1 / day 1 / evening 1 / night 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | BEATS 7 (7 อนุมัติ) · ทางแยก kier (ผลไม่ถึงบทหมู่บ้าน) · คัทซีน 8 บรรทัด | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 1 กับ พิม · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
-| บรัม (`bram`) | ผู้มาเยือน | voice gruff · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | ทางแยก bram (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 1 กับ มาร์ธา · PAIR (แม่แบบร่วม) |
-| ลูน่า (`luna`) | ผู้มาเยือน | voice scholar · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | ทางแยก luna (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
-| แอช (`ash`) | ผู้มาเยือน | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, battle:win, battle:lose, night:terror, chest:found, journey:start, camp:ambush | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
-| เพลล์ (`pell`) | ผู้มาเยือน | voice sly · บทตามช่วงเวลา morning 1 / day 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found, journey:start, journey:home, shop:sale, village:caravan, battle:lose | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
-| ฮิวโก้ (`hugo`) | ผู้มาเยือน | voice gentle · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, night:wisp, party:ko, battle:lose, journey:start, journey:home · ทางแยก pilgrimTwo, godAnswers (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
-| น้อง/พี่ (sib) (`sib`) | เพื่อนร่วมทาง (พี่น้อง) | PartyTalk sibSister 10 / sibBrother 10 หัวข้อ | BEATS 6 · คัทซีน 91 | ว่าง (PartyTalk ไม่อ่านสงคราม) | PartyTalk ตามเหตุการณ์เดินทาง | คัทซีนกับตัวเอก |
-| อาจารย์ซีลัส (`lakenhold.silas`) | คนเมือง lakenhold | voice scholar (LOCAL_L0) | REACT 1 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ท่านหญิงโอเดตต์ (`lakenhold.odette`) | คนเมือง lakenhold | voice scholar (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 9 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| จ่าฮาโรลด์ (`lakenhold.harold`) | คนเมือง lakenhold | voice formal (LOCAL_L0) | REACT 5 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ป้ากรีตา (`willowshore.greta`) | คนเมือง willowshore | voice cheerful (LOCAL_L0) | REACT 5 (ตอนจบ 0) · NEWS 9 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ลุงเฟอร์กัส (`willowshore.fergus`) | คนเมือง willowshore | voice gruff (LOCAL_L0) | NEWS 9 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| โบดิล (`deepcairn.bodil`) | คนเมือง deepcairn | voice gruff (LOCAL_L0) | REACT 8 (ตอนจบ 4) | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เทลมา (`deepcairn.telma`) | คนเมือง deepcairn | voice gentle (LOCAL_L0) | REACT 2 (ตอนจบ 2) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เรนัลด์ (`thornwatch.renald`) | คนเมือง thornwatch | voice formal (LOCAL_L0) | REACT 5 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ไอวี (`thornwatch.ivy`) | คนเมือง thornwatch | voice sly (LOCAL_L0) | REACT 2 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ผู้ใหญ่บ้านแอนนา (`brookmere.anna`) | คนเมือง brookmere | voice warm (LOCAL_L0) | REACT 4 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ลุงโอดริก (`brookmere.odric`) | คนเมือง brookmere | voice gentle (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ผู้กองโรว์แลนด์ (`northgate.rowland`) | คนเมือง northgate | voice formal (LOCAL_L0) | REACT 7 (ตอนจบ 4) | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| โทบี (`northgate.toby`) | คนเมือง northgate | voice cheerful (LOCAL_L0) | REACT 1 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นายวาเลน (`haven.valen`) | คนเมือง haven | voice sly (LOCAL_L0) | REACT 3 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เจ้าท่ามาร์ลา (`haven.marla`) | คนเมือง haven | voice formal (LOCAL_L0) | REACT 2 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นายเรือเซลด้า (`nirasa.selda`) | คนเมือง nirasa | voice gruff (LOCAL_L0) | REACT 1 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ยายฮัลดา (`nirasa.halda`) | คนเมือง nirasa | voice warm (LOCAL_L0) | NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นายกองเดเมียน (`nolasa.damien`) | คนเมือง nolasa | voice gruff (LOCAL_L0) | REACT 1 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เด็กหญิงลีส (`nolasa.lis`) | คนเมือง nolasa | voice cheerful (LOCAL_L0) | NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ผู้แทนเอดริน (`palasa.edrin`) | คนเมือง palasa | voice formal (LOCAL_L0) | REACT 4 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ป้าเมริล (`palasa.meril`) | คนเมือง palasa | voice warm (LOCAL_L0) | REACT 1 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นักบวชเบเนดิกต์ (`vinehollow.benedict`) | คนเมือง vinehollow | voice gentle (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | คนอื่นพูดถึง 1 บรรทัด |
-| ซาบีน (`vinehollow.sabine`) | คนเมือง vinehollow | voice warm (LOCAL_L0) | REACT 2 (ตอนจบ 0) · NEWS 8 | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นายพลคอร์วิน แธเรล (`corvin`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 13 (ตอนจบ 4) · บทตามช่วงเรื่องใน CAST · ทางแยก callup, corvinInvite, armor, granaryAsk | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| หมอหญิงไอรีน (`irene`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 8 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก firstSick, sickRefugee · คัทซีน 8 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| พี่น้องเฮลกา (`helga`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 12 (ตอนจบ 4) · บทตามช่วงเรื่องใน CAST · ทางแยก convoy, moonRite, prisonerLedger, northPriest, manMadeGod · คัทซีน 17 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| อิงริด (`ingrid`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 4 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ลอร์ริก (`lorrik`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 4 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก scent · คัทซีน 2 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| วิก (`vik`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 9 (ตอนจบ 3) · บทตามช่วงเรื่องใน CAST · ทางแยก mayaBroker, gouge · คัทซีน 1 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เซอร์ดาร์เรน (`darren`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 7 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก knightWatch · คัทซีน 17 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เมียร์ริส (`mierris`) | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 4 (ตอนจบ 0) · บทตามช่วงเรื่องใน CAST · ทางแยก lightPass, dragonWell · คัทซีน 11 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| คน | ระดับ | ชนิด | L0 ตัวตน | L1 เส้นเรื่อง | L2 เมือง | L3 สิ่งที่ทำ | L4 ความสัมพันธ์ |
+|---|---|---|---|---|---|---|---|
+| มาร์ธา (`marta`) | 1 | ชาวเฟิร์นเวล | voice warm · บทตามช่วงเวลา morning 2 / day 2 / evening 2 / night 2 · about 2 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@den, journey:start@den, journey:home · BEATS 7 (7 อนุมัติ) · WANTS · คัทซีน 1 บรรทัด | แม่แบบ voice: VOICE_NEWS.warm · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 7 กับ กัส, โอลเวน, ฮิลดา, ป้าเมย์, บรัม, ฟินน์ · คนอื่นพูดถึง 7 บรรทัด · PAIR (แม่แบบร่วม) |
+| ฟินน์ (`finn`) | 2 | ผู้มาเยือน | voice cheerful · บทตามช่วงเวลา day 1 / evening 2 / night 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, battle:lose | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 5 กับ เอลลา, เคน, มาร์ธา · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 4 บรรทัด · PAIR (แม่แบบร่วม) |
+| ซิกริด (`sigrid`) | 2 | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 2 / night 1 · about 3 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:lose, camp:ambush · ทางแยก sigrid (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ ยามดอร์ก, มิล · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| เรน (`ren`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 2 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@den, night:terror | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน hunt/scout · รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ นายพรานเบิร์ก · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| โอลเวน (`olwen`) | 2 | ชาวเฟิร์นเวล | voice scholar · บทตามช่วงเวลา day 1 / evening 1 / night 1 · about 4 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:terror, boss:win@mine · ทางแยก texiaLetter (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ มาร์ธา, ครูมิรา, นาเดีย · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 4 บรรทัด · PAIR (แม่แบบร่วม) |
+| นาเดีย (`nadia`) | 2 | ผู้มาเยือน | voice sly · บทตามช่วงเวลา night 2 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found, boss:win | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ เกรเวน, โอลเวน · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
+| มิล (`mil`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | ว่าง | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน scout/hunt · รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ ซิกริด, กัส · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
+| ซิสเตอร์ออร์ลา (`orla`) | 2 | ชาวเฟิร์นเวล | voice gentle · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL party:ko, night:wisp | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ หมอยาซาฟ, คุณยายลิน, เทส · ผลต่อความสัมพันธ์ 2 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| นายพรานเบิร์ก (`berg`) | 2 | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@den, night:terror, battle:win@forest | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน hunt/scout · รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ เรน, ปิแอร์ · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
+| ป้าเมย์ (`may`) | 2 | ชาวเฟิร์นเวล | voice warm · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL journey:start, boss:win · คัทซีน 2 บรรทัด | แม่แบบ voice: VOICE_NEWS.warm · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 5 กับ ลุงทอม, มารีนา, บริน, เวร่า, มาร์ธา · ผลต่อความสัมพันธ์ 2 · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
+| ลุงทอม (`tom`) | 2 | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL camp:ambush, village:fire · คัทซีน 29 บรรทัด | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ ป้าเมย์, เคน, กัส, หมอยาซาฟ · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
+| คุณยายลิน (`lin`) | 2 | ชาวเฟิร์นเวล | voice scholar · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:wisp, boss:win@ruin · WANTS | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ พิม, ปิ๊บ, ซิสเตอร์ออร์ลา, ครูมิรา · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| ครูมิรา (`mira`) | 2 | ชาวเฟิร์นเวล | voice scholar · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@ruin, journey:start@ruin · WANTS | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ โอลเวน, คุณยายลิน · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
+| หมอยาซาฟ (`saf`) | 2 | ชาวเฟิร์นเวล | voice gentle · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL party:ko, village:herbs · คัทซีน 11 บรรทัด | PATIENT (การระบาด 1/2) · WORK_BLOCK · แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ ซิสเตอร์ออร์ลา, ปิแอร์, ลุงทอม · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
+| เคน (`ken`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:wisp · WANTS | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage/hunt · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ ฟินน์, ลุงทอม, ฮิลดา · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
+| เอลลา (`ella`) | 2 | ชาวเฟิร์นเวล | voice gentle · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win · WANTS | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ ฟินน์, เทส · ผลต่อความสัมพันธ์ 2 · PAIR (แม่แบบร่วม) |
+| โจ (`joe`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found · WANTS | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน hunt · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 1 กับ ปิแอร์ · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
+| ปิแอร์ (`shep`) | 2 | ชาวเฟิร์นเวล | voice anxious · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win@grass, night:terror, village:sheep · WANTS | แม่แบบ voice: VOICE_NEWS.anxious · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ นายพรานเบิร์ก, โจ, หมอยาซาฟ, ปิ๊บ · PAIR (แม่แบบร่วม) |
+| พิม (`pim`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win, boss:win | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ คุณยายลิน, ปิ๊บ, เคียร์ · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| ยามดอร์ก (`dork`) | 2 | ชาวเฟิร์นเวล | voice formal · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:terror, village:wolves · คัทซีน 25 บรรทัด | แม่แบบ voice: VOICE_NEWS.formal · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 5 กับ ซิกริด, ผู้ใหญ่บ้านโอเรน, ปิ๊บ, กัส · PAIR (แม่แบบร่วม) |
+| กัส (`gus`) | 1 | ชาวเฟิร์นเวล | voice gruff · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win@mine, journey:start@mine · BEATS 7 (7 อนุมัติ) · WANTS · คัทซีน 11 บรรทัด | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 6 กับ มาร์ธา, มิล, ลุงทอม, บริน, ยามดอร์ก · คนอื่นพูดถึง 5 บรรทัด · PAIR (แม่แบบร่วม) |
+| เวร่า (`vera`) | 2 | ชาวเฟิร์นเวล | voice sly · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found · คัทซีน 4 บรรทัด | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน trade · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ เกรเวน, ป้าเมย์ · PAIR (แม่แบบร่วม) |
+| เกรเวน (`graven`) | 1 | ผู้มาเยือน | voice sly · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, journey:start, village:caravan · BEATS 7 (0 อนุมัติ) · ทางแยก armySupply, caravanEscort, gravenWar, nirtalToll (ผลไม่ถึงบทหมู่บ้าน) · คัทซีน  | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน trade · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ เวร่า, ผู้ใหญ่บ้านโอเรน, นาเดีย · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
+| ผู้ใหญ่บ้านโอเรน (`oren`) | 2 | ชาวเฟิร์นเวล | voice formal · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, night:wisp · WANTS · ทางแยก farmLabor, refugeeShelter, leafBeetle (ผลไม่ถึงบทหมู่บ้าน) · คัทซีน 30 บรรทัด | แม่แบบ voice: VOICE_NEWS.formal · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ เกรเวน, ยามดอร์ก, มารีนา · PAIR (แม่แบบร่วม) |
+| มารีนา (`mother`) | 1 | ชาวเฟิร์นเวล | voice warm · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL journey:start, journey:home, battle:lose, party:ko, boss:win · BEATS 8 (0 อนุมัติ) · WANTS · คัทซีน 35 บรรทัด | แม่แบบ voice: VOICE_NEWS.warm · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ ป้าเมย์, ผู้ใหญ่บ้านโอเรน · ผลต่อความสัมพันธ์ 1 · PAIR (แม่แบบร่วม) |
+| ปิ๊บ (`pip`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win, night:terror · WANTS · คัทซีน 16 บรรทัด | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 4 กับ คุณยายลิน, พิม, ยามดอร์ก, ปิแอร์ · คนอื่นพูดถึง 4 บรรทัด · PAIR (แม่แบบร่วม) |
+| บริน (`bryn`) | 2 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL battle:win | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน trade · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ ฮิลดา, ป้าเมย์, กัส · คนอื่นพูดถึง 2 บรรทัด · PAIR (แม่แบบร่วม) |
+| ฮิลดา (`hilda`) | 2 | ชาวเฟิร์นเวล | voice anxious · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL night:terror, battle:win@grass · WANTS · คัทซีน 34 บรรทัด | แม่แบบ voice: VOICE_NEWS.anxious · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 3 กับ บริน, มาร์ธา, เคน · คนอื่นพูดถึง 3 บรรทัด · PAIR (แม่แบบร่วม) |
+| เทส (`tess`) | 2 | ผู้มาเยือน | voice gentle · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | งาน forage · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 2 กับ เอลลา, ซิสเตอร์ออร์ลา · ผลต่อความสัมพันธ์ 1 · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| เคียร์ (`kier`) | 1 | ชาวเฟิร์นเวล | voice cheerful · บทตามช่วงเวลา morning 1 / day 1 / evening 1 / night 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | BEATS 7 (7 อนุมัติ) · ทางแยก kier (ผลไม่ถึงบทหมู่บ้าน) · คัทซีน 8 บรรทัด | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 1 กับ พิม · คนอื่นพูดถึง 1 บรรทัด · PAIR (แม่แบบร่วม) |
+| บรัม (`bram`) | 2 | ผู้มาเยือน | voice gruff · บทตามช่วงเวลา morning 1 / day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | ทางแยก bram (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.gruff · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | SCENES 1 กับ มาร์ธา · PAIR (แม่แบบร่วม) |
+| ลูน่า (`luna`) | 2 | ผู้มาเยือน | voice scholar · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | ทางแยก luna (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.scholar · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | รับเข้าทีมได้ · ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
+| แอช (`ash`) | 2 | ผู้มาเยือน | voice cheerful · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, battle:win, battle:lose, night:terror, chest:found, journey:start, camp:ambush | แม่แบบ voice: VOICE_NEWS.cheerful · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
+| เพลล์ (`pell`) | 2 | ผู้มาเยือน | voice sly · บทตามช่วงเวลา morning 1 / day 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL chest:found, journey:start, journey:home, shop:sale, village:caravan, battle:lose | แม่แบบ voice: VOICE_NEWS.sly · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
+| ฮิวโก้ (`hugo`) | 2 | ผู้มาเยือน | voice gentle · บทตามช่วงเวลา day 1 / evening 1 · about 1 · story ไม่แสดงในเกม (js/place-services.js:203) | PERSONAL boss:win, night:wisp, party:ko, battle:lose, journey:start, journey:home · ทางแยก pilgrimTwo, godAnswers (ผลไม่ถึงบทหมู่บ้าน) | แม่แบบ voice: VOICE_NEWS.gentle · WAR_TALK · INF_TALK (ใช้ร่วมกัน) | ความจำ MEMORY/BOND (แม่แบบร่วม) | ว่าง (มีแค่ PAIR แม่แบบร่วม) |
+| น้อง/พี่ (sib) (`sib`) | 1 | เพื่อนร่วมทาง (พี่น้อง) | PartyTalk sibSister 10 / sibBrother 10 หัวข้อ | BEATS 6 · คัทซีน 91 | ว่าง (PartyTalk ไม่อ่านสงคราม) | PartyTalk ตามเหตุการณ์เดินทาง | คัทซีนกับตัวเอก |
+| อาจารย์ซีลัส (`lakenhold.silas`) | 2 | คนเมือง lakenhold | voice scholar (LOCAL_L0) | REACT 1 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ท่านหญิงโอเดตต์ (`lakenhold.odette`) | 2 | คนเมือง lakenhold | voice scholar (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 9 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| จ่าฮาโรลด์ (`lakenhold.harold`) | 2 | คนเมือง lakenhold | voice formal (LOCAL_L0) | REACT 5 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ป้ากรีตา (`willowshore.greta`) | 2 | คนเมือง willowshore | voice cheerful (LOCAL_L0) | REACT 5 (ตอนจบ 0) · NEWS 9 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ลุงเฟอร์กัส (`willowshore.fergus`) | 2 | คนเมือง willowshore | voice gruff (LOCAL_L0) | NEWS 9 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| โบดิล (`deepcairn.bodil`) | 2 | คนเมือง deepcairn | voice gruff (LOCAL_L0) | REACT 8 (ตอนจบ 4) | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เทลมา (`deepcairn.telma`) | 2 | คนเมือง deepcairn | voice gentle (LOCAL_L0) | REACT 2 (ตอนจบ 2) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เรนัลด์ (`thornwatch.renald`) | 2 | คนเมือง thornwatch | voice formal (LOCAL_L0) | REACT 5 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ไอวี (`thornwatch.ivy`) | 2 | คนเมือง thornwatch | voice sly (LOCAL_L0) | REACT 2 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ผู้ใหญ่บ้านแอนนา (`brookmere.anna`) | 2 | คนเมือง brookmere | voice warm (LOCAL_L0) | REACT 4 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ลุงโอดริก (`brookmere.odric`) | 2 | คนเมือง brookmere | voice gentle (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ผู้กองโรว์แลนด์ (`northgate.rowland`) | 2 | คนเมือง northgate | voice formal (LOCAL_L0) | REACT 7 (ตอนจบ 4) | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| โทบี (`northgate.toby`) | 2 | คนเมือง northgate | voice cheerful (LOCAL_L0) | REACT 1 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นายวาเลน (`haven.valen`) | 2 | คนเมือง haven | voice sly (LOCAL_L0) | REACT 3 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เจ้าท่ามาร์ลา (`haven.marla`) | 2 | คนเมือง haven | voice formal (LOCAL_L0) | REACT 2 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นายเรือเซลด้า (`nirasa.selda`) | 2 | คนเมือง nirasa | voice gruff (LOCAL_L0) | REACT 1 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ยายฮัลดา (`nirasa.halda`) | 2 | คนเมือง nirasa | voice warm (LOCAL_L0) | NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นายกองเดเมียน (`nolasa.damien`) | 2 | คนเมือง nolasa | voice gruff (LOCAL_L0) | REACT 1 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เด็กหญิงลีส (`nolasa.lis`) | 2 | คนเมือง nolasa | voice cheerful (LOCAL_L0) | NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ผู้แทนเอดริน (`palasa.edrin`) | 2 | คนเมือง palasa | voice formal (LOCAL_L0) | REACT 4 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ป้าเมริล (`palasa.meril`) | 2 | คนเมือง palasa | voice warm (LOCAL_L0) | REACT 1 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นักบวชเบเนดิกต์ (`vinehollow.benedict`) | 2 | คนเมือง vinehollow | voice gentle (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | คนอื่นพูดถึง 1 บรรทัด |
+| ซาบีน (`vinehollow.sabine`) | 2 | คนเมือง vinehollow | voice warm (LOCAL_L0) | REACT 2 (ตอนจบ 0) · NEWS 8 | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นายพลคอร์วิน แธเรล (`corvin`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 13 (ตอนจบ 4) · บทตามช่วงเรื่องใน CAST · ทางแยก callup, corvinInvite, armor, granaryAsk | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| หมอหญิงไอรีน (`irene`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 8 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก firstSick, sickRefugee · คัทซีน 8 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| พี่น้องเฮลกา (`helga`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 12 (ตอนจบ 4) · บทตามช่วงเรื่องใน CAST · ทางแยก convoy, moonRite, prisonerLedger, northPriest, manMadeGod · คัทซีน 17 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| อิงริด (`ingrid`) | 2 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 4 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ลอร์ริก (`lorrik`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 4 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก scent · คัทซีน 2 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| วิก (`vik`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 9 (ตอนจบ 3) · บทตามช่วงเรื่องใน CAST · ทางแยก mayaBroker, gouge · คัทซีน 1 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เซอร์ดาร์เรน (`darren`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 7 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก knightWatch · คัทซีน 17 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เมียร์ริส (`mierris`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 4 (ตอนจบ 0) · บทตามช่วงเรื่องใน CAST · ทางแยก lightPass, dragonWell · คัทซีน 11 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 
 # D · ตารางสถานการณ์
 ## D1 ชาวเฟิร์นเวล/ผู้มาเยือน — เกรดรายคน (จำนวนช่อง)
-| คน | A | B | C | ✗ | เหตุการณ์: A/B/C/✗ | ช่วงเรื่อง | ตอนจบ | สนิท | เวลา | คำขอ |
-|---|---|---|---|---|---|---|---|---|---|---|
-| มาร์ธา (`marta`) | 11 | 94 | 3 | 1 | 6/81/0/1 | BBBBBBB | BBBB | B | CAAA | ACAC |
-| ฟินน์ (`finn`) | 11 | 91 | 2 | 1 | 8/79/0/1 | BBBBBBB | BBBB | B | CAAA | — |
-| ซิกริด (`sigrid`) | 6 | 94 | 4 | 2 | 4/83/0/2 | BBBBBBB | BBBB | C | CACA | — |
-| เรน (`ren`) | 6 | 96 | 3 | 2 | 4/83/0/2 | BBBBBBB | BBBB | B | CAAC | — |
-| โอลเวน (`olwen`) | 7 | 94 | 3 | 2 | 4/83/0/2 | BBBBBBB | BBBB | C | CAAA | — |
-| นาเดีย (`nadia`) | 9 | 89 | 4 | 4 | 8/77/0/4 | BBBBBBB | BBBB | B | CCCA | — |
-| มิล (`mil`) | 2 | 100 | 3 | 2 | 0/87/0/2 | BBBBBBB | BBBB | B | CAAC | — |
-| ซิสเตอร์ออร์ลา (`orla`) | 6 | 96 | 2 | 2 | 3/84/0/2 | BBBBBBB | BBBB | B | AAAC | — |
-| นายพรานเบิร์ก (`berg`) | 8 | 94 | 3 | 3 | 6/81/0/3 | BBBBBBB | BBBB | C | CAAC | — |
-| ป้าเมย์ (`may`) | 15 | 86 | 3 | 2 | 12/75/0/2 | BBBBBBB | BBBB | C | AAAC | — |
-| ลุงทอม (`tom`) | 5 | 95 | 4 | 1 | 3/84/0/1 | BBBBBBB | BBBB | C | CAAC | — |
-| คุณยายลิน (`lin`) | 8 | 95 | 5 | 1 | 4/83/0/1 | BBBBBBB | BBBB | C | CCAC | ABAA |
-| ครูมิรา (`mira`) | 8 | 94 | 6 | 1 | 4/83/0/1 | BBBBBBB | BBBB | C | CCAC | ACAA |
-| หมอยาซาฟ (`saf`) | 7 | 95 | 3 | 1 | 2/85/0/1 | BBBBAAA | BBBB | B | CAAC | — |
-| เคน (`ken`) | 6 | 99 | 4 | 2 | 2/85/0/2 | BBBBBBB | BBBB | B | CCAC | ABAA |
-| เอลลา (`ella`) | 9 | 93 | 6 | 2 | 6/81/0/2 | BBBBBBB | BBBB | C | CCAC | ACAC |
-| โจ (`joe`) | 7 | 98 | 4 | 2 | 2/85/0/2 | BBBBBBB | BBBB | B | CAAC | ACAA |
-| ปิแอร์ (`shep`) | 9 | 95 | 4 | 1 | 5/82/0/1 | BBBBBBB | BBBB | B | CAAC | ABAC |
-| พิม (`pim`) | 12 | 89 | 3 | 1 | 10/77/0/1 | BBBBBBB | BBBB | B | CAAC | — |
-| ยามดอร์ก (`dork`) | 5 | 95 | 4 | 1 | 3/84/0/1 | BBBBBBB | BBBB | C | CAAC | — |
-| กัส (`gus`) | 8 | 95 | 5 | 1 | 4/83/0/1 | BBBBBBB | BBBB | B | CACC | ACAA |
-| เวร่า (`vera`) | 4 | 98 | 3 | 1 | 2/85/0/1 | BBBBBBB | BBBB | C | CAAC | — |
-| เกรเวน (`graven`) | 15 | 87 | 3 | 1 | 13/74/0/1 | BBBBBBB | BBBB | C | CAAC | — |
-| ผู้ใหญ่บ้านโอเรน (`oren`) | 12 | 92 | 4 | 2 | 8/79/0/2 | BBBBBBB | BBBB | C | CACC | ABAA |
-| มารีนา (`mother`) | 22 | 81 | 6 | 1 | 18/70/0/1 | BBBBBBB | BBBB | C | CAAC | ACAC |
-| ปิ๊บ (`pip`) | 9 | 94 | 5 | 2 | 6/81/0/2 | BBBBBBB | BBBB | B | CACC | ABAC |
-| บริน (`bryn`) | 6 | 96 | 3 | 2 | 4/83/0/2 | BBBBBBB | BBBB | C | CAAC | — |
-| ฮิลดา (`hilda`) | 7 | 97 | 5 | 2 | 4/83/0/2 | BBBBBBB | BBBB | B | CCCC | ACAA |
-| เทส (`tess`) | 9 | 94 | 2 | 2 | 6/81/0/2 | BBBBBBB | BBBB | B | AAAC | — |
-| เคียร์ (`kier`) | 4 | 98 | 1 | 2 | 0/86/0/2 | BBBBBBB | BBBB | B | AAAA | — |
-| บรัม (`bram`) | 3 | 99 | 2 | 2 | 0/87/0/2 | BBBBBBB | BBBB | B | AAAC | — |
-| ลูน่า (`luna`) | 2 | 98 | 4 | 2 | 0/87/0/2 | BBBBBBB | BBBB | C | CAAC | — |
-| แอช (`ash`) | 26 | 75 | 3 | 1 | 24/63/0/1 | BBBBBBB | BBBB | B | CAAC | — |
-| เพลล์ (`pell`) | 17 | 85 | 3 | 1 | 15/73/0/1 | BBBBBBB | BBBB | B | AACC | — |
-| ฮิวโก้ (`hugo`) | 22 | 80 | 3 | 0 | 20/68/0/0 | BBBBBBB | BBBB | B | CAAC | — |
+| คน | ระดับ | A | B | C | ✗ | เหตุการณ์: A/B/C/✗ | ช่วงเรื่อง | ตอนจบ | สนิท | เวลา | คำขอ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| มาร์ธา (`marta`) | 1 | 11 | 94 | 3 | 1 | 6/81/0/1 | BBBBBBB | BBBB | B | CAAA | ACAC |
+| ฟินน์ (`finn`) | 2 | 11 | 91 | 2 | 1 | 8/79/0/1 | BBBBBBB | BBBB | B | CAAA | — |
+| ซิกริด (`sigrid`) | 2 | 6 | 94 | 4 | 2 | 4/83/0/2 | BBBBBBB | BBBB | C | CACA | — |
+| เรน (`ren`) | 2 | 6 | 96 | 3 | 2 | 4/83/0/2 | BBBBBBB | BBBB | B | CAAC | — |
+| โอลเวน (`olwen`) | 2 | 7 | 94 | 3 | 2 | 4/83/0/2 | BBBBBBB | BBBB | C | CAAA | — |
+| นาเดีย (`nadia`) | 2 | 9 | 89 | 4 | 4 | 8/77/0/4 | BBBBBBB | BBBB | B | CCCA | — |
+| มิล (`mil`) | 2 | 2 | 100 | 3 | 2 | 0/87/0/2 | BBBBBBB | BBBB | B | CAAC | — |
+| ซิสเตอร์ออร์ลา (`orla`) | 2 | 6 | 96 | 2 | 2 | 3/84/0/2 | BBBBBBB | BBBB | B | AAAC | — |
+| นายพรานเบิร์ก (`berg`) | 2 | 8 | 94 | 3 | 3 | 6/81/0/3 | BBBBBBB | BBBB | C | CAAC | — |
+| ป้าเมย์ (`may`) | 2 | 15 | 86 | 3 | 2 | 12/75/0/2 | BBBBBBB | BBBB | C | AAAC | — |
+| ลุงทอม (`tom`) | 2 | 5 | 95 | 4 | 1 | 3/84/0/1 | BBBBBBB | BBBB | C | CAAC | — |
+| คุณยายลิน (`lin`) | 2 | 8 | 95 | 5 | 1 | 4/83/0/1 | BBBBBBB | BBBB | C | CCAC | ABAA |
+| ครูมิรา (`mira`) | 2 | 8 | 94 | 6 | 1 | 4/83/0/1 | BBBBBBB | BBBB | C | CCAC | ACAA |
+| หมอยาซาฟ (`saf`) | 2 | 7 | 95 | 3 | 1 | 2/85/0/1 | BBBBAAA | BBBB | B | CAAC | — |
+| เคน (`ken`) | 2 | 6 | 99 | 4 | 2 | 2/85/0/2 | BBBBBBB | BBBB | B | CCAC | ABAA |
+| เอลลา (`ella`) | 2 | 9 | 93 | 6 | 2 | 6/81/0/2 | BBBBBBB | BBBB | C | CCAC | ACAC |
+| โจ (`joe`) | 2 | 7 | 98 | 4 | 2 | 2/85/0/2 | BBBBBBB | BBBB | B | CAAC | ACAA |
+| ปิแอร์ (`shep`) | 2 | 9 | 95 | 4 | 1 | 5/82/0/1 | BBBBBBB | BBBB | B | CAAC | ABAC |
+| พิม (`pim`) | 2 | 12 | 89 | 3 | 1 | 10/77/0/1 | BBBBBBB | BBBB | B | CAAC | — |
+| ยามดอร์ก (`dork`) | 2 | 5 | 95 | 4 | 1 | 3/84/0/1 | BBBBBBB | BBBB | C | CAAC | — |
+| กัส (`gus`) | 1 | 8 | 95 | 5 | 1 | 4/83/0/1 | BBBBBBB | BBBB | B | CACC | ACAA |
+| เวร่า (`vera`) | 2 | 4 | 98 | 3 | 1 | 2/85/0/1 | BBBBBBB | BBBB | C | CAAC | — |
+| เกรเวน (`graven`) | 1 | 15 | 87 | 3 | 1 | 13/74/0/1 | BBBBBBB | BBBB | C | CAAC | — |
+| ผู้ใหญ่บ้านโอเรน (`oren`) | 2 | 12 | 92 | 4 | 2 | 8/79/0/2 | BBBBBBB | BBBB | C | CACC | ABAA |
+| มารีนา (`mother`) | 1 | 22 | 81 | 6 | 1 | 18/70/0/1 | BBBBBBB | BBBB | C | CAAC | ACAC |
+| ปิ๊บ (`pip`) | 2 | 9 | 94 | 5 | 2 | 6/81/0/2 | BBBBBBB | BBBB | B | CACC | ABAC |
+| บริน (`bryn`) | 2 | 6 | 96 | 3 | 2 | 4/83/0/2 | BBBBBBB | BBBB | C | CAAC | — |
+| ฮิลดา (`hilda`) | 2 | 7 | 97 | 5 | 2 | 4/83/0/2 | BBBBBBB | BBBB | B | CCCC | ACAA |
+| เทส (`tess`) | 2 | 9 | 94 | 2 | 2 | 6/81/0/2 | BBBBBBB | BBBB | B | AAAC | — |
+| เคียร์ (`kier`) | 1 | 4 | 98 | 1 | 2 | 0/86/0/2 | BBBBBBB | BBBB | B | AAAA | — |
+| บรัม (`bram`) | 2 | 3 | 99 | 2 | 2 | 0/87/0/2 | BBBBBBB | BBBB | B | AAAC | — |
+| ลูน่า (`luna`) | 2 | 2 | 98 | 4 | 2 | 0/87/0/2 | BBBBBBB | BBBB | C | CAAC | — |
+| แอช (`ash`) | 2 | 26 | 75 | 3 | 1 | 24/63/0/1 | BBBBBBB | BBBB | B | CAAC | — |
+| เพลล์ (`pell`) | 2 | 17 | 85 | 3 | 1 | 15/73/0/1 | BBBBBBB | BBBB | B | AACC | — |
+| ฮิวโก้ (`hugo`) | 2 | 22 | 80 | 3 | 0 | 20/68/0/0 | BBBBBBB | BBBB | B | CAAC | — |
 
 ช่วงเรื่อง = free · signs · wake · release · chase · mine · climax (คุยเล่น 6 ครั้ง) · ตอนจบ = third · light · shadow · aldren · เวลา = เช้า · กลางวัน · เย็น · กลางคืน · คำขอ = ขอ · รอ · ทำให้แล้ว · หลังเสร็จ
 
@@ -231,37 +240,37 @@
 ## D5 คนเมือง/ตัวละครเนื้อเรื่อง × ช่วงเรื่อง/ตอนจบ (A = มีบทเฉพาะช่วงนี้ · C = บทเดิม · ✗ = ไม่มีบทที่พูดได้ · ตัวเลข = บทที่พูดได้)
 | คน | intro | free | signs | wake | release | chase | mine | climax | จบ third | จบ light | จบ shadow | จบ aldren |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| อาจารย์ซีลัส (`lakenhold.silas`) | C2 | C2 | C2 | A3 | A3 | A3 | A3 | A3 | A3 | A3 | A3 | A3 |
-| ท่านหญิงโอเดตต์ (`lakenhold.odette`) | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
-| จ่าฮาโรลด์ (`lakenhold.harold`) | C2 | C2 | A3 | A4 | A5 | A6 | A7 | A8 | A3 | A3 | A3 | A3 |
-| ป้ากรีตา (`willowshore.greta`) | C2 | C2 | A3 | A4 | A5 | A6 | A7 | A8 | A3 | A3 | A3 | A3 |
-| ลุงเฟอร์กัส (`willowshore.fergus`) | C2 | C2 | A3 | A4 | A6 | A7 | A8 | A9 | A3 | A3 | A3 | A3 |
-| โบดิล (`deepcairn.bodil`) | C2 | C2 | C2 | C2 | A3 | A3 | A4 | A4 | A3 | A3 | A3 | A3 |
-| เทลมา (`deepcairn.telma`) | C2 | C2 | A3 | A3 | A3 | A3 | A3 | A3 | A3 | C2 | C2 | A3 |
-| เรนัลด์ (`thornwatch.renald`) | C2 | C2 | A3 | A3 | A3 | A3 | A3 | A3 | C2 | C2 | C2 | C2 |
-| ไอวี (`thornwatch.ivy`) | C2 | C2 | C2 | C2 | A3 | A3 | A3 | A3 | C2 | C2 | C2 | C2 |
-| ผู้ใหญ่บ้านแอนนา (`brookmere.anna`) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
-| ลุงโอดริก (`brookmere.odric`) | C2 | C2 | C2 | C2 | A3 | A4 | A5 | A6 | A3 | A3 | A3 | A3 |
-| ผู้กองโรว์แลนด์ (`northgate.rowland`) | C2 | C2 | C2 | C2 | A3 | A3 | A4 | A4 | A3 | A3 | A3 | A3 |
-| โทบี (`northgate.toby`) | C2 | C2 | C2 | C2 | C2 | C2 | A3 | A3 | C2 | C2 | C2 | C2 |
-| นายวาเลน (`haven.valen`) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A4 | A4 | A4 | A4 |
-| เจ้าท่ามาร์ลา (`haven.marla`) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
-| นายเรือเซลด้า (`nirasa.selda`) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
-| ยายฮัลดา (`nirasa.halda`) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
-| นายกองเดเมียน (`nolasa.damien`) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
-| เด็กหญิงลีส (`nolasa.lis`) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
-| ผู้แทนเอดริน (`palasa.edrin`) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A4 | A4 | A4 | A4 |
-| ป้าเมริล (`palasa.meril`) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
-| นักบวชเบเนดิกต์ (`vinehollow.benedict`) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
-| ซาบีน (`vinehollow.sabine`) | C2 | C2 | C2 | C2 | A3 | A4 | A5 | A6 | A3 | A3 | A3 | A3 |
-| นายพลคอร์วิน แธเรล (`corvin`) | — | — | A2 | A2 | A2 | A2 | A2 | A2 | A3 | A3 | A3 | A3 |
-| หมอหญิงไอรีน (`irene`) | — | — | A1 | C1 | A3 | A3 | A3 | A3 | A2 | C1 | C1 | C1 |
-| พี่น้องเฮลกา (`helga`) | — | — | A3 | C3 | A5 | A5 | A5 | A5 | A4 | A4 | A4 | A4 |
-| อิงริด (`ingrid`) | — | — | A3 | C3 | A4 | A4 | A4 | A4 | A3 | A3 | A3 | A3 |
-| ลอร์ริก (`lorrik`) | — | — | — | A1 | A2 | A2 | A2 | A2 | A2 | A2 | A3 | A2 |
-| วิก (`vik`) | — | — | — | A2 | C2 | C2 | C2 | C2 | A3 | A3 | C2 | A3 |
-| เซอร์ดาร์เรน (`darren`) | — | — | — | — | A3 | C3 | A3 | A3 | C3 | C3 | C3 | A4 |
-| เมียร์ริส (`mierris`) | — | — | — | — | A3 | C3 | C3 | C3 | C3 | C3 | C3 | C3 |
+| อาจารย์ซีลัส (`lakenhold.silas` · ระดับ 2) | C2 | C2 | C2 | A3 | A3 | A3 | A3 | A3 | A3 | A3 | A3 | A3 |
+| ท่านหญิงโอเดตต์ (`lakenhold.odette` · ระดับ 2) | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
+| จ่าฮาโรลด์ (`lakenhold.harold` · ระดับ 2) | C2 | C2 | A3 | A4 | A5 | A6 | A7 | A8 | A3 | A3 | A3 | A3 |
+| ป้ากรีตา (`willowshore.greta` · ระดับ 2) | C2 | C2 | A3 | A4 | A5 | A6 | A7 | A8 | A3 | A3 | A3 | A3 |
+| ลุงเฟอร์กัส (`willowshore.fergus` · ระดับ 2) | C2 | C2 | A3 | A4 | A6 | A7 | A8 | A9 | A3 | A3 | A3 | A3 |
+| โบดิล (`deepcairn.bodil` · ระดับ 2) | C2 | C2 | C2 | C2 | A3 | A3 | A4 | A4 | A3 | A3 | A3 | A3 |
+| เทลมา (`deepcairn.telma` · ระดับ 2) | C2 | C2 | A3 | A3 | A3 | A3 | A3 | A3 | A3 | C2 | C2 | A3 |
+| เรนัลด์ (`thornwatch.renald` · ระดับ 2) | C2 | C2 | A3 | A3 | A3 | A3 | A3 | A3 | C2 | C2 | C2 | C2 |
+| ไอวี (`thornwatch.ivy` · ระดับ 2) | C2 | C2 | C2 | C2 | A3 | A3 | A3 | A3 | C2 | C2 | C2 | C2 |
+| ผู้ใหญ่บ้านแอนนา (`brookmere.anna` · ระดับ 2) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
+| ลุงโอดริก (`brookmere.odric` · ระดับ 2) | C2 | C2 | C2 | C2 | A3 | A4 | A5 | A6 | A3 | A3 | A3 | A3 |
+| ผู้กองโรว์แลนด์ (`northgate.rowland` · ระดับ 2) | C2 | C2 | C2 | C2 | A3 | A3 | A4 | A4 | A3 | A3 | A3 | A3 |
+| โทบี (`northgate.toby` · ระดับ 2) | C2 | C2 | C2 | C2 | C2 | C2 | A3 | A3 | C2 | C2 | C2 | C2 |
+| นายวาเลน (`haven.valen` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A4 | A4 | A4 | A4 |
+| เจ้าท่ามาร์ลา (`haven.marla` · ระดับ 2) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
+| นายเรือเซลด้า (`nirasa.selda` · ระดับ 2) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
+| ยายฮัลดา (`nirasa.halda` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
+| นายกองเดเมียน (`nolasa.damien` · ระดับ 2) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
+| เด็กหญิงลีส (`nolasa.lis` · ระดับ 2) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
+| ผู้แทนเอดริน (`palasa.edrin` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A4 | A4 | A4 | A4 |
+| ป้าเมริล (`palasa.meril` · ระดับ 2) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
+| นักบวชเบเนดิกต์ (`vinehollow.benedict` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
+| ซาบีน (`vinehollow.sabine` · ระดับ 2) | C2 | C2 | C2 | C2 | A3 | A4 | A5 | A6 | A3 | A3 | A3 | A3 |
+| นายพลคอร์วิน แธเรล (`corvin` · ระดับ 1) | — | — | A2 | A2 | A2 | A2 | A2 | A2 | A3 | A3 | A3 | A3 |
+| หมอหญิงไอรีน (`irene` · ระดับ 1) | — | — | A1 | C1 | A3 | A3 | A3 | A3 | A2 | C1 | C1 | C1 |
+| พี่น้องเฮลกา (`helga` · ระดับ 1) | — | — | A3 | C3 | A5 | A5 | A5 | A5 | A4 | A4 | A4 | A4 |
+| อิงริด (`ingrid` · ระดับ 2) | — | — | A3 | C3 | A4 | A4 | A4 | A4 | A3 | A3 | A3 | A3 |
+| ลอร์ริก (`lorrik` · ระดับ 1) | — | — | — | A1 | A2 | A2 | A2 | A2 | A2 | A2 | A3 | A2 |
+| วิก (`vik` · ระดับ 1) | — | — | — | A2 | C2 | C2 | C2 | C2 | A3 | A3 | C2 | A3 |
+| เซอร์ดาร์เรน (`darren` · ระดับ 1) | — | — | — | — | A3 | C3 | A3 | A3 | C3 | C3 | C3 | A4 |
+| เมียร์ริส (`mierris` · ระดับ 1) | — | — | — | — | A3 | C3 | C3 | C3 | C3 | C3 | C3 | C3 |
 ⛔N = บทที่ถูกตัวกรองความรู้บล็อก ณ ช่วงนั้น
 
 # E · ทางเลือกและตอนจบ
@@ -610,86 +619,9 @@
 ## F6 beat ทุกอัน — ตั้งเงื่อนไขของมันแล้วคุย เล่นจริงไหม (42 อัน · อนุมัติ 21 · ร่าง 21 · ไม่เล่น 0)
 ✅ ทุกอันเล่นเมื่อถึงเงื่อนไข
 
-# A1 · จังหวะสำคัญของตัวละครระดับ A1 (ต้องได้ A)
+# ระดับ 1 · จังหวะสำคัญ (ต้องได้ A) — A1 (`docs/NPC-DIALOGUE-LAYERS-TH.md` §3) + ตัวละครเนื้อเรื่องที่มีทางแยก/เควสของตัวเอง [ข้อเสนอ]
 
-### มารีนา (`mother`) — A 9/29
-| จังหวะ | เกรด | เหตุผล |
-|---|---|---|
-| beat mother.1 {"aff":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.2 {"count":{"journey:start":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.3 {"count":{"journey:home":3}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.4 {"count":{"battle:lose":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.5 {"aff":5} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.6 {"count":{"boss:win":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.7 {"want":true} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat mother.8 {"war":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| คัทซีน (js/story-data.js) | A | opening, homeWelcome, day2 |
-| journey:home · ได้ยินมา | A | บทของตัวเอง P:journey:home |
-| journey:home · อยู่ด้วย (ในทีม) | A | บทของตัวเอง P:journey:home |
-| battle:lose · ได้ยินมา | A | บทของตัวเอง P:battle:lose |
-| battle:lose · อยู่ด้วย (ในทีม) | A | บทของตัวเอง P:battle:lose |
-| party:ko · ได้ยินมา (sib) | A | บทของตัวเอง P:party:ko |
-| party:ko · ได้ยินมา (kier) | A | บทของตัวเอง P:party:ko |
-| story:mipRan · ได้ยินมา | B | STORY_REACT mipRan |
-| story:mipRan · อยู่ด้วย (ในทีม) | B | STORY_REACT mipRan |
-| story:ending:third · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:third · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| story:ending:light · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:light · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| story:ending:shadow · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:shadow · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| story:ending:aldren · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:aldren · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| คำขอ: ขอ | A | WANT:ask |
-| คำขอ: รอ (คำใบ้) | C | SMALL |
-| คำขอ: ทำให้แล้ว | A | WANT:thanks |
-| คำขอ: หลังเสร็จ | C | OWN:day |
-
-### น้อง/พี่ (sib) (`sib`) — A 8/14
-| จังหวะ | เกรด | เหตุผล |
-|---|---|---|
-| beat sib.1 {"count":{"journey:home":2}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat sib.2 {"hero":{"battle:win":3}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat sib.3 {"hero":{"battle:lose":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat sib.4 {"count":{"boss:win":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat sib.5 {"did":{"party:ko":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| beat sib.6 {"war":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
-| คัทซีน (js/story-data.js) | A | opening, elderMeet, goatsLook, goatsDone, seeds, breadDone, tomHint, crystal, craftDone, hireDone, day3, soldO |
-| PartyTalk พี่ชาย/พี่สาว ครบคู่ | A | 10/10 หัวข้อ |
-| BEATS sib.1 | A | sister brother |
-| BEATS sib.2 | A | sister brother |
-| BEATS sib.3 | A | sister brother |
-| BEATS sib.4 | A | sister brother |
-| BEATS sib.5 | A | sister brother |
-| BEATS sib.6 | A | sister brother |
-
-### เคียร์ (`kier`) — A 8/22
-| จังหวะ | เกรด | เหตุผล |
-|---|---|---|
-| beat kier.1 {"aff":2} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| beat kier.2 {"did":{"recruit:join":1}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| beat kier.3 {"hero":{"battle:win":3}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| beat kier.4 {"did":{"party:ko":1}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| beat kier.5 {"hero":{"battle:lose":1}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| beat kier.6 {"aff":6} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| beat kier.7 {"war":2} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
-| คัทซีน (js/story-data.js) | A | kierAdmitted |
-| story:mipRan · ได้ยินมา | B | STORY_REACT mipRan |
-| story:mipRan · อยู่ด้วย (ในทีม) | B | STORY_REACT mipRan |
-| story:ending:third · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:third · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| story:ending:light · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:light · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| story:ending:shadow · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:shadow · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| story:ending:aldren · ได้ยินมา | B | STORY_REACT ending |
-| story:ending:aldren · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
-| ทางแยก kier → "ถ้าเจ้าอยากไป ข้าสนับสนุน" | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
-| ทางแยก kier → "เจ้าเป็นเพื่อนข้า ไม่ใช่อัศวินของใคร" | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
-| ทางแยก kier → "ไปดูเหมืองก่อน แล้วค่อยตัดสิน" · ชนะ | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
-| ทางแยก kier → "ไปดูเหมืองก่อน แล้วค่อยตัดสิน" · แพ้ | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
-
-### มาร์ธา (`marta`) — A 15/27
+### มาร์ธา (`marta` · A1) — A 15/27
 | จังหวะ | เกรด | เหตุผล |
 |---|---|---|
 | beat marta.1 {"aff":2} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
@@ -720,7 +652,7 @@
 | คำขอ: ทำให้แล้ว | A | WANT:thanks |
 | คำขอ: หลังเสร็จ | C | OWN:day |
 
-### กัส (`gus`) — A 15/26
+### กัส (`gus` · A1) — A 15/26
 | จังหวะ | เกรด | เหตุผล |
 |---|---|---|
 | beat gus.1 {"aff":2} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
@@ -750,7 +682,7 @@
 | คำขอ: ทำให้แล้ว | A | WANT:thanks |
 | คำขอ: หลังเสร็จ | A | WANT:after |
 
-### เกรเวน (`graven`) — A 2/38
+### เกรเวน (`graven` · A1) — A 2/38
 | จังหวะ | เกรด | เหตุผล |
 |---|---|---|
 | beat graven.1 {"aff":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
@@ -792,7 +724,84 @@
 | ทางแยก nirtalToll → ส่งเรื่องถึงราชสำนักทาลชอร์ให้เจรจา | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.crown (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
 | ทางแยก nirtalToll → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
 
-### นายพลคอร์วิน แธเรล (`corvin`) — A 21/29
+### มารีนา (`mother` · A1) — A 9/29
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| beat mother.1 {"aff":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.2 {"count":{"journey:start":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.3 {"count":{"journey:home":3}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.4 {"count":{"battle:lose":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.5 {"aff":5} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.6 {"count":{"boss:win":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.7 {"want":true} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat mother.8 {"war":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| คัทซีน (js/story-data.js) | A | opening, homeWelcome, day2 |
+| journey:home · ได้ยินมา | A | บทของตัวเอง P:journey:home |
+| journey:home · อยู่ด้วย (ในทีม) | A | บทของตัวเอง P:journey:home |
+| battle:lose · ได้ยินมา | A | บทของตัวเอง P:battle:lose |
+| battle:lose · อยู่ด้วย (ในทีม) | A | บทของตัวเอง P:battle:lose |
+| party:ko · ได้ยินมา (sib) | A | บทของตัวเอง P:party:ko |
+| party:ko · ได้ยินมา (kier) | A | บทของตัวเอง P:party:ko |
+| story:mipRan · ได้ยินมา | B | STORY_REACT mipRan |
+| story:mipRan · อยู่ด้วย (ในทีม) | B | STORY_REACT mipRan |
+| story:ending:third · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:third · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| story:ending:light · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:light · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| story:ending:shadow · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:shadow · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| story:ending:aldren · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:aldren · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| คำขอ: ขอ | A | WANT:ask |
+| คำขอ: รอ (คำใบ้) | C | SMALL |
+| คำขอ: ทำให้แล้ว | A | WANT:thanks |
+| คำขอ: หลังเสร็จ | C | OWN:day |
+
+### เคียร์ (`kier` · A1) — A 8/22
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| beat kier.1 {"aff":2} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| beat kier.2 {"did":{"recruit:join":1}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| beat kier.3 {"hero":{"battle:win":3}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| beat kier.4 {"did":{"party:ko":1}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| beat kier.5 {"hero":{"battle:lose":1}} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| beat kier.6 {"aff":6} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| beat kier.7 {"war":2} | A | อนุมัติแล้ว · ทดสอบ: เล่น |
+| คัทซีน (js/story-data.js) | A | kierAdmitted |
+| story:mipRan · ได้ยินมา | B | STORY_REACT mipRan |
+| story:mipRan · อยู่ด้วย (ในทีม) | B | STORY_REACT mipRan |
+| story:ending:third · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:third · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| story:ending:light · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:light · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| story:ending:shadow · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:shadow · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| story:ending:aldren · ได้ยินมา | B | STORY_REACT ending |
+| story:ending:aldren · อยู่ด้วย (ในทีม) | B | STORY_REACT ending |
+| ทางแยก kier → "ถ้าเจ้าอยากไป ข้าสนับสนุน" | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
+| ทางแยก kier → "เจ้าเป็นเพื่อนข้า ไม่ใช่อัศวินของใคร" | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
+| ทางแยก kier → "ไปดูเหมืองก่อน แล้วค่อยตัดสิน" · ชนะ | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
+| ทางแยก kier → "ไปดูเหมืองก่อน แล้วค่อยตัดสิน" · แพ้ | B | ชาวเฟิร์นเวล: ได้ยินแค่ STORY_REACT.cross.none (เหมือนทุกคน) — VillageMind ไม่อ่านธง cr_ |
+
+### น้อง/พี่ (sib) (`sib` · A1) — A 8/14
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| beat sib.1 {"count":{"journey:home":2}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat sib.2 {"hero":{"battle:win":3}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat sib.3 {"hero":{"battle:lose":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat sib.4 {"count":{"boss:win":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat sib.5 {"did":{"party:ko":1}} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| beat sib.6 {"war":2} | ร่าง | ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ · ทดสอบ: เล่น |
+| คัทซีน (js/story-data.js) | A | opening, elderMeet, goatsLook, goatsDone, seeds, breadDone, tomHint, crystal, craftDone, hireDone, day3, soldO |
+| PartyTalk พี่ชาย/พี่สาว ครบคู่ | A | 10/10 หัวข้อ |
+| BEATS sib.1 | A | sister brother |
+| BEATS sib.2 | A | sister brother |
+| BEATS sib.3 | A | sister brother |
+| BEATS sib.4 | A | sister brother |
+| BEATS sib.5 | A | sister brother |
+| BEATS sib.6 | A | sister brother |
+
+### นายพลคอร์วิน แธเรล (`corvin` · A1) — A 21/29
 | จังหวะ | เกรด | เหตุผล |
 |---|---|---|
 | ช่วง signs | A | 2 บทเฉพาะช่วงนี้ |
@@ -825,7 +834,63 @@
 | ทางแยก granaryAsk → ขอแบ่งครึ่งตามข้อเสนอของโอเรน | C | ไม่มีบทตามผลนี้ |
 | ทางแยก granaryAsk → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
 
-### หมอหญิงไอรีน (`irene`) — A 12/20
+### พี่น้องเฮลกา (`helga` · ตัวละครเนื้อเรื่องที่มี ทางแยก convoy · ทางแยก moonRite · ทางแยก prisonerLedger · ทางแยก northPriest · ทางแยก manMadeGod · เควส faith) — A 18/35
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| ช่วง signs | A | 3 บทเฉพาะช่วงนี้ |
+| ช่วง wake | C | บทเดิม |
+| ช่วง release | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง chase | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง mine | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง climax | A | 2 บทเฉพาะช่วงนี้ |
+| ตอนจบ third | A | 2 บทเฉพาะช่วงนี้ |
+| ตอนจบ light | A | 2 บทเฉพาะช่วงนี้ |
+| ตอนจบ shadow | A | มีบทหลังจบ |
+| ตอนจบ aldren | A | 2 บทเฉพาะช่วงนี้ |
+| ทางแยก convoy → ปล่อยผ่านเงียบ ๆ | A | มีบทตามผล 1 |
+| ทางแยก convoy → ตามขบวนไปดูเหมือง · ทอยผ่าน | A | มีบทตามผล 1 |
+| ทางแยก convoy → ตามขบวนไปดูเหมือง · ทอยพลาด | A | มีบทตามผล 1 |
+| ทางแยก convoy → แจ้งทหารว่ามีคนไม่เต็มใจ | A | มีบทตามผล 1 |
+| ทางแยก convoy → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+| ทางแยก moonRite → ไปร่วมพิธี | A | มีบทตามผล 1 |
+| ทางแยก moonRite → อยู่เฝ้า Mip · ชนะ | A | มีบทตามผล 1 |
+| ทางแยก moonRite → อยู่เฝ้า Mip · แพ้ | A | มีบทตามผล 1 |
+| ทางแยก moonRite → ตามเสียงที่ก้องในหัว | A | มีบทตามผล 1 |
+| ทางแยก moonRite → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+| ทางแยก prisonerLedger → คัดเลขรายการและวันที่ไว้ | C | ไม่มีบทตามผลนี้ |
+| ทางแยก prisonerLedger → ถามเฮลกาว่าเธอรู้จักใครในนั้น | A | มีบทตามผล 1 |
+| ทางแยก prisonerLedger → ปิดสมุดและเดินผ่านไป | C | ไม่มีบทตามผลนี้ |
+| ทางแยก prisonerLedger → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+| ทางแยก northPriest → ขอให้เขาท่องบทสวดทั้งหมดให้ฟัง · ทอยผ่าน | C | ไม่มีบทตามผลนี้ |
+| ทางแยก northPriest → ขอให้เขาท่องบทสวดทั้งหมดให้ฟัง · ทอยพลาด | C | ไม่มีบทตามผลนี้ |
+| ทางแยก northPriest → ขอให้ผู้คุมผ่อนโซ่และให้น้ำ | C | ไม่มีบทตามผลนี้ |
+| ทางแยก northPriest → ปล่อยเป็นเรื่องของทหาร | C | ไม่มีบทตามผลนี้ |
+| ทางแยก northPriest → รับฟังคำสารภาพแบบนักบวช | C | ไม่มีบทตามผลนี้ |
+| ทางแยก northPriest → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+| ทางแยก manMadeGod → ปล่อยให้ความศรัทธาเติบโต | C | ไม่มีบทตามผลนี้ |
+| ทางแยก manMadeGod → ชวนทุกคนหยุดภาวนาพร้อมกันแล้วนิ่งสงบ · ทอยผ่าน | C | ไม่มีบทตามผลนี้ |
+| ทางแยก manMadeGod → ชวนทุกคนหยุดภาวนาพร้อมกันแล้วนิ่งสงบ · ทอยพลาด | C | ไม่มีบทตามผลนี้ |
+| ทางแยก manMadeGod → ชี้นำความศรัทธาไปช่วยคนเจ็บในค่าย | C | ไม่มีบทตามผลนี้ |
+| ทางแยก manMadeGod → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+
+### เซอร์ดาร์เรน (`darren` · ตัวละครเนื้อเรื่องที่มี ทางแยก knightWatch · เควส pit) — A 6/13
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| ช่วง release | A | 3 บทเฉพาะช่วงนี้ |
+| ช่วง chase | C | บทเดิม |
+| ช่วง mine | A | 1 บทเฉพาะช่วงนี้ |
+| ช่วง climax | A | 1 บทเฉพาะช่วงนี้ |
+| ตอนจบ third | C | บทเดิม |
+| ตอนจบ light | C | บทเดิม |
+| ตอนจบ shadow | C | บทเดิม |
+| ตอนจบ aldren | A | 1 บทเฉพาะช่วงนี้ |
+| ทางแยก knightWatch → พยุงไปเรือนพยาบาลที่วิลโลว์ชอร์ (−15 💰) | A | มีบทตามผล 1 |
+| ทางแยก knightWatch → ให้ดาร์เรนรายงานผู้บังคับบัญชา | A | มีบทตามผล 1 |
+| ทางแยก knightWatch → ไม่ยุ่ง — แค่ช่วยเรียกคนมาแบก | C | ไม่มีบทตามผลนี้ |
+| ทางแยก knightWatch → คุยกับอัศวินแบบคนอาชีพเดียวกัน | C | ไม่มีบทตามผลนี้ |
+| ทางแยก knightWatch → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+
+### หมอหญิงไอรีน (`irene` · A1) — A 12/20
 | จังหวะ | เกรด | เหตุผล |
 |---|---|---|
 | ช่วง signs | A | 1 บทเฉพาะช่วงนี้ |
@@ -848,6 +913,68 @@
 | ทางแยก sickRefugee → ให้ค่ายกันห้องแยก | A | มีบทตามผล 1 |
 | ทางแยก sickRefugee → เดินผ่านไป | A | มีบทตามผล 1 |
 | ทางแยก sickRefugee → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+
+### วิก (`vik` · ตัวละครเนื้อเรื่องที่มี ทางแยก mayaBroker · ทางแยก gouge) — A 12/18
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| ช่วง wake | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง release | C | บทเดิม |
+| ช่วง chase | C | บทเดิม |
+| ช่วง mine | C | บทเดิม |
+| ช่วง climax | C | บทเดิม |
+| ตอนจบ third | A | 1 บทเฉพาะช่วงนี้ |
+| ตอนจบ light | A | 1 บทเฉพาะช่วงนี้ |
+| ตอนจบ shadow | C | บทเดิม |
+| ตอนจบ aldren | A | 1 บทเฉพาะช่วงนี้ |
+| ทางแยก mayaBroker → ขายให้ตลาด | A | มีบทตามผล 1 |
+| ทางแยก mayaBroker → เก็บไว้ให้ Mip | A | มีบทตามผล 1 |
+| ทางแยก mayaBroker → ขายให้ผู้ซื้อลึกลับ · ชนะ | A | มีบทตามผล 1 |
+| ทางแยก mayaBroker → ขายให้ผู้ซื้อลึกลับ · แพ้ | A | มีบทตามผล 1 |
+| ทางแยก gouge → ร่วมขึ้นราคา (+30 💰) | A | มีบทตามผล 1 |
+| ทางแยก gouge → ขายราคาเดิม | A | มีบทตามผล 1 |
+| ทางแยก gouge → เปิดโปงในที่ประชุมตลาด · ชนะ | A | มีบทตามผล 1 |
+| ทางแยก gouge → เปิดโปงในที่ประชุมตลาด · แพ้ | A | มีบทตามผล 1 |
+| ทางแยก gouge → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+
+### เมียร์ริส (`mierris` · ตัวละครเนื้อเรื่องที่มี ทางแยก lightPass · ทางแยก dragonWell) — A 5/17
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| ช่วง release | A | 3 บทเฉพาะช่วงนี้ |
+| ช่วง chase | C | บทเดิม |
+| ช่วง mine | C | บทเดิม |
+| ช่วง climax | C | บทเดิม |
+| ตอนจบ third | C | บทเดิม |
+| ตอนจบ light | C | บทเดิม |
+| ตอนจบ shadow | C | บทเดิม |
+| ตอนจบ aldren | C | บทเดิม |
+| ทางแยก lightPass → รับรองพวกเขาต่อเรนัลด์ · ชนะ | A | มีบทตามผล 1 |
+| ทางแยก lightPass → รับรองพวกเขาต่อเรนัลด์ · แพ้ | A | มีบทตามผล 1 |
+| ทางแยก lightPass → บอกให้เรนัลด์ปฏิเสธ | A | มีบทตามผล 1 |
+| ทางแยก lightPass → ชวนไปดูร่องรอยสำนักชายป่าก่อน | A | มีบทตามผล 1 |
+| ทางแยก lightPass → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+| ทางแยก dragonWell → ขอให้เล่าวิธีรับมือของคนสมัยก่อน | C | ไม่มีบทตามผลนี้ |
+| ทางแยก dragonWell → ขอให้เธอไปปากปล่องกับคุณ | C | ไม่มีบทตามผลนี้ |
+| ทางแยก dragonWell → บอกว่าจะไปดูเองก่อน | C | ไม่มีบทตามผลนี้ |
+| ทางแยก dragonWell → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
+
+### ลอร์ริก (`lorrik` · ตัวละครเนื้อเรื่องที่มี ทางแยก scent) — A 13/15
+| จังหวะ | เกรด | เหตุผล |
+|---|---|---|
+| ช่วง wake | A | 1 บทเฉพาะช่วงนี้ |
+| ช่วง release | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง chase | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง mine | A | 2 บทเฉพาะช่วงนี้ |
+| ช่วง climax | A | 2 บทเฉพาะช่วงนี้ |
+| ตอนจบ third | A | 2 บทเฉพาะช่วงนี้ |
+| ตอนจบ light | A | 2 บทเฉพาะช่วงนี้ |
+| ตอนจบ shadow | A | 3 บทเฉพาะช่วงนี้ |
+| ตอนจบ aldren | A | 2 บทเฉพาะช่วงนี้ |
+| ทางแยก scent → แลกข้อมูลกับ ❖ หนึ่งชิ้น | A | มีบทตามผล 1 |
+| ทางแยก scent → บอกว่าไม่ขาย | A | มีบทตามผล 1 |
+| ทางแยก scent → ตอบว่าไม่รู้เรื่อง · ทอยผ่าน | A | มีบทตามผล 1 |
+| ทางแยก scent → ตอบว่าไม่รู้เรื่อง · ทอยพลาด | A | มีบทตามผล 1 |
+| ทางแยก scent → อ่านรอยเท้าที่ตามเขามาเอง | C | ไม่มีบทตามผลนี้ |
+| ทางแยก scent → ไม่ได้ตัดสินใจ (หน้าต่างปิด) | C | ไม่มีบทตามผลนี้ |
 
 ## ⏸ ยังไม่ได้ตรวจ / ข้อจำกัดของเครื่องมือ
 - เกรดอัตโนมัติดูแค่ "แหล่งของประโยค" (บทของตัวเอง/แม่แบบ/คุยเล่น) ไม่ได้อ่านเนื้อความว่าตรงบริบทจริงไหม → ช่อง ✗ และ A1 ที่ไม่ได้ A ต้องอ่านยืนยันด้วยตา

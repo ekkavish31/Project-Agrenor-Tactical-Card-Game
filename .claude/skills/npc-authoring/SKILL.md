@@ -1,6 +1,6 @@
 ---
 name: npc-authoring
-description: Required checklist for Project A (Agrenor) whenever you CREATE a new NPC / character (Fernvale villager, visitor, companion, town person, story-cast character, scene-only speaker) or EDIT an existing one (name, voice, backstory, lines, schedule, story role, removal, merge). Covers where the data lives, canon/proposal rules, and the readiness gates every character must pass — DIALOGUE: identity & own voice, unique lines, the 5 dialogue layers (L0–L4), a context-correct answer in every situation, reactions to player choices / endings / brother-sister lead, storyline knowledge gate and continuity; BEHAVIOUR: daily routine, travel/presence, personality in actions, relations and actions with other NPCs, relation with the player, memory, work, wants, reaction to the world, companion kit, state continuity; EVERY SYSTEM: world sprite, portraits, on-screen name, voice audio, quests/story presence (softlock), battle/cards, shops, faction, village systems, save/id migration, registries, tests, performance, canon status & secrecy boundary — plus the audit commands to prove it. Use for "สร้าง NPC", "เพิ่มตัวละคร", "แก้ NPC", "แก้บทพูด", "แก้ตาราง/กิจวัตร NPC", "เพิ่มคนในเมือง", "ตัวละครใหม่", "เพื่อนร่วมทางใหม่".
+description: Required checklist for Project A (Agrenor) whenever you CREATE a new NPC / character (Fernvale villager, visitor, companion, town person, story-cast character, scene-only speaker) or EDIT an existing one (name, voice, backstory, lines, schedule, story role, removal, merge). Covers where the data lives, canon/proposal rules, character tiers (1 main / 2 named / 3 unnamed extras — which gates each tier must pass, and promotion), and the readiness gates every character must pass — DIALOGUE: identity & own voice, unique lines, the 5 dialogue layers (L0–L4), a context-correct answer in every situation, reactions to player choices / endings / brother-sister lead, storyline knowledge gate and continuity; BEHAVIOUR: daily routine, travel/presence, personality in actions, relations and actions with other NPCs, relation with the player, memory, work, wants, reaction to the world, companion kit, state continuity; EVERY SYSTEM: world sprite, portraits, on-screen name, voice audio, quests/story presence (softlock), battle/cards, shops, faction, village systems, save/id migration, registries, tests, performance, canon status & secrecy boundary — plus the audit commands to prove it. Use for "สร้าง NPC", "เพิ่มตัวละคร", "แก้ NPC", "แก้บทพูด", "แก้ตาราง/กิจวัตร NPC", "เพิ่มคนในเมือง", "ตัวละครใหม่", "เพื่อนร่วมทางใหม่".
 ---
 
 # สร้าง / แก้ NPC และตัวละคร — ต้องพร้อมทุกหัวข้อ (ผู้สร้างสั่ง 4 ธ.ค. 2026)
@@ -30,7 +30,7 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 1. **ตัวตน (L0):** ชื่อสะกดเดียวกันทุกไฟล์ · บทบาท · voice · **สรรพนามบุรุษที่หนึ่งแบบเดียว** (ถ้าไม่ใช่ "ข้า" ต้องระบุว่าแม่แบบร่วมจะพูด "ข้า" ทับ — ยังเป็นเรื่องรอผู้สร้างตัดสิน) · บทประจำตัวทุกช่วงเวลาที่เขาอยู่ (`sched`) + `about` · **เรื่องหลังต้องเล่าผ่านบทพูด** (ข้อความ `story` ไม่แสดงในเกม — `js/place-services.js:203` แสดง `about` แทน)
 2. **Unique:** ไม่ซ้ำ/เกือบซ้ำกับใคร (รวมบทในคัทซีนของตัวเอง) · ไม่ใช่บทที่ใครพูดก็ได้ · ไม่หมดเร็ว (คนเมือง: อย่างน้อยหลายประโยคต่อช่วงเรื่องที่เขาอยู่ — ตัวเลขเป้ารอ `docs/NPC-DIALOGUE-LAYERS-TH.md` §7.4)
 3. **ครบ 5 ชั้น:** L0 ตัวตน · L1 เส้นเรื่องที่ผูกกับเขา (PERSONAL/BEATS/บทตามช่วงเรื่อง) · L2 เมืองของเขาเปลี่ยนตามเรื่อง (สงคราม · การระบาดที่เมืองเขา) · L3 สิ่งที่เขาทำ (งาน · คำขอ · เหตุการณ์ที่เกิดกับเขา) · L4 ความสัมพันธ์ (ฉากกับคนอื่น · พูดถึงกันสองทาง) — ชั้นที่ไม่มีข้อมูลเขียนว่า "ว่าง" ไม่เดา
-4. **ทุกสถานการณ์ได้คำตอบที่ถูกบริบท** (หลัก §1 ข้อ 2: ไม่ต้องเขียนครบทุกกรณี แต่ห้าม ✗): ช่วงเรื่องที่เขาอยู่ · สงคราม 1–4/หลังจบ · การระบาด · เหตุการณ์ที่เขาเห็น/ได้ยิน · ความสนิท · เวลา/สถานที่ · บาดเจ็บ/ไปทำงาน/คำขอ/beat → เกรด **A** บทเขียนมือตรงสถานการณ์ · **B** แม่แบบเติมข้อมูล · **C** คุยเล่นสำรอง · **✗** เงียบ/ผิดบริบท/พูดล่วงหน้า/ขัดสถานะ · ตัวละครระดับ A1 ต้องได้ A ในจังหวะสำคัญของตัวเอง
+4. **ทุกสถานการณ์ได้คำตอบที่ถูกบริบท** (หลัก §1 ข้อ 2: ไม่ต้องเขียนครบทุกกรณี แต่ห้าม ✗): ช่วงเรื่องที่เขาอยู่ · สงคราม 1–4/หลังจบ · การระบาด · เหตุการณ์ที่เขาเห็น/ได้ยิน · ความสนิท · เวลา/สถานที่ · บาดเจ็บ/ไปทำงาน/คำขอ/beat → เกรด **A** บทเขียนมือตรงสถานการณ์ · **B** แม่แบบเติมข้อมูล · **C** คุยเล่นสำรอง · **✗** เงียบ/ผิดบริบท/พูดล่วงหน้า/ขัดสถานะ · ตัวละครระดับ 1 (§2ง: A1 + ตัวละครเนื้อเรื่องที่มีทางแยก/เควสของตัวเอง) ต้องได้ A ในจังหวะสำคัญของตัวเอง
 5. **ทางเลือกและตอนจบ:** ถ้าตัวละครผูกกับทางแยก/เควส/ตอนจบ — มีปฏิกิริยาต่อทุกผลที่เขาควรรู้ (`REACT` ใน `js/story-cast.js` ตามธง `cr_<id>` · ตอนจบ 4 แบบ) · ห้ามพูดถึงสิ่งที่ผู้เล่นไม่ได้ทำ · บทที่ขึ้นกับพี่ชาย/พี่สาว (`lead`) ต้องมีทั้งสองฝั่ง
 6. **เส้นเรื่อง:** ไม่พูดล่วงหน้า (ผ่าน `VillageLines.GATES` / `gateOk`) · บทที่เขียนให้ช่วงเรื่องไหนต้องพูดได้จริงในช่วงนั้น (ไม่ถูกตัวกรองบล็อกจนเงียบ) · สิ่งที่เกิดแล้วไม่ถูกพูดเหมือนยังไม่เกิด
 7. **ภาพ/ตาราง/เซฟ:** sprite/portrait หรือรายการเจนภาพใน USER-TODO · `sched`/`home` ไม่ชนคนอื่น · id คงที่ (เปลี่ยน = migration + ตรวจทุกที่อ้าง)
@@ -70,14 +70,49 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 | T4 | ประสิทธิภาพ | ตัวที่มีภาพ | ขนาด/ความละเอียดภาพ · ไม่เพิ่มของวาดด้วย 2D | `tools/audit-resolution.cjs` · กฎ WebGL ใน `AGENTS.md` |
 | C1 | canon และความลับ | ทุกคน | สถานะ canon ของตัวละคร (ยืนยัน / ข้อเสนอ / รอแคนอน) · อยู่ในรายชื่อ A1 ไหม · **ขอบเขตความลับ** = สิ่งที่ตัวนี้ห้ามพูดก่อนจุดเปิดเผย จดในการ์ดตัวละคร | `docs/lore/CURRENT-ERA-CANON.md` · `docs/lore/GAME-LORE-REVISION-BRIEF.md` · `docs/NPC-DIALOGUE-LAYERS-TH.md` §3 · `VillageLines.GATES` |
 
+## 2ง. ระดับตัวละคร — ประตูไหนบังคับกับใคร (ผู้สร้างสั่ง "แบ่งระดับตัวละคร" 4 ธ.ค. 2026 · **ตารางและตัวเลขเป็น [ข้อเสนอ] รอยืนยันใน `docs/USER-TODO.md` ⑧**)
+ใช้คำว่า **ระดับ 1/2/3** (ไม่ใช่ A/B/C) เพื่อไม่ชนกับเกรดคำตอบ A/B/C/✗ ในประตูข้อ 4 และกับ T1–T4 ใน §2ค · คำนวณจากข้อมูลจริงที่ `tools/lib/npc-tier.cjs` (เครื่องมือ audit ทุกตัวใช้ตัวเดียวกัน)
+| ระดับ | ใคร (นับจากข้อมูลจริง) | ความสัมพันธ์กับ `docs/NPC-DIALOGUE-LAYERS-TH.md` §3 |
+|---|---|---|
+| **ระดับ 1 ตัวหลัก** | กลุ่ม A1 (แม่ `mother` · พี่น้อง `sib` · `kier` · `marta` · `gus` · `graven` · `corvin` · `irene`) + ตัวละครเนื้อเรื่อง (`js/story-cast.js` `CAST`) ที่มีทางแยก (`js/crossroads.js` `who`) หรือขั้นเควสหลัก (`js/main-quests.js` `who`) ของตัวเอง — ตอนนี้ `helga` · `darren` · `vik` · `mierris` · `lorrik` | A1 ทั้งหมด + แถว "เฮลกา · ดาร์เรน · วิก · เมียร์ริส · ลอร์ริก" ของ A2 (A2 ยังเป็นข้อเสนอ → ยืนยันใน ⑧) |
+| **ระดับ 2 คนมีชื่อ** | ทุกคนที่มีชื่อและ id บุคคล: `VillageLife.P` · `Settlements.LOCALS` + `LOCAL_ID` (`js/settlements.js`) · `CAST` ที่ไม่มีทางแยก/เควสของตัวเอง (เช่น `ingrid`) · ผู้พูดในฉากที่มีชื่อ (`clerk` ฟรีดา · `mip`) · เจ้าหน้าที่สมาคมที่มีชื่อใน `VENDOR_KINDS` g1–g4 (มีชื่อแต่เก็บเป็นชนิดคนขาย ไม่มีบท/ความจำ — ⚑ ให้ผู้สร้างตัดสิน) | ระดับ B (ประกอบจากแม่แบบ) + A2 ที่เหลือ |
+| **ระดับ 3 ตัวประกอบ** | ไม่มีชื่อ/ไม่มี id บุคคล: ผู้พูด `cast:` ในทางแยกที่ไม่ได้ชี้คนมีชื่อ (เช่น 'เชลยศึกคนหนึ่ง' · 'พ่อค้าคนหนึ่ง' · 'ทหารฝ่ายเสบียง') · คนขายไม่มีชื่อ `VENDOR_KINDS` m1–m3 · f1–f3 (`js/vendor-kinds.js`) · ฝูงชน | ไม่อยู่ใน §3 |
+
+**ประตู × ระดับ** (✅ บังคับ · ◐ บางส่วน · แนะนำ = ไม่ใช่ประตู · — ไม่ใช้)
+| ประตู | ระดับ 1 | ระดับ 2 | ระดับ 3 |
+|---|---|---|---|
+| 1 ตัวตน/สรรพนามแบบเดียว | ✅ | ✅ | — |
+| 2 ไม่ซ้ำ | ✅ | ✅ | ◐ ไม่ซ้ำกับคนมีชื่อ (ซ้ำกันเองระหว่างตัวประกอบได้) |
+| 3 ห้าชั้น L0–L4 | ✅ ครบ L0–L4 | ◐ L0–L2 (L3–L4 แนะนำ) | — |
+| 4 ทุกสถานการณ์ไม่ได้ ✗ | ✅ + **จังหวะสำคัญของตัวเองต้องได้ A** | ✅ ห้าม ✗ (C ได้) | — |
+| 5 ทางเลือก/ตอนจบ/พี่ชาย-พี่สาว | ✅ | ◐ หลังจบไม่ขัด (ไม่พูดเหมือนเรื่องยังไม่จบ) | — |
+| 6 ไม่พูดล่วงหน้า | ✅ | ✅ | ✅ |
+| 7 ภาพ/ตาราง/เซฟ | ✅ | ◐ ตาม V1–V3 · T1–T2 ด้านล่าง | ◐ ภาพไม่ตกเป็นตัวโค้ด |
+| B1–B11 พฤติกรรม | ✅ ทุกข้อที่ใช้กับตัวนี้ | แนะนำ (B1 กิจวัตร · B2 การมีอยู่ ควรมี) | — |
+| V1 ตัวในโลก · V2 หน้า · V3 ชื่อบนจอ | ✅ | ✅ | ◐ V1 ไม่ตกเป็นตัวโค้ด · V3 ไม่มี id ดิบ/คำอังกฤษ |
+| V4 เสียง | ✅ (ตอนนี้ "ว่าง") | — | — |
+| G1 เควส/ทางตัน | ✅ | ✅ | — |
+| G2–G5 | ✅ ที่ใช้กับตัวนี้ | แนะนำ | — |
+| T1 เซฟ/id · T2 ทะเบียน | ✅ | ✅ | — |
+| T3 ทดสอบ · T4 ประสิทธิภาพ | ✅ | แนะนำ | — |
+| C1 canon/ความลับ | ✅ | ◐ ขอบเขตความลับ (ถ้ามี) | ◐ ไม่เปิดเผยปริศนา |
+
+**ตัวเลขเป้าต่อระดับ [ข้อเสนอ · ผูกกับ §7.4 ที่ยังรอผู้สร้าง]** — จนกว่ายืนยัน เครื่องมือรายงานตัวเลขดิบแยกระดับ ไม่ตัดผ่าน/ตก
+- ระดับ 1: บทประจำตัวไม่ซ้ำ ≥ 20 · สัดส่วนบทของตัวเองที่ได้ยินจริง (`audit-npc-lines` ภาค B) ≥ 0.3 · จังหวะสำคัญ A ทุกช่อง (ที่ยังไม่ใช่ A = งานเขียนบท [ข้อเสนอ])
+- ระดับ 2: บทประจำตัวไม่ซ้ำ ≥ 8 · ไม่มีช่อง ✗ · คนเมือง: อย่างน้อย 3 ประโยคต่อช่วงเรื่องที่อยู่
+- ระดับ 3: บทของตัวเอง ≥ 1 ต่อการปรากฏ · ไม่มีประโยคตรงกับบทของคนมีชื่อ
+- (อ้างอิงข้อมูล 4 ธ.ค.: ระดับ 1 บทไม่ซ้ำ ต่ำ/กลาง/สูง 4/23/154 · ระดับ 2 3/10/51 — ดู `docs/audit/NPC-LINES-AUDIT-TH.md` หัวข้อ "แยกตามระดับตัวละคร")
+
+**การเลื่อนระดับ:** ตัวประกอบได้ชื่อหรือ id → ต้องผ่านประตูระดับ 2 ทั้งหมด **ก่อน** ใส่ชื่อลงเกม (ใส่ `LOCAL_ID`/`P`/`CAST` · ทำการ์ดตัวละคร · ตรวจตาม §3) · คนมีชื่อได้ทางแยก/เควส/ฉากของตัวเอง หรือผู้สร้างเพิ่มเข้า A1/A2 → เครื่องมือจะขึ้น **"เสนอเลื่อนเป็นระดับ 1"** และต้องผ่านประตูระดับ 1 ก่อนบอกว่าเสร็จ · ผู้สร้างเป็นคนตัดสินการเลื่อน (ตอนนี้ที่ขึ้น: `oren` · `hugo` · `olwen` · `sigrid` · `bram` · `luna` — มีทางแยกของตัวเองแต่ไม่อยู่ใน A1/CAST) · ลดระดับ (ตัดชื่อ/ลบคน) = ทำตาม "แก้ของเดิม" + migration ของ id
+
 ## 3. ขั้นตอน
-1. **สร้างใหม่:** ทำ "การ์ดตัวละคร" ก่อนเขียนโค้ด (id · ชื่อ · เมือง · ช่วงเรื่องที่อยู่ · voice + สรรพนาม · เรื่องหลัง · ชั้น L0–L4 · สถานการณ์ที่เขาจะเจอ · ทางเลือกที่เกี่ยว · พฤติกรรม B1–B11 · ทุกระบบ V/G/T/C · ภาพ) → ให้ผู้สร้างตรวจถ้ามีเนื้อหาใหม่ → ใส่ข้อมูล → ตรวจ
+1. **สร้างใหม่:** ทำ "การ์ดตัวละคร" ก่อนเขียนโค้ด (id · ชื่อ · **ระดับ 1/2/3 (§2ง) — ระดับบอกว่าประตูไหนบังคับ** · เมือง · ช่วงเรื่องที่อยู่ · voice + สรรพนาม · เรื่องหลัง · ชั้น L0–L4 · สถานการณ์ที่เขาจะเจอ · ทางเลือกที่เกี่ยว · พฤติกรรม B1–B11 · ทุกระบบ V/G/T/C · ภาพ) → ให้ผู้สร้างตรวจถ้ามีเนื้อหาใหม่ → ใส่ข้อมูล → ตรวจ
 2. **แก้ของเดิม:** ค้นทุกที่ที่อ้างถึง (`grep -rn "<id>" js/ tools/ docs/` · ชื่อ · ชื่อแฝงใน SPEAKERS · SCENES · BEATS · PERSONAL · เควส · ทางแยก · ภาพ · ทะเบียน · เอกสาร) ก่อนแก้ · รักษาน้ำเสียงเดิม · ห้ามเปลี่ยนข้อเท็จจริง canon โดยไม่ได้อนุมัติ · รายงานก่อน/หลังตามประตูข้อ 2
 3. **ตรวจ (ต้องรันก่อนบอกว่าเสร็จ):**
-   - `node tools/audit-npc-lines.cjs --npc <id>` — บทประจำตัว · ซ้ำ · สรรพนาม · ที่ได้ยินจริง
+   - `node tools/audit-npc-lines.cjs --npc <id>` — ระดับตัวละคร · บทประจำตัว · ซ้ำ · สรรพนาม · ที่ได้ยินจริง
    - `node tools/audit-npc-situations.cjs --npc <id>` — การ์ด Layer · ตารางสถานการณ์ A/B/C/✗ · ทางเลือก/ตอนจบ · เส้นเรื่อง
    - `node tools/test-village-mind.cjs` · `node tools/test-knowledge-gate.cjs` · `node tools/test-early-dialogue-scope.cjs`
    - พฤติกรรม: ตรวจตาม Master Audit ข้อ 1ค (เครื่องมืออัตโนมัติยังไม่มี — ดู `docs/TODO.md` หัวข้อ Master Audit)
    - ทุกระบบ: ตรวจตาม Master Audit ข้อ 1ง + รันเครื่องมือในตาราง §2ค ที่ตรงกับชนิดตัวละคร
    - อ่านช่อง ✗ และสรรพนามที่ต่างด้วยตาก่อนรายงาน
-4. **รายงาน:** การ์ดความพร้อม (ประตูบทพูด 1–7 + ประตูพฤติกรรม B1–B11 + ประตูทุกระบบ V1–V4 · G1–G5 · T1–T4 · C1: ✅ / ⚠ / ว่าง / รอผู้สร้าง) พร้อม `ไฟล์:บรรทัด` · เรื่องที่ผู้สร้างต้องตัดสินไป `docs/USER-TODO.md` · งานค้างของ AI ไป `docs/TODO.md` · บันทึก `docs/CHANGELOG-TH.md` · แก้โค้ด/ข้อมูลรันไทม์ = ทำตามกฎเวอร์ชันใน TODO
+4. **รายงาน:** การ์ดความพร้อม (ระดับ 1/2/3 + ประตูที่ระดับนั้นบังคับตาม §2ง — ประตูที่ไม่บังคับเขียน "ไม่บังคับ (ระดับ N)" · ประตูบทพูด 1–7 + ประตูพฤติกรรม B1–B11 + ประตูทุกระบบ V1–V4 · G1–G5 · T1–T4 · C1: ✅ / ⚠ / ว่าง / รอผู้สร้าง) พร้อม `ไฟล์:บรรทัด` · เรื่องที่ผู้สร้างต้องตัดสินไป `docs/USER-TODO.md` · งานค้างของ AI ไป `docs/TODO.md` · บันทึก `docs/CHANGELOG-TH.md` · แก้โค้ด/ข้อมูลรันไทม์ = ทำตามกฎเวอร์ชันใน TODO

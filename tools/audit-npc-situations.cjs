@@ -12,6 +12,8 @@
        (STORY_REACT.cross[kind] — the same for everyone) · the speaker's own follow-up (A / B / none). Endings ×4 · Mip gone · brother/sister lead parity.
    F · Storyline: knowledge gate per stage (tools/test-knowledge-gate.cjs · tools/test-early-dialogue-scope.cjs are run) · own lines that can never be spoken · town lines blocked at the
        stage they are given · NPC × stage for everybody · continuity candidates (war words after the ending · Mip after she ran · Kier after he was hurt) — candidates, a person reads them.
+   Tier (ระดับตัวละคร · tools/lib/npc-tier.cjs · [ข้อเสนอ] รอผู้ใช้ยืนยัน USER-TODO ⑧): every card and table row shows ระดับ 1/2/3 · the summary splits the grades by tier ·
+   the "key moments that must be A" part covers every tier-1 person (A1 + story cast with a crossroad / quest step of their own).
    --npc <id> → one person's card on the console (all parts). --write → docs/audit/NPC-SITUATIONS-AUDIT-TH.md */
 'use strict';
 global.window = global; const fs = require('fs'), path = require('path'), cp = require('child_process'), ROOT = path.join(__dirname, '..'), J = f => require('../js/' + f);
@@ -26,7 +28,10 @@ const norm = s => String(s).replace(/\{[a-z0-9]+\}/gi, '▢').replace(/[\s…\.\
 const md = (s, n = 110) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ').slice(0, n);
 const SRC = {}; const srcOf = f => SRC[f] ||= fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').split('\n');
 function where(t, files = ['village-lines.js', 'village-life.js', 'settlements.js', 'story-cast.js', 'party-talk.js', 'crossroads.js']) { const key = String(t).split('{')[0].slice(0, 22); if (key.length < 4) return '?'; for (const f of files) { const ls = srcOf(f); for (let i = 0; i < ls.length; i++) if (ls[i].includes(key)) return 'js/' + f + ':' + (i + 1) } return '?' }
-const A1 = ['mother', 'sib', 'kier', 'marta', 'gus', 'graven', 'corvin', 'irene'];   /* docs/NPC-DIALOGUE-LAYERS-TH.md §3 */
+const TIER = require('./lib/npc-tier.cjs')();   /* ระดับตัวละคร 1/2/3 [ข้อเสนอ] */
+const A1 = TIER.A1;   /* docs/NPC-DIALOGUE-LAYERS-TH.md §3 */
+const T1 = [...TIER.people.values()].filter(r => r.tier === 1).map(r => r.id);   /* A1 + story cast with a crossroad / quest step of their own */
+const tierOf = id => TIER.tierOf(id).tier;
 
 /* ---------- world state ---------- */
 const STAGES = M.STAGES.map(s => s.id), ENDINGS = ['third', 'light', 'shadow', 'aldren'];
@@ -367,8 +372,8 @@ for (const [id, bs] of Object.entries(L.BEATS || {})) {
 /* cut-scenes that have a line of this person (js/story-data.js SCENES) */
 const sceneIds = {}; try { J('story-data.js'); const AL = { mom: 'mother', elder: 'oren', guard: 'dork', grev: 'graven' }; for (const [k, sc] of Object.entries(globalThis.STORY_DATA?.SCENES || {})) for (const l of (Array.isArray(sc) ? sc : sc.lines || [])) { const w = AL[l.who] || l.who; if (w) (sceneIds[w] ||= new Set()).add(k) } } catch (e) { stageErr.push('story-data: ' + e.message) }
 
-/* ---------- A1 key moments ---------- */
-const a1 = A1.filter(id => !ONLY || id === ONLY).map(id => {
+/* ---------- tier-1 key moments (A1 + story cast with a crossroad / quest step of their own · quest steps themselves: tools/audit-quests.cjs) ---------- */
+const a1 = T1.filter(id => !ONLY || id === ONLY).map(id => {
   const rows = [];
   for (const r of beatRows.filter(r => r.id === id)) rows.push({ m: 'beat ' + r.b + ' ' + r.when, g: r.status === 'approved' ? (r.got === 'เล่น' ? 'A' : '✗') : 'ร่าง', why: (r.status === 'approved' ? 'อนุมัติแล้ว' : 'ร่าง — ไม่เล่นจนกว่าผู้สร้างอนุมัติ') + ' · ทดสอบ: ' + r.got });
   if (sceneIds[id]?.size) rows.push({ m: 'คัทซีน (js/story-data.js)', g: 'A', why: [...sceneIds[id]].join(', ') });
@@ -378,14 +383,15 @@ const a1 = A1.filter(id => !ONLY || id === ONLY).map(id => {
     for (const r of crossRows.filter(r => r.e.who === id)) rows.push({ m: 'ทางแยก ' + r.e.id + ' → ' + r.label, g: r.whoGrade, why: r.whoWhy });
   } else if (id === 'sib') { rows.push({ m: 'PartyTalk พี่ชาย/พี่สาว ครบคู่', g: leadParity.partyTalk.onlySister.length || leadParity.partyTalk.onlyBrother.length ? '✗' : 'A', why: sayS.length + '/' + sayB.length + ' หัวข้อ' }); for (const b of leadParity.beats) rows.push({ m: 'BEATS ' + b.id, g: b.sister && b.brother ? 'A' : '✗', why: (b.sister ? 'sister' : '') + ' ' + (b.brother ? 'brother' : '') }) }
   else { for (const [pt, x] of Object.entries(localGrades[id] || {})) rows.push({ m: pt.startsWith('end:') ? 'ตอนจบ ' + pt.slice(4) : 'ช่วง ' + pt, g: x.g, why: x.why }); for (const r of crossRows.filter(r => r.e.who === id)) rows.push({ m: 'ทางแยก ' + r.e.id + ' → ' + r.label, g: r.whoGrade, why: r.whoWhy }) }
-  return { id, name: nameOf(id), rows };
+  return { id, name: nameOf(id), rows, a1: A1.includes(id) };
 });
 
 /* ---------- summary + report ---------- */
 const cnt = a => a.reduce((o, c) => (o[c.g] = (o[c.g] || 0) + 1, o), {});
 const byPerson = {}; for (const c of cells) (byPerson[c.id] ||= []).push(c);
 const xs = cells.filter(c => c.g === '✗'), xsLocal = Object.entries(localGrades).flatMap(([id, o]) => Object.entries(o).filter(([, x]) => x.g === '✗').map(([pt, x]) => ({ id, name: nameOf(id), pt, ...x })));
-const sum = { people: pplIds.length, cells: cells.length, grades: cnt(cells), x: xs.length, axes: Object.fromEntries([...new Set(cells.map(c => c.axis))].map(a => [a, cnt(cells.filter(c => c.axis === a))])), town: townIds.size, townCells: Object.values(localGrades).reduce((a, o) => a + Object.keys(o).length, 0), townGrades: cnt(Object.values(localGrades).flatMap(o => Object.values(o))), townX: xsLocal.length, crossEvents: new Set(crossRows.map(r => r.e.id)).size, crossOutcomes: crossRows.length, crossWho: cnt(crossRows.map(r => ({ g: r.whoGrade }))), crossErr: crossErr.length, reactBad: reactBad.length, deadOwn: deadOwn.length, patientBlocked: patientBlocked.length, contEnd: contEndU.length, contMip: contMip.length, beats: beatRows.length, beatsNotPlaying: beatRows.filter(r => r.got !== 'เล่น').length, periodNotes: periodNotes.length, stageErr: stageErr.length, gateTests: gateTests.map(([f, r]) => f + ' ' + (r.ok ? 'ผ่าน' : 'ไม่ผ่าน')) };
+const byTier = {}; for (const t of [1, 2, 3]) { const inT = id => tierOf(id) === t, k = a1.filter(a => inT(a.id)).flatMap(a => a.rows).filter(r => ['A', 'B', 'C', '✗'].includes(r.g)); byTier[t] = { people: cardIds.filter(inT).length, cells: cnt(cells.filter(c => inT(c.id))), town: cnt(Object.entries(localGrades).filter(([id]) => inT(id)).flatMap(([, o]) => Object.values(o))), crossWho: cnt(crossRows.filter(r => r.e.who && inT(r.e.who)).map(r => ({ g: r.whoGrade }))), key: t === 1 ? cnt(k) : null } }
+const sum = { people: pplIds.length, cells: cells.length, grades: cnt(cells), x: xs.length, axes: Object.fromEntries([...new Set(cells.map(c => c.axis))].map(a => [a, cnt(cells.filter(c => c.axis === a))])), town: townIds.size, townCells: Object.values(localGrades).reduce((a, o) => a + Object.keys(o).length, 0), townGrades: cnt(Object.values(localGrades).flatMap(o => Object.values(o))), townX: xsLocal.length, crossEvents: new Set(crossRows.map(r => r.e.id)).size, crossOutcomes: crossRows.length, crossWho: cnt(crossRows.map(r => ({ g: r.whoGrade }))), crossErr: crossErr.length, reactBad: reactBad.length, deadOwn: deadOwn.length, patientBlocked: patientBlocked.length, contEnd: contEndU.length, contMip: contMip.length, beats: beatRows.length, beatsNotPlaying: beatRows.filter(r => r.got !== 'เล่น').length, periodNotes: periodNotes.length, byTier, stageErr: stageErr.length, gateTests: gateTests.map(([f, r]) => f + ' ' + (r.ok ? 'ผ่าน' : 'ไม่ผ่าน')) };
 
 let o = `# รายงานตรวจบทตามสถานการณ์ NPC (Master Audit ข้อ 1ข ภาค C–F)\n\nสร้างอัตโนมัติ \`node tools/audit-npc-situations.cjs --write\` · **รายงานอย่างเดียว ไม่แก้บทใด** · หลัก (\`docs/NPC-DIALOGUE-LAYERS-TH.md\` §1 ข้อ 2): ไม่ต้องเขียนบทครบทุกกรณี แต่ทุกช่องต้องได้คำตอบที่ถูกบริบท · ตัวเลขเป้า §7.4 ยังไม่ได้ตัดสิน → รายงานเกรดดิบ\n\n`;
 o += `**เกรด:** A บทเขียนมือของคนนี้ที่ตรงสถานการณ์ · B แม่แบบที่เติมข้อมูลของสถานการณ์ · C คุยเล่นที่ไม่แตะสถานการณ์ · ✗ "…" / ช่องว่างไม่ถูกเติม / พูดถึงตัวเองเป็นบุคคลที่สาม / บทของสถานการณ์อื่น / ขัดสถานะเรื่อง\n\n`;
@@ -394,11 +400,13 @@ for (const [a, g] of Object.entries(sum.axes)) o += `  - ${a}: ${Object.entries(
 o += `- คนเมือง/ตัวละครเนื้อเรื่อง ${sum.town} คน · ${sum.townCells} ช่อง (ช่วงเรื่อง+ตอนจบ จาก \`StoryCast.locals\` + ตัวกรองความรู้) → ${Object.entries(sum.townGrades).map(([k, v]) => k + ' ' + v).join(' · ')}\n`;
 o += `- ทางแยก ${sum.crossEvents} อัน · ${sum.crossOutcomes} ผล (เล่นจริงผ่าน \`Crossroads.begin/settle\`) · ผู้พูดของทางแยกได้บทตามผล: ${Object.entries(sum.crossWho).map(([k, v]) => k + ' ' + v).join(' · ')}${crossErr.length ? ' · ⚠ error ' + crossErr.length : ''} · REACT ชี้ผลที่เกิดไม่ได้ ${sum.reactBad}\n`;
 o += `- ตัวกรองความรู้: ${sum.gateTests.join(' · ') || '—'} · บทของตัวเองที่ไม่มีช่วงไหนพูดได้ ${sum.deadOwn} · บท PATIENT ถูกบล็อกในช่วงของมัน ${sum.patientBlocked} · ผู้สมัครความต่อเนื่อง: หลังจบยังพูดเรื่องสงคราม ${sum.contEnd} · พูดถึงมิปหลังหนี ${sum.contMip}${stageErr.length ? ' · ⚠ stage error ' + stageErr.length : ''}\n`;
-o += `\n# C · การ์ด Layer รายคน\n| คน | ชนิด | L0 ตัวตน | L1 เส้นเรื่อง | L2 เมือง | L3 สิ่งที่ทำ | L4 ความสัมพันธ์ |\n|---|---|---|---|---|---|---|\n`;
-for (const c of cards) o += `| ${c.name} (\`${c.id}\`) | ${c.kind || ''} | ${md(c.L0, 140)} | ${md(c.L1, 160)} | ${md(c.L2, 120)} | ${md(c.L3, 100)} | ${md(c.L4, 120)} |\n`;
-o += `\n# D · ตารางสถานการณ์\n## D1 ชาวเฟิร์นเวล/ผู้มาเยือน — เกรดรายคน (จำนวนช่อง)\n| คน | A | B | C | ✗ | เหตุการณ์: A/B/C/✗ | ช่วงเรื่อง | ตอนจบ | สนิท | เวลา | คำขอ |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
+const gtxt = c => c ? Object.entries(c).map(([k, v]) => k + ' ' + v).join(' · ') || '—' : '—';
+o += `\n### แยกตามระดับตัวละคร ([ข้อเสนอ] \`tools/lib/npc-tier.cjs\` · ประตูของแต่ละระดับ: skill npc-authoring §2ง · รอผู้ใช้ยืนยัน USER-TODO ⑧)\n| ระดับ | คน | ช่องชาวเฟิร์นเวล (D1) | ช่องคนเมือง (D5) | ผู้พูดทางแยก (E1) | จังหวะสำคัญ (ต้องได้ A) |\n|---|---|---|---|---|---|\n${[1, 2, 3].map(t => `| ${TIER.TIER_LABEL[t]} | ${byTier[t].people} | ${gtxt(byTier[t].cells)} | ${gtxt(byTier[t].town)} | ${gtxt(byTier[t].crossWho)} | ${t === 1 ? gtxt(byTier[t].key) : 'ไม่บังคับ'} |`).join('\n')}\n- ระดับ 3 (ตัวประกอบไม่มีชื่อ) ไม่มีช่องในเครื่องมือนี้ → ตรวจใน \`tools/audit-crossroads.cjs\` (ผู้พูด \`cast:\`) และ \`tools/audit-town.cjs\` (คนขาย)\n- **เสนอเลื่อนเป็นระดับ 1** (ผู้ใช้ตัดสิน): ${TIER.promote.map(x => x.name + ' (\`' + x.id + '\` · ' + x.own.join(', ') + ')').join(' · ') || '—'}\n`;
+o += `\n# C · การ์ด Layer รายคน\n| คน | ระดับ | ชนิด | L0 ตัวตน | L1 เส้นเรื่อง | L2 เมือง | L3 สิ่งที่ทำ | L4 ความสัมพันธ์ |\n|---|---|---|---|---|---|---|---|\n`;
+for (const c of cards) o += `| ${c.name} (\`${c.id}\`) | ${tierOf(c.id)} | ${c.kind || ''} | ${md(c.L0, 140)} | ${md(c.L1, 160)} | ${md(c.L2, 120)} | ${md(c.L3, 100)} | ${md(c.L4, 120)} |\n`;
+o += `\n# D · ตารางสถานการณ์\n## D1 ชาวเฟิร์นเวล/ผู้มาเยือน — เกรดรายคน (จำนวนช่อง)\n| คน | ระดับ | A | B | C | ✗ | เหตุการณ์: A/B/C/✗ | ช่วงเรื่อง | ตอนจบ | สนิท | เวลา | คำขอ |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
 const gs = a => { const c = cnt(a); return ['A', 'B', 'C', '✗'].map(k => c[k] || 0).join('/') };
-for (const id of pplIds) { const a = byPerson[id] || [], c = cnt(a), ax = x => a.filter(y => y.axis === x); o += `| ${nameOf(id)} (\`${id}\`) | ${c.A || 0} | ${c.B || 0} | ${c.C || 0} | ${c['✗'] || 0} | ${gs(ax('event'))} | ${ax('stage').map(x => x.g).join('')} | ${ax('ending').map(x => x.g).join('')} | ${ax('aff').map(x => x.g).join('')} | ${ax('period').map(x => x.g).join('')} | ${ax('want').map(x => x.g).join('') || '—'} |\n` }
+for (const id of pplIds) { const a = byPerson[id] || [], c = cnt(a), ax = x => a.filter(y => y.axis === x); o += `| ${nameOf(id)} (\`${id}\`) | ${tierOf(id)} | ${c.A || 0} | ${c.B || 0} | ${c.C || 0} | ${c['✗'] || 0} | ${gs(ax('event'))} | ${ax('stage').map(x => x.g).join('')} | ${ax('ending').map(x => x.g).join('')} | ${ax('aff').map(x => x.g).join('')} | ${ax('period').map(x => x.g).join('')} | ${ax('want').map(x => x.g).join('') || '—'} |\n` }
 o += `\nช่วงเรื่อง = free · signs · wake · release · chase · mine · climax (คุยเล่น 6 ครั้ง) · ตอนจบ = third · light · shadow · aldren · เวลา = เช้า · กลางวัน · เย็น · กลางคืน · คำขอ = ขอ · รอ · ทำให้แล้ว · หลังเสร็จ\n`;
 o += `\n## D2 ช่อง ✗ ทั้งหมด (${xs.length}) — ต้องอ่านยืนยัน\n`; if (!xs.length) o += '✅ ไม่พบ\n';
 for (const c of xs.slice(0, 150)) o += `- ${nameOf(c.id)} (\`${c.id}\`) · ${c.key} · ${c.why} · ได้ยิน: “${md(c.heard.find(t => t && t !== '…') || c.heard[0], 90)}”\n`;
@@ -409,7 +417,7 @@ for (const [k, s] of Object.entries(evCby).sort((a, b) => b[1].size - a[1].size)
 o += `\n## D4 เวลาที่เจอตัวได้ (ทุกช่วงใน \`sched\` รวมในบ้าน — \`js/interior.js:168\`) เทียบบทตามช่วงเวลา (${periodNotes.length} คน) — \`js/world-state.js:101\`: เช้า 5–11 · กลางวัน 11–17 · เย็น 17–21 · กลางคืน\n| คน | เจอได้ช่วง | มีบทช่วง | ไม่มีบท → ใช้บทกลางวัน | มีบทแต่ไม่เคยอยู่ให้เจอ |\n|---|---|---|---|---|\n`;
 for (const x of periodNotes) o += `| ${x.name} (\`${x.id}\`) | ${x.met.join(', ')} | ${x.own.join(', ')} | ${x.miss.join(', ') || '—'} | ${x.dead.join(', ') || '—'} |\n`;
 o += `\n## D5 คนเมือง/ตัวละครเนื้อเรื่อง × ช่วงเรื่อง/ตอนจบ (A = มีบทเฉพาะช่วงนี้ · C = บทเดิม · ✗ = ไม่มีบทที่พูดได้ · ตัวเลข = บทที่พูดได้)\n| คน | ${[...STAGES.filter(s => s !== 'end'), ...ENDINGS.map(e => 'จบ ' + e)].join(' | ')} |\n|---|${[...STAGES.filter(s => s !== 'end'), ...ENDINGS].map(() => '---').join('|')}|\n`;
-for (const [id, gr] of Object.entries(localGrades)) o += `| ${nameOf(id)} (\`${id}\`) | ${[...STAGES.filter(s => s !== 'end'), ...ENDINGS.map(e => 'end:' + e)].map(pt => gr[pt] ? gr[pt].g + gr[pt].n + (gr[pt].blocked ? '⛔' + gr[pt].blocked : '') : '—').join(' | ')} |\n`;
+for (const [id, gr] of Object.entries(localGrades)) o += `| ${nameOf(id)} (\`${id}\` · ระดับ ${tierOf(id)}) | ${[...STAGES.filter(s => s !== 'end'), ...ENDINGS.map(e => 'end:' + e)].map(pt => gr[pt] ? gr[pt].g + gr[pt].n + (gr[pt].blocked ? '⛔' + gr[pt].blocked : '') : '—').join(' | ')} |\n`;
 o += `⛔N = บทที่ถูกตัวกรองความรู้บล็อก ณ ช่วงนั้น\n`;
 if (xsLocal.length) { o += `\n### ช่อง ✗ ของคนเมือง (${xsLocal.length})\n`; for (const x of xsLocal) o += `- ${x.name} (\`${x.id}\`) · ${x.pt} · ${x.why}\n` }
 o += `\n# E · ทางเลือกและตอนจบ\n## E1 ทางแยก × ทุกผล\nผู้พูด: **A** มีบทตามผลนี้ (บทใหม่ใน \`StoryCast.locals\`) · **B** ชาวเฟิร์นเวลได้ยินแค่ \`STORY_REACT.cross.<ฝั่ง>\` (ทุกคนพูดเหมือนกัน) · **C** ไม่มีบทตามผล · **—** ผู้พูดเป็นตัวประกอบไม่มีชื่อ\n\n| ทางแยก | ผล | ธงที่เขียน | ฝั่ง | ผู้พูด | ใครได้บทใหม่ | ระบบอื่นที่อ่านธง |\n|---|---|---|---|---|---|---|\n`;
@@ -433,17 +441,17 @@ o += `\n### ชาวเฟิร์นเวลพูดถึงมิป/จ�
 o += `\n### เคียร์หลังบาดเจ็บ (\`village.story.kierHurt\` — VillageMind ไม่อ่านธงนี้ จึงพูดบทเดิม · ${contKier.length} บท ให้อ่านว่าขัดไหม)\n${contKier.map(x => `- ${x.at} · “${md(x.t, 100)}”`).join('\n')}\n`;
 const bNo = beatRows.filter(r => r.got !== 'เล่น');
 o += `\n## F6 beat ทุกอัน — ตั้งเงื่อนไขของมันแล้วคุย เล่นจริงไหม (${beatRows.length} อัน · อนุมัติ ${beatRows.filter(r => r.status === 'approved').length} · ร่าง ${beatRows.filter(r => r.status !== 'approved').length} · ไม่เล่น ${bNo.length})\n${bNo.length ? bNo.map(r => `- ⚠ ${nameOf(r.id)} ${r.b} (${r.status}) เงื่อนไข ${r.when} → ${r.got}${r.gate ? '' : ' · ข้อความถูกตัวกรองความรู้บล็อกที่ช่วงนั้น'}`).join('\n') : '✅ ทุกอันเล่นเมื่อถึงเงื่อนไข'}\n`;
-o += `\n# A1 · จังหวะสำคัญของตัวละครระดับ A1 (ต้องได้ A)\n`;
-for (const a of a1) { o += `\n### ${a.name} (\`${a.id}\`) — A ${a.rows.filter(r => r.g === 'A').length}/${a.rows.length}\n| จังหวะ | เกรด | เหตุผล |\n|---|---|---|\n`; for (const r of a.rows) o += `| ${md(r.m, 80)} | ${r.g} | ${md(r.why, 110)} |\n` }
+o += `\n# ระดับ 1 · จังหวะสำคัญ (ต้องได้ A) — A1 (\`docs/NPC-DIALOGUE-LAYERS-TH.md\` §3) + ตัวละครเนื้อเรื่องที่มีทางแยก/เควสของตัวเอง [ข้อเสนอ]\n`;
+for (const a of a1) { o += `\n### ${a.name} (\`${a.id}\` · ${a.a1 ? 'A1' : TIER.tierOf(a.id).why}) — A ${a.rows.filter(r => r.g === 'A').length}/${a.rows.length}\n| จังหวะ | เกรด | เหตุผล |\n|---|---|---|\n`; for (const r of a.rows) o += `| ${md(r.m, 80)} | ${r.g} | ${md(r.why, 110)} |\n` }
 o += `\n## ⏸ ยังไม่ได้ตรวจ / ข้อจำกัดของเครื่องมือ\n- เกรดอัตโนมัติดูแค่ "แหล่งของประโยค" (บทของตัวเอง/แม่แบบ/คุยเล่น) ไม่ได้อ่านเนื้อความว่าตรงบริบทจริงไหม → ช่อง ✗ และ A1 ที่ไม่ได้ A ต้องอ่านยืนยันด้วยตา\n- ช่องเหตุการณ์เริ่มจากช่วง free (สงคราม 1) วันละช่อง ไม่ผสมหลายเหตุการณ์ · ความสนิทวัดแค่ 0 กับ 4 · ไม่ได้จำลองฉากคุยกันในห้อง (\`scene\`) และ \`ask\`/\`bubble\`\n- beat: ปิดไว้ทุกช่อง (ทดสอบแยกด้วย tools/test-village-mind.cjs) · บทในคัทซีนไม่ได้เกรดรายสถานการณ์ (นับใน audit-npc-lines)\n- ผู้สมัครความต่อเนื่องใช้คำค้น อาจพลาด/เกิน\n`;
 
 if (ONLY) {
   const c = cards[0], mine = cells.filter(x => x.id === ONLY);
-  console.log(`== ${nameOf(ONLY)} (${ONLY}) ==`); if (c) console.log(`L0 ${c.L0}\nL1 ${c.L1}\nL2 ${c.L2}\nL3 ${c.L3}\nL4 ${c.L4}`);
+  const tr = TIER.tierOf(ONLY); console.log(`== ${nameOf(ONLY)} (${ONLY}) · ${tr.label} [ข้อเสนอ] ==\nระดับ: ${tr.why} · ประตูที่ต้องผ่าน: ${TIER.GATES[tr.tier]}${TIER.promote.some(x => x.id === ONLY) ? ' · ⚑ เสนอเลื่อนเป็นระดับ 1 (ผู้ใช้ตัดสิน)' : ''}`); if (c) console.log(`L0 ${c.L0}\nL1 ${c.L1}\nL2 ${c.L2}\nL3 ${c.L3}\nL4 ${c.L4}`);
   if (mine.length) { console.log('\nD เกรด', JSON.stringify(cnt(mine))); for (const x of mine) console.log(` ${x.g} ${x.axis} · ${x.key} · ${x.why}${x.g === "C" || x.g === "✗" ? " · " + x.tags.join(" | ") : ""}`) }
   if (localGrades[ONLY]) console.log('\nD ช่วงเรื่อง', Object.entries(localGrades[ONLY]).map(([k, v]) => k + ':' + v.g + v.n + (v.blocked ? '⛔' + v.blocked : '')).join(' '));
   for (const r of crossRows) console.log(` E ${r.e.id} → ${r.label} · ${r.whoGrade} · ${r.whoWhy}`);
-  for (const a of a1) for (const r of a.rows) console.log(` A1 ${r.g} ${r.m} · ${r.why}`);
+  for (const a of a1) for (const r of a.rows) console.log(` ระดับ1 ${r.g} ${r.m} · ${r.why}`);
   for (const r of beatRows) console.log(` F beat ${r.b} (${r.status}) ${r.when} → ${r.got}`);
   for (const x of deadOwn) console.log(' F ไม่มีช่วงไหนพูดได้: ' + x.at + ' ' + x.t);
   for (const x of contEndU.filter(x => x.id === ONLY)) console.log(' F หลังจบ ' + x.at + ' ' + x.t);
