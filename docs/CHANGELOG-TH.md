@@ -10275,3 +10275,18 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 # v98.1416 · 4 ธ.ค. 2026 — merge origin/main (v98.1414 ของอีกเซสชัน) เข้าบรานช์
 - เลข v98.1414/1415 ของบรานช์ชนกับ main → รวมเป็น v98.1416 · `?v=` ของ `village-town-bridge.js` · `title-screen.js/css` · `game-version.js` = v98.1416 ทุกหน้า
+
+# v98.1417 · 4 ธ.ค. 2026 — Master Audit ข้อ 16 ความทนทาน (Robustness) + ข้อ 17 Juiciness
+- **skill master-audit 17 หมวด**: +16 ความทนทาน (สแกนโค้ด + บอทป่วน + บทเรียน KEY_OVERLAYS) · +17 Juiciness (เกณฑ์ 7 ข้อ 0–2 · เทียบคะแนนกับผู้สร้าง 2 เคส: ตีโดน AI 9 / ผู้สร้าง 8 · จบขั้นเควส AI 4 / ผู้สร้าง 5)
+- เครื่องมือใหม่ `tools/audit-robustness.cjs` (R1 กดซ้ำ · R2 ธงยุ่งค้าง · R3 แท็บซ่อน · R4 คีย์ชน → `docs/audit/ROBUSTNESS-AUDIT-TH.md`) · `tools/e2e-chaos.cjs` (คลิกรัว · ซ่อนแท็บ · ย่อขยายจอ · กดคีย์มั่ว · รีโหลดกลางคัทซีน → `docs/audit/CHAOS-BOT-TH.md`) · ทั้งคู่มีค่าฐาน `--check`
+- **แก้บั๊กที่บอทเจอ**: กด `3` → `E` → `Space` เปิดหน้าต่างได้ของแล้วปิดด้วยคีย์บอร์ดไม่ได้ (โฟกัสค้างใน iframe หมู่บ้าน) → `js/village-town-bridge.js` เพิ่ม `KEY_OVERLAYS` (`#itemGet` · `.ck-reveal` · `#vsv`) ให้หน้าต่างพวกนี้ได้คีย์ก่อน
+- `?v=` `village-town-bridge.js` · `game-version.js` = v98.1417
+
+# v98.1418 · 4 ธ.ค. 2026 — แก้เซฟหายจากคีย์บอร์ด (บอทป่วนเจอ)
+- **บั๊กร้ายแรง**: หน้าจอโรงตีเก่าใต้หมู่บ้านมีปุ่ม "เริ่มใหม่ทั้งหมด" ที่มองไม่เห็นแต่คีย์บอร์ดโฟกัสได้ → Enter → กล่องยืนยัน → Enter = ล้างเซฟทั้งเกม (วัน 40 → 1 · เหรียญ 80 · กลับบทนำ)
+  - `js/village-town-bridge.js`: `<main>` เป็น inert ตลอดเวลาที่หมู่บ้านบังอยู่ · `#gameDialog` เข้า KEY_OVERLAYS (Enter/Esc ของกล่องยืนยันไม่หลุดเข้า iframe)
+  - `js/game-dialog.js`: คำถามที่ ล้าง/ลบ/เริ่มใหม่/ทิ้ง เริ่มโฟกัสที่ "ยกเลิก" · Enter = กดปุ่มที่โฟกัสอยู่ (เดิม Enter = ตกลงเสมอ)
+  - เทสต์ใหม่ `tools/test-no-hidden-reset.cjs`
+- บอทป่วน `tools/e2e-chaos.cjs`: ปิดหน้าต่างใน iframe ด้วย Esc (กล่อง "เข้าใช้บริการไหม?" · แผนที่หมู่บ้าน) · รอจอโหลดสถานที่ · ตัวดักเซฟถอยหลังพร้อม stack · `CHAOS_DEBUG=1` / `CHAOS_SHOTS=<dir>` · ค่าฐาน ✗ 1 (จอโหลดสถานที่ค้าง · ยังไม่แก้ · TODO ข้อ 16)
+- `tools/test-audit-baselines.cjs` (Master Audit ด่วน) + `audit-robustness`
+- `?v=` `village-town-bridge.js` · `game-dialog.js` · `game-version.js` = v98.1418
