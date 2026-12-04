@@ -10139,3 +10139,6 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `tools/test-audit-baselines.cjs` (อยู่ใน `tools/run-tests.sh`): 6 ok ~40 วินาที · ลองลบค่าฐานแล้วจับได้
 - `tools/lib/bad-text.cjs` กฎข้อความต้องห้ามกลาง (`BAD_TEXT` เดิมของ audit-npc-situations) + allowlist ชื่อเฉพาะพร้อมเหตุผล + ช่อง {slot} ที่เกมเติมได้จริง
 - เครื่องมือใหม่ `tools/audit-player-text.cjs [--write] [--check] [--write-baseline]` → `docs/audit/PLAYER-TEXT-AUDIT-TH.md`: ข้อความไทย 4,263 ข้อความใน 16 โมดูล + จุดส่งเหตุการณ์ 27 จุด + แหล่ง id ของ who · ✗ 2: "ranger" ในตอนจบ third (`js/endings.js:99`) · id "sib" หลุดใน `fillSlots` (`js/village-mind.js:148`) — แก้เป็นงานต่อใน TODO H5 / USER-TODO
+
+# v98.1406 — 4 ธ.ค. 2026
+- **Master Audit H5 · ชื่อ "sib" ขึ้นจอ:** ตอนน้องล้มในศึก ชาวบ้านพูด "sibล้มกลางศึก…" → `fillSlots` (`js/village-mind.js`) หาชื่อจาก `VillageLife.P` ก่อน แล้วใช้ `whoName` ที่เหตุการณ์ส่งมา แล้วคำกลาง — ไม่แสดง id อีก (เช่น "ได้ยินว่าลีน่าล้มกลางสนาม…") · `test-village-mind` · `test-local-people` · `test-knowledge-gate` · `test-version` ผ่าน · ค่าฐาน audit-player-text ✗ 2 → 1 · audit-npc-situations ✗ 56 → 23

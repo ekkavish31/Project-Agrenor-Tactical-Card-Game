@@ -4,7 +4,7 @@
 
 ## สรุป
 - T ข้อความไทยในข้อมูลเกม 4258 ข้อความ (16 โมดูล) · ข้อความที่ผิดกฎ 1 แบบ · ช่อง {slot} ที่เกมเติมได้ 32 ชื่อ
-- V จุดส่งเหตุการณ์ 27 จุด · **✗ 2** · ⚠ 0
+- V จุดส่งเหตุการณ์ 27 จุด · **✗ 1** · ⚠ 0
 - ข้อความที่ตัวจำลองพูดจริง (หลังเติมช่อง) ตรวจในเครื่องมือของมันด้วยกฎเดียวกัน: `tools/audit-npc-situations.cjs` (ช่อง ✗ "ช่องว่างไม่ถูกเติม/ค่าแปลก") · `tools/audit-crossroads.cjs` · `tools/audit-quests.cjs`
 
 ## รายการยกเว้น (ตั้งใจเขียนละติน)
@@ -30,7 +30,7 @@
 ### เติมชื่อด้วย VillageMind.fillSlots จริง (ส่ง whoName คู่ไปด้วย)
 | id ที่ส่ง | ผล "{who}\|{other}" | id ดิบหลุด |
 |---|---|---|
-| sib | sib\|sib | ✗ |
+| sib | ชื่อที่ส่งมา\|ชื่อที่ส่งมา | — |
 | (ไม่ส่ง id) | ที่นั่น\|เพื่อนร่วมทาง\|ใครบางคน | — |
 
 ### จุดส่งเหตุการณ์ (27)
@@ -45,8 +45,8 @@ who/dest/town = ส่ง id · ชื่อ = ส่งชื่อที่แ
 | `js/player-shop.js:176` | 'shop:sale' | ✓ n.who \|\| undefined | — | — |
 | `js/village-journal.js:54` | e.type | P e.who | — | — |
 | `js/village-journal.js:77` | 'want:done' | P id | — | — |
-| `js/village-mind.js:207` | 'want:done' | P id | — | — |
-| `js/village-mind.js:240` | hurt ? 'job:hurt' : 'job:done' | P id | — | — |
+| `js/village-mind.js:209` | 'want:done' | P id | — | — |
+| `js/village-mind.js:242` | hurt ? 'job:hurt' : 'job:done' | P id | — | — |
 | `js/village-projects.js:25` | 'want:done' | P 'may' | — | — |
 | `js/world-map.js:871` | 'story:mipRan' | — | — | — |
 | `js/world-map.js:872` | 'story:ending' | — | — | — |
@@ -67,7 +67,7 @@ who/dest/town = ส่ง id · ชื่อ = ส่งชื่อที่แ
 | `js/world-map.js:1480` | 'boss:win' | — | ✓ | — |
 
 ### ข้อพบ
-- ✗ id "sib" (ทีม (party:ko · js/world-map.js:1378 · VillageLife.ALLY_STATS)) ไม่ใช่ชาวบ้านใน VillageLife.P — VillageMind.fillSlots เติม {who}/{other} เป็น "sib|sib" ไม่ใช้ whoName ที่ส่งมา → ผู้เล่นอ่าน "sib" ในบทชาวบ้าน (ต้นเหตุ: ใช้ `e.who ? nm(e.who)` ก่อน whoName · nm คืน id เมื่อไม่อยู่ใน P) · `js/village-mind.js:148`
+ไม่พบ
 
 ## ⏸ ยังไม่ได้ตรวจ
 - ข้อความที่สร้างในฟังก์ชัน (ผลทางแยก · บทจาก `run()` · toast ในโค้ด UI) ไม่อยู่ในตารางข้อมูล — ส่วนที่ตัวจำลองเล่นได้ตรวจในเครื่องมือของมัน ส่วน UI ต้อง e2e
