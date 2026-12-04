@@ -2,16 +2,21 @@
  "tool": "audit-player-text",
  "date": "2026-12-04",
  "total": {
-  "x": 1,
-  "warn": 0
+  "x": 2,
+  "warn": 2
  },
  "sections": {
   "T": {
    "x": 1,
    "warn": 0
+  },
+  "U": {
+   "x": 1,
+   "warn": 2
   }
  },
  "x": [
-  "T:Endings.ENDINGS.third.world:นูเลทกับทาลชอร์สงบศึกแบบ"
+  "T:Endings.ENDINGS.third.world:นูเลทกับทาลชอร์สงบศึกแบบ",
+  "U:endings.js:ไม่เข้าข้างแสงหรือเงา·สง"
  ]
 }

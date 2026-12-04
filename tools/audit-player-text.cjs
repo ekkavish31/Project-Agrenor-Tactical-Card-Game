@@ -42,6 +42,81 @@ for (const [mod, keys] of Object.entries(MODS)) { const o = GG[mod]; if (!o) { f
 const byText = new Map(); for (const h of hits) { const x = byText.get(h.t) || { ...h, n: 0, ps: [] }; x.n++; x.ps.push(h.p); byText.set(h.t, x) }
 for (const h of byText.values()) find('T', '✗', h.p.replace(/\[\d+\]/g, '[]') + ':' + h.t.replace(/\s+/g, '').slice(0, 24), `${h.w} · "${md(h.t, 90)}" · ${h.n} ที่ (${md(h.ps.slice(0, 3).join(', '), 120)})`, cite(h.t));
 
+/* ---------- U · text written in the CODE (H5-3 · 4 Dec 2026): toasts · dialogs · menus · buttons · labels that are string literals, not data tables ----------
+   Every js/*.js file is read as source: each string literal with Thai in it (template parts ${…} dropped · HTML tags/attributes and CSS rules removed · in a CSS block only
+   `content:"…"` counts) goes through the same rule. Texts already scanned in T are skipped. A hit in player code is a CANDIDATE (⚠) until a person reads it:
+   the ones read and confirmed shown to the player are listed in U_CONFIRMED (✗) with the line that shows them; dev-only lines in U_DEV_TEXT with the switch that hides them. */
+const U_DEV_FILES = [   /* creator tools: the player never opens them (editor.html · asset-studio.html · edit mode · dev switches) — counted, not judged */
+  [/^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|code-monsters|character-scale|asset-manifest|attack-profiles)/, 'เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ)'],
+  [/^game-settings\.js$/, 'สำเนาผัง/การตั้งค่าที่ push เป็น JSON (ชื่อสถานที่อยู่ในค่า ไม่ได้แสดงทั้งก้อน)'],
+  [/^(story-map-|realm-proposals|realm-cells)/, 'หน้าแผนที่เรื่อง story-map.html ของผู้สร้าง'],
+  [/^vfx-/, 'หน้าทดลองเอฟเฟกต์ vfx-*-preview.html']
+];
+const U_NOT_SHOWN = [{ key: 'q', why: NOT_SHOWN.q }, { file: 'town-enclosure.js', key: 'note', why: 'บันทึกที่มาของชนิดรั้ว (canon/ข้อเสนอ) ให้ผู้สร้าง — ไม่มีโค้ดเกมแสดง' }, { file: 'town-enclosure.js', key: 'basis', why: 'canon/proposal ของรั้ว' }];
+const U_DEV_TEXT = [
+  { file: 'run-slots.js', re: /ย้อนโปรเกรส \(dev\)/, why: 'Time machine เปิดเฉพาะโหมดนักพัฒนา (`tmDev` js/run-slots.js:25)' },
+  { file: 'story-quests.js', re: /Story\.reset\(\)/, why: 'ปุ่ม "ข้ามบทนำ" มีเฉพาะ `projectA.dev` = 1 (js/story-quests.js:374)' },
+  { file: 'console-ui.js', re: /ย้อนโปรเกรส \(dev\)/, why: 'เมนูระบบแสดงข้อนี้เฉพาะ `RS().tm.dev()` (โหมดนักพัฒนา)' },
+  { file: 'core.js', re: /version 2|ห้ามเปลี่ยน id หรือ kind/, why: 'ข้อความ Error ภายใน `validateConfig` — ถูก catch แล้วแสดงคำไทย "อ่านข้อมูลการ์ดเดิมไม่ได้…" แทน (js/core.js:6)' }
+];
+const U_CONFIRMED = [   /* read by a person: shown to the player (✗) */
+  { file: 'endings.js', re: /ranger/, why: 'คำอธิบายตอนจบ `desc` แสดงในหน้าต่าง "จุดตัดสินใจสุดท้าย" (js/world-map.js:773 `esc(o.desc)`) — คำเดียวกับ `world` ของ third (ข้อ "ranger" ใน USER-TODO ⑧)' },
+  /* read: shown to the player, but the word may be on purpose → ⚠ until the creator chooses (USER-TODO ⑧) */
+  { file: 'settings.js', re: /\(fps\)/, sev: '⚠', why: 'อ่านแล้ว: ป้าย "วัดประสิทธิภาพ (fps)" ในหน้าต่างตั้งค่า (js/settings.js:19) ผู้เล่นเห็น — คำเทคนิคตั้งใจหรือเปลี่ยนเป็น "เฟรมต่อวินาที" ให้ผู้ใช้ตัดสิน' },
+  { file: 'title-screen.js', re: /assets\/audio\/bgm/, sev: '⚠', why: 'อ่านแล้ว: หน้าเครดิต (CREDITS js/title-screen.js:42-49) แสดง path ไฟล์แทนชื่อผู้ทำดนตรี — ใส่เครดิตจริงหรือคำไทย ให้ผู้ใช้ตัดสิน' }
+];
+function literals(src) {   /* string literals of a JS source with their line and the object key in front (regex literals skipped) */
+  const out = []; let i = 0, line = 1, last = ''; const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') { line++; i++; continue }
+    if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue }
+    if (c === '/' && src[i + 1] === '*') { i += 2; while (i < n && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') line++; i++ } i += 2; continue }
+    if (c === '/' && (!last || '(,=:[!&|?{};+-*%<>~^'.includes(last))) {   /* a regex literal: skip to its closing slash (classes [...] may hold a slash) */
+      let cls = false; i++; while (i < n && src[i] !== '\n') { const d = src[i]; if (d === '\\') { i += 2; continue } if (d === '[') cls = true; else if (d === ']') cls = false; else if (d === '/' && !cls) { i++; break } i++ }
+      while (i < n && /[a-z]/.test(src[i])) i++; last = 'r'; continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const q = c, l0 = line, key = (src.slice(Math.max(0, i - 40), i).match(/([A-Za-z_$][\w$]*)\s*:\s*$/) || [])[1] || ''; let s = ''; i++;
+      while (i < n) {
+        const d = src[i];
+        if (d === '\\') { s += src[i + 1] === 'n' ? ' ' : src[i + 1]; i += 2; continue }
+        if (q === '`' && d === '$' && src[i + 1] === '{') { let k = 1; i += 2; s += '\u0001'; while (i < n && k) { const e = src[i]; if (e === '{') k++; else if (e === '}') k--; else if (e === '\n') line++; else if (e === '`' || e === "'" || e === '"') { const qq = e; i++; while (i < n && src[i] !== qq) { if (src[i] === '\\') i++; else if (src[i] === '\n') line++; i++ } } i++ } continue }
+        if (d === q) { i++; break }
+        if (d === '\n') { if (q !== '`') break; line++ }
+        s += d; i++;
+      }
+      out.push({ s, line: l0, key }); last = 's'; continue
+    }
+    if (!/\s/.test(c)) last = c; i++;
+  }
+  return out;
+}
+const CSS_RULE = /\{\s*[a-z-]+\s*:\s*[^;{}]+(;\s*[a-z-]+\s*:\s*[^;{}]+)*;?\s*\}/;   /* a declaration block {prop: value; …} — a JS handler {localStorage.setItem(…)} is not one */
+const uClean = s => {
+  if (CSS_RULE.test(s)) s = [...s.matchAll(/content\s*:\s*(['"])(.*?)\1/g)].map(m => m[2]).join(' ');   /* a style block: only generated text counts */
+  return s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<\/?[a-zA-Z\u0001][^>]*>?/g, ' ').replace(/^[^<>]*?["']\s*\/?>/, ' ')
+    .replace(/\[[a-z-]+[*^$~|]?=("[^"]*"|'[^']*'|[^\]]*)\]/g, ' ')   /* attribute selectors [aria-label="…"] (querySelector strings) */
+    .replace(/\b[a-z-]+="[^"]*"?/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ').replace(/\u0001/g, ' ');
+};
+const seenT = new Set(); { const add = (v, d, seen) => { if (d > 12 || v == null) return; if (typeof v === 'string') { if (THAI.test(v)) seenT.add(v); return } if (typeof v !== 'object' || v instanceof RegExp || seen.has(v)) return; seen.add(v); for (const x of Array.isArray(v) ? v : Object.values(v)) add(x, d + 1, seen) };
+  for (const [mod, keys] of Object.entries(MODS)) { const o0 = GG[mod]; if (o0) { const seen = new Set(); for (const k of keys || Object.keys(o0)) if (typeof o0[k] !== 'function') add(o0[k], 0, seen) } } }
+const U = { files: 0, literals: 0, game: 0, dev: {}, devText: [], notShown: {}, hits: [] };
+for (const f of JS) {
+  const devWhy = (U_DEV_FILES.find(([re]) => re.test(f)) || [])[1];
+  U.files++;
+  for (const { s, line, key } of literals(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))) {
+    if (!THAI.test(s) || seenT.has(s)) continue; U.literals++;
+    const ns = U_NOT_SHOWN.find(x => x.key === key && (!x.file || x.file === f)); if (ns) { U.notShown[key] = (U.notShown[key] || 0) + 1; continue }
+    const cs = uClean(s); if (!THAI.test(cs)) continue;   /* the Thai was only inside markup (an aria-label of a selector …) */
+    const w = BT.why(cs, { raw: true, slots: SLOTS }); if (!w) continue;
+    if (devWhy) { (U.dev[devWhy] ||= new Set()).add(f); U.dev[devWhy].n = (U.dev[devWhy].n || 0) + 1; continue }
+    const dt = U_DEV_TEXT.find(x => x.file === f && x.re.test(s)); if (dt) { U.devText.push({ at: 'js/' + f + ':' + line, why: dt.why }); continue }
+    U.game++; const cf = U_CONFIRMED.find(x => x.file === f && x.re.test(s)), at = 'js/' + f + ':' + line;
+    find('U', cf ? (cf.sev || '✗') : '⚠', f + ':' + uClean(s).replace(/\s+/g, '').slice(0, 24), `${w} · "${md(uClean(s).replace(/\s+/g, ' ').trim(), 100)}"${cf ? ' — ' + cf.why : ' — ผู้สมัคร: ยังไม่ได้อ่านยืนยันว่าแสดงต่อผู้เล่น'}`, at);
+  }
+}
+
 /* ---------- V · the event contract ---------- */
 /* every call that hands an event to the village memory: world-map's ev() wrapper (js/world-map.js:39) · Mind / MIND / M .emit · village-mind's own emit() */
 const SITES = [], RECV = /(?<![\w.])(ev|emit)\(|\b(Mind|MIND|M|mind)\??\.emit(?:\?\.)?\(/g;
@@ -82,19 +157,23 @@ for (const s of SITES) {
 
 /* ---------- report ---------- */
 const xs = F.filter(f => f.sev === '✗'), ws = F.filter(f => f.sev === '⚠');
-const sum = { strings, distinctBad: byText.size, sites: SITES.length, x: xs.length, warn: ws.length, slots: SLOTS.size };
+const uDevN = Object.values(U.dev).reduce((a, x) => a + (x.n || 0), 0);
+const sum = { strings, distinctBad: byText.size, sites: SITES.length, x: xs.length, warn: ws.length, slots: SLOTS.size, codeLiterals: U.literals, codeHits: U.game, codeDevHits: uDevN };
 let o = `# รายงานข้อความที่ผู้เล่นเห็น + สัญญาเหตุการณ์ (Master Audit ข้อ 3 · HANDOFF H5)\n\n> สร้างโดย \`node tools/audit-player-text.cjs --write\` · ${new Date().toISOString().slice(0, 10)} · รายงานอย่างเดียว ไม่แก้บท/โค้ดเกม · กฎ+รายการยกเว้นกลาง \`tools/lib/bad-text.cjs\`\n\n`;
 o += `## สรุป\n- T ข้อความไทยในข้อมูลเกม ${strings} ข้อความ (${Object.keys(MODS).length} โมดูล) · ข้อความที่ผิดกฎ ${byText.size} แบบ · ช่อง {slot} ที่เกมเติมได้ ${SLOTS.size} ชื่อ\n- V จุดส่งเหตุการณ์ ${SITES.length} จุด · **✗ ${xs.length}** · ⚠ ${ws.length}\n`;
+o += `- U ข้อความไทยที่เขียนในโค้ด (toast · หน้าต่าง · ปุ่ม · ป้าย) ${U.literals} ข้อความใน ${U.files} ไฟล์ (ไม่นับที่ซ้ำกับ T) · โค้ดฝั่งผู้เล่นผิดกฎ ${U.game} (✗ ${F.filter(f => f.sec === 'U' && f.sev === '✗').length} อ่านยืนยันแล้ว · ⚠ ${F.filter(f => f.sec === 'U' && f.sev === '⚠').length} ผู้สมัคร/รอตัดสิน) · เครื่องมือผู้สร้าง ${uDevN} (ไม่นับ)\n`;
 o += `- ข้อความที่ตัวจำลองพูดจริง (หลังเติมช่อง) ตรวจในเครื่องมือของมันด้วยกฎเดียวกัน: \`tools/audit-npc-situations.cjs\` (ช่อง ✗ "ช่องว่างไม่ถูกเติม/ค่าแปลก") · \`tools/audit-crossroads.cjs\` · \`tools/audit-quests.cjs\`\n`;
 o += `\n## รายการยกเว้น (ตั้งใจเขียนละติน)\n${BT.ALLOW.map(a => '- `' + String(a.re).slice(1, -2).slice(0, 120) + '` — ' + a.why).join('\n')}\n`;
 o += `\n## T · ข้อความในข้อมูล — ${byText.size ? '✗ ' + byText.size : 'ไม่พบ'}\n${[...F.filter(f => f.sec === 'T')].map(f => `- ${f.sev} ${f.text}${f.at ? ' · `' + f.at + '`' : ''}`).join('\n')}\n`;
 o += `\nไม่สแกน (ไม่แสดงต่อผู้เล่น): ${Object.entries(NOT_SHOWN).map(([k, w]) => '`' + k + '` ' + (skipped[k] || 0) + ' ข้อความ — ' + w).join(' · ')}\n`;
+o += `\n## U · ข้อความที่เขียนในโค้ด (H5-3)\nสแกนทุก \`js/*.js\` แบบอ่านซอร์ส: ข้อความไทยในสตริง (ตัด \${…} · แท็ก/แอตทริบิวต์ HTML · กฎ CSS — ใน CSS นับแค่ \`content:\`) ด้วยกฎเดียวกัน · ✗ = อ่านแล้วยืนยันว่าผู้เล่นเห็น · ⚠ = ผู้สมัคร (ยังไม่ได้อ่าน หรือรอผู้ใช้ตัดสินคำ)\n\n${F.filter(f => f.sec === 'U').map(f => `- ${f.sev} ${f.text} · \`${f.at}\``).join('\n') || 'ไม่พบ'}\n`;
+o += `\n**ไม่ตัดสิน (ผู้เล่นไม่เห็น):**\n${Object.entries(U.dev).map(([w, fs0]) => `- ${w}: ${fs0.n} ข้อความ ใน ${fs0.size} ไฟล์ (${[...fs0].slice(0, 12).join(' · ')}${fs0.size > 12 ? ' …' : ''})`).join('\n')}\n${U.devText.map(x => `- \`${x.at}\` — ${x.why}`).join('\n')}\n${U_NOT_SHOWN.map(x => `- \`${x.key}\`${x.file ? ' ใน ' + x.file : ''} ${U.notShown[x.key] || 0} ข้อความ — ${x.why}`).join('\n')}\n`;
 o += `\n## V · สัญญาเหตุการณ์\n### id ที่ส่งเป็น who มาจากไหน (ต้องอยู่ใน VillageLife.P)\n| แหล่ง | id | ไม่อยู่ใน P |\n|---|---|---|\n${IDROWS.map(r => `| ${r.src} | ${r.n} | ${r.out.join(' ') || '—'} |`).join('\n')}\n`;
 o += `\n### เติมชื่อด้วย VillageMind.fillSlots จริง (ส่ง whoName คู่ไปด้วย)\n| id ที่ส่ง | ผล "{who}\\|{other}" | id ดิบหลุด |\n|---|---|---|\n${FILL.map(x => `| ${x.id} | ${md(x.out, 60)} | ${x.leak ? '✗' : '—'} |`).join('\n')}\n`;
 o += `\n### จุดส่งเหตุการณ์ (${SITES.length})\nwho/dest/town = ส่ง id · ชื่อ = ส่งชื่อที่แสดงได้คู่กัน (✓ มี · P = ไม่มีชื่อคู่ ต้องเป็น id ใน VillageLife.P (ดูตารางแหล่ง id) · ✗ ไม่มี · — ไม่ได้ส่ง id)\n\n| ที่ | เหตุการณ์ | who→whoName | dest→destName | town→townName |\n|---|---|---|---|---|\n`;
 for (const s of SITES) o += `| \`${s.at}\` | ${md(s.type, 40)} | ${s.who ? (s.whoName ? '✓ ' : (s.party ? '✗ ทีม ' : 'P ')) + md(s.whoV, 24) : '—'} | ${s.dest ? (s.destName ? '✓' : '✗') : '—'} | ${s.town ? (s.townName ? '✓' : '✗') : '—'} |\n`;
 o += `\n### ข้อพบ\n${F.filter(f => f.sec === 'V').map(f => `- ${f.sev} ${f.text} · \`${f.at}\``).join('\n') || 'ไม่พบ'}\n`;
-o += `\n## ⏸ ยังไม่ได้ตรวจ\n- ข้อความที่สร้างในฟังก์ชัน (ผลทางแยก · บทจาก \`run()\` · toast ในโค้ด UI) ไม่อยู่ในตารางข้อมูล — ส่วนที่ตัวจำลองเล่นได้ตรวจในเครื่องมือของมัน ส่วน UI ต้อง e2e\n- who ของผู้ซื้อร้านผู้เล่น (js/player-shop.js:176 ส่ง whoName "ชาวบ้าน" เมื่อไม่มี who) อ่านจากโค้ด ไม่ได้จำลอง · ข้อความในโมดูลที่ไม่ได้อยู่ในรายการ (UI/toast) ยังไม่ได้สแกน\n- สะกด/คำผิดภาษาไทย ชื่อเรียกไม่ตรงกันทั้งเกม ข้อความล้นกรอบ — ต้องคนอ่าน (Master Audit ข้อ 3 ส่วนที่เหลือ)\n`;
+o += `\n## ⏸ ยังไม่ได้ตรวจ\n- ข้อความที่สร้างตอนรัน (ผลทางแยก · บทจาก \`run()\`) — ส่วนที่ตัวจำลองเล่นได้ตรวจในเครื่องมือของมัน · หน้าจอจริง (ล้นกรอบ/ลำดับ) ต้อง e2e\n- who ของผู้ซื้อร้านผู้เล่น (js/player-shop.js:176 ส่ง whoName "ชาวบ้าน" เมื่อไม่มี who) อ่านจากโค้ด ไม่ได้จำลอง\n- ภาค U อ่านซอร์สแบบสถิต: ข้อความที่ประกอบจากหลายสตริง (\`'…' + x + '…'\`) ตรวจทีละชิ้น ไม่เห็นประโยคเต็ม · ข้อความในไฟล์ JSON/HTML (\`data/\` · \`*.html\`) ยังไม่ได้สแกน · ไฟล์ "เครื่องมือผู้สร้าง" ตัดสินจากชื่อไฟล์ (\`U_DEV_FILES\`)\n- สะกด/คำผิดภาษาไทย ชื่อเรียกไม่ตรงกันทั้งเกม ข้อความล้นกรอบ — ต้องคนอ่าน (Master Audit ข้อ 3 ส่วนที่เหลือ)\n`;
 console.log(JSON.stringify(sum, null, 1));
 const BL = (() => { try { return require('./lib/audit-baseline.cjs') } catch (e) { return null } })();
 if (BL) BL.run('audit-player-text', F.map(f => ({ key: f.key, sev: f.sev, text: f.text })), argv);

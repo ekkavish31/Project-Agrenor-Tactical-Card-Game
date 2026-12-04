@@ -1972,8 +1972,9 @@
       - `js/village-mind.js:148` `fillSlots` ใช้ `nm(e.who)` ก่อน `whoName` → id "sib" (สมาชิกทีม ไม่อยู่ใน `VillageLife.P`) หลุดเป็น "sib" ทั้ง `{who}` และ `{other}` · ผู้ส่ง `js/world-map.js:1378` ส่ง whoName ถูกแล้ว · id แหล่งอื่น (RECRUIT · TRAINERS · VillageJournal.EV · 'may') อยู่ใน P ทั้งหมด
   - **งาน AI ต่อ (H5):**
     - [x] (v98.1406 · ผู้ใช้สั่งทำต่อ 4 ธ.ค.) แก้ `fillSlots` `js/village-mind.js:143-152`: `{who}`/`{other}` ใช้ `P[e.who]?.name || e.whoName || คำกลาง` → ชาวบ้านพูด "ได้ยินว่าลีน่าล้มกลางสนาม…" แทน "sib" · `test-village-mind` · `test-local-people` · `test-knowledge-gate` ผ่าน · ค่าฐานใหม่: audit-player-text ✗ 2 → 1 (เหลือ "ranger") · audit-npc-situations ✗ 56 → 23 (เหลือพูดถึงตัวเองบุคคลที่สาม รอผู้ใช้)
-    - [ ] หลังผู้ใช้เลือกคำแทน "ranger" (USER-TODO) แก้ `js/endings.js:99` + `--write-baseline`
-    - [ ] ขยายการสแกนข้อความไปโมดูล UI/toast ที่ยังไม่อยู่ในรายการ `MODS` ของ `tools/audit-player-text.cjs` (⏸ ในรายงาน)
+    - [ ] หลังผู้ใช้เลือกคำแทน "ranger" (USER-TODO) แก้ทั้ง `js/endings.js:99` (`world`) และ `js/endings.js:35` (`desc` · พบเพิ่มใน H5-3) + bump เวอร์ชัน + `node tools/audit-player-text.cjs --write-baseline`
+    - [x] (4 ธ.ค. 2026 · H5-3) ขยายการสแกนข้อความไปข้อความที่เขียนในโค้ด: ภาค U ของ `tools/audit-player-text.cjs` อ่านซอร์สทุก `js/*.js` (16,110 ข้อความไทยที่ไม่ซ้ำกับภาค T) · ตัด `${…}` แท็ก/แอตทริบิวต์ HTML กฎ CSS (นับแค่ `content:`) และ selector `[attr="…"]` · ข้ามสตริงใน regex literal · แยกไฟล์เครื่องมือผู้สร้าง (`U_DEV_FILES` · 941 ข้อความ ไม่ตัดสิน) และบรรทัดที่เปิดเฉพาะโหมดนักพัฒนา/Error ภายใน (`U_DEV_TEXT` · อ่านเงื่อนไขแล้วทุกบรรทัด) · ผลที่อ่านยืนยันแล้ว: ✗ 1 ("ranger" ใน `desc` ตอนจบ) · ⚠ 2 (fps · path ในเครดิต → USER-TODO) · `tools/lib/bad-text.cjs`: ช่อง {slot} รู้จักการเติมแบบสตริง `.replace('{c}', …)` (35 ช่อง) + ALLOW ชื่อสตูดิโอ `Aetheryn Studio` · ค่าฐานใหม่ ✗ 2 · ⚠ 2 · `test-audit-baselines` 6 ok
+    - [ ] (ต่อจาก H5-3 · ⏸) สแกนข้อความใน `data/*.json` และ `*.html` · ประโยคที่ประกอบจากหลายสตริงตรวจทีละชิ้น → ตรวจหน้าจอจริงด้วย e2e (ล้นกรอบ/ลำดับคำ)
   - **ค่าฐาน:**
     - เก็บที่ `docs/audit/baselines/<tool>.json`: จำนวน ✗/ช่องว่างต่อหมวด + รายการ id ของ ✗
     - `--check`: ✗ เพิ่ม หรือมี ✗ ใหม่ → exit 1 พร้อมบอกช่อง · ✗ ลด → แจ้งให้รัน `--write-baseline`
