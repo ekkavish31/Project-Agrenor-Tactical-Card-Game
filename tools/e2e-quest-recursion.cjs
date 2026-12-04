@@ -7,7 +7,9 @@ const serve = () => new Promise(r => { const s = http.createServer((q, res) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end() } res.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res) }); s.listen(0, () => r(s)) });
 (async () => {
   const server = await serve(), base = 'http://localhost:' + server.address().port + '/', browser = await chromium.launch(), p = await (await browser.newContext({ viewport: { width: 1300, height: 800 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(base + 'index.html'); await p.waitForTimeout(20000);
+  const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/saves/v98.1300-early.json'), 'utf8'));   /* a save in the middle of the prologue, at home: a new game would sit in the opening cutscene and the village never draws */
+  await p.goto(base + 'tools/fixtures/saves/x'); await p.evaluate(k => { localStorage.clear(); for (const [a, v] of Object.entries(k)) localStorage.setItem(a, v) }, fx.keys);
+  await p.goto(base + 'index.html?skipTitle=1'); await p.waitForTimeout(15000);   /* v98.1414 · ?skipTitle=1: since the title screen (js/title-screen.js) index.html alone stops at the title and no village frame exists — the test failed on itself (Master Audit H4) */
   await p.evaluate(() => { window.Story = window.Story || {}; window.Story.questTargets = () => ({ id: 't', npc: ['kier'], place: ['market'], exit: true, spots: [], label: 'ทดสอบ' }) }); await p.waitForTimeout(3000);
   const r = await p.evaluate(async () => { const f = [...document.querySelectorAll('iframe')].find(x => { try { return x.contentWindow.Interactables } catch (e) { return false } }), w = f ? f.contentWindow : window; let n = 0, tn = 0; const o = w.Interactables.all, q = w.TownQuest.targets;
     w.Interactables.all = function () { n++; return o.apply(this, arguments) }; w.TownQuest.targets = function () { tn++; return q.apply(this, arguments) };
