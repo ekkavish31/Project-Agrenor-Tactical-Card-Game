@@ -47,14 +47,15 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
         await p.waitForTimeout(1500);
       }
       await p.waitForTimeout(1500);
-      const r = await p.evaluate(() => {
+      const r = await p.evaluate(__K => {
         const st = Story.state(), id = Story.steps[st?.i]?.id ?? (st?.mode === 'done' ? 'done' : null);
         let qt = null; try { qt = Story.questTargets() } catch (e) { qt = { err: e.message } }
         const f = [...document.querySelectorAll('iframe')].find(x => { try { return x.contentWindow.TownQuest } catch (e) { return false } }), w = f?.contentWindow;
         let marks = null; try { marks = w ? [...w.TownQuest.targets().map(t => t.label), ...w.TownQuest.objects().map(o => o.label || o.kind || 'ของเควส')].slice(0, 4) : null } catch (e) { marks = ['err:' + e.message] }   /* ◆ markers + quest objects walking in the village (runaway goats have no ◆, an edge arrow points at them) */
         const prev = Story.steps[st?.i - 1]; let prevDone = false; try { prevDone = !!(prev?.check && prev.check(st.data?.[prev.id] || {})) } catch (e) { }
-        return { i: st?.i, id, mode: st?.mode, qt: qt && { npc: qt.npc || [], place: qt.place || [], spots: (qt.spots || []).length, exit: !!qt.exit, err: qt.err }, marks, frame: w ? (w.location.pathname.split('/').pop()) : null, title: Story.trackerInfo?.().title || '', prevDone, scene: !!window.Cutscene?.isPlaying?.() };
-      }).catch(e => ({ err: e.message }));
+        const chain = (from, to) => { for (let j = from; j < to; j++) { const x = Story.steps[j], d = st.data?.[x.id] || {}; let ok = false; try { ok = !!(x.skip?.(d) || x.check?.(d)) } catch (e) { } if (!ok) return false } return true };   /* every step passed on the way finished by itself: its check() holds now (caveBack / return: at home) or its skip() is on (hospital: Kier not hurt) */
+        return { chainOk: (k0 => st && st.i > k0 && chain(k0, st.i))(__K), acts: (Story.steps[st?.i]?.acts || []).length, i: st?.i, id, mode: st?.mode, qt: qt && { npc: qt.npc || [], place: qt.place || [], spots: (qt.spots || []).length, exit: !!qt.exit, err: qt.err }, marks, frame: w ? (w.location.pathname.split('/').pop()) : null, title: Story.trackerInfo?.().title || '', prevDone, scene: !!window.Cutscene?.isPlaying?.() };
+      }, k).catch(e => ({ err: e.message }));
       await ctx.close();
       per.push({ h, er: [...new Set(er)], skips, ...r });
     }
@@ -62,10 +63,11 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
     for (const x of per) for (const e of x.er.slice(0, 2)) add('✗', key('B1') + ':' + x.h + ':' + e.replace(/[^A-Za-z]/g, '').slice(0, 30), `${x.h}:00 error: ${e}`);
     for (const x of per) if (x.err) add('✗', key('B1') + ':' + x.h + ':read', `${x.h}:00 อ่านสถานะไม่ได้: ${x.err}`);
     const moved = per.filter(x => !x.err && x.i !== k);
-    for (const x of moved) { if (x.i < k) add('✗', key('B2') + ':' + x.h, `${x.h}:00 ถอยไปขั้น ${x.id} (i=${x.i})`); else if (!(x.i === k + 1 && x.prevDone)) add('⚠', key('B2') + ':' + x.h, `${x.h}:00 ข้ามไปขั้น ${x.id} (i=${x.i}) ทันทีที่โหลด`) }
+    for (const x of moved) { if (x.i < k) add('✗', key('B2') + ':' + x.h, `${x.h}:00 ถอยไปขั้น ${x.id} (i=${x.i})`); else if (!x.chainOk) add('⚠', key('B2') + ':' + x.h, `${x.h}:00 ข้ามไปขั้น ${x.id} (i=${x.i}) ทันทีที่โหลด`) }
     const here = per.filter(x => !x.err && x.i === k);
     const told = here.some(x => x.qt && !x.qt.err && (x.qt.npc.length || x.qt.place.length || x.qt.spots || x.qt.exit));
-    if (here.length && !told && !S.world) add('⚠', key('B3'), 'ไม่บอกที่ไป (questTargets ว่าง) — ขั้นเมนู/ใช้ของ? อ่านยืนยัน');
+    const MENU_OK = { bread: 'กินขนมปังจากสมุดผนึก (ไอคอน ตัวเรา/สมุด) — ขั้นสอนเมนู ไม่มีที่ให้เดินไป (อ่านยืนยัน 4 ธ.ค.)', raid: 'ศึกเริ่มจากปุ่ม "⚔ ปกป้องหมู่บ้าน!" บนตัวบอกทาง (acts) — ขั้นต่อสู้ ไม่ใช่การเดิน (อ่านยืนยัน 4 ธ.ค. · ข้อ 4 "กดปุ่ม" ให้ผู้ใช้ตัดสินว่าต้องเดินไปไหม)' };
+    if (here.length && !told && !S.world) { if (MENU_OK[S.id]) console.log(`   · ${S.id}: ${MENU_OK[S.id]}`); else if (here.some(x => x.acts)) add('⚠', key('B3'), 'ไม่บอกที่ไป มีแต่ปุ่มบนตัวบอกทาง — อ่านยืนยัน'); else add('⚠', key('B3'), 'ไม่บอกที่ไป (questTargets ว่าง) และไม่มีปุ่ม — ผู้สมัครทางตัน อ่านยืนยัน') }
     if (here.length && told && here.every(x => !x.marks?.length) && !S.world) add('⚠', key('B4'), `ไม่มี ◆ ในหมู่บ้านทั้ง ${HOURS.join(':00 และ ')}:00 — เป้า ${JSON.stringify(here[0].qt)} (คนไม่อยู่/ในห้อง?)`);
     for (const x of here) if (S.title && x.title !== S.title && !x.scene) add('⚠', key('B5') + ':' + x.h, `${x.h}:00 ตัวบอกทางแสดง "${x.title}" ไม่ใช่ "${S.title}"`);
     const mine = findings.filter(f => f.key.split(':')[1] === S.id);
