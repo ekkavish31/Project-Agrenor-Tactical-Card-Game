@@ -153477,6 +153477,71 @@
       "usedIn": "js/world-map.js landmarks and town panel"
     },
     {
+      "id": "settlement-nirasa",
+      "file": "assets/world/settlements/nirasa.webp",
+      "category": "village-map",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "subject": "นครเนียราซา",
+      "usedIn": "js/world-map.js landmarks and town panel"
+    },
+    {
+      "id": "settlement-nolasa",
+      "file": "assets/world/settlements/nolasa.webp",
+      "category": "village-map",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "subject": "นครโนลาซา",
+      "usedIn": "js/world-map.js landmarks and town panel"
+    },
+    {
+      "id": "settlement-palasa",
+      "file": "assets/world/settlements/palasa.webp",
+      "category": "village-map",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "subject": "นครฟาลาซา",
+      "usedIn": "js/world-map.js landmarks and town panel"
+    },
+    {
+      "id": "settlement-nulasa",
+      "file": "assets/world/settlements/nulasa.webp",
+      "category": "village-map",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "subject": "นครนูลาซา",
+      "usedIn": "js/world-map.js landmarks and town panel"
+    },
+    {
+      "id": "settlement-brookmere",
+      "file": "assets/world/settlements/brookmere.webp",
+      "category": "village-map",
+      "status": "final",
+      "transparent": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "subject": "หมู่บ้านบรู๊คเมียร์",
+      "usedIn": "js/world-map.js landmarks and town panel"
+    },
+    {
       "id": "portrait-boss-treant-neutral",
       "file": "assets/portraits/boss-treant-neutral.webp",
       "category": "characters",
