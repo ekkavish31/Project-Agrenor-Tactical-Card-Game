@@ -102152,7 +102152,8 @@
           "status": "final",
           "note": "ก่อนใส่ภาพใหม่"
         }
-      ]
+      ],
+      "artRevision": "v98.1409"
     },
     {
       "id": "npc-berg-se-stand",
@@ -102186,7 +102187,8 @@
           "status": "final",
           "note": "ก่อนใส่ภาพใหม่"
         }
-      ]
+      ],
+      "artRevision": "v98.1409"
     },
     {
       "id": "npc-ken-sw-stand",
@@ -102479,7 +102481,8 @@
           "status": "final",
           "note": "ก่อนใส่ภาพใหม่"
         }
-      ]
+      ],
+      "artRevision": "v98.1409"
     },
     {
       "id": "npc-berg-nw-stand",
@@ -102520,7 +102523,8 @@
           "status": "final",
           "note": "ก่อนใส่ภาพใหม่"
         }
-      ]
+      ],
+      "artRevision": "v98.1409"
     },
     {
       "id": "npc-ken-ne-stand",
@@ -104021,7 +104025,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261115-215211",
+      "artRevision": "v98.1409",
       "usedIn": "NPC เบิร์ก · เดินก้าวสั้น",
       "studioOwner": {
         "id": "npc:berg",
@@ -104072,7 +104076,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261115-215211",
+      "artRevision": "v98.1409",
       "usedIn": "NPC เบิร์ก · เดินก้าวสั้น",
       "studioOwner": {
         "id": "npc:berg",
@@ -104408,7 +104412,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261115-215116",
+      "artRevision": "v98.1409",
       "usedIn": "NPC เบิร์ก · เดินก้าวสั้น",
       "studioOwner": {
         "id": "npc:berg",
@@ -104459,7 +104463,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261115-215115",
+      "artRevision": "v98.1409",
       "usedIn": "NPC เบิร์ก · เดินก้าวสั้น",
       "studioOwner": {
         "id": "npc:berg",
@@ -120735,7 +120739,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100025",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-sw-windup/20261122-100024.webp",
@@ -120784,7 +120788,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100025",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-se-windup/20261122-100024.webp",
@@ -120826,7 +120830,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100158",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-sw-strike/20261122-100157.webp",
@@ -120875,7 +120879,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100158",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-se-strike/20261122-100157.webp",
@@ -120917,7 +120921,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100314",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-sw-guard/20261122-100313.webp",
@@ -120966,7 +120970,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100314",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-se-guard/20261122-100313.webp",
@@ -121008,7 +121012,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100451",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-sw-hit/20261122-100450.webp",
@@ -121057,7 +121061,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100451",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-se-hit/20261122-100450.webp",
@@ -121099,7 +121103,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100525",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-sw-down/20261122-100523.webp",
@@ -121148,7 +121152,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100524",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-se-down/20261122-100523.webp",
@@ -122324,7 +122328,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-101018",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-ne-windup/20261122-101016.webp",
@@ -122359,7 +122363,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-101016",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-nw-windup/20261122-101016.webp",
@@ -122394,7 +122398,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-102329",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-ne-strike/20261122-102326.webp",
@@ -122436,7 +122440,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-101155",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-nw-strike/20261122-101154.webp",
@@ -122471,7 +122475,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-101257",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-ne-guard/20261122-101255.webp",
@@ -122506,7 +122510,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-101256",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-nw-guard/20261122-101255.webp",
@@ -122541,7 +122545,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-102329",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-ne-hit/20261122-102326.webp",
@@ -122583,7 +122587,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-101358",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-nw-hit/20261122-101358.webp",
@@ -122618,7 +122622,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-102357",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-ne-down/20261122-102326.webp",
@@ -122653,7 +122657,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-102356",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-nw-down/20261122-102326.webp",
@@ -135442,7 +135446,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-1/20261122-110937.webp",
@@ -135492,7 +135496,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-2/20261122-110937.webp",
@@ -135542,7 +135546,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-3/20261122-110937.webp",
@@ -135592,7 +135596,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-4/20261122-110937.webp",
@@ -135642,7 +135646,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-5/20261122-110937.webp",
@@ -135692,7 +135696,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-6/20261122-110937.webp",
@@ -135742,7 +135746,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-7/20261122-110937.webp",
@@ -135792,7 +135796,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-8/20261122-110937.webp",
@@ -135842,7 +135846,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-9/20261122-110937.webp",
@@ -135892,7 +135896,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-10/20261122-110937.webp",
@@ -135942,7 +135946,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-11/20261122-110937.webp",
@@ -136289,7 +136293,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-1/20261122-094954.webp",
@@ -136325,7 +136329,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-2/20261122-094954.webp",
@@ -136361,7 +136365,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-3/20261122-094954.webp",
@@ -136397,7 +136401,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-4/20261122-094954.webp",
@@ -136433,7 +136437,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-5/20261122-094954.webp",
@@ -136469,7 +136473,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-6/20261122-094954.webp",
@@ -136505,7 +136509,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-7/20261122-094954.webp",
@@ -136541,7 +136545,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-8/20261122-094954.webp",
@@ -136577,7 +136581,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-9/20261122-094954.webp",
@@ -136613,7 +136617,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-10/20261122-094954.webp",
@@ -136649,7 +136653,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-11/20261122-094954.webp",
@@ -136974,7 +136978,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-090858",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-sw-idle/20261122-090858.webp",
@@ -137009,7 +137013,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261120-212529",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-se-idle/mwp2kltc-50s8.webp",
@@ -137037,7 +137041,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100823",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-ne-idle/20261122-100823.webp",
@@ -137072,7 +137076,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-100824",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/tactics-berg-nw-idle/20261122-100823.webp",
@@ -139238,7 +139242,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139274,7 +139278,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139310,7 +139314,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139346,7 +139350,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139382,7 +139386,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139418,7 +139422,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139454,7 +139458,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094954",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139490,7 +139494,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094955",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139526,7 +139530,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094955",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139562,7 +139566,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094955",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139598,7 +139602,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094955",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139634,7 +139638,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-094955",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -139676,7 +139680,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-2",
@@ -139703,7 +139707,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-3",
@@ -139730,7 +139734,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-4",
@@ -139757,7 +139761,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-5",
@@ -139784,7 +139788,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-6",
@@ -139811,7 +139815,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-7",
@@ -139838,7 +139842,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-8",
@@ -139865,7 +139869,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-9",
@@ -139892,7 +139896,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-10",
@@ -139919,7 +139923,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-11",
@@ -139946,7 +139950,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7ccus"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-sw-walk-12",
@@ -139973,7 +139977,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-094959",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-sw-walk-12/20261122-094954.webp",
@@ -140003,7 +140007,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140046,7 +140050,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140089,7 +140093,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140132,7 +140136,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140175,7 +140179,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140218,7 +140222,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140261,7 +140265,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110938",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140304,7 +140308,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140347,7 +140351,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140390,7 +140394,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140433,7 +140437,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140476,7 +140480,7 @@
         0.5,
         0.9375
       ],
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "studioAllyWalk": true,
       "studioOwner": {
         "id": "ally:berg",
@@ -140525,7 +140529,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-2",
@@ -140552,7 +140556,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-3",
@@ -140579,7 +140583,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-4",
@@ -140606,7 +140610,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-5",
@@ -140633,7 +140637,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-6",
@@ -140660,7 +140664,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-7",
@@ -140687,7 +140691,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-8",
@@ -140714,7 +140718,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-9",
@@ -140741,7 +140745,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-10",
@@ -140768,7 +140772,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-11",
@@ -140795,7 +140799,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "mwr7e2r0"
+      "artRevision": "v98.1409"
     },
     {
       "id": "studio-ally-berg-ne-walk-12",
@@ -140822,7 +140826,7 @@
         "name": "Berg",
         "group": "characters"
       },
-      "artRevision": "20261122-110939",
+      "artRevision": "v98.1409",
       "history": [
         {
           "file": "assets/_versions/studio-ally-berg-ne-walk-12/20261122-110937.webp",
@@ -155459,7 +155463,8 @@
         511,
         665
       ],
-      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947"
+      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947",
+      "artRevision": "v98.1409"
     },
     {
       "id": "portrait-berg-happy",
@@ -155471,7 +155476,8 @@
         511,
         665
       ],
-      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947"
+      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947",
+      "artRevision": "v98.1409"
     },
     {
       "id": "portrait-berg-angry",
@@ -155483,7 +155489,8 @@
         511,
         665
       ],
-      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947"
+      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947",
+      "artRevision": "v98.1409"
     },
     {
       "id": "portrait-berg-worry",
@@ -155495,7 +155502,8 @@
         511,
         665
       ],
-      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947"
+      "usedIn": "StoryActors · StoryCast · BattlePortrait v98.947",
+      "artRevision": "v98.1409"
     },
     {
       "id": "portrait-shep-neutral",
