@@ -1,0 +1,17 @@
+{
+ "tool": "audit-town",
+ "date": "2026-12-04",
+ "total": {
+  "x": 1,
+  "warn": 9
+ },
+ "sections": {
+  "A": {
+   "x": 1,
+   "warn": 9
+  }
+ },
+ "x": [
+  "A:nulasa:locals"
+ ]
+}
