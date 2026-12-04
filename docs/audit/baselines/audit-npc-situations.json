@@ -1,0 +1,39 @@
+{
+ "tool": "audit-npc-situations",
+ "date": "2026-12-04",
+ "total": {
+  "x": 23,
+  "warn": 0
+ },
+ "sections": {
+  "D": {
+   "x": 23,
+   "warn": 0
+  }
+ },
+ "x": [
+  "D:berg:event:party:koเกิดกับตัวเอง",
+  "D:berg:event:shop:saleเกิดกับตัวเอง",
+  "D:bram:event:party:koเกิดกับตัวเอง",
+  "D:bryn:event:shop:saleเกิดกับตัวเอง",
+  "D:ella:event:shop:saleเกิดกับตัวเอง",
+  "D:hilda:event:shop:saleเกิดกับตัวเอง",
+  "D:joe:event:shop:saleเกิดกับตัวเอง",
+  "D:ken:event:shop:saleเกิดกับตัวเอง",
+  "D:kier:event:party:koเกิดกับตัวเอง",
+  "D:luna:event:party:koเกิดกับตัวเอง",
+  "D:may:event:shop:saleเกิดกับตัวเอง",
+  "D:mil:event:party:koเกิดกับตัวเอง",
+  "D:mother:event:shop:saleเกิดกับตัวเอง",
+  "D:nadia:event:duel:loseเกิดกับตัวเอง",
+  "D:nadia:event:duel:winเกิดกับตัวเอง",
+  "D:nadia:event:party:koเกิดกับตัวเอง",
+  "D:olwen:event:party:koเกิดกับตัวเอง",
+  "D:oren:event:shop:saleเกิดกับตัวเอง",
+  "D:orla:event:party:koเกิดกับตัวเอง",
+  "D:pip:event:shop:saleเกิดกับตัวเอง",
+  "D:ren:event:party:koเกิดกับตัวเอง",
+  "D:sigrid:event:party:koเกิดกับตัวเอง",
+  "D:tess:event:shop:saleเกิดกับตัวเอง"
+ ]
+}

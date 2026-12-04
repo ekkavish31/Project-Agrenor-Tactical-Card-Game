@@ -1,0 +1,24 @@
+{
+ "name": "legacy-forge-v2",
+ "made": "2026-12-04",
+ "from": {
+  "rev": "hand",
+  "version": null,
+  "schema": null
+ },
+ "scenario": "legacy",
+ "hand": "ทำมือจาก v98.913-early (ประวัติ git เริ่มที่ v98.913 — รูปแบบเซฟที่เก่ากว่านั้นสร้างจากโค้ด migrate ที่ยังอยู่ในเกม)",
+ "what": "เซฟรุ่น v2 (ไพ่ 3 ใบ) · core.js:11 ย้ายเลเวล/แก่นพลัง/อุปกรณ์/วัน · แก่นพลังเดิมเปลี่ยนเป็น EXP ตัวละคร (ตั้งใจ · village-core.js:22)",
+ "expect": {
+  "day": 9,
+  "levels3": [
+   3,
+   2,
+   4
+  ],
+  "essenceToXp": true
+ },
+ "keys": {
+  "three-card-forge-v2": "{\"levels\":[3,2,4],\"essence\":12,\"loot\":[1],\"inventory\":[{\"id\":4,\"name\":\"ดาบเก่า\"}],\"equipped\":4,\"day\":9}"
+ }
+}

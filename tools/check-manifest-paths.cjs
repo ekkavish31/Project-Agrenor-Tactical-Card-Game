@@ -19,4 +19,21 @@ for (const f of ['js/asset-manifest.js', 'data/asset-manifest.json']) {
 }
 /* v98.437 · a RETIRED picture (manifest.retired) must not be listed again — an old staged Cart can bring it back */
 let back = 0; { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/asset-manifest.json'), 'utf8')), R = new Set(o.retired || []); for (const a of o.assets || []) if (R.has(a.file)) { back++; console.log('✗ retired but listed again: ' + a.file) } }
-const bad = (FIX ? 0 : drift) + back; console.log(bad ? (back ? '✗ retired pictures are listed again' : '✗ run with --fix') : '✓ no extension drift · no retired picture listed'); process.exit(bad ? 1 : 0);
+/* v98.1412 · no-regression mode (Master Audit ข้อ 13 กันถอย · tools/lib/audit-baseline.cjs): --write-baseline / --check · docs/audit/baselines/check-manifest-paths.json
+   ✗ = a picture the manifest calls final / in use whose file is not on disk (the game asks for it → 404) · extension drift · a retired picture listed again
+   ⚠ = missing files the manifest already marks unused / planned / missing, and old versions under assets/_versions (history, not loaded by the game) */
+if (process.argv.includes('--check') || process.argv.includes('--write-baseline')) {
+  const BL = require('./lib/audit-baseline.cjs'), F = [], o = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/asset-manifest.json'), 'utf8')), R = new Set(o.retired || []);
+  const gone = f => !fs.existsSync(path.join(ROOT, f)) && !fs.existsSync(path.join(ROOT, f.replace(/\.(png|webp)$/, f.endsWith('.png') ? '.webp' : '.png')));
+  const other = f => fs.existsSync(path.join(ROOT, f.replace(/\.(png|webp)$/, f.endsWith('.png') ? '.webp' : '.png'))) && !fs.existsSync(path.join(ROOT, f));
+  const SOFT = new Set(['unused', 'planned', 'missing']), seen = new Set();
+  for (const a of o.assets || []) { const f = a.file; if (!f || !/^assets\/.+\.(png|webp)$/.test(f)) continue; seen.add(f);
+    if (R.has(f)) F.push({ key: 'retired:' + f, sev: '✗' });
+    if (other(f)) F.push({ key: 'ext:' + f, sev: '✗' });
+    else if (gone(f)) F.push(f.startsWith('assets/_versions/') ? { key: 'versions:' + f, sev: '⚠' } : SOFT.has(a.status) ? { key: 'marked:' + f, sev: '⚠' } : { key: 'missing:' + f, sev: '✗' }) }
+  /* other paths written in the manifests (version lists, js/asset-manifest.js) */
+  for (const mf of ['js/asset-manifest.js', 'data/asset-manifest.json']) for (const m of fs.readFileSync(path.join(ROOT, mf), 'utf8').matchAll(/"(assets\/[^"?]+\.(?:png|webp))"/g)) { const f = m[1]; if (seen.has(f)) continue; seen.add(f);
+    if (other(f)) F.push({ key: 'ext:' + f, sev: '✗' }); else if (gone(f)) F.push(f.startsWith('assets/_versions/') ? { key: 'versions:' + f, sev: '⚠' } : { key: 'ref:' + f, sev: '⚠' }) }
+  BL.run('check-manifest-paths', F);
+}
+const bad = (FIX ? 0 : drift) + back; console.log(bad ? (back ? '✗ retired pictures are listed again' : '✗ run with --fix') : '✓ no extension drift · no retired picture listed'); process.exit(bad ? 1 : (process.exitCode || 0));   /* v98.1412 · keep a failed --check */

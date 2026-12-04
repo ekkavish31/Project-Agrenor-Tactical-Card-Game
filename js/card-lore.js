@@ -201,7 +201,7 @@
     if (/^g-maya/.test(id)) return { desc: 'ชิ้นส่วนที่ต่างจากของที่ได้จากสัตว์ชนิดเดียวกันตามปกติ มีบางอย่างในเนื้อของมันที่ทำให้มองซ้ำ คนส่วนใหญ่ขายมันทิ้ง แต่บางคนเก็บไว้ เพราะมีใครบางคนดูสนใจของแบบนี้เป็นพิเศษ' };
     return null;
   }
-  /* v98.1405 · Master Audit: 77 combat-card entries are written as 't-<id>' but the cards are 'a-<id>' (js/card-studio.js) → read either spelling */
-  const alias = id => (typeof id === 'string' && /^[at]-/.test(id)) ? L[(id[0] === 'a' ? 't-' : 'a-') + id.slice(2)] : null;
-  root.CardLore = { get: id => L[id] || alias(id) || fallback(id) || null, kindLine: (id, card) => kindLine(L[id] ? id : (alias(id) ? (id[0] === 'a' ? 't-' : 'a-') + id.slice(2) : id), card), all: () => L };
+  /* v98.1413 · Master Audit 1ซ (tools/audit-cards.cjs C3): the combat-card stories below are written as 't-<id>' but every card id is 'a-<id>'
+     (js/starter-kit.js:41 → js/item-get.js:17) — 77 stories were never shown. get('a-x') now falls back to 't-x' (content unchanged) */
+  root.CardLore = { get: id => L[id] || (/^a-/.test(id || '') && L['t-' + id.slice(2)]) || fallback(id) || null, kindLine, all: () => L };
 })(globalThis);
