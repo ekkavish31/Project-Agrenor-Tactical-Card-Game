@@ -2007,6 +2007,6 @@
 
 ## ถนน WebGL (เริ่ม 4 ธ.ค. 2026 · v98.1406)
 - [x] ขั้น 1 ต้นแบบ `js/road-gl.js` + `road-gl-demo.html` (ทางตรง/โค้ง/แยก) — รอผู้สร้างดูหน้าตา (`docs/USER-TODO.md`)
-- [ ] ขั้น 2 ใส่ใน `village-town.html` หลัง flag `?roadgl=1`: แปลง `roadMainLines/roadLaneLines/roadExitLines` (world y×2) → `RoadGL.setRoads` · ข้ามการวาดถนนลง `terrain` · ตัดถนนในฐานอาคาร (`fpClip`) · ทางเชื่อมประตู/ลาน · ถนนดินทางออก · ให้พื้นที่วาด (`TownPaint`) ไม่ทับถนน · วาดชั้นเดียวกับน้ำ (ก่อนสไปรต์) · รวม GL context กับน้ำ/กำแพง
+- [x] ขั้น 2 (v98.1410 ใช้แทนของเดิมแล้ว `?roadgl=0` = ถนนเดิม · ผู้สร้างอนุมัติหน้าตา) ใส่ใน `village-town.html`: แปลง `roadMainLines/roadLaneLines/roadExitLines` (world y×2) → `RoadGL.setRoads` · ข้ามการวาดถนนลง `terrain` · ตัดถนนในฐานอาคาร (`fpClip`) · ทางเชื่อมประตู/ลาน · ถนนดินทางออก · ให้พื้นที่วาด (`TownPaint`) ไม่ทับถนน · วาดชั้นเดียวกับน้ำ (ก่อนสไปรต์) · รวม GL context กับน้ำ/กำแพง
 - [ ] ขั้น 3 เปิดเป็นค่าเริ่มต้นหลังผู้สร้างวัด fps · เลิกใช้ `road-sheet-*`/`road-strips`/`road-curves` (เก็บเป็น fallback เมื่อไม่มี WebGL2)
 
