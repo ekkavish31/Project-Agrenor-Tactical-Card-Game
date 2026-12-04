@@ -28,3 +28,6 @@
   - **ขั้นเควส** (บทนำ `js/story-quests.js` · เรื่องหลัก `js/main-quests.js`: คนที่ต้องคุย · ที่/สถานี `at:` · เป้า · คำใบ้ · ฉาก · ธง · รางวัล · ปุ่มเมือง `OWNED` · เซฟเก่า) → skill `.claude/skills/quest-authoring/SKILL.md` · ตรวจ `node tools/audit-quests.cjs --step <id>`
   - **การ์ด · มอนสเตอร์ · ไอเทม** (ผู้สร้างอนุมัติ 4 ธ.ค. 2026 · ชื่อ · กติกา · ข้อความ · เรื่อง · ภาพ · ทางได้ · ร้าน/ครู/รังบอส · ที่เกิด · ราคา) → skill `.claude/skills/card-authoring/SKILL.md` · ตรวจ `node tools/audit-cards.cjs --id <id>` · canon: มอนสเตอร์ไม่ดรอปการ์ด
   - ก่อนบอกว่าเสร็จ: `node tools/test-audit-baselines.cjs` ต้องผ่าน (ไม่มี ✗ ใหม่) · ห้ามเขียนค่าฐานใหม่เพื่อกลบ ✗ ที่เพิ่ม
+
+- **Authoring กับ Audit (ผู้ใช้ตกลง 4 ธ.ค. 2026):** skill `*-authoring` = **สร้าง/แก้** สิ่งนั้น (creation เป็นขั้นตอนข้างใน ไม่ใช่ skill แยก) **ไม่รวมการตรวจ** · การตรวจย้อนหลังทั้งระบบอยู่ที่ Master Audit · **เพิ่ม skill `*-authoring` ตัวใหม่ต้องทำใน commit เดียวกัน 3 อย่าง:** (1) หัวข้อคู่ใน `.claude/skills/master-audit/SKILL.md` และเพิ่มแถวใน "ตารางคู่ skill" (2) เครื่องมือ `tools/audit-*.cjs` ที่ skill ระบุ (หรือเขียนใน TODO ว่ายังไม่สร้าง) (3) บรรทัดงานใน `docs/TODO.md` · ชื่อรูปแบบ `<สิ่งที่สร้าง>-authoring` (เช่น `npc-authoring` · `place-authoring` ที่ยังเป็นคอนเซปต์ `docs/PLACE-AUTHORING-CONCEPT-TH.md`)
+

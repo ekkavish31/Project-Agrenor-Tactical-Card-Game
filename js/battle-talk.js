@@ -66,8 +66,9 @@
 @keyframes btL{from{transform:translateX(-60px);opacity:0}}@keyframes btR{from{transform:translateX(60px);opacity:0}}
 #btTalk .bt-pic img,#btTalk .bt-pic .bt-sprite{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2px #0009) drop-shadow(0 18px 28px #0008)}
 /* v98.1141 · a full-body SPRITE speaker (Mip) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
-#btTalk .bt-pic:has(.bt-sprite){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(40vh,380px)}
-#btTalk .bt-pic .bt-sprite{width:min(70%,34vh);aspect-ratio:1/1;background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat}
+/* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % */
+#btTalk .bt-pic:has(.bt-sprite){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
+#btTalk .bt-pic .bt-sprite{width:min(100%,68vh);aspect-ratio:1/1;background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat}
 #btTalk .bt-pic .bt-icon{font-size:min(18vh,150px);filter:drop-shadow(0 6px 10px #000c);margin-bottom:10%}
 #btTalk .bt-pic.dim{filter:brightness(.45) saturate(.7);transform:scale(.94)}
 #btTalk .bt-pic.R.shake img,#btTalk .bt-pic.L.shake img{animation:btShake .3s}@keyframes btShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}

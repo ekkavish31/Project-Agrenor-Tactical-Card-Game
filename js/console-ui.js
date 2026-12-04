@@ -101,7 +101,7 @@
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (document.getElementById('cuMenu')) { document.getElementById('cuMenu').remove(); e.preventDefault(); return }
     if (window.TownBattle?.active?.() || document.querySelector('dialog[open],.game-dialog,.cs:not([hidden]),#titleScreen,.wm-modal-bg') || document.body.classList.contains('cs-open')) return;
-    if (/village-town\.html/.test(location.pathname) && !/[?&](battle|edit)/.test(location.search) && villageMenu()) e.preventDefault();
+    if (/village-town\.html|village-place\.html|place-interior\.html/.test(location.pathname) && !/[?&](battle|edit)/.test(location.search) && villageMenu()) e.preventDefault();
   });
 
   /* ---------- v97.13 · save slots ----------
