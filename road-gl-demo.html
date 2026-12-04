@@ -1,0 +1,40 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><title>Road GL — ต้นแบบถนน WebGL</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#3f5a33;font-family:system-ui,sans-serif}
+#bg{position:fixed;inset:0;background:url(assets/terrain/ground/grass-lush.webp);background-size:256px 128px;image-rendering:auto}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:10px;top:10px;background:#fff8e6;border:2px solid #8a5a2b;border-radius:8px;padding:8px 10px;color:#3b2a18;font-size:14px;z-index:2}
+#ui button{margin:2px;padding:4px 8px;border:1px solid #8a5a2b;background:#f3e2bf;border-radius:5px;cursor:pointer}
+#lbl{position:fixed;inset:0;pointer-events:none;z-index:1}#lbl div{position:absolute;transform:translate(-50%,-50%);background:#0008;color:#fff;padding:2px 7px;border-radius:4px;font-size:13px;white-space:nowrap}
+</style>
+<div id="bg"></div><canvas id="cv"></canvas><div id="lbl"></div>
+<div id="ui"><b>ถนน WebGL (ต้นแบบขั้น 1)</b> · ลากเพื่อเลื่อน · ล้อเมาส์ซูม<br>
+ซูม: <button data-z="1">1×</button><button data-z="2">2×</button><button data-z="3.7">3.7× (เท่าในเกม)</button><button data-z="6">6×</button>
+<br>ไปที่: <button data-go="straight">ทางตรง</button><button data-go="curve">ทางโค้ง</button><button data-go="t">ทางแยก T</button><button data-go="x">สี่แยก</button><span id="st"></span></div>
+<script src="js/road-gl.js?v=v98.1407"></script>
+<script>
+/* layout on the 2:1 grid: U = (1,1)/√2 · V = (−1,1)/√2 in the ground plane (x, y×2) → grid-aligned roads run diagonally on screen like the village */
+const S=Math.SQRT1_2,G=(a,b)=>[(a-b)*S,(a+b)*S],MAIN=192+6,LANE=132+6;
+const line=(pts)=>pts.map(([a,b])=>G(a,b));
+const arc=(ca,cb,r,t0,t1,n=40)=>{const o=[];for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n;o.push([ca+Math.cos(t)*r,cb+Math.sin(t)*r])}return o};
+const roads=[
+ {pts:line([[-1600,0],[900,0]]),w:MAIN,kind:'main'},                                    /* straight + 4-way */
+ {pts:line([[0,-900],[0,700]]).concat(line(arc(420,700,420,Math.PI,Math.PI/2)).slice(1)).concat(line([[420,1120],[1500,1120]])),w:MAIN,kind:'main'},   /* through the 4-way, then a 90° curve */
+ {pts:line([[-900,0],[-900,-800]]),w:LANE,kind:'lane'},                                 /* T junction (lane off the main road) */
+ {pts:line(arc(-1250,800,500,-Math.PI/2,0,48)).concat(line([[-750,800],[-750,1400]])),w:LANE,kind:'lane'} /* a gentle lane curve on its own */
+];
+const SPOT={straight:G(-1300,0),curve:G(320,1000),t:G(-900,-80),x:G(0,0)},NAME={straight:'ทางตรง',curve:'ทางโค้ง',t:'ทางแยก T',x:'สี่แยก'};
+const cv=document.getElementById('cv'),R=RoadGL.create(cv);
+const cam={cx:SPOT.x[0],cy:SPOT.x[1],zoom:1,dpr:devicePixelRatio||1};
+if(!R){document.getElementById('st').textContent=' · ⚠ เบราว์เซอร์นี้ไม่มี WebGL2'}else R.setRoads(roads);
+function size(){cv.width=Math.round(innerWidth*cam.dpr);cv.height=Math.round(innerHeight*cam.dpr)}size();addEventListener('resize',()=>{size();draw()});
+function draw(){if(R)R.draw(cam);const bg=document.getElementById('bg'),tile=256*cam.zoom;bg.style.backgroundSize=tile+'px '+tile/2+'px';bg.style.backgroundPosition=(innerWidth/2-cam.cx*cam.zoom)+'px '+(innerHeight/2-cam.cy*.5*cam.zoom)+'px';
+ const L=document.getElementById('lbl');L.innerHTML='';for(const k in SPOT){const x=innerWidth/2+(SPOT[k][0]-cam.cx)*cam.zoom,y=innerHeight/2+(SPOT[k][1]-cam.cy)*.5*cam.zoom-120*cam.zoom*.3;const d=document.createElement('div');d.textContent=NAME[k];d.style.left=x+'px';d.style.top=y+'px';L.appendChild(d)}}
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{cam.zoom=+b.dataset.z;draw()});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{[cam.cx,cam.cy]=SPOT[b.dataset.go];draw()});
+let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,cx:cam.cx,cy:cam.cy}};onpointerup=()=>drag=null;
+onpointermove=e=>{if(!drag)return;cam.cx=drag.cx-(e.clientX-drag.x)/cam.zoom;cam.cy=drag.cy-(e.clientY-drag.y)*2/cam.zoom;draw()};
+cv.onwheel=e=>{e.preventDefault();cam.zoom=Math.max(.3,Math.min(10,cam.zoom*Math.exp(-e.deltaY*.0015)));draw()};
+const q=new URLSearchParams(location.search);if(q.get('z'))cam.zoom=+q.get('z');if(q.get('go')&&SPOT[q.get('go')])[cam.cx,cam.cy]=SPOT[q.get('go')];
+draw();
+</script>
