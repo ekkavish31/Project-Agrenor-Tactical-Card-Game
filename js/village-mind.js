@@ -140,7 +140,7 @@
     function beatFor(id) { const b = dueBeat(id); if (!b) return null; (npc(id).flags.beats ||= {})[b.id] = clock(); const t = fillSlots(sayOf(b), {}, id); save(); return t }
 
     /* ---------- text ---------- */
-    /* v98.1406 · Master Audit H5: a teammate who is not a villager (the sibling, key 'sib') used to show its raw id ("sibล้มกลางศึก") — a name comes from
+    /* v98.1412 · Master Audit H5: a teammate who is not a villager (the sibling, key 'sib') used to show its raw id ("sibล้มกลางศึก") — a name comes from
        VillageLife.P, then the event's own whoName (js/world-map.js party:ko sends it), then a plain word; an id is never shown (tools/audit-player-text.cjs) */
     function fillSlots(txt, e = {}, self) {
       const P = people(), nm = id => P[id]?.name || id, whoNm = fb => (e.who && P[e.who]?.name) || e.whoName || fb;
