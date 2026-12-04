@@ -361,7 +361,7 @@ function tracker(){if(box)return box;box=document.createElement('aside');box.id=
  box.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(e.target.closest('.stk-x')){e.stopPropagation();const st=story();if(st){st.closed=true;st.unseen=0;doSave();draw(true);badgeSync()}return}
   if(b){e.stopPropagation();act(b.dataset.act);return}if(e.target.closest('.stk-head')){const st=story();if(st){st.fold=!st.fold;doSave();draw(true)}}});return box}
 let lastHtml='';
-function draw(force){const el=tracker(),st=story();if(!st||st.mode==='off'||root.TitleScreen?.active||document.querySelector('dialog[open],.ck-reveal,.mg')){el.hidden=true;return}
+function draw(force){if(stamping)return;const el=tracker(),st=story();if(!st||st.mode==='off'||root.TitleScreen?.active||document.querySelector('dialog[open],.ck-reveal,.mg')){el.hidden=true;return}
  if(st.closed&&st.mode!=='offer'){el.hidden=true;badgeSync();return}   /* v98.337 · closed: only the badge on the 'วันนี้' icon remains */
  let html='';el.classList.toggle('stk-done',st.mode==='done');el.classList.toggle('stk-folded',!!st.fold);
  if(st.mode==='offer')html=`<div class="stk-head"><small>บทนำใหม่</small><b>เทศกาลเฟิร์นเวล</b>${stkFold(st.fold)}</div><div class="stk-body"><p class="stk-goal">เล่นบทนำ 3 วันของงานเทศกาล และการเดินทางครั้งแรก</p><p class="stk-hint">เหมาะกับเซฟใหม่ · เซฟเดิมเล่นได้ บางขั้นจะผ่านเองถ้าทำไว้แล้ว</p><div class="stk-acts"><button data-act="start" class="txt primary go" type="button">เล่นบทนำ</button><button data-act="off" class="txt" type="button">ซ่อน</button></div></div>`;
@@ -377,6 +377,23 @@ function draw(force){const el=tracker(),st=story();if(!st||st.mode==='off'||root
 function mainCard(q,st){const p=q.progress!=null?`<div class="stk-prog"><i style="width:${Math.round(q.progress*100)}%"></i></div>`:'';
  const go=q.town?stkIcon({icon:'guide',alt:'map',label:'นำทาง',tip:'เดินไป'+(q.townName||'เมืองนั้น')+'บนแผนที่โลก',primary:true},'data-act="mq-go"'):'';
  return `<div class="stk-head"><small>เรื่องหลัก · ${esc(q.chapter)}</small><b>${esc(q.title)}</b>${stkFold(st.fold)}${STK_X}</div><div class="stk-body"><p class="stk-goal">${esc(q.goal)}</p>${p}${q.hint?`<p class="stk-hint">${esc(q.hint).replace(/◆/g,'<img class="stk-gem" src="assets/ui/quest-marker.webp" alt="◆" draggable="false">')}</p>`:''}<div class="stk-acts">${go}</div></div>`}
+/* v98.1421 · STEP DONE = a "สำเร็จ" seal slams onto the quest card (creator 4 Dec 2026: "ประทับตรา สำเร็จ บนการ์ดเควส" · Juiciness 5/10 → the moment the
+   step ends had no beat of its own: the outro, the reward and the next card came one after another and felt jerky). One beat, ~1.2 s, VA look:
+   red-brown ink seal + golden aura + paper confetti (no sun rays) + the quest-done sound; THEN the outro / reward / next card follow.
+   card: the main-story card of the step that just finished (js/main-quests.js passes it: its flags are already written, so "current" is the next step).
+   A closed (hidden) card opens for the beat and closes again. Reduced motion: the seal just appears. */
+var stamping=null;   /* var: draw() reads it, and draw() can run before this line */
+function stampDone(card){if(stamping)return stamping;const st=story(),el=tracker();
+ try{root.Sfx?.play('quest-done')}catch(e){}
+ if(!st||root.TitleScreen?.active||document.querySelector('dialog[open],.ck-reveal,.mg'))return Promise.resolve(false);
+ const wasClosed=!!st.closed;if(wasClosed)st.closed=false;
+ if(card)el.innerHTML=mainCard(card,st);else draw(true);lastHtml='';el.hidden=false;el.classList.remove('stk-folded');
+ const fx=document.createElement('div');fx.className='stk-stamp-fx';fx.setAttribute('aria-hidden','true');
+ fx.innerHTML='<div class="cfx-aura"></div>'+(root.ConfettiFX?'<div class="stk-cfx">'+root.ConfettiFX.html(26)+'</div>':'')+'<div class="stk-stamp"><span>สำเร็จ</span></div>';
+ el.appendChild(fx);void el.offsetWidth;el.classList.add('stk-stamped');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ stamping=new Promise(r=>setTimeout(r,reduced?700:1250)).then(()=>{el.classList.remove('stk-stamped');fx.classList.add('out');setTimeout(()=>fx.remove(),320);stamping=null;if(wasClosed){st.closed=true;badgeSync?.()}lastHtml='';draw(true);return true});
+ return stamping}
 async function mainGo(){const q=root.MainQuests?.tracker?.(G());if(!q?.town)return;const VT=root.VillageTown;
  if(!onWorld()){if(VT?.openWorld){VT.openWorld();toast('ออกเดินทาง · ◆ สีทองอยู่เหนือ'+(q.townName||'เมืองเป้าหมาย'));setTimeout(()=>{try{VT.frame.contentWindow.WorldMap?.goTown(q.town)}catch(e){}},6000)}return}
  try{if(!VT.frame.contentWindow.WorldMap?.goTown(q.town))toast('ยังไม่รู้ทางไป'+(q.townName||''))}catch(e){}}
@@ -410,8 +427,8 @@ async function tick(){if(busy||root.QuestAnnouncement?.busy()||!G()||!V())return
   /* v98.1177 · the step was already finished before its briefing could open (e.g. the fight started the moment the hero arrived): do NOT pop the briefing after the fight — go straight to the outro. The lesson is still filed in the journal. */
   if((d.briefingPending||LESSON[step.id]&&!d.lessonSeen)&&step.check(d)){d.briefingPending=false;if(LESSON[step.id]&&!d.lessonSeen){d.lessonSeen=true;rememberLesson(step.id)}doSave()}
   if(d.briefingPending||LESSON[step.id]&&!d.lessonSeen){if(['cave','expedition'].includes(step.id))V().story.tut=step.id;doSave();if(step.id==='wake'){await questBriefing(step,d);if(root.GuidedTour&&!V().story.walkTour)await walkTour()}else await questBriefing(step,d)}
-  if(step.check(d)){d.done=true;const outroId=typeof step.outro==='function'?step.outro(d):step.outro;if(outroId){const pl=root.Cutscene.play(sceneAt(outroId));setTimeout(dropHold,900);await pl}else dropHold();await step.reward?.(d);st.i++;doSave();doRender();try{root.RunSlots?.tm?.mark()}catch(e){}   /* v98.1080 · time machine checkpoint at every new step */
-   const nx=STEPS[st.i];try{root.Sfx?.play('quest-done')}catch(e){}if(nx){if(st.closed)st.unseen=(st.unseen||0)+1;/* The next step presents its ribbon and lesson together after its intro. */tracker().classList.remove('stk-pop');void tracker().offsetWidth;tracker().classList.add('stk-pop')}else{st.mode='done';doSave()}}
+  if(step.check(d)){d.done=true;await stampDone();const outroId=typeof step.outro==='function'?step.outro(d):step.outro;if(outroId){const pl=root.Cutscene.play(sceneAt(outroId));setTimeout(dropHold,900);await pl}else dropHold();await step.reward?.(d);st.i++;doSave();doRender();try{root.RunSlots?.tm?.mark()}catch(e){}   /* v98.1080 · time machine checkpoint at every new step */
+   const nx=STEPS[st.i];if(nx){if(st.closed)st.unseen=(st.unseen||0)+1;/* The next step presents its ribbon and lesson together after its intro. */tracker().classList.remove('stk-pop');void tracker().offsetWidth;tracker().classList.add('stk-pop')}else{st.mode='done';doSave()}}
  }finally{busy=false}draw()}
 
 /* v98.1019 · a save that is ALREADY past the Light / Heavy unlock point (before this version) gets the signature cards once, with a note in the reveal */
@@ -591,7 +608,7 @@ function actionLock(id){const st=story();if(!st||st.mode!=='active'||!['buy','ca
  if(id==='buy'&&BUY_STEPS.includes(step.id))return '';
  return 'ยังไม่ถึงเวลาซื้อของ — ตอนนี้ให้ทำ "'+step.title+'" ก่อน'}
 function sibBlock(why){const t='เดี๋ยวก่อนนะ! '+String(why||'').replace(/[<>&]/g,'');try{if(root.GuidedTour?.interject){root.GuidedTour.interject(t);return true}}catch(e){}return false}
-root.Story={phase,itemUsed,menuLock,actionLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>(V()?.story?.lessons||[]).map(id=>({id,title:LESSON[id]?.[0],lines:LESSON[id]?.[1]})),lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
+root.Story={stampDone,phase,itemUsed,menuLock,actionLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>(V()?.story?.lessons||[]).map(id=>({id,title:LESSON[id]?.[0],lines:LESSON[id]?.[1]})),lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
  reset(){if(!V())return;delete V().story;init();V().story.mode='active';doSave();draw(true)},
  goto(id){const st=story()||(init(),story());const i=byId(id);if(i<0)return false;st.mode='active';st.i=i;delete st.data[id];doSave();draw(true);return true},
  skip(){const st=story();if(st){st.mode='done';doSave();draw(true)}},

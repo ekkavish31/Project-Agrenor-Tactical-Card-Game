@@ -125,7 +125,7 @@ void main(){
   float white=1.-smoothstep(.4,1.1,length(q)+(fbm(vec3(q*4.,el*6.))-.5)*.4);
   sum+=vec3(7.,6.6,5.8)*tint*white*exp(-el*32.)+vec3(1.4,1.2,.9)*tint*bell(q*.55)*exp(-el*9.);
   float ang=K<3.5&&K>2.5?atan(dir.y,dir.x):.0;vec2 sq=rot(-ang)*rv;
-  sum+=vec3(3.4,3.2,2.8)*tint*exp(-abs(sq.y)/(2.*sk)-abs(sq.x)/(110.*sk*pw))*exp(-el*12.)*.8;
+  sum+=vec3(3.4,3.2,2.8)*tint*exp(-abs(sq.y)/(2.*sk)-abs(sq.x)/(110.*sk*pw))*exp(-el*12.)*.8*(K<.5?0.:1.);   // v98.1422 · no straight streak for the sword: a flat line read as a thrust (creator 4 Dec: "ฟันยังดูใกล้เคียงแทง")
   if(el<.3){float Rs=sk*pw*(18.+120.*(1.-exp(-el*12.))),e2=(rr-Rs)/(sk*10.),pr=exp(-e2*e2)*exp(-el*9.);
    vec2 nrm=rv/max(rr,1.);vec2 dfl=vec2(nrm.x,-nrm.y)*pr*14.*sk*pw/u_size;
    bg=vec3(texture2D(u_bg,v_uv-dfl*1.2).r,texture2D(u_bg,v_uv-dfl).g,texture2D(u_bg,v_uv-dfl*.8).b);sum+=vec3(.9,.85,.7)*tint*pr*.5;}
@@ -139,11 +139,16 @@ void main(){
   }
  }
  if(K<.5){   // SWORD: one big crescent cut across the target, a smear trailing the edge, the air bent along it
-  float ang=.62+(hash(sdd)-.5)*.6,rev=sat((el+.03)/.08);
-  float c=slash(px,c0,ang,118.*sk,40.*sk,rev,10.*sk),g=slash(px,c0,ang,118.*sk,40.*sk,rev,32.*sk);
-  float fade=exp(-max(0.,el-.06)*7.);
-  sum+=(vec3(6.,6.2,6.6)*c+vec3(1.3,1.1,.7)*g*.7)*fade;
-  float sm=slash(px,c0+vec2(0.,-6.*sk),ang,96.*sk,46.*sk,rev,26.*sk)*fbm(vec3(rv*.05,el*4.));sum+=vec3(.9,.85,.7)*sm*fade*.7;
+  // v98.1422 · creator 4 Dec 2026 "ท่าฟัน มีวงริ้วฟันโค้งกว่านี้": the cut is a real ARC (~145° of a circle swept round the body, exact circle distance = smooth)
+  // instead of a shallow bezier, with two fading after-image rings behind the edge — a sweep, never a line (the spear keeps the straight thrust)
+  float ang=.62+(hash(sdd)-.5)*.6+(hash(sdd+3.)<.5?3.14159:0.),rev=sat((el+.04)/.11);
+  vec2 aq=rot(-ang)*rv;float R=112.*sk;
+  float c=arc(aq,R,1.3,rev,11.*sk),g=arc(aq,R,1.3,rev,36.*sk);
+  float fade=exp(-max(0.,el-.14)*4.2);   // the arc stays readable THROUGH the hit flash
+  sum+=(vec3(6.,6.2,6.6)*c+vec3(1.3,1.1,.7)*g*.75)*fade;
+  float e1=arc(aq+vec2(0.,-9.*sk),R*.9,1.18,sat(rev-.12),20.*sk),e2=arc(aq+vec2(0.,-18.*sk),R*.8,1.08,sat(rev-.24),14.*sk);   // after-images inside the sweep
+  sum+=vec3(1.5,1.35,1.)*(e1*.55+e2*.3)*fade;
+  float sm=arc(aq+vec2(0.,-6.*sk),R*.94,1.22,rev,26.*sk)*fbm(vec3(rv*.05,el*4.));sum+=vec3(.9,.85,.7)*sm*fade*.7;
  }else if(K<1.5){   // KNIFE: two quick crossing cuts
   for(int i=0;i<2;i++){float fi=float(i),ang=(fi<.5?.7:-.7)+(hash(sdd+fi)-.5)*.3,rev=sat((el+.02-fi*.09)/.06);vec2 q=rot(-ang)*rv;
    float c=slash(px,c0,ang,70.*sk,22.*sk,rev,5.5*sk),g=slash(px,c0,ang,70.*sk,22.*sk,rev,18.*sk),fade=exp(-max(0.,el-fi*.09-.05)*9.)*step(fi*.09-.02,el);

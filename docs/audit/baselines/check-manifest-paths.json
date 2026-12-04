@@ -2,28 +2,22 @@
  "tool": "check-manifest-paths",
  "date": "2026-12-04",
  "total": {
-  "x": 1,
-  "warn": 1029
+  "x": 0,
+  "warn": 1017
  },
  "sections": {
   "marked": {
    "x": 0,
    "warn": 253
   },
-  "missing": {
-   "x": 1,
-   "warn": 0
-  },
   "ref": {
    "x": 0,
-   "warn": 58
+   "warn": 49
   },
   "versions": {
    "x": 0,
-   "warn": 718
+   "warn": 715
   }
  },
- "x": [
-  "missing:assets/tactics/imported/ally-may-walk-se/frame-10.webp"
- ]
+ "x": []
 }
