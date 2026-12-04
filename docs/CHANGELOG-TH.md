@@ -10078,3 +10078,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 - **§42 C4 (บางส่วน):** คำใบ้การควบคุมใช้ท้ายประโยคเดียวกัน "ลากเพื่อเลื่อนกล้อง · หมุนล้อเพื่อซูม" ใน `world-map.js` · `game-loader.js` · `story-quests.js` · `story-data.js` · `village-town.html` · ยังไม่ได้ทำ hint component เดียว · `test-main-quests` 47 ผ่าน · ยังไม่ได้ถ่ายภาพ
 - **§42 C3:** ตรวจแล้วโค้ดแถวไอคอนเมือง/สถานที่ใช้ HUD ชุดเดียวกันอยู่ (`place-hud.js` ใช้ `town-hud.js`) ไม่แก้
+
+# 4 ธ.ค. 2026 — Master Audit ข้อ 1ข (เอกสาร/เครื่องมือ ไม่แตะรันไทม์ ไม่ bump)
+- เครื่องมือใหม่ `tools/audit-npc-lines.cjs` (`--write` สร้าง `docs/audit/NPC-LINES-AUDIT-TH.md`) ตรวจบทพูด 66 คน: ซ้ำ · เกือบซ้ำ · บททั่วไป · สรรพนาม · เงียบ · ไม่มีบทตามเรื่อง · เวลาขัดกัน · ต้นต้องมีปลาย
+- ผล: ซ้ำ 0 · เงียบ 0 · สรรพนามปน 3 คน · ไม่มีบทตามเรื่อง 3 คน · เตือนเบา 5 — ไม่ได้แก้บทใด (รอผู้ใช้ตัดสิน)
+- `docs/audit/MASTER-AUDIT-2026-12-04-TH.md` รายงานรอบแรก · skill master-audit เพิ่มข้อ 1ข · `docs/NPC-DIALOGUE-LAYERS-TH.md` §7 · งานเปิดใน TODO "Master Audit" และ USER-TODO ⑧
