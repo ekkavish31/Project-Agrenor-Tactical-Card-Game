@@ -1,0 +1,39 @@
+{
+ "tool": "audit-lore-text",
+ "date": "2026-12-04",
+ "total": {
+  "x": 0,
+  "warn": 201
+ },
+ "sections": {
+  "ancient": {
+   "x": 0,
+   "warn": 18
+  },
+  "hunger": {
+   "x": 0,
+   "warn": 69
+  },
+  "inventor": {
+   "x": 0,
+   "warn": 2
+  },
+  "rangers": {
+   "x": 0,
+   "warn": 53
+  },
+  "serrien": {
+   "x": 0,
+   "warn": 32
+  },
+  "sigrid-race": {
+   "x": 0,
+   "warn": 1
+  },
+  "vq-word": {
+   "x": 0,
+   "warn": 26
+  }
+ },
+ "x": []
+}

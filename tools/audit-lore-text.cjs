@@ -2,7 +2,8 @@
    TODO §47 P7 7.1 — scan the game's text for words that the Nor'Chorthal rework / Main Story Canon / GAME-ERA restrict
    (spoiler level, C7 reveal, things NPCs must not claim). It only REPORTS: file:line + a snippet + why. Nothing is changed.
    A hit is not automatically wrong — many are allowed in late-story files; the report groups by file so a person can judge.
-   Exit code is always 0 (an audit, not a test). */
+   Exit code is always 0 (an audit, not a test) — except --check (Master Audit "กันถอย", tools/lib/audit-baseline.cjs):
+   a 'high' hit OUTSIDE the story files = ✗ (a new one fails the check) · every other hit = ⚠ (counted). Key = rule:file:the words around the hit (not the line number). */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 /* files that are not game text (editor / generated / big data blobs) */
@@ -56,3 +57,9 @@ const text = out.join('\n') + '\n';
 const mi = process.argv.indexOf('--md');
 if (mi > 0) { const p = path.join(ROOT, process.argv[mi + 1] || 'docs/lore/LORE-TEXT-AUDIT-TH.md'); fs.writeFileSync(p, text); console.log('wrote', path.relative(ROOT, p)) }
 for (const r of RULES) { const L = by[r.id] || []; console.log(r.id.padEnd(17), String(L.length).padStart(4), ' outside story files:', L.filter(h => !h.story).length) }
+/* v98.1412 · no-regression mode (Master Audit กันถอย) — --write-baseline / --check · docs/audit/baselines/audit-lore-text.json */
+if (process.argv.includes('--check') || process.argv.includes('--write-baseline')) {
+  const BL = require('./lib/audit-baseline.cjs'), seen = {};
+  const F = hits.map(h => { const k = h.rule + ':' + h.file + ':' + h.snip.replace(/\s+/g, '').slice(0, 60); seen[k] = (seen[k] || 0) + 1; return { key: k + (seen[k] > 1 ? '#' + seen[k] : ''), sev: h.sev === 'high' && !h.story ? '✗' : '⚠' } });
+  BL.run('audit-lore-text', F);
+}

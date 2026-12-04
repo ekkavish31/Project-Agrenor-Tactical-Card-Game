@@ -13,7 +13,7 @@ description: Master Audit — the creator's full game-completeness check for Pro
   - `ข้อ 1ข` บทพูด NPC รายตัว (`tools/audit-npc-lines.cjs` · ภาค C–F `tools/audit-npc-situations.cjs`) · `ข้อ 1ค` พฤติกรรม · `ข้อ 1ง` ตัวละครในทุกระบบ
   - `ข้อ 1จ` / "เมือง" → `tools/audit-town.cjs` · `ข้อ 1ฉ` / "ทางแยก" → `tools/audit-crossroads.cjs` · `ข้อ 1ช` / "เควส" → `tools/audit-quests.cjs`
   - `ข้อ 3` / "ข้อความที่ผู้เล่นเห็น" → `tools/audit-player-text.cjs` (+ ตรวจด้วยตาส่วนที่เครื่องมือทำไม่ได้)
-- `Master Audit กันถอย` (regression) = `node tools/test-audit-baselines.cjs` — รันทั้ง 6 เครื่องมือด้วย `--check` (~40 วินาที · อยู่ใน `tools/run-tests.sh` แล้ว) · เทียบกับค่าฐาน `docs/audit/baselines/<tool>.json` · ✗ ใหม่หรือ ✗ ในหมวดเพิ่ม = ล้ม (exit 1) · ✗ ลด = แจ้งให้เขียนค่าฐานใหม่
+- `Master Audit ด่วน` / `Master Audit กันถอย` (regression) = `node tools/test-audit-baselines.cjs` — รันทุกเครื่องมือที่มีค่าฐานด้วย `--check` (9 ตัว ~1 นาที · อยู่ใน `tools/run-tests.sh` แล้ว · **รันก่อน PMM ทุกครั้ง**) · `--browser` เพิ่ม `audit-404` (Playwright + เซิร์ฟเวอร์ `PORT` หรือ :8765 · ~1 นาที) · เทียบกับค่าฐาน `docs/audit/baselines/<tool>.json` · ✗ ใหม่หรือ ✗ ในหมวดเพิ่ม = ล้ม (exit 1) · ✗ ลด = แจ้งให้เขียนค่าฐานใหม่
 - ถ้าผู้ใช้ไม่ระบุ: ถามสั้น ๆ ว่าทุกหมวดหรือหมวดไหน (เสนอให้เริ่ม 15 → 1 → 13)
 
 ## กฎการตรวจ
@@ -23,7 +23,7 @@ description: Master Audit — the creator's full game-completeness check for Pro
 - งานที่ผู้ใช้ต้องทำเอง (เล่นจริง · ตัดสิน canon · ดูความสวย · วัดเครื่องจริง · เจนภาพ) → `docs/USER-TODO.md` · งาน AI → `docs/TODO.md` หัวข้อ "Master Audit"
 - ใช้เครื่องมือที่มีอยู่ใน `tools/` ก่อนเขียนใหม่ · สคริปต์ชั่วคราวไว้ใน scratchpad · ภาพหน้าจอไม่ลง repo
 - ผลลัพธ์: รายงาน `docs/audit/MASTER-AUDIT-<YYYY-MM-DD>-TH.md` (สรุปต่อหมวด: ✅ ผ่าน · ⚠ เจอ N ข้อ · ⏸ ยังไม่ได้ตรวจ/ต้องผู้ใช้) + อัปเดต TODO/USER-TODO + บันทึก `docs/CHANGELOG-TH.md`
-- **ค่าฐาน (กันถอย):** เครื่องมือ audit ทั้ง 6 ตัว (`audit-npc-lines` · `audit-npc-situations` · `audit-town` · `audit-crossroads` · `audit-quests` · `audit-player-text`) รับ `--check` / `--write-baseline` (`tools/lib/audit-baseline.cjs`) · เขียนค่าฐานใหม่ได้เมื่อ (1) ✗ ลดเพราะแก้จริงแล้ว หรือ (2) ผู้ใช้ยอมรับข้อพบใหม่ — **ห้ามเขียนค่าฐานใหม่เพื่อกลบ ✗ ที่เพิ่ม** · บันทึกในข้อความ commit ทุกครั้งที่เขียนค่าฐาน
+- **ค่าฐาน (กันถอย):** เครื่องมือ 10 ตัว — ข้อ 1: `audit-npc-lines` · `audit-npc-situations` · `audit-town` · `audit-crossroads` · `audit-quests` · `audit-story-progress` · ข้อ 2: `audit-lore-text` (คำสปอยล์ระดับ high นอกไฟล์เรื่อง = ✗) · ข้อ 3: `audit-player-text` · ข้อ 13: `check-manifest-paths` (ภาพสถานะ final ที่ไม่มีไฟล์ = ✗ · unused/planned/missing/`_versions` = ⚠) · `audit-404` (URL ที่ตอบ 4xx = ✗ · ใช้เบราว์เซอร์) รับ `--check` / `--write-baseline` (`tools/lib/audit-baseline.cjs`) · เขียนค่าฐานใหม่ได้เมื่อ (1) ✗ ลดเพราะแก้จริงแล้ว หรือ (2) ผู้ใช้ยอมรับข้อพบใหม่ — **ห้ามเขียนค่าฐานใหม่เพื่อกลบ ✗ ที่เพิ่ม** · บันทึกในข้อความ commit ทุกครั้งที่เขียนค่าฐาน
 - กฎข้อความต้องห้ามกลาง `tools/lib/bad-text.cjs` (ช่อง {slot} ไม่ถูกเติม · undefined/null/NaN · คำละตินตัวเล็ก = id ดิบ) — ชื่อเฉพาะที่ตั้งใจเขียนละตินใส่ `ALLOW` พร้อมเหตุผล ไม่ใช่ข้ามในเครื่องมือแต่ละตัว
 
 ## 15 หมวด
