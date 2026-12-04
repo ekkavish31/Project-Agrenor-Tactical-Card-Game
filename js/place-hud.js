@@ -1,6 +1,6 @@
 /* v98.1120 · the sub-map (village-place.html) uses the SAME top HUD as the village map: the status pill + the icon row (แผนที่ · วันนี้ · สมุดผนึก · ตัวเรา · ออกเดินทาง · เมนู).
    It is built by js/town-hud.js; this file only supplies what that script expects from the page: the row (#townGameMenu) with the hidden buttons it clicks, and the pill (#townGameHud).
-   Load it BEFORE js/town-hud.js.  Extra here: a "กลับหมู่บ้าน" icon (a sub-map has to be left). Hidden in ?edit=1 (the editor keeps its own tools). */
+   Load it BEFORE js/town-hud.js.  (v98.1407: the "กลับหมู่บ้าน" icon was removed — leave by walking to the exit). Hidden in ?edit=1 (the editor keeps its own tools). */
 (function (root) {
   'use strict';
   if (root.__placeHud || /[?&]edit=1/.test(location.search)) return; root.__placeHud = 1;
@@ -32,13 +32,11 @@
   }
   setInterval(() => { if (!document.hidden) pill() }, 1000); setTimeout(pill, 300);
 
-  /* "กลับหมู่บ้าน": the same painted-medal icon as the others, first in the row after the pill (added once js/town-hud.js has built the row) */
+  /* v98.1407 · NO "กลับหมู่บ้าน" icon (creator 4 Dec 2026): a sub-map / room is left by WALKING to its exit / door (same as the world map: going home is a walk or a พลุเรียกเกวียน, not a button).
+     Only the world map still drops its "แผนที่" icon (it IS the map) once js/town-hud.js has built the row. */
   let tries = 0; const t = setInterval(() => {
     if (++tries > 40) { clearInterval(t); return }
     if (!row.querySelector('.hud-ico')) return; clearInterval(t);
-    if (root.__hudWorld) { row.querySelector('[data-hud="map"]')?.remove(); return }   /* v98.1387 · world map: no "แผนที่" icon (it IS the map) and NO "back to the village" icon — going home is a พลุเรียกเกวียน item / a walk, not a button (TODO §42 C1) */
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-ico'; b.dataset.hud = 'leave'; b.title = 'กลับหมู่บ้าน';
-    b.innerHTML = '<span class="hud-medal has-img"><img src="assets/icons/menu/village.webp" alt="" draggable="false"></span><span class="hud-lbl">กลับหมู่บ้าน</span>';
-    b.onclick = () => { if ($('leave')) $('leave').click(); else root.InteriorUI?.leave?.() }; const first = row.querySelector('.hud-ico'); row.insertBefore(b, first);
+    if (root.__hudWorld) row.querySelector('[data-hud="map"]')?.remove();
   }, 100);
 })(window);
