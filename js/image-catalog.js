@@ -52,6 +52,7 @@
     [/^docs\/lore\//, 'lore', 'แผนที่โลกที่เจ้าของวาด'],
     [/^(archive|_archive|dev|tools\/out)\//, 'archive', m => m[1]],
     [/^docs\/img\/road-gl-[a-z-]+\.png$/, 'archive', 'ภาพตัวอย่างถนน WebGL'],
+    [/^docs\/img\/sword-arc-v[0-9.]+\.png$/, 'archive', 'ภาพตัวอย่างวงฟันดาบ WebGL'],   /* v98.1426 · the sword-arc screenshot of v98.1422 (shown to the creator) */
     [/^docs\/roof-tint-preview\.png$/, 'archive', 'ภาพตัวอย่างโทนสีหลังคา'],
     [/^docs\/asset-fit\/baked\//, 'archive', 'asset-fit (ภาพที่ปรับฐานแล้ว รอใช้แทนของเดิม)'],   /* v98.1342 · the asset-fit session's baked copies (docs/asset-fit/registry.json) */
     [/^art-production\//, 'archive', 'art-production (แผ่นสไปรต์ต้นฉบับ)'],
