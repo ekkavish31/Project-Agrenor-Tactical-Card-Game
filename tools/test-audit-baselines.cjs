@@ -5,7 +5,7 @@
 'use strict';
 const cp = require('child_process'), path = require('path'), ROOT = path.join(__dirname, '..');
 /* v98.1412 · + audit-lore-text (ข้อ 2) · check-manifest-paths (ข้อ 13) · audit-story-progress (ข้อ 1) · --browser adds audit-404 (ข้อ 13 · Playwright + a server on PORT or :8765 · ~1 min) */
-const TOOLS = [['audit-npc-lines'], ['audit-npc-situations'], ['audit-town'], ['audit-crossroads', '--no-tests'], ['audit-quests', '--no-tests'], ['audit-player-text'], ['audit-lore-text'], ['check-manifest-paths'], ['audit-story-progress']];
+const TOOLS = [['audit-npc-lines'], ['audit-npc-situations'], ['audit-town'], ['audit-crossroads', '--no-tests'], ['audit-quests', '--no-tests'], ['audit-player-text'], ['audit-lore-text'], ['check-manifest-paths'], ['audit-story-progress'], ['audit-cards']];   /* v98.1413 · + audit-cards (ข้อ 1ซ การ์ด · มอนสเตอร์ · ไอเทม) */
 if (process.argv.includes('--browser')) TOOLS.push(['audit-404']);
 let fail = 0;
 for (const [tool, ...extra] of TOOLS) {

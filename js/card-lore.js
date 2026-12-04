@@ -201,5 +201,7 @@
     if (/^g-maya/.test(id)) return { desc: 'ชิ้นส่วนที่ต่างจากของที่ได้จากสัตว์ชนิดเดียวกันตามปกติ มีบางอย่างในเนื้อของมันที่ทำให้มองซ้ำ คนส่วนใหญ่ขายมันทิ้ง แต่บางคนเก็บไว้ เพราะมีใครบางคนดูสนใจของแบบนี้เป็นพิเศษ' };
     return null;
   }
-  root.CardLore = { get: id => L[id] || fallback(id) || null, kindLine, all: () => L };
+  /* v98.1413 · Master Audit 1ซ (tools/audit-cards.cjs C3): the combat-card stories below are written as 't-<id>' but every card id is 'a-<id>'
+     (js/starter-kit.js:41 → js/item-get.js:17) — 77 stories were never shown. get('a-x') now falls back to 't-x' (content unchanged) */
+  root.CardLore = { get: id => L[id] || (/^a-/.test(id || '') && L['t-' + id.slice(2)]) || fallback(id) || null, kindLine, all: () => L };
 })(globalThis);

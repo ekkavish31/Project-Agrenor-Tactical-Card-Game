@@ -302,7 +302,7 @@ async function build() {
   if (DOCK) showNow();   /* v98.962 · the row is usable now; the monsters below keep loading and the row refreshes when they arrive */
   /* monsters: read the battle table straight from the game's source so this page never drifts from it */
   try {
-    const src = await (await fetch('js/town-battle.js?v=v98.1412' + (window.GAME_VERSION?.v || 'v98.1047'))).text();   /* v98.1207 · restored: an old version-bump `sed` had cut this line at the first double quote (the whole Scale Lineup page failed with a SyntaxError) · v98.1412 restored again: cut the same way from v98.1402 to v98.1411 — bump this ?v= by editing the line, never with sed */
+    const src = await (await fetch('js/town-battle.js?v=v98.1413' + (window.GAME_VERSION?.v || 'v98.1047'))).text();   /* v98.1207 · restored: an old version-bump `sed` had cut this line at the first double quote (the whole Scale Lineup page failed with a SyntaxError) · v98.1412 restored again: cut the same way from v98.1402 to v98.1411 — bump this ?v= by editing the line, never with sed */
     const start = src.indexOf('const MON = {');
     const blk = src.slice(start, src.indexOf('};', start));
     const MONS = [...blk.matchAll(/^\s*(\w+):\s*\{\s*name:\s*'([^']+)'.*?scale:\s*([\d.]+).*?img:\s*'([^']+)'/gm)];

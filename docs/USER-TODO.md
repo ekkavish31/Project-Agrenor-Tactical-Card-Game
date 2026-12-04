@@ -325,6 +325,13 @@
 - [ ] **(เบา) ป้าย "วัดประสิทธิภาพ (fps)" ในหน้าต่างตั้งค่า** (`js/settings.js:19`) — คงคำเทคนิค "fps" หรือเปลี่ยนเป็น "เฟรมต่อวินาที"
 - [ ] **(เบา) หน้าเครดิตแสดง path ไฟล์ "ไฟล์ใน assets/audio/bgm"** แทนชื่อผู้ทำดนตรี (`js/title-screen.js:47` CREDITS) — ใส่เครดิตดนตรีจริง (ชื่อ/แหล่ง/สัญญาอนุญาต) หรือคำไทยกลาง ๆ เช่น "ดนตรีประกอบของเกม"
 
+## ⑨ (เพิ่ม 4 ธ.ค. · v98.1413) Master Audit ข้อ 1ซ — การ์ด · มอนสเตอร์ · ไอเทม (เต็ม `docs/audit/CARDS-AUDIT-TH.md` · ✗ 0 · ⚠ 155)
+แก้แล้วโดยไม่เปลี่ยนเนื้อหา: เรื่องการ์ดต่อสู้ 77 ใบเขียนไว้แล้วแต่ผู้เล่นไม่เคยเห็น (คีย์ `t-` แต่เกมขอ `a-`) → v98.1413 แสดงในฉากได้การ์ดแล้ว — **ลองได้การ์ดใหม่สักใบในเกม ดูว่าเรื่องขึ้นและอ่านเข้ากับการ์ด**
+- [ ] **การ์ด 12 ใบไม่มีเรื่องเลย** (ฉากได้การ์ดขึ้นช่องเรื่องว่าง): `thunder` · `backstab` · `dive` · `tide` · `formation` · `counter` · `evade` · `firstAid` · `ambush` · `rockfall` · `perch` · `climb` → ให้ AI ร่างตามแบบเดิมใน `js/card-lore.js` เป็น [ข้อเสนอ] ไหม หรือผู้สร้างเขียนเอง
+- [ ] **การ์ด 106 ใบมีเรื่องแต่ไม่มีบรรทัดกติกา (`use`)** — ฉากได้การ์ดแสดงช่องกติกาว่าง · บรรทัดนี้สรุปจากกติกาในสนาม (`js/flat-battle.js` `CARD`) ได้โดยไม่แต่งเรื่อง → อนุญาตให้ AI เติมจากกติกาจริงไหม (เนื้อเรื่องไม่เปลี่ยน)
+- [ ] **ไอเทม 36 ชิ้นไม่มีเรื่องในสมุดผนึก** — ของใช้ 20: `antiShock` `antiSilence` `wakeSalt` `echoBell` `guardBalm` `mendKit` `bigStew` `sleepDart` `glueFlask` `hasteDust` `hookRope` `bangPetard` `thornCloak` `emberOil` `frostSalve` `venomOil` `focusTea` `wardTag` `trapSpike` `flareStone` · วัตถุดิบ 16: `sporeCap` `spiderSilk` `bearPelt` `boarTusk` `antlerIce` `crocHide` `quill` `leechSkin` `crabClaw` `gladeCore` `bogCore` `centipedeShell` `rockBit` `scorpionTail` `wispAsh` `owlFeather` → ให้ AI ร่าง [ข้อเสนอ] หรือเขียนเอง (วัตถุดิบจากสัตว์ต้องเข้ากับ canon §6 "มอนสเตอร์ให้ชิ้นส่วน ไม่ใช่การ์ด")
+- [ ] **มอนสเตอร์ `pest` ไม่มีที่เกิด** (`js/town-battle.js:50`) — ทางแยกหนอนใบไม้ (`leafBeetle`) เรียก `blightBeetle` แทน (`js/crossroads.js:530`) · เก็บไว้ใช้ภายหลัง · ใส่ในพื้นที่ไหน · หรือลบ
+
 ## ถนน WebGL (4 ธ.ค. 2026)
 - [ ] ดูต้นแบบ `road-gl-demo.html` (ลองซูม 3.7× และ 6×) แล้วตัดสิน: หน้าตาหินแบบนี้ใช้ได้ไหม / อยากได้หินกลมแบบเดิมมากกว่า / สี ขนาดก้อน ขอบหิน ต้องปรับอะไร
 
