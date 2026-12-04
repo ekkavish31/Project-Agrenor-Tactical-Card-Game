@@ -4,7 +4,7 @@
  const images=new Map(),masks=new WeakMap(),patterns=new WeakMap(),listeners=new Set();
  let reDraw=false,heroCalls=[],drawHeroFn=(...a)=>hero(...a),motion=typeof TACTICS_SPRITES!=='undefined'?HeroMotion.snapshot(TACTICS_SPRITES):null,heroScreen=null,heroPainted=false;
  /* v98.01 · grass drawn at 120px per tile (420 → 190 in v97.99 → 120): its clovers and daisies were head-sized next to the houses */
- const SIZE={grass:120,paving:240,'ground/cobble.png':200,'ground/plaza-slabs.png':330,'ground/dirt-road.png':300};
+ const SIZE={'../terrain/ground/grass-lush.webp':330,grass:120,paving:240,'ground/cobble.png':200,'ground/plaza-slabs.png':330,'ground/dirt-road.png':300};
  const files={grass:'grass.png',paving:'paving.png',soil:'soil.png',details:'meadow-details.png',pond:'garden-pond.png',materials:'market-materials.png',equipment:'market-equipment.png',orders:'market-orders.png',props:'props.png',fountain:'fountain.png'};
  /* v98.330 · only a ground / village-sheet picture (asset()) arriving late asks for the whole ground to be repainted (0.1–1.5 s). The hero's walk frames and other pictures fetched by image(src)
     are drawn every frame anyway: before, each of them finishing its download (the first walk in a new direction!) froze the village for ~1.4 s. */
