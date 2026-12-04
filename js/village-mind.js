@@ -140,12 +140,14 @@
     function beatFor(id) { const b = dueBeat(id); if (!b) return null; (npc(id).flags.beats ||= {})[b.id] = clock(); const t = fillSlots(sayOf(b), {}, id); save(); return t }
 
     /* ---------- text ---------- */
+    /* v98.1406 · Master Audit H5: a teammate who is not a villager (the sibling, key 'sib') used to show its raw id ("sibล้มกลางศึก") — a name comes from
+       VillageLife.P, then the event's own whoName (js/world-map.js party:ko sends it), then a plain word; an id is never shown (tools/audit-player-text.cjs) */
     function fillSlots(txt, e = {}, self) {
-      const P = people(), nm = id => P[id]?.name || id;
+      const P = people(), nm = id => P[id]?.name || id, whoNm = fb => (e.who && P[e.who]?.name) || e.whoName || fb;
       return String(txt)
         .replace(/\{self\}/g, self ? nm(self) : '').replace(/\{role\}/g, self ? P[self]?.role || '' : '').replace(/\{name\}/g, heroName())
         .replace(/\{dest\}/g, e.destName || 'ที่นั่น').replace(/\{foe\}/g, LN.FOE[e.foe] || e.foeName || 'ศัตรู').replace(/\{biome\}/g, LN.BIOME[e.biome] || 'นอกหมู่บ้าน')
-        .replace(/\{who\}/g, e.who ? nm(e.who) : (e.whoName || 'เพื่อนร่วมทาง')).replace(/\{other\}/g, e.who ? nm(e.who) : 'ใครบางคน')
+        .replace(/\{who\}/g, whoNm('เพื่อนร่วมทาง')).replace(/\{other\}/g, e.who ? whoNm('ใครบางคน') : 'ใครบางคน')
         .replace(/\{days\}/g, e.days ?? 'หลาย').replace(/\{gold\}/g, e.gold ?? '').replace(/\{job\}/g, e.jobName || 'งาน').replace(/\{result\}/g, e.result || 'เรียบร้อยดี').replace(/\{event\}/g, e.event || 'เรื่องนั้น');
     }
     /* choose a line nobody said recently (this person: last 15, anyone: last 30); falls back to the least recent */

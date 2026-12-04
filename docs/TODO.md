@@ -1726,7 +1726,7 @@
 - [ ] **รอผู้ใช้ตัดสินก่อนแตะบท (USER-TODO ⑧):** สรรพนาม 7 คน · ระบบสลับสรรพนามในบทแม่แบบ (ทางเลือก ก) · ร่างบทเพิ่มให้คนเมือง/ตัวละครเนื้อเรื่องที่ซ้ำตั้งแต่คุยครั้งที่ 2–4 · บทอดีตของบรัม · เมียร์ริสพูดเกือบซ้ำ (`js/story-cast.js:38` ≈ `js/milestone-scenes.js:31`)
 - [x] **1ข ภาค C–F (บทตามสถานการณ์):** สร้าง `tools/audit-npc-situations.cjs` (การ์ด Layer · ตารางสถานการณ์ A/B/C/✗ ด้วย `VillageMind.emit` จริง · ทางแยก 48 อัน × ทุกผล 218 ผล + ตอนจบ 4 แบบ + lead · ตัวกรองความรู้/ความต่อเนื่อง) แล้วตรวจจริง · `--npc <id>` ทั้ง `audit-npc-lines` และ `audit-npc-situations` — เสร็จ 4 ธ.ค. 2026 (ผลในรายงานหลัก หัวข้อ "1ข ภาค C–F")
 - [ ] **แก้ผลภาค C–F หลังผู้ใช้ตัดสิน (USER-TODO ⑧ ข้อ C–F):**
-  - (ก) id ดิบ `sib` → `fillSlots` (`js/village-mind.js:148`) ใช้ `whoName` เมื่อ id ไม่อยู่ใน `P`
+  - [x] (ก) id ดิบ `sib` → `fillSlots` ใช้ `whoName` เมื่อ id ไม่อยู่ใน `P` — ทำแล้ว v98.1406
   - (ข) ข่าวที่เกิดกับตัวเอง (`duel`/`shop:sale`/`party:ko`) → ขยายตัวกรอง `js/village-mind.js:300` หรือเพิ่มบทมุมของตัวเอง
   - (ค) บทหลังจบของไอรีน/เมียร์ริส/ดาร์เรน/วิก/เทลมา
   - (ง) เคียร์หลัง `kierHurt`
@@ -1971,7 +1971,7 @@
       - `js/endings.js:99` ตอนจบ third `world` มีคำอังกฤษ "ranger" ปนในข้อความที่ผู้เล่นเห็น (`js/endings.js:175` แสดง '🌍 ' + world) → USER-TODO เลือกคำไทย
       - `js/village-mind.js:148` `fillSlots` ใช้ `nm(e.who)` ก่อน `whoName` → id "sib" (สมาชิกทีม ไม่อยู่ใน `VillageLife.P`) หลุดเป็น "sib" ทั้ง `{who}` และ `{other}` · ผู้ส่ง `js/world-map.js:1378` ส่ง whoName ถูกแล้ว · id แหล่งอื่น (RECRUIT · TRAINERS · VillageJournal.EV · 'may') อยู่ใน P ทั้งหมด
   - **งาน AI ต่อ (H5):**
-    - [ ] แก้ `fillSlots` `js/village-mind.js:148`: `{who}`/`{other}` ใช้ `P[e.who]?.name || e.whoName || คำกลาง` (โค้ดเกม → bump เวอร์ชัน + เทสต์) แล้วรัน `node tools/audit-player-text.cjs --write-baseline`
+    - [x] (v98.1406 · ผู้ใช้สั่งทำต่อ 4 ธ.ค.) แก้ `fillSlots` `js/village-mind.js:143-152`: `{who}`/`{other}` ใช้ `P[e.who]?.name || e.whoName || คำกลาง` → ชาวบ้านพูด "ได้ยินว่าลีน่าล้มกลางสนาม…" แทน "sib" · `test-village-mind` · `test-local-people` · `test-knowledge-gate` ผ่าน · ค่าฐานใหม่: audit-player-text ✗ 2 → 1 (เหลือ "ranger") · audit-npc-situations ✗ 56 → 23 (เหลือพูดถึงตัวเองบุคคลที่สาม รอผู้ใช้)
     - [ ] หลังผู้ใช้เลือกคำแทน "ranger" (USER-TODO) แก้ `js/endings.js:99` + `--write-baseline`
     - [ ] ขยายการสแกนข้อความไปโมดูล UI/toast ที่ยังไม่อยู่ในรายการ `MODS` ของ `tools/audit-player-text.cjs` (⏸ ในรายงาน)
   - **ค่าฐาน:**
