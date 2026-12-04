@@ -22,12 +22,13 @@ const VA_PROBE = () => { const seen = []; const walk = w => { try { for (const e
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(), er = [];
   p.on('pageerror', e => er.push(e.message.slice(0, 120)));
   const snap = async (name, title) => { await p.waitForTimeout(900); const file = String(shots.length + 1).padStart(2, '0') + '-' + name + '.png'; await p.screenshot({ path: path.join(OUT, file) }); const va = await p.evaluate(VA_PROBE).catch(() => []); shots.push({ file, title, va }); console.log((va.length ? 'VA ✓ ' : '      ') + file + ' — ' + title) };
-  const closeAll = async () => { for (let i = 0; i < 3; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400) } await p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }).catch(() => { }) };
+  const closeAll = async () => { for (const t of ['ปิด', 'ยกเลิก']) { const c = p.getByRole('button', { name: t, exact: true }).first(); if (await c.isVisible().catch(() => false)) { await c.click({ timeout: 2000 }).catch(() => { }); await p.waitForTimeout(400) } }   /* the run-slot window closes only with its button */
+    for (let i = 0; i < 3; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400) } await p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }).catch(() => { }) };
   await p.goto(BASE + 'tools/fixtures/saves/x'); await p.evaluate(k => { localStorage.clear(); for (const [a, v] of Object.entries(k)) localStorage.setItem(a, v) }, fx.keys);
   /* title */
   await p.goto(BASE + 'index.html'); await p.waitForTimeout(9000); await p.keyboard.press('Space'); await p.waitForTimeout(2500); await snap('title', 'หน้าเริ่มเกม');
-  for (const [txt, name, title] of [['โหลด', 'runs-load', 'เลือก Run (โหลด)'], ['ตั้งค่า', 'title-settings', 'ตั้งค่า (จากหน้าแรก)'], ['เครดิต', 'credits', 'เครดิต']]) {
-    const el = p.locator('#titleScreen').getByText(txt, { exact: false }).first(); if (await el.isVisible().catch(() => false)) { await el.click().catch(() => { }); await snap(name, title); await closeAll() } else console.log('      (ไม่พบปุ่ม ' + txt + ' ในหน้าแรก)');
+  for (const [txt, name, title] of [['Load', 'runs-load', 'เลือก Run (Load)'], ['Options', 'title-options', 'Options (จากหน้าแรก)'], ['Extra', 'title-extra', 'Extra (จากหน้าแรก)']]) {
+    const el = p.locator('#titleScreen').getByText(txt, { exact: true }).first(); if (await el.isVisible().catch(() => false)) { await el.click({ timeout: 3000 }).catch(() => { }); await p.waitForTimeout(800); await snap(name, title); await closeAll() } else console.log('      (ไม่พบปุ่ม ' + txt + ' ในหน้าแรก)');
   }
   /* in game */
   await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(10000);
@@ -35,15 +36,25 @@ const VA_PROBE = () => { const seen = []; const walk = w => { try { for (const e
   await snap('village', 'หมู่บ้าน (HUD)');
   const frame = p.frames().find(f => /village-town\.html/.test(f.url()));
   const icons = frame ? await frame.evaluate(() => [...document.querySelectorAll('.hud-ico[data-hud]')].map(e => ({ id: e.dataset.hud, label: (e.getAttribute('title') || e.innerText || '').trim().slice(0, 20) }))) : [];
-  for (const ic of icons) {
-    await frame.evaluate(id => document.querySelector(`.hud-ico[data-hud="${id}"]`)?.click(), ic.id).catch(() => { }); await p.waitForTimeout(1500);
-    await snap('hud-' + ic.id, 'ไอคอน ' + (ic.label || ic.id)); await closeAll(); await p.waitForTimeout(600);
-  }
   await p.keyboard.press('Escape'); await snap('pause-menu', 'เมนูหยุด (Esc)'); await closeAll();
+  const clickIcon = id => frame.evaluate(id => document.querySelector(`.hud-ico[data-hud="${id}"]`)?.click(), id).catch(() => { });
+  const subItems = () => frame.evaluate(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 10 && getComputedStyle(e).visibility !== 'hidden' }; const m = [...document.querySelectorAll('.hud-menu button, .hud-sub button, .hud-pop button, [class*="hud"][class*="menu"] button')].filter(vis); return m.map(b => b.textContent.trim().slice(0, 24)) }).catch(() => []);
+  for (const ic of icons.filter(x => x.id !== 'go').concat(icons.filter(x => x.id === 'go'))) {
+    await clickIcon(ic.id); await p.waitForTimeout(1500);
+    const subs = await subItems();
+    if (!subs.length) { await snap('hud-' + ic.id, 'ไอคอน ' + (ic.label || ic.id)); await closeAll(); await p.waitForTimeout(600); continue }
+    for (const t of subs) {   /* a HUD icon that opens a small menu: open every item of it */
+      await frame.evaluate(t => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim().slice(0, 24) === t); b?.click() }, t).catch(() => { }); await p.waitForTimeout(1800);
+      await snap('hud-' + ic.id + '-' + subs.indexOf(t), (ic.label || ic.id).split('·')[0].trim() + ' › ' + t); await closeAll(); await p.waitForTimeout(600);
+      if (ic.id === 'go') break;
+      await clickIcon(ic.id); await p.waitForTimeout(900);
+    }
+    await closeAll();
+  }
   await p.evaluate(() => { window.GameDialog?.confirm?.('ทดสอบหน้าต่างยืนยัน — ข้อความตัวอย่าง') }).catch(() => { }); await snap('dialog', 'หน้าต่างยืนยัน (GameDialog)'); await closeAll();
   await p.evaluate(() => { window.StarterKit?.unlock?.([{ group: 'combat', id: 'thunder', n: 1 }], { kicker: 'ทดสอบ', title: 'ได้การ์ด' }) }).catch(() => { }); await snap('card-get', 'ได้การ์ด'); { const c = p.locator('button', { hasText: 'เก็บเข้าสมุดผนึก' }).first(); if (await c.isVisible().catch(() => false)) await c.click() } await closeAll();
   for (const [win, name, title] of [[true, 'victory', 'ชนะ (Victory)'], [false, 'defeat', 'แพ้']]) {
-    const ok = await p.evaluate(w => { const V = window.VictoryScreen; if (!V?.show) return false; try { V.show({ win: w, outcome: w ? 'win' : 'lose', xp: 12, coins: 30, loot: [], kills: 2 }); return true } catch (e) { return false } }, win).catch(() => false);
+    const ok = await p.evaluate(w => { const V = window.VictoryScreen; if (!V?.show) return false; try { V.show({ defeat: !w, title: w ? 'ชนะ' : 'แพ้', goal: 'ทดสอบหน้าต่าง', kills: 2, turns: 5, gold: w ? 30 : 0, loot: w ? ['เขี้ยวหมาป่า ×1'] : [], members: [] }); return true } catch (e) { return false } }, win).catch(() => false);
     if (ok) { await snap(name, title); await closeAll() } else console.log('      (เปิด ' + title + ' จากหน้านี้ไม่ได้ — VictoryScreen.show ไม่มี/ล้ม)');
   }
   await b.close(); server.close();

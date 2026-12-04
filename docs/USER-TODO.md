@@ -332,6 +332,13 @@
 - [ ] **ไอเทม 36 ชิ้นไม่มีเรื่องในสมุดผนึก** — ของใช้ 20: `antiShock` `antiSilence` `wakeSalt` `echoBell` `guardBalm` `mendKit` `bigStew` `sleepDart` `glueFlask` `hasteDust` `hookRope` `bangPetard` `thornCloak` `emberOil` `frostSalve` `venomOil` `focusTea` `wardTag` `trapSpike` `flareStone` · วัตถุดิบ 16: `sporeCap` `spiderSilk` `bearPelt` `boarTusk` `antlerIce` `crocHide` `quill` `leechSkin` `crabClaw` `gladeCore` `bogCore` `centipedeShell` `rockBit` `scorpionTail` `wispAsh` `owlFeather` → ให้ AI ร่าง [ข้อเสนอ] หรือเขียนเอง (วัตถุดิบจากสัตว์ต้องเข้ากับ canon §6 "มอนสเตอร์ให้ชิ้นส่วน ไม่ใช่การ์ด")
 - [ ] **มอนสเตอร์ `pest` ไม่มีที่เกิด** (`js/town-battle.js:50`) — ทางแยกหนอนใบไม้ (`leafBeetle`) เรียก `blightBeetle` แทน (`js/crossroads.js:530`) · เก็บไว้ใช้ภายหลัง · ใส่ในพื้นที่ไหน · หรือลบ
 
+## ⑩ (เพิ่ม 4 ธ.ค.) Master Audit ข้อ 9 — ดูภาพทุกหน้าต่างเทียบแบบ VA
+ภาพรวม 20 หน้าต่างจาก `node tools/shot-va-windows.cjs --out <โฟลเดอร์>` (เปิด `index.html` ในโฟลเดอร์นั้น · ภาพไม่ลง repo) — AI ดูแล้วเห็นว่า:
+- [ ] **Extra จากหน้าแรก** (คู่มือ/คลิปภาพ/เครดิต) เป็นแผงสีน้ำเงินเข้ม ไม่ใช่ VA → ทำเป็น VA ไหม
+- [ ] **หน้าต่าง "อาชีพ"** (ตัวละคร › อาชีพ) กรอบขาว/หัวต่างจากแผงอื่น → ทำเป็น VA ไหม
+- [ ] **Options จากหน้าแรก** กดแล้วสคริปต์ไม่เห็นหน้าต่างเปิด · **กิจกรรม › กิจกรรมวันนี้** ไม่มีหน้าต่าง (อาจเปิดตัวบอกทางที่ปิดอยู่) — AI ตรวจต่อ (TODO)
+- [ ] หน้าต่างที่เหลือ (เลือก Run · เมนูหยุด · แผนที่เมือง · สมุดหมู่บ้าน · สมุดผนึก · ตัวละคร · สำรับ · ตารางธาตุ · ยืนยัน · ได้การ์ด · ชนะ/แพ้) ดูเป็นแผงกระดาษ VA แล้ว → ยืนยันด้วยตาว่าตรงที่ต้องการ
+
 ## ถนน WebGL (4 ธ.ค. 2026)
 - [ ] ดูต้นแบบ `road-gl-demo.html` (ลองซูม 3.7× และ 6×) แล้วตัดสิน: หน้าตาหินแบบนี้ใช้ได้ไหม / อยากได้หินกลมแบบเดิมมากกว่า / สี ขนาดก้อน ขอบหิน ต้องปรับอะไร
 
