@@ -1,0 +1,23 @@
+{
+ "name": "legacy-schema12",
+ "made": "2026-12-04",
+ "from": {
+  "rev": "hand",
+  "version": null,
+  "schema": null
+ },
+ "scenario": "legacy",
+ "hand": "ทำมือจาก v98.913-early (ประวัติ git เริ่มที่ v98.913 — รูปแบบเซฟที่เก่ากว่านั้นสร้างจากโค้ด migrate ที่ยังอยู่ในเกม)",
+ "what": "schema 12 (ไม่มี s.schema) · ค้างในฉากฝึกแบบเก่า (save-migrate 16) · story v5 ข้อ 13 = cave (story-quests.js:341) · สำรับเริ่มแบบเก่า starterRev 2 (starter-kit.js:20) · เพื่อนร่วมทางที่อุปกรณ์ไม่มีชนิด (14) · ไม่มี settings (15) · ความจำชาวบ้าน v0 มีเหตุการณ์เสีย 2 รายการ",
+ "expect": {
+  "storyStep": "cave",
+  "mode": "forge",
+  "starterRev": 3,
+  "mindEvents": 1
+ },
+ "keys": {
+  "three-card-forge-v4": "{\"version\":4,\"levels\":[1,1,1,1,1,1,1,1],\"essence\":0,\"loot\":[],\"mode\":\"battle\",\"selected\":0,\"round\":1,\"stamina\":100,\"fatigue\":0,\"heat\":0,\"shape\":0,\"hp\":60,\"boss\":100,\"done\":false,\"day\":6,\"minutes\":489,\"recipe\":\"sword\",\"inventory\":[{\"id\":1,\"kind\":\"knife\",\"recipe\":\"oldKnife\",\"quality\":1}],\"equipped\":1,\"nextId\":2,\"lastItem\":null,\"used\":{},\"advanced\":false,\"wins\":0,\"log\":\"ยินดีต้อนรับกลับบ้าน • แบ่งสแตต แล้วไปโรงตีเหล็กเพื่อเริ่มวันแรก\",\"village\":{\"version\":8,\"location\":\"home\",\"coins\":401,\"materials\":{\"iron\":6,\"coal\":4,\"wood\":3,\"food\":2},\"chest\":{\"materials\":{\"iron\":0,\"coal\":0,\"wood\":0,\"food\":0},\"items\":[]},\"character\":{\"level\":1,\"xp\":0,\"points\":3,\"stats\":{\"strength\":0,\"precision\":0,\"knowledge\":0,\"endurance\":0},\"jobs\":{},\"job\":\"adventurer\"},\"smith\":{\"level\":1,\"xp\":0,\"first\":[]},\"work\":{\"recipe\":\"sword\",\"heat\":0,\"shape\":0,\"started\":false},\"orders\":{},\"deck\":[0,1,2,3,4,5],\"bed\":1,\"titles\":{\"tally\":{},\"earned\":{},\"equipped\":[]},\"chronicle\":[],\"cardPool\":{\"movement\":{\"step\":4,\"walk\":5,\"run\":3},\"combat\":{\"attack\":7,\"guard\":4,\"rest\":3,\"push\":2}},\"tacticDecks\":{\"movement\":{\"step\":4,\"walk\":5,\"run\":3},\"combat\":{\"attack\":7,\"guard\":4,\"rest\":3,\"push\":2}},\"v38Cards\":true,\"starterKit\":1,\"starterRev\":2,\"story\":{\"v\":5,\"mode\":\"active\",\"i\":13,\"data\":{\"wake\":{\"begun\":true,\"introSeen\":true},\"caveBack\":{}},\"water\":{},\"crystals\":0,\"bookSeen\":true,\"bookIntro\":true},\"vj\":{\"from\":null,\"log\":[],\"reqs\":[],\"last\":{}},\"shop\":{\"slots\":[null,null,null,null,null,null],\"log\":[],\"sold\":0,\"earned\":0,\"last\":8,\"news\":[],\"unseen\":0,\"size\":6},\"bag\":{\"potion\":3,\"bread\":2},\"party\":[{\"key\":\"sib\",\"name\":\"น้อง\",\"hp\":50,\"max\":50,\"order\":\"charge\",\"locked\":true}],\"bench\":[],\"recruit\":{},\"battles\":0,\"kills\":0,\"worldMerged\":1,\"heroName\":\"ผู้ทดสอบเซฟ\",\"companions\":[{\"id\":\"c1\",\"name\":\"ทดสอบ\",\"gear\":{\"name\":\"ของไม่มีชนิด\"}}]},\"maxHp\":60,\"maxStamina\":100,\"injuries\":{\"_day\":6},\"parkedWork\":{\"heat\":3,\"shape\":2,\"round\":2,\"done\":false,\"lastItem\":null}}",
+  "projectA.resume": "{\"v\":1,\"t\":1796367498949,\"kind\":\"town\",\"hero\":{\"u\":-53.5,\"v\":1,\"dir\":\"SE\",\"dir8\":\"SE\"}}",
+  "agrenor-mind-v1": "{\"events\":[{\"type\":\"battle:win\",\"t\":5,\"data\":{}},{\"type\":\"ไม่มีชนิดนี้\",\"t\":6},{\"t\":7}]}"
+ }
+}
