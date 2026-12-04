@@ -137,11 +137,14 @@
   /* play one step: its scenes (and fight) through ctx. Returns 'done' when its flags are written, 'lost' when the fight was lost (try again later) */
   async function play(g, s, ctx) {
     if (!s || s.wait || s.done(g)) return 'skip';
+    const card = tracker(g);   /* v98.1421 · the card of THIS step, kept for the "สำเร็จ" seal (after play its flags are written and tracker() shows the next step) */
     if (s.nudge && !fl(g, 'mq_n_' + s.id)) { MS().set(g, 'mq_n_' + s.id, true); try { await ctx.scene('', [{ who: 'S', text: s.nudge }]) } catch (e) { } }
     const r = await s.play(g, ctx) || {};
     for (const n of notes(r.lines || [])) ctx.toast?.(n);
     if (r.lost) { ctx.toast?.('ยังผ่านไปไม่ได้ — พักให้หายแล้วกลับมาที่ ◆ อีกครั้ง'); return 'lost' }
-    try { root.Sfx?.play?.('quest-done') } catch (e) { }
+    /* v98.1421 · the seal on the quest card (js/story-quests.js stampDone · plays quest-done) — the quest card lives on the top page */
+    let S = null; try { S = root.Story?.stampDone ? root.Story : root.top?.Story } catch (e) { }
+    if (S?.stampDone) { try { await S.stampDone(card) } catch (e) { } } else { try { root.Sfx?.play?.('quest-done') } catch (e) { } }
     return 'done';
   }
   const api = { STEPS, OWNED, TOWN, pages, current, stepAt, goal, tracker, play, waitFor };
