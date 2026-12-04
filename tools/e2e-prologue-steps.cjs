@@ -4,7 +4,7 @@
    (09:00 · 20:00) the way a player continues a save — cutscenes are skipped and card windows closed like a player would — then:
      B1 no page error                                   B2 the game stays on that step (or finishes it by itself because its check() holds — said, not failed)
      B3 the step tells where to go: Story.questTargets() (person · place · quest spot · exit) or a world-map / menu step
-     B4 the village shows at least one gold ◆ for it (TownQuest.targets()) at one of the two hours — none at both = a dead-end candidate
+     B4 the village shows at least one gold ◆ or quest object for it (TownQuest.targets() · objects()) at one of the two hours (20:00 is tried only when 09:00 shows nothing) — none at both = a dead-end candidate
      B5 the tracker shows the step's title
    It does NOT walk / talk / fight for the player yet (that part of "play to the end" is still open: TODO ขยาย Master Audit (4)).
    --write → docs/audit/PROLOGUE-BOT-TH.md · findings → BL (tools/lib/audit-baseline.cjs) tool e2e-prologue-steps. ~25 s per step. REPORT ONLY. */
@@ -29,6 +29,7 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
     const S = steps[k]; if (ONLY && S.id !== ONLY) continue;
     const per = [];
     for (const h of HOURS) {
+      if (h !== HOURS[0] && per.length && !per[0].err && per[0].i === k && per[0].marks?.length && !per[0].er.length) break;   /* the second hour only when the first one showed nothing (halves the run) */
       const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(), er = [];
       p.on('pageerror', e => er.push(e.message.slice(0, 140)));
       p.on('console', m => { if (m.type() === 'error' && /Uncaught|TypeError|ReferenceError|SyntaxError/.test(m.text())) er.push('frame: ' + m.text().slice(0, 140)) });
@@ -37,17 +38,18 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
       await p.goto(BASE + 'tools/fixtures/saves/x'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, keys);
       await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(WAIT);
       let skips = 0;   /* a player skips the step's opening scene and closes the card windows */
-      for (let t = 0; t < 8; t++) {
-        const busy = await p.evaluate(() => !!window.Cutscene?.isPlaying?.()).catch(() => false), card = p.locator('button', { hasText: 'เก็บเข้าสมุดผนึก' }).first();
-        if (await card.isVisible().catch(() => false)) { await card.click().catch(() => { }); await p.waitForTimeout(1200); continue }
-        if (!busy) break; skips++; const sk = p.locator('text=ข้ามฉาก').first(); if (await sk.isVisible().catch(() => false)) await sk.click().catch(() => { }); else await p.keyboard.press('Escape'); await p.waitForTimeout(1500);
+      for (let t = 0; t < 12; t++) {
+        const busy = await p.evaluate(() => !!window.Cutscene?.isPlaying?.()).catch(() => false);
+        let hit = false; for (const t of ['เข้าใจแล้ว', 'เก็บเข้าสมุดผนึก']) { const c = p.locator('button', { hasText: t }).first(); if (await c.isVisible().catch(() => false)) { await c.click({ timeout: 2000 }).catch(() => { }); hit = true; break } }   /* quest announcement · card-get window */
+        if (hit) { await p.waitForTimeout(1200); continue }
+        if (!busy) break; skips++; const sk = p.locator('text=ข้ามฉาก').first(); if (await sk.isVisible().catch(() => false)) await sk.click({ timeout: 2000 }).catch(() => { }); else await p.keyboard.press('Escape'); await p.waitForTimeout(1500);
       }
       await p.waitForTimeout(1500);
       const r = await p.evaluate(() => {
         const st = Story.state(), id = Story.steps[st?.i]?.id ?? (st?.mode === 'done' ? 'done' : null);
         let qt = null; try { qt = Story.questTargets() } catch (e) { qt = { err: e.message } }
         const f = [...document.querySelectorAll('iframe')].find(x => { try { return x.contentWindow.TownQuest } catch (e) { return false } }), w = f?.contentWindow;
-        let marks = null; try { marks = w ? w.TownQuest.targets().map(t => t.label).slice(0, 4) : null } catch (e) { marks = ['err:' + e.message] }
+        let marks = null; try { marks = w ? [...w.TownQuest.targets().map(t => t.label), ...w.TownQuest.objects().map(o => o.label || o.kind || 'ของเควส')].slice(0, 4) : null } catch (e) { marks = ['err:' + e.message] }   /* ◆ markers + quest objects walking in the village (runaway goats have no ◆, an edge arrow points at them) */
         const prev = Story.steps[st?.i - 1]; let prevDone = false; try { prevDone = !!(prev?.check && prev.check(st.data?.[prev.id] || {})) } catch (e) { }
         return { i: st?.i, id, mode: st?.mode, qt: qt && { npc: qt.npc || [], place: qt.place || [], spots: (qt.spots || []).length, exit: !!qt.exit, err: qt.err }, marks, frame: w ? (w.location.pathname.split('/').pop()) : null, title: Story.trackerInfo?.().title || '', prevDone, scene: !!window.Cutscene?.isPlaying?.() };
       }).catch(e => ({ err: e.message }));
