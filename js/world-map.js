@@ -474,7 +474,7 @@
   /* v98.52 · landmarks (sheet W3): hand-painted hex tiles for the village, towns and destinations, standing out with a pulsing halo, rising sparkles, a gentle breathing scale and a pop when the hero is near.
      LM[name] = [w, h, centre x, centre y, hex width] of the picture; they are drawn live (not baked) so they can move. */
   const LM = {"village": [369, 377, 184, 188, 358], "town": [384, 410, 192, 213, 373], "harbor": [368, 381, 184, 190, 357], "watchtower": [361, 387, 180, 207, 350], "ruins": [376, 365, 188, 182, 365], "mine": [365, 366, 182, 182, 354], "den": [365, 360, 182, 180, 354], "frost-camp": [372, 364, 186, 182, 361], "standing-stones": [368, 358, 184, 178, 357]}, LMIMG = {};
-  const CITY_ART = new Set(['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow']);
+  const CITY_ART = new Set(['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow', 'nirasa', 'nolasa', 'palasa', 'nulasa', 'brookmere']);
   for (const id of CITY_ART) LM[id] = [1024, 1024, 512, 512, 960];
   for (const n in LM) { const im = LMIMG[n] = new Image(); im.src = 'assets/world/' + (CITY_ART.has(n) ? 'settlements/' : '') + n + '.webp' }
   const LM_COL = { village: '255,214,120', town: '140,200,255', harbor: '120,220,255', mine: '255,190,110', den: '255,120,100', 'frost-camp': '190,230,255', ruins: '190,255,190', watchtower: '255,200,120', 'standing-stones': '210,170,255' };
