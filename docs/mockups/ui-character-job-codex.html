@@ -74,118 +74,132 @@ body::before{content:"";position:fixed;inset:0;background:#0009}
 .ent{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ent .e{padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff5d5aa;text-align:center;font-size:13px}.ent .e.q{opacity:.55;filter:grayscale(1)}
 .prog{margin:0 0 8px;display:flex;gap:10px;align-items:center}.prog .bar{flex:1}
 @media(max-width:820px){.cgrid,.two,.jtop,.jbody,.cx{grid-template-columns:1fr}.panel{border-width:24px;border-image-width:24px}}
+
+.orb{width:34px;height:34px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #0008)}.orb.l{width:62px;height:62px}.orb.q{filter:grayscale(1) brightness(.55)}
+.slot{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(#fff3d6dd,#ead5aaa6);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;margin-bottom:6px}
+.slot.on{background:linear-gradient(#ffe9aa,#e7c47c);box-shadow:inset 4px 0 #8a5222,0 0 0 2px #b783314d}
+.slot.empty{border-style:dashed;opacity:.62;cursor:default}.slot small{display:block;color:var(--ink2);font-size:12px}
+.ico{flex:none;width:46px;height:46px;border-radius:7px;border:2px solid #6b4a1e;background:#2a2218 center/cover;display:grid;place-items:center;font-size:22px;color:#ffe29a}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-weight:400;color:var(--ink2);text-align:right;padding:3px 8px;border-bottom:1px solid #ad874d77;font-size:12.5px}table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp td{padding:5px 8px;text-align:right;border-bottom:1px dashed #ad874d55}table.cmp td b{color:#3e2913}.d.up{color:#2f6a22;font-weight:700}.d.dn{color:#9b3a1c;font-weight:700}.d.eq{color:#9a8a6a}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff5d5aa;font-size:13px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.tile.on{background:linear-gradient(#ffe9aa,#e7c47c);box-shadow:0 0 0 2px #b78331}.tile.q{opacity:.6;cursor:default}.tile.q img{filter:brightness(0) opacity(.45)}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:5px}.tile.card img{aspect-ratio:1;object-fit:cover;border:2px solid #6b4a1e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:350px;overflow:auto;padding:2px 4px 2px 0;align-content:start}
+.hero-card{display:grid;grid-template-columns:150px 1fr;gap:10px}.hero-card .pic{border:3px solid #6b4a1e;border-radius:8px;overflow:hidden;background:#2a2218}.hero-card .pic img{width:100%;display:block}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:#d4a34e;color:#3a2408;font-size:12px;font-weight:700;margin-right:4px}
+.cc{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff5d5aa;margin-bottom:8px}.cc img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:6px;border:2px solid #6b4a1e}
+.cc h5{margin:0;font-size:15px}.cc p{margin:2px 0 4px;font-size:13px;color:var(--ink2)}
+
 </style></head><body>
-<div class="demo"><button data-p="ch" class="on">① ตัวละคร</button><button data-p="jb">② อาชีพ</button><button data-p="cx">③ สารานุกรม</button><button data-p="mn">④ เมนู "ตัวเรา"</button></div>
-<div class="stage">
-
-<!-- ================= ① ตัวละคร ================= -->
-<section class="panel pg on" id="ch">
- <button class="x">✕</button>
- <div class="rib"><b>ตัวละคร</b></div>
- <div class="who">
-  <div class="mem on"><img src="../../assets/portraits/hero-male-neutral.webp" alt=""><span>Arz<small>Lv.4 · นักผจญภัย</small></span></div>
-  <div class="mem"><img src="../../assets/portraits/hero-female-neutral.webp" alt=""><span>Liz<small>Lv.4 · นักผจญภัย</small></span></div>
-  <div class="mem"><img src="../../assets/portraits/bram-neutral.webp" alt=""><span>บรัม<small>Lv.3 · เพื่อนร่วมทีม</small></span></div>
-  <div class="mem"><img src="../../assets/portraits/luna-neutral.webp" alt=""><span>ลูน่า<small>Lv.3 · เพื่อนร่วมทีม</small></span></div>
-  <div class="mem"><img src="../../assets/portraits/mil-neutral.webp" alt=""><span>มิล<small>Lv.2 · เพื่อนร่วมทีม</small></span></div>
- </div>
- <div class="cgrid">
-  <div>
-   <div class="port"><img src="../../assets/portraits/hero-male-neutral.webp" alt=""><span class="lvl">Lv.4</span><span class="job"><span class="seal" style="--c:#8a9a6a">✦</span>นักผจญภัย</span></div>
-   <div class="muted" style="margin:8px 0 3px">ประสบการณ์ 62 / 120</div><div class="bar"><i style="width:52%"></i></div>
-   <div class="muted" style="margin:8px 0 3px">♥ HP <b>41 / 60</b></div><div class="bar hp"><i style="width:68%"></i></div>
-   <div class="muted" style="margin:8px 0 3px">ϟ แรง <b>72 / 100</b></div><div class="bar st"><i style="width:72%"></i></div>
-  </div>
-  <div>
-   <div class="tabs"><button class="tab on">ภาพรวม</button><button class="tab">สเตตัส <small>● 3 แต้ม</small></button><button class="tab">คราฟต์</button><button class="tab">ตัวตน</button></div>
-   <div class="card"><h4>พลังในสนามรบ</h4>
-    <span class="chip">♥ HP สูงสุด <b>60</b></span><span class="chip">ϟ แรง <b>100</b></span><span class="chip up">⚔ การ์ดอาวุธ <b>+2</b></span><span class="chip">✧ การ์ดธาตุ <b>+0</b></span><span class="chip">⛨ เกราะ <b>1</b></span><span class="chip">✦ คริติคอล <b>15%</b></span>
-    <div class="muted" style="margin-top:6px">อาวุธที่ถือ: <b>ดาบเหล็ก ★★☆</b> · โบนัส +3</div></div>
-   <div class="two" style="margin-top:10px">
-    <div class="card"><h4>เลเวลถัดไป · Lv.5</h4><span class="mini"><b>การ์ดใหม่</b>ท่าตัวอย่าง</span><span class="muted">ได้การ์ดต่อสู้ 1 ใบ<br>และ +2 แต้มสเตตัส</span></div>
-    <div class="card"><h4>อาชีพ</h4><div class="row"><span class="seal" style="--c:#8a9a6a;width:38px;height:38px;font-size:19px">✦</span><div class="grow"><b>นักผจญภัย</b><div class="muted">ยังไม่เลือกทาง · ทุกอย่างสมดุล</div></div><button class="btn" style="padding:2px 10px">เปลี่ยน</button></div></div>
-   </div>
-   <div class="card" style="margin-top:10px"><h4>สถานะทีม</h4>
-    <div class="row" style="gap:18px;flex-wrap:wrap"><span>บรัม <span class="chip"><b>Lv.3</b></span></span><span>ลูน่า <span class="chip"><b>Lv.3</b></span></span><span>มิล <span class="chip"><b>Lv.2</b></span></span></div></div>
-  </div>
- </div>
- <div class="foot"><button class="btn">🂠 จัดสำรับ</button><button class="btn hot">ปิด</button></div>
-</section>
-
-<!-- ================= ② อาชีพ ================= -->
-<section class="panel pg" id="jb">
- <button class="x">✕</button>
- <div class="rib"><b>อาชีพ</b></div>
- <div class="who"><div class="mem on"><img src="../../assets/portraits/hero-male-neutral.webp" alt=""><span>Arz<small>นักรบ Lv.2</small></span></div><div class="mem"><img src="../../assets/portraits/hero-female-neutral.webp" alt=""><span>Liz<small>นักผจญภัย</small></span></div><div class="mem"><img src="../../assets/portraits/luna-neutral.webp" alt=""><span>ลูน่า<small>จอมเวท Lv.1</small></span></div></div>
- <div class="jtop">
-  <div class="card cur" style="--c:#c8402e"><div class="row"><span class="big" style="--c:#c8402e">⚔</span><div class="grow"><div class="muted">อาชีพปัจจุบัน</div><b style="font-size:21px">นักรบ</b> <span class="chip"><b>Lv.2</b>/5</span>
-    <div class="muted">ประชิดตัว ทนทาน</div><div class="bar" style="margin-top:5px"><i style="width:44%"></i></div><div class="muted" style="font-size:12px">แต้มอาชีพ 44 / 100 · ชนะการต่อสู้เพื่อได้แต้ม</div></div></div></div>
-  <div class="card"><h4>สิ่งที่อาชีพนี้สอน</h4>
-   <div><span class="mini"><b>การ์ด Lv.2</b>ปลดแล้ว ✓</span><span class="mini" style="opacity:.55"><b>การ์ด Lv.4</b>🔒 อีก 2 เลเวล</span></div></div>
- </div>
- <div class="jbody">
-  <div class="jl">
-   <button class="ji on" style="--c:#c8402e"><span class="seal" style="--c:#c8402e">⚔</span><span><b>นักรบ</b><small>ประชิด ทนทาน</small></span></button>
-   <button class="ji" style="--c:#3f8f3a"><span class="seal" style="--c:#3f8f3a">➶</span><span><b>นักล่า</b><small>ระยะไกล แม่นยำ</small></span></button>
-   <button class="ji" style="--c:#7a4fd0"><span class="seal" style="--c:#7a4fd0">✶</span><span><b>จอมเวท</b><small>พลังธาตุ ตัวบาง</small></span></button>
-   <button class="ji" style="--c:#d8c06a"><span class="seal" style="--c:#d8c06a">✚</span><span><b>นักบวช</b><small>ฟื้นฟูและปกป้อง</small></span></button>
-   <button class="ji lock" style="--c:#4a4f74"><span class="seal" style="--c:#4a4f74">☾</span><span><b>นักฉวย</b><small>🔒 ต้อง นักล่า Lv.2</small></span></button>
-   <button class="ji lock" style="--c:#4f7fb0"><span class="seal" style="--c:#4f7fb0">⛨</span><span><b>อัศวินโล่</b><small>🔒 ต้อง นักรบ Lv.3</small></span></button>
-   <button class="ji" style="--c:#8a9a6a"><span class="seal" style="--c:#8a9a6a">✦</span><span><b>นักผจญภัย</b><small>ยังไม่เลือกทาง</small></span></button>
-  </div>
-  <div class="card"><div class="row"><span class="big" style="--c:#c8402e;width:48px;height:48px;font-size:24px">⚔</span><div><b style="font-size:19px">นักรบ</b><div class="muted">ประชิดตัว ทนทาน</div></div></div>
-   <div class="two" style="margin-top:8px">
-    <div><h4 style="margin:0 0 4px">ค่าสเตตัส</h4><span class="chip up">การ์ดอาวุธ <b>+2</b></span><span class="chip up">เกราะ <b>+1</b></span><span class="chip up">HP <b>+8</b></span></div>
-    <div><h4 style="margin:0 0 4px">ท่าติดตัว</h4><div>การ์ดโจมตีประชิด <b class="up">+3</b></div></div>
-   </div>
-   <h4 style="margin:10px 0 4px">การ์ดที่สอน</h4><span class="mini"><b>Lv.2</b>การ์ดที่ 1</span><span class="mini"><b>Lv.4</b>การ์ดที่ 2</span>
-   <div class="foot"><button class="btn hot" disabled>✓ อาชีพปัจจุบัน</button></div></div>
- </div>
-</section>
-
-<!-- ================= ③ สารานุกรม ================= -->
-<section class="panel pg" id="cx">
- <button class="x">✕</button>
- <div class="rib"><b>สารานุกรม</b></div>
- <div class="tabs"><button class="tab on">ธาตุ <small>6/9</small></button><button class="tab">สัตว์ประหลาด <small>8/30</small></button><button class="tab">การ์ด <small>24/109</small></button><button class="tab">ไอเทม <small>15/60</small></button><button class="tab">ผู้คน <small>12/66</small></button><button class="tab">สถานที่ <small>3/20</small></button><button class="tab">ฉายา <small>2/20</small></button><button class="tab">บทเรียน <small>4/12</small></button></div>
- <div class="cx">
-  <div><div class="wheel" id="wheel"><div class="ring"></div><div class="center">เลือกธาตุเพื่อดู<br>ว่าชนะ/แพ้อะไร</div></div></div>
-  <div id="eldet"></div>
- </div>
- <div class="row" style="margin-top:8px"><input placeholder="ค้นหา…" style="flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff8e6;font:inherit"><span class="muted">เจอแล้ว 6 / 9 ธาตุ · ธาตุที่ยังไม่เจอจะแสดงเป็น ???</span></div>
-</section>
-
-<!-- ================= ④ เมนู ================= -->
-<section class="panel pg" id="mn" style="width:min(520px,100%)">
- <button class="x">✕</button>
- <div class="rib"><b>ตัวเรา</b></div>
- <div style="display:grid;gap:8px">
-  <button class="btn hot" style="text-align:left">👤 ตัวละคร<br><small style="font-weight:400">เลเวล · สเตตัส · คราฟต์ · ฉายา · รูปลักษณ์ · ทุกคนในทีม</small></button>
-  <button class="btn" style="text-align:left">⚔ อาชีพ<br><small style="font-weight:400">เลือกและดูความก้าวหน้าของทุกคน</small></button>
-  <button class="btn" style="text-align:left">🂠 สำรับ<br><small style="font-weight:400">จัดการ์ดต่อสู้</small></button>
-  <button class="btn" style="text-align:left">📖 สารานุกรม<br><small style="font-weight:400">ธาตุ · สัตว์ประหลาด · การ์ด · ไอเทม · ผู้คน · สถานที่ · ฉายา · บทเรียน</small></button>
-  <button class="btn" style="text-align:left">⬅ กลับไปเล่น</button>
- </div>
- <p class="muted" style="margin:10px 0 0">สมุดผนึกกับสมุดหมู่บ้านอยู่ที่เดิม (ใช้เล่นจริง ไม่ใช่ข้อมูลอ้างอิง) · ปุ่ม "ตารางธาตุ" เดิมถูกแทนด้วยสารานุกรม</p>
-</section>
-</div>
+<div class="demo" id="demo"></div>
+<div class="stage" id="stage"></div>
 <script>
-const EL=[['light','Elu','แสง','#f6e08a','☀'],['wind','Lutha','ลม','#a8e6c8','🌀'],['water','Fren','น้ำ','#6fb2ec','💧'],['chaos','Grat','โกลาหล','#e06ab8','✷'],['fire','Caelim','ไฟ','#ff8a5a','🔥'],['nature','Sylfae','พฤกษา','#8fd06a','🌿'],['ice','Nytha','น้ำแข็ง','#bfe8ff','❄'],['dark','Dephor','ราตรี','#a88ad8','🌑'],['earth','Yalm','ผืนดิน','#c9a46a','⛰']];
+const P='../../assets/';
+const NAV=[['ch','① ตัวละคร · ภาพรวม'],['eq','② ตัวละคร · อุปกรณ์'],['sg','③ ตัวละคร · การ์ดเด่น'],['jb','④ อาชีพ'],['el','⑤ สารานุกรม · ธาตุ'],['mo','⑥ สัตว์ประหลาด'],['cd','⑦ การ์ด'],['it','⑧ ไอเทม'],['mn','⑨ เมนู']];
+const EL=[['light','Elu','แสง','#f6e08a'],['wind','Lutha','ลม','#a8e6c8'],['water','Fren','น้ำ','#6fb2ec'],['chaos','Grat','โกลาหล','#e06ab8'],['fire','Caelim','ไฟ','#ff8a5a'],['nature','Sylfae','พฤกษา','#8fd06a'],['ice','Nytha','น้ำแข็ง','#bfe8ff'],['dark','Dephor','ราตรี','#a88ad8'],['earth','Yalm','ผืนดิน','#c9a46a']];
 const FOUND=new Set(['fire','water','nature','wind','earth','ice']);
 const STR={fire:[['nature','เผาพืชพรรณ'],['ice','หลอมน้ำแข็ง']],water:[['fire','ดับไฟ'],['earth','กัดเซาะผืนดิน']],earth:[['chaos','ผืนดินมั่นคง'],['fire','กลบไฟให้มอด']],nature:[['water','รากดูดซับน้ำ'],['earth','รากชอนไชแผ่นดิน']],wind:[['nature','พัดพืชให้ล้ม'],['chaos','ลมพัดความโกลาหลให้กระจาย']],ice:[['wind','ทำให้ลมนิ่ง'],['water','แช่แข็งน้ำ']],light:[['dark','แสงขับไล่ความมืด']],dark:[['light','ความมืดกลืนแสง']],chaos:[['water','ปั่นกระแสน้ำ'],['wind','ฉีกกระแสลม']]};
 const nm=id=>EL.find(e=>e[0]===id);
-const w=document.getElementById('wheel');
-EL.forEach((e,i)=>{const a=i/EL.length*2*Math.PI-Math.PI/2,b=document.createElement('button');b.className='node'+(FOUND.has(e[0])?'':' q');b.style.cssText=`left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%;--c:${e[3]}`;b.textContent=FOUND.has(e[0])?e[4]:'?';b.title=FOUND.has(e[0])?e[2]:'???';b.onclick=()=>show(e[0]);w.append(b)});
-function show(id){const e=nm(id),d=document.getElementById('eldet');[...w.querySelectorAll('.node')].forEach((n,i)=>n.classList.toggle('on',EL[i][0]===id));
- if(!FOUND.has(id)){d.innerHTML=`<div class="card"><div class="row"><span class="big" style="--c:#8d7a58;filter:saturate(.3)">?</span><div><b style="font-size:20px">???</b><div class="muted">ยังไม่เคยพบธาตุนี้ · ลองเดินทางและต่อสู้เพิ่ม</div></div></div></div>`;return}
- const beats=(STR[id]||[]).map(([t,why])=>`<div class="rel"><span>ชนะ <b>${nm(t)[2]}</b> <span class="muted">· ${why}</span></span><span class="up">×1.3</span></div>`).join('');
- const weak=Object.entries(STR).filter(([k,v])=>v.some(x=>x[0]===id)).map(([k])=>`<div class="rel"><span>แพ้ <b>${nm(k)[2]}</b></span><span class="dn">×0.7</span></div>`).join('');
- d.innerHTML=`<div class="card"><div class="row"><span class="big" style="--c:${e[3]};color:#2a1a06">${e[4]}</span><div><b style="font-size:21px">${e[2]}</b> <span class="chip"><b>${e[1]}</b></span><div class="muted">ธาตุดั้งเดิมของ Kaelam</div></div></div></div>
- <div class="card" style="margin-top:8px"><h4>ถูกกับ / แพ้ต่อ</h4>${beats||'<div class="muted">—</div>'}${weak}</div>
+const orb=(id,c='')=>`<img class="orb ${c}" src="${P}cards/elements/${id}.webp" alt="">`;
+const X='<button class="x">✕</button>';
+const rib=t=>`<div class="rib"><b>${t}</b></div>`;
+const MEM=[['hero-male','Arz','Lv.4 · นักผจญภัย'],['hero-female','Liz','Lv.4 · นักผจญภัย'],['bram','บรัม','Lv.3 · เพื่อนร่วมทีม'],['luna','ลูน่า','Lv.3 · เพื่อนร่วมทีม'],['mil','มิล','Lv.2 · เพื่อนร่วมทีม']];
+const who=()=>`<div class="who">${MEM.map((m,i)=>`<div class="mem ${i?'':'on'}"><img src="${P}portraits/${m[0]}-neutral.webp" alt=""><span>${m[1]}<small>${m[2]}</small></span></div>`).join('')}</div>`;
+const left=()=>`<div><div class="port"><img src="${P}portraits/hero-male-neutral.webp" alt=""><span class="lvl">Lv.4</span><span class="job"><span class="seal" style="--c:#8a9a6a">✦</span>นักผจญภัย</span></div>
+ <div class="muted" style="margin:8px 0 3px">ประสบการณ์ 62 / 120</div><div class="bar"><i style="width:52%"></i></div>
+ <div class="muted" style="margin:8px 0 3px">♥ HP <b>41 / 60</b></div><div class="bar hp"><i style="width:68%"></i></div>
+ <div class="muted" style="margin:8px 0 3px">ϟ แรง <b>72 / 100</b></div><div class="bar st"><i style="width:72%"></i></div></div>`;
+const tabs=(a)=>`<div class="tabs">${[['ภาพรวม','ch'],['สเตตัส ● 3 แต้ม',''],['อุปกรณ์','eq'],['การ์ดเด่น','sg'],['คราฟต์',''],['ตัวตน','']].map(t=>`<button class="tab ${t[1]===a?'on':''}" data-go="${t[1]}">${t[0]}</button>`).join('')}</div>`;
+const chShell=(a,inner,foot)=>`<section class="panel">${X}${rib('ตัวละคร')}${who()}<div class="cgrid">${left()}<div>${tabs(a)}${inner}</div></div><div class="foot">${foot||'<button class="btn">🂠 จัดสำรับ</button><button class="btn hot">ปิด</button>'}</div></section>`;
+const chip=(a,b,c='')=>`<span class="chip ${c}">${a} <b>${b}</b></span>`;
+const PAGES={
+ch:()=>chShell('ch',`<div class="card"><h4>พลังในสนามรบ</h4>${chip('♥ HP สูงสุด',60)}${chip('ϟ แรง',100)}${chip('⚔ การ์ดอาวุธ','+2','up')}${chip('✧ การ์ดธาตุ','+0')}${chip('⛨ เกราะ',1)}${chip('✦ คริติคอล','15%')}
+  <div class="muted" style="margin-top:6px">อาวุธ: <b>ดาบเหล็ก ★★☆</b> · โบนัส +3 · ธาตุอาวุธ ${orb('earth')}</div></div>
+ <div class="two" style="margin-top:10px">
+  <div class="card"><h4>ธาตุประจำตัว</h4><div class="row">${orb('fire','l')}<div><b>ไฟ · Caelim</b><div class="muted">ถนัดธาตุนี้ (ตัวอย่าง) · ชนะพฤกษา/น้ำแข็ง · แพ้น้ำ/ผืนดิน</div></div></div></div>
+  <div class="card"><h4>ท่าเด่น</h4><div class="row"><img src="${P}cards/tactic-sigLightM.webp" style="width:58px;height:58px;border-radius:6px;border:2px solid #6b4a1e;object-fit:cover" alt=""><div><b>ก้าวแหวกแนว</b><div class="muted">พุ่งเข้าตีเป้าเดียวแรง ๆ</div></div><button class="btn" style="padding:2px 10px" data-go="sg">ดูทั้งหมด</button></div></div>
+ </div>
+ <div class="two" style="margin-top:10px">
+  <div class="card"><h4>เลเวลถัดไป · Lv.5</h4><div class="row"><img src="${P}cards/tactic-aimed.webp" style="width:58px;height:58px;border-radius:6px;border:2px solid #6b4a1e;object-fit:cover" alt=""><div><b>เล็งจุดตาย</b><div class="muted">การ์ดใหม่ + แต้มสเตตัส +2</div></div></div></div>
+  <div class="card"><h4>เรื่องราวของตัวนี้</h4><div class="muted">ฉายาที่สวม: <b>—</b> · ศึกที่ชนะ <b>14</b> · ศัตรูที่ล้ม <b>31</b> · สนิทกับ: ลูน่า (ตัวอย่าง)</div></div>
+ </div>`),
+eq:()=>chShell('eq',`<div class="two" style="grid-template-columns:260px 1fr">
+ <div><h4 style="margin:0 0 6px">สวมใส่อยู่</h4>
+  <button class="slot on"><span class="ico" style="background-image:url(${P}sword.webp)"></span><span><b>อาวุธ</b><small>ดาบเหล็ก ★★☆ · +3</small></span></button>
+  <button class="slot"><span class="ico">🏅</span><span><b>ฉายา ช่อง 1</b><small>ผู้พิทักษ์หมู่บ้าน · เกราะ +1</small></span></button>
+  <button class="slot empty"><span class="ico">🔒</span><span><b>ฉายา ช่อง 2</b><small>ปลดที่ Lv.5</small></span></button>
+  <button class="slot empty"><span class="ico">🛡</span><span><b>เกราะ</b><small>ยังไม่มีในระบบ · รอคุณตัดสิน</small></span></button>
+  <button class="slot empty"><span class="ico">💍</span><span><b>เครื่องประดับ</b><small>ยังไม่มีในระบบ · รอคุณตัดสิน</small></span></button>
+ </div>
+ <div><h4 style="margin:0 0 6px">เลือกอาวุธ (ในกระเป๋า)</h4>
+  <button class="slot"><span class="ico" style="background-image:url(${P}sword.webp)"></span><span class="grow"><b>ดาบเหล็ก ★★☆</b> <span class="tag">สวมอยู่</span><small>โจมตี +3</small></span></button>
+  <button class="slot on"><span class="ico" style="background-image:url(${P}hammer.webp)"></span><span class="grow"><b>ค้อนเหล็กกล้า ★★★</b><small>โจมตี +5 · ธาตุไฟ</small></span>${orb('fire')}</button>
+  <button class="slot"><span class="ico">🔪</span><span class="grow"><b>มีดเก่าของพ่อ ★☆☆</b><small>โจมตี +1 · ของที่ระลึก</small></span></button>
+  <div class="card" style="margin-top:8px"><h4>เทียบพลัง · ค้อนเหล็กกล้า ★★★</h4>
+   <table class="cmp"><tr><th></th><th>ตอนนี้</th><th></th><th>ถ้าสวม</th><th>ผลต่าง</th></tr>
+   <tr><td>⚔ การ์ดอาวุธ</td><td><b>+2</b></td><td>→</td><td><b>+4</b></td><td class="d up">▲ +2</td></tr>
+   <tr><td>✧ การ์ดธาตุ</td><td><b>+0</b></td><td>→</td><td><b>+0</b></td><td class="d eq">—</td></tr>
+   <tr><td>✦ คริติคอล</td><td><b>15%</b></td><td>→</td><td><b>15%</b></td><td class="d eq">—</td></tr>
+   <tr><td>⛨ เกราะ</td><td><b>1</b></td><td>→</td><td><b>1</b></td><td class="d eq">—</td></tr>
+   <tr><td>ธาตุอาวุธ</td><td>${orb('earth')}</td><td>→</td><td>${orb('fire')}</td><td class="d eq">เปลี่ยน</td></tr>
+   <tr><td>ระยะ / ท่า</td><td><b>ประชิด</b></td><td>→</td><td><b>ประชิด</b></td><td class="d eq">—</td></tr></table>
+   <div class="muted" style="margin-top:6px">ตัวเลขเป็นตัวอย่าง · เกมคำนวณจริงจาก <code>Progression.heroCombat</code></div></div>
+ </div></div>`,'<button class="btn">ถอดอาวุธ</button><button class="btn hot">สวมใส่ค้อนเหล็กกล้า</button>'),
+sg:()=>chShell('sg',`<div class="card" style="margin-bottom:8px"><h4>ท่าเด่นประจำตัว (ปลดจากเรื่อง)</h4>
+ <div class="two"><div class="cc"><img src="${P}cards/tactic-sigLightM.webp" alt=""><div><h5>ก้าวแหวกแนว</h5><span class="tag">ท่าเด่น · เบา</span><p>พุ่งเข้าตีเป้าเดียว แรงมาก</p><span class="chip">ระยะ <b>3</b></span><span class="chip">แรง <b>24</b></span><span class="chip">ใช้แรง <b>14</b></span></div></div>
+ <div class="cc"><img src="${P}cards/tactic-sigHeavyM.webp" alt=""><div><h5>ฟันทลายแนว</h5><span class="tag">ท่าเด่น · หนัก</span><p>พุ่งเข้าฟันรอบเป้า โดนหลายตัว</p><span class="chip">ระยะ <b>3</b></span><span class="chip">แรง <b>26</b></span><span class="chip">ใช้แรง <b>20</b></span></div></div></div></div>
+ <div class="two"><div class="card"><h4>จากอาชีพ · นักรบ</h4><div class="cc" style="margin:0"><img src="${P}cards/tactic-whirl.webp" alt=""><div><h5>ดาบหมุน</h5><p>ปลดที่อาชีพ Lv.2 ✓</p></div></div></div>
+ <div class="card"><h4>จากเลเวล</h4><div class="cc" style="margin:0"><img src="${P}cards/tactic-aimed.webp" alt=""><div><h5>เล็งจุดตาย</h5><p>ได้ที่ Lv.5 · อีก 1 เลเวล</p></div></div></div></div>
+ <div class="muted" style="margin-top:6px">"แนะนำการ์ดเด่น" = ท่าเด่นของตัวนั้น + การ์ดที่ได้จากอาชีพ/เลเวล · ปุ่มกดแล้วเปิดดูในสารานุกรม › การ์ด</div>`),
+jb:()=>`<section class="panel">${X}${rib('อาชีพ')}${who()}
+ <div class="jtop"><div class="card cur" style="--c:#c8402e"><div class="row"><span class="big" style="--c:#c8402e">⚔</span><div class="grow"><div class="muted">อาชีพปัจจุบัน</div><b style="font-size:21px">นักรบ</b> <span class="chip"><b>Lv.2</b>/5</span><div class="muted">ประชิดตัว ทนทาน</div><div class="bar" style="margin-top:5px"><i style="width:44%"></i></div><div class="muted" style="font-size:12px">แต้มอาชีพ 44 / 100 · ชนะการต่อสู้เพื่อได้แต้ม</div></div></div></div>
+ <div class="card"><h4>สิ่งที่อาชีพนี้สอน</h4><div class="row"><div class="cc" style="margin:0;flex:1"><img src="${P}cards/tactic-whirl.webp" alt=""><div><h5>ดาบหมุน</h5><p>Lv.2 ✓ ปลดแล้ว</p></div></div><div class="cc" style="margin:0;flex:1;opacity:.55"><img src="${P}cards/tactic-dive.webp" style="filter:grayscale(1)" alt=""><div><h5>กระโจนฟาด</h5><p>🔒 Lv.4</p></div></div></div></div></div>
+ <div class="jbody"><div class="jl">${[['⚔','นักรบ','ประชิด ทนทาน','#c8402e',1],['➶','นักล่า','ระยะไกล แม่นยำ','#3f8f3a'],['✶','จอมเวท','พลังธาตุ ตัวบาง','#7a4fd0'],['✚','นักบวช','ฟื้นฟูและปกป้อง','#d8c06a'],['☾','นักฉวย','🔒 ต้อง นักล่า Lv.2','#4a4f74',0,1],['⛨','อัศวินโล่','🔒 ต้อง นักรบ Lv.3','#4f7fb0',0,1],['✦','นักผจญภัย','ยังไม่เลือกทาง','#8a9a6a']].map(j=>`<button class="ji ${j[4]?'on':''} ${j[5]?'lock':''}"><span class="seal" style="--c:${j[3]}">${j[0]}</span><span><b>${j[1]}</b><small>${j[2]}</small></span></button>`).join('')}</div>
+ <div class="card"><div class="row"><span class="big" style="--c:#c8402e;width:48px;height:48px;font-size:24px">⚔</span><div><b style="font-size:19px">นักรบ</b><div class="muted">ประชิดตัว ทนทาน</div></div></div>
+ <div class="two" style="margin-top:8px"><div><h4 style="margin:0 0 4px">ค่าสเตตัส</h4>${chip('การ์ดอาวุธ','+2','up')}${chip('เกราะ','+1','up')}${chip('HP','+8','up')}</div><div><h4 style="margin:0 0 4px">ท่าติดตัว</h4>การ์ดโจมตีประชิด <b class="up">+3</b></div></div>
+ <div class="foot"><button class="btn hot" disabled>✓ อาชีพปัจจุบัน</button></div></div></div></section>`
+};
+/* codex */
+const CTABS=[['ธาตุ','el','6/9'],['สัตว์ประหลาด','mo','4/30'],['การ์ด','cd','24/109'],['ไอเทม','it','15/60'],['ผู้คน','','12/66'],['สถานที่','','3/20'],['ฉายา','','2/20'],['บทเรียน','','4/12']];
+const cx=(a,inner)=>`<section class="panel">${X}${rib('สารานุกรม')}<div class="tabs">${CTABS.map(t=>`<button class="tab ${t[1]===a?'on':''}" data-go="${t[1]}">${t[0]} <small>${t[2]}</small></button>`).join('')}</div>${inner}
+ <div class="row" style="margin-top:8px"><input placeholder="ค้นหา…" style="flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff8e6;font:inherit"><span class="muted">ที่ยังไม่เจอแสดงเป็น ??? จนกว่าจะเจอจริง</span></div></section>`;
+const list=(items,mk)=>`<div class="grid">${items.map(mk).join('')}</div>`;
+PAGES.el=()=>{const nodes=EL.map((e,i)=>{const a=i/9*2*Math.PI-Math.PI/2,f=FOUND.has(e[0]);return `<button class="node ${f?'':'q'}" data-el="${e[0]}" style="left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%;background:none;border:0;box-shadow:none;width:17%;margin:-8.5%;padding:0">${orb(e[0],f?'':'q').replace('class="orb','style="width:100%;height:100%" class="orb')}</button>`}).join('');
+ return cx('el',`<div class="cx"><div><div class="wheel"><div class="ring"></div><div class="center">เลือกลูกแก้วธาตุเพื่อดู<br>ว่าชนะ/แพ้อะไร</div>${nodes}</div></div><div id="eldet"></div></div>`)};
+function showEl(id){const e=nm(id),d=document.getElementById('eldet');if(!d)return;document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.el===id));
+ if(!FOUND.has(id)){d.innerHTML=`<div class="card"><div class="row">${orb(id,'l q')}<div><b style="font-size:20px">???</b><div class="muted">ยังไม่เคยพบธาตุนี้ · ลองเดินทางและต่อสู้เพิ่ม</div></div></div></div>`;return}
+ const beats=(STR[id]||[]).map(([t,why])=>`<div class="rel"><span>ชนะ ${orb(t)} <b>${nm(t)[2]}</b> <span class="muted">· ${why}</span></span><span class="up">×1.3</span></div>`).join('');
+ const weak=Object.entries(STR).filter(([k,v])=>v.some(x=>x[0]===id)).map(([k])=>`<div class="rel"><span>แพ้ ${orb(k)} <b>${nm(k)[2]}</b></span><span class="dn">×0.7</span></div>`).join('');
+ d.innerHTML=`<div class="card"><div class="row">${orb(id,'l')}<div><b style="font-size:21px">${e[2]}</b> <span class="chip"><b>${e[1]}</b></span><div class="muted">ธาตุดั้งเดิมของ Kaelam</div></div></div></div>
+ <div class="card" style="margin-top:8px"><h4>ถูกกับ / แพ้ต่อ</h4>${beats}${weak}</div>
  <div class="card" style="margin-top:8px"><h4>เกี่ยวข้องกับ</h4><span class="chip">จอมเวท: การ์ดธาตุ ×1.15</span><span class="chip">การ์ดธาตุนี้ (ตัวอย่าง) 3 ใบ</span><span class="chip">สัตว์ธาตุนี้ (ตัวอย่าง) 2 ชนิด</span></div>`}
-show('fire');
-document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.demo button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{t.parentNode.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t))});
-document.querySelectorAll('.mem').forEach(t=>t.onclick=()=>{t.parentNode.querySelectorAll('.mem').forEach(x=>x.classList.toggle('on',x===t))});
-document.querySelectorAll('.ji').forEach(t=>t.onclick=()=>{t.parentNode.querySelectorAll('.ji').forEach(x=>x.classList.toggle('on',x===t))});
+const MON=[['wolf','หมาป่า',26,'earth',1],['goat','แพะของปิ๊บ',24,'nature',1],['bandit','โจรป่า',34,'dark',1],['bat','ค้างคาวถ้ำ',22,'dark',1],['frost-queen','ราชินีน้ำแข็ง',120,'ice',0],['bog-hydra','???',0,'',0],['blightApe','???',0,'',0],['bog-slime','???',0,'',0]];
+PAGES.mo=()=>cx('mo',`<div class="cx" style="grid-template-columns:1.1fr 1fr">${list(MON,m=>`<button class="tile ${m[4]?'':'q'} ${m[0]==='wolf'?'on':''}"><img src="${P}enemies/${m[0]}.webp" alt=""><b>${m[4]?m[1]:'???'}</b></button>`)}
+ <div><div class="card"><div class="row"><img src="${P}enemies/wolf.webp" style="width:130px;height:170px;object-fit:contain" alt=""><div class="grow"><b style="font-size:21px">หมาป่า</b><div class="muted">สัตว์ป่าที่ล่าเป็นฝูง</div><div style="margin-top:6px">${orb('earth')} <span class="muted">ธาตุ ผืนดิน (ตัวอย่าง)</span></div>${chip('♥ HP',26)}${chip('ระยะ','ประชิด')}${chip('ความฉลาด','ต่ำ')}</div></div></div>
+ <div class="card" style="margin-top:8px"><h4>สถิติของเรา</h4>เจอ <b>6</b> ครั้ง · ล้ม <b>5</b> ตัว · เห็นครั้งแรกที่ ป่าหน้าหมู่บ้าน</div>
+ <div class="card" style="margin-top:8px"><h4>ได้อะไรจากมัน</h4><span class="chip">หนังสัตว์ (ตัวอย่าง)</span><span class="chip">เนื้อ (ตัวอย่าง)</span><div class="muted" style="margin-top:4px">มอนสเตอร์ไม่ดรอปการ์ด (canon) · ชื่อ/ของที่ได้ดึงจากข้อมูลจริง</div></div>
+ <div class="card" style="margin-top:8px"><h4>จุดอ่อน</h4><span class="chip">${orb('water')} น้ำ <b class="up">×1.3</b></span><span class="chip">${orb('fire')} ไฟ <b class="dn">×0.7</b></span></div></div></div>`);
+const CARDS=[['aimed','เล็งจุดตาย',1],['climb','ปีนป่าย',1],['rockfall','หินถล่ม',1],['perch','ยึดที่สูง',1],['evade','ก้าวหลบ',1],['whirl','ดาบหมุน',1],['dive','กระโจนฟาด',0],['sigLightM','ก้าวแหวกแนว',1],['sigHeavyM','ฟันทลายแนว',1],['sigLightF','ศรเวทตามติด',0],['sigHeavyF','คลื่นเวทตรึงศัตรู',0],['backstab','แทงข้างหลัง',0]];
+PAGES.cd=()=>cx('cd',`<div class="cx" style="grid-template-columns:1.1fr 1fr">${list(CARDS,c=>`<button class="tile card ${c[2]?'':'q'} ${c[0]==='aimed'?'on':''}"><img src="${P}cards/tactic-${c[0]}.webp" alt=""><b>${c[2]?c[1]:'???'}</b></button>`)}
+ <div><div class="cc" style="padding:10px"><img src="${P}cards/tactic-aimed.webp" style="width:130px;height:130px" alt=""><div><h5 style="font-size:19px">เล็งจุดตาย</h5><span class="tag">การ์ดต่อสู้</span><span class="tag">เลเวล</span><p>โจมตีระยะไกลที่แม่นเป็นพิเศษ</p>${chip('ระยะ',4)}${chip('แรง','—')}${chip('ใช้แรง','—')}</div></div>
+ <div class="card"><h4>ได้มาจากไหน</h4>เลเวลตัวละคร <b>Lv.5</b> (ของ Arz) · ร้านการ์ด (ตัวอย่าง)</div>
+ <div class="card" style="margin-top:8px"><h4>เรื่องของการ์ดนี้</h4><div class="muted">ข้อความจาก <code>js/card-lore.js</code> (อ่านทั้งชื่อ a-/t-) · ถ้ายังไม่มีเรื่อง ขึ้น "ยังไม่มีบันทึก"</div></div>
+ <div class="card" style="margin-top:8px"><h4>ใช้อยู่ในสำรับ</h4>ในสำรับ <b>2</b> ใบ · ใช้ในสนามรบแล้ว <b>9</b> ครั้ง</div></div></div>`);
+const ITEMS=[['bandage','ผ้าพันแผลสะอาด','nature',1],['bigPotion','ยาฟื้นฟูชั้นดี','nature',1],['herb','สมุนไพรป่า','nature',1],['firebomb','ระเบิดไฟ','fire',1],['holyWater','น้ำมนต์','light',1],['iceCore','แก่นน้ำแข็ง','ice',1],['crystalShard','เศษผลึกแร่','fusion',1],['glowCrystal','ผลึกเรืองแสง','fusion',1],['elixir','???','',0],['batWing','???','',0]];
+PAGES.it=()=>cx('it',`<div class="cx" style="grid-template-columns:1.1fr 1fr">${list(ITEMS,c=>`<button class="tile ${c[3]?'':'q'} ${c[0]==='firebomb'?'on':''}"><img src="${P}cards/item/${c[0]}.webp" alt=""><b>${c[3]?c[1]:'???'}</b></button>`)}
+ <div><div class="cc" style="padding:10px"><img src="${P}cards/item/firebomb.webp" style="width:130px;height:130px" alt=""><div><h5 style="font-size:19px">ระเบิดไฟ</h5><span class="tag">ไอเทมต่อสู้</span> ${orb('fire')}<p>ขว้างใส่ศัตรูในระยะ</p>${chip('แรง',22)}${chip('ระยะ',4)}${chip('ราคา',30)}</div></div>
+ <div class="card"><h4>หาได้จากไหน</h4>ร้านค้าในหมู่บ้าน (ตัวอย่าง) · ของที่คราฟต์ได้ (ตัวอย่าง)</div>
+ <div class="card" style="margin-top:8px"><h4>ในกระเป๋าตอนนี้</h4>มี <b>3</b> ชิ้น · ใช้ไปแล้ว <b>7</b></div>
+ <div class="card" style="margin-top:8px"><h4>หมายเหตุ</h4><div class="muted">ไอเทมที่มีธาตุลับ (เช่น เศษผลึกแร่ · ผลึกเรืองแสง) จะแสดงธาตุเป็น <b>???</b> จนกว่าธาตุลับจะถูกเผยในเรื่อง</div></div></div></div>`);
+PAGES.mn=()=>`<section class="panel" style="width:min(520px,100%)">${X}${rib('ตัวเรา')}<div style="display:grid;gap:8px">
+ ${[['👤 ตัวละคร','เลเวล · สเตตัส · อุปกรณ์ · การ์ดเด่น · คราฟต์ · ทุกคนในทีม',1],['⚔ อาชีพ','เลือกและดูความก้าวหน้าของทุกคน'],['🂠 สำรับ','จัดการ์ดต่อสู้'],['📖 สารานุกรม','ธาตุ · สัตว์ประหลาด · การ์ด · ไอเทม · ผู้คน · สถานที่ · ฉายา · บทเรียน'],['⬅ กลับไปเล่น','']].map(b=>`<button class="btn ${b[2]?'hot':''}" style="text-align:left">${b[0]}<br><small style="font-weight:400">${b[1]}</small></button>`).join('')}</div>
+ <p class="muted" style="margin:10px 0 0">สมุดผนึกกับสมุดหมู่บ้านอยู่ที่เดิม · ปุ่ม "ตารางธาตุ" เดิมถูกแทนด้วยสารานุกรม</p></section>`;
+function go(k){const st=document.getElementById('stage');st.innerHTML=PAGES[k]();document.querySelectorAll('#demo button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
+ st.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go&&go(b.dataset.go));
+ st.querySelectorAll('.mem,.ji,.slot:not(.empty),.tile:not(.q)').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.go)return;t.parentNode.querySelectorAll(':scope > .'+t.classList[0]).forEach(x=>x.classList.toggle('on',x===t))}));
+ st.querySelectorAll('.node').forEach(n=>n.onclick=()=>showEl(n.dataset.el));if(k==='el')showEl('fire')}
+document.getElementById('demo').innerHTML=NAV.map(n=>`<button data-p="${n[0]}">${n[1]}</button>`).join('');
+document.querySelectorAll('#demo button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+go(location.hash.slice(1)||'ch');
 </script></body></html>
