@@ -6,7 +6,7 @@
    Then checks each line against the save's progress (rules below). REPORT ONLY — prints each finding once with where it showed and why. */
 'use strict';
 const path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
-const N = +(process.argv[2] || 24);
+const N = +(process.argv.slice(2).find(a => /^\d+$/.test(a)) || 24);   /* v98.1412 · flags (--check) are not the number of lives */
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }; Math.random = rnd;
 const T = global.Titles = require(J('titles.js')), M = global.MainStory = require(J('main-story.js'));
 global.Factions = { add: () => { }, priceMult: () => 1, rep: () => 0, tier: () => null };
@@ -108,4 +108,6 @@ async function life(n) {
     for (const o of list.slice(0, 12)) console.log('- [' + [...o.src].slice(0, 3).join(' / ') + '] @ ' + [...o.at].slice(0, 2).join(' | ') + '\n  “' + o.t.slice(0, 160) + '”');
   }
   console.log('\nรวม ' + where.size + ' บรรทัดที่ต้องดู');
+  /* v98.1412 · no-regression mode (Master Audit ข้อ 1 กันถอย · tools/lib/audit-baseline.cjs): every line that contradicts the player's progress = ✗ (none today, so any new one fails) */
+  if (process.argv.includes('--check') || process.argv.includes('--write-baseline')) require('./lib/audit-baseline.cjs').run('audit-story-progress', [...where.keys()].map(k => ({ key: k.replace('|', ':').replace(/\s+/g, ''), sev: '✗' })));
 })();

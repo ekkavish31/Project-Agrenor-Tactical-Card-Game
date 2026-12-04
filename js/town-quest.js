@@ -237,9 +237,26 @@
     board(-3, -3, 56, 11, -.10, '#c8955a', '#a06a36'); board(4, -12, 54, 11, .06, '#d6a468', '#b07a40'); board(-2, -21, 50, 11, -.04, '#c08a50', '#9a6430');
     gx.restore();
   }
-  /* v98.1374 · TODO §48.13 · a crossroad visitor who is not a villager (soldier of the supply corps, travelling merchant …) waits in Fernvale as a code-drawn cloaked traveller (no asset yet) */
-  /* v98.1390 · §48.16d · the town-event thief = the same figure in a dark cloak, leaning forward while he runs (o.mode 'run') */
+  // Fernvale crossroad visitors share a traveler sprite. The town-event thief has idle and run poses.
+  const QUEST_ACTOR_IMAGES = new Map();
+  function questActorPic(key) {
+    if (!QUEST_ACTOR_IMAGES.has(key)) {
+      const image = new Image();
+      image.src = 'assets/village-town/quest/' + key + '.webp';
+      QUEST_ACTOR_IMAGES.set(key, image);
+    }
+    const image = QUEST_ACTOR_IMAGES.get(key);
+    return image.complete && image.naturalWidth ? image : null;
+  }
   function strangerDraw(gx, o, t) {
+    const key = o.kind === 'thief' && o.mode === 'run' ? 'thief-run' : o.kind;
+    const art = questActorPic(key) || (key === 'thief-run' ? questActorPic('thief') : null);
+    if (art) {
+      const size = 72;
+      // Sprite sheets use the town's y=360 contact point on a 384 px canvas.
+      gx.drawImage(art, -size / 2, 6 - size * 360 / 384, size, size);
+      return;
+    }
     if (root.CodeFigureGL && !CodeFigureGL.off) { const thief0 = o.kind === 'thief', sp = CodeFigureGL.stranger(thief0, thief0 && o.mode === 'run', Math.sin(t * (thief0 ? .02 : .002) + o.phase) * 1.5); if (sp) { gx.save(); gx.translate(0, 6); CodeFigureGL.draw(gx, sp); gx.restore(); return } }   /* v98.1395 · WebGL (the 2D code below is only the fallback) */
     gx.save(); gx.translate(0, 6); gx.lineJoin = 'round'; gx.lineWidth = 2.2; gx.strokeStyle = '#3b2412'; const thief = o.kind === 'thief'; if (thief && o.mode === 'run') gx.rotate(.18);
     const sway = Math.sin(t * (thief ? .02 : .002) + o.phase) * 1.5;

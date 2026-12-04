@@ -1,0 +1,20 @@
+{
+ "name": "legacy-pre-village",
+ "made": "2026-12-04",
+ "from": {
+  "rev": "hand",
+  "version": null,
+  "schema": null
+ },
+ "scenario": "legacy",
+ "hand": "ทำมือจาก v98.913-early (ประวัติ git เริ่มที่ v98.913 — รูปแบบเซฟที่เก่ากว่านั้นสร้างจากโค้ด migrate ที่ยังอยู่ในเกม)",
+ "what": "เซฟ v4 ก่อนมีหมู่บ้าน (s.village ไม่มี) · village-core.js:22 ensureVillage · แก่นพลังเดิมเปลี่ยนเป็น EXP ตัวละคร (ตั้งใจ · village-core.js:22)",
+ "expect": {
+  "day": 5,
+  "wins": 2,
+  "essenceToXp": true
+ },
+ "keys": {
+  "three-card-forge-v4": "{\"version\":4,\"levels\":[1,1,1,1,1,1,1,1],\"essence\":30,\"loot\":[],\"mode\":\"forge\",\"selected\":0,\"round\":1,\"stamina\":100,\"fatigue\":0,\"heat\":0,\"shape\":0,\"hp\":60,\"boss\":100,\"done\":false,\"day\":5,\"minutes\":489,\"recipe\":\"sword\",\"inventory\":[{\"id\":1,\"kind\":\"knife\",\"recipe\":\"oldKnife\",\"quality\":1}],\"equipped\":1,\"nextId\":2,\"lastItem\":null,\"used\":{},\"advanced\":false,\"wins\":2,\"log\":\"ยินดีต้อนรับกลับบ้าน • แบ่งสแตต แล้วไปโรงตีเหล็กเพื่อเริ่มวันแรก\"}"
+ }
+}
