@@ -133,13 +133,16 @@ async function runNow(title,groups,opt={}){const el=loadingScreen(),items=groups
  const queue=items.slice(),workers=Array.from({length:Math.min(6,queue.length)},async()=>{while(queue.length){const x=queue.shift();x.t0=performance.now();if(x.share)running.add(x);await load(x.it);running.delete(x);doneW+=x.w;lastLabel=x.label;setProgress(el,frac(),x.label)}}),tick=setInterval(()=>setProgress(el,frac(),opt.label?opt.label():running.size?[...running][0].label:lastLabel),90);
  // a slow connection never traps the player: after 7 s offer to continue while the rest keeps loading in the background
  let release;const early=new Promise(r=>release=r),later=setTimeout(()=>{if(opt.noSkip)return;const b=el.querySelector('.gl-skip');b.classList.add('on');b.tabIndex=0;b.removeAttribute('aria-hidden');b.onclick=()=>release()},7000);
- await Promise.race([Promise.all(workers),early]);
+ let allDone=false;const all=Promise.all(workers).then(()=>{allDone=true});let skipped=false;early.then(()=>{skipped=!allDone});
+ await Promise.race([all,early]);
  /* v98.1220 · opt.must: what may NOT be skipped (every interface picture of the game: an empty / see-through HUD is not allowed) — the skip button only skips the rest */
  if(opt.must){let mustDone=false;opt.must.then(()=>mustDone=true);while(!mustDone){setProgress(el,Math.max(frac(),root.UIPreload?.progress?.()||0),'กำลังโหลดหน้าจอเกม (HUD)');await wait(120)}}clearInterval(tick);clearTimeout(timer);clearTimeout(later);{const sk=el.querySelector('.gl-skip');sk.classList.remove('on');sk.tabIndex=-1;sk.setAttribute('aria-hidden','true')}
  if(shown){const left=(opt.minMs??0)-(performance.now()-start);if(left>0)await wait(left);setProgress(el,1,'พร้อมแล้ว');await root.MipLoader?.still(el,true);await wait(reduced?0:350);
   /* v98.230 · opt.gate: wait for any key / tap before leaving the loading screen — that press is also what unlocks the music (browsers only start sound after a gesture) */
   if(opt.gate){await wait(250);const pr=el.querySelector('.gl-press');pr.textContent=opt.gate;pr.hidden=false;el.classList.add('gl-gate');   /* v98.1134 · the tip + story line STAY; "press any key" shows above the loader */await new Promise(res=>{const ev=['keydown','pointerdown','touchend'],done=e=>{if(e.type==='keydown'&&(e.repeat||['Shift','Control','Alt','Meta','CapsLock'].includes(e.key)))return;ev.forEach(n=>document.removeEventListener(n,done,true));e.stopPropagation();res()};ev.forEach(n=>document.addEventListener(n,done,true))});el.classList.remove('gl-gate');pr.hidden=true}
   el.classList.add('gl-out');await wait(reduced?0:380);el.hidden=true;el.classList.remove('gl-out')}
+ /* v98.1406 · the player pressed "เข้าเกมเลย · โหลดส่วนที่เหลือเบื้องหลัง": the rest keeps loading → Mini Mip + hourglass sit bottom left ON THE GAME PAGE with the % until it is done (same widget as behind the prologue) */
+ if(skipped&&!allDone)bgWidget(document.body,()=>frac(),()=>allDone,'bgl-page')
 }
 
 /* ---------- background prefetch of the next scenes ---------- */
@@ -328,18 +331,21 @@ function startBgLoad(){if(bgl)return bgl;const S={frac:0,label:'',done:false},G=
  S.promise=Promise.all([Promise.all(workers).then(()=>mark('ทุกกลุ่มภาพ/ฉาก')),hudReady().then(()=>{hudDone=true;S.label='หน้าจอเกม';mark('หน้าจอเกม (UI)')},()=>{hudDone=true})]).then(()=>{S.frac=1;S.done=true;mark('เสร็จทั้งหมด');setTimeout(()=>{const q=portraitLate();let i=0;const w=async()=>{while(i<q.length)await load(q[i++])};Promise.all([w(),w()]).then(()=>mark('ใบหน้าท้ายเกม (เบื้องหลัง)'))},600);try{if(/[?&]perf=1/.test(location.search))console.info('[load] ms since background load began',JSON.stringify(tm))}catch{}});
  const iv=setInterval(()=>{if(S.done)clearInterval(iv);else calc()},150);return bgl=S}
 let bgW=null;
-function showBgWidget(){if(!bgl||bgW)return;const st=title.querySelector('.ts-story');if(!st)return;
- const el=document.createElement('div');el.className='ts-bgl';el.setAttribute('aria-hidden','true');
+/* v98.1406 · bgWidget(host, frac(), done(), extraClass) → the Mip + hourglass widget in any host (the prologue cutscene, or the game page after "load the rest in the background") */
+function bgWidget(host,getF,isDone,cls){const el=document.createElement('div');el.className='ts-bgl'+(cls?' '+cls:'');el.setAttribute('aria-hidden','true');
  el.innerHTML=(root.MipLoader?root.MipLoader.html({width:'var(--bgl-s)',size:'var(--bgl-s)'}):'')+'<div class="bgl-side"><b class="bgl-pct">0%</b><svg class="bgl-hg" viewBox="0 0 24 30" aria-hidden="true"><g class="bgl-w"><path d="M5 2h14M5 28h14M7 2c0 8 4 10 5 13-1 3-5 5-5 13M17 2c0 8-4 10-5 13 1 3 5 5 5 13"/></g><path class="bgl-f" d="M8 4h8c-.5 4-3 5.500-4 8-1-2.500-3.500-4-4-8zM12 18c1 2.500 4 4 4.500 8h-9c.5-4 3.500-5.500 4.500-8z"/><path class="bgl-o" d="M5 2h14M5 28h14M7 2c0 8 4 10 5 13-1 3-5 5-5 13M17 2c0 8-4 10-5 13 1 3 5 5 5 13"/></svg></div>';
- st.append(el);bgW={el,iv:0,gone:false};const tr=el.querySelector('.mip-track');if(tr)tr.classList.add('mip-finishing','mip-still');   /* seated, front-facing (the rest sheet) */
- const pct=el.querySelector('.bgl-pct');bgW.iv=setInterval(()=>{pct.textContent=Math.round(bgl.frac*100)+'%';if(bgl.done)endBgWidget()},200)}
+ host.append(el);const w={el,iv:0,gone:false};const tr=el.querySelector('.mip-track');if(tr)tr.classList.add('mip-finishing','mip-still');   /* seated, front-facing (the rest sheet) */
+ const pct=el.querySelector('.bgl-pct');w.iv=setInterval(()=>{pct.textContent=Math.round(Math.min(1,getF()||0)*100)+'%';if(isDone())endWidget(w)},200);return w}
+function showBgWidget(){if(!bgl||bgW)return;const st=title.querySelector('.ts-story');if(!st)return;bgW=bgWidget(st,()=>bgl.frac,()=>bgl.done);bgW.prologue=true}
 /* done: the hourglass bursts into paper confetti, a white-outlined "Finish" pops up, then Mip dashes out to the left and the widget is removed */
-function endBgWidget(){if(!bgW||bgW.gone)return;bgW.gone=true;clearInterval(bgW.iv);const el=bgW.el,tr=el.querySelector('.mip-track'),go=el.querySelector('.mip-go'),flip=el.querySelector('.mip-flip');el.classList.add('bgl-done');
+function endBgWidget(){if(bgW)endWidget(bgW)}
+function endWidget(w){if(!w||w.gone)return;w.gone=true;clearInterval(w.iv);const el=w.el,tr=el.querySelector('.mip-track'),go=el.querySelector('.mip-go'),flip=el.querySelector('.mip-flip');el.classList.add('bgl-done');
+ const bye=()=>{el.remove();if(bgW===w)bgW=null};
  const fx=document.createElement('div');fx.className='bgl-fx';fx.innerHTML='<b class="bgl-fin">Finish</b>';
  if(!reduced){const cols=['#f2c75c','#e0584a','#5fb0e8','#7ccf6a','#c98be8','#ffffff','#f08a3c'];for(let k=0;k<26;k++){const c=document.createElement('i'),a=Math.random()*Math.PI*2,r=26+Math.random()*44;c.style.cssText='--dx:'+Math.round(Math.cos(a)*r)+';--dy:'+Math.round(Math.sin(a)*r*.8-18)+';--rot:'+Math.round(Math.random()*900-450)+'deg;--c:'+cols[k%cols.length]+';--d:'+(.9+Math.random()*.5).toFixed(2)+'s;--w:'+(4+Math.round(Math.random()*3))+'px';fx.append(c)}}
  el.append(fx);
- if(!tr||reduced){setTimeout(()=>{el.remove();bgW=null},1400);return}
- setTimeout(()=>{tr.classList.remove('mip-still');flip.style.transform='none';go.style.transform='translateX(0)';void go.offsetWidth;go.style.transition='transform .85s cubic-bezier(.45,0,.85,.5)';go.style.transform='translateX(calc(-1 * (var(--bgl-s) + 70px)))';setTimeout(()=>{el.remove();bgW=null},1000)},950)}
+ if(!tr||!go||reduced){setTimeout(bye,1400);return}
+ setTimeout(()=>{tr.classList.remove('mip-still');if(flip)flip.style.transform='none';go.style.transform='translateX(0)';void go.offsetWidth;go.style.transition='transform .85s cubic-bezier(.45,0,.85,.5)';go.style.transform='translateX(calc(-1 * (var(--bgl-s) + 70px)))';setTimeout(bye,1000)},950)}
 /* v98.1366 · the widget leaves AT ONCE (the loading screen takes over the wait). enter() called this but it was never defined → ReferenceError when the cutscene was skipped before the background load finished: enter() died with busyTitle already true and the game froze on the bridge card with the hourglass at ~72 % */
 function endBgWidgetNow(){if(!bgW)return;bgW.gone=true;clearInterval(bgW.iv);try{bgW.el.remove()}catch{}bgW=null}
 let storyReady=false,preparing=false;
