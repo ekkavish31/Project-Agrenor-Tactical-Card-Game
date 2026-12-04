@@ -10080,3 +10080,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - **แก้:** คำอธิบายการ์ดต่อสู้ 77 ใบไม่เคยแสดง (`js/card-lore.js` เขียนเป็น `t-` แต่การ์ดเป็น `a-` → อ่านได้ทั้งสองแบบ · 20 → 97/109 ใบ) · บอสราชินีน้ำแข็งแห่งศาลหิมะ HP ≈456 เพราะ `MON_HP` ไม่มีศัตรูหิมะ (`js/world-map.js` → ≈130 เท่าบอสโลกตัวอื่น) · `scale-lineup.html` บรรทัด fetch ถูกตัดตอน merge บน main (หน้า Scale Lineup พังทั้งหน้า) · `?v=` ของ game-version ไม่ตรงกับไฟล์หลัง PMM · `data/precache-list.json` แถวเสีย 7 แถว · หน้าต่างดวลขอกรอบหน้าศัตรู 4 ตัวที่ไม่มี (404) → ใช้ภาพตัวแบบแถวคิวเทิร์น (`js/battle-portrait.js` + `window.FbMonSprite` ใน `js/town-battle.js`)
 - อัปเดตรายงาน `docs/lore/LORE-TEXT-AUDIT-TH.md` และ `docs/ASSET-UNLISTED-REPORT-TH.md`
 - ตรวจ: `bash tools/run-tests.sh` 126/129 → 3 ที่ล้มแก้/ผ่านแล้ว · audit-story-progress 40 ชีวิต = 0 · check-places 75/75 · audit-404 = 0
+
+## v98.1405 (ต่อ) · 4 ธ.ค. 2026 — คอนเซปต์ Place Authoring/Audit (เอกสารเท่านั้น)
+- `docs/PLACE-AUTHORING-CONCEPT-TH.md`: ขยายหัวข้อ "เมือง" เป็น "สถานที่" ครอบ เมืองทุกประเภท · แมพย่อย/ห้องในอาคาร · สนามต่อสู้ตายตัว (บอส/เควส/ตามสถานที่) · ชั้น PL0–PL4 · ประตูตามกลุ่ม · ตารางสถานการณ์ · ขั้นตอน audit/creation · ชื่อ skill `place-authoring`
+- TODO §59 MA6 · USER-TODO ⑨ · ไม่มีโค้ดเปลี่ยน · ยังไม่ได้ตรวจกับงานของอีกเซสชันที่ถือ handoff H1–H4
+
