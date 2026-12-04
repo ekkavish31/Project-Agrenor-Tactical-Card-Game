@@ -10142,3 +10142,9 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 # v98.1406 — 4 ธ.ค. 2026
 - **Master Audit H5 · ชื่อ "sib" ขึ้นจอ:** ตอนน้องล้มในศึก ชาวบ้านพูด "sibล้มกลางศึก…" → `fillSlots` (`js/village-mind.js`) หาชื่อจาก `VillageLife.P` ก่อน แล้วใช้ `whoName` ที่เหตุการณ์ส่งมา แล้วคำกลาง — ไม่แสดง id อีก (เช่น "ได้ยินว่าลีน่าล้มกลางสนาม…") · `test-village-mind` · `test-local-people` · `test-knowledge-gate` · `test-version` ผ่าน · ค่าฐาน audit-player-text ✗ 2 → 1 · audit-npc-situations ✗ 56 → 23
+
+# 4 ธ.ค. 2026 — HANDOFF H5-3 สแกนข้อความที่เขียนในโค้ด (เครื่องมือ/เอกสาร ไม่แตะรันไทม์ ไม่ bump)
+- `tools/audit-player-text.cjs` ภาค U ใหม่: อ่านซอร์ส `js/*.js` ทุกไฟล์ หาสตริงไทยที่ยังไม่อยู่ใน 16 โมดูลของภาค T (16,110 ข้อความ) · ตัด `${…}` แท็ก/แอตทริบิวต์ HTML กฎ CSS (นับเฉพาะ `content:`) selector `[attr="…"]` และสตริงใน regex · ไฟล์เครื่องมือผู้สร้าง (asset-/studio-/editor/story-map ฯลฯ · 941 ข้อความ) นับแต่ไม่ตัดสิน · บรรทัดที่เปิดเฉพาะโหมดนักพัฒนา/Error ภายในมีเหตุผลกำกับทีละบรรทัด (`U_DEV_TEXT`)
+- ผลที่อ่านยืนยันแล้ว: ✗ 1 ใหม่ — "ranger" ในคำอธิบายตอนจบ third (`js/endings.js:35` แสดงในหน้าต่างจุดตัดสินใจสุดท้าย `js/world-map.js:773`) · ⚠ 2 — ป้าย "วัดประสิทธิภาพ (fps)" (`js/settings.js:19`) · เครดิตแสดง path "assets/audio/bgm" (`js/title-screen.js:47`) → USER-TODO ⑧ ให้ผู้ใช้เลือกคำ
+- `tools/lib/bad-text.cjs`: รู้จักช่องที่เติมแบบ `.replace('{c}', …)` / `.replaceAll` / regex ไม่มี g (ช่อง 32 → 35: `{c}` `{to}` ของเสียงทีมในทางแยก · `{n}`) · ALLOW "Aetheryn Studio" (โลโก้หน้าแรก)
+- ค่าฐาน audit-player-text ✗ 2 · ⚠ 2 · `tools/test-audit-baselines.cjs` 6 ok

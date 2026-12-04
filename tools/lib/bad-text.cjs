@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path');
 const BAD_TEXT = /\{[a-z]+\}|undefined|null|NaN|\[object|(^|[^A-Za-z'’])[a-z]{3,}/;
 const ALLOW = [
+  { re: /Aetheryn Studio/g, why: 'ชื่อสตูดิโอผู้สร้างบนโลโก้หน้าแรก (js/maker-logo.js) — ต้องมาก่อนรายการชื่อตำนาน (มี Aeth)' },
   { re: /Duum'Lorien|Elu'Mierwaa|Xyriel|Byrexael-Cean|Vaelari|Nul'Duum|Glae|Paelas|Aeth|Veshra|Zern|Wyridean|Serrien/g, why: 'ชื่อเฉพาะในตำนาน เขียนอักษรละตินตั้งใจ (docs/lore/MAIN-STORY-CANON.md · GATES ancient js/village-lines.js:497)' },
   { re: /\bMip\b/g, why: 'ชื่อจิ้งจอก Mip (canon A8)' },
   { re: /\b(HP|EXP|ATK|DEF|SPD|CT|AP|XP|Lv\.?|Esc|WASD|NPC)\b/g, why: 'คำย่อบนหน้าจอเกม (ตัวพิมพ์ใหญ่ ไม่ใช่ id)' }
@@ -15,7 +16,8 @@ const strip = t => ALLOW.reduce((s, a) => s.replace(a.re, ''), String(t ?? ''));
 let SLOTS = null;
 function filledSlots(ROOT) {
   if (SLOTS) return SLOTS; SLOTS = new Set(['name']);
-  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) { const s = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'); for (const m of s.matchAll(/replace\(\/\\\{(\w+)\\\}\/g/g)) SLOTS.add(m[1]) }
+  /* .replace(/\{x\}/g, …) · and (H5-3) the string / one-shot forms .replace('{x}', …) · .replaceAll('{x}', …) · .replace(/\{x\}/, …) — e.g. js/crossroads.js voices {c} {to} · js/flat-battle.js {n} */
+  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) { const s = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'); for (const m of s.matchAll(/replace(?:All)?\(\s*(?:['"`]\{(\w+)\}['"`]|\/\\\{(\w+)\\\}\/[gimsuy]*)/g)) SLOTS.add(m[1] || m[2]) }
   return SLOTS;
 }
 function why(text, o = {}) {
