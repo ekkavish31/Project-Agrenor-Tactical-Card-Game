@@ -7,6 +7,18 @@ description: Master Audit — the creator's full game-completeness check for Pro
 
 ตอบผู้ใช้เป็นภาษาไทย · อ่าน `AGENTS.md`, `docs/TODO.md` ข้อ 0–2 ก่อน · งานเนื้อเรื่อง/การ์ด/World Event อ่าน `docs/lore/CURRENT-ERA-CANON.md` + `docs/lore/GAME-LORE-REVISION-BRIEF.md` + TODO ข้อ 11 ด้วย
 
+## ตารางคู่ skill (authoring ↔ ตรวจใน Master Audit) — อัปเดตทุกครั้งที่เพิ่ม `*-authoring` (กฎใน `AGENTS.md`)
+`*-authoring` = สร้าง/แก้ เท่านั้น · การตรวจอยู่ที่ Master Audit · ตารางนี้เป็นความจริงของตอนนี้ ไม่ใช่แผน
+
+| สิ่งที่สร้าง/แก้ | skill authoring | หัวข้อตรวจ | เครื่องมือตรวจ | สถานะ |
+|---|---|---|---|---|
+| NPC / ตัวละคร | `npc-authoring` | 1ข บทพูด · 1ค พฤติกรรม · 1ง ตัวละครในทุกระบบ | `tools/audit-npc-lines.cjs` · `tools/audit-npc-situations.cjs` | มีแล้ว (อยู่บน main · บรานช์นี้ยังไม่ได้ merge) |
+| สถานที่ (เมืองทุกประเภท · แมพย่อยในอาคาร · สนามต่อสู้ตายตัว) | `place-authoring` | ยังไม่กำหนดเลข (เสนอหัวข้อใหม่) | `tools/audit-places.cjs` | **ยังเป็นคอนเซปต์** `docs/PLACE-AUTHORING-CONCEPT-TH.md` (ขยาย H2 "เมือง" ของแผนอีกเซสชัน · รอผู้ใช้อนุมัติ) |
+| ทางแยก/เหตุการณ์ | `crossroads-authoring` | ยังไม่กำหนดเลข | `tools/audit-crossroads.cjs` | ยังไม่สร้าง (แผน H3 ใน `docs/TODO.md`) |
+| เควส | `quest-authoring` | ยังไม่กำหนดเลข | `tools/audit-quests.cjs` | ยังไม่สร้าง (แผน H4 ใน `docs/TODO.md`) |
+
+ตอนสร้างตัวใหม่: กำหนดเลขหัวข้อให้ไม่ชนกัน (ดูหัวข้อที่ใช้แล้วในส่วน "15 หมวด" และบน main ก่อน) แล้วแก้แถวของตัวเองในตารางนี้
+
 ## วิธีเรียก
 - `Master Audit` = ทุกหมวด (งานใหญ่: ทำทีละหมวด รายงานความคืบหน้าระหว่างทาง)
 - `Master Audit ข้อ N` / ชื่อหมวด = เฉพาะหมวดนั้น — ข้อย่อยของข้อ 1 เรียกตรงได้:
