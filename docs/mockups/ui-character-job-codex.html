@@ -161,7 +161,7 @@ jb:()=>`<section class="panel">${X}${rib('อาชีพ')}${who()}
  <div class="foot"><button class="btn hot" disabled>✓ อาชีพปัจจุบัน</button></div></div></div></section>`
 };
 /* codex */
-const CTABS=[['ธาตุ','el','6/9'],['สัตว์ประหลาด','mo','4/30'],['การ์ด','cd','24/109'],['ไอเทม','it','15/60'],['ผู้คน','','12/66'],['สถานที่','','3/20'],['ฉายา','','2/20'],['บทเรียน','','4/12']];
+const CTABS=[['ธาตุ','el','6/9'],['สัตว์ประหลาด','mo','4/30'],['การ์ด','cd','24/109'],['ไอเทม','it','15/60'],['🚧 ผู้คน','',''],['🚧 สถานที่','',''],['🚧 ฉายา','',''],['🚧 บทเรียน','','']];
 const cx=(a,inner)=>`<section class="panel">${X}${rib('สารานุกรม')}<div class="tabs">${CTABS.map(t=>`<button class="tab ${t[1]===a?'on':''}" data-go="${t[1]}">${t[0]} <small>${t[2]}</small></button>`).join('')}</div>${inner}
  <div class="row" style="margin-top:8px"><input placeholder="ค้นหา…" style="flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff8e6;font:inherit"><span class="muted">ที่ยังไม่เจอแสดงเป็น ??? จนกว่าจะเจอจริง</span></div></section>`;
 const list=(items,mk)=>`<div class="grid">${items.map(mk).join('')}</div>`;
