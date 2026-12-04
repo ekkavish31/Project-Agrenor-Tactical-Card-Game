@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6747 ไฟล์ (533.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6775 ไฟล์ (538.1 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -16,15 +16,15 @@
 ## จำนวนต่อหมวดหมู่
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
-| 🗣 ภาพสนทนา (portrait) | 257 | 36.0 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 2795 | 104.0 MB | `assets/tactics` 2734 · `assets/characters` 56 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2699 | 362 |
-| 👥 ชาวบ้าน / NPC | 519 | 16.1 MB | `assets/village-town` 518 · `assets/generated-village` 1 | 435 | 23 |
+| 🗣 ภาพสนทนา (portrait) | 257 | 35.7 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
+| 🧑‍🎤 ตัวเอก | 2795 | 104.1 MB | `assets/tactics` 2734 · `assets/characters` 56 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2699 | 362 |
+| 👥 ชาวบ้าน / NPC | 531 | 16.4 MB | `assets/village-town` 530 · `assets/generated-village` 1 | 447 | 23 |
 | 🤝 เพื่อนร่วมทีม | 360 | 12.9 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 18 |
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 14 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 687 | 34.8 MB | `assets/tactics` 679 · `assets/objects` 7 · `assets/generated-village` 1 | 597 | 33 |
-| 🃏 การ์ด | 251 | 49.8 MB | `assets/cards` 249 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 244 | 5 |
-| 🎛 UI · ไอคอน · เมนู | 332 | 16.3 MB | `assets/ui` 149 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 105 | 5 |
-| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 176 | 25.2 MB | `assets/village-town` 161 · `assets/objects` 15 | 38 | 8 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 687 | 34.9 MB | `assets/tactics` 679 · `assets/objects` 7 · `assets/generated-village` 1 | 597 | 33 |
+| 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
+| 🎛 UI · ไอคอน · เมนู | 341 | 16.4 MB | `assets/ui` 158 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 114 | 5 |
+| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 179 | 25.3 MB | `assets/village-town` 164 · `assets/objects` 15 | 41 | 8 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 113 | 9.0 MB | `assets/terrain` 77 · `assets/world` 32 · `assets/v03` 4 | 9 | 2 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
@@ -33,7 +33,7 @@
 | 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 84.0 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🕘 ประวัติเวอร์ชัน (เก็บไว้ย้อน) | 213 | 18.6 MB | `assets/_versions` 213 | 0 | 43 |
-| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 13 | 6.5 MB | `docs/asset-fit` 3 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 · `art-production/hud-frames-4x4.webp` 1 | 0 | 0 |
+| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 16 | 9.9 MB | `docs/asset-fit` 3 · `docs/img` 3 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 | 0 | 0 |
 
 ## หมวดย่อยในแต่ละหมวด
 
@@ -49,7 +49,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 👥 ชาวบ้าน / NPC
-- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 518
+- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 530
 - พนักงานร้านและกิลด์ (atlas) — 1
 
 ### 🤝 เพื่อนร่วมทีม
@@ -79,21 +79,21 @@
 - การ์ด skills — 70
 - ภาพการ์ดยูนิต — 63
 - กรอบ · การ์ดทั่วไป — 55
-- การ์ด item — 38
+- การ์ด item — 39
 - การ์ด event — 12
 - การ์ด elements — 10
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 - การ์ด src — 1
 
 ### 🎛 UI · ไอคอน · เมนู
-- UI — 149
+- UI — 158
 - ไอคอน — 138
 - เคอร์เซอร์เกม — 37
 - UI / เคอร์เซอร์ — 8
 
 ### 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง
 - ของตกแต่ง — 61
-- ภาพหมู่บ้านอื่น ๆ — 48
+- ภาพหมู่บ้านอื่น ๆ — 51
 - ขอบ — 24
 - วัตถุ · รั้ว · บ้านจาก Workshop — 15
 - อาคาร — 15
@@ -134,6 +134,7 @@
 ### 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง
 - art-production (แผ่นสไปรต์ต้นฉบับ) — 6
 - asset-fit (ภาพที่ปรับฐานแล้ว รอใช้แทนของเดิม) — 3
+- ภาพตัวอย่างถนน WebGL — 3
 - dev — 2
 - ภาพตัวอย่างโทนสีหลังคา — 1
 - ไฟล์ระดับบนสุดของรีโป — 1
