@@ -10,9 +10,8 @@ class Image {
 const context = { console, Image, ASSET_MANIFEST: manifest };
 context.globalThis = context; vm.createContext(context);
 for (const file of ['js/char-size.js', 'js/village-life.js', 'js/villager-draw.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
-/* v98.1334 · only the villagers whose village stand pictures are still 'final' in the manifest: Berg's were retired (status 'missing') and he now
-   uses his restyled tactics idle — that path is the drawer's documented fallback, not part of this file set. */
-const names = ['finn', 'berg', 'ken', 'shep', 'vera', 'graven', 'tess', 'ash', 'pell', 'hugo', 'pim', 'pip'].filter(k => ['sw', 'se', 'ne', 'nw'].every(d => manifest.assets.find(a => a.id === `npc-${k}-${d}-stand`)?.status === 'final'));
+/* Include only villagers with all four village standing slots ready. */
+const names = ['finn', 'berg', 'mil', 'kier', 'ken', 'shep', 'vera', 'graven', 'tess', 'ash', 'pell', 'hugo', 'pim', 'pip'].filter(k => ['sw', 'se', 'ne', 'nw'].every(d => manifest.assets.find(a => a.id === `npc-${k}-${d}-stand`)?.status === 'final'));
 assert(names.length >= 10, 'most villagers keep their village pictures');
 const walkers = new Set(names);
 let count = 0;
@@ -52,11 +51,11 @@ for (const key of walkers) for (const face of ['SW', 'SE', 'NE', 'NW']) {
   if (walk?.normalization && stand?.normalization) assert.equal(walk.normalization.standingScale, stand.normalization.commonScale, 'same pixel scale as standing'); alternating++;
 }
 const standFiles = names.length * 4;
-assert.equal(context.VillageLife.P.mil.look.sprite, 'mil');
-for (const face of ['SW', 'SE', 'NE', 'NW']) {
-  const draws = [], g = new Proxy({}, { get: (_, method) => method === 'drawImage' ? (...args) => draws.push(args) : () => {} });
-  context.VillagerDraw(g, context.VillageLife.P.mil.look, 100, 100, 0, { face });
-  assert.equal(draws.length, 1, 'Mil uses the existing picture rather than a code person');
-  assert(draws[0][0].srcValue.includes('mil'));
+for (const key of ['mil', 'kier', 'berg']) for (const face of ['SW', 'SE', 'NE', 'NW']) {
+  const dir = face.toLowerCase();
+  const set = context.VillagerDraw.sprites(key);
+  assert.equal(set[dir + '-stand'].srcValue.split('?')[0], `assets/village-town/npc/${key}/${dir}-stand.webp`);
+  assert.equal(set.info.wn[dir], 12, key + ' keeps the full walking animation');
+  assert.ok(set[dir + '-walk12'], key + ' has the last walking frame');
 }
-console.log('PASS: ' + count + ' village render cases, ' + standFiles + ' real stand files, ' + alternating + ' four-phase stand/step sequences, shared feet and scale; children are not shrunk twice; existing Mil linked in 4 views');
+console.log('PASS: ' + count + ' village render cases, ' + standFiles + ' real stand files, ' + alternating + ' four-phase stand/step sequences, shared feet and scale; village stands preserve 12-frame walks for Mil, Kier and Berg');
