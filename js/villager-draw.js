@@ -34,14 +34,16 @@
     may: { dirs: ['sw', 'ne'], walk: 1 }, tom: { dirs: ['sw', 'ne'], walk: 1 }, lin: { dirs: ['sw', 'ne'], walk: 1 }, guard: { dirs: ['sw', 'ne'], walk: 1 }, bram: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1, wn: { sw: 12 } }, luna: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, kier: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 0, wn: { sw: 12, ne: 12 } },
     /* v98.86 · recruits (front view = SW; NE is the front picture mirrored for now, replace ne-stand.webp when the back view exists). No walk frames yet: the standing picture bobs. */
     ren: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, nadia: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, sigrid: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, orla: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, olwen: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 } }, dn = (info, d) => (info.wn && info.wn[d] != null ? info.wn[d] : info.walk), SPR = {}, MIR = { se: 'sw', sw: 'se', ne: 'nw', nw: 'ne' };
-  /* v98.131 · ONE source with the editor: the walk sets saved in Asset Studio (ASSET_MANIFEST.studioAllyWalks[name][DIR], frames + ms) and the standing pictures of the
-     studio slots (tactics-<name>-<dir>-idle) are what the village / battle draw. The files under assets/village-town/npc/<name>/ are only the fallback for what the studio has not got. */
+  /* Use the Asset Studio walk sets and tactical idle sprites. A finalized villageStand entry overrides the tactical idle in village scenes. */
   function sprites(name) {
     let S = SPR[name]; if (S) return S; S = SPR[name] = {}; const base = SPR_INFO[name]; if (!base || typeof Image === 'undefined') return S;
     const M = root.ASSET_MANIFEST || {}, W = (M.studioAllyWalks || {})[name] || {}, A = new Map((M.assets || []).map(a => [a.id, a])), info = { ...base, wn: { ...(base.wn || {}) } }, ms = {};
     const load = src => { const im = new Image(); im.src = src; return im };
     for (const d of ['sw', 'se', 'ne', 'nw']) {
-      const a = A.get('tactics-' + name + '-' + d + '-idle') || A.get('npc-' + name + '-' + d + '-stand'), w = W[d.toUpperCase()];
+      const villageStand = A.get('npc-' + name + '-' + d + '-stand');
+      const tacticsStand = A.get('tactics-' + name + '-' + d + '-idle');
+      const a = villageStand?.villageStand && villageStand.status === 'final' && villageStand.file ? villageStand : tacticsStand || villageStand;
+      const w = W[d.toUpperCase()];
       if (a && a.status === 'final' && a.file) S[d + '-stand'] = load(a.file + (a.artRevision ? '?r=' + a.artRevision : ''));
       if (w && w.frames && w.frames.length) { w.frames.forEach((f, i) => { const fa = A.get(f.assetId); S[d + '-walk' + (i + 1)] = load((fa?.file || f.src) + (fa?.artRevision ? '?r=' + fa.artRevision : '')) }); info.wn[d] = w.frames.length; ms[d] = w.frames[0].ms || 100 }
       else {
