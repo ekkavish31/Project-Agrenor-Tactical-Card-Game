@@ -9,6 +9,8 @@ html body #storyTracker,html body #townPreview{
  background:transparent!important;border:18px solid transparent!important;border-image:var(--ivory-art) 12% fill / 18px / 0 stretch!important;border-radius:0!important;color:var(--ivory-ink)!important;box-shadow:none!important;filter:drop-shadow(0 5px 8px #22150960)!important;text-shadow:none!important
 }
 /* v98.1049 · hover preview card (ชื่อสถานที่/คำอธิบาย) was cream text on cream paper: use dark ink */
+/* v98.1406 · the building picture sat flush against the frame: inner padding so it floats with a margin (the picture shrinks a little) */
+html body #townPreview img{box-sizing:border-box!important;padding:clamp(10px,2.2vh,22px) clamp(14px,3vw,34px) clamp(4px,1vh,10px)!important}
 html body #townPreview h3{color:var(--ivory-ink)!important;text-shadow:none!important}
 html body #townPreview p{color:#4a3419!important;text-shadow:none!important}
 html body #storyTracker :is(small,.stk-hint,.stk-night,.stk-goal,.stk-head b),html body #npcTalk :is(p,small,h3){color:var(--ivory-muted)!important;text-shadow:none!important}
