@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1424';   // v98.1424 · merge: main's 98.1422 + the branch's sword arc (js/vfx-melee-gl.js)
+  const V = '98.1426';   // v98.1426 · busy flags released in try/finally (Master Audit ข้อ 16 R2)
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -742,7 +742,8 @@
     hidePreview(); const pop = document.createElement('div'); pop.className = 'fb-show play'; pop.style.setProperty('--tone', r.self ? TONE.self : TONE.attack);
     pop.innerHTML = `<div class="face">${window.CardStudio?.renderCard('c-' + k, { mini: false, fallbackArt: 'assets/cards/item/' + k + '.webp' }) || ''}</div><div class="say"><b>${esc(r.name)}</b><br>${esc(itemLine(k))}</div>`; document.body.append(pop); { const s = sideSpot(210, 340); pop.style.left = s.x + 'px'; pop.style.top = s.y + 'px' }
     busy = true; hudSync(); if (!r.self) walks = []; pend = null; markAuto();
-    await heroAction(r); pop.remove(); busy = false; refresh(); if (st.outcome) finish();
+    try { await heroAction(r) } finally { pop.remove(); busy = false }   /* v98.1426 · Master Audit ข้อ 16 R2: an error inside the action must not leave the battle "busy" for good */
+    refresh(); if (st.outcome) finish();
   }
   /* v98.494 · persistent portrait panel (left): the acting fighter and the one on the receiving end for the whole turn; the face follows the beat — attack · hurt · guard · heal · down.
      The mood comes from the pose the animation code already sets (BattlePortrait.mood) · real expression pictures when they exist, otherwise code-drawn job busts / CSS glow on a still picture */
@@ -992,7 +993,7 @@
     if (!first) { busy = true; try { await mysteryCheck(); await eventTalk() } finally { busy = false } }
     refresh(); const fresh = (st.drawn || []).filter(u => !seenUids.has(u) || !first); st.drawn.forEach(u => seenUids.add(u));
     toast(first ? 'BATTLE START · DRAW' : `TURN ${st.turns} · DRAW ${fresh.length}`);
-    if (fresh.length) { busy = true; hudSync(); await drawShow(fresh); busy = false; refresh() }
+    if (fresh.length) { busy = true; hudSync(); try { await drawShow(fresh) } finally { busy = false } refresh() }
     if (auto) autoTurn();
   }
   /* v97 Auto: the planner in flat-battle picks each step, the normal handlers animate it */
@@ -1033,16 +1034,16 @@
       const show = showPlay(group, id, cardLine(group, id), b), r = FB.playMove(st, i);
       if (!r.ok) { show.el.remove(); b.style.visibility = ''; flash(r.reason); return }
       busy = true; hudSync(); FB.hero(st).pose = 'idle'; sfx('cast', .35); floatText(FB.hero(st), 'MOVE +' + r.move, '#9fd4ff', true);
-      await wait(650); await show.done(); busy = false; refresh(); return;
+      try { await wait(650); await show.done() } finally { busy = false } refresh(); return;
     }
     const show = showPlay(group, id, cardLine(group, id), b), r = FB.playCombat(st, i);
     if (!r.ok && r.scold) {   /* v98.1007 · wrong-element card after the first time: the companion refuses, nothing is spent */
-      show.el.remove(); b.style.visibility = ''; busy = true; hudSync(); await runTalk(SCOLD_NO, FB.hero(st)); busy = false; refresh(); flash(r.reason); return }
+      show.el.remove(); b.style.visibility = ''; busy = true; hudSync(); try { await runTalk(SCOLD_NO, FB.hero(st)) } finally { busy = false } refresh(); flash(r.reason); return }
     if (!r.ok) { show.el.remove(); b.style.visibility = ''; flash(r.reason); return }
     STAT.cards[id] = (STAT.cards[id] || 0) + 1;
     busy = true; hudSync(); if (!r.self) walks = []; pend = null; markAuto();
-    await heroAction(r);
-    await show.done(); if (r.scoldFirst) await runTalk(SCOLD_FIRST, FB.hero(st)); busy = false; refresh();
+    try { await heroAction(r); await show.done(); if (r.scoldFirst) await runTalk(SCOLD_FIRST, FB.hero(st)) } finally { busy = false }
+    refresh();
     if (st.outcome) finish();
   }
   async function chargeAttack(unit, duration = 560) {
@@ -1150,7 +1151,7 @@
     const h0 = FB.actor(st), from = { u: h0.u, v: h0.v }, face = h0.face, dir = h0.dir;
     const mv = FB.move(st, to); if (!mv.ok) { flash(st.mp > 0 ? mv.reason : 'ใช้ไพ่เดินก่อน'); return }
     walks.push({ from, face, dir, cost: mv.cost }); coachState.moved = true;
-    busy = true; hudSync(); await walkAnim(h0, mv.path); busy = false; refresh();
+    busy = true; hudSync(); try { await walkAnim(h0, mv.path) } finally { busy = false } refresh();
   }
   /* any AI attack (monster on hero/companion, companion on monster). Full cut-scene when the hero is hit, on crits, knock-outs and bosses;
      a quick push-in without bars otherwise so a big fight keeps moving */
@@ -1182,8 +1183,8 @@
   async function allySkillAct(id) {
     if (busy || !st || st.turn !== 'hero') return;
     const r = FB.allySkill(st, id); if (!r.ok) { flash(r.reason); return }
-    busy = true; hudSync(); handSync(); await playSkill(r);
-    busy = false; refresh(); if (st.outcome) finish();
+    busy = true; hudSync(); handSync(); try { await playSkill(r) } finally { busy = false }
+    refresh(); if (st.outcome) finish();
   }
   /* the signature-skill cut-scene (ordered from the hero's turn for a crystal, or on a controlled companion's own turn) */
   async function playSkill(r) {
@@ -1318,15 +1319,18 @@
     pend = null; markAuto(); hidePreview();
     if (auto) faceNearest(FB.hero(st)); else if (!(await pickFacing(null, forced === true))) return;
     walks = []; busy = true; refresh();
-    if (st.ct) { const r = FB.endTurnCT(st); await playSteps(r.steps); actUnit = null; busy = false; if (st.outcome) { refresh(); finish(); return } await afterAI(); return }
-    const allySteps = FB.alliesTurn(st);
-    if (allySteps.length) { toast('PARTY PHASE'); await wait(400); await playSteps(allySteps) }
-    if (st.outcome) { busy = false; refresh(); finish(); return }
-    FB.endTurn(st); refresh(); toast('ENEMY PHASE'); await wait(550);
-    await playSteps(FB.monsterTurn(st));
-    busy = false;
+    /* v98.1426 · Master Audit ข้อ 16 R2: the party / enemy phases run in try/finally — an error in one animation step no longer leaves the whole battle "busy" (no button answered) */
+    let next = 'start';
+    try {
+      if (st.ct) { const r = FB.endTurnCT(st); await playSteps(r.steps); actUnit = null; next = 'ai' }
+      else {
+        const allySteps = FB.alliesTurn(st);
+        if (allySteps.length) { toast('PARTY PHASE'); await wait(400); await playSteps(allySteps) }
+        if (!st.outcome) { FB.endTurn(st); refresh(); toast('ENEMY PHASE'); await wait(550); await playSteps(FB.monsterTurn(st)) }
+      }
+    } finally { busy = false }
     if (st.outcome) { refresh(); finish(); return }
-    await startTurnShow(false);
+    if (next === 'ai') await afterAI(); else await startTurnShow(false);
   }
   /* embedded in the world map: hand the result back (also automatically a moment after the end) */
   /* v98.996 · battle statistics for the Victory report (page 2). Counted where each REAL hit is shown (never from previews). Ids: 'hero' · the party key · 'foe' */
@@ -1464,14 +1468,14 @@
   }
   async function allyEnemy(m) {
     if (pendAlly && pendAlly.id === m.id) { const p = pendAlly; pendAlly = null; if (p.to) { await heroMove(p.to); const u = st.cur; if (u.u !== p.to.u || u.v !== p.to.v) return }
-      const u = st.cur, r = FB.allyHit(st, m.id); if (!r.ok) { flash(r.reason); return } walks = []; busy = true; hudSync(); await unitAttack(u, m, r); busy = false; refresh(); if (st.outcome) finish(); return }
+      const u = st.cur, r = FB.allyHit(st, m.id); if (!r.ok) { flash(r.reason); return } walks = []; busy = true; hudSync(); try { await unitAttack(u, m, r) } finally { busy = false } refresh(); if (st.outcome) finish(); return }
     FB.setTarget(st, m.id); const p = FB.allyPlan(st, m.id); if (p.reason) { pendAlly = null; flash(p.reason); return }
     pendAlly = { id: m.id, ...p }; floatText(m, '≈ −' + p.est + (p.kill ? ' ☠' : ''), p.kill ? '#ffe14d' : '#ffd0a0', true); hint((p.to ? 'เดินเข้าไปแล้วตี' : 'ตี') + ' ' + m.name + ' · คลิกอีกครั้งเพื่อยืนยัน'); hudSync();
   }
-  async function allySkillCtl() { const u = st.cur, r = FB.allySkillNow(st); if (!r.ok) { flash(r.reason); return } walks = []; busy = true; hudSync(); await playSkill(r); busy = false; refresh(); if (st.outcome) finish() }
-  async function allyAutoCtl() { if (noAuto()) { flash('บทฝึกต่อสู้ · ยังใช้ Auto ไม่ได้'); return } const u = st.cur; u.autoCtl = true; busy = true; const s = FB.allyAuto(st); await playSteps(s); busy = false; await finishAlly(false) }
+  async function allySkillCtl() { const u = st.cur, r = FB.allySkillNow(st); if (!r.ok) { flash(r.reason); return } walks = []; busy = true; hudSync(); try { await playSkill(r) } finally { busy = false } refresh(); if (st.outcome) finish() }
+  async function allyAutoCtl() { if (noAuto()) { flash('บทฝึกต่อสู้ · ยังใช้ Auto ไม่ได้'); return } const u = st.cur; u.autoCtl = true; busy = true; try { await playSteps(FB.allyAuto(st)) } finally { busy = false } await finishAlly(false) }
   async function endAllyTurn() { if (busy || st.turn !== 'ally' || facing) return; if (!(await pickFacing(st.cur))) return; await finishAlly(true) }
-  async function finishAlly() { pendAlly = null; walks = []; busy = true; document.body.classList.remove('fb-ally'); const r = FB.endAllyTurn(st); refresh(); await playSteps(r.steps); actUnit = null; busy = false; await afterAI() }
+  async function finishAlly() { pendAlly = null; walks = []; busy = true; document.body.classList.remove('fb-ally'); try { const r = FB.endAllyTurn(st); refresh(); await playSteps(r.steps) } finally { actUnit = null; busy = false } await afterAI() }
   /* ---------- v97.08 · pause menu (Esc / ☰): restart, flee, element chart, controls — kept off the main HUD so they can't be hit by mistake ---------- */
   let pauseEl = null;
   function pauseMenu() {

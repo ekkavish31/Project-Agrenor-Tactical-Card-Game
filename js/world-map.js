@@ -1000,7 +1000,7 @@
   async function chooseDest(id) {
     setTimeout(warm, 2500);
     S.dest = id; const d = destOf(); log('รับภารกิจ: ' + d.name); S.leftDay = S.day; ev('journey:start', { dest: d.id, destName: d.name }); save(); fogDirty = true; hudSync();
-    busy = true; const p = center(d.c, d.r); cam.tx = p.x; cam.ty = p.y; cam.tz = 1.1; toast('จุดหมาย: ' + d.name); await wait(1700); follow(1); await wait(900); busy = false; hudSync();
+    busy = true; const p = center(d.c, d.r); cam.tx = p.x; cam.ty = p.y; cam.tz = 1.1; toast('จุดหมาย: ' + d.name); try { await wait(1700); follow(1); await wait(900) } finally { busy = false; hudSync() }
   }
 
   /* ---------- travel ---------- */
@@ -1022,11 +1022,14 @@
   let walkGoal = null;   /* v98.1390 · the hex the player clicked (the last of the walk) */
   async function walk(p) {
     busy = true; hudSync(); walkGoal = p[p.length - 1] || null;
-    for (let i = 1; i < p.length; i++) {
-      const stop = await step(p[i]); if (stop) break;
-      if (S.hp <= 0) break;
-    }
-    busy = false; hudSync(); save();
+    /* v98.1426 · Master Audit ข้อ 16 R2: a step runs fights / windows / crossroads — one error inside used to leave the whole world map "busy" (no click answered) */
+    try {
+      for (let i = 1; i < p.length; i++) {
+        const stop = await step(p[i]); if (stop) break;
+        if (S.hp <= 0) break;
+      }
+    } finally { busy = false; hudSync() }
+    save();
   }
   /* one hex: move the token, spend time and food, reveal, then resolve what is there. Returns true to stop an auto-walk. */
   async function step(to) {
@@ -1268,6 +1271,7 @@
     const risk = safe ? 0 : Math.min(.45, (night ? .24 : .1) * (.5 + dang * 1.5)) * (VP('watch') ? .5 : 1);
     if (!safe) { const v = await modal(`<h2>⛺ พักแรมที่นี่?</h2><p>${night ? 'นอนจนถึงเช้า' : 'พัก 6 ชั่วโมง'} · ${fed ? 'ใช้เสบียง 1 · HP เต็ม' : 'ไม่มีเสบียง · ฟื้น HP แค่ 30%'} · ความเหนื่อยหาย</p><p>โอกาสถูกบุกค่าย <b style="color:#a0281a">${Math.round(risk * 100)}%</b>${night ? ' (กลางคืนเสี่ยงกว่า)' : ''}</p>`, [{ label: '⛺ ตั้งแคมป์', value: true }, { label: 'ยังก่อน', value: null, ghost: true }]); if (!v) return }
     busy = true; hudSync(); if (fed) S.food--;
+    try {   /* v98.1426 · Master Audit ข้อ 16 R2 */
     toast('⛺ พักแรม…'); chatter('camp'); await wait(900);
     const hours = night ? ((30 - S.hour) % 24 || 6) : 6;
     if (Math.random() < risk) {
@@ -1275,7 +1279,9 @@
       log('ถูกบุกค่ายกลางดึก!'); ev('camp:ambush', { biome: here.biome }); await battle(pickFoe(here), dang, { ambush: true, camp: true }); busy = true;
       if (S.pos.c === here.c && S.pos.r === here.r && S.hp > 0) { passTime(Math.round(hours / 2)); S.fatigue = 0; log('หลังไล่ศัตรูไปได้ ก็นอนต่อจนพอแรง') }
     } else { passTime(hours); S.fatigue = 0; S.hp = fed ? S.maxHp : Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(fed ? 1 : .3); log('พักแรม ' + (fed ? 'ทีม HP เต็ม' : 'HP +30%') + ' หายเหนื่อย') }
-    reveal(); busy = false; hudSync(); save();
+    reveal();
+    } finally { busy = false; hudSync() }
+    save();
   }
   /* v98.1387 · NO "walk home" button any more (TODO §42 — going home must not be one click): the way back is to walk, or to spend a พลุเรียกเกวียน (bag item `returnFlare`, bought at the shop / travelling merchant) */
   const flareN = () => { try { return Math.max(0, (WS.game().village.bag || {}).returnFlare || 0) } catch (e) { return 0 } };

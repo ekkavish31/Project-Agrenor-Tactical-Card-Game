@@ -46,6 +46,8 @@ for (const f of LIST) {
     if (off < 0) continue; const mid = rest.slice(0, off);
     if (!/\bawait\b/.test(mid)) continue;            /* no await in between = nothing can leave it set */
     if (/\btry\s*\{/.test(s.slice(Math.max(0, m.index - 300), m.index + off)) && /\bfinally\b/.test(s.slice(m.index, m.index + off + 200))) continue;
+    /* a try opened right after the flag (before the first await) whose finally clears it — the camp / turn shape: the flag may be lowered and raised again inside */
+    { const tr = mid.search(/\btry\s*\{/), aw = mid.search(/\bawait\b/); if (tr >= 0 && tr < aw && new RegExp('finally\\s*\\{[^}]*' + name.replace('.', '\\.') + '\\s*=\\s*false').test(rest)) continue }
     add('R2', f, lineAt(s, m.index), `ธง ${name}=true … await … ${name}=false ไม่อยู่ใน try/finally → error ระหว่างทางทำให้ค้าง "ยุ่ง" ตลอด`, mid.slice(0, 160));
   }
   /* R3 · timers that move game state while the tab is hidden */
