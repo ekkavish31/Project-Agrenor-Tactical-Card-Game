@@ -168,7 +168,7 @@
      tools/test-sot-keys.cjs fails when the code uses a key that is not classified here. */
   const DEVICE = ['projectA.resumeLast', 'agrenor-draft-beats', 'town-walk-legacy', 'projectA.crowd', 'projectA.crowdDebug', 'gh-skip-until', 'vfx-cat', 'vfx-tile', 'battle-tab-sub', 'hud-tab-sub', 'visual-tab-sub', 'ur-tab', 'smMapW', 'battleground-recent-v1', 'gh-latest-v1', 'project-a-repo-tree-v1', 'project-a-gh-assets-v1',
     'pose-sheet.cart-sig', 'pose-sheet.hidden', 'pose-sheet.mode', 'pose-sheet.show', 'pose-sheet.zoom', 'pose-sheet.mirrorSync', 'pose-sheet.mirrorSync2', 'pose-sheet.revSync', 'pose-sheet.revSync2',
-    'project-a-bgm-v24', 'project-a-sfx', 'project-a-field-grid', 'project-a-fp-float', 'project-a-fs', 'project-a-gart', 'project-a-gart-ring', 'project-a-grid-mode', 'project-a-grid-show',
+    'project-a-bgm-v24', 'project-a-sfx', 'project-a-field-grid', 'project-a-field-grid2', 'project-a-fp-float', 'project-a-fs', 'project-a-gart', 'project-a-gart-ring', 'project-a-grid-mode', 'project-a-grid-show',
     'project-a-ground-brush', 'project-a-lock-ratio', 'project-a-manager-mode', 'project-a-ramp', 'project-a-sharp', 'project-a-sharp-amt', 'project-a-place-clipboard-v1', 'project-a-layout-sync-v1',
     'projectA.autoRes', 'projectA.battleSnap', 'projectA.bump', 'projectA.csAuto', 'projectA.cursor', 'projectA.dev', 'projectA.editQuality', 'projectA.fbDuel', 'projectA.fbHudMin', 'projectA.fieldRot',
     'projectA.github', 'projectA.hd2d', 'projectA.mood', 'projectA.precached', 'projectA.renderStep', 'projectA.skipIntro', 'projectA.texelNorm', 'projectA.texelStats',

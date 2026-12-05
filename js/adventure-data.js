@@ -71,7 +71,7 @@ const GOODS={
  scorpionTail:{name:'หางแมงป่อง',element:'earth',rarity:'common',use:'ขาย',price:14,text:'ปลายหางที่ยังมีพิษ ต้องจับด้วยถุงมือ'},
  wispAsh:{name:'ขี้เถ้าพราย',element:'fire',rarity:'common',use:'ขาย',price:10,text:'ผงเถ้าอุ่น ๆ ที่เหลือจากดวงไฟในบึง'},
  owlFeather:{name:'ขนนกเค้า',element:'ice',rarity:'common',use:'ขาย',price:12,text:'ขนที่นุ่มจนเงียบ ช่างทำหมอนชอบ'},
- /* v98.1436 · MA5 (ผู้สร้างเลือก "ของใหม่ 3 ชิ้น" 5 ธ.ค. 2026): ของดรอปเฉพาะของศัตรูหิมะ · ภาพ assets/cards/item/<key>.webp ยังไม่มี (docs/ART-NEEDED-TH.md) */
+ /* v98.1438 · MA5 (ผู้สร้างเลือก "ของใหม่ 3 ชิ้น" 5 ธ.ค. 2026): ของดรอปเฉพาะของศัตรูหิมะ · ภาพ assets/cards/item/<key>.webp ยังไม่มี (docs/ART-NEEDED-TH.md) */
  frostFang:{name:'เขี้ยวน้ำแข็ง',element:'ice',rarity:'common',use:'ขาย',price:18,text:'เขี้ยวจ่าฝูงที่มีน้ำแข็งเกาะไม่ยอมละลาย'},
  koboldLamp:{name:'ตะเกียงโคโบลด์แตก',element:'ice',rarity:'common',use:'ขาย',price:14,text:'ตะเกียงใบเล็กที่โคโบลด์หิมะถือส่องทาง'},
  yetiHorn:{name:'เขาเยติ',element:'ice',rarity:'good',use:'ขาย',price:40,text:'เขาโค้งหนักจากเยติ ช่างทำเครื่องมือชอบ'},

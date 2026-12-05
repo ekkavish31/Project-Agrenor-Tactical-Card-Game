@@ -10,7 +10,7 @@
    FieldDiorama.paint(ctx, map, {biome, poi, pools(i)}) · tile(map, i) · sky(ctx, w, h, biome, night) · grade(ctx, w, h, biome, night) */
 (function (root) {
   'use strict';
-  const K = root.FIELD_K || 1, OX = 2240 * K, OY = 1232 * K, HW = 28 * K, HH = 14 * K, PX = () => (root.TerrainHeight ? root.TerrainHeight.LEVEL_PX : 18), BASE = -4;
+  const K = root.FIELD_K || 1, AK = root.FIELD_ART_K || K, TA = AK / K, OX = 2240 * K, OY = 1232 * K, HW = 28 * K, HH = 14 * K, PX = () => (root.TerrainHeight ? root.TerrainHeight.LEVEL_PX : 18), BASE = -4;
 
   /* ---------- tiny seeded random ---------- */
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
@@ -141,9 +141,9 @@
   function cz(m, i) { const c = T() ? T().corners(m, i) : [m.levels[i], m.levels[i], m.levels[i], m.levels[i]]; return m.water && m.water[i] ? c.map(z => z - WATER) : c }
   function poly(g, pts) { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath() }
   /* pattern laid on the ground plane: 64 texture px = one cell */
-  function groundPattern(g, img, z) { const k = (img.naturalWidth || img.width) / 2, p = g.createPattern(img, 'repeat'); p.setTransform(new DOMMatrix([HW / k, HH / k, -HW / k, HH / k, OX, OY - z * PX()])); return p }
+  function groundPattern(g, img, z) { const k = (img.naturalWidth || img.width) / 2, p = g.createPattern(img, 'repeat'); p.setTransform(new DOMMatrix([HW * TA / k, HH * TA / k, -HW * TA / k, HH * TA / k, OX, OY - z * PX()])); return p }   /* v98.1434 · §61 S2: texture keeps its size next to the people (TA = art scale ÷ cell scale) */
   /* pattern on a wall running along +u (dir 1) or along +v (dir -1): one texture tile = 3 rule levels high (painted) or 32 px per rule level (procedural) */
-  function wallPattern(g, img, dir) { const w = img.naturalWidth || img.width, k = w / 2, painted = !!img.naturalWidth, L = PX() * STEP(), p = g.createPattern(img, 'repeat'); p.setTransform(new DOMMatrix([dir * HW / k, HH / k, 0, painted ? L * 3 / w : L / 32, OX, OY])); return p }
+  function wallPattern(g, img, dir) { const w = img.naturalWidth || img.width, k = w / 2, painted = !!img.naturalWidth, L = PX() * STEP(), p = g.createPattern(img, 'repeat'); p.setTransform(new DOMMatrix([dir * HW * TA / k, HH * TA / k, 0, painted ? L * 3 / w : L / 32, OX, OY])); return p }
   const hexA = (h, a) => hex(h, 1, a);
 
   /* everything a cell needs to paint, made once per map (textures, per-cell variation) */
@@ -185,7 +185,7 @@
       /* grass / moss / snow hanging over a natural lip: the painted lip strip when loaded, else code blades */
       if (!mt && !water && C.mat.hang && C.mat.top[0] !== 'dirt' && !(m.flat && m.flat[i])) {
         const H = C.hang;
-        if (H) { const ex = pts[1].x - pts[0].x, ey = pts[1].y - pts[0].y, tw = H.naturalWidth / 3, ph = (du ? v : u) % 3, hh = 11 * K;   // the strip repeats every 3 cells
+        if (H) { const ex = pts[1].x - pts[0].x, ey = pts[1].y - pts[0].y, tw = H.naturalWidth / 3, ph = (du ? v : u) % 3, hh = 11 * AK;   // the strip repeats every 3 cells
           const pat = g.createPattern(H, 'repeat'); pat.setTransform(new DOMMatrix([ex / tw, ey / tw, 0, hh / H.naturalHeight, pts[0].x - ex * ph, pts[0].y - ey * ph]));
           g.save(); g.fillStyle = pat; g.globalAlpha = du ? .8 : 1; g.beginPath(); g.moveTo(pts[0].x, pts[0].y - 1); g.lineTo(pts[1].x, pts[1].y - 1); g.lineTo(pts[1].x, pts[1].y + hh); g.lineTo(pts[0].x, pts[0].y + hh); g.closePath(); g.fill(); g.restore() }
         else { g.fillStyle = hex(C.mat.hang, du ? .72 : .9); g.beginPath(); g.moveTo(pts[0].x, pts[0].y);

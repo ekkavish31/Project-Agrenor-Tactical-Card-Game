@@ -17,8 +17,10 @@ const FQ = new URLSearchParams(location.search);
 /* v97.01: the grid is 1.5× bigger on screen (cell 42×21 half-diamond instead of 28×14, height step 13.5 px) so neighbouring units no longer overlap; sprites keep their size.
    ?k= overrides it (1 = the old size). Everything that reads cell size takes it from FIELD_K */
 const FK = window.FIELD_K || 1.5; window.FIELD_K = FK;
+/* v98.1434 · §61 S2: the ART scale — props, cover clumps and the height step are sized to the people (who never read FIELD_K), not to the cell: bigger cells leave them their size */
+const AK = window.FIELD_ART_K || 1.5; window.FIELD_ART_K = AK;
 const HWc = 28 * FK, HHc = 14 * FK, OXc = 2240 * FK, OYc = 1232 * FK;
-if (window.TerrainHeight) TerrainHeight.LEVEL_PX = 9 * FK;
+if (window.TerrainHeight) TerrainHeight.LEVEL_PX = 9 * AK;
 const WORLD_W = 4480 * FK, WORLD_H = 2520 * FK;
 const cv = document.getElementById('world'), g = cv.getContext('2d');
 let W = innerWidth, H = innerHeight, scale = 1, zoom = 1, pan = { x: 0, y: 0 };
@@ -111,7 +113,7 @@ const FIELD = (function () {
   /* the lane carve above may have opened one cell of a big tree: then the whole tree goes */
   { const gr = new Map(); for (const c of cells.values()) if (c.big) (gr.get(c.big.id) || gr.set(c.big.id, []).get(c.big.id)).push(c);
     for (const cs of gr.values()) if (cs.some(c => c.k !== 'blocked')) for (const c of cs) { if (c.k === 'blocked') c.k = 'normal'; c.prop = null; c.big = null } }
-  if (SCENE) for (const c of cells.values()) { const t = window.SetPieces.cell(SCENE, c.u, c.v); c.k = t.k; c.prop = t.prop; c.big = null }   /* v98.492 · the hand-drawn map replaces everything above */
+  if (SCENE) for (const c of cells.values()) { const t = window.SetPieces.cell(SCENE, c.u, c.v); c.k = t.k; c.prop = t.prop; c.big = t.big ? { id: 9000 + t.big.id, anchor: t.big.anchor, kind: t.big.kind } : null; if (t.big) c.seed = (t.big.id * .618) % 1 }   /* v98.492 · the hand-drawn map replaces everything above */
   /* scenery beyond the field (never part of the fight) */
   const outer = [];
   for (let u = -R - 7; u <= R + 7; u++) for (let v = -R - 7; v <= R + 7; v++) { if (Math.abs(u) <= R && Math.abs(v) <= R) continue; const x = rnd(); outer.push({ u, v, prop: x < .12 ? MIX.props[Math.floor(rnd() * MIX.props.length)] : x < .20 ? 'tuft' : null, seed: rnd() }) }
@@ -148,7 +150,7 @@ window.FieldHeight = (function () {
   { const gr = new Map(); for (const c of FIELD.cells.values()) if (c.big) (gr.get(c.big.id) || gr.set(c.big.id, []).get(c.big.id)).push(c);
     for (const cs of gr.values()) {
       const idx = cs.map(c => (c.v + R) * n + c.u + R), at = (k, i) => map[k] ? map[k][i] : 0;
-      const bad = cs.some(c => c.k !== 'blocked' || (c.big.anchor && c.prop !== c.big.kind)) || idx.some(i => at('water', i) || at('mat', i) || at('stair', i) || at('ramp', i) || map.flat[i]);
+      const bad = cs.some(c => c.k !== 'blocked' || (c.big.anchor && c.prop !== c.big.kind)) || idx.some(i => at('water', i) || at('mat', i) || at('stair', i) || at('ramp', i) || (!SCENE && map.flat[i]));   /* v98.1436 · a fixed scene's 2×2 props stand on its flat street on purpose */
       if (bad) cs.forEach((c, j) => { const i = idx[j]; if (!at('water', i) && !at('mat', i)) { c.k = 'normal'; map.blocked[i] = 0 } c.prop = null; c.big = null });
       else { const lo = Math.min(...idx.map(i => map.levels[i])); for (const i of idx) { map.levels[i] = lo; if (map.ramp) map.ramp[i] = 0 } }
     } }
@@ -295,7 +297,8 @@ function marketStallView(kind, seed, rotation = effRot()) {
 // Warm both views together; late rear downloads keep the existing front as a fallback.
 for (const color of ['red', 'blue']) for (const side of ['', '-ne']) propImg('village-town/decor/market-stall-' + color + side);
 /* drawn size of a prop (for depth and occlusion boxes) */
-function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * FK, h: b.h * FK } }
+function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * AK, h: b.h * AK } }
+window.FieldPropBox = propBox;   /* v98.1437 · read by the footprint check (S3) and tests */
 const CODE_BOX = { pumpkinPlant: { w: 58, h: 46 }, hay: { w: 58, h: 44 }, fence: { w: 60, h: 46 }, scarecrow: { w: 46, h: 96 } };   /* v98.332 · code-drawn garden props */
 function propBox0(kind, s, big) { const sp = propSpec(kind, s), im = sp && propImg(sp[0]); if (CODE_BOX[kind]) return CODE_BOX[kind]; if (!im) return big ? { w: 104, h: 190 } : { w: 52, h: 95 }; const ar = im.naturalWidth / im.naturalHeight; return sp[2] === 'h' ? { w: sp[1] * ar, h: sp[1] } : { w: sp[1], h: sp[1] / ar } }
 /* props are drawn every frame so they can sway; painter's order by view depth together with the units */
@@ -358,7 +361,7 @@ const COVER_ART = { forest: [['tactics/decor/fern', 62], ['tactics/ground/tallgr
 function cover(ctx, c, now) {
   const p = project(c.u + .5, c.v + .5), set = COVER_ART[FIELD.biome] || COVER_ART.grass, sp = set[Math.floor(c.seed * 997) % set.length], im = propImg(sp[0]);
   if (im) {
-    const w = sp[1] * FK * (.9 + (c.seed * 13 % 1) * .25), h = w * im.naturalHeight / im.naturalWidth, sway = Math.sin(now * .002 + c.seed * 9) * .05;
+    const w = sp[1] * AK * (.9 + (c.seed * 13 % 1) * .25), h = w * im.naturalHeight / im.naturalWidth, sway = Math.sin(now * .002 + c.seed * 9) * .05;
     ctx.save(); ctx.translate(p.x + (c.seed * 7 % 1 - .5) * 8, p.y + 5); ctx.transform(1, 0, sway, 1, 0, 0); if (c.seed * 31 % 1 < .5) ctx.scale(-1, 1);
     ctx.drawImage(im, -w / 2, -h * (im.base || .97), w, h); ctx.restore(); return;
   }

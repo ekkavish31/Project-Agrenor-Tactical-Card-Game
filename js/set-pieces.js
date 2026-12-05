@@ -213,9 +213,9 @@
     id: 'goatStreet', name: 'ลานกลางเมืองเฟิร์นเวล', R: RG, biome: 'grass', poi: 'town', noFlee: true, obj: { type: 'rout' },
     map: makeGrid(RG, [
       ['.', -5, -5, 5, 5],
-      ['x', -5, -5, 5, -5], ['F', -4, -5, -4, -5], ['F', 0, -5, 0, -5], ['F', 4, -5, 4, -5], ['L', -2, -5, -2, -5], ['L', 2, -5, 2, -5], ['S', -4, -4, -4, -4], ['T', 4, -4, 4, -4], ['w', 0, 0, 0, 0],     // v98.619 · ลานกลางเมืองแบบสมมติ ไม่มีตึก (เบากว่า): แถวกล่องดอกไม้/โคมหลังสนาม + บ่อน้ำกลางลาน
-      ['z', -5, -4, -5, -4], ['S', -5, -3, -5, -3], ['r', -5, -1, -5, -1], ['T', -5, 0, -5, 0], ['k', -5, 2, -5, 2], ['V', -5, 4, -5, 4],   // แผงตลาดฝั่งตะวันตก
-      ['r', 5, -4, 5, -4], ['T', 5, -2, 5, -2], ['c', 5, 0, 5, 0], ['S', 5, 2, 5, 2], ['y', 5, 4, 5, 4],                                    // ฝั่งตะวันออก
+      ['x', -5, -5, 5, -5], ['F', 0, -5, 0, -5], ['L', -2, -5, -2, -5], ['L', 2, -5, 2, -5], ['S', -4, -6, -4, -6], ['T', 3, -6, 3, -6], ['w', 0, 0, 0, 0],     // v98.619 · ลานกลางเมืองแบบสมมติ ไม่มีตึก (เบากว่า): แถวกล่องดอกไม้/โคมหลังสนาม + บ่อน้ำกลางลาน
+      ['S', -6, -4, -6, -4], ['r', -5, -2, -5, -2], ['T', -6, -1, -6, -1], ['k', -5, 2, -5, 2], ['V', -6, 3, -6, 3],   // แผงตลาดฝั่งตะวันตก
+      ['r', 5, -4, 5, -4], ['T', 5, -3, 5, -3], ['c', 5, 0, 5, 0], ['S', 5, 1, 5, 1], ['y', 5, 4, 5, 4],                                    // ฝั่งตะวันออก
       ['L', -3, -3, -3, -3], ['L', 3, -3, 3, -3], ['L', -3, 3, -3, 3], ['L', 3, 3, 3, 3],         // โคมริมถนน
       ['B', -2, 1, -2, 1], ['B', 2, 1, 2, 1], ['F', -1, -4, -1, -4], ['F', 1, -4, 1, -4], ['F', 0, 2, 0, 2], ['k', 3, -1, 3, -1], ['z', -3, -1, -3, -1]
     ], 'x'),
@@ -301,9 +301,23 @@
   try { if (/[?&]labscene=1/.test(root.location?.search || '')) { const o = JSON.parse(root.sessionStorage.getItem('agrenor-lab-scene') || 'null'); if (o && Array.isArray(o.map)) SCENES.__lab = o } } catch (e) { }
 
   /* ---------- ข้อมูลช่อง ---------- */
+  /* v98.1436 · TODO §61 B4 (S3): a prop takes as many cells as its picture covers at the 1.6× battle cell (FIELD_K 2.4 ÷ FIELD_ART_K 1.5).
+     Measured drawn width ÷ cell width (window.FieldPropBox): market stalls 1.7–2.0 · veg stand 2.0 · trees / wagon / fallen tree / broken wall 2.1–2.9 → a 2×2 block;
+     everything else 0.5–1.3 → one cell. The letter in the map is the block's ANCHOR (its smallest u and v); the block covers u..u+1 × v..v+1 and is drawn at its centre
+     (same 2×2 "big" block as the random maps' trees, js/field-host.js · js/bg-field.js). A covered cell's own letter is ignored (validate() reports it). */
+  const FOOT = { stallR: 2, stallB: 2, vegstand: 2, tree: 2, pine: 2, deadtree: 2, wagon: 2, fallentree: 2, brokenwall: 2 };
+  const blockCache = new WeakMap();
+  function blocksOf(sc) {
+    let b = blockCache.get(sc.map); if (b) return b; b = new Map(); let id = 0; const R = sc.R;
+    for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const t = TILE[sc.map[v + R][u + R]]; if (!t || FOOT[t.prop] !== 2) continue; const k = u + ',' + v; if (b.has(k)) continue; id++;
+      for (let dv = 0; dv < 2; dv++) for (let du = 0; du < 2; du++) { const a = u + du, c = v + dv; if (Math.abs(a) > R || Math.abs(c) > R) continue; const kk = a + ',' + c; if (!b.has(kk)) b.set(kk, { id, anchor: !du && !dv, kind: t.prop, at: [u, v] }) } }
+    blockCache.set(sc.map, b); return b;
+  }
   function cell(sc, u, v) {
     const R = sc.R; if (Math.abs(u) > R || Math.abs(v) > R) return { k: 'blocked', level: 0, prop: 'boulder' };
-    const ch = sc.map[v + R][u + R], t = TILE[ch] || TILE['.']; return { k: t.k, level: t.level || 0, prop: t.prop || null, ch };
+    const ch = sc.map[v + R][u + R], t = TILE[ch] || TILE['.'], bk = blocksOf(sc).get(u + ',' + v);
+    if (bk) { const a = TILE[sc.map[bk.at[1] + R][bk.at[0] + R]]; return { k: 'blocked', level: a.level || 0, prop: bk.anchor ? bk.kind : null, ch, big: { id: bk.id, anchor: bk.anchor, kind: bk.kind } } }
+    return { k: t.k, level: t.level || 0, prop: t.prop || null, ch };
   }
   const walk = (sc, u, v) => cell(sc, u, v).k !== 'blocked';
   /* หน่วยเริ่มต้นแบบทั่วไป (town-battle ใช้สร้างจริง · เทสต์/ตัวจำลองใช้ตรง ๆ) */
@@ -357,6 +371,8 @@
   function validate(sc) {
     const err = [], n = 2 * sc.R + 1; if (sc.map.length !== n || sc.map.some(r => r.length !== n)) err.push('map must be ' + n + '×' + n); if (err.length) return err;
     for (const r of sc.map) for (const ch of r) if (!TILE[ch]) err.push('unknown tile ' + ch);
+    /* v98.1436 · a 2×2 prop must fit on the board and cover only open ground or plain wall (no other prop, no step) */
+    if (!err.length) for (const [k, bk] of blocksOf(sc)) { if (bk.anchor) { const [u, v] = bk.at; if (u + 1 > sc.R || v + 1 > sc.R) err.push(bk.kind + ' at ' + k + ' sticks out of the board') } else { const [u, v] = k.split(',').map(Number), ch = sc.map[v + sc.R][u + sc.R]; if (!['.', 'x', '#'].includes(ch)) err.push(bk.kind + ' block at ' + bk.at + ' covers ' + ch + ' at ' + k) } }
     const where = [['hero', sc.hero], ...sc.allies.map((a, i) => ['ally' + i, a]), ...sc.enemies.map(e => ['enemy ' + e.id, e]), ...(sc.waves ? sc.waves.mouths.map((m, i) => ['mouth' + i, m]) : [])]; const seen = new Set();
     for (const [nm, p] of where) { if (!walk(sc, p.u, p.v)) err.push(nm + ' stands in a wall (' + p.u + ',' + p.v + ')'); const k = p.u + ',' + p.v; if (nm !== 'hero' && seen.has(k) && !/mouth/.test(nm)) err.push(nm + ' shares a cell ' + k); if (!/mouth/.test(nm)) seen.add(k) }
     /* ทุกช่องเดินได้ต้องติดกัน + ก้าวสูงต่ำไม่เกิน 1 ระดับ */
@@ -378,7 +394,7 @@
     for (const f of FIELDS) if (e[f] != null) o[f] = e[f];
     /* an edit that does not describe a valid square map is ignored (never break the fight for a bad draft) */
     const n = 2 * o.R + 1; if (!Array.isArray(o.map) || o.map.length !== n || o.map.some(r => typeof r !== 'string' || r.length !== n)) return b; return o }
-  const api = { SCENES, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, validate, makeGrid, TILE };
+  const api = { SCENES, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, validate, makeGrid, TILE, FOOT };
   root.SetPieces = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
