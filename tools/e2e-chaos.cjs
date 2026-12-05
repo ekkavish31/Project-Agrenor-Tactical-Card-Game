@@ -1,4 +1,4 @@
-/* node tools/e2e-chaos.cjs [--only <scenario>] [--seed N] [--write] [--check | --write-baseline]
+/* node tools/e2e-chaos.cjs [--only <scenario>] [--seed N] [--repeat N] [--write] [--check | --write-baseline]
    Master Audit ข้อ 16 "ความทนทาน (Robustness)" · ชั้นที่ 2 = บอทป่วน (ชั้นที่ 1 = tools/audit-robustness.cjs สแกนโค้ด).
    Boots the REAL game from a saved game, does what an impatient player does, then checks the rules that must always hold:
      I1 no page error (top page or any frame)
@@ -11,6 +11,7 @@
      tab-hide    the tab is hidden 6 s (another tab in front · visibilitychange) twice, once in the middle of walking
      resize      12 window sizes in 2 s (phone landscape … wide)
      key-mash    200 random keys from the game's own set (WASD arrows Space Enter Esc E Q Tab digits) 15 ms apart
+     overlay-keys the village map (M) is open; move keys + E / Space must not walk the hero or enter a place under it (I5)
      reload-mid  the page reloads while a prologue cutscene plays (save at step goats), then the game must come back to that step
    --write → docs/audit/CHAOS-BOT-TH.md · findings ✗ → tools/lib/audit-baseline.cjs (tool e2e-chaos). ~3 min. REPORT ONLY. */
 'use strict';
@@ -123,7 +124,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (stuckLoad) add(sc.id, 'I3', 'จอโหลดสถานที่ค้างเกิน 90 วิ'); else if (!s1 || cs) add(sc.id, 'I3', cs ? 'คัทซีนยังเล่นอยู่หลังกด Esc/Enter 30 ครั้ง (ค้าง)' : 'ปิดหน้าต่างด้วย Esc/Enter ไม่หมดใน 30 ครั้ง');
     if (dlg > 1) add(sc.id, 'I3', 'หน้าต่าง <dialog> เปิดซ้อน ' + dlg + ' อัน');
     if (sv) add(sc.id, 'I4', sv);
-    rows.push({ id: sc.id, ok: !er.length && r.ok !== false && s1 && !stuckLoad && !cs && dlg <= 1 && !sv, er: er.length, resp: r.why, dlg, extra: [extra, slowLoad ? `⚠ โหลดสถานที่ ${slowLoad} วิ (headless · วัดเครื่องจริง)` : ''].filter(Boolean).join(' · ') });
+    rows.push({ id: sc.id, ok: !F.some(f => f.key.endsWith(':' + sc.id)) && !er.length && r.ok !== false && s1 && !stuckLoad && !cs && dlg <= 1 && !sv, er: er.length, resp: r.why, dlg, extra: [extra, slowLoad ? `⚠ โหลดสถานที่ ${slowLoad} วิ (headless · วัดเครื่องจริง)` : ''].filter(Boolean).join(' · ') });
   }
   const clickables = p => p.evaluate(() => { const out = []; const vis = e => { const r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x, y } : null };
     for (const e of document.querySelectorAll('button:not([disabled]),[data-hud],.hud-ico,[role=button]')) { const v = vis(e); if (v && !/เริ่มใหม่ทั้งหมด|ลบ|delete|reset/i.test(e.textContent)) out.push(v) }
@@ -137,11 +138,25 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     { id: 'resize', fix: LATE, run: async p => { const S = [[667, 375], [1920, 1080], [812, 375], [1024, 768], [568, 320], [1366, 768], [740, 360], [1280, 720], [915, 412], [2560, 1080], [800, 600], [1280, 720]]; for (const [w, h] of S) { await p.setViewportSize({ width: w, height: h }); await wait(160) } } },
     { id: 'key-mash', fix: LATE, run: async p => { const K = ['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'Escape', 'e', 'q', 'Tab', '1', '2', '3']; const log = []; for (let t = 0; t < 200; t++) { const k = K[Math.floor(rnd() * K.length)]; log.push(k); await p.keyboard.press(k); await wait(15);
         if (process.env.CHAOS_DEBUG === 'keys' && t % 5 === 4) { const d = await p.evaluate(() => { try { const g = JSON.parse(localStorage.getItem('three-card-forge-v4')); return g.day + ' ' + (document.querySelector('#titleScreen,.title-screen')?.offsetParent ? 'TITLE ' : '') + [...document.querySelectorAll('dialog[open],.ck-reveal,#itemGet,#vsv')].map(e => e.id || e.className).join(',') } catch (e) { return 'x' } }); console.log('   ', t, log.slice(-5).join(' '), '→', d) } } } },
+    /* v98.1429 · I5 a window that is up owns the keys: the village map (M) is opened, then move keys and the act keys (E / Space) are held —
+       the hero must not walk under it and nothing must be entered (found 5 Dec 2026: D / W walked and E / Space entered a house under the map) */
+    { id: 'overlay-keys', fix: LATE, run: async p => { const f = village(p); if (!f) return; await p.keyboard.press('m'); await wait(1500);
+        const open = () => f.evaluate(() => !!document.getElementById('townMap')).catch(() => false);
+        if (!await open()) { add('overlay-keys', 'I5', 'กด M แล้วแผนที่หมู่บ้านไม่เปิด (ทดสอบต่อไม่ได้)'); return }
+        const a = await heroAt(p); for (const k of ['d', 'w', 'a', 'e', 'Space']) { await p.keyboard.down(k); await wait(700); await p.keyboard.up(k); await wait(250) }
+        const z = await heroAt(p), place = await p.evaluate(() => document.body.classList.contains('scene-loading') || [...document.querySelectorAll('iframe')].some(x => !x.hidden && x.getClientRects().length && /village-place|place-interior/.test(x.src))).catch(() => false);
+        if (a && z && Math.abs(z.u - a.u) + Math.abs(z.v - a.v) > 0.05) add('overlay-keys', 'I5', 'แผนที่หมู่บ้านเปิดอยู่ แต่ปุ่มเดินพาตัวเอกเดินข้างใต้');
+        if (place) add('overlay-keys', 'I5', 'แผนที่หมู่บ้านเปิดอยู่ แต่ E/Space พาเข้าสถานที่ข้างใต้');
+        if (!await open()) add('overlay-keys', 'I5', 'ปุ่มเดิน/E/Space ปิดแผนที่หมู่บ้านไปเอง (ควรปิดด้วย Esc/M เท่านั้น)');
+        await p.keyboard.press('Escape'); await wait(500) } },
     { id: 'reload-mid', fix: EARLY, patch: 'goats', run: async p => { await p.waitForFunction(() => window.Cutscene?.isPlaying?.(), null, { timeout: 20000 }).catch(() => { }); await wait(1200); await p.reload(); await wait(9000) } }
   ];
-  const this_hidden = [];
-  for (const sc of SC) {
+  const this_hidden = [], REPEAT = Math.max(1, +(arg('--repeat') || 1)), seed0 = seed, rate = {};
+  /* v98.1429 · --repeat N: the chaos is timing-dependent (a run can pass by luck) → every scenario N times with seeds seed, seed+1, … and the rate of failures is reported (no baseline check then) */
+  for (let rep = 0; rep < REPEAT; rep++) for (const sc of SC) {
     if (ONLY && sc.id !== ONLY) continue;
+    if (REPEAT > 1) { seed = seed0 + rep; process.stdout.write('[' + (rep + 1) + '/' + REPEAT + ' seed ' + seed + '] ') }
+    const nF = F.length;
     let patch = null; if (sc.patch) { const fx = JSON.parse(fs.readFileSync(sc.fix, 'utf8')); patch = g => { g.minutes = 9 * 60; g.village.story = { ...g.village.story, v: 6, mode: 'active', i: sc.stepIndex, data: {}, closed: false } } }
     if (sc.patch) { const { ctx, p } = await boot(LATE); sc.stepIndex = await p.evaluate(id => Story.steps.findIndex(s => s.id === id), sc.patch).catch(() => -1); await ctx.close() }
     const { ctx, p, er } = await boot(sc.fix, patch);
@@ -153,6 +168,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (process.env.CHAOS_DEBUG) console.log('{node ' + Date.now() + '} run start'); try { await sc.run(p, ctx) } catch (e) { er.push('bot: ' + e.message.slice(0, 120)) } if (process.env.CHAOS_DEBUG) console.log('{node ' + Date.now() + '} run end');
     await check(sc, p, er, sc.id === 'tab-hide' ? 'visibility ระหว่างซ่อน: ' + this_hidden.join(',') : '');
     console.log(rows.at(-1).ok ? 'ok' : 'FAIL', '·', rows.at(-1).resp, rows.at(-1).extra || '');
+    { const r = rate[sc.id] ||= { n: 0, fail: 0, why: new Set() }; r.n++; if (!rows.at(-1).ok) { r.fail++; F.slice(nF).forEach(f => r.why.add(f.key.split(':')[0])) } }
     await ctx.close();
   }
   await b.close(); server.close();
@@ -163,6 +179,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     o += `\n## ข้อพบ\n${F.map(f => '- ✗ ' + f.text).join('\n') || 'ไม่พบ'}\n\n## กฎที่ตรวจ\nI1 ไม่มี error · I2 หลังป่วน (Esc ปิดของที่เปิด) กดปุ่มเดินแล้วตัวเอกขยับ · I3 ไม่มีหน้าต่างซ้อน/คัทซีนค้าง · I4 เซฟอ่านได้ ไม่ถอยหลัง\n\n## ⏸ ยังไม่ครอบ\n- แผนที่โลก · สนามรบ · ร้าน/บริการ · ทางแยก (บอทยังป่วนแค่หมู่บ้าน+คัทซีนบทนำ)\n- จอสัมผัส (แตะรัว · สองนิ้ว) · จอย\n- ปิดแท็บ/เบราว์เซอร์กลางการเซฟ (เขียน localStorage ไม่ครบ)\n`;
     fs.writeFileSync(path.join(ROOT, 'docs/audit/CHAOS-BOT-TH.md'), o); console.log('written docs/audit/CHAOS-BOT-TH.md');
   }
-  require('./lib/audit-baseline.cjs').run('e2e-chaos', F, argv);
+  if (REPEAT > 1) { console.log('\nอัตราเจอ (' + REPEAT + ' รอบ):'); for (const [id, r] of Object.entries(rate)) console.log(`  ${id}: ล้ม ${r.fail}/${r.n}${r.why.size ? ' · ' + [...r.why].join(' ') : ''}`) }
+  else require('./lib/audit-baseline.cjs').run('e2e-chaos', F, argv);
   console.log(rows.filter(r => r.ok).length + ' ok · ' + rows.filter(r => !r.ok).length + ' fail');
 })().catch(e => { console.error(e); process.exit(1) });

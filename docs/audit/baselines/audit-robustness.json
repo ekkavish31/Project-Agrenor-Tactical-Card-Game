@@ -1,23 +1,10 @@
 {
  "tool": "audit-robustness",
- "date": "2026-12-04",
+ "date": "2026-12-05",
  "total": {
   "x": 0,
-  "warn": 23
+  "warn": 0
  },
- "sections": {
-  "R1": {
-   "x": 0,
-   "warn": 1
-  },
-  "R3": {
-   "x": 0,
-   "warn": 2
-  },
-  "R4": {
-   "x": 0,
-   "warn": 20
-  }
- },
+ "sections": {},
  "x": []
 }

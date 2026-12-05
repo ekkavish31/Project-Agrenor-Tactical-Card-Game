@@ -62,7 +62,16 @@ ok(P.recipeMissing(g.village, P.ZONE_RECIPES.fangBlade) === '', 'fang blade affo
 ok(/crystalShard|ผลึก/.test(P.recipeMissing(g.village, P.ZONE_RECIPES.crystalHammer)), 'crystal hammer needs crystal shards');
 P.spendRecipe(g.village, P.ZONE_RECIPES.fangBlade);
 ok(g.village.materials.iron === 3 && !g.village.bag.wolfFang, 'spending removes materials and goods');
-for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind !== 'armor' && r.kind !== 'trinket') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
+for (const [k, r] of Object.entries(P.ZONE_RECIPES)) {
+  if (r.kind === 'armor') {
+    // v98.1429 · armour phase 1 (docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md): its own rule — +1..+3 armour (cap from the proposal),
+    // anything above level 2 or from a wild zone needs zone goods; smithy-only pieces (zone 'ช่างตี…') may use plain materials
+    ok(r.armor >= 1 && r.armor <= 3 && r.ahp >= 0 && r.level >= 1 && r.sell > 0, `armour recipe ${k} has sane stats`);
+    ok(/^ช่างตี/.test(r.zone) || (r.goods && Object.keys(r.goods).length), `armour recipe ${k} from a zone needs zone goods`);
+    ok(!r.star, `armour recipe ${k} has no weapon star`);
+  } else if (r.kind !== 'trinket') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
+}
+{ const A = Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'armor'); ok(A.length >= 6 && A.length <= 8, 'armour phase 1 has 6–8 pieces'); }
 /* v98.1428 · armour (phase 1) and trinkets (phase 2) are not star-tiered weapons: they need a level, a price, and give only their own values (no element) */
 for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind === 'armor' || r.kind === 'trinket') ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst), `gear recipe ${k} has a level, a price and a value`);
 { const g = { inventory: [{ id: 1, kind: 'trinket', recipe: 'owlPin' }, { id: 2, kind: 'armor', recipe: 'chainMail' }], village: { character: { level: 1, xp: 0, points: 0, stats: {} }, party: [{ key: 'bram', hp: 40, max: 40 }] } };
