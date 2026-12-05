@@ -155,7 +155,8 @@
       if (D.pick) st.pick = D.pick;
       render();
     };
-    render(); return true;
+    render(); try { d.querySelector('.cx-tab.on')?.focus({ preventScroll: true }) } catch (e) { }   /* v98.1427 · opened from the village frame: focus stayed in the iframe, so Esc never reached this window */
+    return true;
   }
   root.CodexUI = { open, close, see, sync, _render: render };
 })(globalThis);
