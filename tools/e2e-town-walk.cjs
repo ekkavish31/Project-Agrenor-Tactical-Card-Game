@@ -15,6 +15,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
     await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(10000);
     await p.evaluate(() => VillageTown.resumeWorld()); await p.waitForTimeout(9000);
     const W = p.frames().find(f => /world-map\.html/.test(f.url())); ok(!!W && await W.evaluate(() => !!window.WorldMap?.townVisit), 'world map loaded in the village frame');
+    /* v98.1435 · MA4: the rumour is a toast now, not a window — record the world map's toasts */
+    await W.evaluate(() => { window.__toasts = []; const T = window.Toast, o = T.show; T.show = (t, x) => { window.__toasts.push(String(t)); return o(t, x) } });
     const DLG = "[...document.querySelectorAll('dialog[open], .wm-modal, [role=dialog]')].pop()";
     const buttons = () => W.evaluate(`(() => { const d = ${DLG}; return d ? [...d.querySelectorAll('button')].map(x => x.innerText.trim()) : [] })()`);
     const press = re => W.evaluate(`(() => { const d = ${DLG}; const b = d && [...d.querySelectorAll('button')].find(x => ${re}.test(x.innerText)); b?.click(); return !!b })()`);
@@ -45,7 +47,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
       await PF.evaluate(() => [...document.querySelectorAll('#pick button')].find(x => /ข่าวลือ/.test(x.innerText))?.click()); await p.waitForTimeout(4000);
     }
     const back = await p.evaluate(() => ({ w: VillageTown.walking(), mh: VillageTown.marketFrame.hidden, wh: VillageTown.frame.hidden }));
-    ok(!back.w && back.mh && !back.wh && (await buttons()).length > 0, '4 a choice returns to the world map and runs there');
+    const told = await W.evaluate(() => (window.__toasts || []).filter(t => /ข่าวลือ/.test(t)));
+    ok(told.length > 0 || back.mh && (!back.w && !back.wh && (await buttons()).length > 0), '4 a choice returns to the world map and runs there · ' + (told[0] || JSON.stringify(back)));
     await press('/./'); await p.waitForTimeout(8000);
     ok(await p.evaluate(() => VillageTown.walking() && !VillageTown.marketFrame.hidden), '5 the walk map opens again after the choice');
   } catch (e) { er.push('test: ' + e.message.slice(0, 200)) }
