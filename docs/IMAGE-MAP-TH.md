@@ -33,8 +33,7 @@
 | 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 84.0 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🕘 ประวัติเวอร์ชัน (เก็บไว้ย้อน) | 213 | 18.6 MB | `assets/_versions` 213 | 0 | 43 |
-| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 16 | 9.9 MB | `docs/asset-fit` 3 · `docs/img` 3 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 | 0 | 0 |
-| 📦 อื่น ๆ (ยังไม่มีหมวด) | 1 | 0.1 MB | `docs/img` 1 | 0 | 0 |
+| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 17 | 10.0 MB | `docs/img` 4 · `docs/asset-fit` 3 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 | 0 | 0 |
 
 ## หมวดย่อยในแต่ละหมวด
 
@@ -137,11 +136,9 @@
 - asset-fit (ภาพที่ปรับฐานแล้ว รอใช้แทนของเดิม) — 3
 - ภาพตัวอย่างถนน WebGL — 3
 - dev — 2
+- ภาพตัวอย่างวงฟันดาบ WebGL — 1
 - ภาพตัวอย่างโทนสีหลังคา — 1
 - ไฟล์ระดับบนสุดของรีโป — 1
-
-### 📦 อื่น ๆ (ยังไม่มีหมวด)
-- docs/img — 1
 
 ## ไฟล์ซ้ำที่กินที่มากสุด (เนื้อหาเหมือนกันทุกไบต์ — ตรวจแล้วลบสำเนาได้ ถ้าไม่มีโค้ดอ้างพาธนั้น)
 - 0.8 MB เสียไปกับสำเนา 3 ไฟล์: `assets/objects/_workshop/iron-fence3-corner/L0.webp`, `assets/objects/_workshop/iron-fence4-corner-new-2/L0.webp`, `assets/objects/_workshop/iron-fence4-corner-new/L0.webp`

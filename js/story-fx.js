@@ -126,7 +126,7 @@ function play(scene){if(!scene)return Promise.resolve();scene=root.VillagePainte
   /* v98.16 · "ข้ามฉาก" skips only to the next part of a scene (a line marked seg:true) — e.g. the opening narration → the talk with mum; the last part ends the scene */
   const skip=()=>{if(done)return;let j=-1;for(let k=i+1;k<lines.length;k++)if(lines[k].seg){j=k;break}if(j<0){end();return}if(busy)return;T?.stop();T=null;clearTimeout(autoT);i=j-1;next()};
   const next=async()=>{if(done||busy)return;if(finishTyping())return;if(T&&T.hasMore()){T.nextPage();return}i++;if(i>=lines.length)return end();const line=lines[i];applyLine(line);
-   if(line.wait){busy=true;$('.cs-box').hidden=true;await wait(reduced()?150:line.wait);busy=false;if(!line.text)return next()}
+   if(line.wait){busy=true;$('.cs-box').hidden=true;try{await wait(reduced()?150:line.wait)}finally{busy=false}if(!line.text)return next()}
    if(line.text){const group=[line],plain=l=>l&&l.text&&!(l.bg||l.art||l.pan||l.tint!=null||l.fx||l.flash||l.shake||l.burst||l.wait||l.seg||l.card);while(plain(line)&&plain(lines[i+1])&&(lines[i+1].who||'')===(line.who||''))group.push(lines[++i]);showLine(group)}else next()};
   const key=e=>{if(el.hidden)return;const logOpen=!$('.cs-log').hidden;
    if(e.key==='Control'){if(!e.repeat)ff(true);return}
@@ -139,7 +139,7 @@ function play(scene){if(!scene)return Promise.resolve();scene=root.VillagePainte
   const ffb=$('.cs-ff-btn');ffb.onpointerdown=e=>{e.stopPropagation();ff(true)};ffb.onpointerup=ffb.onpointerleave=ffb.onpointercancel=e=>{e.stopPropagation();ff(false)};
   el.onclick=e=>{if(e.target.closest('.cs-skip')){skip();return}if(e.target.closest('.cs-auto-btn')){setAuto(!autoOn);return}if(e.target.closest('.cs-log-btn')){logToggle();return}if(e.target.closest('.cs-ff-btn'))return;if(!$('.cs-log').hidden){if(!e.target.closest('.cs-log-in'))logToggle(false);return}next()};document.addEventListener('keydown',key,true);
   $('.cs-skip').focus?.({preventScroll:true});
-  await wait(reduced()?0:450);if(scene.card){busy=true;await showCard(scene.card);busy=false}
+  await wait(reduced()?0:450);if(scene.card){busy=true;try{await showCard(scene.card)}finally{busy=false}}
   next()});
  return playing}
 const Cutscene={play,fill,roleWho,roleName,speakers:{},isPlaying:()=>!!playing,flash:(c)=>{build();flash(c)},burst:(o)=>{build();burst(o)}};
