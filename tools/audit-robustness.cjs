@@ -38,6 +38,7 @@ for (const f of LIST) {
   for (const m of s.matchAll(/(?:\.on(?:click|pointerdown|pointerup|keydown)\s*=\s*async\s*(?:\([^)]*\)|\w+)\s*=>\s*|addEventListener\(\s*['"](?:click|pointerdown|pointerup|keydown)['"]\s*,\s*async\s*(?:\([^)]*\)|\w+)\s*=>\s*|onclick\s*=\s*async\s+function\s*\([^)]*\)\s*)\{/g)) {
     const b = body(s, m.index + m[0].length - 1), k = b.indexOf('await'); if (k < 0) continue;
     const pre = b.slice(0, k); if (GUARD.test(pre)) continue;
+    { const ln = lineAt(s, m.index), L = s.split('\n'); if (/robust-ok:/.test((L[ln - 2] || '') + L[ln - 1])) continue }   /* read and confirmed harmless by hand (docs/audit/ROBUSTNESS-AUDIT-TH.md) */
     add('R1', f, lineAt(s, m.index), 'ตัวรับการกด/คีย์ที่ await ' + (b.slice(k, k + 60).replace(/\s+/g, ' ')) + ' … โดยไม่มีตัวกันกดซ้ำก่อน await แรก', b.slice(0, 160));
   }
   /* R2 · busy flags without finally */
@@ -61,8 +62,15 @@ for (const f of LIST) {
   for (const m of s.matchAll(/(?:\b(?:window|document|root|addEventListener)\b[\w.]*\s*\(\s*['"]keydown['"]\s*,|(?:window|document)\.onkeydown\s*=)/g)) {
     if (!/(window|document|root)\.|^addEventListener/.test(s.slice(Math.max(0, m.index - 12), m.index + 20)) && !/^addEventListener/.test(m[0])) continue;
     let i = m.index + m[0].length, seg = s.slice(i, i + 900); const ref = seg.match(/^\s*([A-Za-z_$][\w$]*)\s*[,)]/);
-    if (ref) { const d = s.search(new RegExp('(?:function\\s+' + ref[1] + '\\s*\\(|(?:const|let|var)\\s+' + ref[1] + '\\s*=)')); if (d >= 0) seg = s.slice(d, d + 900) }
+    if (ref) { const re = new RegExp('(?:function\\s+' + ref[1] + '\\s*\\(|(?:const|let|var)\\s+' + ref[1] + '\\s*=|,\\s*' + ref[1] + '\\s*=\\s*\\(?\\w*\\)?\\s*=>)', 'g'); let d = -1; for (const x of s.matchAll(re)) { if (d < 0 || Math.abs(x.index - m.index) < Math.abs(d - m.index)) d = x.index } if (d >= 0) seg = s.slice(d, d + 900) }   /* the NEAREST declaration (a file can have many \`key\` functions) */
+    { const pre = s.slice(Math.max(0, m.index - 40), m.index); if (/^addEventListener/.test(m[0]) && /([\w$\]\)]+)\.\s*$/.test(pre) && !/\b(window|document|root|self|globalThis)\.\s*$/.test(pre)) continue }   /* el.addEventListener = scoped to that element */
+    if (/removeEventListener\s*$/.test(s.slice(m.index, m.index + m[0].length).replace(/\s*\(\s*['"]keydown['"]\s*,$/, ''))) continue;   /* a removal is not a listener */
     if (OWNERS.test(seg.slice(0, 500))) continue;
+    /* v98.1429 · the OWNER pattern: a listener added while an overlay is up and removed when it closes (removeEventListener of the same
+       function in the file) that stops the key from going further — it IS the owner of the keyboard for that moment, not a victim */
+    if (ref && new RegExp('removeEventListener\\(\\s*[\'"]keydown[\'"]\\s*,\\s*' + ref[1] + '\\b').test(s.slice(Math.max(0, m.index - 3000), m.index + 3000)) && /stopPropagation|stopImmediatePropagation/.test(seg)) continue;
+    /* a listener read and confirmed harmless by hand carries  key-ok: <reason>  in a comment on its line or the line before (docs/audit/ROBUSTNESS-AUDIT-TH.md) */
+    { const ln = lineAt(s, m.index), L = s.split('\n'); if (/key-ok:/.test((L[ln - 2] || '') + L[ln - 1])) continue }
     add('R4', f, lineAt(s, m.index), 'ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)', seg.slice(0, 160));
   }
 }

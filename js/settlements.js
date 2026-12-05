@@ -206,7 +206,7 @@
           <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:#7a6040"><th>สินค้า</th><th style="text-align:right">ซื้อ</th><th style="text-align:right">ขาย</th><th>มี</th><th></th></tr>${rows}</table></div>`;
         d.querySelectorAll('button[data-k]').forEach(b => { b.style.cssText = 'margin:2px;padding:4px 8px;border-radius:7px;border:1px solid #7a4b06;background:linear-gradient(#f0c560,#c9902e);color:#2a1a06;font:600 12px inherit;font-family:inherit;cursor:pointer'; if (b.disabled) b.style.opacity = .45 });
       };
-      draw(); document.body.append(d);
+      draw(); d.dataset.keyOwner = 1; document.body.append(d);   /* v98.1429 · the village / place walk keys stop while it is up (joyBusy) */
       const close = () => { removeEventListener('keydown', key, true); d.remove(); res() }, key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } };
       addEventListener('keydown', key, true);
       d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-w]')) { if (wagonUp(S)) { onChange?.(0); draw() } return } if (e.target.closest('[data-e]')) { if (hireEscort(S)) { onChange?.(0); draw() } return } const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return; const g = trade(id, S, b.dataset.k, +b.dataset.n); if (g) { onChange?.(g); draw() } };

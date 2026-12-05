@@ -9,7 +9,8 @@ for (const t of T.TOWNS) {
   const m = T.MAPS[T.key(t)]; ok(m && m.kind === 'town' && m.town === t && m.temp, t + ': map exists, kind town, marked temporary');
   ok(m.exit && m.floor && Math.abs(m.exit.v) <= m.floor.d && Math.abs(m.exit.u) <= m.floor.w, t + ': exit on the floor');
   const all = [...m.stations, ...m.props]; ok(all.every(x => Math.abs(x.u) <= m.floor.w && Math.abs(x.v) <= m.floor.d), t + ': everything on the floor');
-  ok(all.every(x => x.art.startsWith('img:') ? fs.existsSync(path.join(__dirname, '..', x.art.slice(4))) : subs.has(x.art)), t + ': every picture already exists (no new art)');
+  /* v98.1430 · a station whose picture was removed on purpose (Cart v98.1428 · new art to come) is a code-drawn stand-in marked temp — never a missing picture */
+  ok(all.every(x => x.art.startsWith('img:') ? fs.existsSync(path.join(__dirname, '..', x.art.slice(4))) : x.temp && /^code:bld:/.test(x.art) || subs.has(x.art)), t + ': every picture exists or is a temp code stand-in');
   ok(all.every(x => !/^vt:(inn|shop|temple|healer|forge|market|player-house)|adventurer-guild|house-hero/.test(x.art)), t + ': no Fernvale buildings (creator 1 Dec · houses only)');
   ok(new Set(m.stations.map(s => s.id)).size === m.stations.length, t + ': station ids unique');
   ok(m.stations.every(s => s.actions.length && s.actions.every(a => a.startsWith('at:')) && s.door), t + ': stations hold anchors + a door');

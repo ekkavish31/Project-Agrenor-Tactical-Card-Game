@@ -16,6 +16,7 @@
  document.addEventListener('pointerdown',e=>{hide();let b=card(e);if(b&&e.pointerType==='touch'){timer=setTimeout(()=>{show(b);suppress=b},450)}});
  document.addEventListener('pointerup',e=>{clearTimeout(timer);if(e.pointerType==='touch'){hide();if(suppress)setTimeout(()=>suppress=null,800)}});document.addEventListener('pointercancel',()=>{hide();suppress=null});
  document.addEventListener('click',e=>{if(suppress){let b=suppress;suppress=null;if(b.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}}hide()},true);
+/* key-ok: only hides the card tooltip (idempotent) — safe under any window */
  document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' ')hide()});document.addEventListener('scroll',hide,true);window.addEventListener('resize',hide);window.addEventListener('blur',hide);
  window.HandCards={compact,hide,show};
 })();

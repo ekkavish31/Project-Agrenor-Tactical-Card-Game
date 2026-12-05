@@ -42,7 +42,7 @@
     snowCloak: { name: 'เสื้อคลุมขนหิมะ', kind: 'armor', armor: 1, ahp: 14, level: 3, cost: { wood: 1 }, goods: { frostFur: 3, owlFeather: 2 }, sell: 90, xp: 35, zone: 'ทุ่งหิมะ' },
     crystalMail: { name: 'เกราะผลึกแร่', kind: 'armor', armor: 3, ahp: 0, level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 3 }, sell: 130, xp: 45, zone: 'เนินเขา · บึง' },
     frostPlate: { name: 'เกราะน้ำค้างแข็งหนา', kind: 'armor', armor: 3, ahp: 10, level: 4, cost: { iron: 3, coal: 2 }, goods: { iceCore: 1, frostFur: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
-    /* v98.1428 · เฟส 2 เครื่องประดับ (ร่าง AI · ข้อเสนอรอผู้สร้างอนุมัติ · docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md) — ช่องเดียว g.equippedTrinket · ไม่มีธาตุ · ไม่เข้าออร์เดอร์รายวัน (kind 'trinket')
+    /* v98.1428 · เฟส 2 เครื่องประดับ (ร่าง AI · ผู้สร้างอนุมัติแล้ว 5 ธ.ค. 2026 (v98.1432) · docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md) — ช่องเดียว g.equippedTrinket · ไม่มีธาตุ · ไม่เข้าออร์เดอร์รายวัน (kind 'trinket')
        ค่า: tpow = การ์ดอาวุธ +N · tcrit = คริติคอล · tst = แรงในสนามรบ · ahp = HP · armor = เกราะ */
     fangCharm: { name: 'จี้เขี้ยวหมาป่า', kind: 'trinket', tpow: 1, level: 1, cost: { iron: 1 }, goods: { wolfFang: 3 }, sell: 40, xp: 15, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
     owlPin: { name: 'เข็มกลัดขนนกเค้า', kind: 'trinket', tcrit: .04, level: 2, cost: { iron: 1 }, goods: { owlFeather: 3 }, sell: 50, xp: 20, zone: 'ทุ่งหิมะ (นกเค้า)' },
@@ -201,7 +201,7 @@
   }
   let showing = false;
   setInterval(() => {
-    const q = s?.village?.levelUnlocks; if (showing || !q?.length || busyNow() || !root.StarterKit?.unlock) return;
+    const q = s?.village?.levelUnlocks; if (showing || !q?.length || document.hidden || busyNow() || !root.StarterKit?.unlock) return;   /* v98.1429 · R3: a level-up card waits until the player is looking (tab / screen back) */
     const next = q.shift(); showing = true; try { save() } catch (e) { }
     const CH = next.level === 'chaos', J = next.level === 'job' && JOBS[next.job];   /* v97.18: a job level teaches its card */
     Promise.resolve(root.StarterKit.unlock(next.cards, CH ? { kicker: '✷ แก่นโกลาหล · Grat', title: 'การ์ดธาตุโกลาหล', text: 'สะสมแก่นจากมอนวิวัฒน์ครบตามกำหนด · ความโกลาหลตอบรับคุณ' } : J ? { kicker: 'อาชีพ ' + J.icon + ' ' + J.name, title: 'ทักษะประจำอาชีพ', text: 'เรียนแล้วติดตัว ใช้ได้แม้เปลี่ยนอาชีพ' } : { kicker: 'เลเวลอัป · Lv.' + next.level, title: 'การ์ดใหม่จากประสบการณ์', text: 'HP สูงสุด ' + heroMaxHp(next.level) + ' · แรงสูงสุด ' + heroMaxStamina(next.level) })).finally(() => { showing = false });
