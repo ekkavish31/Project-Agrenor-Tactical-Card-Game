@@ -29,7 +29,12 @@
   const key = (u, v) => u + ',' + v, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   /* v98.368 · footprint (st.fp = 2 in village fights, docs/TODO.md §17): a unit's (u,v) is the top-left cell of its fp×fp block; two blocks 'touch' at anchor distance fp,
      so the gap-aware distance below keeps every range number meaning what it always did (touching = 1, one cell between = 2 …) */
-  const dist = (a, b) => { const f = Math.min(a.fp || 1, b.fp || 1), du = Math.abs(a.u - b.u), dv = Math.abs(a.v - b.v); return f > 1 ? Math.max(du - (f - 1), 0) + Math.max(dv - (f - 1), 0) : du + dv };
+  /* v98.1438 · §61 S4/B5: footprints may differ per unit (a 2×2 boss among 1×1 people) — the distance is the gap between the two blocks
+     (each block = u..u+fp−1 × v..v+fp−1), so it equals the old formula when both are the same size, and "touching" is still 1 whatever the sizes */
+  const gapAxis = (a0, fa, b0, fb) => Math.max(0, b0 - (a0 + fa - 1), a0 - (b0 + fb - 1));
+  const dist = (a, b) => { const fa = a.fp || 1, fb = b.fp || 1; if (fa < 2 && fb < 2) return Math.abs(a.u - b.u) + Math.abs(a.v - b.v); return gapAxis(a.u, fa, b.u, fb) + gapAxis(a.v, fa, b.v, fb) };
+  /* a unit bigger than the field's own footprint (a 2×2 boss on a 1×1 field) is never pushed, pulled or knocked */
+  const isBig = (st, x) => (x?.fp || 1) > (st.fp || 1);
   const alive = u => !!u && u.hp > 0;
 
   function create(o) {
@@ -199,16 +204,16 @@
     return st.outcome }
   const insideCell = (st, u, v) => u >= st.bounds.u0 && u <= st.bounds.u1 && v >= st.bounds.v0 && v <= st.bounds.v1;
   /* an anchor is valid when the whole fp×fp block lies inside the arena */
-  const inside = (st, u, v) => { const f = st.fp || 1; return insideCell(st, u, v) && insideCell(st, u + f - 1, v + f - 1) };
+  const inside = (st, u, v, f = st.fp || 1) => { return insideCell(st, u, v) && insideCell(st, u + f - 1, v + f - 1) };
   /* v98.1322 · E5 field tiles (st.tiles 'u,v' → { k: 'fire' | 'ice' | 'stone', t: rounds left }): stone = a pillar (blocked) · ice = slippery (slow ground) · fire = burns whoever starts a turn on it.
      They count down at the start of every round (beginHeroTurn) and are gone at 0. */
   const tileAt = (st, u, v) => st.tiles?.[u + ',' + v] || null;
   function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const T = st.tiles && st.tiles[u + ',' + v]; if (T) { if (T.k === 'stone') return 'blocked'; if (T.k === 'ice') return 'slow' } const k = st.kindAt(u, v); return KINDS[k] ? k : 'normal' }
   function setTile(st, u, v, k, t) { if (!insideCell(st, u, v) || st.kindAt(u, v) === 'blocked') return false; (st.tiles ||= {})[u + ',' + v] = { k, t }; return true }
   /* a block costs as much as its worst cell (any blocked cell blocks it) */
-  const cost = (st, u, v) => { const f = st.fp || 1; if (f < 2) return KINDS[kind(st, u, v)].cost; let c = 0; for (let i = 0; i < f; i++) for (let j = 0; j < f; j++) c = Math.max(c, KINDS[kind(st, u + i, v + j)].cost); return c };
-  const overlap = (st, x, u, v) => { const f = st.fp || 1; return Math.abs(x.u - u) < f && Math.abs(x.v - v) < f };
-  function free(st, u, v, self) { return inside(st, u, v) && cost(st, u, v) < Infinity && !st.units.some(x => x !== self && alive(x) && overlap(st, x, u, v)) }
+  const cost = (st, u, v, f = st.fp || 1) => { if (f < 2) return KINDS[kind(st, u, v)].cost; let c = 0; for (let i = 0; i < f; i++) for (let j = 0; j < f; j++) c = Math.max(c, KINDS[kind(st, u + i, v + j)].cost); return c };
+  const overlap = (st, x, u, v, f = st.fp || 1) => { const fx = x.fp || st.fp || 1; return x.u < u + f && u < x.u + fx && x.v < v + f && v < x.v + fx };   /* v98.1438 · two blocks of any sizes */
+  function free(st, u, v, self, f = self?.fp || st.fp || 1) { return inside(st, u, v, f) && cost(st, u, v, f) < Infinity && !st.units.some(x => x !== self && alive(x) && overlap(st, x, u, v, f)) }
   /* ---------- heights (v94) ---------- */
   const lv = (st, u, v) => (st.levelAt ? st.levelAt(u, v) || 0 : 0);
   /* may `unit` step from (fu,fv) onto (tu,tv)? (unit null = any walker without the climb card) */
@@ -233,14 +238,14 @@
 
   /* cells `unit` can reach with `budget` movement points → Map key → { u, v, cost, from } */
   function reach(st, unit, budget = st.mp) {
-    const best = new Map([[key(unit.u, unit.v), { u: unit.u, v: unit.v, cost: 0, from: null }]]), open = [best.get(key(unit.u, unit.v))];
+    const F = unit.fp || st.fp || 1, best = new Map([[key(unit.u, unit.v), { u: unit.u, v: unit.v, cost: 0, from: null, fp: unit.fp }]]), open = [best.get(key(unit.u, unit.v))];   /* v98.1438 · entries carry the walker's fp so dist(entry, foe) is block-aware */
     while (open.length) {
       open.sort((a, b) => a.cost - b.cost); const c = open.shift();
       for (const [du, dv] of DIRS) {
         const u = c.u + du, v = c.v + dv; if (!free(st, u, v, unit) || !climbOk(st, unit, c.u, c.v, u, v)) continue;
-        const n = c.cost + cost(st, u, v) + upCost(st, unit, c.u, c.v, u, v); if (n > budget) continue;
+        const n = c.cost + cost(st, u, v, F) + upCost(st, unit, c.u, c.v, u, v); if (n > budget) continue;
         const k = key(u, v), old = best.get(k); if (old && old.cost <= n) continue;
-        const e = { u, v, cost: n, from: key(c.u, c.v) }; best.set(k, e); open.push(e);
+        const e = { u, v, cost: n, from: key(c.u, c.v), fp: unit.fp }; best.set(k, e); open.push(e);
       }
     }
     return best;
@@ -274,11 +279,12 @@
     return { ok: true, path: c.path, cost: c.cost };
   }
   /* facing on the lattice (+u = SE, +v = SW, −u = NW, −v = NE) — used by แทงข้างหลัง */
-  function faceOf(a, b) { const du = b.u - a.u, dv = b.v - a.v; return Math.abs(du) >= Math.abs(dv) ? (du >= 0 ? 'SE' : 'NW') : (dv > 0 ? 'SW' : 'NE') }
+  const mid = (x, k) => x[k] + ((x.fp || 1) - 1) / 2;   /* v98.1438 · centre of a unit's block (anchor for 1×1) — facing and back/side read whole blocks */
+  function faceOf(a, b) { const du = mid(b, 'u') - mid(a, 'u'), dv = mid(b, 'v') - mid(a, 'v'); return Math.abs(du) >= Math.abs(dv) ? (du >= 0 ? 'SE' : 'NW') : (dv > 0 ? 'SW' : 'NE') }
   /* v97.08 · FFT facing: hitting a unit from behind ×1.2, from the side ×1.1 (front ×1). The defender's face is where it last walked / struck,
      or the direction the player picked at the end of the hero's turn. */
   const FACE_V = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] }, SIDE = { back: 1.2, side: 1.1 };
-  function sideOf(t, a) { const f = FACE_V[t?.face]; if (!f) return 'front'; const du = a.u - t.u, dv = a.v - t.v, along = du * f[0] + dv * f[1], perp = Math.abs(du * f[1] - dv * f[0]); if (!du && !dv) return 'front'; return along >= perp && along > 0 ? 'front' : -along >= perp ? 'back' : 'side' }
+  function sideOf(t, a) { const f = FACE_V[t?.face]; if (!f) return 'front'; const du = mid(a, 'u') - mid(t, 'u'), dv = mid(a, 'v') - mid(t, 'v'), along = du * f[0] + dv * f[1], perp = Math.abs(du * f[1] - dv * f[0]); if (!du && !dv) return 'front'; return along >= perp && along > 0 ? 'front' : -along >= perp ? 'back' : 'side' }
   function sideMult(st, a, t, notes) { if (!st.cards) return 1; const s = sideOf(t, a), m = (SIDE[s] || 1) * (s !== 'front' && a.flankPlus ? a.flankPlus : 1); if (m !== 1 && notes) notes.push((s === 'back' ? 'ด้านหลัง' : 'ด้านข้าง') + ' ×' + m); return m }
   function targets(st, att, range = att.range) { return opponents(st, att).filter(t => dist(att, t) <= range && (range > 1 || meleeOk(st, att, t))).sort((a, b) => dist(att, a) - dist(att, b)) }
   function damageFor(st, att, tgt) {
@@ -593,7 +599,7 @@
       st.log.push(a.name + ' ตี ' + t.name + ' −' + r.damage + (r.notes.length ? ' (' + r.notes.join(', ') + ')' : ''));
       let counter = 0; if (st.cards && t.counter && alive(t) && dist(a, t) <= 1) { t.counter = 0; counter = hurt(st, a, 12).damage; st.log.push(t.name + ' สวนกลับ −' + counter) }
       /* v94: heavy monsters (shove) knock a target standing at a ledge off it — down 2+ levels costs 5 HP per level */
-      let fall = null; if (st.cards && a.shove && alive(t) && !t.fly && dist(a, t) <= 1 && st.levelAt) { const fu = t.u, fv = t.v, du = Math.sign(t.u - a.u), dv = du ? 0 : Math.sign(t.v - a.v), nu = t.u + du, nv = t.v + dv; if (free(st, nu, nv, t) && lv(st, fu, fv) - lv(st, nu, nv) >= 2) { const drop = lv(st, fu, fv) - lv(st, nu, nv), fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.u = nu; t.v = nv; t.hp -= fd; fall = { from: { u: fu, v: fv }, drop, damage: fd }; r.notes.push('ผลักตก ' + drop + ' ระดับ −' + fd); st.log.push(a.name + ' ผลัก ' + t.name + ' ตกลงไป −' + fd) } }
+      let fall = null; if (st.cards && a.shove && alive(t) && !t.fly && !isBig(st, t) && dist(a, t) <= 1 && st.levelAt) { const fu = t.u, fv = t.v, du = Math.sign(t.u - a.u), dv = du ? 0 : Math.sign(t.v - a.v), nu = t.u + du, nv = t.v + dv; if (free(st, nu, nv, t) && lv(st, fu, fv) - lv(st, nu, nv) >= 2) { const drop = lv(st, fu, fv) - lv(st, nu, nv), fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.u = nu; t.v = nv; t.hp -= fd; fall = { from: { u: fu, v: fv }, drop, damage: fd }; r.notes.push('ผลักตก ' + drop + ' ระดับ −' + fd); st.log.push(a.name + ' ผลัก ' + t.name + ' ตกลงไป −' + fd) } }
       /* v98.1323 · monsters that knock the target back (n cells · bumps when blocked) or drag it in (−1) — MON_PUSH */
       let knock = null; const kn = st.cards && MON_PUSH[a.kind]; if (kn && alive(t) && r.damage > 0 && !t.fly && !fall) { const from = { u: t.u, v: t.v }, o = {};
         if (kn < 0) { if (shove(st, t, a, -1)) knock = { from, pull: true } } else { let k = 0; for (; k < kn; k++) if (!shove(st, t, a, 1)) { bump(st, t, o); break } if (k || o.bump) knock = { from, bump: o.bump ? o.bump.damage : 0 } }
@@ -1080,7 +1086,7 @@
   }
   /* push (dir 1) the target one cell away from `from`, or pull (dir −1) it one cell toward; stays put when blocked */
   function shove(st, t, from, dir) {
-    if (t.side === 'monster' && MON_ANCHOR[t.kind]) return null;   /* v98.1325 · rooted: does not move, and does not count as a collision */
+    if ((t.side === 'monster' && MON_ANCHOR[t.kind]) || isBig(st, t)) return null;   /* v98.1438 · a 2×2 boss does not budge either */   /* v98.1325 · rooted: does not move, and does not count as a collision */
     const du = t.u - from.u, dv = t.v - from.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv);
     const nu = t.u + su * dir, nv = t.v + sv * dir;
     if (dir < 0 && nu === from.u && nv === from.v) return false;
@@ -1113,6 +1119,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { isSpell: id => SPELL_CARDS.has(id), STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { isSpell: id => SPELL_CARDS.has(id), STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
