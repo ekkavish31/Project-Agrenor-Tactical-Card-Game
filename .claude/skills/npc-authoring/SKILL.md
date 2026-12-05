@@ -10,6 +10,7 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 ## 0. อ่านก่อนลงมือ
 - `AGENTS.md` · `docs/TODO.md` ข้อ 0–2 (กฎเวอร์ชัน/แคช/เซฟ) · `docs/NPC-DIALOGUE-LAYERS-TH.md` (5 ชั้น L0–L4 · ระดับ A/B/C · ตัวกรองความรู้ · รายชื่อ A1) · `docs/CHARACTER-VOICES-TH.md`
 - งานที่แตะเนื้อเรื่อง: `docs/lore/CURRENT-ERA-CANON.md` + `docs/lore/GAME-LORE-REVISION-BRIEF.md` + TODO ข้อ 11 — ข้อเสนอใน Brief ไม่ใช่ canon
+- การแต่งกาย อาชีพ และรายละเอียดที่ตัวละครเห็นได้ในแต่ละเมือง/ดินแดน: `docs/ART-DIRECTION-SETTLEMENTS-TH.md` (ข้อ 3 ช่อง "ผู้คน" · ข้อ 7 ช่อง "NPC พูดถึงได้" · ข้อ 8 ขอบเขต) — ใช้พูดถึง "สิ่งที่ตาเห็น" ได้ ห้ามขยายเป็นประวัติศาสตร์/ศาสนา/ชื่อใหม่
 - **ตัวละครใหม่ / ข้อเท็จจริงใหม่ / บทที่ AI ร่าง = [ข้อเสนอ]** จนกว่าผู้สร้างอนุมัติ (BEATS ใช้ `status: 'proposal'`) · ห้ามแต่ง canon มาอุดช่อง · ห้ามเปิดเผยปริศนาเกินขอบเขต
 - ก่อนสร้างคนใหม่: หาคนที่มีอยู่แล้วที่ใช้แทนได้ก่อน (อ้าง path + ID)
 
