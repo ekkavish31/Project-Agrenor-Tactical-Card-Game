@@ -635,7 +635,7 @@
       if (r === 'sleep') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('🛏 นอนพักที่บ้านของตัวเอง ตื่นเช้าวันใหม่'); toast('🛏 พักเต็มอิ่ม · HP เต็ม') } }
     finally { busy = false; save(); hudSync() }
   }
-  /* T5: raiders at your own plot out in the wild when you arrive — fight to hold it (a defend battle). v98.1435 · MA4: this window STAYS — it is a real choice (defend / let them take the goods), the 48.16 rule keeps those */
+  /* T5: raiders at your own plot out in the wild when you arrive — fight to hold it (a defend battle). v98.1438 · MA4: this window STAYS — it is a real choice (defend / let them take the goods), the 48.16 rule keeps those */
   async function plotRaid() {
     if (!window.Estates) return false; const where = 'tile:' + S.pos.c + ',' + S.pos.r, p = Estates.at(S, where).find(x => x.kind); if (!p || !Estates.raidNow(S, p)) return false;
     const here = tile(S.pos.c, S.pos.r), v = await modal(`<h2>⚠ ที่ดินของคุณถูกบุก!</h2><p>${esc(Estates.KINDS[p.kind].name)}ที่นี่มีผู้บุกรุกอยู่ ถ้าไม่สู้ จะเสียของที่เก็บไว้และอาคารเสียหาย</p>`, [{ label: '⚔ ป้องกันที่ดิน', value: 'fight' }, { label: 'ปล่อยไป', value: null, ghost: true }]);
@@ -675,7 +675,7 @@
   function closeModal() { if (modalEl) { modalEl.remove(); modalEl = null; modalOpen = false; const r = modalResolve; modalResolve = null; r?.(null) } }
 
   /* ---------- v94.02 · drops: goods for the market (bag) and materials for the forge, by monster and land ---------- */
-  const DROPS = { hunger: ['crystalShard', 'boneCharm'], murk: ['boneCharm', 'crystalShard'], bat: ['batWing'], gull: ['driftwood'], wolf: ['wolfFang'], shadowWolf: ['wolfFang', 'boneCharm'], bandit: ['oldCoin', 'herb'], slime: ['swampHerb', 'crystalShard'], kobold: ['crystalShard'], golem: ['crystalShard', 'crystalShard'], sporeCap: ['sporeCap'], webSpinner: ['spiderSilk'], forestBear: ['bearPelt'], charger: ['boarTusk'], iceStag: ['antlerIce'], swampCroc: ['crocHide'], thornHog: ['quill'], leech: ['leechSkin'], sandCrab: ['crabClaw'], sandCentipede: ['centipedeShell'], gladeStag: ['gladeCore'], bogMother: ['bogCore'], rockApe: ['rockBit'], stoneScorpion: ['scorpionTail'], wisp: ['wispAsh'], snowOwl: ['owlFeather'], frostWolf: ['frostFang', 'frostFur'], snowKobold: ['koboldLamp', 'crystalShard'], yeti: ['yetiHorn', 'iceCore'] };   /* v98.1436 · MA5: snow foes' own drops (yeti also gives iceCore — the frostPlate armour needs it and nothing dropped it) */
+  const DROPS = { hunger: ['crystalShard', 'boneCharm'], murk: ['boneCharm', 'crystalShard'], bat: ['batWing'], gull: ['driftwood'], wolf: ['wolfFang'], shadowWolf: ['wolfFang', 'boneCharm'], bandit: ['oldCoin', 'herb'], slime: ['swampHerb', 'crystalShard'], kobold: ['crystalShard'], golem: ['crystalShard', 'crystalShard'], sporeCap: ['sporeCap'], webSpinner: ['spiderSilk'], forestBear: ['bearPelt'], charger: ['boarTusk'], iceStag: ['antlerIce'], swampCroc: ['crocHide'], thornHog: ['quill'], leech: ['leechSkin'], sandCrab: ['crabClaw'], sandCentipede: ['centipedeShell'], gladeStag: ['gladeCore'], bogMother: ['bogCore'], rockApe: ['rockBit'], stoneScorpion: ['scorpionTail'], wisp: ['wispAsh'], snowOwl: ['owlFeather'], frostWolf: ['frostFang', 'frostFur'], snowKobold: ['koboldLamp', 'crystalShard'], yeti: ['yetiHorn', 'iceCore'] };   /* v98.1438 · MA5: snow foes' own drops (yeti also gives iceCore — the frostPlate armour needs it and nothing dropped it) */
   const LAND = { forest: ['herb', 'wood'], grass: ['herb'], hills: ['iron', 'coal'], swamp: ['swampHerb'], snow: ['frostFur'], sand: ['pearl', 'driftwood'] };
   const MATS = ['iron', 'coal', 'wood', 'food'];
   function dropLoot(foe, biome, dang, boss, evolved) {
@@ -968,7 +968,7 @@
       else if (v === 'trade') { await ST.tradePanel(id, S, () => { save(); hudSync() }) }
       else if (v === 'land') { for (const m of Estates.tickAll(S)) log(m); const r = await Estates.panel(S, 'town:' + id, poi.name, () => { save(); hudSync() }); if (enterFarm(r)) return; if (r === 'sleep') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('🛏 นอนพักที่บ้านของตัวเองใน ' + poi.name); toast('🛏 พักเต็มอิ่ม · HP เต็ม') } }
       else if (v === 'pot') { S.gold -= pPot; S.potions++; log('ซื้อยาฟื้นฟูที่ ' + poi.name) }
-      else if (v === 'rumor') { const d = destOf() || world.dests.find(x => !S.done[x.id]); if (d) { const p = G.path(world, tile(S.pos.c, S.pos.r), d); if (p) p.slice(0, 6 * SCx).forEach(x => { for (const [a, b] of G.within(x.c, x.r, SCx)) S.known[K(a, b)] = 1 }); fogDirty = true; reveal(); toast('📜 ข่าวลือ: คนในโรงเตี๊ยมเล่าถึง ' + d.name + ' และวาดทางช่วงแรกให้') } else toast('📜 ช่วงนี้ไม่มีข่าวลือใหม่') }   /* v98.1435 · MA4 (48.16): a result only — a toast over the town card, no window */
+      else if (v === 'rumor') { const d = destOf() || world.dests.find(x => !S.done[x.id]); if (d) { const p = G.path(world, tile(S.pos.c, S.pos.r), d); if (p) p.slice(0, 6 * SCx).forEach(x => { for (const [a, b] of G.within(x.c, x.r, SCx)) S.known[K(a, b)] = 1 }); fogDirty = true; reveal(); toast('📜 ข่าวลือ: คนในโรงเตี๊ยมเล่าถึง ' + d.name + ' และวาดทางช่วงแรกให้') } else toast('📜 ช่วงนี้ไม่มีข่าวลือใหม่') }   /* v98.1438 · MA4 (48.16): a result only — a toast over the town card, no window */
       else break;
       save(); hudSync();
     }
@@ -979,7 +979,7 @@
   async function questBoard() {
     if (busy) return; adoptLeads();
     const heard = world.dests.filter(d => S.leads?.[d.id]);
-    if (!heard.length) { say('📜 เรื่องที่ได้ยินมา', ' ยังไม่เคยได้ยินข่าวจุดหมายที่ไหนเลย — คุยกับชาวบ้าน รับเควส ดูกระดานสมาคม หรือเดินสำรวจเอง', 6000); return }   /* v98.1435 · MA4: a bar, not a window */
+    if (!heard.length) { say('📜 เรื่องที่ได้ยินมา', ' ยังไม่เคยได้ยินข่าวจุดหมายที่ไหนเลย — คุยกับชาวบ้าน รับเควส ดูกระดานสมาคม หรือเดินสำรวจเอง', 6000); return }   /* v98.1438 · MA4: a bar, not a window */
     const cards = heard.map(d => {
       const p = G.path(world, world.home, d), hours = p.slice(1).reduce((a, x) => a + G.stepCost(tile(x.c, x.r)), 0), dg = Math.min(3, 1 + Math.round(G.dist(world.home, d) / (6 * SCx)));
       return `<div class="wm-q ${S.done[d.id] ? 'done' : ''}"><h3>${esc(d.name)}</h3><div class="meta">${esc(G.BIOME[d.biome].name)} · ห่าง ~${world.real ? G.dist(world.home, d) * (G.KM || 12) + ' กม.' : G.dist(world.home, d) + ' ช่อง'} · เดินราว ${Math.ceil(hours / 12)} วัน</div>
@@ -1419,7 +1419,7 @@
       const lost = penGold; S.gold -= lost; const xpLost = window.Progression?.loseHeroXp?.(WS.game(), .3) || 0; S.hp = Math.ceil(S.maxHp / 2); healParty(.5); S.pos = { ...world.home }; const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; reveal(); follow();
       if ((res.hp ?? 1) > 0) woundRoll('hero', WS.heroName?.() || 'ตัวเอก', 'lose');   /* the hero is carried home: maybe hurt (a fall in the fight already rolled above) */
       log('พ่ายแพ้… ถูกพากลับหมู่บ้าน เสีย ' + lost + ' 💰' + (xpLost ? ' · เสีย EXP ' + xpLost : '')); WS.commit();
-      say('💀 หมดสติ', ` พรานพาคุณกลับถึงหมู่บ้าน · เสีย <b>${lost} เหรียญ</b>${xpLost ? ` · เสีย <b>${xpLost} EXP</b>` : ''} · อาจมีแผลติดตัว (ดูที่ห้องพยาบาล) — ทางที่เคยเดินยังจำได้`, 8000);   /* v98.1435 · MA4 (48.16): the defeat report (VictoryScreen) already showed the fight — the carry-home is a bar, not one more window */
+      say('💀 หมดสติ', ` พรานพาคุณกลับถึงหมู่บ้าน · เสีย <b>${lost} เหรียญ</b>${xpLost ? ` · เสีย <b>${xpLost} EXP</b>` : ''} · อาจมีแผลติดตัว (ดูที่ห้องพยาบาล) — ทางที่เคยเดินยังจำได้`, 8000);   /* v98.1438 · MA4 (48.16): the defeat report (VictoryScreen) already showed the fight — the carry-home is a bar, not one more window */
     }
     busy = false; hudSync(); save(); return res.outcome;
   }

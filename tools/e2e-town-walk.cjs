@@ -15,7 +15,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
     await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(10000);
     await p.evaluate(() => VillageTown.resumeWorld()); await p.waitForTimeout(9000);
     const W = p.frames().find(f => /world-map\.html/.test(f.url())); ok(!!W && await W.evaluate(() => !!window.WorldMap?.townVisit), 'world map loaded in the village frame');
-    /* v98.1435 · MA4: the rumour is a toast now, not a window — record the world map's toasts */
+    /* v98.1438 · MA4: the rumour is a toast now, not a window — record the world map's toasts */
     await W.evaluate(() => { window.__toasts = []; const T = window.Toast, o = T.show; T.show = (t, x) => { window.__toasts.push(String(t)); return o(t, x) } });
     const DLG = "[...document.querySelectorAll('dialog[open], .wm-modal, [role=dialog]')].pop()";
     const buttons = () => W.evaluate(`(() => { const d = ${DLG}; return d ? [...d.querySelectorAll('button')].map(x => x.innerText.trim()) : [] })()`);
