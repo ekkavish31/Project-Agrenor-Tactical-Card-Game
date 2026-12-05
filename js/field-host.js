@@ -17,8 +17,10 @@ const FQ = new URLSearchParams(location.search);
 /* v97.01: the grid is 1.5× bigger on screen (cell 42×21 half-diamond instead of 28×14, height step 13.5 px) so neighbouring units no longer overlap; sprites keep their size.
    ?k= overrides it (1 = the old size). Everything that reads cell size takes it from FIELD_K */
 const FK = window.FIELD_K || 1.5; window.FIELD_K = FK;
+/* v98.1434 · §61 S2: the ART scale — props, cover clumps and the height step are sized to the people (who never read FIELD_K), not to the cell: bigger cells leave them their size */
+const AK = window.FIELD_ART_K || 1.5; window.FIELD_ART_K = AK;
 const HWc = 28 * FK, HHc = 14 * FK, OXc = 2240 * FK, OYc = 1232 * FK;
-if (window.TerrainHeight) TerrainHeight.LEVEL_PX = 9 * FK;
+if (window.TerrainHeight) TerrainHeight.LEVEL_PX = 9 * AK;
 const WORLD_W = 4480 * FK, WORLD_H = 2520 * FK;
 const cv = document.getElementById('world'), g = cv.getContext('2d');
 let W = innerWidth, H = innerHeight, scale = 1, zoom = 1, pan = { x: 0, y: 0 };
@@ -295,7 +297,7 @@ function marketStallView(kind, seed, rotation = effRot()) {
 // Warm both views together; late rear downloads keep the existing front as a fallback.
 for (const color of ['red', 'blue']) for (const side of ['', '-ne']) propImg('village-town/decor/market-stall-' + color + side);
 /* drawn size of a prop (for depth and occlusion boxes) */
-function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * FK, h: b.h * FK } }
+function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * AK, h: b.h * AK } }
 const CODE_BOX = { pumpkinPlant: { w: 58, h: 46 }, hay: { w: 58, h: 44 }, fence: { w: 60, h: 46 }, scarecrow: { w: 46, h: 96 } };   /* v98.332 · code-drawn garden props */
 function propBox0(kind, s, big) { const sp = propSpec(kind, s), im = sp && propImg(sp[0]); if (CODE_BOX[kind]) return CODE_BOX[kind]; if (!im) return big ? { w: 104, h: 190 } : { w: 52, h: 95 }; const ar = im.naturalWidth / im.naturalHeight; return sp[2] === 'h' ? { w: sp[1] * ar, h: sp[1] } : { w: sp[1], h: sp[1] / ar } }
 /* props are drawn every frame so they can sway; painter's order by view depth together with the units */
@@ -358,7 +360,7 @@ const COVER_ART = { forest: [['tactics/decor/fern', 62], ['tactics/ground/tallgr
 function cover(ctx, c, now) {
   const p = project(c.u + .5, c.v + .5), set = COVER_ART[FIELD.biome] || COVER_ART.grass, sp = set[Math.floor(c.seed * 997) % set.length], im = propImg(sp[0]);
   if (im) {
-    const w = sp[1] * FK * (.9 + (c.seed * 13 % 1) * .25), h = w * im.naturalHeight / im.naturalWidth, sway = Math.sin(now * .002 + c.seed * 9) * .05;
+    const w = sp[1] * AK * (.9 + (c.seed * 13 % 1) * .25), h = w * im.naturalHeight / im.naturalWidth, sway = Math.sin(now * .002 + c.seed * 9) * .05;
     ctx.save(); ctx.translate(p.x + (c.seed * 7 % 1 - .5) * 8, p.y + 5); ctx.transform(1, 0, sway, 1, 0, 0); if (c.seed * 31 % 1 < .5) ctx.scale(-1, 1);
     ctx.drawImage(im, -w / 2, -h * (im.base || .97), w, h); ctx.restore(); return;
   }

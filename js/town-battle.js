@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1430';   // v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1435';   // v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -329,9 +329,14 @@
     let ex = x1 - x0, ey = y1 - y0;
     try { const o = project(0, 0), a = project(1, 0), b = project(0, 1), A = { x: a.x - o.x, y: a.y - o.y }, B = { x: b.x - o.x, y: b.y - o.y }, us = st.units.filter(u => u.hp > 0 || u.side === 'hero');
       if (us.length) for (const [p, q] of [[A, B], [B, { x: -A.x, y: -A.y }], [{ x: -A.x, y: -A.y }, { x: -B.x, y: -B.y }], [{ x: -B.x, y: -B.y }, A]]) { const X = us.map(u => u.vu * p.x + u.vv * q.x), Y = us.map(u => u.vu * p.y + u.vv * q.y); ex = Math.max(ex, Math.max(...X) - Math.min(...X)); ey = Math.max(ey, Math.max(...Y) - Math.min(...Y)) } } catch (e) { }
-    const dx = ex + UNIT * 3, dy = ey + UNIT * 3;
+    /* v98.1434 · §61 S1: cells are bigger than the art (FIELD_K ÷ FIELD_ART_K, battle-field.html 2.4 ÷ 1.5) — fit the zoom as if the cells were art-sized, so people keep their size on screen,
+       and centre on the one whose turn it is (the frame around everyone shrinks toward them by the same ratio; ratio 1 = the old framing) */
+    const CR = Math.max(1, (window.FIELD_K || 1) / (window.FIELD_ART_K || window.FIELD_K || 1));
+    const dx = ex / CR + UNIT * 3, dy = ey / CR + UNIT * 3;
     const narrow = W < 820, z = Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale))));
-    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - UNIT * .5, z };
+    let mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    if (CR > 1) { const a = (st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st)); if (a) { const q = project(a.vu, a.vv); mx = q.x + (mx - q.x) / CR; my = q.y + (my - q.y) / CR } }
+    return { x: mx, y: my - UNIT * .5, z };
   }
   function focusCamera(instant) {
     const now = performance.now(), dt = Math.min(.1, (now - lastPre) / 1000 || .016); lastPre = now;
@@ -1759,8 +1764,9 @@
   /* ---------- drawing ---------- */
   /* v94: a cell outline sits on its own raised top (battle-field heights); the village has none */
   /* v98.312 · grid on/off (key G, remembered) + which cells are hidden behind taller ground in front of them */
-  let GRID = (() => { try { return localStorage.getItem('project-a-field-grid') !== '0' } catch (e) { return true } })();
-  function gridSet(on) { GRID = on; try { localStorage.setItem('project-a-field-grid', on ? '1' : '0') } catch (_) { } const b = document.getElementById('gridBtn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'ซ่อนลายกริด (G)' : 'แสดงลายกริด (G)' } }
+  /* v98.1433 · §61 G1: grid lines OFF by default (reference look: only usable cells are coloured) — G / the กริด button still turns them on · new key so the old saved '1' (written on every start) does not keep them on */
+  let GRID = (() => { try { return localStorage.getItem('project-a-field-grid2') === '1' } catch (e) { return false } })();
+  function gridSet(on) { GRID = on; try { localStorage.setItem('project-a-field-grid2', on ? '1' : '0') } catch (_) { } const b = document.getElementById('gridBtn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'ซ่อนลายกริด (G)' : 'แสดงลายกริด (G)' } }
   // Grid toggle is a normal action-row button, never a fixed overlay over cards.
   addEventListener('keydown', e => { if (e.key.toLowerCase() !== 'g' || e.repeat || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select')) return; gridSet(!GRID) });
   function gridHidden(cells) {
@@ -2264,7 +2270,7 @@
     if (inspectMap && !busy && !EDIT) { const foeI = inspectU.side === 'monster'; for (const e of inspectMap.values()) { if (e.cost === 0) continue; OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = foeI ? 'rgba(236,96,72,.30)' : 'rgba(150,200,255,.28)'; g.fill(); g.strokeStyle = foeI ? 'rgba(255,170,150,.9)' : 'rgba(200,225,255,.9)'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]) }) } }   /* next-turn cells of the picked fighter */
     /* v98.1078 · walking range in two layers: green = reached now or with one more walking step · yellow = needs two steps */
     if (!busy && !EDIT) { const inG = k => (reachMap && reachMap.has(k)) || (farMap && farMap.has(k));
-      if (farMap2) for (const e of farMap2.values()) { if (e.cost === 0 || inG(e.u + ',' + e.v)) continue; OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(255,200,60,.34)'; g.fill(); g.strokeStyle = 'rgba(255,228,140,.85)'; g.lineWidth = 1.5; g.stroke() }) }
+      if (farMap2) for (const e of farMap2.values()) { if (e.cost === 0 || inG(e.u + ',' + e.v)) continue; OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(255,200,60,.10)'; g.fill(); g.strokeStyle = 'rgba(255,228,140,.6)'; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]) }) }   /* v98.1433 · §61 G1: the two-step (yellow) cells are a light dashed outline, so the field is not covered in colour */
       const seen = new Set(); for (const M of [reachMap, farMap]) if (M) for (const e of M.values()) { const k = e.u + ',' + e.v; if (e.cost === 0 || seen.has(k)) continue; seen.add(k); OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(70,200,110,.34)'; g.fill(); g.strokeStyle = 'rgba(165,240,175,.85)'; g.lineWidth = 1.5; g.stroke() }) } }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
@@ -2291,6 +2297,11 @@
     if (pend?.to && !busy) { poly(g, pend.to.u, pend.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pend.to.u, pend.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     const hc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null);
     if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if (Q?.sloped && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
+    /* v98.1433 · §61 G1: the walking path to the cell under the pointer, drawn as a line from the actor (green / yellow range only) */
+    if (!EDIT && !busy && !st.outcome && st.turn === 'hero' && FB.pathTo) { const pc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null) || (padOn && padCur), pk = pc && pc.u + ',' + pc.v, M = pk && [reachMap, farMap, farMap2].find(m => m && m.get(pk) && m.get(pk).cost > 0);
+      if (M) { const pts = FB.pathTo(M, pc).map(c => project(c.u + OFF, c.v + OFF)); if (pts.length > 1) { g.save(); g.lineJoin = g.lineCap = 'round';
+        for (const [w, c] of [[7, 'rgba(10,16,30,.55)'], [3.5, M === farMap2 ? '#ffe08a' : '#ffffff']]) { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.lineWidth = w; g.strokeStyle = c; g.stroke() }
+        const a = pts[pts.length - 2], b = pts[pts.length - 1], an = Math.atan2(b.y - a.y, b.x - a.x), L = 11; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - L * Math.cos(an - .5), b.y - L * Math.sin(an - .5)); g.lineTo(b.x - L * Math.cos(an + .5), b.y - L * Math.sin(an + .5)); g.closePath(); g.fillStyle = M === farMap2 ? '#ffe08a' : '#ffffff'; g.strokeStyle = 'rgba(10,16,30,.7)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore() } } }
     g.restore();
     }   /* end of the ground pass */
     if (mode === 'ground') return;
