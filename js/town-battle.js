@@ -25,6 +25,7 @@
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
   const MAPK = window.MapScale ? MapScale.get('battle', Q.get('biome') || 'grass') : 1;
   let FP = 1, OFF = .5;   /* v98.368 · footprint of one unit in lattice cells (2 in village fights, 1 on battle-field.html) and where its centre sits from its anchor cell */
+  const OF = x => (x?.fp || FP) / 2, BIG_SCALE = 1.5;   /* v98.1438 · §61 S4/B5: a unit's own footprint (a 2×2 boss on a 1×1 field) sets where its centre sits */
   const setFP = () => { FP = (Q.has('fp') ? +Q.get('fp') : window.FieldOcc ? 1 : 2) > 1 ? 2 : 1; OFF = FP / 2 };
   const CW = 56, SIZE = +Q.get('size') || 1.5, UNIT = CW * SIZE;           // old camera.w ≙ one lattice cell, scaled once for the village
   const MON = {
@@ -233,7 +234,9 @@
     /* v97 CT: speed by unit (hero 8 · companions by key · monsters 5 + move) and a random head start for everyone but the hero */
     const SPD = { bram: 6, luna: 7, kier: 8, mil: 9 };
     for (const u of st.units) { if (u.id === 'hero') continue; u.speed = u.side === 'monster' ? Math.max(5, Math.min(10, Math.round(5 + (u.move || 3)))) : SPD[u.key] || 8; u.ct = SCENE ? (u.side === 'monster' ? (u.ct ?? u.speed * 3) : 40) : u.side === 'monster' ? Math.floor(Math.random() * u.speed * 5) : 55 + Math.floor(Math.random() * 40) }
-    for (const u of st.units) { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.dir = 'SE'; u.pose = 'idle'; if (u.side === 'monster') u.dir = dirTo(u, FB.hero(st)); else u.dir = dirTo(u, FB.monster(st)); u.face = u.dir; { const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st), du = o.u - u.u, dv = o.v - u.v; u.frontDir = du >= dv ? 'SE' : 'SW'; u.dir = u.face = u.frontDir; u.idle0 = { u: u.u, v: u.v, face: u.face } } }   /* v98.1057 · the opening pose looks left/right only as SW / SE (never the back-facing NW / NE) */
+    /* v98.1438 · §61 S4/B5: a monster whose picture is ≥ 1.5× (dragon 2.3 · hunger 1.7) takes a 2×2 block on the 1×1 battle field; if its start block is not free it moves to the nearest anchor that is */
+    if (FP < 2) for (const u of st.units) if (u.side === 'monster' && (MON[u.kind]?.scale || 1) >= BIG_SCALE) { u.fp = 2; if (!FB.free(st, u.u, u.v, u)) { let best = null; for (let r = 1; r <= 4 && !best; r++) for (let du = -r; du <= r && !best; du++) for (let dv = -r; dv <= r; dv++) if (Math.max(Math.abs(du), Math.abs(dv)) === r && FB.free(st, u.u + du, u.v + dv, u)) { best = { u: u.u + du, v: u.v + dv }; break } if (best) { u.u = best.u; u.v = best.v } else u.fp = 1 } }
+    for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.dir = 'SE'; u.pose = 'idle'; if (u.side === 'monster') u.dir = dirTo(u, FB.hero(st)); else u.dir = dirTo(u, FB.monster(st)); u.face = u.dir; { const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st), du = o.u - u.u, dv = o.v - u.v; u.frontDir = du >= dv ? 'SE' : 'SW'; u.dir = u.face = u.frontDir; u.idle0 = { u: u.u, v: u.v, face: u.face } } }   /* v98.1057 · the opening pose looks left/right only as SW / SE (never the back-facing NW / NE) */
     /* v97.08 · same-named enemies get a number (โจรป่า 1, โจรป่า 2 …) so the queue, the list and the log tell them apart */
     { const n = {}, k = {}; for (const u of FB.monsters(st)) n[u.name] = (n[u.name] || 0) + 1; for (const u of FB.monsters(st)) if (n[u.name] > 1) { k[u.name] = (k[u.name] || 0) + 1; u.label = u.name + ' ' + k[u.name] } for (const u of FB.monsters(st)) if (u.label) { u.name = u.label; delete u.label } }
     if (Q.get('imm') === '1') for (const u of st.units) if (u.side === 'hero' && (u.id === 'hero' || u.key === 'sib')) u.immortal = true;   /* v98.331 · prologue tutorials: HP can drop, never below 1 */
@@ -251,10 +254,10 @@
   function mkSpawn(kind, pos, extra = {}) {
     const T = MON[kind]; if (!T) return null; const hp = Math.round(T.hp * HPX * (extra.hpMul || 1)), n = ++waveN, hero = FB.hero(st);
     const u = { id: 'wave' + n, side: 'monster', ai: true, ...pos, kind, name: T.name + ' ' + (n + 2), hp, maxHp: hp, atk: Math.round(T.atk * ATKX), def: 1, move: T.move, range: T.range || 1, boss: false, iq: T.iq || 0, shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evo: null, evoGroup: null, variant: null, ...extra };
-    if (st.fp > 1) u.fp = st.fp; u.speed = Math.max(5, Math.min(10, Math.round(5 + (u.move || 3)))); u.ct = u.speed * 2; u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.pose = 'idle'; u.dir = (hero.u - u.u >= hero.v - u.v) ? 'SE' : 'SW'; u.face = u.dir; return u;   /* v98.1057 · SW / SE only at the start */
+    if (st.fp > 1) u.fp = st.fp; u.speed = Math.max(5, Math.min(10, Math.round(5 + (u.move || 3)))); u.ct = u.speed * 2; u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.pose = 'idle'; u.dir = (hero.u - u.u >= hero.v - u.v) ? 'SE' : 'SW'; u.face = u.dir; return u;   /* v98.1057 · SW / SE only at the start */
   }
   function attachScene() {
-    if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), mk: mkSpawn });
+    if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && FB.overlap(s, x, u, v)), mk: mkSpawn });
     scenePanelBtn(); if (Q.get('resume') !== '1') scenePanel();
   }
   /* v98.492 · the rules of a set-piece are shown BEFORE the fight (a panel to read, not floating text) and can be re-opened with the 📜 button */
@@ -306,7 +309,7 @@
       for (const k of Object.keys(sn)) if (!['units', 'active', 'deck', 'arena', 'drawn', 'cur'].includes(k)) st[k] = sn[k];
       if (sn.deck) Object.assign(st.deck, sn.deck);
       st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = [];
-      for (const u of st.units) { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.walking = false; u._act = null; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' }
+      for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.walking = false; u._act = null; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' }
       for (const g of ['movement', 'combat']) for (const c of st.deck[g]?.hand || []) seenUids.add(c.uid);
       if (rec.coach) coachState.i = rec.coach; return true;
     } catch (e) { return false }
@@ -932,7 +935,7 @@
   if (Q.get('sandbox') === '1') window.__SANDBOX = (() => { let n = 0, mark0 = null, armed = null;
     const alive = u => u.hp > 0, cellsFree = () => { const b = st.bounds, out = []; for (let u = b.u0; u <= b.u1; u++) for (let v = b.v0; v <= b.v1; v++) if (FB.free(st, u, v)) out.push({ u, v }); return out };
     const place = (u, v) => { if (u != null && v != null && FB.free(st, u, v)) return { u, v }; const f = cellsFree(); if (!f.length) return null; if (u != null) { f.sort((a, b) => Math.hypot(a.u - u, a.v - v) - Math.hypot(b.u - u, b.v - v)); return f[0] } return f[Math.floor(Math.random() * f.length)] };
-    const finish = u => { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.pose = 'idle'; const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st); u.dir = u.face = o ? dirTo(u, o) : 'SE'; u.frontDir = u.dir; u.guard = 0; if (st.fp) u.fp = st.fp; u.ct = Math.floor(Math.random() * u.speed * 5); st.units.push(u); return u };
+    const finish = u => { u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.pose = 'idle'; const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st); u.dir = u.face = o ? dirTo(u, o) : 'SE'; u.frontDir = u.dir; u.guard = 0; if (st.fp) u.fp = st.fp; u.ct = Math.floor(Math.random() * u.speed * 5); st.units.push(u); return u };
     /* key-ok: Esc only disarms the sandbox spawn tool (armed is set by the editor, never in play) */
     addEventListener('keydown', e => { if (e.key === 'Escape' && armed) { armed = null; cv.style.cursor = ''; try { parent.postMessage({ type: 'sandbox-disarm' }, '*') } catch (x) { } } });
     return {
@@ -965,7 +968,7 @@
       units: () => st.units.filter(alive).map(u => ({ id: u.id, side: u.side, name: u.name, hp: u.hp, maxHp: u.maxHp, u: u.u, v: u.v })),
       rewind() { const sn = mark0; if (!sn) return false; const cur = new Map(st.units.map(u => [u.id, u])), out = sn.units.map(su => { const c = cur.get(su.id); if (c) { for (const k of Object.keys(c)) if (!(k in su) && k[0] !== '_') delete c[k]; Object.assign(c, JSON.parse(JSON.stringify(su))); return c } return JSON.parse(JSON.stringify(su)) }); st.units.length = 0; st.units.push(...out);
         for (const k of Object.keys(sn)) if (!['units', 'active', 'deck', 'arena', 'drawn', 'cur'].includes(k)) st[k] = JSON.parse(JSON.stringify(sn[k])); if (sn.deck) Object.assign(st.deck, JSON.parse(JSON.stringify(sn.deck))); st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = [];
-        for (const u of st.units) { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.walking = false; u._act = null; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' } st.outcome = null; busy = false; refresh(); return true }
+        for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.walking = false; u._act = null; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' } st.outcome = null; busy = false; refresh(); return true }
     } })();  let mysteryBusy = false;
   async function mysteryCheck() {
     if (mysteryBusy || !st) return; const u = st.units.find(x => x.mystery && !x._rev && x.hp <= 1 && x.hp < x.maxHp); if (!u) return;
@@ -1116,7 +1119,7 @@
   function noteEn(notes) { return notes.map(n => n === 'คริติคอล' ? '' : n.startsWith('กำบัง') ? 'COVER −30%' : n.startsWith('ป้องกัน') ? 'GUARD ' + n.replace(/[^0-9−-]/g, '') : n).filter(Boolean).join(' · ') }
   /* dive: an arc through the air to the cell next to the target */
   function leapAnim(u, to) {
-    return new Promise(res => { const f = { u: u.vu, v: u.vv }, t1 = { u: to.u + OFF, v: to.v + OFF }, t0 = performance.now(), dur = 380; u.dir = dirTo({ u: f.u, v: f.v }, { u: t1.u, v: t1.v });
+    return new Promise(res => { const f = { u: u.vu, v: u.vv }, t1 = { u: to.u + OF(u), v: to.v + OF(u) }, t0 = performance.now(), dur = 380; u.dir = dirTo({ u: f.u, v: f.v }, { u: t1.u, v: t1.v });
       const tick = () => { const e = Math.min(1, (performance.now() - t0) / dur); u.vu = f.u + (t1.u - f.u) * e; u.vv = f.v + (t1.v - f.v) * e; u.lift = Math.sin(e * Math.PI) * 46; if (e < 1) requestAnimationFrame(tick); else { u.lift = 0; res() } }; tick() });
   }
   const dirSign = (a, b) => (project(b.vu, b.vv).x >= project(a.vu, a.vv).x ? 1 : -1);
@@ -1315,12 +1318,12 @@
           await wait(380); a.pose = 'idle' }, { z: 1.5 }) }
       else if (s.type === 'talk') await runTalk(s.lines, s.unit)
       else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
-      else if (s.type === 'spawn') { const nu = s.unit; nu.shown = nu.hp; nu.vu = nu.u + OFF; nu.vv = nu.v + OFF; glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
+      else if (s.type === 'spawn') { const nu = s.unit; nu.shown = nu.hp; nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
       else if (s.type === 'heal') { s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); s.unit.pose = 'idle' }
       else if (s.type === 'hold') { s.unit.pose = 'guard'; setTimeout(() => { if (s.unit.pose === 'guard') s.unit.pose = 'idle' }, 700) }
     }
-    for (const u of st.units) { u.vu = u.u + OFF; u.vv = u.v + OFF; if (u.face && u.hp > 0) u.dir = u.face }   /* v97.14: a unit that turned at the end (clever monsters) shows it */
+    for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); if (u.face && u.hp > 0) u.dir = u.face }   /* v97.14: a unit that turned at the end (clever monsters) shows it */
   }
   async function endHeroTurn(forced) {
     if (busy || st.turn !== 'hero' || st.outcome || facing) return;
@@ -1467,7 +1470,7 @@
   }
   /* v98.368 · pointer → unit anchor: the nearest lattice corner (fp 2) or the cell under the pointer (fp 1); a unit's block is the cells u..u+FP-1 */
   const anchorAt = g => FP > 1 ? { u: Math.round(g.u) - FP / 2, v: Math.round(g.v) - FP / 2 } : { u: Math.floor(g.u), v: Math.floor(g.v) };
-  const inBlock = (u, g) => g.u >= u.u && g.u < u.u + FP && g.v >= u.v && g.v < u.v + FP;
+  const inBlock = (u, g) => { const f = u.fp || FP; return g.u >= u.u && g.u < u.u + f && g.v >= u.v && g.v < u.v + f };
   function allyClick(wp) {
     const g = inv(wp.x, wp.y), to = anchorAt(g);
     const m = FB.monsters(st).find(u => u.hp > 0 && (inBlock(u, g) || (() => { const p = project(u.vu, u.vv); return Math.abs(wp.x - p.x) < 30 && wp.y < p.y + 6 && wp.y > p.y - UNIT * 1.5 })()));
@@ -1599,7 +1602,7 @@
   function undoWalk() {
     if (busy || !st || (st.turn !== 'hero' && st.turn !== 'ally') || st.outcome) return;
     if (st.acted || (st.attacks || 0) > 0 || !walks.length) { flash(st.acted || (st.attacks || 0) > 0 ? 'โจมตีแล้ว ย้อนการเดินไม่ได้' : 'ยังไม่ได้เดิน'); return }
-    const w = walks.pop(), h = FB.actor(st); h.u = w.from.u; h.v = w.from.v; h.vu = h.u + OFF; h.vv = h.v + OFF; h.face = w.face; h.dir = w.dir; st.mp += w.cost;
+    const w = walks.pop(), h = FB.actor(st); h.u = w.from.u; h.v = w.from.v; h.vu = h.u + OF(h); h.vv = h.v + OF(h); h.face = w.face; h.dir = w.dir; st.mp += w.cost;
     pend = null; sfx('cast', .2); floatText(h, 'UNDO', '#bfe8ff', true); refresh();
   }
   /* ---------- v97.08 · FFT end of turn: pick where the hero faces (hits from behind ×1.2, from the side ×1.1) ---------- */
@@ -1787,7 +1790,7 @@
     return out;
   }
   function poly(g, u, v) { if (FP > 1) { u += (FP - 1) / 2; v += (FP - 1) / 2 } return polyC(g, u, v) }   /* overlays on anchors: a one-cell diamond centred on the unit's centre */
-  function polyF(g, u, v) { if (FP < 2) return polyC(g, u, v); const P = (x, y) => project(x, y), a = P(u, v), b = P(u + FP, v), c = P(u + FP, v + FP), d = P(u, v + FP); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.closePath() }   /* the unit's whole footprint */
+  function polyF(g, u, v, k = FP) { if (k < 2) return polyC(g, u, v); const P = (x, y) => project(x, y), a = P(u, v), b = P(u + k, v), c = P(u + k, v + k), d = P(u, v + k); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.closePath() }   /* the unit's whole footprint */
   function polyC(g, u, v) { if (window.FieldCellPoly) return FieldCellPoly(g, u, v); const L = window.FieldHeight ? FieldHeight.lift(u, v) : 0, F = window.projectFlat || project, P = (x, y) => { const q = F(x, y); return { x: q.x, y: q.y - L } }, a = P(u, v), b = P(u + 1, v), c = P(u + 1, v + 1), d = P(u, v + 1); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.closePath() }
   let last = 0;
   function step(t) {
@@ -1796,7 +1799,7 @@
     for (let k = anims.length - 1; k >= 0; k--) {
       const a = anims[k], u = a.unit, tgt = a.pts[a.i];
       if (!tgt) { anims.splice(k, 1); a.res(); continue }
-      const tu = tgt.u + OFF, tv = tgt.v + OFF, du = tu - u.vu, dv = tv - u.vv, len = Math.hypot(du, dv), sp = dt * a.speed;
+      const tu = tgt.u + OF(u), tv = tgt.v + OF(u), du = tu - u.vu, dv = tv - u.vv, len = Math.hypot(du, dv), sp = dt * a.speed;
       if (!a.slide) { u.walking = true; if (len > .01) u.dir = Math.abs(du) >= Math.abs(dv) ? (du > 0 ? 'SE' : 'NW') : (dv > 0 ? 'SW' : 'NE') }
       if (len <= sp) { u.vu = tu; u.vv = tv; a.i++; if (!a.slide) sfx('step', .3) } else { u.vu += du / len * sp; u.vv += dv / len * sp }
     }
@@ -2238,7 +2241,7 @@
   let HID_ALL = null; const behind = (u, v) => !!HID_ALL && HID_ALL.has(u + ',' + v);
   function cellFrame(g, name, u, v, k = FP) { let r = false; const f = () => { r = cellFrame0(g, name, u, v, k) }; window.FieldOcc ? FieldOcc.draw(g, u, v, f) : f(); return r }
   function cellFrame0(g, name, u, v, k = 1) { if (CODE_ART) { const p = project(u + .5 * k, v + .5 * k), w = cellW(u, v) * 1.06 * k; return GroundArtCode.frame(g, name, p.x, p.y, w, w * .56, performance.now()) } const G = window.GroundArt; if (!G) return false; const p = project(u + .5 * k, v + .5 * k), w = cellW(u, v) * 1.06 * k; return G.frame(g, name, p.x, p.y, w, w * .56) }
-  function footRing(g, unit, foe, t) { if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * FP, t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * FP, t) }
+  function footRing(g, unit, foe, t) { if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t) }
   /* v98.360 · draw(g, t, mode): the village page calls it twice per frame — 'ground' BEFORE its buildings/props are drawn (the grid, its colours and the markers lie on the ground, so every object stands over them
      and the grid shows through only where the picture is transparent) and 'rest' after (units, effects, HUD overlays). battle-field.html calls it once with no mode (it clips the ground overlays itself, FieldOcc). */
   /* v98.1209 · ELEMENT TINT — a unit hit by fire / water-ice / lightning is dyed for a moment: fire red, water icy blue, lightning white. The unit is drawn again on a side canvas, turned into a flat silhouette of the tint colour, and laid over the unit
@@ -2292,8 +2295,8 @@
     if (dmgShow && !busy && dmgShow.target.hp > 0) { const q = project(dmgShow.target.vu, dmgShow.target.vv), txt = '−' + dmgShow.total + (dmgShow.kill ? ' ☠' : ''); g.save(); g.font = '900 24px AgThai,system-ui,"Noto Sans Thai",sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#1a0d08e6'; g.fillStyle = dmgShow.kill ? '#ffe14d' : '#ffd0a0'; const y = q.y - UNIT * 1.75 - 4 * Math.sin(now() * .006); g.strokeText(txt, q.x, y); g.fillText(txt, q.x, y); g.restore() }
     if (rangeShow && !busy) for (const [key, k] of cells) { if (k === 'blocked') continue; const [u, v] = key.split(',').map(Number), d = Math.abs(u - h.u) + Math.abs(v - h.v); if (d < 1 || d > rangeShow) continue; OV(u, v, () => { poly(g, u, v); g.fillStyle = 'rgba(255,80,60,.26)'; g.fill(); g.strokeStyle = 'rgba(255,150,130,.7)'; g.lineWidth = 1.2; g.stroke() }) }
     /* enemies some playable card can reach: red; the chosen target: gold */
-    if (!busy && !EDIT && st.turn === 'hero' && !st.outcome) { const reachR = Math.max(0, ...st.deck.combat.hand.map((c, i) => !FB.combatBlock(st, i) && !FB.cardRule(c.id)?.self ? FB.cardRule(c.id).range + (FB.cardRule(c.id).range > 1 ? h.rangePlus || 0 : 0) : 0)); for (const mm of FB.monsters(st)) if (mm.hp > 0 && reachR && FB.dist(h, mm) <= reachR) { poly(g, mm.u, mm.v); g.strokeStyle = '#ff5a4a'; g.lineWidth = 3; g.stroke() } }
-    if (tg) { if (!(cellFrame(g, 'red', tg.u, tg.v) && footRing(g, tg, true, t))) { polyF(g, tg.u, tg.v); g.strokeStyle = '#ffd25a'; g.lineWidth = 3.5; g.setLineDash([6, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
+    if (!busy && !EDIT && st.turn === 'hero' && !st.outcome) { const reachR = Math.max(0, ...st.deck.combat.hand.map((c, i) => !FB.combatBlock(st, i) && !FB.cardRule(c.id)?.self ? FB.cardRule(c.id).range + (FB.cardRule(c.id).range > 1 ? h.rangePlus || 0 : 0) : 0)); for (const mm of FB.monsters(st)) if (mm.hp > 0 && reachR && FB.dist(h, mm) <= reachR) { polyF(g, mm.u, mm.v, mm.fp || FP); g.strokeStyle = '#ff5a4a'; g.lineWidth = 3; g.stroke() } }
+    if (tg) { if (!(cellFrame(g, 'red', tg.u, tg.v, tg.fp || FP) && footRing(g, tg, true, t))) { polyF(g, tg.u, tg.v, tg.fp || FP); g.strokeStyle = '#ffd25a'; g.lineWidth = 3.5; g.setLineDash([6, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     for (const a of FB.allies(st)) if (a.hp > 0) { polyF(g, a.u, a.v); g.strokeStyle = 'rgba(127,200,160,.7)'; g.lineWidth = 1.5; g.stroke() }
     if (!(st.turn === 'hero' && !st.outcome && footRing(g, h, false, t))) { polyF(g, h.u, h.v); g.strokeStyle = '#6fd18a'; g.lineWidth = 2; g.stroke() }
     if (padOn && padCur && !busy && st.turn === 'hero' && !st.outcome) { const pu = .55 + .45 * Math.sin(t * .008); poly(g, padCur.u, padCur.v); g.fillStyle = `rgba(255,255,255,${.12 + .1 * pu})`; g.fill(); g.strokeStyle = `rgba(255,255,255,${.7 + .3 * pu})`; g.lineWidth = 3; g.stroke() }   /* v98.21 · stick / pad cursor */
@@ -2520,7 +2523,7 @@
     const m = Math.max(Math.abs(du), Math.abs(dv)), su = Math.abs(du) > m * .45 ? Math.sign(du) : 0, sv = Math.abs(dv) > m * .45 ? Math.sign(dv) : 0;
     const nu = padCur.u + su, nv = padCur.v + sv; if (cells.has(nu + ',' + nv)) padCur = { u: nu, v: nv }; padOn = true;
   }
-  const padEnemyAt = c => c && FB.monsters(st).find(u => u.hp > 0 && Math.floor(u.u) === c.u && Math.floor(u.v) === c.v);
+  const padEnemyAt = c => c && FB.monsters(st).find(u => u.hp > 0 && inBlock(u, { u: c.u + .5, v: c.v + .5 }));
   function padConfirm() { if (!padReady()) return; if (!padCur) padCur = padHeroCell(); padOn = true; const p = project(padCur.u + OFF, padCur.v + OFF); click({ x: p.x, y: p.y - 4 }) }
   function padTarget(d) {
     if (!padReady()) return; const ms = FB.monsters(st).filter(m => m.hp > 0); if (!ms.length) return;
