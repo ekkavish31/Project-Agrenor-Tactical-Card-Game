@@ -71,6 +71,10 @@ const GOODS={
  scorpionTail:{name:'หางแมงป่อง',element:'earth',rarity:'common',use:'ขาย',price:14,text:'ปลายหางที่ยังมีพิษ ต้องจับด้วยถุงมือ'},
  wispAsh:{name:'ขี้เถ้าพราย',element:'fire',rarity:'common',use:'ขาย',price:10,text:'ผงเถ้าอุ่น ๆ ที่เหลือจากดวงไฟในบึง'},
  owlFeather:{name:'ขนนกเค้า',element:'ice',rarity:'common',use:'ขาย',price:12,text:'ขนที่นุ่มจนเงียบ ช่างทำหมอนชอบ'},
+ /* v98.1436 · MA5 (ผู้สร้างเลือก "ของใหม่ 3 ชิ้น" 5 ธ.ค. 2026): ของดรอปเฉพาะของศัตรูหิมะ · ภาพ assets/cards/item/<key>.webp ยังไม่มี (docs/ART-NEEDED-TH.md) */
+ frostFang:{name:'เขี้ยวน้ำแข็ง',element:'ice',rarity:'common',use:'ขาย',price:18,text:'เขี้ยวจ่าฝูงที่มีน้ำแข็งเกาะไม่ยอมละลาย'},
+ koboldLamp:{name:'ตะเกียงโคโบลด์แตก',element:'ice',rarity:'common',use:'ขาย',price:14,text:'ตะเกียงใบเล็กที่โคโบลด์หิมะถือส่องทาง'},
+ yetiHorn:{name:'เขาเยติ',element:'ice',rarity:'good',use:'ขาย',price:40,text:'เขาโค้งหนักจากเยติ ช่างทำเครื่องมือชอบ'},
  relic:{name:'ตราประทับหัวหน้า',element:'chaos',rarity:'rare',use:'เควส',price:60,text:'หลักฐานการปราบหัวหน้าพื้นที่'}};
 /* v98.478 · ชิ้นส่วนหายากของมอนแต่ละชนิด (Canon D): ชื่อม่วง + สัญลักษณ์ ❖ แทนคำว่า "(มายา)" · ขายได้ ส่งเควสได้ และ Mip กินแล้วหาย (maya:true) */
 const MAYA_OF={hunger:'mayaHunger',murk:'mayaMurk',wolf:'mayaWolf',shadowWolf:'mayaShadowWolf',frostWolf:'mayaFrostWolf',yeti:'mayaYeti',bat:'mayaBat',gull:'mayaGull',bandit:'mayaBandit',slime:'mayaSlime',kobold:'mayaKobold',snowKobold:'mayaSnowKobold',golem:'mayaGolem',sporeCap:'mayaSporeCap',webSpinner:'mayaWebSpinner',forestBear:'mayaBear',charger:'mayaBoar',iceStag:'mayaIceStag',swampCroc:'mayaCroc',thornHog:'mayaQuill',gladeStag:'mayaGlade',bogMother:'mayaBog',leech:'mayaLeech',sandCrab:'mayaCrab',sandCentipede:'mayaCentipede',rockApe:'mayaRockApe',stoneScorpion:'mayaScorpion',wisp:'mayaWisp',snowOwl:'mayaOwl'};
