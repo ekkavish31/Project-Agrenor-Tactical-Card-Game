@@ -1,5 +1,5 @@
 /* v98.1424 · สารานุกรมแบบ VA (TODO §60 U4) — ภาพตัวอย่าง docs/mockups/ui-character-job-codex.html
-   CodexUI.open(tab?) · แท็บ ธาตุ → สัตว์ประหลาด → การ์ด → ไอเทม (ผู้คน/สถานที่/ฉายา/บทเรียน = 🚧 พักไว้ตามที่ผู้ใช้สั่ง)
+   CodexUI.open(tab?) · แท็บ ธาตุ → สัตว์ประหลาด → การ์ด → ไอเทม → ผู้คน → สถานที่ → ฉายา → บทเรียน (v98.1428 · ผู้ใช้สั่ง "ทั้งหมด" 5 ธ.ค.)
    ข้อมูลจริง: ElementWheel · window.MONSTER_DEX (สร้างจาก town-battle.js ด้วย tools/build-monster-dex.cjs) · TacticsDecks.COMBAT/MOVE · CardLore · ADVENTURE_DATA
    "เจอแล้ว" เก็บใน s.village.codex = {mon:{id:1}, card:{id:1}, item:{id:1}} (อ่านแบบ lazy ไม่ต้องขยับ schema) ·
    สัตว์ประหลาด = บันทึกตอนเข้าสู้ (town-battle.js เรียก CodexUI.see('mon',[kinds]) ผ่าน parent) · การ์ด/ไอเทม = ดูจากสำรับ/กระเป๋าที่มี ณ ตอนเปิด แล้วจดไว้
@@ -8,17 +8,17 @@
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const G = () => { try { return typeof s !== 'undefined' ? s : root.WorldState?.game?.() } catch (e) { return root.WorldState?.game?.() } };
-  const TABS = [['el', 'ธาตุ'], ['mon', 'สัตว์ประหลาด'], ['card', 'การ์ด'], ['item', 'ไอเทม'], ['ppl', '🚧 ผู้คน'], ['plc', '🚧 สถานที่'], ['ttl', '🚧 ฉายา'], ['les', '🚧 บทเรียน']];
-  const HOLD = new Set(['ppl', 'plc', 'ttl', 'les']);
+  const TABS = [['el', 'ธาตุ'], ['mon', 'สัตว์ประหลาด'], ['card', 'การ์ด'], ['item', 'ไอเทม'], ['ppl', 'ผู้คน'], ['plc', 'สถานที่'], ['ttl', 'ฉายา'], ['les', 'บทเรียน']];
+  const HOLD = new Set();   /* v98.1428 · ผู้คน/สถานที่/ฉายา/บทเรียน เปิดแล้ว — อ่านจากข้อมูลที่มีในเกมเท่านั้น (ไม่แต่งเนื้อหาใหม่ · ไม่เปิดเรื่องหลัง `story` ของคน) */
   let st = { tab: 'el', pick: null };
 
   /* ---------- discovered state ---------- */
-  function book() { const g = G(); if (!g?.village) return null; const c = g.village.codex ||= {}; c.mon ||= {}; c.card ||= {}; c.item ||= {}; return c }
+  function book() { const g = G(); if (!g?.village) return null; const c = g.village.codex ||= {}; c.mon ||= {}; c.card ||= {}; c.item ||= {}; c.plc ||= {}; return c }
   function see(kind, ids) {
     let changed = false;
     try {
       const b = book(); if (!b || !b[kind]) return false;
-      for (const id of [].concat(ids || [])) if (id && !b[kind][id]) { b[kind][id] = 1; changed = true }
+      for (const x of [].concat(ids || [])) { const id = Array.isArray(x) ? x[0] : x, val = Array.isArray(x) ? { name: x[1], day: G()?.day || 1 } : 1; if (id && !b[kind][id]) { b[kind][id] = val; changed = true } }
       if (changed) { try { (root.save || root.parent?.save)?.() } catch (e) { } }
     } catch (e) { }
     return changed;
@@ -131,7 +131,34 @@
       (i, ok) => ok ? `${itemPic(i).replace('cx-pic', 'cx-pic cx-big')}<h3>${esc(i.name)}</h3><div><span class="cx-chip">${esc(i.kind)}</span>${i.element && !(i.element === 'fusion' && !fusionKnown()) ? `<span class="cx-chip">${orb(i.element)} ${esc(elName(i.element))}</span>` : ''}${i.use ? `<span class="cx-chip">ใช้: ${esc(i.use)}</span>` : ''}</div><p>${esc(i.text || '')}</p>${i.price ? `<p class="cx-muted">ราคาประมาณ ${i.price} เหรียญ</p>` : ''}` : '<h3>???</h3><p class="cx-muted">ยังไม่เคยมีไอเทมนี้ในกระเป๋า</p>',
       'ไอเทม');
   }
-  const BODY = { el: tabEl, mon: tabMon, card: tabCard, item: tabItem };
+  /* ---------- v98.1428 · ผู้คน · สถานที่ · ฉายา · บทเรียน ---------- */
+  const mind = () => { try { const M = root.Mind || (root.VillageMind?.create?.()); if (M?.load) return M.load() } catch (e) { } try { return JSON.parse(localStorage.getItem('agrenor-mind-v1') || 'null') } catch (e) { return null } };   /* the game page does not load js/village-mind.js — read its save key */
+  function people() { const L = root.VillageLife?.P || {}, M = mind()?.npc || {}; return Object.entries(L).filter(([id, p]) => p && p.name && !p.hidden).map(([id, p]) => ({ id, name: p.name, role: p.role || '', trait: p.trait || '', likes: p.likes || '', met: !!(M[id]?.met || M[id]?.talks), talks: M[id]?.talks || 0 })) }
+  const pplPic = p => `<img class="cx-pic" src="assets/portraits/${esc(p.id)}-neutral.webp" alt="" onerror="this.outerHTML='<span class=&quot;cx-pic q&quot;>☺</span>'">`;
+  function tabPpl() {
+    const list = people(); if (!list.length) return '<div class="cx-hold">ยังไม่มีข้อมูลผู้คนในหน้านี้</div>';
+    return tiles(list, p => p.met, st.pick,
+      (p, ok, on) => `<button class="cx-t ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-pick="${esc(p.id)}">${ok ? pplPic(p) : '<span class="cx-pic q">?</span>'}<b>${ok ? esc(p.name) : '???'}</b><small>${ok ? esc(p.role) : ''}</small></button>`,
+      (p, ok) => ok ? `${pplPic(p).replace('cx-pic', 'cx-pic cx-big')}<h3>${esc(p.name)}</h3><div><span class="cx-chip">${esc(p.role)}</span><span class="cx-chip">คุยแล้ว ${p.talks} ครั้ง</span></div>${p.trait ? `<p>${esc(p.trait)}</p>` : ''}${p.likes ? `<p class="cx-muted">ชอบ: ${esc(p.likes)}</p>` : ''}` : '<h3>???</h3><p class="cx-muted">ยังไม่เคยคุย — ทักทายคนในหมู่บ้านแล้วจะบันทึกให้เอง</p>',
+      'ผู้คนในหมู่บ้าน');
+  }
+  function tabPlc() {
+    const b = book(), list = [['fernvale', { name: 'หมู่บ้านเฟิร์นเวล', day: 1, home: 1 }], ...Object.entries(b?.plc || {}).filter(([id]) => id !== 'fernvale')];
+    return `<p class="cx-prog">สถานที่ที่ไปถึงแล้ว <b>${list.length}</b> · เดินทางบนแผนที่โลกแล้วเมืองที่ถึงจะบันทึกให้เอง</p><div class="cx-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${list.map(([id, v]) => `<div class="cx-t" style="min-height:0;cursor:default"><span class="cx-pic q" style="height:44px">${v.home ? '🏠' : '🏘'}</span><b>${esc(v.name || id)}</b><small>${v.home ? 'บ้านเกิด' : 'ไปถึงครั้งแรก วันที่ ' + esc(v.day || '?')}</small></div>`).join('')}</div>`;
+  }
+  function tabTtl() {
+    const T = root.Titles, g = G(); if (!T?.view || !g) return '<div class="cx-hold">ยังไม่มีข้อมูลฉายา</div>';
+    const v = T.view(g);
+    return `<p class="cx-prog">ฉายาที่ได้ <b>${v.earned}</b> / ${v.total}${v.secretLeft ? ` · ฉายาลับที่ยังไม่พบ ${v.secretLeft}` : ''} · สวมได้ ${v.slots} ช่อง (จัดที่ ตัวละคร › ตัวตน)</p><div class="cx-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${v.rows.map(r => r.got ? `<div class="cx-t" style="min-height:0;cursor:default;align-items:flex-start;text-align:left"><b>${esc(r.icon)} ${esc(r.name)}${r.on ? ' · สวมอยู่' : ''}</b><small>${esc(r.fx || '')}</small>${r.story ? `<small>${esc(r.story)}</small>` : ''}<small>ได้วันที่ ${esc(r.day || '?')}</small></div>` : `<div class="cx-t lock" style="min-height:0;cursor:default"><b>???</b><small>ฉายาระดับ ${esc(r.tier)}</small></div>`).join('')}</div>`;
+  }
+  function tabLes() {
+    let L = []; try { L = (root.Story || root.parent?.Story)?.lessons?.() || [] } catch (e) { }
+    L = L.filter(x => x.title);
+    if (!L.length) return '<div class="cx-hold">ยังไม่มีบทเรียน — บทเรียนจะขึ้นระหว่างบทนำ แล้วเก็บไว้ที่นี่ให้อ่านย้อนหลัง</div>';
+    const sel = L.find(x => x.id === st.pick) || L[0];
+    return `<p class="cx-prog">บทเรียนที่เปิดแล้ว <b>${L.length}</b></p><div class="cx-cg"><div class="cx-grid" style="grid-template-columns:1fr">${L.map(x => `<button class="cx-t ${x.id === sel.id ? 'on' : ''}" style="min-height:0;flex-direction:row;justify-content:flex-start" data-pick="${esc(x.id)}">📘 <b>${esc(x.title)}</b></button>`).join('')}</div><div class="cx-d"><h3>📘 ${esc(sel.title)}</h3>${(sel.lines || []).map(t => `<p>${esc(t)}</p>`).join('')}</div></div>`;
+  }
+  const BODY = { el: tabEl, mon: tabMon, card: tabCard, item: tabItem, ppl: tabPpl, plc: tabPlc, ttl: tabTtl, les: tabLes };
 
   function render() {
     const d = document.getElementById('codexUI'); if (!d) return;

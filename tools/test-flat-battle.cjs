@@ -287,4 +287,15 @@ test('v97.22 objectives: survive N turns · escape to an exit · defend a cell (
   const l = mo({ type: 'leader' }, { leader: true }); B.hurt(l, l.units.find(u => u.leader), 999); B.checkOutcome(l); assert.equal(l.outcome, 'win', 'the leader down: the rest flee');
   const r = mo(null); B.hurt(r, r.units.find(u => u.id === 'monster'), 999); B.checkOutcome(r); assert.equal(r.outcome, null, 'rout: one foe still stands');
 });
+test('v98.1428 · the odd goat (mystery) at 1 HP never acts again — CT and phase turns (goatStreet "invisible unit")', () => {
+  const mkG = ct => B.create({ bounds: { u0: 0, v0: 0, u1: 8, v1: 8 }, kindAt: () => 'normal', cards: true, rng: () => .42, ct,
+    hero: { u: 4, v: 4 }, allies: [], monsters: [{ u: 5, v: 4, hp: 1, maxHp: 20, atk: 8, mystery: true, immortal: true }, { u: 8, v: 8, hp: 30, maxHp: 30, atk: 8 }] });
+  const st = mkG(true), g = st.units.find(u => u.mystery), hp0 = B.hero(st).hp;
+  const steps = B.endTurnCT(st).steps; assert.ok(!steps.some(x => x.unit === g && x.type !== 'turn'), 'CT: no action by the beaten goat');
+  assert.ok(!steps.some(x => x.type === 'turn' && x.unit === g), 'CT: it does not even get a turn');
+  const s2 = mkG(false); B.endTurn(s2); const st2 = B.monsterTurn(s2), g2 = s2.units.find(u => u.mystery); assert.ok(!st2.some(x => x.unit === g2), 'phase: no action by the beaten goat');
+  /* a healthy odd goat still acts */
+  const s3 = B.create({ bounds: { u0: 0, v0: 0, u1: 8, v1: 8 }, kindAt: () => 'normal', cards: true, rng: () => .42, ct: true, hero: { u: 4, v: 4 }, allies: [], monsters: [{ u: 5, v: 4, hp: 20, maxHp: 20, atk: 8, mystery: true, immortal: true }] });
+  const g3 = s3.units.find(u => u.mystery); assert.ok(B.endTurnCT(s3).steps.some(x => x.unit === g3 && x.type === 'turn'), 'a goat with HP still takes its turn');
+});
 console.log('flat battle: ' + n + ' tests passed');
