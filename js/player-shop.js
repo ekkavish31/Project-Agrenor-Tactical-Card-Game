@@ -49,7 +49,7 @@
   /* ---------- shelf ---------- */
   function placeGear(g, id, mult = 1) {
     const sh = ensure(g.village), j = sh.slots.indexOf(null), k = (g.inventory || []).findIndex(x => x.id === id);
-    if (j < 0) return 'ชั้นวางเต็มแล้ว'; if (k < 0) return 'ไม่พบอุปกรณ์ชิ้นนี้'; if (g.equipped === id) return 'กำลังสวมใส่อยู่';
+    if (j < 0) return 'ชั้นวางเต็มแล้ว'; if (k < 0) return 'ไม่พบอุปกรณ์ชิ้นนี้'; if (g.equipped === id || g.equippedArmor === id) return 'กำลังสวมใส่อยู่';
     sh.slots[j] = { kind: 'gear', item: g.inventory.splice(k, 1)[0], mult: clampMult(mult) }; return '';
   }
   function placeBag(g, key, mult = 1) {
@@ -131,7 +131,7 @@
     }).join('')}</div>${upgradeCost(s) ? elButton('ขยายชั้นวางเป็น ' + SIZES[SIZES.indexOf(sh.size) + 1] + ' ช่อง · ◉ ' + upgradeCost(s), 'PlayerShopUI.grow()', !atMarketNow || s.village.coins < upgradeCost(s)) : ''}${atMarketNow ? '' : '<p class="muted small">วางหรือเก็บของได้เมื่ออยู่ที่ตลาด · ของที่วางไว้ขายต่อได้แม้ไม่อยู่</p>'}`;
   }
   function chooserHtml(i) {
-    const gear = (s.inventory || []).filter(x => s.equipped !== x.id), bag = Object.entries(s.village.bag || {}).filter(([k, n]) => n > 0 && bagDef(k));
+    const gear = (s.inventory || []).filter(x => s.equipped !== x.id && s.equippedArmor !== x.id), bag = Object.entries(s.village.bag || {}).filter(([k, n]) => n > 0 && bagDef(k));
     const row = (label, base, call) => `<div class="row"><span><b>${escH(label)}</b><small class="upgrade-level">ราคาฐาน ◉ ${base}</small></span>${elButton('วางช่อง ' + (i + 1), call)}</div>`;
     const list = [...gear.map(x => row(gearName(x) + ' · คุณภาพ ' + (x.quality || 1), gearValue(x), `PlayerShopUI.put('gear',${x.id})`)),
       ...bag.map(([k, n]) => row(bagDef(k).name + ' ×' + n, bagDef(k).price || 5, `PlayerShopUI.put('bag','${k}')`))];

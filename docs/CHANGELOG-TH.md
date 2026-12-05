@@ -10338,6 +10338,9 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ใช้บรรทัด `<script>` ของ main แล้วยกไฟล์ที่บรานช์แก้เป็น `?v=v98.1424`: `village-town-bridge.js` · `game-dialog.js` · `story-quests.js` · `main-quests.js` · `story.css` · `town-battle.js` · `vfx-melee-gl.js` · `asset-manifest.js` · `asset-usage.js` · `game-version.js` · `town-battle.js` `const V = '98.1424'`
 - manifest: ใช้ของ main แล้วลบท่าเดิน SE ของเมย์ซ้ำ (ตามที่ผู้สร้างตัดสิน) · สร้าง image-index / asset-usage ใหม่
 
+# v98.1426 · 5 ธ.ค. 2026
+- **เกราะเฟส 1 (TODO §60 U5 · ผู้ใช้อนุมัติ "ตามที่แนะ"):** 7 ชิ้นใน `ZONE_RECIPES` (`js/progression.js` — เสื้อบุผ้า · เสื้อหนังหมาป่า · เกราะโซ่ · เกราะเกล็ดแมงป่องหิน · เสื้อคลุมขนหิมะ · เกราะผลึกแร่ · เกราะน้ำค้างแข็งหนา) ตีที่โรงตีเหล็กตามช่างตี Lv.1–4 · ช่องเดียว `g.equippedArmor` (เซฟเก่าว่าง ไม่พัง) · `heroCombat` บวกเกราะ + HP ในสนามรบ (`armorBonus`) · สวมแล้วขาย/ส่งออร์เดอร์/ฝากหีบ/วางร้านไม่ได้ · ไม่เข้าออร์เดอร์รายวัน · แท็บอุปกรณ์หน้าตัวละครมีช่องเกราะ + ตารางเทียบก่อนสวม/ถอด · ภาพไอเทมใช้ 🛡 ชั่วคราว
+
 # 5 ธ.ค. 2026 · เครื่องมือ (ไม่ยกเวอร์ชันเกม) — ปิด "จอโหลดสถานที่ค้างเกิน 90 วิ" ของบอทป่วน
 - ไล่ด้วยเวลาจริงทั้งฝั่งบอทและหน้าเกม: บอทเริ่มตรวจ (settle) ก่อนปุ่มประตูสุดท้ายของ key-mash จะเปิดบ้าน 0.3 วิ → เห็นว่าไม่มีจอโหลดจึงข้ามการรอ แล้วเห็นจอโหลดทันทีจึงตัดสินว่า "ค้าง" ทั้งที่รอจริง 0 วิ · ตัวเกมโหลดบ้านเสร็จ ~4 วิ (หน้าได้ HTML ใน 8 ms · ส่ง ready ตามปกติ)
 - `tools/e2e-chaos.cjs` `settle`: รอ 0.8 วิ ดูว่าจอโหลดกำลังจะขึ้นไหม แล้วนับ 90 วิ เป็นเวลาจริงจากตอนเห็นจอโหลด · ร่องรอยดีบักเพิ่ม (CHAOS_DEBUG): ข้อความ place→top พร้อมเวลา · เวลานำทางของ iframe · เวลา node
@@ -10350,3 +10353,6 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `tools/audit-robustness.cjs` รู้จักรูป "เปิด try หลังตั้งธง + finally ปลดธง" · R2 19 → 0 · ค่าฐาน ⚠ 42 → 23
 - `js/image-catalog.js`: เพิ่มหมวดให้ภาพ `docs/img/sword-arc-v98.1422.png` (เทสต์ test-image-catalog ที่ค้างจาก v98.1422 ผ่านแล้ว) · สร้าง image-index ใหม่
 - `?v=` `town-battle.js` · `world-map.js` · `story-fx.js` · `ui.js` · `game-version.js` · `image-catalog.js` · `image-index.js` = v98.1426 · `town-battle.js` `const V = '98.1426'`
+
+# v98.1427 · 5 ธ.ค. 2026 — merge origin/main (v98.1426 ชุดเกราะเฟส 1 ของอีกเซสชัน) เข้าบรานช์
+- เลข v98.1426 ชนกัน (เกราะ บน main · R2 ธงยุ่ง บนบรานช์) → ผลรวมเป็น v98.1427 · ใช้บรรทัด `<script>` ของ main แล้วยก `?v=` ของไฟล์ที่บรานช์แก้: `town-battle.js` · `world-map.js` · `story-fx.js` · `ui.js` · `image-catalog.js` · `image-index.js` · `asset-usage.js` · `game-version.js` = v98.1427 · `town-battle.js` `const V = '98.1427'` · สร้าง image-index / asset-usage ใหม่

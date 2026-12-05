@@ -10,7 +10,7 @@
   const TABS = [['ov', 'ภาพรวม'], ['st', 'สเตตัส'], ['eq', 'อุปกรณ์'], ['sg', 'การ์ดเด่น'], ['cr', 'คราฟต์'], ['id', 'ตัวตน']];
   const WEAPON_KINDS = ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'];
   const KIND_TH = { knife: 'มีด', sword: 'ดาบ', axe: 'ขวาน', hammer: 'ค้อน', staff: 'ไม้เท้า', bow: 'ธนู', spear: 'หอก', rapier: 'เรเพียร์', tome: 'ตำรา' };
-  let st = { who: 'hero', tab: 'ov', pick: null };
+  let st = { who: 'hero', tab: 'ov', pick: null, pickA: null };
 
   function css() {
     if (document.getElementById('charUiCss')) return; const e = document.createElement('style'); e.id = 'charUiCss';
@@ -63,7 +63,7 @@
   const cardName = id => root.TacticsDecks?.COMBAT?.[id]?.name || id;
   const cardArt = id => 'assets/cards/tactic-' + id + '.webp';
   const weaponOf = w => w ? (KIND_TH[w.kind] || w.kind || '') + ' ' + (P().starText?.(w, P().recipes) || '') : 'มือเปล่า';
-  const combatWith = (g, equippedId) => { const old = g.equipped; g.equipped = equippedId; try { return P().heroCombat(g, P().recipes) } finally { g.equipped = old } };
+  const combatWith = (g, equippedId, armorId) => { const old = g.equipped, oa = g.equippedArmor; g.equipped = equippedId; if (armorId !== undefined) g.equippedArmor = armorId; try { return P().heroCombat(g, P().recipes) } finally { g.equipped = old; g.equippedArmor = oa } };
   const chip = (a, b, c = '') => `<span class="cu-chip ${c}">${a} <b>${b}</b></span>`;
   const pct = c => Math.round(15 + (c.crit || 0) * 100) + '%';
 
@@ -104,11 +104,22 @@
     return `<div class="cu-two" style="grid-template-columns:250px 1fr"><div><h4 style="margin:0 0 6px">สวมใส่อยู่</h4>
       <div class="cu-slot on" style="cursor:default"><span class="cu-ico">⚔</span><span><b>อาวุธ</b><small>${esc(weaponOf(Pg.equipped(g)))}</small></span></div>
       ${Array.from({ length: Math.max(slots, 1) }, (_, i) => on[i] ? `<div class="cu-slot" style="cursor:default"><span class="cu-ico">${esc(on[i].icon)}</span><span><b>ฉายา ช่อง ${i + 1}</b><small>${esc(on[i].name)} · ${esc(on[i].fx)}</small></span></div>` : `<div class="cu-slot cu-empty"><span class="cu-ico">＋</span><span><b>ฉายา ช่อง ${i + 1}</b><small>ว่าง · จัดที่แท็บตัวตน</small></span></div>`).join('')}
-      <div class="cu-slot cu-empty"><span class="cu-ico">🛡</span><span><b>เกราะ · เครื่องประดับ</b><small>ยังไม่มีในระบบ · รอผู้สร้างตัดสิน</small></span></div></div>
+      ${(() => { const A = Pg.armorBonus(g, Pg.recipes); return A.item ? `<div class="cu-slot" style="cursor:default"><span class="cu-ico">🛡</span><span><b>เกราะ</b><small>${esc(armName(A.item))} · เกราะ +${A.armor}${A.hp ? ' · HP +' + A.hp : ''}</small></span></div>` : '<div class="cu-slot cu-empty"><span class="cu-ico">🛡</span><span><b>เกราะ</b><small>ว่าง · ตีเกราะที่โรงตีเหล็ก</small></span></div>' })()}
+      <div class="cu-slot cu-empty"><span class="cu-ico">💍</span><span><b>เครื่องประดับ</b><small>ยังไม่มี (เฟส 2)</small></span></div></div>
       <div><h4 style="margin:0 0 6px">เลือกอาวุธ (ในกระเป๋า)</h4>${weapons}
       <div class="cu-card"><h4>เทียบพลัง</h4><table class="cu-cmp"><tr><th></th><th>ตอนนี้</th><th></th><th>ถ้าสวม</th><th>ผลต่าง</th></tr>
       ${row('⚔ การ์ดอาวุธ', a.power, b.power, v => '+' + v)}${row('✧ การ์ดธาตุ', a.spell, b.spell, v => '+' + v)}${critRow}${row('⛨ เกราะ', a.armor, b.armor, v => v)}</table></div></div></div>
-      <div class="cu-foot"><button class="cu-btn hot" data-equip="${esc(pick || '')}" ${!pick || pick === cur ? 'disabled' : ''}>${pick === cur ? 'สวมอยู่แล้ว' : 'สวมใส่'}</button></div>` }
+      ${armorBlock(g, Pg)}
+      <div class="cu-foot"><button class="cu-btn hot" data-equip="${esc(pick || '')}" ${!pick || pick === cur ? 'disabled' : ''}>${pick === cur ? 'สวมอาวุธอยู่แล้ว' : 'สวมอาวุธ'}</button></div>` }
+  const armName = it => { const r = P().recipes?.[it.recipe]; return r?.name || 'เกราะ' };
+  function armorBlock(g, Pg) {
+    const arms = (g.inventory || []).filter(x => x.kind === 'armor'); const curA = g.equippedArmor ?? null;
+    const pickA = st.pickA !== null && arms.some(x => x.id === st.pickA) ? st.pickA : curA;
+    const a = combatWith(g, g.equipped, curA), b = combatWith(g, g.equipped, pickA);
+    const d = (x, y) => { const k = y - x; return `<td class="cu-d ${k > 0 ? 'up' : k < 0 ? 'dn' : 'eq'}">${k > 0 ? '▲ +' + k : k < 0 ? '▼ ' + Math.abs(k) : '—'}</td>` };
+    const list = arms.length ? arms.map(x => { const r = Pg.recipes?.[x.recipe] || {}; return `<button class="cu-slot ${x.id === pickA ? 'on' : ''}" data-picka="${esc(x.id)}"><span class="cu-ico">🛡</span><span class="cu-grow"><b>${esc(armName(x))}</b> ${x.id === curA ? '<span class="cu-tag">สวมอยู่</span>' : ''}<small>เกราะ +${r.armor || 0}${r.ahp ? ' · HP +' + r.ahp : ''}</small></span></button>` }).join('') : '<div class="cu-muted">ยังไม่มีเกราะในกระเป๋า — ตีที่โรงตีเหล็ก (ช่างตี Lv.1 ขึ้นไป)</div>';
+    return `<div class="cu-card"><h4>เกราะ (ช่องเดียว · ไม่มีธาตุ)</h4>${list}${arms.length ? `<table class="cu-cmp"><tr><th></th><th>ตอนนี้</th><th></th><th>ถ้าสวม</th><th>ผลต่าง</th></tr><tr><td>⛨ เกราะ</td><td><b>${a.armor}</b></td><td>→</td><td><b>${b.armor}</b></td>${d(a.armor, b.armor)}</tr><tr><td>♥ HP ในสนามรบ</td><td><b>+${a.hpMod}</b></td><td>→</td><td><b>+${b.hpMod}</b></td>${d(a.hpMod, b.hpMod)}</tr></table><div class="cu-foot"><button class="cu-btn" data-equipa="none" ${curA == null ? 'disabled' : ''}>ถอดเกราะ</button><button class="cu-btn hot" data-equipa="${esc(pickA ?? '')}" ${pickA == null || pickA === curA ? 'disabled' : ''}>${pickA === curA && pickA != null ? 'สวมเกราะอยู่แล้ว' : 'สวมเกราะ'}</button></div>` : ''}</div>`;
+  }
   function tabSg(g, me) {
     if (me.m) return '<div class="cu-card cu-muted">เพื่อนร่วมทีมใช้ท่าติดตัวในสนามรบ (ยังไม่มีรายการให้ดู)</div>';
     const Pg = P(), v = g.village, f = isFemale(), sg = v.sigLevel || 0, J = Pg.JOBS[Pg.jobsOf(g).job], jl = Pg.jobLevel(g, Pg.jobsOf(g).job), lv = Pg.heroLevel(g);
@@ -143,7 +154,7 @@
     const g = G(); if (!g || !P()) return false; css(); document.getElementById('charUI')?.remove();
     st = { who: who || 'hero', tab: TABS.some(t => t[0] === tab) ? tab : 'ov', pick: null };
     const d = document.createElement('div'); d.id = 'charUI'; document.body.append(d); addEventListener('keydown', key, true);
-    d.onclick = e => { const t = e.target; if (t === d) return close(); const b = t.closest('[data-act],[data-tab],[data-who],[data-stat],[data-pick],[data-equip]'); if (!b) return; const D = b.dataset;
+    d.onclick = e => { const t = e.target; if (t === d) return close(); const b = t.closest('[data-act],[data-tab],[data-who],[data-stat],[data-pick],[data-picka],[data-equip],[data-equipa]'); if (!b) return; const D = b.dataset;
       if (D.act === 'close') return close();
       if (D.act === 'deck') { close(); return hostCall('openPanel', 'tdeck') }
       if (D.act === 'jobs') { close(); return root.JobsUI?.open?.() }
@@ -153,6 +164,8 @@
       if (D.who) st.who = D.who, st.tab = 'ov', st.pick = null;
       if (D.tab) st.tab = D.tab;
       if (D.pick) st.pick = D.pick;
+      if (D.picka) st.pickA = +D.picka;
+      if (D.equipa) { const gg = G(); if (D.equipa === 'none') gg.equippedArmor = null; else if ((gg.inventory || []).some(x => x.id === +D.equipa && x.kind === 'armor')) gg.equippedArmor = +D.equipa; try { hostCall('save') } catch (er) { } st.pickA = null; try { hostCall('render') } catch (er) { } try { root.StoryToast?.(D.equipa === 'none' ? 'ถอดเกราะแล้ว' : 'สวมเกราะแล้ว', 'quest') } catch (er) { } }
       if (D.stat && hostCall('allocateStat', D.stat)) { try { hostCall('render') } catch (er) { } }
       if (D.equip) { const gg = G(); if ((gg.inventory || []).some(x => x.id === D.equip)) { gg.equipped = D.equip; try { hostCall('save') } catch (er) { } st.pick = null; try { hostCall('render') } catch (er) { } try { root.StoryToast?.('สวมใส่แล้ว', 'quest') } catch (er) { } } }
       render() };
