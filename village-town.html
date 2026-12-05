@@ -72,12 +72,11 @@ function houseImage(o){if(!o.npc)return images.house;{const N=npcHouse(o);if(N)r
  const im=new Image();im.onload=lateTerrain;im.src=c.toDataURL('image/png');houseVariants[i]=im;return im}
 /* v98.584 · THE EIGHT VILLAGER HOUSES (assets/village-town/buildings/npc-house-1..8.webp): each NPC house id has a FIXED picture (table below) — never random, never changes between sessions.
    w = drawn width (world px) · ax/ay = where the lot's front corner sits on the picture · ch = chimney (smoke) position. A house can be re-assigned in the layout editor with a `houseArt` (1–8) on its place entry. */
-const NPC_HOUSE_SPEC=[{w:470,ax:.5,ay:.94,ch:[.725,.065]},{w:320,ax:.5,ay:.95,ch:[.743,.045]},{w:350,ax:.5,ay:.95,ch:[.747,.075]},{w:430,ax:.5,ay:.95,ch:[.259,.065]},{w:370,ax:.5,ay:.95,ch:[.724,.035]},{w:420,ax:.5,ay:.95,ch:[.157,.153]},{w:420,ax:.5,ay:.95,ch:[.532,.079]},{w:540,ax:.5,ay:.95,ch:[.837,.13]}],
+const NPC_HOUSE_SPEC=[{w:664,ax:0.487,ay:0.994,ch:[0.718,0.006]},{w:625,ax:0.499,ay:0.989,ch:[0.373,0.01]},{w:544,ax:0.499,ay:0.989,ch:[0.673,0.008]},{w:663,ax:0.501,ay:0.988,ch:[0.488,0.01]},{w:491,ax:0.479,ay:0.988,ch:[0.675,0.01]},{w:484,ax:0.491,ay:0.97,ch:[0.551,0.01]},{w:462,ax:0.5,ay:0.995,ch:[0.503,0.004]},{w:764,ax:0.501,ay:0.983,ch:[0.503,0.011]}],
  NPC_HOUSE_OF={npc0:6,npc1:2,npc2:3,npc3:6,npc4:8,npc5:7,npc6:4,npc7:3,npc8:2,npc9:5,npc10:1,npc11:4,npc12:7,npc13:8,npc14:1,npc15:5}   /* fixed — checked so that no two houses of the same picture stand within 36 cells of each other in the current layout */,houseArtImg={};
 function npcHouseIdx(o){const v=+o.houseArt;if(v>=1&&v<=8)return v;const k=NPC_HOUSE_OF[o.id];return k||((+String(o.id).slice(3)||0)%8)+1}
-/* v98.1430 · creator 5 Dec 2026: npc-house-1..8 were removed on purpose (Cart v98.1428 · new art to come) → no request (no 404); houses use the tinted base house (houseVariants).
-   Set NPC_HOUSE_ART=true when the new pictures are in assets/village-town/buildings/ (docs/TODO.md). */
-const NPC_HOUSE_ART=false;
+/* v98.1435 · Eight replacement sprites are installed. */
+const NPC_HOUSE_ART=true;
 function npcHouse(o){if(!o.npc||!NPC_HOUSE_ART)return null;const i=npcHouseIdx(o);let im=houseArtImg[i];if(!im){im=houseArtImg[i]=new Image();im.onload=lateTerrain;im.src='assets/village-town/buildings/npc-house-'+i+'.webp'}return im.complete&&im.naturalWidth?{im,spec:NPC_HOUSE_SPEC[i-1]}:null}
 function homeSpriteRect(o){const a=center(o),front=project(a.u,a.v+o.d),N=npcHouse(o);if(N){const width=N.spec.w,height=width*N.im.naturalHeight/N.im.naturalWidth;return{x:front.x-width*N.spec.ax,y:front.y-height*N.spec.ay,w:width,h:height}}const width=o.npc?430:560,height=width*1199/1312;return{x:front.x-width*.375,y:front.y-height*.82,w:width,h:height}}
 const artSpecs={inn:[390,.31,.85],guild:[500,.40,.92],healer:[420,.43,.90],shop:[360,.29,.84],market:[370,.29,.88],temple:[330,.31,.91],forge:[400,.34,.84]};
