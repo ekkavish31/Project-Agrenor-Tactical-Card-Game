@@ -58,6 +58,7 @@
       if (e.type === 'keyup' && swallowKeyup && e.code === swallowKeyup) { swallowKeyup = ''; e.preventDefault(); e.stopPropagation(); return; }
       if (performance.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
     };
+    /* key-ok: owner while the title reveals (revealing() gate) — it swallows the key on purpose so the skip key does not also press a menu button */
     document.addEventListener('keydown', skipReveal, true);
     document.addEventListener('pointerdown', skipReveal, true);
     for (const t of ['click', 'keyup']) document.addEventListener(t, swallow, true);
@@ -158,6 +159,7 @@
       };
       const onKey = e => { if (e.repeat || MODIFIER_KEYS.has(e.key)) return; press(e); };
       const onPointer = e => { if (e.button > 0) return; press(e); };
+      /* key-ok: the "press any key" gate owns the keyboard until go() removes it (press() stops the key) */
       document.addEventListener('keydown', onKey, true);
       document.addEventListener('pointerup', onPointer, true);
 

@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1429';   // v98.1429 · merge: main's 98.1428 + codex Esc / seal ✕ / phase-2 gear (companion armour) / goatStreet fix
+  const V = '98.1430';   // v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -927,6 +927,7 @@
     const alive = u => u.hp > 0, cellsFree = () => { const b = st.bounds, out = []; for (let u = b.u0; u <= b.u1; u++) for (let v = b.v0; v <= b.v1; v++) if (FB.free(st, u, v)) out.push({ u, v }); return out };
     const place = (u, v) => { if (u != null && v != null && FB.free(st, u, v)) return { u, v }; const f = cellsFree(); if (!f.length) return null; if (u != null) { f.sort((a, b) => Math.hypot(a.u - u, a.v - v) - Math.hypot(b.u - u, b.v - v)); return f[0] } return f[Math.floor(Math.random() * f.length)] };
     const finish = u => { u.vu = u.u + OFF; u.vv = u.v + OFF; u.shown = u.hp; u.pose = 'idle'; const o = u.side === 'monster' ? FB.hero(st) : FB.monster(st); u.dir = u.face = o ? dirTo(u, o) : 'SE'; u.frontDir = u.dir; u.guard = 0; if (st.fp) u.fp = st.fp; u.ct = Math.floor(Math.random() * u.speed * 5); st.units.push(u); return u };
+    /* key-ok: Esc only disarms the sandbox spawn tool (armed is set by the editor, never in play) */
     addEventListener('keydown', e => { if (e.key === 'Escape' && armed) { armed = null; cv.style.cursor = ''; try { parent.postMessage({ type: 'sandbox-disarm' }, '*') } catch (x) { } } });
     return {
       ready: () => !!(st && TD && FB && st.deck),
