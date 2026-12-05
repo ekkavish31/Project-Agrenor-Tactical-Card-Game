@@ -221,6 +221,8 @@ BUILDING: {role} — {tier: village / town / city} — {details from section 6 /
 ไวน์ฮอลโลว์ (อูราทาล): ระหว่างรอชุด `urathal` ใช้อาคารทาลชอร์ไปก่อนได้ + ของประจำถนนอูราทาล · ภาพแผนที่โลก `assets/world/settlements/vinehollow.webp` ปรับเป็นชุดอูราทาลเมื่อมีแล้ว
 
 ### 6.1 ทาลชอร์ — ชุดที่ผู้สร้างลบใน v98.1428 และต้องเจนใหม่ (เพิ่ม 5 ธ.ค. 2026 · ตอนนี้ในเกมใช้อาคารวาดด้วยโค้ดแทน)
+
+> **prompt พร้อมสั่งทุกหลัง (ชุด 0 + ชุด 2):** `docs/PROMPTS-TALCHOR-BUILDINGS-TH.md`
 ใช้หัว prompt ข้อ 5 + REALM STYLE R1 · ขนาด footprint เป็นช่องแมพย่อย (กว้าง × ลึก) จาก `js/town-walk-maps.js` · แนบ `inn.webp` + `buildings/house-02.webp` เป็นภาพอ้างอิงมุม/สเกล
 
 | ไฟล์ที่จะวาง | ที่ | บทบาท | footprint | รายละเอียดจากใบประจำที่ (ข้อ 7) |
