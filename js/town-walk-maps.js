@@ -2,8 +2,7 @@
    Every other town stays a menu.
    • Each map is a sub-map of the 2.5D place engine (village-place.html · kind 'town') with the key m-<town>-square (the same key js/place-catalog.js gives
      "ลานกลางเมือง", so the creator can re-arrange it in the sub-map editor; an edited copy in place-maps-v1 wins over these defaults).
-     • v98.1311 · The mine portal and Mirnul gate have dedicated sprites; other stations still use temporary art.
-     v98.1285 · creator 1 Dec: NO Fernvale buildings here (inn/shop/temple/guild … are Fernvale's own) — only plain houses stand in for every building until real art.
+     • Dedicated sprites cover the mine portal, Mirnul gate, and the ten Talchor stations restored in v98.1435.
    • Stations hold ANCHORS (at:*), not actions. The world map sends the town's live options (the same list as the town menu) and each option joins the
      station whose anchor it names (anchor() below) — so every rule stays in js/world-map.js / js/town-services.js / js/story-cast.js.
    API: TownWalkMaps.MAPS · has(town) · key(town) · anchor(value, town, map?) */
@@ -12,14 +11,7 @@
   const TOWNS = ['deepcairn', 'northgate', 'lakenhold', 'thornwatch'];
   const key = t => 'm-' + t + '-square';
   const P = (art, u, v, s = 1, width) => ({ art, u, v, s, ...(width ? { width } : {}) });
-  /* v98.1430 · creator 5 Dec 2026: the town building pictures (npc-house-1…8 · towns/deepcairn-* · towns/northgate-*) were removed on purpose (Cart v98.1428)
-     and will be generated anew → until then those stations use the code-drawn stand-in (`code:bld:…` · js/code-bld-gl.js) in the town's style,
-     the same format as js/town-builder.js bldArt (half extents · face = the side the door is on). Swap back to 'img:…' when the new art passes asset-fit. */
-  const STYLE = { stone: ['#a39d90', '#857f73', '#6b7078', '#555a62'], snow: ['#9d9a94', '#807d77', '#e8eef3', '#c4ced6'], timber: ['#8d6a45', '#755736', '#6a4a34', '#503625'] };
-  const TEMP = (style, h = 94) => ({ temp: style, h });   /* marker → ST turns it into code:bld once it knows the footprint and the door */
-  const bldArt = (t, w, d, door) => { const c = STYLE[t.temp] || STYLE.stone, face = Math.abs(door.dv) >= Math.abs(door.du) ? (door.dv > 0 ? 'S' : 'N') : (door.du > 0 ? 'E' : 'W');
-    return `code:bld:${+(w / 2).toFixed(2)}:${+(d / 2).toFixed(2)}:${t.h}:${c.join(':')}:${face}` };
-  const ST = (id, name, at, u, v, w, d, door, art, width, staff) => ({ id, name, actions: [].concat(at), u, v, w, d, door, art: art && art.temp ? bldArt(art, w, d, door) : art, ...(art && art.temp ? { temp: true } : {}), width, ...(staff ? { vendor: { kind: staff } } : {}) });   /* staff = an unnamed seller (js/vendor-kinds.js · art exists) */
+  const ST = (id, name, at, u, v, w, d, door, art, width, staff) => ({ id, name, actions: [].concat(at), u, v, w, d, door, art, width, ...(staff ? { vendor: { kind: staff } } : {}) });
   /* shared stations every walkable town has (positions differ) */
   const board = (u, v) => ST('board', 'กระดานข่าว', 'at:board', u, v, 1, .6, { du: 0, dv: 1.6 }, 'decor:v1-notice-board', 210);
   const people = (u, v, name = 'ลานคนในเมือง') => ST('people', name, 'at:people', u, v, 1.4, .8, { du: 0, dv: 1.6 }, 'img:assets/village-town/props/picnic-bench.webp', 220);
@@ -28,9 +20,9 @@
       floor: { w: 12, d: 11, tex: 'soil', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('mine', 'ปากเหมือง', 'at:mine', 0, -7.5, 3, 2, { du: 0, dv: 3 }, 'img:assets/village-town/buildings/deepcairn-mine-portal.webp', 430),
-        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, TEMP('stone'), 520, 'f1'),
-        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, TEMP('stone'), 440, 'm1'),
-        ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, TEMP('stone'), 420),
+        ST('inn', 'โรงเตี๊ยมคนงาน', 'at:inn', -8, -4, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/towns/deepcairn-inn.webp', 520, 'f1'),
+        ST('shop', 'ร้านเสบียงคนงาน', 'at:shop', 8, -4, 2.6, 2.4, { du: -3.4, dv: 0 }, 'img:assets/village-town/buildings/towns/deepcairn-shop.webp', 440, 'm1'),
+        ST('hall', 'บ้านหัวหน้าหมู่บ้าน', 'at:hall', -8, 5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/village-town/buildings/towns/deepcairn-hall.webp', 420),
         board(3.5, 0.5),
         ST('rest', 'กองไฟพักเหนื่อย', 'at:rest', -3, 3.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
         people(6.5, 5.5, 'ลานคนงานเหมือง')
@@ -44,10 +36,10 @@
       floor: { w: 12, d: 11, tex: 'paving', walls: false }, exit: { u: 0, v: 10.4 },
       stations: [
         ST('wall', 'ประตูกำแพงด่าน', ['at:wall', 'at:gate'], 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'img:assets/village-town/buildings/mirnul-gatehouse.webp', 470),
-        ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, TEMP('snow'), 420),
-        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, TEMP('snow'), 300, 'm2'),
-        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, TEMP('snow'), 500, 'f2'),
-        ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, TEMP('snow'), 300),
+        ST('hall', 'กองบัญชาการด่าน', 'at:hall', -8.5, -4.5, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-hall.webp', 420),
+        ST('depot', 'คลังเสบียงหลวง', ['at:depot', 'at:shop'], 8.5, -4.5, 2, 1.6, { du: -2.8, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-depot.webp', 300, 'm2'),
+        ST('inn', 'โรงเตี๊ยมใต้กำแพง', 'at:inn', -8.5, 3.5, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-inn.webp', 500, 'f2'),
+        ST('camp', 'ค่ายผู้อพยพ', 'at:camp', 8.5, 4, 2, 1.8, { du: -2.6, dv: 0 }, 'img:assets/village-town/buildings/towns/northgate-camp.webp', 300),
         ST('faith', 'ที่พักผู้แสวงบุญ', 'at:faith', -3.5, 7.5, 1, 1, { du: 1.8, dv: 0 }, 'img:assets/tactics/props/standstone.webp', 200),
         board(3, -1.5),
         ST('rest', 'กองไฟยาม', 'at:rest', -2.5, 1.5, 1, 1, { du: 1.6, dv: 0 }, 'int:fire-pit', 170),
@@ -64,8 +56,8 @@
         ST('guild', 'สำนักใหญ่สมาคม', 'at:guild', -8.5, -5, 3, 2.6, { du: 3.4, dv: 0 }, 'img:assets/village-town/buildings/house-03.webp', 460),
         ST('museum', 'พิพิธภัณฑ์', 'at:museum', 8.5, -5, 2.6, 2.4, { du: -3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 440),
         ST('tower', 'ลานหอคอยเวท', 'at:tower', 8.5, 2.5, 1.2, 1.2, { du: -2, dv: 0 }, 'int:telescope', 200),
-        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, TEMP('stone'), 480, 'f3'),
-        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, TEMP('stone'), 420, 'm3'),
+        ST('inn', 'โรงเตี๊ยมริมจัตุรัส', 'at:inn', -8.5, 3, 3.4, 3, { du: 3.6, dv: 0 }, 'img:assets/village-town/buildings/towns/lakenhold-inn.webp', 480, 'f3'),
+        ST('shop', 'ร้านค้าในย่าน', ['at:shop', 'at:depot'], -3.5, 7.5, 2.6, 2.4, { du: 3, dv: 0 }, 'img:assets/village-town/buildings/towns/lakenhold-shop.webp', 420, 'm3'),
         ST('hall', 'ศาลาว่าการเมือง', 'at:hall', 4.5, 7.5, 1, .8, { du: -1.8, dv: 0 }, 'int:reg-desk', 200),
         ST('gate', 'ท่าเรือข้ามฟาก', 'at:gate', 11, 8.6, 1.4, 1, { du: -1.8, dv: 0 }, 'decor:v1-rowboat', 240),
         board(-2.5, -3),
@@ -81,7 +73,7 @@
         ST('gate', 'ประตูชายป่า', 'at:gate', 0, -8, 3.4, 1.4, { du: 0, dv: 2.6 }, 'decor:v1-town-gate-timber', 520),
         ST('lodge', 'ที่พักพรานนำทาง', 'at:lodge', -8.5, -4.5, 2, 1.6, { du: 3, dv: 0 }, 'decor:trail-map-shelter', 340),
         ST('fire', 'กองไฟเล่าเรื่อง', ['at:fire', 'at:rest'], 0, 0.5, 1, 1, { du: 0, dv: 1.8 }, 'int:fire-pit', 180),
-        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, TEMP('timber'), 460, 'f1'),
+        ST('inn', 'โรงเตี๊ยมพราน', 'at:inn', 8.5, -4, 3.4, 3, { du: -3.6, dv: 0 }, 'img:assets/village-town/buildings/towns/thornwatch-inn.webp', 460, 'f1'),
         ST('shop', 'แผงเสบียง', 'at:shop', 8.5, 4, 2, 1.6, { du: -2.8, dv: 0 }, 'decor:market-stall-red', 300, 'm1'),
         ST('hall', 'บ้านผู้ดูแลค่าย', 'at:hall', -8.5, 4, 2.6, 2.4, { du: 3.2, dv: 0 }, 'img:assets/objects/house-01.webp', 420),
         board(-3.5, -3),
