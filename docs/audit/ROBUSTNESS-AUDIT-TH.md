@@ -1,37 +1,14 @@
 # รายงานความทนทาน · สแกนโค้ด (Master Audit ข้อ 16 · ชั้นที่ 1)
 
-> สร้างโดย `node tools/audit-robustness.cjs --write` · 2026-12-04 · สแกน 252 ไฟล์ที่ผู้เล่นรันจริง (ไม่รวม editor/studio) · **ทุกข้อเป็น "จุดต้องสงสัย" ⚠ ต้องอ่านโค้ดยืนยันก่อน** · ข้อที่ยืนยันแล้วอยู่ในหัวข้อ "ยืนยันแล้ว" ท้ายไฟล์ (เขียนมือ ไม่ถูกเขียนทับ)
+> สร้างโดย `node tools/audit-robustness.cjs --write` · 2026-12-05 · สแกน 252 ไฟล์ที่ผู้เล่นรันจริง (ไม่รวม editor/studio) · **ทุกข้อเป็น "จุดต้องสงสัย" ⚠ ต้องอ่านโค้ดยืนยันก่อน** · ข้อที่ยืนยันแล้วอยู่ในหัวข้อ "ยืนยันแล้ว" ท้ายไฟล์ (เขียนมือ ไม่ถูกเขียนทับ)
 
-## R1 กดซ้ำ (async ไม่มีตัวกัน) — 1
-- `js/speed-check.js:43` ตัวรับการกด/คีย์ที่ await await navigator.clipboard.writeText(txt); b.textContent = 'ค … โดยไม่มีตัวกันกดซ้ำก่อน await แรก
+## R1 กดซ้ำ (async ไม่มีตัวกัน) — 0
 
 ## R2 ธงยุ่งค้าง (ไม่มี finally) — 0
 
-## R3 แท็บซ่อน (ตัวจับเวลาเปลี่ยนสถานะ) — 2
-- `js/place-services.js:138` ตัวจับเวลา/ลูปที่เปลี่ยนสถานะเกม (นาฬิกา/เซฟ/เกิดศัตรู) ไม่ดู document.hidden และไม่จำกัด dt
-- `js/progression.js:172` ตัวจับเวลา/ลูปที่เปลี่ยนสถานะเกม (นาฬิกา/เซฟ/เกิดศัตรู) ไม่ดู document.hidden และไม่จำกัด dt
+## R3 แท็บซ่อน (ตัวจับเวลาเปลี่ยนสถานะ) — 0
 
-## R4 คีย์ชน (ไม่ดูเจ้าของคีย์) — 20
-- `js/battle-polish.js:7` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/hand-cards.js:19` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/item-get.js:96` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/item-get.js:105` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/maker-logo.js:69` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/maker-logo.js:84` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/opening-cinematic.js:61` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/opening-cinematic.js:145` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/opening-cinematic.js:161` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/run-slots.js:223` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/speed-check.js:180` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/starter-kit.js:50` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/story-quests.js:567` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/story-quests.js:587` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/town-battle.js:929` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/town-battle.js:1370` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/town-battle.js:1637` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/town-ux.js:47` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/victory-screen.js:227` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
-- `js/world-map.js:1463` ตัวฟังคีย์ระดับหน้า ไม่ดูว่ามีหน้าต่าง/คัทซีน/หน้าแรกถือคีย์อยู่ (dialog · Cutscene.isPlaying · defaultPrevented)
+## R4 คีย์ชน (ไม่ดูเจ้าของคีย์) — 0
 
 
 ## ยืนยันแล้ว (อ่านโค้ด/ทดลองแล้ว · เขียนมือ)
@@ -40,3 +17,7 @@
 - ✓ แก้แล้ว v98.1418 · **เซฟหายทั้งเกม**: หน้าจอโรงตีเก่า (`<main>` ของ index.html มีปุ่ม "เริ่มใหม่ทั้งหมด") อยู่ใต้หมู่บ้าน ตามองไม่เห็นแต่คีย์บอร์ดโฟกัสได้ → Enter → กล่องยืนยัน → Enter = ตกลง → `resetAll()` (วัน 40 → 1 · เหรียญ 80 · กลับบทนำ) · บอทป่วน key-mash เจอ · แก้: `main.inert` ตอนหมู่บ้านบัง (`js/village-town-bridge.js`) + กล่องยืนยันที่ "ล้าง/ลบ/เริ่มใหม่/ทิ้ง" เริ่มที่ปุ่มยกเลิก (`js/game-dialog.js`) + กล่องยืนยันได้คีย์ก่อน iframe (`#gameDialog` ใน KEY_OVERLAYS) · เทสต์ `tools/test-no-hidden-reset.cjs`
 - ✓ แก้แล้ว (5 ธ.ค. 2026) · บั๊กของบอท ไม่ใช่เกม: ตัวตรวจเริ่มรอ 0.3 วิ ก่อนปุ่มประตูสุดท้ายของการกดมั่วจะเปิดบ้าน → เห็น "ไม่มีจอโหลด" เลยข้ามการรอ แล้วเห็นจอโหลดทันทีจึงตัดสินว่าค้างโดยรอจริง 0 วิ · ตามเวลาจริงบ้านโหลดเสร็จ ~4 วิ (src ตั้ง → ready) · แก้ `settle` ใน `tools/e2e-chaos.cjs` ให้นับเวลาจริงจากตอนเห็นจอโหลด · seed 1–7 ผ่านหมด · ค่าฐาน e2e-chaos ✗ 1 → 0 · ~~✗ ยังไม่แก้ · บอทป่วน key-mash: กดเข้าบ้านระหว่างป่วน แล้ว iframe สถานที่ค้าง readyState=loading เกิน 90 วิ (parse หยุดหลังสคริปต์ที่ 4 · main thread ว่าง · fetch ใหม่ไปได้ · โหลดเสร็จเองหลัง ~55 วิ ในบางรอบ) · เข้าบ้านแบบปกติใช้ ~5 วิ · ยังไม่รู้ว่าเป็นของ headless (WebGL ด้วย CPU/cache lock) หรือเกมจริง → TODO ข้อ 16~~
 - ✓ แก้แล้ว v98.1426 · R2 ธงยุ่งค้าง 19 → 0: ใส่ try/finally ให้ธง busy ทุกจุด — `js/world-map.js` (เดินอัตโนมัติ · พักแรม · เลือกจุดหมาย) · `js/town-battle.js` 12 จุด (ใช้ไอเทม · จั่ว · ท่าเดิน · ท่าโจมตี/สกิลเพื่อน · Auto · จบเทิร์น/เฟสศัตรู) · `js/story-fx.js` 2 · `js/ui.js` 2 · **ยืนยันด้วย error จริง:** `tools/test-busy-release.cjs` ทำให้ก้าวบนแผนที่โลกโยน error → โค้ดเก่า busy=true ค้าง คลิกไม่ตอบ (FAIL) · โค้ดใหม่ busy=false และเดินต่อได้ (ผ่าน 5/5) · ตัวสแกนรู้จักรูป "try เปิดหลังตั้งธงก่อน await แรก + finally ปลดธง" (พักแรม/จบเทิร์นที่ปลดธงชั่วคราวข้างใน)
+- ✓ แก้แล้ว v98.1429 · **R4 ยืนยันด้วยการทดลองจริง (บอท `overlay-keys`)**: เปิดแผนที่หมู่บ้าน (M) แล้วกด D/W → ตัวเอกเดินข้างใต้ · E/Space → **เข้าบ้านข้างใต้ทั้งที่แผนที่ยังเปิด** (หน้าต่างถือแค่ Esc/M ปุ่มอื่นทะลุ) · สาเหตุ: `joyBusy()` (`village-town.html`) ไม่รู้จัก `#townMap` · แก้: `joyBusy` + การเดินใน `village-place.html` หยุดเมื่อมี `#townMap` หรือหน้าต่างที่ติดป้าย `data-key-owner` (แผนที่หมู่บ้าน · แผงค้าขาย `js/settlements.js`) · ถอยโค้ดแล้วบอทล้ม 2 ข้อ / ใหม่ผ่าน
+- ✓ อ่านแล้ว v98.1429 · R4 อีก 19 จุด **ไม่ใช่บั๊ก**: (ก) หน้าต่างที่ถือคีย์ชั่วคราว (เพิ่มตอนเปิด ลบตอนปิด + หยุดคีย์ไม่ให้ไปต่อ) = เป็น "เจ้าของคีย์" เอง — ตัวสแกนรู้จักรูปนี้แล้ว (`removeEventListener` ของฟังก์ชันเดียวกัน + `stopPropagation`) · (ข) ตัวฟังที่ผูกกับ element (`el.addEventListener`) ไม่ใช่ระดับหน้า — ตัวสแกนข้ามแล้ว · (ค) `removeEventListener` ถูกนับเป็นตัวฟัง — แก้ตัวสแกนแล้ว · (ง) อ่านแล้วไม่มีผล ติดป้าย `key-ok:` ในโค้ด: ปลดล็อกเสียงครั้งแรก (`battle-polish.js`) · ซ่อนคำอธิบายการ์ด (`hand-cards.js`) · Ctrl+Shift+P (`speed-check.js`) · Esc ปลดเครื่องมือวางมอน sandbox (`town-battle.js`) · ประตู "กดปุ่มใดก็ได้" + ข้ามการเผยชื่อเกม (`opening-cinematic.js` ตั้งใจกลืนคีย์) · ตรวจด้วย CDP แล้ว: ตัวฟังระดับ window แบบ capture ที่อยู่ร่วมกันในแต่ละหน้า (town-hud · touch-controls · shift-walk · town-ux · piece-detail) ทำงานเฉพาะตอนหน้าต่างของตัวเองเปิด
+- ✓ แก้แล้ว v98.1429 · R3 2 จุด: บ้านเยี่ยม (`place-services.js` · ออกจากบ้านเองถ้าฉากไม่เริ่มใน 6 วิ) นับเฉพาะเวลาที่จอเปิดอยู่ — พับจอแล้วกลับมาจะไม่ถูกพาออกก่อนฉากเริ่ม · การ์ดเลเวลอัปที่รอคิว (`progression.js`) รอจนผู้เล่นกลับมาที่จอ · R1 `speed-check.js` คัดลอกซ้ำไม่มีผล (ป้าย `robust-ok:`)
+- ✓ เทสต์ v98.1429 · `tools/test-busy-release.cjs` ขยายไปฉากต่อสู้: การ์ดที่แอนิเมชันโยน error ต้องไม่ทิ้ง `TownBattle.busy()` ค้าง · ถอด finally ออกแล้วเทสต์ล้ม 2 ข้อ / ใส่คืนผ่าน 9/9

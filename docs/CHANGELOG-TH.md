@@ -10356,3 +10356,13 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 # v98.1427 · 5 ธ.ค. 2026 — merge origin/main (v98.1426 ชุดเกราะเฟส 1 ของอีกเซสชัน) เข้าบรานช์
 - เลข v98.1426 ชนกัน (เกราะ บน main · R2 ธงยุ่ง บนบรานช์) → ผลรวมเป็น v98.1427 · ใช้บรรทัด `<script>` ของ main แล้วยก `?v=` ของไฟล์ที่บรานช์แก้: `town-battle.js` · `world-map.js` · `story-fx.js` · `ui.js` · `image-catalog.js` · `image-index.js` · `asset-usage.js` · `game-version.js` = v98.1427 · `town-battle.js` `const V = '98.1427'` · สร้าง image-index / asset-usage ใหม่
+
+# v98.1429 · 5 ธ.ค. 2026 — HANDOFF Robustness R2 + Juiciness (ข้อ 0–5) · Master Audit ข้อ 16/17
+- **บั๊กจริง (R4):** เปิดแผนที่หมู่บ้าน (M) อยู่ แต่ WASD พาตัวเอกเดินข้างใต้ และ E/Space **เข้าบ้านข้างใต้** · `joyBusy()` ใน `village-town.html` (+ การเดินใน `village-place.html`) หยุดเมื่อมี `#townMap` หรือหน้าต่าง `[data-key-owner]` · ติดป้ายที่แผนที่หมู่บ้าน (`js/town-ux.js`) และแผงค้าขาย (`js/settlements.js`)
+- R3: บ้านเยี่ยม (`js/place-services.js`) นับเวลารอฉากเฉพาะตอนจอเปิด · การ์ดเลเวลอัปที่รอคิว (`js/progression.js`) รอจนผู้เล่นกลับมาที่จอ
+- ตัวสแกน `tools/audit-robustness.cjs`: รู้จักหน้าต่างที่ถือคีย์ชั่วคราว (add/remove + stopPropagation · หาตัวแปรที่ใกล้สุด) · ข้าม `el.addEventListener` และ `removeEventListener` · ป้าย `key-ok:` / `robust-ok:` สำหรับจุดที่อ่านแล้วไม่มีผล (ใส่ใน `battle-polish` `hand-cards` `speed-check` `town-battle` `opening-cinematic`) · R1 1 · R3 2 · R4 20 → **0 ทุกหมวด** · ค่าฐานเขียนใหม่ (ลดลงเท่านั้น) · รายละเอียด "ยืนยันแล้ว" ใน `docs/audit/ROBUSTNESS-AUDIT-TH.md`
+- บอทป่วน `tools/e2e-chaos.cjs`: สถานการณ์ใหม่ `overlay-keys` (I5 หน้าต่างที่เปิดถือคีย์) — โค้ดเก่าล้ม 2 ข้อ / ใหม่ผ่าน · `--repeat N` รายงานอัตราเจอ
+- `tools/test-busy-release.cjs` ขยายไปฉากต่อสู้: การ์ดที่แอนิเมชันโยน error ต้องไม่ทิ้ง `TownBattle.busy()` ค้าง (ถอด finally → ล้ม 2 ข้อ · 9/9 ผ่าน)
+- `tools/test-progression.cjs`: สูตรเกราะเฟส 1 มีเกณฑ์ของตัวเอง (เกราะ +1..+3 · ชิ้นจากโซนใช้ของโซน · ไม่มีดาวอาวุธ · 6–8 ชิ้น) อาวุธยังใช้เกณฑ์ "tiered" เดิม · 55/7 → 77/0
+- Juiciness: ตาราง `docs/audit/JUICE-AUDIT-TH.md` (AI จากโค้ด: ซื้อของ 3.6 · ได้ของ 7.1 · เลเวลอัป 8.6 · ชนะ/แพ้ 10) · สองเคสให้ผู้สร้างให้คะแนนก่อนแก้ → `docs/USER-TODO.md` ⑫
+- `?v=` ไฟล์ที่แก้ = v98.1429 · `town-battle.js` `const V = '98.1429'`
