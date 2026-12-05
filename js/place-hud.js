@@ -32,6 +32,7 @@
     hud.querySelector('.hb-name b').textContent = w.heroName();
   }
   setInterval(() => { if (!document.hidden) pill() }, 1000); setTimeout(pill, 300);
+  root.PlaceHud = { refresh: pill };   /* v98.1431 · js/buy-fx.js redraws the pill first so the coin flash lands on the new number */
 
   /* v98.1407 · NO "กลับหมู่บ้าน" icon (creator 4 Dec 2026): a sub-map / room is left by WALKING to its exit / door (same as the world map: going home is a walk or a พลุเรียกเกวียน, not a button).
      Only the world map still drops its "แผนที่" icon (it IS the map) once js/town-hud.js has built the row. */

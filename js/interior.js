@@ -749,7 +749,7 @@
     hud.querySelector('#inParty') && (hud.querySelector('#inParty').onclick = partyPanel);
     hud.querySelector('#inRoom') && (hud.querySelector('#inRoom').onclick = () => rest(10));
     hud.querySelector('#inSleep') && (hud.querySelector('#inSleep').onclick = () => rest(0));
-    hud.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => service(b.dataset.svc));
+    hud.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => service(b.dataset.svc, b));   /* v98.1431 · the button → BuyFx flies the bought item from it */
     hud.querySelectorAll('.who [data-id]').forEach(e => e.onclick = () => { const a = people.get(e.dataset.id); if (a) walkNear(a, () => talk(a)) });
   }
   function workPanel(a) {

@@ -40,6 +40,7 @@
     for (const line of txt.split('\n')) { const d = document.createElement('div'), t = line.trim(), red = (bad || []).some(k => t.startsWith(k)) || t.startsWith('⚠'); d.textContent = line || '\u00a0'; if (red) d.style.cssText = 'color:#b3261e;background:#fde4e0;border-left:4px solid #d8402e;padding:0 6px;margin:1px 0;font-weight:700'; pre.append(d) } panel.append(pre);
     if (done) {
       const b = document.createElement('button'); b.textContent = '📋 คัดลอกผล'; b.style.cssText = 'margin-top:8px;padding:6px 12px;border-radius:8px;border:1px solid #8a6a2a;background:#e8c46a;cursor:pointer;font:inherit;color:#3a2a14';
+      /* robust-ok: R1 — copying the same text twice is harmless (tester tool) */
       b.onclick = async () => { try { await navigator.clipboard.writeText(txt); b.textContent = 'คัดลอกแล้ว ✓' } catch (e) { const r = document.createRange(); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'เลือกข้อความแล้ว · กด Ctrl+C' } };
       panel.append(b);
       const x = document.createElement('button'); x.textContent = '✕ ปิด'; x.style.cssText = b.style.cssText + ';margin-left:8px'; x.onclick = () => { panel.remove(); panel = null; hudStop() }; panel.append(x)
@@ -177,6 +178,7 @@
   }
   window.SpeedCheck = { start: () => { running = false; return main(true) }, running: () => running, hudOn: () => hudOn, stop: () => { if (panel) { panel.remove(); panel = null } hudStop() } };
   /* Ctrl+Shift+P anywhere in the game: start the check (press again after it finishes to close). The outer page hands it to the visible game frame (the village runs in one). */
+  /* key-ok: Ctrl+Shift+P only (tester's speed HUD) — no game key uses that chord */
   addEventListener('keydown', e => {
     if (!(e.ctrlKey && e.shiftKey && (e.key === 'P' || e.key === 'p' || e.code === 'KeyP'))) return; e.preventDefault();
     if (window.parent !== window) return window.SpeedCheck.running() ? 0 : (window.SpeedCheck.hudOn() ? window.SpeedCheck.stop() : window.SpeedCheck.start());
