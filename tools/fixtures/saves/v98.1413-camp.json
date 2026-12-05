@@ -1,0 +1,21 @@
+{
+ "name": "v98.1413-camp",
+ "made": "2026-12-05",
+ "from": {
+  "rev": "05e793b5",
+  "version": "v98.1413",
+  "schema": 16
+ },
+ "scenario": "camp",
+ "did": [
+  "hero/coins/day",
+  "bag",
+  "cardPool",
+  "prologue:return"
+ ],
+ "pageErrors": [],
+ "keys": {
+  "three-card-forge-v4": "{\"version\":4,\"levels\":[1,1,1,1,1,1,1,1],\"essence\":0,\"loot\":[],\"mode\":\"forge\",\"selected\":0,\"round\":1,\"stamina\":100,\"fatigue\":0,\"heat\":0,\"shape\":0,\"hp\":60,\"boss\":100,\"done\":false,\"day\":10,\"minutes\":480,\"recipe\":\"sword\",\"inventory\":[{\"id\":1,\"kind\":\"knife\",\"recipe\":\"oldKnife\",\"quality\":1}],\"equipped\":1,\"nextId\":2,\"lastItem\":null,\"used\":{},\"advanced\":false,\"wins\":0,\"log\":\"ยินดีต้อนรับกลับบ้าน • แบ่งสแตต แล้วไปโรงตีเหล็กเพื่อเริ่มวันแรก\",\"village\":{\"version\":8,\"location\":\"home\",\"coins\":401,\"materials\":{\"iron\":6,\"coal\":4,\"wood\":3,\"food\":2},\"chest\":{\"materials\":{\"iron\":0,\"coal\":0,\"wood\":0,\"food\":0},\"items\":[]},\"character\":{\"level\":1,\"xp\":0,\"points\":3,\"stats\":{\"strength\":0,\"precision\":0,\"knowledge\":0,\"endurance\":0}},\"smith\":{\"level\":1,\"xp\":0,\"first\":[]},\"work\":{\"recipe\":\"sword\",\"heat\":0,\"shape\":0,\"started\":false},\"orders\":{},\"deck\":[0,1,2,3,4,5],\"bed\":1,\"settings\":{\"difficulty\":\"normal\",\"speed\":1,\"tips\":true},\"tipsSeen\":{},\"titles\":{\"tally\":{},\"earned\":{},\"equipped\":[]},\"chronicle\":[],\"bag\":{\"potion\":3,\"bread\":2},\"party\":[{\"key\":\"sib\",\"name\":\"น้องสาว\",\"hp\":50,\"max\":50,\"order\":\"charge\",\"locked\":true}],\"bench\":[],\"recruit\":{},\"battles\":0,\"kills\":0,\"worldMerged\":1,\"cardPool\":{\"movement\":{\"step\":2,\"walk\":7,\"run\":3},\"combat\":{\"attack\":10,\"guard\":3,\"rest\":2,\"push\":1,\"mend\":1,\"ghostStep\":1}},\"tacticDecks\":{\"movement\":{\"step\":2,\"walk\":7,\"run\":3},\"combat\":{\"attack\":9,\"guard\":3,\"rest\":2,\"push\":1,\"mend\":1}},\"v38Cards\":true,\"starterKit\":1,\"starterRev\":3,\"story\":{\"v\":6,\"mode\":\"active\",\"i\":30,\"data\":{\"wake\":{\"begun\":true,\"briefingPending\":true,\"introSeen\":true}},\"water\":{},\"crystals\":0,\"bookSeen\":true,\"bookIntro\":true},\"vj\":{\"from\":null,\"log\":[],\"reqs\":[],\"last\":{}},\"shop\":{\"slots\":[null,null,null,null,null,null],\"log\":[],\"sold\":0,\"earned\":0,\"last\":8,\"news\":[],\"unseen\":0,\"size\":6},\"heroName\":\"ผู้ทดสอบเซฟ\"},\"schema\":16,\"maxHp\":60,\"maxStamina\":100,\"injuries\":{\"_day\":1}}",
+  "projectA.resume": "{\"v\":1,\"t\":1796469807963,\"kind\":\"town\",\"hero\":{\"u\":-53.5,\"v\":1,\"dir\":\"SE\",\"dir8\":\"SE\"}}"
+ }
+}

@@ -62,7 +62,7 @@
 ```
 REALM STYLE — Talchor (the hero's kingdom): match the attached Fernvale reference buildings exactly. Warm grey dressed-stone base, cream lime-plaster walls with dark-brown oak half-timber framing, carved wooden shutters, arched plank doors with iron strap hinges, medium-pitch gable or hipped roofs of orange-red clay tiles (#B5502F) with dormer windows and stone chimneys. Accent colour: muted royal blue (#3D5A86) on banners, awnings and shop cloth only. Tidy, well-kept, prosperous rural-medieval feel; small signs of wartime thrift (neatly patched planks, supply crates) but never ruined or poor.
 ```
-- **ภาพอ้างอิงแนบ:** `assets/village-town/player-house.webp` · `inn.webp` · `forge.webp` · `buildings/npc-house-1.webp`
+- **ภาพอ้างอิงแนบ:** `assets/village-town/player-house.webp` · `inn.webp` · `forge.webp` · `buildings/house-02.webp` (เดิม `npc-house-1.webp` ถูกลบ v98.1428 — อย่าแนบ)
 
 ### R2 · ราชอาณาจักรนูเลท — `realm: frostmere` · `style: nuleth`
 - **ฐาน:** [C] อาณาจักรมนุษย์ทางเหนือ ศัตรูในสงคราม (M2) · [G] นูลาซา "กำแพงหินเทาสูงกว่าเมืองใดในทาลชอร์ ระฆังบนหอดังทุกรุ่งอรุณ" · ประตูปิดต่อทาลชอร์ช่วงสงคราม
@@ -210,7 +210,7 @@ BUILDING: {role} — {tier: village / town / city} — {details from section 6 /
 ## 6. รายการอาคารที่ต้องเจน (role × style)
 | style | มีแล้ว | ต้องเจน (เรียงตามความสำคัญ) |
 |---|---|---|
-| `talchor` | ครบทุกบทบาท (`assets/village-town/*`, `buildings/*`, `objects/*`) | หอคอยเวท · พิพิธภัณฑ์ · บ้านแถว 3 ชั้น (ชอราซา) · โรงสี/ยุ้งฉางร่วม (เฟิร์นเวล) · ต้นหลิว + เรือนพยาบาลผ้าใบ (วิลโลว์ชอร์) · กองแร่/รางรถแร่ (ดีปแคร์น) · ค่ายทหาร (เมียร์นูล) |
+| `talchor` | อาคารเฟิร์นเวลหลัก (`assets/village-town/*` inn forge healer market shop temple player-house · `buildings/house-02/03/hero` · `objects/*`) — **ขาดชุดที่ลบ v98.1428 ดูข้อ 6.1** | **ลำดับ 0: ข้อ 6.1** · หอคอยเวท · พิพิธภัณฑ์ · บ้านแถว 3 ชั้น (ชอราซา) · โรงสี/ยุ้งฉางร่วม (เฟิร์นเวล) · ต้นหลิว + เรือนพยาบาลผ้าใบ (วิลโลว์ชอร์) · กองแร่/รางรถแร่ (ดีปแคร์น) · ค่ายทหาร (เมียร์นูล) |
 | `palfren` | – | **ลำดับ 1 (เมืองทดลองแรก):** โกดังรอก ×2 · บ้าน S/M · โรงแรมท่า · ร้านยา · สภาพ่อค้า (แลนด์มาร์ก) · หอสัญญาณท่า · ชีทของประจำถนน (รอก ลังตรา ราวปลา กองเกลือ) |
 | `urathal` | – | ยุ้งเสาหิน · บ้าน S/M · ศาลเจ้าแท่นหิน · ห้องหมักไวน์ · อาคารสภาทรงกลม (ฟาลาซา) · เสาวัดน้ำ · ชีทค้างองุ่น/ไห |
 | `nirtal` | – | บ้านบนเสา S/M · หอเก็บค่าผ่าน ×2 · กว้านโซ่ · ท่าเรือทาสี · ชีททุ่น/รอกเรือ |
@@ -219,6 +219,27 @@ BUILDING: {role} — {tier: village / town / city} — {details from section 6 /
 | `texia-*` | – | (รอเมืองใหม่ใน 48.15) บ้านขั้นบันได ×3 แถบ · กำแพงกันดิน |
 
 ไวน์ฮอลโลว์ (อูราทาล): ระหว่างรอชุด `urathal` ใช้อาคารทาลชอร์ไปก่อนได้ + ของประจำถนนอูราทาล · ภาพแผนที่โลก `assets/world/settlements/vinehollow.webp` ปรับเป็นชุดอูราทาลเมื่อมีแล้ว
+
+### 6.1 ทาลชอร์ — ชุดที่ผู้สร้างลบใน v98.1428 และต้องเจนใหม่ (เพิ่ม 5 ธ.ค. 2026 · ตอนนี้ในเกมใช้อาคารวาดด้วยโค้ดแทน)
+
+> **prompt พร้อมสั่งทุกหลัง (ชุด 0 + ชุด 2):** `docs/PROMPTS-TALCHOR-BUILDINGS-TH.md`
+ใช้หัว prompt ข้อ 5 + REALM STYLE R1 · ขนาด footprint เป็นช่องแมพย่อย (กว้าง × ลึก) จาก `js/town-walk-maps.js` · แนบ `inn.webp` + `buildings/house-02.webp` เป็นภาพอ้างอิงมุม/สเกล
+
+| ไฟล์ที่จะวาง | ที่ | บทบาท | footprint | รายละเอียดจากใบประจำที่ (ข้อ 7) |
+|---|---|---|---|---|
+| `buildings/npc-house-1…8.webp` (8 แบบ) | เฟิร์นเวล · บรู๊คเมียร์ · วิลโลว์ชอร์ | บ้านชาวบ้าน 1–2 ชั้น | S–M | หลากขนาด/หลังคา ไม่ซ้ำกัน · หน้าบ้านหัน SE · มีปล่องควัน (เกมวางควันที่ตำแหน่งปล่อง) |
+| `buildings/towns/deepcairn-inn.webp` | ดีปแคร์น | โรงเตี๊ยมคนงาน | 3.4 × 3 | หมู่บ้านเหมืองเชิงเขาหิมะ · ทาลชอร์ฐานหินหนา หลังคามีหิมะบาง |
+| `buildings/towns/deepcairn-hall.webp` | ดีปแคร์น | บ้านหัวหน้าหมู่บ้าน | 2.6 × 2.4 | เหมือนข้างบน ขนาดเล็กกว่า |
+| (ใหม่) `buildings/towns/deepcairn-shop.webp` | ดีปแคร์น | ร้านเสบียงคนงาน | 2.6 × 2.4 | เดิมใช้ `npc-house-5` |
+| `buildings/towns/northgate-hall.webp` | ด่านเมียร์นูล | กองบัญชาการด่าน | 2.6 × 2.4 | ป้อมช่องเขา ทหาร หิมะ |
+| `buildings/towns/northgate-depot.webp` | ด่านเมียร์นูล | คลังเสบียงหลวง | 2 × 1.6 | |
+| `buildings/towns/northgate-inn.webp` | ด่านเมียร์นูล | โรงเตี๊ยมใต้กำแพง | 3.4 × 3 | |
+| `buildings/towns/northgate-camp.webp` | ด่านเมียร์นูล | ค่ายผู้อพยพ | 2 × 1.8 | เต็นท์/เพิงชั่วคราว ไม่ใช่อาคารถาวร |
+| (ใหม่) `buildings/towns/lakenhold-inn.webp` | ชอราซา (ย่านเดียว) | โรงเตี๊ยมริมจัตุรัส | 3.4 × 3 | นครหลวง ตึก 2–3 ชั้น · เดิมใช้ `npc-house-4` |
+| (ใหม่) `buildings/towns/lakenhold-shop.webp` | ชอราซา | ร้านค้าในย่าน | 2.6 × 2.4 | เดิมใช้ `npc-house-6` |
+| (ใหม่) `buildings/towns/thornwatch-inn.webp` | ธอร์นวอตช์ | โรงเตี๊ยมพราน | 3.4 × 3 | ค่ายสมาคมในป่า ไม้ซุง · เดิมใช้ `npc-house-7` |
+
+วางไฟล์แล้ว: ใน `js/town-walk-maps.js` เปลี่ยน `TEMP('…')` ของสถานีนั้นเป็น `'img:assets/village-town/buildings/towns/<ไฟล์>'` · บ้านเฟิร์นเวลตั้ง `NPC_HOUSE_ART=true` ใน `village-town.html` · รายละเอียดใน `docs/ART-NEEDED-TH.md` หัวข้อ "ค้างเจน 5 ธ.ค."
 
 ---
 
