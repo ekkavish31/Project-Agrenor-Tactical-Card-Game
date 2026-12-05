@@ -414,7 +414,9 @@ async function tick(){if(busy||root.QuestAnnouncement?.busy()||!G()||!V())return
  const step=STEPS[st.i];if(!step){st.mode='done';doSave();draw(true);return}const d=dataOf(step);
  if(step.skip?.(d)){st.i++;doSave();try{root.RunSlots?.tm?.mark()}catch(e){}draw(true);return}
  if(sale){d.sales=(d.sales||0)+1}
- if(step.id==='raid'&&d.fighting&&!document.getElementById('storyBattle')){d.fighting=false;doSave()}
+ /* v98.1434 · a STALE fight lock (the game was closed during a goat / pumpkin … fight and the temporary save did not re-open it) made questBattle() answer 'busy' for ever — a softlock.
+    A live fight always has its #storyBattle frame (the lock and the frame come and go together), so: no frame + no story resume still waiting (Resume handles that one) → clear it. tools/e2e-story-stale-fight.cjs */
+ if(d.fighting&&!document.getElementById('storyBattle')&&(step.id==='raid'||!(root.Resume?.peek?.()?.kind==='story'&&!root.Resume?.last?.()))){d.fighting=false;doSave()}
  step.tick?.(d);
  warmBattle(WARM_FOR[step.id]);
  if(root.Cutscene?.isPlaying()||tacticsOpen()||document.getElementById('storyBattle')){draw();return}
