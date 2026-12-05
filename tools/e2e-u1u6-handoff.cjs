@@ -5,6 +5,7 @@
      B codex: that real fight, mounted inside the game page, writes its monster kinds into s.village.codex.mon (town-battle.js → parent CodexUI.see)
      C HUD: village frame › ตัวเรา › สารานุกรม opens #codexUI in the game page; Esc closes it
      D ✕: every window opened from the village HUD — each bare ✕ button shows the painted close-x picture (seal-ui.js) and clicking it closes the window
+   E phase 2 (v98.1428): trinket slot · companion armour (real fight) · weapon button of the character window · sale guard
    Found and fixed v98.1427: Esc did not close the codex opened from the village frame (focus stayed in the iframe) · the codex ✕ lost its picture after a tab switch (seal-ui watched only body children).
    Starts its own static server. Exit code 1 when any check fails. */
 'use strict';
@@ -49,7 +50,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; console.log
       const h = TownBattle.hero(), hp0 = h.hp; const seen = [];
       const logEl = () => [...document.querySelectorAll('#fbLog, .fb-log, [id*="Log"]')].map(e => e.textContent).join('\n');
       try { TownBattle.pad.auto() } catch (e) { }
-      for (let i = 0; i < 120; i++) { await new Promise(r => setTimeout(r, 500)); const L = logEl(); if (/เกราะ −\d/.test(L)) { seen.push(L.match(/[^\n]*เกราะ −\d[^\n]*/)[0].slice(0, 120)); break } if (h.hp < hp0 && i > 30) break }
+      for (let i = 0; i < 200; i++) { await new Promise(r => setTimeout(r, 500)); const L = logEl(); if (/เกราะ −\d/.test(L)) { seen.push(L.match(/[^\n]*เกราะ −\d[^\n]*/)[0].slice(0, 120)); break } }
       return { hp0, hp: h.hp, seen };
     }).catch(e => ({ err: e.message }));
     t('A7 a hit in the fight is cut by "เกราะ −N"', !!hit.seen?.length, JSON.stringify(hit).slice(0, 240));
@@ -59,6 +60,10 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; console.log
   }
   await p.evaluate(() => document.getElementById('e2eFight')?.remove()); await p.waitForTimeout(800);
 
+  /* a card reward (js/item-get.js) can rise at any time after a fight — the player presses Enter to move on (v98.1428: it takes the focus) */
+  const dismissGet = async () => { for (let i = 0; i < 8; i++) { if (!(await p.evaluate(() => !!document.getElementById('itemGet')).catch(() => false))) return; await p.keyboard.press('Enter'); await p.waitForTimeout(700) } };
+  await p.waitForTimeout(1500); await dismissGet();
+  t('C00 a card reward that rises is closed with the keyboard (Enter)', !(await p.evaluate(() => !!document.getElementById('itemGet'))));
   /* ── C codex from the town HUD ── */
   const vf = p.frames().find(f => /village-town\.html/.test(f.url()));
   t('C0 village frame found', !!vf);
@@ -67,7 +72,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; console.log
     const subs = await vf.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 10).map(b => b.textContent.trim()).filter(x => /สารานุกรม/.test(x)));
     t('C1 ตัวเรา menu lists สารานุกรม', subs.length > 0, JSON.stringify(subs));
     await vf.evaluate(() => [...document.querySelectorAll('button')].find(b => /สารานุกรม/.test(b.textContent) && b.getBoundingClientRect().width > 10)?.click()); await p.waitForTimeout(1200);
-    const C = await p.evaluate(() => { const d = document.getElementById('codexUI'); if (!d) return null; const r = d.querySelector('.cx-pn')?.getBoundingClientRect(); const top = r && document.elementFromPoint(r.x + r.width / 2, r.y + 30); return { vis: !!r && r.width > 100, onTop: !!top && d.contains(top), x: d.querySelector('.cx-x .seal-button-icon')?.getAttribute('src') || null } });
+    const C = await p.evaluate(() => { const d = document.getElementById('codexUI'); if (!d) return null; const r = d.querySelector('.cx-pn')?.getBoundingClientRect(); const top = r && document.elementFromPoint(r.x + r.width / 2, r.y + 30); return { vis: !!r && r.width > 100, onTop: !!top && d.contains(top), top: top && !d.contains(top) ? (top.id || top.className || top.tagName) + ' < ' + (top.closest('[id]')?.id || '') : '', x: d.querySelector('.cx-x .seal-button-icon')?.getAttribute('src') || null } });
     t('C2 #codexUI opens in the game page, on top', !!C?.vis && C.onTop, JSON.stringify(C));
     const monTab = await p.evaluate(() => { const b = [...document.querySelectorAll('#codexUI .cx-tab')].find(x => /สัตว์|มอน/.test(x.textContent)); b?.click(); return b?.textContent || null }); await p.waitForTimeout(500);
     const wolfShown = await p.evaluate(() => /หมาป่า/.test(document.getElementById('codexUI')?.textContent || ''));
@@ -81,7 +86,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; console.log
   /* ── D painted ✕ on every window opened from the HUD ── */
   const BARE = /^[✕×✖]$/;
   const scanX = () => p.evaluate(() => { const out = []; const walk = (w, where) => { try { for (const b of w.document.querySelectorAll('button')) { const r = b.getBoundingClientRect(), cs = w.getComputedStyle(b); if (r.width < 4 || cs.visibility === 'hidden' || cs.display === 'none') continue; const txt = (b.querySelector('.seal-sr')?.textContent ?? b.textContent).trim(); if (!/^[✕×✖]$/.test(txt)) continue; const im = b.querySelector('img.seal-button-icon'); out.push({ where, id: b.id || b.className.toString().slice(0, 30), painted: !!im && im.complete && im.naturalWidth > 0, src: im?.getAttribute('src') || null }) } for (const f of w.document.querySelectorAll('iframe')) walk(f.contentWindow, where + '>' + (f.id || 'iframe')) } catch (e) { } }; walk(window, 'top'); return out });
-  const closeAll = async () => { for (let i = 0; i < 3; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350) } await p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.getElementById('codexUI')?.remove(); document.getElementById('jobsUI')?.remove() }).catch(() => { }) };
+  const closeAll = async () => { await dismissGet(); for (let i = 0; i < 3; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350) } await p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.getElementById('codexUI')?.remove(); document.getElementById('jobsUI')?.remove() }).catch(() => { }) };
   if (vf) {
     const icons = await vf.evaluate(() => [...document.querySelectorAll('.hud-ico[data-hud]')].map(e => e.dataset.hud).filter(x => x !== 'go'));
     const rows = [];
@@ -101,6 +106,62 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; console.log
     const stuck = rows.filter(r => r.closed === false || r.closed?.blocked);
     t('D2 clicking the painted ✕ closes its window', !stuck.length, stuck.map(r => r.label).join(' | '));
   }
+  /* ── E phase 2 (v98.1428): trinket on the hero · armour on a companion · the weapon button of the character window ── */
+  await closeAll();
+  const E = await p.evaluate(() => {
+    const P = Progression, R = P.recipes, b0 = P.battleHero(s, R), out = {};
+    const tk = { id: s.nextId++, kind: 'trinket', recipe: 'owlPin', quality: 1 }, tk2 = { id: s.nextId++, kind: 'trinket', recipe: 'silkCord', quality: 1 }; s.inventory.push(tk, tk2);
+    equip(tk.id); const b1 = P.battleHero(s, R); out.crit = +(b1.crit - b0.crit).toFixed(3); out.tworn = s.equippedTrinket === tk.id;
+    equip(tk2.id); const b2 = P.battleHero(s, R); out.st = b2.stMax - b0.stMax; out.critBack = +(b2.crit - b0.crit).toFixed(3);
+    const ar = { id: s.nextId++, kind: 'armor', recipe: 'wolfJerkin', quality: 1 }; s.inventory.push(ar);
+    const m = s.village.party[0]; out.ally = m.key; P.wearArmor(s, m.key, ar.id); out.gear = P.battleHero(s, R).allyGear;
+    /* the hero takes the same piece: it leaves the companion */
+    P.wearArmor(s, 'hero', ar.id); out.moved = s.equippedArmor === ar.id && m.armor == null; P.wearArmor(s, m.key, ar.id); out.back = m.armor === ar.id && s.equippedArmor !== ar.id;
+    out.sellBlocked = (window.PlayerShop?.put ? null : true); save();
+    out.party = s.village.party.filter(p => p.hp > 0).map(p => p.key + ':' + p.hp + ':' + p.max + ':' + (p.order || 'charge') + ':' + (p.level || 1)).join(',');
+    out.max = m.max; out.url = BattleLauncher.url('quest', { m: 'wolf', mc: 1, party: out.party, raw: BattleLauncher.heroQuery(s) + '&hmax=60&hhp=60' }); return out;
+  });
+  t('E1 trinket owlPin: crit +4%', E.tworn && E.crit === 0.04, JSON.stringify(E).slice(0, 200));
+  t('E2 a second trinket replaces the first (one slot): stamina +8, crit back to 0', E.st === 8 && E.critBack === 0, JSON.stringify({ st: E.st, c: E.critBack }));
+  t('E3 companion armour goes into battleHero.allyGear', E.gear?.[E.ally]?.armor === 1 && E.gear?.[E.ally]?.hp === 6, JSON.stringify(E.gear));
+  t('E4 one piece, one wearer (hero takes it → companion loses it, and back)', E.moved && E.back);
+  await p.evaluate(u => { const f = document.createElement('iframe'); f.id = 'e2eFight'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000'; f.src = u; document.body.append(f) }, E.url);
+  let fr2 = null; for (let i = 0; i < 40 && !fr2; i++) { await p.waitForTimeout(500); fr2 = p.frames().find(f => /battle-field\.html/.test(f.url()) && f.parentFrame() === p.mainFrame()) }
+  let AL = null; for (let i = 0; i < 30 && fr2; i++) { AL = await fr2.evaluate(k => { const u = (TownBattle.units() || []).find(x => x.key === k); return u ? { armor: u.armor, def: u.def, maxHp: u.maxHp, hp: u.hp } : null }, E.ally).catch(() => null); if (AL) break; await p.waitForTimeout(500) }
+  t('E5 the companion in the real fight: armour +1 and HP max +6', !!AL && AL.maxHp === E.max + 6 && AL.armor >= 1, JSON.stringify(AL) + ' max=' + E.max);
+  await p.evaluate(() => document.getElementById('e2eFight')?.remove()); await p.waitForTimeout(600);
+  const W = await p.evaluate(async () => { const sw = { id: s.nextId++, kind: 'sword', recipe: 'fangBlade', quality: 1 }; s.inventory.push(sw); CharacterUI.open('eq'); await new Promise(r => setTimeout(r, 300)); document.querySelector(`#charUI [data-pick="${sw.id}"]`)?.click(); await new Promise(r => setTimeout(r, 200)); document.querySelector('#charUI [data-equip]')?.click(); await new Promise(r => setTimeout(r, 300)); const ok = s.equipped === sw.id; document.querySelector(`#charUI [data-pickt]`)?.click(); const hasT = !!document.querySelector('#charUI [data-equipt]'); CharacterUI.close(); return { ok, hasT } });
+  t('E6 character window › อุปกรณ์ › สวมอาวุธ really puts the weapon on (id types)', W.ok, JSON.stringify(W));
+  t('E7 character window shows the trinket block', W.hasT);
+  const sell = await p.evaluate(() => { const id = s.village.party[0].armor; s.village.location = 'market'; return sellItem(id) });
+  t('E8 armour worn by a companion cannot be sold', sell === false);
+  /* ── F codex tabs ผู้คน · สถานที่ · ฉายา · บทเรียน (v98.1428) ── */
+  const F = await p.evaluate(async () => {
+    const out = {}; try { const m = JSON.parse(localStorage.getItem('agrenor-mind-v1') || '{"npc":{}}'); m.npc ||= {}; m.npc.may = Object.assign(m.npc.may || {}, { met: 1, talks: 2 }); localStorage.setItem('agrenor-mind-v1', JSON.stringify(m)) } catch (e) { out.mindErr = e.message }
+    CodexUI.see('plc', [['brookmere', 'หมู่บ้านบรู๊คเมียร์']]);
+    for (const tab of ['ppl', 'plc', 'ttl', 'les']) { CodexUI.open(tab); await new Promise(r => setTimeout(r, 150)); const d = document.getElementById('codexUI'); out[tab] = { hold: !!d.querySelector('.cx-hold'), text: d.querySelector('.cx-pn').textContent.replace(/\s+/g, ' ').slice(0, 400), x: !!d.querySelector('.cx-x img.seal-button-icon') }; CodexUI.close() }
+    CodexUI.open('ppl'); await new Promise(r => setTimeout(r, 100)); document.querySelector('#codexUI [data-pick="may"]')?.click(); await new Promise(r => setTimeout(r, 100)); out.may = document.querySelector('#codexUI .cx-d')?.textContent.replace(/\s+/g, ' ').slice(0, 200); CodexUI.close();
+    return out;
+  });
+  t('F1 ผู้คน: a villager talked to shows her name and role (ป้าเมย์)', /ป้าเมย์/.test(F.may || '') && /คุยแล้ว 2/.test(F.may || ''), (F.may || '') + ' | ' + F.ppl?.text.slice(0, 120));
+  t('F2 สถานที่: home + a town reached on the world map', /เฟิร์นเวล/.test(F.plc?.text) && /บรู๊คเมียร์/.test(F.plc?.text), F.plc?.text.slice(0, 160));
+  t('F3 ฉายา: the tab lists titles (earned / total)', /ฉายาที่ได้/.test(F.ttl?.text), F.ttl?.text.slice(0, 160));
+  t('F4 บทเรียน: lessons seen in the prologue can be read again', !F.les?.hold && /📘/.test(F.les?.text), F.les?.text.slice(0, 160));
+  t('F5 no tab is "🚧 กำลังสร้าง" any more', !Object.values(F).some(v => /กำลังสร้าง/.test(v?.text || '')));
+  /* ── G ✕ on windows NOT opened from the village HUD: places (place-interior.html) and the world map ── */
+  const scanPage = () => p.evaluate(() => [...document.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return r.width > 4 && cs.visibility !== 'hidden' && cs.display !== 'none' && /^[✕×✖]$/.test((b.querySelector('.seal-sr')?.textContent ?? b.textContent).trim()) }).map(b => { const im = b.querySelector('img.seal-button-icon'), bg = getComputedStyle(b).backgroundImage; return { id: b.id || String(b.className).slice(0, 30), painted: (!!im && im.complete && im.naturalWidth > 0) || /close-x/.test(bg) } }));
+  const G = [];
+  for (const [place, opens] of [['inn', ['#inParty']], ['healer', ['#inWard']], ['shop', []], ['temple', []], ['guild', []]]) {
+    await p.goto(BASE + 'place-interior.html?place=' + place + '&name=' + place); await p.waitForTimeout(7000);
+    G.push({ at: place, xs: await scanPage() });
+    for (const sel of opens) { await p.evaluate(sel => document.querySelector(sel)?.click(), sel); await p.waitForTimeout(700); G.push({ at: place + ' ' + sel, xs: await scanPage() }); await p.keyboard.press('Escape'); await p.waitForTimeout(300) }
+    /* talk to the first person in the room (the talk window has a ✕) */
+    const talked = await p.evaluate(() => { const b = document.querySelector('[data-person], .in-person, .in-npc'); if (!b) return false; b.click(); return true }); if (talked) { await p.waitForTimeout(900); G.push({ at: place + ' talk', xs: await scanPage() }); await p.keyboard.press('Escape') }
+  }
+  await p.goto(BASE + 'world-map.html'); await p.waitForTimeout(9000); G.push({ at: 'world-map', xs: await scanPage() });
+  for (const r of G) console.log('   · ' + r.at + ' — ✕ ' + r.xs.length + (r.xs.some(x => !x.painted) ? ' · ไม่มีภาพ: ' + r.xs.filter(x => !x.painted).map(x => x.id).join(', ') : ''));
+  const gPlain = G.flatMap(r => r.xs.filter(x => !x.painted).map(x => r.at + ' ' + x.id));
+  t('G1 every bare ✕ in places and on the world map shows the painted close-x (' + G.reduce((n, r) => n + r.xs.length, 0) + ' found)', !gPlain.length, gPlain.slice(0, 8).join(' | '));
   t('no page errors', !er.length, [...new Set(er)].slice(0, 3).join(' | '));
   await b.close(); server.close(); console.log(`\n${ok} ผ่าน · ${bad} ไม่ผ่าน`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

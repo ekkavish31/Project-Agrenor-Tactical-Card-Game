@@ -109,7 +109,7 @@ const SellCards=(()=>{const rate=()=>typeof VENDOR_RATE==='number'?VENDOR_RATE:.
  function sell(kind,key,force){if(!force&&!atMarket())return 'ขายได้ที่ตลาด';const p=price(kind,key);if(!p)return 'การ์ดนี้ขายไม่ได้';const nm=name(kind,key);
   if(kind==='item'){if(!hasItem(key))return 'ไม่มีการ์ดนี้แล้ว';addItem(key,-1)}
   else if(kind==='material'){if(!(s.village.materials[key]>0))return 'ไม่มีการ์ดนี้แล้ว';s.village.materials[key]--}
-  else if(kind==='gear'){const x=s.inventory.find(x=>x.id===Number(key));if(!x)return 'ไม่มีการ์ดนี้แล้ว';if(s.equipped===x.id||s.equippedArmor===x.id)return 'ถอดอุปกรณ์ก่อนขาย';s.inventory.splice(s.inventory.indexOf(x),1)}
+  else if(kind==='gear'){const x=s.inventory.find(x=>x.id===Number(key));if(!x)return 'ไม่มีการ์ดนี้แล้ว';if(s.equipped===x.id||s.equippedArmor===x.id||s.equippedTrinket===x.id||(s.village?.party||[]).some(p=>p.armor===x.id))return 'ถอดอุปกรณ์ก่อนขาย';s.inventory.splice(s.inventory.indexOf(x),1)}
   s.village.coins+=p;save();return 'ขาย '+nm+' ได้ ◉ '+p}
  const button=(kind,key)=>{const p=price(kind,key);return p&&atMarket()?`<button type="button" data-sellc="${kind}:${key}">ขาย</button>`:''};
  return {price,sell,button,atMarket}})();window.SellCards=SellCards;

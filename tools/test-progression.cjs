@@ -62,7 +62,14 @@ ok(P.recipeMissing(g.village, P.ZONE_RECIPES.fangBlade) === '', 'fang blade affo
 ok(/crystalShard|ผลึก/.test(P.recipeMissing(g.village, P.ZONE_RECIPES.crystalHammer)), 'crystal hammer needs crystal shards');
 P.spendRecipe(g.village, P.ZONE_RECIPES.fangBlade);
 ok(g.village.materials.iron === 3 && !g.village.bag.wolfFang, 'spending removes materials and goods');
-for (const [k, r] of Object.entries(P.ZONE_RECIPES)) ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
+for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind !== 'armor' && r.kind !== 'trinket') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
+/* v98.1428 · armour (phase 1) and trinkets (phase 2) are not star-tiered weapons: they need a level, a price, and give only their own values (no element) */
+for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind === 'armor' || r.kind === 'trinket') ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst), `gear recipe ${k} has a level, a price and a value`);
+{ const g = { inventory: [{ id: 1, kind: 'trinket', recipe: 'owlPin' }, { id: 2, kind: 'armor', recipe: 'chainMail' }], village: { character: { level: 1, xp: 0, points: 0, stats: {} }, party: [{ key: 'bram', hp: 40, max: 40 }] } };
+  const c0 = P.heroCombat(g).crit; g.equippedTrinket = 1; ok(Math.abs(P.heroCombat(g).crit - c0 - .04) < 1e-9, 'trinket adds its crit');
+  ok(P.wearArmor(g, 'bram', 2) && g.village.party[0].armor === 2 && P.wornBy(g, 2) === 'bram', 'a companion wears armour');
+  ok(P.allyGear(g).bram?.armor === 2, 'allyGear carries the companion armour');
+  P.wearArmor(g, 'hero', 2); ok(g.equippedArmor === 2 && g.village.party[0].armor == null, 'one armour piece, one wearer'); }
 
 // battle XP: 3–4 ordinary wins reach level 2
 const win = P.battleXp({ dang: .3, kills: 2 });

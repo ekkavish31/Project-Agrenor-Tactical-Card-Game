@@ -103,6 +103,7 @@
       const next = () => { if (closing) return; if (i < items.length - 1) { i++; paint() } else close() };
       const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation() } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); next() } };
       document.addEventListener('keydown', key, true);
+      try { el.tabIndex = -1; el.focus({ preventScroll: true }) } catch (e) { }   /* v98.1428 · shown while the village frame had focus: Enter / Space never reached this page */
       el.addEventListener('click', e => e.stopPropagation());   /* v98.1053 · only the button moves on / closes: a click anywhere else does nothing */
       requestAnimationFrame(() => { el.classList.add('on'); paint() });
     }));

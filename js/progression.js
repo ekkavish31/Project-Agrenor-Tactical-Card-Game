@@ -42,6 +42,13 @@
     snowCloak: { name: 'เสื้อคลุมขนหิมะ', kind: 'armor', armor: 1, ahp: 14, level: 3, cost: { wood: 1 }, goods: { frostFur: 3, owlFeather: 2 }, sell: 90, xp: 35, zone: 'ทุ่งหิมะ' },
     crystalMail: { name: 'เกราะผลึกแร่', kind: 'armor', armor: 3, ahp: 0, level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 3 }, sell: 130, xp: 45, zone: 'เนินเขา · บึง' },
     frostPlate: { name: 'เกราะน้ำค้างแข็งหนา', kind: 'armor', armor: 3, ahp: 10, level: 4, cost: { iron: 3, coal: 2 }, goods: { iceCore: 1, frostFur: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
+    /* v98.1428 · เฟส 2 เครื่องประดับ (ร่าง AI · ข้อเสนอรอผู้สร้างอนุมัติ · docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md) — ช่องเดียว g.equippedTrinket · ไม่มีธาตุ · ไม่เข้าออร์เดอร์รายวัน (kind 'trinket')
+       ค่า: tpow = การ์ดอาวุธ +N · tcrit = คริติคอล · tst = แรงในสนามรบ · ahp = HP · armor = เกราะ */
+    fangCharm: { name: 'จี้เขี้ยวหมาป่า', kind: 'trinket', tpow: 1, level: 1, cost: { iron: 1 }, goods: { wolfFang: 3 }, sell: 40, xp: 15, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
+    owlPin: { name: 'เข็มกลัดขนนกเค้า', kind: 'trinket', tcrit: .04, level: 2, cost: { iron: 1 }, goods: { owlFeather: 3 }, sell: 50, xp: 20, zone: 'ทุ่งหิมะ (นกเค้า)' },
+    silkCord: { name: 'สายรัดใยแมงมุม', kind: 'trinket', tst: 8, level: 2, cost: { wood: 1 }, goods: { spiderSilk: 4 }, sell: 45, xp: 20, zone: 'ป่าลึก (แมงมุม)' },
+    pearlBand: { name: 'กำไลไข่มุก', kind: 'trinket', ahp: 8, level: 3, cost: { iron: 1, coal: 1 }, goods: { pearl: 2 }, sell: 85, xp: 35, zone: 'หาดทราย' },
+    glowChain: { name: 'สร้อยผลึกเรืองแสง', kind: 'trinket', armor: 1, tst: 4, level: 3, cost: { iron: 2, coal: 1 }, goods: { glowCrystal: 2, crystalShard: 1 }, sell: 95, xp: 40, zone: 'เนินเขา · บึง' },
     frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' }
   };
 
@@ -125,22 +132,35 @@
   /* what the card battle uses (js/flat-battle.js): bonus damage on weapon cards / element cards, crit chance, armour, stamina cap */
   /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
   function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0 } }
+  /* v98.1428 · เฟส 2: เครื่องประดับ (g.equippedTrinket) + เกราะของเพื่อนร่วมทีม (s.village.party[i].armor = inventory id · ชิ้นหนึ่งสวมได้คนเดียว) */
+  function trinketBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedTrinket && x.kind === 'trinket'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, power: r?.tpow || 0, crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0 } }
+  function allyArmor(g, m, recipes) { const it = m?.armor != null ? (g.inventory || []).find(x => x.id === m.armor && x.kind === 'armor') : null; const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0 } }
+  /* who wears this inventory piece: 'hero' · the companion's key · null */
+  function wornBy(g, id) { if (id == null) return null; if (g.equipped === id || g.equippedArmor === id || g.equippedTrinket === id) return 'hero'; const m = (g.village?.party || []).find(p => p.armor === id); return m ? m.key : null }
+  /* put an armour piece on someone ('hero' or a companion key) — taken off whoever wore it first; id null = take off */
+  function wearArmor(g, who, id) {
+    const it = id == null ? null : (g.inventory || []).find(x => x.id === id && x.kind === 'armor'); if (id != null && !it) return false;
+    if (it) { if (g.equippedArmor === id) g.equippedArmor = null; for (const p of g.village?.party || []) if (p.armor === id) delete p.armor }
+    if (who === 'hero') g.equippedArmor = it ? id : null; else { const m = (g.village?.party || []).find(p => p.key === who); if (!m) return false; if (it) m.armor = id; else delete m.armor }
+    return true;
+  }
+  function allyGear(g, recipes) { const o = {}; for (const m of g.village?.party || []) { const A = allyArmor(g, m, recipes); if (A.item) o[m.key] = { armor: A.armor, hp: A.hp } } return o }
   function heroCombat(g, recipes) {
-    const AB = armorBonus(g, recipes);
+    const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes); AB.armor += TB.armor; AB.hp += TB.hp;
     const lv = heroLevel(g), w = equipped(g), wb = weaponAtk(w, recipes);
     const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2), spell = Math.floor(stat(g, 'knowledge') / 2) + Math.floor((lv - 1) / 3);
     const armor = Math.floor((lv - 1) / 3), stMax = (g.maxStamina || heroMaxStamina(lv)) + 4 * stat(g, 'endurance');
     const J = jobCombat(g).mods;   /* v97.18: the job's stat changes */
     const TM = root.Titles?.mods(g) || {};   /* v98.41: equipped titles (js/titles.js) */
     { const AM = root.Chaos?.affixMods(w?.affix) || {}; for (const k of Object.keys(AM)) TM[k] = (TM[k] || 0) + AM[k] }   /* v98.66 · the weapon's chaos affix (js/chaos.js) */
-    return { power: power + (J.power || 0) + (TM.power || 0), spell: spell + (J.spell || 0) + (TM.spell || 0), crit: Math.min(.35, .02 * stat(g, 'precision') + (J.crit || 0) + (TM.crit || 0)), armor: Math.max(0, armor + (J.armor || 0) + (TM.armor || 0) + AB.armor), stMax: stMax + (TM.st || 0), level: lv, weapon: wb, atk: BASE_ATK + power + (J.power || 0) + (TM.power || 0), def: BASE_DEF + armor + (TM.armor || 0) + AB.armor, hpMod: (J.hp || 0) + (TM.hp || 0) + AB.hp };
+    return { power: power + (J.power || 0) + (TM.power || 0) + TB.power, spell: spell + (J.spell || 0) + (TM.spell || 0), crit: Math.min(.35, .02 * stat(g, 'precision') + (J.crit || 0) + (TM.crit || 0) + TB.crit), armor: Math.max(0, armor + (J.armor || 0) + (TM.armor || 0) + AB.armor), stMax: stMax + (TM.st || 0) + TB.st, level: lv, weapon: wb, atk: BASE_ATK + power + (J.power || 0) + (TM.power || 0) + TB.power, def: BASE_DEF + armor + (TM.armor || 0) + AB.armor, hpMod: (J.hp || 0) + (TM.hp || 0) + AB.hp };
   }
   /* the hero as sent into a battle frame: combat profile + the stamina to start with (tired heroes start lower) */
   function battleHero(g, recipes) {
     const c = heroCombat(g, recipes);
     const j = jobCombat(g);   /* v97.18: job id, passive and look go into the battle (the arena page does not load this file) */
     const gear = equipped(g), wk = gear?.kind;   /* v98.332 · the lead fights with what he carries: the father's knife until he forges something else */
-    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, ...j.pass, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
+    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, allyGear: allyGear(g, recipes), ...j.pass, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
   }
   const battleParam = (g, recipes) => 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes)));
   /* missing materials for a recipe (materials in v.materials, goods in v.bag) — '' when enough */
@@ -164,7 +184,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { armorBonus, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
