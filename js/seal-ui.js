@@ -26,8 +26,10 @@ function decorate(container,closeOnly){
 function boot(){
  const panel=document.getElementById('panel');if(panel){decorate(panel);new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1)decorate(n)}).observe(panel,{childList:true,subtree:true})}
  // Only top-level overlays: avoid observing the animated game/map subtree.
- new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches(scope))decorate(n);else decorate(n,true)}}).observe(document.body,{childList:true});
- for(const n of document.body.children)if(!n.matches(scope))decorate(n,true);
+ /* v98.1427 · an overlay that re-renders its own innerHTML (codex tabs, job pick…) lost the painted ✕ — watch the inside of overlays that carry a ✕, ✕ only */
+ const watched=new WeakSet(),watch=n=>{if(watched.has(n)||!n.querySelector?.('button[data-seal-icon="close"]'))return;watched.add(n);new MutationObserver(records=>{for(const r of records)for(const m of r.addedNodes)if(m.nodeType===1)decorate(m,true)}).observe(n,{childList:true,subtree:true})};
+ new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches(scope))decorate(n);else{decorate(n,true);watch(n)}}}).observe(document.body,{childList:true});
+ for(const n of document.body.children)if(!n.matches(scope)){decorate(n,true);watch(n)}
  document.querySelectorAll(scope).forEach(decorate);
 }
 root.SealUI={decorate};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
