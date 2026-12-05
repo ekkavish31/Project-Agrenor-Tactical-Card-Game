@@ -41,8 +41,11 @@
         G.day = day; G.taken = false; G.offers = [['กวาดล้างสัตว์ร้ายรอบหมู่บ้าน', 3], ['คุ้มกันทางเกวียน', 5], ['ล่าค่าหัวกลุ่มโจรป่า', 7]].map(([t, n]) => { const k = n + Math.floor(r() * 3); return { label: t + ' (ล้ม ' + k + ' ตัว)', n: k, reward: 25 + k * 11 } }) }
       return G;
     }
-    function service(k) {
-      E.S = L.save(); const pay = c => { if (E.S.gold < c) { toast('เงินไม่พอ'); return false } E.S.gold -= c; return true };
+    /* v98.1431 · USER-TODO ⑫ Juiciness (ก): a paid service clinks, its item flies from the button to the HUD and the coin number flashes −N (js/buy-fx.js) */
+    const BUY_ICON = { potion: '🧪', flare: '🎆', food: '🍞', offer: '🕯' };
+    function service(k, btn) {
+      let paid = 0; const from = btn?.getBoundingClientRect?.();
+      E.S = L.save(); const pay = c => { if (E.S.gold < c) { toast('เงินไม่พอ'); return false } E.S.gold -= c; paid += c; return true };
       if (k.startsWith('take:')) { const G = contract(), o = G.offers[+k.slice(5)]; if (!o || G.taken || G.active) return; G.active = { ...o, base: E.S.kills || 0 }; G.taken = true; L.writeSave(E.S); toast('📜 รับงาน: ' + o.label) }
       else if (k === 'contest') { const S0 = E.S; window.Garden?.contestPanel(S0, () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }   /* v97.81 · the harvest contest */
       else if (k === 'bounty') { const S0 = E.S; window.Bounties.panel(S0, 'fernvale', () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }
@@ -69,6 +72,7 @@
       else if (k === 'pray') { const day = CLK.read().day; if ((E.S.prayDay || 0) === day) return; E.S.prayDay = day; E.S.prays = (E.S.prays || 0) + 1; { const wp = window.Offices?.perk(E.S, 'warden') || 0; if (wp) for (const m of [...E.S.party, ...E.S.bench]) m.hp = Math.min(m.max, m.hp + Math.round(m.max * .3 * wp)) } FC()?.add('temple', 1, 'ภาวนาที่วิหาร'); E.S.fatigue = (E.S.fatigue || 0) - 40; const k2 = VP('shrine') ? .5 : .3; E.S.hp = Math.min(E.S.maxHp || 60, (E.S.hp ?? 60) + Math.round((E.S.maxHp || 60) * k2)); L.writeSave(E.S); toast('🙏 ใจสงบลง · HP +' + Math.round(k2 * 100) + '%') }
       else if (k === 'offer') { if (!pay(25)) return; E.S.potions = (E.S.potions || 0) + 1 + (FC()?.rank('temple') >= 2 ? 1 : 0); FC()?.add('temple', 4, 'ถวายเงินบำรุงวิหาร'); L.writeSave(E.S); toast('🕯 ถวายแล้ว · ได้น้ำมนต์ (ยาฟื้นฟู) 1 ขวด') }
       hud._html = ''; hudSync();
+      if (paid) { try { window.PlaceHud?.refresh?.() } catch (e) { } window.BuyFx?.play({ from, icon: BUY_ICON[k], cost: paid }) }
     }
 
     /* v98.1196 · the inn's party panel + room rental and the healer's ward (moved unchanged from interior.js; DOM panels — the host gives the modal state / room refresh through E) */

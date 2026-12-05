@@ -3,6 +3,9 @@
      key = the bag / materials key of the item (js/adventure-data.js CONSUMABLES · GOODS · EVENT_CARDS, or a material such as iron) — the card is found by CardStudio ('c-' · 'g-' · 'ev-' · 'mt-' + key)
    The card rises out of golden light and turns face-up, sparks fall around it, then its name · count · kind · the short story of the thing (js/card-lore.js) · the one-line rule are shown;
    several items are shown one after another (◀ ▶ dots) — Enter / Space / click = next / close, Esc = close. On close the card flies to the book button (🎒 สมุดผนึก) when it is on screen.
+   v98.1431 · USER-TODO ⑫ Juiciness (ข) (creator 5 Dec 2026 "ทำ"): SMALL things (every item rarity 'common' or a plain material, no battle / event card) get a compact
+   corner card (~1.2 s, item-get sound, flies to the book button, takes no focus / keys) · anything rarer or any card keeps the full scene, which now also plays
+   the item-get sound when the card appears. opt.full = true forces the full scene · opt.compact = true forces the corner card.
    This only SHOWS the reward — the caller has already put the items in the bag (so a failure here can never lose an item). Does nothing when run twice at once (queued). */
 (function (root) {
   'use strict';
@@ -19,7 +22,7 @@
     const rule = lore?.use || (d.text || '').split(' · ')[0] || '';
     const desc = lore?.desc || d.text || '';
     const tags = /^[at]-/.test(id || '') && root.FlatBattle?.cardTags ? root.FlatBattle.cardTags(id.slice(2)) : [];   /* v98.1326 · combo tags */
-    return { key, id, name, kind: kind + (tags.length ? ' · ' + tags.map(t => '#' + t).join(' ') : ''), desc, rule, note: lore?.note || '', html: id ? root.CardStudio.renderCard(id, { mini: false }) : '', icon: d.icon || '🎁' };
+    return { key, id, rarity: d.rarity || (id && /^(c|g|mt)-/.test(id) || !id ? 'common' : 'card'), name, kind: kind + (tags.length ? ' · ' + tags.map(t => '#' + t).join(' ') : ''), desc, rule, note: lore?.note || '', html: id ? root.CardStudio.renderCard(id, { mini: false }) : '', icon: d.icon || '🎁' };
   }
 
   function css() {
@@ -58,7 +61,13 @@
 #itemGet.fly .ig-card{transition:transform .7s cubic-bezier(.5,0,.8,.4),opacity .7s;transform:translate(var(--fx,30vw),var(--fy,30vh)) scale(.12);opacity:0}
 #itemGet.fly .ig-info{opacity:0;transition:.25s}
 @media(max-width:760px){#itemGet .ig-box{flex-direction:column;overflow:auto;gap:14px}#itemGet .ig-card{width:min(210px,52vw)}#itemGet .ig-info{max-width:92vw;text-align:center;height:auto;max-height:46vh}#itemGet .ig-bar{justify-content:center}}
-@media(prefers-reduced-motion:reduce){#itemGet .ig-spark{animation:none}#itemGet .ig-card .ig-in{transition:none}}`;
+@media(prefers-reduced-motion:reduce){#itemGet .ig-spark{animation:none}#itemGet .ig-card .ig-in{transition:none}}
+#itemGetMini{position:fixed;right:max(14px,2vw);top:78px;z-index:9000;display:flex;flex-direction:column;gap:6px;pointer-events:none;font-family:AgThai,VillageThai,system-ui,sans-serif}
+#itemGetMini .igm{display:flex;align-items:center;gap:10px;min-width:180px;max-width:min(320px,80vw);padding:7px 14px 7px 8px;border-radius:10px;background:linear-gradient(#f6ecd2,#e6d3a6);color:#3a2610;border:2px solid #b98524;box-shadow:0 6px 16px #0008,0 0 18px #ffcf6a66;transform:translateX(120%);opacity:0;transition:transform .38s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+#itemGetMini .igm.on{transform:none;opacity:1}#itemGetMini .igm.fly{transition:transform .5s cubic-bezier(.5,0,.8,.4),opacity .5s;transform:translate(var(--fx,0),var(--fy,-40px)) scale(.2);opacity:0}
+#itemGetMini .igm-pic{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:28px;border-radius:8px;background:#3a2e18;border:1px solid #d9b46b;overflow:hidden}#itemGetMini .igm-pic img{width:100%;height:100%;object-fit:contain}
+#itemGetMini small{display:block;font-size:11px;color:#8a5a1a;letter-spacing:.3px}#itemGetMini b{font-size:16px;line-height:1.2}#itemGetMini em{font-style:normal;margin-left:6px;color:#a0620e;font-weight:800}
+@media(prefers-reduced-motion:reduce){#itemGetMini .igm,#itemGetMini .igm.fly{transition:opacity .2s;transform:none}}`;
     document.head.append(s);
   }
 
@@ -68,10 +77,31 @@
     const one = u => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => { }).then(res); im.onerror = res; im.src = u; (preloadPics.keep ||= []).push(im) });
     return Promise.race([Promise.all([...urls].map(one)), new Promise(r => setTimeout(r, 10000))]);
   }
+
+  /* v98.1431 · the compact corner card for small things (see the header) */
+  const isSmall = items => items.every(it => it.rarity === 'common' && !/^(a|t|m|e|ev)-/.test(it.id || ''));
+  function mini(items, opt) {
+    return new Promise(resolve => {
+      let box = document.getElementById('itemGetMini'); if (!box) { box = document.createElement('div'); box.id = 'itemGetMini'; box.setAttribute('aria-live', 'polite'); document.body.append(box) }
+      const rows = items.map(it => { const r = document.createElement('div'); r.className = 'igm'; r.setAttribute('role', 'status');
+        r.innerHTML = `<span class="igm-pic">${esc(it.icon)}</span><span><small>${esc(it.kicker || opt.kicker || 'ได้รับไอเทม')}</small><b>${esc(it.name)}</b><em>×${it.n}</em></span>`;
+        if (it.key) { const im = new Image(); im.alt = ''; im.onload = () => { const p = r.querySelector('.igm-pic'); p.textContent = ''; p.append(im) }; im.src = 'assets/cards/item/' + it.key + '.webp' }   /* the item picture when it exists, else the emoji stays */
+        box.append(r); return r });
+      try { root.Sfx?.play?.('item-get') } catch (e) { }
+      requestAnimationFrame(() => requestAnimationFrame(() => rows.forEach((r, k) => setTimeout(() => r.classList.add('on'), k * 90))));
+      const stay = 1200 + 150 * (rows.length - 1);
+      setTimeout(() => {
+        const btn = document.querySelector('#bagBtn,[data-menu="bag"],#openBook,button[aria-label="สมุดผนึก"]'), t = btn?.getBoundingClientRect();
+        for (const r of rows) { const c = r.getBoundingClientRect(); if (t && t.width) { r.style.setProperty('--fx', Math.round(t.left + t.width / 2 - (c.left + c.width / 2)) + 'px'); r.style.setProperty('--fy', Math.round(t.top + t.height / 2 - (c.top + c.height / 2)) + 'px') } r.classList.add('fly') }
+        setTimeout(() => { rows.forEach(r => r.remove()); if (!box.children.length) box.remove(); resolve() }, 520);
+      }, stay);
+    });
+  }
   function run(list, opt) {
     const items = (list || []).filter(x => x && (x.key || x.id) && (x.n || 1) > 0).map(x => ({ ...info(x.key ?? String(x.id).replace(/^[a-z]+-/, ''), x.id), n: x.n || 1, text: x.text, kicker: x.kicker }));
     if (!items.length || !document.body) return Promise.resolve();
     css();
+    if (opt.compact || (!opt.full && isSmall(items))) return mini(items, opt);
     /* v98.1227 · EVERY picture of the cards (art · frame · element orb · icons) is downloaded and decoded BEFORE the scene opens: the card used to rise out of the light with an empty green art window that filled in later */
     return preloadPics(items.map(it => it.html || '').join('') + items.map(it => it.key ? `src="assets/cards/item/${it.key}.webp"` : '').join('')).then(() => new Promise(resolve => {
       const el = document.createElement('div'); el.id = 'itemGet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'ได้รับไอเทม');
@@ -89,7 +119,7 @@
           + `<div class="ig-desc">${esc(it.desc)}</div>${it.note ? `<div class="ig-note">“${esc(it.note)}”</div>` : ''}${it.rule ? `<div class="ig-rule">${esc(it.rule)}</div>` : ''}`
           + `${it.text || opt.from || opt.text ? `<div class="ig-from">${esc(it.text || opt.text || opt.from)}</div>` : ''}</div>`
           + `<div class="ig-bar"><button type="button" class="ig-btn">${last ? 'เก็บเข้าสมุดผนึก' : 'ต่อไป ▶'}</button>${items.length > 1 ? `<span class="ig-dots">${items.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>` : ''}</div>`;
-        try { root.Sfx?.play?.(last ? 'ui-confirm' : 'ui-click') } catch (e) { }
+        try { root.Sfx?.play?.(i === 0 ? 'item-get' : last ? 'ui-confirm' : 'ui-click') } catch (e) { }   /* v98.1431 · a sound when the card appears */
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
         inf.querySelector('.ig-btn').onclick = ev => { ev.stopPropagation(); next() };
       };
