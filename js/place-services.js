@@ -135,7 +135,8 @@
       E.close(); if (!line) { let quest = false; try { if (parent !== window) quest = !!parent.Story?.talked?.(a.p.id) } catch (e) { }
         if (quest) {   /* v98.664 · a quest step: the story scene plays, no talk window */
           /* v98.687 · in a visit house (just the door + the owner) there is nothing to do once the scene has played: the player was left on the empty door page. Leave when the scene ends (or at once if it never started) */
-          if (VISIT) { const t0 = Date.now(); let started = false; const iv = setInterval(() => { let playing = false; try { playing = !!parent.Cutscene?.isPlaying?.() } catch (e) { } if (playing) started = true; if ((started && !playing) || (!started && Date.now() - t0 > 6000) || Date.now() - t0 > 90000) { clearInterval(iv); leave() } }, 400) }
+          if (VISIT) { let seen = 0, started = false; const iv = setInterval(() => { if (document.hidden) return;   /* v98.1429 · R3: only time the player can SEE counts — a folded screen / other tab must not walk them out of the house before the scene starts */
+            seen += 400; let playing = false; try { playing = !!parent.Cutscene?.isPlaying?.() } catch (e) { } if (playing) started = true; if ((started && !playing) || (!started && seen > 6000) || seen > 90000) { clearInterval(iv); leave() } }, 400) }
           return
         }
       }

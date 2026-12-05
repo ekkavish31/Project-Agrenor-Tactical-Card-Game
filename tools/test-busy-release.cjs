@@ -1,6 +1,7 @@
 /* v98.1426 · node tools/test-busy-release.cjs — Master Audit ข้อ 16 R2 "ธงยุ่งค้าง" with a REAL error:
    the world map's walk sets busy = true, then a step throws (simulated: WorldGen.stepCost throws inside the step).
    Before v98.1426 the flag stayed true and the whole map ignored every click until a reload; now it is released in a finally.
+   + the battle scene: a combat card whose animation throws must not leave TownBattle.busy() true (v98.1429).
    Checks: (1) the thrown step leaves WorldMap.busy() === false · (2) after the fault is removed, a click on a neighbour moves the hero again. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -40,6 +41,30 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('ok 
       ok(moved, 'the next click walks again (the map answers)');
     }
   }
+  /* v98.1429 · the same in the BATTLE scene (js/town-battle.js 12 busy flags): a combat card whose animation throws (simulated: TacticsDecks.STYLE
+     throws inside heroAction) must not leave the battle "busy" — before v98.1426 every card / move / end turn answered "รอสักครู่" for good */
+  { const q = await b.newPage({ viewport: { width: 1280, height: 720 } }), qe = []; q.on('pageerror', e => qe.push(e.message));
+    await q.goto(BASE + 'battle-field.html?battle=1&dbg=1');
+    const up = await q.waitForFunction(() => window.TownBattle?.state?.()?.turn === 'hero' && document.querySelector('#fbCombat .fb-card') && window.TownBattle.calm?.(), null, { timeout: 60000 }).then(() => true).catch(() => false);
+    ok(up, 'battle scene booted (hero turn, a combat card in hand, calm)');
+    if (up) {
+      await q.evaluate(() => { const FB = window.FlatBattle, TD = window.TacticsDecks, o = FB.playCombat, ob = FB.combatBlock, d = Object.getOwnPropertyDescriptor(TD, 'STYLE');
+        window.__restoreBattle = () => { FB.playCombat = o; FB.combatBlock = ob; if (d) Object.defineProperty(TD, 'STYLE', d); else delete TD.STYLE };
+        FB.combatBlock = () => '';   /* the card is always playable (no range / stamina refusal) */
+        FB.playCombat = () => ({ ok: true, self: true, card: 'guard' });   /* a harmless "self" card result, no state spent */
+        Object.defineProperty(TD, 'STYLE', { configurable: true, get() { window.__faults = (window.__faults || 0) + 1; throw new Error('simulated battle fault') } }) });
+      for (let t = 0; t < 8 && !await q.evaluate(() => window.__faults > 0); t++) {   /* a coach tip / a closing window can eat a press: try until the card really plays */
+        for (const x of await q.$$('button')) if (/เข้าใจแล้ว/.test(await x.textContent().catch(() => ''))) await x.click().catch(() => { });   /* the battle coach tip */
+        await q.keyboard.press('1'); await q.waitForTimeout(600) }   /* the 1st combat card (the keyboard path of cardClick: a mouse click on a touch-looking page only previews) */
+      await q.waitForTimeout(2500);
+      const busy = await q.evaluate(() => window.TownBattle.busy());
+      ok(busy === false, 'after a card animation that threw, the battle is not "busy" · busy=' + busy);
+      ok(await q.evaluate(() => window.__faults > 0), 'the simulated error really happened inside the card play');
+      await q.evaluate(() => window.__restoreBattle());
+      const answers = await q.waitForFunction(() => window.TownBattle.calm(), null, { timeout: 8000 }).then(() => true).catch(() => false);
+      ok(answers, 'the battle answers again (calm: not busy, hero turn, no animation left)');
+    }
+    await q.close() }
   await b.close(); server.close();
   console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); server.close(); process.exit(1) });
