@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1433';   // v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1434';   // v98.1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -329,9 +329,14 @@
     let ex = x1 - x0, ey = y1 - y0;
     try { const o = project(0, 0), a = project(1, 0), b = project(0, 1), A = { x: a.x - o.x, y: a.y - o.y }, B = { x: b.x - o.x, y: b.y - o.y }, us = st.units.filter(u => u.hp > 0 || u.side === 'hero');
       if (us.length) for (const [p, q] of [[A, B], [B, { x: -A.x, y: -A.y }], [{ x: -A.x, y: -A.y }, { x: -B.x, y: -B.y }], [{ x: -B.x, y: -B.y }, A]]) { const X = us.map(u => u.vu * p.x + u.vv * q.x), Y = us.map(u => u.vu * p.y + u.vv * q.y); ex = Math.max(ex, Math.max(...X) - Math.min(...X)); ey = Math.max(ey, Math.max(...Y) - Math.min(...Y)) } } catch (e) { }
-    const dx = ex + UNIT * 3, dy = ey + UNIT * 3;
+    /* v98.1434 · §61 S1: cells are bigger than the art (FIELD_K ÷ FIELD_ART_K, battle-field.html 2.4 ÷ 1.5) — fit the zoom as if the cells were art-sized, so people keep their size on screen,
+       and centre on the one whose turn it is (the frame around everyone shrinks toward them by the same ratio; ratio 1 = the old framing) */
+    const CR = Math.max(1, (window.FIELD_K || 1) / (window.FIELD_ART_K || window.FIELD_K || 1));
+    const dx = ex / CR + UNIT * 3, dy = ey / CR + UNIT * 3;
     const narrow = W < 820, z = Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale))));
-    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - UNIT * .5, z };
+    let mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    if (CR > 1) { const a = (st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st)); if (a) { const q = project(a.vu, a.vv); mx = q.x + (mx - q.x) / CR; my = q.y + (my - q.y) / CR } }
+    return { x: mx, y: my - UNIT * .5, z };
   }
   function focusCamera(instant) {
     const now = performance.now(), dt = Math.min(.1, (now - lastPre) / 1000 || .016); lastPre = now;
