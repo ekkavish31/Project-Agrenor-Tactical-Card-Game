@@ -30,6 +30,18 @@
 ครบทั้ง 61 ใบแล้ว
 
 
+### ค้างเจน 5 ธ.ค. 2026 (ย้ายจาก USER-TODO ⑪ ⑫ · ผู้ใช้สั่ง "เก็บเข้าลิสต์ เจนภาพไว้ให้ตัวเจนทีหลัง")
+ตอนนี้ไม่มีอะไรพัง ทุกข้อมีตัวแทนอยู่ · วางไฟล์แล้วต้องต่อสายในโค้ดตามที่เขียนไว้ท้ายแต่ละข้อ
+
+| กลุ่ม | ไฟล์ | ตอนนี้ใช้ | วางแล้วต้องทำ |
+|---|---|---|---|
+| ไอคอนเกราะ 7 ชิ้น | `assets/cards/item/<key>.webp` · `clothVest` เสื้อบุผ้าช่างฝึก · `wolfJerkin` เสื้อหนังหมาป่า · `chainMail` เกราะโซ่ช่างตี · `scorpionScale` เกราะเกล็ดแมงป่องหิน · `snowCloak` เสื้อคลุมขนหิมะ · `crystalMail` เกราะผลึกแร่ · `frostPlate` เกราะน้ำค้างแข็งหนา | อีโมจิ 🛡 | ชี้หน้าตัวละคร/โรงตีเหล็กให้อ่านภาพนี้ (ยังไม่มีโค้ดอ่าน) |
+| ไอคอนเครื่องประดับ 5 ชิ้น | `assets/cards/item/<key>.webp` · `fangCharm` จี้เขี้ยวหมาป่า · `owlPin` เข็มกลัดขนนกเค้า · `silkCord` สายรัดใยแมงมุม · `pearlBand` กำไลไข่มุก · `glowChain` สร้อยผลึกเรืองแสง | อีโมจิ 💍 | เหมือนเกราะ |
+| NPC `mil` (มิล) · `kier` (เคียร์) | `assets/village-town/npc/<id>/` ท่า `sw-stand` `se-stand` `ne-stand` `nw-stand` + ท่าเดิน (โครงเดียวกับ `assets/village-town/npc/ren/`) | ตัวโค้ดสำรอง `js/villager-draw.js` | ไม่ต้อง (`js/village-life.js` ตั้ง `sprite` ไว้แล้ว) |
+| NPC `berg` (เบิร์ก) ท่ายืน | `assets/village-town/npc/berg/sw-stand.webp` (+ se/ne/nw) — มีแค่ `*-walk1` | ตัวโค้ดสำรองตอนยืน | ไม่ต้อง |
+| อาคารเมือง 10 หลัง (ลบโดยตั้งใจ v98.1428) | ดีปแคร์น inn/shop/hall · ด่านเหนือ hall/depot/inn/camp · เลคเคนโฮลด์ inn/shop · ธอร์นวอตช์ inn — สไตล์ตาม `docs/ART-SETTLEMENTS-GAZETTEER-TH.md` ผ่าน skill `asset-fit` | อาคารโค้ด `TEMP(...)` ใน `js/town-walk-maps.js` | เปลี่ยน `TEMP('…')` เป็น `'img:…'` + คืนการตรวจภาพใน `tools/test-generated-art-pmm.cjs` |
+| บ้านชาวบ้านเฟิร์นเวล 8 หลัง | `assets/village-town/buildings/npc-house-1…8.webp` | บ้านพื้นฐานย้อมสี | ตั้ง `NPC_HOUSE_ART=true` ใน `village-town.html` |
+
 ## ตัวเลือก/ทีหลัง (เกมเล่นได้แล้ว ไม่บล็อก)
 - **ชุดเดินเต็มของแอช:** เสร็จ v98.1421 · 12 เฟรม SW/NE และสะท้อน SE/NW รวม 48 ไฟล์ เชื่อม `studioAllyWalks.ash` แล้ว
 - **ท่าธนูง้าง/อ่านหนังสือของเพื่อน 5 ตัว (10 ภาพ):** ต่อเมื่ออยากให้ทุกตัวถือได้ทุกอาวุธ (ตอนนี้ใช้อาวุธประจำตัว)
