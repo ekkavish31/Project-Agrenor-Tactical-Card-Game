@@ -10376,6 +10376,7 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `tools/test-progression.cjs`: สูตรเกราะเฟส 1 มีเกณฑ์ของตัวเอง (เกราะ +1..+3 · ชิ้นจากโซนใช้ของโซน · ไม่มีดาวอาวุธ · 6–8 ชิ้น) อาวุธยังใช้เกณฑ์ "tiered" เดิม · 55/7 → 77/0
 - Juiciness: ตาราง `docs/audit/JUICE-AUDIT-TH.md` (AI จากโค้ด: ซื้อของ 3.6 · ได้ของ 7.1 · เลเวลอัป 8.6 · ชนะ/แพ้ 10) · สองเคสให้ผู้สร้างให้คะแนนก่อนแก้ → `docs/USER-TODO.md` ⑫
 - `?v=` ไฟล์ที่แก้ = v98.1430 · `town-battle.js` `const V = '98.1430'` (งานนี้เดิมทำเป็น v98.1429 บนบรานช์ `claude/magical-feynman-9hepnf` แต่เลขชนกับ v98.1429 บน main จึงรวมเป็น v98.1430)
+- **รวม (v98.1430):** บรานช์ `claude/magical-feynman-9hepnf` (R3/R4 + Juiciness) + `claude/gracious-noether-cc3glo` (เอกสารทะเบียนบ้านเมือง) เข้ากับ main v98.1429 (อุปกรณ์เฟส 2) · `tools/test-progression.cjs` ใช้ทั้งเกณฑ์เกราะเฟส 1 และเกณฑ์เครื่องประดับ · แก้ manifest 17 รายการ `assets/generated-village/*.webp` → `.png` ตามไฟล์จริง (`node tools/check-manifest-paths.cjs --fix` · Cart v98.1428 เขียนนามสกุลผิด · โฟลเดอร์นี้ตั้งใจเป็น PNG ตาม `js/webp-redirect.js`) → `check-manifest-paths` ✗17 → 0 · `test-audit-baselines` ผ่าน
 
 ## เอกสาร — 5 ธันวาคม 2026 (คอนเซปต์งานศิลป์ตามดินแดน > เมือง > หมู่บ้าน · ไม่มีโค้ด)
 - เพิ่ม `docs/ART-DIRECTION-SETTLEMENTS-TH.md`: DNA ภาพของ 7 ดินแดนตาม canon §M (วัสดุ หลังคา ชุดสี สัญลักษณ์ ของประจำถนน ขอบเมือง) · ชั้นนคร/เมือง/หมู่บ้าน · ใบประจำตัว 13 ที่ · ขอบเขต lore ที่ห้ามข้าม · ขั้นต่อไป · คำถามให้ผู้สร้าง
