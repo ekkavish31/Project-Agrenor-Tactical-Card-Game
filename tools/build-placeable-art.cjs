@@ -97,6 +97,15 @@ const INTERIOR = {
 /* ---------- everything else: [file under assets/, name, group, width in the village (0 = sub-maps only), anchor] ---------- */
 const V = 'village-town/';
 const OTHER = [
+  [V + 'buildings/towns/thornwatch-log-home', 'บ้านซุงธอร์นวอตช์', G.bld, 410],
+  [V + 'buildings/towns/deepcairn-miner-home', 'บ้านคนเหมืองดีปแคร์น', G.bld, 390],
+  [V + 'buildings/towns/brookmere-watermill', 'โรงสีริมน้ำบรูกเมียร์', G.bld, 460],
+  [V + 'buildings/towns/willowshore-ferry-shelter', 'ศาลาท่าเรือวิลโลว์ชอร์', G.bld, 400],
+  [V + 'decor/backyard-chicken-coop', 'เล้าไก่หลังบ้าน', G.farm, 120],
+  [V + 'decor/willowshore-fish-rack', 'ราวตากปลาวิลโลว์ชอร์', G.coast, 130],
+  [V + 'decor/deepcairn-ore-trough', 'รางคัดแร่ดีปแคร์น', G.forge, 110],
+  [V + 'decor/raised-vegetable-bed', 'แปลงผักยกขอบ', G.farm, 120],
+  [V + 'decor/chorasa-stone-planter', 'กระบะหินปลูกไม้โคราซา', G.town, 120],
   // v98.1036 · town/map props; movement and height remain map-owned
   [V + 'decor/canal-bridge-stone-ne', 'สะพานหินข้ามคลอง แนว ↗', G.town, 230],
   [V + 'decor/canal-bridge-stone-nw', 'สะพานหินข้ามคลอง แนว ↖', G.town, 230],
