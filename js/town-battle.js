@@ -1805,7 +1805,12 @@
     }
   }
   function shadow(g, p, r) { g.fillStyle = '#0006'; g.beginPath(); g.ellipse(p.x, p.y, Math.max(0, r), Math.max(0, r * .45), 0, 0, 7); g.fill() }
-  function bar(g, p, top, frac, col) { const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
+  /* v98.1439 · §61 D1: during the painter pass the HP bars are queued and drawn after every unit, nudged up until no two overlap
+     (the hero's bar stays where it is: its stamina bar and job emblem hang under it) — side-canvas redraws (tint · status mask) still draw at once */
+  let barQ = null, barU = null;
+  function barsFlush(g) { const Q = barQ; barQ = null; if (!Q) return; const placed = Q.filter(b => b.fixed); Q.filter(b => !b.fixed).sort((a, b) => b.by - a.by).forEach(b => { for (let k = 0; k < 6 && placed.some(o => Math.abs(o.x - b.x) < 48 && Math.abs(o.by - b.by) < 8); k++) b.by -= 8; placed.push(b) }); for (const b of placed) if (!b.fixed) barDraw(g, b.x, b.by, b.frac, b.col) }
+  function barDraw(g, x, by, frac, col) { const bw = 46, bx = x - bw / 2; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
+  function bar(g, p, top, frac, col) { if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
   /* v98.954 · stamina bar (แรง) directly under the HP bar — only the hero has stamina (u.stamina is a number); same x / width as bar(), 3 px high, gold; empties toward red when low */
   function staBar(g, p, top, u) {
     if (typeof u.stamina !== 'number' || u.hp <= 0) return; const cap = u.stMax || 100, f = Math.max(0, Math.min(1, u.stamina / cap)), bw = 46, bx = p.x - bw / 2, by = top - 8 + 7;
@@ -2341,6 +2346,19 @@
       og.restore(); return silCv;
     };
     /* v98.1257 · STATUS EFFECTS in WebGL (js/vfx-status-gl.js): drawn ON the fighter through its silhouette, after the fighter · the code-drawn StatusFX is the fallback (no WebGL / quality low / a failure) */
+  let ghA = null, ghB = null; const GH_HALF = 1.7;   /* half width of the side-canvas box around a hidden unit (a margin, not a drawing size) */
+  function ghostPass(u, t) {
+    const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return;
+    const o = kbOff(u, t), q = project(u.vu, u.vv), big = u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1, cw = g.canvas.width, ch = g.canvas.height;
+    const x0 = Math.max(0, Math.floor(m.a * (q.x + o.x - UNIT * GH_HALF * big) + m.e)), y0 = Math.max(0, Math.floor(m.d * (q.y + o.y - UNIT * 3.2 * big) + m.f));
+    const w = Math.min(cw, Math.ceil(m.a * (q.x + o.x + UNIT * GH_HALF * big) + m.e)) - x0, h = Math.min(ch, Math.ceil(m.d * (q.y + o.y + UNIT * .6) + m.f)) - y0; if (w < 4 || h < 4) return;
+    const prep = c => { c = c || document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(m.a, 0, 0, m.d, m.e - x0, m.f - y0); return c };
+    ghA = prep(ghA); ghB = prep(ghB); const xa = ghA.getContext('2d'), xb = ghB.getContext('2d');
+    for (const f of u._occTiles) f(xb);
+    xa.save(); xa.translate(o.x, o.y); const main = g; g = xa; try { drawUnit(u) } finally { g = main } xa.restore();
+    const out = GhostGL.draw(ghA, ghB, u.side === 'monster' ? [240, 96, 84] : [110, 225, 200], 1); if (!out) return;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(out, x0, y0); g.restore();
+  }
   const statusPass = (u, t, o) => {
     const k = stKeys(u); if (!k.length) return; const q = project(u.vu, u.vv), sh = UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1);
     let m = null; try { m = silFn ? silFn({ to: { x: u.vu, y: u.vv } }) : null } catch (_) { }
@@ -2372,18 +2390,22 @@
       if (ch) { const k = Math.min(1, Math.max(0, (now() - ch.t0) / Math.max(1, ch.dur))); g.save(); g.translate(pp.x + Math.sin(t * .09) * (.6 + 2.6 * k), pp.y); g.scale(1 + .035 * k, 1 - .07 * k); g.translate(-pp.x, -pp.y) }
       try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (rdy) { u.pose = lp; u._rdy = false } }
       if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
+    { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
     for (const it of order) {
       if (!it.unit) { it.draw(g, t); continue }
-      const u = it.unit, o = kbOff(u, t); g.save(); g.translate(o.x, o.y);
+      const u = it.unit, o = kbOff(u, t); barU = u; g.save(); g.translate(o.x, o.y);
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
-      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
+      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
+    barsFlush(g);   /* v98.1439 · D1 */
     smokeDraw(g, t);
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
     if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
     /* v96: units hidden behind higher ground show through as a ghost in normal colours (Tactics Ogre / Triangle Strategy style) */
+    /* v98.1439 · §61 D2: a unit hidden by higher ground in front shows through as a tinted silhouette with a rim (team teal · enemies red) — only where the ground covers it; WebGL (js/battle-ghost-gl.js), no WebGL = nothing */
+    if (window.GhostGL && !GhostGL.off) for (const u of st.units) if (u._occTiles?.length && u.hp > 0 && !u.deadAt) { try { ghostPass(u, t) } catch (e) { } }
     for (const u of st.units) if (u._occ && u.hp > 0) { const o = kbOff(u, t); g.save(); g.translate(o.x, o.y); g.globalAlpha = .78; drawUnit(u); g.restore() }
     /* v98.278 · the turn crystal over the head of whoever's turn it is: the user's own 8-frame art (gold = team, silver = monsters) — assets/fx/plumbob-ally|foe.webp, 8 frames of 100×160 (source sheet: art-production/plumbob-crystal-sheet-8x2.webp). No code-drawn glow any more: the picture carries its own light. */
     duelTick(t);
