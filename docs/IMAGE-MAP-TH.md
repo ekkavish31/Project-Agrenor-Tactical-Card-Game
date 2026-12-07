@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6864 ไฟล์ (549.3 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6878 ไฟล์ (549.6 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,11 +17,11 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 35.7 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 2795 | 104.1 MB | `assets/tactics` 2734 · `assets/characters` 56 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2699 | 362 |
-| 👥 ชาวบ้าน / NPC | 537 | 16.5 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 23 |
-| 🤝 เพื่อนร่วมทีม | 360 | 12.9 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 18 |
+| 🧑‍🎤 ตัวเอก | 2795 | 104.4 MB | `assets/tactics` 2734 · `assets/characters` 56 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 2699 | 370 |
+| 👥 ชาวบ้าน / NPC | 537 | 16.0 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 39 |
+| 🤝 เพื่อนร่วมทีม | 360 | 12.6 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 18 |
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 14 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 733 | 36.1 MB | `assets/tactics` 725 · `assets/objects` 7 · `assets/generated-village` 1 | 643 | 33 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 745 | 36.7 MB | `assets/tactics` 737 · `assets/objects` 7 · `assets/generated-village` 1 | 643 | 33 |
 | 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 341 | 16.4 MB | `assets/ui` 158 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 114 | 5 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 210 | 34.6 MB | `assets/village-town` 195 · `assets/objects` 15 | 33 | 8 |
@@ -33,7 +33,7 @@
 | 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 84.0 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🕘 ประวัติเวอร์ชัน (เก็บไว้ย้อน) | 213 | 18.6 MB | `assets/_versions` 213 | 0 | 43 |
-| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 17 | 10.0 MB | `docs/img` 4 · `docs/asset-fit` 3 · `art-production/facing-arrows-4.png` 1 · `art-production/ground-rings-frames-6x4.webp` 1 | 0 | 0 |
+| 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 19 | 10.3 MB | `docs/img` 4 · `docs/asset-fit` 3 · `art-production/bram` 2 · `art-production/facing-arrows-4.png` 1 | 0 | 0 |
 
 ## หมวดย่อยในแต่ละหมวด
 
@@ -71,7 +71,7 @@
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 492
-- ท่าต่อสู้ · อาวุธในมือ — 233
+- ท่าต่อสู้ · อาวุธในมือ — 245
 - วัตถุ · รั้ว · บ้านจาก Workshop — 7
 - ของฟาร์มและไอคอน (atlas) — 1
 
@@ -132,7 +132,7 @@
 - ประวัติของ slot — 213
 
 ### 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง
-- art-production (แผ่นสไปรต์ต้นฉบับ) — 6
+- art-production (แผ่นสไปรต์ต้นฉบับ) — 8
 - asset-fit (ภาพที่ปรับฐานแล้ว รอใช้แทนของเดิม) — 3
 - ภาพตัวอย่างถนน WebGL — 3
 - dev — 2
@@ -157,12 +157,12 @@
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/ui/bookturn/turn-01.webp`, `assets/ui/bookturn/turn-20.webp`
 - 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/tactics/imported/strike-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/strike-sw-mw4kvvuh-sbyz/frame-01.webp`, `assets/tactics/imported/strike-sw-mw4kyto8-bdbh/frame-01.webp`
 - 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/tactics/imported/hit-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/hit-sw-mw4kvvuh-sbyz/frame-01.webp`, `assets/tactics/imported/hit-sw-mw4kyto8-bdbh/frame-01.webp`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_sw_idle.webp`, `assets/village-town/npc/bram/sw-stand.webp`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_se_idle.webp`, `assets/village-town/npc/bram/se-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_se_idle.webp`, `assets/village-town/npc/luna/se-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_sw_idle.webp`, `assets/village-town/npc/luna/sw-stand.webp`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_ne_idle.webp`, `assets/village-town/npc/bram/ne-stand.webp`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_nw_idle.webp`, `assets/village-town/npc/bram/nw-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/_versions/studio-hero-sw-windup-mw4kyto8-bdbh-1/20261112-162121.webp`, `assets/tactics/imported/windup-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/windup-sw-mw4kvvuh-sbyz/frame-01.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-ne-idle/mw4lke3k-07cw.webp`, `assets/village-town/npc/luna/ne-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-nw-idle/mw4lke3k-07cw.webp`, `assets/village-town/npc/luna/nw-stand.webp`
+- 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/tactics/imported/guard-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/guard-sw-mw4kvvuh-sbyz/frame-01.webp`, `assets/tactics/imported/guard-sw-mw4kyto8-bdbh/frame-01.webp`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-sw-strike/mw4ljq4h-v3p5.webp`, `assets/_versions/unified/mw0vms6b/tactics-luna-sw-strike.png`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-sw-windup/mw4ljq4h-v3p5.webp`, `assets/_versions/unified/mw0vmm1z/tactics-luna-sw-windup.png`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-ne-windup/mw4lke3k-07cw.webp`, `assets/_versions/unified/mw0vmp2q/tactics-luna-ne-windup.png`
