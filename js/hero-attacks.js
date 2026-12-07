@@ -16,6 +16,10 @@
     const base = char === 'female' ? 'assets/characters/hero-female/attack/' : `assets/tactics/companion-attacks/${char}/`;
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
   }
+  const bramBase = 'assets/tactics/companion-attacks/bram/';
+  for (const name of ['slash', 'slash2']) SETS.bram[name].backSrcs = sequence(bramBase, name + '-ne');
+  const castFrames = dir => ['ready', 'ready', 'release', 'release'].map(phase => bramBase + 'cast-' + phase + '-' + dir + '.webp');
+  SETS.bram.read = { srcs: castFrames('sw'), backSrcs: castFrames('ne') };
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
   const SET_OF_WEAPON = { spear: 'thrust2', staff: 'thrust2', hammer: 'slash2', log: 'slash2', axe: 'slash2', bow: 'bowdraw', tome: 'read' };
@@ -27,18 +31,21 @@
     const byStyle = style && SET_OF_STYLE[style] && SETS[owner(char)]?.[SET_OF_STYLE[style][TWO_H[weapon] ? 1 : 0]] ? SET_OF_STYLE[style][TWO_H[weapon] ? 1 : 0] : null;
     const name = byStyle || SET_OF_WEAPON[weapon] || SET_OF_KIND[AP.kindOf(weapon)];
     const set = SETS[owner(char)]?.[name];
-    return set ? { name, srcs: set.srcs } : null;
+    return set ? { name, ...set } : null;
   }
   function frameInfo(char, pose, dir) {
-    const match = /^(slash2|slash|thrust2|thrust):(\d)$/.exec(pose);
+    const match = /^(slash2|slash|thrust2|thrust|read):(\d)$/.exec(pose);
     const name = match ? match[1] : pose, index = match ? Number(match[2]) - 1 : 0;
-    const src = SETS[owner(char)]?.[name]?.srcs[index];
+    const set = SETS[owner(char)]?.[name];
+    if (set?.backSrcs && (dir === 'NE' || dir === 'NW')) return { src: set.backSrcs[index], flip: dir === 'NW' };
+    const src = set?.srcs[index];
     return src ? { src, flip: dir === 'SE' || dir === 'NE' } : null;
   }
   function framesOf(set, char, dirTable, dir) {
     const frames = dirTable?.[set.name + 'Frames'];
     if (frames?.length >= set.srcs.length) return frames.slice(0, set.srcs.length).map(f => ({ src: f.src, flip: !!f.flipImage }));
     if (!['SW', 'SE', 'NW', 'NE'].includes(dir)) return null;
+    if (set.backSrcs && (dir === 'NE' || dir === 'NW')) return set.backSrcs.map(src => ({ src, flip: dir === 'NW' }));
     return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE' }));
   }
   function pick(char, weapon, pose, elapsed, profile, dir, dirTable, style) {
