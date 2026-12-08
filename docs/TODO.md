@@ -773,6 +773,7 @@
 - Service Worker (`sw.js`) ลงทะเบียนต่อโดเมน — รอบแรกที่โดเมนใหม่จะโหลดทั้งหมดใหม่ (~60 MB ภาพแมพ)
 - ต้องมีบัญชี Cloudflare (ฟรี) และผู้ใช้เป็นคนเชื่อมรีโป/ใส่ token — ผมทำฝั่งรีโปให้ได้: `.assetsignore` (ตัด `dev/ docs/ tools/ art-production/` ฯลฯ) · `_headers` · เวิร์กโฟลว์ GitHub Actions (`wrangler pages deploy`) หรือใช้การเชื่อม Git ของ Cloudflare โดยไม่ต้องมีเวิร์กโฟลว์
 **ขั้นต่อไป (ถ้าผู้ใช้อนุมัติ):** (1) บีบ mp4 + ทดสอบ intro (2) เตรียม `.assetsignore` `_headers` (3) ผู้ใช้สร้างโปรเจกต์ Cloudflare เชื่อมรีโป (4) ทดสอบบน `*.pages.dev` ขนานกับ GitHub Pages (5) เพิ่มหน้าย้ายเซฟ (6) สลับลิงก์หลัก
+- **8 ธ.ค. 2026 · v98.1441 · ผู้ใช้สั่งใช้ Cloudflare Pages ชั่วคราว** (บัญชี GitHub ถูก flag → เว็บ GitHub Pages ขึ้น 404 · ผู้ใช้ส่ง GitHub Support แล้ว): [x] (1) บีบ `agrenor-intro.mp4` 80 → 22.5 MB (SSIM 0.96 · ยังไม่ได้ดูเล่นในเกมจริง) [x] (2) `tools/build-site.cjs` (แทน `.assetsignore` · ตรวจ 25 MiB/20,000 ไฟล์) + `_headers` · คู่มือ `docs/CLOUDFLARE-PAGES-TH.md` · [ ] (3) ผู้ใช้สร้างโปรเจกต์ → `docs/USER-TODO.md` · [ ] (5) หน้าย้ายเซฟ (ตอนนี้เว็บเดิมเปิดไม่ได้ ย้ายจากที่นั่นไม่ได้) · [ ] (6) ลิงก์หลัก/README เมื่อรู้ชื่อ `*.pages.dev`
 
 
 

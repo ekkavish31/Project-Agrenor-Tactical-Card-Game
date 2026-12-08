@@ -1,0 +1,11 @@
+# v98.1441 · Cloudflare Pages response headers (ignored by GitHub Pages). Guide: docs/CLOUDFLARE-PAGES-TH.md
+# Pages and the version file are always re-checked, so a new push shows at once (the old "browser keeps the old page" problem, v98.349).
+# Scripts, styles and pictures are loaded with ?v=… and may stay in the cache; Cloudflare's default (re-check with ETag) is kept for them.
+/
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/js/game-version.js
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache

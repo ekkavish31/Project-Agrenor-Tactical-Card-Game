@@ -10452,3 +10452,9 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - เพิ่ม `.github/workflows/deploy-pages.yml`: ขึ้น GitHub Pages ผ่าน Actions เมื่อ push เข้า `main` (แทนตัวสร้างอัตโนมัติ "pages build and deployment" ที่ค้างคิวตั้งแต่ 9 พ.ย. ทำให้เว็บขึ้น 404) · ตัด `dev` `archive` `_archive` ออกจากเว็บ (~720 MB จาก ~865 MB · เพดาน 1 GB) · ต้องตั้ง Settings → Pages → Source = "GitHub Actions" หนึ่งครั้ง
 
 - v98.1440 · บรัมใช้ภาพชุดใหม่ในหมู่บ้านและสนามรบ เดิน 8 เฟรมต่อทิศ พร้อมภาพโจมตีด้านหน้าและด้านหลังและจุดจับอาวุธตามท่า
+
+# v98.1441 · 8 ธ.ค. 2026 — เตรียมขึ้นเว็บบน Cloudflare Pages (TODO 18)
+- `tools/build-site.cjs`: รวมไฟล์เกมลง `_site/` (ชุดเดียวกับ workflow GitHub Pages) และหยุดถ้ามีไฟล์เกิน 25 MiB / เกิน 20,000 ไฟล์ · `--check` ตรวจอย่างเดียว · ตอนนี้ 8,015 ไฟล์ 645 MiB ผ่าน
+- `_headers`: หน้า `.html` `js/game-version.js` `sw.js` ไม่แคชบน Cloudflare
+- `assets/intro/agrenor-intro.mp4` บีบ 80 → 22.5 MB (ขนาดภาพเดิม · `?v=8` · `js/game-intro.js?v=17`) — โหลดเร็วขึ้นบนทุกที่ด้วย
+- คู่มือ `docs/CLOUDFLARE-PAGES-TH.md` · งานผู้ใช้ใน `docs/USER-TODO.md`
