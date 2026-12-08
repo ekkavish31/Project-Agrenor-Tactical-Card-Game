@@ -406,3 +406,7 @@
 ## ⑬ (เพิ่ม 5 ธ.ค. · v98.1433) อ่านคำอธิบายการ์ด 12 ใบที่ AI ร่าง (TODO §59 MA1)
 - [ ] อ่าน `js/card-lore.js` คีย์ `a-thunder a-backstab a-dive a-tide a-formation a-counter a-evade a-firstAid a-ambush a-rockfall a-perch a-climb` (หรือเปิดสมุดผนึกในเกม) แล้วบอกใบที่อยากแก้ — ร่างเป็น [ข้อเสนอ] ตามแนวการ์ดใบอื่น ไม่แตะ canon
 - [ ] (v98.1438 · MA5) อ่านคำอธิบายของดรอปใหม่ 3 ชิ้น `g-frostFang g-koboldLamp g-yetiHorn` ใน `js/card-lore.js` [ข้อเสนอ] แล้วบอก AI ว่าผ่าน/แก้
+
+## (เพิ่ม 8 ธ.ค. · v98.1441) ขึ้นเกมบน Cloudflare Pages ระหว่างรอ GitHub ปลด flag
+- [ ] สร้างโปรเจกต์ Cloudflare Pages เชื่อม repo ตามขั้นใน `docs/CLOUDFLARE-PAGES-TH.md` (Build command `node tools/build-site.cjs` · output `_site`) แล้วบอกชื่อเว็บ `*.pages.dev` กลับมา
+- [ ] เปิดเกมบนเว็บใหม่ ดูวิดีโอเปิดเกม (บีบเหลือ 22.5 MB) ว่ายังคมพอ

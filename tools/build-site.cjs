@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+/* v98.1441 · Build the playable site into _site/ for Cloudflare Pages (TODO 18).
+   Same file set as .github/workflows/deploy-pages.yml (GitHub Pages): everything except .git .github .claude dev archive _archive _site node_modules.
+   Cloudflare Pages refuses any file over 25 MiB and more than 20,000 files, so the build stops with a list if either limit is broken.
+   Cloudflare settings: Build command `node tools/build-site.cjs` · Build output directory `_site` (guide: docs/CLOUDFLARE-PAGES-TH.md).
+   Local check: node tools/build-site.cjs --check  (counts and checks sizes, copies nothing) */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, '_site');
+const SKIP = new Set(['.git', '.github', '.claude', 'dev', 'archive', '_archive', '_site', 'node_modules', '.wrangler']);
+const MAX = 25 * 1024 * 1024, MAX_FILES = 20000, CHECK = process.argv.includes('--check');
+let files = 0, bytes = 0; const big = [];
+function walk(dir, rel) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!rel && SKIP.has(e.name)) continue;
+    const src = path.join(dir, e.name), r = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) { walk(src, r); continue }
+    if (!e.isFile()) continue;
+    const size = fs.statSync(src).size; files++; bytes += size;
+    if (size > MAX) { big.push(`${(size / 1048576).toFixed(1)} MiB  ${r}`); continue }
+    if (!CHECK) { const dst = path.join(OUT, r); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst) }
+  }
+}
+if (!CHECK) fs.rmSync(OUT, { recursive: true, force: true });
+walk(ROOT, '');
+console.log(`${CHECK ? 'checked' : 'built _site/'}: ${files} files · ${(bytes / 1048576).toFixed(0)} MiB`);
+let bad = false;
+if (big.length) { bad = true; console.error('✗ files over 25 MiB (Cloudflare Pages refuses them) — shrink them or add their folder to SKIP:\n  ' + big.join('\n  ')) }
+if (files > MAX_FILES) { bad = true; console.error(`✗ ${files} files — over the ${MAX_FILES} file limit of Cloudflare Pages (free plan)`) }
+process.exit(bad ? 1 : 0);
