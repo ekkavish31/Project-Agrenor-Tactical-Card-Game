@@ -7,3 +7,8 @@ __pycache__/
 tools/out/
 .asset-base.json
 _site/
+
+# v98.1442 · kept out of the repo (backup outside git) — local review pages and old videos only
+dev/
+archive/
+_archive/
