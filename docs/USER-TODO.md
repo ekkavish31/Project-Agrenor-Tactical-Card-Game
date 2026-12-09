@@ -410,3 +410,8 @@
 ## (เพิ่ม 8 ธ.ค. · v98.1441) ขึ้นเกมบน Cloudflare Pages ระหว่างรอ GitHub ปลด flag
 - [ ] สร้างโปรเจกต์ Cloudflare Pages เชื่อม repo ตามขั้นใน `docs/CLOUDFLARE-PAGES-TH.md` (Build command `node tools/build-site.cjs` · output `_site`) แล้วบอกชื่อเว็บ `*.pages.dev` กลับมา
 - [ ] เปิดเกมบนเว็บใหม่ ดูวิดีโอเปิดเกม (บีบเหลือ 22.5 MB) ว่ายังคมพอ
+
+## (เพิ่ม 9 ธ.ค. · v98.1442) ลดภาระบน GitHub
+- [ ] ใน Cloudflare Pages → Settings → Builds → Branch control: ตั้ง Preview branches = **None** (มีบรานช์ ~160 อัน ไม่งั้นทุก push ของบรานช์ไหนก็ build)
+- [ ] จะขึ้น GitHub Pages: Actions → "Deploy game to GitHub Pages" → Run workflow (ไม่ขึ้นเองตอน push แล้ว)
+- [ ] ลบบรานช์เก่าที่ merge แล้วใน GitHub (Branches → ลบ) เมื่อบัญชีปลด flag

@@ -2,10 +2,12 @@ name: Deploy game to GitHub Pages
 # ขึ้นเว็บเกมเองแทนตัวสร้างอัตโนมัติ (pages build and deployment) ที่ค้างคิว
 # ต้องตั้ง Settings → Pages → Source = "GitHub Actions" หนึ่งครั้ง
 # ส่งเฉพาะไฟล์ที่เกมใช้: ตัด .git · dev · archive · _archive ออก (เว็บ Pages จำกัด 1 GB)
+# v98.1442 · ไม่ deploy ทุกครั้งที่ push แล้ว (เดิม ~1,840 ครั้งใน 7 สัปดาห์ สูงสุด 22 ครั้ง/ชม. ส่งเว็บ ~660 MB ทุกรอบ)
+# ขึ้นเว็บเมื่อ: กด Actions → "Deploy game to GitHub Pages" → Run workflow · หรือ push tag ชื่อ release-* (เช่น release-v98.1442)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    tags: ['release-*']
 permissions:
   contents: read
   pages: write
