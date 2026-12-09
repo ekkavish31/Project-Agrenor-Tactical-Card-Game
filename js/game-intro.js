@@ -1,7 +1,7 @@
 /* Opening cutscene = the supplied video (assets/intro/agrenor-intro.mp4).
    v98.590 · NEW VIDEO (owner's, 16 Nov 2026): 1662×1086 (the 4:3 original cropped: the "Wink" watermark at the top-left and a little of the bottom cut off), 60 fps, no audio track,
    the first frame (the house) is held for 2 s inside the file and the last second fades to white. It is narrower than the screen, so the sides are black bars (object-fit:contain on a black video box;
-   the bars fade to white together with the picture at the end). Old 1920×1080 version: archive/intro/agrenor-intro-v5-1920x1080.mp4. The background music (Intro Adventure 01) is started by
+   the bars fade to white together with the picture at the end). Old 1920×1080 version: archive/intro/agrenor-intro-v5-1920x1080.mp4 (v98.1442: removed from the repo, kept in an outside backup). The background music (Intro Adventure 01) is started by
    js/game-bgm.js the moment the maker logo is gone, so it runs together with this (muted) video and carries on into the menu.
    Skip: Esc or X key (text hint only, no buttons). When the video ends — or is skipped — the menu is revealed (class ag-reveal). */
 (()=>{'use strict';

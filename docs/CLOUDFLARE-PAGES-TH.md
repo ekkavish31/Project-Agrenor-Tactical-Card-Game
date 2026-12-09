@@ -3,7 +3,7 @@
 ใช้แทน GitHub Pages ชั่วคราว ระหว่างรอ GitHub Support ปลด flag บัญชี (เว็บ `ekkavish31.github.io/...` ขึ้น 404) · แผนเดิมอยู่ที่ `docs/TODO.md` ข้อ 18
 
 ## ฝั่ง repo (ทำแล้ว)
-- `tools/build-site.cjs` — รวมไฟล์เกมลง `_site/` (ชุดเดียวกับ workflow GitHub Pages: ตัด `dev/ archive/ _archive/ .git .github .claude`) และหยุดพร้อมรายชื่อไฟล์ถ้ามีไฟล์เกิน 25 MiB หรือเกิน 20,000 ไฟล์ · ตรวจในเครื่อง: `node tools/build-site.cjs --check`
+- `tools/build-site.cjs` — รวมไฟล์เกมลง `_site/` (ชุดเดียวกับ workflow GitHub Pages: ตัด `dev/ archive/ _archive/ .git .github .claude` · v98.1442 สามโฟลเดอร์แรกไม่อยู่ใน repo แล้ว) และหยุดพร้อมรายชื่อไฟล์ถ้ามีไฟล์เกิน 25 MiB หรือเกิน 20,000 ไฟล์ · ตรวจในเครื่อง: `node tools/build-site.cjs --check`
 - `_headers` — หน้า `.html`, `js/game-version.js`, `sw.js` ไม่แคช (push แล้วเห็นของใหม่ทันที) · GitHub Pages ไม่อ่านไฟล์นี้
 - `assets/intro/agrenor-intro.mp4` บีบจาก 80 MB เหลือ 22.5 MB (ภาพเท่าเดิม 1662×1086 · ไม่มีเสียงเหมือนเดิม) เพราะ Cloudflare รับไฟล์ละไม่เกิน 25 MiB
 
@@ -18,7 +18,12 @@
    - Build command: `node tools/build-site.cjs`
    - Build output directory: `_site`
 5. **Save and Deploy** → รอ 3–8 นาที (ไฟล์ ~8,000 ไฟล์ ~650 MB · ครั้งแรกนานสุด) → ได้ลิงก์ `https://<ชื่อ>.pages.dev`
-6. ต่อจากนี้ทุกครั้งที่ push เข้า `main` (เช่นสั่ง PMM) Cloudflare จะขึ้นเว็บใหม่เอง · ดูสถานะที่แท็บ **Deployments** ของโปรเจกต์ · บรานช์อื่นจะได้ลิงก์ทดลองของตัวเอง (preview) ด้วย
+6. ต่อจากนี้ทุกครั้งที่ push เข้า `main` (เช่นสั่ง PMM) Cloudflare จะขึ้นเว็บใหม่เอง · ดูสถานะที่แท็บ **Deployments** ของโปรเจกต์
+7. **(v98.1442) ปิด preview:** Settings → Builds → **Branch control** → Preview branches = **None** · repo มีบรานช์ ~160 อัน ถ้าเปิดไว้ทุก push ของทุกบรานช์จะดึง repo ไป build
+
+## GitHub Pages (v98.1442)
+- ไม่ deploy เองตอน push แล้ว (เดิม deploy ~1,840 ครั้งใน 7 สัปดาห์) · จะขึ้น: Actions → **Deploy game to GitHub Pages** → **Run workflow** หรือ push tag `release-*`
+- ถ้า tag ถูกปฏิเสธว่า environment ไม่อนุญาต: Settings → Environments → `github-pages` → เพิ่มกฎ tag `release-*` (หรือใช้ Run workflow จาก `main`)
 
 ## ถ้าติดปัญหา
 - **ขั้น 3 เชื่อม GitHub ไม่ได้** (บัญชีถูก flag อาจทำให้ติดตั้งแอปไม่ได้): ใช้ทางสำรองแบบอัปโหลดตรง — Create → Pages → **Upload assets** ลากโฟลเดอร์ `_site` (สร้างในเครื่องด้วย `node tools/build-site.cjs`) · หน้าเว็บอัปโหลดรับได้ไม่เกิน 1,000 ไฟล์ จึงต้องใช้คำสั่ง `npx wrangler pages deploy _site --project-name agrenor` แทน (ล็อกอินด้วย `npx wrangler login`) · ทางนี้ไม่ขึ้นเองตอน push

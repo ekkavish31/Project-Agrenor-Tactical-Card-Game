@@ -10458,3 +10458,10 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `_headers`: หน้า `.html` `js/game-version.js` `sw.js` ไม่แคชบน Cloudflare
 - `assets/intro/agrenor-intro.mp4` บีบ 80 → 22.5 MB (ขนาดภาพเดิม · `?v=8` · `js/game-intro.js?v=17`) — โหลดเร็วขึ้นบนทุกที่ด้วย
 - คู่มือ `docs/CLOUDFLARE-PAGES-TH.md` · งานผู้ใช้ใน `docs/USER-TODO.md`
+
+# v98.1442 · 9 ธ.ค. 2026 — ลดภาระบน GitHub (บัญชีถูก flag ซ้ำ)
+- `.github/workflows/deploy-pages.yml`: เลิก deploy ทุกครั้งที่ push เข้า `main` · ขึ้นเว็บเมื่อกด Actions → Run workflow หรือ push tag `release-*`
+- เอา `dev/` `archive/` `_archive/` ออกจาก repo (44 ไฟล์ ~150 MB: หน้าตรวจงาน, วิดีโอ intro เก่า 42 MB) · ใส่ใน `.gitignore` · สำรองไว้นอก git
+- `js/editor-deploy-status.js`: เช็กเวอร์ชันบน GitHub ทุก 5 นาที เฉพาะตอนแท็บเปิดอยู่ (เดิมทุก 25 วิ ด้วย token ตลอดเวลา) · ข้อความ "กำลัง deploy…" → "ยังไม่ขึ้นเว็บ"
+- `docs/CLOUDFLARE-PAGES-TH.md`: ปิด preview ของบรานช์อื่น · วิธี deploy GitHub Pages แบบกดเอง
+- `data/image-index.js` สร้างใหม่ (ไม่มีภาพใน `dev/` แล้ว)

@@ -17,7 +17,7 @@
 | `css/` | สไตล์ทั้งหมด |
 | `assets/` | ภาพ/เสียงที่เกมใช้จริง |
 | `data/` | ไฟล์ JSON คู่กับข้อมูลเกม (ใช้กับ tools) |
-| `dev/` | หน้าตรวจงานภาพ/แอนิเมชัน |
+| `dev/` | หน้าตรวจงานภาพ/แอนิเมชัน — ไม่อยู่ใน repo แล้ว (v98.1442 · .gitignore) สำรองไว้นอก git |
 | `tools/` | สคริปต์ทดสอบ/จำลอง (รันด้วย node/python จากโฟลเดอร์หลัก) |
 | `art-production/` | ภาพต้นฉบับที่ยังอ้างอิงอยู่ (hero-source, review v32, prompt v34) |
 | `docs/` | STYLE-GUIDE, ART-TODO, STORY-INTRO, คู่มือ · `docs/history/` บันทึกติดตั้ง/แพตช์เก่า · `docs/reports/` ผลตรวจรายเวอร์ชัน · `docs/CHANGELOG-TH.md` ประวัติทุกเวอร์ชัน · `docs/TODO.md` งานที่เหลือทั้งหมด (ไฟล์เดียว) |
