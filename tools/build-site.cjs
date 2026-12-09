@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 /* v98.1441 · Build the playable site into _site/ for Cloudflare Pages (TODO 18).
-   Same file set as .github/workflows/deploy-pages.yml (GitHub Pages): everything except .git .github .claude dev archive _archive _site node_modules.
+   Used by both Cloudflare Pages and .github/workflows/deploy-pages.yml (GitHub Pages, v98.1443): everything except .git .github .claude dev archive _archive _site node_modules tools tests + SKIP_PATHS.
    Cloudflare Pages refuses any file over 25 MiB and more than 20,000 files, so the build stops with a list if either limit is broken.
    Cloudflare settings: Build command `node tools/build-site.cjs` · Build output directory `_site` (guide: docs/CLOUDFLARE-PAGES-TH.md).
    Local check: node tools/build-site.cjs --check  (counts and checks sizes, copies nothing) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, '_site');
-const SKIP = new Set(['.git', '.github', '.claude', 'dev', 'archive', '_archive', '_site', 'node_modules', '.wrangler']);
+const SKIP = new Set(['.git', '.github', '.claude', 'dev', 'archive', '_archive', '_site', 'node_modules', '.wrangler', 'tools', 'tests']);
+/* v98.1443 · lean site: folders the game never loads (paths from the repo root) — the source paintings of the intro video (~29 MB) */
+const SKIP_PATHS = new Set(['assets/intro/story']);
 const MAX = 25 * 1024 * 1024, MAX_FILES = 20000, CHECK = process.argv.includes('--check');
 let files = 0, bytes = 0; const big = [];
 function walk(dir, rel) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!rel && SKIP.has(e.name)) continue;
     const src = path.join(dir, e.name), r = rel ? rel + '/' + e.name : e.name;
+    if (SKIP_PATHS.has(r)) continue;
     if (e.isDirectory()) { walk(src, r); continue }
     if (!e.isFile()) continue;
     const size = fs.statSync(src).size; files++; bytes += size;

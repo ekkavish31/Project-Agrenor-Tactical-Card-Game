@@ -10465,3 +10465,8 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `js/editor-deploy-status.js`: เช็กเวอร์ชันบน GitHub ทุก 5 นาที เฉพาะตอนแท็บเปิดอยู่ (เดิมทุก 25 วิ ด้วย token ตลอดเวลา) · ข้อความ "กำลัง deploy…" → "ยังไม่ขึ้นเว็บ"
 - `docs/CLOUDFLARE-PAGES-TH.md`: ปิด preview ของบรานช์อื่น · วิธี deploy GitHub Pages แบบกดเอง
 - `data/image-index.js` สร้างใหม่ (ไม่มีภาพใน `dev/` แล้ว)
+
+# v98.1443 · 9 ธ.ค. 2026 — ลดขนาดเว็บเกม (lean) 645 → 563 MiB
+- ลบ PNG 472 ไฟล์ (~51 MB) ใน `assets/tactics/imported/` และ `assets/village-town/` ที่มี `.webp` ขนาดภาพเท่ากันอยู่แล้ว · เกมโหลด `.webp` แทนเองผ่าน `js/webp-redirect.js` · ตรวจ `tools/audit-404.cjs` บนเว็บที่ build แล้ว: ไม่มีภาพ 404 (ทั้งพี่ชาย/พี่สาว)
+- `tools/build-site.cjs`: ไม่ส่ง `tools/` `tests/` และ `assets/intro/story/` (ภาพต้นฉบับของวิดีโอ intro ~29 MB ที่เกมไม่โหลด) ขึ้นเว็บ · ไฟล์ยังอยู่ใน repo
+- `deploy-pages.yml` ใช้ `node tools/build-site.cjs` แทน rsync → GitHub Pages กับ Cloudflare ได้ไฟล์ชุดเดียวกัน
