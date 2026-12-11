@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1437';   // v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1444';   // v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -126,10 +126,11 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/battle-hud-art.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
+    window.HeroStances?.preload();
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
   }
@@ -1891,7 +1892,7 @@
   const profOf = u => { const AP = window.AttackProfiles; if (!AP || !u || u.side === 'monster') return null; const wk = u.weapon || ALLYW[u.key]; return wk ? AP.get(AP.kindOf(wk)) : null };
   function poseMotion(u, t) {
     const name = u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle';
-    if (u._rdy && name === 'windup' && u.hp > 0) { if (u._lp !== name) { u._lp = name; u._pt = t } return readyMotion(u, t, !!u._edPose) }
+    if (u._rdy && name === 'windup' && u.hp > 0) { if (u._lp !== name) { u._lp = name; u._pt = t } return u._stance && window.HeroStances ? window.HeroStances.breath(u, t) : readyMotion(u, t, !!u._edPose) }   /* v98.1444 · a stance picture breathes around the feet */
     if (u._lp !== name) { u._lp = name; u._pt = t }
     const e = t - (u._pt || t), fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), m = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, wpn: 0 };
     if (name === 'idle' && u.hp > 0 && !OLDPOSE) { const k = Math.sin(t * .0032 + (u.id?.length || 0) * 1.3) * .012; m.sy = 1 + k; m.sx = 1 - k * .5 }   /* v98.251 · a slow breath so a one-picture idle is not frozen */
@@ -2028,6 +2029,9 @@
   }
   function drawHero(g, u, t) {
     const A = sprites(), p = project(u.vu, u.vv); let f = heroFrame(u, t); if (!A || !f) return;
+    /* v98.1444 · STANCES (js/hero-stances.js): standing ready, the male lead holds the weapon he carries (pose by weapon group · bare guard without one) */
+    const stance = !OLDPOSE && u._rdy && u.hp > 0 && !u.walking && window.HeroStances ? window.HeroStances.pick(heroLookOf(u), u.weapon, u.dir) : null;
+    if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
     let atk = null; if (!OLDPOSE && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) atk.ft = atk.n === 3 ? S0.e : atk.n === 4 ? S0.e - (PRa.strikeMs + PRa.hold * .5) : atk.n === 2 ? S0.e - PRa.windMs * .45 : S0.e; if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
     const size = UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * (window.CharScaleAdjust?.poseFactor('hero', u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, null, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
@@ -2038,12 +2042,13 @@
     g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
-    const carried = u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u);   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
+    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance && W ? im(W.src) : null;   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
-    const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
+    const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
     const anchoredW = atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: atk.name + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
     jobAura(g, u, p, size, t, false);
+    if (stW) window.HeroStances.drawUnder(g, stance, stW, W, size, left, top);
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
     else if (useFloat) { if (faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size) }
     else if (OLDPOSE && f.rightBehind) sword();
@@ -2052,6 +2057,7 @@
     if (anchoredW) pushTip(g, u, t, anchoredW, size, left, top);
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
     if (i) { body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() } }
+    if (stW && i) window.HeroStances.drawOver(g, stance, stW, W, size, left, top);
     if (carried) { if (['NE', 'NW'].includes(u.dir)) onBack() }
     else if (useFloat) { if (!faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size); if (!anchoredW) actionTrail(g, u, t, u.weapon, p.x, top, size, p.y, .52); else if (anchoredW.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) }
     else if (OLDPOSE && !f.rightBehind) sword();
