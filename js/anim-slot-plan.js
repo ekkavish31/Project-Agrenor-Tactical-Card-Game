@@ -19,6 +19,7 @@
   const GROUPS = {
     stance: 'ท่ายืนสู้ถืออาวุธ (สนามรบ)',
     offhand: 'ท่ายืนสู้ 2 มือ (รอช่องมือรอง)',
+    magic: 'เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด)',
     cast: 'ร่ายเวท',
     react: 'ท่าระหว่างรอ / ชนะ / ใช้ของ',
     attackNE: 'ท่าโจมตีมุมหลัง (NE)',
@@ -41,6 +42,13 @@
       { key: 'stance-dual', group: 'offhand', file: 'stance/dual-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance holding a one-handed sword in each hand, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ถือ 2 อาวุธ (dual)' },
       { key: 'stance-shield', group: 'offhand', file: 'stance/one-hand-shield-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, sword in the right hand and a round shield on the left arm, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ดาบ + โล่' },
       { key: 'stance-sword-tome', group: 'offhand', file: 'stance/one-hand-tome-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, sword in the right hand and an open spell book in the left hand, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ดาบ + ตำรา' },
+      { key: 'stance-sword-orb', group: 'offhand', file: 'stance/one-hand-orb-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, sword in the right hand and a crystal orb resting on the open left palm, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ดาบ + ลูกแก้ว' },
+      /* ---- one-handed magic (owner 11 Dec 2026): wand = its own weapon type (not the two-handed staff) · orb · casting with a tome ---- */
+      { key: 'stance-wand', group: 'magic', file: 'stance/wand-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance holding a short one-handed wand with a round head up in front, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ยืนสู้ถือคทา (wand)' },
+      { key: 'cast-wand', group: 'magic', file: 'cast/wand-cast-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'casting with a one-handed wand, arm fully extended pointing the wand at the enemy, other hand open behind, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ร่ายเวทด้วยคทา (wand)' },
+      { key: 'stance-orb', group: 'magic', file: 'stance/orb-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, a crystal orb resting on the open left palm, right hand a loose fist, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ยืนสู้ถือลูกแก้ว' },
+      { key: 'cast-orb', group: 'magic', file: 'cast/orb-cast-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'casting with a crystal orb floating just above the extended open palm, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ร่ายเวทด้วยลูกแก้ว (ลอยเหนือมือ)' },
+      { key: 'cast-tome', group: 'magic', file: 'cast/tome-cast-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'casting from an open spell book held in one hand, the other hand raised open toward the enemy, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ร่ายเวทถือตำรา' },
       /* ---- poses that need code before the game plays them ---- */
       { key: 'cast', group: 'cast', file: 'cast/cast-{dir}-{f}.webp', dirs: ['sw', 'ne'], frames: 2, guide: true, wired: true, subject: 'casting a spell with a staff, frame {f} of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), ' + GRIP + ', ' + POSE, use: 'สนามรบ · ใช้การ์ดเวท' },
       { key: 'victory', group: 'react', file: 'victory/victory-{dir}-{f}.webp', dirs: ['sw', 'ne'], frames: 2, guide: true, wired: true, subject: 'victory pose after a won battle, frame {f} of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), ' + GRIP + ', ' + POSE, use: 'สนามรบ · ชนะ' },

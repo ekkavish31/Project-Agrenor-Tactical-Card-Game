@@ -169970,6 +169970,606 @@
     "group": "characters"
    },
    "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-sword-orb-sw",
+   "file": "assets/characters/hero-male/stance/one-hand-orb-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance, sword in the right hand and a crystal orb resting on the open left palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: battle-ready stance, sword in the right hand and a crystal orb resting on the open left palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ดาบ + ลูกแก้ว",
+   "note": "ท่ายืนสู้ 2 มือ (รอช่องมือรอง) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "stance-sword-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-sword-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-sword-orb-sw-grip",
+   "file": "assets/characters/hero-male/stance/one-hand-orb-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-stance-sword-orb-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-stance-sword-orb-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ดาบ + ลูกแก้ว · ชั้นม่วงจุดจับของ",
+   "note": "ท่ายืนสู้ 2 มือ (รอช่องมือรอง) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-stance-sword-orb-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "stance-sword-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-sword-orb.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-sword-orb-ne",
+   "file": "assets/characters/hero-male/stance/one-hand-orb-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance, sword in the right hand and a crystal orb resting on the open left palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: battle-ready stance, sword in the right hand and a crystal orb resting on the open left palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ดาบ + ลูกแก้ว",
+   "note": "ท่ายืนสู้ 2 มือ (รอช่องมือรอง) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "stance-sword-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-sword-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-sword-orb-ne-grip",
+   "file": "assets/characters/hero-male/stance/one-hand-orb-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-stance-sword-orb-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-stance-sword-orb-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ดาบ + ลูกแก้ว · ชั้นม่วงจุดจับของ",
+   "note": "ท่ายืนสู้ 2 มือ (รอช่องมือรอง) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-stance-sword-orb-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "stance-sword-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-sword-orb.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-wand-sw",
+   "file": "assets/characters/hero-male/stance/wand-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance holding a short one-handed wand with a round head up in front, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: battle-ready stance holding a short one-handed wand with a round head up in front, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ยืนสู้ถือคทา (wand)",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "stance-wand",
+   "animPlan": "hero-male",
+   "animKey": "stance-wand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-wand-sw-grip",
+   "file": "assets/characters/hero-male/stance/wand-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-stance-wand-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-stance-wand-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ยืนสู้ถือคทา (wand) · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-stance-wand-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "stance-wand",
+   "animPlan": "hero-male",
+   "animKey": "stance-wand.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-wand-ne",
+   "file": "assets/characters/hero-male/stance/wand-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance holding a short one-handed wand with a round head up in front, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: battle-ready stance holding a short one-handed wand with a round head up in front, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ยืนสู้ถือคทา (wand)",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "stance-wand",
+   "animPlan": "hero-male",
+   "animKey": "stance-wand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-wand-ne-grip",
+   "file": "assets/characters/hero-male/stance/wand-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-stance-wand-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-stance-wand-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ยืนสู้ถือคทา (wand) · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-stance-wand-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "stance-wand",
+   "animPlan": "hero-male",
+   "animKey": "stance-wand.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-wand-sw",
+   "file": "assets/characters/hero-male/cast/wand-cast-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "casting with a one-handed wand, arm fully extended pointing the wand at the enemy, other hand open behind, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting with a one-handed wand, arm fully extended pointing the wand at the enemy, other hand open behind, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยคทา (wand)",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "cast-wand",
+   "animPlan": "hero-male",
+   "animKey": "cast-wand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-wand-sw-grip",
+   "file": "assets/characters/hero-male/cast/wand-cast-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-wand-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-wand-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยคทา (wand) · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-wand-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "cast-wand",
+   "animPlan": "hero-male",
+   "animKey": "cast-wand.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-wand-ne",
+   "file": "assets/characters/hero-male/cast/wand-cast-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "casting with a one-handed wand, arm fully extended pointing the wand at the enemy, other hand open behind, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting with a one-handed wand, arm fully extended pointing the wand at the enemy, other hand open behind, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยคทา (wand)",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "cast-wand",
+   "animPlan": "hero-male",
+   "animKey": "cast-wand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-wand-ne-grip",
+   "file": "assets/characters/hero-male/cast/wand-cast-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-wand-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-wand-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยคทา (wand) · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-wand-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "cast-wand",
+   "animPlan": "hero-male",
+   "animKey": "cast-wand.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-orb-sw",
+   "file": "assets/characters/hero-male/stance/orb-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance, a crystal orb resting on the open left palm, right hand a loose fist, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: battle-ready stance, a crystal orb resting on the open left palm, right hand a loose fist, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ยืนสู้ถือลูกแก้ว",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "stance-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-orb-sw-grip",
+   "file": "assets/characters/hero-male/stance/orb-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-stance-orb-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-stance-orb-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ยืนสู้ถือลูกแก้ว · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-stance-orb-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "stance-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-orb.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-orb-ne",
+   "file": "assets/characters/hero-male/stance/orb-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance, a crystal orb resting on the open left palm, right hand a loose fist, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: battle-ready stance, a crystal orb resting on the open left palm, right hand a loose fist, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ยืนสู้ถือลูกแก้ว",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "stance-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-stance-orb-ne-grip",
+   "file": "assets/characters/hero-male/stance/orb-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-stance-orb-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-stance-orb-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ยืนสู้ถือลูกแก้ว · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-stance-orb-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "stance-orb",
+   "animPlan": "hero-male",
+   "animKey": "stance-orb.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-orb-sw",
+   "file": "assets/characters/hero-male/cast/orb-cast-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "casting with a crystal orb floating just above the extended open palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting with a crystal orb floating just above the extended open palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยลูกแก้ว (ลอยเหนือมือ)",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "cast-orb",
+   "animPlan": "hero-male",
+   "animKey": "cast-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-orb-sw-grip",
+   "file": "assets/characters/hero-male/cast/orb-cast-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-orb-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-orb-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยลูกแก้ว (ลอยเหนือมือ) · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-orb-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "cast-orb",
+   "animPlan": "hero-male",
+   "animKey": "cast-orb.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-orb-ne",
+   "file": "assets/characters/hero-male/cast/orb-cast-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "casting with a crystal orb floating just above the extended open palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting with a crystal orb floating just above the extended open palm, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยลูกแก้ว (ลอยเหนือมือ)",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "cast-orb",
+   "animPlan": "hero-male",
+   "animKey": "cast-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-orb-ne-grip",
+   "file": "assets/characters/hero-male/cast/orb-cast-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-orb-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-orb-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ร่ายเวทด้วยลูกแก้ว (ลอยเหนือมือ) · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-orb-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "cast-orb",
+   "animPlan": "hero-male",
+   "animKey": "cast-orb.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-tome-sw",
+   "file": "assets/characters/hero-male/cast/tome-cast-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "casting from an open spell book held in one hand, the other hand raised open toward the enemy, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting from an open spell book held in one hand, the other hand raised open toward the enemy, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ร่ายเวทถือตำรา",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "cast-tome",
+   "animPlan": "hero-male",
+   "animKey": "cast-tome",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-tome-sw-grip",
+   "file": "assets/characters/hero-male/cast/tome-cast-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-tome-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-tome-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ร่ายเวทถือตำรา · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-tome-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "cast-tome",
+   "animPlan": "hero-male",
+   "animKey": "cast-tome.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-tome-ne",
+   "file": "assets/characters/hero-male/cast/tome-cast-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "casting from an open spell book held in one hand, the other hand raised open toward the enemy, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting from an open spell book held in one hand, the other hand raised open toward the enemy, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ร่ายเวทถือตำรา",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "cast-tome",
+   "animPlan": "hero-male",
+   "animKey": "cast-tome",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-tome-ne-grip",
+   "file": "assets/characters/hero-male/cast/tome-cast-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-tome-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-tome-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ร่ายเวทถือตำรา · ชั้นม่วงจุดจับของ",
+   "note": "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-tome-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "cast-tome",
+   "animPlan": "hero-male",
+   "animKey": "cast-tome.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
   }
  ],
  "studioReviews": {
