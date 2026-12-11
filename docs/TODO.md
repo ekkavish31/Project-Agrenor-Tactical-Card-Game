@@ -2232,3 +2232,6 @@
 - [ ] ท่าที่ทำภาพแล้วแต่ยังไม่มีช่องในเกม: ดาบคู่ · ดาบ+โล่ · ดาบ+คัมภีร์ (SW/NE) — รอช่องมือรอง (ขั้น 2–3) · ภาพสะอาดอยู่ใน project files `idle-anim/purple-removal-v2/`
 - [ ] ตัวตั้งจุดจับ (weapon-anchor-tab) ยังไม่รู้จักท่า stance: ตอนนี้แก้ค่าใน `HeroStances.ANCHOR`
 - [ ] ตัวเอกหญิง · เพื่อนร่วมทีม · ท่ายืนในหมู่บ้าน: ใช้วิธีเดียวกันเมื่อมีแผ่นท่า
+- [x] v98.1445 ช่องรอภาพใน Asset Studio › Animation › ตัวหลัก·ชาย (แถว 🆕): รายการเดียว `js/anim-slot-plan.js` → `node tools/add-anim-slots.cjs` เขียนลง manifest (หมวด `anim-hero-male`) · 84 ช่อง (มีภาพ 22 · รอ 62) · ตรวจ `tools/test-anim-slots.cjs`
+- [ ] โค้ดให้เกมเล่นท่าที่ช่องยัง 'planned' (ร่ายเวท · ชนะ · มองซ้าย/ขวา · ถ่ายน้ำหนัก · ใช้ยา · โจมตี NE · ท่าพักในเมือง · กะพริบ · วิ่ง) — ใส่ไฟล์แล้วเปลี่ยน `wired: true` ในแผน
+- [ ] ตัวอื่นใช้แผนเดียวกัน: เพิ่มแถวใน `CHARACTERS` ของ `js/anim-slot-plan.js` (owner = ตัวใน Asset Studio) แล้วรัน `tools/add-anim-slots.cjs`
