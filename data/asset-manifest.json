@@ -168055,16 +168055,16 @@
    "id": "hero-male-cast-sw-1",
    "file": "assets/characters/hero-male/cast/cast-sw-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "casting a spell, frame 1 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell, frame 1 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "casting a spell with a staff, frame 1 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell with a staff, frame 1 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ใช้การ์ดเวท",
-   "note": "ร่ายเวท · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ร่ายเวท · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "cast",
    "animPlan": "hero-male",
@@ -168083,16 +168083,16 @@
    "id": "hero-male-cast-sw-2",
    "file": "assets/characters/hero-male/cast/cast-sw-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "casting a spell, frame 2 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell, frame 2 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "casting a spell with a staff, frame 2 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell with a staff, frame 2 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ใช้การ์ดเวท",
-   "note": "ร่ายเวท · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ร่ายเวท · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "cast",
    "animPlan": "hero-male",
@@ -168111,16 +168111,16 @@
    "id": "hero-male-cast-ne-1",
    "file": "assets/characters/hero-male/cast/cast-ne-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "casting a spell, frame 1 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell, frame 1 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "casting a spell with a staff, frame 1 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell with a staff, frame 1 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ใช้การ์ดเวท",
-   "note": "ร่ายเวท · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ร่ายเวท · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "cast",
    "animPlan": "hero-male",
@@ -168139,16 +168139,16 @@
    "id": "hero-male-cast-ne-2",
    "file": "assets/characters/hero-male/cast/cast-ne-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "casting a spell, frame 2 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell, frame 2 of 2 (1 = hand drawn back gathering light, 2 = palm thrust forward releasing it), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "casting a spell with a staff, frame 2 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: casting a spell with a staff, frame 2 of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ใช้การ์ดเวท",
-   "note": "ร่ายเวท · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ร่ายเวท · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "cast",
    "animPlan": "hero-male",
@@ -168167,16 +168167,16 @@
    "id": "hero-male-victory-sw-1",
    "file": "assets/characters/hero-male/victory/victory-sw-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "victory pose after a won battle, frame 1 of 2 (1 = fist pumped up, 2 = relaxed grin, hand on hip), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: victory pose after a won battle, frame 1 of 2 (1 = fist pumped up, 2 = relaxed grin, hand on hip), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "victory pose after a won battle, frame 1 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: victory pose after a won battle, frame 1 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ชนะ",
-   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "victory",
    "animPlan": "hero-male",
@@ -168195,16 +168195,16 @@
    "id": "hero-male-victory-sw-2",
    "file": "assets/characters/hero-male/victory/victory-sw-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "victory pose after a won battle, frame 2 of 2 (1 = fist pumped up, 2 = relaxed grin, hand on hip), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: victory pose after a won battle, frame 2 of 2 (1 = fist pumped up, 2 = relaxed grin, hand on hip), no weapon, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "victory pose after a won battle, frame 2 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: victory pose after a won battle, frame 2 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ชนะ",
-   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "victory",
    "animPlan": "hero-male",
@@ -168273,7 +168273,7 @@
    "id": "hero-male-weight-shift-sw",
    "file": "assets/characters/hero-male/idle/weight-shift-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168298,7 +168298,7 @@
    "id": "hero-male-item-use-sw",
    "file": "assets/characters/hero-male/idle/item-use-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168323,7 +168323,7 @@
    "id": "hero-male-item-use-ne",
    "file": "assets/characters/hero-male/idle/item-use-ne.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168846,16 +168846,16 @@
    "id": "hero-male-village-stretch-sw",
    "file": "assets/characters/hero-male/village/stretch-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "relaxed in town, stretching both arms up overhead, no weapon, feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: relaxed in town, stretching both arms up overhead, no weapon, feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "ในเมือง · ยืนนาน ๆ บิดขี้เกียจ",
-   "note": "ท่าพักในเมือง · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "subject": "relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · บิดขี้เกียจ",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "village-stretch",
    "animPlan": "hero-male",
@@ -168871,16 +168871,16 @@
    "id": "hero-male-village-yawn-sw",
    "file": "assets/characters/hero-male/village/yawn-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "relaxed in town, yawning with a hand over the mouth, no weapon, feet planted",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: relaxed in town, yawning with a hand over the mouth, no weapon, feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "ในเมือง · หาว",
-   "note": "ท่าพักในเมือง · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "village-yawn",
    "animPlan": "hero-male",
@@ -168896,16 +168896,16 @@
    "id": "hero-male-village-crouch-sw",
    "file": "assets/characters/hero-male/village/crouch-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "crouching down on his heels to look at the ground, no weapon",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: crouching down on his heels to look at the ground, no weapon. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "subject": "crouching down on his heels to look at the ground, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: crouching down on his heels to look at the ground, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "ในเมือง · ย่อตัวดูพื้น",
-   "note": "ท่าพักในเมือง · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "SW",
    "pose": "village-crouch",
    "animPlan": "hero-male",
@@ -169414,6 +169414,562 @@
    "clip": "hero-male.run.ne",
    "frame": 8,
    "frames": 8
+  },
+  {
+   "id": "hero-male-cast-sw-1-grip",
+   "file": "assets/characters/hero-male/cast/cast-sw-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-sw-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-sw-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ใช้การ์ดเวท · ชั้นม่วงจุดจับของ",
+   "note": "ร่ายเวท · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-sw-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "cast",
+   "animPlan": "hero-male",
+   "animKey": "cast.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-sw-2-grip",
+   "file": "assets/characters/hero-male/cast/cast-sw-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-sw-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-sw-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ใช้การ์ดเวท · ชั้นม่วงจุดจับของ",
+   "note": "ร่ายเวท · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-sw-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "cast",
+   "animPlan": "hero-male",
+   "animKey": "cast.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-ne-1-grip",
+   "file": "assets/characters/hero-male/cast/cast-ne-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ใช้การ์ดเวท · ชั้นม่วงจุดจับของ",
+   "note": "ร่ายเวท · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "cast",
+   "animPlan": "hero-male",
+   "animKey": "cast.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-cast-ne-2-grip",
+   "file": "assets/characters/hero-male/cast/cast-ne-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-cast-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-cast-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ใช้การ์ดเวท · ชั้นม่วงจุดจับของ",
+   "note": "ร่ายเวท · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-cast-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "cast",
+   "animPlan": "hero-male",
+   "animKey": "cast.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-victory-sw-1-grip",
+   "file": "assets/characters/hero-male/victory/victory-sw-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-victory-sw-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-victory-sw-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ชนะ · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-victory-sw-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "victory",
+   "animPlan": "hero-male",
+   "animKey": "victory.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-victory-sw-2-grip",
+   "file": "assets/characters/hero-male/victory/victory-sw-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-victory-sw-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-victory-sw-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ชนะ · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-victory-sw-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "victory",
+   "animPlan": "hero-male",
+   "animKey": "victory.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-victory-ne-1",
+   "file": "assets/characters/hero-male/victory/victory-ne-1.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "victory pose after a won battle, frame 1 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: victory pose after a won battle, frame 1 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ชนะ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-male",
+   "animKey": "victory",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male",
+   "clip": "hero-male.victory.ne",
+   "frame": 1,
+   "frames": 2
+  },
+  {
+   "id": "hero-male-victory-ne-1-grip",
+   "file": "assets/characters/hero-male/victory/victory-ne-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-victory-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-victory-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ชนะ · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-victory-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-male",
+   "animKey": "victory.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-victory-ne-2",
+   "file": "assets/characters/hero-male/victory/victory-ne-2.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "victory pose after a won battle, frame 2 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: victory pose after a won battle, frame 2 of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ชนะ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-male",
+   "animKey": "victory",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male",
+   "clip": "hero-male.victory.ne",
+   "frame": 2,
+   "frames": 2
+  },
+  {
+   "id": "hero-male-victory-ne-2-grip",
+   "file": "assets/characters/hero-male/victory/victory-ne-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-victory-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-victory-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ชนะ · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-victory-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-male",
+   "animKey": "victory.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-weight-shift-ne",
+   "file": "assets/characters/hero-male/idle/weight-shift-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing guard with weight shifted onto the back leg, shoulders slightly lowered, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing guard with weight shifted onto the back leg, shoulders slightly lowered, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ระหว่างรอ ถ่ายน้ำหนัก",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "weight-shift",
+   "animPlan": "hero-male",
+   "animKey": "weight-shift",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-item-use-sw-grip",
+   "file": "assets/characters/hero-male/idle/item-use-sw-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-item-use-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-item-use-sw: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ใช้ไอเทม (ยา) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-item-use-sw: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "SW",
+   "pose": "item-use",
+   "animPlan": "hero-male",
+   "animKey": "item-use.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-item-use-ne-grip",
+   "file": "assets/characters/hero-male/idle/item-use-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-item-use-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-item-use-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ใช้ไอเทม (ยา) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-item-use-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "item-use",
+   "animPlan": "hero-male",
+   "animKey": "item-use.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-look-left-sw",
+   "file": "assets/characters/hero-male/village/look-left-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ยืนนาน ๆ หันมองซ้าย",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-look-left",
+   "animPlan": "hero-male",
+   "animKey": "village-look-left",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-look-left-ne",
+   "file": "assets/characters/hero-male/village/look-left-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ยืนนาน ๆ หันมองซ้าย",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-look-left",
+   "animPlan": "hero-male",
+   "animKey": "village-look-left",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-look-right-sw",
+   "file": "assets/characters/hero-male/village/look-right-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หันมองขวา",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-look-right",
+   "animPlan": "hero-male",
+   "animKey": "village-look-right",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-look-right-ne",
+   "file": "assets/characters/hero-male/village/look-right-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หันมองขวา",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-look-right",
+   "animPlan": "hero-male",
+   "animKey": "village-look-right",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-stretch-ne",
+   "file": "assets/characters/hero-male/village/stretch-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · บิดขี้เกียจ",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-stretch",
+   "animPlan": "hero-male",
+   "animKey": "village-stretch",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-yawn-ne",
+   "file": "assets/characters/hero-male/village/yawn-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หาว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-yawn",
+   "animPlan": "hero-male",
+   "animKey": "village-yawn",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-crouch-ne",
+   "file": "assets/characters/hero-male/village/crouch-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "crouching down on his heels to look at the ground, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: crouching down on his heels to look at the ground, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ย่อตัวดูพื้น",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-crouch",
+   "animPlan": "hero-male",
+   "animKey": "village-crouch",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-hips-sw",
+   "file": "assets/characters/hero-male/village/hips-sw.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing in town with both hands on the hips, confident smile, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing in town with both hands on the hips, confident smile, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · เท้าสะเอว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-hips",
+   "animPlan": "hero-male",
+   "animKey": "village-hips",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-village-hips-ne",
+   "file": "assets/characters/hero-male/village/hips-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing in town with both hands on the hips, confident smile, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: standing in town with both hands on the hips, confident smile, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · เท้าสะเอว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-hips",
+   "animPlan": "hero-male",
+   "animKey": "village-hips",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
   }
  ],
  "studioReviews": {
