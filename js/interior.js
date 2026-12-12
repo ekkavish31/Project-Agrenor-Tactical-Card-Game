@@ -613,10 +613,14 @@
     const im0 = motionPic(f.src); if (!im0.complete || !im0.naturalWidth) return false;
     const a = MOT.anchor || [.5, .9375], im = LOOK && !motArg ? JobLook.pic(im0, f.src, LOOK) : im0, face = face0, walking = walk0;
     g.save(); g.translate(p.x, p.y + 3);
-    try { window.ProcMotion?.apply(g, 'tactics.' + (walking ? 'walk' : 'idle') + '.' + face.toLowerCase(), { frames: walking ? (MOT.directions?.[face]?.walk?.length || 1) : 1, pose: walking ? 'walk' : 'idle' }, t, s, 'town-hero') } catch (e) { }
+    const live=!walk0&&!motArg&&window.HeroVariant?.get?.()==='male'&&window.ArzLiving?.frame(im,f.src,t);
+    if(!live) try { window.ProcMotion?.apply(g, 'tactics.' + (walking ? 'walk' : 'idle') + '.' + face.toLowerCase(), { frames: walking ? (MOT.directions?.[face]?.walk?.length || 1) : 1, pose: walking ? 'walk' : 'idle' }, t, s, 'town-hero') } catch (e) { }
     if (f.flipImage) g.scale(-1, 1);
     if (LOOK && !motArg) JobLook.aura(g, LOOK, { x: 0, y: 0 }, s, t, false);
-    { const stw = window.WeaponAnchors?.heroStow({ im: im0, f, d: face, size: s, a, follower: !!motArg, look }); if (stw && stw.layer !== 'over') stw.draw(g); g.drawImage(im, -s * a[0], -s * a[1], s, s); if (stw && stw.layer === 'over') stw.draw(g) }   /* v98.1197 · stowed weapon on the back */
+    { const stw = window.WeaponAnchors?.heroStow({ im: im0, f, d: face, size: s, a, follower: !!motArg, look }); const carry=()=>{g.save();if(live)g.translate(live.x*s,live.y*s);stw.draw(g);g.restore()};
+      if (stw && stw.layer !== 'over') carry();
+      g.drawImage(live?.body||im, -s * a[0], -s * a[1], s, s);
+      if (stw && stw.layer === 'over') carry() }   /* v98.1197 · stowed weapon on the back */
     if (LOOK && !motArg) JobLook.aura(g, LOOK, { x: 0, y: 0 }, s, t, true);
     g.restore(); return true;
   }

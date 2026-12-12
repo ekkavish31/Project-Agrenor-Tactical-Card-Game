@@ -1,0 +1,131 @@
+/* Arz · 384px source space. The hand, its cover and the upper torso travel
+   together. Secondary motion is restricted to the outside of that region. */
+(function(root){
+ 'use strict';
+ const base='assets/characters/hero-male/';
+ const poses=['idle','village/crouch','village/hips','village/look-left','village/look-right','village/stretch','village/yawn',
+ 'stance/bow','stance/heavy','stance/long','stance/one-hand-orb','stance/one-hand','stance/orb','stance/tome','stance/unarmed','stance/wand',
+ 'idle/item-use','idle/weight-shift','cast/cast-1','cast/cast-2','cast/orb-cast','cast/tome-cast','cast/wand-cast','victory/victory-1','victory/victory-2'];
+ function file(index,dir){
+   const d=dir.toLowerCase(), p=poses[index];
+   if(!index)return 'assets/tactics/imported/idle-'+(d==='sw'?'sw-mwfkzn64-62zu':'nw-mwfkzbt2-dmar')+'/frame-01.webp';
+   return base+(/-\d$/.test(p)?p.slice(0,-2)+'-'+d+p.slice(-2):p+'-'+d)+'.webp';
+ }
+ // Each eye is registered on the original art. Closed, obscured and transient faces are skipped.
+ const eyes={0:[158,90,179,87],1:[153,181,173,178],2:[162,58,183,57],3:[159,75,178,73],4:[215,74,201,74],
+ 7:[149,134,177,132],8:[154,134,176,132],9:[150,134,171,132],10:[161,107,182,105],11:[156,108,179,105],
+ 12:[164,121,184,120],13:[155,109,177,107],14:[154,105,177,104],15:[155,124,175,122],17:[149,122,168,120]};
+ const tops=[[28,118,1,15,19,32,6,72,68,70,45,44,61,44,43,62,41,60,62,75,48,45,71,56,55],
+ [27,120,7,15,18,33,10,73,71,76,47,58,62,57,55,61,48,62,69,76,47,46,67,64,49]];
+ const catalog=new Map();
+ for(const [b,d] of ['sw','ne'].entries()) poses.forEach((_,id)=>catalog.set(file(id,d),{id,b}));
+ const key='agrenor.arz.living.v1';
+ let settings={};
+ function reload(){try{settings=JSON.parse(root.localStorage?.getItem(key)||'{}')||{}}catch{settings={}}}
+ reload();root.addEventListener?.('storage',e=>{if(e.key===key)reload()});
+ const norm=src=>String(src).split('?')[0].replace(/\.png$/,'.webp');
+ function config(src){return settings[norm(src)]||{}}
+ function save(src,value){
+   const next={...settings};if(value)next[norm(src)]={...value};else delete next[norm(src)];
+   root.localStorage.setItem(key,JSON.stringify(next));settings=next;
+ }
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ function sample(src,ms,opts=config(src)){
+   const r=catalog.get(norm(src));if(!r||!Number.isFinite(ms))return null;
+   const {id,b}=r,t=(ms%8000)*Math.PI/4000, s=Math.sin;
+   const level=Math.min(1.35,Math.max(0,opts.motion??1)),wind=Math.min(1.5,Math.max(0,opts.wind??1))*level;
+   const battle=id>=7,short=id===1,action=id>=18||id===16;
+   const breath=s(t*(battle?3:2)-.6)+.13*s(4*t);
+   const shift=.85*s(t-.72)+.15*s(3*t-.9),amp=level*(short?.38:action?.46:1);
+   const x=(b?-1:1)*shift*amp*(battle?4.1:4.7);
+   const y=(shift*shift*1.8-breath*(battle?3.9:3.1))*amp;
+   const e=!b&&eyes[id]&&opts.blink!==false?eyes[id]:null;
+   let blink=0;
+   if(e)for(const at of [1530,4810,5130,7260])blink=Math.max(blink,clamp((102-Math.abs(ms%8000-at))/70));
+   return {id,b,x,y,t,wind,blink:blink*Math.min(1,level),eye:e||[0,0,0,0],top:tops[b][id],
+     // Uniform upper body displacement extends below all held props.
+     waist:short?255:battle?235:207,ankle:short?302:battle?279:286,
+     cape:short?0:id===5?.55:id===2&&b?.32:1,loose:id===0&&!b?level:0};
+ }
+ const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+ const fs=`precision highp float;
+ uniform sampler2D art;
+ uniform vec4 move,shape,eye,detail;
+ float band(float a,float b,float v){return smoothstep(a,b,v);}
+ vec4 lid(vec4 tex,vec2 delta,float w){
+   vec2 p=delta/vec2(w,5.6);
+   p.y+=.17*p.x;
+   float k=1.-band(.72,1.15,length(p));
+   vec3 skin=mix(vec3(.825,.55,.39),vec3(1.,.841,.68),band(-1.,.55,p.y));
+   float lash=(1.-band(.06,.27,abs(p.y-.12+.24*p.x*p.x)))*(1.-band(.73,1.,abs(p.x)));
+   return mix(tex,vec4(mix(skin,vec3(.23,.096,.067),lash),1.),k*detail.x);
+ }
+ void main(){
+   vec2 p=vec2(gl_FragCoord.x,384.-gl_FragCoord.y);
+   float t=move.z, back=shape.x;
+   float body=1.-band(shape.z,shape.w,p.y);
+   vec2 q=p-move.xy*body;
+   // Only tips above the crown move. Face and skull translate rigidly.
+   float tips=1.-band(2.,25.,q.y-shape.y);
+   q.x-=tips*move.w*(1.05*sin(4.*t-.048*q.x)+.42*sin(7.*t-.08*q.x));
+   float outside=mix(q.x,384.-q.x,back);
+   float cloth=band(228.,268.,outside)*band(163.,265.,q.y)*(1.-band(264.,305.,q.y));
+   float gust=(.78+.22*sin(2.*t-.9))*move.w*detail.y;
+   float wave=7.*sin(3.*t-.023*q.y)+2.7*sin(5.*t-.033*q.y)+1.5*sin(8.*t-.03*q.y);
+   q-=vec2(wave,2.7*sin(4.*t-.035*q.x))*cloth*gust;
+   float sleeve=detail.z*(1.-back)*band(134.,192.,q.y)*(1.-band(217.,246.,q.y))*(1.-band(115.,142.,q.x));
+   q-=sleeve*vec2(2.2*sin(2.*t-1.3),1.7*sin(2.*t+.36));
+   vec4 color=texture2D(art,q/384.);
+   if(detail.x>0.){color=lid(color,q-eye.xy,5.6);color=lid(color,q-eye.zw,7.8);}
+   gl_FragColor=color;
+ }`;
+ function renderer(){
+   const c=document.createElement('canvas');c.width=c.height=384;
+   const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,preserveDrawingBuffer:true});
+   if(!gl)return null;
+   const pr=gl.createProgram();
+   for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+     if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+     gl.attachShader(pr,shader);gl.deleteShader(shader);
+   }
+   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
+   gl.useProgram(pr);
+   const a=gl.getAttribLocation(pr,'a');gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+   const loc=['move','shape','eye','detail'].map(k=>gl.getUniformLocation(pr,k));
+   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+   let prev,last;
+   return (img,r)=>{
+     if(gl.isContextLost())return null;
+     const stamp=[r.t,r.x,r.y,r.blink,r.wind,r.id,r.b].join('/');
+     if(img!==prev||last!==stamp){
+       if(img!==prev)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+       uniforms(r).forEach((v,i)=>gl.uniform4fv(loc[i],v));
+       gl.drawArrays(gl.TRIANGLES,0,3);prev=img;last=stamp;
+     }
+     return c;
+   };
+ }
+ const uniforms=r=>[[r.x,r.y,r.t,r.wind],[r.id===0?0:r.b,r.top,r.waist,r.ankle],r.eye,[r.blink,r.cape,r.loose,0]];
+ let draw,disabled=false;
+ function frame(img,src,time,opts=config(src)){
+   if(disabled||!img||img.width!==384||img.height!==384)return null;
+   const r=sample(src,Math.floor(time/33)*33,opts);if(!r)return null;
+   try{
+     if(draw===undefined)draw=renderer();
+     const body=draw&&draw(img,r);
+     return body?{body,x:r.x/384,y:r.y/384,dx:(opts.dx||0)/384,dy:(opts.dy||0)/384}:null;
+   }catch(e){disabled=true;console.warn('Arz idle fallback',e);return null}
+ }
+ const starts=new WeakMap();
+ function shift(u,t){
+   if(!starts.has(u)||t<starts.get(u))starts.set(u,t);
+   return (t-starts.get(u))%11800>=9800;
+ }
+ root.ArzLiving={shift,resetShift:u=>starts.delete(u),file,poses,sample,frame,config,save,uniforms,vs,fs};
+})(globalThis);
