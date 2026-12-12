@@ -321,9 +321,17 @@
      Cinematic: push in on attacker + target. Shake and roll kick are added on top. */
   const cam = { x: 0, y: 0, z: 1.05, set: false }, kick = { shake: 0, shakeT: 0, shakeDur: 1, roll: 0 };
   let cine = null, lastPre = 0, light = 0, ox = 120;            // light: 0 normal … 1 full spotlight
+  /* v98.1449 · the normal battle zoom = the one that draws the hero's picture as big on screen as the village map does (CharSize.heroScreenPx · same ⚖ factor, battle map multiplier MAPK) */
+  function baseZoom() {
+    try { const hs = UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * scale, z = CharSize.heroScreenPx(W, H) / hs; if (isFinite(z) && z > 0) return Math.max(.4, Math.min(3, z)) } catch (e) { }
+    return 1.05 }
+  /* the field editor (?edit=1) keeps the old fit-everyone zoom so the whole field can be worked on */
+  function editFitZoom(dx, dy) { const narrow = W < 820; return Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale)))) }
+  /* close-ups (cut-scenes · a unit picked in the queue) were tuned against the old fit zoom ≈ 1.05: keep the same push-in relative to the new base */
+  const closeZ = z => z * Math.max(1, baseZoom() / 1.05);
   function frameTarget() {
-    if (inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: 1.2 } }   /* v98.253 · a unit picked in the queue is centred and closer */
-    if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .75, z: cine.z } }
+    if (inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: closeZ(1.2) } }   /* v98.253 · a unit picked in the queue is centred and closer */
+    if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .75, z: closeZ(cine.z) } }
     const pts = st.units.filter(u => u.hp > 0 || u.side === 'hero').map(u => project(u.vu, u.vv)), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     /* v98.253 · the zoom must not change when the view is turned: the fit uses the WORST extent over the four camera turns (a 90° turn maps the basis (a,b) to (b,−a)) */
@@ -333,11 +341,14 @@
     /* v98.1434 · §61 S1: cells are bigger than the art (FIELD_K ÷ FIELD_ART_K, battle-field.html 2.4 ÷ 1.5) — fit the zoom as if the cells were art-sized, so people keep their size on screen,
        and centre on the one whose turn it is (the frame around everyone shrinks toward them by the same ratio; ratio 1 = the old framing) */
     const CR = Math.max(1, (window.FIELD_K || 1) / (window.FIELD_ART_K || window.FIELD_K || 1));
-    const dx = ex / CR + UNIT * 3, dy = ey / CR + UNIT * 3;
-    const narrow = W < 820, z = Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale))));
+    /* v98.1449 · creator 12 Dec: the fight shows people as big as the village does (CharSize.heroScreenPx) instead of zooming out to fit everyone (old fit: clamp .4/.6 … 1.35).
+       The frame centres between everyone when they fit on screen, and slides toward the one whose turn it is when they don't; drag / wheel still look around */
+    const narrow = W < 820, z = EDIT ? editFitZoom(ex / CR + UNIT * 3, ey / CR + UNIT * 3) : baseZoom(), k = scale * z;
+    const fit = Math.min(1, (W - (narrow ? 20 : 330)) / Math.max(1, (ex + UNIT * 2) * k), (H - (narrow ? 330 : 240)) / Math.max(1, (ey + UNIT * 2) * k));
     let mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-    if (CR > 1) { const a = (st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st)); if (a) { const q = project(a.vu, a.vv); mx = q.x + (mx - q.x) / CR; my = q.y + (my - q.y) / CR } }
-    return { x: mx, y: my - UNIT * .5, z };
+    const a = (st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st)), pull = Math.max(0, Math.min(1 / CR, fit));
+    if (a && pull < 1) { const q = project(a.vu, a.vv); mx = q.x + (mx - q.x) * pull; my = q.y + (my - q.y) * pull }
+    return { x: mx, y: my - UNIT * (H < 500 ? .62 : .5), z };   /* v98.1449 · short (phone landscape) screens look a little higher so the bigger hero's name plate stays on screen */
   }
   function focusCamera(instant) {
     const now = performance.now(), dt = Math.min(.1, (now - lastPre) / 1000 || .016); lastPre = now;
