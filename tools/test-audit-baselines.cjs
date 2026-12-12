@@ -8,9 +8,11 @@ const cp = require('child_process'), path = require('path'), ROOT = path.join(__
 const TOOLS = [['audit-npc-lines'], ['audit-npc-situations'], ['audit-town'], ['audit-crossroads', '--no-tests'], ['audit-quests', '--no-tests'], ['audit-player-text'], ['audit-lore-text'], ['check-manifest-paths'], ['audit-story-progress'], ['audit-cards'], ['audit-robustness']];   /* v98.1418 · + audit-robustness (ข้อ 16 · สแกนโค้ด · บอทป่วน tools/e2e-chaos.cjs ช้าเกินไปสำหรับชุดด่วน รันแยก) */   /* v98.1413 · + audit-cards (ข้อ 1ซ การ์ด · มอนสเตอร์ · ไอเทม) */
 /* v98.1414 · --browser also loads every old save of tools/fixtures/saves into today's game (audit-saves · ข้อ 6 · ~5 min) */
 if (process.argv.includes('--browser')) TOOLS.push(['audit-404'], ['audit-saves']);
+/* v98.1448 · Master Audit 12 ธ.ค. P1: audit-saves takes ~10 min on a slow machine (12 saves × 2 loads) — 4 min cut it off (ETIMEDOUT) every time. Own limit per tool. */
+const LIMIT = { 'audit-saves': 1500000, 'audit-404': 600000 };
 let fail = 0;
 for (const [tool, ...extra] of TOOLS) {
-  const r = cp.spawnSync(process.execPath, [path.join(__dirname, tool + '.cjs'), '--check', ...extra], { cwd: ROOT, encoding: 'utf8', timeout: 240000 });
+  const r = cp.spawnSync(process.execPath, [path.join(__dirname, tool + '.cjs'), '--check', ...extra], { cwd: ROOT, encoding: 'utf8', timeout: LIMIT[tool] || 240000 });
   const out = String(r.stdout || ''), lines = out.split('\n'), i = lines.findIndex(l => new RegExp('^[✓✗] ' + tool + ' --check').test(l));
   const report = i >= 0 ? lines.slice(i).filter(Boolean) : ['✗ ' + tool + ': ไม่มีบรรทัดผล --check' + (r.error ? ' (' + r.error.message + ')' : '') + ' · ' + String(r.stderr || '').trim().split('\n').slice(-2).join(' · ')];
   const ok = r.status === 0 && i >= 0 && report[0].startsWith('✓');
