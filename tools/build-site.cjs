@@ -26,6 +26,8 @@ function walk(dir, rel) {
 }
 if (!CHECK) fs.rmSync(OUT, { recursive: true, force: true });
 walk(ROOT, '');
+/* v98.1448 · the lean asset list of the game pages is rebuilt from the full one here, so the website never serves a stale copy (js/play-manifest.js) */
+if (!CHECK) { fs.writeFileSync(path.join(OUT, 'js/asset-manifest-play.js'), require('./build-play-manifest.cjs').build(fs.readFileSync(path.join(ROOT, 'js/asset-manifest.js'), 'utf8'))) }
 console.log(`${CHECK ? 'checked' : 'built _site/'}: ${files} files · ${(bytes / 1048576).toFixed(0)} MiB`);
 let bad = false;
 if (big.length) { bad = true; console.error('✗ files over 25 MiB (Cloudflare Pages refuses them) — shrink them or add their folder to SKIP:\n  ' + big.join('\n  ')) }
