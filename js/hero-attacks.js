@@ -20,6 +20,20 @@
   for (const name of ['slash', 'slash2']) SETS.bram[name].backSrcs = sequence(bramBase, name + '-ne');
   const castFrames = dir => ['ready', 'ready', 'release', 'release'].map(phase => bramBase + 'cast-' + phase + '-' + dir + '.webp');
   SETS.bram.read = { srcs: castFrames('sw'), backSrcs: castFrames('ne') };
+  /* v98.1448 · the male lead's own REAR-VIEW (NE) attack pictures: NE plays them, NW = the same picture mirrored; each has a -grip.webp (the weapon's place, purple)
+     so the part of the weapon in front of the body is drawn over it. A picture that is not there (or not loaded yet) → the old front picture mirrored, as before. */
+  for (const name of ['slash', 'thrust', 'slash2', 'thrust2']) Object.assign(SETS.male[name], { backSrcs: sequence(BASE, name + '-ne'), backKey: name + '-ne', checkBack: true });
+  for (const name of ['bowdraw', 'read']) Object.assign(SETS.male[name], { backSrcs: [BASE + name + '-ne.webp'], backKey: name + '-ne', checkBack: true });
+  const gripOf = src => src.replace(/\.webp$/, '-grip.webp');
+  const backState = new Map();   // src → true (loaded) / false (missing or loading)
+  function probe(src) {
+    if (backState.has(src)) return backState.get(src);
+    backState.set(src, false);
+    if (typeof Image === 'function') { const i = new Image(); i.onload = () => backState.set(src, true); i.src = src; const gi = new Image(); gi.src = gripOf(src) }
+    return false;
+  }
+  const hasBack = set => !set.checkBack || set.backSrcs.map(probe).every(Boolean);
+  const backFiles = () => Object.values(SETS.male).filter(s => s.checkBack).flatMap(s => s.backSrcs.flatMap(f => [f, gripOf(f)]));
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
   const SET_OF_WEAPON = { spear: 'thrust2', staff: 'thrust2', hammer: 'slash2', log: 'slash2', axe: 'slash2', bow: 'bowdraw', tome: 'read' };
@@ -37,7 +51,7 @@
     const match = /^(slash2|slash|thrust2|thrust|read):(\d)$/.exec(pose);
     const name = match ? match[1] : pose, index = match ? Number(match[2]) - 1 : 0;
     const set = SETS[owner(char)]?.[name];
-    if (set?.backSrcs && (dir === 'NE' || dir === 'NW')) return { src: set.backSrcs[index], flip: dir === 'NW' };
+    if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
     const src = set?.srcs[index];
     return src ? { src, flip: dir === 'SE' || dir === 'NE' } : null;
   }
@@ -45,7 +59,7 @@
     const frames = dirTable?.[set.name + 'Frames'];
     if (frames?.length >= set.srcs.length) return frames.slice(0, set.srcs.length).map(f => ({ src: f.src, flip: !!f.flipImage }));
     if (!['SW', 'SE', 'NW', 'NE'].includes(dir)) return null;
-    if (set.backSrcs && (dir === 'NE' || dir === 'NW')) return set.backSrcs.map(src => ({ src, flip: dir === 'NW' }));
+    if (set.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return set.backSrcs.map(src => ({ src, flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(src) : null }));
     return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE' }));
   }
   function pick(char, weapon, pose, elapsed, profile, dir, dirTable, style) {
@@ -55,7 +69,8 @@
     const frames = framesOf(set, char, dirTable, dir);
     if (!frames) return null;
     const n = frames.length === 1 ? 1 : pose === 'windup' ? (elapsed < profile.windMs * .45 ? 1 : 2) : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
-    return { ...frames[n - 1], n, name: set.name, anchorKey: frames.length === 1 ? set.name : set.name + ':' + n };
+    const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
+    return { ...frames[n - 1], n, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  root.HeroAttacks = { SETS, setFor, pick, frameInfo };
+  root.HeroAttacks = { SETS, setFor, pick, frameInfo, backFiles, hasBack };
 })(globalThis);
