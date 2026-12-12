@@ -325,6 +325,8 @@
   function baseZoom() {
     try { const hs = UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * scale, z = CharSize.heroScreenPx(W, H) / hs; if (isFinite(z) && z > 0) return Math.max(.4, Math.min(3, z)) } catch (e) { }
     return 1.05 }
+  /* the field editor (?edit=1) keeps the old fit-everyone zoom so the whole field can be worked on */
+  function editFitZoom(dx, dy) { const narrow = W < 820; return Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale)))) }
   /* close-ups (cut-scenes · a unit picked in the queue) were tuned against the old fit zoom ≈ 1.05: keep the same push-in relative to the new base */
   const closeZ = z => z * Math.max(1, baseZoom() / 1.05);
   function frameTarget() {
@@ -341,7 +343,7 @@
     const CR = Math.max(1, (window.FIELD_K || 1) / (window.FIELD_ART_K || window.FIELD_K || 1));
     /* v98.1449 · creator 12 Dec: the fight shows people as big as the village does (CharSize.heroScreenPx) instead of zooming out to fit everyone (old fit: clamp .4/.6 … 1.35).
        The frame centres between everyone when they fit on screen, and slides toward the one whose turn it is when they don't; drag / wheel still look around */
-    const narrow = W < 820, z = baseZoom(), k = scale * z;
+    const narrow = W < 820, z = EDIT ? editFitZoom(ex / CR + UNIT * 3, ey / CR + UNIT * 3) : baseZoom(), k = scale * z;
     const fit = Math.min(1, (W - (narrow ? 20 : 330)) / Math.max(1, (ex + UNIT * 2) * k), (H - (narrow ? 330 : 240)) / Math.max(1, (ey + UNIT * 2) * k));
     let mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     const a = (st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st)), pull = Math.max(0, Math.min(1 / CR, fit));
