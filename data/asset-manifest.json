@@ -168348,7 +168348,7 @@
    "id": "hero-male-attack-slash-ne-1",
    "file": "assets/characters/hero-male/attack/slash-ne-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168357,7 +168357,7 @@
    "subject": "back view (NE), one-handed sword slash, frame 1 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 1 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash",
    "animPlan": "hero-male",
@@ -168376,7 +168376,7 @@
    "id": "hero-male-attack-slash-ne-2",
    "file": "assets/characters/hero-male/attack/slash-ne-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168385,7 +168385,7 @@
    "subject": "back view (NE), one-handed sword slash, frame 2 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 2 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash",
    "animPlan": "hero-male",
@@ -168404,7 +168404,7 @@
    "id": "hero-male-attack-slash-ne-3",
    "file": "assets/characters/hero-male/attack/slash-ne-3.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168413,7 +168413,7 @@
    "subject": "back view (NE), one-handed sword slash, frame 3 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 3 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash",
    "animPlan": "hero-male",
@@ -168432,7 +168432,7 @@
    "id": "hero-male-attack-slash-ne-4",
    "file": "assets/characters/hero-male/attack/slash-ne-4.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168441,7 +168441,7 @@
    "subject": "back view (NE), one-handed sword slash, frame 4 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 4 of 4 matching the SW slash set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash",
    "animPlan": "hero-male",
@@ -168460,7 +168460,7 @@
    "id": "hero-male-attack-thrust-ne-1",
    "file": "assets/characters/hero-male/attack/thrust-ne-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168469,7 +168469,7 @@
    "subject": "back view (NE), spear thrust, frame 1 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), spear thrust, frame 1 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทง (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust",
    "animPlan": "hero-male",
@@ -168488,7 +168488,7 @@
    "id": "hero-male-attack-thrust-ne-2",
    "file": "assets/characters/hero-male/attack/thrust-ne-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168497,7 +168497,7 @@
    "subject": "back view (NE), spear thrust, frame 2 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), spear thrust, frame 2 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทง (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust",
    "animPlan": "hero-male",
@@ -168516,7 +168516,7 @@
    "id": "hero-male-attack-thrust-ne-3",
    "file": "assets/characters/hero-male/attack/thrust-ne-3.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168525,7 +168525,7 @@
    "subject": "back view (NE), spear thrust, frame 3 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), spear thrust, frame 3 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทง (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust",
    "animPlan": "hero-male",
@@ -168544,7 +168544,7 @@
    "id": "hero-male-attack-thrust-ne-4",
    "file": "assets/characters/hero-male/attack/thrust-ne-4.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168553,7 +168553,7 @@
    "subject": "back view (NE), spear thrust, frame 4 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), spear thrust, frame 4 of 4 matching the SW thrust set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทง (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust",
    "animPlan": "hero-male",
@@ -168572,7 +168572,7 @@
    "id": "hero-male-attack-slash2-ne-1",
    "file": "assets/characters/hero-male/attack/slash2-ne-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168581,7 +168581,7 @@
    "subject": "back view (NE), heavy two-handed overhead swing, frame 1 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), heavy two-handed overhead swing, frame 1 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟันหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash2",
    "animPlan": "hero-male",
@@ -168600,7 +168600,7 @@
    "id": "hero-male-attack-slash2-ne-2",
    "file": "assets/characters/hero-male/attack/slash2-ne-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168609,7 +168609,7 @@
    "subject": "back view (NE), heavy two-handed overhead swing, frame 2 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), heavy two-handed overhead swing, frame 2 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟันหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash2",
    "animPlan": "hero-male",
@@ -168628,7 +168628,7 @@
    "id": "hero-male-attack-slash2-ne-3",
    "file": "assets/characters/hero-male/attack/slash2-ne-3.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168637,7 +168637,7 @@
    "subject": "back view (NE), heavy two-handed overhead swing, frame 3 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), heavy two-handed overhead swing, frame 3 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟันหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash2",
    "animPlan": "hero-male",
@@ -168656,7 +168656,7 @@
    "id": "hero-male-attack-slash2-ne-4",
    "file": "assets/characters/hero-male/attack/slash2-ne-4.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168665,7 +168665,7 @@
    "subject": "back view (NE), heavy two-handed overhead swing, frame 4 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), heavy two-handed overhead swing, frame 4 of 4 matching the SW slash2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ฟันหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-slash2",
    "animPlan": "hero-male",
@@ -168684,7 +168684,7 @@
    "id": "hero-male-attack-thrust2-ne-1",
    "file": "assets/characters/hero-male/attack/thrust2-ne-1.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168693,7 +168693,7 @@
    "subject": "back view (NE), two-handed lunge, frame 1 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 1 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust2",
    "animPlan": "hero-male",
@@ -168712,7 +168712,7 @@
    "id": "hero-male-attack-thrust2-ne-2",
    "file": "assets/characters/hero-male/attack/thrust2-ne-2.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168721,7 +168721,7 @@
    "subject": "back view (NE), two-handed lunge, frame 2 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 2 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust2",
    "animPlan": "hero-male",
@@ -168740,7 +168740,7 @@
    "id": "hero-male-attack-thrust2-ne-3",
    "file": "assets/characters/hero-male/attack/thrust2-ne-3.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168749,7 +168749,7 @@
    "subject": "back view (NE), two-handed lunge, frame 3 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 3 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust2",
    "animPlan": "hero-male",
@@ -168768,7 +168768,7 @@
    "id": "hero-male-attack-thrust2-ne-4",
    "file": "assets/characters/hero-male/attack/thrust2-ne-4.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168777,7 +168777,7 @@
    "subject": "back view (NE), two-handed lunge, frame 4 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 4 of 4 matching the SW thrust2 set, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-thrust2",
    "animPlan": "hero-male",
@@ -168796,7 +168796,7 @@
    "id": "hero-male-attack-bowdraw-ne",
    "file": "assets/characters/hero-male/attack/bowdraw-ne.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168805,7 +168805,7 @@
    "subject": "back view (NE), bow fully drawn, matching the SW bowdraw pose, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), bow fully drawn, matching the SW bowdraw pose, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · ง้างธนู (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-bowdraw",
    "animPlan": "hero-male",
@@ -168821,7 +168821,7 @@
    "id": "hero-male-attack-read-ne",
    "file": "assets/characters/hero-male/attack/read-ne.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168830,7 +168830,7 @@
    "subject": "back view (NE), reading an open spell book held up, matching the SW read pose, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), reading an open spell book held up, matching the SW read pose, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "สนามรบ · อ่านตำรา (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
    "pose": "attack-read",
    "animPlan": "hero-male",
@@ -170564,6 +170564,556 @@
    "pose": "cast-tome",
    "animPlan": "hero-male",
    "animKey": "cast-tome.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-windup-ne",
+   "file": "assets/characters/hero-male/attack/windup-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "back view (NE), plain wind-up with a one-handed sword (no weapon set), matching the SW windup picture, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), plain wind-up with a one-handed sword (no weapon set), matching the SW windup picture, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ง้าง แบบพื้นฐาน (หันหลัง) · มีภาพแล้ว ยังไม่ต่อเข้าเกม",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "attack-windup",
+   "animPlan": "hero-male",
+   "animKey": "attack-windup",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-windup-ne-grip",
+   "file": "assets/characters/hero-male/attack/windup-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-windup-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-windup-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ง้าง แบบพื้นฐาน (หันหลัง) · มีภาพแล้ว ยังไม่ต่อเข้าเกม · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-windup-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "attack-windup",
+   "animPlan": "hero-male",
+   "animKey": "attack-windup.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-strike-ne",
+   "file": "assets/characters/hero-male/attack/strike-ne.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "back view (NE), plain strike with a one-handed sword (no weapon set), matching the SW strike picture, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), plain strike with a one-handed sword (no weapon set), matching the SW strike picture, held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ฟัน แบบพื้นฐาน (หันหลัง) · มีภาพแล้ว ยังไม่ต่อเข้าเกม",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "attack-strike",
+   "animPlan": "hero-male",
+   "animKey": "attack-strike",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-strike-ne-grip",
+   "file": "assets/characters/hero-male/attack/strike-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-strike-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-strike-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟัน แบบพื้นฐาน (หันหลัง) · มีภาพแล้ว ยังไม่ต่อเข้าเกม · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-strike-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)",
+   "view": "NE",
+   "pose": "attack-strike",
+   "animPlan": "hero-male",
+   "animKey": "attack-strike.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash-ne-1-grip",
+   "file": "assets/characters/hero-male/attack/slash-ne-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash-ne-2-grip",
+   "file": "assets/characters/hero-male/attack/slash-ne-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash-ne-3-grip",
+   "file": "assets/characters/hero-male/attack/slash-ne-3-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-3: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash-ne-4-grip",
+   "file": "assets/characters/hero-male/attack/slash-ne-4-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-4: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust-ne-1-grip",
+   "file": "assets/characters/hero-male/attack/thrust-ne-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทง (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust-ne-2-grip",
+   "file": "assets/characters/hero-male/attack/thrust-ne-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทง (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust-ne-3-grip",
+   "file": "assets/characters/hero-male/attack/thrust-ne-3-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทง (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust-ne-3: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust-ne-4-grip",
+   "file": "assets/characters/hero-male/attack/thrust-ne-4-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทง (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust-ne-4: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash2-ne-1-grip",
+   "file": "assets/characters/hero-male/attack/slash2-ne-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash2-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash2-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟันหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash2-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash2",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash2-ne-2-grip",
+   "file": "assets/characters/hero-male/attack/slash2-ne-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash2-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash2-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟันหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash2-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash2",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash2-ne-3-grip",
+   "file": "assets/characters/hero-male/attack/slash2-ne-3-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash2-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash2-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟันหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash2-ne-3: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash2",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-slash2-ne-4-grip",
+   "file": "assets/characters/hero-male/attack/slash2-ne-4-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-slash2-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash2-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ฟันหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash2-ne-4: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-slash2",
+   "animPlan": "hero-male",
+   "animKey": "attack-slash2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust2-ne-1-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-1-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust2-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-1: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust2",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust2-ne-2-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-2-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust2-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-2: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust2",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust2-ne-3-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-3-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust2-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-3: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-3: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust2",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-thrust2-ne-4-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-4-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-thrust2-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-4: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-4: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-thrust2",
+   "animPlan": "hero-male",
+   "animKey": "attack-thrust2.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-bowdraw-ne-grip",
+   "file": "assets/characters/hero-male/attack/bowdraw-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-bowdraw-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-bowdraw-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ง้างธนู (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-bowdraw-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-bowdraw",
+   "animPlan": "hero-male",
+   "animKey": "attack-bowdraw.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "male"
+  },
+  {
+   "id": "hero-male-attack-read-ne-grip",
+   "file": "assets/characters/hero-male/attack/read-ne-grip.webp",
+   "category": "anim-hero-male",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-male-attack-read-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position",
+   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-read-ne: only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · อ่านตำรา (หันหลัง) · ชั้นม่วงจุดจับของ",
+   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-read-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "attack-read",
+   "animPlan": "hero-male",
+   "animKey": "attack-read.grip",
    "studioOwner": {
     "id": "hero",
     "name": "ตัวหลัก · Hero",
