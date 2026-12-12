@@ -20,10 +20,10 @@ for (const s of all) {
 }
 /* the game's own stance files = the wired slots of hero-male */
 global.window = global; global.Image = function () { };
-require('../js/hero-stances.js');
+require('../js/hero-stances.js'); require('../js/hero-attacks.js');
 const wired = new Set(P.slots('hero-male').filter(s => s.wired || (s.guideOf && P.slots('hero-male').find(x => x.id === s.guideOf)?.wired)).map(s => s.file));
-const game = new Set(window.HeroStances.files());
-ok(wired.size === game.size && [...game].every(f => wired.has(f)), 'wired slots = HeroStances.files() (' + wired.size + ' vs ' + game.size + ')');
+const game = new Set([...window.HeroStances.files(), ...window.HeroAttacks.backFiles()]);   /* v98.1448 · + the rear-view attack pictures */
+ok(wired.size === game.size && [...game].every(f => wired.has(f)), 'wired slots = HeroStances.files() + HeroAttacks.backFiles() (' + wired.size + ' vs ' + game.size + ')');
 try { execFileSync('node', [path.join(ROOT, 'tools/add-anim-slots.cjs'), '--check'], { stdio: 'pipe' }) } catch (e) { ok(false, 'manifest in step with the plan: ' + e.stdout) }
 const html = fs.readFileSync(path.join(ROOT, 'asset-studio.html'), 'utf8');
 ok(html.indexOf('js/anim-slot-plan.js') > 0 && html.indexOf('js/anim-slot-plan.js') < html.indexOf('js/studio-catalog.js'), 'asset-studio.html loads the plan before the catalog');

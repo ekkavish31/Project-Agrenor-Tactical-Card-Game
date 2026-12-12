@@ -15,7 +15,7 @@
     'one-hand:SW': { x: .2776, y: .4829, a: -41 }, 'one-hand:NE': { x: .7338, y: .4816, a: 37 },
     'heavy:SW': { x: .7099, y: .5906, a: -97 }, 'heavy:NE': { x: .7527, y: .5321, a: 90 },
     'long:SW': { x: .3579, y: .5714, a: -103 }, 'long:NE': { x: .715, y: .5204, a: 65 },
-    'bow:SW': { x: .2748, y: .4321, a: -5 }, 'bow:NE': { x: .78, y: .33, a: -8 },
+    'bow:SW': { x: .28, y: .4321, a: 175 }, 'bow:NE': { x: .78, y: .33, a: -8 },
     'tome:SW': { x: .4376, y: .4345, a: 0 }, 'tome:NE': { x: .7109, y: .3866, a: 0 }
   };
   const MIR = { SE: 'SW', NW: 'NE' };
@@ -30,7 +30,7 @@
     const g = groupOf(weapon), base = MIR[dir] || dir; if (!g || !['SW', 'NE'].includes(base)) return null;
     const src = BASE + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
     const grip = g === 'unarmed' ? null : pic(BASE + g + '-' + base.toLowerCase() + '-grip.webp'), flip = !!MIR[dir];
-    let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
+    let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
     return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor };
   }
   /* the weapon OVER the body, clipped to the grip layer (drawn into a scratch canvas, then 'destination-in' the grip picture) */
