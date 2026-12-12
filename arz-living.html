@@ -1,0 +1,107 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agrenor · Arz Living Character</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101714;color:#efe7d2;font:15px system-ui,sans-serif;accent-color:#e4bf79}main{max-width:1250px;margin:auto;padding:20px}
+header,section,.bar,.line,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font:32px Georgia,serif;margin:0 auto 0 0}small,.muted{color:#c0c5b7;font-size:13px}header{padding:4px 0 19px}b{color:#ebcd8d}button,select{border:1px solid #5a5e4e;color:inherit;background:#24332c;border-radius:7px;cursor:pointer;padding:9px 13px;font:inherit}button:hover,button.on,#save{background:#e8c485;color:#16221b}button:focus-visible,select:focus-visible{outline:2px solid #ffdc90}
+article{display:grid;grid-template-columns:1fr 292px;gap:16px}.stage,aside{border:1px solid #635d47;border-radius:14px;overflow:hidden;position:relative}.stage{display:flex;justify-content:space-evenly;align-items:center;min-height:520px;isolation:isolate;background:#293a31}.stage:before,.stage:after{position:absolute;content:"";inset:-16px;z-index:-2;background:var(--bg) center/cover;filter:blur(5px)}.stage:after{background:linear-gradient(#101610e8,#17241e57 36%,#2e251855 65%,#100e0af5);z-index:-1;filter:none}
+.cell{width:50%;display:grid;place-items:center;position:relative;height:100%}.actor{width:min(44vw,410px);aspect-ratio:1;position:relative;transform-origin:center center}.actor>*{position:absolute;inset:0;width:100%;height:100%}.actor img,.actor canvas{display:block;width:100%;height:100%}.actor .gear{position:absolute;inset:auto;max-width:none}.cap{position:absolute;bottom:24px;color:#ffebbb;letter-spacing:1px}.top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;color:#ffe6bb;z-index:2;font-size:14px}.floor{position:absolute;top:calc(50% + var(--ground,0px));height:1px;width:90%;background:#ffd88788;display:none}.guides .floor{display:block}
+aside{padding:17px;background:#1b2822}aside select{width:100%;margin:7px 0 12px}.line{justify-content:space-between;margin:9px 0 3px}.line output{font-variant-numeric:tabular-nums;color:#edd099}aside input[type=range]{width:100%;margin:5px 0}hr{border:0;border-top:1px solid #435144;margin:15px 0}section{padding:14px 0}section input{flex:1;min-width:80px}footer{justify-content:space-between;border-top:1px solid #414b40;padding:15px 0}#status{min-height:22px;font-size:13px;color:#ebcb87}#save{flex:1}.bar{gap:6px}#time{font-variant-numeric:tabular-nums}#props[hidden]{display:none}
+@media(max-width:850px){article{grid-template-columns:1fr}.stage{min-height:min(70vw,470px)}.actor{max-width:40vw}.cap{bottom:8px;font-size:12px}.top{top:8px;font-size:12px}main{padding:10px}header{gap:8px}h1{font-size:24px}button,select{padding:7px 10px}aside{padding:12px}.stage{min-height:max(265px,65vw)}}
+</style>
+<main><header><h1><b>AGRENOR</b> &nbsp; / &nbsp; Arz</h1><div class="bar" id="dirs"><button class="on">SW</button><button>NE</button><button>SE</button><button>NW</button></div><select id="size"><option value="zoom">ขยายดูรายละเอียด</option><option value="village">ขนาดหมู่บ้าน</option><option value="battle">ขนาดสนามรบ</option></select></header>
+<article><div class="stage" id="stage"><div class="top"><span id="scene"></span><span id="sizeTag"></span></div>
+<div class="cell"><div class="floor"></div><div class="actor" id="before"></div><span class="cap">ภาพต้นฉบับ</span></div>
+<div class="cell"><div class="floor"></div><div class="actor" id="after"></div><span class="cap">Living Character</span></div></div>
+<aside><b>ท่าทางของ Arz</b><select id="pose"></select>
+<div class="bar"><button id="prev">‹ ก่อนหน้า</button><button id="next">ถัดไป ›</button></div>
+<hr><div id="sliders"></div><div id="props" hidden></div>
+<div class="line"><label><input type="checkbox" id="blink" checked> กะพริบตา</label><label><input type="checkbox" id="guide"> แนวเท้า</label></div>
+<hr><div class="bar"><button id="reset">คืนค่า</button><button id="save">บันทึกท่านี้</button></div><p id="status"></p><small>บันทึกเฉพาะท่าและมุมต้นฉบับในเบราว์เซอร์นี้ มุมกลับด้านใช้ค่าร่วมกัน</small>
+</aside></article>
+<section><button id="pause">พัก</button><input aria-label="เวลา" type="range" min="0" max="7999" value="0" id="scrub"><span id="time"></span><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></section>
+<footer><span id="scale"></span><small>ขนาดหมู่บ้านคิดตามหน้าต่างและซูมเริ่มต้น · สนามรบอิงช่อง 84 px ก่อนซูมกล้อง</small></footer></main>
+<script src="js/char-size.js"></script><script src="js/character-scale-adjust-data.js"></script><script src="js/character-scale-adjust.js"></script><script src="js/map-scale.js"></script>
+<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js"></script><script src="js/arz-living.js?v=v98.1448"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),A=ArzLiving,H=HeroStances;
+ const srcFor=p=>window.EMBED?.[p]||p;
+ $('stage').style.setProperty('--bg','url("'+srcFor('assets/scenes/dialogue/village-gate.webp')+'")');
+ const labels=['ยืนพัก','นั่งยอง','เท้าเอว','มองซ้าย','มองขวา','ยืดตัว','หาว','ธนู','อาวุธหนัก','อาวุธยาว','ดาบกับลูกแก้ว','มือเดียว','ลูกแก้ว','ตำรา','มือเปล่า','คทาสั้น','ดื่มยา','ถ่ายน้ำหนัก','ร่ายเวท 1','ร่ายเวท 2','ปล่อยลูกแก้ว','เปิดตำรา','ร่ายคทาสั้น','ชูหมัด','ชูดาบ'];
+ const planned=[10,12,15,20,22],order=[0,3,4,5,6,1,2,14,17,11,8,9,7,13,16,18,19,21,23,24,...planned];
+ order.forEach(id=>$('pose').add(new Option(labels[id]+(planned.includes(id)?' · รออุปกรณ์':''),id)));
+ const controls={motion:['การเคลื่อนไหว',0,135,100],wind:['แรงลม',0,150,100],dx:['ตำแหน่งของ · X',-24,24,0],dy:['ตำแหน่งของ · Y',-24,24,0]};
+ for(const [id,[text,min,max,init]] of Object.entries(controls)){
+  $(id.startsWith('d')?'props':'sliders').insertAdjacentHTML('beforeend','<label class="line" for="'+id+'">'+text+'<output id="'+id+'V"></output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+init+'">');
+ }
+ let dir='SW',src='',idx=0,clock=0,paused=false,prev=0,model=null,generation=0;
+ function options(){return {motion:+$('motion').value/100,wind:+$('wind').value/100,blink:$('blink').checked,dx:+$('dx').value,dy:+$('dy').value}}
+ function settings(o){for(let k of Object.keys(controls))$(k).value=o[k]==null?controls[k][3]:Math.round(o[k]*(k.startsWith('d')?1:100));$('blink').checked=o.blink!==false;values()}
+ function values(){for(let k of Object.keys(controls))$(k+'V').value=$(k).value+(k.startsWith('d')?' px':'%')}
+ function sizes(){
+  const village=$('size').value==='village',zoom=$('size').value==='zoom',kind=village?'village':'battle';
+  const d=CHARACTER_SCALE_ADJUST,global=CharScaleAdjust.factor(kind,'hero',d);
+  let map=MapScale.get(kind,'grass');
+  try{if(!localStorage.getItem(MapScale.KEY)&&village)map=.8}catch{if(village)map=.8}
+  const pose=CharScaleAdjust.poseFactor('hero',village||idx<7||idx===16||idx>22?'idle':idx===19?'strike':'windup',d,dir);
+  const px=global*map*pose*(village?CharSize.VILLAGE_HERO_PX*CharSize.townFit(innerWidth,innerHeight)*CharSize.TOWN_ZOOM:84*CharSize.DRAW.hero);
+  const size=zoom?Math.min(410,$('stage').clientWidth*.43,$('stage').clientHeight*.75):px;
+  for(let id of ['before','after'])$(id).style.width=size+'px';
+  $('stage').style.setProperty('--ground',(size*((idx===0?(/N/.test(dir)?373:371):idx<7?360:368)/384-.5))+'px');
+  $('sizeTag').textContent=Math.round(size)+' px · '+dir;
+  $('scale').textContent='Scale Lineup   ×'+global.toFixed(3)+(zoom?'   ·   ภาพขยาย':'   ·   ท่า ×'+pose.toFixed(3)+'   ·   แผนที่ ×'+map.toFixed(2));
+ }
+ const img=async p=>{let i=new Image();i.src=srcFor(p);await i.decode();return i};
+ async function load(){
+  const token=++generation;model=null;idx=+$('pose').value;
+  const base=dir.includes('N')?'NE':'SW',flip=idx===0&&base==='NE'?dir==='NE':base!==dir;
+  src=A.file(idx,base);settings(A.config(src));sizes();
+  $('scene').textContent=labels[idx];$('status').textContent='กำลังโหลด…';
+  const key=({7:'bow',8:'hammer',9:'staff',11:'sword',13:'tome',18:'staff',19:'staff',24:'sword'})[idx];
+  const def=key&&WeaponAnchors.defFor(key,TACTICS_SPRITES);
+  const anchor=key&&(idx<18?H.ANCHOR[H.groupOf(key)+':'+base]:H.ACT_ANCHOR[(idx===24?'victory-2':'cast-'+(idx-17))+':'+base]);
+  let overlay=[16,21].includes(idx)?H.overlay(src):planned.includes(idx)?src.replace('.webp','-grip.webp'):null;
+  const [body,obj,mask]=await Promise.all([img(src),def?img(def.src):overlay?img(overlay):null,def?img(src.replace('.webp','-grip.webp')):null]);
+  if(token!==generation)return;
+  $('props').hidden=!obj;$('blink').disabled=!A.sample(src,0,{blink:true}).eye[0];
+  $('status').textContent=planned.includes(idx)?'สีม่วงแสดงตำแหน่งของที่ยังไม่เปิดใช้ในเกม':'';
+  const layers=[];
+  for(const id of ['before','after']){
+   const box=$(id);box.replaceChildren();box.style.transform=flip?'scaleX(-1)':'none';
+   const layer=()=>box.appendChild(document.createElement('div')),low=layer(),mid=layer(),high=layer();
+   mid.appendChild(body.cloneNode());
+   if(def){
+    const h=(anchor.h||def.scale||.63)*100,w=h*def.size[0]/def.size[1];
+    for(const l of [low,high]){
+     let u=l.appendChild(obj.cloneNode());u.className='gear';
+     Object.assign(u.style,{width:w+'%',height:h+'%',left:(anchor.x*100-w*def.pivot[0])+'%',top:(anchor.y*100-h*def.pivot[1])+'%',transformOrigin:def.pivot.map(q=>q*100+'%').join(' '),transform:'rotate('+anchor.a+'deg)'});
+    }
+    high.style.maskImage='url("'+mask.src+'")';high.style.maskSize='100% 100%';
+   }else if(obj)high.appendChild(obj.cloneNode());
+   if(id==='after')layers.push(low,mid,high);
+  }
+  model={body,layers};paint();
+ }
+ function paint(){
+  if(!model)return;
+  const o=options(),r=A.frame(model.body,src,clock,o),[low,mid,high]=model.layers;
+  if(!r){$('status').textContent='WebGL ใช้ไม่ได้ · แสดงภาพนิ่ง';return}
+  if(mid.firstChild!==r.body)mid.replaceChildren(r.body);
+  low.style.transform=high.style.transform='translate('+(r.x+o.dx/384)*100+'%,'+(r.y+o.dy/384)*100+'%)';
+  $('time').textContent=(clock/1000).toFixed(2)+' / 8 s';$('scrub').value=clock;
+ }
+ function openPose(){load().catch(e=>{$('status').textContent='โหลดภาพไม่สำเร็จ';console.error(e)})}
+ function pause(v){paused=v;$('pause').textContent=v?'เล่นต่อ':'พัก'}
+ function animate(t){if(!paused&&t-prev>=32){clock=(clock+Math.min(100,t-prev)*$('speed').value)%8000;paint();prev=t}if(paused)prev=t;requestAnimationFrame(animate)}
+ for(let b of $('dirs').children)b.onclick=()=>{dir=b.textContent;for(const c of $('dirs').children)c.classList.toggle('on',c===b);openPose()};
+ $('pose').onchange=openPose;
+ for(let [id,k] of [['next',1],['prev',-1]])$(id).onclick=()=>{$('pose').selectedIndex=($('pose').selectedIndex+k+order.length)%order.length;openPose()};
+ $('size').onchange=sizes;window.addEventListener('resize',sizes);
+ $('pause').onclick=()=>pause(!paused);$('scrub').oninput=e=>{pause(true);clock=+e.target.value;paint()};
+ $('guide').onchange=e=>$('stage').classList.toggle('guides',e.target.checked);
+ for(const k of [...Object.keys(controls),'blink'])$(k).oninput=()=>{values();paint()};
+ $('save').onclick=()=>{try{A.save(src,options());$('status').textContent='บันทึกในเบราว์เซอร์แล้ว'}catch{$('status').textContent='เบราว์เซอร์ไม่อนุญาตให้บันทึก'}};
+ $('reset').onclick=()=>{settings({});paint();$('status').textContent='คืนค่าตัวอย่างแล้ว กดบันทึกเพื่อยืนยัน'};
+ openPose();requestAnimationFrame(animate)
+})();
+</script></html>
