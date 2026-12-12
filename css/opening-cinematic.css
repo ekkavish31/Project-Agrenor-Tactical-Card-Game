@@ -99,3 +99,9 @@
 /* v98.1065 · distinct title sub-menu artwork. */
 #titleScreen .ts-tabs img,#titleScreen .ts-tools img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:7px;flex:none}
 #titleScreen.ag-title .ag-replay:not(.ag-skiptoggle):not(.ag-reloadassets)::before{content:'';width:26px;height:26px;display:inline-block;vertical-align:middle;margin-right:6px;background:url(../assets/icons/menu/v2-intro-replay.webp) center/contain no-repeat}
+/* v98.1448 · Master Audit 12 ธ.ค. P1: on a phone in portrait the menu reaches the bottom of the screen, so "ดูบทเปิด" / "บทเปิด: ปิด" sat on top of
+   "Extra" and the version line → move both to the top-left corner (sky, nothing else there) when the screen is narrow and tall */
+@media (max-width:640px) and (min-height:521px){
+  #titleScreen.ag-title .ag-replay{top:max(12px,env(safe-area-inset-top));bottom:auto;left:max(12px,env(safe-area-inset-left))}
+  #titleScreen.ag-title .ag-replay.ag-skiptoggle{top:max(12px,env(safe-area-inset-top));bottom:auto;left:calc(max(12px,env(safe-area-inset-left)) + 112px)}
+}

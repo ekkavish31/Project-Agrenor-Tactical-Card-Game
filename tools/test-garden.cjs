@@ -16,7 +16,7 @@ const G = Gd.of(r.plot); eq(G.plots.length, Gd.FN, 'a field of FW×FH tiles'); e
 const rockAt = G.ground.indexOf('rock'), grassAt = G.ground.indexOf('grass'); g.village.materials = {}; g.fatigue = 0;
 ok(/ไถดิน/.test(Gd.plant(G, rockAt, 'lettuce')), 'no planting on rocks'); eq(Gd.clearTile(G, rockAt), ''); eq(G.ground[rockAt], 'grass'); eq(g.village.materials.stone, 1, 'a rock gives stone'); eq(g.fatigue || 0, 0, 'clearing no longer tires you (v98.294)');
 eq(Gd.till(G, rockAt), ''); eq(G.ground[rockAt], 'soil'); ok(/ไถแล้ว/.test(Gd.till(G, rockAt)));
-g.fatigue = 99; const stump = G.ground.indexOf('stump'); eq(Gd.clearTile(G, stump), '', 'a stump can be cleared even with old fatigue saved (v98.294)'); g.fatigue = 0;
+g.fatigue = 99; let stump = G.ground.indexOf('stump'); if (stump < 0) { stump = G.ground.indexOf('grass'); G.ground[stump] = 'stump' }   /* v98.1448 · the field is random: ~1 run in 30 had no stump (indexOf → -1) and this check failed — make sure one exists */ eq(Gd.clearTile(G, stump), '', 'a stump can be cleared even with old fatigue saved (v98.294)'); g.fatigue = 0;
 let wd = 0; const before = G.ground.filter(k => k === 'grass').length; G.last = 1; g.day = 120; Gd.tick(G); ok(G.ground.filter(k => k === 'grass').length < before, 'weeds creep back onto grass'); g.day = 1; G.last = 1;
 /* an old 6-bed garden moves onto a field and keeps its crops */
 const old = { id: 'oldfarm', garden: { plots: [{ crop: 'carrot', g: 2, dry: 0, w: 0, fert: false, perfect: true }, null, null, null, null, null], size: 6, last: 1, basket: {}, have: {}, fert: 0, compostDay: 1 } }; const OG = Gd.of(old); eq(OG.plots[0].crop, 'carrot'); eq(OG.ground[0], 'soil'); eq(OG.plots.length, Gd.FN);
