@@ -1,0 +1,33 @@
+name: Run game tests
+# v98.1448 · Master Audit 12 ธ.ค. 2026 P1: every tools/test-*.cjs (135 · includes the audit baselines "Master Audit ด่วน") on each PR to main.
+# Same runner as a local check: bash tools/run-tests.sh (static servers 8765 8767 8768 8810 · @napi-rs/canvas · Playwright Chromium) · ~10 min.
+# The slow browser audits (audit-saves ~10 min · e2e-chaos · prologue bot) stay manual: node tools/test-audit-baselines.cjs --browser
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test dependencies (outside the repo)
+        run: |
+          mkdir -p /tmp/napi && cd /tmp/napi
+          npm install --no-save --package-lock=false playwright @napi-rs/canvas
+          npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
+        run: for file in js/*.js; do node --check "$file" || exit 1; done
+      - name: Run every tools/test-*.cjs
+        env:
+          NAPI_DIR: /tmp/napi
+        run: bash tools/run-tests.sh

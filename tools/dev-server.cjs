@@ -23,6 +23,8 @@ function resolve(url) {
 }
 const stats = { local: 0, repo: 0, miss: 0 };
 http.createServer((q, res) => {
+  /* v98.1448 · the game pages load the lean js/asset-manifest-play.js: when the full manifest comes from the local folder, build the lean copy from it on the fly */
+  if (q.url.split('?')[0] === '/js/asset-manifest-play.js') { const full = resolve('/js/asset-manifest.js'); if (full && full.src === 'local') { const body = require('./build-play-manifest.cjs').build(fs.readFileSync(full.f, 'utf8')); stats.local++; res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-asset-source': 'local' }); return res.end(body) } }
   const r = resolve(q.url); if (!r) { stats.miss++; if (q.url.includes('/assets/')) console.log('404', q.url.split('?')[0]); res.writeHead(404); return res.end('not found') }
   stats[r.src]++; const size = fs.statSync(r.f).size, h = { 'content-type': T[path.extname(r.f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes', 'x-asset-source': r.src };
   const m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || '');
