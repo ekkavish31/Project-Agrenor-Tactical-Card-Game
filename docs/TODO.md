@@ -2239,3 +2239,15 @@
 - [ ] ท่าใช้ยา: มีภาพ SW/NE แล้ว ต้องมีภาพขวดยา (sprite) วางในชั้นม่วง แล้วต่อเข้า `useItemCard` · ท่าถ่ายน้ำหนัก: ต่อเป็นท่าสลับตอนยืนรอนาน ๆ (ตอนนี้มีแค่ท่ามือเปล่า ถืออาวุธยังไม่มี)
 - [ ] (v98.1447 มีภาพแล้ว) คทา wand = อาวุธใหม่ประเภทเวทมือเดียว (ผู้ใช้ยืนยัน 11 ธ.ค. · แยกจากไม้เท้าสองมือ) + ลูกแก้ว: ต้อง (1) ข้อมูลอาวุธ/ไอเทม ผ่าน skill card-authoring (ค่า · กติกา · ที่ได้) (2) ภาพอาวุธ wand/orb ในสนาม + แอนเคอร์ (3) `HeroStances.GROUP` wand → 'wand', orb → 'orb' + ANCHOR จากชั้นม่วง (4) ร่ายเวท: ถือ wand → cast-wand · ถือตำรา → cast-tome · ถือลูกแก้ว → cast-orb (5) ดาบ+ลูกแก้ว รอช่องมือรอง (ขั้น 2)
 - [ ] ตัวอื่นใช้แผนเดียวกัน: เพิ่มแถวใน `CHARACTERS` ของ `js/anim-slot-plan.js` (owner = ตัวใน Asset Studio) แล้วรัน `tools/add-anim-slots.cjs`
+
+## 63 · Master Audit ทั้งระบบ 12 ธ.ค. 2026 (v98.1447) — งาน AI ที่เปิด · รายงาน `docs/audit/MASTER-AUDIT-2026-12-12-TH.md`
+- [ ] MA12-1 (P1) หน้าแรกบนมือถือแนวตั้ง (390×664): ปุ่ม "บทเปิด: ปิด" / "ดูบทเปิด" ทับเมนู Extra และบรรทัดเวอร์ชัน → จัดให้หลบเมื่อจอแคบ (`css/title-screen.css`)
+- [ ] MA12-2 (P1) `tools/test-audit-baselines.cjs:13` timeout 240 วิ สั้นกว่าเวลาจริงของ `audit-saves` (~10 นาที) → `--browser` ล้ม ETIMEDOUT ทุกครั้ง
+- [ ] MA12-3 (P1) ไม่มี CI รันเทสต์ 135 ตัว: เพิ่ม job บน PR (`bash tools/run-tests.sh` + `test-audit-baselines`) — ถามผู้ใช้ก่อนเพราะใช้นาที Actions
+- [ ] MA12-4 (P1 · ต่อ §56 G4) แยก `js/asset-manifest.js` ฉบับเล่นออกจากฉบับ editor (`studioReviews` 1.1 MB + prompt ~0.5 MB ไม่ใช้ในเกม) · วัดแล้ว: หน้าแรก 810 คำขอ / 71 MB / JS 20.6 MB · eval manifest 66 ms ต่อหน้าบนเครื่องตรวจ
+- [ ] MA12-5 (P2) `tools/build-site.cjs` ตัด `_archive`/`archive` แค่ที่ราก → `assets/_versions/` (20 MB) และ `assets/audio/bgm/_archive/` ถูก deploy
+- [ ] MA12-6 (P2) ลบ `flow-end.png` (1.7 MB · ภาพหน้าจอที่ราก ไม่มีใครอ้าง · `e50e47d`)
+- [ ] MA12-7 (P2) เพิ่ม `js/anim-slot-plan.js` ใน `U_DEV_FILES` ของ `tools/audit-player-text.cjs` (โหลดเฉพาะ asset-studio) → ⚠ ข้อ 3 กลับเป็น 2
+- [ ] MA12-8 (P2) ตัด `<>&"'` จากชื่อตัวเอกตอนตั้งชื่อ (`js/title-screen.js:316` · `js/hero-identity.js:10`) — ชื่อถูกเติมลงบทที่แสดงด้วย innerHTML
+- [ ] MA12-9 (P2) ปรับเอกสารล้าหลัง: `README.md` (v94) · TODO §0 (หัวไฟล์ v98.273 · เทสต์ 19 ไฟล์ · "push ขึ้น main เอง" ขัด PMM · ขนาด repo) · เลขหัวข้อซ้ำ §29 §30 §48 §54 · ไล่ข้อ `[ ]` ในหัวข้อที่เขียนว่า "ทำแล้ว" (§16 · §30 เสริมการ์ด)
+- [ ] MA12-10 (P3) บอทป่วน: spam-click จบโดยไม่มี iframe หมู่บ้าน และ key-mash จบในสถานที่ → ยังไม่ตรวจ "เดินได้หลังป่วน" สองกรณีนี้
