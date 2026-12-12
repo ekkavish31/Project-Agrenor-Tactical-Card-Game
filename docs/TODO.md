@@ -2241,10 +2241,10 @@
 - [ ] ตัวอื่นใช้แผนเดียวกัน: เพิ่มแถวใน `CHARACTERS` ของ `js/anim-slot-plan.js` (owner = ตัวใน Asset Studio) แล้วรัน `tools/add-anim-slots.cjs`
 
 ## 63 · Master Audit ทั้งระบบ 12 ธ.ค. 2026 (v98.1447) — งาน AI ที่เปิด · รายงาน `docs/audit/MASTER-AUDIT-2026-12-12-TH.md`
-- [ ] MA12-1 (P1) หน้าแรกบนมือถือแนวตั้ง (390×664): ปุ่ม "บทเปิด: ปิด" / "ดูบทเปิด" ทับเมนู Extra และบรรทัดเวอร์ชัน → จัดให้หลบเมื่อจอแคบ (`css/title-screen.css`)
-- [ ] MA12-2 (P1) `tools/test-audit-baselines.cjs:13` timeout 240 วิ สั้นกว่าเวลาจริงของ `audit-saves` (~10 นาที) → `--browser` ล้ม ETIMEDOUT ทุกครั้ง
-- [ ] MA12-3 (P1) ไม่มี CI รันเทสต์ 135 ตัว: เพิ่ม job บน PR (`bash tools/run-tests.sh` + `test-audit-baselines`) — ถามผู้ใช้ก่อนเพราะใช้นาที Actions
-- [ ] MA12-4 (P1 · ต่อ §56 G4) แยก `js/asset-manifest.js` ฉบับเล่นออกจากฉบับ editor (`studioReviews` 1.1 MB + prompt ~0.5 MB ไม่ใช้ในเกม) · วัดแล้ว: หน้าแรก 810 คำขอ / 71 MB / JS 20.6 MB · eval manifest 66 ms ต่อหน้าบนเครื่องตรวจ
+- [x] v98.1448 MA12-1 (P1) หน้าแรกบนมือถือแนวตั้ง (390×664): ปุ่ม "บทเปิด: ปิด" / "ดูบทเปิด" ทับเมนู Extra และบรรทัดเวอร์ชัน → จัดให้หลบเมื่อจอแคบ (`css/title-screen.css`)
+- [x] v98.1448 MA12-2 (P1) `tools/test-audit-baselines.cjs:13` timeout 240 วิ สั้นกว่าเวลาจริงของ `audit-saves` (~10 นาที) → `--browser` ล้ม ETIMEDOUT ทุกครั้ง
+- [x] v98.1448 (ผู้ใช้สั่ง "ต่อเลย" 12 ธ.ค.) `.github/workflows/tests.yml` · MA12-3 (P1) ไม่มี CI รันเทสต์ 135 ตัว: เพิ่ม job บน PR (`bash tools/run-tests.sh` + `test-audit-baselines`) — ถามผู้ใช้ก่อนเพราะใช้นาที Actions
+- [x] v98.1448 `js/asset-manifest-play.js` 2.2 MB (เดิม 4.5) · กติกา `js/play-manifest.js` · MA12-4 (P1 · ต่อ §56 G4) แยก `js/asset-manifest.js` ฉบับเล่นออกจากฉบับ editor (`studioReviews` 1.1 MB + prompt ~0.5 MB ไม่ใช้ในเกม) · วัดแล้ว: หน้าแรก 810 คำขอ / 71 MB / JS 20.6 MB · eval manifest 66 ms ต่อหน้าบนเครื่องตรวจ
 - [ ] MA12-5 (P2) `tools/build-site.cjs` ตัด `_archive`/`archive` แค่ที่ราก → `assets/_versions/` (20 MB) และ `assets/audio/bgm/_archive/` ถูก deploy
 - [ ] MA12-6 (P2) ลบ `flow-end.png` (1.7 MB · ภาพหน้าจอที่ราก ไม่มีใครอ้าง · `e50e47d`)
 - [ ] MA12-7 (P2) เพิ่ม `js/anim-slot-plan.js` ใน `U_DEV_FILES` ของ `tools/audit-player-text.cjs` (โหลดเฉพาะ asset-studio) → ⚠ ข้อ 3 กลับเป็น 2

@@ -10503,3 +10503,11 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - รายงาน `docs/audit/MASTER-AUDIT-2026-12-12-TH.md`: เทสต์ 135/135 ผ่าน · ชุดกันถอยไม่มี ✗ ใหม่ · เซฟเก่า 12 แบบผ่าน · บอทป่วน 6/6 · 404 = 0
 - ข้อพบ P1: ปุ่มบทเปิดทับเมนูบนมือถือแนวตั้ง · `--browser` ของชุดกันถอยหมดเวลา · ไม่มี CI รันเทสต์ · โหลดครั้งแรก 71 MB (manifest 4.3 MB ทุก iframe)
 - เพิ่มงาน TODO §63 (MA12-1…10) และ USER-TODO หัวข้อ 12 ธ.ค. · รีเฟรช `docs/audit/PLAYER-TEXT-AUDIT-TH.md` · ไม่ได้แก้โค้ด/ค่าฐาน
+
+# v98.1448 · 12 ธ.ค. 2026 — แก้ P1 ทั้ง 4 ข้อของ Master Audit 12 ธ.ค. (TODO §63 MA12-1…4)
+- **หน้าแรกบนมือถือแนวตั้ง:** ปุ่ม "ดูบทเปิด" / "บทเปิด: ปิด" ย้ายขึ้นมุมบนซ้ายเมื่อจอแคบ (≤ 640 px) และสูงกว่า 520 px — ไม่ทับเมนู Extra และบรรทัดเวอร์ชันแล้ว (`css/opening-cinematic.css` ท้ายไฟล์) · จอแนวนอน/คอมเหมือนเดิม
+- **รายการภาพฉบับเล่น:** หน้าเกม 6 หน้า (index · village-town · world-map · battle-field · village-place · place-interior) โหลด `js/asset-manifest-play.js` (2.2 MB) แทน `js/asset-manifest.js` (4.5 MB) — ตัดข้อมูลที่มีแต่ Asset Studio ใช้ (รีวิว · ประวัติคลิป · prompt · บันทึก QA · ประวัติภาพ) · กติกาที่เดียว `js/play-manifest.js` · หน้าแรก JS ลด 20.6 → 16.2 MB
+  - ไม่ล้าหลัง: Push จาก editor เขียนไฟล์ฉบับเล่นคู่กันเอง (`js/github-push.js` · ทุกหน้าที่โหลด github-push โหลด `js/play-manifest.js` ก่อน) · `tools/build-site.cjs` สร้างใหม่ตอน deploy · `tools/dev-server.cjs` สร้างสดเมื่อใช้ manifest ในเครื่อง · เครื่องมือ Python ที่แก้ manifest → รัน `node tools/build-play-manifest.cjs` (เทสต์ `tools/test-play-manifest.cjs` เตือนถ้าลืม)
+  - Push จาก editor: ไฟล์ manifest ถูกจัดก่อนขยับ `?v=` แล้ว ไฟล์ฉบับเล่นจึงได้ `?v=` ใหม่ด้วย
+- **ชุดกันถอย `--browser`:** ให้เวลา `audit-saves` 25 นาที · `audit-404` 10 นาที (เดิม 4 นาทีทุกตัว → หมดเวลาทุกครั้ง) · `tools/test-audit-baselines.cjs`
+- **CI:** `.github/workflows/tests.yml` รัน `node --check` + `bash tools/run-tests.sh` ทุก PR เข้า main (~10–15 นาที) · ตัวตรวจเบราว์เซอร์ที่ช้า (เซฟเก่า · บอทป่วน · บอทบทนำ) ยังรันเอง

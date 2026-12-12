@@ -26,7 +26,7 @@ description: Master Audit — the creator's full game-completeness check for Pro
   - `ข้อ 1จ` / "เมือง" → `tools/audit-town.cjs` · `ข้อ 1ฉ` / "ทางแยก" → `tools/audit-crossroads.cjs` · `ข้อ 1ช` / "เควส" → `tools/audit-quests.cjs` · `ข้อ 1ซ` / "การ์ด" "มอนสเตอร์" "ไอเทม" → `tools/audit-cards.cjs`
   - `ข้อ 3` / "ข้อความที่ผู้เล่นเห็น" → `tools/audit-player-text.cjs` (+ ตรวจด้วยตาส่วนที่เครื่องมือทำไม่ได้)
 - `ข้อ 16` / "ความทนทาน" / "Robustness" → `tools/audit-robustness.cjs` + `tools/e2e-chaos.cjs` · `ข้อ 17` / "Juiciness" → ให้คะแนนตามเกณฑ์ 7 ข้อ (ยังไม่มีเครื่องมือ)
-- `Master Audit ด่วน` / `Master Audit กันถอย` (regression) = `node tools/test-audit-baselines.cjs` — รันทุกเครื่องมือที่มีค่าฐานด้วย `--check` (10 ตัว ~1 นาที · อยู่ใน `tools/run-tests.sh` แล้ว · **รันก่อน PMM ทุกครั้ง**) · `--browser` เพิ่ม `audit-404` + `audit-saves` (Playwright + เซิร์ฟเวอร์ `PORT` หรือ :8765 · ~1 นาที) · เทียบกับค่าฐาน `docs/audit/baselines/<tool>.json` · ✗ ใหม่หรือ ✗ ในหมวดเพิ่ม = ล้ม (exit 1) · ✗ ลด = แจ้งให้เขียนค่าฐานใหม่
+- `Master Audit ด่วน` / `Master Audit กันถอย` (regression) = `node tools/test-audit-baselines.cjs` — รันทุกเครื่องมือที่มีค่าฐานด้วย `--check` (10 ตัว ~1 นาที · อยู่ใน `tools/run-tests.sh` แล้ว · **รันก่อน PMM ทุกครั้ง**) · `--browser` เพิ่ม `audit-404` + `audit-saves` (Playwright + เซิร์ฟเวอร์ `PORT` หรือ :8765 · audit-saves ~5–10 นาที · ให้เวลาเครื่องมือละตัวใน `LIMIT` ของ `tools/test-audit-baselines.cjs`) · เทียบกับค่าฐาน `docs/audit/baselines/<tool>.json` · ✗ ใหม่หรือ ✗ ในหมวดเพิ่ม = ล้ม (exit 1) · ✗ ลด = แจ้งให้เขียนค่าฐานใหม่
 - ถ้าผู้ใช้ไม่ระบุ: ถามสั้น ๆ ว่าทุกหมวดหรือหมวดไหน (เสนอให้เริ่ม 15 → 1 → 13)
 
 ## กฎการตรวจ
