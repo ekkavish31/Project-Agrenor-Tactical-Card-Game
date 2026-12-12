@@ -15,7 +15,7 @@
     'one-hand:SW': { x: .2776, y: .4829, a: -41 }, 'one-hand:NE': { x: .7338, y: .4816, a: 37 },
     'heavy:SW': { x: .7099, y: .5906, a: -97 }, 'heavy:NE': { x: .7527, y: .5321, a: 90 },
     'long:SW': { x: .3579, y: .5714, a: -103 }, 'long:NE': { x: .715, y: .5204, a: 65 },
-    'bow:SW': { x: .2748, y: .4321, a: -5 }, 'bow:NE': { x: .78, y: .33, a: -8 },
+    'bow:SW': { x: .28, y: .4321, a: 175 }, 'bow:NE': { x: .78, y: .33, a: -8 },
     'tome:SW': { x: .4376, y: .4345, a: 0 }, 'tome:NE': { x: .7109, y: .3866, a: 0 }
   };
   const MIR = { SE: 'SW', NW: 'NE' };
@@ -30,7 +30,7 @@
     const g = groupOf(weapon), base = MIR[dir] || dir; if (!g || !['SW', 'NE'].includes(base)) return null;
     const src = BASE + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
     const grip = g === 'unarmed' ? null : pic(BASE + g + '-' + base.toLowerCase() + '-grip.webp'), flip = !!MIR[dir];
-    let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
+    let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
     return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor };
   }
   /* the weapon OVER the body, clipped to the grip layer (drawn into a scratch canvas, then 'destination-in' the grip picture) */
@@ -64,7 +64,26 @@
   };
   const actFile = (kind, d, n) => HERO + ACTION[kind].file.replace('{d}', d).replace('{n}', n) + '.webp';
   function actionFiles() { const out = []; for (const k of Object.keys(ACTION)) for (const d of ['sw', 'ne']) for (let n = 1; n <= ACTION[k].frames; n++) { const f = actFile(k, d, n); out.push(f, f.replace(/\.webp$/, '-grip.webp')) } return out }
+  const extras = ['idle/weight-shift','idle/item-use','cast/tome-cast'];
+  function extraFiles(){
+    return extras.flatMap(p=>['sw','ne'].flatMap(d=>{
+      const src=HERO+p+'-'+d+'.webp';
+      return p==='idle/weight-shift'?[src]:[src,src.replace('.webp','-grip.webp')];
+    }));
+  }
+  // An authored transparent overlay already cut to the hand silhouette.
+  const overlay=src=>src.replace(/\/(idle|cast)\//,'/held/');
+  function extra(look,kind,dir){
+    const base=MIR[dir]||dir;
+    if(look!=='male'||!['SW','NE'].includes(base)||!extras.includes(kind))return null;
+    const src=HERO+kind+'-'+base.toLowerCase()+'.webp',body=pic(src);
+    const held=kind==='idle/weight-shift'?null:pic(overlay(src));
+    if(!ok(body)||(held&&!ok(held)))return null;
+    return {src,body,held,flip:!!MIR[dir],anchor:null,act:kind};
+  }
   function action(look, weapon, kind, frame, dir) {
+    if(kind==='drink')return extra(look,'idle/item-use',dir);
+    if(kind==='cast'&&weapon==='tome')return extra(look,'cast/tome-cast',dir);
     const A = ACTION[kind]; if (look !== 'male' || !A) return null;
     const base = MIR[dir] || dir; if (!['SW', 'NE'].includes(base)) return null;
     const g = groupOf(weapon), holds = g === A.holds; let n = Math.max(1, Math.min(A.frames, frame || 1));
@@ -75,19 +94,26 @@
     if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
     return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
   }
-  function preloadActions() { actionFiles().forEach(pic) }
+  function preloadActions() {
+    actionFiles().concat(extraFiles()).forEach(pic);
+    extraFiles().filter(f=>!f.includes('weight-shift')&&!f.includes('-grip')).forEach(f=>pic(overlay(f)));
+  }
   /* v98.1446 · VILLAGE IDLE (owner's sheets 11 Dec 2026): standing still in town for a while, the male lead now and then looks left / right, stretches,
      yawns, crouches or puts his hands on his hips, then goes back to the normal idle. Same 384 frame and ground line as the village idle (feet row 359).
      villageIdle(look, dir, stillMs, seed) → { src, flipImage } while a pose is showing, else null (normal idle). A picture not loaded yet → null. */
   const VILLAGE = ['look-left', 'look-right', 'stretch', 'yawn', 'crouch', 'hips'];
   const VILLAGE_MS = { 'look-left': 2200, 'look-right': 2200, stretch: 2600, yawn: 2600, crouch: 3400, hips: 3000 };
   const V_WAIT = 6500, V_GAP = 5500;
+  const V_CYCLE=VILLAGE.length*V_GAP+Object.values(VILLAGE_MS).reduce((a,b)=>a+b,0);
   const villageFile = (pose, d) => HERO + 'village/' + pose + '-' + d + '.webp';
   const villageFiles = () => VILLAGE.flatMap(p => ['sw', 'ne'].map(d => villageFile(p, d)));
   function villagePose(stillMs, seed) {
-    let t = stillMs - V_WAIT, last = -1;
-    for (let k = 0; k < 400 && t >= 0; k++) {
-      let i = Math.abs(((seed + 1) * 2654435761 + k * 40503) | 0) % VILLAGE.length; if (i === last) i = (i + 1) % VILLAGE.length; last = i;
+    if(!Number.isFinite(stillMs))return null;
+    // Each six-pose pass uses every pose once. Bound work after a long idle.
+
+    let t = (stillMs - V_WAIT)%V_CYCLE;
+    for (let k = 0; t >= 0 && k<VILLAGE.length; k++) {
+      const i = (Math.abs(((seed + 1) * 2654435761) | 0)+[0,3,1,5,2,4][k])%VILLAGE.length;
       const pose = VILLAGE[i], len = VILLAGE_MS[pose]; if (t < len) return pose; t -= len + V_GAP;
     }
     return null;
@@ -99,5 +125,5 @@
     const src = villageFile(pose, base.toLowerCase()), im = pic(src); if (!ok(im)) return null;
     return { src, flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles()), stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
