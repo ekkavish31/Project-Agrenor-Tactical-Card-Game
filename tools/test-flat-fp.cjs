@@ -20,4 +20,19 @@ const mk = (fp, hero = { u: 0, v: 0 }, mon = { u: 6, v: 0 }, blocked = []) => FB
     sane();
     for (let t = 0; t < 60 && !st.outcome; t++) { const h = FB.hero(st), m = FB.monsters(st).find(FB.alive); st.mp = 4; const r = FB.reach(st, h); let to = null, bd = 1e9; for (const e of r.values()) { const d = FB.dist({ u: e.u, v: e.v, fp: 2 }, m); if (d < bd && d >= 1) { bd = d; to = e } } if (to) FB.move(st, to); const tg = FB.targets(st, h)[0]; if (tg) { tg.hp -= 14; FB.checkOutcome(st) } sane(); if (st.outcome) break; FB.endTurnCT(st); sane() }
     assert.ok(st.outcome, 'fp2 fight ends #' + k) } }
-console.log('flat battle footprint 2×2: all cases passed');
+
+// v98.1438 · §61 S4/B5: footprints per unit — a 2×2 boss among 1×1 people (st.fp stays 1)
+{ const st = mk(0, { u: 0, v: 0 }, { u: 4, v: 4 }), [h, m] = st.units; m.fp = 2;   // boss block = (4..5, 4..5)
+  assert.equal(FB.dist(h, m), 8, 'far: gap to the nearest cell of the block');
+  assert.equal(FB.dist({ u: 3, v: 4 }, m), 1, 'west side touch = 1'); assert.equal(FB.dist({ u: 6, v: 5 }, m), 1, 'east side touch (the far column) = 1');
+  assert.equal(FB.dist({ u: 4, v: 6 }, m), 1, 'south row touch = 1'); assert.equal(FB.dist({ u: 6, v: 6 }, m), 2, 'diagonal corner = 2');
+  assert.equal(FB.dist(m, { u: 6, v: 5 }), 1, 'symmetric');
+  assert.ok(!FB.free(st, 5, 5, h), 'a 1×1 unit cannot stand on any cell of the boss block'); assert.ok(!FB.free(st, 4, 5, h)); assert.ok(FB.free(st, 6, 5, h));
+  assert.ok(!FB.free(st, 9, 9, m), 'the boss block cannot hang over the edge'); assert.ok(FB.free(st, 8, 8, m));
+  h.u = 6; h.v = 4; assert.ok(!FB.free(st, 5, 4, m), 'boss cannot move onto the hero'); assert.ok(FB.free(st, 3, 4, m));
+  const r = FB.reach(st, m, 2); for (const e of r.values()) { assert.equal(e.fp, 2, 'reach entries carry fp'); assert.ok(FB.inside(st, e.u, e.v, 2)) }
+  assert.ok(FB.isBig(st, m) && !FB.isBig(st, h), 'isBig = bigger than the field footprint');
+  m.face = 'SE'; assert.equal(FB.sideOf(m, { u: 6, v: 5 }), 'front', 'touching the SE side of the block is the front');
+  assert.equal(FB.sideOf(m, { u: 3, v: 4 }), 'back', 'the NW side is the back'); assert.equal(FB.sideOf(m, { u: 4, v: 6 }), 'side', 'the SW row is a side');
+  assert.equal(FB.targets(st, { ...h, side: 'hero', u: 4, v: 6, range: 1 }).includes(m), true, 'melee from the south row hits the boss') }
+console.log('flat battle footprint 2×2 + per-unit fp: all cases passed');
