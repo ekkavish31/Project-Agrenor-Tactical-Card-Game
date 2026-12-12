@@ -52,5 +52,52 @@
     const k = Math.sin(t * .0021 + ph), k2 = Math.sin(t * .0009 + ph * 1.7);
     return { dx: 0, dy: 0, rot: k2 * .006, sx: 1 - k * .006, sy: 1 + k * .014, wpn: 0 };
   }
-  root.HeroStances = { BASE, GROUP, ANCHOR, groupOf, files, preload, pick, drawUnder, drawOver, breath };
+  /* v98.1446 · ACTION POSES (owner 11 Dec 2026, from the action sheets): cast (2 frames: wind-up · release, a staff in the purple) and victory
+     (1 = fist up · 2 = sword raised). Same shape as a stance, so js/town-battle.js draws them the same way. A weapon is drawn in the pose only when it is
+     held the way the purple shows (cast → staff / spear · victory 2 → one-handed); otherwise the pose shows empty hands (victory falls back to frame 1).
+     Pictures: assets/characters/hero-male/<file>-<sw|ne>-<n>.webp + -grip.webp (alpha = the purple). A missing picture → null → the old pose. */
+  const HERO = 'assets/characters/hero-male/';
+  const ACTION = { cast: { file: 'cast/cast-{d}-{n}', frames: 2, holds: 'long' }, victory: { file: 'victory/victory-{d}-{n}', frames: 2, holds: 'one-hand' } };
+  const ACT_ANCHOR = {
+    'cast-1:SW': { x: .4589, y: .5318, a: -33 }, 'cast-2:SW': { x: .2255, y: .4358, a: -71 }, 'victory-2:SW': { x: .3273, y: .1858, a: 53 },
+    'cast-1:NE': { x: .6316, y: .5057, a: 29 }, 'cast-2:NE': { x: .4147, y: .5626, a: 67 }, 'victory-2:NE': { x: .7164, y: .1642, a: -61 }
+  };
+  const actFile = (kind, d, n) => HERO + ACTION[kind].file.replace('{d}', d).replace('{n}', n) + '.webp';
+  function actionFiles() { const out = []; for (const k of Object.keys(ACTION)) for (const d of ['sw', 'ne']) for (let n = 1; n <= ACTION[k].frames; n++) { const f = actFile(k, d, n); out.push(f, f.replace(/\.webp$/, '-grip.webp')) } return out }
+  function action(look, weapon, kind, frame, dir) {
+    const A = ACTION[kind]; if (look !== 'male' || !A) return null;
+    const base = MIR[dir] || dir; if (!['SW', 'NE'].includes(base)) return null;
+    const g = groupOf(weapon), holds = g === A.holds; let n = Math.max(1, Math.min(A.frames, frame || 1));
+    if (kind === 'victory') n = holds ? 2 : 1;
+    const src = actFile(kind, base.toLowerCase(), n), body = pic(src); if (!ok(body)) return null;
+    const flip = !!MIR[dir]; let anchor = holds ? ACT_ANCHOR[kind + '-' + n + ':' + base] || null : null;
+    const grip = anchor ? pic(src.replace(/\.webp$/, '-grip.webp')) : null;
+    if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
+    return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
+  }
+  function preloadActions() { actionFiles().forEach(pic) }
+  /* v98.1446 · VILLAGE IDLE (owner's sheets 11 Dec 2026): standing still in town for a while, the male lead now and then looks left / right, stretches,
+     yawns, crouches or puts his hands on his hips, then goes back to the normal idle. Same 384 frame and ground line as the village idle (feet row 359).
+     villageIdle(look, dir, stillMs, seed) → { src, flipImage } while a pose is showing, else null (normal idle). A picture not loaded yet → null. */
+  const VILLAGE = ['look-left', 'look-right', 'stretch', 'yawn', 'crouch', 'hips'];
+  const VILLAGE_MS = { 'look-left': 2200, 'look-right': 2200, stretch: 2600, yawn: 2600, crouch: 3400, hips: 3000 };
+  const V_WAIT = 6500, V_GAP = 5500;
+  const villageFile = (pose, d) => HERO + 'village/' + pose + '-' + d + '.webp';
+  const villageFiles = () => VILLAGE.flatMap(p => ['sw', 'ne'].map(d => villageFile(p, d)));
+  function villagePose(stillMs, seed) {
+    let t = stillMs - V_WAIT, last = -1;
+    for (let k = 0; k < 400 && t >= 0; k++) {
+      let i = Math.abs(((seed + 1) * 2654435761 + k * 40503) | 0) % VILLAGE.length; if (i === last) i = (i + 1) % VILLAGE.length; last = i;
+      const pose = VILLAGE[i], len = VILLAGE_MS[pose]; if (t < len) return pose; t -= len + V_GAP;
+    }
+    return null;
+  }
+  function villageIdle(look, dir, stillMs, seed = 0) {
+    if (look !== 'male' || !(stillMs >= V_WAIT)) return null;
+    const base = MIR[dir] || dir; if (!['SW', 'NE'].includes(base)) return null;
+    const pose = villagePose(stillMs, seed); if (!pose) return null;
+    const src = villageFile(pose, base.toLowerCase()), im = pic(src); if (!ok(im)) return null;
+    return { src, flipImage: !!MIR[dir], pose };
+  }
+  root.HeroStances = { BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles()), stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
