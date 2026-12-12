@@ -19,15 +19,47 @@
  [27,120,7,15,18,33,10,73,71,76,47,58,62,57,55,61,48,62,69,76,47,46,67,64,49]];
  const catalog=new Map();
  for(const [b,d] of ['sw','ne'].entries()) poses.forEach((_,id)=>catalog.set(file(id,d),{id,b}));
- const key='agrenor.arz.living.v1';
- let settings={};
- function reload(){try{settings=JSON.parse(root.localStorage?.getItem(key)||'{}')||{}}catch{settings={}}}
- reload();root.addEventListener?.('storage',e=>{if(e.key===key)reload()});
  const norm=src=>String(src).split('?')[0].replace(/\.png$/,'.webp');
- function config(src){return settings[norm(src)]||{}}
- function save(src,value){
-   const next={...settings};if(value)next[norm(src)]={...value};else delete next[norm(src)];
-   root.localStorage.setItem(key,JSON.stringify(next));settings=next;
+ const settingsPath='js/arz-living-data.js', prefix='window.ARZ_LIVING_DEFAULTS=';
+ const limits={motion:[0,1.35],wind:[0,1.5],dx:[-24,24],dy:[-24,24]};
+ function clean(value){
+   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid Arz settings');
+   const out={};
+   for(const [k,v] of Object.entries(value)){
+     if(k==='blink'&&typeof v==='boolean')out[k]=v;
+     else if(Object.hasOwn(limits,k)&&Number.isFinite(v)&&v>=limits[k][0]&&v<=limits[k][1])out[k]=v;
+     else throw Error('Invalid Arz setting: '+k);
+   }
+   return out;
+ }
+ function config(src){return {...root.ARZ_LIVING_DEFAULTS?.[norm(src)]}}
+ function parseDefaults(text){
+   const raw=text?.trim();
+   if(!raw?.startsWith(prefix)||!raw.endsWith(';'))throw Error('สาขานี้ยังไม่รองรับ Arz Living');
+   const all=JSON.parse(raw.slice(prefix.length,-1));
+   if(!all||Array.isArray(all)||typeof all!=='object')throw Error('Invalid Arz data');
+   for(const [path,entry] of Object.entries(all)){
+     if(!catalog.has(path))throw Error('Unknown Arz pose');
+     clean(entry);
+   }
+   return all;
+ }
+ async function refresh(git=root.GitHubPush){
+   root.ARZ_LIVING_DEFAULTS=parseDefaults(await git.readText(settingsPath));
+ }
+ async function save(src,value,git=root.GitHubPush){
+   const key=norm(src),data=clean(value);
+   if(!catalog.has(key))throw Error('Unknown Arz pose');
+   const expected=JSON.stringify(config(key));
+   const tag=await git.commit('Arz Living · '+key,async head=>{
+     const all=parseDefaults(await head.read(settingsPath));
+     if(JSON.stringify(all[key]||{})!==expected)throw Error('มีการแก้ท่านี้ใน Repo แล้ว โหลดหน้าล่าสุดก่อนบันทึก');
+     if(JSON.stringify(data)===expected)throw Error('ค่าท่านี้ตรงกับ Repo แล้ว');
+     all[key]=data;
+     return [{path:settingsPath,content:prefix+JSON.stringify(all,null,2)+';\n'}];
+   },()=>{},{now:true});
+   if(tag)root.ARZ_LIVING_DEFAULTS={...root.ARZ_LIVING_DEFAULTS,[key]:data};
+   return tag;
  }
  const clamp=x=>Math.max(0,Math.min(1,x));
  function sample(src,ms,opts=config(src)){
@@ -127,5 +159,5 @@
    if(!starts.has(u)||t<starts.get(u))starts.set(u,t);
    return (t-starts.get(u))%11800>=9800;
  }
- root.ArzLiving={shift,resetShift:u=>starts.delete(u),file,poses,sample,frame,config,save,uniforms,vs,fs};
+ root.ArzLiving={shift,resetShift:u=>starts.delete(u),file,poses,sample,frame,config,save,refresh,uniforms,vs,fs};
 })(globalThis);

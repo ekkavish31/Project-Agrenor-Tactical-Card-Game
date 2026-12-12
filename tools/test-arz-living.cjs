@@ -36,10 +36,30 @@ assert.equal(unique.size,50);
 const u={};assert(!A.shift(u,0));assert(A.shift(u,9900));A.resetShift(u);assert(!A.shift(u,9910));
 assert.equal(A.frame(new Image(),'unknown',0),null);
 const path=A.file(0,'SW');assert.equal(A.sample(path,1530).blink,1);
-A.save(path,{motion:0});assert(A.sample(path,300).x===0 && A.sample(path,300).y===0);
+(async()=>{
+const other=A.file(1,'NE');
+store['agrenor.arz.living.v1']=JSON.stringify({[path]:{motion:1.2}});
+assert.deepEqual(A.config(path),{});
+let remote='window.ARZ_LIVING_DEFAULTS='+JSON.stringify({[other]:{wind:.7}})+';';
+const git={readText:async()=>remote,commit:async(_msg,build,_status,opt)=>{
+ assert.equal(opt.now,true);const [f]=await build({read:git.readText});
+ assert.equal(f.path,'js/arz-living-data.js');remote=f.content;return 'v.test';}};
+await A.refresh(git);assert.equal(A.config(other).wind,.7);
+await assert.rejects(A.save(path,{dx:1000},git));
+await assert.rejects(A.save('unknown',{},git));
+assert.equal(await A.save(path,{motion:0},git),'v.test');
+assert(remote.includes(other));assert.equal(JSON.parse(store['agrenor.arz.living.v1'])[path].motion,1.2);
+remote=remote.replace('"motion": 0','"motion": 1');
+await assert.rejects(A.save(path,{motion:.8},git),/Repo/);
+assert.equal(A.config(path).motion,0);
+assert(A.sample(path,300).x===0 && A.sample(path,300).y===0);
 global.document={createElement:()=>({getContext:()=>null})};
 assert.equal(A.frame(new Image(),path,0),null);
 const html=fs.readFileSync('arz-living.html','utf8');
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const p of ['world-map','place-interior','village-place','village-town','battle-field'])assert(fs.readFileSync(p+'.html','utf8').includes('js/arz-living.js'));
 console.log('✓ 50 registered sources, 4 views, 6 village poses, gear, item, cast, shift, settings and fallback');
+
+assert.equal(Object.keys(JSON.parse(fs.readFileSync('data/arz-palette-preview.json','utf8'))).length,48);
+assert(html.includes('grid-template-rows:clamp(')&&html.includes('overflow-y:auto'));
+})().catch(err=>{console.error(err);process.exitCode=1});
