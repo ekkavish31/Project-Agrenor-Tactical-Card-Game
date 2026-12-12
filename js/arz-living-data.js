@@ -1,0 +1,1 @@
+window.ARZ_LIVING_DEFAULTS={};

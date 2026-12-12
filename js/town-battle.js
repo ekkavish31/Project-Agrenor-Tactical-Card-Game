@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1452';   // v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1453';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1084,9 +1084,13 @@
   async function heroAction(r) {
     const h = FB.hero(st), m = r.target || FB.monster(st); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
     if (r.self) {
+      const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card) && heroLookOf(h)==='male';
+      if(drink) h._act={kind:'drink'};
+      try {
       h.pose = r.guard ? 'guard' : 'idle'; fx(r.fx, h, h, { color: r.heal ? '#7fe08a' : '#f4d36a' }); if (r.card === 'climb') fx('climbUp', h); if (r.card === 'perch') fx('perchFlag', h); impact(h, r.fx, false); h.flashUntil = 0;
       await wait(260); if (r.heal) { STAT.healed.hero = (STAT.healed.hero || 0) + r.heal; floatText(h, '+' + r.heal, '#7fe08a') } if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff'); if (r.restore) floatText(h, 'STAMINA +' + r.restore, '#ffe08a'); if (r.cured?.length) floatText(h, 'CURED', '#c8f0ff'); if (r.evade) floatText(h, 'EVADE READY', '#bfe8ff'); if (r.counter) floatText(h, 'COUNTER READY', '#ffd9a0'); if (r.ambush) floatText(h, 'AMBUSH ×1.6', '#d9b8ff'); if (r.warded) for (const u of r.warded) floatText(u, 'EVADE READY', '#bfe8ff'); if (r.mirror) floatText(h, 'MIRROR', '#d8e8ff'); if (r.focus) floatText(h, 'FOCUS ×' + r.focus, '#ffe9a0'); if (r.baton) { floatText(r.baton.unit, 'GUARD 8 · ×1.3', '#9cc8ff'); fx('shield', r.baton.unit, r.baton.unit, {}) }
       h.shown = h.hp; hudSync(); await wait(520); h.pose = 'idle'; return;
+      } finally { if(drink && h._act?.kind==='drink')h._act=null }
     }
     const last = !FB.monsters(st).some(u => u.hp > 0), kill = last, heavy = r.big > 1 || r.hits.reduce((a, x) => a + x.damage, 0) >= 20;
     await cinemaIf(heavy || last || r.hits.some(x => x.crit || x.down || x.dead || (x.hp ?? 1) <= 0), h, m, async () => {
@@ -2051,25 +2055,31 @@
     /* v98.1444 · STANCES (js/hero-stances.js): standing ready, the male lead holds the weapon he carries (pose by weapon group · bare guard without one) */
     /* v98.1446 · ACTION POSES: casting a spell card (wind-up → release) and the victory pose after the last blow; no picture → the old pose */
     const act = !OLDPOSE && u._act && (u._act.kind !== 'cast' || ['windup', 'strike'].includes(u.pose)) && u.hp > 0 && !u.walking && window.HeroStances?.action ? window.HeroStances.action(heroLookOf(u), u.weapon, u._act.kind, u._act.frame, u.dir) : null;
-    const stance = act || (!OLDPOSE && u._rdy && u.hp > 0 && !u.walking && window.HeroStances ? window.HeroStances.pick(heroLookOf(u), u.weapon, u.dir) : null);
+    const shift = !OLDPOSE && !act && u.hp > 0 && !u.walking && u._rdy && !u.weapon && window.ArzLiving?.shift(u,t) && window.HeroStances?.extra?.(heroLookOf(u),'idle/weight-shift',u.dir);
+    if (!u._rdy || act || u.weapon || u.walking || u.hp <= 0) window.ArzLiving?.resetShift(u);
+    const stance = act || shift || (!OLDPOSE && u._rdy && u.hp > 0 && !u.walking && window.HeroStances ? window.HeroStances.pick(heroLookOf(u), u.weapon, u.dir) : null);
     if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
     let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) atk.ft = atk.n === 3 ? S0.e : atk.n === 4 ? S0.e - (PRa.strikeMs + PRa.hold * .5) : atk.n === 2 ? S0.e - PRa.windMs * .45 : S0.e; if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
     const size = UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * (window.CharScaleAdjust?.poseFactor('hero', u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, null, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
     let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
-    const pm = poseMotion(u, t);
+    const live = stance && i && window.ArzLiving?.frame(i,stance.src,t);
+    const pm = poseMotion(u,t);
+    if(live && (u._rdy || u.pose==='idle')) Object.assign(pm,readyMotion(u,t,true));
+    if(live)i=live.body;
+    const heldLeft=left+(live?(stance.flip?-1:1)*(live.x+live.dx)*size:0),heldTop=top+(live?(live.y+live.dy)*size:0);
     shadow(g, p, UNIT * .26); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
     g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
-    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance && W ? im(W.src) : null;   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
+    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance?.anchor && W ? im(W.src) : null;   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
-    const anchoredW = act ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: (atk.keyBase || atk.name) + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
+    const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: (atk.keyBase || atk.name) + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
     jobAura(g, u, p, size, t, false);
-    if (stW) window.HeroStances.drawUnder(g, stance, stW, W, size, left, top);
+    if (stW) window.HeroStances.drawUnder(g, stance, stW, W, size, heldLeft, heldTop);
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
     else if (useFloat) { if (faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size) }
     else if (OLDPOSE && f.rightBehind) sword();
@@ -2078,7 +2088,12 @@
     if (anchoredW) pushTip(g, u, t, anchoredW, size, left, top);
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
     if (i) { body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() } }
-    if (stW && i) window.HeroStances.drawOver(g, stance, stW, W, size, left, top);
+    if (stW && i) window.HeroStances.drawOver(g, stance, stW, W, size, heldLeft, heldTop);
+    if(stance?.held){
+      g.save();g.translate(heldLeft+size/2,heldTop);
+      if(stance.flip)g.scale(-1,1);
+      g.drawImage(stance.held,-size/2,0,size,size);g.restore();
+    }
     if (atk?.grip && anchoredW && i && window.HeroStances) { const gp = im(atk.grip); if (gp) window.HeroStances.drawOver(g, { grip: gp, anchor: anchoredW.an, flip: !!atk.flip }, anchoredW.wi, anchoredW.Wd, size, left, top) }   /* v98.1448 · rear-view attack pictures: the part of the weapon the purple guide shows in front of the body is drawn over it */
     if (carried) { if (['NE', 'NW'].includes(u.dir)) onBack() }
     else if (useFloat) { if (!faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size); if (!anchoredW) actionTrail(g, u, t, u.weapon, p.x, top, size, p.y, .52); else if (anchoredW.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) }
