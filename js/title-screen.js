@@ -44,7 +44,7 @@ const CREDITS=[
  ['เกม','Project A · Agrenor Tactical Card Adventure'],
  ['ออกแบบและพัฒนา','ผู้สร้างเกม Project A'],
  ['ภาพและแอนิเมชัน','สร้างด้วยเครื่องมือ AI และ Asset Studio ของเกม'],
- ['ดนตรีประกอบ','ไฟล์ใน assets/audio/bgm'],
+ ['ดนตรีประกอบ','ดนตรีประกอบของเกม'],
  ['ฟอนต์','Noto Sans Thai · SIL Open Font License'],
  ['แรงบันดาลใจ','Final Fantasy Tactics · Disgaea']
 ];

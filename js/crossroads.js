@@ -587,7 +587,7 @@
       if (e.when && !e.when(g, S, null) && !e.fallback) { setf(g, key(e.id), 'skip'); continue }
       const lines = e.fallback ? (e.fallback({ g, S, ctx: {} }) || []) : [];
       setf(g, key(e.id), 'fb'); try { T()?.log(g, 'cr.' + e.id, e.icon + ' ' + e.title + ' — ไม่ได้ตัดสินใจ: ' + (lines[0] || 'เรื่องผ่านไปเอง')) } catch (er) { }
-      out.push(e.icon + ' ' + e.title + ': ' + (lines[0] || '')); }
+      if (lines[0]) out.push(e.icon + ' ' + e.title + ': ' + lines[0]); }   /* v98.1456 · ผู้สร้างเลือก (ข) 13 ธ.ค.: ทางแยกที่ไม่มี fallback ไม่ขึ้นข่าวว่างตอนหน้าต่างปิด */
     return out;
   }
   const leans = g => Object.fromEntries(['light', 'shadow', 'crown', 'north', 'village'].map(k => [k, num(flag(g, 'lean_' + k))]));
