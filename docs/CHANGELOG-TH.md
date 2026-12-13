@@ -10584,3 +10584,7 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 ## v98.1458 · 13 ธ.ค. 2026 — หน้าจัดสำรับบอกค่าหลังเสริม · คำอธิบาย Continue/โหลดช่อง
 - §65 หน้า "จัดสำรับต่อสู้" การ์ดที่เสริมแล้วมีบรรทัด "✦ เสริมแล้ว: ดาเมจ 14→20 · ใช้แรง 14→12 · ธาตุ · ชิป" อ่านจากกติกาจริง (`CardForge.boostedInfo` · `js/tactics-deckbuilder.js` · เทสต์ `tools/test-card-forge.cjs`)
 - §16 หน้าต่างบันทึก/โหลดบอกว่า Continue ที่หน้าแรกพากลับจุดที่เล่นค้าง ส่วนโหลดช่องเริ่มที่บ้านตัวเอก (`js/console-ui.js`)
+
+## v98.1459 · 13 ธ.ค. 2026 — เครื่องมือตรวจพฤติกรรม NPC (Master Audit ข้อ 1ค)
+- `tools/audit-npc-behavior.cjs`: ตรวจชาวเฟิร์นเวล 35 คนตามตาราง B1–B11 (`docs/NPC-DIALOGUE-LAYERS-TH.md` §8) จากข้อมูลจริง — ตาราง `sched` (ช่วงเวลา · ชั่วโมงว่างต้องมีบ้าน · ที่ที่รู้จัก · ซ้อนกัน) · `visit` ทั้งแบบรอบวันและ `daily` · นิสัย/ของชอบ/เสียง · ฉากคุยกันเอง · id ใน `WORKERS`/`WANTS`/`WORK_BLOCK`/`PATIENT`/`RECRUIT`/`SCENES` ต้องมีตัวตน · ชุดเพื่อนร่วมทางครบ (`RECRUIT` · `ALLY_STATS` · `js/companions.js`) → ✗ 0 · ⚠ 34 (คำขอ 23 คน · ช่องว่างของระบบ 4 ข้อ)
+- รายงาน `docs/audit/NPC-BEHAVIOR-AUDIT-TH.md` · ค่าฐาน `docs/audit/baselines/audit-npc-behavior.json` · อยู่ใน `tools/test-audit-baselines.cjs` · skill master-audit ข้อ 1ค ชี้เครื่องมือแล้ว
