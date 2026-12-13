@@ -136,6 +136,14 @@
     if (s >= 3) parts.push('ใช้แรง −2'); if (s >= 6) parts.push('ระยะไกล +1');
     return parts.join(' · ') || 'ยังไม่มีโบนัสดาว';
   }
+  /* v98.1458 · §65: the deck screen's card text is written with the base numbers — this line says what the forge changed (base → now), read from the real rule (FlatBattle.CARD) through derive() */
+  function boostedInfo(id) {
+    const base = root.FlatBattle?.CARD?.[id]; if (!base) return ''; const d = derive(id, base); if (!d) return '';
+    const r = d.rule, parts = [], F = [['dmg', 'ดาเมจ'], ['guard', 'กัน'], ['heal', 'ฟื้น'], ['restore', 'แรงคืน'], ['range', 'ระยะ'], ['st', 'ใช้แรง']];
+    for (const [f, th] of F) if (typeof base[f] === 'number' && typeof r[f] === 'number' && base[f] !== r[f]) parts.push(th + ' ' + base[f] + '→' + r[f]);
+    if (d.el) parts.push('ธาตุ ' + elLabel(d.el)); const m = MODS[modOf(id)]; if (m) parts.push('ชิป ' + m.icon + ' ' + m.name);
+    return parts.join(' · ');
+  }
   function elLabel(el) { const E = root.ElementWheel?.info(el); return E ? E.icon + ' ' + E.th : el }
   function open(id, backFn, msg, bad) {
     if (typeof villageDialog !== 'function') return; ensureCss(); if (backFn) back = backFn;
@@ -162,5 +170,5 @@
   /* a small "★n" tag + button for the deck list */
   const badge = id => { const s = starsOf(id), m = modOf(id), e = imbuedOf(id); return (s > 1 ? '<b class="cf-tag" style="color:#e8c34a"> ★' + s + '</b>' : '') + (e ? ' <small>' + (root.ElementWheel?.info(e)?.icon || '') + '</small>' : '') + (m ? ' <small>' + MODS[m].icon + '</small>' : '') };
 
-  root.CardForge = { MODS, WHEEL, BASE_EL, MAX, cost, starsOf, modOf, imbuedOf, spareOf, needFor, dust, chips, owned, derive, starUp, dismantle, synth, imbue, craftChip, installMod, removeMod, giveCopy, addDust, addChip, reward, open, badge, effectText, dustOf };
+  root.CardForge = { MODS, WHEEL, BASE_EL, MAX, cost, starsOf, modOf, imbuedOf, spareOf, needFor, dust, chips, owned, derive, starUp, dismantle, synth, imbue, craftChip, installMod, removeMod, giveCopy, addDust, addChip, reward, open, badge, effectText, boostedInfo, dustOf };
 })(globalThis);
