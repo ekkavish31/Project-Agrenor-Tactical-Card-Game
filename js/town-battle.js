@@ -291,10 +291,10 @@
      Only the state of the rules (st) is stored — a few KB of JSON; the field comes back from the same seed, the pictures from the same URL (+ &resume=1). */
   const SNAP_KEY = 'projectA.battleSnap'; let snapT = 0;
   function snapNow() {
-    if (!EMBED || Q.get('sandbox') === '1' || !st || !FB || reported || st.outcome || busy || facing || st.turn !== 'hero') return;
+    if (!EMBED || Q.get('sandbox') === '1' || !st || !FB || reported || st.outcome || busy || facing || (st.turn !== 'hero' && !(st.turn === 'ally' && st.cur))) return;   /* v98.1461 · + a companion's turn the player commands (TODO §16) */
     try {
       const raw = JSON.parse(JSON.stringify(st, (k, v) => (k[0] === '_' || k === 'arena' || k === 'drawn' || k === 'cur' || k === 'active') ? undefined : v));
-      if (raw.deck) delete raw.deck.cardEvents; raw.active = st.active && st.active.id;
+      if (raw.deck) delete raw.deck.cardEvents; raw.active = st.active && st.active.id; raw.cur = st.turn === 'ally' && st.cur ? st.cur.id : null;
       const q = new URLSearchParams(location.search); if (window.FieldSeed) q.set('seed', String(window.FieldSeed)); q.delete('resume');
       localStorage.setItem(SNAP_KEY, JSON.stringify({ t: Date.now(), page: location.pathname.split('/').pop(), search: '?' + q.toString(), coach: coachState.i, snap: raw }));
     } catch (e) { }
@@ -308,7 +308,7 @@
       st.units.length = 0; st.units.push(...out);
       for (const k of Object.keys(sn)) if (!['units', 'active', 'deck', 'arena', 'drawn', 'cur'].includes(k)) st[k] = sn[k];
       if (sn.deck) Object.assign(st.deck, sn.deck);
-      st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = [];
+      st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = []; st.cur = sn.cur ? st.units.find(u => u.id === sn.cur && u.hp > 0) || null : null; if (st.turn === 'ally' && !st.cur) st.turn = 'hero';
       for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.walking = false; u._act = null; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' }
       for (const g of ['movement', 'combat']) for (const c of st.deck[g]?.hand || []) seenUids.add(c.uid);
       if (rec.coach) coachState.i = rec.coach; return true;
@@ -978,7 +978,7 @@
       skip() { if (st.outcome) st.outcome = null; this.mark(); try { FB.endTurnCT ? FB.endTurnCT(st) : FB.endTurn(st) } catch (e) { return e.message } refresh(); return 'ok' },
       units: () => st.units.filter(alive).map(u => ({ id: u.id, side: u.side, name: u.name, hp: u.hp, maxHp: u.maxHp, u: u.u, v: u.v })),
       rewind() { const sn = mark0; if (!sn) return false; const cur = new Map(st.units.map(u => [u.id, u])), out = sn.units.map(su => { const c = cur.get(su.id); if (c) { for (const k of Object.keys(c)) if (!(k in su) && k[0] !== '_') delete c[k]; Object.assign(c, JSON.parse(JSON.stringify(su))); return c } return JSON.parse(JSON.stringify(su)) }); st.units.length = 0; st.units.push(...out);
-        for (const k of Object.keys(sn)) if (!['units', 'active', 'deck', 'arena', 'drawn', 'cur'].includes(k)) st[k] = JSON.parse(JSON.stringify(sn[k])); if (sn.deck) Object.assign(st.deck, JSON.parse(JSON.stringify(sn.deck))); st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = [];
+        for (const k of Object.keys(sn)) if (!['units', 'active', 'deck', 'arena', 'drawn', 'cur'].includes(k)) st[k] = JSON.parse(JSON.stringify(sn[k])); if (sn.deck) Object.assign(st.deck, JSON.parse(JSON.stringify(sn.deck))); st.active = st.units.find(u => u.id === sn.active) || st.units[0]; st.drawn = []; st.cur = sn.cur ? st.units.find(u => u.id === sn.cur && u.hp > 0) || null : null; if (st.turn === 'ally' && !st.cur) st.turn = 'hero';
         for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.walking = false; u._act = null; if (['windup', 'strike', 'cast', 'guard', 'hit'].includes(u.pose)) u.pose = 'idle' } st.outcome = null; busy = false; refresh(); return true }
     } })();  let mysteryBusy = false;
   async function mysteryCheck() {
@@ -1013,6 +1013,7 @@
     if (first) { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'start') }
     if (first && !TUT && Q.get('warm') !== '1') battleTip();   /* v97.93 · C10: one new rule per battle, the first few battles after the prologue */
     if (!first) { busy = true; try { await mysteryCheck(); await eventTalk() } finally { busy = false } }
+    if (first && st.turn === 'ally' && st.cur && !st.outcome) { refresh(); enterAlly(); return }   /* v98.1461 · resumed on a companion's turn: hand that companion back to the player */
     refresh(); const fresh = (st.drawn || []).filter(u => !seenUids.has(u) || !first); st.drawn.forEach(u => seenUids.add(u));
     toast(first ? 'BATTLE START · DRAW' : `TURN ${st.turns} · DRAW ${fresh.length}`);
     if (fresh.length) { busy = true; hudSync(); try { await drawShow(fresh) } finally { busy = false } refresh() }
