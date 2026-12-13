@@ -70,7 +70,7 @@
     palasa: { 'ผู้แทนเอดริน': [{ w: 3, t: 'บางหมู่บ้านในสมาพันธ์ไม่ยอมส่งข้าวให้ทัพทาลชอร์ ข้าต้องนั่งฟังทั้งสองฝ่ายทุกคืน' }],
       'ป้าเมริล': [{ w: 2, t: 'ใบส่งของมาสองแบบแล้ว แบบพลเรือนกับแบบกองทัพ ข้าตักข้าวเท่ากันทั้งสองแบบนั่นแหละ' }] }
   });
-  (EXTRA.willowshore ||= {})['ลุงเฟอร์กัส'] = [{ w: 2, t: 'ผู้อพยพข้ามเรือข้าไปนครหลวงทุกวัน บางคนไม่มีเงินค่าเรือ ข้าก็ให้ข้ามไปก่อน' }, { w: 3, t: 'เรือของรัฐเนียร์ทาลไม่รับขนทหาร ข้าเลยได้ขนแทน … ข้าไม่ชอบเลย' }];
+  (EXTRA.willowshore ||= {})['ลุงเฟอร์กัส'] = [{ w: 2, t: 'ผู้อพยพข้ามเรือผมไปนครหลวงทุกวัน บางคนไม่มีเงินค่าเรือ ผมก็ให้ข้ามไปก่อน' }, { w: 3, t: 'เรือของรัฐเนียร์ทาลไม่รับขนทหาร ผมเลยได้ขนแทน … ผมไม่ชอบเลย' }];
   const extraOK = (g, d, town) => (d.w == null || war(g) >= d.w) && (d.i == null || inf(g, town) >= d.i) && (d.s == null || at(g, d.s));
 
   /* ---------- v98.489 · NPC พูดถึงสิ่งที่ผู้เล่นทำในทางแยก/อีเวนต์ใหญ่ (อ่านธง cr_<id> · ตอนจบ ending) ----------
@@ -424,7 +424,9 @@
   function services(g, town) {
     const out = [];
     const owned = root.MainQuests?.OWNED || [];   /* v98.1328 · TODO §48.13: these are walked quest steps now (js/main-quests.js) — no button for them */
-    for (const [k, o] of Object.entries(SPOTS)) if (!owned.includes(k) && (!o.towns || o.towns.includes(town)) && o.when(g)) out.push({ key: 'st:' + k, label: o.label, cost: o.cost || 0, daily: !!o.daily });
+    /* v98.1456 · ผู้สร้างเลือก 13 ธ.ค.: ปุ่มแบ่งอาหารที่ค่ายผู้อพยพซ่อนจนขั้นเควส `camp` เสร็จ (ต้องเดินไปค่ายเอง) · หลังนั้นเป็นบริการกดซ้ำได้ตามเดิม */
+    const campLocked = !!root.MainQuests && num(MS()?.flag(g, 'campHelped')) < 1;
+    for (const [k, o] of Object.entries(SPOTS)) if (!owned.includes(k) && !(k === 'camp' && campLocked) && (!o.towns || o.towns.includes(town)) && o.when(g)) out.push({ key: 'st:' + k, label: o.label, cost: o.cost || 0, daily: !!o.daily });
     return out;
   }
   /* v98.490 · เข้าเมืองแล้วเกิดเองโดยไม่ต้องกดปุ่ม: ไปถึงดีปแคร์นช่วงสงครามขั้น 3 ขึ้นไป = เห็นปากเหมืองที่ถูกปิด (หมุด "เหมือง" ไม่ควรค้างเพราะผู้เล่นไม่เคยกดปุ่มเสริม — พบจากตัวจำลองชีวิต tools/sim-life.cjs) */
