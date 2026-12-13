@@ -657,6 +657,7 @@
     'haven.valen': { voice: 'sly', gossip: 2 }, 'haven.marla': { voice: 'formal', gossip: 2 },
     'nirasa.selda': { voice: 'gruff', gossip: 1 }, 'nirasa.halda': { voice: 'warm', gossip: 3 },
     'nolasa.damien': { voice: 'gruff', gossip: 2 }, 'nolasa.lis': { voice: 'cheerful', gossip: 1 },
+    'nulasa.ingvar': { voice: 'formal', gossip: 1 }, 'nulasa.signe': { voice: 'warm', gossip: 2 }, 'nulasa.brann': { voice: 'gruff', gossip: 1 }, 'nulasa.sanna': { voice: 'cheerful', gossip: 2 },
     'palasa.edrin': { voice: 'formal', gossip: 2 }, 'palasa.meril': { voice: 'warm', gossip: 2 },
     'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 }
   };
