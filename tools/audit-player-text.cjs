@@ -50,7 +50,8 @@ const U_DEV_FILES = [   /* creator tools: the player never opens them (editor.ht
   [/^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|code-monsters|character-scale|asset-manifest|attack-profiles)/, 'เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ)'],
   [/^game-settings\.js$/, 'สำเนาผัง/การตั้งค่าที่ push เป็น JSON (ชื่อสถานที่อยู่ในค่า ไม่ได้แสดงทั้งก้อน)'],
   [/^(story-map-|realm-proposals|realm-cells)/, 'หน้าแผนที่เรื่อง story-map.html ของผู้สร้าง'],
-  [/^vfx-/, 'หน้าทดลองเอฟเฟกต์ vfx-*-preview.html']
+  [/^vfx-/, 'หน้าทดลองเอฟเฟกต์ vfx-*-preview.html'],
+  [/^anim-slot-plan\.js$/, 'แผนช่องท่าทาง โหลดเฉพาะ asset-studio.html (v98.1455 MA12-7)']
 ];
 const U_NOT_SHOWN = [{ key: 'q', why: NOT_SHOWN.q }, { file: 'town-enclosure.js', key: 'note', why: 'บันทึกที่มาของชนิดรั้ว (canon/ข้อเสนอ) ให้ผู้สร้าง — ไม่มีโค้ดเกมแสดง' }, { file: 'town-enclosure.js', key: 'basis', why: 'canon/proposal ของรั้ว' }];
 const U_DEV_TEXT = [

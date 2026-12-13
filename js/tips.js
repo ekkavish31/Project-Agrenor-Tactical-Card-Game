@@ -25,7 +25,10 @@
       const pv = d.querySelector('[data-prev]'); if (pv) pv.onclick = () => { pg--; draw() };
     };
     draw();
-    document.body.append(d); return true;
+    /* v98.1455 · a tip that comes while a cutscene plays waits until the scene ends (it used to open under the scene, where its buttons could not be pressed) */
+    const cut = () => { try { if (document.body.classList.contains('cs-open')) return true } catch (e) { } try { return root.parent !== root && root.parent.document.body.classList.contains('cs-open') } catch (e) { return false } };
+    const show = () => { if (cut() || document.getElementById('tipCard')) { setTimeout(show, 400); return } document.body.append(d) };   /* waiting tips then come one after another, none is lost */
+    if (cut()) setTimeout(show, 400); else document.body.append(d); return true;
   }
   const reset = () => { const g = game(); if (g?.village) { g.village.tipsSeen = {}; commit() } };
   /* v98.1227 · a quest LESSON lives in this tips window (no longer inside the quest details card) · seen once per lesson id */

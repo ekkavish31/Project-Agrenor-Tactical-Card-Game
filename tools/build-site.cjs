@@ -10,11 +10,13 @@ const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, '_site');
 const SKIP = new Set(['.git', '.github', '.claude', 'dev', 'archive', '_archive', '_site', 'node_modules', '.wrangler', 'tools', 'tests']);
 /* v98.1443 · lean site: folders the game never loads (paths from the repo root) — the source paintings of the intro video (~29 MB) */
 const SKIP_PATHS = new Set(['assets/intro/story']);
+const SKIP_ANY = new Set(['_versions', '_archive', 'archive']);
 const MAX = 25 * 1024 * 1024, MAX_FILES = 20000, CHECK = process.argv.includes('--check');
 let files = 0, bytes = 0; const big = [];
 function walk(dir, rel) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!rel && SKIP.has(e.name)) continue;
+    if (e.isDirectory() && SKIP_ANY.has(e.name)) continue;   /* v98.1455 MA12-5 · old versions / archives at any depth (assets/_versions 20 MB · assets/audio/bgm/_archive) — editor history only, the game never loads them */
     const src = path.join(dir, e.name), r = rel ? rel + '/' + e.name : e.name;
     if (SKIP_PATHS.has(r)) continue;
     if (e.isDirectory()) { walk(src, r); continue }
