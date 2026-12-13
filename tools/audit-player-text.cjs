@@ -156,6 +156,19 @@ for (const s of SITES) {
   if (s.town && !s.townName) find('V', '⚠', 'town:' + s.f + ':' + s.type, `${s.type} ส่ง town ไม่มี townName · ${md(s.obj, 90)}`, s.at);
 }
 
+/* ---------- H · text written in the game PAGES (*.html · v98.1463 · TODO H5-3 ต่อ): text between tags · title/placeholder/aria-label/alt · Thai string literals in inline scripts.
+   Only the pages a player opens (H_PAGES); the editor/dev pages are listed as not shown. data/*.json: none is read by a game page at run time (only the editor / asset studio) → not shown. */
+const H_PAGES = ['index.html', 'world-map.html', 'village-town.html', 'village-place.html', 'place-interior.html', 'battle-field.html'];   /* battleground.html = the field editor (dev) */
+const H = { strings: 0, pages: 0 }, TH = /[\u0E00-\u0E7F]/;
+for (const pg of H_PAGES) { let src; try { src = fs.readFileSync(path.join(ROOT, pg), 'utf8') } catch (e) { continue } H.pages++;
+  const lineOf = i => src.slice(0, i).split('\n').length, seen = new Set(), check = (t, i) => { t = t.replace(/\s+/g, ' ').trim(); if (!t || !TH.test(t) || seen.has(t)) return; seen.add(t); H.strings++;
+    const w = BT.why(t, { raw: true, slots: SLOTS }); if (w) find('H', '⚠', pg + ':' + t.replace(/\s+/g, '').slice(0, 24), `${w} · "${md(t, 100)}"`, pg + ':' + lineOf(i)) };
+  const body = src.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, m => ' '.repeat(m.length));
+  for (const m of body.matchAll(/>([^<>]+)</g)) check(m[1], m.index);
+  for (const m of body.matchAll(/\b(?:title|placeholder|aria-label|alt)="([^"]*)"/g)) check(m[1], m.index);
+  for (const sm of src.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) for (const m of sm[1].matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g)) { const t = m[2].replace(/\$\{[^}]*\}/g, ' ').replace(/<[^>]+>/g, ' '); if (TH.test(t) && t.length < 160 && !/[;{}=]|\/\*|\*\//.test(t)) check(t, sm.index + m.index) }   /* one line · no code in it (a quote that pairs across code is not a string) */
+}
+
 /* ---------- report ---------- */
 const xs = F.filter(f => f.sev === '✗'), ws = F.filter(f => f.sev === '⚠');
 const uDevN = Object.values(U.dev).reduce((a, x) => a + (x.n || 0), 0);
@@ -175,6 +188,7 @@ o += `\n### เติมชื่อด้วย VillageMind.fillSlots จริ
 o += `\n### จุดส่งเหตุการณ์ (${SITES.length})\nwho/dest/town = ส่ง id · ชื่อ = ส่งชื่อที่แสดงได้คู่กัน (✓ มี · P = ไม่มีชื่อคู่ ต้องเป็น id ใน VillageLife.P (ดูตารางแหล่ง id) · ✗ ไม่มี · — ไม่ได้ส่ง id)\n\n| ที่ | เหตุการณ์ | who→whoName | dest→destName | town→townName |\n|---|---|---|---|---|\n`;
 for (const s of SITES) o += `| \`${s.at}\` | ${md(s.type, 40)} | ${s.who ? (s.whoName ? '✓ ' : (s.party ? '✗ ทีม ' : 'P ')) + md(s.whoV, 24) : '—'} | ${s.dest ? (s.destName ? '✓' : '✗') : '—'} | ${s.town ? (s.townName ? '✓' : '✗') : '—'} |\n`;
 o += `\n### ข้อพบ\n${F.filter(f => f.sec === 'V').map(f => `- ${f.sev} ${f.text} · \`${f.at}\``).join('\n') || 'ไม่พบ'}\n`;
+o += `\n## H · ข้อความในหน้าเกม (*.html)\nสแกน ${H.pages} หน้า (${H_PAGES.join(' · ')}) · ${H.strings} ข้อความไทย (ข้อความระหว่างแท็ก · title/placeholder/aria-label/alt · สตริงไทยในสคริปต์ในหน้า) · \`data/*.json\` ไม่มีไฟล์ไหนที่หน้าเกมอ่านตอนเล่น (ใช้แค่เอดิเตอร์/สตูดิโอ) จึงไม่สแกน\n${F.filter(f => f.sec === 'H').map(f => `- ${f.sev} ${f.text} · \`${f.at}\``).join('\n') || 'ไม่พบ'}\n`;
 o += `\n## ⏸ ยังไม่ได้ตรวจ\n- ข้อความที่สร้างตอนรัน (ผลทางแยก · บทจาก \`run()\`) — ส่วนที่ตัวจำลองเล่นได้ตรวจในเครื่องมือของมัน · หน้าจอจริง (ล้นกรอบ/ลำดับ) ต้อง e2e\n- who ของผู้ซื้อร้านผู้เล่น (js/player-shop.js:176 ส่ง whoName "ชาวบ้าน" เมื่อไม่มี who) อ่านจากโค้ด ไม่ได้จำลอง\n- ภาค U อ่านซอร์สแบบสถิต: ข้อความที่ประกอบจากหลายสตริง (\`'…' + x + '…'\`) ตรวจทีละชิ้น ไม่เห็นประโยคเต็ม · ข้อความในไฟล์ JSON/HTML (\`data/\` · \`*.html\`) ยังไม่ได้สแกน · ไฟล์ "เครื่องมือผู้สร้าง" ตัดสินจากชื่อไฟล์ (\`U_DEV_FILES\`)\n- สะกด/คำผิดภาษาไทย ชื่อเรียกไม่ตรงกันทั้งเกม ข้อความล้นกรอบ — ต้องคนอ่าน (Master Audit ข้อ 3 ส่วนที่เหลือ)\n`;
 console.log(JSON.stringify(sum, null, 1));
 const BL = (() => { try { return require('./lib/audit-baseline.cjs') } catch (e) { return null } })();

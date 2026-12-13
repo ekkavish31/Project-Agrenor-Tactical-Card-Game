@@ -1,12 +1,12 @@
 # รายงานข้อความที่ผู้เล่นเห็น + สัญญาเหตุการณ์ (Master Audit ข้อ 3 · HANDOFF H5)
 
-> สร้างโดย `node tools/audit-player-text.cjs --write` · 2026-12-12 · รายงานอย่างเดียว ไม่แก้บท/โค้ดเกม · กฎ+รายการยกเว้นกลาง `tools/lib/bad-text.cjs`
+> สร้างโดย `node tools/audit-player-text.cjs --write` · 2026-12-13 · รายงานอย่างเดียว ไม่แก้บท/โค้ดเกม · กฎ+รายการยกเว้นกลาง `tools/lib/bad-text.cjs`
 
 ## สรุป
-- T ข้อความไทยในข้อมูลเกม 4267 ข้อความ (16 โมดูล) · ข้อความที่ผิดกฎ 1 แบบ · ช่อง {slot} ที่เกมเติมได้ 38 ชื่อ
+- T ข้อความไทยในข้อมูลเกม 4283 ข้อความ (16 โมดูล) · ข้อความที่ผิดกฎ 0 แบบ · ช่อง {slot} ที่เกมเติมได้ 38 ชื่อ
 - V จุดส่งเหตุการณ์ 27 จุด
-- U ข้อความไทยที่เขียนในโค้ด (toast · หน้าต่าง · ปุ่ม · ป้าย) 16835 ข้อความใน 294 ไฟล์ (ไม่นับที่ซ้ำกับ T) · โค้ดฝั่งผู้เล่นผิดกฎ 7 (✗ 1 อ่านยืนยันแล้ว · ⚠ 6 ผู้สมัคร/รอตัดสิน) · เครื่องมือผู้สร้าง 994 (ไม่นับ)
-- **รวมทุกภาค ✗ 2** · ⚠ 6 (แยกภาคในหัวข้อ T · U · V ด้านล่าง)
+- U ข้อความไทยที่เขียนในโค้ด (toast · หน้าต่าง · ปุ่ม · ป้าย) 19216 ข้อความใน 299 ไฟล์ (ไม่นับที่ซ้ำกับ T) · โค้ดฝั่งผู้เล่นผิดกฎ 0 (✗ 0 อ่านยืนยันแล้ว · ⚠ 0 ผู้สมัคร/รอตัดสิน) · เครื่องมือผู้สร้าง 1239 (ไม่นับ)
+- **รวมทุกภาค ✗ 0** · ⚠ 1 (แยกภาคในหัวข้อ T · U · V ด้านล่าง)
 - ข้อความที่ตัวจำลองพูดจริง (หลังเติมช่อง) ตรวจในเครื่องมือของมันด้วยกฎเดียวกัน: `tools/audit-npc-situations.cjs` (ช่อง ✗ "ช่องว่างไม่ถูกเติม/ค่าแปลก") · `tools/audit-crossroads.cjs` · `tools/audit-quests.cjs`
 
 ## รายการยกเว้น (ตั้งใจเขียนละติน)
@@ -15,24 +15,19 @@
 - `\bMip\b` — ชื่อจิ้งจอก Mip (canon A8)
 - `\b(HP|EXP|ATK|DEF|SPD|CT|AP|XP|Lv\.?|Esc|WASD|NPC)\b` — คำย่อบนหน้าจอเกม (ตัวพิมพ์ใหญ่ ไม่ใช่ id)
 
-## T · ข้อความในข้อมูล — ✗ 1
-- ✗ คำละตินตัวเล็ก "ranger" (id ดิบ?) · "นูเลทกับทาลชอร์สงบศึกแบบเปราะบาง · ด่านเปิดช้า ๆ ราคาค่อย ๆ กลับ · ผู้อพยพบางส่วนกลับบ้าน " · 1 ที่ (Endings.ENDINGS.third.world) · `js/endings.js:99`
+## T · ข้อความในข้อมูล — ไม่พบ
+
 
 ไม่สแกน (ไม่แสดงต่อผู้เล่น): `q` 5 ข้อความ — คำถามค้างของผู้เขียนบนบท (BEATS) — ไม่มีโค้ดเกมอ่าน `.q`
 
 ## U · ข้อความที่เขียนในโค้ด (H5-3)
 สแกนทุก `js/*.js` แบบอ่านซอร์ส: ข้อความไทยในสตริง (ตัด ${…} · แท็ก/แอตทริบิวต์ HTML · กฎ CSS — ใน CSS นับแค่ `content:`) ด้วยกฎเดียวกัน · ✗ = อ่านแล้วยืนยันว่าผู้เล่นเห็น · ⚠ = ผู้สมัคร (ยังไม่ได้อ่าน หรือรอผู้ใช้ตัดสินคำ)
 
-- ⚠ คำละตินตัวเล็ก "wand" (id ดิบ?) · "เวทมือเดียว: คทา (wand) · ลูกแก้ว · ตำรา (รออาวุธใหม่ / โค้ด)" — ผู้สมัคร: ยังไม่ได้อ่านยืนยันว่าแสดงต่อผู้เล่น · `js/anim-slot-plan.js:22`
-- ⚠ คำละตินตัวเล็ก "dual" (id ดิบ?) · "สนามรบ · ถือ 2 อาวุธ (dual)" — ผู้สมัคร: ยังไม่ได้อ่านยืนยันว่าแสดงต่อผู้เล่น · `js/anim-slot-plan.js:42`
-- ⚠ คำละตินตัวเล็ก "wand" (id ดิบ?) · "สนามรบ · ยืนสู้ถือคทา (wand)" — ผู้สมัคร: ยังไม่ได้อ่านยืนยันว่าแสดงต่อผู้เล่น · `js/anim-slot-plan.js:47`
-- ⚠ คำละตินตัวเล็ก "wand" (id ดิบ?) · "สนามรบ · ร่ายเวทด้วยคทา (wand)" — ผู้สมัคร: ยังไม่ได้อ่านยืนยันว่าแสดงต่อผู้เล่น · `js/anim-slot-plan.js:48`
-- ✗ คำละตินตัวเล็ก "ranger" (id ดิบ?) · "ไม่เข้าข้างแสงหรือเงา · สงบศึกเปราะบาง · ranger กลับป่า" — คำอธิบายตอนจบ `desc` แสดงในหน้าต่าง "จุดตัดสินใจสุดท้าย" (js/world-map.js:773 `esc(o.desc)`) — คำเดียวกับ `world` ของ third (ข้อ "ranger" ใน USER-TODO ⑧) · `js/endings.js:35`
-- ⚠ คำละตินตัวเล็ก "fps" (id ดิบ?) · "ชื่อตัวเอก เปลี่ยนชื่อ ความเร็วแอนิเมชันต่อสู้ ปุ่มควบคุมบนจอ (จอยสติ๊ก + ปุ่มคุย) เสียงเอฟเฟกต์ เพล" — อ่านแล้ว: ป้าย "วัดประสิทธิภาพ (fps)" ในหน้าต่างตั้งค่า (js/settings.js:19) ผู้เล่นเห็น — คำเทคนิคตั้งใจหรือเปลี่ยนเป็น "เฟรมต่อวินาที" ให้ผู้ใช้ตัดสิน · `js/settings.js:11`
-- ⚠ คำละตินตัวเล็ก "assets" (id ดิบ?) · "ไฟล์ใน assets/audio/bgm" — อ่านแล้ว: หน้าเครดิต (CREDITS js/title-screen.js:42-49) แสดง path ไฟล์แทนชื่อผู้ทำดนตรี — ใส่เครดิตจริงหรือคำไทย ให้ผู้ใช้ตัดสิน · `js/title-screen.js:47`
+ไม่พบ
 
 **ไม่ตัดสิน (ผู้เล่นไม่เห็น):**
-- เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ): 952 ข้อความ ใน 32 ไฟล์ (asset-animation-review.js · asset-batch.js · asset-manager.js · asset-manifest.js · asset-request.js · asset-studio-browser.js · attack-profiles.js · card-design.js · card-studio.js · depth-style.js · editor-auto.js · editor-deploy-status.js …)
+- แผนช่องท่าทาง โหลดเฉพาะ asset-studio.html (v98.1455 MA12-7): 4 ข้อความ ใน 1 ไฟล์ (anim-slot-plan.js)
+- เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ): 1193 ข้อความ ใน 33 ไฟล์ (asset-animation-review.js · asset-batch.js · asset-manager.js · asset-manifest-play.js · asset-manifest.js · asset-request.js · asset-studio-browser.js · attack-profiles.js · card-design.js · card-studio.js · depth-style.js · editor-auto.js …)
 - สำเนาผัง/การตั้งค่าที่ push เป็น JSON (ชื่อสถานที่อยู่ในค่า ไม่ได้แสดงทั้งก้อน): 4 ข้อความ ใน 1 ไฟล์ (game-settings.js)
 - หน้าแผนที่เรื่อง story-map.html ของผู้สร้าง: 37 ข้อความ ใน 4 ไฟล์ (realm-proposals.js · story-map-data.js · story-map-geo.js · story-map-world.js)
 - หน้าทดลองเอฟเฟกต์ vfx-*-preview.html: 1 ข้อความ ใน 1 ไฟล์ (vfx-melee-gl.js)
@@ -73,26 +68,30 @@ who/dest/town = ส่ง id · ชื่อ = ส่งชื่อที่แ
 | `js/village-mind.js:209` | 'want:done' | P id | — | — |
 | `js/village-mind.js:242` | hurt ? 'job:hurt' : 'job:done' | P id | — | — |
 | `js/village-projects.js:25` | 'want:done' | P 'may' | — | — |
-| `js/world-map.js:871` | 'story:mipRan' | — | — | — |
-| `js/world-map.js:872` | 'story:ending' | — | — | — |
-| `js/world-map.js:874` | 'story:stage' | — | — | — |
-| `js/world-map.js:903` | 'town:visit' | — | — | ✓ |
-| `js/world-map.js:905` | 'town:event' | — | — | — |
-| `js/world-map.js:1002` | 'journey:start' | — | ✓ | — |
-| `js/world-map.js:1086` | 'night:wisp' | — | — | — |
-| `js/world-map.js:1118` | 'chest:found' | — | — | — |
-| `js/world-map.js:1145` | 'rest:inn' | — | — | — |
-| `js/world-map.js:1165` | 'ruins:explored' | — | — | — |
-| `js/world-map.js:1279` | 'camp:ambush' | — | — | — |
-| `js/world-map.js:1296` | 'journey:home' | — | — | — |
-| `js/world-map.js:1385` | 'party:ko' | ✓ p.key | — | — |
-| `js/world-map.js:1388` | 'night:terror' | — | — | — |
-| `js/world-map.js:1389` | res.outcome === 'win' ? 'battle:win' : r | — | — | — |
-| `js/world-map.js:1390` | res.outcome === 'flee' ? 'battle:flee' : | — | — | — |
-| `js/world-map.js:1487` | 'boss:win' | — | ✓ | — |
+| `js/world-map.js:875` | 'story:mipRan' | — | — | — |
+| `js/world-map.js:876` | 'story:ending' | — | — | — |
+| `js/world-map.js:878` | 'story:stage' | — | — | — |
+| `js/world-map.js:907` | 'town:visit' | — | — | ✓ |
+| `js/world-map.js:909` | 'town:event' | — | — | — |
+| `js/world-map.js:1006` | 'journey:start' | — | ✓ | — |
+| `js/world-map.js:1090` | 'night:wisp' | — | — | — |
+| `js/world-map.js:1122` | 'chest:found' | — | — | — |
+| `js/world-map.js:1149` | 'rest:inn' | — | — | — |
+| `js/world-map.js:1169` | 'ruins:explored' | — | — | — |
+| `js/world-map.js:1283` | 'camp:ambush' | — | — | — |
+| `js/world-map.js:1300` | 'journey:home' | — | — | — |
+| `js/world-map.js:1389` | 'party:ko' | ✓ p.key | — | — |
+| `js/world-map.js:1392` | 'night:terror' | — | — | — |
+| `js/world-map.js:1393` | res.outcome === 'win' ? 'battle:win' : r | — | — | — |
+| `js/world-map.js:1394` | res.outcome === 'flee' ? 'battle:flee' : | — | — | — |
+| `js/world-map.js:1491` | 'boss:win' | — | ✓ | — |
 
 ### ข้อพบ
 ไม่พบ
+
+## H · ข้อความในหน้าเกม (*.html)
+สแกน 6 หน้า (index.html · world-map.html · village-town.html · village-place.html · place-interior.html · battle-field.html) · 401 ข้อความไทย (ข้อความระหว่างแท็ก · title/placeholder/aria-label/alt · สตริงไทยในสคริปต์ในหน้า) · `data/*.json` ไม่มีไฟล์ไหนที่หน้าเกมอ่านตอนเล่น (ใช้แค่เอดิเตอร์/สตูดิโอ) จึงไม่สแกน
+- ⚠ คำละตินตัวเล็ก "seed" (id ดิบ?) · "ฉากมืด: สุ่มตาม seed (ราว 1 ใน 4) / บังคับกลางคืน / บังคับกลางวัน" · `index.html:9`
 
 ## ⏸ ยังไม่ได้ตรวจ
 - ข้อความที่สร้างตอนรัน (ผลทางแยก · บทจาก `run()`) — ส่วนที่ตัวจำลองเล่นได้ตรวจในเครื่องมือของมัน · หน้าจอจริง (ล้นกรอบ/ลำดับ) ต้อง e2e
