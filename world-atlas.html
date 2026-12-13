@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Atlas · ทะเบียนโลก (dev)</title>
+<!-- v98.1462 · TODO §10 WE4 — Event Atlas: read-only view of data/world-registry.json (built by `node tools/world-registry.cjs --write`).
+     Search · filter by type / lore status / readiness · what each entry depends on and what depends on it · references that point at nothing (gaps) · export the filtered list as JSON.
+     The registry is GENERATED from the game's own data (adapters), so nothing is edited here: change the game data, rebuild the registry, commit. -->
+<style>
+  body { margin: 0; font: 14px/1.45 system-ui, 'Noto Sans Thai', sans-serif; background: #15171c; color: #e6e2d6 }
+  header { position: sticky; top: 0; background: #1d2027; padding: 10px 14px; border-bottom: 1px solid #333; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; z-index: 2 }
+  header h1 { font-size: 16px; margin: 0 12px 0 0 }
+  input, select, button { font: inherit; background: #262a33; color: inherit; border: 1px solid #444; border-radius: 6px; padding: 4px 8px }
+  button { cursor: pointer } button:hover { background: #313643 }
+  main { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.3fr); gap: 0; height: calc(100vh - 56px) }
+  #list { overflow: auto; border-right: 1px solid #333 }
+  #list div { padding: 5px 12px; cursor: pointer; border-bottom: 1px solid #22252c; display: flex; gap: 8px }
+  #list div:hover, #list div.on { background: #2a2f3a }
+  .ty { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #333; color: #bbb; white-space: nowrap }
+  .bad { color: #ff8a7a } .warn { color: #ffd27a } .ok { color: #9be39b } .mut { color: #8a8a8a }
+  #view { overflow: auto; padding: 14px 18px }
+  #view h2 { margin: 0 0 4px } #view a { color: #9cc8ff; cursor: pointer }
+  table { border-collapse: collapse } td { padding: 2px 10px 2px 0; vertical-align: top }
+  #sum { font-size: 12px }
+</style>
+</head>
+<body>
+<header>
+  <h1>🗺 World Atlas</h1>
+  <input id="q" placeholder="ค้น id / ชื่อ" size="18">
+  <select id="ty"><option value="">ทุกชนิด</option></select>
+  <select id="lore"><option value="">สถานะ lore ทั้งหมด</option></select>
+  <label><input type="checkbox" id="gapOnly"> เฉพาะที่มีช่องว่าง</label>
+  <button id="exp">⬇ ส่งออก JSON (ที่กรองอยู่)</button>
+  <span id="sum" class="mut"></span>
+</header>
+<main><div id="list"></div><div id="view"><p class="mut">เลือกรายการทางซ้าย</p></div></main>
+<script>
+(async () => {
+  const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let R; try { R = await (await fetch('data/world-registry.json', { cache: 'no-store' })).json() } catch (e) { $('#view').innerHTML = '<p class="bad">โหลด data/world-registry.json ไม่ได้ — รัน <code>node tools/world-registry.cjs --write</code></p>'; return }
+  const E = R.entries || [], key = e => e.type + ':' + e.id, byKey = new Map(E.map(e => [key(e), e]));
+  const depKey = d => typeof d === 'string' ? d : (d.type + ':' + d.id), usedBy = new Map();
+  for (const e of E) for (const d of e.deps || []) { const k = depKey(d); if (!usedBy.has(k)) usedBy.set(k, []); usedBy.get(k).push(e) }
+  const gaps = e => (e.deps || []).filter(d => !byKey.has(depKey(d))).map(depKey);
+  const notReady = e => Object.entries(e.readiness || {}).filter(([, v]) => v === false).map(([k]) => k);
+  for (const t of [...new Set(E.map(e => e.type))].sort()) $('#ty').append(new Option(t + ' (' + E.filter(e => e.type === t).length + ')', t));
+  for (const t of [...new Set(E.map(e => e.loreStatus || 'unknown'))].sort()) $('#lore').append(new Option(t, t));
+  let shown = [], sel = null;
+  function filt() {
+    const q = $('#q').value.trim().toLowerCase(), ty = $('#ty').value, lo = $('#lore').value, g = $('#gapOnly').checked;
+    shown = E.filter(e => (!ty || e.type === ty) && (!lo || (e.loreStatus || 'unknown') === lo) && (!q || (e.id + ' ' + e.name).toLowerCase().includes(q)) && (!g || gaps(e).length || notReady(e).length));
+    $('#list').innerHTML = shown.map((e, i) => `<div data-i="${i}" class="${sel === e ? 'on' : ''}"><span class="ty">${esc(e.type)}</span><span>${esc(e.name || e.id)}</span>${gaps(e).length ? '<span class="bad">✗' + gaps(e).length + '</span>' : ''}${notReady(e).length ? '<span class="warn">⚠</span>' : ''}</div>`).join('');
+    $('#sum').textContent = `${shown.length}/${E.length} รายการ · registry v${R.schemaVersion} · สร้าง ${String(R.built || '').slice(0, 10)} · commit ${String(R.sourceCommit || '').slice(0, 7)}`;
+  }
+  const link = k => byKey.has(k) ? `<a data-k="${esc(k)}">${esc(byKey.get(k).name || k)}</a> <span class="mut">${esc(k)}</span>` : `<span class="bad">${esc(k)} (ไม่มีในทะเบียน)</span>`;
+  function view(e) {
+    sel = e; const k = key(e), ub = usedBy.get(k) || [], gp = gaps(e), nr = notReady(e);
+    $('#view').innerHTML = `<h2>${esc(e.name || e.id)}</h2><p class="mut">${esc(k)}</p>
+      <table><tr><td>สถานะ lore</td><td>${esc(e.loreStatus || 'unknown')}</td></tr>
+      <tr><td>ความพร้อม</td><td>${Object.entries(e.readiness || {}).map(([a, v]) => `<span class="${v === true ? 'ok' : v === false ? 'bad' : 'mut'}">${esc(a)}: ${esc(v)}</span>`).join(' · ')}</td></tr>
+      <tr><td>ที่มา</td><td>${(e.sourceRefs || []).map(r => `<code>${esc(r.path)}</code> ${esc(r.symbol || '')}`).join('<br>')}</td></tr></table>
+      <h3>ขึ้นกับ (${(e.deps || []).length})</h3>${(e.deps || []).map(d => '<div>' + link(depKey(d)) + '</div>').join('') || '<p class="mut">—</p>'}
+      <h3>ถูกใช้โดย (${ub.length})</h3>${ub.map(x => '<div>' + link(key(x)) + '</div>').join('') || '<p class="mut">—</p>'}
+      ${gp.length || nr.length ? `<h3 class="bad">ช่องว่าง</h3>${gp.map(g => `<div class="bad">อ้าง ${esc(g)} ที่ไม่มีในทะเบียน</div>`).join('')}${nr.map(g => `<div class="warn">ยังไม่พร้อม: ${esc(g)}</div>`).join('')}` : ''}`;
+    filt();
+  }
+  $('#list').onclick = ev => { const d = ev.target.closest('[data-i]'); if (d) view(shown[+d.dataset.i]) };
+  $('#view').onclick = ev => { const a = ev.target.closest('[data-k]'); if (a) view(byKey.get(a.dataset.k)) };
+  for (const id of ['#q', '#ty', '#lore', '#gapOnly']) $(id).addEventListener('input', filt);
+  $('#exp').onclick = () => { const b = new Blob([JSON.stringify({ schemaVersion: R.schemaVersion, sourceCommit: R.sourceCommit, filter: { q: $('#q').value, type: $('#ty').value, lore: $('#lore').value }, entries: shown }, null, 1)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'world-atlas-export.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
+  const want = new URLSearchParams(location.search).get('k'); filt(); if (want && byKey.has(want)) view(byKey.get(want));
+})();
+</script>
+</body>
+</html>
