@@ -1,0 +1,101 @@
+[
+  {
+    "name": "look-left-sw.webp",
+    "pair": "look-left_look-right-sw.png",
+    "l": 0,
+    "w": 745,
+    "x": 69,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "look-right-sw.webp",
+    "pair": "look-left_look-right-sw.png",
+    "l": 745,
+    "w": 657,
+    "x": 113,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "look-left-ne.webp",
+    "pair": "look-left_look-right-ne.png",
+    "l": 0,
+    "w": 677,
+    "x": 67,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "look-right-ne.webp",
+    "pair": "look-left_look-right-ne.png",
+    "l": 677,
+    "w": 725,
+    "x": 90,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "stretch-sw.webp",
+    "pair": "stretch_yawn-sw.png",
+    "l": 0,
+    "w": 735,
+    "x": 69,
+    "y": 10,
+    "height": 353
+  },
+  {
+    "name": "yawn-sw.webp",
+    "pair": "stretch_yawn-sw.png",
+    "l": 735,
+    "w": 667,
+    "x": 106,
+    "y": 10,
+    "height": 353
+  },
+  {
+    "name": "stretch-ne.webp",
+    "pair": "stretch_yawn-ne.png",
+    "l": 0,
+    "w": 721,
+    "x": 64,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "yawn-ne.webp",
+    "pair": "stretch_yawn-ne.png",
+    "l": 721,
+    "w": 681,
+    "x": 96,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "crouch-sw.webp",
+    "pair": "crouch_hips-sw.png",
+    "l": 0,
+    "w": 752,
+    "x": 90,
+    "y": 28,
+    "height": 338
+  },
+  {
+    "name": "hips-sw.webp",
+    "pair": "crouch_hips-sw.png",
+    "l": 752,
+    "w": 650,
+    "x": 127,
+    "y": 26,
+    "height": 338
+  },
+  {
+    "name": "crouch-ne.webp",
+    "pair": "crouch_hips-ne.png",
+    "l": 0,
+    "w": 710,
+    "x": 41,
+    "y": 38,
+    "height": 339
+  }
+]
