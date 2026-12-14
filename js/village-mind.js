@@ -322,7 +322,8 @@
         if (ws?.asked && !ws.done && rng() < .3) pool.push('ยังรอเรื่องที่ข้าขอไว้นะ — ' + ws.def.hint);
         if (n.flags.hurtUntil > now) pool.push('แผลจากงานคราวก่อนยังเจ็บอยู่เลย … แต่ไม่เป็นไรหรอก');
         for (const l of memoryLines(id)) pool.push(l, l);   /* v98.1362 · N2: "remember when" — what they did / went through with you or others (L3 · L4) */
-        for (const l of voiceNewsNow(id)) pool.push(l, l);   /* v98.1366 · N4: this voice's own words for the war / infection right now */
+        for (const l of voiceNewsNow(id)) pool.push(l, l);
+        { const { MS, g } = worldNow(); if (MS && g) for (const [k, v, t] of LN.CROSS_FOLLOW?.[id] || []) { try { if (MS.flag(g, k) === v) pool.push(t, t, t) } catch (e) {} } }   /* v98.1467 · their own crossroad, in their own words */   /* v98.1366 · N4: this voice's own words for the war / infection right now */
         { const pt = LN.PATIENT?.[id]?.[Math.min(2, storyNow().inf)]; if (pt) for (const l of pt) pool.push(l, l, l) }   /* v98.1371 · B3: the herbalist is nursing the sick (infection at Fernvale ≥ 1) */
         for (const l of warTalk()) pool.push(l);   /* v98.1245 · the war reaches village small talk (LN.WAR_TALK) */
         if (away(id, now)) pool = ['…'];
