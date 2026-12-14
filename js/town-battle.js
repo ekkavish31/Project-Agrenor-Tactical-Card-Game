@@ -406,7 +406,7 @@
   /* game clock: freezes during hit stop so poses, clips and effects hold for a beat */
   /* v98.785 · BATTLE SPEED (⚙ ตั้งค่า · s.village.settings.speed: .75 / 1 / 1.5 / 2.2): the game clock runs `SPD()` × faster, the pauses (wait) and the walking shrink the same way, so poses, effects, hit stop and enemy turns all speed up together */
   let spdAt = 0, spdV = 1;
-  function SPD() { const t = performance.now(); if (t - spdAt > 500) { spdAt = t; let v = 1; try { v = +window.WorldState?.game?.()?.village?.settings?.speed || 1 } catch (e) { } try { const q = +Q.get('speed'); if (q > 0) v = q } catch (e) { } spdV = Math.max(.5, Math.min(3, v)) } return spdV }
+  function SPD() { const t = performance.now(); if (t - spdAt > 500) { spdAt = t; let v = 1; try { v = +window.WorldState?.game?.()?.village?.settings?.speed || 1 } catch (e) { } try { const q = +Q.get('speed'); if (q > 0) v = q } catch (e) { } try { const d = +window.top.__devBattleSpeed?.(); if (d > 0) v = d } catch (e) { } spdV = Math.max(.5, Math.min(3, v)) } return spdV }
   let gc = 0, gl = performance.now(), stopTo = 0;
   function now() { const t = performance.now(); if (t < stopTo) { gl = t; return gc } gc += (t - gl) * SPD(); gl = t; return gc }
   function hitStop(ms) { if (!CINE) return; const t = performance.now(); if (t < stopTo) return; now(); stopTo = t + ms / SPD() }
@@ -1033,7 +1033,9 @@
     if (auto && !busy && st.turn === 'hero' && !st.outcome) await endHeroTurn();
   }
   /* v98.354 · the first two fights (goat, pumpkin) teach the battle system: no Auto, for the leader or for the friends */
-  const noAuto = () => ['goat', 'pumpkin'].includes(Q.get('tut')) || Q.get('noauto') === '1';
+  /* v98.1472 · the developer window's autoplay (js/dev-window.js · TownBattle.dev.auto) may use Auto in the tutorial fights too */
+  let devAuto = false;
+  const noAuto = () => !devAuto && (['goat', 'pumpkin'].includes(Q.get('tut')) || Q.get('noauto') === '1');
   function setAuto(on) { if (on && noAuto()) { flash('บทฝึกต่อสู้ · ยังใช้ Auto ไม่ได้ ลองเล่นเองก่อน'); return } auto = on; hudSync(); if (on && !busy && st.turn === 'hero' && !st.outcome) autoTurn() }
 
   /* ---------- v98.1006 · spend a crystal: +15 stamina, or draw a fresh hand (replaces discarding cards) ---------- */
@@ -2593,6 +2595,6 @@
     return o;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
-  window.TownBattle = { units: () => st?.units, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
+  window.TownBattle = { dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
     act: { undo: undoWalk, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();
