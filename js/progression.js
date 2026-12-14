@@ -49,8 +49,15 @@
     silkCord: { name: 'สายรัดใยแมงมุม', kind: 'trinket', tst: 8, level: 2, cost: { wood: 1 }, goods: { spiderSilk: 4 }, sell: 45, xp: 20, zone: 'ป่าลึก (แมงมุม)' },
     pearlBand: { name: 'กำไลไข่มุก', kind: 'trinket', ahp: 8, level: 3, cost: { iron: 1, coal: 1 }, goods: { pearl: 2 }, sell: 85, xp: 35, zone: 'หาดทราย' },
     glowChain: { name: 'สร้อยผลึกเรืองแสง', kind: 'trinket', armor: 1, tst: 4, level: 3, cost: { iron: 2, coal: 1 }, goods: { glowCrystal: 2, crystalShard: 1 }, sell: 95, xp: 40, zone: 'เนินเขา · บึง' },
-    frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' }
+    frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
+    /* v98.1466 · เฟส D R2 (ผู้สร้างสั่ง "เปิด" 14 ธ.ค. 2026): สูตรผสมแร่ Xyriel ที่กัสได้มาจากคำสั่งกองทัพ — เปิดเมื่อช่วยกัสที่โรงตีหรือขอดูวิธีผสม (ทางแยก gusOrders · ธง r2Gus help/learn)
+       ค่าเทียบของเดิม: เกราะ = เกราะผลึกแร่ (armor 3 · Lv.3) + HP 6 (เบากว่า · น้อยกว่าเกราะน้ำค้าง Lv.4 ที่ HP 10) · ดาบ = ระดับเดียวกับดาบน้ำค้างแข็ง (★3 · Lv.4) */
+    xyrielMail: { story: 'xyriel', name: 'เกราะผสมแร่ Xyriel', kind: 'armor', armor: 3, ahp: 6, level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 2 }, sell: 140, xp: 50, zone: 'สูตรของกัส (คำสั่งเกราะกองทัพ) · ผลึกแร่จากเนินเขา/บึง' },
+    xyrielBlade: { story: 'xyriel', name: 'ดาบผสมแร่ Xyriel', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { crystalShard: 3 }, sell: 150, xp: 55, star: 3, zone: 'สูตรของกัส (คำสั่งเกราะกองทัพ) · ผลึกแร่จากเนินเขา/บึง' }
   };
+  /* v98.1466 · a story recipe shows / can be chosen only after the story opened it (no story field = always open) */
+  const STORY_RECIPE = { xyriel: g => { try { return ['help', 'learn'].includes(root.MainStory?.flag(g, 'r2Gus')) } catch (e) { return false } } };
+  function recipeOpen(r, g) { return !r?.story || !!STORY_RECIPE[r.story]?.(g) }
 
   const ch = g => { const v = g.village ||= {}; const c = v.character ||= { level: 1, xp: 0, points: 0, stats: {} }; c.level ||= 1; c.xp ||= 0; c.points ??= 0; return c };
   const heroLevel = g => ch(g).level;
@@ -184,7 +191,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 

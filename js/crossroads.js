@@ -496,10 +496,10 @@
       ],
       fallback: c => { setf(c.g, 'r1Cart', 'quiet'); return ['ขบวนของเกรเวนผ่านไปโดยไม่มีใครถาม เกวียนคันท้ายหายไปจากบัญชีเหมือนไม่เคยมี'] } },
     { id: 'supplyLedger', icon: '📒', title: 'บัญชีที่ขาดหน้า', towns: ['lakenhold'], from: 'chase', until: 'climax', who: null, cast: 'ผู้ตรวจการฝ่ายเสบียง',
-      when: g => !!flag(g, 'r1Ledger'),   /* the supply group's reveal (MainStory.reveal 'supply' · flag supplyExposed) has no writer yet — this scene does not name the group */
+      when: g => !!flag(g, 'r1Ledger'),   /* v98.1466 · the page numbers the player gives here EXPOSE the supply group (flag supplyExposed → MainStory.reveal 'supply'); the scene itself does not name it */
       text: 'ข่าวเรื่องบัญชีเสบียงที่ไม่ตรงกันไปถึงทุกโต๊ะในชอราซาแล้ว ผู้ตรวจการคนหนึ่งตามหาคนที่เคยเห็นบัญชีเกวียนของพ่อค้าจากฟาลเฟรน "เลขหน้าที่หายไป เราต้องการแค่เลขหน้า ไม่ได้ต้องการหัวใคร"',
       choices: [
-        { label: 'บอกเลขหน้าที่จำได้ทั้งหมด', run: c => { setf(c.g, 'r6Supply', 'gave'); rep('supply', 2, 'ยื่นเลขหน้าบัญชีเกรเวน'); rep('crown', 1, 'ช่วยตรวจบัญชีเสบียง'); rep('merchants', -2, 'ยื่นบัญชีพ่อค้า'); lean(c.g, 'crown'); return ['ผู้ตรวจการจดเลขลงกระดาษแผ่นเล็ก "พอแล้ว" สองวันต่อมาโกดังสามแห่งในชอราซาถูกปิดตรวจ — หนึ่งในนั้นเป็นของเกรเวน'] } },
+        { label: 'บอกเลขหน้าที่จำได้ทั้งหมด', run: c => { setf(c.g, 'r6Supply', 'gave'); setf(c.g, 'supplyExposed', true); rep('supply', 2, 'ยื่นเลขหน้าบัญชีเกรเวน'); rep('crown', 1, 'ช่วยตรวจบัญชีเสบียง'); rep('merchants', -2, 'ยื่นบัญชีพ่อค้า'); lean(c.g, 'crown'); return ['ผู้ตรวจการจดเลขลงกระดาษแผ่นเล็ก "พอแล้ว" สองวันต่อมาโกดังสามแห่งในชอราซาถูกปิดตรวจ — หนึ่งในนั้นเป็นของเกรเวน'] } },
         { label: 'เก็บไว้ไปต่อรองกับเกรเวนเอง (+30 💰)', run: c => { gold(c.S, 30); setf(c.g, 'r6Supply', 'kept'); bump(c.g, 'greed'); rep('supply', -1, 'ไม่ยื่นบัญชีให้ผู้ตรวจการ'); return ['เกรเวนจ่ายสามสิบเหรียญโดยไม่ต่อสักคำ "เจ้าเรียนเร็ว" เขาพูดเหมือนชม แต่ไม่ยอมสบตา'] } },
         { label: 'บอกว่าจำไม่ได้แล้ว', run: c => { setf(c.g, 'r6Supply', 'none'); rep('merchants', 1, 'ไม่เปิดบัญชีพ่อค้า'); rep('supply', -1, 'ไม่ช่วยผู้ตรวจการ'); return ['ผู้ตรวจการพยักหน้าเหมือนเจอคำตอบนี้มาทั้งวัน "ความจำของคนในเมืองนี้สั้นลงทุกวัน"'] } }
       ],
