@@ -18,6 +18,10 @@
 
 ## 0. บริบทสำหรับ session ใหม่ (อ่านก่อนทำงาน)
 
+**ส่งต่อ Fernvale · โรงแรม `inn`**
+- [x] v98.1467 เก็บ Hotel V5 ที่อนุมัติแล้วใน `assets/village-town/hotel-v5/` พร้อมข้อมูลชนและตัวตรวจ อ่าน README.md ในโฟลเดอร์นี้ก่อนใช้
+- [ ] รอบถัดไปให้ AI ที่รับงานเชื่อมแทนภาพโรงแรมเฉพาะ Fernvale ด้วย WebGL จัดประตู main ให้ตรงทางเข้าเดิม เชื่อมการเดินและ depth สำหรับบังตัวละคร ทดสอบตำแหน่งจาก editor การเดินอัตโนมัติและ FPS รักษา inn.webp และการชนเดิมเป็น fallback ตรวจรุ่นล่าสุดก่อนแก้ `village-town.html`
+
 **Repo และการรัน**
 - GitHub: `ekkavish31/Project-Agrenor-Tactical-Card-Game` (branch `main`) เปิดเล่นผ่าน GitHub Pages
 - ผู้ใช้ใช้ GitHub ผ่านเว็บเท่านั้น ไม่มีเครื่องมือ desktop
