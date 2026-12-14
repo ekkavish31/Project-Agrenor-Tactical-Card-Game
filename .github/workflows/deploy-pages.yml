@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
   push:
     tags: ['release-*']
+    branches: ['release-v98.1475-fernvale']
 permissions:
   contents: read
   pages: write
