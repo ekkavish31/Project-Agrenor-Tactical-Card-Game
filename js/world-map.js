@@ -1477,9 +1477,9 @@
       })();
     });
   }
-  async function encounterFx(text) {
+  async function encounterFx(text, kind) {
     const d = document.createElement('div'); d.className = 'wm-enc'; d.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="top:${i * 12.5}%;animation-delay:${(i % 2 ? .06 : 0) + i * .03}s"></i>`).join('') + `<b>${esc(text)}</b>`;
-    try { window.Sfx?.encounter?.() } catch (e) { }   /* v98.1236 · the exciting encounter sting */
+    try { window.Sfx?.encounter?.(kind || (/BOSS|☠/.test(text) ? 'boss' : /AMBUSH/.test(text) ? 'ambush' : /NIGHT/.test(text) || nightness() > .6 ? 'night' : '')) } catch (e) { }   /* v98.1236 · the exciting encounter sting · v98.1467 its kind */
     document.body.append(d); await wait(1150);
   }
   async function bossFight(d) {
