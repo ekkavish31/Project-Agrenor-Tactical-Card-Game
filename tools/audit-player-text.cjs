@@ -47,7 +47,7 @@ for (const h of byText.values()) find('T', '✗', h.p.replace(/\[\d+\]/g, '[]') 
    `content:"…"` counts) goes through the same rule. Texts already scanned in T are skipped. A hit in player code is a CANDIDATE (⚠) until a person reads it:
    the ones read and confirmed shown to the player are listed in U_CONFIRMED (✗) with the line that shows them; dev-only lines in U_DEV_TEXT with the switch that hides them. */
 const U_DEV_FILES = [   /* creator tools: the player never opens them (editor.html · asset-studio.html · edit mode · dev switches) — counted, not judged */
-  [/^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|code-monsters|character-scale|asset-manifest|attack-profiles)/, 'เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ)'],
+  [/^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|dev-window|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|code-monsters|character-scale|asset-manifest|attack-profiles)/, 'เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ)'],
   [/^game-settings\.js$/, 'สำเนาผัง/การตั้งค่าที่ push เป็น JSON (ชื่อสถานที่อยู่ในค่า ไม่ได้แสดงทั้งก้อน)'],
   [/^(story-map-|realm-proposals|realm-cells)/, 'หน้าแผนที่เรื่อง story-map.html ของผู้สร้าง'],
   [/^vfx-/, 'หน้าทดลองเอฟเฟกต์ vfx-*-preview.html'],
@@ -63,7 +63,6 @@ const U_DEV_TEXT = [
 const U_CONFIRMED = [   /* read by a person: shown to the player (✗) */
   { file: 'endings.js', re: /ranger/, why: 'คำอธิบายตอนจบ `desc` แสดงในหน้าต่าง "จุดตัดสินใจสุดท้าย" (js/world-map.js:773 `esc(o.desc)`) — คำเดียวกับ `world` ของ third (ข้อ "ranger" ใน USER-TODO ⑧)' },
   /* read: shown to the player, but the word may be on purpose → ⚠ until the creator chooses (USER-TODO ⑧) */
-  { file: 'settings.js', re: /\(fps\)/, sev: '⚠', why: 'อ่านแล้ว: ป้าย "วัดประสิทธิภาพ (fps)" ในหน้าต่างตั้งค่า (js/settings.js:19) ผู้เล่นเห็น — คำเทคนิคตั้งใจหรือเปลี่ยนเป็น "เฟรมต่อวินาที" ให้ผู้ใช้ตัดสิน' },
   { file: 'title-screen.js', re: /assets\/audio\/bgm/, sev: '⚠', why: 'อ่านแล้ว: หน้าเครดิต (CREDITS js/title-screen.js:42-49) แสดง path ไฟล์แทนชื่อผู้ทำดนตรี — ใส่เครดิตจริงหรือคำไทย ให้ผู้ใช้ตัดสิน' }
 ];
 function literals(src) {   /* string literals of a JS source with their line and the object key in front (regex literals skipped) */
