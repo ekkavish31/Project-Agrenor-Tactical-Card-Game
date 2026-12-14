@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "note": "WE5 · คำขอคน/สถานที่ของเหตุการณ์ที่ยังไม่สร้าง — tools/world-event-candidates.cjs หาคนที่มีอยู่แล้วที่เหมาะก่อนเสนอสร้างใหม่ · status: proposed / accepted / rejected (accepted = ทิศทางออกแบบ ยังไม่ผูกโค้ด) · lore: ok / pending (pending = blocked-by-lore)",
+  "requests": [
+    { "id": "we-north-healer", "status": "proposed", "lore": "ok", "event": "โรคทมิฬถึงด่านเหนือ (ตัวอย่าง)", "needs": [
+      { "key": "healer", "words": ["หมอ", "รักษา", "สมุนไพร", "พยาบาล"], "towns": ["northgate", "deepcairn"], "from": "release" },
+      { "key": "officer", "words": ["ทหาร", "ผู้กอง", "จ่า", "อัศวิน"], "towns": ["northgate", "deepcairn"], "from": "release" } ] },
+    { "id": "we-harbor-storm", "status": "proposed", "lore": "ok", "event": "พายุถล่มท่าเรือ (ตัวอย่าง)", "needs": [
+      { "key": "harbor", "words": ["ท่า", "เรือ", "ประมง"], "towns": ["haven", "willowshore"], "from": "free" },
+      { "key": "merchant", "words": ["พ่อค้า", "ค้า", "ร้าน"], "towns": ["haven"], "from": "free" } ] },
+    { "id": "we-dragon-wake", "status": "proposed", "lore": "pending", "event": "มังกรตื่น (รอ canon §28)", "needs": [
+      { "key": "scholar", "words": ["นักโบราณคดี", "นักวิจัย", "ซาก", "จารึก", "นักเวท"], "towns": ["lakenhold", "thornwatch"], "from": "mine" } ] }
+  ]
+}
