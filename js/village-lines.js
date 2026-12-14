@@ -432,6 +432,17 @@
   };
   /* v98.1331 · TODO §48.14 B1/B2 · what Fernvale says about what the player DID in the main story (kinds from js/world-map.js storyEv).
      Village folk hear it as news: no names they could not know (no ranger names · no ancient names) — "คนจากป่า", "ทางเหนือ". {event} = the crossroad/step title · {dest} = the town. */
+  /* v98.1467 · ชาวเฟิร์นเวลพูดถึงผลทางแยกของตัวเอง (USER-TODO "ทางเลือกไม่ถึงปากคนที่เกี่ยว" · ผู้สร้างให้ AI กำหนด 14 ธ.ค. 2026)
+     villager id → [story flag, value, line] · VillageMind.smallTalk puts the matching lines in the pool */
+  const CROSS_FOLLOW = {
+    sigrid: [['sigridChoice', 'leave', 'เสบียงที่เจ้าช่วยส่งขึ้นไปถึงบ้านแล้ว แม่ข้าเขียนมาว่าหน้าหนาวนี้ไม่มีใครหิว'], ['sigridChoice', 'both', 'คนบ้านข้าลงมาพักที่ราบได้แล้ว … ข้าไม่รู้จะขอบใจเจ้ายังไงดี'], ['sigridChoice', 'stay', 'ข้าไม่โกรธที่เจ้าพูดตรง ๆ ข้ายังเขียนจดหมายขึ้นไปทุกเจ็ดวัน']],
+    bram: [['bramChoice', 'help', 'เพื่อนข้าได้คุยกับข้าก่อนไปมอบตัว … อย่างน้อยเขาไม่ได้หนีไปคนเดียว'], ['bramChoice', 'ignore', 'ข้ายังเห็นหน้าเพื่อนบนกระดานค่าหัวทุกครั้งที่ผ่านด่าน … ช่างเถอะ'], ['bramChoice', 'report', 'ทหารรับเงื่อนไขที่เจ้าขอ เพื่อนข้าโดนโทษเบาลง … แต่เขาไม่มองหน้าข้าแล้ว']],
+    luna: [['lunaChoice', 'publish', 'มีจดหมายมาถามเรื่องลายที่ข้าตีพิมพ์ทุกสัปดาห์ บางฉบับไม่บอกชื่อคนเขียนด้วย'], ['lunaChoice', 'hold', 'สมุดลายนั้นยังอยู่ใต้หมอนข้า ข้าเติมหน้าใหม่ทุกคืน'], ['lunaChoice', 'share', 'ข้าส่งสำเนาไปให้คนสองคนที่ไว้ใจได้ ตอนนี้มีคนช่วยคิดแล้ว']],
+    oren: [['farmTalk', 'fail', 'ทหารไม่ลดตัวเลขให้สักคน แต่ข้าจำได้ว่าเจ้ายืนพูดแทนพวกเรา'], ['beetle', 'spread', 'ด้วงลามไปสามแปลงแล้ว ข้าวสาลีฝั่งตะวันออกปีนี้คงเก็บไม่ได้']],
+    olwen: [['texiaWay', 'mediate', 'ผู้เกณฑ์ฟังเราสองคนพูดจนจบ ข้าไม่คิดเลยว่าเขาจะฟัง'], ['texiaWay', 'supply', 'ชุมชนบนเชิงเขาส่งเกวียนข้าวลงมาแทนคน ปีนี้บ้านข้าจะหิวหน่อย แต่คนยังอยู่ครบ'], ['texiaWay', 'stay', 'ข้าไม่ได้ข่าวจากบ้านอีกเลยตั้งแต่จดหมายฉบับนั้น']],
+    graven: [['r1Cart', 'quiet', 'เจ้าไม่ถามอะไรเรื่องเกวียนคันท้าย … ข้าจำไว้'], ['r1Cart', 'ask', 'เจ้าถามข้าต่อหน้าคนงาน ข้าตอบไปแล้วว่าเป็นของฝาก จบเรื่อง'], ['r6Supply', 'kept', 'ได้ยินว่ามีคนถือเลขหน้าบัญชีข้าอยู่ ถ้าอยากคุยก็มาคุยตรง ๆ']],
+    marta: [['rumorWay', 'buy', 'พ่อค้าเร่ที่เจ้าซื้อของไว้วันนั้น เขาไม่กลับมาที่โรงแรมอีกเลย'], ['rumorWay', 'ask', 'เรื่องทหารที่ด่านที่เจ้าซักมา ข้าเล่าต่อให้แขกทุกโต๊ะแล้ว'], ['rumorWay', 'ignore', 'พ่อค้าเร่คนนั้นยังเล่าเรื่องด่านให้ทุกโต๊ะฟัง ข้าเลิกฟังแล้ว']],
+  };
   const STORY_REACT = {
     cross: {
       village: ['ได้ยินว่าเจ้าช่วยคนที่{dest} เรื่อง{event} … คนแบบนี้แหละที่หมู่บ้านภูมิใจ', 'เรื่อง{event}ที่{dest} คนเล่าต่อกันทั้งตลาด ว่าเจ้าเลือกข้างคนตัวเล็ก', 'ข่าวจาก{dest}มาถึงแล้ว เจ้าไม่ได้อะไรตอบแทนเลยใช่ไหม … แต่ข้าว่าเจ้าได้มากกว่าเงิน'],
@@ -661,6 +672,6 @@
     'palasa.edrin': { voice: 'formal', gossip: 2 }, 'palasa.meril': { voice: 'warm', gossip: 2 },
     'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 }
   };
-  root.VillageLines = { LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, JOB_RISK, JOB_HURT_WAR, WORK_BLOCK, PATIENT, WORKERS };
+  root.VillageLines = { CROSS_FOLLOW, LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, JOB_RISK, JOB_HURT_WAR, WORK_BLOCK, PATIENT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

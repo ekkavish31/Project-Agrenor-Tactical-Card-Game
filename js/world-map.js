@@ -1324,7 +1324,7 @@
   const BOSS_HP = { hunger: 160, byrexael: 170 };
   const MINIBOSS = { forest: 'gladeStag', swamp: 'bogMother' }, MON_NAME_MINI = { gladeStag: 'เจ้าป่ากวางงาม', bogMother: 'แม่ปลิงบึง' };
   /* v98.1405 · Master Audit: the snow foes were missing here → the frost-shrine boss (base 34) got ×3.8 of its 120 HP (≈456) instead of ≈130 like the other world bosses */
-  const MON_HP = { frostQueen: 120, frostWolf: 34, snowKobold: 32, yeti: 70, soldier: 36, blightBeetle: 16, murk: 38, hunger: 150, bandit: 34, wolf: 26, slime: 40, kobold: 30, golem: 95, shadowWolf: 44, bat: 22, gull: 26, sporeCap: 28, webSpinner: 30, rockApe: 32, forestBear: 62, charger: 38, iceStag: 48, swampCroc: 52, thornHog: 34, leech: 26, sandCrab: 44, sandCentipede: 40, gladeStag: 100, bogMother: 110, stoneScorpion: 36, wisp: 20, snowOwl: 26 };
+  const MON_HP = { frostQueen: 120, frostWolf: 34, snowKobold: 32, yeti: 70, soldier: 36, blightBeetle: 16, pest: 12, murk: 38, hunger: 150, bandit: 34, wolf: 26, slime: 40, kobold: 30, golem: 95, shadowWolf: 44, bat: 22, gull: 26, sporeCap: 28, webSpinner: 30, rockApe: 32, forestBear: 62, charger: 38, iceStag: 48, swampCroc: 52, thornHog: 34, leech: 26, sandCrab: 44, sandCentipede: 40, gladeStag: 100, bogMother: 110, stoneScorpion: 36, wisp: 20, snowOwl: 26 };
   async function battle(foe, dang, o = {}) {
     busy = true; hudSync();
     const here = tile(S.pos.c, S.pos.r), night = nightness() > .6;
