@@ -25,7 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Collect site files
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}   # v98.1473 · only needed while the asset repo is private
         run: |
+          # v98.1473 · pictures come from the asset repo ekkavish31/agrenor-assets (main) — build-site.cjs fetches it into assets/
           # v98.1443 · same file list as Cloudflare (tools/build-site.cjs) — one place to say what the site holds
           node tools/build-site.cjs
           touch _site/.nojekyll

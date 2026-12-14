@@ -12,15 +12,22 @@ const SKIP = new Set(['.git', '.github', '.claude', 'dev', 'archive', '_archive'
 const SKIP_PATHS = new Set(['assets/intro/story']);
 const SKIP_ANY = new Set(['_versions', '_archive', 'archive']);
 const MAX = 25 * 1024 * 1024, MAX_FILES = 20000, CHECK = process.argv.includes('--check');
+/* v98.1473 · assets/ is the asset repo (ekkavish31/agrenor-assets), not part of this repo: fetch it when missing (Cloudflare / GitHub Actions build) */
+if (!fs.existsSync(path.join(ROOT, 'assets', '.git')) && !(fs.existsSync(path.join(ROOT, 'assets')) && fs.readdirSync(path.join(ROOT, 'assets')).length)) {
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'fetch-assets.cjs'), '--ref', process.env.ASSETS_REF || 'main'], { stdio: 'inherit' });
+  if (r.status) { console.error('✗ ดึง repo ภาพไม่ได้ (tools/fetch-assets.cjs)'); process.exit(1) }
+}
+const SKIP_IN_ASSETS = new Set(['.git', 'README.md']);   /* the asset repo's own files */
 let files = 0, bytes = 0; const big = [];
 function walk(dir, rel) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!rel && SKIP.has(e.name)) continue;
+    if (rel === 'assets' && SKIP_IN_ASSETS.has(e.name)) continue;
     if (e.isDirectory() && SKIP_ANY.has(e.name)) continue;   /* v98.1455 MA12-5 · old versions / archives at any depth (assets/_versions 20 MB · assets/audio/bgm/_archive) — editor history only, the game never loads them */
     const src = path.join(dir, e.name), r = rel ? rel + '/' + e.name : e.name;
     if (SKIP_PATHS.has(r)) continue;
-    if (e.isDirectory()) { walk(src, r); continue }
-    if (!e.isFile()) continue;
+    if (e.isDirectory() || (e.isSymbolicLink() && fs.statSync(src).isDirectory())) { walk(src, r); continue }   /* v98.1473 · assets/ may be a link to a separate clone of the asset repo */
+    if (!e.isFile() && !(e.isSymbolicLink() && fs.statSync(src).isFile())) continue;
     const size = fs.statSync(src).size; files++; bytes += size;
     if (size > MAX) { big.push(`${(size / 1048576).toFixed(1)} MiB  ${r}`); continue }
     if (!CHECK) { const dst = path.join(OUT, r); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst) }

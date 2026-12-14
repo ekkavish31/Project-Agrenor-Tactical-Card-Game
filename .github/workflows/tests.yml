@@ -25,6 +25,10 @@ jobs:
           mkdir -p /tmp/napi && cd /tmp/napi
           npm install --no-save --package-lock=false playwright @napi-rs/canvas
           npx playwright install --with-deps chromium
+      - name: Fetch pictures (asset repo ekkavish31/agrenor-assets → assets/ · same-named branch if it exists, else main)
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: node tools/fetch-assets.cjs --ref "${{ github.head_ref || github.ref_name }}"
       - name: Check JavaScript syntax
         run: for file in js/*.js; do node --check "$file" || exit 1; done
       - name: Run every tools/test-*.cjs
