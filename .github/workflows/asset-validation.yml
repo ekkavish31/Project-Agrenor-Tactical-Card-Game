@@ -20,6 +20,10 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright @napi-rs/canvas
           npx playwright install --with-deps chromium
+      - name: Fetch pictures (asset repo ekkavish31/agrenor-assets → assets/ · same-named branch if it exists, else main)
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: node tools/fetch-assets.cjs --ref "${{ github.head_ref || github.ref_name }}"
       - name: Check JavaScript syntax
         run: |
           for file in js/*.js; do node --check "$file" || exit 1; done
@@ -39,4 +43,5 @@ jobs:
         run: |
           base_sha="${BASE_SHA:-HEAD^}"
           git worktree add --detach "$RUNNER_TEMP/agrenor-validation-base" "$base_sha"
+          [ -e "$RUNNER_TEMP/agrenor-validation-base/assets" ] || ln -s "$PWD/assets" "$RUNNER_TEMP/agrenor-validation-base/assets"   # v98.1474 · pictures come from the asset repo
           VALIDATION_BASE="$RUNNER_TEMP/agrenor-validation-base" node tools/validate-village-art.cjs ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
