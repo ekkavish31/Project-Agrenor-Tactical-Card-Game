@@ -1103,7 +1103,8 @@
       for (const [n, x] of r.hits.entries()) {
         const tu = x.target || m, lastHit = n === r.hits.length - 1, fin = kill && lastHit, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
         if (x.splash) fx(r.fx, tu, h, { scale: .8 });
-        tally(h, tu, x, down); impact(tu, r.fx, { big: heavy, crit: x.crit, kill: fin || down, from: h }); tu.hitUntil = now() + 460;
+        tally(h, tu, x, down); if (r.item) { const A0 = statId(h); STAT.itemDmg[A0] = (STAT.itemDmg[A0] || 0) + Math.max(0, x.damage | 0) }   /* v98.1467 · §37: attack-item damage counted per fighter */
+        impact(tu, r.fx, { big: heavy, crit: x.crit, kill: fin || down, from: h }); tu.hitUntil = now() + 460;
         if (x.crit) banner('CRITICAL!', 'crit');
         if (fin) { hitStop(380); if (cine) cine.z = 2.3; shake(20, 600) } else if (down) { hitStop(240); shake(14, 420) } else if (x.crit) { hitStop(210); shake(17, 460) } else { hitStop(heavy ? 140 : 100); shake(heavy ? 13 : 8, heavy ? 380 : 280) }
         if (down) tu.deadAt = now() + 380;
@@ -1361,7 +1362,7 @@
   }
   /* embedded in the world map: hand the result back (also automatically a moment after the end) */
   /* v98.996 · battle statistics for the Victory report (page 2). Counted where each REAL hit is shown (never from previews). Ids: 'hero' · the party key · 'foe' */
-  const STAT = { dotFoe: 0, dotUs: 0, t0: Date.now(), dealt: {}, taken: {}, kills: {}, healed: {}, cards: {}, foes: {}, crit: 0, adv: 0, dis: 0, flank: 0, high: 0, max: null };
+  const STAT = { dotFoe: 0, dotUs: 0, itemDmg: {}, t0: Date.now(), dealt: {}, taken: {}, kills: {}, healed: {}, cards: {}, foes: {}, crit: 0, adv: 0, dis: 0, flank: 0, high: 0, max: null };
   const statId = u => u.side === 'monster' ? 'foe' : (u === FB.hero(st) ? 'hero' : (u.key || u.id));
   const foeRec = u => STAT.foes[u.id] ||= { total: 0, by: {}, dot: 0, killer: null };
   function tally(att, tgt, x, down) {
@@ -1377,7 +1378,7 @@
   function statOut() {
     try { const cards = Object.entries(STAT.cards).map(([id, n]) => [cardName('combat', id), n]).sort((a, b) => b[1] - a[1]);
       const foes = FB.monsters(st).map(u => { const r = STAT.foes[u.id] || { total: 0, by: {}, dot: 0, killer: null }, f = (() => { try { return faceFor(u) } catch (e) { return null } })(); return { id: u.id, name: u.name, src: f?.src || '', pos: f?.pos || '', size: f?.size || '', maxHp: u.maxHp, hp: Math.max(0, u.hp), down: u.hp <= 0, total: r.total, by: r.by, dot: r.dot, killer: r.killer, boss: !!u.boss } });
-      return { foes, turns: st.turns, secs: Math.round((Date.now() - STAT.t0) / 1000), dealt: STAT.dealt, taken: STAT.taken, kills: STAT.kills, healed: STAT.healed, dotFoe: STAT.dotFoe, dotUs: STAT.dotUs, crit: STAT.crit, adv: STAT.adv, dis: STAT.dis, flank: STAT.flank, high: STAT.high, cards, items: Object.values(st.itemsUsed || {}).reduce((a, n) => a + n, 0), maxHit: STAT.max } } catch (e) { return null }
+      return { foes, turns: st.turns, secs: Math.round((Date.now() - STAT.t0) / 1000), dealt: STAT.dealt, taken: STAT.taken, kills: STAT.kills, healed: STAT.healed, dotFoe: STAT.dotFoe, dotUs: STAT.dotUs, itemDmg: STAT.itemDmg, crit: STAT.crit, adv: STAT.adv, dis: STAT.dis, flank: STAT.flank, high: STAT.high, cards, items: Object.values(st.itemsUsed || {}).reduce((a, n) => a + n, 0), maxHit: STAT.max } } catch (e) { return null }
   }
   let reported = false;
   /* v98.1335 · objective check: the moment the fight (and its after-talk) ends, a VA paper window lists this fight's conditions with ✓ / ✗ — no waiting; "รับทราบ" (Space / Enter / click) then opens VICTORY or DEFEAT by whether they were met */

@@ -8,6 +8,13 @@ require(path.join(__dirname, '..', 'js', 'elements.js'));
 const B = require(path.join(__dirname, '..', 'js', 'flat-battle.js'));
 const P = require(path.join(__dirname, '..', 'js', 'progression.js'));
 const RUNS = +process.argv[2] || 300;
+/* v98.1467 · §65 card forge balance: SIM_STARS=1..6 puts every combat card at that many stars · SIM_CHIP=keen|cheap|range|<status chip> adds that chip to every card (js/card-forge.js derive) */
+if (process.env.SIM_STARS || process.env.SIM_CHIP) {
+  require(path.join(__dirname, '..', 'js', 'card-forge.js'));
+  const cards = {}; for (const id of Object.keys(D.COMBAT)) cards[id] = { s: +process.env.SIM_STARS || 1, ...(process.env.SIM_CHIP ? { mod: process.env.SIM_CHIP } : {}) };
+  const save = { village: { cardUp: { dust: 0, chips: {}, cards } } }; global.WorldState = { game: () => save };
+  B.applyForge();
+}
 
 // copied from js/town-battle.js (MON) and js/village-life.js (ALLY_STATS)
 const MON = { bandit: { hp: 34, move: 3, atk: 8, el: 'earth' }, wolf: { hp: 26, move: 4, atk: 7, el: 'wind' }, slime: { hp: 40, move: 2, atk: 8, el: 'water' }, kobold: { hp: 30, move: 3, atk: 9, el: 'earth' }, bat: { hp: 22, move: 5, atk: 7, el: 'dark', fly: true } };

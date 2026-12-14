@@ -435,7 +435,56 @@ def melee_and_status():
     for n, L, f in (('sword', .65, w_sword), ('knife', .65, w_knife), ('blunt', .9, w_blunt), ('spear', .65, w_spear), ('rapier', .6, w_rapier), ('arrow', .8, w_arrow), ('shield', .95, w_shield), ('parry', .65, w_parry)): melee(n, L, f)
     for n, L, f in (('s-burn', 1., s_burn), ('s-poison', 1., s_poison), ('s-sleep', 1.4, s_sleep), ('s-freeze', .9, s_freeze), ('s-shock', .6, s_shock), ('s-weak', 1., s_weak), ('s-silence', .8, s_silence), ('s-bind', .9, s_bind), ('t-burn', .45, t_burn), ('t-poison', .4, t_poison)): st(n, L, f)
 
+# v98.1467 · TODO "เสียง Encounter แยกตามชนิด": three more stingers in the same family (same kit, same D tonic) — boss · ambush · night
+def encounter_boss():
+    # slower and heavier: a long low brass swell, two timpani hits, a tolling low bell, half-time drums
+    L = 3.4; n = int(L * SR); out = np.zeros(n)
+    put(out, sweep_noise(int(.3 * SR), 200, 4000, .4) * np.linspace(0, 1, int(.3 * SR)) ** 2, 0.0, .7)
+    H = .3
+    for f in (73.4, 110.0, 146.8, 174.6): put(out, brass(f, 1.8, attack=.08), H, .6)
+    put(out, np.sin(2 * np.pi * 36.7 * t_of(2.2)) * np.exp(-t_of(2.2) * 1.2), H, 1.0)
+    put(out, timpani(55.0), H, 1.0); put(out, kick(1.0), H, 1.0); put(out, hp(noise(int(2.2 * SR)), 2000) * env_ad(int(2.2 * SR), .002, .9, 2.0), H, .6)
+    bell = lambda f: sum(np.sin(2 * np.pi * f * m * t_of(2.0)) * np.exp(-t_of(2.0) * (1.4 + m)) / m for m in (1, 2.76, 5.4))
+    for k, at in enumerate((1.05, 1.75)):
+        put(out, timpani(55.0 if k == 0 else 49.0), at, .9); put(out, kick(1.0), at, .9); put(out, bell(110.0 if k == 0 else 103.8), at, .35)
+    for f in (73.4, 103.8, 146.8, 207.7): put(out, brass(f, 1.2, attack=.05), 2.25, .5)   # the tritone at the end: something is wrong here
+    put(out, timpani(49.0), 2.25, 1.0); put(out, hp(noise(int(1.2 * SR)), 2500) * env_ad(int(1.2 * SR), .002, .6, 2.2), 2.25, .5)
+    out = room(out, .32, 1.8); finish(out, 'encounter-boss')
+def encounter_ambush():
+    # sudden: no whoosh, a dissonant stab right away, fast 16ths with off-beat snares, a short cut-off end
+    L = 2.4; n = int(L * SR); out = np.zeros(n)
+    H = .0
+    for f in (146.8, 207.7, 293.7, 415.3): put(out, brass(f, .5, attack=.005), H, .6)
+    put(out, kick(1.0), H, 1.0); put(out, snare(1.0), H, 1.0); put(out, hp(noise(int(.8 * SR)), 3000) * env_ad(int(.8 * SR), .001, .3, 2.5), H, .8)
+    BPM = 184; st = 60 / BPM / 4; step = 0; t0 = .2
+    notes = [146.8, 155.6, 146.8, 207.7]
+    while t0 + step * st < 1.7:
+        at = t0 + step * st; i = step % 16
+        put(out, pluck(notes[(step // 2) % 4] * (2 if i % 3 == 2 else 1), .12, .6), at, .5)
+        if i % 4 == 0: put(out, kick(1.0), at, .8)
+        if i % 4 == 2: put(out, snare(1.0), at, .55)
+        put(out, hat(.35), at, .5); step += 1
+    for f in (146.8, 207.7, 293.7): put(out, brass(f, .35, attack=.004), 1.75, .55)
+    put(out, kick(1.0), 1.75, 1.0); put(out, snare(1.0), 1.75, .9)
+    out = room(out, .18, .9); finish(out, 'encounter-ambush')
+def encounter_night():
+    # quieter and colder: a high shimmering pad, a slow heartbeat kick, a low pluck motif in D minor, a dark swell at the end
+    L = 3.2; n = int(L * SR); out = np.zeros(n)
+    pad_t = t_of(3.0)
+    pad = sum(np.sin(2 * np.pi * f * pad_t + .4 * np.sin(2 * np.pi * .7 * pad_t)) for f in (587.3, 698.5, 880.0, 1174.7)) * np.minimum(1, pad_t / 1.2) * np.exp(-np.maximum(0, pad_t - 2.2) * 3)
+    put(out, lp(pad, 3000) * .25, 0.0, .5)
+    put(out, np.sin(2 * np.pi * 36.7 * t_of(1.6)) * np.exp(-t_of(1.6) * 1.6), .1, .9); put(out, timpani(73.4), .1, .7)
+    for k in range(4):
+        at = .55 + k * .55; put(out, kick(1.0), at, .7); put(out, kick(1.0), at + .16, .45)
+    motif = [146.8, 174.6, 220.0, 207.7, 146.8, 174.6, 233.1, 220.0]
+    for k, f in enumerate(motif): put(out, pluck(f, .35, .7), .5 + k * .2, .45)
+    for f in (73.4, 110.0, 146.8, 174.6): put(out, brass(f, 1.0, attack=.25), 2.0, .4)
+    put(out, hp(noise(int(1.2 * SR)), 4000) * (t_of(1.2) / 1.2) ** 2 * np.exp(-np.maximum(0, t_of(1.2) - .9) * 8), 1.0, .3)
+    out = room(out, .4, 2.2); finish(out, 'encounter-night', peak=.7)
+
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'encounters':
+    encounter_boss(); encounter_ambush(); encounter_night(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
 lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status()
