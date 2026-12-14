@@ -5,16 +5,16 @@
 **เกรด:** A บทเขียนมือของคนนี้ที่ตรงสถานการณ์ · B แม่แบบที่เติมข้อมูลของสถานการณ์ · C คุยเล่นที่ไม่แตะสถานการณ์ · ✗ "…" / ช่องว่างไม่ถูกเติม / พูดถึงตัวเองเป็นบุคคลที่สาม / บทของสถานการณ์อื่น / ขัดสถานะเรื่อง
 
 ## สรุป
-- ชาวเฟิร์นเวล+ผู้มาเยือน 35 คน · 3755 ช่อง (เรียก `VillageMind.talk` จริง) → A 325 · B 3282 · C 125 · ✗ 23
+- ชาวเฟิร์นเวล+ผู้มาเยือน 35 คน · 3755 ช่อง (เรียก `VillageMind.talk` จริง) → A 325 · B 3258 · C 125 · ✗ 47
   - event: A 222 · B 2856 · ✗ 23
-  - stage: B 242 · A 3
+  - stage: B 218 · A 3 · ✗ 24
   - ending: B 140
   - aff: B 20 · C 15
   - period: C 71 · A 69
   - hurt: B 8 · C 27
   - want: A 31 · C 12 · B 5
   - job: B 11
-- คนเมือง/ตัวละครเนื้อเรื่อง 31 คน · 350 ช่อง (ช่วงเรื่อง+ตอนจบ จาก `StoryCast.locals` + ตัวกรองความรู้) → C 106 · A 244
+- คนเมือง/ตัวละครเนื้อเรื่อง 35 คน · 398 ช่อง (ช่วงเรื่อง+ตอนจบ จาก `StoryCast.locals` + ตัวกรองความรู้) → C 154 · A 244
 - ทางแยก 48 อัน · 218 ผล (เล่นจริงผ่าน `Crossroads.begin/settle`) · ผู้พูดของทางแยกได้บทตามผล: — 74 · A 44 · C 39 · B 61 · REACT ชี้ผลที่เกิดไม่ได้ 0
 - ตัวกรองความรู้: tools/test-knowledge-gate.cjs ผ่าน · tools/test-early-dialogue-scope.cjs ผ่าน · บทของตัวเองที่ไม่มีช่วงไหนพูดได้ 0 · บท PATIENT ถูกบล็อกในช่วงของมัน 0 · ผู้สมัครความต่อเนื่อง: หลังจบยังพูดเรื่องสงคราม 0 · พูดถึงมิปหลังหนี 0
 
@@ -22,7 +22,7 @@
 | ระดับ | คน | ช่องชาวเฟิร์นเวล (D1) | ช่องคนเมือง (D5) | ผู้พูดทางแยก (E1) | จังหวะสำคัญ (ต้องได้ A) |
 |---|---|---|---|---|---|
 | ระดับ 1 ตัวหลัก | 13 | A 60 · B 459 · C 18 · ✗ 2 | A 43 · C 21 | A 44 · C 39 · B 23 | A 144 · B 73 · C 65 |
-| ระดับ 2 คนมีชื่อ | 54 | B 2823 · A 265 · C 107 · ✗ 21 | C 85 · A 201 | B 38 | ไม่บังคับ |
+| ระดับ 2 คนมีชื่อ | 58 | B 2799 · A 265 · C 107 · ✗ 45 | C 133 · A 201 | B 38 | ไม่บังคับ |
 | ระดับ 3 ตัวประกอบ | 0 | — | — | — | ไม่บังคับ |
 - ระดับ 3 (ตัวประกอบไม่มีชื่อ) ไม่มีช่องในเครื่องมือนี้ → ตรวจใน `tools/audit-crossroads.cjs` (ผู้พูด `cast:`) และ `tools/audit-town.cjs` (คนขาย)
 - **เสนอเลื่อนเป็นระดับ 1** (ผู้ใช้ตัดสิน): ซิกริด (`sigrid` · ทางแยก sigrid) · โอลเวน (`olwen` · ทางแยก texiaLetter) · ผู้ใหญ่บ้านโอเรน (`oren` · ทางแยก farmLabor, ทางแยก refugeeShelter, ทางแยก leafBeetle) · บรัม (`bram` · ทางแยก bram) · ลูน่า (`luna` · ทางแยก luna) · ฮิวโก้ (`hugo` · ทางแยก pilgrimTwo, ทางแยก godAnswers)
@@ -75,20 +75,24 @@
 | เทลมา (`deepcairn.telma`) | 2 | คนเมือง deepcairn | voice gentle (LOCAL_L0) | REACT 2 (ตอนจบ 2) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | เรนัลด์ (`thornwatch.renald`) | 2 | คนเมือง thornwatch | voice formal (LOCAL_L0) | REACT 5 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | ไอวี (`thornwatch.ivy`) | 2 | คนเมือง thornwatch | voice sly (LOCAL_L0) | REACT 2 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ผู้ใหญ่บ้านแอนนา (`brookmere.anna`) | 2 | คนเมือง brookmere | voice warm (LOCAL_L0) | REACT 4 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ลุงโอดริก (`brookmere.odric`) | 2 | คนเมือง brookmere | voice gentle (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| ผู้กองโรว์แลนด์ (`northgate.rowland`) | 2 | คนเมือง northgate | voice formal (LOCAL_L0) | REACT 7 (ตอนจบ 4) | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ผู้ใหญ่บ้านแอนนา (`brookmere.anna`) | 2 | คนเมือง brookmere | voice warm (LOCAL_L0) | REACT 8 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ลุงโอดริก (`brookmere.odric`) | 2 | คนเมือง brookmere | voice gentle (LOCAL_L0) | REACT 7 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ผู้กองโรว์แลนด์ (`northgate.rowland`) | 2 | คนเมือง northgate | voice formal (LOCAL_L0) | REACT 13 (ตอนจบ 4) | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | โทบี (`northgate.toby`) | 2 | คนเมือง northgate | voice cheerful (LOCAL_L0) | REACT 1 (ตอนจบ 0) | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นายวาเลน (`haven.valen`) | 2 | คนเมือง haven | voice sly (LOCAL_L0) | REACT 3 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| เจ้าท่ามาร์ลา (`haven.marla`) | 2 | คนเมือง haven | voice formal (LOCAL_L0) | REACT 2 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
-| นายเรือเซลด้า (`nirasa.selda`) | 2 | คนเมือง nirasa | voice gruff (LOCAL_L0) | REACT 1 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นายวาเลน (`haven.valen`) | 2 | คนเมือง haven | voice sly (LOCAL_L0) | REACT 6 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| เจ้าท่ามาร์ลา (`haven.marla`) | 2 | คนเมือง haven | voice formal (LOCAL_L0) | REACT 6 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| นายเรือเซลด้า (`nirasa.selda`) | 2 | คนเมือง nirasa | voice gruff (LOCAL_L0) | REACT 5 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | ยายฮัลดา (`nirasa.halda`) | 2 | คนเมือง nirasa | voice warm (LOCAL_L0) | NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | นายกองเดเมียน (`nolasa.damien`) | 2 | คนเมือง nolasa | voice gruff (LOCAL_L0) | REACT 1 (ตอนจบ 1) · NEWS 8 | EXTRA 2 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | เด็กหญิงลีส (`nolasa.lis`) | 2 | คนเมือง nolasa | voice cheerful (LOCAL_L0) | NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ขุนนางอิงวาร์ (`nulasa.ingvar`) | 2 | คนเมือง nulasa | voice formal (LOCAL_L0) | ว่าง | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ป้าซิกเน (`nulasa.signe`) | 2 | คนเมือง nulasa | voice warm (LOCAL_L0) | REACT 3 (ตอนจบ 3) | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ช่างตีเหล็กบรานน์ (`nulasa.brann`) | 2 | คนเมือง nulasa | voice gruff (LOCAL_L0) | ว่าง | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ซันนา (`nulasa.sanna`) | 2 | คนเมือง nulasa | voice cheerful (LOCAL_L0) | ว่าง | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | ผู้แทนเอดริน (`palasa.edrin`) | 2 | คนเมือง palasa | voice formal (LOCAL_L0) | REACT 4 (ตอนจบ 1) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | ป้าเมริล (`palasa.meril`) | 2 | คนเมือง palasa | voice warm (LOCAL_L0) | REACT 1 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | นักบวชเบเนดิกต์ (`vinehollow.benedict`) | 2 | คนเมือง vinehollow | voice gentle (LOCAL_L0) | REACT 3 (ตอนจบ 0) · NEWS 8 | EXTRA 1 (ตามสงคราม/การระบาด/หมุด) | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | คนอื่นพูดถึง 1 บรรทัด |
-| ซาบีน (`vinehollow.sabine`) | 2 | คนเมือง vinehollow | voice warm (LOCAL_L0) | REACT 2 (ตอนจบ 0) · NEWS 8 | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
+| ซาบีน (`vinehollow.sabine`) | 2 | คนเมือง vinehollow | voice warm (LOCAL_L0) | REACT 6 (ตอนจบ 0) · NEWS 8 | ว่าง | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | นายพลคอร์วิน แธเรล (`corvin`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 13 (ตอนจบ 4) · บทตามช่วงเรื่องใน CAST · ทางแยก callup, corvinInvite, armor, granaryAsk | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | หมอหญิงไอรีน (`irene`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 8 (ตอนจบ 1) · บทตามช่วงเรื่องใน CAST · ทางแยก firstSick, sickRefugee · คัทซีน 8 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
 | พี่น้องเฮลกา (`helga`) | 1 | ตัวละครเนื้อเรื่อง | ไม่มี LOCAL_L0 → voice warm | REACT 12 (ตอนจบ 4) · บทตามช่วงเรื่องใน CAST · ทางแยก convoy, moonRite, prisonerLedger, northPriest, manMadeGod · คัทซีน 17 | บท CAST เปลี่ยนตามสงคราม/หมุด | ว่าง (talkLocal จำแค่ว่าคุยกับผู้เล่น) | ว่าง |
@@ -116,10 +120,10 @@
 | คุณยายลิน (`lin`) | 2 | 8 | 96 | 5 | 0 | 4/84/0/0 | BBBBBBB | BBBB | C | CCAC | ABAA |
 | ครูมิรา (`mira`) | 2 | 8 | 95 | 6 | 0 | 4/84/0/0 | BBBBBBB | BBBB | C | CCAC | ACAA |
 | หมอยาซาฟ (`saf`) | 2 | 8 | 95 | 3 | 0 | 3/85/0/0 | BBBBAAA | BBBB | B | CAAC | — |
-| เคน (`ken`) | 2 | 6 | 100 | 4 | 1 | 2/86/0/1 | BBBBBBB | BBBB | B | CCAC | ABAA |
+| เคน (`ken`) | 2 | 6 | 94 | 4 | 7 | 2/86/0/1 | B✗✗✗✗✗✗ | BBBB | B | CCAC | ABAA |
 | เอลลา (`ella`) | 2 | 9 | 94 | 6 | 1 | 6/82/0/1 | BBBBBBB | BBBB | C | CCAC | ACAC |
-| โจ (`joe`) | 2 | 7 | 99 | 4 | 1 | 2/86/0/1 | BBBBBBB | BBBB | B | CAAC | ACAA |
-| ปิแอร์ (`shep`) | 2 | 9 | 96 | 4 | 0 | 5/83/0/0 | BBBBBBB | BBBB | B | CAAC | ABAC |
+| โจ (`joe`) | 2 | 7 | 93 | 4 | 7 | 2/86/0/1 | B✗✗✗✗✗✗ | BBBB | B | CAAC | ACAA |
+| ปิแอร์ (`shep`) | 2 | 9 | 90 | 4 | 6 | 5/83/0/0 | B✗✗✗✗✗✗ | BBBB | B | CAAC | ABAC |
 | พิม (`pim`) | 2 | 12 | 90 | 3 | 0 | 10/78/0/0 | BBBBBBB | BBBB | B | CAAC | — |
 | ยามดอร์ก (`dork`) | 2 | 5 | 96 | 4 | 0 | 3/85/0/0 | BBBBBBB | BBBB | C | CAAC | — |
 | กัส (`gus`) | 1 | 8 | 96 | 5 | 0 | 4/84/0/0 | BBBBBBB | BBBB | B | CACC | ACAA |
@@ -128,7 +132,7 @@
 | ผู้ใหญ่บ้านโอเรน (`oren`) | 2 | 12 | 93 | 4 | 1 | 8/80/0/1 | BBBBBBB | BBBB | C | CACC | ABAA |
 | มารีนา (`mother`) | 1 | 22 | 81 | 6 | 1 | 18/70/0/1 | BBBBBBB | BBBB | C | CAAC | ACAC |
 | ปิ๊บ (`pip`) | 2 | 9 | 95 | 5 | 1 | 6/82/0/1 | BBBBBBB | BBBB | B | CACC | ABAC |
-| บริน (`bryn`) | 2 | 6 | 97 | 3 | 1 | 4/84/0/1 | BBBBBBB | BBBB | C | CAAC | — |
+| บริน (`bryn`) | 2 | 6 | 91 | 3 | 7 | 4/84/0/1 | B✗✗✗✗✗✗ | BBBB | C | CAAC | — |
 | ฮิลดา (`hilda`) | 2 | 7 | 98 | 5 | 1 | 4/84/0/1 | BBBBBBB | BBBB | B | CCCC | ACAA |
 | เทส (`tess`) | 2 | 9 | 95 | 2 | 1 | 6/82/0/1 | BBBBBBB | BBBB | B | AAAC | — |
 | เคียร์ (`kier`) | 1 | 4 | 99 | 1 | 1 | 0/87/0/1 | BBBBBBB | BBBB | B | AAAA | — |
@@ -140,7 +144,7 @@
 
 ช่วงเรื่อง = free · signs · wake · release · chase · mine · climax (คุยเล่น 6 ครั้ง) · ตอนจบ = third · light · shadow · aldren · เวลา = เช้า · กลางวัน · เย็น · กลางคืน · คำขอ = ขอ · รอ · ทำให้แล้ว · หลังเสร็จ
 
-## D2 ช่อง ✗ ทั้งหมด (23) — ต้องอ่านยืนยัน
+## D2 ช่อง ✗ ทั้งหมด (47) — ต้องอ่านยืนยัน
 - ซิกริด (`sigrid`) · party:ko · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “หืม ซิกริดล้มเพราะใครไม่ระวังหลัง”
 - เรน (`ren`) · party:ko · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “โอ้ มาแล้ว! เรนเป็นไงบ้าง! ข้าจะไปเยี่ยม! อย่าลืมเล่าให้ข้าฟังอีกล่ะ!”
 - โอลเวน (`olwen`) · party:ko · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “อ้อ เอรา มาพอดี โอลเวนล้ม … ร่างกายมีขีดจำกัด จิตใจต้องรู้จักมัน”
@@ -153,12 +157,36 @@
 - นายพรานเบิร์ก (`berg`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “พูดมา นายพรานเบิร์กซื้อดาบสั้นร้านเจ้าไป ของดีก็ขายได้เอง เท่านี้แหละ”
 - ป้าเมย์ (`may`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “มาพอดีเลย ได้ยินว่าป้าเมย์ซื้อดาบสั้นจากร้านเจ้าไป ค้าขายดีนะ ดูแลตัวเองด้วยนะ”
 - เคน (`ken`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “เคนได้ดาบสั้นจากร้านเจ้าไปแล้ว! เท่สุด ๆ! อย่าลืมเล่าให้ข้าฟังอีกล่ะ!”
+- เคน (`ken`) · signs (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “ว้าว เจ้าเอง! …”
+- เคน (`ken`) · wake (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “นั่นไง คนที่ข้ารออยู่! …”
+- เคน (`ken`) · release (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “… ไว้คุยกันอีกนะ!”
+- เคน (`ken`) · chase (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “โอ้ มาแล้ว! …”
+- เคน (`ken`) · mine (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “โอ้ มาแล้ว! … ไว้คุยกันอีกนะ!”
+- เคน (`ken`) · climax (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “ฮ่า ๆ หวัดดี! …”
 - เอลลา (`ella`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “ข้ารู้สึกว่าเจ้าจะมา เอลลาได้ดาบสั้นจากร้านเจ้าไป เขาดูมีความสุขมาก”
 - โจ (`joe`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “โจได้ดาบสั้นจากร้านเจ้าไปแล้ว! เท่สุด ๆ! ฮ่า ๆ!”
+- โจ (`joe`) · signs (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “ฮ่า ๆ หวัดดี! …”
+- โจ (`joe`) · wake (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “โอ้ มาแล้ว! … ฮ่า ๆ!”
+- โจ (`joe`) · release (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “เฮ้! เอรา! … ฮ่า ๆ!”
+- โจ (`joe`) · chase (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “… ไปลุยกันต่อ!”
+- โจ (`joe`) · mine (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “มาพอดีเลย! …”
+- โจ (`joe`) · climax (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “เฮ้! เอรา! …”
+- ปิแอร์ (`shep`) · signs (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “อ้อ เจ้าเอง โล่งอก … ถ้าเห็นอะไรแปลก ๆ บอกข้าด้วย”
+- ปิแอร์ (`shep`) · wake (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “มาได้จังหวะ ข้ากำลังกังวลอยู่พอดี …”
+- ปิแอร์ (`shep`) · release (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “อ๊ะ! เอรา … ตกใจหมด …”
+- ปิแอร์ (`shep`) · chase (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “อ้อ เจ้าเอง โล่งอก …”
+- ปิแอร์ (`shep`) · mine (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “… ข้าคงคิดมากไปเอง”
+- ปิแอร์ (`shep`) · climax (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “เอ่อ … สวัสดี …”
 - ผู้ใหญ่บ้านโอเรน (`oren`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “ข้าทราบว่าผู้ใหญ่บ้านโอเรนซื้อดาบสั้นจากร้านของเจ้า การค้าที่สุจริตเป็นเรื่องดี”
 - มารีนา (`mother`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “ว่าไงจ๊ะ ได้ยินว่ามารีนาซื้อดาบสั้นจากร้านเจ้าไป ค้าขายดีนะ”
 - ปิ๊บ (`pip`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “ปิ๊บได้ดาบสั้นจากร้านเจ้าไปแล้ว! เท่สุด ๆ!”
 - บริน (`bryn`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “นั่นไง คนที่ข้ารออยู่! บรินได้ดาบสั้นจากร้านเจ้าไปแล้ว! เท่สุด ๆ!”
+- บริน (`bryn`) · signs (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “… อย่าลืมเล่าให้ข้าฟังอีกล่ะ!”
+- บริน (`bryn`) · wake (สงคราม 2 · การระบาดเฟิร์นเวล 0) · ตอบ "…" · ได้ยิน: “นั่นไง คนที่ข้ารออยู่! … ไว้คุยกันอีกนะ!”
+- บริน (`bryn`) · release (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “ฮ่า ๆ หวัดดี! …”
+- บริน (`bryn`) · chase (สงคราม 3 · การระบาดเฟิร์นเวล 1) · ตอบ "…" · ได้ยิน: “ว้าว เจ้าเอง! …”
+- บริน (`bryn`) · mine (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “โอ้ มาแล้ว! …”
+- บริน (`bryn`) · climax (สงคราม 4 · การระบาดเฟิร์นเวล 2) · ตอบ "…" · ได้ยิน: “… ไปลุยกันต่อ!”
 - ฮิลดา (`hilda`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “มาได้จังหวะ ข้ากำลังกังวลอยู่พอดี ฮิลดาซื้อดาบสั้นไปแล้ว … หวังว่ามันจะไม่พังนะ”
 - เทส (`tess`) · shop:sale · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “เทสได้ดาบสั้นจากร้านเจ้าไป เขาดูมีความสุขมาก”
 - เคียร์ (`kier`) · party:ko · เกิดกับตัวเอง · พูดถึงตัวเองเป็นบุคคลที่สาม · ได้ยิน: “เคียร์เป็นไงบ้าง! ข้าจะไปเยี่ยม!”
@@ -226,6 +254,10 @@
 | ยายฮัลดา (`nirasa.halda` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
 | นายกองเดเมียน (`nolasa.damien` · ระดับ 2) | C2 | C2 | A3 | A3 | A5 | A6 | A7 | A8 | A4 | A4 | A4 | A4 |
 | เด็กหญิงลีส (`nolasa.lis` · ระดับ 2) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
+| ขุนนางอิงวาร์ (`nulasa.ingvar` · ระดับ 2) | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 |
+| ป้าซิกเน (`nulasa.signe` · ระดับ 2) | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 |
+| ช่างตีเหล็กบรานน์ (`nulasa.brann` · ระดับ 2) | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 |
+| ซันนา (`nulasa.sanna` · ระดับ 2) | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 | C2 |
 | ผู้แทนเอดริน (`palasa.edrin` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A4 | A4 | A4 | A4 |
 | ป้าเมริล (`palasa.meril` · ระดับ 2) | C2 | C2 | A3 | A3 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
 | นักบวชเบเนดิกต์ (`vinehollow.benedict` · ระดับ 2) | C2 | C2 | C2 | C2 | A4 | A5 | A6 | A7 | A3 | A3 | A3 | A3 |
@@ -298,9 +330,9 @@
 | sickRefugee (หมอหญิงไอรีน) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | cr_sickRefugee="fb" | none | C | — | cr_sickRefugee→js/story-map-data.js:259 |
 | languageLeaf | แบ่งความรู้ให้ราชสำนัก (+30 💰) | studyShared=true lean_crown=1 cr_languageLeaf=1 | crown | — | ท่านหญิงโอเดตต์ +1 | studyShared→js/endings.js:25 · cr_languageLeaf→js/story-map-data.js:259 |
 | languageLeaf | เก็บไว้ที่สำนักชายป่า | studyKept=true lean_light=1 cr_languageLeaf=2 | light | — | ท่านหญิงโอเดตต์ +1 | studyKept→js/endings.js:25 · cr_languageLeaf→js/story-map-data.js:259 |
-| languageLeaf | บอกแค่ครึ่งเดียว · ทอยผ่าน | ruinStudy=1 studyHalf=true cr_languageLeaf=3 | none | — | ท่านหญิงโอเดตต์ +1 | ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:795 · cr_languageLeaf→js/story-map-d |
+| languageLeaf | บอกแค่ครึ่งเดียว · ทอยผ่าน | ruinStudy=1 studyHalf=true cr_languageLeaf=3 | none | — | ท่านหญิงโอเดตต์ +1 | ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:799 · cr_languageLeaf→js/story-map-d |
 | languageLeaf | บอกแค่ครึ่งเดียว · ทอยพลาด | studyHalf=true cr_languageLeaf=3 | none | — | ท่านหญิงโอเดตต์ +1 | cr_languageLeaf→js/story-map-data.js:259 |
-| languageLeaf | ถอดวงจรต่อเองตรงนั้น | studyHalf=true ruinStudy=1 cr_languageLeaf=4 | none | — | — | ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:795 · cr_languageLeaf→js/story-map-d |
+| languageLeaf | ถอดวงจรต่อเองตรงนั้น | studyHalf=true ruinStudy=1 cr_languageLeaf=4 | none | — | — | ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:799 · cr_languageLeaf→js/story-map-d |
 | languageLeaf | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | cr_languageLeaf="fb" | none | — | — | cr_languageLeaf→js/story-map-data.js:259 |
 | gouge (วิก) | ร่วมขึ้นราคา (+30 💰) | greed=1 cr_gouge=1 | none | A | วิก +1 | greed→js/endings.js:28 |
 | gouge (วิก) | ขายราคาเดิม | lean_village=1 cr_gouge=2 | village | A | วิก +1 | — |
@@ -355,11 +387,11 @@
 | gravenWar (เกรเวน) | ร่วมหุ้นกับเกรเวน (+50 💰) | gravenWay="partner" greed=1 cr_gravenWar=2 | none | B | — | gravenWay→js/endings.js:146 · greed→js/endings.js:28 |
 | gravenWar (เกรเวน) | แจ้งผู้ตรวจการเสบียงให้ตรวจโกดัง | gravenWay="expose" lean_crown=1 cr_gravenWar=3 | crown | B | จ่าฮาโรลด์ +1 | gravenWay→js/endings.js:146 |
 | gravenWar (เกรเวน) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | gravenWay="partner" greed=1 cr_gravenWar="fb" | none | B | — | gravenWay→js/endings.js:146 · greed→js/endings.js:28 |
-| farmLabor (ผู้ใหญ่บ้านโอเรน) | ลงไร่ช่วยเก็บเกี่ยวสามวัน | farmWay="help" bond_fernvale=1 lean_village=1 cr_farmLabor=1 | village | B | — | — |
-| farmLabor (ผู้ใหญ่บ้านโอเรน) | จ้างคนงานจากบรู๊คเมียร์ (−30 💰) | farmWay="hire" cr_farmLabor=2 | none | B | — | — |
-| farmLabor (ผู้ใหญ่บ้านโอเรน) | ขอให้โอเรนต่อรองลดโควตาเกณฑ์กับทหาร · ทอยผ่าน | farmWay="bargain" lean_village=1 cr_farmLabor=3 | village | B | — | — |
+| farmLabor (ผู้ใหญ่บ้านโอเรน) | ลงไร่ช่วยเก็บเกี่ยวสามวัน | farmWay="help" bond_fernvale=1 lean_village=1 cr_farmLabor=1 | village | B | — | farmWay→js/village-life.js:229 |
+| farmLabor (ผู้ใหญ่บ้านโอเรน) | จ้างคนงานจากบรู๊คเมียร์ (−30 💰) | farmWay="hire" cr_farmLabor=2 | none | B | — | farmWay→js/village-life.js:229 |
+| farmLabor (ผู้ใหญ่บ้านโอเรน) | ขอให้โอเรนต่อรองลดโควตาเกณฑ์กับทหาร · ทอยผ่าน | farmWay="bargain" lean_village=1 cr_farmLabor=3 | village | B | — | farmWay→js/village-life.js:229 |
 | farmLabor (ผู้ใหญ่บ้านโอเรน) | ขอให้โอเรนต่อรองลดโควตาเกณฑ์กับทหาร · ทอยพลาด | cr_farmLabor=3 | none | B | — | — |
-| farmLabor (ผู้ใหญ่บ้านโอเรน) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | farmWay="short" cr_farmLabor="fb" | none | B | — | — |
+| farmLabor (ผู้ใหญ่บ้านโอเรน) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | farmWay="short" cr_farmLabor="fb" | none | B | — | farmWay→js/village-life.js:229 |
 | refugeeShelter (ผู้ใหญ่บ้านโอเรน) | สร้างเพิงพักที่ลานนวดข้าว | shelter="built" campHelped=1 lean_village=1 cr_refugeeShelter=1 | village | B | อิงริด +1 | campHelped→js/endings.js:28,js/main-quests.js:48 |
 | refugeeShelter (ผู้ใหญ่บ้านโอเรน) | ส่งต่อไปเรือนพยาบาลที่วิลโลว์ชอร์ (−15 💰) | shelter="clinic" clinicVisits=1 cr_refugeeShelter=2 | none | B | ป้ากรีตา +1 | clinicVisits→js/endings.js:28 |
 | refugeeShelter (ผู้ใหญ่บ้านโอเรน) | ให้พักตามบ้านชาวบ้านคืนนี้ | shelter="homes" cr_refugeeShelter=3 | none | B | — | — |
@@ -379,14 +411,14 @@
 | pilgrimTwo (ฮิวโก้) | ขอให้เล่าทั้งสองแบบแล้วถามว่าเขาเชื่อแบบไหน · ทอยผ | faithView="both" faithHeard=2 faithHint=true cr_pilgrimTwo=3 | none | B | — | faithHeard→js/endings.js:22 |
 | pilgrimTwo (ฮิวโก้) | ขอให้เล่าทั้งสองแบบแล้วถามว่าเขาเชื่อแบบไหน · ทอยพ | faithView="both" faithHeard=1 cr_pilgrimTwo=3 | none | B | — | faithHeard→js/endings.js:22 |
 | pilgrimTwo (ฮิวโก้) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | faithView="none" cr_pilgrimTwo="fb" | none | B | — | — |
-| northPriest (พี่น้องเฮลกา) | ขอให้เขาท่องบทสวดทั้งหมดให้ฟัง · ทอยผ่าน | priestChant="heard" faithHeard=1 ruinStudy=1 mineInfo=1 lean_north=1 cr_northPri | north | C | — | faithHeard→js/endings.js:22 · ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:795 ·  |
-| northPriest (พี่น้องเฮลกา) | ขอให้เขาท่องบทสวดทั้งหมดให้ฟัง · ทอยพลาด | priestChant="heard" faithHeard=1 cr_northPriest=1 | none | C | — | faithHeard→js/endings.js:22 |
-| northPriest (พี่น้องเฮลกา) | ขอให้ผู้คุมผ่อนโซ่และให้น้ำ | priestChant="kind" lean_north=1 cr_northPriest=2 | north | C | — | — |
+| northPriest (พี่น้องเฮลกา) | ขอให้เขาท่องบทสวดทั้งหมดให้ฟัง · ทอยผ่าน | priestChant="heard" faithHeard=1 ruinStudy=1 mineInfo=1 lean_north=1 cr_northPri | north | C | ผู้กองโรว์แลนด์ +1 | faithHeard→js/endings.js:22 · ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:799 ·  |
+| northPriest (พี่น้องเฮลกา) | ขอให้เขาท่องบทสวดทั้งหมดให้ฟัง · ทอยพลาด | priestChant="heard" faithHeard=1 cr_northPriest=1 | none | C | ผู้กองโรว์แลนด์ +1 | faithHeard→js/endings.js:22 |
+| northPriest (พี่น้องเฮลกา) | ขอให้ผู้คุมผ่อนโซ่และให้น้ำ | priestChant="kind" lean_north=1 cr_northPriest=2 | north | C | ผู้กองโรว์แลนด์ +1 | — |
 | northPriest (พี่น้องเฮลกา) | ปล่อยเป็นเรื่องของทหาร | priestChant="left" cr_northPriest=3 | none | C | — | — |
-| northPriest (พี่น้องเฮลกา) | รับฟังคำสารภาพแบบนักบวช | priestChant="heard" faithHeard=1 cr_northPriest=4 | none | C | — | faithHeard→js/endings.js:22 |
+| northPriest (พี่น้องเฮลกา) | รับฟังคำสารภาพแบบนักบวช | priestChant="heard" faithHeard=1 cr_northPriest=4 | none | C | ผู้กองโรว์แลนด์ +1 | faithHeard→js/endings.js:22 |
 | northPriest (พี่น้องเฮลกา) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | priestChant="left" cr_northPriest="fb" | none | C | — | — |
-| godAnswers (ฮิวโก้) | นั่งฟังตลอดคืนใต้จันทร์ม่วง | godAnswer="listen" faithSignal=1 lean_light=1 cr_godAnswers=1 | light | B | นักบวชเบเนดิกต์ +1 | faithSignal→js/world-map.js:795 |
-| godAnswers (ฮิวโก้) | ถามผู้ดูแลศาลถึงสิ่งที่ผิดปกติรอบหมู่บ้าน | godAnswer="ask" faithSignal=1 mineInfo=1 cr_godAnswers=2 | none | B | นักบวชเบเนดิกต์ +1 | faithSignal→js/world-map.js:795 · mineInfo→js/main-story.js:89 |
+| godAnswers (ฮิวโก้) | นั่งฟังตลอดคืนใต้จันทร์ม่วง | godAnswer="listen" faithSignal=1 lean_light=1 cr_godAnswers=1 | light | B | นักบวชเบเนดิกต์ +1 | faithSignal→js/world-map.js:799 |
+| godAnswers (ฮิวโก้) | ถามผู้ดูแลศาลถึงสิ่งที่ผิดปกติรอบหมู่บ้าน | godAnswer="ask" faithSignal=1 mineInfo=1 cr_godAnswers=2 | none | B | นักบวชเบเนดิกต์ +1 | faithSignal→js/world-map.js:799 · mineInfo→js/main-story.js:89 |
 | godAnswers (ฮิวโก้) | วางของบูชาเล็ก ๆ (−10 💰) | godAnswer="offer" lean_village=1 cr_godAnswers=3 | village | B | นักบวชเบเนดิกต์ +1 | — |
 | godAnswers (ฮิวโก้) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | godAnswer="none" cr_godAnswers="fb" | none | B | — | — |
 | manMadeGod (พี่น้องเฮลกา) | ปล่อยให้ความศรัทธาเติบโต | manGod="grow" cr_manMadeGod=1 | none | C | เรนัลด์ +1 | manGod→js/endings.js:143 |
@@ -408,18 +440,18 @@
 | dragonOmen | ช่วยซ่อมท่าเรือเตรียมรับ | dragonOmen="port" cr_dragonOmen=2 | none | — | — | dragonOmen→js/endings.js:145 |
 | dragonOmen | ไปเล่าให้ผู้เฝ้าแสงฟังถึงสิ่งที่เห็น | dragonOmen="light" lean_light=1 cr_dragonOmen=3 | light | — | — | dragonOmen→js/endings.js:145 |
 | dragonOmen | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | dragonOmen="none" cr_dragonOmen="fb" | none | — | — | dragonOmen→js/endings.js:145 |
-| dragonName | ขอสำเนาจารึกบรรทัดนั้นไว้กับตัว | dragonNamed="kept" ruinStudy=1 lean_light=1 cr_dragonName=1 | light | — | — | ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:795 |
+| dragonName | ขอสำเนาจารึกบรรทัดนั้นไว้กับตัว | dragonNamed="kept" ruinStudy=1 lean_light=1 cr_dragonName=1 | light | — | — | ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:799 |
 | dragonName | ให้ราชสำนักเก็บเป็นความรู้หลวง (+30 💰) | dragonNamed="crown" lean_crown=1 cr_dragonName=2 | crown | — | — | — |
-| dragonName | ถามว่ามันเกี่ยวกับตะกอนในเหมืองหรือเปล่า | dragonNamed="asked" mineInfo=1 dragonSediment=true cr_dragonName=3 | none | — | — | mineInfo→js/main-story.js:89 · dragonSediment→js/world-map.js:796 |
+| dragonName | ถามว่ามันเกี่ยวกับตะกอนในเหมืองหรือเปล่า | dragonNamed="asked" mineInfo=1 dragonSediment=true cr_dragonName=3 | none | — | — | mineInfo→js/main-story.js:89 · dragonSediment→js/world-map.js:800 |
 | dragonName | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | dragonNamed="crown" cr_dragonName="fb" | none | — | — | — |
-| dragonWell (เมียร์ริส) | ขอให้เล่าวิธีรับมือของคนสมัยก่อน | dragonPlan="old" ruinStudy=1 lean_light=1 cr_dragonWell=1 | light | C | — | dragonPlan→js/world-map.js:795 · ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:795 |
-| dragonWell (เมียร์ริส) | ขอให้เธอไปปากปล่องกับคุณ | dragonPlan="ally" dragonAlly=true lean_light=1 cr_dragonWell=2 | light | C | — | dragonPlan→js/world-map.js:795 · dragonAlly→js/endings.js:144,js/world-map.js:787 |
-| dragonWell (เมียร์ริส) | บอกว่าจะไปดูเองก่อน | dragonPlan="alone" cr_dragonWell=3 | none | C | — | dragonPlan→js/world-map.js:795 |
-| dragonWell (เมียร์ริส) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | dragonPlan="alone" cr_dragonWell="fb" | none | C | — | dragonPlan→js/world-map.js:795 |
-| nirasaLedger | ยืนยันว่าเป็นยาพลเรือน ลงเล่มขาว | tideLedger="civil" lean_village=1 cr_nirasaLedger=1 | village | — | — | — |
-| nirasaLedger | ยอมให้ลงเล่มกองทัพ ให้เรือผ่านเร็วขึ้น | tideLedger="army" lean_crown=1 cr_nirasaLedger=2 | crown | — | — | — |
-| nirasaLedger | เสนอให้แบ่งยาครึ่งหนึ่งลงสองเล่ม | tideLedger="split" cr_nirasaLedger=3 | none | — | — | — |
-| nirasaLedger | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | tideLedger="stuck" cr_nirasaLedger="fb" | none | — | — | — |
+| dragonWell (เมียร์ริส) | ขอให้เล่าวิธีรับมือของคนสมัยก่อน | dragonPlan="old" ruinStudy=1 lean_light=1 cr_dragonWell=1 | light | C | — | dragonPlan→js/world-map.js:799 · ruinStudy→js/endings.js:25,js/main-quests.js:56,js/main-story.js:89,js/world-map.js:799 |
+| dragonWell (เมียร์ริส) | ขอให้เธอไปปากปล่องกับคุณ | dragonPlan="ally" dragonAlly=true lean_light=1 cr_dragonWell=2 | light | C | — | dragonPlan→js/world-map.js:799 · dragonAlly→js/endings.js:144,js/world-map.js:791 |
+| dragonWell (เมียร์ริส) | บอกว่าจะไปดูเองก่อน | dragonPlan="alone" cr_dragonWell=3 | none | C | — | dragonPlan→js/world-map.js:799 |
+| dragonWell (เมียร์ริส) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | dragonPlan="alone" cr_dragonWell="fb" | none | C | — | dragonPlan→js/world-map.js:799 |
+| nirasaLedger | ยืนยันว่าเป็นยาพลเรือน ลงเล่มขาว | tideLedger="civil" lean_village=1 cr_nirasaLedger=1 | village | — | นายเรือเซลด้า +1 | — |
+| nirasaLedger | ยอมให้ลงเล่มกองทัพ ให้เรือผ่านเร็วขึ้น | tideLedger="army" lean_crown=1 cr_nirasaLedger=2 | crown | — | นายเรือเซลด้า +1 | — |
+| nirasaLedger | เสนอให้แบ่งยาครึ่งหนึ่งลงสองเล่ม | tideLedger="split" cr_nirasaLedger=3 | none | — | นายเรือเซลด้า +1 | — |
+| nirasaLedger | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | tideLedger="stuck" cr_nirasaLedger="fb" | none | — | นายเรือเซลด้า +1 | — |
 | nolasaVote | แนะให้หยุดคาราวานตะวันออกก่อนหนึ่งสัปดาห์ | nolasaVote="stop" cr_nolasaVote=1 | none | — | — | — |
 | nolasaVote | รับงานคุ้มกันขบวนที่สาม (+20 💰) | nolasaVote="escort" lean_village=1 cr_nolasaVote=2 | village | — | — | — |
 | nolasaVote | บอกให้ส่งข่าวถึงหมอที่วิลโลว์ชอร์ | nolasaVote="tell" mineInfo=1 cr_nolasaVote=3 | none | — | — | mineInfo→js/main-story.js:89 |
@@ -428,38 +460,38 @@
 | palasaTable | เสนอให้ส่งทัพส่วนหนึ่งเพื่อรักษาสันติภาพกับทาลชอร์ | palasaTable="army" lean_crown=1 cr_palasaTable=2 | crown | — | — | — |
 | palasaTable | เสนอให้เก็บข้าวไว้ยุ้งสมาพันธ์เป็นสำรองก่อน | palasaTable="reserve" cr_palasaTable=3 | none | — | — | — |
 | palasaTable | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | palasaTable="none" cr_palasaTable="fb" | none | — | — | — |
-| nulasaThaw | รับม้วนรายชื่อไปถามที่ด่านเมียร์นูล | nulasaList="take" cr_nulasaThaw=1 | none | — | — | — |
-| nulasaThaw | ขอให้เขาเขียนอีกม้วนเก็บไว้ที่นี่ด้วย | nulasaList="copy" warInfo=1 cr_nulasaThaw=2 | none | — | — | — |
-| nulasaThaw | บอกว่าไม่ใช่เรื่องของคนนอก | nulasaList="refuse" cr_nulasaThaw=3 | none | — | — | — |
+| nulasaThaw | รับม้วนรายชื่อไปถามที่ด่านเมียร์นูล | nulasaList="take" cr_nulasaThaw=1 | none | — | ป้าซิกเน +1 | — |
+| nulasaThaw | ขอให้เขาเขียนอีกม้วนเก็บไว้ที่นี่ด้วย | nulasaList="copy" warInfo=1 cr_nulasaThaw=2 | none | — | ป้าซิกเน +1 | — |
+| nulasaThaw | บอกว่าไม่ใช่เรื่องของคนนอก | nulasaList="refuse" cr_nulasaThaw=3 | none | — | ป้าซิกเน +1 | — |
 | nulasaThaw | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | nulasaList="gone" cr_nulasaThaw="fb" | none | — | — | — |
 | firstRumor | ซื้อของที่เหลือของเขาไว้ (−10 💰) | rumorWay="buy" cr_firstRumor=1 | none | — | — | — |
 | firstRumor | ถามว่าเห็นอะไรที่ด่านบ้าง | rumorWay="ask" warInfo=1 cr_firstRumor=2 | none | — | — | — |
 | firstRumor | ปล่อยให้เป็นข่าวลือ | rumorWay="ignore" cr_firstRumor=3 | none | — | — | — |
 | firstRumor | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | rumorWay="none" cr_firstRumor="fb" | none | — | — | — |
-| brookHarvest | ลงทุ่งช่วยเกี่ยวสองวัน | brookWay="help" lean_village=1 cr_brookHarvest=1 | village | — | ผู้ใหญ่บ้านแอนนา +1 | — |
-| brookHarvest | ชวนคนเฟิร์นเวลมาช่วยแลกเมล็ดพันธุ์ | brookWay="trade" bond_fernvale=1 cr_brookHarvest=2 | none | — | ผู้ใหญ่บ้านแอนนา +1 | — |
-| brookHarvest | แนะให้ขายข้าวที่ยังไม่เกี่ยวให้ฝ่ายเสบียงไปเกี่ยวเ | brookWay="army" cr_brookHarvest=3 | none | — | ผู้ใหญ่บ้านแอนนา +1 | — |
-| brookHarvest | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | brookWay="lost" cr_brookHarvest="fb" | none | — | — | — |
-| brookBees | เผารวงที่ดำทิ้ง (−เงินค่าน้ำผึ้ง) | beeWay="burn" cr_brookBees=1 | none | — | ลุงโอดริก +1 | — |
-| brookBees | ย้ายรังไปทุ่งฝั่งตะวันตก | beeWay="move" lean_village=1 cr_brookBees=2 | village | — | ลุงโอดริก +1 | — |
-| brookBees | เก็บรวงดำไปให้หมอไอรีนดู | beeWay="study" mineInfo=1 infectedHelped=1 cr_brookBees=3 | none | — | ลุงโอดริก +1 | mineInfo→js/main-story.js:89 · infectedHelped→js/endings.js:28 |
-| brookBees | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | beeWay="lost" cr_brookBees="fb" | none | — | — | — |
-| nirtalToll (เกรเวน) | ร่วมจ่ายค่าผ่านให้เรือยาลำแรกออก (−20 💰) | nirtalWay="pay" clinicVisits=1 cr_nirtalToll=1 | none | B | นายวาเลน +1 | clinicVisits→js/endings.js:28 |
-| nirtalToll (เกรเวน) | ขนทางบกกับคาราวานโนลูทแทน (ช้ากว่า) | nirtalWay="land" cr_nirtalToll=2 | none | B | — | — |
-| nirtalToll (เกรเวน) | ส่งเรื่องถึงราชสำนักทาลชอร์ให้เจรจา | nirtalWay="court" lean_crown=1 cr_nirtalToll=3 | crown | B | นายวาเลน +1 | — |
-| nirtalToll (เกรเวน) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | nirtalWay="wait" cr_nirtalToll="fb" | none | B | — | — |
-| noluthCaravan | เดินทางไปกับคาราวานช่วงหนึ่ง | caravanWay="ride" cr_noluthCaravan=1 | none | — | — | — |
-| noluthCaravan | บอกเส้นทางนี้กับทหารด่าน | caravanWay="report" lean_crown=1 cr_noluthCaravan=2 | crown | — | เจ้าท่ามาร์ลา +1 | — |
-| noluthCaravan | ซื้อเกลือราคาไม่ผ่านด่าน (−15 💰) | caravanWay="buy" cr_noluthCaravan=3 | none | — | เจ้าท่ามาร์ลา +1 | — |
+| brookHarvest | ลงทุ่งช่วยเกี่ยวสองวัน | brookWay="help" lean_village=1 cr_brookHarvest=1 | village | — | ผู้ใหญ่บ้านแอนนา +2 | — |
+| brookHarvest | ชวนคนเฟิร์นเวลมาช่วยแลกเมล็ดพันธุ์ | brookWay="trade" bond_fernvale=1 cr_brookHarvest=2 | none | — | ผู้ใหญ่บ้านแอนนา +2 | — |
+| brookHarvest | แนะให้ขายข้าวที่ยังไม่เกี่ยวให้ฝ่ายเสบียงไปเกี่ยวเ | brookWay="army" cr_brookHarvest=3 | none | — | ผู้ใหญ่บ้านแอนนา +2 | — |
+| brookHarvest | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | brookWay="lost" cr_brookHarvest="fb" | none | — | ผู้ใหญ่บ้านแอนนา +1 | — |
+| brookBees | เผารวงที่ดำทิ้ง (−เงินค่าน้ำผึ้ง) | beeWay="burn" cr_brookBees=1 | none | — | ลุงโอดริก +2 | — |
+| brookBees | ย้ายรังไปทุ่งฝั่งตะวันตก | beeWay="move" lean_village=1 cr_brookBees=2 | village | — | ลุงโอดริก +2 | — |
+| brookBees | เก็บรวงดำไปให้หมอไอรีนดู | beeWay="study" mineInfo=1 infectedHelped=1 cr_brookBees=3 | none | — | ลุงโอดริก +2 | mineInfo→js/main-story.js:89 · infectedHelped→js/endings.js:28 |
+| brookBees | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | beeWay="lost" cr_brookBees="fb" | none | — | ลุงโอดริก +1 | — |
+| nirtalToll (เกรเวน) | ร่วมจ่ายค่าผ่านให้เรือยาลำแรกออก (−20 💰) | nirtalWay="pay" clinicVisits=1 cr_nirtalToll=1 | none | B | นายวาเลน +1, เจ้าท่ามาร์ลา +1 | clinicVisits→js/endings.js:28 |
+| nirtalToll (เกรเวน) | ขนทางบกกับคาราวานโนลูทแทน (ช้ากว่า) | nirtalWay="land" cr_nirtalToll=2 | none | B | เจ้าท่ามาร์ลา +1 | — |
+| nirtalToll (เกรเวน) | ส่งเรื่องถึงราชสำนักทาลชอร์ให้เจรจา | nirtalWay="court" lean_crown=1 cr_nirtalToll=3 | crown | B | นายวาเลน +1, เจ้าท่ามาร์ลา +1 | — |
+| nirtalToll (เกรเวน) | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | nirtalWay="wait" cr_nirtalToll="fb" | none | B | เจ้าท่ามาร์ลา +1 | — |
+| noluthCaravan | เดินทางไปกับคาราวานช่วงหนึ่ง | caravanWay="ride" cr_noluthCaravan=1 | none | — | นายวาเลน +1 | — |
+| noluthCaravan | บอกเส้นทางนี้กับทหารด่าน | caravanWay="report" lean_crown=1 cr_noluthCaravan=2 | crown | — | นายวาเลน +1, เจ้าท่ามาร์ลา +1 | — |
+| noluthCaravan | ซื้อเกลือราคาไม่ผ่านด่าน (−15 💰) | caravanWay="buy" cr_noluthCaravan=3 | none | — | นายวาเลน +1, เจ้าท่ามาร์ลา +1 | — |
 | noluthCaravan | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | caravanWay="gone" cr_noluthCaravan="fb" | none | — | — | — |
-| urathalGrain | คุมรถข้าวพลเรือนไปเรือนพยาบาลวิลโลว์ชอร์ | grainWay="civil" clinicVisits=1 lean_village=1 cr_urathalGrain=1 | village | — | ผู้แทนเอดริน +1, ป้าเมริล +1 | clinicVisits→js/endings.js:28 |
-| urathalGrain | คุมรถข้าวกองทัพไปคลังเสบียงหลวง | grainWay="army" lean_crown=1 cr_urathalGrain=2 | crown | — | ผู้แทนเอดริน +1 | — |
-| urathalGrain | เสนอให้แบ่งครึ่งแล้วคุมทั้งสองคัน | grainWay="split" cr_urathalGrain=3 | none | — | ผู้แทนเอดริน +1 | — |
-| urathalGrain | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | grainWay="stuck" cr_urathalGrain="fb" | none | — | — | — |
-| mirnulPapers | รับรองให้ว่ารู้จักพวกเขา | papersWay="vouch" campHelped=1 lean_village=1 cr_mirnulPapers=1 | village | — | ผู้กองโรว์แลนด์ +1, โทบี +1, อิงริด +1 | campHelped→js/endings.js:28,js/main-quests.js:48 |
-| mirnulPapers | จ่ายค่าออกใบชั่วคราวให้ (−12 💰) | papersWay="pay" cr_mirnulPapers=2 | none | — | ผู้กองโรว์แลนด์ +1 | — |
-| mirnulPapers | ปล่อยให้ด่านทำตามระเบียบ | papersWay="rules" cr_mirnulPapers=3 | none | — | ผู้กองโรว์แลนด์ +1 | — |
-| mirnulPapers | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | papersWay="camp" cr_mirnulPapers="fb" | none | — | — | — |
+| urathalGrain | คุมรถข้าวพลเรือนไปเรือนพยาบาลวิลโลว์ชอร์ | grainWay="civil" clinicVisits=1 lean_village=1 cr_urathalGrain=1 | village | — | ผู้แทนเอดริน +1, ป้าเมริล +1, ซาบีน +1 | clinicVisits→js/endings.js:28 |
+| urathalGrain | คุมรถข้าวกองทัพไปคลังเสบียงหลวง | grainWay="army" lean_crown=1 cr_urathalGrain=2 | crown | — | ผู้แทนเอดริน +1, ซาบีน +1 | — |
+| urathalGrain | เสนอให้แบ่งครึ่งแล้วคุมทั้งสองคัน | grainWay="split" cr_urathalGrain=3 | none | — | ผู้แทนเอดริน +1, ซาบีน +1 | — |
+| urathalGrain | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | grainWay="stuck" cr_urathalGrain="fb" | none | — | ซาบีน +1 | — |
+| mirnulPapers | รับรองให้ว่ารู้จักพวกเขา | papersWay="vouch" campHelped=1 lean_village=1 cr_mirnulPapers=1 | village | — | ผู้กองโรว์แลนด์ +2, โทบี +1, อิงริด +1 | campHelped→js/endings.js:28,js/main-quests.js:48 |
+| mirnulPapers | จ่ายค่าออกใบชั่วคราวให้ (−12 💰) | papersWay="pay" cr_mirnulPapers=2 | none | — | ผู้กองโรว์แลนด์ +2 | — |
+| mirnulPapers | ปล่อยให้ด่านทำตามระเบียบ | papersWay="rules" cr_mirnulPapers=3 | none | — | ผู้กองโรว์แลนด์ +2 | — |
+| mirnulPapers | ไม่ได้ตัดสินใจ (หน้าต่างปิด) | papersWay="camp" cr_mirnulPapers="fb" | none | — | ผู้กองโรว์แลนด์ +1 | — |
 | texiaLetter (โอลเวน) | ไปกับโอลเวนช่วยพูดกับผู้เกณฑ์ | texiaWay="mediate" bond_olwen=1 cr_texiaLetter=1 | none | B | — | — |
 | texiaLetter (โอลเวน) | แนะให้ชุมชนส่งเสบียงแทนคน | texiaWay="supply" cr_texiaLetter=2 | none | B | — | — |
 | texiaLetter (โอลเวน) | บอกโอลเวนว่าเป็นเรื่องที่เราไม่ควรยุ่ง | texiaWay="stay" cr_texiaLetter=3 | none | B | — | — |
@@ -505,10 +537,10 @@
 ## E2 ตอนจบ 4 แบบ
 | ตอนจบ | คนเมือง/ตัวละครที่มีบทของตัวเองสำหรับตอนจบนี้ | ชาวเฟิร์นเวล (แม่แบบร่วม STORY_REACT.ending + WAR_TALK.after) |
 |---|---|---|
-| third | 24/31: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, หมอหญิงไอรีน, โบดิล, เทลมา, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, วิก, นา | 3 + 3 บท เหมือนกันทุกคน |
-| light | 22/31: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, โบดิล, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, วิก, นายเรือเซลด้า, ยายฮัลดา | 3 + 3 บท เหมือนกันทุกคน |
-| shadow | 22/31: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, โบดิล, ลอร์ริก, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, นายเรือเซลด้า, ยายฮ | 3 + 3 บท เหมือนกันทุกคน |
-| aldren | 24/31: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, โบดิล, เทลมา, เซอร์ดาร์เรน, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, วิก, นา | 3 + 3 บท เหมือนกันทุกคน |
+| third | 24/35: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, หมอหญิงไอรีน, โบดิล, เทลมา, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, วิก, นา | 3 + 3 บท เหมือนกันทุกคน |
+| light | 22/35: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, โบดิล, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, วิก, นายเรือเซลด้า, ยายฮัลดา | 3 + 3 บท เหมือนกันทุกคน |
+| shadow | 22/35: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, โบดิล, ลอร์ริก, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, นายเรือเซลด้า, ยายฮ | 3 + 3 บท เหมือนกันทุกคน |
+| aldren | 24/35: ท่านหญิงโอเดตต์, จ่าฮาโรลด์, นายพลคอร์วิน แธเรล, ป้ากรีตา, ลุงเฟอร์กัส, โบดิล, เทลมา, เซอร์ดาร์เรน, ผู้ใหญ่บ้านแอนนา, ลุงโอดริก, ผู้กองโรว์แลนด์, พี่น้องเฮลกา, อิงริด, นายวาเลน, เจ้าท่ามาร์ลา, วิก, นา | 3 + 3 บท เหมือนกันทุกคน |
 
 ## E3 มิปหนี (`mipRan`)
 คนเมืองที่ได้บทใหม่เมื่อธง `mipRan` ตั้ง: ไม่มี · ชาวเฟิร์นเวล: `STORY_REACT.mipRan` 3 บท (เหมือนกันทุกคน)
@@ -521,7 +553,7 @@
 
 # F · เส้นเรื่อง
 ## F1 ตัวกรองความรู้
-- `node tools/test-knowledge-gate.cjs` → ✅ knowledge-gate: 29647 passed, 0 failed
+- `node tools/test-knowledge-gate.cjs` → ✅ knowledge-gate: 29489 passed, 0 failed
 - `node tools/test-early-dialogue-scope.cjs` → ✅ ✓ early dialogue scope: 1676 lines checked, none outside the prologue scope
 
 ## F2 บทของตัวเองที่ไม่มีช่วงเรื่องไหนพูดได้ (0) — ถูกตัวกรองบล็อกทุกช่วง

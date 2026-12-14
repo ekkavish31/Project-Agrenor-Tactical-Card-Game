@@ -22,7 +22,8 @@ const GROUPS = [
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null, POOL = +process.env.POOL || 3;
 (async () => {
   const b = await chromium.launch(), seen = new Map(), out = []; let old = { groups: [] }; try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')) } catch (e) { }
-  const keep = ONLY ? old.groups.filter(g => !ONLY.includes(g.name)) : []; for (const g of keep) for (const [f] of g.files) seen.set(f, 1); out.push(...keep);
+  /* v98.1455 · groups this tool does not build (dialogue backdrops · generated-art-* added by other tools / by hand) are kept as they are — a full rebuild used to drop them */
+  const OWN = new Set(GROUPS.map(g => g[0])), keep = (old.groups || []).filter(g => ONLY ? !ONLY.includes(g.name) : !OWN.has(g.name)); for (const g of keep) for (const [f] of g.files) seen.set(f, 1); out.push(...keep);
   for (const [name, urls] of GROUPS) {
     if (ONLY && !ONLY.includes(name)) continue;
     const files = [], run = async u => {
@@ -35,6 +36,6 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null, POOL = +proc
     const q = urls.slice(); await Promise.all(Array.from({ length: Math.min(POOL, q.length) }, async () => { while (q.length) await run(q.shift()) }));
     out.push({ name, files }); console.log(name, urls.length + ' pages', files.length, 'new files', (files.reduce((a, f) => a + f[1], 0) / 1e6).toFixed(1) + ' MB');
   }
-  await b.close(); const order = GROUPS.map(g => g[0]); out.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name));
+  await b.close(); const order = [...GROUPS.map(g => g[0]), ...(old.groups || []).map(g => g.name).filter(n => !OWN.has(n))]; out.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name));
   fs.writeFileSync(OUT, JSON.stringify({ v: 1, built: new Date().toISOString().slice(0, 10), groups: out }) + '\n'); console.log('written data/precache-list.json · places', placeIds.length, '· monster kinds', kinds.length);
 })();

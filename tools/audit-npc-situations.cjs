@@ -201,7 +201,7 @@ for (const id of pplIds) {
     for (const md0 of modesOf(id, type)) cells.push(eventCell(id, type, v, md0, seedN++));
   }
   /* story stage (no event: what small talk carries) */
-  for (const s of STAGES.filter(x => x !== 'intro' && x !== 'end')) { G = gAt(s); T = 300; const Mind = baseMind(id, seedN++); const res = talkN(Mind, id, 6); cells.push({ id, axis: 'stage', key: s + ' (สงคราม ' + M.war(G) + ' · การระบาดเฟิร์นเวล ' + fernInf(G) + ')', ...grade({ stage: s }, res, id) }) }
+  for (const s of STAGES.filter(x => x !== 'intro' && x !== 'end')) { G = gAt(s); T = 300; if (globalThis.VillageLife?.drafted?.(id, G)) continue;   /* v98.1464 · drafted by the call-up (js/village-life.js) = not in Fernvale at this stage: nobody to talk to */ const Mind = baseMind(id, seedN++); const res = talkN(Mind, id, 6); cells.push({ id, axis: 'stage', key: s + ' (สงคราม ' + M.war(G) + ' · การระบาดเฟิร์นเวล ' + fernInf(G) + ')', ...grade({ stage: s }, res, id) }) }
   for (const en of ENDINGS) { G = gEnd(en); T = 300; const Mind = baseMind(id, seedN++); const res = talkN(Mind, id, 6); cells.push({ id, axis: 'ending', key: 'ตอนจบ ' + en + ' (คุยเล่น)', ...grade({ ending: en, stage: 'end' }, res, id) }) }
   /* affinity · time of day · hurt · job back · wants */
   G = gAt('free');

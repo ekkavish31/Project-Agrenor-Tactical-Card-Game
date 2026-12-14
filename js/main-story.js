@@ -67,7 +67,7 @@
   function reveal(g, key) {
     if (key === 'north') return war(g) >= 2;
     if (key === 'light' || key === 'shadow') return atLeast(g, 'wake') || !!flag(g, 'rangersSeen');
-    if (key === 'supply') return !!flag(g, 'supplyExposed');
+    if (key === 'supply') return !!flag(g, 'supplyExposed') || atLeast(g, 'end');   /* v98.1466 (ผู้สร้างให้ AI กำหนด 14 ธ.ค. 2026): เปิดโปงเมื่อผู้เล่นยื่นเลขหน้าบัญชี (ทางแยก supplyLedger) · ไม่อย่างนั้นข่าวหลุดเองหลังสงครามจบ */
     return true;
   }
   function log(g, id) { try { root.Titles?.log?.(g, id) } catch (e) { } }

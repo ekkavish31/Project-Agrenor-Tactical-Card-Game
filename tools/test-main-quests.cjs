@@ -53,8 +53,11 @@ function ctx(g, town, o = {}) {
   { const o = game(); M.check(o); M.advanceTo(o, 'wake', { silent: true }); for (const [k, v] of Object.entries({ faithVisits: 3, campHelped: 2, serrienHeard: 2, ruinStudy: 3, vaelari: 3 })) M.set(o, k, v);
     const c = Q.current(o); ok(c && c.wait && c.level === 9, 'an old save past these steps just waits for the next gate') }
   // the buttons a step replaces are hidden, the others stay
-  { const o = game(); M.check(o); M.advanceTo(o, 'mine', { silent: true }); const keys = SC.services(o, 'northgate').map(s => s.key);
+  { const o = game(); M.check(o); M.advanceTo(o, 'mine', { silent: true }); M.set(o, 'campHelped', 1); const keys = SC.services(o, 'northgate').map(s => s.key);
     ok(!keys.includes('st:front') && !keys.includes('st:faith') && keys.includes('st:camp') && keys.includes('st:news'), 'front/faith hidden · camp/news stay: ' + keys.join(',')) }
+  // v98.1456 · the camp button stays hidden until the camp step is done (walked), then it is a repeatable service
+  { const o = game(); M.check(o); M.advanceTo(o, 'signs', { silent: true }); M.set(o, 'campHelped', 0); ok(!SC.services(o, 'northgate').some(s => s.key === 'st:camp'), 'camp button hidden before the camp step is done')
+    M.set(o, 'campHelped', 1); ok(SC.services(o, 'northgate').some(s => s.key === 'st:camp'), 'camp button back after the step') }
   // every step's anchor exists in its walk map
   { const TW = require(J('town-walk-maps.js')); for (const s of Q.STEPS) if (s.at) { const m = TW.MAPS[TW.key(s.town)]; ok(m && m.stations.some(st => st.actions.includes(s.at)), s.id + ' → ' + s.town + ' has station ' + s.at) } }
   // pages(): quotes go to the speaker

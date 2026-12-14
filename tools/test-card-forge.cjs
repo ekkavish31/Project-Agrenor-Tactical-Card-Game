@@ -87,4 +87,9 @@ test('rewards: boss gives shards + a chip · bounty the same · farm / guild som
   assert.equal(Object.values(CF.chips()).reduce((a, b) => a + b, 0), c + 1); CF.reward('bounty'); assert.equal(CF.dust(), d + 6);
   let got = 0; for (let i = 0; i < 40; i++) if (CF.reward('guild')) got++; assert.ok(got > 3 && got < 40);
 });
+test('deck screen line (v98.1458 §65): base → forged numbers, element and chip · nothing for an unforged card', () => {
+  fresh(); assert.equal(CF.boostedInfo('thunder'), ''); CF.starUp('thunder'); CF.starUp('thunder');
+  const base = B.baseRule('thunder'), t = CF.boostedInfo('thunder');
+  assert.ok(t.includes('ดาเมจ ' + base.dmg + '→' + Math.round(base.dmg * 1.2)), t); assert.ok(t.includes('ใช้แรง ' + base.st + '→' + (base.st - 2)), t);
+});
 console.log(n + ' forge tests passed');

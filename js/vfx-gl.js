@@ -53,6 +53,7 @@
   }
   function make(def) {
     const P = { frag: def.frag, atlas: def.atlas, p: null, loc: {}, atlasTex: null, atlasOf: null, broken: false };
+    if (def.atlas && typeof Image !== 'undefined') try { image(def.atlas) } catch (e) { }   /* v98.1455 §46 · start loading the atlas now (this file is loaded when a battle opens), so the first fire spell already has its flames */
     P.ready = () => !!(init() && !P.broken && (!P.atlas || image(P.atlas)));
     /* o: {t, caster:{x,y}, target:{x,y} (world · chest points), s, cw, pad:{l,r,t,b} (stage units around the caster–target box), u:{name:value}, res} */
     P.draw = (g, o) => {

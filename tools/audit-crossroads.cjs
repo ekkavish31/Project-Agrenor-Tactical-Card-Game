@@ -240,6 +240,22 @@ for (const e of EVENTS) {
   er.tier = e.who ? TIER.tierOf(e.who).tier : (TIER.namesIn(e.cast).length ? TIER.tierOf(TIER.namesIn(e.cast)[0]).tier + '·cast' : 3);
   evRows.push(er);
 }
+
+/* v98.1461 · gate 5b (TODO §10 WE3 · "when เป็นจริงได้จริงไหม"): (a) `when` is true somewhere in the window when the flags it names are set (and false with none set is fine)
+   (b) every flag a `when` names is WRITTEN somewhere in js/ (setf / bump / M.set / set(g,'x')) — by something other than this crossroad itself. A flag nobody writes = the crossroad never opens. */
+const ALLJS = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')]);
+const writersOf = name => { const re = new RegExp("(?:setf|bump|setFlag|\\.set|\\bset)\\(\\s*[^,()]+,\\s*'" + name + "'"); return ALLJS.filter(([, t]) => re.test(t)).map(([f]) => f) };
+const NOT_FLAG = new Set(['ending', 'crDay']), CR_IDS = new Set(CR.EVENTS.map(x => x.id));   /* written by the endings / by every crossroad · cr_<id> = Crossroads writes it for every event · lean_<side> = lean() */
+for (const e of EVENTS) {
+  if (typeof e.when !== 'function') continue;
+  const src = String(e.when), names = [...new Set([...src.matchAll(/(?:flag|fl)\(g, *'(\w+)'\)/g)].map(m => m[1]))];
+  const stage = e.from || 'free', win = STAGES.slice(idx(stage), e.until ? idx(e.until) + 1 : STAGES.length);
+  let ever = false;
+  for (const st of win) { for (let mask = 0; mask < (1 << Math.min(names.length, 6)) * 3; mask++) { const v = [9, 'yes', true][mask % 3], bits = Math.floor(mask / 3); for (const job of /jobIs/.test(src) ? ['warrior', 'guardian', 'ranger', 'rogue', 'mage', 'cleric'] : [null]) { const g = stock(gAt(st)); if (job) g.village.character.job = job; names.forEach((n, i) => { if (bits >> i & 1) M.set(g, n, v) }); try { if (e.when(g, stubS(e))) { ever = true; break } } catch (x) { } } if (ever) break } if (ever) break }   /* v98.1465 · a class event (jobIs) is tried with every job */
+  if (!ever && !/mayaHeld|collar|E\(\)|inf\(|at\(/.test(src)) find(e, '✗', 5, 'when-never', `เงื่อนไข when ไม่เคยเป็นจริงในหน้าต่าง ${win[0]}–${win[win.length - 1]} แม้ตั้งธงที่อ้าง (${names.join(', ') || '—'}) แล้ว → ทางแยกนี้ไม่มีวันเกิด`);
+  for (const n of names) if (!NOT_FLAG.has(n) && !(n.startsWith('cr_') && CR_IDS.has(n.slice(3))) && !/^lean_(light|shadow|crown|north|village)$/.test(n)) { const w = writersOf(n);
+    if (!w.length) find(e, '✗', 5, 'when-flag:' + n, `when อ่านธง \`${n}\` แต่ไม่มีโค้ดไหนใน js/ เขียนธงนี้ → ทางแยกนี้ไม่มีวันเกิด`) }
+}
 /* REACT / NEWS that point at an outcome that cannot happen */
 for (const [id, o] of Object.entries(CRREAD)) for (const [v, at] of Object.entries(o)) { const ev = CR.byId[id], fake = { id }; if (ONLY && id !== ONLY) continue; if (!ev) find(fake, '✗', 2, 'react-noevent:' + v, `อ้างทางแยก ${id} ที่ไม่มี`, at[0].at); else if (v !== 'fb' && (+v < 1 || +v > ev.choices.length)) find(ev, '✗', 2, 'react-badchoice:' + v, `${id} มี ${ev.choices.length} ทาง แต่อ้างทางที่ ${v}`, at[0].at); else if (v === 'fb' && !ev.fallback) find(ev, '✗', 2, 'react-nofb', `${id} ไม่มี fallback แต่อ้าง 'fb'`, at[0].at) }
 /* flags written by a crossroad that nobody reads anywhere */
@@ -282,7 +298,7 @@ for (const k of Object.keys(GATE_NAME)) { const fs_ = F.filter(f => f.gate === +
 o += `\n## เสียงทีม (Crossroads.voices) · ตัวเอกชาย / ตัวเอกหญิง\nพี่/น้องเลือกตามนิสัย (sibSister = น้องสาวของตัวเอกชาย · sibBrother = พี่ชายของตัวเอกหญิง) · ข้อความตัวอย่างวันที่ 5\n\n| ทางแยก | ตัวเอกชาย (น้องสาวพูด) | ตัวเอกหญิง (พี่ชายพูด) |\n|---|---|---|\n`;
 for (const er of evRows) { const v = lead => voiceRows.find(x => x.e === er.e && x.lead === lead)?.vs.map(x => x.name + ' → ' + (x.pick + 1) + ': ' + x.text).join(' / ') || '✗ ไม่มี'; o += `| \`${er.e.id}\` | ${md(v('male'), 120)} | ${md(v('female'), 120)} |\n` }
 
-o += `\n## ⏸ ยังไม่ได้ตรวจ / ตรวจไม่ได้ด้วยเครื่องมือนี้\n- **เงื่อนไข \`when\` เป็นจริงได้จริงไหมระหว่างเล่น** (ธงที่ต้องมาก่อน เช่น \`ruinStudy\` \`dragonLore\` \`mipJoined\` \`faithView\`) — ดู \`tools/audit-story-progress.cjs\` และ \`tools/audit-town.cjs\` ภาค E (หน้าต่าง × ประตู × when)\n- **การวางคนในแผนที่เดินได้** (\`js/world-map.js:883\` TW.person / anchor) — ต้องดูในเกม/e2e \`tools/e2e-fernvale-crossroad*.cjs\`\n- **ความหมายของราคา** — เครื่องมือวัดได้แค่ชื่อเสียง/เงิน/ของ/เวลา/Mip · ราคาที่เป็นธงเรื่อง (เช่น ขบวนช้า ข้าวถูกยึด) ต้องคนอ่าน\n- **คำเรื่องตาย** — ค้นด้วยคำ ต้องอ่านบริบท\n- **World Event (ข้อ 10 · U6)** — ระบบยังไม่มี (\`js/world-events-data.js\` ${WE.data ? 'มี' : 'ไม่มี'}) · ทางแยกที่แตะเรื่องระดับโลก/แคว้นเพื่อนบ้าน: ${WE.cands.map(x => '`' + x + '`').join(' ')} → หมวด **unknown / blocked-by-lore** (WE1–WE6 รอ \`docs/lore/GAME-ERA.md\` · \`WORLD-GEOGRAPHY.md\` · U6) — ห้ามเดาว่าอันไหนจะกลายเป็น World Event\n`;
+o += `\n## ⏸ ยังไม่ได้ตรวจ / ตรวจไม่ได้ด้วยเครื่องมือนี้\n- (v98.1461 ตรวจแล้วบางส่วน: ด่าน 5 when-never / when-flag — ธงที่ when อ่านมีคนเขียน · ยังไม่ได้ไล่ลำดับว่าธงนั้นเขียนก่อนหน้าต่างปิด) **เงื่อนไข \`when\` เป็นจริงได้จริงไหมระหว่างเล่น** (ธงที่ต้องมาก่อน เช่น \`ruinStudy\` \`dragonLore\` \`mipJoined\` \`faithView\`) — ดู \`tools/audit-story-progress.cjs\` และ \`tools/audit-town.cjs\` ภาค E (หน้าต่าง × ประตู × when)\n- **การวางคนในแผนที่เดินได้** (\`js/world-map.js:883\` TW.person / anchor) — ต้องดูในเกม/e2e \`tools/e2e-fernvale-crossroad*.cjs\`\n- **ความหมายของราคา** — เครื่องมือวัดได้แค่ชื่อเสียง/เงิน/ของ/เวลา/Mip · ราคาที่เป็นธงเรื่อง (เช่น ขบวนช้า ข้าวถูกยึด) ต้องคนอ่าน\n- **คำเรื่องตาย** — ค้นด้วยคำ ต้องอ่านบริบท\n- **World Event (ข้อ 10 · U6)** — ระบบยังไม่มี (\`js/world-events-data.js\` ${WE.data ? 'มี' : 'ไม่มี'}) · ทางแยกที่แตะเรื่องระดับโลก/แคว้นเพื่อนบ้าน: ${WE.cands.map(x => '`' + x + '`').join(' ')} → หมวด **unknown / blocked-by-lore** (WE1–WE6 รอ \`docs/lore/GAME-ERA.md\` · \`WORLD-GEOGRAPHY.md\` · U6) — ห้ามเดาว่าอันไหนจะกลายเป็น World Event\n`;
 
 /* ---------- console · baseline · write ---------- */
 if (ONLY) {
