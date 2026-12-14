@@ -251,7 +251,7 @@ for (const e of EVENTS) {
   const src = String(e.when), names = [...new Set([...src.matchAll(/(?:flag|fl)\(g, *'(\w+)'\)/g)].map(m => m[1]))];
   const stage = e.from || 'free', win = STAGES.slice(idx(stage), e.until ? idx(e.until) + 1 : STAGES.length);
   let ever = false;
-  for (const st of win) { for (let mask = 0; mask < (1 << Math.min(names.length, 6)) * 3; mask++) { const v = [9, 'yes', true][mask % 3], bits = Math.floor(mask / 3), g = stock(gAt(st)); names.forEach((n, i) => { if (bits >> i & 1) M.set(g, n, v) }); try { if (e.when(g, stubS(e))) { ever = true; break } } catch (x) { } } if (ever) break }
+  for (const st of win) { for (let mask = 0; mask < (1 << Math.min(names.length, 6)) * 3; mask++) { const v = [9, 'yes', true][mask % 3], bits = Math.floor(mask / 3); for (const job of /jobIs/.test(src) ? ['warrior', 'guardian', 'ranger', 'rogue', 'mage', 'cleric'] : [null]) { const g = stock(gAt(st)); if (job) g.village.character.job = job; names.forEach((n, i) => { if (bits >> i & 1) M.set(g, n, v) }); try { if (e.when(g, stubS(e))) { ever = true; break } } catch (x) { } } if (ever) break } if (ever) break }   /* v98.1465 · a class event (jobIs) is tried with every job */
   if (!ever && !/mayaHeld|collar|E\(\)|inf\(|at\(/.test(src)) find(e, '✗', 5, 'when-never', `เงื่อนไข when ไม่เคยเป็นจริงในหน้าต่าง ${win[0]}–${win[win.length - 1]} แม้ตั้งธงที่อ้าง (${names.join(', ') || '—'}) แล้ว → ทางแยกนี้ไม่มีวันเกิด`);
   for (const n of names) if (!NOT_FLAG.has(n) && !(n.startsWith('cr_') && CR_IDS.has(n.slice(3))) && !/^lean_(light|shadow|crown|north|village)$/.test(n)) { const w = writersOf(n);
     if (!w.length) find(e, '✗', 5, 'when-flag:' + n, `when อ่านธง \`${n}\` แต่ไม่มีโค้ดไหนใน js/ เขียนธงนี้ → ทางแยกนี้ไม่มีวันเกิด`) }

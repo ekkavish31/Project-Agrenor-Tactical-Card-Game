@@ -210,7 +210,7 @@
     }
 
     /* ---------- jobs ---------- */
-    const away = (id, now = clock()) => { const j = load().jobs[id]; return !!j && !j.back && now < j.end };
+    const away = (id, now = clock()) => { if (root.VillageLife?.drafted?.(id)) return true; const j = load().jobs[id]; return !!j && !j.back && now < j.end };   /* v98.1464 · drafted by the call-up = away (js/village-life.js drafted) */
     /* v98.1371 · TODO §48.14 B3: the story as it is NOW (war phase · infection at Fernvale) — 0 after an ending · opt.story() lets tests answer */
     function storyNow() {
       try { if (opt.story) return opt.story(); const { MS, g } = worldNow(); if (!MS || !g || MS.flag(g, 'ending')) return { war: 0, inf: 0 }; return { war: MS.war(g) || 0, inf: MS.infection?.(g, 'fernvale') || 0 } } catch (e) { return { war: 0, inf: 0 } }
@@ -370,7 +370,7 @@
       if (sc) { m.scenes[sc.id] = now; for (const a of sc.who) for (const b of sc.who) bond(a, b, 'scene');   /* v98.1362 · N2: L4 — they talked together */
         if (sc.effect?.rel) addRel(...sc.effect.rel); const ev = sc.when?.ev?.split('@'); if (ev) e = load().events.filter(x => x.type === ev[0] && (!ev[1] || x.dest === ev[1])).slice(-1)[0] || {}; save(); return { id: sc.id, lines: sc.lines.map(([who, t]) => [who, fillSlots(t, e, who)]) } }
       /* nothing written for them: a small generic chat between two people (once per pair every half day) */
-      const P = people(), cand = present.filter(id => P[id] && !P[id].benched);
+      const P = people(), cand = [...new Set(present)].filter(id => P[id] && !P[id].benched);   /* v98.1464 · the same person twice is one person (else b has nobody to pick) */
       if (cand.length < 2) return null;
       const a = pick(cand), b = pick(cand.filter(x => x !== a)), key = 'pair:' + pairKey(a, b);
       if (m.scenes[key] != null && now - m.scenes[key] < 12) return null;
