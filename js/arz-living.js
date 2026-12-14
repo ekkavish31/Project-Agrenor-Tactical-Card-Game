@@ -12,11 +12,11 @@
    return base+(/-\d$/.test(p)?p.slice(0,-2)+'-'+d+p.slice(-2):p+'-'+d)+'.webp';
  }
  // Each eye is registered on the original art. Closed, obscured and transient faces are skipped.
- const eyes={0:[158,90,179,87],1:[153,181,173,178],2:[162,58,183,57],3:[159,75,178,73],4:[215,74,201,74],
+ const eyes={0:[158,90,179,87],1:[178,198,194,196],2:[183,85,199,83],3:[169,84,0,0],4:[212,80,197,82],
  7:[149,134,177,132],8:[154,134,176,132],9:[150,134,171,132],10:[161,107,182,105],11:[156,108,179,105],
  12:[164,121,184,120],13:[155,109,177,107],14:[154,105,177,104],15:[155,124,175,122],17:[149,122,168,120]};
- const tops=[[28,118,1,15,19,32,6,72,68,70,45,44,61,44,43,62,41,60,62,75,48,45,71,56,55],
- [27,120,7,15,18,33,10,73,71,76,47,58,62,57,55,61,48,62,69,76,47,46,67,64,49]];
+ const tops=[[28,143,28,28,28,26,28,72,68,70,45,44,61,44,43,62,41,60,62,75,48,45,71,56,55],
+ [27,163,7,28,28,28,28,73,71,76,47,58,62,57,55,61,48,62,69,76,47,46,67,64,49]];
  const catalog=new Map();
  for(const [b,d] of ['sw','ne'].entries()) poses.forEach((_,id)=>catalog.set(file(id,d),{id,b}));
  const norm=src=>String(src).split('?')[0].replace(/\.png$/,'.webp');
@@ -108,7 +108,10 @@
    float sleeve=detail.z*(1.-back)*band(134.,192.,q.y)*(1.-band(217.,246.,q.y))*(1.-band(115.,142.,q.x));
    q-=sleeve*vec2(2.2*sin(2.*t-1.3),1.7*sin(2.*t+.36));
    vec4 color=texture2D(art,q/384.);
-   if(detail.x>0.){color=lid(color,q-eye.xy,5.6);color=lid(color,q-eye.zw,7.8);}
+   if(detail.x>0.){
+     color=lid(color,q-eye.xy,eye.z>0.?5.6:7.8);
+     if(eye.z>0.)color=lid(color,q-eye.zw,7.8);
+   }
    gl_FragColor=color;
  }`;
  function renderer(){

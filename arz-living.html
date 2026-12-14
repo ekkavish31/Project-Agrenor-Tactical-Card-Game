@@ -21,7 +21,7 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
 <section><button id="pause">พัก</button><input aria-label="เวลา" type="range" min="0" max="7999" value="0" id="scrub"><span id="time"></span><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></section>
 <footer><span id="scale"></span><small>ขนาดหมู่บ้านคิดตามหน้าต่างและซูมเริ่มต้น · สนามรบอิงช่อง 84 px ก่อนซูมกล้อง</small></footer></main>
 <script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1462"></script><script src="js/char-size.js"></script><script src="js/character-scale-adjust-data.js"></script><script src="js/character-scale-adjust.js"></script><script src="js/map-scale.js"></script>
-<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1453"></script>
+<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1471"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id),A=ArzLiving,H=HeroStances;
@@ -70,13 +70,14 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
   const anchor=key&&(idx<18?H.ANCHOR[H.groupOf(key)+':'+base]:H.ACT_ANCHOR[(idx===24?'victory-2':'cast-'+(idx-17))+':'+base]);
   let overlay=[16,21].includes(idx)?H.overlay(src):planned.includes(idx)?src.replace('.webp','-grip.webp'):null;
   const compare=$('compare').value;
-  const matched=compare!=='old'&&idx!==0?(await palette())[src]:null;
+  const matched=compare!=='old'&&idx>=7?(await palette())[src]:null;
   if(token!==generation)return;
   const [original,obj,mask]=await Promise.all([img(src),def?img(def.src):overlay?img(overlay):null,def?img(src.replace('.webp','-grip.webp')):null]);
   if(token!==generation)return;
   const body=matched?await img(matched):original;
   if(token!==generation)return;
   document.querySelectorAll('.cap').forEach((c,j)=>c.textContent=j?(compare==='color'?(idx?'สีทดลอง':'ต้นแบบ'):'Living Character'):(compare==='live'&&idx?'สีทดลอง':'สีต้นฉบับ'));
+  if(idx>=1&&idx<=6)document.querySelectorAll('.cap').forEach((c,j)=>c.textContent=j&&compare!=='color'?'Living Character':'ภาพต้นฉบับ');
   $('props').hidden=!obj;$('blink').disabled=compare==='color'||!A.sample(src,0,{blink:true}).eye[0];
   $('status').textContent=planned.includes(idx)?'สีม่วงแสดงตำแหน่งของที่ยังไม่เปิดใช้ในเกม':'';
   const layers=[];
