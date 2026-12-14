@@ -1,0 +1,38 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const P = new URLSearchParams(location.search), W = 1536, H = 1024;
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(+(P.get('pr') || 1));
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = +(P.get('exp') || 1.0); R.setClearColor(0, 0);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.append(R.domElement);
+const S = new THREE.Scene();
+S.add(new THREE.HemisphereLight(0xffe7c4, 0x3a2a1a, +(P.get('hemi') || 1.2)));
+const sun = new THREE.DirectionalLight(0xffd6a0, +(P.get('sun') || 2.4)); sun.position.set(-12, 30, -22); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sun.shadow.bias = -0.0004; S.add(sun);
+const g = await new GLTFLoader().loadAsync('Hotel-v5.glb');
+const M = g.scene; M.rotation.y = +(P.get('yaw') || 0); S.add(M);
+M.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } });
+M.updateMatrixWorld(true);
+// camera: 2:1 dimetric looking from +u, +v (after 180° turn: GLB +X = -u … the view keeps the door side to the lower left)
+const el = Math.atan(Math.sin(Math.PI / 6) ? 0.5 / Math.sqrt(1 - 0.25) : 0);   // 30°
+const dir = new THREE.Vector3(1, Math.tan(Math.PI / 6) * Math.SQRT2, 1).normalize();
+const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 500); C.position.copy(dir.clone().multiplyScalar(100)); C.lookAt(0, 0, 0); C.updateMatrixWorld();
+// project points to camera space to fit
+const box = new THREE.Box3().setFromObject(M), pts = [];
+for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+const inv = C.matrixWorldInverse, cs = pts.map(p => p.clone().applyMatrix4(inv));
+const xs = cs.map(p => p.x), ys = cs.map(p => p.y), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+// front anchor: the door side mid-point on the ground (site main door after the turn), given by ?fu=&fv= in GLB X,Z
+const F = new THREE.Vector3(+(P.get('fx') || 0.65), 0, +(P.get('fz') || -7.62)).applyMatrix4(inv);
+const scale = P.get('fit') ? Math.min(W * .95 / bw, H * .95 / bh) : +(P.get('ppu') || 60);   // pixels per metre
+const ax = +(P.get('ax') || 0.31) * W, ay = +(P.get('ay') || 0.85) * H;
+// camera space x → px: (x - cx)*scale + W/2 ; want F → (ax, ay)
+let cx = F.x - (ax - W / 2) / scale, cy = F.y + (ay - H / 2) / scale; if (P.get('fit')) { cx = (Math.max(...xs) + Math.min(...xs)) / 2; cy = (Math.max(...ys) + Math.min(...ys)) / 2 }
+const Fpx = [(F.x - cx) * scale + W / 2, (cy - F.y) * scale + H / 2];
+C.left = cx - W / 2 / scale; C.right = cx + W / 2 / scale; C.top = cy + H / 2 / scale; C.bottom = cy - H / 2 / scale; C.updateProjectionMatrix();
+R.render(S, C);
+window.INFO = { Fpx, scale, bw, bh, box: [box.min.toArray(), box.max.toArray()], need: [bw * scale, bh * scale] };
+window.DONE = true;
+</script></body></html>
