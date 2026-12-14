@@ -254,7 +254,7 @@
     const total = ids.reduce((a, i) => a + (dealt[i] || 0), 0);
     const mini = [['pack/atk', total, 'ดาเมจรวมที่ทำ'], ['pack/burst', S.maxHit?.dmg || 0, 'ท่าที่แรงที่สุด'], ['pack/power', S.crit || 0, 'คริติคอล'], ['pack/refresh', S.turns ?? d.turns ?? 0, 'เทิร์นที่ใช้'],
       ['pack/fire', S.adv || 0, 'ได้เปรียบธาตุ'], ['pack/def', S.dis || 0, 'เสียเปรียบธาตุ'], ['pack/shuriken', S.flank || 0, 'โจมตีข้าง/หลัง'], ['pack/arrow', S.high || 0, 'โจมตีจากที่สูง'],
-      ['pack/nature', S.dotFoe || 0, 'ดาเมจพิษ/ไฟลุกที่ทำศัตรู'], ['pack/skull', S.dotUs || 0, 'ดาเมจพิษ/ไฟลุกที่เราโดน'], ['pack/heal', Object.values(S.healed || {}).reduce((a, x) => a + x, 0), 'ฟื้นฟูรวมทั้งทีม'], ['menu/potion', S.items || 0, 'ครั้งที่ใช้ไอเทม']];
+      ['pack/nature', S.dotFoe || 0, 'ดาเมจพิษ/ไฟลุกที่ทำศัตรู'], ['pack/skull', S.dotUs || 0, 'ดาเมจพิษ/ไฟลุกที่เราโดน'], ['pack/heal', Object.values(S.healed || {}).reduce((a, x) => a + x, 0), 'ฟื้นฟูรวมทั้งทีม'], ['menu/potion', S.items || 0, 'ครั้งที่ใช้ไอเทม'], ['pack/burst', Object.values(S.itemDmg || {}).reduce((a, x) => a + x, 0), 'ดาเมจจากไอเทมโจมตี']];   /* v98.1467 · §37 */
     return `<h3>รายงานการต่อสู้</h3>
       ${bm ? `<div class="mvp"><div class="face" style="width:64px;height:64px;border-radius:12px;overflow:hidden;border:2px solid #ffd77a;background:#2a3140;display:grid;place-items:center"><img alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%" src="${esc(portrait(bm))}" onerror="this.remove()"></div><div><small>ดาวเด่นของการต่อสู้</small><b>${esc(bm.name)}</b><p>${esc(why)}</p></div></div>` : ''}
       <div class="tiles">${mini.map(([i0, v, t]) => `<div class="tile">${ic(i0)}<b>${num(v)}</b><span>${t}</span></div>`).join('')}</div>

@@ -236,5 +236,12 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   ok(chat('sick1').some(x => /นอนอยู่หลังบ้าน|เฝ้าผู้ป่วย/.test(x)) && chat('sick2').some(x => /เตียงที่บ้านข้า|นั่งฟังจนเช้า/.test(x)), 'saf mentions the patients in small talk when the infection is at Fernvale');
   ok(!chat('calm').some(x => /นอนอยู่หลังบ้าน|เฝ้าผู้ป่วย|เตียงที่บ้านข้า/.test(x)), 'no patient talk while the infection has not reached Fernvale');
   ok(L.JOB_HURT_WAR.every(t => !/นูเลท|ทมิฬ|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ/.test(t)) && Object.values(L.PATIENT.saf).flat().every(t => !/นูเลท|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ/.test(t)), 'new lines open nothing the story has not opened') }
+/* v98.1469 · §64 SERIALS: one chapter a day, in order, only to the person it belongs to */
+{
+  for (const id in L.SERIALS) { ok(P[id], `serial ${id}: person exists`); ok(L.SERIALS[id].length >= 3, `serial ${id}: ≥3 chapters`) }
+  let t = 24 * 5 + 9; const M = create({ lines: L, people: P, storage: mem(), rng: seeded(3), clock: () => t, heroName: () => 'เอริน' });
+  const got = []; for (let d = 0; d < 6; d++) { for (let k = 0; k < 3; k++) { const r = M.talk('tess', { period: 'day' }); if (r.serial) got.push(r.serial); t += 1 } t += 21 }
+  ok(got.join(',') === L.SERIALS.tess.map((_, i) => i + 1).join(','), 'tess tells her letters one a day in order: ' + got.join(','));
+}
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
