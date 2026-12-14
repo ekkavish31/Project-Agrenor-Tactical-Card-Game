@@ -4,13 +4,13 @@
    • OWN SAVES PER TOWN: the 5 browser-storage keys of the village page get the suffix '@<id>' (layout, positions, custom places, hidden places, prefabs). Fernvale (no ?town) keeps its keys untouched, so nothing of Fernvale can leak into a town or the other way round.
    • The layout starts as VillageDefaultLayout of the TOWN (assigned AFTER editor-store.js, so the editor seeds the town's own key — never Fernvale's).
    • Source of a town (step 1): the auto town builder (js/town-builder.js) → fromSub() converts its plan (cells, door sides) to the village format. Step 2 (TODO 48.15) makes the builder emit this format directly.
-   v98.1475 · TB3: a capital is 3 DISTRICTS (?district=<d> · TownBuilder.districtsFor) joined by district gates ('link-<d>' places · TownMaps.go) · own saves '@<town>~<d>'.
+   v98.1477 · TB3: a capital is 3 DISTRICTS (?district=<d> · TownBuilder.districtsFor) joined by district gates ('link-<d>' places · TownMaps.go) · own saves '@<town>~<d>'.
    API: TownMaps.{id, district, on, get(id, district), fromSub(map, id), districts(id), go(district), keys, suffix(key)} · load this file FIRST in village-town.html (it patches Storage before editor-store.js). */
 (function (root) {
   'use strict';
   let id = null, dist = null, from = null; try { const q = new URLSearchParams(root.location.search); id = q.get('town'); dist = q.get('district'); from = q.get('from') } catch (e) { }
   if (id === 'fernvale' || !/^[a-z0-9_-]+$/i.test(id || '')) id = null;
-  /* v98.1475 · TB3: ?district=<d> = one district of a capital (its own map + its own saves '@<town>~<d>') · the main district has no ?district (old saves '@<town>' stay its own) */
+  /* v98.1477 · TB3: ?district=<d> = one district of a capital (its own map + its own saves '@<town>~<d>') · the main district has no ?district (old saves '@<town>' stay its own) */
   if (!id || dist === 'main' || !/^[a-z]+$/.test(dist || '')) dist = null;
   if (!/^[a-z]+$/.test(from || '')) from = null;
   const SAVE = id ? id + (dist ? '~' + dist : '') : null;
@@ -39,7 +39,7 @@
     base.push(['square', sq.name, sq.x, sq.y, 1.7, 1.7, 35, '#82b6b5']); places.square = { x: sq.x, y: sq.y, facing: 'SW' };
     const links = {}; let spawnAt = null;
     st.forEach((s, i) => {
-      if (s.link) { const pid = 'link-' + s.link, du = s.door?.du || 0, dv = s.door?.dv || 1.6, c = proj(s.u * K, s.v * K), p = pct({ x: c.x, y: c.y + 2.8 * 14 });   /* v98.1475 · TB3: a gate to another district */
+      if (s.link) { const pid = 'link-' + s.link, du = s.door?.du || 0, dv = s.door?.dv || 1.6, c = proj(s.u * K, s.v * K), p = pct({ x: c.x, y: c.y + 2.8 * 14 });   /* v98.1477 · TB3: a gate to another district */
         base.push([pid, s.name, p.x, p.y, .8, .6, 70, '#8a7a5a']); places[pid] = { x: p.x, y: p.y, facing: 'SW' }; acts[pid] = [].concat(s.actions || []); links[pid] = s.link;
         if (s.link === map.from) spawnAt = proj((s.u + du) * K, (s.v + dv + .6) * K); return }
       const u = s.u * K, v = s.v * K, w = Math.max(1.2, s.w * K / 2), d = Math.max(1.2, s.d * K / 2), c = proj(u, v), p = pct({ x: c.x, y: c.y + (w + d) * 14 });   /* village w / d are HALF extents */
@@ -72,7 +72,7 @@
     return n;
   }
   const cache = {};
-  /* v98.1475 · TB3: the districts of a town ([{ id, name, main }] · null = one map) */
+  /* v98.1477 · TB3: the districts of a town ([{ id, name, main }] · null = one map) */
   function districts(tid) { try { return root.TownBuilder?.districtsFor?.(tid || id) || null } catch (e) { return null } }
   function get(tid, d, fromD) {
     tid = tid || id; if (!tid) return null;
@@ -88,7 +88,7 @@
     const spec = TB.specFor(tid, dd ? { district: dd.id } : {}); if (!spec) return null; spec.village = true; const b = TB.build(spec); if (!b) return null;
     return (cache[ck] = fromSub(tag(b.map), tid));
   }
-  /* v98.1475 · TB3: walk through a district gate → the other district's map. In the game the host page (js/village-town-bridge.js) swaps the frame (loading cover + the right frame id);
+  /* v98.1477 · TB3: walk through a district gate → the other district's map. In the game the host page (js/village-town-bridge.js) swaps the frame (loading cover + the right frame id);
      on its own the page simply goes there. The hero appears at the gate he came through (?from=). */
   function go(to) {
     if (!id) return false; const D = districts(id); if (!D || !D.some(x => x.id === to)) return false;

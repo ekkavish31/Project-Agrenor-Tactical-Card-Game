@@ -1,4 +1,4 @@
-/* v98.1475 · TODO 48.15 TB3 + TB6 in the real page: a capital's district gates (village-town.html?town=<id>&district=<d>) and the town's own people.  node tools/e2e-town-districts.cjs */
+/* v98.1477 · TODO 48.15 TB3 + TB6 in the real page: a capital's district gates (village-town.html?town=<id>&district=<d>) and the town's own people.  node tools/e2e-town-districts.cjs */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });

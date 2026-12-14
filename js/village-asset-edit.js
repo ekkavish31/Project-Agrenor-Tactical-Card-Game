@@ -41,7 +41,7 @@
  });
 
  function set(v) {
-  data = empty();
+  data = empty(); fenceCache=null; fenceState=null;
   if (!v || typeof v !== 'object') { window.TownPaint?.load(null); if (window.TownMaps?.on) window.TownMaps.paintTerrain?.(window.TownPaint) }
   if (v && typeof v === 'object') {
    window.TownPaint?.load(v.ground || null);
@@ -49,6 +49,8 @@
    if (v.edit && typeof v.edit === 'object') data.edit = copy(v.edit);
    if (Array.isArray(v.added)) data.added = copy(v.added).filter(a => a && a.id && a.owner && a.kind);
    if (v.buildings && typeof v.buildings === 'object') data.buildings = copy(v.buildings);
+   const rails=data.buildings.inn?.iron3D;
+   if(iron && rails!==undefined && rails!==false && !(Array.isArray(rails)&&rails.every(iron.valid)))delete data.buildings.inn.iron3D;
    // Repair legacy values written by the old percentage bug (e.g. 100 instead of 1.00).
    for (const b of Object.values(data.buildings)) if (b && typeof b === 'object') for (const k of ['ix','iy']) if (Number.isFinite(b[k]) && b[k] > 2) b[k] = Math.max(.5, Math.min(2, b[k] / 100));
    // v94: the new villager homes (npc10…npc15) start at the same size as the other village houses until edited
@@ -346,9 +348,98 @@
   return it
  }
 
+ // The old inn pieces remain untouched in saved layouts for WebGL fallback.
+ const iron = window.IronFence, legacyIron = new Set((window.VillageDefaultLayout?.assets?.added || [])
+   .filter(a=>a.owner==='inn' && /\/iron-fence[24]\.webp$/.test(a.kind)).map(a=>a.id));
+ const preset = iron?.hotel();
+ let fenceCache=null, fenceState=null;
+ const fernInn = () => !window.TownMaps?.on && !!loc('inn');
+ const fenceEdges = () => data.buildings.inn?.iron3D ?? preset;
+ function fenceParts(){
+  const renderer=fernInn() && iron?.renderer(), b=renderer && baseOf('inn');
+  if(!b){ fenceCache=null; return null }
+  const override=data.buildings.inn?.iron3D;
+  // Leave deleted or individually repositioned legacy layouts alone.
+  if(override===false || (override==null && (!fenceCache || fenceCache.src!==preset) && !stockFence())){fenceCache=null;return null}
+  const edges=fenceEdges(), key=[b.u,b.v,b.mirror,b.cx].join();
+  if(fenceCache?.key===key && fenceCache.src===edges)return fenceCache;
+  const map=p=>{const s=toScreen(b,...p),q=inv(s.x,s.y);return [q.u,q.v]};
+  const net=iron.network(edges.map(([a,d,k])=>[map(a),map(d),k]));
+  const parts=[];
+  function piece(a,d,k){
+   const x=(a[0]+d[0])/2,y=(a[1]+d[1])/2,p=project(x,y);
+   const image=renderer.tile(d[0]-a[0],d[1]-a[1],k);
+   parts.push({x:p.x,y:p.y,place:'inn',label:'รั้วเหล็ก 3D',tall:false,
+    fp:{u0:Math.min(a[0],d[0])-.12,u1:Math.max(a[0],d[0])+.12,v0:Math.min(a[1],d[1])-.12,v1:Math.max(a[1],d[1])+.12},
+    draw:gg=>gg.drawImage(image,p.x-80,p.y-108,160,160)})
+  }
+  for(const [a,d,k] of net.edges)if(k!==2)piece(a,d,k);
+  for(const a of net.posts)piece(a,a,0);
+  const us=net.posts.map(p=>p[0]),vs=net.posts.map(p=>p[1]);
+  const l=Math.min(...us)-.5,r=Math.max(...us)+.5,t=Math.min(...vs)-.5,f=Math.max(...vs)+.5;
+  return fenceCache={key,src:edges,parts,blocked:(u,v)=>u>=l&&u<=r&&v>=t&&v<=f&&net.blocked(u,v)}
+ }
+ function stockFence(){
+  if(!legacyIron.size)return false;
+  const def=window.VillageDefaultLayout.assets;
+  return [...legacyIron].every(id=>{
+   const a=data.added.find(q=>q.id===id), e=data.edit[id]||{}, orig=def.edit[id]||{};
+   return a && a.owner==='inn' && !e.hide && !e.del && !e.kind &&
+    ['du','dv','f','r','s'].every(k=>(e[k]||0)===(orig[k]||0))
+  })
+ }
+ function fenceTool(){return fenceState||(fenceState={mode:'add',from:null,history:[]})}
+ function setIron(edges,remember=true){
+  const tool=fenceTool();
+  if(remember)tool.history.push(data.buildings.inn?.iron3D);
+  UX.checkpoint();
+  const building=data.buildings.inn ||= {};
+  if(edges===undefined)delete building.iron3D;else building.iron3D=edges;
+  fenceCache=null;fenceParts();window.resetWalkMemo?.();terrainDirty=true;
+  UX.persist();render()
+ }
+ function ironTab(body){
+  const tool=fenceTool(),enabled=!!fenceParts();
+  if(!iron?.renderer()){body.textContent='เปิด WebGL เพื่อแก้รั้ว 3D ขณะนี้ใช้รั้วเดิม';return}
+  const net=enabled&&iron.network(fenceEdges());
+  body.innerHTML='<b class="sec">รั้วเหล็ก · โรงแรม</b>'+
+   (enabled?'<p class="sub">'+net.posts.length+' เสา · '+net.edges.length+' ช่วง</p><div class="row">'+
+    [['add','ต่อรั้ว'],['remove','ลบช่วง'],['gate','ประตู']].map(([k,n])=>'<button data-iron="'+k+'" class="'+(tool.mode===k?'on':'')+'">'+n+'</button>').join('')+
+    '</div><p class="sub">'+(tool.mode==='add'?(tool.from?'เลือกปลายถัดไป · เริ่มที่ '+tool.from.map(n=>n.toFixed(1)).join(', '):'คลิกพื้นจุดเริ่ม แล้วคลิกปลาย ต่อเข้ากับเสาหรือกลางแผงได้') : tool.mode==='gate'?'คลิกฐานรั้วเพื่อสลับ แผง → ประตูปิด → เปิดทาง → แผง':'คลิกฐานช่วงที่จะลบ')+
+    '</p><div class="row"><button id="ironEnd">จบแนว</button><button id="ironUndo">ย้อนหนึ่งครั้ง</button></div>':'<p>กำลังใช้รั้วจากภาพเดิม</p>')+
+    '<div class="row"><button id="ironDefault">แนวตั้งต้น 3D</button><button id="ironOld">ใช้ภาพเดิม</button></div>';
+  body.querySelectorAll('[data-iron]').forEach(btn=>btn.onclick=()=>{tool.mode=btn.dataset.iron;tool.from=null;render()});
+  act('#ironEnd',()=>{tool.from=null;render()});
+  act('#ironUndo',()=>{if(tool.history.length){tool.from=null;setIron(tool.history.pop(),false)}});
+  act('#ironDefault',()=>{tool.from=null;setIron(preset)});
+  act('#ironOld',()=>{tool.from=null;setIron(false)})
+ }
+ function ironClick(e){
+  const p=world(e),b=baseOf('inn'),origin=toScreen(b,0,0);
+  const off=canonDelta(b,p.x-origin.x,p.y-origin.y),at=[off.du,off.dv];
+  const tool=fenceTool(), edges=fenceEdges();tool.hover=null;
+  if(!fenceParts())return;
+  if(tool.mode==='add'){
+   const q=iron.snap(edges,at);
+   if(!tool.from){tool.from=q;render();return}
+   const next=iron.add(edges,tool.from,q);
+   if(next===edges){flashStatus('จุดใกล้กันเกินไป ลองเลือกให้ห่างจากเสาเดิม');return}
+   tool.from=q;setIron(next)
+  }else{
+   const hit=iron.nearest(edges,at);
+   if(!hit){flashStatus('เลือกที่ฐานแผงรั้ว');return}
+   const next=edges.slice(),[a,d,k]=next[hit.i];
+   if(tool.mode==='remove')next.splice(hit.i,1);
+   else next[hit.i]=[a,d,((k||0)+1)%3];
+   setIron(next)
+  }
+ }
+
  function addedItems(gates) {
-  const out = [];
+  const active=!gates && fenceParts();
+  const out=active?active.parts.map(m=>({...m})):[];
   for (const a of data.added) {
+   if(active && legacyIron.has(a.id) && a.owner==='inn' && /\/iron-fence[24]\.webp$/.test(a.kind))continue;
    if (a.owner.startsWith('exit:') !== gates) continue;
    const b = baseOf(a.owner);
    if (!b || !KINDS[a.kind]) continue;
@@ -847,6 +938,7 @@
  const snapOf = () => JSON.stringify(UX.snapshot());
 
  function enter(owner, key) {
+  if(!place)fenceState=null;
   if (!editing || testWalk) return;
   if (place) {
    if (place.id === owner) {
@@ -920,6 +1012,7 @@
  function resetPlace() {
   if (!place || !window.confirm('คืนค่าทั้งหมดของ ' + ownerName(place.id) + ' (อาคาร กรอบ ของย่อย ทางเข้า ป้าย)?')) return;
   UX.checkpoint();
+  fenceCache=null;fenceState=null;
   const id = place.id,
    mine = k => k === id || k.startsWith(id + ':') || data.added.some(a => a.id === k && a.owner === id);
   for (const k of Object.keys(data.edit))
@@ -1009,6 +1102,7 @@
  }
  // v91.21: a place was deleted (TownUX.removePlace) → close its editor and drop every edit/added item/frame that belonged to it
  function dropPlace(id) {
+  if(id==='inn')fenceCache=null;
   if (place?.id === id) {
    place = null; drag = null; refChar = false; refPos = null; courtLayer = false; courtDraw = false; courtRect = false; greenDraw = false; cv.style.cursor = '';
    hoverKey = hoverOwner = null;
@@ -1055,7 +1149,7 @@
   /* v98.835 · a PLACE with a red frame (data.buildings[id].block) is walled by that frame — nothing else: the old plot footprint wall + yellow entrance cells + green cells no longer apply to it (village-town.html skips it via hasRed) */
   for (const o of locations) { const t = data.buildings[o.id]; if (!t || !t.block) continue; try { const c = center(o); blockList.push(window.PieceGeometry.footprint({ zb: t.zb, blockU: t.blockU, blockV: t.blockV, fw: t.fw, fh: t.fh }, c.u, c.v, true)) } catch (e) { } } try { window.resetWalkMemo?.() } catch (e) { } }
  const blockBoxes = () => blockList.flatMap(r => r.parts || [r]);   /* v98.499 · free-form red zones are lists of boxes */
- const blockedAt = (u, v) => { for (const r of blockBoxes()) if (u > r.u0 && u < r.u1 && v > r.v0 && v < r.v1) return true; return false };
+ const blockedAt = (u, v) => { if(fenceCache?.blocked(u,v))return true; for (const r of blockBoxes()) if (u > r.u0 && u < r.u1 && v > r.v0 && v < r.v1) return true; return false };
  function itemRectAt(k, c) {
   const z = itemSize(k);
   const ov = data.edit[k] || {};
@@ -1363,6 +1457,7 @@
  }, true);
  stageEl.addEventListener('pointerdown', e => {
   if (!editing || testWalk || e.button !== 0 || e.target.closest('#assetEdit,#aePicker,#townTools')) return;
+  if(place?.tab==='iron'){if(e.target===cv){swallow(e);ironClick(e)}return}
   const p = world(e),
    m = UX.getMode();
   if (m === 'chars') {
@@ -1496,6 +1591,15 @@
  function setCursor(c) { if (cv.style.cursor !== c) cv.style.cursor = c }
  stageEl.addEventListener('pointermove', e => {
   if (!editing || testWalk) { return }
+  if(place?.tab==='iron'){
+   setCursor('crosshair');
+   const tool=fenceTool();
+   if(tool.from && e.target===cv){
+    const p=world(e),origin=toScreen(baseOf('inn'),0,0),q=canonDelta(baseOf('inn'),p.x-origin.x,p.y-origin.y);
+    tool.hover=iron.snap(fenceEdges(),[q.du,q.dv])
+   }else tool.hover=null;
+   return
+  }
   if (drag) { if (drag.type === 'fpEdge') setCursor(edgeCursor(drag.k, loc(place.id))); return }
   { const o = place && loc(place.id), w = world(e); setCursor(o && o.id !== 'square' && !courtDraw && fpMode() ? edgeCursor(fpEdgeAt(o, inv(w.x, w.y)), o) : '') }
   const p = world(e);
@@ -2211,13 +2315,20 @@
    ['building', '🏠 อาคาร', !!o],
    ['items', '🪴 ของย่อย ' + items.length, true]
   ];
+  if(id==='inn' && fernInn() && iron) tabs.push(['iron','รั้ว 3D',true]);
   const changed = snapOf() !== place.before;
   panel.innerHTML = `<div class="head"><h3>${ownerName(id)}<span class="chip">${changed?'แก้แล้ว':'กำลังแก้'}</span></h3><p class="sub" style="margin:0">ที่อื่นถูกล็อกไว้ · ✓ เสร็จ = เก็บทั้งสถานที่ · ยกเลิก = คืนทั้งสถานที่</p>
   <div class="tabs">${tabs.map(([t,l,on])=>`<button data-tab="${t}" class="${place.tab===t?'on':''}" ${on?'':'disabled'}>${l}</button>`).join('')}</div></div>
   <div class="body" id="peBody"></div>
-  <div class="foot"><button class="reset" id="peReset" title="คืนค่าทั้งหมดของสถานที่นี้">⟲</button><button class="reset" id="peRef" title="วางตัวละครที่จุดทางเข้า เพื่อเทียบสเกลประตูกับตัวละคร" style="${refChar?'background:#e6c46a;color:#2a2113':''}">👤</button><button class="ok" id="peOk">✓ เสร็จ <small>Enter</small></button><button class="cancel" id="peCancel">ยกเลิก <small>Esc</small></button></div>`;
+  <div class="foot" style="${place.tab==='iron'?'margin-bottom:54px':''}"><button class="reset" id="peReset" title="คืนค่าทั้งหมดของสถานที่นี้">⟲</button><button class="reset" id="peRef" title="วางตัวละครที่จุดทางเข้า เพื่อเทียบสเกลประตูกับตัวละคร" style="${refChar?'background:#e6c46a;color:#2a2113':''}">👤</button><button class="ok" id="peOk">✓ เสร็จ <small>Enter</small></button><button class="cancel" id="peCancel">ยกเลิก <small>Esc</small></button></div>`;
   panel.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+   if(fenceState)fenceState.from=null;
    place.tab = b.dataset.tab;
+   if(place.tab==='iron'){
+    const base=baseOf(id),p=toScreen(base,0,0),side=Math.max(0,cv.getBoundingClientRect().right-panel.getBoundingClientRect().left);
+    zoom=Math.max(.35,Math.min(1.35,(W-side-40)/(scale*1250),(H-100)/(scale*850)));
+    focusOn(p.x,p.y-76);pan.x-=side/2;
+   }
    if (b.dataset.tab !== 'items') place.keys = [];
    render()
   });
@@ -2227,6 +2338,7 @@
   act('#peRef', () => { refChar = !refChar; render() });
   const body = panel.querySelector('#peBody');
   ({
+   iron: ironTab,
    building: tabBuilding,
    frame: tabFrame,
    items: tabItems,
@@ -2882,6 +2994,17 @@
   return [...set.values()].filter(c => c[0] >= e.left * 2 && c[0] < e.right * 2 && c[1] >= e.back * 2 && c[1] < e.front * 2)
  }
  function drawOverlay(gg) {
+  if(place?.tab==='iron' && fenceState?.from && iron.renderer()){
+   const p=toScreen(baseOf('inn'),...fenceState.from);
+   const post=iron.renderer().tile(0,0,0);
+   gg.save();gg.globalAlpha=.78;gg.drawImage(post,p.x-80,p.y-108,160,160);
+   if(fenceState.hover){
+    const q=toScreen(baseOf('inn'),...fenceState.hover),n=Math.min(80,Math.max(1,Math.round(Math.hypot(fenceState.hover[0]-fenceState.from[0],fenceState.hover[1]-fenceState.from[1])/2.35)));
+    gg.globalAlpha=.54;
+    for(let j=1;j<=n;j++)gg.drawImage(post,p.x+(q.x-p.x)*j/n-80,p.y+(q.y-p.y)*j/n-108,160,160)
+   }
+   gg.restore()
+  }
   const z = scale * zoom,
    o = place && loc(place.id);
   if (o && place.tab === 'entry' && o.id !== 'square') {
@@ -2904,6 +3027,7 @@
    }
    gg.restore()
   }
+  if (place?.tab==='iron')return;
   if (place) {
    stamp('hole', q => {
     if (o && hasFrame(o)) {

@@ -1,4 +1,4 @@
-/* v98.1475 · node tools/test-town-districts.cjs — TODO 48.15 TB3 (capitals = several district maps joined by district gates) + TB6 (town people: the town's own named locals + an unnamed crowd, never Fernvale's villagers).
+/* v98.1477 · node tools/test-town-districts.cjs — TODO 48.15 TB3 (capitals = several district maps joined by district gates) + TB6 (town people: the town's own named locals + an unnamed crowd, never Fernvale's villagers).
    Pure (no browser): js/town-builder.js districtsFor / specFor(…, {district}) / addLinks · js/town-maps.js get(town, district, from) · js/town-people.js roster */
 'use strict'; global.window = global; const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
 require(R('js/settlements.js')); require(R('js/town-services.js')); require(R('js/placeable-art.js')); const TW = require(R('js/town-walk-maps.js')), TB = require(R('js/town-builder.js'));

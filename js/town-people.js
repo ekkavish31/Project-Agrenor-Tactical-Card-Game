@@ -1,4 +1,4 @@
-/* v98.1475 · TOWN PEOPLE — who walks in a town on the Fernvale-type map (village-town.html?town=<id>) (TODO 48.15 TB6).
+/* v98.1477 · TOWN PEOPLE — who walks in a town on the Fernvale-type map (village-town.html?town=<id>) (TODO 48.15 TB6).
    Before this file the town page ran Fernvale's NPC Life, so Fernvale's villagers (Ren, Dork, Pip …) walked the streets of every other town.
    Now, on a town map (TownMaps.on), js/town-npcs.js takes its roster from here instead:
      • NAMED LOCALS (tier 2) = Settlements.LOCALS[town] (+ their permanent id Settlements.LOCAL_ID) — no new people, no new lines. Each one lives in a real house of the

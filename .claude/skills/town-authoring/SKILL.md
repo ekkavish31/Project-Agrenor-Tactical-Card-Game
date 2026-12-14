@@ -27,7 +27,7 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 | โลกเปลี่ยนตามเรื่อง | `js/story-world.js` (`WAR` · `LOCAL` ราคาพิเศษ · `AFTER` ตามตอนจบ · `describe`) · `MainStory.infection(g, town)` · ธง `seen_<town>` |
 | ทางแยก/เควส | `js/crossroads.js` `towns:[…]` · `js/main-quests.js` `town` + `at` (จุดในแผนที่เดิน) · `MainQuests.TOWN` |
 | ภาพ/ฉาก | การ์ดเมือง `CITY_ART` (`js/world-map.js:477` · `assets/world/settlements/<id>.webp`) · ยืมภาพประตู `TOWN_PIC` (`:703`) · ฉากหลังบทสนทนา `js/dialogue-backdrops.js` `TOWNS` (ยืมฉากต้องตั้งใจ) · รั้ว/กำแพง `js/town-enclosure.js` `ENCLOSURE` (basis canon/proposal) |
-| แผนที่เดินได้ (48.15) | `js/town-walk-maps.js` (ทำมือ 4 เมือง) · `js/town-builder.js` (`TIERS` · `specFor` · `validate`) · `js/town-maps.js` (`?town=` แบบเฟิร์นเวล · เซฟแยก `@<id>`) · **ย่านของเมืองหลวง** `TownBuilder.districtsFor` (`?district=` · เซฟ `@<id>~<d>` · v98.1475) · **คนเดินในเมือง** `js/town-people.js` (LOCALS + ฝูงชนตามดินแดน) · `js/place-catalog.js` — **กติกา: `docs/TOWN-BUILDER-STANDARD-TH.md`** |
+| แผนที่เดินได้ (48.15) | `js/town-walk-maps.js` (ทำมือ 4 เมือง) · `js/town-builder.js` (`TIERS` · `specFor` · `validate`) · `js/town-maps.js` (`?town=` แบบเฟิร์นเวล · เซฟแยก `@<id>`) · **ย่านของเมืองหลวง** `TownBuilder.districtsFor` (`?district=` · เซฟ `@<id>~<d>` · v98.1477) · **คนเดินในเมือง** `js/town-people.js` (LOCALS + ฝูงชนตามดินแดน) · `js/place-catalog.js` — **กติกา: `docs/TOWN-BUILDER-STANDARD-TH.md`** |
 | ระบบอื่นที่อ้างเมือง | `Estates` (ที่ดิน/`farmland`) · `Law` (หมายจับ) · `Offices` (ตำแหน่ง) · `Bounties` (กระดาน) · `Factions` (ruler) |
 | เซฟ | `@<id>` (แผนที่) · `svc` (บริการรายวัน) · `townEv` · `policy` · `law` · `tevSeen` · `seen_<town>` — **เปลี่ยน id เมือง = ต้องมี migration** |
 

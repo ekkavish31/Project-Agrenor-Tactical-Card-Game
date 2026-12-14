@@ -40,7 +40,7 @@
     if (S.enemyGate) anchors.push('at:wall');
     const spec = { id: town, name: S.name, tier, style: STYLE_OF[town] || 'common', biome: BIOME_OF[town] || 'any', layout: LAYOUT_OF[town] || 'plaza', need: anchors, houses: TIERS[tier].houses };
     if (ctx.district === undefined) return spec;
-    /* v98.1475 · TB3: one DISTRICT of a capital (a separate Fernvale-type map joined to the others by district gates) */
+    /* v98.1477 · TB3: one DISTRICT of a capital (a separate Fernvale-type map joined to the others by district gates) */
     const D = districtsFor(town, ctx), d = D && (D.find(x => x.id === ctx.district) || D[0]); if (!d) return spec;
     const moved = D.flatMap(x => x.take || []), hand = !!TW?.TOWNS?.includes(town);
     spec.need = d.main ? anchors.filter(a => hand || !moved.includes(a)) : anchors.filter(a => !hand && (d.take || []).includes(a));
@@ -48,7 +48,7 @@
     Object.assign(spec, { district: d.id, districtName: d.name, main: !!d.main, houses: d.houses, seedKey: d.main ? town : town + '~' + d.id, links: D.filter(x => x.id !== d.id && (d.main || x.main)).map(x => ({ id: x.id, name: x.name })) });
     return spec;
   }
-  /* v98.1475 · TODO 48.15 TB3 — DISTRICTS of a capital (approved density, docs/TOWN-BUILDER-STANDARD-TH.md §4: a capital / city-state = 3–4 districts joined together).
+  /* v98.1477 · TODO 48.15 TB3 — DISTRICTS of a capital (approved density, docs/TOWN-BUILDER-STANDARD-TH.md §4: a capital / city-state = 3–4 districts joined together).
      The first district ('main') is the one the town gate opens on (its hand-made map for the 4 hand-made towns); the others are generated. `take` = the anchors that move
      out of the main district into this one (generated towns only — a hand-made main map keeps all of its stations). District NAMES are plain descriptions (not canon names) [proposal].
      Towns / villages stay one map (the standard allows a town 1–2: not split yet). */
@@ -61,7 +61,7 @@
     const ST = ctx.Settlements || root.Settlements, TW = ctx.TownWalkMaps || root.TownWalkMaps, S = ST?.SETTLEMENTS?.[town]; if (!S || S.size !== 'city' || town === 'fernvale') return null;
     return (TW?.TOWNS?.includes(town) ? DISTRICTS.hand : DISTRICTS.capital).map(d => ({ ...d }));
   }
-  /* v98.1475 · TB3: the GATES to the other districts — small stations (id 'link-<district>', anchor 'at:link:<district>') set where the hero can walk to them, as far from the town gate
+  /* v98.1477 · TB3: the GATES to the other districts — small stations (id 'link-<district>', anchor 'at:link:<district>') set where the hero can walk to them, as far from the town gate
      (and from each other) as the floor allows. Works on a generated plan and on a hand-made one (stations · floor · exit). Returns the number placed. */
   function addLinks(map, links, seed = 1) {
     const F = map.floor, ST = map.stations || (map.stations = []), ex = map.exit || { u: 0, v: F.d }, R = k => hash(seed, k, 29), w = 1.6, d = 1.2, out = [];
@@ -171,7 +171,7 @@
     for (const s of ST) { if (!(Math.abs(s.u) + s.w / 2 <= F.w + .5 && s.v - s.d / 2 >= -F.d - .5 && s.v + s.d / 2 <= F.d + 1)) bad.push('out:' + s.id); for (const t of ST) if (t.id < s.id && Math.abs(s.u - t.u) < (s.w + t.w) / 2 - .6 && Math.abs(s.v - t.v) < (s.d + t.d) / 2 - .6) bad.push('overlap:' + s.id + '/' + t.id) }
     const k = (u, v) => Math.round(u / STEP) + ',' + Math.round(v / STEP), seen = reachSet(m);
     for (const s of ST) { const d = s.door || { du: 0, dv: 1.6 }, u = s.u + d.du, v = s.v + d.dv; if (!inF(u, v)) bad.push('door-out:' + s.id); else if (blocks(u, v)) bad.push('door-blocked:' + s.id); else if (!seen.has(k(u, v))) bad.push('door-unreachable:' + s.id) }
-    if (m.main !== false && !ST.some(s => (s.actions || []).includes('at:board'))) bad.push('no-board');   /* v98.1475 · only the main district needs the notice board */
+    if (m.main !== false && !ST.some(s => (s.actions || []).includes('at:board'))) bad.push('no-board');   /* v98.1477 · only the main district needs the notice board */
     for (const L of m.links || []) if (!ST.some(s => s.link === L.id)) bad.push('no-link:' + L.id);
     return bad;
   }
