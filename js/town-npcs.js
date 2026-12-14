@@ -36,7 +36,10 @@ const ROSTER=[
   lines:{morning:['พี่ {name}! โตขึ้นหนูจะเป็นนักผจญภัยเหมือนพี่!'],day:['พี่เคยสู้กับหมาป่าไหม? ตัวใหญ่เท่าบ้านหรือเปล่า?','ครูมิราบอกว่าห้ามไปเล่นแถวประตูหมู่บ้าน … แต่หนูแอบไปบ่อย ๆ'],evening:['แม่เรียกกลับบ้านแล้ว! พรุ่งนี้เล่นกันใหม่นะพี่']}},
  {id:'guard',name:'ยามรอน',role:'ยามประตูตะวันออก',home:'east',fixed:true,stops:[],look:{sprite:'guard',coat:'#5a5a6a',apron:null,hair:'#3a3a3a',hat:'helm',hatCol:'#9a9aa8'},
   lines:{morning:['ประตูตะวันออกเปิดแล้ว ถ้าจะออกไป ข้าแค่ขอให้กลับมาครบสามสิบสองนะ'],day:['ทางออกแต่ละทางมีอันตรายต่างกัน — ป่า เหมือง บึง ชายฝั่ง หิมะ ซากวิหาร เลือกให้ดีล่ะ','ถ้าเรี่ยวแรงต่ำ อย่าเพิ่งออกไป พักให้เต็มก่อน'],evening:['เลยหกโมงเย็นแล้ว ข้าไม่แนะนำให้ออกไปตอนนี้']}}];
-const LIFE=root.VillageLife,MIND=()=>root.Mind;
+/* v98.1475 · TODO 48.15 TB6: on a TOWN map (village-town.html?town=<id>) the people are the town's own (js/town-people.js: its named locals + an unnamed crowd) — never Fernvale's villagers / NPC Life */
+const TP=root.TownMaps?.on&&root.TownPeople?(()=>{try{return root.TownPeople.roster(root.TownMaps.get(),root.TownMaps.id)}catch(e){console.warn('[town-people]',e);return []}})():null;
+const LIFE=TP?null:root.VillageLife,MIND=()=>TP?null:root.Mind;
+if(TP){ROSTER.length=0;ROSTER.push(...TP)}
 if(LIFE){ROSTER.length=0;for(const p of Object.values(LIFE.P))ROSTER.push({id:p.id,name:p.name,role:p.role,home:LIFE.homeOf(p)||'inn',stops:[],look:p.look||{},small:!!p.look?.small,speed:p.age>75?.6:p.age<13?1.3:1,life:p})}
 const EXIT_IDX={north:0,northeast:1,east:2,southeast:3,southwest:4,west:5};
 const ROUTE_KEY='project-a-npc-routes-v1';
@@ -51,9 +54,15 @@ function setRoutes(rows){const allowed=new Set([...routeLocations(),...Object.ke
 // only files listed here are requested (no 404 noise); add an id (and id+'-back') when its sprite lands in assets/village-town/npc/
 const NPC_ART=[];
 const art={};for(const n of ROSTER){for(const k of ['','-back']){if(!NPC_ART.includes(n.id+k))continue;const im=new Image();im.onload=()=>{art[n.id+k]=im};im.src='assets/village-town/npc/'+n.id+k+'.png'}}
+/* v98.1475 · code figures of the town people → drawn ONCE per (person · facing · pose: stand / 2 walk steps) into a small canvas, then copied every frame */
+const FIG={W:140,H:170,FX:70,FY:155,S:1.5},figs=new Map();
+function figCache(g,n,p,t,walking,face){try{const k=(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1),step=walking?1+(Math.floor((t*.012+n.phase)/Math.PI)&1):0,key=n.id+'|'+face+'|'+step+'|'+k;let c=figs.get(key);
+ if(!c){if(figs.size>600)figs.clear();c=document.createElement('canvas');c.width=FIG.W*FIG.S;c.height=FIG.H*FIG.S;const q=c.getContext('2d');q.scale(FIG.S,FIG.S);root.VillagerDraw(q,n.look||{},FIG.FX,FIG.FY,walking?(step===1?Math.PI/2:Math.PI*1.5)/.012:0,{walking:!!walking,face,phase:0,scale:k,poseAdj:true});figs.set(key,c)}
+ const bob=walking?0:Math.sin(t*.002+n.phase)*.6;g.drawImage(c,p.x-FIG.FX,p.y-FIG.FY+bob,FIG.W,FIG.H);return true}catch(e){return false}}
 function drawVillager(g,n,p,t,walking,face){const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';
  if(!root.VillagerDraw||art[n.id]){g.fillStyle='rgba(20,30,20,.38)';g.beginPath();g.ellipse(p.x,p.y,15*sc,6*sc,0,0,Math.PI*2);g.fill()}
  if(root.VillageAssetEdit?.drawChar?.('npc:'+n.id,g,{x:p.x,y:p.y-bob},face,h))return;const im=art[n.id+(back?'-back':'')]||art[n.id];if(im){const w=h*im.naturalWidth/im.naturalHeight*1.15;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);root.TownArt.draw(g,im,null,[-w/2,-h*1.15,w,h*1.15],null);g.restore();return}
+ if(TP&&root.VillagerDraw&&!n.look?.sprite&&figCache(g,n,p,t,walking,face))return;   /* v98.1475 · TB6: the town people are drawn from a small picture cache (the code figure every frame cost ~⅓ of the frame rate in town) */
  if(root.VillagerDraw){const k=(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1);root.VillagerDraw(g,n.look||{},p.x,p.y,t,{walking,face,phase:n.phase,scale:k,poseAdj:true});return}
  const L=n.look,s=sc;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);
  const step=walking?Math.sin(t*.012+n.phase)*5*s:0;g.strokeStyle='#3a2a1e';g.lineWidth=5*s;g.lineCap='round';g.beginPath();g.moveTo(-5*s,-22*s);g.lineTo(-5*s+step,-2*s);g.moveTo(5*s,-22*s);g.lineTo(5*s-step,-2*s);g.stroke();
@@ -84,9 +93,10 @@ function update(dt){if(!npcs&&!init())return;const v=V(),h=v.getHero(),fs0=perfo
   if(n===talking){const du=h.u-n.u,dv=h.v-n.v;n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);continue}
   if(n.path.length){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells(n):n.speed);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);if(len<=st){n.u=b.u;n.v=b.v;n.path.shift();if(!n.path.length&&n.enter){n.inside=n.enter;n.enter=null;n.wait=7+Math.random()*12}else if(!n.path.length)n.wait=n.pause?n.pause[0]+Math.random()*(n.pause[1]-n.pause[0]):3+Math.random()*5}else{n.u+=du/len*st;n.v+=dv/len*st}continue}
   if(n.fixed||!n.stops.length)continue;n.wait-=dt;if(n.wait>0)continue;if(performance.now()-fs0>10){n.wait=.04;continue}
-  const seq=[...n.stops,n.home];n.stop=(n.stop+1)%seq.length;const tgt=target(seq[n.stop]);if(!tgt){n.wait=4;continue}
+  const night=TP&&(h=>h>=21||h<6)(clockHour()),seq=night?[n.home]:[...n.stops,n.home];n.stop=(n.stop+1)%seq.length;   /* v98.1475 · town people go home at night */const tgt=target(seq[n.stop]);if(!tgt){n.wait=4;continue}
   // stand near, not exactly on, the door so villagers do not pile up
-  const off={u:tgt.u+(Math.random()-.5)*2.4,v:tgt.v+(Math.random()-.5)*2.4},goal=v.blocked(off.u,off.v)?tgt:off,room=seq[n.stop]!=='square'&&!(seq[n.stop] in EXIT_IDX);
+  const sd=seq[n.stop]!=='square'&&(n.stand||[]).includes(seq[n.stop]),ang=Math.random()*Math.PI*2,rr=1.8+Math.random()*.9;   /* v98.1475 · a town person waiting at a station stands BESIDE its door (not on it: the hero walking in bumped into them and got a talk instead of the place) */
+  const off=sd?(()=>{for(let k=0;k<8;k++){const a=ang+k*Math.PI/4,q={u:tgt.u+Math.cos(a)*rr,v:tgt.v+Math.sin(a)*rr};if(!v.blocked(q.u,q.v))return q}return{u:tgt.u+rr,v:tgt.v}})():{u:tgt.u+(Math.random()-.5)*2.4,v:tgt.v+(Math.random()-.5)*2.4},goal=v.blocked(off.u,off.v)&&!sd?tgt:off,room=seq[n.stop]!=='square'&&!(seq[n.stop] in EXIT_IDX)&&!(n.stand||[]).includes(seq[n.stop]);
   n.enter=room?seq[n.stop]:null;n.path=v.findPath({u:n.u,v:n.v},room?tgt:goal);if(!n.path.length){n.enter=null;n.wait=5}}}
 
 /* ---------- life mode: follow the shared daily schedule ---------- */
@@ -179,7 +189,7 @@ let lines=[],li=0,typing=null;
 /* v95.14 · talking needs you next to the villager: a click on someone far away walks the hero up to them, then the talk opens (quest talks included) */
 const REACH=1.55;let approach=null;
 const gap=n=>{const h=V().getHero();return Math.hypot(h.u-n.u,h.v-n.v)};
-function goTalk(n){if(box.hidden===false&&talking===n)return;if(gap(n)<=REACH){approach=null;talk(n);return}
+function goTalk(n){if(n.mute)return;if(box.hidden===false&&talking===n)return;if(gap(n)<=REACH){approach=null;talk(n);return}
  approach={n,next:0};try{destination=null}catch(e){}walkTo(n);const st=document.getElementById('status');if(st)st.textContent='กำลังเดินไปคุยกับ '+n.name}
 function walkTo(n){const v=V();let p=[];try{p=v.findPath(v.getHero(),{u:n.u,v:n.v})}catch(e){}if(!p.length){const q=snap({u:n.u,v:n.v});if(q)try{p=v.findPath(v.getHero(),q)}catch(e){}}
  if(p.length){try{path=p}catch(e){}n.path=[];n.wait=Math.max(n.wait||0,1)}else{approach=null;const st=document.getElementById('status');if(st)st.textContent='เดินไปหา '+n.name+' ไม่ได้ในตอนนี้'}}
@@ -188,7 +198,8 @@ function chase(now){if(!approach)return;const n=approach.n;if(n.inside||n.hidden
  const moved=!approach.at||Math.hypot(n.u-approach.at.u,n.v-approach.at.v)>=1.4;
  if(now>approach.next&&moved){approach.next=now+900;approach.at={u:n.u,v:n.v};walkTo(n)}else{try{if(!path.length&&now>approach.next){approach.next=now+900;walkTo(n)}}catch(e){}}}
 function period(){const m=root.gameState?.minutes??600;return m<12*60?'morning':m<17*60?'day':'evening'}
-function talk(n){let quest=false;try{if(parent!==window)quest=!!parent.Story?.talked?.(n.id)}catch(e){};/* v98.664 · this person is the next step of the story quest: its scene plays straight away — no ordinary talk box to close afterwards */if(quest){n.path=[];n.say=null;n.wait=1.5;return}talking=n;n.path=[];n.say=null;const name=heroName();
+function localTalk(n){if(!n.local)return false;try{const GS=typeof gameState!=='undefined'?gameState:null,SG=typeof sendGame==='function'?sendGame:null,a=(GS?.actions||[]).find(x=>/^talk:/.test(x.id)&&String(x.name||'').startsWith('💬 '+n.local.name+' '));if(a&&SG&&parent!==window){SG('action',{id:a.id});n.path=[];n.wait=4;return true}}catch(e){}return false}   /* v98.1475 · TB6: memory + knowledge gate live in the world map (Mind.talkLocal) */
+function talk(n){if(n.mute)return;if(localTalk(n))return;let quest=false;try{if(parent!==window)quest=!!parent.Story?.talked?.(n.id)}catch(e){};/* v98.664 · this person is the next step of the story quest: its scene plays straight away — no ordinary talk box to close afterwards */if(quest){n.path=[];n.say=null;n.wait=1.5;return}talking=n;n.path=[];n.say=null;const name=heroName();
  if(LIFE&&MIND()){const S=LIFE.save(),per=root.VillageClock?.period(clockHour())||period(),r=MIND().talk(n.id,{period:per,place:'outside',save:S});LIFE.writeSave(S);lines=[r.text||'…'];lineKind=r.kind;extra=r.kind==='small'||r.kind==='meet'?1:2}
  else{const L=n.lines,p=period();lines=[...(L[p]||[]),...(p!=='day'?L.day.slice(0,1):[])].map(s=>s.replace(/\{name\}/g,name));extra=0}li=0;
  box.querySelector('b').textContent=n.name+(MIND()?.npc?' · '+TIER.filter(t=>(MIND().npc(n.id).aff||0)>=t[0]).at(-1)[1]:'');box.querySelector('[data-ask]').hidden=!MIND()?.ask;box.querySelector('small').textContent=String(n.role).replace(/\{name\}/g,name);box.hidden=false;const c=box.querySelector('canvas'),q=c.getContext('2d');q.clearRect(0,0,180,210);q.save();q.scale(3,3);drawVillager(q,{...n,small:false,look:{...n.look,small:false}},{x:30,y:66},0,false,'SE');q.restore();mood(lines[0]);show()}
@@ -209,8 +220,8 @@ const TIER=[[-99,'ไม่ไว้ใจ'],[-1,'คนแปลกหน้า
 document.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='Escape'){e.stopImmediatePropagation();close()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();next()}else if('123'.includes(e.key)&&e.key&&!box.querySelector('[data-ask]').hidden){e.preventDefault();e.stopImmediatePropagation();askTopic(['news','people','road'][+e.key-1])}},true);
 // clicks on a villager are taken before the town's own walk/enter handling
 let downOn=null;
-root.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.id!=='world'||V()?.isEditing?.()||(root.TownBattle?.active?.()||/[?&]battle=1(&|$)/.test(root.location?.search||"")))return;downOn=at(e);if(downOn)e.stopPropagation();else approach=null},true);
+root.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.id!=='world'||V()?.isEditing?.()||(root.TownBattle?.active?.()||/[?&]battle=1(&|$)/.test(root.location?.search||"")))return;downOn=at(e);if(downOn?.mute)downOn=null;if(downOn)e.stopPropagation();else approach=null},true);
 root.addEventListener('pointerup',e=>{if(!downOn)return;const n=at(e)===downOn?downOn:null;downOn=null;e.stopPropagation();if(n)goTalk(n)},true);
 root.addEventListener('pointermove',e=>{if(e.target.id!=='world'||(root.TownBattle?.active?.()||/[?&]battle=1(&|$)/.test(root.location?.search||"")))return;const n=at(e);if(n!==hover){hover=n;if(n)e.target.style.cursor='pointer'}},true);
-root.TownNPC={cancel:()=>{approach=null},drawTop,hoverAt:e=>{try{return at(e)}catch(x){return null}},objects,talk:id=>{const n=npcs?.find(n=>n.id===id);if(n)goTalk(n)},list:()=>npcs?.map(n=>({id:n.id,u:n.u,v:n.v,walking:n.path.length>0,inside:n.inside,hidden:!!n.hidden,goal:n.goal})),roster:ROSTER,getRoutes,setRoutes,routeKey:ROUTE_KEY};
+root.TownNPC={cancel:()=>{approach=null},drawTop,hoverAt:e=>{try{return at(e)}catch(x){return null}},objects,talk:id=>{const n=npcs?.find(n=>n.id===id);if(n)goTalk(n)},list:()=>npcs?.map(n=>({id:n.id,name:n.name,role:n.role,u:n.u,v:n.v,walking:n.path.length>0,inside:n.inside,hidden:!!n.hidden,goal:n.goal,mute:!!n.mute,crowd:!!n.crowd,local:n.local?n.local.name:null,home:n.home})),town:!!TP,roster:ROSTER,getRoutes,setRoutes,routeKey:ROUTE_KEY};
 })(globalThis);

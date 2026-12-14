@@ -30,6 +30,14 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
       const info = await PF.evaluate(() => { const G = TownMaps.get(); return { st: locations.length, roads: (G.layout.roads || []).length, ac: Object.values(G.acts).filter(a => a.length).length } });
       ok(info.st >= 10 && info.roads >= 4 && info.ac >= 5, town + ': places ' + info.st + ' · roads ' + info.roads + ' · places with options ' + info.ac);
       await p.screenshot({ path: (process.env.SP || require('os').tmpdir()) + '/gen-' + town + '-game.png' });
+      if (town === 'haven') {   /* v98.1475 · TB3: a capital's district gate in the real game → the host swaps the frame · an option used there comes back to the same district */
+        await PF.evaluate(() => TownMaps.go('hall')); await p.waitForTimeout(9000);
+        const d1 = await p.evaluate(() => VillageTown.marketFrame.src); ok(/district=hall/.test(d1) && /from=main/.test(d1), 'haven: the district gate opens the hall district in the game frame (' + d1.split('?')[1] + ')');
+        const HF = p.frames().find(f => /district=hall/.test(f.url())), hi = HF && await HF.evaluate(() => ({ hall: Object.values(TownMaps.get().acts).some(a => a.includes('at:hall')), people: TownNPC.town ? TownNPC.roster.length : 0, fern: TownNPC.roster.some(n => window.VillageLife?.P?.[n.id]), title: document.title }));   /* roster: a story scene may cover (and pause) the town page here */
+        ok(!!hi && hi.hall && hi.people > 0 && !hi.fern && /ย่านศาลากลาง/.test(hi.title), 'haven/hall: the town hall + its people are there ' + JSON.stringify(hi));
+        await HF.evaluate(() => sendGame('action', { id: 'people' })); await p.waitForTimeout(2500); await press('/กลับ/'); await p.waitForTimeout(5000);
+        const d2 = await p.evaluate(() => ({ w: VillageTown.walking(), src: VillageTown.marketFrame.src })); ok(d2.w && /district=hall/.test(d2.src), 'haven: after an option the walk comes back to the hall district');
+      }
       await p.evaluate(() => VillageTown.open()); await p.waitForTimeout(3000); await press('/ออกเดินทาง/'); await p.waitForTimeout(1500);
     }
   } catch (e) { er.push('test: ' + e.message.slice(0, 200)) }

@@ -4,14 +4,19 @@
    • OWN SAVES PER TOWN: the 5 browser-storage keys of the village page get the suffix '@<id>' (layout, positions, custom places, hidden places, prefabs). Fernvale (no ?town) keeps its keys untouched, so nothing of Fernvale can leak into a town or the other way round.
    • The layout starts as VillageDefaultLayout of the TOWN (assigned AFTER editor-store.js, so the editor seeds the town's own key — never Fernvale's).
    • Source of a town (step 1): the auto town builder (js/town-builder.js) → fromSub() converts its plan (cells, door sides) to the village format. Step 2 (TODO 48.15) makes the builder emit this format directly.
-   API: TownMaps.{id, on, get(id), fromSub(map, id), keys, suffix(key)} · load this file FIRST in village-town.html (it patches Storage before editor-store.js). */
+   v98.1475 · TB3: a capital is 3 DISTRICTS (?district=<d> · TownBuilder.districtsFor) joined by district gates ('link-<d>' places · TownMaps.go) · own saves '@<town>~<d>'.
+   API: TownMaps.{id, district, on, get(id, district), fromSub(map, id), districts(id), go(district), keys, suffix(key)} · load this file FIRST in village-town.html (it patches Storage before editor-store.js). */
 (function (root) {
   'use strict';
-  let id = null; try { id = new URLSearchParams(root.location.search).get('town') } catch (e) { }
+  let id = null, dist = null, from = null; try { const q = new URLSearchParams(root.location.search); id = q.get('town'); dist = q.get('district'); from = q.get('from') } catch (e) { }
   if (id === 'fernvale' || !/^[a-z0-9_-]+$/i.test(id || '')) id = null;
+  /* v98.1475 · TB3: ?district=<d> = one district of a capital (its own map + its own saves '@<town>~<d>') · the main district has no ?district (old saves '@<town>' stay its own) */
+  if (!id || dist === 'main' || !/^[a-z]+$/.test(dist || '')) dist = null;
+  if (!/^[a-z]+$/.test(from || '')) from = null;
+  const SAVE = id ? id + (dist ? '~' + dist : '') : null;
   const KEYS = ['project-a-village-editor-v67', 'project-a-village-main-v1', 'project-a-village-custom-places-v1', 'project-a-village-hidden-places-v1', 'project-a-village-prefabs-v1'];
   const PRE = 'es-base:';   /* editor-store keeps the pushed copy of each key under this prefix */
-  const suffix = k => { if (!id || typeof k !== 'string') return k; const b = k.startsWith(PRE) ? k.slice(PRE.length) : k; return KEYS.includes(b) ? k + '@' + id : k };
+  const suffix = k => { if (!id || typeof k !== 'string') return k; const b = k.startsWith(PRE) ? k.slice(PRE.length) : k; return KEYS.includes(b) ? k + '@' + SAVE : k };
   if (id && root.Storage) {
     const P = root.Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem;
     P.getItem = function (k) { return g.call(this, suffix(k)) };
@@ -32,7 +37,11 @@
     const st = map.stations || [], base = [], places = {}, acts = {}, pictures = {};   /* acts: place id → the station's anchors ('at:inn' …) — the world map's options are tied to them (TODO 48.15 TB1f step 3) */
     const sq = { id: 'square', name: 'ลานกลางเมือง', ...pct({ x: proj(0, 0).x, y: proj(0, 0).y + 3.4 * 14 }) };
     base.push(['square', sq.name, sq.x, sq.y, 1.7, 1.7, 35, '#82b6b5']); places.square = { x: sq.x, y: sq.y, facing: 'SW' };
+    const links = {}; let spawnAt = null;
     st.forEach((s, i) => {
+      if (s.link) { const pid = 'link-' + s.link, du = s.door?.du || 0, dv = s.door?.dv || 1.6, c = proj(s.u * K, s.v * K), p = pct({ x: c.x, y: c.y + 2.8 * 14 });   /* v98.1475 · TB3: a gate to another district */
+        base.push([pid, s.name, p.x, p.y, .8, .6, 70, '#8a7a5a']); places[pid] = { x: p.x, y: p.y, facing: 'SW' }; acts[pid] = [].concat(s.actions || []); links[pid] = s.link;
+        if (s.link === map.from) spawnAt = proj((s.u + du) * K, (s.v + dv + .6) * K); return }
       const u = s.u * K, v = s.v * K, w = Math.max(1.2, s.w * K / 2), d = Math.max(1.2, s.d * K / 2), c = proj(u, v), p = pct({ x: c.x, y: c.y + (w + d) * 14 });   /* village w / d are HALF extents */
       const house = /^house/.test(s.id), facing = FACE[s.face] || 'SW';
       // Dedicated town pictures survive conversion to the village renderer.
@@ -42,9 +51,10 @@
     });
     const roads = [], kinds = [];
     for (const r of map.roads || []) { if (!r.pts || r.pts.length < 2) continue; roads.push(r.pts.map(([u, v]) => { const p = proj(u * K, v * K); return { x: Math.round(p.x), y: Math.round(p.y), w: r.kind === 'main' ? .745 : .5 } })); kinds.push(r.kind === 'main' ? 'main' : 'lane') }
-    const ex = map.exit || { u: 0, v: 13.4 }, ep = pct(proj(ex.u * K, ex.v * K), 2, 98), sp = proj(ex.u * K, ex.v * K - 3);
+    const ex = map.exit || { u: 0, v: 13.4 }, ep = pct(proj(ex.u * K, ex.v * K), 2, 98), sp = spawnAt || proj(ex.u * K, ex.v * K - 3);
     const exits = [['ทางเข้าออกหมู่บ้าน', 51, 5], ['ประตูหมู่บ้าน', 92, 10], ['ทางเข้าออกหมู่บ้าน', 94, 52], ['ทางเข้าออกหมู่บ้าน', 92, 87], ['ประตูหมู่บ้าน', ep.x, ep.y], ['ทางเข้าออกหมู่บ้าน', 6, 17]];
-    return { acts, pictures, terrain: map.terrain || [], id: tid, name: (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
+    const tname = (root.Settlements?.SETTLEMENTS?.[tid]?.name) || map.name || tid;
+    return { acts, pictures, links, district: map.district || null, districtName: map.districtName || '', terrain: map.terrain || [], id: tid, name: map.districtName ? tname + ' · ' + map.districtName : tname, base, exits, EXIT_ON: [false, false, false, false, true, false], spawn: { x: sp.x, y: sp.y }, layout: { version: 1, grid: 1, places, exits: {}, roads, kinds, links: [], assets: {} } };
   }
   /* v98.1380 · step 4: the builder's terrain zones (water band · rocky slope · camp fire) painted onto the ground (TownPaint masks) when the town has no saved ground of its own */
   function paintTerrain(P, tid) {
@@ -62,13 +72,31 @@
     return n;
   }
   const cache = {};
-  function get(tid) {
-    tid = tid || id; if (!tid) return null; if (cache[tid]) return cache[tid];
+  /* v98.1475 · TB3: the districts of a town ([{ id, name, main }] · null = one map) */
+  function districts(tid) { try { return root.TownBuilder?.districtsFor?.(tid || id) || null } catch (e) { return null } }
+  function get(tid, d, fromD) {
+    tid = tid || id; if (!tid) return null;
+    if (tid === id && d === undefined) { d = dist; fromD = from }
+    const D = districts(tid), dd = D ? (D.find(x => x.id === d) || D[0]) : null, ck = tid + '~' + (dd ? dd.id : '') + '<' + (fromD || ''); if (cache[ck]) return cache[ck];
+    const tag = m => { if (dd) { m.district = dd.id; m.districtName = dd.name; m.from = fromD || null } return m };
     /* v98.1375 · step 3: the 4 HAND-MADE towns (deepcairn · northgate · lakenhold · thornwatch) keep their hand-made plan (or the creator's edited copy) and are converted the same way */
-    const TW = root.TownWalkMaps; if (TW?.TOWNS?.includes(tid)) { const m = TW.mapOf(tid); return m ? (cache[tid] = fromSub(m, tid)) : null }
-    const TB = root.TownBuilder, SET = root.Settlements; if (!TB || !SET) return null;
-    const spec = TB.specFor(tid, {}); if (!spec) return null; spec.village = true; const b = TB.build(spec); if (!b) return null;
-    return (cache[tid] = fromSub(b.map, tid));
+    const TW = root.TownWalkMaps, TB = root.TownBuilder;
+    if (TW?.TOWNS?.includes(tid) && (!dd || dd.main)) { let m = TW.mapOf(tid); if (!m) return null;
+      if (dd && TB?.addLinks) { m = JSON.parse(JSON.stringify(m)); TB.addLinks(m, D.filter(x => !x.main), 7) }   /* a copy: the hand map itself never changes */
+      return (cache[ck] = fromSub(tag(m), tid)) }
+    const SET = root.Settlements; if (!TB || !SET) return null;
+    const spec = TB.specFor(tid, dd ? { district: dd.id } : {}); if (!spec) return null; spec.village = true; const b = TB.build(spec); if (!b) return null;
+    return (cache[ck] = fromSub(tag(b.map), tid));
+  }
+  /* v98.1475 · TB3: walk through a district gate → the other district's map. In the game the host page (js/village-town-bridge.js) swaps the frame (loading cover + the right frame id);
+     on its own the page simply goes there. The hero appears at the gate he came through (?from=). */
+  function go(to) {
+    if (!id) return false; const D = districts(id); if (!D || !D.some(x => x.id === to)) return false;
+    let q; try { q = new URLSearchParams(root.location.search) } catch (e) { return false }
+    q.set('town', id); if (D.find(x => x.id === to).main) q.delete('district'); else q.set('district', to); q.set('from', dist || 'main');
+    const src = 'village-town.html?' + q.toString();
+    try { if (root.parent && root.parent !== root) { root.parent.postMessage({ source: 'project-a-town', type: 'district', town: id, district: to, src }, '*'); return true } } catch (e) { }
+    root.location.replace(src); return true;
   }
   /* EDITOR: in the editor's 🏘 เมือง tab (village-town.html?edit=1&town=<id>) a small picker switches town (each town has its own saves) */
   function picker() {
@@ -76,9 +104,12 @@
     if (q.get('edit') !== '1' || !(id || q.get('towns') === '1')) return;
     const SET = root.Settlements, ids = Object.keys((SET && SET.SETTLEMENTS) || {}).filter(t => t !== 'fernvale' && root.TownBuilder?.specFor?.(t, {}));
     const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:99999;background:#fff8e6;border:2px solid #8a5a2b;border-radius:8px;padding:4px 8px;font:13px AgThai,system-ui,sans-serif;color:#3a2410;display:flex;gap:6px;align-items:center';
-    box.innerHTML = '<b>🏘 เมือง</b><select id="townPick">' + ['fernvale', ...ids].map(t => `<option value="${t}"${(id || 'fernvale') === t ? ' selected' : ''}>${(SET.SETTLEMENTS[t] && SET.SETTLEMENTS[t].name) || t}</option>`).join('') + '</select><small>เซฟแยกรายเมือง · เมืองใหม่เริ่มจากผังอัตโนมัติ</small>';
+    const D = id ? districts(id) : null;
+    box.innerHTML = '<b>🏘 เมือง</b><select id="townPick">' + ['fernvale', ...ids].map(t => `<option value="${t}"${(id || 'fernvale') === t ? ' selected' : ''}>${(SET.SETTLEMENTS[t] && SET.SETTLEMENTS[t].name) || t}</option>`).join('') + '</select>'
+      + (D ? '<select id="districtPick">' + D.map(d => `<option value="${d.id}"${(dist || 'main') === d.id ? ' selected' : ''}>${d.name}</option>`).join('') + '</select>' : '') + '<small>เซฟแยกรายเมือง/ย่าน · เมืองใหม่เริ่มจากผังอัตโนมัติ</small>';
     document.body.appendChild(box);
-    box.querySelector('select').onchange = e => { const t = e.target.value; q.delete('town'); if (t !== 'fernvale') q.set('town', t); q.set('towns', '1'); root.location.search = '?' + q.toString() };
+    box.querySelector('#townPick').onchange = e => { const t = e.target.value; q.delete('town'); q.delete('district'); q.delete('from'); if (t !== 'fernvale') q.set('town', t); q.set('towns', '1'); root.location.search = '?' + q.toString() };
+    const dp = box.querySelector('#districtPick'); if (dp) dp.onchange = e => { q.delete('from'); if (e.target.value === 'main') q.delete('district'); else q.set('district', e.target.value); root.location.search = '?' + q.toString() };
   }
   if (root.document) root.document.addEventListener('DOMContentLoaded', () => setTimeout(picker, 400));
   /* DOOR FIXER (runs in the village page, only for ?town): the engine draws every place with its own picture and red frame, whose size the plan does not know. A place whose default door falls
@@ -96,6 +127,6 @@
     }
     return n;
   }
-  root.TownMaps = { paintTerrain, id, on: !!id, keys: KEYS, suffix, get, fromSub, fixDoors };
+  root.TownMaps = { paintTerrain, id, district: dist, from, on: !!id, keys: KEYS, suffix, get, fromSub, fixDoors, districts, go };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownMaps;
 })(typeof window !== 'undefined' ? window : globalThis);
