@@ -83,7 +83,7 @@
       const n = t.querySelector('.nt-next'); if (n && onTop(n)) click(n); else press(f.w, 'Enter'); return 'คุยกับ NPC → ถัดไป' },
     (f) => { for (const id of ['#btTalk', '#itemGet', '#vsv', '#fbCond', '#fbFace']) { const e = $(f.d, id); if (e) { press(f.w, 'Enter'); return { '#btTalk': 'บทพูดในการต่อสู้', '#itemGet': 'ได้ไอเทม', '#vsv': 'หน้าสรุปผลการต่อสู้', '#fbCond': 'เช็กเงื่อนไขการต่อสู้', '#fbFace': 'เลือกทิศหันหน้า' }[id] + ' → ถัดไป' } } },
     /* lesson / tip cards: their one "เข้าใจแล้ว" */
-    (f) => { for (const e of f.d.querySelectorAll('#fbCoach,#tipCard,.game-tip,.starter-kit,#starterKit')) { if (!shown(e)) continue; const b = btns(e).filter(b => !/^(✕|×)$/.test(label(b)))[0]; if (b) { click(b); return 'บทเรียน/คำแนะนำ → "' + label(b).slice(0, 20) + '"' } } },
+    (f) => { for (const e of f.d.querySelectorAll('#fbCoach,#tipCard,.game-tip,.starter-kit,#starterKit')) { if (!shown(e)) continue; const b = btns(e).filter(b => !/^(✕|×)$/.test(label(b)))[0]; if (b) { click(b); return 'บทเรียน/คำแนะนำ' + (e.id ? ' #' + e.id : '') + ' → "' + label(b).slice(0, 20) + '"' } } },
     /* a choice list or any open window: a random choice when it offers several, else the highlighted / only button */
     (f) => {
       const wins = [...f.d.querySelectorAll('dialog[open],[role=dialog],[aria-modal=true],.wm-modal,.place-card,#placeCard,#villageDialog')].filter(shown);
