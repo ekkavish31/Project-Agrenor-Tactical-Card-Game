@@ -8,6 +8,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['release-*']
+    branches: [main]
+    paths: ['.github/workflows/deploy-pages.yml']
 permissions:
   contents: read
   pages: write
@@ -17,6 +19,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.event.head_commit.message, 'v98.1475 PMD Fernvale ironwork release')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
