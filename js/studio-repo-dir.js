@@ -5,7 +5,9 @@
    · writes and deletes are STAGED in this browser (IndexedDB) until RepoDir.pushStaged() commits them to GitHub in one commit. */
 (function (root) {
   'use strict';
-  const REPO = 'ekkavish31/Project-Agrenor-Tactical-Card-Game', TREE_KEY = 'project-a-repo-tree-v1';
+  const REPO = 'ekkavish31/Project-Agrenor-Tactical-Card-Game', TREE_KEY = 'project-a-repo-tree-v2';
+  /* v98.1473 · assets/… live in their own repo (path without "assets/") — see js/github-push.js */
+  const ASSETS_REPO = 'ekkavish31/agrenor-assets', isA = p => /^assets\//.test(p), repoOf = p => isA(p) ? ASSETS_REPO : REPO, inRepo = p => isA(p) ? p.slice(7) : p;
   const staged = new Map();           // path -> Blob (write) | null (delete)
   let tree = null, ready = null;      // tree: Set of every file path in the repo
   const listeners = [];
@@ -13,7 +15,7 @@
   const shown = () => { let n = 0; for (const p of staged.keys()) if (!/^assets\/_versions\//.test(p)) n++; return n };
   const notify = () => listeners.forEach(f => { try { f(shown()) } catch (e) {} });
   const rel = p => p.split('/').map(encodeURIComponent).join('/');
-  const raw = p => 'https://raw.githubusercontent.com/' + REPO + '/main/' + rel(p);
+  const raw = p => 'https://raw.githubusercontent.com/' + repoOf(p) + '/main/' + rel(inRepo(p));
   const nf = n => Object.assign(new DOMException('not found: ' + n, 'NotFoundError'));
 
   function idb() { return new Promise((res, rej) => { const r = indexedDB.open('asset-studio', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) }) }
@@ -38,15 +40,15 @@
   const apiH = () => { const tok = root.GitHubPush?.config?.().token, h = { Accept: 'application/vnd.github+json' }; if (tok) h.Authorization = 'Bearer ' + tok; return h };
   const shaCache = new Map();
   async function freshSha(path) { const c = shaCache.get(path); if (c && Date.now() - c.t < 20000) return c.sha;
-    try { const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path.split('/').map(encodeURIComponent).join('/') + '?ref=main', { headers: apiH(), cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); if (!j || !j.sha) return null; shaCache.set(path, { sha: j.sha, t: Date.now() }); return j.sha } catch (e) { return null } }
+    try { const r = await fetch('https://api.github.com/repos/' + repoOf(path) + '/contents/' + inRepo(path).split('/').map(encodeURIComponent).join('/') + '?ref=main', { headers: apiH(), cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); if (!j || !j.sha) return null; shaCache.set(path, { sha: j.sha, t: Date.now() }); return j.sha } catch (e) { return null } }
   async function gitSha(blob) { const b = new Uint8Array(await blob.arrayBuffer()), h = new TextEncoder().encode('blob ' + b.length + '\0'), all = new Uint8Array(h.length + b.length); all.set(h); all.set(b, h.length);
     const d = await crypto.subtle.digest('SHA-1', all); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('') }
-  async function apiBlob(sha) { try { const r = await fetch('https://api.github.com/repos/' + REPO + '/git/blobs/' + sha, { headers: { ...apiH(), Accept: 'application/vnd.github.raw' }, cache: 'no-store' }); return r.ok ? await r.blob() : null } catch (e) { return null } }
+  async function apiBlob(sha, path) { try { const r = await fetch('https://api.github.com/repos/' + repoOf(path || '') + '/git/blobs/' + sha, { headers: { ...apiH(), Accept: 'application/vnd.github.raw' }, cache: 'no-store' }); return r.ok ? await r.blob() : null } catch (e) { return null } }
 
   /* v98.136 · a staged manifest must not overwrite newer work on main (js/manifest-merge.js). When the first manifest edit is staged, the main manifest it is based on is kept
      (IndexedDB 'repo-staged-base'); on open and right before a push the staged manifest is merged with main's current one. */
   const MANI = ['data/asset-manifest.json', 'js/asset-manifest.js'];
-  async function headText(path) { const sha = await freshSha(path); if (sha) { const b = await apiBlob(sha); if (b) return { text: await b.text(), sha } }
+  async function headText(path) { const sha = await freshSha(path); if (sha) { const b = await apiBlob(sha, path); if (b) return { text: await b.text(), sha } }
     try { const r = await fetch(rel(path), { cache: 'no-cache' }); if (r.ok) return { text: await r.text(), sha: null } } catch (e) { } return null }
   async function recordBase() { const cur = await idbGet('repo-staged-base'); if (cur && cur.text) return; const h = await headText('data/asset-manifest.json'); if (h) await idbSet('repo-staged-base', { text: h.text, sha: h.sha, at: Date.now() }) }
   let lastRebase = null;
@@ -65,9 +67,9 @@
     try {
       const tok = root.GitHubPush?.config?.().token, h = { Accept: 'application/vnd.github+json' };
       if (tok) h.Authorization = 'Bearer ' + tok;
-      const r = await fetch('https://api.github.com/repos/' + REPO + '/git/trees/main?recursive=1', { headers: h });
-      if (!r.ok) throw Error('HTTP ' + r.status);
-      list = (await r.json()).tree.filter(x => x.type === 'blob').map(x => x.path);
+      const [r, ra] = await Promise.all([REPO, ASSETS_REPO].map(n => fetch('https://api.github.com/repos/' + n + '/git/trees/main?recursive=1', { headers: h })));
+      if (!r.ok) throw Error('HTTP ' + r.status); if (!ra.ok) throw Error('HTTP ' + ra.status);
+      list = [...(await r.json()).tree.filter(x => x.type === 'blob').map(x => x.path), ...(await ra.json()).tree.filter(x => x.type === 'blob').map(x => 'assets/' + x.path)];
     } catch (e) {
       // offline / rate limited: fall back to the manifest (images) plus the files Asset Studio itself needs
       const s = new Set(['data/asset-manifest.json', 'js/asset-manifest.js', 'js/animation-data.js', 'js/tactics-sprites.js', 'js/tactics-core.js']);
@@ -97,7 +99,7 @@
         if (rc && rc.b) {
           const fresh = await freshSha(path);
           if (fresh && fresh !== await gitSha(rc.b)) {   /* the branch moved past what this browser pushed: forget the remembered copy, read the branch's own blob */
-            recent.delete(path); persistRecent(); const b = await apiBlob(fresh); if (b) return new File([b], name, { type: /\.json$/i.test(path) ? 'application/json' : /\.js$/i.test(path) ? 'text/javascript' : b.type });
+            recent.delete(path); persistRecent(); const b = await apiBlob(fresh, path); if (b) return new File([b], name, { type: /\.json$/i.test(path) ? 'application/json' : /\.js$/i.test(path) ? 'text/javascript' : b.type });
           } else {
           try { const r = await fetch(rel(path), { cache: 'no-cache' }); if (r.ok) { const b = await r.blob(); if (b.size === rc.b.size) { recent.delete(path); persistRecent(); return new File([b], name, { type: b.type }) } } } catch (e) {}
           return new File([rc.b], name, { type: rc.b.type });

@@ -10647,3 +10647,10 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 ## v98.1472 · 14 ธ.ค. 2026 — Arz ท่าพักในหมู่บ้าน
 - เพิ่มชีทต้นฉบับ 2 ท่าต่อภาพใน assets/characters/hero-male/village/source-hd และเปลี่ยนภาพใช้งาน 11 ท่า รวมยืดตัวและหาว NE ฉบับแก้ เก็บเท้าเอว NE เดิมไว้ก่อน
 - ปรับจุดกะพริบตาและแนวผม ใช้ภาพจริงในหน้าตรวจท่าพัก ป้องกันภาพทดลองสีชุดเก่าแสดงทับ
+
+## v98.1473 — 14 ธ.ค. 2026 · ย้ายภาพออกไป repo แยก `ekkavish31/agrenor-assets`
+- repo โค้ดบวมถึง 1.49 GB (ภาพ 588 MB + ประวัติภาพเก่า ~850 MB) · ภาพ/เสียง/ฟอนต์ทั้งโฟลเดอร์ `assets/` (6,798 ไฟล์) ย้ายไป repo `agrenor-assets` (path เดิมตัด `assets/` นำหน้า) · repo โค้ดไม่เก็บ `assets/` แล้ว (`.gitignore`)
+- เกมยังเรียก `assets/...` โดเมนเดิม: `tools/build-site.cjs` ดึง repo ภาพมาไว้ที่ `assets/` เองเมื่อไม่มี แล้วรวมเป็น `_site/` เดียว (GitHub Pages และ Cloudflare) · manifest, `sw.js`, path ในโค้ดไม่ต้องแก้
+- `tools/fetch-assets.cjs` ใหม่: clone/pull repo ภาพมาไว้ที่ `assets/` (บรานช์ชื่อเดียวกับบรานช์โค้ดถ้ามี ไม่งั้น main · `ASSETS_TOKEN` ถ้า repo ภาพเป็น private)
+- editor (`js/github-push.js`): ไฟล์ `assets/*` push เข้า repo ภาพก่อน แล้วจึง push โค้ด/manifest เข้า repo เกม · ตัดภาพซ้ำเทียบกับ repo ภาพ · ปุ่มทดสอบ token เช็กสิทธิ์ทั้งสอง repo · ตัวอ่านรายชื่อภาพ (`js/studio-repo-dir.js`, `js/village-repo-assets.js`, `object-asset-studio.html`) อ่านจาก repo ภาพ
+- workflow tests / asset-validation / deploy ดึงภาพก่อนรัน · `tools/work-end.cjs` ส่งภาพใน `assets/` ก่อนส่งโค้ด

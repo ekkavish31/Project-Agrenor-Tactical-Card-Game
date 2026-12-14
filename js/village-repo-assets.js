@@ -59,11 +59,11 @@
     const saved = JSON.parse(localStorage.getItem(REPO_ASSET_CACHE) || '[]');
     if (Array.isArray(saved) && saved.length) saved.forEach(registerRepoAsset);
     /* only to notice pictures pushed after this page's catalogue was built — failures change nothing */
-    const response = await fetch('https://api.github.com/repos/ekkavish31/Project-Agrenor-Tactical-Card-Game/git/trees/main?recursive=1', { headers: { Accept: 'application/vnd.github+json' } });
+    const response = await fetch('https://api.github.com/repos/ekkavish31/agrenor-assets/git/trees/main?recursive=1'   /* v98.1473 · pictures live in the asset repo (paths without "assets/") */, { headers: { Accept: 'application/vnd.github+json' } });
     if (!response.ok) throw new Error('GitHub asset list unavailable');
     const tree = await response.json();
     if (!Array.isArray(tree.tree)) throw new Error('Invalid GitHub asset list');
-    const paths = tree.tree.filter(x => x.type === 'blob' && x.path.startsWith('assets/') && /\.(png|webp|jpe?g)$/i.test(x.path)).map(x => x.path);
+    const paths = tree.tree.filter(x => x.type === 'blob' && /\.(png|webp|jpe?g)$/i.test(x.path)).map(x => 'assets/' + x.path);
     paths.forEach(registerRepoAsset);
     try { localStorage.setItem(REPO_ASSET_CACHE, JSON.stringify(paths)) } catch (_) { }
     thumbCache.clear();
