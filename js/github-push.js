@@ -5,7 +5,7 @@
 (function(){'use strict';
 const KEY='projectA.github',API='https://api.github.com';
 const defaults={owner:'ekkavish31',repo:'Project-Agrenor-Tactical-Card-Game',branch:'main',assetsRepo:'agrenor-assets',assetsBranch:'main',token:'',auto:true,review:false,cart:true};
-/* v98.1473 · pictures/audio live in their own repo (ekkavish31/agrenor-assets = the game's assets/ folder, path without "assets/"): files under assets/ are read from and pushed there, the rest to the game repo. The deploy workflow puts both together, so the game still loads assets/… */
+/* v98.1474 · pictures/audio live in their own repo (ekkavish31/agrenor-assets = the game's assets/ folder, path without "assets/"): files under assets/ are read from and pushed there, the rest to the game repo. The deploy workflow puts both together, so the game still loads assets/… */
 const isAsset=p=>/^assets\//.test(p),assetPath=p=>p.replace(/^assets\//,'');
 function config(){try{return{...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return{...defaults}}}
 function save(c){try{localStorage.setItem(KEY,JSON.stringify({...config(),...c}))}catch(e){}}
@@ -91,9 +91,9 @@ async function bumpScriptVersions(files,ver,read){const js=files.filter(f=>!f.re
 /* v98.649 · fewer files per push: (1) the editors' local safety copies under assets/_versions/ never go to GitHub (git history is the undo), (2) a picture whose bytes are identical to the one already on GitHub is not uploaded again */
 async function gitSha(content){const buf=typeof content==='string'?new TextEncoder().encode(content):new Uint8Array(await new Blob([content]).arrayBuffer()),hd=new TextEncoder().encode('blob '+buf.length+'\0'),all=new Uint8Array(hd.length+buf.length);all.set(hd);all.set(buf,hd.length);return [...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(b=>b.toString(16).padStart(2,'0')).join('')}
 async function trimFiles(files){files=files.filter(f=>f.remove||!/^assets\/_versions\//.test(f.path));const bin=files.filter(f=>!f.remove&&isAsset(f.path)&&typeof f.content!=='string'&&/\.(png|webp|jpe?g|gif)$/i.test(f.path));if(!bin.length)return files;
- let map;try{const t=await ajson('/git/trees/'+config().assetsBranch+'?recursive=1');if(t.truncated||!Array.isArray(t.tree))return files;map=new Map(t.tree.map(e=>[e.path,e.sha]))}catch(e){return files}   /* v98.1473 · pictures are compared with the asset repo */
+ let map;try{const t=await ajson('/git/trees/'+config().assetsBranch+'?recursive=1');if(t.truncated||!Array.isArray(t.tree))return files;map=new Map(t.tree.map(e=>[e.path,e.sha]))}catch(e){return files}   /* v98.1474 · pictures are compared with the asset repo */
  const same=new Set();for(const f of bin){try{const k=assetPath(f.path);if(map.get(k)&&map.get(k)===await gitSha(f.content))same.add(f)}catch(e){}}return same.size?files.filter(f=>!same.has(f)):files}
-/* v98.1473 · one commit on the asset repo (retries when someone pushed pictures in between: the tree is applied on top of the newest asset commit) */
+/* v98.1474 · one commit on the asset repo (retries when someone pushed pictures in between: the tree is applied on top of the newest asset commit) */
 async function pushAssetTree(atree,msg){const c=config();for(let i=1;;i++){const ref=await ajson('/git/ref/heads/'+c.assetsBranch),base=await ajson('/git/commits/'+ref.object.sha);
  const t=await ajson('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree:atree})}),cm=await ajson('/git/commits',{method:'POST',body:JSON.stringify({message:msg,tree:t.sha,parents:[ref.object.sha]})});
  try{await call('/git/refs/heads/'+c.assetsBranch,{method:'PATCH',assets:true,body:JSON.stringify({sha:cm.sha,force:false})});return cm.sha}catch(e){if(e.status!==422||i>=3)throw e}}}
@@ -109,7 +109,7 @@ async function commit(message,build,onStatus=()=>{},opt={}){const c=config();if(
   try{await bumpScriptVersions(files,ver,p=>readText(p,head))}catch(e){}
   const msg=ver?ver+': '+review:review;
   say(2,'กำลังอัปโหลด '+files.length+' ไฟล์…');const tree=[],atree=[];let n=0;ui.files(0,files.length);for(const f of files){gate();const a=isAsset(f.path),dst=a?atree:tree,path=a?assetPath(f.path):f.path;if(f.remove){dst.push({path,mode:'100644',type:'blob',sha:null});ui.files(++n,files.length);continue}const blob=await json('/git/blobs',{method:'POST',assets:a,body:JSON.stringify({content:await b64(f.content),encoding:'base64'})});dst.push({path,mode:'100644',type:'blob',sha:blob.sha});ui.files(++n,files.length)}
-  if(atree.length&&!assetsSent){gate();say(3,'กำลังส่งภาพ '+atree.length+' ไฟล์เข้า repo ภาพ…');await pushAssetTree(atree,msg);assetsSent=true}   /* v98.1473 · pictures go first: the game commit that names them comes after, so the game never points at a picture that is not there yet */
+  if(atree.length&&!assetsSent){gate();say(3,'กำลังส่งภาพ '+atree.length+' ไฟล์เข้า repo ภาพ…');await pushAssetTree(atree,msg);assetsSent=true}   /* v98.1474 · pictures go first: the game commit that names them comes after, so the game never points at a picture that is not there yet */
   gate();say(3,'กำลังสร้าง commit '+(ver||'')+'…');const t=await json('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree})}),cm=await json('/git/commits',{method:'POST',body:JSON.stringify({message:msg,tree:t.sha,parents:[head]})});
   gate();ui.lock();say(4,'กำลังอัปเดตเกมบน GitHub…');
   try{await call('/git/refs/heads/'+c.branch,{method:'PATCH',body:JSON.stringify({sha:cm.sha,force:false})});try{ES()?.afterPush(files)}catch(e){}const tag=(ver?ver+' ':'')+'('+cm.sha.slice(0,7)+')';onStatus('push แล้ว · '+tag);ui.ok(tag,'commit '+cm.sha.slice(0,7)+' · '+files.length+' ไฟล์: '+files.filter(f=>f.path!=='js/game-version.js').map(f=>f.path.split('/').pop()).slice(0,8).join(', ')+(files.length>9?' และอีก '+(files.length-9):''));return tag}

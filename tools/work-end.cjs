@@ -3,7 +3,7 @@ const { spawnSync } = require('node:child_process'), path = require('node:path')
 const cwd = path.join(__dirname, '..'), git = (...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
 if (git('--version').error) { console.log('ไม่พบ Git — ติดตั้งจาก git-scm.com ก่อน'); process.exit(1) }
 const msg = process.argv.slice(2).join(' ') || 'งานจากเครื่อง ' + os.hostname() + ' · ' + new Date().toLocaleString('th-TH');
-/* v98.1473 · assets/ is its own repo (ekkavish31/agrenor-assets): send the pictures first, then the code that names them */
+/* v98.1474 · assets/ is its own repo (ekkavish31/agrenor-assets): send the pictures first, then the code that names them */
 const fs = require('node:fs'), adir = path.join(cwd, 'assets');
 if (fs.existsSync(path.join(adir, '.git'))) { const ag = (...a) => spawnSync('git', a, { cwd: adir, encoding: 'utf8' }); ag('add', '-A'); const ast = ag('status', '--porcelain').stdout.trim();
   if (ast) { const c = ag('commit', '-m', msg); if (c.status) { console.log(c.stdout + c.stderr); process.exit(1) } console.log('ภาพ: บันทึกแล้ว ' + ast.split('\n').length + ' ไฟล์') }

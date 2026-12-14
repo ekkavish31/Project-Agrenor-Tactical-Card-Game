@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const REPO = 'ekkavish31/Project-Agrenor-Tactical-Card-Game', TREE_KEY = 'project-a-repo-tree-v2';
-  /* v98.1473 · assets/… live in their own repo (path without "assets/") — see js/github-push.js */
+  /* v98.1474 · assets/… live in their own repo (path without "assets/") — see js/github-push.js */
   const ASSETS_REPO = 'ekkavish31/agrenor-assets', isA = p => /^assets\//.test(p), repoOf = p => isA(p) ? ASSETS_REPO : REPO, inRepo = p => isA(p) ? p.slice(7) : p;
   const staged = new Map();           // path -> Blob (write) | null (delete)
   let tree = null, ready = null;      // tree: Set of every file path in the repo
