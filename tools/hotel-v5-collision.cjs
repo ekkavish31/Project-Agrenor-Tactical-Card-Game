@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v98.1475 · Fernvale Hotel V5 (place `inn`) · walk-block frame (red, zb) from the 3D model's own collision data.
+/* v98.1476 · Fernvale Hotel V5 (place `inn`) · walk-block frame (red, zb) from the 3D model's own collision data.
 
    The picture assets/village-town/inn.webp is a render of assets/village-town/hotel-v5/Hotel-v5.glb (tools/render-glb-iso),
    but the place still walled the hero with a hand-painted red frame for the OLD hotel picture. This tool turns the model's

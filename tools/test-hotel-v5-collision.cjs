@@ -1,4 +1,4 @@
-/* node tools/test-hotel-v5-collision.cjs   (v98.1475)
+/* node tools/test-hotel-v5-collision.cjs   (v98.1476)
    Fernvale hotel (`inn`) walls follow the Hotel V5 model, not the old picture's hand-painted red frame:
      1 the layout's inn red frame is exactly what tools/hotel-v5-collision.cjs makes from hotel-v5/site.json
      2 in the real village: inside every model wall = blocked · the front stairs, both porch decks' open strip and the
