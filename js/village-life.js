@@ -218,8 +218,19 @@
   for (const [id, from] of Object.entries({ tess: 'brookmere', pell: 'brookmere', graven: 'haven', ash: 'haven', bram: 'haven', luna: 'northgate', hugo: 'northgate', finn: 'wander' })) if (P[id]) P[id].from = from;
   // v94.02: who knows the hero from childhood (familiar greeting) and who meets them as a stranger
   for (const p of Object.values(P)) p.familiar = !p.visit && !['sigrid', 'mil', 'nadia'].includes(p.id);
-  /* is p in Fernvale at this day/hour? (residents always) */
+  /* v98.1464 · TODO 48.14 B3 ข้อ 1 (ผู้สร้างให้ AI กำหนด 14 ธ.ค. 2026): the call-up takes four named villagers of Fernvale from the "signs" stage (war 2 · js/crossroads.js farmLabor
+     "เกณฑ์ไปเก้าคน") until the war is over (stage end / an ending). If Oren bargained the quota down (farmLabor → farmWay 'bargain' · "ลดโควตาไปสามคน") three come home; Ken stays with the army.
+     Not drafted: the mother, children, the old, the companions, the people the stores and the story need (smith · healer · headman · teacher · inn · shop). */
+  const DRAFT = ['ken', 'joe', 'shep', 'bryn'], DRAFT_BACK = ['joe', 'shep', 'bryn'];
+  function drafted(id, g) {
+    if (!DRAFT.includes(id)) return false;
+    try { g ||= root.WorldState?.game?.(); const M = root.MainStory; if (!g || !M) return false;
+      if (!M.atLeast(g, 'signs') || M.atLeast(g, 'end') || M.flag(g, 'ending')) return false;
+      return !(M.flag(g, 'farmWay') === 'bargain' && DRAFT_BACK.includes(id)) } catch (e) { return false }
+  }
+  /* is p in Fernvale at this day/hour? (residents always · v98.1464 not while drafted) */
   function present(p, day, hour) {
+    if (p && drafted(p.id)) return false;
     const v = p?.visit; if (!v) return true;
     if (v.daily) return hour >= v.daily[0] && hour < v.daily[1];
     const k = (((day - 1 + (v.offset || 0)) % v.every) + v.every) % v.every;
@@ -280,6 +291,6 @@
     if (S.party.length < MAX_ACTIVE) S.party.push(m); else S.bench.push(m);
     return true;
   }
-  root.VillageLife = { VillageClock, P, present, originText, homeOf: p => p.home || Object.keys(HOUSE_OF).find(h => HOUSE_OF[h] === p.id) || null, RECRUIT, ALLY_STATS, HOUSE_OF, placeKind, save, writeSave, join, inParty, MAX_ACTIVE };
+  root.VillageLife = { VillageClock, P, present, drafted, DRAFT, DRAFT_BACK, originText, homeOf: p => p.home || Object.keys(HOUSE_OF).find(h => HOUSE_OF[h] === p.id) || null, RECRUIT, ALLY_STATS, HOUSE_OF, placeKind, save, writeSave, join, inParty, MAX_ACTIVE };
   root.VillageClock = VillageClock;
 })(globalThis);
