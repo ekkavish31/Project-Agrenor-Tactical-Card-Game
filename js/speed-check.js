@@ -155,7 +155,7 @@
     if (fps < 30) hints.push('⚠ ตอนเล่นต่ำกว่า 30 fps'); else if (fps >= HZ * .92) hints.push('✔ ตอนเล่นลื่น (ทันจอ ' + HZ + ' Hz)'); else if (fps >= 55) hints.push('○ ลื่นที่ 60 fps แต่ไม่ทันจอ ' + HZ + ' Hz');
     if (IN) { if (IN.ms > 500) hints.push('⚠ INP ' + IN.ms.toFixed(0) + ' ms (แย่ · เกณฑ์ดี ≤200 ms) → คลิก/กดแล้วเกมตอบช้า: "' + IN.worst.n + '" รอคิว ' + IN.worst.wait.toFixed(0) + ' ms · ทำงาน ' + IN.worst.run.toFixed(0) + ' ms'); else if (IN.ms > 200) hints.push('⚠ INP ' + IN.ms.toFixed(0) + ' ms (ควรปรับ · เกณฑ์ดี ≤200 ms)'); else hints.push('✔ INP ' + IN.ms.toFixed(0) + ' ms (ตอบสนองดี ≤200 ms)') }
     const txt = [
-      '== ตรวจความเร็ว · เกม ' + ((window.GAME_VERSION && window.GAME_VERSION.v) || ('v' + (VER || '?'))) + ' · ' + new Date().toLocaleString('th-TH') + ' ==',
+      '== ตรวจความเร็ว · เกม ' + ((window.GAME_VERSION && window.GAME_VERSION.v) || (VER ? (/^v/.test(VER) ? VER : 'v' + VER) : 'v?')) + ' · ' + new Date().toLocaleString('th-TH') + ' ==',
       'เบราว์เซอร์: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 150),
       'จอ: ' + screen.width + '×' + screen.height + ' · พื้นที่เกม ' + innerWidth + '×' + innerHeight + ' · อัตราพิกเซล ' + (window.devicePixelRatio || 1).toFixed(2) + ' (' + real + ')',
       'เครื่อง: ' + (navigator.hardwareConcurrency || '?') + ' คอร์ · RAM ~' + (navigator.deviceMemory || '?') + ' GB',
