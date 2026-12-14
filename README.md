@@ -1,8 +1,14 @@
-# Project A — v94 · Agrenor Tactical Card Game
+# Project A · Agrenor Tactical Card Game
 
-งานที่เหลือทั้งหมด + บริบทสำหรับส่งต่อ: `docs/TODO.md` (ไฟล์เดียว) · ประวัติ: `docs/CHANGELOG-TH.md`
+เวอร์ชันปัจจุบันดูที่ `js/game-version.js` (แสดงบนหน้าแรกของเกม) · งานที่เหลือของ AI: `docs/TODO.md` · งานที่ผู้สร้างต้องทำเอง: `docs/USER-TODO.md` · ประวัติ: `docs/CHANGELOG-TH.md` (ใหม่สุดอยู่ท้ายไฟล์) · กติกาทำงานใน repo: `AGENTS.md`
 
-เปิดเกม: `index.html`
+เปิดเกม: `index.html` (ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ เช่น `node tools/dev-server.cjs --port 8810`)
+
+## ทดสอบและขึ้นเว็บ
+- รันเทสต์ทั้งหมด: `bash tools/run-tests.sh` (`tools/test-*.cjs` · CI รันให้ทุก PR เข้า `main` ผ่าน `.github/workflows/tests.yml`)
+- ตรวจค่าฐานของเครื่องมือ audit: `node tools/test-audit-baselines.cjs` · Master Audit ทั้งเกม: `.claude/skills/master-audit/SKILL.md`
+- หลัง merge: `node tools/sync-asset-versions.cjs` ให้ `?v=` ตรงกัน
+- ขึ้นเว็บ: workflow `deploy-pages.yml` (สั่งเอง หรือ push tag `release-*`) ใช้ `node tools/build-site.cjs` สร้าง `_site/` (ไม่รวมเครื่องมือ เทสต์ และโฟลเดอร์ `_versions` / `_archive`)
 
 ## โครงสร้างโฟลเดอร์
 | โฟลเดอร์ | เนื้อหา |

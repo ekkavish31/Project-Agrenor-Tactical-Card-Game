@@ -15,7 +15,7 @@ for (const g of L.GATES) { ok(g.re instanceof RegExp && g.id && !ids.has(g.id), 
 /* ---- the oracle: when may each topic be spoken? (idx = stage index · war / inf from the stage table) ---- */
 const ST = MS.STAGES, idxOf = id => ST.findIndex(s => s.id === id);
 const OPEN = {
-  ancient: (i) => i >= idxOf('mine'), hunger: (i) => i >= idxOf('mine'), serrien: (i) => i >= idxOf('release'),
+  ancient: (i) => i >= idxOf('mine'), vaelari: (i, o) => !!o.vaelari, hunger: (i) => i >= idxOf('mine'), serrien: (i) => i >= idxOf('release'),
   supply: (i, o) => !!o.supplyExposed, rangers: (i, o) => i >= idxOf('wake') || !!o.rangersSeen,
   north: (i, o) => o.ended || ST[i].war >= 2, plate: (i) => i >= idxOf('free'),
   draft: (i, o) => o.ended || ST[i].war >= 2, blight: (i, o) => o.ended || Math.max(0, Math.min(3, ST[i].inf - 1)) >= 1
@@ -29,7 +29,7 @@ const talkAll = (M, g, o) => {
   return out.filter(x => typeof x === 'string');
 };
 let seenGated = 0;
-for (const [variant, setup] of [['plain', () => ({})], ['supply exposed + rangers seen', g => { MS.set(g, 'supplyExposed', true); MS.set(g, 'rangersSeen', true); return { supplyExposed: true, rangersSeen: true } }], ['ending reached', g => { MS.set(g, 'ending', 'third'); return { ended: true } }]]) {
+for (const [variant, setup] of [['plain', () => ({})], ['supply exposed + rangers seen', g => { MS.set(g, 'supplyExposed', true); MS.set(g, 'rangersSeen', true); MS.set(g, 'vaelari', 1); return { supplyExposed: true, rangersSeen: true, vaelari: true } }], ['ending reached', g => { MS.set(g, 'ending', 'third'); return { ended: true } }]]) {
   for (const sid of ST.map(s => s.id)) {
     const g = { day: 1, village: { coins: 0, bag: {}, character: { level: 1, xp: 0 }, story: { mode: 'done' } } }; MS.advanceTo(g, sid, { silent: true }); const o = setup(g), i = idxOf(sid);
     global.WorldState = { game: () => g };

@@ -36,8 +36,8 @@
   add('marta', { name: 'มาร์ธา', role: 'เจ้าของโรงแรม "เขากวางทอง"', age: 46, look: { sprite: 'marta', coat: '#8a3a2a', apron: '#f2e6cc', hair: '#c9862e', hat: 'scarf', hatCol: '#e0c08a', longHair: true },
     trait: 'ใจดีแต่ปากจัด จำหน้าแขกได้ทุกคน รู้ข่าวลือทุกเรื่องในหมู่บ้าน', story: 'สามีเคยเป็นนักผจญภัย ออกไปทางป่าใหญ่ทางตะวันออกเมื่อสิบปีก่อนแล้วไม่กลับมา เธอยังเก็บดาบของเขาไว้เหนือเตาผิง',
     likes: 'ลูกค้าที่จ่ายตรงเวลา, ข่าวจากเมืองใหญ่', sched: [[5, 24, 'inn', 'bar']],
-    lines: { morning: ['ตื่นเช้านะ {name} ซุปถั่วหม้อแรกเพิ่งเดือด จะเอาสักชามไหม', 'คืนก่อนมีพ่อค้าพักที่นี่ เล่าว่าทางเหนือหิมะตกก่อนฤดู'], day: ['มองหาเพื่อนร่วมทางอยู่หรือ? คนที่นั่งในร้านฉันมีทั้งดีทั้งเลว เลือกให้ดีล่ะ', 'กระดานข่าวข้างประตูมีงานใหม่ทุกวัน ลองไปดูสิ'], evening: ['ช่วงนี้คนแปลกหน้าเข้าออกเยอะ ตั้งแต่มีข่าวซากเมืองในป่า', 'เหล้าหมักรอบใหม่เพิ่งเปิดถัง ใครสั่งก่อนได้ก่อน'], night: ['ดึกแล้ว ห้องว่างยังมี จะพักไหม คืนละ 10 เหรียญ', 'นาเดียมานั่งมุมนั้นอีกแล้ว … ระวังกระเป๋าเงินของเจ้าด้วย'] },
-    about: ['ดาบเหนือเตาผิงน่ะหรือ ของสามีฉัน เขาบอกว่าจะกลับมาก่อนหิมะตก… นั่นสิบหน้าหนาวมาแล้ว', 'โรงแรมนี้เปิดมาสามชั่วคน ทุกคนในหมู่บ้านเคยมาฉลองที่นี่สักครั้ง'] });
+    lines: { morning: ['ตื่นเช้านะ {name} ซุปถั่วหม้อแรกเพิ่งเดือด จะเอาสักชามไหม', 'คืนก่อนมีพ่อค้าพักที่นี่ เล่าว่าทางเหนือหิมะตกก่อนฤดู'], day: ['มองหาเพื่อนร่วมทางอยู่หรือ? คนที่นั่งในร้านข้ามีทั้งดีทั้งเลว เลือกให้ดีล่ะ', 'กระดานข่าวข้างประตูมีงานใหม่ทุกวัน ลองไปดูสิ'], evening: ['ช่วงนี้คนแปลกหน้าเข้าออกเยอะ ตั้งแต่มีข่าวซากเมืองในป่า', 'เหล้าหมักรอบใหม่เพิ่งเปิดถัง ใครสั่งก่อนได้ก่อน'], night: ['ดึกแล้ว ห้องว่างยังมี จะพักไหม คืนละ 10 เหรียญ', 'นาเดียมานั่งมุมนั้นอีกแล้ว … ระวังกระเป๋าเงินของเจ้าด้วย'] },
+    about: ['ดาบเหนือเตาผิงน่ะหรือ ของสามีข้า เขาบอกว่าจะกลับมาก่อนหิมะตก… นั่นสิบหน้าหนาวมาแล้ว', 'โรงแรมนี้เปิดมาสามชั่วคน ทุกคนในหมู่บ้านเคยมาฉลองที่นี่สักครั้ง'] });
   add('finn', { name: 'ฟินน์', role: 'นักกวีพเนจร', age: 24, look: { sprite: 'finn', coat: '#4a6a9a', hair: '#e0c070', hat: 'hat', hatCol: '#6a3a5a', cape: '#a04a3a', weapon: 'lute' },
     trait: 'ร่าเริง ขี้โม้ แต่งเพลงจากเรื่องของทุกคน', story: 'อ้างว่าเคยร้องเพลงต่อหน้าเจ้าเมืองใหญ่ (ไม่มีใครเชื่อ) กำลังตามหา "เรื่องที่ยังไม่มีใครแต่ง"',
     likes: 'ตำนาน, เหรียญที่โยนให้', sched: [[10, 14, 'square'], [17, 24, 'inn', 'stage'], [0, 2, 'inn', 'stage']],
@@ -130,7 +130,7 @@
   add('vera', { name: 'เวร่า', role: 'แม่ค้าร้านค้า', age: 38, look: { sprite: 'vera', coat: '#6a5a8a', apron: '#e8dcc0', hair: '#3a2a1a', hat: 'scarf', hatCol: '#8a6aa0' },
     trait: 'หัวการค้า ต่อราคาเก่ง', story: 'ค้าขายกับพ่อค้าจากเมืองใหญ่ทุกสัปดาห์', likes: 'กำไร',
     sched: [[7, 19, 'shop', 'counter'], [19, 22, 'home']],
-    lines: { day: ['ของดีราคาไม่แพง … ไม่แพงสำหรับฉันนะ'], evening: ['พ่อค้าจากเมืองใหญ่บอกว่าราคาผลึกในเมืองขึ้นสามเท่า'] }, about: ['ร้านนี้แม่ยกให้ ฉันทำให้มันกำไรขึ้นเท่าตัว'] });
+    lines: { day: ['ของดีราคาไม่แพง … ไม่แพงสำหรับข้านะ'], evening: ['พ่อค้าจากเมืองใหญ่บอกว่าราคาผลึกในเมืองขึ้นสามเท่า'] }, about: ['ร้านนี้แม่ยกให้ ข้าทำให้มันกำไรขึ้นเท่าตัว'] });
   add('graven', { name: 'เกรเวน', role: 'พ่อค้าจากเมือง', age: 50, look: { sprite: 'graven', coat: '#8a6a2a', hair: '#7a6a5a', hat: 'hat', hatCol: '#5a3a1a', beard: '#7a6a5a', cape: '#3a5a6a' },
     trait: 'ช่างคุย ค้าข่าวพอ ๆ กับค้าของ', story: 'นำข่าวซากเมืองในป่าใหญ่ทางตะวันออกมาที่หมู่บ้าน', likes: 'ข่าวลือใหม่ ๆ',
     sched: [[9, 19, 'market'], [19, 24, 'inn', 'table'], [0, 1, 'inn', 'table']],
@@ -218,8 +218,19 @@
   for (const [id, from] of Object.entries({ tess: 'brookmere', pell: 'brookmere', graven: 'haven', ash: 'haven', bram: 'haven', luna: 'northgate', hugo: 'northgate', finn: 'wander' })) if (P[id]) P[id].from = from;
   // v94.02: who knows the hero from childhood (familiar greeting) and who meets them as a stranger
   for (const p of Object.values(P)) p.familiar = !p.visit && !['sigrid', 'mil', 'nadia'].includes(p.id);
-  /* is p in Fernvale at this day/hour? (residents always) */
+  /* v98.1464 · TODO 48.14 B3 ข้อ 1 (ผู้สร้างให้ AI กำหนด 14 ธ.ค. 2026): the call-up takes four named villagers of Fernvale from the "signs" stage (war 2 · js/crossroads.js farmLabor
+     "เกณฑ์ไปเก้าคน") until the war is over (stage end / an ending). If Oren bargained the quota down (farmLabor → farmWay 'bargain' · "ลดโควตาไปสามคน") three come home; Ken stays with the army.
+     Not drafted: the mother, children, the old, the companions, the people the stores and the story need (smith · healer · headman · teacher · inn · shop). */
+  const DRAFT = ['ken', 'joe', 'shep', 'bryn'], DRAFT_BACK = ['joe', 'shep', 'bryn'];
+  function drafted(id, g) {
+    if (!DRAFT.includes(id)) return false;
+    try { g ||= root.WorldState?.game?.(); const M = root.MainStory; if (!g || !M) return false;
+      if (!M.atLeast(g, 'signs') || M.atLeast(g, 'end') || M.flag(g, 'ending')) return false;
+      return !(M.flag(g, 'farmWay') === 'bargain' && DRAFT_BACK.includes(id)) } catch (e) { return false }
+  }
+  /* is p in Fernvale at this day/hour? (residents always · v98.1464 not while drafted) */
   function present(p, day, hour) {
+    if (p && drafted(p.id)) return false;
     const v = p?.visit; if (!v) return true;
     if (v.daily) return hour >= v.daily[0] && hour < v.daily[1];
     const k = (((day - 1 + (v.offset || 0)) % v.every) + v.every) % v.every;
@@ -280,6 +291,6 @@
     if (S.party.length < MAX_ACTIVE) S.party.push(m); else S.bench.push(m);
     return true;
   }
-  root.VillageLife = { VillageClock, P, present, originText, homeOf: p => p.home || Object.keys(HOUSE_OF).find(h => HOUSE_OF[h] === p.id) || null, RECRUIT, ALLY_STATS, HOUSE_OF, placeKind, save, writeSave, join, inParty, MAX_ACTIVE };
+  root.VillageLife = { VillageClock, P, present, drafted, DRAFT, DRAFT_BACK, originText, homeOf: p => p.home || Object.keys(HOUSE_OF).find(h => HOUSE_OF[h] === p.id) || null, RECRUIT, ALLY_STATS, HOUSE_OF, placeKind, save, writeSave, join, inParty, MAX_ACTIVE };
   root.VillageClock = VillageClock;
 })(globalThis);

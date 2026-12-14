@@ -44,7 +44,7 @@ const CREDITS=[
  ['เกม','Project A · Agrenor Tactical Card Adventure'],
  ['ออกแบบและพัฒนา','ผู้สร้างเกม Project A'],
  ['ภาพและแอนิเมชัน','สร้างด้วยเครื่องมือ AI และ Asset Studio ของเกม'],
- ['ดนตรีประกอบ','ไฟล์ใน assets/audio/bgm'],
+ ['ดนตรีประกอบ','ดนตรีประกอบของเกม'],
  ['ฟอนต์','Noto Sans Thai · SIL Open Font License'],
  ['แรงบันดาลใจ','Final Fantasy Tactics · Disgaea']
 ];
@@ -313,7 +313,7 @@ function storyEnd(){if(prologueDone)return;prologueDone=true;TS?.stop();TS=null;
  gbtn.forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.g);if(!inputs[b.dataset.g].value.trim())inputs[b.dataset.g].focus()}));
  f.querySelectorAll('.ts-edit').forEach(b=>b.addEventListener('click',()=>{const i=b.previousElementSibling;i.focus();i.select()}));   /* v98.335 · the pencil: this name can be changed */
  for(const i of Object.values(inputs)){i.addEventListener('focus',()=>i.select());i.addEventListener('input',refresh)}   /* the name fields live outside the picker: typing a name never changes who you play */
-f.onsubmit=async e=>{e.preventDefault();refresh();if(go.disabled||!look)return;const nm=(v,d)=>v.trim().slice(0,16)||d,nameM=nm(inputs.male.value,'Arz'),nameF=nm(inputs.female.value,'Liz'),n=look==='male'?nameM:nameF,sib=look==='male'?nameF:nameM;if(game()?.village){const v=game().village;v.heroName=n;v.siblingName=sib;v.heroNames={male:nameM,female:nameF};doSave()}root.HeroIdentity?.syncHeroName?.();try{root.HeroVariant?.set?.(look);root.HeroVariant?.apply?.(look);root.dispatchEvent(new CustomEvent('hero-look-changed',{detail:look}));const tf=document.querySelector('#villageTownLayer iframe');tf?.contentWindow?.HeroVariant?.set?.(look);tf?.contentWindow?.HeroVariant?.apply?.(look)}catch{}
+f.onsubmit=async e=>{e.preventDefault();refresh();if(go.disabled||!look)return;const nm=(v,d)=>v.replace(/[<>&"'`]/g,'').trim().slice(0,16)||d,/* v98.1455 MA12-8 · the name is put into story lines shown with innerHTML: strip HTML characters */nameM=nm(inputs.male.value,'Arz'),nameF=nm(inputs.female.value,'Liz'),n=look==='male'?nameM:nameF,sib=look==='male'?nameF:nameM;if(game()?.village){const v=game().village;v.heroName=n;v.siblingName=sib;v.heroNames={male:nameM,female:nameF};doSave()}root.HeroIdentity?.syncHeroName?.();try{root.HeroVariant?.set?.(look);root.HeroVariant?.apply?.(look);root.dispatchEvent(new CustomEvent('hero-look-changed',{detail:look}));const tf=document.querySelector('#villageTownLayer iframe');tf?.contentWindow?.HeroVariant?.set?.(look);tf?.contentWindow?.HeroVariant?.apply?.(look)}catch{}
   f.hidden=true;/* v98.1368 · no 'bridge' card any more (creator 3 Dec: after the name form → loading screen → straight into the mother scene; the scene's own first line already says 'เช้าวันแรกก่อนงานเทศกาล') */st.onclick=null;st.onkeydown=null;enter(true)}}
 
 /* ---------- v95.02 · New Game: load everything first, then play the prologue (no stutter while the game page and the town frame are still loading) ---------- */
