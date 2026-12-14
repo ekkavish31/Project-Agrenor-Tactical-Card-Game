@@ -1,6 +1,6 @@
-/* v98.1472 · Developer window — Ctrl+Shift+D anywhere in the game (the village / place / battle frames hand the key to the top page).
+/* v98.1473 · Developer window — Ctrl+Shift+D anywhere in the game (the village / place / battle frames hand the key to the top page).
    Buttons: ▶ เล่นแทน (the game plays itself at normal pace) · ⏩ เร่ง (the same, fast: short pauses, battle speed ×3, cutscenes fast-forward)
-            ⏹ หยุด · 📊 ตรวจประสิทธิภาพ (js/speed-check.js · SpeedCheck.start() in the visible game frame — its only trigger since v98.1472).
+            ⏹ หยุด · 📊 ตรวจประสิทธิภาพ (js/speed-check.js · SpeedCheck.start() in the visible game frame — its only trigger since v98.1473).
    The autoplay bot does what a player does, one step per tick, looking at every same-origin frame (deepest first):
      game windows (confirm / alert: never says yes to a question that wipes something) · the quest announcement · cutscenes · NPC talk (sometimes asks a random topic)
      · item / victory / battle-talk / facing / condition screens (Enter) · lesson cards (เข้าใจแล้ว) · any choice list (a random choice) · a place card at a door (the highlighted button)

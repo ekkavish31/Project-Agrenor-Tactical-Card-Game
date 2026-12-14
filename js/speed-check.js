@@ -1,9 +1,9 @@
-/* v98.14 · speed check — v98.1472: started ONLY from the developer window (Ctrl+Shift+D → 📊 ตรวจประสิทธิภาพ · js/dev-window.js) · the old Ctrl+Shift+P key, the Settings button
+/* v98.14 · speed check — v98.1473: started ONLY from the developer window (Ctrl+Shift+D → 📊 ตรวจประสิทธิภาพ · js/dev-window.js) · the old Ctrl+Shift+P key, the Settings button
    and the ?perf=1 link are gone. Wait until the box says "เสร็จ", press "คัดลอกผล" and paste it.
    It reports: the machine (screen, cores, memory, graphics card, and whether the browser draws with the CPU instead of a GPU), how long the village froze while opening,
    frames per second while playing and what each big draw step costs per frame, and a 12-layer full-screen blend test in Canvas 2D (what the game uses today)
    and in WebGL, so we can tell whether WebGL would help on THAT machine. Nothing is sent anywhere.
-   v98.1472 · brought up to today's web measures: INP (Interaction to Next Paint, from Event Timing: ≤200 ms good · ≤500 ms needs work · web.dev Core Web Vitals),
+   v98.1473 · brought up to today's web measures: INP (Interaction to Next Paint, from Event Timing: ≤200 ms good · ≤500 ms needs work · web.dev Core Web Vitals),
    long-animation-frame (LoAF) blocking time while the game opens next to the older long tasks, the WebGPU adapter next to WebGL, the frame budget of THIS screen's refresh rate
    (60 / 120 / 144 Hz, not always 60), and memory from measureUserAgentSpecificMemory() where the page allows it (performance.memory is Chrome-only and deprecated). */
 (function () {

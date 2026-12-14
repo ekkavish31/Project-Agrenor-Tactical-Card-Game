@@ -1,4 +1,4 @@
-// v98.1472 · Developer window (js/dev-window.js): Ctrl+Shift+D opens it (also when the key is pressed inside the village frame), "📊 ตรวจประสิทธิภาพ" runs the speed check
+// v98.1473 · Developer window (js/dev-window.js): Ctrl+Shift+D opens it (also when the key is pressed inside the village frame), "📊 ตรวจประสิทธิภาพ" runs the speed check
 // (js/speed-check.js — its only trigger now: no Ctrl+Shift+P, no Settings button, no ?perf=1) and ⏩ plays the game for the player from an early save
 // (quest window, tips, the walk to the village gate, the gate card → the world map).
 // Run: node tools/e2e-dev-window.cjs   (needs Playwright + Chromium; serves the repo itself) · ~2 min

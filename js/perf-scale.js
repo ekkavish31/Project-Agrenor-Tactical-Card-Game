@@ -5,7 +5,7 @@
    v98.20 fixes (v98.13 lowered the picture on a fast PC): nothing is measured while the village is still opening or has just been repainted (first 6 s),
    a window that contains a hitch (one frame over 250 ms: tab switch, big task) is thrown away, two slow windows in a row are needed to drop,
    the step is NOT remembered between visits any more, and climbing back is quick.
-   The editor (?edit=1) and the embedded battle page keep full quality. (v98.1472: the old ?perf=1 link is gone — the speed check starts from the developer window, Ctrl+Shift+D.)
+   The editor (?edit=1) and the embedded battle page keep full quality. (v98.1473: the old ?perf=1 link is gone — the speed check starts from the developer window, Ctrl+Shift+D.)
    v98.575: opt-in. Turn it ON:  localStorage.setItem('projectA.autoRes','1')  (Settings has the switch)   ·  see what it did:  RENDER_LOG  (in the browser console) */
 (function () {
   'use strict';
