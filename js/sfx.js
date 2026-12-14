@@ -58,9 +58,11 @@
   /* v98.1236 · ENCOUNTER stinger: the exciting 3-second sting (rising whoosh → a hit with the flash → a driving D-minor ostinato → a snare-roll riser → a final accent as the bars open) played with the "ENCOUNTER!" cut
      (js/battle-launcher.js) and the world map's ENCOUNTER! / BOSS! / AMBUSH! screens. Synthesised by tools/synth-vfx-sounds.py → assets/audio/sfx/vfx/encounter.mp3 · volume = the game's effect volume. */
   let encAudio = null;
-  function encounter() {
+  /* v98.1467 · kind = 'boss' | 'ambush' | 'night' → its own stinger (tools/synth-vfx-sounds.py encounters) · anything else = the normal one */
+  const ENC_KIND = { boss: 'encounter-boss', ambush: 'encounter-ambush', night: 'encounter-night' };
+  function encounter(kind) {
     if (off) return false; const v = vol(); if (!v) return false;
-    try { if (encAudio) encAudio.pause(); encAudio = new Audio('assets/audio/sfx/vfx/encounter.mp3'); encAudio.volume = Math.min(1, v * 1.15); const p = encAudio.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
+    try { if (encAudio) encAudio.pause(); encAudio = new Audio('assets/audio/sfx/vfx/' + (ENC_KIND[kind] || 'encounter') + '.mp3'); encAudio.volume = Math.min(1, v * 1.15); const p = encAudio.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
   }
   /* v98.1241 · a whole recording of an effect (the WebGL spells' sounds) · rate = the battle speed (pitch kept) · several can overlap */
   function recording(file, rate = 1, gain = 1) {
