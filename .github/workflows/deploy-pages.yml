@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
   push:
     tags: ['release-*']
+    # One-off PMD for de252486237e7daa0fef170d6386af3ce66d19e5
     branches: ['release-v98.1475-fernvale']
 permissions:
   contents: read
