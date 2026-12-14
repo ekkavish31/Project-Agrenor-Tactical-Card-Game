@@ -432,6 +432,12 @@
   };
   /* v98.1331 · TODO §48.14 B1/B2 · what Fernvale says about what the player DID in the main story (kinds from js/world-map.js storyEv).
      Village folk hear it as news: no names they could not know (no ranger names · no ancient names) — "คนจากป่า", "ทางเหนือ". {event} = the crossroad/step title · {dest} = the town. */
+  /* v98.1469 · §64 เรื่องเล็กของหมู่บ้านที่คลี่ตามวัน — คุยกับคนนี้วันละครั้งได้ตอนต่อไป (VillageMind.smallTalk · ข้อเสนอ AI ไม่ใช่ canon · ไม่แตะปมเรื่องหลัก) */
+  const SERIALS = {
+    shep: ['แม่แกะตัวท้องแก่ของข้าทำท่าแปลก ๆ มาสองคืนแล้ว คงใกล้คลอดเต็มที', 'ลูกแกะออกมาแล้ว! ตัวเล็กนิดเดียว ขาสั่นจนยืนแทบไม่ได้ แต่ร้องเสียงดังกว่าแม่มันอีก', 'เจ้าตัวเล็กหลุดคอกไปตอนข้าเผลอ หาทั้งเช้าเจอมันนอนอยู่ใต้เกวียนของกัส … กัสบ่นแต่ก็ยกมันออกมาให้', 'ข้าตั้งชื่อลูกแกะว่า "ก้อนเมฆ" พิมหัวเราะใส่ข้าครึ่งวัน แต่มันก็หันมาเวลาเรียกชื่อนะ'],
+    joe: ['ที่แอ่งน้ำลึกท้ายลำธารมีปลาดุกตัวหนึ่ง ปู่ข้าเล่าว่ามันอยู่ตรงนั้นตั้งแต่ข้ายังไม่เกิด', 'ข้าลองเหยื่อหนอนผสมขนมปังของป้าเมย์ … มันกินเหยื่อไปหมดแต่ไม่ติดเบ็ดสักครั้ง ฉลาดกว่าข้าอีก', 'เมื่อเช้ามันติดเบ็ดจริง ๆ! ตัวยาวเท่าแขนข้า หนวดยาวเหมือนตาเฒ่า … ข้าจ้องตามันอยู่นาน', 'ข้าปล่อยมันกลับลงแอ่งไปแล้ว ไม่รู้สิ … แอ่งนั้นไม่มีมันก็ไม่ใช่แอ่งนั้นแล้ว'],
+    tess: ['ลูกพี่ลูกน้องข้าในเมืองเขียนจดหมายมา บอกว่าดอกไม้ที่ตลาดที่นั่นแพงกว่าที่นี่สามเท่า', 'ข้าตอบจดหมายไปแล้ว แนบดอกลาเวนเดอร์ตากแห้งไปช่อหนึ่ง หวังว่าไปถึงยังหอมอยู่', 'จดหมายฉบับใหม่มา ข้างในมีดอกไม้ทับแห้งที่ข้าไม่รู้จัก สีม่วงเข้มเหมือนฟ้าตอนค่ำ', 'เขาบอกว่าหลังเก็บเกี่ยวจะมาเยี่ยม ข้าต้องปลูกแปลงใหม่ให้ทันโชว์ก่อนเขามา'],
+  };
   /* v98.1467 · ชาวเฟิร์นเวลพูดถึงผลทางแยกของตัวเอง (USER-TODO "ทางเลือกไม่ถึงปากคนที่เกี่ยว" · ผู้สร้างให้ AI กำหนด 14 ธ.ค. 2026)
      villager id → [story flag, value, line] · VillageMind.smallTalk puts the matching lines in the pool */
   const CROSS_FOLLOW = {
@@ -672,6 +678,6 @@
     'palasa.edrin': { voice: 'formal', gossip: 2 }, 'palasa.meril': { voice: 'warm', gossip: 2 },
     'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 }
   };
-  root.VillageLines = { CROSS_FOLLOW, LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, JOB_RISK, JOB_HURT_WAR, WORK_BLOCK, PATIENT, WORKERS };
+  root.VillageLines = { SERIALS, CROSS_FOLLOW, LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, JOB_RISK, JOB_HURT_WAR, WORK_BLOCK, PATIENT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

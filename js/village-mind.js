@@ -329,6 +329,8 @@
         if (away(id, now)) pool = ['…'];
         return { kind: 'small', text: compose(id, fresh(id, pool) || '…') };
       };
+      /* v98.1469 · §64 a small story of theirs that goes on one chapter a day (LN.SERIALS) — told before the usual small talk, never while away */
+      if (!out && LN.SERIALS?.[id] && !away(id, now)) { const S = LN.SERIALS[id], day = Math.floor(now / 24), at = n.serial || 0; if (at < S.length && n.serialDay !== day) { n.serial = at + 1; n.serialDay = day; out = { kind: 'small', serial: at + 1, text: compose(id, S[at]) } } }
       if (!out) out = smallTalk();
       if (!gateOk(out.text)) out = { ...smallTalk(), kind: 'small' };   /* v98.1363 · N3: a news / job / want line that touches something the story has not opened is swapped for small talk (which is filtered line by line) */
       if (!gateOk(out.text)) out = { kind: 'small', text: '…' };
