@@ -16,7 +16,6 @@ window.openSettings=function(){let c=S();
  <label><span>${settingArt('audio')}เพลงพื้นหลัง</span> <input type="range" min="0" max="1" step=".05" value="${window.BattlePolish?.musicVolume??.24}" oninput="BattlePolish.set('musicVolume',+this.value)"></label>
  <label><span>${settingArt('help')}คำแนะนำครั้งแรก</span> <span><input type="checkbox" ${c.tips?'checked':''} onchange="GameSettings.set('tips',this.checked)"> แสดง <button onclick="GameSettings.resetTips()">ดูคำแนะนำอีกครั้ง</button></span></label>
  <label><span>${settingArt('graphics')}ลดความละเอียดอัตโนมัติเมื่อกระตุก (ภาพจะเบาลงเมื่อเครื่องช้า · ปกติปิดไว้)</span> <span><input type="checkbox" ${(()=>{try{return localStorage.getItem('projectA.autoRes')==='1'?'checked':''}catch(e){return ''}})()} onchange="try{localStorage.setItem('projectA.autoRes',this.checked?'1':'0')}catch(e){};GameSettings&&alert('มีผลเมื่อโหลดหน้าใหม่')"> เปิด</span></label>
- <label><span>${settingArt('graphics')}วัดประสิทธิภาพ (เฟรมต่อวินาที)</span> <span><button onclick="GameSettings.perf()">📊 วัดประสิทธิภาพ</button></span></label>
  <p class="muted small">เดินด้วยจอยสติ๊กหรือแป้น W A S D / ลูกศร · ปุ่มใหญ่ (E หรือ Space) = คุย / เข้าประตู / ออก · เสียงและเพลงเริ่มหลังคลิกหรือกดปุ่มครั้งแรก · สำรอง/นำเข้าเซฟอยู่ท้ายหน้าเกม</p></div>`)};
 const TIPS={
  village:['ยินดีต้อนรับสู่หมู่บ้าน','เดินทางด้วยปุ่ม <b>แผนที่</b> · โรงตีเหล็กใช้คราฟต์อาวุธ 9 ชนิด · ตลาดซื้อขายและจ้างเพื่อนร่วมทาง · ทางออกรอบหมู่บ้านพาไปผจญภัย (★ = ความยาก)'],
@@ -25,11 +24,7 @@ const TIPS={
  deck:['จัดสำรับ','แต่ละตัวละครมีสำรับของตัวเอง: เคลื่อนที่ 10–30 ใบ แอ็กชัน 14–60 ใบ · ลองชุดสำเร็จรูปก่อนแล้วค่อยปรับ · เพื่อนแต่ละคนมีการ์ดเฉพาะตัว']};
 function tip(k){let c=S();if(!c.tips||typeof s==='undefined'||!s.village||/[?&]editor=/.test(location.search)||navigator.webdriver)return;let seen=s.village.tipsSeen||={};if(seen[k])return;seen[k]=1;save();
  let T=TIPS[k],el=document.createElement('div');el.className='game-tip';el.innerHTML=`<div><h4>💡 ${T[0]}</h4><p>${T[1]}</p><button>เข้าใจแล้ว</button></div>`;el.querySelector('button').onclick=()=>el.remove();document.body.appendChild(el)}
-/* v98.98 · measure how the game runs on THIS device (fps, stutter, cost of each draw step) and copy the report — the village runs in a frame, so ask the visible frame to measure itself */
-function perf(){document.querySelector('dialog[open]')?.close?.();document.getElementById('villageDialog')?.remove?.();
- let t=null;for(const f of document.querySelectorAll('iframe')){try{if(f.contentWindow.SpeedCheck&&f.offsetParent!==null&&f.getBoundingClientRect().width>200)t=f.contentWindow}catch(e){}}
- (t||window).SpeedCheck?.start()}
-window.GameSettings={perf,get:S,set(k,v){S()[k]=v;apply();save()},resetTips(){if(s.village)s.village.tipsSeen={};S().tips=true;save();tip('village')},tip,apply};
+window.GameSettings={get:S,set(k,v){S()[k]=v;apply();save()},resetTips(){if(s.village)s.village.tipsSeen={};S().tips=true;save();tip('village')},tip,apply};
 apply();
 // hooks
 if(typeof openTactical==='function'){const b=openTactical;openTactical=function(...a){let r=b.apply(this,a);setTimeout(()=>{if(document.getElementById('tacticsLayer')?.classList.contains('fullbattle'))tip('battle')},800);return r}}
