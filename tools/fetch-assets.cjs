@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v98.1473 · ภาพ/เสียงของเกมอยู่ใน repo แยก ekkavish31/agrenor-assets (= โฟลเดอร์ assets/ · path ไม่มี "assets/" นำหน้า)
+/* v98.1474 · ภาพ/เสียงของเกมอยู่ใน repo แยก ekkavish31/agrenor-assets (= โฟลเดอร์ assets/ · path ไม่มี "assets/" นำหน้า)
    คำสั่งนี้ clone repo ภาพมาไว้ที่ assets/ (หรือ pull ถ้ามีแล้ว) — dev-server, เทสต์, build-site ใช้ assets/ เหมือนเดิม
      node tools/fetch-assets.cjs                 → main (หรือบรานช์ชื่อเดียวกับบรานช์โค้ดปัจจุบัน ถ้า repo ภาพมี)
      node tools/fetch-assets.cjs --ref <branch>  → บรานช์นั้นของ repo ภาพ ถ้าไม่มีใช้ main

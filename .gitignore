@@ -13,5 +13,5 @@ dev/
 archive/
 _archive/
 
-# v98.1473 · pictures/audio live in the asset repo ekkavish31/agrenor-assets, cloned here by: node tools/fetch-assets.cjs
+# v98.1474 · pictures/audio live in the asset repo ekkavish31/agrenor-assets, cloned here by: node tools/fetch-assets.cjs
 /assets

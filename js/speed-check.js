@@ -1,16 +1,29 @@
-/* v98.14 · speed check — open  village-town.html?perf=1  on any machine (nothing to install), wait until the box says "เสร็จ", press "คัดลอกผล" and paste it.
+/* v98.14 · speed check — v98.1473: started ONLY from the developer window (Ctrl+Shift+D → 📊 ตรวจประสิทธิภาพ · js/dev-window.js) · the old Ctrl+Shift+P key, the Settings button
+   and the ?perf=1 link are gone. Wait until the box says "เสร็จ", press "คัดลอกผล" and paste it.
    It reports: the machine (screen, cores, memory, graphics card, and whether the browser draws with the CPU instead of a GPU), how long the village froze while opening,
    frames per second while playing and what each big draw step costs per frame, and a 12-layer full-screen blend test in Canvas 2D (what the game uses today)
-   and in WebGL, so we can tell whether WebGL would help on THAT machine. Nothing is sent anywhere. Without ?perf=1 this file does nothing. */
+   and in WebGL, so we can tell whether WebGL would help on THAT machine. Nothing is sent anywhere.
+   v98.1473 · brought up to today's web measures: INP (Interaction to Next Paint, from Event Timing: ≤200 ms good · ≤500 ms needs work · web.dev Core Web Vitals),
+   long-animation-frame (LoAF) blocking time while the game opens next to the older long tasks, the WebGPU adapter next to WebGL, the frame budget of THIS screen's refresh rate
+   (60 / 120 / 144 Hz, not always 60), and memory from measureUserAgentSpecificMemory() where the page allows it (performance.memory is Chrome-only and deprecated). */
 (function () {
   'use strict';
-  /* the real game runs this page inside index.html's frame: ?perf=1 on the outer address counts too */
-  const ON = /[?&]perf=1/.test(location.search) || (() => { try { return window.parent !== window && /[?&]perf=1/.test(parent.location.search) } catch (e) { return false } })();
-  /* v98.98 · also started on demand by the "📊 วัดประสิทธิภาพ" button in Settings: SpeedCheck.start() (no ?perf=1 needed) */
   const VER = (() => { try { return new URL(document.currentScript.src).searchParams.get('v') } catch (e) { return null } })();   // the ?v= of this file = the game version that shipped it
-  const lt = [];
-  const watch = () => { try { new PerformanceObserver(l => { for (const e of l.getEntries()) lt.push([e.startTime, e.duration]) }).observe({ type: 'longtask', buffered: true }) } catch (e) { } };
-  if (ON) watch();
+  const lt = [], loafLoad = [], ev = new Map();   // long tasks · long animation frames (since the page opened) · slowest event per interaction (INP)
+  let watching = false;
+  const watch = () => {
+    if (watching) return; watching = true;
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) lt.push([e.startTime, e.duration]) }).observe({ type: 'longtask', buffered: true }) } catch (e) { }
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (loafLoad.length < 400) loafLoad.push([e.startTime, e.duration, e.blockingDuration || 0]) }).observe({ type: 'long-animation-frame', buffered: true }) } catch (e) { }
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) { if (!e.interactionId) continue; const o = ev.get(e.interactionId); if (!o || e.duration > o.d) ev.set(e.interactionId, { d: e.duration, n: e.name, t: e.startTime, wait: e.processingStart - e.startTime, run: e.processingEnd - e.processingStart }) } }).observe({ type: 'event', durationThreshold: 16, buffered: true }) } catch (e) { }
+  };
+  watch();   /* cheap observers from the start, so the report can tell how the game opened and how it answered clicks before the check was started */
+  /* INP the way web-vitals counts it: the worst interaction, ignoring one per 50 interactions (≈ the 98th percentile) */
+  const inp = () => { const a = [...ev.values()].sort((x, y) => y.d - x.d); if (!a.length) return null; const i = Math.min(a.length - 1, Math.floor(a.length / 50)); return { ms: a[i].d, n: a.length, worst: a[0] } };
+  /* the screen's own refresh rate: the fastest steady frame interval seen (a 120 Hz screen gives ~8.3 ms frames when the game keeps up) */
+  const refreshOf = dts => { if (dts.length < 20) return 60; const s = dts.slice().sort((a, b) => a - b), lo = s[Math.floor(s.length * .1)]; const hz = 1000 / lo; return [60, 75, 90, 100, 120, 144, 165, 240].reduce((b, x) => Math.abs(x - hz) < Math.abs(b - hz) ? x : b, 60) };
+  const gpuInfo = async () => { try { if (!navigator.gpu) return 'ไม่รองรับ WebGPU'; const a = await navigator.gpu.requestAdapter(); if (!a) return 'WebGPU ไม่มีอะแดปเตอร์'; const i = a.info || (a.requestAdapterInfo ? await a.requestAdapterInfo() : {}); return [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(' · ') || 'มี (ไม่บอกรุ่น)' + (a.isFallbackAdapter ? ' ⚠ fallback' : '') } catch (e) { return 'อ่านไม่ได้' } };
+  const memInfo = async () => { try { if (window.crossOriginIsolated && performance.measureUserAgentSpecificMemory) { const m = await performance.measureUserAgentSpecificMemory(); return 'หน่วยความจำหน้าเว็บ ' + (m.bytes / 1048576).toFixed(0) + ' MB' } } catch (e) { } try { if (performance.memory) return 'หน่วยความจำ JS ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + '/' + (performance.memory.jsHeapSizeLimit / 1048576).toFixed(0) + ' MB (ค่าเก่าของ Chrome)' } catch (e) { } return '' };
   let running = false;
   /* v98.100 · live fps HUD: number + frame-time graph (bars: green ≤ 33 ms = 30 fps, amber ≤ 50 ms, red slower), drawn every frame while the check runs and until it is closed */
   let hud = null, hudOn = false;
@@ -87,7 +100,7 @@
     });
   }
   async function main(manual) {
-    if (running) return; running = true; if (manual) { watch(); hudStart() }
+    if (running) return; running = true; if (manual) hudStart();
     // wait until the village has been painted and nothing heavy has run for 3 s (or 60 s at most)
     const t0 = performance.now();
     for (; ;) {
@@ -113,6 +126,8 @@
     })();
     let expTxt = 'ทดลอง: ';
     if (fxEls.length) { const old = fxEls.map(e => e.style.visibility); fxEls.forEach(e => e.style.visibility = 'hidden'); show('⏱ ทดลองปิดเอฟเฟกต์ CSS… (2 วิ)'); await wait(300); const E1 = await sample(2500); fxEls.forEach((e, i) => e.style.visibility = old[i]); expTxt += 'ซ่อนเอฟเฟกต์ CSS ' + fxEls.length + ' ชิ้น → ' + (E1.n / E1.secs).toFixed(1) + ' fps (ปกติ ' + (S.n / S.secs).toFixed(1) + ')' } else expTxt += 'ไม่มีเอฟเฟกต์ CSS ให้ซ่อน';
+    const HZ = refreshOf(S.dts), budget = 1000 / HZ, IN = inp(), GPU = await gpuInfo(), MEM = await memInfo();
+    const loadLoaf = loafLoad.filter(x => !(window.__townDrawnAt) || x[0] < (window.__townDrawnAt || 0) + 3000), loadBlock = loadLoaf.reduce((a, x) => a + x[2], 0) / 1000;
     const fps = S.n / S.secs, soft = gl ? /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(gl.renderer) : true;
     const D = S.T.__D || {}, NN = S.T.__N || {}, AN = S.T.__A; delete S.T.__D; delete S.T.__N; delete S.T.__A;
     const anatomy = (() => {
@@ -137,16 +152,20 @@
     else hints.push('○ เอฟเฟกต์เต็มจอบน Canvas 2D เร็วพอ → WebGL ไม่น่าจำเป็น');
     if (blocked > 6) hints.push('⚠ เกมค้างตอนเปิดนาน (' + blocked.toFixed(1) + ' วิ) → ควรอบพื้นหมู่บ้านล่วงหน้า (ไม่เกี่ยวกับ WebGL)');
     if (jank > dts.length * 0.05) hints.push('⚠ เฟรมกระตุกบ่อย (' + jank + ' เฟรมช้ากว่า 50 ms) → ดูรายการ "ใช้เวลาต่อเฟรม" ว่าขั้นไหนกินเวลาที่สุด');
-    if (fps < 30) hints.push('⚠ ตอนเล่นต่ำกว่า 30 fps'); else if (fps >= 55) hints.push('✔ ตอนเล่นลื่น (≥55 fps)');
+    if (fps < 30) hints.push('⚠ ตอนเล่นต่ำกว่า 30 fps'); else if (fps >= HZ * .92) hints.push('✔ ตอนเล่นลื่น (ทันจอ ' + HZ + ' Hz)'); else if (fps >= 55) hints.push('○ ลื่นที่ 60 fps แต่ไม่ทันจอ ' + HZ + ' Hz');
+    if (IN) { if (IN.ms > 500) hints.push('⚠ INP ' + IN.ms.toFixed(0) + ' ms (แย่ · เกณฑ์ดี ≤200 ms) → คลิก/กดแล้วเกมตอบช้า: "' + IN.worst.n + '" รอคิว ' + IN.worst.wait.toFixed(0) + ' ms · ทำงาน ' + IN.worst.run.toFixed(0) + ' ms'); else if (IN.ms > 200) hints.push('⚠ INP ' + IN.ms.toFixed(0) + ' ms (ควรปรับ · เกณฑ์ดี ≤200 ms)'); else hints.push('✔ INP ' + IN.ms.toFixed(0) + ' ms (ตอบสนองดี ≤200 ms)') }
     const txt = [
-      '== ตรวจความเร็ว · เกม ' + ((window.GAME_VERSION && window.GAME_VERSION.v) || ('v' + (VER || '?'))) + ' · ' + new Date().toLocaleString('th-TH') + ' ==',
+      '== ตรวจความเร็ว · เกม ' + ((window.GAME_VERSION && window.GAME_VERSION.v) || (VER ? (/^v/.test(VER) ? VER : 'v' + VER) : 'v?')) + ' · ' + new Date().toLocaleString('th-TH') + ' ==',
       'เบราว์เซอร์: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 150),
       'จอ: ' + screen.width + '×' + screen.height + ' · พื้นที่เกม ' + innerWidth + '×' + innerHeight + ' · อัตราพิกเซล ' + (window.devicePixelRatio || 1).toFixed(2) + ' (' + real + ')',
       'เครื่อง: ' + (navigator.hardwareConcurrency || '?') + ' คอร์ · RAM ~' + (navigator.deviceMemory || '?') + ' GB',
-      'การ์ดจอ: ' + (gl ? gl.renderer : 'ไม่มี WebGL') + (soft ? '   ⚠ ซอฟต์แวร์' : ''),
+      'การ์ดจอ: ' + (gl ? gl.renderer : 'ไม่มี WebGL') + (soft ? '   ⚠ ซอฟต์แวร์' : '') + ' · WebGPU: ' + GPU,
+      'จอ: รีเฟรช ~' + HZ + ' Hz → งบต่อเฟรม ' + budget.toFixed(1) + ' ms' + (MEM ? ' · ' + MEM : ''),
       '',
       'เปิดเกม: วาดพื้นเสร็จที่ ' + drawn.toFixed(1) + ' วิ · เกมค้างรวม ' + blocked.toFixed(1) + ' วิ (' + big.length + ' ช่วง) · งานหนักสุดท้ายจบที่ ' + lastEnd.toFixed(1) + ' วิ',
-      'ตอนเล่น: ' + fps.toFixed(1) + ' fps (' + (1000 / fps).toFixed(0) + ' ms ต่อเฟรม)',
+      'เปิดเกม (LoAF): บล็อกการตอบสนอง ' + loadBlock.toFixed(1) + ' วิ ใน ' + loadLoaf.length + ' เฟรมยาว',
+      'ตอนเล่น: ' + fps.toFixed(1) + ' fps (' + (1000 / fps).toFixed(0) + ' ms ต่อเฟรม · งบ ' + budget.toFixed(1) + ' ms ที่ ' + HZ + ' Hz) · เฟรมเกินงบ ' + dts.filter(x => x > budget * 1.5).length + ' จาก ' + dts.length,
+      'การตอบสนอง (INP): ' + (IN ? IN.ms.toFixed(0) + ' ms จาก ' + IN.n + ' ครั้งที่คลิก/กด · ช้าสุด "' + IN.worst.n + '" ' + IN.worst.d.toFixed(0) + ' ms' : 'ยังไม่มีการคลิก/กดให้วัด (คลิกในเกมสักครั้งก่อนตรวจ)'),
       'ความกระตุก: เฟรมช้าสุด ' + (dts.length ? dts[dts.length - 1].toFixed(0) : '—') + ' ms · 1% ที่แย่สุด ≥ ' + worst.toFixed(0) + ' ms (≈' + (worst ? (1000 / worst).toFixed(0) : '—') + ' fps) · มัธยฐาน ' + pct(0.5).toFixed(1) + ' ms · เฟรมกระตุก (>50 ms) ' + jank + ' จาก ' + dts.length,
       'ฉาก: ' + scene() + ' · ' + extra(),
       (() => { const rows = Object.entries(D).map(([k, v]) => [k, v[0] / S.n, v[1] / S.n]).sort((a, b) => b[1] - a[1]), sum = rows.reduce((a, r) => a + r[1], 0), tot = (S.T['วาดวัตถุ'] || 0) / S.n; return 'ใน drawSorted: ทั้งหมด ' + tot.toFixed(1) + ' ms/เฟรม · วาดจริง (draw ของแต่ละชิ้น) ' + sum.toFixed(1) + ' ms · จัดกลุ่ม/เรียง/อื่นๆ ' + (tot - sum).toFixed(1) + ' ms · วัตถุที่ส่งมา ~' + (NN.frames ? Math.round(NN.objs / NN.frames) : '?') + ' ชิ้น/เฟรม\n   แพงสุด: ' + (rows.slice(0, 8).map(r => r[0] + ' ' + r[1].toFixed(1) + 'ms (' + r[2].toFixed(0) + ' ชิ้น)').join(' · ') || '—') })(),
@@ -162,6 +181,8 @@
     const bad = [], Lx = AN ? AN.loaf() : [], cbx = AN ? AN.cbT : { sum: 0, n: 0 };
     if (blocked > 2) bad.push('เปิดเกม:');
     if (fps < 45) bad.push('ตอนเล่น:');
+    if (IN && IN.ms > 200) bad.push('การตอบสนอง (INP):');
+    if (loadBlock > 2) bad.push('เปิดเกม (LoAF):');
     if (worst >= 34 || jank > 0 || (dts.length && dts[dts.length - 1] > 100)) bad.push('ความกระตุก:');
     if (Lx.length && Lx.reduce((a, e) => a + e.duration, 0) / Lx.length > 50) bad.push('long-animation-frame');
     if (cbx.n && cbx.sum / S.n > 12) bad.push('JS ใน requestAnimationFrame');
@@ -172,18 +193,8 @@
   function extra() {   // render settings that decide the cost of a frame
     const o = [], cv = [...document.querySelectorAll('canvas')].filter(c => c.width > 300).slice(0, 3).map(c => c.width + '×' + c.height);
     o.push('perf-lite ' + (document.documentElement.classList.contains('perf-lite') || document.body.classList.contains('perf-lite') ? 'เปิด' : 'ปิด')); if (cv.length) o.push('แคนวาส ' + cv.join(', '));
-    try { if (performance.memory) o.push('หน่วยความจำ JS ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + '/' + (performance.memory.jsHeapSizeLimit / 1048576).toFixed(0) + ' MB') } catch (e) { }
     try { if (window.RENDER_LOG) o.push('ปรับความละเอียด: ' + JSON.stringify(window.RENDER_LOG).slice(0, 160)) } catch (e) { }
     return o.join(' · ');
   }
   window.SpeedCheck = { start: () => { running = false; return main(true) }, running: () => running, hudOn: () => hudOn, stop: () => { if (panel) { panel.remove(); panel = null } hudStop() } };
-  /* Ctrl+Shift+P anywhere in the game: start the check (press again after it finishes to close). The outer page hands it to the visible game frame (the village runs in one). */
-  /* key-ok: Ctrl+Shift+P only (tester's speed HUD) — no game key uses that chord */
-  addEventListener('keydown', e => {
-    if (!(e.ctrlKey && e.shiftKey && (e.key === 'P' || e.key === 'p' || e.code === 'KeyP'))) return; e.preventDefault();
-    if (window.parent !== window) return window.SpeedCheck.running() ? 0 : (window.SpeedCheck.hudOn() ? window.SpeedCheck.stop() : window.SpeedCheck.start());
-    let t = null; for (const f of document.querySelectorAll('iframe')) { try { if (f.contentWindow.SpeedCheck && f.offsetParent !== null && f.getBoundingClientRect().width > 200) t = f.contentWindow } catch (x) { } }
-    t = t || window; if (t.SpeedCheck.running()) return; t.SpeedCheck.hudOn() ? t.SpeedCheck.stop() : t.SpeedCheck.start()
-  }, true);
-  if (ON) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => main(false)); else main(false) }
 })();

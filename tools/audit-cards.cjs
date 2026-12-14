@@ -21,7 +21,7 @@ for (const f of ['js/tactics-decks.js', 'js/card-lore.js', 'js/asset-manifest.js
 const TD = C.TacticsDecks, LORE = C.CardLore.all(), MAN = C.ASSET_MANIFEST, AD = C.ADVENTURE_DATA;
 const assetStatus = id => (MAN.assets || []).find(a => a.id === id)?.status || null;
 /* the JS files of the game (creator tools excluded — same list as tools/audit-player-text.cjs U_DEV_FILES) */
-const DEV = /^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|character-scale|asset-manifest|attack-profiles|game-settings|story-map-|realm-proposals|realm-cells|vfx-)/;
+const DEV = /^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|dev-window|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|character-scale|asset-manifest|attack-profiles|game-settings|story-map-|realm-proposals|realm-cells|vfx-)/;
 const JS = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => ({ f: 'js/' + f, src: read('js/' + f), dev: DEV.test(f) }));
 const F = []; const find = (sec, id, sev, text, at) => F.push({ key: sec + ':' + id + ':' + text.replace(/\s+/g, '').slice(0, 40), sec, id, sev, text, at });
 
