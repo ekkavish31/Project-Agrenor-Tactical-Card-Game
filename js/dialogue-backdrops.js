@@ -26,6 +26,8 @@
     departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'square'
   };
   const EVENTS = {
+    gravenPartner: 'supply-warehouse', gravenCart: 'road', supplyLedger: 'royal-office', gusOrders: null, darrenArmor: 'deep-mine', jobWatch: 'deep-mine', jobHunt: 'forest-camp', jobMagus: 'royal-library', jobWarden: 'refugee-camp', jobEye: 'northgate',
+    lightNews: 'forest-camp', shadowTrail: 'forest-camp', rangersMeet: 'forest-camp', northAsk: 'snow', n9Ask: 'royal-library', n9Mine: 'mine-tool-yard', n9Shrine: 'moon-shrine', n9Swamp: null,   /* v98.1465 · Phase D (null = the town's own backdrop) */
     nirasaLedger: 'haven', nolasaVote: 'road', palasaTable: 'granary', nulasaThaw: 'snow',   /* v98.1336 */
     firstRumor: 'inn', brookHarvest: 'wheat-field', brookBees: 'wheat-field', nirtalToll: 'haven', noluthCaravan: 'road', urathalGrain: 'granary', mirnulPapers: 'northgate', texiaLetter: 'inn',   /* v98.1318 */
     knightWatch: 'deep-mine', prisonerLedger: 'holding-room',   /* v98.1316 · the night watch at the mine mouth · the prisoners' list in a guard room */
