@@ -317,6 +317,7 @@
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
     if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
+    if (st.actor && st.actor !== t) (t.stsBy ||= {})[k] = st.actor.id;   /* v98.1482 · §37: who put the status on (poison / burn damage is credited to them in the report) */
     st.log.push(t.name + ' ติดสถานะ' + STATUS[k].name); notes?.push(STATUS[k].icon + ' ' + STATUS[k].name); return k;
   }
   /* start of a unit's own turn: damage over time, count down; true = asleep (skip the turn) */
@@ -324,7 +325,7 @@
     const s = u.sts; if (!s) return false; let skip = false;
     for (const k of Object.keys(s)) { const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - (u.immortal ? 1 : 0), k === 'toxin' ? S.dot * (4 - Math.min(3, s[k])) : S.dot)); u.hp -= d;
         if (k === 'seed' && d > 0) { const by = st.units.find(x => x.id === u.seedBy && alive(x)); if (by) by.hp = Math.min(by.maxHp, by.hp + d) }
-        if (k === 'toxin' && !alive(u)) { const nx = st.units.find(x => x !== u && x.side === u.side && alive(x) && dist(x, u) <= 1 && !x.sts?.toxin); if (nx) { (nx.sts ||= {}).toxin = STATUS.toxin.turns; st.log.push('พิษทวีลามไป ' + nx.name) } } st.log.push(u.name + ' ' + S.name + ' −' + d); steps?.push({ unit: u, type: 'dot', kind: k, damage: d }) } if (k === 'sleep') skip = true; if (--s[k] <= 0) delete s[k] }
+        if (k === 'toxin' && !alive(u)) { const nx = st.units.find(x => x !== u && x.side === u.side && alive(x) && dist(x, u) <= 1 && !x.sts?.toxin); if (nx) { (nx.sts ||= {}).toxin = STATUS.toxin.turns; st.log.push('พิษทวีลามไป ' + nx.name) } } st.log.push(u.name + ' ' + S.name + ' −' + d); steps?.push({ unit: u, type: 'dot', kind: k, damage: d, by: u.stsBy?.[k] }) } if (k === 'sleep') skip = true; if (--s[k] <= 0) delete s[k] }
     if (!s.mark) u.marks = 0; if (!Object.keys(s).length) delete u.sts; checkOutcome(st); return skip && alive(u);
   }
   const weakMult = u => u.sts?.seal ? .5 : u.sts?.weak ? .75 : 1;
@@ -341,7 +342,7 @@
   function attack(st) {
     if (st.outcome) return { ok: false, reason: 'จบการต่อสู้แล้ว' };
     if (st.acted) return { ok: false, reason: 'โจมตีไปแล้วในเทิร์นนี้' };
-    const a = actor(st), t = targets(st, a)[0];
+    const a = actor(st), t = targets(st, a)[0]; st.actor = a;
     if (!t) return { ok: false, reason: 'ศัตรูอยู่นอกระยะ' };
     if (st.cards && a.side === 'hero') return { ok: false, reason: 'ใช้ไพ่โจมตี' };
     a.face = faceOf(a, t);
@@ -448,7 +449,7 @@
   /* หินถล่ม slows: the next move of a slowed unit is 2 points shorter */
   function aiAct(st, u) { if (!u?.slowed) return aiActCore(st, u); const m = u.move; u.move = Math.max(1, m - 2); u.slowed = 0; try { return aiActCore(st, u) } finally { u.move = m } }
   function aiActCore(st, u) {
-    const steps = [], opp = opponents(st, u); if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
+    const steps = [], opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
     if (u.stun) { u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
     if (u.boss && u.side === 'monster' && bossTurn(st, u, steps)) return steps;   /* v97.20 */
     /* a healer companion mends the most hurt friend in reach (walking closer if needed) instead of attacking */
@@ -498,6 +499,7 @@
        frost queen: blizzard (3 cells, everyone next to the target, freeze 50 %) · from higher ground: rock throw (4 cells, +15 % per level down)
        · else: ground slam (everyone within 2 cells, +30 % on lower ground) — when nothing fits, the boss just fights normally */
   function bossTurn(st, u, steps) {
+    st.actor = u;
     if (!u.enraged && u.hp <= u.maxHp * .5) { u.enraged = true; u.atk = Math.round(u.atk * 1.25); u.move = (u.move || 3) + 1; st.log.push(u.name + ' คลั่ง! พลังโจมตีเพิ่มขึ้น'); steps.push({ unit: u, type: 'phase' }) }
     u.bossT = (u.bossT || 0) + 1;
     if (u.bossT % 3 === 2) { st.log.push(u.name + ' กำลังรวบรวมพลัง…'); steps.push({ unit: u, type: 'charge' }); return false }
@@ -589,6 +591,7 @@
     return steps;
   }
   function strike(st, a, t) {
+    st.actor = a;
     const keep = { acted: st.acted, mp: st.mp, turn: st.turn, cur: st.cur };
     st.cur = a; st.acted = false; if (a.side === 'hero') st.turn = 'monster';   // let attack() resolve for this attacker
     const at = (() => { a.face = faceOf(a, t);
@@ -643,7 +646,7 @@
     return '';
   }
   function allySkill(st, id) {
-    const a = st.units.find(u => u.id === id), why = skillBlock(st, a); if (why) return { ok: false, reason: why };
+    const a = st.units.find(u => u.id === id), why = skillBlock(st, a); if (why) return { ok: false, reason: why }; st.actor = a;
     const sk = ALLY_SKILL[a.key], out = { ok: true, ally: a, skill: sk.id, name: sk.name, fx: sk.fx, hits: [], shielded: [] };
     st.spent++; a.cd = SKILL_CD;
     if (sk.healAll) { out.heals = []; for (const f of st.units) if (f.side === 'hero' && alive(f)) { const b = f.hp; f.hp = Math.min(f.maxHp, f.hp + sk.healAll); if (f.hp > b) out.heals.push({ unit: f, heal: f.hp - b }) } st.log.push(a.name + ' ' + sk.name); return out }
@@ -765,7 +768,7 @@
   }
   function itemTarget(st, r) { const h = hero(st), inR = targets(st, h, reachOf(h, r)), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
   function useItem(st, index) {
-    const why = itemBlock(st, index); if (why) return { ok: false, reason: why };
+    const why = itemBlock(st, index); if (why) return { ok: false, reason: why }; st.actor = hero(st);
     const k = st.itemHand[index], r = ITEM[k], h = hero(st), name = ITEM_NAME[k] || k;
     st.itemHand.splice(index, 1); (st.itemsUsed ||= {})[k] = (st.itemsUsed[k] || 0) + 1; st.itemTurn = 1; st.spent++;
     const out = { ok: true, item: true, card: k, uid: 'item-' + k, name, fx: r.fx, self: !r.dmg, big: 1, hits: [] };
@@ -821,7 +824,7 @@
   function pickTarget(st, rule) { const h = hero(st), inR = targets(st, h, reachOf(h, rule)).filter(t => rule.high ? gap(st, h, t) >= rule.high : rule.leap ? gap(st, h, t) >= (rule.upLevel ? -2 : -1) : rule.aoe === 'splash' ? gap(st, t, h) < 2 : true), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
   function setTarget(st, id) { const t = st.units.find(u => u.id === id && u.side === 'monster' && alive(u)); st.target = t ? t.id : null; return t || null }
   function playCombat(st, index) {
-    const why = combatBlock(st, index); if (why) return { ok: false, reason: why };
+    const why = combatBlock(st, index); if (why) return { ok: false, reason: why }; st.actor = hero(st);
     const TD = deckLib(), h = hero(st), t = pickTarget(st, CARD[st.deck.combat.hand[index].id]) || foe(st, h), c0 = st.deck.combat.hand[index], id = c0.id, rule = CARD[id], name = TD.COMBAT[id].name;
     /* v98.1007 · Hilda's pumpkin lesson: the FIRST card played at the wrong element (any card, any pumpkin / pest) works and the companion scolds; every later one is refused —
        no effect, no crystal, no card spent — until the fight ends. loan.noBad = {} switches it on. */
