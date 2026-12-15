@@ -5,7 +5,7 @@
  const base='assets/characters/hero-male/';
  const poses=['idle','village/crouch','village/hips','village/look-left','village/look-right','village/stretch','village/yawn',
  'stance/bow','stance/heavy','stance/long','stance/one-hand-orb','stance/one-hand','stance/orb','stance/tome','stance/unarmed','stance/wand',
- 'idle/item-use','idle/weight-shift','cast/cast-1','cast/cast-2','cast/orb-cast','cast/tome-cast','cast/wand-cast','victory/victory-1','victory/victory-2'];
+ 'idle/item-use','idle/weight-shift','cast/cast-1','cast/cast-2','cast/orb-cast','cast/tome-cast','cast/wand-cast','victory/victory-1','victory/victory-2','stance/one-hand-tome','stance/one-hand-shield'];
  function file(index,dir){
    const d=dir.toLowerCase(), p=poses[index];
    if(!index)return 'assets/tactics/imported/idle-'+(d==='sw'?'sw-mwfkzn64-62zu':'nw-mwfkzbt2-dmar')+'/frame-01.webp';
@@ -13,10 +13,10 @@
  }
  // Each eye is registered on the original art. Closed, obscured and transient faces are skipped.
  const eyes={0:[158,90,179,87],1:[178,198,194,196],2:[183,85,199,83],3:[169,84,0,0],4:[212,80,197,82],
- 7:[153,92,171,89],8:[149,115,167,111],9:[151,92,170,89],10:[161,107,182,105],11:[171,94,191,91],
+ 7:[153,92,171,89],8:[149,115,167,111],9:[151,92,170,89],10:[168,81,187,78],25:[169,81,187,79],26:[168,81,187,78],11:[171,94,191,91],
  12:[165,83,185,80],13:[164,94,184,91],14:[165,94,185,91],15:[166,84,186,81],17:[161,97,179,94]};
- const tops=[[28,143,28,28,28,26,28,32,46,31,45,28,22,27,29,22,28,29,62,75,28,45,28,56,55],
- [27,163,7,28,28,28,28,42,49,40,47,29,26,25,30,26,24,25,69,76,53,46,53,64,49]];
+ const tops=[[28,143,28,28,28,26,28,32,46,31,21,28,22,27,29,22,28,29,62,75,28,17,28,56,55,21,21],
+ [27,163,7,28,28,28,28,42,49,40,27,29,26,25,30,26,24,25,69,76,53,24,53,64,49,24,27]];
  const catalog=new Map();
  for(const [b,d] of ['sw','ne'].entries()) poses.forEach((_,id)=>catalog.set(file(id,d),{id,b}));
  const norm=src=>String(src).split('?')[0].replace(/\.png$/,'.webp');
@@ -66,7 +66,7 @@
    const r=catalog.get(norm(src));if(!r||!Number.isFinite(ms))return null;
    const {id,b}=r,t=(ms%8000)*Math.PI/4000, s=Math.sin;
    const level=Math.min(1.35,Math.max(0,opts.motion??1)),wind=Math.min(1.5,Math.max(0,opts.wind??1))*level;
-   const battle=id>=7,short=id===1,action=id>=18||id===16;
+   const battle=id>=7,short=id===1,action=(id>=18&&id<=24)||id===16;
    const breath=s(t*(battle?3:2)-.6)+.13*s(4*t);
    const shift=.85*s(t-.72)+.15*s(3*t-.9),amp=level*(short?.38:action?.46:1);
    const x=(b?-1:1)*shift*amp*(battle?4.1:4.7);
