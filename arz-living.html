@@ -21,14 +21,14 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
 <section><button id="pause">พัก</button><input aria-label="เวลา" type="range" min="0" max="7999" value="0" id="scrub"><span id="time"></span><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></section>
 <footer><span id="scale"></span><small>ขนาดหมู่บ้านคิดตามหน้าต่างและซูมเริ่มต้น · สนามรบอิงช่อง 84 px ก่อนซูมกล้อง</small></footer></main>
 <script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script><script src="js/char-size.js"></script><script src="js/character-scale-adjust-data.js"></script><script src="js/character-scale-adjust.js"></script><script src="js/map-scale.js"></script>
-<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js?v=v98.1477"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1477"></script>
+<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js?v=v98.1478"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1478"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id),A=ArzLiving,H=HeroStances;
  const srcFor=p=>window.EMBED?.[p]||p;
  $('stage').style.setProperty('--bg','url("'+srcFor('assets/scenes/dialogue/village-gate.webp')+'")');
  const labels=['ยืนพัก','นั่งยอง','เท้าเอว','มองซ้าย','มองขวา','ยืดตัว','หาว','ธนู','อาวุธหนัก','อาวุธยาว','ดาบกับลูกแก้ว','มือเดียว','ลูกแก้ว','ตำรา','มือเปล่า','คทาสั้น','ดื่มยา','ถ่ายน้ำหนัก','ร่ายเวท 1','ร่ายเวท 2','ปล่อยลูกแก้ว','เปิดตำรา','ร่ายคทาสั้น','ชูหมัด','ชูดาบ'];
- const planned=[10,12,15,20,22],order=[0,3,4,5,6,1,2,14,17,11,8,9,7,13,16,18,19,21,23,24,...planned];
+ const planned=[10],order=[0,3,4,5,6,1,2,14,17,11,8,9,7,13,16,15,22,12,20,18,19,21,23,24,...planned];
  order.forEach(id=>$('pose').add(new Option(labels[id]+(planned.includes(id)?' · รออุปกรณ์':''),id)));
  const controls={motion:['การเคลื่อนไหว',0,135,100],wind:['แรงลม',0,150,100],dx:['ตำแหน่งของ · X',-24,24,0],dy:['ตำแหน่งของ · Y',-24,24,0]};
  for(const [id,[text,min,max,init]] of Object.entries(controls)){
@@ -48,7 +48,7 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
   const wide=idx>=7;
   const size=zoom?Math.min(410,$('stage').clientWidth*(wide?.32:.43),$('stage').clientHeight*(wide?.61:.75)):Math.min(px,$('stage').clientWidth*.46,$('stage').clientHeight*.75);
   for(let id of ['before','after'])$(id).style.width=size+'px';
-  const foot=idx===0?(/N/.test(dir)?373:370):idx<7||[7,8,9,11,13,14,16,17].includes(idx)?360:366;
+  const foot=idx===0?(/N/.test(dir)?373:370):idx<7||[7,8,9,11,12,13,14,15,16,17,20,22].includes(idx)?360:366;
   $('stage').style.setProperty('--ground',(size*(366/384-.5))+'px');
   for(const id of ['before','after'])$(id).style.top=size*(366-foot)/384+'px';
   $('sizeTag').textContent=Math.round(size)+' px · '+dir;
@@ -69,9 +69,9 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
   const key=({7:'bow',8:'hammer',9:'staff',11:'sword',18:'staff',19:'staff',24:'sword'})[idx];
   const def=key&&WeaponAnchors.defFor(key,TACTICS_SPRITES);
   const anchor=key&&(idx<18?H.ANCHOR[H.groupOf(key)+':'+base]:H.ACT_ANCHOR[(idx===24?'victory-2':'cast-'+(idx-17))+':'+base]);
-  let overlay=[16,21].includes(idx)?H.overlay(src):(idx===13||planned.includes(idx))?src.replace('.webp','-grip.webp'):null;
+  let overlay=[16,21].includes(idx)?H.overlay(src):([12,13,15,20,22].includes(idx)||planned.includes(idx))?src.replace('.webp','-grip.webp'):null;
   const compare=$('compare').value;
-  const matched=compare!=='old'&&idx>=7&&![7,8,9,11,13,14,16,17].includes(idx)?(await palette())[src]:null;
+  const matched=compare!=='old'&&idx>=7&&![7,8,9,11,12,13,14,15,16,17,20,22].includes(idx)?(await palette())[src]:null;
   if(token!==generation)return;
   const [original,obj,mask]=await Promise.all([img(src),def?img(def.src):overlay?img(overlay):null,def?img(src.replace('.webp','-grip.webp')):null]);
   if(token!==generation)return;
