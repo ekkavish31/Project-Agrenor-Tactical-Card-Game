@@ -167855,7 +167855,7 @@
    "id": "hero-male-stance-shield-sw",
    "file": "assets/characters/hero-male/stance/one-hand-shield-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -167880,7 +167880,7 @@
    "id": "hero-male-stance-shield-sw-grip",
    "file": "assets/characters/hero-male/stance/one-hand-shield-sw-grip.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -167905,7 +167905,7 @@
    "id": "hero-male-stance-shield-ne",
    "file": "assets/characters/hero-male/stance/one-hand-shield-ne.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -167930,7 +167930,7 @@
    "id": "hero-male-stance-shield-ne-grip",
    "file": "assets/characters/hero-male/stance/one-hand-shield-ne-grip.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -167955,7 +167955,7 @@
    "id": "hero-male-stance-sword-tome-sw",
    "file": "assets/characters/hero-male/stance/one-hand-tome-sw.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -167980,7 +167980,7 @@
    "id": "hero-male-stance-sword-tome-sw-grip",
    "file": "assets/characters/hero-male/stance/one-hand-tome-sw-grip.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168005,7 +168005,7 @@
    "id": "hero-male-stance-sword-tome-ne",
    "file": "assets/characters/hero-male/stance/one-hand-tome-ne.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
@@ -168030,7 +168030,7 @@
    "id": "hero-male-stance-sword-tome-ne-grip",
    "file": "assets/characters/hero-male/stance/one-hand-tome-ne-grip.webp",
    "category": "anim-hero-male",
-   "status": "planned",
+   "status": "final",
    "size": [
     384,
     384
