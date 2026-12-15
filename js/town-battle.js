@@ -1325,7 +1325,7 @@
       if (s.type === 'move') await walkAnim(s.unit, s.path);
       else if (s.type === 'attack') await unitAttack(s.unit, s.target, s);
       else if (s.type === 'stun') { floatText(s.unit, 'FROZEN — SKIP', '#bfe8ff', true); await wait(420) }
-      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0 } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a'); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
+      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a'); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
       else if (s.type === 'evolve') await playEvolve(s)
       else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,210,90', r: UNIT * 1.5, t0: now(), dur: 1100 }); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await wait(700) }
@@ -1364,7 +1364,7 @@
   }
   /* embedded in the world map: hand the result back (also automatically a moment after the end) */
   /* v98.996 · battle statistics for the Victory report (page 2). Counted where each REAL hit is shown (never from previews). Ids: 'hero' · the party key · 'foe' */
-  const STAT = { dotFoe: 0, dotUs: 0, itemDmg: {}, t0: Date.now(), dealt: {}, taken: {}, kills: {}, healed: {}, cards: {}, foes: {}, crit: 0, adv: 0, dis: 0, flank: 0, high: 0, max: null };
+  const STAT = { dotFoe: 0, dotUs: 0, dotBy: {}, itemDmg: {}, t0: Date.now(), dealt: {}, taken: {}, kills: {}, healed: {}, cards: {}, foes: {}, crit: 0, adv: 0, dis: 0, flank: 0, high: 0, max: null };
   const statId = u => u.side === 'monster' ? 'foe' : (u === FB.hero(st) ? 'hero' : (u.key || u.id));
   const foeRec = u => STAT.foes[u.id] ||= { total: 0, by: {}, dot: 0, killer: null };
   function tally(att, tgt, x, down) {
@@ -1380,7 +1380,7 @@
   function statOut() {
     try { const cards = Object.entries(STAT.cards).map(([id, n]) => [cardName('combat', id), n]).sort((a, b) => b[1] - a[1]);
       const foes = FB.monsters(st).map(u => { const r = STAT.foes[u.id] || { total: 0, by: {}, dot: 0, killer: null }, f = (() => { try { return faceFor(u) } catch (e) { return null } })(); return { id: u.id, name: u.name, src: f?.src || '', pos: f?.pos || '', size: f?.size || '', maxHp: u.maxHp, hp: Math.max(0, u.hp), down: u.hp <= 0, total: r.total, by: r.by, dot: r.dot, killer: r.killer, boss: !!u.boss } });
-      return { foes, turns: st.turns, secs: Math.round((Date.now() - STAT.t0) / 1000), dealt: STAT.dealt, taken: STAT.taken, kills: STAT.kills, healed: STAT.healed, dotFoe: STAT.dotFoe, dotUs: STAT.dotUs, itemDmg: STAT.itemDmg, crit: STAT.crit, adv: STAT.adv, dis: STAT.dis, flank: STAT.flank, high: STAT.high, cards, items: Object.values(st.itemsUsed || {}).reduce((a, n) => a + n, 0), maxHit: STAT.max } } catch (e) { return null }
+      return { foes, turns: st.turns, secs: Math.round((Date.now() - STAT.t0) / 1000), dealt: STAT.dealt, taken: STAT.taken, kills: STAT.kills, healed: STAT.healed, dotFoe: STAT.dotFoe, dotUs: STAT.dotUs, dotBy: STAT.dotBy, itemDmg: STAT.itemDmg, crit: STAT.crit, adv: STAT.adv, dis: STAT.dis, flank: STAT.flank, high: STAT.high, cards, items: Object.values(st.itemsUsed || {}).reduce((a, n) => a + n, 0), maxHit: STAT.max } } catch (e) { return null }
   }
   let reported = false;
   /* v98.1335 · objective check: the moment the fight (and its after-talk) ends, a VA paper window lists this fight's conditions with ✓ / ✗ — no waiting; "รับทราบ" (Space / Enter / click) then opens VICTORY or DEFEAT by whether they were met */

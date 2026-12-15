@@ -243,5 +243,15 @@ for (const k in L.GOSSIP) ok(L.EVENTS[k], `gossip ${k} is an event`);
   const got = []; for (let d = 0; d < 6; d++) { for (let k = 0; k < 3; k++) { const r = M.talk('tess', { period: 'day' }); if (r.serial) got.push(r.serial); t += 1 } t += 21 }
   ok(got.join(',') === L.SERIALS.tess.map((_, i) => i + 1).join(','), 'tess tells her letters one a day in order: ' + got.join(','));
 }
+/* v98.1482 · §64 REPEAT: talking again within an hour goes on with the same set, in order; after a break the next set */
+{
+  for (const id in L.REPEAT) { ok(P[id], `repeat ${id}: person exists`); ok(L.REPEAT[id].every(c => c.length >= 2), `repeat ${id}: sets of ≥2 lines`) }
+  ok(Object.values(L.REPEAT).flat(2).every(t => !/นูเลท|ทมิฬ|ผู้เฝ้าแสง|นักล่าเงา|Mip|กากวิญญาณ|จานหิน|เหมือง/.test(t)), 'repeat lines open nothing the story has not opened');
+  let t = 24 * 3 + 10; const M = create({ lines: L, people: P, storage: mem(), rng: seeded(5), clock: () => t, heroName: () => 'เอริน' });
+  const seq = () => { const out = []; for (let k = 0; k < 5; k++) { const r = M.talk('gus', { period: 'day' }); out.push(r.repeat || '-'); t += .25 } return out.join(',') };
+  for (let k = 0; k < 4; k++) M.talk('gus', { period: 'day' }), t += 4;   /* past the meeting / asks */
+  t += 5; const a = seq(); t += 5; const b = seq();
+  ok(/0:0,0:1,0:2|1:0,1:1,1:2/.test(a) && /0:0,0:1,0:2|1:0,1:1,1:2/.test(b) && a !== b, 'gus: quick repeat talks follow one set in order, the next visit another set: ' + a + ' | ' + b);
+}
 console.log(`village-mind: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

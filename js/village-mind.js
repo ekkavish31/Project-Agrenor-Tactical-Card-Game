@@ -288,6 +288,7 @@
     function talk(id, ctx = {}) {
       const P = people(), p = P[id] || { id, name: id }, n = npc(id), m = load(), now = clock(), per = ctx.period || 'day', S = ctx.save;
       tick(S); n.talks = (n.talks || 0) + 1; if ((n.lastTalk || -99) < now - 3) { affect(id, 1); n.lastTalk = now }
+      const gapPrev = now - (n.seenAt ?? -99); n.seenAt = now;   /* v98.1482 · §64: how long since you last talked to them (REPEAT chains) */
       let out = null;
       /* 1 · back from a job you sent them on */
       const j = m.jobs[id];
@@ -331,6 +332,10 @@
       };
       /* v98.1469 · §64 a small story of theirs that goes on one chapter a day (LN.SERIALS) — told before the usual small talk, never while away */
       if (!out && LN.SERIALS?.[id] && !away(id, now)) { const S = LN.SERIALS[id], day = Math.floor(now / 24), at = n.serial || 0; if (at < S.length && n.serialDay !== day) { n.serial = at + 1; n.serialDay = day; out = { kind: 'small', serial: at + 1, text: compose(id, S[at]) } } }
+      /* v98.1482 · §64 talking to them again within an hour goes on with what they were saying (LN.REPEAT · a new set after a break) */
+      if (!out && LN.REPEAT?.[id] && !away(id, now)) { const R = LN.REPEAT[id], r = (n.rep ||= { c: -1, i: 0 });
+        if (gapPrev > 1) { r.c = (r.c + 1) % R.length; r.i = 0 }
+        else if (r.c >= 0 && r.i < R[r.c].length) { out = { kind: 'small', repeat: r.c + ':' + r.i, text: compose(id, R[r.c][r.i], {}, { open: 0, close: 0 }) }; r.i++ } }
       if (!out) out = smallTalk();
       if (!gateOk(out.text)) out = { ...smallTalk(), kind: 'small' };   /* v98.1363 · N3: a news / job / want line that touches something the story has not opened is swapped for small talk (which is filtered line by line) */
       if (!gateOk(out.text)) out = { kind: 'small', text: '…' };

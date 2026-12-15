@@ -298,4 +298,11 @@ test('v98.1428 · the odd goat (mystery) at 1 HP never acts again — CT and pha
   const s3 = B.create({ bounds: { u0: 0, v0: 0, u1: 8, v1: 8 }, kindAt: () => 'normal', cards: true, rng: () => .42, ct: true, hero: { u: 4, v: 4 }, allies: [], monsters: [{ u: 5, v: 4, hp: 20, maxHp: 20, atk: 8, mystery: true, immortal: true }] });
   const g3 = s3.units.find(u => u.mystery); assert.ok(B.endTurnCT(s3).steps.some(x => x.unit === g3 && x.type === 'turn'), 'a goat with HP still takes its turn');
 });
+test('v98.1482 · §37: poison / burn remembers who put it on and the damage step carries it (report per fighter)', () => {
+  const st = B.create({ bounds: { u0: 0, v0: 0, u1: 8, v1: 8 }, kindAt: () => 'normal', cards: true, rng: () => .1, hero: { u: 4, v: 4 }, allies: [], monsters: [{ u: 6, v: 4, hp: 30, maxHp: 30, atk: 5 }] });
+  const h = B.hero(st), m = st.units.find(u => u.side === 'monster');
+  st.actor = h; B.inflict(st, m, 'poison', 1); const steps = []; B.tickStatus(st, m, steps);
+  assert.equal(steps[0].type, 'dot'); assert.equal(steps[0].by, h.id, 'the hero gets the poison damage');
+  st.actor = null; B.inflict(st, m, 'burn', 1); const s2 = []; B.tickStatus(st, m, s2); assert.equal(s2.find(x => x.kind === 'burn').by, undefined, 'no actor known: nobody is credited');
+});
 console.log('flat battle: ' + n + ' tests passed');
