@@ -114,5 +114,8 @@
   }
   /* v98.1021 · the pointer is over a villager you can talk to (same test as click) — js/game-cursor.js shows the speech-bubble cursor */
   function hoverAt(wp, project) { for (const a of people) { const pt = project(a.u, a.v); if (Math.abs(wp.x - pt.x) <= 22 && wp.y <= pt.y + 8 && wp.y >= pt.y - 100) return a } return null }
-  root.PlacePeople = { cancel: () => { approach = null }, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
+  /* v98.1483 · walk up to a villager of this place by id and talk (the quest tracker's "เดินอัตโนมัติ" and the developer autoplay bot) */
+  function approachId(id, ctx) { const a = people.find(x => x.p.id === id); if (!a) return false; if (ctx) CTX = ctx; if (!CTX) return false;
+    if (Math.hypot(CTX.hero.u - a.u, CTX.hero.v - a.v) > REACH) { approach = { a, next: 0 }; CTX.go(a.u, a.v) } else { approach = null; talkTo(a) } return true }
+  root.PlacePeople = { cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
 })(globalThis);

@@ -53,7 +53,7 @@ function scene(){try{return root.VillageTown?.getScene?.()||''}catch{return ''}}
 function townWin(){try{return root.VillageTown?.frame?.contentWindow}catch{return null}}
 function guide(){const step=cur();if(!step)return;if(onWorld()){toast('อยู่บนแผนที่โลก · กลับหมู่บ้านก่อน');return}
  const d=dataOf(step),t=targetsOf(step,d);
- if(t.npc?.length){const pl=npcPlace(t.npc[0]),sc=scene();if(pl&&(sc==='place:'+pl||sc==='place:in:'+pl)){toast(npcName(t.npc[0])+' อยู่ในนี้ · คลิกที่ตัว (◆ สีทอง) เพื่อคุย');return}}
+ if(t.npc?.length){const pl=npcPlace(t.npc[0]),sc=scene();if(pl&&(sc==='place:'+pl||sc==='place:in:'+pl)){/* v98.1483 · walk up to them and talk, like the village does */let walked=false;try{walked=!!root.VillageTown?.marketFrame?.contentWindow?.PlaceGuide?.toPerson?.(t.npc[0])}catch(e){}toast(npcName(t.npc[0])+(walked?' อยู่ในนี้ · กำลังเดินไปคุย':' อยู่ในนี้ · คลิกที่ตัว (◆ สีทอง) เพื่อคุย'));return}}
  if(t.place?.length&&t.place.includes(V()?.location)&&/^place:/.test(scene())&&!t.npc?.length){toast('อยู่ที่นี่แล้ว · เดินไปที่จุดบริการในฉาก');return}
  const go=()=>{const w=townWin();if(!w?.TownQuest?.guide?.())toast('ทำตาม ◆ สีทองบนแผนที่หมู่บ้าน')};
  /* v98.1139 · inside a place (the market …) and the quest wants something OUTSIDE: walk to the place's gate first — never jump out to the village map */
@@ -477,7 +477,7 @@ const HOME_LOCKED=['chestLesson','deckLesson','sleep1'];
 /* the player may not step outside from dinner until they go to bed (day 1 evening) */
 function homeLock(){const st=story();if(!st||st.mode!=='active')return '';const step=STEPS[st.i];if(!step||!HOME_LOCKED.includes(step.id))return '';return 'คืนนี้อยู่บ้านก่อน — แม่รออยู่ และพรุ่งนี้ยังมีงานอีกเยอะ · ทำอะไรในบ้านก็ได้ แล้วค่อยเข้านอน'}
 let homeBusy=false;
-async function homeHooks(){const st=story();if(homeBusy||!st||st.mode!=='active'||!root.Cutscene)return;const step=STEPS[st.i];if(!step||step.id!=='homeWelcome')return;const d=dataOf(step);if(d.welcomed||scene()!=='home')return;
+async function homeHooks(){const st=story();if(homeBusy||!st||st.mode!=='active'||!root.Cutscene)return;const step=STEPS[st.i];if(!step||step.id!=='homeWelcome')return;const d=dataOf(step);if(d.welcomed||!['home','place:home','place:in:home'].includes(scene()))return;/* v98.1483 · the house is a sub-map now (village-place.html → scene 'place:home'): the dinner scene never played there and the prologue stopped at "กลับบ้าน" (found by tools/e2e-autoplay-run.cjs) */
  homeBusy=true;try{await root.Cutscene.play(D().SCENES.homeWelcome);d.welcomed=true;
   try{if(typeof heal==='function'){const r=heal(15,30);toast('🍲 ซุปอุ่น ๆ ของแม่ · HP +'+r[0]+' · แรง +'+r[1])}}catch(e){}
   doSave();doRender()}finally{homeBusy=false}}
@@ -614,7 +614,7 @@ const BUY_STEPS=['lanterns','craft','sibSword','potions','prep'];
 function actionLock(id){const st=story();if(!st||st.mode!=='active'||!['buy','cards'].includes(id))return '';const step=STEPS[st.i];if(!step)return '';
  if(id==='buy'&&BUY_STEPS.includes(step.id))return '';
  return 'ยังไม่ถึงเวลาซื้อของ — ตอนนี้ให้ทำ "'+step.title+'" ก่อน'}
-function sibBlock(why){const t='เดี๋ยวก่อนนะ! '+String(why||'').replace(/[<>&]/g,'');try{if(root.GuidedTour?.interject){root.GuidedTour.interject(t);return true}}catch(e){}return false}
+function sibBlock(why){const t='เดี๋ยวก่อนนะ! '+String(why||'').replace(/[<>&]/g,'');/* v98.1483 · a story scene is playing (e.g. the next step's opening scene while the hero still bumps the market door): the sibling's line would sit on top of the scene where Esc / Enter belong to the scene — say nothing, the door simply stays shut */try{if(root.Cutscene?.isPlaying?.())return true}catch(e){}try{if(root.GuidedTour?.interject){root.GuidedTour.interject(t);return true}}catch(e){}return false}
 root.Story={stampDone,phase,itemUsed,menuLock,actionLock,sibBlock,bookTour,worldGuide,homeLock,sceneAt,bookIntro,pumpkinDays:waterDays,victory:victorySummary,bookFirst,timeScale,guildFirst,mipSeen,mystery,resumeFight,trackerInfo,openTracker,lock,placeLock,lessons:()=>{const st=V()?.story||{},ids=[...(st.lessons||[])];/* v98.1428 · + every lesson of a step already passed (saves from before rememberLesson, or a prologue finished) — the codex reads them back */const n=st.mode==='active'?(st.i|0):STEPS.length;for(let i=0;i<n&&i<STEPS.length;i++){const id=STEPS[i].id;if(LESSON[id]&&!ids.includes(id))ids.push(id)}return ids.filter(id=>LESSON[id]).map(id=>({id,title:LESSON[id][0],lines:LESSON[id][1]}))},lesson:lessonCard,steps:STEPS,state:story,questTargets,questEvent,talked,guide,
  reset(){if(!V())return;delete V().story;init();V().story.mode='active';doSave();draw(true)},
  goto(id){const st=story()||(init(),story());const i=byId(id);if(i<0)return false;st.mode='active';st.i=i;delete st.data[id];doSave();draw(true);return true},

@@ -417,7 +417,11 @@
     if (spots[0]) { pending = spots[0]; destination = null; path = findPath(hero, { u: spots[0].u, v: spots[0].v }); status('กำลังเดินไปหาเป้าหมาย'); return true }
     const ms = targets().filter(m => m.o || m.npc || m.exit);
     const m = ms[0]; if (!m) return false;
-    if (m.npc) { destination = null; path = findPath(hero, { u: m.npc.u, v: m.npc.v }); status('กำลังเดินไปหา ' + m.label + ' · คลิกที่ตัวเพื่อคุย'); return true }
+    /* v98.1483 · TODO S1 (autoplay run): a villager who walks about (Pip in the square in the morning) moved away before the hero arrived and "เดินอัตโนมัติ" ended
+       next to an empty spot — now it walks up the same way a click on the person does (js/town-npcs.js goTalk: follows them and talks on arrival) */
+    if (m.npc) { destination = null; const id = m.npc.id, N = root.TownNPC; let near = null; try { near = id && N?.list?.().find(x => x.id === id && !x.inside && !x.hidden) } catch (x) { }
+      if (near && N.talk) { N.talk(id); status('กำลังเดินไปคุยกับ ' + m.label); return true }
+      path = findPath(hero, { u: m.npc.u, v: m.npc.v }); status('กำลังเดินไปหา ' + m.label + ' · คลิกที่ตัวเพื่อคุย'); return true }
     if (m.exit) { if (m.exit.id) destination = { id: m.exit.id, name: m.exit.name }; path = findPath(hero, m.exit.door); status('กำลังเดินไปทางออก ' + m.exit.name); return true }
     if (m.o) { travel(m.o); return true }
     return false;
