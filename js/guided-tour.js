@@ -7,6 +7,11 @@
    The UI lives inside the open <dialog> when there is one (a modal dialog makes everything outside it inert), otherwise in <body>. */
 (function (root) {
   'use strict';
+  /* v98.1480 · prologue audit A2: a loading screen (.gl-std · #townLoading) is up in ANY same-origin frame of the game → teaching windows wait (they used to float above it) */
+  const loaderUp = () => { let top = root; try { if (root.top && root.top.document) top = root.top } catch (e) { }
+    const shown = w => { try { for (let f = w.frameElement; f; f = f.ownerDocument.defaultView.frameElement) { if (!f.getClientRects().length || f.ownerDocument.defaultView.getComputedStyle(f).visibility === 'hidden') return false } return true } catch (e) { return true } };
+    const walk = w => { try { if (shown(w)) for (const e of w.document.querySelectorAll('.gl-std, #gameLoading')) { if (e.hidden || e.classList.contains('gl-out') || !e.getClientRects().length) continue; const cs = w.getComputedStyle(e); if (cs.visibility !== 'hidden' && +cs.opacity > .15) return true } for (let i = 0; i < w.frames.length; i++) if (walk(w.frames[i])) return true } catch (e) { } return false };
+    return walk(top) };
   const css = `
 #gtour{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:AgThai,VillageThai,system-ui,sans-serif}
 /* v98.660 · NO MOVING CURTAIN: the four blockers only stop clicks (invisible, no transition); the dark veil is a fixed soft shadow around ONE ring that fades out, jumps to the next target and fades in — it never slides across the screen */
@@ -83,12 +88,18 @@ body.gt-on #storyTracker,body.gt-on #storyToasts,body.gt-on #smithWip{visibility
     el.addEventListener('click', e => { if (e.target.closest('.skip')) return; advance() });
     let curSpec = null;
     let curFree = false;
+    let ldAt = 0, ldOn = false, lostAt = 0;
     const place = () => {   /* keep the spotlight on the (possibly moving) target */
       mount();
+      { const n = performance.now(); if (n - ldAt > 200) { ldAt = n; ldOn = loaderUp() } el.style.visibility = ldOn ? 'hidden' : '' }   /* v98.1480 · audit A2: the tour hides while a loading screen is up */
       if (curFree) return;   /* v98.1094 · a free step shows no spotlight */
       if (curSpec && targetEl && !targetEl.isConnected) { const e = query(curSpec); if (e) targetEl = e }   /* the book redraws itself: follow the new element */
       const W = innerWidth, H = innerHeight;
       const veil = $('.veil');
+      /* v98.1480 · audit A3: a target that exists but has no size on screen (e.g. a HUD button inside a hidden frame) used to put a 6 px ring at (0,0) and block the whole screen →
+         after 1 s it counts as gone: the step becomes a "read" line (click anywhere goes on) instead of a soft-lock */
+      if (targetEl && targetEl.isConnected) { const q = rectOf(targetEl); let hid = q.width < 2 || q.height < 2; try { const f = targetEl.ownerDocument.defaultView.frameElement; if (f && !f.getClientRects().length) hid = true } catch (e) { }
+        if (!hid) lostAt = 0; else if (!lostAt) lostAt = performance.now(); else if (performance.now() - lostAt > 1000) { targetEl = null; curSpec = null; lostAt = 0; el.classList.add('adv'); box.querySelector('small').textContent = 'คลิกที่ไหนก็ได้เพื่อไปต่อ' } }
       if (!targetEl || !targetEl.isConnected) { for (const k of 'tblr') { const b = blk(k); Object.assign(b.style, { left: 0, top: 0, width: W + 'px', height: H + 'px' }) } blk('b').style.display = blk('l').style.display = blk('r').style.display = 'none'; ring.classList.add('hide'); veil.classList.remove('hide'); arrow.hidden = true; lastTarget = null; return }
       veil.classList.add('hide');
       for (const k of 'blr') blk(k).style.display = '';

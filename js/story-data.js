@@ -81,7 +81,8 @@ const SCENES={
  bookExit:{bg:B.houseFront,lines:[{text:' '}]},
  /* v98.589 · the card-book lesson, moved out of the opening: plays ONCE the first time the player opens the book (Story.bookFirst ← js/card-book.js) */
  bookFirst:{bg:B.houseFront,lines:[{text:' '}]},
- elderMeet:{bg:B.market,pan:'in',tint:'day',fx:['motes','dust'],lines:[
+ /* v98.1480 · prologue audit B4: the backdrop follows where the elder really is at this hour (js/village-life.js sched): the market (8–12) · his house door · the inn hall — it used to be the market even when the player found him at home */
+ elderMeet:{get bg(){try{const L=root.VillageLife,p=L?.P?.oren,h=L.VillageClock.read().hour;let at='market';for(const [a,b,w] of p?.sched||[])if(h>=a&&h<b)at=w;const A=root.VillagePaintedArt;if(at==='home')return A?.background('houseDoor')||B.market;if(at==='inn')return A?.background('innHall')||B.market}catch(e){}return B.market},pan:'in',tint:'day',fx:['motes','dust'],lines:[
   {face:'happy',who:'elder',text:'มาแล้วรึ {hero} {sib} ดีเลย ข้ามีงานให้เพียบ'},
   {face:'think',who:'elder',text:'…ชาร้อนสักถ้วยก่อนไหม ข้าชงไว้ตั้งแต่เช้า ยังไม่มีใครยอมนั่งดื่มกับข้าเลย'},
   {face:'happy',who:'B',text:'งานเพียบแต่ยังมีเวลาชงชานะ ผู้ใหญ่'},

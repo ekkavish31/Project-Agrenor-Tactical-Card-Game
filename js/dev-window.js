@@ -83,7 +83,7 @@
       const n = t.querySelector('.nt-next'); if (n && onTop(n)) click(n); else press(f.w, 'Enter'); return 'คุยกับ NPC → ถัดไป' },
     (f) => { for (const id of ['#btTalk', '#itemGet', '#vsv', '#fbCond', '#fbFace']) { const e = $(f.d, id); if (e) { press(f.w, 'Enter'); return { '#btTalk': 'บทพูดในการต่อสู้', '#itemGet': 'ได้ไอเทม', '#vsv': 'หน้าสรุปผลการต่อสู้', '#fbCond': 'เช็กเงื่อนไขการต่อสู้', '#fbFace': 'เลือกทิศหันหน้า' }[id] + ' → ถัดไป' } } },
     /* lesson / tip cards: their one "เข้าใจแล้ว" */
-    (f) => { for (const e of f.d.querySelectorAll('#fbCoach,#tipCard,.game-tip,.starter-kit,#starterKit')) { if (!shown(e)) continue; const b = btns(e).filter(b => !/^(✕|×)$/.test(label(b)))[0]; if (b) { click(b); return 'บทเรียน/คำแนะนำ' + (e.id ? ' #' + e.id : '') + ' → "' + label(b).slice(0, 20) + '"' } } },
+    (f) => { for (const e of f.d.querySelectorAll('#fbCoach,#tipCard,.game-tip,.starter-kit,#starterKit')) { if (!shown(e)) continue; const bs = btns(e).filter(b => !/^(✕|×)$/.test(label(b)) && !b.hasAttribute('data-prev')), b = bs.find(b => b.hasAttribute('data-next')) || bs[0];   /* v98.1480 · a paged tip card: always forward (it used to press ‹ ย้อน on page 2 and loop forever) */ if (b) { click(b); return 'บทเรียน/คำแนะนำ' + (e.id ? ' #' + e.id : '') + ' → "' + label(b).slice(0, 20) + '"' } } },
     /* a choice list or any open window: a random choice when it offers several, else the highlighted / only button */
     (f) => {
       const wins = [...f.d.querySelectorAll('dialog[open],[role=dialog],[aria-modal=true],.wm-modal,.place-card,#placeCard,#villageDialog')].filter(shown);
@@ -142,6 +142,9 @@
     let did = null;
     try {
       const fs = frames();
+      /* v98.1480 · a teaching tour (#gtour) owns the screen: the bot skips it with Esc like a player may, and never walks meanwhile (it used to walk the hero into a shop mid-lesson → the lesson lost its target) */
+      const tour = fs.find(f => { try { return !!f.w.document.getElementById('gtour') } catch (e) { return false } });
+      if (tour) { if (performance.now() - (tick.tourAt || 0) > 3000) { tick.tourAt = performance.now(); press(tour.w, 'Escape'); note('บทสอน → ข้าม (Esc)') } else note('บทสอนกำลังเล่น · รอ'); timer = setTimeout(tick, mode === 'fast' ? 220 : 900); return }
       outer: for (const R of RULES) for (const f of fs) { const r = R(f); if (r) { did = r; break outer } }
       if (!did) for (const f of fs) { const r = mapStep(f) || walkStep(f); if (r) { did = r; break } }
     } catch (e) { did = '⚠ ' + e.message }
