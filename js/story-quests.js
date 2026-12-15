@@ -53,7 +53,7 @@ function scene(){try{return root.VillageTown?.getScene?.()||''}catch{return ''}}
 function townWin(){try{return root.VillageTown?.frame?.contentWindow}catch{return null}}
 function guide(){const step=cur();if(!step)return;if(onWorld()){toast('อยู่บนแผนที่โลก · กลับหมู่บ้านก่อน');return}
  const d=dataOf(step),t=targetsOf(step,d);
- if(t.npc?.length){const pl=npcPlace(t.npc[0]),sc=scene();if(pl&&(sc==='place:'+pl||sc==='place:in:'+pl)){toast(npcName(t.npc[0])+' อยู่ในนี้ · คลิกที่ตัว (◆ สีทอง) เพื่อคุย');return}}
+ if(t.npc?.length){const pl=npcPlace(t.npc[0]),sc=scene();if(pl&&(sc==='place:'+pl||sc==='place:in:'+pl)){/* v98.1483 · walk up to them and talk, like the village does */let walked=false;try{walked=!!root.VillageTown?.marketFrame?.contentWindow?.PlaceGuide?.toPerson?.(t.npc[0])}catch(e){}toast(npcName(t.npc[0])+(walked?' อยู่ในนี้ · กำลังเดินไปคุย':' อยู่ในนี้ · คลิกที่ตัว (◆ สีทอง) เพื่อคุย'));return}}
  if(t.place?.length&&t.place.includes(V()?.location)&&/^place:/.test(scene())&&!t.npc?.length){toast('อยู่ที่นี่แล้ว · เดินไปที่จุดบริการในฉาก');return}
  const go=()=>{const w=townWin();if(!w?.TownQuest?.guide?.())toast('ทำตาม ◆ สีทองบนแผนที่หมู่บ้าน')};
  /* v98.1139 · inside a place (the market …) and the quest wants something OUTSIDE: walk to the place's gate first — never jump out to the village map */

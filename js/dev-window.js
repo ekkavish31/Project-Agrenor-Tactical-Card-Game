@@ -73,6 +73,20 @@
   function note(t) { if (t === lastAct) { same++; if (log[0]) log[0].n = same + 1; render(); return } lastAct = t; same = 0; log.unshift({ t, at: new Date(), n: 1 }); if (log.length > 12) log.pop(); render() }
 
   const RULES = [
+    /* v98.1483 · New Game (js/title-screen.js): the loading screen's "press any key" gate · the prologue narration · the two-siblings name form (a random lead, default names).
+       Without this the bot waited for ever on "กดปุ่มใดก็ได้เพื่อไปต่อ" after New Game (found by tools/e2e-autoplay-run.cjs) */
+    (f) => { if (f.w !== window) return;
+      const gate = $(f.d, '.gl-press'); if (gate) { press(f.w, 'Enter'); return 'หน้าโหลด "กดปุ่มใดก็ได้" → กด' }
+      const nm = $(f.d, '#titleScreen .ts-name'); if (nm) { const go = nm.querySelector('.ts-go');
+        if (go && !go.disabled) { click(go); return 'ตั้งชื่อสองพี่น้อง → เริ่มการผจญภัย' }
+        const g = pick([...nm.querySelectorAll('.ts-g')].filter(shown)); if (g) { click(g); return 'เลือกตัวเอกนำแบบสุ่ม: ' + label(g).slice(0, 20) } return }
+      const st = $(f.d, '#titleScreen .ts-story'); if (st) { press(f.w, 'Enter'); st.dispatchEvent(new f.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return 'บทนำเปิดเกม → ถัดไป' } },
+    /* v98.1483 · menu steps of the prologue (no ◆ to walk to): "หิวแล้ว" (bread) = open the seal book → ของใช้ → ใช้ the bread, as its hint says */
+    (f) => { if (f.w !== window || typeof f.w.openPanel !== 'function') return; let id = ''; try { const st = f.w.Story?.state?.(); id = st?.mode === 'active' ? f.w.Story.steps[st.i]?.id : '' } catch (e) { }
+      if (id !== 'bread' || $(f.d, '#cutscene,#questAnnouncement,#gameDialog')) return;
+      const use = [...f.d.querySelectorAll('#panel[open] [data-use]')].find(b => /bread|mayBread|smallPumpkin/i.test(b.dataset.use)) || f.d.querySelector('#panel[open] [data-use]');
+      if (use && onTop(use)) { click(use); setTimeout(() => { try { f.d.getElementById('panel')?.close() } catch (e) { } }, 1500); return 'สมุดผนึก → ใช้ "' + use.dataset.use + '" (ขั้นหิวแล้ว)' }
+      if (!$(f.d, '#panel[open]')) { try { f.w.openPanel('bag'); return 'เปิดสมุดผนึก (ขั้นหิวแล้ว)' } catch (e) { } } },
     /* game windows replacing alert / confirm */
     (f) => { const g = $(f.d, '#gameDialog'); if (!g) return; const msg = label(g.querySelector('p') || g); const no = g.querySelector('[data-no]'), ok = g.querySelector('[data-ok]');
       if (no && RISKY.test(msg)) { click(no); return 'ตอบ "ยกเลิก": ' + msg.slice(0, 40) } click(ok); return 'ตอบ "ตกลง": ' + msg.slice(0, 40) },
@@ -116,6 +130,18 @@
     try { if (w.TownQuest.guide()) return 'เดินไปเป้าเควส ◆' } catch (e) { }
     return 'ไม่มีเป้าเควสในหมู่บ้าน · รอ';
   }
+  /* v98.1483 · a sub-map (village-place.html · market / forge / house …): the tracker's "เดินอัตโนมัติ" walks up to the quest person inside, or to the gate */
+  function placeStep(f) {
+    const w = f.w; if (!w.PlaceGuide || !frameShown(w)) return;
+    let walking = false; try { walking = !!w.eval('typeof path!=="undefined"&&path&&path.length>0') } catch (e) { }
+    if (walking) { lastWalk = performance.now(); return 'แผนที่ย่อย · กำลังเดิน' }
+    if (performance.now() - lastWalk < (mode === 'fast' ? 900 : 2200)) return 'รอ';
+    lastWalk = performance.now();
+    const tr = window.document.querySelector('#storyTracker .ib.primary');
+    if (tr && onTop(tr)) { click(tr); return 'แผนที่ย่อย → เดินอัตโนมัติ (หาคนในเควส / ทางออก)' }
+    if (w.PlaceGuide.toExit()) return 'แผนที่ย่อย → เดินไปทางออก';
+    return 'แผนที่ย่อย · รอ';
+  }
   function mapStep(f) {   /* the world map: walk toward the goal of the story (the gold arrow) */
     const M = f.w.WorldMap; if (!M || !M.goal || !frameShown(f.w)) return;
     if (M.busy() || M.modal?.()) { lastWalk = performance.now(); return 'แผนที่โลก · กำลังเดิน/มีหน้าต่าง' }
@@ -144,9 +170,10 @@
       const fs = frames();
       /* v98.1480 · a teaching tour (#gtour) owns the screen: the bot skips it with Esc like a player may, and never walks meanwhile (it used to walk the hero into a shop mid-lesson → the lesson lost its target) */
       const tour = fs.find(f => { try { return !!f.w.document.getElementById('gtour') } catch (e) { return false } });
-      if (tour) { if (performance.now() - (tick.tourAt || 0) > 3000) { tick.tourAt = performance.now(); press(tour.w, 'Escape'); note('บทสอน → ข้าม (Esc)') } else note('บทสอนกำลังเล่น · รอ'); timer = setTimeout(tick, mode === 'fast' ? 220 : 900); return }
+      if (tour) { if (performance.now() - (tick.tourAt || 0) > 3000) { tick.tourAt = performance.now(); tick.tourN = (tick.tourN || 0) + 1;   /* v98.1483 · Esc first; a tour that Esc does not close (a cutscene under it holds the keys) is clicked like a player does: its box = next */
+        const bx = tour.w.document.querySelector('#gtour .box'); if (tick.tourN % 2 === 0 && bx && shown(bx)) { click(bx); note('บทสอน → คลิกที่กล่องข้อความ') } else { press(tour.w, 'Escape'); note('บทสอน → ข้าม (Esc)') } } else note('บทสอนกำลังเล่น · รอ'); timer = setTimeout(tick, mode === 'fast' ? 220 : 900); return }
       outer: for (const R of RULES) for (const f of fs) { const r = R(f); if (r) { did = r; break outer } }
-      if (!did) for (const f of fs) { const r = mapStep(f) || walkStep(f); if (r) { did = r; break } }
+      if (!did) for (const f of fs) { const r = mapStep(f) || walkStep(f) || placeStep(f); if (r) { did = r; break } }
     } catch (e) { did = '⚠ ' + e.message }
     note(did || 'ไม่เห็นสิ่งที่ต้องกด · รอ');
     timer = setTimeout(tick, mode === 'fast' ? 220 : 900);
