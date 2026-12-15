@@ -28,6 +28,8 @@
   drag = null,
   ckPending = false,
   guides = false;
+ /* v98.1477 · a picture's 3D model record: { glb, site, cam:{W,H,ppu,fx,fz,ax,ay,yaw} } (paths in assets/) */
+ const m3dOk = m => !!m && typeof m === 'object' && [m.glb, m.site].every(p => typeof p === 'string' && /^assets\/[\w\/.-]+$/.test(p)) && !!m.cam && ['W', 'H', 'ppu', 'fx', 'fz', 'ax', 'ay'].every(k => Number.isFinite(m.cam[k])) && m.cam.W > 0 && m.cam.H > 0 && m.cam.ppu > 0;
  const empty = () => ({
   edit: {},
   added: [],
@@ -59,7 +61,7 @@
    if (v.starterFrame && typeof v.starterFrame === 'object') data.starterFrame = copy(v.starterFrame);
    if (v.starterKeys && typeof v.starterKeys === 'object') data.starterKeys = copy(v.starterKeys);
    window.VillageFence?.set(v.fence);
-   if (Array.isArray(v.assets)) data.assets = v.assets.filter(a => a && /^[a-z0-9-]{2,40}$/.test(a.id) && typeof a.name === 'string').map(a => ({ id: a.id, name: a.name.slice(0, 40), w: Math.max(30, Math.min(900, +a.w || 120)), ...(a.bld ? { bld: 1 } : {}), ...(typeof a.file === 'string' && /^assets\/[\w\/.-]+$/.test(a.file) ? { file: a.file } : {}), ...(a.ov ? { ov: 1 } : {}), ...(a.fx > 0 && a.fx < 1 && a.fy > 0 && a.fy <= 1 ? { fx: +a.fx, fy: +a.fy } : {}) }));
+   if (Array.isArray(v.assets)) data.assets = v.assets.filter(a => a && /^[a-z0-9-]{2,40}$/.test(a.id) && typeof a.name === 'string').map(a => ({ id: a.id, name: a.name.slice(0, 40), w: Math.max(30, Math.min(900, +a.w || 120)), ...(a.bld ? { bld: 1 } : {}), ...(typeof a.file === 'string' && /^assets\/[\w\/.-]+$/.test(a.file) ? { file: a.file } : {}), ...(a.ov ? { ov: 1 } : {}), ...(a.fx > 0 && a.fx < 1 && a.fy > 0 && a.fy <= 1 ? { fx: +a.fx, fy: +a.fy } : {}), ...(a.bld && m3dOk(a.m3d) ? { m3d: copy(a.m3d) } : {}) }));   /* v98.1477 · m3d = the 3D model this picture was rendered from (js/building-3d.js) */
    registerAssets();
    purgeOrphans();
    if (Array.isArray(v.lib)) data.lib = copy(v.lib).filter(a => a && a.id && Array.isArray(a.recs));
@@ -2410,6 +2412,7 @@
    if (!c) setTimeout(() => putThumb(th, cur?.thumb?.()), 600)
   }
   bindFp(body, o);
+  m3dSection(body, o);
   act('#bSwap', () => openList('เปลี่ยนภาพ ' + o.name, choices, cur?.id, it => {
    UX.checkpoint();
    if (it.wk && !artSpecs[it.id]) { data.assets.push({ id: it.id, name: it.label, w: Math.max(30, Math.round((window.AssetSize?.startWidth(it.wk.file, 'village', it.wk.mapW || 380) || 380) / 2)), bld: 1, file: it.wk.file, ...(it.wk.mapFx ? { fx: it.wk.mapFx, fy: it.wk.mapFy } : Array.isArray(it.wk.pivot) && it.wk.pivot[0] > 0 && it.wk.pivot[0] < 1 && it.wk.pivot[1] > 0 && it.wk.pivot[1] <= 1 ? { fx: it.wk.pivot[0], fy: it.wk.pivot[1] } : {}) }); registerAssets() }
@@ -2493,6 +2496,174 @@
  }
 
  /* v91.46 · bake this map's stretch/tilt of a building picture into its file, push it, and reset the per-map edit */
+ /* ---------- v98.1477 · 3D buildings (js/building-3d.js) ----------
+    A building whose picture was rendered from a 3D model knows its model: the red / blue frames are rebuilt from the model's boxes
+    through the picture's real transform in this editor (size · flip · facing · art offsets), and the model can be rendered again
+    in another direction, or a new .glb imported, right here (WebGL). */
+ const B3 = () => window.Building3D;
+ const artIdOf = o => data.buildings[o.id]?.art || o.id;
+ const siteMem = new Map();   /* site.json of a model rendered in this session, before its push reaches the web copy */
+ function modelOf(o) {
+  if (!B3() || !o || o.id === 'square' || (isHouse(o) && !wkArtOf(o))) return null;
+  const id = artIdOf(o), a = data.assets.find(x => x.id === id && x.m3d);
+  if (a) return { id, name: a.name, ...a.m3d };
+  return B3().BUILTIN[id] ? { id, ...B3().BUILTIN[id] } : null;
+ }
+ /* where the picture lands: the transform + rect of the drawImage call that draws it (captured, nothing is painted) */
+ function drawnArt(o) {
+  const im = images['building_' + artIdOf(o)];
+  if (!im?.naturalWidth) return null;
+  let hit = null;
+  g.save();
+  try {
+   g.setTransform(1, 0, 0, 1, 0, 0);
+   g.drawImage = function(...a) { if (!hit && a.length >= 5) { const n = a.length; hit = { m: g.getTransform(), x: a[n - 4], y: a[n - 3], w: a[n - 2], h: a[n - 1] } } };
+   drawB(o);
+  } finally { delete g.drawImage; g.restore() }
+  return hit;
+ }
+ function modelMatrix(o, m) {
+  const d = drawnArt(o), p = project(0, 0);
+  return d ? B3().siteToLocal(m.cam, d, center(o), { x0: p.x, y0: p.y }) : null;
+ }
+ const sigOf = A => A.map(x => x.toFixed(3)).join(',');
+ async function siteOf(m) { return siteMem.get(m.site) || await B3().loadSite(m.site) }
+ /* red frame (zb) = every model box · blue frame (zo, only when asked) = the walls */
+ async function modelFrames(o, opt = {}) {
+  const m = modelOf(o);
+  if (!m) return 'อาคารนี้ไม่มีโมเดล 3D';
+  const site = await siteOf(m);
+  if (!site?.blocks?.length) return 'โหลดข้อมูลกล่องชน (site.json) ไม่ได้';
+  const A = modelMatrix(o, m);
+  if (!A) return 'ภาพยังโหลดไม่เสร็จ';
+  const zb = B3().cells(site, A);
+  if (!zb.length) return 'โมเดลไม่มีกล่องชน';
+  const t = data.buildings[o.id] || (data.buildings[o.id] = {});
+  Object.assign(t, { block: true, blockU: 0, blockV: 0, zb, m3dSig: sigOf(A) });
+  delete t.fw; delete t.fh;
+  if (opt.blue) {
+   const walls = site.blocks.some(b => b.role === 'wall') ? ['wall'] : null, zo = B3().cells(site, A, { margin: 0, roles: walls });
+   if (zo.length) { Object.assign(t, { orderU: 0, orderV: 0, zo }); delete t.sw; delete t.sh }
+  }
+  rebuildBlocks();
+  return null;
+ }
+ /* "follow the model": after a change of size / flip / facing the frames are made again (only when the picture really moved on the ground) */
+ let m3dBusy = false;
+ async function followModel(o) {
+  const t = data.buildings[o.id], m = t?.z3d && modelOf(o);
+  if (!m || m3dBusy) return;
+  const A = modelMatrix(o, m);
+  if (!A || sigOf(A) === t.m3dSig) return;
+  m3dBusy = true;
+  try { if (!(await modelFrames(o, { blue: t.z3d === 2 }))) { UX.persist(); flashStatus('🧊 กรอบแดงตามโมเดล 3D แล้ว (' + t.zb.length + ' ช่อง)') } } finally { m3dBusy = false }
+ }
+ const warped = t => !!t && ((t.sx ?? 1) !== (t.sy ?? 1) || !!t.kx || !!t.lx || !!t.skx || !!t.sky || Array.isArray(t.pm));
+ function m3dSection(body, o) {
+  if (!B3() || o.id === 'square') return;
+  const m = modelOf(o), t = data.buildings[o.id] || {}, deg = m ? Math.round((m.cam.yaw || 0) * 180 / Math.PI) : 0;
+  const sec = document.createElement('div');
+  sec.innerHTML = `<b class="sec">🧊 อาคาร 3D</b>` + (m ? `<p class="sub">ภาพนี้เรนเดอร์จากโมเดล <b>${m.name || m.id}</b> · หมุน ${deg}° · กรอบแดง/ฟ้าสร้างจากกล่องของโมเดล ตามขนาด การพลิก และทิศที่ตั้งไว้ที่นี่</p>
+   <div class="row"><button id="m3dRed">🟥 กรอบแดงตามโมเดล</button><button id="m3dBlue">🟦 + กรอบฟ้าตามผนัง</button></div>
+   <label class="chk"><input type="checkbox" id="m3dFollow" ${t.z3d ? 'checked' : ''}> ให้กรอบตามโมเดลเองเมื่อปรับขนาด / พลิก / หันหน้า</label>
+   ${warped(t) ? `<p class="sub" style="color:#ffb37a">⚠ ภาพถูกยืดหรือเอียงไม่เท่ากัน ภาพ 3D จะเพี้ยนจากมุมกล้องเกม <button id="m3dTrue">คืนสัดส่วนโมเดล</button></p>` : ''}
+   <div class="row"><button id="m3dTurn">↻ หมุน/เรนเดอร์ใหม่…</button><button id="m3dNew">นำเข้าโมเดลอื่น…</button></div>`
+   : `<p class="sub">นำเข้าไฟล์ .glb (หรือ .glb.gz) แล้วเรนเดอร์เป็นภาพอาคารด้วยมุมกล้องเกม · กรอบแดงสร้างจากโมเดลให้เลย</p><div class="row"><button id="m3dNew">🧊 นำเข้าโมเดล 3D…</button></div>`);
+  { const art = body.querySelector('.art'); if (art) art.after(sec); else body.prepend(sec) }
+  const run = async opt => { UX.checkpoint(); const err = await modelFrames(o, opt); if (err) return flashStatus(err); const b = data.buildings[o.id]; if (!b.z3d) b.z3d = opt.blue ? 2 : 1; else if (opt.blue) b.z3d = 2; UX.persist(); flashStatus('🧊 สร้างจากโมเดลแล้ว · กรอบแดง ' + b.zb.length + ' ช่อง' + (opt.blue ? ' · กรอบฟ้า ' + (b.zo?.length || 0) + ' ช่อง' : '')); render() };
+  act('#m3dRed', () => run({}));
+  act('#m3dBlue', () => run({ blue: true }));
+  { const c = sec.querySelector('#m3dFollow'); if (c) c.onchange = () => { UX.checkpoint(); const b = data.buildings[o.id] || (data.buildings[o.id] = {}); if (c.checked) { b.z3d = 1; delete b.m3dSig } else delete b.z3d; UX.persist(); render() } }
+  act('#m3dTrue', once(() => { const b = data.buildings[o.id]; if (!b) return; const k = Math.sqrt((b.sx ?? 1) * (b.sy ?? 1)); for (const f of ['kx', 'lx', 'skx', 'sky', 'pm']) delete b[f]; if (k !== 1) { b.sx = +k.toFixed(3); b.sy = b.sx } else { delete b.sx; delete b.sy } }));
+  act('#m3dTurn', () => modelDialog(o, m));
+  act('#m3dNew', () => modelDialog(o, null));
+  if (t.z3d) followModel(o);
+ }
+ /* import / turn window: render with the village camera in WebGL, then push the picture (+ the model and its boxes when new) and use it here */
+ function modelDialog(o, cur) {
+  document.getElementById('m3dWin')?.remove();
+  const win = document.createElement('div');
+  win.id = 'm3dWin';
+  win.style.cssText = 'position:fixed;inset:6% 8%;z-index:99999;background:#1c1712;color:#f3e6c8;border:2px solid #c9a253;border-radius:10px;display:flex;flex-direction:column;font:14px system-ui,sans-serif;box-shadow:0 10px 40px #000a';
+  const base = cur ? cur.id.replace(/-(0|90|180|270)$/, '') : (o.id + '-3d').replace(/[^a-z0-9-]/g, '').slice(0, 30);
+  win.innerHTML = `<div style="padding:10px 14px;border-bottom:1px solid #4a3c28;display:flex;gap:10px;align-items:center"><b style="flex:1">🧊 ${cur ? 'หมุน/เรนเดอร์โมเดล 3D' : 'นำเข้าโมเดล 3D'} · ${ownerName(o.id)}</b><button data-x>ปิด (Esc)</button></div>
+  <div style="display:flex;flex:1;min-height:0">
+   <div style="width:300px;padding:12px;overflow:auto;border-right:1px solid #4a3c28;display:flex;flex-direction:column;gap:8px">
+    ${cur ? `<label class="chk"><input type="radio" name="m3dSrc" value="cur" checked> โมเดลเดิม (${cur.name || cur.id})</label><label class="chk"><input type="radio" name="m3dSrc" value="file"> ไฟล์ใหม่</label>` : ''}
+    <label>ไฟล์โมเดล (.glb / .glb.gz)<br><input type="file" id="m3dFile" accept=".glb,.gz,model/gltf-binary"></label>
+    <label>กล่องชน site.json (ไม่ใส่ก็ได้ · วัดจากโมเดลให้)<br><input type="file" id="m3dSite" accept=".json,application/json"></label>
+    <label>รหัส (a-z 0-9 -)<br><input id="m3dId" value="${base}" style="width:100%"></label>
+    <label>ชื่อ<br><input id="m3dName" value="${(cur?.name || ownerName(o.id) + ' 3D').replace(/"/g, '&quot;')}" style="width:100%"></label>
+    <div>หันทิศ<div class="row" id="m3dYaw">${[0, 90, 180, 270].map(d => `<button data-yaw="${d}">${d}°</button>`).join('')}</div></div>
+    <button id="m3dGo" style="background:#e6c46a;color:#2a2113;font-weight:800">เรนเดอร์</button>
+    <button id="m3dUse" disabled>✓ ใช้กับอาคารนี้ + push</button>
+    <p class="sub" id="m3dMsg" style="white-space:pre-wrap"></p>
+   </div>
+   <div style="flex:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#2a241c 0 25%,#221d16 0 50%) 0 0/24px 24px;min-width:0"><img id="m3dPrev" style="max-width:96%;max-height:96%;display:none"></div>
+  </div>`;
+  document.body.appendChild(win);
+  const q = s => win.querySelector(s), msg = t => { q('#m3dMsg').textContent = t };
+  let yaw = cur ? Math.round((cur.cam.yaw || 0) * 180 / Math.PI) : 0, out = null, srcBuf = null, srcKey = '';
+  const close = () => { win.remove(); removeEventListener('keydown', esc, true) }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close() } };
+  addEventListener('keydown', esc, true);
+  q('[data-x]').onclick = close;
+  const markYaw = () => win.querySelectorAll('[data-yaw]').forEach(b => b.classList.toggle('on', +b.dataset.yaw === ((yaw % 360) + 360) % 360));
+  markYaw();
+  win.querySelectorAll('[data-yaw]').forEach(b => b.onclick = () => { yaw = +b.dataset.yaw; markYaw(); out = null; q('#m3dUse').disabled = true });
+  const useFile = () => !cur || win.querySelector('input[name=m3dSrc]:checked')?.value === 'file';
+  q('#m3dFile').onchange = () => { const r = win.querySelector('input[value=file]'); if (r) r.checked = true };
+  q('#m3dGo').onclick = async () => {
+   q('#m3dGo').disabled = true; q('#m3dUse').disabled = true; out = null;
+   try {
+    const f = useFile() ? q('#m3dFile').files[0] : null;
+    if (useFile() && !f) throw new Error('เลือกไฟล์ .glb ก่อน');
+    const key = f ? f.name + ':' + f.size + ':' + f.lastModified : cur.glb;
+    if (key !== srcKey) { msg(f ? 'กำลังอ่านไฟล์…' : 'กำลังโหลดโมเดล ' + cur.glb + ' …'); srcBuf = f ? await B3().unzip(await f.arrayBuffer()) : await B3().bytes(cur.glb); srcKey = key }
+    let site = null;
+    const sf = q('#m3dSite').files[0];
+    if (sf) { site = JSON.parse(await sf.text()); if (!Array.isArray(site.blocks)) throw new Error('site.json ไม่มี blocks') }
+    else if (!f && cur) site = await siteOf(cur);
+    msg('กำลังเรนเดอร์ (WebGL)…');
+    const r = await B3().render(srcBuf.slice(0), { yaw: yaw * Math.PI / 180, site });
+    out = { ...r, file: f, siteFile: !!sf };
+    q('#m3dPrev').src = r.canvas.toDataURL('image/png'); q('#m3dPrev').style.display = '';
+    msg('ภาพ ' + r.canvas.width + '×' + r.canvas.height + ' px · กล่องชน ' + r.site.blocks.length + (r.site.auto ? ' (วัดจากโมเดล)' : '') + '\nกด "ใช้กับอาคารนี้" เพื่อส่งภาพขึ้น repo ภาพ และตั้งเป็นภาพของ ' + ownerName(o.id));
+    q('#m3dUse').disabled = false;
+   } catch (e) { msg('✗ ' + (e.message || e)) } finally { q('#m3dGo').disabled = false }
+  };
+  q('#m3dUse').onclick = async () => {
+   if (!out) return;
+   const id = q('#m3dId').value.trim(), name = (q('#m3dName').value.trim() || id).slice(0, 40), deg = ((yaw % 360) + 360) % 360, aid = id + '-' + deg;
+   if (!/^[a-z0-9-]{2,34}$/.test(id)) return msg('รหัสต้องเป็น a-z 0-9 - (2–34 ตัว)');
+   if (!window.GitHubPush) return msg('ยังไม่มีระบบ GitHub');
+   if (!GitHubPush.config().token) { GitHubPush.openSettings(() => q('#m3dUse').click()); return msg('ตั้ง GitHub token ก่อน แล้วกดอีกครั้ง') }
+   const dir = 'assets/village-town/models/' + id + '/', pic = dir + aid + '.webp', newModel = !!out.file || out.siteFile;
+   const glb = out.file ? dir + id + '.glb.gz' : cur.glb, site = newModel || !cur ? dir + 'site.json' : cur.site;
+   q('#m3dUse').disabled = true;
+   try {
+    const blob = await new Promise(ok => out.canvas.toBlob(ok, 'image/webp', .9)), files = [{ path: pic, content: blob }];
+    if (out.file) files.push({ path: glb, content: await B3().gzip(srcBuf) });
+    if (site !== cur?.site) files.push({ path: site, content: JSON.stringify(out.site, null, 2) + '\n' });
+    msg('กำลัง push ' + files.length + ' ไฟล์…');
+    const sha = await GitHubPush.commit('Editor: 3D building ' + aid + ' (' + ownerName(o.id) + ')', async () => files, msg);
+    siteMem.set(site, out.site);
+    UX.checkpoint();
+    const t = data.buildings[o.id] || (data.buildings[o.id] = {}), w = Math.max(30, Math.min(900, Math.round(out.width / (t.s ?? 1)))), cam = out.cam;
+    const rec = { id: aid, name, w, bld: 1, file: pic, fx: Math.min(.999, Math.max(.001, cam.ax)), fy: Math.min(1, Math.max(.001, cam.ay)), m3d: { glb, site, cam } };
+    data.assets = data.assets.filter(a => a.id !== aid); data.assets.push(rec);
+    artSpecs[aid] = [rec.w, rec.fx, rec.fy]; BUILDINGS[aid] = pic; bldName[aid] = name;
+    const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode().catch(() => {}); images['building_' + aid] = im;
+    if (aid === o.id) delete t.art; else t.art = aid;
+    for (const k of ['sx', 'sy', 'kx', 'lx', 'skx', 'sky', 'pm']) delete t[k];
+    t.z3d = t.z3d || 1; delete t.m3dSig;
+    terrainDirty = true;
+    const err = await modelFrames(o, { blue: t.z3d === 2 });
+    UX.persist(); render();
+    msg('✓ push แล้ว (' + String(sha || '').slice(0, 7) + ') · ใช้เป็นภาพของ ' + ownerName(o.id) + (err ? '\n⚠ ' + err : ' · กรอบแดง ' + t.zb.length + ' ช่อง') + '\nอย่าลืม ⬆ Push ผังหมู่บ้าน (บันทึกการลงทะเบียนภาพ)');
+   } catch (e) { msg('✗ ' + (e.message || e)); q('#m3dUse').disabled = false }
+  };
+ }
+
  async function bakeBuilding(o) {
   const t = data.buildings[o.id] || {}, artId = t.art || o.id, spec = artSpecs[artId], path = BUILDINGS[artId];
   const say = m => flashStatus(m);
