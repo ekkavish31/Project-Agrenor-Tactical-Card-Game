@@ -12,8 +12,8 @@
   function check(r) {
     if (!r || typeof r !== 'object') return 'ไม่ใช่ออบเจกต์';
     if (!r.id || typeof r.id !== 'string') return 'ไม่มี id';
-    if (!Array.isArray(r.needs) || !r.needs.length) return 'ไม่มี needs';
-    for (const n of r.needs) if (!n || !n.key || !Array.isArray(n.words)) return 'need ไม่มี key/words';
+    if (!Array.isArray(r.needs) || !r.needs.length) return 'ไม่มีรายการสิ่งที่ต้องการ';
+    for (const n of r.needs) if (!n || !n.key || !Array.isArray(n.words)) return 'รายการสิ่งที่ต้องการไม่มีชื่อหรือคำค้น';
     return '';
   }
   function list(x) { return Array.isArray(x) ? x : Array.isArray(x?.requests) ? x.requests : [] }
