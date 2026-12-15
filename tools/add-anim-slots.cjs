@@ -21,8 +21,8 @@ for (const id of P.characters()) {
     const e = {
       id: s.id, file: s.file, category: cat, status, size: s.size, transparent: true, subject: s.subject,
       prompt: (M.style[c.style] || '') + ' Subject: ' + s.subject + '.' + (guide ? '' : ' ' + M.greenScreen),
-      usedIn: s.use + (guide ? ' · ชั้นม่วงจุดจับของ' : ''),
-      note: (P.GROUPS[s.group] || s.group) + ' · ' + (guide ? 'ชั้นม่วง (mask จุดจับอาวุธ) ของ ' + s.guideOf + ': สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ' : '') +
+      usedIn: s.use + (s.heldLayer ? ' · ชั้นอุปกรณ์' : guide ? ' · ชั้นม่วงจุดจับของ' : ''),
+      note: (P.GROUPS[s.group] || s.group) + ' · ' + (s.heldLayer ? 'ชั้นอุปกรณ์สีจริง เว้นนิ้วให้ตรงกับภาพหลัก · ' : guide ? 'ชั้นม่วง (mask จุดจับอาวุธ) ของ ' + s.guideOf + ': สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · ' : '') +
         (s.wired ? 'เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)' : 'ใส่ภาพรอไว้ได้ ต้องเพิ่มโค้ดก่อนเกมจะเล่นท่านี้ (ไม่มีไฟล์ไม่กระทบเกม)'),
       view: s.view, pose: s.key, animPlan: id, animKey: s.key + (guide ? '.grip' : '')
     };

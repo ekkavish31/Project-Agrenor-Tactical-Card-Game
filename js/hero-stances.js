@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   const BASE = 'assets/characters/hero-male/stance/';
-  const GROUP = { sword: 'one-hand', knife: 'one-hand', rapier: 'one-hand', oldKnife: 'one-hand', hammer: 'heavy', log: 'heavy', axe: 'heavy', spear: 'long', staff: 'long', bow: 'bow', tome: 'tome' };
+  const GROUP = { sword: 'one-hand', knife: 'one-hand', rapier: 'one-hand', oldKnife: 'one-hand', hammer: 'heavy', log: 'heavy', axe: 'heavy', spear: 'long', staff: 'long', bow: 'bow', tome: 'tome', wand: 'wand', orb: 'orb' };
   const ANCHOR = {
     'one-hand:SW': { x: .355, y: .372, a: -25 }, 'one-hand:NE': { x: .667, y: .324, a: 19 },
     'heavy:SW': { x: .386, y: .606, a: -86 }, 'heavy:NE': { x: .665, y: .594, a: 85 },
@@ -30,7 +30,7 @@
     const src = BASE + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
     const grip = g === 'unarmed' ? null : pic(BASE + g + '-' + base.toLowerCase() + '-grip.webp'), flip = !!MIR[dir];
     // The open book overlay already includes the correct cover/pages and finger cutouts.
-    if (g === 'tome') return ok(grip) ? { group:g, src, body, held:grip, flip, anchor:null } : null;
+    if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src, body, held:grip, flip, anchor:null } : null;
     let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
     return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor };
   }
@@ -65,7 +65,7 @@
   };
   const actFile = (kind, d, n) => HERO + ACTION[kind].file.replace('{d}', d).replace('{n}', n) + '.webp';
   function actionFiles() { const out = []; for (const k of Object.keys(ACTION)) for (const d of ['sw', 'ne']) for (let n = 1; n <= ACTION[k].frames; n++) { const f = actFile(k, d, n); out.push(f, f.replace(/\.webp$/, '-grip.webp')) } return out }
-  const extras = ['idle/weight-shift','idle/item-use','cast/tome-cast'];
+  const extras = ['cast/wand-cast','cast/orb-cast','idle/weight-shift','idle/item-use','cast/tome-cast'];
   function extraFiles(){
     return extras.flatMap(p=>['sw','ne'].flatMap(d=>{
       const src=HERO+p+'-'+d+'.webp';
@@ -73,7 +73,8 @@
     }));
   }
   // An authored transparent overlay already cut to the hand silhouette.
-  const overlay=src=>src.replace(/\/(idle|cast)\//,'/held/');
+  const overlay=src=>/\/(wand|orb)(-cast)?-(sw|ne)\.webp$/.test(src)
+    ? src.replace('.webp','-grip.webp') : src.replace(/\/(idle|cast)\//,'/held/');
   function extra(look,kind,dir){
     const base=MIR[dir]||dir;
     if(look!=='male'||!['SW','NE'].includes(base)||!extras.includes(kind))return null;
@@ -82,7 +83,20 @@
     if(!ok(body)||(held&&!ok(held)))return null;
     return {src,body,held,flip:!!MIR[dir],anchor:null,act:kind};
   }
-  function action(look, weapon, kind, frame, dir) {
+  // Visual casting focus only. Never assign equipment, stats or inventory to the hero.
+  const wandSpells = new Set(['windBlade','thunder','lightningArc','lightLance','runeBolt','stoneSpike','galeLance','holyRay','blinkBolt']);
+  function castFocus(weapon, card) {
+    if (weapon || !card) return weapon;
+    return wandSpells.has(card) ? 'wand' : 'orb';
+  }
+  function action(look, weapon, kind, frame, dir, card) {
+    if (kind === 'cast') {
+      const focus = castFocus(weapon,card);
+      if (focus === 'orb' || focus === 'wand') {
+        const pose = frame === 2 ? extra(look,'cast/'+focus+'-cast',dir) : pick(look,focus,dir);
+        if (pose) return pose;
+      }
+    }
     if(kind==='drink')return extra(look,'idle/item-use',dir);
     if(kind==='cast'&&weapon==='tome')return extra(look,'cast/tome-cast',dir);
     const A = ACTION[kind]; if (look !== 'male' || !A) return null;
@@ -126,5 +140,5 @@
     const src = villageFile(pose, base.toLowerCase()), im = pic(src); if (!ok(im)) return null;
     return { src, flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

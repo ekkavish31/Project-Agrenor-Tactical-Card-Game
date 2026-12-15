@@ -20,6 +20,19 @@ for(let d of ['SW','SE','NE','NW']){
    if(base==='NE')assert.equal(r.blink,0);
   }
  }
+ for(const [card,focus] of [['thunder','wand'],['flame','orb']]){
+  for(const frame of [1,2]){
+   const pose=H.action('male',null,'cast',frame,d,card);
+   assert.equal(pose.src,A.file(frame===1?(focus==='wand'?15:12):(focus==='wand'?22:20),base));
+   assert.equal(pose.flip,d!==base);
+   assert.equal(pose.held.src,pose.src.replace('.webp','-grip.webp'));
+   assert(fs.existsSync(pose.held.src));
+   assert.equal(H.action('male',focus,'cast',frame,d).src,pose.src);
+   assert.equal(H.action('female',null,'cast',frame,d,card),null);
+   assert.equal(H.action('male','staff','cast',frame,d,card).src,A.file(17+frame,base));
+   assert.equal(H.action('male','tome','cast',frame,d,card).src,A.file(21,base));
+  }
+ }
  let seen=new Set();
  for(let t=0;t<60000;t+=500){const f=H.villageIdle('male',d,t,0);if(f){seen.add(f.pose);assert(A.sample(f.src,t));assert.equal(f.flipImage,d!==base)}}
  assert.equal(seen.size,6);
