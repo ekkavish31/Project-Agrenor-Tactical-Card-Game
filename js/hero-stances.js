@@ -12,11 +12,10 @@
   const BASE = 'assets/characters/hero-male/stance/';
   const GROUP = { sword: 'one-hand', knife: 'one-hand', rapier: 'one-hand', oldKnife: 'one-hand', hammer: 'heavy', log: 'heavy', axe: 'heavy', spear: 'long', staff: 'long', bow: 'bow', tome: 'tome' };
   const ANCHOR = {
-    'one-hand:SW': { x: .2776, y: .4829, a: -41 }, 'one-hand:NE': { x: .7338, y: .4816, a: 37 },
-    'heavy:SW': { x: .7099, y: .5906, a: -97 }, 'heavy:NE': { x: .7527, y: .5321, a: 90 },
-    'long:SW': { x: .3579, y: .5714, a: -103 }, 'long:NE': { x: .715, y: .5204, a: 65 },
-    'bow:SW': { x: .28, y: .4321, a: 175 }, 'bow:NE': { x: .78, y: .33, a: -8 },
-    'tome:SW': { x: .4376, y: .4345, a: 0 }, 'tome:NE': { x: .7109, y: .3866, a: 0 }
+    'one-hand:SW': { x: .355, y: .372, a: -25 }, 'one-hand:NE': { x: .667, y: .324, a: 19 },
+    'heavy:SW': { x: .386, y: .606, a: -86 }, 'heavy:NE': { x: .665, y: .594, a: 85 },
+    'long:SW': { x: .316, y: .514, a: -74 }, 'long:NE': { x: .68, y: .542, a: 98 },
+    'bow:SW': { x: .174, y: .325, a: 180 }, 'bow:NE': { x: .762, y: .331, a: 0 }
   };
   const MIR = { SE: 'SW', NW: 'NE' };
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src }));
@@ -30,6 +29,8 @@
     const g = groupOf(weapon), base = MIR[dir] || dir; if (!g || !['SW', 'NE'].includes(base)) return null;
     const src = BASE + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
     const grip = g === 'unarmed' ? null : pic(BASE + g + '-' + base.toLowerCase() + '-grip.webp'), flip = !!MIR[dir];
+    // The open book overlay already includes the correct cover/pages and finger cutouts.
+    if (g === 'tome') return ok(grip) ? { group:g, src, body, held:grip, flip, anchor:null } : null;
     let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
     return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor };
   }
