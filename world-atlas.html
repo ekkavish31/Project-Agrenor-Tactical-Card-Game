@@ -6,7 +6,8 @@
 <title>World Atlas · ทะเบียนโลก (dev)</title>
 <!-- v98.1462 · TODO §10 WE4 — Event Atlas: read-only view of data/world-registry.json (built by `node tools/world-registry.cjs --write`).
      Search · filter by type / lore status / readiness · what each entry depends on and what depends on it · references that point at nothing (gaps) · export the filtered list as JSON.
-     The registry is GENERATED from the game's own data (adapters), so nothing is edited here: change the game data, rebuild the registry, commit. -->
+     The registry is GENERATED from the game's own data (adapters), so nothing is edited here: change the game data, rebuild the registry, commit.
+     v98.1482 · 📥 คำขอเหตุการณ์ = the one thing saved from here: data/world-event-requests.json (js/world-event-requests.js · import never promotes a proposal). -->
 <style>
   body { margin: 0; font: 14px/1.45 system-ui, 'Noto Sans Thai', sans-serif; background: #15171c; color: #e6e2d6 }
   header { position: sticky; top: 0; background: #1d2027; padding: 10px 14px; border-bottom: 1px solid #333; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; z-index: 2 }
@@ -24,6 +25,8 @@
   table { border-collapse: collapse } td { padding: 2px 10px 2px 0; vertical-align: top }
   #sum { font-size: 12px }
 </style>
+<script src="js/world-event-requests.js?v=v98.1482"></script>
+<script src="js/github-push.js?v=v98.1482"></script>
 </head>
 <body>
 <header>
@@ -33,6 +36,7 @@
   <select id="lore"><option value="">สถานะ lore ทั้งหมด</option></select>
   <label><input type="checkbox" id="gapOnly"> เฉพาะที่มีช่องว่าง</label>
   <button id="exp">⬇ ส่งออก JSON (ที่กรองอยู่)</button>
+  <button id="req" title="คำขอคน/สถานที่ของเหตุการณ์ (data/world-event-requests.json) · นำเข้า · ตัดสินสถานะ · บันทึกเข้า repo">📥 คำขอเหตุการณ์</button>
   <span id="sum" class="mut"></span>
 </header>
 <main><div id="list"></div><div id="view"><p class="mut">เลือกรายการทางซ้าย</p></div></main>
@@ -70,6 +74,26 @@
   $('#view').onclick = ev => { const a = ev.target.closest('[data-k]'); if (a) view(byKey.get(a.dataset.k)) };
   for (const id of ['#q', '#ty', '#lore', '#gapOnly']) $(id).addEventListener('input', filt);
   $('#exp').onclick = () => { const b = new Blob([JSON.stringify({ schemaVersion: R.schemaVersion, sourceCommit: R.sourceCommit, filter: { q: $('#q').value, type: $('#ty').value, lore: $('#lore').value }, entries: shown }, null, 1)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'world-atlas-export.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
+  /* v98.1482 · WE4/WE5: requests for world events — import a JSON file (new requests always come in as "proposed"), the creator sets the status here, save = one commit through js/github-push.js (or download when no token) */
+  const W = window.WorldEventRequests; let REQ = null, note = '';
+  async function loadReq() { try { REQ = await (await fetch(W.PATH, { cache: 'no-store' })).json() } catch (e) { REQ = { schemaVersion: 1, requests: [] } } }
+  function reqView() {
+    sel = null; const rows = (REQ.requests || []).map(r => `<tr><td><b>${esc(r.id)}</b><br><span class="mut">${esc(r.event || '')}</span></td><td><select data-st="${esc(r.id)}">${W.STATUS.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td><td class="${r.lore === 'ok' ? 'ok' : 'warn'}">lore ${esc(r.lore)}</td><td class="mut">${(r.needs || []).map(n => esc(n.key)).join(' · ')}</td></tr>`).join('');
+    $('#view').innerHTML = `<h2>📥 คำขอเหตุการณ์</h2><p class="mut"><code>${W.PATH}</code> · หาคนเดิมก่อนสร้างใหม่ด้วย <code>node tools/world-event-candidates.cjs --write</code> · นำเข้าไฟล์ = คำขอใหม่เป็น <b>proposed</b> เสมอ · สถานะเปลี่ยนได้ที่นี่เท่านั้น · lore เข้มขึ้นได้อย่างเดียว</p>
+      <table>${rows || '<tr><td class="mut">ยังไม่มีคำขอ</td></tr>'}</table>
+      <p><label>นำเข้าไฟล์ JSON <input type="file" id="reqFile" accept=".json,application/json"></label></p>
+      <p><button id="reqSave">💾 บันทึกเข้า repo</button> <button id="reqDl">⬇ ดาวน์โหลดไฟล์</button></p><p id="reqNote">${note}</p>`;
+    $('#view').querySelectorAll('[data-st]').forEach(x => x.onchange = () => { REQ = W.setStatus(REQ, x.dataset.st, x.value); note = '<span class="warn">เปลี่ยนสถานะ ' + esc(x.dataset.st) + ' → ' + esc(x.value) + ' (ยังไม่บันทึก)</span>'; reqView() });
+    $('#reqFile').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { const r = W.merge(REQ, JSON.parse(await f.text())); REQ = r.doc;
+        note = `<span class="ok">ใหม่ ${r.added.length}</span> · แก้ ${r.changed.length} · เหมือนเดิม ${r.kept.length}${r.demoted.length ? ` · <span class="warn">ลดเป็น proposed ${r.demoted.map(esc).join(', ')}</span>` : ''}${r.skipped.length ? ` · <span class="bad">ข้าม ${r.skipped.map(x => esc(x.id + ' (' + x.why + ')')).join(', ')}</span>` : ''} (ยังไม่บันทึก)` } catch (e) { note = '<span class="bad">อ่านไฟล์ไม่ได้: ' + esc(e.message) + '</span>' } reqView() };
+    $('#reqDl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([W.text(REQ)], { type: 'application/json' })); a.download = 'world-event-requests.json'; a.click() };
+    $('#reqSave').onclick = async () => { const GP = window.GitHubPush; if (!GP?.config?.().token) { note = '<span class="warn">ยังไม่ได้ตั้งค่า GitHub token ในเอดิเตอร์ — ใช้ปุ่มดาวน์โหลดแทน</span>'; return reqView() }
+      try { const mine = REQ; await GP.commit('World Atlas: คำขอเหตุการณ์ (WE5)', async head => { let cur = null; try { cur = JSON.parse(await head.read(W.PATH)) } catch (e) { }
+          /* merge with what is on GitHub now: their requests stay, ours win for status (decided here) */
+          const r = W.merge(cur || { schemaVersion: 1, requests: [] }, mine); for (const q of mine.requests) { const t = r.doc.requests.find(x => x.id === q.id); if (t) { t.status = q.status; t.lore = q.lore } }
+          return [{ path: W.PATH, content: W.text(r.doc) }] }); note = '<span class="ok">ส่งแล้ว (หรืออยู่ในตะกร้า 🛒 รอ push)</span>' } catch (e) { note = '<span class="bad">' + esc(e.message) + '</span>' } reqView() };
+  }
+  $('#req').onclick = async () => { if (!REQ) await loadReq(); reqView() };
   const want = new URLSearchParams(location.search).get('k'); filt(); if (want && byKey.has(want)) view(byKey.get(want));
 })();
 </script>
