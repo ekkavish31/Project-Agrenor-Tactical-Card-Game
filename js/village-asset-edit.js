@@ -1178,7 +1178,8 @@
  /* v98.1485 · BUILD MODE like The Sims (js/build-snap.js): a dragged piece snaps flush / in line with the edges of what is near it, and its red frame never
     overlaps another red frame (pieces of every place, the buildings' red frames, the 3D iron fence) — dropped into one it is pushed out to touch it.
     Pieces without a red frame (flowers, grass: the hero walks through them) still snap but may overlap. ซ้อน (V) = may overlap · Alt held = no edge snap. */
- let snapGhost = null, altHeld = false;
+ let snapGhost = null, placeGhost = null, altHeld = false, ptrHeld = false;
+ addEventListener('pointerdown', () => { ptrHeld = true }, true); addEventListener('pointerup', () => { ptrHeld = false; placeGhost = null }, true);
  const partsAt = (geo, u, v, block) => window.BuildSnap.partsOf(window.PieceGeometry.footprint(geo, u, v, block));
  function solidWorld(exceptKeys = [], exceptOwner = null) {
   const out = [];
@@ -1202,14 +1203,16 @@
  }
  /* the ghost under a dragged piece: its frame green (fits) / red (overlaps, stack mode) / amber (pushed out of what it was dropped on) + the edges it snapped to (yellow lines) */
  function drawSnapGhost(gg) {
-  if (!snapGhost || drag?.type !== 'items' || !drag.moved) return;
-  const z = scale * zoom, S = snapGhost, P = window.VillageGrid.project;
+  const S = snapGhost && drag?.type === 'items' && drag.moved ? snapGhost : placeGhost && ptrHeld && performance.now() - placeGhost.t < 5000 ? placeGhost : null;
+  if (!S) return;
+  const z = scale * zoom, P = window.VillageGrid.project;
   const dia = b => { gg.beginPath(); [[b.u0, b.v0], [b.u1, b.v0], [b.u1, b.v1], [b.u0, b.v1]].forEach(([u, v], i) => { const p = P(u, v); gg[i ? 'lineTo' : 'moveTo'](p.x, p.y) }); gg.closePath() };
   gg.save(); gg.lineWidth = 2 / z;
-  if (S.wanted?.length) { gg.fillStyle = 'rgba(255,70,50,.22)'; for (const o of solidWorld()) if (S.wanted.includes(o.id)) for (const b of o.parts) { dia(b); gg.fill() } }
+  if (S.wanted?.length) { gg.fillStyle = 'rgba(255,70,50,.22)'; for (const o of S.others || solidWorld()) if (S.wanted.includes(o.id)) for (const b of o.parts) { dia(b); gg.fill() } }
   const col = !S.ok ? ['rgba(255,60,50,.35)', '#ff5a46'] : S.pushed ? ['rgba(255,190,60,.32)', '#ffc24a'] : ['rgba(80,230,120,.30)', '#5fe88a'];
   gg.fillStyle = col[0]; gg.strokeStyle = col[1]; if (!S.block) gg.setLineDash([6 / z, 4 / z]);
-  for (const b of S.parts) { dia(b); gg.fill(); gg.stroke() }
+  const few = S.parts.length <= 6;   /* a building's red frame is many strips: fill only (strokes would draw stripes) */
+  for (const b of S.parts) { dia(b); gg.fill(); if (few) gg.stroke() }
   gg.setLineDash([]); gg.strokeStyle = '#fff6a0'; gg.lineWidth = 3 / z;
   const bb = window.BuildSnap.bounds(S.parts);
   for (const gd of S.guides || []) { const a = gd.axis === 'u' ? [P(gd.at, bb.v0 - 1.5), P(gd.at, bb.v1 + 1.5)] : [P(bb.u0 - 1.5, gd.at), P(bb.u1 + 1.5, gd.at)]; gg.beginPath(); gg.moveTo(a[0].x, a[0].y); gg.lineTo(a[1].x, a[1].y); gg.stroke() }
@@ -3452,10 +3455,14 @@
      and the plots of places without a red frame. null = the place has no red frame (the old plot rule applies) */
   placeSnap(o, raw, grid, mode) {
    const t = data.buildings[o.id]; if (!window.BuildSnap || !t?.block) return null;
-   const parts = partsAt({ zb: t.zb, blockU: t.blockU, blockV: t.blockV, fw: t.fw, fh: t.fh }, 0, 0, true), F = window.VillageFootprint;
-   const others = solidWorld([], o.id);
+   const c0 = center(o), parts = partsAt({ zb: t.zb, blockU: t.blockU, blockV: t.blockV, fw: t.fw, fh: t.fh }, 0, 0, true), F = window.VillageFootprint;
+   /* the place moves with its own pieces (tables, barrels, the 3D fence of the inn): their red frames are part of the moving shape */
+   const all = solidWorld(), others = all.filter(x => x.owner !== o.id);
+   for (const x of all) if (x.owner === o.id && !x.id.startsWith('bld:')) for (const q of x.parts) parts.push({ u0: q.u0 - c0.u, u1: q.u1 - c0.u, v0: q.v0 - c0.v, v1: q.v1 - c0.v });
    for (const l of locations) if (l !== o && !data.buildings[l.id]?.block && F) { const r = F.worldRect(l, center(l)); others.push({ id: 'plot:' + l.id, parts: [{ u0: r.iu / 4, u1: (r.iu + r.w) / 4, v0: r.iv / 4, v1: (r.iv + r.h) / 4 }] }) }
-   return window.BuildSnap.place({ parts, want: raw, grid, others, step: window.VillageGrid.stepCells(mode || modeNow()), tol: altHeld ? 0 : .35, collide: !stackOn() });
+   const r = window.BuildSnap.place({ parts, want: raw, grid, others, step: window.VillageGrid.stepCells(mode || modeNow()), tol: altHeld ? 0 : .35, collide: !stackOn() });
+   placeGhost = { t: performance.now(), parts: parts.map(q => ({ u0: q.u0 + r.u, u1: q.u1 + r.u, v0: q.v0 + r.v, v1: q.v1 + r.v })), block: true, ok: r.free, pushed: !!r.pushed, guides: r.guides, wanted: r.wanted, others };
+   return r;
   },
   hasRed: id => !!data.buildings[id]?.block,   /* v98.835 · this place is walled by its red frame (village-town.html skips the old footprint wall for it) */
   blockedAt, blocks: () => blockBoxes().map(r => ({ u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1 })),
