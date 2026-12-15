@@ -118,9 +118,9 @@ const LESSON={
 };
 function rememberLesson(id){const st=V().story;(st.lessons||=[]).includes(id)||st.lessons.push(id);doSave()}
 /* v98.1227 · LESSONS are no longer part of the quest details: they open in the tips window (js/tips.js Tips.lesson) — the quest card shows only the quest */
-function lessonCard(id){const L=LESSON[id];if(!L)return Promise.resolve();try{root.Tips?.lesson?.(id,L[0],L[1])}catch(e){}rememberLesson(id);return Promise.resolve()}
-async function questBriefing(step,d){
- const L=!d.lessonSeen&&LESSON[step.id];
+function lessonCard(id,lines){const L=LESSON[id];if(!L)return Promise.resolve();try{root.Tips?.lesson?.(id,L[0],lines||L[1])}catch(e){}rememberLesson(id);return Promise.resolve()}
+async function questBriefing(step,d,o={}){
+ const L=!o.noLesson&&!d.lessonSeen&&LESSON[step.id];
  await root.QuestAnnouncement.show({title:step.title,details:[step.goal,...(step.hint?[step.hint]:[])].filter(Boolean),todo:step.todo?.(d)||null});
  d.briefingPending=false;if(L){d.lessonSeen=true;lessonCard(step.id)}doSave();
 }
@@ -219,6 +219,10 @@ talkStep({id:'seeds',outro:'seeds',title:'งานในไร่ของฮ�
  {id:'sellLoot',tag:'real',intro:()=>V().story.kierHurt?'homeKier':null,reward:async()=>{addCoins(20);try{const b=V().bag||(V().bag={});b.potion=(b.potion||0)+1}catch{}toast('รางวัล: +20 เหรียญ · ยา 1 ขวด');await root.ItemGet?.show([{key:'potion',n:1}],{kicker:'รางวัลขายของ'})},title:'ขายของจากการเดินทาง',goal:'ขายของที่ได้มาที่ตลาด 1 ครั้ง',hint:'ของป่า (เขี้ยวหมาป่า สมุนไพร เหรียญโบราณ) ขายได้ที่ตลาด',place:'market',check:d=>d.sales>0,acts:[guideBtn]},
  {id:'rest',tag:'real',outro:'finale',title:'พักฟื้น',goal:'กลับบ้านแล้วนอนพัก',hint:'ในบ้านเดินไปที่เตียงแล้วเลือก "นอนถึงเช้า"',place:'home',begin:d=>{d.day=G().day},check:d=>G().day>d.day,acts:[guideBtn],
   reward:async()=>{addCoins(30);await root.StarterKit?.unlockSignature?.(2);await root.StarterKit?.unlock?.([{group:'combat',id:'backstab',n:1},{group:'combat',id:'ambush',n:1},{group:'combat',id:'rockfall',n:1},{group:'combat',id:'perch',n:1}],{kicker:'จบบทนำ',title:'ไพ่ของนักผจญภัย',text:'+30 เหรียญ · การ์ดใบอื่นหาได้จากการเดินทาง'});toast('จบบทนำ · เล่นอิสระได้แล้ว','quest')}}];
+/* v98.1480 · prologue audit B3: where the elder is NOW (his daily schedule) — the hint / the sibling's line used to say "the market" all day long */
+const PLACE_TH={market:'ที่ตลาด',square:'ที่ลานกลางหมู่บ้าน',inn:'ที่โรงแรมเขากวางทอง',temple:'ที่ศาลเจ้า',forge:'ที่โรงตีเหล็ก',guild:'ที่สมาคม'};
+const whereNow=id=>{const w=npcPlace(id);if(!w)return '';return PLACE_TH[w]||(/^npc\d+$/.test(w)||w==='home'?'ที่บ้านของเขา':'')};
+{const w=STEPS.find(x=>x.id==='wake');if(w)Object.defineProperty(w,'hint',{configurable:true,enumerable:true,get(){const at=whereNow('oren');return (at?'ตอนนี้ผู้ใหญ่บ้านอยู่'+at+' · ':'')+HINT_WALK}})}
 const byId=id=>STEPS.findIndex(x=>x.id===id);
 
 /* ---------- pumpkin (temp farming) ---------- */
@@ -428,7 +432,8 @@ async function tick(){if(busy||root.QuestAnnouncement?.busy()||!G()||!V())return
   if(introId&&!d.introSeen){d.introSeen=true;if(introId==='opening'){V().story.bookSeen=true;V().story.bookIntro=true}doSave();draw();await root.Cutscene.play(sceneAt(introId));if(introId==='opening')await bookTour();if(introId==='breadHungry'&&!d.ate){d.tourSeen=true;doSave();await breadTour(d)}}
   /* v98.1177 · the step was already finished before its briefing could open (e.g. the fight started the moment the hero arrived): do NOT pop the briefing after the fight — go straight to the outro. The lesson is still filed in the journal. */
   if((d.briefingPending||LESSON[step.id]&&!d.lessonSeen)&&step.check(d)){d.briefingPending=false;if(LESSON[step.id]&&!d.lessonSeen){d.lessonSeen=true;rememberLesson(step.id)}doSave()}
-  if(d.briefingPending||LESSON[step.id]&&!d.lessonSeen){if(['cave','expedition'].includes(step.id))V().story.tut=step.id;doSave();if(step.id==='wake'){await questBriefing(step,d);if(root.GuidedTour&&!V().story.walkTour)await walkTour()}else await questBriefing(step,d)}
+  if(d.briefingPending||LESSON[step.id]&&!d.lessonSeen){if(['cave','expedition'].includes(step.id))V().story.tut=step.id;doSave();if(step.id==='wake'){/* v98.1480 · prologue audit B1: the walking tour teaches click-to-walk · W A S D · 📍 itself — the lesson card no longer opens ON TOP of it (3 teaching layers at once);
+   it comes after the tour with only what the tour did not teach (talk · Esc · Shift · E/Space) */const tour=!!(root.GuidedTour&&!V().story.walkTour);await questBriefing(step,d,{noLesson:tour});if(tour){const ok=await walkTour();if(!d.lessonSeen){d.lessonSeen=true;lessonCard('wake',ok?LESSON.wake[1].filter(l=>!/^คลิกถนน|^◆|^เดินด้วยปุ่ม/.test(l)):null);doSave()}}}else await questBriefing(step,d)}
   if(step.check(d)){d.done=true;await stampDone();const outroId=typeof step.outro==='function'?step.outro(d):step.outro;if(outroId){const pl=root.Cutscene.play(sceneAt(outroId));setTimeout(dropHold,900);await pl}else dropHold();await step.reward?.(d);st.i++;doSave();doRender();try{root.RunSlots?.tm?.mark()}catch(e){}   /* v98.1080 · time machine checkpoint at every new step */
    const nx=STEPS[st.i];if(nx){if(st.closed)st.unseen=(st.unseen||0)+1;/* The next step presents its ribbon and lesson together after its intro. */tracker().classList.remove('stk-pop');void tracker().offsetWidth;tracker().classList.add('stk-pop')}else{st.mode='done';doSave()}}
  }finally{busy=false}draw()}
@@ -579,7 +584,7 @@ async function walkTour(){if(tourBusy||!root.GuidedTour)return false;tourBusy=tr
   const steps=[
    {who:'sib',free:true,text:'ต่อไปลองเดินดูกัน — คลิกที่พื้นถนนตรงไหนก็ได้ (เคอร์เซอร์จะเป็นรอยเท้า) ตัวละครจะเดินไปตรงนั้นให้',wait:()=>clicked},
    ...(fine?[{who:'sib',free:true,text:'เดินด้วยคีย์บอร์ดก็ได้นะ ลองกด W A S D หรือปุ่มลูกศร ค้างไว้สักพักดูสิ',prep:()=>{lock(true,{click:false,keys:true},W2);held0=0;lastT=0},wait:heldWait(3000)}]:[]),
-   {who:'sib',text:'ผู้ใหญ่โอเรนอยู่ที่ตลาดนะ ถ้าหลงทาง ให้กดปุ่ม "เดินอัตโนมัติ" (รูปธง) ที่ลูกศรชี้ ตัวละครจะเดินไปหาผู้ใหญ่ให้เอง — ลองกดเลย',target:'#storyTracker [data-act="0"]',arrow:'up',showTracker:true,hidePic:'L',prep:()=>lock(false)}];   /* the player must press the flag (the arrow sits ABOVE it, like the book lesson); nothing else can be clicked */
+   {who:'sib',text:'ผู้ใหญ่โอเรนอยู่'+(whereNow('oren')||'ที่ตลาด')+'นะ ถ้าหลงทาง ให้กดปุ่ม "เดินอัตโนมัติ" (รูปธง) ที่ลูกศรชี้ ตัวละครจะเดินไปหาผู้ใหญ่ให้เอง — ลองกดเลย',target:'#storyTracker [data-act="0"]',arrow:'up',showTracker:true,hidePic:'L',prep:()=>lock(false)}];   /* the player must press the flag (the arrow sits ABOVE it, like the book lesson); nothing else can be clicked */
   const ok=await root.GuidedTour.run(steps,{bright:true});
   lock(false);for(const w of keyWins)try{w.removeEventListener('keydown',onKey,true);w.removeEventListener('keyup',onKeyUp,true);w.removeEventListener('blur',onBlur)}catch(e){}v.story.walkTour=true;doSave();if(ok)setTimeout(walkTips,600);return ok}
  finally{tourBusy=false}}

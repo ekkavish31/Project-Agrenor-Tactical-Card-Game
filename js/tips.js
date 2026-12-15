@@ -26,13 +26,18 @@
     };
     draw();
     /* v98.1455 · a tip that comes while a cutscene plays waits until the scene ends (it used to open under the scene, where its buttons could not be pressed) */
-    const cut = () => { try { if (document.body.classList.contains('cs-open')) return true } catch (e) { } try { return root.parent !== root && root.parent.document.body.classList.contains('cs-open') } catch (e) { return false } };
+    const cut = () => { if (loaderUp()) return true; try { if (document.body.classList.contains('cs-open')) return true } catch (e) { } try { return root.parent !== root && root.parent.document.body.classList.contains('cs-open') } catch (e) { return false } };
     const show = () => { if (cut() || document.getElementById('tipCard')) { setTimeout(show, 400); return } document.body.append(d) };   /* waiting tips then come one after another, none is lost */
     if (cut()) setTimeout(show, 400); else document.body.append(d); return true;
   }
+/* v98.1480 · prologue audit A2: a loading screen (.gl-std · #townLoading) is up in ANY same-origin frame of the game → teaching windows wait (they used to float above it) */
+  const loaderUp = () => { let top = root; try { if (root.top && root.top.document) top = root.top } catch (e) { }
+    const shown = w => { try { for (let f = w.frameElement; f; f = f.ownerDocument.defaultView.frameElement) { if (!f.getClientRects().length || f.ownerDocument.defaultView.getComputedStyle(f).visibility === 'hidden') return false } return true } catch (e) { return true } };
+    const walk = w => { try { if (shown(w)) for (const e of w.document.querySelectorAll('.gl-std, #gameLoading')) { if (e.hidden || e.classList.contains('gl-out') || !e.getClientRects().length) continue; const cs = w.getComputedStyle(e); if (cs.visibility !== 'hidden' && +cs.opacity > .15) return true } for (let i = 0; i < w.frames.length; i++) if (walk(w.frames[i])) return true } catch (e) { } return false };
+    return walk(top) };
   const reset = () => { const g = game(); if (g?.village) { g.village.tipsSeen = {}; commit() } };
   /* v98.1227 · a quest LESSON lives in this tips window (no longer inside the quest details card) · seen once per lesson id */
   const lesson = (id, title, lines) => once('lesson:' + id, title, lines, null, { force: true, kicker: '📘 บทเรียน' });
-  root.Tips = { once, lesson, seen, reset };
+  root.Tips = { once, lesson, seen, reset, loaderUp };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Tips;
 })(typeof window !== 'undefined' ? window : globalThis);
