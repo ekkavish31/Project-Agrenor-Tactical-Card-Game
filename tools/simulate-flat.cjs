@@ -16,10 +16,21 @@ if (process.env.SIM_STARS || process.env.SIM_CHIP) {
   B.applyForge();
 }
 
-// copied from js/town-battle.js (MON) and js/village-life.js (ALLY_STATS)
-const MON = { bandit: { hp: 34, move: 3, atk: 8, el: 'earth' }, wolf: { hp: 26, move: 4, atk: 7, el: 'wind' }, slime: { hp: 40, move: 2, atk: 8, el: 'water' }, kobold: { hp: 30, move: 3, atk: 9, el: 'earth' }, bat: { hp: 22, move: 5, atk: 7, el: 'dark', fly: true } };
-const ALLY = { kier: { hp: 48, atk: 13, move: 4, range: 1, el: 'fire' }, bram: { hp: 54, atk: 12, move: 4, range: 1, def: 2, el: 'earth' }, luna: { hp: 44, atk: 11, move: 3, range: 4, el: 'fusion' } };
-const FOES = Object.keys(MON), IQ = { bandit: 2, wolf: 1, kobold: 1, bat: 1, frostWolf: 1, snowKobold: 1, yeti: 1, frostQueen: 3, shadowWolf: 2 };   // = js/town-battle.js MON.iq (IQ=0 turns the tactics off)
+/* v98.1482 · §33/§65: the numbers come from the game files themselves (no hand copy that drifts):
+   monsters = const MON in js/town-battle.js (same reader as tools/build-monster-dex.cjs) · friends = ALLY_STATS in js/village-life.js (hp · atk · move · range · def).
+   The friends' element is not in the game data (the battle gives it from the party record) → the same defaults as before. */
+const fs = require('fs');
+const readObj = (file, head, end) => { const src = fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), a = src.indexOf(head), b = src.indexOf(end, a); if (a < 0 || b < 0) throw new Error('simulate-flat: ' + head + ' not found in ' + file); return src.slice(a + head.length - 1, b + end.length - 1) };
+const MON_ALL = new Function('return ' + readObj('town-battle.js', 'const MON = {', '\n  };'))();
+const ALLY_SRC = readObj('village-life.js', 'const ALLY_STATS = {', '\n  };');
+const allyNum = (k, f) => { const m = ALLY_SRC.match(new RegExp('\\n\\s*' + k + ': \\{[^\\n]*?\\b' + f + ': ([0-9.]+)')); return m ? +m[1] : 0 };
+const ALLY_EL = { kier: 'fire', bram: 'earth', luna: 'fusion' };
+const ALLY = Object.fromEntries(['kier', 'bram', 'luna'].map(k => [k, { hp: allyNum(k, 'hp'), atk: allyNum(k, 'atk'), move: allyNum(k, 'move'), range: allyNum(k, 'range') || 1, def: allyNum(k, 'def'), el: ALLY_EL[k] }]));
+const FOES = (process.env.SIM_FOES || 'bandit,wolf,slime,kobold,bat').split(',').filter(k => MON_ALL[k]);
+const MON = Object.fromEntries(FOES.map(k => [k, MON_ALL[k]]));
+const IQ = Object.fromEntries(Object.entries(MON_ALL).map(([k, m]) => [k, m.iq | 0]));
+for (const k of Object.keys(ALLY)) if (!ALLY[k].hp || !ALLY[k].atk) throw new Error('simulate-flat: ALLY_STATS.' + k + ' not read');
+if (process.env.SIM_SHOW) { console.log('monsters', MON); console.log('friends', ALLY) }
 
 let seed = 1; const rng = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 };
 const pick = a => a[Math.floor(rng() * a.length)];

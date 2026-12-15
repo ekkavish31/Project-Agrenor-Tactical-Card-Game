@@ -673,7 +673,12 @@ function applyToGame(){let raw;try{raw=JSON.parse(localStorage.getItem(KEY))}cat
 const APPLIED=applyToGame();
 window.addEventListener('load',()=>{if(APPLIED&&!window.EDITOR_MODE){let el=document.getElementById('saveStatus');if(el)el.insertAdjacentHTML('afterend',`<span class="try-badge" title="ปิดได้ที่ Editor → การ์ด → ปุ่ม ทดลองในเกม">▶ ทดลองค่าจากโต๊ะการ์ด (${APPLIED} ใบ)</span>`)}});
 function cardById(id){if(!store)load();return store.cards[id]||null}
-function renderCard(id,opt={}){let c=cardById(id);return c?cardHTML(c,store,opt):''}
+/* v98.1482 · §65: what the forge did to a combat card (★ stars · imbued element · chip) as a small badge strip on the card face in the game (deck list · battle hand · card shop · forge) — reads js/card-forge.js; the design table (cardHTML) never shows it */
+function forgeBadge(id,opt){if(opt.forge===false||!/^a-/.test(id))return'';const F=window.CardForge;if(!F)return'';const k=id.slice(2);let s=1,e=null,m=null;try{s=F.starsOf(k)||1;e=F.imbuedOf(k);m=F.modOf(k)}catch(x){return''}if(s<2&&!e&&!m)return'';
+ const E=e&&window.ElementWheel?.info?.(e),M=m&&F.MODS?.[m],tip=[s>1?'★'+s:'',E?'ธาตุ '+E.th:'',M?'ชิป '+M.name:''].filter(Boolean).join(' · ');
+ const pill=(t,bg,col)=>`<span style="display:inline-flex;align-items:center;justify-content:center;min-width:7cqw;height:7.4cqw;padding:0 1.6cqw;border-radius:4cqw;background:${bg};color:${col};border:.5cqw solid #f5d98a;box-shadow:0 .6cqw 1.4cqw #0009;font-weight:700;line-height:1">${t}</span>`;
+ return `<div class="g-forge" data-tip="${esc(tip)}" title="${esc(tip)}" style="position:absolute;left:5cqw;top:15cqw;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:1.2cqw;font-size:5cqw;pointer-events:auto">${s>1?pill('★'+s,'#3a2608','#ffd96a'):''}${E?pill(E.icon,E.col+'ee','#1b1408'):''}${M?pill(M.icon,'#2b2340','#f1e6ff'):''}</div>`}
+function renderCard(id,opt={}){let c=cardById(id);if(!c)return'';let h=cardHTML(c,store,opt),b=forgeBadge(id,opt);return b?h.replace(/<\/div>\s*$/,b+'</div>'):h}
 window.CardStudio={exportFiles:()=>{if(!store)load();return exportAllFiles()},open,close,cardHTML,fit,bindTips,ELEMENTS,BUILTIN,cardById,renderCard,design:()=>{if(!store)load();return design()}};
 if(typeof openPanel==='function'){const base=openPanel;window.__baseOpenPanel=base;openPanel=function(w){if(w==='editor'){if(typeof busy!=='undefined'&&busy)return;open();return}close();return base(w)}}
 })();
