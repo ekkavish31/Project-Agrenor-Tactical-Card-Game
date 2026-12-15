@@ -66,13 +66,13 @@ function sync(){host.hidden=activeHide();if(legacyMain)legacyMain.inert=!host.hi
 let legacyTown=false;try{legacyTown=localStorage.getItem('town-walk-legacy')==='1'}catch{}
 const badTowns=new Set();   /* towns whose Fernvale-type map has an unreachable place with options → old sub-map (set by the page's 'townCheck') */
 function walkTown(town,map,actions){return new Promise(res=>{if(townWalk)townWalk.res('leave');const village=!legacyTown&&!badTowns.has(town);townWalk={town,res,actions:Array.isArray(actions)?actions:[],village,map};lastStamp='';
- if(village){const sub='town:'+town;placeAct='town';inside=false;marketOpen=true;if(placeId!==sub){placeId=sub;marketReady=false;marketFrame.src='village-town.html?town='+encodeURIComponent(town)+'&v='+(GV||'95.01')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}sync();return}
+ if(village){const sub='town:'+town;placeAct='town';inside=false;marketOpen=true;if(placeId!==sub&&!placeId.startsWith(sub+'~')){placeId=sub;marketReady=false;marketFrame.src='village-town.html?town='+encodeURIComponent(town)+'&v='+(GV||'95.01')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}sync();return}
  enterPlace('town',map);sync()})}
 /* the player reached a place of the town map: the options tied to its anchors (a house id 'npc-house1' ↔ anchor list is sent by the page) */
 function townArrive(m){const w=townWalk;if(!w)return;const id=String(m.id||'');if(id.startsWith('exit:')){endWalk('leave');return}
  const an=Array.isArray(m.anchors)?m.anchors:[],acts=w.actions.filter(a=>(a.with||[]).some(x=>an.includes(x)));
  post(marketFrame,{type:'place',id,ok:true,message:acts.length?'':'ที่นี่ยังไม่มีกิจกรรม',actions:acts.map(a=>({id:a.id,name:a.name,cost:'',effect:'',reason:a.reason||''}))})}
-function endWalk(v){const w=townWalk;townWalk=null;marketOpen=false;inside=false;lastStamp='';sync();send({type:'focus'});w?.res(v)}
+function endWalk(v){const w=townWalk;townWalk=null;if(v==='leave'&&w&&placeId.startsWith('town:'+w.town+'~'))placeId='';/* v98.1484 · TB3: an option used in a district comes back to that district; leaving the town → the next visit starts at the main district */marketOpen=false;inside=false;lastStamp='';sync();send({type:'focus'});w?.res(v)}
 function openTown(){if(townWalk){endWalk('leave');return}if(busy||s.mode==='battle')return;if(inside||marketOpen){const why=window.Story?.homeLock?.();if(why){villageDialog('ยังออกไปไม่ได้','<p>'+why.replace(/[<>&]/g,'')+'</p>');return}}   /* v98.605 · day-1 evening: no going out until bed */
 inside=false;marketOpen=false;if($('panel').open)$('panel').close();send({type:'return'});sync();send({type:'focus'})}
 function enterPlace(id,map,interior){const sub=interior?'in:'+id:map||id;placeAct=id;inside=false;marketOpen=true;if(placeId!==sub){placeId=sub;marketReady=false;marketFrame.src=interior?'place-interior.html?embed=1&v='+(GV||'95.01')+'&place='+encodeURIComponent(id)+'&name='+encodeURIComponent(interior):'village-place.html?v='+(GV||'95.01')+'&place='+encodeURIComponent(sub)+(map?'&kind='+id:'')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}lastStamp='';sync()}
@@ -101,6 +101,7 @@ window.addEventListener('message',e=>{const m=e.data;if(e.source===frame.content
  if(m.type==='ready'){marketReady=true;post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});lastStamp='';sync()}
  else if(m.type==='townCheck'){if(Array.isArray(m.bad)&&m.bad.length&&townWalk){console.warn('[town] unreachable places on the Fernvale-type map, using the sub-map:',townWalk.town,m.bad);badTowns.add(townWalk.town);townWalk.village=false;enterPlace('town',townWalk.map);sync()}}
  else if(m.type==='arrive')townArrive(m);
+ else if(m.type==='district'&&typeof m.src==='string'&&m.town===townWalk.town&&/^village-town\.html\?town=[a-z0-9_-]+(&[a-z]+=[a-z0-9_.%-]*)*$/i.test(m.src)){placeId='town:'+townWalk.town+'~'+String(m.district||'');marketReady=false;marketFrame.src=m.src.replace(/&v=[^&]*/g,'')+'&v='+(GV||'95.01');sync()}   /* v98.1484 · TB3: a district gate → that district's map (options used there come back to it · leaving the town resets: endWalk) */
  else if(m.type==='action'&&typeof m.id==='string')endWalk(m.id);
  else if(m.type==='menu')menu(m.id);
  }else if(e.source===marketFrame.contentWindow&&m?.source==='project-a-place'){
