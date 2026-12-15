@@ -38,7 +38,46 @@
     const tier = S.size === 'city' ? 'capital' : S.size === 'town' ? 'town' : 'village', anchors = [...BASE];
     for (const sv of (SV?.SVC?.[town] || [])) { const a = TW?.ANCHOR?.['svc:' + sv.key]; if (a && ROLE[a] && !anchors.includes(a)) anchors.push(a) }
     if (S.enemyGate) anchors.push('at:wall');
-    return { id: town, name: S.name, tier, style: STYLE_OF[town] || 'common', biome: BIOME_OF[town] || 'any', layout: LAYOUT_OF[town] || 'plaza', need: anchors, houses: TIERS[tier].houses };
+    const spec = { id: town, name: S.name, tier, style: STYLE_OF[town] || 'common', biome: BIOME_OF[town] || 'any', layout: LAYOUT_OF[town] || 'plaza', need: anchors, houses: TIERS[tier].houses };
+    if (ctx.district === undefined) return spec;
+    /* v98.1484 · TB3: one DISTRICT of a capital (a separate Fernvale-type map joined to the others by district gates) */
+    const D = districtsFor(town, ctx), d = D && (D.find(x => x.id === ctx.district) || D[0]); if (!d) return spec;
+    const moved = D.flatMap(x => x.take || []), hand = !!TW?.TOWNS?.includes(town);
+    spec.need = d.main ? anchors.filter(a => hand || !moved.includes(a)) : anchors.filter(a => !hand && (d.take || []).includes(a));
+    if (!d.main) spec.layout = d.layout || 'plaza';
+    Object.assign(spec, { district: d.id, districtName: d.name, main: !!d.main, houses: d.houses, seedKey: d.main ? town : town + '~' + d.id, links: D.filter(x => x.id !== d.id && (d.main || x.main)).map(x => ({ id: x.id, name: x.name })) });
+    return spec;
+  }
+  /* v98.1484 · TODO 48.15 TB3 — DISTRICTS of a capital (approved density, docs/TOWN-BUILDER-STANDARD-TH.md §4: a capital / city-state = 3–4 districts joined together).
+     The first district ('main') is the one the town gate opens on (its hand-made map for the 4 hand-made towns); the others are generated. `take` = the anchors that move
+     out of the main district into this one (generated towns only — a hand-made main map keeps all of its stations). District NAMES are plain descriptions (not canon names) [proposal].
+     Towns / villages stay one map (the standard allows a town 1–2: not split yet). */
+  const DISTRICTS = {
+    capital: [{ id: 'main', name: 'ย่านประตูเมือง', main: true, houses: 5 }, { id: 'market', name: 'ย่านตลาด', layout: 'lanes', houses: 8, take: ['at:shop', 'at:guild', 'at:depot', 'at:lodge'] }, { id: 'hall', name: 'ย่านศาลากลาง', layout: 'avenue', houses: 5, take: ['at:hall', 'at:temple', 'at:museum', 'at:tower', 'at:faith'] }],
+    /* the hand-made capital (lakenhold): its hand map stays the main district with every service · two more districts of homes from docs/ART-SETTLEMENTS-GAZETTEER-TH.md (lake harbour · row-house lanes) */
+    hand: [{ id: 'main', name: 'ย่านจัตุรัส', main: true }, { id: 'harbor', name: 'ย่านท่าเรือทะเลสาบ', layout: 'waterfront', houses: 6 }, { id: 'lanes', name: 'ตรอกบ้านแถว', layout: 'lanes', houses: 9 }]
+  };
+  function districtsFor(town, ctx = {}) {
+    const ST = ctx.Settlements || root.Settlements, TW = ctx.TownWalkMaps || root.TownWalkMaps, S = ST?.SETTLEMENTS?.[town]; if (!S || S.size !== 'city' || town === 'fernvale') return null;
+    return (TW?.TOWNS?.includes(town) ? DISTRICTS.hand : DISTRICTS.capital).map(d => ({ ...d }));
+  }
+  /* v98.1484 · TB3: the GATES to the other districts — small stations (id 'link-<district>', anchor 'at:link:<district>') set where the hero can walk to them, as far from the town gate
+     (and from each other) as the floor allows. Works on a generated plan and on a hand-made one (stations · floor · exit). Returns the number placed. */
+  function addLinks(map, links, seed = 1) {
+    const F = map.floor, ST = map.stations || (map.stations = []), ex = map.exit || { u: 0, v: F.d }, R = k => hash(seed, k, 29), w = 1.6, d = 1.2, out = [];
+    const roads = map.roads || [], clash = (u, v) => ST.some(o => Math.abs(u - o.u) < (w + o.w) / 2 + .6 && Math.abs(v - o.v) < (d + o.d) / 2 + .6);
+    const reach = (() => { const tmp = { floor: F, exit: ex, stations: ST }; return (u, v) => { const r = reachSet(tmp), k = Math.round(u / .5) + ',' + Math.round(v / .5); return r.has(k) } })();
+    const Z = map.terrain || [], zone = (u, v) => Z.some(z => u + w / 2 + 1.5 > z.u0 && u - w / 2 - 1.5 < z.u1 && v + d / 2 + 1.5 > z.v0 && v - d / 2 - 1.5 < z.v1);   /* never in / next to the water · slope · camp fire */
+    let n = 0;
+    for (const L of links || []) {
+      const cand = [];
+      for (let i = 0; i < 260; i++) { const u = (R(i) * 2 - 1) * (F.w - 1.4), v = -F.d + 1 + R(400 + i) * (2 * F.d - 3); if (Math.abs(u) + w / 2 > F.w - 1.2 || v - d / 2 < -F.d + 1 || zone(u, v) || clash(u, v) || (roads.length && roadGap(roads, u, v) < w / 2 + .2)) continue;
+        const far = Math.hypot(u - ex.u, v - ex.v), apart = out.length ? Math.min(...out.map(o => Math.hypot(u - o.u, v - o.v))) : 99, edge = Math.min(F.w - Math.abs(u), v + F.d); cand.push([far + Math.min(apart, 10) * 1.2 - edge * .8, u, v]) }
+      cand.sort((a, b) => b[0] - a[0]);
+      for (const [, u, v] of cand) { const s = { id: 'link-' + L.id, name: 'ทางไป' + L.name, actions: ['at:link:' + L.id], link: L.id, u: +u.toFixed(2), v: +v.toFixed(2), w, d, door: { du: 0, dv: d / 2 + 1.1 }, art: 'code:crate', width: 140, temp: true };
+        ST.push(s); if (reach(s.u + s.door.du, s.v + s.door.dv)) { out.push(s); n++; break } ST.pop() }
+    }
+    return n;
   }
   /* ---------- pick pictures from the ready list ---------- */
   const fits = (a, biome) => a.meta ? (a.meta.biome === 'any' || a.meta.biome === biome) : (!a.biome || a.biome === 'any' || a.biome === biome);
@@ -130,16 +169,23 @@
   function validate(m) {
     const bad = [], F = m.floor, ST = m.stations || [], blocks = (u, v) => ST.some(s => Math.abs(u - s.u) < s.w / 2 - .01 && Math.abs(v - s.v) < s.d / 2 - .01), inF = (u, v) => Math.abs(u) <= F.w && v >= -F.d && v <= F.d + 1, STEP = .5;
     for (const s of ST) { if (!(Math.abs(s.u) + s.w / 2 <= F.w + .5 && s.v - s.d / 2 >= -F.d - .5 && s.v + s.d / 2 <= F.d + 1)) bad.push('out:' + s.id); for (const t of ST) if (t.id < s.id && Math.abs(s.u - t.u) < (s.w + t.w) / 2 - .6 && Math.abs(s.v - t.v) < (s.d + t.d) / 2 - .6) bad.push('overlap:' + s.id + '/' + t.id) }
+    const k = (u, v) => Math.round(u / STEP) + ',' + Math.round(v / STEP), seen = reachSet(m);
+    for (const s of ST) { const d = s.door || { du: 0, dv: 1.6 }, u = s.u + d.du, v = s.v + d.dv; if (!inF(u, v)) bad.push('door-out:' + s.id); else if (blocks(u, v)) bad.push('door-blocked:' + s.id); else if (!seen.has(k(u, v))) bad.push('door-unreachable:' + s.id) }
+    if (m.main !== false && !ST.some(s => (s.actions || []).includes('at:board'))) bad.push('no-board');   /* v98.1484 · only the main district needs the notice board */
+    for (const L of m.links || []) if (!ST.some(s => s.link === L.id)) bad.push('no-link:' + L.id);
+    return bad;
+  }
+  /* the walkable half-cells reached from the exit (flood fill) — keys 'u2,v2' (u, v × 2 rounded) */
+  function reachSet(m) {
+    const F = m.floor, ST = m.stations || [], STEP = .5, blocks = (u, v) => ST.some(s => Math.abs(u - s.u) < s.w / 2 - .01 && Math.abs(v - s.v) < s.d / 2 - .01), inF = (u, v) => Math.abs(u) <= F.w && v >= -F.d && v <= F.d + 1;
     const k = (u, v) => Math.round(u / STEP) + ',' + Math.round(v / STEP), seen = new Set(), q = [[m.exit.u, Math.min(m.exit.v, F.d + .5)]]; seen.add(k(...q[0]));
     while (q.length) { const [u, v] = q.pop(); for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = u + du * STEP, b = v + dv * STEP; if (!inF(a, b) || seen.has(k(a, b)) || blocks(a, b)) continue; seen.add(k(a, b)); q.push([a, b]) } }
-    for (const s of ST) { const d = s.door || { du: 0, dv: 1.6 }, u = s.u + d.du, v = s.v + d.dv; if (!inF(u, v)) bad.push('door-out:' + s.id); else if (blocks(u, v)) bad.push('door-blocked:' + s.id); else if (!seen.has(k(u, v))) bad.push('door-unreachable:' + s.id) }
-    if (!ST.some(s => (s.actions || []).includes('at:board'))) bad.push('no-board');
-    return bad;
+    return seen;
   }
   /* build with retries: the next seed until the checker is happy (or the best of 24 tries) */
   function build(spec, ready) {
-    if (!spec) return null; const base = strSeed2(spec.id); let best = null;
-    for (let a = 0; a < 24; a++) { const m = layoutOrganic(spec, ready, base + a), issues = validate(m); if (!best || issues.length < best.issues.length) best = { map: m, issues, seed: base + a }; if (!issues.length) break }
+    if (!spec) return null; const base = strSeed2(spec.seedKey || spec.id); let best = null;
+    for (let a = 0; a < 24; a++) { const m = layoutOrganic(spec, ready, base + a); if (spec.district) { m.district = spec.district; m.main = spec.main; m.links = spec.links; m.name = spec.name + ' · ' + spec.districtName; addLinks(m, spec.links, base + a) } const issues = validate(m); if (!best || issues.length < best.issues.length) best = { map: m, issues, seed: base + a }; if (!issues.length) break }
     return best;
   }
   const cache = new Map();
@@ -148,7 +194,7 @@
     const ready = () => ctx.ready ? ctx.ready() : (root.ArtReady ? root.ArtReady.ready().map(r => ({ key: r.key, role: r.meta.role, biome: r.meta.biome, width: r.width })) : []);
     TW.builder = { canBuild: t => t !== 'fernvale' && !TW.TOWNS.includes(t) && !!specFor(t, { TownWalkMaps: TW }), build: t => { const sp = specFor(t, { TownWalkMaps: TW }); if (!sp) return null; const r = ready(), key = t + '|' + r.map(a => a.key).join(','); if (cache.has(key)) return cache.get(key); const b = build(sp, r); cache.set(key, b?.map || null); return b?.map || null } };
   }
-  root.TownBuilder = { TIERS, ROLE, STYLE, BASE, specFor, build, validate, install, layoutOrganic, makeRoads, bldArt };
+  root.TownBuilder = { TIERS, ROLE, STYLE, BASE, DISTRICTS, specFor, districtsFor, addLinks, build, validate, install, layoutOrganic, makeRoads, bldArt };
   if (root.TownWalkMaps && typeof document !== 'undefined') install(root.TownWalkMaps);   /* browser: load town-walk-maps.js first */
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownBuilder;
 })(typeof window !== 'undefined' ? window : globalThis);
