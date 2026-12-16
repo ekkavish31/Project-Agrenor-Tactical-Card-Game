@@ -1,4 +1,4 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags
@@ -107,6 +107,12 @@
     { id: 'wall-gate-ruins', role: 'gate', with: ['any'], place: ['roadside', 'forest-edge'], tier: ['camp'], max: 1, src: 'village-town/decor/gate-ruins.webp', note: 'ancient ruin entrance, not a lived-in town gate' },
     { id: 'wall-gate-frost', role: 'gate', with: ['gate'], place: ['gate'], biome: ['snow'], tier: ['hamlet', 'village', 'camp'], max: 1, src: 'village-town/decor/gate-frost.webp' },
     { id: 'wall-watchtower', role: 'tower', with: ['gate', 'any'], place: ['roadside', 'perimeter', 'camp'], biome: ['forest', 'temperate', 'plain', 'snow', 'mine'], max: 1, src: 'world/watchtower.webp', note: 'with its own palisade ring' },
+    /* batch 5 · low plants (tools/buildings/trees.py, foliage atlas v2) */
+    { id: 'plant-bush', role: 'garden', with: ['any'], place: ['garden', 'yard-home', 'street', 'roadside', 'forest-edge', 'plaza'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: 'village-town/nature/bush-small.webp', file: 'village-town/3d/plant-bush.glb' },
+    { id: 'plant-bush-flowers', role: 'garden', with: ['house', 'inn', 'temple', 'healer', 'any'], place: ['garden', 'yard-home', 'plaza', 'temple-grounds'], biome: ['temperate', 'plain', 'lake', 'coast'], season: ['spring', 'summer'], tier: SETTLED, src: 'village-town/nature/w1-bush-flowers.webp', file: 'village-town/3d/plant-bush-flowers.glb' },
+    { id: 'plant-hedge', role: 'garden', with: ['house', 'temple', 'hall', 'any'], place: ['garden', 'yard-home', 'perimeter', 'plaza'], biome: ['temperate', 'plain', 'lake', 'coast'], tier: SETTLED, src: 'village-town/decor/hedge-row.webp', file: 'village-town/3d/plant-hedge.glb', note: '4 m long, chains like a fence' },
+    { id: 'plant-reeds', role: 'water', with: ['any'], place: ['waterfront'], biome: ['swamp', 'lake', 'coast', 'temperate'], src: 'village-town/nature/w1-reeds.webp', file: 'village-town/3d/plant-reeds.glb', note: 'no blocker · water edge only' },
+    { id: 'plant-tall-grass', role: 'garden', with: ['any'], place: ['roadside', 'forest-edge', 'farm', 'camp'], biome: ['temperate', 'plain', 'forest', 'swamp', 'lake'], season: ['spring', 'summer', 'autumn'], src: 'village-town/nature/tall-grass.webp', file: 'village-town/3d/plant-tall-grass.glb', note: 'no blocker' },
     /* landmark signatures (kit.py YARDS) */
     { id: 'kit-anvil-stand', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
     { id: 'kit-quench-barrel', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
@@ -148,7 +154,7 @@
     ...['book-stack', 'scroll-barrel'].map(p => ({ id: 'mira-' + p, role: 'goods', with: ['house', 'guild', 'shop'], place: ['yard-home', 'street'], max: 2 })),
   ]);
   for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
-  /* trees · trees.py (foliage atlas agrenor-foliage-v1) · nature/*.webp */
+  /* trees · trees.py (foliage atlas agrenor-foliage-v2) · nature/*.webp */
   const T = { kind: 'tree', role: 'tree', style: ['common'], tier: ALL_TIERS, with: ['any'] };
   add(T, [
     { id: 'tree-oak', place: ['plaza', 'roadside', 'forest-edge', 'farm', 'yard-home'], biome: ['temperate', 'forest', 'plain'], season: ['spring', 'summer'], group: 'oak', src: 'village-town/nature/w1-oak-tree.webp', w: 1.6 },
@@ -166,6 +172,12 @@
     { id: 'tree-conifer', place: ['forest-edge', 'roadside', 'plaza', 'camp'], biome: ['forest', 'mine', 'snow'], season: ['any'], group: 'fir', src: 'village-town/nature/tree-conifer.webp' },
     { id: 'tree-fir', place: ['forest-edge', 'roadside', 'camp'], biome: ['forest', 'mine', 'snow'], season: ['any'], group: 'fir', src: 'village-town/nature/w1-fir-tree.webp' },
     { id: 'tree-snow-pine', place: ['forest-edge', 'roadside', 'plaza', 'camp', 'gate'], biome: ['snow'], season: ['winter'], src: 'village-town/nature/w1-snow-pine.webp', w: 2 },
+    /* batch 5 · species with no 2D picture, to widen each biome's choice */
+    { id: 'tree-maple', place: ['plaza', 'roadside', 'forest-edge', 'garden'], biome: ['temperate', 'forest', 'lake'], season: ['autumn'], group: 'autumn', note: 'red maple · autumn only' },
+    { id: 'tree-birch', place: ['roadside', 'forest-edge', 'garden', 'waterfront'], biome: ['temperate', 'forest', 'lake', 'mine'], season: ['spring', 'summer'], group: 'birch', w: 1.3, note: 'white bark · cool north-temperate' },
+    { id: 'tree-cypress', place: ['plaza', 'street', 'temple-grounds', 'garden', 'roadside'], biome: ['plain', 'coast', 'temperate'], season: ['any'], group: 'cypress', note: 'columnar · lines a road or a temple walk' },
+    { id: 'tree-apple', place: ['farm', 'yard-home', 'garden'], biome: ['temperate', 'plain', 'lake'], season: ['summer', 'autumn'], tier: ['hamlet', 'village', 'town'], group: 'orchard', w: 1.4, note: 'orchard tree with fruit' },
+    { id: 'tree-sapling', place: ['street', 'garden', 'yard-home', 'plaza', 'roadside'], biome: ['temperate', 'plain', 'lake', 'forest', 'coast'], season: ['spring', 'summer'], group: 'young', note: 'young broadleaf · fills narrow spots' },
   ]);
   for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
   /* ---------- towns: style per ART-DIRECTION-SETTLEMENTS §9.1 · biome per town-builder BIOME_OF + place sheets §7 ---------- */
