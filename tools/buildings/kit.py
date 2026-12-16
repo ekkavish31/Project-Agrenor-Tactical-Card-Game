@@ -22,6 +22,15 @@ from agrenor_parts import *
 import market as mk,hero_house as hh,mira_house as mh,landmarks as lm
 from fx_markers import fx,cloth_begin,cloth_end,fx_mirror,fx_turn
 half_timber,rails,corbel,flare,ridge_post,gable=mk.half_timber,mk.rails,mk.corbel,mk.flare,mk.ridge_post,mk.gable
+def gable(L,z,rise,dy=.12,cell=.55):
+ """gable wall like market.gable, with the outside face cut into small quads so the baked shade varies (see wallbox)"""
+ face(wall,*[(0,dy,z+rise),(L/2,dy,z),(-L/2,dy,z)])
+ nv=max(1,ceil(rise/cell))
+ for v in range(nv):
+  za,zb=z+rise*v/nv,z+rise*(v+1)/nv;ha,hb=L/2*(1-v/nv),L/2*(1-(v+1)/nv);nu=max(1,ceil(2*ha/cell))
+  for u in range(nu):
+   a0,a1=-ha+2*ha*u/nu,-ha+2*ha*(u+1)/nu;b0,b1=-hb+2*hb*u/nu,-hb+2*hb*(u+1)/nu
+   face(wall,(a0,0,za),(a1,0,za),(b1,0,zb),(b0,0,zb))
 goods,redc=mk.goods,mk.redc
 STYLES={
  'fernvale':dict(tiles=HOTEL_RED,ridge=['c3592b','d06735','e17c41','813721'],rock=None),
@@ -31,15 +40,34 @@ STYLES={
  # snowy towns (Deepcairn, Northgate): a few tiles carry snow so the roof reads as dusted from far away
  'fernvale-snow':dict(tiles=HOTEL_RED+HOTEL_RED[:4]+['e9eef2'],ridge=['c3592b','d06735','e8eef2','813721'],rock='9a968f a3a09b b5b1aa 8f8c88 c4c0b8'.split()),
  'slate-snow':dict(tiles=['5a6372','4e5664','667080','555d6c','5f6878','4a5260','5a6372','667080','535b6a','5f6878','6a7484','e9eef2'],ridge=['3a404c','e8eef2','505868','2c313a'],rock='8f8c88 9a968f a3a09b 85827d b5b1aa'.split()),
+ # batch 3: Lakenhold blue slate, Willowshore grey-blue slate, Thornwatch warm terracotta on logs
+ 'slate-blue':dict(tiles=['3d5578','47618a','35496a','52709a','40597e'],ridge=['34486a','3e5478','48608a','26344e'],rock='d9c7a4 e4d4b4 eadfc4 d2bf9b c8b48f'.split()),
  'harbor':dict(tiles=['2f5a7a','3a6a8a','28506e','44749a'],ridge=['2a4c66','34607e','3e6c8c','1f3a50'],rock='c9b48f d6c29c e0cfac cdb894 bfa984'.split()),
 }
 ROCK0=list(rock)
 def style(name):
  s=STYLES[name];set_tiles(list(s['tiles']),list(s['ridge']));rock[:]=s['rock'] or ROCK0
 # ---------------------------------------------------------------- pieces
+LOGS=['ae6532','c0783c','b36d36',oak]
+def logwall(L,z0,z1,holes,ext=.18,r=.15):
+ """horizontal round logs on the wall plane, crossing past the corners like a log cabin; holes cut the courses"""
+ n=max(1,int((z1-z0)/(2*r*.93)))
+ for i in range(n):
+  z=z0+r+i*(z1-z0-2*r)/max(1,n-1) if n>1 else (z0+z1)/2
+  segs=[(-L/2-ext,L/2+ext)]
+  for a,b,c,d in holes:
+   if c-r*.5<z<d+r*.5:
+    segs=[q for s0,s1 in segs for q in ((s0,min(s1,a)),(max(s0,b),s1)) if q[1]-q[0]>.08]
+  for s0,s1 in segs:
+   rr_=r*rr(.92,1.06);ring=lambda q:[(q,-r*.55+rr_*cos(k*tau/10),z+rr_*sin(k*tau/10)) for k in range(10)]
+   solid(ring(s0),ring(s1),pick(LOGS))
+   for q,o in [(s0,-1),(s1,1)]:
+    if abs(abs(q)-(L/2+ext))<.01:face(cut,*[(q+o*.01,-r*.55+rr_*.85*cos(k*tau/10),z+rr_*.85*sin(k*tau/10)) for k in range(10)][::-o])
 def base(kind,L,h,holes):
  """ground floor facing on the wall plane at local y=0 (outside −y)"""
  if kind=='stone':stonewall(L,h,holes);return
+ if kind=='log':
+  stonewall(L,.55,[(a,b,c,d) for a,b,c,d in holes if c<.55]);logwall(L,.55,h,holes);return
  if kind=='plaster':
   for k in [-1,1]:
    for i in range(int(h/.36)):box(k*L/2,-.05,.18+i*.36,.4 if i%2 else .26,.3,.34,pick(rock))
@@ -54,6 +82,7 @@ def base(kind,L,h,holes):
 def upper(kind,L,z0,h,posts,braces=()):
  if kind=='half':half_timber(L,z0,h,posts,braces)
  elif kind=='stone':stonewall(L,z0+h,[],z0)
+ elif kind=='log':logwall(L,z0,z0+h,[])
  elif kind=='plaster':box(0,-.09,z0+h-.08,L+.22,.22,.18,wood);box(0,-.09,z0+.08,L+.22,.22,.18,wood)
 def chimney(cx,cy,top,cap='iron',z0=4,wide=1.0):
  q=wide
@@ -312,15 +341,165 @@ def fountain(r):
  for i in range(3):box(0,-RO-.45-i*.35,.3-i*.1,2.0,.35,.6-i*.2,pick(rock))
  place("basin",0,0,RO+.35)
 # ---------------------------------------------------------------- assembler
+def awning(x0,x1,z,c,depth=1.1):
+ """striped cloth awning on the current wall plane from x0 to x1, top edge at z, sloping out to −y"""
+ n=max(3,int((x1-x0)/.34));sw=(x1-x0)/n;cs=[c,'f1e3c0']
+ for i in range(n):
+  box(x0+(i+.5)*sw,-depth/2,z-depth*.225,sw+.006,depth,.05,cs[i%2],0,.45)
+  box(x0+(i+.5)*sw,-depth-.02,z-depth*.45-.1,sw*.92,.04,.2,cs[i%2])
+ for x in [x0-.02,x1+.02]:box(x,-depth/2,z-depth*.225-.05,.05,depth,.05,iron,0,.45)
+ box((x0+x1)/2,-.05,z+.04,x1-x0+.1,.1,.1,wood)
+def oriel(x,w,z0):
+ """bay window jutting from the front wall over the ground floor: corbels, three lights, little tiled cap"""
+ d,h=.7,1.9
+ box(x,-d/2,z0+h/2,w,d,h,wall)
+ for k in [-1,1]:box(x+k*(w/2-.06),-d-.02,z0+h/2,.14,.14,h,wood)
+ box(x,-d-.02,z0+.06,w+.1,.16,.14,wood);box(x,-d-.02,z0+h-.06,w+.1,.16,.14,wood)
+ for k in [-1,0,1]:win(x+k*w*.3,-d,z0+h*.55,.42,False,'lead')
+ for k in [-1,1]:corbel(x+k*(w/2-.2),z0,d,.55)
+ box(x,-d/2-.05,z0+h+.18,w+.3,d+.35,.1,pick(red),0,.55)
+ box(x,-d-.05,z0+h+.02,w+.3,.12,.1,dark)
+def stepped(L,H,rise,steps=4):
+ """stepped (crow-stepped) gable face standing in front of the front gable, stone coping on each step"""
+ for i in range(steps):
+  wk=L*(1-i/steps)+.1;z=H+i*rise/steps
+  box(0,-.08,z+rise/steps/2+.1,wk,.3,rise/steps+.2,wall)
+  for k in [-1,1]:box(k*(wk/2-.12),-.1,z+rise/steps+.22,.4,.4,.12,pick(rock))
+ box(0,-.1,H+rise+.4,.5,.4,.5,pick(rock))
+def wallbox(x,y,z,w,d,h,c=wall,cell=.55):
+ """plaster body with its four sides cut into ~half-metre quads, so the baked shade varies over the wall
+ (one quad per side takes the dark eave corners across the whole face and the plaster reads brown)"""
+ x0,x1,y0,y1,z0,z1=x-w/2,x+w/2,y-d/2,y+d/2,z-h/2,z+h/2
+ cs=[(x0,y0),(x1,y0),(x1,y1),(x0,y1)];nv=max(1,ceil(h/cell))
+ for i in range(4):
+  (ax_,ay_),(bx_,by_)=cs[i],cs[(i+1)%4];L=hypot(bx_-ax_,by_-ay_);nu=max(1,ceil(L/cell))
+  for u in range(nu):
+   p0=(ax_+(bx_-ax_)*u/nu,ay_+(by_-ay_)*u/nu);p1=(ax_+(bx_-ax_)*(u+1)/nu,ay_+(by_-ay_)*(u+1)/nu)
+   for v in range(nv):
+    za,zb=z0+h*v/nv,z0+h*(v+1)/nv
+    face(c,(p0[0],p0[1],za),(p1[0],p1[1],za),(p1[0],p1[1],zb),(p0[0],p0[1],zb))
+ face(c,(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1))
+def cone_roof(cx,cy,z,r,h,cols=None,rows=9,n=28,lip=.07):
+ """conical shingle roof: rows of tiles that each overhang the row above by a lip, eave board, finial"""
+ cols=cols or red
+ for j in range(rows):
+  r0,r1=r*(1-j/rows),r*(1-(j+1)/rows);z0,z1=z+h*j/rows,z+h*(j+1)/rows
+  m=max(6,int(n*(1-j/rows)+.5))
+  for i in range(m):
+   a,b=(i+.5*(j%2))*tau/m,(i+1+.5*(j%2))*tau/m;c=pick(cols);ro=r0+lip
+   P_=lambda rad,an,zz:(cx+rad*cos(an),cy+rad*sin(an),zz)
+   face(c,P_(ro,a,z0-.06),P_(ro,b,z0-.06),P_(r1+lip*.4,b,z1),P_(r1+lip*.4,a,z1))
+   face(c,P_(ro,a,z0-.06),P_(r0,a,z0+.02),P_(r0,b,z0+.02),P_(ro,b,z0-.06))
+ cyl(cx,cy,z-.04,r+.1,.14,wood,n);cyl(cx,cy,z+h+.12,.09,.4,iron,8);gem(cx,cy,z+h+.4,.13,gold)
+def round_wall(cx,cy,r,z0,z1,c=None,n=28,bands=()):
+ """round tower wall: plaster or stone courses (c=None: stone blocks), timber bands at the given heights"""
+ if c is None:
+  k=0;z=z0
+  while z<z1-.05:
+   hh=min(.36,z1-z)
+   for i in range(n):
+    a=(i+.5*(k%2))*tau/n;box_r(cx,cy,r,a,z+hh/2,2*pi*r/n-.02,.3,hh-.02,pick(rock))
+   z+=hh;k+=1
+ else:
+  nv=max(1,ceil((z1-z0)/.55))
+  for v in range(nv):
+   za,zb=z0+(z1-z0)*v/nv,z0+(z1-z0)*(v+1)/nv
+   for i in range(n):
+    a,b=i*tau/n,(i+1)*tau/n
+    face(c,(cx+r*cos(a),cy+r*sin(a),za),(cx+r*cos(b),cy+r*sin(b),za),(cx+r*cos(b),cy+r*sin(b),zb),(cx+r*cos(a),cy+r*sin(a),zb))
+ for zb in bands:
+  for i in range(n):
+   a,b=i*tau/n,(i+1)*tau/n;ro=r+.07
+   face(wood,(cx+ro*cos(a),cy+ro*sin(a),zb-.1),(cx+ro*cos(b),cy+ro*sin(b),zb-.1),(cx+ro*cos(b),cy+ro*sin(b),zb+.1),(cx+ro*cos(a),cy+ro*sin(a),zb+.1))
+def box_r(cx,cy,r,a,z,w,d,h,c):
+ """box standing on a circle of radius r at angle a, its face tangent to the circle (any angle, unlike axis())"""
+ ca,sa=cos(a),sin(a);ox,oy=cx+(r-d/2)*ca,cy+(r-d/2)*sa
+ q=lambda u,v,zz:(ox+u*(-sa)+v*ca,oy+u*ca+v*sa,zz)
+ solid([q(-w/2,-d/2,z-h/2),q(w/2,-d/2,z-h/2),q(w/2,d/2,z-h/2),q(-w/2,d/2,z-h/2)],[q(-w/2,-d/2,z+h/2),q(w/2,-d/2,z+h/2),q(w/2,d/2,z+h/2),q(-w/2,d/2,z+h/2)],c)
+def tower_window(cx,cy,r,a,z,w=.55,h=.95):
+ """lit arched window set into a round wall at angle a"""
+ box_r(cx,cy,r+.05,a,z,w+.24,.12,h+.24,pick(rock));box_r(cx,cy,r+.09,a,z,w,.06,h,'ffdf68')
+ box_r(cx,cy,r+.11,a,z,.05,.03,h,iron);box_r(cx,cy,r+.11,a,z,w,.03,.05,iron);box_r(cx,cy,r+.12,a,z-h/2-.1,w+.3,.22,.1,wood)
+def windmill(x,y,r=1.5,h=7.4,sail=4.2,face_a=-pi/2):
+ """windmill tower at (x,y): stone foot, plaster drum with timber bands, cone cap, four lattice sails facing face_a"""
+ import street as st
+ round_wall(x,y,r+.08,0,1.4);round_wall(x,y,r,1.4,h,wall,bands=(1.45,h*.62,h-.05))
+ for a,z in [(face_a+.5,3.0),(face_a-.6,5.2),(face_a+2.2,4.4)]:tower_window(x,y,r,a,z)
+ cone_roof(x,y,h,r+.45,2.3)
+ hx,hy,hz=x+(r+.9)*cos(face_a),y+(r+.9)*sin(face_a),h+.75
+ st.beam((x+r*.6*cos(face_a),y+r*.6*sin(face_a),hz),(hx,hy,hz),.13,wood,8);
+ ux,uy=-sin(face_a),cos(face_a)
+ for k in range(4):
+  t=pi/4+k*pi/2;dx,dz=cos(t),sin(t)
+  tip=(hx+ux*dx*sail,hy+uy*dx*sail,hz+dz*sail);st.beam((hx,hy,hz),tip,.07,wood)
+  px,pz=-dz,dx
+  for o in [.15,.75]:
+   a0=(hx+ux*(dx*.7+px*o),hy+uy*(dx*.7+px*o),hz+dz*.7+pz*o);a1=(hx+ux*(dx*sail+px*o),hy+uy*(dx*sail+px*o),hz+dz*sail+pz*o)
+   st.beam(a0,a1,.03,oak)
+  for j in range(7):
+   f=.7+(sail-.7)*j/6;b0=(hx+ux*dx*f,hy+uy*dx*f,hz+dz*f);b1=(hx+ux*(dx*f+px*.8),hy+uy*(dx*f+px*.8),hz+dz*f+pz*.8);st.beam(b0,b1,.025,oak)
+  if k%2==0:
+   q=lambda f,o:(hx+ux*(dx*f+px*o)-sin(face_a+pi/2)*0+cos(face_a)*.04,hy+uy*(dx*f+px*o)+sin(face_a)*.04,hz+dz*f+pz*o)
+   face('f1e3c0',q(1.2,.18),q(sail-.2,.18),q(sail-.2,.72),q(1.2,.72));face('f1e3c0',q(1.2,.72),q(sail-.2,.72),q(sail-.2,.18),q(1.2,.18))
+ gem(hx,hy,hz,.22,iron);place("tower",x,y,2*r+.3,2*r+.3)
+def waterwheel(x,y,r=1.6,side=1):
+ """undershot water wheel against an east/west wall (axle along x) in a stone race with a trickle of water"""
+ import street as st
+ wx=x+side*.5
+ st.spoked_wheel(wx,y,r+.25,r,.45,12,'x')
+ for i in range(12):
+  a=i*tau/12;box(wx,y+r*.98*cos(a),r+.25+r*.98*sin(a),.5,.12,.32,pick(st.planks))
+ for k in [-1,1]:box(wx,y+k*(r+.35),.45,1.4,.35,.9,pick(rock))
+ box(wx,y,.04,1.2,2*r+.9,.08,'2a4650');box(wx+side*.1,y-r-.3,r*1.9,.6,.5,.18,wood)
+ place("wheel",wx,y,1.2,2*r+.9)
+def sawshed(r,MX,MY):
+ """open saw shed on posts against the east wall: plank floor, saw bench with a big round blade, log pile, sawdust"""
+ import street as st
+ o=r['sawshed'];sw,sd,y0=o.get('w',3.4),o.get('d',4.6),o.get('y',0);hs,ss=2.9,.7
+ axis();x0=MX/2
+ box(x0+sw/2,y0,.07,sw+.3,sd+.3,.14,oak)
+ for i in range(int(sd/.32)):box(x0+sw/2,y0-sd/2+.16+i*.32,.15,sw+.2,.3,.03,pick(st.planks))
+ for yy in [y0-sd/2,y0,y0+sd/2]:box(x0+sw,yy,hs/2,.24,.24,hs,wood);box(x0+sw-.35,yy,hs-.35,.7,.14,.14,wood,-.9)
+ box(x0+sw,y0,hs-.06,.22,sd+.3,.22,wood)
+ axis(x0+sw/2,y0,0);roof(sw+.5,sd+.7,hs+.02,ss,.34)
+ axis();bx,by=x0+sw*.5,y0-.3
+ box(bx,by,.8,1.0,2.8,.12,oak)
+ for k in [-1,1]:
+  for j in [-1,1]:box(bx+k*.4,by+j*1.2,.42,.12,.12,.75,wood)
+ st.hlog(bx,by+.4,1.08,.2,1.6,bark,cut,'y')
+ for i in range(24):
+  a=i*tau/24;rad=.62 if i%2 else .55;face(steel,(bx+.0,by-.6,.86),(bx,by-.6+rad*cos(a),.86+rad*sin(a)),(bx,by-.6+rad*cos(a+tau/24),.86+rad*sin(a+tau/24)))
+  face(steel,(bx,by-.6+rad*cos(a+tau/24),.86+rad*sin(a+tau/24)),(bx,by-.6+rad*cos(a),.86+rad*sin(a)),(bx+.0,by-.6,.86))
+ cyl(bx,by-.6,.86,.08,.1,iron,8)
+ for i,(dy,dz) in enumerate([(-.6,.25),(0,.25),(.6,.25),(-.3,.68),(.3,.68)]):st.hlog(x0+sw+.65,y0+1.2+dy*.9,dz,.22,2.2,bark,cut,'x')
+ for i in range(8):box(bx+rr(-.6,.6),by+rr(-1.6,1.6),.18,rr(.2,.4),rr(.2,.4),.04,'e6c58a')
+ place("saw",bx,by,1.4,3.0)
+def tents(n,MX,MY,side=-1,tw=2.2,td=2.8,th=2.2):
+ """row of closed canvas field tents along a long wall (infirmary overflow): posts, pitched cloth, scalloped edge, cot inside"""
+ cl=['f1e3c0','e9d6ad','f4e8cc']
+ for i in range(n):
+  axis();y=-MY/2+tw/2+.2+i*(tw+.05);x=side*(MX/2+td/2+.1)
+  for dx_ in [-td/2,td/2]:
+   for dy_ in [-tw/2,tw/2]:box(x+dx_,y+dy_,th/2,.1,.1,th,wood)
+  axis()
+  for k in [-1,1]:box(x,y+k*tw/4,th+.25,td+.3,tw/2+.12,.05,cl[i%3],0,k*.45)
+  for k in [-1,1]:box(x+side*(td/2+.15),y+k*tw/4,th+.08,.04,tw/2,.22,cl[(i+1)%3])
+  box(x,y,th+.52,td+.35,.1,.08,wood)
+  for k in [-1,1]:box(x,y+k*(tw/2-.03),th/2+.05,td,.04,th-.1,cl[(i+k)%3])
+  box(x+side*td/2,y,th/2+.05,.04,tw,th-.1,cl[i%3]);box(x+side*(td/2+.03),y,th*.42,.03,.9,th*.8,'d8c8a0')
+  for k in [-1,1]:box(x+side*(td/2+.05),y+k*.5,th*.42,.03,.06,th*.8,'b08a52')
+  box(x+.2,y,.35,1.6,.7,.12,'e8e0d0')
+  for dx_ in [-.55,.95]:box(x+dx_,y,.18,.08,.6,.36,wood)
+ axis()
 def building(r):
  R.seed(r.get('seed',1));style(r.get('style','fernvale'))
  MX,MY,H1,H,S=r['w'],r['d'],2.6,r.get('eave',4.0),r.get('slope',1.15)
- J=r.get('jetty',0);up=r.get('upper','half');bk=r.get('base','stone');one=r.get('storeys',2)==1
+ J=r.get('jetty',0);up=r.get('upper','half');bk=r.get('base','stone');one=r.get('storeys',2)==1;three=r.get('storeys',2)==3
  if one:H1,J,up=H,0,'none'                       # single storey: the ground floor reaches the eave
  wz=1.6 if one else H1+1.35                      # window height on the front / sides
  UX,UY,UL,UD=J/2,-J/2,MX+J,MY+J
- axis();box(0,0,H1/2,MX,MY,H1,wall);place("wall",0,0,MX+.3,MY+.3)
- if not one:box(UX,UY,(H1+H)/2,UL,UD,H-H1,wall)
+ axis();wallbox(0,0,H1/2,MX,MY,H1);place("wall",0,0,MX+.3,MY+.3)
+ if not one:wallbox(UX,UY,(H1+H)/2,UL,UD,H-H1)
  RW,RD,RZ=UL+.1,UD+r.get('overhang',1.0),H+.05;top=RZ+S*RW/2
  axis(UX,UY,0);roof(RW,RD,RZ,S,.36)
  if r.get('flare'):flare(RW,RD,RZ,*r['flare'])
@@ -330,7 +509,7 @@ def building(r):
  w=r.get('wing')
  if w:
   BX,BL,BD,BH=w.get('x',.3),w.get('w',MX-1.4),w.get('d',2.6),H-.6
-  axis();box(BX,MY/2+BD/2,BH/2,BL,BD,BH,wall);place("wall",BX,MY/2+BD/2,BL+.3,BD+.3)
+  axis();wallbox(BX,MY/2+BD/2,BH/2,BL,BD,BH);place("wall",BX,MY/2+BD/2,BL+.3,BD+.3)
   axis(BX,MY/2+BD/2+.1,0);roof(BL+.1,BD+.9,BH+.05,S,.36)
   if r.get('flare'):flare(BL+.1,BD+.9,BH+.05,.6)
   ridge_post(0,BD/2+.55,BH+.05+S*(BL+.1)/2+.1,.9)
@@ -339,11 +518,19 @@ def building(r):
   axis(BX-BL/2,MY/2+BD/2,3);base(bk,BD,min(H1,BH),[]);upper(up,BD,H1,BH-H1,[-BD/2,BD/2])
  # front: ground floor, entrance, jetty, upper windows, gable timbers, marker
  dx=r.get('door_x',-.9);axis(0,-MY/2,0)
- base(bk,MX,H1,[(dx-1.1,dx+1.1,0,3.3)]+([(x-.6,x+.6,.9,2.4) for x in r.get('front_windows',[])] if one else []))
+ fs=r.get('front_shop')
+ fg=r.get('front_windows',[]) if one else r.get('front_ground_windows',[])
+ base(bk,MX,H1,[(dx-1.1,dx+1.1,0,3.3)]+[(x-.6,x+.6,.9,2.4) for x in fg]+([(fs[0],fs[1],.95,2.45)] if fs else []))
+ if not one:
+  for x in fg:win(x,0,1.6,.62,True,'lead');box(x,-.4,.9,1.3,.36,.24,wood);flowers(x,-.45,1.15,1.2)
  if bk!='timber':
   for k in [-1,1]:
    for i in range(7):box(k*MX/2,-.05,.18+i*.36,.4 if i%2 else .26,.3,.34,pick(rock))
  entry(r.get('entry','arch-hood'),dx,H1)
+ axis(0,-MY/2,0)
+ if fs:shop(MX,H1,fs[0],fs[1])
+ for side,a0,a1,c in r.get('awnings',[]):
+  if side==0:axis(0,-MY/2,0);awning(a0,a1,2.75,c)
  axis(0,-MY/2,0)
  if J:
   for x in [-MX/2+.25,-2.1,.45,2.0,MX/2-.25]:corbel(x,H1,J)
@@ -353,9 +540,14 @@ def building(r):
   for i in range(13):box(-UL/2+.3+i*(UL-.6)/12,-.22,H1-.02,.14,.2,.14,oak)
  upper(up,UL,H1+.2,H-H1-.2,[-UL/2,-1.95,1.95,UL/2],[(-2.55,1),(2.55,-1)])
  fw=r.get('front_windows',[-1.2,1.2])
- for x in fw:
-  win(x,0,wz,.62,True,'lead');box(x,-.4,wz-.7,1.3,.36,.24,wood);flowers(x,-.45,wz-.45,1.2)
-  if r.get('trailing',True):flowers(x,-.6,wz-.85,.9)
+ for zz in [wz]+([wz+2.3] if three else []):
+  for x in fw:
+   if r.get('oriel') and abs(x-r['oriel'][0])<.9 and zz==wz:continue
+   win(x,0,zz,.62,True,'lead');box(x,-.4,zz-.7,1.3,.36,.24,wood);flowers(x,-.45,zz-.45,1.2)
+   if r.get('trailing',True):flowers(x,-.6,zz-.85,.9)
+ if three:box(0,-.1,H1+2.4,UL+.22,.22,.2,wood)
+ if r.get('oriel'):oriel(*r['oriel'],z0=H1+.35)
+ if r.get('stepped'):stepped(UL,H,S*UL/2)
  if r.get('banner',True):banner(H1+1.65)
  box(0,-.1,H+.05,UL+.2,.24,.24,wood)
  box(0,-.1,H+1.45,min(2.9,UL*.5),.22,.2,wood);box(0,-.1,H+2.4,.24,.22,1.9,wood)
@@ -383,8 +575,12 @@ def building(r):
   box(0,-.1,H1+.12,UD+.25,.3,.26,wood)
   for i in range(15):box(-UD/2+.3+i*(UD-.6)/14,-.22,H1-.02,.14,.2,.14,oak)
  upper(up,UD,H1+.2,H-H1-.2,[-UD/2,-2.6,-.75,1.15,UD/2],[(-3.0,1),(-1.95,-1)])
- for x in ([] if one else r.get('east_windows',[-1.7])):
-  win(x,0,H1+.85,.62,False,'lead');box(x,-.4,H1+.2,1.2,.34,.22,wood);flowers(x,-.45,H1+.42,1.05)
+ for zz in [H1+.85]+([H1+3.15] if three else []):
+  for x in ([] if one else r.get('east_windows',[-1.7])):
+   win(x,0,zz,.62,False,'lead');box(x,-.4,zz-.65,1.2,.34,.22,wood);flowers(x,-.45,zz-.43,1.05)
+ if three:box(0,-.1,H1+2.4,UD+.22,.22,.2,wood)
+ for side,a0,a1,c in r.get('awnings',[]):
+  if side==1:awning(a0,a1,2.75,c)
  if r.get('updoor') is not None:updoor(r['updoor'],H1,H)
  box(0,-.28,H-.12,UD+.5,.16,.14,iron)
  if not one:cyl(-UD/2+.3,-.3,(H1+H)/2+.1,.07,H-H1-.2,iron,8)
@@ -414,6 +610,10 @@ def building(r):
    for x in xs:
     for j in range(int(H/.3)):flowers(x+.1*sin(j*1.7),-.22,.4+j*.28,.45)
  if r.get('shed'):shed(r,MX,MY,H1)
+ if r.get('sawshed'):sawshed(r,MX,MY)
+ if r.get('waterwheel'):axis();waterwheel(*r['waterwheel'])
+ if r.get('windmill'):axis();windmill(*r['windmill'])
+ if r.get('tents'):tents(r['tents'][0],MX,MY,r.get('tents_side',-1))
  if r.get('spires'):
   axis(UX,UY,0)
   for i in [-1,1]:
@@ -653,16 +853,53 @@ RECIPES={
   chimney=(-1.3,2.2,'pot',1.4),marker='inn',yard='home',trailing=False,src='buildings/towns/deepcairn-inn.webp'),
  'deepcairn-hall':dict(seed=142,style='fernvale-snow',storeys=2,w=6.0,d=6.6,eave=4.5,slope=1.2,jetty=.3,base='stone',upper='half',flare=None,posts=True,banner=False,
   entry='arch-hood',door_x=0,front_windows=[-1.5,1.5],shop=None,side_door=None,east_windows=[-1.6,1.4],cross=[(1,.2,2.4)],
-  chimney=(1.3,2.0,'iron'),marker='hall',yard='home',trailing=False,src='buildings/towns/deepcairn-hall.webp'),
+  chimney=(1.3,2.0,'iron'),marker='hall',yard='home',trailing=False,front_ground_windows=[-1.6, 1.6],src='buildings/towns/deepcairn-hall.webp'),
  'deepcairn-miner':dict(seed=143,style='slate-snow',storeys=1,w=5.4,d=7.0,eave=3.4,slope=1.25,base='stone',flare=None,posts=False,banner=False,
   entry='plain',door_x=.9,front_windows=[-1.2],shop=None,side_door=None,ground_windows=[-1.8,1.4],
   chimney=(-1.2,2.4,'pot'),turn=1,yard='home',trailing=False,src='buildings/towns/deepcairn-miner-home.webp'),
  'northgate-hall':dict(seed=151,style='slate-snow',storeys=2,w=6.4,d=8.0,eave=4.7,slope=1.15,jetty=.25,base='stone',upper='half',flare=None,posts=False,banner=True,
   entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=2.8,east_windows=[-2.6,-1.0,1.0],dormers=[(1,-1.8),(1,.6)],
-  chimney=(-1.4,2.6,'pot'),marker='hall',yard='home',trailing=False,turn=1,src='buildings/towns/northgate-hall.webp'),
+  chimney=(-1.4,2.6,'pot'),marker='hall',yard='home',trailing=False,turn=1,front_ground_windows=[-1.9, 1.9],src='buildings/towns/northgate-hall.webp'),
  'northgate-depot':dict(seed=152,style='slate-snow',storeys=1,w=6.6,d=9.4,eave=4.2,slope=.95,base='stone',flare=None,posts=False,banner=False,
   entry='plain',door_x=0,front_windows=[-2.2,2.2],shop=None,side_door=None,ground_windows=[-3.0,3.0],
   chimney=None,turn=1,yard='home',trailing=False,src='buildings/towns/northgate-depot.webp'),
+# batch 3 (16 Dec 2026): Lakenhold, Thornwatch, Talmir, Willowshore from village-town/buildings/towns/*.webp
+ 'lakenhold-inn':dict(seed=161,style='fernvale',storeys=3,w=7.0,d=9.4,eave=7.0,slope=0.95,jetty=.3,base='stone',upper='half',flare=None,posts=False,banner=False,
+  entry='arch-hood',door_x=0,front_windows=[-2.2,2.2],shop=None,side_door=None,east_windows=[-3.4,-1.8,-.2,1.4,3.0],dormers=[(1,-2.4),(1,2.4)],cross=[(1,.2,2.6)],
+  chimney=(-1.5,3.2,'pot'),marker='inn',yard='home',trailing=False,turn=1,front_ground_windows=[-2.4, 2.4],src='buildings/towns/lakenhold-inn.webp'),
+ 'lakenhold-shop':dict(seed=162,style='fernvale',storeys=3,w=5.0,d=5.8,eave=7.2,slope=1.25,jetty=.25,base='stone',upper='half',flare=None,posts=False,banner=False,
+  entry='arch-hood',door_x=1.1,front_windows=[-1.2,1.2],front_shop=(-2.0,-.1),awnings=[(0,-2.2,.1,'2f4f86')],shop=None,side_door=None,east_windows=[-1.4,1.4],
+  dormers=[(1,0)],chimney=(-1.0,1.6,'pot'),marker='shop',yard='shop',trailing=True,front_ground_windows=[],src='buildings/towns/lakenhold-shop.webp'),
+ 'lakenhold-rowhouse-a':dict(seed=163,style='fernvale',storeys=3,w=4.4,d=5.6,eave=7.4,slope=1.55,jetty=.2,base='stone',upper='half',flare=None,posts=True,banner=False,
+  entry='plain',door_x=1.0,front_windows=[-1.0,1.0],front_shop=(-1.9,.1),awnings=[(0,-2.0,.2,'b0483a')],oriel=(0,1.8),shop=None,side_door=None,east_windows=[-1.2,1.2],
+  dormers=[(1,0)],chimney=(-.8,1.6,'pot'),yard='home',trailing=False,turn=1,src='buildings/towns/lakenhold-rowhouse-a.webp'),
+ 'lakenhold-rowhouse-b':dict(seed=164,style='fernvale',storeys=3,w=4.4,d=5.6,eave=7.2,slope=1.5,jetty=0,base='stone',upper='plaster',flare=None,posts=False,banner=False,
+  entry='plain',door_x=.6,front_windows=[-1.0,1.0],shop=None,side_door=None,east_windows=[-1.2,1.2],stepped=True,overhang=.15,
+  chimney=(-.8,2.0,'pot'),yard='home',trailing=False,turn=1,front_ground_windows=[-1.2],src='buildings/towns/lakenhold-rowhouse-b.webp'),
+ 'lakenhold-rowhouse-c':dict(seed=165,style='fernvale',storeys=3,w=4.8,d=5.4,eave=7.2,slope=1.2,jetty=.2,base='stone',upper='half',flare=(.5,.3),posts=False,banner=False,
+  entry='arch-hood',door_x=1.2,front_windows=[-1.1,1.1],front_shop=(-2.1,.2),awnings=[(0,-2.2,-1.05,'b0483a'),(0,-.95,.3,'b0483a')],oriel=(0,1.9),shop=None,side_door=None,
+  east_windows=[-1.2,1.2],dormers=[(1,0)],ivy=True,chimney=(-.9,1.2,'pot',1.2),yard='home',trailing=False,turn=1,src='buildings/towns/lakenhold-rowhouse-c.webp'),
+ 'thornwatch-inn':dict(seed=171,style='fernvale',storeys=1,w=7.0,d=7.8,eave=3.6,slope=1.15,base='log',flare=None,posts=False,banner=False,
+  entry='porch',door_x=0,front_windows=[-2.4,2.4],shop=None,side_door=None,ground_windows=[-2.2,2.2],dormers=[(1,-1.6),(1,1.6)],cross=[(-1,0,2.6)],
+  chimney=(-1.8,2.4,'pot',1.3),marker='inn',yard='home',trailing=False,src='buildings/towns/thornwatch-inn.webp'),
+ 'thornwatch-log-home':dict(seed=172,style='fernvale',storeys=1,w=5.4,d=8.2,eave=3.2,slope=1.05,base='log',flare=None,posts=False,banner=False,
+  entry='plain',door_x=0,front_windows=[-1.8,1.8],shop=None,side_door=None,ground_windows=[-2.6,0,2.6],
+  chimney=None,yard='home',trailing=False,turn=1,src='buildings/towns/thornwatch-log-home.webp'),
+ 'talmir-customs':dict(seed=181,style='fernvale',storeys=2,w=7.2,d=8.0,eave=4.7,slope=1.1,jetty=.3,base='stone',upper='half',flare=(.5,.3),posts=False,banner=False,
+  entry='arch-hood',door_x=1.0,front_windows=[-2.2,1.0],front_shop=(-2.8,-.6),awnings=[(0,-3.0,-.4,'2f4f86')],shop=None,side_door=None,east_windows=[-2.6,-.8,1.0,2.8],
+  cross=[(1,.0,2.6)],dormers=[(-1,0)],chimney=(-1.6,2.6,'pot'),marker='hall',yard='home',trailing=False,front_ground_windows=[],src='buildings/towns/talmir-customs-house.webp'),
+ 'willowshore-infirmary':dict(seed=191,style='slate-blue',storeys=2,w=6.6,d=8.2,eave=4.6,slope=1.15,jetty=0,base='stone',upper='half',flare=None,posts=False,banner=False,
+  entry='porch',door_x=.8,front_windows=[-1.8,1.6],shop=None,side_door=None,east_windows=[-2.6,-.8,1.0,2.8],dormers=[(1,-1.6),(1,1.6)],
+  tents=(3,),tents_side=1,chimney=(-1.4,2.6,'pot'),marker='healer',yard='healer',trailing=False,turn=1,front_ground_windows=[-1.8],src='buildings/towns/willowshore-infirmary.webp'),
+ 'brookmere-watermill':dict(seed=201,style='fernvale',storeys=1,w=5.6,d=8.4,eave=3.4,slope=1.1,base='stone',flare=None,posts=False,banner=False,
+  entry='plain',door_x=.6,front_windows=[-1.6],shop=None,side_door=None,ground_windows=[-2.8,2.6],waterwheel=(2.8,-.2,1.7,1),
+  chimney=None,turn=1,yard='home',trailing=False,src='buildings/towns/brookmere-watermill.webp'),
+ 'talchor-sawmill':dict(seed=202,style='fernvale',storeys=2,w=6.0,d=7.2,eave=4.6,slope=1.05,jetty=.3,base='stone',upper='half',flare=None,posts=False,banner=False,
+  entry='arch-hood',door_x=.8,front_windows=[-1.4,1.4],shop=None,side_door=None,east_windows=[-2.2,0,2.2],dormers=[(1,-1.6),(1,1.6)],sawshed=dict(w=3.6,d=6.0,y=0),
+  chimney=(-1.4,2.4,'pot'),turn=1,yard='home',trailing=False,src='buildings/towns/talchor-sawmill.webp'),
+ 'fernvale-mill-granary':dict(seed=203,style='fernvale',storeys=2,w=6.4,d=7.6,eave=4.4,slope=1.1,jetty=.3,base='stone',upper='half',flare=(.5,.3),posts=False,banner=False,
+  entry='porch',door_x=-.6,front_windows=[-1.6,1.6],shop=None,side_door=None,east_windows=[-2.4,-.6],cross=[(1,.4,2.6)],windmill=(-4.5,-1.6,1.5,7.2,4.2,-pi/2),
+  chimney=(-1.4,2.6,'pot'),turn=1,yard='home',trailing=False,src='buildings/towns/fernvale-mill-granary.webp'),
  'house-mira-b':dict(seed=42,style='harbor',storeys=1,w=5.8,d=7.0,eave=3.6,slope=1.4,base='plaster',flare=(.5,.35),posts=True,banner=False,
   entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.2,0,2.2],cross=[(1,0,2.4)],
   chimney=(-1.5,-1.5,'iron'),yard='garden',turn=1),

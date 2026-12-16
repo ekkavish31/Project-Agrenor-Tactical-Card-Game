@@ -117,3 +117,11 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
 - Every model in `village-town/3d/` needs a row in `js/asset-catalog-3d.js` (where it fits: realm style, biome, town size,
   season, which building it dresses). `node tools/test-asset-catalog-3d.cjs` fails on a model without a row. Scheme:
   `docs/ASSET-CATALOG-3D-TH.md`.
+
+## Batch 3 pieces (v98.1497)
+- `storeys=3` (eave ~7 m, second window row + floor beam) · `base='log'` (log-cabin courses crossing the corners) · `awnings=[(side 0 front|1 east, x0, x1, colour)]` · `front_shop=(x0,x1)` · `oriel=(x,w)` bay window · `stepped=True` crow-stepped front gable (set `overhang=.15`) · `front_ground_windows` · `tents=(n,)` + `tents_side` · `windmill=(x,y,r,h,sail,face_angle)` · `waterwheel=(x,y,r,side)` · `sawshed=dict(w,d,y)` · style `slate-blue`.
+- Plaster walls and gables are cut into ~0.55 m quads (`wallbox`, kit's own `gable`): with one quad per side the baked AO of the eave corners spread over the whole wall and plaster read brown. Never draw a big plaster wall as a single `box(..., wall)`.
+- Remember `turn`/mirror map build (x,y) → final (−y,−x): something meant for the lower-left face goes on the build east side (+x).
+- One-off landmarks of a town (round tower, museum, fort, pavilion) go in `tools/buildings/towns3.py` (`hip_roof`, `balcony`, `cone_roof`), not as kit recipes.
+- Ship: build with `AGRENOR_ATLAS=agrenor-atlas-v1`, run `check-building.cjs`, `gzip -9 -n` into the asset repo as `building-<name>.glb.gz` + `.site.json`, add a catalog row.
+

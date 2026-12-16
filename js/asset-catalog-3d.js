@@ -1,4 +1,4 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags
@@ -49,6 +49,23 @@
     { id: 'building-deepcairn-miner', role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['hamlet', 'village', 'town', 'camp'], src: 'village-town/buildings/towns/deepcairn-miner-home.webp' },
     { id: 'building-northgate-hall', role: 'hall', group: 'hall', biome: ['snow', 'mine'], tier: ['town', 'capital'], max: 1, src: 'village-town/buildings/towns/northgate-hall.webp' },
     { id: 'building-northgate-depot', role: 'warehouse', group: 'warehouse', place: ['street', 'gate', 'yard-work'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['town', 'capital', 'camp'], src: 'village-town/buildings/towns/northgate-depot.webp' },
+    /* batch 3 · Lakenhold (lake capital), Thornwatch (forest camp), Talmir (river-ford fort), Willowshore (lake village), the mills */
+    { id: 'building-lakenhold-inn', role: 'inn', group: 'inn', biome: ['lake', 'temperate'], tier: ['town', 'capital'], src: 'village-town/buildings/towns/lakenhold-inn.webp', note: '3 storeys · many windows · grand stair' },
+    { id: 'building-lakenhold-shop', role: 'shop', group: 'shop', biome: ['lake', 'temperate'], tier: ['town', 'capital'], src: 'village-town/buildings/towns/lakenhold-shop.webp', note: '3 storeys · blue awning shop front' },
+    { id: 'building-lakenhold-rowhouse-a', role: 'house', group: 'rowhouse', place: ['street', 'market'], biome: ['lake', 'temperate'], tier: ['town', 'capital'], src: 'village-town/buildings/towns/lakenhold-rowhouse-a.webp', note: 'tall narrow · bay window · ground-floor shop' },
+    { id: 'building-lakenhold-rowhouse-b', role: 'house', group: 'rowhouse', place: ['street', 'market'], biome: ['lake', 'temperate'], tier: ['town', 'capital'], src: 'village-town/buildings/towns/lakenhold-rowhouse-b.webp', note: 'tall narrow · stepped gable' },
+    { id: 'building-lakenhold-rowhouse-c', role: 'house', group: 'rowhouse', place: ['street', 'market'], biome: ['lake', 'temperate'], tier: ['town', 'capital'], src: 'village-town/buildings/towns/lakenhold-rowhouse-c.webp', note: 'tall narrow · ivy · two awnings' },
+    { id: 'building-lakenhold-arcane-tower', role: 'guild', group: 'tower', place: ['plaza'], biome: ['lake', 'temperate'], tier: ['capital'], max: 1, src: 'village-town/buildings/towns/lakenhold-arcane-tower.webp', note: 'round tower · two balconies · blue cone roof' },
+    { id: 'building-lakenhold-museum', role: 'hall', group: 'museum', place: ['plaza'], biome: ['lake', 'temperate'], tier: ['capital'], max: 1, src: 'village-town/buildings/towns/lakenhold-museum.webp', note: 'column portico · hip roofs · cupola' },
+    { id: 'building-thornwatch-inn', role: 'inn', group: 'inn-log', biome: ['forest'], tier: ['hamlet', 'village', 'camp'], src: 'village-town/buildings/towns/thornwatch-inn.webp', note: 'log walls · porch' },
+    { id: 'building-thornwatch-log-home', role: 'house', group: 'house-log', place: ['street', 'yard-home', 'forest-edge', 'camp'], biome: ['forest', 'snow'], tier: ALL_TIERS, src: 'village-town/buildings/towns/thornwatch-log-home.webp' },
+    { id: 'building-talmir-customs', role: 'hall', group: 'customs', place: ['gate', 'street'], tier: ['town', 'camp'], max: 1, src: 'village-town/buildings/towns/talmir-customs-house.webp', note: 'border customs · blue awning' },
+    { id: 'building-talmir-toll-fort', role: 'gate', group: 'fort', place: ['gate', 'roadside'], tier: ['town', 'camp'], max: 1, src: 'village-town/buildings/towns/talmir-toll-fort.webp', note: 'two stone towers either side of the gate hall' },
+    { id: 'building-willowshore-infirmary', role: 'healer', group: 'healer', biome: ['lake', 'coast', 'temperate'], src: 'village-town/buildings/towns/willowshore-infirmary.webp', note: 'blue slate · field tents along the side' },
+    { id: 'building-willowshore-ferry-shelter', role: 'water', group: 'ferry', place: ['waterfront'], biome: ['lake', 'coast'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/willowshore-ferry-shelter.webp', note: 'open pavilion on a plank deck · walkable' },
+    { id: 'building-brookmere-watermill', role: 'work', group: 'mill', place: ['waterfront', 'farm'], biome: ['temperate', 'lake', 'forest'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/brookmere-watermill.webp', note: 'needs a stream on its wheel side' },
+    { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
+    { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
@@ -141,6 +158,7 @@
     vinehollow: { style: 'urathal', biome: 'plain', tier: 'village' }, palasa: { style: 'urathal', biome: 'plain', tier: 'capital' },
     nirasa: { style: 'nirtal', biome: 'lake', tier: 'capital' }, nolasa: { style: 'noluth', biome: 'plain', tier: 'capital' },
     nulasa: { style: 'nuleth', biome: 'snow', tier: 'capital' },
+    talmir: { style: 'talchor', biome: 'temperate', tier: 'town' },   /* river-ford border forts (js/realm-proposals.js fort_* 'Talmir') */
   };
   /* biome 'mine' and 'snow' are both cold hills: snow-only trees may stand in a mine village, not the other way round */
   const BIOME_ALSO = { mine: ['snow'], lake: ['temperate'], coast: [], swamp: [], snow: [], forest: ['temperate'], plain: ['temperate'], temperate: [] };   /* trees list real biomes only, never 'any' */

@@ -36,7 +36,7 @@ def face(c,*p):
  if c in red:typ=1
  elif c in rock:typ=2
  elif c==wall:typ=3
- elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523'):typ=4
+ elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523','c0783c','b36d36'):typ=4
  elif c in (light,'ffdf68'):typ=5
  elif c in leaves:typ=6
  if len(p)==4:
