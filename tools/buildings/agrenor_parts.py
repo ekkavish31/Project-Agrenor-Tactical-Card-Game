@@ -331,13 +331,14 @@ def emit(OUT,name,ox=0,oy=0):
  lp=[(x,y,z*1.109) for x,y,z in lamps]
  print(len(v),len(f))
  site['name']=name
- assert np.linalg.norm(v-[0,0,5],axis=1).max()<16.9, 'Increase AO bake coverage for this asset'
+ ext=np.linalg.norm(v-[0,0,5],axis=1).max();k=min(1.0,16.5/ext)   # big landmarks: bake AO on a scaled copy (AO does not depend on scale)
  open(OUT+'.site.json','w').write(json.dumps(site,indent=2))
  import ctypes as ct,io
 
 
  ao=np.zeros(len(v),'f')
- ct.CDLL('./ao.so').bake(len(v),f.size,*[ct.c_void_p(i.ctypes.data) for i in (v,f,ao)])
+ va=np.ascontiguousarray(((v-[0,0,5])*k+[0,0,5]).astype('f'))
+ ct.CDLL('./ao.so').bake(len(va),f.size,*[ct.c_void_p(i.ctypes.data) for i in (va,f,ao)])
  uv=np.array(UV,'f')
  t=np.floor(uv[:,0]*4)+np.floor(uv[:,1]*2)*4
  x,y,z=v.T

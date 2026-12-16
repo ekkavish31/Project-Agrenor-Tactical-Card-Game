@@ -19,7 +19,7 @@ Run in the work folder prepared by the create-agrenor-building skill (paint.png 
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import agrenor_parts as ap
 from agrenor_parts import *
-import market as mk,hero_house as hh,mira_house as mh
+import market as mk,hero_house as hh,mira_house as mh,landmarks as lm
 half_timber,rails,corbel,flare,ridge_post,gable=mk.half_timber,mk.rails,mk.corbel,mk.flare,mk.ridge_post,mk.gable
 goods,redc=mk.goods,mk.redc
 STYLES={
@@ -531,9 +531,9 @@ YARDS={  # signature surround per landmark type, in the unturned frame (front âˆ
 }
 def surround(r):
  if r.get('kind')=='temple':
-  MX,MY=r['w'],r['d']
-  return [('brazier',-3.7,-MY/2-3.5,0),('brazier',3.7,-MY/2-3.5,0),('statue',-MX/2-1.3,-MY/2+.6,0),('statue',MX/2+1.3,-MY/2+.6,0),
-   ('offering-table',MX/2+1.4,-MY/2-2.6,0),('street-lamp',-4.6,-MY/2-5.2,0),('street-lamp',4.6,-MY/2-5.2,0),('flower-bed',MX/2+1.7,2.0,0),('flower-bed',MX/2+1.7,-1.2,0)]
+  W,D=r['w'],r['d'];yf=-D/2-4.2-4.0
+  return [('brazier',-6.6,yf-1.6,0),('brazier',6.6,yf-1.6,0),('street-lamp',-8.6,yf+1.0,0),('street-lamp',8.6,yf+1.0,0),
+   ('offering-table',W/2+2.6,-D/2-1.6,0),('flower-bed',W/2+2.8,D/2-1.5,0),('flower-bed',-W/2-2.4,-D/2-1.0,0)]
  if r.get('kind')=='fountain':
   R0=r.get('r',3.2)+2.0
   return [('mira:garden-bench',R0,0,1),('mira:garden-bench',-R0,0,3),('mira:garden-bench',0,R0,2),
@@ -627,8 +627,8 @@ RECIPES={
  'healer-a':dict(seed=111,style='healer',storeys=1,w=6.2,d=7.0,eave=4.4,slope=1.6,base='stone',flare=None,posts=False,banner=False,
   entry='arch-hood',door_x=0,front_windows=[-2.0,2.0],shop=None,side_door=None,ground_windows=[-2.4,2.4],cross=[(1,0,2.6)],
   spires=True,marker='healer',yard='healer'),
- 'temple-a':dict(kind='temple',seed=121,style='fernvale',w=8.0,d=10.0,h=5.2),
- 'fountain-a':dict(kind='fountain',seed=131,style='fernvale',r=3.2),
+ 'temple-a':dict(kind='temple',seed=121,style='fernvale',w=15.0,d=18.0,h=8.6),
+ 'fountain-a':dict(kind='fountain',seed=131,style='fernvale',r=4.2),
  'house-mira-b':dict(seed=42,style='harbor',storeys=1,w=5.8,d=7.0,eave=3.6,slope=1.4,base='plaster',flare=(.5,.35),posts=True,banner=False,
   entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.2,0,2.2],cross=[(1,0,2.4)],
   chimney=(-1.5,-1.5,'iron'),yard='garden',turn=1),
@@ -655,7 +655,7 @@ if __name__=='__main__' and sys.argv[1] in KIT_PROPS:
 elif __name__=='__main__':
  name=sys.argv[1];r=RECIPES[name];scene='scene' in sys.argv[2:]
  n0,l0,f0=len(V),len(lamps),len(F);check(r)
- {'temple':temple,'fountain':fountain}.get(r.get('kind'),building)(r)
+ {'temple':lm.temple,'fountain':lm.fountain}.get(r.get('kind'),building)(r)
  if scene:
   props=surround(r);check(r,props)
   for p in props:place_prop(*p)
