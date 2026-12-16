@@ -25,17 +25,18 @@
     const toll = TOLL[to] ?? 6;
     return { kind: 'post', msg: '🏰 ด่านของ' + NAME[to] + ' — ค่าผ่าน ' + toll + ' 💰', toll };
   }
-  /* ctx: { realm, frontier (hexes to the nearest other realm, in 12-km units), nearTown (km to the nearest town of the same realm), war, front (km to the Talchor–Nuleth line) } */
+  /* ctx: { realm, frontier (hexes to the nearest other realm, in 12-km units), nearTown (km to the nearest town of the same realm), war, front (km to the Talchor–Nuleth line),
+          kr (v98.1487 · how much longer the map's hexes are than the 12-km ones these limits were tuned on: 1.45 in the lore-scale preview, so the limits cover the same hexes) } */
   function danger(ctx = {}) {
-    const z = ctx.realm, war = ctx.war || 0; let m = 1;
+    const z = ctx.realm, war = ctx.war || 0, kr = ctx.kr || 1; let m = 1;
     if (z === null) m *= 1.4; else if (auto(z)) m *= 1.1;
-    if (ctx.nearTown != null && ctx.nearTown < 40) m *= .7; else if (ctx.frontier != null && ctx.frontier < 3) m *= 1.25;
+    if (ctx.nearTown != null && ctx.nearTown < 40 * kr) m *= .7; else if (ctx.frontier != null && ctx.frontier < 3) m *= 1.25;
     if (z === 'frostmere' && war >= 1) m *= 1.3 + .15 * war;
-    if (ctx.front != null && ctx.front < 60 && war >= 2) m *= 1 + .1 * war;
+    if (ctx.front != null && ctx.front < 60 * kr && war >= 2) m *= 1 + .1 * war;
     return Math.round(m * 100) / 100;
   }
   function foe(ctx = {}, pick) {
-    const war = ctx.war || 0, inEnemy = ctx.realm === 'frostmere' && war >= 1, atFront = ctx.front != null && ctx.front < 60 && war >= 2;
+    const war = ctx.war || 0, kr = ctx.kr || 1, inEnemy = ctx.realm === 'frostmere' && war >= 1, atFront = ctx.front != null && ctx.front < 60 * kr && war >= 2;
     if ((inEnemy || atFront) && (ctx.roll ?? Math.random()) < (inEnemy ? .6 : .35)) return 'nulethSoldier';   /* v98.1317 · the north's patrol, not ทาลชอร์'s royal soldier */
     return pick;
   }

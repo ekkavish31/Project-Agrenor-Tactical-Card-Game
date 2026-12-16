@@ -51,6 +51,14 @@
     for (const t of out.keys()) { if (!inBand(t) || !barrier(t)) continue; const v = {}; for (const n of nb(t)) if (!barrier(n)) v[out.get(n)] = (v[out.get(n)] || 0) + 1; const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0]; if (top) out.set(t, top[0] === 'null' ? null : top[0]) }
     /* a small realm (a city-state) is its zone and no more: it never grows into its neighbours' land */
     for (const [t, z] of out) if (z && (inner[z] || 0) < 12 * g.k * g.k && poly.get(t) !== z) out.set(t, poly.get(t));
+    /* v98.1487 · an approved capital, port or fort (js/realm-proposals.js · canon §M14) stands in its own realm: when the land is re-read and the line
+       moves past one, the line bends around its hex (one hex only — the border does not bulge). Their cells are on the k2 grid (k 2, origin [0, 8]). */
+    { const K2G = { k: 2, o: [0, 8], cols: 242, rows: 208 }, sameK2 = g.k === 2 && g.o[0] === 0 && g.o[1] === 8;
+      for (const o of root.REALM_PROPOSALS || []) {
+        if (!o.approved || !o.realm || o.c == null) continue;
+        const [c, r] = sameK2 ? [o.c, o.r] : root.WorldScale ? root.WorldScale.convertCell(o.c, o.r, K2G, g) : [o.c, o.r], t = T[key(c, r)];
+        if (land(t) && out.has(t)) out.set(t, o.realm);
+      } }
     const map = new Map(); for (const [t, z] of out) map.set(key(t.c, t.r), z);
     memo = { tag, world, map }; return map;
   }

@@ -2,7 +2,7 @@
    window.NORCHORTAL (js/world-norchorthal.js, 150×130 hexes of 12 km) is re-sampled into 300×260 hexes of 6 km: every new hex takes the terrain letter / river flag of the OLD hex whose centre
    is nearest to its own centre (so shorelines, ranges and rivers keep their shape), and every mark (Fernvale, the mine, the towns …) moves to the new hex nearest to the old one.
    v98.1301: DEFAULT ON — and the default k = 2 world is js/world-norchorthal-k2.js (re-read from the painting, cropped to Nor'Chorthal, origin = base cell of its corner).
-   Switch: URL ?world=1 (old 150×130 map) · ?world=2x (old full map re-sampled ×2) · localStorage 'projectA.worldScale' = '1' / '2x'.
+   Switch: URL ?world=1 (old 150×130 map) · ?world=2x (old full map re-sampled ×2) · localStorage 'projectA.worldScale' = '1' / '2x' · ?world=lore (v98.1487 preview, js/world-lore.js).
    Must be loaded AFTER js/world-norchorthal.js and BEFORE js/world-gen.js.   WorldScale.up(NC, k) · WorldScale.convertCell(c, r, from, to) · WorldScale.want
    Saves: a world-map save remembers its scale (S.worldScale); js/world-map.js converts position / explored hexes when the scale differs. */
 (function (root) {
@@ -41,9 +41,13 @@
      ?world=1 (or localStorage 'projectA.worldScale' = '1') = the old 150×130 map · ?world=2x = the old full map re-sampled ×2 (no crop) */
   let want = 2, full = false;
   try { const q = new URLSearchParams(root.location?.search || '').get('world'), ls = root.localStorage?.getItem('projectA.worldScale'); if (q === '1' || (!q && ls === '1')) want = 1; if (q === '2x' || (!q && ls === '2x')) full = true } catch (e) { }
+  /* v98.1487 · ?world=lore = PREVIEW of the world re-read at the Lore Companion scale (js/world-lore.js: base hex 17.4 km, half-size hex 8.7 km, travel time ×1.45,
+     Nor'Qrad a long unbroken range · creator 15–16 Dec 2026). Not the default: world-map.html loads js/world-lore.js only with this URL, and the preview keeps its own saves (js/world-state.js) */
+  let lore = false; try { lore = new URLSearchParams(root.location?.search || '').get('world') === 'lore' && !!root.NORCHORTAL_LORE } catch (e) { }
+  if (lore) { root.NORCHORTAL = root.NORCHORTAL_LORE; root.NORCHORTAL_K2 = root.NORCHORTAL_LORE_K2 || null }
   root.NORCHORTAL_BASE = root.NORCHORTAL || null;
   if (want === 2 && root.NORCHORTAL && !root.NORCHORTAL.scale) root.NORCHORTAL = !full && root.NORCHORTAL_K2 ? root.NORCHORTAL_K2 : up(root.NORCHORTAL, 2);
   const cur = root.NORCHORTAL, geo = { k: cur?.scale || 1, o: cur?.origin || [0, 0], cols: cur?.cols, rows: cur?.rows };
-  root.WorldScale = { want, scale: geo.k, geo, up, convertCell, baseXY, nearest };
+  root.WorldScale = { want, lore, scale: geo.k, geo, up, convertCell, baseXY, nearest };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WorldScale;
 })(typeof window !== 'undefined' ? window : globalThis);

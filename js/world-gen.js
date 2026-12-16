@@ -5,6 +5,7 @@
 (function (root) {
   'use strict';
   const NC = root.NORCHORTAL || null;   // v95.22: the real map of Nor'Chorthal (js/world-norchorthal.js); without it the old random map
+  const TK = NC?.time || 1;   /* v98.1487 · lore-scale preview (?world=lore · js/world-lore.js): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the normal map */
   const COLS = NC ? NC.cols : 30, ROWS = NC ? NC.rows : 22, SC = NC?.scale || 1;   /* v98.612 · SC = 2 when the half-size-hex world is on (js/world-scale.js): every distance below that means "hexes" is multiplied by it */
   const BIOME = {
     grass: { name: 'ทุ่งหญ้า', cost: 2, pass: true },
@@ -48,7 +49,7 @@
   function dist(a, b) { const p = cube(a.c, a.r), q = cube(b.c, b.r); return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2])) }
   function within(c, r, n) { const out = []; for (let rr = r - n; rr <= r + n; rr++) for (let cc = c - n - 1; cc <= c + n + 1; cc++) if (inside(cc, rr) && dist({ c, r }, { c: cc, r: rr }) <= n) out.push([cc, rr]); return out }
 
-  function stepCost(t) { if (!t || !BIOME[t.biome].pass) return Infinity; return (t.road ? ROAD_COST : BIOME[t.biome].cost + (t.river ? 2 : 0)) / SC }   /* v98.1301 · hours: a half-size hex (SC = 2) takes half the time — the same trip takes the same time on both maps (creator 1 Dec) */
+  function stepCost(t) { if (!t || !BIOME[t.biome].pass) return Infinity; return (t.road ? ROAD_COST : BIOME[t.biome].cost + (t.river ? 2 : 0)) * TK / SC }   /* v98.1301 · hours: a half-size hex (SC = 2) takes half the time — the same trip takes the same time on both maps (creator 1 Dec) */
   /* cheapest path (Dijkstra) from a to b; ok(tile) may restrict the tiles (e.g. only known ones) */
   /* v98.1301 · numeric Dijkstra (cell index = r·COLS + c, typed arrays): the k = 2 map has ~50,000 hexes. b = null → the whole tree from a. */
   function arr(w) { if (w._arr && w._arr.length === COLS * ROWS) return w._arr; const A = new Array(COLS * ROWS); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) A[r * COLS + c] = w.tiles[key(c, r)]; Object.defineProperty(w, '_arr', { value: A, enumerable: false, configurable: true, writable: true }); return A }
