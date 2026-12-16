@@ -10804,4 +10804,5 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `tools/buildings/foliage_atlas.py` สร้าง texture ใบไม้ 8 แบบ + เปลือกไม้ 4 แบบด้วยโค้ด (ไม่ใช้ภาพจากที่อื่น) → `agrenor-foliage-v1/foliage.png`
 - `js/asset-catalog-3d.js` แคตตาล็อก 99 ชิ้น: แท็ก role / with / place / style (ดินแดน) / biome / tier / season / ของประจำ / กลุ่มรุ่น + ตัวเลือก `contextFor` `pick` `variant` `dress` ตามเมือง · เอกสาร `docs/ASSET-CATALOG-3D-TH.md` · เทสต์ `tools/test-asset-catalog-3d.cjs`
 - repo ภาพ `village-town/3d/`: street-* 8 ชิ้น · tree-* 15 ต้น · `agrenor-foliage-v1/`
+- `build-image-index.cjs` / `test-image-catalog.cjs` ข้ามโฟลเดอร์ `.claude/` (ภาพอ้างอิงของ skill ไม่ใช่ภาพเกม · เทสต์ล้มบน main ตั้งแต่ v98.1486)
 
