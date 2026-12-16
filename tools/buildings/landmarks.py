@@ -5,6 +5,7 @@ Used by kit.py (recipes temple-a, fountain-a); kit.py owns the run step (emit) a
 from agrenor_parts import *
 import agrenor_parts as ap
 from market import gable
+from fx_markers import fx as fxm
 marble='f6eee0';marble2='ece0c8';marble3='e2d4b8';water='36bfc6';water2='8fe6e2';foam='dff8fb';caust='7fdcd6';deep='2aa4b4';stone_st='eee0c8'
 tiles_blue='3f8fa6';glass=['ffbc39','ffdf68']
 # ---------------------------------------------------------------- round pieces
@@ -151,6 +152,7 @@ def stream(x0,y0,z0,vx,vy,z1,w=.2,c=None,g=4.0,vz=0.0,strands=5):
  """falling water: a loose bundle of thin strands that spread and thin out as they fall, white at the lip,
  clearer below, with spray where they land. Returns the landing point."""
  R2=R.Random(int(x0*97+y0*31)&0xffff);end=None
+ fxm('fall',x0,y0,z0,v=(vx,vy,vz),g=g,z1=z1,w=w)
  for s_ in range(strands):
   f=1+(s_-(strands-1)/2)*.07;off=(s_-(strands-1)/2)*w*.085
   sx,sy=-vy,vx;l=hypot(sx,sy) or 1;ox,oy=sx/l*off,sy/l*off
@@ -284,6 +286,7 @@ def fountain(r):
  (lx,ly,lz),d=figure(-.12,.12,bz+.94,1.6,urn_pour=True)
  up=[stream(lx,ly,lz,d[0]*.9,d[1]*.9,bz+.73,.24,vz=d[2]*.9,strands=6)]
  water_surface(1.35,RI,WL,low);water_surface(0,1.47,bz+.72,up)
+ fxm('ripple',0,0,WL,r0=1.4,r1=RI-.05,hits=low);fxm('ripple',0,0,bz+.72,r0=.62,r1=1.45,hits=up)
  place("basin",0,0,RO+.35)
 def disc_x(x,y,z,r,c,t=.06,n=16):
  """vertical disc facing ±x (scroll ends of the steps)"""

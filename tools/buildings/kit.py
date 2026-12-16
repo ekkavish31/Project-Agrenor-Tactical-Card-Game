@@ -20,6 +20,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import agrenor_parts as ap
 from agrenor_parts import *
 import market as mk,hero_house as hh,mira_house as mh,landmarks as lm
+from fx_markers import fx,cloth_begin,cloth_end,fx_mirror,fx_turn
 half_timber,rails,corbel,flare,ridge_post,gable=mk.half_timber,mk.rails,mk.corbel,mk.flare,mk.ridge_post,mk.gable
 goods,redc=mk.goods,mk.redc
 STYLES={
@@ -64,8 +65,10 @@ def chimney(cx,cy,top,cap='iron',z0=4,wide=1.0):
   for i in [-1,1]:
    for j in [-1,1]:box(cx+i*.32,cy+j*.32,top+.45,.08,.08,.6,iron)
   box(cx,cy,top+.78,.85,.85,.08,iron);gem(cx,cy,top+.85,.38,dark);box(cx,cy,top+1.3,.06,.06,.3,iron)
+  fx('smoke',cx,cy,top+1.25,r=.4*q)
  else:
   for i in [-1,1]:cyl(cx+i*.22,cy,top+.35,.14,.5,'a0553a',10);cyl(cx+i*.22,cy,top+.62,.17,.06,'8a4630',10)
+  fx('smoke',cx,cy,top+.7,r=.3*q)
 def entry(kind,x,H1):
  """front entrance at local x on the wall plane y=0 of the current frame"""
  if kind=='arch-hood':
@@ -156,15 +159,17 @@ def sign_marker(H1,kind,s=1.6):
  box(-L/2,-.25,H1+.95,L,.1,.1,iron)
  for i in range(7):a=i*.4;box(-.3-.3*cos(a),-.25,H1+.6+.32*sin(a),.08,.08,.08,iron)
  gem(-L-.05,-.25,H1+.95,.14,gold);gem(-L-.05,-.25,H1+1.12,.08,gold)
- bx=-L+.45*s
+ bx=-L+.45*s;f0=cloth_begin()
  for k in [-1,1]:box(bx+k*.32*s,-.25,H1+.86,.04,.04,.18,iron)
- if ic=='anvil':icon('anvil',bx,-.25,H1+.38,s*.85);return
+ if ic=='anvil':icon('anvil',bx,-.25,H1+.38,s*.85);cloth_end(f0,bx,-.25,H1+.95,.9*s,.9*s,swing=1);return
  box(bx,-.25,H1+.27,.8*s,.06,1.1*s,c);box(bx,-.25,H1+.27,.88*s,.04,1.18*s,gold)
- icon(ic,bx,-.31,H1+.27,s*.75)
+ icon(ic,bx,-.31,H1+.27,s*.75);cloth_end(f0,bx,-.25,H1+.95,.9*s,1.3*s,swing=1)
 def banner(z,c=redc):
- box(0,-.16,z,.85,.06,1.4,c);box(0,-.18,z+.72,.95,.07,.07,iron)
+ box(0,-.18,z+.72,.95,.07,.07,iron);f0=cloth_begin()
+ box(0,-.16,z,.85,.06,1.4,c)
  for k in [-1,1]:box(k*.18,-.16,z-.75,.37,.06,.3,c)
  cyl(0,-.22,z-.1,.17,.32,gold,10,.55);gem(0,-.22,z+.12,.08,gold)
+ cloth_end(f0,0,-.16,z+.7,.85,1.6)
 def shed(r,MX,MY,H1):
  """open work shed on posts against the east wall: forge hearth with its own chimney, anvil on a stump, tool rack"""
  sw,sd,y0=r['shed'].get('w',3.4),r['shed'].get('d',4.4),r['shed'].get('y',.6);hs,ss=2.7,.75
@@ -176,12 +181,12 @@ def shed(r,MX,MY,H1):
  box(x0+sw,y0,hs-.06,.22,sd+.3,.22,wood)
  axis(x0+sw/2,y0,0);roof(sw+.5,sd+.7,hs+.02,ss,.34)
  axis();hx,hy=x0+sw*.5,y0+sd/2-.85
- box(hx,hy,.5,1.7,1.2,1.0,pick(rock));box(hx,hy,1.03,1.4,.9,.08,'ffdf68');lamps.append((hx,hy,1.3))
+ box(hx,hy,.5,1.7,1.2,1.0,pick(rock));box(hx,hy,1.03,1.4,.9,.08,'ffdf68');fx('fire',hx,hy,1.1,r=.6)
  for i in range(6):gem(hx+rr(-.5,.5),hy+rr(-.3,.3),1.1,.1,pick(['ffbc39','ffdf68','e06030']))
  cyl(hx,hy,1.85,.95,1.0,dark,4,.4)
  top=hs+ss*(sw/2+.25)+1.0
  for i in range(int((top-2.3)/.32)+1):box(hx,hy,top-.16-i*.32,.8 if i%2 else .7,.7 if i%2 else .8,.3,pick(rock))
- cyl(hx,hy,top+.2,.18,.4,'a0553a',10)
+ cyl(hx,hy,top+.2,.18,.4,'a0553a',10);fx('smoke',hx,hy,top+.45,r=.3)
  place("hearth",hx,hy,1.8,1.3)
  ax,ay=x0+sw*.55,y0-.6
  cyl(ax,ay,.35,.32,.7,bark,12);box(ax,ay,.82,.7,.26,.22,iron);box(ax,ay,.66,.3,.2,.16,iron);gem(ax-.42,ay,.84,.1,iron)
@@ -415,8 +420,9 @@ LIB={'stall':['stall-produce','stall-goods','stall-cloth'],'small':['fruit-crate
 def bread_oven():
  axis();box(0,0,.45,1.8,1.6,.9,pick(rock));place("oven",0,0,1.9,1.7)
  for i in range(6):a0,a1=i*pi/12,(i+1)*pi/12;cyl(0,.1,.9+.75*(sin(a0)+sin(a1))/2,.78*cos(a0),.75*(sin(a1)-sin(a0))+.02,pick(rock),16,cos(a1)/cos(a0))
- arch(0,-.7,1.05,.32,.12,dark);box(0,-.77,1.0,.5,.04,.22,'ffdf68');lamps.append((0,-.8,1.1))
+ arch(0,-.7,1.05,.32,.12,dark);box(0,-.77,1.0,.5,.04,.22,'ffdf68');fx('fire',0,-.8,1.0,r=.3)
  for i in range(4):box(.35,.45,1.75+i*.3,.42,.42,.3,pick(rock))
+ fx('smoke',.35,.45,2.95,r=.22)
  box(.9,-.4,.95,.4,.9,.06,wood);box(.9,-.85,.5,.08,.08,1.0,wood)
 def garden_bed():
  axis();place("bed",0,0,1.7,1.1)
@@ -466,7 +472,7 @@ def brazier():
  for i in range(3):a=i*tau/3;box(.2*cos(a),.2*sin(a),.5,.05,.05,1.0,iron,.15*cos(a),.15*sin(a))
  cyl(0,0,1.05,.36,.22,iron,10,1.3);box(0,0,1.15,.4,.4,.06,'ffdf68')
  for i in range(5):gem(rr(-.15,.15),rr(-.15,.15),1.3+i*.06,.12-.015*i,pick(['ffbc39','ffdf68','f08030']))
- lamps.append((0,0,1.4))
+ fx('fire',0,0,1.25,r=.45)
 def statue():
  axis();place("statue",0,0,.75)
  box(0,0,.45,1.2,1.2,.9,rock[3]);box(0,0,.95,1.3,1.3,.12,rock[2])
@@ -582,6 +588,7 @@ def mirror(n0,l0,f0):
  for k in ['blocks','floors']:
   for b in site[k]:b['x']=-b['x']
  for d in site['doors']:d['x'],d['nx']=-d['x'],-d['nx']
+ fx_mirror()
 def turn(n0,l0,s0):
  """turn everything built since the marks 90° (front gable → lower right); site data turns with it"""
  V[n0:]=[(-y,x,z) for x,y,z in V[n0:]];lamps[l0:]=[(-y,x,z) for x,y,z in lamps[l0:]]
@@ -590,6 +597,7 @@ def turn(n0,l0,s0):
    b['x'],b['y']=-b['y'],b['x']
    if 'w' in b:b['w'],b['d']=b['d'],b['w']
  for d in site['doors']:d['x'],d['y'],d['nx'],d['ny']=-d['y'],d['x'],-d['ny'],d['nx']
+ fx_turn()
 RECIPES={
  # A: the painting (Fernvale market)
  'market-a':dict(seed=53,style='fernvale',w=6.2,d=6.6,eave=4.0,slope=1.15,jetty=.35,base='stone',upper='half',flare=(.7,.3),

@@ -326,6 +326,8 @@ def emit(OUT,name,ox=0,oy=0):
  V[:]=[(x-ox,y-oy,z) for x,y,z in V];lamps[:]=[(x-ox,y-oy,z) for x,y,z in lamps]
  for k in ['blocks','floors','doors']:
   for b in site[k]:b['x']=round(b['x']-ox,5);b['y']=round(b['y']-oy,5)
+ import fx_markers;fx_markers.fx_shift(ox,oy)
+ for x,y,z in lamps:site.setdefault('fx',[]).append(dict(type='glow',x=round(x,4),y=round(y,4),z=round(z*1.109,4),r=.5))
  v=np.array(V,'f');f=np.array(F,'I');c=np.array([list(bytes.fromhex(i))+[255] for i in C],'B')
  v[:,2]*=1.109
  lp=[(x,y,z*1.109) for x,y,z in lamps]
