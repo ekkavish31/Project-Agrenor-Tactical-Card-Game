@@ -10,7 +10,7 @@ props and trees. The output is plain JSON (a layout) that the editor can load an
 props are the kit models made with the `agrenor-building-kit` skill (and `tools/buildings/villager.py`, `landmarks.py`).
 Read that skill for how a model, its `site.json` and the shared atlas work.
 
-Status (16 Dec 2026): **prototype**. It renders preview images only. Nothing in the game reads a layout yet, and
+Status (16 Dec 2026): **prototype**, street-row layout (dense and orderly) since the user's review on 16 Dec. It renders preview images only. Nothing in the game reads a layout yet, and
 `js/world-*.js` must not be touched while the new 3D world map is pending.
 
 ## Rules the user set
@@ -25,6 +25,12 @@ Status (16 Dec 2026): **prototype**. It renders preview images only. Nothing in 
   building turns freely to look at its road (small jitter for houses so rows don't look stamped).
 - **The village camera will rotate** (full 3D). So every side of every building and prop must look finished, the ground
   must be a flat texture that works from any angle, and lighting must not assume one camera side. Always check 4 angles.
+- **Dense and orderly (user, 16 Dec 2026):** the first sample read as empty and messy. Houses now stand **shoulder to
+  shoulder along each street**, every box front on **one building line** per street side, door square to the road (no
+  jitter), with a small even gap. Behind each house a **fenced back garden** the house's width (beds in rows, flower beds,
+  a small orchard or a work yard), so neighbouring plots line up into strips. Lamps and street trees keep an even beat.
+  Open ground between and beyond the houses becomes **crop fields** square to the nearest road. Don't go back to
+  scattered houses with random turns and loose trees inside the village.
 - Anti-clutter guardrails from the kit apply to yards: at most 14 props per building, door path kept clear.
 - Shorthand: pmm = push, PR, merge; pmd = push, merge, deploy. Don't put generated towns into the game until the user says.
 
@@ -34,7 +40,7 @@ Status (16 Dec 2026): **prototype**. It renders preview images only. Nothing in 
 |---|---|
 | `tools/town/towngen.js` | pure layout generator, no three.js: `generate(seed, info, {half, plazaR})` → layout. Also `TOWN` (which buildings a town has) and `YARDS` (prop pools per building kind) |
 | `tools/town/render.html` | loads the GLBs, runs the generator, paints the ground, places everything, `window.shot({yaw, cx, cz, ppu})` renders with the game's 2:1 map camera turned by `yaw` |
-| `tools/town/shot.cjs` | headless Chromium (swiftshader): writes `layout-<seed>.json` and one PNG per view |
+| `tools/town/shot.cjs` | headless Chromium (swiftshader): writes `layout-<seed>.json`, `info.json` (model bounds + doors, so `generate()` can be re-run in plain node to tune rules fast) and one PNG per view |
 | `examples/` (this folder) | two sample villages, seed 1 (A) and seed 3 (B): overview, 4 camera angles, close-ups, layout JSON |
 
 ## Running
@@ -43,7 +49,11 @@ Status (16 Dec 2026): **prototype**. It renders preview images only. Nothing in 
 ROOT=$PWD; W=/tmp/town; mkdir -p $W/www/glb && cd $W && npm i three@0.170
 cp -r node_modules/three www/three
 cp $ROOT/tools/town/render.html www/r.html && cp $ROOT/tools/town/towngen.js www/ && cp $ROOT/tools/town/shot.cjs .
-# models: <name>.glb + <name>.site.json in www/glb (names below); gunzip the .glb.gz files
+# models: <name>.glb + <name>.site.json in www/glb (names below); gunzip the .glb.gz files. From the assets repo:
+A=$ROOT/../agrenor-assets/village-town/3d   # or $ROOT/assets/village-town/3d
+for f in $A/building-*.glb.gz; do n=$(basename $f .glb.gz); gunzip -c $f > www/glb/Kit-${n#building-}.glb; cp $A/$n.site.json www/glb/Kit-${n#building-}.site.json; done
+cp $A/*.glb $A/*.site.json www/glb/; cp -r $A/agrenor-atlas-v1 $A/agrenor-foliage-v1 www/glb/
+# fast loop without the browser, once info.json exists: node -e "import('./www/towngen.js').then(m => console.log(m.generate(1, require('./out/info.json')).stats))"
 node shot.cjs $W/www 1 $W/out                       # default views: overview ×4 yaw, plaza ×2, houses ×2
 node shot.cjs $W/www 7 $W/out '[{"name":"top","yaw":0},{"name":"forge","yaw":90,"ppu":40,"focus":"forge"}]'
 ```
@@ -61,28 +71,39 @@ one material on the shared atlas, so the page reuses the first material for ever
 ## How a town is generated (order matters)
 
 1. **Roads.** A cobble main road through the fountain plaza from edge to edge (control points jittered by angle, so it
-   bends). A dirt branch leaves the plaza sideways. Two lanes leave the main road part-way, to the side the branch does
-   not use, and a third lane may leave the branch. Each road is a Catmull-Rom curve sampled every 0.5 m with a width
-   (main 5.2 m, branch 3.8, lanes 3 / 2.6).
-2. **Landmarks, by zone.** `TOWN.landmarks`: market and temple on the plaza rim facing the fountain (if a big one does not
-   fit the rim it falls back to a road near the plaza); shop, bakery, healer in the core (12–38 m from the plaza); forge at
-   the edge (26–50 m). One of each; the recipe variant is picked by seed.
-3. **Homes.** Hero and Mira houses once each, then 16 villager houses (never the same model twice in a row). Housing
-   clusters toward the middle (acceptance falls off with distance), and about 30 % stand back 7–13 m from the road.
-4. **Placing one building.** Pick a road sample and a side, put the door spot at the road edge plus a setback, turn the
-   model so its `site.json` main door normal points back at the road, then test the footprint (GLB bounds as a turned
-   box): inside the map, not on any road or the plaza, not on a footpath, and a margin from other buildings (1.9 m homes,
-   2.3 m landmarks). Then draw the footpath door → nearest road edge (≤ 14 m) and reject it if it crosses a building.
+   bends). A dirt branch leaves the plaza sideways, and a third lane may leave the branch. Each road is a Catmull-Rom curve sampled every 0.5 m with a width
+   (main 5.2 m, branch 3.8 / 3.4, lanes 3 / 2.6). Two lanes leave the main road square to it (one to each side, so both halves get streets) and only bend after their
+   first stretch; a shorter second branch leaves the plaza opposite the first (75 %).
+2. **Plaza landmarks**: market and temple on the plaza rim facing the fountain (a big one that does not fit falls back to a
+   road near the plaza).
+3. **Street rows.** Every road side is walked in metres from its start. At each step the next building is chosen: shop,
+   bakery, healer join the row while it is within 32 m of the plaza, the forge past 26 m, the hero and Mira houses
+   anywhere past the plaza ring, otherwise a villager house (never the same model twice in a row). The building turns
+   square to the road; its door spot is set so the **front of its box** (porches and side wings included,
+   `geom().front`) sits on the street's building line (main road 1.4–1.9 m back from the road edge, lanes 1.1–1.6 m).
+   Row neighbours may stand 0.4 m apart (landmarks 0.9); any other building (another street, a back) keeps 1.6 m.
+   The walk stops at the village radius `villageR` (default 0.74 × half) or `TOWN.villagers`. A failed spot moves on
+   0.8 m. Whatever landmark found no place in a row is placed the old random way (`tryPlace`).
+4. **Placing one building** (`fit`): turn the model so its `site.json` main door normal points back at the road, test the
+   footprint (GLB bounds as a turned box): inside the map, not on any road or the plaza, not on a footpath or plot, and
+   clear of other buildings. Then the footpath door → nearest road edge (≤ 14 m), rejected if it crosses a building.
    Site coordinates map to the GLB as x → x, y → −z; the turn uses three.js `rotation.y`.
-5. **Yards.** Per building kind, `YARDS` gives a weighted prop pool and `COUNT` a range. Props go on the back and sides,
-   sometimes beside the door (market stalls mostly in front), never on the door path, roads, plaza or each other. About
-   half the houses get a fence run behind them.
-6. **Roadside and plaza.** Lamp posts every ~17 m along the main road and branch, alternating sides; a sign post at each
-   lane mouth; benches and planters around the plaza rim, kept off the road mouths.
-7. **Trees.** A jittered grid: sparse between houses, thicker in open ground, a wood at the map edge; kept off roads,
-   paths, props and buildings.
-8. **Ground.** One flat painted texture: grass, trodden road edges, cobbles / ruts, footpaths, the plaza in rings, faded
-   to the outer grass at the map edge.
+5. **Back gardens.** Behind each house a plot as wide as the house (depth 6–8.5 m, else 4.5 or 3.2 m if tight), not on
+   roads, paths, buildings or another plot. Fence (`mira-fence`) on the back and both sides, skipping segments a
+   neighbour already has. Kinds: `veg` (`kit-garden-bed` grid, dug soil), `flower` (`kit-flower-bed` / lupins in a row and
+   a bench), `orchard` (small round / blossom trees in a row), `yard` (woodpile, woodshed, barrels, wheelbarrow … along the
+   back fence). Ground under the plot is painted (soil, mown lawn or packed earth).
+6. **Yards.** Landmarks keep their themed `YARDS` pools and `COUNT`. Houses get only 1–3 small props by the door or the
+   side walls (the plot holds the rest).
+7. **Street furniture.** `street-lamp-post` every 14 m on alternating sides of the main road and branch; street trees on
+   an even beat (9–10 m) at 1.4 m off the road edge, one species per street, only where the frontage is open; a signpost at
+   each lane mouth; the plaza ring alternates planter, bench, lamp.
+8. **Fields.** Up to 11 rectangles (12–20 × 9–14 m) square to the nearest road, in open ground from 16 m out; crops
+   `wheat`, `green` or `soil`, painted as rows.
+9. **Trees.** Real tree GLBs (oak, broadleaf, round, pine, fir, conifer, a few old oaks and autumn trees) on a jittered
+   grid: none loose in the village, a few in big open gaps (> 12 m from a building), a wood beyond the village edge.
+10. **Ground.** One flat painted texture: grass, fields and plots, footpaths (under the roads so their ends tuck in),
+   trodden road edges, cobbles / ruts, a thin kerb line on both road edges, the plaza in rings, faded at the map edge.
 
 ## Checking a result
 
@@ -94,7 +115,9 @@ one material on the shared atlas, so the page reuses the first material for ever
 
 ## Known gaps (16 Dec 2026)
 
-- **Trees and lamp posts are placeholders** (simple shapes in render.html). No 3D tree or lamp asset exists yet.
+- Houses are one row deep. Long stretches of road with landmarks on them (market, healer) keep a bare frontage; a
+  second row behind the gardens (back lanes) would add density if a town must look like a city.
+- Village houses are ~21–23 per seed at half 64. Roads near lanes and the plaza fail many row spots; see `info.json` loop.
 - **Plain back walls.** Many house backs and sides are bare plaster without windows (see `examples/town-A-closeups.jpg`
   bottom right). With a rotating camera the kit needs details on every side.
 - **Lighting.** One high sun fixed in the world (not camera-relative). The game's lighting direction is still open; the
