@@ -5,7 +5,7 @@
   'use strict';
   const BASE = 'assets/generated-village/';
   const BG = { innHall: 'inn', guildHall: 'guild', temple: 'temple', hearth: 'healer', hildaFarm: 'farm', houseDoor: 'door' };
-  const PORTRAITS = { clerk: BASE + 'clerk.png', vera: BASE + 'vera.png', boss: BASE + 'boss.png' };
+  const PORTRAITS = { clerk: BASE + 'clerk.webp', vera: BASE + 'vera.webp', boss: BASE + 'boss.webp' };
   const VENDORS = ['m1', 'm2', 'm3', 'f1', 'f2', 'f3', 'g1', 'g2', 'g3', 'g4'];
   const PROPS = ['weed', 'branch', 'rock', 'stump', 'fence', 'bin', 'plank', 'oldmap', 'chicken', 'sheep', 'cow', 'traveller'];
   const images = new Map(), regions = new Map();
@@ -16,7 +16,7 @@
     return images.get(src);
   }
   const ready = im => !!(im && im.complete && im.naturalWidth);
-  function background(name) { return BG[name] ? BASE + BG[name] + '.png' : null; }
+  function background(name) { return BG[name] ? BASE + BG[name] + '.webp' : null; }
   function scene(s) { const bg = background(s && s.art); return bg ? { ...s, art: null, bg } : s; }
   function preload(srcs) {
     return Promise.race([Promise.all([...new Set(srcs)].filter(Boolean).map(src => {
@@ -28,7 +28,7 @@
     const vi = VENDORS.indexOf(name), pi = PROPS.indexOf(name);
     const i = vi >= 0 ? vi : pi; if (i < 0) return null;
     const cols = vi >= 0 ? 5 : 4, rows = vi >= 0 ? 2 : 3;
-    const src = BASE + (vi >= 0 ? 'vendors' : 'farmprops') + '.png', im = image(src);
+    const src = BASE + (vi >= 0 ? 'vendors' : 'farmprops') + '.webp', im = image(src);
     if (!ready(im)) return null;
     if (regions.has(name)) return { image: im, ...regions.get(name) };
     const x = Math.round(i % cols * im.naturalWidth / cols), y = Math.round(Math.floor(i / cols) * im.naturalHeight / rows);
@@ -53,6 +53,6 @@
     g.drawImage(r.image, r.x, r.y, r.w, r.h, -w / 2, -h, w, h); g.restore(); return true;
   }
   /* Request atlases early so page loading gates can observe them. */
-  if (typeof document !== 'undefined') { image(BASE + 'vendors.png'); image(BASE + 'farmprops.png'); if (typeof location !== 'undefined' && /place-interior/.test(location.pathname)) image(BASE + 'door.png'); }
+  if (typeof document !== 'undefined') { image(BASE + 'vendors.webp'); image(BASE + 'farmprops.webp'); if (typeof location !== 'undefined' && /place-interior/.test(location.pathname)) image(BASE + 'door.webp'); }
   root.VillagePaintedArt = { BASE, BG, PORTRAITS, VENDORS, PROPS, background, scene, preload, image, cell, draw };
 })(typeof window !== 'undefined' ? window : globalThis);

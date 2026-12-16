@@ -86,7 +86,7 @@
 
 ## Continuity / what this kit does NOT do
 - The older prologue used myths about the ancestors and crystalline changes. The kit deliberately replaces **only its New Game narration** with current-era setting, not the world canon.
-- **Mother/gift/possible paths**: in this repository the paintings `assets/intro/story/*.png` exist as assets of the **Opening Intro video**. The actual New Game handoff currently uses the hero name → BRIDGE → `js/story-data.js` opening scene. This kit **does not pretend** that the old gift/paths shots play again inside New Game. Their independent New Game treatment requires an explicit future decision to avoid duplicating the opening video.
+- **Mother/gift/possible paths**: in this repository the paintings `assets/intro/story/*.webp` exist as assets of the **Opening Intro video**. The actual New Game handoff currently uses the hero name → BRIDGE → `js/story-data.js` opening scene. This kit **does not pretend** that the old gift/paths shots play again inside New Game. Their independent New Game treatment requires an explicit future decision to avoid duplicating the opening video.
 - The tutorial chain `docs/STORY-INTRO.md` after entering Fernvale remains intact; do not rewrite save/quest logic under this artwork kit.
 
 ## Acceptance checks when images arrive
