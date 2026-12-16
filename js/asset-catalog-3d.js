@@ -1,4 +1,4 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499 · batch 7 v98.1501 · batch 8 v98.1502) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499 · batch 7 v98.1501 · batch 8 v98.1503) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags

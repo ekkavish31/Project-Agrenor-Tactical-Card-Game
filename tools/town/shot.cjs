@@ -16,6 +16,7 @@ const s = http.createServer((q, r) => { const f = path.join(root, decodeURICompo
   await p.goto(`http://localhost:${s.address().port}/r.html?seed=${seed}&pr=2`); await p.waitForFunction('window.DONE', null, { timeout: 600000 });
   fs.mkdirSync(out, { recursive: true });
   const L = await p.evaluate('window.LAYOUT'); fs.writeFileSync(path.join(out, `layout-${seed}.json`), JSON.stringify(L));
+  fs.writeFileSync(path.join(out, 'info.json'), JSON.stringify(await p.evaluate('window.INFO')));
   console.log('placed', JSON.stringify(L.stats), 'props', L.props.length, 'trees', L.trees.length, 'roads', L.roads.length);
   for (const v of views) {
     if (v.focus) { const b = L.buildings.find(b => b.kind === v.focus); if (b) { v.cx = b.x; v.cz = b.z } }
