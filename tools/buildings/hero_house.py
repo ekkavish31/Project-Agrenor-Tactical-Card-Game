@@ -2,7 +2,8 @@
 create-agrenor-building skill: the Hotel V5 builder's parts (bevelled boxes, curved shingles, windows, lamps, leaves),
 its painted atlas (paint/glow/relief from Hotel-v5.glb via the skill's prepare.py) and its AO bake.
 Run in a work folder prepared by the skill (paint.png glow.png relief.png ao.so):
-  python3 <repo>/tools/buildings/hero_house.py  → Hero-house.glb · site.json · data · meta
+  python3 <repo>/tools/buildings/hero_house.py [part]  → Hero-house.glb (or hero-<part>.glb) · <name>.site.json · data · meta
+Parts: house (body only) and the decoration props beside it, each a separate asset (see PARTS).
 Parts copied from .claude/skills/create-agrenor-building/scripts/hotel.py are unchanged except: tile colours are green
 (they still take the clay-tile path), ridge caps are dark green, seed 31."""
 from math import *
@@ -304,23 +305,23 @@ def dormer(x,y,z):
  box(x,y-.97,z+1.3,1.72,.16,.16,wood)
  win(x,y-.97,z+.72,.72,False,'roof')
  solid(*[[(x-.8,q,z+1.32),(x+.8,q,z+1.32),(x,q,z+2.08)] for q in [y-.97,y+.9]],wall)
-def build():
- global red
- # ---------------- main house ----------------
+# ---------------- parts: the house body and each decoration prop is its own asset ----------------
+# Every part keeps the coordinates it had beside the house; emit() moves it so its own centre sits at the origin.
+def house():
  axis();box(0,0,H/2,HX,HY,H,wall);place("wall",0,0,HX+.3,HY+.3)
  axis(0,0,1)   # local x = world y, local y = world -x → ridge along world x
  # attic gables as two thin prisms so each outer cap faces outward (east = local y −HX/2, west = +HX/2)
  solid(*[[(-HY/2,j,H),(HY/2,j,H),(0,j,H+S*HY/2)] for j in [-HX/2+.12,-HX/2]],wall)
  solid(*[[(HY/2,j,H),(-HY/2,j,H),(0,j,H+S*HY/2)] for j in [HX/2-.12,HX/2]],wall)
  roof(HY+.7,HX+.8,H-S*.35,S,.36)
- # front long side (world -y), seen lower left: shed end at -x, door corner at +x
+ # front long side (world -y), seen lower left
  axis(0,-HY/2,0)
  frame(HX,H,[-HX/2,-2.35,-1.45,1.5,2.7,HX/2],[(-3.4,1),(3.35,-1),(-1.9,-1),(2.1,1)])
  win(-.25,0,2.15,.95,True,'gallery');win(-3.05,0,2.25,.62,False,'roof')
  box(1.0,-.14,2.1,.62,.05,1.15,banner);box(1.0,-.15,2.72,.82,.06,.06,iron)
  for k in [-1,1]:box(1.0+k*.16,-.19,2.1,.07,.02,.62,gold,k*-1.1)
  gem(1.0,-.2,2.12,.07,gold)
- for x,z0,n in [(2.15,.5,12),(-1.65,.9,9),(3.95,.6,11)]:
+ for x,z0,n in [(2.15,.5,12),(-1.65,.9,9),(3.95,.6,11),(-4.0,.4,13)]:
   for j in range(n):flowers(x+.16*sin(j*1.3),-.22,z0+j*.26,.48)
  # door gable (world +x), seen lower right
  axis(HX/2,0,1)
@@ -328,11 +329,12 @@ def build():
  door(-.65,0)
  axis(HX/2+.62,-.65,1);roof(2.0,1.3,3.02,.6,.3);axis(HX/2,0,1)
  win(1.85,0,2.1,.72,True,'gallery')
- # gable half-timbering + upper window
  box(0,-.1,H+.05,HY+.2,.22,.22,wood);box(0,-.1,H+S*HY/2*.55,HY*.5,.2,.2,wood)
  box(0,-.1,H+S*HY/4+.1,.2,.2,S*HY/2-.3,wood)
  for k in [-1,1]:box(k*HY/4,-.12,H+S*HY/4,HY/2,.2,.2,wood,-k*S)
  win(-.9,0,H+.95,.6,True,'gallery')
+ for x,z0,n in [(2.95,.4,12),(-2.95,.5,10)]:
+  for j in range(n):flowers(x+.12*sin(j*1.4),-.25,z0+j*.27,.5)
  # back side and west gable: plain frame
  axis(0,HY/2,2);frame(HX,H,[-HX/2,-1.3,1.3,HX/2])
  axis(-HX/2,0,3);frame(HY,H,[-HY/2,0,HY/2]);box(0,-.1,H+.05,HY+.2,.22,.22,wood)
@@ -347,25 +349,27 @@ def build():
    box(cx+k,cy+(.24*j if i%2 else 0),top-.16-i*.32,.466 if not i%2 else .977,.976 if not i%2 else .469,.305,pick(rock))
  for hh,r in [(.08,1.18),(.24,1.04)]:box(cx,cy,top+hh,r,r,.16,rock[3])
  cyl(cx,cy,top+.55,.2,.5,dark);cyl(cx,cy,top+.83,.25,.09,oak);cyl(cx,cy,top+.88,.19,.02,iron)
- # ---------------- wood shed (west) ----------------
- SX0,SX1,SY0,SY1,SH=-7.4,-4.0,-2.4,1.9,2.35
+SX0,SX1,SY0,SY1,SH=-7.4,-4.0,-2.4,1.9,2.35
+def woodshed():
  axis();place("wall",(SX0+SX1)/2,(SY0+SY1)/2+.2,SX1-SX0+.2,SY1-SY0-.2)
- for x,y in [(SX0,SY0),(SX0,SY1),(SX1,SY0),(-5.7,SY0)]:box(x,y,SH/2,.22,.22,SH,wood);box(x,y,.12,.34,.34,.24,rock[2])
+ for x,y in [(SX0,SY0),(SX0,SY1),(SX1,SY0),(SX1,SY1),(-5.7,SY0)]:box(x,y,SH/2,.22,.22,SH,wood);box(x,y,.12,.34,.34,.24,rock[2])
  for i in range(9):box(SX0+.19+i*(SX1-SX0-.38)/8,SY1,SH/2,(SX1-SX0)/9-.02,.1,SH,pick([oak,'965027','ae6532']))
- for j in range(10):box(SX0,SY0+.21+j*(SY1-SY0-.42)/9,SH/2,.1,(SY1-SY0)/10-.02,SH,pick([oak,'965027','ae6532']))
+ for x in [SX0,SX1]:
+  for j in range(10):box(x,SY0+.21+j*(SY1-SY0-.42)/9,SH/2,.1,(SY1-SY0)/10-.02,SH,pick([oak,'965027','ae6532']))
  box((SX0+SX1)/2,SY0,SH,SX1-SX0+.3,.2,.2,wood)
  for k in [-1,1]:box((SX0+SX1)/2+k*.8,SY0-.04,SH-.3,.55,.14,.18,wood,-k*1.0)
  axis((SX0+SX1)/2,(SY0+SY1)/2,0);roof(SX1-SX0+.9,SY1-SY0+.9,SH+.05,.95,.34)
- axis((SX0+SX1)/2,SY0,0);solid(*[[(-(SX1-SX0)/2,q,SH+.15),((SX1-SX0)/2,q,SH+.15),(0,q,SH+.15+.95*(SX1-SX0)/2)] for q in [.05,.2]],wall)
- box(0,-.06,SH+.18,SX1-SX0+.2,.18,.18,wood);box(0,-.06,SH+.95*(SX1-SX0)/4+.1,.18,.18,.95*(SX1-SX0)/2-.2,wood)
+ for q0 in [SY0,SY1]:
+  axis((SX0+SX1)/2,q0,0);solid(*[[(-(SX1-SX0)/2,q,SH+.15),((SX1-SX0)/2,q,SH+.15),(0,q,SH+.15+.95*(SX1-SX0)/2)] for q in ([.05,.2] if q0==SY0 else [-.2,-.05])],wall)
+ axis((SX0+SX1)/2,SY0,0);box(0,-.06,SH+.18,SX1-SX0+.2,.18,.18,wood);box(0,-.06,SH+.95*(SX1-SX0)/4+.1,.18,.18,.95*(SX1-SX0)/2-.2,wood)
  axis()
  for r in range(5):
   for i in range(7-(r%2)):log(-7.05+i*.42+(r%2)*.21,0,.21+r*.37,.2,2.4)
- crate(-4.75,-1.5,0,.75);crate(-4.75,-1.5,.6,.6,0);sack(-5.5,-2.0)
- # awning over the work corner
+def awning():
  axis();AX0,AX1,AY0,AY1=-9.1,-6.6,-5.2,-2.4
- for x,y in [(AX0,AY0),(AX1,AY0),(AX0,AY1-.1)]:box(x,y,1.2,.17,.17,2.4,wood);place("post",x,y,.3,.3)
- box((AX0+AX1)/2,AY0,2.36,AX1-AX0+.2,.15,.15,wood)
+ for x,y in [(AX0,AY0),(AX1,AY0),(AX0,AY1-.1),(AX1,AY1-.1)]:
+  ph=2.4 if y==AY0 else 2.95;box(x,y,ph/2,.17,.17,ph,wood);box(x,y,.1,.28,.28,.2,rock[2]);place("post",x,y,.3,.3)
+ for y,z in [(AY0,2.36),(AY1-.1,2.9)]:box((AX0+AX1)/2,y,z,AX1-AX0+.2,.15,.15,wood)
  m=7
  for i in range(m):
   u=AX0-.15+(i+.5)*(AX1-AX0+.3)/m
@@ -373,18 +377,22 @@ def build():
    v=AY1-(j+.5)*(AY1-AY0+.3)/6
    box(u,v,2.95-.2*(AY1-v)+.03*sin(i*1.7),(AX1-AX0+.3)/m-.006,(AY1-AY0+.3)/6+.01,.05,canvas,0,.2)
   for j in range(3):box(u+(j-1)*(AX1-AX0)/m/3,AY0-.17,2.3-.04*(j%2),(AX1-AX0)/m/3-.01,.04,.18,canvas)
- crate(-8.4,-3.5,0,.72);crate(-7.5,-3.6,0,.7,0);crate(-8.0,-3.55,.58,.58,0);sack(-6.9,-4.3,.3);barrel(-8.5,-4.7)
- place("crate",-7.9,-3.6,1.9,1.1)
- # ---------------- lean-to with crates (east, behind the door gable) ----------------
- LX0,LX1,LY0,LY1=4.15,6.5,.5,3.3
- for y in [LY0,LY1]:box(LX1,y,1.05,.2,.2,2.1,wood);box(LX1,y,.1,.3,.3,.2,rock[2])
- box(LX1,(LY0+LY1)/2,2.1,.22,LY1-LY0+.4,.2,wood)
- for i in range(8):box((LX0+LX1)/2+.12,LY0-.25+i*(LY1-LY0+.5)/8+(LY1-LY0+.5)/16,2.62-.0,LX1-LX0+.7,(LY1-LY0+.5)/8-.02,.09,pick([oak,'965027','ae6532','905934']),-.34)
+LX0,LX1,LY0,LY1=4.15,6.5,.5,3.3
+def leanto():
+ axis()
+ for y in [LY0,LY1]:
+  box(LX1,y,1.05,.2,.2,2.1,wood);box(LX1,y,.1,.3,.3,.2,rock[2])
+  box(LX0+.1,y,1.45,.2,.2,2.9,wood);box(LX0+.1,y,.1,.3,.3,.2,rock[2])
+  place("post",LX1,y,.3,.3);place("post",LX0+.1,y,.3,.3)
+ box(LX1,(LY0+LY1)/2,2.1,.22,LY1-LY0+.4,.2,wood);box(LX0+.1,(LY0+LY1)/2,2.9,.22,LY1-LY0+.4,.2,wood)
+ for i in range(8):box((LX0+LX1)/2+.12,LY0-.25+i*(LY1-LY0+.5)/8+(LY1-LY0+.5)/16,2.62,LX1-LX0+.7,(LY1-LY0+.5)/8-.02,.09,pick([oak,'965027','ae6532','905934']),-.34)
  for y in [LY0-.2,(LY0+LY1)/2,LY1+.2]:box((LX0+LX1)/2+.12,y,2.5,LX1-LX0+.7,.12,.14,wood,-.34)
- crate(5.0,2.6,0,.85);crate(5.05,2.55,.68,.72,0);crate(6.0,1.55,0,.7);crate(6.4,-2.2,0,.8);crate(6.45,-2.15,.64,.6,0);sack(6.3,-3.35,.3);crate(5.2,-3.1,0,.66)
- axis();place("crate",5.4,1.9,2.4,2.6);place("crate",6.4,-2.2,1.1,1.1);place("crate",5.2,-3.1,.75,.75)
- # ---------------- front yard props ----------------
- axis(-2.0,-HY/2-.55,0)      # weapon rack
+def crate_one():axis();crate(0,0,0,.75);place("crate",0,0,.8,.8)
+def crate_stack():axis();crate(0,0,0,.85);crate(.05,-.05,.68,.72,0);place("crate",0,0,.95,.95)
+def barrel_one():axis();barrel(0,0,1.05)
+def sack_one():axis();sack(0,0,.32);place("sack",0,0,.34)
+def weapon_rack():
+ axis()
  box(0,0,1.25,2.5,.12,.12,wood);box(0,.05,.1,2.5,.45,.14,wood)
  for x in [-1.2,1.2]:box(x,0,.72,.14,.14,1.45,wood)
  for i in range(7):
@@ -396,51 +404,56 @@ def build():
   else:
    box(x,-.1,1.05,.05,.05,1.9,wood);gem(x,-.1,2.05,.07,steel);box(x,-.1,1.95,.09,.04,.06,iron)
  place("rack",0,.05,2.6,.6)
- axis(-.25,-HY/2-1.05,0)      # round shield leaning on the wall
+def shield():
+ axis()
  for y,r,c in [(0,.52,iron),(-.04,.46,oak)]:
   for i in range(20):
    a=i*tau/20;b=a+tau/20;p=[(0,.55),(r*cos(a),.55+r*sin(a)),(r*cos(b),.55+r*sin(b))]
    solid(*[[(u,yy+(v-.55)*.28,v) for u,v in p] for yy in [y+.05,y-.03]],c)
  for i in range(6):box(-.38+i*.15,-.12,.55,.02,.02,.8*sqrt(max(0,1-((-.38+i*.15)/.46)**2)),dark)
- gem(0,-.2,.55,.1,steel)
- axis();barrel(-3.75,-HY/2-.7,1.0);bush(-3.95,-HY/2-.25,.2,.6,3)
- axis(1.95,-HY/2-.8,0)        # workbench
+ gem(0,-.2,.55,.1,steel);box(0,.25,.25,.5,.12,.5,wood,0,-.9)
+def workbench():
+ axis()
  box(0,0,.82,1.6,.7,.12,oak);box(0,0,.28,1.5,.6,.08,oak)
  for x,y in [(-.7,-.28),(.7,-.28),(-.7,.28),(.7,.28)]:box(x,y,.41,.12,.12,.82,wood)
  crate(.3,0,.88,.42);box(-.4,-.12,.92,.5,.08,.05,steel);box(-.55,-.12,.92,.2,.1,.06,wood)
- axis();place("bench",1.95,-HY/2-.8,1.7,.8);crate(3.05,-HY/2-1.55,0,.72,0);place("crate",3.05,-HY/2-1.55,.8,.8)
- for x,y in [(HX/2+.55,-1.95),(HX/2+2.05,.6),(3.4,-HY/2-2.5)]:
-  cyl(x,y,.2,.24,.4,pot,12,1.2);cyl(x,y,.41,.3,.06,oak,12);place("pot",x,y,.3)
-  for j in range(4):flowers(x,y,.5+j*.15,.55-j*.1)
- axis(-4.6,-7.3,0)            # training dummy
+ place("bench",0,0,1.7,.8)
+def flower_pot():
+ axis();cyl(0,0,.2,.24,.4,pot,12,1.2);cyl(0,0,.41,.3,.06,oak,12);place("pot",0,0,.3)
+ for j in range(4):flowers(0,0,.5+j*.15,.55-j*.1)
+def training_dummy():
+ axis()
  box(0,0,.06,1.1,.16,.12,wood);box(0,0,.06,.16,1.1,.12,wood)
  cyl(0,0,.7,.08,1.3,wood,8);cyl(0,0,1.45,.3,.95,straw,12,.88);cyl(0,0,2.15,.2,.45,straw,10,.7)
  box(0,0,1.62,1.45,.18,.18,straw)
  for z in [1.15,1.62,1.82]:cyl(0,0,z,.31,.05,'8a6a3c',12)
  for k in [-1,1]:cyl(k*.72,0,1.62,.11,.2,straw,8)
  place("dummy",0,0,.45)
- axis()                       # chopping stumps and axe
- for x,y,h,r in [(1.4,-8.4,.75,.38),(.3,-8.0,.45,.3),(2.4,-9.1,.5,.32),(1.6,-9.5,.35,.3)]:
-  cyl(x,y,h/2,r,h,bark,14,.92);cyl(x,y,h,r*.9,.02,cut,14)
- place("stump",1.4,-8.4,.42)
- axis(1.4,-8.4,0);box(.05,0,.98,.06,.06,.75,oak,0);box(.05,.0,.8,.3,.05,.2,steel)
- # leafy clumps hugging the house corners (decor, no collision)
+def chopping_stumps():
  axis()
- for x,y,w in [(-4.15,-3.35,.7),(HX/2+.3,-3.25,.8),(HX/2+.3,2.95,.6),(-7.6,-2.65,.6),(6.7,3.5,.6),(.6,-3.4,.55),(-9.3,-5.6,.8),(-8.2,-6.1,.6),(3.9,-3.6,.5),(6.9,-2.9,.7)]:bush(x,y,.3,w,5)
- for x,z0,n in [(-4.0,.4,13)]:
-  for j in range(n):flowers(x+.12*sin(j),-HY/2-.25,z0+j*.27,.5)
- axis(HX/2,0,1)
- for x,z0,n in [(2.95,.4,12),(-2.95,.5,10)]:
-  for j in range(n):flowers(x+.12*sin(j*1.4),-.25,z0+j*.27,.5)
-build()
-axis()
+ for x,y,h,r in [(0,0,.75,.38),(-1.1,.4,.45,.3),(1.0,-.7,.5,.32),(.2,-1.1,.35,.3)]:
+  cyl(x,y,h/2,r,h,bark,14,.92);cyl(x,y,h,r*.9,.02,cut,14);place("stump",x,y,r+.02)
+ box(.05,0,.98,.06,.06,.75,oak,0);box(.05,.0,.8,.3,.05,.2,steel)
+def bush_one():axis();bush(0,0,.3,.8,5)
+PARTS={'house':(house,(0,0)),'woodshed':(woodshed,((SX0+SX1)/2,(SY0+SY1)/2)),'awning':(awning,(-7.85,-3.8)),'lean-to':(leanto,((LX0+LX1)/2,(LY0+LY1)/2)),
+ 'crate':(crate_one,(0,0)),'crate-stack':(crate_stack,(0,0)),'barrel':(barrel_one,(0,0)),'sack':(sack_one,(0,0)),'weapon-rack':(weapon_rack,(0,0)),
+ 'shield':(shield,(0,0)),'workbench':(workbench,(0,0)),'flower-pot':(flower_pot,(0,0)),'training-dummy':(training_dummy,(0,0)),
+ 'chopping-stumps':(chopping_stumps,(0,0)),'bush':(bush_one,(0,0))}
+import sys
+PART=sys.argv[1] if len(sys.argv)>1 else 'house'
+assert PART in PARTS,'parts: '+' '.join(PARTS)
+fn,(ox,oy)=PARTS[PART];fn();axis()
+V[:]=[(x-ox,y-oy,z) for x,y,z in V];lamps[:]=[(x-ox,y-oy,z) for x,y,z in lamps]
+for k in ['blocks','floors','doors']:
+ for b in site[k]:b['x']=round(b['x']-ox,5);b['y']=round(b['y']-oy,5)
+OUT='Hero-house' if PART=='house' else 'hero-'+PART
 v=np.array(V,'f');f=np.array(F,'I');c=np.array([list(bytes.fromhex(i))+[255] for i in C],'B')
 v[:,2]*=1.109
 lamps=[(x,y,z*1.109) for x,y,z in lamps]
 print(len(v),len(f))
-site['name']='Hero house (บ้านของเรา)'
+site['name']='Hero house (บ้านของเรา)' if PART=='house' else 'Hero house prop · '+PART
 assert np.linalg.norm(v-[0,0,5],axis=1).max()<16.9, 'Increase AO bake coverage for this asset'
-open('site.json','w').write(json.dumps(site,indent=2))
+open(OUT+'.site.json','w').write(json.dumps(site,indent=2))
 import ctypes as ct,io
 
 
@@ -458,12 +471,12 @@ c[t==3,:3]=np.clip(c[t==3,:3]*(.97+.072*m[t==3,None]),0,255)
 c[:,:3]=np.clip(c[:,:3]*np.where(t==5,1, (.49+.61*ao)*np.choose(t.astype(int),[1,1.085,1.14,1.082,1.32,1,1.19,1]))[:,None],0,255)
 png=open('paint.png','rb').read()
 data=v.tobytes()+c.tobytes()+f.tobytes()+uv.tobytes()
-open('data','wb').write(gzip.compress(data))
-open('meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
+open(OUT+'.data','wb').write(gzip.compress(data))
+open(OUT+'.meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
 v=v[:,[0,2,1]].copy();v[:,2]*=-1
 c=np.round(255*(c/255)**2.2).astype('B')
 d=v.tobytes()+c.tobytes()+f.tobytes()
-g=dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name='Agrenor | Hero House')],meshes=[dict(primitives=[dict(attributes=dict(POSITION=0,COLOR_0=1),indices=2,material=0)])],materials=[dict(doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=1))],buffers=[dict(byteLength=len(d))],bufferViews=[dict(buffer=0,byteOffset=o,byteLength=l) for o,l in [(0,v.nbytes),(v.nbytes,c.nbytes),(16*len(v),f.nbytes)]],accessors=[dict(bufferView=0,componentType=5126,count=len(v),type='VEC3',min=v.min(0).tolist(),max=v.max(0).tolist()),dict(bufferView=1,componentType=5121,count=len(v),type='VEC4',normalized=True),dict(bufferView=2,componentType=5125,count=f.size,type='SCALAR')])
+g=dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name='Agrenor | Hero House' if PART=='house' else 'Agrenor | '+PART)],meshes=[dict(primitives=[dict(attributes=dict(POSITION=0,COLOR_0=1),indices=2,material=0)])],materials=[dict(doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=1))],buffers=[dict(byteLength=len(d))],bufferViews=[dict(buffer=0,byteOffset=o,byteLength=l) for o,l in [(0,v.nbytes),(v.nbytes,c.nbytes),(16*len(v),f.nbytes)]],accessors=[dict(bufferView=0,componentType=5126,count=len(v),type='VEC3',min=v.min(0).tolist(),max=v.max(0).tolist()),dict(bufferView=1,componentType=5121,count=len(v),type='VEC4',normalized=True),dict(bufferView=2,componentType=5125,count=f.size,type='SCALAR')])
 g['bufferViews']+=[dict(buffer=0,byteOffset=len(d),byteLength=uv.nbytes),dict(buffer=0,byteOffset=len(d)+uv.nbytes,byteLength=len(png))]
 g['accessors'].append(dict(bufferView=3,componentType=5126,count=len(v),type='VEC2'))
 g['meshes'][0]['primitives'][0]['attributes']['TEXCOORD_0']=3
@@ -484,4 +497,4 @@ g['materials'][0].update(emissiveTexture=dict(index=1),emissiveFactor=[.78,.74,.
 g['buffers'][0]['byteLength']=len(d)
 g['nodes'][0]['extras']={'agrenor':site}
 j=json.dumps(g).encode();j+=b' '*(-len(j)%4)
-open('Hero-house.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
+open(OUT+'.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
