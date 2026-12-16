@@ -1,0 +1,118 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<!-- Agrenor town generator preview · builds the layout of tools/town/towngen.js from the kit GLBs and renders it
+     with the game's 2:1 map camera, turned to any of four directions (the 3D village map will rotate).
+     Serve a folder with: r.html (this), towngen.js, three/ (three@0.170) and glb/<model>.glb + <model>.site.json.
+     window.shot({yaw, cx, cz, ppu}) → PNG data URL; window.LAYOUT is the generated layout (save it as JSON). -->
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { generate, TOWN, YARDS } from './towngen.js';
+const P = new URLSearchParams(location.search), W = +(P.get('w') || 1536), H = +(P.get('h') || 1024), seed = +(P.get('seed') || 1);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(+(P.get('pr') || 1));
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = +(P.get('exp') || 1.45);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
+
+// ---- models: every kit GLB shares one atlas, so all meshes share the first material
+const names = new Set(['Kit-fountain-a', 'mira-fence', ...TOWN.villager]);
+for (const L of [...TOWN.landmarks, ...TOWN.homes]) L.models.forEach(m => names.add(m));
+for (const k in YARDS) YARDS[k].forEach(([m]) => names.add(m));
+names.add('mira-sign-post'); names.add('mira-garden-bench');
+const loader = new GLTFLoader(), MODELS = {}, info = {}; let MAT = null;
+await Promise.all([...names].map(async n => {
+  const [g, site] = await Promise.all([loader.loadAsync(`glb/${n}.glb`), fetch(`glb/${n}.site.json`).then(r => r.ok ? r.json() : null).catch(() => null)]);
+  MODELS[n] = g.scene;
+}));
+for (const n of [...names].sort()) {   // deterministic material pick
+  const sc = MODELS[n]; sc.traverse(o => { if (o.isMesh) { if (!MAT) MAT = o.material; o.material = MAT; o.castShadow = true; o.receiveShadow = true } });
+  const b = new THREE.Box3().setFromObject(sc); info[n] = { min: [b.min.x, b.min.z], max: [b.max.x, b.max.z], hgt: b.max.y };
+}
+await Promise.all([...names].map(async n => {
+  const site = await fetch(`glb/${n}.site.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
+  if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
+}));
+const L = generate(seed, info, { half: +(P.get('half') || 64) }); window.LAYOUT = L;
+const HALF = L.half + 16;
+
+// ---- ground: painted grass, roads, plaza and footpaths on one flat texture (works from any camera angle)
+const N = 4096, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+const px = v => (v + HALF) / (2 * HALF) * N, PM = N / (2 * HALF);
+let rs = seed * 7 + 3; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+g.fillStyle = '#6f8e3f'; g.fillRect(0, 0, N, N);
+for (let i = 0; i < 2600; i++) { g.fillStyle = ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'][i % 5]; g.globalAlpha = 0.18; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 20 + rnd() * 120, 14 + rnd() * 70, rnd() * 3, 0, 7); g.fill() }
+g.globalAlpha = 0.5; for (let i = 0; i < 60000; i++) { g.fillStyle = rnd() < 0.5 ? '#5a7832' : '#97b35e'; g.fillRect(rnd() * N, rnd() * N, 2, 3 + rnd() * 3) }
+g.globalAlpha = 1;
+const stroke = (pts, w, col, a = 1, blur = 0) => { g.save(); g.globalAlpha = a; g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * PM; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); g.restore() };
+const stones = (pts, w, cols, size, dens) => {
+  for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue; const n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+    for (let k = 0; k < L * dens * w; k++) { const t = rnd(), u = (rnd() - 0.5) * w * 0.92, x = a[0] + (b[0] - a[0]) * t + n[0] * u, z = a[1] + (b[1] - a[1]) * t + n[1] * u;
+      g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.beginPath(); g.ellipse(px(x), px(z), size * PM * (0.7 + rnd() * 0.5), size * PM * (0.55 + rnd() * 0.4), rnd() * 3, 0, 7); g.fill() } }
+};
+for (const r of L.roads) stroke(r.pts, r.w + 1.8, '#5d6b33', 0.45, 10);   // trodden grass edge
+for (const r of L.roads) stroke(r.pts, r.w + 0.6, r.type === 'cobble' ? '#9c8a6a' : '#9a7e55', 0.9, 6);
+for (const r of L.roads) {
+  if (r.type === 'cobble') { stroke(r.pts, r.w, '#a8977a'); stones(r.pts, r.w, ['#b9a888', '#a08d6e', '#c4b496', '#8f7d61', '#b0a084'], 0.17, 9) }
+  else { stroke(r.pts, r.w, '#ad9067'); stones(r.pts, r.w, ['#9b7f57', '#bca27a', '#8d7350'], 0.09, 5);
+    for (const s of [-1, 1]) stroke(r.pts.map((p, i, a) => { const q = a[Math.min(i + 1, a.length - 1)], o = a[Math.max(i - 1, 0)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [p[0] - (q[1] - o[1]) / l * s * r.w * 0.24, p[1] + (q[0] - o[0]) / l * s * r.w * 0.24] }), 0.35, '#8a6f4a', 0.55, 2) }
+}
+for (const p of L.paths) { stroke(p.pts, p.w + 0.7, '#6d7a3c', 0.5, 5); stroke(p.pts, p.w, '#b39a70', 0.95, 2); stones(p.pts, p.w * 0.8, ['#c2ab84', '#a18660'], 0.14, 3) }
+{ const c = px(0), r = L.plaza.r * PM; g.save(); g.filter = 'blur(8px)'; g.fillStyle = '#8d7c5f'; g.beginPath(); g.arc(c, c, r + 0.9 * PM, 0, 7); g.fill(); g.restore();
+  g.fillStyle = '#a8977a'; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
+  for (let rr = 4; rr < L.plaza.r; rr += 0.42) { const n = Math.floor(2 * Math.PI * rr / 0.42); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rr; g.fillStyle = ['#bba98a', '#a2906f', '#c6b697', '#958264'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(c + Math.cos(a) * rr * PM, c + Math.sin(a) * rr * PM, 0.18 * PM, 0.15 * PM, a, 0, 7); g.fill() } }
+}
+{ const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); gr.addColorStop(0, 'rgba(95,125,54,0)'); gr.addColorStop(1, 'rgba(95,125,54,1)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); g.fillStyle = '#5f7d36'; g.globalCompositeOperation = 'destination-over' ; g.globalCompositeOperation = 'source-over' }
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+{ const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
+
+// ---- buildings and props
+const put = (m, x, z, a) => { const o = MODELS[m].clone(); o.position.set(x, 0, z); o.rotation.y = a; S.add(o) };
+for (const b of L.buildings) put(b.model, b.x, b.z, b.rot);
+for (const p of L.props) if (MODELS[p.model]) put(p.model, p.x, p.z, p.rot);
+
+// ---- placeholder trees and lamp posts (no 3D tree / lamp assets yet): instanced, simple shapes
+const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), COL = new THREE.Color();
+const inst = (geo, mat, list) => { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([p, s, c, r], i) => { Q.setFromEuler(new THREE.Euler(0, r || 0, 0)); m.setMatrixAt(i, M4.compose(V.set(...p), Q, SC.set(...s))); if (c) m.setColorAt(i, COL.set(c)) }); m.castShadow = m.receiveShadow = true; S.add(m) };
+const trunks = [], crowns = [], cones = [];
+for (const t of L.trees) {
+  trunks.push([[t.x, 1.1 * t.s, t.z], [0.28 * t.s, 2.2 * t.s, 0.28 * t.s]]);
+  if (t.k === 2) { cones.push([[t.x, 3.6 * t.s, t.z], [1.7 * t.s, 4.2 * t.s, 1.7 * t.s], ['#2f5a2c', '#36652f', '#2a5028'][Math.floor(t.a) % 3], t.a]) }
+  else for (let k = 0; k < 3; k++) { const a = t.a + k * 2.1, r = 0.7 * t.s; crowns.push([[t.x + Math.cos(a) * r, (2.9 + k * 0.45) * t.s, t.z + Math.sin(a) * r], [1.35 * t.s, 1.15 * t.s, 1.35 * t.s], ['#4f7a2e', '#5d8a34', '#46702a', '#6a9438'][(k + t.k + Math.floor(t.a)) % 4], a]) }
+}
+inst(new THREE.CylinderGeometry(0.5, 0.7, 1, 7), new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 1 }), trunks);
+inst(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), crowns);
+inst(new THREE.ConeGeometry(1, 1, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), cones);
+inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.9 }), L.lamps.map(l => [[l.x, 1.6, l.z], [0.16, 3.2, 0.16]]));
+inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb84a, emissiveIntensity: 0.8 }), L.lamps.map(l => [[l.x, 3.35, l.z], [0.42, 0.5, 0.42]]));
+inst(new THREE.ConeGeometry(0.75, 0.4, 4), new THREE.MeshStandardMaterial({ color: 0x2b2520 }), L.lamps.map(l => [[l.x, 3.8, l.z], [1, 1, 1], null, Math.PI / 4]));
+
+// ---- light: one sun for the whole town, high so no side of a building goes black when the camera turns
+S.add(new THREE.HemisphereLight(0xffeccc, 0x4a3a24, +(P.get('hemi') || 1.6)));
+const sun = new THREE.DirectionalLight(0xffdcae, +(P.get('sun') || 2.8)); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+S.add(sun, sun.target);
+const sunDir = new THREE.Vector3(...(P.get('sundir') || '-0.45,1,0.55').split(',').map(Number)).normalize();
+
+// ---- camera: the game's 2:1 map view (30° down), yaw turns it around the town in 90° steps
+const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+window.shot = ({ yaw = 0, cx = 0, cz = 0, ppu = 0 } = {}) => {
+  const a = Math.PI / 4 + yaw * Math.PI / 180, k = Math.tan(Math.PI / 6) * Math.SQRT2;
+  const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
+  C.position.set(cx, 0, cz).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(cx, 0, cz); C.updateMatrixWorld();
+  let s = ppu;
+  if (!s) {   // fit the whole map
+    const inv = C.matrixWorldInverse, xs = [], ys = [];
+    for (const x of [-L.half, L.half]) for (const z of [-L.half, L.half]) for (const y of [0, 6]) { const p = new THREE.Vector3(x, y, z).applyMatrix4(inv); xs.push(p.x); ys.push(p.y) }
+    s = Math.min(W / (Math.max(...xs) - Math.min(...xs)), H / (Math.max(...ys) - Math.min(...ys))) * 1.02;
+  }
+  C.left = -W / 2 / s; C.right = W / 2 / s; C.top = H / 2 / s; C.bottom = -H / 2 / s; C.updateProjectionMatrix();
+  const span = Math.max(W, H) / s * 0.75 + 10;
+  sun.target.position.set(cx, 0, cz); sun.position.set(cx, 0, cz).addScaledVector(sunDir, 150);
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.map?.dispose(); sun.shadow.map = null;
+  R.render(S, C);
+  return R.domElement.toDataURL('image/png');
+};
+window.DONE = true;
+</script></body></html>
