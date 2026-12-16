@@ -195,14 +195,14 @@ def dome(x,y,z,r,c,ribs=8,n=7):
   cyl(x,y,z+r*(sin(a0)+sin(a1))/2*.95,r*cos(a0),r*(sin(a1)-sin(a0))*.95+.02,c if i%2 else pick(red),20,cos(a1)/max(cos(a0),.01))
  for k in range(ribs):
   t=k*tau/ribs
-  for i in range(n):
-   a=(i+.5)*pi/2/n;gem(x+r*1.01*cos(a)*cos(t),y+r*1.01*cos(a)*sin(t),z+r*sin(a)*.95,.07,gold)
+  for i in range(3*n):
+   a=(i+.5)*pi/2/(3*n);gem(x+r*1.01*cos(a)*cos(t),y+r*1.01*cos(a)*sin(t),z+r*sin(a)*.95,.045+.02*(1-i/(3*n)),gold)
 def temple(r):
- R.seed(r.get('seed',1));style(r.get('style','fernvale'))
+ R.seed(r.get('seed',1));style(r.get('style','fernvale'));marble='f6eee0'
  MX,MY,H=r.get('w',8.0),r.get('d',10.0),r.get('h',5.2);P=.8
  axis();box(0,0,P/2,MX+1.6,MY+1.6,P,rock[2]);place("wall",0,0,MX+.3,MY+.3)
  for i in range(int((MX+1.6)/.8)):box(-(MX+1.6)/2+.4+i*.8,-(MY+1.6)/2+.02,P-.06,.76,.1,.1,rock[4])
- box(0,0,P+H/2,MX,MY,H,wall)
+ box(0,0,P+H/2,MX,MY,H,marble)
  for fr,L in [((0,-MY/2,0),MX),((MX/2,0,1),MY),((-MX/2,0,3),MY),((0,MY/2,2),MX)]:
   axis(*fr);n=round(L/1.7)
   for i in range(n+1):
@@ -212,6 +212,11 @@ def temple(r):
    if fr[2]==0 and abs(x)<1.4:continue
    win(x,0,P+2.6,.7,False,'lead');win(x,0,P+H-.95,.42,False,'roof')
   box(0,-.14,P+H-.05,L+.4,.3,.25,gold);box(0,-.12,P+H+.18,L+.6,.36,.22,rock[3])
+  if fr[2] in (0,1):                                  # balustrade with urns along the visible roof edges
+   box(0,-.05,P+H+.85,L,.24,.1,rock[3])
+   for q in range(int(L/.3)):cyl(-L/2+.15+q*.3,-.05,P+H+.57,.07,.46,rock[2],6,.7)
+   for i in range(n+1):
+    x=-L/2+i*L/n;box(x,-.05,P+H+.6,.34,.34,.6,rock[3]);cyl(x,-.05,P+H+1.08,.16,.36,rock[2],10,1.5);gem(x,-.05,P+H+1.35,.1,gold)
  axis();roof(MX+.4,MY+.4,P+H+.25,.45,.36)
  # portico: columns, pediment with a gold sun, great door, wide steps
  axis(0,-MY/2,0)
@@ -232,25 +237,33 @@ def temple(r):
   box(0,yy-.6,hh/2,6.4-i*.0,.42+(1.2 if i==0 else 0),hh,pick(rock[1:]))
   place("step",0,yy,6.4,.42,hh)
  place("step",0,-.92,6.4,1.7,P)
- for k in [-1,1]:box(k*3.4,-2.8,P/2+.2,.6,2.0,P+.4,rock[3]);gem(k*3.4,-3.6,P+.55,.2,gold)
+ for k in [-1,1]:
+  box(k*3.4,-2.8,P/2+.2,.6,2.0,P+.4,rock[3]);gem(k*3.4,-3.6,P+.55,.2,gold)
+  box(k*3.4,-2.5,P+.75,.22,1.8,.12,rock[2],0,.25)
+  for q in range(5):cyl(k*3.4,-1.8-q*.35,P+.55-.09*q,.07,.4,rock[2],6,.7)
+  box(k*3.4,-3.7,P+.3,.5,.5,1.0,rock[3]);cyl(k*3.4,-3.7,P+.95,.2,.4,rock[2],10,1.5);gem(k*3.4,-3.7,P+1.25,.12,gold)
  # bell towers at the front corners, drum and dome in the middle
  for k in [-1,1]:
   axis();tx,ty=k*(MX/2-.2),-MY/2+.2;th=P+H+2.6
-  box(tx,ty,th/2,2.0,2.0,th,wall)
+  box(tx,ty,th/2,2.0,2.0,th,marble)
   for i,j in [(0,-1),(1,0),(0,1),(-1,0)]:
-   box(tx+i*1.02,ty+j*1.02,th-1.2,.9 if j else .1,.1 if j else .9,1.2,dark);arch(tx+i*1.0,ty+j*1.0,th-.6,.45,.12,dark) if False else None
+   sx,sy,sa=ap.X,ap.Y,0;axis(tx+i*1.0,ty+j*1.0,{(0,-1):0,(1,0):1,(0,1):2,(-1,0):3}[(i,j)])
+   arch(0,-.02,th-1.55,.42,.08,dark);gem(0,.3,th-1.45,.22,gold)
+   for q in range(7):a=q*pi/6;box(.55*cos(a),-.07,th-1.55+.55*sin(a),.14,.1,.14,rock[3])
+   win(0,0,th-4.2,.5,False,'lead');box(0,-.08,th-2.35,1.4,.12,.14,gold)
+   axis()
    box(tx+i*1.04,ty+j*1.04,th-.1,2.1 if j else .12,.12 if j else 2.1,.2,gold)
   for i in [-1,1]:
    for j in [-1,1]:box(tx+i*1.0,ty+j*1.0,th/2,.3,.3,th,rock[3])
   gem(tx,ty,th-1.1,.22,gold)
   dome(tx,ty,th,1.05,'c35438',6,5);cyl(tx,ty,th+1.2,.12,.5,gold,8);gem(tx,ty,th+1.6,.2,gold)
  axis();dz=P+H+.6
- cyl(0,1.0,dz+.8,2.5,1.6,wall,24)
+ cyl(0,1.0,dz+.8,2.5,1.6,marble,24)
  for i in range(12):
   t=i*tau/12;box(2.52*cos(t),1.0+2.52*sin(t),dz+.8,.22,.22,1.6,rock[3])
  cyl(0,1.0,dz+1.65,2.65,.14,gold,24)
  dome(0,1.0,dz+1.7,2.6,'c35438',12,8)
- cyl(0,1.0,dz+4.3,.5,.9,wall,12);cyl(0,1.0,dz+4.8,.62,.1,gold,12);gem(0,1.0,dz+5.2,.42,gold);cyl(0,1.0,dz+5.9,.07,1.0,gold,6);gem(0,1.0,dz+6.45,.22,gold)
+ cyl(0,1.0,dz+4.3,.5,.9,marble,12);cyl(0,1.0,dz+4.8,.62,.1,gold,12);gem(0,1.0,dz+5.2,.42,gold);cyl(0,1.0,dz+5.9,.07,1.0,gold,6);gem(0,1.0,dz+6.45,.22,gold)
  for k in [-1,1]:
   axis(k*(MX/2+.5),-MY/2-1.0,0);cyl(0,0,P+.3,.45,.6,rock[3],10);flowers(0,.1,P+.75,.7)
 def fountain(r):
@@ -266,8 +279,14 @@ def fountain(r):
  cyl(0,0,.55,RO-.2,.1,water,40)
  cyl(0,0,.9,.6,1.8,rock[3],14);cyl(0,0,1.85,1.3,.32,rock[2],18,1.35);cyl(0,0,2.0,1.15,.06,water,18)
  cyl(0,0,2.45,.32,.9,rock[3],12);cyl(0,0,2.95,.7,.18,rock[2],14,1.3);cyl(0,0,3.05,.6,.05,water,14)
- cyl(0,0,3.3,.22,.4,rock[3],12,1.6);cyl(0,0,3.62,.36,.24,rock[2],12,.7);cyl(0,0,3.76,.38,.05,gold,12)
- gem(0,0,3.95,.22,gold);cyl(0,0,4.3,.04,.4,gold,6);gem(0,0,4.55,.1,gold)
+ st='eee0c8'                                           # statue: robed woman pouring from an urn on her shoulder
+ cyl(0,0,3.2,.36,.22,rock[3],12);cyl(0,0,3.31,.42,.06,gold,12)
+ cyl(0,0,3.82,.3,1.0,st,14,.62);cyl(0,0,4.5,.19,.4,st,12,.85);cyl(0,0,4.78,.22,.16,st,12,.7)
+ gem(0,0,4.98,.17,st);gem(-.04,.1,5.1,.1,st);cyl(0,0,4.6,.25,.08,gold,12)
+ for q in range(5):box(-.24+q*.12,-.0,3.62,.05,.5,.9,st,0,0) if False else None
+ box(-.24,-.05,4.45,.1,.12,.55,st,0,.3);box(.24,-.12,4.55,.1,.12,.5,st,0,-.6)
+ cyl(.28,-.3,4.85,.16,.3,st,10,.6);cyl(.28,-.3,5.02,.09,.08,gold,8);cyl(.28,-.3,4.68,.12,.06,gold,8,1.3)
+ for q in range(9):gem(.32+.05*q,-.42-.13*q,4.72-q*q*.03,.06,'f4fcff')
  for i in range(8):
   t=i*tau/8;cyl(1.36*cos(t),1.36*sin(t),1.25,.045,1.25,'f4fcff',6);gem(1.36*cos(t),1.36*sin(t),.62,.09,'e8f8fb')
  for i in range(6):
