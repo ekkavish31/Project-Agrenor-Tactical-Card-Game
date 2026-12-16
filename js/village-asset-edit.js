@@ -254,7 +254,8 @@
  const frOwn = ov => !!ov.fo || FR_FIELDS.some(k => ov[k] != null && ov[k] !== false && !(Array.isArray(ov[k]) && !ov[k].length));
  /* v98.832 · the review ticks (ฟ้า · แดง · สัดส่วน) follow the picture's saved template when the piece has none of its own and follows the template's frame */
  const chkEff = (art, ov) => window.ArtFrames?.chkOf ? window.ArtFrames.chkOf({ ...ov, art }, frOwn(ov)) : (ov.chk || {});
- const geoOv = (ov, art) => { const AF = window.ArtFrames; if (!AF || !art || !AF.has(art) || frOwn(ov)) return ov; return AF.effective({ ...ov, art, width: 100 }) };
+ /* v98.1492 · a 3D prop (js/prop-3d.js) takes its red / blue frames from its model unless the piece has its own */
+ const geoOv = (ov, art) => { const P3 = window.Prop3D, k3 = String(art || '').slice(2); if (P3 && P3.isKind(k3) && !frOwn(ov)) return P3.geo(k3, ov) || ov; const AF = window.ArtFrames; if (!AF || !art || !AF.has(art) || frOwn(ov)) return ov; return AF.effective({ ...ov, art, width: 100 }) };
  const artOfSrc = (src, ov, label, key) => 'v:' + (ov.kind || src?.name || label || key);
  /* v98.692 · sway physics: one damped spring per plant (angle a, velocity v) driven by how close the hero's feet are; the target leans AWAY from the hero (up to ~13°) and the spring overshoots a little when the hero has passed */
  const SWAY_RE = /bush|shrub|grass|weed|fern|flower|hedge|reed|clover|herb|พุ่ม|หญ้า|ดอก|แปลง|เฟิร์น|วัชพืช|ต้นกล้า/i, swayState = new Map();
@@ -1149,9 +1150,36 @@
  let blockList = [];
  function rebuildBlocks() { blockList = frame.filter(e => (e.geo || e.ov)?.block && !e.hidden).map(e => { const c = inv(e.x, e.y); return window.PieceGeometry.footprint(e.geo || e.ov, c.u, c.v, true) });
   /* v98.835 · a PLACE with a red frame (data.buildings[id].block) is walled by that frame — nothing else: the old plot footprint wall + yellow entrance cells + green cells no longer apply to it (village-town.html skips it via hasRed) */
-  for (const o of locations) { const t = data.buildings[o.id]; if (!t || !t.block) continue; try { const c = center(o); blockList.push(window.PieceGeometry.footprint({ zb: t.zb, blockU: t.blockU, blockV: t.blockV, fw: t.fw, fh: t.fh }, c.u, c.v, true)) } catch (e) { } } try { window.resetWalkMemo?.() } catch (e) { } }
+  for (const o of locations) { const t = data.buildings[o.id]; if (!t || !t.block) continue; try { const c = center(o), fp = window.PieceGeometry.footprint({ zb: t.zb, blockU: t.blockU, blockV: t.blockV, fw: t.fw, fh: t.fh }, c.u, c.v, true); fp.own = o.id; blockList.push(fp) } catch (e) { } } try { window.resetWalkMemo?.() } catch (e) { } exactSoon() }
  const blockBoxes = () => blockList.flatMap(r => r.parts || [r]);   /* v98.499 · free-form red zones are lists of boxes */
- const blockedAt = (u, v) => { if(fenceCache?.blocked(u,v))return true; for (const r of blockBoxes()) if (u > r.u0 && u < r.u1 && v > r.v0 && v < r.v1) return true; return false };
+ /* v98.1492 · EXACT COLLISION of 3D buildings (README of hotel-v5 step 4 · Building3D.blocker = the skill's collision.js rule): a building whose picture
+    was rendered from a model walls the walkers by the model's own boxes (walls, posts, rails, barrels — the stairs and porch floors stay walkable)
+    instead of its half-cell red frame, when data.buildings[id].c3d = true (🧊 section checkbox). The red frame stays for the editor (snapping, drawing).
+    OFF by default: on 16 Dec the inn's picture, its saved red frame and the model mapping did not agree (~2 cells) — re-make the red frame from the model (🟥) first, then turn it on. */
+ const exact = new Map();   /* place id → { sig, b: Building3D.blocker } */
+ let exactT = 0, exactTries = 0;
+ function exactSoon() { if (!window.Building3D || exactT) return; exactT = setTimeout(() => { exactT = 0; refreshExact().catch(() => { }) }, 250) }
+ async function refreshExact() {
+  let changed = false, waiting = false;
+  for (const o of locations) {
+   const t = data.buildings[o.id], m = t && t.block && t.c3d === true ? modelOf(o) : null;
+   if (!m) { if (exact.delete(o.id)) changed = true; continue }
+   const site = await siteOf(m), A = site?.blocks?.length ? modelMatrix(o, m) : null;
+   if (!A) { waiting = waiting || !!site?.blocks?.length; continue }
+   const sig = sigOf(A) + '|' + (m.site || '');
+   if (exact.get(o.id)?.sig === sig) continue;
+   const b = B3().blocker(site, A, center(o), EXACT_R);
+   if (b) { exact.set(o.id, { sig, b }); changed = true }
+  }
+  if (changed) try { window.resetWalkMemo?.() } catch (e) { }
+  if (waiting && exactTries++ < 40) setTimeout(exactSoon, 500);   /* the building picture is still loading */
+ }
+ const EXACT_R = .25;   /* walker radius in cells (the red frame grew every box by 0.15 cell + the half-cell rounding) */
+ const blockedAt = (u, v) => { if(fenceCache?.blocked(u,v))return true;
+  for (const [, x] of exact) if (x.b.blocked(u, v)) return true;
+  for (const r of blockList) { if (r.own && exact.has(r.own)) continue; for (const q of r.parts || [r]) if (u > q.u0 && u < q.u1 && v > q.v0 && v < q.v1) return true }
+  return false };
+ const floorAt = (u, v) => { for (const [, x] of exact) { const z = x.b.floor(u, v); if (z) return z } return 0 };   /* walkable floor height (m) of a 3D building's stairs / porch — for later (the hero is not lifted yet) */
  function itemRectAt(k, c) {
   const z = itemSize(k);
   const ov = data.edit[k] || {};
@@ -1276,6 +1304,22 @@
   return moved
  }
 
+ /* v98.1492 · turn the selected 3D props to their next rendered direction (another picture of the same model · frames follow the model) */
+ function turn3D(step) {
+  const P3 = window.Prop3D; if (!P3 || !place?.keys.length) return false;
+  let n = 0;
+  for (const k of place.keys) {
+   const a = data.added.find(x => x.id === k), ov = data.edit[k] || {}, cur = ov.kind || a?.kind;
+   if (!P3.isKind(cur)) continue;
+   const nx = P3.next(cur, step); if (nx === cur) continue;
+   if (!n) UX.checkpoint();
+   const o2 = ovOf(k); if (a && nx === a.kind) delete o2.kind; else o2.kind = nx; n++;
+  }
+  if (!n) return false;
+  UX.persist(); render(); rebuildBlocks();
+  flashStatus('↻ หมุนของ 3D ' + n + ' ชิ้น' + (n === 1 ? ' → ' + (P3.parse(ovOf(place.keys[0]).kind || data.added.find(x => x.id === place.keys[0])?.kind)?.deg ?? 0) + '°' : ''));
+  return true;
+ }
  function removeSelected() {
   if (!place?.keys.length) return;
   UX.checkpoint();
@@ -1758,6 +1802,7 @@
    return
   }
   if (place.keys.length && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); groupStep('layer', e.key === 'PageUp' ? 1 : -1); return }
+  if (place.keys.length && (e.key === 'r' || e.key === 'R') && !e.altKey) { if (turn3D(e.shiftKey ? -90 : 90)) { e.preventDefault(); return } }   /* v98.1492 · R = turn a 3D prop (Shift+R the other way) */
   if (place.keys.length && (e.key === '+' || e.key === '=' || e.key === '-')) { e.preventDefault(); groupStep('size', e.key === '-' ? -1 : 1); return }
   const k = {
    ArrowLeft: [-1, 0],
@@ -1778,6 +1823,7 @@
  /* ---------- thumbnails (rendered from the real draw code) ---------- */
  const thumbCache = new Map();
  window.VillageRepoAssets.init({ KINDS, kind, getG: () => g, thumbCache, decorW: DECOR_W, render: () => { if (typeof render === 'function') render() } });
+ try { window.Prop3D?.init({ KINDS, kind, getG: () => g, thumbCache }) } catch (e) { console.warn('Prop3D', e) }   /* v98.1492 · 3D decoration props */
  /* v98.434 · a catalogue picture finished loading → refresh its tile if the picker is open */
  document.addEventListener('village-kind-ready', ev => { const b = picker?.open && [...picker.querySelectorAll('[data-id]')].find(x => x.dataset.id === ev.detail); if (b) putThumb(b.querySelector('.th'), kindThumb(ev.detail)) });   /* v98.293 · js/village-repo-assets.js */
  let thumbBox = null;
@@ -2549,6 +2595,7 @@
     through the picture's real transform in this editor (size · flip · facing · art offsets), and the model can be rendered again
     in another direction, or a new .glb imported, right here (WebGL). */
  const B3 = () => window.Building3D;
+ const ATLAS_HOME = 'assets/village-town/3d/';   /* v98.1492 · where kit / prop models and their shared atlas folder agrenor-atlas-v1/ live (decided with the kit thread, 16 Dec) */
  const artIdOf = o => data.buildings[o.id]?.art || o.id;
  const siteMem = new Map();   /* site.json of a model rendered in this session, before its push reaches the web copy */
  function modelOf(o) {
@@ -2614,6 +2661,7 @@
   sec.innerHTML = `<b class="sec">🧊 อาคาร 3D</b>` + (m ? `<p class="sub">ภาพนี้เรนเดอร์จากโมเดล <b>${m.name || m.id}</b> · หมุน ${deg}° · กรอบแดง/ฟ้าสร้างจากกล่องของโมเดล ตามขนาด การพลิก และทิศที่ตั้งไว้ที่นี่</p>
    <div class="row"><button id="m3dRed">🟥 กรอบแดงตามโมเดล</button><button id="m3dBlue">🟦 + กรอบฟ้าตามผนัง</button></div>
    <label class="chk"><input type="checkbox" id="m3dFollow" ${t.z3d ? 'checked' : ''}> ให้กรอบตามโมเดลเองเมื่อปรับขนาด / พลิก / หันหน้า</label>
+   <label class="chk" title="ตัวละครเดินชนผนัง เสา ราว ถัง ตามกล่องของโมเดลจริง (บันได/ระเบียงเดินได้) · ปิด = ใช้ช่องกรอบแดงแบบเดิม · ก่อนเปิดให้กด 🟥 กรอบแดงตามโมเดล ให้ภาพกับโมเดลตรงกันก่อน"><input type="checkbox" id="m3dExact" ${t.c3d === true ? 'checked' : ''}> 🚶 เดินชนตามผนังจริงของโมเดล${t.block ? '' : ' (ต้องมีกรอบแดงก่อน)'}</label>
    ${warped(t) ? `<p class="sub" style="color:#ffb37a">⚠ ภาพถูกยืดหรือเอียงไม่เท่ากัน ภาพ 3D จะเพี้ยนจากมุมกล้องเกม <button id="m3dTrue">คืนสัดส่วนโมเดล</button></p>` : ''}
    <div class="row"><button id="m3dTurn">↻ หมุน/เรนเดอร์ใหม่…</button><button id="m3dNew">นำเข้าโมเดลอื่น…</button></div>`
    : `<p class="sub">นำเข้าไฟล์ .glb (หรือ .glb.gz) แล้วเรนเดอร์เป็นภาพอาคารด้วยมุมกล้องเกม · กรอบแดงสร้างจากโมเดลให้เลย</p><div class="row"><button id="m3dNew">🧊 นำเข้าโมเดล 3D…</button></div>`);
@@ -2622,6 +2670,7 @@
   act('#m3dRed', () => run({}));
   act('#m3dBlue', () => run({ blue: true }));
   { const c = sec.querySelector('#m3dFollow'); if (c) c.onchange = () => { UX.checkpoint(); const b = data.buildings[o.id] || (data.buildings[o.id] = {}); if (c.checked) { b.z3d = 1; delete b.m3dSig } else delete b.z3d; UX.persist(); render() } }
+  { const c = sec.querySelector('#m3dExact'); if (c) c.onchange = () => { UX.checkpoint(); const b = data.buildings[o.id] || (data.buildings[o.id] = {}); if (c.checked) b.c3d = true; else delete b.c3d; UX.persist(); rebuildBlocks(); flashStatus(c.checked ? '🚶 ชนตามโมเดลจริง' : '🚶 ชนตามกรอบแดง') } }
   act('#m3dTrue', once(() => { const b = data.buildings[o.id]; if (!b) return; const k = Math.sqrt((b.sx ?? 1) * (b.sy ?? 1)); for (const f of ['kx', 'lx', 'skx', 'sky', 'pm']) delete b[f]; if (k !== 1) { b.sx = +k.toFixed(3); b.sy = b.sx } else { delete b.sx; delete b.sy } }));
   act('#m3dTurn', () => modelDialog(o, m));
   act('#m3dNew', () => modelDialog(o, null));
@@ -2672,7 +2721,7 @@
     if (sf) { site = JSON.parse(await sf.text()); if (!Array.isArray(site.blocks)) throw new Error('site.json ไม่มี blocks') }
     else if (!f && cur) site = await siteOf(cur);
     msg('กำลังเรนเดอร์ (WebGL)…');
-    const r = await B3().render(srcBuf.slice(0), { yaw: yaw * Math.PI / 180, site });
+    const r = await B3().render(srcBuf.slice(0), { yaw: yaw * Math.PI / 180, site, base: f ? ATLAS_HOME : B3().folderOf(cur.glb) });   /* v98.1492 · shared atlas: images 'agrenor-atlas-v1/…' resolve from the model's folder (a dropped file: the 3D folder) */
     out = { ...r, file: f, siteFile: !!sf };
     q('#m3dPrev').src = r.canvas.toDataURL('image/png'); q('#m3dPrev').style.display = '';
     msg('ภาพ ' + r.canvas.width + '×' + r.canvas.height + ' px · กล่องชน ' + r.site.blocks.length + (r.site.auto ? ' (วัดจากโมเดล)' : '') + '\nกด "ใช้กับอาคารนี้" เพื่อส่งภาพขึ้น repo ภาพ และตั้งเป็นภาพของ ' + ownerName(o.id));
@@ -3465,7 +3514,7 @@
    return r;
   },
   hasRed: id => !!data.buildings[id]?.block,   /* v98.835 · this place is walled by its red frame (village-town.html skips the old footprint wall for it) */
-  blockedAt, blocks: () => blockBoxes().map(r => ({ u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1 })),
+  blockedAt, floorAt, exactOf: id => exact.get(id)?.b || null, refreshExact, model3d: id => { const o = locations.find(x => x.id === id), m = o && modelOf(o); return m ? { A: modelMatrix(o, m), centre: center(o), site: m.site } : null },   /* v98.1492 · for tests */ blocks: () => blockBoxes().map(r => ({ u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1 })),
   refreshPanel: () => { try { render() } catch (_) {} },
   charScale,
   drawChar,

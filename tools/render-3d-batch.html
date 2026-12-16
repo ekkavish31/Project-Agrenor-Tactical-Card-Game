@@ -1,0 +1,23 @@
+<!doctype html><html><meta charset="utf-8"><title>render-3d-batch</title>
+<!-- v98.1492 · page driven by tools/render-3d-batch.cjs: renders models with the village camera (js/building-3d.js) in several directions -->
+<body style="margin:0;background:#222">
+<script src="/repo/js/vendor/three-glb.js"></script>
+<script src="/repo/js/building-3d.js"></script>
+<script>
+/* job = { url, base, site, dirs: [deg…], mode: 'prop' | 'building', ppu, pr, exp, hemi, sun, q } → { foot, site, out: [{ deg, cam, webp (data URL), w, h }] } */
+window.renderJob = async job => {
+ const B3 = window.Building3D, T3 = await B3.three(), THREE = T3.THREE;
+ const buf = await B3.bytes(job.url), gltf = await B3.parse(buf, job.base || '');
+ gltf.scene.rotation.y = 0; gltf.scene.updateMatrixWorld(true);
+ const foot = B3.footOf(gltf.scene, THREE, 0);
+ const site = job.site || gltf.parser?.json?.nodes?.[0]?.extras?.agrenor || B3.measureSite(gltf.scene, THREE);
+ const anchor = job.mode === 'building' ? null : [foot.x, foot.y], out = [];
+ for (const deg of job.dirs) {
+  const r = await B3.render(null, { gltf, site, anchor, yaw: deg * Math.PI / 180, ppu: job.ppu, pr: job.pr, exp: job.exp, hemi: job.hemi, sun: job.sun });
+  out.push({ deg, cam: r.cam, w: r.canvas.width, h: r.canvas.height, webp: r.canvas.toDataURL('image/webp', job.q ?? .9) });
+ }
+ return { foot, site, out };
+};
+window.READY = true;
+</script>
+</body></html>
