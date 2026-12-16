@@ -237,9 +237,10 @@ def scene():
  axis()
 PARTS={'house':(market,(0,0)),'shop-awning':(shop_awning,(0,0)),'scene':(scene,(0,0)),'stall-produce':(stall_produce,(0,0)),'stall-goods':(stall_goods,(0,0)),'stall-cloth':(stall_cloth,(0,0)),
  'fruit-crate':(fruit_crate,(0,0)),'orange-crate':(orange_crate,(0,0)),'chalkboard':(chalkboard,(0,0)),'grain-sacks':(grain_sack,(.2,.1)),'barrel':(market_barrel,(0,0))}
-PART=sys.argv[1] if len(sys.argv)>1 else 'house'
-assert PART in PARTS,'parts: '+' '.join(PARTS)
-fn,(ox,oy)=PARTS[PART];fn()
-if PART=='scene':
- for k in ['blocks','floors','doors']:site[k].clear()
-emit('Market' if PART=='house' else 'market-'+PART,'Market (ตลาด)' if PART=='house' else 'Market prop · '+PART,ox,oy)
+if __name__=='__main__':
+ PART=sys.argv[1] if len(sys.argv)>1 else 'house'
+ assert PART in PARTS,'parts: '+' '.join(PARTS)
+ fn,(ox,oy)=PARTS[PART];fn()
+ if PART=='scene':
+  for k in ['blocks','floors','doors']:site[k].clear()
+ emit('Market' if PART=='house' else 'market-'+PART,'Market (ตลาด)' if PART=='house' else 'Market prop · '+PART,ox,oy)

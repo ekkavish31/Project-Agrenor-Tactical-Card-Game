@@ -144,7 +144,8 @@ PARTS={'house':(house,(0,0)),'woodshed':(woodshed,((SX0+SX1)/2,(SY0+SY1)/2)),'aw
  'crate':(crate_one,(0,0)),'crate-stack':(crate_stack,(0,0)),'barrel':(barrel_one,(0,0)),'sack':(sack_one,(0,0)),'weapon-rack':(weapon_rack,(0,0)),
  'shield':(shield,(0,0)),'workbench':(workbench,(0,0)),'flower-pot':(flower_pot,(0,0)),'training-dummy':(training_dummy,(0,0)),
  'chopping-stumps':(chopping_stumps,(0,0)),'bush':(bush_one,(0,0))}
-PART=sys.argv[1] if len(sys.argv)>1 else 'house'
-assert PART in PARTS,'parts: '+' '.join(PARTS)
-fn,(ox,oy)=PARTS[PART];fn()
-emit('Hero-house' if PART=='house' else 'hero-'+PART,'Hero house (บ้านของเรา)' if PART=='house' else 'Hero house prop · '+PART,ox,oy)
+if __name__=='__main__':
+ PART=sys.argv[1] if len(sys.argv)>1 else 'house'
+ assert PART in PARTS,'parts: '+' '.join(PARTS)
+ fn,(ox,oy)=PARTS[PART];fn()
+ emit('Hero-house' if PART=='house' else 'hero-'+PART,'Hero house (บ้านของเรา)' if PART=='house' else 'Hero house prop · '+PART,ox,oy)

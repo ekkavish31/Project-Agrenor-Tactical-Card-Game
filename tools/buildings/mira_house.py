@@ -120,7 +120,8 @@ def lupins():
  bush(0,0,.15,.5,3)
 PARTS={'house':(house,(0,0)),'sign-post':(sign_post,(0,0)),'planter':(planter,(0,0)),'garden-bench':(garden_bench,(0,0)),'fence':(fence,(0,0)),
  'scroll-barrel':(scroll_barrel,(0,0)),'book-stack':(book_stack,(0,0)),'flower-bush':(flower_bush,(0,0)),'lupins':(lupins,(0,0))}
-PART=sys.argv[1] if len(sys.argv)>1 else 'house'
-assert PART in PARTS,'parts: '+' '.join(PARTS)
-fn,(ox,oy)=PARTS[PART];fn()
-emit('Mira-house' if PART=='house' else 'mira-'+PART,"Teacher Mira's house (บ้านคุณครูมิรา)" if PART=='house' else 'Mira house prop · '+PART,ox,oy)
+if __name__=='__main__':
+ PART=sys.argv[1] if len(sys.argv)>1 else 'house'
+ assert PART in PARTS,'parts: '+' '.join(PARTS)
+ fn,(ox,oy)=PARTS[PART];fn()
+ emit('Mira-house' if PART=='house' else 'mira-'+PART,"Teacher Mira's house (บ้านคุณครูมิรา)" if PART=='house' else 'Mira house prop · '+PART,ox,oy)
