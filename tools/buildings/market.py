@@ -8,7 +8,7 @@ Run in a work folder prepared by the skill (paint.png glow.png relief.png ao.so)
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from agrenor_parts import *
 R.seed(53)
-MX,MY,H1,H,S=6.2,9.0,3.0,5.6,1.05     # across x, along the ridge (y), ground floor height, eave height, roof slope
+MX,MY,H1,H,S,J=6.2,6.6,2.6,4.0,1.15,.35   # ground floor across x / along the ridge (y), jetty floor height, eave height, roof slope, jetty overhang (front and east)
 stripe=['ac3924','ffe0ac'];redc='a8322a';goods={'apple':['c8342a','d8452e','b52a22'],'orange':['f09a2a','e8862a'],'green':['7aa83a','92b84a'],
  'cheese':['f2c64a','e8b43a'],'bread':['c88a42','b8743a'],'cloth':['7a3aa0','3a5aa0','a03a5a','3a8a6a','c08a3a']}
 def half_timber(L,z0,h,posts,braces=()):
@@ -23,72 +23,145 @@ def rails(x,y,w):
   for i in range(4):h=.5-i*.15+.75;box(xx,y-.3-i*.38,h/2,.1,.1,h,wood)
   box(xx,y-.87,.9,.12,1.3,.1,oak,0,.39)
   place("rail",xx,y-.87,.22,1.3)
-def market():
- axis();box(0,0,H/2,MX,MY,H,wall);place("wall",0,0,MX+.3,MY+.3)
- roof(MX+.8,MY+1.0,H-S*.4,S,.36)
- for q,y0 in [(-1,-MY/2),(1,MY/2)]:
-  axis(0,y0,0)
-  solid(*[[(-MX/2,yy,H),(MX/2,yy,H),(0,yy,H+S*MX/2)] for yy in ([.12,0] if q<0 else [0,-.12])],wall)
- # ---- front gable (−y): door + hood + steps, upper windows with flower box, banner, gable window
- axis(0,-MY/2,0)
- stonewall(MX,H1,[(-2.25,-.15,0,3.3)])
+def corbel(x,z,d=J,h=.7):
+ """curved-look bracket under a jetty, on the wall plane at local y=0 (outside −y)"""
+ solid([(x-.09,0,z),(x-.09,-d,z),(x-.09,0,z-h)],[(x+.09,0,z),(x+.09,-d,z),(x+.09,0,z-h)],wood)
+def flare(w,d,z,fl=.7,fs=.3,tile=.34):
+ """bell-cast kick below a roof() eave: a shallower band of tiles fl wide on both sides, with fascia and bargeboard ends"""
  for k in [-1,1]:
-  for i in range(8):box(k*MX/2,-.05,.18+i*.36,.4 if i%2 else .26,.3,.34,pick(rock))
- door(-1.2,0,False,1.3)
- axis(-1.2,-MY/2-.7,0);roof(2.5,1.6,3.25,.75,.3);axis(-1.2,-MY/2,0)
- for k in [-1,1]:box(k*1.05,-.6,3.05,.14,1.2,.16,wood);box(k*1.05,-.32,2.62,.12,.55,.12,wood,0,-1.2)
+  box(k*(w/2+fl/2),0,z-fs*fl/2+.02,fl+.05,d,.21,wood,-k*fs)
+  n=ceil(fl/tile);m=ceil(d/tile);a=fl/n;b=d/m
+  for i in range(n):
+   u=(i+.5)*a
+   for jj in range(m+i%2):
+    v=(jj+.5-i%2*.5)*b-d/2;h=b
+    if i%2 and jj in (0,m):h=b/2;v-=copysign(b/4,v)
+    box(k*(w/2+u),v,z-fs*u+.148,a+.04,h-.009,.108,pick(red),-k*max(.08,fs-.135))
+  box(k*(w/2+fl),0,z-fs*fl-.06,.16,d+.1,.2,dark)
+  for jj in [-1,1]:
+   box(k*(w/2+fl/2),jj*(d/2+.04),z-fs*fl/2,fl+.08,.17,.3,oak,-k*fs)
+   box(k*(w/2+fl/2),jj*(d/2+.136),z-fs*fl/2+.086,fl+.08,.04,.05,edge,-k*fs)
+def ridge_post(x,y,z,h=1.0):
+ box(x,y,z+h/2-.2,.3,.3,h,wood);box(x,y,z+h-.15,.4,.4,.12,oak);box(x,y,z+h-.02,.26,.26,.16,wood)
+def gable(L,z,rise,dy=.12):
+ """triangular gable wall on the plane local y=0 (outside −y), base z, width L"""
+ solid(*[[(-L/2,yy,z),(L/2,yy,z),(0,yy,z+rise)] for yy in [dy,0]],wall)
+def market():
+ UX,UY,UL,UD=J/2,-J/2,MX+J,MY+J                 # upper floor box: jettied out to the front (−y) and the east (+x)
+ axis();box(0,0,H1/2,MX,MY,H1,wall);place("wall",0,0,MX+.3,MY+.3)
+ box(UX,UY,(H1+H)/2,UL,UD,H-H1,wall)
+ # ---- roof: steep, flared eaves, ridge posts; rear wing one step lower
+ RW,RD,RZ=UL+.1,UD+1.0,H+.05;top=RZ+S*RW/2
+ axis(UX,UY,0);roof(RW,RD,RZ,S,.36);flare(RW,RD,RZ)
+ for k in [-1,1]:ridge_post(0,k*(RD/2+.05),top+.1,1.1)
+ for q,y0 in [(-1,-MY/2-J),(1,MY/2)]:
+  axis(UX,y0,0 if q<0 else 2);gable(UL,H,S*UL/2)
+ BX,BL,BD,BH=.3,MX-1.4,2.6,H-.6                 # rear wing
+ axis();box(BX,MY/2+BD/2,BH/2,BL,BD,BH,wall)
+ axis(BX,MY/2+BD/2+.1,0);roof(BL+.1,BD+.9,BH+.05,S,.36);flare(BL+.1,BD+.9,BH+.05,.6)
+ ridge_post(0,BD/2+.55,BH+.05+S*(BL+.1)/2+.1,.9)
+ axis(BX,MY/2+BD,2);gable(BL,BH,S*BL/2);stonewall(BL,H1,[]);half_timber(BL,H1,BH-H1,[-BL/2,0,BL/2])
+ axis(BX+BL/2,MY/2+BD/2,1);stonewall(BD,H1,[(-.6,.6,0,2.2)]);half_timber(BD,H1,BH-H1,[-BD/2,BD/2])
+ box(-.0,-.1,1.1,1.0,.1,2.2,dark)
+ for i in range(5):box((i-2)*.19,-.16,1.05,.17,.07,2.1,pick([oak,'965027','ae6532']))
+ axis(BX-BL/2,MY/2+BD/2,3);stonewall(BD,H1,[]);half_timber(BD,H1,BH-H1,[-BD/2,BD/2])
+ # ---- front ground floor (−y): stone, arched door with a little tiled hood, lanterns, steps with rails
  axis(0,-MY/2,0)
- half_timber(MX,H1,H-H1,[-MX/2,-1.9,-.1,1.9,MX/2],[(-2.55,1),(2.55,-1)])
- for x in [-1.0,.9]:win(x,0,H1+1.45,.62,True,'lead')
- box(-.05,-.35,H1+.72,2.9,.32,.24,wood);flowers(-.05,-.45,H1+.92,2.7)
- box(2.6,-.14,H1+1.4,.55,.05,1.0,redc);box(2.6,-.15,H1+1.95,.7,.06,.06,iron);gem(2.6,-.18,H1+1.42,.13,gold)
- box(0,-.1,H+.05,MX+.2,.22,.22,wood)
- for k in [-1,1]:box(k*MX/4,-.14,H+S*MX/4+.08,MX/2+.2,.22,.24,oak,-k*S)
- box(0,-.1,H+1.6,.2,.2,1.5,wood);win(-.75,0,H+.95,.5,True,'gallery');win(.75,0,H+.95,.5,True,'gallery')
- # hanging sign on an iron bracket at the west corner
- box(-MX/2-.55,-.25,H1+1.6,1.2,.08,.08,iron)
- for i in range(5):a=i*.35;box(-MX/2-.2-.18*cos(a),-.25,H1+1.35+.2*sin(a),.05,.05,.05,iron)
- gem(-MX/2-1.15,-.25,H1+1.6,.09,gold)
- box(-MX/2-.7,-.25,H1+1.1,.55,.05,.8,redc);gem(-MX/2-.7,-.29,H1+1.1,.12,gold)
- for k in [-1,1]:box(-MX/2-.7+k*.2,-.25,H1+1.53,.03,.03,.14,iron)
- # ---- east side (+x, lower right): shop counter, upper windows, side door, dormer
+ stonewall(MX,H1,[(-2.0,.2,0,3.3)])
+ for k in [-1,1]:
+  for i in range(7):box(k*MX/2,-.05,.18+i*.36,.4 if i%2 else .26,.3,.34,pick(rock))
+ door(-.9,0,False,0)
+ for k in [-1,1]:lamp(-.9+k*1.35,-.5,2.05)
+ axis(-.9,-MY/2-.75,0);roof(2.4,1.5,2.95,.85,.3);ridge_post(0,-.85,2.95+.85*1.2+.05,.55)
+ axis(-.9,-MY/2,0)
+ for k in [-1,1]:box(k*1.0,-.6,2.8,.14,1.2,.16,wood);box(k*1.0,-.32,2.4,.12,.55,.12,wood,0,-1.2)
+ rails(-.9,0,2.0)
+ axis(0,-MY/2,0)
+ for x in [-MX/2+.25,-2.1,.45,2.0,MX/2-.25]:corbel(x,H1)
+ # ---- front upper floor: jetty beam, two arched shuttered windows, banner with a money bag, flower box, timber gable
+ axis(UX,-MY/2-J,0)
+ box(0,-.1,H1+.12,UL+.25,.3,.26,wood)
+ for i in range(13):box(-UL/2+.3+i*(UL-.6)/12,-.22,H1-.02,.14,.2,.14,oak)
+ half_timber(UL,H1+.2,H-H1-.2,[-UL/2,-1.95,1.95,UL/2],[(-2.55,1),(2.55,-1)])
+ for x in [-1.2,1.2]:win(x,0,H1+1.35,.62,True,'lead')
+ box(0,-.16,H1+1.65,.85,.06,1.4,redc);box(0,-.18,H1+2.37,.95,.07,.07,iron)
+ for k in [-1,1]:box(k*.18,-.16,H1+.9,.37,.06,.3,redc,0,0)
+ cyl(0,-.22,H1+1.55,.17,.32,gold,10,.55);gem(0,-.22,H1+1.77,.08,gold)
+ for x in [-1.2,1.2]:box(x,-.4,H1+.65,1.3,.36,.24,wood);flowers(x,-.45,H1+.9,1.2);flowers(x,-.6,H1+.5,.9)
+ box(0,-.1,H+.05,UL+.2,.24,.24,wood)
+ box(0,-.1,H+1.45,2.9,.22,.2,wood);box(0,-.1,H+2.55,.24,.22,2.2,wood)
+ for k in [-1,1]:
+  box(k*2.35,-.07,H+.35,.6,.16,.2,wood,k*.8)
+  box(k*.5,-.07,H+2.55,.7,.16,.18,wood,-k*.9)
+  corbel(k*1.2,H+1.35,.25,.4)
+ win(0,0,H+2.0,.4,False,'roof')
+ # hanging sign on an iron scroll bracket at the west corner of the jetty
+ axis(-MX/2,-MY/2-J,0)
+ box(-.7,-.25,H1+.95,1.4,.08,.08,iron)
+ for i in range(6):a=i*.42;box(-.3-.22*cos(a),-.25,H1+.67+.24*sin(a),.06,.06,.06,iron)
+ gem(-1.45,-.25,H1+.95,.11,gold);gem(-1.45,-.25,H1+1.1,.06,gold)
+ box(-.95,-.25,H1+.35,.62,.05,.9,redc);cyl(-.95,-.3,H1+.32,.13,.24,gold,10,.55)
+ for k in [-1,1]:box(-.95+k*.22,-.25,H1+.86,.03,.03,.16,iron)
+ # ---- east ground floor (+x): shop opening with shelves and goods, side door at the back
  axis(MX/2,0,1)
- stonewall(MY,H1,[(-3.3,.5,.95,2.75),(2.25,3.45,0,2.6)])
- box(-1.4,-.15,.85,3.9,.45,.12,oak)                         # counter sill under the shop opening
- box(-1.4,-.1,2.85,4.0,.2,.2,wood)
- for x in [-3.35,.55]:box(x,-.08,1.85,.22,.22,2.0,wood)
- box(-1.4,-.02,1.85,3.7,.06,1.8,'5a3a2a')                    # inside of the shop: back wall, shelves, goods
- for z in [1.45,2.05]:
-  box(-1.4,-.2,z,3.6,.34,.06,oak)
-  for i in range(11):
-   x=-3.1+i*.33;c=pick(goods['apple']+goods['orange']+goods['cheese']+goods['bread']+['6a8ab0','8a5a2a'])
+ stonewall(MY,H1,[(-3.2,1.2,.95,2.45),(1.9,3.1,0,2.3)])
+ box(-1.0,-.15,.85,4.6,.45,.12,oak);box(-1.0,-.1,2.48,4.6,.2,.2,wood)
+ for x in [-3.3,1.3]:box(x,-.08,1.65,.22,.22,1.6,wood)
+ box(-1.0,-.02,1.7,4.3,.06,1.5,'5a3a2a')
+ for z in [1.35,1.9]:
+  box(-1.0,-.2,z,4.2,.34,.06,oak)
+  for i in range(12):
+   x=-3.0+i*.36;c=pick(goods['apple']+goods['orange']+goods['cheese']+goods['bread']+['6a8ab0','8a5a2a'])
    if i%3==0:cyl(x,-.2,z+.14,.09,.22,c,8)
    elif i%3==1:box(x,-.2,z+.1,.2,.2,.16,c)
    else:gem(x,-.2,z+.12,.1,c)
- for i in range(9):gem(-3.0+i*.4,-.3,1.0,.09,pick(goods['apple']+goods['orange']+goods['green']))
- for i in range(5):box(-3.0+i*.75,-.1,2.62,.03,.03,.3,'8a6a3c');gem(-3.0+i*.75,-.1,2.42,.11,pick(goods['green']+goods['bread']))
- box(2.85,-.12,1.25,1.0,.1,2.3,dark)
- for i in range(5):box(2.85+(i-2)*.19,-.18,1.2,.17,.07,2.2,pick([oak,'965027','ae6532']))
- for z in [.6,1.8]:box(2.85,-.23,z,.95,.04,.08,iron)
- box(2.85,-.15,2.45,1.25,.2,.2,wood)
- trigger("side",2.85,-.62)
- half_timber(MY,H1,H-H1,[-MY/2,-2.6,-.9,.9,2.6,MY/2],[(-3.6,1),(3.6,-1),(1.75,-1)])
- for x in [-1.75,3.55]:win(x,0,H1+1.45,.62,True,'gallery')
- for j in range(10):flowers(MY/2-.4+.12*sin(j),-.24,.5+j*.28,.5)
- # dormer on the east slope
- axis(1.6,.6,1);dormer(0,0,H+.2,'lead');axis(1.65,.6,1);roof(2.4,2.1,H+.2+1.32-.95*.4,.95,.3)
- # back and west: plain stone + timber
- axis(0,MY/2,2);stonewall(MX,H1,[]);half_timber(MX,H1,H-H1,[-MX/2,0,MX/2])
+ box(2.5,-.12,1.15,1.0,.1,2.2,dark)
+ for i in range(5):box(2.5+(i-2)*.19,-.18,1.1,.17,.07,2.1,pick([oak,'965027','ae6532']))
+ for z in [.6,1.7]:box(2.5,-.23,z,.95,.04,.08,iron)
+ trigger("side",2.5,-.62)
+ for x in [-MY/2+.25,-1.8,.6,2.9,MY/2-.25]:corbel(x,H1)
+ # ---- east upper floor: jetty beam, arched window with flowers, upper door on a landing under a slate hood, gutter, cross gable
+ axis(MX/2+J,UY,1)
+ box(0,-.1,H1+.12,UD+.25,.3,.26,wood)
+ for i in range(15):box(-UD/2+.3+i*(UD-.6)/14,-.22,H1-.02,.14,.2,.14,oak)
+ half_timber(UD,H1+.2,H-H1-.2,[-UD/2,-2.6,-.75,1.15,3.2,UD/2],[(-3.25,1),(-1.95,-1)])
+ win(-1.7,0,H1+.85,.62,False,'lead');box(-1.7,-.4,H1+.2,1.2,.34,.22,wood);flowers(-1.7,-.45,H1+.42,1.05)
+ for i in range(3):flowers(-2.1+i*.4,-.6,H1+.08,.22)
+ X0=2.2                                           # upper door + landing
+ box(X0,-.12,H1+.82,.95,.1,1.25,dark)
+ for i in range(5):box(X0+(i-2)*.18,-.18,H1+.8,.16,.07,1.18,pick([oak,'965027','ae6532']))
+ box(X0,-.55,H1+.2,1.9,1.0,.14,oak)
+ for x in [X0-.8,X0+.8]:corbel(x,H1+.13,1.0,.6)
+ for x in [X0-.75,X0+.75]:cyl(x,-.75,H1+.45,.2,.42,pot,10,1.15);flowers(x,-.75,H1+.78,.45)
+ for k in [-1,1]:lamp(X0+k*.75,-.45,H1+.95)
+ axis(MX/2+J+.5,UY+X0,1);saved=red[:];set_tiles(['3e434d','4a4f5a','353a44','454a55']);roof(1.5,1.1,H1+1.4,.5,.26);set_tiles(saved);axis(MX/2+J,UY,1)
+ for k in [-1,1]:box(X0+k*.62,-.65,H1+1.3,.1,.6,.1,wood,0,-.9)
+ win(-.3,0,H1+.85,.42,False,'roof')
+ box(0,-.28,H-.12,UD+.5,.16,.14,iron);cyl(-3.2,-.3,(H1+H)/2+.1,.07,H-H1-.2,iron,8)
+ # cross gable on the east slope, with an arched window and a ridge post
+ GW,GH,GS,GY=2.8,1.25,1.0,.55
+ xf=MX/2+J-.15;axis(xf,GY,1)
+ box(0,.9,H+GH/2,GW,1.8,GH+.1,wall)
+ for k in [-1,1]:box(k*(GW/2-.05),-.08,H+GH/2,.18,.2,GH,wood)
+ box(0,-.1,H+GH-.05,GW+.1,.22,.2,wood);box(0,-.1,H+.08,GW+.1,.22,.2,wood)
+ gable(GW,H+GH,GS*GW/2,.12)
+ win(0,0,H+.68,.5,False,'lead')
+ gl=xf+.45-UX;axis(xf+.45-gl/2,GY,1);roof(GW+.2,gl,H+GH-.02,GS,.32);flare(GW+.2,gl,H+GH-.02,.35,.5)
+ ridge_post(0,-gl/2-.05,H+GH-.02+GS*(GW+.2)/2+.1,.8)
+ # ---- west and back walls (back half is covered by the rear wing)
  axis(-MX/2,0,3);stonewall(MY,H1,[]);half_timber(MY,H1,H-H1,[-MY/2,-1.5,1.5,MY/2])
- # chimney on the ridge
- axis();cx,cy,top=.0,2.2,H+S*MX/2+1.0
- for i in range(int((top-H-1.5)/.32)+1):
+ for k in [-1,1]:win(k*1.6,0,H1+.8,.55,True,'lead')
+ axis(UX,MY/2,2);half_timber(UL,H1,H-H1,[-UL/2,UL/2])
+ # ---- stone chimney with an iron cage cap, on the east slope behind the cross gable
+ axis();cx,cy=UX+1.25,MY/2-1.3;top=RZ+S*(RW/2-1.25)+1.7
+ for i in range(int((top-H-1.0)/.32)+1):
   for j in [-1,1]:
    k=.22*j if not i%2 else 0
    box(cx+k,cy+(.22*j if i%2 else 0),top-.16-i*.32,.44 if not i%2 else .92,.92 if not i%2 else .44,.305,pick(rock))
- box(cx,cy,top+.1,1.12,1.12,.18,rock[3]);cyl(cx,cy,top+.4,.22,.45,dark,8);cyl(cx,cy,top+.66,.32,.08,iron,8)
- # steps with rails up to the front door
- axis(0,-MY/2,0);rails(-1.2,0,2.0)
+ box(cx,cy,top+.08,1.1,1.1,.16,rock[3])
+ for i in [-1,1]:
+  for j in [-1,1]:box(cx+i*.32,cy+j*.32,top+.45,.08,.08,.6,iron)
+ box(cx,cy,top+.78,.85,.85,.08,iron);gem(cx,cy,top+.85,.38,dark);box(cx,cy,top+1.3,.06,.06,.3,iron)
 def stall_frame(w,d,cloth=True):
  """market stall: 4 posts, counter, striped awning sloping toward −y with a scalloped edge"""
  for x in [-w/2,w/2]:
@@ -135,9 +208,38 @@ def chalkboard():
 def grain_sack():
  axis();sack(0,0,.36);sack(.45,.2,.3);place("sack",.2,.1,.85,.65)
 def market_barrel():axis();barrel(0,0,1.05);cyl(0,0,1.1,.3,.06,'f2c64a',12)
-PARTS={'house':(market,(0,0)),'stall-produce':(stall_produce,(0,0)),'stall-goods':(stall_goods,(0,0)),'stall-cloth':(stall_cloth,(0,0)),
+def shop_awning(L=6.4,d=2.2,hi=2.45,lo=1.95):
+ """long striped awning on a frame, high edge at local y=+d/2 (against a wall), low scalloped edge at −d/2 on posts"""
+ axis()
+ for x in np.linspace(-L/2,L/2,4):box(x,-d/2,lo/2,.16,.16,lo,wood);place("post",x,-d/2,.24,.24)
+ for x in [-L/2,L/2]:box(x,d/2-.05,hi/2,.12,.12,hi,wood)
+ box(0,-d/2,lo,L+.25,.14,.14,wood);box(0,d/2,hi,L+.25,.14,.14,wood)
+ m=round(L/.75)
+ for i in range(m):
+  u=(i+.5)*L/m-L/2;c=stripe[i%2]
+  for j in range(5):
+   v=d/2-(j+.5)*d/5;z=lo+(v+d/2)/d*(hi-lo)-.05*sin((j+.5)/5*pi)
+   box(u,v,z+.1,L/m,d/5+.01,.05,c,0,(hi-lo)/d)
+  for j in range(4):box(u+(j-1.5)*L/m/4,-d/2-.05,lo-.02-.06*(j%2),L/m/4-.01,.04,.24,c)
+ for x in np.linspace(-L/2+.5,L/2-.5,7):
+  box(x,-d/2+.1,lo-.25,.03,.03,.3,'8a6a3c');cyl(x,-d/2+.1,lo-.55,.13,.34,pick(['c9a060','d6b37a']+goods['green']),8,.6)
+SCENE=[('shop-awning',MX/2+1.15,-.6,1),('stall-produce',MX/2+1.6,MY/2+.9,1),('stall-cloth',MX/2+1.7,MY/2+3.6,1),
+ ('stall-produce',-MX/2-1.2,-MY/2-1.4,0),('fruit-crate',-2.5,-MY/2-1.0,0),('orange-crate',.7,-MY/2-.9,0),('grain-sacks',1.5,-MY/2-1.2,0),
+ ('barrel',2.4,-MY/2-.7,0),('chalkboard',MX/2+.9,-MY/2-2.2,0),('barrel',MX/2+2.9,-4.4,0),('grain-sacks',MX/2+2.6,MY/2-1.3,0),
+ ('fruit-crate',MX/2+2.8,-3.3,0),('orange-crate',MX/2+2.8,2.2,0)]
+def scene():
+ """preview only: the body with its props set out as in the painting (not a game asset)"""
+ market()
+ for name,x,y,a in SCENE:
+  n0,l0=len(V),len(lamps);PARTS[name][0]()
+  c,s_=round(cos(a*pi/2)),round(sin(a*pi/2))
+  V[n0:]=[(x+c*u-s_*v,y+s_*u+c*v,z) for u,v,z in V[n0:]];lamps[l0:]=[(x+c*u-s_*v,y+s_*u+c*v,z) for u,v,z in lamps[l0:]]
+ axis()
+PARTS={'house':(market,(0,0)),'shop-awning':(shop_awning,(0,0)),'scene':(scene,(0,0)),'stall-produce':(stall_produce,(0,0)),'stall-goods':(stall_goods,(0,0)),'stall-cloth':(stall_cloth,(0,0)),
  'fruit-crate':(fruit_crate,(0,0)),'orange-crate':(orange_crate,(0,0)),'chalkboard':(chalkboard,(0,0)),'grain-sacks':(grain_sack,(.2,.1)),'barrel':(market_barrel,(0,0))}
 PART=sys.argv[1] if len(sys.argv)>1 else 'house'
 assert PART in PARTS,'parts: '+' '.join(PARTS)
 fn,(ox,oy)=PARTS[PART];fn()
+if PART=='scene':
+ for k in ['blocks','floors','doors']:site[k].clear()
 emit('Market' if PART=='house' else 'market-'+PART,'Market (ตลาด)' if PART=='house' else 'Market prop · '+PART,ox,oy)
