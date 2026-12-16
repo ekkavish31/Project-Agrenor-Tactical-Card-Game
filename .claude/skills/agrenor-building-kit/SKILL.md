@@ -125,3 +125,9 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
 - One-off landmarks of a town (round tower, museum, fort, pavilion) go in `tools/buildings/towns3.py` (`hip_roof`, `balcony`, `cone_roof`), not as kit recipes.
 - Ship: build with `AGRENOR_ATLAS=agrenor-atlas-v1`, run `check-building.cjs`, `gzip -9 -n` into the asset repo as `building-<name>.glb.gz` + `.site.json`, add a catalog row.
 
+
+
+## Batch 6 options (v98.1500)
+- `hip=<rise>` hipped roof (towns3.hip_roof) instead of the gable roof; no gable walls or gable timbers.
+- `stone_gable=True` coursed stone on both gables, no king-post timbers. `entry='barn'` big double plank doors in a stone arch on a 1 m timber loading dock with front steps; the door trigger stays 0.62 m from the wall (check-building walks in until the wall stops it, so a trigger out on the dock is never reached).
+- Grey stone must be cool (`8c949b 98a0a6 a7adb1 838b93 b3b9bc`): the atlas stone texture is warm, neutral greys come out beige.
