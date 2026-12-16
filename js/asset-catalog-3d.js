@@ -1,9 +1,9 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499 · batch 7 v98.1501 · batch 8 v98.1503 · batch 9 v98.1504) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499 · batch 7 v98.1501 · batch 8 v98.1503 · batch 9 v98.1504 · batch 10–11 v98.1505) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags
      kind    building | prop | tree
-     role    what it is (house inn shop smith bakery healer market temple guild hall warehouse gate wall fence tower fountain · street light sign work goods yard garden farm water plaza festival · tree; festival = fair-day dressing, placed only when the town holds a festival)
+     role    what it is (house inn shop smith bakery healer market temple guild hall warehouse gate wall fence tower fountain · street light sign work goods yard garden farm water plaza festival military civic · tree; festival = fair-day dressing, placed only when the town holds a festival; military = guard/army pieces; civic = law, tax and rule)
      with    building roles it dresses (props) — 'any' = every yard/street
      place   place types it stands in: plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds
      style   realm looks it fits: common (borrowed by every realm, ART-DIRECTION §1.5) talchor nuleth nirtal noluth urathal palfren texia
@@ -186,6 +186,28 @@
     { id: 'trade-goods-pallet', role: 'goods', place: ['market', 'waterfront', 'gate', 'yard-work'], with: ['warehouse', 'market', 'any'], tier: ['town', 'capital', 'camp'], note: 'crates and barrel under a rope net' },
     { id: 'trade-money-changer', role: 'goods', place: ['market', 'plaza'], with: ['market'], tier: ['town', 'capital'], max: 1, note: 'coin table under a parasol' },
     { id: 'trade-trade-chest', role: 'goods', place: ['market', 'yard-work', 'camp'], with: ['market', 'any'], tier: ALL_TIERS, max: 1, note: 'open chest of coins' },
+    /* batch 10 · war / military (tools/buildings/war.py → war-*.glb) · procedural, no 2D source */
+    { id: 'war-weapon-rack', role: 'military', place: ['yard-work', 'gate', 'camp'], with: ['smith', 'gate', 'guild'], tier: ALL_TIERS, max: 2, note: 'swords, spears and shields on a rack' },
+    { id: 'war-training-dummy', role: 'military', place: ['yard-work', 'camp', 'perimeter'], with: ['guild', 'gate'], tier: ALL_TIERS, max: 3, note: 'straw training dummy with a shield' },
+    { id: 'war-archery-target', role: 'military', place: ['yard-work', 'camp', 'perimeter'], with: ['guild', 'gate'], tier: ALL_TIERS, max: 2, note: 'archery butt with arrows' },
+    { id: 'war-army-tent', role: 'military', place: ['camp', 'perimeter'], with: ['gate', 'any'], tier: ['town', 'capital', 'camp'], max: 4, note: 'army ridge tent with a red pennant' },
+    { id: 'war-catapult', role: 'military', place: ['camp', 'perimeter', 'gate'], with: ['gate'], tier: ['capital', 'camp'], max: 1, note: 'siege catapult with stones' },
+    { id: 'war-ballista', role: 'military', place: ['perimeter', 'gate', 'camp'], with: ['gate'], tier: ['town', 'capital', 'camp'], max: 2, note: 'ballista on a turning post' },
+    { id: 'war-barricade', role: 'military', place: ['gate', 'perimeter', 'camp', 'street'], with: ['gate', 'any'], tier: ALL_TIERS, max: 4, note: 'stake barricade (cheval de frise), only in wartime or at a gate' },
+    { id: 'war-banner', role: 'military', place: ['camp', 'gate', 'plaza'], with: ['gate', 'hall'], tier: ALL_TIERS, max: 2, note: 'tall war banner on a stone foot' },
+    { id: 'war-brazier', role: 'military', place: ['gate', 'camp', 'perimeter'], with: ['gate', 'any'], tier: ALL_TIERS, max: 3, note: 'iron fire brazier on legs' },
+    { id: 'war-spear-stack', role: 'military', place: ['camp', 'gate', 'yard-work'], with: ['gate', 'guild'], tier: ALL_TIERS, max: 3, note: 'spears stacked in a teepee, shield leaning' },
+    { id: 'war-supply-crates', role: 'military', place: ['camp', 'yard-work', 'gate'], with: ['warehouse', 'gate', 'any'], tier: ALL_TIERS, max: 2, note: 'army crates, barrel, arrow bundle, sack' },
+    /* batch 11 · governance / civic (tools/buildings/gov.py → gov-*.glb) · procedural, no 2D source */
+    { id: 'gov-proclamation-board', role: 'civic', place: ['plaza', 'gate', 'market'], with: ['hall', 'any'], tier: ALL_TIERS, max: 1, note: 'roofed board with decrees and the realm crest' },
+    { id: 'gov-podium', role: 'civic', place: ['plaza'], with: ['hall', 'fountain'], tier: ['town', 'capital'], max: 1, note: 'speaker\'s platform with lectern and banners (walkable)' },
+    { id: 'gov-stocks', role: 'civic', place: ['plaza', 'market'], with: ['hall', 'any'], tier: ['village', 'town', 'capital'], max: 1, note: 'the stocks (pillory) with a bench' },
+    { id: 'gov-tax-desk', role: 'civic', place: ['gate', 'market', 'plaza'], with: ['hall', 'gate', 'market'], tier: ['town', 'capital'], max: 1, note: 'tax collector desk: ledger, coins, strongbox' },
+    { id: 'gov-sentry-box', role: 'civic', place: ['gate', 'perimeter'], with: ['gate', 'hall'], tier: ['town', 'capital', 'camp'], max: 2, note: 'guard booth with spear and lantern' },
+    { id: 'gov-flagpole', role: 'civic', place: ['plaza', 'gate'], with: ['hall', 'gate'], tier: ALL_TIERS, max: 1, note: 'realm flag on a stepped stone base' },
+    { id: 'gov-boundary-stone', role: 'civic', place: ['roadside', 'perimeter', 'gate'], with: ['any'], tier: ALL_TIERS, max: 1, note: 'carved boundary stone with the crest' },
+    { id: 'gov-law-stele', role: 'civic', place: ['plaza', 'temple-grounds'], with: ['hall', 'temple'], tier: ['town', 'capital'], max: 1, note: 'engraved law tablet on a plinth' },
+    { id: 'gov-throne-dais', role: 'civic', place: ['plaza'], with: ['hall'], tier: ['capital'], max: 1, note: 'lord\'s seat on a dais under a red canopy (hall interiors or open-air court)' },
     /* landmark signatures (kit.py YARDS) */
     { id: 'kit-anvil-stand', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
     { id: 'kit-quench-barrel', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
@@ -319,7 +341,7 @@
   }
   const VOCAB = {
     kind: ['building', 'prop', 'tree'],
-    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'wall', 'fence', 'tower', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'festival', 'tree'],
+    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'wall', 'fence', 'tower', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'festival', 'military', 'civic', 'tree'],
     with: ['any', 'house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'farm', 'gate', 'warehouse'],
     place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds', 'perimeter'],
     style: ['common', 'talchor', 'nuleth', 'nirtal', 'noluth', 'urathal', 'palfren', 'texia'],
