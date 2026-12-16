@@ -537,7 +537,7 @@ def surround(r):
  if r.get('kind')=='fountain':
   R0=r.get('r',3.2)+2.0
   return [('mira:garden-bench',R0,0,1),('mira:garden-bench',-R0,0,3),('mira:garden-bench',0,R0,2),
-   ('street-lamp',R0*.75,-R0*.75,0),('street-lamp',-R0*.75,-R0*.75,0),('street-lamp',R0*.75,R0*.75,0),('street-lamp',-R0*.75,R0*.75,0),
+   ('street-lamp',R0*.75,-R0*.75,0),('street-lamp',-R0*.75,-R0*.75,0),('street-lamp',R0*.75,R0*.75,0),('street-lamp',-R0*1.05,R0*.2,0),
    ('flower-bed',R0+.4,-R0*.55,0),('flower-bed',-R0-.4,-R0*.55,0)]
  if r.get('kind'):return []
  if r.get('yard') in YARDS:
