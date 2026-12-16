@@ -22,7 +22,7 @@ const seen=new Set();
 for(day=1;day<1000;day++)for(policy of ['festival','tax_high','tax_low','trade','safety']){
  const e=c.TownEvents.today('test');if(!e)continue;seen.add(e.id);
  const s={gold:100,cargo:{grain:2}},card=c.TownEvents.card(s,'test');
- const p='assets/generated-village/events/'+e.id+'.png';assert.ok(card.html.includes(p));assert.ok(fs.existsSync(p));assert.equal(s.gold,100,'rendering cannot spend gold');
+ const p='assets/generated-village/events/'+e.id+'.webp';assert.ok(card.html.includes(p));assert.ok(fs.existsSync(p));assert.equal(s.gold,100,'rendering cannot spend gold');
  if(e.id==='games')assert.equal(card.button.disabled,false);
  if(e.id==='toll'){c.TownEvents.arrive(s,'test');assert.equal(s.gold,95);assert.deepEqual(Array.from(c.TownEvents.arrive(s,'test')),[]);}
 }

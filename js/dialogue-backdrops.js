@@ -6,9 +6,9 @@
   const painted = id => 'assets/scenes/dialogue/' + id + '.webp';
   const IMG = {
     home: 'assets/home.webp', square: 'assets/market.webp', forge: 'assets/forge.webp', workshop: 'assets/workshop.webp',
-    house: 'assets/new-game-prologue/images/hero-house.webp', inn: 'assets/generated-village/inn.png',
-    guild: 'assets/generated-village/guild.png', healer: 'assets/generated-village/healer.png', temple: 'assets/generated-village/temple.png',
-    farm: 'assets/generated-village/farm.png', door: 'assets/generated-village/door.png', camp: 'assets/camp.webp',
+    house: 'assets/new-game-prologue/images/hero-house.webp', inn: 'assets/generated-village/inn.webp',
+    guild: 'assets/generated-village/guild.webp', healer: 'assets/generated-village/healer.webp', temple: 'assets/generated-village/temple.webp',
+    farm: 'assets/generated-village/farm.webp', door: 'assets/generated-village/door.webp', camp: 'assets/camp.webp',
     road: 'assets/new-game-prologue/images/road-to-fernvale.webp', forest: 'assets/scenes/area-forest.webp', mine: 'assets/scenes/area-mine.webp', ruins: 'assets/scenes/area-ruins.webp',
     snow: 'assets/scenes/area-frost.webp', coast: 'assets/scenes/area-coast.webp', swamp: 'assets/scenes/area-swamp.webp', quarry: 'assets/scenes/area-quarry.webp'
   };

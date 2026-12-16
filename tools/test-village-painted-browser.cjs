@@ -5,7 +5,7 @@ const server = http.createServer((req, res) => {
   if (req.url === '/probe') { res.setHeader('Content-Type', 'text/html'); return res.end('<!doctype html><html><body style="background:#20372e"><canvas id="art" width="1000" height="1200"></canvas><script src="/js/webp-redirect.js"></script><script src="/js/village-painted-art.js"></script></body></html>'); }
   const file = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0]));
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }
-  res.setHeader('Content-Type', file.endsWith('.png') ? 'image/png' : file.endsWith('.js') ? 'application/javascript' : 'application/octet-stream'); fs.createReadStream(file).pipe(res);
+  res.setHeader('Content-Type', file.endsWith('.png') ? 'image/png' : file.endsWith('.webp') ? 'image/webp' : file.endsWith('.js') ? 'application/javascript' : 'application/octet-stream'); fs.createReadStream(file).pipe(res);
 });
 (async () => {
   let browser; try {
@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
     await p.goto('http://127.0.0.1:' + server.address().port + '/probe');
     const result = await p.evaluate(async () => {
       const A = window.VillagePaintedArt;
-      const files = [...Object.keys(A.BG).map(k => A.background(k)), ...Object.values(A.PORTRAITS), A.BASE+'vendors.png', A.BASE+'farmprops.png'];
+      const files = [...Object.keys(A.BG).map(k => A.background(k)), ...Object.values(A.PORTRAITS), A.BASE+'vendors.webp', A.BASE+'farmprops.webp'];
       await A.preload(files); await Promise.all(files.map(s => A.image(s).decode()));
       const g = document.querySelector('canvas').getContext('2d'), keys = [...A.VENDORS, ...A.PROPS];
       const cells = keys.map((name, i) => {
