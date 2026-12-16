@@ -289,6 +289,19 @@ RECIPES={
  'market-c':dict(seed=77,style='snow',w=5.8,d=7.4,eave=4.3,slope=1.6,jetty=0,base='stone',upper='stone',flare=None,
   entry='plain',marker='market',cross=[(1,-1.6,2.4),(1,1.9,2.4)],chimney=(-1.0,2.4,'iron'),updoor=None,east_windows=[-2.8,.2,2.6],door_x=0,
   wing=dict(w=4.0,d=2.2,x=-.6),back_stalls=2,front_stall=False),
+ # houses: no shop, no market marker; yard = home (work yard) or garden
+ 'house-hero-a':dict(seed=31,style='fernvale-green',storeys=1,w=6.0,d=8.0,eave=3.9,slope=1.1,base='timber',flare=None,posts=False,banner=False,
+  entry='plain',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.6,0,2.6],dormers=[(1,-1.4)],
+  chimney=(-1.6,2.6,'pot'),ivy=True,turn=1,yard='home',trailing=False),
+ 'house-hero-b':dict(seed=32,style='fernvale',storeys=2,w=5.6,d=6.4,eave=4.6,slope=1.05,jetty=.3,base='stone',upper='half',flare=(.5,.3),posts=True,banner=False,
+  entry='arch-hood',door_x=-.8,front_windows=[-1.3,1.3],shop=None,side_door=None,ground_windows=[-1.2,1.6],east_windows=[-1.6,1.4],cross=[(1,.2,2.4)],
+  chimney=(-1.2,1.8,'iron'),yard='home',trailing=False),
+ 'house-mira-a':dict(seed=41,style='fernvale',storeys=1,w=6.4,d=5.6,eave=3.5,slope=1.25,base='stone',flare=None,posts=False,banner=False,
+  entry='arch-hood',door_x=-.9,front_windows=[1.6],shop=None,side_door=None,ground_windows=[-1.4,1.4],dormers=[(1,-1.2),(1,1.2)],
+  chimney=(1.6,1.6,'pot'),ivy=True,yard='garden'),
+ 'house-mira-b':dict(seed=42,style='harbor',storeys=1,w=5.8,d=7.0,eave=3.6,slope=1.4,base='plaster',flare=(.5,.35),posts=True,banner=False,
+  entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.2,0,2.2],cross=[(1,0,2.4)],
+  chimney=(-1.5,-1.5,'iron'),yard='garden',turn=1),
 }
 # ---------------------------------------------------------------- guardrails (so an assembled building never looks overloaded)
 EXTRAS=('cross','dormers','wing','updoor')
