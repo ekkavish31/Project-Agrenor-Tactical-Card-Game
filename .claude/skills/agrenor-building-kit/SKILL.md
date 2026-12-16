@@ -77,7 +77,7 @@ not by number.
 | `ivy`, `spires` | climbing green on the corners; corner pinnacles (healer) |
 | `yard`, `back_stalls`, `front_stall` | yard template: `market` (default), `home`, `garden`, or a key of `YARDS` |
 
-Existing recipes to start from: market-a/b/c, house-hero-a/b, house-mira-a/b, forge-a/b, shop-a, bakery-a, healer-a.
+Existing recipes to start from: market-a/b/c, house-hero-a/b, house-mira-a/b, forge-a/b, shop-a, bakery-a, healer-a, deepcairn-inn/hall/miner, northgate-hall/depot (snowy styles `fernvale-snow`, `slate-snow`).
 Copy the closest one, change a few keys, keep the seed unique.
 
 ## Guardrails (check())

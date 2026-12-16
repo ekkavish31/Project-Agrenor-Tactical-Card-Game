@@ -278,8 +278,150 @@ def wheelbarrow():
  beam((.95,.25,.02),(.6,.32,1.5),.025,oak,6)
  for k in [-1,0,1]:beam((.6,.32+k*.06,1.5),(.58,.32+k*.06,1.78),.01,iron,4)
  beam((.6,.24,1.5),(.6,.4,1.5),.012,iron,4)
+# ---------------------------------------------------------------- batch 2 (16 Dec 2026): lamp, bench, two market stalls, two town gates
+import market as mk
+def lantern(z,r=.22,h=.5):
+ """iron-framed glass lantern standing on a post top at height z: six panes, brass bands, domed cap with a finial"""
+ lamps.append((0,0,z+h*.5))
+ cyl(0,0,z+h/2,r*.82,h*.92,'ffdf68',6)
+ for i in range(6):a=i*tau/6;beam((r*cos(a),r*sin(a),z),(r*cos(a),r*sin(a),z+h),.018,iron,4)
+ for zz in [z,z+h]:cyl(0,0,zz,r*1.08,.05,iron,6)
+ cyl(0,0,z+h*.5,r*1.02,.03,brass,6);cyl(0,0,z-.06,r*.6,.1,iron,6,1.6)
+ cyl(0,0,z+h+.12,r*1.15,.18,iron,6,.35);cyl(0,0,z+h+.28,.05,.16,iron,6);gem(0,0,z+h+.4,.06,iron)
+def lamp_post():
+ """standing street lantern (decor/lamp-post.webp): stepped foot, fluted iron post with collars, glass lantern on top"""
+ axis();place("lamp",0,0,.32)
+ cyl(0,0,.12,.34,.24,iron,8,.9);cyl(0,0,.32,.26,.16,iron,8,.75);cyl(0,0,.62,.15,.44,iron,8,.6)
+ cyl(0,0,1.6,.075,1.9,iron,8)
+ for z in [.86,1.5,2.4]:cyl(0,0,z,.12,.07,iron,8)
+ cyl(0,0,2.6,.09,.3,iron,8,1.8)
+ lantern(2.78)
+def bench():
+ """park bench (decor/bench.webp): oak slats on cast-iron scroll ends"""
+ axis();place("bench",0,0,1.9,.75)
+ L=1.8
+ for i in range(4):box(0,-.22+i*.15,.46,L,.12,.05,pick(planks))
+ for i in range(3):box(0,.36,.62+i*.16,L,.05,.12,pick(planks),0,0)
+ for k in [-1,1]:
+  x=k*(L/2-.12)
+  beam((x,-.3,0),(x,-.25,.44),.035,iron);beam((x,.3,0),(x,.36,.98),.035,iron)
+  beam((x,-.3,.44),(x,.36,.44),.03,iron)
+  # scroll arm rest
+  pts=[(x,-.32+.1*sin(t*pi),.62+.12*cos(t*pi*1.2)) for t in [i/6 for i in range(7)]]
+  for a_,b_ in zip(pts,pts[1:]):beam(a_,b_,.03,iron)
+  beam((x,-.3,.62),(x,.3,.66),.035,iron)
+  for j in range(3):gem(x,-.36+.05*j,.06,.035,iron)
+def market_stall_red():
+ """produce stall with a red-and-cream awning (decor/market-stall-red.webp): fruit crates, a basket, a sack, a lantern"""
+ axis();keep=list(mk.stripe);mk.stripe[:]=['b8322a','f1dfb4'];mk.stall_frame(2.5,1.7);mk.stripe[:]=keep
+ for i,k in enumerate(['apple','orange','green','apple']):mk.fruit_box(-.9+i*.6,-.55,.96,.5,k)
+ for i,k in enumerate(['orange','green','apple']):mk.fruit_box(-.6+i*.6,-.05,1.06,.48,k)
+ cyl(.95,.35,1.12,.3,.25,'a8794a',14,1.2)
+ for i in range(14):gem(.95+rr(-.18,.18),.35+rr(-.18,.18),1.3,.07,pick(mk.goods['apple']))
+ sack(1.45,-.95,.3);lamp(-1.35,-.9,1.95)
+def market_stall_blue():
+ """cloth and pottery stall with a blue-and-cream awning (decor/market-stall-blue.webp)"""
+ axis();keep=list(mk.stripe);mk.stripe[:]=['2f4f8a','f1dfb4'];mk.stall_frame(2.5,1.7);mk.stripe[:]=keep
+ for i in range(5):mk.roll(-.3,-.75+i*.18,1.06,.09,1.3,pick(mk.goods['cloth']))
+ for i in range(3):mk.roll(-.2,-.6+i*.2,1.24,.09,1.1,pick(mk.goods['cloth']))
+ for x,y,r,h,c in [(.75,-.45,.16,.4,'4a6ea8'),(1.0,-.1,.13,.32,'b0653a'),(.7,.2,.12,.28,'e8e0c8'),(1.05,.35,.15,.36,'8a5a2a')]:
+  cyl(x,y,.96+h/2,r,h,c,14,.75);cyl(x,y,.96+h+.03,r*.6,.06,c,12)
+ box(-.3,-.88,.7,.9,.03,.5,'efe6cf');box(-.3,-.9,.55,.7,.02,.06,'3a5a9a')
+ sack(1.45,-.95,.3);lamp(-1.35,-.9,1.95)
+def merlons(x,y,w,d,z,n=3):
+ for i in range(n):
+  for j in [-1,1]:
+   box(x-w/2+(i+.5)*w/n,y+j*(d/2-.12),z+.2,w/n*.55,.24,.4,pick(rock))
+   box(x+j*(w/2-.12),y-d/2+(i+.5)*d/n,z+.2,.24,d/n*.55,.4,pick(rock))
+def ashlar(x,y,w,d,z0,z1):
+ """block of coursed stone, every visible face built of separate dressed stones"""
+ box(x,y,(z0+z1)/2,w-.06,d-.06,z1-z0,rock[1])
+ z=z0;i=0
+ while z<z1-.05:
+  h=min(rr(.28,.36),z1-z);off=.25*(i%2)
+  for side in [-1,1]:
+   xx=-w/2+off-(.5 if off else 0)
+   while xx<w/2:
+    l=rr(.4,.6);a_,b_=max(xx,-w/2),min(xx+l,w/2)
+    if b_-a_>.08:box(x+(a_+b_)/2,y+side*d/2,z+h/2,b_-a_-.02,.06,h-.02,pick(rock))
+    xx+=l
+   yy=-d/2+off-(.5 if off else 0)
+   while yy<d/2:
+    l=rr(.4,.6);a_,b_=max(yy,-d/2),min(yy+l,d/2)
+    if b_-a_>.08:box(x+side*w/2,y+(a_+b_)/2,z+h/2,.06,b_-a_-.02,h-.02,pick(rock))
+    yy+=l
+  z+=h;i+=1
+def banner_cloth(x,y,z,w=.5,h=1.1,c='2f4f8a'):
+ """hanging banner on the −y face: cloth with a swallow-tail and a pale emblem"""
+ box(x,y-.06,z+h/2+.06,w+.12,.05,.05,iron)
+ box(x,y-.05,z+h/2-h*.1,w,.03,h*.8,c)
+ solid(*[[(x-w/2,q,z-h*.5+.2),(x+w/2,q,z-h*.5+.2),(x,q,z-h*.5-.1)] for q in [y-.065,y-.035]],c)
+ gem(x,y-.08,z+.12,.12,'efe6cf');box(x,y-.08,z-.1,.06,.01,.25,'efe6cf')
+def hanging_sign(x,y,z,w=1.0):
+ beam((x-w/2+.1,y,z+.5),(x-w/2+.1,y,z+.25),.01,iron);beam((x+w/2-.1,y,z+.5),(x+w/2-.1,y,z+.25),.01,iron)
+ box(x,y,z,w,.07,.48,pick(planks));box(x,y-.04,z,w*.8,.01,.32,'5a3a22')
+def gate_doors(W,H,open_=.9):
+ """two plank leaves hinged at the opening's sides, swung inward (toward +y)"""
+ for k in [-1,1]:
+  hx=k*W/2;L=W/2-.05;a=open_
+  ex,ey=hx-k*L*cos(a),L*sin(a)
+  for i in range(5):
+   f0,f1=i/5,(i+1)/5
+   p0=(hx-k*L*cos(a)*f0,L*sin(a)*f0);p1=(hx-k*L*cos(a)*f1,L*sin(a)*f1)
+   mx,my=(p0[0]+p1[0])/2,(p0[1]+p1[1])/2
+   beam((mx,my,0.05),(mx,my,H-.1),.0,pick(planks)) if False else None
+   solid([(p0[0],p0[1],.05),(p1[0],p1[1],.05),(p1[0],p1[1]+.08,.05),(p0[0],p0[1]+.08,.05)],[(p0[0],p0[1],H),(p1[0],p1[1],H),(p1[0],p1[1]+.08,H),(p0[0],p0[1]+.08,H)],pick(planks))
+  for z in [.5,H/2,H-.5]:beam((hx,0,z),(ex,ey,z),.045,iron)
+GREY='9a968f a3a09b b5b1aa 8f8c88 c4c0b8'.split()
+def grey_stone(on):
+ rock[:]=GREY if on else ROCK_WARM
+ROCK_WARM=list(rock)
+def town_gate_stone():
+ """stone town gate (decor/v1-town-gate-stone.webp): two crenellated towers, tiled roof over the arch, open plank doors,
+ blue banners, hanging sign, lanterns, low wall stubs either side. The opening between the towers is walkable."""
+ axis();grey_stone(True);TW,TD,TH,W=1.9,1.9,5.0,3.2
+ for k in [-1,1]:
+  x=k*(W/2+TW/2)
+  ashlar(x,0,TW,TD,0,TH);box(x,0,TH+.04,TW+.12,TD+.12,.08,rock[3]);merlons(x,0,TW+.1,TD+.1,TH+.08)
+  place("tower",x,0,TW,TD)
+  banner_cloth(x,-TD/2,TH-1.6,.6,1.5)
+  for i in range(2):win(x-.0,-TD/2,TH-.55,.34,False,'roof') if False else None
+  box(x,-TD/2-.02,TH-.55,.16,.04,.4,dark)
+  # low wall stub outward
+  ashlar(x+k*(TW/2+1.0),0,2.0,.7,0,1.3);box(x+k*(TW/2+1.0),0,1.36,2.1,.8,.12,rock[3]);place("wall",x+k*(TW/2+1.0),0,2.0,.7)
+ # lintel + roof bridge
+ box(0,0,3.55,W+.1,TD*.8,.4,wood);box(0,-TD*.4,3.55,W+.2,.08,.5,oak)
+ axis(0,0,1);roof(TD*.9,W+.3,3.75,.55,.3);axis()
+ gate_doors(W,3.3,1.35)
+ hanging_sign(0,-TD*.4-.08,3.0,1.1)
+ for k in [-1,1]:lamp(k*(W/2+.12),-TD/2-.35,2.3)
+ for k in [-1,1]:moss_tuft(k*(W/2+TW+.2),-.5,.05,.6)
+ grey_stone(False)
+def town_gate_timber():
+ """timber town gate (decor/v1-town-gate-timber.webp): stone-footed plaster pillars, timber frame and gable roof, hanging sign,
+ lanterns, picket fence and hedges either side"""
+ axis();grey_stone(True);PW,PD,PH,W=.9,.9,3.4,3.2
+ for k in [-1,1]:
+  x=k*(W/2+PW/2)
+  ashlar(x,0,PW+.1,PD+.1,0,.9);box(x,0,.9+(PH-.9)/2,PW,PD,PH-.9,wall)
+  for y_ in [-PD/2-.01,PD/2+.01]:
+   box(x,y_,PH-.05,PW+.04,.06,.12,wood);box(x-PW/2+.06,y_,(PH+.9)/2,.1,.06,PH-.9,wood);box(x+PW/2-.06,y_,(PH+.9)/2,.1,.06,PH-.9,wood)
+   beam((x-PW/2+.08,y_,1.0),(x+PW/2-.08,y_,PH-.15),.04,wood)
+  place("pillar",x,0,PW+.1,PD+.1)
+  lamp(x,-PD/2-.35,2.5)
+  # picket fence and hedge outward
+  for i in range(8):fx=x+k*(PW/2+.2+i*.25);box(fx,0,.45,.09,.05,.9,pick(planks));gem(fx,0,.92,.05,oak)
+  for z in [.3,.7]:box(x+k*(PW/2+1.1),0,z,1.9,.05,.08,wood)
+  bush(x+k*(PW/2+1.0),.55,.3,1.4,5);place("fence",x+k*(PW/2+1.1),0,2.0,.4)
+ # beam, braces and gable roof over the road
+ box(0,0,PH+.1,W+2*PW+.3,.3,.3,oak)
+ for k in [-1,1]:beam((k*(W/2+.05),0,PH-.9),(k*(W/2-.7),0,PH-.05),.07,wood)
+ axis(0,0,1);roof(1.6,W+2*PW+.6,PH+.3,.75,.3);axis()
+ hanging_sign(0,-.2,PH-.6,1.2);grey_stone(False)
 PARTS={'well':(well,(0,0)),'notice-board':(notice_board,(0,0)),'signpost':(signpost,(0,0)),'woodpile':(woodpile,(0,0)),
- 'cart':(cart,(0,0)),'hay-bales':(hay_bales,(0,0)),'rain-barrel':(rain_barrel,(0,0)),'wheelbarrow':(wheelbarrow,(0,0))}
+ 'cart':(cart,(0,0)),'hay-bales':(hay_bales,(0,0)),'rain-barrel':(rain_barrel,(0,0)),'wheelbarrow':(wheelbarrow,(0,0)),
+ 'lamp-post':(lamp_post,(0,0)),'bench':(bench,(0,0)),'market-stall-red':(market_stall_red,(0,0)),'market-stall-blue':(market_stall_blue,(0,0)),
+ 'town-gate-stone':(town_gate_stone,(0,0)),'town-gate-timber':(town_gate_timber,(0,0))}
 if __name__=='__main__':
  PART=sys.argv[1] if len(sys.argv)>1 else 'well'
  assert PART in PARTS,'parts: '+' '.join(PARTS)

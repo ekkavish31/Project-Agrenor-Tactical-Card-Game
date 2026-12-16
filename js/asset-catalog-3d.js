@@ -1,4 +1,4 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags
@@ -43,6 +43,12 @@
     { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'] },
     { id: 'building-house-mira-a', role: 'house', group: 'house', place: ['street', 'garden'] },
     { id: 'building-house-mira-b', role: 'house', group: 'house', place: ['street', 'garden', 'waterfront'], style: ['palfren', 'talchor'], biome: ['coast', 'lake'], note: 'plaster + blue slate · harbour' },
+    /* batch 2 · the other Talchor towns (buildings/towns/*.webp): snow-dusted tiles and slate, grey stone */
+    { id: 'building-deepcairn-inn', role: 'inn', group: 'inn-north', biome: ['snow', 'mine'], tier: ['village', 'town'], src: 'village-town/buildings/towns/deepcairn-inn.webp' },
+    { id: 'building-deepcairn-hall', role: 'hall', group: 'hall', biome: ['snow', 'mine'], tier: ['village', 'town'], max: 1, src: 'village-town/buildings/towns/deepcairn-hall.webp' },
+    { id: 'building-deepcairn-miner', role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['hamlet', 'village', 'town', 'camp'], src: 'village-town/buildings/towns/deepcairn-miner-home.webp' },
+    { id: 'building-northgate-hall', role: 'hall', group: 'hall', biome: ['snow', 'mine'], tier: ['town', 'capital'], max: 1, src: 'village-town/buildings/towns/northgate-hall.webp' },
+    { id: 'building-northgate-depot', role: 'warehouse', group: 'warehouse', place: ['street', 'gate', 'yard-work'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['town', 'capital', 'camp'], src: 'village-town/buildings/towns/northgate-depot.webp' },
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
@@ -58,6 +64,13 @@
     { id: 'street-hay-bales', role: 'farm', with: ['farm', 'smith', 'house'], place: ['farm', 'yard-work', 'yard-home'], biome: ['temperate', 'plain', 'forest', 'any'], tier: ['hamlet', 'village', 'town', 'camp'], src: 'village-town/decor/hay.webp' },
     { id: 'street-rain-barrel', role: 'water', with: ['house', 'bakery', 'healer', 'shop'], place: ['yard-home', 'garden', 'street'], src: 'village-town/decor/v1-rain-barrel.webp' },
     { id: 'street-wheelbarrow', role: 'farm', with: ['house', 'farm'], place: ['garden', 'farm', 'yard-home'], tier: ['hamlet', 'village', 'town'], src: 'village-town/decor/v1-wheelbarrow.webp' },
+    /* batch 2 street furniture */
+    { id: 'street-lamp-post', role: 'light', with: ['any'], place: ['street', 'plaza', 'market', 'gate', 'temple-grounds'], tier: ['village', 'town', 'capital'], w: 1.5, src: 'village-town/decor/lamp-post.webp' },
+    { id: 'street-bench', role: 'plaza', with: ['fountain', 'temple', 'any'], place: ['plaza', 'garden', 'street', 'temple-grounds', 'waterfront'], tier: ['village', 'town', 'capital'], src: 'village-town/decor/bench.webp' },
+    { id: 'street-market-stall-red', role: 'goods', with: ['market'], place: ['market', 'plaza'], tier: ['village', 'town', 'capital'], group: 'stall', src: 'village-town/decor/market-stall-red.webp' },
+    { id: 'street-market-stall-blue', role: 'goods', with: ['market'], place: ['market', 'plaza'], tier: ['village', 'town', 'capital'], group: 'stall', style: ['talchor'], src: 'village-town/decor/market-stall-blue.webp', note: 'Talchor blue accent' },
+    { id: 'street-town-gate-stone', kind: 'prop', role: 'gate', with: ['gate'], place: ['gate'], style: ['talchor'], tier: ['town', 'capital'], max: 2, src: 'village-town/decor/v1-town-gate-stone.webp', note: 'opening 3.2 m between the towers is walkable' },
+    { id: 'street-town-gate-timber', role: 'gate', with: ['gate'], place: ['gate'], style: ['talchor'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], max: 2, src: 'village-town/decor/v1-town-gate-timber.webp' },
     /* landmark signatures (kit.py YARDS) */
     { id: 'kit-anvil-stand', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
     { id: 'kit-quench-barrel', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
@@ -184,7 +197,7 @@
   }
   const VOCAB = {
     kind: ['building', 'prop', 'tree'],
-    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'tree'],
+    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'tree'],
     with: ['any', 'house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'farm', 'gate'],
     place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds'],
     style: ['common', 'talchor', 'nuleth', 'nirtal', 'noluth', 'urathal', 'palfren', 'texia'],
