@@ -20,6 +20,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import agrenor_parts as ap
 from agrenor_parts import *
 import market as mk,hero_house as hh,mira_house as mh,landmarks as lm
+from fx_markers import fx,cloth_begin,cloth_end,fx_mirror,fx_turn
 half_timber,rails,corbel,flare,ridge_post,gable=mk.half_timber,mk.rails,mk.corbel,mk.flare,mk.ridge_post,mk.gable
 goods,redc=mk.goods,mk.redc
 STYLES={
@@ -27,6 +28,9 @@ STYLES={
  'fernvale-green':dict(tiles=['3e5a2c','4a6a33','557a3a','2f4522','46623a'],ridge=['3e5a2c','4a6a33','557a3a','2f4522'],rock=None),
  'snow':dict(tiles=['4a5260','3e4552','566070','454c5a','5c6676'],ridge=['3a404c','454c5a','505868','2c313a'],rock='8f8c88 a3a09b b5b1aa c4c0b8 9a968f'.split()),
  'healer':dict(tiles=['2f6a72','3a7a80','28606a','44868c','336f78'],ridge=['2a5a62','34666e','3e727a','1f4a50'],rock='d9c7a4 e4d4b4 eadfc4 d2bf9b c8b48f'.split()),
+ # snowy towns (Deepcairn, Northgate): a few tiles carry snow so the roof reads as dusted from far away
+ 'fernvale-snow':dict(tiles=HOTEL_RED+HOTEL_RED[:4]+['e9eef2'],ridge=['c3592b','d06735','e8eef2','813721'],rock='9a968f a3a09b b5b1aa 8f8c88 c4c0b8'.split()),
+ 'slate-snow':dict(tiles=['5a6372','4e5664','667080','555d6c','5f6878','4a5260','5a6372','667080','535b6a','5f6878','6a7484','e9eef2'],ridge=['3a404c','e8eef2','505868','2c313a'],rock='8f8c88 9a968f a3a09b 85827d b5b1aa'.split()),
  'harbor':dict(tiles=['2f5a7a','3a6a8a','28506e','44749a'],ridge=['2a4c66','34607e','3e6c8c','1f3a50'],rock='c9b48f d6c29c e0cfac cdb894 bfa984'.split()),
 }
 ROCK0=list(rock)
@@ -64,8 +68,10 @@ def chimney(cx,cy,top,cap='iron',z0=4,wide=1.0):
   for i in [-1,1]:
    for j in [-1,1]:box(cx+i*.32,cy+j*.32,top+.45,.08,.08,.6,iron)
   box(cx,cy,top+.78,.85,.85,.08,iron);gem(cx,cy,top+.85,.38,dark);box(cx,cy,top+1.3,.06,.06,.3,iron)
+  fx('smoke',cx,cy,top+1.25,r=.4*q)
  else:
   for i in [-1,1]:cyl(cx+i*.22,cy,top+.35,.14,.5,'a0553a',10);cyl(cx+i*.22,cy,top+.62,.17,.06,'8a4630',10)
+  fx('smoke',cx,cy,top+.7,r=.3*q)
 def entry(kind,x,H1):
  """front entrance at local x on the wall plane y=0 of the current frame"""
  if kind=='arch-hood':
@@ -120,7 +126,7 @@ def market_marker(H1):
  box(-.95,-.25,H1+.35,.62,.05,.9,redc);cyl(-.95,-.3,H1+.32,.13,.24,gold,10,.55)
  for k in [-1,1]:box(-.95+k*.22,-.25,H1+.86,.03,.03,.16,iron)
 SIGNS={'market':(redc,'bag'),'shop':('2f4f86','bag'),'bakery':('8a5a2a','loaf'),'healer':('3c6b3a','leaf'),'forge':(None,'anvil')}
-SIGNS.update({'temple':('e8d8b0','sun')})
+SIGNS.update({'temple':('e8d8b0','sun'),'inn':('8a3a2a','cup'),'hall':('2f4f86','shield')})
 def icon(kind,x,y,z,s=1.0):
  """the landmark's emblem, s = size, on a plane facing −y at y"""
  if kind=='bag':cyl(x,y,z-.05*s,.26*s,.48*s,gold,12,.5);cyl(x,y,z+.24*s,.1*s,.12*s,gold,8,1.5);box(x,y-.02,z+.17*s,.22*s,.05,.05*s,'8a5a2a')
@@ -137,6 +143,13 @@ def icon(kind,x,y,z,s=1.0):
   box(x,y,z,.7*s,.1,.6*s,oak)
   for i in [-1,1]:box(x+i*.32*s,y-.06,z,.07*s,.04,.6*s,wood);box(x,y-.06,z+i*.27*s,.7*s,.04,.07*s,wood)
   box(x,y-.07,z,.86*s,.03,.07*s,wood,.75)
+ elif kind=='cup':
+  cyl(x,y,z,.22*s,.5*s,'c9a060',12);cyl(x,y,z+.27*s,.25*s,.06*s,'efe6cf',12);box(x+.3*s,y,z,.1*s,.06,.32*s,'c9a060')
+  for k in [-1,1]:cyl(x,y,z+k*.14*s,.235*s,.04*s,iron,12)
+ elif kind=='shield':
+  for c_,k_,d_ in [(gold,1.12,.0),('2f4f86',1.0,-.03)]:
+   box(x,y+d_,z+.1*s,.7*s*k_,.08,.5*s*k_,c_);solid(*[[(x-.35*s*k_,q,z-.15*s),(x+.35*s*k_,q,z-.15*s),(x,q,z-.55*s*k_)] for q in [y+d_+.04,y+d_-.04]],c_)
+  for i in range(3):box(x,y-.08,z+.25*s-i*.17*s,.5*s-.08*i*s,.03,.06*s,gold)
  elif kind=='sun':
   cyl(x,y,z,.01,.01,gold);gem(x,y,z,.3*s,gold)
   for i in range(8):a=i*tau/8;gem(x+.42*s*cos(a),y,z+.42*s*sin(a),.1*s,gold)
@@ -156,15 +169,17 @@ def sign_marker(H1,kind,s=1.6):
  box(-L/2,-.25,H1+.95,L,.1,.1,iron)
  for i in range(7):a=i*.4;box(-.3-.3*cos(a),-.25,H1+.6+.32*sin(a),.08,.08,.08,iron)
  gem(-L-.05,-.25,H1+.95,.14,gold);gem(-L-.05,-.25,H1+1.12,.08,gold)
- bx=-L+.45*s
+ bx=-L+.45*s;f0=cloth_begin()
  for k in [-1,1]:box(bx+k*.32*s,-.25,H1+.86,.04,.04,.18,iron)
- if ic=='anvil':icon('anvil',bx,-.25,H1+.38,s*.85);return
+ if ic=='anvil':icon('anvil',bx,-.25,H1+.38,s*.85);cloth_end(f0,bx,-.25,H1+.95,.9*s,.9*s,swing=1);return
  box(bx,-.25,H1+.27,.8*s,.06,1.1*s,c);box(bx,-.25,H1+.27,.88*s,.04,1.18*s,gold)
- icon(ic,bx,-.31,H1+.27,s*.75)
+ icon(ic,bx,-.31,H1+.27,s*.75);cloth_end(f0,bx,-.25,H1+.95,.9*s,1.3*s,swing=1)
 def banner(z,c=redc):
- box(0,-.16,z,.85,.06,1.4,c);box(0,-.18,z+.72,.95,.07,.07,iron)
+ box(0,-.18,z+.72,.95,.07,.07,iron);f0=cloth_begin()
+ box(0,-.16,z,.85,.06,1.4,c)
  for k in [-1,1]:box(k*.18,-.16,z-.75,.37,.06,.3,c)
  cyl(0,-.22,z-.1,.17,.32,gold,10,.55);gem(0,-.22,z+.12,.08,gold)
+ cloth_end(f0,0,-.16,z+.7,.85,1.6)
 def shed(r,MX,MY,H1):
  """open work shed on posts against the east wall: forge hearth with its own chimney, anvil on a stump, tool rack"""
  sw,sd,y0=r['shed'].get('w',3.4),r['shed'].get('d',4.4),r['shed'].get('y',.6);hs,ss=2.7,.75
@@ -176,12 +191,12 @@ def shed(r,MX,MY,H1):
  box(x0+sw,y0,hs-.06,.22,sd+.3,.22,wood)
  axis(x0+sw/2,y0,0);roof(sw+.5,sd+.7,hs+.02,ss,.34)
  axis();hx,hy=x0+sw*.5,y0+sd/2-.85
- box(hx,hy,.5,1.7,1.2,1.0,pick(rock));box(hx,hy,1.03,1.4,.9,.08,'ffdf68');lamps.append((hx,hy,1.3))
+ box(hx,hy,.5,1.7,1.2,1.0,pick(rock));box(hx,hy,1.03,1.4,.9,.08,'ffdf68');fx('fire',hx,hy,1.1,r=.6)
  for i in range(6):gem(hx+rr(-.5,.5),hy+rr(-.3,.3),1.1,.1,pick(['ffbc39','ffdf68','e06030']))
  cyl(hx,hy,1.85,.95,1.0,dark,4,.4)
  top=hs+ss*(sw/2+.25)+1.0
  for i in range(int((top-2.3)/.32)+1):box(hx,hy,top-.16-i*.32,.8 if i%2 else .7,.7 if i%2 else .8,.3,pick(rock))
- cyl(hx,hy,top+.2,.18,.4,'a0553a',10)
+ cyl(hx,hy,top+.2,.18,.4,'a0553a',10);fx('smoke',hx,hy,top+.45,r=.3)
  place("hearth",hx,hy,1.8,1.3)
  ax,ay=x0+sw*.55,y0-.6
  cyl(ax,ay,.35,.32,.7,bark,12);box(ax,ay,.82,.7,.26,.22,iron);box(ax,ay,.66,.3,.2,.16,iron);gem(ax-.42,ay,.84,.1,iron)
@@ -415,8 +430,9 @@ LIB={'stall':['stall-produce','stall-goods','stall-cloth'],'small':['fruit-crate
 def bread_oven():
  axis();box(0,0,.45,1.8,1.6,.9,pick(rock));place("oven",0,0,1.9,1.7)
  for i in range(6):a0,a1=i*pi/12,(i+1)*pi/12;cyl(0,.1,.9+.75*(sin(a0)+sin(a1))/2,.78*cos(a0),.75*(sin(a1)-sin(a0))+.02,pick(rock),16,cos(a1)/cos(a0))
- arch(0,-.7,1.05,.32,.12,dark);box(0,-.77,1.0,.5,.04,.22,'ffdf68');lamps.append((0,-.8,1.1))
+ arch(0,-.7,1.05,.32,.12,dark);box(0,-.77,1.0,.5,.04,.22,'ffdf68');fx('fire',0,-.8,1.0,r=.3)
  for i in range(4):box(.35,.45,1.75+i*.3,.42,.42,.3,pick(rock))
+ fx('smoke',.35,.45,2.95,r=.22)
  box(.9,-.4,.95,.4,.9,.06,wood);box(.9,-.85,.5,.08,.08,1.0,wood)
 def garden_bed():
  axis();place("bed",0,0,1.7,1.1)
@@ -466,7 +482,7 @@ def brazier():
  for i in range(3):a=i*tau/3;box(.2*cos(a),.2*sin(a),.5,.05,.05,1.0,iron,.15*cos(a),.15*sin(a))
  cyl(0,0,1.05,.36,.22,iron,10,1.3);box(0,0,1.15,.4,.4,.06,'ffdf68')
  for i in range(5):gem(rr(-.15,.15),rr(-.15,.15),1.3+i*.06,.12-.015*i,pick(['ffbc39','ffdf68','f08030']))
- lamps.append((0,0,1.4))
+ fx('fire',0,0,1.25,r=.45)
 def statue():
  axis();place("statue",0,0,.75)
  box(0,0,.45,1.2,1.2,.9,rock[3]);box(0,0,.95,1.3,1.3,.12,rock[2])
@@ -582,6 +598,7 @@ def mirror(n0,l0,f0):
  for k in ['blocks','floors']:
   for b in site[k]:b['x']=-b['x']
  for d in site['doors']:d['x'],d['nx']=-d['x'],-d['nx']
+ fx_mirror()
 def turn(n0,l0,s0):
  """turn everything built since the marks 90° (front gable → lower right); site data turns with it"""
  V[n0:]=[(-y,x,z) for x,y,z in V[n0:]];lamps[l0:]=[(-y,x,z) for x,y,z in lamps[l0:]]
@@ -590,6 +607,7 @@ def turn(n0,l0,s0):
    b['x'],b['y']=-b['y'],b['x']
    if 'w' in b:b['w'],b['d']=b['d'],b['w']
  for d in site['doors']:d['x'],d['y'],d['nx'],d['ny']=-d['y'],d['x'],-d['ny'],d['nx']
+ fx_turn()
 RECIPES={
  # A: the painting (Fernvale market)
  'market-a':dict(seed=53,style='fernvale',w=6.2,d=6.6,eave=4.0,slope=1.15,jetty=.35,base='stone',upper='half',flare=(.7,.3),
@@ -629,6 +647,22 @@ RECIPES={
   spires=True,marker='healer',yard='healer'),
  'temple-a':dict(kind='temple',seed=121,style='fernvale',w=15.0,d=18.0,h=8.6),
  'fountain-a':dict(kind='fountain',seed=131,style='fernvale',r=4.2),
+# batch 2 (16 Dec 2026): the other Talchor towns, from village-town/buildings/towns/*.webp
+ 'deepcairn-inn':dict(seed=141,style='fernvale-snow',storeys=2,w=6.6,d=7.6,eave=4.6,slope=1.15,jetty=.35,base='stone',upper='half',flare=(.5,.3),posts=False,banner=False,
+  entry='arch-hood',door_x=.6,front_windows=[-1.6],shop=None,side_door=2.4,east_windows=[-2.4,-.8,.8],cross=[(1,.0,2.6)],dormers=[(-1,0)],
+  chimney=(-1.3,2.2,'pot',1.4),marker='inn',yard='home',trailing=False,src='buildings/towns/deepcairn-inn.webp'),
+ 'deepcairn-hall':dict(seed=142,style='fernvale-snow',storeys=2,w=6.0,d=6.6,eave=4.5,slope=1.2,jetty=.3,base='stone',upper='half',flare=None,posts=True,banner=False,
+  entry='arch-hood',door_x=0,front_windows=[-1.5,1.5],shop=None,side_door=None,east_windows=[-1.6,1.4],cross=[(1,.2,2.4)],
+  chimney=(1.3,2.0,'iron'),marker='hall',yard='home',trailing=False,src='buildings/towns/deepcairn-hall.webp'),
+ 'deepcairn-miner':dict(seed=143,style='slate-snow',storeys=1,w=5.4,d=7.0,eave=3.4,slope=1.25,base='stone',flare=None,posts=False,banner=False,
+  entry='plain',door_x=.9,front_windows=[-1.2],shop=None,side_door=None,ground_windows=[-1.8,1.4],
+  chimney=(-1.2,2.4,'pot'),turn=1,yard='home',trailing=False,src='buildings/towns/deepcairn-miner-home.webp'),
+ 'northgate-hall':dict(seed=151,style='slate-snow',storeys=2,w=6.4,d=8.0,eave=4.7,slope=1.15,jetty=.25,base='stone',upper='half',flare=None,posts=False,banner=True,
+  entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=2.8,east_windows=[-2.6,-1.0,1.0],dormers=[(1,-1.8),(1,.6)],
+  chimney=(-1.4,2.6,'pot'),marker='hall',yard='home',trailing=False,turn=1,src='buildings/towns/northgate-hall.webp'),
+ 'northgate-depot':dict(seed=152,style='slate-snow',storeys=1,w=6.6,d=9.4,eave=4.2,slope=.95,base='stone',flare=None,posts=False,banner=False,
+  entry='plain',door_x=0,front_windows=[-2.2,2.2],shop=None,side_door=None,ground_windows=[-3.0,3.0],
+  chimney=None,turn=1,yard='home',trailing=False,src='buildings/towns/northgate-depot.webp'),
  'house-mira-b':dict(seed=42,style='harbor',storeys=1,w=5.8,d=7.0,eave=3.6,slope=1.4,base='plaster',flare=(.5,.35),posts=True,banner=False,
   entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.2,0,2.2],cross=[(1,0,2.4)],
   chimney=(-1.5,-1.5,'iron'),yard='garden',turn=1),

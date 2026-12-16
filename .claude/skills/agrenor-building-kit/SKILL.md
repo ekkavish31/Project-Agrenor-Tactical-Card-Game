@@ -77,7 +77,7 @@ not by number.
 | `ivy`, `spires` | climbing green on the corners; corner pinnacles (healer) |
 | `yard`, `back_stalls`, `front_stall` | yard template: `market` (default), `home`, `garden`, or a key of `YARDS` |
 
-Existing recipes to start from: market-a/b/c, house-hero-a/b, house-mira-a/b, forge-a/b, shop-a, bakery-a, healer-a.
+Existing recipes to start from: market-a/b/c, house-hero-a/b, house-mira-a/b, forge-a/b, shop-a, bakery-a, healer-a, deepcairn-inn/hall/miner, northgate-hall/depot (snowy styles `fernvale-snow`, `slate-snow`).
 Copy the closest one, change a few keys, keep the seed unique.
 
 ## Guardrails (check())
@@ -105,3 +105,15 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
    `floor` steps and door `trigger()`s. Mark new semantic parts when they are made.
 3. Add the recipe, run the body, `check-building`, the scene, and a render next to the painting.
 4. Report triangles, file size, what still differs from the painting, and what the user must choose.
+
+## Street props, trees and the catalog (16 Dec 2026)
+
+- `tools/buildings/street.py <part>` → `street-<part>.glb`: common street goods from `decor/*.webp` (well, notice-board,
+  signpost, woodpile, cart, hay-bales, rain-barrel, wheelbarrow). Same work folder and atlas as the kit; `check-props.cjs street`.
+  Helpers there: `beam(p0,p1,r,c,n)` (prism between two points), `hlog`, `spoked_wheel`, `stone_ring`, `sack_lying`, `lift`.
+- `tools/buildings/trees.py <species>` → `tree-<species>.glb`: realistic trees from `nature/*.webp`. Needs `foliage.png` from
+  `foliage_atlas.py` in the work folder; release with `AGRENOR_FOLIAGE=agrenor-foliage-v1`. Leaf cards are alpha cut-outs on a
+  single-sided material written in both windings (a double-sided material flips back-face normals and blackens the crown).
+- Every model in `village-town/3d/` needs a row in `js/asset-catalog-3d.js` (where it fits: realm style, biome, town size,
+  season, which building it dresses). `node tools/test-asset-catalog-3d.cjs` fails on a model without a row. Scheme:
+  `docs/ASSET-CATALOG-3D-TH.md`.
