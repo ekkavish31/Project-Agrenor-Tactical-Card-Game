@@ -1,0 +1,107 @@
+---
+name: agrenor-building-kit
+description: ประกอบอาคาร 3D ของ Agrenor จากชุดชิ้นส่วนบ้าน ทั้งบ้านและสถานที่สำคัญที่มีลักษณะร่วมกับบ้าน (บ้านชาวบ้าน ตลาด โรงตีเหล็ก ร้านค้า ร้านขนมปัง ร้านสมุนไพร สมาคมนักผจญภัย โรงแรม) ด้วย tools/buildings/kit.py · สูตร สไตล์ภูมิภาค ลานรอบอาคาร ของตกแต่งแยกชิ้น กฎกันรก และ texture กลาง ใช้เมื่อขอสร้างหรือปรับอาคารที่ประกอบจากส่วนของบ้าน ไม่ใช้กับสถานที่ไม่ซ้ำแบบอย่างวิหารหรือน้ำพุ
+---
+
+# Agrenor building kit
+
+Houses, and every landmark that shares most of its build with a house (market, forge, shop, bakery, healer, guild,
+inn, town hall and the like: walls, roofs, upper floor, entrances, chimneys), are assembled, not modelled one by one.
+A landmark of this kind is a house body plus its type's marker, signs, extras and yard. A building is a **recipe**: a short dict of
+choices. `tools/buildings/kit.py` turns it into a body with collision, steps and doors, plus an optional yard of separate
+prop assets. Detail standard and low-level parts come from the `create-agrenor-building` skill. Read that skill first for
+the work folder, AO, the atlas and collision rules.
+
+**Not for unique landmarks.** The temple, the fountain and anything else that is not a box house with a roof are outside
+this skill. Their builder (`tools/buildings/landmarks.py`) is still being worked out; they get their own skill once the
+method works.
+
+## Rules the user set
+
+- A building model is the **body only**. Everything outside it (crates, stumps, sheds on their own, racks, benches, awnings
+  that stand apart, signs on posts) is its own small decoration asset, placed by the yard template.
+- Every landmark type must read at first glance: the gable emblem, a big hanging sign and a standing sign by the path,
+  plus signature props in the yard (forge = anvil, quench barrel, coal, ore cart; shop = blue awning + display tables;
+  bakery = bread oven, flour sacks, bread table; healer = herb racks and pots; market = stalls + money-bag sign).
+- Assembled buildings must never look messy. The guardrails in `check()` enforce it; don't loosen them without asking.
+- Each town should get different-looking landmarks of the same type: vary recipe, style set and seed, not the code.
+- Shorthand: pmm = push, PR, merge; pmd = push, merge, deploy. Never put kit models into the live game until the user says.
+
+## Work folder and running
+
+```sh
+ROOT=$PWD                                # game repo root; assets/ = separate repo ekkavish31/agrenor-assets
+# prepare a work folder once (paint.png glow.png relief.png ao.so) as in create-agrenor-building
+cd "$WORK"
+python3 $ROOT/tools/buildings/kit.py <recipe>            # → Kit-<recipe>.glb + Kit-<recipe>.site.json (body only)
+python3 $ROOT/tools/buildings/kit.py <recipe> scene      # → Kit-<recipe>-scene.glb (body + yard, preview only)
+python3 $ROOT/tools/buildings/kit.py <prop>              # → kit-<prop>.glb (one KIT_PROPS decoration)
+python3 $ROOT/tools/buildings/market.py <part>           # hero_house.py / mira_house.py work the same for their props
+node $ROOT/tools/buildings/check-building.cjs Kit-<recipe>.glb   # doors reachable, walls block, steps rise
+node $ROOT/tools/buildings/check-props.cjs kit                   # every prop blocks its footprint, walker free 3 m away
+```
+
+For release builds set `AGRENOR_ATLAS=agrenor-atlas-v1`: the GLB then points at the shared
+`agrenor-atlas-v1/{paint,glow,relief}.png` instead of embedding 4 MB of textures, so a prop is tens of KB. Released files
+go flat into `assets/village-town/3d/`: `building-<recipe>.glb.gz` + `.site.json`, props `<group>-<prop>.glb` + `.site.json`
+(groups hero, mira, market, kit), with the atlas folder next to them. Update that folder's README.
+
+Render for review with `tools/render-glb-iso` (render.html + shot.cjs, three@0.170, Playwright):
+`node shot.cjs "m=Kit-x.glb&fit=1&exp=1.55&sun=3&hemi=1.7" out.png`. Always compare against the source painting side by
+side at the same size on gray (200,200,200), and show the user the before/after sheet.
+
+## Frame
+
+Z is up. The map camera sees the **−y side (lower left)** and the **+x side (lower right)**. Unturned, the front gable and
+main door face −y and the shop side is +x (east). `turn=1` mirrors then turns the whole building 90° so the long side faces
+the camera; site data (blocks, floors, doors) turns with it. Every helper that calls `axis()` must restore the frame with
+`axis()` when done. The sun comes from the back left, so the two visible sides are in shade: check colours in the render,
+not by number.
+
+## Recipe keys (building())
+
+| key | meaning |
+|---|---|
+| `seed`, `style` | randomness; style set `fernvale`, `fernvale-green`, `snow`, `harbor`, `healer` (tiles, ridge, stone) |
+| `w`, `d`, `eave`, `slope`, `overhang` | footprint (x, y), eave height, roof slope, roof overhang |
+| `storeys` | 1 or 2; with 1 the ground floor reaches the eave, no jetty, no upper |
+| `base` | ground floor: `stone`, `timber`, `plaster` |
+| `upper`, `jetty` | upper floor `half` / `plaster` / `stone`; jetty overhang toward front and east |
+| `flare`, `posts` | bell-cast eaves (a, b); ridge posts at both gable ends |
+| `entry`, `door_x` | front entrance `arch-hood` / `porch` / `plain` at x; door trigger `main` |
+| `front_windows`, `ground_windows`, `east_windows`, `trailing` | window x positions per wall; hanging flowers |
+| `shop`, `side_door` | east shop opening (y0, y1) with goods shelves; east side door y (`None` = none) |
+| `cross`, `dormers`, `wing`, `updoor`, `shed` | major extras: cross gables `[(side, along, width)]`, dormers `[(side, along)]`, rear wing `dict(w,d,x)`, upper door on the east, open work shed `dict(w,d,y)` (forge hearth) |
+| `chimney` | `(x, y, 'iron'|'pot'[, width])` |
+| `marker`, `emblem`, `banner` | landmark type for emblem + signs: `market`, `shop`, `bakery`, `healer`, `forge` |
+| `ivy`, `spires` | climbing green on the corners; corner pinnacles (healer) |
+| `yard`, `back_stalls`, `front_stall` | yard template: `market` (default), `home`, `garden`, or a key of `YARDS` |
+
+Existing recipes to start from: market-a/b/c, house-hero-a/b, house-mira-a/b, forge-a/b, shop-a, bakery-a, healer-a.
+Copy the closest one, change a few keys, keep the seed unique.
+
+## Guardrails (check())
+
+- jetty ≤ 0.5 m · footprint d/w between 0.8 and 1.6 · roof slope 0.8–1.7
+- at most **2 major extras** (cross gables, dormers, wing, upper door, shed)
+- at most **3 materials** (base, upper, roof tiles)
+- yard: no prop within 1.25 m of the door line in front of the door · at most 14 props
+
+A recipe that fails the guardrails is a design problem; change the recipe, not the rule.
+
+## Yards and props
+
+`surround(r)` returns `(prop, x, y, quarter_turns)` slots in the unturned frame. Slot names from `LIB` (`stall`, `small`,
+`green`, `sign`, `awning`, `yard`, `garden`, …) are filled by the seed without repeats; literal names (`sign-forge`,
+`bread-oven`) are placed as is. `YARDS[type]` holds the signature layout per landmark type; the standing sign is always in
+it. New props: write a function in kit.py, add it to `KIT_PROPS` (name → (fn, origin)), give it a blocker with `place()`,
+then run check-props. Props from other builders are named `hero:<part>` / `mira:<part>`.
+
+## Adding a piece or a type
+
+1. Put new pieces in a separate file that imports kit (another thread already does this for villager houses in
+   `tools/buildings/villager.py`); move them into kit.py only when more than one type uses them.
+2. A piece draws on the wall plane y=0 of the current frame, outside −y, and emits its own `place()` blockers,
+   `floor` steps and door `trigger()`s. Mark new semantic parts when they are made.
+3. Add the recipe, run the body, `check-building`, the scene, and a render next to the painting.
+4. Report triangles, file size, what still differs from the painting, and what the user must choose.
