@@ -10751,16 +10751,14 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 - เพิ่ม `.claude/skills/create-agrenor-building/` พร้อมตัวสร้าง Hotel V5 และชุดตรวจการชน อ้างโมเดลจาก agrenor-assets และแยกมุมกล้องพรีวิวออกจากมุมแผนที่ 2:1 ไม่มีการเปลี่ยนแปลงตัวเกม
 
-<<<<<<< HEAD
-## 16 ธ.ค. 2026 · โมเดล 3D สมาคมนักผจญภัย (Guild V1 · ต้นแบบ ยังไม่ต่อเข้าเกม)
-
-- `assets/village-town/guild-v1/` (repo ภาพ): `Guild-v1.glb.gz` 168,926 สามเหลี่ยม วัสดุชุดเดียวกับ Hotel V5 · `site.json` ผนัง 3 ส่วน ราวบันได กระถาง ถัง ลัง กระดานภารกิจ บันได 4 ขั้น ประตู main/service · `check.cjs` ผ่าน 12 มุม/ขนาด · `guild-v1-render.webp` ภาพมุมกล้องเกม
-- ตัวสร้าง `.claude/skills/create-agrenor-building/scripts/guild.py` (ดัดแปลงจาก hotel.py) สร้างไฟล์ชุดเดิมตรงทุกไบต์
-- เกมยังใช้ภาพ `assets/objects/adventurer-guild.webp` เหมือนเดิม
-=======
 ## v98.1487 · 16 ธ.ค. 2026 · ซูมกล้องออก ตัวละครเล็กลง 30%
 
 - ผู้สร้างขอ: มุมกล้องเริ่มต้นซูมออกให้ตัวเอกเล็กลง 30% ทั้งในเมืองและตอนต่อสู้
 - `js/char-size.js` `TOWN_ZOOM` 2.55 → 1.785 (×0.7) · แผนที่หมู่บ้าน แผนที่ย่อย/เมือง ห้องในอาคาร และกล้องต่อสู้ (`baseZoom` ใช้ `heroScreenPx`) ตามค่านี้ทั้งหมด จึงยังขนาดเท่ากันทุกฉาก
 - หมุนล้อซูมยังได้ ×0.82–×1.3 รอบค่าเริ่มต้นเหมือนเดิม
->>>>>>> origin/main
+
+## 16 ธ.ค. 2026 · โมเดล 3D สมาคมนักผจญภัย (Guild V1 · ต้นแบบ ยังไม่ต่อเข้าเกม)
+
+- `assets/village-town/guild-v1/` (repo ภาพ): `Guild-v1.glb.gz` 168,926 สามเหลี่ยม วัสดุชุดเดียวกับ Hotel V5 · `site.json` ผนัง 3 ส่วน ราวบันได กระถาง ถัง ลัง กระดานภารกิจ บันได 4 ขั้น ประตู main/service · `check.cjs` ผ่าน 12 มุม/ขนาด · `guild-v1-render.webp` ภาพมุมกล้องเกม
+- ตัวสร้าง `.claude/skills/create-agrenor-building/scripts/guild.py` (ดัดแปลงจาก hotel.py) สร้างไฟล์ชุดเดิมตรงทุกไบต์
+- เกมยังใช้ภาพ `assets/objects/adventurer-guild.webp` เหมือนเดิม
