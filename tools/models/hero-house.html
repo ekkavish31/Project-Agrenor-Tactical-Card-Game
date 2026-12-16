@@ -1,0 +1,35 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<!-- v98.1487 · build the hero's house model (hero-house-model.mjs), render it with the village 2:1 camera (same as tools/render-glb-iso/render.html)
+     and export .glb + site.json. Served next to a copy of three (./three) and the model module (./hero-house-model.mjs); driven by shot-house.cjs.
+     ?yaw= radians · ?ppu= px per metre · ?exp= ?sun= ?hemi= light · ?glb=1 also export the model (window.GLB = base64) -->
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { buildHeroHouse } from './hero-house-model.mjs';
+const P = new URLSearchParams(location.search), W = +(P.get('w') || 1312), H = +(P.get('h') || 1199);
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(+(P.get('pr') || 1));
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = +(P.get('exp') || 1.1); R.setClearColor(0, 0);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
+const S = new THREE.Scene();
+S.add(new THREE.HemisphereLight(0xffe7c4, 0x4a3520, +(P.get('hemi') || 1.6)));
+const sun = new THREE.DirectionalLight(0xffc880, +(P.get('sun') || 3.4)); sun.position.set(-8, 30, 18); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 120 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = .02; S.add(sun);
+const { group: M, site } = buildHeroHouse(THREE, document); M.rotation.y = +(P.get('yaw') || 0); S.add(M); M.updateMatrixWorld(true);
+const dir = new THREE.Vector3(1, Math.tan(Math.PI / 6) * Math.SQRT2, 1).normalize();
+const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 500); C.position.copy(dir.clone().multiplyScalar(100)); C.lookAt(0, 0, 0); C.updateMatrixWorld();
+const box = new THREE.Box3().setFromObject(M), pts = [];
+for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+const inv = C.matrixWorldInverse, cs = pts.map(p => p.clone().applyMatrix4(inv)), xs = cs.map(p => p.x), ys = cs.map(p => p.y);
+const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+const scale = +(P.get('ppu') || 0) || Math.min(W * .97 / bw, H * .97 / bh);
+const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+C.left = cx - W / 2 / scale; C.right = cx + W / 2 / scale; C.top = cy + H / 2 / scale; C.bottom = cy - H / 2 / scale; C.updateProjectionMatrix();
+/* where the main door lands in the picture (anchor for the editor's cam record) */
+const d = site.doors.main, F = new THREE.Vector3(d.u, 0, -d.v).applyMatrix4(M.matrixWorld).applyMatrix4(inv);
+R.render(S, C);
+let tris = 0; M.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 });
+const W0 = new THREE.Vector3(d.u, 0, -d.v).applyMatrix4(M.matrixWorld);
+window.INFO = { W, H, ppu: scale, tris: Math.round(tris), door: [(F.x - cx) * scale + W / 2, (cy - F.y) * scale + H / 2], cam: { W, H, ppu: +scale.toFixed(3), fx: +W0.x.toFixed(3), fz: +W0.z.toFixed(3), ax: +(((F.x - cx) * scale + W / 2) / W).toFixed(4), ay: +(((cy - F.y) * scale + H / 2) / H).toFixed(4), yaw: +(P.get('yaw') || 0) }, site };
+if (P.get('glb')) { M.rotation.y = 0; M.updateMatrixWorld(true); const buf = await new GLTFExporter().parseAsync(M, { binary: true, maxTextureSize: 1024 }); let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); window.GLB = btoa(s) }
+window.DONE = true;
+</script></body></html>
