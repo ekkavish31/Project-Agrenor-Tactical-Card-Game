@@ -318,6 +318,8 @@ RIDGE=['c3592b','d06735','e17c41','813721']
 def set_tiles(cols,ridge=None):
  red[:]=cols
  if ridge:RIDGE[:]=ridge
+import os
+ATLAS=os.environ.get('AGRENOR_ATLAS') or None   # env AGRENOR_ATLAS = folder name (e.g. 'agrenor-atlas-v1') to reference the shared atlas instead of embedding it
 def emit(OUT,name,ox=0,oy=0):
  """move the part so (ox,oy) is its origin, bake AO and write OUT.glb · OUT.site.json · OUT.data · OUT.meta"""
  axis()
@@ -354,16 +356,19 @@ def emit(OUT,name,ox=0,oy=0):
  c=np.round(255*(c/255)**2.2).astype('B')
  d=v.tobytes()+c.tobytes()+f.tobytes()
  g=dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name='Agrenor | '+name)],meshes=[dict(primitives=[dict(attributes=dict(POSITION=0,COLOR_0=1),indices=2,material=0)])],materials=[dict(doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=1))],buffers=[dict(byteLength=len(d))],bufferViews=[dict(buffer=0,byteOffset=o,byteLength=l) for o,l in [(0,v.nbytes),(v.nbytes,c.nbytes),(16*len(v),f.nbytes)]],accessors=[dict(bufferView=0,componentType=5126,count=len(v),type='VEC3',min=v.min(0).tolist(),max=v.max(0).tolist()),dict(bufferView=1,componentType=5121,count=len(v),type='VEC4',normalized=True),dict(bufferView=2,componentType=5125,count=f.size,type='SCALAR')])
- g['bufferViews']+=[dict(buffer=0,byteOffset=len(d),byteLength=uv.nbytes),dict(buffer=0,byteOffset=len(d)+uv.nbytes,byteLength=len(png))]
+ if ATLAS:png=b''
+ g['bufferViews']+=[dict(buffer=0,byteOffset=len(d),byteLength=uv.nbytes)]+([] if ATLAS else [dict(buffer=0,byteOffset=len(d)+uv.nbytes,byteLength=len(png))])
  g['accessors'].append(dict(bufferView=3,componentType=5126,count=len(v),type='VEC2'))
  g['meshes'][0]['primitives'][0]['attributes']['TEXCOORD_0']=3
- g['images']=[dict(bufferView=4,mimeType='image/png')]
+ g['images']=[dict(uri=ATLAS+'/paint.png')] if ATLAS else [dict(bufferView=4,mimeType='image/png')]
  g['textures']=[dict(source=0)]
  g['materials'][0]['pbrMetallicRoughness']['baseColorTexture']=dict(index=0)
  g['materials'][0]['name']='TalChor | timber, clay, stone'
  d+=uv.tobytes()+png
  d+=bytes(-len(d)%4)
  for i,name in enumerate(['glow','relief']):
+  if ATLAS:
+   g['images'].append(dict(uri=ATLAS+'/'+name+'.png'));g['textures'].append(dict(source=1+i));continue
   pic=open(name+'.png','rb').read()
   g['bufferViews'].append(dict(buffer=0,byteOffset=len(d),byteLength=len(pic)))
   g['images'].append(dict(bufferView=5+i,mimeType='image/png'))

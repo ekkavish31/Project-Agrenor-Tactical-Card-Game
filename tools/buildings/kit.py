@@ -123,10 +123,12 @@ def banner(z,c=redc):
 def building(r):
  R.seed(r.get('seed',1));style(r.get('style','fernvale'))
  MX,MY,H1,H,S=r['w'],r['d'],2.6,r.get('eave',4.0),r.get('slope',1.15)
- J=r.get('jetty',0);up=r.get('upper','half');bk=r.get('base','stone')
+ J=r.get('jetty',0);up=r.get('upper','half');bk=r.get('base','stone');one=r.get('storeys',2)==1
+ if one:H1,J,up=H,0,'none'                       # single storey: the ground floor reaches the eave
+ wz=1.6 if one else H1+1.35                      # window height on the front / sides
  UX,UY,UL,UD=J/2,-J/2,MX+J,MY+J
  axis();box(0,0,H1/2,MX,MY,H1,wall);place("wall",0,0,MX+.3,MY+.3)
- box(UX,UY,(H1+H)/2,UL,UD,H-H1,wall)
+ if not one:box(UX,UY,(H1+H)/2,UL,UD,H-H1,wall)
  RW,RD,RZ=UL+.1,UD+r.get('overhang',1.0),H+.05;top=RZ+S*RW/2
  axis(UX,UY,0);roof(RW,RD,RZ,S,.36)
  if r.get('flare'):flare(RW,RD,RZ,*r['flare'])
@@ -140,12 +142,12 @@ def building(r):
   axis(BX,MY/2+BD/2+.1,0);roof(BL+.1,BD+.9,BH+.05,S,.36)
   if r.get('flare'):flare(BL+.1,BD+.9,BH+.05,.6)
   ridge_post(0,BD/2+.55,BH+.05+S*(BL+.1)/2+.1,.9)
-  axis(BX,MY/2+BD,2);gable(BL,BH,S*BL/2);base(bk,BL,H1,[]);upper(up,BL,H1,BH-H1,[-BL/2,0,BL/2])
-  axis(BX+BL/2,MY/2+BD/2,1);base(bk,BD,H1,[]);upper(up,BD,H1,BH-H1,[-BD/2,BD/2])
-  axis(BX-BL/2,MY/2+BD/2,3);base(bk,BD,H1,[]);upper(up,BD,H1,BH-H1,[-BD/2,BD/2])
+  axis(BX,MY/2+BD,2);gable(BL,BH,S*BL/2);base(bk,BL,min(H1,BH),[]);upper(up,BL,H1,BH-H1,[-BL/2,0,BL/2])
+  axis(BX+BL/2,MY/2+BD/2,1);base(bk,BD,min(H1,BH),[]);upper(up,BD,H1,BH-H1,[-BD/2,BD/2])
+  axis(BX-BL/2,MY/2+BD/2,3);base(bk,BD,min(H1,BH),[]);upper(up,BD,H1,BH-H1,[-BD/2,BD/2])
  # front: ground floor, entrance, jetty, upper windows, gable timbers, marker
  dx=r.get('door_x',-.9);axis(0,-MY/2,0)
- base(bk,MX,H1,[(dx-1.1,dx+1.1,0,3.3)])
+ base(bk,MX,H1,[(dx-1.1,dx+1.1,0,3.3)]+([(x-.6,x+.6,.9,2.4) for x in r.get('front_windows',[])] if one else []))
  if bk!='timber':
   for k in [-1,1]:
    for i in range(7):box(k*MX/2,-.05,.18+i*.36,.4 if i%2 else .26,.3,.34,pick(rock))
@@ -160,8 +162,8 @@ def building(r):
  upper(up,UL,H1+.2,H-H1-.2,[-UL/2,-1.95,1.95,UL/2],[(-2.55,1),(2.55,-1)])
  fw=r.get('front_windows',[-1.2,1.2])
  for x in fw:
-  win(x,0,H1+1.35,.62,True,'lead');box(x,-.4,H1+.65,1.3,.36,.24,wood);flowers(x,-.45,H1+.9,1.2)
-  if r.get('trailing',True):flowers(x,-.6,H1+.5,.9)
+  win(x,0,wz,.62,True,'lead');box(x,-.4,wz-.7,1.3,.36,.24,wood);flowers(x,-.45,wz-.45,1.2)
+  if r.get('trailing',True):flowers(x,-.6,wz-.85,.9)
  if r.get('banner',True):banner(H1+1.65)
  box(0,-.1,H+.05,UL+.2,.24,.24,wood)
  box(0,-.1,H+1.45,min(2.9,UL*.5),.22,.2,wood);box(0,-.1,H+2.4,.24,.22,1.9,wood)
@@ -175,9 +177,12 @@ def building(r):
  holes=[(sh[0],sh[1],.95,2.45)] if sh else []
  sd=r.get('side_door',MY/2-.9)
  if sd is not None:holes.append((sd-.6,sd+.6,0,2.3))
+ gw=r.get('ground_windows',[])
+ holes+=[(x-.6,x+.6,.9,2.4) for x in gw]
  base(bk,MY,H1,holes)
  if sh:shop(MY,H1,*sh)
  if sd is not None:side_door(sd)
+ for x in gw:win(x,0,1.6,.62,True,'lead');box(x,-.4,.9,1.3,.36,.24,wood);flowers(x,-.45,1.15,1.2)
  if J:
   for x in [-MY/2+.25,0,MY/2-.25]:corbel(x,H1,J)
  axis(MX/2+J,UY,1)
@@ -185,10 +190,11 @@ def building(r):
   box(0,-.1,H1+.12,UD+.25,.3,.26,wood)
   for i in range(15):box(-UD/2+.3+i*(UD-.6)/14,-.22,H1-.02,.14,.2,.14,oak)
  upper(up,UD,H1+.2,H-H1-.2,[-UD/2,-2.6,-.75,1.15,UD/2],[(-3.0,1),(-1.95,-1)])
- for x in r.get('east_windows',[-1.7]):
+ for x in ([] if one else r.get('east_windows',[-1.7])):
   win(x,0,H1+.85,.62,False,'lead');box(x,-.4,H1+.2,1.2,.34,.22,wood);flowers(x,-.45,H1+.42,1.05)
  if r.get('updoor') is not None:updoor(r['updoor'],H1,H)
- box(0,-.28,H-.12,UD+.5,.16,.14,iron);cyl(-UD/2+.3,-.3,(H1+H)/2+.1,.07,H-H1-.2,iron,8)
+ box(0,-.28,H-.12,UD+.5,.16,.14,iron)
+ if not one:cyl(-UD/2+.3,-.3,(H1+H)/2+.1,.07,H-H1-.2,iron,8)
  for side,along,GW in r.get('cross',[]):
   GH,GS=1.25,1.0
   xf=side*(MX/2+J*(side>0)-.15)+(0 if side>0 else 0)
@@ -207,8 +213,13 @@ def building(r):
   axis(x+side*.15,along,1 if side>0 else 3);roof(2.0,1.4,H+S*(inset-.2)-.35+1.32,.95,.3)
  # west and back
  axis(-MX/2,0,3);base(bk,MY,H1,[]);upper(up,MY,H1,H-H1,[-MY/2,-1.5,1.5,MY/2])
- for k in [-1,1]:win(k*1.6,0,H1+.8,.55,True,'lead')
+ for k in [-1,1]:win(k*1.6,0,1.6 if one else H1+.8,.55,True,'lead')
  axis(0,MY/2,2);base(bk,MX,H1,[]);axis(UX,MY/2,2);upper(up,UL,H1,H-H1,[-UL/2,UL/2])
+ if r.get('ivy'):
+  for fr,xs in [((0,-MY/2,0),[-MX/2+.15,MX/2-.15]),((MX/2,0,1),[-MY/2+.15,MY/2-.15])]:
+   axis(*fr)
+   for x in xs:
+    for j in range(int(H/.3)):flowers(x+.1*sin(j*1.7),-.22,.4+j*.28,.45)
  c=r.get('chimney')
  if c:
   axis();cx,cy=UX+c[0],c[1];chimney(cx,cy,RZ+S*(RW/2-abs(c[0]))+1.7,c[2] if len(c)>2 else 'iron',H)
@@ -219,7 +230,22 @@ LIB={'stall':['stall-produce','stall-goods','stall-cloth'],'small':['fruit-crate
 def prop(name):
  mod,n=(mk,name) if ':' not in name else ({'hero':hh,'mira':mh}[name.split(':')[0]],name.split(':')[1])
  fn,(ox,oy)=mod.PARTS[n];return fn,ox,oy
+LIB.update({'yard':['hero:woodshed','hero:lean-to','hero:workbench','hero:chopping-stumps','hero:weapon-rack','hero:training-dummy'],
+ 'garden':['mira:garden-bench','mira:planter','mira:flower-bush','mira:lupins','hero:bush','hero:flower-pot']})
 def surround(r):
+ if r.get('yard','market')!='market':return home_yard(r)
+ return market_yard(r)
+def home_yard(r):
+ """house yard template: greens beside the door, a work yard (home) or a garden along the long side, smalls at the back corner"""
+ MX,MY=r['w'],r['d'];rnd=R.Random(r.get('seed',1)*7+3);dx=r.get('door_x',0);kind=r['yard']
+ out=[('green',dx-1.9,-MY/2-.7,0),('green',dx+1.9,-MY/2-.7,0),('sign' if kind=='garden' else 'small',dx+2.6,-MY/2-1.4,0)]
+ for y in [-MY/4,MY/4]:out.append((kind if kind!='home' else 'yard',MX/2+1.8,y,1))
+ out+=[('small',MX/2+.9,MY/2-.4,0),('green',-MX/2-.7,-MY/2-.5,0)]
+ used=set();res=[]
+ for k,x,y,a in out:
+  opts=[p for p in LIB[k] if p not in used] or LIB[k];p=rnd.choice(opts);used.add(p);res.append((p,x,y,a))
+ return res
+def market_yard(r):
  """market yard template: awning along the shop, stalls beyond the back corner and beside the door, smalls by the steps"""
  MX,MY,J=r['w'],r['d'],r.get('jetty',0);rnd=R.Random(r.get('seed',1)*7+3);out=[]
  sh=r.get('shop',(-MY/2+.1,1.2))
