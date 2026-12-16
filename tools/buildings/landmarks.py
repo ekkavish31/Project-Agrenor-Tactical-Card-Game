@@ -96,15 +96,78 @@ def ribbon(pts,w,c):
   ux,uy=-dy/n*w/2,dx/n*w/2;L.append((x+ux,y+uy,z));Rr.append((x-ux,y-uy,z))
  for i in range(len(pts)-1):
   face(c,L[i],Rr[i],Rr[i+1],L[i+1]);face(c,L[i+1],Rr[i+1],Rr[i],L[i])
-def stream(x0,y0,z0,vx,vy,z1,w=.2,c=None,g=4.0,vz=0.0):
- """falling water from (x0,y0,z0) with speed (vx,vy,vz) until z1: a round tube with a bright core, foam ring at the end"""
- c=c or foam;T=(vz+sqrt(vz*vz+4*g*max(z0-z1,.01)))/(2*g)
- pts=[(x0+vx*T*i/16,y0+vy*T*i/16,z0+vz*T*i/16-g*(T*i/16)**2) for i in range(17)]
- tube(pts,w*.42,'f4feff',8,1.3);tube([(x,y,z+.012) for x,y,z in pts[1:]],w*.2,'ffffff',6,1.5)
- for k in [-1,1]:tube([(x+k*w*.3*i/16,y-k*w*.3*i/16,z) for i,(x,y,z) in enumerate(pts)][4:],w*.1,'eafcff',5,1.6)
- x,y,_=pts[-1]
- for i in range(10):a=i*tau/10;gem(x+w*.9*cos(a),y+w*.9*sin(a),z1+.05,.06,'ffffff')
- ringwall(w*.5,w*1.6,z1-.01,z1+.025,foam,x,y,n=16)
+def _hex(rgb):return '%02x%02x%02x'%tuple(max(0,min(255,round(v))) for v in rgb)
+def _rgb(h):return tuple(int(h[k:k+2],16) for k in (0,2,4))
+def _mix(a,b,t):return tuple(x+(y-x)*t for x,y in zip(a,b))
+def vface(pts,cols):
+ """face with one colour per corner (smooth gradients); samples the plain white corner of the atlas"""
+ n=len(ap.V);ap.V.extend(ap.pt(*v) for v in pts);ap.C.extend(cols);ap.UV.extend([(.125,.25)]*len(pts))
+ for k in range(2,len(pts)):ap.F.append((n,n+k-1,n+k))
+W_DEEP,W_MID,W_LIGHT,W_FOAM=_rgb('0f86a2'),_rgb('1fb0c0'),_rgb('9af2ea'),_rgb('f0fffc')
+_CJ={}
+def _caust(x,y,S=.46):
+ """soft caustic network: bright where two jittered cell centres are equally near (cell borders), fading inward"""
+ x+=.06*sin(y*5.1);y+=.06*sin(x*4.3);i0,j0=floor(x/S),floor(y/S);d1=d2=9
+ for i in range(i0-1,i0+2):
+  for j in range(j0-1,j0+2):
+   if (i,j) not in _CJ:g=R.Random(i*7919+j*104729);_CJ[i,j]=((i+g.uniform(.15,.85))*S,(j+g.uniform(.15,.85))*S)
+   d=hypot(x-_CJ[i,j][0],y-_CJ[i,j][1])
+   if d<d1:d1,d2=d,d1
+   elif d<d2:d2=d
+ return max(0,1-(d2-d1)/(.16*S))**1.6
+def water_surface(r0,r1,z,hits=(),cx=0,cy=0,cell=.065):
+ """round water surface with smooth colour: darker at the wall, soft light bands, ripples spreading from the falls"""
+ nr=max(2,round((r1-r0)/cell));na=max(24,round(tau*r1/cell))
+ def col(r,a):
+  x,y=cx+r*cos(a),cy+r*sin(a);e=(r-r0)/(r1-r0+1e-6)
+  c=_mix(W_MID,W_DEEP,max(0,e-.55)/.45)                      # deeper colour toward the wall
+  if r0>0:c=_mix(c,W_DEEP,max(0,.25-e)/.25*.6)                 # and at the foot of the pedestal
+  t=_caust(x,y)*.62+max(0,sin(1.3*x-.9*y))**2*.1             # soft light cells like sunlight through ripples
+  for hx,hy in hits:
+   d=hypot(x-hx,y-hy)
+   if d<1.6:t=max(t,(.5+.5*cos(d*9.0))*(1-d/1.6)**1.5*.75)
+   if d<.32:t=max(t,1-d/.32)
+  return _hex(_mix(c,W_LIGHT if t<.7 else W_FOAM,min(1,t)))
+ R_=[r0+(r1-r0)*k/nr for k in range(nr+1)];A_=[tau*k/na for k in range(na+1)]
+ G=[[col(r,a) for a in A_] for r in R_]
+ for k in range(nr):
+  for m in range(na):
+   a,b,ra,rb=A_[m],A_[m+1],R_[k],R_[k+1]
+   q=[P(ra,a,z,cx,cy),P(ra,b,z,cx,cy),P(rb,b,z,cx,cy),P(rb,a,z,cx,cy)];cs=[G[k][m],G[k][m+1],G[k+1][m+1],G[k+1][m]]
+   if ra<1e-4:vface([q[0],q[3],q[2]],[cs[0],cs[3],cs[2]])
+   else:vface(q[::-1],cs[::-1])
+def vtube(pts,radii,cols,n=8):
+ """tube with a radius and colour per point"""
+ rings=[];u=None
+ for i,p in enumerate(pts):
+  j=min(i+1,len(pts)-1);k=max(i-1,0);t=_n(tuple(pts[j][m]-pts[k][m] for m in range(3)))
+  if u is None:u=_frame(t)[0]
+  else:dp=sum(u[m]*t[m] for m in range(3));u=_n(tuple(u[m]-dp*t[m] for m in range(3)))
+  v=_x(t,u);rings.append([tuple(p[m]+(u[m]*cos(a*tau/n)+v[m]*sin(a*tau/n))*radii[i] for m in range(3)) for a in range(n)])
+ for i in range(len(rings)-1):
+  A_,B_=rings[i],rings[i+1]
+  for k in range(n):vface([A_[k],A_[(k+1)%n],B_[(k+1)%n],B_[k]],[cols[i],cols[i],cols[i+1],cols[i+1]])
+def stream(x0,y0,z0,vx,vy,z1,w=.2,c=None,g=4.0,vz=0.0,strands=5):
+ """falling water: a loose bundle of thin strands that spread and thin out as they fall, white at the lip,
+ clearer below, with spray where they land. Returns the landing point."""
+ R2=R.Random(int(x0*97+y0*31)&0xffff);end=None
+ for s_ in range(strands):
+  f=1+(s_-(strands-1)/2)*.07;off=(s_-(strands-1)/2)*w*.085
+  sx,sy=-vy,vx;l=hypot(sx,sy) or 1;ox,oy=sx/l*off,sy/l*off
+  T=(vz*f+sqrt((vz*f)**2+4*g*max(z0-z1,.01)))/(2*g);N=14;pts=[];rad=[];cols=[]
+  for i in range(N+1):
+   t=T*i/N;wob=.012*sin(i*1.7+s_*2.1)
+   pts.append((x0+ox*(1+i/N*.8)+vx*f*t+wob,y0+oy*(1+i/N*.8)+vy*f*t-wob,z0+vz*f*t-g*t*t))
+   rad.append(w*(.2 if s_ in (strands//2,) else .15)*(1-.35*i/N)*R2.uniform(.85,1.1))
+   cols.append(_hex(_mix(W_FOAM,W_LIGHT,min(1,i/N*1.2)*(.5 if s_==strands//2 else .8))))
+  vtube(pts,rad,cols,7)
+  if s_==strands//2:end=pts[-1]
+ x,y,_=end
+ for i in range(12):                                  # spray: droplets thrown up and out
+  a=i*tau/12+R2.uniform(-.2,.2);d=R2.uniform(.08,.26)
+  gem(x+d*cos(a),y+d*sin(a),z1+R2.uniform(.04,.16),R2.uniform(.025,.05),'f4fffd')
+ nfo=20;rim=[(x+w*1.5*cos(k*tau/nfo)*R2.uniform(.8,1.2),y+w*1.5*sin(k*tau/nfo)*R2.uniform(.8,1.2),z1+.012) for k in range(nfo)]
+ for k in range(nfo):vface([(x,y,z1+.03),rim[k],rim[(k+1)%nfo]],[_hex(W_FOAM),_hex(_mix(W_FOAM,W_LIGHT,.7)),_hex(_mix(W_FOAM,W_LIGHT,.7))])
  return x,y
 def capsule(p0,p1,r0,r1,c):
  """smooth tapered rod with round ends (limbs, folds, hair)"""
@@ -174,8 +237,6 @@ def fountain(r):
  ringwall(RI-.08,RO+.1,HR,HR+.14,marble,n=96)
  ringwall(RO+.08,RO+.11,HR-.05,HR+.02,gold,n=96,top=True,inner=False)
  ringwall(RO+.02,RO+.05,.3,.36,gold,n=96)
- ringwall(0,RI,0,WL,water,n=96,inner=False,outer=False)
- ringwall(RI-.35,RI,WL+.002,WL+.004,deep,n=96,inner=False,outer=False,top=True);caustics(RI,WL+.008,cell=.27,rmin=1.35)
  steps_a=-pi/2;gap=.55
  for i in range(28):
   a=i*tau/28
@@ -213,15 +274,16 @@ def fountain(r):
  for i in range(16):a=i*tau/16;capsule(P(.9,a,bz+.1),P(1.5,a,bz+.58),.05,.07,marble)
  for i in range(8):a=i*tau/8+tau/16;gem(1.38*cos(a),1.38*sin(a),bz+.36,.12,gold)
  ringwall(1.45,1.7,bz+.74,bz+.86,marble,n=64);ringwall(1.66,1.72,bz+.64,bz+.72,gold,n=64)
- ringwall(0,1.47,bz+.3,bz+.72,water,n=64,inner=False,outer=False);caustics(1.42,bz+.725,cell=.22,rmin=.55)
  for i in range(16):a=i*tau/16;sphere(1.7*cos(a),1.7*sin(a),bz+.8,.07,marble,6)
+ low=[]
  for i in range(4):
   a=i*tau/4+tau/8;x,y,_=P(1.7,a,0)
   sphere(x,y,bz+.62,.17,gold,10);sphere(x+.1*cos(a),y+.1*sin(a),bz+.6,.09,'c99a3a',8)
-  stream(x+.16*cos(a),y+.16*sin(a),bz+.56,.5*cos(a),.5*sin(a),WL,.16)
+  low.append(stream(x+.16*cos(a),y+.16*sin(a),bz+.56,.5*cos(a),.5*sin(a),WL+.01,.3,strands=7))
  cyl(0,0,bz+.8,.55,.2,marble,24);cyl(0,0,bz+.91,.57,.05,gold,24)
  (lx,ly,lz),d=figure(-.12,.12,bz+.94,1.6,urn_pour=True)
- stream(lx,ly,lz,d[0]*.9,d[1]*.9,bz+.72,.15,vz=d[2]*.9)
+ up=[stream(lx,ly,lz,d[0]*.9,d[1]*.9,bz+.73,.24,vz=d[2]*.9,strands=6)]
+ water_surface(1.35,RI,WL,low);water_surface(0,1.47,bz+.72,up)
  place("basin",0,0,RO+.35)
 def disc_x(x,y,z,r,c,t=.06,n=16):
  """vertical disc facing ±x (scroll ends of the steps)"""
