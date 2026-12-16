@@ -1,4 +1,4 @@
-/* v98.1487 · node tools/test-world-lore.cjs — the lore-scale world map PREVIEW (world-lore-preview.html → world-map.html?world=lore):
+/* v98.1488 · node tools/test-world-lore.cjs — the lore-scale world map PREVIEW (world-lore-preview.html → world-map.html?world=lore):
    js/world-lore.js (tools/build-world-lore.py) is well formed, the preview swaps it in only with ?world=lore, a hex takes ×1.45 the hours there,
    every town and destination is reachable from Fernvale, the canon places stand on open land, the ranges are fewer, longer pieces than on the game
    map (Nor'Qrad is one range, creator 15 Dec 2026), the preview plays on its own saves — and the normal game is unchanged. */

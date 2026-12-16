@@ -1,5 +1,5 @@
 /* v98.1306 · node tools/build-realm-proposals.cjs [--md] [--cells-only]
-   v98.1487 · --cells-only = write js/realm-cells.js only (after the terrain is re-read: the borders follow the new land) and keep js/realm-proposals.js:
+   v98.1488 · --cells-only = write js/realm-cells.js only (after the terrain is re-read: the borders follow the new land) and keep js/realm-proposals.js:
    every place in it is approved canon (§M14) with a name, so a re-read of the terrain must not move it. A full run re-picks places from the terrain.
    TODO §48.7 · border plan step 3 (creator 1 Dec 2026 "เริ่มขั้น 3 เลย"): PROPOSED places — not canon until the creator approves them by id.
    Read from the in-game world (js/world-norchorthal-k2.js terrain · js/realm-map.js realms · canon §M zones):
@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '.
 global.window = global; global.location = undefined;
 require(J('world-norchorthal.js')); require(J('world-norchorthal-k2.js')); const WSc = require(J('world-scale.js'));
 const G = require(J('world-gen.js')), SW = require(J('story-map-world.js')), RM = require(J('realm-map.js'));
-/* v98.1487 · the approved places pin their realm (js/realm-map.js), so read them before the realms — the game does the same */
+/* v98.1488 · the approved places pin their realm (js/realm-map.js), so read them before the realms — the game does the same */
 try { require(J('realm-proposals.js')) } catch (e) { }
 const w = G.generate(1), geo = WSc.geo, R = RM.realms(w, geo), T = w.tiles, K = (c, r) => c + ',' + r, at = (c, r) => T[K(c, r)];
 const realmOf = t => (t ? R.get(K(t.c, t.r)) : undefined);

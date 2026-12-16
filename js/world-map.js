@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const G = window.WorldGen, Q = new URLSearchParams(location.search), SAVE = window.WorldState?.WORLD || 'agrenor-world-v1';
-  /* v98.1487 · ?world=lore = PREVIEW of the lore-scale world (js/world-scale.js · js/world-lore.js): own saves (js/world-state.js), and the buttons that would open
+  /* v98.1488 · ?world=lore = PREVIEW of the lore-scale world (js/world-scale.js · js/world-lore.js): own saves (js/world-state.js), and the buttons that would open
      the real game's pages (village, farm) stay on the map instead, so trying the preview never mixes with the real game */
   const LORE = !!window.WorldScale?.lore;
   function leave(url) { if (LORE) { toast('พรีวิวแผนที่ใหม่: ปุ่มนี้พาเข้าหน้าเกมจริง จึงปิดไว้ในโหมดพรีวิว'); return } location.href = url }
@@ -76,7 +76,7 @@
     else for (const k in S.known || {}) nk[mapKey(k)] = 1;
     S.known = nk; S.worldScale = to.k; S.worldOrigin = to.o; save();
   }
-  /* v98.1487 · when the land under a save changes (the lore-scale preview ?world=lore re-reads it from the painting: Nor'Qrad is one high range) a position
+  /* v98.1488 · when the land under a save changes (the lore-scale preview ?world=lore re-reads it from the painting: Nor'Qrad is one high range) a position
      may stand on what is now a peak or a lake — it moves to the nearest hex you can stand on, and a bounty placed there is placed again (js/bounties.js). Cheap, runs on every load. */
   function fitLand() {
     const t0 = tile(S.pos.c, S.pos.r);
@@ -112,7 +112,7 @@
   }
   const isKnown = k => !!S.known[k] || visible.has(k);
   function revealArea(c, r, n) { for (const [a, b] of G.within(c, r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true }   /* v98.1309 · n in base-hex steps */
-  /* v98.1487 · km for a number of hexes on the real map, rounded for labels (a k2 hex is 6 km · 8.7 km in the lore-scale preview) ·
+  /* v98.1488 · km for a number of hexes on the real map, rounded for labels (a k2 hex is 6 km · 8.7 km in the lore-scale preview) ·
      KR = how much longer a hex is than the 12-km base hex the distance rules were tuned on (1 · 1.45 in the preview), so those rules keep covering the same hexes */
   const kmOf = n => Math.round(n * (G.KM || 1)), KR = ((G.KM || 6) * (G.SCALE || 1)) / 12
 

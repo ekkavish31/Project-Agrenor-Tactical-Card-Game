@@ -26,7 +26,7 @@
     return { kind: 'post', msg: '🏰 ด่านของ' + NAME[to] + ' — ค่าผ่าน ' + toll + ' 💰', toll };
   }
   /* ctx: { realm, frontier (hexes to the nearest other realm, in 12-km units), nearTown (km to the nearest town of the same realm), war, front (km to the Talchor–Nuleth line),
-          kr (v98.1487 · how much longer the map's hexes are than the 12-km ones these limits were tuned on: 1.45 in the lore-scale preview, so the limits cover the same hexes) } */
+          kr (v98.1488 · how much longer the map's hexes are than the 12-km ones these limits were tuned on: 1.45 in the lore-scale preview, so the limits cover the same hexes) } */
   function danger(ctx = {}) {
     const z = ctx.realm, war = ctx.war || 0, kr = ctx.kr || 1; let m = 1;
     if (z === null) m *= 1.4; else if (auto(z)) m *= 1.1;

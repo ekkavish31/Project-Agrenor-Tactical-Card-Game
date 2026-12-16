@@ -16,7 +16,7 @@
    actions and travel add their own minutes with advance(). */
 (function (root) {
   'use strict';
-  /* v98.1487 · the lore-scale map PREVIEW (world-map.html?world=lore and the pages it opens in frames, e.g. a fight) plays on its OWN saves, so trying it never
+  /* v98.1488 · the lore-scale map PREVIEW (world-map.html?world=lore and the pages it opens in frames, e.g. a fight) plays on its OWN saves, so trying it never
      changes the real game: the first time it copies the real game save, then works on the copy (see world-lore-preview.html) */
   function loreMode() { let w = root; for (let i = 0; i < 5 && w; i++) { try { if (/[?&]world=lore(&|#|$)/.test(w.location.search)) return true } catch (e) { return false } let p; try { p = w.parent } catch (e) { break } if (!p || p === w) break; w = p } return false }
   const LORE = loreMode(), REAL_KEY = 'three-card-forge-v4';
@@ -29,7 +29,7 @@
   // index.html: the game's own scripts share this global scope, so `s` and save() are reachable directly
   function local() { try { return typeof s !== 'undefined' && s && s.village ? { game: () => s, save: () => { try { save() } catch (e) { } }, heroName: () => { try { return heroName() } catch (e) { return '' } } } : null } catch (e) { return null } }
   function host() {
-    if (LORE) return null;   /* v98.1487 · the preview never writes into the live game */
+    if (LORE) return null;   /* v98.1488 · the preview never writes into the live game */
     const own = local(); if (own) return own;
     let w = root;
     for (let i = 0; i < 5; i++) {
@@ -44,7 +44,7 @@
   function standalone() {
     if (cache) return cache;
     let raw = null; try { raw = localStorage.getItem(KEY) } catch (e) { }
-    if (LORE && !raw) try { raw = localStorage.getItem(REAL_KEY) } catch (e) { }   /* v98.1487 · first preview visit: start from a copy of the real game */
+    if (LORE && !raw) try { raw = localStorage.getItem(REAL_KEY) } catch (e) { }   /* v98.1488 · first preview visit: start from a copy of the real game */
     cacheKey = (raw || LORE) ? KEY : STUB;
     if (!raw) try { raw = localStorage.getItem(STUB) } catch (e) { }
     try { cache = JSON.parse(raw || 'null') } catch (e) { cache = null }

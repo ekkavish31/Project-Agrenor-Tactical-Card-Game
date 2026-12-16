@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const NC = root.NORCHORTAL || null;   // v95.22: the real map of Nor'Chorthal (js/world-norchorthal.js); without it the old random map
-  const TK = NC?.time || 1;   /* v98.1487 · lore-scale preview (?world=lore · js/world-lore.js): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the normal map */
+  const TK = NC?.time || 1;   /* v98.1488 · lore-scale preview (?world=lore · js/world-lore.js): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the normal map */
   const COLS = NC ? NC.cols : 30, ROWS = NC ? NC.rows : 22, SC = NC?.scale || 1;   /* v98.612 · SC = 2 when the half-size-hex world is on (js/world-scale.js): every distance below that means "hexes" is multiplied by it */
   const BIOME = {
     grass: { name: 'ทุ่งหญ้า', cost: 2, pass: true },
