@@ -14,9 +14,9 @@
 | แท็ก | ค่า | ความหมาย |
 |---|---|---|
 | `kind` | `building` `prop` `tree` | ชนิด |
-| `role` | house inn shop smith bakery healer market temple guild hall warehouse gate fountain · street light sign work goods yard garden farm water plaza · tree | เป็นอะไร (ชื่อบทบาทเดียวกับ TB1 ของ `TOWN-BUILDER-STANDARD-TH.md`) |
+| `role` | house inn shop smith bakery healer market temple guild hall warehouse gate wall fence tower fountain · street light sign work goods yard garden farm water plaza · tree | เป็นอะไร (ชื่อบทบาทเดียวกับ TB1 ของ `TOWN-BUILDER-STANDARD-TH.md`) |
 | `with` | `any` หรือบทบาทอาคาร (smith shop bakery …) | ของชิ้นนี้ใช้แต่งลานของอาคารบทบาทไหน |
-| `place` | plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds | วางในพื้นที่แบบไหนได้ |
+| `place` | plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds perimeter (ขอบเมือง: กำแพง รั้วรอบ) | วางในพื้นที่แบบไหนได้ |
 | `style` | `common` talchor nuleth nirtal noluth urathal palfren texia | หน้าตาเข้ากับดินแดนไหน · `common` = ของสามัญที่ทุกแดนยืมได้ (ART-DIRECTION §1.5: บ่อน้ำ ลัง ถัง ฟาง เกวียน) |
 | `biome` | any temperate snow coast forest swamp mine plain lake | ภูมิประเทศ · **ต้นไม้ต้องระบุจริง ห้าม `any`** |
 | `tier` | hamlet village town capital camp | ขนาดชุมชนที่ใช้ได้ (บ้านชาวบ้านเล็กไม่ขึ้นในนครหลวง) |
@@ -48,3 +48,5 @@ AssetCatalog3D.pick({ kind: 'tree', place: 'forest-edge' }, ctx, seed, used)   /
 4. เพิ่มโมเดลใหม่ = เพิ่มแถวใน `js/asset-catalog-3d.js` ในคอมมิตเดียวกัน (เทสต์จะล้มถ้ามีไฟล์ใน `village-town/3d/` ที่ไม่มีแท็ก)
 
 - ชุดที่ 3 (v98.1497): อาคารเลคเคนโฮลด์ ธอร์นวอตช์ ทาลเมียร์ วิลโลว์ชอร์ และโรงสี · เมือง `talmir` = ป้อมท่าข้ามแม่น้ำ (biome temperate · tier town) · อาคารเฉพาะที่ไม่ได้ประกอบจาก kit อยู่ใน `tools/buildings/towns3.py`
+
+- ชุดที่ 4 (v98.1498): กำแพง รั้ว ประตู `wall-*` จาก `tools/buildings/walls.py` · ชิ้นตรงยาว 4 ม. ต่อกันเป็นแนวได้ (หัวท้ายชนกันพอดี เสาอยู่ปลายด้านตะวันตก) · หอ/ป้อมวางที่รอยต่อ · ประตูธีมเลือกตาม biome ของเมือง (mine forest swamp coast snow) · `wall-gate-ruins` ใช้กับซากโบราณ (tier camp) ไม่ใช่ประตูเมืองที่มีคนอยู่
