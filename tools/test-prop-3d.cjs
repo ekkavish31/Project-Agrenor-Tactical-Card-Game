@@ -27,7 +27,7 @@ const B3 = require('../js/building-3d.js'); require('../js/props-3d-data.js'); c
  dirs === items.length ? pass('every prop has 4 directions') : fail((items.length - dirs) + ' props miss a direction');
  frames === items.length ? pass('every prop has a blue frame') : fail((items.length - frames) + ' props without a blue frame');
  red === items.length ? pass('red frame exactly when the model has blocks') : fail((items.length - red) + ' props with a wrong red frame');
- const k = items.find(i => (i.site.blocks || []).length > 2)?.id;
+ const k = items.map(i => [i.id, P3.geo(P3.kindOf(i.id, 0), {}).zb.length]).sort((a, b) => b[1] - a[1])[0]?.[0];   /* the prop with the biggest red frame */
  if (k) {
   const a = P3.geo(P3.kindOf(k, 0), {}), b = P3.geo(P3.kindOf(k, 0), { f: true });
   JSON.stringify(a.zb.map(([i, j]) => [j, i] + '').sort()) === JSON.stringify(b.zb.map(String).sort()) ? pass('flip swaps u / v (' + k + ')') : fail('flip does not swap the frame of ' + k);
@@ -86,7 +86,7 @@ if (process.argv.includes('--no-browser')) { console.log(bad ? bad + ' failed' :
   await p.waitForFunction(() => window.VillageAssetEdit && window.Prop3D, null, { timeout: 60000 });
   await p.waitForTimeout(3000);
   await p.evaluate(async () => { VillageAssetEdit.enter('market'); await new Promise(r => setTimeout(r, 800)); VillageAssetEdit.select([]); await new Promise(r => setTimeout(r, 400)) });
-  const id = P3.items().find(i => (i.site.blocks || []).length > 2)?.id || P3.items()[0].id, kind = P3.kindOf(id, 0);
+  const id = P3.items().find(i => i.id === 'market-stall-cloth')?.id || P3.items().find(i => (i.site.blocks || []).length > 2)?.id || P3.items()[0].id, kind = P3.kindOf(id, 0);
   if (!(await p.$('#iAdd'))) fail('no ＋ add button in the market items tab');
   else {
    await p.click('#iAdd'); await p.waitForTimeout(500);

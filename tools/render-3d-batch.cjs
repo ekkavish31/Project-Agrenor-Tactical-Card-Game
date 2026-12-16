@@ -11,8 +11,8 @@
      --building           render as a BUILDING (anchor = main door) instead of a prop (anchor = ground centre)
      --out <dir>          where the pictures go (default assets/village-town/props-3d · the ASSET repo checkout)
      --manifest <file>    manifest to update (default js/props-3d-data.js · items replaced by id, others kept)
-     --copy-model         also copy the model (+ site.json) next to its pictures (off by default: props still embed ~4 MB of
-                          textures each until the shared atlas lands — the manifest then keeps glb: null)
+     --copy-model         also copy the model (+ site.json) next to its pictures (a model inside assets/ is referenced where it
+                          is; one from elsewhere keeps glb: null unless copied)
      --ppu 110 (props) / 55 (buildings) --pr 2 --q 0.9 --exp 1.55 --hemi 1.7 --sun 3   camera / light (defaults = Hotel V5, js/building-3d.js)
      --dry                render and report, write nothing
 
@@ -89,7 +89,7 @@ server.listen(0, async () => {
      if (!opt.dry) fs.writeFileSync(file, Buffer.from(o.webp.split(',')[1], 'base64'));
      dirs[o.deg] = { file: rel(file), cam: o.cam };
     }
-    let glb = null;
+    let glb = path.resolve(f).startsWith(path.join(ROOT, 'assets') + path.sep) ? rel(f) : null;   /* a model already in the asset repo is referenced where it is */
     if (opt.copy && !opt.dry) {
      const raw = fs.readFileSync(f), gz = /\.gz$/i.test(f) ? raw : zlib.gzipSync(raw, { level: 9 }), name = /\.gltf$/i.test(f) ? path.basename(f) : id + '.glb.gz';
      fs.writeFileSync(path.join(dir, name), /\.gltf$/i.test(f) ? raw : gz); glb = rel(path.join(dir, name));
