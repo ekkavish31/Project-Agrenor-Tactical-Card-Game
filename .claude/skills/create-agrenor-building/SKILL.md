@@ -1,0 +1,35 @@
+---
+name: create-agrenor-building
+description: สร้างและปรับอาคาร 3D หรือพร็อพแผนที่ Agrenor ตามมาตรฐาน Hotel V5 ของ TalChor จากภาพ 2D รวมวัสดุสไตล์ภาพวาด GLB พรีวิว WebGL การชน บันได ทางเข้า และการบังสไปรต์ ใช้เมื่อขอทำโรงแรม บ้าน ร้านค้า หรืออาคารแบบ Hotel ในเกม
+---
+
+# Agrenor buildings
+
+Read the requested building's current artwork and map entry before modeling. Resolve the active art from the game or the user's supplied file. Use the TalChor Hotel workflow for fidelity and technical conventions. Preserve the target's architecture and regional identity. Keep any unseen rear service entrance simple, rectangular, and off center unless the reference specifies otherwise.
+
+## Reproduce or adapt the hotel
+
+Read references/hotel.md before adapting the model. Start at the game repository root with Python 3, NumPy, g++ and Node.js available. Use the separate ekkavish31/agrenor-assets checkout at assets/. If it is missing, run `node tools/fetch-assets.cjs` first. Keep generated output in a separate directory.
+
+```sh
+ROOT="$PWD"
+S="$ROOT/.claude/skills/create-agrenor-building/scripts"
+node assets/village-town/hotel-v5/unpack.cjs
+WORK="$(mktemp -d)"
+cd "$WORK" || exit 1
+python3 "$S/prepare.py" "$ROOT/assets/village-town/hotel-v5/Hotel-v5.glb"
+python3 "$S/hotel.py"
+node "$S/check.cjs" Hotel-v5.glb
+```
+
+The builder emits the model, site.json, compressed WebGL geometry data and meta. For another building, adapt a working copy of the builder, mark all new semantic parts at creation time, replace the Hotel-specific checks and use new output names. Keep the local axis contract consistent. Scale the AO projection for larger objects and respect its extent check. Reuse the painted atlas for shared materials. For other materials produce new seamless swatches and rebuild UVs and normal maps.
+
+## Art and runtime
+
+Use the approved Hotel V5 detailing standard. Map each visible bay against the source before repeating any module. Match window counts, pane patterns, frame depths, shutter hardware and sill profiles by location. Review the entrance, roof and side elevations at close range and at gameplay scale. Keep the footprint and door metadata unchanged for detail passes. See references/hotel.md for the approved examples.
+
+1. Match the footprint, doors, visible roof ridges, eaves, heights and wall axes before adding small parts. Compare silhouettes at equal width and identical orthographic angle. Keep the base flat. Leave removable grounds, terrain and road decoration outside the asset.
+2. Build beams, masonry and individually overlapping curved tiles. Align wood grain with each beam. Use beveled silhouettes, deliberate roughness and patina, restrained edge highlights and AO. Layer vines, flowers, lantern cages, warm light, signage and useful props with clear walking gaps. Test at map size and near the entry.
+3. Emit reusable local wall boxes, post bases, barrel circles, furniture, walkable floors, stair levels and door triggers alongside geometry. Exclude decorative foliage, light, overhangs above head clearance and upper stories from ground collision. Size passages against actor diameter. Handle low obstructions explicitly. Apply scripts/collision.js to local metadata with the placement transform and a world-space actor radius.
+4. Render the alpha-cutout sprite at its foot position on a vertical camera-facing plane. Compare each visible pixel with the actual scene depth using the same camera and elevation. Keep any player marker or x-ray optional. Collision alone never enables occlusion. For an existing Canvas map, implement a shared depth pass or equivalent before dropping its blue sorting frame.
+5. Validate front/back and rotated views, diagonal sliding, narrow aisles, high movement speed, four stair levels, door exit/reentry and actual occlusion behind an opaque wall. Check one daylight and night image. Verify GLB import and preserve custom extras. Distinguish prototype from live integration. Report triangle count, performance limits and remaining manual choices.
