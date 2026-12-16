@@ -1,0 +1,14 @@
+interface:
+  display_name: Agrenor Character Sprites
+  short_description: Create and check Agrenor sprites against approved masters
+  default_prompt: Use $create-agrenor-sprites to prepare paired SW and NE Agrenor
+    pose sheets and compare them with the approved master.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
