@@ -39,19 +39,20 @@ def hip_roof(cx,cy,z,w,d,h,cols=None,tile=.38,lip=.06):
    x1,y1=cx+sx*(w/2-m),cy+sy*(d/2-m);st.beam((cx+sx*w/2,cy+sy*d/2,z+.02),(x1,y1,z+h+.02),.08,RIDGE[3])
  box(cx,cy-d/2-.02,z-.1,w+.3,.16,.2,wood);box(cx,cy+d/2+.02,z-.1,w+.3,.16,.2,wood)
  box(cx-w/2-.02,cy,z-.1,.16,d+.3,.2,wood);box(cx+w/2+.02,cy,z-.1,.16,d+.3,.2,wood)
-def balcony(cx,cy,r,z,n=28):
+def balcony(cx,cy,r,z,n=28,floor=None):
  """round balcony: plank ring on corbels, turned balusters, rail"""
  for i in range(n):
   a,b=i*tau/n,(i+1)*tau/n;ro,ri=r+.75,r-.05
-  face(oak,(cx+ri*cos(a),cy+ri*sin(a),z),(cx+ri*cos(b),cy+ri*sin(b),z),(cx+ro*cos(b),cy+ro*sin(b),z),(cx+ro*cos(a),cy+ro*sin(a),z))
+  face(floor or oak,(cx+ri*cos(a),cy+ri*sin(a),z),(cx+ri*cos(b),cy+ri*sin(b),z),(cx+ro*cos(b),cy+ro*sin(b),z),(cx+ro*cos(a),cy+ro*sin(a),z))
   face(wood,(cx+ro*cos(a),cy+ro*sin(a),z),(cx+ro*cos(b),cy+ro*sin(b),z),(cx+ro*cos(b),cy+ro*sin(b),z-.16),(cx+ro*cos(a),cy+ro*sin(a),z-.16))
   face(rock[2],(cx+ro*cos(a),cy+ro*sin(a),z+.85),(cx+ro*cos(b),cy+ro*sin(b),z+.85),(cx+(ro-.12)*cos(b),cy+(ro-.12)*sin(b),z+.85),(cx+(ro-.12)*cos(a),cy+(ro-.12)*sin(a),z+.85))
   face(rock[1],(cx+ro*cos(a),cy+ro*sin(a),z+.72),(cx+ro*cos(b),cy+ro*sin(b),z+.72),(cx+ro*cos(b),cy+ro*sin(b),z+.86),(cx+ro*cos(a),cy+ro*sin(a),z+.86))
   if i%2==0:box_r(cx,cy,r+.75,a,z+.38,.1,.1,.7,pick(rock))
   if i%4==0:box_r(cx,cy,r+.1,a,z-.35,.18,.7,.3,wood)
 def arcane_tower():
- axis();cx=cy=0;r=2.1
- round_wall(cx,cy,r+.35,0,.9,rock[2],30);round_wall(cx,cy,r,.9,6.2,rock[3],30,bands=(.95,))
+ axis();cx=cy=0;r=2.5
+ rock[:]='d9c7a4 e4d4b4 eadfc4 d2bf9b c8b48f'.split()   # pale ashlar like the painting (was the dark default stone)
+ round_wall(cx,cy,r+.35,0,.9,rock[4],30);round_wall(cx,cy,r,.9,6.2,rock[3],30,bands=(.95,))
  for i in range(30):
   a=i*tau/30
   for z in [1.3,2.0,3.4,4.1,5.5]:box_r(cx,cy,r+.04,a+(z*7%1)*.1,z,.42,.08,.3,pick(rock))
@@ -61,8 +62,8 @@ def arcane_tower():
   for z in [2.6,4.9]:tower_window(cx,cy,r,a,z,.55,1.0)
   for z in [7.6,10.2]:tower_window(cx,cy,r-.15,a+.5,z,.5,.95)
  for i in range(10):box_r(cx,cy,r-.1,i*tau/10,8.8+.0,.14,.1,5.1,pick([wood,dark]))
- balcony(cx,cy,r,6.2);balcony(cx,cy,r-.15,8.85)
- cone_roof(cx,cy,11.4,r+1.0,3.6,BLUE,11,34)
+ balcony(cx,cy,r,6.2,floor=rock[0]);balcony(cx,cy,r-.15,8.85,floor=rock[0])
+ cone_roof(cx,cy,11.4,r+.9,5.2,BLUE,13,34)
  for a in [-pi/2+.2,.9]:
   dx,dy=cos(a)*(r+.4),sin(a)*(r+.4)
   dormer_cone(cx+dx*1.0,cy+dy*1.0,12.0,a)

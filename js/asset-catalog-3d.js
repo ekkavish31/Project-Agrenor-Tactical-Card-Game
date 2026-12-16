@@ -1,9 +1,9 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498 · batch 5 v98.1499 · batch 7 v98.1501) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags
      kind    building | prop | tree
-     role    what it is (house inn shop smith bakery healer market temple guild hall warehouse gate wall fence tower fountain · street light sign work goods yard garden farm water · tree)
+     role    what it is (house inn shop smith bakery healer market temple guild hall warehouse gate wall fence tower fountain · street light sign work goods yard garden farm water plaza festival · tree; festival = fair-day dressing, placed only when the town holds a festival)
      with    building roles it dresses (props) — 'any' = every yard/street
      place   place types it stands in: plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds
      style   realm looks it fits: common (borrowed by every realm, ART-DIRECTION §1.5) talchor nuleth nirtal noluth urathal palfren texia
@@ -113,6 +113,19 @@
     { id: 'plant-hedge', role: 'garden', with: ['house', 'temple', 'hall', 'any'], place: ['garden', 'yard-home', 'perimeter', 'plaza'], biome: ['temperate', 'plain', 'lake', 'coast'], tier: SETTLED, src: 'village-town/decor/hedge-row.webp', file: 'village-town/3d/plant-hedge.glb', note: '4 m long, chains like a fence' },
     { id: 'plant-reeds', role: 'water', with: ['any'], place: ['waterfront'], biome: ['swamp', 'lake', 'coast', 'temperate'], src: 'village-town/nature/w1-reeds.webp', file: 'village-town/3d/plant-reeds.glb', note: 'no blocker · water edge only' },
     { id: 'plant-tall-grass', role: 'garden', with: ['any'], place: ['roadside', 'forest-edge', 'farm', 'camp'], biome: ['temperate', 'plain', 'forest', 'swamp', 'lake'], season: ['spring', 'summer', 'autumn'], src: 'village-town/nature/tall-grass.webp', file: 'village-town/3d/plant-tall-grass.glb', note: 'no blocker' },
+    /* batch 7 · festival + trail props (tools/buildings/decor2.py → decor-*.glb) */
+    { id: 'decor-festival-bell-game', role: 'festival', with: ['any'], place: ['plaza', 'market'], tier: ['village', 'town', 'capital'], max: 1, src: 'village-town/decor/festival-bell-game.webp', note: 'bell-ringing game stall' },
+    { id: 'decor-festival-flower-arch', role: 'festival', with: ['any'], place: ['plaza', 'street', 'temple-grounds', 'garden'], tier: SETTLED, max: 2, src: 'village-town/decor/festival-flower-arch.webp', note: 'walk-through arch (posts block)' },
+    { id: 'decor-festival-lantern-line', role: 'festival', with: ['any'], place: ['plaza', 'street', 'market', 'waterfront'], tier: SETTLED, src: 'village-town/decor/festival-lantern-line.webp', note: 'paper lanterns on a rope between two posts' },
+    { id: 'decor-festival-pennant-line', role: 'festival', with: ['any'], place: ['plaza', 'street', 'market'], tier: SETTLED, src: 'village-town/decor/festival-pennant-line.webp', note: 'cloth pennants between two posts' },
+    { id: 'decor-festival-ribbon-pole', role: 'festival', with: ['any'], place: ['plaza'], tier: SETTLED, max: 1, src: 'village-town/decor/festival-ribbon-pole.webp', note: 'maypole-style ribbon pole' },
+    { id: 'decor-festival-stage', role: 'festival', with: ['any'], place: ['plaza', 'market'], tier: ['village', 'town', 'capital'], max: 1, src: 'village-town/decor/festival-stage.webp', note: 'walkable plank stage with steps' },
+    { id: 'decor-trail-bedroll-pack', role: 'yard', place: ['camp', 'roadside', 'forest-edge'], tier: ['camp'], with: ['any'], src: 'village-town/decor/trail-bedroll-pack.webp', note: 'bedroll + backpack' },
+    { id: 'decor-trail-cairn', role: 'sign', place: ['roadside', 'forest-edge', 'camp'], tier: ALL_TIERS, with: ['any'], biome: ['temperate', 'forest', 'plain', 'snow', 'mine'], src: 'village-town/decor/trail-cairn.webp', note: 'stacked stones with a red cloth' },
+    { id: 'decor-trail-map-shelter', role: 'sign', place: ['roadside', 'gate', 'camp'], tier: ALL_TIERS, with: ['gate', 'any'], max: 1, src: 'village-town/decor/trail-map-shelter.webp', note: 'route map under a little roof' },
+    { id: 'decor-trail-milestone', role: 'sign', place: ['roadside', 'gate'], tier: ALL_TIERS, with: ['any'], src: 'village-town/decor/trail-milestone.webp', note: 'stone with a carved compass star' },
+    { id: 'decor-trail-tent', role: 'yard', place: ['camp', 'forest-edge'], tier: ['camp'], with: ['any'], biome: ['temperate', 'forest', 'plain', 'swamp', 'lake', 'coast'], src: 'village-town/decor/trail-tent.webp', note: 'olive canvas A-frame' },
+    { id: 'decor-trail-watch-platform', role: 'tower', place: ['camp', 'roadside', 'forest-edge', 'perimeter'], tier: ['hamlet', 'village', 'camp'], with: ['any'], max: 1, src: 'village-town/decor/trail-watch-platform.webp', note: 'raised plank lookout with ladder' },
     /* landmark signatures (kit.py YARDS) */
     { id: 'kit-anvil-stand', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
     { id: 'kit-quench-barrel', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
@@ -246,7 +259,7 @@
   }
   const VOCAB = {
     kind: ['building', 'prop', 'tree'],
-    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'wall', 'fence', 'tower', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'tree'],
+    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'wall', 'fence', 'tower', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'festival', 'tree'],
     with: ['any', 'house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'farm', 'gate'],
     place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds', 'perimeter'],
     style: ['common', 'talchor', 'nuleth', 'nirtal', 'noluth', 'urathal', 'palfren', 'texia'],

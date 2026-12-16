@@ -98,6 +98,16 @@ def needle_cell(rnd,palette,snow=False,dense=1.0):
     t=rnd.uniform(0,.9);px,py=x0+(x1-x0)*t,y0+(y1-y0)*t-rnd.uniform(4,20)*SS;r=rnd.uniform(10,22)*SS*(1-.5*t)
     c=rnd.choice([(244,248,252),(232,240,248),(250,252,255),(214,226,238)])
     d.ellipse([px-r*1.4,py-r*.7,px+r*1.4,py+r*.7],fill=c+(255,))
+  # thick pads (the painting shows heavy white loads, not specks); own random so the other cells stay the same
+  sr=random.Random(707)
+  for (x0,y0),(x1,y1) in twigs[1:]:
+   for j in range(16):
+    t=j/16*.8;px,py=x0+(x1-x0)*t,y0+(y1-y0)*t-sr.uniform(6,14)*SS;r=sr.uniform(12,19)*SS*(1-.4*t)
+    d.ellipse([px-r*1.5,py-r*.5+r*.3,px+r*1.5,py+r*.5+r*.3],fill=(170,190,214,255))   # blue shadow lip below
+   for j in range(16):
+    t=j/16*.8;px,py=x0+(x1-x0)*t,y0+(y1-y0)*t-sr.uniform(6,14)*SS;r=sr.uniform(10,17)*SS*(1-.4*t)
+    c=sr.choice([(244,248,252),(236,242,250),(250,252,255)])
+    d.ellipse([px-r*1.5,py-r*.5,px+r*1.5,py+r*.5],fill=c+(255,))
  return im
 def willow_cell(rnd,palette):
  """hanging strands: thin whips from the top edge with narrow leaves down their length"""
