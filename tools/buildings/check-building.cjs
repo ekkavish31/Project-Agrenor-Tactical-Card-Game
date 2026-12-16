@@ -10,6 +10,11 @@ const physics = require(path.join(__dirname, '../../.claude/skills/create-agreno
 const file = process.argv[2], raw = fs.readFileSync(file)
 const site = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12))).nodes[0].extras.agrenor
 assert.deepEqual(site, JSON.parse(fs.readFileSync(process.argv[3] || file.replace(/\.glb$/, '.site.json'))))
+if (!site.doors.length && site.blocks.some(b => b.role === 'basin')) {   // open landmark (fountain): no door, the basin blocks
+  for (const yaw of [0, 2.54]) { const { state, world } = physics(site, { yaw, scale: 1, x: 4, y: -3, radius: .29 }), b = site.blocks[0]
+    assert.equal(state(...world(b.x, b.y)).blocked, 'basin'); assert.equal(state(...world(b.x, b.y - b.r - 1)).blocked, '') }
+  console.log('PASS', path.basename(file), 'open landmark · basin blocks its middle, the ground around it is free'); process.exit(0)
+}
 assert(site.doors.length, 'has a door'); const wall = site.blocks.find(b => b.role === 'wall'); assert(wall, 'has a wall')
 let n = 0
 for (const yaw of [0, Math.PI / 4, Math.PI / 2, 2.54]) for (const scale of [.7, 1, 1.5]) {
