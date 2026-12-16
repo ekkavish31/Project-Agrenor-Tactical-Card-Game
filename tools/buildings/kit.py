@@ -509,7 +509,9 @@ def check(r,props=()):
   if abs(x-dx)<1.25 and y<-r['d']/2:errs.append('prop %s blocks the path to the door'%name)
  if len(props)>14:errs.append('too many props (%d > 14)'%len(props))
  assert not errs,'; '.join(errs)
-if __name__=='__main__':
+if __name__=='__main__' and sys.argv[1] in KIT_PROPS:
+ fn,(ox,oy)=KIT_PROPS[sys.argv[1]];fn();emit('kit-'+sys.argv[1],'Kit prop · '+sys.argv[1],ox,oy)
+elif __name__=='__main__':
  name=sys.argv[1];r=RECIPES[name];scene='scene' in sys.argv[2:]
  n0,l0,f0=len(V),len(lamps),len(F);check(r)
  {'temple':temple,'fountain':fountain}.get(r.get('kind'),building)(r)
