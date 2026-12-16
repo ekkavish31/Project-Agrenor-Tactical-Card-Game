@@ -10791,3 +10791,11 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - skill ใหม่ `.claude/skills/agrenor-building-kit` วิธีประกอบบ้านและอาคารแบบบ้านจากชุดชิ้นส่วน (ไม่รวมวิหาร/น้ำพุ)
 - `agrenor_parts.emit` อบ AO บนสำเนาย่อเมื่อโมเดลใหญ่เกิน 16.5 ม. · `check-building.cjs` รองรับสถานที่เปิดไม่มีประตู (อ่างน้ำพุ)
 - repo ภาพ `village-town/3d/`: building-temple-a · building-fountain-a · อาคารชุด 12 แบบสร้างใหม่ (ตรา+ป้าย) · ของตกแต่ง kit-* 23 ชิ้น บน texture กลาง
+
+## v98.1494 · 16 ธ.ค. 2026 · โมเดล 3D จากภาพ 2D ชุดแรก + ต้นไม้สมจริง + แคตตาล็อกแท็ก (เครื่องมือ · ยังไม่ใส่ในเกม)
+- `tools/buildings/street.py` ของประจำถนน 8 ชิ้นตามภาพ `decor/`: บ่อน้ำ (หินทีละก้อน รอกมือหมุน ถัง หลังคาไม้แผ่น) · ป้ายประกาศ (กระดาษปักหมุด โคมไฟ) · ป้ายบอกทาง · กองฟืน + ตอสับมีขวาน · เกวียนมือ (ล้อซี่ ของบนเกวียน) · ฟาง 2 ก้อน · ถังน้ำฝน + รางน้ำ · รถเข็น · ทุกชิ้นมีกรอบชนของตัวเอง ผ่าน `check-props.cjs street`
+- `tools/buildings/trees.py` ต้นไม้ 15 แบบตามภาพ `nature/`: โครงกิ่งแตกแขนงเรียวลง ราก เปลือกไม้ · ใบเป็นแผ่นตัดขอบ (alpha) รวมเป็นพุ่ม แต่ละพุ่มแรเงาของตัวเอง · สน/เฟอร์เป็นชั้นกิ่ง · หลิวมีสายห้อย · ใบไม้ร่วงใต้ต้นฤดูใบไม้ร่วง/ซากุระ · กรอบชนที่ลำต้น + ข้อมูลพุ่ม `canopy`
+- `tools/buildings/foliage_atlas.py` สร้าง texture ใบไม้ 8 แบบ + เปลือกไม้ 4 แบบด้วยโค้ด (ไม่ใช้ภาพจากที่อื่น) → `agrenor-foliage-v1/foliage.png`
+- `js/asset-catalog-3d.js` แคตตาล็อก 99 ชิ้น: แท็ก role / with / place / style (ดินแดน) / biome / tier / season / ของประจำ / กลุ่มรุ่น + ตัวเลือก `contextFor` `pick` `variant` `dress` ตามเมือง · เอกสาร `docs/ASSET-CATALOG-3D-TH.md` · เทสต์ `tools/test-asset-catalog-3d.cjs`
+- repo ภาพ `village-town/3d/`: street-* 8 ชิ้น · tree-* 15 ต้น · `agrenor-foliage-v1/`
+

@@ -1,0 +1,196 @@
+/* Agrenor 3D asset catalog (v98.1494 · 16 Dec 2026) — every 3D model in assets/village-town/3d/ with tags that say where it
+   belongs, so a town generator can vary each town and still stay on its realm's look.
+   Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
+   Tags
+     kind    building | prop | tree
+     role    what it is (house inn shop smith bakery healer market temple guild fountain · street light sign work goods yard garden farm water · tree)
+     with    building roles it dresses (props) — 'any' = every yard/street
+     place   place types it stands in: plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds
+     style   realm looks it fits: common (borrowed by every realm, ART-DIRECTION §1.5) talchor nuleth nirtal noluth urathal palfren texia
+     biome   any temperate snow coast forest swamp mine lake plain
+     tier    settlement sizes it may appear in: hamlet village town capital camp
+     season  any spring summer autumn winter: an entry fits when it lists 'any' or the town's season (default summer, snow towns winter)
+     sig     signature: always placed with its `with` building when that building is placed (forge → anvil)
+     group   variants of one thing; a town uses one member of a group so two towns differ (market-a/b/c)
+     w       weight for random picks (default 1) · max  most per map (default unlimited) · file  path under assets/
+   Use
+     AssetCatalog3D.contextFor('fernvale')                         → { style, biome, tier, season }
+     AssetCatalog3D.list({ kind: 'prop', with: 'forge' }, ctx)      → entries that fit the town
+     AssetCatalog3D.pick({ kind: 'tree', place: 'plaza' }, ctx, seed, used)   → one entry, seeded, weighted, no repeats while others fit
+     AssetCatalog3D.dress('forge', ctx, seed, n)                    → signature props + n fillers for a building's yard
+     AssetCatalog3D.variant('market', ctx, seed)                    → the building variant this town uses for a role */
+(function (root) {
+  'use strict';
+  const DIR = 'village-town/3d/';
+  const ALL_TIERS = ['hamlet', 'village', 'town', 'capital', 'camp'], SETTLED = ['hamlet', 'village', 'town', 'capital'];
+  /* ---------- entries (compact: defaults per group, then the differences) ---------- */
+  const E = [];
+  const add = (base, rows) => { for (const r of rows) E.push(Object.assign({}, base, r)) };
+  /* buildings · tools/buildings/kit.py recipes + villager.py + landmarks.py */
+  const B = { kind: 'building', style: ['talchor'], biome: ['any'], tier: SETTLED, season: ['any'], place: ['street', 'plaza'] };
+  add(B, [
+    { id: 'building-market-a', role: 'market', group: 'market', place: ['market', 'plaza'], src: 'village-town/market.webp', note: 'Fernvale market · half-timber + red tile' },
+    { id: 'building-market-b', role: 'market', group: 'market', place: ['market', 'plaza'], biome: ['temperate', 'forest'], note: 'wide timber market hall · green tile' },
+    { id: 'building-market-c', role: 'market', group: 'market', place: ['market', 'plaza'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['town', 'capital'], note: 'northern stone market · steep slate' },
+    { id: 'building-forge-a', role: 'smith', group: 'smith', src: 'village-town/forge.webp', note: 'stone + half-timber · open hearth shed' },
+    { id: 'building-forge-b', role: 'smith', group: 'smith', style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], note: 'low stone forge · slate' },
+    { id: 'building-shop-a', role: 'shop', group: 'shop', src: 'village-town/shop.webp' },
+    { id: 'building-bakery-a', role: 'bakery', group: 'bakery', tier: ['village', 'town', 'capital'] },
+    { id: 'building-healer-a', role: 'healer', group: 'healer', src: 'village-town/healer.webp', note: 'blue-grey tile = faith / healing (ART-DIRECTION R1)' },
+    { id: 'building-temple-a', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds'], tier: ['village', 'town', 'capital'], max: 1, src: 'village-town/temple.webp' },
+    { id: 'building-fountain-a', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['common'], max: 1, src: 'village-town/fountain.webp' },
+    { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home" },
+    { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'] },
+    { id: 'building-house-mira-a', role: 'house', group: 'house', place: ['street', 'garden'] },
+    { id: 'building-house-mira-b', role: 'house', group: 'house', place: ['street', 'garden', 'waterfront'], style: ['palfren', 'talchor'], biome: ['coast', 'lake'], note: 'plaster + blue slate · harbour' },
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], src: `village-town/buildings/npc-house-${i}.webp` })),
+  ]);
+  for (const e of E) e.file = DIR + e.id + '.glb.gz';
+  /* props · hero_house.py / mira_house.py / market.py / kit.py / street.py */
+  const P = { kind: 'prop', style: ['common'], biome: ['any'], tier: ALL_TIERS, season: ['any'] };
+  add(P, [
+    /* street furniture (street.py · batch 1 · decor/*.webp) */
+    { id: 'street-well', role: 'water', with: ['any'], place: ['plaza', 'street', 'yard-home', 'farm'], max: 2, src: 'village-town/decor/well.webp' },
+    { id: 'street-notice-board', role: 'sign', with: ['guild', 'hall', 'inn'], place: ['plaza', 'street', 'gate'], max: 2, src: 'village-town/decor/v1-notice-board.webp' },
+    { id: 'street-signpost', role: 'sign', with: ['any'], place: ['roadside', 'gate', 'street'], max: 2, src: 'village-town/decor/signpost.webp' },
+    { id: 'street-woodpile', role: 'yard', with: ['house', 'inn', 'smith', 'bakery'], place: ['yard-home', 'yard-work', 'camp'], biome: ['any'], src: 'village-town/decor/woodpile.webp', w: 1.5 },
+    { id: 'street-cart', role: 'goods', with: ['market', 'smith', 'shop', 'farm'], place: ['market', 'street', 'yard-work', 'farm', 'roadside'], max: 3, src: 'village-town/decor/cart.webp' },
+    { id: 'street-hay-bales', role: 'farm', with: ['farm', 'smith', 'house'], place: ['farm', 'yard-work', 'yard-home'], biome: ['temperate', 'plain', 'forest', 'any'], tier: ['hamlet', 'village', 'town', 'camp'], src: 'village-town/decor/hay.webp' },
+    { id: 'street-rain-barrel', role: 'water', with: ['house', 'bakery', 'healer', 'shop'], place: ['yard-home', 'garden', 'street'], src: 'village-town/decor/v1-rain-barrel.webp' },
+    { id: 'street-wheelbarrow', role: 'farm', with: ['house', 'farm'], place: ['garden', 'farm', 'yard-home'], tier: ['hamlet', 'village', 'town'], src: 'village-town/decor/v1-wheelbarrow.webp' },
+    /* landmark signatures (kit.py YARDS) */
+    { id: 'kit-anvil-stand', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
+    { id: 'kit-quench-barrel', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
+    { id: 'kit-coal-pile', role: 'work', with: ['smith'], place: ['yard-work'] },
+    { id: 'kit-ore-cart', role: 'work', with: ['smith'], place: ['yard-work', 'roadside'], biome: ['any'], w: 1.4 },
+    { id: 'kit-sign-forge', role: 'sign', with: ['smith'], sig: true, place: ['yard-work', 'street'], style: ['talchor'] },
+    { id: 'kit-shop-awning-blue', role: 'goods', with: ['shop'], sig: true, place: ['street'], style: ['talchor'] },
+    { id: 'kit-display-table', role: 'goods', with: ['shop', 'market'], sig: true, place: ['street', 'market'] },
+    { id: 'kit-sign-shop', role: 'sign', with: ['shop'], sig: true, place: ['street'], style: ['talchor'] },
+    { id: 'kit-bread-oven', role: 'work', with: ['bakery'], sig: true, place: ['yard-work'] },
+    { id: 'kit-flour-sacks', role: 'goods', with: ['bakery', 'market'], sig: true, place: ['yard-work', 'market'] },
+    { id: 'kit-bread-table', role: 'goods', with: ['bakery'], place: ['street', 'market'] },
+    { id: 'kit-sign-bakery', role: 'sign', with: ['bakery'], sig: true, place: ['street'], style: ['talchor'] },
+    { id: 'kit-herb-rack', role: 'work', with: ['healer'], sig: true, place: ['garden', 'yard-work'] },
+    { id: 'kit-herb-pots', role: 'garden', with: ['healer', 'house'], place: ['garden', 'street'] },
+    { id: 'kit-garden-bed', role: 'garden', with: ['healer', 'bakery', 'house'], place: ['garden', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'coast', 'any'] },
+    { id: 'kit-sign-healer', role: 'sign', with: ['healer'], sig: true, place: ['street'], style: ['talchor'] },
+    { id: 'kit-sign-market', role: 'sign', with: ['market'], sig: true, place: ['market'], style: ['talchor'] },
+    { id: 'kit-sign-temple', role: 'sign', with: ['temple'], sig: true, place: ['temple-grounds'], style: ['talchor'] },
+    { id: 'kit-brazier', role: 'light', with: ['temple', 'guild', 'gate'], place: ['temple-grounds', 'gate', 'camp', 'plaza'] },
+    { id: 'kit-statue', role: 'plaza', with: ['temple', 'fountain'], place: ['plaza', 'temple-grounds'], tier: ['town', 'capital'], max: 2 },
+    { id: 'kit-offering-table', role: 'plaza', with: ['temple'], sig: true, place: ['temple-grounds'], style: ['talchor'] },
+    { id: 'kit-street-lamp', role: 'light', with: ['any'], place: ['street', 'plaza', 'market', 'temple-grounds'], tier: ['village', 'town', 'capital'], w: 1.5 },
+    { id: 'kit-flower-bed', role: 'garden', with: ['fountain', 'temple', 'house'], place: ['plaza', 'garden', 'temple-grounds'], biome: ['temperate', 'forest', 'plain', 'coast', 'lake', 'any'] },
+    /* market goods (market.py) */
+    ...['stall-produce', 'stall-goods', 'stall-cloth'].map(p => ({ id: 'market-' + p, role: 'goods', with: ['market'], sig: p === 'stall-produce', place: ['market', 'plaza'], tier: ['village', 'town', 'capital'], group: 'stall' })),
+    ...['fruit-crate', 'orange-crate', 'grain-sacks', 'barrel'].map(p => ({ id: 'market-' + p, role: 'goods', with: ['market', 'shop', 'inn'], place: ['market', 'street', 'yard-work'] })),
+    { id: 'market-chalkboard', role: 'sign', with: ['market', 'inn', 'shop'], place: ['market', 'street'] },
+    { id: 'market-shop-awning', role: 'goods', with: ['market'], place: ['market', 'street'], style: ['talchor'] },
+    /* home yards (hero_house.py, mira_house.py) */
+    ...['crate', 'crate-stack', 'barrel', 'sack'].map(p => ({ id: 'hero-' + p, role: 'goods', with: ['any'], place: ['yard-home', 'yard-work', 'market', 'street'] })),
+    ...['woodshed', 'lean-to', 'workbench', 'chopping-stumps'].map(p => ({ id: 'hero-' + p, role: 'yard', with: ['house', 'smith'], place: ['yard-home', 'yard-work'] })),
+    { id: 'hero-awning', role: 'yard', with: ['house', 'shop'], place: ['yard-home', 'street'], style: ['talchor'] },
+    ...['weapon-rack', 'training-dummy', 'shield'].map(p => ({ id: 'hero-' + p, role: 'yard', with: ['guild', 'smith', 'house'], place: ['yard-work', 'camp'], max: 2 })),
+    ...['flower-pot', 'bush'].map(p => ({ id: 'hero-' + p, role: 'garden', with: ['any'], place: ['yard-home', 'street', 'garden', 'plaza'] })),
+    ...['garden-bench', 'planter', 'flower-bush', 'lupins'].map(p => ({ id: 'mira-' + p, role: 'garden', with: ['house', 'healer', 'fountain'], place: ['garden', 'plaza', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'coast', 'lake', 'any'] })),
+    { id: 'mira-fence', role: 'garden', with: ['house'], place: ['garden', 'yard-home'] },
+    { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
+    ...['book-stack', 'scroll-barrel'].map(p => ({ id: 'mira-' + p, role: 'goods', with: ['house', 'guild', 'shop'], place: ['yard-home', 'street'], max: 2 })),
+  ]);
+  for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
+  /* trees · trees.py (foliage atlas agrenor-foliage-v1) · nature/*.webp */
+  const T = { kind: 'tree', role: 'tree', style: ['common'], tier: ALL_TIERS, with: ['any'] };
+  add(T, [
+    { id: 'tree-oak', place: ['plaza', 'roadside', 'forest-edge', 'farm', 'yard-home'], biome: ['temperate', 'forest', 'plain'], season: ['spring', 'summer'], group: 'oak', src: 'village-town/nature/w1-oak-tree.webp', w: 1.6 },
+    { id: 'tree-broadleaf', place: ['roadside', 'forest-edge', 'farm', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake'], season: ['spring', 'summer'], group: 'oak', src: 'village-town/nature/broadleaf.webp', w: 1.4 },
+    { id: 'tree-old-oak', place: ['plaza', 'forest-edge', 'temple-grounds'], biome: ['temperate', 'forest'], season: ['spring', 'summer'], max: 1, src: 'village-town/nature/old-oak.webp', note: 'one ancient tree per map: a landmark' },
+    { id: 'tree-round', place: ['plaza', 'street', 'garden', 'yard-home'], biome: ['temperate', 'plain', 'coast', 'lake'], season: ['spring', 'summer'], group: 'round', src: 'village-town/nature/tree-round.webp', w: 1.5 },
+    { id: 'tree-round-b', place: ['plaza', 'street', 'garden', 'yard-home'], biome: ['temperate', 'plain', 'coast', 'lake'], season: ['spring', 'summer'], group: 'round', src: 'village-town/nature/tree-round-2.webp', w: 1.5 },
+    { id: 'tree-autumn', place: ['plaza', 'roadside', 'forest-edge', 'garden'], biome: ['temperate', 'forest', 'plain'], season: ['autumn'], src: 'village-town/nature/w1-autumn-tree.webp' },
+    { id: 'tree-blossom', place: ['plaza', 'garden', 'temple-grounds', 'street'], biome: ['temperate', 'plain', 'lake'], season: ['spring'], tier: SETTLED, max: 3, src: 'village-town/nature/tree-blossom.webp' },
+    { id: 'tree-dead', place: ['roadside', 'forest-edge'], biome: ['swamp', 'mine', 'plain', 'snow'], season: ['autumn', 'winter'], tier: ['hamlet', 'camp'], max: 1, src: 'village-town/nature/w1-dead-tree.webp', note: 'never inside a lived-in town (ART-DIRECTION §1.2: no run-down look)' },
+    { id: 'tree-grove', place: ['forest-edge', 'roadside'], biome: ['temperate', 'forest'], season: ['spring', 'summer'], src: 'village-town/nature/w1-oak-grove.webp' },
+    { id: 'tree-willow', place: ['waterfront', 'plaza', 'garden'], biome: ['swamp', 'lake', 'coast'], season: ['spring', 'summer', 'autumn'], max: 3, src: 'village-town/nature/w1-swamp-willow.webp', note: 'by water only (Willowshore)' },
+    { id: 'tree-pine', place: ['forest-edge', 'roadside', 'camp'], biome: ['forest', 'mine', 'snow', 'temperate'], season: ['any'], group: 'pine', src: 'village-town/nature/pine.webp', w: 1.3 },
+    { id: 'tree-pine-b', place: ['forest-edge', 'roadside', 'camp', 'street'], biome: ['forest', 'mine', 'temperate'], season: ['any'], group: 'pine', src: 'village-town/props/pine-tree.webp' },
+    { id: 'tree-conifer', place: ['forest-edge', 'roadside', 'plaza', 'camp'], biome: ['forest', 'mine', 'snow'], season: ['any'], group: 'fir', src: 'village-town/nature/tree-conifer.webp' },
+    { id: 'tree-fir', place: ['forest-edge', 'roadside', 'camp'], biome: ['forest', 'mine', 'snow'], season: ['any'], group: 'fir', src: 'village-town/nature/w1-fir-tree.webp' },
+    { id: 'tree-snow-pine', place: ['forest-edge', 'roadside', 'plaza', 'camp', 'gate'], biome: ['snow'], season: ['winter'], src: 'village-town/nature/w1-snow-pine.webp', w: 2 },
+  ]);
+  for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
+  /* ---------- towns: style per ART-DIRECTION-SETTLEMENTS §9.1 · biome per town-builder BIOME_OF + place sheets §7 ---------- */
+  const TOWNS = {
+    fernvale: { style: 'talchor', biome: 'temperate', tier: 'village' }, brookmere: { style: 'talchor', biome: 'temperate', tier: 'village' },
+    lakenhold: { style: 'talchor', biome: 'lake', tier: 'capital' }, willowshore: { style: 'talchor', biome: 'lake', tier: 'village' },
+    deepcairn: { style: 'talchor', biome: 'mine', tier: 'village' }, northgate: { style: 'talchor', biome: 'snow', tier: 'town' },
+    thornwatch: { style: 'talchor', biome: 'forest', tier: 'camp' }, haven: { style: 'palfren', biome: 'coast', tier: 'capital' },
+    vinehollow: { style: 'urathal', biome: 'plain', tier: 'village' }, palasa: { style: 'urathal', biome: 'plain', tier: 'capital' },
+    nirasa: { style: 'nirtal', biome: 'lake', tier: 'capital' }, nolasa: { style: 'noluth', biome: 'plain', tier: 'capital' },
+    nulasa: { style: 'nuleth', biome: 'snow', tier: 'capital' },
+  };
+  /* biome 'mine' and 'snow' are both cold hills: snow-only trees may stand in a mine village, not the other way round */
+  const BIOME_ALSO = { mine: ['snow'], lake: ['temperate'], coast: [], swamp: [], snow: [], forest: ['temperate'], plain: ['temperate'], temperate: [] };   /* trees list real biomes only, never 'any' */
+  const SEASON_OF = { snow: 'winter' };   /* default look of a town: summer, snow towns winter · pass { season } to change it */
+  function contextFor(town, over) {
+    const t = TOWNS[town] || { style: 'talchor', biome: 'temperate', tier: 'village' };
+    return Object.assign({ town, season: SEASON_OF[t.biome] || 'summer' }, t, over || {});
+  }
+  /* ---------- does an entry fit a town? (style · biome · tier · season · only) ---------- */
+  const has = (list, v) => !list || list.includes(v);
+  function fits(e, ctx) {
+    if (!ctx) return true;
+    if (e.only && !e.only.includes(ctx.town)) return false;
+    if (ctx.style && !(e.style.includes('common') || e.style.includes(ctx.style))) return false;
+    if (ctx.biome && !(e.biome.includes('any') || e.biome.includes(ctx.biome) || (BIOME_ALSO[ctx.biome] || []).some(b => e.biome.includes(b)))) return false;
+    if (ctx.tier && !has(e.tier, ctx.tier)) return false;
+    if (ctx.season && !(e.season.includes('any') || e.season.includes(ctx.season))) return false;
+    return true;
+  }
+  function match(e, q) {
+    if (!q) return true;
+    if (q.id && e.id !== q.id) return false;
+    if (q.kind && e.kind !== q.kind) return false;
+    if (q.role && e.role !== q.role) return false;
+    if (q.group && e.group !== q.group) return false;
+    if (q.place && !(e.place || []).includes(q.place)) return false;
+    if (q.with && !((e.with || []).includes(q.with) || (e.with || []).includes('any'))) return false;
+    if (q.sig !== undefined && !!e.sig !== q.sig) return false;
+    return true;
+  }
+  const list = (q, ctx) => E.filter(e => match(e, q) && fits(e, ctx));
+  /* seeded random (mulberry32) so a town looks the same on every visit */
+  function rng(seed) { let a = (typeof seed === 'string' ? [...seed].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7) : seed | 0) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+  /* pick: weighted, avoids ids in `used` (a Map id → count or a Set) while anything unused fits, and respects max */
+  function pick(q, ctx, seed, used) {
+    const R = typeof seed === 'function' ? seed : rng(seed ?? 1), n = id => used ? (used.get ? used.get(id) || 0 : used.has(id) ? 1 : 0) : 0;
+    let c = list(q, ctx).filter(e => !e.max || n(e.id) < e.max); if (!c.length) return null;
+    const fresh = c.filter(e => !n(e.id)); if (fresh.length) c = fresh;
+    let t = R() * c.reduce((s, e) => s + (e.w || 1), 0);
+    for (const e of c) { t -= e.w || 1; if (t <= 0) return note(e, used) } return note(c[c.length - 1], used);
+  }
+  function note(e, used) { if (used) used.set ? used.set(e.id, (used.get(e.id) || 0) + 1) : used.add(e.id); return e }
+  /* the variant of a building role this town uses: one per town, stable, differs between towns where more than one fits */
+  function variant(role, ctx, seed) {
+    const c = list({ kind: 'building', role }, ctx).filter(e => !e.only); if (!c.length) return null;
+    const R = rng(String(seed ?? '') + '|' + (ctx?.town || '') + '|' + role); return c[Math.floor(R() * c.length)];
+  }
+  /* yard dressing for a building role: every signature prop that fits the town, then n fillers from `with` */
+  function dress(role, ctx, seed, n = 3) {
+    const R = rng(String(seed ?? '') + '|dress|' + role), used = new Map(), out = [];
+    for (const e of list({ kind: 'prop', with: role, sig: true }, ctx)) if ((e.with || []).includes(role)) out.push(note(e, used));
+    for (let i = 0; i < n; i++) { const e = pick({ kind: 'prop', with: role }, ctx, R, used); if (e) out.push(e) }
+    return out;
+  }
+  const VOCAB = {
+    kind: ['building', 'prop', 'tree'],
+    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'tree'],
+    with: ['any', 'house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'farm', 'gate'],
+    place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds'],
+    style: ['common', 'talchor', 'nuleth', 'nirtal', 'noluth', 'urathal', 'palfren', 'texia'],
+    biome: ['any', 'temperate', 'snow', 'coast', 'forest', 'swamp', 'mine', 'plain', 'lake'],
+    tier: ALL_TIERS, season: ['any', 'spring', 'summer', 'autumn', 'winter'],
+  };
+  root.AssetCatalog3D = { ENTRIES: E, TOWNS, VOCAB, contextFor, fits, list, pick, variant, dress, rng, byId: id => E.find(e => e.id === id) || null };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.AssetCatalog3D;
+})(typeof window !== 'undefined' ? window : globalThis);
