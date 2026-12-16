@@ -17,7 +17,8 @@
    AssetFX.draw(g, fx, cam, rect, t, opt)
      g     canvas 2D context (village px)   fx  site.fx list   cam  the picture's camera {W,H,ppu,fx,fz,ax,ay,yaw}
      rect  where the picture is drawn {x,y,w,h}   t  seconds   opt { night 0…1, wind −1…1, cloth: Image (cloth layer, same size as the
-           picture), clothOnly: true (static cloth when motion is off), flip: true (picture drawn mirrored) }
+           picture), clothOnly: true (static cloth when motion is off), flip: true (picture drawn mirrored), lights: false (do not add
+           DayLight pools — by default every visible lamp / fire adds one, so 3D lamps light the town at night like the street lamps) }
    AssetFX.project(cam, u, v, h) → picture pixel [x, y]                                                                        */
 (function (root) {
   'use strict';
@@ -144,6 +145,11 @@
       if (o.type === 'cloth') { cloth(g, cam, k, rect, o, t, opt, m, still); continue }
       if (still) continue;
       const p = project(cam, o.x, o.y, o.z), P = [rect.x + p[0] * k, rect.y + p[1] * k];
+      /* lamps and fires also light the town at night: a warm pool in the day/night light map (js/day-light.js) */
+      if ((o.type === 'glow' && o.vis !== 0 || o.type === 'fire') && opt.lights !== false && root.DayLight?.add) {
+        const q = project(cam, o.x, o.y, 0);
+        root.DayLight.add(opt.flip ? rect.x * 2 + rect.w - P[0] : P[0], P[1], { groundY: rect.y + q[1] * k, r: m * 2.6 * (o.r || .5) / .5, k: o.type === 'fire' ? 1.1 : .9 });
+      }
       if (o.type === 'smoke') smoke(g, P, m, o, t, opt);
       else if (o.type === 'fire') fire(g, P, m, o, t, opt);
       else if (o.type === 'glow') glow(g, P, m, o, t, opt);
