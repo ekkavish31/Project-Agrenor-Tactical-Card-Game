@@ -25,14 +25,14 @@ for(let d of ['SW','SE','NE','NW']){
  for(const [card,focus] of [['thunder','wand'],['flame','orb']]){
   for(const frame of [1,2]){
    const pose=H.action('male',null,'cast',frame,d,card);
-   assert.equal(pose.src,A.file(frame===1?(focus==='wand'?15:12):(focus==='wand'?22:20),base));
+   assert.equal(pose.src.split('?')[0],A.file(frame===1?(focus==='wand'?15:12):(focus==='wand'?22:20),base));
    assert.equal(pose.flip,d!==base);
    assert.equal(pose.held.src,pose.src.replace('.webp','-grip.webp'));
-   assert(fs.existsSync(pose.held.src));
+   assert(fs.existsSync(pose.held.src.split('?')[0]));
    assert.equal(H.action('male',focus,'cast',frame,d).src,pose.src);
    assert.equal(H.action('female',null,'cast',frame,d,card),null);
-   assert.equal(H.action('male','staff','cast',frame,d,card).src,A.file(17+frame,base));
-   assert.equal(H.action('male','tome','cast',frame,d,card).src,A.file(21,base));
+   assert.equal(H.action('male','staff','cast',frame,d,card).src.split('?')[0],A.file(17+frame,base));
+   assert.equal(H.action('male','tome','cast',frame,d,card).src.split('?')[0],A.file(21,base));
   }
  }
  let seen=new Set();
@@ -40,11 +40,11 @@ for(let d of ['SW','SE','NE','NW']){
  assert.equal(seen.size,6);
  for(let k of [null,'sword','bow','hammer','staff','tome']){
   const f=H.pick('male',k,d);assert(A.sample(f.src,0));assert(!H.pick('female',k,d));
-  if(k==='tome'){assert.equal(f.anchor,null);assert.equal(f.held.src,f.src.replace('.webp','-grip.webp'));assert(fs.existsSync(f.held.src))}
+  if(k==='tome'){assert.equal(f.anchor,null);assert.equal(f.held.src,f.src.replace('.webp','-grip.webp'));assert(fs.existsSync(f.held.src.split('?')[0]))}
   if(k&&k!=='tome'){const a=H.ANCHOR[f.group+':'+base];assert.equal(f.anchor.x,d===base?a.x:1-a.x)}
  }
  for(let kind of ['drink','cast','victory']){
-  const f=H.action('male','tome',kind,1,d);assert(A.sample(f.src,0));if(kind!=='victory')assert(fs.existsSync(f.held.src))
+  const f=H.action('male','tome',kind,1,d);assert(A.sample(f.src,0));if(kind!=='victory')assert(fs.existsSync(f.held.src.split('?')[0]))
  }
  assert(!H.action('female',null,'drink',1,d));
  assert(H.extra('male','idle/weight-shift',d));

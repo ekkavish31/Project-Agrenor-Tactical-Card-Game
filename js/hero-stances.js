@@ -12,13 +12,16 @@
   const BASE = 'assets/characters/hero-male/stance/';
   const GROUP = { sword: 'one-hand', knife: 'one-hand', rapier: 'one-hand', oldKnife: 'one-hand', hammer: 'heavy', log: 'heavy', axe: 'heavy', spear: 'long', staff: 'long', bow: 'bow', tome: 'tome', wand: 'wand', orb: 'orb' };
   const ANCHOR = {
-    'one-hand:SW': { x: .355, y: .372, a: -25 }, 'one-hand:NE': { x: .667, y: .324, a: 19 },
+    'one-hand:SW': { x: .357, y: .375, a: 0 }, 'one-hand:NE': { x: .667, y: .324, a: 19 },
     'heavy:SW': { x: .386, y: .606, a: -86 }, 'heavy:NE': { x: .665, y: .594, a: 85 },
     'long:SW': { x: .316, y: .514, a: -74 }, 'long:NE': { x: .68, y: .542, a: 98 },
     'bow:SW': { x: .174, y: .325, a: 180 }, 'bow:NE': { x: .762, y: .331, a: 0 }
   };
   const MIR = { SE: 'SW', NW: 'NE' };
-  const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src }));
+  /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
+     the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
+  const ART_REV = 'v98.1489', rev = src => src + '?v=' + ART_REV;
+  const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
   function files() { const out = []; for (const g of ['unarmed', ...new Set(Object.values(GROUP))]) for (const d of ['sw', 'ne']) { out.push(BASE + g + '-' + d + '.webp'); if (g !== 'unarmed') out.push(BASE + g + '-' + d + '-grip.webp') } return out }
@@ -30,9 +33,9 @@
     const src = BASE + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
     const grip = g === 'unarmed' ? null : pic(BASE + g + '-' + base.toLowerCase() + '-grip.webp'), flip = !!MIR[dir];
     // The open book overlay already includes the correct cover/pages and finger cutouts.
-    if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src, body, held:grip, flip, anchor:null } : null;
+    if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src: rev(src), body, held:grip, flip, anchor:null } : null;
     let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
-    return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor };
+    return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor };
   }
   /* the weapon OVER the body, clipped to the grip layer (drawn into a scratch canvas, then 'destination-in' the grip picture) */
   let cv = null;
@@ -81,7 +84,7 @@
     const src=HERO+kind+'-'+base.toLowerCase()+'.webp',body=pic(src);
     const held=kind==='idle/weight-shift'?null:pic(overlay(src));
     if(!ok(body)||(held&&!ok(held)))return null;
-    return {src,body,held,flip:!!MIR[dir],anchor:null,act:kind};
+    return {src:rev(src),body,held,flip:!!MIR[dir],anchor:null,act:kind};
   }
   // Visual casting focus only. Never assign equipment, stats or inventory to the hero.
   const wandSpells = new Set(['windBlade','thunder','lightningArc','lightLance','runeBolt','stoneSpike','galeLance','holyRay','blinkBolt']);
@@ -107,7 +110,7 @@
     const flip = !!MIR[dir]; let anchor = holds ? ACT_ANCHOR[kind + '-' + n + ':' + base] || null : null;
     const grip = anchor ? pic(src.replace(/\.webp$/, '-grip.webp')) : null;
     if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
-    return { group: g, src, body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
+    return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
   }
   function preloadActions() {
     actionFiles().concat(extraFiles()).forEach(pic);
@@ -140,5 +143,5 @@
     const src = villageFile(pose, base.toLowerCase()), im = pic(src); if (!ok(im)) return null;
     return { src, flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
