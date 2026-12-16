@@ -22,7 +22,7 @@
        that draws the hero at the SAME size on screen as the village map does — heroScreenPx() is that size: 93.6 px × the village hero scale × the village fit scale × TOWN_ZOOM.
        v98.1449 · the battle camera (js/town-battle.js baseZoom) also draws the hero at heroScreenPx, so a fight shows people as big as the village.
        The player can still zoom with the wheel; the map editors keep their free zoom. */
-    TOWN_ZOOM: 2.55,  /* v98.1449 · creator 12 Dec: characters 1.5× bigger on screen (was 1.7 · v98.572 was 2) — sub-maps, rooms and the battle camera follow automatically */
+    TOWN_ZOOM: 1.785,  /* v98.1487 · creator 16 Dec: zoom out, characters 30 % smaller on screen (2.55 × 0.7) · v98.1449 was 2.55 · was 1.7 · v98.572 was 2 — sub-maps, rooms and the battle camera follow automatically */
     townFit: (W, H) => Math.min(W / 1800, H / 950) * 1.55,
     heroScreenPx: (W, H) => { const MS = root.MapScale, adj = root.CharScaleAdjust; return root.CharSize.VILLAGE_HERO_PX * ((MS ? MS.get('village') : 1) * ((adj && adj.factor('village', 'hero')) || 1)) * root.CharSize.townFit(W, H) * root.CharSize.TOWN_ZOOM }
   });
