@@ -14,7 +14,7 @@
 | แท็ก | ค่า | ความหมาย |
 |---|---|---|
 | `kind` | `building` `prop` `tree` | ชนิด |
-| `role` | house inn shop smith bakery healer market temple guild hall fountain · street light sign work goods yard garden farm water plaza · tree | เป็นอะไร (ชื่อบทบาทเดียวกับ TB1 ของ `TOWN-BUILDER-STANDARD-TH.md`) |
+| `role` | house inn shop smith bakery healer market temple guild hall warehouse gate fountain · street light sign work goods yard garden farm water plaza · tree | เป็นอะไร (ชื่อบทบาทเดียวกับ TB1 ของ `TOWN-BUILDER-STANDARD-TH.md`) |
 | `with` | `any` หรือบทบาทอาคาร (smith shop bakery …) | ของชิ้นนี้ใช้แต่งลานของอาคารบทบาทไหน |
 | `place` | plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds | วางในพื้นที่แบบไหนได้ |
 | `style` | `common` talchor nuleth nirtal noluth urathal palfren texia | หน้าตาเข้ากับดินแดนไหน · `common` = ของสามัญที่ทุกแดนยืมได้ (ART-DIRECTION §1.5: บ่อน้ำ ลัง ถัง ฟาง เกวียน) |
