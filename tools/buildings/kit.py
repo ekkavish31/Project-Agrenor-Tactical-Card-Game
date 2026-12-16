@@ -19,7 +19,7 @@ Run in the work folder prepared by the create-agrenor-building skill (paint.png 
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import agrenor_parts as ap
 from agrenor_parts import *
-import market as mk,hero_house as hh,mira_house as mh
+import market as mk,hero_house as hh,mira_house as mh,landmarks as lm
 half_timber,rails,corbel,flare,ridge_post,gable=mk.half_timber,mk.rails,mk.corbel,mk.flare,mk.ridge_post,mk.gable
 goods,redc=mk.goods,mk.redc
 STYLES={
@@ -51,12 +51,15 @@ def upper(kind,L,z0,h,posts,braces=()):
  if kind=='half':half_timber(L,z0,h,posts,braces)
  elif kind=='stone':stonewall(L,z0+h,[],z0)
  elif kind=='plaster':box(0,-.09,z0+h-.08,L+.22,.22,.18,wood);box(0,-.09,z0+.08,L+.22,.22,.18,wood)
-def chimney(cx,cy,top,cap='iron',z0=4):
+def chimney(cx,cy,top,cap='iron',z0=4,wide=1.0):
+ q=wide
  for i in range(int((top-z0)/.32)+1):
   for j in [-1,1]:
-   k=.22*j if not i%2 else 0
-   box(cx+k,cy+(.22*j if i%2 else 0),top-.16-i*.32,.44 if not i%2 else .92,.92 if not i%2 else .44,.305,pick(rock))
- box(cx,cy,top+.08,1.1,1.1,.16,rock[3])
+   k=.22*q*j if not i%2 else 0
+   box(cx+k,cy+(.22*q*j if i%2 else 0),top-.16-i*.32,.44*q if not i%2 else .92*q,.92*q if not i%2 else .44*q,.305,pick(rock))
+ box(cx,cy,top+.08,1.1*q,1.1*q,.16,rock[3])
+ if wide>1.2:
+  for i in [-1,1]:cyl(cx+i*.38*q,cy,top+.4,.2*q,.6,rock[2],10);cyl(cx+i*.38*q,cy,top+.72,.24*q,.06,iron,10)
  if cap=='iron':
   for i in [-1,1]:
    for j in [-1,1]:box(cx+i*.32,cy+j*.32,top+.45,.08,.08,.6,iron)
@@ -117,20 +120,47 @@ def market_marker(H1):
  box(-.95,-.25,H1+.35,.62,.05,.9,redc);cyl(-.95,-.3,H1+.32,.13,.24,gold,10,.55)
  for k in [-1,1]:box(-.95+k*.22,-.25,H1+.86,.03,.03,.16,iron)
 SIGNS={'market':(redc,'bag'),'shop':('2f4f86','bag'),'bakery':('8a5a2a','loaf'),'healer':('3c6b3a','leaf'),'forge':(None,'anvil')}
-def sign_marker(H1,kind):
- """the landmark's hanging sign on an iron scroll bracket at the left corner of the current wall (local x=0)"""
- c,icon=SIGNS[kind]
- box(-.7,-.25,H1+.95,1.4,.08,.08,iron)
- for i in range(6):a=i*.42;box(-.3-.22*cos(a),-.25,H1+.67+.24*sin(a),.06,.06,.06,iron)
- gem(-1.45,-.25,H1+.95,.11,gold);gem(-1.45,-.25,H1+1.1,.06,gold)
- for k in [-1,1]:box(-.95+k*.22,-.25,H1+.86,.03,.03,.16,iron)
- if icon=='anvil':
-  box(-.95,-.25,H1+.5,.7,.16,.16,iron);box(-.95,-.25,H1+.32,.3,.14,.22,iron);box(-.95,-.25,H1+.17,.55,.16,.1,iron);gem(-1.33,-.25,H1+.5,.09,iron)
-  return
- box(-.95,-.25,H1+.35,.62,.05,.9,c)
- if icon=='bag':cyl(-.95,-.3,H1+.32,.13,.24,gold,10,.55)
- elif icon=='loaf':box(-.95,-.31,H1+.32,.42,.06,.2,gold);gem(-.95,-.34,H1+.32,.08,'c88a42')
- else:gem(-.95,-.31,H1+.32,.16,gold)
+SIGNS.update({'temple':('e8d8b0','sun')})
+def icon(kind,x,y,z,s=1.0):
+ """the landmark's emblem, s = size, on a plane facing −y at y"""
+ if kind=='bag':cyl(x,y,z-.05*s,.26*s,.48*s,gold,12,.5);cyl(x,y,z+.24*s,.1*s,.12*s,gold,8,1.5);box(x,y-.02,z+.17*s,.22*s,.05,.05*s,'8a5a2a')
+ elif kind=='loaf':
+  box(x,y,z,.8*s,.12,.36*s,'d79a4a');box(x,y-.02,z+.12*s,.66*s,.1,.14*s,'e8b060')
+  for i in range(3):box(x+(i-1)*.22*s,y-.07,z+.05*s,.06*s,.03,.28*s,'a8682a',0,0)
+ elif kind=='leaf':
+  for k in [-1,1]:
+   for i in range(4):gem(x+k*(.12+i*.07)*s,y,z+(.35-i*.16)*s,(.13-.02*i)*s,'4f8a3a')
+  box(x,y-.02,z,.05*s,.05,.8*s,'2f5a28');cyl(x,y,z-.45*s,.24*s,.24*s,'d8cfc0',10,1.3)
+ elif kind=='anvil':
+  box(x,y,z+.18*s,1.0*s,.22,.22*s,iron);gem(x-.6*s,y,z+.18*s,.14*s,iron);box(x,y,z-.06*s,.36*s,.2,.3*s,iron);box(x,y,z-.28*s,.75*s,.22,.14*s,iron)
+ elif kind=='crate':
+  box(x,y,z,.7*s,.1,.6*s,oak)
+  for i in [-1,1]:box(x+i*.32*s,y-.06,z,.07*s,.04,.6*s,wood);box(x,y-.06,z+i*.27*s,.7*s,.04,.07*s,wood)
+  box(x,y-.07,z,.86*s,.03,.07*s,wood,.75)
+ elif kind=='sun':
+  cyl(x,y,z,.01,.01,gold);gem(x,y,z,.3*s,gold)
+  for i in range(8):a=i*tau/8;gem(x+.42*s*cos(a),y,z+.42*s*sin(a),.1*s,gold)
+SIGNS.update({'shop':('2f4f86','crate')})
+def disc(x,y,z,r,c,t=.08,n=20):
+ ring=lambda yy:[(x+r*cos(i*tau/n),yy,z+r*sin(i*tau/n)) for i in range(n)][::-1]
+ solid(ring(y-t/2),ring(y+t/2),c)
+def emblem(kind,z):
+ """big round emblem on the front gable of the current frame: the landmark's colour, gold rim, its icon"""
+ c,ic=SIGNS[kind]
+ disc(0,-.16,z,.82,gold,.08,24);disc(0,-.22,z,.72,c or '3a3230',.06,24)
+ for i in range(12):a=i*tau/12;gem(.77*cos(a),-.22,z+.77*sin(a),.06,brass)
+ icon(ic,0,-.28,z,1.15)
+def sign_marker(H1,kind,s=1.6):
+ """the landmark's hanging sign on an iron scroll bracket at the left corner of the current wall (local x=0); s scales it"""
+ c,ic=SIGNS[kind];L=1.4*s
+ box(-L/2,-.25,H1+.95,L,.1,.1,iron)
+ for i in range(7):a=i*.4;box(-.3-.3*cos(a),-.25,H1+.6+.32*sin(a),.08,.08,.08,iron)
+ gem(-L-.05,-.25,H1+.95,.14,gold);gem(-L-.05,-.25,H1+1.12,.08,gold)
+ bx=-L+.45*s
+ for k in [-1,1]:box(bx+k*.32*s,-.25,H1+.86,.04,.04,.18,iron)
+ if ic=='anvil':icon('anvil',bx,-.25,H1+.38,s*.85);return
+ box(bx,-.25,H1+.27,.8*s,.06,1.1*s,c);box(bx,-.25,H1+.27,.88*s,.04,1.18*s,gold)
+ icon(ic,bx,-.31,H1+.27,s*.75)
 def banner(z,c=redc):
  box(0,-.16,z,.85,.06,1.4,c);box(0,-.18,z+.72,.95,.07,.07,iron)
  for k in [-1,1]:box(k*.18,-.16,z-.75,.37,.06,.3,c)
@@ -165,14 +195,14 @@ def dome(x,y,z,r,c,ribs=8,n=7):
   cyl(x,y,z+r*(sin(a0)+sin(a1))/2*.95,r*cos(a0),r*(sin(a1)-sin(a0))*.95+.02,c if i%2 else pick(red),20,cos(a1)/max(cos(a0),.01))
  for k in range(ribs):
   t=k*tau/ribs
-  for i in range(n):
-   a=(i+.5)*pi/2/n;gem(x+r*1.01*cos(a)*cos(t),y+r*1.01*cos(a)*sin(t),z+r*sin(a)*.95,.07,gold)
+  for i in range(3*n):
+   a=(i+.5)*pi/2/(3*n);gem(x+r*1.01*cos(a)*cos(t),y+r*1.01*cos(a)*sin(t),z+r*sin(a)*.95,.045+.02*(1-i/(3*n)),gold)
 def temple(r):
- R.seed(r.get('seed',1));style(r.get('style','fernvale'))
+ R.seed(r.get('seed',1));style(r.get('style','fernvale'));marble='f6eee0'
  MX,MY,H=r.get('w',8.0),r.get('d',10.0),r.get('h',5.2);P=.8
  axis();box(0,0,P/2,MX+1.6,MY+1.6,P,rock[2]);place("wall",0,0,MX+.3,MY+.3)
  for i in range(int((MX+1.6)/.8)):box(-(MX+1.6)/2+.4+i*.8,-(MY+1.6)/2+.02,P-.06,.76,.1,.1,rock[4])
- box(0,0,P+H/2,MX,MY,H,wall)
+ box(0,0,P+H/2,MX,MY,H,marble)
  for fr,L in [((0,-MY/2,0),MX),((MX/2,0,1),MY),((-MX/2,0,3),MY),((0,MY/2,2),MX)]:
   axis(*fr);n=round(L/1.7)
   for i in range(n+1):
@@ -182,6 +212,11 @@ def temple(r):
    if fr[2]==0 and abs(x)<1.4:continue
    win(x,0,P+2.6,.7,False,'lead');win(x,0,P+H-.95,.42,False,'roof')
   box(0,-.14,P+H-.05,L+.4,.3,.25,gold);box(0,-.12,P+H+.18,L+.6,.36,.22,rock[3])
+  if fr[2] in (0,1):                                  # balustrade with urns along the visible roof edges
+   box(0,-.05,P+H+.85,L,.24,.1,rock[3])
+   for q in range(int(L/.3)):cyl(-L/2+.15+q*.3,-.05,P+H+.57,.07,.46,rock[2],6,.7)
+   for i in range(n+1):
+    x=-L/2+i*L/n;box(x,-.05,P+H+.6,.34,.34,.6,rock[3]);cyl(x,-.05,P+H+1.08,.16,.36,rock[2],10,1.5);gem(x,-.05,P+H+1.35,.1,gold)
  axis();roof(MX+.4,MY+.4,P+H+.25,.45,.36)
  # portico: columns, pediment with a gold sun, great door, wide steps
  axis(0,-MY/2,0)
@@ -202,25 +237,33 @@ def temple(r):
   box(0,yy-.6,hh/2,6.4-i*.0,.42+(1.2 if i==0 else 0),hh,pick(rock[1:]))
   place("step",0,yy,6.4,.42,hh)
  place("step",0,-.92,6.4,1.7,P)
- for k in [-1,1]:box(k*3.4,-2.8,P/2+.2,.6,2.0,P+.4,rock[3]);gem(k*3.4,-3.6,P+.55,.2,gold)
+ for k in [-1,1]:
+  box(k*3.4,-2.8,P/2+.2,.6,2.0,P+.4,rock[3]);gem(k*3.4,-3.6,P+.55,.2,gold)
+  box(k*3.4,-2.5,P+.75,.22,1.8,.12,rock[2],0,.25)
+  for q in range(5):cyl(k*3.4,-1.8-q*.35,P+.55-.09*q,.07,.4,rock[2],6,.7)
+  box(k*3.4,-3.7,P+.3,.5,.5,1.0,rock[3]);cyl(k*3.4,-3.7,P+.95,.2,.4,rock[2],10,1.5);gem(k*3.4,-3.7,P+1.25,.12,gold)
  # bell towers at the front corners, drum and dome in the middle
  for k in [-1,1]:
   axis();tx,ty=k*(MX/2-.2),-MY/2+.2;th=P+H+2.6
-  box(tx,ty,th/2,2.0,2.0,th,wall)
+  box(tx,ty,th/2,2.0,2.0,th,marble)
   for i,j in [(0,-1),(1,0),(0,1),(-1,0)]:
-   box(tx+i*1.02,ty+j*1.02,th-1.2,.9 if j else .1,.1 if j else .9,1.2,dark);arch(tx+i*1.0,ty+j*1.0,th-.6,.45,.12,dark) if False else None
+   sx,sy,sa=ap.X,ap.Y,0;axis(tx+i*1.0,ty+j*1.0,{(0,-1):0,(1,0):1,(0,1):2,(-1,0):3}[(i,j)])
+   arch(0,-.02,th-1.55,.42,.08,dark);gem(0,.3,th-1.45,.22,gold)
+   for q in range(7):a=q*pi/6;box(.55*cos(a),-.07,th-1.55+.55*sin(a),.14,.1,.14,rock[3])
+   win(0,0,th-4.2,.5,False,'lead');box(0,-.08,th-2.35,1.4,.12,.14,gold)
+   axis()
    box(tx+i*1.04,ty+j*1.04,th-.1,2.1 if j else .12,.12 if j else 2.1,.2,gold)
   for i in [-1,1]:
    for j in [-1,1]:box(tx+i*1.0,ty+j*1.0,th/2,.3,.3,th,rock[3])
   gem(tx,ty,th-1.1,.22,gold)
   dome(tx,ty,th,1.05,'c35438',6,5);cyl(tx,ty,th+1.2,.12,.5,gold,8);gem(tx,ty,th+1.6,.2,gold)
  axis();dz=P+H+.6
- cyl(0,1.0,dz+.8,2.5,1.6,wall,24)
+ cyl(0,1.0,dz+.8,2.5,1.6,marble,24)
  for i in range(12):
   t=i*tau/12;box(2.52*cos(t),1.0+2.52*sin(t),dz+.8,.22,.22,1.6,rock[3])
  cyl(0,1.0,dz+1.65,2.65,.14,gold,24)
  dome(0,1.0,dz+1.7,2.6,'c35438',12,8)
- cyl(0,1.0,dz+4.3,.5,.9,wall,12);cyl(0,1.0,dz+4.8,.62,.1,gold,12);gem(0,1.0,dz+5.2,.42,gold);cyl(0,1.0,dz+5.9,.07,1.0,gold,6);gem(0,1.0,dz+6.45,.22,gold)
+ cyl(0,1.0,dz+4.3,.5,.9,marble,12);cyl(0,1.0,dz+4.8,.62,.1,gold,12);gem(0,1.0,dz+5.2,.42,gold);cyl(0,1.0,dz+5.9,.07,1.0,gold,6);gem(0,1.0,dz+6.45,.22,gold)
  for k in [-1,1]:
   axis(k*(MX/2+.5),-MY/2-1.0,0);cyl(0,0,P+.3,.45,.6,rock[3],10);flowers(0,.1,P+.75,.7)
 def fountain(r):
@@ -236,8 +279,14 @@ def fountain(r):
  cyl(0,0,.55,RO-.2,.1,water,40)
  cyl(0,0,.9,.6,1.8,rock[3],14);cyl(0,0,1.85,1.3,.32,rock[2],18,1.35);cyl(0,0,2.0,1.15,.06,water,18)
  cyl(0,0,2.45,.32,.9,rock[3],12);cyl(0,0,2.95,.7,.18,rock[2],14,1.3);cyl(0,0,3.05,.6,.05,water,14)
- cyl(0,0,3.3,.22,.4,rock[3],12,1.6);cyl(0,0,3.62,.36,.24,rock[2],12,.7);cyl(0,0,3.76,.38,.05,gold,12)
- gem(0,0,3.95,.22,gold);cyl(0,0,4.3,.04,.4,gold,6);gem(0,0,4.55,.1,gold)
+ st='eee0c8'                                           # statue: robed woman pouring from an urn on her shoulder
+ cyl(0,0,3.2,.36,.22,rock[3],12);cyl(0,0,3.31,.42,.06,gold,12)
+ cyl(0,0,3.82,.3,1.0,st,14,.62);cyl(0,0,4.5,.19,.4,st,12,.85);cyl(0,0,4.78,.22,.16,st,12,.7)
+ gem(0,0,4.98,.17,st);gem(-.04,.1,5.1,.1,st);cyl(0,0,4.6,.25,.08,gold,12)
+ for q in range(5):box(-.24+q*.12,-.0,3.62,.05,.5,.9,st,0,0) if False else None
+ box(-.24,-.05,4.45,.1,.12,.55,st,0,.3);box(.24,-.12,4.55,.1,.12,.5,st,0,-.6)
+ cyl(.28,-.3,4.85,.16,.3,st,10,.6);cyl(.28,-.3,5.02,.09,.08,gold,8);cyl(.28,-.3,4.68,.12,.06,gold,8,1.3)
+ for q in range(9):gem(.32+.05*q,-.42-.13*q,4.72-q*q*.03,.06,'f4fcff')
  for i in range(8):
   t=i*tau/8;cyl(1.36*cos(t),1.36*sin(t),1.25,.045,1.25,'f4fcff',6);gem(1.36*cos(t),1.36*sin(t),.62,.09,'e8f8fb')
  for i in range(6):
@@ -296,7 +345,8 @@ def building(r):
  box(0,-.1,H+.05,UL+.2,.24,.24,wood)
  box(0,-.1,H+1.45,min(2.9,UL*.5),.22,.2,wood);box(0,-.1,H+2.4,.24,.22,1.9,wood)
  for k in [-1,1]:box(k*.5,-.07,H+2.4,.7,.16,.18,wood,-k*.9)
- win(0,0,H+(2.0 if S>1 else .6),.4,False,'roof')
+ if r.get('marker') and r.get('emblem',True):emblem(r['marker'],H+1.0)
+ else:win(0,0,H+(2.0 if S>1 else .6),.4,False,'roof')
  if r.get('marker'):
   axis(-MX/2,-MY/2-J,0);sign_marker(min(H1,2.6),r['marker'])
  # east: shop opening + side door on the ground floor, upper windows / door, cross gables / dormers
@@ -357,7 +407,7 @@ def building(r):
    cyl(0,i*(RD/2+.05),top+.5,.05,1.0,gold,6);gem(0,i*(RD/2+.05),top+1.05,.12,gold)
  c=r.get('chimney')
  if c:
-  axis();cx,cy=UX+c[0],c[1];chimney(cx,cy,RZ+S*(RW/2-abs(c[0]))+1.7,c[2] if len(c)>2 else 'iron',H)
+  axis();cx,cy=UX+c[0],c[1];chimney(cx,cy,RZ+S*(RW/2-abs(c[0]))+1.7+(1.0 if len(c)>3 else 0),c[2] if len(c)>2 else 'iron',H,c[3] if len(c)>3 else 1.0)
  axis()
 # ---------------------------------------------------------------- surroundings: prop slots filled by seed
 LIB={'stall':['stall-produce','stall-goods','stall-cloth'],'small':['fruit-crate','orange-crate','grain-sacks','barrel','hero:crate','hero:crate-stack','hero:sack','hero:barrel','mira:scroll-barrel'],
@@ -381,28 +431,119 @@ def herb_rack():
  for i in range(6):box(-.65+i*.26,0,1.62,.02,.02,.25,'8a6a3c');flowers(-.65+i*.26,0,1.35,.22)
 def shop_awning_blue():
  saved=mk.stripe[:];mk.stripe[:]=['2f4f86','f0e6cc'];mk.shop_awning();mk.stripe[:]=saved
-KIT_PROPS={'bread-oven':(bread_oven,(0,0)),'garden-bed':(garden_bed,(0,0)),'herb-rack':(herb_rack,(0,0)),'shop-awning-blue':(shop_awning_blue,(0,0))}
+def big_sign(kind='market'):
+ """the landmark's standing sign by the path: big board on two posts with the emblem (same for this landmark type in every town)"""
+ axis();c,ic=SIGNS[kind];place("sign",0,0,1.7,.35)
+ for k in [-1,1]:box(k*.75,0,1.25,.14,.14,2.5,wood);gem(k*.75,0,2.58,.09,gold)
+ box(0,0,2.38,1.75,.12,.12,wood)
+ if ic=='anvil':
+  box(0,-.02,1.65,1.4,.08,1.05,'3a3230');box(0,-.03,1.65,1.48,.06,1.13,iron);icon('anvil',0,-.09,1.68,1.0)
+ else:
+  box(0,-.02,1.65,1.4,.08,1.05,c);box(0,-.03,1.65,1.48,.06,1.13,gold);icon(ic,0,-.09,1.65,1.35)
+ box(0,0,.12,1.9,.5,.24,pick(rock))
+def anvil_stand():
+ axis();cyl(0,0,.32,.36,.64,bark,12);icon('anvil',0,0,.82,.8);place("anvil",0,0,.45)
+ box(.5,.1,.7,.05,.05,.9,wood,0,0);box(.5,.1,1.12,.12,.2,.12,iron)
+def quench_barrel():
+ axis();barrel(0,0,.9);cyl(0,0,.86,.33,.04,'4f8fa0',16);place("barrel",0,0,.42)
+ for i in range(2):box(-.1+i*.2,0,.95,.04,.04,.5,iron,.3*(i-.5))
+def coal_pile():
+ axis();place("coal",0,0,.75)
+ for i in range(30):a=rr(0,tau);d=rr(0,.6);gem(d*cos(a),d*sin(a),.12+(.6-d)*.5,rr(.1,.17),pick(['2a2628','352f30','1f1c1d']))
+ for i in range(4):gem(rr(-.3,.3),rr(-.3,.3),.3,.08,'e06030')
+def wheel(x,y,z,r,t=.12):
+ ring=lambda yy:[(x+r*cos(i*tau/12),yy,z+r*sin(i*tau/12)) for i in range(12)][::-1]
+ solid(ring(y-t/2),ring(y+t/2),wood);gem(x,y-t/2-.03,z,.07,iron);gem(x,y+t/2+.03,z,.07,iron)
+def ore_cart():
+ axis();place("cart",0,0,1.5,1.0)
+ box(0,0,.75,1.4,.9,.5,oak);box(0,0,.52,1.5,1.0,.06,wood)
+ for k in [-1,1]:
+  for j in [-1,1]:wheel(k*.5,j*.53,.3,.3)
+ for i in range(12):gem(rr(-.5,.5),rr(-.3,.3),1.05,rr(.1,.16),pick(['6a6a72','8a7a6a','b08850','5a5a60']))
+ box(.95,0,.8,.6,.08,.08,wood)
+def brazier():
+ axis();place("brazier",0,0,.35)
+ for i in range(3):a=i*tau/3;box(.2*cos(a),.2*sin(a),.5,.05,.05,1.0,iron,.15*cos(a),.15*sin(a))
+ cyl(0,0,1.05,.36,.22,iron,10,1.3);box(0,0,1.15,.4,.4,.06,'ffdf68')
+ for i in range(5):gem(rr(-.15,.15),rr(-.15,.15),1.3+i*.06,.12-.015*i,pick(['ffbc39','ffdf68','f08030']))
+ lamps.append((0,0,1.4))
+def statue():
+ axis();place("statue",0,0,.75)
+ box(0,0,.45,1.2,1.2,.9,rock[3]);box(0,0,.95,1.3,1.3,.12,rock[2])
+ cyl(0,0,1.65,.38,1.3,'eee0c8',12,.55);cyl(0,0,2.38,.24,.22,'eee0c8',10,.8);gem(0,0,2.62,.17,'eee0c8')
+ box(.28,-.12,2.05,.12,.12,.55,'eee0c8',0,-.6);cyl(.36,-.32,2.32,.12,.22,gold,10,1.3)
+def offering_table():
+ axis();place("table",0,0,1.4,.7)
+ box(0,0,.75,1.4,.7,.1,'e8d8b0');box(0,0,.38,1.2,.5,.75,rock[3]);box(0,-.36,.6,1.3,.04,.35,redc)
+ for i in range(5):x=-.5+i*.25;cyl(x,.1,.9,.04,.2,'f4ecd8',6);gem(x,.1,1.04,.04,'ffdf68')
+ cyl(0,-.1,.86,.16,.12,gold,10,1.4)
+def flour_sacks():
+ axis();place("sack",.2,0,1.3,.8)
+ for i,(x,y,r) in enumerate([(-.2,0,.34),(.35,.1,.34),(.1,-.25,.3),(.05,.05,.3)]):sack(x,y,r) if i<3 else None
+ sack(.1,0,.3);box(.1,-.2,.95,.35,.02,.25,'f4ecd8')
+def display_table(kind='goods'):
+ axis();place("table",0,0,1.6,.8)
+ box(0,0,.82,1.6,.8,.08,oak)
+ for k in [-1,1]:
+  for j in [-1,1]:box(k*.72,j*.32,.4,.08,.08,.8,wood)
+ box(0,-.41,.72,1.6,.04,.25,redc)
+ for i in range(8):
+  x=-.65+(i%4)*.43;y=-.18+(i//4)*.36
+  if kind=='bread':box(x,y,.93,.34,.18,.14,pick(goods['bread']))
+  else:
+   c=pick(goods['apple']+goods['cheese']+['6a8ab0','8a5a2a']);(cyl(x,y,.95,.12,.18,c,8) if i%2 else box(x,y,.94,.24,.2,.16,c))
+def bread_table():display_table('bread')
+def herb_pots():
+ axis();place("pots",0,0,1.1,.7)
+ for i,(x,y,r) in enumerate([(-.35,0,.22),(.05,.15,.18),(.4,-.05,.24),(.0,-.25,.15)]):
+  cyl(x,y,r*.9,r,r*1.8,pot,10,1.2);flowers(x,y,r*1.9,r*1.6)
+def street_lamp():
+ axis();place("lamp",0,0,.2)
+ box(0,0,.12,.4,.4,.24,pick(rock));cyl(0,0,1.4,.07,2.6,iron,8);box(.3,0,2.62,.6,.06,.06,iron);lamp(.55,.12,2.3)
+def flower_bed():
+ axis();place("bed",0,0,1.1)
+ for i in range(16):a=i*tau/16;box(1.0*cos(a),1.0*sin(a),.15,.36,.2,.3,pick(rock)) if False else None
+ cyl(0,0,.15,1.05,.3,rock[3],16);cyl(0,0,.32,.95,.06,'5a3a22',16)
+ for i in range(7):a=i*tau/7;flowers(.55*cos(a),.55*sin(a),.5,.45)
+ flowers(0,0,.6,.5)
+KIT_PROPS={'bread-oven':(bread_oven,(0,0)),'garden-bed':(garden_bed,(0,0)),'herb-rack':(herb_rack,(0,0)),'shop-awning-blue':(shop_awning_blue,(0,0)),
+ 'anvil-stand':(anvil_stand,(0,0)),'quench-barrel':(quench_barrel,(0,0)),'coal-pile':(coal_pile,(0,0)),'ore-cart':(ore_cart,(0,0)),
+ 'brazier':(brazier,(0,0)),'statue':(statue,(0,0)),'offering-table':(offering_table,(0,0)),'flour-sacks':(flour_sacks,(0,0)),
+ 'display-table':(display_table,(0,0)),'bread-table':(bread_table,(0,0)),'herb-pots':(herb_pots,(0,0)),'street-lamp':(street_lamp,(0,0)),'flower-bed':(flower_bed,(0,0))}
+for _k in ['market','shop','bakery','healer','forge','temple']:KIT_PROPS['sign-'+_k]=((lambda k:(lambda:big_sign(k)))(_k),(0,0))
 def prop(name):
  if name in KIT_PROPS:fn,(ox,oy)=KIT_PROPS[name];return fn,ox,oy
  mod,n=(mk,name) if ':' not in name else ({'hero':hh,'mira':mh}[name.split(':')[0]],name.split(':')[1])
  fn,(ox,oy)=mod.PARTS[n];return fn,ox,oy
 LIB.update({'yard':['hero:woodshed','hero:lean-to','hero:workbench','hero:chopping-stumps','hero:weapon-rack','hero:training-dummy'],
  'garden':['mira:garden-bench','mira:planter','mira:flower-bush','mira:lupins','hero:bush','hero:flower-pot']})
-LIB.update({'forge':['hero:woodshed','hero:chopping-stumps','hero:weapon-rack','hero:crate-stack','barrel'],
+LIB.update({'sign-market':['sign-market'],'forge':['hero:woodshed','hero:chopping-stumps','hero:weapon-rack','hero:crate-stack','barrel'],
  'bakery':['bread-oven'],'bed':['garden-bed'],'herbs':['herb-rack','garden-bed','mira:lupins'],'awning-blue':['shop-awning-blue']})
-YARDS={  # template: (slot kind, where) · where = (x as share of w/2 or offset, y ...) in the unturned frame
- 'forge':lambda MX,MY,dx:[('green',dx-1.9,-MY/2-.7,0),('small',dx+1.8,-MY/2-.9,0),('forge',-MX/2-1.6,-MY/4,3),('small',MX/2+4.3,-MY/2+.6,0),('small',MX/2+4.2,MY/2-.2,0)],
- 'bakery':lambda MX,MY,dx:[('green',dx-1.9,-MY/2-.7,0),('bakery',MX/2+1.6,-MY/4,1),('bed',MX/2+1.8,MY/4,1),('bed',dx+2.4,-MY/2-1.6,0),('small',MX/2+.9,MY/2+.2,0)],
- 'healer':lambda MX,MY,dx:[('green',dx-1.9,-MY/2-.7,0),('green',dx+1.9,-MY/2-.7,0),('herbs',MX/2+1.8,-MY/4,1),('herbs',MX/2+1.8,MY/4,1),('sign',dx+2.6,-MY/2-1.4,0)],
- 'shop':lambda MX,MY,dx:[('awning-blue',MX/2+1.15,-.4,1),('small',MX/2+2.8,-MY/2+.4,0),('small',MX/2+2.9,MY/2-.4,0),('green',dx-1.9,-MY/2-.7,0),('small',dx+1.9,-MY/2-.9,0)],
+YARDS={  # signature surround per landmark type, in the unturned frame (front −y, east +x); the standing sign is always there
+ 'forge':lambda MX,MY,dx:[('sign-forge',dx-2.5,-MY/2-1.7,0),('quench-barrel',MX/2+.9,-MY/2-1.0,0),('coal-pile',MX/2+2.5,-MY/2-1.3,0),
+   ('ore-cart',MX/2+4.9,-MY/2+.4,1),('anvil-stand',dx+2.1,-MY/2-1.6,0),('hero:weapon-rack',-MX/2-1.2,-MY/4,3),('hero:woodshed',-MX/2-1.6,MY/2-.6,3)],
+ 'shop':lambda MX,MY,dx:[('shop-awning-blue',MX/2+1.15,-.4,1),('display-table',MX/2+1.25,-1.8,1),('display-table',MX/2+1.25,1.0,1),
+   ('sign-shop',MX/2+3.2,-MY/2-.2,0),('hero:crate-stack',MX/2+3.0,MY/2-.2,0),('barrel',MX/2+3.1,2.0,0),('hero:flower-pot',dx-1.9,-MY/2-.7,0),('fruit-crate',dx+1.9,-MY/2-.9,0)],
+ 'bakery':lambda MX,MY,dx:[('sign-bakery',dx-2.6,-MY/2-1.6,0),('bread-oven',MX/2+1.7,-MY/4,1),('flour-sacks',MX/2+1.3,-MY/2-.9,0),
+   ('bread-table',dx+2.4,-MY/2-1.3,0),('garden-bed',MX/2+1.8,MY/4+.7,1),('garden-bed',MX/2+3.6,MY/4+.7,1),('hero:flower-pot',-MX/2-.6,-MY/2-.5,0)],
+ 'healer':lambda MX,MY,dx:[('sign-healer',dx-2.6,-MY/2-1.6,0),('herb-rack',MX/2+1.6,-MY/4,1),('herb-rack',MX/2+1.6,MY/4,1),('herb-pots',dx+2.1,-MY/2-.9,0),
+   ('garden-bed',MX/2+3.4,-MY/4,1),('garden-bed',MX/2+3.4,MY/4,1),('mira:lupins',-MX/2-.6,-MY/2-.5,0)],
 }
 def surround(r):
  if r.get('kind')=='temple':
-  MY=r['d'];return [('mira:planter',-3.0,-MY/2-3.4,0),('mira:planter',3.0,-MY/2-3.4,0),('hero:bush',r['w']/2+1.0,0,0),('mira:flower-bush',r['w']/2+1.0,2.5,0)]
+  W,D=r['w'],r['d'];yf=-D/2-4.2-4.0
+  return [('brazier',-6.6,yf-1.6,0),('brazier',6.6,yf-1.6,0),('street-lamp',-8.6,yf+1.0,0),('street-lamp',8.6,yf+1.0,0),
+   ('offering-table',W/2+2.6,-D/2-1.6,0),('flower-bed',W/2+2.8,D/2-1.5,0),('flower-bed',-W/2-2.4,-D/2-1.0,0)]
+ if r.get('kind')=='fountain':
+  R0=r.get('r',3.2)+2.0
+  return [('mira:garden-bench',R0,0,1),('mira:garden-bench',-R0,0,3),('mira:garden-bench',0,R0,2),
+   ('street-lamp',R0*.75,-R0*.75,0),('street-lamp',-R0*.75,-R0*.75,0),('street-lamp',R0*.75,R0*.75,0),('street-lamp',-R0*1.05,R0*.2,0),
+   ('flower-bed',R0+.4,-R0*.55,0),('flower-bed',-R0-.4,-R0*.55,0)]
  if r.get('kind'):return []
  if r.get('yard') in YARDS:
   rnd=R.Random(r.get('seed',1)*7+3);used=set();res=[]
   for k,x,y,a in YARDS[r['yard']](r['w'],r['d'],r.get('door_x',0)):
+   if k not in LIB:res.append((k,x,y,a));continue
    opts=[p for p in LIB[k] if p not in used] or LIB[k];p=rnd.choice(opts);used.add(p);res.append((p,x,y,a))
   return res
  if r.get('yard','market')!='market':return home_yard(r)
@@ -426,7 +567,7 @@ def market_yard(r):
  if r.get('front_stall',True):out.append(('stall',-MX/2-1.2,-MY/2-1.4,0))
  dx=r.get('door_x',-.9)
  for x,y in [(dx-1.7,-MY/2-1.0),(dx+1.6,-MY/2-.9),(dx+2.4,-MY/2-1.2),(MX/2+2.9,-MY/2+1.2),(MX/2+2.8,MY/2-1.3)]:out.append(('small',x,y,0))
- out.append(('sign',MX/2+.9,-MY/2-2.2,0))
+ out.append(('sign-market',MX/2+.9,-MY/2-2.2,0))
  for x,y in [(-MX/2-.4,-MY/2-.4),(dx+3.2,-MY/2-.6)]:out.append(('green',x,y,0))
  return [(rnd.choice(LIB[k]),x,y,a) for k,x,y,a in out]
 def place_prop(name,x,y,a):
@@ -473,10 +614,10 @@ RECIPES={
   chimney=(1.6,1.6,'pot'),ivy=True,yard='garden'),
  'forge-a':dict(seed=81,style='fernvale',storeys=2,w=5.6,d=6.0,eave=4.3,slope=1.1,jetty=0,base='stone',upper='half',flare=(.5,.3),posts=True,banner=False,
   entry='arch-hood',door_x=-.8,front_windows=[1.4],shop=None,side_door=None,east_windows=[-1.6],dormers=[(-1,0)],shed=dict(w=3.6,d=4.6,y=.4),
-  chimney=(-1.2,2.0,'pot'),marker='forge',yard='forge',trailing=False),
+  chimney=(-1.2,2.0,'pot',1.7),marker='forge',yard='forge',trailing=False),
  'forge-b':dict(seed=82,style='snow',storeys=1,w=5.4,d=6.4,eave=3.6,slope=1.5,base='stone',flare=None,posts=False,banner=False,
   entry='plain',door_x=0,front_windows=[-1.8,1.8],shop=None,side_door=None,ground_windows=[-2.0],shed=dict(w=3.4,d=4.4,y=.6),
-  chimney=(-1.0,2.2,'iron'),marker='forge',yard='forge',trailing=False),
+  chimney=(-1.0,2.2,'iron',1.7),marker='forge',yard='forge',trailing=False),
  'shop-a':dict(seed=91,style='fernvale',storeys=2,w=5.6,d=7.6,eave=4.6,slope=1.05,jetty=.3,base='timber',upper='half',flare=None,posts=True,banner=False,
   entry='arch-hood',door_x=0,front_windows=[-1.4,1.4],shop=(-3.4,1.0),side_door=2.6,east_windows=[-2.2,.0,2.2],dormers=[(1,-1.0)],
   chimney=(-1.2,2.4,'pot'),marker='shop',yard='shop',turn=1,trailing=False),
@@ -486,8 +627,8 @@ RECIPES={
  'healer-a':dict(seed=111,style='healer',storeys=1,w=6.2,d=7.0,eave=4.4,slope=1.6,base='stone',flare=None,posts=False,banner=False,
   entry='arch-hood',door_x=0,front_windows=[-2.0,2.0],shop=None,side_door=None,ground_windows=[-2.4,2.4],cross=[(1,0,2.6)],
   spires=True,marker='healer',yard='healer'),
- 'temple-a':dict(kind='temple',seed=121,style='fernvale',w=8.0,d=10.0,h=5.2),
- 'fountain-a':dict(kind='fountain',seed=131,style='fernvale',r=3.2),
+ 'temple-a':dict(kind='temple',seed=121,style='fernvale',w=15.0,d=18.0,h=8.6),
+ 'fountain-a':dict(kind='fountain',seed=131,style='fernvale',r=4.2),
  'house-mira-b':dict(seed=42,style='harbor',storeys=1,w=5.8,d=7.0,eave=3.6,slope=1.4,base='plaster',flare=(.5,.35),posts=True,banner=False,
   entry='porch',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.2,0,2.2],cross=[(1,0,2.4)],
   chimney=(-1.5,-1.5,'iron'),yard='garden',turn=1),
@@ -514,7 +655,7 @@ if __name__=='__main__' and sys.argv[1] in KIT_PROPS:
 elif __name__=='__main__':
  name=sys.argv[1];r=RECIPES[name];scene='scene' in sys.argv[2:]
  n0,l0,f0=len(V),len(lamps),len(F);check(r)
- {'temple':temple,'fountain':fountain}.get(r.get('kind'),building)(r)
+ {'temple':lm.temple,'fountain':lm.fountain}.get(r.get('kind'),building)(r)
  if scene:
   props=surround(r);check(r,props)
   for p in props:place_prop(*p)
