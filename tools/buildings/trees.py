@@ -1,16 +1,20 @@
-"""Realistic 3D trees for Agrenor, one species per 2D picture in assets/village-town/nature/ (16 Dec 2026).
+"""Realistic 3D trees and plants for Agrenor: one species per 2D picture in assets/village-town/nature/ (16 Dec 2026),
+plus species with no picture (maple, birch, cypress, apple, sapling) and low plants (bushes, hedge, reeds, tall grass) → plant-*.
 Procedural: a branching skeleton of tapered round limbs (bark strips) and alpha cut-out leaf cards (clumps of leaves,
 needle sprigs, willow strands) from the shared foliage atlas made by foliage_atlas.py. Crown normals point out of the crown
 so the foliage lights as one soft mass; AO from the building skill's ao.so darkens the inside of the crown.
   python3 foliage_atlas.py foliage.png                     (once, in the work folder; ao.so must be there too)
   python3 <repo>/tools/buildings/trees.py <species> [seed]   → tree-<species>.glb · .site.json
-  AGRENOR_FOLIAGE=agrenor-foliage-v1 → the GLB points at <folder>/foliage.png instead of embedding it.
+  AGRENOR_FOLIAGE=agrenor-foliage-v2 → the GLB points at <folder>/foliage.png instead of embedding it.
 Frame: Z up while building; the GLB is Y up like every kit model ((x,y,z) → (x,z,−y)). Units are metres."""
 import sys,os,json,struct,math,random,ctypes as ct
 import numpy as np
 tau=math.tau
-CELL={'broad-green':0,'round-green':1,'autumn':2,'blossom':3,'pine-needles':4,'fir-needles':5,'willow':6,'snow-needles':7}
-BARK={'oak':0,'pine':1,'willow':2,'dead':3}
+CELL={'broad-green':0,'round-green':1,'autumn':2,'blossom':3,'pine-needles':4,'fir-needles':5,'willow':6,'snow-needles':7,
+ 'maple':8,'birch':9,'apple':10,'flower-bush':11,'reeds':12,'cypress':13,'bush':14,'grass':15}
+BARK={'oak':0,'pine':1,'willow':2,'dead':3,'birch':4,'maple':5,'cypress':6,'stalk':7}
+ROWS=6     # atlas v2: 4 rows of leaf cells, then bark strips (1/8 wide) over the last 2 rows
+BV0,BDV=4/ROWS,2/ROWS
 # ---------------------------------------------------------------- vectors
 def add(a,b):return (a[0]+b[0],a[1]+b[1],a[2]+b[2])
 def sub(a,b):return (a[0]-b[0],a[1]-b[1],a[2]-b[2])
@@ -25,30 +29,30 @@ def turn(d,angle,phi):
  u,v=basis(d);return norm(add(mul(d,math.cos(angle)),mul(add(mul(u,math.cos(phi)),mul(v,math.sin(phi))),math.sin(angle))))
 # ---------------------------------------------------------------- mesh
 class Mesh:
- def __init__(s):s.P=[];s.N=[];s.T=[];s.C=[];s.I=[];s.kind=[]   # kind 0 bark, 1 leaf
- def limb(s,p0,p1,r0,r1,bark,n=8,v0=0.0,tint=(1,1,1)):
+ def __init__(s):s.P=[];s.N=[];s.T=[];s.C=[];s.I=[];s.kind=[];s.bark_tint=(1,1,1)   # kind 0 bark, 1 leaf
+ def limb(s,p0,p1,r0,r1,bark,n=8,v0=0.0,tint=None):
   """tapered round limb p0→p1; returns the v where the bark texture stops so the next piece continues it"""
   d=norm(sub(p1,p0));u,v=basis(d);L=math.sqrt(dot(sub(p1,p0),sub(p1,p0)))
   circ=tau*max(r0,.02);span=L/(2*circ)
-  cu=BARK[bark]/4;base=len(s.P)
+  cu=BARK[bark]/8;base=len(s.P);tint=tint or s.bark_tint
   for k,(p,r,vv) in enumerate([(p0,r0,v0),(p1,r1,v0+span)]):
    for i in range(n+1):
     a=i/n*tau;nr=add(mul(u,math.cos(a)),mul(v,math.sin(a)))
-    s.P.append(add(p,mul(nr,r)));s.N.append(nr);s.T.append((cu+.25*i/n*.98+.0025,.5+.5*((vv%1.0)*.98+.01)));s.C.append(tint);s.kind.append(0)
+    s.P.append(add(p,mul(nr,r)));s.N.append(nr);s.T.append((cu+.125*i/n*.98+.0012,BV0+BDV*((vv%1.0)*.98+.01)));s.C.append(tint);s.kind.append(0)
   # the strip may wrap past the bottom of the cell: split the v so it never runs backwards
   if (v0%1.0)>((v0+span)%1.0) and span<1:
-   for i in range(n+1):s.T[base+n+1+i]=(s.T[base+n+1+i][0],.5+.5*.99)
+   for i in range(n+1):s.T[base+n+1+i]=(s.T[base+n+1+i][0],BV0+BDV*.99)
   for i in range(n):
    a,b,c,d_=base+i,base+i+1,base+n+2+i,base+n+1+i
    s.I+= [a,b,c,a,c,d_]
   return v0+span
  def card(s,c,right,up,w,h,cell,tint,nrm,anchor='bottom'):
   """leaf card: centre-bottom (or centre) at c, spanning right·w × up·h, texture cell; nrm = lighting normal"""
-  cx,cy=(CELL[cell]%4)*.25,(CELL[cell]//4)*.25;base=len(s.P)
+  cx,cy=(CELL[cell]%4)*.25,(CELL[cell]//4)/ROWS;base=len(s.P)
   o=c if anchor=='center' else add(c,mul(up,h/2))
   for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]:
    s.P.append(add(o,add(mul(right,i*w/2),mul(up,j*h/2))));s.N.append(nrm)
-   s.T.append((cx+.25*(i+1)/2*.99+.001,cy+.25*(1-(j+1)/2)*.99+.001));s.C.append(tint);s.kind.append(1)
+   s.T.append((cx+.25*(i+1)/2*.99+.001,cy+(1-(j+1)/2)*.99/ROWS+.0007));s.C.append(tint);s.kind.append(1)
   s.I+=[base,base+1,base+2,base,base+2,base+3]
 # ---------------------------------------------------------------- broadleaf skeleton
 def broadleaf(M,rnd,sp,origin=(0,0,0)):
@@ -58,9 +62,9 @@ def broadleaf(M,rnd,sp,origin=(0,0,0)):
  tips=[]
  # roots: flared buttresses that dive into the ground
  for i in range(sp.get('roots',5)):
-  a=i*tau/sp.get('roots',5)+rnd.uniform(-.3,.3);L=r0*rnd.uniform(2.2,3.4)
-  p0=add(origin,(math.cos(a)*r0*.3,math.sin(a)*r0*.3,r0*1.6));p1=add(origin,(math.cos(a)*L,math.sin(a)*L,-.15))
-  M.limb(p0,p1,r0*.55,r0*.12,sp['bark'],7)
+  a=i*tau/sp.get('roots',5)+rnd.uniform(-.3,.3);L=r0*rnd.uniform(1.5,2.3)
+  p0=add(origin,(math.cos(a)*r0*.3,math.sin(a)*r0*.3,r0*1.3));p1=add(origin,(math.cos(a)*L,math.sin(a)*L,-.05))
+  M.limb(p0,p1,r0*.62,r0*.2,sp['bark'],7)
  # trunk with a gentle lean and wobble
  lean=(rnd.uniform(-.06,.06),rnd.uniform(-.06,.06),1);p=origin;v=rnd.random();d=norm(lean);n=5
  for k in range(n):
@@ -92,7 +96,7 @@ def broadleaf(M,rnd,sp,origin=(0,0,0)):
 def foliage_cards(M,rnd,sp,tips,crown_c,crown_r):
  """leaf cards in lobes: clumps on the crown surface (each shaded as its own rounded mass, like the painted trees),
  inner clumps so the crown is not hollow, and a few cards on every twig tip so the clumps sit on real branches"""
- cell=sp['cell'];lobes=[]
+ cell=sp['cell'];lobes=[];stint=sp.get('tint',(1,1,1))
  n=sp.get('lobes',26)
  for i in range(n):
   # spread lobe centres over the upper 4/5 of the ellipsoid (golden spiral), pushed in a little at random
@@ -108,14 +112,15 @@ def foliage_cards(M,rnd,sp,tips,crown_c,crown_r):
   right=norm(cross(up,(rnd.uniform(-1,1),rnd.uniform(-1,1),rnd.uniform(-1,1))))
   sz=sp['card']*rnd.uniform(.8,1.2)*lk
   shade=(.84+.16*min(1,rel))*(1+.16*max(0,nrm[2]))
-  t=rnd.uniform(.9,1.06)*shade*tint_k*sp.get('bright',1.0);tint=(t*rnd.uniform(.95,1.04),t,t*rnd.uniform(.92,1.02))
-  M.card(add(p,mul(up,-sz*.4)),right,up,sz,sz,cell,tint,nrm)
+  t=rnd.uniform(.9,1.06)*shade*tint_k*sp.get('bright',1.0);tint=(t*rnd.uniform(.95,1.04)*stint[0],t*stint[1],t*rnd.uniform(.92,1.02)*stint[2])
+  c=sp['cell2'] if sp.get('cell2') and rnd.random()<sp.get('mix',.4) else cell
+  M.card(add(p,mul(up,-sz*.4)),right,up,sz,sz,c,tint,nrm)
  per=sp.get('per_lobe',34)
  for lc,lk,lt in lobes:
   for i in range(per):
    d=norm((rnd.gauss(0,1),rnd.gauss(0,1),rnd.gauss(0,1)*.8));r=LR*lk*(rnd.random()**.35)
    # each clump keeps its own light: the lit upper half of a clump is brighter, its underside darker
-   put(add(lc,mul(d,r)),lc,lk,lt*(.86+.2*max(-.5,d[2])))
+   put(add(lc,mul(d,r)),lc,lk,lt*(.72+.42*max(-.5,d[2])))
  for q,d,depth in tips:
   for i in range(sp.get('cards',2)):put(add(q,(rnd.gauss(0,.3),rnd.gauss(0,.3),rnd.gauss(0,.25))),None,.8,.92)
 def ground_leaves(M,rnd,cell,R,n):
@@ -148,13 +153,13 @@ def conifer(M,rnd,sp,origin=(0,0,0)):
     tip=norm(add(d,(0,0,rnd.uniform(.05,.3))));side=norm(cross(tip,(0,0,1)))
     w=s*rnd.uniform(.9,1.2);up_n=norm(cross(side,tip))
     tt=(.82+.18*t)*rnd.uniform(.92,1.05)*sp.get('bright',1.0)
-    M.card(add(c,mul(tip,-s*.45)),side,tip,w,s,cell,(tt,tt,tt),norm(add(add(up_n,mul((math.cos(a),math.sin(a),0),.8)),(0,0,.6))))
+    M.card(add(c,mul(tip,-s*.45)),side,tip,w,s,cell if rnd.random()<sp.get('snow_mix',1.0) else sp.get('cell_side',cell),(tt,tt,tt),norm(add(add(up_n,mul((math.cos(a),math.sin(a),0),.8)),(0,0,.6))))
     if j%2==0:
-     M.card(add(c,mul(tip,-s*.4)),(0,0,1),tip,s*.7,s*.9,cell,(tt*.9,tt*.9,tt*.9),norm((math.cos(a),math.sin(a),.9)))
+     M.card(add(c,mul(tip,-s*.4)),(0,0,1),tip,s*.7,s*.9,sp.get('cell_side',cell),(tt*.9,tt*.9,tt*.9),norm((math.cos(a),math.sin(a),.9)))
   z+=step*rnd.uniform(.8,1.2)
  # leader at the top
  for i in range(4):
-  b=i*tau/4;c=add(origin,(0,0,H-.9));M.card(c,(math.cos(b),math.sin(b),0),(0,0,1),.9,1.5,cell,(1,1,1),norm((math.cos(b+tau/4),math.sin(b+tau/4),.5)))
+  b=i*tau/4;c=add(origin,(0,0,H-.9));M.card(c,(math.cos(b),math.sin(b),0),(0,0,1),.9,1.5,sp.get('cell_side',cell),(1,1,1),norm((math.cos(b+tau/4),math.sin(b+tau/4),.5)))
  return R,H
 # ---------------------------------------------------------------- willow strands
 def willow_strands(M,rnd,tips,crown_c,crown_r,n_per):
@@ -164,7 +169,7 @@ def willow_strands(M,rnd,tips,crown_c,crown_r,n_per):
    top=add(q,(rnd.gauss(0,.3),rnd.gauss(0,.3),rnd.uniform(-.1,.25)))
    e=sub(top,crown_c);out=norm((e[0],e[1],max(e[2],0)+.3))
    t=rnd.uniform(.85,1.05)*(.7+.3*min(1,math.hypot(e[0],e[1])/crown_r[0]))
-   M.card(add(top,(0,0,-L)),right,(0,0,1),rnd.uniform(.3,.45),L,'willow',(t,t,t),out)
+   M.card(add(top,(0,0,-L)),right,(0,0,1),rnd.uniform(.45,.7),L,'willow',(t,t,t),out)
 # ---------------------------------------------------------------- species (one per 2D picture)
 OAKB=dict(bark='oak',cell='broad-green',r=.58,trunk=3.0,crown_z=6.2,crown=(4.2,4.2,3.2),limbs=4,limb_angle=(.5,.95),limb_len=2.8,
  depth=4,kids=(2,3),spread=(.45,.85),cards=2,card=1.5,lobes=26,roots=6)
@@ -178,22 +183,63 @@ SPECIES={
  'round-b':dict(OAKB,src='nature/tree-round-2.webp',seed=15,cell='round-green',r=.44,trunk=2.2,crown_z=5.0,crown=(3.5,3.5,3.0),limb_len=2.1,
   limb_angle=(.4,.75),cards=2,card=1.3,lobes=22,per_lobe=40,roots=5),
  'autumn':dict(OAKB,src='nature/w1-autumn-tree.webp',seed=16,cell='autumn',r=.5,trunk=2.6,crown_z=5.6,crown=(3.8,3.8,2.9),ground='autumn'),
- 'blossom':dict(OAKB,src='nature/tree-blossom.webp',seed=17,cell='blossom',bright=.88,r=.42,trunk=2.0,crown_z=4.6,crown=(3.4,3.4,2.9),limb_len=2.0,
+ 'blossom':dict(OAKB,src='nature/tree-blossom.webp',seed=17,cell='blossom',bright=.95,tint=(1.0,.84,.9),r=.42,trunk=2.0,crown_z=4.6,crown=(3.4,3.4,2.9),limb_len=2.0,
   limb_angle=(.45,.8),cards=2,card=1.25,lobes=24,per_lobe=40,ground='blossom'),
  'dead':dict(OAKB,src='nature/w1-dead-tree.webp',seed=18,bark='dead',r=.7,trunk=3.0,crown_z=6.0,crown=(3.6,3.6,3.0),limbs=4,limb_angle=(.35,.8),
   limb_len=3.0,depth=5,kids=(2,3),spread=(.5,1.0),cards=0,lobes=0,roots=7),
  'grove':dict(OAKB,src='nature/w1-oak-grove.webp',seed=19,grove=[(0,0,1.0),(-3.4,2.2,.8),(3.0,1.8,.75)]),
  'willow':dict(OAKB,src='nature/w1-swamp-willow.webp',seed=20,bark='willow',cell='round-green',r=.7,trunk=2.2,crown_z=5.8,crown=(4.4,4.4,2.4),
-  limbs=5,limb_angle=(.45,.8),limb_len=3.0,up=.12,depth=3,cards=1,lobes=16,per_lobe=14,card=1.0,strands=520,roots=7),
- 'pine':dict(kind='conifer',src='nature/pine.webp',seed=21,bark='pine',cell='pine-needles',height=11.0,r=.3,crown=2.9,bare=1.8,whorl=.55,shape=.85,droop=.15),
- 'pine-b':dict(kind='conifer',src='props/pine-tree.webp',seed=22,bark='pine',cell='pine-needles',height=10.0,r=.28,crown=2.6,bare=1.1,whorl=.45,shape=1.0,bright=1.1),
- 'conifer':dict(kind='conifer',src='nature/tree-conifer.webp',seed=23,bark='pine',cell='fir-needles',height=10.5,r=.3,crown=2.8,bare=.7,whorl=.38,shape=1.0,card=1.1,bright=1.3),
- 'fir':dict(kind='conifer',src='nature/w1-fir-tree.webp',seed=24,bark='pine',cell='fir-needles',height=12.0,r=.32,crown=2.6,bare=.9,whorl=.36,shape=1.05,droop=.35,bright=1.2),
- 'snow-pine':dict(kind='conifer',src='nature/w1-snow-pine.webp',seed=25,bark='pine',cell='snow-needles',height=10.5,r=.3,crown=2.7,bare=.8,whorl=.4,shape=1.0,droop=.3,bright=1.25),
+  limbs=6,limb_angle=(.5,.85),limb_len=3.2,up=.14,depth=3,cards=1,lobes=8,per_lobe=10,card=1.0,strands=640,cascades=12,roots=7),
+ 'pine':dict(kind='conifer',src='nature/pine.webp',seed=21,bark='pine',cell='pine-needles',height=10.5,r=.34,crown=3.4,bare=1.6,whorl=.4,shape=.9,droop=.15,card=1.3),
+ 'pine-b':dict(kind='conifer',src='props/pine-tree.webp',seed=22,bark='pine',cell='pine-needles',height=10.0,r=.3,crown=3.1,bare=1.1,whorl=.38,shape=1.0,bright=1.1,card=1.25),
+ 'conifer':dict(kind='conifer',src='nature/tree-conifer.webp',seed=23,bark='pine',cell='fir-needles',height=10.0,r=.3,crown=3.3,bare=.7,whorl=.32,shape=1.0,card=1.35,bright=1.35),
+ 'fir':dict(kind='conifer',src='nature/w1-fir-tree.webp',seed=24,bark='pine',cell='fir-needles',height=11.5,r=.32,crown=3.0,bare=.9,whorl=.32,shape=1.05,droop=.35,bright=1.25,card=1.25),
+ 'snow-pine':dict(kind='conifer',src='nature/w1-snow-pine.webp',seed=25,bark='pine',cell='snow-needles',cell_side='fir-needles',snow_mix=.45,height=10.0,r=.32,crown=3.2,bare=.8,whorl=.34,shape=1.0,droop=.3,bright=1.3,card=1.3),
+ # no 2D picture: species that widen the choice per biome (src None)
+ 'maple':dict(OAKB,src=None,seed=31,cell='maple',bark='maple',r=.46,trunk=2.8,crown_z=5.8,crown=(3.9,3.9,3.0),ground='maple',lobes=26,per_lobe=38),
+ 'birch':dict(OAKB,src=None,seed=32,cell='birch',bark='birch',r=.24,trunk=4.2,crown_z=7.0,crown=(2.5,2.5,3.4),limbs=5,limb_angle=(.25,.55),limb_len=2.2,
+  up=.14,card=1.05,lobes=22,per_lobe=30,roots=3),
+ 'cypress':dict(kind='conifer',src=None,seed=33,bark='cypress',cell='cypress',height=9.0,r=.26,crown=1.35,bare=.35,whorl=.26,shape=.55,droop=-.45,card=1.05,bright=1.25),
+ 'apple':dict(OAKB,src=None,seed=34,cell='apple',cell2='broad-green',mix=.35,r=.3,trunk=1.5,crown_z=3.5,crown=(2.6,2.6,1.9),limbs=4,limb_angle=(.7,1.1),
+  limb_len=1.9,depth=3,card=1.15,lobes=18,per_lobe=30,roots=3),
+ 'sapling':dict(OAKB,src=None,seed=35,r=.13,trunk=1.7,crown_z=3.0,crown=(1.4,1.4,1.3),limbs=3,limb_len=1.0,depth=3,card=.9,lobes=10,per_lobe=24,roots=0),
+ # low plants (plant-*): no trunk to speak of
+ 'bush':dict(kind='bush',src='nature/bush-small.webp',seed=41,cell='bush',cell2='broad-green',mix=.35,crown=(1.1,1.1,.8),card=.95,lobes=9,per_lobe=34),
+ 'bush-flowers':dict(kind='bush',src='nature/w1-bush-flowers.webp',seed=42,cell='flower-bush',cell2='bush',mix=.3,crown=(1.2,1.2,.85),card=1.0,lobes=10,per_lobe=34),
+ 'hedge':dict(kind='bush',src='decor/hedge-row.webp',seed=43,cell='bush',cell2='broad-green',mix=.4,crown=(2.0,.6,.8),card=.9,lobes=18,per_lobe=36,box=True),
+ 'reeds':dict(kind='tuft',src='nature/w1-reeds.webp',seed=44,cell='reeds',r=1.0,h=1.8,n=46),
+ 'tall-grass':dict(kind='tuft',src='nature/tall-grass.webp',seed=45,cell='grass',r=.85,h=1.0,n=40),
 }
+def bush(M,rnd,sp):
+ """low rounded shrub (or a hedge block when sp['box']): a few stems and leaf lobes from the ground up"""
+ cr=sp['crown'];cc=(0,0,cr[2]*.95)
+ for i in range(5):
+  a=i*tau/5+rnd.uniform(-.3,.3);M.limb((0,0,0),(math.cos(a)*cr[0]*.5,math.sin(a)*cr[1]*.5,cr[2]*1.1),.05,.015,'oak',5)
+ s=dict(OAKB);s.update(sp);s.setdefault('lobe_r',min(cr)*.75)
+ if sp.get('box'):
+  # hedge: lobes along a rounded box rather than over an ellipsoid
+  lobes=[]
+  for i in range(s['lobes']):
+   lobes.append(((rnd.uniform(-1,1)*cr[0]*.85,rnd.uniform(-1,1)*cr[1]*.6,rnd.uniform(.35,1.6)*cr[2]),rnd.uniform(.85,1.1),1.0))
+  s['lobes']=0;foliage_cards(M,rnd,s,[],cc,cr)
+  for lc,lk,lt in lobes:foliage_cards(M,rnd,dict(s,lobes=1,per_lobe=s['per_lobe']),[],lc,(cr[1]*.7,cr[1]*.7,cr[2]*.6))
+ else:foliage_cards(M,rnd,s,[],cc,cr)
+ return cr
+def tuft(M,rnd,sp):
+ """clump of upright blade cards (reeds, tall grass) crossing at random angles"""
+ for i in range(sp['n']):
+  a=rnd.uniform(0,tau);d=sp['r']*math.sqrt(rnd.random());c=(d*math.cos(a),d*math.sin(a),0)
+  b=rnd.uniform(0,tau);right=(math.cos(b),math.sin(b),0);h=sp['h']*rnd.uniform(.7,1.15)
+  t=rnd.uniform(.85,1.05);M.card(c,right,(rnd.uniform(-.1,.1),rnd.uniform(-.1,.1),1),h*rnd.uniform(.8,1.1),h,sp['cell'],(t,t,t),norm((math.cos(b+tau/4),math.sin(b+tau/4),.9)))
 def build(name,seed=None):
  sp=SPECIES[name];rnd=random.Random(sp['seed'] if seed is None else seed);M=Mesh();blocks=[];canopy=None
- if sp.get('kind')=='conifer':
+ M.bark_tint=sp.get('bark_tint',(1.3,1.25,1.2) if sp.get('bark','oak')=='oak' else (1.1,1.1,1.1))   # painted trunks are light, warm brown
+ if sp.get('kind')=='bush':
+  cr=bush(M,rnd,sp);blocks.append(dict(role='bush',x=0,y=0,w=round(2*cr[0]*.8,2),d=round(2*cr[1]*.8,2)) if sp.get('box') else dict(role='bush',x=0,y=0,r=round(cr[0]*.75,2)))
+  canopy=dict(r=max(cr[:2]),z0=0,z1=round(cr[2]*2,2))
+ elif sp.get('kind')=='tuft':
+  tuft(M,rnd,sp);canopy=dict(r=sp['r'],z0=0,z1=sp['h'])
+ elif sp.get('kind')=='conifer':
   R,H=conifer(M,rnd,sp);blocks.append(dict(role='trunk',x=0,y=0,r=round(sp['r']+.15,3)));canopy=dict(r=R,z0=sp['bare'],z1=H)
  else:
   for gx,gy,k in sp.get('grove',[(0,0,1.0)]):
@@ -202,16 +248,20 @@ def build(name,seed=None):
    tips,cc,cr=broadleaf(M,rnd,s,(gx,gy,0))
    if s.get('lobes',26):foliage_cards(M,rnd,s,tips,cc,cr)
    if s.get('strands'):
-    rim=[]
-    for i in range(s['strands']):
-     a=rnd.uniform(0,tau);z=rnd.uniform(-.2,.85);rad=math.sqrt(1-z*z)*rnd.uniform(.85,1.0)
-     rim.append((add(cc,(cr[0]*rad*math.cos(a),cr[1]*rad*math.sin(a),cr[2]*z)),None,0))
+    # strands hang in separate cascades (like the painting), not as one even curtain round the crown
+    rim=[];K=s.get('cascades',16)
+    for c_ in range(K):
+     a0=c_*tau/K+rnd.uniform(-.15,.15);z0=rnd.uniform(-.1,.75)
+     for i in range(s['strands']//K):
+      a=a0+rnd.gauss(0,.13);z=min(.95,z0+rnd.gauss(0,.12));rad=math.sqrt(max(0,1-z*z))*rnd.uniform(.88,1.02)
+      rim.append((add(cc,(cr[0]*rad*math.cos(a),cr[1]*rad*math.sin(a),cr[2]*z)),None,0))
     willow_strands(M,rnd,rim,cc,cr,1)
    blocks.append(dict(role='trunk',x=gx,y=gy,r=round(s['r']+.15,3)))
   canopy=dict(r=max(sp['crown'][0],4),z0=sp['trunk'],z1=sp['crown_z']+sp['crown'][2])
   if sp.get('ground'):ground_leaves(M,rnd,sp['ground'],sp['crown'][0]*.9,40)
  return M,dict(version=1,axes='GLB XZ ground, Y up. Gameplay local (u,v,h) maps to GLB (u,h,-v).',blocks=blocks,floors=[],doors=[],
-  canopy={k:round(v,2) for k,v in canopy.items()},name='Tree · '+name,source='assets/village-town/'+sp['src'])
+  canopy={k:round(v,2) for k,v in canopy.items()},name=('Plant · ' if sp.get('kind') in ('bush','tuft') else 'Tree · ')+name,
+  source=('assets/village-town/'+sp['src']) if sp.get('src') else 'procedural (no 2D picture)')
 # ---------------------------------------------------------------- output
 def emit(M,site,out,foliage=None):
  P=np.array(M.P,'f');N=np.array(M.N,'f');T=np.array(M.T,'f');C=np.array(M.C,'f');I=np.array(M.I,'I');K=np.array(M.kind)
@@ -225,7 +275,7 @@ def emit(M,site,out,foliage=None):
   va=np.ascontiguousarray(((P-[0,0,5])*k+[0,0,5]).astype('f'));f=np.ascontiguousarray(I.reshape(-1,3))
   ct.CDLL('./ao.so').bake(len(va),f.size,*[ct.c_void_p(a.ctypes.data) for a in (va,f,ao)])
  else:ao[:]=1
- light=np.where(K==1,.74+.26*ao,.42+.58*ao)
+ light=np.where(K==1,.74+.26*ao,.56+.44*ao)
  col=np.clip(C*light[:,None],0,1)
  rgba=np.concatenate([np.round(255*col**2.2*1.0).clip(0,255),np.full((len(P),1),255)],1).astype('B')
  Pg=P[:,[0,2,1]].copy();Pg[:,2]*=-1;Ng=N[:,[0,2,1]].copy();Ng[:,2]*=-1
@@ -252,4 +302,4 @@ def emit(M,site,out,foliage=None):
 if __name__=='__main__':
  name=sys.argv[1];assert name in SPECIES,'species: '+' '.join(SPECIES)
  M,site=build(name,int(sys.argv[2]) if len(sys.argv)>2 else None)
- emit(M,site,'tree-'+name,os.environ.get('AGRENOR_FOLIAGE'))
+ emit(M,site,('plant-' if SPECIES[name].get('kind') in ('bush','tuft') else 'tree-')+name,os.environ.get('AGRENOR_FOLIAGE'))

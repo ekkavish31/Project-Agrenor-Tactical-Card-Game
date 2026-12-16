@@ -1,15 +1,18 @@
 """Foliage atlas for the 3D trees (tools/buildings/trees.py) · procedural, no copied pictures.
-  python3 tools/buildings/foliage_atlas.py [out.png]   → foliage.png (2048×2048 RGBA, alpha = cut-out)
-Layout (cells of 512 px): rows 0–1 = leaf cards, 4 per row; rows 2–3 = bark strips, 512 wide × 1024 tall.
+  python3 tools/buildings/foliage_atlas.py [out.png]   → foliage.png (2048×3072 RGBA, alpha = cut-out) · folder agrenor-foliage-v2 (v1 was 2048×2048 with 8 leaf cells, 4 barks)
+Layout (cells of 512 px): rows 0–3 = leaf cards, 4 per row; rows 4–5 = 8 bark strips, 256 wide × 1024 tall.
   leaf cells : 0 broad-green · 1 round-green · 2 autumn · 3 blossom · 4 pine-needles · 5 fir-needles · 6 willow · 7 snow-needles
+               8 maple · 9 birch · 10 apple · 11 flower-bush · 12 reeds · 13 cypress · 14 bush · 15 grass
   bark cells : 0 oak (deep fissures) · 1 pine (red-brown plates) · 2 willow (grey-brown ridges) · 3 dead (silver-grey)
+               4 birch (white, black marks) · 5 maple (smooth grey) · 6 cypress (red fibres) · 7 stalk (green reed stem)
 Colours are the natural colours; trees.py multiplies them by a near-white vertex tint for variation."""
 import sys,math,random
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 CELL=512;SS=2   # supersample
-CELLS=['broad-green','round-green','autumn','blossom','pine-needles','fir-needles','willow','snow-needles']
-BARKS=['oak','pine','willow','dead']
+CELLS=['broad-green','round-green','autumn','blossom','pine-needles','fir-needles','willow','snow-needles',
+ 'maple','birch','apple','flower-bush','reeds','cypress','bush','grass']
+BARKS=['oak','pine','willow','dead','birch','maple','cypress','stalk']
 def jitter(c,rnd,a=18):return tuple(max(0,min(255,int(v+rnd.uniform(-a,a)))) for v in c)
 def leaf_poly(cx,cy,L,W,ang,tip=1.0,n=14):
  """leaf outline: pointed ellipse from the stem point (cx,cy) along angle ang"""
@@ -20,7 +23,7 @@ def leaf_poly(cx,cy,L,W,ang,tip=1.0,n=14):
  pts+= [(t,-w) for t,w in reversed(pts[1:-1])]
  ca,sa=math.cos(ang),math.sin(ang)
  return [(cx+x*ca-y*sa,cy+x*sa+y*ca) for x,y in pts]
-def broad_cell(rnd,palette,n=150,L=(70,120),W=(.32,.45),flowers=None):
+def broad_cell(rnd,palette,n=150,L=(70,120),W=(.32,.45),flowers=None,petals=None,fruit=None):
  S=CELL*SS;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
  # twigs from the bottom centre fanning out
  tips=[]
@@ -48,11 +51,29 @@ def broad_cell(rnd,palette,n=150,L=(70,120),W=(.32,.45),flowers=None):
   for i in range(flowers):
    cx,cy=rnd.gauss(S/2,S*.2),rnd.gauss(S*.45,S*.2)
    if (cx-S/2)**2+(cy-S*.45)**2>(S*.46)**2:continue
-   r=rnd.uniform(14,22)*SS;base=rnd.choice([(240,150,186),(232,122,166),(246,176,204),(222,104,150)])
+   r=rnd.uniform(14,22)*SS;base=rnd.choice(petals or [(240,150,186),(232,122,166),(246,176,204),(222,104,150)])
    rot=rnd.uniform(0,6.3)
    for k in range(5):
     a=rot+k*2*math.pi/5;d.ellipse([cx+r*.55*math.cos(a)-r*.5,cy+r*.55*math.sin(a)-r*.5,cx+r*.55*math.cos(a)+r*.5,cy+r*.55*math.sin(a)+r*.5],fill=jitter(base,rnd,10)+(255,))
    d.ellipse([cx-r*.18,cy-r*.18,cx+r*.18,cy+r*.18],fill=(236,190,80,255))
+ if fruit:
+  for i in range(fruit):
+   cx,cy=rnd.gauss(S/2,S*.2),rnd.gauss(S*.5,S*.18)
+   if (cx-S/2)**2+(cy-S*.45)**2>(S*.42)**2:continue
+   r=rnd.uniform(16,24)*SS;c=jitter(rnd.choice([(196,40,34),(214,62,40),(176,30,30),(222,120,40)]),rnd,10)
+   d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=c+(255,));d.ellipse([cx-r*.55,cy-r*.6,cx-r*.1,cy-r*.15],fill=(255,214,190,255))
+   d.line([(cx,cy-r),(cx+r*.2,cy-r*1.4)],fill=(80,56,30,255),width=int(2*SS))
+ return im
+def grass_cell(rnd,palette,n=70,heads=None,tall=1.0):
+ """upright blades from the bottom edge (grass, reeds), optional cattail heads"""
+ S=CELL*SS;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
+ for i in range(n):
+  x=S*rnd.uniform(.1,.9);L=S*rnd.uniform(.45,.95)*tall;bend=rnd.uniform(-.35,.35)*S*.4;w=rnd.uniform(5,11)*SS
+  col=jitter(palette[rnd.randrange(len(palette))],rnd,14)
+  pts=[(x+bend*(t/12)**2,S-t/12*L) for t in range(13)]
+  for (x0,y0),(x1,y1),k in zip(pts,pts[1:],range(12)):d.line([(x0,y0),(x1,y1)],fill=col+(255,),width=max(2,int(w*(1-k/13))))
+  if heads and i%4==0:
+   hx,hy=pts[-2];d.rounded_rectangle([hx-7*SS,hy-34*SS,hx+7*SS,hy+6*SS],radius=6*SS,fill=jitter(heads,rnd,12)+(255,))
  return im
 def needle_cell(rnd,palette,snow=False,dense=1.0):
  """one flat sprig seen from above: a twig with side twigs, needles all round"""
@@ -90,6 +111,15 @@ def willow_cell(rnd,palette):
    a=math.pi/2+side*rnd.uniform(.3,.7);col=jitter(palette[rnd.randrange(len(palette))],rnd,14)
    d.polygon(leaf_poly(px,py,l,l*.14,a),fill=col+(255,))
  return im
+def birch_bark(rnd):
+ """white birch bark: chalky white with horizontal dark lenticels and a few black patches"""
+ W,H=CELL,CELL*2;im=Image.new('RGBA',(W,H),(226,222,212,255));d=ImageDraw.Draw(im)
+ for i in range(260):
+  y=rnd.uniform(0,H);x=rnd.uniform(0,W);L=rnd.uniform(20,90);c=rnd.choice([(40,36,34),(70,64,58),(110,104,96)])
+  d.line([(x,y),(x+L,y+rnd.uniform(-2,2))],fill=c+(255,),width=int(rnd.uniform(2,5)))
+ for i in range(14):
+  x,y=rnd.uniform(0,W),rnd.uniform(0,H);r=rnd.uniform(12,30);d.ellipse([x-r*1.6,y-r*.6,x+r*1.6,y+r*.6],fill=(34,30,28,255))
+ return im
 def bark_cell(rnd,base,fiss,plates=False,smooth=False):
  """512×1024 bark strip, tiles vertically: ridges along the trunk with fissures, knots, lichen"""
  W,H=CELL,CELL*2;yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
@@ -122,8 +152,16 @@ def build(out='foliage.png'):
   needle_cell(rnd,[(92,136,50),(110,150,58),(78,120,44),(124,162,66)]),
   needle_cell(rnd,[(34,62,40),(42,72,46),(28,54,36),(50,82,52)],dense=1.3),
   willow_cell(rnd,[(128,150,60),(146,166,70),(110,134,52),(160,176,82)]),
-  needle_cell(rnd,[(40,70,48),(50,82,56),(34,62,44)],snow=True)]
- A=Image.new('RGBA',(CELL*4,CELL*4),(0,0,0,0))
+  needle_cell(rnd,[(40,70,48),(50,82,56),(34,62,44)],snow=True),
+  broad_cell(rnd,[(196,48,32),(214,70,36),(170,36,30),(226,96,40),(150,30,28)],n=150,L=(60,95),W=(.55,.7)),
+  broad_cell(rnd,[(150,176,66),(170,192,80),(132,160,58),(186,204,96)],n=230,L=(38,60),W=(.5,.62)),
+  broad_cell(rnd,[(84,122,44),(100,138,52),(70,108,38)],n=150,fruit=34),
+  broad_cell(rnd,[(70,104,40),(84,120,46),(60,92,34)],n=170,L=(40,64),W=(.4,.5),flowers=120,petals=[(246,244,236),(240,220,120),(178,140,214),(236,236,250)]),
+  grass_cell(rnd,[(110,128,52),(128,140,60),(96,116,46),(140,150,74)],n=60,heads=(110,70,40),tall=1.0),
+  needle_cell(rnd,[(30,58,36),(38,68,42),(26,50,32)],dense=1.6),
+  broad_cell(rnd,[(58,92,36),(70,106,40),(50,82,32),(82,118,46)],n=210,L=(36,56),W=(.45,.58)),
+  grass_cell(rnd,[(118,150,58),(134,166,66),(104,136,50),(150,176,80)],n=90,tall=.8)]
+ A=Image.new('RGBA',(CELL*4,CELL*6),(0,0,0,0))
  for i,c in enumerate(cells):
   c=c.resize((CELL,CELL),Image.LANCZOS)
   # bleed colour under the transparent pixels so mip maps do not halo dark
@@ -131,7 +169,9 @@ def build(out='foliage.png'):
   m=Image.fromarray(np.where(a[...,None]>0,np.asarray(c)[...,:3],np.asarray(rgb)).astype(np.uint8))
   m.putalpha(Image.fromarray(a));A.paste(m,((i%4)*CELL,(i//4)*CELL))
  barks=[bark_cell(rnd,(110,82,58),(40,28,22)),bark_cell(rnd,(150,86,56),(58,34,26),plates=True),
-  bark_cell(rnd,(112,100,82),(46,40,34)),bark_cell(rnd,(150,144,134),(70,64,58),smooth=False)]
- for i,b in enumerate(barks):A.paste(b,(i*CELL,CELL*2))
+  bark_cell(rnd,(112,100,82),(46,40,34)),bark_cell(rnd,(150,144,134),(70,64,58),smooth=False),
+  birch_bark(rnd),bark_cell(rnd,(128,120,108),(70,64,58),smooth=True),bark_cell(rnd,(140,80,52),(70,40,28)),
+  Image.new('RGBA',(CELL,CELL*2),(104,132,58,255))]
+ for i,b in enumerate(barks):A.paste(b.resize((CELL//2,CELL*2),Image.LANCZOS),(i*CELL//2,CELL*4))
  A.save(out)
 if __name__=='__main__':build(sys.argv[1] if len(sys.argv)>1 else 'foliage.png')
