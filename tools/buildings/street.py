@@ -81,6 +81,18 @@ def sack_lying(x,y,z,r=.2,L=.55,a=0):
 def lift(n0,l0,dz):
  """raise everything built since the marks by dz (for helpers that always start on the ground)"""
  V[n0:]=[(x,y,z+dz) for x,y,z in V[n0:]];lamps[l0:]=[(x,y,z+dz) for x,y,z in lamps[l0:]]
+def boulder(x,y,z,r,h=None,cols=None,seed=None):
+ """lumpy field boulder: a squashed sphere whose rings are jittered, coloured from the current rock (or given) list"""
+ h=h or r*1.2;cols=cols or rock;g=R.Random(seed if seed is not None else int(x*97+y*31)%9973)
+ n,m=9,5;rings=[]
+ for j in range(m+1):
+  t=j/m;rad=r*sin(pi*(.08+.92*t)/1.0) if t<1 else 0
+  rad=r*(1-(t**1.6)) if j else r*.9
+  rings.append([(x+rad*g.uniform(.82,1.12)*cos(i*tau/n+j*.3),y+rad*g.uniform(.82,1.12)*sin(i*tau/n+j*.3),z+h*t*g.uniform(.9,1.05)) for i in range(n)])
+ for a,b in zip(rings,rings[1:]):
+  c=cols[g.randrange(len(cols))]
+  for i in range(n):face(c,a[i-1],a[i],b[i],b[i-1])
+ face(cols[0],*rings[-1])
 def rock_lump(x,y,z,r,h):
  """rounded field stone: a squat tapered cylinder with a domed top"""
  c=pick(rock);cyl(x,y,z+h*.35,r,h*.7,c,12,.85);cyl(x,y,z+h*.8,r*.85,h*.3,c,12,.55)
@@ -352,10 +364,11 @@ def ashlar(x,y,w,d,z0,z1):
     yy+=l
   z+=h;i+=1
 def banner_cloth(x,y,z,w=.5,h=1.1,c='2f4f8a'):
- """hanging banner on the −y face: cloth with a swallow-tail and a pale emblem"""
- box(x,y-.06,z+h/2+.06,w+.12,.05,.05,iron)
- box(x,y-.05,z+h/2-h*.1,w,.03,h*.8,c)
- solid(*[[(x-w/2,q,z-h*.5+.2),(x+w/2,q,z-h*.5+.2),(x,q,z-h*.5-.1)] for q in [y-.065,y-.035]],c)
+ """hanging banner on the −y face, centred on height z: rod, cloth, swallow-tail (two points) and a pale emblem"""
+ b=z-h*.4;t=h*.22
+ box(x,y-.06,z+h*.4+.05,w+.12,.05,.05,iron)
+ box(x,y-.05,z,w,.03,h*.8,c)
+ for k in [-1,1]:solid(*[[(x+k*w/2,q,b),(x,q,b),(x+k*w/2,q,b-t)] if k<0 else [(x,q,b),(x+k*w/2,q,b),(x+k*w/2,q,b-t)] for q in [y-.065,y-.035]],c)
  gem(x,y-.08,z+.12,.12,'efe6cf');box(x,y-.08,z-.1,.06,.01,.25,'efe6cf')
 def hanging_sign(x,y,z,w=1.0):
  beam((x-w/2+.1,y,z+.5),(x-w/2+.1,y,z+.25),.01,iron);beam((x+w/2-.1,y,z+.5),(x+w/2-.1,y,z+.25),.01,iron)
@@ -372,7 +385,7 @@ def gate_doors(W,H,open_=.9):
    beam((mx,my,0.05),(mx,my,H-.1),.0,pick(planks)) if False else None
    solid([(p0[0],p0[1],.05),(p1[0],p1[1],.05),(p1[0],p1[1]+.08,.05),(p0[0],p0[1]+.08,.05)],[(p0[0],p0[1],H),(p1[0],p1[1],H),(p1[0],p1[1]+.08,H),(p0[0],p0[1]+.08,H)],pick(planks))
   for z in [.5,H/2,H-.5]:beam((hx,0,z),(ex,ey,z),.045,iron)
-GREY='9a968f a3a09b b5b1aa 8f8c88 c4c0b8'.split()
+GREY='8c949b 98a0a6 a7adb1 838b93 b3b9bc'.split()   # cool on purpose: the atlas stone texture is warm, so these read as plain grey
 def grey_stone(on):
  rock[:]=GREY if on else ROCK_WARM
 ROCK_WARM=list(rock)

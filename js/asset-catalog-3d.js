@@ -1,9 +1,9 @@
-/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497) — every 3D model in assets/village-town/3d/ with tags that say where it
+/* Agrenor 3D asset catalog (v98.1495 · 16 Dec 2026 · batch 2 v98.1496 · batch 3 v98.1497 · batch 4 v98.1498) — every 3D model in assets/village-town/3d/ with tags that say where it
    belongs, so a town generator can vary each town and still stay on its realm's look.
    Scheme and rules: docs/ASSET-CATALOG-3D-TH.md · realm looks: docs/ART-DIRECTION-SETTLEMENTS-TH.md §3–4 · roles: TOWN-BUILDER TB1.
    Tags
      kind    building | prop | tree
-     role    what it is (house inn shop smith bakery healer market temple guild fountain · street light sign work goods yard garden farm water · tree)
+     role    what it is (house inn shop smith bakery healer market temple guild hall warehouse gate wall fence tower fountain · street light sign work goods yard garden farm water · tree)
      with    building roles it dresses (props) — 'any' = every yard/street
      place   place types it stands in: plaza street market yard-home yard-work garden farm roadside gate waterfront forest-edge camp temple-grounds
      style   realm looks it fits: common (borrowed by every realm, ART-DIRECTION §1.5) talchor nuleth nirtal noluth urathal palfren texia
@@ -88,6 +88,25 @@
     { id: 'street-market-stall-blue', role: 'goods', with: ['market'], place: ['market', 'plaza'], tier: ['village', 'town', 'capital'], group: 'stall', style: ['talchor'], src: 'village-town/decor/market-stall-blue.webp', note: 'Talchor blue accent' },
     { id: 'street-town-gate-stone', kind: 'prop', role: 'gate', with: ['gate'], place: ['gate'], style: ['talchor'], tier: ['town', 'capital'], max: 2, src: 'village-town/decor/v1-town-gate-stone.webp', note: 'opening 3.2 m between the towers is walkable' },
     { id: 'street-town-gate-timber', role: 'gate', with: ['gate'], place: ['gate'], style: ['talchor'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], max: 2, src: 'village-town/decor/v1-town-gate-timber.webp' },
+    /* batch 4 · walls, fences and gates (tools/buildings/walls.py): straight pieces are 4 m segments that chain end to end */
+    { id: 'wall-fence-picket', role: 'fence', with: ['house', 'any'], place: ['yard-home', 'garden', 'perimeter'], biome: ['temperate', 'lake', 'coast', 'plain'], tier: ['hamlet', 'village', 'town'], src: 'village-town/decor/fence-picket.webp', note: 'white-washed · 4 m segment' },
+    { id: 'wall-fence-wood', role: 'fence', with: ['house', 'farm', 'any'], place: ['yard-home', 'yard-work', 'garden', 'perimeter'], biome: ['temperate', 'forest', 'lake', 'plain', 'mine'], tier: ['hamlet', 'village', 'town', 'camp'], src: 'village-town/props/picket-fence.webp', note: 'dark plank · 4 m segment' },
+    { id: 'wall-fence-rail', role: 'fence', with: ['farm', 'any'], place: ['farm', 'roadside', 'perimeter'], biome: ['temperate', 'plain', 'forest', 'snow', 'mine', 'lake'], src: 'objects/fence-wood-long.webp', note: 'field fence · 4 m segment' },
+    { id: 'wall-fence-iron', role: 'fence', with: ['temple', 'hall', 'guild', 'house'], place: ['garden', 'plaza', 'temple-grounds'], tier: ['town', 'capital'], src: 'village-town/props/iron-fence.webp', note: 'railing on a stone plinth · 4 m segment' },
+    { id: 'wall-stone-wall-low', role: 'wall', with: ['farm', 'house', 'any'], place: ['farm', 'garden', 'roadside', 'perimeter'], src: 'village-town/decor/stone-wall-low.webp', note: 'dry stone · 4 m segment' },
+    { id: 'wall-palisade', role: 'wall', with: ['gate', 'any'], place: ['perimeter', 'camp'], biome: ['forest', 'snow', 'mine', 'temperate', 'swamp'], tier: ['hamlet', 'village', 'camp'], src: 'world/watchtower.webp', note: 'sharpened stakes · 4 m segment' },
+    { id: 'wall-city-wall', role: 'wall', with: ['gate'], place: ['perimeter'], style: ['talchor', 'nuleth'], tier: ['town', 'capital'], note: 'curtain wall with walkway · 4 m segment' },
+    { id: 'wall-city-wall-tower', role: 'tower', with: ['gate'], place: ['perimeter'], style: ['talchor', 'nuleth'], tier: ['town', 'capital'], note: 'square tower for a joint' },
+    { id: 'wall-city-wall-tower-round', role: 'tower', with: ['gate'], place: ['perimeter'], style: ['talchor', 'nuleth'], tier: ['town', 'capital'], note: 'round corner tower · slate cone' },
+    { id: 'wall-gatehouse', role: 'gate', with: ['gate'], place: ['gate'], style: ['talchor', 'nuleth'], tier: ['town', 'capital'], max: 1, src: 'village-town/buildings/mirnul-gatehouse.webp', note: 'arch 3 m wide is walkable · pairs with wall-city-wall' },
+    { id: 'wall-village-gate', role: 'gate', with: ['gate'], place: ['gate'], biome: ['temperate', 'forest', 'plain', 'lake'], tier: ['hamlet', 'village'], max: 1, src: 'scenes/dialogue/village-gate.webp', note: 'pairs with wall-fence-wood / wall-palisade' },
+    { id: 'wall-gate-mine', role: 'gate', with: ['gate'], place: ['gate'], biome: ['mine'], tier: ['hamlet', 'village', 'town', 'camp'], max: 1, src: 'village-town/decor/gate-mine.webp' },
+    { id: 'wall-gate-forest', role: 'gate', with: ['gate'], place: ['gate', 'forest-edge'], biome: ['forest'], tier: ['hamlet', 'village', 'camp'], max: 1, src: 'village-town/decor/gate-forest.webp' },
+    { id: 'wall-gate-swamp', role: 'gate', with: ['gate'], place: ['gate'], biome: ['swamp'], tier: ['hamlet', 'village', 'camp'], max: 1, src: 'village-town/decor/gate-swamp.webp' },
+    { id: 'wall-gate-coast', role: 'gate', with: ['gate'], place: ['gate', 'waterfront'], biome: ['coast'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/decor/gate-coast.webp' },
+    { id: 'wall-gate-ruins', role: 'gate', with: ['any'], place: ['roadside', 'forest-edge'], tier: ['camp'], max: 1, src: 'village-town/decor/gate-ruins.webp', note: 'ancient ruin entrance, not a lived-in town gate' },
+    { id: 'wall-gate-frost', role: 'gate', with: ['gate'], place: ['gate'], biome: ['snow'], tier: ['hamlet', 'village', 'camp'], max: 1, src: 'village-town/decor/gate-frost.webp' },
+    { id: 'wall-watchtower', role: 'tower', with: ['gate', 'any'], place: ['roadside', 'perimeter', 'camp'], biome: ['forest', 'temperate', 'plain', 'snow', 'mine'], max: 1, src: 'world/watchtower.webp', note: 'with its own palisade ring' },
     /* landmark signatures (kit.py YARDS) */
     { id: 'kit-anvil-stand', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
     { id: 'kit-quench-barrel', role: 'work', with: ['smith'], sig: true, place: ['yard-work'] },
@@ -215,9 +234,9 @@
   }
   const VOCAB = {
     kind: ['building', 'prop', 'tree'],
-    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'tree'],
+    role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'wall', 'fence', 'tower', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'tree'],
     with: ['any', 'house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'farm', 'gate'],
-    place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds'],
+    place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds', 'perimeter'],
     style: ['common', 'talchor', 'nuleth', 'nirtal', 'noluth', 'urathal', 'palfren', 'texia'],
     biome: ['any', 'temperate', 'snow', 'coast', 'forest', 'swamp', 'mine', 'plain', 'lake'],
     tier: ALL_TIERS, season: ['any', 'spring', 'summer', 'autumn', 'winter'],
