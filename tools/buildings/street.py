@@ -425,11 +425,17 @@ def town_gate_timber():
   # picket fence and hedge outward
   for i in range(8):fx=x+k*(PW/2+.2+i*.25);box(fx,0,.45,.09,.05,.9,pick(planks));gem(fx,0,.92,.05,oak)
   for z in [.3,.7]:box(x+k*(PW/2+1.1),0,z,1.9,.05,.08,wood)
-  bush(x+k*(PW/2+1.0),.55,.3,1.4,5);place("fence",x+k*(PW/2+1.1),0,2.0,.4)
+  bush(x+k*(PW/2+.8),.45,.6,1.5,8);place("fence",x+k*(PW/2+1.1),0,2.0,.4)
+  ashlar(x+k*(PW/2+2.1),0,.42,.42,0,1.1)
  # beam, braces and gable roof over the road
- box(0,0,PH+.1,W+2*PW+.3,.3,.3,oak)
- for k in [-1,1]:beam((k*(W/2+.05),0,PH-.9),(k*(W/2-.7),0,PH-.05),.07,wood)
- axis(0,0,1);roof(1.6,W+2*PW+.6,PH+.3,.75,.3);axis()
+ # the painting has three roofs: a small gable cap on each pillar and a taller one over the road between them
+ box(0,0,PH+.35,W+2*PW-.2,.3,.3,oak)
+ for k in [-1,1]:
+  beam((k*(W/2+.05),0,PH-.7),(k*(W/2-.75),0,PH+.25),.07,wood)
+  x=k*(W/2+PW/2);axis(x,0,0);roof(PW+.55,PD+.7,PH,.95,.28);axis(x,-PD/2-.02,0);mk.gable(PW+.05,PH,.95*(PW+.05)/2);axis()
+ axis(0,0,1);roof(1.5,W+.9,PH+.5,.85,.3);axis()
+ for y_ in [-.62,.62]:
+  axis(0,y_,0 if y_<0 else 2);box(0,0,PH+.5+.32,.14,.08,.6,wood);box(0,0,PH+.62,W*.5,.08,.12,wood);axis()
  hanging_sign(0,-.2,PH-.6,1.2);grey_stone(False)
 PARTS={'well':(well,(0,0)),'notice-board':(notice_board,(0,0)),'signpost':(signpost,(0,0)),'woodpile':(woodpile,(0,0)),
  'cart':(cart,(0,0)),'hay-bales':(hay_bales,(0,0)),'rain-barrel':(rain_barrel,(0,0)),'wheelbarrow':(wheelbarrow,(0,0)),
