@@ -10761,3 +10761,9 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `tools/buildings/hero_house.py`: ตัวสร้างบ้านตัวเอก (`buildings/house-hero.webp`) ดัดแปลงจาก skill `create-agrenor-building` (ชิ้นส่วน ผิวภาพ และ AO ชุดเดียวกับ Hotel V5) · `python3 hero_house.py <part>` ได้ตัวบ้านอย่างเดียว (`house`) หรือของตกแต่งแยกชิ้น 14 ชิ้น (โรงฟืน ผ้าใบ เพิงไม้ ลัง ลังซ้อน ถัง กระสอบ ราวอาวุธ โล่ โต๊ะช่าง กระถาง หุ่นฝึก ตอไม้ผ่าฟืน พุ่มไม้) ตามที่ผู้สร้างสั่งให้แยก
 - ตรวจ: `tools/buildings/check-hero-house.cjs` (กำแพง · บันได 3 ขั้น · ประตู) · `tools/buildings/check-hero-props.cjs` (ของทุกชิ้น)
 - `tools/models/hero-house-*`: รอบทดลองแรกด้วย three.js (เก็บไว้เทียบ) · ไฟล์ .glb อยู่ในไฟล์โปรเจกต์ `hero-house-3d/v3/` ยังไม่ได้ใส่ในเกมหรือ repo ภาพ
+
+## v98.1488 · 16 ธ.ค. 2026 · โมเดล 3D สมาคมนักผจญภัย (Guild V1 · ต้นแบบ ยังไม่ต่อเข้าเกม)
+
+- `assets/village-town/guild-v1/` (repo ภาพ): `Guild-v1.glb.gz` 168,926 สามเหลี่ยม วัสดุชุดเดียวกับ Hotel V5 · `site.json` ผนัง 3 ส่วน ราวบันได กระถาง ถัง ลัง กระดานภารกิจ บันได 4 ขั้น ประตู main/service · `check.cjs` ผ่าน 12 มุม/ขนาด · `guild-v1-render.webp` ภาพมุมกล้องเกม
+- ตัวสร้าง `.claude/skills/create-agrenor-building/scripts/guild.py` (ดัดแปลงจาก hotel.py) สร้างไฟล์ชุดเดิมตรงทุกไบต์
+- เกมยังใช้ภาพ `assets/objects/adventurer-guild.webp` เหมือนเดิม
