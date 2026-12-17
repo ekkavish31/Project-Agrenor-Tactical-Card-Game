@@ -29,6 +29,8 @@ canvas{display:block;touch-action:none}
 <div id="help" hidden>เดิน: WASD / ลูกศร หรือแตะพื้น · หมุนกล้อง: Q / E · ซูม: ล้อเมาส์ · กลางคืน: N</div>
 <script src="js/asset-catalog-3d.js"></script>
 <script src="js/vendor/three-glb.js"></script>
+<!-- the hero exactly as the game draws him: the same walk table, look (male / female) and timing as the village (js/town-art.js) -->
+<script src="js/asset-manifest-play.js"></script><script src="js/animation-data.js"></script><script src="js/tactics-sprites.js"></script><script src="js/hero-variant.js"></script><script src="js/hero-motion.js"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
@@ -69,11 +71,14 @@ function sky(k) {
 }
 const FXG = S.children.filter(o => o.isPoints || (o.isInstancedMesh && (o.material.isShaderMaterial || o.geometry.attributes.aHang)));
 
-// ---- hero: the game's 4-direction walk frames on a sprite that always faces the camera
-const TL = new THREE.TextureLoader(), DIRS = ['sw', 'se', 'ne', 'nw'], FR = {};
-await Promise.all(DIRS.flatMap(d => [1, 2, 3, 4, 5, 6].map(async k => { const t = await TL.loadAsync(`assets/tactics/hero_${d}_walk_0${k}.webp`); t.colorSpace = THREE.SRGBColorSpace; (FR[d] ||= [])[k - 1] = t })));
-const heroMat = new THREE.SpriteMaterial({ map: FR.sw[0], transparent: true, alphaTest: 0.4 });
-const hero = new THREE.Sprite(heroMat); hero.center.set(0.5, 26 / 384); hero.scale.set(2.2, 2.2, 1); S.add(hero);
+// ---- hero: the game's current hero (HeroMotion.snapshot of TACTICS_SPRITES with the chosen look, same as js/village-town-bridge.js
+// sends to the village), on a sprite that always faces the camera. Frames load on first use; flipImage = mirrored texture.
+const MOTION = HeroMotion.snapshot(TACTICS_SPRITES), TL = new THREE.TextureLoader(), TEX = new Map();
+const texOf = f => { const k = f.src + (f.flipImage ? '|f' : ''); let t = TEX.get(k);
+  if (!t) { t = TL.load(f.src); t.colorSpace = THREE.SRGBColorSpace; if (f.flipImage) { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1 } TEX.set(k, t) } return t };
+for (const d of Object.values(MOTION.directions)) for (const f of [d.idle, ...(d.walk || [])]) if (f?.src) texOf(f);   // warm the cache
+const heroMat = new THREE.SpriteMaterial({ map: texOf(MOTION.directions.SW.idle), transparent: true, alphaTest: 0.4 });
+const hero = new THREE.Sprite(heroMat), HA = MOTION.anchor || [0.5, 0.9375]; hero.center.set(HA[0], 1 - HA[1]); hero.scale.set(2.2, 2.2, 1); S.add(hero);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2; S.add(shadow);
 const P = { x: 0, z: L.plaza.r - 2, dir: 'sw', f: 0 };   // start on the square, south of the fountain
@@ -138,7 +143,7 @@ function frame(t) {
   step(dt);
   yawShow += (yaw - yawShow) * Math.min(1, dt * 8);
   hero.position.set(P.x, 0, P.z); shadow.position.set(P.x, 0.02, P.z);
-  heroMat.map = FR[P.dir][P.f ? Math.floor(P.f) % 6 : 0];
+  { const f = HeroMotion.frame(MOTION, P.dir.toUpperCase(), t, P.f > 0); if (f?.src) heroMat.map = texOf(f) }
   nightShow += (night - nightShow) * Math.min(1, dt * 2.5); sky(nightShow); $('nt').textContent = night ? '☀️' : '🌙';
   FX.update(t / 1000, { ppu: ppu * PR, night: nightShow });
   camera(); R.render(S, C);
