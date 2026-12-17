@@ -7,7 +7,7 @@
      the 2D village ('project-a-town' ⇄ 'project-a-game': ready · init · state · motion · arrive · place · return · walk ·
      focus · visibility · menu), so the game's own place rules, interiors, services, world map and saves work unchanged.
      The town itself: js/town3d (towngen + layouts/fernvale.js: every place where the 2D village puts it) drawn with WebGL.
-     Phase 2 (NPCs, companions, quest ◆, cutscenes, day light) is not here yet. Other towns and battles stay on the 2D page.
+     Day / night follows the game clock (lamps, smoke, water, cloth: js/town3d/fx3d.js). Phase 2 (NPCs, companions, quest ◆, cutscenes) is not here yet. Other towns and battles stay on the 2D page.
      Query: ?seed= · ?q=low (half texture, no shadows) · standalone (not in the game frame) it runs on the local save. -->
 <link rel="stylesheet" href="css/hud-art.css">
 <style>
@@ -53,6 +53,7 @@ import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
 import { walkGrid } from './js/town3d/nav.js';
 import { makeCompass } from './js/town3d/compass.js';
+import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
 const seed = +(Q.get('seed') || 17), LOW = Q.get('q') === 'low' || matchMedia('(max-width:820px)').matches && Q.get('q') !== 'high';
@@ -101,11 +102,23 @@ let PR = LOW ? 1 : Math.min(devicePixelRatio, 2); R.setPixelRatio(PR); R.setSize
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; document.body.append(R.domElement);
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
+prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
 buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096 });
-S.add(new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6));
+const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normalize();   // fixed in the world: the light does not follow the camera
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
+// ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
+const FX = buildFX(THREE, S, L, MODELS);
+const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
+  NIGHT = { sky: new THREE.Color(0x232638), hs: new THREE.Color(0x8c86c4), hg: new THREE.Color(0x4a3428), sun: new THREE.Color(0xa0a8e0) };
+function sky(k) {
+  S.background.copy(DAY.sky).lerp(NIGHT.sky, k); hemi.color.copy(DAY.hs).lerp(NIGHT.hs, k); hemi.groundColor.copy(DAY.hg).lerp(NIGHT.hg, k);
+  hemi.intensity = 1.6 - 0.8 * k; sun.color.copy(DAY.sun).lerp(NIGHT.sun, k); sun.intensity = 2.8 - 2.25 * k;
+}
+// night by the clock: dusk 18:00 → 20:00 (the game's LATE), dawn 05:00 → 06:30
+const nightAt = m => m >= 1200 || m < 300 ? 1 : m >= 1080 ? (m - 1080) / 120 : m < 390 ? 1 - (m - 300) / 90 : 0;
+let nightShow = (() => { try { return nightAt(WS().now().minutes) } catch { return 0 } })();
 
 // ---- hero: the game's walk frames (the 'motion' message) on a sprite that always faces the camera.
 // A second copy drawn through walls (no depth test, faint) keeps the hero visible behind a building.
@@ -307,6 +320,7 @@ function frame(t) {
   yawShow += (-turns * Math.PI / 2 - yawShow) * Math.min(1, dt * 8);
   const f = heroFrame(); if (f) { const m = tex(f.src); heroMat.map = ghostMat.map = m; const sx = f.flip ? -2.2 : 2.2; hero.scale.x = ghost.scale.x = sx }
   hero.position.set(H.x, 0, H.z); ghost.position.copy(hero.position); shadow.position.set(H.x, 0.02, H.z);
+  { let k = 0; try { k = nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
   camera(); R.render(S, C);
   // name of the place under the mouse or in front of the hero
   const near = hoverP || PLACES.find(P => Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2);
