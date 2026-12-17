@@ -156,7 +156,7 @@ function heroFrame() {
 
 // ---- camera: the game's 2:1 map view (30° down), turned in 90° steps (Q / E or the compass, like the battle field)
 const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
-let turns = 0, yawShow = 0, ppu = LOW ? 24 : 30;
+let turns = 0, yawShow = 0, ppu = +Q.get('ppu') || (LOW ? 24 : 30);
 const RIGHT = new THREE.Vector3(), DOWN = new THREE.Vector3();
 const compass = makeCompass(d => turn(d));
 function turn(d) { turns += d; compass.sync(turns) }
@@ -328,7 +328,7 @@ function frame(t) {
   frames++; acc += raw; if (acc >= 0.5) { fps = frames / acc; frames = 0; acc = 0 }
   requestAnimationFrame(frame);
 }
-window.V3D = { H, PLACES, L, W, NAV, goPlace, walkTo, turn, askEntry, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D = { H, PLACES, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad, places: PLACES.length }) };
 renderList(); hud();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
 $('hud').hidden = $('bar').hidden = $('status').hidden = false;
