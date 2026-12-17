@@ -166,6 +166,11 @@ one material on the shared atlas, so the page reuses the first material for ever
   own folders through the plan's `files`.
 - Render: `node shot.cjs www 17 out '[{"name":"ov","yaw":0}]' "town=fernvale&layout=fernvale"`; stats report `fixed` and
   `missed` (a landmark that found no room — nudge `at`, or for `face: 'plaza'` raise `r`).
+- Plan options: `tidy: <m>` runs hanging road ends (not gate ends) on along their own line to the next road within that
+  distance (the 2D roads stop short); `reserve: [{ at, h: [hx, hz], wood }]` keeps land free of homes, plots, fields and
+  props (Fernvale: a light wood west of the heroes' home, kept for a farm later — user, 17 Dec).
+- Fernvale uses its own -fv shop, market, forge and healer (kit recipes `*-fv`, sized to the 2D footprints in cells:
+  shop 16×13, market 15×16.5, forge 16×16.5, healer 23.5×13.5; 1 cell = 1.19 m). Kit `attach` fixes props to a building.
 - Landmarks unique to Fernvale carry `only: ['fernvale']` in the catalog, so themes never pick them for other towns.
 - The walk page `fernvale-3d.html` is a test page (user chose "separate page first", 17 Dec). Do not wire 3D towns into
   the game map until the user says.
