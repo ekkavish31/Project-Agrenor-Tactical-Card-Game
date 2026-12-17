@@ -1,10 +1,10 @@
 from pathlib import Path
 import base64,json
 root=Path(__file__).resolve().parents[1]
-art={p.stem:'data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode() for p in (root/'assets/intro/story').glob('*.png')}
+art={p.stem:'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode() for p in (root/'assets/intro/story').glob('*.webp')}
 art['../studies/painted-tunnel']='data:image/png;base64,'+base64.b64encode((root/'assets/intro/studies/painted-tunnel.png').read_bytes()).decode()
 script=(root/'js/game-intro.js').read_text();script=script.replace("(()=>{'use strict';let active=false;", "(()=>{'use strict';const art="+json.dumps(art)+";let active=false;")
-script=script.replace("assets/intro/story/${name}.png",'${art[name]}').replace("'assets/intro/story/'+n+'.png'",'art[n]')
+script=script.replace("assets/intro/story/${name}.webp",'${art[name]}').replace("'assets/intro/story/'+n+'.webp'",'art[n]')
 css=(root/'css/game-intro.css').read_text()
 import re
 css=re.sub(r"url\('\.\./(assets/[^']+)'\)",lambda m:"url('data:image/png;base64,"+base64.b64encode((root/m[1]).read_bytes()).decode()+"')",css)

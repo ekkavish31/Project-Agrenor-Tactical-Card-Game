@@ -1,0 +1,57 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<!-- Agrenor town generator preview · builds the layout of tools/town/towngen.js from the kit GLBs and renders it
+     with the game's 2:1 map camera, turned to any of four directions (the 3D village map will rotate).
+     Serve a folder with: r.html (this), towngen.js, three/ (three@0.170) and glb/<model>.glb + <model>.site.json.
+     window.shot({yaw, cx, cz, ppu}) → PNG data URL; window.LAYOUT is the generated layout (save it as JSON). -->
+<script src="asset-catalog-3d.js"></script>   <!-- optional: ?town=<id> themes the town from the 3D asset catalog -->
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { generate, themeFor, themeModels, DEFAULT_THEME, loadLayout } from './towngen.js';
+import { loadModels, buildTown } from './scene.js';
+const P = new URLSearchParams(location.search), W = +(P.get('w') || 1536), H = +(P.get('h') || 1024), seed = +(P.get('seed') || 1);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(+(P.get('pr') || 1));
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = +(P.get('exp') || 1.45);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);   // ground colours follow the theme (L.ground)
+
+// ---- models: every kit GLB shares one atlas, so all meshes share the first material
+const TOWNID = P.get('town'), K = TOWNID && window.AssetCatalog3D ? themeFor(window.AssetCatalog3D, TOWNID, seed, P.get('season') ? { season: P.get('season') } : {}) : DEFAULT_THEME;
+window.THEME = K;
+const lay = await loadLayout(P.get('layout'));   // ?layout=fernvale: fixed plan
+const names = new Set([...themeModels(K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean)]);
+['mira-sign-post', 'mira-garden-bench', 'mira-lupins', 'kit-garden-bed', 'kit-flower-bed', 'street-lamp-post', 'street-signpost', 'street-woodpile', 'street-rain-barrel',
+ 'street-wheelbarrow', 'street-hay-bales', 'tree-oak', 'tree-broadleaf', 'tree-round', 'tree-round-b', 'tree-blossom', 'tree-pine', 'tree-fir', 'tree-conifer', 'tree-old-oak', 'tree-autumn'].forEach(n => names.add(n));
+const { MODELS, info } = await loadModels(THREE, GLTFLoader, names, n => ({ glb: `glb/${n}.glb`, site: `glb/${n}.site.json` }));
+window.INFO = info;   // model bounds + doors: shot.cjs saves it so the generator can be re-run in node
+const L = generate(seed, info, { half: +(P.get('half') || lay?.half || 64), theme: K, layout: lay }); window.LAYOUT = L;
+const { HALF } = buildTown(THREE, S, L, MODELS, { seed });
+
+// ---- light: one sun for the whole town, high so no side of a building goes black when the camera turns
+S.add(new THREE.HemisphereLight(0xffeccc, 0x4a3a24, +(P.get('hemi') || 1.6)));
+const sun = new THREE.DirectionalLight(0xffdcae, +(P.get('sun') || 2.8)); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+S.add(sun, sun.target);
+const sunDir = new THREE.Vector3(...(P.get('sundir') || '-0.45,1,0.55').split(',').map(Number)).normalize();
+
+// ---- camera: the game's 2:1 map view (30° down), yaw turns it around the town in 90° steps
+const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+window.shot = ({ yaw = 0, cx = 0, cz = 0, ppu = 0 } = {}) => {
+  const a = Math.PI / 4 + yaw * Math.PI / 180, k = Math.tan(Math.PI / 6) * Math.SQRT2;
+  const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
+  C.position.set(cx, 0, cz).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(cx, 0, cz); C.updateMatrixWorld();
+  let s = ppu;
+  if (!s) {   // fit the whole map
+    const inv = C.matrixWorldInverse, xs = [], ys = [];
+    for (const x of [-L.half, L.half]) for (const z of [-L.half, L.half]) for (const y of [0, 6]) { const p = new THREE.Vector3(x, y, z).applyMatrix4(inv); xs.push(p.x); ys.push(p.y) }
+    s = Math.min(W / (Math.max(...xs) - Math.min(...xs)), H / (Math.max(...ys) - Math.min(...ys))) * 1.02;
+  }
+  C.left = -W / 2 / s; C.right = W / 2 / s; C.top = H / 2 / s; C.bottom = -H / 2 / s; C.updateProjectionMatrix();
+  const span = Math.max(W, H) / s * 0.75 + 10;
+  sun.target.position.set(cx, 0, cz); sun.position.set(cx, 0, cz).addScaledVector(sunDir, 150);
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.map?.dispose(); sun.shadow.map = null;
+  R.render(S, C);
+  return R.domElement.toDataURL('image/png');
+};
+window.DONE = true;
+</script></body></html>

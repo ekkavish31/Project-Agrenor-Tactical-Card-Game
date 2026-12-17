@@ -850,7 +850,7 @@
     const st = document.createElement('style'); st.textContent = `
     #room,#inHud{display:none!important}
     #visitBg{position:fixed;inset:0;z-index:1;overflow:hidden;background:linear-gradient(#f6c98a 0,#f0b574 34%,#7d5a3a 34.2%,#4a3220 100%)}
-    #visitBg.painted{background:#3a2a1b url('assets/generated-village/door.png') center/cover no-repeat}
+    #visitBg.painted{background:#3a2a1b url('assets/generated-village/door.webp') center/cover no-repeat}
     #visitBg.painted>div{display:none}
     #visitBg .wall{position:absolute;left:0;right:0;top:0;height:62%;background:repeating-linear-gradient(90deg,#6b4a2d 0 46px,#5f4026 46px 48px),#6b4a2d;box-shadow:inset 0 -26px 40px #0006}
     #visitBg .door{position:absolute;left:50%;bottom:38%;width:min(22vw,230px);height:min(40vh,340px);transform:translateX(-50%);border-radius:999px 999px 6px 6px/46% 46% 6px 6px;background:linear-gradient(90deg,#4a2e18,#6a4426 45%,#4a2e18);border:7px solid #2d1b0e;box-shadow:0 0 0 5px #8a6a3a,0 18px 40px #0009,inset 0 0 40px #0008}
@@ -863,7 +863,7 @@
     .visit .in-dlg-bg{background:linear-gradient(#0000 45%,#000b)}
     .visit .in-dlg{width:min(980px,100%);grid-template-columns:170px 1fr}.visit .in-dlg canvas{width:160px;height:190px}`;
     document.head.append(st); document.documentElement.classList.add('visit');
-    const bgv = document.createElement('div'); bgv.id = 'visitBg'; const doorImage = window.VillagePaintedArt?.image('assets/generated-village/door.png'); if (doorImage?.complete && doorImage.naturalWidth) bgv.className = 'painted'; else doorImage?.addEventListener('load', () => { bgv.className = 'painted' }, { once: true }); bgv.innerHTML = '<div class="wall"></div><div class="glow"></div><div class="win l"></div><div class="win r"></div><div class="door"></div><div class="step"></div><h1></h1>'; bgv.querySelector('h1').textContent = NAME; document.body.prepend(bgv);
+    const bgv = document.createElement('div'); bgv.id = 'visitBg'; const doorImage = window.VillagePaintedArt?.image('assets/generated-village/door.webp'); if (doorImage?.complete && doorImage.naturalWidth) bgv.className = 'painted'; else doorImage?.addEventListener('load', () => { bgv.className = 'painted' }, { once: true }); bgv.innerHTML = '<div class="wall"></div><div class="glow"></div><div class="win l"></div><div class="win r"></div><div class="door"></div><div class="step"></div><h1></h1>'; bgv.querySelector('h1').textContent = NAME; document.body.prepend(bgv);
     const WHERE = { market: 'ตลาด', inn: 'โรงแรม', temple: 'วิหาร', forge: 'โรงตีเหล็ก', square: 'ลานกลางหมู่บ้าน', shop: 'ร้านค้า', healer: 'บ้านหมอยา', guild: 'สมาคมนักผจญภัย' };
     const startVisit = () => {
       const a = people.get(OWNER);

@@ -650,20 +650,6 @@
    "usedIn": "พื้นหลัง UI"
   },
   {
-   "id": "village-map",
-   "file": "assets/v03/village-map.webp",
-   "category": "village-map",
-   "status": "final",
-   "size": [
-    1672,
-    941
-   ],
-   "transparent": false,
-   "subject": "top-down illustrated fantasy village map with houses, market, smithy, fountain square, temple and roads leading out in six directions",
-   "prompt": "Wide 16:9 hand-painted fantasy RPG location background, warm cosy lighting, detailed painterly style, empty floor area in the lower middle for characters to stand, no people, no text. Subject: top-down illustrated fantasy village map with houses, market, smithy, fountain square, temple and roads leading out in six directions.",
-   "usedIn": "แผนที่หมู่บ้าน"
-  },
-  {
    "id": "cursor-fantasy-active",
    "file": "assets/cursor-fantasy-active.png",
    "category": "cursors",
@@ -140785,7 +140771,7 @@
   },
   {
    "id": "scene-inn-dialogue",
-   "file": "assets/generated-village/inn.png",
+   "file": "assets/generated-village/inn.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -140798,7 +140784,7 @@
   },
   {
    "id": "scene-guild-dialogue",
-   "file": "assets/generated-village/guild.png",
+   "file": "assets/generated-village/guild.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -140811,7 +140797,7 @@
   },
   {
    "id": "scene-temple-dialogue",
-   "file": "assets/generated-village/temple.png",
+   "file": "assets/generated-village/temple.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -140824,7 +140810,7 @@
   },
   {
    "id": "scene-healer-dialogue",
-   "file": "assets/generated-village/healer.png",
+   "file": "assets/generated-village/healer.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -140837,7 +140823,7 @@
   },
   {
    "id": "scene-hilda-farm-dialogue",
-   "file": "assets/generated-village/farm.png",
+   "file": "assets/generated-village/farm.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -140850,7 +140836,7 @@
   },
   {
    "id": "scene-house-door-dialogue",
-   "file": "assets/generated-village/door.png",
+   "file": "assets/generated-village/door.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -140863,7 +140849,7 @@
   },
   {
    "id": "portrait-clerk-dialogue",
-   "file": "assets/generated-village/clerk.png",
+   "file": "assets/generated-village/clerk.webp",
    "category": "characters",
    "status": "final",
    "transparent": true,
@@ -140876,7 +140862,7 @@
   },
   {
    "id": "portrait-vera-dialogue",
-   "file": "assets/generated-village/vera.png",
+   "file": "assets/generated-village/vera.webp",
    "category": "characters",
    "status": "final",
    "transparent": true,
@@ -140889,7 +140875,7 @@
   },
   {
    "id": "portrait-bandit-boss-dialogue",
-   "file": "assets/generated-village/boss.png",
+   "file": "assets/generated-village/boss.webp",
    "category": "characters",
    "status": "final",
    "transparent": true,
@@ -140898,7 +140884,7 @@
   },
   {
    "id": "village-vendors-atlas",
-   "file": "assets/generated-village/vendors.png",
+   "file": "assets/generated-village/vendors.webp",
    "category": "characters",
    "status": "final",
    "transparent": true,
@@ -140927,7 +140913,7 @@
   },
   {
    "id": "village-farm-props-atlas",
-   "file": "assets/generated-village/farmprops.png",
+   "file": "assets/generated-village/farmprops.webp",
    "category": "tactics-props",
    "status": "final",
    "transparent": true,
@@ -155684,7 +155670,7 @@
   },
   {
    "id": "town-event-games",
-   "file": "assets/generated-village/events/games.png",
+   "file": "assets/generated-village/events/games.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -155696,7 +155682,7 @@
   },
   {
    "id": "town-event-toll",
-   "file": "assets/generated-village/events/toll.png",
+   "file": "assets/generated-village/events/toll.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -155708,7 +155694,7 @@
   },
   {
    "id": "town-event-collect",
-   "file": "assets/generated-village/events/collect.png",
+   "file": "assets/generated-village/events/collect.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -155720,7 +155706,7 @@
   },
   {
    "id": "town-event-caravan",
-   "file": "assets/generated-village/events/caravan.png",
+   "file": "assets/generated-village/events/caravan.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -155732,7 +155718,7 @@
   },
   {
    "id": "town-event-patrol",
-   "file": "assets/generated-village/events/patrol.png",
+   "file": "assets/generated-village/events/patrol.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,
@@ -155744,7 +155730,7 @@
   },
   {
    "id": "town-event-thief",
-   "file": "assets/generated-village/events/thief.png",
+   "file": "assets/generated-village/events/thief.webp",
    "category": "scenes",
    "status": "final",
    "transparent": false,

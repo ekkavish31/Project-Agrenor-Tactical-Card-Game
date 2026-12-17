@@ -530,7 +530,7 @@ const SCENES={
   {face:'happy',who:'S',text:'พูดแบบนี้ทุกคืน'},
   {face:'think',who:'B',text:'…และทุกเช้าข้าก็ตื่นทัน ใช่ไหม'},
   {face:'happy',who:'S',text:'ทุกเช้าแม่ปลุก'},
-  {bg:B.IMG?.guild||'assets/generated-village/guild.png',tint:'dawn',text:'เช้าตรู่ สองพี่น้องไปถึงสมาคมก่อนเคาน์เตอร์เปิด ฟรีดากำลังเรียงกระดาษอยู่คนเดียว'},
+  {bg:B.IMG?.guild||'assets/generated-village/guild.webp',tint:'dawn',text:'เช้าตรู่ สองพี่น้องไปถึงสมาคมก่อนเคาน์เตอร์เปิด ฟรีดากำลังเรียงกระดาษอยู่คนเดียว'},
   {who:'clerk',text:'มาเช้าอย่างนี้ ท่าหนักนิ่งแล้วสินะ ทำให้ข้าดูทีละคน'},
   {face:'think',who:'B',text:'ทิ้งน้ำหนักลงในฟันเดียว ใช้พลังที่ปลายทีเดียว'},
   {face:'think',who:'S',text:'ส่งแสงออกไปแล้วมันแผ่กว้างขึ้นเอง'},

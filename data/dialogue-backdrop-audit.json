@@ -62,7 +62,7 @@
       "id": "pumpkinDone",
       "map": "fernvale",
       "place": "farm",
-      "src": "assets/generated-village/farm.png",
+      "src": "assets/generated-village/farm.webp",
       "source": "js/story-data.js"
     },
     {
@@ -70,7 +70,7 @@
       "id": "seeds",
       "map": "fernvale",
       "place": "farm",
-      "src": "assets/generated-village/farm.png",
+      "src": "assets/generated-village/farm.webp",
       "source": "js/story-data.js"
     },
     {
@@ -190,7 +190,7 @@
       "id": "safTalk",
       "map": "fernvale",
       "place": "healer",
-      "src": "assets/generated-village/healer.png",
+      "src": "assets/generated-village/healer.webp",
       "source": "js/story-data.js"
     },
     {
@@ -214,7 +214,7 @@
       "id": "potionsDone",
       "map": "fernvale",
       "place": "healer",
-      "src": "assets/generated-village/healer.png",
+      "src": "assets/generated-village/healer.webp",
       "source": "js/story-data.js"
     },
     {
@@ -230,7 +230,7 @@
       "id": "kierAdmitted",
       "map": "fernvale",
       "place": "healer",
-      "src": "assets/generated-village/healer.png",
+      "src": "assets/generated-village/healer.webp",
       "source": "js/story-data.js"
     },
     {
@@ -262,7 +262,7 @@
       "id": "guildFirst",
       "map": "fernvale",
       "place": "guild",
-      "src": "assets/generated-village/guild.png",
+      "src": "assets/generated-village/guild.webp",
       "source": "js/story-data.js"
     },
     {
@@ -694,7 +694,7 @@
       "id": "pilgrimTwo",
       "map": "fernvale",
       "place": "inn",
-      "src": "assets/generated-village/inn.png",
+      "src": "assets/generated-village/inn.webp",
       "source": "js/crossroads.js"
     },
     {
@@ -702,7 +702,7 @@
       "id": "pilgrimTwo",
       "map": "northgate",
       "place": "inn",
-      "src": "assets/generated-village/inn.png",
+      "src": "assets/generated-village/inn.webp",
       "source": "js/crossroads.js"
     },
     {
@@ -1038,7 +1038,7 @@
       "id": "bounty",
       "map": "lakenhold",
       "place": "guild",
-      "src": "assets/generated-village/guild.png",
+      "src": "assets/generated-village/guild.webp",
       "source": "js/town-services.js"
     },
     {
