@@ -972,6 +972,47 @@ def check(r,props=()):
   if abs(x-dx)<1.25 and y<-r['d']/2:errs.append('prop %s blocks the path to the door'%name)
  if len(props)>14:errs.append('too many props (%d > 14)'%len(props))
  assert not errs,'; '.join(errs)
+# batch 13 (16 Dec 2026): more homes and a village chapel so generated towns stop repeating (tools/town theme.js)
+_H=dict(posts=False,banner=False,shop=None,side_door=None,trailing=False)
+RECIPES.update({
+ # Talchor villages: cottages and farmhouses that differ in size, storeys, material and roof
+ 'cottage-green':dict(_H,seed=211,style='fernvale-green',storeys=1,w=5.2,d=6.0,eave=3.3,slope=1.3,base='stone',flare=None,entry='plain',door_x=-.7,
+   front_windows=[1.3],ground_windows=[-1.6,1.4],dormers=[(1,0)],chimney=(1.3,1.8,'pot'),ivy=True,turn=1),
+ 'cottage-timber':dict(_H,seed=212,style='fernvale',storeys=1,w=5.0,d=5.6,eave=3.4,slope=1.45,base='timber',flare=(.5,.3),entry='arch-hood',door_x=.6,
+   front_windows=[-1.3],ground_windows=[-1.2,1.4],chimney=(-1.2,1.6,'pot')),
+ 'house-tall-half':dict(_H,seed=213,style='fernvale',storeys=2,w=5.2,d=6.0,eave=4.8,slope=1.3,jetty=.35,base='stone',upper='half',flare=(.5,.3),entry='plain',door_x=1.0,
+   front_windows=[-1.2,1.2],east_windows=[-1.4,1.4],dormers=[(1,0)],chimney=(1.2,1.8,'iron'),turn=1),
+ 'house-plaster-green':dict(_H,seed=214,style='fernvale-green',storeys=2,w=6.0,d=6.6,eave=4.6,slope=1.05,jetty=0,base='stone',upper='plaster',flare=None,entry='porch',door_x=0,
+   front_windows=[-1.8,1.8],east_windows=[-1.8,0,1.8],cross=[(1,0,2.4)],chimney=(-1.4,2.2,'pot')),
+ 'farmhouse-long':dict(_H,seed=215,style='fernvale',storeys=1,w=5.6,d=8.6,eave=3.5,slope=1.15,base='timber',flare=None,entry='plain',door_x=-.6,
+   front_windows=[1.6],ground_windows=[-3.0,-1.2,1.0,3.0],shed={'w':3.2,'d':4.2,'y':.8},chimney=(-1.4,2.8,'pot'),turn=1),
+ 'house-shopfront':dict(_H,seed=216,style='fernvale',storeys=2,w=5.6,d=6.4,eave=4.7,slope=1.15,jetty=.3,base='stone',upper='half',flare=None,entry='arch-hood',door_x=1.2,
+   front_windows=[-1.2,1.2],front_shop=(-1.9,-.2),awnings=[(0,-1.9,-.2,'3c6b3a')],east_windows=[-1.6,1.4],dormers=[(1,0)],chimney=(-1.2,2.0,'pot')),
+ # lake / coast: plaster walls and blue slate
+ 'cottage-blue':dict(_H,seed=217,style='slate-blue',storeys=1,w=5.4,d=6.4,eave=3.5,slope=1.3,base='stone',flare=None,entry='porch',door_x=0,
+   front_windows=[-1.7,1.7],ground_windows=[-2.0,2.0],dormers=[(1,0)],chimney=(1.4,1.8,'iron'),turn=1),
+ 'house-blue-half':dict(_H,seed=218,style='slate-blue',storeys=2,w=5.4,d=6.2,eave=4.6,slope=1.2,jetty=.3,base='stone',upper='half',flare=None,entry='arch-hood',door_x=-.8,
+   front_windows=[-1.3,1.3],east_windows=[-1.5,1.3],cross=[(1,.2,2.3)],chimney=(-1.2,1.8,'pot')),
+ # snow and mine towns: grey stone, slate or snowy tile, steep roofs, few windows
+ 'north-cottage':dict(_H,seed=221,style='slate-snow',storeys=1,w=5.6,d=6.2,eave=3.3,slope=1.5,base='stone',flare=None,entry='plain',door_x=-.9,
+   front_windows=[1.2],ground_windows=[-1.6,1.6],chimney=(1.3,1.6,'pot',1.3),turn=1),
+ 'north-house':dict(_H,seed=222,style='fernvale-snow',storeys=2,w=5.6,d=6.6,eave=4.6,slope=1.3,jetty=.3,base='stone',upper='half',flare=None,entry='arch-hood',door_x=.8,
+   front_windows=[-1.4],east_windows=[-1.6,1.4],dormers=[(1,0)],chimney=(-1.2,2.0,'pot',1.3)),
+ 'north-longhouse':dict(_H,seed=223,style='slate-snow',storeys=1,w=5.8,d=8.8,eave=3.4,slope=1.2,base='stone',flare=None,entry='porch',door_x=0,
+   front_windows=[-1.9,1.9],ground_windows=[-3.0,0,3.0],shed={'w':3.0,'d':3.8,'y':.6},chimney=(-1.3,2.8,'iron',1.4),turn=1),
+ 'north-tall':dict(_H,seed=224,style='snow',storeys=2,w=5.0,d=5.8,eave=4.8,slope=1.6,base='stone',upper='stone',flare=None,entry='plain',door_x=0,
+   front_windows=[-1.2,1.2],east_windows=[-1.3,1.3],chimney=(1.0,1.6,'iron',1.4)),
+ # forest: log homes
+ 'log-cabin':dict(_H,seed=231,style='fernvale-green',storeys=1,w=5.0,d=5.6,eave=3.0,slope=1.2,base='log',flare=None,entry='porch',door_x=0,
+   front_windows=[-1.5,1.5],ground_windows=[-1.4,1.4],chimney=(-1.2,1.6,'pot'),turn=1),
+ 'log-house':dict(_H,seed=232,style='fernvale',storeys=1,w=5.8,d=7.4,eave=3.4,slope=1.25,base='log',flare=None,entry='plain',door_x=-.8,
+   front_windows=[1.4],ground_windows=[-2.4,0,2.4],dormers=[(1,-1.4),(1,1.4)],chimney=(1.6,2.4,'pot',1.2)),
+ # village chapels: a modest stone church instead of the big domed temple in hamlets and villages
+ 'chapel':dict(_H,seed=241,style='healer',storeys=1,w=6.0,d=8.6,eave=4.6,slope=1.6,base='stone',flare=None,entry='arch-hood',door_x=0,
+   front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],cross=[(1,0,2.6)],spires=True,marker='temple',turn=1),
+ 'chapel-north':dict(_H,seed=242,style='slate-snow',storeys=1,w=6.0,d=8.4,eave=4.4,slope=1.65,base='stone',flare=None,entry='porch',door_x=0,
+   front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],spires=True,marker='temple',turn=1),
+})
 if __name__=='__main__' and sys.argv[1] in KIT_PROPS:
  fn,(ox,oy)=KIT_PROPS[sys.argv[1]];fn();emit('kit-'+sys.argv[1],'Kit prop · '+sys.argv[1],ox,oy)
 elif __name__=='__main__':
