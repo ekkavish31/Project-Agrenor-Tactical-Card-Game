@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  await page.goto('http://127.0.0.1:'+server.address().port+'/probe');
  const result=await page.evaluate(async ids=>{
   const faces=ids.flatMap(id=>['neutral','happy','angry','worry'].map(m=>StoryActors.facePic(id,{},m)));
-  const files=[...faces,...['games','toll','collect','caravan','patrol','thief'].map(id=>'assets/generated-village/events/'+id+'.png')];
+  const files=[...faces,...['games','toll','collect','caravan','patrol','thief'].map(id=>'assets/generated-village/events/'+id+'.webp')];
   const sizes=await Promise.all(files.map(async src=>{const im=new Image();im.src=src;await im.decode();const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const g=cv.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,cv.width,cv.height).data;let clear=0,solid=0;for(let i=3;i<d.length;i+=4){if(d[i]===0)clear++;if(d[i]>128)solid++;}return{src,w:cv.width,h:cv.height,clear,solid};}));
   await StoryActors.preload(ids.flatMap(who=>[{who,face:'happy'},{who,face:'angry'},{who,face:'sad'}]));
   const stage=document.createElement('div');document.body.append(stage);StoryActors.begin(stage);StoryActors.line(stage,{who:ids[0],face:'angry',text:'test'},{bust:ids[0]});
