@@ -60,7 +60,11 @@ realm look, and to make new 3D assets wherever towns still look repetitive.
 
 | file | what it does |
 |---|---|
-| `tools/town/towngen.js` | pure layout generator, no three.js: `generate(seed, info, {half, plazaR})` → layout. Also `TOWN` (which buildings a town has) and `YARDS` (prop pools per building kind) |
+| `js/town3d/towngen.js` (moved 17 Dec 2026; `tools/town/towngen.js` re-exports it) | pure layout generator, no three.js: `generate(seed, info, {half, plazaR, theme, layout})` → layout; `loadLayout(name)`. Also `TOWN` and `YARDS` |
+| `js/town3d/theme.js` | `themeFor(catalog, town, seed)` → theme from the 3D asset catalog |
+| `js/town3d/layouts/<town>.js` | a fixed plan (only `fernvale.js` so far): roads, landmarks `fixed` (kind, model, at, face 'plaza' + r), `props` (stalls, trees) — the generator fills the rest |
+| `js/town3d/scene.js` (`tools/town/scene.js` re-exports) | `loadModels` (GLB/.gz + site.json → MODELS, info) · `buildTown` (ground texture, instanced models per model × 24 m cell) · `townBlocks` (walk collision from site.json blocks) |
+| `fernvale-3d.html` | walk test page on the site (not the game): hero sprite, 2:1 camera ×4 yaw, collision, fps/draws/tris |
 | `tools/town/render.html` | loads the GLBs, runs the generator, paints the ground, places everything, `window.shot({yaw, cx, cz, ppu})` renders with the game's 2:1 map camera turned by `yaw` |
 | `tools/town/shot.cjs` | headless Chromium (swiftshader): writes `layout-<seed>.json`, `info.json` (model bounds + doors, so `generate()` can be re-run in plain node to tune rules fast) and one PNG per view |
 | `examples/` (this folder) | two sample villages, seed 1 (A) and seed 3 (B): overview, 4 camera angles, close-ups, layout JSON |
@@ -70,7 +74,8 @@ realm look, and to make new 3D assets wherever towns still look repetitive.
 ```sh
 ROOT=$PWD; W=/tmp/town; mkdir -p $W/www/glb && cd $W && npm i three@0.170
 cp -r node_modules/three www/three
-cp $ROOT/tools/town/render.html www/r.html && cp $ROOT/tools/town/towngen.js www/ && cp $ROOT/tools/town/shot.cjs .
+cp $ROOT/tools/town/render.html www/r.html && cp $ROOT/js/town3d/{towngen,theme,scene}.js www/ && cp -r $ROOT/js/town3d/layouts www/ && cp $ROOT/js/asset-catalog-3d.js www/ && cp $ROOT/tools/town/shot.cjs .
+# glb/ files are named by catalog id (building-*.glb gunzipped, props/trees as they are)
 # models: <name>.glb + <name>.site.json in www/glb (names below); gunzip the .glb.gz files. From the assets repo:
 A=$ROOT/../agrenor-assets/village-town/3d   # or $ROOT/assets/village-town/3d
 for f in $A/building-*.glb.gz; do n=$(basename $f .glb.gz); gunzip -c $f > www/glb/Kit-${n#building-}.glb; cp $A/$n.site.json www/glb/Kit-${n#building-}.site.json; done
@@ -149,3 +154,14 @@ one material on the shared atlas, so the page reuses the first material for ever
   Switch the generator to those when the yards are wired up.
 - Not done yet: editor loading/moving a layout, regional style per town, roads editable by control points, water, walls,
   NPC spots, collision export to the game.
+
+## Fixed plans and the walk page (17 Dec 2026)
+
+- User rule: Fernvale 3D keeps its landmarks where the village illustration `assets/v03/village-map.webp` has them;
+  decor, density and the outer villager houses may differ. The plan is `js/town3d/layouts/fernvale.js`, in picture
+  pixels converted by `px()` (picture = game 2:1 view at yaw 0: screen right = (+x, −z), down = (+x, +z), 0.109 m/px).
+- Render: `node shot.cjs www 17 out '[{"name":"ov","yaw":0}]' "town=fernvale&layout=fernvale"`; stats report `fixed` and
+  `missed` (a landmark that found no room — nudge `at`, or for `face: 'plaza'` raise `r`).
+- Landmarks unique to Fernvale carry `only: ['fernvale']` in the catalog, so themes never pick them for other towns.
+- The walk page `fernvale-3d.html` is a test page (user chose "separate page first", 17 Dec). Do not wire 3D towns into
+  the game map until the user says.

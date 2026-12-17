@@ -1,0 +1,136 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fernvale 3D · หน้าทดลองเดิน</title>
+<!-- Fernvale 3D walk test (17 Dec 2026, the user chose "a separate test page first").
+     Not part of the game: no save, no quests, no NPCs. The game's Fernvale map is untouched.
+     Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: landmarks where the village illustration has them,
+     the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
+     camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
+     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;left:10px;top:10px;padding:8px 12px;background:#f3e6c8ee;color:#3b2615;border:2px solid #8a5a2b;border-radius:8px;font-size:13px;line-height:1.5;min-width:200px}
+#hud b{color:#7a2e12}
+#bar{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#bar button{font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;border:2px solid #5a3417;background:#6b3d1c;color:#fbe9c8;cursor:pointer}
+#bar button.on{background:#c79a3a;color:#2d1a08}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#f3e6c8;font-size:18px;background:#2c3a1e}
+#help{position:fixed;left:10px;bottom:10px;padding:6px 10px;background:#000a;color:#fff;border-radius:6px;font-size:12px}
+</style></head><body>
+<div id="load">กำลังโหลด Fernvale 3D…</div>
+<div id="hud" hidden></div>
+<div id="bar" hidden>
+ <button id="rl" title="หมุนกล้องซ้าย (Q)">⟲</button><button id="rr" title="หมุนกล้องขวา (E)">⟳</button>
+ <button id="zi" title="ซูมเข้า">＋</button><button id="zo" title="ซูมออก">－</button>
+ <button id="sh" class="on">เงา</button><button id="hd" class="on">ความคมสูง</button>
+</div>
+<div id="help" hidden>เดิน: WASD / ลูกศร หรือแตะพื้น · หมุนกล้อง: Q / E · ซูม: ล้อเมาส์</div>
+<script src="js/asset-catalog-3d.js"></script>
+<script src="js/vendor/three-glb.js"></script>
+<script type="module">
+import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
+import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
+const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D;
+const seed = +(Q.get('seed') || 17), town = Q.get('town') || 'fernvale', LOW = Q.get('q') === 'low';
+const lay = await loadLayout(Q.has('layout') ? Q.get('layout') : town === 'fernvale' ? 'fernvale' : null);
+const K = themeFor(CAT, town, seed);
+const names = new Set([...themeModels(K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean)]);
+const BASE = 'assets/village-town/3d/';
+const urlOf = n => { const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
+const { MODELS, info } = await loadModels(THREE, GLTFLoader, names, urlOf, (d, n) => { $('load').textContent = `กำลังโหลดโมเดล 3D ${d}/${n}…` });
+const L = generate(seed, info, { theme: K, layout: lay });
+const tLoad = performance.now() - T0;
+
+// ---- renderer, scene, town
+const R = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' });
+let PR = LOW ? 1 : Math.min(devicePixelRatio, 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
+R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
+const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096 });
+const W = townBlocks(L, info);
+S.add(new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6));
+const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normalize();
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
+
+// ---- hero: the game's 4-direction walk frames on a sprite that always faces the camera
+const TL = new THREE.TextureLoader(), DIRS = ['sw', 'se', 'ne', 'nw'], FR = {};
+await Promise.all(DIRS.flatMap(d => [1, 2, 3, 4, 5, 6].map(async k => { const t = await TL.loadAsync(`assets/tactics/hero_${d}_walk_0${k}.webp`); t.colorSpace = THREE.SRGBColorSpace; (FR[d] ||= [])[k - 1] = t })));
+const heroMat = new THREE.SpriteMaterial({ map: FR.sw[0], transparent: true, alphaTest: 0.4 });
+const hero = new THREE.Sprite(heroMat); hero.center.set(0.5, 26 / 384); hero.scale.set(2.2, 2.2, 1); S.add(hero);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; S.add(shadow);
+const P = { x: 0, z: L.plaza.r - 2, dir: 'sw', f: 0 };   // start on the square, south of the fountain
+for (let k = 0; k < 40 && W.hit(P.x, P.z, 0.35); k++) P.z += 0.5;
+
+// ---- camera: the game's 2:1 map view (30° down), turned in 90° steps
+const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+let yaw = 0, yawShow = 0, ppu = LOW ? 22 : 28;
+const RIGHT = new THREE.Vector3(), DOWN = new THREE.Vector3();
+function camera() {
+  const a = Math.PI / 4 + yawShow, k = Math.tan(Math.PI / 6) * Math.SQRT2;
+  const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
+  C.position.set(P.x, 0, P.z).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(P.x, 0, P.z);
+  const w = innerWidth, h = innerHeight; C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix();
+  RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));   // screen right / screen down on the ground
+  sun.target.position.set(P.x, 0, P.z); sun.position.set(P.x, 0, P.z).addScaledVector(sunDir, 120);
+}
+// ---- input: keys, or tap/click the ground to walk there
+const keys = new Set(); let goal = null;
+addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+const turnCam = s => { yaw += s * Math.PI / 2 };
+const ray = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+R.domElement.addEventListener('pointerdown', e => {
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), C);
+  if (ray.ray.intersectPlane(groundPlane, hitP)) goal = { x: hitP.x, z: hitP.z };
+});
+addEventListener('wheel', e => { ppu = Math.max(8, Math.min(80, ppu * (e.deltaY > 0 ? 0.9 : 1.1))) }, { passive: true });
+$('rl').onclick = () => turnCam(-1); $('rr').onclick = () => turnCam(1);
+$('zi').onclick = () => ppu = Math.min(80, ppu * 1.2); $('zo').onclick = () => ppu = Math.max(8, ppu / 1.2);
+$('sh').classList.toggle('on', !LOW); $('hd').classList.toggle('on', !LOW);
+$('sh').onclick = () => { const on = !sun.castShadow; sun.castShadow = R.shadowMap.enabled = on; S.traverse(o => { if (o.material) o.material.needsUpdate = true }); $('sh').classList.toggle('on', on) };
+$('hd').onclick = () => { PR = PR > 1 ? 1 : Math.min(devicePixelRatio, 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); $('hd').classList.toggle('on', PR > 1) };
+addEventListener('resize', () => R.setSize(innerWidth, innerHeight));
+
+// ---- walk: 3.2 m/s, slide along walls (try the full step, then each axis alone)
+const SPEED = 3.2, RAD = 0.35, LIM = L.half - 2;
+function step(dt) {
+  let mx = 0, mz = 0;
+  const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+  const ky = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
+  if (kx || ky) { mx = RIGHT.x * kx + DOWN.x * ky; mz = RIGHT.z * kx + DOWN.z * ky }
+  else if (goal) { mx = goal.x - P.x; mz = goal.z - P.z; if (Math.hypot(mx, mz) < 0.15) { goal = null; mx = mz = 0 } }
+  const l = Math.hypot(mx, mz); if (!l) { P.f = 0; return }
+  mx /= l; mz /= l; const d = Math.min(SPEED * dt, goal && !kx && !ky ? l : 1e9);
+  const ok = (x, z) => Math.abs(x) < LIM && Math.abs(z) < LIM && !W.hit(x, z, RAD);
+  const nx = P.x + mx * d, nz = P.z + mz * d;
+  if (ok(nx, nz)) { P.x = nx; P.z = nz } else if (ok(nx, P.z)) P.x = nx; else if (ok(P.x, nz)) P.z = nz; else goal = null;
+  // face: the screen direction of the move picks one of the four sheets
+  const sx = mx * RIGHT.x + mz * RIGHT.z, sy = mx * DOWN.x + mz * DOWN.z;
+  P.dir = sy >= 0 ? (sx < 0 ? 'sw' : 'se') : (sx < 0 ? 'nw' : 'ne');
+  P.f += dt * 10;
+}
+// ---- loop + numbers
+let last = performance.now(), acc = 0, frames = 0, fps = 0, worst = 0;
+$('load').remove(); $('hud').hidden = $('bar').hidden = $('help').hidden = false;
+function frame(t) {
+  const raw = (t - last) / 1000, dt = Math.min(0.05, raw); last = t; worst = Math.max(worst, raw);
+  step(dt);
+  yawShow += (yaw - yawShow) * Math.min(1, dt * 8);
+  hero.position.set(P.x, 0, P.z); shadow.position.set(P.x, 0.02, P.z);
+  heroMat.map = FR[P.dir][P.f ? Math.floor(P.f) % 6 : 0];
+  camera(); R.render(S, C);
+  frames++; acc += raw;
+  if (acc >= 0.5) { fps = frames / acc;
+    $('hud').innerHTML = `<b>Fernvale 3D · หน้าทดลอง</b><br>fps <b>${fps.toFixed(0)}</b> · เฟรมช้าสุด ${(worst * 1000).toFixed(0)} ms<br>วาด ${R.info.render.calls} ครั้ง · ${(R.info.render.triangles / 1e6).toFixed(2)} ล้านสามเหลี่ยม<br>อาคาร ${L.buildings.length} · ของ ${L.props.length} · ต้นไม้ ${L.trees.length}<br>โหลด ${(tLoad / 1000).toFixed(1)} วิ · โมเดล ${Object.keys(MODELS).length} แบบ`;
+    frames = 0; acc = 0; worst = 0; }
+  requestAnimationFrame(frame);
+}
+window.WALK = { P, L, W, draws, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
+requestAnimationFrame(frame);
+</script></body></html>
