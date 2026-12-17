@@ -650,20 +650,6 @@
    "usedIn": "พื้นหลัง UI"
   },
   {
-   "id": "village-map",
-   "file": "assets/v03/village-map.webp",
-   "category": "village-map",
-   "status": "final",
-   "size": [
-    1672,
-    941
-   ],
-   "transparent": false,
-   "subject": "top-down illustrated fantasy village map with houses, market, smithy, fountain square, temple and roads leading out in six directions",
-   "prompt": "Wide 16:9 hand-painted fantasy RPG location background, warm cosy lighting, detailed painterly style, empty floor area in the lower middle for characters to stand, no people, no text. Subject: top-down illustrated fantasy village map with houses, market, smithy, fountain square, temple and roads leading out in six directions.",
-   "usedIn": "แผนที่หมู่บ้าน"
-  },
-  {
    "id": "cursor-fantasy-active",
    "file": "assets/cursor-fantasy-active.png",
    "category": "cursors",

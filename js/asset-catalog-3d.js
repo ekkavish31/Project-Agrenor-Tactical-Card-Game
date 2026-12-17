@@ -86,9 +86,7 @@
     { id: 'building-brookmere-watermill', role: 'work', group: 'mill', place: ['waterfront', 'farm'], biome: ['temperate', 'lake', 'forest'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/brookmere-watermill.webp', note: 'needs a stream on its wheel side' },
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
     { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
-    { id: 'building-fernvale-hall', role: 'hall', group: 'hall', place: ['plaza'], only: ['fernvale'], max: 1, src: 'v03/village-map.webp', note: 'Fernvale grand hall · two spire towers · blue banners · broad stairs' },
-    { id: 'building-fernvale-inn', role: 'inn', group: 'inn', place: ['plaza', 'street'], only: ['fernvale'], max: 1, src: 'v03/village-map.webp', note: 'Fernvale inn · long half-timber · back wing' },
-    { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, src: 'v03/village-map.webp', note: 'blue-slate chapel with bell tower (Fernvale healer chapel)' },
+    { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, note: 'blue-slate chapel with bell tower' },
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';

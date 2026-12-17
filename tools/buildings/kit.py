@@ -1045,10 +1045,7 @@ RECIPES.update({
    front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],cross=[(1,0,2.6)],spires=True,belltower=2.0,marker='temple',turn=1),
  'chapel-north':dict(_H,seed=242,style='slate-snow',storeys=1,w=6.0,d=8.4,eave=4.4,slope=1.65,base='stone',flare=None,entry='porch',door_x=0,
    front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],spires=True,belltower=1.9,marker='temple',turn=1),
- # Fernvale (17 Dec 2026, from assets/v03/village-map.webp): the long two-wing inn and the blue chapel with its garden
- 'fernvale-inn':dict(_H,seed=252,style='fernvale',storeys=2,w=10.4,d=8.4,eave=5.4,slope=1.2,jetty=.3,base='stone',upper='half',flare=(.5,.3),entry='porch',door_x=-1.4,
-   front_windows=[-3.6,-1.4,1.4,3.6],front_ground_windows=[-3.6,1.4,3.6],dormers=[(1,-3.0),(1,0),(1,3.0)],wing=dict(w=5.0,d=3.6,x=2.4),
-   awnings=[(2.6,-1.3,1.5,'b23a2a')],chimney=(-3.8,1.8,'stone',1.5),marker='inn',yard='inn'),
+ # blue-slate chapel with a bell tower (17 Dec 2026)
  'chapel-blue':dict(_H,seed=253,style='slate-blue',storeys=1,w=6.4,d=9.4,eave=4.8,slope=1.7,base='stone',flare=None,entry='arch-hood',door_x=0,
    front_windows=[-2.0,2.0],ground_windows=[-3.0,-1.0,1.0,3.0],cross=[(1,0,2.8)],spires=True,belltower=2.1,marker='temple',turn=1),
 })
