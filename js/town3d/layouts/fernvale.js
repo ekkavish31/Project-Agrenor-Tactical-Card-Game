@@ -53,6 +53,14 @@ const P2D = [   // in placing order: a place that does not fit moves a little, s
       'building-house-plaster-green', 'building-farmhouse-long'][i], x, y, SW]),
 ];
 
+// fences of the plan (17 Dec 2026 · handoff "ระบบรั้วในเมือง 3D"): the 2D village fences 9 of its 24 places, mostly in front
+// of the house. Places not named here may still get one by the town rules (towngen fencePlan: village 30 %, cap 45 %).
+const FENCES = {
+  inn: { type: 'iron', shape: 'court' }, temple: { type: 'iron', shape: 'ring' }, guild: { type: 'stone', shape: 'court' }, forge: { type: 'wood', shape: 'court' },
+  mira: { type: 'hedge', shape: 'front' }, home: { type: 'hedge', shape: 'front' },
+  npc8: { type: 'picket', shape: 'front' }, npc9: { type: 'picket', shape: 'front' }, npc14: { type: 'picket', shape: 'front' },
+  npc7: { type: 'rail', shape: 'paddock' }, npc13: { type: 'rail', shape: 'paddock' },
+};
 export const FERNVALE = {
   half: 92, plazaR: 11, plazaShape: 'square', villageR: 76,   // the 2D square is a paved square, not a ring
   extraHomes: 10,
@@ -60,7 +68,8 @@ export const FERNVALE = {
   // west of the heroes' home (screen left = −x, +z): kept free for a farm later, a light wood for now (user, 17 Dec)
   reserve: [{ at: [-74.5, 28], h: [13.5, 20], wood: 0.45 }],
   roads,
-  fixed: P2D.map(([id, kind, model, x, y, face]) => ({ id, kind, model, at: fromPct(x, y), face })),
+  fixed: P2D.map(([id, kind, model, x, y, face]) => ({ id, kind, model, at: fromPct(x, y), face, ...(FENCES[id] ? { fence: FENCES[id] } : {}) })),
+  fences: { house: ['picket', 'hedge', 'wood'] },   // Fernvale's own house fence kinds (rural, lake country)
   props: [],
   // models that are not in village-town/3d (paths in the asset repo)
   files: { 'hotel-v5': { glb: 'village-town/hotel-v5/Hotel-v5.glb.gz', site: 'village-town/hotel-v5/site.json' },

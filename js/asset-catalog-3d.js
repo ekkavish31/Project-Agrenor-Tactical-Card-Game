@@ -288,6 +288,16 @@
     { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
     ...['book-stack', 'scroll-barrel'].map(p => ({ id: 'mira-' + p, role: 'goods', with: ['house', 'guild', 'shop'], place: ['yard-home', 'street'], max: 2 })),
   ]);
+  /* fence run pieces (17 Dec 2026 · towngen fencePlan): 2 m and 1 m lengths, an end / corner post and an open gate for each fence
+     kind, so a yard's fence fits its plot exactly. place 'fence-run' keeps them out of yard and street picks: only fencePlan places them */
+  for (const base of ['wall-fence-picket', 'wall-fence-wood', 'wall-fence-rail', 'wall-fence-iron', 'wall-stone-wall-low', 'plant-hedge']) {
+    const e0 = E.find(e => e.id === base);
+    for (const sfx of ['-2', '-1', '-post', '-gate']) {
+      if (base === 'plant-hedge' && sfx === '-post') continue;
+      E.push({ ...e0, id: base + sfx, place: ['fence-run'], with: ['any'], file: undefined, max: undefined, w: undefined, src: e0.src,
+        note: { '-2': '2 m piece', '-1': '1 m piece', '-post': 'end / corner post', '-gate': 'open gate · opening walkable' }[sfx] });
+    }
+  }
   for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
   /* trees · trees.py (foliage atlas agrenor-foliage-v2) · nature/*.webp */
   const T = { kind: 'tree', role: 'tree', style: ['common'], tier: ALL_TIERS, with: ['any'] };
@@ -383,7 +393,7 @@
     kind: ['building', 'prop', 'tree'],
     role: ['house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'warehouse', 'gate', 'wall', 'fence', 'tower', 'fountain', 'street', 'light', 'sign', 'work', 'goods', 'yard', 'garden', 'farm', 'water', 'plaza', 'festival', 'military', 'civic', 'tree'],
     with: ['any', 'house', 'inn', 'shop', 'smith', 'bakery', 'healer', 'market', 'temple', 'guild', 'hall', 'fountain', 'farm', 'gate', 'warehouse'],
-    place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds', 'perimeter'],
+    place: ['plaza', 'street', 'market', 'yard-home', 'yard-work', 'garden', 'farm', 'roadside', 'gate', 'waterfront', 'forest-edge', 'camp', 'temple-grounds', 'perimeter', 'fence-run'],
     style: ['common', 'talchor', 'nuleth', 'nirtal', 'noluth', 'urathal', 'palfren', 'texia'],
     biome: ['any', 'temperate', 'snow', 'coast', 'forest', 'swamp', 'mine', 'plain', 'lake'],
     tier: ALL_TIERS, season: ['any', 'spring', 'summer', 'autumn', 'winter'],
