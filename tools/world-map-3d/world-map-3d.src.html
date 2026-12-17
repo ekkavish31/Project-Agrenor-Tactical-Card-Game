@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agrenor — แผนที่โลก 3 มิติ</title>
+<meta name="claude:search" content="ฉากแผนที่โลกสามมิติลายพู่กันของโลกแฟนตาซี Agrenor จากเกมการ์ดวางแผน: ใจกลาง Nor'Chorthal กับเจ็ดหน่วยการเมืองและเมืองต่าง ๆ แดนหนาว Nul'Duum แดนภูเขาไฟ Chel'Koranor หมู่เกาะ Duna'Pharinor และมหาพงไพร Aeth'Va-Paelas ลากเพื่อหมุน ซูม คลิกป้ายชื่อเพื่อบินไปดูแต่ละที่ เปิดปิดเส้นเขตแดน หรือเปิดทัวร์อัตโนมัติ คล้ายแผนที่โลกแฟนตาซีแบบไดโอรามา">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6ecd6;--gold:#e9b85c;--panel:rgba(22,24,34,.78);--line:rgba(246,236,214,.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#141826;color:var(--ink);font:16px/1.55 'Sarabun',system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+h1,h2,.lab b{font-family:'IM Fell English','Sarabun',Georgia,serif;font-weight:400}
+#hd{position:fixed;left:18px;top:12px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+#hd h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05}
+#hd p{margin:2px 0 0;font-size:15px}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;color:var(--ink);padding:0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8);font:inherit;will-change:transform;transition:opacity .3s}
+.lab b{font-size:18px;line-height:1.1;white-space:nowrap}
+.lab small{font-size:13px;line-height:1.3;white-space:nowrap}
+.lab i{display:block;width:1px;height:18px;background:linear-gradient(rgba(246,236,214,.9),rgba(246,236,214,.3));margin-top:2px;position:relative}
+.lab i::after{content:'';position:absolute;left:-3px;bottom:-4px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.lab.t0 b{font-size:26px;letter-spacing:.02em}
+.lab.t0 small{font-size:14px;color:#f3dfb4}
+.lab.t0 i,.lab.rl i{display:none}
+.lab.rl b{font-family:'Sarabun',sans-serif;font-weight:600;font-size:17px}
+.lab.rl small{opacity:.9}
+.lab.guess b::after{content:' ≈';color:var(--gold)}
+.lab.old b{color:#dcc9ff;font-style:italic}
+.lab.old small{color:#c3b2ea}
+.lab.old i::after{background:#b48cff;box-shadow:0 0 8px #b48cff}
+body.noold .lab.old{display:none}
+#info .era{display:inline-block;margin:0 0 6px;padding:1px 9px;border-radius:10px;background:rgba(150,110,230,.28);color:#e4d6ff;font-size:13px}
+#info .era[hidden]{display:none}
+.lab:hover b,.lab:focus-visible b{color:#ffe2a6}
+.lab:focus-visible{outline:2px solid var(--gold);border-radius:6px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(14,16,24,0),rgba(14,16,24,.84))}
+#row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+#row::-webkit-scrollbar{display:none}
+#row button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:15px 'Sarabun',sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#row button:hover{border-color:rgba(233,184,92,.6)}
+#row button[aria-pressed=true]{border-color:var(--gold);color:#fff2d4;background:rgba(70,52,26,.8)}
+#row button.tg{display:flex;align-items:center;gap:8px;padding-right:8px}
+#row button.tg::after{content:'ปิด';font-size:12px;line-height:1;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.08);color:#9aa0ad}
+#row button.tg[aria-pressed=true]::after{content:'เปิด';background:#3f8f4f;color:#eaffea}
+#row button.tg[aria-pressed=false]{color:#b9bdc8}
+#row .seg{flex:none;display:flex;align-items:center;gap:2px;padding:3px 4px 3px 12px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:#b9bdc8;font:14px 'Sarabun',sans-serif;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#row .seg span{margin-right:6px}
+#row .seg button{min-height:36px;padding:0 12px;border:1px solid transparent;background:transparent;color:#b9bdc8}
+#row .seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(70,52,26,.9);color:#fff2d4;cursor:default}
+#row .sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#info{position:fixed;right:16px;top:16px;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info[hidden]{display:none}
+#info h2{margin:0;font-size:30px;line-height:1.1;padding-right:40px}
+#info .th{margin:2px 0 8px;color:var(--gold);font-weight:600}
+#info p{margin:0}
+#info .src{margin-top:10px;font-size:13px;opacity:.78}
+#info .gs{margin-top:10px;font-size:14px;padding:6px 10px;border-radius:8px;background:rgba(233,184,92,.14);border:1px solid rgba(233,184,92,.35)}
+#info .gs[hidden]{display:none}
+#infoX{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer;border-radius:22px}
+#hint{position:fixed;left:18px;bottom:78px;margin:0;font-size:13px;opacity:.85;text-shadow:0 1px 4px #000;pointer-events:none}
+#credit{position:fixed;right:14px;bottom:80px;margin:0;font-size:13px;opacity:.75;text-align:right;max-width:380px;text-shadow:0 1px 4px #000;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#3c4468,#141826 70%);z-index:9;transition:opacity 1.4s;padding:20px}
+#load h1{margin:0;font-size:clamp(40px,7vw,64px);line-height:1.05}
+#load p{margin:8px 0 18px;opacity:.9}
+#load .track{width:min(340px,80vw);height:4px;border-radius:2px;background:rgba(246,236,214,.18);margin:0 auto;overflow:hidden}
+#loadbar{height:100%;width:0;background:var(--gold);transition:width .25s}
+#nav{position:fixed;left:12px;top:12px;bottom:84px;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3;overflow:hidden}
+#nav[hidden]{display:none}
+#nav .nh{display:flex;align-items:center;gap:8px;padding:10px 8px 6px 16px}
+#nav .nh h2{margin:0;font-size:24px;flex:1}
+#navX{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer;border-radius:22px}
+#navQ{margin:0 12px 8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(10,12,18,.6);color:var(--ink);font:15px 'Sarabun',sans-serif}
+#navL{overflow:auto;padding:0 8px 12px;scrollbar-width:thin}
+#navL h3{margin:12px 8px 4px;font:600 13px 'Sarabun',sans-serif;color:var(--gold);letter-spacing:.03em}
+#navL button{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:44px;padding:5px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:15px 'Sarabun',sans-serif;text-align:left;cursor:pointer}
+#navL button small{font-size:12.5px;opacity:.72;line-height:1.3}
+#navL button:hover{background:rgba(246,236,214,.08)}
+#navL button[aria-current=true]{background:rgba(70,52,26,.8);color:#fff2d4}
+#navL button.old b{color:#dcc9ff;font-style:italic}
+#navL button.guess b::after{content:' ≈';color:var(--gold)}
+#navL .none{margin:12px;opacity:.75}
+#pad{position:fixed;right:14px;bottom:84px;display:grid;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(2,52px);gap:6px;z-index:2;user-select:none;-webkit-user-select:none;touch-action:none}
+#pad[hidden]{display:none}
+#pad button{border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 18px 'Sarabun',sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none}
+#pad button small{display:block;font-size:11px;font-weight:400;line-height:1}
+#pad button:active,#pad button.on{border-color:var(--gold);background:rgba(70,52,26,.85)}
+body.flying #c{cursor:crosshair}
+body.flying #credit{display:none}
+@media(max-width:700px){#nav{bottom:76px}#pad{grid-template-columns:repeat(4,46px);grid-template-rows:repeat(2,46px);bottom:76px;right:10px}#info{top:auto;bottom:76px;left:10px;right:10px;width:auto;max-height:44vh}#info h2{font-size:26px}#hint,#credit{display:none}#hd p{font-size:14px}.lab.t0 b{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.lab,#load{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="ฉากสามมิติของโลก Agrenor"></canvas>
+<div id="labels"></div>
+<header id="hd"><h1>Agrenor</h1><p>แผนที่โลก · Nor'Chorthal และดินแดนรอบข้าง</p></header>
+<section id="info" hidden aria-live="polite"><button id="infoX" aria-label="ปิด">×</button><span class="era" id="infoE" hidden>ยุคอดีต</span><h2 id="infoT"></h2><p class="th" id="infoS"></p><p id="infoD"></p><p class="gs" id="infoG" hidden></p><p class="src" id="infoR"></p></section>
+<p id="hint">ลากเพื่อหมุน · ล้อหรือบีบเพื่อซูม · คลิกขวาหรือสองนิ้วเพื่อเลื่อน · W A S D บิน · Q E ลงขึ้น · Shift เร็วขึ้น · F บินอิสระ · M นำทาง</p>
+<p id="credit">ปั้นจาก lore ภาพวาดต้นฉบับ และข้อมูลแผนที่ของเกม Agrenor · ชื่อที่มี ≈ คือตำแหน่งที่ lore ยังไม่ระบุ วางโดยประมาณ</p>
+<aside id="nav" hidden aria-label="นำทางไปสถานที่"><div class="nh"><h2>นำทาง</h2><button id="navX" type="button" aria-label="ปิดเมนูนำทาง">×</button></div><input id="navQ" type="search" placeholder="ค้นหาสถานที่ ไทยหรืออังกฤษ…" aria-label="ค้นหาสถานที่"><div id="navL"></div></aside>
+<div id="pad" hidden aria-label="ปุ่มบิน"><span></span><button type="button" data-k="f" aria-label="บินไปข้างหน้า">▲</button><span></span><button type="button" data-k="u" aria-label="บินขึ้น">⤒<small>ขึ้น</small></button><button type="button" data-k="l" aria-label="ไปทางซ้าย">◀</button><button type="button" data-k="b" aria-label="ถอยหลัง">▼</button><button type="button" data-k="r" aria-label="ไปทางขวา">▶</button><button type="button" data-k="d" aria-label="บินลง">⤓<small>ลง</small></button></div>
+<nav id="bar"><div id="row"></div></nav>
+<div id="load"><h1>Agrenor</h1><p id="loadmsg">กำลังปั้นแผ่นดิน…</p><div class="track"><div id="loadbar"></div></div></div>
+<script>window.AGR=/*DATA*/;</script>
+<script>window.AGRP=/*PAINT*/;</script>
+<script>window.AGRT=/*TEX*/;</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const msgEl = $('#loadmsg'), barEl = $('#loadbar');
+const tick = (p, m) => { barEl.style.width = Math.round(p * 100) + '%'; if (m) msgEl.textContent = m; return new Promise(r => setTimeout(r, 0)); };
+
+// ---------------------------------------------------------------- math & noise
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const sq = x => x * x;
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const P = new Uint8Array(512), P12 = new Uint8Array(512);
+{ const p = [...Array(256).keys()], r = mulberry(1312); for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; } for (let i = 0; i < 512; i++) { P[i] = p[i & 255]; P12[i] = P[i] % 12; } }
+const GR = [1,1,0,-1,1,0,1,-1,0,-1,-1,0,1,0,1,-1,0,1,1,0,-1,-1,0,-1,0,1,1,0,-1,1,0,1,-1,0,-1,-1];
+const F2 = 0.36602540378, G2 = 0.2113248654;
+function n2(x, y) {
+  const s = (x + y) * F2, i = Math.floor(x + s), j = Math.floor(y + s), t = (i + j) * G2;
+  const x0 = x - i + t, y0 = y - j + t, i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+  const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+  const ii = i & 255, jj = j & 255; let n = 0;
+  let t0 = 0.5 - x0 * x0 - y0 * y0; if (t0 > 0) { const g = P12[ii + P[jj]] * 3; t0 *= t0; n += t0 * t0 * (GR[g] * x0 + GR[g + 1] * y0); }
+  let t1 = 0.5 - x1 * x1 - y1 * y1; if (t1 > 0) { const g = P12[ii + i1 + P[jj + j1]] * 3; t1 *= t1; n += t1 * t1 * (GR[g] * x1 + GR[g + 1] * y1); }
+  let t2 = 0.5 - x2 * x2 - y2 * y2; if (t2 > 0) { const g = P12[ii + 1 + P[jj + 1]] * 3; t2 *= t2; n += t2 * t2 * (GR[g] * x2 + GR[g + 1] * y2); }
+  return 70 * n;
+}
+function n3(x, y, z) { return 0.5 * (n2(x + z * 0.7, y - z * 0.4) + n2(y * 1.3 - z, x * 0.9 + z * 0.5 + 9.1)); }
+function fbm(x, y, o) { let a = 1, f = 1, s = 0, m = 0; for (let i = 0; i < o; i++) { s += a * n2(x * f + i * 31.7, y * f - i * 17.3); m += a; a *= 0.5; f *= 2.03; } return s / m; }
+function ridged(x, y, o) { let a = 1, f = 1, s = 0, m = 0; for (let i = 0; i < o; i++) { let v = 1 - Math.abs(n2(x * f + i * 17.3, y * f - i * 9.1)); v *= v; s += a * v; m += a; a *= 0.5; f *= 2.07; } return s / m; }
+
+// ---------------------------------------------------------------- world frame (1 unit = 1 km; x east, z south)
+// Nor'Chorthal heartland = the game's own hex map (js/world-norchorthal.js, 150 × 130 hexes of 12 km).
+// The lands around it are placed from the region table in docs/lore/WORLD-GEOGRAPHY.md (centre lat/lon + size), 1° ≈ 21.5 km.
+const D = window.AGR;
+const HW = 17.43, HR = 17.43 * 0.8660254, GC = 150, GRW = 130, GX0 = -1043.3, GZ0 = -1074.1, GX1 = GX0 + GC * HW + 6, GZ1 = GZ0 + GRW * HR;
+const hexXZ = (c, r) => [(c + 0.5 * (r & 1) + 0.5) * HW + GX0, (r + 0.5) * HR + GZ0];
+function hexOf(X, Z) { const r = Math.round((Z - GZ0) / HR - 0.5); const c = Math.round((X - GX0) / HW - 0.5 - 0.5 * (r & 1)); return [c, r]; }
+const LL = (lat, lon) => [(lon + 25) * 21.5, -(lat + 2) * 22.67];
+const ELEV = { w: -5, d: 0.6, g: 1.7, f: 2.6, s: 0.8, r: 5, h: 8, H: 17, n: 7, m: 26, M: 38, a: 4, v: 12, J: 2.8, K: 3.4, G: 1.6 };
+// shading channels: 0 grass 1 forest 2 marsh 3 sand | 4 snow 5 ash 6 jungle 7 dark wood
+const CH = { w: -1, d: 3, g: 0, f: 1, s: 2, r: -1, h: -1, H: -1, n: 4, m: -1, M: 4, a: 5, v: 5, J: 6, K: 7, G: 0 };
+// realms (MAIN-STORY-CANON §M) — colours as the game's story map uses them
+const REALM = {
+  aldren: { th: 'ราชอาณาจักรทาลชอร์', en: 'Talchor', col: '#f0b43c' },
+  frostmere: { th: 'ราชอาณาจักรนูเลท', en: 'Nuleth', col: '#5aa4f0' },
+  westPlains: { th: 'รัฐโนลูท', en: 'Noluth', col: '#8cc85a' },
+  lakeState: { th: 'รัฐเนียร์ทาล', en: 'Nirtal', col: '#5ac8be' },
+  riverConf: { th: 'สมาพันธ์อูราทาล', en: 'Urathal', col: '#e6825f' },
+  saltHaven: { th: 'นครรัฐการค้าฟาลเฟรน', en: 'Palfren', col: '#c58ae8' },
+  autoNE: { th: 'เท็กเซีย · นูลคอร์', en: 'Texia', col: '#b49c84' },
+  autoE: { th: 'เท็กเซีย · คอรัล์ม', en: 'Texia', col: '#b49c84' },
+  autoSE: { th: 'เท็กเซีย · ไดคอร์', en: 'Texia', col: '#b49c84' }
+};
+const RZ = D.realm.zones; // index in runs → zone id
+const realmK2 = new Uint8Array(242 * 208);
+for (const [r, c0, len, zi] of D.realm.runs) for (let c = c0; c < c0 + len; c++) if (c >= 0 && c < 242 && r >= 0 && r < 208) realmK2[r * 242 + c] = zi + 1;
+function realmAt(X, Z) {
+  const r2 = Math.round(((Z - GZ0) / HR - 8.5) * 2); if (r2 < 0 || r2 >= 208) return 0;
+  const c2 = Math.round((X - GX0) / HW * 2 - 0.5 * (r2 & 1) - 0.5); if (c2 < 0 || c2 >= 242) return 0;
+  return realmK2[r2 * 242 + c2];
+}
+
+// ---------------------------------------------------------------- the lands outside the hex map (shapes are this scene's own reading)
+const ND = LL(41, -47), NQ = LL(49, -20), AV = LL(7, 82), ELU = LL(13, 66), SMT = LL(18, 67), SIT = LL(2, -158);
+const SIX = [3330, -280]; // the Six Cities: no location in lore — the creator (16 Dec 2026) set them as a realm on the east coast of the great forest, with ports and an inland capital
+function shape(X, Z, cx, cz, rx, rz, rot, seed, rough = 0.14) {
+  const c = Math.cos(rot), s = Math.sin(rot), dx = X - cx, dz = Z - cz;
+  const u = (dx * c + dz * s) / rx, v = (-dx * s + dz * c) / rz, d = Math.sqrt(u * u + v * v);
+  if (d > 1.6) return d;
+  return d + rough * fbm(X * 0.0032 + seed, Z * 0.0032 - seed, 4) + rough * 0.45 * n2(X * 0.012 + seed, Z * 0.012);
+}
+function outsideLetter(X, Z) {
+  // world tree island, far west
+  if (shape(X, Z, SIT[0], SIT[1], 170, 140, 0.4, 3.1, 0.25) < 1) return Math.hypot(X - SIT[0], Z - SIT[1]) > 120 ? 'd' : 'G';
+  // Nul-Nor'Qrad: the northern spine
+  if (shape(X, Z, NQ[0] + 20, NQ[1], 430, 380, 0.3, 7.7) < 1) { const rg = ridged(X * 0.004, Z * 0.004, 3); return rg > 0.62 ? 'M' : rg > 0.4 ? 'm' : 'n'; }
+  // the spine of Dhai-Nor'Qrad running on north of the hex map, to meet Nul-Nor'Qrad
+  if (shape(X, Z, 150, -930, 170, 430, 0.15, 5.5, 0.2) < 1) { const rg = ridged(X * 0.005, Z * 0.005, 3); return rg > 0.6 ? 'M' : 'm'; }
+  // Duum'Rynbae: the shadow vine forest on the northern fringe
+  if (shape(X, Z, 470, -1000, 430, 240, -0.2, 9.9) < 1) return 'K';
+  // Nul'Duum: the cold north
+  if (shape(X, Z, ND[0] - 40, ND[1] - 60, 780, 600, -0.1, 1.9) < 1) { const rg = ridged(X * 0.003 + 2, Z * 0.003, 3); return rg > 0.72 ? 'M' : rg > 0.52 ? 'm' : 'n'; }
+  // Chel'Koranor: the fire land in the south
+  { const d = shape(X, Z, -60, 1080, 760, 470, 0.05, 4.4, 0.16); if (d < 1) { const rg = ridged(X * 0.004 + 9, Z * 0.004, 3); return rg > 0.7 ? 'm' : d > 0.93 ? 'd' : 'a'; } }
+  // a ring of ash isles off Chel'Koranor
+  if (shape(X, Z, 120, 1150, 1000, 640, 0.1, 6.2, 0.1) < 1 && fbm(X * 0.006 + 3, Z * 0.006, 4) > 0.42) return 'a';
+  // Aeth'Va-Paelas: the primeval forest of the east
+  { const d = shape(X, Z, AV[0] + 150, AV[1] + 40, 1600, 1150, 0.08, 2.6, 0.12); if (d < 1) {
+    if (Math.hypot(X - ELU[0], Z - ELU[1]) < 70 || Math.hypot(X - SIX[0], Z - SIX[1]) < 300 && fbm(X * 0.01, Z * 0.01, 2) > -0.1) return 'G';
+    const lk = fbm(X * 0.0045 + 5, Z * 0.0045 - 2, 4); if (lk < -0.42 && d < 0.85) return 'w';
+    const rg = ridged(X * 0.0022 + 4, Z * 0.0022, 4); if (rg > 0.8) return 'm'; if (rg > 0.66) return 'h';
+    return d > 0.96 ? 'd' : 'J'; } }
+  // a small island off the south-east (seen on the game's story map; nameless)
+  if (shape(X, Z, 1250, 1020, 150, 110, 0.6, 8.8, 0.2) < 1) return 'f';
+  // Duna'Pharinor: islands of monsoon and rivers, west across the sea
+  { const d = shape(X, Z, -1700, 330, 720, 1120, -0.12, 0.7, 0.05); if (d < 1.15) {
+    const v = fbm(X * 0.0026 + 11, Z * 0.0026, 5) + 0.06 * n2(X * 0.02, Z * 0.02);
+    const thr = 0.12 + 0.55 * sq(Math.max(0, d - 0.25));
+    if (v > thr) { const k = v - thr; return k < 0.03 ? 'd' : k > 0.2 ? 'h' : n2(X * 0.006, Z * 0.006) > 0 ? 'f' : 'g'; } } }
+  return 'w';
+}
+function gridLetter(X, Z) {
+  const wx = X + 9 * n2(X * 0.03, Z * 0.03) + 3.5 * n2(X * 0.11 + 5, Z * 0.11);
+  const wz = Z + 9 * n2(X * 0.03 + 7.3, Z * 0.03) + 3.5 * n2(X * 0.11, Z * 0.11 - 4);
+  const [c, r] = hexOf(clamp(wx, GX0, GX1 - 1), clamp(wz, GZ0, GZ1 - 1));
+  return D.grid[clamp(r, 0, GRW - 1)][clamp(c, 0, GC - 1)];
+}
+// the whole world, read from the owner's Lore Companion picture (equirectangular, 20 km cells) with the detailed
+// world-wide.webp laid over its middle: a land letter and a mountain level (0–9) every 6 km
+const WR = (() => { const P = D.world, n = P.NX * P.NZ, L = new Uint8Array(n), M = new Uint8Array(n);
+  const dec = (rows, out, f) => { let k = 0; for (const row of rows) { const re = /(\D)(\d*)/g; let m; while ((m = re.exec(row))) { const c = m[2] ? +m[2] : 1; out.fill(f(m[1]), k, k + c); k += c; } } };
+  dec(P.L, L, ch => ch.charCodeAt(0)); dec(P.M, M, ch => ch.charCodeAt(0) - 97); return { L, M, NX: P.NX, NZ: P.NZ }; })();
+const riverHex = (X, Z) => { const [c, r] = hexOf(X, Z); return r >= 0 && r < GRW && c >= 0 && c < GC && D.river[r][c] === '1'; };
+
+async function main() {
+  // ---------------------------------------------------------------- quality
+  let store = null; try { store = window.localStorage; } catch (e) {}
+  let Q = null; try { Q = store && store.getItem('agrQ'); } catch (e) {}
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  if (!['low', 'mid', 'high'].includes(Q)) Q = coarse || Math.min(innerWidth, innerHeight) < 520 ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'mid';
+  if (/^#(low|mid|high)$/.test(location.hash)) Q = location.hash.slice(1);
+  const QF = { low: 0.35, mid: 0.65, high: 1 }[Q];
+  const rand = mulberry(20261215);
+  const rr = (a, b) => a + (b - a) * rand();
+  const pick = a => a[Math.floor(rand() * a.length)];
+
+  // ---------------------------------------------------------------- data grid
+  const BX0 = -3336, BX1 = 4410, BZ0 = -2088, BZ1 = 1998, CS = 6;
+  const NX = Math.round((BX1 - BX0) / CS) + 1, NZ = Math.round((BZ1 - BZ0) / CS) + 1, NN = NX * NZ;
+  const E = new Float32Array(NN), W8 = Array.from({ length: 8 }, () => new Float32Array(NN)), RL = new Uint8Array(NN), LAVA = new Float32Array(NN);
+  function sg(a, x, z) {
+    let fx = (x - BX0) / CS, fz = (z - BZ0) / CS;
+    fx = clamp(fx, 0, NX - 1.001); fz = clamp(fz, 0, NZ - 1.001);
+    const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * NX + i;
+    const a0 = a[k] + (a[k + 1] - a[k]) * tx, a1 = a[k + NX] + (a[k + NX + 1] - a[k + NX]) * tx;
+    return a0 + (a1 - a0) * tz;
+  }
+  // ---------------------------------------------------------------- v4 · the creator's own paintings of Nor'Chorthal (docs/lore/maps/world-wide.webp + norchorthal-close-hd.webp),
+  // draped over the land as its skin; the height of the land inside them is read from the same pictures (sea, rivers, snow plateaus, ranges: tools step in the thread notes)
+  await tick(0.02, 'กำลังอ่านภาพวาดต้นฉบับ…');
+  const PG = window.AGRP;
+  const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  const [imWW, imHD, imPH, imPH2] = await Promise.all([loadImg(PG.ww), loadImg(PG.hd), loadImg(PG.h), loadImg(PG.h2)]);
+  const [WX0, WZ0, WKX, WKZ, WPW, WPH] = PG.WW, [HX0, HZ0, HKX, HKZ, HPW, HPH] = PG.HD;
+  const pixels = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, w, h).data; };
+  // PH: height; PRF: how rugged the painted land is (rock, broken snow); PPL: smooth snow plateau
+  const PH = new Float32Array(WPW * WPH), PRF = new Float32Array(WPW * WPH), PPL = new Float32Array(WPW * WPH), PCOL = pixels(imWW, WPW, WPH);
+  { const d = pixels(imPH, WPW, WPH), [a, b] = PG.hEnc; for (let i = 0; i < PH.length; i++) { const t = d[i * 4] / 255; PH[i] = t * t * b + a; PRF[i] = d[i * 4 + 1] / 255; PPL[i] = d[i * 4 + 2] / 255; } }
+  // v4.2 · finer heights over the close-up painting (one sample per HD pixel, about 1.15 km): the world-wide shape plus the HD picture's own ridges
+  const QH = new Float32Array(HPW * HPH), QRF = new Float32Array(HPW * HPH), QPL = new Float32Array(HPW * HPH);
+  { const d = pixels(imPH2, HPW, HPH), [a, b] = PG.hEnc; for (let i = 0; i < QH.length; i++) { const t = d[i * 4] / 255; QH[i] = t * t * b + a; QRF[i] = d[i * 4 + 1] / 255; QPL[i] = d[i * 4 + 2] / 255; } }
+  function qsm(A, X, Z) {
+    let fx = (X - HX0) / HKX - 0.5, fz = (Z - HZ0) / HKZ - 0.5; fx = clamp(fx, 0, HPW - 1.001); fz = clamp(fz, 0, HPH - 1.001);
+    const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * HPW + i;
+    const a0 = A[k] + (A[k + 1] - A[k]) * tx, a1 = A[k + HPW] + (A[k + HPW + 1] - A[k + HPW]) * tx; return a0 + (a1 - a0) * tz;
+  }
+  const hwAt = (X, Z) => smooth(0, 30, Math.min(X - HX0, HX0 + HPW * HKX - X, Z - HZ0, HZ0 + HPH * HKZ - Z));
+  const PFADE = 140;
+  const pwAt = (X, Z) => smooth(0, PFADE, Math.min(X - WX0, WX0 + WPW * WKX - X, Z - WZ0, WZ0 + WPH * WKZ - Z));
+  function psm(A, X, Z) {
+    let fx = (X - WX0) / WKX - 0.5, fz = (Z - WZ0) / WKZ - 0.5; fx = clamp(fx, 0, WPW - 1.001); fz = clamp(fz, 0, WPH - 1.001);
+    const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * WPW + i;
+    const a0 = A[k] + (A[k + 1] - A[k]) * tx, a1 = A[k + WPW] + (A[k + WPW + 1] - A[k + WPW]) * tx; return a0 + (a1 - a0) * tz;
+  }
+  const phAt = (X, Z) => psm(PH, X, Z);
+  // the painting's colour at a point (for the trees: only where the picture shows forest)
+  function pcolAt(X, Z) { const i = clamp(Math.floor((X - WX0) / WKX), 0, WPW - 1), j = clamp(Math.floor((Z - WZ0) / WKZ), 0, WPH - 1), k = (j * WPW + i) * 4; return [PCOL[k], PCOL[k + 1], PCOL[k + 2]]; }
+  const paintForest = (X, Z) => { const [r, g, b] = pcolAt(X, Z); return g > r * 1.15 && g > b * 1.35 && Math.max(r, g, b) < 130 ? 1 : 0; };
+  const PWg = new Float32Array(NN);
+  await tick(0.03, 'กำลังปั้นแผ่นดิน Nor\'Chorthal…');
+  for (let j = 0; j < NZ; j++) {
+    const Z = BZ0 + j * CS;
+    for (let i = 0; i < NX; i++) {
+      const X = BX0 + i * CS, k = j * NX + i;
+      const dIn = Math.min(X - GX0, GX1 - X, Z - GZ0, GZ1 - Z);
+      const L = String.fromCharCode(WR.L[k]), mt = WR.M[k];
+      E[k] = ELEV[L] + (L === 'w' ? 0 : mt * 4.6); const ch = CH[L]; if (ch >= 0) W8[ch][k] = 1;
+      if (mt >= 8 && L !== 'w' && L !== 'a' && L !== 'v') W8[4][k] = Math.max(W8[4][k], (mt - 7) * 0.3);
+      if (L === 'v') LAVA[k] = 1;
+      if (dIn > -4 && L !== 'w') RL[k] = realmAt(X, Z);
+      if (L !== 'w' && L !== 'v' && L !== 'M' && dIn > 0 && riverHex(X, Z)) E[k] -= 1.2;
+      const pw = pwAt(X, Z); if (pw > 0) { PWg[k] = pw; E[k] = mix(E[k], phAt(X, Z), pw); }
+    }
+    if (j % 50 === 0) await tick(0.02 + 0.2 * j / NZ);
+  }
+  // blur the fields so that the hexes melt into land
+  function blur(a, R, passes) {
+    const tmp = new Float32Array(NN), n = 2 * R + 1;
+    for (let p = 0; p < passes; p++) {
+      for (let j = 0; j < NZ; j++) { const row = j * NX; let acc = 0; for (let i = -R; i <= R; i++) acc += a[row + clamp(i, 0, NX - 1)]; for (let i = 0; i < NX; i++) { tmp[row + i] = acc / n; acc += a[row + Math.min(i + R + 1, NX - 1)] - a[row + Math.max(i - R, 0)]; } }
+      for (let i = 0; i < NX; i++) { let acc = 0; for (let j = -R; j <= R; j++) acc += tmp[clamp(j, 0, NZ - 1) * NX + i]; for (let j = 0; j < NZ; j++) { a[j * NX + i] = acc / n; acc += tmp[Math.min(j + R + 1, NZ - 1) * NX + i] - tmp[Math.max(j - R, 0) * NX + i]; } }
+    }
+  }
+  await tick(0.24, 'กำลังขัดผิวแผ่นดิน…');
+  blur(E, 1, 3);
+  for (let c = 0; c < 8; c++) blur(W8[c], 2, 2);
+  blur(LAVA, 1, 2);
+
+  // ---------------------------------------------------------------- rivers: let the rain find its way to the sea over this land
+  await tick(0.3, 'กำลังปล่อยน้ำลงแม่น้ำ…');
+  const filled = new Float32Array(NN), dn = new Int32Array(NN).fill(-1), order = new Int32Array(NN), seen = new Uint8Array(NN);
+  let no = 0;
+  {
+    // binary heap keyed on height
+    const hk = new Float32Array(NN), hi = new Int32Array(NN); let hn = 0;
+    const push = (k, h) => { let p = hn++; while (p > 0) { const q = (p - 1) >> 1; if (hk[q] <= h) break; hk[p] = hk[q]; hi[p] = hi[q]; p = q; } hk[p] = h; hi[p] = k; };
+    const pop = () => { const r = hi[0]; const h = hk[--hn], k = hi[hn]; let p = 0; for (;;) { let c = 2 * p + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= h) break; hk[p] = hk[c]; hi[p] = hi[c]; p = c; } hk[p] = h; hi[p] = k; return r; };
+    for (let k = 0; k < NN; k++) { const i = k % NX, j = (k / NX) | 0; if (E[k] < 0 || i === 0 || j === 0 || i === NX - 1 || j === NZ - 1) { seen[k] = 1; filled[k] = E[k]; if (E[k] >= 0) push(k, E[k]); else if (j > 0 && j < NZ - 1 && i > 0 && i < NX - 1) { for (const o of [1, -1, NX, -NX]) if (E[k + o] >= 0) { push(k, E[k]); break; } } } }
+    const NB = [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1];
+    while (hn > 0) {
+      const k = pop(); const h = filled[k]; if (E[k] >= 0) order[no++] = k;
+      const i = k % NX;
+      for (const o of NB) {
+        const q = k + o; if (q < 0 || q >= NN || seen[q]) continue; const qi = q % NX; if (Math.abs(qi - i) > 1) continue;
+        seen[q] = 1; filled[q] = Math.max(E[q], h + 0.0005); dn[q] = k; push(q, filled[q]);
+      }
+    }
+  }
+  const acc = new Float32Array(NN);
+  for (let n = no - 1; n >= 0; n--) {
+    const k = order[n]; const rain = 1 + 0.6 * W8[4][k] + 0.4 * W8[6][k] - 0.7 * W8[5][k];
+    acc[k] += Math.max(0.2, rain); if (dn[k] >= 0 && E[dn[k]] >= 0) acc[dn[k]] += acc[k];
+  }
+  const TH = 130, isR = k => E[k] >= 0 && acc[k] > TH;
+  const upCount = new Uint8Array(NN);
+  for (let n = 0; n < no; n++) { const k = order[n]; if (isR(k) && dn[k] >= 0) upCount[dn[k]]++; }
+  const used = new Uint8Array(NN), chains = [];
+  for (let n = no - 1; n >= 0; n--) {
+    const k0 = order[n]; if (!isR(k0) || upCount[k0] > 0 || used[k0]) continue;
+    const pts = []; let k = k0;
+    while (k >= 0) {
+      const X = BX0 + (k % NX) * CS, Z = BZ0 + ((k / NX) | 0) * CS; pts.push({ x: X, z: Z, a: acc[k] });
+      if (E[k] < 0 || used[k]) break; used[k] = 1; k = dn[k];
+    }
+    if (pts.length > 4) chains.push(pts);
+  }
+  // smooth chains (Chaikin) and give each a monotone water surface
+  const RV = [];
+  for (const c of chains) {
+    let p = c;
+    for (let it = 0; it < 3; it++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; q.push({ x: mix(a.x, b.x, 0.25), z: mix(a.z, b.z, 0.25), a: mix(a.a, b.a, 0.25) }, { x: mix(a.x, b.x, 0.75), z: mix(a.z, b.z, 0.75), a: mix(a.a, b.a, 0.75) }); } q.push(p[p.length - 1]); p = q; }
+    for (const pt of p) { pt.x += 1.5 * n2(pt.x * 0.05, pt.z * 0.05); pt.z += 1.5 * n2(pt.x * 0.05 + 3, pt.z * 0.05); pt.w = Math.min(4.2, 0.55 + 0.3 * Math.sqrt(pt.a / TH)); }
+    let m = 1e9; for (const pt of p) { m = Math.min(m, sg(E, pt.x, pt.z) - 0.25); pt.y = Math.max(m, 0.12); }
+    RV.push(p);
+  }
+  // distance to the nearest river, its width and its water level, on the data grid
+  const rD = new Float32Array(NN).fill(1e9), rW = new Float32Array(NN), rY = new Float32Array(NN);
+  for (const p of RV) for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i], b = p[i + 1], R = 14;
+    const i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - R - BX0) / CS)), i1 = Math.min(NX - 1, Math.ceil((Math.max(a.x, b.x) + R - BX0) / CS));
+    const j0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - R - BZ0) / CS)), j1 = Math.min(NZ - 1, Math.ceil((Math.max(a.z, b.z) + R - BZ0) / CS));
+    const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1;
+    for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) {
+      const x = BX0 + ii * CS, z = BZ0 + j * CS, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / L2, 0, 1);
+      const d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t), k = j * NX + ii;
+      if (d < rD[k]) { rD[k] = d; rW[k] = mix(a.w, b.w, t); rY[k] = mix(a.y, b.y, t); }
+    }
+  }
+
+  // ---------------------------------------------------------------- volcanoes
+  const [vx0, vz0] = hexXZ(73, 107);
+  const VOLC = [{ x: vx0 - 6, z: vz0, r: 80, h: 44, main: 1 }, { x: 144, z: 882, r: 105, h: 56, vakor: 1 }, { x: 792, z: 990, r: 55, h: 30 }];
+  for (const v of VOLC) { const i0 = Math.floor((v.x - 20 - BX0) / CS), j0 = Math.floor((v.z - 20 - BZ0) / CS); for (let j = j0; j < j0 + 7; j++) for (let i = i0; i < i0 + 7; i++) { const k = j * NX + i; LAVA[k] = Math.max(LAVA[k], smooth(14, 0, Math.hypot(BX0 + i * CS - v.x, BZ0 + j * CS - v.z)) * 0.9); } }
+
+  // ---------------------------------------------------------------- height
+  function heightProc(X, Z) {
+    let e = sg(E, X, Z);
+    /* v3 · in the high country the 6-km data grid showed as blocks: bend the lookup a little (coasts and lowland stay where they are) */
+    if (e > 5) { const w = smooth(5, 11, e) * 10; e = mix(e, sg(E, X + w * n2(X * 0.031, Z * 0.031), Z + w * n2(X * 0.031 + 5.2, Z * 0.031 + 1.7)), smooth(5, 11, e)); }
+    if (e < 0.05) return e * 1.3 + 0.7 * n2(X * 0.02, Z * 0.02) * smooth(0.05, -2, e) * smooth(-4.9, -3, e) - 0.3;
+    const m = smooth(8, 26, e), hill = smooth(2.5, 10, e) * (1 - m);
+    let h = e + m * (48 * ridged(X * 0.011, Z * 0.011, 4) - 14) + hill * 4.5 * fbm(X * 0.018 + 3, Z * 0.018, 3) + 0.45 * n2(X * 0.09, Z * 0.09) * smooth(0.1, 1.5, e);
+    /* v3 · like the creator's painting: knife-edge sub-ridges on the ranges, and small pointed hills scattered over the foothills and the grassland */
+    h += m * 12 * (ridged(X * 0.036 + 7.1, Z * 0.036 - 2.3, 3) - 0.45) + (hill + smooth(1.2, 2.6, e) * (1 - m)) * 9 * Math.pow(Math.max(0, n2(X * 0.045 + 1.3, Z * 0.045 + 2.1) * 1.6 - 0.35), 2);
+    h *= smooth(0.02, 0.6, e) * 0.85 + 0.15;
+    for (const v of VOLC) { const d = Math.hypot(X - v.x, Z - v.z); if (d < v.r) { const t = 1 - d / v.r; let add = v.h * Math.pow(t, 1.7) * (1 + 0.15 * n2(Math.atan2(X - v.x, Z - v.z) * 3, d * 0.05)); const cr = v.r * 0.13; if (d < cr) add -= v.h * 0.2 * smooth(cr, 0, d); h += add; } }
+    const d = sg(rD, X, Z);
+    if (d < 30) { const w = sg(rW, X, Z), y = sg(rY, X, Z); const t = mix(y - 0.45, y + 0.15 + Math.max(0, d - w) * 0.16, smooth(w * 0.5, w + 1.5, d)); if (t < h) h = t; }
+    return h;
+  }
+
+  // v4 · inside the paintings the land is the painting's own shape; it fades into the shaped world over the last 140 km of the pictures
+  // v4.3 · the creator: no mountain anywhere stands higher than Nor'Qrad, the spine of the world. Along the spine (Nul- and Dhai-Nor'Qrad) the land may rise to 64;
+  // everywhere else the tops are pressed softly under 48, volcanoes included
+  const SPINE = [[100, -1700], [170, -1150], [210, -900], [480, -700], [660, -450], [830, -290], [930, -100], [920, 80], [870, 260]];   // the crest line, read from the painted heights
+  function spineW(X, Z) {
+    let d = 1e9;
+    for (let i = 0; i < SPINE.length - 1; i++) { const [ax, az] = SPINE[i], [bx, bz] = SPINE[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, Math.hypot(X - ax - dx * t, Z - az - dz * t)); }
+    return smooth(200, 90, d);
+  }
+  function capH(h, X, Z) {
+    if (h < 30) return h;
+    const cap = mix(48, 64, spineW(X, Z)), c0 = cap * 0.62;
+    return h <= c0 ? h : c0 + (cap - c0) * Math.tanh((h - c0) / (cap - c0));
+  }
+  const heightAt = (X, Z) => capH(heightRaw(X, Z), X, Z);
+  function heightRaw(X, Z) {
+    const pw = pwAt(X, Z); if (pw <= 0) return heightProc(X, Z);
+    let h = phAt(X, Z), rf = psm(PRF, X, Z), pl = psm(PPL, X, Z);
+    const hw = hwAt(X, Z);
+    if (hw > 0) { h = mix(h, qsm(QH, X, Z), hw); rf = mix(rf, qsm(QRF, X, Z), hw); pl = mix(pl, qsm(QPL, X, Z), hw); }
+    // finer than the picture grid: sharp little ridges where the painting shows rock, a soft swell on the snow plateaus (less over the HD picture, which has its own)
+    if (rf > 0.01) h += rf * (7 - 4 * hw) * (ridged(X * 0.085 + 3.3, Z * 0.085 - 1.9, 3) - 0.42);
+    if (pl > 0.01) h += pl * 0.7 * fbm(X * 0.03 + 7.1, Z * 0.03 - 2.2, 2);
+    for (const v of VOLC) { const d = Math.hypot(X - v.x, Z - v.z); if (d < v.r * 0.6) { const t = 1 - d / (v.r * 0.6); let add = v.h * 0.55 * Math.pow(t, 1.7); const cr = v.r * 0.08; if (d < cr) add -= v.h * 0.12 * smooth(cr, 0, d); h += add; } }
+    return pw >= 1 ? h : mix(heightProc(X, Z), h, pw);
+  }
+
+  // ---------------------------------------------------------------- shadows, ao and water depth
+  await tick(0.4, 'กำลังวาดแสงและเงา…');
+  const sunDir = new THREE.Vector3(-0.6, 0.46, -0.65).normalize();   /* v4 · light from the north-west, as in the creator's painting */
+  const Hs = new Float32Array(NN);
+  for (let k = 0; k < NN; k++) { const e = E[k]; Hs[k] = e < 0 ? 0 : e + smooth(8, 26, e) * 20 * (1 - PWg[k]); }
+  for (const v of VOLC) { const i0 = Math.floor((v.x - v.r - BX0) / CS), j0 = Math.floor((v.z - v.r - BZ0) / CS), n = Math.ceil(2 * v.r / CS); for (let j = j0; j <= j0 + n; j++) for (let i = i0; i <= i0 + n; i++) { const d = Math.hypot(BX0 + i * CS - v.x, BZ0 + j * CS - v.z); if (d < v.r) Hs[j * NX + i] += v.h * Math.pow(1 - d / v.r, 1.7); } }
+  const Sh = new Float32Array(NN);
+  {
+    const sl = Math.hypot(sunDir.x, sunDir.z), lx = sunDir.x / sl, lz = sunDir.z / sl, tanE = sunDir.y / sl;
+    for (let j = 0; j < NZ; j++) {
+      for (let i = 0; i < NX; i++) {
+        const k = j * NX + i, h0 = Hs[k] + 0.2; let s = 1;
+        if (E[k] > -1) {
+          let t = CS;
+          while (t < 260) {
+            const fx = i + lx * t / CS, fz = j + lz * t / CS; if (fx < 0 || fz < 0 || fx >= NX - 1 || fz >= NZ - 1) break;
+            const hh = Hs[(fz | 0) * NX + (fx | 0)], ray = h0 + tanE * t; if (ray > 90) break;
+            s = Math.min(s, clamp((ray - hh) / (t * 0.02 + 0.5) + 1, 0, 1)); if (s <= 0) break;
+            t += CS * (1 + t / 120);
+          }
+        }
+        Sh[k] = s;
+      }
+      if (j % 80 === 0) await tick(0.4 + 0.08 * j / NZ);
+    }
+    blur(Sh, 1, 1);
+  }
+  const Ao = new Float32Array(NN); { const b = Hs.slice(); blur(b, 3, 2); for (let k = 0; k < NN; k++) Ao[k] = clamp(1 - (b[k] - Hs[k]) * 0.05, 0.55, 1.1); }
+  const Open = new Float32Array(NN); for (let k = 0; k < NN; k++) Open[k] = E[k] < 0 ? 1 : 0; blur(Open, 12, 3);
+  // realm borders
+  const Bd = new Float32Array(NN);
+  for (let j = 1; j < NZ - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i, r = RL[k]; if (!r) continue; for (const o of [1, -1, NX, -NX]) { const q = RL[k + o]; if (q !== r && (q || E[k + o] >= 0.2)) { Bd[k] = 1; break; } } }
+  blur(Bd, 1, 1);
+  await tick(0.5, 'กำลังผสมสี…');
+  const b8 = v => clamp(Math.round(v * 255), 0, 255);
+  function dataTex(fn) {
+    const d = new Uint8Array(NN * 4), v = [0, 0, 0, 0];
+    for (let k = 0; k < NN; k++) { fn(k, v); d[k * 4] = b8(v[0]); d[k * 4 + 1] = b8(v[1]); d[k * 4 + 2] = b8(v[2]); d[k * 4 + 3] = b8(v[3]); }
+    const t = new THREE.DataTexture(d, NX, NZ, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  }
+  const RC = RZ.map(z => new THREE.Color(REALM[z].col));
+  const tA = dataTex((k, v) => { v[0] = W8[0][k]; v[1] = W8[1][k]; v[2] = W8[2][k]; v[3] = W8[3][k]; });
+  const tB = dataTex((k, v) => { v[0] = W8[4][k]; v[1] = W8[5][k]; v[2] = W8[6][k]; v[3] = W8[7][k]; });
+  const tC = dataTex((k, v) => { const w = rW[k] || 1; v[0] = 1 - smooth(w + 1, w + 9, rD[k]); v[1] = LAVA[k]; v[2] = Bd[k]; v[3] = Sh[k]; });
+  const tD = dataTex((k, v) => { const r = RL[k]; if (r) { const c = RC[r - 1]; v[0] = c.r; v[1] = c.g; v[2] = c.b; v[3] = 1; } else { v[0] = v[1] = v[2] = v[3] = 0; } });
+  const tE = dataTex((k, v) => { v[0] = clamp(-E[k] / 5, 0, 1); v[1] = smooth(0.55, 1, Open[k]); v[2] = Ao[k] / 1.1; v[3] = 0; });
+  // soften realm colours across cells
+  tD.magFilter = THREE.LinearFilter;
+
+  // ---------------------------------------------------------------- painted textures
+  function strokes(size, n, o, seed) {
+    const r = mulberry(seed), c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'); g.fillStyle = 'rgb(128,128,128)'; g.fillRect(0, 0, size, size);
+    if (o.blur) g.filter = 'blur(' + o.blur + 'px)';
+    for (let i = 0; i < n; i++) {
+      const x = r() * size, y = r() * size, len = mix(o.len[0], o.len[1], r()), wid = len * mix(o.ratio[0], o.ratio[1], r());
+      const ang = o.ang != null ? o.ang + (r() - 0.5) * o.angJ : r() * Math.PI;
+      const v = Math.floor(128 + (r() - 0.5) * 2 * o.contrast);
+      g.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + o.alpha + ')';
+      for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+        const X = x + ox, Y = y + oy; if (X < -len || X > size + len || Y < -len || Y > size + len) continue;
+        g.save(); g.translate(X, Y); g.rotate(ang); g.beginPath(); g.ellipse(0, 0, len / 2, wid / 2, 0, 0, Math.PI * 2); g.fill(); g.restore();
+      }
+    }
+    return g.getImageData(0, 0, size, size).data;
+  }
+  const BS = 512;
+  const chn = [
+    strokes(BS, 5200, { len: [10, 44], ratio: [0.14, 0.32], ang: 0.5, angJ: 1.6, contrast: 75, alpha: 0.32 }, 1),
+    strokes(BS, 9000, { len: [4, 13], ratio: [0.35, 0.8], contrast: 85, alpha: 0.38 }, 2),
+    strokes(BS, 420, { len: [60, 190], ratio: [0.45, 0.9], contrast: 95, alpha: 0.28, blur: 5 }, 3),
+    strokes(BS, 320, { len: [18, 75], ratio: [0.55, 1], contrast: 120, alpha: 0.55 }, 4)
+  ];
+  const bd = new Uint8Array(BS * BS * 4);
+  for (let i = 0; i < BS * BS; i++) for (let c = 0; c < 4; c++) bd[i * 4 + c] = chn[c][i * 4];
+  const brush = new THREE.DataTexture(bd, BS, BS, THREE.RGBAFormat);
+  brush.wrapS = brush.wrapT = THREE.RepeatWrapping; brush.magFilter = THREE.LinearFilter; brush.minFilter = THREE.LinearMipmapLinearFilter; brush.generateMipmaps = true; brush.anisotropy = 4; brush.needsUpdate = true;
+  function canvasTex(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const cloudTex = canvasTex(512, (g, S) => {
+    const H = S / 2;
+    function cumulus(ox, oy, seed) {
+      const r = mulberry(seed), bl = [];
+      for (let i = 0; i < 30; i++) { const t = r(), top = Math.sin(t * Math.PI); bl.push([H * (0.16 + 0.68 * t), H * (0.7 - 0.4 * top * (0.4 + 0.6 * r())), H * (0.05 + 0.12 * top * (0.5 + r() * 0.5))]); }
+      g.save(); g.beginPath(); g.rect(ox, oy, H, H); g.clip();
+      for (const [x, y, rad] of bl) { const gr = g.createRadialGradient(ox + x, oy + y, 0, ox + x, oy + y, rad); gr.addColorStop(0, 'rgba(160,156,188,.95)'); gr.addColorStop(.75, 'rgba(150,146,180,.75)'); gr.addColorStop(1, 'rgba(150,146,180,0)'); g.fillStyle = gr; g.beginPath(); g.arc(ox + x, oy + y, rad, 0, 7); g.fill(); }
+      for (const [x, y, rad] of bl) { const hx = ox + x - rad * 0.22, hy = oy + y - rad * 0.3, hr = rad * 0.82; const gr = g.createRadialGradient(hx, hy, 0, hx, hy, hr); gr.addColorStop(0, 'rgba(255,248,234,.95)'); gr.addColorStop(.6, 'rgba(252,238,218,.6)'); gr.addColorStop(1, 'rgba(250,232,212,0)'); g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill(); }
+      for (let i = 0; i < 260; i++) { const b = bl[Math.floor(r() * bl.length)]; const a = r() * 6.28, d = r() * b[2] * 0.9, x = ox + b[0] + Math.cos(a) * d, y = oy + b[1] + Math.sin(a) * d - b[2] * 0.2; g.fillStyle = r() < 0.55 ? 'rgba(255,250,240,.22)' : 'rgba(170,162,198,.18)'; g.beginPath(); g.ellipse(x, y, 4 + r() * 9, 2 + r() * 4, r() * 3, 0, 7); g.fill(); }
+      g.restore();
+    }
+    cumulus(0, 0, 11); cumulus(H, 0, 29);
+    g.save(); g.beginPath(); g.rect(0, H, H, H); g.clip();
+    for (let i = 0; i < 26; i++) { const a = rand() * 6.28, d = rand() * H * 0.18, x = H / 2 + Math.cos(a) * d, y = H * 1.5 + Math.sin(a) * d, rad = H * (0.14 + rand() * 0.16); const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+    g.restore();
+    g.save(); g.beginPath(); g.rect(H, H, H, H); g.clip();
+    for (let i = 0; i < 70; i++) { const x = H + H * (0.2 + 0.6 * rand()), y = H + H * (0.4 + 0.2 * rand()), rx = H * (0.08 + 0.16 * rand()), ry = rx * (0.15 + 0.2 * rand()); const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,.24)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.beginPath(); g.arc(x, y, rx, 0, 7); g.fill(); g.restore(); }
+    g.restore();
+  });
+  cloudTex.wrapS = cloudTex.wrapT = THREE.ClampToEdgeWrapping;
+  const glowTex = canvasTex(128, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); });
+  glowTex.wrapS = glowTex.wrapT = THREE.ClampToEdgeWrapping;
+  const paper = canvasTex(256, (g, S) => {
+    const im = g.createImageData(S, S), r = mulberry(9);
+    for (let i = 0; i < S * S; i++) { const v = 128 + (r() - 0.5) * 60; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+    g.putImageData(im, 0, 0);
+    for (let i = 0; i < 500; i++) { g.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.08)'; g.lineWidth = 1; g.beginPath(); const x = r() * S, y = r() * S, a = r() * 6.28, l = 4 + r() * 16; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  });
+
+  // ---------------------------------------------------------------- renderer
+  await tick(0.55, 'กำลังเตรียมพู่กัน…');
+  const canvas = $('#c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const maxPR = Math.min(devicePixelRatio || 1, Q === 'high' ? 2 : 1.5);
+  let PR = Math.min(devicePixelRatio || 1, Q === 'low' ? 1 : 1.25);
+  renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight, false);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 1, 60000);
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const moonDir = V3(-0.62, 0.3, -0.72).normalize();
+  // ---------------------------------------------------------------- v4.3 · flat map ⇄ globe. The creator's world: 7,740 km around (radius 1,232 km), a grid of 387 × 204 cells of 20 km,
+  // top row the north pole, bottom row the south pole; here lon 0 is X 537.5, lat 0 is Z −45.3, 21.5 km per degree east–west and 22.67 km per degree north–south.
+  // uGlobe 0…1 curls the flat land up into the ball (the radius shrinks from infinity to 1,232 km) and turns it so the pole axis stands upright.
+  const GXC = 537.5, GZC = -45.3, GRX = 7740 / (2 * Math.PI), GRZ = 4080 / Math.PI;
+  function bendJS(x, y, z, g, out) {
+    if (g < 0.0005) return out.set(x, y, z);
+    const Re = GRX / g, a = (x - GXC) / Re, b = clamp((z - GZC) * g / GRX * mix(1, GRX / GRZ, g), -1.5706, 1.5706), r = Re + y * mix(1, 0.6, g);
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const ux = cb * sa, uz = sb, uyM1 = -2 * Math.sin(a / 2) ** 2 * cb - 2 * Math.sin(b / 2) ** 2;   // cos a cos b − 1, kept precise while the radius is huge
+    let rx = r * ux, ry = (r - Re) + r * uyM1 + Re, rz = r * uz;                                   // position relative to the centre (GXC, −Re, GZC)
+    const th = g * Math.PI / 2, ct = Math.cos(th), st = Math.sin(th);
+    const ry2 = ry * ct - rz * st, rz2 = ry * st + rz * ct;
+    return out.set(GXC + rx, -Re + ry2, GZC + rz2);
+  }
+  const ptex = im => { const t = new THREE.Texture(im); t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
+  const tWW = ptex(imWW), tHD = ptex(imHD);
+  // v4.6 · the creator: the painting stays the skin everywhere, except the mountains: the painting lights them from one side only, so they get a rock (and snow) texture lit by the 3D sun
+  const TXK = ['rock', 'snow'];
+  const TX = (await Promise.all(TXK.map(k => loadImg(window.AGRT[k])))).map(im => { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; });
+  const TXM = TXK.map(k => V3(...window.AGRT.means[k]));
+  const AMB0 = V3(0.42, 0.45, 0.64);
+  const U = {
+    uGlobe: { value: 0 }, uGC: { value: new THREE.Vector4(GXC, GZC, GRX, GRZ) },
+    tWW: { value: tWW }, tHD: { value: tHD }, uPW: { value: new THREE.Vector4(WX0, WZ0, WPW * WKX, WPH * WKZ) }, uPH: { value: new THREE.Vector4(HX0, HZ0, HPW * HKX, HPH * HKZ) },
+    uTime: { value: 0 }, uSun: { value: sunDir.clone() }, uSunCol: { value: V3(1.22, 1.04, 0.82) }, uAmb: { value: AMB0.clone() },
+    uHazeW: { value: V3(0.98, 0.82, 0.62) }, uHazeC: { value: V3(0.60, 0.68, 0.82) }, uZen: { value: V3(0.24, 0.38, 0.68) }, uMoon: { value: moonDir },
+    uFogD: { value: 0.00008 }, uBrush: { value: brush }, tC: { value: tC }, uG: { value: new THREE.Vector4(BX0 - CS / 2, BZ0 - CS / 2, 1 / (NX * CS), 1 / (NZ * CS)) }
+  };
+  const COMMON = `
+uniform float uTime; uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uAmb; uniform vec3 uHazeW; uniform vec3 uHazeC; uniform vec3 uZen; uniform vec3 uMoon;
+uniform float uFogD; uniform sampler2D uBrush; uniform sampler2D tC; uniform vec4 uG;
+vec3 haze(vec3 d){
+  float s = max(dot(d, uSun), 0.);
+  vec3 c = mix(uHazeC, uHazeW, 0.12 + 0.88*pow(s, 3.));
+  return mix(c, uHazeC*0.8, smoothstep(0.0, -0.4, d.y));
+}
+vec3 fogit(vec3 col, vec3 wp, float vd){
+  vec3 v = wp - cameraPosition; float d = length(v); vec3 dir = v/max(d, 1e-3);
+  float hf = exp(-max(wp.y, 0.)*0.012);
+  float f = 1. - exp(-pow(d*uFogD, 1.35)*hf);
+  return mix(col, haze(dir), clamp(f, 0., 1.)*vd);
+}
+vec3 paint(vec3 base, vec3 n, vec3 wp, float sh, float br){
+  float w = dot(n, uSun)*0.5 + 0.5;
+  float t = smoothstep(0.42, 0.62, w + (br - 0.5)*0.32) * sh;
+  vec3 c = mix(base*uAmb, base*uSunCol, t);
+  c *= 0.84 + 0.28*w;
+  c += base*vec3(0.05, 0.07, 0.12)*clamp(n.y, 0., 1.);
+  vec3 v = normalize(cameraPosition - wp);
+  float rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.);
+  c += uHazeW*rim*0.12*(0.3 + 0.7*t);
+  return c;
+}
+float gshadow(vec3 wp){ return texture2D(tC, (wp.xz - uG.xy)*uG.zw).a; }
+uniform sampler2D tWW; uniform sampler2D tHD; uniform vec4 uPW; uniform vec4 uPH; uniform float uGlobe;
+float edgeW(vec2 xz, vec4 r, float f){ vec2 a = xz - r.xy, b = r.xy + r.zw - xz; return smoothstep(0., f, min(min(a.x, a.y), min(b.x, b.y))); }
+// v4 · the creator's painting at this point: rgb, and how much of it shows (fades out over the last 140 km of the picture; the close-up painting over the heartland)
+// the painting's colour without its painted light and shade (a blurred read), for ground that the 3D light shapes itself
+vec3 paintedB(vec2 xz, float bias){
+  vec3 c = texture2D(tWW, (xz - uPW.xy)/uPW.zw, bias).rgb;
+  float wh = edgeW(xz, uPH, 30.);
+  if(wh > 0.) c = mix(c, texture2D(tHD, (xz - uPH.xy)/uPH.zw, bias + 1.).rgb, wh);
+  return c;
+}
+vec4 painted(vec2 xz){
+  float w = edgeW(xz, uPW, 140.);
+  if(w <= 0.) return vec4(0.);
+  vec3 c = texture2D(tWW, (xz - uPW.xy)/uPW.zw).rgb;
+  float wh = edgeW(xz, uPH, 30.);
+  if(wh > 0.) c = mix(c, texture2D(tHD, (xz - uPH.xy)/uPH.zw).rgb, wh);
+  return vec4(c, w);
+}
+`;
+  const GLOBE_V = `
+uniform float uGlobe; uniform vec4 uGC;
+vec3 bendF(vec3 w, out mat3 F){
+  F = mat3(1.);
+  if(uGlobe < 0.0005) return w;
+  float g = uGlobe, Re = uGC.z/g;
+  float a = (w.x - uGC.x)/Re, b = clamp((w.z - uGC.y)*g/uGC.z*mix(1., uGC.z/uGC.w, g), -1.5706, 1.5706), r = Re + w.y*mix(1., 0.6, g);
+  float ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b), h1 = sin(a*0.5), h2 = sin(b*0.5);
+  vec3 rel = vec3(r*cb*sa, (r - Re) + r*(-2.*h1*h1*cb - 2.*h2*h2) + Re, r*sb);
+  float th = g*1.5707963, ct = cos(th), st = sin(th);
+  mat3 R = mat3(1., 0., 0., 0., ct, st, 0., -st, ct);
+  F = R*mat3(vec3(ca, -sa, 0.), vec3(cb*sa, cb*ca, sb), vec3(-sb*sa, -sb*ca, cb));
+  return vec3(uGC.x, -Re, uGC.y) + R*rel;
+}
+vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
+`;
+  const mat = (o) => new THREE.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U, o.u || {}) }, o.p || {}, { vertexShader: 'uniform float uTime;\n' + GLOBE_V + o.v, fragmentShader: COMMON + o.f }));
+
+  // ---------------------------------------------------------------- sky with the purple moon Yvarn
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(40000, 48, 24), mat({
+    p: { side: THREE.BackSide, depthWrite: false },
+    v: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,
+    f: `varying vec3 vD; void main(){
+      vec3 d = normalize(vD); vec3 c = haze(d);
+      c = mix(c, uZen, smoothstep(0.03, 0.6, max(d.y, 0.)));
+      float s = max(dot(d, uSun), 0.);
+      c += vec3(1., .74, .45)*0.3*pow(s, 5.) + uSunCol*0.5*pow(s, 60.);
+      c = mix(c, vec3(1.1, 1.02, .9), smoothstep(.99955, .9998, s));
+      float m = dot(d, uMoon);
+      c += vec3(.55, .35, .85)*0.25*pow(max(m, 0.), 90.);
+      float disc = smoothstep(.99935, .99955, m);
+      vec3 mc = vec3(.72, .56, .95)*(0.85 + 0.2*texture2D(uBrush, d.xy*3.).g);
+      c = mix(c, mc, disc*0.92);
+      float b = texture2D(uBrush, vec2(atan(d.z, d.x)*0.9, d.y*2.2)).b;
+      c *= 0.95 + 0.1*b;
+      c = mix(c, vec3(0.012, 0.014, 0.04) + vec3(0.5, 0.45, 0.7)*pow(texture2D(uBrush, d.xy*9. + d.z*3.).r, 14.)*0.6, uGlobe*0.92);
+      gl_FragColor = vec4(c, 1.); }`
+  }));
+  sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+
+  // ---------------------------------------------------------------- terrain mesh (denser over Nor'Chorthal)
+  await tick(0.58, 'กำลังขึ้นรูปภูมิประเทศ…');
+  function axis(n, rho) { const M = 4096, cum = new Float64Array(M + 1); for (let i = 1; i <= M; i++) cum[i] = cum[i - 1] + rho((i - 0.5) / M); const out = new Float64Array(n + 1); let m = 0; for (let i = 0; i <= n; i++) { const tg = cum[M] * i / n; while (m < M - 1 && cum[m + 1] < tg) m++; const f = (tg - cum[m]) / ((cum[m + 1] - cum[m]) || 1); out[i] = clamp((m + f) / M, 0, 1); } out[0] = 0; out[n] = 1; return out; }
+  const TX0 = -3300, TX1 = 4300, TZ0 = -1850, TZ1 = 1950;
+  /* v4 · denser over the paintings (world-wide picture X -2400..2300, Z -1190..930) and densest (about 2 km) over the heartland, Nor'Qrad and the snow plateaus of the north */
+  const NU = Math.round(2400 * Math.sqrt(QF)), NV = Math.round(1400 * Math.sqrt(QF));
+  const us = axis(NU, u => { const x = mix(TX0, TX1, u); return 0.28 + 0.55 * smooth(-2500, -2300, x) * smooth(2450, 2250, x) + smooth(-1450, -1250, x) * smooth(1450, 1250, x) + 1.1 * smooth(-800, -720, x) * smooth(1120, 1040, x); });
+  const vs = axis(NV, v => { const z = mix(TZ0, TZ1, v); return 0.28 + 0.55 * smooth(-1300, -1150, z) * smooth(1050, 900, z) + smooth(-1300, -1150, z) * smooth(800, 600, z) + 1.1 * smooth(-800, -720, z) * smooth(560, 480, z); });
+  const tpos = new Float32Array((NU + 1) * (NV + 1) * 3);
+  for (let j = 0; j <= NV; j++) {
+    const z = mix(TZ0, TZ1, vs[j]);
+    for (let i = 0; i <= NU; i++) { const x = mix(TX0, TX1, us[i]), o = (j * (NU + 1) + i) * 3; tpos[o] = x; tpos[o + 1] = heightAt(x, z); tpos[o + 2] = z; }
+    if (j % 60 === 0) await tick(0.58 + 0.1 * j / NV);
+  }
+  function gridIndex(nx, ny) { const idx = new Uint32Array(nx * ny * 6); let o = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx[o++] = a; idx[o++] = c; idx[o++] = b; idx[o++] = b; idx[o++] = c; idx[o++] = d; } return idx; }
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3));
+  tg.setIndex(new THREE.BufferAttribute(gridIndex(NU, NV), 1));
+  tg.computeVertexNormals();
+  const uRealm = { value: 1 }, uDet = { value: 1 };
+  const uPR = { value: new THREE.Vector4(0, 0, 1, 0) }, uPR2 = { value: new THREE.Vector4(0, 0, 1, 0) };
+  const TOPT = ({
+    u: { tA: { value: tA }, tB: { value: tB }, tD: { value: tD }, tE: { value: tE }, uRealm, tTR: { value: TX[0] }, tTS: { value: TX[1] }, uTM: { value: TXM }, uDet, uPR, uPR2, uIsP: { value: 0 } },
+    v: `varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vN = normal; mat3 F; vB = bendF(w.xyz, F); vNl = F*normal; gl_Position = projectionMatrix*viewMatrix*vec4(vB, 1.); }`,
+    f: `uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tD; uniform sampler2D tE; uniform float uRealm; varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl;
+    uniform sampler2D tTR; uniform sampler2D tTS; uniform vec3 uTM[2]; uniform float uDet;
+    // one tile read twice (rotated, 3.7× larger) and mixed by slow noise, so the repeat never lines up
+    uniform float uIsP; uniform vec4 uPR; uniform vec4 uPR2;
+    vec4 tx2(sampler2D t, vec2 p, float m){ return mix(texture2D(t, p), texture2D(t, mat2(.8, -.6, .6, .8)*p*0.23 + vec2(.37, .11)), m); }
+    void main(){
+      /* v4.1 · seen from far away the sea floor and the sea surface (5 km apart) fall into the same depth step, and the sand of the floor flashed through the water: far off, the floor is not drawn and the sea is solid */
+      { vec2 d1 = abs(vW.xz - uPR.xy) - uPR.zz, d2 = abs(vW.xz - uPR2.xy) - uPR2.zz; float i1 = max(d1.x, d1.y), i2 = max(d2.x, d2.y);
+        /* v4.6 · finer ground near the camera: patch 1 (~150 m) inside patch 2 (~600 m) inside the coarse map mesh; each hides the coarser one under it */
+        if(uIsP > 1.5){ if(uPR.w < 0.5 || i1 > 0.) discard; }
+        else if(uIsP > 0.5){ if(uPR2.w < 0.5 || i2 > 0. || (uPR.w > 0.5 && i1 < -0.4)) discard; }
+        else if(uPR2.w > 0.5 && i2 < -1.5) discard; }
+      float camD = distance(cameraPosition, vB); if(vW.y < -0.02 && camD > 2200.) discard;
+      vec3 n = normalize(vN), nl = normalize(vNl);
+      vec2 uv = (vW.xz - uG.xy)*uG.zw;
+      vec4 A = texture2D(tA, uv), B = texture2D(tB, uv), C = texture2D(tC, uv), Dr = texture2D(tD, uv), Ew = texture2D(tE, uv);
+      float b1 = texture2D(uBrush, vW.xz*0.11).r;
+      float b2 = texture2D(uBrush, vW.xz*0.47 + 0.37).g;
+      float b3 = texture2D(uBrush, vW.zx*0.021).b;
+      float b4 = texture2D(uBrush, vW.xz*0.19 + 3.1).a;
+      float k = (b1 - 0.5)*0.55 + (b2 - 0.5)*0.3;
+      #define PW(w) smoothstep(0.3, 0.7, (w) + k)
+      // v3 look, from the creator's high-res Nor'Chorthal painting: olive-gold grassland, dense dark forest, brown rock with snow on the ridges and in the gullies
+      vec3 col = mix(vec3(0.29, 0.40, 0.14), vec3(0.47, 0.51, 0.20), b2);
+      col = mix(col, vec3(0.64, 0.60, 0.28), smoothstep(0.6, 0.88, b3)*0.35);
+      col = mix(col, vec3(0.25, 0.40, 0.13), smoothstep(0.6, 0.8, b4)*0.4);
+      float cano = smoothstep(0.45, 0.62, b2 + (b1 - 0.5)*0.4);
+      vec3 forest = mix(vec3(0.06, 0.19, 0.05), vec3(0.16, 0.33, 0.09), cano);
+      forest = mix(forest, vec3(0.07, 0.21, 0.13), smoothstep(0.52, 0.8, b3)*0.4);
+      col = mix(col, forest, PW(A.g));
+      vec3 jungle = mix(vec3(0.05, 0.20, 0.06), vec3(0.17, 0.35, 0.09), cano);   /* v4 · the painting's forest green */
+      jungle = mix(jungle, vec3(0.05, 0.2, 0.15), smoothstep(0.55, 0.85, b4)*0.2);
+      col = mix(col, jungle, PW(B.b));
+      col = mix(col, mix(vec3(0.10, 0.10, 0.16), vec3(0.20, 0.15, 0.26), cano), PW(B.a));
+      col = mix(col, mix(vec3(0.30, 0.38, 0.22), vec3(0.42, 0.45, 0.28), b2), PW(A.b));
+      col = mix(col, mix(vec3(0.72, 0.64, 0.46), vec3(0.84, 0.76, 0.56), b2), PW(A.a));
+      vec3 ash = mix(vec3(0.17, 0.13, 0.12), vec3(0.31, 0.24, 0.20), b2);
+      ash = mix(ash, vec3(0.40, 0.20, 0.12), smoothstep(0.6, 0.85, b3)*0.5);
+      col = mix(col, ash, PW(B.g));
+      float slope = 1. - n.y;
+      vec3 rock = mix(vec3(0.26, 0.22, 0.18), vec3(0.47, 0.41, 0.33), b1);
+      rock = mix(rock, ash*1.2, B.g);
+      col = mix(col, rock, smoothstep(0.2, 0.46, slope + k*0.3));
+      col = mix(col, mix(vec3(0.32, 0.28, 0.24), vec3(0.50, 0.45, 0.39), b1), smoothstep(16., 32., vW.y + k*5.)*0.8*(1. - B.g*0.9));
+      // snowfields lie whole on flat ground; on a range the snow keeps to the upper ridges and the gullies, so the brown rock shows between the streaks
+      float flt = smoothstep(0.32, 0.12, slope + (b2 - 0.5)*0.1);
+      float streak = smoothstep(0.5, 0.66, b1*0.75 + b3*0.55 - slope*0.45 + 0.1);
+      float sn = B.r*smoothstep(6., 14., vW.y + k*3.)*flt;
+      sn = max(sn, smoothstep(mix(44., 30., B.r), mix(64., 50., B.r), vW.y + k*6.)*(1. - B.g)*mix(streak, 1., flt*0.7));
+      sn *= smoothstep(0.88, 0.55, slope + (b2 - 0.5)*0.2);
+      col = mix(col, mix(vec3(0.82, 0.85, 0.93), vec3(0.96, 0.96, 0.98), b1), PW(sn)*0.95);
+      col = mix(col, mix(vec3(0.70, 0.64, 0.48), vec3(0.82, 0.75, 0.56), b2), smoothstep(0.9, 0.25, vW.y + k*0.4)*(1. - B.g)*0.85);
+      col = mix(col, vec3(0.22, 0.34, 0.16), C.r*0.3);
+      vec3 realm = Dr.rgb;
+      col = mix(col, col*0.7 + realm*0.38, Dr.a*uRealm*0.2);
+      float sh = mix(C.a, 1., uGlobe);
+      vec3 c = paint(col, nl, vB, sh, b2)*(0.6 + 0.45*Ew.b);
+      c *= 0.8 + 0.38*smoothstep(-0.25, 0.9, dot(nl, uSun));   /* v3 · more relief: sunlit and shaded faces of a ridge read apart */
+      // v4 · the painting itself is the land's skin; the light it already holds is kept, the 3D light only adds the slope of the land against flat ground
+      vec4 P = painted(vW.xz);
+      if(P.a > 0.){
+        float rel = dot(nl, uSun) - mix(uSun.y, 0.3, uGlobe);
+        float near = smoothstep(260., 25., distance(cameraPosition, vB));
+        vec3 pc = P.rgb*clamp(1. + 0.75*rel, 0.55, 1.3)*mix(1., sh, 0.35);
+        pc *= 1. + ((b2 - 0.5)*0.3 + (texture2D(uBrush, vW.xz*1.9 + 0.7).r - 0.5)*0.35)*near;
+        // v4.3 · the creator: in the north the ranges are white to their feet; going south the snow climbs, until only the highest tops of Nor'Qrad keep a cap
+        float snl = mix(7., 50., smoothstep(-1150., 650., vW.z));
+        float sw = smoothstep(snl, snl + 7., vW.y + k*7. + (b1 - 0.5)*5.)*(1. - B.g)*smoothstep(0.9, 0.55, 1. - n.y + (b3 - 0.5)*0.3);
+        pc = mix(pc, mix(vec3(0.80, 0.84, 0.93), vec3(0.97, 0.97, 0.99), b1)*clamp(1. + 0.8*rel, 0.5, 1.25), sw*0.88);
+        // v4.7 · mountains: the creator — the painting lights its ranges from one side only, and the new eroded ranges no longer sit under its painted ridges.
+        // So on mountains: the painting's colour without its painted shading, × a rock or snow texture (triplanar on cliffs), lit by the 3D sun on every side.
+        float mw = uDet*max(smoothstep(0.32, 0.6, 1. - n.y), smoothstep(10., 22., vW.y))*(1. - B.g*0.4)*smoothstep(0.1, 0.02, P.b - max(P.r, P.g));
+        if(mw > 0.01){
+          float camD2 = distance(cameraPosition, vW);
+          float kk = 1. - smoothstep(30., 140., camD2);
+          vec3 cb = paintedB(vW.xz, 4.5);
+          float lb = dot(cb, vec3(.3, .59, .11));
+          vec3 rockC = mix(vec3(0.50, 0.42, 0.33), cb*(0.45/max(lb, .05)), 0.4);
+          vec3 tw = pow(abs(n), vec3(4.)); tw /= dot(tw, vec3(1.));
+          float m = 0.35;
+          vec3 ratio = vec3(1.), sratio = vec3(1.); float hgt = 0.;
+          if(kk > 0.001){
+            vec3 sp = vW/0.15;
+            vec4 rk = tx2(tTR, sp.zy, m)*tw.x + tx2(tTR, sp.xz, m)*tw.y + tx2(tTR, sp.xy, m)*tw.z;
+            vec4 sn = tx2(tTS, vW.xz/0.2, m);
+            ratio = mix(vec3(1.), min(rk.rgb/uTM[0], vec3(2.5)), kk); sratio = mix(vec3(1.), sn.rgb/uTM[1], 0.5*kk);
+            hgt = mix(rk.a*1.4, sn.a*.15, sw)*kk;
+          }
+          vec3 nd2 = n;
+          if(kk > 0.001){
+            vec3 dpx = dFdx(vW), dpy = dFdy(vW); float dhx = dFdx(hgt), dhy = dFdy(hgt);
+            vec3 r1 = cross(dpy, n), r2 = cross(n, dpx); float det = dot(dpx, r1);
+            float tpp = length(fwidth(vW))/0.12*1024.;
+            nd2 = normalize(abs(det)*n - 0.42*sign(det)*(dhx*r1 + dhy*r2)/(1. + tpp*tpp*0.08));
+          }
+          float lit = max(dot(nd2, uSun), 0.)*mix(1., sh, 0.55);
+          float sky = 0.5 + 0.5*nd2.y;
+          vec3 L = vec3(0.40, 0.37, 0.35)*sky + vec3(1.0, 0.92, 0.80)*lit;
+          vec3 rc = rockC*ratio*L;
+          vec3 snc = vec3(0.88, 0.90, 0.94)*sratio*(vec3(0.46, 0.47, 0.52)*sky + vec3(0.92, 0.90, 0.84)*lit);
+          float swr = sw*smoothstep(0.62, 0.38, 1. - n.y + (b3 - 0.5)*0.25);   /* steep faces shed their snow: rock shows between the white */
+          rc = mix(rc, snc, swr);
+          pc = mix(pc, rc, mw);
+        }
+        pc = mix(pc, pc*0.7 + realm*0.38, Dr.a*uRealm*0.2);
+        c = mix(c, pc, P.a);
+      }
+      float line = smoothstep(0.6, 0.85, C.b + (b2 - 0.5)*0.12);
+      c = mix(c, vec3(1.0, 0.88, 0.6), line*uRealm*0.6);
+      // lava: veins of glowing rock over dark ash (the painting's red fields north of Chel'Koranor)
+      float vein = smoothstep(0.5, 0.68, b3*0.7 + b1*0.5 + C.g*0.25);
+      float lv = max(smoothstep(0.3, 0.75, C.g + (b2 - 0.5)*0.3), B.g*smoothstep(14., 4., vW.y)*smoothstep(0.6, 0.8, b3*0.8 + b1*0.4)*0.45);   /* + faint glowing cracks in the low ash valleys of Chel'Koranor */
+      lv *= 1. - P.a;
+      c = mix(c, c*0.55, lv*0.6);
+      c += vec3(1., 0.27, 0.04)*lv*(0.35 + 1.1*vein)*(0.85 + 0.3*sin(uTime*1.7 + b1*8.));
+      gl_FragColor = vec4(fogit(c, vB, 1.), 1.);
+    }`
+  });
+  const terrain = new THREE.Mesh(tg, mat(TOPT));
+
+  terrain.frustumCulled = false; scene.add(terrain);
+  // v4.6 · finer ground follows the camera: patch 1 (48 km, ~150 m between points) inside patch 2 (200 km, ~600 m), with sharper ridges on rock like the texture sample.
+  // They are rebuilt a few rows per frame in the background and swapped in when done, so moving never stalls a frame.
+  const PN = QF >= 1.4 ? 320 : QF >= 0.9 ? 256 : 192;
+  const pIdx = new THREE.BufferAttribute(gridIndex(PN, PN), 1);
+  const pFine = (x, z, h, a) => { const r = psm(PRF, x, z) * smooth(6, 16, h); return r > 0.01 ? r * a * (ridged(x * 0.42 + 1.7, z * 0.42 - 4.4, 3) - 0.45) : 0; };
+  const mkPG = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((PN + 1) * (PN + 1) * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((PN + 1) * (PN + 1) * 3), 3)); g.setIndex(pIdx); return g; };
+  const PATCH = [{ PS: 24, U: uPR, lev: 2, maxD: 80, amp: 2.6 }, { PS: 100, U: uPR2, lev: 1, maxD: 320, amp: 1.6 }].map(o => {
+    const m = mat(Object.assign({}, TOPT, { u: Object.assign({}, TOPT.u, { uIsP: { value: o.lev } }) }));
+    m.polygonOffset = true; m.polygonOffsetFactor = -o.lev; m.polygonOffsetUnits = -2 * o.lev;
+    const geo = [mkPG(), mkPG()], mesh = new THREE.Mesh(geo[0], m); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
+    return Object.assign(o, { geo, mesh, cur: 0, job: null });
+  });
+  function patchStep(o, budget) {
+    const j = o.job, P = j.g.attributes.position.array, t0 = performance.now(), PS = o.PS;
+    while (j.row <= PN && performance.now() - t0 < budget) {
+      const z = j.cz - PS + 2 * PS * j.row / PN;
+      for (let i = 0; i <= PN; i++) {
+        const x = j.cx - PS + 2 * PS * i / PN, k = (j.row * (PN + 1) + i) * 3, h = heightAt(x, z);
+        const e = Math.min(i, PN - i, j.row, PN - j.row) / PN * 2 * PS;   // km from the edge: the extra ridges fade out so the patch meets the coarser ground
+        P[k] = x; P[k + 1] = h + pFine(x, z, h, o.amp) * smooth(PS * 0.02, PS * 0.2, e); P[k + 2] = z;
+      }
+      j.row++;
+    }
+    if (j.row > PN) {
+      j.g.attributes.position.needsUpdate = true; j.g.computeVertexNormals();
+      o.mesh.geometry = j.g; o.cur = o.geo.indexOf(j.g); o.U.value.set(j.cx, j.cz, PS, 1); o.mesh.visible = true; o.job = null;
+    }
+  }
+  let pJob = null;
+  function patchTick() {
+    const c = controls.target, dist = camera.position.distanceTo(c), ok = U.uGlobe.value < 0.001 && uDet.value > 0.5 && Math.abs(c.x) < 4000;
+    let busy = false;
+    for (const o of PATCH) {
+      if (!ok || dist > o.maxD) { if (o.mesh.visible) { o.mesh.visible = false; o.U.value.w = 0; } o.job = null; continue; }
+      const need = !o.mesh.visible || Math.max(Math.abs(c.x - o.U.value.x), Math.abs(c.z - o.U.value.y)) > o.PS * 0.35;
+      if (need && !o.job) o.job = { g: o.geo[1 - o.cur], cx: Math.round(c.x), cz: Math.round(c.z), row: 0 };
+      if (o.job && !busy) { patchStep(o, 5); busy = true; }
+    }
+    pJob = busy;
+  }
+
+  // ---------------------------------------------------------------- the sea Grat-Va-Frenol, rivers and lakes
+  await tick(0.69, 'กำลังเติมน้ำทะเล…');
+  let seaFlat = null, seaG = null;
+  {
+    const g = new THREE.PlaneGeometry(90000, 90000, 1, 1); g.rotateX(-Math.PI / 2);
+    const sea = new THREE.Mesh(g, mat({
+      u: { tE: { value: tE } }, p: { transparent: true, depthWrite: false },
+      v: `varying vec3 vW; varying vec3 vB; varying vec3 vUp; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; mat3 F; vB = bendF(w.xyz, F); vUp = F[1]; gl_Position = projectionMatrix*viewMatrix*vec4(vB, 1.); }`,
+      f: `uniform sampler2D tE; varying vec3 vW; varying vec3 vB; varying vec3 vUp;
+      void main(){
+        vec2 uv = (vW.xz - uG.xy)*uG.zw;
+        float inG = step(0., uv.x)*step(uv.x, 1.)*step(0., uv.y)*step(uv.y, 1.);
+        vec4 Ew = mix(vec4(1., 1., 1., 1.), texture2D(tE, uv), inG);
+        float dep = Ew.r, open = Ew.g;
+        /* v4.2 · far off, low land (marsh, lake shores) lies within one depth step of the water surface and the pale shallows flashed over it: where the data says land, no water far away */
+        if(inG > 0.5 && dep < 0.012 && distance(cameraPosition, vB) > 1600.) discard;
+        float f1 = texture2D(uBrush, vW.xz*0.006 + vec2(uTime*0.004, 0.)).r;
+        float f2 = texture2D(uBrush, vW.xz*0.021 - vec2(0., uTime*0.006)).g;
+        float sw = texture2D(uBrush, vec2(vW.x*0.0012 + sin(vW.z*0.001)*0.3, vW.z*0.0016) + uTime*0.002).b;
+        vec3 deep = mix(vec3(0.0, 0.17, 0.31), vec3(0.0, 0.135, 0.275), open);   /* v4 · the painting's navy */
+        vec3 shal = vec3(0.04, 0.42, 0.50);
+        vec3 col = mix(shal, deep, smoothstep(0.0, 0.32, dep + (f1 - 0.5)*0.12));
+        col = mix(col, vec3(0.0, 0.10, 0.22), open*smoothstep(0.55, 0.75, sw)*0.4);
+        vec4 P = painted(vW.xz); col = mix(col, P.rgb, P.a*(1. - 0.6*smoothstep(0.6, 0.95, open)));   /* v4 · inside the painting the water is the painting's own */
+        vec3 v = normalize(vB - cameraPosition);
+        // ripples fade out with distance: far water is a calm, even surface, so the sun can't flash on and off in big patches while the camera moves
+        float near = smoothstep(2500., 250., distance(cameraPosition, vB));
+        vec3 nn = normalize(normalize(vUp) + vec3((f1 - 0.5)*0.22*near, 0., (f2 - 0.5)*0.22*near));
+        vec3 r = reflect(v, nn);
+        float fr = 0.06 + 0.3*pow(1. - max(-dot(v, normalize(vUp)), 0.), 5.);
+        col = mix(col, min(haze(r), vec3(0.62, 0.68, 0.78))*0.85, fr);
+        // a soft, broad sun path (no hard threshold) plus small sparkles only up close
+        float sd = max(dot(r, uSun), 0.);
+        col += uSunCol*(pow(sd, 18.)*0.12 + smoothstep(0.75, 1., pow(sd, 300.)*f2*2.)*0.25*near);
+        float foam = smoothstep(0.08, 0.0, dep + (f2 - 0.5)*0.05)*(1. - open);
+        foam += open*smoothstep(0.62, 0.8, f1*0.6 + sw*0.5)*0.35;
+        col = mix(col, vec3(0.9, 0.93, 0.92), clamp(foam, 0., 1.)*0.55*(1. - P.a));
+        gl_FragColor = vec4(fogit(col, vB, 1.), mix(0.96 - 0.4*smoothstep(0.05, 0., dep)*(1. - open), 1., smoothstep(1600., 2200., distance(cameraPosition, vB))));
+      }`
+    }));
+    sea.renderOrder = 1; scene.add(sea); seaFlat = sea;
+    // the sea of the globe: the whole world, finely cut so that it can be bent into the ball
+    const gs = new THREE.PlaneGeometry(2 * Math.PI * GRX, Math.PI * GRZ, 384, 192); gs.rotateX(-Math.PI / 2); gs.translate(GXC, 0, GZC);
+    seaG = new THREE.Mesh(gs, sea.material); seaG.renderOrder = 1; seaG.frustumCulled = false; seaG.visible = false; scene.add(seaG);
+    // rivers as ribbons over the carved land
+    const pos = [], uv = [], idx = []; let base = 0;
+    for (const p of RV) {
+      let v = 0;
+      for (let i = 0; i < p.length; i++) {
+        const q = p[i], a = p[Math.max(i - 1, 0)], b = p[Math.min(i + 1, p.length - 1)];
+        let tx = b.x - a.x, tz = b.z - a.z; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+        if (i > 0) v += Math.hypot(q.x - p[i - 1].x, q.z - p[i - 1].z);
+        for (const u of [-1, 0, 1]) { const w = (q.w + 0.4) * u; pos.push(q.x - tz * w, q.y + 0.08, q.z + tx * w); uv.push(u, v); }
+      }
+      for (let i = 0; i < p.length - 1; i++) for (let c = 0; c < 2; c++) { const a = base + i * 3 + c, b = a + 1, cc = a + 3, d = cc + 1; idx.push(a, b, cc, b, d, cc); }
+      base += p.length * 3;
+    }
+    const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g2.setIndex(idx);
+    const river = new THREE.Mesh(g2, mat({
+      p: { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 },
+      v: `varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*vec4(bend(w.xyz), 1.); }`,
+      f: `varying vec3 vW; varying vec2 vUv;
+      void main(){
+        float ax = abs(vUv.x);
+        float f1 = texture2D(uBrush, vec2(vUv.x*0.3, vUv.y*0.05 - uTime*0.05)).r;
+        vec3 col = mix(vec3(0.04, 0.12, 0.29), vec3(0.10, 0.27, 0.40), ax*ax*0.8 + (f1 - 0.5)*0.4);
+        vec3 v = normalize(vW - cameraPosition);
+        col = mix(col, min(haze(reflect(v, vec3(0., 1., 0.))), vec3(0.62, 0.68, 0.78))*0.85, 0.08 + 0.28*pow(1. - max(-v.y, 0.), 5.));
+        gl_FragColor = vec4(fogit(col, vW, 1.), 0.95*(1. - smoothstep(0.75, 1., ax))*(1. - edgeW(vW.xz, uPW, 140.))*smoothstep(3200., 1800., distance(cameraPosition, vW)));   /* v4.2 · far off the ribbon and the river bed share a depth step: fade the ribbon out */
+      }`
+    }));
+    river.renderOrder = 2; scene.add(river);
+  }
+
+  // ---------------------------------------------------------------- props: geometry builder and materials
+  const M4 = (x, y, z, sx = 1, sy = 1, sz = 1, ax = 0, ay = 0, az = 0) => new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(ax, ay, az)), V3(sx, sy, sz));
+  class GB {
+    constructor() { this.p = []; this.n = []; this.c = []; this.l = []; }
+    add(geo, m, col, leaf = 0, ctr = null, aoR = 1) {
+      const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (!g.attributes.normal) g.computeVertexNormals(); g.applyMatrix4(m);
+      const Pp = g.attributes.position.array, Nn = g.attributes.normal.array;
+      for (let i = 0; i < Pp.length; i += 3) {
+        const x = Pp[i], y = Pp[i + 1], z = Pp[i + 2]; let nx = Nn[i], ny = Nn[i + 1], nz = Nn[i + 2];
+        let r = col[0], gg = col[1], b = col[2];
+        if (ctr) {
+          const dx = x - ctr[0], dy = y - ctr[1], dz = z - ctr[2], L = Math.hypot(dx, dy, dz) || 1;
+          nx = nx * 0.3 + dx / L * 0.7; ny = ny * 0.3 + dy / L * 0.7; nz = nz * 0.3 + dz / L * 0.7; const L2 = Math.hypot(nx, ny, nz); nx /= L2; ny /= L2; nz /= L2;
+          const ao = 0.5 + 0.5 * clamp((y - (ctr[1] - aoR)) / (2 * aoR), 0, 1); r *= ao; gg *= ao; b *= ao;
+        }
+        this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(r, gg, b); this.l.push(leaf);
+      }
+      return this;
+    }
+    build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aLeaf', new THREE.Float32BufferAttribute(this.l, 1)); return g; }
+  }
+  function smoothNormals(g) {
+    const p = g.attributes.position, n = g.attributes.normal, accm = new Map(), key = i => Math.round(p.getX(i) * 1e4) + ',' + Math.round(p.getY(i) * 1e4) + ',' + Math.round(p.getZ(i) * 1e4);
+    for (let i = 0; i < p.count; i++) { const k = key(i); const a = accm.get(k) || [0, 0, 0]; a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); accm.set(k, a); }
+    for (let i = 0; i < p.count; i++) { const a = accm.get(key(i)), L = Math.hypot(a[0], a[1], a[2]) || 1; n.setXYZ(i, a[0] / L, a[1] / L, a[2] / L); }
+    return g;
+  }
+  function blob(detail, amt, seed) { const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + amt * n3(x * 1.7 + seed, y * 1.7, z * 1.7); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return smoothNormals(g); }
+  const PROP_V = `varying vec3 vC; varying vec3 vN; varying vec3 vW;
+  void main(){
+    vec4 p = vec4(position, 1.); vec3 n = normal;
+    #ifdef USE_INSTANCING
+    p = instanceMatrix*p; n = mat3(instanceMatrix)*n;
+    #endif
+    vec4 w = modelMatrix*p; w.xyz = bend(w.xyz); vW = w.xyz; vN = normalize(mat3(modelMatrix)*n);
+    vC = vec3(1.);
+    #ifdef USE_COLOR
+    vC = color;
+    #endif
+    #ifdef USE_INSTANCING_COLOR
+    vC *= instanceColor;
+    #endif
+    gl_Position = projectionMatrix*viewMatrix*w;
+  }`;
+  const PROP_F = `uniform float uBS; uniform vec3 uEm; varying vec3 vC; varying vec3 vN; varying vec3 vW;
+  void main(){
+    vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
+    vec3 an = abs(n);
+    float b = an.y > max(an.x, an.z) ? texture2D(uBrush, vW.xz*uBS).g : (an.x > an.z ? texture2D(uBrush, vW.zy*uBS).g : texture2D(uBrush, vW.xy*uBS).g);
+    vec3 base = vC*(0.86 + 0.28*b);
+    vec3 c = paint(base, n, vW, gshadow(vW), b) + uEm*vC;
+    gl_FragColor = vec4(fogit(c, vW, 1.), 1.);
+  }`;
+  const propMat = (o = {}) => mat({ u: { uBS: { value: o.bs || 2 }, uEm: { value: o.em || V3(0, 0, 0) } }, p: { vertexColors: !!o.vc, side: o.ds ? THREE.DoubleSide : THREE.FrontSide }, v: PROP_V, f: PROP_F });
+
+  // ---------------------------------------------------------------- trees
+  await tick(0.72, 'กำลังปลูกป่า…');
+  const bark = [0.36, 0.27, 0.19], W1 = [1, 1, 1];
+  const cyl = (rt, rb, h, s = 7) => new THREE.CylinderGeometry(rt, rb, h, s, 1, true);
+  function oakGeo() {
+    const b = new GB();
+    b.add(cyl(0.035, 0.068, 0.56, 7), M4(0, 0.28, 0), bark);
+    const ctr = [0, 0.67, 0];
+    [[0, .66, 0, .28], [.16, .6, .06, .21], [-.14, .63, -.08, .21]].forEach(([x, y, z, r], i) => b.add(blob(1, 0.2, i * 3.1), M4(x, y, z, r, r * 0.88, r), W1, 1, ctr, 0.3));
+    return b.build();
+  }
+  function pineGeo() { const b = new GB(); b.add(cyl(0.02, 0.04, 0.42, 6), M4(0, 0.21, 0), bark); [[0.34, 0.24, 0.34], [0.53, 0.2, 0.28], [0.7, 0.155, 0.23], [0.86, 0.1, 0.18]].forEach(([y, r, h]) => b.add(new THREE.ConeGeometry(r, h, 9, 1, false), M4(0, y, 0), W1, 1, [0, y - h * 0.35, 0], h * 0.6)); return b.build(); }
+  function giantGeo(n) { const b = new GB(); b.add(cyl(0.05, 0.11, 0.6, 9), M4(0, 0.3, 0), bark); const ctr = [0, 0.75, 0]; for (let i = 0; i < n; i++) { const a = i / n * 6.28, r = i === 0 ? 0 : 0.2; b.add(blob(1, 0.25, i * 2.3 + 1), M4(Math.cos(a) * r, 0.72 + (i ? -0.04 : 0.08), Math.sin(a) * r, 0.24, 0.2, 0.24), W1, 1, ctr, 0.3); } return b.build(); }
+  const TREE_V = `attribute float aLeaf; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vL;
+  void main(){
+    vec3 p = position;
+    vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+    float ph = ip.x*0.13 + ip.z*0.21, sw = aLeaf*p.y;
+    p.x += sin(uTime*1.2 + ph)*0.014*sw; p.z += cos(uTime*0.9 + ph*1.7)*0.011*sw;
+    vec4 w = modelMatrix*instanceMatrix*vec4(p, 1.); w.xyz = bend(w.xyz); vW = w.xyz;
+    vN = normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);
+    vec3 ic = vec3(1.);
+    #ifdef USE_INSTANCING_COLOR
+    ic = instanceColor;
+    #endif
+    vC = color*mix(vec3(1.), ic, aLeaf); vL = aLeaf;
+    gl_Position = projectionMatrix*viewMatrix*w;
+  }`;
+  const TREE_F = `uniform float uGlow; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vL;
+  void main(){
+    vec3 n = normalize(vN);
+    float b = texture2D(uBrush, vW.xz*1.7 + vW.y*0.9).g;
+    vec3 base = vC*(0.8 + 0.4*b);
+    float sh = gshadow(vW);
+    vec3 c = paint(base, n, vW, sh, b);
+    c += vC*uGlow*vL;
+    gl_FragColor = vec4(fogit(c, vW, 1.), 1.);
+  }`;
+  const treeMat = glow => mat({ u: { uGlow: { value: glow } }, p: { vertexColors: true }, v: TREE_V, f: TREE_F });
+  const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
+  const vary = (c, a = 0.15) => { const k = 1 + (rand() - 0.5) * 2 * a; return [c[0] * k, c[1] * k, c[2] * k]; };
+  const NOTREE = [];
+  function forest(geo, material, n, o) {
+    const im = new THREE.InstancedMesh(geo, material, n); im.frustumCulled = false;
+    let c = 0, tries = 0;
+    while (c < n && tries < n * 40) {
+      tries++;
+      const x = rr(o.x0, o.x1), z = rr(o.z0, o.z1);
+      let d = o.dens(x, z); const pw = pwAt(x, z); if (pw > 0) d *= mix(1, paintForest(x, z), pw); if (d <= 0 || rand() > d) continue;
+      if (NOTREE.some(q => Math.abs(q[0] - x) < q[2] && Math.abs(q[1] - z) < q[2])) continue;
+      const y = heightAt(x, z); if (y < 0.4 || sg(rD, x, z) < sg(rW, x, z) + 2) continue;
+      const s = o.size(x, z);
+      dummy.position.set(x, y - s * 0.03, z); dummy.rotation.set((rand() - 0.5) * 0.12, rand() * 6.28, (rand() - 0.5) * 0.12); dummy.scale.set(s * rr(0.85, 1.15), s, s * rr(0.85, 1.15)); dummy.updateMatrix();
+      im.setMatrixAt(c, dummy.matrix); let col = o.col(x, z); if (pw > 0) { const q = pcolAt(x, z); col = col.map((v, i) => mix(v, q[i] / 255 * 1.15, pw * 0.6)); } tmpC.setRGB(col[0], col[1], col[2]); im.setColorAt(c, tmpC); c++;
+    }
+    im.count = c; scene.add(im); return im;
+  }
+
+  // ---------------------------------------------------------------- places (data from the game: js/settlements.js, js/world-gen.js, js/realm-proposals.js, MAIN-STORY-CANON §M)
+  const PL = [];
+  const H = (x, z) => heightAt(x, z);
+  const place = o => { PL.push(o); return o; };
+  const hx = (c, r) => hexXZ(c, r);
+  // towns of Nor'Chorthal
+  const TOWNS = [
+    ['fernvale', 'เฟิร์นเวล', 'Fernvale', [76, 53], 'village', 1, 'หมู่บ้านบ้านเกิด · ทาลชอร์ (ปกครองตนเอง)', 'หมู่บ้านบ้านเกิดริมป่าของสองพี่น้อง มีโรงตีเหล็ก ตลาดเล็ก และสมาคมนักผจญภัย อยู่ในเขตทาลชอร์แต่ปกครองตนเอง ทางตะวันออกคือป่าและเชิงเขา Nor\'Qrad', 'js/settlements.js · marks.home'],
+    ['lakenhold', 'ชอราซา', 'Chorasa', [65, 71], 'capital', 1, 'นครหลวงแห่งราชอาณาจักรทาลชอร์', 'นครหลวงริมทะเลสาบกลางฝั่งตะวันออก กำแพงสูง สะพานหิน หอคอยเวท พิพิธภัณฑ์ และตลาดที่ใหญ่ที่สุดในที่ราบ ทะเลสาบกลางเป็นของทาลชอร์ (canon M8)', 'js/settlements.js · MAIN-STORY-CANON M1, M8'],
+    ['nulasa', 'นูลาซา', 'Nulasa', [17, 28], 'capital', 1, 'เมืองหลวงแห่งราชอาณาจักรนูเลท', 'นครหลวงของนูเลทบนที่ราบริมแม่น้ำ กำแพงหินเทาสูงกว่าเมืองใดในทาลชอร์ ระฆังบนหอดังทุกรุ่งอรุณ ระหว่างสงครามปิดประตูไม่ให้คนจากทาลชอร์เข้า', 'js/settlements.js · realm-proposals cap_frostmere'],
+    ['nolasa', 'โนลาซา', 'Nolasa', [24, 54], 'capital', 1, 'เมืองหลวงแห่งรัฐโนลูท', 'เมืองตลาดกลางทุ่งกว้าง ลานจอดคาราวานใหญ่กว่าตัวเมือง ลมพัดธงสัญญาค้าบนเสาทุกต้นจนเสียงผ้าดังทั้งวัน', 'js/settlements.js · realm-proposals cap_westPlains'],
+    ['nirasa', 'เนียราซา', 'Nirasa', [32, 85], 'capital', 1, 'เมืองหลวงแห่งรัฐเนียร์ทาล', 'เมืองริมทะเลสาบที่เรือทุกลำต้องผ่านก่อนลงทะเล ท่าน้ำมีโซ่กั้นสองชั้น ชั้นหนึ่งไว้เก็บค่าผ่าน อีกชั้นไว้ให้เห็นว่าเก็บได้', 'js/settlements.js · realm-proposals cap_lakeState'],
+    ['palasa', 'ฟาลาซา', 'Palasa', [75, 81], 'capital', 1, 'เมืองหลวงแห่งสมาพันธ์อูราทาล', 'เมืองที่ประชุมของสมาพันธ์ ริมแม่น้ำและยุ้งข้าวเรียงเป็นแถว ห้องสภาไม่มีเก้าอี้หัวโต๊ะ ทุกหมู่บ้านนั่งระดับเดียวกัน', 'js/settlements.js · realm-proposals cap_riverConf'],
+    ['haven', 'ฟาลเฟรน', 'Palfren', [54, 99], 'port', 1, 'นครรัฐการค้า · เมืองท่า', 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า สภาพ่อค้าปกครอง เป็นอิสระ ค้าได้หลายฝ่าย', 'js/settlements.js · MAIN-STORY-CANON M6'],
+    ['willowshore', 'วิลโลว์ชอร์', 'Willowshore', [54, 71], 'village', 2, 'หมู่บ้านชาวประมง · ทาลชอร์', 'หมู่บ้านชาวประมงใต้ต้นหลิวฝั่งตะวันตกของทะเลสาบกลาง เรือพายจอดเรียงริมน้ำ มีเรือข้ามฟากไปนครหลวง และเรือนพยาบาลของผู้ลี้ภัย', 'js/settlements.js'],
+    ['brookmere', 'บรู๊คเมียร์', 'Brookmere', [35, 66], 'village', 2, 'หมู่บ้านปกครองตนเอง · ขอบตะวันตกของทาลชอร์', 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี มีคนรับจ้างเกี่ยวข้าวให้หมู่บ้านใกล้เคียงเป็นฤดู', 'js/settlements.js · MAIN-STORY-CANON M9'],
+    ['deepcairn', 'ดีปแคร์น', 'Deepcairn', [67, 31], 'mine', 2, 'หมู่บ้านเหมือง · ทาลชอร์', 'หมู่บ้านคนงานเหมืองบนลานหิน เสียงค้อนดังทั้งวัน ปากเหมืองเรืองแสงจาง ๆ ตอนกลางคืน ชั้นล่างของเหมืองถูกปิดไว้ ไม่ใช่เพราะแร่หมด', 'js/settlements.js'],
+    ['thornwatch', 'ธอร์นวอตช์', 'Thornwatch', [81, 44], 'camp', 2, 'ค่ายสมาคมนักผจญภัย · ชายแดนตะวันออก', 'ค่ายรั้วไม้ของสมาคมนักผจญภัยที่ปากช่องเขาตะวันออก จุดพักสุดท้ายของนายพรานและนักสำรวจก่อนเข้าป่าใหญ่ ใกล้ร่องรอยสำนักชายป่าของ Naera', 'js/settlements.js · MAIN-STORY-CANON C5'],
+    ['vinehollow', 'ไวน์ฮอลโลว์', 'Vinehollow', [74, 88], 'village', 2, 'หมู่บ้านไร่องุ่น · สมาพันธ์อูราทาล', 'หมู่บ้านไร่องุ่นบนดินแดงทางใต้ มีบ่อน้ำร้อนข้างศาลเจ้าเก่า ไอน้ำลอยขึ้นทุกเช้า ศาลเจ้าปกครองหมู่บ้าน', 'js/settlements.js · MAIN-STORY-CANON M10'],
+    ['northgate', 'ด่านเมียร์นูล', 'Mirnul', [46, 24], 'fort', 2, 'ป้อมชายแดนทาลชอร์–นูเลท', 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทาง พ่อค้า และผู้แสวงบุญแวะพักก่อนข้ามเขา เป็นแนวรบของสงครามกับนูเลท', 'js/settlements.js · MAIN-STORY-CANON M2'],
+    ['nulfren', 'นูลเฟรน', 'Nulfren', [11, 33], 'port', 2, 'เมืองท่าแห่งนูเลท', 'เมืองท่าบนชายฝั่งอ่าวกำบังลมที่ปากแม่น้ำ ห่างเมืองหลวงราว 89 กม. (ตำแหน่งและบทบาทเป็น canon ส่วนรายละเอียดเมืองยังไม่มี)', 'realm-proposals port_frostmere · MAIN-STORY-CANON M14'],
+    ['lutfren', 'ลูทเฟรน', 'Lutfren', [30, 52], 'port', 2, 'เมืองท่าแห่งรัฐโนลูท', 'เมืองท่าบนชายฝั่งอ่าวกำบังลมที่ปากแม่น้ำ ห่างเมืองหลวงราว 76 กม.', 'realm-proposals port_westPlains'],
+    ['talfren', 'ทาลเฟรน', 'Talfren', [28, 90], 'port', 2, 'เมืองท่าแห่งรัฐเนียร์ทาล', 'เมืองท่าที่ปากน้ำตะวันตกเฉียงใต้ ทางออกทะเลของน้ำจากทะเลสาบกลาง ทำให้เนียร์ทาลมีอำนาจต่อรองกับทาลชอร์', 'realm-proposals port_lakeState · M8'],
+    ['hikren', 'ฮิคเรน', 'Hikren', [67, 97], 'port', 2, 'เมืองท่าแห่งสมาพันธ์อูราทาล', 'เมืองท่าชายฝั่งใต้ของสมาพันธ์ ห่างเมืองหลวงราว 212 กม.', 'realm-proposals port_riverConf']
+  ];
+  const FORTS = [[45, 54, 'ทาลมีร์', 'ทาลชอร์–โนลูท'], [50, 75, 'ทาลมีร์', 'ทาลชอร์–เนียร์ทาล'], [65, 73, 'ทาลมีร์', 'ทาลชอร์–อูราทาล'], [80, 34, 'คอร์มีร์', 'ทาลชอร์–นูลคอร์ · ช่องเขา'], [82, 51, 'โนลมีร์', 'ทาลชอร์–คอรัล์ม · ด่านทุ่ง'], [25, 42, 'ทาลมีร์', 'โนลูท–นูเลท'], [51, 86, 'ทาลมีร์', 'เนียร์ทาล–อูราทาล'], [58, 97, 'ทาลมีร์', 'อูราทาล–ฟาลเฟรน'], [85, 76, 'โนลมีร์', 'อูราทาล–ไดคอร์ · ด่านทุ่ง']];
+  const DESTS = [['frost', 'ศาลโบราณในถ้ำเขาหิมะ', [86, 40], 'shrine', 'บนยอดหิมะมีปากถ้ำที่ลมหายใจเย็นเยียบพัดออกมา ข้างในมีเสาหินสลักลายเก่า'], ['den', 'ถ้ำจ่าฝูง', [66, 34], 'cave', 'พรานเล่าว่าเสียงหอนดังมาจากถ้ำลึกกลางป่า ใครเข้าไปไม่เคยกลับมา'], ['mine', 'เหมืองหินร้าง', [62, 10], 'mine', 'คนงานเหมืองหนีออกมากลางดึก บอกว่าหินในเหมืองลุกขึ้นเดินได้'], ['ruin', 'วิหารจมบึง', [60, 72], 'ruin', 'ระฆังวิหารเก่าในบึงหมอกดังเองทุกคืนข้างแรม']];
+  for (const [id, th, en, m, kind, tier, sub, d, src] of TOWNS) { const [x, z] = hx(m[0], m[1]); place({ id, th, en, sub, d, src, x, z, kind, tier }); }
+  FORTS.forEach(([c, r, n, line], i) => { const [x, z] = hx(c, r); place({ id: 'fort' + i, th: n, en: '', sub: 'ป้อม ' + line, d: 'ป้อมบนทางหลักข้ามชายแดน ' + line + (n === 'ทาลมีร์' ? ' ส่วนใหญ่เป็นท่าข้ามแม่น้ำ' : '') + ' ชื่อกับตำแหน่งเป็น canon (M14) ส่วนรูปร่างป้อมในฉากนี้ปั้นเอง', src: 'js/realm-proposals.js · MAIN-STORY-CANON M14', x, z, kind: 'fort', tier: 3 }); });
+  for (const [id, th, m, kind, d] of DESTS) { const [x, z] = hx(m[0], m[1]); place({ id, th, en: '', sub: 'สถานที่ในเกม · ข่าวลือ', d, src: 'js/world-gen.js DESTS · marks', x, z, kind, tier: 3 }); }
+  // far places
+  place({ id: 'elu', th: 'นครแห่งแสง', en: "Elu'Aetharas", sub: 'ศูนย์กลางระเบียบฝ่ายแสง · อารยธรรม Glaelanar', d: 'นครบริสุทธิ์แห่งแสงกลางมหาพงไพร ยังมีอยู่ในยุคนี้แต่ห่างเหินจากโลกภายนอก ตาม lore ยุคอดีตคือเมืองเดิม Vael\'Tharantas ที่ฟื้นขึ้นหลังมหาสงครามธาตุ ผู้เฝ้าแสงออกมาจากที่นี่เพื่อขัดขวางการขุด Xyriel ของทาลชอร์ เพราะนครของตนเคยเสียหายจากการตัดสินใจคล้ายกัน ภาคนี้ผู้เล่นไม่ได้ไปถึงตัวเมือง', src: 'WORLD-GEOGRAPHY (13°N 66°E) · MAIN-STORY-CANON C1–C2', x: ELU[0], z: ELU[1], kind: 'elu', tier: 1 });
+  place({ id: 'smt', th: 'ต้นไม้ศักดิ์สิทธิ์', en: "Shael'Mier'Tas", sub: 'คุ้มครองและชีวิต', d: 'ต้นไม้ศักดิ์สิทธิ์ใจกลางอู่อารยธรรม เกี่ยวข้องกับการคุ้มครองและชีวิต อยู่ทางเหนือของนครแห่งแสงในมหาพงไพร', src: 'WORLD-GEOGRAPHY (18°N 67°E)', x: SMT[0], z: SMT[1], kind: 'sacred', tier: 2 });
+  place({ id: 'six', th: 'หกเมือง', en: 'The Six Cities', sub: 'เมืองของผู้รอดชีวิตฝ่ายเงา', d: 'เมืองหกแห่งที่ผู้รอดชีวิตฝ่ายเงาสร้างขึ้นหลังพ่ายแพ้ แต่ละเมืองเก็บรักษาชิ้นส่วนหนึ่งในหกของดาบมืด Dephorjeva\'Sithil มีสภาของตนเองและประลองหาผู้ดูแลทุกห้าปี นักล่าเงา (Duum\'Lorien) ที่ตามล่า Mip มาจากที่นี่', guess: 'lore ไม่ระบุที่ตั้งของหกเมือง ผู้สร้างกำหนด (16 ธ.ค.) ให้เป็นอาณาเขตริมชายฝั่งตะวันออกของมหาพงไพร มีเมืองท่าสองเมืองริมทะเลและเมืองหลวงอยู่ลึกเข้าไปในแผ่นดิน ชื่อแต่ละเมืองยังไม่มีใน lore', src: 'AGRENOR_Lore_v10 #LAE10 · MAIN-STORY-CANON C1, C3', x: SIX[0], z: SIX[1], kind: 'six', tier: 1 });
+  place({ id: 'sit', th: 'ต้นไม้โลก', en: "Shael'Itharas", sub: 'กลไกชำระวิญญาณ · ชายขอบโลกตะวันตก', d: 'ต้นไม้โลกที่เชื่อมวัฏจักรการคืนพลังและชำระวิญญาณ อยู่ชายขอบโลกทางตะวันตกไกล กว้างราว 300 × 300 กม. ยุคอดีตตรงนี้คือพายุวิญญาณ Duum\'Pharis ที่ Ilyra ดิ่งลงไปหยั่งรากจนพายุกลายเป็นลำต้นสีรุ้ง เกาะรอบฐานเกิดจากรากของต้นไม้เอง', guess: 'lore ให้พิกัด 2°N 158°W แต่ในภาพแผนที่โลกเป็นเกาะเดี่ยวสีม่วงกลางมหาสมุทร', src: 'WORLD-GEOGRAPHY', x: SIT[0], z: SIT[1], kind: 'worldtree', tier: 1 });
+  // ---- sub-places from the game (js/story-map-data.js · CURRENT-ERA-CANON §B)
+  { const G2 = [
+      ['deepmine', 'เหมืองชั้นล่าง', [66, 28], 'cave', 'ดันเจี้ยนใต้หมู่บ้านดีปแคร์น ปากทางชั้นล่างถูกปิดไว้ ไม่ใช่เพราะแร่หมด ในเรื่องหลักเป็นที่ของบอสก้อนหิว', 'js/story-map-data.js · js/story-map-world.js MARK', 'ในเกมไม่มีหมุดของจุดนี้ ใช้ตำแหน่งที่แผนที่เรื่องในเกมวางไว้ใกล้ดีปแคร์น'],
+      ['ruinsite', 'ร่องรอยสำนักชายป่า', [84, 47], 'ruin', 'ที่ที่เคยมีคนสอนอยู่ชายป่าใกล้ธอร์นวอตช์ ตาม lore คือสำนักเล็กที่ Naera ย้ายมาอยู่ตอนชราในปี 35 JZ และสิ้นชีวิตที่นี่ในปี 50 JZ ท่ามกลางศิษย์ ยุคนี้เหลือแต่ร่องรอย', 'js/story-map-data.js · Lore #LAE11', 'ในเกมไม่มีหมุดของจุดนี้ ใช้ตำแหน่งที่แผนที่เรื่องในเกมวางไว้ใกล้ธอร์นวอตช์'],
+      ['bandits', 'ค่ายโจรทางตะวันออก', [79, 58], 'camp', 'ค่ายของโจรป่าที่บุกเฟิร์นเวลคืนเทศกาล แผนที่ที่โจรทิ้งไว้ชี้มาทางนี้ ข้างในมีจดหมายจากผู้ว่าจ้างที่ลงชื่อ G.', 'CURRENT-ERA-CANON §B (บทนำ)', 'canon บอกแค่ว่าอยู่ทางตะวันออกของเฟิร์นเวล ตำแหน่งนี้วางเอง']
+    ];
+    for (const [id, th, m, kind, d, src, guess] of G2) { const [x, z] = hx(m[0], m[1]); place({ id, th, en: '', sub: 'สถานที่ในเกม', d, src, guess, x, z, kind, tier: 3 }); }
+  }
+  // ---- places of the ancient eras (Lore v10 · Codex v10a) — labelled "ยุคอดีต"
+  const OLD = (o) => place(Object.assign({ era: 'old', tier: 2 }, o));
+  { const [mx, mz] = hx(74, 64);
+    OLD({ id: 'myrhael', th: 'ซากมหานครอมตะ', en: "Myrhael'Va-Tasia", sub: 'ยุคอดีต · นครหลวงของ Wyridean', d: 'นครหลวงของ Wyridean ปฐมบุตร ตั้งที่จุดศูนย์กลางของ Nor\'Chorthal ตรงที่กระแส Aethryn จากทุกทิศมาบรรจบกัน หอคอยคริสตัลเรียงเป็นวงจันทร์เสี้ยวซ้อนกันรอบลานกลาง Plenum เชื่อมด้วยสะพานแสง มีท่าเรือ Everflux-Piers ตลาด Resonance-Arcade และโรงงาน Korth\'Qhaelar Yards เมื่อยุค Wyridean จบ ความทรงจำทั้งเมืองถูก Morwyn หลอมเข้ากับจันทร์ Yvarn ยุคนี้เหลือแต่ฐานรากที่นักสำรวจมาศึกษา (คุณยายลินในเฟิร์นเวลเล่าถึงวิหารใหญ่ของเผ่าโบราณทางตะวันตกเฉียงใต้)', src: 'Codex #GR2C1 · Lore #LGE2-3', guess: 'lore บอกแค่ว่าอยู่ใจกลาง Nor\'Chorthal จึงวางที่กลางภูมิภาคพอดี ระหว่างเฟิร์นเวลกับชอราซา', x: mx, z: mz, kind: 'oldcity' }); }
+  OLD({ id: 'vaeltharantas', th: 'นครลอยฟ้าเดิม', en: "Vael'Tharantas", sub: 'ยุคอดีต · นครหลวงของ Glaelanar', d: 'นครหลวงของ Glaelanar ที่ยกเขตชั้นในขึ้นลอยฟ้าด้วยแร่ Xyriel จาก Nor\'Qrad ส่วนเมืองเบื้องล่างเป็นถิ่นของช่างและคนงานเหมือง เป็นสนามรบของมหาสงครามธาตุ Jeva\'Zarnwyr ระหว่าง Elistarion กับ Malakor หลังสงคราม ฝ่ายแสงไม่ได้ย้ายไปไหน แต่ฟื้นเมืองเดิมขึ้นมาเป็นนครแห่งแสง', src: 'Lore #LAE3, #LAE8, #LAE9 · Codex (Aurumtas)', guess: 'lore ไม่ได้บอกพิกัด ผมตีความจาก #LAE9 ว่านครแห่งแสงคือเมืองเดิมที่ฟื้นขึ้นมา จึงวางซ้อนข้างนครแห่งแสง', x: ELU[0] + 30, z: ELU[1] + 34, kind: 'oldmark', far: 1 });
+  OLD({ id: 'aurumtas', th: 'เมืองรองออรัมทาส', en: 'Aurumtas', sub: 'ยุคอดีต · เมืองรองของ Glaelanar', d: 'เมืองรองของอาณาจักร Glaelanar ที่ขาดแคลนพลังงาน เพราะ Xyriel ส่งไปไม่ทันความต้องการ และกลุ่มขุนนางเหมืองของ Sarius กักแร่เกรดสูงไว้ใช้เอง', src: 'Codex #EM1 Xyriel', guess: 'ไม่มีพิกัดใน lore วางไว้ฝั่งตะวันตกของมหาพงไพร ระหว่างเหมืองที่เชิง Nor\'Qrad กับนครหลวง', x: 1560, z: -120, kind: 'oldmark', far: 1 });
+  OLD({ id: 'sylfaetasia', th: "ซิลเฟ'ทาเซียนา", en: "Sylfae'Tasia'na", sub: 'ยุคอดีต · เมืองในอู่มรกต', d: 'เมืองในอู่มรกต (Sylfae\'Nor) ที่ใช้คาบพืชผลกำหนดจังหวะงานบำรุงเมือง มีสวนลมหายใจ ถนนระลอกเจตจำนง และวันพักการใช้พลังทั้งเมือง', src: 'Codex (สำนัก Sylar\'ien · ปฏิทินพิธี)', guess: 'ไม่มีพิกัดใน lore วางไว้ในป่าใกล้นครแห่งแสง', x: 2140, z: -40, kind: 'oldmark', far: 1 });
+  OLD({ id: 'gaerrchor', th: 'หุบเหวแห่งความโกลาหล', en: 'Gaerr-Chor', sub: 'ยุคอดีต · แอ่ง Everflux', d: 'แอ่งที่พลัง Aethryn ดิบปะทุอย่างไร้การควบคุม เทพเลือกที่นี่เป็นบททดสอบของเผ่า Glaelanar แล้วปลูก Shael\'Mier\'Tas ไว้กลางพายุ รากต้นไม้สร้างวงแหวนรัศมีทองที่ผลักความปั่นป่วนออกไปอยู่รอบนอก จึงเป็นเขตปลอดภัยที่มีอันตรายล้อมรอบ (Everflux Basin)', src: 'Lore #LGE6 · Codex #EB1S9', guess: 'lore บอกว่าล้อมรอบต้นไม้ศักดิ์สิทธิ์ จึงวาดเป็นวงแสงม่วงรอบต้นไม้ ขนาดวงเป็นการเดา', x: SMT[0] + 120, z: SMT[1] - 120, kind: 'oldmark', far: 1 });
+  OLD({ id: 'yggdras', th: 'มหาพฤกษาแกนโลก', en: 'Aeth-Yggdras', sub: 'ยุคอดีต · ใจกลางมหาพงไพร', d: 'ต้นไม้โบราณมหึมาใจกลางมหาพงไพร เชื่อว่าเป็นจุดกำเนิดแรกของพืชพรรณทั่วโลก รากยกตัวขึ้นเป็นเทือกเขามีชีวิต กิ่งเป็นเส้นทางลอยฟ้าของสัตว์บนเรือนยอด ใกล้กันมีแม่น้ำสายโลหิต Aeth-Rin สีแดงใสที่ไหลหล่อเลี้ยงทั้งภูมิภาค', src: 'Codex #GR5', guess: 'lore บอกว่าอยู่ใจกลางป่า จึงวางที่กลางพื้นที่ Aeth\'Va-Paelas (7°N 82°E)', x: AV[0], z: AV[1], kind: 'oldtree', far: 1, tier: 1 });
+  OLD({ id: 'refuge', th: 'ชุมชนป่าของ Theralor', en: 'Forest Refuge', sub: 'ยุคอดีต · ที่ลี้ภัยของสำนักดั้งเดิม', d: 'ที่ตั้งถิ่นฐานของขบวนอพยพ Sylar\'ien ที่ Theralor นำหนีการกวาดล้างของฝ่ายแสง โดยมี Naera ช่วยให้ป่ายอมรับ อยู่ลึกในป่า ล้อมด้วยรากไม้ยักษ์และลำน้ำใต้พิภพ เป็นคำตอบที่สามของยุค ที่อยู่รอดด้วยความหลากหลาย ไม่ใช่ความเป็นหนึ่งหรืออำนาจ', src: 'Lore #LAE6', guess: 'ไม่มีพิกัดใน lore วางไว้ลึกในป่าใกล้รากของมหาพฤกษา', x: 2418, z: -156, kind: 'oldmark', far: 1 });
+  OLD({ id: 'veshra', th: 'โพรงใต้เทือกเขาทมิฬ', en: "Veshra'Quen", sub: 'ยุคอดีต · ที่จำศีลของ Veshra\'Quen', d: 'Grat-Borak ที่รอดจากการชำระล้างถอยลงใต้ เข้าไปในโพรงลึกใต้ Dhai-Nor\'Qrad หินสีดำของเทือกเขาดูดซับพลังส่วนเกินจนบังพวกมันจากสายตาเทพ ร่างวิวัฒน์เป็น Veshra\'Quen ผิวแข็งดั่งออบซิเดียน ไร้ตา รับรู้ด้วยแรงสั่น และยังจำศีลรออยู่', src: 'Lore #LGE6-4', guess: 'lore บอกแค่ว่าอยู่ใต้ Dhai-Nor\'Qrad วางไว้ช่วงใต้ของเทือกเขา', x: 900, z: 0, kind: 'cave' });
+  OLD({ id: 'panar', th: 'กำแพงกั้นลม', en: "Nul-Nor'Panar", sub: 'ยุคอดีต · แนวเขาใน Nul\'Duum', d: 'แนวเทือกเขาที่รับลมและกำหนดร่องทางลมหนาวที่ไหลลงสู่ที่ราบ เป็นชุดหมุดหมายของผู้สำรวจสนามพลังและเส้นทางในฤดูแสงน้อย', src: 'Codex #GR1', guess: 'ไม่มีพิกัดใน lore วางบนแนวเขาฝั่งตะวันตกของ Nul\'Duum', x: -822, z: -1116, kind: 'oldmark', far: 1 });
+  OLD({ id: 'vakor', th: 'มหาบรรพต', en: 'Va-Kor', sub: 'ยุคอดีต · มหาภูเขาไฟบรรพกาล', d: 'มหาภูเขาไฟใจกลาง Chel\'Koranor ที่เชื่อมตรงกับแกนโลก พ่นฝนเถ้าเวท (Ash-fall) ที่ทับถมเป็นดินแร่ธาตุ Solm\'gorn เต่ายักษ์ภูเขาไฟถูกเรียกว่าผู้พิทักษ์ของภูเขานี้ ชายฝั่งรอบเป็นหน้าผาสูงกับทะเลเดือด', src: 'Codex #GR4 · #EB1S8', guess: 'lore บอกว่าอยู่ใจกลาง จึงวางบนภูเขาไฟลูกใหญ่กลางแดนตามภาพแผนที่โลก ความสูงปั้นเอง', x: 144, z: 882, kind: 'oldmark', far: 1 });
+
+  // regions
+  const REG = [
+    ['norch', "Nor'Chorthal", 'ใจกลางโลก · ภูมิภาคหลักของเกม', -280, -40, 'แผ่นดินที่มั่นคงและสมดุล รากฐานของชีวิตและอารยธรรม กว้างราว 1,740 × 1,540 กม. แม่น้ำจากธารน้ำแข็งทางเหนือไหลผ่านที่ราบสู่ทะเลสาบกลาง แล้วออกทะเลทางใต้ เทือกเขา Dhai-Nor\'Qrad กั้นทางตะวันออกจากมหาพงไพร แบ่งเป็น 7 หน่วยการเมือง ผิวแผ่นดินกับความสูงของ Nor\'Chorthal ในฉากนี้มาจากภาพวาดต้นฉบับของผู้สร้าง ดินแดนรอบนอกอ่านจากภาพแผนที่โลกของ Lore Companion ส่วนตำแหน่งเมืองมาจากแผนที่ hex ของเกม', 'WORLD-GEOGRAPHY · ภาพแผนที่โลก (Lore Companion) · js/world-norchorthal.js'],
+    ['nulduum', "Nul'Duum", 'แดนหนาวแห่งการหยุดนิ่ง', ND[0] - 120, ND[1] - 120, 'แดนหนาวเย็นทางเหนือ แห่งการหยุดนิ่งและการคงสภาพ ธารน้ำแข็งที่นี่เป็นต้นน้ำของแม่น้ำสายหลักใน Nor\'Chorthal (ไม่ใช่ที่เดียวกับราชอาณาจักรนูเลทของมนุษย์ แม้ใช้ราก Nul ร่วมกัน)', 'WORLD-GEOGRAPHY (41°N 47°W) · MAIN-STORY-CANON N2'],
+    ['chel', "Chel'Koranor", 'แดนภูเขาไฟและเถ้าถ่าน', -60, 1010, 'ดินแดนภูเขาไฟ เถ้าถ่าน และการปลดปล่อยพลัง ทางใต้ของ Nor\'Chorthal ต่อกับที่ราบด้วยแนวภูเขาไฟ ข่าวเถ้าจากที่นี่ไปถึงเมืองทางใต้เสมอ ยังไม่มีรัฐหรือผู้คนที่ canon กำหนด', 'WORLD-GEOGRAPHY (48°S 23°W)'],
+    ['duna', "Duna'Pharinor", 'หมู่เกาะมรสุมและสายน้ำ', -1350, 320, 'ดินแดนมรสุมและสายน้ำที่ขับเคลื่อนด้วยความอิสระ เป็นหมู่เกาะทางตะวันตกไกล ("หมู่เกาะตะวันตกไกล" ในบทนำ) ยังไม่มีรัฐที่ canon กำหนด', 'WORLD-GEOGRAPHY (17°S 108°W)'],
+    ['avp', "Aeth'Va-Paelas", 'มหาพงไพรดึกดำบรรพ์', 2550, -560, 'มหาพงไพรดึกดำบรรพ์ทางตะวันออก พื้นที่ของความเป็นไปได้ไร้ขอบเขตและชีวิตที่เปลี่ยนแปลงสูง คนในที่ราบมองว่าเป็นดินแดนร้าง แต่ข้างในมีนครแห่งแสงและหกเมืองที่ยังอยู่', 'WORLD-GEOGRAPHY (7°N 82°E) · MAIN-STORY-CANON C1'],
+    ['dhai', "Dhai-Nor'Qrad", 'เทือกเขากระดูกสันหลังโลกส่วนใต้', 820, -180, 'กระดูกสันหลังของโลกส่วนใต้ ดูดซับพลังส่วนเกิน กั้น Nor\'Chorthal จากมหาพงไพร มีช่องเขาเส้นหนึ่งตัดผ่าน และศาลโบราณในถ้ำบนยอดหิมะ', 'WORLD-GEOGRAPHY (9°N 7°E)'],
+    ['nulnor', "Nul-Nor'Qrad", 'เทือกเขากระดูกสันหลังโลกส่วนเหนือ', NQ[0] + 30, NQ[1] - 60, 'แนวกระดูกสันหลังของโลกส่วนเหนือ สงบนิ่ง ระบายความเย็น', 'WORLD-GEOGRAPHY (49°N 20°W)'],
+    ['duum', "Duum'Rynbae", 'ป่าเถาเงามืด', 420, -930, 'ป่าเถาเงามืดบนชายขอบเหนือ ระหว่างแดนหนาวกับเทือกเขา', 'WORLD-GEOGRAPHY (38°N 7°W)'],
+    ['grat', 'Grat-Va-Frenol', 'มหาสมุทรคลั่ง', -900, 1450, 'มหาสมุทรที่ล้อมทุกภูมิภาค กระแสพลังปั่นป่วนอยู่ใต้คลื่น ทะเลกินพื้นที่ราว 64% ของผิวโลก', 'WORLD-GEOGRAPHY']
+  ];
+  for (const [id, en, th, x, z, d, src] of REG) place({ id, en, th, sub: th, d, src, x, z, kind: 'region', tier: 0 });
+  // realm labels at the middle of their land
+  {
+    const sum = {};
+    for (let j = 0; j < NZ; j += 2) for (let i = 0; i < NX; i += 2) { const r = RL[j * NX + i]; if (!r) continue; const s = sum[r] || (sum[r] = [0, 0, 0]); s[0] += BX0 + i * CS; s[1] += BZ0 + j * CS; s[2]++; }
+    const RD = {
+      aldren: 'ราชอาณาจักรมนุษย์ตรงกลางค่อนตะวันออก ติดเทือกเขา Nor\'Qrad เป็นแกนกลางของที่ราบ ถือทะเลสาบกลางและลุ่มแม่น้ำ แต่ไม่มีท่าเรือทะเลของตัวเอง ทำสงครามกับนูเลทที่ด่านเมียร์นูล และเร่งขุด Xyriel',
+      frostmere: 'ราชอาณาจักรมนุษย์ทางเหนือ ติดทาลชอร์ แนวรบอยู่ที่ด่านเมียร์นูล นครหลวงนูลาซาปิดประตูใส่คนจากทาลชอร์ระหว่างสงคราม',
+      westPlains: 'รัฐฝั่งตะวันตกทั้งแถบ พึ่งคาราวานและสัญญาค้า แข่งกับทาลชอร์โดยไม่ต้องรบ (ชื่อทางการยังไม่ตั้ง)',
+      lakeState: 'รัฐที่ถือทะเลสาบและปากน้ำตะวันตกเฉียงใต้ที่น้ำจากทะเลสาบกลางไหลออกทะเล คุมทางน้ำออกทะเลของทาลชอร์ จึงมีอำนาจต่อรอง (ชื่อทางการยังไม่ตั้ง)',
+      riverConf: 'สมาพันธ์ทางใต้ที่แม่น้ำไหลผ่าน หลายชุมชนร่วมมือกัน ถือเสบียงและการขนส่ง สมาชิกไม่จำเป็นต้องเห็นตรงกัน (ชื่อทางการยังไม่ตั้ง)',
+      saltHaven: 'นครท่าที่สภาพ่อค้าปกครอง เป็นอิสระ ค้าได้หลายฝ่าย พื้นที่คือตัวเมืองกับรอบ ๆ',
+      autoNE: 'ชุมชนชายเขาหลายชุมชนตามเชิงเขา Nor\'Qrad ทางตะวันออกเฉียงเหนือ ไม่ใช่รัฐเดียว ไม่ยืนยันอธิปไตย ไม่มีป้อม',
+      autoE: 'ชุมชนชายเขาหลายชุมชนตามเชิงเขา Nor\'Qrad ทางตะวันออก ไม่ใช่รัฐเดียว ไม่ยืนยันอธิปไตย ไม่มีป้อม',
+      autoSE: 'ชุมชนชายเขาหลายชุมชนตามเชิงเขา Nor\'Qrad ทางตะวันออกเฉียงใต้ ไม่ใช่รัฐเดียว ไม่ยืนยันอธิปไตย ไม่มีป้อม'
+    };
+    const NOTE = 'เส้นเขตในฉากนี้ใช้เขตบนแผนที่ในเกม ซึ่ง canon ยืนยันแค่ว่าใครติดใคร เมืองไหนอยู่เขตไหน ส่วนรูปร่างกับขนาดไม่ใช่ canon';
+    for (const [r, s] of Object.entries(sum)) { const z = RZ[r - 1], R = REALM[z]; if (z === 'saltHaven') continue; place({ id: 'realm_' + z, th: R.th, en: R.en, sub: R.en + ' · หน่วยการเมืองของ Nor\'Chorthal', d: RD[z] + ' — ' + NOTE, src: 'MAIN-STORY-CANON §M · js/realm-cells.js', x: s[0] / s[2], z: s[1] / s[2], kind: 'realm', tier: 1 }); }
+  }
+  // the travelling light Elukhor
+  place({ id: 'elukhor', th: 'Elukhor ดวงทอง', en: 'Elukhor', sub: 'แสงที่ลอยต่ำในฝั่งสว่าง', d: 'แสงสีทองที่ให้ความอบอุ่น ลอยค้างเป็นช่วง ๆ แล้วไปโผล่ที่อื่น ไม่เคยห่างกลางฝั่งสว่างเกินราว 645 กม. และไม่ไปถึงฝั่งมืด เป็นธรรมชาติที่คุ้นเคย ไม่ใช่ลางร้าย ส่วนดวงจันทร์สีม่วงบนฟ้าคือ Yvarn', guess: 'Elukhor ไม่มีที่ประจำ ในฉากนี้ให้ลอยค้างแล้วย้ายที่ไปเรื่อย ๆ เหนือ Nor\'Chorthal', src: 'WORLD-GEOGRAPHY · CURRENT-ERA-CANON', x: -150, z: -120, kind: 'elukhor', tier: 2 });
+  for (const p of PL) if (['village', 'capital', 'port', 'fort', 'mine', 'camp'].includes(p.kind)) NOTREE.push([p.x, p.z, p.kind === 'capital' ? 12 : p.kind === 'port' ? 9 : 5]);
+  NOTREE.push([ELU[0], ELU[1], 26], [SIX[0], SIX[1], 270]); { const m = PL.find(q => q.id === 'myrhael'); NOTREE.push([m.x, m.z, 10]); }
+
+  // forests
+  const F = (x, z, ch) => sg(W8[ch], x, z);
+  const greens = [[0.22, 0.38, 0.17], [0.28, 0.42, 0.16], [0.18, 0.33, 0.2], [0.34, 0.44, 0.18], [0.2, 0.36, 0.27], [0.3, 0.37, 0.14]];
+  const nT = Math.round(120000 * QF);
+  forest(oakGeo(), treeMat(0), Math.round(nT * 0.42), { x0: -950, x1: 950, z0: -700, z1: 700, dens: (x, z) => F(x, z, 1) * smooth(-0.3, 0.2, n2(x * 0.02 + 4, z * 0.02)), size: () => rr(1.1, 1.9), col: () => rand() < 0.02 ? vary([0.6, 0.32, 0.12]) : vary(pick(greens)) });
+  forest(pineGeo(), treeMat(0), Math.round(nT * 0.33), { x0: -950, x1: 950, z0: -700, z1: 700, dens: (x, z) => Math.max(F(x, z, 1) * smooth(0.2, -0.3, n2(x * 0.02 + 4, z * 0.02)), smooth(5, 9, sg(E, x, z)) * smooth(14, 10, sg(E, x, z)) * 0.5), size: () => rr(1.3, 2.3), col: () => vary(pick([[0.13, 0.27, 0.2], [0.16, 0.3, 0.18], [0.12, 0.24, 0.22], [0.18, 0.3, 0.24]])) });
+  forest(oakGeo(), treeMat(0), Math.round(nT * 0.22), { x0: 850, x1: 2900, z0: -900, z1: 700, dens: (x, z) => F(x, z, 6) * 0.9, size: () => rr(2.2, 3.6), col: () => vary(pick([[0.1, 0.32, 0.16], [0.16, 0.4, 0.14], [0.08, 0.28, 0.2], [0.2, 0.42, 0.12]])) });
+  forest(pineGeo(), treeMat(0), Math.round(nT * 0.06), { x0: 0, x1: 950, z0: -1300, z1: -700, dens: (x, z) => F(x, z, 7), size: () => rr(2.4, 3.6), col: () => vary(pick([[0.12, 0.12, 0.2], [0.16, 0.11, 0.22], [0.1, 0.14, 0.18]])) });
+  forest(oakGeo(), treeMat(0), Math.round(nT * 0.06), { x0: -2500, x1: -900, z0: -900, z1: 1500, dens: (x, z) => Math.max(F(x, z, 1), F(x, z, 0) * 0.3), size: () => rr(1.8, 2.8), col: () => vary(pick([[0.2, 0.42, 0.18], [0.26, 0.46, 0.16], [0.18, 0.38, 0.22]])) });
+
+  // ---------------------------------------------------------------- settlements and landmarks (diorama scale)
+  await tick(0.8, 'กำลังสร้างเมือง…');
+  const houseBody = new THREE.BoxGeometry(1, 1, 1); houseBody.translate(0, 0.5, 0);
+  const roofG = (() => { const g = new THREE.BufferGeometry(), w = 0.6, d = 0.58, h = 0.55; const v = [-w, 0, -d, w, 0, -d, 0, h, -d, -w, 0, d, 0, h, d, w, 0, d, -w, 0, -d, 0, h, -d, 0, h, d, -w, 0, -d, 0, h, d, -w, 0, d, w, 0, -d, w, 0, d, 0, h, d, w, 0, -d, 0, h, d, 0, h, -d, -w, 0, -d, -w, 0, d, w, 0, d, -w, 0, -d, w, 0, d, w, 0, -d]; g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); g.translate(0, 1, 0); return g; })();
+  const b = new GB(), bGlow = new GB(), glows = [];
+  const walls = [[0.66, 0.62, 0.55], [0.58, 0.55, 0.5], [0.72, 0.67, 0.58], [0.62, 0.56, 0.46]];
+  const roofs = [[0.66, 0.31, 0.18], [0.58, 0.27, 0.17], [0.72, 0.38, 0.21], [0.5, 0.25, 0.18], [0.36, 0.38, 0.46]];
+  const stone = [0.62, 0.6, 0.56], dark = [0.3, 0.24, 0.2], wood = [0.45, 0.33, 0.22];
+  function house(x, z, s, a, wall = pick(walls), roof = pick(roofs)) {
+    const y = H(x, z) - 0.05, w = s * rr(0.8, 1.2), d = s * rr(0.7, 1), h = s * rr(0.7, 1.1);
+    b.add(houseBody, M4(x, y, z, w, h, d, 0, a, 0), vary(wall, 0.06));
+    b.add(roofG, M4(x, y + h - d * 0.5, z, w * 1.08, d * 0.5 * rr(1, 1.5), d * 1.1, 0, a, 0), vary(roof, 0.1));
+  }
+  function tower(x, z, r, h, cap = [0.36, 0.38, 0.5], col = stone, y0) {
+    const y = y0 ?? H(x, z) - 0.1;
+    b.add(new THREE.CylinderGeometry(r, r * 1.1, h, 10), M4(x, y + h / 2, z), col);
+    b.add(new THREE.ConeGeometry(r * 1.3, r * 2.4, 10), M4(x, y + h + r * 1.2, z), cap);
+  }
+  function ringWall(x, z, R, h, n, col = stone, towers = true) {
+    for (let k = 0; k < n; k++) {
+      const a0 = k / n * 6.283, a1 = (k + 1) / n * 6.283, x0 = x + Math.cos(a0) * R, z0 = z + Math.sin(a0) * R, x1 = x + Math.cos(a1) * R, z1 = z + Math.sin(a1) * R;
+      const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0), y = Math.min(H(x0, z0), H(x1, z1), H(mx, mz)) - 0.2;
+      if (H(mx, mz) < 0.1) continue;
+      b.add(new THREE.BoxGeometry(L + 0.1, h, 0.25), M4(mx, y + h / 2, mz, 1, 1, 1, 0, -Math.atan2(z1 - z0, x1 - x0), 0), col);
+      if (towers && k % 2 === 0) tower(x0, z0, 0.32, h * 1.6, [0.36, 0.38, 0.5], col);
+    }
+  }
+  // v4.3 · landmarks with more to them (the creator asked for richer models of the important places): a castle of keep, donjon, curtain wall, corner towers,
+  // gatehouses on the town wall, banners in the realm's colour, a domed temple, a market square and roads out through the gates
+  function banner(x, y, z, h, col) { b.add(new THREE.CylinderGeometry(0.03, 0.03, h, 4), M4(x, y + h / 2, z), [0.3, 0.24, 0.18]); b.add(new THREE.BoxGeometry(0.02, h * 0.3, h * 0.42), M4(x, y + h * 0.8, z + h * 0.21), col); }
+  function castle(x, z, k, cap, col) {
+    const y = H(x, z), st = [0.62, 0.6, 0.56];
+    b.add(new THREE.CylinderGeometry(k * 2.6, k * 2.9, k * 0.5, 16), M4(x, y + k * 0.1, z), [0.5, 0.48, 0.44]);   // the castle mound
+    const yb = y + k * 0.35;
+    // curtain wall with crenels and four round corner towers
+    for (const [dx, dz, w, d] of [[0, -1, 2, 0.18], [0, 1, 2, 0.18], [-1, 0, 0.18, 2], [1, 0, 0.18, 2]]) {
+      b.add(new THREE.BoxGeometry(w * k * 1.9, k * 0.9, d * k * 1.9), M4(x + dx * k * 1.9, yb + k * 0.45, z + dz * k * 1.9), st);
+      for (let c = -4; c <= 4; c++) b.add(new THREE.BoxGeometry(w > 1 ? k * 0.22 : k * 0.34, k * 0.18, w > 1 ? k * 0.34 : k * 0.22), M4(x + dx * k * 1.9 + (w > 1 ? c * k * 0.42 : 0), yb + k * 0.99, z + dz * k * 1.9 + (w > 1 ? 0 : c * k * 0.42)), st);
+    }
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tower(x + dx * k * 1.9, z + dz * k * 1.9, k * 0.42, k * 1.6, cap, st, yb - 0.05);
+    // the keep and its donjon
+    b.add(new THREE.BoxGeometry(k * 1.9, k * 1.5, k * 1.5), M4(x - k * 0.3, yb + k * 0.75, z + k * 0.2), [0.66, 0.64, 0.6]);
+    b.add(new THREE.ConeGeometry(k * 1.4, k * 0.9, 4), M4(x - k * 0.3, yb + k * 1.95, z + k * 0.2, 1, 1, 1, 0, Math.PI / 4, 0), cap);
+    tower(x + k * 0.7, z - k * 0.6, k * 0.5, k * 3.2, cap, [0.68, 0.66, 0.62], yb);
+    banner(x + k * 0.7, yb + k * 4.4, z - k * 0.6, k * 1.3, col);
+    for (const [dx, dz] of [[-1, -1], [1, 1]]) banner(x + dx * k * 1.9, yb + k * 2.6, z + dz * k * 1.9, k * 0.8, col);
+  }
+  function townDress(p, R, col, o = {}) {
+    const { x, z } = p;
+    // four gatehouses on the town wall and roads out through them
+    for (let g = 0; g < 4; g++) {
+      const a = g / 4 * 6.283 + 0.2, gx = x + Math.cos(a) * R * 1.04, gz = z + Math.sin(a) * R * 1.04; if (H(gx, gz) < 0.2) continue;
+      const gy = H(gx, gz);
+      for (const s2 of [-1, 1]) tower(gx - Math.sin(a) * 0.5 * s2, gz + Math.cos(a) * 0.5 * s2, 0.32, 1.4, [0.5, 0.36, 0.28], stone, gy - 0.1);
+      b.add(new THREE.BoxGeometry(0.4, 0.4, 1.2), M4(gx, gy + 1.1, gz, 1, 1, 1, 0, -a, 0), stone);
+      banner(gx, gy + 1.3, gz, 0.9, col);
+      for (let r = R * 1.1; r < R * 2.6; r += 0.7) { const rx = x + Math.cos(a) * r, rz = z + Math.sin(a) * r, ry = H(rx, rz); if (ry < 0.2) break; b.add(new THREE.BoxGeometry(0.75, 0.05, 0.35), M4(rx, ry + 0.02, rz, 1, 1, 1, 0, -a, 0), [0.62, 0.52, 0.38]); }
+    }
+    // the market square and a domed temple
+    const mx = x + R * 0.35, mz = z + R * 0.3, my = H(mx, mz);
+    b.add(new THREE.CylinderGeometry(R * 0.18, R * 0.18, 0.08, 18), M4(mx, my + 0.02, mz), [0.7, 0.66, 0.58]);
+    for (let s2 = 0; s2 < 8; s2++) { const a = s2 / 8 * 6.283; b.add(new THREE.ConeGeometry(0.22, 0.3, 4), M4(mx + Math.cos(a) * R * 0.12, my + 0.25, mz + Math.sin(a) * R * 0.12), pick([[0.8, 0.3, 0.25], [0.85, 0.7, 0.3], [0.3, 0.5, 0.75], [0.9, 0.9, 0.85]])); }
+    const tx = x - R * 0.45, tz = z + R * 0.35, ty = H(tx, tz);
+    b.add(new THREE.BoxGeometry(1.3, 0.9, 1.3), M4(tx, ty + 0.45, tz), [0.82, 0.8, 0.74]);
+    b.add(new THREE.SphereGeometry(0.62, 14, 8, 0, 6.283, 0, Math.PI / 2), M4(tx, ty + 0.9, tz), o.dome || [0.82, 0.68, 0.34]);
+    b.add(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 4), M4(tx, ty + 1.8, tz), [0.9, 0.78, 0.4]);
+  }
+  function city(p, o) {
+    const { x, z } = p; const R = o.R;
+    let placed = 0;
+    for (let t = 0; t < o.n * 4 && placed < o.n; t++) {
+      const a = rand() * 6.283, d = Math.sqrt(rand()) * R * 0.95, hx2 = x + Math.cos(a) * d, hz2 = z + Math.sin(a) * d;
+      if (H(hx2, hz2) < 0.25 || sg(rD, hx2, hz2) < sg(rW, hx2, hz2) + 0.5) continue;
+      const s = o.hs * (1.3 - 0.6 * d / R); house(hx2, hz2, s, a + rr(-0.3, 0.3)); placed++;
+    }
+    if (o.wall) ringWall(x, z, R * 1.04, o.hs * 1.1, o.wall);
+    const rc = (() => { const r = realmAt(x, z); return r ? [RC[r - 1].r, RC[r - 1].g, RC[r - 1].b] : [0.75, 0.2, 0.2]; })();
+    if (o.keep && o.wall) { castle(x, z, o.keep * 0.75, o.cap || [0.36, 0.38, 0.5], rc); townDress(p, R, rc, o); }
+    else if (o.keep) { const y = H(x, z); b.add(new THREE.BoxGeometry(o.keep * 1.6, o.keep * 1.3, o.keep * 1.6), M4(x, y + o.keep * 0.6, z), stone); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tower(x + dx * o.keep * 0.8, z + dz * o.keep * 0.8, o.keep * 0.28, o.keep * 2.1, o.cap || [0.36, 0.38, 0.5], stone, y - 0.1); tower(x, z, o.keep * 0.4, o.keep * 3, o.cap || [0.75, 0.56, 0.22], stone, y); }
+    if (o.port) {
+      // piers toward the nearest water
+      let best = null; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; for (let d = R * 0.5; d < R * 3; d += 0.5) { if (H(x + Math.cos(a) * d, z + Math.sin(a) * d) < -0.2) { if (!best || d < best.d) best = { a, d }; break; } } }
+      if (best) for (let k = -2; k <= 2; k++) { const a = best.a + k * 0.18, px = x + Math.cos(a) * best.d, pz = z + Math.sin(a) * best.d; b.add(new THREE.BoxGeometry(0.35, 0.18, 2.4), M4(px + Math.cos(a) * 0.9, 0.18, pz + Math.sin(a) * 0.9, 1, 1, 1, 0, -a + Math.PI / 2, 0), wood); if (k % 2 === 0) { const sx = px + Math.cos(a) * 2.4, sz = pz + Math.sin(a) * 2.4; b.add(new THREE.BoxGeometry(0.5, 0.25, 1.4), M4(sx, 0.18, sz, 1, 1, 1, 0, -a, 0), dark); b.add(new THREE.CylinderGeometry(0.04, 0.04, 1.3, 4), M4(sx, 0.85, sz), dark); b.add(new THREE.PlaneGeometry(0.9, 0.7), M4(sx, 0.9, sz, 1, 1, 1, 0, -a, 0), [0.9, 0.86, 0.76]); } }
+    }
+    p.y = H(x, z);
+  }
+  // the painting's coastlines differ a little from the game grid: a town that lands in the water moves to the nearest dry ground
+  for (const p of PL) {
+    if (!['capital', 'port', 'village', 'fort', 'cave', 'ruin', 'city'].includes(p.kind) || H(p.x, p.z) >= 0.25) continue;
+    let best = null;
+    for (let r = 1; r < 60 && !best; r++) for (let k = 0; k < 48; k++) {
+      const a = k / 48 * 6.283, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+      if ([[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].every(([dx, dz]) => H(x + dx, z + dz) >= 0.4)) { best = [x, z]; break; }
+    }
+    if (best) { p.x = best[0]; p.z = best[1]; }
+  }
+  for (const p of PL) {
+    if (p.kind === 'capital') city(p, { R: p.id === 'lakenhold' ? 9 : 7, n: p.id === 'lakenhold' ? 170 : 120, hs: 0.55, wall: 22, keep: p.id === 'lakenhold' ? 1.6 : 1.3, cap: p.id === 'nulasa' ? [0.42, 0.48, 0.58] : null, port: p.id === 'lakenhold' || p.id === 'nirasa' });
+    else if (p.kind === 'port') city(p, { R: p.tier === 1 ? 6 : 3.6, n: p.tier === 1 ? 90 : 34, hs: 0.5, port: true, keep: p.tier === 1 ? 1 : 0, wall: p.tier === 1 ? 16 : 0 });
+    else if (p.kind === 'village') {
+      city(p, { R: p.id === 'fernvale' ? 3 : 2.4, n: p.id === 'fernvale' ? 26 : 16, hs: 0.45, port: p.id === 'willowshore' });
+      if (p.id === 'fernvale') {   // the home village: a windmill, the forge (Fernvale has an iron works) and a small chapel
+        const wx = p.x + 3.6, wz = p.z - 1.5, wy = H(wx, wz);
+        b.add(new THREE.CylinderGeometry(0.35, 0.55, 1.6, 8), M4(wx, wy + 0.8, wz), [0.8, 0.76, 0.66]); b.add(new THREE.ConeGeometry(0.5, 0.6, 8), M4(wx, wy + 1.9, wz), [0.5, 0.28, 0.2]);
+        for (let k = 0; k < 4; k++) b.add(new THREE.BoxGeometry(0.08, 1.5, 0.22), M4(wx, wy + 1.5, wz + 0.4, 1, 1, 1, 0, 0, k * Math.PI / 2 + 0.3), [0.86, 0.82, 0.72]);
+        const fx = p.x - 1.4, fz = p.z + 1.6, fy = H(fx, fz); b.add(new THREE.BoxGeometry(1, 0.6, 0.8), M4(fx, fy + 0.3, fz), [0.42, 0.36, 0.32]); b.add(new THREE.CylinderGeometry(0.12, 0.14, 1.1, 6), M4(fx + 0.3, fy + 0.8, fz), [0.3, 0.27, 0.25]); glows.push([fx + 0.3, fy + 0.6, fz, 1.6, [1, 0.5, 0.2]]);
+        const cx2 = p.x + 0.6, cz2 = p.z - 2.4, cy = H(cx2, cz2); b.add(new THREE.BoxGeometry(0.6, 0.6, 1.1), M4(cx2, cy + 0.3, cz2), [0.86, 0.84, 0.78]); tower(cx2, cz2 - 0.6, 0.18, 1.2, [0.4, 0.3, 0.26], [0.86, 0.84, 0.78], cy);
+      }
+    }
+    else if (p.kind === 'mine') { city(p, { R: 2.2, n: 12, hs: 0.42 }); const y = H(p.x + 2, p.z - 2); b.add(new THREE.TorusGeometry(0.7, 0.28, 6, 10, Math.PI), M4(p.x + 2, y, p.z - 2, 1, 1, 1, 0, 0.6, 0), dark); glows.push([p.x + 2, y + 0.4, p.z - 2, 3, [0.5, 0.9, 1]]); }
+    else if (p.kind === 'camp') { const y = H(p.x, p.z); for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; b.add(new THREE.CylinderGeometry(0.06, 0.08, 0.7, 4), M4(p.x + Math.cos(a) * 2, H(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2) + 0.3, p.z + Math.sin(a) * 2), wood); } for (let k = 0; k < 6; k++) house(p.x + rr(-1.2, 1.2), p.z + rr(-1.2, 1.2), 0.42, rand() * 6, [0.5, 0.4, 0.3], [0.36, 0.3, 0.22]); tower(p.x + 1, p.z - 1, 0.25, 1.8, [0.4, 0.3, 0.2], wood, y); p.y = y; }
+    else if (p.kind === 'fort') { const y = H(p.x, p.z); p.y = y; ringWall(p.x, p.z, 1.3, 0.7, 8, [0.56, 0.54, 0.5], false); tower(p.x, p.z, 0.5, 2.6, [0.46, 0.32, 0.24], [0.6, 0.57, 0.52], y); for (const a of [0.8, 2.4, 3.9, 5.5]) tower(p.x + Math.cos(a) * 1.3, p.z + Math.sin(a) * 1.3, 0.25, 1.3, [0.46, 0.32, 0.24], [0.6, 0.57, 0.52]); if (p.th === 'ด่านเมียร์นูล') { ringWall(p.x, p.z, 2.4, 1.1, 14, [0.6, 0.58, 0.54]); } }
+    else if (p.kind === 'shrine') { const y = H(p.x, p.z); p.y = y; b.add(new THREE.TorusGeometry(0.9, 0.35, 6, 12, Math.PI), M4(p.x, y, p.z, 1, 1, 1, 0, 0.3, 0), [0.7, 0.75, 0.82]); for (let k = 0; k < 4; k++) b.add(new THREE.CylinderGeometry(0.12, 0.14, 1.6, 6), M4(p.x + Math.cos(k * 1.57) * 1.6, y + 0.8, p.z + Math.sin(k * 1.57) * 1.6), [0.78, 0.8, 0.86]); glows.push([p.x, y + 0.6, p.z, 3, [0.6, 0.85, 1]]); }
+    else if (p.kind === 'cave') { const y = H(p.x, p.z); p.y = y; b.add(blob(1, 0.3, 4), M4(p.x, y + 0.3, p.z, 2.2, 1.4, 1.8), [0.4, 0.38, 0.35]); b.add(new THREE.TorusGeometry(0.6, 0.25, 6, 10, Math.PI), M4(p.x, y + 0.1, p.z + 1.4, 1, 1, 1, 0, 0, 0), [0.15, 0.13, 0.12]); }
+    else if (p.kind === 'oldcity') {
+      const y = H(p.x, p.z); p.y = y; const CR = [0.66, 0.74, 0.86], ST = [0.58, 0.56, 0.52];
+      b.add(new THREE.CylinderGeometry(2.2, 2.4, 0.3, 28), M4(p.x, y + 0.05, p.z), ST);
+      for (let ring = 0; ring < 4; ring++) { const R = 3 + ring * 1.6, n = 9 + ring * 4; for (let k = 0; k < n; k++) { const a = Math.PI * 0.15 + k / (n - 1) * Math.PI * 1.15 + ring * 0.1; if (rand() < 0.22) continue; const sx = p.x + Math.cos(a) * R, sz = p.z + Math.sin(a) * R, sy = H(sx, sz), h = rr(0.4, 1) * (4.6 - ring * 0.8) * (rand() < 0.35 ? 0.35 : 1); b.add(new THREE.CylinderGeometry(0.12, 0.3, h, 5), M4(sx, sy + h / 2 - 0.1, sz, 1, 1, 1, rr(-0.12, 0.12), a, rr(-0.12, 0.12)), CR); } }
+      for (let k = 0; k < 18; k++) { const a = rand() * 6.283, d = rr(1, 9); b.add(new THREE.BoxGeometry(rr(0.3, 0.9), rr(0.15, 0.4), rr(0.3, 0.9)), M4(p.x + Math.cos(a) * d, H(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d) + 0.1, p.z + Math.sin(a) * d, 1, 1, 1, rand(), rand() * 3, rand()), ST); }
+      glows.push([p.x, y + 2.5, p.z, 7, [0.6, 0.75, 1]]);
+    }
+    else if (p.kind === 'ruin') { const y = H(p.x, p.z); p.y = y; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, h = rr(0.4, 1.6); b.add(new THREE.CylinderGeometry(0.14, 0.16, h, 6), M4(p.x + Math.cos(a) * 1.2, y + h / 2 - 0.2, p.z + Math.sin(a) * 1.2, 1, 1, 1, rr(-0.2, 0.2), 0, rr(-0.2, 0.2)), [0.6, 0.62, 0.56]); } b.add(new THREE.BoxGeometry(1.2, 1.4, 1.2), M4(p.x, y + 0.4, p.z, 1, 1, 1, 0.15, 0.4, 0.12), [0.55, 0.57, 0.5]); }
+  }
+  // the City of Light: white terraces and tall spires around a bright crown
+  {
+    const p = PL.find(q => q.id === 'elu'), { x, z } = p, y = H(x, z); p.y = y;
+    const W = [0.93, 0.92, 0.88], Gd = [0.95, 0.78, 0.36];
+    for (let t = 0; t < 4; t++) b.add(new THREE.CylinderGeometry(18 - t * 4, 19 - t * 4, 1.6, 40), M4(x, y + t * 1.6, z), W);
+    const top = y + 6.4;
+    for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283, d = rr(4, 15), sx = x + Math.cos(a) * d, sz = z + Math.sin(a) * d, sy = top - Math.floor(d / 4) * 1.6, h = rr(4, 11) * (1.3 - d / 18); b.add(new THREE.CylinderGeometry(0.5, 0.8, h, 8), M4(sx, sy + h / 2, sz), W); b.add(new THREE.ConeGeometry(0.85, 2.4, 8), M4(sx, sy + h + 1.2, sz), Gd); }
+    b.add(new THREE.CylinderGeometry(1.4, 2.4, 22, 10), M4(x, top + 11, z), W); b.add(new THREE.ConeGeometry(2.2, 7, 10), M4(x, top + 25.5, z), Gd);
+    b.add(new THREE.OctahedronGeometry(2.2, 0), M4(x, top + 32, z, 1, 1.6, 1), [1, 0.92, 0.6]);
+    glows.push([x, top + 32, z, 26, [1, 0.88, 0.55]], [x, top + 14, z, 40, [1, 0.92, 0.7]]);
+    for (let k = 0; k < 160; k++) { const a = rand() * 6.283, d = rr(19, 34); house(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.8, a, [0.88, 0.86, 0.8], [0.82, 0.68, 0.38]); }
+  }
+  // the sacred tree and the world tree
+  const giantTrees = [];
+  { const p = PL.find(q => q.id === 'smt'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 34, col: [0.36, 0.62, 0.34], glow: 0.18 }); glows.push([p.x, p.y + 26, p.z, 40, [0.7, 1, 0.6]]); }
+  { const p = PL.find(q => q.id === 'sit'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 120, col: [0.62, 0.72, 0.95], glow: 0.35 }); glows.push([p.x, p.y + 95, p.z, 240, [0.75, 0.82, 1]], [p.x, p.y + 40, p.z, 160, [0.9, 0.85, 1]]); }
+  { const p = PL.find(q => q.id === 'yggdras'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 115, col: [0.3, 0.55, 0.42], glow: 0.2 }); glows.push([p.x, p.y + 90, p.z, 110, [0.6, 1, 0.75]]); }
+  { const p = PL.find(q => q.id === 'smt'); for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283, R = 150 + 25 * Math.sin(k * 2.3), gx = p.x + Math.cos(a) * R, gz = p.z + Math.sin(a) * R; glows.push([gx, Math.max(0, H(gx, gz)) + 14, gz, 50 + 20 * Math.abs(Math.sin(k * 1.7)), [0.72, 0.45, 1]]); } }
+  {
+    const g = giantGeo(9), im = new THREE.InstancedMesh(g, treeMat(0.25), giantTrees.length); im.frustumCulled = false;
+    giantTrees.forEach((t, i) => { dummy.position.set(t.x, t.y - 1, t.z); dummy.rotation.set(0, i, 0); dummy.scale.set(t.s, t.s, t.s); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); tmpC.setRGB(...t.col); im.setColorAt(i, tmpC); });
+    scene.add(im);
+  }
+  // the Six Cities: dark stone, violet lights — a realm on the east coast of the great forest (the creator, 16 Dec): two ports on the sea, the capital inland, three more cities between
+  {
+    const p = PL.find(q => q.id === 'six');
+    const bas = [[0.26, 0.24, 0.3], [0.3, 0.27, 0.32], [0.22, 0.21, 0.26]], vio = [0.55, 0.32, 0.8];
+    const coastAt = z => { let x = 3200; while (x < 4200 && H(x, z) > 0.25) x += 2; return x; };
+    const SIXC = [[3260, -280, 'cap'], [0, -470, 'port'], [0, -110, 'port'], [3380, -620, 'city'], [3400, 70, 'city'], [3120, -60, 'city']];
+    const SIXN = { cap: ['เมืองหลวงแห่งหกเมือง', 'ที่ประชุมของสภาหกเมือง ลึกเข้าไปในแผ่นดินห่างจากทะเล'], port: ['เมืองท่าแห่งหกเมือง', 'เมืองท่าริมชายฝั่งตะวันออก หันหน้าออกทะเลเปิด ห่างจาก Nor\'Chorthal ทั้งทวีป'], city: ['หนึ่งในหกเมือง', 'เมืองของผู้รอดชีวิตฝ่ายเงา'] };
+    for (let c = 0; c < 6; c++) {
+      let [cx, cz, kind] = SIXC[c];
+      if (kind === 'port') cx = coastAt(cz) - 7;
+      while (H(cx, cz) < 0.8 && cx > 2600) cx -= 4;
+      const y = H(cx, cz), cap = kind === 'cap', R = cap ? 15 : 9.5;
+      for (let k = 0; k < (cap ? 150 : 70); k++) { const aa = rand() * 6.283, d = Math.sqrt(rand()) * (R - 0.8); const hx = cx + Math.cos(aa) * d, hz = cz + Math.sin(aa) * d; if (H(hx, hz) > 0.4) house(hx, hz, cap ? 0.8 : 0.7, aa, pick(bas), [0.18, 0.16, 0.22]); }
+      ringWall(cx, cz, R, cap ? 1.4 : 0.9, cap ? 28 : 18, [0.28, 0.26, 0.31]);
+      if (cap) { ringWall(cx, cz, 6, 1.8, 14, [0.3, 0.27, 0.34]); for (let t = 0; t < 4; t++) { const a = t / 4 * 6.283 + 0.4; tower(cx + Math.cos(a) * 3.6, cz + Math.sin(a) * 3.6, 0.6, 10, vio, [0.26, 0.23, 0.3]); } }
+      const th = cap ? 20 : 12;
+      tower(cx, cz, cap ? 1.4 : 0.9, th, vio, [0.24, 0.22, 0.28], y);
+      if (kind === 'port') {   // a stone harbour: two piers out into the sea, a lighthouse and moored ships
+        for (const off of [-3, 3]) b.add(new THREE.BoxGeometry(12, 0.5, 0.9), M4(cx + 12, 0.15, cz + off), [0.3, 0.28, 0.32]);
+        tower(cx + 17.5, cz - 3, 0.5, 6, [1, 0.8, 0.5], [0.34, 0.31, 0.36], 0.2);
+        glows.push([cx + 17.5, 7.4, cz - 3, 6, [1, 0.8, 0.5]]);
+        for (let s2 = 0; s2 < 5; s2++) { const sx = cx + 9 + rand() * 8, sz = cz + (rand() < 0.5 ? -1.4 : 1.4) + (rand() - 0.5) * 0.6; b.add(new THREE.BoxGeometry(1.8, 0.4, 0.6), M4(sx, 0.2, sz), [0.32, 0.22, 0.16]); b.add(new THREE.ConeGeometry(0.5, 1.6, 3), M4(sx, 1.2, sz), [0.62, 0.52, 0.78]); }
+      }
+      bGlow.add(new THREE.OctahedronGeometry(cap ? 1.4 : 0.9, 0), M4(cx, y + th + 3.5, cz, 1, 1.8, 1), [0.75, 0.45, 1]);
+      glows.push([cx, y + th + 3.5, cz, cap ? 28 : 18, [0.7, 0.45, 1]]);
+      PL.push({ id: 'six' + c, th: SIXN[kind][0], en: '', sub: SIXN[kind][1], d: 'หนึ่งในหกเมืองของผู้รอดชีวิตฝ่ายเงา เก็บชิ้นส่วนหนึ่งของดาบมืดไว้ในเมือง ชื่อเมืองยังไม่มีใน lore', guess: 'ชื่อเมืองยังไม่มีใน lore ตำแหน่งวางตามที่ผู้สร้างกำหนด: อาณาเขตริมชายฝั่งตะวันออก (16 ธ.ค.)', src: 'AGRENOR_Lore_v10 #LAE10', x: cx, z: cz, y, kind: 'sixc', tier: 3 });
+    }
+  }
+  scene.add(new THREE.Mesh(b.build(), propMat({ vc: true, bs: 2.2 })));
+  scene.add(new THREE.Mesh(bGlow.build(), propMat({ vc: true, bs: 2, em: V3(0.9, 0.9, 0.9) })));
+
+  // ---------------------------------------------------------------- glows, clouds and volcano smoke (camera-facing sprites)
+  await tick(0.86, 'กำลังปั้นเมฆ…');
+  const SP = [];
+  for (const [x, y, z, s, c] of glows) SP.push([x, y, z, s, 4, 0, 2, 1, ...c]);
+  const nCl = Math.round(70 * Math.max(QF, 0.5));
+  for (let k = 0, t = 0; k < nCl && t < 4000; t++) {
+    const x = rr(-3200, 4200), z = rr(-1800, 1900), e = sg(E, x, z);
+    if (e < 0 && rand() < 0.55) continue; if (Math.abs(x + 50) < 900 && Math.abs(z) < 650 && rand() < 0.7) continue;
+    const s = rr(180, 420); SP.push([x, rr(80, 130) + Math.max(e, 0) * 1.6, z, s, Math.floor(rand() * 2), rand(), 0, rr(0.65, 0.95), 1, 1, 1]); k++;
+  }
+  for (const v of VOLC) for (let q = 0; q < (v.main || v.vakor ? 12 : 6); q++) SP.push([v.x, H(v.x, v.z) + 1, v.z, v.r * 0.7, 2, q / (v.main || v.vakor ? 12 : 6), 1, 0.7, 0.32, 0.29, 0.3]);
+  {
+    const N = SP.length, aP = new Float32Array(N * 4), aQ = new Float32Array(N * 4), aC = new Float32Array(N * 3);
+    SP.forEach((s, i) => { aP.set(s.slice(0, 4), i * 4); aQ.set(s.slice(4, 8), i * 4); aC.set(s.slice(8, 11), i * 3); });
+    const g = new THREE.InstancedBufferGeometry(); const pg = new THREE.PlaneGeometry(1, 1);
+    g.index = pg.index; g.setAttribute('position', pg.attributes.position); g.setAttribute('uv', pg.attributes.uv);
+    g.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(aQ, 4)); g.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 3));
+    g.instanceCount = N;
+    const spr = new THREE.Mesh(g, mat({
+      u: { tCl: { value: cloudTex }, tGl: { value: glowTex } }, p: { transparent: true, depthWrite: false },
+      v: `attribute vec4 aP; attribute vec4 aQ; attribute vec3 aC; varying vec2 vUv; varying float vA; varying vec3 vCol; varying vec3 vW; varying float vK;
+      void main(){
+        vec3 c = bend(aP.xyz); float s = aP.w, a = aQ.w; float idx = aQ.x;
+        if (aQ.z > 0.5 && aQ.z < 1.5) { float k = fract(uTime*0.03 + aQ.y); c.y += k*s*2.2; c.x += k*s*0.8; c.z -= k*s*0.3; s *= 0.35 + k*1.3; a *= smoothstep(0., .12, k)*(1. - k); }
+        if (aQ.z > 1.5) { a *= 0.85 + 0.15*sin(uTime*1.3 + c.x); }
+        vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]); vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+        float asp = aQ.z < 0.5 ? 0.62 : 1.;
+        vec3 p = c + (right*position.x + up*position.y*asp)*s;
+        float d = distance(cameraPosition, c);
+        if (aQ.z < 0.5) a *= smoothstep(s*0.5, s*1.6, d)*smoothstep(5200., 2600., d);
+        vA = a; vCol = aC; vK = aQ.z; vW = p;
+        vec2 o = idx > 3.5 ? vec2(0.) : vec2(mod(idx, 2.), 1. - floor(idx/2.))*0.5;
+        vUv = idx > 3.5 ? uv : o + uv*0.5;
+        gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.);
+      }`,
+      f: `uniform sampler2D tCl; uniform sampler2D tGl; varying vec2 vUv; varying float vA; varying vec3 vCol; varying vec3 vW; varying float vK;
+      void main(){
+        if (vK > 1.5) { float g = texture2D(tGl, vUv).a; gl_FragColor = vec4(vCol*1.3, g*g*vA*0.7); return; }
+        vec4 t = texture2D(tCl, vUv);
+        vec3 col = t.rgb*vCol*mix(vec3(1.), uSunCol*0.9, 0.3);
+        gl_FragColor = vec4(fogit(col, vW, 0.6), t.a*vA);
+      }`
+    }));
+    spr.frustumCulled = false; spr.renderOrder = 5; scene.add(spr);
+    // additive for the glows: draw a second pass only for glows
+    spr.onBeforeRender = () => {};
+  }
+  // Elukhor: a low golden light that hangs, then moves
+  const elk = new THREE.Group();
+  { const core = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe7a8 })); elk.add(core);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.set(44, 44, 1); elk.add(halo);
+    const halo2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb04a, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })); halo2.scale.set(100, 100, 1); elk.add(halo2); }
+  scene.add(elk);
+  // the moon Yvarn as a body, seen only from the globe: twice the world's radius from its centre, 1,109 km across, its orbit tilted 12° to the equator
+  const yv = new THREE.Mesh(new THREE.SphereGeometry(1109 / 2, 48, 32), mat({ p: { transparent: true },
+    v: `varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix)*normal); vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    f: `uniform float opacity; varying vec3 vN; varying vec3 vW; void main(){
+      float b = texture2D(uBrush, vN.xy*1.3 + vN.z*0.7).r, rim = pow(1. - abs(dot(vN, normalize(cameraPosition - vW))), 2.);
+      vec3 c = mix(vec3(0.42, 0.30, 0.66), vec3(0.78, 0.62, 0.98), 0.5 + 0.5*vN.y)*(0.8 + 0.35*b) + vec3(0.6, 0.45, 0.95)*rim*0.6;
+      gl_FragColor = vec4(c, opacity); }`, u: { opacity: { value: 0 } } }));
+  yv.visible = false; yv.frustumCulled = false; scene.add(yv);
+  const ELK = [[-150, -120], [-420, 120], [160, 230], [-600, -300], [60, -420], [-260, 380]].map(([x, z]) => ({ x, z, y: Math.max(H(x, z), 0) + 45 }));
+  const elkP = PL.find(q => q.id === 'elukhor');
+
+  // ---------------------------------------------------------------- post: painterly Kuwahara + canvas grain
+  // a stencil buffer makes three.js allocate a 24-bit depth buffer (the default render-target depth is 16-bit, far too coarse at this scale)
+  const rt = new THREE.WebGLRenderTarget(1, 1, { samples: renderer.capabilities.isWebGL2 ? 4 : 0, stencilBuffer: true });
+  const post = new THREE.ShaderMaterial({
+    uniforms: { tD: { value: rt.texture }, tP: { value: paper }, tB2: { value: brush }, uRes: { value: new THREE.Vector2(1, 1) }, uPaint: { value: 0 }, uStep: { value: 1 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `uniform sampler2D tD; uniform sampler2D tP; uniform sampler2D tB2; uniform vec2 uRes; uniform float uPaint; uniform float uStep; varying vec2 vUv;
+    void main(){
+      vec3 c;
+      if(uPaint > 0.5){
+        vec2 px = uStep/uRes;
+        vec2 uv = vUv + (texture2D(tB2, gl_FragCoord.xy/(260.*uStep)).rg - 0.5)*px*3.2;
+        vec3 m0 = vec3(0.), m1 = vec3(0.), m2 = vec3(0.), m3 = vec3(0.), s0 = vec3(0.), s1 = vec3(0.), s2 = vec3(0.), s3 = vec3(0.);
+        for(int j = -2; j <= 2; j++) for(int i = -2; i <= 2; i++){
+          vec3 v = texture2D(tD, uv + vec2(float(i), float(j))*px).rgb, v2 = v*v;
+          if(i <= 0 && j <= 0){ m0 += v; s0 += v2; }
+          if(i >= 0 && j <= 0){ m1 += v; s1 += v2; }
+          if(i >= 0 && j >= 0){ m2 += v; s2 += v2; }
+          if(i <= 0 && j >= 0){ m3 += v; s3 += v2; }
+        }
+        m0 /= 9.; m1 /= 9.; m2 /= 9.; m3 /= 9.;
+        float v0 = dot(abs(s0/9. - m0*m0), vec3(1.)), v1 = dot(abs(s1/9. - m1*m1), vec3(1.)), v2 = dot(abs(s2/9. - m2*m2), vec3(1.)), v3 = dot(abs(s3/9. - m3*m3), vec3(1.));
+        float w0 = 1./(1. + pow(v0*260., 1.5)), w1 = 1./(1. + pow(v1*260., 1.5)), w2 = 1./(1. + pow(v2*260., 1.5)), w3 = 1./(1. + pow(v3*260., 1.5));
+        c = (m0*w0 + m1*w1 + m2*w2 + m3*w3)/(w0 + w1 + w2 + w3);
+        c = mix(texture2D(tD, uv).rgb, c, 0.5);
+      } else c = texture2D(tD, vUv).rgb;
+      float l = dot(c, vec3(0.3, 0.59, 0.11));
+      c = mix(vec3(l), c, 1.1);
+      c = mix(c*vec3(0.94, 0.95, 1.06), c*vec3(1.03, 1.0, 0.95), smoothstep(0.2, 0.8, l));
+      vec2 q = vUv - 0.5; c *= 1. - dot(q, q)*0.6;
+      float g = texture2D(tP, gl_FragCoord.xy/256.).r;
+      c *= 0.95 + 0.1*g;
+      gl_FragColor = vec4(c, 1.);
+    }`,
+    depthTest: false, depthWrite: false
+  });
+  const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const pq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); pq.frustumCulled = false; postScene.add(pq);
+  function resize() {
+    const w = innerWidth, h = innerHeight; renderer.setPixelRatio(PR); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const W = Math.round(w * PR), Hh = Math.round(h * PR); rt.setSize(W, Hh); post.uniforms.uRes.value.set(W, Hh); post.uniforms.uStep.value = Math.max(1, PR * 0.9);
+  }
+  addEventListener('resize', resize); resize();
+
+  // ---------------------------------------------------------------- views
+  for (const p of PL) {
+    if (p.y == null) p.y = Math.max(H(p.x, p.z), 0);
+    const lift = { region: 60, realm: 20, capital: 6, port: 4, elu: 46, six: 30, worldtree: 150, sacred: 50, elukhor: 0, oldcity: 5, oldtree: 190, oldmark: 25 }[p.kind] ?? 3;
+    p.at = [p.x, p.y + lift, p.z];
+    if (!p.v) p.v = { region: [0, 46, 1500], realm: [5, 52, 520], capital: [18, 30, 52], port: [18, 30, 42], village: [20, 32, 30], elu: [25, 22, 190], six: [10, 38, 900], worldtree: [30, 14, 620], sacred: [30, 16, 150], elukhor: [20, 20, 260], sixc: [20, 28, 60], oldcity: [25, 30, 40], oldtree: [25, 12, 520], oldmark: [20, 40, 420] }[p.kind] || [20, 32, 32];
+  }
+  PL.find(q => q.id === 'norch').v = [0, 52, 2300];
+  PL.find(q => q.id === 'avp').v = [-10, 42, 2600];
+  PL.find(q => q.id === 'grat').v = [0, 30, 2600];
+  PL.find(q => q.id === 'chel').v = [5, 38, 1500];
+  PL.find(q => q.id === 'duna').v = [15, 44, 2000];
+  const OVER = { id: 'overview', th: 'ภาพรวมโลก Agrenor', en: 'Agrenor', sub: 'โลกทรงกลม รอบโลก 7,740 กม. ทะเล 64%', d: 'ใจกลางคือ Nor\'Chorthal ภูมิภาคหลักของเกม ทางเหนือคือแดนหนาว Nul\'Duum ทางใต้คือแดนภูเขาไฟ Chel\'Koranor ตะวันตกข้ามทะเลคือหมู่เกาะ Duna\'Pharinor และตะวันออกหลังเทือกเขา Dhai-Nor\'Qrad คือมหาพงไพร Aeth\'Va-Paelas มหาสมุทรคลั่ง Grat-Va-Frenol ล้อมทุกภูมิภาค โลกจริงเป็นทรงกลม ฉากนี้คลี่ออกเป็นแผ่นแบบเดียวกับภาพแผนที่โลกใน Lore Companion (ซ้ายสุดต่อกับขวาสุด)', src: 'ภาพแผนที่โลก (Lore Companion) · WORLD-GEOGRAPHY · Area Coordinates v10a', at: [1950, 0, 150], v: [0, 52, 7800], tier: -1 };
+  PL.push(OVER);
+  const viewOf = p => { const t = V3(...(p.tgt || p.at)); const [az, el, d] = p.v, a = az * Math.PI / 180, e = el * Math.PI / 180; return [t.clone().add(V3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d)), t]; };
+  for (const p of PL) if (p.tier >= 1 || p.kind === 'village') p.tgt = [p.x, p.y + (p.kind === 'realm' ? 0 : p.kind === 'elu' ? 10 : p.kind === 'worldtree' ? 60 : p.kind === 'sacred' ? 18 : p.kind === 'oldtree' ? 70 : 1), p.z];
+
+  // ---------------------------------------------------------------- controls
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.07; controls.minDistance = 0.6; controls.maxDistance = 20000; controls.maxPolarAngle = 1.53; controls.zoomSpeed = 1.0; controls.rotateSpeed = 0.55;
+  controls.screenSpacePanning = false;
+  let fly = null, tourOn = false, tourT = null;
+  // v4.3 · flat ⇄ globe (button 🌐, key G); on the globe the ball turns slowly until it is touched
+  let globeT = 0, globeTo = 0;
+  const GC0 = V3(GXC, -GRX, GZC), tmpB = new THREE.Vector3();
+  function setGlobe(on, quiet) {
+    on = on ? 1 : 0; if (on === globeTo) return;
+    if (flyMode) setFly(false); if (tourOn) setTour(false);
+    globeTo = on; bGlobe.setAttribute('aria-pressed', !!on); bGlobe.textContent = on ? '🗺 แผนที่แบน' : '🌐 ลูกโลก';
+    scene.traverse(o => { o.frustumCulled = false; });
+    if (on) { showInfo(null); const d = V3(-0.44, 0.32, 0.84).normalize(); flyTo(GC0.clone().addScaledVector(d, GRX * 3.3), GC0.clone(), reduce ? 0.01 : 3.2); controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.35; }
+    else { controls.autoRotate = false; if (!quiet) { const [c, t] = viewOf(OVER); flyTo(c, t, reduce ? 0.01 : 3.2); } }
+  }
+  addEventListener('keydown', e => { if (e.code === 'KeyG' && !typing(e) && !e.ctrlKey && !e.metaKey) setGlobe(!globeTo); });
+  const now = () => performance.now() / 1000;
+  function flyTo(c, t, dur = 3.4) { fly = { t0: now(), dur, c0: camera.position.clone(), a0: controls.target.clone(), c1: c, a1: t }; }
+  controls.addEventListener('start', () => { fly = null; controls.autoRotate = false; if (tourOn) setTour(false); });
+  // free flight: W A S D / arrows move, Q E down / up, Shift faster — in orbit mode the orbit centre travels along;
+  // ✈ บินอิสระ (key F): drag looks around from where you are, the wheel flies forward / back, nothing holds the camera to a centre
+  const keys = new Set(), tmpV = new THREE.Vector3(); let flyMode = false, yaw = 0, pitch = 0, fast = false, look = null;
+  const ground = (x, z) => Math.max(H(x, z), 0), CLEAR = 0.3;
+  const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyE: 'u', PageUp: 'u', KeyQ: 'd', PageDown: 'd' };
+  const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  addEventListener('keydown', e => {
+    fast = e.shiftKey; if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) { if (e.key === 'Escape' && !nav.hidden) setNav(false); return; }
+    const k = KEYS[e.code]; if (k) { keys.add(k); fly = null; if (tourOn) setTour(false); e.preventDefault(); return; }
+    if (e.code === 'KeyF') { e.preventDefault(); if (!e.repeat) setFly(!flyMode); } else if (e.code === 'KeyM') { e.preventDefault(); if (!e.repeat) setNav(nav.hidden); } else if (e.key === 'Escape') { if (!nav.hidden) setNav(false); else if (flyMode) setFly(false); }
+  });
+  addEventListener('keyup', e => { fast = e.shiftKey; const k = KEYS[e.code]; if (k) keys.delete(k); });
+  addEventListener('blur', () => { keys.clear(); fast = false; });
+  for (const b of document.querySelectorAll('#pad button')) {
+    const k = b.dataset.k, off = () => { keys.delete(k); b.classList.remove('on'); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys.add(k); b.classList.add('on'); fly = null; if (tourOn) setTour(false); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off);
+  }
+  function setFly(on) {
+    if (on === flyMode) return; if (on && globeTo) setGlobe(false); flyMode = on; controls.enabled = !on; bFly.setAttribute('aria-pressed', on); $('#pad').hidden = !on; document.body.classList.toggle('flying', on);
+    const d = camera.getWorldDirection(tmpV).clone();
+    if (on) { fly = null; if (tourOn) setTour(false); yaw = Math.atan2(d.x, d.z); pitch = Math.asin(clamp(d.y, -1, 1)); return; }
+    // back to orbiting: the new centre is where the view meets the ground (or a little ahead when looking up)
+    const cp = camera.position; let t = null;
+    if (d.y < -0.03) for (let st = 0.5; st < 40000; st *= 1.12) { const q = cp.clone().addScaledVector(d, st); if (q.y <= ground(q.x, q.z)) { t = q; break; } }
+    controls.target.copy(t || cp.clone().addScaledVector(d, clamp(cp.y - ground(cp.x, cp.z), 30, 3000))); controls.update();
+  }
+  canvas.addEventListener('pointerdown', e => { if (!flyMode) return; look = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); fly = null; });
+  canvas.addEventListener('pointermove', e => { if (!flyMode || !look || e.pointerId !== look.id) return; yaw -= (e.clientX - look.x) * 0.0042; pitch = clamp(pitch - (e.clientY - look.y) * 0.0042, -1.55, 1.55); look.x = e.clientX; look.y = e.clientY; });
+  for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { if (look && e.pointerId === look.id) look = null; });
+  canvas.addEventListener('wheel', e => { if (!flyMode) return; e.preventDefault(); const cp = camera.position; cp.addScaledVector(camera.getWorldDirection(tmpV), -Math.sign(e.deltaY) * clamp((cp.y - ground(cp.x, cp.z)) * 0.2, 0.4, 900)); }, { passive: false });
+  function steer(dt) {
+    if (!keys.size || globeTo > 0) return;
+    const cp = camera.position, alt = Math.max(cp.y - ground(cp.x, cp.z), CLEAR), d = camera.getWorldDirection(tmpV).clone();
+    const fwd = flyMode ? d : V3(d.x, 0, d.z).normalize(), right = V3(-d.z, 0, d.x).normalize(), m = V3(0, 0, 0);
+    if (keys.has('f')) m.add(fwd); if (keys.has('b')) m.sub(fwd); if (keys.has('r')) m.add(right); if (keys.has('l')) m.sub(right); if (keys.has('u')) m.y += 1; if (keys.has('d')) m.y -= 1;
+    if (!m.lengthSq()) return;
+    m.normalize().multiplyScalar(clamp(alt * 0.8, 1.2, 2600) * (fast ? 4 : 1) * Math.min(dt, 0.25)); cp.add(m); controls.target.add(m);
+  }
+
+  // ---------------------------------------------------------------- UI
+  const row = $('#row'), info = $('#info');
+  const btn = (label, fn, pressed) => { const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = label; bt.addEventListener('click', fn); if (pressed != null) bt.setAttribute('aria-pressed', pressed); row.appendChild(bt); return bt; };
+  let labelsOn = true, oldOn = true;
+  const bNav = btn('☰ นำทาง', () => setNav($('#nav').hidden), false);
+  const bTour = btn('▶ ทัวร์', () => setTour(!tourOn), false);
+  const bFly = btn('✈ บินอิสระ', () => setFly(!flyMode), false);
+  btn('มุมแผนที่', () => { if (flyMode) setFly(false); if (globeTo) setGlobe(false, true); showInfo(null); flyTo(V3(450, 8600, 1000), V3(450, 0, 20), 3.6); });
+  const bGlobe = btn('🌐 ลูกโลก', () => setGlobe(!globeTo), false);
+  const bRealm = btn('เขตแดน', () => { uRealm.value = uRealm.value > 0.5 ? 0 : 1; bRealm.setAttribute('aria-pressed', uRealm.value > 0.5); }, true); bRealm.classList.add('tg'); bRealm.title = 'กดเพื่อเปิด/ปิด';
+  const bLab = btn('ป้ายชื่อ', () => { labelsOn = !labelsOn; bLab.setAttribute('aria-pressed', labelsOn); $('#labels').style.display = labelsOn ? '' : 'none'; }, true); bLab.classList.add('tg'); bLab.title = 'กดเพื่อเปิด/ปิด';
+  const bOld = btn('ยุคอดีต', () => { oldOn = !oldOn; bOld.setAttribute('aria-pressed', oldOn); document.body.classList.toggle('noold', !oldOn); }, true); bOld.classList.add('tg'); bOld.title = 'กดเพื่อเปิด/ปิด';
+  const bPaint = btn('ลายพู่กัน', () => { const on = post.uniforms.uPaint.value < 0.5; post.uniforms.uPaint.value = on ? 1 : 0; bPaint.setAttribute('aria-pressed', on); }, false); bPaint.classList.add('tg'); bPaint.title = 'กดเพื่อเปิด/ปิด';
+  {  // quality: a segmented control, the level in use is lit; picking another reloads the page
+    const seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'คุณภาพภาพ');
+    const lab = document.createElement('span'); lab.textContent = 'คุณภาพ'; seg.appendChild(lab);
+    for (const [k, t] of [['low', 'ต่ำ'], ['mid', 'กลาง'], ['high', 'สูง']]) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = t; bt.setAttribute('aria-pressed', k === Q);
+      bt.title = k === Q ? 'กำลังใช้อยู่' : 'เปลี่ยนเป็นคุณภาพ' + t + ' (โหลดหน้าใหม่)';
+      bt.addEventListener('click', () => { if (k === Q) return; try { store && store.setItem('agrQ', k); } catch (e) {} if (location.hash) location.hash = ''; location.reload(); });
+      seg.appendChild(bt);
+    }
+    row.appendChild(seg);
+  }
+  // the places live in one navigation menu (☰ นำทาง · key M): grouped, with a search box
+  const chips = {}, nav = $('#nav'), navL = $('#navL'), navQ = $('#navQ');
+  const GROUPS = [['ภาพรวม', p => p.id === 'overview'], ['ภูมิภาคของโลก', p => p.kind === 'region'], ["ดินแดนใน Nor'Chorthal", p => p.kind === 'realm'],
+    ['เมืองหลวงและเมืองท่า', p => p.kind === 'capital' || p.kind === 'port'], ['หมู่บ้าน ค่าย และเหมือง', p => ['village', 'camp', 'mine'].includes(p.kind)],
+    ['ด่านและป้อม', p => p.kind === 'fort'], ['ถ้ำ ศาล และซาก', p => ['shrine', 'cave', 'ruin'].includes(p.kind) && p.era !== 'old'],
+    ['แสงและต้นไม้ศักดิ์สิทธิ์', p => ['elu', 'sacred', 'six', 'sixc', 'worldtree', 'elukhor'].includes(p.kind)], ['ยุคอดีต', p => p.era === 'old'], ['อื่น ๆ', () => true]];
+  const navRows = [];
+  { const left = PL.filter(p => p.th); for (const [title, test] of GROUPS) {
+      const mine = left.filter(test); if (!mine.length) continue; for (const p of mine) left.splice(left.indexOf(p), 1);
+      const h = document.createElement('h3'); h.textContent = title; navL.appendChild(h); const rows = [];
+      for (const p of mine) {
+        const el = document.createElement('button'); el.type = 'button'; el.className = (p.era === 'old' ? 'old ' : '') + (p.guess ? 'guess' : '');
+        const b1 = document.createElement('b'); b1.textContent = p.kind === 'region' ? p.en : p.th;
+        const sm = document.createElement('small'); sm.textContent = p.kind === 'region' ? p.th : p.kind === 'realm' ? p.en : [p.en, p.sub].filter(Boolean).join(' · ');
+        el.append(b1, sm); el.addEventListener('click', () => { if (tourOn) setTour(false); go(p.id); if (innerWidth < 900) setNav(false); });
+        navL.appendChild(el); chips[p.id] = el; rows.push({ el, key: [p.th, p.en, p.sub, title].join(' ').toLowerCase() });
+      }
+      navRows.push({ h, rows });
+    } }
+  const none = document.createElement('p'); none.className = 'none'; none.textContent = 'ไม่พบสถานที่'; none.hidden = true; navL.appendChild(none);
+  navQ.addEventListener('input', () => { const q = navQ.value.trim().toLowerCase(); let any = false;
+    for (const g of navRows) { let n = 0; for (const r of g.rows) { const on = !q || r.key.includes(q); r.el.hidden = !on; if (on) n++; } g.h.hidden = !n; if (n) any = true; } none.hidden = any; });
+  function setNav(on) { nav.hidden = !on; bNav.setAttribute('aria-pressed', on); if (on) { const c = navL.querySelector('[aria-current=true]'); if (c) c.scrollIntoView({ block: 'nearest' }); if (matchMedia('(pointer:fine)').matches) navQ.focus(); } }
+  $('#navX').addEventListener('click', () => setNav(false));
+  function showInfo(p) {
+    if (!p) { info.hidden = true; return; }
+    $('#infoT').textContent = p.en && p.kind !== 'realm' ? p.en : p.th; $('#infoS').textContent = p.en && p.kind !== 'realm' ? p.th + (p.sub && p.sub !== p.th ? ' · ' + p.sub : '') : p.sub;
+    $('#infoD').textContent = p.d; const g = $('#infoG'); g.hidden = !p.guess; g.textContent = p.guess ? 'วางเอง: ' + p.guess : '';
+    $('#infoR').textContent = 'ที่มา: ' + p.src; $('#infoE').hidden = p.era !== 'old'; info.hidden = false;
+  }
+  $('#infoX').addEventListener('click', () => showInfo(null));
+  let current = null;
+  function go(id, dur) {
+    const p = PL.find(q => q.id === id); if (!p) return;
+    if (flyMode) setFly(false); if (globeTo) setGlobe(false, true);
+    current = id; Object.entries(chips).forEach(([k, bt]) => bt.setAttribute('aria-current', k === id));
+    if (p.kind === 'elukhor') { p.tgt = [elk.position.x, elk.position.y, elk.position.z]; }
+    const [c, t] = viewOf(p); flyTo(c, t, dur || 3.6); showInfo(p);
+  }
+  const tourIds = ['overview', 'norch', 'fernvale', 'lakenhold', 'realm_aldren', 'northgate', 'nulasa', 'nolasa', 'nirasa', 'haven', 'palasa', 'dhai', 'nulduum', 'chel', 'duna', 'sit', 'avp', 'yggdras', 'elu', 'six', 'myrhael'];
+  function setTour(on) {
+    tourOn = on; bTour.setAttribute('aria-pressed', on); bTour.textContent = on ? '■ หยุดทัวร์' : '▶ ทัวร์';
+    clearTimeout(tourT);
+    if (on) { let i = Math.max(0, tourIds.indexOf(current) + 1) % tourIds.length; const step = () => { go(tourIds[i], 4.6); i = (i + 1) % tourIds.length; tourT = setTimeout(step, 11000); }; step(); }
+  }
+  // labels
+  const labWrap = $('#labels'), hdEl = $('#hd');
+  const RANGE = [1e9, 4200, 900, 260];
+  const labs = PL.filter(p => p.tier >= 0).map(p => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'lab t' + p.tier + (p.kind === 'realm' ? ' rl' : '') + (p.guess ? ' guess' : '') + (p.era === 'old' ? ' old' : '');
+    const bb = document.createElement('b'); bb.textContent = p.kind === 'region' ? p.en : p.th;
+    const s = document.createElement('small'); s.textContent = p.kind === 'region' ? p.th : p.kind === 'realm' ? p.en : p.era === 'old' ? 'ยุคอดีต · ' + (p.en || '') : (p.en || p.sub.split(' · ')[0]);
+    const i = document.createElement('i');
+    el.append(bb, s, i); el.addEventListener('click', () => { if (tourOn) setTour(false); go(p.id); }); labWrap.appendChild(el);
+    return { el, p, pos: V3(...p.at), id: p.id, tier: p.tier };
+  });
+  const LPRI = l => l.tier === 1 && l.p.kind !== 'realm' ? 0 : l.tier === 0 ? 1 : l.p.kind === 'realm' ? 2 : l.tier;
+  labs.sort((a, b2) => LPRI(a) - LPRI(b2));
+  const pv = new THREE.Vector3();
+  function updateLabels() {
+    if (!labelsOn) return;
+    const w = innerWidth, h = innerHeight, hb = hdEl.getBoundingClientRect(), placed = [[hb.left, hb.top, hb.right, hb.bottom]];
+    const camH = flyMode ? Math.max(camera.position.y - ground(camera.position.x, camera.position.z), 1) * 2 : camera.position.distanceTo(controls.target);
+    for (const L of labs) {
+      if (L.id === 'elukhor') L.pos.copy(elk.position).y += 8;
+      const g = U.uGlobe.value; bendJS(L.pos.x, L.pos.y, L.pos.z, g, tmpB);
+      if (L.id === 'elukhor') tmpB.copy(L.pos);
+      pv.copy(tmpB).project(camera);
+      const d = camera.position.distanceTo(tmpB);
+      const behind = g > 0.3 && tmpB.clone().sub(GC0).dot(camera.position.clone().sub(tmpB)) < 0;
+      const x = (pv.x * 0.5 + 0.5) * w, y = (-pv.y * 0.5 + 0.5) * h;
+      if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+      const r = [x - L.w / 2, y - L.h, x + L.w / 2, y];
+      let ok = pv.z < 1 && pv.x > -1.1 && pv.x < 1.1 && pv.y > -1.1 && pv.y < 1.2 && d < RANGE[L.tier] * (L.p.kind === 'elu' || L.p.kind === 'worldtree' || L.p.kind === 'six' || L.p.far ? 3 : 1) && d > 12;
+      if (L.tier === 0 && camH < 300) ok = false;
+      if (behind || (g > 0.3 && L.tier >= 2)) ok = false;
+      if (L.p.era === 'old' && !oldOn) ok = false;
+      if (L.p.kind === 'realm' && (uRealm.value < 0.5 || camH < 120)) ok = false;
+      if (ok && placed.some(q => r[0] < q[2] + 6 && r[2] > q[0] - 6 && r[1] < q[3] + 2 && r[3] > q[1] - 2)) ok = false;
+      if (!ok) { if (L.vis !== false) { L.el.style.opacity = 0; L.el.style.visibility = 'hidden'; L.vis = false; } continue; }
+      placed.push(r); L.vis = true;
+      L.el.style.visibility = 'visible'; L.el.style.opacity = L.tier === 0 ? 0.92 : clamp(1.3 - d / RANGE[Math.max(1, L.tier)] / 1.2, 0.55, 1);
+      L.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,' + (L.tier === 0 || L.p.kind === 'realm' ? '-50%' : '-100%') + ')';
+    }
+  }
+
+  // ---------------------------------------------------------------- loop
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lockPR = false, lastDrop = -99, ema = 16, lastT = now(), adaptT = now(), elkI = 0, elkT = 0;
+  elk.position.set(ELK[0].x, ELK[0].y, ELK[0].z);
+  function animate(t) {
+    U.uTime.value = t;
+    // Elukhor hangs for a while, fades, and shows up elsewhere
+    const per = 18, k = t / per, i = Math.floor(k) % ELK.length, f = k - Math.floor(k);
+    const P0 = ELK[i]; const fade = smooth(0, 0.06, f) * smooth(1, 0.92, f);
+    elk.position.set(P0.x + Math.sin(t * 0.3) * 3, P0.y + Math.sin(t * 0.7) * 1.5, P0.z + Math.cos(t * 0.25) * 3);
+    if (elkP) { elkP.x = elk.position.x; elkP.z = elk.position.z; }
+    bendJS(elk.position.x, elk.position.y, elk.position.z, U.uGlobe.value, elk.position);
+    elk.scale.setScalar(Math.max(0.02, fade));
+  }
+  function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const t = now(), dt = t - lastT; lastT = t;
+    ema = ema * 0.94 + dt * 1000 * 0.06;
+    if (fly) {
+      let k = (t - fly.t0) / fly.dur; if (k >= 1) k = 1;
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      camera.position.lerpVectors(fly.c0, fly.c1, e);
+      camera.position.y += Math.sin(Math.PI * e) * Math.min(1800, fly.c0.distanceTo(fly.c1) * 0.25);
+      controls.target.lerpVectors(fly.a0, fly.a1, e);
+      if (k === 1) fly = null;
+    }
+    steer(dt);
+    patchTick();
+    if (globeT !== globeTo) { globeT = globeTo > globeT ? Math.min(globeTo, globeT + dt / 2.6) : Math.max(globeTo, globeT - dt / 2.6); }
+    const G = globeT * globeT * (3 - 2 * globeT); U.uGlobe.value = G;
+    seaFlat.visible = G < 0.0005; seaG.visible = !seaFlat.visible;
+    { // on the globe the light is the creator's: the point under the moon Yvarn is the middle of the purple night, the far half is day
+      const th = t * 0.015, inc = 12 * Math.PI / 180, md = V3(Math.sin(th), Math.sin(inc) * Math.cos(th), Math.cos(th) * Math.cos(inc)).normalize();
+      yv.position.copy(GC0).addScaledVector(md, GRX * 2); yv.visible = G > 0.02; yv.material.opacity = smooth(0.02, 0.6, G);
+      U.uSun.value.copy(sunDir).lerp(md.clone().negate(), G).normalize();
+      U.uAmb.value.copy(AMB0).lerp(V3(0.30, 0.22, 0.50), G);
+    }
+    const cp = camera.position;
+    if (G > 0) {
+      controls.maxPolarAngle = Math.PI; controls.minDistance = G > 0.6 ? GRX * 1.06 : 0.6;
+      controls.update();
+      const dc = cp.distanceTo(GC0) - GRX, nn = clamp(dc * 0.04, 0.5, 200); if (Math.abs(nn - camera.near) > camera.near * 0.15) { camera.near = nn; camera.updateProjectionMatrix(); }
+    } else if (flyMode) {
+      cp.x = clamp(cp.x, -12000, 13000); cp.z = clamp(cp.z, -9000, 9000); cp.y = clamp(cp.y, ground(cp.x, cp.z) + CLEAR, 22000);
+      controls.target.copy(cp).add(V3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))); camera.lookAt(controls.target);
+    } else {
+      const tg = controls.target; controls.maxPolarAngle = tg.y - ground(tg.x, tg.z) > 20 ? 2.2 : 1.53;   /* looking up is allowed around a point in the air (Elukhor, the sky) */
+      controls.update();
+      tg.x = clamp(tg.x, -9000, 10000); tg.z = clamp(tg.z, -7000, 7000); tg.y = clamp(tg.y, -10, 15000);
+      const g = ground(cp.x, cp.z) + CLEAR; if (cp.y < g) cp.y = g;
+    }
+    if (G === 0) { const nn = clamp((cp.y - ground(cp.x, cp.z)) * 0.08, 0.1, 1); if (Math.abs(nn - camera.near) > camera.near * 0.15) { camera.near = nn; camera.updateProjectionMatrix(); } }
+    sky.position.copy(cp); U.uFogD.value = 0.000055 * mix(1, 0.45, smooth(1500, 6000, cp.y)) * mix(1, 0.55, smooth(8000, 18000, cp.y)) * (1 - 0.8 * G);
+    animate(reduce ? 0 : t);
+    updateLabels();
+    // resolution follows the frame rate, but slowly and never back and forth: a change of resolution is itself a visible flicker
+    if (!lockPR && t - adaptT > 2) {
+      adaptT = t;
+      if (ema > 40 && PR > 0.9) { PR = Math.max(0.9, PR * 0.9); resize(); lastDrop = t; }
+      else if (ema < 15 && PR < maxPR && t - lastDrop > 30) { PR = Math.min(maxPR, PR * 1.08); resize(); }
+    }
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  }
+  await tick(1, 'พร้อมแล้ว');
+  const [c0, t0] = viewOf(OVER);
+  camera.position.set(-2500, 3200, 6500); controls.target.copy(t0).add(V3(-300, 0, 400)); camera.lookAt(controls.target);
+  flyTo(c0, t0, reduce ? 0.01 : 6);
+  current = 'overview'; chips.overview.setAttribute('aria-current', true);
+  requestAnimationFrame(frame);
+  const ld = $('#load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 1500);
+  window.agrScene = { uDet, uPR, patchDone: () => !pJob, heightAt, camera, controls, go, PL, viewOf, setGlobe, setPR: v => { PR = v; lockPR = true; resize(); }, setFly, setNav, keys, setView: (c, t) => { fly = null; if (flyMode) setFly(false); camera.position.set(...c); controls.target.set(...t); controls.update(); }, renderer, post, scene, rt, chains: RV.length };
+}
+
+if (!window.THREE || !THREE.OrbitControls) msgEl.textContent = 'โหลดไลบรารี 3 มิติไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง';
+else main().catch(err => { msgEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message; console.error(err); });
+}
+</script>
+</body>
+</html>
