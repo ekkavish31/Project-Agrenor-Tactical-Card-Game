@@ -6,7 +6,7 @@
      Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: landmarks where the village illustration has them,
      the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
      camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
-     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) -->
+     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles) -->
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif}
 canvas{display:block;touch-action:none}
@@ -23,14 +23,16 @@ canvas{display:block;touch-action:none}
 <div id="bar" hidden>
  <button id="rl" title="หมุนกล้องซ้าย (Q)">⟲</button><button id="rr" title="หมุนกล้องขวา (E)">⟳</button>
  <button id="zi" title="ซูมเข้า">＋</button><button id="zo" title="ซูมออก">－</button>
+ <button id="nt" title="กลางวัน / กลางคืน (N)">🌙</button><button id="fxb" class="on" title="เอฟเฟกต์ ควัน ไฟ น้ำ ธง">เอฟเฟกต์</button>
  <button id="sh" class="on">เงา</button><button id="hd" class="on">ความคมสูง</button>
 </div>
-<div id="help" hidden>เดิน: WASD / ลูกศร หรือแตะพื้น · หมุนกล้อง: Q / E · ซูม: ล้อเมาส์</div>
+<div id="help" hidden>เดิน: WASD / ลูกศร หรือแตะพื้น · หมุนกล้อง: Q / E · ซูม: ล้อเมาส์ · กลางคืน: N</div>
 <script src="js/asset-catalog-3d.js"></script>
 <script src="js/vendor/three-glb.js"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
+import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D;
 const seed = +(Q.get('seed') || 17), town = Q.get('town') || 'fernvale', LOW = Q.get('q') === 'low';
@@ -49,12 +51,23 @@ let PR = LOW ? 1 : Math.min(devicePixelRatio, 2); R.setPixelRatio(PR); R.setSize
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
+prepareCloth(THREE, MODELS);   // banners / hanging signs become their own waving mesh (js/town3d/fx3d.js)
 const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096 });
 const W = townBlocks(L, info);
-S.add(new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6));
+const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normalize();
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
+// ---- effects (smoke, fire, lamps, water, cloth) and night: lamps carry the town in soft gold → amber light
+const FX = buildFX(THREE, S, L, MODELS);
+let night = Q.has('night') ? 1 : 0, nightShow = night, fxOn = true;
+const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
+  NIGHT = { sky: new THREE.Color(0x232638), hs: new THREE.Color(0x8c86c4), hg: new THREE.Color(0x4a3428), sun: new THREE.Color(0xa0a8e0) };
+function sky(k) {
+  S.background.copy(DAY.sky).lerp(NIGHT.sky, k); hemi.color.copy(DAY.hs).lerp(NIGHT.hs, k); hemi.groundColor.copy(DAY.hg).lerp(NIGHT.hg, k);
+  hemi.intensity = 1.6 - 0.8 * k; sun.color.copy(DAY.sun).lerp(NIGHT.sun, k); sun.intensity = 2.8 - 2.25 * k;
+}
+const FXG = S.children.filter(o => o.isPoints || (o.isInstancedMesh && (o.material.isShaderMaterial || o.geometry.attributes.aHang)));
 
 // ---- hero: the game's 4-direction walk frames on a sprite that always faces the camera
 const TL = new THREE.TextureLoader(), DIRS = ['sw', 'se', 'ne', 'nw'], FR = {};
@@ -80,7 +93,7 @@ function camera() {
 }
 // ---- input: keys, or tap/click the ground to walk there
 const keys = new Set(); let goal = null;
-addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
+addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'n' || e.key === 'N') night = 1 - night; if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 const turnCam = s => { yaw += s * Math.PI / 2 };
@@ -90,6 +103,8 @@ R.domElement.addEventListener('pointerdown', e => {
   if (ray.ray.intersectPlane(groundPlane, hitP)) goal = { x: hitP.x, z: hitP.z };
 });
 addEventListener('wheel', e => { ppu = Math.max(8, Math.min(80, ppu * (e.deltaY > 0 ? 0.9 : 1.1))) }, { passive: true });
+$('nt').onclick = () => night = 1 - night;
+$('fxb').onclick = () => { fxOn = !fxOn; for (const o of FXG) if (!o.geometry.attributes.aHang) o.visible = fxOn; $('fxb').classList.toggle('on', fxOn) };
 $('rl').onclick = () => turnCam(-1); $('rr').onclick = () => turnCam(1);
 $('zi').onclick = () => ppu = Math.min(80, ppu * 1.2); $('zo').onclick = () => ppu = Math.max(8, ppu / 1.2);
 $('sh').classList.toggle('on', !LOW); $('hd').classList.toggle('on', !LOW);
@@ -124,6 +139,8 @@ function frame(t) {
   yawShow += (yaw - yawShow) * Math.min(1, dt * 8);
   hero.position.set(P.x, 0, P.z); shadow.position.set(P.x, 0.02, P.z);
   heroMat.map = FR[P.dir][P.f ? Math.floor(P.f) % 6 : 0];
+  nightShow += (night - nightShow) * Math.min(1, dt * 2.5); sky(nightShow); $('nt').textContent = night ? '☀️' : '🌙';
+  FX.update(t / 1000, { ppu: ppu * PR, night: nightShow });
   camera(); R.render(S, C);
   frames++; acc += raw;
   if (acc >= 0.5) { fps = frames / acc;
@@ -131,6 +148,6 @@ function frame(t) {
     frames = 0; acc = 0; worst = 0; }
   requestAnimationFrame(frame);
 }
-window.WALK = { P, L, W, draws, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
+window.WALK = { P, L, W, draws, FX, setNight: k => { night = nightShow = k }, frame, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
 requestAnimationFrame(frame);
 </script></body></html>
