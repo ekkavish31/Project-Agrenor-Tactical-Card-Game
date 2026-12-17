@@ -1,0 +1,111 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พรีวิวแผนที่โลก · มาตราส่วนตาม Lore</title>
+<!-- v98.1488 · PREVIEW of the world map on the Lore Companion scale (creator 15–16 Dec 2026 "ปรับทั้งขนาด และรูปร่าง พื้นผิว map ด้วยทั้งหมด ให้สอดคล้องของใหม่" ·
+     "ส่งเข้า repo เปน previewer แยกไว้ก่อน"). The game itself is unchanged: world-map.html?world=lore swaps in js/world-lore.js (tools/build-world-lore.py),
+     plays on its own copy of the save (js/world-state.js) and keeps the village / farm buttons on the map. This page explains it, compares the land, and opens it. -->
+<link rel="stylesheet" href="css/thai-font.css?v=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #14110d; color: #e8dcc2; font: 15px/1.55 'Sarabun', 'Noto Sans Thai', system-ui, sans-serif }
+  a { color: #e2c27a }
+  .bar { display: flex; gap: 10px; align-items: center; padding: 8px 14px; background: #201a12; border-bottom: 1px solid #4a3c26; position: sticky; top: 0; z-index: 2 }
+  .bar h1 { font-size: 17px; margin: 0 auto 0 0; color: #f0d9a0; font-weight: 600 }
+  button { font: inherit; color: #20180c; background: #d8b46a; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer }
+  button.ghost { background: transparent; color: #e2c27a; border: 1px solid #6a5634 }
+  button:hover { filter: brightness(1.1) }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px }
+  .note { background: #1d1811; border: 1px solid #3d3122; border-radius: 8px; padding: 12px 18px; margin-bottom: 16px }
+  .note li { margin: 4px 0 }
+  .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+  .maps figure { margin: 0; background: #1d1811; border: 1px solid #3d3122; border-radius: 8px; padding: 10px }
+  .maps figcaption { font-weight: 600; color: #f0d9a0; margin-bottom: 6px }
+  .maps canvas { width: 100%; height: auto; display: block; border-radius: 4px }
+  .pin { position: relative }
+  .pin span { position: absolute; transform: translate(-6px, -50%); padding-left: 12px; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; white-space: nowrap; pointer-events: none }
+  .pin span::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -5px; border-radius: 50%; background: #d33; border: 1px solid #fff }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 13px; color: #cbbd9f }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid #0005 }
+  .stats { font-size: 13px; color: #b9ab8c; margin-top: 6px }
+  #play { position: fixed; inset: 49px 0 0 0; width: 100%; height: calc(100% - 49px); border: 0; display: none; background: #000 }
+  body.playing main { display: none }
+  body.playing #play { display: block }
+  @media (max-width: 760px) { .maps { grid-template-columns: 1fr } }
+</style></head><body>
+<div class="bar"><h1>พรีวิวแผนที่โลก · มาตราส่วนตาม Lore</h1>
+  <button class="ghost" id="info" style="display:none">← คำอธิบาย</button>
+  <button class="ghost" id="reset" title="ลบเซฟของพรีวิว แล้วเริ่มจากสำเนาเซฟเกมจริงอีกครั้ง">↺ เริ่มพรีวิวใหม่</button>
+  <button id="open">▶ เปิดแผนที่พรีวิว</button></div>
+<main>
+  <div class="note"><ul>
+    <li><b>ขนาด</b> ช่องหกเหลี่ยมหนึ่งช่องกว้าง <b>17.4 กม.</b> (ช่องเล็กที่เดินในเกม 8.7 กม.) จากเดิม 12 / 6 กม. ตามมาตราส่วนโลกใน Lore Companion จำนวนช่องและตำแหน่งเมืองเท่าเดิม</li>
+    <li><b>ภูมิประเทศ</b> อ่านใหม่จากภาพวาดแผนที่ของผู้สร้าง: Nor'Qrad เป็นเทือกเขาสูงต่อเนื่องเป็นแนวยาว ไม่ใช่หุบเขากลางที่ราบ ลานหิมะที่เรียบยังเดินได้ ภูเขาไฟทางใต้เป็นเถ้าและลาวา</li>
+    <li><b>เวลาเดินทาง</b> ชั่วโมงต่อช่อง ×1.45 (ความเร็วเดินเท่าเดิม ระยะไกลขึ้น) จึงเดินนานขึ้น ใช้เสบียงและค้างแรมมากขึ้น ระยะของกฎต่าง ๆ (ใกล้เมือง ใกล้ชายแดน) ยังครอบคลุมช่องเท่าเดิม</li>
+    <li><b>เซฟแยก</b> พรีวิวเริ่มจากสำเนาเซฟเกมจริง เดินในนี้ไม่กระทบเกมจริง ปุ่มเข้าหมู่บ้านและฟาร์มปิดไว้ (ปุ่มเหล่านั้นพาไปหน้าเกมจริง)</li>
+  </ul></div>
+  <div class="maps">
+    <figure><figcaption>แผนที่ในเกมตอนนี้</figcaption><div class="pin"><canvas id="cOld"></canvas></div><div class="stats" id="sOld"></div></figure>
+    <figure><figcaption>แผนที่ใหม่ตาม Lore (พรีวิว)</figcaption><div class="pin"><canvas id="cNew"></canvas></div><div class="stats" id="sNew"></div></figure>
+  </div>
+  <div class="legend" id="legend"></div>
+</main>
+<iframe id="play" title="แผนที่พรีวิว"></iframe>
+<script src="js/world-norchorthal-k2.js?v=v98.1308"></script><script src="js/world-lore.js?v=v98.1488"></script>
+<script>
+(function () {
+  'use strict';
+  const LAND = { w: ['#2f5f80', 'น้ำ'], g: ['#8fae5a', 'ทุ่งหญ้า'], f: ['#4f7a3a', 'ป่า'], r: ['#9a8f78', 'หิน'], h: ['#b3a065', 'เนินเขา'], H: ['#8c7652', 'ไหล่เขาสูง'],
+    n: ['#dfe6ea', 'ลานหิมะ'], m: ['#5f5750', 'ภูเขา (เดินไม่ได้)'], M: ['#f6f8fa', 'ยอดเขาหิมะ (เดินไม่ได้)'], s: ['#5f7c5c', 'บึง'], d: ['#d9c79a', 'หาด'], a: ['#4d413c', 'เถ้าภูเขาไฟ'], v: ['#c0461e', 'ลาวา'] };
+  const NAME = { home: 'เฟิร์นเวล', frost: 'ศาลถ้ำเขาหิมะ', den: 'ถ้ำจ่าฝูง', mine: 'เหมืองหินร้าง', ruin: 'วิหารจมบึง', brookmere: 'บรู๊คเมียร์', haven: 'ท่าเรือฟาลเฟรน', northgate: 'ด่านเมียร์นูล' };
+  const SAVES = ['agrenor-lore-preview-game-v1', 'agrenor-world-lore-preview-v1', 'agrenor-leads-lore-preview-v1'];   /* js/world-state.js (lore preview) */
+  /* WebGL only (AGENTS.md rule): one texel per half hex — a hex is two texels wide, odd rows shifted by one — uploaded as a texture and drawn on one quad;
+     the names are HTML labels on top. Without WebGL the picture is left out and the numbers stay. */
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  function paint(cv, W, H, px) {
+    const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: true }); if (!gl) return false;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.viewport(0, 0, cv.width, cv.height); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true;
+  }
+  function draw(cv, N, st) {
+    if (!N) { st.textContent = 'โหลดข้อมูลแผนที่ไม่ได้'; return }
+    const W = 2 * N.cols + 1, H = N.rows, px = new Uint8Array(W * H * 4).fill(255), n = {}, RV = hex('#4f93c4');
+    for (let r = 0; r < H; r++) for (let c = 0; c < N.cols; c++) {
+      const t = N.grid[r][c]; n[t] = (n[t] || 0) + 1;
+      let col = hex((LAND[t] || ['#ff00ff'])[0]); if (N.river[r][c] === '1' && t !== 'w') col = col.map((v, i) => Math.round(v * .45 + RV[i] * .55));
+      for (const x of [2 * c + (r & 1), 2 * c + (r & 1) + 1]) px.set([...col, 255], (r * W + x) * 4);
+    }
+    for (let r = 0; r < H; r++) { const x = (r & 1) ? 0 : W - 1, e = hex(LAND.w[0]); px.set([...e, 255], (r * W + x) * 4) }   /* the half texel the row shift leaves empty */
+    cv.width = W * 3; cv.height = Math.round(H * 3 * 1.5 / (Math.sqrt(3) / 2));   /* a texel is half a hex wide (√3/2 · R) and one row tall (1.5 · R) */
+    if (!paint(cv, W, H, px)) { cv.style.display = 'none'; st.textContent = 'เครื่องนี้เปิด WebGL ไม่ได้ จึงไม่แสดงภาพ · '; }
+    else {
+      const box = cv.parentNode; for (const [id, m] of Object.entries(N.marks || {})) {
+        const d = document.createElement('span'); d.textContent = NAME[id] || id;
+        d.style.left = ((2 * m[0] + (m[1] & 1) + 1) / W * 100) + '%'; d.style.top = ((m[1] + .5) / H * 100) + '%'; box.appendChild(d);
+      }
+    }
+    const wall = (n.m || 0) + (n.M || 0), land = N.cols * N.rows - (n.w || 0);
+    st.textContent += `${N.cols}×${N.rows} ช่อง · ช่องละ ${N.km} กม. · ภูเขาที่เดินไม่ได้ ${Math.round(wall / land * 100)}% ของพื้นดิน` + (N.time ? ` · เวลาเดิน ×${N.time}` : '');
+  }
+  draw(document.getElementById('cOld'), window.NORCHORTAL_K2, document.getElementById('sOld'));
+  draw(document.getElementById('cNew'), window.NORCHORTAL_LORE_K2, document.getElementById('sNew'));
+  document.getElementById('legend').innerHTML = Object.values(LAND).filter(v => v[1] !== 'หิน').map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + '<span><i style="background:#4f93c4"></i>แม่น้ำ</span><span><i style="background:#d33;border-radius:50%"></i>เมืองและจุดสำคัญ</span>';
+  const body = document.body, fr = document.getElementById('play'), info = document.getElementById('info'), open = document.getElementById('open');
+  function play() { if (!fr.src) fr.src = 'world-map.html?world=lore'; body.classList.add('playing'); info.style.display = ''; open.style.display = 'none' }
+  open.onclick = play;
+  info.onclick = () => { body.classList.remove('playing'); info.style.display = 'none'; open.style.display = '' };
+  document.getElementById('reset').onclick = () => {
+    for (const k of SAVES) try { localStorage.removeItem(k) } catch (e) { }
+    if (fr.src) { fr.src = 'about:blank'; fr.removeAttribute('src') }
+    if (body.classList.contains('playing')) play();
+  };
+  if (/[?&]play=1/.test(location.search)) play();
+})();
+</script>
+</body></html>

@@ -25,7 +25,7 @@ const TIPS={
  deck:['จัดสำรับ','แต่ละตัวละครมีสำรับของตัวเอง: เคลื่อนที่ 10–30 ใบ แอ็กชัน 14–60 ใบ · ลองชุดสำเร็จรูปก่อนแล้วค่อยปรับ · เพื่อนแต่ละคนมีการ์ดเฉพาะตัว']};
 function tip(k){let c=S();if(!c.tips||typeof s==='undefined'||!s.village||/[?&]editor=/.test(location.search)||navigator.webdriver)return;let seen=s.village.tipsSeen||={};if(seen[k])return;seen[k]=1;save();
  let T=TIPS[k],el=document.createElement('div');el.className='game-tip';el.innerHTML=`<div><h4>💡 ${T[0]}</h4><p>${T[1]}</p><button>เข้าใจแล้ว</button></div>`;el.querySelector('button').onclick=()=>el.remove();document.body.appendChild(el)}
-/* v98.1513 · Fernvale 2D / 3D (phase 1 of the 3D village): village-town.html forwards to village-3d.html when 'fernvale-view-v1' = '3d'. Switching reloads the town frame unless it shows the world map. */
+/* v98.1514 · Fernvale 2D / 3D (phase 1 of the 3D village): village-town.html forwards to village-3d.html when 'fernvale-view-v1' = '3d'. Switching reloads the town frame unless it shows the world map. */
 window.FernvaleView={get(){try{return localStorage.getItem('fernvale-view-v1')==='3d'?'3d':'2d'}catch(e){return '2d'}},set(v){try{localStorage.setItem('fernvale-view-v1',v==='3d'?'3d':'2d')}catch(e){}const V=window.VillageTown;if(V&&V.frame&&!V.onWorld?.()){const gv=(window.GAME_VERSION||{}).v||'';V.frame.src=(v==='3d'?'village-3d.html':'village-town.html')+'?v='+gv}}};
 window.GameSettings={get:S,set(k,v){S()[k]=v;apply();save()},resetTips(){if(s.village)s.village.tipsSeen={};S().tips=true;save();tip('village')},tip,apply};
 apply();
