@@ -116,7 +116,7 @@ one material on the shared atlas, so the page reuses the first material for ever
    clear of other buildings. Then the footpath door → nearest road edge (≤ 14 m), rejected if it crosses a building.
    Site coordinates map to the GLB as x → x, y → −z; the turn uses three.js `rotation.y`.
 5. **Back gardens.** Behind each house a plot as wide as the house (depth 6–8.5 m, else 4.5 or 3.2 m if tight), not on
-   roads, paths, buildings or another plot. Fence (`mira-fence`) on the back and both sides, skipping segments a
+   roads, paths, buildings or another plot. Fences are no longer put round every plot: since v98.1513 `fencePlan()` decides which yards get one (see 'Fences' below).
    neighbour already has. Kinds: `veg` (`kit-garden-bed` grid, dug soil), `flower` (`kit-flower-bed` / lupins in a row and
    a bench), `orchard` (small round / blossom trees in a row), `yard` (woodpile, woodshed, barrels, wheelbarrow … along the
    back fence). Ground under the plot is painted (soil, mown lawn or packed earth).
@@ -174,3 +174,13 @@ one material on the shared atlas, so the page reuses the first material for ever
 - Landmarks unique to Fernvale carry `only: ['fernvale']` in the catalog, so themes never pick them for other towns.
 - The walk page `fernvale-3d.html` is a test page (user chose "separate page first", 17 Dec). Do not wire 3D towns into
   the game map until the user says.
+
+## Fences (v98.1513 · 17 Dec 2026)
+
+`fencePlan()` in `js/town3d/towngen.js` runs after the back gardens. Order: `fence: {type, shape}` on a plan entry > the
+building's role (`FENCE_ROLES`: inn/hall iron court, temple iron ring, guild stone court, smith wood court, farm rail paddock …)
+> the owner's `job` (`FENCE_JOBS`) > an ordinary house by tier (`FENCE_TIER` 20/30/40/50 %). Cap 45 % of houses, ≤3 house
+fence kinds (`K.fences.house`, from the catalog in `themeFor`, or a plan's `fences`), one kind per street. Shapes: front, back,
+ring, court, side (a walled yard beside the building), paddock; a shape that does not fit falls back to a smaller one. Pieces:
+4/2/1 m, `-post` on every corner and open end (a little stouter than a piece's own post), `-gate` where the footpath crosses.
+Kinds: picket wood rail iron stone (walls.py) and hedge (trees.py, no posts). Check: `node tools/test-fence-plan.cjs`.

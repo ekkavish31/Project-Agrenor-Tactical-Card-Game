@@ -1195,10 +1195,14 @@
   if (exceptOwner !== 'inn') { const f = fenceParts(); if (f) f.parts.forEach((p, i) => out.push({ id: 'fence:' + i, owner: 'inn', parts: [p.fp] })) }
   return out
  }
- function simsSpot(E, raw, grid, tol) {
+ const solidName = id => id.startsWith('bld:') ? ownerName(id.slice(4)) : id.startsWith('fence:') ? 'รั้วเหล็ก 3D' : id.startsWith('plot:') ? 'แปลง' + ownerName(id.slice(5)) : (frame.find(e => e.key === id)?.label || 'ของชิ้นอื่น').replace(/\s*\(เพิ่มเอง\)/, '');
+ const blockedMsg = ids => 'ขยับต่อไม่ได้ · ชนกับ ' + [...new Set(ids.map(solidName))].slice(0, 3).join(', ') + ' (กด V = วางซ้อน)';
+ function simsSpot(E, raw, grid, tol, stay) {
   const BS = window.BuildSnap, g0 = E.geo || E.ov || {}, block = !!g0.block, parts = partsAt(g0, 0, 0, block);
   const r = BS.place({ parts, want: raw, grid, others: solidWorld([E.key]), step: window.VillageGrid.stepCells(modeNow()), tol: altHeld ? 0 : (tol ?? .35), collide: block && !stackOn() });
   snapGhost = { parts: parts.map(p => ({ u0: p.u0 + r.u, u1: p.u1 + r.u, v0: p.v0 + r.v, v1: p.v1 + r.v })), block, ok: r.free || !block, pushed: !!r.pushed, guides: r.guides, wanted: r.wanted };
+  if (stay && r.pushed && r.wanted.every(id => BS.hitsAt(parts, stay.u, stay.v, solidWorld([E.key])).length && BS.hitsAt(parts, stay.u, stay.v, solidWorld([E.key])).includes(id))) { snapGhost.pushed = false; return { u: grid.u, v: grid.v } }   /* already overlapping it before the step: not a new block */
+  if (stay && r.pushed) { flashStatus(blockedMsg(r.wanted)); return stay }   /* a one-step nudge into something: stay put instead of jumping away */
   return { u: r.u, v: r.v }
  }
  /* the ghost under a dragged piece: its frame green (fits) / red (overlaps, stack mode) / amber (pushed out of what it was dropped on) + the edges it snapped to (yellow lines) */
@@ -1229,16 +1233,33 @@
   return { du: +o.du.toFixed(4), dv: +o.dv.toFixed(4) }
  }
  /* arrow keys / buttons: one grid step (Shift = 4 steps), along the screen axes */
- function nudgeGrid(ax, ay, mult) {
+ /* v98.1486 · arrows / ขยับ buttons step along the GAME's diagonal axes (creator 16 Dec 2026): du = +1 → ↘ (along u) · dv = +1 → ↙ (along v).
+    Keys: → = ↘ · ← = ↖ · ↓ = ↙ · ↑ = ↗ (the screen arrows turned 45°) · Alt + arrows = the old screen-axis step */
+ const ISO_KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+ function nudgeIso(du, dv, mult) {
+  if (!place) return;
+  if (place.keys.length) return nudgeGrid(0, 0, mult, du, dv);
+  const o = loc(place.id); if (!o || !UX.gridPlace) return;
+  const st = window.VillageGrid.stepCells(modeNow()) * mult;
+  UX.checkpoint();
+  window.__isoNudge = true; let q; try { q = UX.gridPlace(o, o.x * MX + (du - dv) * 28 * st, o.y * MY + (du + dv) * 14 * st) } finally { window.__isoNudge = false }
+  if (placeGhost?.pushed) { const w = placeGhost.wanted; placeGhost = null; flashStatus(blockedMsg(w)); return }   /* blocked: stay put instead of jumping away */
+  placeGhost = null;
+  o.x = Math.max(6, Math.min(94, q.x)); o.y = Math.max(15, Math.min(88, q.y));
+  try { UX.refresh() } catch (e) { }
+  UX.persist(); render()
+ }
+ function nudgeGrid(ax, ay, mult, du = null, dv = null) {
   if (!place?.keys.length) return;
   const G = window.VillageGrid, mode = modeNow(), st = G.stepCells(mode) * mult, solo = place.keys.length === 1;
   UX.checkpoint();
   for (const k of place.keys) {
    const E = frame.find(e => e.key === k), b = E && baseOf(E.owner);
    if (!E || !b) continue;
+   if (du != null) { ax = (du - dv) * .5; ay = (du + dv) * .5 }   /* free pieces: a quarter cell along the diagonal */
    if (data.edit[k]?.free) { const d = canonDelta(b, ax * 2 * mult, ay * 2 * mult), o = ovOf(k); o.du = +((o.du || 0) + d.du).toFixed(4); o.dv = +((o.dv || 0) + d.dv).toFixed(4); continue }
-   const cur = G.snapPoint(E.x, E.y, mode), q = G.snapPoint(cur.x + ax * 56 * st, cur.y + ay * 28 * st, mode),
-    c = solo ? (window.BuildSnap ? simsSpot(E, { u: q.u, v: q.v }, { u: q.u, v: q.v }, 0) : freeCell(E.owner, k, { u: q.u, v: q.v })) : { u: q.u, v: q.v }, p = G.project(c.u, c.v),
+   const cur = G.snapPoint(E.x, E.y, mode), q = du != null ? G.snapPoint(cur.x + (du - dv) * 28 * st, cur.y + (du + dv) * 14 * st, mode) : G.snapPoint(cur.x + ax * 56 * st, cur.y + ay * 28 * st, mode),
+    c = solo ? (window.BuildSnap ? simsSpot(E, { u: q.u, v: q.v }, { u: q.u, v: q.v }, 0, G.unproject(E.x, E.y)) : freeCell(E.owner, k, { u: q.u, v: q.v })) : { u: q.u, v: q.v }, p = G.project(c.u, c.v),
     r = canonDelta(b, p.x - E.ax, p.y - E.ay), ov = ovOf(k);
    ov.du = +r.du.toFixed(4);
    ov.dv = +r.dv.toFixed(4)
@@ -1767,8 +1788,8 @@
   } [e.key];
   if (!k) return;
   e.preventDefault();
-  if (place.keys.length) nudgeGrid(k[0], k[1], e.shiftKey ? 4 : 1);
-  else nudge(k[0] * (e.shiftKey ? 10 : 2), k[1] * (e.shiftKey ? 10 : 2))
+  if (e.altKey) { if (place.keys.length) nudgeGrid(k[0], k[1], e.shiftKey ? 4 : 1); else nudge(k[0] * (e.shiftKey ? 10 : 2), k[1] * (e.shiftKey ? 10 : 2)); return }   /* Alt = old screen-axis step (a building: its picture by 2 px) */
+  const d = ISO_KEYS[e.key]; nudgeIso(d[0], d[1], e.shiftKey ? 4 : 1)
  });
 
  const UPLOAD_KEY='project-a-uploaded-decor-v1';
@@ -2152,7 +2173,7 @@
   npc: pct
  };
  const sec = (id, title, html, def) => `<details class="aeSec" data-sec="${id}" ${(secOpen.has(id) ? secOpen.get(id) : def) ? 'open' : ''}><summary>${title}</summary>${html}</details>`;
-  const nudgeHtml = `<div class="row" style="align-items:center"><span>ขยับ 1 ช่องกริด</span><div class="nudge"><span></span><button data-n="0,-2">↑</button><span></span><button data-n="-2,0">←</button><button data-n="0,2">↓</button><button data-n="2,0">→</button></div><small class="sub" style="margin:0">ลากบนแผนที่ก็เข้ากริด · ลูกศร = 1 ช่อง (Shift ×4) · Q สลับ 1×1/2×2</small></div>`;
+  const nudgeHtml = `<div class="row" style="align-items:center"><span>ขยับ 1 ช่องกริด<small style="display:block;color:#b9b49a;font-size:11px">ตามแนวเฉียงของเกม</small></span><div class="nudge"><button data-d="-1,0" title="ถอยหลังตามแนว ↖ (ลูกศรซ้าย)">↖</button><span></span><button data-d="0,-1" title="ถอยหลังตามแนว ↗ (ลูกศรขึ้น)">↗</button><button data-d="0,1" title="มาข้างหน้าตามแนว ↙ (ลูกศรลง)">↙</button><span></span><button data-d="1,0" title="มาข้างหน้าตามแนว ↘ (ลูกศรขวา)">↘</button></div><small class="sub" style="margin:0">ลากบนแผนที่ก็เข้ากริด · ลูกศร → ↘ · ← ↖ · ↓ ↙ · ↑ ↗ (Shift ×4 · Alt = ขยับตามจอแบบเดิม) · Q สลับ 1×1/2×2</small></div>`;
  let sliding = false;
  // a slider gesture = one undo step; the value is written live, saved when released
  function bindSliders(write, done) {
@@ -2394,10 +2415,9 @@
    items: tabItems,
    lead: tabLead
   })[place.tab](body, o, items);
-  panel.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
-   const [x, y] = b.dataset.n.split(',').map(Number);
-   if (place.keys.length) nudgeGrid(Math.sign(x), Math.sign(y), 1);
-   else nudge(x, y)
+  panel.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+   const [du, dv] = b.dataset.d.split(',').map(Number);
+   nudgeIso(du, dv, 1)
   })
  }
 
@@ -3453,6 +3473,7 @@
   buildingOrder,
   /* v98.1485 · a PLACE with a red frame dragged on the map: its red frame snaps to / is pushed off the red frames of everything else (other places, their pieces, the 3D fence)
      and the plots of places without a red frame. null = the place has no red frame (the old plot rule applies) */
+  nudgeBlocked: () => !!placeGhost?.pushed,   /* v98.1486 · the last place snap had to push the place off something (a one-step nudge then stays put) */
   placeSnap(o, raw, grid, mode) {
    const t = data.buildings[o.id]; if (!window.BuildSnap || !t?.block) return null;
    const c0 = center(o), parts = partsAt({ zb: t.zb, blockU: t.blockU, blockV: t.blockV, fw: t.fw, fh: t.fh }, 0, 0, true), F = window.VillageFootprint;
@@ -3460,7 +3481,9 @@
    const all = solidWorld(), others = all.filter(x => x.owner !== o.id);
    for (const x of all) if (x.owner === o.id && !x.id.startsWith('bld:')) for (const q of x.parts) parts.push({ u0: q.u0 - c0.u, u1: q.u1 - c0.u, v0: q.v0 - c0.v, v1: q.v1 - c0.v });
    for (const l of locations) if (l !== o && !data.buildings[l.id]?.block && F) { const r = F.worldRect(l, center(l)); others.push({ id: 'plot:' + l.id, parts: [{ u0: r.iu / 4, u1: (r.iu + r.w) / 4, v0: r.iv / 4, v1: (r.iv + r.h) / 4 }] }) }
-   const r = window.BuildSnap.place({ parts, want: raw, grid, others, step: window.VillageGrid.stepCells(mode || modeNow()), tol: altHeld ? 0 : .35, collide: !stackOn() });
+   let r = window.BuildSnap.place({ parts, want: raw, grid, others, step: window.VillageGrid.stepCells(mode || modeNow()), tol: altHeld || window.__isoNudge ? 0 : .35, collide: !stackOn() });
+   /* a one-step nudge is not blocked by what the place ALREADY overlaps (old layouts): only something new in the way stops it */
+   if (window.__isoNudge && r.pushed) { const now = new Set(window.BuildSnap.hitsAt(parts, c0.u, c0.v, others)); if (r.wanted.every(id => now.has(id))) r = { u: grid.u, v: grid.v, free: false, hits: r.wanted, wanted: [], guides: [] } }
    placeGhost = { t: performance.now(), parts: parts.map(q => ({ u0: q.u0 + r.u, u1: q.u1 + r.u, v0: q.v0 + r.v, v1: q.v1 + r.v })), block: true, ok: r.free, pushed: !!r.pushed, guides: r.guides, wanted: r.wanted, others };
    return r;
   },
