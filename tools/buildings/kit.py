@@ -671,6 +671,33 @@ def building(r):
    for j in [-1,1]:
     box(i*UL/2,j*UD/2,H+.4,.34,.34,1.0,pick(rock));cyl(i*UL/2,j*UD/2,H+1.0,.2,.2,rock[3],8);gem(i*UL/2,j*UD/2,H+1.15,.14,gold)
    cyl(0,i*(RD/2+.05),top+.5,.05,1.0,gold,6);gem(0,i*(RD/2+.05),top+1.05,.12,gold)
+ if r.get('belltower'):
+  # bell tower on the east side by the front: coursed stone shaft, open belfry with a bronze bell, tiled spire
+  tw=r['belltower'];tx,ty=MX/2+tw/2-.15,-MY/2+tw/2+.2;th=top+.6
+  axis();place("wall",tx,ty,tw+.2,tw+.2)
+  z=0;i=0
+  while z<th-.05:
+   h=min(.36,th-z);off=.25*(i%2)
+   box(tx,ty,z+h/2,tw-.06,tw-.06,h,rock[1])
+   for sx,sy,w_,d_ in [(0,-1,tw,.06),(0,1,tw,.06),(-1,0,.06,tw),(1,0,.06,tw)]:
+    box(tx+sx*tw/2,ty+sy*tw/2,z+h/2,w_-.02 if sy else .06,d_-.02 if sx else .06,h-.03,pick(rock))
+   z+=h;i+=1
+  for zz in [th*.45]:
+   for sx,sy in [(0,-1),(1,0)]:box(tx+sx*(tw/2+.03),ty+sy*(tw/2+.03),zz,.36 if sy else .04,.04 if sy else .36,.7,dark)
+  bz=th+.05;bh=1.5
+  box(tx,ty,bz,tw+.2,tw+.2,.12,rock[3])
+  for sx in [-1,1]:
+   for sy in [-1,1]:box(tx+sx*(tw/2-.12),ty+sy*(tw/2-.12),bz+bh/2,.24,.24,bh,pick(rock))
+  for sx,sy in [(0,-1),(0,1),(-1,0),(1,0)]:
+   box(tx+sx*(tw/2-.12),ty+sy*(tw/2-.12),bz+bh-.12,tw-.1 if sy else .24,.24 if sy else tw-.1,.24,pick(rock))
+  cyl(tx,ty,bz+bh*.55,.32,.5,'b8862f',12,.45);cyl(tx,ty,bz+bh*.27,.36,.08,'a87628',12);gem(tx,ty,bz+bh*.85,.08,iron)
+  box(tx,ty,bz+bh+.06,tw+.3,tw+.3,.12,rock[3])
+  sz=bz+bh+.12;sh=tw*1.5
+  ring=lambda zz,q:[(tx+q*cx_,ty+q*cy_,zz) for cx_,cy_ in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+  for k in range(4):
+   a_,b_=ring(sz,tw/2+.15)[k],ring(sz,tw/2+.15)[(k+1)%4]
+   face(pick(red),a_,b_,(tx,ty,sz+sh))
+  cyl(tx,ty,sz+sh+.25,.04,.5,gold,6);box(tx,ty,sz+sh+.38,.28,.04,.05,gold)
  c=r.get('chimney')
  if c:
   axis();cx,cy=UX+c[0],c[1];chimney(cx,cy,RZ+S*(RW/2-abs(c[0]))+1.7+(1.0 if len(c)>3 else 0),c[2] if len(c)>2 else 'iron',H,c[3] if len(c)>3 else 1.0)
@@ -1007,11 +1034,23 @@ RECIPES.update({
    front_windows=[-1.5,1.5],ground_windows=[-1.4,1.4],chimney=(-1.2,1.6,'pot'),turn=1),
  'log-house':dict(_H,seed=232,style='fernvale',storeys=1,w=5.8,d=7.4,eave=3.4,slope=1.25,base='log',flare=None,entry='plain',door_x=-.8,
    front_windows=[1.4],ground_windows=[-2.4,0,2.4],dormers=[(1,-1.4),(1,1.4)],chimney=(1.6,2.4,'pot',1.2)),
+ 'log-lodge':dict(_H,seed=233,style='fernvale-green',storeys=2,w=5.8,d=6.6,eave=4.6,slope=1.15,jetty=.3,base='log',upper='plaster',flare=None,entry='porch',door_x=0,
+   front_windows=[-1.7,1.7],east_windows=[-1.6,1.4],dormers=[(1,0)],chimney=(-1.4,2.2,'pot',1.2),turn=1),
+ 'log-longhouse':dict(_H,seed=234,style='slate-snow',storeys=1,w=5.6,d=8.6,eave=3.2,slope=1.2,base='log',flare=None,entry='plain',door_x=-.8,
+   front_windows=[1.4],ground_windows=[-3.0,-1.0,1.0,3.0],shed={'w':3.0,'d':4.0,'y':.4},chimney=(1.3,2.8,'iron',1.3)),
+ 'log-hut':dict(_H,seed=235,style='fernvale',storeys=1,w=4.6,d=5.2,eave=2.8,slope=1.55,base='log',flare=None,entry='plain',door_x=.5,
+   front_windows=[-1.1],ground_windows=[-1.2,1.2],chimney=None,ivy=True,turn=1),
  # village chapels: a modest stone church instead of the big domed temple in hamlets and villages
  'chapel':dict(_H,seed=241,style='healer',storeys=1,w=6.0,d=8.6,eave=4.6,slope=1.6,base='stone',flare=None,entry='arch-hood',door_x=0,
-   front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],cross=[(1,0,2.6)],spires=True,marker='temple',turn=1),
+   front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],cross=[(1,0,2.6)],spires=True,belltower=2.0,marker='temple',turn=1),
  'chapel-north':dict(_H,seed=242,style='slate-snow',storeys=1,w=6.0,d=8.4,eave=4.4,slope=1.65,base='stone',flare=None,entry='porch',door_x=0,
-   front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],spires=True,marker='temple',turn=1),
+   front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],spires=True,belltower=1.9,marker='temple',turn=1),
+ # Fernvale (17 Dec 2026, from assets/v03/village-map.webp): the long two-wing inn and the blue chapel with its garden
+ 'fernvale-inn':dict(_H,seed=252,style='fernvale',storeys=2,w=10.4,d=8.4,eave=5.4,slope=1.2,jetty=.3,base='stone',upper='half',flare=(.5,.3),entry='porch',door_x=-1.4,
+   front_windows=[-3.6,-1.4,1.4,3.6],front_ground_windows=[-3.6,1.4,3.6],dormers=[(1,-3.0),(1,0),(1,3.0)],wing=dict(w=5.0,d=3.6,x=2.4),
+   awnings=[(2.6,-1.3,1.5,'b23a2a')],chimney=(-3.8,1.8,'stone',1.5),marker='inn',yard='inn'),
+ 'chapel-blue':dict(_H,seed=253,style='slate-blue',storeys=1,w=6.4,d=9.4,eave=4.8,slope=1.7,base='stone',flare=None,entry='arch-hood',door_x=0,
+   front_windows=[-2.0,2.0],ground_windows=[-3.0,-1.0,1.0,3.0],cross=[(1,0,2.8)],spires=True,belltower=2.1,marker='temple',turn=1),
 })
 if __name__=='__main__' and sys.argv[1] in KIT_PROPS:
  fn,(ox,oy)=KIT_PROPS[sys.argv[1]];fn();emit('kit-'+sys.argv[1],'Kit prop · '+sys.argv[1],ox,oy)

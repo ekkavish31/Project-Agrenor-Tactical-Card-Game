@@ -58,6 +58,9 @@
     { id: 'building-north-tall', role: 'house', group: 'house', place: ['street'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['town', 'capital'], note: 'tall all-stone house · dark slate' },
     { id: 'building-log-cabin', role: 'house', group: 'house', place: ['street', 'forest-edge', 'yard-home'], biome: ['forest', 'mine', 'snow'], tier: ['hamlet', 'village', 'camp'], note: 'small log cabin · green tile · porch' },
     { id: 'building-log-house', role: 'house', group: 'house', place: ['street', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['hamlet', 'village', 'camp'], note: 'log house · two dormers' },
+    { id: 'building-log-lodge', role: 'house', group: 'house', place: ['street', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['hamlet', 'village', 'town', 'camp'], note: 'log ground floor · plaster upper storey · porch' },
+    { id: 'building-log-longhouse', role: 'house', group: 'house', place: ['street', 'forest-edge'], biome: ['forest', 'snow', 'mine'], tier: ['hamlet', 'village', 'camp'], note: 'long log house · slate roof · lean-to' },
+    { id: 'building-log-hut', role: 'house', group: 'house', place: ['street', 'forest-edge', 'yard-home'], biome: ['forest', 'temperate'], tier: ['hamlet', 'village', 'camp'], note: 'small steep-roof log hut · ivy' },
     { id: 'building-chapel', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds', 'street'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['hamlet', 'village'], max: 1, note: 'village chapel · stone · blue-green tile' },
     { id: 'building-chapel-north', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds', 'street'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['hamlet', 'village', 'town'], max: 1, note: 'northern chapel · grey stone · snowy slate' },
     /* batch 2 · the other Talchor towns (buildings/towns/*.webp): snow-dusted tiles and slate, grey stone */
@@ -83,6 +86,9 @@
     { id: 'building-brookmere-watermill', role: 'work', group: 'mill', place: ['waterfront', 'farm'], biome: ['temperate', 'lake', 'forest'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/brookmere-watermill.webp', note: 'needs a stream on its wheel side' },
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
     { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
+    { id: 'building-fernvale-hall', role: 'hall', group: 'hall', place: ['plaza'], only: ['fernvale'], max: 1, src: 'v03/village-map.webp', note: 'Fernvale grand hall · two spire towers · blue banners · broad stairs' },
+    { id: 'building-fernvale-inn', role: 'inn', group: 'inn', place: ['plaza', 'street'], only: ['fernvale'], max: 1, src: 'v03/village-map.webp', note: 'Fernvale inn · long half-timber · back wing' },
+    { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, src: 'v03/village-map.webp', note: 'blue-slate chapel with bell tower (Fernvale healer chapel)' },
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
