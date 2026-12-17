@@ -58,7 +58,17 @@
   }
   /* v98.1380 · step 4: the builder's terrain zones (water band · rocky slope · camp fire) painted onto the ground (TownPaint masks) when the town has no saved ground of its own */
   function paintTerrain(P, tid) {
-    const m = tid || id ? get(tid) : null, Z = m?.terrain || []; if (!P || !Z.length) return 0; let n = 0;
+    const m = tid || id ? get(tid) : null, Z = m?.terrain || []; if (!P || (!Z.length && !m?.ground?.length)) return 0; let n = 0;
+    /* v98.1516 · the 2D generator's ground patches (world cells): back gardens (soil beds / clover) and crop fields (rows of soil) */
+    const D = !!P.full;   /* defer the recomposite to one full() at the end (a dab each costs a recomposite) */
+    for (const z of m?.ground || []) {
+      if (z.disc) { const { u: cu, v: cv, r } = z.disc; for (let u = cu - r; u <= cu + r; u += .8) for (let v = cv - r; v <= cv + r; v += .8) if (Math.hypot(u - cu, v - cv) <= r) { const c = proj(u, v); P.dab(z.mat, c.x, c.y, 30, .8, 1, D); n++ } continue }
+      if (z.line) { const [[a, b], [c, d]] = z.line, L = Math.hypot(c - a, d - b); for (let t = 0; t <= L; t += .5) { const q = proj(a + (c - a) * t / L, b + (d - b) * t / L); P.dab(z.mat, q.x, q.y, 14 * (z.w || 1), .8, 1, D); n++ } continue }
+      for (let u = z.u0 + .6; u <= z.u1 - .4; u += .9) for (let v = z.v0 + .6; v <= z.v1 - .4; v += .9) {
+        if (z.rows && ((Math.round((z.u1 - z.u0 > z.v1 - z.v0 ? v - z.v0 : u - z.u0) / .9)) % 3 === 2)) { const c = proj(u, v); P.dab('clover', c.x, c.y, 26, .5, 1, D); n++; continue }
+        const c = proj(u, v); P.dab(z.mat, c.x, c.y, 28, .6, 1, D); n++ }
+    }
+    if (D && n) P.full();
     for (const z of Z) {
       const u0 = z.u0 * K, u1 = z.u1 * K, v0 = z.v0 * K, v1 = z.v1 * K, edge = Math.min(2.5, (v1 - v0) / 3);
       for (let u = u0; u <= u1; u += 1) for (let v = v0; v <= v1; v += 1) {
@@ -85,7 +95,11 @@
       if (dd && TB?.addLinks) { m = JSON.parse(JSON.stringify(m)); TB.addLinks(m, D.filter(x => !x.main), 7) }   /* a copy: the hand map itself never changes */
       return (cache[ck] = fromSub(tag(m), tid)) }
     const SET = root.Settlements; if (!TB || !SET) return null;
-    const spec = TB.specFor(tid, dd ? { district: dd.id } : {}); if (!spec) return null; spec.village = true; const b = TB.build(spec); if (!b) return null;
+    const spec = TB.specFor(tid, dd ? { district: dd.id } : {}); if (!spec) return null; spec.village = true;
+    /* v98.1516 · the 2D town generator (js/town-gen-2d.js · the 3D generator's layout rules on the 2D map) lays the town out in the village format directly · ?gen=old keeps the old plan for comparison */
+    let old = false; try { old = new URLSearchParams(root.location.search).get('gen') === 'old' } catch (e) { }
+    if (root.TownGen2D && !old) { const g = root.TownGen2D.build({ ...spec, from: fromD || null }); if (g) { const m = g.map; if (dd) { m.district = dd.id; m.districtName = dd.name; m.name = (SET.SETTLEMENTS[tid]?.name || tid) + ' · ' + dd.name } return (cache[ck] = m) } }
+    const b = TB.build(spec); if (!b) return null;
     return (cache[ck] = fromSub(tag(b.map), tid));
   }
   /* v98.1484 · TB3: walk through a district gate → the other district's map. In the game the host page (js/village-town-bridge.js) swaps the frame (loading cover + the right frame id);
