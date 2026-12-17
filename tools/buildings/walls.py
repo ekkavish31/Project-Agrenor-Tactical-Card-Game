@@ -13,6 +13,7 @@ SEG=4.0
 paint='efe8d6 e8dfc8 f3ecdc e2d8bf'.split()          # white-washed pickets
 weath='8a7a62 7a6a52 96866c 6e604a'.split()          # weathered grey wood (coast, swamp)
 ivy='4d6a2a 5d7a30 3f5a24 6b8434 557a2e'.split()
+def ivy_n(L):return 3 if L>=SEG else 2 if L>=2 else 1
 def ivy_patch(x,y,z,w,h,n=6):
  for i in range(n):flowers(x+rr(-w/2,w/2),y,z+rr(0,h),rr(.25,.45))
 def cap_pyramid(x,y,z,w,c,h=None):
@@ -27,20 +28,20 @@ def stake(x,y,h,r,c=None):
  c=c or pick([bark,'6b4a2c','5b3f24'])
  cyl(x,y,h/2-.2,r,h-.4,c,8);solid([(x+r*cos(i*tau/8),y+r*sin(i*tau/8),h-.4) for i in range(8)],[(x+.02*cos(i*tau/8),y+.02*sin(i*tau/8),h) for i in range(8)],cut)
 # ---------------------------------------------------------------- fences (one 4 m segment + the post at its west end)
-def fence_picket():
+def fence_picket(L=SEG):
  """white-washed picket fence (decor/fence-picket.webp): square posts with pyramid caps, pointed pickets, two rails, ivy"""
- axis();L=SEG
+ axis()
  post(-L/2,0,1.15,.2,pick(paint),'pyr')
  for z in [.32,.78]:box(0,.05,z,L,.06,.09,pick(paint))
  n=int(L/.24)
  for i in range(n):
   x=-L/2+.2+i*(L-.25)/n;h=rr(.95,1.02)
   box(x,-.01,h/2,.11,.035,h,pick(paint));cap_pyramid(x,-.01,h,.11,pick(paint),.1)
- for i in range(3):ivy_patch(rr(-L/2,L/2),-.06,.05,.8,.6,4)
+ for i in range(ivy_n(L)):ivy_patch(rr(-L/2,L/2),-.06,.05,min(.8,L*.4),.6,4)
  place("fence",0,0,L,.3)
-def fence_wood():
+def fence_wood(L=SEG):
  """dark plank fence (props/picket-fence.webp): heavy capped posts, flat-topped pickets, rails, creeper"""
- axis();L=SEG
+ axis()
  post(-L/2,0,1.35,.24,'6b4a2c','flat');box(-L/2,0,1.47,.18,.18,.1,wood)
  for z in [.35,.9]:box(0,.05,z,L,.07,.1,wood)
  n=int(L/.27)
@@ -48,17 +49,17 @@ def fence_wood():
   x=-L/2+.25+i*(L-.3)/n;h=rr(1.05,1.2)
   c=pick([wood,'5a3a22','6b4a2c']);box(x,-.01,h/2,.15,.045,h,c);cap_pyramid(x,-.01,h,.15,c,.12)
   if i%3==0:gem(x,-.05,.9,.025,iron);gem(x,-.05,.35,.025,iron)
- for i in range(3):ivy_patch(rr(-L/2,L/2),-.06,.05,.6,.9,5)
+ for i in range(ivy_n(L)):ivy_patch(rr(-L/2,L/2),-.06,.05,min(.6,L*.3),.9,5)
  place("fence",0,0,L,.3)
-def fence_rail():
+def fence_rail(L=SEG):
  """split-rail field fence (objects/fence-wood-long.webp): posts and two long rails"""
- axis();L=SEG
- for x in [-L/2,-1,0,1]:box(x,0,.55,.14,.14,1.1,pick([wood,'5a3a22']));cap_pyramid(x,0,1.1,.14,wood,.08)
+ axis()
+ for x in ([-L/2,-1,0,1] if L==SEG else [-L/2+i for i in range(int(L))]):box(x,0,.55,.14,.14,1.1,pick([wood,'5a3a22']));cap_pyramid(x,0,1.1,.14,wood,.08)
  for z in [.45,.85]:beam((-L/2,-.09,z),(L/2,-.09,z+rr(-.03,.03)),.05,pick([wood,'6b4a2c']),6)
  place("fence",0,0,L,.25)
-def fence_iron():
+def fence_iron(L=SEG):
  """iron railing on a stone plinth between stone pillars (props/iron-fence.webp)"""
- axis();L=SEG;grey_stone(False)
+ axis();grey_stone(False)
  ashlar(-L/2,0,.6,.6,0,1.55);box(-L/2,0,1.6,.72,.72,.1,rock[3]);cap_pyramid(-L/2,0,1.65,.6,rock[2],.55);gem(-L/2,0,2.22,.06,rock[3])
  ashlar(0,0,L-.6,.36,0,.5);box(0,0,.53,L-.5,.44,.06,rock[3])
  box(0,0,.66,L-.6,.04,.04,iron);box(0,0,1.32,L-.6,.04,.04,iron)
@@ -67,18 +68,18 @@ def fence_iron():
  for i in range(int((L-.8)/.5)):
   x=-L/2+.65+i*.5
   for j in range(8):a=j*tau/8;box(x+.1*cos(a),0,.98+.1*sin(a),.035,.03,.035,iron)
- for i in range(3):ivy_patch(rr(-L/2,L/2),-.25,.1,.7,1.0,5)
+ for i in range(ivy_n(L)):ivy_patch(rr(-L/2,L/2),-.25,.1,min(.7,L*.35),1.0,5)
  place("wall",0,0,L,.6)
-def wall_stone_low():
+def wall_stone_low(L=SEG):
  """dry-stone garden wall (decor/stone-wall-low.webp): rough coursed blocks, cap stones, moss and flowers"""
- axis();L=SEG;grey_stone(True)
+ axis();grey_stone(True)
  ashlar(0,0,L,.7,0,.85)
  x=-L/2
  while x<L/2-.05:
   w=min(rr(.45,.7),L/2-x);box(x+w/2,0,.92,w-.03,.8,.16,pick(rock));x+=w
- for i in range(9):moss_tuft(rr(-L/2,L/2),rr(-.3,.3),1.0,.35)
- for i in range(8):moss_tuft(rr(-L/2,L/2),-.4,.02,.45)
- for i in range(3):ivy_patch(rr(-L/2,L/2),-.4,.05,.6,.5,4)
+ for i in range(round(9*L/SEG)):moss_tuft(rr(-L/2,L/2),rr(-.3,.3),1.0,.35)
+ for i in range(round(8*L/SEG)):moss_tuft(rr(-L/2,L/2),-.4,.02,.45)
+ for i in range(ivy_n(L)):ivy_patch(rr(-L/2,L/2),-.4,.05,min(.6,L*.3),.5,4)
  place("wall",0,0,L,.75);grey_stone(False)
 def palisade():
  """log palisade (world/watchtower.webp): sharpened stakes on a low earth bank, back rail"""
@@ -295,10 +296,80 @@ def watchtower():
   if abs(((a-0)+pi)%tau-pi)<.38:continue                     # opening on the +x side, in front of the door
   stake(R0*cos(a),R0*sin(a),rr(1.9,2.3),.13)
  grey_stone(False)
+# ---------------------------------------------------------------- short pieces, end / corner posts, open gates (17 Dec 2026)
+# A run of fence = whole 4 m pieces, then 2 m and 1 m pieces to fill it (each piece carries the post at its west end),
+# a POST piece on every corner and open end (a little stouter than a piece's own post, so it wraps it without flicker),
+# and a GATE piece in the gap a yard is entered by. A gate piece is centred on its opening; its leaves stand open inward
+# (+y side) so the opening stays walkable; only the posts / pillars and the open leaves block.
+GATE_W={'picket':1.6,'wood':1.6,'iron':3.0,'rail':4.0,'stone':1.6}   # clear opening of each gate (m)
+def post_piece(kind):
+ axis()
+ if kind=='picket':post(0,0,1.23,.25,pick(paint),'pyr');w=.3
+ elif kind=='wood':post(0,0,1.43,.29,'6b4a2c','flat');box(0,0,1.55,.22,.22,.1,wood);w=.34
+ elif kind=='rail':box(0,0,.6,.19,.19,1.2,pick([wood,'5a3a22']));cap_pyramid(0,0,1.2,.19,wood,.1);w=.24
+ elif kind=='iron':
+  grey_stone(False);ashlar(0,0,.68,.68,0,1.6);box(0,0,1.65,.8,.8,.1,rock[3]);cap_pyramid(0,0,1.7,.66,rock[2],.58);gem(0,0,2.3,.07,rock[3]);w=.8
+ elif kind=='stone':
+  grey_stone(True);ashlar(0,0,.8,.8,0,1.05);box(0,0,1.1,.92,.92,.12,rock[3]);moss_tuft(0,-.45,.05,.4);grey_stone(False);w=.9
+ place("post",0,0,w,w)
+def leaf(hx,k,L,H,kind):
+ """one gate leaf hinged at (hx,0) and swung open 90° inward: it lies along +y, k = which side of the opening it hangs on"""
+ axis(hx,0,1)
+ if kind=='picket':
+  for z in [.32,.78]:box(L/2,-k*.05,z,L,.06,.09,pick(paint))
+  n=max(3,int(L/.2))
+  for i in range(n):x=.1+i*(L-.15)/n;h=rr(.92,.98);box(x,0,h/2,.1,.035,h,pick(paint));cap_pyramid(x,0,h,.1,pick(paint),.09)
+  beam((.08,-k*.06,.3),(L-.08,-k*.06,.8),.03,pick(paint))
+ elif kind=='wood':
+  for z in [.35,.9]:box(L/2,-k*.06,z,L,.07,.1,wood)
+  n=max(3,int(L/.17))
+  for i in range(n):x=.1+i*(L-.15)/n;h=rr(1.05,1.15);c=pick([wood,'5a3a22','6b4a2c']);box(x,0,h/2,.14,.045,h,c);cap_pyramid(x,0,h,.14,c,.11)
+  beam((.1,-k*.07,.35),(L-.1,-k*.07,.9),.035,wood);gem(.12,-k*.1,.35,.03,iron);gem(.12,-k*.1,.9,.03,iron)
+ elif kind=='iron':
+  box(L/2,0,.12,L,.05,.05,iron);box(L/2,0,1.45,L,.05,.05,iron);box(L/2,0,.8,L,.04,.04,iron)
+  for i in range(int(L/.13)):x=.08+i*.13;cyl(x,0,.85,.017,1.5,iron,6);gem(x,0,1.62,.04,iron)
+  for j in range(10):a=j*tau/10;box(L/2+.16*cos(a),0,1.1+.16*sin(a),.035,.03,.035,iron)
+ elif kind=='rail':
+  for z in [.3,.65,1.0]:box(L/2,0,z,L,.06,.11,pick([wood,'6b4a2c']))
+  box(.06,0,.55,.12,.08,1.15,wood);box(L-.06,0,.55,.12,.08,1.15,wood);beam((.1,-.05,.3),(L-.1,-.05,1.0),.04,wood)
+  for z in [.3,1.0]:gem(.05,-.06,z,.035,iron)
+ axis()
+ place("gate-leaf",hx,L/2,.12,L)
+def gate_piece(kind):
+ W=GATE_W[kind];axis()
+ if kind=='picket':
+  for k in [-1,1]:post(k*(W/2+.12),0,1.3,.24,pick(paint),'pyr');place("post",k*(W/2+.12),0,.3,.3)
+  box(0,0,1.95,W+.5,.12,.1,pick(paint))   # a light arch bar over the opening with climbing roses
+  for k in [-1,1]:box(k*(W/2+.12),0,1.65,.1,.1,.6,pick(paint))
+  for i in range(10):flowers(rr(-W/2-.2,W/2+.2),rr(-.12,.12),rr(1.55,2.05),.35)
+  for k in [-1,1]:leaf(k*W/2,k,W/2-.04,1.0,'picket')
+ elif kind=='wood':
+  for k in [-1,1]:post(k*(W/2+.14),0,1.5,.28,'6b4a2c','flat');box(k*(W/2+.14),0,1.62,.2,.2,.1,wood);place("post",k*(W/2+.14),0,.34,.34)
+  for k in [-1,1]:leaf(k*W/2,k,W/2-.04,1.1,'wood')
+ elif kind=='iron':
+  grey_stone(False)
+  for k in [-1,1]:
+   x=k*(W/2+.35);ashlar(x,0,.7,.7,0,1.9);box(x,0,1.95,.82,.82,.1,rock[3]);cap_pyramid(x,0,2.0,.66,rock[2],.55);gem(x,0,2.58,.07,rock[3]);place("pillar",x,0,.8,.8)
+   lamps.append((x,-.4,1.7));gem(x,-.38,1.7,.08,'ffe9a8')
+  for k in [-1,1]:leaf(k*W/2,k,W/2-.04,1.5,'iron')
+ elif kind=='rail':
+  for k in [-1,1]:box(k*(W/2+.1),0,.65,.2,.2,1.3,wood);cap_pyramid(k*(W/2+.1),0,1.3,.2,wood,.1);place("post",k*(W/2+.1),0,.26,.26)
+  leaf(-W/2,-1,W-.08,1.0,'rail')    # one long field gate on the west post, swung right open
+ elif kind=='stone':
+  for k in [-1,1]:
+   x=k*(W/2+.42);grey_stone(True);ashlar(x,0,.8,.8,0,1.15);box(x,0,1.2,.92,.92,.12,rock[3]);moss_tuft(x,-.45,.05,.4);grey_stone(False);place("pillar",x,0,.85,.85)
+ grey_stone(False)
 PARTS={'fence-picket':fence_picket,'fence-wood':fence_wood,'fence-rail':fence_rail,'fence-iron':fence_iron,'stone-wall-low':wall_stone_low,
  'palisade':palisade,'city-wall':city_wall,'city-wall-tower':city_wall_tower,'city-wall-tower-round':city_wall_tower_round,'gatehouse':gatehouse,
  'village-gate':village_gate,'gate-mine':gate_mine,'gate-forest':gate_forest,'gate-swamp':gate_swamp,'gate-coast':gate_coast,'gate-ruins':gate_ruins,
  'gate-frost':gate_frost,'watchtower':watchtower}
+FENCE_FN={'fence-picket':fence_picket,'fence-wood':fence_wood,'fence-rail':fence_rail,'fence-iron':fence_iron,'stone-wall-low':wall_stone_low}
+for _n,_f in FENCE_FN.items():
+ for _l in (2,1):PARTS[f'{_n}-{_l}']=(lambda f=_f,l=_l:f(float(l)))
+FENCE_KIND={'picket':'fence-picket','wood':'fence-wood','rail':'fence-rail','iron':'fence-iron','stone':'stone-wall-low'}   # piece names: <base>-2 · -1 · -post · -gate
+for _k,_b in FENCE_KIND.items():
+ PARTS[_b+'-post']=(lambda k=_k:post_piece(k));PARTS[_b+'-gate']=(lambda k=_k:gate_piece(k))
+
 if __name__=='__main__':
  PART=sys.argv[1];assert PART in PARTS,'parts: '+' '.join(PARTS)
  R.seed(sum(map(ord,PART)));set_tiles(list(kit.HOTEL_RED),['c3592b','d06735','e17c41','813721']);PARTS[PART]();emit('wall-'+PART,'Wall / fence / gate · '+PART)
