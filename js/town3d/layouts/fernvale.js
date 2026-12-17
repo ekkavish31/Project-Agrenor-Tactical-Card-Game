@@ -30,18 +30,16 @@ const R2D = [
 const W = { main: 4.6, exit: 4.6, lane: 3.0 };
 const order = [3, 0, 1, 2, 4, 5, 6, 7, 8, 9];   // the exit road first: the generator puts the village gate at the ends of road 0
 const roads = order.map(i => { const [pts, k] = R2D[i]; return { ctrl: pts.map(([X, Y]) => fromPx(X, Y)), w: W[k], type: k === 'lane' ? 'dirt' : 'cobble', sharp: true } });
-// the east gate of the 2D village (exits["2"]) is joined to the loop by its own short road
-roads.push({ ctrl: [fromPx(3248, 924), fromPct(95.938, 57.5)], w: 4.2, type: 'dirt', sharp: true });
 
 // every place of the 2D village: [id, kind, model, x %, y %, facing]. Models: the 3D model of the picture the 2D village draws
 // for that place (Hotel V5 = the inn picture, Guild V1 = the adventurers' guild, *-a = village-town/<place>.webp).
 const P2D = [   // in placing order: a place that does not fit moves a little, so the small ones near the square go first
-  ['shop', 'shop', 'building-shop-a', 40.126, 36.000889, SE],
+  ['shop', 'shop', 'building-shop-fv', 40.126, 36.000889, SE],
   ['inn', 'inn', 'hotel-v5', 31.25, 30.888889, SW],
-  ['healer', 'healer', 'building-healer-a', 65, 28.444444, SW],
-  ['market', 'market', 'building-market-a', 58.125, 37.222222, SW],
+  ['healer', 'healer', 'building-healer-fv', 65, 28.444444, SW],
+  ['market', 'market', 'building-market-fv', 58.125, 37.222222, SW],
   ['temple', 'temple', 'building-temple-a', 48.75, 22.777778, SW],
-  ['forge', 'smith', 'building-forge-a', 77.1875, 48.833333, SW],
+  ['forge', 'smith', 'building-forge-fv', 77.1875, 48.833333, SW],
   ['guild', 'guild', 'guild-v1', 5.9375, 56.722222, SE],                       // custom-mvq8veu1 สมาคมนักผจญภัย
   ['lin', 'house', 'building-house-mira-b', 78.75, 21.444444, SE],             // custom-mvqaxpl5 บ้านคุณยายลิน
   ['mira', 'house', 'building-house-mira-a', 20.9375, 19.5, SE],               // custom-mvqfrlx9 บ้านคุณครูมิรา
@@ -56,8 +54,11 @@ const P2D = [   // in placing order: a place that does not fit moves a little, s
 ];
 
 export const FERNVALE = {
-  half: 84, plazaR: 11, plazaShape: 'square', villageR: 76,   // the 2D square is a paved square, not a ring
-  extraHomes: 10,   // a few more cottages along the roads than the 2D village has
+  half: 92, plazaR: 11, plazaShape: 'square', villageR: 76,   // the 2D square is a paved square, not a ring
+  extraHomes: 10,
+  tidy: 30, gateEnds: [[0, 0], [5, 1]],   // the two gates of the 2D village (EXIT_ON): south-west (16 %, 94 %) and north-east (92 %, 10 %)   // a few more cottages along the roads than the 2D village has
+  // west of the heroes' home (screen left = −x, +z): kept free for a farm later, a light wood for now (user, 17 Dec)
+  reserve: [{ at: [-74.5, 28], h: [13.5, 20], wood: 0.45 }],
   roads,
   fixed: P2D.map(([id, kind, model, x, y, face]) => ({ id, kind, model, at: fromPct(x, y), face })),
   props: [],
