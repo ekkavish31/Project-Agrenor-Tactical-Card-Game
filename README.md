@@ -1,6 +1,6 @@
 # Project A · Agrenor Tactical Card Game
 
-เวอร์ชันปัจจุบันดูที่ `js/game-version.js` (แสดงบนหน้าแรกของเกม) · งานที่เหลือของ AI: `docs/TODO.md` · งานที่ผู้สร้างต้องทำเอง: `docs/USER-TODO.md` · ประวัติ: `docs/CHANGELOG-TH.md` (ใหม่สุดอยู่ท้ายไฟล์) · กติกาทำงานใน repo: `AGENTS.md`
+เวอร์ชันปัจจุบันดูที่ `js/game-version.js` (แสดงบนหน้าแรกของเกม) · งานที่เหลือของ AI: `docs/TODO.md` · ประวัติ: `docs/CHANGELOG-TH.md` (ใหม่สุดอยู่ท้ายไฟล์) · กติกาทำงานใน repo: `AGENTS.md`
 
 เปิดเกม: `index.html` (ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ เช่น `node tools/dev-server.cjs --port 8810`)
 
