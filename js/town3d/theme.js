@@ -37,7 +37,7 @@ export const DEFAULT_THEME = {
   },
   sig: {},
   count: { villager: [2, 6], hero: [6, 9], mira: [6, 9], market: [6, 10], shop: [3, 6], bakery: [3, 6], healer: [4, 7], temple: [3, 6], forge: [4, 7] },
-  fountain: 'Kit-fountain-a', fence: 'mira-fence', lamp: 'street-lamp-post', bench: 'mira-garden-bench', sign: 'street-signpost',
+  fountain: 'Kit-fountain-a', fence: 'mira-fence', fences: { house: ['picket', 'hedge', 'wood'] }, lamp: 'street-lamp-post', bench: 'mira-garden-bench', sign: 'street-signpost',
   ring: ['kit-flower-bed', 'mira-planter', 'mira-flower-bush'],
   plot: { kinds: [['veg', 4], ['flower', 2], ['orchard', 2], ['yard', 2]], bed: 'kit-garden-bed', crops: [], flower: ['kit-flower-bed', 'mira-lupins'],
     orchard: ['tree-round', 'tree-blossom', 'tree-round-b'], yard: ['street-woodpile', 'hero-woodshed', 'street-rain-barrel', 'street-wheelbarrow', 'hero-chopping-stumps', 'street-hay-bales', 'hero-crate-stack'] },
@@ -100,6 +100,7 @@ export function themeFor(cat, town, seed = 1, over = {}) {
     yards, sig, count,
     fountain: one({ kind: 'building', role: 'fountain' }, null),
     fence: snow ? 'wall-fence-wood' : one({ role: 'fence', place: 'yard-home' }, 'mira-fence'),
+    fences: fenceSet(ids, R, snow, ctx),
     lamp: one({ role: 'light', place: 'street' }, null), bench: one({ role: 'plaza', place: 'plaza', id: 'street-bench' }, 'mira-garden-bench'),
     sign: 'street-signpost',
     ring: ids({ kind: 'prop', place: 'plaza', role: 'garden' }).map(e => e.id),
@@ -125,6 +126,19 @@ export function themeFor(cat, town, seed = 1, over = {}) {
   return K;
 }
 
+// the town's fence kinds (towngen fencePlan): up to 3 house kinds from the catalog entries that fit this town
+// (yard-home fences and the clipped hedge), the realm look first; landmark roles keep their own (FENCE_ROLES)
+const FENCE_ID = { 'wall-fence-picket': 'picket', 'wall-fence-wood': 'wood', 'wall-fence-iron': 'iron', 'wall-fence-rail': 'rail', 'wall-stone-wall-low': 'stone', 'plant-hedge': 'hedge' };
+function fenceSet(ids, R, snow, ctx) {
+  const fit = [...ids({ role: 'fence', place: 'yard-home' }), ...ids({ role: 'wall', place: 'garden' }), ...ids({ id: 'plant-hedge' })].map(e => FENCE_ID[e.id]).filter(Boolean);
+  let kinds = [...new Set(fit)];
+  if (snow) kinds = kinds.filter(k => k !== 'hedge' && k !== 'picket');
+  for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]] }
+  return { house: (kinds.length ? kinds : ['wood']).slice(0, 3) };
+}
+export const FENCE_PIECES = t => { const b = { picket: 'wall-fence-picket', wood: 'wall-fence-wood', rail: 'wall-fence-rail', iron: 'wall-fence-iron', stone: 'wall-stone-wall-low', hedge: 'plant-hedge' }[t];
+  return b ? [b, b + '-2', b + '-1', b + '-gate', ...(t === 'hedge' ? [] : [b + '-post'])] : [] };
+
 export function themeModels(K) {
   const s = new Set([K.fountain, K.fence, K.lamp, K.bench, K.sign, K.gate, K.wallSeg, ...K.villager, ...K.ring, ...K.streetTrees, ...K.plazaFeatures, ...K.roadside, ...K.fieldProps,
     K.plot.bed, ...K.plot.crops, ...K.plot.flower, ...K.plot.orchard, ...K.plot.yard]);
@@ -132,6 +146,7 @@ export function themeModels(K) {
   for (const k in K.yards) K.yards[k].forEach(([m]) => s.add(m));
   for (const k in K.sig || {}) K.sig[k].forEach(m => s.add(m));
   K.wood.forEach(([m]) => s.add(m));
+  for (const t of ['picket', 'wood', 'rail', 'iron', 'stone', 'hedge']) FENCE_PIECES(t).forEach(m => s.add(m));   // houses by kind + every landmark fence
   s.delete(null); s.delete(undefined);
   return [...s];
 }

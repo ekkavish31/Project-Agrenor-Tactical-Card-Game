@@ -47,11 +47,11 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 | W4 | **G1 เมือง** | ทางแยก/เควส/คนที่ต้องเจอ **เข้าถึงได้ในช่วงที่เปิด** — ไม่ชนประตูปิด · จุด `at` ของเควสมีในแผนที่เดิน (หรือเล่นเมื่อเข้าเมืองโดยตั้งใจ) | `audit-town` ภาค E · `tools/audit-quests.cjs` · `tools/audit-crossroads.cjs` |
 | W5 | คนและบริการตามขนาด | ตามมาตรฐานความเข้ม (`docs/TOWN-BUILDER-STANDARD-TH.md` §4) · ทุกคนผ่าน `npc-authoring` ตามระดับ | `audit-town` ภาค F (`tools/report-town-density.cjs`) |
 | W6 | ทุกสถานการณ์ถูกบริบท | เมือง × ช่วงเรื่อง × ตอนจบ × นโยบาย: เมนู/คน/ราคา/บริการตรงสถานะ (หลังจบยังพูดเรื่องสงคราม = ✗ · บทพูดล่วงหน้าที่หลุดทางเมนู = ✗) | `audit-town` ภาค C–D |
-| W7 | ภาพ/ฉาก | ภาพการ์ดเมือง หรือภาพยืมที่ระบุชัด · ฉากหลังบทสนทนาของตัวเอง หรือฉากยืมที่ตั้งใจ · รั้ว (canon/[ข้อเสนอ]) · ภาพที่ขาด → `docs/USER-TODO.md` | `audit-town` ภาค A · `tools/audit-dialogue-backdrops.cjs` |
+| W7 | ภาพ/ฉาก | ภาพการ์ดเมือง หรือภาพยืมที่ระบุชัด · ฉากหลังบทสนทนาของตัวเอง หรือฉากยืมที่ตั้งใจ · รั้ว (canon/[ข้อเสนอ]) · ภาพที่ขาด → ข้อความตอบผู้ใช้ | `audit-town` ภาค A · `tools/audit-dialogue-backdrops.cjs` |
 | W8 | แผนที่เดินได้ | ตามมาตรฐาน TOWN-BUILDER-STANDARD (ไม่ทำกติกาซ้ำที่นี่) · `TownMaps.get` สร้างได้ | `tools/check-town-maps.cjs` · `tools/test-town-builder.cjs` · e2e `tools/e2e-town-maps.cjs` · `tools/e2e-town-walk.cjs` |
 | W9 | เซฟ | คีย์ `@<id>` · `svc` · `townEv` · `policy` · `law` ไม่ชน · เปลี่ยน id = migration | `tools/test-sot-keys.cjs` · กฎ save ownership ใน TODO |
 | W10 | ทะเบียน/precache | ภาพอยู่ใน manifest/precache | `tools/check-manifest-paths.cjs` · `tools/build-precache-list.cjs` |
-| W11 | fps/WebGL | ของที่ไม่ใช่ภาพวาดด้วย WebGL (กฎ AGENTS.md) · ไม่ทำให้ fps ตก | `tools/audit-resolution.cjs` · วัดบนเครื่องจริง = USER-TODO |
+| W11 | fps/WebGL | ของที่ไม่ใช่ภาพวาดด้วย WebGL (กฎ AGENTS.md) · ไม่ทำให้ fps ตก | `tools/audit-resolution.cjs` · วัดบนเครื่องจริง = ข้อความตอบผู้ใช้ |
 | W12 | canon | ชื่อ/ที่ตั้ง/ผู้ปกครอง/รั้ว มีหลักฐาน canon หรือติด [ข้อเสนอ] · ไม่เปิดเผยปริศนาเกินขอบเขต | `tools/audit-lore-text.cjs` · อ่านเทียบเอกสาร canon |
 
 ## 4. ตารางสถานการณ์ (ทำอัตโนมัติใน `tools/audit-town.cjs`)
@@ -66,4 +66,4 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
    - `node tools/test-settlements.cjs` · `node tools/test-town-events.cjs` · `node tools/test-story-world.cjs` · `node tools/test-story-cast.cjs` · `node tools/test-local-people.cjs` · `node tools/test-town-builder.cjs` · `node tools/check-town-maps.cjs`
    - เมืองที่เดินได้: e2e `node tools/e2e-town-walk.cjs` · `node tools/e2e-generated-towns.cjs` · `node tools/e2e-town-maps.cjs` · ย่าน/คนเมือง `node tools/test-town-districts.cjs` · `node tools/e2e-town-districts.cjs` (Playwright ที่ติดตั้งแล้ว · `--trace off`)
    - คน/ทางแยก/เควสของเมือง: `node tools/audit-npc-situations.cjs --npc <id>` · `node tools/audit-crossroads.cjs --id <id>` · `node tools/audit-quests.cjs --step <id>`
-4. **รายงาน:** การ์ดเมือง (TL0–TL4 + ประตู W1–W12: ✅ / ⚠ / ว่าง / รอผู้สร้าง) พร้อม `ไฟล์:บรรทัด` · เรื่องที่ผู้สร้างต้องตัดสิน/ภาพที่ต้องเจน → `docs/USER-TODO.md` · งานค้างของ AI → `docs/TODO.md` · บันทึก `docs/CHANGELOG-TH.md` · แก้โค้ด/ข้อมูลรันไทม์ = ทำตามกฎเวอร์ชันใน TODO
+4. **รายงาน:** การ์ดเมือง (TL0–TL4 + ประตู W1–W12: ✅ / ⚠ / ว่าง / รอผู้สร้าง) พร้อม `ไฟล์:บรรทัด` · เรื่องที่ผู้สร้างต้องตัดสิน/ภาพที่ต้องเจน → ข้อความตอบผู้ใช้ · งานค้างของ AI → `docs/TODO.md` · บันทึก `docs/CHANGELOG-TH.md` · แก้โค้ด/ข้อมูลรันไทม์ = ทำตามกฎเวอร์ชันใน TODO

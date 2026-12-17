@@ -284,6 +284,10 @@ SPECIES={
  'bush':dict(kind='bush',src='nature/bush-small.webp',seed=41,cell='bush',cell2='broad-green',mix=.35,crown=(1.1,1.1,.8),card=.95,lobes=9,per_lobe=34),
  'bush-flowers':dict(kind='bush',src='nature/w1-bush-flowers.webp',seed=42,cell='bush',cell2='flower-bush',mix=.22,tint=(.7,.85,.66),crown=(1.2,1.2,.85),card=1.0,lobes=10,per_lobe=34),
  'hedge':dict(kind='bush',src='decor/hedge-row.webp',seed=43,cell='round-green',cell2='bush',mix=.3,crown=(2.0,.6,.8),card=.9,density=240,box=True),
+ 'hedge-2':dict(kind='bush',src='decor/hedge-row.webp',seed=46,cell='round-green',cell2='bush',mix=.3,crown=(1.0,.6,.8),card=.9,density=240,box=True),
+ 'hedge-1':dict(kind='bush',src='decor/hedge-row.webp',seed=47,cell='round-green',cell2='bush',mix=.3,crown=(.5,.6,.8),card=.9,density=240,box=True),
+ # hedge gate: two clipped stubs either side of a 1.6 m opening joined by a leafy arch over it (17 Dec 2026, fence plan)
+ 'hedge-gate':dict(kind='arch',src='decor/hedge-row.webp',seed=48,cell='round-green',cell2='bush',mix=.3,crown=(.35,.6,.8),card=.9,density=240,box=True,gap=1.6,top=2.35),
  'reeds':dict(kind='tuft',src='nature/w1-reeds.webp',seed=44,cell='reeds',r=1.0,h=1.8,n=46),
  'tall-grass':dict(kind='tuft',src='nature/tall-grass.webp',seed=45,cell='grass',r=.85,h=1.0,n=40),
 }
@@ -314,6 +318,21 @@ def build(name,seed=None):
  if sp.get('kind')=='bush':
   cr=hedge_box(M,rnd,sp) if sp.get('box') else bush(M,rnd,sp);blocks.append(dict(role='bush',x=0,y=0,w=round(2*cr[0]*.8,2),d=round(2*cr[1]*.8,2)) if sp.get('box') else dict(role='bush',x=0,y=0,r=round(cr[0]*.75,2)))
   canopy=dict(r=max(cr[:2]),z0=0,z1=round(cr[2]*2,2))
+ elif sp.get('kind')=='arch':
+  X,G=sp['crown'][0],sp['gap']/2
+  for k in (-1,1):
+   n0=len(M.P);hedge_box(M,rnd,sp)
+   for i in range(n0,len(M.P)):M.P[i]=(M.P[i][0]+k*(G+X),M.P[i][1],M.P[i][2])
+   blocks.append(dict(role='bush',x=round(k*(G+X),2),y=0,w=round(2*X,2),d=round(2*sp['crown'][1]*.75*.8,2)))
+  Z0=sp['crown'][2]*1.25;R0=G+X*.6;top=sp['top']
+  for i in range(int(sp.get('density',240)*1.1)):
+   a=rnd.uniform(0,math.pi);y=rnd.uniform(-.32,.32);rr_=R0+rnd.uniform(-.25,.2)
+   c=(-math.cos(a)*rr_,y,Z0+math.sin(a)*(top-Z0)+rnd.uniform(-.15,.15))
+   out=norm((-math.cos(a)*.6,y,math.sin(a)+.3));right=norm(cross(out,(0,0,1)) if abs(out[2])<.95 else (1,0,0));up=norm(cross(right,out))
+   sz=sp['card']*rnd.uniform(.45,.7);t=rnd.uniform(.95,1.15);cl=sp['cell2'] if rnd.random()<sp['mix'] else sp['cell']
+   M.card(c,right,up,sz,sz,cl,(t,t,t*.95),out,'center')
+  for k in (-1,1):M.limb((k*(G+.05),0,0),(k*(G+.05),0,top-.3),.04,.025,'oak',5)
+  canopy=dict(r=G+2*X,z0=0,z1=top+.3)
  elif sp.get('kind')=='tuft':
   tuft(M,rnd,sp);canopy=dict(r=sp['r'],z0=0,z1=sp['h'])
  elif sp.get('kind')=='conifer':
@@ -331,7 +350,7 @@ def build(name,seed=None):
   canopy=dict(r=max(sp['crown'][0],4),z0=sp['trunk'],z1=sp['crown_z']+sp['crown'][2])
   if sp.get('ground'):ground_leaves(M,rnd,sp['ground'],sp['crown'][0]*.9,40)
  return M,dict(version=1,axes='GLB XZ ground, Y up. Gameplay local (u,v,h) maps to GLB (u,h,-v).',blocks=blocks,floors=[],doors=[],
-  canopy={k:round(v,2) for k,v in canopy.items()},name=('Plant · ' if sp.get('kind') in ('bush','tuft') else 'Tree · ')+name,
+  canopy={k:round(v,2) for k,v in canopy.items()},name=('Plant · ' if sp.get('kind') in ('bush','tuft','arch') else 'Tree · ')+name,
   source=('assets/village-town/'+sp['src']) if sp.get('src') else 'procedural (no 2D picture)')
 # ---------------------------------------------------------------- output
 def emit(M,site,out,foliage=None):
@@ -373,4 +392,4 @@ def emit(M,site,out,foliage=None):
 if __name__=='__main__':
  name=sys.argv[1];assert name in SPECIES,'species: '+' '.join(SPECIES)
  M,site=build(name,int(sys.argv[2]) if len(sys.argv)>2 else None)
- emit(M,site,('plant-' if SPECIES[name].get('kind') in ('bush','tuft') else 'tree-')+name,os.environ.get('AGRENOR_FOLIAGE'))
+ emit(M,site,('plant-' if SPECIES[name].get('kind') in ('bush','tuft','arch') else 'tree-')+name,os.environ.get('AGRENOR_FOLIAGE'))
