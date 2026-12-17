@@ -16,7 +16,11 @@
    actions and travel add their own minutes with advance(). */
 (function (root) {
   'use strict';
-  const KEY = 'three-card-forge-v4', STUB = 'agrenor-standalone-v1', WORLD = 'agrenor-world-v1';
+  /* v98.1488 · the lore-scale map PREVIEW (world-map.html?world=lore and the pages it opens in frames, e.g. a fight) plays on its OWN saves, so trying it never
+     changes the real game: the first time it copies the real game save, then works on the copy (see world-lore-preview.html) */
+  function loreMode() { let w = root; for (let i = 0; i < 5 && w; i++) { try { if (/[?&]world=lore(&|#|$)/.test(w.location.search)) return true } catch (e) { return false } let p; try { p = w.parent } catch (e) { break } if (!p || p === w) break; w = p } return false }
+  const LORE = loreMode(), REAL_KEY = 'three-card-forge-v4';
+  const KEY = LORE ? 'agrenor-lore-preview-game-v1' : REAL_KEY, STUB = 'agrenor-standalone-v1', WORLD = LORE ? 'agrenor-world-lore-preview-v1' : 'agrenor-world-v1';
   const RATE = 1;                        // game minutes per real second while walking around the village (a 12-hour day ≈ 12 real minutes)
   const DAY = 1440, LATE = 1200, MAX_ACTIVE = 4, MAX_HP = 60;
   const OLD_KEYS = ['agrenor-clock-v1'];
@@ -25,6 +29,7 @@
   // index.html: the game's own scripts share this global scope, so `s` and save() are reachable directly
   function local() { try { return typeof s !== 'undefined' && s && s.village ? { game: () => s, save: () => { try { save() } catch (e) { } }, heroName: () => { try { return heroName() } catch (e) { return '' } } } : null } catch (e) { return null } }
   function host() {
+    if (LORE) return null;   /* v98.1488 · the preview never writes into the live game */
     const own = local(); if (own) return own;
     let w = root;
     for (let i = 0; i < 5; i++) {
@@ -39,7 +44,8 @@
   function standalone() {
     if (cache) return cache;
     let raw = null; try { raw = localStorage.getItem(KEY) } catch (e) { }
-    cacheKey = raw ? KEY : STUB;
+    if (LORE && !raw) try { raw = localStorage.getItem(REAL_KEY) } catch (e) { }   /* v98.1488 · first preview visit: start from a copy of the real game */
+    cacheKey = (raw || LORE) ? KEY : STUB;
     if (!raw) try { raw = localStorage.getItem(STUB) } catch (e) { }
     try { cache = JSON.parse(raw || 'null') } catch (e) { cache = null }
     if (!cache || !cache.village) cache = { day: 1, minutes: 480, hp: MAX_HP, fatigue: 0, stamina: 100, village: { coins: 80, materials: { food: 2 }, bag: { potion: 1 } } };
@@ -144,14 +150,14 @@
 
   /* v95.16 · leads: a destination is only known once someone in the game tells you (a villager's quest, the guild board, an event) — the world map never hands them out.
      Stored apart from the map save so the village can add one before the map exists: { destId: { src:'who told you', pick:1 = start walking there } } */
-  const LEADS = 'agrenor-leads-v1';
+  const LEADS = LORE ? 'agrenor-leads-lore-preview-v1' : 'agrenor-leads-v1';
   const leads = () => { try { return JSON.parse(localStorage.getItem(LEADS) || '{}') || {} } catch (e) { return {} } };
   function addLead(id, src, pick) { const L = leads(); L[id] = { ...(L[id] || {}), src: src || L[id]?.src || '', pick: pick ? 1 : (L[id]?.pick || 0) }; try { localStorage.setItem(LEADS, JSON.stringify(L)) } catch (e) { } }
   function clearPick(id) { const L = leads(); if (L[id]) { L[id].pick = 0; try { localStorage.setItem(LEADS, JSON.stringify(L)) } catch (e) { } } }
   /* v97.76 · the season of a day (28 days each from day 1 · js/garden.js uses the same calendar): [key, name, icon] */
   const SEASONS = [['spring', 'ฤดูใบไม้ผลิ', '🌸'], ['summer', 'ฤดูร้อน', '☀'], ['autumn', 'ฤดูใบไม้ร่วง', '🍂'], ['winter', 'ฤดูหนาว', '❄']];
   const season = d => SEASONS[Math.floor((Math.max(1, d || game().day || 1) - 1) / 28) % 4];
-  const api = { timeScale, season, leads, addLead, clearPick, KEY, WORLD, RATE, DAY, LATE, MAX_ACTIVE, MAX_HP, game, commit, inGame, now, advance, setTime, tick, sleep, label, period, coins, addCoins, spendCoins, heroName, deck, unitDeck, bind, world, writeWorld, flush: commit };
+  const api = { lore: LORE, timeScale, season, leads, addLead, clearPick, KEY, WORLD, RATE, DAY, LATE, MAX_ACTIVE, MAX_HP, game, commit, inGame, now, advance, setTime, tick, sleep, label, period, coins, addCoins, spendCoins, heroName, deck, unitDeck, bind, world, writeWorld, flush: commit };
   root.WorldState = api;
   // index.html: offer the live save to the pages it opens in frames
   if (local()) root.GameHost = local();

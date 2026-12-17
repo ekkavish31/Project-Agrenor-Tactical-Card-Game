@@ -40,5 +40,5 @@ ok(/nulethSoldier: \{ name: 'ทหารลาดตระเวนนูเล
       definition.includes("img: '" + id + "'") && !definition.includes('standIn: true') && hasPair,
     id + ' is a dark infected beast with its own front and back art');
   }
-  ok(/function infAt\(t\)/.test(WM) && /Math\.floor\(km \/ 150\)/.test(WM) && /blightFoe\(t, /.test(WM), 'world map: infection by distance from Deepcairn picks blight beasts') }
+  ok(/function infAt\(t\)/.test(WM) && /Math\.floor\(km \/ \(150 \* KR\)\)/.test(WM) && /blightFoe\(t, /.test(WM), 'world map: infection by distance from Deepcairn picks blight beasts') }
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);

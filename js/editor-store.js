@@ -174,6 +174,8 @@
     'projectA.github', 'projectA.hd2d', 'projectA.mood', 'projectA.precached', 'projectA.renderStep', 'projectA.skipIntro', 'projectA.texelNorm', 'projectA.texelStats',
     'projectA.touchUI', 'projectA.resumeLast', 'projectA.wipShown', 'projectA.wmFight', 'projectA.worldScale', 'scale-lineup-filter-v1', 'scale-lineup-hidden-v1', 'scale-lineup-subfilter-v1', 'studio.dockH', 'studio.dockMin', 'studio.filesOpen',
     'editor-last-tab', 'editor-ui-memory-v1', 'editor-tab-url-v1', 'lineup.collapsed', 'pose-sheet-qa-vert-open', 'lineup.inspFolded', 'lineup.rtOpen', 'lineup.standU', 'lineup.vp', 'proc-motion-walk-reset-v98.640', 'project-a-village-group-clip-v1', 'project-a-village-repo-assets-v1'];
+  /* v98.1488 · the lore-scale map preview (world-map.html?world=lore · js/world-state.js) plays on a copy of the save: a try-out on this browser, never backed up or pushed */
+  DEVICE.push('agrenor-lore-preview-game-v1', 'agrenor-world-lore-preview-v1', 'agrenor-leads-lore-preview-v1');
   const DEVICE_PRE = ['project-a-layout-backup-', 'pd-', 'proc-motion-walk-reset-'];
   const SAVE = ['three-card-forge-v4', 'three-card-forge-v2', 'three-card-forge-before-v8', 'three-card-forge-before-newgame', 'three-card-config-v1', 'agrenor-leads-v1', 'project-a-started-v1', 'project-a-newgame', 'agrenor-mind-v1', 'agrenor-secret-elements',
     'agrenor-world-v1', 'agrenor-clock-v1', 'agrenor-standalone-v1', 'projectA.resume', 'projectA.heroVariant'];

@@ -7,7 +7,11 @@
    (js/world-state.js) — S.gold, S.party, S.day … are live views of the one save. ?seed= starts a specific world, ?new=1 a fresh one. */
 (function () {
   'use strict';
-  const G = window.WorldGen, Q = new URLSearchParams(location.search), SAVE = 'agrenor-world-v1';
+  const G = window.WorldGen, Q = new URLSearchParams(location.search), SAVE = window.WorldState?.WORLD || 'agrenor-world-v1';
+  /* v98.1488 · ?world=lore = PREVIEW of the lore-scale world (js/world-scale.js · js/world-lore.js): own saves (js/world-state.js), and the buttons that would open
+     the real game's pages (village, farm) stay on the map instead, so trying the preview never mixes with the real game */
+  const LORE = !!window.WorldScale?.lore;
+  function leave(url) { if (LORE) { toast('พรีวิวแผนที่ใหม่: ปุ่มนี้พาเข้าหน้าเกมจริง จึงปิดไว้ในโหมดพรีวิว'); return } location.href = url }
   const SCx = G.SCALE || 1;   /* v98.613 · 2 = the finer-grid world (js/world-scale.js): TWICE as many hexes each way, but a hex is drawn at the same size next to the characters as before — so the world itself is twice as wide and tall (the camera can zoom out further) */
   const R = 36, HW = Math.sqrt(3) * R, VS = 1.5 * R;                              // hex radius, width, row step
   const WW = Math.ceil(HW * (G.COLS + .5)) + 8, WH = Math.ceil(VS * (G.ROWS - 1) + 2 * R) + 8;
@@ -72,10 +76,17 @@
     else for (const k in S.known || {}) nk[mapKey(k)] = 1;
     S.known = nk; S.worldScale = to.k; S.worldOrigin = to.o; save();
   }
+  /* v98.1488 · when the land under a save changes (the lore-scale preview ?world=lore re-reads it from the painting: Nor'Qrad is one high range) a position
+     may stand on what is now a peak or a lake — it moves to the nearest hex you can stand on, and a bounty placed there is placed again (js/bounties.js). Cheap, runs on every load. */
+  function fitLand() {
+    const t0 = tile(S.pos.c, S.pos.r);
+    if (!t0 || G.stepCost(t0) === Infinity) { let best = null, bd = 1e9; for (const t of Object.values(world.tiles)) { if (G.stepCost(t) === Infinity) continue; const d = G.dist(t, S.pos); if (d < bd) { bd = d; best = t } } if (best) { S.pos = { c: best.c, r: best.r }; S.prev = null; save() } }
+    for (const b of S.bounties || []) { if (b.c == null) continue; const t = tile(b.c, b.r); if (!t || G.stepCost(t) === Infinity || t.poi) { b.c = null; b.r = null } }
+  }
   function load() {
     if (Q.get('new') === '1') { fresh(+Q.get('seed') || undefined); history.replaceState(null, '', location.pathname); return }
     try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && s.seed != null && (s.map || 'random') !== (G.generate.real || 'random')) { /* v95.22: an old random-map save moves to Nor'Chorthal: same seed, finished destinations kept, back at Fernvale */ fresh(s.seed); S.done = s.done || {}; S.dest = S.done[s.dest] ? null : s.dest || null; S.log = ['— แผนที่ใหม่: ดินแดน Nor\'Chorthal —']; reveal(); save(); adoptVillage(); adoptLeads(); return }
-      if (s && s.seed != null && (!Q.get('seed') || +Q.get('seed') === s.seed)) { world = G.generate(s.seed); S = WS.bind(s); S.done ??= {}; S.log ??= []; convertSave(); adoptVillage(); adoptLeads(); reveal(); return } } catch (e) { }
+      if (s && s.seed != null && (!Q.get('seed') || +Q.get('seed') === s.seed)) { world = G.generate(s.seed); S = WS.bind(s); S.done ??= {}; S.log ??= []; convertSave(); fitLand(); adoptVillage(); adoptLeads(); reveal(); return } } catch (e) { }
     fresh(+Q.get('seed') || undefined);
   }
   function save() { WS.writeWorld(S) }
@@ -100,7 +111,10 @@
     fogDirty = true;
   }
   const isKnown = k => !!S.known[k] || visible.has(k);
-  function revealArea(c, r, n) { for (const [a, b] of G.within(c, r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true }   /* v98.1309 · n in 12-km steps */
+  function revealArea(c, r, n) { for (const [a, b] of G.within(c, r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true }   /* v98.1309 · n in base-hex steps */
+  /* v98.1488 · km for a number of hexes on the real map, rounded for labels (a k2 hex is 6 km · 8.7 km in the lore-scale preview) ·
+     KR = how much longer a hex is than the 12-km base hex the distance rules were tuned on (1 · 1.45 in the preview), so those rules keep covering the same hexes */
+  const kmOf = n => Math.round(n * (G.KM || 1)), KR = ((G.KM || 6) * (G.SCALE || 1)) / 12
 
   /* ---------- terrain painting (once per world) ---------- */
   const PAL = { mine: ['#3a3547', '#443e53', '#322d3f'], grass: ['#7fa35a', '#8db365', '#6f9450'], forest: ['#4f7a3f', '#5a8646', '#456c37'], hills: ['#a09060', '#b0a06c', '#8f8054'], mountain: ['#8a8378', '#9b948a', '#77706a'],
@@ -132,16 +146,16 @@
   const placeName = o => o.name ? (o.kind === 'fort' ? 'ป้อม' : o.kind === 'capital' ? 'นคร' : 'ท่าเรือ') + o.name : (o.kind === 'fort' ? o.label : o.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[o.realm] || o.realm);   /* v98.1310 · Canon N1 names */
   /* v98.1308 · step 4 · the rules of the borders (js/realm-rules.js) need: the war stage, and a hex's realm / frontier / town / war-line distances */
   function warNow() { try { const g0 = WS.game(); if (!window.MainStory || window.MainStory.flag(g0, 'ending')) return 0; return window.MainStory.stage(g0)?.war || 0 } catch (e) { return 0 } }
-  /* v98.1318 · สัตว์ทมิฬ: how strong the infection is on this hex (0–3) — the story's level (MainStory stage inf) minus one per ~150 km from Deepcairn
+  /* v98.1318 · สัตว์ทมิฬ: how strong the infection is on this hex (0–3) — the story's level (MainStory stage inf) minus one per ~150 km from Deepcairn (× KR: the same 12.5 base hexes on the lore scale)
      (the same gradient as MainStory.DIST · Canon A5: dense near the mine) — and a beast here may be its infected form */
-  function infAt(t) { try { const g0 = WS.game(), M = window.MainStory; if (!M) return 0; const dc = (world.towns || []).find(x => x.id === 'deepcairn'); if (!dc) return 0; const km = G.dist(dc, t) * (G.KM || 12); return Math.max(0, Math.min(3, (M.stage(g0)?.inf || 0) - Math.floor(km / 150))) } catch (e) { return 0 } }
+  function infAt(t) { try { const g0 = WS.game(), M = window.MainStory; if (!M) return 0; const dc = (world.towns || []).find(x => x.id === 'deepcairn'); if (!dc) return 0; const km = G.dist(dc, t) * (G.KM || 12); return Math.max(0, Math.min(3, (M.stage(g0)?.inf || 0) - Math.floor(km / (150 * KR)))) } catch (e) { return 0 } }
   const BLIGHT = { wolf: 'blightWolf', frostWolf: 'blightWolf', bat: 'blightBat', rockApe: 'blightApe' };
   function blightFoe(t, foe) { const lv = infAt(t); if (!lv) return foe; if (BLIGHT[foe] && Math.random() < .25 * lv) return BLIGHT[foe]; if (/grass|forest/.test(t.biome) && Math.random() < .06 * lv) return 'blightBeetle'; return foe }
   function realmCtx(t) {
     if (!realmMap || !t) return {}; const k = K(t.c, t.r), z = realmMap.has(k) ? realmMap.get(k) : undefined, km = G.KM || 12;
     const homes = [...(world.towns || []), world.home, ...placeList.filter(o => o.kind !== 'fort')].filter(o => o && realmMap.get(K(o.c, o.r)) === z);
     let near = null; for (const o of homes) { const d = G.dist(o, t) * km; if (near == null || d < near) near = d }
-    return { realm: z, frontier: frontierD.has(k) ? frontierD.get(k) * km / 12 : 99, nearTown: near, war: warNow(), front: frontD.has(k) ? frontD.get(k) * km : 999 };
+    return { realm: z, frontier: frontierD.has(k) ? frontierD.get(k) * km / (12 * KR) : 99, nearTown: near, war: warNow(), front: frontD.has(k) ? frontD.get(k) * km : 999, kr: KR };
   }
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH);
@@ -537,7 +551,7 @@
     if (s.x > m && s.x < W - m && s.y > m && s.y < H - m) return;
     const cx = W / 2, cy = H / 2, ang = Math.atan2(s.y - cy, s.x - cx), k = Math.min((W / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(ang) || 1e-6)), x = cx + Math.cos(ang) * k, y = cy + Math.sin(ang) * k;
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.translate(x, y); g.rotate(ang); g.fillStyle = 'rgba(255,205,120,.95)'; g.beginPath(); g.moveTo(16, 0); g.lineTo(-8, -10); g.lineTo(-3, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); g.restore();
-    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); label(g, d.name + ' · ' + G.dist(S.pos, d) * (world.real ? (G.KM || 12) : 1) + (world.real ? ' กม.' : ' ช่อง'), x - Math.cos(ang) * 40, y - Math.sin(ang) * 26, '#ffe2a8', 12); g.restore();
+    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); label(g, d.name + ' · ' + (world.real ? kmOf(G.dist(S.pos, d)) + ' กม.' : G.dist(S.pos, d) + ' ช่อง'), x - Math.cos(ang) * 40, y - Math.sin(ang) * 26, '#ffe2a8', 12); g.restore();
   }
 
   /* ---------- frame ---------- */
@@ -615,15 +629,15 @@
       
       <div class="row"><span>🍞 เสบียง ${S.food}</span><span>💰 ${S.gold}</span><span>🧪 ${S.potions}</span></div>${(() => { const bs = window.Bounties?.active(S) || []; if (!bs.length) return ''; const won = bs.filter(b => b.state === 'slain').length, open = bs.length - won; const near = bs.filter(b => b.state === 'open' && b.c != null).map(b => ({ b, d: G.dist(S.pos, b) })).sort((a, b) => a.d - b.d)[0];   /* v97.84 · which way to the nearest one */
         const dir = near ? (() => { const dx = near.b.c - S.pos.c, dy = near.b.r - S.pos.r; if (!dx && !dy) return 'ตรงนี้'; const a = Math.atan2(dy, dx), k = Math.round(a / (Math.PI / 4)) & 7; return ['ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ', 'เหนือ', 'ตะวันออกเฉียงเหนือ'][k] })() : '';
-        return `<div class="row" style="color:#ffb0a0"><span>☠ ค่าหัว${open ? ' ' + open + ' ใบ' : ''}</span><span>${won ? '✔ รอรับรางวัล ' + won : 'เหลือ ' + Math.max(0, Math.min(...bs.filter(b => b.state === 'open').map(b => b.until)) - S.day) + ' วัน'}</span></div>${near && !won ? `<div style="color:#ffb0a0;font-size:11.5px">ใกล้สุด ${esc(near.b.name)} · ทาง${dir} ${world.real ? near.d * 12 + ' กม.' : near.d + ' ช่อง'}</div>` : ''}` })()}
+        return `<div class="row" style="color:#ffb0a0"><span>☠ ค่าหัว${open ? ' ' + open + ' ใบ' : ''}</span><span>${won ? '✔ รอรับรางวัล ' + won : 'เหลือ ' + Math.max(0, Math.min(...bs.filter(b => b.state === 'open').map(b => b.until)) - S.day) + ' วัน'}</span></div>${near && !won ? `<div style="color:#ffb0a0;font-size:11.5px">ใกล้สุด ${esc(near.b.name)} · ทาง${dir} ${world.real ? kmOf(near.d) + ' กม.' : near.d + ' ช่อง'}</div>` : ''}` })()}
       <div class="row"><span>ความลึกของหมอก</span><span style="color:#ff9a7a">${stars}</span></div>
-      <div class="row"><span>จุดหมาย</span><span style="color:#ffe2a8">${d ? esc(d.name) + (S.done[d.id] ? ' ✔' : ' · ' + (world.real ? G.dist(S.pos, d) * (G.KM || 12) + ' กม.' : G.dist(S.pos, d) + ' ช่อง')) : '—'}</span></div>
+      <div class="row"><span>จุดหมาย</span><span style="color:#ffe2a8">${d ? esc(d.name) + (S.done[d.id] ? ' ✔' : ' · ' + (world.real ? kmOf(G.dist(S.pos, d)) + ' กม.' : G.dist(S.pos, d) + ' ช่อง')) : '—'}</span></div>
       <div class="btns">${atHome() ? `<button id="wmQuest">📜 เรื่องที่ได้ยินมา</button><button id="wmVillage" class="ghost">🏠 เข้าหมู่บ้าน</button>` : `<button id="wmCamp">⛺ พักแรม</button><button id="wmFlare" class="ghost" ${flareN() ? '' : 'disabled'} title="${flareN() ? 'ยิงพลุเรียกเกวียนพากลับหมู่บ้านทันที (ใช้แล้วหมดไป)' : 'ไม่มีปุ่มกลับบ้านแล้ว — เดินกลับเอง หรือซื้อ พลุเรียกเกวียน ที่ร้านค้า/พ่อค้าเร่'}">🎆 พลุเรียกเกวียน${flareN() ? ' ×' + flareN() : ''}</button>`}${landHere() ? `<button id="wmLand" class="ghost">🏡 ที่ดิน${Estates.at(S, landHere()).length ? ' (' + Estates.at(S, landHere()).length + ')' : ''}</button>` : ''}<button id="wmPotion" class="ghost" ${S.potions && S.hp < S.maxHp ? '' : 'disabled'}>🧪 ดื่มยา</button>${eventCards().length ? `<button id="wmCards" class="ghost">🎴 การ์ดเหตุการณ์ (${eventCards().reduce((a, x) => a + x.n, 0)})</button>` : ''}</div>
       <div id="wmLog">${S.log.slice(0, 8).map(x => '<div>' + esc(x) + '</div>').join('')}</div>
       <div style="margin-top:6px;font-size:12px;color:#9a8a6a">คลิกที่ไหนก็ได้เพื่อเดิน · ในหมอกจะเดินไปให้ใกล้ที่สุดเท่าที่รู้ทาง · ลากเพื่อเลื่อนกล้อง · หมุนล้อเพื่อซูม <a href="?new=1" style="${(() => { try { return /[?&]edit=1/.test(location.search) || localStorage.getItem('projectA.dev') === '1' } catch (e) { return false } })() ? '' : 'display:none;'}color:#c9a86a">โลกใหม่</a> · <a href="#" id="wmScale" title="ทดลอง: ช่องหกเหลี่ยมเล็กลงครึ่งหนึ่ง (ช่องมากขึ้น 4 เท่า) ตำแหน่งที่เคยไปจะถูกแปลงให้" style="${(() => { try { return /[?&]edit=1/.test(location.search) || localStorage.getItem('projectA.dev') === '1' } catch (e) { return false } })() ? '' : 'display:none;'}color:#c9a86a">${SCx === 2 ? 'กลับกริดปกติ' : 'กริดละเอียด 2× (ทดลอง)'}</a></div>`;
     const on = (id, fn) => { const b = hud.querySelector('#' + id); if (b) b.onclick = fn };
     { const l = hud.querySelector('#wmScale'); if (l) l.onclick = e => { e.preventDefault(); try { localStorage.setItem('projectA.worldScale', SCx === 2 ? '1' : '2') } catch (x) { } const u = new URL(location.href); u.searchParams.delete('world'); location.href = u.toString() } }   /* v98.612 · experimental world-scale switch */
-    on('wmCards', useEventCard); on('wmQuest', questBoard); on('wmVillage', () => { save(); syncClock(); location.href = 'village-town.html' }); on('wmCamp', () => camp(false)); on('wmFlare', useFlare); on('wmLand', () => landPanel(landHere(), atHome() ? 'หมู่บ้านเฟิร์นเวล' : 'ที่ดินกลางป่า'));
+    on('wmCards', useEventCard); on('wmQuest', questBoard); on('wmVillage', () => { save(); syncClock(); leave('village-town.html') }); on('wmCamp', () => camp(false)); on('wmFlare', useFlare); on('wmLand', () => landPanel(landHere(), atHome() ? 'หมู่บ้านเฟิร์นเวล' : 'ที่ดินกลางป่า'));
     on('wmPotion', () => { if (!S.potions) return; S.potions--; const b = S.hp; S.hp = Math.min(S.maxHp, S.hp + 25); log('ดื่มยาฟื้นฟู +' + (S.hp - b) + ' HP'); save(); hudSync() });
     hud.querySelectorAll('button').forEach(b => b.disabled = b.disabled || busy);
   }
@@ -631,7 +645,7 @@
   /* v97.49 · T4: land you can hold here — Fernvale (rented), or open passable land with no place on it (claimed free) */
   const landHere = () => { if (!window.Estates) return null; if (atHome()) return 'town:fernvale'; const t = tile(S.pos.c, S.pos.r); if (t.poi || !G.BIOME[t.biome]?.pass) return null; return 'tile:' + S.pos.c + ',' + S.pos.r };
   /* v97.82 · into the farm sub-map, and back here afterwards */
-  function enterFarm(r) { if (typeof r !== 'string' || !r.startsWith('enter:')) return false; const p = Estates.list(S).find(x => x.id === r.slice(6)); if (!p) return false; save(); location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(p.id) + '&name=' + encodeURIComponent('ไร่ · ' + p.name) + '&back=world-map.html'; return true }
+  function enterFarm(r) { if (typeof r !== 'string' || !r.startsWith('enter:')) return false; const p = Estates.list(S).find(x => x.id === r.slice(6)); if (!p) return false; save(); leave('place-interior.html?place=farm&farm=' + encodeURIComponent(p.id) + '&name=' + encodeURIComponent('ไร่ · ' + p.name) + '&back=world-map.html'); return true }
   async function landPanel(where, label) {
     if (!where || busy) return; busy = true; hudSync();
     try { for (const m of Estates.tickAll(S)) log(m); const r = await Estates.panel(S, where, label, () => { save(); hudSync() });
@@ -986,7 +1000,7 @@
     if (!heard.length) { say('📜 เรื่องที่ได้ยินมา', ' ยังไม่เคยได้ยินข่าวจุดหมายที่ไหนเลย — คุยกับชาวบ้าน รับเควส ดูกระดานสมาคม หรือเดินสำรวจเอง', 6000); return }   /* v98.1438 · MA4: a bar, not a window */
     const cards = heard.map(d => {
       const p = G.path(world, world.home, d), hours = p.slice(1).reduce((a, x) => a + G.stepCost(tile(x.c, x.r)), 0), dg = Math.min(3, 1 + Math.round(G.dist(world.home, d) / (6 * SCx)));
-      return `<div class="wm-q ${S.done[d.id] ? 'done' : ''}"><h3>${esc(d.name)}</h3><div class="meta">${esc(G.BIOME[d.biome].name)} · ห่าง ~${world.real ? G.dist(world.home, d) * (G.KM || 12) + ' กม.' : G.dist(world.home, d) + ' ช่อง'} · เดินราว ${Math.ceil(hours / 12)} วัน</div>
+      return `<div class="wm-q ${S.done[d.id] ? 'done' : ''}"><h3>${esc(d.name)}</h3><div class="meta">${esc(G.BIOME[d.biome].name)} · ห่าง ~${world.real ? kmOf(G.dist(world.home, d)) + ' กม.' : G.dist(world.home, d) + ' ช่อง'} · เดินราว ${Math.ceil(hours / 12)} วัน</div>
         <div class="stars">${'★'.repeat(dg)}${'☆'.repeat(3 - dg)}</div><p style="font-size:13px">“${esc(d.rumor)}”</p><div class="meta">รู้จาก: ${esc(S.leads?.[d.id]?.src || 'ข่าวลือ')} · รางวัล ${d.reward} 💰 · บอส: ${esc(BOSS_NAME[d.boss] || d.boss)}</div>
         <button data-pick="${d.id}" ${S.done[d.id] ? 'disabled' : ''}>${S.done[d.id] ? '✔ สำเร็จแล้ว' : S.dest === d.id ? 'กำลังเดินทาง' : 'รับภารกิจนี้'}</button></div>`;
     }).join('');
@@ -1316,7 +1330,7 @@
     const g = WS.game(), v = g?.village, id = v?.crRun; if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
     const e = (() => { try { return window.Crossroads?.pick(g, S, 'fernvale') } catch (x) { return null } })();
     if (e && e.id === id) await crossroadsAt('fernvale');
-    save(); syncClock(); location.href = 'village-town.html';
+    save(); syncClock(); leave('village-town.html');
   }
 
   /* ---------- battles (the flat card battle in an iframe) ---------- */
