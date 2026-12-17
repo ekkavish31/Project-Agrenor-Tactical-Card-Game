@@ -13,37 +13,13 @@ export function rng(seed) {
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 };
 }
 
-export const TOWN = {   // one of each landmark, unique homes once, villager houses repeat
-  landmarks: [
-    { kind: 'market', models: ['Kit-market-a', 'Kit-market-b', 'Kit-market-c'], where: 'plaza' },
-    { kind: 'temple', models: ['Kit-temple-a'], where: 'plaza' },
-    { kind: 'shop', models: ['Kit-shop-a'], where: 'core' },
-    { kind: 'bakery', models: ['Kit-bakery-a'], where: 'core' },
-    { kind: 'healer', models: ['Kit-healer-a'], where: 'core' },
-    { kind: 'forge', models: ['Kit-forge-a', 'Kit-forge-b'], where: 'edge' },
-  ],
-  homes: [
-    { kind: 'hero', models: ['Kit-house-hero-a', 'Kit-house-hero-b'] },
-    { kind: 'mira', models: ['Kit-house-mira-a', 'Kit-house-mira-b'] },
-  ],
-  villager: ['Kit-villager-1', 'Kit-villager-2', 'Kit-villager-3', 'Kit-villager-4', 'Kit-villager-5', 'Kit-villager-6', 'Kit-villager-7', 'Kit-villager-8'],
-  villagers: 60,   // cap: street rows fill until the village edge or this many
-};
-
-// yard prop pools per building kind: [model, weight]; front = may stand beside the door (never on the path)
-export const YARDS = {
-  villager: [['hero-flower-pot', 3], ['hero-bush', 3], ['hero-barrel', 2], ['hero-crate', 2], ['hero-sack', 1], ['hero-chopping-stumps', 1], ['mira-planter', 2], ['mira-lupins', 2], ['mira-flower-bush', 2], ['mira-garden-bench', 1], ['hero-woodshed', 0.6], ['hero-crate-stack', 1]],
-  hero: [['hero-weapon-rack', 3], ['hero-training-dummy', 3], ['hero-chopping-stumps', 2], ['hero-woodshed', 2], ['hero-barrel', 2], ['hero-crate-stack', 2], ['hero-workbench', 2], ['hero-flower-pot', 1], ['hero-bush', 1]],
-  mira: [['mira-garden-bench', 2], ['mira-lupins', 3], ['mira-planter', 3], ['mira-flower-bush', 3], ['mira-scroll-barrel', 2], ['mira-book-stack', 1], ['mira-sign-post', 1]],
-  market: [['market-stall-cloth', 3], ['market-stall-goods', 3], ['market-stall-produce', 3], ['market-fruit-crate', 2], ['market-orange-crate', 2], ['market-grain-sacks', 2], ['market-barrel', 2], ['market-chalkboard', 1]],
-  shop: [['hero-crate', 2], ['hero-crate-stack', 2], ['market-barrel', 2], ['market-chalkboard', 2], ['hero-sack', 1], ['hero-flower-pot', 1]],
-  bakery: [['market-grain-sacks', 3], ['hero-sack', 2], ['hero-flower-pot', 2], ['market-barrel', 1], ['mira-planter', 1], ['hero-chopping-stumps', 1]],
-  healer: [['mira-lupins', 3], ['mira-planter', 3], ['mira-flower-bush', 2], ['mira-garden-bench', 2], ['mira-scroll-barrel', 1]],
-  temple: [['mira-flower-bush', 3], ['mira-planter', 2], ['mira-garden-bench', 2], ['mira-lupins', 2]],
-  forge: [['hero-barrel', 2], ['hero-crate-stack', 2], ['hero-sack', 1], ['hero-chopping-stumps', 2], ['hero-workbench', 2], ['hero-lean-to', 1], ['hero-weapon-rack', 1]],
-};
-const COUNT = { villager: [2, 6], hero: [6, 9], mira: [6, 9], market: [6, 10], shop: [3, 6], bakery: [3, 6], healer: [4, 7], temple: [3, 6], forge: [4, 7] };
-const MAX_PROPS = 14, FENCE = 'mira-fence';
+import { DEFAULT_THEME } from './theme.js';
+export { themeFor, themeModels, DEFAULT_THEME } from './theme.js';
+// a theme says which models a town uses (theme.js): DEFAULT_THEME is the hand-made Fernvale prototype,
+// themeFor(AssetCatalog3D, town, seed) builds one from the 3D asset catalog for any town, realm, biome and size
+export const TOWN = { landmarks: DEFAULT_THEME.landmarks, homes: DEFAULT_THEME.homes, villager: DEFAULT_THEME.villager, villagers: DEFAULT_THEME.villagers };
+export const YARDS = DEFAULT_THEME.yards;
+const MAX_PROPS = 14;
 
 // ---------------------------------------------------------------- geometry helpers
 const rot = (x, z, t) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)];   // three.js rotation.y
@@ -91,6 +67,10 @@ function segDist(px, pz, a, b) {
 // ---------------------------------------------------------------- generator
 export function generate(seed, info, opt = {}) {
   const R = rng(seed), pick = a => a[Math.floor(R() * a.length)], rr = (a, b) => a + (b - a) * R();
+  const K0 = opt.theme || DEFAULT_THEME, has = m => !!(m && info[m]);   // models the page could not load are left out
+  const K = { ...K0, landmarks: K0.landmarks.map(L => ({ ...L, models: L.models.filter(has) })).filter(L => L.models.length),
+    homes: K0.homes.map(H => ({ ...H, models: H.models.filter(has) })).filter(H => H.models.length), villager: K0.villager.filter(has) };
+  const isHome = k => K.homeKinds.includes(k), FENCE = has(K.fence) ? K.fence : null;
   const S = opt.half || 64, plaza = { x: 0, z: 0, r: opt.plazaR || 11 }, plaza0 = plaza.r - 1;
   const wpick = list => { let s = 0; for (const [, w] of list) s += w; let x = R() * s; for (const [m, w] of list) { if ((x -= w) <= 0) return m } return list[0][0] };
 
@@ -170,6 +150,7 @@ export function generate(seed, info, opt = {}) {
   function tryPlace(model, kind, mode) {
     for (let at = 0; at < 1500; at++) {
       if (mode === 'plaza' && at === 300) mode = 'core';   // big landmark that does not fit the rim: by a road near it
+      if (at === 900 && mode !== 'home') mode = 'any';      // still nothing: any road inside the village
       let door, face;
       if (mode === 'plaza') {
         const a = R() * Math.PI * 2, r = plaza.r + rr(1.2, 2.4);
@@ -179,38 +160,40 @@ export function generate(seed, info, opt = {}) {
         if (mode === 'core' && (dc < plaza.r + 4 || dc > 34)) continue;
         if (mode === 'edge' && (dc < 24 || dc > VR)) continue;
         if (mode === 'home' && (dc < plaza.r + 8 || dc > VR - 6)) continue;
+        if (mode === 'any' && (dc < plaza.r + 4 || dc > VR)) continue;
         const tl = len(s.tx, s.tz) || 1, side = R() < 0.5 ? 1 : -1, n = [-s.tz / tl * side, s.tx / tl * side];
         const back = rr(1.6, 2.6);
         door = [s.x + n[0] * (r.w / 2 + back), s.z + n[1] * (r.w / 2 + back)]; face = [-n[0], -n[1]];
       }
-      const b = fit(model, kind, door, face, kind === 'hero' || kind === 'mira' ? 1.2 : 1.8, mode === 'plaza');
+      const fr = Math.max(0, geom(model).front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr];   // a porch or forecourt stays off the road
+      const b = fit(model, kind, door, face, isHome(kind) ? 1.2 : 1.8, mode === 'plaza');
       if (b) return b;
     }
     return null;
   }
-  const fountain = { model: 'Kit-fountain-a', kind: 'fountain', x: 0, z: 0, rot: +(R() * Math.PI * 2).toFixed(3) };
-  buildings.push(fountain);
-  for (const L of TOWN.landmarks) if (L.where === 'plaza') tryPlace(pick(L.models), L.kind, 'plaza');
+  if (has(K.fountain)) buildings.push({ model: K.fountain, kind: 'fountain', x: 0, z: 0, rot: +(R() * Math.PI * 2).toFixed(3) });
+  for (const L of K.landmarks) if (L.where === 'plaza') tryPlace(pick(L.models), L.kind, 'plaza');
 
   // 3 · street rows: walk each road side, put buildings shoulder to shoulder on one building line
   //     (one setback per street side, door square to the road, a small even gap), until the village edge.
   //     Shops, bakery and healer join the rows near the plaza, the forge near the edge, the two named homes anywhere.
-  const queue = [...TOWN.landmarks.filter(L => L.where !== 'plaza').map(L => ({ ...L, model: pick(L.models) })), ...TOWN.homes.map(H => ({ ...H, where: 'home', model: pick(H.models) }))];
+  const queue = [...K.landmarks.filter(L => L.where !== 'plaza').map(L => ({ ...L, model: pick(L.models) })), ...K.homes.map(H => ({ ...H, where: 'home', model: pick(H.models) }))];
   const wants = dc => queue.findIndex(q => (q.where === 'core' && dc < 32 && R() < 0.45) || (q.where === 'edge' && dc > 26 && R() < 0.3) || (q.where === 'home' && dc > plaza.r + 10 && R() < 0.12));
   let last = null, homes = 0;
-  const nextHome = () => { let m; do { m = pick(TOWN.villager) } while (m === last); return m };
+  const nextHome = () => { let m, k = 0; do { m = pick(K.villager) } while (m === last && K.villager.length > 1 && ++k < 20); return m };
   for (const [ri, road] of roads.entries()) for (const side of [1, -1]) {
     const sb = ri === 0 ? rr(1.4, 1.9) : rr(1.1, 1.6), gap = ri === 0 ? [0.7, 1.3] : [0.9, 2.0];
     let s = 1, nb = null;
-    while (s < road.L - 2 && homes < TOWN.villagers) {
+    while (s < road.L - 2 && homes < K.villagers) {
       const P0 = roadAt(road, s + 3), d0 = len(P0.x, P0.z), qi = wants(d0), q = qi >= 0 ? queue[qi] : null;
-      const m = q ? q.model : nextHome(), kind = q ? q.kind : 'villager', G = geom(m), sc = s + G.w / 2, P = roadAt(road, sc), dc = len(P.x, P.z);
+      if (!q && !K.villager.length) { s += 2; continue }
+      const m = q ? q.model : nextHome(), kind = q ? q.kind : K.homeKinds[0], G = geom(m), sc = s + G.w / 2, P = roadAt(road, sc), dc = len(P.x, P.z);
       if (dc > VR || dc < plaza.r + 5) { s += 2; nb = null; continue }
       const n = [-P.tz * side, P.tx * side], face = [-n[0], -n[1]], t = angOf(face[0], face[1]) - angOf(G.d.nx, G.d.nz);
       const wl = rot(G.lat[0], G.lat[1], t), sg = Math.sign(wl[0] * P.tx + wl[1] * P.tz) || 1, Q = roadAt(road, sc + sg * G.dl);
       const off = road.w / 2 + Math.max(0.4, sb - G.front);   // every box front on the same building line
       const door = [Q.x + n[0] * off, Q.z + n[1] * off];
-      const b = fit(m, kind, door, face, q && kind !== 'hero' && kind !== 'mira' ? 0.9 : 0.4, false, nb);
+      const b = fit(m, kind, door, face, q && !isHome(kind) ? 0.9 : 0.4, false, nb);
       if (b) { nb = blocks[blocks.length - 1]; if (q) queue.splice(qi, 1); else { last = m; homes++ } s += G.w + rr(...gap) + (q ? 0.8 : 0) } else s += 0.8;
     }
   }
@@ -224,7 +207,7 @@ export function generate(seed, info, opt = {}) {
     !blocks.some(B => obbDist(B.o, x, z) < r + 0.25) && !pathHit(x, z, r + 0.7) && !props.some(p => len(p.x - x, p.z - z) < r + p.r + 0.15) &&
     !(own && len(x - own.door[0], z - own.door[1]) < r + 1.4);
   const ext = (O, ax) => O.h[0] * Math.abs(O.ax[0][0] * ax[0] + O.ax[0][1] * ax[1]) + O.h[1] * Math.abs(O.ax[1][0] * ax[0] + O.ax[1][1] * ax[1]);
-  const PLOT = [['veg', 4], ['flower', 2], ['orchard', 2], ['yard', 2]];
+  const PLOT = K.plot.kinds.filter(([, w]) => w > 0);
   const fenceSeg = info[FENCE] ? Math.max(info[FENCE].max[0] - info[FENCE].min[0], info[FENCE].max[1] - info[FENCE].min[1]) : 2.4;
   const fenceLong = info[FENCE] ? (info[FENCE].max[0] - info[FENCE].min[0]) >= (info[FENCE].max[1] - info[FENCE].min[1]) : true;
   const fenceRun = (a, b) => {   // fence segments from a to b, skipping any that would double a neighbour's
@@ -237,7 +220,7 @@ export function generate(seed, info, opt = {}) {
     }
   };
   for (const B of blocks) {
-    const b = B.b; if (!['villager', 'hero', 'mira'].includes(b.kind)) continue;
+    const b = B.b; if (!isHome(b.kind) || !FENCE && !PLOT.length) continue;
     const f = b.face, rg = [-f[1], f[0]], O = B.o, ef = ext(O, f), er = ext(O, rg) + 0.35;
     let P = null;
     for (const depth of [rr(6, 8.5), 4.5, 3.2]) {
@@ -254,20 +237,26 @@ export function generate(seed, info, opt = {}) {
     const { c, h } = P.o, at = (u, v) => [c[0] + rg[0] * u - f[0] * v, c[1] + rg[1] * u - f[1] * v];   // u across, v away from the house
     const ang = angOf(rg[0], rg[1]);
     // fence: back edge and both sides, from the house corner outward
-    fenceRun(at(-h[0], -h[1] + 0.2), at(-h[0], h[1])); fenceRun(at(-h[0], h[1]), at(h[0], h[1])); fenceRun(at(h[0], h[1]), at(h[0], -h[1] + 0.2));
+    if (FENCE) { fenceRun(at(-h[0], -h[1] + 0.2), at(-h[0], h[1])); fenceRun(at(-h[0], h[1]), at(h[0], h[1])); fenceRun(at(h[0], h[1]), at(h[0], -h[1] + 0.2)) }
     const W = 2 * h[0] - 1.2, D = 2 * h[1] - 1.2;
-    if (P.kind === 'veg' && info['kit-garden-bed']) {   // beds in straight rows, long side across the plot
+    const crops = (K.plot.crops || []).filter(has);
+    if (P.kind === 'veg' && crops.length) {   // crop rows: one kind per row, a cell every 0.8 m, a raised bed at the house end
+      const nu = Math.max(1, Math.floor(W / 0.8)), nv = Math.max(1, Math.floor((D - 1.4) / 1.0));
+      if (has(K.plot.bed)) { const [x, z] = at(0, -D / 2 + 0.5); addProp(K.plot.bed, x, z, ang, 0.7, { plot: true }) }
+      for (let j = 0; j < nv; j++) { const kind = pick(crops).replace(/-[34]$/, ''); for (let i = 0; i < nu; i++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, -D / 2 + 1.6 + j * 1.0); const m = has(kind + '-4') && R() < 0.6 ? kind + '-4' : has(kind + '-3') ? kind + '-3' : kind + '-4'; if (has(m)) addProp(m, x, z, R() * 6.28, 0.3, { plot: true }) } }
+    } else if (P.kind === 'veg' && has(K.plot.bed)) {   // beds in straight rows, long side across the plot
       const bw = 1.75, bd = 1.25, nu = Math.max(1, Math.floor(W / (bw + 0.5))), nv = Math.max(1, Math.floor(D / (bd + 0.6)));
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, (j - (nv - 1) / 2) * D / nv); addProp('kit-garden-bed', x, z, ang, 0.7, { plot: true }) }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, (j - (nv - 1) / 2) * D / nv); addProp(K.plot.bed, x, z, ang, 0.7, { plot: true }) }
     } else if (P.kind === 'flower') {
       const nu = Math.max(1, Math.floor(W / 2.6));
-      for (let i = 0; i < nu; i++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, D / 2 - 0.9); addProp(i % 2 && info['mira-lupins'] ? 'mira-lupins' : 'kit-flower-bed', x, z, ang, 0.9, { plot: true }) }
-      if (D > 3) { const [x, z] = at(0, -D / 2 + 1); addProp('mira-garden-bench', x, z, ang + Math.PI, 0.9, { plot: true }) }
+      const fl = (K.plot.flower || []).filter(has);
+      for (let i = 0; i < nu && fl.length; i++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, D / 2 - 0.9); addProp(fl[i % fl.length], x, z, ang, 0.9, { plot: true }) }
+      if (D > 3 && has(K.bench)) { const [x, z] = at(0, -D / 2 + 1); addProp(K.bench, x, z, ang + Math.PI, 0.9, { plot: true }) }
     } else if (P.kind === 'orchard') {
       const nu = Math.max(1, Math.floor(W / 4.2));
-      for (let i = 0; i < nu; i++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, 0); trees.push({ model: pick(['tree-round', 'tree-blossom', 'tree-round-b']), x: +x.toFixed(2), z: +z.toFixed(2), s: +rr(0.5, 0.6).toFixed(2), a: +(R() * 6.28).toFixed(2) }) }
+      for (let i = 0; i < nu; i++) { const [x, z] = at((i - (nu - 1) / 2) * W / nu, 0); trees.push({ model: pick(K.plot.orchard.filter(has).length ? K.plot.orchard.filter(has) : ['tree-round']), x: +x.toFixed(2), z: +z.toFixed(2), s: +rr(0.5, 0.6).toFixed(2), a: +(R() * 6.28).toFixed(2) }) }
     } else {   // work yard along the back fence
-      const pool = ['street-woodpile', 'hero-woodshed', 'street-rain-barrel', 'street-wheelbarrow', 'hero-chopping-stumps', 'street-hay-bales', 'hero-crate-stack'].filter(m => info[m]);
+      const pool = K.plot.yard.filter(has);
       let u = -W / 2;
       while (u < W / 2 - 0.5 && pool.length) { const m = pick(pool), r = propR(m); if (u + 2 * r > W / 2 + 0.3) break; const [x, z] = at(u + r, D / 2 - r + 0.2); addProp(m, x, z, ang + Math.PI, r, { plot: true }); u += 2 * r + 0.4 }
     }
@@ -275,12 +264,12 @@ export function generate(seed, info, opt = {}) {
 
   // 5 · yards: landmarks keep their themed props; houses get one or two by the door or the side walls
   for (const B of blocks) {
-    const b = B.b, pool = YARDS[b.kind]; if (!pool) continue;
-    const home = ['villager', 'hero', 'mira'].includes(b.kind);
-    const [lo, hi] = home ? [1, 3] : COUNT[b.kind]; let want = Math.min(MAX_PROPS, Math.round(rr(lo, hi))), placed = 0;
+    const b = B.b, pool = (K.yards[b.kind] || []).filter(([m]) => has(m)); if (!pool.length) continue;
+    const home = isHome(b.kind), sigs = ((K.sig || {})[b.kind] || []).filter(has);
+    const [lo, hi] = home && K === K0 && !K0.ctx ? [1, 3] : K.count[b.kind] || [1, 3]; let want = Math.min(MAX_PROPS, Math.round(rr(lo, hi))), placed = 0;
     const f = b.face, rgt = [-f[1], f[0]], O = B.o, ef = ext(O, f), er = ext(O, rgt);
     for (let at = 0; at < 160 && placed < want; at++) {
-      const m = wpick(pool), r = propR(m);
+      const m = placed < sigs.length ? sigs[placed] : wpick(pool), r = propR(m);
       const side = b.kind === 'market' && R() < 0.6 ? 3 : home ? (R() < 0.6 ? 3 : 1 + Math.floor(R() * 2)) : Math.floor(R() * (R() < 0.2 ? 4 : 3));
       const off = (home ? 0.3 : rr(0.6, 2.2)) + r;
       let x, z, a;
@@ -297,7 +286,7 @@ export function generate(seed, info, opt = {}) {
 
   // 6 · street furniture: lamp posts at an even beat on both sides of the main road and the branch,
   //     an avenue of street trees where the frontage is open, a sign at each lane mouth, the plaza ring
-  const LAMP = info['street-lamp-post'] ? 'street-lamp-post' : null;
+  const LAMP = has(K.lamp) ? K.lamp : null;
   const edgeAt = (road, s, side, off) => { const P = roadAt(road, s); return [P.x - P.tz * side * (road.w / 2 + off), P.z + P.tx * side * (road.w / 2 + off), P] };
   for (const [ri, road] of roads.entries()) {
     if (ri > 1) continue;
@@ -309,7 +298,8 @@ export function generate(seed, info, opt = {}) {
     }
   }
   for (const [ri, road] of roads.entries()) for (const side of [1, -1]) {   // street trees: same beat, same species per street
-    const sp = ri === 0 ? 'tree-round' : pick(['tree-round-b', 'tree-broadleaf', 'tree-round']), beat = ri === 0 ? 9 : 10;
+    const ST = K.streetTrees.filter(has); if (!ST.length) continue;
+    const sp = ri === 0 ? ST[0] : pick(ST), beat = ri === 0 ? 9 : 10;
     for (let s = 4 + (side > 0 ? beat / 2 : 0); s < road.L; s += beat) {
       const [x, z] = edgeAt(road, s, side, 1.4), dc = len(x, z);
       if (dc < plaza.r + 4 || dc > VR + 10 || !inMap(x, z, 3)) continue;
@@ -319,30 +309,68 @@ export function generate(seed, info, opt = {}) {
   }
   for (const road of roads.slice(2)) {
     const p = road.pts[6], q = road.pts[8], tl = len(q[0] - p[0], q[1] - p[1]) || 1, x = p[0] + (q[1] - p[1]) / tl * (road.w / 2 + 0.8), z = p[1] - (q[0] - p[0]) / tl * (road.w / 2 + 0.8);
-    const sign = info['street-signpost'] ? 'street-signpost' : 'mira-sign-post';
+    const sign = has(K.sign) ? K.sign : 'mira-sign-post';
     if (free(x, z, 0.4)) addProp(sign, x, z, angOf(q[0] - p[0], q[1] - p[1]), 0.4);
   }
   for (let k = 0; k < 12; k++) {   // plaza ring: bench, planter, bench, lamp … evenly round the fountain
     const a = k / 12 * Math.PI * 2, r = plaza.r - 1.3, x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (samples.some(s => s.ri === 0 && len(s.x - x, s.z - z) < 4.5) || samples.some(s => s.ri === 1 && len(s.x - x, s.z - z) < 3.5) || pathHit(x, z, 1.6)) continue;
-    const m = k % 3 === 2 && LAMP ? LAMP : k % 3 === 1 ? 'mira-garden-bench' : pick(['kit-flower-bed', 'mira-planter', 'mira-flower-bush'].filter(m => info[m]));
+    const ring = K.ring.filter(has), m = k % 3 === 2 && LAMP ? LAMP : k % 3 === 1 && has(K.bench) ? K.bench : ring.length ? pick(ring) : null; if (!m) continue;
     if (m === LAMP) lamps.push({ x: +x.toFixed(2), z: +z.toFixed(2) });
     addProp(m, x, z, angOf(-x, -z) - Math.PI / 2, propR(m), { plaza: true });
   }
+
+  // 6b · plaza features (notice board, proclamation board, flag, well, statue …) on the plaza edge; gates where the main road
+  //      leaves the village, with wall or fence stubs either side; roadside pieces (milestone, cairn, cart …) out past the houses
+  { const F = (K.plazaFeatures || []).filter(has), n = Math.min(F.length, opt.features ?? 3), used = new Set();
+    for (let at = 0, k = 0; at < 400 && k < n; at++) {
+      const m = pick(F); if (used.has(m)) continue; const r = propR(m), a = R() * Math.PI * 2, d = plaza.r + r + rr(0.4, 2.2), x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (!free(x, z, r) || inPlot(x, z, r)) continue;
+      addProp(m, x, z, angOf(-x, -z) - Math.PI / 2, r, { plaza: true }); used.add(m); k++;
+    } }
+  const gates = [];
+  if (has(K.gate)) for (const [ri, end] of [[0, 0], [0, 1], [1, 1]]) {
+    const road = roads[ri]; if (!road) continue;
+    let s = end ? road.L : 0; const step = end ? -0.5 : 0.5;
+    while (s >= 0 && s <= road.L) { const P = roadAt(road, s); if (len(P.x, P.z) < VR + 7) break; s += step }
+    if (len(roadAt(road, s).x, roadAt(road, s).z) < VR) continue;   // the road ends inside the village: no gate
+    const m = K.gate, I = info[m], hw = (I.max[0] - I.min[0]) / 2;
+    let P = roadAt(road, s);   // step outward until the gate clears the last houses
+    for (let k = 0; k < 80 && s >= 0 && s <= road.L && blocks.some(B => obbDist(B.o, P.x, P.z) < hw + 1) && inMap(P.x, P.z, hw + 1); k++) { s -= step; P = roadAt(road, s) }
+    if (!inMap(P.x, P.z, hw + 1) || blocks.some(B => obbDist(B.o, P.x, P.z) < hw + 1)) continue;
+    const t = Math.atan2(P.tx, P.tz);
+    props.push({ model: m, x: +P.x.toFixed(2), z: +P.z.toFixed(2), rot: +t.toFixed(3), r: hw, gate: true }); gates.push(P);
+    if (has(K.wallSeg)) { const W = info[K.wallSeg], sl = Math.max(W.max[0] - W.min[0], W.max[1] - W.min[1]), along = (W.max[0] - W.min[0]) >= (W.max[1] - W.min[1]);
+      for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
+        const u = hw + sl * (k + 0.5) - 0.1, x = P.x + P.tz * sd * u, z = P.z - P.tx * sd * u;
+        if (!inMap(x, z, 2) || nearRoad(x, z).d < 0.5 || blocks.some(B => obbDist(B.o, x, z) < 1) || trees.some(q => len(q.x - x, q.z - z) < 1.5)) break;
+        props.push({ model: K.wallSeg, x: +x.toFixed(2), z: +z.toFixed(2), rot: +(t + (along ? 0 : Math.PI / 2)).toFixed(3), r: sl / 2, fence: true });
+      } }
+  }
+  { const RS = (K.roadside || []).filter(has); let n = 0;
+    for (const [ri, road] of roads.entries()) for (let s = 10 + rr(0, 8); s < road.L && RS.length && n < (opt.roadside ?? 8); s += rr(14, 24)) {
+      const side = R() < 0.5 ? 1 : -1, m = pick(RS), r = propR(m), [x, z, P] = edgeAt(road, s, side, r + 0.6), dc = len(x, z);
+      if (dc < VR - 4 || gates.some(G => len(G.x - x, G.z - z) < 6) || !free(x, z, r) || inPlot(x, z, r)) continue;
+      addProp(m, x, z, angOf(P.tx, P.tz) + (R() < 0.5 ? 0 : Math.PI), r, { roadside: true }); n++;
+    } }
 
   // 7 · fields in the open ground between and beyond the houses: rectangles square to the nearest road, crop rows on the ground
   for (let at = 0; at < 600 && fields.length < (opt.fields ?? 11); at++) {
     const a = R() * Math.PI * 2, r = rr(plaza.r + 16, S - 8), cx = Math.cos(a) * r, cz = Math.sin(a) * r, nr = nearRoad(cx, cz);
     if (nr.d < 2 || nr.d > 28) continue;
-    const tl = len(nr.s.tx, nr.s.tz) || 1, ax = [nr.s.tx / tl, nr.s.tz / tl], F = { c: [cx, cz], h: [rr(6, 10), rr(4.5, 7)], ax: [ax, [-ax[1], ax[0]]], crop: pick(['wheat', 'wheat', 'green', 'soil']) };
+    const tl = len(nr.s.tx, nr.s.tz) || 1, ax = [nr.s.tx / tl, nr.s.tz / tl], F = { c: [cx, cz], h: [rr(6, 10), rr(4.5, 7)], ax: [ax, [-ax[1], ax[0]]], crop: pick(K.crops) };
     const pts = obbPoints(F, 1.5);
     if (!pts.every(([x, z]) => inMap(x, z, 3)) || pts.some(([x, z]) => nearRoad(x, z).d < 1 || pathHit(x, z, 1) || inPlot(x, z, 1) || inField(x, z, 1.5))) continue;
     if (blocks.some(B => obbHit(F, B.m))) continue;
     fields.push(F);
   }
 
+  { const FP = (K.fieldProps || []).filter(has);   // a scarecrow, hay or a cart on some fields
+    for (const F of fields) { if (!FP.length || R() < 0.4) continue; const m = pick(FP), r = propR(m), u = rr(-F.h[0] + r + 1, F.h[0] - r - 1), v = rr(-F.h[1] + r + 1, F.h[1] - r - 1);
+      const x = F.c[0] + F.ax[0][0] * u + F.ax[1][0] * v, z = F.c[1] + F.ax[0][1] * u + F.ax[1][1] * v; if (free(x, z, r)) addProp(m, x, z, R() * 6.28, r, { field: true }) } }
+
   // 8 · trees: almost none loose inside the village (streets and orchards have theirs), a mixed wood outside
-  const WOOD = [['tree-oak', 3], ['tree-broadleaf', 3], ['tree-round', 2], ['tree-pine', 2], ['tree-fir', 2], ['tree-conifer', 1], ['tree-old-oak', 0.5], ['tree-autumn', 0.5]].filter(([m]) => info[m]);
+  const WOOD = K.wood.filter(([m]) => info[m]);
   for (let gx = -S - 14; gx <= S + 14; gx += 4.6) for (let gz = -S - 14; gz <= S + 14; gz += 4.6) {
     const x = gx + rr(-1.8, 1.8), z = gz + rr(-1.8, 1.8), dc = len(x, z), near = Math.min(...blocks.map(B => obbDist(B.o, x, z)));
     const p = dc > S - 10 ? 0.85 : dc > VR + 8 ? 0.45 : near > 12 ? 0.08 : 0;
@@ -359,6 +387,6 @@ export function generate(seed, info, opt = {}) {
     buildings, props: props.filter(p => p.model).map(({ r, ...p }) => p), lamps, trees,
     plots: plots.map(P => ({ kind: P.kind, c: P.o.c.map(v => +v.toFixed(2)), h: P.o.h.map(v => +v.toFixed(2)), ax: P.o.ax.map(a => a.map(v => +v.toFixed(4))) })),
     fields: fields.map(F => ({ crop: F.crop, c: F.c.map(v => +v.toFixed(2)), h: F.h.map(v => +v.toFixed(2)), ax: F.ax.map(a => a.map(v => +v.toFixed(4))) })),
-    stats: { placed: buildings.length, homes: buildings.filter(b => b.kind === 'villager').length, plots: plots.length, fields: fields.length, maxHomes: TOWN.villagers },
+    theme: K.name, ground: K.ground || 'grass', stats: { placed: buildings.length, homes: buildings.filter(b => isHome(b.kind)).length, plots: plots.length, fields: fields.length, maxHomes: K.villagers, props: props.length },
   };
 }

@@ -3,20 +3,21 @@
      with the game's 2:1 map camera, turned to any of four directions (the 3D village map will rotate).
      Serve a folder with: r.html (this), towngen.js, three/ (three@0.170) and glb/<model>.glb + <model>.site.json.
      window.shot({yaw, cx, cz, ppu}) → PNG data URL; window.LAYOUT is the generated layout (save it as JSON). -->
+<script src="asset-catalog-3d.js"></script>   <!-- optional: ?town=<id> themes the town from the 3D asset catalog -->
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { generate, TOWN, YARDS } from './towngen.js';
+import { generate, themeFor, themeModels, DEFAULT_THEME } from './towngen.js';
 const P = new URLSearchParams(location.search), W = +(P.get('w') || 1536), H = +(P.get('h') || 1024), seed = +(P.get('seed') || 1);
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(+(P.get('pr') || 1));
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = +(P.get('exp') || 1.45);
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
-const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
+const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);   // ground colours follow the theme (L.ground)
 
 // ---- models: every kit GLB shares one atlas, so all meshes share the first material
-const names = new Set(['Kit-fountain-a', 'mira-fence', ...TOWN.villager]);
-for (const L of [...TOWN.landmarks, ...TOWN.homes]) L.models.forEach(m => names.add(m));
-for (const k in YARDS) YARDS[k].forEach(([m]) => names.add(m));
+const TOWNID = P.get('town'), K = TOWNID && window.AssetCatalog3D ? themeFor(window.AssetCatalog3D, TOWNID, seed, P.get('season') ? { season: P.get('season') } : {}) : DEFAULT_THEME;
+window.THEME = K;
+const names = new Set(themeModels(K));
 ['mira-sign-post', 'mira-garden-bench', 'mira-lupins', 'kit-garden-bed', 'kit-flower-bed', 'street-lamp-post', 'street-signpost', 'street-woodpile', 'street-rain-barrel',
  'street-wheelbarrow', 'street-hay-bales', 'tree-oak', 'tree-broadleaf', 'tree-round', 'tree-round-b', 'tree-blossom', 'tree-pine', 'tree-fir', 'tree-conifer', 'tree-old-oak', 'tree-autumn'].forEach(n => names.add(n));
 const loader = new GLTFLoader(), MODELS = {}, info = {}, MAT = {};
@@ -35,16 +36,21 @@ await Promise.all([...names].filter(n => MODELS[n]).map(async n => {
   if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
 }));
 window.INFO = info;   // model bounds + doors: shot.cjs saves it so the generator can be re-run in node
-const L = generate(seed, info, { half: +(P.get('half') || 64) }); window.LAYOUT = L;
+const L = generate(seed, info, { half: +(P.get('half') || 64), theme: K }); window.LAYOUT = L;
 const HALF = L.half + 16;
 
 // ---- ground: painted grass, roads, plaza and footpaths on one flat texture (works from any camera angle)
 const N = 4096, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
 const px = v => (v + HALF) / (2 * HALF) * N, PM = N / (2 * HALF);
 let rs = seed * 7 + 3; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
-g.fillStyle = '#6f8e3f'; g.fillRect(0, 0, N, N);
-for (let i = 0; i < 2600; i++) { g.fillStyle = ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'][i % 5]; g.globalAlpha = 0.18; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 20 + rnd() * 120, 14 + rnd() * 70, rnd() * 3, 0, 7); g.fill() }
-g.globalAlpha = 0.5; for (let i = 0; i < 60000; i++) { g.fillStyle = rnd() < 0.5 ? '#5a7832' : '#97b35e'; g.fillRect(rnd() * N, rnd() * N, 2, 3 + rnd() * 3) }
+const GP = { grass: ['#6f8e3f', ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'], ['#5a7832', '#97b35e'], 0x5f7d36],
+  snow: ['#e4e8ec', ['#d4dbe2', '#f2f4f6', '#c9d2da', '#e9edf0', '#bfc9d1'], ['#cfd7de', '#ffffff'], 0xdfe4e8],
+  rock: ['#7d8468', ['#8a8f7a', '#6f765c', '#9a9a8c', '#74776a', '#868c74'], ['#666b58', '#a2a596'], 0x737a62],
+  dry: ['#9a9a52', ['#a8a25e', '#8c8c48', '#b4aa6a', '#8a9a4a', '#c0b274'], ['#83863f', '#c4b878'], 0x929452] }[L.ground] || null;
+const GPv = GP || [];
+g.fillStyle = GPv[0] || '#6f8e3f'; g.fillRect(0, 0, N, N);
+for (let i = 0; i < 2600; i++) { g.fillStyle = (GPv[1] || ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'])[i % 5]; g.globalAlpha = 0.18; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 20 + rnd() * 120, 14 + rnd() * 70, rnd() * 3, 0, 7); g.fill() }
+g.globalAlpha = 0.5; for (let i = 0; i < 60000; i++) { g.fillStyle = rnd() < 0.5 ? (GPv[2] || ['#5a7832'])[0] : (GPv[2] || [0, '#97b35e'])[1]; g.fillRect(rnd() * N, rnd() * N, 2, 3 + rnd() * 3) }
 g.globalAlpha = 1;
 const stroke = (pts, w, col, a = 1, blur = 0) => { g.save(); g.globalAlpha = a; g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * PM; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); g.restore() };
 const stones = (pts, w, cols, size, dens) => {
@@ -78,11 +84,11 @@ for (const r of L.roads) {   // kerb: a thin stone edge on both sides keeps the 
   g.fillStyle = '#a8977a'; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
   for (let rr = 4; rr < L.plaza.r; rr += 0.42) { const n = Math.floor(2 * Math.PI * rr / 0.42); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rr; g.fillStyle = ['#bba98a', '#a2906f', '#c6b697', '#958264'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(c + Math.cos(a) * rr * PM, c + Math.sin(a) * rr * PM, 0.18 * PM, 0.15 * PM, a, 0, 7); g.fill() } }
 }
-{ const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); gr.addColorStop(0, 'rgba(95,125,54,0)'); gr.addColorStop(1, 'rgba(95,125,54,1)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); g.fillStyle = '#5f7d36'; g.globalCompositeOperation = 'destination-over' ; g.globalCompositeOperation = 'source-over' }
+{ const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N); g.fillStyle = '#5f7d36'; g.globalCompositeOperation = 'destination-over' ; g.globalCompositeOperation = 'source-over' }
 const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
-{ const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
+{ const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
 
 // ---- buildings and props
 const put = (m, x, z, a) => { const o = MODELS[m].clone(); o.position.set(x, 0, z); o.rotation.y = a; S.add(o) };

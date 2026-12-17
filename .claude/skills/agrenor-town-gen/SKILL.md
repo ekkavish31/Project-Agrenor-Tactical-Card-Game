@@ -34,6 +34,28 @@ Status (16 Dec 2026): **prototype**, street-row layout (dense and orderly) since
 - Anti-clutter guardrails from the kit apply to yards: at most 14 props per building, door path kept clear.
 - Shorthand: pmm = push, PR, merge; pmd = push, merge, deploy. Don't put generated towns into the game until the user says.
 
+## Town themes from the 3D asset catalog (16 Dec 2026)
+
+The user asked to wire the catalog (`js/asset-catalog-3d.js`) into the generator so each town varies but keeps its
+realm look, and to make new 3D assets wherever towns still look repetitive.
+
+- `tools/town/theme.js` → `themeFor(AssetCatalog3D, town, seed, {season})` builds a theme `K` from the catalog:
+  landmark roles by size (`ROLES`: hamlet, village, town, capital, camp), one variant per role, homes = every house
+  model that fits the town's style/biome/tier, yard pools per role from the props whose `with` names that role and
+  whose `place` suits the yard (signature props first), plaza features (civic, signs, well, statue), the gate for
+  the town's biome and size with wall or fence stubs, roadside pieces, field props (scarecrow, hay, cart), crop rows
+  in vegetable plots (`garden-crop-*`), street trees and wood by biome and season, and the ground (`grass`, `snow`,
+  `rock`, `dry`). `DEFAULT_THEME` keeps the old hand-made Fernvale prototype (Kit-* names).
+- `generate(seed, info, { theme: K })`. Models a theme names but the page could not load are skipped.
+- Render page: `r.html?town=<id>&seed=N` (copy `js/asset-catalog-3d.js` and `theme.js` next to `towngen.js`). Model
+  names are catalog ids: gunzip `building-*.glb.gz` to `glb/building-*.glb`, copy every other `.glb` and
+  `.site.json`, and `agrenor-atlas-v1/`, `agrenor-foliage-v2/`.
+- `node shot.cjs www <seed> out '<views JSON or ->' town=<id>` (fifth argument = extra page query).
+- Use a different seed per town; the same seed gives every town the same road shape.
+- What looked repetitive in the first themed renders and was fixed by new models (batch 13): the big domed temple in
+  every town (villages now get `building-chapel` / `building-chapel-north`; temple-a is town/capital only) and red
+  Fernvale houses in snow towns (now `north-*` homes; warm-biome houses carry a biome list).
+
 ## Files
 
 | file | what it does |
