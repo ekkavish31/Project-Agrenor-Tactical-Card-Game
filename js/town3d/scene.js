@@ -76,7 +76,13 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     else { stroke(r.pts, r.w, '#ad9067'); stones(r.pts, r.w, ['#9b7f57', '#bca27a', '#8d7350'], 0.09, 5); for (const s of [-1, 1]) stroke(side(r, s * r.w * 0.24), 0.35, '#8a6f4a', 0.55, 2) }
   }
   for (const r of L.roads) for (const sd of [-1, 1]) stroke(side(r, sd * r.w / 2), 0.28, r.type === 'cobble' ? '#7d7062' : '#8a7553', 0.85);   // kerb keeps the street line crisp
-  { const c = px(0), r = L.plaza.r * PM; g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.beginPath(); g.arc(c, c, r + 0.9 * PM, 0, 7); g.fill(); g.restore();
+  if (L.plaza.shape === 'square') {   // a paved square of flagstones, edges along the ground axes (the 2D village's square)
+    const c = px(0), r = L.plaza.r * PM, f = 0.9;
+    g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.fillRect(c - r - 0.8 * PM, c - r - 0.8 * PM, 2 * r + 1.6 * PM, 2 * r + 1.6 * PM); g.restore();
+    g.fillStyle = '#9a8a6c'; g.fillRect(c - r, c - r, 2 * r, 2 * r);
+    for (let x = -L.plaza.r; x < L.plaza.r - 0.01; x += f) for (let z = -L.plaza.r; z < L.plaza.r - 0.01; z += f) {
+      g.fillStyle = ['#c9b994', '#b8a783', '#d2c39f', '#ae9d7a'][Math.floor(rnd() * 4)]; g.fillRect(px(x) + 0.05 * PM, px(z) + 0.05 * PM, f * PM - 0.1 * PM, f * PM - 0.1 * PM) }
+  } else { const c = px(0), r = L.plaza.r * PM; g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.beginPath(); g.arc(c, c, r + 0.9 * PM, 0, 7); g.fill(); g.restore();
     g.fillStyle = '#a8977a'; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
     for (let rr = 4; rr < L.plaza.r; rr += 0.42) { const n = Math.floor(2 * Math.PI * rr / 0.42); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rr; g.fillStyle = ['#bba98a', '#a2906f', '#c6b697', '#958264'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(c + Math.cos(a) * rr * PM, c + Math.sin(a) * rr * PM, 0.18 * PM, 0.15 * PM, a, 0, 7); g.fill() } }
   }

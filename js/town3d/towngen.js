@@ -72,15 +72,17 @@ export function generate(seed, info, opt = {}) {
     homes: K0.homes.map(H => ({ ...H, models: H.models.filter(has) })).filter(H => H.models.length), villager: K0.villager.filter(has) };
   const isHome = k => K.homeKinds.includes(k), FENCE = has(K.fence) ? K.fence : null;
   const LAY = opt.layout || null;   // a fixed plan (layouts/*.js): its roads and landmarks, the rest generated
-  const S = opt.half || LAY?.half || 64, plaza = { x: 0, z: 0, r: opt.plazaR || LAY?.plazaR || 11 }, plaza0 = plaza.r - 1;
+  const S = opt.half || LAY?.half || 64, plaza = { x: 0, z: 0, r: opt.plazaR || LAY?.plazaR || 11, ...(LAY?.plazaShape ? { shape: LAY.plazaShape } : {}) }, plaza0 = plaza.r - 1;
   const wpick = list => { let s = 0; for (const [, w] of list) s += w; let x = R() * s; for (const [m, w] of list) { if ((x -= w) <= 0) return m } return list[0][0] };
 
   // 1 · roads: a main road through the plaza, a branch from the plaza, lanes off them
   const dirAt = (a, r, j) => [Math.cos(a + rr(-j, j)) * r, Math.sin(a + rr(-j, j)) * r];
   const a0 = R() * Math.PI * 2, a1 = a0 + Math.PI + rr(-0.5, 0.5);
   const roads = [];
-  const addRoad = (ctrl, w, type) => { const pts = catmull(ctrl, 0.5); roads.push({ w, type, pts, ctrl }); return roads[roads.length - 1] };
-  if (LAY) for (const r of LAY.roads) addRoad(r.ctrl, r.w, r.type);
+  const straight = (ctrl, step) => { const out = []; for (let i = 1; i < ctrl.length; i++) { const [a, b] = [ctrl[i - 1], ctrl[i]], n = Math.max(1, Math.ceil(len(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) } out.push(ctrl[ctrl.length - 1]); return out };
+  const addRoad = (ctrl, w, type, sharp) => { const pts = sharp ? straight(ctrl, 0.5) : catmull(ctrl, 0.5); roads.push({ w, type, pts, ctrl }); return roads[roads.length - 1] };
+  if (LAY) for (const r of LAY.roads) addRoad(r.ctrl.map(p => [...p]), r.w, r.type, r.sharp);   // sharp: straight legs (the 2D village's grid roads)
+  if (LAY?.tidy) tidyRoads(roads, LAY.gateEnds || [[0, 0]], LAY.tidy, plaza, straight);   // dead ends run on to the next road
   else {
   addRoad([dirAt(a0, S * 1.5, 0), dirAt(a0, S * 0.72, 0.2), dirAt(a0, S * 0.36, 0.25), [0, 0], dirAt(a1, S * 0.36, 0.25), dirAt(a1, S * 0.72, 0.2), dirAt(a1, S * 1.5, 0)], 5.2, 'cobble');
   const ab = a0 + (R() < 0.5 ? 1 : -1) * Math.PI / 2 + rr(-0.35, 0.35);
@@ -131,7 +133,7 @@ export function generate(seed, info, opt = {}) {
   };
 
   // 2 · one building at a door spot, turned so its door looks along `face`; footpath to the road (or the plaza)
-  function fit(model, kind, door, face, margin, toPlaza, nb) {   // nb: the row neighbour, the only block allowed `margin` close
+  function fit(model, kind, door, face, margin, toPlaza, nb, rg = 0.7) {   // rg: how near the road a box may come (fixed plans: a little over the kerb)   // nb: the row neighbour, the only block allowed `margin` close
     const G = geom(model), d = G.d;
     const t = angOf(face[0], face[1]) - angOf(d.nx, d.nz);
     const dl = rot(d.x, d.z, t), pos = [door[0] - dl[0] - face[0] * 1.3, door[1] - dl[1] - face[1] * 1.3];
@@ -140,14 +142,15 @@ export function generate(seed, info, opt = {}) {
     if (!pts.every(([x, z]) => inMap(x, z, 4))) return null;
     const Mw = obb(O.c[0], O.c[1], G.hx + Math.max(margin, 1.6), G.hz + Math.max(margin, 1.6), t);   // others (backs, other streets) keep a lane of grass
     if (blocks.some(B => obbHit(B === nb ? M : Mw, B.m) || obbHit(O, B.o))) return null;
-    if (pts.some(([x, z]) => nearRoad(x, z).d < 0.7 || len(x - plaza.x, z - plaza.z) < plaza.r + 0.8)) return null;
+    if (pts.some(([x, z]) => nearRoad(x, z).d < rg || len(x - plaza.x, z - plaza.z) < plaza.r + 0.8)) return null;
     if (pts.some(([x, z]) => pathHit(x, z, 0.9) || inPlot(x, z, 0.2))) return null;
-    let end;
-    if (toPlaza) end = [door[0] * plaza.r / len(...door), door[1] * plaza.r / len(...door)];
+    let end = null;
+    if (toPlaza === 'none') end = null;   // a fixed plan building with its own facing: no path is made for it
+    else if (toPlaza) end = [door[0] * plaza.r / len(...door), door[1] * plaza.r / len(...door)];
     else { const nr = nearRoad(door[0], door[1]), s = nr.s, w = roads[s.ri].w / 2, dd = len(door[0] - s.x, door[1] - s.z) || 1; if (nr.d > 14) return null; end = [s.x + (door[0] - s.x) / dd * w * 0.8, s.z + (door[1] - s.z) / dd * w * 0.8] }
-    for (let k = 0; k <= 10; k++) { const x = door[0] + (end[0] - door[0]) * k / 10, z = door[1] + (end[1] - door[1]) * k / 10; if (blocks.some(B => obbDist(B.o, x, z) < 0.6)) return null }
+    if (end) for (let k = 0; k <= 10; k++) { const x = door[0] + (end[0] - door[0]) * k / 10, z = door[1] + (end[1] - door[1]) * k / 10; if (blocks.some(B => obbDist(B.o, x, z) < 0.6)) return null }
     const b = { model, kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), door: door.map(v => +v.toFixed(2)), face: face.map(v => +v.toFixed(3)) };
-    blocks.push({ o: O, m: M, b }); buildings.push(b); paths.push({ pts: [door, end], w: toPlaza ? 2.2 : 1.3, of: buildings.length - 1 });
+    blocks.push({ o: O, m: M, b }); buildings.push(b); if (end) paths.push({ pts: [door, end], w: toPlaza ? 2.2 : 1.3, of: buildings.length - 1 });
     return b;
   }
   // landmarks: random spots by zone (plaza rim, core, edge), square to their road
@@ -178,18 +181,21 @@ export function generate(seed, info, opt = {}) {
   // a fixed landmark: near its spot in the plan, door square to the nearest road (or to the square); nudged if it does not fit
   function placeFixed(model, F) {
     const G = geom(model);
-    for (let at = 0; at < 80; at++) {
-      const j = Math.min(at, 30) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
+    for (let at = 0; at < 200; at++) {
+      const j = Math.min(at, 60) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
       let door, face, toPlaza = false;
-      if (F.face === 'plaza' || dp - plaza.r < nr.d) {
+      if (Array.isArray(F.face)) {   // the plan gives the facing (the 2D village's SW / SE): the model's centre goes on the spot
+        face = F.face; const d = G.d, dist = (d.x - G.bcx) * d.nx + (d.z - G.bcz) * d.nz; door = [px + face[0] * dist, pz + face[1] * dist];
+        const nr = nearRoad(...door); toPlaza = nr.d > 12 ? 'none' : false;
+      } else if (F.face === 'plaza' || dp - plaza.r < nr.d) {
         const r = F.r || plaza.r + rr(1.2, 2.0); door = [plaza.x + (px - plaza.x) / dp * r, plaza.z + (pz - plaza.z) / dp * r]; face = [-(px - plaza.x) / dp, -(pz - plaza.z) / dp]; toPlaza = true;
       } else {
         const s = nr.s, w = roads[s.ri].w / 2, tl = len(s.tx, s.tz) || 1; let n = [-s.tz / tl, s.tx / tl];
         if (n[0] * (px - s.x) + n[1] * (pz - s.z) < 0) n = [-n[0], -n[1]];
         const back = rr(1.6, 2.4); door = [s.x + n[0] * (w + back), s.z + n[1] * (w + back)]; face = [-n[0], -n[1]];
       }
-      const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr];
-      const b = fit(model, F.kind, door, face, 1.2, toPlaza);
+      if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
+      const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
       if (b) { b.fixed = true; return b }
     }
     return null;
@@ -201,6 +207,10 @@ export function generate(seed, info, opt = {}) {
     if (m && placeFixed(m, F)) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
   }
   K.landmarks = K.landmarks.filter(L => !fixedKinds.has(L.kind));
+  // reserved land of the plan (open ground or a light wood kept for later, e.g. a farm): a block nothing is built on
+  const reserves = (LAY?.reserve || []).map(Z => ({ o: obb(Z.at[0], Z.at[1], Z.h[0], Z.h[1], Z.t || 0), wood: Z.wood ?? 0 }));
+  for (const Z of reserves) blocks.push({ o: Z.o, m: Z.o, b: { kind: 'reserve' } });
+  if (LAY?.extraHomes != null) K.villagers = Math.min(K.villagers, LAY.extraHomes);
   // fixed props and trees of the plan (market stalls, the trees round the square): blocks first, so the rows leave them room
   const fixedProps = [];
   if (LAY) for (const P of LAY.props || []) {
@@ -369,7 +379,7 @@ export function generate(seed, info, opt = {}) {
       addProp(m, x, z, angOf(-x, -z) - Math.PI / 2, r, { plaza: true }); used.add(m); k++;
     } }
   const gates = [];
-  if (has(K.gate)) for (const [ri, end] of [[0, 0], [0, 1], [1, 1]]) {
+  if (has(K.gate)) for (const [ri, end] of LAY?.gateEnds || [[0, 0], [0, 1], [1, 1]]) {   // a plan names its gate road ends
     const road = roads[ri]; if (!road) continue;
     let s = end ? road.L : 0; const step = end ? -0.5 : 0.5;
     while (s >= 0 && s <= road.L) { const P = roadAt(road, s); if (len(P.x, P.z) < VR + 7) break; s += step }
@@ -412,8 +422,8 @@ export function generate(seed, info, opt = {}) {
   // 8 · trees: almost none loose inside the village (streets and orchards have theirs), a mixed wood outside
   const WOOD = K.wood.filter(([m]) => info[m]);
   for (let gx = -S - 14; gx <= S + 14; gx += 4.6) for (let gz = -S - 14; gz <= S + 14; gz += 4.6) {
-    const x = gx + rr(-1.8, 1.8), z = gz + rr(-1.8, 1.8), dc = len(x, z), near = Math.min(...blocks.map(B => obbDist(B.o, x, z)));
-    const p = dc > S - 10 ? 0.85 : dc > VR + 8 ? 0.45 : near > 12 ? 0.08 : 0;
+    const x = gx + rr(-1.8, 1.8), z = gz + rr(-1.8, 1.8), dc = len(x, z), near = Math.min(...blocks.filter(B => B.b.kind !== 'reserve').map(B => obbDist(B.o, x, z))), Z = reserves.find(Z => obbDist(Z.o, x, z) === 0);
+    const p = Z ? Z.wood : dc > S - 10 ? 0.85 : dc > VR + 8 ? 0.45 : near > 12 ? 0.08 : 0;
     if (R() > p) continue;
     const s = rr(0.55, 0.8), r = 3 * s;
     if (nearRoad(x, z).d < r + 1 || dc < plaza.r + 3 || near < r + 1.5 || pathHit(x, z, r + 0.5) || inPlot(x, z, r * 0.6) || inField(x, z, r * 0.5) || props.some(q => len(q.x - x, q.z - z) < r * 0.5 + q.r)) continue;
@@ -432,4 +442,32 @@ export function generate(seed, info, opt = {}) {
 }
 
 // a fixed plan by name (js/town3d/layouts/<name>.js exports <NAME>), e.g. loadLayout('fernvale')
+// A drawn plan (the 2D village) leaves road ends hanging a few metres short of the next road. tidy: a road end that is no
+// gate and stops within `reach` m of another road runs on along its own line until it meets that road (or the plaza);
+// when its own line misses, it turns square onto the nearest road. Ends already on a road (< 1.5 m) stay as they are.
+function tidyRoads(roads, gates, reach, plaza, straight) {
+  const segs = (r) => { const o = []; for (let i = 1; i < r.ctrl.length; i++) o.push([r.ctrl[i - 1], r.ctrl[i]]); return o };
+  const near = (x, z, skip) => { let best = null; roads.forEach((r, j) => { if (j === skip) return; for (const [a, b] of segs(r)) {
+    const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l));
+    const q = [a[0] + dx * t, a[1] + dz * t], d = Math.hypot(x - q[0], z - q[1]) - r.w / 2; if (!best || d < best.d) best = { d, q } } }); return best };
+  const cast = (p, dir, skip) => { let best = null; roads.forEach((r, j) => { if (j === skip) return; for (const [a, b] of segs(r)) {   // ray p + t·dir against segment a–b
+    const ex = b[0] - a[0], ez = b[1] - a[1], den = dir[0] * ez - dir[1] * ex; if (Math.abs(den) < 1e-6) continue;
+    const wx = a[0] - p[0], wz = a[1] - p[1], t = (wx * ez - wz * ex) / den, u = (wx * dir[1] - wz * dir[0]) / den;
+    if (t > 0.5 && u >= -0.02 && u <= 1.02 && (!best || t < best.t)) best = { t, q: [p[0] + dir[0] * t, p[1] + dir[1] * t] } } }); return best };
+  roads.forEach((r, i) => {
+    const c = r.ctrl, loop = Math.hypot(c[0][0] - c[c.length - 1][0], c[0][1] - c[c.length - 1][1]) < 0.5;
+    if (loop) return;
+    for (const e of [0, 1]) {
+      if (gates.some(([ri, end]) => ri === i && end === e)) continue;
+      const p = e ? c[c.length - 1] : c[0], q0 = e ? c[c.length - 2] : c[1], n = near(p[0], p[1], i);
+      if (Math.hypot(p[0], p[1]) - plaza.r < 2) continue;
+      if (!n || n.d < 1.5 || n.d > reach) continue;
+      const L = Math.hypot(p[0] - q0[0], p[1] - q0[1]) || 1, dir = [(p[0] - q0[0]) / L, (p[1] - q0[1]) / L];
+      const hit = cast(p, dir, i), to = hit && hit.t < Math.max(reach, n.d * 1.6) ? hit.q : n.q;
+      if (e) c.push(to); else c.unshift(to);
+      r.pts = straight(c, 0.5); r.tidied = (r.tidied || 0) + 1;
+    }
+  });
+}
+
 export async function loadLayout(name) { return name ? (await import(`./layouts/${name}.js`))[name.toUpperCase()] || null : null }

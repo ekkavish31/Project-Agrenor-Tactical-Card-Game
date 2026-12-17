@@ -3,7 +3,7 @@
 <title>Fernvale 3D · หน้าทดลองเดิน</title>
 <!-- Fernvale 3D walk test (17 Dec 2026, the user chose "a separate test page first").
      Not part of the game: no save, no quests, no NPCs. The game's Fernvale map is untouched.
-     Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: landmarks where the village illustration has them,
+     Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: every place where the game's 2D village puts it,
      the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
      camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
      Query: ?seed=17 · ?q=low (half texture, no shadows) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles) -->
@@ -42,7 +42,8 @@ const lay = await loadLayout(Q.has('layout') ? Q.get('layout') : town === 'fernv
 const K = themeFor(CAT, town, seed);
 const names = new Set([...themeModels(K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean)]);
 const BASE = 'assets/village-town/3d/';
-const urlOf = n => { const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
+const urlOf = n => { const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
+  const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
 const { MODELS, info } = await loadModels(THREE, GLTFLoader, names, urlOf, (d, n) => { $('load').textContent = `กำลังโหลดโมเดล 3D ${d}/${n}…` });
 const L = generate(seed, info, { theme: K, layout: lay });
 const tLoad = performance.now() - T0;
@@ -81,8 +82,8 @@ const heroMat = new THREE.SpriteMaterial({ map: texOf(MOTION.directions.SW.idle)
 const hero = new THREE.Sprite(heroMat), HA = MOTION.anchor || [0.5, 0.9375]; hero.center.set(HA[0], 1 - HA[1]); hero.scale.set(2.2, 2.2, 1); S.add(hero);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2; S.add(shadow);
-const P = { x: 0, z: L.plaza.r - 2, dir: 'sw', f: 0 };   // start on the square, south of the fountain
-for (let k = 0; k < 40 && W.hit(P.x, P.z, 0.35); k++) P.z += 0.5;
+const P = { x: 0, z: 0, dir: 'sw', f: 0 };   // start on the square, in front of the fountain: the nearest free spot on a spiral
+for (let k = 0, d = 6; k < 400; k++, d += 0.05) { const a = k * 0.7, x = Math.sin(a) * d, z = Math.cos(a) * d; if (!W.hit(x, z, 0.5)) { P.x = x; P.z = z; break } }
 
 // ---- camera: the game's 2:1 map view (30° down), turned in 90° steps
 const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);

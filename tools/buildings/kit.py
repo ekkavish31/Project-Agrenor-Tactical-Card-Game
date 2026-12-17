@@ -1045,12 +1045,28 @@ RECIPES.update({
    front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],cross=[(1,0,2.6)],spires=True,belltower=2.0,marker='temple',turn=1),
  'chapel-north':dict(_H,seed=242,style='slate-snow',storeys=1,w=6.0,d=8.4,eave=4.4,slope=1.65,base='stone',flare=None,entry='porch',door_x=0,
    front_windows=[-1.9,1.9],ground_windows=[-2.6,0,2.6],spires=True,belltower=1.9,marker='temple',turn=1),
- # Fernvale (17 Dec 2026, from assets/v03/village-map.webp): the long two-wing inn and the blue chapel with its garden
- 'fernvale-inn':dict(_H,seed=252,style='fernvale',storeys=2,w=10.4,d=8.4,eave=5.4,slope=1.2,jetty=.3,base='stone',upper='half',flare=(.5,.3),entry='porch',door_x=-1.4,
-   front_windows=[-3.6,-1.4,1.4,3.6],front_ground_windows=[-3.6,1.4,3.6],dormers=[(1,-3.0),(1,0),(1,3.0)],wing=dict(w=5.0,d=3.6,x=2.4),
-   awnings=[(2.6,-1.3,1.5,'b23a2a')],chimney=(-3.8,1.8,'stone',1.5),marker='inn',yard='inn'),
+ # blue-slate chapel with a bell tower (17 Dec 2026)
  'chapel-blue':dict(_H,seed=253,style='slate-blue',storeys=1,w=6.4,d=9.4,eave=4.8,slope=1.7,base='stone',flare=None,entry='arch-hood',door_x=0,
    front_windows=[-2.0,2.0],ground_windows=[-3.0,-1.0,1.0,3.0],cross=[(1,0,2.8)],spires=True,belltower=2.1,marker='temple',turn=1),
+ # Fernvale landmarks at the size the game's 2D village draws them (17 Dec 2026, from village-town/market|shop|forge|healer.webp):
+ # bigger bodies than the *-a set, with their stalls, goods and work yard built in, so the 3D village matches the 2D one
+ 'market-fv':dict(seed=55,style='fernvale',storeys=2,w=8.6,d=9.2,eave=5.4,slope=1.15,jetty=.35,base='stone',upper='half',flare=(.7,.3),
+   entry='arch-hood',door_x=0,marker='market',front_windows=[-2.8,2.8],cross=[(1,-1.4,3.2)],dormers=[(-1,0)],chimney=(2.4,3.2,'iron',1.4),
+   east_windows=[-3.0,1.6],shop=(-4.4,-.8),side_door=3.2,awnings=[(1,-4.6,-.6,'b23a2a')],banner=True,
+   attach=[('stall-produce',-3.4,-6.6,0,2.4,1.8),('stall-goods',3.4,-6.6,0,2.4,1.8),('stall-cloth',7.0,-2.6,1,1.8,2.4),('stall-produce',7.0,1.0,1,1.8,2.4),('grain-sacks',-5.6,-5.4,0,1.0,1.0),('barrel',5.4,-5.0,0,.8,.8)],
+   yard='market',trailing=False),
+ 'shop-fv':dict(seed=92,style='fernvale',storeys=2,w=7.6,d=10.8,eave=5.8,slope=1.05,jetty=.3,base='timber',upper='half',flare=None,posts=True,banner=False,
+   entry='arch-hood',door_x=0,front_windows=[-2.0,2.0],shop=(-5.0,2.2),side_door=3.9,east_windows=[-3.6,-1.4,.8,3.2],dormers=[(1,-2.6),(1,2.0)],
+   awnings=[(1,-5.3,2.4,'2f4f86')],chimney=(-1.6,3.4,'pot',1.6),marker='shop',
+   attach=[('display-table',6.0,-3.4,1,1.4,2.0),('fruit-crate',5.8,-.6,1,1.0,1.0),('barrel',5.6,.8,1,.8,.8),('hero:crate-stack',5.8,4.8,1,1.2,1.2)],
+   yard='shop',turn=1,trailing=False),
+ 'forge-fv':dict(seed=83,style='fernvale',storeys=2,w=8.0,d=8.8,eave=5.0,slope=1.1,jetty=0,base='stone',upper='half',flare=(.5,.3),posts=True,banner=False,
+   entry='arch-hood',door_x=-1.6,front_windows=[1.8],shop=None,side_door=None,east_windows=[-2.6],dormers=[(-1,0)],shed=dict(w=5.6,d=7.4,y=.2),
+   attach=[('anvil-stand',6.4,-.6,0,1.0,.8),('brazier',6.6,2.2,0,.8,.8),('quench-barrel',7.6,-4.6,0,.9,.9),('coal-pile',-5.6,-3.0,0,1.6,1.6),('hero:crate-stack',-5.4,1.0,0,1.2,1.2),('hero:weapon-rack',-5.4,3.6,1,.8,2.0)],
+   chimney=(-1.8,3.0,'pot',2.0),marker='forge',yard='forge',trailing=False),
+ 'healer-fv':dict(seed=112,style='healer',storeys=1,w=9.6,d=14.4,eave=6.6,slope=1.6,base='stone',flare=None,posts=False,banner=False,
+   entry='arch-hood',door_x=0,front_windows=[-3.0,3.0],shop=None,side_door=None,ground_windows=[-5.4,-2.7,0,2.7,5.4],cross=[(1,-2.8,3.8),(1,3.2,3.8)],
+   spires=True,marker='healer',yard='healer'),
 })
 if __name__=='__main__' and sys.argv[1] in KIT_PROPS:
  fn,(ox,oy)=KIT_PROPS[sys.argv[1]];fn();emit('kit-'+sys.argv[1],'Kit prop · '+sys.argv[1],ox,oy)
@@ -1058,6 +1074,7 @@ elif __name__=='__main__':
  name=sys.argv[1];r=RECIPES[name];scene='scene' in sys.argv[2:]
  n0,l0,f0=len(V),len(lamps),len(F);check(r)
  {'temple':lm.temple,'fountain':lm.fountain}.get(r.get('kind'),building)(r)
+ for nm,ax_,ay_,aa,bw,bd in r.get('attach',[]):axis();place_prop(nm,ax_,ay_,aa);place('wall',ax_,ay_,bw,bd)   # props built into the model (Fernvale 2D-size landmarks)
  if scene:
   props=surround(r);check(r,props)
   for p in props:place_prop(*p)
