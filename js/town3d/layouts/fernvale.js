@@ -1,43 +1,67 @@
-// Fernvale's fixed plan (17 Dec 2026), read off the village illustration assets/v03/village-map.webp (1672 × 941):
-// the landmarks and the roads stand where the picture has them; the generator fills in the villager houses,
-// gardens, decor, fields and the wood around them, so those may differ from the picture (it does not show them).
-// Points are pixels of that picture. The picture is the game's 2:1 map view (camera yaw 0 in render.html), so
-// screen right = ground (+x, −z) and screen down = ground (+x, +z); the fountain is the origin.
-const O = [836, 442], C = 0.109;   // fountain pixel · metres per pixel (the plaza ring and the inn come out at their kit sizes)
-export const px = ([X, Y]) => { const u = X - O[0], v = Y - O[1]; return [+(C * (u / 2 + v)).toFixed(2), +(C * (v - u / 2)).toFixed(2)] };
-const road = (pts, w, type) => ({ ctrl: pts.map(px), w, type });
+// Fernvale's fixed plan (17 Dec 2026). The user's rule: every place stands where the game's 2D village puts it
+// (js/village-layout-v67.js VillageDefaultLayout: places x/y % of the map, facing SW/SE, roads in map pixels), and the
+// look follows the Fernvale of the prologue pictures (assets/new-game-prologue/images/fernvale-square.webp: a rural
+// village of half-timber cottages round a fountain square). Decor, density and extra outer houses may differ.
+// The old village illustration is no longer a reference (the user had it deleted).
+//
+// 2D village frame (js/village-grid.js): map 4480 × 2520 px, project(u, v) = (2240 + (u − v)·28, 1232 + (u + v)·14).
+// The 3D town uses the same 2:1 camera, so ground x = u·CELL, z = v·CELL; CELL = 1.19 m (Hotel V5 at the village's own
+// scale, js/building-3d.js VILLAGE_PX_PER_M). The square (50 %, 46 %) is the origin.
+const CELL = 1.19, MW = 4480, MH = 2520;
+const uv = (X, Y) => [(X / 28 + Y / 14) / 2, (Y / 14 - X / 28) / 2];
+const SQ = uv(0.5 * MW - 2240, 0.46 * MH - 1232);
+export const fromPx = (X, Y) => { const [u, v] = uv(X - 2240, Y - 1232); return [+((u - SQ[0]) * CELL).toFixed(2), +((v - SQ[1]) * CELL).toFixed(2)] };
+export const fromPct = (x, y) => fromPx(x / 100 * MW, y / 100 * MH);
+const SW = [0, 1], SE = [1, 0];   // a 2D sprite facing SW looks toward the screen's lower left = +z; SE = +x
+
+// roads of VillageDefaultLayout (map pixels) with their kinds; the first one is the main road (gates go at its ends)
+const R2D = [
+  [[[2604, 602], [2212, 798], [1260, 322], [728, 588], [1680, 1064], [2212, 798], [2856, 1120], [3248, 924], [2604, 602]], 'main'],
+  [[[1680, 1064], [2324, 1386], [2800, 1148]], 'main'],
+  [[[3668, 1526], [2856, 1120], [2828, 1134]], 'main'],
+  [[[700, 2366], [2492, 1470], [2324, 1386]], 'exit'],
+  [[[112, 1260], [1008, 812]], 'main'],
+  [[[3528, 616], [4200, 280], [4116, 238]], 'main'],
+  [[[3668, 630], [3192, 868], [3332, 938]], 'main'],
+  [[[532, 1050], [2744, 2156]], 'lane'],
+  [[[224, 1512], [1736, 2268]], 'lane'],
+  [[[2492, 1470], [3472, 1960]], 'lane'],
+];
+const W = { main: 4.6, exit: 4.6, lane: 3.0 };
+const order = [3, 0, 1, 2, 4, 5, 6, 7, 8, 9];   // the exit road first: the generator puts the village gate at the ends of road 0
+const roads = order.map(i => { const [pts, k] = R2D[i]; return { ctrl: pts.map(([X, Y]) => fromPx(X, Y)), w: W[k], type: k === 'lane' ? 'dirt' : 'cobble', sharp: true } });
+// the east gate of the 2D village (exits["2"]) is joined to the loop by its own short road
+roads.push({ ctrl: [fromPx(3248, 924), fromPct(95.938, 57.5)], w: 4.2, type: 'dirt', sharp: true });
+
+// every place of the 2D village: [id, kind, model, x %, y %, facing]. Models: the 3D model of the picture the 2D village draws
+// for that place (Hotel V5 = the inn picture, Guild V1 = the adventurers' guild, *-a = village-town/<place>.webp).
+const P2D = [   // in placing order: a place that does not fit moves a little, so the small ones near the square go first
+  ['shop', 'shop', 'building-shop-a', 40.126, 36.000889, SE],
+  ['inn', 'inn', 'hotel-v5', 31.25, 30.888889, SW],
+  ['healer', 'healer', 'building-healer-a', 65, 28.444444, SW],
+  ['market', 'market', 'building-market-a', 58.125, 37.222222, SW],
+  ['temple', 'temple', 'building-temple-a', 48.75, 22.777778, SW],
+  ['forge', 'smith', 'building-forge-a', 77.1875, 48.833333, SW],
+  ['guild', 'guild', 'guild-v1', 5.9375, 56.722222, SE],                       // custom-mvq8veu1 สมาคมนักผจญภัย
+  ['lin', 'house', 'building-house-mira-b', 78.75, 21.444444, SE],             // custom-mvqaxpl5 บ้านคุณยายลิน
+  ['mira', 'house', 'building-house-mira-a', 20.9375, 19.5, SE],               // custom-mvqfrlx9 บ้านคุณครูมิรา
+  ['may', 'bakery', 'building-bakery-a', 23.75, 43.111111, SW],                // custom-mvqg7qer บ้านป้าเมย์คนทำขนมปัง
+  ['home', 'house', 'building-house-hero-a', 14.375, 25.888889, SE],           // custom-mvqgnp43 บ้านของเรา
+  ...[['npc1', 74.375, 66.777778], ['npc3', 22.5, 67.333333], ['npc4', 55, 71.777778], ['npc6', 68.75, 84], ['npc7', 61.875, 77.888889],
+    ['npc8', 36.875, 54.555556], ['npc9', 29.375, 47.888889], ['npc10', 43.75, 60.666667], ['npc11', 67.5, 60.666667], ['npc12', 29.375, 73.444444],
+    ['npc13', 41.25, 84], ['npc14', 15, 60.666667], ['npc15', 81.25, 72.888889]]
+    .map(([id, x, y], i) => [id, 'house', ['building-villager-1', 'building-villager-2', 'building-villager-3', 'building-villager-4', 'building-villager-5',
+      'building-villager-6', 'building-villager-7', 'building-villager-8', 'building-cottage-green', 'building-cottage-timber', 'building-house-tall-half',
+      'building-house-plaster-green', 'building-farmhouse-long'][i], x, y, SW]),
+];
 
 export const FERNVALE = {
-  half: 72, plazaR: 14, villageR: 60,
-  roads: [
-    road([[-120, 470], [200, 470], [450, 468], [700, 450], [836, 442], [1000, 452], [1300, 515], [1500, 500], [1790, 470]], 5.2, 'cobble'),   // west bridge – square – east bridge
-    road([[836, 442], [845, 600], [860, 760], [880, 1060]], 4.2, 'cobble'),               // south
-    road([[836, 442], [700, 385], [520, 300], [330, 235], [150, 185], [-80, 150]], 4.4, 'cobble'),   // north-west past the inn to the old bridge
-    road([[836, 442], [980, 330], [1150, 260], [1400, 165], [1560, 40], [1620, -80]], 4.0, 'dirt'),  // north-east past the blue chapel
-    road([[836, 442], [700, 560], [560, 720], [420, 840], [260, 1000]], 3.8, 'dirt'),      // south-west past the domed temple to the bridge
-    road([[836, 442], [1000, 560], [1200, 700], [1380, 820], [1560, 990]], 3.8, 'dirt'),   // south-east past the forge
-    road([[836, 442], [842, 290]], 5.0, 'cobble'),                                        // up to the hall steps
-  ],
-  // landmarks where the picture has them; face: 'plaza' turns the door to the square (r: how far out), otherwise to the nearest road
-  fixed: [
-    { kind: 'hall', model: 'building-fernvale-hall', at: px([845, 165]), face: 'plaza', r: 27.5 },   // door at the top of the cobbled way up from the square,
-    { kind: 'inn', model: 'building-fernvale-inn', at: px([440, 175]) },
-    { kind: 'temple', model: 'building-temple-a', at: px([480, 640]) },
-    { kind: 'healer', model: 'building-chapel-blue', at: px([1235, 165]) },
-    { kind: 'shop', model: 'building-shop-a', at: px([640, 360]) },
-    { kind: 'market', model: 'building-market-a', at: px([1090, 365]) },
-    { kind: 'market2', model: 'building-market-b', at: px([1250, 430]) },
-    { kind: 'smith', model: 'building-forge-a', at: px([1150, 660]) },
-    { kind: 'house', model: 'building-house-hero-b', at: px([235, 305]) },
-    { kind: 'house', model: 'building-house-mira-a', at: px([355, 375]) },
-    { kind: 'house', model: 'building-cottage-timber', at: px([1385, 390]) },
-    { kind: 'house', model: 'building-house-tall-half', at: px([1280, 700]) },
-  ],
-  // the market stalls right of the square and the trees in the wedges round it (rot: omitted = front to the fountain)
-  props: [
-    ...[[1010, 330, 'red'], [1175, 300, 'blue'], [1215, 370, 'red'], [1040, 410, 'blue'], [1160, 455, 'red'], [1300, 455, 'blue']]
-      .map(([X, Y, c]) => ({ model: `street-market-stall-${c}`, at: px([X, Y]) })),
-    ...[[690, 300], [980, 255], [700, 520], [975, 520], [760, 590], [930, 600], [560, 410], [1080, 520], [610, 250], [470, 520]]
-      .map(([X, Y], i) => ({ model: ['tree-oak', 'tree-round', 'tree-broadleaf'][i % 3], at: px([X, Y]), tree: true })),
-  ],
+  half: 84, plazaR: 11, plazaShape: 'square', villageR: 76,   // the 2D square is a paved square, not a ring
+  extraHomes: 10,   // a few more cottages along the roads than the 2D village has
+  roads,
+  fixed: P2D.map(([id, kind, model, x, y, face]) => ({ id, kind, model, at: fromPct(x, y), face })),
+  props: [],
+  // models that are not in village-town/3d (paths in the asset repo)
+  files: { 'hotel-v5': { glb: 'village-town/hotel-v5/Hotel-v5.glb.gz', site: 'village-town/hotel-v5/site.json' },
+    'guild-v1': { glb: 'village-town/guild-v1/Guild-v1.glb.gz', site: 'village-town/guild-v1/site.json' } },
 };

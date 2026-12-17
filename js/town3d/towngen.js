@@ -72,15 +72,16 @@ export function generate(seed, info, opt = {}) {
     homes: K0.homes.map(H => ({ ...H, models: H.models.filter(has) })).filter(H => H.models.length), villager: K0.villager.filter(has) };
   const isHome = k => K.homeKinds.includes(k), FENCE = has(K.fence) ? K.fence : null;
   const LAY = opt.layout || null;   // a fixed plan (layouts/*.js): its roads and landmarks, the rest generated
-  const S = opt.half || LAY?.half || 64, plaza = { x: 0, z: 0, r: opt.plazaR || LAY?.plazaR || 11 }, plaza0 = plaza.r - 1;
+  const S = opt.half || LAY?.half || 64, plaza = { x: 0, z: 0, r: opt.plazaR || LAY?.plazaR || 11, ...(LAY?.plazaShape ? { shape: LAY.plazaShape } : {}) }, plaza0 = plaza.r - 1;
   const wpick = list => { let s = 0; for (const [, w] of list) s += w; let x = R() * s; for (const [m, w] of list) { if ((x -= w) <= 0) return m } return list[0][0] };
 
   // 1 · roads: a main road through the plaza, a branch from the plaza, lanes off them
   const dirAt = (a, r, j) => [Math.cos(a + rr(-j, j)) * r, Math.sin(a + rr(-j, j)) * r];
   const a0 = R() * Math.PI * 2, a1 = a0 + Math.PI + rr(-0.5, 0.5);
   const roads = [];
-  const addRoad = (ctrl, w, type) => { const pts = catmull(ctrl, 0.5); roads.push({ w, type, pts, ctrl }); return roads[roads.length - 1] };
-  if (LAY) for (const r of LAY.roads) addRoad(r.ctrl, r.w, r.type);
+  const straight = (ctrl, step) => { const out = []; for (let i = 1; i < ctrl.length; i++) { const [a, b] = [ctrl[i - 1], ctrl[i]], n = Math.max(1, Math.ceil(len(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) } out.push(ctrl[ctrl.length - 1]); return out };
+  const addRoad = (ctrl, w, type, sharp) => { const pts = sharp ? straight(ctrl, 0.5) : catmull(ctrl, 0.5); roads.push({ w, type, pts, ctrl }); return roads[roads.length - 1] };
+  if (LAY) for (const r of LAY.roads) addRoad(r.ctrl, r.w, r.type, r.sharp);   // sharp: straight legs (the 2D village's grid roads)
   else {
   addRoad([dirAt(a0, S * 1.5, 0), dirAt(a0, S * 0.72, 0.2), dirAt(a0, S * 0.36, 0.25), [0, 0], dirAt(a1, S * 0.36, 0.25), dirAt(a1, S * 0.72, 0.2), dirAt(a1, S * 1.5, 0)], 5.2, 'cobble');
   const ab = a0 + (R() < 0.5 ? 1 : -1) * Math.PI / 2 + rr(-0.35, 0.35);
@@ -131,7 +132,7 @@ export function generate(seed, info, opt = {}) {
   };
 
   // 2 · one building at a door spot, turned so its door looks along `face`; footpath to the road (or the plaza)
-  function fit(model, kind, door, face, margin, toPlaza, nb) {   // nb: the row neighbour, the only block allowed `margin` close
+  function fit(model, kind, door, face, margin, toPlaza, nb, rg = 0.7) {   // rg: how near the road a box may come (fixed plans: a little over the kerb)   // nb: the row neighbour, the only block allowed `margin` close
     const G = geom(model), d = G.d;
     const t = angOf(face[0], face[1]) - angOf(d.nx, d.nz);
     const dl = rot(d.x, d.z, t), pos = [door[0] - dl[0] - face[0] * 1.3, door[1] - dl[1] - face[1] * 1.3];
@@ -140,14 +141,15 @@ export function generate(seed, info, opt = {}) {
     if (!pts.every(([x, z]) => inMap(x, z, 4))) return null;
     const Mw = obb(O.c[0], O.c[1], G.hx + Math.max(margin, 1.6), G.hz + Math.max(margin, 1.6), t);   // others (backs, other streets) keep a lane of grass
     if (blocks.some(B => obbHit(B === nb ? M : Mw, B.m) || obbHit(O, B.o))) return null;
-    if (pts.some(([x, z]) => nearRoad(x, z).d < 0.7 || len(x - plaza.x, z - plaza.z) < plaza.r + 0.8)) return null;
+    if (pts.some(([x, z]) => nearRoad(x, z).d < rg || len(x - plaza.x, z - plaza.z) < plaza.r + 0.8)) return null;
     if (pts.some(([x, z]) => pathHit(x, z, 0.9) || inPlot(x, z, 0.2))) return null;
-    let end;
-    if (toPlaza) end = [door[0] * plaza.r / len(...door), door[1] * plaza.r / len(...door)];
+    let end = null;
+    if (toPlaza === 'none') end = null;   // a fixed plan building with its own facing: no path is made for it
+    else if (toPlaza) end = [door[0] * plaza.r / len(...door), door[1] * plaza.r / len(...door)];
     else { const nr = nearRoad(door[0], door[1]), s = nr.s, w = roads[s.ri].w / 2, dd = len(door[0] - s.x, door[1] - s.z) || 1; if (nr.d > 14) return null; end = [s.x + (door[0] - s.x) / dd * w * 0.8, s.z + (door[1] - s.z) / dd * w * 0.8] }
-    for (let k = 0; k <= 10; k++) { const x = door[0] + (end[0] - door[0]) * k / 10, z = door[1] + (end[1] - door[1]) * k / 10; if (blocks.some(B => obbDist(B.o, x, z) < 0.6)) return null }
+    if (end) for (let k = 0; k <= 10; k++) { const x = door[0] + (end[0] - door[0]) * k / 10, z = door[1] + (end[1] - door[1]) * k / 10; if (blocks.some(B => obbDist(B.o, x, z) < 0.6)) return null }
     const b = { model, kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), door: door.map(v => +v.toFixed(2)), face: face.map(v => +v.toFixed(3)) };
-    blocks.push({ o: O, m: M, b }); buildings.push(b); paths.push({ pts: [door, end], w: toPlaza ? 2.2 : 1.3, of: buildings.length - 1 });
+    blocks.push({ o: O, m: M, b }); buildings.push(b); if (end) paths.push({ pts: [door, end], w: toPlaza ? 2.2 : 1.3, of: buildings.length - 1 });
     return b;
   }
   // landmarks: random spots by zone (plaza rim, core, edge), square to their road
@@ -178,18 +180,21 @@ export function generate(seed, info, opt = {}) {
   // a fixed landmark: near its spot in the plan, door square to the nearest road (or to the square); nudged if it does not fit
   function placeFixed(model, F) {
     const G = geom(model);
-    for (let at = 0; at < 80; at++) {
-      const j = Math.min(at, 30) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
+    for (let at = 0; at < 200; at++) {
+      const j = Math.min(at, 60) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
       let door, face, toPlaza = false;
-      if (F.face === 'plaza' || dp - plaza.r < nr.d) {
+      if (Array.isArray(F.face)) {   // the plan gives the facing (the 2D village's SW / SE): the model's centre goes on the spot
+        face = F.face; const d = G.d, dist = (d.x - G.bcx) * d.nx + (d.z - G.bcz) * d.nz; door = [px + face[0] * dist, pz + face[1] * dist];
+        const nr = nearRoad(...door); toPlaza = nr.d > 12 ? 'none' : false;
+      } else if (F.face === 'plaza' || dp - plaza.r < nr.d) {
         const r = F.r || plaza.r + rr(1.2, 2.0); door = [plaza.x + (px - plaza.x) / dp * r, plaza.z + (pz - plaza.z) / dp * r]; face = [-(px - plaza.x) / dp, -(pz - plaza.z) / dp]; toPlaza = true;
       } else {
         const s = nr.s, w = roads[s.ri].w / 2, tl = len(s.tx, s.tz) || 1; let n = [-s.tz / tl, s.tx / tl];
         if (n[0] * (px - s.x) + n[1] * (pz - s.z) < 0) n = [-n[0], -n[1]];
         const back = rr(1.6, 2.4); door = [s.x + n[0] * (w + back), s.z + n[1] * (w + back)]; face = [-n[0], -n[1]];
       }
-      const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr];
-      const b = fit(model, F.kind, door, face, 1.2, toPlaza);
+      if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
+      const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
       if (b) { b.fixed = true; return b }
     }
     return null;
@@ -201,6 +206,7 @@ export function generate(seed, info, opt = {}) {
     if (m && placeFixed(m, F)) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
   }
   K.landmarks = K.landmarks.filter(L => !fixedKinds.has(L.kind));
+  if (LAY?.extraHomes != null) K.villagers = Math.min(K.villagers, LAY.extraHomes);
   // fixed props and trees of the plan (market stalls, the trees round the square): blocks first, so the rows leave them room
   const fixedProps = [];
   if (LAY) for (const P of LAY.props || []) {

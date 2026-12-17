@@ -157,9 +157,13 @@ one material on the shared atlas, so the page reuses the first material for ever
 
 ## Fixed plans and the walk page (17 Dec 2026)
 
-- User rule: Fernvale 3D keeps its landmarks where the village illustration `assets/v03/village-map.webp` has them;
-  decor, density and the outer villager houses may differ. The plan is `js/town3d/layouts/fernvale.js`, in picture
-  pixels converted by `px()` (picture = game 2:1 view at yaw 0: screen right = (+x, −z), down = (+x, +z), 0.109 m/px).
+- User rule (17 Dec 2026, replaces an earlier one): Fernvale 3D puts every place where the game's 2D village has it
+  (`js/village-layout-v67.js` places x/y %, facing SW/SE, roads) and looks like the prologue pictures
+  (`assets/new-game-prologue/images/fernvale-square.webp`). The old illustration `v03/village-map.webp` was deleted at the
+  user's request: never use it again. Decor, density and a few extra outer houses may differ.
+- Frame: `js/village-grid.js` project(u, v) = (2240 + (u − v)·28, 1232 + (u + v)·14) on the 4480 × 2520 map; ground
+  x = u·1.19 m, z = v·1.19 m (same 2:1 camera). SW facing = door to +z, SE = +x. Hotel V5 / Guild V1 load from their
+  own folders through the plan's `files`.
 - Render: `node shot.cjs www 17 out '[{"name":"ov","yaw":0}]' "town=fernvale&layout=fernvale"`; stats report `fixed` and
   `missed` (a landmark that found no room — nudge `at`, or for `face: 'plaza'` raise `r`).
 - Landmarks unique to Fernvale carry `only: ['fernvale']` in the catalog, so themes never pick them for other towns.
