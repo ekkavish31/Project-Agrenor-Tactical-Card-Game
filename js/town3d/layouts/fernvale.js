@@ -33,6 +33,20 @@ const roads = order.map(i => { const [pts, k] = R2D[i]; return { ctrl: pts.map((
 
 // every place of the 2D village: [id, kind, model, x %, y %, facing]. Models: the 3D model of the picture the 2D village draws
 // for that place (Hotel V5 = the inn picture, Guild V1 = the adventurers' guild, *-a = village-town/<place>.webp).
+// the heroes' home yard as the painting shows it (assets/village-town/buildings/house-hero.webp): wood shed and canvas
+// awning at the west end, weapon rack, shield, workbench and crates along the long wall, training dummy and chopping
+// stumps out in the yard, crates under the lean-to beside the door. [model, x, z, rot] in the house's GLB frame
+// (tools/buildings/hero_house.py: GLB x = builder x, z = −builder y); towngen turns them with the house.
+const HERO_YARD = [
+  ['hero-woodshed', -5.7, 0.25], ['hero-awning', -7.85, 3.8],
+  ['hero-weapon-rack', -2.0, 3.5], ['hero-shield', -0.5, 3.55], ['hero-workbench', 1.6, 3.8],
+  ['hero-barrel', -3.6, 3.65], ['hero-sack', -7.6, 3.3], ['hero-barrel', -8.5, 4.4],
+  ['hero-training-dummy', -3.2, 7.4, 0.3], ['hero-chopping-stumps', 0.6, 7.6], ['hero-bush', -6.2, 6.8], ['hero-bush', 3.4, 6.9],
+  // the painting's lean-to stands right of the door; in the 3D village the door path and the road take that side (and on the
+  // front half its roof hides the door), so only its crates and sacks come, stacked by the door gable's front corner
+  ['hero-crate-stack', 5.5, 3.2], ['hero-crate', 6.1, 2.3, 0.4], ['hero-sack', 4.7, 4.0], ['hero-sack', 6.3, 3.6],
+  ['hero-flower-pot', 3.3, 3.6], ['hero-flower-pot', 4.75, -0.9],
+];
 const P2D = [   // in placing order: a place that does not fit moves a little, so the small ones near the square go first
   ['shop', 'shop', 'building-shop-fv', 40.126, 36.000889, SE],
   ['inn', 'inn', 'hotel-v5', 31.25, 30.888889, SW],
@@ -66,9 +80,10 @@ export const FERNVALE = {
   extraHomes: 10,
   tidy: 30, gateEnds: [[0, 0], [5, 1]],   // the two gates of the 2D village (EXIT_ON): south-west (16 %, 94 %) and north-east (92 %, 10 %)   // a few more cottages along the roads than the 2D village has
   // west of the heroes' home (screen left = −x, +z): kept free for a farm later, a light wood for now (user, 17 Dec)
-  reserve: [{ at: [-74.5, 28], h: [13.5, 20], wood: 0.45 }],
+  // (18 Dec: east edge moved 6 m west so the home's own yard, wood shed and awning of the painting, fits beside it)
+  reserve: [{ at: [-77.5, 28], h: [10.5, 20], wood: 0.45 }],
   roads,
-  fixed: P2D.map(([id, kind, model, x, y, face]) => ({ id, kind, model, at: fromPct(x, y), face, ...(FENCES[id] ? { fence: FENCES[id] } : {}) })),
+  fixed: P2D.map(([id, kind, model, x, y, face]) => ({ id, kind, model, at: fromPct(x, y), face, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}) })),
   fences: { house: ['picket', 'hedge', 'wood'] },   // Fernvale's own house fence kinds (rural, lake country)
   props: [],
   // models that are not in village-town/3d (paths in the asset repo)

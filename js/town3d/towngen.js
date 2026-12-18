@@ -196,17 +196,24 @@ export function generate(seed, info, opt = {}) {
       }
       if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
       const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
-      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; return b }
+      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; if (F.yard) b.ownYard = true; return b }
     }
     return null;
   }
   if (has(K.fountain)) buildings.push({ model: K.fountain, kind: 'fountain', x: 0, z: 0, rot: +(R() * Math.PI * 2).toFixed(3) });
-  const fixedKinds = new Set(), missed = [];
+  const fixedKinds = new Set(), missed = [], yardProps = [];
   if (LAY) for (const F of LAY.fixed) {
     const m = has(F.model) ? F.model : K.landmarks.find(L => L.kind === F.kind)?.models[0];
-    if (m && placeFixed(m, F)) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
+    const fb = m && placeFixed(m, F);
+    if (fb) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
+    // the building's own yard (the props its painting shows round it): [model, x, z, rot] in the building's GLB frame,
+    // turned and moved with the building wherever placeFixed put it
+    if (fb && F.yard) for (const [pm, x, z, a = 0] of F.yard) { const p = rot(x, z, fb.rot); yardProps.push({ model: pm, at: [fb.x + p[0], fb.z + p[1]], rot: fb.rot + a, own: fb }) }
   }
   K.landmarks = K.landmarks.filter(L => !fixedKinds.has(L.kind));
+  // a plan building with its own yard is one of a kind (the heroes' home): its model is not reused for other houses
+  const own = new Set(buildings.filter(b => b.ownYard).map(b => b.model));
+  if (own.size) { K.homes = K.homes.map(H => ({ ...H, models: H.models.filter(m => !own.has(m)) })).filter(H => H.models.length); K.villager = K.villager.filter(m => !own.has(m)) }
   // reserved land of the plan (open ground or a light wood kept for later, e.g. a farm): a block nothing is built on
   const reserves = (LAY?.reserve || []).map(Z => ({ o: obb(Z.at[0], Z.at[1], Z.h[0], Z.h[1], Z.t || 0), wood: Z.wood ?? 0 }));
   for (const Z of reserves) blocks.push({ o: Z.o, m: Z.o, b: { kind: 'reserve' } });
@@ -214,13 +221,14 @@ export function generate(seed, info, opt = {}) {
   if (LAY?.fences) K.fences = { ...(K.fences || {}), ...LAY.fences };   // a plan may name its own house fence kinds
   // fixed props and trees of the plan (market stalls, the trees round the square): blocks first, so the rows leave them room
   const fixedProps = [];
-  if (LAY) for (const P of LAY.props || []) {
+  if (LAY) for (const P of [...yardProps, ...(LAY.props || [])]) {
     if (!has(P.model)) continue;
     const I = info[P.model], t = P.rot ?? Math.atan2(-P.at[0], -P.at[1]), sc = P.tree ? 0.45 : 1;   // a tree blocks only round its trunk
     const hx = (I.max[0] - I.min[0]) / 2 * sc, hz = (I.max[1] - I.min[1]) / 2 * sc, bc = rot((I.max[0] + I.min[0]) / 2 * sc, (I.max[1] + I.min[1]) / 2 * sc, t);
     const O = obb(P.at[0] + bc[0], P.at[1] + bc[1], hx, hz, t);
-    if (blocks.some(B => obbHit(O, B.o)) || nearRoad(...O.c).d < Math.min(hx, hz)) continue;
-    blocks.push({ o: O, m: obb(O.c[0], O.c[1], hx + 0.6, hz + 0.6, t), b: { kind: 'prop' } }); fixedProps.push({ ...P, rot: t });
+    // a yard prop may touch its own building and the other pieces of the same yard (crates under the lean-to)
+    if (blocks.some(B => (!P.own || (B.b !== P.own && B.b.yardOf !== P.own)) && obbHit(O, B.o)) || nearRoad(...O.c).d < Math.min(hx, hz)) continue;
+    blocks.push({ o: O, m: obb(O.c[0], O.c[1], hx + 0.6, hz + 0.6, t), b: { kind: 'prop', ...(P.own ? { yardOf: P.own } : {}) } }); const { own, ...Q } = P; fixedProps.push({ ...Q, rot: t, ...(own ? { of: own.model } : {}) });
   }
   for (const L of K.landmarks) if (L.where === 'plaza') tryPlace(pick(L.models), L.kind, 'plaza');
 
@@ -253,7 +261,7 @@ export function generate(seed, info, opt = {}) {
   //     (vegetable beds, flower beds, a small orchard or a work yard). Neighbouring plots line up into strips.
   const propR = m => { const I = info[m]; return I ? Math.max(I.max[0] - I.min[0], I.max[1] - I.min[1]) / 2 : 0.5 };
   const addProp = (m, x, z, a, r, extra = {}) => props.push({ model: m, x: +x.toFixed(2), z: +z.toFixed(2), rot: +a.toFixed(3), r: r ?? propR(m), ...extra });
-  for (const P of fixedProps) if (P.tree) trees.push({ model: P.model, x: P.at[0], z: P.at[1], a: P.rot, s: 1, fixed: true }); else addProp(P.model, P.at[0], P.at[1], P.rot, undefined, { fixed: true });
+  for (const P of fixedProps) if (P.tree) trees.push({ model: P.model, x: P.at[0], z: P.at[1], a: P.rot, s: 1, fixed: true }); else addProp(P.model, P.at[0], P.at[1], P.rot, undefined, { fixed: true, ...(P.of ? { of: P.of } : {}) });
   const free = (x, z, r, own) => inMap(x, z, 2) && nearRoad(x, z).d > r + 0.4 && len(x, z) > plaza.r + r + 0.3 &&
     !blocks.some(B => obbDist(B.o, x, z) < r + 0.25) && !pathHit(x, z, r + 0.7) && !props.some(p => len(p.x - x, p.z - z) < r + p.r + 0.15) &&
     !(own && len(x - own.door[0], z - own.door[1]) < r + 1.4);
@@ -309,7 +317,7 @@ export function generate(seed, info, opt = {}) {
 
   // 5 · yards: landmarks keep their themed props; houses get one or two by the door or the side walls
   for (const B of blocks) {
-    const b = B.b, pool = (K.yards[b.kind] || []).filter(([m]) => has(m)); if (!pool.length) continue;
+    const b = B.b, pool = (K.yards[b.kind] || []).filter(([m]) => has(m)); if (!pool.length || b.ownYard) continue;   // a plan yard is already dressed
     const home = isHome(b.kind), sigs = ((K.sig || {})[b.kind] || []).filter(has);
     const [lo, hi] = home && K === K0 && !K0.ctx ? [1, 3] : K.count[b.kind] || [1, 3]; let want = Math.max(0, Math.min(MAX_PROPS - (B.lotDecor || 0), Math.round(rr(lo, hi)) - (home ? B.lotDecor || 0 : 0))), placed = 0;
     const f = b.face, rgt = [-f[1], f[0]], O = B.o, ef = ext(O, f), er = ext(O, rgt);

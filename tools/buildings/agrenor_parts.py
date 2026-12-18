@@ -381,6 +381,7 @@ def emit(OUT,name,ox=0,oy=0):
  g['materials'][0].update(emissiveTexture=dict(index=1),emissiveFactor=[.78,.74,.58],normalTexture=dict(index=2,scale=.54))
  g['buffers'][0]['byteLength']=len(d)
  g['nodes'][0]['extras']={'agrenor':site}
+ if lp:g['nodes'][0]['extras']['lamps']=[[round(x,4),round(z,4),round(-y,4)] for x,y,z in lp]   # lantern centres in glTF X,Y,Z (same as Hotel V5): warm point lights
  j=json.dumps(g).encode();j+=b' '*(-len(j)%4)
  open(OUT+'.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
 
