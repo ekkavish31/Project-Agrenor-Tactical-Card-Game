@@ -184,3 +184,14 @@ fence kinds (`K.fences.house`, from the catalog in `themeFor`, or a plan's `fenc
 ring, court, side (a walled yard beside the building), paddock; a shape that does not fit falls back to a smaller one. Pieces:
 4/2/1 m, `-post` on every corner and open end (a little stouter than a piece's own post), `-gate` where the footpath crosses.
 Kinds: picket wood rail iron stone (walls.py) and hedge (trees.py, no posts). Check: `node tools/test-fence-plan.cjs`.
+
+## Land plots (v98.1517 · 18 Dec 2026)
+
+User ask: every plot gets a defined, decorated lot that suits the place (random fence, surface by region, decor, dense detail).
+`lotPlan()` in `js/town3d/towngen.js` runs after `fencePlan()`: one rectangle per building, square to it, from the front strip
+(to 0.3 m off the road) over the house and its back garden, never overlapping another lot, building or garden. Each lot has
+`surf`, optional `apron` (front strip), `edge` (fence · kerb · brick · stones · flowers · hedge · logs · none) and `mood`;
+its footpath gets `mat`. Looks per region: `LOT_LOOKS` in `theme.js` (key = biome snow/mine/forest, else style, else
+lake/coast, else talchor); decor by mood and spot (front row under the windows, door pair, front corners, side, back):
+`LOT_DECOR`, filtered by the town's catalog (snow towns drop flowers). Painted by `lotPainter` in `scene.js`. Layout output:
+`lots`, `paths[].mat`, props with `lot: true`. Check: `node tools/test-town-lots.cjs`.

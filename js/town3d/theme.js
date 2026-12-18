@@ -45,6 +45,7 @@ export const DEFAULT_THEME = {
   wood: [['tree-oak', 3], ['tree-broadleaf', 3], ['tree-round', 2], ['tree-pine', 2], ['tree-fir', 2], ['tree-conifer', 1], ['tree-old-oak', 0.5], ['tree-autumn', 0.5]],
   plazaFeatures: [], gate: null, wallSeg: null, roadside: [], fieldProps: [], crops: ['wheat', 'wheat', 'green', 'soil'],
   ground: 'grass',
+  lots: null,   // filled below from LOT_LOOKS.talchor
 };
 
 const WHERE = { market: 'plaza', temple: 'plaza', hall: 'plaza', guild: 'plaza', shop: 'core', bakery: 'core', healer: 'core', inn: 'core', smith: 'edge', warehouse: 'edge', work: 'edge', farm: 'edge' };
@@ -122,9 +123,70 @@ export function themeFor(cat, town, seed = 1, over = {}) {
     crops: snow ? ['soil', 'green', 'soil'] : ctx.biome === 'plain' ? ['wheat', 'wheat', 'wheat', 'green'] : ['wheat', 'wheat', 'green', 'soil'],
     ground: snow ? 'snow' : ctx.biome === 'mine' ? 'rock' : ctx.biome === 'plain' ? 'dry' : 'grass',
   };
+  K.lots = lotLook(ctx, ids);
   if (ctx.tier === 'camp' || ctx.tier === 'hamlet') K.plazaFeatures = K.plazaFeatures.filter(m => !/gov-|statue/.test(m));
   return K;
 }
+
+// ---------------------------------------------------------------- land plots (18 Dec 2026 · user: every plot gets a
+// defined, decorated lot: random fence, a yard surface that suits the place (grass, stone, tile …), decor, dense detail)
+// A look per region: the yard surface of a house, the strip between its front and the street (apron), the paved
+// surface of a landmark, the footpath, the lot edge where no fence stands, and the decor moods. Weights, seeded per town.
+// Surface names are painted by js/town3d/scene.js (LOT_PAINT): lawn meadow dry earth mulch gravel shingle sand snow ·
+// flag slate sandstone cobble brick terracotta whitetile glaze. Edge: kerb brick stones flowers hedge logs none.
+export const LOT_LOOKS = {
+  talchor:  { home: [['lawn', 5], ['meadow', 2], ['gravel', 1.5], ['earth', 1]], apron: [['flag', 3], ['gravel', 2], ['brick', 1], ['lawn', 1.5]],
+    paved: [['flag', 3], ['cobble', 2], ['brick', 1.5]], work: [['earth', 3], ['gravel', 2]], walk: [['flag', 3], ['stepping', 3], ['gravel', 2], ['brick', 1]],
+    edge: [['flowers', 3], ['kerb', 2], ['stones', 1.5], ['hedge', 1.5], ['none', 1]], moods: [['cottage', 3], ['tidy', 2], ['rustic', 2], ['garden', 2]] },
+  lake:     { home: [['lawn', 4], ['shingle', 2.5], ['meadow', 1.5]], apron: [['slate', 3], ['shingle', 2], ['lawn', 1]],
+    paved: [['slate', 3], ['flag', 2], ['cobble', 1]], work: [['shingle', 3], ['earth', 1.5]], walk: [['slate', 3], ['stepping', 2], ['shingle', 2]],
+    edge: [['kerb', 2.5], ['flowers', 2], ['hedge', 1.5], ['stones', 1]], moods: [['tidy', 3], ['cottage', 2], ['garden', 2], ['rustic', 1]] },
+  mine:     { home: [['earth', 3], ['gravel', 3], ['meadow', 1]], apron: [['slate', 3], ['gravel', 2]],
+    paved: [['slate', 3], ['cobble', 2]], work: [['earth', 3], ['gravel', 2]], walk: [['slate', 3], ['gravel', 2], ['stepping', 1]],
+    edge: [['stones', 3], ['kerb', 2], ['logs', 1.5], ['none', 1]], moods: [['rustic', 4], ['tidy', 2]] },
+  snow:     { home: [['snow', 4], ['slate', 2], ['gravel', 1]], apron: [['slate', 4], ['gravel', 1.5]],
+    paved: [['slate', 3], ['cobble', 2]], work: [['snow', 2], ['earth', 2]], walk: [['slate', 3], ['gravel', 1]],
+    edge: [['stones', 3], ['kerb', 2], ['logs', 1.5]], moods: [['rustic', 3], ['tidy', 3]] },
+  forest:   { home: [['mulch', 3], ['meadow', 3], ['earth', 2]], apron: [['earth', 2], ['mulch', 2], ['stepping', 1]],
+    paved: [['flag', 2], ['earth', 2]], work: [['earth', 3], ['mulch', 1]], walk: [['stepping', 3], ['earth', 2], ['mulch', 1]],
+    edge: [['logs', 3], ['stones', 2], ['none', 1]], moods: [['rustic', 4], ['garden', 1]] },
+  coast:    { home: [['sand', 3], ['lawn', 2], ['shingle', 2]], apron: [['whitetile', 3], ['terracotta', 2], ['sand', 1]],
+    paved: [['whitetile', 3], ['terracotta', 2], ['flag', 1]], work: [['sand', 3], ['shingle', 2]], walk: [['whitetile', 2], ['shingle', 2], ['stepping', 1]],
+    edge: [['kerb', 3], ['flowers', 2], ['stones', 1]], moods: [['tidy', 3], ['garden', 2], ['rustic', 1]] },
+  urathal:  { home: [['dry', 3], ['gravel', 2], ['terracotta', 1.5], ['lawn', 1]], apron: [['terracotta', 4], ['sandstone', 2]],
+    paved: [['terracotta', 3], ['sandstone', 2]], work: [['earth', 2], ['dry', 2]], walk: [['terracotta', 3], ['sandstone', 2], ['gravel', 1]],
+    edge: [['brick', 3], ['flowers', 2], ['stones', 1]], moods: [['garden', 3], ['tidy', 2], ['rustic', 1]] },
+  noluth:   { home: [['dry', 3], ['sandstone', 2], ['gravel', 1]], apron: [['sandstone', 4], ['terracotta', 1]],
+    paved: [['sandstone', 4], ['terracotta', 1]], work: [['earth', 2], ['dry', 2]], walk: [['sandstone', 3], ['gravel', 1]],
+    edge: [['kerb', 3], ['stones', 2]], moods: [['tidy', 3], ['rustic', 1]] },
+  nirtal:   { home: [['lawn', 4], ['gravel', 1.5]], apron: [['glaze', 3], ['flag', 2]],
+    paved: [['glaze', 3], ['flag', 2]], work: [['gravel', 2], ['earth', 1]], walk: [['glaze', 2], ['flag', 2], ['stepping', 1]],
+    edge: [['kerb', 3], ['flowers', 3], ['hedge', 1]], moods: [['garden', 3], ['tidy', 3]] },
+};
+// which look a town uses: its biome when that has its own look (snow, mine, lake, forest, coast), else its realm style
+const lookKey = ctx => ['snow', 'mine', 'forest'].includes(ctx.biome) ? ctx.biome : LOT_LOOKS[ctx.style] && ctx.style !== 'talchor' ? ctx.style
+  : ['lake', 'coast'].includes(ctx.biome) ? ctx.biome : 'talchor';
+// decor moods → props by spot: door (either side of the door), corner (front corners of the lot), side (the strip beside
+// the house), back (open lawn behind the house). Each list is filtered to the models the town's catalog allows.
+export const LOT_DECOR = {
+  cottage: { front: ['garden-flower-box', 'hero-flower-pot', 'kit-herb-pots'], door: ['hero-flower-pot', 'mira-planter', 'kit-herb-pots'], corner: ['plant-bush-flowers', 'mira-flower-bush', 'garden-flower-box'], side: ['mira-garden-bench', 'street-rain-barrel', 'plant-bush'], back: ['decor-laundry-line', 'garden-chicken-coop', 'decor-stepping-stones'] },
+  tidy: { front: ['garden-flower-box', 'mira-planter', 'plant-bush'], door: ['mira-planter', 'garden-flower-box', 'garden-stone-planter'], corner: ['plant-bush', 'hero-bush', 'garden-stone-planter'], side: ['street-bench', 'plant-bush'], back: ['decor-stepping-stones', 'street-well'] },
+  rustic: { front: ['hero-flower-pot', 'hero-barrel', 'street-rain-barrel'], door: ['hero-barrel', 'hero-flower-pot', 'hero-crate'], corner: ['hero-bush', 'plant-bush', 'hero-sack'], side: ['street-woodpile', 'hero-chopping-stumps', 'street-rain-barrel', 'decor-chopping-block'], back: ['decor-laundry-line', 'garden-chicken-coop', 'street-well'] },
+  garden: { front: ['mira-lupins', 'garden-flower-box', 'plant-bush-flowers', 'kit-herb-pots'], door: ['hero-flower-pot', 'garden-flower-box', 'kit-herb-pots'], corner: ['plant-bush-flowers', 'mira-flower-bush', 'mira-lupins', 'kit-flower-bed'], side: ['mira-garden-bench', 'plant-bush-flowers'], back: ['garden-pond-lilies', 'decor-stepping-stones', 'mira-garden-bench'] },
+  grand: { front: ['garden-stone-planter', 'plant-bush'], door: ['garden-stone-planter', 'mira-planter'], corner: ['kit-street-lamp', 'garden-stone-planter', 'plant-bush'], side: ['street-bench', 'plant-bush-flowers'], back: ['kit-statue', 'street-well'] },
+};
+const FLOWERY = /flower|lupin|planter|herb|pond/;
+function lotLook(ctx, ids) {
+  const key = lookKey(ctx), L = LOT_LOOKS[key], snow = ctx.biome === 'snow' || ctx.season === 'winter';
+  const ok = id => !!ids({ id }).length && !(snow && FLOWERY.test(id) && id !== 'garden-stone-planter');
+  const decor = {};
+  for (const [mood, spots] of Object.entries(LOT_DECOR)) { decor[mood] = {}; for (const [sp, list] of Object.entries(spots)) decor[mood][sp] = list.filter(ok) }
+  // bigger towns pave more: the share of house yards laid with the paved surface instead of the home one
+  const paveShare = { hamlet: 0, village: 0.08, town: 0.2, capital: 0.35, camp: 0 }[ctx.tier] ?? 0.1;
+  const moods = ctx.tier === 'capital' || ctx.tier === 'town' ? [...L.moods, ['grand', 1.5]] : L.moods;
+  return { key, ...L, moods, decor, paveShare, snow };
+}
+DEFAULT_THEME.lots = { key: 'talchor', ...LOT_LOOKS.talchor, decor: LOT_DECOR, paveShare: 0.08 };
 
 // the town's fence kinds (towngen fencePlan): up to 3 house kinds from the catalog entries that fit this town
 // (yard-home fences and the clipped hedge), the realm look first; landmark roles keep their own (FENCE_ROLES)
@@ -146,7 +208,8 @@ export function themeModels(K) {
   for (const k in K.yards) K.yards[k].forEach(([m]) => s.add(m));
   for (const k in K.sig || {}) K.sig[k].forEach(m => s.add(m));
   K.wood.forEach(([m]) => s.add(m));
-  for (const t of ['picket', 'wood', 'rail', 'iron', 'stone', 'hedge']) FENCE_PIECES(t).forEach(m => s.add(m));   // houses by kind + every landmark fence
+  for (const t of ['picket', 'wood', 'rail', 'iron', 'stone', 'hedge']) FENCE_PIECES(t).forEach(m => s.add(m));
+  for (const mood of Object.values(K.lots?.decor || {})) for (const list of Object.values(mood)) list.forEach(m => s.add(m));   // lot decor (lotPlan)   // houses by kind + every landmark fence
   s.delete(null); s.delete(undefined);
   return [...s];
 }

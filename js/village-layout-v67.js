@@ -7957,7 +7957,9 @@ window.VillageDefaultLayout={
             ],
             0
           ]
-        ]
+        ],
+        "blockU": 0,
+        "blockV": 0
       },
       "npc8": {
         "sx": 0.73,
