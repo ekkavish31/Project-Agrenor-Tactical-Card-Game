@@ -6,7 +6,7 @@
      Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: every place where the game's 2D village puts it,
      the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
      camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
-     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
+     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only) · ?flatground (old flat grass: no patches, wear, contact shadows or tufts) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
      · ?map (start in the whole-village view, M toggles: the same frame and scale as the 2D village's map, to lay one over the other) -->
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif}
@@ -57,7 +57,7 @@ R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneM
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 prepareCloth(THREE, MODELS);   // banners / hanging signs become their own waving mesh (js/town3d/fx3d.js)
-const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096, roads3d: !Q.has('flatroads') });
+const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096, roads3d: !Q.has('flatroads'), groundDetail: !Q.has('flatground') });
 const W = townBlocks(L, info);
 const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
