@@ -899,6 +899,8 @@ RECIPES={
   entry='plain',marker='market',cross=[(1,-1.6,2.4),(1,1.9,2.4)],chimney=(-1.0,2.4,'iron'),updoor=None,east_windows=[-2.8,.2,2.6],door_x=0,
   wing=dict(w=4.0,d=2.2,x=-.6),back_stalls=2,front_stall=False),
  # houses: no shop, no market marker; yard = home (work yard) or garden
+ # house-hero-a: the released asset building-house-hero-a is built by hero_house.py since 18 Dec (Hotel-standard detail);
+ # this recipe stays for the town generator's Kit-* previews only, don't ship it over that file
  'house-hero-a':dict(seed=31,style='fernvale-green',storeys=1,w=6.0,d=8.0,eave=3.9,slope=1.1,base='timber',flare=None,posts=False,banner=False,
   entry='plain',door_x=0,front_windows=[-1.9,1.9],shop=None,side_door=None,ground_windows=[-2.6,0,2.6],dormers=[(1,-1.4)],
   chimney=(-1.6,2.6,'pot'),ivy=True,turn=1,yard='home',trailing=False),
