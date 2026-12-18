@@ -50,6 +50,10 @@ def face(c,*p):
   m=min(v[0] for v in p);n=min(v[2] for v in p);w=max(v[0] for v in p)-m;h=max(v[2] for v in p)-n
   coords=[((x-m)/(w+.0001),(z-n)/(h+.0001)) for x,y,z in p]
  du,dv=.96,.96
+ if c in SNOWS:
+  UV.extend([(.03,.03)]*len(p));n=len(V);V.extend(pt(*v) for v in p);C.extend([c]*len(p))
+  for i in range(2,len(p)):F.append((n,n+i-1,n+i))
+  return
  if typ==4:
   du=rr(.55,.95);dv=rr(.095,.244)
  elif typ in [1,2]:
@@ -257,27 +261,78 @@ def win(x,y,z,w=1,sh=True,style='lead'):
    box(u-k*.033,y-.256,t,W*.79,.022,.049,iron)
    cyl(u-k*W*.51,y-.25,t,.036,.148,iron,6)
    for l in [-1,1]:gem(u+l*.105,y-.274,t,.021,brass)
+SNOWS=('eaf1fc','dde7f6','cbd8ee','b6c6e2')  # lit top, thin, shade, underside
+def nz(x,y,k):
+ # smooth 0..1 value noise from a few sines (seeded per call site, keeps the main RNG untouched)
+ g=R.Random(k);t=0
+ for f in (.9,1.7,3.1):
+  a,b,c=g.uniform(0,6.3),g.uniform(-1,1),g.uniform(0,6.3)
+  t+=sin(f*x+a+b*y)*cos(f*y*.8+c)/f
+ return min(1,max(0,.5+.5*t/1.9))
+def sstep(a,b,x):
+ x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)
+def sheet(P,N,U,Vl,key,nu,nv,lip=True):
+ # snow blanket over a roof plane. P(u,v) -> surface point (u metres up from the eave, v metres along it),
+ # N outward normal, Vl(u) -> (v0,v1). Rounded ragged edge, lumps, overhang lip at the eave.
+ u0=-.16 if lip else 0
+ us=[u0+(U-u0)*i/nu for i in range(nu+1)]
+ G=[];T=[]
+ for u in us:
+  v0,v1=Vl(max(u,0));row=[];tr=[]
+  for j in range(nv+1):
+   v=v0+(v1-v0)*j/nv
+   ed=-.1+.55*nz(v*.9,0,key)**1.6
+   cov=sstep(ed,ed+.32,u)
+   cov*=1-sstep(.7,.85,nz(u*1.6,v*1.3,key+7))*(1-sstep(.15,.45,u))
+   cov*=sstep(0,.22,min(v-v0,v1-v)+.05)
+   th=cov*(.1+.09*nz(u*3.2,v*2.6,key+3))
+   x,y,z=P(u,v)
+   if u<0:z-=2.4*u*u
+   row.append((x,y,z));tr.append(th)
+  G.append(row);T.append(tr)
+ for i in range(nu):
+  for j in range(nv):
+   t4=(T[i][j],T[i+1][j],T[i+1][j+1],T[i][j+1])
+   if max(t4)<.004:continue
+   q=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]
+   top=[tuple(G[a][b][m]+N[m]*(T[a][b]-.035) for m in range(3)) for a,b in q]
+   tm=sum(t4)/4
+   c=SNOWS[0] if tm>.09 else SNOWS[1] if tm>.04 else SNOWS[2]
+   face(c,*top)
+   if us[i]<.06:
+    bot=[tuple(G[a][b][m]-N[m]*.03 for m in range(3)) for a,b in q]
+    face(SNOWS[3],*bot[::-1])
+def roll(p0,p1,r,key,n=7):
+ # lumpy half tube of snow along a ridge or hip line
+ dx,dy,dz=(p1[i]-p0[i] for i in range(3));L=sqrt(dx*dx+dy*dy+dz*dz)
+ if L<.2:return
+ ax=(dx/L,dy/L,dz/L);sx=(-ax[1],ax[0],0);sl=sqrt(sx[0]**2+sx[1]**2) or 1;sx=(sx[0]/sl,sx[1]/sl,0)
+ up=(ax[1]*sx[2]-ax[2]*sx[1],ax[2]*sx[0]-ax[0]*sx[2],ax[0]*sx[1]-ax[1]*sx[0])
+ if up[2]<0:up=tuple(-c for c in up)
+ m=max(2,int(L/.18));ring=[]
+ for i in range(m+1):
+  t=i/m;rr_=r*(.75+.5*nz(t*L*2.3,0,key))*sstep(0,.35,min(t*L,(1-t)*L)+.12)
+  c=[p0[k]+(p1[k]-p0[k])*t for k in range(3)]
+  ring.append([tuple(c[k]+rr_*cos(pi*a/n)*sx[k]+rr_*.8*sin(pi*a/n)*up[k] for k in range(3)) for a in range(n+1)])
+ for i in range(m):
+  for a in range(n):face(SNOWS[0] if 1<a<n-1 else SNOWS[1],ring[i][a],ring[i+1][a],ring[i+1][a+1],ring[i][a+1])
 def snowcap(w,d,z,s,hip,e):
- # light snow on the upper roof and ridge, ragged lower edge (snow pass only)
+ # snow pass only: soft blanket with lumps, ragged rounded edge, bare patches, eave lip, ridge and hip rolls
  global EMIT
  if not SNOWPASS:return
  EMIT=True
+ key=int(abs(w*97+d*31+z*13))
+ U=w/2;h=sqrt(1+s*s);off=.22
  for k in [-1,1]:
-  m=max(2,round(d/.45))
-  for j in range(m):
-   v=(j+.5)/m*d-d/2
-   top=w/2-(max(0,v-e) if hip else 0)
-   u0=w/2*R.uniform(.42,.74)
-   if top-u0<.15:continue
-   box(k*(w/2-(u0+top)/2),v,z+s*(u0+top)/2+.29,top-u0,d/m+.04,.08,SNOWC,-k*s)
- L=(e+d/2)
- box(0,(e-d/2)/2,z+s*w/2+.33,.42,L,.16,SNOWC)
+  N=(k*s/h,0,1/h)
+  P=lambda u,v,k=k:(k*(w/2-u),v,z+s*u+off)
+  Vl=(lambda u:(-d/2,min(d/2,e+w/2-u))) if hip else (lambda u:(-d/2,d/2))
+  sheet(P,N,U,Vl,key+k,max(4,int(U/.14)),max(6,int(d/.14)))
  if hip:
-  q=max(2,round(w/.45))
-  for j in range(q):
-   x=(j+.5)/q*w-w/2;u0=w/2*R.uniform(.42,.74);top=w/2-abs(x)
-   if top-u0<.15:continue
-   box(x,d/2-(u0+top)/2,z+s*(u0+top)/2+.29,w/q+.04,top-u0,.08,SNOWC,0,-s)
+  N=(0,s/h,1/h)
+  sheet(lambda u,x:(x,d/2-u,z+s*u+off),N,U,lambda u:(-(w/2-u),w/2-u),key+5,max(4,int(U/.14)),max(6,int(w/.14)))
+  for k in [-1,1]:roll((0,e,z+s*w/2+.3),(k*w/2,d/2,z+.3),.13,key+9+k)
+ roll((0,-d/2,z+s*w/2+.32),(0,e if hip else d/2,z+s*w/2+.32),.22,key+2)
  EMIT=False
 def roof(w,d,z,s,tile=.34,hip=False):
  # hip=True slopes the +d/2 end down to the eaves like the 2D art (no tall back gable)
@@ -464,7 +519,7 @@ def veranda(x,y,w,a=0,cloth=False):
    for j in range(8):box(u,-.18-.355*j,3.535-.102*j,w/m-.01,.399,.11,pick(PLANKS if ROOF=='plank' else red),0,.165)
  if not cloth:box(0,-1.41,3.05,w,2.79,.105,wood,0,.287)
  if not cloth and SNOWPASS:
-  EMIT=True;box(0,-1.25,3.29,w-.1,1.9,.07,SNOWC,0,.287);EMIT=False
+  EMIT=True;hv=sqrt(1+.287**2);sheet(lambda u,v:(v,-2.8+u/hv,2.81+.287*u/hv),(0,-.287/hv,1/hv),2.6,lambda u:(-w/2+.05,w/2-.05),int(w*13+x*7),18,max(6,int(w/.14)));EMIT=False
  if not cloth:box(0,-2.80,2.71,w+.1,.2,.21,wood)
  for u in ([-w/2+.15,w/2-.15] if cloth else [-w/2+.23,w/2-.22]):
   if not cloth:
