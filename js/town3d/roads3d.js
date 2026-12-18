@@ -119,6 +119,24 @@ function offsets(pts) {
   return pts.map((p, i, a) => { const q = a[Math.min(i + 1, a.length - 1)], o = a[Math.max(i - 1, 0)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [-(q[1] - o[1]) / l, (q[0] - o[0]) / l] });
 }
 
+// the square fills the space inside the four streets round it (user, 18 Dec 2026: paving right up to the road edge, no grass):
+// for each side, the nearest straight cobble segment parallel to that side and crossing the square sets the edge
+export function plazaRect(L) {
+  const P = L.plaza; if (!P || P.shape !== 'square' || !P.r) return null;
+  const r = P.r, cx = P.x || 0, cz = P.z || 0, R = { x0: cx - r, x1: cx + r, z0: cz - r, z1: cz + r };
+  for (const rd of (L.roads || []).filter(q => q.type === 'cobble')) for (let i = 0; i < rd.pts.length - 1; i++) {
+    const [a, b] = [rd.pts[i], rd.pts[i + 1]], hw = rd.w / 2;
+    if (Math.abs(a[0] - b[0]) < 0.05) {   // runs along z
+      const z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]); if (z1 < cz - r * 0.5 || z0 > cz + r * 0.5) continue;
+      const x = a[0]; if (x > cx && x - hw < cx + r * 1.6) R.x1 = Math.min(R.x1 === cx + r ? 1e9 : R.x1, x - hw); else if (x < cx && x + hw > cx - r * 1.6) R.x0 = Math.max(R.x0 === cx - r ? -1e9 : R.x0, x + hw);
+    } else if (Math.abs(a[1] - b[1]) < 0.05) {   // runs along x
+      const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]); if (x1 < cx - r * 0.5 || x0 > cx + r * 0.5) continue;
+      const z = a[1]; if (z > cz && z - hw < cz + r * 1.6) R.z1 = Math.min(R.z1 === cz + r ? 1e9 : R.z1, z - hw); else if (z < cz && z + hw > cz - r * 1.6) R.z0 = Math.max(R.z0 === cz - r ? -1e9 : R.z0, z + hw);
+    }
+  }
+  return R;
+}
+
 export function buildRoads(THREE, S, L, opt = {}) {
   const N = opt.size || 1024, seed = (L.seed || 1) * 31 + 5, meshes = [];
   const roads = L.roads || [], cobble = roads.filter(r => r.type === 'cobble'), dirt = roads.filter(r => r.type !== 'cobble');
@@ -136,7 +154,7 @@ export function buildRoads(THREE, S, L, opt = {}) {
     // ---- kerb stones along both edges (left out where the edge runs inside another cobbled street or the square)
     const segs = []; for (const r of cobble) for (let i = 0; i < r.pts.length - 1; i++) segs.push([r.pts[i], r.pts[i + 1], r.w / 2]);
     const inside = (x, z) => { for (const [p, q, hw] of segs) { const dx = q[0] - p[0], dz = q[1] - p[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / l2)); if (Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t) < hw - 0.15) return true } return false };
-    const pr = L.plaza?.r || 0, inPlaza = (x, z) => L.plaza?.shape === 'square' ? Math.max(Math.abs(x), Math.abs(z)) < pr + 1.2 : Math.hypot(x, z) < pr + 1.2;
+    const pr = L.plaza?.r || 0, PR = plazaRect(L), inPlaza = (x, z) => PR ? x > PR.x0 - 0.5 && x < PR.x1 + 0.5 && z > PR.z0 - 0.5 && z < PR.z1 + 0.5 : Math.hypot(x, z) < pr + 1.2;
     const K = [], rnd = rng(seed + 7), STEP = 0.56;
     for (const r of cobble) {
       const o = offsets(r.pts);
@@ -176,11 +194,15 @@ export function buildRoads(THREE, S, L, opt = {}) {
     const m = new THREE.Mesh(g, mt); m.receiveShadow = true; m.renderOrder = 1; m.name = 'roads-dirt'; S.add(m); meshes.push(m);
   }
   // ---- the paved square
-  if (L.plaza?.shape === 'square' && L.plaza.r) {
-    const [ca, cn] = flagTextures(THREE, N, seed + 2), R = L.plaza.r, T = 3.6, g = new THREE.PlaneGeometry(2 * R, 2 * R);
-    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * R / T, uv.getY(i) * 2 * R / T);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    m.rotation.x = -Math.PI / 2; m.position.y = 0.035; m.receiveShadow = true; m.name = 'roads-square'; S.add(m); meshes.push(m);
+  const PR = plazaRect(L);
+  if (PR) {
+    // flagstones out to the inner road edges (+ 0.15 m under the cobbles, so no seam shows)
+    const x0 = PR.x0 - 0.15, x1 = PR.x1 + 0.15, z0 = PR.z0 - 0.15, z1 = PR.z1 + 0.15, T = 3.6, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
+    const [ca, cn] = flagTextures(THREE, N, seed + 2);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / T, uv.getY(i) * (z1 - z0) / T);
+    g.translate((x0 + x1) / 2, -(z0 + z1) / 2, 0);   // plane XY → ground XZ after the −90° turn (y → −z)
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    m.rotation.x = -Math.PI / 2; m.position.y = 0.025; m.receiveShadow = true; m.name = 'roads-square'; S.add(m); meshes.push(m);
   }
   return { draws: meshes.length, meshes };
 }
