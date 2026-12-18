@@ -6,7 +6,8 @@
      Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: every place where the game's 2D village puts it,
      the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
      camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
-     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only, no 3D road layer) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles) -->
+     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
+     · ?map (start in the whole-village view, M toggles: the same frame and scale as the 2D village's map, to lay one over the other) -->
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif}
 canvas{display:block;touch-action:none}
@@ -23,7 +24,7 @@ canvas{display:block;touch-action:none}
 <div id="bar" hidden>
  <button id="rl" title="หมุนกล้องซ้าย (Q)">⟲</button><button id="rr" title="หมุนกล้องขวา (E)">⟳</button>
  <button id="zi" title="ซูมเข้า">＋</button><button id="zo" title="ซูมออก">－</button>
- <button id="nt" title="กลางวัน / กลางคืน (N)">🌙</button><button id="fxb" class="on" title="เอฟเฟกต์ ควัน ไฟ น้ำ ธง">เอฟเฟกต์</button>
+ <button id="mp" title="ทั้งหมู่บ้าน มุมเดียวกับแผนที่ 2D (M)">🗺</button><button id="nt" title="กลางวัน / กลางคืน (N)">🌙</button><button id="fxb" class="on" title="เอฟเฟกต์ ควัน ไฟ น้ำ ธง">เอฟเฟกต์</button>
  <button id="sh" class="on">เงา</button><button id="hd" class="on">ความคมสูง</button>
 </div>
 <div id="help" hidden>เดิน: WASD / ลูกศร หรือแตะพื้น · หมุนกล้อง: Q / E · ซูม: ล้อเมาส์ · กลางคืน: N</div>
@@ -91,18 +92,23 @@ for (let k = 0, d = 6; k < 400; k++, d += 0.05) { const a = k * 0.7, x = Math.si
 // ---- camera: the game's 2:1 map view (30° down), turned in 90° steps
 const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
 let yaw = 0, yawShow = 0, ppu = LOW ? 22 : 28;
+// the whole-village view: the 2D village map (4480 × 2520 px, js/village-grid.js) fitted to the window. 1 map px = 1.19 m / 28 along u − v,
+// so a ppu of 33.28 × (window px per map px) draws the 3D town at exactly the 2D map's scale (lay-over check, 18 Dec 2026)
+let mapView = Q.has('map') && town === 'fernvale';
+const MAPC = lay?.mapCentre || [0, 0];   // layouts/fernvale.js: the 2D map's middle in the plan frame
 const RIGHT = new THREE.Vector3(), DOWN = new THREE.Vector3();
 function camera() {
-  const a = Math.PI / 4 + yawShow, k = Math.tan(Math.PI / 6) * Math.SQRT2;
-  const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
-  C.position.set(P.x, 0, P.z).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(P.x, 0, P.z);
-  const w = innerWidth, h = innerHeight; C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix();
+  const a = Math.PI / 4 + yawShow, k = Math.tan(Math.PI / 6);   // 30° down (18 Dec 2026: was tan 30° × √2 = 39°, taller than the 2D map)
+  const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize(), [fx, fz] = mapView ? MAPC : [P.x, P.z];
+  const w = innerWidth, h = innerHeight, pp = mapView ? 33.28 * Math.min(w / 4480, h / 2520) : ppu;
+  C.position.set(fx, 0, fz).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(fx, 0, fz);
+  C.left = -w / 2 / pp; C.right = w / 2 / pp; C.top = h / 2 / pp; C.bottom = -h / 2 / pp; C.updateProjectionMatrix();
   RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));   // screen right / screen down on the ground
   sun.target.position.set(P.x, 0, P.z); sun.position.set(P.x, 0, P.z).addScaledVector(sunDir, 120);
 }
 // ---- input: keys, or tap/click the ground to walk there
 const keys = new Set(); let goal = null;
-addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'n' || e.key === 'N') night = 1 - night; if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
+addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'n' || e.key === 'N') night = 1 - night; if (e.key === 'm' || e.key === 'M') toggleMap(); if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 const turnCam = s => { yaw += s * Math.PI / 2 };
@@ -113,6 +119,8 @@ R.domElement.addEventListener('pointerdown', e => {
 });
 addEventListener('wheel', e => { ppu = Math.max(8, Math.min(80, ppu * (e.deltaY > 0 ? 0.9 : 1.1))) }, { passive: true });
 $('nt').onclick = () => night = 1 - night;
+function toggleMap() { if (town !== 'fernvale') return; mapView = !mapView; $('mp').classList.toggle('on', mapView) }
+$('mp').onclick = toggleMap; $('mp').classList.toggle('on', mapView); $('mp').hidden = town !== 'fernvale';
 $('fxb').onclick = () => { fxOn = !fxOn; for (const o of FXG) if (!o.geometry.attributes.aHang) o.visible = fxOn; $('fxb').classList.toggle('on', fxOn) };
 $('rl').onclick = () => turnCam(-1); $('rr').onclick = () => turnCam(1);
 $('zi').onclick = () => ppu = Math.min(80, ppu * 1.2); $('zo').onclick = () => ppu = Math.max(8, ppu / 1.2);

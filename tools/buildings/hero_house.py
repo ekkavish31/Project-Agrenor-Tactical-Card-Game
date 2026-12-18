@@ -8,6 +8,7 @@ Parts copied from .claude/skills/create-agrenor-building/scripts/hotel.py are un
 (they still take the clay-tile path), ridge caps are dark green, seed 31."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from agrenor_parts import *
+from fx_markers import fx,cloth_begin,cloth_end
 set_tiles('4f6b34 5b7a3a 46602f 627f3e 52703a 3f5a2c 597536 4a6532'.split(),['3e5a2c','4a6a33','557a3a','2f4522'])   # green shingles
 HX,HY,H,S=8.0,6.0,3.9,1.1      # main house: length along x, depth along y, wall height, roof slope (rise per run)
 # ---------------- parts: the house body and each decoration prop is its own asset ----------------
@@ -23,9 +24,10 @@ def house():
  axis(0,-HY/2,0)
  frame(HX,H,[-HX/2,-2.35,-1.45,1.5,2.7,HX/2],[(-3.4,1),(3.35,-1),(-1.9,-1),(2.1,1)])
  win(-.25,0,2.15,.95,True,'gallery');win(-3.05,0,2.25,.62,False,'roof')
- box(1.0,-.14,2.1,.62,.05,1.15,banner);box(1.0,-.15,2.72,.82,.06,.06,iron)
+ box(1.0,-.15,2.72,.82,.06,.06,iron);f0=cloth_begin()
+ box(1.0,-.14,2.1,.62,.05,1.15,banner)
  for k in [-1,1]:box(1.0+k*.16,-.19,2.1,.07,.02,.62,gold,k*-1.1)
- gem(1.0,-.2,2.12,.07,gold)
+ gem(1.0,-.2,2.12,.07,gold);cloth_end(f0,1.0,-.14,2.68,.62,1.15)   # the green banner waves in the game
  for x,z0,n in [(2.15,.5,12),(-1.65,.9,9),(3.95,.6,11),(-4.0,.4,13)]:
   for j in range(n):flowers(x+.16*sin(j*1.3),-.22,z0+j*.26,.48)
  # door gable (world +x), seen lower right
@@ -46,14 +48,53 @@ def house():
  # dormer on the front slope
  DZ=H+.5
  axis(-.6,-1.55,0);dormer(0,0,DZ);axis(-.6,-1.6,0);roof(2.4,2.1,DZ+1.32-.95*.4,.95,.3)
- # stone chimney behind the ridge, west end
- axis();cx,cy,top=-2.55,.95,H+S*HY/2+1.25
- for i in range(int((top-H+.2)/.32)):
-  for j in [-1,1]:
-   k=.24*j if not i%2 else 0
-   box(cx+k,cy+(.24*j if i%2 else 0),top-.16-i*.32,.466 if not i%2 else .977,.976 if not i%2 else .469,.305,pick(rock))
- for hh,r in [(.08,1.18),(.24,1.04)]:box(cx,cy,top+hh,r,r,.16,rock[3])
- cyl(cx,cy,top+.55,.2,.5,dark);cyl(cx,cy,top+.83,.25,.09,oak);cyl(cx,cy,top+.88,.19,.02,iron)
+ # stone chimney on the ridge, west end (v2: as wide as the painting's, rough blocks, open timber cap)
+ axis();cx,cy,top=-2.75,.55,H+S*HY/2+1.55;CW=1.35
+ z=H;i=0
+ while z<top-.05:
+  hh=rr(.28,.36)
+  for side in range(4):   # each course: two or three rough blocks per side, joints staggered course to course
+   n=3 if (i+side)%2 else 2;xs=np.linspace(-CW/2,CW/2,n+1)
+   for a,b in zip(xs,xs[1:]):
+    u,v=(a+b)/2,-CW/2+.07
+    w=b-a-.03
+    if side==0:box(cx+u,cy+v,z+hh/2,w,.16,hh-.03,pick(rock))
+    elif side==1:box(cx-v,cy+u,z+hh/2,.16,w,hh-.03,pick(rock))
+    elif side==2:box(cx-u,cy-v,z+hh/2,w,.16,hh-.03,pick(rock))
+    else:box(cx+v,cy-u,z+hh/2,.16,w,hh-.03,pick(rock))
+  box(cx,cy,z+hh/2,CW-.2,CW-.2,hh,rock[0]);z+=hh;i+=1
+ top=z
+ # timber cap: four heavy boards round an open flue, corner pegs
+ for k in [-1,1]:
+  box(cx,cy+k*(CW/2-.05),top+.17,CW+.25,.3,.34,oak);box(cx+k*(CW/2-.05),cy,top+.17,.3,CW-.35,.34,oak)
+  for j in [-1,1]:box(cx+k*(CW/2+.07),cy+j*(CW/2+.07),top+.1,.14,.14,.5,wood)
+ box(cx,cy,top+.08,CW-.4,CW-.4,.12,dark);fx('smoke',cx,cy,top+.4,r=.4)
+ # ivy creeping from the chimney foot down the front slope
+ for j in range(6):
+  yy=cy-CW/2-.1-j*.3;flowers(cx-.2+.55*sin(j*2.3)+j*.05,yy,H+S*(HY/2-abs(yy))+.3,.75-j*.07)
+ # ridge beam with peg blocks, square finials at both gable peaks (the painting's heavy ridge)
+ RZ=H-S*.35+S*(HY+.7)/2+.42
+ box(0,0,RZ,HX+1.05,.36,.32,oak)
+ for x in np.linspace(-HX/2,HX/2,7):
+  if abs(x-cx)<CW/2+.25:continue
+  box(x,0,RZ+.02,.3,.7,.3,wood)
+  for k in [-1,1]:gem(x,k*.36,RZ+.03,.035,iron)
+ for k in [-1,1]:
+  box(k*(HX/2+.58),0,RZ+.18,.46,.46,.72,oak);box(k*(HX/2+.58),0,RZ+.58,.56,.56,.1,wood)
+  gem(k*(HX/2+.58),0,RZ+.66,.16,wood)
+ # front eave: carved brackets under the plate between the frame posts
+ axis(0,-HY/2,0)
+ for x in [-3.6,-2.9,-1.85,-.9,.45,1.9,3.3]:
+  box(x,-.2,H-.32,.16,.36,.16,wood);box(x,-.26,H-.5,.14,.16,.3,wood,0,.9)
+ # rough stones showing through the plaster on the two seen walls (as in the painting)
+ for x,z,w in [(-3.65,1.25,.42),(-3.4,3.2,.36),(-1.9,3.15,.4),(-1.7,1.05,.34),(.9,.95,.38),(2.05,3.25,.42),(3.4,1.2,.4),(3.55,3.05,.34)]:
+  box(x,-.03,z,w,.08,w*.62,pick(rock));box(x+w*.55,-.03,z-.2,w*.6,.08,w*.5,pick(rock))
+ axis(HX/2,0,1)
+ for x,z,w in [(-2.6,1.4,.4),(-1.2,3.25,.36),(1.0,1.0,.36),(2.6,3.1,.4)]:
+  box(x,-.03,z,w,.08,w*.62,pick(rock));box(x-w*.55,-.03,z-.2,w*.6,.08,w*.5,pick(rock))
+ # second lantern on the gable, right of the door, under the hood's knee brace
+ lamp(.62,-.4,2.55)
+ axis()
 SX0,SX1,SY0,SY1,SH=-7.4,-4.0,-2.4,1.9,2.35
 def woodshed():
  axis();place("wall",(SX0+SX1)/2,(SY0+SY1)/2+.2,SX1-SX0+.2,SY1-SY0-.2)

@@ -43,7 +43,7 @@
     { id: 'building-healer-fv', role: 'healer', group: 'healer', only: ['fernvale'], src: 'village-town/healer.webp', note: 'Fernvale clinic at 2D-map size' },
     { id: 'building-temple-a', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds'], tier: ['town', 'capital'], max: 1, src: 'village-town/temple.webp' },
     { id: 'building-fountain-a', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['common'], max: 1, src: 'village-town/fountain.webp' },
-    { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home" },
+    { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home · built by tools/buildings/hero_house.py (Hotel parts, 18 Dec), not the kit recipe; its yard is HERO_YARD in layouts/fernvale.js" },
     { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
     { id: 'building-house-mira-a', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
     { id: 'building-house-mira-b', role: 'house', group: 'house', place: ['street', 'garden', 'waterfront'], style: ['palfren', 'talchor'], biome: ['coast', 'lake'], note: 'plaster + blue slate · harbour' },

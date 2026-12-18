@@ -65,11 +65,15 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     box(F, { wheat: '#b8a052', green: '#6e9a3a', soil: '#7a5a3a' }[F.crop]);
     rows(F, 0.9, 0.38, { wheat: '#d6bf68', green: '#86b048', soil: '#5f4329' }[F.crop], 0.8);
   }
+  const LP = lotPainter(g, px, PM, rnd);
+  for (const T of L.lots || []) { LP.surf(T, T.surf); if (T.apron) LP.surf({ ...T.apron, ax: T.ax }, T.apron.surf) }   // land plots: yard surface, front strip
   for (const P of L.plots || []) {   // back gardens: mown lawn, or dug soil under the beds
     box(P, P.kind === 'veg' ? '#6d5236' : P.kind === 'yard' ? '#8f8058' : '#7fa04a');
     if (P.kind === 'orchard' || P.kind === 'flower') rows(P, 0.7, 0.25, '#8aac52', 0.5);
   }
-  for (const p of L.paths) {   // footpaths under the roads, so their ends tuck under the road edge
+  for (const T of L.lots || []) LP.edge(T);   // lot edges over the gardens, under the footpaths
+  for (const p of L.paths) {   // footpaths under the roads, so their ends tuck under the road edge (a lot's path has its own material)
+    if (p.mat && LP.path(p)) continue;
     stroke(p.pts, p.w + 0.7, '#6d7a3c', 0.5, 5); stroke(p.pts, p.w, '#b39a70', 0.95, 2); stones(p.pts, p.w * 0.8, ['#c2ab84', '#a18660'], 0.14, 3) }
   for (const r of L.roads) stroke(r.pts, r.w + 1.8, '#5d6b33', 0.45, 10);   // trodden grass edge
   for (const r of L.roads) stroke(r.pts, r.w + 0.6, r.type === 'cobble' ? '#9c8a6a' : '#9a7e55', 0.9, 6);
@@ -104,7 +108,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1) => {
     if (!MODELS[m]) return false; const k = m + '|' + Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
     (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s]); return true };
-  for (const b of L.buildings) add(b.model, b.x, b.z, b.rot);
+  for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1);   // s: a fixed plan's building shrunk into its 2D land plot
   for (const p of L.props) add(p.model, p.x, p.z, p.rot);
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
@@ -154,7 +158,7 @@ export function townBlocks(L, info) {
       const b = { cx, cz, hx, hz, c, s: sn, m }; B.push(b); put(b, cx - e, cz - f, cx + e, cz + f);
     }
   };
-  for (const b of L.buildings) place(b.model, b.x, b.z, b.rot);
+  for (const b of L.buildings) place(b.model, b.x, b.z, b.rot, b.s || 1);
   for (const p of L.props) place(p.model, p.x, p.z, p.rot);
   for (const t of L.trees) if (t.model) place(t.model, t.x, t.z, t.a, t.s, true);
   const hit = (x, z, r) => {
@@ -170,4 +174,93 @@ export function townBlocks(L, info) {
     return false;
   };
   return { hit, count: B.length, near: (x, z, d) => B.filter(b => Math.hypot(b.cx - x, b.cz - z) < d) };
+}
+
+// ---- land plot painter (18 Dec 2026 · towngen lotPlan): yard surfaces, edges and footpath materials on the ground canvas.
+// Surfaces: lawn meadow dry earth mulch gravel shingle sand snow (loose) · flag slate sandstone cobble brick terracotta
+// whitetile glaze (laid in courses square to the lot). Edges: kerb brick stones flowers hedge logs fence none.
+// Sizes are in metres; at the game's 4096 px ground (~25 px/m) a 0.5 m tile is ~12 px, so patterns stay readable.
+const LOOSE = { lawn: ['#83ad4a', ['#95bd58', '#74a040'], 'stripe'], meadow: ['#7a9a44', ['#8eab52', '#6b8a3a'], 'flowers'], dry: ['#a8a062', ['#b8ae70', '#968f52'], 'tuft'],
+  earth: ['#8a7150', ['#9a8060', '#76603f'], 'speck'], mulch: ['#6a4c33', ['#7c5a3c', '#553b27'], 'speck'], gravel: ['#b2a78f', ['#c4baa2', '#978c74', '#a89c82'], 'pebble'],
+  shingle: ['#b8b5ab', ['#cfccc2', '#9d9a90', '#aeb2b4'], 'pebble'], sand: ['#d6c597', ['#e2d4aa', '#c4b283'], 'speck'], snow: ['#eaeef2', ['#f8fafc', '#d3dbe3'], 'drift'] };
+const LAID = { flag: { size: [0.9, 0.6], cols: ['#c7b691', '#b9a882', '#d2c29d', '#ad9c78'], joint: '#7e6f55', rand: true },
+  slate: { size: [0.8, 0.55], cols: ['#8d949a', '#7d858c', '#9aa1a6', '#727a80'], joint: '#4e5459', rand: true },
+  sandstone: { size: [1.0, 0.7], cols: ['#d6b783', '#caa871', '#e0c495', '#bf9c66'], joint: '#8f7247', rand: true },
+  cobble: { size: [0.36, 0.36], cols: ['#a59a86', '#938874', '#b4a994', '#877c69'], joint: '#5f5546', round: true },
+  brick: { size: [0.44, 0.22], cols: ['#a8583d', '#9a4e35', '#b5654a', '#8e4630'], joint: '#c8b49a', bond: true },
+  terracotta: { size: [0.5, 0.5], cols: ['#c46b42', '#b85f39', '#cf7a4f', '#ad5733'], joint: '#e2cfb4' },
+  whitetile: { size: [0.5, 0.5], cols: ['#ece6da', '#e2dbcd', '#f3eee4', '#d9d1c1'], joint: '#a9a092', accent: '#5f86b0' },
+  glaze: { size: [0.45, 0.45], cols: ['#e9eef2', '#3f6f9e'], joint: '#c7d0d6', check: true } };
+function lotPainter(g, px, PM, rnd) {
+  const frame = o => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; return { c, h, u, v, at: (a, b) => [px(c[0] + u[0] * a + v[0] * b), px(c[1] + u[1] * a + v[1] * b)] } };
+  const clip = F => { g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const [x, y] = F.at(a * F.h[0], b * F.h[1]); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
+  const quad = (F, a0, b0, a1, b1) => { g.beginPath(); [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].forEach(([a, b], i) => { const [x, y] = F.at(a, b); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
+  const pickc = l => l[Math.floor(rnd() * l.length)];
+  function surf(o, name) {
+    const F = frame(o), [hu, hv] = F.h; if (hu < 0.05 || hv < 0.05) return;
+    g.save(); clip(F); g.clip();
+    if (LOOSE[name]) {
+      const [base, tints, pat] = LOOSE[name]; g.fillStyle = base; g.fill();
+      const area = 4 * hu * hv;
+      if (pat === 'stripe') { for (let b = -hv, k = 0; b < hv; b += 0.8, k++) { g.globalAlpha = 0.6; g.fillStyle = tints[k % 2]; quad(F, -hu, b, hu, b + 0.8); g.fill() } g.globalAlpha = 1 }
+      const dots = pat === 'pebble' ? 70 : pat === 'flowers' ? 26 : 30;
+      for (let i = 0; i < area * dots; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillStyle = pickc(tints); g.globalAlpha = pat === 'drift' ? 0.35 : 0.8;
+        const r = (pat === 'pebble' ? 0.05 + rnd() * 0.05 : pat === 'drift' ? 0.2 + rnd() * 0.4 : 0.04 + rnd() * 0.04) * PM; g.beginPath(); g.ellipse(x, y, r, r * 0.75, rnd() * 3, 0, 7); g.fill() }
+      if (pat === 'flowers') for (let i = 0; i < area * 5; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.globalAlpha = 0.95; g.fillStyle = pickc(['#f4f0e0', '#f1d24a', '#c48ad8', '#e8889a']); g.beginPath(); g.arc(x, y, 0.06 * PM, 0, 7); g.fill() }
+      g.globalAlpha = 1;
+    } else if (LAID[name]) {
+      const T = LAID[name], [sw, sd] = T.size; g.fillStyle = T.joint; g.fill();
+      const gap = Math.max(0.03, 1.2 / PM);   // joints at least ~1 px
+      for (let b = -hv, row = 0; b < hv; row++) {
+        const d = T.rand ? sd * (0.8 + rnd() * 0.45) : sd;
+        let a = -hu - (T.bond || T.rand ? (row % 2) * sw * 0.5 + (T.rand ? rnd() * sw * 0.3 : 0) : 0), col = 0;
+        while (a < hu) {
+          const w = T.rand ? sw * (0.7 + rnd() * 0.6) : sw;
+          g.fillStyle = T.check ? T.cols[(row + col) % 2] : T.accent && rnd() < 0.06 ? T.accent : pickc(T.cols);
+          if (T.round) { const [x, y] = F.at(a + w / 2, b + d / 2); g.beginPath(); g.ellipse(x, y, (w / 2 - gap) * PM, (d / 2 - gap) * PM * 0.9, rnd() * 3, 0, 7); g.fill() }
+          else { quad(F, a + gap / 2, b + gap / 2, a + w - gap / 2, b + d - gap / 2); g.fill() }
+          a += w; col++;
+        }
+        b += d;
+      }
+      g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let i = 0; i < 4 * hu * hv * 4; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillRect(x, y, 1.5, 1.5) } g.globalAlpha = 1;   // wear
+    } else { g.fillStyle = '#7fa04a'; g.fill() }
+    g.restore();
+    // a soft rim so the lot sits in the grass instead of floating on it
+    g.save(); g.globalAlpha = 0.25; g.strokeStyle = '#3e4a26'; g.lineWidth = 0.12 * PM; clip(F); g.stroke(); g.restore();
+  }
+  // a line inset `k` m inside the lot rim: each side as [a, b] in pixels
+  const sides = (F, k) => { const [hu, hv] = [F.h[0] - k, F.h[1] - k], P = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([a, b]) => F.at(a, b)); return [0, 1, 2, 3].map(i => [P[i], P[(i + 1) % 4]]) };
+  const dash = ([a, b], step, fn) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / (step * PM))); for (let i = 0; i < n; i++) fn(a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, Math.atan2(b[1] - a[1], b[0] - a[0]), L / n) };
+  function edge(T) {
+    const F = frame(T), e = T.edge; if (!e || F.h[0] < 0.4 || F.h[1] < 0.4) return;
+    g.save();
+    if (e === 'none') { for (const s of sides(F, 0.05)) { g.globalAlpha = 0.55; g.strokeStyle = '#5a4a30'; g.lineWidth = 0.1 * PM; g.beginPath(); g.moveTo(...s[0]); g.lineTo(...s[1]); g.stroke() } }
+    if (e === 'fence') { for (const s of sides(F, 0.15)) { g.globalAlpha = 0.3; g.strokeStyle = '#4f4a2e'; g.lineWidth = 0.35 * PM; g.beginPath(); g.moveTo(...s[0]); g.lineTo(...s[1]); g.stroke() } }
+    else if (e === 'kerb' || e === 'brick' || e === 'logs') {
+      const cfg = { kerb: [0.18, 0.5, ['#cfc3a8', '#bfb397', '#d8cdb3']], brick: [0.2, 0.24, ['#a8583d', '#b5654a', '#93492f']], logs: [0.22, 0.9, ['#7a5636', '#6a4a2e', '#86603c']] }[e];
+      for (const s of sides(F, 0.12)) { g.globalAlpha = 0.5; g.strokeStyle = '#2f2a1e'; g.lineWidth = (cfg[0] + 0.08) * PM; g.beginPath(); g.moveTo(...s[0]); g.lineTo(...s[1]); g.stroke(); g.globalAlpha = 1;
+        dash(s, cfg[1], (x, y, a, l) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = pickc(cfg[2]); g.fillRect(-l / 2 + 1, -cfg[0] * PM / 2, l - 2, cfg[0] * PM); g.restore() }) }
+    } else if (e === 'stones') { for (const s of sides(F, 0.18)) dash(s, 0.42, (x, y) => { const r = (0.1 + rnd() * 0.08) * PM; g.fillStyle = '#3a3628'; g.globalAlpha = 0.45; g.beginPath(); g.ellipse(x + 1, y + 1, r, r * 0.8, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = pickc(['#b4ad9c', '#9f9886', '#c3bca9']); g.beginPath(); g.ellipse(x, y, r, r * 0.8, rnd() * 3, 0, 7); g.fill() }) }
+    else if (e === 'flowers' || e === 'hedge') {
+      for (const s of sides(F, 0.28)) { g.globalAlpha = 0.95; g.strokeStyle = e === 'hedge' ? '#3f5f2a' : '#5e4630'; g.lineWidth = 0.42 * PM; g.beginPath(); g.moveTo(...s[0]); g.lineTo(...s[1]); g.stroke(); g.globalAlpha = 1;
+        dash(s, 0.16, (x, y) => { g.fillStyle = e === 'hedge' ? pickc(['#4f7a34', '#5d8a3c', '#456c2e']) : pickc(['#6f9a3e', '#e8889a', '#f1d24a', '#c48ad8', '#f4f0e0', '#e0603f', '#6f9a3e']); g.beginPath(); g.arc(x + (rnd() - 0.5) * 0.25 * PM, y + (rnd() - 0.5) * 0.25 * PM, (0.07 + rnd() * 0.05) * PM, 0, 7); g.fill() }) }
+    }
+    g.restore();
+  }
+  // footpath in its lot's material: a border, then slabs / bricks / tiles / stepping stones across its width
+  function path(p) {
+    const m = p.mat, w = p.w; if (!m) return false;
+    for (let i = 1; i < p.pts.length; i++) {
+      const a = p.pts[i - 1], b = p.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) continue;
+      const t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], o = { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], h: [L / 2 + 0.1, w / 2], ax: [t, [-t[1], t[0]]] };
+      if (m === 'stepping') { const n = Math.max(1, Math.round(L / 0.65)); for (let k = 0; k < n; k++) { const s = (k + 0.5) / n * L - L / 2, [x, y] = frame(o).at(s, (rnd() - 0.5) * 0.15);
+          g.fillStyle = '#3a3628'; g.globalAlpha = 0.35; g.beginPath(); g.ellipse(x + 1, y + 1.5, 0.3 * PM, 0.24 * PM, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+          g.fillStyle = pickc(['#c3b9a2', '#b0a68f', '#cfc6b0']); g.beginPath(); g.ellipse(x, y, 0.3 * PM, 0.24 * PM, rnd() * 3, 0, 7); g.fill() } continue }
+      g.save(); g.globalAlpha = 0.45; g.strokeStyle = '#3e4426'; g.lineWidth = (w + 0.3) * PM; g.lineCap = 'round'; g.beginPath(); g.moveTo(px(a[0]), px(a[1])); g.lineTo(px(b[0]), px(b[1])); g.stroke(); g.restore();
+      surf(o, LAID[m] || LOOSE[m] ? m : 'gravel');
+    }
+    return true;
+  }
+  return { surf, edge, path };
 }

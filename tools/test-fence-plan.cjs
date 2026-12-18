@@ -3,7 +3,7 @@
    (several seeds) and for a few generated towns.
      · no more than 45 % of the houses fenced · at most 3 kinds of house fence chosen by the town rules
      · every fence piece stays 0.5 m clear of the roads and never lies on a footpath (only a gate may stand on one)
-     · the plan's fences are honoured (Fernvale: temple ring, npc13 paddock, npc9 / npc14 picket front)
+     · the plan's fences are honoured (Fernvale: temple iron ring or front, npc13 paddock, npc9 / npc14 picket front)
      · every piece is a model the 3D catalog lists (so the game can load it)
    Model bounds come from tools/town/fixtures/info-2026-12-17.json (saved by tools/town/shot.cjs), so no browser is needed.
    Run: node tools/test-fence-plan.cjs */
@@ -39,7 +39,8 @@ const pieceLen = m => /-gate$/.test(m) ? (m.startsWith('plant-hedge') ? 3.0 : nu
     }
     if (r.layout === 'fernvale') {
       const got = id => L.buildings.find(b => b.id === id)?.fenced;
-      ok(got('temple')?.shape === 'ring' && got('temple')?.type === 'iron', `${tag}: temple has no iron ring (${JSON.stringify(got('temple'))})`);
+      // 18 Dec 2026: the temple now stands exactly on its 2D spot (road in front), so the ring may shrink to the front fence the 2D picture has
+      ok(['ring', 'front'].includes(got('temple')?.shape) && got('temple')?.type === 'iron', `${tag}: temple has no iron ring / front (${JSON.stringify(got('temple'))})`);
       for (const id of ['inn', 'guild', 'forge', 'npc7', 'npc13']) ok(!!got(id), `${tag}: ${id} got no fence`);
     }
     console.log(`  ${tag}: ${fh.length}/${homes.length} houses fenced · ${L.buildings.filter(b => b.fenced).length} yards · ${fences.length} pieces`);
