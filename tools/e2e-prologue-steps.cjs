@@ -21,7 +21,8 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
 (async () => {
   const fx = JSON.parse(fs.readFileSync(FIX, 'utf8'));
   await new Promise(r => server.listen(0, r)); const BASE = 'http://localhost:' + server.address().port + '/';
-  const { chromium } = require('playwright'), b = await chromium.launch();
+  /* v98.1523 · VIEW=3d runs the same steps on the 3D Fernvale (village-3d.html · software WebGL) */
+  const VIEW3D = process.env.VIEW === '3d', { chromium } = require('playwright'), b = await chromium.launch(VIEW3D ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
   /* the list of steps, from the game itself */
   let steps; { const c = await b.newContext(), p = await c.newPage(); await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForFunction(() => window.Story?.steps?.length, null, { timeout: 30000 }); steps = await p.evaluate(() => Story.steps.map(s => ({ id: s.id, title: s.title || '', place: s.place || null, talk: s.talk || null, world: /แผนที่โลก/.test(s.hint || '') }))); await c.close() }
   const rows = [];
@@ -34,9 +35,9 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
       p.on('pageerror', e => er.push(e.message.slice(0, 140)));
       p.on('console', m => { if (m.type() === 'error' && /Uncaught|TypeError|ReferenceError|SyntaxError/.test(m.text())) er.push('frame: ' + m.text().slice(0, 140)) });
       const g = JSON.parse(fx.keys['three-card-forge-v4']); g.minutes = h * 60; g.village.story = { ...g.village.story, v: 6, mode: 'active', i: k, data: {}, closed: false };
-      const keys = { ...fx.keys, 'three-card-forge-v4': JSON.stringify(g) };
+      const keys = { ...fx.keys, 'three-card-forge-v4': JSON.stringify(g), ...(VIEW3D ? { 'fernvale-view-v1': '3d' } : {}) };
       await p.goto(BASE + 'tools/fixtures/saves/x'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, keys);
-      await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(WAIT);
+      await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(WAIT * (VIEW3D ? 2 : 1));
       let skips = 0;   /* a player skips the step's opening scene and closes the card windows */
       for (let t = 0; t < 12; t++) {
         const busy = await p.evaluate(() => !!window.Cutscene?.isPlaying?.()).catch(() => false);
