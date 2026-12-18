@@ -133,7 +133,7 @@ export function generate(seed, info, opt = {}) {
   };
 
   // 2 · one building at a door spot, turned so its door looks along `face`; footpath to the road (or the plaza)
-  function fit(model, kind, door, face, margin, toPlaza, nb, rg = 0.7) {   // rg: how near the road a box may come (fixed plans: a little over the kerb)   // nb: the row neighbour, the only block allowed `margin` close
+  function fit(model, kind, door, face, margin, toPlaza, nb, rg = 0.7, force = false) {   // force: a landmark of a fixed plan that must stand on its spot (others make room)   // rg: how near the road a box may come (fixed plans: a little over the kerb)   // nb: the row neighbour, the only block allowed `margin` close
     const G = geom(model), d = G.d;
     const t = angOf(face[0], face[1]) - angOf(d.nx, d.nz);
     const dl = rot(d.x, d.z, t), pos = [door[0] - dl[0] - face[0] * 1.3, door[1] - dl[1] - face[1] * 1.3];
@@ -141,14 +141,16 @@ export function generate(seed, info, opt = {}) {
     const pts = obbPoints(O, 1.2);
     if (!pts.every(([x, z]) => inMap(x, z, 4))) return null;
     const Mw = obb(O.c[0], O.c[1], G.hx + Math.max(margin, 1.6), G.hz + Math.max(margin, 1.6), t);   // others (backs, other streets) keep a lane of grass
-    if (blocks.some(B => obbHit(B === nb ? M : Mw, B.m) || obbHit(O, B.o))) return null;
-    if (pts.some(([x, z]) => nearRoad(x, z).d < rg || len(x - plaza.x, z - plaza.z) < plaza.r + 0.8)) return null;
-    if (pts.some(([x, z]) => pathHit(x, z, 0.9) || inPlot(x, z, 0.2))) return null;
+    if (!force) {
+      if (blocks.some(B => obbHit(B === nb ? M : Mw, B.m) || obbHit(O, B.o))) return null;
+      if (pts.some(([x, z]) => nearRoad(x, z).d < rg || len(x - plaza.x, z - plaza.z) < plaza.r + 0.8)) return null;
+      if (pts.some(([x, z]) => pathHit(x, z, 0.9) || inPlot(x, z, 0.2))) return null;
+    }
     let end = null;
     if (toPlaza === 'none') end = null;   // a fixed plan building with its own facing: no path is made for it
     else if (toPlaza) end = [door[0] * plaza.r / len(...door), door[1] * plaza.r / len(...door)];
     else { const nr = nearRoad(door[0], door[1]), s = nr.s, w = roads[s.ri].w / 2, dd = len(door[0] - s.x, door[1] - s.z) || 1; if (nr.d > 14) return null; end = [s.x + (door[0] - s.x) / dd * w * 0.8, s.z + (door[1] - s.z) / dd * w * 0.8] }
-    if (end) for (let k = 0; k <= 10; k++) { const x = door[0] + (end[0] - door[0]) * k / 10, z = door[1] + (end[1] - door[1]) * k / 10; if (blocks.some(B => obbDist(B.o, x, z) < 0.6)) return null }
+    if (end && !force) for (let k = 0; k <= 10; k++) { const x = door[0] + (end[0] - door[0]) * k / 10, z = door[1] + (end[1] - door[1]) * k / 10; if (blocks.some(B => obbDist(B.o, x, z) < 0.6)) return null }
     const b = { model, kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), door: door.map(v => +v.toFixed(2)), face: face.map(v => +v.toFixed(3)) };
     blocks.push({ o: O, m: M, b }); buildings.push(b); if (end) paths.push({ pts: [door, end], w: toPlaza ? 2.2 : 1.3, of: buildings.length - 1 });
     return b;
@@ -178,10 +180,11 @@ export function generate(seed, info, opt = {}) {
     }
     return null;
   }
-  // a fixed landmark: near its spot in the plan, door square to the nearest road (or to the square); nudged if it does not fit
+  // a fixed landmark: near its spot in the plan, door square to the nearest road (or to the square); nudged if it does not fit.
+  // F.exact (18 Dec 2026, user: the landmarks must stand where the 2D village has them): never nudged, it stands on its spot
   function placeFixed(model, F) {
     const G = geom(model);
-    for (let at = 0; at < 200; at++) {
+    for (let at = 0; at < (F.exact ? 1 : 200); at++) {
       const j = Math.min(at, 60) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
       let door, face, toPlaza = false;
       if (Array.isArray(F.face)) {   // the plan gives the facing (the 2D village's SW / SE): the model's centre goes on the spot
@@ -195,7 +198,7 @@ export function generate(seed, info, opt = {}) {
         const back = rr(1.6, 2.4); door = [s.x + n[0] * (w + back), s.z + n[1] * (w + back)]; face = [-n[0], -n[1]];
       }
       if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
-      const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
+      const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7, !!F.exact);
       if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; return b }
     }
     return null;
@@ -238,7 +241,7 @@ export function generate(seed, info, opt = {}) {
       const P0 = roadAt(road, s + 3), d0 = len(P0.x, P0.z), qi = wants(d0), q = qi >= 0 ? queue[qi] : null;
       if (!q && !K.villager.length) { s += 2; continue }
       const m = q ? q.model : nextHome(), kind = q ? q.kind : K.homeKinds[0], G = geom(m), sc = s + G.w / 2, P = roadAt(road, sc), dc = len(P.x, P.z);
-      if (dc > VR || dc < plaza.r + 5) { s += 2; nb = null; continue }
+      if (dc > VR || dc < plaza.r + 5 || (!q && dc < (LAY?.homesFrom || 0))) { s += 2; nb = null; continue }   // homesFrom: a fixed plan's own houses fill the middle
       const n = [-P.tz * side, P.tx * side], face = [-n[0], -n[1]], t = angOf(face[0], face[1]) - angOf(G.d.nx, G.d.nz);
       const wl = rot(G.lat[0], G.lat[1], t), sg = Math.sign(wl[0] * P.tx + wl[1] * P.tz) || 1, Q = roadAt(road, sc + sg * G.dl);
       const off = road.w / 2 + Math.max(0.4, sb - G.front);   // every box front on the same building line
