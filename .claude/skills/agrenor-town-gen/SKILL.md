@@ -49,7 +49,7 @@ realm look, and to make new 3D assets wherever towns still look repetitive.
 - `generate(seed, info, { theme: K })`. Models a theme names but the page could not load are skipped.
 - Render page: `r.html?town=<id>&seed=N` (copy `js/asset-catalog-3d.js` and `theme.js` next to `towngen.js`). Model
   names are catalog ids: gunzip `building-*.glb.gz` to `glb/building-*.glb`, copy every other `.glb` and
-  `.site.json`, and `agrenor-atlas-v1/`, `agrenor-foliage-v2/`.
+  `.site.json`, and `agrenor-atlas-v1/`, `agrenor-foliage-v3/`.
 - `node shot.cjs www <seed> out '<views JSON or ->' town=<id>` (fifth argument = extra page query).
 - Use a different seed per town; the same seed gives every town the same road shape.
 - What looked repetitive in the first themed renders and was fixed by new models (batch 13): the big domed temple in

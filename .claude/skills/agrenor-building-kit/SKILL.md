@@ -112,7 +112,7 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
   signpost, woodpile, cart, hay-bales, rain-barrel, wheelbarrow). Same work folder and atlas as the kit; `check-props.cjs street`.
   Helpers there: `beam(p0,p1,r,c,n)` (prism between two points), `hlog`, `spoked_wheel`, `stone_ring`, `sack_lying`, `lift`.
 - `tools/buildings/trees.py <species>` → `tree-<species>.glb`: realistic trees from `nature/*.webp`. Needs `foliage.png` from
-  `foliage_atlas.py` in the work folder; release with `AGRENOR_FOLIAGE=agrenor-foliage-v2`. Leaf cards are alpha cut-outs on a
+  `foliage_atlas.py` in the work folder; release with `AGRENOR_FOLIAGE=agrenor-foliage-v3` (v3, 18 Dec 2026: row 6 = painted cells oak-clump · round-clump · pine-paint · fir-paint; broadleaf species use them unless `paint=False`, conifers with `paint=True`). Leaf cards are alpha cut-outs on a
   single-sided material written in both windings (a double-sided material flips back-face normals and blackens the crown).
 - Every model in `village-town/3d/` needs a row in `js/asset-catalog-3d.js` (where it fits: realm style, biome, town size,
   season, which building it dresses). `node tools/test-asset-catalog-3d.cjs` fails on a model without a row. Scheme:

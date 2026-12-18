@@ -5,6 +5,9 @@
 // Each model is drawn as instanced meshes (one draw per model part and 24 m cell however many times it is placed), so a
 // town of ~500 props and ~500 trees costs a few hundred draws, and the camera culls the cells it does not see.
 
+import { buildRoads } from './roads3d.js';
+export { buildRoads };
+
 // ---- models: urlOf(name) → { glb, site } URLs. A .gz file is unpacked in the browser.
 export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   const loader = new GLTFLoader(), MODELS = {}, info = {}, MAT = {};
@@ -92,6 +95,10 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.name = 'ground'; S.add(ground);
   { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
 
+  // 3D road surfaces over the painted ground (js/town3d/roads3d.js, 18 Dec 2026): relief cobbles + kerbs, dirt lanes, flagstones
+  let draws = 0;
+  if (opt.roads3d !== false) draws += buildRoads(THREE, S, L, { size: N >= 4096 ? 1024 : 512 }).draws;
+
   // ---- every placement, grouped by model → instanced meshes
   // grouped by model and by a 24 m ground cell, so the camera skips the cells it cannot see (a walk view shows a few)
   const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1) => {
@@ -102,7 +109,6 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
-  let draws = 0;
   for (const [k, list] of byModel) {
     const root = MODELS[k.split('|')[0]]; root.updateMatrixWorld(true);
     const P = list.map(([x, z, a, s]) => new THREE.Matrix4().compose(V.set(x, 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s, s, s)));

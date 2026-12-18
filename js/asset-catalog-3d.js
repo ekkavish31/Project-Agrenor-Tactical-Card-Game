@@ -299,7 +299,7 @@
     }
   }
   for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
-  /* trees · trees.py (foliage atlas agrenor-foliage-v2) · nature/*.webp */
+  /* trees · trees.py (foliage atlas agrenor-foliage-v3) · nature/*.webp */
   const T = { kind: 'tree', role: 'tree', style: ['common'], tier: ALL_TIERS, with: ['any'] };
   add(T, [
     { id: 'tree-oak', place: ['plaza', 'roadside', 'forest-edge', 'farm', 'yard-home'], biome: ['temperate', 'forest', 'plain'], season: ['spring', 'summer'], group: 'oak', src: 'village-town/nature/w1-oak-tree.webp', w: 1.6 },
