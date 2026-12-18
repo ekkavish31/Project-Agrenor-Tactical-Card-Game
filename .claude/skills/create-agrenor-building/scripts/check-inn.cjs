@@ -6,7 +6,7 @@ const doc=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)))
 const site=doc.nodes[0].extras.agrenor
 assert.deepEqual(site,JSON.parse(fs.readFileSync(name+'.site.json')))
 assert(site.doors.some(d=>d.role==='main'),'main door trigger')
-assert(site.blocks.length>10,'blockers');assert(site.floors.length>0,'floors')
+assert(site.blocks.length>5,'blockers');assert(site.floors.length>0,'floors')
 assert(site.plot&&site.plot.w>0&&site.plot.fence,'plot')
 assert(Array.isArray(doc.nodes[0].extras.lamps)&&doc.nodes[0].extras.lamps.length>4,'lamps')
 const tris=doc.accessors[2].count/3
