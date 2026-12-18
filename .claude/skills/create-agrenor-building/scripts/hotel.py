@@ -270,7 +270,7 @@ def roof(w,d,z,s,tile=.34,hip=False):
    for j in range(m+i%2):
     v=(j+.5-i%2*.5)*b-d/2;h=b
     if i%2 and j in (0,m):h=b/2;v-=copysign(b/4,v)
-    if hip and v-h/2>d/2-u:continue
+    if hip and v>d/2-u:continue
     box(k*(w/2-u),v,z+s*u+.148,a+.038,h-.009,.108,pick(red),-k*(s-.135))
   for j in ([-1] if hip else [-1,1]):
    box(k*w/4,j*(d/2+.117),z+s*w/4-.122,w/2+.11,.101,.081,dark,-s*k)
@@ -295,13 +295,15 @@ def roof(w,d,z,s,tile=.34,hip=False):
    u=(i+.5)*a
    for j in range(q+i%2):
     x=(j+.5-i%2*.5)*lat-w/2
-    if abs(x)-lat/2>w/2-u:continue
+    if abs(x)>w/2-u:continue
     box(x,d/2-u,z+s*u+.148,lat-.009,a+.038,.108,pick(red),0,-(s-.135))
   solid(*[[(-w/2,d/2,z+t),(w/2,d/2,z+t),(0,e,z+s*w/2+t)] for t in (-.105,.105)],wood)
   for k in [-1,1]:
-   for t in range(8):
-    p0,p1=t/8,(t+1)/8
-    solid(ridge(d/2-p1*w/2,.17,k*(1-p1)*w/2,-(1-p1)*s*w/2),ridge(d/2-p0*w/2,.15,k*(1-p0)*w/2,-(1-p0)*s*w/2),pick(['c3592b','d06735','e17c41']))
+   # hip ridge: wide rolled caps hide the cut tile ends on both faces
+   for t in range(12):
+    p0,p1=t/12,(t+1)/12
+    solid(ridge(d/2-p1*w/2,.235,k*(1-p1)*w/2,-(1-p1)*s*w/2),ridge(d/2-p0*w/2,.205,k*(1-p0)*w/2,-(1-p0)*s*w/2),pick(['c3592b','d06735','e17c41']))
+    solid(ridge(d/2-p0*w/2+.02,.23,k*(1-p0)*w/2,-(1-p0)*s*w/2),ridge(d/2-p0*w/2,.24,k*(1-p0)*w/2,-(1-p0)*s*w/2),'813721')
   gem(0,e,z+s*w/2+.145,.175,oak)
 def facade(w,h,n,entry=False,bal=False):
  for i in range(2):
