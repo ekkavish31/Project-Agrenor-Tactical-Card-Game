@@ -97,7 +97,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1) => {
     if (!MODELS[m]) return false; const k = m + '|' + Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
     (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s]); return true };
-  for (const b of L.buildings) add(b.model, b.x, b.z, b.rot);
+  for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1);   // s: a fixed plan's building shrunk into its 2D land plot
   for (const p of L.props) add(p.model, p.x, p.z, p.rot);
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
@@ -148,7 +148,7 @@ export function townBlocks(L, info) {
       const b = { cx, cz, hx, hz, c, s: sn, m }; B.push(b); put(b, cx - e, cz - f, cx + e, cz + f);
     }
   };
-  for (const b of L.buildings) place(b.model, b.x, b.z, b.rot);
+  for (const b of L.buildings) place(b.model, b.x, b.z, b.rot, b.s || 1);
   for (const p of L.props) place(p.model, p.x, p.z, p.rot);
   for (const t of L.trees) if (t.model) place(t.model, t.x, t.z, t.a, t.s, true);
   const hit = (x, z, r) => {
