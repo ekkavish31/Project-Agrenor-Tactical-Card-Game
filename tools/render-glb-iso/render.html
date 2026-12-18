@@ -14,6 +14,10 @@ Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, n
 const g = await new GLTFLoader().loadAsync('Hotel-v5.glb');
 const M = g.scene; M.rotation.y = +(P.get('yaw') || 0); S.add(M);
 M.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } });
+// lantern light: warm point lights at the lamp centres stored in the GLB (node extras.lamps, glTF X,Y,Z) · ?lamps=0 turns them off, ?lamps=2 doubles them
+const lampK = +(P.get('lamps') ?? 1), lampList = [];
+M.traverse(o => { if (o.userData && Array.isArray(o.userData.lamps)) lampList.push(...o.userData.lamps) });
+if (lampK > 0) for (const [x, y, z] of lampList) { const L = new THREE.PointLight(0xff9a3c, 6 * lampK, 4.2, 1.6); L.position.set(x, y - 0.12, z); M.add(L) }
 M.updateMatrixWorld(true);
 // camera: 2:1 dimetric looking from +u, +v (after 180° turn: GLB +X = -u … the view keeps the door side to the lower left)
 const el = Math.atan(Math.sin(Math.PI / 6) ? 0.5 / Math.sqrt(1 - 0.25) : 0);   // 30°
@@ -33,6 +37,6 @@ let cx = F.x - (ax - W / 2) / scale, cy = F.y + (ay - H / 2) / scale; if (P.get(
 const Fpx = [(F.x - cx) * scale + W / 2, (cy - F.y) * scale + H / 2];
 C.left = cx - W / 2 / scale; C.right = cx + W / 2 / scale; C.top = cy + H / 2 / scale; C.bottom = cy - H / 2 / scale; C.updateProjectionMatrix();
 R.render(S, C);
-window.INFO = { Fpx, scale, bw, bh, box: [box.min.toArray(), box.max.toArray()], need: [bw * scale, bh * scale] };
+window.INFO = { lamps: lampList.length, Fpx, scale, bw, bh, box: [box.min.toArray(), box.max.toArray()], need: [bw * scale, bh * scale] };
 window.DONE = true;
 </script></body></html>

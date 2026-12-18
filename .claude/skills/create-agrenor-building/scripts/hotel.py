@@ -248,9 +248,12 @@ def win(x,y,z,w=1,sh=True,style='lead'):
    box(u-k*.033,y-.256,t,W*.79,.022,.049,iron)
    cyl(u-k*W*.51,y-.25,t,.036,.148,iron,6)
    for l in [-1,1]:gem(u+l*.105,y-.274,t,.021,brass)
-def roof(w,d,z,s,tile=.34):
+def roof(w,d,z,s,tile=.34,hip=False):
+ # hip=True slopes the +d/2 end down to the eaves like the 2D art (no tall back gable)
+ e=d/2-w/2 if hip else d/2
  for k in [-1,1]:
-  box(k*w/4,0,z+s*w/4,w/2,d,.21,wood,-k*s)
+  if not hip:box(k*w/4,0,z+s*w/4,w/2,d,.21,wood,-k*s)
+  else:solid(*[[(k*w/2,-d/2,z+t),(k*w/2,d/2,z+t),(0,e,z+s*w/2+t),(0,-d/2,z+s*w/2+t)][::k] for t in (-.105,.105)],wood)
   box(k*w/2,0,z-.08,.18,d+.1,.24,dark)
   box(k*w/2,0,z-.21,.215,d+.15,.065,oak)
   for yy in np.linspace(-d*.47,d*.47,round(d/.66)):
@@ -267,20 +270,39 @@ def roof(w,d,z,s,tile=.34):
    for j in range(m+i%2):
     v=(j+.5-i%2*.5)*b-d/2;h=b
     if i%2 and j in (0,m):h=b/2;v-=copysign(b/4,v)
+    if hip and v-h/2>d/2-u:continue
     box(k*(w/2-u),v,z+s*u+.148,a+.038,h-.009,.108,pick(red),-k*(s-.135))
-  for j in [-1,1]:
+  for j in ([-1] if hip else [-1,1]):
    box(k*w/4,j*(d/2+.117),z+s*w/4-.122,w/2+.11,.101,.081,dark,-s*k)
    for idx in range(max(2,int(w*.87))):
     p=(idx+.5)/max(2,int(w*.87))
     gem(k*p*w*.5,j*(d/2+.145),z+(1.-p)*s*w*.5-.058,.037,iron)
    box(k*w/4,j*(d/2+.04),z+s*w/4,w/2+.14,.17,.3,oak,-k*s)
    box(k*w/4,j*(d/2+.136),z+s*w/4+.086,w/2+.14,.04,.05,edge,-k*s)
+ def ridge(y,r,x=0,dz=0):return [(x+r*cos(i*pi/4),y,z+s*w/2+.131+dz+r*sin(i*pi/4)) for i in range(8)]
  for j in range(m):
-  def ridge(y,r):return [(r*cos(i*pi/4),y,z+s*w/2+.131+r*sin(i*pi/4)) for i in range(8)]
+  if (j+1)*b-d/2>e+b*.5:break
   solid(ridge((j+1)*b-d/2,.184),ridge(j*b-d/2,.158),pick(['c3592b','d06735','e17c41']))
   solid(ridge(j*b-d/2+.029,.18),ridge(j*b-d/2,.183),'813721')
- for k in [-1,1]:
+ for k in ([-1] if hip else [-1,1]):
   gem(0,k*(d/2+.04),z+s*w/2+.145,.175,oak)
+ if hip:
+  # hip end: tiles climbing from the end eave, hip ridges, eave beam
+  box(0,d/2,z-.08,w+.1,.18,.24,dark);box(0,d/2+.04,z-.21,w+.15,.215,.065,oak)
+  for xx in np.linspace(-w*.4,w*.4,round(w/.66)):box(xx,d/2-.18,z-.225,.122,.46,.13,wood,0,-.37)
+  n=ceil(w/2/tile);a=w/2/n;q=ceil(w/tile);lat=w/q
+  for i in range(n):
+   u=(i+.5)*a
+   for j in range(q+i%2):
+    x=(j+.5-i%2*.5)*lat-w/2
+    if abs(x)-lat/2>w/2-u:continue
+    box(x,d/2-u,z+s*u+.148,lat-.009,a+.038,.108,pick(red),0,-(s-.135))
+  solid(*[[(-w/2,d/2,z+t),(w/2,d/2,z+t),(0,e,z+s*w/2+t)] for t in (-.105,.105)],wood)
+  for k in [-1,1]:
+   for t in range(8):
+    p0,p1=t/8,(t+1)/8
+    solid(ridge(d/2-p1*w/2,.17,k*(1-p1)*w/2,-(1-p1)*s*w/2),ridge(d/2-p0*w/2,.15,k*(1-p0)*w/2,-(1-p0)*s*w/2),pick(['c3592b','d06735','e17c41']))
+  gem(0,e,z+s*w/2+.145,.175,oak)
 def facade(w,h,n,entry=False,bal=False):
  for i in range(2):
   m=round(w/.69)
@@ -340,15 +362,15 @@ def facade(w,h,n,entry=False,bal=False):
   for x in [-w/2,0,w/2]:box(x,-1.05,4.23,.16,.18,1,oak);gem(x,-1.05,4.84,.105,brass)
   for x in [-w*.26,w*.26]:
    box(x,-1.18,4.29,w*.35,.34,.33,oak);flowers(x,-1.27,4.55,w*.36)
-def house(x,y,w,d,h,s,a,n):
+def house(x,y,w,d,h,s,a,n,hip=True):
  axis(x,y,a);box(0,0,h/2,w,d,h,wall)
  place("wall",0,0,w+.29,d+.29)
- solid(*[[(-w/2,j,h),(w/2,j,h),(0,j,h+s*w/2)] for j in [d/2,-d/2]],wall)
- roof(w+.98,d+1,h-s*.49,s)
+ solid(*[[(-w/2,j,h),(w/2,j,h),(0,j-(w/2 if hip and j>0 else 0),h+s*w/2)] for j in [d/2,-d/2]],wall)
+ roof(w+.98,d+1,h-s*.49,s,hip=hip)
  for i in [0,2]:
   axis(x,y,a);u,v,_=pt(0,(i-1)*d/2,0);axis(u,v,a+i)
   facade(w,h,1 if not a else 2,not a and not i,False if a else not i)
-  box(0,-.09,h+s*w/4,.21,.21,s*w/2,wood)
+  if not(hip and i==2):box(0,-.09,h+s*w/4,.21,.21,s*w/2,wood)
   if i==0:
    for k in [-1,1]:
     for j in range(1,10):
@@ -359,7 +381,7 @@ def house(x,y,w,d,h,s,a,n):
      gem(k*j*.56,-.4,h,.052,'ac7e45')
    box(0,-.184,h-.01,w+.01,.24,.24,wood)
    box(0,-.32,h+.095,w+.09,.073,.061,oak)
-  for k in [-1,1]:
+  for k in ([] if hip and i==2 else [-1,1]):
    box(k*w/4,-.12,h+s*w/4,w/2,.21,.2,wood,-s*k)
    box(k*w*.14,-.1,h+s*w*.14,w*.28,.17,.23,wood,s*k)
  for i in [-1,1]:
@@ -375,8 +397,8 @@ def house(x,y,w,d,h,s,a,n):
    box(0,0,h+.54,1.45,1.94,1.38,wall);win(0,-.97,h+.652,.74,False,"roof")
    solid(*[[(-.73,q,h+1.22),(.73,q,h+1.22),(0,q,h+1.89)] for q in [.97,-.97]],wood)
    roof(1.94,2.26,h+1,.91,.31)
-house(-7.39,-1.34,5.9,8.1,5.8,.79,1,3)
-house(6.51,3.7,5.84,8.65,6.1,.81,1,3)
+house(-7.39,-1.34,5.9,8.1,5.8,.6,1,3)
+house(6.51,3.7,5.84,8.65,6.1,.7,1,3)
 house(-.65,-1.,5.95,12.,6.72,.97,0,5)
 def veranda(x,y,w,a=0,cloth=False):
  axis(x,y-.0,a)
@@ -622,8 +644,9 @@ for i,name in enumerate(['glow','relief']):
  g['textures'].append(dict(source=1+i))
  d+=pic
  d+=bytes(-len(d)%4)
-g['materials'][0].update(emissiveTexture=dict(index=1),emissiveFactor=[.78,.74,.58],normalTexture=dict(index=2,scale=.54))
+g['materials'][0].update(emissiveTexture=dict(index=1),emissiveFactor=[1,.8,.46],normalTexture=dict(index=2,scale=.54))
 g['buffers'][0]['byteLength']=len(d)
-g['nodes'][0]['extras']={'agrenor':site}
+# Lantern centres in glTF space (X,Y up,Z): hosts and tools/render-glb-iso add warm point lights here.
+g['nodes'][0]['extras']={'agrenor':site,'lamps':[[round(x,4),round(z,4),round(-y,4)] for x,y,z in lamps]}
 j=json.dumps(g).encode();j+=b' '*(-len(j)%4)
 open('Hotel-v5.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
