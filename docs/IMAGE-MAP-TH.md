@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6561 ไฟล์ (473.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6577 ไฟล์ (476.4 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -24,7 +24,7 @@
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 745 | 35.7 MB | `assets/tactics` 737 · `assets/objects` 7 · `assets/generated-village` 1 | 643 | 33 |
 | 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 341 | 16.4 MB | `assets/ui` 158 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 114 | 5 |
-| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 213 | 40.7 MB | `assets/village-town` 198 · `assets/objects` 15 | 33 | 8 |
+| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 229 | 43.4 MB | `assets/village-town` 214 · `assets/objects` 15 | 33 | 16 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 117 | 8.9 MB | `assets/terrain` 77 · `assets/world` 37 · `assets/v03` 3 | 13 | 2 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
@@ -94,7 +94,7 @@
 ### 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง
 - ของตกแต่ง — 66
 - ภาพหมู่บ้านอื่น ๆ — 56
-- อาคาร — 39
+- อาคาร — 55
 - ขอบ — 24
 - วัตถุ · รั้ว · บ้านจาก Workshop — 15
 - พื้น — 13
@@ -147,6 +147,10 @@
 - 0.3 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/item/momWater.webp`, `assets/cards/item/tonic.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/bandit-before-ground-v98.317/se-walk.webp`, `assets/enemies/animations/bandit/se-walk.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/bandit-before-ground-v98.317/ne-walk.webp`, `assets/enemies/animations/bandit/ne-walk.webp`
+- 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/buildings/towns/inn-family/thornwatch-inn-0.webp`, `assets/village-town/buildings/towns/thornwatch-inn.webp`
+- 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/buildings/towns/inn-family/northgate-inn-0.webp`, `assets/village-town/buildings/towns/northgate-inn.webp`
+- 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/buildings/towns/deepcairn-inn.webp`, `assets/village-town/buildings/towns/inn-family/deepcairn-inn-0.webp`
+- 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/buildings/towns/inn-family/lakenhold-inn-0.webp`, `assets/village-town/buildings/towns/lakenhold-inn.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/tree.webp`, `assets/village-town/nature/broadleaf.webp`
 - 0.2 MB เสียไปกับสำเนา 2 ไฟล์: `assets/portraits/hero-female-calm.webp`, `assets/portraits/hero-female-neutral.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/portraits/hero-male-calm.webp`, `assets/portraits/hero-male-neutral.webp`
@@ -160,7 +164,3 @@
 - 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/_versions/studio-hero-sw-windup-mw4kyto8-bdbh-1/20261112-162121.webp`, `assets/tactics/imported/windup-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/windup-sw-mw4kvvuh-sbyz/frame-01.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-ne-idle/mw4lke3k-07cw.webp`, `assets/village-town/npc/luna/ne-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-nw-idle/mw4lke3k-07cw.webp`, `assets/village-town/npc/luna/nw-stand.webp`
-- 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/tactics/imported/guard-sw-mw4kvsmf-i3pm/frame-01.webp`, `assets/tactics/imported/guard-sw-mw4kvvuh-sbyz/frame-01.webp`, `assets/tactics/imported/guard-sw-mw4kyto8-bdbh/frame-01.webp`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-sw-strike/mw4ljq4h-v3p5.webp`, `assets/_versions/unified/mw0vms6b/tactics-luna-sw-strike.png`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-sw-windup/mw4ljq4h-v3p5.webp`, `assets/_versions/unified/mw0vmm1z/tactics-luna-sw-windup.png`
-- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/_versions/tactics-luna-ne-windup/mw4lke3k-07cw.webp`, `assets/_versions/unified/mw0vmp2q/tactics-luna-ne-windup.png`
