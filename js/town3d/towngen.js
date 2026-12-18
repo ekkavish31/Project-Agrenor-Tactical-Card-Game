@@ -166,7 +166,7 @@ export function generate(seed, info, opt = {}) {
         const s = pick(samples), r = roads[s.ri], dc = len(s.x, s.z);
         if (mode === 'core' && (dc < plaza.r + 4 || dc > 34)) continue;
         if (mode === 'edge' && (dc < 24 || dc > VR)) continue;
-        if (mode === 'home' && (dc < plaza.r + 8 || dc > VR - 6)) continue;
+        if (mode === 'home' && (dc < Math.max(plaza.r + 8, LAY?.homesFrom || 0) || dc > VR - 6)) continue;
         if (mode === 'any' && (dc < plaza.r + 4 || dc > VR)) continue;
         const tl = len(s.tx, s.tz) || 1, side = R() < 0.5 ? 1 : -1, n = [-s.tz / tl * side, s.tx / tl * side];
         const back = rr(1.6, 2.6);
@@ -178,8 +178,28 @@ export function generate(seed, info, opt = {}) {
     }
     return null;
   }
+  // a place of a fixed plan that copies a 2D village (18 Dec 2026, user: "2D has coordinates, land plots and facings, follow them"):
+  // the model stands in its 2D land plot F.plot (m along x, z; F.at = its middle), door toward F.face, its back on the back edge
+  // of the plot, centred side to side, and shrunk (never grown) until it fits. Nothing nudges it; what comes later keeps clear.
+  function placeExact(model, F) {
+    const G = geom(model), d = G.d, t = angOf(F.face[0], F.face[1]) - angOf(d.nx, d.nz);
+    const c = Math.abs(Math.cos(t)), sn = Math.abs(Math.sin(t)), ex = G.hx * c + G.hz * sn, ez = G.hx * sn + G.hz * c;
+    const s = F.plot ? Math.min(1, F.plot[0] / (2 * ex), F.plot[1] / (2 * ez)) : 1;
+    // back to the back of the plot, like the 2D pictures: a house stands at the back of its land with the yard in front of the door
+    const [fx, fz] = F.face, back = F.plot ? Math.max(0, Math.abs(F.plot[0] / 2 * fx) + Math.abs(F.plot[1] / 2 * fz) - (ex * Math.abs(fx) + ez * Math.abs(fz)) * s) : 0;
+    const C = [F.at[0] - fx * back, F.at[1] - fz * back];
+    const bc = rot(G.bcx, G.bcz, t), pos = [C[0] - bc[0] * s, C[1] - bc[1] * s], dd = rot(d.x, d.z, t), door = [pos[0] + dd[0] * s, pos[1] + dd[1] * s];
+    const O = obb(C[0], C[1], G.hx * s, G.hz * s, t), M = obb(C[0], C[1], G.hx * s + 0.3, G.hz * s + 0.3, t);
+    const b = { model, kind: F.kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), ...(s < 0.999 ? { s: +s.toFixed(3) } : {}),
+      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}), ...(F.yard ? { ownYard: true } : {}) };
+    blocks.push({ o: O, m: M, b }); buildings.push(b);
+    const nr = nearRoad(door[0], door[1]);   // a footpath from the door to its road, as the 2D village walks it
+    if (nr.d < 14) { const sg = nr.s, w = roads[sg.ri].w / 2, l = len(door[0] - sg.x, door[1] - sg.z) || 1; paths.push({ pts: [door, [sg.x + (door[0] - sg.x) / l * w * 0.8, sg.z + (door[1] - sg.z) / l * w * 0.8]], w: 1.3, of: buildings.length - 1 }) }
+    return b;
+  }
   // a fixed landmark: near its spot in the plan, door square to the nearest road (or to the square); nudged if it does not fit
   function placeFixed(model, F) {
+    if (F.exact) return placeExact(model, F);
     const G = geom(model);
     for (let at = 0; at < 200; at++) {
       const j = Math.min(at, 60) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
@@ -208,7 +228,7 @@ export function generate(seed, info, opt = {}) {
     if (fb) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
     // the building's own yard (the props its painting shows round it): [model, x, z, rot] in the building's GLB frame,
     // turned and moved with the building wherever placeFixed put it
-    if (fb && F.yard) for (const [pm, x, z, a = 0] of F.yard) { const p = rot(x, z, fb.rot); yardProps.push({ model: pm, at: [fb.x + p[0], fb.z + p[1]], rot: fb.rot + a, own: fb }) }
+    if (fb && F.yard) for (const [pm, x, z, a = 0] of F.yard) { const p = rot(x * (fb.s || 1), z * (fb.s || 1), fb.rot); yardProps.push({ model: pm, at: [fb.x + p[0], fb.z + p[1]], rot: fb.rot + a, own: fb }) }
   }
   K.landmarks = K.landmarks.filter(L => !fixedKinds.has(L.kind));
   // a plan building with its own yard is one of a kind (the heroes' home): its model is not reused for other houses
@@ -246,7 +266,7 @@ export function generate(seed, info, opt = {}) {
       const P0 = roadAt(road, s + 3), d0 = len(P0.x, P0.z), qi = wants(d0), q = qi >= 0 ? queue[qi] : null;
       if (!q && !K.villager.length) { s += 2; continue }
       const m = q ? q.model : nextHome(), kind = q ? q.kind : K.homeKinds[0], G = geom(m), sc = s + G.w / 2, P = roadAt(road, sc), dc = len(P.x, P.z);
-      if (dc > VR || dc < plaza.r + 5) { s += 2; nb = null; continue }
+      if (dc > VR || dc < plaza.r + 5 || (!q && dc < (LAY?.homesFrom || 0))) { s += 2; nb = null; continue }   // homesFrom: a fixed plan's own houses fill the middle
       const n = [-P.tz * side, P.tx * side], face = [-n[0], -n[1]], t = angOf(face[0], face[1]) - angOf(G.d.nx, G.d.nz);
       const wl = rot(G.lat[0], G.lat[1], t), sg = Math.sign(wl[0] * P.tx + wl[1] * P.tz) || 1, Q = roadAt(road, sc + sg * G.dl);
       const off = road.w / 2 + Math.max(0.4, sb - G.front);   // every box front on the same building line
@@ -542,8 +562,8 @@ function fencePlan(E) {
     }
     if (spec.shape === 'paddock' || spec.shape === 'side') {   // a pen (paddock) or a walled yard (side) beside the house
       const out = [], sizes = spec.shape === 'paddock' ? [[7, 6], [5, 5]] : [[6, Math.min(2 * ef, 9)], [4.5, Math.min(2 * ef, 6)]];
-      for (const [dw, dd] of sizes) for (const sg of [1, -1]) {   // either side, its front in line with the house front
-        const u0 = sg * (er + (spec.shape === 'side' ? 0.1 : 0.8)), u1 = u0 + sg * dw, v0 = ef - 0.3, v1 = ef - 0.3 - dd;
+      for (const sh of [0, 1.5, 3]) for (const [dw, dd] of sizes) for (const sg of [1, -1]) {   // either side, its front in line with the house front (or set back when the house front is on the road, 18 Dec 2026)
+        const u0 = sg * (er + (spec.shape === 'side' ? 0.1 : 0.8)), u1 = u0 + sg * dw, v0 = ef - 0.3 - sh, v1 = ef - 0.3 - sh - dd;
         const P = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
         const o = { c: W((u0 + u1) / 2, (v0 + v1) / 2), h: [dw / 2, dd / 2], ax: [rg, f] };
         if (blocks.some(Q => Q !== B && Q.b.kind !== 'reserve' && obbHitF(o, Q.o)) || plots.some(Q => obbHitF(o, Q.o))) continue;
