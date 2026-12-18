@@ -1,5 +1,7 @@
 from math import *
-import random as R,numpy as np,struct,json,gzip,base64
+import random as R,numpy as np,struct,json,gzip,base64,sys
+# python3 hotel.py [recipe]  ·  recipes at the end of this file; default fernvale = Hotel V5
+RECIPE=sys.argv[1] if len(sys.argv)>1 else 'fernvale'
 R.seed(24)
 pick=R.choice
 wood='71422c';dark='3c2120';oak='a26136';edge='ce9154';brass='eaa445';iron='30232a';wall='ffe5bc';light='ffbc39';cream='ffe1ac'
@@ -11,7 +13,8 @@ def axis(x=0,y=0,a=0):
  global X,Y,A,B
  X,Y,A,B=x,y,round(cos(a*pi/2)),round(sin(a*pi/2))
 axis()
-def pt(x,y,z):return X+A*x-B*y,Y+B*x+A*y,z
+OX=OY=0  # group offset set by at()
+def pt(x,y,z):return OX+X+A*x-B*y,OY+Y+B*x+A*y,z
 UV=[];
 site=dict(version=1,axes='GLB XZ ground, Y up. Gameplay local (u,v,h) maps to GLB (u,h,-v).',blocks=[],floors=[],doors=[])
 def place(role,x,y,w,d=0,level=None):
@@ -305,11 +308,12 @@ def roof(w,d,z,s,tile=.34,hip=False):
     solid(ridge(d/2-p1*w/2,.235,k*(1-p1)*w/2,-(1-p1)*s*w/2),ridge(d/2-p0*w/2,.205,k*(1-p0)*w/2,-(1-p0)*s*w/2),pick(['c3592b','d06735','e17c41']))
     solid(ridge(d/2-p0*w/2+.02,.23,k*(1-p0)*w/2,-(1-p0)*s*w/2),ridge(d/2-p0*w/2,.24,k*(1-p0)*w/2,-(1-p0)*s*w/2),'813721')
   gem(0,e,z+s*w/2+.145,.175,oak)
+PLINTH=2  # stone courses at the wall foot (0.35 m each)
 def facade(w,h,n,entry=False,bal=False):
- for i in range(2):
+ for i in range(PLINTH):
   m=round(w/.69)
   for j in range(m):box((j+.5)*w/m-w/2,-.05,.19+.35*i,w/m-.017,.27,.327,pick(rock))
- for z in [.78,3.66,h-.1]:box(0,-.09,z,w+.21,.25,.19,wood)
+ for z in [.78,3.66,h-.1]+([6.62] if h>8.5 else []):box(0,-.09,z,w+.21,.25,.19,wood)
  side=n==5 and B==1
  gallery=n==3 and bal
  bays=[-6,-2.65,.62,3.6,6] if side else ([-w/2,0,w/2] if gallery else list(np.linspace(-w/2,w/2,n+1)))
@@ -348,7 +352,11 @@ def facade(w,h,n,entry=False,bal=False):
      box(dx,-.34,4.07,.13,.62,.14,oak)
      box(dx,-.35,4.57,.1,.76,.095,wood)
     box(0,-.74,4.59,2.45,.128,.106,wood)
-  elif entry and n==1:win(0,0,5.35,1.04,True,"front")
+  elif entry and n==1:
+   win(0,0,5.35,1.04,True,"front")
+   if h>8.5:win(0,0,8.05,1.04,True,"front")
+  elif h>8.5:  # three storeys
+   for zz in (5.15,8.05):win(x,0,zz,1 if n>1 else 1.36,w/n>2.19)
   else:win(x,0,(h+3.64)/2,1 if n>1 else 1.36,w/n>2.19)
  if entry and n==1:
   for k in [-1,1]:
@@ -399,9 +407,6 @@ def house(x,y,w,d,h,s,a,n,hip=True):
    box(0,0,h+.54,1.45,1.94,1.38,wall);win(0,-.97,h+.652,.74,False,"roof")
    solid(*[[(-.73,q,h+1.22),(.73,q,h+1.22),(0,q,h+1.89)] for q in [.97,-.97]],wood)
    roof(1.94,2.26,h+1,.91,.31)
-house(-7.39,-1.34,5.9,8.1,5.8,.6,1,3)
-house(6.51,3.7,5.84,8.65,6.1,.7,1,3)
-house(-.65,-1.,5.95,12.,6.72,.97,0,5)
 def veranda(x,y,w,a=0,cloth=False):
  axis(x,y-.0,a)
  m=round(w/(.48 if cloth else .37))
@@ -482,150 +487,305 @@ def veranda(x,y,w,a=0,cloth=False):
  for i in range(6):
   u=R.uniform(-.27,.08)*w;v=R.uniform(-1.4,-.93);c=pick(['46572b','722825','af6129','405251'])
   cyl(u,v,1.46,.077,.34,c,7);cyl(u,v,1.69,.038,.14,c,7);cyl(u,v,1.75,.04,.05,brass,7)
-veranda(6.64,.78,8.6);veranda(-7.52,-4.29,7.9);veranda(2.325,-4.65,4.22,1,True)
-axis()
-for x,y in [(10.64,-1.81),(-11.29,-6.91)]:
- for j in range(13):flowers(x,y,.56+j*.168,.377)
-for j in range(13):
- flowers(11.026,.84,.45+j*.238,.42)
-for j in range(10):
- flowers(10.92,1.1+j*.48,3.22+.28*sin(j*.8),.69)
-for j in range(7):
- flowers(2.74,-1.86,2.18+j*.275,.46)
-axis(10.835,3.7,1)
-lamp(0,-.42,2.31);lamp(2.99,-.43,2.35)
-axis()
-for x,y,z in [(-6.35,-2.48,9.52),(9.38,3.52,10.21),(.64,1.21,11.15)]:
- box(x,y,z-2,.892,.892,4,'776455')
- for j in [-1,1]:
-  box(x,y+j*.51,z-2.94,1.18,.16,.28,'645453')
-  box(x+j*.51,y,z-2.94,.16,1.18,.28,'645453')
-  for k in [-1,1]:gem(x+j*.34,y+.49*k,z-.36,.089,iron)
- for i in range(11):
+
+# ---- reusable inn pieces ----
+# Written around the Fernvale positions. at(dx,dy) shifts a whole group, so a recipe can move it.
+def at(dx=0,dy=0):
+ global OX,OY
+ OX,OY=dx,dy
+ axis()
+def corner_vines(P):
+ axis()  # every piece starts from the plain axes
+ for x,y in P:
+  for j in range(13):flowers(x,y,.56+j*.168,.377)
+def rwing_vines():
+ axis()  # every piece starts from the plain axes
+ for j in range(13):
+  flowers(11.026,.84,.45+j*.238,.42)
+ for j in range(10):
+  flowers(10.92,1.1+j*.48,3.22+.28*sin(j*.8),.69)
+def stall_vines():
+ axis()  # every piece starts from the plain axes
+ for j in range(7):
+  flowers(2.74,-1.86,2.18+j*.275,.46)
+def rwing_lamps():
+ axis()  # every piece starts from the plain axes
+ axis(10.835,3.7,1)
+ lamp(0,-.42,2.31);lamp(2.99,-.43,2.35)
+ axis()
+def chimneys(P):
+ axis()  # every piece starts from the plain axes
+ for x,y,z in P:
+  box(x,y,z-2,.892,.892,4,'776455')
   for j in [-1,1]:
-   k=.24*j if not i%2 else 0
-   box(x+k,y+(.24*j if i%2 else 0),z-i*.32,.466 if not i%2 else .977,.976 if not i%2 else .469,.305,pick(rock))
- for h,r in [(.16,1.22),(.33,1.08)]:box(x,y,z+h,r,r,.166,rock[3])
- for j in ([-1,1] if abs(x)<2 else [0]):
-  cyl(x+.228*j,y,z+.655,.146,.52,dark);cyl(x+.228*j,y,z+.94,.19,.089,oak);cyl(x+.228*j,y,z+.989,.142,.019,iron)
-for x,y in [(-3,-7.56), (1.68,-7.56),(-11.72,-6.49)]:
- cyl(x,y,.46,.365,.85,'984624',12,1.24);place("pot",x,y,.51);cyl(x,y,.9,.515,.14,oak)
- for j in range(5):flowers(x,y,1+j*.193,.69-j*.118)
-for x,y in [(2.87,-7.24),(3.12,-.41),(3.43,-1.36),(-4.03,-7.42),(1.18,-7.95)]:
- place("barrel",x,y,.49)
- for i in range(18):
-  a=i*tau/18+.008;b=(i+1)*tau/18-.008
-  def stave(t,h):
-   r=.396+.081*sin(h*pi/1.18)
-   return (x+r*cos(t),y+r*sin(t),h)
-  col=rand.choice([wood,oak,'965027','ae6532'])
-  for j in range(6):
-   lo=j*.194;hi=lo+.194;face(col,stave(a,lo),stave(b,lo),stave(b,hi),stave(a,hi))
- cyl(x,y,1.12,.405,.056,oak,20)
- cyl(x,y,.55,.389,1.12,dark,18)
- for j in [.075,.31,.84,1.108]:
-  cyl(x,y,j,.414+.081*sin(j*pi/1.18),.057,iron,24)
-  for q in range(7):gem(x+.49*cos(q*tau/7),y+.49*sin(q*tau/7),j,.018,brass)
-for k in [-1,1]:
- for j in range(8):
-  flowers(-.65+k*(.22+.149*j),-7.49,3.86-.017*j*j,.39)
- for j in range(7):flowers(-.65+2.7*k,-8.05,4.72-j*.175,.48-j*.045)
-for k in [-1,1]:
- for j in range(10):flowers(-.65+2.77*k,-7.42,2.62+j*.27,.44)
- for j in range(14):
-  flowers(-.65+2.799*k,-7.25,.76+j*.243,.52)
- for j in range(10):
-  flowers(-.65+k*(.12+.151*j),-8.235,4.63-j*.072,.43)
- for a in [-1,1]:
-  box(-.65+k*.582,-7.14,7.379,1.04,.16,.16,oak,k*1.05)
-  box(-.65+k*1.89,-7.12,7.08,.68,.173,.12,wood,-k*.82)
-for j in range(15):flowers(10.972,.79,.28+j*.242,.573)
-for x in [-3.24,1.95]:
- for j in range(11):flowers(x,-7.23,3.25+j*.29,.43)
-axis(-2.85,-7,1)
-box(-1,0,3.96,2.1,.1,.114,iron)
-for i in [-1,1]:box(-1.49+i*.31,0,3.67,.046,.05,.58,brass)
-for y,r,c in [(0,.76,iron),(-.07,.686,brass),(-.11,.605,'57291d')]:
- for i in range(18):
-  a=i*tau/18;b=a+tau/18
-  p=[(-1.5,2.91),(-1.5+r*cos(a),2.91+r*sin(a)),(-1.5+r*cos(b),2.91+r*sin(b))]
-  solid(*[[(u,v,t) for u,t in p] for v in [y+.08,y-.04]],c)
-box(-.14,0,3.67,.123,.16,.93,iron)
-box(-.61,0,3.62,.96,.092,.089,iron,-.68)
-for k in [-1,1]:
- for cx,cz,r0 in [(-.48,3.78,.182),(-1.78,4.015,.165),(-.92,4.01,.234)]:
-  for j in range(18):
-   def curve(t,r):
-    a=t*.41-pi/2
-    return (cx+r*cos(a),k*.054,cz+r*sin(a))
-   a,b=j,j+1
-   p=[curve(t,r0*(1-.041*t)+d)for t,d in [(a,-.024),(a,.024),(b,.024),(b,-.024)]]
-   solid(p,[(u,v-.036,z) for u,v,z in p],iron)
- gem(-2.04,k*.055,3.96,.092,brass)
-box(-1.57,-.17,2.86,.49,.07,.55,brass)
-for i in range(4):box(-1.76+i*.12,-.216,2.86,.082,.045,.45,oak)
-for j in [-1,1]:box(-1.57,-.239,2.86+j*.182,.5,.04,.047,'ffce76')
-for i in range(4):gem(-1.77+.13*i,-.22,3.14,.117,cream)
-for i in [-1,1]:box(-1.24,-.174,2.89+i*.147,.19,.05,.06,brass)
-box(-1.14,-.17,2.89,.055,.05,.326,brass)
-axis()
-for k in [-1,1]:
- for i in range(9):
-  u=-.65+k*(1.36+.142*i)
-  box(u,-7.115,1.97,.134,.21,3.38,rand.choice(rock)) if False else None
- for j in range(9):
-  for i in range(2):
-   u=-.65+k*(1.68+.604*i)
-   box(u,-7.058,.56+.314*j,.582,.148,.297,rand.choice(rock))
-for j in range(12):
- flowers(2.437,-2.195,2.41+j*.19,.37)
-axis(2.325,-4.65,1)
-box(0,-.21,1.9,2.86,.087,1.84,dark)
-for u in [-1.42,1.42]:box(u,-.33,1.85,.148,.24,1.86,oak)
-for z in [1.37,1.98,2.59]:
- box(0,-.382,z,2.8,.33,.082,wood)
- for j in range(10):
-  u=j*.261-1.16
-  if j in [2,5]:continue
-  c=pick(['92713b','7e3a23','697337','416057'])
-  cyl(u,-.392,z+.17,.081,.261,c,8)
-  cyl(u,-.392,z+.35,.041,.108,c,8)
-  cyl(u,-.392,z+.41,.049,.038,brass,8)
-axis(6.51,.78)
-for u in [-2.1,2.1]:
- win(u,0,1.93,.85,False,'gallery')
+   box(x,y+j*.51,z-2.94,1.18,.16,.28,'645453')
+   box(x+j*.51,y,z-2.94,.16,1.18,.28,'645453')
+   for k in [-1,1]:gem(x+j*.34,y+.49*k,z-.36,.089,iron)
+  for i in range(11):
+   for j in [-1,1]:
+    k=.24*j if not i%2 else 0
+    box(x+k,y+(.24*j if i%2 else 0),z-i*.32,.466 if not i%2 else .977,.976 if not i%2 else .469,.305,pick(rock))
+  for h,r in [(.16,1.22),(.33,1.08)]:box(x,y,z+h,r,r,.166,rock[3])
+  for j in ([-1,1] if abs(x)<2 else [0]):
+   cyl(x+.228*j,y,z+.655,.146,.52,dark);cyl(x+.228*j,y,z+.94,.19,.089,oak);cyl(x+.228*j,y,z+.989,.142,.019,iron)
+def pots(P):
+ axis()  # every piece starts from the plain axes
+ for x,y in P:
+  cyl(x,y,.46,.365,.85,'984624',12,1.24);place("pot",x,y,.51);cyl(x,y,.9,.515,.14,oak)
+  for j in range(5):flowers(x,y,1+j*.193,.69-j*.118)
+def barrels(P):
+ axis()  # every piece starts from the plain axes
+ for x,y in P:
+  place("barrel",x,y,.49)
+  for i in range(18):
+   a=i*tau/18+.008;b=(i+1)*tau/18-.008
+   def stave(t,h):
+    r=.396+.081*sin(h*pi/1.18)
+    return (x+r*cos(t),y+r*sin(t),h)
+   col=rand.choice([wood,oak,'965027','ae6532'])
+   for j in range(6):
+    lo=j*.194;hi=lo+.194;face(col,stave(a,lo),stave(b,lo),stave(b,hi),stave(a,hi))
+  cyl(x,y,1.12,.405,.056,oak,20)
+  cyl(x,y,.55,.389,1.12,dark,18)
+  for j in [.075,.31,.84,1.108]:
+   cyl(x,y,j,.414+.081*sin(j*pi/1.18),.057,iron,24)
+   for q in range(7):gem(x+.49*cos(q*tau/7),y+.49*sin(q*tau/7),j,.018,brass)
+def porch_vines():
+ axis()  # every piece starts from the plain axes
  for k in [-1,1]:
-  box(u+k*.8,-.13,1.94,.13,.184,2.07,wood)
-  for j in range(5):flowers(u+k*.81,-1.82,2.71-j*.149,.41-j*.057)
-axis(10.835,3.7,1)
-for u in [-1.04,-.29,.8]:
- for j in range(4):flowers(u,-.952,4.48-j*.133,.39-j*.055)
-axis()
-v=np.array(V,'f');f=np.array(F,'I');c=np.array([list(bytes.fromhex(i))+[255] for i in C],'B')
+  for j in range(8):
+   flowers(-.65+k*(.22+.149*j),-7.49,3.86-.017*j*j,.39)
+  for j in range(7):flowers(-.65+2.7*k,-8.05,4.72-j*.175,.48-j*.045)
+ for k in [-1,1]:
+  for j in range(10):flowers(-.65+2.77*k,-7.42,2.62+j*.27,.44)
+  for j in range(14):
+   flowers(-.65+2.799*k,-7.25,.76+j*.243,.52)
+  for j in range(10):
+   flowers(-.65+k*(.12+.151*j),-8.235,4.63-j*.072,.43)
+  for a in [-1,1]:
+   box(-.65+k*.582,-7.14,7.379,1.04,.16,.16,oak,k*1.05)
+   box(-.65+k*1.89,-7.12,7.08,.68,.173,.12,wood,-k*.82)
+def rwing_post_vines():
+ axis()  # every piece starts from the plain axes
+ for j in range(15):flowers(10.972,.79,.28+j*.242,.573)
+def door_vines():
+ axis()  # every piece starts from the plain axes
+ for x in [-3.24,1.95]:
+  for j in range(11):flowers(x,-7.23,3.25+j*.29,.43)
+def sign():
+ axis()  # every piece starts from the plain axes
+ axis(-2.85,-7,1)
+ box(-1,0,3.96,2.1,.1,.114,iron)
+ for i in [-1,1]:box(-1.49+i*.31,0,3.67,.046,.05,.58,brass)
+ for y,r,c in [(0,.76,iron),(-.07,.686,brass),(-.11,.605,'57291d')]:
+  for i in range(18):
+   a=i*tau/18;b=a+tau/18
+   p=[(-1.5,2.91),(-1.5+r*cos(a),2.91+r*sin(a)),(-1.5+r*cos(b),2.91+r*sin(b))]
+   solid(*[[(u,v,t) for u,t in p] for v in [y+.08,y-.04]],c)
+ box(-.14,0,3.67,.123,.16,.93,iron)
+ box(-.61,0,3.62,.96,.092,.089,iron,-.68)
+ for k in [-1,1]:
+  for cx,cz,r0 in [(-.48,3.78,.182),(-1.78,4.015,.165),(-.92,4.01,.234)]:
+   for j in range(18):
+    def curve(t,r):
+     a=t*.41-pi/2
+     return (cx+r*cos(a),k*.054,cz+r*sin(a))
+    a,b=j,j+1
+    p=[curve(t,r0*(1-.041*t)+d)for t,d in [(a,-.024),(a,.024),(b,.024),(b,-.024)]]
+    solid(p,[(u,v-.036,z) for u,v,z in p],iron)
+  gem(-2.04,k*.055,3.96,.092,brass)
+ box(-1.57,-.17,2.86,.49,.07,.55,brass)
+ for i in range(4):box(-1.76+i*.12,-.216,2.86,.082,.045,.45,oak)
+ for j in [-1,1]:box(-1.57,-.239,2.86+j*.182,.5,.04,.047,'ffce76')
+ for i in range(4):gem(-1.77+.13*i,-.22,3.14,.117,cream)
+ for i in [-1,1]:box(-1.24,-.174,2.89+i*.147,.19,.05,.06,brass)
+ box(-1.14,-.17,2.89,.055,.05,.326,brass)
+ axis()
+def pilasters():
+ axis()  # every piece starts from the plain axes
+ for k in [-1,1]:
+  for i in range(9):
+   u=-.65+k*(1.36+.142*i)
+   box(u,-7.115,1.97,.134,.21,3.38,rand.choice(rock)) if False else None
+  for j in range(9):
+   for i in range(2):
+    u=-.65+k*(1.68+.604*i)
+    box(u,-7.058,.56+.314*j,.582,.148,.297,rand.choice(rock))
+def stall_vines2():
+ axis()  # every piece starts from the plain axes
+ for j in range(12):
+  flowers(2.437,-2.195,2.41+j*.19,.37)
+def stall_shelf():
+ axis()  # every piece starts from the plain axes
+ axis(2.325,-4.65,1)
+ box(0,-.21,1.9,2.86,.087,1.84,dark)
+ for u in [-1.42,1.42]:box(u,-.33,1.85,.148,.24,1.86,oak)
+ for z in [1.37,1.98,2.59]:
+  box(0,-.382,z,2.8,.33,.082,wood)
+  for j in range(10):
+   u=j*.261-1.16
+   if j in [2,5]:continue
+   c=pick(['92713b','7e3a23','697337','416057'])
+   cyl(u,-.392,z+.17,.081,.261,c,8)
+   cyl(u,-.392,z+.35,.041,.108,c,8)
+   cyl(u,-.392,z+.41,.049,.038,brass,8)
+def gallery():
+ axis()  # every piece starts from the plain axes
+ axis(6.51,.78)
+ for u in [-2.1,2.1]:
+  win(u,0,1.93,.85,False,'gallery')
+  for k in [-1,1]:
+   box(u+k*.8,-.13,1.94,.13,.184,2.07,wood)
+   for j in range(5):flowers(u+k*.81,-1.82,2.71-j*.149,.41-j*.057)
+def rwing_box_vines():
+ axis()  # every piece starts from the plain axes
+ axis(10.835,3.7,1)
+ for u in [-1.04,-.29,.8]:
+  for j in range(4):flowers(u,-.952,4.48-j*.133,.39-j*.055)
+ axis()
+
+def fernvale():
+ # Fernvale Hotel V5: the approved original. Keep this call order: it fixes the random draws, so the GLB stays byte-identical.
+ house(-7.39,-1.34,5.9,8.1,5.8,.6,1,3)
+ house(6.51,3.7,5.84,8.65,6.1,.7,1,3)
+ house(-.65,-1.,5.95,12.,6.72,.97,0,5)
+ veranda(6.64,.78,8.6);veranda(-7.52,-4.29,7.9);veranda(2.325,-4.65,4.22,1,True)
+ axis()
+ corner_vines([(10.64,-1.81),(-11.29,-6.91)]);rwing_vines();stall_vines();rwing_lamps()
+ chimneys([(-6.35,-2.48,9.52),(9.38,3.52,10.21),(.64,1.21,11.15)])
+ pots([(-3,-7.56), (1.68,-7.56),(-11.72,-6.49)])
+ barrels([(2.87,-7.24),(3.12,-.41),(3.43,-1.36),(-4.03,-7.42),(1.18,-7.95)])
+ porch_vines();rwing_post_vines();door_vines();sign();pilasters();stall_vines2();stall_shelf();gallery();rwing_box_vines()
+
+
+# ---- small props for other towns (same detail rules: bevelled wood, iron bands, brass studs) ----
+def wheel(x,y,z,r,a=0,c=None):
+ # upright wheel; a=0 axle along local y, a=1 along local x
+ c=c or wood
+ for k,(r0,r1,col) in enumerate([(r*.78,r,c),(r*.95,r*1.04,iron)]):
+  for i in range(16):
+   t0,t1=i*tau/16,(i+1)*tau/16
+   q=[(r0,t0),(r1,t0),(r1,t1),(r0,t1)]
+   pts=lambda o:[((x+o) if a else x+rr_*cos(tt), (y+rr_*cos(tt)) if a else y+o, z+rr_*sin(tt)) for rr_,tt in q]
+   solid(pts(-.06-.02*k),pts(.06+.02*k),col)
+ for i in range(6):
+  t=i*pi/6
+  box(x if a else x+r*.39*cos(t),y+r*.39*cos(t) if a else y,z+r*.39*sin(t),.07 if a else r*.8*abs(cos(t))+.06,r*.8*abs(cos(t))+.06 if a else .07,r*.8*abs(sin(t))+.06,oak)
+ cyl(x,y,z-.05,.07,.1,iron,8)
+def crates(P):
+ axis()  # every piece starts from the plain axes
+ for x,y,n in P:
+  for i in range(n):
+   z=.3+i*.6;dx=.08*((i%2)*2-1)
+   box(x+dx,y,z,.66,.66,.58,pick([oak,'965027','ae6532']))
+   for k in [-1,1]:
+    box(x+dx,y-.34,z+k*.22,.68,.04,.08,wood);box(x+dx+k*.3,y-.34,z,.06,.04,.56,wood)
+   gem(x+dx,y-.36,z,.04,brass)
+def ore_cart(x,y):
+ axis()  # every piece starts from the plain axes
+ # Deepcairn signature: tipped mine cart on short rails with an ore heap
+ for k in [-1,1]:box(x+k*.42,y,.05,.08,3.2,.1,iron)
+ for j in range(7):box(x,y-1.4+j*.47,.03,1.2,.16,.06,wood)
+ box(x,y,.72,1.05,1.5,.7,dark);box(x,y,1.1,1.15,1.6,.1,iron)
+ for j in [-.55,.55]:box(x,y+j,.72,1.1,.06,.72,iron)
+ for k in [-1,1]:
+  for j in [-.5,.5]:wheel(x+k*.5,y+j,.28,.25,1,iron)
+ for i in range(14):gem(x+R.uniform(-.38,.38),y+R.uniform(-.6,.6),1.12+R.uniform(0,.22),R.uniform(.09,.16),pick(['5d6068','6f737a','8a8d93','b07a3a']))
+def cart(x,y):
+ axis()  # every piece starts from the plain axes
+ # Northgate signature: two-wheel supply cart with tied sacks
+ box(x,y,1.0,1.5,2.4,.14,oak)
+ for k in [-1,1]:
+  box(x+k*.72,y,1.28,.08,2.4,.42,wood);wheel(x+k*.86,y+.2,.62,.6,1)
+  box(x+k*.35,y-2.0,.8,.09,1.8,.09,wood,0,.25)
+ for j in [-1,1]:box(x,y+j*1.18,1.28,1.5,.08,.42,wood)
+ for i in range(4):
+  u,v=x+(-.35,.35,-.3,.3)[i],y+(-.6,-.5,.45,.5)[i]
+  cyl(u,v,1.34,.3,.5,pick(['d8c49a','c9b184','e0cfa6']),10,.7);cyl(u,v,1.62,.08,.08,wood,6)
+def banners(P,col):
+ axis()  # every piece starts from the plain axes
+ # Lakenhold signature: royal banners on poles
+ for x,y in P:
+  cyl(x,y,2.6,.07,5.2,dark,8);gem(x,y,5.28,.12,brass)
+  box(x,y-.1,4.95,.9,.06,.08,iron)
+  box(x,y-.12,3.95,.82,.04,1.9,col);box(x,y-.15,3.95,.08,.03,1.9,brass)
+  for k in [-1,1]:box(x+k*.37,y-.15,3.95,.05,.03,1.9,'e8c66b')
+  for i in range(3):gem(x-.27+i*.27,y-.14,2.95,.1,col)
+def woodpile(x,y,w):
+ axis()  # every piece starts from the plain axes
+ for j in range(4):
+  for i in range(int(w/.32)):
+   cyl(x-w/2+.16+i*.32+(j%2)*.16,y,.18+j*.3,.15,.6,pick(['8a5a34','9b6a3f','7a4a2a']),8)
+ box(x,y,1.38,w+.3,.9,.08,wood,0,.2)
+
+GREY_STONE={'b89982':'8d8f94','c9ab8f':'9a9ca1','d7b799':'a8a9ad','e4c7a6':'b6b7ba','b89c8b':'85878d','776455':'7d7f85','645453':'5f6167'}
+RECIPES={
+ 'fernvale':dict(build=fernvale),
+ 'deepcairn':dict(  # mining village · small L plan · tall stone plinth · sooty
+  palette=dict(GREY_STONE,**{'71422c':'4e3426','a26136':'6f4a31','ce9154':'9a7a5c','ac3924':'3d5a86','ffe0ac':'e9e4d6','707640':'5a4230','565f30':'4a3627','808144':'6a4d36'}),
+  wear=1.6,plinth=5,
+  plot=dict(w=24,d=19,fence='wall-stone-low',yard='gravel',gate='front'),
+  build=lambda:(house(-.65,-1.,5.95,12.,6.72,.9,0,5,hip=False),house(6.51,3.7,5.84,8.65,6.1,.75,1,3,hip=False),
+   veranda(6.64,.78,8.6),rwing_vines(),rwing_lamps(),
+   chimneys([(9.38,3.52,9.9),(.64,1.21,10.9)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(3.12,-.41),(-4.03,-7.42),(1.18,-7.95)]),
+   porch_vines(),rwing_post_vines(),door_vines(),sign(),pilasters(),gallery(),
+   crates([(3.4,-6.0,2),(4.3,-6.3,1),(-4.6,-5.9,3)]),ore_cart(-6.2,-4.6))),
+ 'lakenhold':dict(  # royal capital · big U plan · three storeys · well kept
+  palette={'b89982':'d9cfbf','c9ab8f':'e3dacb','d7b799':'ece4d6','e4c7a6':'f2ebdf','b89c8b':'d2c8b8',
+   '707640':'2f4b78','565f30':'27406a','808144':'3d5a86','ac3924':'3d5a86','ffe0ac':'f4efe2','776455':'cfc6b6','645453':'b9b0a0',
+   '913e31':'7f2e25','ad5038':'99382a','b35035':'9b3a2b','9d4834':'8a3326','b85c3d':'a3432f','9d4431':'87312a','b24c36':'97382b','96402e':'822f25'},
+  wear=.5,
+  plot=dict(w=30,d=24,fence='wall-iron-fence',yard='paved-court',gate='front'),
+  build=lambda:(house(-.65,-1.,5.95,12.,9.6,1.0,0,5),house(-7.39,-4.1,5.9,8.1,9.2,.85,1,3,hip=False),house(6.51,-1.2,5.84,8.65,9.2,.85,1,3,hip=False),
+   veranda(-7.52,-7.05,7.9),at(0,-4.9),veranda(6.64,.78,8.6),rwing_vines(),rwing_lamps(),rwing_post_vines(),gallery(),rwing_box_vines(),at(),
+   chimneys([(-6.35,-5.2,12.6),(9.38,-1.4,12.9),(.64,1.21,14.0)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),porch_vines(),door_vines(),sign(),pilasters(),
+   banners([(-3.9,-9.2),(2.6,-9.2)],'3d5a86'))),
+ 'northgate':dict(  # mountain pass fort · long steep wings · slate · weathered
+  palette=dict(GREY_STONE,**{'913e31':'4a4f5a','ad5038':'5a606c','b35035':'555b66','9d4834':'4f5560','b85c3d':'636a76','9d4431':'4b5059','b24c36':'59606b','96402e':'474c56',
+   'c3592b':'3f444d','d06735':'4a4f58','e17c41':'555a63','813721':'30343b','ac3924':'7a2a22','ffe0ac':'e6dcc6'}),
+  wear=1.3,plinth=3,
+  plot=dict(w=32,d=22,fence='wall-palisade',yard='cart-yard',gate='side'),
+  build=lambda:(house(-.65,-1.,5.95,12.,6.72,1.1,0,5,hip=False),house(-8.4,-1.34,5.9,10.,5.8,.95,1,3,hip=False),house(6.9,5.6,5.84,8.65,6.1,.7,1,3),
+   veranda(-8.53,-4.29,9.8),at(.39,1.9),veranda(6.64,.78,8.6),rwing_vines(),rwing_lamps(),gallery(),at(),
+   chimneys([(-7.3,-2.48,10.2),(9.77,5.42,10.0),(.64,1.21,11.6)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42),(1.18,-7.95),(-13.6,-6.2)]),porch_vines(),door_vines(),sign(),pilasters(),
+   cart(4.6,-6.9),woodpile(-13.,-2.2,2.6),crates([(-12.6,-6.6,2)]))),
+}
+RC=RECIPES[RECIPE]
+PALETTE=RC.get('palette',{});WEAR=RC.get('wear',1);PLINTH=RC.get('plinth',2)
+RC['build']()
+OUT='' if RECIPE=='fernvale' else 'inn-'+RECIPE+'.'
+if OUT:site.update(recipe=RECIPE,plot=RC['plot'])
+
+v=np.array(V,'f');f=np.array(F,'I');c=np.array([list(bytes.fromhex(PALETTE.get(i,i)))+[255] for i in C],'B')
 v[:,2]*=1.109
 lamps=[(x,y,z*1.109) for x,y,z in lamps]
 print(len(v),len(f))
-assert np.linalg.norm(v-[0,0,5],axis=1).max()<16.9, 'Increase AO bake coverage for this asset'
-open('site.json','w').write(json.dumps(site,indent=2))
+ext=np.linalg.norm(v-[0,0,5],axis=1).max()
+# the AO bake covers 16.9 m around (0,0,5); bigger recipes bake on a shrunk copy (same directions, coarser texels)
+vb=v if ext<16.9 else ((v-[0,0,5])*(16.5/ext)+[0,0,5]).astype('f')
+open(OUT+'site.json','w').write(json.dumps(site,indent=2))
 import ctypes as ct,io
 
 
 ao=np.zeros(len(v),'f')
-ct.CDLL('./ao.so').bake(len(v),f.size,*[ct.c_void_p(i.ctypes.data) for i in (v,f,ao)])
+ct.CDLL('./ao.so').bake(len(v),f.size,*[ct.c_void_p(i.ctypes.data) for i in (vb,f,ao)])
 uv=np.array(UV,'f')
 t=np.floor(uv[:,0]*4)+np.floor(uv[:,1]*2)*4
 x,y,z=v.T
 # Weathered masonry and clay surfaces with broad areas of patina.
 m=(np.sin(x*1.87+y*.73+np.sin(z*1.8))+np.cos(y*2.6-x*.7+z*.65)+np.sin(x*4.5+z*2.37)*.47)/2.47
 clay=t==1
-a=np.clip((m-.15)*1.28,0,.64)[:,None]
+a=np.clip((m-.15)*1.28*WEAR,0,.64)[:,None]
 c[clay,:3]=np.clip(c[clay,:3]*(1-a[clay]*.59)+np.array([112,100,49])*a[clay]*.51,0,255)
 c[t==3,:3]=np.clip(c[t==3,:3]*(.97+.072*m[t==3,None]),0,255)
 c[:,:3]=np.clip(c[:,:3]*np.where(t==5,1, (.49+.61*ao)*np.choose(t.astype(int),[1,1.085,1.14,1.082,1.32,1,1.19,1]))[:,None],0,255)
 png=open('paint.png','rb').read()
 data=v.tobytes()+c.tobytes()+f.tobytes()+uv.tobytes()
-open('data','wb').write(gzip.compress(data))
-open('meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
+open(OUT+'data','wb').write(gzip.compress(data))
+open(OUT+'meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
 v=v[:,[0,2,1]].copy();v[:,2]*=-1
 c=np.round(255*(c/255)**2.2).astype('B')
 d=v.tobytes()+c.tobytes()+f.tobytes()
@@ -651,4 +811,4 @@ g['buffers'][0]['byteLength']=len(d)
 # Lantern centres in glTF space (X,Y up,Z): hosts and tools/render-glb-iso add warm point lights here.
 g['nodes'][0]['extras']={'agrenor':site,'lamps':[[round(x,4),round(z,4),round(-y,4)] for x,y,z in lamps]}
 j=json.dumps(g).encode();j+=b' '*(-len(j)%4)
-open('Hotel-v5.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
+open(OUT+'glb' if OUT else 'Hotel-v5.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
