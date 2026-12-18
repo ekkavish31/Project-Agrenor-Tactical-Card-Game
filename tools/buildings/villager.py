@@ -33,7 +33,8 @@ def sub(x,y):
  """axis at local (x,y) of the current frame, same orientation"""
  s=keep();wx,wy,_=pt(x,y,0);axis(wx,wy,s[2]);return s
 def body(b,h,z0=0,role=True):
- x0,x1,y0,y1=b;axis();box((x0+x1)/2,(y0+y1)/2,z0+h/2,x1-x0,y1-y0,h,wall)
+ # plaster cut into half-metre quads (kit.wallbox): one big quad per side spreads the eave AO over the wall (18 Dec 2026)
+ x0,x1,y0,y1=b;axis();kit.wallbox((x0+x1)/2,(y0+y1)/2,z0+h/2,x1-x0,y1-y0,h,wall)
  if role:place("wall",(x0+x1)/2,(y0+y1)/2,x1-x0+.3,y1-y0+.3)
 def brace(xa,za,xb,zb,y=-.07):
  box((xa+xb)/2,y,(za+zb)/2,abs(xb-xa),.16,.2,'ae6532',(zb-za)/(xb-xa))
@@ -60,9 +61,10 @@ def gend(L,z,rise,attic=None,timber=True):
  box(0,-.1,z+rise*.5,.22,.2,rise*.9,'905934')
  for k in [-1,1]:brace(k*L*.36,z+.12,k*.16,zc-.05,-.1)
  if attic:win(attic[0],0,z+attic[1],attic[2] if len(attic)>2 else .5,False,'lead')
+PANE='pane'   # the paintings show four-pane casements (cross bars), not the Hotel's leaded diamonds (18 Dec 2026)
 def gwin(x,z,w=.62,shut=True,box_=True,trail=True):
  """window with green shutters, stone arch and a flower box (as on the paintings)"""
- win(x,0,z,w,shut,'lead')
+ win(x,0,z,w,shut,PANE)
  if box_:
   box(x,-.4,z-.75,w+.7,.36,.24,wood);flowers(x,-.45,z-.5,w+.6)
   if trail:flowers(x,-.6,z-.9,w+.3)
@@ -76,6 +78,19 @@ def downpipe(x,z0,z1):
  cyl(x,-.16,(z0+z1)/2,.07,z1-z0,copper,8)
  for z in np.linspace(z0+.3,z1-.3,max(2,int((z1-z0)/1.2))):box(x,-.08,z,.16,.12,.05,iron)
  box(x,-.28,z0+.1,.14,.28,.1,copper)
+def back(b,faces,H,H1=None,plinth=True):
+ """the sides the paintings never show (18 Dec 2026, Hotel V5 standard: every side finished, the 3D map turns):
+ half-timber frame with braces on the stone plinth, one or two shuttered windows per floor, a downpipe at one corner"""
+ for f in faces:
+  L=side(b,f)
+  posts=[-L/2,0,L/2] if L<5.2 else [-L/2,-L/6,L/6,L/2]
+  br=[(-L/2+.1,.8,-L/2+min(1.1,L*.22),(H1 or H)-.1),(L/2-.1,.8,L/2-min(1.1,L*.22),(H1 or H)-.1)]
+  tw(L,0,H,posts,br,[H1+.05] if H1 else [],plinth)
+  xs=[-L/4,L/4] if L>=4.4 else [0]
+  for x in xs:win(x,0,1.75,.55,True,PANE)
+  if H1:
+   for x in xs:win(x,0,H1+1.35,.5,True,PANE)
+  side(b,f);downpipe(L/2-.15,.3,H-.15)
 # ---------------------------------------------------------------- roofs
 def groof(b,H,S,along='x',oy=.35,ox=.45,ends='EW',attic=None,posts=True):
  """gable roof over box b with eaves at height H; along = ridge direction; ends = gable faces to build"""
@@ -192,7 +207,7 @@ def chim(x,y,top,base):kit.chimney(x,y,top,'pot',base)
 def v1():
  """npc-house-1 · 1½-storey cottage: gable to the lower left, long side with door gable, dormer and ivy"""
  b=(-2.5,2.5,-3.2,3.2);H,S=3.6,1.1
- body(b,H)
+ body(b,H);back(b,'NW',H)
  L=side(b,'S');tw(L,0,H,[-L/2,-.1,L/2],[(-L/2+.1,.8,-1.0,3.4),(L/2-.1,.8,1.0,3.4)],[2.25],True)
  gwin(-1.3,1.75,.62,True,False);gwin(1.25,1.75,.62,True,False)
  ivy(-2.35,.7,3.4);ivy(2.35,.8,3.4)
@@ -213,7 +228,7 @@ def v2():
  """npc-house-2 · small square cottage, slate hip roof, gabled porch with a wooden deck"""
  set_tiles(SLATE['tiles'],SLATE['ridge'])
  b=(-2.4,2.4,-2.6,2.6);H=3.3
- body(b,H)
+ body(b,H);back(b,'NW',H)
  L=side(b,'S');tw(L,0,H,[-L/2,-.9,.9,L/2],[(-L/2+.1,.8,-1.0,3.0),(L/2-.1,.8,1.0,3.0)],[],True)
  gwin(0,1.75,.62,True,True,False)
  L=side(b,'E');tw(L,0,H,[-L/2,-.25,L/2],[(-L/2+.1,.8,-.35,3.0)],[],True)
@@ -236,18 +251,20 @@ def v3():
  """npc-house-3 · cottage with a lean-to along the lower-left side: a closed store room at the back and an open
  workshop at the front (tool wall, shelves, workbench, barrel, cart wheel)"""
  b=(-2.3,2.3,-2.0,2.2);H,S=3.7,1.0
- body(b,H)
+ body(b,H);back(b,'W',H)
  L=side(b,'E');tw(L,0,H,[-L/2,-1.3,.25,L/2],[],[],True)
  door(-.45,0,False,0);lamp(-1.55,-.45,2.55);sign(-1.6,1.5)
  gwin(1.3,1.8,.6,True,False)
  top=groof(b,H,S,'x',ends='EW')
- L=side(b,'N');tw(L,0,H,[-L/2,0,L/2],[],[],True)
+ L=side(b,'N');tw(L,0,H,[-L/2,0,L/2],[(-L/2+.1,.8,-.9,H-.1),(L/2-.1,.8,.9,H-.1)],[],True)
+ for x in (-L/4,L/4):win(x,0,1.75,.55,True,PANE)
  L=side(b,'S');tw(L,0,H,[-L/2,L/2],[],[],True)
  # lean-to: y from −2.0 out to −4.4 · store room x −2.3…−.1 · open bay x −.1…2.3
  Y0,Y1,XM=-4.4,-2.0,-.1;HL=2.15;s2=.42
  sb=(-2.3,XM,Y0,Y1);body(sb,HL+.4)
  L=side(sb,'S');tw(L,0,HL,[-L/2,0,L/2],[(-L/2+.1,.8,-.1,HL-.1)],[],True)
  win(.6,0,1.45,.42,False,'lead')
+ L=side(sb,'W');tw(L,0,HL,[-L/2,L/2],[],[],True);win(0,0,1.45,.42,True,PANE)
  L=side(sb,'E');box(0,-.04,HL/2+.2,L,.08,HL+.4,'6a4a32')
  for i in range(int(L/.3)):box(-L/2+.15+i*.3,-.1,HL/2+.2,.26,.06,HL+.35,pick(['7a5232','6a4a32','805838']))
  axis(2.3-.12,Y0+.15,0);box(0,0,HL/2,.24,.24,HL,'965027');box(0,0,.25,.42,.42,.5,pick(rock))
@@ -281,7 +298,7 @@ def v3():
 def v4():
  """npc-house-4 · two-storey: jettied gable to the lower right, dormer on the left slope"""
  b=(-2.9,2.9,-2.5,2.5);H1,H,S,J=3.3,4.4,1.15,.35
- body(b,H)
+ body(b,H);back(b,'NW',H,H1)
  axis(2.9+J/2,0,0);box(0,0,(H1+H)/2+.15,J,5.0,H-H1+.3,wall)
  L=side(b,'S');tw(L,0,H,[-L/2,-1.6,-.2,.75,2.75,L/2],[(-L/2+.1,.8,-1.7,3.2),(-.3,.8,.65,3.2)],[H1+.05],True)
  for x in np.linspace(-L/2+.45,L/2-.45,9):box(x,-.08,(H1+H)/2+.05,.16,.2,H-H1-.15,pick(TIM))
@@ -300,7 +317,7 @@ def v4():
 def v5():
  """npc-house-5 · tall narrow two-storey house, gabled porch on posts over the door"""
  b=(-2.4,2.4,-2.0,2.0);H1,H,S=3.3,6.2,1.25
- body(b,H)
+ body(b,H);back(b,'NW',H,H1)
  L=side(b,'S');tw(L,0,H,[-L/2,-1.3,-.3,L/2],[(-2.2,.8,-1.4,3.2),(-1.2,.8,-.4,3.2),(-2.2,H1+.15,-1.4,H-.15),(-1.2,H1+.15,-.4,H-.15)],[H1+.05,1.9,H1+1.6],True)
  gwin(1.1,1.8,.6,True,False);gwin(1.1,H1+1.4,.6,True,False)
  L=side(b,'E');tw(L,0,H,[-L/2,-.6,L/2],[(-1.9,H1+.15,-.7,H-.15)],[H1+.05],True)
@@ -313,7 +330,7 @@ def v5():
 def v6():
  """npc-house-6 · L-shaped cottage: gable to the lower left, cross wing with the door to the lower right"""
  b=(-2.3,2.3,-3.8,3.4);w=(2.3,5.2,-.4,3.4);H,S=3.4,1.05
- body(b,H);body(w,H)
+ body(b,H);body(w,H);back(b,'NW',H);back(w,'N',H)
  L=side(b,'S');tw(L,0,H,[-L/2,-.2,L/2],[(-2.1,.8,-.3,3.3),(2.1,.8,.1,3.3)],[],True)
  gwin(-1.15,1.75,.6,True,False);gwin(1.15,1.75,.6,True,False)
  L=side((2.3,2.3,-3.8,-.4),'E');axis(2.3,-2.1,1);tw(3.4,0,H,[-1.7,-.05,1.7],[(-1.6,.8,-.2,3.3)],[],True)
@@ -330,7 +347,7 @@ def v7():
  """npc-house-7 · wide single-storey house, low slate hip roof over a veranda along the whole lower-right side"""
  set_tiles(SLATE['tiles'],SLATE['ridge'])
  R0=(-2.6,2.9,-3.6,3.6);VX=1.25;H=3.3
- b=(-2.6,VX,-3.6,3.6);body(b,H)
+ b=(-2.6,VX,-3.6,3.6);body(b,H);back(b,'NW',H)
  L=side(R0,'S');tw(L,0,H,[-L/2,-.25,L/2],[(-2.65,.8,-1.35,3.2),(.15,.8,1.35,3.2)],[],True)
  gwin(-1.4,1.75,.58,True,False);gwin(1.3,1.75,.58,True,False)
  # veranda: the house wall with the door and windows, deck, posts with knee braces, rails, stone steps
@@ -348,7 +365,7 @@ def v7():
 def v8():
  """npc-house-8 · two-storey house, hip roof with two dormers and two chimneys, gabled door hood"""
  b=(-2.6,2.6,-3.2,3.2);H1,H=3.3,6.0;S=.85
- body(b,H)
+ body(b,H);back(b,'NW',H,H1)
  L=side(b,'S');tw(L,0,H,[-L/2,-.35,1.65,L/2],[(-2.5,H1+.15,-.7,H-.15),(2.5,H1+.15,1.3,H-.15)],[H1+.05],True)
  axis(-2.6+.9,-3.2,0);box(0,-.06,1.25,1.15,.1,2.5,dark)
  for i in range(5):box(-.4+i*.2,-.12,1.25,.18,.07,2.35,pick([oak,'965027','ae6532']))

@@ -6,7 +6,7 @@
      Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: every place where the game's 2D village puts it,
      the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
      camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
-     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
+     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
      · ?map (start in the whole-village view, M toggles: the same frame and scale as the 2D village's map, to lay one over the other) -->
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif}
@@ -36,6 +36,7 @@ canvas{display:block;touch-action:none}
 import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
+import { buildWind } from './js/town3d/wind3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D;
 const seed = +(Q.get('seed') || 17), town = Q.get('town') || 'fernvale', LOW = Q.get('q') === 'low';
@@ -56,7 +57,7 @@ R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneM
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 prepareCloth(THREE, MODELS);   // banners / hanging signs become their own waving mesh (js/town3d/fx3d.js)
-const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096 });
+const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096, roads3d: !Q.has('flatroads') });
 const W = townBlocks(L, info);
 const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
@@ -64,6 +65,8 @@ S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normali
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
 // ---- effects (smoke, fire, lamps, water, cloth) and night: lamps carry the town in soft gold → amber light
 const FX = buildFX(THREE, S, L, MODELS);
+const WIND = buildWind(THREE, S, L, { leafEvery: Q.has('leaves') ? 0.15 : 2.2 });   // trees sway, leaves fall now and then, bushes shake as the hero walks through (js/town3d/wind3d.js)
+let lastX = 0, lastZ = 0;
 let night = Q.has('night') ? 1 : 0, nightShow = night, fxOn = true;
 const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
   NIGHT = { sky: new THREE.Color(0x232638), hs: new THREE.Color(0x8c86c4), hg: new THREE.Color(0x4a3428), sun: new THREE.Color(0xa0a8e0) };
@@ -155,6 +158,7 @@ function frame(t) {
   { const f = HeroMotion.frame(MOTION, P.dir.toUpperCase(), t, P.f > 0); if (f?.src) heroMat.map = texOf(f) }
   nightShow += (night - nightShow) * Math.min(1, dt * 2.5); sky(nightShow); $('nt').textContent = night ? '☀️' : '🌙';
   FX.update(t / 1000, { ppu: ppu * PR, night: nightShow });
+  WIND.update(t / 1000, dt, { x: P.x, z: P.z, moving: Math.hypot(P.x - lastX, P.z - lastZ) > 1e-4 }); lastX = P.x; lastZ = P.z;
   camera(); R.render(S, C);
   frames++; acc += raw;
   if (acc >= 0.5) { fps = frames / acc;
@@ -162,6 +166,6 @@ function frame(t) {
     frames = 0; acc = 0; worst = 0; }
   requestAnimationFrame(frame);
 }
-window.WALK = { P, L, W, draws, FX, setNight: k => { night = nightShow = k }, frame, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
+window.WALK = { P, L, W, draws, FX, WIND, setNight: k => { night = nightShow = k }, frame, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
 requestAnimationFrame(frame);
 </script></body></html>
