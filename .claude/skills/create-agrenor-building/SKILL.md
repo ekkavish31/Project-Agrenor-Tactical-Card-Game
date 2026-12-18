@@ -24,6 +24,10 @@ node "$S/check.cjs" Hotel-v5.glb
 
 The builder emits the model, site.json, compressed WebGL geometry data and meta. For another building, adapt a working copy of the builder, mark all new semantic parts at creation time, replace the Hotel-specific checks and use new output names. Keep the local axis contract consistent. Scale the AO projection for larger objects and respect its extent check. Reuse the painted atlas for shared materials. For other materials produce new seamless swatches and rebuild UVs and normal maps.
 
+## Inns for other towns (recipes)
+
+Fernvale's Hotel V5 is the original of the inn family. For another town's inn add a recipe at the end of `scripts/hotel.py` and run `python3 "$S/hotel.py" <recipe>`. Read `references/variety.md` first: a town must differ in colour by region, structure, size, land plot and small decor (colour alone does not count), plus age, one signature piece, terrain, weather layer and sign/flags. The default recipe `fernvale` must stay byte-identical to the shipped GLB.
+
 ## Art and runtime
 
 Use the approved Hotel V5 detailing standard. Map each visible bay against the source before repeating any module. Match window counts, pane patterns, frame depths, shutter hardware and sill profiles by location. Review the entrance, roof and side elevations at close range and at gameplay scale. Keep the footprint and door metadata unchanged for detail passes. See references/hotel.md for the approved examples.

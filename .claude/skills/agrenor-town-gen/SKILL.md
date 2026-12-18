@@ -49,7 +49,7 @@ realm look, and to make new 3D assets wherever towns still look repetitive.
 - `generate(seed, info, { theme: K })`. Models a theme names but the page could not load are skipped.
 - Render page: `r.html?town=<id>&seed=N` (copy `js/asset-catalog-3d.js` and `theme.js` next to `towngen.js`). Model
   names are catalog ids: gunzip `building-*.glb.gz` to `glb/building-*.glb`, copy every other `.glb` and
-  `.site.json`, and `agrenor-atlas-v1/`, `agrenor-foliage-v2/`.
+  `.site.json`, and `agrenor-atlas-v1/`, `agrenor-foliage-v3/`.
 - `node shot.cjs www <seed> out '<views JSON or ->' town=<id>` (fifth argument = extra page query).
 - Use a different seed per town; the same seed gives every town the same road shape.
 - What looked repetitive in the first themed renders and was fixed by new models (batch 13): the big domed temple in
@@ -188,10 +188,23 @@ Kinds: picket wood rail iron stone (walls.py) and hedge (trees.py, no posts). Ch
 ## Land plots (v98.1517 · 18 Dec 2026)
 
 User ask: every plot gets a defined, decorated lot that suits the place (random fence, surface by region, decor, dense detail).
-`lotPlan()` in `js/town3d/towngen.js` runs after `fencePlan()`: one rectangle per building, square to it, from the front strip
+Since v98.1521 the order is `lotBoxes()` → `fencePlan()` → `lotPlan()` (see 'Tidy plots' below). `lotPlan()` in `js/town3d/towngen.js`: one rectangle per building, square to it, from the front strip
 (to 0.3 m off the road) over the house and its back garden, never overlapping another lot, building or garden. Each lot has
 `surf`, optional `apron` (front strip), `edge` (fence · kerb · brick · stones · flowers · hedge · logs · none) and `mood`;
 its footpath gets `mat`. Looks per region: `LOT_LOOKS` in `theme.js` (key = biome snow/mine/forest, else style, else
 lake/coast, else talchor); decor by mood and spot (front row under the windows, door pair, front corners, side, back):
 `LOT_DECOR`, filtered by the town's catalog (snow towns drop flowers). Painted by `lotPainter` in `scene.js`. Layout output:
 `lots`, `paths[].mat`, props with `lot: true`. Check: `node tools/test-town-lots.cjs`.
+
+## Tidy plots (v98.1521 · 18 Dec 2026)
+
+User ask: buildings, small props, ground and fences of every plot in the right, fitting place, tidy.
+- `lotBoxes()` makes every lot first: as wide as the house (and back garden), then all lots widen together 0.1 m a step each
+  side until they meet a neighbour lot, building, road (0.25 m) or the square. Row neighbours share one boundary, no sliver.
+- `fencePlan()` tries the shape on the lot edge first (`lotLines`, 0.12 m inside): front/court = front edge + returns to the
+  house front, back = sides + back edge behind the house, ring = whole rim. A plain house fence (`why` house/job) that does not
+  fit its lot is left out. A plan/role fence that needs the old free shape keeps it and the lot is reshaped to the fence.
+- Yard props (step 5) stay inside their lot, off fence lines, square to the building (no jitter). Lot decor avoids fence lines.
+- Houses in a row ≥ 1.1 m apart; buildings of other streets keep `BACK` = 2.2 m of grass; street/wood trees never in a lot.
+- Check: `node tools/test-town-tidy.cjs --report` (per town: tight houses, slivers, props outside lot, fences off the lot
+  edge, skewed props, trees in lots — all must be 0).

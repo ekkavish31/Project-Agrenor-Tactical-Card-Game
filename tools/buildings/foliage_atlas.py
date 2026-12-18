@@ -1,6 +1,7 @@
 """Foliage atlas for the 3D trees (tools/buildings/trees.py) · procedural, no copied pictures.
-  python3 tools/buildings/foliage_atlas.py [out.png]   → foliage.png (2048×3072 RGBA, alpha = cut-out) · folder agrenor-foliage-v2 (v1 was 2048×2048 with 8 leaf cells, 4 barks)
-Layout (cells of 512 px): rows 0–3 = leaf cards, 4 per row; rows 4–5 = 8 bark strips, 256 wide × 1024 tall.
+  python3 tools/buildings/foliage_atlas.py [out.png]   → foliage.png (2048×3584 RGBA, alpha = cut-out) · folder agrenor-foliage-v3 (v2 was 2048×3072 without row 6, v1 2048×2048)
+Layout (cells of 512 px): rows 0–3 = leaf cards, 4 per row; rows 4–5 = 8 bark strips, 256 wide × 1024 tall;
+row 6 (v3, 2048×3584) = painted cells 24 oak-clump · 25 round-clump · 26 pine-paint · 27 fir-paint (look of the 2D trees).
   leaf cells : 0 broad-green · 1 round-green · 2 autumn · 3 blossom · 4 pine-needles · 5 fir-needles · 6 willow · 7 snow-needles
                8 maple · 9 birch · 10 apple · 11 flower-bush · 12 reeds · 13 cypress · 14 bush · 15 grass
   bark cells : 0 oak (deep fissures) · 1 pine (red-brown plates) · 2 willow (grey-brown ridges) · 3 dead (silver-grey)
@@ -63,6 +64,64 @@ def broad_cell(rnd,palette,n=150,L=(70,120),W=(.32,.45),flowers=None,petals=None
    r=rnd.uniform(16,24)*SS;c=jitter(rnd.choice([(196,40,34),(214,62,40),(176,30,30),(222,120,40)]),rnd,10)
    d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=c+(255,));d.ellipse([cx-r*.55,cy-r*.6,cx-r*.1,cy-r*.15],fill=(255,214,190,255))
    d.line([(cx,cy-r),(cx+r*.2,cy-r*1.4)],fill=(80,56,30,255),width=int(2*SS))
+ return im
+def star_leaf(cx,cy,R,rot,lobes=5,deep=.5,n=50):
+ """palmate leaf outline (oak / maple-like lobes) round (cx,cy)"""
+ f=lambda t:R*(1-deep+deep*abs(math.cos(lobes/2*t))**3)
+ return [(cx+f(t)*math.cos(t+rot),cy+f(t)*math.sin(t+rot)) for t in [i/n*math.tau for i in range(n)]]
+def mix(a,b,k):return tuple(int(a[i]+(b[i]-a[i])*k) for i in range(3))
+def paint_clump(rnd,dark,mid,lit,n=150,R=(30,46),lobes=5,cx0=.5,cy0=.52,rad=.44,twigs=True):
+ """painted leaf clump (atlas v3, 18 Dec 2026): small lobed leaves piled into a round clump, every leaf lit from the
+ upper left like the 2D tree paintings (dark blue-green underneath, mid green, warm yellow-green on top), with a dark
+ rim between leaves so the clump reads as many leaves, not a blur"""
+ S=CELL*SS;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
+ if twigs:
+  for i in range(5):
+   a=-math.pi/2+rnd.uniform(-1.0,1.0);L0=rnd.uniform(.25,.4)*S;x0,y0=S/2+rnd.uniform(-20,20),S*.98
+   d.line([(x0,y0),(x0+L0*math.cos(a),y0+L0*math.sin(a)*1.4)],fill=(70,50,34,255),width=int(7*SS))
+ pts=[]
+ for i in range(n):
+  a=rnd.uniform(0,math.tau);r=rad*S*math.sqrt(rnd.random())
+  x,y=S*cx0+r*math.cos(a),S*cy0+r*math.sin(a)*.92
+  # light: up-left, plus the dome of the clump (centre lit, rim dark)
+  ux,uy=(x-S*cx0)/(rad*S),(y-S*cy0)/(rad*S)
+  g=.55-.5*uy-.28*ux+.25*(1-ux*ux-uy*uy)+rnd.uniform(-.15,.15)
+  pts.append((g,x,y))
+ pts.sort()   # dark leaves first (underneath), lit leaves on top
+ for g,x,y in pts:
+  g=max(0,min(1,g));col=mix(dark,mid,g/.5) if g<.5 else mix(mid,lit,(g-.5)/.5)
+  Rr=rnd.uniform(*R)*SS;rot=rnd.uniform(0,math.tau)
+  rim=tuple(int(v*.55) for v in dark)
+  d.polygon(star_leaf(x,y,Rr*1.12,rot,lobes),fill=rim+(255,))
+  d.polygon(star_leaf(x,y,Rr,rot,lobes),fill=col+(255,))
+  hi=mix(col,(255,250,200),.28)
+  d.polygon(star_leaf(x-Rr*.18,y-Rr*.2,Rr*.5,rot,lobes),fill=hi+(255,))
+  vein=tuple(int(v*.72) for v in col)
+  for k in range(lobes):
+   t=rot+k*math.tau/lobes;d.line([(x,y),(x+Rr*.8*math.cos(t),y+Rr*.8*math.sin(t))],fill=vein+(255,),width=max(1,int(1.2*SS)))
+ return im
+def paint_sprig(rnd,dark,mid,lit,dense=1.0):
+ """painted pine tier seen from above and the side: needles shaded light on the upper side and the tip, dark under"""
+ S=CELL*SS;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
+ twigs=[((S/2,S*.98),(S/2,S*.06))]
+ for i in range(9):
+  t=.1+i*.095;y=S*.98-(S*.92)*t;side=1 if i%2 else -1;L0=S*(.4-.28*t)
+  twigs.append(((S/2,y),(S/2+side*L0,y-L0*.55)))
+ for (x0,y0),(x1,y1) in twigs:d.line([(x0,y0),(x1,y1)],fill=(84,56,38,255),width=int(4*SS))
+ strokes=[]
+ for (x0,y0),(x1,y1) in twigs:
+  L=math.hypot(x1-x0,y1-y0);m=int(L/(2.6*SS)*dense);ang=math.atan2(y1-y0,x1-x0)
+  for j in range(m):
+   t=j/max(1,m);px,py=x0+(x1-x0)*t,y0+(y1-y0)*t;nl=rnd.uniform(24,38)*SS*(1-.3*t)
+   for k in (-1,1):
+    a=ang+k*rnd.uniform(.5,1.0);ex,ey=px+nl*math.cos(a),py+nl*math.sin(a)
+    # light from above and the tip: needles pointing up and the outer ends are bright
+    g=.32-.4*math.sin(a)+.3*t+rnd.uniform(-.18,.18)+(.1 if (ey<py) else -.25)
+    strokes.append((g,px,py,ex,ey))
+ strokes.sort()
+ for g,px,py,ex,ey in strokes:
+  g=max(0,min(1,g));col=mix(dark,mid,g/.5) if g<.5 else mix(mid,lit,(g-.5)/.5)
+  d.line([(px,py),(ex,ey)],fill=col+(255,),width=max(2,int(3.2*SS)))
  return im
 def grass_cell(rnd,palette,n=70,heads=None,tall=1.0):
  """upright blades from the bottom edge (grass, reeds), optional cattail heads"""
@@ -171,13 +230,19 @@ def build(out='foliage.png'):
   needle_cell(rnd,[(30,58,36),(38,68,42),(26,50,32)],dense=1.6),
   broad_cell(rnd,[(58,92,36),(70,106,40),(50,82,32),(82,118,46)],n=210,L=(36,56),W=(.45,.58)),
   grass_cell(rnd,[(118,150,58),(134,166,66),(104,136,50),(150,176,80)],n=90,tall=.8)]
- A=Image.new('RGBA',(CELL*4,CELL*6),(0,0,0,0))
+ # row 6 (atlas v3): painted cells in the look of the 2D trees (trees.py CELL 24-27)
+ pr=random.Random(18)
+ cells+=[paint_clump(pr,(50,86,46),(84,122,42),(170,196,66),n=16,R=(96,124),lobes=7,rad=.36),
+  paint_clump(pr,(70,108,44),(124,158,50),(204,218,92),n=16,R=(92,118),lobes=7,rad=.36),
+  paint_sprig(pr,(22,52,44),(62,112,52),(170,204,84),dense=1.5),
+  paint_sprig(pr,(20,44,40),(44,88,56),(120,170,86),dense=1.7)]
+ A=Image.new('RGBA',(CELL*4,CELL*7),(0,0,0,0))
  for i,c in enumerate(cells):
   c=c.resize((CELL,CELL),Image.LANCZOS)
   # bleed colour under the transparent pixels so mip maps do not halo dark
   a=np.asarray(c)[...,3];rgb=c.convert('RGB').filter(ImageFilter.MaxFilter(9))
   m=Image.fromarray(np.where(a[...,None]>0,np.asarray(c)[...,:3],np.asarray(rgb)).astype(np.uint8))
-  m.putalpha(Image.fromarray(a));A.paste(m,((i%4)*CELL,(i//4)*CELL))
+  m.putalpha(Image.fromarray(a));A.paste(m,((i%4)*CELL,(i//4+(2 if i>=16 else 0))*CELL))
  barks=[bark_cell(rnd,(110,82,58),(40,28,22)),bark_cell(rnd,(150,86,56),(58,34,26),plates=True),
   bark_cell(rnd,(112,100,82),(46,40,34)),bark_cell(rnd,(150,144,134),(70,64,58),smooth=False),
   birch_bark(rnd),bark_cell(rnd,(128,120,108),(70,64,58),smooth=True),bark_cell(rnd,(140,80,52),(70,40,28)),
