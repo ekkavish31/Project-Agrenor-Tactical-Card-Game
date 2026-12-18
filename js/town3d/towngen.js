@@ -191,7 +191,7 @@ export function generate(seed, info, opt = {}) {
     const bc = rot(G.bcx, G.bcz, t), pos = [C[0] - bc[0] * s, C[1] - bc[1] * s], dd = rot(d.x, d.z, t), door = [pos[0] + dd[0] * s, pos[1] + dd[1] * s];
     const O = obb(C[0], C[1], G.hx * s, G.hz * s, t), M = obb(C[0], C[1], G.hx * s + 0.3, G.hz * s + 0.3, t);
     const b = { model, kind: F.kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), ...(s < 0.999 ? { s: +s.toFixed(3) } : {}),
-      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}) };
+      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}), ...(F.yard ? { ownYard: true } : {}) };
     blocks.push({ o: O, m: M, b }); buildings.push(b);
     const nr = nearRoad(door[0], door[1]);   // a footpath from the door to its road, as the 2D village walks it
     if (nr.d < 14) { const sg = nr.s, w = roads[sg.ri].w / 2, l = len(door[0] - sg.x, door[1] - sg.z) || 1; paths.push({ pts: [door, [sg.x + (door[0] - sg.x) / l * w * 0.8, sg.z + (door[1] - sg.z) / l * w * 0.8]], w: 1.3, of: buildings.length - 1 }) }
@@ -216,17 +216,24 @@ export function generate(seed, info, opt = {}) {
       }
       if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
       const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
-      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; return b }
+      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; if (F.yard) b.ownYard = true; return b }
     }
     return null;
   }
   if (has(K.fountain)) buildings.push({ model: K.fountain, kind: 'fountain', x: 0, z: 0, rot: +(R() * Math.PI * 2).toFixed(3) });
-  const fixedKinds = new Set(), missed = [];
+  const fixedKinds = new Set(), missed = [], yardProps = [];
   if (LAY) for (const F of LAY.fixed) {
     const m = has(F.model) ? F.model : K.landmarks.find(L => L.kind === F.kind)?.models[0];
-    if (m && placeFixed(m, F)) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
+    const fb = m && placeFixed(m, F);
+    if (fb) { if (!isHome(F.kind)) fixedKinds.add(F.kind.replace(/\d+$/, '')) } else missed.push(F.kind);
+    // the building's own yard (the props its painting shows round it): [model, x, z, rot] in the building's GLB frame,
+    // turned and moved with the building wherever placeFixed put it
+    if (fb && F.yard) for (const [pm, x, z, a = 0] of F.yard) { const p = rot(x * (fb.s || 1), z * (fb.s || 1), fb.rot); yardProps.push({ model: pm, at: [fb.x + p[0], fb.z + p[1]], rot: fb.rot + a, own: fb }) }
   }
   K.landmarks = K.landmarks.filter(L => !fixedKinds.has(L.kind));
+  // a plan building with its own yard is one of a kind (the heroes' home): its model is not reused for other houses
+  const own = new Set(buildings.filter(b => b.ownYard).map(b => b.model));
+  if (own.size) { K.homes = K.homes.map(H => ({ ...H, models: H.models.filter(m => !own.has(m)) })).filter(H => H.models.length); K.villager = K.villager.filter(m => !own.has(m)) }
   // reserved land of the plan (open ground or a light wood kept for later, e.g. a farm): a block nothing is built on
   const reserves = (LAY?.reserve || []).map(Z => ({ o: obb(Z.at[0], Z.at[1], Z.h[0], Z.h[1], Z.t || 0), wood: Z.wood ?? 0 }));
   for (const Z of reserves) blocks.push({ o: Z.o, m: Z.o, b: { kind: 'reserve' } });
@@ -234,13 +241,14 @@ export function generate(seed, info, opt = {}) {
   if (LAY?.fences) K.fences = { ...(K.fences || {}), ...LAY.fences };   // a plan may name its own house fence kinds
   // fixed props and trees of the plan (market stalls, the trees round the square): blocks first, so the rows leave them room
   const fixedProps = [];
-  if (LAY) for (const P of LAY.props || []) {
+  if (LAY) for (const P of [...yardProps, ...(LAY.props || [])]) {
     if (!has(P.model)) continue;
     const I = info[P.model], t = P.rot ?? Math.atan2(-P.at[0], -P.at[1]), sc = P.tree ? 0.45 : 1;   // a tree blocks only round its trunk
     const hx = (I.max[0] - I.min[0]) / 2 * sc, hz = (I.max[1] - I.min[1]) / 2 * sc, bc = rot((I.max[0] + I.min[0]) / 2 * sc, (I.max[1] + I.min[1]) / 2 * sc, t);
     const O = obb(P.at[0] + bc[0], P.at[1] + bc[1], hx, hz, t);
-    if (blocks.some(B => obbHit(O, B.o)) || nearRoad(...O.c).d < Math.min(hx, hz)) continue;
-    blocks.push({ o: O, m: obb(O.c[0], O.c[1], hx + 0.6, hz + 0.6, t), b: { kind: 'prop' } }); fixedProps.push({ ...P, rot: t });
+    // a yard prop may touch its own building and the other pieces of the same yard (crates under the lean-to)
+    if (blocks.some(B => (!P.own || (B.b !== P.own && B.b.yardOf !== P.own)) && obbHit(O, B.o)) || nearRoad(...O.c).d < Math.min(hx, hz)) continue;
+    blocks.push({ o: O, m: obb(O.c[0], O.c[1], hx + 0.6, hz + 0.6, t), b: { kind: 'prop', ...(P.own ? { yardOf: P.own } : {}) } }); const { own, ...Q } = P; fixedProps.push({ ...Q, rot: t, ...(own ? { of: own.model } : {}) });
   }
   for (const L of K.landmarks) if (L.where === 'plaza') tryPlace(pick(L.models), L.kind, 'plaza');
 
@@ -273,7 +281,7 @@ export function generate(seed, info, opt = {}) {
   //     (vegetable beds, flower beds, a small orchard or a work yard). Neighbouring plots line up into strips.
   const propR = m => { const I = info[m]; return I ? Math.max(I.max[0] - I.min[0], I.max[1] - I.min[1]) / 2 : 0.5 };
   const addProp = (m, x, z, a, r, extra = {}) => props.push({ model: m, x: +x.toFixed(2), z: +z.toFixed(2), rot: +a.toFixed(3), r: r ?? propR(m), ...extra });
-  for (const P of fixedProps) if (P.tree) trees.push({ model: P.model, x: P.at[0], z: P.at[1], a: P.rot, s: 1, fixed: true }); else addProp(P.model, P.at[0], P.at[1], P.rot, undefined, { fixed: true });
+  for (const P of fixedProps) if (P.tree) trees.push({ model: P.model, x: P.at[0], z: P.at[1], a: P.rot, s: 1, fixed: true }); else addProp(P.model, P.at[0], P.at[1], P.rot, undefined, { fixed: true, ...(P.of ? { of: P.of } : {}) });
   const free = (x, z, r, own) => inMap(x, z, 2) && nearRoad(x, z).d > r + 0.4 && len(x, z) > plaza.r + r + 0.3 &&
     !blocks.some(B => obbDist(B.o, x, z) < r + 0.25) && !pathHit(x, z, r + 0.7) && !props.some(p => len(p.x - x, p.z - z) < r + p.r + 0.15) &&
     !(own && len(x - own.door[0], z - own.door[1]) < r + 1.4);
@@ -323,11 +331,15 @@ export function generate(seed, info, opt = {}) {
   // 4b · fences: which yards get one, what kind and what shape (fencePlan below)
   fencePlan({ debug: opt.fenceDebug, K, R, has, info, blocks, props, paths, roads, plots, isHome, nearRoad, pathHit, addProp, inMap, plaza, ext, LAY });
 
+  // 4c · land plots (18 Dec 2026, user: every plot gets a defined, decorated lot that suits the place): lotPlan below
+  const lots = lotPlan({ K, R, has, info, blocks, plots, paths, buildings, props, pathHit, nearRoad, isHome, plaza, ext, free, inPlot, addProp, propR, wpick, rr, pick });
+  const inLot = (x, z, m = 0) => lots.some(T => obbDist(T, x, z) < m);   // fields and the wood keep off the lots
+
   // 5 · yards: landmarks keep their themed props; houses get one or two by the door or the side walls
   for (const B of blocks) {
-    const b = B.b, pool = (K.yards[b.kind] || []).filter(([m]) => has(m)); if (!pool.length) continue;
+    const b = B.b, pool = (K.yards[b.kind] || []).filter(([m]) => has(m)); if (!pool.length || b.ownYard) continue;   // a plan yard is already dressed
     const home = isHome(b.kind), sigs = ((K.sig || {})[b.kind] || []).filter(has);
-    const [lo, hi] = home && K === K0 && !K0.ctx ? [1, 3] : K.count[b.kind] || [1, 3]; let want = Math.min(MAX_PROPS, Math.round(rr(lo, hi))), placed = 0;
+    const [lo, hi] = home && K === K0 && !K0.ctx ? [1, 3] : K.count[b.kind] || [1, 3]; let want = Math.max(0, Math.min(MAX_PROPS - (B.lotDecor || 0), Math.round(rr(lo, hi)) - (home ? B.lotDecor || 0 : 0))), placed = 0;
     const f = b.face, rgt = [-f[1], f[0]], O = B.o, ef = ext(O, f), er = ext(O, rgt);
     for (let at = 0; at < 160 && placed < want; at++) {
       const m = placed < sigs.length ? sigs[placed] : wpick(pool), r = propR(m);
@@ -421,7 +433,7 @@ export function generate(seed, info, opt = {}) {
     if (nr.d < 2 || nr.d > 28) continue;
     const tl = len(nr.s.tx, nr.s.tz) || 1, ax = [nr.s.tx / tl, nr.s.tz / tl], F = { c: [cx, cz], h: [rr(6, 10), rr(4.5, 7)], ax: [ax, [-ax[1], ax[0]]], crop: pick(K.crops) };
     const pts = obbPoints(F, 1.5);
-    if (!pts.every(([x, z]) => inMap(x, z, 3)) || pts.some(([x, z]) => nearRoad(x, z).d < 1 || pathHit(x, z, 1) || inPlot(x, z, 1) || inField(x, z, 1.5))) continue;
+    if (!pts.every(([x, z]) => inMap(x, z, 3)) || pts.some(([x, z]) => nearRoad(x, z).d < 1 || pathHit(x, z, 1) || inPlot(x, z, 1) || inLot(x, z, 1) || inField(x, z, 1.5))) continue;
     if (blocks.some(B => obbHit(F, B.m))) continue;
     fields.push(F);
   }
@@ -437,18 +449,19 @@ export function generate(seed, info, opt = {}) {
     const p = Z ? Z.wood : dc > S - 10 ? 0.85 : dc > VR + 8 ? 0.45 : near > 12 ? 0.08 : 0;
     if (R() > p) continue;
     const s = rr(0.55, 0.8), r = 3 * s;
-    if (nearRoad(x, z).d < r + 1 || dc < plaza.r + 3 || near < r + 1.5 || pathHit(x, z, r + 0.5) || inPlot(x, z, r * 0.6) || inField(x, z, r * 0.5) || props.some(q => len(q.x - x, q.z - z) < r * 0.5 + q.r)) continue;
+    if (nearRoad(x, z).d < r + 1 || dc < plaza.r + 3 || near < r + 1.5 || pathHit(x, z, r + 0.5) || inPlot(x, z, r * 0.6) || inLot(x, z, r * 0.5) || inField(x, z, r * 0.5) || props.some(q => len(q.x - x, q.z - z) < r * 0.5 + q.r)) continue;
     if (trees.some(t => len(t.x - x, t.z - z) < (t.s + s) * 2.6)) continue;
     trees.push({ model: WOOD.length ? wpick(WOOD) : null, x: +x.toFixed(2), z: +z.toFixed(2), s: +s.toFixed(2), k: Math.floor(R() * 3), a: +(R() * 6.28).toFixed(2) });
   }
 
   return {
     seed, half: S, plaza, roads: roads.map(r => ({ w: r.w, type: r.type, ctrl: r.ctrl.map(p => p.map(v => +v.toFixed(2))), pts: r.pts.filter((_, i) => i % 2 === 0 || i === r.pts.length - 1).map(p => p.map(v => +v.toFixed(2))) })),
-    paths: paths.map(p => ({ w: p.w, pts: p.pts.map(q => q.map(v => +v.toFixed(2))) })),
+    paths: paths.map(p => ({ w: p.w, ...(p.mat ? { mat: p.mat } : {}), pts: p.pts.map(q => q.map(v => +v.toFixed(2))) })),
+    lots,
     buildings, props: props.filter(p => p.model).map(({ r, ...p }) => p), lamps, trees,
     plots: plots.map(P => ({ kind: P.kind, c: P.o.c.map(v => +v.toFixed(2)), h: P.o.h.map(v => +v.toFixed(2)), ax: P.o.ax.map(a => a.map(v => +v.toFixed(4))) })),
     fields: fields.map(F => ({ crop: F.crop, c: F.c.map(v => +v.toFixed(2)), h: F.h.map(v => +v.toFixed(2)), ax: F.ax.map(a => a.map(v => +v.toFixed(4))) })),
-    theme: K.name, ground: K.ground || 'grass', stats: { placed: buildings.length, homes: buildings.filter(b => isHome(b.kind)).length, plots: plots.length, fenced: buildings.filter(b => b.fenced).length, fences: props.filter(p => p.fence && !p.post).length, fields: fields.length, maxHomes: K.villagers, props: props.length, ...(LAY ? { fixed: buildings.filter(b => b.fixed).length, missed } : {}) },
+    theme: K.name, ground: K.ground || 'grass', stats: { placed: buildings.length, homes: buildings.filter(b => isHome(b.kind)).length, plots: plots.length, fenced: buildings.filter(b => b.fenced).length, fences: props.filter(p => p.fence && !p.post).length, lots: lots.length, lotDecor: props.filter(p => p.lot).length, fields: fields.length, maxHomes: K.villagers, props: props.length, ...(LAY ? { fixed: buildings.filter(b => b.fixed).length, missed } : {}) },
   };
 }
 
@@ -674,3 +687,100 @@ function obbHitF(A, B) {
   return true;
 }
 function obbDistF(O, x, z) { const dx = x - O.c[0], dz = z - O.c[1], u = Math.abs(dx * O.ax[0][0] + dz * O.ax[0][1]) - O.h[0], v = Math.abs(dx * O.ax[1][0] + dz * O.ax[1][1]) - O.h[1]; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) }
+
+// ---------------------------------------------------------------- land plots (18 Dec 2026 · user: "every plot gets a defined,
+// beautiful lot: random fence, a lot surface that suits the place (grass, stone, tile …), decor, dense detail and variety")
+// Every building gets a lot: a rectangle square to it from its front strip (to 0.3 m off the road) over the house and its
+// back garden, as wide as the gaps to its neighbours allow. The town's look (theme K.lots, from LOT_LOOKS in theme.js)
+// gives the yard surface, the front strip (apron), the footpath material, the edge where no fence stands and a decor
+// mood (cottage · tidy · rustic · garden · grand) whose props stand by the door, at the front corners, beside the house
+// and on open ground behind it. Lots never overlap another lot, building or back garden; decor never blocks a door,
+// path or road (free()). The ground painter (scene.js) draws surface, apron and edge; props go in `props` with lot: true.
+const LOT_ROLE = { temple: 'paved', hall: 'paved', guild: 'paved', inn: 'paved', market: 'paved', shop: 'apron', bakery: 'apron', healer: 'garden',
+  smith: 'work', forge: 'work', warehouse: 'work', work: 'work', farm: 'work' };
+const LOT_MOOD = { temple: 'grand', hall: 'grand', guild: 'grand', inn: 'tidy', shop: 'tidy', bakery: 'tidy', healer: 'garden', smith: 'rustic', forge: 'rustic',
+  warehouse: 'rustic', work: 'rustic', farm: 'rustic' };
+const LOT_MAX = { 'garden-pond-lilies': 1, 'decor-laundry-line': 2, 'street-well': 2, 'garden-chicken-coop': 2, 'kit-statue': 2, 'decor-chopping-block': 2, 'decor-stepping-stones': 3 };
+function lotPlan(E) {
+  const { K, R, has, blocks, plots, paths, buildings, props, pathHit, nearRoad, isHome, plaza, ext, free, inPlot, addProp, propR, wpick, rr, pick } = E;
+  const LK = K.lots; if (!LK) return [];
+  const out = [], boxes = [], used = new Map();
+  const W2 = (list, fb) => { const l = (list || []).filter(([, w]) => w > 0); return l.length ? wpick(l) : fb };
+  const order = blocks.filter(B => B.b?.door && !['fountain', 'reserve', 'prop'].includes(B.b.kind))
+    .sort((A, B) => (isHome(A.b.kind) ? 1 : 0) - (isHome(B.b.kind) ? 1 : 0));
+  for (const B of order) {
+    const b = B.b, f = b.face, rg = [-f[1], f[0]], O = B.o, ef = ext(O, f), er = ext(O, rg), c = O.c, home = isHome(b.kind);
+    const W = (u, v) => [c[0] + rg[0] * u + f[0] * v, c[1] + rg[1] * u + f[1] * v];
+    const box = (u0, u1, v0, v1, k = 0) => ({ c: W((u0 + u1) / 2, (v0 + v1) / 2), h: [(u1 - u0) / 2 - k, (v1 - v0) / 2 - k], ax: [rg, f] });
+    const kerb = b.fixed ? -1.3 : 0;   // a fixed plan's building may stand a little over the kerb (fit rg), its lot too
+    const clear = (x, z, m = 0.3) => nearRoad(x, z).d > m + kerb && Math.hypot(x - plaza.x, z - plaza.z) > plaza.r + 0.4;
+    const hitsOther = o => blocks.some(Q => Q !== B && obbHitF(o, Q.o)) || boxes.some(Q => obbHitF(o, Q)) || plots.some(P => P !== B.plot && obbHitF(o, P.o));
+    const rim = (o, step = 0.5) => { const pts = []; for (const [a, bb] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
+      const n = Math.max(1, Math.ceil(2 * Math.max(o.h[0], o.h[1]) / step)); for (let k = 0; k < n; k++) { const t = k / n, su = a[0] + (bb[0] - a[0]) * t, sv = a[1] + (bb[1] - a[1]) * t;
+        pts.push([o.c[0] + o.ax[0][0] * o.h[0] * su + o.ax[1][0] * o.h[1] * sv, o.c[1] + o.ax[0][1] * o.h[0] * su + o.ax[1][1] * o.h[1] * sv]) } } return pts };
+    // front strip: walk out from the box front while the strip stays off the road, the square and other buildings
+    let fd = 0; const cap = home ? 3.5 : 7;
+    while (fd < cap) { const v = ef + fd + 0.2, ok = [-1, -0.5, 0, 0.5, 1].every(s => { const [x, z] = W(s * er, v); return clear(x, z) && !blocks.some(Q => Q !== B && obbDistF(Q.o, x, z) < 0.15) }); if (!ok) break; fd += 0.2 }
+    fd = Math.max(0, fd - 0.1);
+    // back: the back garden when there is one, else open ground behind the house
+    let bds = [home ? 3.2 : 4.5, 2.2, 1.2, 0.5, 0], smin = 0;
+    if (B.plot) { const P = B.plot.o, vfar = (P.c[0] - c[0]) * f[0] + (P.c[1] - c[1]) * f[1] - P.h[1]; bds = [-vfar - ef]; smin = Math.max(0, P.h[0] - er) }
+    let got = null;
+    for (const bd of bds) { for (const sm of [1.2, 0.8, 0.5, 0.25, 0].filter(s => s >= smin - 1e-6)) {
+      const fdx = fd; const o = box(-er - sm, er + sm, -ef - bd, ef + fdx);
+      if (!rim(o).every(([x, z]) => clear(x, z, 0.25))) continue;
+      if (hitsOther(box(-er - sm, er + sm, -ef - bd, ef + fdx, 0.06))) continue;
+      got = { o, sm, bd }; break } if (got) break }
+    if (!got) for (const [sm, bd, f2] of [[0, bds[0], fd], [0, 0, fd], [0, 0, 0]]) {   // tight rows: as wide as the house, then the house and its front strip only
+      const o = box(-er - sm, er + sm, -ef - bd, ef + f2); if (rim(o).every(([x, z]) => clear(x, z, 0.2)) && !hitsOther(box(-er - sm, er + sm, -ef - bd, ef + f2, 0.06))) { got = { o, sm, bd }; fd = f2; break } }
+    if (!got) continue;
+    const { o, sm, bd } = got, uw = er + sm;
+    boxes.push(o);
+    // the look: yard surface, apron, edge, footpath, mood
+    const role = home ? 'home' : LOT_ROLE[b.kind.replace(/\d+$/, '')] || 'apron';
+    let surf = role === 'paved' ? W2(LK.paved, 'flag') : role === 'work' ? W2(LK.work, 'earth') : R() < (LK.paveShare || 0) ? W2(LK.paved, 'flag') : W2(LK.home, 'lawn');
+    if (role === 'garden') surf = W2(LK.home, 'lawn');
+    let apron = home ? W2(LK.apron, null) : role === 'work' ? W2(LK.work, null) : W2(LK.paved, null);
+    if (apron === surf || fd < 0.4) apron = null;
+    const edge = b.fenced && ['front', 'court', 'ring'].includes(b.fenced.shape) ? 'fence' : role === 'paved' ? 'kerb' : W2(LK.edge, 'none');
+    const bi = buildings.indexOf(b), path = paths.find(p => p.of === bi);
+    const paved = /flag|slate|sandstone|cobble|brick|terracotta|whitetile|glaze/;
+    if (path) path.mat = paved.test(apron || '') && R() < 0.6 ? apron : paved.test(surf) ? surf : W2(LK.walk, 'gravel');
+    const mood = home ? W2(LK.moods, 'cottage') : LOT_MOOD[b.kind.replace(/\d+$/, '')] || 'tidy';
+    const D = (LK.decor || {})[mood] || {}, cand = sp => (D[sp] || []).filter(m => has(m) && (used.get(m) || 0) < (LOT_MAX[m] ?? 1e9));
+    // decor, spot by spot; each prop must stand free (off roads, paths, doors, other props) and inside the lot
+    let n = 0; const inside = (x, z, r) => obbDistF({ c: o.c, h: [o.h[0] - r, o.h[1] - r], ax: o.ax }, x, z) === 0;
+    // like free(), but a prop may stand against its own house wall (planters under the windows)
+    const lfree = (x, z, r) => nearRoad(x, z).d > r + 0.3 && !blocks.some(Q => obbDistF(Q.o, x, z) < (Q === B ? r * 0.55 : r + 0.25)) && !pathHit(x, z, r + 0.45) &&
+      !props.some(p => Math.hypot(p.x - x, p.z - z) < r + p.r + 0.1) && Math.hypot(x - b.door[0], z - b.door[1]) > r + 0.9;
+    const put = (m, u, v, a) => { const r = propR(m), [x, z] = W(u, v); if (!inside(x, z, Math.min(r, 0.3)) || !lfree(x, z, r) || inPlot(x, z, r * 0.6)) return false;
+      addProp(m, x, z, a, r, { lot: true, of: b.model }); used.set(m, (used.get(m) || 0) + 1); n++; return true };
+    const du = (b.door[0] - c[0]) * rg[0] + (b.door[1] - c[1]) * rg[1], faceA = Math.atan2(-f[1], f[0]) - Math.PI / 2, sideA = sg => Math.atan2(-rg[1] * sg, rg[0] * sg) - Math.PI / 2;
+    if (fd >= 0.7 && cand('door').length) {   // a matching pair either side of the door
+      const m = pick(cand('door')), r = propR(m), v = ef + Math.min(fd * 0.5, 0.9);
+      for (const sg of [-1, 1]) put(m, du + sg * (0.95 + r), v, faceA);
+    }
+    if (fd >= 0.45 && cand('front').length) {   // a row under the front windows: one kind per house, an even beat, the door left clear
+      const m = pick(cand('front')), r = propR(m), step = Math.max(1.3, 2 * r + 0.5);
+      if (r < 0.55) for (let u = -er + r + 0.3; u <= er - r - 0.3; u += step) if (Math.abs(u - du) > r + 1.2) put(m, u, ef + r + 0.05, faceA);
+    }
+    if (fd >= 0.6) for (const sg of [-1, 1]) { const cs = cand('corner'); if (!cs.length || R() < 0.15) continue;   // front corners
+      const m = pick(cs), r = propR(m); put(m, sg * (uw - r - 0.15), ef + fd - r - 0.1, faceA) }
+    if (sm >= 0.6) for (const sg of [-1, 1]) { const cs = cand('side'); if (!cs.length || R() < 0.25) continue;   // beside the house
+      const m = pick(cs), r = propR(m); if (r * 2 > sm + 0.6) continue; put(m, sg * (er + sm / 2), rr(-ef + r, ef - r), sideA(-sg)) }
+    if (!B.plot && bd >= 1.8 && cand('back').length && R() < 0.75) {   // open ground behind
+      const m = pick(cand('back')), r = propR(m); if (r < bd / 2 + 0.6) put(m, rr(-er * 0.5, er * 0.5), -ef - bd / 2, faceA + (R() < 0.5 ? 0 : Math.PI)) }
+    // a clipped hedge along the lot sides (the 'hedge' edge), where there is room beside the house
+    let edgeOut = edge;
+    if (edge === 'hedge') { const H = [[2, 'plant-hedge-2'], [1, 'plant-hedge-1']].filter(([, m]) => has(m)); let k = 0;
+      if (H.length && sm >= 0.45) for (const sg of [-1, 1]) { let v = ef + fd - 0.4; while (v > -ef - bd + 0.6) { const pc = H.find(([l]) => l <= v - (-ef - bd) - 0.3); if (!pc) break; const [x, z] = W(sg * (uw - 0.25), v - pc[0] / 2);
+        if (free(x, z, 0.3) && !inPlot(x, z, 0.1)) { addProp(pc[1], x, z, Math.atan2(-f[1], f[0]), 0.3, { lot: true, edge: true, of: b.model }); k++ } v -= pc[0] } }
+      if (!k) edgeOut = 'flowers' }
+    B.lotDecor = n;
+    const rec = { of: b.id || b.model, kind: b.kind, c: o.c.map(v => +v.toFixed(2)), h: o.h.map(v => +v.toFixed(2)), ax: o.ax.map(a => a.map(v => +v.toFixed(4))), surf, edge: edgeOut, mood };
+    if (apron) { const A = box(-uw, uw, ef, ef + fd); rec.apron = { surf: apron, c: A.c.map(v => +v.toFixed(2)), h: A.h.map(v => +v.toFixed(2)) } }
+    b.lot = { surf, apron, edge: edgeOut, mood };
+    out.push(rec);
+  }
+  return out;
+}
