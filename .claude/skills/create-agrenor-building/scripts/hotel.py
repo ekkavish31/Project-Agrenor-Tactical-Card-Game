@@ -2,11 +2,16 @@ from math import *
 import random as R,numpy as np,struct,json,gzip,base64,sys
 # python3 hotel.py [recipe]  ·  recipes at the end of this file; default fernvale = Hotel V5
 RECIPE=sys.argv[1] if len(sys.argv)>1 else 'fernvale'
+# python3 hotel.py <recipe> snow  ·  writes only the snow overlay (inn-<recipe>.snow.glb), a separate layer for winter/snow towns
+SNOWPASS=len(sys.argv)>2 and sys.argv[2]=='snow';EMIT=not SNOWPASS;SNOWC='eef3fb'
 R.seed(24)
 pick=R.choice
 wood='71422c';dark='3c2120';oak='a26136';edge='ce9154';brass='eaa445';iron='30232a';wall='ffe5bc';light='ffbc39';cream='ffe1ac'
 rock='b89982 c9ab8f d7b799 e4c7a6 b89c8b'.split()
 red='913e31 ad5038 b35035 9d4834 b85c3d 9d4431 b24c36 96402e'.split()
+# log-lodge style (Thornwatch): LOG walls, ROOF='plank' shakes
+LOG=False;ROOF='tile'
+LOGC='6b4a2e 7a5434 5e4128 70502f'.split();PLANKS='8a5a34 7a4a2a 9b6a3f 85603a'.split();ENDG='c39a68'
 leaves='354619 65721a 819324 496121 2e521a 698c29'.split()
 V=[];C=[];F=[];lamps=[]
 def axis(x=0,y=0,a=0):
@@ -30,11 +35,12 @@ def trigger(name,x,y):
  site['doors'].append(dict(role=name,x=u,y=v,nx=B,ny=-A,r=.86))
 rand=R.Random(25);rr=rand.uniform
 def face(c,*p):
+ if not EMIT:return
  typ=0
  if c in red:typ=1
  elif c in rock:typ=2
  elif c==wall:typ=3
- elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523'):typ=4
+ elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523')+tuple(LOGC)+tuple(PLANKS)+(ENDG,):typ=4
  elif c in (light,'ffdf68'):typ=5
  elif c in leaves:typ=6
  if len(p)==4:
@@ -251,9 +257,32 @@ def win(x,y,z,w=1,sh=True,style='lead'):
    box(u-k*.033,y-.256,t,W*.79,.022,.049,iron)
    cyl(u-k*W*.51,y-.25,t,.036,.148,iron,6)
    for l in [-1,1]:gem(u+l*.105,y-.274,t,.021,brass)
+def snowcap(w,d,z,s,hip,e):
+ # light snow on the upper roof and ridge, ragged lower edge (snow pass only)
+ global EMIT
+ if not SNOWPASS:return
+ EMIT=True
+ for k in [-1,1]:
+  m=max(2,round(d/.45))
+  for j in range(m):
+   v=(j+.5)/m*d-d/2
+   top=w/2-(max(0,v-e) if hip else 0)
+   u0=w/2*R.uniform(.42,.74)
+   if top-u0<.15:continue
+   box(k*(w/2-(u0+top)/2),v,z+s*(u0+top)/2+.29,top-u0,d/m+.04,.08,SNOWC,-k*s)
+ L=(e+d/2)
+ box(0,(e-d/2)/2,z+s*w/2+.33,.42,L,.16,SNOWC)
+ if hip:
+  q=max(2,round(w/.45))
+  for j in range(q):
+   x=(j+.5)/q*w-w/2;u0=w/2*R.uniform(.42,.74);top=w/2-abs(x)
+   if top-u0<.15:continue
+   box(x,d/2-(u0+top)/2,z+s*(u0+top)/2+.29,w/q+.04,top-u0,.08,SNOWC,0,-s)
+ EMIT=False
 def roof(w,d,z,s,tile=.34,hip=False):
  # hip=True slopes the +d/2 end down to the eaves like the 2D art (no tall back gable)
  e=d/2-w/2 if hip else d/2
+ snowcap(w,d,z,s,hip,e)
  for k in [-1,1]:
   if not hip:box(k*w/4,0,z+s*w/4,w/2,d,.21,wood,-k*s)
   else:solid(*[[(k*w/2,-d/2,z+t),(k*w/2,d/2,z+t),(0,e,z+s*w/2+t),(0,-d/2,z+s*w/2+t)][::k] for t in (-.105,.105)],wood)
@@ -274,7 +303,7 @@ def roof(w,d,z,s,tile=.34,hip=False):
     v=(j+.5-i%2*.5)*b-d/2;h=b
     if i%2 and j in (0,m):h=b/2;v-=copysign(b/4,v)
     if hip and v>d/2-u:continue
-    box(k*(w/2-u),v,z+s*u+.148,a+.038,h-.009,.108,pick(red),-k*(s-.135))
+    box(k*(w/2-u),v,z+s*u+.148,a+.038,h-.009,.108,pick(PLANKS if ROOF=='plank' else red),-k*(s-.135))
   for j in ([-1] if hip else [-1,1]):
    box(k*w/4,j*(d/2+.117),z+s*w/4-.122,w/2+.11,.101,.081,dark,-s*k)
    for idx in range(max(2,int(w*.87))):
@@ -299,7 +328,7 @@ def roof(w,d,z,s,tile=.34,hip=False):
    for j in range(q+i%2):
     x=(j+.5-i%2*.5)*lat-w/2
     if abs(x)>w/2-u:continue
-    box(x,d/2-u,z+s*u+.148,lat-.009,a+.038,.108,pick(red),0,-(s-.135))
+    box(x,d/2-u,z+s*u+.148,lat-.009,a+.038,.108,pick(PLANKS if ROOF=='plank' else red),0,-(s-.135))
   solid(*[[(-w/2,d/2,z+t),(w/2,d/2,z+t),(0,e,z+s*w/2+t)] for t in (-.105,.105)],wood)
   for k in [-1,1]:
    # hip ridge: wide rolled caps hide the cut tile ends on both faces
@@ -309,15 +338,24 @@ def roof(w,d,z,s,tile=.34,hip=False):
     solid(ridge(d/2-p0*w/2+.02,.23,k*(1-p0)*w/2,-(1-p0)*s*w/2),ridge(d/2-p0*w/2,.24,k*(1-p0)*w/2,-(1-p0)*s*w/2),'813721')
   gem(0,e,z+s*w/2+.145,.175,oak)
 PLINTH=2  # stone courses at the wall foot (0.35 m each)
+def logx(x,y,z,L,r,c):
+ # one round log along local x, with lighter end grain
+ ring=lambda xx,rr_:[(xx,y+rr_*cos(i*tau/8),z+rr_*sin(i*tau/8)) for i in range(8)]
+ solid(ring(x-L/2,r),ring(x+L/2,r),c)
+ for k in [-1,1]:solid(ring(x+k*L/2,r*.8),ring(x+k*(L/2+.012),r*.8),ENDG)
 def facade(w,h,n,entry=False,bal=False):
  for i in range(PLINTH):
   m=round(w/.69)
   for j in range(m):box((j+.5)*w/m-w/2,-.05,.19+.35*i,w/m-.017,.27,.327,pick(rock))
- for z in [.78,3.66,h-.1]+([6.62] if h>8.5 else []):box(0,-.09,z,w+.21,.25,.19,wood)
+ if LOG:
+  # horizontal logs with crossed, overhanging corner ends
+  for z in np.arange(.86,h,.3):logx(0,-.04,z,w+.62,.165,pick(LOGC))
+ else:
+  for z in [.78,3.66,h-.1]+([6.62] if h>8.5 else []):box(0,-.09,z,w+.21,.25,.19,wood)
  side=n==5 and B==1
  gallery=n==3 and bal
  bays=[-6,-2.65,.62,3.6,6] if side else ([-w/2,0,w/2] if gallery else list(np.linspace(-w/2,w/2,n+1)))
- for i,x in enumerate(bays):
+ for i,x in enumerate([] if LOG else bays):
   if n==2 and w==5.84 and i==1:
    box(x,-.077,1.98,.19,.22,3.36,wood)
    continue
@@ -373,14 +411,16 @@ def facade(w,h,n,entry=False,bal=False):
   for x in [-w*.26,w*.26]:
    box(x,-1.18,4.29,w*.35,.34,.33,oak);flowers(x,-1.27,4.55,w*.36)
 def house(x,y,w,d,h,s,a,n,hip=True):
- axis(x,y,a);box(0,0,h/2,w,d,h,wall)
+ axis(x,y,a);box(0,0,h/2,w,d,h,'3a2a1c' if LOG else wall)
  place("wall",0,0,w+.29,d+.29)
- solid(*[[(-w/2,j,h),(w/2,j,h),(0,j-(w/2 if hip and j>0 else 0),h+s*w/2)] for j in [d/2,-d/2]],wall)
+ solid(*[[(-w/2,j,h),(w/2,j,h),(0,j-(w/2 if hip and j>0 else 0),h+s*w/2)] for j in [d/2,-d/2]],'3a2a1c' if LOG else wall)
  roof(w+.98,d+1,h-s*.49,s,hip=hip)
  for i in [0,2]:
   axis(x,y,a);u,v,_=pt(0,(i-1)*d/2,0);axis(u,v,a+i)
   facade(w,h,1 if not a else 2,not a and not i,False if a else not i)
-  if not(hip and i==2):box(0,-.09,h+s*w/4,.21,.21,s*w/2,wood)
+  if LOG:
+   for zz in np.arange(h+.15,h+s*w/2-.2,.3):logx(0,-.04,zz,max(.3,w-2*(zz-h)/s),.16,pick(LOGC))
+  elif not(hip and i==2):box(0,-.09,h+s*w/4,.21,.21,s*w/2,wood)
   if i==0:
    for k in [-1,1]:
     for j in range(1,10):
@@ -408,6 +448,7 @@ def house(x,y,w,d,h,s,a,n,hip=True):
    solid(*[[(-.73,q,h+1.22),(.73,q,h+1.22),(0,q,h+1.89)] for q in [.97,-.97]],wood)
    roof(1.94,2.26,h+1,.91,.31)
 def veranda(x,y,w,a=0,cloth=False):
+ global EMIT
  axis(x,y-.0,a)
  m=round(w/(.48 if cloth else .37))
  for i in range(m):
@@ -420,8 +461,10 @@ def veranda(x,y,w,a=0,cloth=False):
    box(u,-1.74,2.81,w/m,.08,.24,c)
    for j in range(5):box(u+(j-2)*w/m/5,-1.74,2.682+.012*j*(j-4),w/m/5,.08,.09,c)
   else:
-   for j in range(8):box(u,-.18-.355*j,3.535-.102*j,w/m-.01,.399,.11,pick(red),0,.165)
+   for j in range(8):box(u,-.18-.355*j,3.535-.102*j,w/m-.01,.399,.11,pick(PLANKS if ROOF=='plank' else red),0,.165)
  if not cloth:box(0,-1.41,3.05,w,2.79,.105,wood,0,.287)
+ if not cloth and SNOWPASS:
+  EMIT=True;box(0,-1.25,3.29,w-.1,1.9,.07,SNOWC,0,.287);EMIT=False
  if not cloth:box(0,-2.80,2.71,w+.1,.2,.21,wood)
  for u in ([-w/2+.15,w/2-.15] if cloth else [-w/2+.23,w/2-.22]):
   if not cloth:
@@ -718,6 +761,30 @@ def woodpile(x,y,w):
    cyl(x-w/2+.16+i*.32+(j%2)*.16,y,.18+j*.3,.15,.6,pick(['8a5a34','9b6a3f','7a4a2a']),8)
  box(x,y,1.38,w+.3,.9,.08,wood,0,.2)
 
+def antlers(x,y,z):
+ # Thornwatch signature: stag antlers on a shield board above the door
+ box(x,y-.05,z,.7,.08,.5,oak);box(x,y-.1,z,.5,.06,.36,wood)
+ gem(x,y-.2,z-.05,.13,'e6d8bc')
+ for k in [-1,1]:
+  px,pz=x+k*.08,z+.05
+  for t in range(7):
+   nx,nz=px+k*.13,pz+.11+.01*t
+   box((px+nx)/2,y-.2,(pz+nz)/2,.13,.06,.06,'e6d8bc',k*.85)
+   if t in (2,4,6):box(nx-k*.02,y-.2,nz+.12,.05,.05,.22,'e6d8bc',0)
+   px,pz=nx,nz
+def side_windows(x,y,a,P,z=2.12):
+ # extra ground-floor windows on a wall that the Fernvale plan leaves blank
+ axis(x,y,a)
+ for u in P:win(u,0,z,.9,False)
+ axis()
+def pelt_rack(x,y,w):
+ # hides stretched on a pole frame
+ for k in [-1,1]:box(x+k*w/2,y,1.1,.12,.12,2.2,wood);box(x+k*w/2,y,.06,.4,.4,.12,dark)
+ box(x,y,2.15,w+.2,.12,.12,oak)
+ for i in range(int(w/.75)):
+  u=x-w/2+.45+i*.75;col=pick(['8a5a34','6f4a2c','a37244','5b3d24'])
+  box(u,y-.05,1.45,.55,.05,1.25,col);box(u,y-.05,2.05,.62,.04,.1,col)
+  for k in [-1,1]:box(u+k*.3,y-.05,1.45,.04,.06,1.3,wood)
 GREY_STONE={'b89982':'8d8f94','c9ab8f':'9a9ca1','d7b799':'a8a9ad','e4c7a6':'b6b7ba','b89c8b':'85878d','776455':'7d7f85','645453':'5f6167'}
 RECIPES={
  'fernvale':dict(build=fernvale),
@@ -742,6 +809,17 @@ RECIPES={
    chimneys([(-6.35,-5.2,12.6),(9.38,-1.4,12.9),(.64,1.21,14.0)]),pots([(-3,-7.56),(1.68,-7.56)]),
    barrels([(2.87,-7.24),(-4.03,-7.42)]),porch_vines(),door_vines(),sign(),pilasters(),
    banners([(-3.9,-9.2),(2.6,-9.2)],'3d5a86'))),
+ 'thornwatch':dict(  # hunters' lodge in the forest · log walls · shake roof · compact T plan
+  log=True,roof='plank',
+  palette={'b89982':'6f6a5e','c9ab8f':'7a7466','d7b799':'857e6f','e4c7a6':'908979','b89c8b':'66614f','776455':'6f6a5e','645453':'5a5546',
+   'c3592b':'6b4a2e','d06735':'7a5434','e17c41':'5e4128','813721':'4a3220','707640':'3f5230','565f30':'33452a','808144':'4c6138'},
+  wear=1.2,
+  plot=dict(w=26,d=22,fence='wall-palisade',yard='packed-earth',gate='front'),
+  build=lambda:(house(-.65,-1.,5.95,12.,6.72,.8,0,5,hip=False),house(-7.39,.6,5.9,7.,5.8,.8,1,3,hip=False),
+   veranda(-7.52,-2.35,6.8),
+   chimneys([(-6.35,1.2,9.3),(.64,1.21,10.3)]),pots([(-3,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),door_vines(),sign(),pilasters(),antlers(-.65,-7.1,6.3),
+   side_windows(2.325,-1.,1,[-4.4,-1.4,1.6,4.4]),pelt_rack(3.9,-6.4,2.6),woodpile(3.3,2.6,2.4),crates([(1.9,-8.2,1)]))),
  'northgate':dict(  # mountain pass fort · long steep wings · slate · weathered
   palette=dict(GREY_STONE,**{'913e31':'4a4f5a','ad5038':'5a606c','b35035':'555b66','9d4834':'4f5560','b85c3d':'636a76','9d4431':'4b5059','b24c36':'59606b','96402e':'474c56',
    'c3592b':'3f444d','d06735':'4a4f58','e17c41':'555a63','813721':'30343b','ac3924':'7a2a22','ffe0ac':'e6dcc6'}),
@@ -754,7 +832,7 @@ RECIPES={
    cart(4.6,-6.9),woodpile(-13.,-2.2,2.6),crates([(-12.6,-6.6,2)]))),
 }
 RC=RECIPES[RECIPE]
-PALETTE=RC.get('palette',{});WEAR=RC.get('wear',1);PLINTH=RC.get('plinth',2)
+PALETTE=RC.get('palette',{});WEAR=RC.get('wear',1);PLINTH=RC.get('plinth',2);LOG=RC.get('log',False);ROOF=RC.get('roof','tile')
 RC['build']()
 OUT='' if RECIPE=='fernvale' else 'inn-'+RECIPE+'.'
 if OUT:site.update(recipe=RECIPE,plot=RC['plot'])
@@ -766,7 +844,7 @@ print(len(v),len(f))
 ext=np.linalg.norm(v-[0,0,5],axis=1).max()
 # the AO bake covers 16.9 m around (0,0,5); bigger recipes bake on a shrunk copy (same directions, coarser texels)
 vb=v if ext<16.9 else ((v-[0,0,5])*(16.5/ext)+[0,0,5]).astype('f')
-open(OUT+'site.json','w').write(json.dumps(site,indent=2))
+SNOWPASS or open(OUT+'site.json','w').write(json.dumps(site,indent=2))
 import ctypes as ct,io
 
 
@@ -784,8 +862,8 @@ c[t==3,:3]=np.clip(c[t==3,:3]*(.97+.072*m[t==3,None]),0,255)
 c[:,:3]=np.clip(c[:,:3]*np.where(t==5,1, (.49+.61*ao)*np.choose(t.astype(int),[1,1.085,1.14,1.082,1.32,1,1.19,1]))[:,None],0,255)
 png=open('paint.png','rb').read()
 data=v.tobytes()+c.tobytes()+f.tobytes()+uv.tobytes()
-open(OUT+'data','wb').write(gzip.compress(data))
-open(OUT+'meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
+SNOWPASS or open(OUT+'data','wb').write(gzip.compress(data))
+SNOWPASS or open(OUT+'meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
 v=v[:,[0,2,1]].copy();v[:,2]*=-1
 c=np.round(255*(c/255)**2.2).astype('B')
 d=v.tobytes()+c.tobytes()+f.tobytes()
@@ -811,4 +889,4 @@ g['buffers'][0]['byteLength']=len(d)
 # Lantern centres in glTF space (X,Y up,Z): hosts and tools/render-glb-iso add warm point lights here.
 g['nodes'][0]['extras']={'agrenor':site,'lamps':[[round(x,4),round(z,4),round(-y,4)] for x,y,z in lamps]}
 j=json.dumps(g).encode();j+=b' '*(-len(j)%4)
-open(OUT+'glb' if OUT else 'Hotel-v5.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)
+open(OUT+('snow.glb' if SNOWPASS else 'glb') if OUT else 'Hotel-v5.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(d),len(j),0x4e4f534a)+j+struct.pack('<II',len(d),0x004e4942)+d)

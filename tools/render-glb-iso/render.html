@@ -13,6 +13,8 @@ const sun = new THREE.DirectionalLight(0xffd6a0, +(P.get('sun') || 2.4)); sun.po
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sun.shadow.bias = -0.0004; S.add(sun);
 const g = await new GLTFLoader().loadAsync(P.get('glb') || 'Hotel-v5.glb');
 const M = g.scene; M.rotation.y = +(P.get('yaw') || 0); S.add(M);
+// optional overlay layer on the same transform, e.g. ?glb2=inn-deepcairn.snow.glb
+if (P.get('glb2')) { const o = (await new GLTFLoader().loadAsync(P.get('glb2'))).scene; M.add(o) }
 M.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } });
 // lantern light: warm point lights at the lamp centres stored in the GLB (node extras.lamps, glTF X,Y,Z) · ?lamps=0 turns them off, ?lamps=2 doubles them
 const lampK = +(P.get('lamps') ?? 1), lampList = [];
