@@ -2,12 +2,17 @@
 // The ground is sampled on a square grid (STEP m); a cell is free when a walker of radius `rad` standing on its centre
 // touches no collision block (townBlocks().hit). findPath() runs A* (8 neighbours, no corner cutting) and then pulls the
 // path straight wherever the line between two points stays on free cells, so the hero walks in long straight legs.
+// 19 Dec 2026: with `speedAt(x, z)` (js/town3d/road-speed.js: main road ×1.5, lane ×1.25, else ×1) A* counts TIME, not metres,
+// and a straight leg is only kept when it is no slower than the way it replaces — so walkers keep to the roads and cut a
+// corner only where the shortcut really saves time.
 
-export function walkGrid(W, half, { step = 0.5, rad = 0.35 } = {}) {
-  const N = Math.ceil(half * 2 / step), free = new Uint8Array(N * N);
+export function walkGrid(W, half, { step = 0.5, rad = 0.35, speedAt = null } = {}) {
+  const N = Math.ceil(half * 2 / step), free = new Uint8Array(N * N), slow = new Float32Array(N * N).fill(1);   // slow = 1 / speed
+  let vmax = 1;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = -half + (i + 0.5) * step, z = -half + (j + 0.5) * step;
     free[j * N + i] = W.hit(x, z, rad) ? 0 : 1;
+    if (speedAt) { const v = speedAt(x, z) || 1; slow[j * N + i] = 1 / v; if (v > vmax) vmax = v }
   }
   const cellOf = (x, z) => [Math.floor((x + half) / step), Math.floor((z + half) / step)];
   const centre = (i, j) => [-half + (i + 0.5) * step, -half + (j + 0.5) * step];
@@ -34,6 +39,12 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35 } = {}) {
     for (let k = 1; k < n; k++) { const [i, j] = cellOf(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (!ok(i, j)) return false }
     return true;
   }
+  // time (in cell units at speed 1) to walk the straight line a → b, by the ground under it
+  function lineTime(ax, az, bx, bz) {
+    const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / (step * 0.5)));
+    let t = 0; for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, [i, j] = cellOf(ax + (bx - ax) * f, az + (bz - az) * f); t += slow[j * N + i] }
+    return t * d / n / step;
+  }
   // A* from (ax, az) to (bx, bz) → [[x, z], …] (empty when there is no way); the last point is the free spot nearest the goal
   function findPath(ax, az, bx, bz) {
     const s = nearestFree(ax, az, 3), g = nearestFree(bx, bz);
@@ -43,7 +54,7 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35 } = {}) {
     const gs = new Float32Array(N * N).fill(Infinity), from = new Int32Array(N * N).fill(-1), closed = new Uint8Array(N * N);
     const heap = [], push = (f, k) => { heap.push([f, k]); let c = heap.length - 1; while (c) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break;[heap[p], heap[c]] = [heap[c], heap[p]]; c = p } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break;[heap[m], heap[c]] = [heap[c], heap[m]]; c = m } } return top };
-    const h = k => { const dx = Math.abs(k % N - g[0]), dz = Math.abs(((k / N) | 0) - g[1]); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz) };
+    const h = k => { const dx = Math.abs(k % N - g[0]), dz = Math.abs(((k / N) | 0) - g[1]); return (Math.max(dx, dz) + 0.414 * Math.min(dx, dz)) / vmax };
     gs[S] = 0; push(h(S), S);
     let found = false, guard = 0;
     while (heap.length && guard++ < 400000) {
@@ -54,18 +65,21 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35 } = {}) {
         if (!di && !dj) continue;
         const ni = i + di, nj = j + dj; if (!ok(ni, nj)) continue;
         if (di && dj && (!ok(i + di, j) || !ok(i, j + dj))) continue;   // no squeezing past a corner
-        const nk = nj * N + ni, ng = gs[k] + (di && dj ? 1.414 : 1);
+        const nk = nj * N + ni, ng = gs[k] + (di && dj ? 1.414 : 1) * (slow[k] + slow[nk]) / 2;
         if (ng < gs[nk]) { gs[nk] = ng; from[nk] = k; push(ng + h(nk), nk) }
       }
     }
     if (!found) return [];
-    const cells = []; for (let k = G; k !== -1; k = from[k]) cells.push(centre(k % N, (k / N) | 0));
-    cells.reverse();
-    // string pulling: keep a point only when the straight line past it is blocked
-    const out = []; let a = [ax, az];
-    for (let k = 1; k < cells.length; k++) if (!clear(a[0], a[1], cells[k][0], cells[k][1])) { out.push(cells[k - 1]); a = cells[k - 1] }
+    const ks = []; for (let k = G; k !== -1; k = from[k]) ks.push(k);
+    ks.reverse();
+    const cells = ks.map(k => centre(k % N, (k / N) | 0));
+    // string pulling: keep a point only when the straight line past it is blocked (or, on roads, slower than the way it replaces)
+    const out = []; let a = [ax, az], ga = 0;
+    const ok2 = k => clear(a[0], a[1], cells[k][0], cells[k][1]) && (!speedAt || lineTime(a[0], a[1], cells[k][0], cells[k][1]) <= gs[ks[k]] - ga + 0.05);
+    for (let k = 1; k < cells.length; k++) if (!ok2(k)) { out.push(cells[k - 1]); a = cells[k - 1]; ga = gs[ks[k - 1]] }
     out.push(cells[cells.length - 1]);
     return out;
   }
-  return { N, step, free, ok, cellOf, centre, nearestFree, clear, findPath };
+  const speedOf = (x, z) => { const [i, j] = cellOf(x, z); return i >= 0 && j >= 0 && i < N && j < N ? 1 / slow[j * N + i] : 1 };
+  return { N, step, free, ok, cellOf, centre, nearestFree, clear, findPath, speedOf, lineTime };
 }

@@ -665,7 +665,7 @@
   function tip(e, h) {
     if (!h || modalOpen || drag?.moved) { tipEl.style.display = 'none'; return }
     const k = K(h.c, h.r), t = tile(h.c, h.r), known = isKnown(k), adj = G.dist(S.pos, h) === 1;
-    let txt = known || adj ? G.BIOME[t.biome].name + (t.road ? ' · ถนน' : '') + (t.river ? ' · แม่น้ำ' : '') : 'หมอกดำ — ไม่รู้ว่ามีอะไร';
+    let txt = known || adj ? G.BIOME[t.biome].name + (t.road ? (t.road === 'main' ? ' · ถนนหลัก' : ' · ถนนรอง') : '') + (t.river ? ' · แม่น้ำ' : '') : 'หมอกดำ — ไม่รู้ว่ามีอะไร';
     { const pl = (known || adj) && placeList.find(o => o.c === t.c && o.r === t.r); if (pl) txt = (pl.kind === 'fort' ? '🏰 ' : pl.kind === 'capital' ? '🏛 ' : '⚓ ') + placeName(pl) + ' · ' + (pl.kind === 'fort' ? pl.label : pl.kind === 'capital' ? 'เมืองหลวง' : 'เมืองท่า') + 'ของ' + (REALM_TH[pl.realm] || pl.realm) + ' · ' + txt }   /* v98.1307 · §M14 */
     const sc = G.stepCost(t); if ((known || adj) && sc < Infinity) txt += ' · ' + sc + ' ชม.'; else if (known && sc === Infinity) txt += ' · ผ่านไม่ได้';
     if (known && t.enc && !S.cleared[k] && t.enc.type !== 'trap' && t.enc.type !== 'battle' && !(t.enc.hidden && !visible.has(k))) txt += ' · ' + ({ battle: '⚔ ศัตรู', chest: '🎁 หีบ', camp: '⛺ จุดพัก', shrine: '✦ ศาลเจ้า', merchant: '💰 พ่อค้า', oldmap: '📜 แผนที่เก่า' }[t.enc.type] || '');

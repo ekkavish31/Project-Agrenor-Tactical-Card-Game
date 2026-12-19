@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v98.1525 · Bake the 3D plan of every town and district except Fernvale (js/town3d/layouts/plans/<town>[~<district>].json).
+/* v98.1526 · Bake the 3D plan of every town and district except Fernvale (js/town3d/layouts/plans/<town>[~<district>].json).
    village-3d.html?town=<id> draws a town from its baked plan when there is one (else it generates it live from the town's 2D plan,
    js/town3d/layouts/town.js): the same town on every load (saved spots, NPC routes and quest spots never move when a model is added
    to the 3D catalog), and only the models the plan places are downloaded. Run it after changing a town's 2D plan (js/town-builder.js,

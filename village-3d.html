@@ -52,16 +52,17 @@ dialog h2{margin:0 0 8px;font-size:18px;color:#fff0c7}dialog p{margin:0 0 10px;l
    go back to the 2D village for this visit (?view=2d · the saved setting is left alone, so a later visit tries 3D again) */
 (function(){var gone=false;function back(why){if(gone||window.__townDrawnAt)return;gone=true;try{console.warn('[village-3d] falling back to 2D:',why)}catch(e){}var q=location.search.replace(/([?&])view=[^&]*&?/,'$1');location.replace('village-town.html'+(q&&q!=='?'?q+'&':'?')+'view=2d')}
 addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(e.message)});addEventListener('unhandledrejection',function(e){back(e.reason&&e.reason.message)});setTimeout(function(){back('timeout')},90000);window.__village3dFallback=back})()</script>
-<!-- v98.1525 · every other town in 3D (?town=<id>[&district=<d>]): the same town plan as the 2D page (js/town-maps.js · must load before js/town-npcs.js) -->
+<!-- v98.1526 · every other town in 3D (?town=<id>[&district=<d>]): the same town plan as the 2D page (js/town-maps.js · must load before js/town-npcs.js) -->
 <script src="js/settlements.js"></script><script src="js/town-services.js"></script><script src="js/town-walk-maps.js"></script><script src="js/town-builder.js"></script><script src="js/town-maps.js?v=v98.1484"></script>
-<script src="js/town3d/village-shim.js?v=v98.1525"></script>
-<script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1507"></script><script src="js/tactics-sprites.js?v=v98.1313"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1489"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1523"></script><script src="js/hero-follower.js?v=v98.1187"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1187"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1482"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.894"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1484"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1483"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/town3d/village-shim.js?v=v98.1526"></script>
+<script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1507"></script><script src="js/tactics-sprites.js?v=v98.1313"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1489"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1523"></script><script src="js/hero-follower.js?v=v98.1187"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1187"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1482"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.894"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1525"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1483"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js"></script>
 <script src="js/vendor/three-glb.js"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
 import { walkGrid } from './js/town3d/nav.js';
+import { roadSpeed } from './js/town3d/road-speed.js';
 import { makeCompass } from './js/town3d/compass.js';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeActors } from './js/town3d/actors3d.js';
@@ -74,7 +75,7 @@ const sendGame = (type, data = {}) => { if (EMBED) parent.postMessage({ source: 
 const progress = (d, n) => { $('loadText').textContent = `กำลังโหลดเมือง 3D ${d}/${n}`; $('load').querySelector('i').style.width = (d / n * 100).toFixed(0) + '%' };
 
 // ---- the town: the same plan and catalog as fernvale-3d.html
-// v98.1525 · another town (?town=<id>): its 2D plan (js/town-maps.js) → a 3D plan (js/town3d/layouts/town.js), on its own (u, v) frame
+// v98.1526 · another town (?town=<id>): its 2D plan (js/town-maps.js) → a 3D plan (js/town3d/layouts/town.js), on its own (u, v) frame
 const TM = window.TownMaps?.on ? window.TownMaps.get() : null, TID = TM ? TM.id + (window.TownMaps.district ? '~' + window.TownMaps.district : '') : 'fernvale';
 const K = themeFor(CAT, TM ? TM.id : 'fernvale', seed);
 const TLY = TM ? townLayout(TM, CAT, K) : null;
@@ -83,7 +84,7 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 // v98.1523 · the town is a BAKED plan (js/town3d/layouts/fernvale-plan.json · tools/bake-fernvale-plan.cjs): the same town every load
 // (saved spots, NPC routes and quest spots never move when a model is added to the catalog), and only the models it places are fetched
 // (was every model of the theme: ~38 MB more than the town uses). ?replan=1 generates it live from the catalog instead (for the bake tool).
-// v98.1525 · towns: js/town3d/layouts/plans/<town>[~<district>].json (tools/bake-town-plans.cjs) when baked, else generated live
+// v98.1526 · towns: js/town3d/layouts/plans/<town>[~<district>].json (tools/bake-town-plans.cjs) when baked, else generated live
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
 const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].map(a => a.model).filter(Boolean))
@@ -92,9 +93,9 @@ const BASE = 'assets/village-town/3d/';
 const urlOf = n => { const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
 const { MODELS, info } = await loadModels(THREE, GLTFLoader, names, urlOf, progress);
-// v98.1525 · a town builds only the landmarks its 2D plan has (a theme's extra market or temple would be a building nobody can enter)
+// v98.1526 · a town builds only the landmarks its 2D plan has (a theme's extra market or temple would be a building nobody can enter)
 const L = PLAN || generate(seed, info, { theme: TM ? { ...K, landmarks: [], villager: TLY.homes } : K, layout: lay });
-const W = townBlocks(L, info), NAV = walkGrid(W, L.half - 2, { step: 0.5, rad: 0.5 })   // the grid keeps a wider berth than the walker (0.35 m), so path legs never graze a wall;
+const W = townBlocks(L, info), NAV = walkGrid(W, L.half - 2, { step: 0.5, rad: 0.5, speedAt: roadSpeed(L) })   // the grid keeps a wider berth than the walker (0.35 m), so path legs never graze a wall;
 const tLoad = performance.now() - T0;
 
 // ---- places: each fixed building of the plan is the 2D village's place of the same id (same name, same arrive message)
@@ -113,7 +114,7 @@ if (!TM) for (const F of lay.fixed) {
   if (cid && !c) Object.assign(msg, { id: F.id === 'home' ? 'home' : cid, placeId: cid, name: { guild: 'สมาคมนักผจญภัย', lin: 'บ้านคุณยายลิน', mira: 'บ้านคุณครูมิรา', may: 'บ้านป้าเมย์คนทำขนมปัง', home: 'บ้านของเรา' }[F.id] });
   PLACES.push({ key: F.id, ids: [F.id, cid, msg.id].filter(Boolean), name: msg.name, msg, b, door: { x: b.door[0], z: b.door[1] }, face: b.face || [0, 1] });
 }
-// v98.1525 · a town's places: each building of the plan by its 2D id (arrive sends the station's anchors, like the 2D page),
+// v98.1526 · a town's places: each building of the plan by its 2D id (arrive sends the station's anchors, like the 2D page),
 // the open-air places (notice board, rest spot, crowd, camp fire …) at their spot, district gates ('link-<d>') and the town gate
 if (TM) {
   for (const F of lay.fixed) { const b = L.buildings.find(b => b.fixed && b.id === F.id); if (!b || !b.door) continue;
@@ -185,7 +186,7 @@ for (const sp of [heroSp, ghost]) { sp.center.set(0.5, 26 / 384); sp.scale.set(2
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2; S.add(shadow);
 const H = { x: 0, z: 0, dir: 'SW', walking: false, t: 0 };
-{ const back = TM && window.TownMaps.from ? PLACES.find(P => P.link === window.TownMaps.from) : null;   // v98.1525 · from another district: beside its gate
+{ const back = TM && window.TownMaps.from ? PLACES.find(P => P.link === window.TownMaps.from) : null;   // v98.1526 · from another district: beside its gate
   const home = TM ? back : placeById('home'), sp = TLY && NAV.nearestFree(TLY.spawn[0], TLY.spawn[1], 12); const p = home ? home.stand : sp ? NAV.centre(...sp) : NAV.centre(...NAV.nearestFree(0, 8)); H.x = p[0]; H.z = p[1] }
 function heroFrame() {
   const M = MOTION;
@@ -220,7 +221,7 @@ const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(C);
 const keys = new Set(); let pending = null, suppressed = null, townActive = true;
 // v98.1523 · ONE walk for everybody: the page's global `path` (2D grid cells, js/town3d/village-shim.js) + `destination` — a click here,
 // the quest code (walk to a goat, 📍 guide), the people code (walk up to talk) and travel() all set them, like on the 2D page.
-const SPEED = 3.2, RAD = 0.35, LIM = L.half - 2;
+const SPEED = 3.2 /* m/s on grass; ×1.5 main road · ×1.25 lane (js/town3d/road-speed.js, 19 Dec 2026) */, RAD = 0.35, LIM = L.half - 2;
 const questFrozen = () => { try { return !!window.TownQuest?.frozen?.() } catch { return false } };
 const busy = () => $('confirm').open || !townActive || questFrozen();
 const talking = () => { const b = document.getElementById('npcTalk'); return !!(b && !b.hidden) };
@@ -242,7 +243,7 @@ function step(dt) {
   if (kx || ky) { if (path.length) { path = []; destination = null; try { window.TownQuest?.cancel?.(); window.TownNPC?.cancel?.() } catch { } } mx = RIGHT.x * kx + DOWN.x * ky; mz = RIGHT.z * kx + DOWN.z * ky }
   else if (path.length) { let q = pt(path[0]); mx = q[0] - H.x; mz = q[1] - H.z; if (Math.hypot(mx, mz) < 0.12) { path.shift(); H.best = 1e9; H.stall = 0; if (!path.length) { H.walking = false; arrived(); return } q = pt(path[0]); mx = q[0] - H.x; mz = q[1] - H.z } }
   const l = Math.hypot(mx, mz); if (!l) { H.walking = false; return }
-  mx /= l; mz /= l; const d = Math.min(SPEED * dt * (kx || ky ? Math.min(1, Math.hypot(kx, ky)) : 1), path.length && !kx && !ky ? l : 1e9);
+  mx /= l; mz /= l; const d = Math.min(SPEED * NAV.speedOf(H.x, H.z) * dt * (kx || ky ? Math.min(1, Math.hypot(kx, ky)) : 1), path.length && !kx && !ky ? l : 1e9);
   const ok = (x, z) => Math.abs(x) < LIM && Math.abs(z) < LIM && !W.hit(x, z, RAD);
   const nx = H.x + mx * d, nz = H.z + mz * d;
   if (ok(nx, nz)) { H.x = nx; H.z = nz } else if (ok(nx, H.z)) H.x = nx; else if (ok(H.x, nz)) H.z = nz;
@@ -280,7 +281,7 @@ $('entryNo').onclick = () => { $('confirm').close(); pending = null; status('ย
 $('confirm').addEventListener('cancel', e => { e.preventDefault(); $('entryNo').click() });
 $('entryYes').onclick = () => {
   const P = pending; $('confirm').close(); pending = null; if (!P) return;
-  if (P.link) { status('ไป' + String(P.name || '').replace(/^ทางไป/, '')); window.TownMaps.go(P.link); return }   // v98.1525 · a district gate opens the other district (the game swaps the frame)
+  if (P.link) { status('ไป' + String(P.name || '').replace(/^ทางไป/, '')); window.TownMaps.go(P.link); return }   // v98.1526 · a district gate opens the other district (the game swaps the frame)
   if (!EMBED) { status(P.gate ? 'ประตูหมู่บ้าน (นอกเกม: ไม่เปิดแผนที่โลก)' : P.name + ' (เปิดหน้านี้ในเกมเพื่อเข้าไปข้างใน)'); return }
   sendGame('arrive', P.msg);
 };
@@ -344,7 +345,7 @@ const TOWARD = new THREE.Vector3();
 // what can be used now: the 2D page's one list (villagers · doors · quest things), read by the big button, E / Space, bump and the hover tip
 const npcName = id => { try { return window.VillageLife?.P?.[id]?.name || id } catch { return id } };
 const clickEl = sel => document.querySelector(sel)?.click();
-// v98.1525 · a town's story cast standing at their places (js/town-cast-art.js, as the 2D town page does)
+// v98.1526 · a town's story cast standing at their places (js/town-cast-art.js, as the 2D town page does)
 const townCastSpots = () => { try { return TM && window.TownCastArt ? window.TownCastArt.spots(TM, gameState?.actions || [], locations, door, blockedFree) : [] } catch { return [] } };
 window.Interactables?.add(() => {
   const out = [];
@@ -409,7 +410,7 @@ addEventListener('message', e => {
   if (e.source !== parent || e.data?.source !== 'project-a-game') return; const m = e.data;
   if (m.type === 'motion') { setMotion(m.data); return }
   if (m.type === 'visibility') { townActive = !!m.visible; if (!townActive) keys.clear(); return }
-  if (m.type === 'init' && TM) { gameState = m.data; hud() }   // v98.1525 · a town: the hero stays at the gate he came in by (the game's location is a Fernvale place)
+  if (m.type === 'init' && TM) { gameState = m.data; hud() }   // v98.1526 · a town: the hero stays at the gate he came in by (the game's location is a Fernvale place)
   else if (m.type === 'init') { gameState = m.data; const P = placeById(m.data?.location) || placeById('home'); if (P) { H.x = P.stand[0]; H.z = P.stand[1]; suppressed = P.key } stop(); hud() }
   if (m.type === 'state' || m.type === 'init') { gameState = m.data; hud() }
   else if (m.type === 'place') showPlace(m);

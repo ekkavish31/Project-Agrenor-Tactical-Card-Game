@@ -21,7 +21,15 @@
     highland: { name: 'เขาสูง', cost: 5, pass: true, sight: 2 },
     volcano: { name: 'ลาวา', cost: Infinity, pass: false }
   };
-  const ROAD_COST = 1;
+  const ROAD_COST = 1;   /* only used to LAY the roads (so they stay where every save has them); travel time uses ROAD_SPEED below */
+  /* v98.1525 · walking speed by ground (creator 19 Dec 2026): main road ×1.5 · side road ×1.25 · anything else ×1 — a road hex takes the land's own hours ÷ its speed,
+     so the cheapest path keeps to the roads and only cuts across country when that really saves time. Main roads = the ways from Fernvale to the capitals (icon 'city');
+     the other town roads are side roads. Rivers are bridged on a road (no +2). */
+  const ROAD_SPEED = { main: 1.5, lane: 1.25 };
+  /* PACE scales every travel hour. 1 = the creator's rule as given (land keeps its hours, so a road trip now takes ~1.6× the old flat-1-h road hexes);
+     0.62 would keep road trips as long as before but make off-road walking ~38 % quicker (against the 15 Dec choice "walking speed stays"). */
+  const PACE = 1;
+  let laying = false;
   /* monsters by biome (keys of town-battle MON) */
   const FOES = { grass: ['bandit', 'wolf', 'charger', 'thornHog', 'pest'], forest: ['wolf', 'bandit', 'bat', 'sporeCap', 'webSpinner', 'forestBear'], hills: ['kobold', 'bandit', 'bat', 'rockApe', 'stoneScorpion'], swamp: ['slime', 'bat', 'wisp', 'swampCroc', 'leech'], snow: ['wolf', 'kobold'], sand: ['bandit', 'slime', 'gull', 'sandCrab', 'sandCentipede'], ash: ['kobold', 'bat', 'bandit'], stone: ['kobold', 'bandit', 'wolf'], highland: ['snowKobold', 'bat', 'wolf'], snow: ['frostWolf', 'snowKobold', 'yeti', 'snowOwl', 'iceStag'] }   /* v98.1324 · note: 'snow' is listed twice in this table — the LAST one wins, so new snow monsters go here */;   // v94.03: bats and gulls fly (ignore heights)
   const DESTS = [
@@ -49,7 +57,7 @@
   function dist(a, b) { const p = cube(a.c, a.r), q = cube(b.c, b.r); return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2])) }
   function within(c, r, n) { const out = []; for (let rr = r - n; rr <= r + n; rr++) for (let cc = c - n - 1; cc <= c + n + 1; cc++) if (inside(cc, rr) && dist({ c, r }, { c: cc, r: rr }) <= n) out.push([cc, rr]); return out }
 
-  function stepCost(t) { if (!t || !BIOME[t.biome].pass) return Infinity; return (t.road ? ROAD_COST : BIOME[t.biome].cost + (t.river ? 2 : 0)) * TK / SC }   /* v98.1301 · hours: a half-size hex (SC = 2) takes half the time — the same trip takes the same time on both maps (creator 1 Dec) */
+  function stepCost(t) { if (!t || !BIOME[t.biome].pass) return Infinity; return (t.road ? (laying ? ROAD_COST : BIOME[t.biome].cost / (ROAD_SPEED[t.road] || ROAD_SPEED.lane) * PACE) : (BIOME[t.biome].cost + (t.river ? 2 : 0)) * (laying ? 1 : PACE)) * TK / SC }   /* v98.1301 · hours: a half-size hex (SC = 2) takes half the time — the same trip takes the same time on both maps (creator 1 Dec) */
   /* cheapest path (Dijkstra) from a to b; ok(tile) may restrict the tiles (e.g. only known ones) */
   /* v98.1301 · numeric Dijkstra (cell index = r·COLS + c, typed arrays): the k = 2 map has ~50,000 hexes. b = null → the whole tree from a. */
   function arr(w) { if (w._arr && w._arr.length === COLS * ROWS) return w._arr; const A = new Array(COLS * ROWS); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) A[r * COLS + c] = w.tiles[key(c, r)]; Object.defineProperty(w, '_arr', { value: A, enumerable: false, configurable: true, writable: true }); return A }
@@ -79,7 +87,9 @@
 
 
   /* ---------- generation ---------- */
-  function generate(seed = (Math.random() * 1e9) | 0) {
+  /* v98.1525 · the whole map is BUILT with the old road cost (laying), so roads, towns and encounters stay exactly where saves have them; only travel uses the new speeds */
+  function generate(seed = (Math.random() * 1e9) | 0) { laying = true; try { return gen(seed) } finally { laying = false } }
+  function gen(seed) {
     if (NC) return fromMap(seed);
     for (let attempt = 0; attempt < 12; attempt++) { const w = tryGenerate(seed + attempt * 7919); if (w) return w }
     throw new Error('world generation failed');
@@ -118,8 +128,8 @@
       w.dests.push({ ...d, c: placed.c, r: placed.r });
     }
     /* the road out of the village: 3 tiles toward the centre of the map ("leave the village first") */
-    let cur = home; home.road = true;
-    for (let i = 0; i < 3; i++) { const next = neighbors(cur.c, cur.r).map(([c, r]) => T(c, r)).filter(t => BIOME[t.biome].pass && !t.road).sort((a, b) => Math.abs(a.r - ROWS / 2) - Math.abs(b.r - ROWS / 2) + (R() - .5) * .5)[0]; if (!next) break; next.road = true; cur = next }
+    let cur = home; home.road = 'main';
+    for (let i = 0; i < 3; i++) { const next = neighbors(cur.c, cur.r).map(([c, r]) => T(c, r)).filter(t => BIOME[t.biome].pass && !t.road).sort((a, b) => Math.abs(a.r - ROWS / 2) - Math.abs(b.r - ROWS / 2) + (R() - .5) * .5)[0]; if (!next) break; next.road = 'main'; cur = next }
     /* encounters: guaranteed battles along each shortest route, then extras */
     const occupied = t => t.enc || t.poi || dist(t, home) < 2;
     for (const d of w.dests) {
@@ -177,7 +187,7 @@
       if (p) for (const q of p) { const x = T(q.c, q.r); if (x.biome === 'mountain') x.biome = 'hills'; else if (x.biome === 'water') { x.biome = 'sand'; x.river = false } }
     }
     /* roads: Fernvale to every town, along the cheapest way */
-    for (const tw of w.towns) { const p = path(w, home, tw); if (p) for (const q of p) T(q.c, q.r).road = true }
+    for (const tw of w.towns) { const p = path(w, home, tw), k = tw.icon === 'city' ? 'main' : 'lane'; if (p) for (const q of p) { const x = T(q.c, q.r); if (x.road !== 'main') x.road = k } }
     tree = null;
     /* encounters: battles along the way to each destination, a camp half way, then a sprinkle of everything */
     const occupied = t => t.enc || t.poi || t.road || dist(t, home) < 2 * SC;
@@ -246,6 +256,6 @@
   function danger(w, t) { return Math.min(1, dist(t, w.home) / (w.real ? 70 * SC : 14) + (w.real ? ({ highland: .2, snow: .4, stone: .05 }[t.biome] || 0) : 0)) }
 
   generate.real = NC ? 'norchorthal' : null;
-  const api = { SCALE: SC, KM: NC?.km || 1, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
+  const api = { ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
   root.WorldGen = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
