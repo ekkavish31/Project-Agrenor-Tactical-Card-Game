@@ -73,6 +73,8 @@ window.TownUX = {
 };
 window.Village25D = {
   isEditing: () => false, getLocations: () => locations.map(o => ({ ...o })), getHero: () => ({ u: hero.u, v: hero.v, dir: hero.dir, dir8: hero.dir8 }),
+  /* 19 Dec 2026 · ground speed (main road ×1.5 · lane ×1.25 · else ×1, js/town3d/road-speed.js): villagers walk faster on roads too */
+  speedAt: (u, v) => { const A = V3DShim.api(); return A ? A.nav.speedOf(V3DShim.toX(u), V3DShim.toZ(v)) : 1 },
   findPath: (a, b) => findPath(a, b, 'npc'), door, blocked, blockedBase: blocked, travel, project, facing8,
   getPath: () => path.map(p => ({ ...p })), getRoads: () => [], getRoadCells: () => [], getExits: exitDoors, isOnRoad: () => true,
   getCamera: () => ({ W, H, scale, zoom, pan }), worldSize: () => ({ width: WORLD_W, height: WORLD_H }),
