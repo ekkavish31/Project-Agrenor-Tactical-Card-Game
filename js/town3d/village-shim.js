@@ -14,7 +14,7 @@ var TOWN3D = true, WORLD_W = 4480, WORLD_H = 2520, MX = 44.8, MY = 25.2, W = inn
   editing = false, drag = null, path = [], destination = null, gameState = null, locations = [], hero = { u: 0, v: 0, dir: 'SW', dir8: 'SW' };
 var V3DShim = (function () {
   'use strict';
-  const CELL = 1.19, OU = -6, OV = -6;
+  let CELL = 1.19, OU = -6, OV = -6;   // Fernvale; another town sets its own frame (setFrame, js/town3d/layouts/town.js: 2.6 m per cell, its square's middle)
   let A = null;   // the 3D page: { H, toScreen, groundAt, hit, nav, lim, sendGame, enter(id), status(t) }
   const toX = u => (u - OU) * CELL, toZ = v => (v - OV) * CELL, toU = x => x / CELL + OU, toV = z => z / CELL + OV;
   const k = () => scale * zoom;
@@ -23,7 +23,8 @@ var V3DShim = (function () {
     Object.defineProperty(hero, 'u', { get: () => toU(A.H.x), set: u => { A.H.x = toX(u) }, enumerable: true, configurable: true });
     Object.defineProperty(hero, 'v', { get: () => toV(A.H.z), set: v => { A.H.z = toZ(v) }, enumerable: true, configurable: true });
   }
-  return { bind, toX, toZ, toU, toV, CELL, api: () => A, k };
+  const setFrame = f => { CELL = f.cell; OU = f.ou; OV = f.ov };
+  return { bind, setFrame, toX, toZ, toU, toV, get CELL() { return CELL }, CELL0: 1.19, api: () => A, k };
 })();
 
 function project(u, v, z = 0) {
