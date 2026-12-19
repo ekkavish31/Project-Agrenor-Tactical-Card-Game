@@ -31,7 +31,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   for (const n of Object.keys(MODELS).sort()) {   // one material per atlas: buildings/props share one, trees the foliage atlas
     const sc = MODELS[n];
     sc.traverse(o => { if (o.isMesh) { const k = o.material.name || o.material.uuid; MAT[k] ??= o.material; o.material = MAT[k]; o.castShadow = true; o.receiveShadow = true } });
-    sc.traverse(o => { if (o.isMesh && o.material.name === FOLIAGE) cardFade(THREE, o) });
+    sc.traverse(o => { if (o.isMesh && o.material.name === FOLIAGE) cardFade(THREE, o, LAYERED.test(n)) });
     const b = new THREE.Box3().setFromObject(sc); info[n] = { min: [b.min.x, b.min.z], max: [b.max.x, b.max.z], hgt: b.max.y };
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
     if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
@@ -50,7 +50,11 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
 // ground (fallen leaves) stay flat and only fade out when edge-on. Shadows keep the cards as built (one shadow pass).
 // alphaToCoverage smooths the cut-out edges where the canvas has MSAA. Other shader hooks (wind3d.js) chain onto this one.
 export const FOLIAGE = 'Agrenor | foliage atlas';
-function cardFade(THREE, mesh) {
+// conifers are built in layers: needle sprigs lie along each branch, tipped a little up (user, 19 Dec 2026: "why do the
+// pine's leaf sheets stand up, it looks odd" once they were billboards). Their cards keep the shape they were built with
+// and only fade out when edge-on, like the fallen leaves.
+const LAYERED = /pine|fir|conifer|cypress|spruce/;
+function cardFade(THREE, mesh, layered = false) {
   const g = mesh.geometry;
   if (!g.attributes.aCard) {
     const P = g.attributes.position, N = g.attributes.normal, n = N.count, card = new Float32Array(n), ctr = new Float32Array(n * 3), cor = new Float32Array(n * 2);
@@ -61,7 +65,7 @@ function cardFade(THREE, mesh) {
       if (!(same(i, i + 1) && same(i, i + 2) && same(i, i + 3))) { i++; continue }
       A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); D.fromBufferAttribute(P, i + 3);
       M.copy(A).add(B).add(C).add(D).multiplyScalar(0.25);
-      const w = A.distanceTo(B), h = B.distanceTo(C), flat = Math.abs(N.getY(i)) > 0.97 && M.y < 0.3;   // fallen leaves on the ground
+      const w = A.distanceTo(B), h = B.distanceTo(C), flat = layered || (Math.abs(N.getY(i)) > 0.97 && M.y < 0.3);   // fallen leaves on the ground
       const tw = (Math.sin(M.x * 12.9898 + M.y * 78.233 + M.z * 37.719) * 43758.5453 % 1) * 0.5, c = Math.cos(tw), sn = Math.sin(tw);
       for (let k = 0; k < 4; k++) {
         const v = i + k, [cx, cy] = CORNER[k], x = cx * w / 2, y = cy * h / 2;
@@ -89,13 +93,13 @@ if (aCard > 1.5) {   // billboard: the card's corner laid out in view space, at 
   gl_Position = projectionMatrix * mvPosition;
 }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCard;').replace('#include <alphatest_fragment>', `
-if (vCard > 0.5 && vCard < 1.5) {   // a flat card on the ground: fade out when it turns edge-on
+if (vCard > 0.5 && vCard < 1.5) {   // a card that keeps its shape (fallen leaf, conifer sprig): fade out only when nearly edge-on
   vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-  diffuseColor.a *= smoothstep(0.22, 0.5, abs(fn.z));
+  diffuseColor.a *= smoothstep(0.08, 0.26, abs(fn.z));
 }
 #include <alphatest_fragment>`);
   };
-  m.customProgramCacheKey = () => 'agrenor-card-2';
+  m.customProgramCacheKey = () => 'agrenor-card-3';
   m.needsUpdate = true;
 }
 
