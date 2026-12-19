@@ -108,23 +108,52 @@ export function paintContact(g, px, PM, F) {
   g.restore();
 }
 
-// 3b · grass tufts in 3D: crossed blade cards (8 triangles, both windings), one instanced mesh. Spots: along walls and fences, along
-// road verges, around tree trunks, and in clumps over open grass. `mask(x, z)` says whether that ground is grass.
-export function buildTufts(THREE, S, L, F, D, mask, rnd, opt = {}) {
-  const T = document.createElement('canvas'); T.width = 64; T.height = 64; const t = T.getContext('2d');
-  for (let i = 0; i < 26; i++) {   // blades from the bottom middle, fanning out
-    const x0 = 32 + (rnd() - 0.5) * 22, lean = (x0 - 32) * 0.9 + (rnd() - 0.5) * 16, h = 30 + rnd() * 32, w = 2 + rnd() * 2.5;
-    t.fillStyle = ['#b9cf8a', '#cfe0a0', '#a7c078', '#dfe9b6'][i % 4];
-    t.beginPath(); t.moveTo(x0 - w, 64); t.quadraticCurveTo(x0 + lean * 0.4, 64 - h * 0.6, x0 + lean, 64 - h); t.quadraticCurveTo(x0 + lean * 0.4 + w * 0.6, 64 - h * 0.55, x0 + w, 64); t.closePath(); t.fill();
+// 3b · grass tufts in 3D (19 Dec 2026, user: "the grass tuft model still looks like a flat sheet"): each tuft is 12 real blades
+// (tapered strips bent once, 3 triangles each) fanning out from the root and bending over toward the tip, so it reads as a clump
+// from all four camera turns. No texture: vertex colours go dark at the root to light at the tip, each blade a little different;
+// each blade's normal leans out with its face, so the sun side of a tuft is lighter than the far side. One instanced mesh,
+// one draw. Double-sided with the face direction fixed (a back face keeps the blade's own normal instead of going black).
+// Spots: along walls and fences, along road verges, around tree trunks, and in clumps over open grass. `mask(x, z)` says
+// whether that ground is grass.
+export function tuftGeometry(THREE, rnd, blades = 12) {
+  const pos = [], nor = [], col = [], idx = [], base = new THREE.Color('#c2d692'), up = new THREE.Vector3(0, 1, 0);
+  const T = [0, 0.55, 1], SHADE = [0.72, 1.02, 1.2];   // along the blade: root, bend, tip
+  const turn = rnd() * 6.283;
+  for (let i = 0; i < blades; i++) {
+    const phi = turn + i * 6.283 / blades + (rnd() - 0.5) * 0.7, dir = new THREE.Vector3(Math.cos(phi), 0, Math.sin(phi));
+    const inner = i % 3 === 0, lean = inner ? 0.15 + rnd() * 0.25 : 0.5 + rnd() * 0.45;   // a few stand up in the middle, the rest fan out
+    const h = (inner ? 0.8 : 0.58) + rnd() * 0.2, w0 = 0.1 + rnd() * 0.05, r0 = 0.02 + rnd() * 0.12, droop = 0.6 + rnd() * 0.7;
+    const twist = (rnd() - 0.5) * 0.9, side = new THREE.Vector3(-dir.z, 0, dir.x).applyAxisAngle(up, twist);
+    const u = rnd(), tint = [1 + 0.1 * u, 1 + 0.06 * u, 1 - 0.12 * u];   // some blades a little drier and yellower
+    // spine: start at the root, the angle from vertical grows toward the tip (the blade bends over)
+    const sp = [new THREE.Vector3().addScaledVector(dir, r0)];
+    for (let k = 1; k < T.length; k++) { const tm = (T[k] + T[k - 1]) / 2, ang = lean * (0.55 + droop * tm), L = (T[k] - T[k - 1]) * h;
+      sp.push(sp[k - 1].clone().addScaledVector(dir, Math.sin(ang) * L).addScaledVector(up, Math.cos(ang) * L)) }
+    const b0 = pos.length / 3;
+    for (let k = 0; k < T.length; k++) {
+      const tan = (k ? sp[k].clone().sub(sp[k - 1]) : sp[1].clone().sub(sp[0])).normalize();
+      const n = new THREE.Vector3().crossVectors(side, tan).normalize(); if (n.dot(dir) < 0) n.negate();
+      n.multiplyScalar(0.3).addScaledVector(up, 1).normalize();   // mostly the ground's up (lit like the lawn under it) with a little of the blade's face, so the far side of a tuft is only a touch darker
+      const c = base.clone().multiplyScalar(SHADE[k]); c.r *= tint[0]; c.g *= tint[1]; c.b *= tint[2];
+      const w = k === T.length - 1 ? 0 : w0 * Math.pow(1 - T[k], 0.7) / 2;
+      for (const sd of k === T.length - 1 ? [0] : [-1, 1]) { const p = sp[k].clone().addScaledVector(side, sd * w); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b) }
+    }
+    // verts: 0,1 root · 2,3 bend · 4 tip
+    idx.push(b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2, b0 + 2, b0 + 3, b0 + 4);
   }
-  const g = t.getImageData(0, 0, 64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = (y * 64 + x) * 4, k = 0.55 + 0.45 * (1 - y / 64); g.data[i] *= k; g.data[i + 1] *= k; g.data[i + 2] *= k } t.putImageData(g, 0, 0);   // darker at the root
-  const tex = new THREE.CanvasTexture(T); tex.colorSpace = THREE.SRGBColorSpace;
-  const geo = new THREE.BufferGeometry(), pos = [], uv = [], idx = [];
-  for (let q = 0; q < 2; q++) { const a = q * Math.PI / 2 + 0.4, c = Math.cos(a) * 0.5, s = Math.sin(a) * 0.5, b = pos.length / 3;
-    pos.push(-c, 0, -s, c, 0, s, c, 1, s, -c, 1, -s); uv.push(0, 0, 1, 0, 1, 1, 0, 1); idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2) }   // both windings: a DoubleSide back face would flip the up normal and go black
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length / 3).fill([0, 1, 0]).flat(), 3)); geo.setIndex(idx);   // lit like the ground under it
-  const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 1 });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeBoundingSphere();
+  return geo;
+}
+export function tuftMaterial(THREE) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')) };
+  mat.customProgramCacheKey = () => 'agrenor-grass-tuft';
+  return mat;
+}
+export function buildTufts(THREE, S, L, F, D, mask, rnd, opt = {}) {
+  const geo = tuftGeometry(THREE, rnd), mat = tuftMaterial(THREE);
   const spots = [], max = opt.max || 9000;
   const put = (x, z, k = 1) => { if (spots.length < max && mask(x, z)) spots.push([x, z, (0.34 + rnd() * 0.36) * k]) };
   for (const f of F) {
@@ -145,7 +174,7 @@ export function buildTufts(THREE, S, L, F, D, mask, rnd, opt = {}) {
   }
   if (!spots.length) return { draws: 0 };
   const m = new THREE.InstancedMesh(geo, mat, spots.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
-  spots.forEach(([x, z, s], i) => { m.setMatrixAt(i, M.compose(V.set(x, -0.02, z), Q.setFromEuler(E.set(0, rnd() * 6.283, 0)), SC.set(s * 1.3, s, s * 1.3))); m.setColorAt(i, C.set(D.tuft[Math.floor(rnd() * D.tuft.length)])) });
+  spots.forEach(([x, z, s], i) => { m.setMatrixAt(i, M.compose(V.set(x, -0.02, z), Q.setFromEuler(E.set(0, rnd() * 6.283, 0)), SC.set(s * 1.2, s, s * 1.2))); m.setColorAt(i, C.set(D.tuft[Math.floor(rnd() * D.tuft.length)])) });
   m.receiveShadow = true; m.castShadow = false; m.name = 'grass-tufts'; m.computeBoundingSphere(); S.add(m);
   return { draws: 1, count: spots.length };
 }
