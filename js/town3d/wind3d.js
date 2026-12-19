@@ -8,6 +8,8 @@
 // buildWind(THREE, S, L, opt) → { update(t, dt, hero:{x, z, moving}), uniforms }. opt.wind = [x, z] direction, opt.leafEvery (s).
 
 const FOLIAGE = 'Agrenor | foliage atlas';
+// the sway goes after scene.js has moved billboard cards to their centre (its marker), else right after begin_vertex
+const BEGIN = sh => sh.vertexShader.includes('// agrenor:begin-done') ? '// agrenor:begin-done' : '#include <begin_vertex>';
 const BARE = /pine|fir|conifer|cypress|dead|sapling-bare/;
 
 export function buildWind(THREE, S, L, opt = {}) {
@@ -21,7 +23,7 @@ export function buildWind(THREE, S, L, opt = {}) {
       prev?.call(m, sh, r);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHeroMove;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHeroMove;`).replace(BEGIN(sh), `${BEGIN(sh)}
 {
   float h = max(transformed.y, 0.0);
   #ifdef USE_INSTANCING

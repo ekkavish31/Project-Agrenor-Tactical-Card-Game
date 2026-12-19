@@ -40,34 +40,62 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   return { MODELS, info };
 }
 
-// ---- leaf cards (19 Dec 2026, user: "trees are many flat sheets of leaves and twigs, and flat sheets stick out, it looks odd").
-// trees.py builds crowns from flat alpha cards; seen edge-on a card is a thin flat sliver poking out of the crown. Every card
-// (a triangle whose three vertices share one lighting normal; round bark limbs have smooth normals that differ) gets
-// aCard = 1, and the foliage shader fades a card out as it turns edge-on to the camera (its true face normal from screen
-// derivatives), so only cards that face the camera draw and the crown reads as one soft mass. alphaToCoverage smooths the
-// cut-out edges where the canvas has MSAA. Other shader hooks (wind3d.js) chain onto this one.
+// ---- leaf cards (19 Dec 2026, user: "trees are many flat sheets of leaves and twigs, flat sheets stick out, it looks odd";
+// then "more bushy still, it still looks like sheets, do every tree that is made of sheets").
+// trees.py builds crowns (and bushes, hedges, reeds) from flat alpha cards, 4 vertices each, all with one lighting normal
+// (round bark limbs have smooth normals that differ). At load every card standing above the ground becomes a billboard:
+// its corners turn to face the camera round the card's centre (aCenter + aCorner, a small random twist per card), so a
+// crown is a ball of painted clumps seen face-on from every side, the way the 2D trees are painted, and never a sheet
+// seen edge-on. The crown-shaped lighting normals stay, so the mass still lights as one round shape. Cards lying on the
+// ground (fallen leaves) stay flat and only fade out when edge-on. Shadows keep the cards as built (one shadow pass).
+// alphaToCoverage smooths the cut-out edges where the canvas has MSAA. Other shader hooks (wind3d.js) chain onto this one.
 export const FOLIAGE = 'Agrenor | foliage atlas';
 function cardFade(THREE, mesh) {
   const g = mesh.geometry;
   if (!g.attributes.aCard) {
-    const N = g.attributes.normal, n = N.count, card = new Float32Array(n), I = g.index ? g.index.array : null, T = I ? I.length : n;
+    const P = g.attributes.position, N = g.attributes.normal, n = N.count, card = new Float32Array(n), ctr = new Float32Array(n * 3), cor = new Float32Array(n * 2);
     const same = (a, b) => Math.abs(N.getX(a) - N.getX(b)) + Math.abs(N.getY(a) - N.getY(b)) + Math.abs(N.getZ(a) - N.getZ(b)) < 1e-3;
-    for (let t = 0; t < T; t += 3) { const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2; if (same(a, b) && same(a, c)) card[a] = card[b] = card[c] = 1 }
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3(), M = new THREE.Vector3();
+    const CORNER = [[-1, -1], [1, -1], [1, 1], [-1, 1]];   // trees.py card(): corner order
+    for (let i = 0; i + 3 < n;) {
+      if (!(same(i, i + 1) && same(i, i + 2) && same(i, i + 3))) { i++; continue }
+      A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); D.fromBufferAttribute(P, i + 3);
+      M.copy(A).add(B).add(C).add(D).multiplyScalar(0.25);
+      const w = A.distanceTo(B), h = B.distanceTo(C), flat = Math.abs(N.getY(i)) > 0.97 && M.y < 0.3;   // fallen leaves on the ground
+      const tw = (Math.sin(M.x * 12.9898 + M.y * 78.233 + M.z * 37.719) * 43758.5453 % 1) * 0.5, c = Math.cos(tw), sn = Math.sin(tw);
+      for (let k = 0; k < 4; k++) {
+        const v = i + k, [cx, cy] = CORNER[k], x = cx * w / 2, y = cy * h / 2;
+        card[v] = flat ? 1 : 2; ctr.set([M.x, M.y, M.z], v * 3); cor.set([x * c - y * sn, x * sn + y * c], v * 2);
+      }
+      i += 4;
+    }
     g.setAttribute('aCard', new THREE.BufferAttribute(card, 1));
+    g.setAttribute('aCenter', new THREE.BufferAttribute(ctr, 3));
+    g.setAttribute('aCorner', new THREE.BufferAttribute(cor, 2));
   }
   const m = mesh.material; if (m.userData.cardFade) return; m.userData.cardFade = true;
   m.alphaToCoverage = true;
   m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCard; varying float vCard;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCard = aCard;');
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aCard; attribute vec3 aCenter; attribute vec2 aCorner; varying float vCard;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCard = aCard;\nif (aCard > 1.5) transformed = aCenter;\n// agrenor:begin-done')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+if (aCard > 1.5) {   // billboard: the card's corner laid out in view space, at the model's (and instance's) scale
+  float scl = length(modelMatrix[0].xyz);
+  #ifdef USE_INSTANCING
+    scl *= length(instanceMatrix[0].xyz);
+  #endif
+  mvPosition.xy += aCorner * scl;
+  gl_Position = projectionMatrix * mvPosition;
+}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCard;').replace('#include <alphatest_fragment>', `
-if (vCard > 0.5) {
+if (vCard > 0.5 && vCard < 1.5) {   // a flat card on the ground: fade out when it turns edge-on
   vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-  float face = abs(fn.z);   // 1 = the card faces the camera, 0 = edge-on (orthographic view: the view direction is z)
-  diffuseColor.a *= smoothstep(0.22, 0.5, face);
+  diffuseColor.a *= smoothstep(0.22, 0.5, abs(fn.z));
 }
 #include <alphatest_fragment>`);
   };
-  m.customProgramCacheKey = () => 'agrenor-card-1';
+  m.customProgramCacheKey = () => 'agrenor-card-2';
   m.needsUpdate = true;
 }
 
