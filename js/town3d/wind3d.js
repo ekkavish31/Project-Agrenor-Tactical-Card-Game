@@ -16,7 +16,9 @@ export function buildWind(THREE, S, L, opt = {}) {
   const mats = new Set();
   S.traverse(o => { if (o.isMesh && o.material?.name === FOLIAGE) mats.add(o.material) });
   for (const m of mats) {
-    m.onBeforeCompile = sh => {
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.call(m) || '';   // scene.js leaf-card fade runs first
+    m.onBeforeCompile = (sh, r) => {
+      prev?.call(m, sh, r);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHeroMove;`).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -51,7 +53,7 @@ uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHero
   transformed += inverse(R) * vec3(off.x, flut.y - (abs(lean.x) + abs(lean.y)) * 0.15 - near * 0.06, off.y);
 }`);
     };
-    m.customProgramCacheKey = () => 'agrenor-wind-1';
+    m.customProgramCacheKey = () => 'agrenor-wind-1|' + prevKey;
     m.needsUpdate = true;
   }
 

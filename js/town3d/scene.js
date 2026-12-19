@@ -31,12 +31,44 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   for (const n of Object.keys(MODELS).sort()) {   // one material per atlas: buildings/props share one, trees the foliage atlas
     const sc = MODELS[n];
     sc.traverse(o => { if (o.isMesh) { const k = o.material.name || o.material.uuid; MAT[k] ??= o.material; o.material = MAT[k]; o.castShadow = true; o.receiveShadow = true } });
+    sc.traverse(o => { if (o.isMesh && o.material.name === FOLIAGE) cardFade(THREE, o) });
     const b = new THREE.Box3().setFromObject(sc); info[n] = { min: [b.min.x, b.min.z], max: [b.max.x, b.max.z], hgt: b.max.y };
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
     if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
     if (site?.blocks) info[n].blocks = site.blocks.map(B => ({ role: B.role, x: B.x, z: -B.y, w: B.w, d: B.d, r: B.r }));
   }
   return { MODELS, info };
+}
+
+// ---- leaf cards (19 Dec 2026, user: "trees are many flat sheets of leaves and twigs, and flat sheets stick out, it looks odd").
+// trees.py builds crowns from flat alpha cards; seen edge-on a card is a thin flat sliver poking out of the crown. Every card
+// (a triangle whose three vertices share one lighting normal; round bark limbs have smooth normals that differ) gets
+// aCard = 1, and the foliage shader fades a card out as it turns edge-on to the camera (its true face normal from screen
+// derivatives), so only cards that face the camera draw and the crown reads as one soft mass. alphaToCoverage smooths the
+// cut-out edges where the canvas has MSAA. Other shader hooks (wind3d.js) chain onto this one.
+export const FOLIAGE = 'Agrenor | foliage atlas';
+function cardFade(THREE, mesh) {
+  const g = mesh.geometry;
+  if (!g.attributes.aCard) {
+    const N = g.attributes.normal, n = N.count, card = new Float32Array(n), I = g.index ? g.index.array : null, T = I ? I.length : n;
+    const same = (a, b) => Math.abs(N.getX(a) - N.getX(b)) + Math.abs(N.getY(a) - N.getY(b)) + Math.abs(N.getZ(a) - N.getZ(b)) < 1e-3;
+    for (let t = 0; t < T; t += 3) { const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2; if (same(a, b) && same(a, c)) card[a] = card[b] = card[c] = 1 }
+    g.setAttribute('aCard', new THREE.BufferAttribute(card, 1));
+  }
+  const m = mesh.material; if (m.userData.cardFade) return; m.userData.cardFade = true;
+  m.alphaToCoverage = true;
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCard; varying float vCard;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCard = aCard;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCard;').replace('#include <alphatest_fragment>', `
+if (vCard > 0.5) {
+  vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+  float face = abs(fn.z);   // 1 = the card faces the camera, 0 = edge-on (orthographic view: the view direction is z)
+  diffuseColor.a *= smoothstep(0.22, 0.5, face);
+}
+#include <alphatest_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'agrenor-card-1';
+  m.needsUpdate = true;
 }
 
 // ---- ground texture + every placed model. opt: { N (texture size), seed }
