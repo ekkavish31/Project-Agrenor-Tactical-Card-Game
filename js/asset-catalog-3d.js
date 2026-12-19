@@ -38,7 +38,7 @@
     { id: 'building-bakery-a', role: 'bakery', group: 'bakery', tier: ['village', 'town', 'capital'] },
     { id: 'building-healer-a', role: 'healer', group: 'healer', src: 'village-town/healer.webp', note: 'blue-grey tile = faith / healing (ART-DIRECTION R1)' },
     { id: 'building-market-fv', role: 'market', group: 'market', place: ['market', 'plaza'], only: ['fernvale'], src: 'village-town/market.webp', note: 'Fernvale market at 2D-map size · stalls attached' },
-    { id: 'building-shop-fv', role: 'shop', group: 'shop', only: ['fernvale'], src: 'village-town/shop.webp', note: 'Fernvale item shop at 2D-map size' },
+    { id: 'building-shop-fv', role: 'shop', group: 'shop', only: ['fernvale'], src: 'village-town/shop.webp', note: 'Fernvale item shop · built by tools/buildings/item_shop.py (Hotel parts, 19 Dec), not the kit recipe; its goods are SHOP_YARD in layouts/fernvale.js' },
     { id: 'building-forge-fv', role: 'smith', group: 'smith', only: ['fernvale'], src: 'village-town/forge.webp', note: 'Fernvale forge at 2D-map size · anvil + hearth under the shed' },
     { id: 'building-healer-fv', role: 'healer', group: 'healer', only: ['fernvale'], src: 'village-town/healer.webp', note: 'Fernvale clinic at 2D-map size' },
     { id: 'building-temple-a', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds'], tier: ['town', 'capital'], max: 1, src: 'village-town/temple.webp' },
@@ -284,6 +284,10 @@
     ...['weapon-rack', 'training-dummy', 'shield'].map(p => ({ id: 'hero-' + p, role: 'yard', with: ['guild', 'smith', 'house'], place: ['yard-work', 'camp'], max: 2 })),
     ...['flower-pot', 'bush'].map(p => ({ id: 'hero-' + p, role: 'garden', with: ['any'], place: ['yard-home', 'street', 'garden', 'plaza'] })),
     ...['garden-bench', 'planter', 'flower-bush', 'lupins'].map(p => ({ id: 'mira-' + p, role: 'garden', with: ['house', 'healer', 'fountain'], place: ['garden', 'plaza', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'coast', 'lake', 'any'] })),
+    /* the item shop's goods (item_shop.py, 19 Dec 2026): placed only by its own yard (SHOP_YARD in layouts/fernvale.js) for now, so the
+       generated towns stay as they are; drop `only` to let other towns' shops use them */
+    ...['display-table', 'goods-crate', 'flower-barrel', 'basket', 'barrels'].map(p => ({ id: 'shop-' + p, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['fernvale'] })),
+    { id: 'shop-lean-to', role: 'yard', with: ['shop'], place: ['yard-work'], only: ['fernvale'], note: 'tiled store shed against a gable · the painting has it on the east gable' },
     { id: 'mira-fence', role: 'garden', with: ['house'], place: ['garden', 'yard-home'] },
     { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
     ...['book-stack', 'scroll-barrel'].map(p => ({ id: 'mira-' + p, role: 'goods', with: ['house', 'guild', 'shop'], place: ['yard-home', 'street'], max: 2 })),
