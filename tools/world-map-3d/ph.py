@@ -1,8 +1,10 @@
 import numpy as np, sys
 from PIL import Image
 from scipy import ndimage as nd
-WWp='/home/user/project-agrenor-tactical-card-game/docs/lore/maps/world-wide.webp'
-HDp='/home/user/project-agrenor-tactical-card-game/docs/lore/maps/norchorthal-close-hd.webp'
+import os
+_M=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../docs/lore/maps/')
+WWp=_M+'world-wide.webp'
+HDp=_M+'norchorthal-close-hd.webp'
 OUT='/tmp/wm/ph/'
 def feats(A, px_km):
     r,g,b=A[...,0],A[...,1],A[...,2]

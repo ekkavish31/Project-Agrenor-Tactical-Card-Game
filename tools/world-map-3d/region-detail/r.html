@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id=c width=1600 height=900></canvas>
+<script src="../../../js/vendor/three-glb.js"></script>
+<script>
+const {THREE}=window.THREE3; window.DATA=new URLSearchParams(location.search).get('data')||'';
+const N=1750, K=0.575, EX=0.1*2.2; // km per px, h unit 100 m, x2.2
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.outputColorSpace=THREE.SRGBColorSpace;
+async function build(name,tex){
+  const b=await (await fetch((window.DATA||'')+name+'.f32')).arrayBuffer(); const h=new Float32Array(b);
+  const S=window.STEP||2, M=Math.floor((N-1)/S)+1;
+  const g=new THREE.PlaneGeometry((M-1)*S*K,(M-1)*S*K,M-1,M-1); g.rotateX(-Math.PI/2);
+  const p=g.attributes.position;
+  for(let j=0;j<M;j++)for(let i=0;i<M;i++){p.setY(j*M+i,Math.max(h[(j*S)*N+i*S],-0.5)*EX);}
+  g.computeVertexNormals();
+  const t=await new THREE.TextureLoader().loadAsync((window.DATA||'')+tex); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:1}));
+  return m;
+}
+window.render=async(name,tex,cam,step)=>{
+  window.STEP=step;
+  const sc=new THREE.Scene(); sc.background=new THREE.Color(0x8fb4d8); sc.fog=new THREE.Fog(0x8fb4d8,cam.fog||900,(cam.fog||900)*2.2);
+  sc.add(await build(name,tex));
+  sc.add(new THREE.HemisphereLight(0xdfe8ff,0x5a5040,0.9));
+  const L=new THREE.DirectionalLight(0xfff1dc,2.4); L.position.set(-0.55,0.5,-0.72).multiplyScalar(100); sc.add(L);
+  const c=new THREE.PerspectiveCamera(cam.fov||40,16/9,0.1,5000); c.position.set(...cam.pos); c.lookAt(...cam.at);
+  R.render(sc,c); return document.getElementById('c').toDataURL('image/jpeg',0.9);
+};
+window.ready=true;
+</script></body></html>
