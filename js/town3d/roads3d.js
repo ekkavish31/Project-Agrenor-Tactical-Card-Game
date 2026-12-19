@@ -25,32 +25,35 @@ const wrap9 = (N, fn) => { for (const ox of [-N, 0, N]) for (const oy of [-N, 0,
 
 function cobbleTextures(THREE, N, seed) {
   const r = rng(seed), [ca, a] = canvas(N), [ch, h] = canvas(N);
-  a.fillStyle = '#5e5446'; a.fillRect(0, 0, N, N); h.fillStyle = '#000'; h.fillRect(0, 0, N, N);
+  a.fillStyle = '#463e32'; a.fillRect(0, 0, N, N); h.fillStyle = '#000'; h.fillRect(0, 0, N, N);   // 19 Dec 2026: darker joints, as the 2D streets
   // joint dirt and moss
-  for (let i = 0; i < 900; i++) { a.fillStyle = ['#4f5a36', '#665a44', '#55603a', '#6d6250'][i % 4]; a.globalAlpha = 0.5; a.beginPath(); a.arc(r() * N, r() * N, 3 + r() * 7, 0, 7); a.fill() }
+  for (let i = 0; i < 1600; i++) { a.fillStyle = ['#4f5a36', '#5d5240', '#55603a', '#3f4a2c', '#62683e'][i % 5]; a.globalAlpha = 0.6; a.beginPath(); a.arc(r() * N, r() * N, 3 + r() * 7, 0, 7); a.fill() }
   a.globalAlpha = 1;
-  const G = 12, cell = N / G, cols = ['#b9a888', '#a8977a', '#c4b496', '#9c8a6c', '#b3a386', '#c9bca0', '#a39079', '#8f8068'];
+  const G = 12, cell = N / G, cols = ['#b2a184', '#a08f72', '#bcac8e', '#93826a', '#a99a80', '#c2b498', '#9a8873', '#857766', '#8f8a7c', '#a79a86', '#7d725f'];
   for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
     const cx = (i + 0.5 + (r() - 0.5) * 0.45) * cell, cy = (j + 0.5 + (r() - 0.5) * 0.45) * cell, R = cell * (0.5 + r() * 0.1), rot = r() * 6.28;
     const pts = []; for (let k = 0; k < 9; k++) { const t = rot + k / 9 * 6.283, rr = R * (0.82 + r() * 0.2); pts.push([Math.cos(t) * rr * (1 + 0.12 * Math.cos(2 * t)), Math.sin(t) * rr]) }
-    const col = cols[Math.floor(r() * cols.length)], lit = r() * 0.25;
+    if (r() < 0.035) continue;   // a lost stone: the joint dirt and moss show through
+    const sunk = r() < 0.12, dirty = r() < 0.3, col = new THREE.Color(cols[Math.floor(r() * cols.length)]).offsetHSL(0, 0, dirty ? -0.07 - r() * 0.06 : 0).getStyle(), lit = r() * 0.25;
     wrap9(N, (ox, oy) => {
       const X = cx + ox, Y = cy + oy; if (X < -cell || Y < -cell || X > N + cell || Y > N + cell) return;
       const path = g => { g.beginPath(); pts.forEach(([u, v], k) => k ? g.lineTo(X + u, Y + v) : g.moveTo(X + u, Y + v)); g.closePath() };
       // albedo: stone colour, lit toward the upper left, a darker worn rim
       const gr = a.createRadialGradient(X - R * 0.3, Y - R * 0.35, R * 0.1, X, Y, R * 1.05);
-      gr.addColorStop(0, new THREE.Color(col).offsetHSL(0, 0, 0.08 + lit * 0.2).getStyle()); gr.addColorStop(0.7, col); gr.addColorStop(1, new THREE.Color(col).offsetHSL(0, 0, -0.14).getStyle());
+      gr.addColorStop(0, new THREE.Color(col).offsetHSL(0, 0, 0.08 + lit * 0.2).getStyle()); gr.addColorStop(0.7, col); gr.addColorStop(1, new THREE.Color(col).offsetHSL(0, 0, -0.2).getStyle());
       a.fillStyle = gr; path(a); a.fill();
       // height: dome
       const hg = h.createRadialGradient(X, Y, R * 0.05, X, Y, R);
-      hg.addColorStop(0, '#fff'); hg.addColorStop(0.55, '#d8d8d8'); hg.addColorStop(1, '#303030'); h.fillStyle = hg; path(h); h.fill();
+      hg.addColorStop(0, sunk ? '#a0a0a0' : '#fff'); hg.addColorStop(0.55, sunk ? '#888' : '#d8d8d8'); hg.addColorStop(1, '#303030'); h.fillStyle = hg; path(h); h.fill();
     });
   }
-  // fine grit and wear over everything
+  // moss creeping out of the joints onto stone edges, then fine grit over everything
+  for (let i = 0; i < 700; i++) { const x = r() * N, y = r() * N, s = 2 + r() * 5; a.globalAlpha = 0.35 + r() * 0.3; a.fillStyle = ['#5a6a34', '#4c5c2e', '#6c7440'][i % 3]; a.beginPath(); a.ellipse(x, y, s, s * 0.7, r() * 3, 0, 7); a.fill() }
+  a.globalAlpha = 1;
   const id = a.getImageData(0, 0, N, N), d = id.data;
   for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 22; d[i] += n; d[i + 1] += n; d[i + 2] += n }
   a.putImageData(id, 0, 0);
-  const hd = h.getImageData(0, 0, N, N).data, nm = new ImageData(normalMap(hd, N, 3.2), N, N);
+  const hd = h.getImageData(0, 0, N, N).data, nm = new ImageData(normalMap(hd, N, 4.6), N, N);
   const [cn, nn] = canvas(N); nn.putImageData(nm, 0, 0);
   return [ca, cn];
 }
@@ -112,6 +115,68 @@ function flagTextures(THREE, N, seed, n = 4) {
   return [ca, cn];
 }
 
+// the paved square as ONE picture (19 Dec 2026, user: "the square looks flat, plain and new next to the 2D"): no repeating tile.
+// Flagstones in courses of random depth, each of random length, corners a little off square and sometimes chipped, some
+// sunk or tilted (height map → normal map), tones from warm beige to grey, stains, cracks, moss and dirt in the joints
+// (thicker toward the square's edges and wherever the world noise says damp), and a wide grime layer over all of it.
+// Canvas (X, Y) = world (x0 + X / ppm, z0 + Y / ppm).
+function squareTextures(THREE, W, D, seed, maxPx) {
+  const r = rng(seed), n = vnoise(seed + 3), ppm = Math.min(80, maxPx / Math.max(W, D)), NW = Math.ceil(W * ppm), ND = Math.ceil(D * ppm);
+  const cv = () => { const c = document.createElement('canvas'); c.width = NW; c.height = ND; return [c, c.getContext('2d')] };
+  const [ca, a] = cv(), [ch, h] = cv(), M = v => v * ppm, col = new THREE.Color();
+  a.fillStyle = '#4b4435'; a.fillRect(0, 0, NW, ND); h.fillStyle = '#202020'; h.fillRect(0, 0, NW, ND);
+  const cols = ['#bba57f', '#a8916c', '#c6b28c', '#9d8a6d', '#8f8372', '#b6a78a', '#a39a86', '#c0ab84', '#94866c'];
+  const J = 0.045, stones = [];
+  for (let z = 0; z < D;) {
+    const dd = 0.55 + r() * 0.5;
+    for (let x = -r() * 0.6; x < W;) { const ww = 0.6 + r() * 0.75; stones.push([x, z, ww, dd]); x += ww }
+    z += dd;
+  }
+  for (const [sx, sz, ww, dd] of stones) {
+    const j = () => (r() - 0.5) * 0.06, P = [[sx + J + j(), sz + J + j()], [sx + ww - J + j(), sz + J + j()], [sx + ww - J + j(), sz + dd - J + j()], [sx + J + j(), sz + dd - J + j()]];
+    const chip = r() < 0.3 ? Math.floor(r() * 4) : -1, path = (g, k = 0) => { g.beginPath(); P.forEach(([px, pz], i) => {
+      const cx = sx + ww / 2, cz = sz + dd / 2, X = M(px + (cx - px) * k), Y = M(pz + (cz - pz) * k);
+      if (i === chip) { const [qx, qz] = P[(i + 1) % 4], [ox, oz] = P[(i + 3) % 4], c = 0.12 + r() * 0.1, Lq = Math.hypot(qx - px, qz - pz), Lo = Math.hypot(ox - px, oz - pz);
+        const p1 = [px + (ox - px) / Lo * c, pz + (oz - pz) / Lo * c], p2 = [px + (qx - px) / Lq * c, pz + (qz - pz) / Lq * c];
+        i ? g.lineTo(M(p1[0]), M(p1[1])) : g.moveTo(M(p1[0]), M(p1[1])); g.lineTo(M(p2[0]), M(p2[1])) }
+      else i ? g.lineTo(X, Y) : g.moveTo(X, Y) }); g.closePath() };
+    const wx = sx + ww / 2, wz = sz + dd / 2, dirt = n(wx, wz, 4) - 0.5, edge = Math.min(wx, wz, W - wx, D - wz);
+    col.set(cols[Math.floor(r() * cols.length)]).offsetHSL((r() - 0.5) * 0.02, (r() - 0.5) * 0.06, -dirt * 0.18 - (edge < 1.5 ? 0.05 : 0) + (r() - 0.5) * 0.06);
+    // albedo: lit edge toward the sun (upper left), worn darker rim, then stains and a crack now and then
+    const g = a.createLinearGradient(M(sx), M(sz), M(sx + ww), M(sz + dd));
+    g.addColorStop(0, col.clone().offsetHSL(0, 0, 0.06).getStyle()); g.addColorStop(0.5, col.getStyle()); g.addColorStop(1, col.clone().offsetHSL(0, 0, -0.08).getStyle());
+    a.fillStyle = g; path(a); a.fill();
+    a.save(); path(a); a.clip(); a.strokeStyle = 'rgba(40,32,20,0.35)'; a.lineWidth = M(0.07); path(a); a.stroke();
+    for (let k = 0; k < 4 + ww * dd * 6; k++) { a.fillStyle = r() < 0.5 ? 'rgba(30,24,14,0.10)' : 'rgba(255,250,235,0.07)'; a.beginPath(); a.ellipse(M(sx + r() * ww), M(sz + r() * dd), M(0.05 + r() * 0.28), M(0.03 + r() * 0.15), r() * 3, 0, 7); a.fill() }
+    for (let k = 0; k < ww * dd * 120; k++) { a.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.08)'; a.fillRect(M(sx + r() * ww), M(sz + r() * dd), 1.5, 1.5) }   // grain
+    if (r() < 0.22) { a.strokeStyle = 'rgba(30,24,16,0.55)'; a.lineWidth = Math.max(1, M(0.015)); a.beginPath(); let cx = sx + r() * ww, cz = sz; a.moveTo(M(cx), M(cz)); for (let k = 0; k < 5; k++) { cx += (r() - 0.5) * ww * 0.3; cz += dd / 5; a.lineTo(M(cx), M(cz)) } a.stroke() }
+    a.restore();
+    // height: each stone its own level and tilt (a few sunk), bevelled rim
+    const lv = 150 + (r() - 0.5) * 50 - (r() < 0.12 ? 40 : 0), tl = (r() - 0.5) * 40;
+    const hg = h.createLinearGradient(M(sx), M(sz), M(sx + ww), M(sz + dd)); hg.addColorStop(0, `rgb(${lv + tl | 0},${lv + tl | 0},${lv + tl | 0})`); hg.addColorStop(1, `rgb(${lv - tl | 0},${lv - tl | 0},${lv - tl | 0})`);
+    for (let b = 0; b < 4; b++) { h.globalAlpha = 0.35 + b * 0.22; h.fillStyle = hg; path(h, 0.0 + b * 0.012); h.fill() } h.globalAlpha = 1;
+  }
+  // moss and dirt in the joints: along every stone's edges, thicker near the square's edges and in damp spots
+  for (const [sx, sz, ww, dd] of stones) for (const [x0, z0, x1, z1] of [[sx, sz, sx + ww, sz], [sx, sz, sx, sz + dd]]) {
+    const L = Math.hypot(x1 - x0, z1 - z0);
+    for (let t = 0; t < L; t += 0.07) { const x = x0 + (x1 - x0) * t / L, z = z0 + (z1 - z0) * t / L, edge = Math.min(x, z, W - x, D - z), p = 0.12 + Math.max(0, n(x + 30, z, 2.2) - 0.45) * 1.6 + (edge < 2 ? 0.35 : 0);
+      if (r() > p) continue; a.globalAlpha = 0.45 + r() * 0.4; a.fillStyle = ['#56652f', '#4a5a2a', '#68713b', '#3f4a26', '#5a4e38'][Math.floor(r() * 5)];
+      a.beginPath(); a.ellipse(M(x + (r() - 0.5) * 0.05), M(z + (r() - 0.5) * 0.05), M(0.035 + r() * 0.06 * (edge < 2 ? 1.6 : 1)), M(0.03 + r() * 0.04), r() * 3, 0, 7); a.fill() }
+  }
+  a.globalAlpha = 1;
+  // wide grime and sun-faded patches: low-res noise multiplied over the whole square
+  { const k = 4, gw = Math.ceil(W * k), gd = Math.ceil(D * k), c = document.createElement('canvas'); c.width = gw; c.height = gd; const q = c.getContext('2d'), id = q.createImageData(gw, gd);
+    for (let y = 0; y < gd; y++) for (let x = 0; x < gw; x++) { const v = n(x / k - 11, y / k + 5, 3.5), e = Math.min(x, y, gw - x, gd - y) / k, d = 255 * Math.min(1, 0.78 + v * 0.3 + Math.min(e, 2) * 0.03), i = (y * gw + x) * 4;
+      id.data[i] = d; id.data[i + 1] = d * 0.99; id.data[i + 2] = d * 0.96; id.data[i + 3] = 255 }
+    q.putImageData(id, 0, 0); a.save(); a.globalCompositeOperation = 'multiply'; a.imageSmoothingEnabled = true; a.drawImage(c, 0, 0, NW, ND); a.restore() }
+  // height → normals (no wrap needed: the edges sit under the cobbles)
+  const hd = h.getImageData(0, 0, NW, ND).data, out = new ImageData(NW, ND), H = (x, y) => hd[(Math.min(ND - 1, Math.max(0, y)) * NW + Math.min(NW - 1, Math.max(0, x))) * 4], kk = 3.2;
+  for (let y = 0; y < ND; y++) for (let x = 0; x < NW; x++) { const dx = (H(x + 1, y) - H(x - 1, y)) * kk / 255, dy = (H(x, y + 1) - H(x, y - 1)) * kk / 255, l = Math.hypot(dx, dy, 1), i = (y * NW + x) * 4;
+    out.data[i] = (-dx / l * 0.5 + 0.5) * 255; out.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; out.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; out.data[i + 3] = 255 }
+  const [cn, nn] = cv(); nn.putImageData(out, 0, 0);
+  return [ca, cn];
+}
+
 const tex = (THREE, c, srgb, aniso = 8) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t };
 
 // smooth side offsets of a polyline (x, z) at distance k (left +)
@@ -137,19 +202,48 @@ export function plazaRect(L) {
   return R;
 }
 
+// smooth value noise in world metres (0..1), for grime that never repeats with the texture tile
+function vnoise(seed) {
+  const h = (i, j) => { let n = (i * 374761393 + j * 668265263 + seed * 982451653) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967295 };
+  const at = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    return (h(i, j) * (1 - su) + h(i + 1, j) * su) * (1 - sv) + (h(i, j + 1) * (1 - su) + h(i + 1, j + 1) * su) * sv };
+  return (x, z, s) => at(x / s, z / s) * 0.6 + at(x / s * 2.3 + 17, z / s * 2.3 - 9) * 0.4;
+}
+// a polyline with no step longer than `d` metres
+function densify(pts, d) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / d)); for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
+  return out;
+}
+let grime = () => [1, 1, 1];
+// e: 0 = road middle, 1 = edge. Returns a colour that multiplies the stone texture.
+function grimeOf(seed) {
+  const n = vnoise(seed);
+  return (x, z, e) => {
+    const damp = Math.max(0, n(x, z, 3.2) - 0.55) * 1.6, moss = Math.max(0, n(x + 40, z - 20, 2.4) - 0.5) * 1.4 + Math.max(0, e - 0.6) * 0.9, wear = (1 - e) * 0.08;
+    const k = 0.88 + wear - damp * 0.55 - (e > 0.7 ? 0.1 : 0) + (n(x - 7, z + 3, 0.9) - 0.5) * 0.2;
+    return [k * (1 - moss * 0.3), k * (1 - moss * 0.08), k * (1 - moss * 0.4)];
+  };
+}
+
 export function buildRoads(THREE, S, L, opt = {}) {
   const N = opt.size || 1024, seed = (L.seed || 1) * 31 + 5, meshes = [];
   const roads = L.roads || [], cobble = roads.filter(r => r.type === 'cobble'), dirt = roads.filter(r => r.type !== 'cobble');
+  grime = grimeOf(seed);
   // ---- cobble ribbons: one geometry for every cobbled street, world UVs (tile 2.4 m)
   if (cobble.length) {
     const [ca, cn] = cobbleTextures(THREE, N, seed), T = 2.4, P = [], U = [], I = [];
+    // 19 Dec 2026 (user: "roads look flat, plain, too new next to the 2D, which has light and shade, moss, age, depth"):
+    // the ribbon is 5 vertices across and ≤ 1 m along, each with a grime colour from world noise: darker, greener edges
+    // where feet never go, a worn lighter middle, damp dark patches and moss here and there, so one tile never repeats plainly
+    const C = [], A = 5;
     for (const r of cobble) {
-      const o = offsets(r.pts), hw = r.w / 2 + 0.05, b = P.length / 3;
-      r.pts.forEach((p, i) => { for (const s of [1, -1]) { const x = p[0] + o[i][0] * hw * s, z = p[1] + o[i][1] * hw * s; P.push(x, 0.03, z); U.push(x / T, -z / T) } });
-      for (let i = 0; i < r.pts.length - 1; i++) { const k = b + i * 2; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3) }
+      const pts = densify(r.pts, 1), o = offsets(pts), hw = r.w / 2 + 0.05, b = P.length / 3;
+      pts.forEach((p, i) => { for (let k = 0; k < A; k++) { const t = k / (A - 1) * 2 - 1, x = p[0] + o[i][0] * hw * t, z = p[1] + o[i][1] * hw * t; P.push(x, 0.03, z); U.push(x / T, -z / T); C.push(...grime(x, z, Math.abs(t))) } });
+      for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < A - 1; k++) { const q = b + i * A + k; I.push(q, q + 1, q + A, q + 1, q + A + 1, q + A) }   // facing up (k runs from the right edge to the left)
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), normalScale: new THREE.Vector2(1.5, 1.5), roughness: 0.92, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     m.receiveShadow = true; m.name = 'roads-cobble'; S.add(m); meshes.push(m);
     // ---- kerb stones along both edges (left out where the edge runs inside another cobbled street or the square)
     const segs = []; for (const r of cobble) for (let i = 0; i < r.pts.length - 1; i++) segs.push([r.pts[i], r.pts[i + 1], r.w / 2]);
@@ -198,10 +292,10 @@ export function buildRoads(THREE, S, L, opt = {}) {
   if (PR) {
     // flagstones out to the inner road edges (+ 0.15 m under the cobbles, so no seam shows)
     const x0 = PR.x0 - 0.15, x1 = PR.x1 + 0.15, z0 = PR.z0 - 0.15, z1 = PR.z1 + 0.15, T = 3.6, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
-    const [ca, cn] = flagTextures(THREE, N, seed + 2);
-    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / T, uv.getY(i) * (z1 - z0) / T);
+    const [ca, cn] = opt.oldSquare ? flagTextures(THREE, N, seed + 2) : squareTextures(THREE, x1 - x0, z1 - z0, seed + 2, N * 2);
+    const uv = g.attributes.uv; if (opt.oldSquare) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / T, uv.getY(i) * (z1 - z0) / T);
     g.translate((x0 + x1) / 2, -(z0 + z1) / 2, 0);   // plane XY → ground XZ after the −90° turn (y → −z)
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     m.rotation.x = -Math.PI / 2; m.position.y = 0.025; m.receiveShadow = true; m.name = 'roads-square'; S.add(m); meshes.push(m);
   }
   return { draws: meshes.length, meshes };
