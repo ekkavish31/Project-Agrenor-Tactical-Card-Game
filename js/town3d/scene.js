@@ -186,6 +186,8 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
+  // v98.1523 · phones (opt.foliage < 1): trees keep that share of their leaf cards, each a little bigger, so a crown stays full with far fewer triangles
+  if (opt.foliage < 1) for (const n of new Set([...byModel.keys()].map(k => k.split('|')[0]))) if (/^tree-/.test(n)) MODELS[n].traverse(o => { if (o.isMesh) thinFoliage(o.geometry, opt.foliage) });
   for (const [k, list] of byModel) {
     const root = MODELS[k.split('|')[0]]; root.updateMatrixWorld(true);
     const P = list.map(([x, z, a, s, y]) => new THREE.Matrix4().compose(V.set(x, y || 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s, s, s)));
@@ -193,7 +195,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
       if (!o.isMesh) return;
       const im = new THREE.InstancedMesh(o.geometry, o.material, P.length);
       P.forEach((pm, i) => im.setMatrixAt(i, M4.multiplyMatrices(pm, o.matrixWorld)));
-      im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); S.add(im); draws++;
+      im.name = k.split('|')[0]; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); S.add(im); draws++;
     });
   }
   // trees without a model (old Fernvale prototype theme): simple instanced shapes
@@ -212,6 +214,25 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb84a, emissiveIntensity: 0.8 }), L.lamps.map(l => [[l.x, 3.35, l.z], [0.42, 0.5, 0.42]]));
   }
   return { HALF, ground, draws };
+}
+
+// v98.1523 · tree level of detail for phones. A tree GLB is a trunk + branches (a few big connected pieces) and hundreds of leaf
+// cards (small separate pieces of ≤ 32 vertices). Keep `keep` of the cards (chosen by a fixed hash, so the same tree always looks the
+// same) and grow each kept card about its centre by 1/sqrt(keep), so the crown covers about the same area with fewer triangles.
+export function thinFoliage(geo, keep) {
+  if (!geo.index || geo.userData.thinned) return; geo.userData.thinned = keep;
+  const ix = geo.index.array, pos = geo.attributes.position, n = pos.count, P = new Int32Array(n).map((_, i) => i);
+  const f = i => { while (P[i] !== i) i = P[i] = P[P[i]]; return i };
+  for (let k = 0; k < ix.length; k += 3) { const a = f(ix[k]); P[f(ix[k + 1])] = a; P[f(ix[k + 2])] = a }
+  const size = new Map(); for (let i = 0; i < n; i++) { const r = f(i); size.set(r, (size.get(r) || 0) + 1) }
+  const drop = new Set(), grow = new Map();
+  for (const [r, c] of size) if (c <= 32) { const h = Math.imul(r ^ 0x9e3779b9, 2654435761) >>> 0; if (h / 4294967296 >= keep) drop.add(r); else grow.set(r, [0, 0, 0, 0]) }
+  for (let i = 0; i < n; i++) { const g = grow.get(f(i)); if (g) { g[0] += pos.getX(i); g[1] += pos.getY(i); g[2] += pos.getZ(i); g[3]++ } }
+  const s = 1 / Math.sqrt(keep);
+  for (let i = 0; i < n; i++) { const g = grow.get(f(i)); if (!g) continue; const cx = g[0] / g[3], cy = g[1] / g[3], cz = g[2] / g[3];
+    pos.setXYZ(i, cx + (pos.getX(i) - cx) * s, cy + (pos.getY(i) - cy) * s, cz + (pos.getZ(i) - cz) * s) }
+  const out = []; for (let k = 0; k < ix.length; k += 3) if (!drop.has(f(ix[k]))) out.push(ix[k], ix[k + 1], ix[k + 2]);
+  geo.setIndex(out); pos.needsUpdate = true; geo.computeBoundingSphere();
 }
 
 // ---- walk blocks: every placed model's site.json blocks (boxes and circles) in world metres, for collision.

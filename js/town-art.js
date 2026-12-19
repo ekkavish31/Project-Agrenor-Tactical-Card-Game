@@ -107,5 +107,5 @@
  /* draw an image whose pixels are 1:1 with world px at (0,0), cropped to the visible part */
  function drawWorld(ctx,im,pad=6){const v=view(ctx,pad);if(!v){ctx.drawImage(im,0,0);return}const x=Math.max(0,Math.floor(v.x0)),y=Math.max(0,Math.floor(v.y0)),w=Math.min(im.width,Math.ceil(v.x1))-x,h=Math.min(im.height,Math.ceil(v.y1))-y;if(w>0&&h>0)ctx.drawImage(im,x,y,w,h,x,y,w,h)}
  root.TownArt={xray:()=>xray,view,drawWorld,grassTone,setCur:v=>{cur=v||null},sharpOn:()=>sharpOn,sharpAmt:()=>sharpAmt,setSharp,image,asset,pattern,begin,draw,outline,hit,sprite,detail,hero,setMotion,prefetch,onLoad:f=>listeners.add(f),getMotion:()=>motion};
- Object.keys(files).forEach(asset);if(motion)setMotion(motion);
+/* v98.1523 · the 3D village (js/town3d/village-shim.js sets TOWN3D) has no painted 2D ground: no preload of its sheets */ if(!root.TOWN3D)Object.keys(files).forEach(asset);if(motion)setMotion(motion);
 })(globalThis);
