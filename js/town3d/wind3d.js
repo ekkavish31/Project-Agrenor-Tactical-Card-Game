@@ -8,6 +8,8 @@
 // buildWind(THREE, S, L, opt) → { update(t, dt, hero:{x, z, moving}), uniforms }. opt.wind = [x, z] direction, opt.leafEvery (s).
 
 const FOLIAGE = 'Agrenor | foliage atlas';
+// the sway goes after scene.js has moved billboard cards to their centre (its marker), else right after begin_vertex
+const BEGIN = sh => sh.vertexShader.includes('// agrenor:begin-done') ? '// agrenor:begin-done' : '#include <begin_vertex>';
 const BARE = /pine|fir|conifer|cypress|dead|sapling-bare/;
 
 export function buildWind(THREE, S, L, opt = {}) {
@@ -16,10 +18,12 @@ export function buildWind(THREE, S, L, opt = {}) {
   const mats = new Set();
   S.traverse(o => { if (o.isMesh && o.material?.name === FOLIAGE) mats.add(o.material) });
   for (const m of mats) {
-    m.onBeforeCompile = sh => {
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.call(m) || '';   // scene.js leaf-card fade runs first
+    m.onBeforeCompile = (sh, r) => {
+      prev?.call(m, sh, r);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHeroMove;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHeroMove;`).replace(BEGIN(sh), `${BEGIN(sh)}
 {
   float h = max(transformed.y, 0.0);
   #ifdef USE_INSTANCING
@@ -51,7 +55,7 @@ uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHero
   transformed += inverse(R) * vec3(off.x, flut.y - (abs(lean.x) + abs(lean.y)) * 0.15 - near * 0.06, off.y);
 }`);
     };
-    m.customProgramCacheKey = () => 'agrenor-wind-1';
+    m.customProgramCacheKey = () => 'agrenor-wind-1|' + prevKey;
     m.needsUpdate = true;
   }
 

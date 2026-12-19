@@ -6,8 +6,8 @@
      Builds Fernvale from js/town3d (towngen.js + layouts/fernvale.js: every place where the game's 2D village puts it,
      the rest generated from the 3D asset catalog), draws it with WebGL (js/vendor/three-glb.js) in the game's 2:1 map
      camera, and lets the hero sprite walk with collision from each model's site.json blocks. Shows fps, draws and load time.
-     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
-     · ?map (start in the whole-village view, M toggles: the same frame and scale as the 2D village's map, to lay one over the other) -->
+     Query: ?seed=17 · ?q=low (half texture, no shadows) · ?flatroads (painted roads only) · ?flatground (old flat grass: no patches, wear, contact shadows or tufts) · ?leaves (leaves fall often, for testing) · ?town=<id>&layout= (other towns: random plan, themed from the catalog) · ?night (start at night, N toggles)
+     · ?toon (start with the painted-2D filter, T toggles · js/town3d/toon3d.js) · ?map (start in the whole-village view, M toggles: the same frame and scale as the 2D village's map, to lay one over the other) -->
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif}
 canvas{display:block;touch-action:none}
@@ -25,7 +25,7 @@ canvas{display:block;touch-action:none}
  <button id="rl" title="หมุนกล้องซ้าย (Q)">⟲</button><button id="rr" title="หมุนกล้องขวา (E)">⟳</button>
  <button id="zi" title="ซูมเข้า">＋</button><button id="zo" title="ซูมออก">－</button>
  <button id="mp" title="ทั้งหมู่บ้าน มุมเดียวกับแผนที่ 2D (M)">🗺</button><button id="nt" title="กลางวัน / กลางคืน (N)">🌙</button><button id="fxb" class="on" title="เอฟเฟกต์ ควัน ไฟ น้ำ ธง">เอฟเฟกต์</button>
- <button id="sh" class="on">เงา</button><button id="hd" class="on">ความคมสูง</button>
+ <button id="tn" title="ฟิลเตอร์ภาพวาด 2D ทดลอง (T)">ภาพวาด</button><button id="sh" class="on">เงา</button><button id="hd" class="on">ความคมสูง</button>
 </div>
 <div id="help" hidden>เดิน: WASD / ลูกศร หรือแตะพื้น · หมุนกล้อง: Q / E · ซูม: ล้อเมาส์ · กลางคืน: N</div>
 <script src="js/asset-catalog-3d.js"></script>
@@ -37,6 +37,7 @@ import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { buildWind } from './js/town3d/wind3d.js';
+import { createToon } from './js/town3d/toon3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D;
 const seed = +(Q.get('seed') || 17), town = Q.get('town') || 'fernvale', LOW = Q.get('q') === 'low';
@@ -57,7 +58,7 @@ R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneM
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 prepareCloth(THREE, MODELS);   // banners / hanging signs become their own waving mesh (js/town3d/fx3d.js)
-const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096, roads3d: !Q.has('flatroads') });
+const { draws } = buildTown(THREE, S, L, MODELS, { seed, N: LOW ? 2048 : 4096, roads3d: !Q.has('flatroads'), groundDetail: !Q.has('flatground') });
 const W = townBlocks(L, info);
 const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
@@ -74,6 +75,10 @@ function sky(k) {
   S.background.copy(DAY.sky).lerp(NIGHT.sky, k); hemi.color.copy(DAY.hs).lerp(NIGHT.hs, k); hemi.groundColor.copy(DAY.hg).lerp(NIGHT.hg, k);
   hemi.intensity = 1.6 - 0.8 * k; sun.color.copy(DAY.sun).lerp(NIGHT.sun, k); sun.intensity = 2.8 - 2.25 * k;
 }
+// painted-2D test filter (19 Dec 2026): one extra full-screen pass, off by default
+let TOON = null, toonOn = Q.has('toon');
+const toggleToon = () => { toonOn = !toonOn; if (toonOn && !TOON) TOON = createToon(THREE, R, { samples: Q.get('toon') === 'msaa' ? 4 : 0 }); $('tn').classList.toggle('on', toonOn) };
+if (toonOn) { toonOn = false; toggleToon() }
 const FXG = S.children.filter(o => o.isPoints || (o.isInstancedMesh && (o.material.isShaderMaterial || o.geometry.attributes.aHang)));
 
 // ---- hero: the game's current hero (HeroMotion.snapshot of TACTICS_SPRITES with the chosen look, same as js/village-town-bridge.js
@@ -108,7 +113,7 @@ function camera() {
 }
 // ---- input: keys, or tap/click the ground to walk there
 const keys = new Set(); let goal = null;
-addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'n' || e.key === 'N') night = 1 - night; if (e.key === 'm' || e.key === 'M') toggleMap(); if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
+addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if (e.key === 'n' || e.key === 'N') night = 1 - night; if (e.key === 'm' || e.key === 'M') toggleMap(); if (e.key === 't' || e.key === 'T') toggleToon(); if (e.key === 'q' || e.key === 'Q') turnCam(-1); if (e.key === 'e' || e.key === 'E') turnCam(1); goal = null });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 const turnCam = s => { yaw += s * Math.PI / 2 };
@@ -119,6 +124,7 @@ R.domElement.addEventListener('pointerdown', e => {
 });
 addEventListener('wheel', e => { ppu = Math.max(8, Math.min(80, ppu * (e.deltaY > 0 ? 0.9 : 1.1))) }, { passive: true });
 $('nt').onclick = () => night = 1 - night;
+$('tn').onclick = toggleToon;
 function toggleMap() { if (town !== 'fernvale') return; mapView = !mapView; $('mp').classList.toggle('on', mapView) }
 $('mp').onclick = toggleMap; $('mp').classList.toggle('on', mapView); $('mp').hidden = town !== 'fernvale';
 $('fxb').onclick = () => { fxOn = !fxOn; for (const o of FXG) if (!o.geometry.attributes.aHang) o.visible = fxOn; $('fxb').classList.toggle('on', fxOn) };
@@ -159,13 +165,13 @@ function frame(t) {
   nightShow += (night - nightShow) * Math.min(1, dt * 2.5); sky(nightShow); $('nt').textContent = night ? '☀️' : '🌙';
   FX.update(t / 1000, { ppu: ppu * PR, night: nightShow });
   WIND.update(t / 1000, dt, { x: P.x, z: P.z, moving: Math.hypot(P.x - lastX, P.z - lastZ) > 1e-4 }); lastX = P.x; lastZ = P.z;
-  camera(); R.render(S, C);
+  camera(); if (toonOn) TOON.render(S, C); else R.render(S, C);
   frames++; acc += raw;
   if (acc >= 0.5) { fps = frames / acc;
     $('hud').innerHTML = `<b>Fernvale 3D · หน้าทดลอง</b><br>fps <b>${fps.toFixed(0)}</b> · เฟรมช้าสุด ${(worst * 1000).toFixed(0)} ms<br>วาด ${R.info.render.calls} ครั้ง · ${(R.info.render.triangles / 1e6).toFixed(2)} ล้านสามเหลี่ยม<br>อาคาร ${L.buildings.length} · ของ ${L.props.length} · ต้นไม้ ${L.trees.length}<br>โหลด ${(tLoad / 1000).toFixed(1)} วิ · โมเดล ${Object.keys(MODELS).length} แบบ`;
     frames = 0; acc = 0; worst = 0; }
   requestAnimationFrame(frame);
 }
-window.WALK = { P, L, W, draws, FX, WIND, setNight: k => { night = nightShow = k }, frame, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
+window.WALK = { P, L, W, draws, FX, WIND, toon: on => { if (!!on !== toonOn) toggleToon() }, toonFx: () => TOON, setNight: k => { night = nightShow = k }, frame, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad }) };
 requestAnimationFrame(frame);
 </script></body></html>

@@ -6,6 +6,7 @@
 // town of ~500 props and ~500 trees costs a few hundred draws, and the camera culls the cells it does not see.
 
 import { buildRoads } from './roads3d.js';
+import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
 export { buildRoads };
 
 // ---- models: urlOf(name) → { glb, site } URLs. A .gz file is unpacked in the browser.
@@ -30,6 +31,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   for (const n of Object.keys(MODELS).sort()) {   // one material per atlas: buildings/props share one, trees the foliage atlas
     const sc = MODELS[n];
     sc.traverse(o => { if (o.isMesh) { const k = o.material.name || o.material.uuid; MAT[k] ??= o.material; o.material = MAT[k]; o.castShadow = true; o.receiveShadow = true } });
+    sc.traverse(o => { if (o.isMesh && o.material.name === FOLIAGE) cardFade(THREE, o, LAYERED.test(n)) });
     const b = new THREE.Box3().setFromObject(sc); info[n] = { min: [b.min.x, b.min.z], max: [b.max.x, b.max.z], hgt: b.max.y };
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
     if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
@@ -38,13 +40,78 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   return { MODELS, info };
 }
 
+// ---- leaf cards (19 Dec 2026, user: "trees are many flat sheets of leaves and twigs, flat sheets stick out, it looks odd";
+// then "more bushy still, it still looks like sheets, do every tree that is made of sheets").
+// trees.py builds crowns (and bushes, hedges, reeds) from flat alpha cards, 4 vertices each, all with one lighting normal
+// (round bark limbs have smooth normals that differ). At load every card standing above the ground becomes a billboard:
+// its corners turn to face the camera round the card's centre (aCenter + aCorner, a small random twist per card), so a
+// crown is a ball of painted clumps seen face-on from every side, the way the 2D trees are painted, and never a sheet
+// seen edge-on. The crown-shaped lighting normals stay, so the mass still lights as one round shape. Cards lying on the
+// ground (fallen leaves) stay flat and only fade out when edge-on. Shadows keep the cards as built (one shadow pass).
+// alphaToCoverage smooths the cut-out edges where the canvas has MSAA. Other shader hooks (wind3d.js) chain onto this one.
+export const FOLIAGE = 'Agrenor | foliage atlas';
+// conifers are built in layers: needle sprigs lie along each branch, tipped a little up (user, 19 Dec 2026: "why do the
+// pine's leaf sheets stand up, it looks odd" once they were billboards). Their cards keep the shape they were built with
+// and only fade out when edge-on, like the fallen leaves.
+const LAYERED = /pine|fir|conifer|cypress|spruce/;
+function cardFade(THREE, mesh, layered = false) {
+  const g = mesh.geometry;
+  if (!g.attributes.aCard) {
+    const P = g.attributes.position, N = g.attributes.normal, n = N.count, card = new Float32Array(n), ctr = new Float32Array(n * 3), cor = new Float32Array(n * 2);
+    const same = (a, b) => Math.abs(N.getX(a) - N.getX(b)) + Math.abs(N.getY(a) - N.getY(b)) + Math.abs(N.getZ(a) - N.getZ(b)) < 1e-3;
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3(), M = new THREE.Vector3();
+    const CORNER = [[-1, -1], [1, -1], [1, 1], [-1, 1]];   // trees.py card(): corner order
+    for (let i = 0; i + 3 < n;) {
+      if (!(same(i, i + 1) && same(i, i + 2) && same(i, i + 3))) { i++; continue }
+      A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); D.fromBufferAttribute(P, i + 3);
+      M.copy(A).add(B).add(C).add(D).multiplyScalar(0.25);
+      const w = A.distanceTo(B), h = B.distanceTo(C), flat = layered || (Math.abs(N.getY(i)) > 0.97 && M.y < 0.3);   // fallen leaves on the ground
+      const tw = (Math.sin(M.x * 12.9898 + M.y * 78.233 + M.z * 37.719) * 43758.5453 % 1) * 0.5, c = Math.cos(tw), sn = Math.sin(tw);
+      for (let k = 0; k < 4; k++) {
+        const v = i + k, [cx, cy] = CORNER[k], x = cx * w / 2, y = cy * h / 2;
+        card[v] = flat ? 1 : 2; ctr.set([M.x, M.y, M.z], v * 3); cor.set([x * c - y * sn, x * sn + y * c], v * 2);
+      }
+      i += 4;
+    }
+    g.setAttribute('aCard', new THREE.BufferAttribute(card, 1));
+    g.setAttribute('aCenter', new THREE.BufferAttribute(ctr, 3));
+    g.setAttribute('aCorner', new THREE.BufferAttribute(cor, 2));
+  }
+  const m = mesh.material; if (m.userData.cardFade) return; m.userData.cardFade = true;
+  m.alphaToCoverage = true;
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aCard; attribute vec3 aCenter; attribute vec2 aCorner; varying float vCard;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCard = aCard;\nif (aCard > 1.5) transformed = aCenter;\n// agrenor:begin-done')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+if (aCard > 1.5) {   // billboard: the card's corner laid out in view space, at the model's (and instance's) scale
+  float scl = length(modelMatrix[0].xyz);
+  #ifdef USE_INSTANCING
+    scl *= length(instanceMatrix[0].xyz);
+  #endif
+  mvPosition.xy += aCorner * scl;
+  gl_Position = projectionMatrix * mvPosition;
+}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCard;').replace('#include <alphatest_fragment>', `
+if (vCard > 0.5 && vCard < 1.5) {   // a card that keeps its shape (fallen leaf, conifer sprig): fade out only when nearly edge-on
+  vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+  diffuseColor.a *= smoothstep(0.08, 0.26, abs(fn.z));
+}
+#include <alphatest_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'agrenor-card-3';
+  m.needsUpdate = true;
+}
+
 // ---- ground texture + every placed model. opt: { N (texture size), seed }
 export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const HALF = L.half + 16, N = opt.N || 4096, seed = opt.seed || 1;
   const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   const px = v => (v + HALF) / (2 * HALF) * N, PM = N / (2 * HALF);
   let rs = seed * 7 + 3; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
-  const GP = { grass: ['#6f8e3f', ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'], ['#5a7832', '#97b35e'], 0x5f7d36],
+  const GD = opt.groundDetail !== false, D = DETAIL[L.ground] || DETAIL.grass, F = GD ? footprints(THREE, L, MODELS) : [];
+  // grass base (18 Dec 2026, ground3d.js): a deeper green than the old #6f8e3f, which read as one flat light green under the page's bright exposure
+  const GP = { grass: [GD ? '#5f7f36' : '#6f8e3f', ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'], ['#5a7832', '#97b35e'], GD ? 0x56742f : 0x5f7d36],
     snow: ['#e4e8ec', ['#d4dbe2', '#f2f4f6', '#c9d2da', '#e9edf0', '#bfc9d1'], ['#cfd7de', '#ffffff'], 0xdfe4e8],
     rock: ['#7d8468', ['#8a8f7a', '#6f765c', '#9a9a8c', '#74776a', '#868c74'], ['#666b58', '#a2a596'], 0x737a62],
     dry: ['#9a9a52', ['#a8a25e', '#8c8c48', '#b4aa6a', '#8a9a4a', '#c0b274'], ['#83863f', '#c4b878'], 0x929452] }[L.ground] || null;
@@ -53,6 +120,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   for (let i = 0; i < 2600; i++) { g.fillStyle = (GPv[1] || ['#7d9b48', '#66853a', '#88a552', '#5f7d36', '#93a95a'])[i % 5]; g.globalAlpha = 0.18; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, (20 + rnd() * 120) * sc, (14 + rnd() * 70) * sc, rnd() * 3, 0, 7); g.fill() }
   g.globalAlpha = 0.5; for (let i = 0; i < 60000 * sc * sc; i++) { g.fillStyle = rnd() < 0.5 ? (GPv[2] || ['#5a7832'])[0] : (GPv[2] || [0, '#97b35e'])[1]; g.fillRect(rnd() * N, rnd() * N, 2 * sc, (3 + rnd() * 3) * sc) }
   g.globalAlpha = 1;
+  const patchOver = GD ? paintGrass(g, N, px, PM, rnd, D) : null;   // patches of darker / drier / lusher grass, bare earth, clover, flower drifts
   const stroke = (pts, w, col, a = 1, blur = 0) => { g.save(); g.globalAlpha = a; g.filter = blur ? `blur(${blur * sc}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * PM; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); g.restore() };
   const stones = (pts, w, cols, size, dens) => {
     for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], Ln = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!Ln) continue; const n = [-(b[1] - a[1]) / Ln, (b[0] - a[0]) / Ln];
@@ -65,7 +133,8 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     box(F, { wheat: '#b8a052', green: '#6e9a3a', soil: '#7a5a3a' }[F.crop]);
     rows(F, 0.9, 0.38, { wheat: '#d6bf68', green: '#86b048', soil: '#5f4329' }[F.crop], 0.8);
   }
-  const LP = lotPainter(g, px, PM, rnd);
+  if (GD) paintWear(g, px, PM, rnd, D, F, L);   // worn earth round building bases and along road verges (paved lots and paths cover it)
+  const LP = lotPainter(g, px, PM, rnd, patchOver);
   for (const T of L.lots || []) { LP.surf(T, T.surf); if (T.apron) LP.surf({ ...T.apron, ax: T.ax }, T.apron.surf) }   // land plots: yard surface, front strip
   for (const P of L.plots || []) {   // back gardens: mown lawn, or dug soil under the beds
     box(P, P.kind === 'veg' ? '#6d5236' : P.kind === 'yard' ? '#8f8058' : '#7fa04a');
@@ -93,6 +162,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     g.fillStyle = '#a8977a'; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
     for (let rr = 4; rr < L.plaza.r; rr += 0.42) { const n = Math.floor(2 * Math.PI * rr / 0.42); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rr; g.fillStyle = ['#bba98a', '#a2906f', '#c6b697', '#958264'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(c + Math.cos(a) * rr * PM, c + Math.sin(a) * rr * PM, 0.18 * PM, 0.15 * PM, a, 0, 7); g.fill() } }
   }
+  if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
@@ -103,19 +173,22 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   let draws = 0;
   if (opt.roads3d !== false) draws += buildRoads(THREE, S, L, { size: N >= 4096 ? 1024 : 512 }).draws;
 
+  if (GD) draws += buildTufts(THREE, S, L, F, D, grassMask(cv, HALF, F), rnd, { max: opt.tufts ?? (N >= 4096 ? 9000 : 4500), clumps: N >= 4096 ? 700 : 350 }).draws;   // 3D grass tufts, one draw
+
   // ---- every placement, grouped by model → instanced meshes
   // grouped by model and by a 24 m ground cell, so the camera skips the cells it cannot see (a walk view shows a few)
-  const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1) => {
+  const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1, y = 0) => {
     if (!MODELS[m]) return false; const k = m + '|' + Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
-    (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s]); return true };
-  for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1);   // s: a fixed plan's building shrunk into its 2D land plot
+    (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y]); return true };
+  const SINK = GD ? -0.04 : 0;   // buildings sit 4 cm into the ground, so the plinth line meets the grass with no gap
+  for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1, SINK);   // s: a fixed plan's building shrunk into its 2D land plot
   for (const p of L.props) add(p.model, p.x, p.z, p.rot);
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
   for (const [k, list] of byModel) {
     const root = MODELS[k.split('|')[0]]; root.updateMatrixWorld(true);
-    const P = list.map(([x, z, a, s]) => new THREE.Matrix4().compose(V.set(x, 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s, s, s)));
+    const P = list.map(([x, z, a, s, y]) => new THREE.Matrix4().compose(V.set(x, y || 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s, s, s)));
     root.traverse(o => {
       if (!o.isMesh) return;
       const im = new THREE.InstancedMesh(o.geometry, o.material, P.length);
@@ -180,7 +253,7 @@ export function townBlocks(L, info) {
 // Surfaces: lawn meadow dry earth mulch gravel shingle sand snow (loose) · flag slate sandstone cobble brick terracotta
 // whitetile glaze (laid in courses square to the lot). Edges: kerb brick stones flowers hedge logs fence none.
 // Sizes are in metres; at the game's 4096 px ground (~25 px/m) a 0.5 m tile is ~12 px, so patterns stay readable.
-const LOOSE = { lawn: ['#83ad4a', ['#95bd58', '#74a040'], 'stripe'], meadow: ['#7a9a44', ['#8eab52', '#6b8a3a'], 'flowers'], dry: ['#a8a062', ['#b8ae70', '#968f52'], 'tuft'],
+const LOOSE = { lawn: ['#6a9440', ['#78a048', '#5f873a'], 'stripe'], meadow: ['#7a9a44', ['#8eab52', '#6b8a3a'], 'flowers'], dry: ['#a8a062', ['#b8ae70', '#968f52'], 'tuft'],
   earth: ['#8a7150', ['#9a8060', '#76603f'], 'speck'], mulch: ['#6a4c33', ['#7c5a3c', '#553b27'], 'speck'], gravel: ['#b2a78f', ['#c4baa2', '#978c74', '#a89c82'], 'pebble'],
   shingle: ['#b8b5ab', ['#cfccc2', '#9d9a90', '#aeb2b4'], 'pebble'], sand: ['#d6c597', ['#e2d4aa', '#c4b283'], 'speck'], snow: ['#eaeef2', ['#f8fafc', '#d3dbe3'], 'drift'] };
 const LAID = { flag: { size: [0.9, 0.6], cols: ['#c7b691', '#b9a882', '#d2c29d', '#ad9c78'], joint: '#7e6f55', rand: true },
@@ -191,7 +264,7 @@ const LAID = { flag: { size: [0.9, 0.6], cols: ['#c7b691', '#b9a882', '#d2c29d',
   terracotta: { size: [0.5, 0.5], cols: ['#c46b42', '#b85f39', '#cf7a4f', '#ad5733'], joint: '#e2cfb4' },
   whitetile: { size: [0.5, 0.5], cols: ['#ece6da', '#e2dbcd', '#f3eee4', '#d9d1c1'], joint: '#a9a092', accent: '#5f86b0' },
   glaze: { size: [0.45, 0.45], cols: ['#e9eef2', '#3f6f9e'], joint: '#c7d0d6', check: true } };
-function lotPainter(g, px, PM, rnd) {
+function lotPainter(g, px, PM, rnd, patchOver) {
   const frame = o => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; return { c, h, u, v, at: (a, b) => [px(c[0] + u[0] * a + v[0] * b), px(c[1] + u[1] * a + v[1] * b)] } };
   const clip = F => { g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const [x, y] = F.at(a * F.h[0], b * F.h[1]); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
   const quad = (F, a0, b0, a1, b1) => { g.beginPath(); [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].forEach(([a, b], i) => { const [x, y] = F.at(a, b); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
@@ -206,6 +279,7 @@ function lotPainter(g, px, PM, rnd) {
       const dots = pat === 'pebble' ? 70 : pat === 'flowers' ? 26 : 30;
       for (let i = 0; i < area * dots; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillStyle = pickc(tints); g.globalAlpha = pat === 'drift' ? 0.35 : 0.8;
         const r = (pat === 'pebble' ? 0.05 + rnd() * 0.05 : pat === 'drift' ? 0.2 + rnd() * 0.4 : 0.04 + rnd() * 0.04) * PM; g.beginPath(); g.ellipse(x, y, r, r * 0.75, rnd() * 3, 0, 7); g.fill() }
+      if (patchOver && (name === 'lawn' || name === 'meadow' || name === 'dry')) patchOver(name === 'lawn' ? 0.5 : 0.8);   // ground3d.js: the town's grass patches run on through the lot
       if (pat === 'flowers') for (let i = 0; i < area * 5; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.globalAlpha = 0.95; g.fillStyle = pickc(['#f4f0e0', '#f1d24a', '#c48ad8', '#e8889a']); g.beginPath(); g.arc(x, y, 0.06 * PM, 0, 7); g.fill() }
       g.globalAlpha = 1;
     } else if (LAID[name]) {
