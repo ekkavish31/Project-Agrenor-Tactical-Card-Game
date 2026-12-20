@@ -1965,8 +1965,8 @@ window.VillageDefaultLayout={
         "z": 2
       },
       "inn": {
-        "dx": 43,
-        "dy": 27,
+        "dx": 1,
+        "dy": -13,
         "sx": 1.4,
         "sy": 1.4,
         "sw": 0.5,
