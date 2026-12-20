@@ -11,6 +11,8 @@ rock='b89982 c9ab8f d7b799 e4c7a6 b89c8b'.split()
 red='913e31 ad5038 b35035 9d4834 b85c3d 9d4431 b24c36 96402e'.split()
 # log-lodge style (Thornwatch): LOG walls, ROOF='plank' shakes
 LOG=False;ROOF='tile'
+SLATE='5a6270 4e5663 646c79 555d6a'.split();THATCH='c9a55a b8944c d4b066 a88644'.split()  # ROOF='slate' / 'thatch' (20 Dec 2026)
+def roofc():return PLANKS if ROOF=='plank' else SLATE if ROOF=='slate' else THATCH if ROOF=='thatch' else red
 LOGC='6b4a2e 7a5434 5e4128 70502f'.split();PLANKS='8a5a34 7a4a2a 9b6a3f 85603a'.split();ENDG='c39a68'
 leaves='354619 65721a 819324 496121 2e521a 698c29'.split()
 V=[];C=[];F=[];lamps=[]
@@ -38,9 +40,9 @@ def face(c,*p):
  if not EMIT:return
  typ=0
  if c in red:typ=1
- elif c in rock:typ=2
+ elif c in rock or c in SLATE:typ=2
  elif c==wall:typ=3
- elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523')+tuple(LOGC)+tuple(PLANKS)+(ENDG,):typ=4
+ elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523')+tuple(LOGC)+tuple(PLANKS)+tuple(THATCH)+(ENDG,):typ=4
  elif c in (light,'ffdf68'):typ=5
  elif c in leaves:typ=6
  if len(p)==4:
@@ -352,13 +354,17 @@ def roof(w,d,z,s,tile=.34,hip=False):
    box(k*(w/2+.04),0,z-.04,.154,d+.18,.111,'4a352e')
    for j in np.linspace(-d/2,d/2,int(d/1.2)+1):box(k*(w/2+.054),j,z-.043,.183,.042,.128,'9b6237')
   n=ceil(w/2/tile);m=ceil(d/tile);a=w/2/n;b=d/m
-  for i in range(n):
+  if ROOF=='thatch':
+   for i in range(n):
+    u=(i+.5)*a;L=d-(u if hip else 0)+.24;q=max(1,round(L/.42))
+    for j in range(q):box(k*(w/2-u),-(u/2 if hip else 0)-L/2+(j+.5)*L/q,z+s*u+.22+rr(-.03,.03),a+.12,L/q+.05,.3,pick(roofc()),-k*(s-.1))
+  for i in ([] if ROOF=='thatch' else range(n)):
    u=(i+.5)*a
    for j in range(m+i%2):
     v=(j+.5-i%2*.5)*b-d/2;h=b
     if i%2 and j in (0,m):h=b/2;v-=copysign(b/4,v)
     if hip and v>d/2-u:continue
-    box(k*(w/2-u),v,z+s*u+.148,a+.038,h-.009,.108,pick(PLANKS if ROOF=='plank' else red),-k*(s-.135))
+    box(k*(w/2-u),v,z+s*u+.148,a+.038,h-.009,.108,pick(roofc()),-k*(s-.135))
   for j in ([-1] if hip else [-1,1]):
    box(k*w/4,j*(d/2+.117),z+s*w/4-.122,w/2+.11,.101,.081,dark,-s*k)
    for idx in range(max(2,int(w*.87))):
@@ -378,12 +384,16 @@ def roof(w,d,z,s,tile=.34,hip=False):
   box(0,d/2,z-.08,w+.1,.18,.24,dark);box(0,d/2+.04,z-.21,w+.15,.215,.065,oak)
   for xx in np.linspace(-w*.4,w*.4,round(w/.66)):box(xx,d/2-.18,z-.225,.122,.46,.13,wood,0,-.37)
   n=ceil(w/2/tile);a=w/2/n;q=ceil(w/tile);lat=w/q
-  for i in range(n):
+  if ROOF=='thatch':
+   for i in range(n):
+    u=(i+.5)*a;L=max(.3,w-2*u+.24);q=max(1,round(L/.42))
+    for j in range(q):box(-L/2+(j+.5)*L/q,d/2-u,z+s*u+.22+rr(-.03,.03),L/q+.05,a+.12,.3,pick(roofc()),0,-(s-.1))
+  for i in ([] if ROOF=='thatch' else range(n)):
    u=(i+.5)*a
    for j in range(q+i%2):
     x=(j+.5-i%2*.5)*lat-w/2
     if abs(x)>w/2-u:continue
-    box(x,d/2-u,z+s*u+.148,lat-.009,a+.038,.108,pick(PLANKS if ROOF=='plank' else red),0,-(s-.135))
+    box(x,d/2-u,z+s*u+.148,lat-.009,a+.038,.108,pick(roofc()),0,-(s-.135))
   solid(*[[(-w/2,d/2,z+t),(w/2,d/2,z+t),(0,e,z+s*w/2+t)] for t in (-.105,.105)],wood)
   for k in [-1,1]:
    # hip ridge: wide rolled caps hide the cut tile ends on both faces
@@ -516,7 +526,7 @@ def veranda(x,y,w,a=0,cloth=False):
    box(u,-1.74,2.81,w/m,.08,.24,c)
    for j in range(5):box(u+(j-2)*w/m/5,-1.74,2.682+.012*j*(j-4),w/m/5,.08,.09,c)
   else:
-   for j in range(8):box(u,-.18-.355*j,3.535-.102*j,w/m-.01,.399,.11,pick(PLANKS if ROOF=='plank' else red),0,.165)
+   for j in range(8):box(u,-.18-.355*j,3.535-.102*j,w/m-.01,.399,.11,pick(roofc()),0,.165)
  if not cloth:box(0,-1.41,3.05,w,2.79,.105,wood,0,.287)
  if not cloth and SNOWPASS:
   EMIT=True;hv=sqrt(1+.287**2);sheet(lambda u,v:(v,-2.8+u/hv,2.81+.287*u/hv),(0,-.287/hv,1/hv),2.6,lambda u:(-w/2+.05,w/2-.05),int(w*13+x*7),18,max(6,int(w/.14)));EMIT=False
@@ -840,7 +850,143 @@ def pelt_rack(x,y,w):
   u=x-w/2+.45+i*.75;col=pick(['8a5a34','6f4a2c','a37244','5b3d24'])
   box(u,y-.05,1.45,.55,.05,1.25,col);box(u,y-.05,2.05,.62,.04,.1,col)
   for k in [-1,1]:box(u+k*.3,y-.05,1.45,.04,.06,1.3,wood)
+# ---- pieces for the eight later towns (20 Dec 2026): signature props, sign variants by realm, waterside posts ----
+def millstones(x,y):
+ axis()  # Brookmere signature: two worn millstones leaning on a frame, flour sacks
+ box(x,y+.35,.7,2.2,.12,1.4,wood,0,.35)
+ for k,r in [(-1,.62),(1,.55)]:
+  u=x+k*.55
+  for i in range(16):
+   t0,t1=i*tau/16,(i+1)*tau/16
+   q=lambda rr_,t:(u+rr_*cos(t),y,r+.04+rr_*sin(t))
+   solid([q(.12,t0),q(r,t0),q(r,t1),q(.12,t1)],[(a,b+.22,c) for a,b,c in [q(.12,t0),q(r,t0),q(r,t1),q(.12,t1)]],pick(['a8a59c','9a978e','b3afa5']))
+  cyl(u,y+.11,r+.04,.12,.24,dark,10)
+ for i in range(3):
+  u,v=x-.9+i*.85,y-.85
+  cyl(u,v,.34,.3,.62,pick(['e4d8bc','d8c9a6','eee3c8']),10,.72);cyl(u,v,.68,.09,.08,wood,6)
+def rowboat(x,y):
+ axis()  # Willowshore signature: an upturned rowboat on two trestles, oars beside it
+ for k in [-1,1]:
+  box(x+k*1.1,y,.42,.12,1.1,.84,wood);box(x+k*1.1,y,.86,.16,1.25,.08,oak)
+ N=12;M=8;cols=['3f5a6e','4a6880','35505f']
+ sec=[]
+ for i in range(N+1):
+  u=i/N*2-1;wd=.62*sqrt(max(.02,1-u**4));ht=.48*sqrt(max(.05,1-u*u))
+  sec.append([(x+u*1.95,y+wd*cos(j*pi/M),.9+ht*sin(j*pi/M)) for j in range(M+1)])
+ for i in range(N):
+  for j in range(M):
+   c=cols[j%3];q=[sec[i][j],sec[i+1][j],sec[i+1][j+1],sec[i][j+1]]
+   face(c,*q);face(c,*q[::-1])
+ for i in range(N+1):
+  for k in [0,M]:gem(*sec[i][k],.03,oak)
+ box(x,y,1.39,3.9,.1,.07,oak)
+ for k in [-1,1]:box(x+.3*k,y-1.05,.06,2.6,.1,.05,oak);box(x+.3*k+1.35,y-1.05,.06,.45,.2,.04,oak)
+def piles(P,h=1.1):
+ axis()  # waterside posts: dark timber piles with iron bands and mooring rings
+ for x,y in P:
+  cyl(x,y,h/2,.16,h,'2e2622',10);cyl(x,y,h,.18,.06,iron,10);cyl(x,y,.35,.17,.05,iron,10)
+  for t in range(10):a=t*tau/10;gem(x+.2+.12*cos(a),y,h*.7+.12*sin(a),.02,brass)
+def hoist(x,y,z):
+ axis()  # Haven signature: hoist beam out of the street gable, pulley, rope and a hanging crate
+ box(x,y-.9,z,.26,2.1,.3,'4a3a2c');box(x,y-.25,z-.55,.2,.2,1.1,'4a3a2c',0,.6)
+ cyl(x,y-1.85,z-.25,.17,.08,iron,12);box(x,y-1.85,z-.12,.06,.06,.3,iron)
+ box(x,y-1.85,z-1.85,.025,.025,3.2,'c9b184')
+ box(x,y-1.85,z-3.75,.75,.75,.62,'965027')
+ for k in [-1,1]:box(x,y-1.85-k*.38,z-3.75,.77,.04,.08,iron);box(x+k*.38,y-1.85,z-3.75,.04,.77,.08,iron)
+def marks(x,y,a,P):
+ # Haven: painted warehouse marks (circle, triangle, anchor, no letters) on a wall, P = (u,z,shape,colour)
+ axis(x,y,a)
+ for u,z,sh,c in P:
+  if sh=='circle':
+   for i in range(14):
+    t0,t1=i*tau/14,(i+1)*tau/14
+    solid([(u+.34*cos(t0),-.02,z+.34*sin(t0)),(u+.44*cos(t0),-.02,z+.44*sin(t0)),(u+.44*cos(t1),-.02,z+.44*sin(t1)),(u+.34*cos(t1),-.02,z+.34*sin(t1))],
+     [(u+.34*cos(t0),-.06,z+.34*sin(t0)),(u+.44*cos(t0),-.06,z+.44*sin(t0)),(u+.44*cos(t1),-.06,z+.44*sin(t1)),(u+.34*cos(t1),-.06,z+.34*sin(t1))],c)
+  elif sh=='tri':
+   p=[(u-.45,z-.32),(u+.45,z-.32),(u,z+.42)]
+   solid(*[[(a_,yy,b_) for a_,b_ in p] for yy in (-.02,-.06)],c)
+  else:  # anchor
+   box(u,-.05,z,.09,.04,.8,c);box(u,-.05,z+.28,.42,.04,.08,c);gem(u,-.05,z+.46,.08,c)
+   for k in [-1,1]:box(u+k*.2,-.05,z-.33,.34,.04,.08,c,0,0);box(u+k*.36,-.05,z-.22,.08,.04,.26,c)
+ axis()
+def trellis(x,y,w,d=2.2):
+ axis()  # Vinehollow signature: grape pergola with hanging bunches
+ for i in range(int(w/1.4)+1):
+  for j in [0,1]:
+   u,v=x-w/2+i*w/int(w/1.4),y-j*d;box(u,v,1.25,.14,.14,2.5,oak);box(u,v,.06,.3,.3,.12,rock[1])
+ for j in [0,1]:box(x,y-j*d,2.5,w+.3,.12,.14,wood)
+ for i in range(int(w/.45)):box(x-w/2+.2+i*.45,y-d/2,2.62,.08,d+.4,.08,wood)
+ for i in range(int(w*5)):
+  u=x-w/2+R.uniform(0,w);v=y-R.uniform(0,d);flowers(u,v,2.55,.6)
+  if i%2:
+   for t in range(6):gem(u+R.uniform(-.06,.06),v,2.3-t*.06,.05-.005*t,pick(['5a2a3e','6b3350','4a2234']))
+def amphorae(P):
+ axis()  # wine jars in a row on a low stone kerb
+ for x,y in P:
+  cyl(x,y,.12,.26,.24,'9b5a3a',12,1.35);cyl(x,y,.48,.35,.5,'a9603e',14,.8);cyl(x,y,.82,.14,.2,'9b5a3a',10)
+  cyl(x,y,.94,.17,.05,'8a4f33',10);place("pot",x,y,.38)
+def granary(x,y):
+ axis()  # Palasa signature: small granary raised on mushroom staddle stones, thatched
+ for i in [-1,1]:
+  for j in [-1,1]:
+   cyl(x+i*.95,y+j*.85,.3,.12,.6,rock[1],8,.7);cyl(x+i*.95,y+j*.85,.64,.3,.1,rock[2],12)
+ place("wall",x,y,2.6,2.3)
+ box(x,y,.74,2.5,2.2,.1,wood);box(x,y,1.55,2.3,2.0,1.6,'a9553a')
+ for i in [-1,1]:box(x+i*1.16,y,1.55,.12,2.05,1.62,wood);box(x,y+i*1.01,1.55,2.35,.1,.14,wood)
+ for k in [-1,1]:
+  for i in range(5):box(x+k*(.12+i*.26),y,2.45+(4-i)*.2-.1,.3,2.6,.22,pick(THATCH),-k*.75)
+ box(x,y-1.02,1.3,.6,.08,1.0,dark)
+def chainpost(P):
+ axis()  # Nirasa signature: toll-chain posts with brass rings and a sagging chain
+ for x,y in P:
+  cyl(x,y,.65,.2,1.3,'2e2622',10);cyl(x,y,1.32,.24,.1,brass,12);gem(x,y,1.42,.12,brass)
+  for t in range(10):a=t*tau/10;gem(x+.22,y+.1*cos(a),1.05+.1*sin(a),.025,brass)
+ for (x0,y0),(x1,y1) in zip(P,P[1:]):
+  for i in range(14):
+   t=(i+.5)/14;gem(x0+(x1-x0)*t,y0+(y1-y0)*t,1.05-.45*sin(pi*t),.06,'7a4a2a')
+def buoys(P):
+ axis()  # painted buoys hung from a beam (Nirtal shop signs)
+ for x,y,z in P:
+  box(x,y,z+.45,.04,.04,.5,iron)
+  cyl(x,y,z,.2,.18,'c9a243',12,.6);cyl(x,y,z-.16,.2,.18,'2f5f5a',12,1);cyl(x,y,z+.14,.13,.12,'e4e2d6',12,.5)
+def pennants(P):
+ axis()  # Nolasa signature: tall poles flying plain striped trade pennants (no letters)
+ for x,y in P:
+  cyl(x,y,3.4,.08,6.8,wood,8);gem(x,y,6.9,.13,brass);box(x,y,.15,.5,.5,.3,rock[2])
+  for i,c in enumerate(['b23a2a','d9822b','7fa6c2']):
+   z=6.4-i*.34
+   solid([(x,y-.05,z+.15),(x,y-.05,z-.15),(x+1.7-.3*i,y-.05,z)],[(x,y+.05,z+.15),(x,y+.05,z-.15),(x+1.7-.3*i,y+.05,z)],c)
+def spare_wheels(x,y):
+ axis()  # caravan spare wheels leaning on a rail
+ box(x,y+.2,.55,2.4,.12,.12,wood)
+ for i in range(3):wheel(x-.8+i*.8,y,.58,.55,1)
+def belfry(x,y,z):
+ axis()  # Nulasa signature: a small open bell turret on the ridge, steep slate cap, bell
+ box(x,y,z+.25,1.4,1.4,.5,'7e848a')  # base on the ridge
+ for i in [-1,1]:
+  for j in [-1,1]:box(x+i*.58,y+j*.58,z+1.2,.2,.2,1.5,'3a2a20')
+ box(x,y,z+2.0,1.5,1.5,.14,'3a2a20')
+ for k in [-1,1]:
+  for i in range(4):box(x+k*(.12+i*.2),y,z+2.65-i*.22,.24,1.7,.1,pick(SLATE),-k*1.2)
+ gem(x,y,z+3.15,.12,brass)
+ cyl(x,y,z+1.25,.3,.45,'b07a3a',14,.55);gem(x,y,z+.98,.06,iron);box(x,y,z+1.55,.08,.08,.22,iron)
+def windbreak(x,y,w):
+ axis()  # Nuleth log wind screen beside the door
+ for i in range(int(w/.28)):cyl(x-w/2+.14+i*.28,y,.95,.13,1.9,pick(LOGC),8)
+ for z in [.5,1.5]:box(x,y-.15,z,w+.1,.08,.12,iron)
+def plaque(x,y,z,col):
+ axis()  # sign fixed flat to the wall (cold windy towns): carved board with a painted cup and a cloth strip
+ box(x,y,z,1.5,.1,.8,dark);box(x,y-.06,z,1.36,.06,.66,oak)
+ box(x,y-.1,z-.02,.36,.04,.3,'e8c66b');box(x,y-.1,z+.18,.48,.04,.08,'e8c66b')
+ box(x,y-.07,z-.72,.36,.03,.62,col);box(x,y-.07,z-.72,.1,.035,.62,brass)
+def cloth_sign(x,y,z,col,col2):
+ axis()  # hand-dyed cloth sign on a short pole out from the wall
+ box(x,y-.5,z+.6,.08,1.1,.08,wood);gem(x,y-1.06,z+.6,.07,brass)
+ box(x,y-.55,z,.05,.8,1.1,col);box(x,y-.55,z+.28,.06,.82,.12,col2);box(x,y-.55,z-.3,.06,.82,.12,col2)
 GREY_STONE={'b89982':'8d8f94','c9ab8f':'9a9ca1','d7b799':'a8a9ad','e4c7a6':'b6b7ba','b89c8b':'85878d','776455':'7d7f85','645453':'5f6167'}
+RIDGE_SLATE={'c3592b':'4a515c','d06735':'555c68','e17c41':'5f6672','813721':'3a4049'}
+RIDGE_THATCH={'c3592b':'a88644','d06735':'b8944c','e17c41':'c9a55a','813721':'6b5530'}
+RIDGE_BROWN={'c3592b':'8c4430','d06735':'95503a','e17c41':'a05a40','813721':'5e2a1e'}
 RECIPES={
  'fernvale':dict(build=fernvale),
  'deepcairn':dict(  # mining village · small L plan · tall stone plinth · sooty
@@ -883,6 +1029,101 @@ RECIPES={
    chimneys([(-6.2,-2.48,10.2),(5.6,3.3,10.0),(.64,1.21,11.6)]),pots([(-3,-7.56),(1.68,-7.56)]),
    barrels([(2.87,-7.24),(-4.03,-7.42),(1.18,-7.95),(-8.6,-6.2)]),porch_vines(),door_vines(),sign(),pilasters(),
    cart(4.6,-6.9),woodpile(-9.4,-2.2,2.6),crates([(-8.4,-7.4,2)]))),
+ # ---- the eight later towns (20 Dec 2026) · front door always at y=-7 (main wing centre y = -7 + length/2) ----
+ 'brookmere':dict(  # Talchor mill village by a stream · T plan (cross wing behind) · moss-green shutters · brown tiles · millstones
+  palette={**RIDGE_BROWN,'707640':'4f6b3a','565f30':'3f5a2f','808144':'5f7d45','465025':'34482a','71422c':'5e3f26','a26136':'8a6338',
+   '913e31':'7e3b2a','ad5038':'8c4430','b35035':'91462f','9d4834':'7a3d2c','b85c3d':'95503a','9d4431':'7b3a2b','b24c36':'8d4331','96402e':'783829'},
+  wear=.8,
+  plot=dict(w=19,d=17,fence='wall-fence-picket',yard='lawn',gate='front',terrain='stream behind'),
+  build=lambda:(house(-.65,-2.,5.95,10.,6.4,.95,0,4),house(-.65,4.2,5.9,13.,6.0,.85,1,4,hip=False),
+   chimneys([(-5.4,4.2,9.4),(.64,-.6,10.4)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42),(3.3,-2.4)]),porch_vines(),door_vines(),sign(),pilasters(),
+   millstones(4.9,-5.6),crates([(-5.3,-5.6,2),(-6.1,-4.9,1)]),corner_vines([(5.6,1.5),(-6.9,1.5)]))),
+ 'willowshore':dict(  # Talchor lake village · long hall with dormers · blue slate · whitewash · lakeside deck on piles · rowboat
+  roof='slate',
+  palette={**RIDGE_SLATE,'ffe5bc':'f1ede2','71422c':'4e4039','a26136':'6f6052','ce9154':'9a8a76','707640':'3d5a86','565f30':'34507a','808144':'4a6a96','465025':'2d4466'},
+  wear=.7,
+  plot=dict(w=18,d=20,fence='wall-fence-rail',yard='shingle',gate='front',terrain='lake shore on the right: deck on piles'),
+  build=lambda:(house(-.65,.5,5.95,15.,5.9,.8,0,6),veranda(2.33,1.5,7.,1),
+   piles([(5.35,y) for y in (-1.6,.4,2.4,4.4)]),
+   chimneys([(.64,5.,9.2)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),porch_vines(),door_vines(),sign(),pilasters(),
+   rowboat(5.6,-5.4),crates([(-4.6,-5.8,1)]))),
+ 'haven':dict(  # Palfren sea-port capital · tall narrow warehouse inn · steep blue-grey slate · lime-white · hoist beam · warehouse marks
+  roof='slate',
+  palette={**RIDGE_SLATE,'ffe5bc':'f1eee6','71422c':'4a3a2c','a26136':'5e4a38','ce9154':'7d6650','3c2120':'2c2420',
+   '707640':'5c7c99','565f30':'4d6a85','808144':'6b8aa6','465025':'3f566d',
+   'b89982':'6a6560','c9ab8f':'78736d','d7b799':'85807a','e4c7a6':'938d86','b89c8b':'625d58','776455':'6f6a64','645453':'57524d',
+   '5a6270':'4e5f70','4e5663':'45556a','646c79':'5a6b7c','555d6a':'4a5a6b'},
+  wear=.9,plinth=3,
+  plot=dict(w=17,d=18,fence='wall-stone-wall-low',yard='flag',gate='side',terrain='harbour quay in front'),
+  build=lambda:(house(-.65,-2.,5.95,10.,9.8,1.25,0,4,hip=False),house(-6.4,1.2,5.4,6.0,8.8,1.1,1,2,hip=False),house(4.6,2.6,5.0,4.6,6.4,1.1,1,2),
+   chimneys([(-6.4,2.6,13.2),(.64,1.4,14.4)]),pots([(-3,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42),(1.18,-7.95)]),door_vines(),sign(),pilasters(),
+   hoist(-.65,-7.0,12.2),marks(-6.4,-1.5,0,[(-1.3,2.6,'circle','b23a2a'),(1.4,2.6,'anchor','2f4b78'),(0,5.6,'tri','c9a243')]),
+   crates([(-5.4,-5.4,3),(-7.4,-5.2,2),(4.4,-1.4,2)]))),
+ 'vinehollow':dict(  # Urathal vineyard village · thatched hip roofs · terracotta walls · river-stone plinth · grape pergola · wine jars
+  roof='thatch',
+  palette={**RIDGE_THATCH,'ffe5bc':'b5603f','71422c':'6b4a2e','a26136':'7d5a3a','ce9154':'a07c55','ac3924':'5a2a3e','ffe0ac':'c9a55a',
+   '707640':'5e7a3a','565f30':'4e6a30','808144':'6e8a46','465025':'3f5628',
+   'b89982':'8e8a80','c9ab8f':'9a968b','d7b799':'a6a296','e4c7a6':'b2ada1','b89c8b':'86827a','776455':'857f74','645453':'6d675e'},
+  wear=.9,plinth=4,
+  plot=dict(w=19,d=18,fence='plant-hedge',yard='dry',gate='front',terrain='gentle slope, hot spring steam behind'),
+  build=lambda:(house(-.65,-1.5,5.95,11.,6.0,.75,0,4),house(4.9,-3.4,5.6,5.6,5.4,.7,1,2),veranda(-3.65,-1.5,6.,3),
+   chimneys([(.64,1.,10.0)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24)]),porch_vines(),door_vines(),pilasters(),cloth_sign(-3.3,-7.05,3.6,'5a2a3e','c9a55a'),
+   trellis(-7.6,-6.2,4.2),amphorae([(-4.4,-8.6),(-5.0,-8.6),(-5.6,-8.6),(3.1,-8.3)]))),
+ 'palasa':dict(  # Urathal river capital · H plan (two rear wings) · three storeys · dark barrel tiles · tall river-stone plinth · granary
+  palette={'913e31':'5e2a22','ad5038':'6e3226','b35035':'733428','9d4834':'5a2a21','b85c3d':'7a3a2c','9d4431':'582920','b24c36':'6d3126','96402e':'552720',
+   'c3592b':'6a3024','d06735':'763628','e17c41':'7e3c2c','813721':'401c16',
+   'ffe5bc':'a9553a','71422c':'5a3d25','a26136':'6b4a2e','ce9154':'8f6a45','ac3924':'5a2a3e','ffe0ac':'c9a55a',
+   '707640':'5e7a3a','565f30':'4e6a30','808144':'6e8a46','465025':'3f5628',
+   'b89982':'8e8a80','c9ab8f':'9a968b','d7b799':'a6a296','e4c7a6':'b2ada1','b89c8b':'86827a','776455':'857f74','645453':'6d675e'},
+  wear=.6,plinth=5,
+  plot=dict(w=22,d=20,fence='wall-stone-wall-low',yard='terracotta',gate='front',terrain='river bank, raised against floods'),
+  build=lambda:(house(-.65,0.,5.95,14.,9.4,.7,0,6),house(-6.0,4.4,5.4,5.2,6.4,.65,1,2),house(4.7,4.4,5.4,5.2,6.4,.65,1,2),veranda(-6.0,1.7,5.0),
+   chimneys([(-6.0,5.0,9.8),(.64,2.0,12.4)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),porch_vines(),door_vines(),pilasters(),cloth_sign(-3.3,-7.05,3.6,'5a2a3e','c9a55a'),
+   granary(-7.4,-5.0),amphorae([(3.4,-5.0),(3.9,-5.6)]),crates([(5.2,-1.2,2)]))),
+ 'nirasa':dict(  # Nirtal lake capital (toll port) · low-pitched green-blue shingles · off-white + sea-green trim · balcony deck on piles · toll chain
+  roof='plank',
+  palette={'8a5a34':'4f6f6a','7a4a2a':'456560','9b6a3f':'5a7a74','85603a':'4a6a66',
+   'c3592b':'4a6a66','d06735':'557570','e17c41':'5e7e78','813721':'34504c',
+   'ffe5bc':'e4e2d6','71422c':'4f7f7a','a26136':'6e9a8e','ce9154':'8fb3a8','3c2120':'2e3a38',
+   '707640':'6e9a8e','565f30':'5e8a7e','808144':'7eaa9e','465025':'4f7a70',
+   'b89982':'8c8a72','c9ab8f':'97957c','d7b799':'a2a086','e4c7a6':'adab90','b89c8b':'86846c','776455':'84826c','645453':'6c6a56'},
+  wear=.6,plinth=3,
+  plot=dict(w=20,d=17,fence='wall-fence-iron',yard='slate',gate='front',terrain='lake edge on the right: balcony deck on piles'),
+  build=lambda:(house(-.65,-1.,5.95,12.,9.2,.5,0,6,hip=False),house(5.6,-3.,5.4,6.4,6.2,.5,1,2,hip=False),veranda(8.8,-3.,5.0,1),
+   piles([(11.3,y) for y in (-5.2,-3.,-.8)]),
+   chimneys([(.64,2.4,11.0)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),porch_vines(),door_vines(),pilasters(),
+   buoys([(-2.9,-7.4,3.4),(-3.5,-7.4,3.1)]),chainpost([(-6.2,-8.6),(-6.2,-5.4),(-6.2,-2.2)]))),
+ 'nolasa':dict(  # Noluth caravan capital · wide low T (wings flush at the back) · honey brick + lime-white · low honey tiles · striped awning · pennants
+  palette={'913e31':'b9824a','ad5038':'c8955a','b35035':'c48e52','9d4834':'b07a44','b85c3d':'cf9c62','9d4431':'ad7843','b24c36':'c18b50','96402e':'a87340',
+   'c3592b':'b07a44','d06735':'bd864d','e17c41':'c99358','813721':'8a5a30',
+   'ffe5bc':'ede3cf','71422c':'7a5a3a','a26136':'93704a','ce9154':'b08d62','ac3924':'b23a2a','ffe0ac':'d9822b',
+   '707640':'7fa6c2','565f30':'6f96b2','808144':'8fb6d2','465025':'5f86a2',
+   'b89982':'b98450','c9ab8f':'c8955a','d7b799':'d2a26a','e4c7a6':'dcae78','b89c8b':'b07c4a','776455':'a8784a','645453':'8e643c'},
+  wear=.7,plinth=3,
+  plot=dict(w=24,d=17,fence='wall-stone-wall-low',yard='packed-earth',gate='front',terrain='flat grassland, caravan yard in front'),
+  build=lambda:(house(-.65,-1.,5.95,12.,5.6,.35,0,6),house(-7.0,2.4,5.6,6.8,4.8,.35,1,3),house(5.7,2.4,5.6,6.8,4.8,.35,1,3),
+   veranda(5.7,-.4,6.,0,True),
+   chimneys([(.64,1.6,8.0)]),pots([(-3,-7.56),(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),door_vines(),pilasters(),cloth_sign(-3.3,-7.05,3.6,'b23a2a','d9822b'),
+   pennants([(-9.6,-3.2),(-6.2,-5.6),(9.4,-4.4)]),spare_wheels(-7.2,-1.4),crates([(-4.8,-5.6,2)]))),
+ 'nulasa':dict(  # Nuleth northern capital · compact square block · very steep dark slate · granite ground floor · dark oiled wood · belfry
+  roof='slate',
+  palette={**RIDGE_SLATE,'ffe5bc':'84634a','71422c':'45311f','a26136':'5a4030','ce9154':'7a5e48','ac3924':'7a2430',
+   '707640':'4a3426','565f30':'3e2c20','808144':'56402e','465025':'33241a',
+   'b89982':'767c82','c9ab8f':'7e848a','d7b799':'878d93','e4c7a6':'90969b','b89c8b':'70767c','776455':'7e848a','645453':'62686e',
+   '5a6270':'3e444c','4e5663':'363c44','646c79':'464c55','555d6a':'3a4048'},
+  wear=1.1,plinth=6,
+  plot=dict(w=17,d=15,fence='wall-fence-wood',yard='flag',gate='front',terrain='snowy ground, wind from the north'),
+  build=lambda:(house(-.65,-2.5,5.95,9.,7.4,1.45,0,3,hip=False),house(-5.8,1.6,5.0,4.4,7.0,1.4,1,2,hip=False),house(4.5,1.6,5.0,4.4,7.0,1.4,1,2,hip=False),
+   chimneys([(-5.8,2.4,12.0),(4.5,2.4,12.0)]),pots([(1.68,-7.56)]),
+   barrels([(2.87,-7.24),(-4.03,-7.42)]),door_vines(),pilasters(),plaque(-2.75,-7.08,3.9,'7a2430'),
+   belfry(-.65,-.5,11.0),windbreak(-4.6,-8.2,1.9),woodpile(3.6,-5.2,2.2),crates([(-5.6,-5.4,2)]))),
 }
 RC=RECIPES[RECIPE]
 PALETTE=RC.get('palette',{});WEAR=RC.get('wear',1);PLINTH=RC.get('plinth',2);LOG=RC.get('log',False);ROOF=RC.get('roof','tile')
@@ -914,6 +1155,9 @@ c[clay,:3]=np.clip(c[clay,:3]*(1-a[clay]*.59)+np.array([112,100,49])*a[clay]*.51
 c[t==3,:3]=np.clip(c[t==3,:3]*(.97+.072*m[t==3,None]),0,255)
 c[:,:3]=np.clip(c[:,:3]*np.where(t==5,1, (.49+.61*ao)*np.choose(t.astype(int),[1,1.085,1.14,1.082,1.32,1,1.19,1]))[:,None],0,255)
 png=open('paint.png','rb').read()
+# env AGRENOR_ATLAS = folder name (e.g. 'agrenor-atlas-v1'): reference the shared atlas beside the catalog models instead of
+# embedding it (same paint/glow/relief PNGs; saves ~4 MB a model). Unset = embedded, so fernvale stays byte-identical.
+import os;ATLAS=os.environ.get('AGRENOR_ATLAS') or None
 data=v.tobytes()+c.tobytes()+f.tobytes()+uv.tobytes()
 SNOWPASS or open(OUT+'data','wb').write(gzip.compress(data))
 SNOWPASS or open(OUT+'meta','w').write(json.dumps([len(v),len(f)*3,lamps]))
@@ -921,16 +1165,19 @@ v=v[:,[0,2,1]].copy();v[:,2]*=-1
 c=np.round(255*(c/255)**2.2).astype('B')
 d=v.tobytes()+c.tobytes()+f.tobytes()
 g=dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name='Agrenor | TalChor Inn')],meshes=[dict(primitives=[dict(attributes=dict(POSITION=0,COLOR_0=1),indices=2,material=0)])],materials=[dict(doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=1))],buffers=[dict(byteLength=len(d))],bufferViews=[dict(buffer=0,byteOffset=o,byteLength=l) for o,l in [(0,v.nbytes),(v.nbytes,c.nbytes),(16*len(v),f.nbytes)]],accessors=[dict(bufferView=0,componentType=5126,count=len(v),type='VEC3',min=v.min(0).tolist(),max=v.max(0).tolist()),dict(bufferView=1,componentType=5121,count=len(v),type='VEC4',normalized=True),dict(bufferView=2,componentType=5125,count=f.size,type='SCALAR')])
-g['bufferViews']+=[dict(buffer=0,byteOffset=len(d),byteLength=uv.nbytes),dict(buffer=0,byteOffset=len(d)+uv.nbytes,byteLength=len(png))]
+if ATLAS:png=b''
+g['bufferViews']+=[dict(buffer=0,byteOffset=len(d),byteLength=uv.nbytes)]+([] if ATLAS else [dict(buffer=0,byteOffset=len(d)+uv.nbytes,byteLength=len(png))])
 g['accessors'].append(dict(bufferView=3,componentType=5126,count=len(v),type='VEC2'))
 g['meshes'][0]['primitives'][0]['attributes']['TEXCOORD_0']=3
-g['images']=[dict(bufferView=4,mimeType='image/png')]
+g['images']=[dict(uri=ATLAS+'/paint.png')] if ATLAS else [dict(bufferView=4,mimeType='image/png')]
 g['textures']=[dict(source=0)]
 g['materials'][0]['pbrMetallicRoughness']['baseColorTexture']=dict(index=0)
 g['materials'][0]['name']='TalChor | timber, clay, stone'
 d+=uv.tobytes()+png
 d+=bytes(-len(d)%4)
 for i,name in enumerate(['glow','relief']):
+ if ATLAS:
+  g['images'].append(dict(uri=ATLAS+'/'+name+'.png'));g['textures'].append(dict(source=1+i));continue
  pic=open(name+'.png','rb').read()
  g['bufferViews'].append(dict(buffer=0,byteOffset=len(d),byteLength=len(pic)))
  g['images'].append(dict(bufferView=5+i,mimeType='image/png'))

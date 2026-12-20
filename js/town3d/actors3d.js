@@ -3,7 +3,7 @@
 // (js/hero-follower.js · js/mip-follower.js) are drawn by their own code, exactly as in 2D, and shown on a camera-facing quad standing
 // on the character's feet. The quads are depth-tested with the 3D town, so a villager walking behind a house is hidden by it.
 //
-// v98.1530 (20 Dec 2026 · user: "ตัวตามเบลอหนักมาก · ภาพตัวละครเบลอหลายตัว · แก้ปัญหาแลค")
+// v98.1533 (20 Dec 2026 · user: "ตัวตามเบลอหนักมาก · ภาพตัวละครเบลอหลายตัว · แก้ปัญหาแลค")
 //   · each character has its OWN small canvas drawn at the screen's real pixel density (device pixels × 1.5 on a 1× screen, capped at the
 //     art's own size), so nobody is upscaled any more. The old shared 1800 × 1890 picture was drawn below screen density (blurry on a
 //     1.5× / 2× screen and when zoomed in) and was uploaded WHOLE every frame (~13.6 MB a frame); now only the characters on screen are

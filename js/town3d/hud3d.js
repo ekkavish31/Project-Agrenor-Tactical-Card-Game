@@ -1,4 +1,4 @@
-// v98.1530 · The 2D village's HUD on the 3D town page (user, 20 Dec 2026: "hud เก่า ตอนเป็นแมพ 2d หาย เช่น การเดินเข้าสถานที่ ·
+// v98.1533 · The 2D village's HUD on the 3D town page (user, 20 Dec 2026: "hud เก่า ตอนเป็นแมพ 2d หาย เช่น การเดินเข้าสถานที่ ·
 // ควรเอา hud ตอน 2d กลับมาให้หมด"). The same pieces, words and places on screen as village-town.html + js/town-ux.js + js/town-menu.js:
 //   · the town's name at the top left (PROJECT A / VILLAGE · หมู่บ้านเฟิร์นเวล)
 //   · the help line and the status box at the bottom left (always there, like 2D)
