@@ -192,7 +192,7 @@ export function generate(seed, info, opt = {}) {
     const bc = rot(G.bcx, G.bcz, t), pos = [C[0] - bc[0] * s, C[1] - bc[1] * s], dd = rot(d.x, d.z, t), door = [pos[0] + dd[0] * s, pos[1] + dd[1] * s];
     const O = obb(C[0], C[1], G.hx * s, G.hz * s, t), M = obb(C[0], C[1], G.hx * s + 0.3, G.hz * s + 0.3, t);
     const b = { model, kind: F.kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), ...(s < 0.999 ? { s: +s.toFixed(3) } : {}),
-      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}), ...(F.yard ? { ownYard: true } : {}) };
+      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}), ...(F.yard ? { ownYard: true } : {}), ...(F.lot ? { lot: F.lot } : {}) };
     blocks.push({ o: O, m: M, b }); buildings.push(b);
     const nr = nearRoad(door[0], door[1]);   // a footpath from the door to its road, as the 2D village walks it
     if (nr.d < 14) { const sg = nr.s, w = roads[sg.ri].w / 2, l = len(door[0] - sg.x, door[1] - sg.z) || 1; paths.push({ pts: [door, [sg.x + (door[0] - sg.x) / l * w * 0.8, sg.z + (door[1] - sg.z) / l * w * 0.8]], w: 1.3, of: buildings.length - 1 }) }
@@ -217,7 +217,7 @@ export function generate(seed, info, opt = {}) {
       }
       if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
       const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
-      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; if (F.yard) b.ownYard = true; return b }
+      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; if (F.yard) b.ownYard = true; if (F.lot) b.lot = F.lot; return b }
     }
     return null;
   }
@@ -811,8 +811,9 @@ function lotPlan(E) {
     let surf = role === 'paved' ? W2(LK.paved, 'flag') : role === 'work' ? W2(LK.work, 'earth') : R() < (LK.paveShare || 0) ? W2(LK.paved, 'flag') : W2(LK.home, 'lawn');
     if (role === 'garden') surf = W2(LK.home, 'lawn');
     let apron = home ? W2(LK.apron, null) : role === 'work' ? W2(LK.work, null) : W2(LK.paved, null);
+    if (b.lot) { surf = b.lot.surf || surf; apron = b.lot.apron ?? apron }   // the model's own plot look (town item shops)
     if (apron === surf || fd < 0.4) apron = null;
-    const edge = b.fenced && ['front', 'court', 'ring', 'back'].includes(b.fenced.shape) ? 'fence' : role === 'paved' ? 'kerb' : W2(LK.edge, 'none');
+    const edge = b.lot?.edge && !(b.fenced && ['front', 'court', 'ring', 'back'].includes(b.fenced.shape)) ? b.lot.edge : b.fenced && ['front', 'court', 'ring', 'back'].includes(b.fenced.shape) ? 'fence' : role === 'paved' ? 'kerb' : W2(LK.edge, 'none');
     const bi = buildings.indexOf(b), path = paths.find(p => p.of === bi);
     const paved = /flag|slate|sandstone|cobble|brick|terracotta|whitetile|glaze/;
     if (path) path.mat = paved.test(apron || '') && R() < 0.6 ? apron : paved.test(surf) ? surf : W2(LK.walk, 'gravel');
