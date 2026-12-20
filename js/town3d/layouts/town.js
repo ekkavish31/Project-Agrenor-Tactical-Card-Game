@@ -64,7 +64,9 @@ function modelFor(cat, ctx, kind, i, K, used, homes) {
   if (kind === 'house') return homes[i % homes.length];
   const free = ids => ids.find(m => !used.has(m));
   const of = role => [...cat.list({ kind: 'building', role }, ctx), ...cat.list({ kind: 'building', role }, {})].filter(e => !e.only || e.only.includes(ctx.town)).map(e => e.id);
-  const pick = free([...(K.landmarks.find(L => L.kind === kind)?.models || []), ...of(kind), ...(ALSO[kind] || []).flatMap(of)]);
+  // a model made for this town (catalog `only`, e.g. its own temple) comes before the theme's pick
+  const mine = of(kind).filter(id => (cat.byId(id)?.only || []).includes(ctx.town));
+  const pick = free([...mine, ...(K.landmarks.find(L => L.kind === kind)?.models || []), ...of(kind), ...(ALSO[kind] || []).flatMap(of)]);
   if (pick) { used.add(pick); return pick }
   return homes[i % homes.length];
 }
@@ -108,7 +110,9 @@ export function townLayout(TMAP, cat, K) {
     const model = own?.model && cat.byId(own.model) ? (used.add(own.model), own.model) : modelFor(cat, ctx, kind, kind === 'house' ? hi++ : 0, K, used, homes);
     // land plot = the 2D footprint (half size w, d cells; an SE place swaps the axes, VillageFootprint.worldRect)
     const w = b[4] * 2, d = b[5] * 2, plot = facing === 'SE' ? [2 * d * CELL, 2 * w * CELL] : [2 * w * CELL, 2 * d * CELL];
-    fixed.push({ id, kind, model, at: p, plot, face, name: b[1], ...(own && model === own.model ? { ...(own.fence ? { fence: own.fence } : {}), ...(own.lot ? { lot: own.lot } : {}), ...(own.yard ? { yard: own.yard } : {}) } : {}) });
+    // a place's own dress: the town's PLACE entry (guilds), else the model's catalog entry (temples: fence and yard)
+    const dress = own && model === own.model ? own : cat.byId(model) || {};
+    fixed.push({ id, kind, model, at: p, plot, face, name: b[1], ...(dress.fence ? { fence: dress.fence } : {}), ...(dress.lot ? { lot: dress.lot } : {}), ...(dress.yard ? { yard: dress.yard } : {}) });
   });
 
   // towns without drawn roads (the hand-made ones): a main road from the gate to the square, and a lane from the square

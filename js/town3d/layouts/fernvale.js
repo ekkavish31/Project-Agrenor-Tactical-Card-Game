@@ -61,6 +61,9 @@ const SHOP_YARD = [
   ['shop-flower-barrel', -6.3, 3.0], ['shop-goods-crate', -5.0, 4.1, 0.2], ['shop-basket', -4.4, 4.25], ['shop-display-table', 0.0, 4.15],
   ['shop-basket', 1.3, 4.35], ['shop-barrels', 2.5, 4.15], ['shop-goods-crate', 3.9, 4.2, -0.3],
 ];
+// the temple's own decor (tools/buildings/temples.py, 20 Dec 2026): the same list as its catalog entry (js/asset-catalog-3d.js
+// building-temple-a `yard`); the page loads the catalog as a classic script, this module reads it from there
+const TEMPLE_YARD = (globalThis.AssetCatalog3D?.byId('building-temple-a')?.yard) || [];
 // every place of the 2D village: [id, kind, model, facing, land plot [u0, v0, w, h]]. Models: the 3D model of the picture the 2D
 // village draws for that place (Hotel V5 = the inn picture, Guild V1 = the adventurers' guild, *-a = village-town/<place>.webp).
 // 18 Dec 2026 (user: "2D has coordinates, land plots and facings that show clearly, follow them"): facing and land plot are the 2D
@@ -108,7 +111,7 @@ export const FERNVALE = {
   reserve: [{ at: [-73.45, 32.05], h: [10.5, 20], wood: 0.45 }],
   roads,
   fixed: P2D.map(([id, kind, model, facing, rect]) => { const P = plotOf(rect);
-    return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}) } }),
+    return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'temple' ? { yard: TEMPLE_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}) } }),
   fences: { house: ['picket', 'hedge', 'wood'] },   // Fernvale's own house fence kinds (rural, lake country)
   props: [],
   // models that are not in village-town/3d (paths in the asset repo)

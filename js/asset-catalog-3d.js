@@ -41,7 +41,18 @@
     { id: 'building-shop-fv', role: 'shop', group: 'shop', only: ['fernvale'], src: 'village-town/shop.webp', note: 'Fernvale item shop · built by tools/buildings/item_shop.py (Hotel parts, 19 Dec), not the kit recipe; its goods are SHOP_YARD in layouts/fernvale.js' },
     { id: 'building-forge-fv', role: 'smith', group: 'smith', only: ['fernvale'], src: 'village-town/forge.webp', note: 'Fernvale forge at 2D-map size · anvil + hearth under the shed' },
     { id: 'building-healer-fv', role: 'healer', group: 'healer', only: ['fernvale'], src: 'village-town/healer.webp', note: 'Fernvale clinic at 2D-map size' },
-    { id: 'building-temple-a', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds'], tier: ['town', 'capital'], max: 1, src: 'village-town/temple.webp' },
+    /* temples (tools/buildings/temples.py · 20 Dec 2026, user: every town that has a temple gets its own building, plot and yard decor).
+       `yard` = the temple's own decor [model, x, z, rot] in its GLB frame (door side +z), placed with it by towngen like HERO_YARD;
+       `fence` = its plot boundary (fencePlan). Town-only (`only`) models win over the theme's pick (layouts/town.js modelFor). */
+    { id: 'building-temple-a', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds'], tier: ['village', 'town', 'capital'], max: 1, only: ['fernvale'], src: 'village-town/temple.webp',
+      note: 'Fernvale · the 2D original: marble cross plan, red ribbed dome, four domed bell towers, angel stair', fence: { type: 'iron', shape: 'ring' },
+      yard: [['temple-herb-altar', -11.4, 12.0], ['kit-flower-bed', 11.6, 12.5], ['street-bench', 11.6, 6.0, -1.571], ['garden-stone-planter', -11.4, 5.0], ['kit-street-lamp', -11.2, 16.6], ['kit-street-lamp', 11.2, 16.6]] },
+    { id: 'building-temple-lakenhold', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds'], tier: ['town', 'capital'], max: 1, only: ['lakenhold'],
+      note: 'Lakenhold · golden-dome basilica: twin onion-capped towers, transept, apse, blue-slate roofs, blue banners', fence: { type: 'hedge', shape: 'ring' },
+      yard: [['temple-lake-obelisk', -9.2, 18.6], ['temple-lake-obelisk', 9.2, 18.6], ['temple-lake-pool', 14.0, 6.0, 1.571], ['kit-statue', -14.0, 6.0], ['decor-banner-pole', -14.0, 16.5], ['decor-banner-pole', 14.0, 16.5], ['kit-street-lamp', -14.0, -6.0], ['kit-street-lamp', 14.0, -6.0]] },
+    { id: 'building-temple-northgate', role: 'temple', group: 'temple', place: ['plaza', 'temple-grounds', 'street'], tier: ['village', 'town'], max: 1, only: ['northgate'],
+      note: 'Northgate · granite pass temple: front bell tower with slate spire, steep snow roof, buttresses, rose window, braziers', fence: { type: 'stone', shape: 'side' },
+      yard: [['temple-prayer-cairn', -6.4, 12.4], ['decor-trail-cairn', 6.6, 12.4], ['temple-frost-brazier', -8.4, 6.0], ['street-bench', -8.8, 1.5, 1.571], ['street-woodpile', -8.8, -3.0, 1.571]] },
     { id: 'building-fountain-a', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['common'], max: 1, src: 'village-town/fountain.webp' },
     { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home · built by tools/buildings/hero_house.py (Hotel parts, 18 Dec), not the kit recipe; its yard is HERO_YARD in layouts/fernvale.js" },
     { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
@@ -290,6 +301,12 @@
     /* the item shop's goods (item_shop.py, 19 Dec 2026): placed only by its own yard (SHOP_YARD in layouts/fernvale.js) for now, so the
        generated towns stay as they are; drop `only` to let other towns' shops use them */
     ...['display-table', 'goods-crate', 'flower-barrel', 'basket', 'barrels'].map(p => ({ id: 'shop-' + p, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['fernvale'] })),
+    /* temple yard decor (temples.py): placed only by its temple's own `yard` list above (role plaza keeps them out of random lot decor) */
+    { id: 'temple-herb-altar', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['fernvale'], max: 1, note: "Sister Orla's earth altar: herb pots, candles, offering bowl" },
+    { id: 'temple-lake-pool', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['lakenhold'], max: 1, note: 'marble reflecting pool with lotus pads · 6 × 2.2 m' },
+    { id: 'temple-lake-obelisk', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['lakenhold'], max: 2, note: 'marble obelisk, gold cap, royal blue plaque' },
+    { id: 'temple-frost-brazier', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['northgate'], max: 2, note: 'iron brazier on a granite drum · fire fx' },
+    { id: 'temple-prayer-cairn', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['northgate'], max: 1, note: "pilgrims' cairn with prayer ribbons and a sun stone" },
     { id: 'shop-lean-to', role: 'yard', with: ['shop'], place: ['yard-work'], only: ['fernvale'], note: 'tiled store shed against a gable · the painting has it on the east gable' },
     { id: 'mira-fence', role: 'garden', with: ['house'], place: ['garden', 'yard-home'] },
     { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
