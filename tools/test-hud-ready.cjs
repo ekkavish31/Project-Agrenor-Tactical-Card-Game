@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const BASE = 'http://localhost:' + (process.env.PORT || 8810) + '/';
 const PAGES = [
-  ['village-town', 'village-town.html', () => !document.getElementById('townLoading')],
+  ['village-town', 'village-town.html', () => !!window.__townDrawnAt && !document.getElementById('townLoading')],
   ['village-place', 'village-place.html?place=market', () => window.__imgGateOpen === false],
   ['place-interior', 'place-interior.html?place=inn', () => window.__imgGateOpen === false],
   ['world-map', 'world-map.html', () => window.UIPreload?.done && !document.getElementById('uiPreloadCover')],
