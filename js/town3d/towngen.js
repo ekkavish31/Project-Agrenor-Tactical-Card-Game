@@ -202,8 +202,15 @@ export function generate(seed, info, opt = {}) {
   function placeFixed(model, F) {
     if (F.exact) return placeExact(model, F);
     const G = geom(model);
+    // a big landmark with its own yard (temples, 20 Dec 2026): when its front (stair, forecourt) would reach past the front of
+    // its 2D plot, its spot steps back by the difference, so the stair stays off the road and the fence has room
+    let sx = F.at[0], sz = F.at[1];
+    if (F.yard && Array.isArray(F.face) && F.plot) {
+      const [fx, fz] = F.face, reach = G.hx * Math.abs(fx) + G.hz * Math.abs(fz), half = Math.abs(F.plot[0] / 2 * fx) + Math.abs(F.plot[1] / 2 * fz), back = Math.max(0, reach - half + 1.5);
+      sx -= fx * back; sz -= fz * back;
+    }
     for (let at = 0; at < 200; at++) {
-      const j = Math.min(at, 60) * 0.35, px = F.at[0] + (at ? rr(-j, j) : 0), pz = F.at[1] + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
+      const j = Math.min(at, 60) * 0.35, px = sx + (at ? rr(-j, j) : 0), pz = sz + (at ? rr(-j, j) : 0), dp = len(px - plaza.x, pz - plaza.z) || 1, nr = nearRoad(px, pz);
       let door, face, toPlaza = false;
       if (Array.isArray(F.face)) {   // the plan gives the facing (the 2D village's SW / SE): the model's centre goes on the spot
         face = F.face; const d = G.d, dist = (d.x - G.bcx) * d.nx + (d.z - G.bcz) * d.nz; door = [px + face[0] * dist, pz + face[1] * dist];
@@ -597,7 +604,8 @@ function fencePlan(E) {
     }
     if (spec.shape === 'ring') {
       const vb = -ef - 1.4;
-      for (let d = Math.min(3.5, room); d >= 1.4 - 1e-6; d -= 0.4) for (const m of [1.4, 0.9]) {
+      // a landmark with its own yard decor (temples) rings it wide enough to keep that decor inside
+      for (let d = Math.min(b.ownYard ? 5 : 3.5, room); d >= 1.4 - 1e-6; d -= 0.4) for (const m of b.ownYard ? [3.4, 2.6, 1.4, 0.9] : [1.4, 0.9]) {
         const uw = er + m, P = [W(-uw, vd + d), W(uw, vd + d), W(uw, -ef - m), W(-uw, -ef - m)];
         out.push([{ a: P[0], b: P[1], gate: gate(uw) }, { a: P[1], b: P[2] }, { a: P[2], b: P[3] }, { a: P[3], b: P[0] }]);
       }

@@ -59,7 +59,7 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <script src="js/asset-catalog-3d.js"></script>
 <script src="js/vendor/three-glb.js"></script>
 <script type="module">
-import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
+import { generate, themeFor, themeModels, loadLayout, FENCE_TYPES } from './js/town3d/towngen.js';
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js';
 import { walkGrid } from './js/town3d/nav.js';
 import { roadSpeed } from './js/town3d/road-speed.js';
@@ -88,7 +88,9 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
 const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].map(a => a.model).filter(Boolean))
-  : new Set([...themeModels(TM ? { ...K, landmarks: [], villager: TLY.homes } : K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean)]);
+  : new Set([...themeModels(TM ? { ...K, landmarks: [], villager: TLY.homes } : K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean),
+    ...(lay?.fixed || []).flatMap(f => (f.yard || []).map(y => y[0])),   // a landmark's own yard decor and fence kind (temples, 20 Dec 2026)
+    ...(lay?.fixed || []).flatMap(f => { const T = f.fence && FENCE_TYPES[f.fence.type]; return T ? ['', '-2', '-1', '-post', '-gate'].map(x => T.base + x) : [] })]);
 const BASE = 'assets/village-town/3d/';
 const urlOf = n => { const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
