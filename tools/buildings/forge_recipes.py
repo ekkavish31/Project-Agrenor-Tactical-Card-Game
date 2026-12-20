@@ -11,10 +11,10 @@ RECIPES={
  'fernvale':dict(town='fernvale',seed=83,style='fernvale',w=7.6,d=8.4,eave=3.95,fl=2.7,slope=1.0,base='frame',upper='half',
   door_x=-.9,front_windows=[-.35],porch='gable',sign='bracket',chimney=(2.1,2.6,1.3,1.5,2),dormers=[-1.4],
   col=dict(wood='5c3622',oak='8c5530',dark='34201a'),tiles='a24c38 964635 ab5640 8e4231 a5513b 9a4a36 b05a40 8a4330'.split(),chim_c=['8c949b','98a0a6','a7adb1','838b93','b3b9bc'],
-  shed=dict(kind='gable',w=5.6,d=4.4,y=-4.0,eave=3.2,slope=.45,bay=dict(w=3.0,eave=2.9,d=3.9,dy=.25,slope=.6),hx=3.0,posts=[9.25]),
-  store=dict(w=2.2,y0=-3.3,y1=.9,eave=2.3),east_windows=[2.9],east_up=[2.4],ivy=False,
+  shed=dict(kind='gable',w=5.6,d=4.4,y=-4.0,eave=3.2,slope=.45,bay=dict(w=2.6,eave=2.9,d=3.9,dy=.25,slope=.6),hx=3.0,posts=[9.25]),
+  store=dict(w=1.7,y0=-3.3,y1=.9,eave=2.3),east_windows=[2.9],east_up=[2.4],ivy=False,
   plot=dict(w=19.6,d=19.6,fence='wall-fence-wood',surf='earth',gate='front'),
-  yard=[('anvil',6.3,-1.5),('quench',4.6,-3.3),('bench',8.4,.2),('woodpile',11.0,.3),('grindstone',10.8,-2.9,1.5708),
+  yard=[('anvil',6.3,-1.5),('quench',4.6,-3.3),('bench',8.4,.2),('woodpile',10.7,.3),('grindstone',10.6,-3.1,1.5708),
    ('barrels',-3.3,-5.3),('keg',-2.2,-6.0),('tools',1.7,-5.0),('ingots',3.1,-5.5),('coal',8.6,-2.6)]),
 }
 # ---------------------------------------------------------------- one forge per town (20 Dec 2026)

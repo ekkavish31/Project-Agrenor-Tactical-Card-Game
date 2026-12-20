@@ -215,7 +215,7 @@ def porch(x,kind,H1):
  if kind=='closed':   # Nuleth: an enclosed entry porch against the wind, its own door in front
   sv=(ap.X,ap.Y,round(atan2(ap.B,ap.A)/(pi/2)))
   axis(ap.X+ap.A*x-ap.B*(-1.0),ap.Y+ap.B*x+ap.A*(-1.0),sv[2])
-  kit.wallbox(0,0,1.45,2.6,2.0,2.9,c=wall);place("wall",0,.2,2.7,1.6)
+  kit.wallbox(0,0,1.45,2.6,2.0,2.9,c=wall);place("wall",0,0,2.7,2.1)
   axis(ap.X+ap.A*0-ap.B*(-1.0),ap.Y+ap.B*0+ap.A*(-1.0),sv[2]);kit.logwall(2.6,.5,2.9,[(-.6,.6,0,2.4)]);stonewall(2.6,.5,[(-.6,.6,0,2.4)])
   for i in range(6):box(-.45+i*.18,-.14,1.25,.16,.07,2.2,pick(['5a3a28','4a3020','63412c']))
   box(0,-.18,2.45,1.5,.24,.2,wood);lamp(-.95,-.45,2.15);gem(.3,-.2,1.2,.06,iron)
@@ -534,9 +534,10 @@ def x_hoist(r,x=0.):
 def x_windbreak(r):
  """log screen in front of the door against the wind (Nuleth)"""
  axis(0,-HY/2,0);dx=r.get('door_x',0)
- for i in range(6):box(dx+(i-2.5)*.28,-3.0,.95,.26,.26,1.9,pick(kit.LOGS))
- for z in [.5,1.5]:box(dx,-3.0,z,1.9,.32,.14,wood)
- place("wall",dx,-3.0,1.9,.4)
+ X0=dx+2.3   # beside the porch door, on the windward side, so the way in stays open
+ for i in range(6):box(X0+(i-2.5)*.28,-3.2,.95,.26,.26,1.9,pick(kit.LOGS))
+ for z in [.5,1.5]:box(X0,-3.38,z,1.9,.12,.14,wood)
+ place("wall",X0,-3.2,1.9,.4)
 def x_deck(r,depth=1.6):
  """raised plank deck along the front on stone piers (lake towns), steps to the door"""
  axis(0,-HY/2,0);dx=r.get('door_x',0)
@@ -545,7 +546,10 @@ def x_deck(r,depth=1.6):
  for x in np.linspace(-HX/2+.2,HX/2-.2,6):
   if abs(x-dx)>1.1:box(x,-depth+.08,.95,.1,.1,1.0,wood)
  for a,b in [(-HX/2+.1,dx-1.05),(dx+1.05,HX/2-.1)]:box((a+b)/2,-depth+.08,1.42,b-a,.1,.1,oak)
- place("step",0,-depth/2,HX,depth,.46)
+ # the deck is the floor in front of the house: the door's own steps under it go, one stone step leads up at the door
+ hy=-HY/2;site['floors'][:]=[f for f in site['floors'] if not (-HX/2-.1<=f['x']<=HX/2+.1 and hy-depth-.1<=f['y']<=hy)]
+ place("step",0,-depth/2,HX,depth,.5)
+ box(dx,-depth-.22,.12,1.8,.44,.24,pick(rock));place("step",dx,-depth-.22,1.8,.44,.25)
 def x_arcade(r):
  """stone arcade along the shed front: piers and round arches (the capital's royal smithy)"""
  S_=r['shed'];x0=HX/2;sw=S_['w'];y0=S_.get('y',-HY/2+.3);hs=S_.get('eave',3.0)
