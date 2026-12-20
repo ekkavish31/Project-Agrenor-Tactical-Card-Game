@@ -27,6 +27,20 @@
   const E = [];
   const add = (base, rows) => { for (const r of rows) E.push(Object.assign({}, base, r)) };
   /* buildings · tools/buildings/kit.py recipes + villager.py + landmarks.py */
+  const INN_TOWNS = [
+    ['deepcairn', 'mining village · small L plan · tall stone plinth · sooty · ore cart'],
+    ['lakenhold', 'royal capital · U plan · three storeys · blue banners'],
+    ['thornwatch', "hunters' lodge · log walls · shake roof · antlers · pelt rack"],
+    ['northgate', 'mountain-pass fort · long steep slate wings · supply cart'],
+    ['brookmere', 'Talchor mill village · T plan · moss-green shutters · brown tiles · millstones'],
+    ['willowshore', 'Talchor lake village · long hall · blue slate · lakeside deck on piles · rowboat'],
+    ['haven', 'Palfren sea port · tall narrow warehouse inn · lime-white · slate · hoist beam · warehouse marks'],
+    ['vinehollow', 'Urathal vineyard village · thatch · terracotta walls · grape pergola · wine jars · cloth sign'],
+    ['palasa', 'Urathal river capital · H plan · three storeys · dark barrel tiles · granary on staddle stones'],
+    ['nirasa', 'Nirtal toll port · green-blue shingles · sea-green trim · deck on piles · toll chain · buoys'],
+    ['nolasa', 'Noluth caravan capital · wide low T · honey brick · striped awning · trade pennants'],
+    ['nulasa', 'Nuleth northern capital · compact block · steep dark slate · granite · belfry · wall plaque'],
+  ];
   const B = { kind: 'building', style: ['talchor'], biome: ['any'], tier: SETTLED, season: ['any'], place: ['street', 'plaza'] };
   add(B, [
     { id: 'building-market-a', role: 'market', group: 'market', place: ['market', 'plaza'], src: 'village-town/market.webp', note: 'Fernvale market · half-timber + red tile' },
@@ -91,6 +105,10 @@
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
     { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
     { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, note: 'blue-slate chapel with bell tower' },
+    /* the inn of each town · Hotel V5 family (.claude/skills/create-agrenor-building/scripts/hotel.py recipes, standard
+       references/variety.md · 20 Dec 2026): one per town, `only` that town, so the town's 2D inn place always gets its own
+       (js/town3d/layouts/town.js prefers it). Fernvale keeps Hotel V5 itself (layouts/fernvale.js). Shared atlas agrenor-atlas-v1 */
+    ...INN_TOWNS.map(([t, note]) => ({ id: 'building-inn-' + t, role: 'inn', group: 'inn-v5', style: ['common'], tier: ALL_TIERS, only: [t], note })),
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';

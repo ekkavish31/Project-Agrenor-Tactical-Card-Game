@@ -41,7 +41,9 @@ function modelFor(cat, ctx, kind, i, K, used, homes) {
   if (kind === 'house') return homes[i % homes.length];
   const free = ids => ids.find(m => !used.has(m));
   const of = role => [...cat.list({ kind: 'building', role }, ctx), ...cat.list({ kind: 'building', role }, {})].filter(e => !e.only || e.only.includes(ctx.town)).map(e => e.id);
-  const pick = free([...(K.landmarks.find(L => L.kind === kind)?.models || []), ...of(kind), ...(ALSO[kind] || []).flatMap(of)]);
+  // the town's own model of this kind first (only: [town], e.g. its Hotel V5 inn recipe), then the theme's, then any
+  const own = cat.list({ kind: 'building', role: kind }, ctx).filter(e => (e.only || []).includes(ctx.town)).map(e => e.id);
+  const pick = free([...own, ...(K.landmarks.find(L => L.kind === kind)?.models || []), ...of(kind), ...(ALSO[kind] || []).flatMap(of)]);
   if (pick) { used.add(pick); return pick }
   return homes[i % homes.length];
 }
