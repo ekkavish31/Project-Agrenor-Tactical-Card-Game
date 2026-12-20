@@ -114,7 +114,7 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
 - `tools/buildings/trees.py <species>` → `tree-<species>.glb`: realistic trees from `nature/*.webp`. Needs `foliage.png` from
   `foliage_atlas.py` in the work folder; release with `AGRENOR_FOLIAGE=agrenor-foliage-v3` (v3, 18 Dec 2026: row 6 = painted cells oak-clump · round-clump · pine-paint · fir-paint; broadleaf species use them unless `paint=False`, conifers with `paint=True`). Leaf cards are alpha cut-outs on a
   single-sided material written in both windings (a double-sided material flips back-face normals and blackens the crown).
-- Regional tree variants (v98.1529): species without a 2D picture reuse atlas v3 cells with their own shape and colour `ramp`
+- Regional tree variants (v98.1530): species without a 2D picture reuse atlas v3 cells with their own shape and colour `ramp`
   (lime · dark · silver · copper · gold), `lean`, `snow_tips`. Which trees each region favours is `REGION_TREES` in `js/town3d/theme.js`
   (main-road tree order + wood weights + own orchard); add a species there too, then rebake plans (`tools/bake-town-plans.cjs`).
 - Every model in `village-town/3d/` needs a row in `js/asset-catalog-3d.js` (where it fits: realm style, biome, town size,

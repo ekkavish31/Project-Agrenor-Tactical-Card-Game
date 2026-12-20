@@ -40,7 +40,8 @@ const pieceLen = m => /-gate$/.test(m) ? (m.startsWith('plant-hedge') ? 3.0 : nu
     if (r.layout === 'fernvale') {
       const got = id => L.buildings.find(b => b.id === id)?.fenced;
       // 18 Dec 2026: the temple now stands exactly on its 2D spot (road in front), so the ring may shrink to the front fence the 2D picture has
-      ok(['ring', 'front'].includes(got('temple')?.shape) && got('temple')?.type === 'iron', `${tag}: temple has no iron ring / front (${JSON.stringify(got('temple'))})`);
+      // 20 Dec 2026: the temple has its own yard decor (temples.py), so its ring may fall back to a forecourt (court)
+      ok(['ring', 'court', 'front'].includes(got('temple')?.shape) && got('temple')?.type === 'iron', `${tag}: temple has no iron ring / court / front (${JSON.stringify(got('temple'))})`);
       for (const id of ['inn', 'guild', 'forge', 'npc7', 'npc13']) ok(!!got(id), `${tag}: ${id} got no fence`);
     }
     console.log(`  ${tag}: ${fh.length}/${homes.length} houses fenced · ${L.buildings.filter(b => b.fenced).length} yards · ${fences.length} pieces`);
