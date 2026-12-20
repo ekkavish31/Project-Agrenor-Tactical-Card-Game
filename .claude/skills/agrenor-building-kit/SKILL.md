@@ -131,3 +131,8 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
 - `hip=<rise>` hipped roof (towns3.hip_roof) instead of the gable roof; no gable walls or gable timbers.
 - `stone_gable=True` coursed stone on both gables, no king-post timbers. `entry='barn'` big double plank doors in a stone arch on a 1 m timber loading dock with front steps; the door trigger stays 0.62 m from the wall (check-building walks in until the wall stops it, so a trigger out on the dock is never reached).
 - Grey stone must be cool (`8c949b 98a0a6 a7adb1 838b93 b3b9bc`): the atlas stone texture is warm, neutral greys come out beige.
+
+## Regional villager houses (v98.1529)
+- `tools/buildings/regional_houses.py <name>`: homes per realm sheet (Urathal `ura-*`, Noluth `nol-*`, Nirtal `nir-*`, Palfren `pal-*`, Nuleth `nul-*`, Talchor `tal-*`), built on `villager.py` helpers. New pieces there: `thatch_hip`, `brickwall`, `flat_roof` + `roof_clutter`, `clapboard`, `piles`, `logs`, `shutters(cols)`, `awning`, `pennant`, `hoist`, `loading`, `wind_porch`.
+- A new colour takes the plaster or wood-grain texture only when registered: `ap.PLASTERS` / `ap.GRAINS` (helpers `plaster()` / `grain()`); otherwise it falls on the plain white atlas cell.
+- A raised door (deck, plinth) needs its own steps beyond any floor in front of it, or `check-building` fails "steps rise"; an enclosed porch must be one `wall` block so the walker stops at its outer door.
