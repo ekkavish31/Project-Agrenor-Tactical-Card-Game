@@ -19,6 +19,7 @@
   const CK = ['arrow', 'pointer', 'grab', 'grabbing', 'zoom', 'talk', 'walk', 'door'], CUR = [...CK.flatMap(k => [A + 'cursor/os-' + k + '.png', A + 'cursor/os-' + k + '@2x.png']), ...['cursor-atlas', 'cursor-gold-atlas', 'talk-atlas', 'walk-atlas', 'door-atlas'].map(n => A + 'cursor/' + n + '.webp'), A + 'cursor-fantasy.png', A + 'cursor-fantasy-active.png'];
   EXTRA_ALL.push(...CUR);
   const EXTRA = {
+    'village-3d': [U('hud/compass-frame'), U('hud/compass-rose')],
     'world-map': ['chest', 'foe', 'lair', 'lore', 'prize', 'spring'].map(n => A + 'icons/exploration/' + n + '.webp'),
     'battle-field': [...['atk', 'fusion', 'refresh', 'speed', 'target', 'time-back', 'time', 'def', 'burst', 'power', 'fire', 'shuriken', 'arrow', 'nature', 'skull', 'heal', 'crown'].map(n => A + 'icons/pack/' + n + '.webp'), U('bar-green'), U('bar-yellow'), U('battle-bar'), U('battle-panel'), U('gem-on'), U('gem-off'),
       ...['auto-play', 'crystal-absorb', 'crystal-redraw', 'discard-pile', 'draw-pile', 'end-turn', 'grid', 'menu', 'undo-move'].map(n => U('battle-actions/' + n)), ...['portrait-gem', 'portrait-grey', 'portrait-gold', 'portrait-blue'].map(n => U('frames/' + n)), U('hud/compass-frame'), U('hud/compass-rose'), U('hud/rot-left'), U('hud/rot-right')]

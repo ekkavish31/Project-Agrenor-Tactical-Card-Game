@@ -1,0 +1,8 @@
+#townGameHud{zoom:1.5;order:-1;align-self:flex-start;margin:8px 8px 0 0;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;background:linear-gradient(180deg,#f8edd0,#e3cf9f);border:1px solid #b08a45;box-shadow:0 0 0 2px #3a2a14,0 4px 10px #0009,inset 0 1px 0 #fff9;color:#4a3418;font:700 12px VillageThai,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#townGameHud img{position:static!important;width:18px!important;height:18px!important;max-width:none!important;min-width:0!important;object-fit:contain;flex:none}
+#townGameHud .hb-name{padding-right:2px}#townGameHud .hb-name b{font-weight:800}
+#townGameHud .hb-chip{display:flex;align-items:center;gap:3px;padding:1px 6px 1px 3px;border-radius:999px;background:#fff6dc99;border:1px solid #b08a4555}
+#townGameHud .hg{display:inline-block;width:13px;height:17px;flex:none;background:url(../assets/v03/hud-glyphs-flat.webp) 0 0/400% 400% no-repeat;margin-left:-2px}#townGameHud .hn{display:inline-flex;align-items:center;padding-left:2px}
+#townGameHud .hn em{width:3px;height:3px;border-radius:50%;background:#4a3418;margin:0 1px;box-shadow:0 -5px #4a3418}
+#townGameHud .hb-sep{width:1px;height:16px;background:#b08a4580;margin:0 1px}
+@media (max-width:900px){#townGameHud{zoom:1.15;padding:2px 6px;gap:2px}#townGameHud img{width:15px!important;height:15px!important}#townGameHud .hg{width:11px;height:14px}#townGameHud .hb-sep{display:none}}
