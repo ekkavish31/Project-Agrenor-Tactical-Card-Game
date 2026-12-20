@@ -844,15 +844,194 @@ def nirasa():
  axis(-2.9,DY/2,2);door_trigger(0,0,'back');steps(0,-.02,1.2,DH,6,.3,.12,None,[oak,'a07a52'])
  axis()
 # ======================================================================================================================
+# yard props · each its own small asset (healer-<town>-<prop>), placed by the plot's yard list
+# ======================================================================================================================
+water_c='6f9fb4'
+def p_sign(board='2f4f8a',post='stone',emb='cross',w=1.1,h=.8,frame=None):
+ """standing sign by the path: a post (stone pier / timber / iron), a board with the healer's mark"""
+ axis();place("sign",0,0,.35)
+ if post=='stone':
+  for i in range(4):box(0,0,.15+i*.3,.36 if i%2 else .32,.32 if i%2 else .36,.28,pick(rock))
+  pinnacle(0,0,2.25,.3,1.0);zb=1.7
+  for k in [-1,1]:box(k*(w/2+.02),0,zb,.1,.1,h+.2,goldd);box(k*.25,0,zb+h/2+.12,.04,.04,.25,gold)
+ elif post=='iron':
+  cyl(0,0,1.2,.05,2.4,iron,8);box(.0,0,2.3,w+.3,.06,.06,iron);gem(w/2+.15,0,2.3,.06,iron);zb=1.75
+  for k in [-1,1]:box(k*w*.35,0,2.12,.02,.02,.3,iron)
+ else:
+  for k in [-1,1]:box(k*(w/2+.06),0,1.05,.14,.14,2.1,pick([wood,dark]));gem(k*(w/2+.06),0,2.14,.09,oak)
+  zb=1.45;box(0,0,zb+h/2+.12,w+.4,.16,.12,wood)
+ box(0,0,zb,w,.08,h,board);box(0,0,zb,w+.08,.1,h+.08,frame or (gold if post=='stone' else oak)) if False else None
+ for k in [-1,1]:box(0,k*.045,zb+h/2,w+.08,.03,.06,frame or (gold if post=='stone' else oak));box(0,k*.045,zb-h/2,w+.08,.03,.06,frame or (gold if post=='stone' else oak))
+ for k in [-1,1]:
+  for s_ in [-1,1]:box(s_*(w/2),k*.045,zb,.06,.03,h,frame or (gold if post=='stone' else oak))
+  c=gold2 if post=='stone' else 'efe6cf'
+  if emb=='cross':box(0,k*.05,zb,.1,.02,h*.6,c);box(0,k*.05,zb+.03,h*.55,.02,.1,c)
+  elif emb=='leaf':
+   box(0,k*.05,zb-.02,.04,.02,h*.6,c)
+   for i,(dx,dz) in enumerate([(-.1,.12),(.1,.04),(-.1,-.06),(.1,-.14),(0,.22)]):gem(dx,k*.06,zb+dz,.07,c)
+  else:gem(0,k*.06,zb,.15,c)
+def herb_planter():
+ """Fernvale: raised stone bed with lavender, sage and a small clipped bay"""
+ axis();place("bed",0,0,1.9,.95)
+ for k in [-1,1]:
+  for i in range(4):box(-.7+i*.47,k*.42,.24,.45,.16,.48,pick(rock))
+  box(k*.88,0,.24,.16,.98,.48,pick(rock))
+ box(0,0,.5,2.0,1.0,.08,pick(rock));box(0,0,.42,1.62,.7,.1,'5a3a22')
+ for i in range(9):
+  x=-.65+i*.16
+  for j in range(5):cyl(x,rr(-.25,.25),.6+rr(0,.15),.015,.3,'5e7a3a',4,.3);gem(x+rr(-.04,.04),rr(-.25,.25),.8+rr(0,.12),.045,pick(['8a6ac8','9a7ad8','7a5ab8']))
+ flowers(.55,0,.6,.5);flowers(.62,.1,.75,.35)
+def stone_bench():
+ axis();place("bench",0,0,1.7,.6)
+ for x in [-.6,.6]:box(x,0,.22,.32,.5,.44,pick(rock));box(x,0,.04,.4,.58,.08,pick(rock))
+ box(0,0,.5,1.7,.56,.14,pick(rock));box(0,.22,.82,1.6,.12,.5,pick(rock))
+ for x in [-.8,.8]:box(x,.22,1.08,.14,.14,.1,pick(rock));gem(x,.22,1.16,.06,gold)
+def basin():
+ """stone basin on a pedestal for washing hands at the door, with water"""
+ axis();place("basin",0,0,.6)
+ cyl(0,0,.06,.45,.12,pick(rock),12);cyl(0,0,.45,.18,.7,pick(rock),10,.8);cyl(0,0,.86,.55,.2,pick(rock),16,1.25)
+ cyl(0,0,.97,.62,.04,pick(rock),18);cyl(0,0,.96,.55,.02,water_c,18)
+ cyl(0,0,1.25,.06,.5,pick(rock),8);gem(0,0,1.52,.1,gold)
+def stretcher_cart():
+ """Lakenhold: two-wheeled handcart with a canvas litter, a folded blanket, blue pennant"""
+ axis();place("cart",0,0,2.2,1.1)
+ for k in [-1,1]:st.spoked_wheel(0,k*.62,.55,.55,.1,10,'y')
+ box(0,0,.7,1.8,1.1,.08,oak);box(0,0,.76,1.7,.95,.06,'d8ccb0')
+ for k in [-1,1]:box(0,k*.53,.85,1.9,.07,.25,wood);beam((.9,k*.45,.75),(1.9,k*.35,.55),.04,wood)
+ box(.55,0,.86,.5,.8,.12,'5a6e9a');box(-.4,0,.84,.36,.5,.08,'efe8d8')
+ beam((-.85,-.45,.8),(-.85,-.45,1.9),.02,iron);box(-.85,-.32,1.75,.02,.25,.18,'2c4a86')
+ box(1.9,-.35,.3,.06,.06,.55,wood);box(1.9,.35,.3,.06,.06,.55,wood)
+def bay_tub():
+ axis();place("tub",0,0,.5)
+ for i in range(12):
+  a=i*tau/12;box(.42*cos(a),.42*sin(a),.3,.2,.06,.6,pick([oak,wood]),0) if False else None
+ cyl(0,0,.32,.45,.64,oak,12,1.1);for_=None
+ for z in [.12,.52]:cyl(0,0,z,.48,.05,iron,14)
+ cyl(0,0,.66,.42,.04,'5a3a22',12);cyl(0,0,1.0,.05,.7,wood,6)
+ for i in range(7):a=i*tau/7;flowers(.25*cos(a),.25*sin(a),1.5+.1*sin(i),.55)
+ flowers(0,0,1.8,.55);flowers(0,0,1.35,.6)
+def trough():
+ """long stone horse-and-hands trough with a lion spout pillar"""
+ axis();place("trough",0,0,2.4,.8)
+ for k in [-1,1]:box(0,k*.34,.35,2.4,.14,.7,pick(rock));box(k*1.14,0,.35,.14,.8,.7,pick(rock))
+ box(0,0,.08,2.4,.8,.16,pick(rock));box(0,0,.62,2.15,.55,.02,water_c)
+ box(-1.0,.5,.8,.45,.32,1.6,pick(rock));cyl(-1.0,.3,1.15,.06,.25,goldd,8);gem(-1.0,.5,1.68,.16,pick(rock))
+ fx('fall',-1.0,.18,1.1,v=(0,-.6,0),g=4,z1=.62)
+def laundry_line():
+ """Willowshore: two posts, a rope and clean sheets drying (they sway in the game)"""
+ axis();place("post",-1.9,0,.2);place("post",1.9,0,.2)
+ for x in [-1.9,1.9]:box(x,0,1.15,.14,.14,2.3,pick([wood,dark]));box(x,0,2.25,.5,.1,.1,wood)
+ for k in [-1,1]:beam((-1.9,k*.2,2.24),(1.9,k*.2,2.24),.012,'c9b48a',6)
+ for i,(x,w,h) in enumerate([(-1.25,.9,1.2),(-.15,1.0,1.35),(.95,.85,1.05)]):
+  f0=cloth_begin();c=pick(['f4efe2','eae4d4','f0ead8'])
+  for j in range(4):box(x-w/2+(j+.5)*w/4,(-.2 if i%2 else .2),2.22-h/2,w/4+.01,.02+.03*(j%2),h,c)
+  cloth_end(f0,x,(-.2 if i%2 else .2),2.22,w,h)
+  for q in [x-w/2+.05,x+w/2-.05]:box(q,(-.2 if i%2 else .2),2.25,.04,.05,.08,oak)
+def wash_tub():
+ axis();place("tub",0,0,.65)
+ cyl(0,0,.25,.55,.5,oak,16,1.12)
+ for z in [.1,.42]:cyl(0,0,z,.6,.05,iron,16)
+ cyl(0,0,.47,.55,.03,'a8c0c8',16)
+ box(.2,.1,.6,.35,.06,.6,wood,0,.4);for_=[box(.2,.06,.45+i*.06,.3,.02,.02,'8a8a8a') for i in range(5)]
+ st.bucket(.85,-.2,0);box(-.75,.2,.15,.5,.4,.3,'e8e0cc')
+def cot_stack():
+ """crates of folded blankets and a stack of camp cots for the wards"""
+ axis();place("crate",0,0,1.8,1.0)
+ crate(-.5,0,0,.8);crate(-.5,0,.64,.7,0)
+ for i in range(4):box(-.5,0,1.2+i*.08,.6,.6,.08,pick(['b85a4a','5a6e9a','c9a24a','efe8d8']))
+ for i in range(4):
+  z=.08+i*.18;box(.45,0,z+.08,1.0,.75,.05,'d8ccb0')
+  for k in [-1,1]:box(.45,k*.36,z+.08,1.05,.05,.07,oak)
+  for k in [-1,1]:box(.45+k*.45,0,z,.05,.75,.12,wood)
+def supply_sled():
+ """Northgate: a heavy sled of supply crates and medicine chests, lashed under a tarp"""
+ axis();place("sled",0,0,2.3,1.2)
+ for k in [-1,1]:
+  box(0,k*.5,.08,2.0,.1,.12,oak)
+  P=[(1.0+.25*sin(a),k*.5,.08+.3*(1-cos(a))) for a in np.linspace(0,pi/2,6)]
+  for a,b in zip(P,P[1:]):beam(a,b,.05,oak)
+  for x in [-.8,0,.8]:box(x,k*.5,.22,.08,.08,.28,wood)
+ box(0,0,.38,1.9,1.1,.08,wood)
+ crate(-.45,0,.42,.7);crate(.35,-.2,.42,.55,0);crate(.35,.28,.42,.45,0)
+ box(-.4,0,1.18,.85,.9,.08,'6e5a40');box(.3,0,1.0,.7,1.0,.06,'7a6a4a',0,.0)
+ for x in [-.7,0,.6]:beam((x,-.55,.4),(x,.55,.4),.015,'a88a5a',6) if False else box(x,0,.8,.03,1.12,.03,'a88a5a')
+ box(.35,.28,1.0,.35,.3,.18,'7a2a2a');box(.35,.28,1.1,.1,.32,.03,'f0e8d8');box(.35,.28,1.1,.32,.1,.03,'f0e8d8')
+ beam((1.35,0,.5),(1.75,0,.3),.03,'a88a5a')
+def brazier_p():
+ axis();place("brazier",0,0,.45)
+ for a in range(3):t=a*tau/3;beam((.35*cos(t),.35*sin(t),0),(.2*cos(t),.2*sin(t),.75),.035,iron)
+ cyl(0,0,.85,.42,.25,iron,12,1.3);cyl(0,0,.97,.4,.05,'3a2a22',12)
+ for i in range(6):gem(rr(-.2,.2),rr(-.2,.2),1.0,.08,pick(['e85a1a','f0a030','c83a12']))
+ fx('fire',0,0,1.0,r=.45)
+def woodstack():
+ axis();place("wood",0,0,1.8,.8)
+ for i in range(5):
+  for j in range(7-i):st.hlog(-.75+j*.25+i*.125,0,.12+i*.22,.11,.75,ax='y')
+ box(0,0,1.25,2.0,1.0,.06,'6e5a40') if False else None
+ for k in [-1,1]:box(k*.95,0,.6,.1,.1,1.2,wood)
+def rowboat():
+ """Nirasa: a small clinker rowboat upside-down on trestles, oars beside it"""
+ axis();place("boat",0,0,2.9,1.2)
+ for k in [-1,1]:
+  for s_ in [-1,1]:beam((k*.9,s_*.45,0),(k*.9,0,.7),.04,wood)
+  box(k*.9,0,.7,.1,.9,.08,wood)
+ n=12;L=2.8
+ for i in range(5):   # planks, upside down: keel on top
+  r0=.55-.1*i;z=.78+.06*i
+  for j in range(n):
+   u0,u1=-L/2+j*L/n,-L/2+(j+1)*L/n;w0,w1=r0*sqrt(max(0,1-(2*u0/L)**2))+.04,r0*sqrt(max(0,1-(2*u1/L)**2))+.04
+   for s_ in [-1,1]:face(pick(['3f6488','4a7096','f0ece2' if i==0 else '3f6488']),(u0,s_*w0,z),(u1,s_*w1,z),(u1,s_*w1*.85,z+.1),(u0,s_*w0*.85,z+.1))
+ box(0,0,1.12,L*.95,.08,.06,oak)
+ for k in [-1,1]:beam((-1.2,k*.75,.05),(1.2,k*.8,.12),.03,oak);box(1.25,k*.8,.12,.4,.04,.14,oak)
+def water_jars():
+ axis();place("jars",0,0,1.5,.6)
+ box(0,0,.42,1.6,.55,.06,oak)
+ for x in [-.7,.7]:
+  for y in [-.22,.22]:box(x,y,.2,.06,.06,.4,wood)
+ for x in [-.5,0,.5]:
+  c=pick(['b0653a','a85a30','c07a4a']);cyl(x,0,.6,.18,.3,c,12,1.4);cyl(x,0,.88,.25,.26,c,12,.55);cyl(x,0,1.06,.1,.12,c,12,1.2);cyl(x,0,1.13,.13,.04,'9a5530',12)
+ cyl(.9,.1,.25,.22,.5,'b0653a',12,.7)
+def net_rack():
+ axis();place("rack",0,0,2.2,.4)
+ for x in [-1.0,1.0]:box(x,0,1.0,.12,.12,2.0,pick([wood,dark]))
+ for z in [1.95,1.3]:box(0,0,z,2.2,.08,.08,wood)
+ for i in range(8):
+  x=-.85+i*.24
+  if i%2:box(x,0,1.6,.18,.02,.7,'8a7a5a')
+  else:cyl(x,0,1.62,.08,.4,pick(['7a9a4a','8aa85a','9a8a4a']),7,.4);box(x,0,1.88,.01,.01,.12,'8a6a3c')
+ for i in range(3):cyl(-.7+i*.7,0,1.0,.22,.4,'c9b48a',10,.8) if False else None
+PROPS={
+ 'fernvale':{'sign':(lambda:p_sign('2f4f8a','stone','cross'),),'herb-planter':(herb_planter,),'bench':(stone_bench,),'basin':(basin,)},
+ 'lakenhold':{'sign':(lambda:p_sign('2c4a86','iron','cross',1.0,.7,'d9dde2'),),'stretcher-cart':(stretcher_cart,),'bay-tub':(bay_tub,),'trough':(trough,)},
+ 'willowshore':{'sign':(lambda:p_sign('4a6a3a','wood','leaf'),),'laundry-line':(laundry_line,),'wash-tub':(wash_tub,),'cot-stack':(cot_stack,)},
+ 'northgate':{'sign':(lambda:p_sign('6e2a2a','wood','cross',1.0,.7),),'supply-sled':(supply_sled,),'brazier':(brazier_p,),'woodstack':(woodstack,)},
+ 'nirasa':{'sign':(lambda:p_sign('3f6488','wood','leaf',1.0,.7,'f0ece2'),),'rowboat':(rowboat,),'water-jars':(water_jars,),'net-rack':(net_rack,)},
+}
+# land plots (site.json 'plot', for the town generator; grounds stay outside the GLB). size = metres along the front (x) and
+# depth (y, door side -y), boundary = fence kind in the 3D catalog, gate = side of the plot the gate is on.
+# yard = [prop, x, y, quarter turns] in the builder frame (front -y); GLB frame: (x, -y).
+PLOT={
+ 'fernvale':dict(size=[24,15],surface='gravel',apron='flag',boundary='hedge',gate='front',mood='garden',
+   yard=[['sign',-4.2,-9.2,0],['herb-planter',-8.6,-7.4,0],['herb-planter',8.4,-6.6,0],['bench',6.3,-8.2,0],['basin',3.6,-8.3,0]]),
+ 'lakenhold':dict(size=[26,18],surface='paved',apron='slabs',boundary='iron',gate='front',mood='grand',
+   yard=[['sign',3.4,-10.4,0],['stretcher-cart',8.4,-8.4,0],['bay-tub',-3.6,-9.6,0],['bay-tub',3.6,-9.0,0],['trough',-8.2,-8.0,0]]),
+ 'willowshore':dict(size=[22,16],surface='gravel',apron='plank',boundary='rail',gate='east',mood='rustic',terrain='waterside',
+   yard=[['sign',10.4,-3.2,1],['laundry-line',-2.0,-9.2,0],['wash-tub',-6.2,-8.6,0],['cot-stack',10.0,3.0,1]]),
+ 'northgate':dict(size=[24,15],surface='packed snow and gravel',apron='slabs',boundary='stone',gate='front',mood='rustic',terrain='slope',
+   yard=[['sign',-2.6,-6.4,0],['supply-sled',-6.0,-6.6,0],['brazier',2.6,-5.6,0],['woodstack',-9.4,1.5,1]]),
+ 'nirasa':dict(size=[20,17],surface='sand',apron='boardwalk',boundary='rail',gate='front',mood='harbour',terrain='piles over the shore',
+   yard=[['sign',-2.4,-7.8,0],['rowboat',5.2,-7.6,0],['water-jars',-5.4,-7.2,0],['net-rack',-8.8,-2.4,1]]),
+}
+# ======================================================================================================================
 RECIPES={'fernvale':fernvale,'lakenhold':lakenhold,'willowshore':willowshore,'northgate':northgate,'nirasa':nirasa}
 if __name__=='__main__':
  arg=sys.argv[1] if len(sys.argv)>1 else 'fernvale'
- if arg=='list':print(' '.join(RECIPES));sys.exit()
+ if arg=='list':print('\n'.join(r+': '+' '.join(PROPS[r]) for r in RECIPES));sys.exit()
  rec,_,prop=arg.partition(':')
  R.seed(sum(map(ord,rec)));rand.seed(53)
  if prop:
-  PROPS[rec][prop][0]();emit('healer-'+rec+'-'+prop,'Healer prop · '+rec+' · '+prop)
+  palette(PAL[rec]);PROPS[rec][prop][0]();emit('healer-'+rec+'-'+prop,'Healer prop · '+rec+' · '+prop)
  else:
   RECIPES[rec]()
-  site['plot']=PLOT.get(rec) if 'PLOT' in globals() else None
+  site['plot']=PLOT[rec]
   emit('Healer-'+rec,'Healer · '+rec)
