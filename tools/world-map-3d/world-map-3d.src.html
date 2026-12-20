@@ -109,6 +109,7 @@ body.flying #credit{display:none}
 <script>window.AGR=/*DATA*/;</script>
 <script>window.AGRP=/*PAINT*/;</script>
 <script>window.AGRT=/*TEX*/;</script>
+<script>window.AGRX=/*TILE*/;</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -253,15 +254,12 @@ async function main() {
   await tick(0.02, 'กำลังอ่านภาพวาดต้นฉบับ…');
   const PG = window.AGRP;
   const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-  const [imWW, imHD, imPH, imPH2] = await Promise.all([loadImg(PG.ww), loadImg(PG.hd), loadImg(PG.h), loadImg(PG.h2)]);
+  const [imWW, imHD, imZH, imNZ, imGH] = await Promise.all([loadImg(PG.ww), loadImg(PG.hd), loadImg(PG.hz), loadImg(PG.nz), loadImg(PG.hg)]);
   const [WX0, WZ0, WKX, WKZ, WPW, WPH] = PG.WW, [HX0, HZ0, HKX, HKZ, HPW, HPH] = PG.HD;
   const pixels = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, w, h).data; };
   // PH: height; PRF: how rugged the painted land is (rock, broken snow); PPL: smooth snow plateau
-  const PH = new Float32Array(WPW * WPH), PRF = new Float32Array(WPW * WPH), PPL = new Float32Array(WPW * WPH), PCOL = pixels(imWW, WPW, WPH);
-  { const d = pixels(imPH, WPW, WPH), [a, b] = PG.hEnc; for (let i = 0; i < PH.length; i++) { const t = d[i * 4] / 255; PH[i] = t * t * b + a; PRF[i] = d[i * 4 + 1] / 255; PPL[i] = d[i * 4 + 2] / 255; } }
+  const PCOL = pixels(imWW, WPW, WPH);
   // v4.2 · finer heights over the close-up painting (one sample per HD pixel, about 1.15 km): the world-wide shape plus the HD picture's own ridges
-  const QH = new Float32Array(HPW * HPH), QRF = new Float32Array(HPW * HPH), QPL = new Float32Array(HPW * HPH);
-  { const d = pixels(imPH2, HPW, HPH), [a, b] = PG.hEnc; for (let i = 0; i < QH.length; i++) { const t = d[i * 4] / 255; QH[i] = t * t * b + a; QRF[i] = d[i * 4 + 1] / 255; QPL[i] = d[i * 4 + 2] / 255; } }
   function qsm(A, X, Z) {
     let fx = (X - HX0) / HKX - 0.5, fz = (Z - HZ0) / HKZ - 0.5; fx = clamp(fx, 0, HPW - 1.001); fz = clamp(fz, 0, HPH - 1.001);
     const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * HPW + i;
@@ -275,7 +273,42 @@ async function main() {
     const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * WPW + i;
     const a0 = A[k] + (A[k + 1] - A[k]) * tx, a1 = A[k + WPW] + (A[k + WPW + 1] - A[k + WPW]) * tx; return a0 + (a1 - a0) * tz;
   }
-  const phAt = (X, Z) => psm(PH, X, Z);
+  // v5 · the creator approved the Nor'Chorthal heightmap test (18 Dec): heights over the close-up painting come from that eroded heightmap (16-bit, −6..140 km·units),
+  // Nor'Qrad is twice as tall, and it stays twice as tall where it runs on north beyond the close-up picture
+  const ZH = new Float32Array(HPW * HPH);
+  { const d = pixels(imZH, HPW, HPH); for (let i = 0; i < ZH.length; i++) ZH[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 65535 * 146 - 6; }
+  const SPN = [[100, -1700], [170, -1150], [210, -900], [480, -700], [660, -450], [830, -290], [930, -100], [920, 80], [870, 260]];
+  function nqW(X, Z) {
+    let d = 1e9;
+    for (let i = 0; i < SPN.length - 1; i++) { const [ax, az] = SPN[i], [bx, bz] = SPN[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, Math.hypot(X - ax - dx * t, Z - az - dz * t)); }
+    return smooth(115, 60, d);
+  }
+  // v5.1 · the creator (18 Dec): every region to the Nor'Chorthal standard — one world heightmap (3 km) made the same way (plains sloping to the sea with rolling hills,
+  // ranges as massifs with peaks and saddles, Nor'Qrad the tallest with one main crest, snow plateaus in the north, erosion); tools: project files world-map/v5.1
+  const [GX0g, GZ0g, GKg, GWg, GHg] = PG.GH;
+  const GH = new Float32Array(GWg * GHg);
+  { const d = pixels(imGH, GWg, GHg); for (let i = 0; i < GH.length; i++) GH[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 65535 * 146 - 6; }
+  const cubw = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  function ghAt(X, Z) {
+    const u = (X - GX0g) / GKg - 0.5, v = (Z - GZ0g) / GKg - 0.5, i = Math.floor(u), j = Math.floor(v), fx = u - i, fy = v - j;
+    const at = (a, b) => GH[clamp(b, 0, GHg - 1) * GWg + clamp(a, 0, GWg - 1)];
+    const r = k => cubw(at(i - 1, j + k), at(i, j + k), at(i + 1, j + k), at(i + 2, j + k), fx);
+    return cubw(r(-1), r(0), r(1), r(2), fy);
+  }
+  // v5.2 · the creator (19-20 Dec): a test tile east of Nor'Qrad into Aeth'Va-Paelas, made without a detailed painting: the world heightmap above, refined to
+  // 1.15 km heights + a 0.58 km normal map by the same erosion recipes as Nor'Chorthal (the world map keeps its shape above ~6 km); tools/world-map-3d/region-detail/
+  const PXD = window.AGRX, [XX0, XZ0, XK, XW, XHn] = PXD.HX;
+  const [imXH, imXN] = await Promise.all([loadImg(PXD.hx), loadImg(PXD.nx)]);
+  const XHh = new Float32Array(XW * XHn);
+  { const d = pixels(imXH, XW, XHn); for (let i = 0; i < XHh.length; i++) XHh[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 65535 * 146 - 6; }
+  function xsm(X, Z) {
+    let fx = (X - XX0) / XK - 0.5, fz = (Z - XZ0) / XK - 0.5; fx = clamp(fx, 0, XW - 1.001); fz = clamp(fz, 0, XHn - 1.001);
+    const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * XW + i;
+    const a0 = XHh[k] + (XHh[k + 1] - XHh[k]) * tx, a1 = XHh[k + XW] + (XHh[k + XW + 1] - XHh[k + XW]) * tx; return a0 + (a1 - a0) * tz;
+  }
+  const xwAt = (X, Z) => smooth(0, 30, Math.min(X - XX0, XX0 + XW * XK - X, Z - XZ0, XZ0 + XHn * XK - Z));
+  const gxAt = (X, Z) => { const w = xwAt(X, Z), h = ghAt(X, Z); return w > 0 ? mix(h, xsm(X, Z), w) : h; };
+  const pzAt0 = (X, Z) => { const hw = hwAt(X, Z), h = gxAt(X, Z); return hw > 0 ? mix(h, qsm(ZH, X, Z), hw) : h; };
   // the painting's colour at a point (for the trees: only where the picture shows forest)
   function pcolAt(X, Z) { const i = clamp(Math.floor((X - WX0) / WKX), 0, WPW - 1), j = clamp(Math.floor((Z - WZ0) / WKZ), 0, WPH - 1), k = (j * WPW + i) * 4; return [PCOL[k], PCOL[k + 1], PCOL[k + 2]]; }
   const paintForest = (X, Z) => { const [r, g, b] = pcolAt(X, Z); return g > r * 1.15 && g > b * 1.35 && Math.max(r, g, b) < 130 ? 1 : 0; };
@@ -292,7 +325,7 @@ async function main() {
       if (L === 'v') LAVA[k] = 1;
       if (dIn > -4 && L !== 'w') RL[k] = realmAt(X, Z);
       if (L !== 'w' && L !== 'v' && L !== 'M' && dIn > 0 && riverHex(X, Z)) E[k] -= 1.2;
-      const pw = pwAt(X, Z); if (pw > 0) { PWg[k] = pw; E[k] = mix(E[k], phAt(X, Z), pw); }
+      const pw = pwAt(X, Z); PWg[k] = pw; E[k] = pzAt0(X, Z);
     }
     if (j % 50 === 0) await tick(0.02 + 0.2 * j / NZ);
   }
@@ -403,27 +436,22 @@ async function main() {
   }
   function capH(h, X, Z) {
     if (h < 30) return h;
-    const cap = mix(48, 64, spineW(X, Z)), c0 = cap * 0.62;
+    const cap = mix(48, 135, spineW(X, Z)), c0 = cap * 0.62;
     return h <= c0 ? h : c0 + (cap - c0) * Math.tanh((h - c0) / (cap - c0));
   }
-  const heightAt = (X, Z) => capH(heightRaw(X, Z), X, Z);
+  const heightAt = (X, Z) => heightRaw(X, Z);
   function heightRaw(X, Z) {
-    const pw = pwAt(X, Z); if (pw <= 0) return heightProc(X, Z);
-    let h = phAt(X, Z), rf = psm(PRF, X, Z), pl = psm(PPL, X, Z);
-    const hw = hwAt(X, Z);
-    if (hw > 0) { h = mix(h, qsm(QH, X, Z), hw); rf = mix(rf, qsm(QRF, X, Z), hw); pl = mix(pl, qsm(QPL, X, Z), hw); }
-    // finer than the picture grid: sharp little ridges where the painting shows rock, a soft swell on the snow plateaus (less over the HD picture, which has its own)
-    if (rf > 0.01) h += rf * (7 - 4 * hw) * (ridged(X * 0.085 + 3.3, Z * 0.085 - 1.9, 3) - 0.42);
-    if (pl > 0.01) h += pl * 0.7 * fbm(X * 0.03 + 7.1, Z * 0.03 - 2.2, 2);
-    for (const v of VOLC) { const d = Math.hypot(X - v.x, Z - v.z); if (d < v.r * 0.6) { const t = 1 - d / (v.r * 0.6); let add = v.h * 0.55 * Math.pow(t, 1.7); const cr = v.r * 0.08; if (d < cr) add -= v.h * 0.12 * smooth(cr, 0, d); h += add; } }
-    return pw >= 1 ? h : mix(heightProc(X, Z), h, pw);
+        const hw = hwAt(X, Z);
+    let h = hw > 0 ? mix(gxAt(X, Z), qsm(ZH, X, Z), hw) : gxAt(X, Z);   /* v5.1 · the world heightmap already has its ridges, hills and swells */
+    for (const v of VOLC) { const d = Math.hypot(X - v.x, Z - v.z); if (d < v.r * 0.6) { const t = 1 - d / (v.r * 0.6); let add = v.h * 0.55 * Math.pow(t, 1.7) * (1 - hw); const cr = v.r * 0.08; if (d < cr) add -= v.h * 0.12 * smooth(cr, 0, d); h += add; } }
+    return h;
   }
 
   // ---------------------------------------------------------------- shadows, ao and water depth
   await tick(0.4, 'กำลังวาดแสงและเงา…');
   const sunDir = new THREE.Vector3(-0.6, 0.46, -0.65).normalize();   /* v4 · light from the north-west, as in the creator's painting */
   const Hs = new Float32Array(NN);
-  for (let k = 0; k < NN; k++) { const e = E[k]; Hs[k] = e < 0 ? 0 : e + smooth(8, 26, e) * 20 * (1 - PWg[k]); }
+  for (let k = 0; k < NN; k++) { const e = E[k]; Hs[k] = e < 0 ? 0 : e; }
   for (const v of VOLC) { const i0 = Math.floor((v.x - v.r - BX0) / CS), j0 = Math.floor((v.z - v.r - BZ0) / CS), n = Math.ceil(2 * v.r / CS); for (let j = j0; j <= j0 + n; j++) for (let i = i0; i <= i0 + n; i++) { const d = Math.hypot(BX0 + i * CS - v.x, BZ0 + j * CS - v.z); if (d < v.r) Hs[j * NX + i] += v.h * Math.pow(1 - d / v.r, 1.7); } }
   const Sh = new Float32Array(NN);
   {
@@ -552,7 +580,7 @@ async function main() {
     return out.set(GXC + rx, -Re + ry2, GZC + rz2);
   }
   const ptex = im => { const t = new THREE.Texture(im); t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
-  const tWW = ptex(imWW), tHD = ptex(imHD);
+  const tWW = ptex(imWW), tHD = ptex(imHD), tNZ = ptex(imNZ), tNX = ptex(imXN);
   // v4.6 · the creator: the painting stays the skin everywhere, except the mountains: the painting lights them from one side only, so they get a rock (and snow) texture lit by the 3D sun
   const TXK = ['rock', 'snow'];
   const TX = (await Promise.all(TXK.map(k => loadImg(window.AGRT[k])))).map(im => { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; });
@@ -656,7 +684,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const TX0 = -3300, TX1 = 4300, TZ0 = -1850, TZ1 = 1950;
   /* v4 · denser over the paintings (world-wide picture X -2400..2300, Z -1190..930) and densest (about 2 km) over the heartland, Nor'Qrad and the snow plateaus of the north */
   const NU = Math.round(2400 * Math.sqrt(QF)), NV = Math.round(1400 * Math.sqrt(QF));
-  const us = axis(NU, u => { const x = mix(TX0, TX1, u); return 0.28 + 0.55 * smooth(-2500, -2300, x) * smooth(2450, 2250, x) + smooth(-1450, -1250, x) * smooth(1450, 1250, x) + 1.1 * smooth(-800, -720, x) * smooth(1120, 1040, x); });
+  const us = axis(NU, u => { const x = mix(TX0, TX1, u); return 0.28 + 0.55 * smooth(-2500, -2300, x) * smooth(2450, 2250, x) + smooth(-1450, -1250, x) * smooth(1450, 1250, x) + 1.1 * smooth(-800, -720, x) * smooth(1120, 1040, x) + 0.5 * smooth(1040, 1120, x) * smooth(1760, 1680, x); });
   const vs = axis(NV, v => { const z = mix(TZ0, TZ1, v); return 0.28 + 0.55 * smooth(-1300, -1150, z) * smooth(1050, 900, z) + smooth(-1300, -1150, z) * smooth(800, 600, z) + 1.1 * smooth(-800, -720, z) * smooth(560, 480, z); });
   const tpos = new Float32Array((NU + 1) * (NV + 1) * 3);
   for (let j = 0; j <= NV; j++) {
@@ -672,9 +700,9 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const uRealm = { value: 1 }, uDet = { value: 1 };
   const uPR = { value: new THREE.Vector4(0, 0, 1, 0) }, uPR2 = { value: new THREE.Vector4(0, 0, 1, 0) };
   const TOPT = ({
-    u: { tA: { value: tA }, tB: { value: tB }, tD: { value: tD }, tE: { value: tE }, uRealm, tTR: { value: TX[0] }, tTS: { value: TX[1] }, uTM: { value: TXM }, uDet, uPR, uPR2, uIsP: { value: 0 } },
+    u: { tNZ: { value: tNZ }, tNX: { value: tNX }, uPX: { value: new THREE.Vector4(XX0, XZ0, XW * XK, XHn * XK) }, tA: { value: tA }, tB: { value: tB }, tD: { value: tD }, tE: { value: tE }, uRealm, tTR: { value: TX[0] }, tTS: { value: TX[1] }, uTM: { value: TXM }, uDet, uPR, uPR2, uIsP: { value: 0 } },
     v: `varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vN = normal; mat3 F; vB = bendF(w.xyz, F); vNl = F*normal; gl_Position = projectionMatrix*viewMatrix*vec4(vB, 1.); }`,
-    f: `uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tD; uniform sampler2D tE; uniform float uRealm; varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl;
+    f: `uniform sampler2D tNX; uniform vec4 uPX; uniform sampler2D tNZ; uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tD; uniform sampler2D tE; uniform float uRealm; varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl;
     uniform sampler2D tTR; uniform sampler2D tTS; uniform vec3 uTM[2]; uniform float uDet;
     // one tile read twice (rotated, 3.7× larger) and mixed by slow noise, so the repeat never lines up
     uniform float uIsP; uniform vec4 uPR; uniform vec4 uPR2;
@@ -688,6 +716,12 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         else if(uPR2.w > 0.5 && i2 < -1.5) discard; }
       float camD = distance(cameraPosition, vB); if(vW.y < -0.02 && camD > 2200.) discard;
       vec3 n = normalize(vN), nl = normalize(vNl);
+      /* v5.2 · the test tile east of Nor'Qrad: its own 0.58 km normal map (Nor'Chorthal's, below, wins where both lie) */
+      { float wx = edgeW(vW.xz, uPX, 30.)*step(0.3, vW.y);
+        if(wx > 0.){ vec3 Nx = normalize(texture2D(tNX, (vW.xz - uPX.xy)/uPX.zw).xyz*2. - 1.); n = normalize(mix(n, Nx, 0.9*wx)); nl = normalize(mix(nl, Nx, 0.9*wx*(1. - uGlobe))); } }
+      /* v5 · over the close-up painting: the finer eroded relief (gullies and spurs, ~0.6 km) as a normal map, as in the approved heightmap test */
+      { float wq = edgeW(vW.xz, uPH, 30.)*step(0.3, vW.y);
+        if(wq > 0.){ vec3 Nt = normalize(texture2D(tNZ, (vW.xz - uPH.xy)/uPH.zw).xyz*2. - 1.); n = normalize(mix(n, Nt, 0.9*wq)); nl = normalize(mix(nl, Nt, 0.9*wq*(1. - uGlobe))); } }
       vec2 uv = (vW.xz - uG.xy)*uG.zw;
       vec4 A = texture2D(tA, uv), B = texture2D(tB, uv), C = texture2D(tC, uv), Dr = texture2D(tD, uv), Ew = texture2D(tE, uv);
       float b1 = texture2D(uBrush, vW.xz*0.11).r;
@@ -740,12 +774,14 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         vec3 pc = P.rgb*clamp(1. + 0.75*rel, 0.55, 1.3)*mix(1., sh, 0.35);
         pc *= 1. + ((b2 - 0.5)*0.3 + (texture2D(uBrush, vW.xz*1.9 + 0.7).r - 0.5)*0.35)*near;
         // v4.3 · the creator: in the north the ranges are white to their feet; going south the snow climbs, until only the highest tops of Nor'Qrad keep a cap
-        float snl = mix(7., 50., smoothstep(-1150., 650., vW.z));
-        float sw = smoothstep(snl, snl + 7., vW.y + k*7. + (b1 - 0.5)*5.)*(1. - B.g)*smoothstep(0.9, 0.55, 1. - n.y + (b3 - 0.5)*0.3);
+        float snl = mix(7., 65., smoothstep(-1150., 650., vW.z));
+        /* v5.1 · where the painting shows forest (Duum'Rynbae across the Nor'Qrad gap, the eastern forest) the ground stays forest: no snow or bare rock on it */
+        float fg = smoothstep(0.015, 0.06, P.g - max(P.r, P.b)*1.02)*smoothstep(0.42, 0.3, dot(P.rgb, vec3(.3, .59, .11)));
+        float sw = smoothstep(snl, snl + 7., vW.y + k*7. + (b1 - 0.5)*5.)*(1. - B.g)*smoothstep(0.9, 0.55, 1. - n.y + (b3 - 0.5)*0.3)*(1. - fg);
         pc = mix(pc, mix(vec3(0.80, 0.84, 0.93), vec3(0.97, 0.97, 0.99), b1)*clamp(1. + 0.8*rel, 0.5, 1.25), sw*0.88);
         // v4.7 · mountains: the creator — the painting lights its ranges from one side only, and the new eroded ranges no longer sit under its painted ridges.
         // So on mountains: the painting's colour without its painted shading, × a rock or snow texture (triplanar on cliffs), lit by the 3D sun on every side.
-        float mw = uDet*max(smoothstep(0.32, 0.6, 1. - n.y), smoothstep(10., 22., vW.y))*(1. - B.g*0.4)*smoothstep(0.1, 0.02, P.b - max(P.r, P.g));
+        float mw = uDet*max(smoothstep(0.32, 0.6, 1. - n.y), smoothstep(10., 22., vW.y))*(1. - B.g*0.4)*smoothstep(0.1, 0.02, P.b - max(P.r, P.g))*(1. - 0.85*fg);
         if(mw > 0.01){
           float camD2 = distance(cameraPosition, vW);
           float kk = 1. - smoothstep(30., 140., camD2);
@@ -799,7 +835,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   // They are rebuilt a few rows per frame in the background and swapped in when done, so moving never stalls a frame.
   const PN = QF >= 1.4 ? 320 : QF >= 0.9 ? 256 : 192;
   const pIdx = new THREE.BufferAttribute(gridIndex(PN, PN), 1);
-  const pFine = (x, z, h, a) => { const r = psm(PRF, x, z) * smooth(6, 16, h); return r > 0.01 ? r * a * (ridged(x * 0.42 + 1.7, z * 0.42 - 4.4, 3) - 0.45) : 0; };
+  const pFine = (x, z, h, a) => 0;   /* v5.1 · no extra ridged noise: the heightmap is the relief */
   const mkPG = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((PN + 1) * (PN + 1) * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((PN + 1) * (PN + 1) * 3), 3)); g.setIndex(pIdx); return g; };
   const PATCH = [{ PS: 24, U: uPR, lev: 2, maxD: 80, amp: 2.6 }, { PS: 100, U: uPR2, lev: 1, maxD: 320, amp: 1.6 }].map(o => {
     const m = mat(Object.assign({}, TOPT, { u: Object.assign({}, TOPT.u, { uIsP: { value: o.lev } }) }));
@@ -1006,14 +1042,15 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const treeMat = glow => mat({ u: { uGlow: { value: glow } }, p: { vertexColors: true }, v: TREE_V, f: TREE_F });
   const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
   const vary = (c, a = 0.15) => { const k = 1 + (rand() - 0.5) * 2 * a; return [c[0] * k, c[1] * k, c[2] * k]; };
-  const NOTREE = [];
+  const NOTREE = [], NO_TREES = true;
   function forest(geo, material, n, o) {
     const im = new THREE.InstancedMesh(geo, material, n); im.frustumCulled = false;
     let c = 0, tries = 0;
+    if (NO_TREES) { im.count = 0; return im; }   /* v5.1 · the creator: forests are dark-green ground seen from very high, not single trees */
     while (c < n && tries < n * 40) {
       tries++;
       const x = rr(o.x0, o.x1), z = rr(o.z0, o.z1);
-      let d = o.dens(x, z); const pw = pwAt(x, z); if (pw > 0) d *= mix(1, paintForest(x, z), pw); if (d <= 0 || rand() > d) continue;
+      let d = o.dens(x, z); const pw = pwAt(x, z); if (pw > 0) d *= 1 - pw;   /* v5 · the creator: forests over the paintings are dark-green ground, not single trees */ if (d <= 0 || rand() > d) continue;
       if (NOTREE.some(q => Math.abs(q[0] - x) < q[2] && Math.abs(q[1] - z) < q[2])) continue;
       const y = heightAt(x, z); if (y < 0.4 || sg(rD, x, z) < sg(rW, x, z) + 2) continue;
       const s = o.size(x, z);
