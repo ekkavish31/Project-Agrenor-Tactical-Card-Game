@@ -27,6 +27,20 @@
   const E = [];
   const add = (base, rows) => { for (const r of rows) E.push(Object.assign({}, base, r)) };
   /* buildings · tools/buildings/kit.py recipes + villager.py + landmarks.py */
+  const INN_TOWNS = [
+    ['deepcairn', 'mining village · small L plan · tall stone plinth · sooty · ore cart'],
+    ['lakenhold', 'royal capital · U plan · three storeys · blue banners'],
+    ['thornwatch', "hunters' lodge · log walls · shake roof · antlers · pelt rack"],
+    ['northgate', 'mountain-pass fort · long steep slate wings · supply cart'],
+    ['brookmere', 'Talchor mill village · T plan · moss-green shutters · brown tiles · millstones'],
+    ['willowshore', 'Talchor lake village · long hall · blue slate · lakeside deck on piles · rowboat'],
+    ['haven', 'Palfren sea port · tall narrow warehouse inn · lime-white · slate · hoist beam · warehouse marks'],
+    ['vinehollow', 'Urathal vineyard village · thatch · terracotta walls · grape pergola · wine jars · cloth sign'],
+    ['palasa', 'Urathal river capital · H plan · three storeys · dark barrel tiles · granary on staddle stones'],
+    ['nirasa', 'Nirtal toll port · green-blue shingles · sea-green trim · deck on piles · toll chain · buoys'],
+    ['nolasa', 'Noluth caravan capital · wide low T · honey brick · striped awning · trade pennants'],
+    ['nulasa', 'Nuleth northern capital · compact block · steep dark slate · granite · belfry · wall plaque'],
+  ];
   const B = { kind: 'building', style: ['talchor'], biome: ['any'], tier: SETTLED, season: ['any'], place: ['street', 'plaza'] };
   add(B, [
     { id: 'building-market-a', role: 'market', group: 'market', place: ['market', 'plaza'], src: 'village-town/market.webp', note: 'Fernvale market · half-timber + red tile' },
@@ -67,6 +81,31 @@
       note: 'Northgate · granite pass temple: front bell tower with slate spire, steep snow roof, buttresses, rose window, braziers', fence: { type: 'stone', shape: 'side' },
       yard: [['temple-prayer-cairn', -6.4, 12.4], ['decor-trail-cairn', 6.6, 12.4], ['temple-frost-brazier', -8.4, 6.0], ['street-bench', -8.8, 1.5, 1.571], ['street-woodpile', -8.8, -3.0, 1.571]] },
     { id: 'building-fountain-a', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['common'], max: 1, src: 'village-town/fountain.webp' },
+    /* v98.1530 · one fountain per town map (tools/buildings/fountains.py recipe = map id; js/town3d/fountains.js picks it and the plaza look) */
+    { id: 'building-fountain-fernvale', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['fernvale'], max: 1, src: 'village-town/fountain.webp' },
+    { id: 'building-fountain-brookmere', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['brookmere'], max: 1 },
+    { id: 'building-fountain-willowshore', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['willowshore'], max: 1 },
+    { id: 'building-fountain-deepcairn', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['deepcairn'], max: 1 },
+    { id: 'building-fountain-northgate', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['northgate'], max: 1 },
+    { id: 'building-fountain-lakenhold', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['lakenhold'], max: 1 },
+    { id: 'building-fountain-lakenhold-harbor', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['lakenhold'], max: 1 },
+    { id: 'building-fountain-lakenhold-lanes', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['lakenhold'], max: 1 },
+    { id: 'building-fountain-haven', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['palfren'], only: ['haven'], max: 1 },
+    { id: 'building-fountain-haven-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['palfren'], only: ['haven'], max: 1 },
+    { id: 'building-fountain-haven-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['palfren'], only: ['haven'], max: 1 },
+    { id: 'building-fountain-vinehollow', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['vinehollow'], max: 1 },
+    { id: 'building-fountain-palasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['palasa'], max: 1 },
+    { id: 'building-fountain-palasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['palasa'], max: 1 },
+    { id: 'building-fountain-palasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['palasa'], max: 1 },
+    { id: 'building-fountain-nirasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nirtal'], only: ['nirasa'], max: 1 },
+    { id: 'building-fountain-nirasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nirtal'], only: ['nirasa'], max: 1 },
+    { id: 'building-fountain-nirasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nirtal'], only: ['nirasa'], max: 1 },
+    { id: 'building-fountain-nolasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['noluth'], only: ['nolasa'], max: 1 },
+    { id: 'building-fountain-nolasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['noluth'], only: ['nolasa'], max: 1 },
+    { id: 'building-fountain-nolasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['noluth'], only: ['nolasa'], max: 1 },
+    { id: 'building-fountain-nulasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nuleth'], only: ['nulasa'], max: 1 },
+    { id: 'building-fountain-nulasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nuleth'], only: ['nulasa'], max: 1 },
+    { id: 'building-fountain-nulasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nuleth'], only: ['nulasa'], max: 1 },
     { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home · built by tools/buildings/hero_house.py (Hotel parts, 18 Dec), not the kit recipe; its yard is HERO_YARD in layouts/fernvale.js" },
     { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
     { id: 'building-house-mira-a', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
@@ -118,6 +157,10 @@
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
     { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
     { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, note: 'blue-slate chapel with bell tower' },
+    /* the inn of each town · Hotel V5 family (.claude/skills/create-agrenor-building/scripts/hotel.py recipes, standard
+       references/variety.md · 20 Dec 2026): one per town, `only` that town, so the town's 2D inn place always gets its own
+       (js/town3d/layouts/town.js prefers it). Fernvale keeps Hotel V5 itself (layouts/fernvale.js). Shared atlas agrenor-atlas-v1 */
+    ...INN_TOWNS.map(([t, note]) => ({ id: 'building-inn-' + t, role: 'inn', group: 'inn-v5', style: ['common'], tier: ALL_TIERS, only: [t], note })),
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
