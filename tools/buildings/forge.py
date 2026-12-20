@@ -54,7 +54,9 @@ def diamonds(x,y,z,w,h):
 def fbox(x,y,z,w,n=3):
  box(x,y-.16,z,w,.32,.24,oak);box(x,y-.33,z,w+.06,.04,.28,wood)
  for j in range(n):flowers(x-w/2+.2+j*(w-.4)/max(1,n-1),y-.2,z+.22,.42)
-P={}
+P_DEFAULT=dict(shut=('905934','ae6532','965027','5c3622'),quoin=['e4d6c2','d9c9b2','ede2d0','cdbca4','c8b8a0'],brick=['c8955a','b9864e','d4a068','bf8a52','ca9a62'],
+ board=['6e9a8e','648f84','78a497','5d877c'],trim='e4e2d6',sign='3d5a86',cloth='b23a2a',accent='3d5a86')
+P=dict(P_DEFAULT)
 # ======================================================================================  walls
 def quoins(x,z0,z1,ax=1,cols=None):
  """big dressed blocks up a corner at local x, on the wall plane y=0 (outside −y), alternating long and short"""
@@ -115,6 +117,19 @@ def gable_timbers(L,z,rise,kind='king'):
  else:   # 'cross' : saltire braces under a collar
   box(0,-.1,z+rise*.55,L*.42,.2,.2,wood)
   for k in [-1,1]:box(0,-.11,z+rise*.27,L*.46,.18,.18,wood,k*rise*.5/(L*.46))
+def gable_fill(L,z,rise,mat):
+ """cover a gable wall (plane y=0, outside −y): coursed stone or upright planks with a tie beam"""
+ if mat=='stone':
+  n=int(rise/.34)
+  for i in range(n):
+   zz=z+.17+i*.34;hw=L/2*(1-(i+.5)/n)-.1;m=max(1,int(2*hw/.6))
+   for j in range(m):box(-hw+(j+.5)*2*hw/m,-.1,zz,2*hw/m-.04,.12,.31,pick(rock))
+ else:
+  m=int(L/.24)
+  for j in range(m):
+   x=-L/2+(j+.5)*L/m;h=rise*(1-abs(x)/(L/2))-.05
+   if h>.1:box(x,-.06,z+h/2,L/m-.02,.06,h,pick(['5a3e2a','4e3424','63452e','553a26']))
+ box(0,-.12,z+.05,L+.2,.2,.22,wood)
 def finial(x,y,z,tall=1.0):
  box(x,y,z+.2*tall,.3,.3,.5*tall,oak);box(x,y,z+.5*tall,.4,.4,.1,wood)
  cyl(x,y,z+.7*tall,.12,.3*tall,oak,8,.6);gem(x,y,z+.92*tall,.12,wood)
@@ -227,8 +242,7 @@ def tool_wall(L,z=1.2):
   elif k<.65:   # hammer
    box(x,-.12,z+.05,.05,.05,.7,oak);box(x,-.12,z+.42,.2,.09,.09,iron);gem(x,-.08,z+.55,.03,iron);x+=.26
   elif k<.85:   # horseshoes on a peg row
-   for j in range(3):
-    for t in range(7):a=pi*t/6;gem(x+.1*cos(a)+j*0,-.12,z+.25-j*.24+.1*sin(a)*-1,.025,'4a4448')
+   for j in range(3):horseshoe(x,-.12,z+.3-j*.26,.8)
    x+=.3
   else:   # file and rasp rack
    box(x+.12,-.1,z+.15,.3,.06,.08,oak)
@@ -246,9 +260,12 @@ def hearth(hx,hy,w=2.0,d=1.3,back=True,kind='stone'):
   ax_=hx+k*w/4;box(ax_,hy-d/2-.02,.26,.34,.04,.3,'241a18')
   for i in range(7):a=i*pi/6;gem(ax_+.17*cos(a),hy-d/2-.04,.41+.13*sin(a),.035,pick(cols))
  box(hx,hy,.9,w+.1,d+.06,.12,pick(cols))
- box(hx,hy+.05,.97,w-.5,d-.5,.05,'ffdf68')
- for i in range(16):gem(hx+rr(-w/2+.35,w/2-.35),hy+rr(-d/2+.3,d/2-.3),1.0,rr(.06,.11),pick(['ffbc39','ffdf68','e06030','2a2426','3a3032']))
+ box(hx,hy+.05,.97,w-.5,d-.5,.05,'2a2426');box(hx,hy+.1,.99,w*.45,d*.35,.04,'ffbc39')
+ for i in range(34):gem(hx+rr(-w/2+.3,w/2-.3),hy+rr(-d/2+.28,d/2-.28),1.0+rr(0,.05),rr(.05,.1),pick(['ffbc39','e06030','e06030','c84a24','2a2426','3a3032','2a2426']))
+ lamps.append(pt(hx,hy,1.35))
  fx('fire',hx,hy,1.05,r=.65)
+ for k in [-1,1]:
+  for i in range(3):box(hx+k*(w/2-.12),hy+.1,1.08+i*.24,.24,d-.3,.22,pick(cols))
  if back:   # glowing fire box in the back wall: an arch of blocks with light inside
   box(hx,hy+d/2-.08,1.45,1.0,.08,.75,'ffbc39')
   for i in range(9):a=i*pi/8;box(hx+.62*cos(a),hy+d/2-.12,1.55+.42*sin(a),.24,.18,.2,pick(cols))
@@ -323,11 +340,8 @@ def shed(r):
   axis(x1+.13,yc,1);truss(sd-.1,hs,ss*sd/2-.2,S_.get('open_end',True))
   if S_.get('finial',True):axis();finial(x1+.35,yc,top+.25,.9)
  elif kind=='mono':
-  axis(x0,yc,0);top=hs+ss*sw
-  vl.mono(sw+.5,sd+.6,hs-.5*ss,ss) if False else None
-  axis(x0,yc,0)
   # high edge on the house wall, eave on the east: a single slope rising toward −x
-  axis(x0,yc,0);_mono_x(sw+.45,sd+.7,hs,ss)
+  top=hs+ss*(sw+.45);axis(x0,yc,0);_mono_x(sw+.45,sd+.7,hs,ss)
  elif kind=='awning':
   top=hs+.4
   cols=[P['cloth'],'f1e3c0']
@@ -340,12 +354,18 @@ def shed(r):
   for x in [x0+.1,x1]:box(x,yc,hs+.12,.12,sd+.4,.1,wood)
   for i in range(n):box(x0+(i+.5)*sw/n,y0-.33,hs+.05,sw/n*.92,.04,.28,cols[i%2])
  # hearth against the back wall
- hx=x0+S_.get('hx',sw*.5);hy=y1-.3-.65
- fz=hearth(hx,hy,S_.get('hw',2.0),1.3,kind!='awning',S_.get('hearth','stone'))
- flue(hx,fz,2.7,top+1.1 if kind!='awning' else hs+2.2)
- # tools on the house wall inside the shed (the shed's west side)
- axis(x0+.02,yc,1);tool_wall(sd-1.0,1.25)
- axis(x0+.02,yc,1);lamp(-(sd/2-.45),-.35,2.2)
+ if S_.get('hearth_at','wall')=='wall':
+  # against the house wall, facing east: the map camera looks in through the open front and sees the fire
+  axis(x0+.95,yc+S_.get('hy',0),1)
+  fz=hearth(0,0,S_.get('hw',2.0),1.3,kind!='awning',S_.get('hearth','stone'))
+  flue(0,fz,2.7,max(top,H)+1.5)
+  axis(xc,y1-.3,0);tool_wall(sw-1.2,1.25);lamp(sw/2-.5,-.35,2.3)
+ else:
+  hx=x0+S_.get('hx',sw*.5);hy=y1-.3-.65
+  fz=hearth(hx,hy,S_.get('hw',2.0),1.3,kind!='awning',S_.get('hearth','stone'))
+  flue(hx,fz,2.7,top+1.1 if kind!='awning' else hs+2.2)
+  axis(x0+.02,yc,1);tool_wall(sd-1.0,1.25)
+  axis(x0+.02,yc,1);lamp(-(sd/2-.45),-.35,2.2)
  axis()
  # a second, lower open bay further east (the painting's wood store) with its own small roof and truss
  b=S_.get('bay')
@@ -397,8 +417,7 @@ def forge(r):
  if r.get('tiles'):set_tiles(list(r['tiles']))
  for c in P_DEFAULT_QUOIN+list(r.get('pal',{}).get('quoin',[]))+list(r.get('chim_c') or []):
   if c not in rock:rock.append(c)
- P.clear();P.update(dict(shut=('905934','ae6532','965027','5c3622'),quoin=['e4d6c2','d9c9b2','ede2d0','cdbca4','c8b8a0'],brick=['c8955a','b9864e','d4a068','bf8a52','ca9a62'],
-  board=['6e9a8e','648f84','78a497','5d877c'],trim='e4e2d6',sign='3d5a86',cloth='b23a2a'));P.update(r.get('pal',{}))
+ P.clear();P.update(P_DEFAULT);P.update(r.get('pal',{}))
  setcol(**{k:r['col'].get(k,BASE_COL[k]) for k in BASE_COL} if r.get('col') else BASE_COL)
  HX,HY,H,S=r['w'],r['d'],r['eave'],r['slope'];one=r.get('storeys',2)==1;FL=H if one else r.get('fl',2.85)
  bk,up=r.get('base','frame'),r.get('upper','half');ridge=r.get('ridge','y');hip=r.get('hip')
@@ -407,8 +426,11 @@ def forge(r):
  axis();kit.wallbox(0,0,H/2,HX,HY,H,c=wall);place("wall",0,0,HX+.3,HY+.3)
  L_ridge=HY if ridge=='y' else HX;SPAN=HX if ridge=='y' else HY
  top=H+S*SPAN/2
- if hip:
-  axis();hip_roof(0,0,H-.05,HX+.8,HY+.8,hip,list(red));top=H+hip
+ if hip:   # curved-shingle hip roof (villager.py), slope S on all four sides
+  o=.42
+  if HX<=HY:axis();top=vl.hip(HX+2*o,HY+2*o,H-S*o,S)
+  else:axis(0,0,1);top=vl.hip(HY+2*o,HX+2*o,H-S*o,S)
+  axis()
  elif ridge=='y':
   axis();roof(HX+.7,HY+.9,H-S*.35,S,.34)
   if r.get('flare'):mk.flare(HX+.7,HY+.9,H-S*.35,*r['flare'])
@@ -416,6 +438,9 @@ def forge(r):
  else:
   axis(0,0,1);roof(HY+.7,HX+.9,H-S*.35,S,.34)
   for fr in [(HX/2,0,1),(-HX/2,0,3)]:axis(*fr);kit.gable(HY,H,S*HY/2)
+ gm=r.get('gable_mat')
+ if gm and not hip:
+  for fr in ([(0,-HY/2,0),(0,HY/2,2)] if ridge=='y' else [(HX/2,0,1),(-HX/2,0,3)]):axis(*fr);gable_fill(SPAN,H,S*SPAN/2,gm)
  if not hip:
   axis();ridge_straps(L_ridge+.6,top,ridge)
   if r.get('finials',True):
@@ -438,7 +463,7 @@ def forge(r):
   if r.get('gable_window',True):W(0,0,H+S*HX/4+.1,.5,False,'roof')
  sv=porch(dx,r.get('porch','gable'),FL);axis(0,-HY/2,0)
  sg=r.get('sign','bracket')
- if sg in ('bracket','board'):axis();bracket_sign(-HX/2-.12,-HY/2+.25,FL+1.5,2.0,'anvil' if sg=='bracket' else 'board')
+ if sg in ('bracket','board'):axis();bracket_sign(-HX/2-.12,-HY/2+.25,(FL+1.5) if not one else H-.4,2.0,'anvil' if sg=='bracket' else 'board')
  elif sg=='wall':axis(0,-HY/2,0);wall_sign(dx+2.2 if dx<0 else dx-2.2,0,FL-.35 if not one else 2.9)
  # east wall (behind/above the shed)
  axis(HX/2,0,1);ew=r.get('east_windows',[2.4])
@@ -480,7 +505,9 @@ def forge(r):
  ch=r.get('chimney')
  if ch:
   cx,cy,cw=ch[0],ch[1],ch[2] if len(ch)>2 else 1.2
-  rz=H+S*(SPAN/2-abs(cx if ridge=='y' else cy)) if not hip else H+hip*.5
+  de=(HX/2-abs(cx)) if ridge=='y' else (HY/2-abs(cy))
+  if hip:de=min(HX/2-abs(cx),HY/2-abs(cy))
+  rz=H+S*de
   stone_chimney(cx,cy,rz-.6,top+ch[3] if len(ch)>3 else top+1.3,cw,ch[4] if len(ch)>4 else 2,P['quoin'] if r.get('chim_c') is None else r['chim_c'])
  # ---- shed, store, extras ----
  if r.get('shed'):shed(r)
@@ -531,6 +558,12 @@ def x_arcade(r):
  box(0,0,hs-.12,sw+.6,.56,.26,pick(P['quoin']))
 EXTRAS={'waterwheel':x_waterwheel,'hoist':x_hoist,'windbreak':x_windbreak,'deck':x_deck,'arcade':x_arcade}
 # ======================================================================================  yard props (separate assets)
+def arc(cx,cy,cz,r,a0,a1,t,c,n=10,plane='xz'):
+ """a bent bar (horseshoe, anchor arm, hoop) as short beams along a circle arc in the x–z (or y–z) plane"""
+ pts=[(cx+r*cos(a),cy,cz+r*sin(a)) if plane=='xz' else (cx,cy+r*cos(a),cz+r*sin(a)) for a in np.linspace(a0,a1,n+1)]
+ for p0,p1 in zip(pts,pts[1:]):st.beam(p0,p1,t,c)
+def horseshoe(x,y,z,s=1.0,c='4a4448'):
+ arc(x,y,z,.11*s,-.35,pi+.35,.022*s,c,9)
 def p_anvil():
  axis();cyl(0,0,.33,.38,.66,bark,14);cyl(0,0,.665,.34,.02,cut,14)
  for i in range(10):a=i*tau/10;box(.36*cos(a),.36*sin(a),.3,.05,.05,.6,'4a321c')
@@ -611,8 +644,7 @@ def p_armor():
 def p_horseshoe():
  axis();place("post",0,0,.3,.3)
  box(0,0,.8,.18,.18,1.6,wood);box(0,0,1.6,.26,.26,.08,oak)
- for j in range(3):
-  for t in range(9):a=pi*t/8;gem(.12+.0,-.1*cos(a)-.0,1.35-j*.3-.1*sin(a)+.1,.03,'4a4448')
+ for j in range(3):horseshoe(0,-.13,1.3-j*.32);gem(0,-.11,1.42-j*.32,.03,iron)
  for k in [1.0,2.0]:box(k*.5+.25,0,.9,.1,.1,.9 if k==1 else .9,wood)
  box(.75,0,1.3,1.3,.1,.1,oak);place("rail",.75,0,1.4,.2)
 def p_orepile():
@@ -622,11 +654,13 @@ def p_orepile():
  for x in np.linspace(-.8,.8,5):box(x,-.25,.03,.12,.5,.05,wood)
 def p_anchor():
  axis();place("anchor",0,0,.8)
- st.beam((0,0,.25),(0,0,1.6),.07,'3a3436');box(0,0,1.45,.8,.1,.1,'3a3436')
- for i in range(9):a=pi+pi*i/8;gem(.55*cos(a),0,.55+.55*sin(a),.08,'3a3436')
- for k in [-1,1]:gem(k*.58,0,.62,.12,'3a3436')
- cyl(0,0,1.72,.13,.06,'3a3436',12)
- for i in range(30):a=i*.55;rad=.2+.012*i;gem(.7+rad*cos(a),.4+rad*sin(a),.06+.01*(i%4),.05,'5a4a40')
+ # big ship's anchor leaning on a wooden trestle, a coil of chain beside it
+ st.beam((0,0,.3),(0,0,1.75),.07,'3a3436');box(0,0,1.55,.9,.1,.1,'3a3436')
+ arc(0,0,.75,.55,pi+.15,2*pi-.15,.06,'3a3436',12)
+ for k in [-1,1]:solid([(k*.53,-.05,.55),(k*.53,.05,.55),(k*.53,.05,.8),(k*.53,-.05,.8)],[(k*.72,-.02,.82),(k*.72,.02,.82),(k*.72,.02,.88),(k*.72,-.02,.88)],'3a3436')
+ arc(0,0,1.9,.13,0,2*pi,.03,'3a3436',10)
+ box(0,.3,.6,1.2,.12,.12,wood,0,0);box(-.5,.3,.3,.1,.1,.6,wood);box(.5,.3,.3,.1,.1,.6,wood)
+ for i in range(6):arc(.75,.45,.05+i*.045,.28-.02*i,0,2*pi,.035,'5a4a40',12)
 def p_kiln():
  axis();place("kiln",0,0,1.3)
  for j in range(5):cyl(0,0,.1+j*.22,1.3-j*.24,.24,pick(['5a4a38','4a3e30','6a5a44']),18,.86)
@@ -688,8 +722,9 @@ def prop_model(name,town=None):
  return 'forge-'+name+('-'+town if town and name in TOWN_PROPS else '')
 TOWN_PROPS={'banner','armor','flag'}   # these carry the town's accent colour, so each town gets its own copy
 def yard_json(r):
- """the recipe's yard (builder frame x, y) → [model, x, z, rot] in the GLB frame (z = −y)"""
- return [[prop_model(n,r.get('town')),round(x,2),round(-y,2),round(a,3)] for n,x,y,*rest in r.get('yard',[]) for a in [rest[0] if rest else 0]]
+ """the recipe's yard (builder frame x, y) → [model, x, z, rot] in the GLB frame (z = −y); mirrored recipes flip x"""
+ m=-1 if r.get('mirror') else 1
+ return [[prop_model(n,r.get('town')) if n in PROPS else n,round(m*x,2),round(-y,2),round(m*a,3)] for n,x,y,*rest in r.get('yard',[]) for a in [rest[0] if rest else 0]]
 if __name__=='__main__':
  a=sys.argv[1:]
  if not a or a[0]=='list':print('recipes:',' '.join(RECIPES));print('props:',' '.join(PROPS));sys.exit()
@@ -703,7 +738,7 @@ if __name__=='__main__':
  site['plot']=r.get('plot',{});site['yard']=yard_json(r);site['town']=r.get('town',name)
  if scene:   # preview: the yard props built into one file (not for release)
   for n,x,y,*rest in r.get('yard',[]):
-   import fx_markers
+   if n not in PROPS:continue
    v0,l0=len(V),len(lamps);PROPS[n]();ang=(rest[0] if rest else 0)
    c_,s_=cos(ang),sin(ang);V[v0:]=[(x+c_*px-s_*py,y+s_*px+c_*py,pz) for px,py,pz in V[v0:]]
   for k in ['blocks','floors','doors']:site[k].clear()
