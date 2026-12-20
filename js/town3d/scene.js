@@ -18,7 +18,10 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
     const buf = await r.arrayBuffer(), u = new Uint8Array(buf, 0, 2);
     return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf;
   };
-  await Promise.all(list.map(async n => {
+  // Every GLB can decode its own copy of the same atlas. Share materials before
+  // fetching the next batch, preserving the original alphabetical first choice.
+  list.sort();
+  const load = async n => {
     const { glb, site } = urlOf(n);
     try {
       const buf = await bytes(glb), g = await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1));
@@ -27,10 +30,21 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
       if (s) MODELS[n].userData.site = s;
     } catch (e) { /* a missing model is left out; the generator skips it */ }
     onProgress?.(++done, list.length);
-  }));
-  for (const n of Object.keys(MODELS).sort()) {   // one material per atlas: buildings/props share one, trees the foliage atlas
+  };
+  const batchSize = 6;
+  for (let i = 0; i < list.length; i += batchSize) {
+    const batch = list.slice(i, i + batchSize);
+    await Promise.all(batch.map(load));
+    for (const n of batch) MODELS[n]?.traverse(o => {
+      if (!o.isMesh) return;
+      const k = o.material.name || o.material.uuid;
+      MAT[k] ??= o.material;
+      o.material = MAT[k];
+      o.castShadow = o.receiveShadow = true;
+    });
+  }
+  for (const n of Object.keys(MODELS).sort()) {
     const sc = MODELS[n];
-    sc.traverse(o => { if (o.isMesh) { const k = o.material.name || o.material.uuid; MAT[k] ??= o.material; o.material = MAT[k]; o.castShadow = true; o.receiveShadow = true } });
     sc.traverse(o => { if (o.isMesh && o.material.name === FOLIAGE) cardFade(THREE, o, LAYERED.test(n)) });
     const b = new THREE.Box3().setFromObject(sc); info[n] = { min: [b.min.x, b.min.z], max: [b.max.x, b.max.z], hgt: b.max.y };
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
