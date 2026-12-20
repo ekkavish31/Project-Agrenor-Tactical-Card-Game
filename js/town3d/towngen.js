@@ -192,7 +192,7 @@ export function generate(seed, info, opt = {}) {
     const bc = rot(G.bcx, G.bcz, t), pos = [C[0] - bc[0] * s, C[1] - bc[1] * s], dd = rot(d.x, d.z, t), door = [pos[0] + dd[0] * s, pos[1] + dd[1] * s];
     const O = obb(C[0], C[1], G.hx * s, G.hz * s, t), M = obb(C[0], C[1], G.hx * s + 0.3, G.hz * s + 0.3, t);
     const b = { model, kind: F.kind, x: +pos[0].toFixed(3), z: +pos[1].toFixed(3), rot: +t.toFixed(4), ...(s < 0.999 ? { s: +s.toFixed(3) } : {}),
-      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}), ...(F.yard ? { ownYard: true } : {}) };
+      door: door.map(v => +v.toFixed(2)), face: F.face.map(v => +v.toFixed(3)), fixed: true, ...(F.id ? { id: F.id } : {}), ...(F.fence ? { fence: F.fence } : {}), ...(F.job ? { job: F.job } : {}), ...(F.yard ? { ownYard: true } : {}), ...(F.lot ? { lotSet: F.lot } : {}) };
     blocks.push({ o: O, m: M, b }); buildings.push(b);
     const nr = nearRoad(door[0], door[1]);   // a footpath from the door to its road, as the 2D village walks it
     if (nr.d < 14) { const sg = nr.s, w = roads[sg.ri].w / 2, l = len(door[0] - sg.x, door[1] - sg.z) || 1; paths.push({ pts: [door, [sg.x + (door[0] - sg.x) / l * w * 0.8, sg.z + (door[1] - sg.z) / l * w * 0.8]], w: 1.3, of: buildings.length - 1 }) }
@@ -217,7 +217,7 @@ export function generate(seed, info, opt = {}) {
       }
       if (!Array.isArray(F.face)) { const fr = Math.max(0, G.front); door = [door[0] - face[0] * fr, door[1] - face[1] * fr] }
       const b = fit(model, F.kind, door, face, F.margin ?? (Array.isArray(F.face) ? 0.3 : 1.2), toPlaza, null, Array.isArray(F.face) ? -1.2 : 0.7);
-      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; if (F.yard) b.ownYard = true; return b }
+      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.job) b.job = F.job; if (F.yard) b.ownYard = true; if (F.lot) b.lotSet = F.lot; return b }
     }
     return null;
   }
@@ -761,10 +761,10 @@ function lotBoxes(E) {
     const box = (uL, uR, vB, vF) => ({ c: W((uR - uL) / 2, (vF - vB) / 2), h: [(uL + uR) / 2, (vB + vF) / 2], ax: [rg, f] });
     const kerb = b.fixed ? -1.3 : 0;   // a fixed plan's building may stand a little over the kerb (fit rg), its lot too
     const clear = (x, z, m = 0.3) => nearRoad(x, z).d > m + kerb && Math.hypot(x - plaza.x, z - plaza.z) > plaza.r + 0.4;
-    const hitsOther = o => blocks.some(Q => Q !== B && obbHitF(o, Q.o)) || lots.some(T => obbHitF(o, shrink(T.o, 0.03))) || plots.some(P => P !== B.plot && obbHitF(o, P.o));
+    const hitsOther = o => blocks.some(Q => Q !== B && Q.b.yardOf !== b && obbHitF(o, Q.o)) || lots.some(T => obbHitF(o, shrink(T.o, 0.03))) || plots.some(P => P !== B.plot && obbHitF(o, P.o));
     // front strip: walk out from the box front while the strip stays off the road (room for a fence 0.5 m clear), the square and other buildings
     let fd = 0; const cap = home ? 3.5 : 7;
-    while (fd < cap) { const v = ef + fd + 0.2, ok = [-1, -0.5, 0, 0.5, 1].every(s => { const [x, z] = W(s * er, v); return clear(x, z, 0.45) && !blocks.some(Q => Q !== B && obbDistF(Q.o, x, z) < 0.15) }); if (!ok) break; fd += 0.2 }
+    while (fd < cap) { const v = ef + fd + 0.2, ok = [-1, -0.5, 0, 0.5, 1].every(s => { const [x, z] = W(s * er, v); return clear(x, z, 0.45) && !blocks.some(Q => Q !== B && Q.b.yardOf !== b && obbDistF(Q.o, x, z) < 0.15) }); if (!ok) break; fd += 0.2 }
     fd = Math.max(0, fd - 0.1);
     // back: the back garden when there is one, else open ground behind the house
     let bds = [home ? 3.2 : 4.5, 2.2, 1.2, 0.5, 0], smin = 0;
@@ -786,7 +786,7 @@ function lotBoxes(E) {
       const uL = T.uL + (sd ? 0 : 0.1), uR = T.uR + (sd ? 0.1 : 0), o = T.box(uL, uR, T.vB, T.vF);
       const edge = sd ? [T.W(uR, -T.vB), T.W(uR, T.vF)] : [T.W(-uL, -T.vB), T.W(-uL, T.vF)];
       const pts = []; for (let k = 0; k <= 8; k++) pts.push([edge[0][0] + (edge[1][0] - edge[0][0]) * k / 8, edge[0][1] + (edge[1][1] - edge[0][1]) * k / 8]);
-      const B = T.B, hit = !pts.every(([x, z]) => T.clear(x, z, 0.25)) || blocks.some(Q => Q !== B && Q.b.kind !== 'reserve' && obbHitF(shrink(o, 0.06), Q.o) && !obbHitF(shrink(T.o, 0.06), Q.o)) ||
+      const B = T.B, hit = !pts.every(([x, z]) => T.clear(x, z, 0.25)) || blocks.some(Q => Q !== B && Q.b.kind !== 'reserve' && Q.b.yardOf !== B.b && obbHitF(shrink(o, 0.06), Q.o) && !obbHitF(shrink(T.o, 0.06), Q.o)) ||
         lots.some(U => U !== T && obbHitF(shrink(o, 0.02), shrink(U.o, 0.02))) || plots.some(P => P !== B.plot && obbHitF(shrink(o, 0.06), P.o)) || blocks.some(Q => Q.b.kind === 'reserve' && obbHitF(o, Q.o));
       if (hit) { T.done[sd] = 1; continue }
       T.uL = uL; T.uR = uR; T.o = o; grew = true;
@@ -812,11 +812,13 @@ function lotPlan(E) {
     if (role === 'garden') surf = W2(LK.home, 'lawn');
     let apron = home ? W2(LK.apron, null) : role === 'work' ? W2(LK.work, null) : W2(LK.paved, null);
     if (apron === surf || fd < 0.4) apron = null;
-    const edge = b.fenced && ['front', 'court', 'ring', 'back'].includes(b.fenced.shape) ? 'fence' : role === 'paved' ? 'kerb' : W2(LK.edge, 'none');
+    const edge = b.fenced && ['front', 'court', 'ring', 'back'].includes(b.fenced.shape) ? 'fence' : b.lotSet?.edge || (role === 'paved' ? 'kerb' : W2(LK.edge, 'none'));
     const bi = buildings.indexOf(b), path = paths.find(p => p.of === bi);
     const paved = /flag|slate|sandstone|cobble|brick|terracotta|whitetile|glaze/;
     if (path) path.mat = paved.test(apron || '') && R() < 0.6 ? apron : paved.test(surf) ? surf : W2(LK.walk, 'gravel');
-    const mood = home ? W2(LK.moods, 'cottage') : LOT_MOOD[b.kind.replace(/\d+$/, '')] || 'tidy';
+    let mood = home ? W2(LK.moods, 'cottage') : LOT_MOOD[b.kind.replace(/\d+$/, '')] || 'tidy';
+    // a plan place may set its own lot look (19 Dec 2026, user: each town's guild has its own land plot): surface, apron, edge, mood
+    const LS = b.lotSet; if (LS) { if (LS.surf) surf = LS.surf; if (LS.apron !== undefined) apron = LS.apron; if (LS.mood) mood = LS.mood; if (path && LS.walk) path.mat = LS.walk }
     const D = (LK.decor || {})[mood] || {}, cand = sp => (D[sp] || []).filter(m => has(m) && (used.get(m) || 0) < (LOT_MAX[m] ?? 1e9));
     // decor, spot by spot; each prop must stand free (off roads, paths, doors, other props) and inside the lot
     let n = 0; const inside = (x, z, r) => obbDistF({ c: o.c, h: [o.h[0] - r, o.h[1] - r], ax: o.ax }, x, z) === 0;

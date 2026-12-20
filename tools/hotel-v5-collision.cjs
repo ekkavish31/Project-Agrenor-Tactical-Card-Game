@@ -21,7 +21,11 @@ const LAYOUT = path.join(ROOT, 'js/village-layout-v67.js');
 const SITE = path.join(ROOT, 'assets/village-town/hotel-v5/site.json');
 
 const K = 0.83932;                       // cells per metre = 55 px/m · (780/1536) · (0.85 · 1.4) / (28 · √2)
-const DOOR = { u: -2.4671, v: 4.4277 };  // main door (site −0.65, −7.62) in cells from the inn's centre
+// The reference door was measured at dx=1, dy=-13. Keep the shipped red
+// frame attached to the art when the editor moves it (inverse 2:1 projection).
+const inn = frameOf(readLayout());
+const x = (inn.dx - 1) / 56, y = (inn.dy + 13) / 28;
+const DOOR = { u: -2.4671 + x + y, v: 4.4277 - x + y };
 const MAIN = { u: -0.65, v: -7.62 };
 const MARGIN = 0.15;                     // cells added around every model box (the hero is tested as a point)
 const H = 0.5;                           // red cells are H × H (PieceGeometry.H)
