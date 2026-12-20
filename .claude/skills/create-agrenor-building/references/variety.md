@@ -30,3 +30,14 @@ A recipe is `dict(palette=..., wear=..., plinth=..., plot=..., build=...)`; `bui
 Limits today: the main wing keeps the Fernvale width and the entrance group (door, sign, pilasters, pots) stays tied to it;
 right-wing pieces (`rwing_*`, `gallery`) assume the Fernvale right wing size. Thornwatch (log walls, plank roof) needs new wall/roof modules.
 Check a recipe with `node scripts/check-inn.cjs inn-<recipe>`.
+
+## Guild recipes in scripts/guild.py (19 Dec 2026)
+
+User rule: every town that has a guild gets its own guild: building, land plot and yard decor all different.
+`python3 scripts/guild.py <recipe>`; default `fernvale` writes Guild V1 byte-identical (keep the call order inside `fernvale()`).
+Other recipes write `building-guild-<recipe>.glb` + `.site.json` (with `plot`); release with `AGRENOR_ATLAS=agrenor-atlas-v1`,
+gzip into `assets/village-town/3d/` and add a catalog row with `only: ['<town>']`.
+- `lakenhold` (Chorasa HQ): pale ashlar + plaster (`civic`), blue slate hip roofs (`hiproof`, `hblock`), symmetric keep + two gabled wings, bell tower, crown-blue banners, carved crest.
+- `thornwatch` (guild lodge): round logs (`log_elev`, `tblock`), shingle roof (`TILES=PLANK`), porch, antlers, plank doors, square shuttered windows, log store, braced watchtower.
+Recipe globals: `TILES` (tile colours), `RIDGE`, `MOSS`, `TH` (tile thickness); `palette` remaps colours at output (stone, plaster, shutters), `wear` scales the patina.
+Land plot and yard per town live in the game: `js/town3d/layouts/town.js` `PLACE[town][place]` (model, fence, lot look, yard props in the GLB frame); Fernvale's in `fernvale.js` `GUILD_YARD` (patched into fernvale-plan.json).

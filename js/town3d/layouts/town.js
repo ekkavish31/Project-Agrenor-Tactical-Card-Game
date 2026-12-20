@@ -33,6 +33,29 @@ export const PROP = {   // places that are a thing in the open, not a building
   people: [],   // the town crowd's spot: open ground
 };
 const kindOf = id => /^npc-|^house/.test(id) ? 'house' : KIND[id.replace(/\d+$/, '')] || null;
+// one of a kind places of a town (19 Dec 2026, user: "Guild ควรมีหลายๆแบบ … แต่ละเมืองที่มี ไม่ให้ซ้ำกัน ทั้งตัวอาคาร, เขตที่ดิน, ของตกแต่ง"):
+// each town that has an adventurers' guild gets its own guild building (create-agrenor-building scripts/guild.py recipe),
+// its own land plot look (lot: surface, apron, edge, footpath, mood), fence and yard props. yard = [model, x, z, rot] in the
+// building's GLB frame (x right, +z out of the main door), turned with the building (towngen placeFixed). Fernvale's guild
+// (Guild V1) is dressed in fernvale-plan.json. Lakenhold's "tower" station is the mages' tower, not a second guild.
+export const PLACE = {
+  lakenhold: {
+    guild: { model: 'building-guild-lakenhold', fence: { type: 'iron', shape: 'court' },
+      lot: { surf: 'slate', apron: 'cobble', edge: 'fence', mood: 'grand', walk: 'slate' },
+      yard: [['street-lamp-post', -3.4, 7.6], ['street-lamp-post', 3.4, 7.6], ['kit-brazier', -1.9, 8.6], ['kit-brazier', 1.9, 8.6],
+        ['war-banner', -4.6, 6.4], ['war-banner', 4.6, 6.4], ['garden-flower-bed', -7.35, 4.4], ['garden-flower-bed', 7.35, 4.4],
+        ['street-bench', -7.6, 8.2, Math.PI], ['street-bench', 7.6, 8.2, Math.PI], ['kit-statue', -6.0, 10.6], ['trade-orders-board', 6.4, 8.2],
+        ['garden-stone-planter', -10.6, 6.6], ['gov-flagpole', 10.6, 6.6]] },
+    tower: { model: 'building-lakenhold-arcane-tower' },
+  },
+  thornwatch: {
+    hall: { model: 'building-guild-thornwatch', kind: 'guild', fence: { type: 'wood', shape: 'court' },
+      lot: { surf: 'earth', apron: 'gravel', edge: 'logs', mood: 'rustic', walk: 'gravel' },
+      yard: [['war-archery-target', -7.4, 8.6], ['war-archery-target', -5.0, 9.4], ['war-spear-stack', 3.6, 7.4], ['war-brazier', 1.9, 9.2],
+        ['decor-trail-tent', -10.6, 4.4, Math.PI / 2], ['decor-trail-bedroll-pack', 5.2, 6.6], ['war-supply-crates', 9.6, 2.6],
+        ['street-woodpile', -1.4, -5.4], ['hero-chopping-stumps', 1.8, -5.6], ['decor-trail-milestone', -2.8, 8.4]] },
+  },
+};
 
 // cat = window.AssetCatalog3D, ctx = cat.contextFor(town): a model for a building kind that this town's catalog allows,
 // else any of that role, else a house (a place is never left without a building)
@@ -81,10 +104,11 @@ export function townLayout(TMAP, cat, K) {
     if (/^link-/.test(id)) { spots.push({ id, name: b[1], at: p, link: TMAP.links?.[id] || id.slice(5) }); return }
     const pk = PROP[id.replace(/\d+$/, '')];
     if (pk) { const m = propFor(cat, ctx, pk); if (m) props.push({ model: m, at: p, rot: facing === 'SE' ? Math.PI / 2 : 0 }); spots.push({ id, name: b[1], at: p, prop: m || null, face }); return }
-    const kind = kindOf(id) || 'house', model = modelFor(cat, ctx, kind, kind === 'house' ? hi++ : 0, K, used, homes);
+    const own = PLACE[TMAP.id]?.[id], kind = own?.kind || kindOf(id) || 'house';
+    const model = own?.model && cat.byId(own.model) ? (used.add(own.model), own.model) : modelFor(cat, ctx, kind, kind === 'house' ? hi++ : 0, K, used, homes);
     // land plot = the 2D footprint (half size w, d cells; an SE place swaps the axes, VillageFootprint.worldRect)
     const w = b[4] * 2, d = b[5] * 2, plot = facing === 'SE' ? [2 * d * CELL, 2 * w * CELL] : [2 * w * CELL, 2 * d * CELL];
-    fixed.push({ id, kind, model, at: p, plot, face, name: b[1] });
+    fixed.push({ id, kind, model, at: p, plot, face, name: b[1], ...(own && model === own.model ? { ...(own.fence ? { fence: own.fence } : {}), ...(own.lot ? { lot: own.lot } : {}), ...(own.yard ? { yard: own.yard } : {}) } : {}) });
   });
 
   // towns without drawn roads (the hand-made ones): a main road from the gate to the square, and a lane from the square
