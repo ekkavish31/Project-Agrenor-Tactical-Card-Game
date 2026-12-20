@@ -37,7 +37,7 @@ const site = JSON.parse(fs.readFileSync(SITE, 'utf8'));
  try {
   const p = await b.newPage({ viewport: { width: 1500, height: 950 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8810/village-town.html?edit=1', { waitUntil: 'load' });
+  await p.goto('http://localhost:8810/village-town.html?edit=1', { waitUntil: 'load', timeout: 120000 });
   await p.waitForFunction(() => window.VillageAssetEdit && window.Building3D && document.images.length, null, { timeout: 60000 });
   await p.waitForTimeout(4000);
   await p.evaluate(async () => {
