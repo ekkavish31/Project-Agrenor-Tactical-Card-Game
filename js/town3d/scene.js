@@ -7,7 +7,7 @@
 
 import { buildRoads } from './roads3d.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
-// v98.1528 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
+// v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
 const PAVE = {
   flag: { kind: 'grid', f: 0.9, base: '#9a8a6c', cols: ['#c9b994', '#b8a783', '#d2c39f', '#ae9d7a'], edge: '#7d7062' },
   slab: { kind: 'slab', f: 1.4, base: '#7f7a70', cols: ['#a9a598', '#9b968a', '#b4afa2', '#8f8a7e'], edge: '#6a665e' },
@@ -29,7 +29,10 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
     const buf = await r.arrayBuffer(), u = new Uint8Array(buf, 0, 2);
     return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf;
   };
-  await Promise.all(list.map(async n => {
+  // Every GLB can decode its own copy of the same atlas. Share materials before
+  // fetching the next batch, preserving the original alphabetical first choice.
+  list.sort();
+  const load = async n => {
     const { glb, site } = urlOf(n);
     try {
       const buf = await bytes(glb), g = await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1));
@@ -38,10 +41,21 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
       if (s) MODELS[n].userData.site = s;
     } catch (e) { /* a missing model is left out; the generator skips it */ }
     onProgress?.(++done, list.length);
-  }));
-  for (const n of Object.keys(MODELS).sort()) {   // one material per atlas: buildings/props share one, trees the foliage atlas
+  };
+  const batchSize = 6;
+  for (let i = 0; i < list.length; i += batchSize) {
+    const batch = list.slice(i, i + batchSize);
+    await Promise.all(batch.map(load));
+    for (const n of batch) MODELS[n]?.traverse(o => {
+      if (!o.isMesh) return;
+      const k = o.material.name || o.material.uuid;
+      MAT[k] ??= o.material;
+      o.material = MAT[k];
+      o.castShadow = o.receiveShadow = true;
+    });
+  }
+  for (const n of Object.keys(MODELS).sort()) {
     const sc = MODELS[n];
-    sc.traverse(o => { if (o.isMesh) { const k = o.material.name || o.material.uuid; MAT[k] ??= o.material; o.material = MAT[k]; o.castShadow = true; o.receiveShadow = true } });
     sc.traverse(o => { if (o.isMesh && o.material.name === FOLIAGE) cardFade(THREE, o, LAYERED.test(n)) });
     const b = new THREE.Box3().setFromObject(sc); info[n] = { min: [b.min.x, b.min.z], max: [b.max.x, b.max.z], hgt: b.max.y };
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
@@ -163,7 +177,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     else { stroke(r.pts, r.w, '#ad9067'); stones(r.pts, r.w, ['#9b7f57', '#bca27a', '#8d7350'], 0.09, 5); for (const s of [-1, 1]) stroke(side(r, s * r.w * 0.24), 0.35, '#8a6f4a', 0.55, 2) }
   }
   for (const r of L.roads) for (const sd of [-1, 1]) stroke(side(r, sd * r.w / 2), 0.28, r.type === 'cobble' ? '#7d7062' : '#8a7553', 0.85);   // kerb keeps the street line crisp
-  // v98.1528 · each town's plaza has its own paving round its fountain (js/town3d/fountains.js: pave, edge)
+  // v98.1530 · each town's plaza has its own paving round its fountain (js/town3d/fountains.js: pave, edge)
   const PV = PAVE[L.plaza.pave] || PAVE[L.plaza.shape === 'square' ? 'flag' : 'radial'], c0 = px(0), pr = L.plaza.r * PM, sq = L.plaza.shape === 'square';
   const clip = () => { g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7) };
   g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.beginPath(); if (sq) g.rect(c0 - pr - 0.8 * PM, c0 - pr - 0.8 * PM, 2 * pr + 1.6 * PM, 2 * pr + 1.6 * PM); else g.arc(c0, c0, pr + 0.9 * PM, 0, 7); g.fill(); g.restore();

@@ -120,7 +120,7 @@ function flagTextures(THREE, N, seed, n = 4) {
 // sunk or tilted (height map → normal map), tones from warm beige to grey, stains, cracks, moss and dirt in the joints
 // (thicker toward the square's edges and wherever the world noise says damp), and a wide grime layer over all of it.
 // Canvas (X, Y) = world (x0 + X / ppm, z0 + Y / ppm).
-// v98.1528 · the square's paving per town (L.plaza.pave from js/town3d/fountains.js): stone size (min, + random), colours, moss
+// v98.1530 · the square's paving per town (L.plaza.pave from js/town3d/fountains.js): stone size (min, + random), colours, moss
 const SQUARE_LOOK = {
   slab: { w: [0.9, 0.7], d: [0.8, 0.5], cols: ['#b4afa2', '#a9a598', '#9b968a', '#bdb8aa', '#8f8a7e', '#c4bfb2'], base: '#4a463e' },
   granite: { w: [1.0, 0.6], d: [0.9, 0.4], cols: ['#8b9096', '#7e838a', '#9aa0a6', '#747980', '#a3a8ad', '#6e737a'], base: '#35383c', moss: 0.4 },
@@ -174,7 +174,7 @@ function squareTextures(THREE, W, D, seed, maxPx, look = {}) {
       a.beginPath(); a.ellipse(M(x + (r() - 0.5) * 0.05), M(z + (r() - 0.5) * 0.05), M(0.035 + r() * 0.06 * (edge < 2 ? 1.6 : 1)), M(0.03 + r() * 0.04), r() * 3, 0, 7); a.fill() }
   }
   a.globalAlpha = 1;
-  // v98.1528 · a glazed eight-point star round the fountain (Noluth plazas · js/town3d/fountains.js pave 'mosaic')
+  // v98.1530 · a glazed eight-point star round the fountain (Noluth plazas · js/town3d/fountains.js pave 'mosaic')
   if (look.star) { const [cx, cz] = look.at || [W / 2, D / 2];
     for (const [c, k] of [[look.star[0], 1], [look.star[1], 0.66], [look.star[0], 0.4]]) { a.globalAlpha = 0.85; a.fillStyle = c; a.beginPath();
       for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2, rr = (i % 2 ? 0.5 : 1) * (look.starR || 7.5) * k; a.lineTo(M(cx + Math.cos(t) * rr), M(cz + Math.sin(t) * rr)) } a.closePath(); a.fill() }

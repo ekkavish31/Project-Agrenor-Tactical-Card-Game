@@ -1,4 +1,4 @@
-// Agrenor town fountains · which fountain each town map has, and the ground round it (v98.1528 · 20 Dec 2026).
+// Agrenor town fountains · which fountain each town map has, and the ground round it (v98.1530 · 20 Dec 2026).
 // User: "น้ำพุกลางลานควรมีหลายๆแบบ สำหรับแต่ละเมือง ไม่ให้ซ้ำกัน ทั้งตัวอาคาร เขตที่ดิน ของตกแต่งในพื้นที่ดิน".
 // The models are built by tools/buildings/fountains.py (one recipe per map, same names) into
 // assets/village-town/3d/building-fountain-<map>.glb.gz (+ .site.json); a capital's districts each have their own.
