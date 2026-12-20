@@ -286,7 +286,7 @@ def door_hood(x,w,z,depth=1.25,s=.85):
  axis(*axis_save)
  for k in [-1,1]:box(x+k*(w/2-.1),-depth/2,z-.12,.14,depth,.16,wood);box(x+k*(w/2-.1),-.3,z-.45,.12,.55,.12,wood,0,-1.2)
 def side_door(x,w=1.05,h=2.15,z0=0,trig='side'):
- trigger(trig,x,-.62)
+ if trig:trigger(trig,x,-.62)
  box(x,-.08,z0+h/2+.1,w+.3,.2,h+.1,pick(rock[1:]))
  for i in range(6):box(x-w/2+(i+.5)*w/6,-.16,z0+h/2+.12,w/6-.012,.08,h-.05,pick([oak,'965027','ae6532']))
  box(x,-.18,z0+h+.22,w+.36,.24,.2,wood)
@@ -455,7 +455,7 @@ def fernvale():
  mid_rail(UD,FL+1.05)
  window(-1.65,FL+1.35,.6,'lead',True);fbox(-1.65,FL+.72,1.2,4,3)
  DX2=1.55
- side_door(DX2,.95,1.95,FL+.2,'upper')
+ side_door(DX2,.95,1.95,FL+.2,None)   # upper loft door: seen, not walked to
  slate_hood(DX2,1.55,FL+2.35,1.0)
  for k in [-1,1]:lamp(DX2+k*.8,-.45,FL+1.6)
  box(0,-.28,H-.12,UD+.5,.16,.14,iron);cyl(UD/2-.2,-.32,(FL+H)/2,.07,H-FL-.2,iron,8)
@@ -883,7 +883,7 @@ def nirasa():
    if i in (0,1):fbox(x,FL+.62,1.0,3,2,-.25)
  for i in [1,2,3]:
   L=side(i,X0,X1,Y0,Y1);ashlar(L if i!=1 and i!=3 else Y1-IY,0,FL,[(-1.0,1.0,.9,2.4)] if i==2 else [])
- axis(X1,(IY+Y1)/2,1);side_door(-.6,1.0,2.1,0,'side')
+ axis(CX,Y1,2);side_door(-2.6,1.0,2.1,0,'side')
  axis(X0,(Y0+IY)/2,3);arcade(IY-Y0,1,1.9,.6,.55,False,FL,None)
  axis(X1,(Y0+IY)/2,1);arcade(IY-Y0,1,1.9,.6,.55,False,FL,None)
  # hipped roof
@@ -1064,7 +1064,8 @@ def palasa():
  for i in range(3):box(CX,Y0-.55-i*.35,.1-i*.03,4.0,.35,.2-i*.06,pick(rock))
  # columns on a grid, a closed stair core at the back middle
  for x in np.linspace(X0+.3,X1-.3,5):
-  for y in [Y0+.3,Y1-.3]:column(x,y,CH)
+  for y in [Y0+.3,Y1-.3]:
+   if abs(x)>.1 or y>0:column(x,y,CH)   # the middle front bay is the way in
  for y in [CY-1.0,CY+1.0]:
   for x in [X0+.3,X1-.3]:column(x,y,CH)
  wallbox(CX,Y1-1.3,CH/2,2.4,1.6,CH);place("wall",CX,Y1-1.3,2.6,1.8)
@@ -1119,7 +1120,7 @@ def palasa():
  for k in range(10):z=(k+.5)*FL/10;box(-2.6+k*.38,-.55,z/2,.4,1.0,z,pick(rock[1:]));place("step",-2.6+k*.38,-.55,.4,1.0,z/1.109)
  for k in range(6):box(-2.6+k*.75,-1.05,.5+k*.55+.45,.08,.08,.9,wood)
  st.beam((-2.8,-1.05,1.3),(1.9,-1.05,FL+1.0),.05,oak)
- side_door(1.2,1.0,2.0,FL,'upper')
+ side_door(1.2,1.0,2.0,FL,None)
  # a banner of the confederation on the front
  axis(CX,UY0,0);wall_banner(0,FL+1.5,P('banner'),'bag',.8,1.3)
  axis(UX0,UY0,0);hanging_sign(0,-.25,FL+1.7,1.6,P('banner'),'bag')
@@ -1268,7 +1269,7 @@ def lakenhold():
  axis();wallbox(CX,(IY+Y1)/2,FL/2,W,Y1-IY,FL);place("wall",CX,(IY+Y1)/2,W+.3,Y1-IY+.3)
  wallbox(CX,CY,(FL+H)/2,W,D,H-FL)
  box(CX,(Y0+IY)/2,.06,W,IY-Y0,.12,pick(rock));place("floor",CX,(Y0+IY)/2,W,IY-Y0,.1)
- axis(CX,Y0,0);xs,r=arcade(W,4,2.2,.65,.6,True,FL,None)
+ axis(CX,Y0,0);xs,r=arcade(W,3,2.2,.65,.6,True,FL,None)
  for x in xs:lamp(x,-.3,FL-.6)
  axis(CX,IY,0);ashlar(W,0,FL,[(-.9,.9,0,2.9)])
  round_arch_door(0,1.6,2.9,0,None,'main')
