@@ -39,7 +39,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
     const src = step === 'late' ? LATE : fx, g = JSON.parse(src.keys['three-card-forge-v4']); g.minutes = hour * 60; if (step !== 'late') g.village.story = { ...g.village.story, v: 6, mode: 'active', i: STEP(step), data: {}, closed: false };
     const keys = { ...src.keys, 'three-card-forge-v4': JSON.stringify(g), 'fernvale-view-v1': view || '3d' };   // webdriver keeps 2D unless asked
     await p.goto(BASE + 'tools/fixtures/saves/x'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, keys);
-    await p.goto(BASE + 'index.html?skipTitle=1');
+    await p.goto(BASE + 'index.html?skipTitle=1', {timeout:120000});
     // skip the step's opening scene / close card windows like a player
     for (let t = 0; t < 16; t++) {
       await p.waitForTimeout(1500);

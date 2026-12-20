@@ -22,14 +22,8 @@
   /* the status pill: same markup as the village page (clock · wallet · HP · stamina) */
   const hud = document.createElement('div'); hud.id = 'townGameHud';
   function pill() {
-    const w = W(); if (!w) return; const g = w.game(), n = w.now(), night = n.minutes >= w.LATE || n.minutes < 300;
     if (hud.parentNode !== row) row.prepend(hud);
-    const ic = (d, n2) => `<img src="assets/icons/${d}/${n2}.webp" alt="" draggable="false">`, gl = i => `<i class="hg" style="background-position:${i % 4 * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>`,
-      num = v => `<span class="hn">${String(Math.max(0, Math.round(v))).split('').map(c => gl(+c)).join('')}</span>`, st = Math.round(g.stamina ?? 100), hp = Math.round(g.hp),
-      hh = String(Math.floor(n.minutes / 60) % 24).padStart(2, '0'), mm = String(Math.floor(n.minutes % 60)).padStart(2, '0');
-    const sig = [w.heroName(), n.day, night, n.minutes | 0, hp, st, w.coins()].join('|'); if (hud.dataset.sig === sig) return; hud.dataset.sig = sig;
-    hud.innerHTML = `<span class="hb-name"><b></b></span><span class="hb-sep"></span><span class="hb-chip" title="วันที่ ${n.day}">${ic('menu', 'calendar')}${num(n.day)}</span><span class="hb-chip" title="เวลา ${w.label(n.hour)}">${ic('pack', night ? 'dark' : 'light')}<span class="hn">${gl(+hh[0])}${gl(+hh[1])}<em></em>${gl(+mm[0])}${gl(+mm[1])}</span></span><span class="hb-sep"></span><span class="hb-chip" title="ชีวิต">${gl(12)}${num(hp)}</span><span class="hb-chip" title="แรง (stamina)">${gl(13)}${num(st)}</span><span class="hb-chip" title="เหรียญ">${gl(14)}${num(w.coins())}</span>`;
-    hud.querySelector('.hb-name b').textContent = w.heroName();
+    root.paintTownStatus(hud, false, W());
   }
   setInterval(() => { if (!document.hidden) pill() }, 1000); setTimeout(pill, 300);
   root.PlaceHud = { refresh: pill };   /* v98.1431 · js/buy-fx.js redraws the pill first so the coin flash lands on the new number */
