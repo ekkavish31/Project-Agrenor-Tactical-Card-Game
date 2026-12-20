@@ -6,7 +6,7 @@
   'use strict';
   if (root.ShiftWalk || typeof document === 'undefined') return;
   let cfg = null, held = false, down = null, locked = null;   /* locked = { deny } while a lesson forces walking only (v98.1115): every click on the map walks; everything else is refused */
-  const active = e => !!(cfg && cfg.canvas && e.target === cfg.canvas && (e.shiftKey || (locked && locked.click)) && (e.pointerType === undefined || e.pointerType === 'mouse' || e.pointerType === 'pen') && (!cfg.ok || cfg.ok()));
+  const active = e => !!(cfg && cfg.canvas && e.target === cfg.canvas && (e.shiftKey || (locked && locked.click)) && (e.pointerType === undefined || e.pointerType === 'mouse' || e.pointerType === 'pen' || (locked?.click && e.pointerType === 'touch')) && (!cfg.ok || cfg.ok()));
   const paint = on => { try { if (!cfg || !cfg.canvas) return; if (on) cfg.canvas.dataset.agc = 'walk'; else if (cfg.canvas.dataset.agc === 'walk') cfg.canvas.dataset.agc = ''; root.GameCursor?.refresh?.() } catch (e) { } };
   const quiet = () => { try { root.Interactables?.setHover?.(null); root.Interactables?.showTip?.(null) } catch (e) { } };
   const deny = () => { try { locked && locked.deny && locked.deny() } catch (e) { } };
