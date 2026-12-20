@@ -576,12 +576,13 @@ def ward(x0,x1,y0,z_wall,z_out,dep):
   box(x,y0-dep+.1,.2,.5,.5,.4,pick(rock));box(x,y0-dep+.1,(z_out+.4)/2,.22,.22,z_out-.4,pick([wood,dark]))
   box(x,y0-dep/2,z_out+.1+(z_wall-z_out)/2,.2,dep,.2,wood,0,(z_wall-z_out)/dep)
  box(xc,y0-dep+.1,z_out+.08,L,.22,.2,wood);box(xc,y0-.12,z_wall,L,.24,.24,wood)
- n=10;sl=(z_wall-z_out)/dep
- for j in range(n):   # canvas roof in strips with a sag between the rafters
-  u=x0+(j+.5)*L/n;sag=.22*sin((j+.5)/n*pi)
-  for i in range(4):
-   v=y0-(i+.5)*dep/4;zz=z_out+(z_wall-z_out)*(1-(i+.5)/4)+.2-sag*sin((i+.5)/4*pi)
-   box(u,v,zz,L/n+.01,dep/4+.01,.05,pick(canvas_c),0,sl)
+ n=10;m=5;cc=pick(canvas_c)   # canvas roof: one smooth sheet that sags between the end rafters
+ def cz(i,j):return z_out+(z_wall-z_out)*(1-i/m)+.22-.25*sin(j/n*pi)*sin(min(1,(i+.3)/m)*pi*.5+.2)
+ for j in range(n):
+  for i in range(m):
+   P=[(x0+j*L/n,y0-i*dep/m,cz(i,j)),(x0+(j+1)*L/n,y0-i*dep/m,cz(i,j+1)),(x0+(j+1)*L/n,y0-(i+1)*dep/m,cz(i+1,j+1)),(x0+j*L/n,y0-(i+1)*dep/m,cz(i+1,j))]
+   face(cc,*P);face(cc,*P[::-1])
+ for j in [0,n]:box(x0+j*L/n,y0-dep/2,(cz(0,j)+cz(m,j))/2+.06,.12,dep,.12,wood,0,(z_wall-z_out)/dep)
  for j in range(6):   # front curtain with folds, a scalloped valance and rope ties
   u=x0+.25+(j+.5)*(L-.5)/6
   box(u,y0-dep+.08,(z_out+.6)/2+.05,(L-.5)/6+.01,.06+.03*(j%2),z_out-.6,pick(canvas_c))
@@ -597,7 +598,7 @@ def willowshore():
  axis();box(0,0,H/2,HX-.3,HY-.3,H,wall);place("wall",0,0,HX+.3,HY+.3)
  RT=H-.3+S*(HY+.8)/2
  axis(0,0,1);roof(HY+.8,HX+.6,H-.3,S,.36)
- for a,X0 in [(1,HX/2),(3,-HX/2)]:axis(X0,0,a);pgable(HY,H,S*HY/2,0)
+ for a,X0 in [(1,HX/2),(3,-HX/2)]:axis(X0,0,a);pgable(HY,H,S*HY/2)
  # --- front (-y): plinth, ground frame, upper frame, windows; three canvas wards along it
  axis(0,-HY/2,0)
  ashlar(HX,0,PL,[],course=(.25,.32));
@@ -634,7 +635,7 @@ def willowshore():
  for k in [-1,1]:
   box(k*(PW/2-.35),-.08,(PL+PH)/2,.7,.16,PH-PL,wall);box(k*(PW/2-.05),-.1,(PL+PH)/2,.2,.22,PH-PL,wood)
  box(0,-.1,PH-.1,PW+.2,.22,.2,wood);box(0,-.08,PH-.45,PW-.4,.16,.5,wall)
- pgable(PW,PH,PS*PW/2,0)
+ pgable(PW,PH,PS*PW/2)
  box(0,-.1,PH+PS*PW/4,.2,.2,PS*PW/2-.3,wood)
  for k in [-1,1]:box(k*PW/4,-.12,PH+PS*PW/4,PW/2,.2,.2,wood,-k*PS);box(k*PW*.3,-.1,PH+PS*PW*.11,.18,.2,PS*PW*.2,wood)
  lamp(-1.35,-.45,PL+2.2);lamp(1.35,-.45,PL+2.2)
@@ -752,7 +753,98 @@ def northgate():
  place("rack",X0+.9,0,1.6,3.4)
  axis()
 # ======================================================================================================================
-RECIPES={'fernvale':fernvale,'lakenhold':lakenhold,'willowshore':willowshore,'northgate':northgate}
+# NIRASA (lake-state capital, harbour) · the harbour clinic on piles: white plaster, blue timber, plank deck, verandah
+# ======================================================================================================================
+blue_t='3f6488';blue_t2='35587a';blue_s='4f7aa2'
+def blue_win(x,z,w=.8,style='roof'):
+ n0=len(C);win(x,0,z,w,True,style)
+ SH={'707640':blue_s,'565f30':blue_t,'808144':'5f8ab0','465025':blue_t2}
+ for i in range(n0,len(C)):C[i]=SH.get(C[i],C[i])
+def rails(x0,x1,z,gap=None):
+ """verandah rail along x from x0 to x1 at deck level z (plane y=0): posts, top and bottom rails, square balusters"""
+ L=x1-x0;xc=(x0+x1)/2
+ box(xc,0,z+1.0,L,.12,.1,blue_t);box(xc,0,z+.18,L,.08,.08,blue_t)
+ for x in np.arange(x0+.12,x1,.16):
+  if gap and gap[0]<x<gap[1]:continue
+  box(x,0,z+.6,.05,.05,.82,'eef0ec')
+def nirasa():
+ palette(PAL['nirasa'])
+ DX,DY,DH=14.0,10.6,1.5;HX,HY,H,YC=9.4,6.2,3.4,1.0
+ axis();place("wall",0,0,DX+.2,DY+.2)
+ # piles with stone feet, bracing, deck beams and planks
+ for x in np.linspace(-DX/2+.2,DX/2-.2,7):
+  for y in np.linspace(-DY/2+.2,DY/2-.2,5):
+   cyl(x,y,.12,.28,.24,pick(rock),8);cyl(x,y,(DH)/2,.16,DH,pick([wood,dark]),10)
+ for y in np.linspace(-DY/2+.2,DY/2-.2,5):box(0,y,DH-.22,DX,.22,.26,wood)
+ for x in np.linspace(-DX/2+.2,DX/2-.2,7):
+  box(x,0,DH-.42,.2,DY,.22,dark)
+  if abs(x)>1:beam((x,-DY/2+.2,.3),(x,-DY/2+2.8,DH-.5),.05,dark)
+ for k in [-1,1]:
+  for x in np.linspace(-DX/2+.2,DX/2-2.3,6):beam((x,k*(DY/2-.2),.3),(x+2.2,k*(DY/2-.2),DH-.5),.05,dark)
+ for i in range(int(DX/.3)):
+  x=-DX/2+(i+.5)*DX/int(DX/.3);box(x,0,DH-.04,DX/int(DX/.3)-.025,DY,.08,pick([oak,'b08a60','a07a52','8c6844']))
+ box(0,-DY/2-.02,DH-.12,DX+.1,.1,.26,wood);box(0,DY/2+.02,DH-.12,DX+.1,.1,.26,wood)
+ for k in [-1,1]:box(k*(DX/2+.02),0,DH-.12,.1,DY+.1,.26,wood)
+ # the house on the deck: plaster panels in a blue painted frame
+ z0=DH
+ for a,(cx,cy),L in [(0,(0,YC-HY/2),HX),(1,(HX/2,YC),HY),(2,(0,YC+HY/2),HX),(3,(-HX/2,YC),HY)]:
+  axis(cx,cy,a)
+  wallbox(0,.12,z0+H/2,L,.24,H,'f4f1ea')
+  box(0,-.1,z0+.1,L+.2,.22,.2,blue_t);box(0,-.1,z0+H-.1,L+.2,.22,.22,blue_t);box(0,-.1,z0+1.05,L+.2,.18,.12,blue_t2)
+  for x in np.linspace(-L/2,L/2,int(L/1.6)+1):box(x,-.09,z0+H/2,.18,.2,H,blue_t)
+ axis(0,YC-HY/2,0)
+ for x in [-3.2,-1.6,1.6,3.2]:blue_win(x,z0+1.75,.75)
+ # double door, painted blue, a fanlight, two lamps, a herb wreath
+ box(0,-.05,z0+1.15,1.5,.1,2.3,blue_t2)
+ for i in range(6):box(-.62+i*.25,-.12,z0+1.1,.22,.06,2.1,pick([blue_s,blue_t,'567fa6']))
+ P=round_pts(0,z0+2.2,1.3,.65);face(light,*[(u,-.08,z) for u,z in P]);ring(P,round_pts(0,z0+2.2,1.3,.65,.14),-.02,-.16,'f4f1ea')
+ for k in [-1,1]:cyl(k*.2,-.16,z0+1.1,.06,.03,brass,10)
+ lamp(-1.05,-.45,z0+2.05);lamp(1.05,-.45,z0+2.05)
+ cyl(0,-.15,z0+2.5,.001,.001,'6a8a3a') if False else None
+ axis(HX/2,YC,1)
+ for x in [-1.6,1.6]:blue_win(x,z0+1.75,.75)
+ axis(0,YC+HY/2,2)
+ for x in [-3.0,0,3.0]:blue_win(x,z0+1.75,.75)
+ axis(-HX/2,YC,3)
+ for x in [-1.6,1.6]:blue_win(x,z0+1.75,.75)
+ # deep hipped roof over the house and the verandah, posts at the eave line, the lookout on top
+ axis();RW,RD=HX+3.4,HY+3.2;SL=.62;YR=YC-.3
+ axis(0,YR,1);roof(RD,RW,z0+H-.15,SL,.34);RTn=z0+H-.15+SL*RD/2
+ for k,a in [(1,1),(-1,3)]:   # open gables over the side verandahs: plaster, blue frame, carved bargeboard drops
+  axis(k*RW/2-k*.25,YR,a);pgable(RD-.4,z0+H-.05,SL*(RD-.4)/2-.1,c='f4f1ea')
+  box(0,-.1,z0+H,RD-.2,.22,.2,blue_t);box(0,-.1,z0+H+SL*RD/4,.18,.2,SL*RD/2-.4,blue_t)
+  for x in np.linspace(-RD/2+.6,RD/2-.6,7):box(x,-.14,z0+H-.25,.08,.06,.4,blue_s);gem(x,-.14,z0+H-.48,.06,blue_s)
+  roundel(0,z0+H+.95,.32,-.0,lobes=0)
+ axis()
+ for x in np.linspace(-RW/2+.35,RW/2-.35,6):
+  for y in [YR-RD/2+.4,YR+RD/2-.4]:box(x,y,z0+H/2,.2,.2,H,blue_t);place("post",x,y,.25,.25);box(x,y,z0+H-.35,.5,.12,.12,blue_t2,0,0)
+ for y in [YR-RD/2+.4,YR+RD/2-.4]:box(0,y,z0+H-.12,RW-.5,.22,.22,blue_t2)
+ for x in np.arange(-RW/2+.8,RW/2-.6,.55):   # hanging herb bundles under the front eave
+  if abs(x)<1.2:continue
+  yb=YR-RD/2+.55;box(x,yb,z0+H-.4,.02,.02,.3,'8a6a3c');cyl(x,yb,z0+H-.75,.1,.42,pick(['7a9a4a','8aa85a','9a8a4a','6a8a3a']),7,.4)
+ # things on the deck: benches under the front windows, water jars, potted herbs, a rope coil
+ for x in [-3.2,3.0]:
+  box(x,YC-HY/2-.45,z0+.45,1.6,.42,.08,oak)
+  for k in [-1,1]:box(x+k*.7,YC-HY/2-.45,z0+.22,.08,.38,.44,wood)
+ for x,y in [(-5.8,-3.6),(-5.4,-4.0),(5.6,-3.8),(6.0,-3.4),(5.9,2.0)]:cyl(x,y,z0+.32,.22,.6,pick(['b0653a','a85a30','c07a4a']),12,.7);cyl(x,y,z0+.65,.13,.08,'9a5530',12)
+ for x,y in [(-6.2,-1.0),(-6.2,1.4),(6.2,-1.2)]:cyl(x,y,z0+.2,.24,.4,'b0653a',12,1.2);flowers(x,y,z0+.5,.4)
+ for i in range(5):cyl(4.6,-4.4,z0+.05+i*.05,.32-.02*i,.05,'c9b48a',14,1)
+ zc=RTn-.9;box(0,YC-.3,zc+.6,1.7,1.7,1.4,'f4f1ea')
+ for a in range(4):
+  dx,dy=[(0,-1),(1,0),(0,1),(-1,0)][a];axis(dx*.85,YC-.3+dy*.85,a);blue_win(0,zc+.75,.6)
+  for x in [-.85,.85]:box(x,-.06,zc+.6,.14,.14,1.4,blue_t)
+ axis();hip_roof(0,YC-.3,zc+1.32,2.4,2.4,1.1,red,.3);cyl(0,YC-.3,zc+2.6,.04,.5,iron,6);gem(0,YC-.3,zc+2.85,.09,blue_s)
+ # verandah rails round the deck edge, the stair down the front, a ladder stair at the back
+ axis(0,-DY/2+.08,0);rails(-DX/2,DX/2,DH,gap=(-1.0,1.0))
+ axis(DX/2-.08,0,1);rails(-DY/2,DY/2,DH);axis(-DX/2+.08,0,3);rails(-DY/2,DY/2,DH)
+ axis(0,DY/2-.08,2);rails(-DX/2,DX/2,DH,gap=(2.2,3.6))
+ for x in [-DX/2,DX/2]:
+  for y in [-DY/2,DY/2]:axis();box(x,y,DH+.55,.18,.18,1.1,blue_t2);gem(x,y,DH+1.14,.1,blue_s)
+ axis(0,-DY/2,0);door_trigger(0,0);steps(0,-.02,1.8,DH,6,.32,.14,'newel',[oak,'a07a52','8c6844'])
+ axis(-2.9,DY/2,2);door_trigger(0,0,'back');steps(0,-.02,1.2,DH,6,.3,.12,None,[oak,'a07a52'])
+ axis()
+# ======================================================================================================================
+RECIPES={'fernvale':fernvale,'lakenhold':lakenhold,'willowshore':willowshore,'northgate':northgate,'nirasa':nirasa}
 if __name__=='__main__':
  arg=sys.argv[1] if len(sys.argv)>1 else 'fernvale'
  if arg=='list':print(' '.join(RECIPES));sys.exit()
