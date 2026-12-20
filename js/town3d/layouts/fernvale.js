@@ -7,6 +7,8 @@
 // 2D village frame (js/village-grid.js): map 4480 × 2520 px, project(u, v) = (2240 + (u − v)·28, 1232 + (u + v)·14).
 // The 3D town uses the same 2:1 camera, so ground x = u·CELL, z = v·CELL; CELL = 1.19 m (Hotel V5 at the village's own
 // scale, js/building-3d.js VILLAGE_PX_PER_M). The middle of the square is the origin.
+import { MARKET_YARD } from './markets.js';   // 20 Dec 2026 · the market's goods (MARKET_YARD.fernvale)
+
 const CELL = 1.19, MW = 4480, MH = 2520;
 const uv = (X, Y) => [(X / 28 + Y / 14) / 2, (Y / 14 - X / 28) / 2];
 // the square's middle (Village25D.center of 'square' = (−6, −6) cells): x, y % of a 2D place is its front point, the centre lies
@@ -108,7 +110,7 @@ export const FERNVALE = {
   reserve: [{ at: [-73.45, 32.05], h: [10.5, 20], wood: 0.45 }],
   roads,
   fixed: P2D.map(([id, kind, model, facing, rect]) => { const P = plotOf(rect);
-    return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}) } }),
+    return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}), ...(id === 'market' ? { yard: MARKET_YARD.fernvale } : {}) } }),
   fences: { house: ['picket', 'hedge', 'wood'] },   // Fernvale's own house fence kinds (rural, lake country)
   props: [],
   // models that are not in village-town/3d (paths in the asset repo)

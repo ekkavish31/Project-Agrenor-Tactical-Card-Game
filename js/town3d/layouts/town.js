@@ -12,6 +12,8 @@
 // (u, v) ⇄ (x, z) frame (js/town3d/village-shim.js setFrame) uses the same number, so the people / quest code that walks
 // in grid cells lands on the right 3D spots. The square's middle is the origin.
 
+import { marketPlace, extraMarket } from './markets.js';   // 20 Dec 2026 · each town's own market hall, lot and yard
+
 export const CELL = 2.6;
 const MW = 4480, MH = 2520;
 const uvOf = (X, Y) => [((X - 2240) / 28 + (Y - 1232) / 14) / 2, ((Y - 1232) / 14 - (X - 2240) / 28) / 2];
@@ -104,12 +106,14 @@ export function townLayout(TMAP, cat, K) {
     if (/^link-/.test(id)) { spots.push({ id, name: b[1], at: p, link: TMAP.links?.[id] || id.slice(5) }); return }
     const pk = PROP[id.replace(/\d+$/, '')];
     if (pk) { const m = propFor(cat, ctx, pk); if (m) props.push({ model: m, at: p, rot: facing === 'SE' ? Math.PI / 2 : 0 }); spots.push({ id, name: b[1], at: p, prop: m || null, face }); return }
-    const own = PLACE[TMAP.id]?.[id], kind = own?.kind || kindOf(id) || 'house';
+    const own = PLACE[TMAP.id]?.[id] || marketPlace(TMAP, id), kind = own?.kind || kindOf(id) || 'house';
     const model = own?.model && cat.byId(own.model) ? (used.add(own.model), own.model) : modelFor(cat, ctx, kind, kind === 'house' ? hi++ : 0, K, used, homes);
     // land plot = the 2D footprint (half size w, d cells; an SE place swaps the axes, VillageFootprint.worldRect)
     const w = b[4] * 2, d = b[5] * 2, plot = facing === 'SE' ? [2 * d * CELL, 2 * w * CELL] : [2 * w * CELL, 2 * d * CELL];
     fixed.push({ id, kind, model, at: p, plot, face, name: b[1], ...(own && model === own.model ? { ...(own.fence ? { fence: own.fence } : {}), ...(own.lot ? { lot: own.lot } : {}), ...(own.yard ? { yard: own.yard } : {}) } : {}) });
   });
+
+  { const M = extraMarket(TMAP, cat); if (M) { fixed.push(M); used.add(M.model) } }
 
   // towns without drawn roads (the hand-made ones): a main road from the gate to the square, and a lane from the square
   // to the front of every building (their doors face the road the 2D picture walks up to)
