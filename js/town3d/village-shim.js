@@ -82,3 +82,11 @@ window.Village25D = {
   canonical: (o, u, v) => ({ u, v }), center: o => o._center ? { ...o._center } : door(o), gate: door, estate: () => null, connections: () => ({}),
   nudgeHero: (u, v) => { if (blocked(u, v) && !blocked(hero.u, hero.v)) return false; hero.u = u; hero.v = v; return true }, focusHero: () => { }
 };
+
+// Same cast multiplier and per-character lineup as village-asset-edit.js without the editor UI.
+window.VillageAssetEdit = {
+  charScale(id) {
+    const base = MapScale.get('village');
+    return id === 'hero' || id.startsWith('npc:') ? base * CharScaleAdjust.factor('village', id) : base;
+  }
+};

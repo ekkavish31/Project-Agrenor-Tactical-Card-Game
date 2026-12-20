@@ -13,7 +13,7 @@ export function makeActors(THREE, S, opt = {}) {
   const pool = [];
   for (let i = 0; i < COLS * ROWS; i++) {
     const t = tex.clone(); t.repeat.set(1 / COLS, 1 / ROWS); t.offset.set((i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / ROWS);
-    const m = new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.03, depthWrite: false });
+    const m = new THREE.SpriteMaterial({ map: t, toneMapped: false, fog: false, transparent: true, alphaTest: 0.03, depthWrite: false });
     const sp = new THREE.Sprite(m); sp.center.set(0.5, 1 - FOOT); sp.visible = false; sp.renderOrder = 2; S.add(sp); pool.push(sp);
   }
   let used = 0;
@@ -27,10 +27,12 @@ export function makeActors(THREE, S, opt = {}) {
       const d = list[i], at = o.feet(d); if (!at) continue;
       const sx = (k % COLS) * SW * AS, sy = Math.floor(k / COLS) * SH * AS, sp = pool[k++];
       g.save(); g.beginPath(); g.rect(sx, sy, SW * AS, SH * AS); g.clip();
-      const a = AS * o.k; g.setTransform(a, 0, 0, a, sx + SW * AS / 2 - a * d.x, sy + SH * AS * FOOT - a * d.y);
+      // A zoom change must not crop a character to the atlas slot.
+      const raster = Math.min(o.k, 1.45 / Math.max(1, window.MapScale.get('village')));
+      const a = AS * raster; g.setTransform(a, 0, 0, a, sx + SW * AS / 2 - a * d.x, sy + SH * AS * FOOT - a * d.y);
       try { d.draw(g) } catch (e) { }
       g.restore();
-      sp.visible = true; sp.position.set(at[0] + o.toward.x * 0.5, o.toward.y * 0.5, at[1] + o.toward.z * 0.5); sp.scale.set(SW / o.ppu, SH / o.ppu, 1);
+      sp.visible = true; sp.position.set(at[0] + o.toward.x * 0.5, o.toward.y * 0.5, at[1] + o.toward.z * 0.5); sp.scale.set(SW * o.k / (o.ppu * raster), SH * o.k / (o.ppu * raster), 1);
       sp.material.opacity = d.alpha ?? 1;
     }
     for (let i = k; i < used; i++) pool[i].visible = false;
