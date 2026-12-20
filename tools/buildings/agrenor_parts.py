@@ -33,9 +33,11 @@ def trigger(name,x,y):
  u,v,_=pt(x,y,0)
  site['doors'].append(dict(role=name,x=u,y=v,nx=B,ny=-A,r=.86))
 rand=R.Random(25);rr=rand.uniform
+TYP={}   # colour → atlas cell override (0 plain, 1 clay, 2 rock, 3 plaster, 4 wood, 5 glow, 6 leaves); empty = the hotel's mapping
 def face(c,*p):
  typ=0
- if c in red:typ=1
+ if c in TYP:typ=TYP[c]
+ elif c in red:typ=1
  elif c in rock:typ=2
  elif c==wall or c in PLASTERS:typ=3
  elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523','c0783c','b36d36') or c in GRAINS:typ=4

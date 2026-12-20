@@ -67,12 +67,12 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1507"></script><script src="js/tactics-sprites.js?v=v98.1313"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1489"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1489"></script>
 <script src="js/weapon-anchors.js?v=v98.1452"></script>
 <script src="js/town-art.js?v=v98.1523"></script><script src="js/hero-follower.js?v=v98.1187"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1187"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1482"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.894"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1528"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1483"></script><script src="js/proc-motion.js?v=v98.1011"></script>
-<script src="js/asset-catalog-3d.js?v=v98.1529"></script>
+<script src="js/asset-catalog-3d.js?v=v98.1530"></script>
 <script src="js/vendor/three-glb.js"></script>
 <script src="js/town-hud.js?v=v98.1425"></script>
 <script src="js/console-ui.js?v=v98.1528"></script>
 <script type="module">
-import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
+import { generate, themeFor, themeModels, loadLayout, FENCE_TYPES } from './js/town3d/towngen.js';
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js?v=v98.1528';
 import { walkGrid } from './js/town3d/nav.js';
 import { roadSpeed } from './js/town3d/road-speed.js';
@@ -101,7 +101,9 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
 const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].map(a => a.model).filter(Boolean))
-  : new Set([...themeModels(TM ? { ...K, landmarks: [], villager: TLY.homes } : K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean), ...(lay?.fixed || []).flatMap(f => (f.yard || []).map(y => y[0]))]);   // + a plan place's own yard props
+  : new Set([...themeModels(TM ? { ...K, landmarks: [], villager: TLY.homes } : K), ...[...(lay?.fixed || []), ...(lay?.props || [])].map(f => f.model).filter(Boolean),
+    ...(lay?.fixed || []).flatMap(f => (f.yard || []).map(y => y[0])),   // a landmark's own yard decor and fence kind (temples, 20 Dec 2026)
+    ...(lay?.fixed || []).flatMap(f => { const T = f.fence && FENCE_TYPES[f.fence.type]; return T ? ['', '-2', '-1', ...(T.post ? ['-post'] : []), '-gate'].map(x => T.base + x) : [] })]);
 const BASE = 'assets/village-town/3d/';
 const urlOf = n => { const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
