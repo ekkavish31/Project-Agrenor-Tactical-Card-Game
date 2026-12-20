@@ -28,7 +28,7 @@ import agrenor_parts as ap
 from agrenor_parts import *
 import street as st
 from towns3 import hip_roof
-from kit import wallbox,gable as pgable,STYLES
+from kit import wallbox,gable as pgable,STYLES,cone_roof
 from fx_markers import fx,cloth_begin,cloth_end
 beam=st.beam
 ROCK0=list(rock)
@@ -44,10 +44,10 @@ PAL={
  'lakenhold':dict(rock='a9b0b5 b6bcc0 9fa7ad c2c7ca b0b6ba 98a0a6'.split(),
    tiles='3d5578 47618a 35496a 52709a 40597e 4a6890'.split(),ridge=['34486a','3e5478','48608a','26344e']),
  'willowshore':dict(rock='d8ccb4 e2d7c0 cfc2a8 e8dfcc d4c7ae'.split(),
-   tiles='565f78 4f5870 5f6884 4a526a 626c88 586280'.split(),ridge=['474e64','525a72','5c6580','383e50'],
-   wood='8a5a32',oak='a86d3a',dark='5a3a22'),
- 'northgate':dict(rock='8c949b 98a0a6 a7adb1 838b93 b3b9bc 7f878e'.split(),
-   tiles='3e4552 4a5260 353b47 454c5a 52596a 3a404c'.split(),ridge=['2c313a','3a404c','454c5a','23272e'],
+   tiles='5d6fa6 53649a 6a7cb2 4e5e92 7385b8 6072aa'.split(),ridge=['4e5c8c','586898','6474a4','3e4a74'],
+   wood='9a6c3c',oak='b8844a',dark='6a4426'),
+ 'northgate':dict(rock='8894a2 94a0ac a2acb6 7e8a98 b0b8c0 76828e'.split(),
+   tiles='5a6678 667284 4e5a6c 707c8c 56627a 627090'.split(),ridge=['3e4858','4a5466','566072','2e3644'],
    wood='4e3424',oak='6e4a30',dark='2e1e16'),
  'nirasa':dict(rock='c9c2b4 d6d0c4 bfb7a8 e0dbd0 cdc6b8'.split(),
    tiles='6f8fa8 7b9bb4 6484a0 86a6bc 7090aa'.split(),ridge=['5a7890','668498','7290a6','46607a'],
@@ -104,6 +104,11 @@ def lancet(cx,z0,w,h,k=1.0,shape='point',frame=.22,glass='blue',mullion=None,cro
  if gilt:ring(pts(-.05),pts(.0),-.1,-.16,gold)
  if hood and shape!='square':ring(pts(frame),pts(frame+.1),-.05,-.27,rock)
  n=mullion if mullion is not None else (1 if w>1.05 else 0)
+ if glass=='plain':   # sash bars
+  zt_=max(p[1] for p in P)
+  for u in np.linspace(cx-w/2,cx+w/2,4)[1:-1]:box(u,-.09,(z0+zt_)/2,.045,.05,zt_-z0,'e8e2d6')
+  for z in np.arange(z0+.45,zt_-.2,.5):
+   xs_=[p[0] for p in P if True];box(cx,-.09,z,w*.98 if z<zt_-w/2 else w*.7,.05,.045,'e8e2d6')
  zh=P[1+len(P)//2-1][1] if shape!='square' else z0+h
  zsp=min(p[1] for p in P[1:-1]) if shape!='square' else z0+h
  for i in range(n):
@@ -179,6 +184,7 @@ def coping(L,z0,rise,y=0,crockets=True,apex='cross',feet=True,w=.42,h=.3):
    box(k*(L/2-um),y-.05,z0+s*um+h*.35,(u1-u0)+.02,w,h,pick(rock),-k*s)
    if crockets and i%2==1 and i<n-1:gem(k*(L/2-um),y-.1,z0+s*um+h*.9,.07,gold)
  if apex=='cross':cross(0,y-.05,z0+rise+.1,1.0)
+ elif apex is None:pass
  elif apex=='pinnacle':pinnacle(0,y-.05,z0+rise,.32,1.5)
  elif apex=='ball':cyl(0,y-.05,z0+rise+.25,.16,.4,pick(rock),10);gem(0,y-.05,z0+rise+.5,.12,gold)
  if feet:
@@ -292,7 +298,7 @@ def gdormer(x,y,z,w=1.3,d=1.9,hgt=1.25,s=1.35,win='point',cols=None):
  ashlar(w,z,z+hgt,[(-w*.22,w*.22,z+.12,z+hgt+.6)],y=0,course=(.24,.3),w=(.3,.5))
  rise=s*w/2;gable_ashlar(w,z+hgt,rise,[(-w*.22,w*.22,z,z+hgt+.75)])
  if win=='point':lancet(0,z+.18,w*.38,hgt+.35,1.0,'point',.12,'blue',0,foil=False,hood=False,sill=False)
- else:lancet(0,z+.18,w*.42,hgt*.7,1,'round',.12,False,0,foil=False,hood=False,sill=False,gilt=False)
+ else:lancet(0,z+.18,w*.42,hgt*.7,1,'round',.12,'plain',0,foil=False,hood=False,sill=False,gilt=False)
  axis(x,y+d/2-.1,0);roof(w+.3,d+.3,z+hgt-s*.18,s,.24)
  axis(x,y,0);gem(0,-.12,z+hgt+rise+.2,.09,gold);cyl(0,-.12,z+hgt+rise+.4,.04,.4,gold,6,.2)
  axis()
@@ -454,7 +460,299 @@ def vestry(X0,y0,y1,PL):
    box(u,v,Hh+1.0-sl*(u-X0),(Wd+.4)/n+.04,(L+.3)/m-.01,.1,pick(red),-sl)
  box(X0+Wd+.3,yc,Hh+1.0-sl*(Wd+.3)-.1,.14,L+.4,.2,pick(rock))
 # ======================================================================================================================
-RECIPES={'fernvale':fernvale}
+# LAKENHOLD (Chorasa, the capital) · the royal hospital: two storeys of cool grey ashlar, blue slate hips, centre loggia
+# ======================================================================================================================
+def quoins(x,z0,z1,cols=None,ax=1):
+ """long-and-short corner stones standing proud of the wall at local x (ax = which way the long block runs)"""
+ cols=cols or [shade(c,1.08) for c in rock];z=z0;i=0
+ while z<z1-.05:
+  hh=min(.42,z1-z);l=.75 if i%2 else .45
+  box(x-ax*l/2,-.1,z+hh/2,l,.2,hh-.03,pick(cols));z+=hh;i+=1
+def string(L,z,c=None,y=0,d=.26,h=.18):box(0,y-d/2,z,L,d,h,c or pick(rock))
+def cupola(x,y,z,r=1.05,h=2.1,n=8):
+ """octagonal bell cupola: drum of stone piers with round-arched openings, a bell, a shingled cone and a gilt ball"""
+ cyl(x,y,z+.15,r+.2,.3,pick(rock),n)
+ for i in range(n):
+  a=(i+.5)*tau/n;px,py=x+r*cos(a),y+r*sin(a)
+  box(px,py,z+.3+h/2,.28,.28,h,pick(rock))
+ cyl(x,y,z+.3+h*.55,.42,.7,goldd,12,.55);cyl(x,y,z+.3+h*.2,.08,.2,iron,6)
+ cyl(x,y,z+.42+h,r+.28,.24,pick(rock),n)
+ cone_roof(x,y,z+.54+h,r+.32,1.9,red,6,16)
+ gem(x,y,z+h+2.75,.22,gold2);cyl(x,y,z+h+3.1,.05,.6,gold,6,.3)
+def lakenhold():
+ palette(PAL['lakenhold'])
+ HX,HY,H,FL,PL=18.0,9.0,8.2,4.3,.75
+ CW,CP=6.4,2.0          # centre pavilion width, how far it stands out
+ EW,EP=3.2,.6           # end pavilions
+ axis();box(0,0,H/2,HX-.3,HY-.3,H,rock[0]);place("wall",0,0,HX+.3,HY+.3)
+ axis();box(0,-HY/2-CP/2+.2,(H+1.3)/2,CW-.3,CP,H+1.3,rock[0]);place("wall",0,-HY/2-CP/2-.1,CW+.3,CP+.1)
+ for k in [-1,1]:axis();box(k*(HX/2-EW/2),-HY/2-EP/2+.1,(H+.6)/2,EW-.2,EP,H+.6,rock[0])
+ # --- roofs: main hip, pavilion hips and the centre pediment roof
+ axis();hip_roof(0,0,H+.05,HX+.7,HY+.7,3.4,red,.36)
+ for k in [-1,1]:hip_roof(k*(HX/2-EW/2),-HY/2+.2,H+.65,EW+.6,3.0,2.0,red,.34)
+ # --- front (-y): rows of round-headed windows between the pavilions
+ axis(0,-HY/2,0)
+ hl=[(-HX/2-.1,-HX/2+EW+.05,0,20),(-CW/2-.05,CW/2+.05,0,20),(HX/2-EW-.05,HX/2+.1,0,20)]
+ for x in [-5.6,-4.0] :pass
+ for x in [-5.3,-3.95,3.95,5.3]:
+  hl.append(lancet(x,PL+.9,.85,2.4,1,'round',.18,'plain',0,False,foil=False,gilt=False,hood=True))
+  hl.append(lancet(x,FL+.7,.85,2.2,1,'round',.18,'plain',0,False,foil=False,gilt=False,hood=True))
+ ashlar(HX,PL,H,hl,course=(.34,.44),w=(.7,1.15));plinth(HX,PL,hl[:3])
+ string(HX,FL,y=-.04);box(0,-.22,H-.15,HX,.42,.3,pick(rock));box(0,-.4,H-.36,HX,.16,.14,pick(rock))
+ for x in np.arange(-HX/2+.35,HX/2,.55):box(x,-.34,H-.48,.14,.22,.16,pick(rock))
+ # end pavilions
+ for k in [-1,1]:
+  axis(k*(HX/2-EW/2),-HY/2-EP,0)
+  he=[lancet(0,PL+.9,1.1,2.6,1,'round',.2,'plain',1,False,foil=False,gilt=False),lancet(0,FL+.7,1.1,2.4,1,'round',.2,'plain',1,False,foil=False,gilt=False)]
+  ashlar(EW,PL,H+.6,he,course=(.34,.44),w=(.7,1.1));plinth(EW,PL)
+  quoins(-EW/2+.05,PL,H+.6,ax=-1);quoins(EW/2-.05,PL,H+.6,ax=1)
+  string(EW+.1,FL,y=-.04);box(0,-.22,H+.45,EW+.2,.42,.3,pick(rock))
+  for s_,a in [(-1,3),(1,1)]:axis(k*(HX/2-EW/2)+s_*EW/2,-HY/2-EP/2,a);ashlar(EP,PL,H+.6,[]);plinth(EP,PL)
+ # --- centre pavilion: three-arch loggia on columns, a pediment with a roundel, banners
+ axis(0,-HY/2-CP,0);HP=H+1.3
+ ar=[]
+ for x in [-2.0,0,2.0]:
+  P=round_pts(x,PL,1.55,3.0);O=round_pts(x,PL,1.55,3.0,.26);ring(P,O,0,-.3,rock);ar.append((x-1.05,x+1.05,PL,PL+3.3,O+[(O[-1][0],PL),(O[0][0],PL)]))
+ for x in [-2.0+.0,0,2.0]:pass
+ for x in [-2.9,-1.0,1.0,2.9]:   # columns between the arches
+  cyl(x,-.25,PL+1.45,.2,2.7,pick(rock),14);cyl(x,-.25,PL+.1,.3,.2,pick(rock),8);cyl(x,-.25,PL+2.85,.3,.22,pick(rock),8)
+ hu=[lancet(x,FL+.9,.95,2.3,1,'round',.2,'plain',0,False,foil=False,gilt=False) for x in [-2.0,0,2.0]]
+ ashlar(CW,PL,HP,ar+hu,course=(.34,.44),w=(.7,1.1));plinth(CW,PL,[(-CW/2+.5,CW/2-.5,0,2)])
+ quoins(-CW/2+.05,PL,HP,ax=-1);quoins(CW/2-.05,PL,HP,ax=1)
+ string(CW+.1,FL+.05,y=-.04)
+ for s_,a in [(-1,3),(1,1)]:
+  axis(s_*CW/2,-HY/2-CP/2,a);hs_=[lancet(0,FL+.9,.8,2.1,1,'round',.18,'plain',0,False,foil=False,gilt=False)];ashlar(CP,PL,HP,hs_,course=(.34,.44),w=(.7,1.1));plinth(CP,PL);string(CP,FL+.05,y=-.04)
+ # loggia floor and back wall (the door is under the middle arch)
+ axis(0,-HY/2-CP,0)
+ box(0,1.1,PL/2,CW-.6,2.2,PL,pick(rock))
+ axis(0,-HY/2-.02,0);pointed_door(0,PL,1.4,2.6,1,2,shape='round')
+ for x in [-2.0,2.0]:lantern(x,PL+2.2)
+ axis(0,-HY/2-CP,0)
+ door_trigger(0,0);steps(0,-.05,4.0,PL,4,.4,.42,'newel')
+ # pediment
+ rise=.55*CW/2;axis(0,-HY/2-CP,0);box(0,-.24,HP-.15,CW+.3,.48,.32,pick(rock))
+ gable_ashlar(CW,HP,rise,[roundel(0,HP+1.05,.5,lobes=0)]);coping(CW+.6,HP+.05,.55*(CW+.6)/2,-.1,crockets=False,apex='ball',feet=False,w=.55,h=.3)
+ axis(0,-HY/2-CP/2-.1,0);roof(CW+.4,CP+3.0,HP-.2,.55,.32)
+ axis(0,-HY/2-CP-.32,0)
+ for x in [-2.9,2.9]:banner(x,FL-.4,'2c4a86',.5,2.0,emb='f2c75e')
+ axis();cupola(0,.3,H+3.35)
+ # --- chimneys on the hip
+ axis()
+ for x in [-5.0,5.0]:chimney(x,1.6,H+1.2,H+4.2,.9,cols=rock)
+ # --- east (+x) and west (-x) ends, back (+y)
+ for a,X0,L,(winx) in [(1,HX/2,HY,[-2.4,0,2.4]),(3,-HX/2,HY,[-2.4,0,2.4])]:
+  axis(X0*1,0,a);hs=[]
+  for x in winx:
+   hs.append(lancet(x,PL+.9,.85,2.4,1,'round',.18,'plain',0,False,foil=False,gilt=False))
+   hs.append(lancet(x,FL+.7,.85,2.2,1,'round',.18,'plain',0,False,foil=False,gilt=False))
+  ashlar(L,PL,H,hs,course=(.34,.44),w=(.7,1.15));plinth(L,PL);string(L,FL,y=-.04)
+  box(0,-.22,H-.15,L,.42,.3,pick(rock));quoins(-L/2+.05,PL,H,ax=-1);quoins(L/2-.05,PL,H,ax=1)
+ axis(0,HY/2,2);hb=[]
+ for x in [-7.2,-5.4,-3.6,-1.8,1.8,3.6,5.4,7.2]:
+  hb.append(lancet(x,PL+.9,.85,2.4,1,'round',.18,'plain',0,False,foil=False,gilt=False))
+  hb.append(lancet(x,FL+.7,.85,2.2,1,'round',.18,'plain',0,False,foil=False,gilt=False))
+ hb.append(pointed_door(0,PL,1.3,2.5,1,2,False,False,shape='round'))
+ ashlar(HX,PL,H,hb,course=(.34,.44),w=(.7,1.15));plinth(HX,PL,[(-1.2,1.2,0,2)]);string(HX,FL,y=-.04)
+ box(0,-.22,H-.15,HX,.42,.3,pick(rock))
+ door_trigger(0,0,'back');steps(0,-.05,2.2,PL,3,.36,.3,'newel')
+ axis()
+# ======================================================================================================================
+# WILLOWSHORE · the refugee infirmary (buildings/towns/willowshore-infirmary.webp): whitewashed timber hall, slate, wards
+# ======================================================================================================================
+canvas_c=['efe5cf','e9dec4','f3ead8','e4d8bc'];copper='b8743a'
+def timber_wall(L,z0,z1,posts,braces=(),girts=(),c_wall=None):
+ """whitewashed panels with a timber frame on the plane y=0: posts, girts, braces (x0,x1,up) between z0 and z1"""
+ wallbox(0,.12,(z0+z1)/2,L,.24,z1-z0,c_wall or wall)
+ box(0,-.1,z0+.08,L+.2,.24,.18,wood);box(0,-.1,z1-.08,L+.2,.24,.2,wood)
+ for z in girts:box(0,-.1,z,L+.2,.22,.18,wood)
+ for x in posts:box(x,-.09,(z0+z1)/2,.2,.22,z1-z0,pick([wood,dark,wood]))
+ for x0,x1,up in braces:
+  za,zb=(z0+.15,z0+1.1) if up else (z0+1.1,z0+.15);box((x0+x1)/2,-.07,(za+zb)/2,abs(x1-x0)+.08,.15,.18,wood,(zb-za)/(x1-x0))
+def sh_win(x,z,w=.8,style='lead'):win(x,0,z,w,True,style)
+def ward(x0,x1,y0,z_wall,z_out,dep):
+ """canvas lean-to ward against the wall (plane y0, outside -y): posts on stone pads, a sagging canvas roof, curtains"""
+ axis();L=x1-x0;xc=(x0+x1)/2;place("wall",xc,y0-dep/2,L,dep)
+ for x in [x0+.1,x1-.1]:
+  box(x,y0-dep+.1,.2,.5,.5,.4,pick(rock));box(x,y0-dep+.1,(z_out+.4)/2,.22,.22,z_out-.4,pick([wood,dark]))
+  box(x,y0-dep/2,z_out+.1+(z_wall-z_out)/2,.2,dep,.2,wood,0,(z_wall-z_out)/dep)
+ box(xc,y0-dep+.1,z_out+.08,L,.22,.2,wood);box(xc,y0-.12,z_wall,L,.24,.24,wood)
+ n=10;sl=(z_wall-z_out)/dep
+ for j in range(n):   # canvas roof in strips with a sag between the rafters
+  u=x0+(j+.5)*L/n;sag=.22*sin((j+.5)/n*pi)
+  for i in range(4):
+   v=y0-(i+.5)*dep/4;zz=z_out+(z_wall-z_out)*(1-(i+.5)/4)+.2-sag*sin((i+.5)/4*pi)
+   box(u,v,zz,L/n+.01,dep/4+.01,.05,pick(canvas_c),0,sl)
+ for j in range(6):   # front curtain with folds, a scalloped valance and rope ties
+  u=x0+.25+(j+.5)*(L-.5)/6
+  box(u,y0-dep+.08,(z_out+.6)/2+.05,(L-.5)/6+.01,.06+.03*(j%2),z_out-.6,pick(canvas_c))
+ for j in range(int(L/.6)):
+  u=x0+(j+.5)*L/int(L/.6);P=[(u+.3*cos(a),z_out-.05-.16*sin(a)) for a in np.linspace(0,pi,7)]
+  face(pick(canvas_c),*[(p,y0-dep-.02,q) for p,q in P])
+ for x in [x0+.35,x1-.35]:cyl(x,y0-dep-.02,z_out-.7,.06,.25,'a88a5a',8);box(x,y0-dep-.03,z_out-.4,.03,.03,.55,'a88a5a')
+ for x in [x0+.1,x1-.1]:pass
+ axis(xc,y0-dep+.12,0);ashlar(L-.4,0,.55,[],course=(.25,.3),w=(.4,.7));box(0,.0,.6,L-.3,.3,.1,pick(rock));axis()
+def willowshore():
+ palette(PAL['willowshore'])
+ HX,HY,H,FL,S,PL=14.0,7.6,4.7,2.95,.8,.6
+ axis();box(0,0,H/2,HX-.3,HY-.3,H,wall);place("wall",0,0,HX+.3,HY+.3)
+ RT=H-.3+S*(HY+.8)/2
+ axis(0,0,1);roof(HY+.8,HX+.6,H-.3,S,.36)
+ for a,X0 in [(1,HX/2),(3,-HX/2)]:axis(X0,0,a);pgable(HY,H,S*HY/2,0)
+ # --- front (-y): plinth, ground frame, upper frame, windows; three canvas wards along it
+ axis(0,-HY/2,0)
+ ashlar(HX,0,PL,[],course=(.25,.32));
+ timber_wall(HX,PL,FL,[-HX/2,-4.6,-2.4,-.2,2.0,4.4,HX/2],[(-4.6,-3.8,1),(4.4,3.6,1)])
+ timber_wall(HX,FL,H,[-HX/2,-5.4,-3.6,-1.6,.6,2.6,4.6,HX/2],[(-5.4,-4.8,1),(4.6,5.2,1),(-1.6,-1.0,1),(.6,1.2,0)])
+ for x in [-4.5,-1.1,2.3,5.6]:sh_win(x,FL+.85,.72,'roof')
+ for x in [-5.6,-2.6,.4]:pass
+ axis(0,-HY/2-.02,0);box(0,-.2,H-.28,HX+.4,.16,.16,copper)
+ for x in [-6.6,6.6]:cyl(x,-.3,(H-.4)/2+.2,.07,H-.4,copper,8)
+ for i,(x0,x1) in enumerate([(-6.6,-3.0),(-3.0,.6),(.6,4.2)]):ward(x0,x1,-HY/2,FL-.1,2.15,2.7)
+ axis(5.6,-HY/2,0);sh_win(0,PL+1.4,.85)
+ # --- east gable (+x): the entrance porch with its own gable, arched double door, lanterns, steps
+ axis(HX/2,0,1)
+ ashlar(HY,0,PL,[],course=(.25,.32))
+ timber_wall(HY,PL,FL,[-HY/2,-2.0,2.0,HY/2],[(-2.0,-2.8,1),(2.0,2.8,1)])
+ timber_wall(HY,FL,H,[-HY/2,-1.8,-.4,.4,1.8,HY/2],[(-1.8,-1.2,1),(1.8,1.2,1)])
+ sh_win(-2.9,PL+1.4,.8);sh_win(2.9,PL+1.4,.8)
+ sh_win(0,H+.95,.62,'roof')
+ box(0,-.1,H+.05,HY+.2,.22,.22,wood);box(0,-.1,H+S*HY/4,.2,.2,S*HY/2-.3,wood)
+ for k in [-1,1]:box(k*HY/4,-.12,H+S*HY/4,HY/2,.2,.2,wood,-k*S)
+ PW,PD,PH,PS=3.8,1.9,3.6,1.0
+ axis(HX/2+PD/2,0,0);box(0,0,PH/2,PD-.2,PW-.3,PH,wall);place("wall",0,0,PD+.1,PW+.3)
+ axis(HX/2+PD,0,1)
+ ashlar(PW,0,PL+.35,[(-1.0,1.0,0,4)],course=(.25,.32))
+ P=round_pts(0,PL,1.7,2.65);O=round_pts(0,PL,1.7,2.65,.3);ring(P,O,0,-.24,rock)
+ face(dark,*[(u,.02,z) for u,z in P])
+ for i in range(8):
+  u=-.85+(i+.5)*1.7/8;zt=PL+2.65-.85+sqrt(max(0,.85**2-u*u))
+  box(u,-.04,(PL+zt)/2,1.7/8-.02,.08,zt-PL-.05,pick([oak,'8c5a32','9a6638']))
+ for z in [PL+.6,PL+1.6]:
+  for k in [-1,1]:box(k*.42,-.1,z,.7,.03,.09,iron)
+ for k in [-1,1]:cyl(k*.18,-.12,PL+1.2,.07,.03,brass,10)
+ timber_wall(PW,PL+.35,PH,[-PW/2,PW/2],[]) if False else None
+ for k in [-1,1]:
+  box(k*(PW/2-.35),-.08,(PL+PH)/2,.7,.16,PH-PL,wall);box(k*(PW/2-.05),-.1,(PL+PH)/2,.2,.22,PH-PL,wood)
+ box(0,-.1,PH-.1,PW+.2,.22,.2,wood);box(0,-.08,PH-.45,PW-.4,.16,.5,wall)
+ pgable(PW,PH,PS*PW/2,0)
+ box(0,-.1,PH+PS*PW/4,.2,.2,PS*PW/2-.3,wood)
+ for k in [-1,1]:box(k*PW/4,-.12,PH+PS*PW/4,PW/2,.2,.2,wood,-k*PS);box(k*PW*.3,-.1,PH+PS*PW*.11,.18,.2,PS*PW*.2,wood)
+ lamp(-1.35,-.45,PL+2.2);lamp(1.35,-.45,PL+2.2)
+ door_trigger(0,0);steps(0,-.05,2.2,PL,3,.36,.32,'newel')
+ for k,a in [(-1,0),(1,2)]:
+  axis(HX/2+PD/2,k*PW/2,a);timber_wall(PD,PL,PH,[-PD/2,PD/2],[]);ashlar(PD,0,PL,[],course=(.25,.32))
+ axis(HX/2+PD/2+.2,0,1);roof(PW+.6,PD+.9,PH-.25,PS,.32)
+ # --- back (+y) and west gable (-x)
+ axis(0,HY/2,2)
+ ashlar(HX,0,PL,[(-5.0,-3.6,0,3)],course=(.25,.32))
+ timber_wall(HX,PL,FL,[-HX/2,-3.0,0,3.0,HX/2],[(-3.0,-2.2,1),(3.0,2.2,1)])
+ timber_wall(HX,FL,H,[-HX/2,-4.0,-1.4,1.4,4.0,HX/2],[(-4.0,-3.4,1),(4.0,3.4,1)])
+ for x in [-1.5,1.5,5.0]:sh_win(x,PL+1.4,.8)
+ for x in [-5.0,-2.5,0,2.5,5.0]:sh_win(x,FL+.85,.7,'roof')
+ axis(-4.3,HY/2,2);door(0,0,True,-1.3);site['doors'][-1]['role']='back'
+ axis(-HX/2,0,3)
+ ashlar(HY,0,PL,[],course=(.25,.32))
+ timber_wall(HY,PL,FL,[-HY/2,0,HY/2],[(0,-.8,1),(0,.8,1)])
+ timber_wall(HY,FL,H,[-HY/2,-1.6,1.6,HY/2],[])
+ for x in [-2.2,2.2]:sh_win(x,PL+1.4,.8);sh_win(x,FL+.85,.7,'roof')
+ sh_win(0,H+.95,.62,'roof');box(0,-.1,H+.05,HY+.2,.22,.22,wood)
+ for k in [-1,1]:box(k*HY/4,-.12,H+S*HY/4,HY/2,.2,.2,wood,-k*S)
+ # --- dormers on the front slope, chimneys
+ for x in [-2.3,2.6]:
+  axis(x,-HY/2+1.55,0);dormer(0,0,H+.15,'roof');axis(x,-HY/2+1.55,0);roof(2.2,2.3,H+.15+1.32-.95*.4,.95,.3)
+ axis()
+ for x,y in [(-3.0,.4),(4.4,.4)]:chimney(x,y,H+1.5,RT+1.5,1.0,pots=2)
+ box(0,0,RT+.38,HX+.7,.3,.26,pick(RIDGE))
+ axis()
+# ======================================================================================================================
+# NORTHGATE (Miernul pass) · the garrison infirmary: low thick grey stone, a very steep dark slate roof, end chimneys
+# ======================================================================================================================
+def grille_win(cx,z0,w=.75,h=1.0):
+ """small deep window: thick stone surround and lintel, warm glass, iron bars"""
+ face(light,*[(cx-w/2,-.0,z0),(cx+w/2,-.0,z0),(cx+w/2,-.0,z0+h),(cx-w/2,-.0,z0+h)])
+ for k in [-1,1]:
+  for i in range(3):box(cx+k*(w/2+.17),-.12,z0+(i+.5)*h/3,.34+.1*(i%2),.3,h/3-.02,pick(rock))
+ box(cx,-.14,z0+h+.2,w+.9,.34,.4,pick(rock));box(cx,-.18,z0-.1,w+.6,.4,.18,pick(rock))
+ for u in np.linspace(cx-w/2+.15,cx+w/2-.15,3):box(u,-.06,z0+h/2,.04,.04,h,iron)
+ for z in [z0+h*.35,z0+h*.7]:box(cx,-.06,z,w,.04,.04,iron)
+ return (cx-w/2-.4,cx+w/2+.4,z0-.2,z0+h+.42)
+def northgate():
+ palette(PAL['northgate'])
+ HX,HY,H,S,PL=15.0,8.0,3.7,1.55,.45
+ RT=H-.3+S*(HY+.7)/2
+ axis();box(0,0,H/2,HX-.4,HY-.4,H,rock[0]);place("wall",0,0,HX+.4,HY+.4)
+ axis(0,0,1);roof(HY+.7,HX-.1,H-.3,S,.34)
+ # parapet gables with built-in end chimneys
+ for sgn,a in [(1,1),(-1,3)]:
+  axis(sgn*HX/2,0,a)
+  hs=[grille_win(0,PL+1.0,.7,1.0),grille_win(0,H+1.4,.55,.8)]
+  ashlar(HY,0,H,hs[:1],course=(.32,.42),w=(.6,1.05));gable_ashlar(HY+.3,H,S*(HY+.3)/2+.3,hs[1:])
+  coping(HY+.8,H-.15,S*(HY+.8)/2+.2,-.08,crockets=False,apex=None,feet=True,w=.62,h=.4)
+  for x in [-HY/2+.05,HY/2-.05]:
+   z=0
+   while z<H:hh=min(.42,H-z);box(x,-.12,z+hh/2,.7,.3,hh-.03,pick(rock));z+=hh
+ for sgn in [1,-1]:axis();chimney(sgn*(HX/2-.55),0,H+2.0,RT+1.4,1.3,pots=0)
+ # front (-y): heavy round-arched door under a stone hood, grille windows, dormers, a realm banner
+ axis(0,-HY/2,0)
+ hf=[grille_win(x,PL+1.0) for x in [-5.6,-3.4,3.0,5.4]]
+ P=round_pts(0,PL,1.6,2.5);O=round_pts(0,PL,1.6,2.5,.38);hf.append((-1.3,1.3,0,PL+2.9,O+[(O[-1][0],0),(O[0][0],0)]))
+ ashlar(HX,0,H,hf,course=(.32,.42),w=(.6,1.05))
+ ring(P,O,0,-.3,rock);face(dark,*[(u,.02,z) for u,z in P])
+ for i in range(7):
+  u=-.8+(i+.5)*1.6/7;zt=PL+2.5-.8+sqrt(max(0,.8**2-u*u))
+  box(u,-.04,(PL+zt)/2,1.6/7-.02,.08,zt-PL-.05,pick([oak,dark,'5a3c28']))
+ for z in [PL+.5,PL+1.3,PL+2.0]:box(0,-.1,z,1.55,.04,.12,iron)
+ for i in range(5):gem(-.6+i*.3,-.12,PL+1.3,.04,iron)
+ cyl(.45,-.12,PL+1.15,.1,.03,iron,10)
+ # gabled stone hood on brackets over the door
+ axis(0,-HY/2-.6,0);roof(2.6,1.3,PL+2.95,.9,.28);axis(0,-HY/2-1.2,0);gable_ashlar(2.4,PL+2.95,1.0,[]) if False else None
+ axis(0,-HY/2,0)
+ for k in [-1,1]:box(k*1.15,-.45,PL+2.7,.3,.9,.3,pick(rock),0,0);box(k*1.15,-.3,PL+2.35,.26,.5,.5,pick(rock),0,-.6)
+ box(0,-.15,H-.1,HX,.32,.22,pick(rock))
+ for k in [-1,1]:
+  z=0
+  while z<H:hh=min(.42,H-z);box(k*(HX/2-.05),-.12,z+hh/2,.75,.3,hh-.03,pick(rock));z+=hh
+ lantern(-1.7,PL+2.2);banner(1.9,H-.25,'6e2a2a',.55,1.8,emb='c9ccd2')
+ door_trigger(0,0);steps(0,-.05,2.0,PL,2,.4,.3,None)
+ # dormers: stone faced, slate roofs
+ for x in [-4.4,4.4]:gdormer(x,-HY/2-.42,H-.3,1.2,2.6,1.15,1.45,'round')
+ # back (+y) with a plank back door, west/east done above
+ axis(0,HY/2,2)
+ hb=[grille_win(x,PL+1.0) for x in [-5.0,-2.5,2.5,5.0]]
+ hb.append((-.7,.7,0,PL+2.3))
+ ashlar(HX,0,H,hb,course=(.32,.42),w=(.6,1.05));box(0,-.15,H-.1,HX,.32,.22,pick(rock))
+ box(0,-.1,(PL+2.2)/2,1.2,.1,2.2-PL+.4,pick(rock));
+ for i in range(5):box(-.4+i*.2,-.17,PL+.95,.18,.06,1.9,pick([oak,dark]))
+ door_trigger(0,0,'back');steps(0,-.05,1.4,PL,2,.36,.25,None)
+ for x in [-HX/2+.05,HX/2-.05]:
+  z=0
+  while z<H:hh=min(.42,H-z);box(x,-.12,z+hh/2,.75,.3,hh-.03,pick(rock));z+=hh
+ # open stretcher shed against the east gable: posts, slate lean-to, stretchers on racks, a firewood stack
+ axis();X0=HX/2;Wd,L=2.6,5.4;Hh=2.9
+ for y in [-L/2,0,L/2]:
+  box(X0+Wd,y,.12,.42,.42,.24,pick(rock));box(X0+Wd,y,(Hh+.2)/2,.24,.24,Hh-.2,pick([wood,dark]));place("post",X0+Wd,y,.3,.3)
+  box(X0+Wd/2,y,Hh+.35,Wd+.3,.2,.2,wood,-.32)
+ box(X0+Wd,0,Hh,.24,L+.3,.24,wood);box(X0+.15,0,Hh+.8,.26,L+.3,.24,wood)
+ sl=.32;n=8;m=int(L/.34)+1
+ for i in range(n):
+  u=X0+(i+.5)*(Wd+.5)/n
+  for j in range(m+i%2):
+   v=-L/2-.25+(j+.5-i%2*.5)*(L+.5)/m
+   if abs(v)>L/2+.27:continue
+   box(u,v,Hh+1.05-sl*(u-X0),(Wd+.5)/n+.04,(L+.5)/m-.01,.1,pick(red),-sl)
+ for z in [.55,1.35]:   # rack with two stretchers each level
+  for y in [-1.4,1.3]:
+   box(X0+.9,y,z,1.5,.06,.06,wood);
+   for k in [-1,1]:box(X0+.9+k*.7,y,z/2,.06,.06,z,wood)
+   box(X0+.9,y,z+.06,1.4,.62,.04,'b8a888');
+   for k in [-1,1]:box(X0+.9,y+k*.3,z+.08,2.0,.05,.05,oak)
+ for i in range(4):
+  for j in range(6-i):cyl(X0+Wd-.5,-2.2+j*.3+i*.15,.15+i*.27,.13,1.0,'6e4a30',8) if False else st.hlog(X0+Wd-.55,-2.4+j*.29+i*.145,.15+i*.26,.13,.9,ax='x')
+ place("wood",X0+Wd-.55,-1.6,1.0,1.9)
+ place("rack",X0+.9,0,1.6,3.4)
+ axis()
+# ======================================================================================================================
+RECIPES={'fernvale':fernvale,'lakenhold':lakenhold,'willowshore':willowshore,'northgate':northgate}
 if __name__=='__main__':
  arg=sys.argv[1] if len(sys.argv)>1 else 'fernvale'
  if arg=='list':print(' '.join(RECIPES));sys.exit()
