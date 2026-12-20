@@ -92,6 +92,25 @@
     { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
     { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, note: 'blue-slate chapel with bell tower' },
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
+    /* regional villager houses · tools/buildings/regional_houses.py (20 Dec 2026): homes for the realms that had none of their own
+       (ART-DIRECTION-SETTLEMENTS §3 R2–R6), plus two more Talchor shapes. Different footprint, storeys, roof form and entrance per house */
+    ...[['ura-veranda', 'terracotta plaster on a river-stone plinth · thatch hip · veranda'], ['ura-longhouse', 'long single storey · thatch · porch on posts · cloth hangings'],
+      ['ura-granary-home', 'house + raised granary on staddle stones under one thatch'], ['ura-twostorey', 'two storeys · timber gallery on two sides · thatch hip']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'farm'], style: ['urathal'], biome: ['plain', 'temperate', 'lake', 'swamp'], note })),
+    ...[['nol-courtyard', 'honey brick + lime-wash · flat roof · walled court with a wagon arch · pennant'], ['nol-flat', 'two storeys stepped back · roof terrace · vigas'],
+      ['nol-tilehouse', 'low honey-tile hip · brick arcade porch']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'market'], style: ['noluth'], biome: ['plain', 'temperate'], note })),
+    ...[['nir-clapboard', 'sea-green clapboard on sandstone · low upturned shingles · buoys'], ['nir-balcony', 'two storeys · iron-railed balcony'],
+      ['nir-pilehouse', 'raised on dark timber piles · long porch · stair']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['nirtal'], biome: ['lake', 'coast', 'swamp', 'temperate'], note })),
+    ...[['pal-narrow', 'three storeys · gable to the street · hoist beam · loading doors'], ['pal-warehouse-home', 'twin gables · loading arch · warehouse mark'],
+      ['pal-corner', 'corner tower wing with hip roof + two-storey wing']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'market'], style: ['palfren'], biome: ['coast', 'lake'], tier: ['village', 'town', 'capital'], note })),
+    ...[['nul-granite', 'granite + log upper · very steep snowy slate · wind porch'], ['nul-loghouse', 'long two storeys · snow dormers · woodpile shelter'],
+      ['nul-porch', 'single storey granite · steep slate down low · gabled wind porch']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['nuleth'], biome: ['snow', 'mine'], note })),
+    { id: 'building-tal-semi', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'semi-detached pair cottage · two doors · red tile' },
+    { id: 'building-tal-bay', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake'], note: 'stone + half-timber · two-storey bay window · green tile hip' },
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
   /* props · hero_house.py / mira_house.py / market.py / kit.py / street.py */
