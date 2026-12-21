@@ -120,16 +120,26 @@ function flagTextures(THREE, N, seed, n = 4) {
 // sunk or tilted (height map → normal map), tones from warm beige to grey, stains, cracks, moss and dirt in the joints
 // (thicker toward the square's edges and wherever the world noise says damp), and a wide grime layer over all of it.
 // Canvas (X, Y) = world (x0 + X / ppm, z0 + Y / ppm).
-function squareTextures(THREE, W, D, seed, maxPx) {
+// v98.1530 · the square's paving per town (L.plaza.pave from js/town3d/fountains.js): stone size (min, + random), colours, moss
+const SQUARE_LOOK = {
+  slab: { w: [0.9, 0.7], d: [0.8, 0.5], cols: ['#b4afa2', '#a9a598', '#9b968a', '#bdb8aa', '#8f8a7e', '#c4bfb2'], base: '#4a463e' },
+  granite: { w: [1.0, 0.6], d: [0.9, 0.4], cols: ['#8b9096', '#7e838a', '#9aa0a6', '#747980', '#a3a8ad', '#6e737a'], base: '#35383c', moss: 0.4 },
+  brick: { w: [0.42, 0.06], d: [0.2, 0.02], cols: ['#c8955a', '#b9824a', '#d4a46a', '#a8763f', '#c48a52'], base: '#6e4a2e', moss: 0.3 },
+  tile: { w: [0.55, 0.04], d: [0.55, 0.02], cols: ['#b4623e', '#a9553a', '#c0724a', '#9e4c34', '#b86a44'], base: '#5a3828', moss: 0.3 },
+  sand: { w: [0.28, 0.25], d: [0.26, 0.2], cols: ['#d8cba8', '#c9bb96', '#e2d6b6', '#b8aa86', '#cfc29e'], base: '#8a7e62', moss: 0.2 },
+  radial: { w: [0.3, 0.22], d: [0.28, 0.16], cols: ['#bba98a', '#a2906f', '#c6b697', '#958264', '#b09c7c'], base: '#5a4e3c' },
+  mosaic: { w: [0.42, 0.06], d: [0.2, 0.02], cols: ['#d4a46a', '#c8955a', '#e6cfa0', '#b9824a'], base: '#6e4a2e', moss: 0.2, star: ['#2f6f9a', '#d9822b'], starR: 7.5 },
+};
+function squareTextures(THREE, W, D, seed, maxPx, look = {}) {
   const r = rng(seed), n = vnoise(seed + 3), ppm = Math.min(80, maxPx / Math.max(W, D)), NW = Math.ceil(W * ppm), ND = Math.ceil(D * ppm);
   const cv = () => { const c = document.createElement('canvas'); c.width = NW; c.height = ND; return [c, c.getContext('2d')] };
   const [ca, a] = cv(), [ch, h] = cv(), M = v => v * ppm, col = new THREE.Color();
-  a.fillStyle = '#4b4435'; a.fillRect(0, 0, NW, ND); h.fillStyle = '#202020'; h.fillRect(0, 0, NW, ND);
-  const cols = ['#bba57f', '#a8916c', '#c6b28c', '#9d8a6d', '#8f8372', '#b6a78a', '#a39a86', '#c0ab84', '#94866c'];
+  a.fillStyle = look.base || '#4b4435'; a.fillRect(0, 0, NW, ND); h.fillStyle = '#202020'; h.fillRect(0, 0, NW, ND);
+  const cols = look.cols || ['#bba57f', '#a8916c', '#c6b28c', '#9d8a6d', '#8f8372', '#b6a78a', '#a39a86', '#c0ab84', '#94866c'], SW = look.w || [0.6, 0.75], SD = look.d || [0.55, 0.5];
   const J = 0.045, stones = [];
   for (let z = 0; z < D;) {
-    const dd = 0.55 + r() * 0.5;
-    for (let x = -r() * 0.6; x < W;) { const ww = 0.6 + r() * 0.75; stones.push([x, z, ww, dd]); x += ww }
+    const dd = SD[0] + r() * SD[1];
+    for (let x = -r() * SW[0]; x < W;) { const ww = SW[0] + r() * SW[1]; stones.push([x, z, ww, dd]); x += ww }
     z += dd;
   }
   for (const [sx, sz, ww, dd] of stones) {
@@ -160,10 +170,15 @@ function squareTextures(THREE, W, D, seed, maxPx) {
   for (const [sx, sz, ww, dd] of stones) for (const [x0, z0, x1, z1] of [[sx, sz, sx + ww, sz], [sx, sz, sx, sz + dd]]) {
     const L = Math.hypot(x1 - x0, z1 - z0);
     for (let t = 0; t < L; t += 0.07) { const x = x0 + (x1 - x0) * t / L, z = z0 + (z1 - z0) * t / L, edge = Math.min(x, z, W - x, D - z), p = 0.12 + Math.max(0, n(x + 30, z, 2.2) - 0.45) * 1.6 + (edge < 2 ? 0.35 : 0);
-      if (r() > p) continue; a.globalAlpha = 0.45 + r() * 0.4; a.fillStyle = ['#56652f', '#4a5a2a', '#68713b', '#3f4a26', '#5a4e38'][Math.floor(r() * 5)];
+      if (r() > p * (look.moss ?? 1)) continue; a.globalAlpha = 0.45 + r() * 0.4; a.fillStyle = ['#56652f', '#4a5a2a', '#68713b', '#3f4a26', '#5a4e38'][Math.floor(r() * 5)];
       a.beginPath(); a.ellipse(M(x + (r() - 0.5) * 0.05), M(z + (r() - 0.5) * 0.05), M(0.035 + r() * 0.06 * (edge < 2 ? 1.6 : 1)), M(0.03 + r() * 0.04), r() * 3, 0, 7); a.fill() }
   }
   a.globalAlpha = 1;
+  // v98.1530 · a glazed eight-point star round the fountain (Noluth plazas · js/town3d/fountains.js pave 'mosaic')
+  if (look.star) { const [cx, cz] = look.at || [W / 2, D / 2];
+    for (const [c, k] of [[look.star[0], 1], [look.star[1], 0.66], [look.star[0], 0.4]]) { a.globalAlpha = 0.85; a.fillStyle = c; a.beginPath();
+      for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2, rr = (i % 2 ? 0.5 : 1) * (look.starR || 7.5) * k; a.lineTo(M(cx + Math.cos(t) * rr), M(cz + Math.sin(t) * rr)) } a.closePath(); a.fill() }
+    a.globalAlpha = 1 }
   // wide grime and sun-faded patches: low-res noise multiplied over the whole square
   { const k = 4, gw = Math.ceil(W * k), gd = Math.ceil(D * k), c = document.createElement('canvas'); c.width = gw; c.height = gd; const q = c.getContext('2d'), id = q.createImageData(gw, gd);
     for (let y = 0; y < gd; y++) for (let x = 0; x < gw; x++) { const v = n(x / k - 11, y / k + 5, 3.5), e = Math.min(x, y, gw - x, gd - y) / k, d = 255 * Math.min(1, 0.78 + v * 0.3 + Math.min(e, 2) * 0.03), i = (y * gw + x) * 4;
@@ -292,7 +307,8 @@ export function buildRoads(THREE, S, L, opt = {}) {
   if (PR) {
     // flagstones out to the inner road edges (+ 0.15 m under the cobbles, so no seam shows)
     const x0 = PR.x0 - 0.15, x1 = PR.x1 + 0.15, z0 = PR.z0 - 0.15, z1 = PR.z1 + 0.15, T = 3.6, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
-    const [ca, cn] = opt.oldSquare ? flagTextures(THREE, N, seed + 2) : squareTextures(THREE, x1 - x0, z1 - z0, seed + 2, N * 2);
+    const look = { ...(SQUARE_LOOK[L.plaza.pave] || {}), at: [(L.plaza.x || 0) - x0, (L.plaza.z || 0) - z0] };
+    const [ca, cn] = opt.oldSquare ? flagTextures(THREE, N, seed + 2) : squareTextures(THREE, x1 - x0, z1 - z0, seed + 2, N * 2, look);
     const uv = g.attributes.uv; if (opt.oldSquare) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / T, uv.getY(i) * (z1 - z0) / T);
     g.translate((x0 + x1) / 2, -(z0 + z1) / 2, 0);   // plane XY → ground XZ after the −90° turn (y → −z)
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(THREE, ca, true), normalMap: tex(THREE, cn, false), normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));

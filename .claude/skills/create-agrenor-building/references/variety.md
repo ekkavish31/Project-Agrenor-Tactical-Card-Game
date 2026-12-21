@@ -27,6 +27,21 @@ A recipe is `dict(palette=..., wear=..., plinth=..., plot=..., build=...)`; `bui
 `house(x,y,w,d,h,slope,a,n,hip=)`, `veranda(...)`, `at(dx,dy)` (shift a whole group), `chimneys`, `pots`, `barrels`,
 `crates`, `porch_vines`, `door_vines`, `sign`, `pilasters`, `stall_*`, `rwing_*`, `gallery`, and the signature props
 `ore_cart`, `cart`, `banners`, `woodpile`.
+Roof material: `roof='tile'` (default) · `'plank'` (shakes) · `'slate'` (flat slates, stone texture) · `'thatch'` (thick bumpy straw rows);
+`palette` maps the tile/slate/plank colours and the ridge colours (`RIDGE_SLATE`, `RIDGE_THATCH`, `RIDGE_BROWN`).
+The main wing may change length D and storeys: keep its front at y=-7 (`house(-.65, -7+D/2, 5.95, D, …)`) so the entrance group fits;
+use n≠5 bays when D≠12. Signs by realm: `sign()` (Talchor hanging iron) · `plaque()` (Nuleth, flat on the wall) · `cloth_sign()` (Urathal, Noluth) ·
+`buoys()` (Nirtal) · `marks()` (Palfren warehouse marks). Signature props of the later towns: `millstones` `rowboat` `hoist` `trellis` `amphorae`
+`granary` `chainpost` `pennants` `spare_wheels` `belfry` `windbreak` `piles`.
+
+## The 12 towns in the game (20 Dec 2026)
+
+Every town except Fernvale has a recipe: deepcairn lakenhold thornwatch northgate brookmere willowshore haven vinehollow palasa nirasa nolasa nulasa.
+Build for the game with the shared atlas (no embedded PNGs, ~2.5–4.6 MB gz each):
+`AGRENOR_ATLAS=agrenor-atlas-v1 python3 scripts/hotel.py <town>` → gzip → `assets/village-town/3d/building-inn-<town>.glb.gz` + `.site.json`.
+The catalog row `building-inn-<town>` (`js/asset-catalog-3d.js` INN_TOWNS, `only: [town]`) makes `js/town3d/layouts/town.js` give the town's
+2D inn place its own inn; then rebake the town (`node tools/bake-town-plans.cjs 8810 <town>`). The snow overlay (`<recipe> snow`) is not loaded by the game yet.
+
 Limits today: the main wing keeps the Fernvale width and the entrance group (door, sign, pilasters, pots) stays tied to it;
 right-wing pieces (`rwing_*`, `gallery`) assume the Fernvale right wing size. Thornwatch (log walls, plank roof) needs new wall/roof modules.
 Check a recipe with `node scripts/check-inn.cjs inn-<recipe>`.
