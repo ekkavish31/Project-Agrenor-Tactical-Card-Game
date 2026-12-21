@@ -12,6 +12,8 @@ rock='b89982 c9ab8f d7b799 e4c7a6 b89c8b'.split()
 red='913e31 ad5038 b35035 9d4834 b85c3d 9d4431 b24c36 96402e'.split()
 leaves='354619 65721a 819324 496121 2e521a 698c29'.split()
 V=[];C=[];F=[];lamps=[]
+# extra colours that take the plaster / wood-grain texture (regional houses add theirs: terracotta plaster, thatch, clapboard)
+PLASTERS=set();GRAINS=set()
 def axis(x=0,y=0,a=0):
  global X,Y,A,B
  X,Y,A,B=x,y,round(cos(a*pi/2)),round(sin(a*pi/2))
@@ -37,8 +39,8 @@ def face(c,*p):
  if c in TYP:typ=TYP[c]
  elif c in red:typ=1
  elif c in rock:typ=2
- elif c==wall:typ=3
- elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523','c0783c','b36d36'):typ=4
+ elif c==wall or c in PLASTERS:typ=3
+ elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523','c0783c','b36d36') or c in GRAINS:typ=4
  elif c in (light,'ffdf68'):typ=5
  elif c in leaves:typ=6
  if len(p)==4:

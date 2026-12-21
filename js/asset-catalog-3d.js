@@ -51,7 +51,14 @@
     { id: 'building-shop-a', role: 'shop', group: 'shop', src: 'village-town/shop.webp' },
     { id: 'building-bakery-a', role: 'bakery', group: 'bakery', tier: ['village', 'town', 'capital'] },
     { id: 'building-healer-a', role: 'healer', group: 'healer', src: 'village-town/healer.webp', note: 'blue-grey tile = faith / healing (ART-DIRECTION R1)' },
-    { id: 'building-market-fv', role: 'market', group: 'market', place: ['market', 'plaza'], only: ['fernvale'], src: 'village-town/market.webp', note: 'Fernvale market at 2D-map size · stalls attached' },
+    { id: 'building-market-fv', role: 'market', group: 'market', place: ['market', 'plaza'], only: ['fernvale'], src: 'village-town/market.webp', note: 'Fernvale market · rebuilt from the painting by tools/buildings/market_hall.py (Hotel parts, 20 Dec); its goods are MARKET_YARD.fernvale in layouts/markets.js' },
+    // 20 Dec 2026 · each market town its own market hall (tools/buildings/market_hall.py recipes · lot + yard in js/town3d/layouts/markets.js)
+    { id: 'building-market-haven', role: 'market', group: 'market-quay', place: ['market', 'waterfront'], tier: ['capital'], only: ['haven'], note: 'quay fish hall on a boardwalk · slate-blue tiles · pent arcade · hoist' },
+    { id: 'building-market-nirasa', role: 'market', group: 'market-arcade', place: ['market', 'plaza'], tier: ['capital'], only: ['nirasa'], note: 'ochre arcaded hall · five round arches · teal hip roof' },
+    { id: 'building-market-nolasa', role: 'market', group: 'market-barn', place: ['market', 'plaza'], tier: ['capital'], only: ['nolasa'], note: 'caravan barn · board-and-batten · cupola · striped tents' },
+    { id: 'building-market-palasa', role: 'market', group: 'market-exchange', place: ['market', 'plaza'], tier: ['capital'], only: ['palasa'], note: 'grain exchange on columns · brick-infill hall · bell cupola · outside stair' },
+    { id: 'building-market-nulasa', role: 'market', group: 'market-lodge', place: ['market', 'plaza'], tier: ['capital'], only: ['nulasa'], note: 'log lodge on a stone plinth · steep slate · braziers · fur gallery' },
+    { id: 'building-market-lakenhold', role: 'market', group: 'market-royal', place: ['market', 'waterfront'], tier: ['capital'], only: ['lakenhold'], note: 'royal stone hall · pointed arcade · stepped gable · clock tower' },
     { id: 'building-shop-fv', role: 'shop', group: 'shop', only: ['fernvale'], src: 'village-town/shop.webp', note: 'Fernvale item shop · built by tools/buildings/item_shop.py (Hotel parts, 19 Dec), not the kit recipe; its goods are SHOP_YARD in layouts/fernvale.js' },
     /* one item shop per town (tools/buildings/item_shops.py, 20 Dec 2026): each its own body, land plot (fence · lot surface, apron, edge)
        and yard ([model, x, z, rot] in the GLB frame, front = +z), read by layouts/town.js */
@@ -66,7 +73,7 @@
     { id: 'building-shop-palasa', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['palasa'], src: 'village-town/shop.webp', fence: {type: 'stone', shape: 'ring'}, lot: {surf: 'terracotta', apron: 'flag', edge: 'flowers'}, yard: [['shop-palasa-amphora-rack', -4.0, 4.6, 0], ['shop-palasa-vine-arbour', 3.2, 5.2, 0], ['garden-stone-planter', -1.8, 5.0, 0], ['mira-garden-bench', 5.6, 1.2, -1.57]], note: 'stone plinth, wraparound veranda, thatch hip' },
     { id: 'building-shop-vinehollow', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['vinehollow'], src: 'village-town/shop.webp', fence: {type: 'hedge', shape: 'court'}, lot: {surf: 'meadow', apron: 'terracotta', edge: 'flowers'}, yard: [['shop-vinehollow-barrel-cradle', -3.5, 4.0, 0], ['market-barrel', 3.8, 3.6, 0], ['street-cart', 4.8, -0.6, 1.57], ['garden-stone-planter', 1.4, 3.8, 0]], note: 'terracotta, barrel tiles, vine pergola, cellar door' },
     { id: 'building-shop-nulasa', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['nulasa'], src: 'village-town/shop.webp', fence: {type: 'wood', shape: 'ring'}, lot: {surf: 'snow', apron: 'slate', edge: 'stones'}, yard: [['shop-nulasa-fur-sled', -3.4, 4.6, 0.2], ['street-woodpile', 3.8, 3.0, 0], ['war-brazier', 1.4, 4.6, 0], ['shop-nulasa-wind-screen', -5.0, 0.8, 1.57]], note: 'granite and logs, very steep slate, windbreak porch' },
-    { id: 'building-forge-fv', role: 'smith', group: 'smith', only: ['fernvale'], src: 'village-town/forge.webp', note: 'Fernvale forge at 2D-map size · anvil + hearth under the shed' },
+    { id: 'building-forge-fv', role: 'smith', group: 'smith', only: ['fernvale'], src: 'village-town/forge.webp', note: "Fernvale forge · built by tools/buildings/forge.py (Hotel parts, 20 Dec), not the kit recipe: open work shed with the hearth, wood-store bay, west lean-to; its yard is site.json 'yard' / FORGE_YARD in layouts/fernvale.js" },
     { id: 'building-healer-fv', role: 'healer', group: 'healer', only: ['fernvale'], src: 'village-town/healer.webp', note: 'Fernvale clinic at 2D-map size' },
     /* temples (tools/buildings/temples.py · 20 Dec 2026, user: every town that has a temple gets its own building, plot and yard decor).
        `yard` = the temple's own decor [model, x, z, rot] in its GLB frame (door side +z), placed with it by towngen like HERO_YARD;
@@ -151,7 +158,11 @@
     { id: 'building-thornwatch-log-home', role: 'house', group: 'house-log', place: ['street', 'yard-home', 'forest-edge', 'camp'], biome: ['forest', 'snow'], tier: ALL_TIERS, src: 'village-town/buildings/towns/thornwatch-log-home.webp' },
     { id: 'building-talmir-customs', role: 'hall', group: 'customs', place: ['gate', 'street'], tier: ['town', 'camp'], max: 1, src: 'village-town/buildings/towns/talmir-customs-house.webp', note: 'border customs · blue awning' },
     { id: 'building-talmir-toll-fort', role: 'gate', group: 'fort', place: ['gate', 'roadside'], tier: ['town', 'camp'], max: 1, src: 'village-town/buildings/towns/talmir-toll-fort.webp', note: 'two stone towers either side of the gate hall' },
-    { id: 'building-willowshore-infirmary', role: 'healer', group: 'healer', biome: ['lake', 'coast', 'temperate'], src: 'village-town/buildings/towns/willowshore-infirmary.webp', note: 'blue slate · field tents along the side' },
+    { id: 'building-willowshore-infirmary', role: 'healer', group: 'healer', only: ['willowshore'], biome: ['lake', 'coast', 'temperate'], src: 'village-town/buildings/towns/willowshore-infirmary.webp', note: 'healer.py willowshore (20 Dec 2026) · whitewashed timber hall, blue slate, three canvas wards' },
+    /* one healer house per town that has one (tools/buildings/healer.py · 20 Dec 2026 · user: no two towns alike in building, plot or yard) */
+    { id: 'building-healer-lakenhold', role: 'healer', group: 'healer', only: ['lakenhold'], place: ['plaza', 'street'], biome: ['lake', 'temperate', 'any'], tier: ['capital'], max: 1, note: 'royal hospital · two storeys grey ashlar, blue slate hips, loggia, bell cupola' },
+    { id: 'building-healer-northgate', role: 'healer', group: 'healer', only: ['northgate'], biome: ['snow', 'any'], tier: ['town', 'camp'], max: 1, note: 'garrison infirmary · low grey stone, steep slate, end chimneys, stretcher shed' },
+    { id: 'building-healer-nirasa', role: 'healer', group: 'healer', only: ['nirasa'], place: ['waterfront', 'street'], biome: ['coast', 'lake', 'any'], tier: ['capital'], max: 1, note: 'harbour clinic on piles · white plaster, blue timber, verandah, lookout' },
     { id: 'building-willowshore-ferry-shelter', role: 'water', group: 'ferry', place: ['waterfront'], biome: ['lake', 'coast'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/willowshore-ferry-shelter.webp', note: 'open pavilion on a plank deck · walkable' },
     { id: 'building-brookmere-watermill', role: 'work', group: 'mill', place: ['waterfront', 'farm'], biome: ['temperate', 'lake', 'forest'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/brookmere-watermill.webp', note: 'needs a stream on its wheel side' },
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
@@ -162,6 +173,43 @@
        (js/town3d/layouts/town.js prefers it). Fernvale keeps Hotel V5 itself (layouts/fernvale.js). Shared atlas agrenor-atlas-v1 */
     ...INN_TOWNS.map(([t, note]) => ({ id: 'building-inn-' + t, role: 'inn', group: 'inn-v5', style: ['common'], tier: ALL_TIERS, only: [t], note })),
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
+    /* regional villager houses · tools/buildings/regional_houses.py (20 Dec 2026): homes for the realms that had none of their own
+       (ART-DIRECTION-SETTLEMENTS §3 R2–R6), plus two more Talchor shapes. Different footprint, storeys, roof form and entrance per house */
+    ...[['ura-veranda', 'terracotta plaster on a river-stone plinth · thatch hip · veranda'], ['ura-longhouse', 'long single storey · thatch · porch on posts · cloth hangings'],
+      ['ura-granary-home', 'house + raised granary on staddle stones under one thatch'], ['ura-twostorey', 'two storeys · timber gallery on two sides · thatch hip']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'farm'], style: ['urathal'], biome: ['plain', 'temperate', 'lake', 'swamp'], note })),
+    ...[['nol-courtyard', 'honey brick + lime-wash · flat roof · walled court with a wagon arch · pennant'], ['nol-flat', 'two storeys stepped back · roof terrace · vigas'],
+      ['nol-tilehouse', 'low honey-tile hip · brick arcade porch']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'market'], style: ['noluth'], biome: ['plain', 'temperate'], note })),
+    ...[['nir-clapboard', 'sea-green clapboard on sandstone · low upturned shingles · buoys'], ['nir-balcony', 'two storeys · iron-railed balcony'],
+      ['nir-pilehouse', 'raised on dark timber piles · long porch · stair']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['nirtal'], biome: ['lake', 'coast', 'swamp', 'temperate'], note })),
+    ...[['pal-narrow', 'three storeys · gable to the street · hoist beam · loading doors'], ['pal-warehouse-home', 'twin gables · loading arch · warehouse mark'],
+      ['pal-corner', 'corner tower wing with hip roof + two-storey wing']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'market'], style: ['palfren'], biome: ['coast', 'lake'], tier: ['village', 'town', 'capital'], note })),
+    ...[['nul-granite', 'granite + log upper · very steep snowy slate · wind porch'], ['nul-loghouse', 'long two storeys · snow dormers · woodpile shelter'],
+      ['nul-porch', 'single storey granite · steep slate down low · gabled wind porch']]
+      .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['nuleth'], biome: ['snow', 'mine'], note })),
+    { id: 'building-tal-semi', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'semi-detached pair cottage · two doors · red tile' },
+    { id: 'building-tal-bay', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake'], note: 'stone + half-timber · two-storey bay window · green tile hip' },
+  ]);
+  /* one forge per town (tools/buildings/forge.py + forge_recipes.py, 20 Dec 2026 · user: every town's forge different in body, plot and yard).
+     Each body's site.json carries `plot` (size, fence model, surface, gate side) and `yard` ([prop, x, z, rot], GLB frame, door side +z).
+     Not placed in any town map yet: a later pass adds forge places to the towns (user chose models first, 20 Dec). */
+  const FG = { kind: 'building', role: 'smith', group: 'smith', tier: SETTLED, season: ['any'], place: ['street', 'yard-work'] };
+  add(FG, [
+    { id: 'building-forge-brookmere', only: ['brookmere'], style: ['talchor'], biome: ['temperate'], note: "farrier's forge · long low half-timber · green tiles · lean-to shed · hedge" },
+    { id: 'building-forge-willowshore', only: ['willowshore'], style: ['talchor'], biome: ['lake'], note: 'one storey · white boards · hipped blue slate · lake deck · picket' },
+    { id: 'building-forge-deepcairn', only: ['deepcairn'], style: ['talchor'], biome: ['mine'], note: 'all stone · steep grey slate · shed on the west · ore pile and cart · no fence' },
+    { id: 'building-forge-northgate', only: ['northgate'], style: ['talchor'], biome: ['snow'], note: 'garrison armoury forge · long stone + half-timber · armour racks · blue banner · stone court' },
+    { id: 'building-forge-thornwatch', only: ['thornwatch'], style: ['talchor'], biome: ['forest'], tier: ALL_TIERS, note: 'log forge · terracotta · log lean-to · charcoal kiln · rail fence' },
+    { id: 'building-forge-lakenhold', only: ['lakenhold'], style: ['talchor'], biome: ['lake'], note: 'royal smithy · stone + plaster · hipped blue slate · stone arcade · iron railing' },
+    { id: 'building-forge-haven', only: ['haven'], style: ['palfren'], biome: ['coast'], note: 'tall white-washed warehouse forge · hoist beam · anchors · flagstones' },
+    { id: 'building-forge-nirasa', only: ['nirasa'], style: ['nirtal'], biome: ['lake'], note: 'green clapboard on sandstone · low green roof · deck · buoy sign · boardwalk' },
+    { id: 'building-forge-nolasa', only: ['nolasa'], style: ['noluth'], biome: ['plain'], note: 'honey brick · low hipped honey tiles · striped canvas work area · trade flag · wheels' },
+    { id: 'building-forge-palasa', only: ['palasa'], style: ['urathal'], biome: ['plain'], note: 'red plaster on river stone · hipped dark tiles · water wheel works the bellows' },
+    { id: 'building-forge-vinehollow', only: ['vinehollow'], style: ['urathal'], biome: ['plain'], note: 'small red-plaster forge · straw-coloured roof · barrel hoops for the wine · vine trellis' },
+    { id: 'building-forge-nulasa', only: ['nulasa'], style: ['nuleth'], biome: ['snow'], note: 'granite + log upper · very steep dark slate · closed porch · carved wall sign · palisade' },
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
   /* props · hero_house.py / mira_house.py / market.py / kit.py / street.py */
@@ -204,6 +252,7 @@
     { id: 'wall-watchtower', role: 'tower', with: ['gate', 'any'], place: ['roadside', 'perimeter', 'camp'], biome: ['forest', 'temperate', 'plain', 'snow', 'mine'], max: 1, src: 'world/watchtower.webp', note: 'with its own palisade ring' },
     /* batch 5 · low plants (tools/buildings/trees.py, foliage atlas v2) */
     { id: 'plant-bush', role: 'garden', with: ['any'], place: ['garden', 'yard-home', 'street', 'roadside', 'forest-edge', 'plaza'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: 'village-town/nature/bush-small.webp', file: 'village-town/3d/plant-bush.glb' },
+    { id: 'plant-juniper', role: 'garden', with: ['any'], place: ['garden', 'yard-home', 'roadside', 'forest-edge', 'gate'], biome: ['snow', 'mine', 'forest'], note: 'low dark-green juniper · cold hills (20 Dec 2026)' },
     { id: 'plant-bush-flowers', role: 'garden', with: ['house', 'inn', 'temple', 'healer', 'any'], place: ['garden', 'yard-home', 'plaza', 'temple-grounds'], biome: ['temperate', 'plain', 'lake', 'coast'], season: ['spring', 'summer'], tier: SETTLED, src: 'village-town/nature/w1-bush-flowers.webp', file: 'village-town/3d/plant-bush-flowers.glb' },
     { id: 'plant-hedge', role: 'garden', with: ['house', 'temple', 'hall', 'any'], place: ['garden', 'yard-home', 'perimeter', 'plaza'], biome: ['temperate', 'plain', 'lake', 'coast'], tier: SETTLED, src: 'village-town/decor/hedge-row.webp', file: 'village-town/3d/plant-hedge.glb', note: '4 m long, chains like a fence' },
     { id: 'plant-reeds', role: 'water', with: ['any'], place: ['waterfront'], biome: ['swamp', 'lake', 'coast', 'temperate'], src: 'village-town/nature/w1-reeds.webp', file: 'village-town/3d/plant-reeds.glb', note: 'no blocker · water edge only' },
@@ -324,6 +373,23 @@
     { id: 'kit-coal-pile', role: 'work', with: ['smith'], place: ['yard-work'] },
     { id: 'kit-ore-cart', role: 'work', with: ['smith'], place: ['yard-work', 'roadside'], biome: ['any'], w: 1.4 },
     { id: 'kit-sign-forge', role: 'sign', with: ['smith'], sig: true, place: ['yard-work', 'street'], style: ['talchor'] },
+    /* forge yard props (tools/buildings/forge.py PROPS, 20 Dec 2026) · each forge's site.json `yard` places its own set */
+    ...['anvil', 'quench', 'grindstone', 'bench', 'tools', 'woodpile', 'barrels', 'keg', 'coal', 'ingots'].map(n => ({ id: 'forge-' + n, role: 'work', with: ['smith'], place: ['yard-work'] })),
+    { id: 'forge-weapons', role: 'military', with: ['smith', 'gate'], place: ['yard-work'], tier: ['town', 'capital', 'camp'], note: 'swords and spears on a rack' },
+    { id: 'forge-armor', role: 'military', with: ['smith'], place: ['yard-work'], tier: ['town', 'capital'], note: 'armour stand' },
+    { id: 'forge-horseshoe', role: 'work', with: ['smith', 'farm'], place: ['yard-work', 'roadside'], tier: ['hamlet', 'village', 'town'], note: "farrier's post and hitching rail" },
+    { id: 'forge-orepile', role: 'work', with: ['smith'], place: ['yard-work'], biome: ['mine', 'snow'], note: 'ore heap on a short rail' },
+    { id: 'forge-anchor', role: 'water', with: ['smith', 'warehouse'], place: ['yard-work', 'waterfront'], biome: ['coast', 'lake'], note: "ship's anchor on a trestle, chain coil" },
+    { id: 'forge-kiln', role: 'work', with: ['smith'], place: ['yard-work', 'forest-edge', 'camp'], biome: ['forest'], note: 'smoking charcoal kiln' },
+    { id: 'forge-hoops', role: 'work', with: ['smith'], place: ['yard-work'], style: ['urathal'], note: 'barrel hoops on a rack (wine country)' },
+    { id: 'forge-wheels', role: 'goods', with: ['smith', 'market'], place: ['yard-work', 'roadside'], style: ['noluth', 'common'], biome: ['plain'], note: 'spare caravan wheels on a rack' },
+    { id: 'forge-screen', role: 'yard', with: ['smith', 'house'], place: ['yard-work', 'yard-home'], style: ['nuleth', 'talchor'], biome: ['snow', 'forest'], note: 'log wind screen' },
+    { id: 'forge-buoy', role: 'sign', with: ['smith'], place: ['yard-work', 'waterfront'], style: ['nirtal'], note: 'painted buoy hung as a sign' },
+    { id: 'forge-trellis', role: 'garden', with: ['smith', 'house'], place: ['yard-work', 'garden'], biome: ['plain', 'temperate'], note: 'vine trellis' },
+    { id: 'forge-banner', role: 'civic', with: ['smith', 'hall'], place: ['yard-work', 'street'], tier: ['town', 'capital'], note: 'banner on a pole (default blue)' },
+    { id: 'forge-flag', role: 'civic', with: ['smith', 'market'], place: ['yard-work', 'street'], style: ['noluth'], note: 'striped trade-contract flag' },
+    ...[['banner', 'northgate'], ['banner', 'lakenhold'], ['banner', 'nulasa'], ['armor', 'northgate'], ['armor', 'lakenhold'], ['flag', 'nolasa']]
+      .map(([n, t]) => ({ id: `forge-${n}-${t}`, role: n === 'armor' ? 'military' : 'civic', with: ['smith'], place: ['yard-work'], only: [t], note: n + " in the town's colours" })),
     { id: 'kit-shop-awning-blue', role: 'goods', with: ['shop'], sig: true, place: ['street'], style: ['talchor'] },
     { id: 'kit-display-table', role: 'goods', with: ['shop', 'market'], sig: true, place: ['street', 'market'] },
     { id: 'kit-sign-shop', role: 'sign', with: ['shop'], sig: true, place: ['street'], style: ['talchor'] },
@@ -375,7 +441,20 @@
     { id: 'temple-lake-obelisk', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['lakenhold'], max: 2, note: 'marble obelisk, gold cap, royal blue plaque' },
     { id: 'temple-frost-brazier', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['northgate'], max: 2, note: 'iron brazier on a granite drum · fire fx' },
     { id: 'temple-prayer-cairn', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['northgate'], max: 1, note: "pilgrims' cairn with prayer ribbons and a sun stone" },
+    /* healer yards, one set per town (tools/buildings/healer.py <town>:<prop> · 20 Dec 2026) */
+    ...[['fernvale', { sign: 'sign', 'herb-planter': 'garden', bench: 'garden', basin: 'water' }], ['lakenhold', { sign: 'sign', 'stretcher-cart': 'work', 'bay-tub': 'garden', trough: 'water' }],
+      ['willowshore', { sign: 'sign', 'laundry-line': 'yard', 'wash-tub': 'work', 'cot-stack': 'goods' }], ['northgate', { sign: 'sign', 'supply-sled': 'goods', brazier: 'light', woodstack: 'work' }],
+      ['nirasa', { sign: 'sign', rowboat: 'water', 'water-jars': 'goods', 'net-rack': 'work' }]]
+      .flatMap(([t, P]) => Object.entries(P).map(([p, role]) => ({ id: `healer-${t}-${p}`, role, with: ['healer'], place: ['garden', 'yard-work', 'street'], only: [t], ...(p === 'sign' ? { sig: true } : {}) }))),
     { id: 'shop-lean-to', role: 'yard', with: ['shop'], place: ['yard-work'], only: ['fernvale'], note: 'tiled store shed against a gable · the painting has it on the east gable' },
+    // 20 Dec 2026 · market yard goods per town (market_hall.py · placed by layouts/markets.js MARKET_YARD)
+    ...['barrel', 'chalkboard', 'crate-stack', 'flower-crate', 'fruit-crates', 'grain-sacks', 'herb-pots'].map(p => ({ id: 'market-fernvale-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['fernvale'] })),
+    ...['fish-crates', 'lobster-pots', 'net-rack', 'rope-coil', 'rowboat'].map(p => ({ id: 'market-haven-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['haven'] })),
+    ...['bales', 'cargo-net', 'hand-cart', 'jar-rack'].map(p => ({ id: 'market-nirasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['nirasa'] })),
+    ...['caravan', 'hay-bales', 'spice-sacks', 'trough'].map(p => ({ id: 'market-nolasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['nolasa'] })),
+    ...['balance', 'pumpkins', 'sack-stack', 'veg-cart', 'wine-barrels'].map(p => ({ id: 'market-palasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['palasa'] })),
+    ...['firewood', 'fur-frame', 'ingot-crates', 'sledge'].map(p => ({ id: 'market-nulasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['nulasa'] })),
+    ...['crate-cart', 'crest-board', 'flower-stand', 'money-changer'].map(p => ({ id: 'market-lakenhold-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['lakenhold'] })),
     { id: 'mira-fence', role: 'garden', with: ['house'], place: ['garden', 'yard-home'] },
     { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
     ...['book-stack', 'scroll-barrel'].map(p => ({ id: 'mira-' + p, role: 'goods', with: ['house', 'guild', 'shop'], place: ['yard-home', 'street'], max: 2 })),
@@ -415,6 +494,27 @@
     { id: 'tree-cypress', place: ['plaza', 'street', 'temple-grounds', 'garden', 'roadside'], biome: ['plain', 'coast', 'temperate'], season: ['any'], group: 'cypress', note: 'columnar · lines a road or a temple walk' },
     { id: 'tree-apple', place: ['farm', 'yard-home', 'garden'], biome: ['temperate', 'plain', 'lake'], season: ['summer', 'autumn'], tier: ['hamlet', 'village', 'town'], group: 'orchard', w: 1.4, note: 'orchard tree with fruit' },
     { id: 'tree-sapling', place: ['street', 'garden', 'yard-home', 'plaza', 'roadside'], biome: ['temperate', 'plain', 'lake', 'forest', 'coast'], season: ['spring', 'summer'], group: 'young', note: 'young broadleaf · fills narrow spots' },
+    /* 20 Dec 2026 · regional variants (user: more tree variety that still suits each town's style) · no 2D picture */
+    { id: 'tree-linden', place: ['street', 'plaza', 'roadside', 'temple-grounds'], biome: ['temperate', 'lake', 'plain'], season: ['spring', 'summer'], group: 'linden', w: 1.4, note: 'tall oval lime tree · the classic street and square tree' },
+    { id: 'tree-beech', place: ['forest-edge', 'plaza', 'roadside'], biome: ['temperate', 'forest'], season: ['spring', 'summer'], group: 'beech', w: 1.5, note: 'smooth grey bark · deep green dome' },
+    { id: 'tree-copper-beech', place: ['plaza', 'garden', 'temple-grounds'], biome: ['temperate', 'lake'], season: ['spring', 'summer', 'autumn'], tier: SETTLED, group: 'beech', max: 1, note: 'wine-red leaves · one showpiece per town' },
+    { id: 'tree-elm', place: ['roadside', 'street', 'farm', 'forest-edge'], biome: ['temperate', 'plain', 'lake'], season: ['spring', 'summer'], group: 'elm', w: 1.2, note: 'tall trunk, wide flat-topped crown · lines roads and fields' },
+    { id: 'tree-hazel', place: ['garden', 'yard-home', 'forest-edge', 'roadside'], biome: ['temperate', 'forest', 'lake'], season: ['spring', 'summer'], group: 'shrub-tree', note: 'low multi-stem hazel clump' },
+    { id: 'tree-blossom-b', place: ['plaza', 'garden', 'temple-grounds', 'street'], biome: ['temperate', 'plain', 'lake'], season: ['spring'], tier: SETTLED, group: 'blossom', max: 3, note: 'wide spreading cherry · spring only' },
+    { id: 'tree-autumn-gold', place: ['plaza', 'roadside', 'forest-edge', 'garden', 'street'], biome: ['temperate', 'forest', 'plain', 'lake'], season: ['autumn'], group: 'autumn', note: 'yellow-gold autumn crown with orange patches' },
+    { id: 'tree-birch-gold', place: ['roadside', 'forest-edge', 'garden', 'waterfront'], biome: ['temperate', 'forest', 'lake', 'mine', 'snow'], season: ['autumn'], group: 'birch', note: 'white bark · golden autumn birch' },
+    { id: 'tree-alder', place: ['waterfront', 'roadside', 'forest-edge'], biome: ['lake', 'swamp', 'coast', 'temperate'], season: ['spring', 'summer'], group: 'alder', w: 1.3, note: 'dark oval crown · grows by water' },
+    { id: 'tree-poplar', place: ['roadside', 'street', 'farm', 'waterfront'], biome: ['plain', 'lake', 'temperate'], season: ['spring', 'summer', 'autumn'], group: 'poplar', w: 1.3, note: 'Lombardy poplar · leafy column lining roads and fields' },
+    { id: 'tree-olive', place: ['plaza', 'garden', 'yard-home', 'farm', 'street', 'temple-grounds'], style: ['urathal', 'noluth', 'palfren'], biome: ['plain', 'coast'], season: ['any'], group: 'olive', w: 1.6, note: 'silver-green olive · warm south and west only' },
+    { id: 'tree-umbrella-pine', place: ['plaza', 'roadside', 'forest-edge', 'street', 'temple-grounds'], style: ['urathal', 'noluth', 'palfren'], biome: ['plain', 'coast'], season: ['any'], group: 'umbrella', w: 1.4, note: 'stone pine · tall bare trunk, flat parasol crown' },
+    { id: 'tree-holm-oak', place: ['plaza', 'street', 'roadside', 'forest-edge'], biome: ['coast', 'plain'], season: ['any'], group: 'oak', w: 1.4, note: 'evergreen oak · dense dark dome' },
+    { id: 'tree-windswept-pine', place: ['forest-edge', 'roadside', 'waterfront'], biome: ['coast'], season: ['any'], group: 'pine', w: 1.6, note: 'sea pine bent by the wind · coast only' },
+    { id: 'tree-spruce', place: ['forest-edge', 'roadside', 'camp', 'gate'], biome: ['forest', 'mine', 'snow'], season: ['spring', 'summer', 'autumn'], group: 'fir', w: 1.4, note: 'tall narrow dark spruce' },
+    { id: 'tree-larch', place: ['forest-edge', 'roadside', 'camp'], biome: ['mine', 'forest', 'snow'], season: ['spring', 'summer'], group: 'larch', note: 'light-green airy conifer of the cold hills' },
+    { id: 'tree-snow-spruce', place: ['forest-edge', 'roadside', 'camp', 'gate', 'plaza'], biome: ['snow'], season: ['winter'], group: 'snow', w: 1.6, note: 'narrow spruce under heavy snow' },
+    { id: 'tree-snow-fir-young', place: ['street', 'plaza', 'yard-home', 'garden', 'gate', 'roadside'], biome: ['snow'], season: ['winter'], group: 'snow', w: 1.4, note: 'small snowy fir · street and yard tree of winter towns' },
+    { id: 'tree-birch-winter', place: ['roadside', 'forest-edge', 'garden', 'street', 'plaza'], biome: ['snow'], season: ['winter'], group: 'birch', note: 'bare white birch with snow on its twigs' },
+    { id: 'tree-rowan', place: ['garden', 'yard-home', 'street', 'roadside'], biome: ['mine', 'snow', 'forest', 'temperate'], season: ['summer', 'autumn'], tier: ['hamlet', 'village', 'town', 'camp'], group: 'rowan', note: 'small tree with red berry clusters · northern yards' },
   ]);
   for (const e of E) if (!e.file) e.file = DIR + e.id + '.glb';
   /* ---------- towns: style per ART-DIRECTION-SETTLEMENTS §9.1 · biome per town-builder BIOME_OF + place sheets §7 ---------- */
