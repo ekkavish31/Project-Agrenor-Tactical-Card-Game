@@ -82,10 +82,12 @@
     wk = cat(wk); const away = dir === 'NE' || dir === 'NW', side = (dir === 'SE' || dir === 'NE') ? -1 : 1, tipUp = ['spear', 'staff', 'bow'].includes(wk), flat = wk === 'tome', knife = wk === 'knife', h = (def?.scale || .63) * .9;
     if (!away) {   /* facing the camera: the weapon is slung on the BACK — its grip sits behind the torso (hidden by the body, which is drawn on top) and only the part that sticks out past the shoulder shows */
       if (flat) return { rel: 1, x: side * .13, y: .5, a: side * 8, h };
-      if (knife) return { rel: 1, x: side * .02, y: .52, a: side * 55, h };
+      /* v98.1539 · a knife is worn AT THE BELT (owner 21 Dec 2026: "มีดเหน็บเอวผิดจุด" — it stuck out behind the shoulder like a back weapon): on the hip behind the body's centre line, handle up, tip hanging down and back, drawn over the body */
+      if (knife) return { rel: 1, x: side * .14, y: .5, a: 180 - 28 * side, h: h * .8, layer: 'over' };
       if (tipUp) return { rel: 1, x: side * .08, y: .5, a: side * 12, h };
       return { rel: 1, x: side * .05, y: .46, a: side * 30, h };
     }
+    if (knife) return { rel: 1, x: side * .13, y: .51, a: 180 - 28 * side, h: h * .8, layer: 'over' };   /* v98.1539 · facing away: the same belt place, on the back hip (before: lying flat across the waist, far out to the side) */
     return { rel: 1, x: side * (['knife', 'oldKnife', 'tome', 'bow'].includes(wk) ? .27 : .1), y: flat ? .56 : knife ? .43 : tipUp ? .48 : .24, a: flat ? 0 : side * 38 + (tipUp ? 0 : 180) + 0, h };   /* facing away: over the back, as before */
   }
   /* the body-relative anchor (user value → else the default for the weapon class) */

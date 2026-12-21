@@ -12,7 +12,7 @@
   const BASE = 'assets/characters/hero-male/stance/';
   const GROUP = { sword: 'one-hand', knife: 'one-hand', rapier: 'one-hand', oldKnife: 'one-hand', hammer: 'heavy', log: 'heavy', axe: 'heavy', spear: 'long', staff: 'long', bow: 'bow', tome: 'tome', wand: 'wand', orb: 'orb' };
   const ANCHOR = {
-    'one-hand:SW': { x: .357, y: .375, a: 0 }, 'one-hand:NE': { x: .667, y: .324, a: 19 },
+    'one-hand:SW': { x: .357, y: .375, a: 19 }, 'one-hand:NE': { x: .667, y: .324, a: 21 },   /* v98.1539 · angles measured from the purple grip layer (the blade leans with the fist; SW was drawn straight up) */
     'heavy:SW': { x: .386, y: .606, a: -86 }, 'heavy:NE': { x: .665, y: .594, a: 85 },
     'long:SW': { x: .316, y: .514, a: -74 }, 'long:NE': { x: .68, y: .542, a: 98 },
     'bow:SW': { x: .174, y: .325, a: 180 }, 'bow:NE': { x: .762, y: .331, a: 0 }
