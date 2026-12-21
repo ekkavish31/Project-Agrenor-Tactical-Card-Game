@@ -151,7 +151,11 @@
     { id: 'building-thornwatch-log-home', role: 'house', group: 'house-log', place: ['street', 'yard-home', 'forest-edge', 'camp'], biome: ['forest', 'snow'], tier: ALL_TIERS, src: 'village-town/buildings/towns/thornwatch-log-home.webp' },
     { id: 'building-talmir-customs', role: 'hall', group: 'customs', place: ['gate', 'street'], tier: ['town', 'camp'], max: 1, src: 'village-town/buildings/towns/talmir-customs-house.webp', note: 'border customs · blue awning' },
     { id: 'building-talmir-toll-fort', role: 'gate', group: 'fort', place: ['gate', 'roadside'], tier: ['town', 'camp'], max: 1, src: 'village-town/buildings/towns/talmir-toll-fort.webp', note: 'two stone towers either side of the gate hall' },
-    { id: 'building-willowshore-infirmary', role: 'healer', group: 'healer', biome: ['lake', 'coast', 'temperate'], src: 'village-town/buildings/towns/willowshore-infirmary.webp', note: 'blue slate · field tents along the side' },
+    { id: 'building-willowshore-infirmary', role: 'healer', group: 'healer', only: ['willowshore'], biome: ['lake', 'coast', 'temperate'], src: 'village-town/buildings/towns/willowshore-infirmary.webp', note: 'healer.py willowshore (20 Dec 2026) · whitewashed timber hall, blue slate, three canvas wards' },
+    /* one healer house per town that has one (tools/buildings/healer.py · 20 Dec 2026 · user: no two towns alike in building, plot or yard) */
+    { id: 'building-healer-lakenhold', role: 'healer', group: 'healer', only: ['lakenhold'], place: ['plaza', 'street'], biome: ['lake', 'temperate', 'any'], tier: ['capital'], max: 1, note: 'royal hospital · two storeys grey ashlar, blue slate hips, loggia, bell cupola' },
+    { id: 'building-healer-northgate', role: 'healer', group: 'healer', only: ['northgate'], biome: ['snow', 'any'], tier: ['town', 'camp'], max: 1, note: 'garrison infirmary · low grey stone, steep slate, end chimneys, stretcher shed' },
+    { id: 'building-healer-nirasa', role: 'healer', group: 'healer', only: ['nirasa'], place: ['waterfront', 'street'], biome: ['coast', 'lake', 'any'], tier: ['capital'], max: 1, note: 'harbour clinic on piles · white plaster, blue timber, verandah, lookout' },
     { id: 'building-willowshore-ferry-shelter', role: 'water', group: 'ferry', place: ['waterfront'], biome: ['lake', 'coast'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/willowshore-ferry-shelter.webp', note: 'open pavilion on a plank deck · walkable' },
     { id: 'building-brookmere-watermill', role: 'work', group: 'mill', place: ['waterfront', 'farm'], biome: ['temperate', 'lake', 'forest'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/brookmere-watermill.webp', note: 'needs a stream on its wheel side' },
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
@@ -410,6 +414,11 @@
     { id: 'temple-lake-obelisk', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['lakenhold'], max: 2, note: 'marble obelisk, gold cap, royal blue plaque' },
     { id: 'temple-frost-brazier', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['northgate'], max: 2, note: 'iron brazier on a granite drum · fire fx' },
     { id: 'temple-prayer-cairn', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['northgate'], max: 1, note: "pilgrims' cairn with prayer ribbons and a sun stone" },
+    /* healer yards, one set per town (tools/buildings/healer.py <town>:<prop> · 20 Dec 2026) */
+    ...[['fernvale', { sign: 'sign', 'herb-planter': 'garden', bench: 'garden', basin: 'water' }], ['lakenhold', { sign: 'sign', 'stretcher-cart': 'work', 'bay-tub': 'garden', trough: 'water' }],
+      ['willowshore', { sign: 'sign', 'laundry-line': 'yard', 'wash-tub': 'work', 'cot-stack': 'goods' }], ['northgate', { sign: 'sign', 'supply-sled': 'goods', brazier: 'light', woodstack: 'work' }],
+      ['nirasa', { sign: 'sign', rowboat: 'water', 'water-jars': 'goods', 'net-rack': 'work' }]]
+      .flatMap(([t, P]) => Object.entries(P).map(([p, role]) => ({ id: `healer-${t}-${p}`, role, with: ['healer'], place: ['garden', 'yard-work', 'street'], only: [t], ...(p === 'sign' ? { sig: true } : {}) }))),
     { id: 'shop-lean-to', role: 'yard', with: ['shop'], place: ['yard-work'], only: ['fernvale'], note: 'tiled store shed against a gable · the painting has it on the east gable' },
     { id: 'mira-fence', role: 'garden', with: ['house'], place: ['garden', 'yard-home'] },
     { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
