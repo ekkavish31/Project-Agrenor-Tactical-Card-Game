@@ -77,6 +77,8 @@ not by number.
 | `ivy`, `spires` | climbing green on the corners; corner pinnacles (healer) |
 | `yard`, `back_stalls`, `front_stall` | yard template: `market` (default), `home`, `garden`, or a key of `YARDS` |
 
+Forges in the game (Fernvale + one per town) are NOT kit recipes: they come from `tools/buildings/forge.py` with recipes in `forge_recipes.py` (Hotel V5 parts, open hearth shed, per-town plot/fence/yard; `forge.py <town> [scene]`, `forge.py prop <name> [town]`). Change forges there.
+
 Existing recipes to start from: market-a/b/c, house-hero-a/b, house-mira-a/b, forge-a/b, shop-a, bakery-a, healer-a, deepcairn-inn/hall/miner, northgate-hall/depot (snowy styles `fernvale-snow`, `slate-snow`).
 Copy the closest one, change a few keys, keep the seed unique.
 
