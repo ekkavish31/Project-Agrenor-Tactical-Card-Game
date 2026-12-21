@@ -27,6 +27,20 @@
   const E = [];
   const add = (base, rows) => { for (const r of rows) E.push(Object.assign({}, base, r)) };
   /* buildings · tools/buildings/kit.py recipes + villager.py + landmarks.py */
+  const INN_TOWNS = [
+    ['deepcairn', 'mining village · small L plan · tall stone plinth · sooty · ore cart'],
+    ['lakenhold', 'royal capital · U plan · three storeys · blue banners'],
+    ['thornwatch', "hunters' lodge · log walls · shake roof · antlers · pelt rack"],
+    ['northgate', 'mountain-pass fort · long steep slate wings · supply cart'],
+    ['brookmere', 'Talchor mill village · T plan · moss-green shutters · brown tiles · millstones'],
+    ['willowshore', 'Talchor lake village · long hall · blue slate · lakeside deck on piles · rowboat'],
+    ['haven', 'Palfren sea port · tall narrow warehouse inn · lime-white · slate · hoist beam · warehouse marks'],
+    ['vinehollow', 'Urathal vineyard village · thatch · terracotta walls · grape pergola · wine jars · cloth sign'],
+    ['palasa', 'Urathal river capital · H plan · three storeys · dark barrel tiles · granary on staddle stones'],
+    ['nirasa', 'Nirtal toll port · green-blue shingles · sea-green trim · deck on piles · toll chain · buoys'],
+    ['nolasa', 'Noluth caravan capital · wide low T · honey brick · striped awning · trade pennants'],
+    ['nulasa', 'Nuleth northern capital · compact block · steep dark slate · granite · belfry · wall plaque'],
+  ];
   const B = { kind: 'building', style: ['talchor'], biome: ['any'], tier: SETTLED, season: ['any'], place: ['street', 'plaza'] };
   add(B, [
     { id: 'building-market-a', role: 'market', group: 'market', place: ['market', 'plaza'], src: 'village-town/market.webp', note: 'Fernvale market · half-timber + red tile' },
@@ -39,6 +53,19 @@
     { id: 'building-healer-a', role: 'healer', group: 'healer', src: 'village-town/healer.webp', note: 'blue-grey tile = faith / healing (ART-DIRECTION R1)' },
     { id: 'building-market-fv', role: 'market', group: 'market', place: ['market', 'plaza'], only: ['fernvale'], src: 'village-town/market.webp', note: 'Fernvale market at 2D-map size · stalls attached' },
     { id: 'building-shop-fv', role: 'shop', group: 'shop', only: ['fernvale'], src: 'village-town/shop.webp', note: 'Fernvale item shop · built by tools/buildings/item_shop.py (Hotel parts, 19 Dec), not the kit recipe; its goods are SHOP_YARD in layouts/fernvale.js' },
+    /* one item shop per town (tools/buildings/item_shops.py, 20 Dec 2026): each its own body, land plot (fence · lot surface, apron, edge)
+       and yard ([model, x, z, rot] in the GLB frame, front = +z), read by layouts/town.js */
+    { id: 'building-shop-brookmere', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['brookmere'], src: 'village-town/shop.webp', fence: {type: 'hedge', shape: 'front'}, lot: {surf: 'lawn', apron: 'flag', edge: 'hedge'}, yard: [['shop-brookmere-cloth-rack', -3.6, 4.3, 0], ['street-wheelbarrow', 3.6, 3.9, 0.5], ['market-fruit-crate', 1.5, 3.7, 0], ['hero-flower-pot', -1.6, 3.5, 0], ['street-rain-barrel', 4.6, -2.4, 0]], note: 'fieldstone, hip roof, green awnings' },
+    { id: 'building-shop-willowshore', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['willowshore'], src: 'village-town/shop.webp', fence: {type: 'picket', shape: 'front'}, lot: {surf: 'sand', apron: 'gravel', edge: 'stones'}, yard: [['trade-fish-rack', -3.4, 4.6, 0], ['shop-willowshore-net-post', 3.3, 4.4, 0], ['decor-rowboat', 5.2, 1.0, 1.57], ['hero-barrel', 2.0, 3.9, 0], ['hero-sack', -1.5, 3.6, 0]], note: 'gable to the street, clapboard, porch deck' },
+    { id: 'building-shop-deepcairn', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['deepcairn'], src: 'village-town/shop.webp', fence: {type: 'wood', shape: 'court'}, lot: {surf: 'gravel', apron: 'slate', edge: 'stones'}, yard: [['kit-ore-cart', -3.8, 4.2, 0.3], ['shop-deepcairn-tool-rack', 3.4, 3.9, 0], ['shop-deepcairn-oil-barrels', 1.3, 3.9, 0], ['war-supply-crates', -4.8, -1.0, 1.57]], note: 'dark stone, steep slate, crystal sign' },
+    { id: 'building-shop-thornwatch', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['thornwatch'], src: 'village-town/shop.webp', fence: {type: 'rail', shape: 'front'}, lot: {surf: 'earth', apron: 'mulch', edge: 'logs'}, yard: [['shop-thornwatch-pelt-rack', -3.2, 3.6, 0], ['street-woodpile', 3.6, 2.0, 1.57], ['decor-trail-bedroll-pack', 1.6, 3.7, 0], ['hero-chopping-stumps', -4.6, 0.4, 0]], note: 'log cabin, plank roof, counter flap' },
+    { id: 'building-shop-lakenhold', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['lakenhold'], src: 'village-town/shop.webp', fence: {type: 'iron', shape: 'front'}, lot: {surf: 'flag', apron: 'cobble', edge: 'kerb'}, yard: [['kit-street-lamp', -3.3, 3.6, 0], ['garden-stone-planter', 2.9, 3.4, 0], ['shop-lakenhold-display-cart', 0.8, 4.4, 0], ['decor-banner-pole', -1.8, 3.9, 0]], note: '3 storeys, ashlar, oriel, iron balcony' },
+    { id: 'building-shop-haven', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['haven'], src: 'village-town/shop.webp', fence: {type: 'iron', shape: 'court'}, lot: {surf: 'cobble', apron: 'slate', edge: 'kerb'}, yard: [['shop-haven-salt-barrels', -2.4, 4.0, 0], ['shop-haven-rope-crates', 2.4, 4.2, 0], ['trade-trade-chest', 0.2, 4.6, 0]], note: 'tall whitewash warehouse, hoist, loading doors' },
+    { id: 'building-shop-nirasa', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['nirasa'], src: 'village-town/shop.webp', fence: {type: 'rail', shape: 'front'}, lot: {surf: 'sandstone', apron: 'glaze', edge: 'kerb'}, yard: [['shop-nirasa-buoy-post', -3.8, 4.4, 0], ['decor-canal-mooring-posts', 3.6, 4.8, 0], ['plant-reeds', 4.8, -1.8, 0], ['trade-goods-pallet', 1.2, 4.6, 0.3]], note: 'sea-green clapboard on a sandstone footing, balcony' },
+    { id: 'building-shop-nolasa', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['nolasa'], src: 'village-town/shop.webp', fence: {type: 'stone', shape: 'court'}, lot: {surf: 'earth', apron: 'brick', edge: 'stones'}, yard: [['trade-caravan-wagon', -4.6, 4.8, 0.2], ['shop-nolasa-spice-sacks', 2.0, 4.0, 0], ['street-hay-bales', 5.2, 2.6, 1.2], ['trade-scales-table', -0.6, 4.2, 0]], note: 'honey brick, flat parapet roof, striped awnings' },
+    { id: 'building-shop-palasa', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['palasa'], src: 'village-town/shop.webp', fence: {type: 'stone', shape: 'ring'}, lot: {surf: 'terracotta', apron: 'flag', edge: 'flowers'}, yard: [['shop-palasa-amphora-rack', -4.0, 4.6, 0], ['shop-palasa-vine-arbour', 3.2, 5.2, 0], ['garden-stone-planter', -1.8, 5.0, 0], ['mira-garden-bench', 5.6, 1.2, -1.57]], note: 'stone plinth, wraparound veranda, thatch hip' },
+    { id: 'building-shop-vinehollow', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['vinehollow'], src: 'village-town/shop.webp', fence: {type: 'hedge', shape: 'court'}, lot: {surf: 'meadow', apron: 'terracotta', edge: 'flowers'}, yard: [['shop-vinehollow-barrel-cradle', -3.5, 4.0, 0], ['market-barrel', 3.8, 3.6, 0], ['street-cart', 4.8, -0.6, 1.57], ['garden-stone-planter', 1.4, 3.8, 0]], note: 'terracotta, barrel tiles, vine pergola, cellar door' },
+    { id: 'building-shop-nulasa', role: 'shop', group: 'shop', style: ['common'], tier: ALL_TIERS, only: ['nulasa'], src: 'village-town/shop.webp', fence: {type: 'wood', shape: 'ring'}, lot: {surf: 'snow', apron: 'slate', edge: 'stones'}, yard: [['shop-nulasa-fur-sled', -3.4, 4.6, 0.2], ['street-woodpile', 3.8, 3.0, 0], ['war-brazier', 1.4, 4.6, 0], ['shop-nulasa-wind-screen', -5.0, 0.8, 1.57]], note: 'granite and logs, very steep slate, windbreak porch' },
     { id: 'building-forge-fv', role: 'smith', group: 'smith', only: ['fernvale'], src: 'village-town/forge.webp', note: 'Fernvale forge at 2D-map size · anvil + hearth under the shed' },
     { id: 'building-healer-fv', role: 'healer', group: 'healer', only: ['fernvale'], src: 'village-town/healer.webp', note: 'Fernvale clinic at 2D-map size' },
     /* temples (tools/buildings/temples.py · 20 Dec 2026, user: every town that has a temple gets its own building, plot and yard decor).
@@ -54,6 +81,31 @@
       note: 'Northgate · granite pass temple: front bell tower with slate spire, steep snow roof, buttresses, rose window, braziers', fence: { type: 'stone', shape: 'side' },
       yard: [['temple-prayer-cairn', -6.4, 12.4], ['decor-trail-cairn', 6.6, 12.4], ['temple-frost-brazier', -8.4, 6.0], ['street-bench', -8.8, 1.5, 1.571], ['street-woodpile', -8.8, -3.0, 1.571]] },
     { id: 'building-fountain-a', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['common'], max: 1, src: 'village-town/fountain.webp' },
+    /* v98.1530 · one fountain per town map (tools/buildings/fountains.py recipe = map id; js/town3d/fountains.js picks it and the plaza look) */
+    { id: 'building-fountain-fernvale', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['fernvale'], max: 1, src: 'village-town/fountain.webp' },
+    { id: 'building-fountain-brookmere', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['brookmere'], max: 1 },
+    { id: 'building-fountain-willowshore', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['willowshore'], max: 1 },
+    { id: 'building-fountain-deepcairn', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['deepcairn'], max: 1 },
+    { id: 'building-fountain-northgate', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['northgate'], max: 1 },
+    { id: 'building-fountain-lakenhold', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['lakenhold'], max: 1 },
+    { id: 'building-fountain-lakenhold-harbor', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['lakenhold'], max: 1 },
+    { id: 'building-fountain-lakenhold-lanes', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['talchor'], only: ['lakenhold'], max: 1 },
+    { id: 'building-fountain-haven', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['palfren'], only: ['haven'], max: 1 },
+    { id: 'building-fountain-haven-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['palfren'], only: ['haven'], max: 1 },
+    { id: 'building-fountain-haven-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['palfren'], only: ['haven'], max: 1 },
+    { id: 'building-fountain-vinehollow', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['vinehollow'], max: 1 },
+    { id: 'building-fountain-palasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['palasa'], max: 1 },
+    { id: 'building-fountain-palasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['palasa'], max: 1 },
+    { id: 'building-fountain-palasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['urathal'], only: ['palasa'], max: 1 },
+    { id: 'building-fountain-nirasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nirtal'], only: ['nirasa'], max: 1 },
+    { id: 'building-fountain-nirasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nirtal'], only: ['nirasa'], max: 1 },
+    { id: 'building-fountain-nirasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nirtal'], only: ['nirasa'], max: 1 },
+    { id: 'building-fountain-nolasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['noluth'], only: ['nolasa'], max: 1 },
+    { id: 'building-fountain-nolasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['noluth'], only: ['nolasa'], max: 1 },
+    { id: 'building-fountain-nolasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['noluth'], only: ['nolasa'], max: 1 },
+    { id: 'building-fountain-nulasa', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nuleth'], only: ['nulasa'], max: 1 },
+    { id: 'building-fountain-nulasa-market', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nuleth'], only: ['nulasa'], max: 1 },
+    { id: 'building-fountain-nulasa-hall', role: 'fountain', group: 'fountain', place: ['plaza'], style: ['nuleth'], only: ['nulasa'], max: 1 },
     { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home · built by tools/buildings/hero_house.py (Hotel parts, 18 Dec), not the kit recipe; its yard is HERO_YARD in layouts/fernvale.js" },
     { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
     { id: 'building-house-mira-a', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
@@ -105,6 +157,10 @@
     { id: 'building-talchor-sawmill', role: 'work', group: 'sawmill', place: ['yard-work', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['village', 'town', 'camp'], max: 1, src: 'village-town/buildings/towns/talchor-sawmill.webp', note: 'open saw shed + log pile' },
     { id: 'building-fernvale-mill-granary', role: 'farm', group: 'mill', place: ['farm', 'street'], biome: ['temperate', 'plain'], tier: ['hamlet', 'village', 'town'], max: 1, src: 'village-town/buildings/towns/fernvale-mill-granary.webp', note: 'granary + windmill tower' },
     { id: 'building-chapel-blue', role: 'temple', group: 'chapel', place: ['plaza', 'temple-grounds'], biome: ['temperate', 'lake', 'coast'], tier: ['village', 'town'], max: 1, note: 'blue-slate chapel with bell tower' },
+    /* the inn of each town · Hotel V5 family (.claude/skills/create-agrenor-building/scripts/hotel.py recipes, standard
+       references/variety.md · 20 Dec 2026): one per town, `only` that town, so the town's 2D inn place always gets its own
+       (js/town3d/layouts/town.js prefers it). Fernvale keeps Hotel V5 itself (layouts/fernvale.js). Shared atlas agrenor-atlas-v1 */
+    ...INN_TOWNS.map(([t, note]) => ({ id: 'building-inn-' + t, role: 'inn', group: 'inn-v5', style: ['common'], tier: ALL_TIERS, only: [t], note })),
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'building-villager-' + i, role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], tier: ['hamlet', 'village', 'town'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], src: `village-town/buildings/npc-house-${i}.webp` })),
   ]);
   for (const e of E) e.file = DIR + e.id + '.glb.gz';
@@ -302,6 +358,18 @@
     /* the item shop's goods (item_shop.py, 19 Dec 2026): placed only by its own yard (SHOP_YARD in layouts/fernvale.js) for now, so the
        generated towns stay as they are; drop `only` to let other towns' shops use them */
     ...['display-table', 'goods-crate', 'flower-barrel', 'basket', 'barrels'].map(p => ({ id: 'shop-' + p, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['fernvale'] })),
+    /* each town shop's own goods (item_shops.py) */
+    ...['cloth-rack'].map(n => ({ id: 'shop-brookmere-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['brookmere'] })),
+    ...['net-post'].map(n => ({ id: 'shop-willowshore-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['willowshore'] })),
+    ...['oil-barrels', 'tool-rack'].map(n => ({ id: 'shop-deepcairn-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['deepcairn'] })),
+    ...['pelt-rack'].map(n => ({ id: 'shop-thornwatch-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['thornwatch'] })),
+    ...['display-cart'].map(n => ({ id: 'shop-lakenhold-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['lakenhold'] })),
+    ...['rope-crates', 'salt-barrels'].map(n => ({ id: 'shop-haven-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['haven'] })),
+    ...['buoy-post'].map(n => ({ id: 'shop-nirasa-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['nirasa'] })),
+    ...['spice-sacks'].map(n => ({ id: 'shop-nolasa-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['nolasa'] })),
+    ...['amphora-rack', 'vine-arbour'].map(n => ({ id: 'shop-palasa-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['palasa'] })),
+    ...['barrel-cradle'].map(n => ({ id: 'shop-vinehollow-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['vinehollow'] })),
+    ...['fur-sled', 'wind-screen'].map(n => ({ id: 'shop-nulasa-' + n, role: 'goods', with: ['shop'], place: ['street', 'market'], only: ['nulasa'] })),
     /* temple yard decor (temples.py): placed only by its temple's own `yard` list above (role plaza keeps them out of random lot decor) */
     { id: 'temple-herb-altar', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['fernvale'], max: 1, note: "Sister Orla's earth altar: herb pots, candles, offering bowl" },
     { id: 'temple-lake-pool', role: 'plaza', with: ['temple'], place: ['temple-grounds'], only: ['lakenhold'], max: 1, note: 'marble reflecting pool with lotus pads · 6 × 2.2 m' },
