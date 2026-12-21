@@ -11189,6 +11189,9 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `__SANDBOX.play(cardId, targetId)` · `__SANDBOX.strike(attackerId, targetId, dmg)` (เฉพาะ ?sandbox=1) สำหรับบอท/อัดคลิปตรวจท่า
 - ตรวจ: test-knife-stow · test-weapon-attack-sets · test-attack-styles · test-weapon-lines · test-flat-battle · test-version · test-html-scripts ผ่าน · คลิปก่อน/หลัง 4 ฉากในเกมจริง (ฟันจนตาย · มีดหันหลัง · โจรตีเรา · เวทไฟ)
 
+## 22 ธ.ค. 2026 — TalChor R18D review handoff
+- เก็บมาตรฐาน R18 และ roof builders ใน skill · เก็บ source/coverage/scene และ GLB/site 48 คู่ใน repo ภาพแบบแยก review · หน้า preview แยกจากเกมจริง · วิหารยังไม่ผ่าน จึงไม่ promote เข้า production · งานขยายทั้งเมืองและ runtime ยังเปิด
+
 ## v98.1540 — 21 ธันวาคม 2026 · ลบภาพตัวเอก 2D สำรองชุดเก่า
 ผู้ใช้: "เพื่อไม่ให้เกิดการสับสนซ้ำ ลบภาพ 2d สำรอง" (ภาพเดินที่ไม่ใช่ภาพกึ่ง SD ที่เกมใช้จริง)
 - ไฟล์ที่ลบ (repo ภาพ agrenor-assets): `tactics/hero_[se|sw|ne|nw]_*` 66 ไฟล์ (walk · walk-left/right · windup · strike · guard · hit · down · walk_review) + ภาพยืนนำเข้ารุ่นเก่า `tactics/imported/idle-sw-mvkgx1xj-xj7n` · `idle-nw-mvkgz7yh-hdcx` (ผมดำ)
