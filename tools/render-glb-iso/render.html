@@ -9,7 +9,8 @@ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.append(R.domElement);
 const S = new THREE.Scene();
 S.add(new THREE.HemisphereLight(0xffe7c4, 0x3a2a1a, +(P.get('hemi') || 1.2)));
-const sun = new THREE.DirectionalLight(0xffd6a0, +(P.get('sun') || 2.4)); sun.position.set(-12, 30, -22); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+const sun = new THREE.DirectionalLight(0xffd6a0, +(P.get('sun') || 2.4)); sun.position.set(...(P.get('sunp') || '-12,30,-22').split(',').map(Number));   // ?sunp=x,y,z (front-left sun like the paintings: 6,30,24)
+ sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sun.shadow.bias = -0.0004; S.add(sun);
 const g = await new GLTFLoader().loadAsync(P.get('glb') || 'Hotel-v5.glb');
 const M = g.scene; M.rotation.y = +(P.get('yaw') || 0); S.add(M);
