@@ -61,6 +61,26 @@ const YARD_PLACE = { house: ['yard-home', 'garden'], market: ['market'], temple:
   shop: ['street', 'market'], bakery: ['yard-work', 'street'], healer: ['garden', 'yard-work'], inn: ['yard-home', 'yard-work', 'street'], smith: ['yard-work'],
   warehouse: ['yard-work'], work: ['yard-work', 'farm'], farm: ['farm', 'yard-work'] };
 const NOT_IN_YARDS = ['festival', 'military', 'civic', 'fence', 'wall', 'gate', 'tower', 'tree', 'light', 'fountain', 'plaza', 'house'];
+// Trees per region (20 Dec 2026, user: more tree variants that still suit each town's style). The catalog decides which trees
+// may grow in a town (biome · season · style); this table gives each region its own character among them:
+//   lead   street trees in order of preference: the main road takes the first one the town has (towngen: ST[0])
+//   w      weight factor for the wood round the town (tree id without 'tree-' → factor; 1 when not listed)
+//   orchard  garden-plot trees when the region has its own (else every catalog garden tree)
+// Keyed 'style|biome' first, then 'biome'.
+const REGION_TREES = {
+  temperate: { lead: ['linden', 'round', 'round-b'], w: { linden: 1.4, beech: 1.3, alder: 0.5 } },
+  lake: { lead: ['poplar', 'linden', 'round'], w: { alder: 2, birch: 1.5, poplar: 1.4, pine: 0.6, 'pine-b': 0.6 } },
+  'nirtal|lake': { lead: ['alder', 'poplar', 'birch'], w: { alder: 2.6, birch: 2, poplar: 1.6, oak: 0.5, grove: 0.4, pine: 0.4, 'pine-b': 0.4 } },
+  forest: { lead: ['linden', 'conifer'], w: { beech: 1.6, spruce: 2, fir: 1.4, larch: 1.2 } },
+  mine: { lead: ['conifer', 'rowan', 'pine-b'], w: { spruce: 2.2, larch: 1.6, birch: 0.8 } },
+  snow: { lead: ['snow-fir-young', 'snow-pine'], w: { 'snow-spruce': 1.6, 'birch-winter': 0.8 } },
+  'nuleth|snow': { lead: ['birch-winter', 'snow-fir-young'], w: { 'snow-spruce': 2.2, 'birch-winter': 1.6, pine: 0.6 } },
+  coast: { lead: ['holm-oak', 'umbrella-pine', 'round'], w: { 'windswept-pine': 2.4, 'umbrella-pine': 1.6, 'holm-oak': 1.4 } },
+  plain: { lead: ['poplar', 'elm', 'round'], w: { poplar: 1.8, elm: 1.6, alder: 0.3, pine: 0.4, 'pine-b': 0.4, birch: 0.5 } },
+  'urathal|plain': { lead: ['cypress', 'olive', 'umbrella-pine'], w: { 'umbrella-pine': 2.4, 'holm-oak': 1.6, elm: 0.8, alder: 0.3, hazel: 0.6, oak: 0.6, grove: 0.5, beech: 0.4, pine: 0.3, 'pine-b': 0.3, birch: 0.3 },
+    orchard: ['olive', 'apple'] },
+  'noluth|plain': { lead: ['poplar', 'elm', 'umbrella-pine'], w: { poplar: 1.6, elm: 2, 'umbrella-pine': 1.2, alder: 0.3, beech: 0.5, pine: 0.3, 'pine-b': 0.3, birch: 0.4 } },
+};
 const COUNT = { house: [1, 3], market: [7, 11], temple: [3, 6], hall: [3, 6], guild: [3, 6], shop: [3, 6], bakery: [3, 6], healer: [4, 7], inn: [3, 6], smith: [4, 7], warehouse: [3, 6], work: [3, 5], farm: [3, 6] };
 
 export function themeFor(cat, town, seed = 1, over = {}) {
@@ -92,7 +112,11 @@ export function themeFor(cat, town, seed = 1, over = {}) {
     count[role] = COUNT[role] || [3, 6];
   }
   const T = q => ids({ kind: 'tree', ...q }).filter(e => !e.max).map(e => [e.id, (e.w || 1) * (e.id === 'tree-grove' ? 0.4 : 1)]);   // one-off trees (max) are not wood fill
-  const wood = T({ place: 'forest-edge' }), street = T({ place: 'street' }).concat(T({ place: 'plaza' })), orchard = T({ place: 'garden' });
+  const RT = REGION_TREES[ctx.style + '|' + ctx.biome] || REGION_TREES[ctx.biome] || {}, short = m => m.replace(/^tree-/, '');
+  const wood = T({ place: 'forest-edge' }).map(([m, w]) => [m, w * (RT.w?.[short(m)] ?? 1)]);
+  const lead = m => { const i = (RT.lead || []).indexOf(short(m)); return i < 0 ? 99 : i };
+  const street = T({ place: 'street' }).concat(T({ place: 'plaza' })).sort((a, b) => lead(a[0]) - lead(b[0]));   // stable: the rest keep catalog order
+  const garden = T({ place: 'garden' }), own = garden.filter(([m]) => (RT.orchard || []).includes(short(m))), orchard = own.length ? own : garden;
   const crops = ['cabbage', 'carrot', 'herb', 'lettuce', 'potato', 'pumpkin', 'strawberry', 'tomato'].filter(k => ids({ kind: 'prop', group: 'crop-' + k }).length);
   const snow = ctx.biome === 'snow' || ctx.season === 'winter';
   const K = {

@@ -11156,3 +11156,11 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - `agrenor_parts.py`: เพิ่มชุดสี `PLASTERS` / `GRAINS` ให้สีใหม่ใช้ลายปูน/ลายไม้ได้ (โมเดลเดิมได้ไฟล์เท่าเดิมทุกไบต์)
 - แคตตาล็อก `js/asset-catalog-3d.js` +18 แถว · อบผังใหม่ 20 ผัง (ฮาเวน ไวน์ฮอลโลว์ ฟาลาซา เนียราซา โนลาซา นูลาซา พร้อมย่าน + บรุกเมียร์ วิลโลว์ชอร์ เลคเคนโฮลด์) · บ้านในเมืองเหล่านี้เปลี่ยนแบบ ตำแหน่งถนน/อาคารสำคัญเท่าเดิม
 - ตรวจ: test-asset-catalog-3d · test-version ผ่าน · เปิด `village-3d.html?town=` 5 เมืองดูแล้ว
+## v98.1537 — 21 ธันวาคม 2026 · ต้นไม้ 3D แบบใหม่ 20 ชนิด + พุ่มจูนิเปอร์ ตามภูมิภาคของแต่ละเมือง
+ผู้ใช้สั่ง "เพิ่ม variant ให้ บ้านชาวบ้าน และต้นไม้ อีก หลายๆ แบบ สำหรับ ใช้สร้างความหลากหลาย แต่ยังเหมาะสมกับสไตล์แต่ละเมือง" (ส่วนต้นไม้)
+- `tools/buildings/trees.py`: ชนิดใหม่ (ไม่มีภาพ 2D · ใช้ช่อง atlas ใบไม้ v3 เดิม จึงไม่ต้องแก้ `foliage.png`) · เขตอบอุ่น: linden · beech · copper-beech (ใบแดงไวน์ 1 ต้นต่อเมือง) · elm · hazel · blossom-b · autumn-gold · birch-gold · ริมน้ำ: alder · poplar · ใต้/ตะวันตก/ชายฝั่ง: olive · umbrella-pine · holm-oak · windswept-pine (ลำต้นเอนตามลม) · เหนือ/เหมือง: spruce · larch · rowan · ฤดูหนาว: snow-spruce · snow-fir-young · birch-winter (กิ่งเปล่ามีหิมะ) · พุ่ม `plant-juniper`
+- ตัวเลือกใหม่ใน trees.py: `lean` (เอนลำต้น+พุ่ม) · `snow_tips` (ก้อนหิมะปลายกิ่ง) · `tufts=False` · ramp สี lime/dark/silver/copper/gold · ต้นเดิมสร้างใหม่ได้ไฟล์เดิมทุกไบต์
+- `js/asset-catalog-3d.js`: แถวต้นไม้ใหม่ 20 + juniper (biome · season · style: olive/umbrella-pine เฉพาะ urathal/noluth/palfren)
+- `js/town3d/theme.js` `REGION_TREES`: แต่ละภูมิภาคมีต้นประจำถนนหลักและน้ำหนักป่ารอบเมืองของตัวเอง (เช่น ฟาลาซา/ไวน์ฮอลโลว์ = cypress · olive · umbrella-pine · เฮเวน = holm-oak · สนลู่ลม · นีราซา = alder · poplar · birch · นูลาซา = เบิร์ชหิมะ · สนหิมะ) · สวนผลไม้ของอูราทาล = มะกอก/แอปเปิล
+- bake แผนผังเมืองใหม่ทั้ง 24 แผนที่: เปลี่ยนเฉพาะต้นไม้ อาคาร/ของตกแต่ง/ถนนเหมือนเดิม · เฟิร์นเวลไม่เปลี่ยน (ใช้ผังของตัวเอง)
+- โมเดลอยู่ใน repo ภาพ `village-town/3d/tree-*.glb` · `plant-juniper.glb`
