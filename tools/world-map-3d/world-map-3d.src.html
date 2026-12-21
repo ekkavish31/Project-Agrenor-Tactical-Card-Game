@@ -1343,6 +1343,9 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   // ---------------------------------------------------------------- glows, clouds and volcano smoke (camera-facing sprites)
   await tick(0.86, 'กำลังปั้นเมฆ…');
   const SP = [];
+  /* v5.3 · the creator (21 Dec): a button to take the clouds away (remembered between visits) */
+  let cloudsOn = true; try { cloudsOn = localStorage.getItem('agrClouds') !== '0'; } catch (e) {}
+  const uCloud = { value: cloudsOn ? 1 : 0 };
   for (const [x, y, z, s, c] of glows) SP.push([x, y, z, s, 4, 0, 2, 1, ...c]);
   const nCl = Math.round(70 * Math.max(QF, 0.5));
   for (let k = 0, t = 0; k < nCl && t < 4000; t++) {
@@ -1359,8 +1362,8 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
     g.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(aQ, 4)); g.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 3));
     g.instanceCount = N;
     const spr = new THREE.Mesh(g, mat({
-      u: { tCl: { value: cloudTex }, tGl: { value: glowTex } }, p: { transparent: true, depthWrite: false },
-      v: `attribute vec4 aP; attribute vec4 aQ; attribute vec3 aC; varying vec2 vUv; varying float vA; varying vec3 vCol; varying vec3 vW; varying float vK;
+      u: { tCl: { value: cloudTex }, tGl: { value: glowTex }, uCloud }, p: { transparent: true, depthWrite: false },
+      v: `uniform float uCloud; attribute vec4 aP; attribute vec4 aQ; attribute vec3 aC; varying vec2 vUv; varying float vA; varying vec3 vCol; varying vec3 vW; varying float vK;
       void main(){
         vec3 c = bend(aP.xyz); float s = aP.w, a = aQ.w; float idx = aQ.x;
         if (aQ.z > 0.5 && aQ.z < 1.5) { float k = fract(uTime*0.03 + aQ.y); c.y += k*s*2.2; c.x += k*s*0.8; c.z -= k*s*0.3; s *= 0.35 + k*1.3; a *= smoothstep(0., .12, k)*(1. - k); }
@@ -1369,7 +1372,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         float asp = aQ.z < 0.5 ? 0.62 : 1.;
         vec3 p = c + (right*position.x + up*position.y*asp)*s;
         float d = distance(cameraPosition, c);
-        if (aQ.z < 0.5) a *= smoothstep(s*0.5, s*1.6, d)*smoothstep(5200., 2600., d);
+        if (aQ.z < 0.5) a *= smoothstep(s*0.5, s*1.6, d)*smoothstep(5200., 2600., d)*uCloud;
         vA = a; vCol = aC; vK = aQ.z; vW = p;
         vec2 o = idx > 3.5 ? vec2(0.) : vec2(mod(idx, 2.), 1. - floor(idx/2.))*0.5;
         vUv = idx > 3.5 ? uv : o + uv*0.5;
@@ -1539,6 +1542,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const bLab = btn('ป้ายชื่อ', () => { labelsOn = !labelsOn; bLab.setAttribute('aria-pressed', labelsOn); $('#labels').style.display = labelsOn ? '' : 'none'; }, true); bLab.classList.add('tg'); bLab.title = 'กดเพื่อเปิด/ปิด';
   const bOld = btn('ยุคอดีต', () => { oldOn = !oldOn; bOld.setAttribute('aria-pressed', oldOn); document.body.classList.toggle('noold', !oldOn); }, true); bOld.classList.add('tg'); bOld.title = 'กดเพื่อเปิด/ปิด';
   const bPaint = btn('ลายพู่กัน', () => { const on = post.uniforms.uPaint.value < 0.5; post.uniforms.uPaint.value = on ? 1 : 0; bPaint.setAttribute('aria-pressed', on); }, false); bPaint.classList.add('tg'); bPaint.title = 'กดเพื่อเปิด/ปิด';
+  const bCloud = btn('เมฆ', () => { cloudsOn = !cloudsOn; uCloud.value = cloudsOn ? 1 : 0; bCloud.setAttribute('aria-pressed', cloudsOn); try { localStorage.setItem('agrClouds', cloudsOn ? '1' : '0'); } catch (e) {} }, cloudsOn); bCloud.classList.add('tg'); bCloud.title = 'กดเพื่อเปิด/ปิดเมฆ';
   {  // quality: a segmented control, the level in use is lit; picking another reloads the page
     const seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'คุณภาพภาพ');
     const lab = document.createElement('span'); lab.textContent = 'คุณภาพ'; seg.appendChild(lab);
