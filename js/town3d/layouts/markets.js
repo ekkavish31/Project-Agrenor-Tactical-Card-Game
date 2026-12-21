@@ -1,8 +1,8 @@
 // Markets per town (20 Dec 2026 · user: "market ควรมีหลายๆแบบ … สำหรับแต่ละเมืองที่มี ไม่ให้ซ้ำกัน ทั้งตัวอาคาร, เขตที่ดิน, ของตกแต่งในพื้นที่ดิน").
 // Every town with a market has its own market hall (tools/buildings/market_hall.py recipe), its own land plot look and its own
 // yard goods. Fernvale's market (building-market-fv, rebuilt from the 2D painting) is dressed in fernvale-plan.json with
-// MARKET_YARD.fernvale. The five generated capitals trade in their market district ('~market'): the district's shop station
-// becomes the town's market hall. Lakenhold keeps its painted shop on the square; its market hall stands in the lake harbour.
+// MARKET_YARD.fernvale. The five generated capitals get their market hall as a new place in their market district ('~market'),
+// beside the district's item shop (each town's own shop, item_shops.py); Lakenhold's stands in the lake harbour district.
 // yard = [model, x, z, rot] in the market's GLB frame (x right, +z out of the main door), turned with the building.
 const Q = Math.PI / 2;
 export const MARKET_YARD = {
@@ -24,16 +24,16 @@ const LOT = {
   lakenhold: { surf: 'flag', apron: 'whitetile', edge: 'kerb', mood: 'grand', walk: 'whitetile' },  // royal hall: pale flags, tiled forecourt
 };
 // which station of which map is the town's market: [district, station id]
-const AT = { haven: ['market', 'shop'], nirasa: ['market', 'shop'], nolasa: ['market', 'shop'], palasa: ['market', 'shop'], nulasa: ['market', 'shop'], lakenhold: ['harbor', 'market'] };
+const AT = { haven: ['market', 'market'], nirasa: ['market', 'market'], nolasa: ['market', 'market'], palasa: ['market', 'market'], nulasa: ['market', 'market'], lakenhold: ['harbor', 'market'] };
 
 // the market's own look for a station of a town map (TMAP = TownMaps.get()), or null
 export function marketPlace(TMAP, id) {
   const a = AT[TMAP.id]; if (!a || a[0] !== TMAP.district || a[1] !== id) return null;
   return { model: 'building-market-' + TMAP.id, kind: 'market', lot: LOT[TMAP.id], yard: MARKET_YARD[TMAP.id] };
 }
-// a market hall the 2D map has no station for (Lakenhold's harbour): a new fixed place near the square, trading like the shop
+// the market hall is a place the 2D map has no station for: a new fixed place near the square, trading like the shop
 export function extraMarket(TMAP, cat) {
   const a = AT[TMAP.id]; if (!a || a[0] !== TMAP.district || a[1] !== 'market' || !cat.byId('building-market-' + TMAP.id)) return null;
   if (TMAP.acts && !TMAP.acts.market) TMAP.acts.market = ['at:shop'];
-  return { id: 'market', kind: 'market', model: 'building-market-' + TMAP.id, at: [0, -17], plot: [19, 15], face: [0, 1], name: 'ตลาดหลวงริมท่า', ...marketPlace(TMAP, 'market') };
+  return { id: 'market', kind: 'market', model: 'building-market-' + TMAP.id, at: [0, -17], plot: [19, 15], face: [0, 1], name: TMAP.id === 'lakenhold' ? 'ตลาดหลวงริมท่า' : 'ตลาด', ...marketPlace(TMAP, 'market') };
 }
