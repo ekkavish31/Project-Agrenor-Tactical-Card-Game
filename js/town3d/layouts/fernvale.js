@@ -69,6 +69,12 @@ const HEALER_YARD = [
   ['healer-fernvale-herb-planter', -9.6, 0.8, Math.PI / 2], ['healer-fernvale-bench', -9.5, -3.0], ['healer-fernvale-herb-planter', 11.2, 4.8, Math.PI / 2],
   ['healer-fernvale-bench', 11.3, 0.6],
 ];
+// the smithy's yard as the painting shows it (assets/village-town/forge.webp, tools/buildings/forge.py, 20 Dec 2026): anvil and
+// quench tub in front of the open hearth shed, bench, wood pile and grindstone along the east, barrels, tools and ingots by the door.
+// [model, x, z, rot] in the forge's GLB frame (door side = +z); the same list is in Forge-fernvale.site.json (yard).
+const FORGE_YARD = [
+  ['forge-anvil', 6.3, 1.5], ['forge-quench', 4.6, 3.3], ['forge-bench', 8.4, -0.2], ['forge-woodpile', 10.7, -0.3], ['forge-grindstone', 10.6, 3.1, 1.571], ['forge-barrels', -3.3, 5.3], ['forge-keg', -2.2, 6.0], ['forge-tools', 1.7, 5.0], ['forge-ingots', 3.1, 5.5], ['forge-coal', 8.6, 2.6],
+];
 // the temple's own decor (tools/buildings/temples.py, 20 Dec 2026): the same list as its catalog entry (js/asset-catalog-3d.js
 // building-temple-a `yard`); the page loads the catalog as a classic script, this module reads it from there
 const TEMPLE_YARD = (globalThis.AssetCatalog3D?.byId('building-temple-a')?.yard) || [];
@@ -119,7 +125,7 @@ export const FERNVALE = {
   reserve: [{ at: [-73.45, 32.05], h: [10.5, 20], wood: 0.45 }],
   roads,
   fixed: P2D.map(([id, kind, model, facing, rect]) => { const P = plotOf(rect);
-    return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'temple' ? { yard: TEMPLE_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}), ...(id === 'healer' ? { yard: HEALER_YARD } : {}) } }),
+    return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'forge' ? { yard: FORGE_YARD } : {}), ...(id === 'temple' ? { yard: TEMPLE_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}), ...(id === 'healer' ? { yard: HEALER_YARD } : {}) } }),
   fences: { house: ['picket', 'hedge', 'wood'] },   // Fernvale's own house fence kinds (rural, lake country)
   props: [],
   // models that are not in village-town/3d (paths in the asset repo)
