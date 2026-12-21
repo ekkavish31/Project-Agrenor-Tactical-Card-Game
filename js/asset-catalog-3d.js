@@ -51,7 +51,14 @@
     { id: 'building-shop-a', role: 'shop', group: 'shop', src: 'village-town/shop.webp' },
     { id: 'building-bakery-a', role: 'bakery', group: 'bakery', tier: ['village', 'town', 'capital'] },
     { id: 'building-healer-a', role: 'healer', group: 'healer', src: 'village-town/healer.webp', note: 'blue-grey tile = faith / healing (ART-DIRECTION R1)' },
-    { id: 'building-market-fv', role: 'market', group: 'market', place: ['market', 'plaza'], only: ['fernvale'], src: 'village-town/market.webp', note: 'Fernvale market at 2D-map size · stalls attached' },
+    { id: 'building-market-fv', role: 'market', group: 'market', place: ['market', 'plaza'], only: ['fernvale'], src: 'village-town/market.webp', note: 'Fernvale market · rebuilt from the painting by tools/buildings/market_hall.py (Hotel parts, 20 Dec); its goods are MARKET_YARD.fernvale in layouts/markets.js' },
+    // 20 Dec 2026 · each market town its own market hall (tools/buildings/market_hall.py recipes · lot + yard in js/town3d/layouts/markets.js)
+    { id: 'building-market-haven', role: 'market', group: 'market-quay', place: ['market', 'waterfront'], tier: ['capital'], only: ['haven'], note: 'quay fish hall on a boardwalk · slate-blue tiles · pent arcade · hoist' },
+    { id: 'building-market-nirasa', role: 'market', group: 'market-arcade', place: ['market', 'plaza'], tier: ['capital'], only: ['nirasa'], note: 'ochre arcaded hall · five round arches · teal hip roof' },
+    { id: 'building-market-nolasa', role: 'market', group: 'market-barn', place: ['market', 'plaza'], tier: ['capital'], only: ['nolasa'], note: 'caravan barn · board-and-batten · cupola · striped tents' },
+    { id: 'building-market-palasa', role: 'market', group: 'market-exchange', place: ['market', 'plaza'], tier: ['capital'], only: ['palasa'], note: 'grain exchange on columns · brick-infill hall · bell cupola · outside stair' },
+    { id: 'building-market-nulasa', role: 'market', group: 'market-lodge', place: ['market', 'plaza'], tier: ['capital'], only: ['nulasa'], note: 'log lodge on a stone plinth · steep slate · braziers · fur gallery' },
+    { id: 'building-market-lakenhold', role: 'market', group: 'market-royal', place: ['market', 'waterfront'], tier: ['capital'], only: ['lakenhold'], note: 'royal stone hall · pointed arcade · stepped gable · clock tower' },
     { id: 'building-shop-fv', role: 'shop', group: 'shop', only: ['fernvale'], src: 'village-town/shop.webp', note: 'Fernvale item shop · built by tools/buildings/item_shop.py (Hotel parts, 19 Dec), not the kit recipe; its goods are SHOP_YARD in layouts/fernvale.js' },
     /* one item shop per town (tools/buildings/item_shops.py, 20 Dec 2026): each its own body, land plot (fence · lot surface, apron, edge)
        and yard ([model, x, z, rot] in the GLB frame, front = +z), read by layouts/town.js */
@@ -421,6 +428,14 @@
       ['nirasa', { sign: 'sign', rowboat: 'water', 'water-jars': 'goods', 'net-rack': 'work' }]]
       .flatMap(([t, P]) => Object.entries(P).map(([p, role]) => ({ id: `healer-${t}-${p}`, role, with: ['healer'], place: ['garden', 'yard-work', 'street'], only: [t], ...(p === 'sign' ? { sig: true } : {}) }))),
     { id: 'shop-lean-to', role: 'yard', with: ['shop'], place: ['yard-work'], only: ['fernvale'], note: 'tiled store shed against a gable · the painting has it on the east gable' },
+    // 20 Dec 2026 · market yard goods per town (market_hall.py · placed by layouts/markets.js MARKET_YARD)
+    ...['barrel', 'chalkboard', 'crate-stack', 'flower-crate', 'fruit-crates', 'grain-sacks', 'herb-pots'].map(p => ({ id: 'market-fernvale-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['fernvale'] })),
+    ...['fish-crates', 'lobster-pots', 'net-rack', 'rope-coil', 'rowboat'].map(p => ({ id: 'market-haven-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['haven'] })),
+    ...['bales', 'cargo-net', 'hand-cart', 'jar-rack'].map(p => ({ id: 'market-nirasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['nirasa'] })),
+    ...['caravan', 'hay-bales', 'spice-sacks', 'trough'].map(p => ({ id: 'market-nolasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['nolasa'] })),
+    ...['balance', 'pumpkins', 'sack-stack', 'veg-cart', 'wine-barrels'].map(p => ({ id: 'market-palasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['palasa'] })),
+    ...['firewood', 'fur-frame', 'ingot-crates', 'sledge'].map(p => ({ id: 'market-nulasa-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['nulasa'] })),
+    ...['crate-cart', 'crest-board', 'flower-stand', 'money-changer'].map(p => ({ id: 'market-lakenhold-' + p, role: 'goods', with: ['market'], place: ['market'], only: ['lakenhold'] })),
     { id: 'mira-fence', role: 'garden', with: ['house'], place: ['garden', 'yard-home'] },
     { id: 'mira-sign-post', role: 'sign', with: ['house', 'shop'], place: ['garden', 'street'] },
     ...['book-stack', 'scroll-barrel'].map(p => ({ id: 'mira-' + p, role: 'goods', with: ['house', 'guild', 'shop'], place: ['yard-home', 'street'], max: 2 })),
