@@ -1,0 +1,646 @@
+[
+  {
+    "id": "building-bakery-a",
+    "placementCount": 1,
+    "triangleCount": 72422,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "same-camera day, wide overview and qa-bakery",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "building-fernvale-mill-granary",
+    "placementCount": 1,
+    "triangleCount": 113314,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "same-camera day, wide overview and qa-mill",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "building-house-hero-a",
+    "placementCount": 1,
+    "triangleCount": 110098,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "same-camera day, wide overview and day",
+    "artistApproval": "hero roof design approved; district pending user review"
+  },
+  {
+    "id": "building-house-mira-a",
+    "placementCount": 1,
+    "triangleCount": 98994,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "same-camera day, wide overview and qa-mira",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "building-temple-a",
+    "placementCount": 1,
+    "triangleCount": 303580,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "same-camera day, wide overview and qa-temple",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "decor-chopping-block",
+    "placementCount": 1,
+    "triangleCount": 520,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-chicken-coop",
+    "placementCount": 1,
+    "triangleCount": 9773,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18D new secondary curved roof + full district shots",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-crop-carrot-3",
+    "placementCount": 5,
+    "triangleCount": 6388,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-crop-carrot-4",
+    "placementCount": 3,
+    "triangleCount": 6940,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-crop-herb-3",
+    "placementCount": 3,
+    "triangleCount": 6072,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-crop-herb-4",
+    "placementCount": 5,
+    "triangleCount": 7092,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-crop-strawberry-3",
+    "placementCount": 3,
+    "triangleCount": 4516,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-crop-strawberry-4",
+    "placementCount": 5,
+    "triangleCount": 4828,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-flower-box",
+    "placementCount": 2,
+    "triangleCount": 1594,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "garden-raised-vegetable-bed",
+    "placementCount": 1,
+    "triangleCount": 2036,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-bush",
+    "placementCount": 1,
+    "triangleCount": 1890,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-chopping-stumps",
+    "placementCount": 1,
+    "triangleCount": 2552,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-crate",
+    "placementCount": 5,
+    "triangleCount": 1060,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-crate-stack",
+    "placementCount": 1,
+    "triangleCount": 2072,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-flower-pot",
+    "placementCount": 7,
+    "triangleCount": 1124,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-sack",
+    "placementCount": 2,
+    "triangleCount": 280,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-shield",
+    "placementCount": 1,
+    "triangleCount": 460,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-woodshed",
+    "placementCount": 1,
+    "triangleCount": 26736,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18D new secondary curved roof + full district shots",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hero-workbench",
+    "placementCount": 1,
+    "triangleCount": 1492,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "hotel-v5",
+    "placementCount": 1,
+    "triangleCount": 385400,
+    "meshChangedSinceR18C": true,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/roughness.png"
+    ],
+    "reviewEvidence": "same-camera day, wide overview and qa-inn",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "kit-street-lamp",
+    "placementCount": 1,
+    "triangleCount": 544,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "mira-garden-bench",
+    "placementCount": 1,
+    "triangleCount": 504,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "mira-planter",
+    "placementCount": 1,
+    "triangleCount": 1746,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "plant-bush",
+    "placementCount": 0,
+    "triangleCount": 2260,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "plant-bush-flowers",
+    "placementCount": 0,
+    "triangleCount": 2440,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "plant-hedge",
+    "placementCount": 2,
+    "triangleCount": 4332,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "plant-hedge-1",
+    "placementCount": 2,
+    "triangleCount": 1584,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "plant-hedge-2",
+    "placementCount": 4,
+    "triangleCount": 2500,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "plant-hedge-gate",
+    "placementCount": 1,
+    "triangleCount": 4036,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "street-hay-bales",
+    "placementCount": 1,
+    "triangleCount": 11616,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "street-woodpile",
+    "placementCount": 1,
+    "triangleCount": 2012,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-birch",
+    "placementCount": 2,
+    "triangleCount": 10472,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-grove",
+    "placementCount": 1,
+    "triangleCount": 38564,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-oak",
+    "placementCount": 3,
+    "triangleCount": 13672,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-pine",
+    "placementCount": 3,
+    "triangleCount": 5952,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-pine-b",
+    "placementCount": 3,
+    "triangleCount": 5872,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-round",
+    "placementCount": 3,
+    "triangleCount": 12736,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "tree-round-b",
+    "placementCount": 1,
+    "triangleCount": 12368,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/foliage.png"
+    ],
+    "reviewEvidence": "R18C species-specific foliage geometry + inhabited district shots, unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "wall-fence-iron",
+    "placementCount": 9,
+    "triangleCount": 8678,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "wall-fence-iron-1",
+    "placementCount": 3,
+    "triangleCount": 4078,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "wall-fence-iron-2",
+    "placementCount": 3,
+    "triangleCount": 6068,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "wall-fence-iron-gate",
+    "placementCount": 2,
+    "triangleCount": 6968,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  },
+  {
+    "id": "wall-fence-iron-post",
+    "placementCount": 5,
+    "triangleCount": 2532,
+    "meshChangedSinceR18C": false,
+    "collisionDataIdentical": true,
+    "atlasRefs": [
+      "../r18-atlas/paint.png",
+      "../r18-atlas/glow.png",
+      "../r18-atlas/relief.png"
+    ],
+    "reviewEvidence": "R18C refined prop mesh + scene-layer material/patina review at matching camera; unchanged mesh",
+    "artistApproval": "review candidate, not individually user approved"
+  }
+]

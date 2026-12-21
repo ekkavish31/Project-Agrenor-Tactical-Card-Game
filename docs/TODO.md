@@ -2351,3 +2351,7 @@
 - [ ] B7 การ์ดขยายตอนชี้ทะลุหน้าต่างบทเรียนในฉากสู้แพะ · B8 ตอนชนะ Liz ยืนซ้อน Arz/แพะ · B9 หัวข้อสถานที่ถูกปุ่มกลับทับ
 - [ ] B10 ไฟล์ท่าเดินหาย 404: `tactics/imported/ally-may-walk-ne|nw` · `walk-*-mwn7lye8-pbz9` · `walk-*-mwn7pba5-2l1k` · เกมขอ `characters/hero-male|female/walk-*.webp` ที่ไม่มี
 - [ ] B11/C1–C5 tip ไอคอนไม่ตรงแนว · tip สู้ก่อนสอนสู้ · ตัดคำ "ดวง|ทอง" · ชื่ออังกฤษในสไลด์เปิด · กล่องบทบรรยายคร่อมแถบดำ · ชื่อในแถบลำดับเทิร์นถูกตัด
+
+### Fernvale — TalChor R18D handoff (22 ธ.ค. 2026)
+- [~] โซนบ้านตัวเอก: แยก asset review 48 รุ่นพร้อม atlas / site metadata และ source generator ใน `tools/buildings/fernvale-r18d/`; ผู้สร้างยอมรับทิศทางล่าสุดยกเว้นวิหาร · เปิดดู `fernvale-r18d-review.html` แยกจากเกมจริง
+- [ ] ออกแบบวิหารใหม่ให้กลมกลืนกับ TalChor R18 และขยายครบทุก asset/ทุกชั้นฉากทั้งเมือง · integrate production renderer พร้อม chunk/LOD, เดิน/ชน/บังตัวละคร/เข้าอาคาร และ GPU frame time; อย่าแทนโมเดลเดิมก่อนผ่าน gate

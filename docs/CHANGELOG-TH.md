@@ -11188,3 +11188,6 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - **เส้นแสงวงดาบพุ่งออกนอกจอ:** ตัวละครถูกวาดหลายรอบต่อเฟรม (สนาม + เงา/ซิลูเอตบน canvas อื่น) จุดปลายดาบของสอง canvas ปนกัน เส้นโค้งเลยลากจากมุมจอ · ตอนนี้ใช้จุดของ canvas เดียวกันและเริ่มเก็บตอนเริ่มฟัน (ไม่เอาตอนง้าง)
 - `__SANDBOX.play(cardId, targetId)` · `__SANDBOX.strike(attackerId, targetId, dmg)` (เฉพาะ ?sandbox=1) สำหรับบอท/อัดคลิปตรวจท่า
 - ตรวจ: test-knife-stow · test-weapon-attack-sets · test-attack-styles · test-weapon-lines · test-flat-battle · test-version · test-html-scripts ผ่าน · คลิปก่อน/หลัง 4 ฉากในเกมจริง (ฟันจนตาย · มีดหันหลัง · โจรตีเรา · เวทไฟ)
+
+## 22 ธ.ค. 2026 — TalChor R18D review handoff
+- เก็บมาตรฐาน R18 และ roof builders ใน skill · เก็บ source/coverage/scene และ GLB/site 48 คู่ใน repo ภาพแบบแยก review · หน้า preview แยกจากเกมจริง · วิหารยังไม่ผ่าน จึงไม่ promote เข้า production · งานขยายทั้งเมืองและ runtime ยังเปิด
