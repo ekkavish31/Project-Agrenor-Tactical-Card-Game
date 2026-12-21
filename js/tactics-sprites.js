@@ -13,7 +13,7 @@ const TACTICS_SPRITES = {
   "directions": {
     "SE": {
       "idle": {
-        "src": "assets/tactics/imported/idle-sw-mvkgx1xj-xj7n/frame-01.webp",
+        "src": "assets/tactics/imported/idle-sw-mvvjerz1-zo68/frame-01.webp",
         "flipImage": true,
         "right": [
           0.4951,
@@ -28,38 +28,8 @@ const TACTICS_SPRITES = {
         "leftBehind": false,
         "mirrored": false
       },
-      "walk-left": {
-        "src": "assets/tactics/hero_se_walk-left.webp",
-        "right": [
-          0.3573,
-          0.6668
-        ],
-        "left": [
-          0.7106,
-          0.5605
-        ],
-        "rotation": 15,
-        "rightBehind": false,
-        "leftBehind": false,
-        "mirrored": false
-      },
-      "walk-right": {
-        "src": "assets/tactics/hero_se_walk-right.webp",
-        "right": [
-          0.687,
-          0.5502
-        ],
-        "left": [
-          0.5648,
-          0.5741
-        ],
-        "rotation": 30,
-        "rightBehind": false,
-        "leftBehind": false,
-        "mirrored": false
-      },
       "windup": {
-        "src": "assets/tactics/hero_se_windup.webp",
+        "src": "assets/tactics/imported/windup-se-mvvhkd3a-auu4/frame-01.webp",
         "right": [
           0.715,
           0.17
@@ -74,7 +44,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "strike": {
-        "src": "assets/tactics/hero_se_strike.webp",
+        "src": "assets/tactics/imported/strike-se-mvvhoka7-0loq/frame-01.webp",
         "right": [
           0.496,
           0.75
@@ -89,7 +59,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "guard": {
-        "src": "assets/tactics/hero_se_guard.webp",
+        "src": "assets/tactics/imported/guard-sw-mvvhoxmf-c3j0/frame-01.webp",
         "right": [
           0.84,
           0.45
@@ -104,7 +74,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "hit": {
-        "src": "assets/tactics/hero_se_hit.webp",
+        "src": "assets/tactics/imported/hit-sw-mvvhr073-521a/frame-01.webp",
         "right": [
           0.82,
           0.46
@@ -119,7 +89,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "down": {
-        "src": "assets/tactics/hero_se_down.webp",
+        "src": "assets/tactics/imported/down-se-mvvhrfux-4v3k/frame-01.webp",
         "right": [
           0.5107,
           0.68729
@@ -135,7 +105,7 @@ const TACTICS_SPRITES = {
       },
       "walk": [
         {
-          "src": "assets/tactics/hero_se_walk_01.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-01.webp",
           "right": [
             0.4,
             0.67
@@ -150,7 +120,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_se_walk_02.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-03.webp",
           "right": [
             0.38,
             0.67
@@ -165,7 +135,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_se_walk_03.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-05.webp",
           "right": [
             0.37,
             0.64
@@ -180,7 +150,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_se_walk_04.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-08.webp",
           "right": [
             0.65,
             0.59
@@ -195,7 +165,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_se_walk_05.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-10.webp",
           "right": [
             0.73,
             0.57
@@ -210,7 +180,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_se_walk_06.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-12.webp",
           "right": [
             0.55,
             0.62
@@ -228,7 +198,7 @@ const TACTICS_SPRITES = {
     },
     "SW": {
       "idle": {
-        "src": "assets/tactics/imported/idle-sw-mvkgx1xj-xj7n/frame-01.webp",
+        "src": "assets/tactics/imported/idle-sw-mvvjerz1-zo68/frame-01.webp",
         "right": [
           0.3375,
           0.62613
@@ -243,38 +213,8 @@ const TACTICS_SPRITES = {
         "mirrored": false,
         "flipImage": false
       },
-      "walk-left": {
-        "src": "assets/tactics/hero_sw_walk-left.webp",
-        "right": [
-          0.6427,
-          0.6668
-        ],
-        "left": [
-          0.2894,
-          0.5605
-        ],
-        "rotation": -15,
-        "rightBehind": false,
-        "leftBehind": false,
-        "mirrored": true
-      },
-      "walk-right": {
-        "src": "assets/tactics/hero_sw_walk-right.webp",
-        "right": [
-          0.313,
-          0.5502
-        ],
-        "left": [
-          0.4352,
-          0.5741
-        ],
-        "rotation": -30,
-        "rightBehind": false,
-        "leftBehind": false,
-        "mirrored": true
-      },
       "windup": {
-        "src": "assets/tactics/hero_sw_windup.webp",
+        "src": "assets/tactics/imported/windup-sw-mvvhk7df-zgsl/frame-01.webp",
         "right": [
           0.285,
           0.17
@@ -290,7 +230,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "strike": {
-        "src": "assets/tactics/hero_sw_strike.webp",
+        "src": "assets/tactics/imported/strike-sw-mvvhofqt-j7ko/frame-01.webp",
         "right": [
           0.504,
           0.75
@@ -306,7 +246,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "guard": {
-        "src": "assets/tactics/hero_sw_guard.webp",
+        "src": "assets/tactics/imported/guard-sw-mvvhoxmf-c3j0/frame-01.webp",
         "right": [
           0.16,
           0.45
@@ -322,7 +262,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "hit": {
-        "src": "assets/tactics/hero_sw_hit.webp",
+        "src": "assets/tactics/imported/hit-sw-mvvhr073-521a/frame-01.webp",
         "right": [
           0.18,
           0.46
@@ -338,7 +278,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "down": {
-        "src": "assets/tactics/hero_sw_down.webp",
+        "src": "assets/tactics/imported/down-sw-mvvhrikm-61it/frame-01.webp",
         "right": [
           0.48929,
           0.68729
@@ -355,7 +295,7 @@ const TACTICS_SPRITES = {
       },
       "walk": [
         {
-          "src": "assets/tactics/hero_se_walk_01.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-01.webp",
           "right": [
             0.6,
             0.67
@@ -371,7 +311,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_se_walk_02.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-03.webp",
           "right": [
             0.62,
             0.67
@@ -387,7 +327,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_se_walk_03.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-05.webp",
           "right": [
             0.63,
             0.64
@@ -403,7 +343,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_se_walk_04.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-08.webp",
           "right": [
             0.35,
             0.59
@@ -419,7 +359,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_se_walk_05.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-10.webp",
           "right": [
             0.27,
             0.57
@@ -435,7 +375,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_se_walk_06.webp",
+          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-12.webp",
           "right": [
             0.44999999999999996,
             0.62
@@ -454,7 +394,7 @@ const TACTICS_SPRITES = {
     },
     "NE": {
       "idle": {
-        "src": "assets/tactics/imported/idle-nw-mvkgz7yh-hdcx/frame-01.webp",
+        "src": "assets/tactics/imported/idle-ne-mvvjf26d-mdg1/frame-01.webp",
         "flipImage": true,
         "right": [
           0.7026,
@@ -469,38 +409,8 @@ const TACTICS_SPRITES = {
         "leftBehind": true,
         "mirrored": false
       },
-      "walk-left": {
-        "src": "assets/tactics/hero_ne_walk-left.webp",
-        "right": [
-          0.7154,
-          0.6265
-        ],
-        "left": [
-          0.5109,
-          0.5733
-        ],
-        "rotation": 15,
-        "rightBehind": true,
-        "leftBehind": true,
-        "mirrored": false
-      },
-      "walk-right": {
-        "src": "assets/tactics/hero_ne_walk-right.webp",
-        "right": [
-          0.7029,
-          0.5652
-        ],
-        "left": [
-          0.4771,
-          0.5971
-        ],
-        "rotation": 30,
-        "rightBehind": true,
-        "leftBehind": true,
-        "mirrored": false
-      },
       "windup": {
-        "src": "assets/tactics/hero_ne_windup.webp",
+        "src": "assets/tactics/imported/windup-ne-mvvhkbuj-rih1/frame-01.webp",
         "right": [
           0.58,
           0.156
@@ -515,7 +425,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "strike": {
-        "src": "assets/tactics/hero_ne_strike.webp",
+        "src": "assets/tactics/imported/strike-ne-mvvhoil0-2lp4/frame-01.webp",
         "right": [
           0.862,
           0.475
@@ -530,7 +440,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "guard": {
-        "src": "assets/tactics/hero_ne_guard.webp",
+        "src": "assets/tactics/imported/guard-ne-mvvhp548-lcca/frame-01.webp",
         "right": [
           0.74,
           0.43
@@ -545,7 +455,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "hit": {
-        "src": "assets/tactics/hero_ne_hit.webp",
+        "src": "assets/tactics/imported/hit-nw-mvvhr93y-rs2g/frame-01.webp",
         "right": [
           0.2495,
           0.4498
@@ -560,7 +470,7 @@ const TACTICS_SPRITES = {
         "mirrored": false
       },
       "down": {
-        "src": "assets/tactics/hero_ne_down.webp",
+        "src": "assets/tactics/imported/down-ne-mvviei73-503a/frame-01.webp",
         "right": [
           0.7658,
           0.8488
@@ -576,7 +486,7 @@ const TACTICS_SPRITES = {
       },
       "walk": [
         {
-          "src": "assets/tactics/hero_ne_walk_f01.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-01.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -592,7 +502,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f02.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-02.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -608,7 +518,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f03.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-03.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -624,7 +534,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f04.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-04.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -640,7 +550,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f05.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-05.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -656,7 +566,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f06.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-06.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -672,7 +582,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f07.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-07.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -688,7 +598,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f08.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-08.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -704,7 +614,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f09.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-09.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -720,7 +630,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f10.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-10.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -736,7 +646,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f11.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-11.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -752,7 +662,7 @@ const TACTICS_SPRITES = {
           "mirrored": false
         },
         {
-          "src": "assets/tactics/hero_ne_walk_f12.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-12.webp",
           "ms": 90,
           "right": [
             0.75,
@@ -771,7 +681,7 @@ const TACTICS_SPRITES = {
     },
     "NW": {
       "idle": {
-        "src": "assets/tactics/imported/idle-nw-mvkgz7yh-hdcx/frame-01.webp",
+        "src": "assets/tactics/imported/idle-nw-mvvjex4z-jav0/frame-01.webp",
         "right": [
           0.57575,
           0.53585
@@ -786,38 +696,8 @@ const TACTICS_SPRITES = {
         "mirrored": false,
         "flipImage": false
       },
-      "walk-left": {
-        "src": "assets/tactics/hero_nw_walk-left.webp",
-        "right": [
-          0.2846,
-          0.6265
-        ],
-        "left": [
-          0.4891,
-          0.5733
-        ],
-        "rotation": -15,
-        "rightBehind": true,
-        "leftBehind": true,
-        "mirrored": true
-      },
-      "walk-right": {
-        "src": "assets/tactics/hero_nw_walk-right.webp",
-        "right": [
-          0.2971,
-          0.5652
-        ],
-        "left": [
-          0.5229,
-          0.5971
-        ],
-        "rotation": -30,
-        "rightBehind": true,
-        "leftBehind": true,
-        "mirrored": true
-      },
       "windup": {
-        "src": "assets/tactics/hero_nw_windup.webp",
+        "src": "assets/tactics/imported/windup-nw-mvvhkaci-m1zc/frame-01.webp",
         "right": [
           0.42,
           0.156
@@ -833,7 +713,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "strike": {
-        "src": "assets/tactics/hero_nw_strike.webp",
+        "src": "assets/tactics/imported/strike-nw-mvvhom9j-3pug/frame-01.webp",
         "right": [
           0.138,
           0.475
@@ -849,7 +729,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "guard": {
-        "src": "assets/tactics/hero_nw_guard.webp",
+        "src": "assets/tactics/imported/guard-ne-mvvhp548-lcca/frame-01.webp",
         "right": [
           0.26,
           0.43
@@ -865,7 +745,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "hit": {
-        "src": "assets/tactics/hero_nw_hit.webp",
+        "src": "assets/tactics/imported/hit-nw-mvvhr93y-rs2g/frame-01.webp",
         "right": [
           0.7505,
           0.4498
@@ -881,7 +761,7 @@ const TACTICS_SPRITES = {
         "flipImage": false
       },
       "down": {
-        "src": "assets/tactics/hero_nw_down.webp",
+        "src": "assets/tactics/imported/down-nw-mvvhrkjk-mt1h/frame-01.webp",
         "right": [
           0.2342,
           0.8488
@@ -898,7 +778,7 @@ const TACTICS_SPRITES = {
       },
       "walk": [
         {
-          "src": "assets/tactics/hero_ne_walk_01.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-01.webp",
           "right": [
             0.25,
             0.65
@@ -914,7 +794,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_ne_walk_02.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-03.webp",
           "right": [
             0.25,
             0.65
@@ -930,7 +810,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_ne_walk_03.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-05.webp",
           "right": [
             0.25,
             0.65
@@ -946,7 +826,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_ne_walk_04.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-08.webp",
           "right": [
             0.26,
             0.58
@@ -962,7 +842,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_ne_walk_05.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-10.webp",
           "right": [
             0.26,
             0.59
@@ -978,7 +858,7 @@ const TACTICS_SPRITES = {
           "flipImage": true
         },
         {
-          "src": "assets/tactics/hero_ne_walk_06.webp",
+          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-12.webp",
           "right": [
             0.29000000000000004,
             0.56
