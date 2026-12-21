@@ -51,15 +51,22 @@
     const m = lookup(char, pose, MIR[dir]); return m && !m.off ? 'mirror' : 'none';
   }
   function set(char, pose, dir, anchor) {
+    if (anchor && /^stow:(knife|oldKnife)$/.test(pose)) anchor = { ...anchor, v2: 1 };   /* see oldKnifePlace */
     const U = JSON.parse(JSON.stringify(user())); U[char] ||= {}; U[char][pose] ||= {};
     if (anchor === null) { delete U[char][pose][dir]; if (!Object.keys(U[char][pose]).length) delete U[char][pose]; if (!Object.keys(U[char]).length) delete U[char] } else U[char][pose][dir] = anchor;
     try { if (Object.keys(U).length) localStorage.setItem(KEY, JSON.stringify(U)); else localStorage.removeItem(KEY) } catch (e) { }
     raw = null; return true;
   }
-  const defFor = (wk, A) => (A?.equipment?.[wk]) || (WEXTRA[wk] ? { src: `assets/tactics/${wk}.webp`, ...WEXTRA[wk] } : null);
+  /* v98.1539 · WEAPON SIZE (owner 21 Dec 2026: "ใหญ่เกินคนไปมาก"): one length per weapon, the share of the 384 frame the whole picture is drawn at.
+     Measured against the hero's figure (≈ 0.85 of the frame, semi-SD): knife ≈ ¼ of his height · sword ≈ ½ · rapier / axe / hammer ≈ ½ · bow ≈ 0.6 · staff ≈ 0.75 · spear ≈ 0.95.
+     Before: sword 0.63 (¾ of him) · rapier 0.78 (0.9) · spear 1.1 (1¼ — taller than him). The same length in every picture, direction, stance, swing and on the back:
+     a size stored with a hand anchor (the editor's h, the old per-pose values) no longer changes it. */
+  const SCALE = { knife: .24, oldKnife: .22, 'oldKnife-sheathed': .22, sword: .43, rapier: .48, axe: .47, hammer: .45, log: .45, spear: .84, staff: .63, bow: .52, tome: .26 };
+  const sized = (key, def) => def && SCALE[key] != null ? { ...def, scale: SCALE[key], fixed: true } : def;
+  const defFor = (wk, A) => sized(wk, (A?.equipment?.[wk]) || (WEXTRA[wk] ? { src: `assets/tactics/${wk}.webp`, ...WEXTRA[wk] } : null));
   /* draw the weapon picture `img` (def = {pivot,size,scale}) held at `a` in a frame of `size` px whose top-left is (x0, y0) in the current canvas transform */
   function draw(g, img, def, a, size, x0, y0) {
-    const h = size * (a.h || def.scale || .63), w = h * def.size[0] / def.size[1];
+    const h = size * (def.fixed ? def.scale * (a.k || 1) : (a.h || def.scale || .63)), w = h * def.size[0] / def.size[1];
     g.save(); g.translate(x0 + a.x * size, y0 + a.y * size); g.rotate(a.a * Math.PI / 180); g.drawImage(img, -def.pivot[0] * w, -def.pivot[1] * h, w, h); g.restore();
   }
   /* ---------- STOWED weapon (standing / walking): carried on the BACK, following the body frame by frame ----------
@@ -91,11 +98,14 @@
     return { rel: 1, x: side * (['knife', 'oldKnife', 'tome', 'bow'].includes(wk) ? .27 : .1), y: flat ? .56 : knife ? .43 : tipUp ? .48 : .24, a: flat ? 0 : side * 38 + (tipUp ? 0 : 180) + 0, h };   /* facing away: over the back, as before */
   }
   /* the body-relative anchor (user value → else the default for the weapon class) */
-  function stowRel(char, wk, dir, def) { const u = get(char, 'stow:' + cat(wk), dir) || (cat(wk) !== wk ? get(char, 'stow:' + wk, dir) : null); return u ? { ...u, rel: 1 } : stowDefault(wk, dir, def) }
+  /* v98.1539 · a KNIFE place saved before the belt place (game-settings hero-male stow:knife / stow:oldKnife: behind the shoulder, owner: "ลบไปไกล ๆ") is ignored for good;
+     a place set in the editor from now on carries v2 (set() adds it) and is used as before */
+  const oldKnifePlace = (wk, u) => u && cat(wk) === 'knife' && !u.v2;
+  function stowRel(char, wk, dir, def) { let u = get(char, 'stow:' + cat(wk), dir) || (cat(wk) !== wk ? get(char, 'stow:' + wk, dir) : null); if (oldKnifePlace(wk, u)) u = null; return u ? { ...u, rel: 1 } : stowDefault(wk, dir, def) }
   /* the anchor in picture coordinates for THIS picture `img` · flipped = the picture is drawn mirrored (its landmarks mirror too) */
   function stow(char, wk, dir, def, img, flipped) {
     const a = stowRel(char, wk, dir, def), lm = landmarks(img), cx = flipped ? 1 - lm.cx : lm.cx, away = dir === 'NE' || dir === 'NW';
-    return { x: cx + a.x * lm.H, y: lm.top + a.y * lm.H, a: a.a, h: a.h, layer: a.layer || (away ? 'over' : 'under') };
+    return { x: cx + a.x * lm.H, y: lm.top + a.y * lm.H, a: a.a, h: a.h, k: cat(wk) === 'knife' ? .8 : .9, layer: a.layer || (away ? 'over' : 'under') };   /* k: carried a little smaller than in the hand (drawn at the weapon's own length × k) */
   }
   /* ---------- the HERO (and the sibling that follows) in the village · sub-maps · rooms: the same stowed weapon, drawn from the frame the page draws ----------
      heroStow({ im, f, d, size, a, follower, look }) → { layer, draw(g) } | null · call: if (st && st.layer !== 'over') st.draw(g); …draw the body…; if (st && st.layer === 'over') st.draw(g)
@@ -154,5 +164,5 @@
       g.drawImage(e.c, x0, y0, size, size);
     } catch (er) { }
   }
-  root.WeaponAnchors = { cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  root.WeaponAnchors = { SCALE, sized, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);
