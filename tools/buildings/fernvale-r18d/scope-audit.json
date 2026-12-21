@@ -1,0 +1,36 @@
+{
+  "masterArt": "TalChor R18 sample cottage plus user-approved hero roof pilot, 21 Dec 2026",
+  "scope": "6 building placements, 85 prop placements, 16 trees; 48 unique model IDs including additional dressing",
+  "status": "expanded R18D review candidate, not live integrated",
+  "geometry": {
+    "changedModels": [
+      "building-bakery-a",
+      "building-fernvale-mill-granary",
+      "building-house-hero-a",
+      "building-house-mira-a",
+      "building-temple-a",
+      "garden-chicken-coop",
+      "hero-woodshed",
+      "hotel-v5"
+    ],
+    "retainedPreviouslyRefinedModels": 40
+  },
+  "layers": {
+    "architecture": "six main buildings + two secondary roof props; profile and tile construction adapted by function",
+    "materials": "master painted albedo, relief, roughness, emission and additional shader patina",
+    "foliage": "R18C species-specific models retained; roof moss clusters improved",
+    "roadsLots": "3D flagstones, brick lot, earth workyard texture, preserved corridors and lot axes",
+    "groundField": "existing field and crop masks, raised soil furrows; retained grass and flower decoration",
+    "lighting": "same shared geometry, daytime morning night shots",
+    "sprites": "canonical original actor scale, same camera, static review",
+    "navigation": "48/48 site/GLB metadata match; no live movement/occlusion test",
+    "performance": "one world pass in preview, software render counters only"
+  },
+  "openGates": [
+    "user review of all additional buildings and props",
+    "production scene integration",
+    "live walking, occlusion, door triggers and FX",
+    "hardware FPS and chunk/LOD",
+    "other districts outside requested zone"
+  ]
+}
