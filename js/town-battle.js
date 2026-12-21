@@ -677,7 +677,8 @@
     { const row = d.querySelector('#fbEnd').parentElement, acts = document.createElement('div'); acts.id = 'fbActions'; while (row.firstChild) acts.append(row.firstChild); row.remove(); document.body.append(acts); window.BattleHudArt?.mountControls(acts); gridSet(GRID);
       d.classList.remove('min'); try { localStorage.removeItem('projectA.fbHudMin') } catch (e) { } }   /* v98.1100 · no fold button: the HUD is compact already */
   }
-  function hudSync() {
+  function hudSync() { return withHeld(hudSyncNow) }
+  function hudSyncNow() {
     if (!hud || !st) return;
     const h = FB.hero(st), m = FB.monster(st), bar = (v, max, col) => `<div class="bar"><i style="width:${Math.max(0, v / max * 100)}%;background:${col}"></i></div>`;
     const allyRow = u => { const sk = FB.ALLY_SKILL[u.key], why = FB.skillBlock(st, u), o = u.order || 'charge';
@@ -967,6 +968,9 @@
         return finish({ id: 'sbm' + (++n), side: 'monster', ai: true, kind, name: T.name, hp: Math.round(T.hp * m), maxHp: Math.round(T.hp * m), atk: T.atk, def: 0, move: T.move, range: T.range || 1, iq: T.iq || 0, shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: T.evoGroup || null, speed: Math.max(5, Math.min(10, Math.round(5 + (T.move || 3)))), ...at }) },
       spawnAlly(key, u, v) { const A = ALLY[key], at = A && place(u, v); if (!at) return null;
         return finish({ id: 'sba' + (++n), side: 'hero', ai: true, key, kind: 'ally', name: A.name, hp: A.hp, maxHp: A.hp, atk: A.atk, level: 1, def: A.def || 0, armor: A.def || 0, move: A.move, range: A.range, fx: A.fx, healer: !!A.healer, order: 'charge', weapon: ALLYW[key], speed: { bram: 6, luna: 7, kier: 8, mil: 9 }[key] || 8, ...at }) },
+      /* v98.1539 · bot / recording: play one combat card at a target (the same path as a click: FB.playCombat → heroAction) · let a unit attack another (unitAttack) */
+      async play(id, targetId) { if (busy) return 'busy'; const h = FB.hero(st); h.stamina = Math.max(h.stamina, 100); if (targetId) st.target = targetId; this.giveCard(id, 'hand'); const i = st.deck.combat.hand.findIndex(c => c.id === id && /-sb/.test(c.uid)); const r = FB.playCombat(st, i); if (!r.ok) return r.reason; busy = true; try { await heroAction(r) } finally { busy = false } refresh(); return 'ok' },
+      async strike(aId, tId, dmg = 6) { const a = st.units.find(u => u.id === aId), t = st.units.find(u => u.id === tId); if (!a || !t || busy) return 'no'; const d = Math.min(t.hp, dmg); t.hp -= d; busy = true; try { await unitAttack(a, t, { damage: d, notes: [], crit: false }) } finally { busy = false; a.pose = 'idle'; t.pose = 'idle' } refresh(); return 'ok' },
       setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; FB.applyWeapon?.(st); refresh(); return h.weapon },
       /* dest: 'hand' (now) · 'top' (drawn next) · 'deck' (shuffled into the draw pile) */
       giveCard(id, dest = 'hand') { const g = TD.MOVE[id] ? 'movement' : TD.COMBAT[id] ? 'combat' : null; if (!g) return false; const d = st.deck[g], c = { id, uid: id + '-sb' + (++n), used: false }; if (dest === 'hand') d.hand.push(c); else if (dest === 'top') d.draw.push(c); else d.draw.splice(Math.floor(Math.random() * (d.draw.length + 1)), 0, c); refresh(); return true },
@@ -1096,12 +1100,18 @@
       } finally { if(drink && h._act?.kind==='drink')h._act=null }
     }
     const last = !FB.monsters(st).some(u => u.hp > 0), kill = last, heavy = r.big > 1 || r.hits.reduce((a, x) => a + x.damage, 0) >= 20;
+    holdHp(r.hits.map(x => x.target || m)); holdSts(r);   /* v98.1539 · the rules already took the HP: the targets LOOK unhurt (and standing) until the blow lands */
     await cinemaIf(heavy || last || r.hits.some(x => x.crit || x.down || x.dead || (x.hp ?? 1) <= 0), h, m, async () => {
       if (r.leap) { const from = { vu: h.vu, vv: h.vv }; h.pose = 'windup'; await wait(160); await leapAnim(h, r.leap.to); fx('diveTrail', m, from); shake(9, 260) }
       h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } if (heavy) await chargeAttack(h); else await wait(280);
-      { const PH = profOf(h); h.pose = 'strike'; if (h._act) h._act.frame = 2; sfx(PH?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(h, m) * (heavy ? 2.2 : 1.3) * (PH ? PH.roll / 1.4 : 1)); if (PH?.shake) shake(PH.shake, 140); lines(m, 220) }
-      const dur = r.card === 'rockfall' ? (fx('rockfall', m), 700) : fx(r.fx, m, h, { scale: r.big, color: r.fx === 'arcane' ? '#b49ae8' : '#7cc5db' });
-      await wait(Math.min(320, dur * .45));
+      const PH = profOf(h); { h.pose = 'strike'; if (h._act) h._act.frame = 2; sfx(PH?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(h, m) * (heavy ? 2.2 : 1.3) * (PH ? PH.roll / 1.4 : 1)); if (PH?.shake) shake(PH.shake, 140); lines(m, 220) }
+      /* v98.1539 · ONE contact moment: a weapon blow lands when the swing / thrust reaches the target (profile strikeMs, the moment the strike picture shows the blade out),
+         so its effect starts early enough to touch on that same ms; a spell / item lands when its own picture arrives. The flash, the number, the HP bar and the fall all wait for it —
+         before, the number came at a fixed 45 % of the effect (up to 320 ms): after the swing for a blade, BEFORE the bolt arrived for a slow spell. */
+      const fxo = { scale: r.big, color: r.fx === 'arcane' ? '#b49ae8' : '#7cc5db' }, blade = !h._act && !r.item && PH && KFX_MELEE.has(r.fx) && r.card !== 'rockfall';
+      if (blade) await wait(Math.max(0, PH.strikeMs - fxHit(r.fx, m, h, fxo)));
+      const hitIn = r.card === 'rockfall' ? fx('rockfall', m) : fx(r.fx, m, h, fxo);
+      await wait(hitIn);
       for (const [n, x] of r.hits.entries()) {
         const tu = x.target || m, lastHit = n === r.hits.length - 1, fin = kill && lastHit, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
         if (x.splash) fx(r.fx, tu, h, { scale: .8 });
@@ -1111,9 +1121,9 @@
         if (fin) { hitStop(380); if (cine) cine.z = 2.3; shake(20, 600) } else if (down) { hitStop(240); shake(14, 420) } else if (x.crit) { hitStop(210); shake(17, 460) } else { hitStop(heavy ? 140 : 100); shake(heavy ? 13 : 8, heavy ? 380 : 280) }
         if (down) tu.deadAt = now() + 380;
         floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : heavy ? '#ffd27a' : '#ff9a8a', false, heavy || x.crit); if (x.notes.length) floatText(tu, noteEn(x.notes), '#cfe4ff', true);
-        tu.shown = Math.max(tu.hp, tu.shown - x.damage); hudSync(); await wait(r.hits.length > 1 ? 260 : 220);
+        tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 260 : 220);
       }
-      for (const x of r.hits) (x.target || m).shown = (x.target || m).hp; hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
+      for (const x of r.hits) { (x.target || m).shown = (x.target || m).hp; (x.target || m)._hold = 0 } for (const x of [r.status, ...(r.statuses || [])]) if (x?.unit) x.unit._holdSts = null; hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
       if (r.moved) { const from = { u: m.vu - .5, v: m.vv - .5 }; shake(6, 200); await walkAnim(m, [from, { u: m.u, v: m.v }], 5, true) }
       if (r.status) floatText(r.status.unit, (FB.STATUS[r.status.kind]?.icon || '') + ' ' + (FB.STATUS[r.status.kind]?.name || ''), '#ffe08a', true);
       for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
@@ -1189,12 +1199,15 @@
     a.dir = dirTo(a, t); const M = window.MonsterArt, isMon = a.side === 'monster', fxk = isMon ? (MON[a.kind]?.fx || 'sword') : (a.fx || 'sword');
     const strikePose = isMon && a.kind === 'pumpkinBoss' && FB.dist(a, t) > 1 ? 'cast' : 'strike';
     const tw = isMon ? M?.timing?.(a.kind, a.dir, 'windup') : null, ts = isMon ? M?.timing?.(a.kind, a.dir, strikePose) : null;
-    const isHero = t === FB.hero(st), down = t.hp <= 0, guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, down);
+    const isHero = t === FB.hero(st), down = t.hp <= 0, guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, down); holdHp(s.counter ? [t, a] : [t]);
     await cinemaIf(s.crit || s.damage >= 20 || a.boss || (down && isHero), a, t, async () => {
       a.pose = 'windup'; if (cine) { cine.z += .12; cine.speed = 4 } if (isMon) await monsterCharge(a, Math.max(a.boss || s.damage >= 20 ? 900 : full ? 800 : 650, tw?.duration || 0)); else if (a.boss || s.damage >= 20) await chargeAttack(a, Math.max(560, Math.min(900, tw?.duration || 0))); else await wait(full ? 300 : 200);
-      { const PA = profOf(a); a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140); lines(t, 200) } } await wait(isMon ? Math.min(600, ts?.impactMs ?? 160) : 110);
+      const PA = profOf(a); { a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140); lines(t, 200) } }
+      /* v98.1539 · contact = the monster clip's impact frame / the companion's swing reaching out (profile strikeMs) · the effect starts early enough to touch on that ms, the hit lands with it */
+      const contact = isMon ? Math.min(600, ts?.impactMs ?? 160) : (PA?.strikeMs ?? 110), fxKind = guarded ? 'parry' : fxk, fxo = { color: isMon ? '#ffb36a' : '#9fd4ff' }, lead = s.evaded ? 0 : fxHit(fxKind, t, a, fxo);
+      await wait(Math.max(0, contact - lead));
       if (s.evaded) { const o = { u: t.vu, v: t.vv }; t.vu += (t.vu - a.vu) * .35; t.vv += (t.vv - a.vv) * .35; fx('wind', t, a, {}); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await wait(420); t.vu = o.u; t.vv = o.v; a.pose = 'idle'; return }
-      fx(guarded ? 'parry' : fxk, t, a, { color: isMon ? '#ffb36a' : '#9fd4ff' }); impact(t, guarded ? 'parry' : fxk, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || !FB.monsters(st).some(u => u.hp > 0)), from: a });
+      fx(fxKind, t, a, fxo); await wait(lead); impact(t, fxKind, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || !FB.monsters(st).some(u => u.hp > 0)), from: a });
       if (s.crit) banner('CRITICAL!', 'crit'); if (isHero && s.damage && CINE) screenFlash('255,30,20', s.crit || down ? .38 : .22, 320);
       t.pose = guarded ? 'guard' : 'hit'; t.hitUntil = now() + 420;
       if (down) { hitStop(isHero ? 380 : 240); shake(isHero ? 20 : 13, 500); if (t.side === 'monster') t.deadAt = now() + 380 } else if (s.crit) { hitStop(200); shake(16, 440) } else { hitStop(s.damage ? (full ? 110 : 80) : 60); shake(s.damage ? (full ? 10 : 6) : 4, 260) }
@@ -1224,10 +1237,10 @@
     } else if (r.shielded.length) {
       await cinematic(a, a, async () => { a.pose = 'guard'; await wait(200); for (const x of r.shielded) { fx('shield', x.unit, x.unit, {}); impact(x.unit, 'shield', false); floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true); await wait(140) } shake(6, 220); await wait(500); a.pose = 'idle' }, { z: 1.5, bars: false, lead: 220, tail: 120 });
     } else {
-      const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0);
+      const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0); holdHp(r.hits.map(x => x.target));
       await cinematic(a, t, async () => {
-        a.dir = dirTo(a, t); a.pose = 'windup'; if (cine) { cine.z += .15; cine.speed = 4 } await chargeAttack(a); { const PA = profOf(a); a.pose = 'strike'; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(a, t) * 1.6 * (PA ? PA.roll / 1.4 : 1)); if (PA?.shake) shake(PA.shake, 140); } lines(t, 220);
-        fx(r.fx, t, a, { scale: 1.2, color: '#9fd4ff' }); await wait(200);
+        a.dir = dirTo(a, t); a.pose = 'windup'; if (cine) { cine.z += .15; cine.speed = 4 } await chargeAttack(a); const PA = profOf(a); { a.pose = 'strike'; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(a, t) * 1.6 * (PA ? PA.roll / 1.4 : 1)); if (PA?.shake) shake(PA.shake, 140); } lines(t, 220);
+        { const fxo = { scale: 1.2, color: '#9fd4ff' }, lead = fxHit(r.fx, t, a, fxo); if (PA && KFX_MELEE.has(r.fx)) await wait(Math.max(0, PA.strikeMs - lead)); fx(r.fx, t, a, fxo); await wait(lead) }   /* v98.1539 · the hit lands on the effect's contact */
         for (const [n, x] of r.hits.entries()) {
           const tu = x.target, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
           if (tu !== t) fx(r.fx, tu, a, {}); impact(tu, r.fx, { big: true, crit: x.crit, kill: down && last, from: a }); tu.hitUntil = now() + 440;
@@ -1679,10 +1692,18 @@
     const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const q = cv.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, cv.width, cv.height); c.cv = cv; c.ok = true }; im.src = 'assets/fx/kenney/' + name + '.webp'; return null;
   }
   const kdraw = (g, name, col, x, y, w, rot, alpha) => { const c = kimg(name, col); if (!c || alpha <= 0) return; g.save(); g.globalAlpha = Math.min(1, alpha); g.translate(x, y); g.rotate(rot); g.drawImage(c.cv, -w / 2, -w / 2, w, w); g.restore() };
+  /* v98.1539 · the ms after fx() starts at which its picture TOUCHES the target (a look's own clock → its contact share → the painted stamp's curve) ·
+     callers land the hit (flash · number · fall) exactly then, and a melee blow starts its effect early enough that the contact meets the weapon's */
+  function fxHit(kind, to, from, o = {}) {
+    const tm = !o.duration && (from && from !== to || kind === 'heal') && window.VfxKit?.timingOf?.(kind); if (tm) return tm.hit;
+    const dur = o.duration || (kind === 'heal' || kind === 'shield' ? 900 : 650), travel = !!(from && from !== to), K = window.VfxKit;
+    const sp = SPECIAL_ART[kind], c = sp ? sp[1] + (1 - sp[1]) * (K?.contactOf?.(sp[0], false) ?? .12) : K?.contactOf ? K.contactOf(kind, travel) : .3;
+    return Math.round(dur * Math.max(0, Math.min(1, c)));
+  }
   function fx(kind, to, from, o = {}) {
     const tm = !o.duration && (from && from !== to || kind === 'heal') && window.VfxKit?.timingOf?.(kind);   /* heal: also when the healer heals himself */
     if (tm) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + tm.life }   /* a look with its own timeline plays for tm.life; the fight waits only until the contact (tm.hit) */
-    const dur = o.duration || (tm ? tm.life : kind === 'heal' || kind === 'shield' ? 900 : 650), hitMs = tm ? tm.hit : dur;
+    const dur = o.duration || (tm ? tm.life : kind === 'heal' || kind === 'shield' ? 900 : 650), hitMs = fxHit(kind, to, from, o);
     if (!tm && !o.duration) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + dur + 250 }   /* v98.1262 · the ordinary attacks: the weapon's own recording, its strike on the same ms as the picture */
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
@@ -1941,7 +1962,7 @@
   /* v97.01: weapons the sprite sheet has no hand anchor for (axe, bow, knife, rapier, spear, tome) use the loose pictures in assets/tactics */
   const WEXTRA = { axe: { pivot: [.5, .9], size: [256, 768], scale: .62 }, knife: { pivot: [.5, .8], size: [256, 512], scale: .34 }, rapier: { pivot: [.5, .88], size: [256, 768], scale: .78 }, spear: { pivot: [.5, .72], size: [256, 1024], scale: 1.1 }, bow: { pivot: [.5, .5], size: [128, 320], scale: .6 }, tome: { pivot: [.5, .5], size: [160, 200], scale: .26 }, log: { pivot: [.5, .86], size: [160, 512], scale: .5 } };   /* v98.472 · log = ท่อนไม้ฟืน, the sibling's first weapon */
   // Visual identity is separate from the combat weapon type. Only the equipped heirloom uses these sprites.
-  const weaponDef = (A, k, unit, carried = false) => { const key = k === 'knife' && unit?.weaponArt === 'oldKnife' ? (carried ? 'oldKnife-sheathed' : 'oldKnife') : k; return A.equipment[key] || A.equipment[k] || (WEXTRA[k] ? { src: `assets/tactics/${k}.webp`, ...WEXTRA[k] } : null) };
+  const weaponDef = (A, k, unit, carried = false) => { const key = k === 'knife' && unit?.weaponArt === 'oldKnife' ? (carried ? 'oldKnife-sheathed' : 'oldKnife') : k, d = A.equipment[key] ? key : A.equipment[k] ? k : null, def = d ? A.equipment[d] : (WEXTRA[k] ? { src: `assets/tactics/${k}.webp`, ...WEXTRA[k] } : null); return window.WeaponAnchors?.sized ? WeaponAnchors.sized(d || k, def) : def };   /* v98.1539 · one length per weapon (WeaponAnchors.SCALE) */
   /* ---------- v97.48 · attack poses without hand anchors: the weapon floats in front of the fighter, the swing is a code-drawn trail ----------
      windup: weapon lifts behind the head and glows · strike: it swings over the top to the front with a light trail, a flash and (hammer/axe) a ground ring
      · guard: held up in front with a shimmer arc · hit: hangs loose. Allies carry their class weapon the same way. */
@@ -1966,7 +1987,7 @@
   }
   /* v98.1192 · the trail follows the REAL path of the weapon tip (positions saved in device pixels while the weapon is drawn): slash = a wide fading crescent · thrust / jab = a thin straight streak with a bright point */
   function tipTrail(g, u, P, t, size) {
-    const pts = (u._tip || []).filter(p => t - p.t < (P.trail === 'line' ? 120 : 170)); if (pts.length < 2) return; const sc = g.getTransform().a || 1;
+    const pts = (u._tip || []).filter(p => t - p.t < (P.trail === 'line' ? 120 : 170) && p.t >= (u._pt || 0) && (!p.c || p.c === g.canvas)); if (pts.length < 2) return; const sc = g.getTransform().a || 1;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
     if (P.trail !== 'line') {   /* v98.1335 · SLASH / SMASH: the hero attack sets snap the weapon between a few pictures, so the raw tip points were 2–3 far-apart jumps (a jittery, stab-like line). The crescent is now ONE smooth curve from the first to the last tip point, bowed forward/up like a real swing, revealed head-first and tapered */
       const a0 = pts[0], b0 = pts[pts.length - 1], dx = b0.x - a0.x, dy = b0.y - a0.y, ch = Math.hypot(dx, dy);
@@ -2089,7 +2110,7 @@
     else if (OLDPOSE && f.rightBehind) sword();
     const body = () => { if (f.flipImage) { g.save(); g.translate(left + size / 2, 0); g.scale(-1, 1); g.drawImage(i, -size / 2, top, size, size); g.restore() } else g.drawImage(i, left, top, size, size) };
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .3 / (j + 1); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, left, top) }); g.restore() }
-    if (anchoredW) pushTip(g, u, t, anchoredW, size, left, top);
+    if (anchoredW && u.pose === 'strike') pushTip(g, u, t, anchoredW, size, left, top);   /* v98.1539 · the swing trail starts with the strike: the wind-up tip (high above the head) made the crescent start off-screen */
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
     if (i) { body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() } }
     if (stW && i) window.HeroStances.drawOver(g, stance, stW, W, size, heldLeft, heldTop);
@@ -2125,11 +2146,13 @@
     const an = WA.get(char, (o && o.cur) || pose, dirKey), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
     const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR && !(o && o.direct) ? WA.get(char, (o && o.wind) || 'windup', dirKey) : null, S0 = actState(u, t); let cur = an, ghosts = null;
     if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } } }
-    if (o && o.direct) { cur = an; ghosts = null; if (o.prev && o.ft < 90) { const pa = WA.get(char, o.prev, dirKey); if (pa) ghosts = [pa] } }   /* hero attack sets: the picture itself carries the motion — the weapon snaps to each picture's anchor, a faint copy stays at the previous one */
+    /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
+       made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
+    if (o && o.direct) { const own = x => x && ({ ...x, h: Wd.scale || .63 }); cur = own(an); ghosts = null; if (o.prev && o.ft < 90) { const pa = WA.get(char, o.prev, dirKey); if (pa) ghosts = [own(pa)] } }   /* hero attack sets: the picture itself carries the motion — the weapon snaps to each picture's anchor, a faint copy stays at the previous one */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
-  function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = (A.h || .6) * size * aw.Wd.pivot[1], r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t }); if (u._tip.length > 14) u._tip.shift() }
+  function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = (A.h || .6) * size * aw.Wd.pivot[1], r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
   const heroLookOf = u => { try { const c = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male'; return u.key === 'sib' ? (c === 'female' ? 'male' : 'female') : c } catch (e) { return 'male' } };
   function drawCompanionAttack(g, u, t, p, pose) {
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
@@ -2293,7 +2316,24 @@
     if (d.flicker && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) a *= .72 + .28 * Math.abs(Math.sin(el * .045));
     return a;
   }
-  function draw(g, t0, mode) {
+  /* v98.1539 · HP HOLD: FB settles a blow (HP, death) before it is shown. A held unit is drawn and listed with the HP it SHOWS (u.shown) — no fall pose, no grey,
+     no lower number — until the animation's contact moment lowers u.shown. The swap lives only inside one draw / HUD pass, so the rules never see it; a hold ends by itself after 8 s. */
+  function holdHp(units) { const until = now() + 8000; for (const u of units) if (u) { if (u.shown == null) u.shown = u.hp; u._hold = until } }
+  /* statuses the same blow put on (burn, freeze …) are hidden the same way: holdSts(r) before the animation · their icon / flames / ice appear when the hit lands (u._holdSts = null) */
+  function holdSts(r) { const until = now() + 8000; for (const x of [r.status, ...(r.statuses || [])]) if (x?.unit && x.kind) { (x.unit._holdSts ||= []).push(x.kind); x.unit._holdStsUntil = until } }
+  const STS_FLAG = { freeze: 'stun', shock: 'slowed' };
+  function withHeld(fn) {
+    const t = now(), held = st ? st.units.filter(u => u._hold > t && u.shown > u.hp) : [], real = held.map(u => u.hp);
+    const hid = st ? st.units.filter(u => u._holdSts?.length && u._holdStsUntil > t) : [], saved = hid.map(u => ({ sts: u.sts, flags: Object.fromEntries(Object.values(STS_FLAG).map(f => [f, u[f]])) }));
+    held.forEach(u => { u.hp = u.shown });
+    hid.forEach(u => { const s2 = { ...(u.sts || {}) }; for (const k of u._holdSts) { delete s2[k]; if (STS_FLAG[k]) u[STS_FLAG[k]] = 0 } u.sts = s2 });
+    try { return fn() } finally {
+      held.forEach((u, i) => { if (u.hp === u.shown) u.hp = real[i] });
+      hid.forEach((u, i) => { u.sts = saved[i].sts; Object.assign(u, saved[i].flags) });
+    }
+  }
+  function draw(g, t0, mode) { return withHeld(() => drawField(g, t0, mode)) }
+  function drawField(g, t0, mode) {
     if (!ready || typeof locations === 'undefined' || !locations.length) return;
     const t = now();
     if (!st) { if (mode === 'rest') return; build(); hudMake(); handMake(); cam.set = false; focusCamera(true); warmThen(arenaReady); if (Q.get('warm') !== '1') startTurnShow(true) }

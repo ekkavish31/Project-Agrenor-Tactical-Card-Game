@@ -804,4 +804,25 @@
     });
   }
 
+  /* v98.1539 · CONTACT — the share (0–1) of an effect's life at which its picture touches the target, for the look that will play.
+     The battle lands the hit (flash · damage number · fall) on that moment instead of a fixed wait (owner 21 Dec 2026: "VFX กับ hit / dmg / การตาย ไม่สัมพันธ์กัน").
+     travel = the effect flies from a caster to someone else. Numbers mirror the drawing code: drawnSequence (actionSequence) · drawnImpact (DRAWN) · painted8 (spellAtlas) ·
+     fire atlas · paintedLight (STAMP_TIMING) · 'old' painted stamps (js/battle-vfx.js KIND: travel splits / pop curves). Looks with their own clock use timingOf (ms). */
+  const OLD_CONTACT = { sword: .14, knife: .1, blunt: .08, spear: .42, rapier: .3, arrow: .88, shield: .1, parry: .08, lightning: .04, heal: .2, earth: .12, holy: .12 };
+  const OLD_TRAVEL = { fire: .55, ice: .5, arcane: .62, wind: .4, water: .45, dark: .45 };
+  function contactOf(kind, travel) {
+    const k = nameOf(kind), id = choiceOf(k), after = (lead, c) => lead + (1 - lead) * c;
+    if (id === 'drawnSequence' && sequenceReady(sequenceArt(k, {}))) {
+      const fl = travel ? SPELL_TRAVEL[k] || 0 : 0, sp = travel ? ({ arrow: .72, arcane: .36 }[k] || 0) : 0, twelve = sequenceLength(sequenceArt(k, {})) === 12;
+      return after(fl || sp, sp ? 0 : twelve ? .23 : .13);
+    }
+    if (id === 'drawnImpact' && DRAWN[k]) return after(travel && k !== 'lightning' ? .24 : 0, DRAWN[k].contact);
+    if (id === 'painted8' && SPELLS[k]) return after(travel && SPELLS[k].flight ? .28 : 0, .14);
+    if (id === 'atlas' && k === 'fire') return after(travel ? .46 : 0, .1);
+    const old = after(travel ? OLD_TRAVEL[k] || 0 : 0, OLD_CONTACT[k] ?? .12);
+    if (id === 'paintedLight') return after(travel ? STAMP_TIMING[k] || 0 : 0, OLD_CONTACT[k] ?? .12);
+    return old;
+  }
+  root.VfxKit.contactOf = contactOf;
+
 })(globalThis);
