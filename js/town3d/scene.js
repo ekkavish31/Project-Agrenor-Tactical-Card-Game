@@ -7,6 +7,17 @@
 
 import { buildRoads } from './roads3d.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
+// v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
+const PAVE = {
+  flag: { kind: 'grid', f: 0.9, base: '#9a8a6c', cols: ['#c9b994', '#b8a783', '#d2c39f', '#ae9d7a'], edge: '#7d7062' },
+  slab: { kind: 'slab', f: 1.4, base: '#7f7a70', cols: ['#a9a598', '#9b968a', '#b4afa2', '#8f8a7e'], edge: '#6a665e' },
+  granite: { kind: 'slab', f: 1.2, base: '#5e6268', cols: ['#8b9096', '#7e838a', '#9aa0a6', '#747980'], edge: '#4a4f56' },
+  brick: { kind: 'brick', base: '#8a5a3a', cols: ['#c8955a', '#b9824a', '#d4a46a', '#a8763f'], edge: '#7a5a44' },
+  tile: { kind: 'tile', f: 0.7, base: '#7a4a32', cols: ['#b4623e', '#a9553a', '#c0724a', '#9e4c34'], edge: '#8e4a32' },
+  sand: { kind: 'sand', base: '#d8cba8', cols: ['#c9bb96', '#e2d6b6', '#b8aa86', '#efe6cf'], edge: '#5c7c99' },
+  radial: { kind: 'radial', base: '#a8977a', cols: ['#bba98a', '#a2906f', '#c6b697', '#958264'], edge: '#7d7062' },
+  mosaic: { kind: 'mosaic', base: '#b9884e', cols: ['#d4a46a', '#c8955a', '#ede3cf', '#b9824a'], star: ['#2f6f9a', '#d9822b'], edge: '#a8763f' },
+};
 export { buildRoads };
 
 // ---- models: urlOf(name) → { glb, site } URLs. A .gz file is unpacked in the browser.
@@ -166,16 +177,27 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     else { stroke(r.pts, r.w, '#ad9067'); stones(r.pts, r.w, ['#9b7f57', '#bca27a', '#8d7350'], 0.09, 5); for (const s of [-1, 1]) stroke(side(r, s * r.w * 0.24), 0.35, '#8a6f4a', 0.55, 2) }
   }
   for (const r of L.roads) for (const sd of [-1, 1]) stroke(side(r, sd * r.w / 2), 0.28, r.type === 'cobble' ? '#7d7062' : '#8a7553', 0.85);   // kerb keeps the street line crisp
-  if (L.plaza.shape === 'square') {   // a paved square of flagstones, edges along the ground axes (the 2D village's square)
-    const c = px(0), r = L.plaza.r * PM, f = 0.9;
-    g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.fillRect(c - r - 0.8 * PM, c - r - 0.8 * PM, 2 * r + 1.6 * PM, 2 * r + 1.6 * PM); g.restore();
-    g.fillStyle = '#9a8a6c'; g.fillRect(c - r, c - r, 2 * r, 2 * r);
-    for (let x = -L.plaza.r; x < L.plaza.r - 0.01; x += f) for (let z = -L.plaza.r; z < L.plaza.r - 0.01; z += f) {
-      g.fillStyle = ['#c9b994', '#b8a783', '#d2c39f', '#ae9d7a'][Math.floor(rnd() * 4)]; g.fillRect(px(x) + 0.05 * PM, px(z) + 0.05 * PM, f * PM - 0.1 * PM, f * PM - 0.1 * PM) }
-  } else { const c = px(0), r = L.plaza.r * PM; g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.beginPath(); g.arc(c, c, r + 0.9 * PM, 0, 7); g.fill(); g.restore();
-    g.fillStyle = '#a8977a'; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
-    for (let rr = 4; rr < L.plaza.r; rr += 0.42) { const n = Math.floor(2 * Math.PI * rr / 0.42); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rr; g.fillStyle = ['#bba98a', '#a2906f', '#c6b697', '#958264'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(c + Math.cos(a) * rr * PM, c + Math.sin(a) * rr * PM, 0.18 * PM, 0.15 * PM, a, 0, 7); g.fill() } }
-  }
+  // v98.1530 · each town's plaza has its own paving round its fountain (js/town3d/fountains.js: pave, edge)
+  const PV = PAVE[L.plaza.pave] || PAVE[L.plaza.shape === 'square' ? 'flag' : 'radial'], c0 = px(0), pr = L.plaza.r * PM, sq = L.plaza.shape === 'square';
+  const clip = () => { g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7) };
+  g.save(); g.filter = `blur(${8 * sc}px)`; g.fillStyle = '#8d7c5f'; g.beginPath(); if (sq) g.rect(c0 - pr - 0.8 * PM, c0 - pr - 0.8 * PM, 2 * pr + 1.6 * PM, 2 * pr + 1.6 * PM); else g.arc(c0, c0, pr + 0.9 * PM, 0, 7); g.fill(); g.restore();
+  g.save(); clip(); g.clip(); g.fillStyle = PV.base; g.fillRect(c0 - pr, c0 - pr, 2 * pr, 2 * pr);
+  const C = () => PV.cols[Math.floor(rnd() * PV.cols.length)], R0 = L.plaza.r;
+  if (PV.kind === 'grid' || PV.kind === 'slab') { const f = PV.f, gap = 0.05 * PM;
+    for (let z = -R0, row = 0; z < R0; z += f, row++) for (let x = -R0 - (PV.kind === 'slab' && row % 2 ? f / 2 : 0); x < R0; x += f) { g.fillStyle = C(); g.fillRect(px(x) + gap, px(z) + gap, f * PM - 2 * gap, f * PM - 2 * gap) } }
+  else if (PV.kind === 'brick') { const u = 0.25, v = 0.5;   // herringbone
+    for (let z = -R0 - 1; z < R0 + 1; z += u) for (let x = -R0 - 1; x < R0 + 1; x += 2 * u) { const k = Math.round((x + z) / u) & 1; g.fillStyle = C();
+      if (k) g.fillRect(px(x) + 0.03 * PM, px(z) + 0.03 * PM, v * PM - 0.06 * PM, u * PM - 0.06 * PM); else g.fillRect(px(x) + 0.03 * PM, px(z) + 0.03 * PM, u * PM - 0.06 * PM, v * PM - 0.06 * PM) } }
+  else if (PV.kind === 'tile') { const f = PV.f; g.save(); g.translate(c0, c0); g.rotate(Math.PI / 4);
+    for (let z = -R0 * 1.5; z < R0 * 1.5; z += f) for (let x = -R0 * 1.5; x < R0 * 1.5; x += f) { g.fillStyle = C(); g.fillRect(x * PM + 0.04 * PM, z * PM + 0.04 * PM, f * PM - 0.08 * PM, f * PM - 0.08 * PM) } g.restore() }
+  else if (PV.kind === 'sand') { for (let k = 0; k < R0 * R0 * 6; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * R0, s = 0.1 + rnd() * 0.25; g.fillStyle = C(); g.beginPath(); g.ellipse(c0 + Math.cos(a) * r * PM, c0 + Math.sin(a) * r * PM, s * PM, s * 0.8 * PM, a, 0, 7); g.fill() } }
+  if (PV.kind === 'radial' || PV.kind === 'mosaic') {
+    for (let rr = PV.kind === 'mosaic' ? 1 : 4; rr < R0 * 1.42; rr += 0.42) { const n = Math.floor(2 * Math.PI * rr / 0.42); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rr; g.fillStyle = C(); g.beginPath(); g.ellipse(c0 + Math.cos(a) * rr * PM, c0 + Math.sin(a) * rr * PM, 0.18 * PM, 0.15 * PM, a, 0, 7); g.fill() } } }
+  if (PV.kind === 'mosaic') { const s = Math.min(R0 - 0.5, 8) * PM;   // a glazed eight-point star round the fountain (Noluth)
+    for (const [col, k] of [[PV.star[0], 1], [PV.star[1], 0.62]]) { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, r = (i % 2 ? 0.55 : 1) * s * k; g.lineTo(c0 + Math.cos(a) * r, c0 + Math.sin(a) * r) } g.closePath(); g.fill() } }
+  if (PV.ring) { g.strokeStyle = PV.ring; g.lineWidth = 0.35 * PM; g.beginPath(); g.arc(c0, c0, 6.4 * PM, 0, 7); g.stroke() }
+  g.restore();
+  g.strokeStyle = L.plaza.edge || PV.edge; g.lineWidth = 0.32 * PM; g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7); g.stroke();
   if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
