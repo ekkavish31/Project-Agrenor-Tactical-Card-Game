@@ -48,7 +48,29 @@
      Weeds creep back onto untilled grass; tilled soil stays tilled after a harvest. */
   const FW = 10, FH = 7, FN = FW * FH;
   const DEBRIS = { weed: { name: 'วัชพืช', icon: '🌿', fat: 1, verb: 'ถอน' }, branch: { name: 'กิ่งไม้', icon: '🪵', fat: 2, give: ['wood', 1], verb: 'เก็บ' }, rock: { name: 'ก้อนหิน', icon: '🪨', fat: 3, give: ['stone', 1], verb: 'ทุบ' }, stump: { name: 'ตอไม้', icon: '🪵', fat: 6, give: ['wood', 3], verb: 'ตัด' } };
+  /* what lies around the farm outside the field, by the name of its 3D model (art-production/fernvale-r18d-layout-farm-wild.json, clutter: true) → the same four jobs, with its own yield.
+     A cleared piece is remembered by its place in G.cleared and never comes back. */
+  const LOOSE = {
+    'farm-weeds': { name: 'วัชพืช', verb: 'ถอน' }, 'plant-tall-grass': { name: 'หญ้าสูง', verb: 'ถอน' }, 'farm-bramble': { name: 'พงหนาม', verb: 'ถาง', give: ['wood', 1] },
+    'farm-branches': { name: 'กิ่งไม้', verb: 'เก็บ', give: ['wood', 1] }, 'farm-stump': { name: 'ตอไม้', verb: 'ตัด', give: ['wood', 3] }, 'farm-log': { name: 'ท่อนซุง', verb: 'ผ่า', give: ['wood', 4] },
+    'farm-snag': { name: 'ต้นไม้ตาย', verb: 'โค่น', give: ['wood', 5] }, 'tree-sapling': { name: 'ต้นอ่อน', verb: 'ตัด', give: ['wood', 1] }, 'plant-bush': { name: 'พุ่มไม้', verb: 'ถาง', give: ['wood', 1] },
+    'plant-bush-flowers': { name: 'พุ่มดอกไม้', verb: 'ถาง', give: ['wood', 1] }, 'farm-rocks': { name: 'กองหิน', verb: 'ทุบ', give: ['stone', 1] }, 'farm-boulder': { name: 'หินใหญ่', verb: 'ทุบ', give: ['stone', 3] }
+  };
+  const addGive = D => { if (D.give) { const m = game().village.materials ||= {}; m[D.give[0]] = (m[D.give[0]] || 0) + D.give[1] } };
+  const giveText = D => D.verb + D.name + 'แล้ว' + (D.give ? ' · ได้' + (D.give[0] === 'wood' ? 'ไม้ ' : 'หิน ') + D.give[1] : '');
+  /* returns '' or why not */
+  function clearLoose(G, id, model) { const D = LOOSE[model]; if (!D || !id) return 'ตรงนี้ไม่มีอะไรต้องถาง'; if (G.cleared?.[id]) return 'เก็บไปแล้ว'; (G.cleared ||= {})[id] = 1; tally(G, 'clear'); addGive(D); commit(); return '' }
   const TILL_FAT = 1, TIRED = 95;
+  /* the hero's home farm (js/home-farm.js) starts far more overgrown, with nothing tilled yet */
+  const WILD = [['weed', .26], ['branch', .4], ['rock', .54], ['stump', .66]];
+  function genWild(seed) { return Array.from({ length: FN }, (_, i) => { const h = hash('field:' + seed + ':' + i); return WILD.find(([, to]) => h < to)?.[0] || 'grass' }) }
+  /* its coop and barn are ruins: repaired with wood and stone (mostly from the field itself) and coins · a missing piece can be bought for coins, so a repair is never out of reach */
+  const REPAIR = { coop: { name: 'โรงไก่', wood: 8, stone: 3, coins: 40, opens: 'เลี้ยงไก่ได้' }, barn: { name: 'โรงนา', wood: 18, stone: 6, coins: 120, opens: 'เลี้ยงแพะ แกะ และวัวได้ · คอกจุได้ 8 ตัว · มีเสบียงเข้ายุ้งทุกวัน' } }, BUY = { wood: 4, stone: 10 };
+  function repairCost(k) { const R = REPAIR[k], v = game()?.village || {}, m = v.materials || {}; const wood = Math.min(m.wood || 0, R.wood), stone = Math.min(m.stone || 0, R.stone), extra = (R.wood - wood) * BUY.wood + (R.stone - stone) * BUY.stone; return { wood, stone, extra, coins: R.coins + extra, ok: (v.coins || 0) >= R.coins + extra } }
+  function repair(G, k) { const R = REPAIR[k]; if (!R || !G.home) return 'ซ่อมไม่ได้'; if (G.have[k]) return 'ซ่อมแล้ว'; const c = repairCost(k), v = game().village; if (!c.ok) return 'เงินไม่พอ'; const m = v.materials ||= {}; m.wood = (m.wood || 0) - c.wood; m.stone = (m.stone || 0) - c.stone; v.coins -= c.coins; G.have[k] = true; commit(); return '' }
+  /* why this animal cannot live here yet ('' = it can) */
+  const noRoom = (G, kind) => !G.home ? '' : kind === 'chicken' ? (G.have.coop ? '' : 'ต้องซ่อมโรงไก่ก่อน') : G.have.barn ? '' : 'ต้องซ่อมโรงนาก่อน';
+  const tally = (G, k) => { G.stats ||= {}; G.stats[k] = (G.stats[k] || 0) + 1 };
   function genGround(seed) { const out = []; for (let i = 0; i < FN; i++) { const h = hash('field:' + seed + ':' + i); out.push(i < 6 ? 'soil' : h < .2 ? 'weed' : h < .3 ? 'branch' : h < .4 ? 'rock' : h < .46 ? 'stump' : 'grass') } return out }
   const ITEMS = { scarecrow: { name: 'หุ่นไล่กา', icon: '🧑‍🌾', cost: 40, text: 'กาไม่จิกต้นกล้า' }, compost: { name: 'กองปุ๋ยหมัก', icon: '🟫', cost: 60, text: 'ได้ปุ๋ยฟรี 1 ถุงทุก 3 วัน' }, channel: { name: 'รางน้ำจากลำธาร', icon: '🚿', cost: 250, text: 'รดน้ำให้ทุกแปลงทุกวัน' } };
   const FERT_COST = 5;
@@ -61,9 +83,9 @@
   const today = () => game()?.day || 1;
   /* the garden of a farm plot (made on first use) */
   function of(holder) {
-    const d = today(); const G = holder.garden ||= { plots: [], size: 6, last: d, basket: {}, have: {}, fert: 0, compostDay: d }; G.animals ||= []; G.hay ??= 0; G.best ||= {};
+    const d = today(); const G = holder.garden ||= { plots: [], size: 6, last: d, basket: {}, have: {}, fert: 0, compostDay: d }; G.animals ||= []; G.hay ??= 0; G.best ||= {}; G.seeds ||= {}; if (holder.own) G.home = true;
     if (!Array.isArray(G.ground) || G.ground.length !== FN) {   /* v97.83 · a new field, or an older garden moved onto one (its beds keep their crops) */
-      G.ground = genGround(holder.id || 'farm'); const old = G.plots || []; G.plots = Array(FN).fill(null); old.forEach((p, i) => { if (i < FN) { G.plots[i] = p || null; if (p || i < (G.size || 6)) G.ground[i] = 'soil' } });
+      G.ground = holder.own ? genWild(holder.id) : genGround(holder.id || 'farm'); const old = G.plots || []; G.plots = Array(FN).fill(null); old.forEach((p, i) => { if (i < FN) { G.plots[i] = p || null; if (p || (!holder.own && i < (G.size || 6))) G.ground[i] = 'soil' } });
     }
     while (G.plots.length < FN) G.plots.push(null); return G;
   }
@@ -99,10 +121,10 @@
   const canPlant = (crop, d = today()) => CROPS[crop].seasons.includes(season(d)[0]);
   function plant(G, i, crop) {
     const g = game(), C = CROPS[crop]; if (!G || !C || G.plots[i]) return 'แปลงนี้มีต้นไม้อยู่แล้ว'; if (G.ground && G.ground[i] !== 'soil') return 'ต้องไถดินก่อนปลูก'; if (!canPlant(crop)) return C.name + 'ไม่ขึ้นใน' + season(today())[1];
-    if ((g.village.coins || 0) < C.seed) return 'เงินไม่พอซื้อเมล็ด'; g.village.coins -= C.seed;
-    G.plots[i] = { crop, g: 0, dry: 0, w: 0, fert: false, perfect: true, at: today() }; commit(); return '';
+    if (G.seeds?.[crop] > 0) G.seeds[crop]--; else { if ((g.village.coins || 0) < C.seed) return 'เงินไม่พอซื้อเมล็ด'; g.village.coins -= C.seed }
+    G.plots[i] = { crop, g: 0, dry: 0, w: 0, fert: false, perfect: true, at: today() }; tally(G, 'plant'); commit(); return '';
   }
-  function water(G, i) { const p = G?.plots[i]; if (!p || p.dead || p.ripe) return false; if (p.w === today()) return false; p.w = today(); commit(); return true }
+  function water(G, i) { const p = G?.plots[i]; if (!p || p.dead || p.ripe) return false; if (p.w === today()) return false; p.w = today(); tally(G, 'water'); commit(); return true }
   const waterAll = G => G.plots.reduce((n, p, i) => n + (water(G, i) ? 1 : 0), 0);
   function fertilise(G, i) {
     const g = game(), p = G?.plots[i]; if (!p || p.dead || p.ripe || p.fert) return 'ใส่ปุ๋ยไม่ได้';
@@ -138,19 +160,19 @@
   function clearTile(G, i) {
     const k = G.ground?.[i], D = DEBRIS[k]; if (!D) return 'ตรงนี้ไม่มีอะไรต้องถาง';
     if (fatigue() >= TIRED || !work(D.fat)) return 'เหนื่อยเกินไปแล้ว พักก่อนเถอะ';
-    G.ground[i] = 'grass'; if (D.give) { const m = game().village.materials ||= {}; m[D.give[0]] = (m[D.give[0]] || 0) + D.give[1] } commit(); return '';
+    G.ground[i] = 'grass'; tally(G, 'clear'); addGive(D); commit(); return '';
   }
-  function till(G, i) { if (G.ground?.[i] !== 'grass') return G.ground?.[i] === 'soil' ? 'ไถแล้ว' : 'ต้องถางก่อน'; if (fatigue() >= TIRED || !work(TILL_FAT)) return 'เหนื่อยเกินไปแล้ว พักก่อนเถอะ'; G.ground[i] = 'soil'; commit(); return '' }
+  function till(G, i) { if (G.ground?.[i] !== 'grass') return G.ground?.[i] === 'soil' ? 'ไถแล้ว' : 'ต้องถางก่อน'; if (fatigue() >= TIRED || !work(TILL_FAT)) return 'เหนื่อยเกินไปแล้ว พักก่อนเถอะ'; G.ground[i] = 'soil'; tally(G, 'till'); commit(); return '' }
   const fieldCount = G => { const c = { soil: 0, planted: 0, debris: 0 }; (G.ground || []).forEach((k, i) => { if (k === 'soil') { c.soil++; if (G.plots[i]) c.planted++ } else if (DEBRIS[k]) c.debris++ }); return c };
   /* v97.81 · the pen */
   function buyAnimal(G, kind, name) {
-    const A = ANIMALS[kind], g = game(); if (!A) return 'ไม่มีสัตว์ชนิดนี้'; if (G.animals.length >= (G.have.barn ? PEN[1] : PEN[0])) return 'คอกเต็มแล้ว · สร้างโรงนาเพื่อเลี้ยงได้มากขึ้น';
+    const A = ANIMALS[kind], g = game(); if (!A) return 'ไม่มีสัตว์ชนิดนี้'; if (noRoom(G, kind)) return noRoom(G, kind); if (G.animals.length >= (G.have.barn ? PEN[1] : PEN[0])) return G.have.barn ? 'คอกเต็มแล้ว' : 'คอกเต็มแล้ว · ' + (G.home ? 'ซ่อม' : 'สร้าง') + 'โรงนาเพื่อเลี้ยงได้มากขึ้น';
     if ((g.village.coins || 0) < A.cost) return 'เงินไม่พอ'; g.village.coins -= A.cost;
     G.animals.push({ kind, name: name || A.name + 'ตัวที่ ' + (G.animals.filter(a => a.kind === kind).length + 1), mood: 5, day0: today(), pat: 0 }); commit(); return '';
   }
   const patAll = G => { let n = 0; for (const a of G.animals) if (a.pat !== today()) { a.pat = today(); n++ } commit(); return n };
   function buyHay(G) { const g = game(); if ((g.village.coins || 0) < HAY.cost) return 'เงินไม่พอ'; g.village.coins -= HAY.cost; G.hay += HAY.n; commit(); return '' }
-  function buildBarn(G) { const g = game(); if (G.have.barn) return 'มีแล้ว'; if ((g.village.coins || 0) < BARN_COST) return 'เงินไม่พอ'; g.village.coins -= BARN_COST; G.have.barn = true; commit(); return '' }
+  function buildBarn(G) { if (G.home) return repair(G, 'barn'); const g = game(); if (G.have.barn) return 'มีแล้ว'; if ((g.village.coins || 0) < BARN_COST) return 'เงินไม่พอ'; g.village.coins -= BARN_COST; G.have.barn = true; commit(); return '' }
   /* raiders on open land may drive off one animal */
   function steal(G, rng = Math.random) { if (!G?.animals?.length || rng() > .3) return null; const a = G.animals.splice(Math.floor(rng() * G.animals.length), 1)[0]; commit(); return a }
   /* v97.81 · produce into the bag (key veg_<item>) — it can then go on the shelf of our shop (js/player-shop.js) */
@@ -210,6 +232,7 @@
     document.head.append(st);
   }
   /* v98.296 · the farm crew (js/farm-crew.js): who looks after the farm when you are away, and the share of the work that gets done */
+  const repairText = c => [c.wood ? 'ไม้ ' + c.wood : '', c.stone ? 'หิน ' + c.stone : '', c.coins + ' 💰' + (c.extra ? ' (รวมค่าวัสดุที่ขาด ' + c.extra + ')' : '')].filter(Boolean).join(' · ');
   const HIRABLE = ['hilda', 'shep', 'ken', 'tom', 'joe', 'may', 'bryn', 'vera', 'tess'];
   function crewHtml(G) {
     const FC = root.FarmCrew, g = game(); if (!FC || !g) return ''; const L = root.VillageLife?.P || {}, v = g.village || {};
@@ -237,7 +260,7 @@
         const wet = wetToday || p.w === now, stage = p.ripe ? C.icon : p.g < 1 ? '🌱' : p.g < C.days * .6 ? '🌿' : '🪴';
         return `<div class="pl ${wet ? 'wet' : ''} ${p.ripe ? 'ripe' : ''}"><div class="ic">${stage}</div><small><b>${C.name}</b> ${'★'.repeat(stars(p))}</small>${p.ripe ? `<button data-a="harvest:${i}">🧺 เก็บ</button>` : `<div class="bar"><i style="width:${Math.min(100, p.g / C.days * 100)}%"></i></div><small>${wet ? '💧 ชุ่มน้ำ' : p.dry ? '⚠ แห้ง ' + p.dry + ' วัน' : 'ยังไม่รดน้ำ'}${C.seasons.includes(sk) ? '' : ' · นอกฤดู'}</small><span>${wet ? '' : `<button data-a="water:${i}">💧</button>`}${p.fert ? '' : `<button data-a="fert:${i}" title="ปุ๋ย ${G.fert ? 'มี ' + G.fert + ' ถุง' : FERT_COST + ' 💰'}">🟫 ปุ๋ย</button>`}</span>`}</div>`;
       };
-      const seeds = pick == null ? '' : `<div class="note">เลือกเมล็ดสำหรับแปลงที่ ${pick + 1} (ฮิลดาฝากขาย) <button data-a="unpick">ยกเลิก</button><div class="seeds">${Object.entries(CROPS).map(([k, C]) => { const ok = canPlant(k); return `<button data-a="plant:${k}" ${ok && (g.village.coins || 0) >= C.seed ? '' : 'disabled'} title="${ok ? 'โต ' + C.days + ' วัน · ได้ ' + C.yield + ' · ขาย ' + C.sell + ' 💰' + (C.regrow ? ' · เก็บซ้ำได้' : '') : 'ไม่ขึ้นใน' + sn}">${C.icon} ${C.name} ${C.seed}💰<br><small>${C.days} วัน · ${C.seasons.map(x => SEASONS.find(s => s[0] === x)[2]).join('')}</small></button>` }).join('')}</div></div>`;
+      const seeds = pick == null ? '' : `<div class="note">เลือกเมล็ดสำหรับแปลงที่ ${pick + 1} (ฮิลดาฝากขาย) <button data-a="unpick">ยกเลิก</button><div class="seeds">${Object.entries(CROPS).map(([k, C]) => { const ok = canPlant(k); return `<button data-a="plant:${k}" ${ok && (G.seeds?.[k] > 0 || (g.village.coins || 0) >= C.seed) ? '' : 'disabled'} title="${ok ? 'โต ' + C.days + ' วัน · ได้ ' + C.yield + ' · ขาย ' + C.sell + ' 💰' + (C.regrow ? ' · เก็บซ้ำได้' : '') : 'ไม่ขึ้นใน' + sn}">${C.icon} ${C.name} ${G.seeds?.[k] > 0 ? 'มี ' + G.seeds[k] + ' เมล็ด' : C.seed + '💰'}<br><small>${C.days} วัน · ${C.seasons.map(x => SEASONS.find(s => s[0] === x)[2]).join('')}</small></button>` }).join('')}</div></div>`;
       const basket = Object.entries(G.basket).filter(([, n]) => n > 0);
       d.innerHTML = `<div class="box"><button class="x" data-x>✕</button><h2>🌾 ไร่ · ${opts.title || 'ไร่ของเรา'}</h2>
         <p class="sub">${si} ${sn} วันที่ ${seasonDay(now)}/28 · วันนี้${rain(now) ? '🌧 ฝนตก รดน้ำให้แล้ว' : '☀ ฟ้าโปร่ง'}${G.have.channel ? ' · 🚿 รางน้ำรดให้ทุกวัน' : ''} · ฮิลดาว่าพรุ่งนี้${tomorrow ? 'ฝนน่าจะตก' : 'แดดออก'} · 💰 ${g.village.coins || 0} · ปุ๋ย ${G.fert} ถุง</p>
@@ -248,7 +271,7 @@
         <div class="note"><b>🧀 แปรรูปในกระท่อม</b> <small>ใช้ของในตะกร้า ได้ของที่ขายแพงขึ้นหรือทำเสบียงได้มากขึ้น</small><div class="row">${Object.entries(MADE).map(([k, M]) => `<button data-a="make:${k}" ${canMake(G, k) ? '' : 'disabled'} title="ขาย ${M.sell} 💰${M.food ? ' · เสบียง ' + M.food : ''}">${M.icon} ${M.name} ← ${Object.entries(M.from).map(([x, n]) => GOODS[x].icon + '×' + n).join(' ')}</button>`).join('')}</div></div>
         <div class="note"><b>🐾 คอกสัตว์</b> ${G.animals.length}/${G.have.barn ? PEN[1] : PEN[0]} ตัว · ฟาง ${G.hay} มัด (กินตัวละ 1 มัดต่อวัน · หมดแล้วใช้ข้าวสาลีในตะกร้า)
           <div class="row">${G.animals.map(a => `<span title="อารมณ์ ${a.mood}/10" style="padding:3px 8px;border-radius:8px;background:#fff8">${ANIMALS[a.kind].icon} ${a.name} ${a.hungry ? '😣' : a.mood >= 7 ? '😊' : '🙂'}${a.pat === now ? ' 🤚' : ''}</span>`).join('') || '<small>ยังไม่มีสัตว์</small>'}</div>
-          <div class="row">${G.animals.length ? '<button data-a="pat">🤚 ลูบหัวทุกตัว</button>' : ''}<button data-a="hay">🌾 ซื้อฟาง ${HAY.n} มัด · ${HAY.cost} 💰</button>${Object.entries(ANIMALS).map(([k, A]) => `<button data-a="animal:${k}" title="ให้${PRODUCTS[A.product].name} ${A.n}${A.every > 1 ? ' ทุก ' + A.every + ' วัน' : ' ต่อวัน'}">${A.icon} ซื้อ${A.name} · ${A.cost} 💰</button>`).join('')}${G.have.barn ? '' : `<button data-a="barn">🏚 สร้างโรงนา (เลี้ยงได้ ${PEN[1]} ตัว) · ${BARN_COST} 💰</button>`}</div></div>
+          <div class="row">${G.animals.length ? '<button data-a="pat">🤚 ลูบหัวทุกตัว</button>' : ''}<button data-a="hay">🌾 ซื้อฟาง ${HAY.n} มัด · ${HAY.cost} 💰</button>${Object.entries(ANIMALS).map(([k, A]) => `<button data-a="animal:${k}" ${noRoom(G, k) ? 'disabled' : ''} title="ให้${PRODUCTS[A.product].name} ${A.n}${A.every > 1 ? ' ทุก ' + A.every + ' วัน' : ' ต่อวัน'}">${A.icon} ซื้อ${A.name} · ${noRoom(G, k) || A.cost + ' 💰'}</button>`).join('')}${G.home ? Object.entries(REPAIR).filter(([k]) => !G.have[k]).map(([k, R]) => { const c = repairCost(k); return `<button data-a="repair:${k}" ${c.ok ? '' : 'disabled'} title="${R.opens}">🔨 ซ่อม${R.name} · ${repairText(c)}</button>` }).join('') : G.have.barn ? '' : `<button data-a="barn">🏚 สร้างโรงนา (เลี้ยงได้ ${PEN[1]} ตัว) · ${BARN_COST} 💰</button>`}</div></div>
         ${crewHtml(G)}
         <div class="note"><b>🔨 ปรับปรุงไร่</b><div class="row">${!G.ground && nxt < SIZES.length ? `<button data-a="up:size">➕ ขยายเป็น ${SIZES[nxt]} แปลง · ${SIZE_COST[nxt]} 💰</button>` : ''}${Object.entries(ITEMS).map(([k, I]) => G.have[k] ? `<small>✔ ${I.icon} ${I.name}</small>` : `<button data-a="up:${k}" title="${I.text}">${I.icon} ${I.name} · ${I.cost} 💰</button>`).join('')}</div>
         <small>ถางหิน ตอไม้ กิ่งไม้ และวัชพืชในฉากไร่ แล้วไถดินก่อนปลูก · รดน้ำทุกวัน (ฝนตกรดให้เอง) · แห้ง 3 วันติดต้นจะตาย · ใส่ปุ๋ยและไม่ขาดน้ำเลยได้ดาวเพิ่ม ผลผลิตมากขึ้น · ปลูกนอกฤดูไม่ได้ ถ้าเปลี่ยนฤดูกลางทางจะโตช้าลงครึ่งหนึ่ง</small></div></div>`;
@@ -269,9 +292,10 @@
       else if (a === 'make') note = make(G, v) || MADE[v].icon + ' ทำ' + MADE[v].name + 'เสร็จ เข้าตะกร้าแล้ว';
       else if (a === 'animal') note = buyAnimal(G, v) || ANIMALS[v].icon + ' ซื้อ' + ANIMALS[v].name + 'เข้าคอกแล้ว อย่าลืมเตรียมฟาง';
       else if (a === 'pat') note = '🤚 ลูบหัว ' + patAll(G) + ' ตัว สัตว์ดูอารมณ์ดี'; else if (a === 'hay') note = buyHay(G) || '🌾 ได้ฟาง ' + HAY.n + ' มัด';
+      else if (a === 'repair') note = repair(G, v) || '🔨 ซ่อม' + REPAIR[v].name + 'เสร็จแล้ว · ' + REPAIR[v].opens;
       else if (a === 'barn') note = buildBarn(G) || '🏚 สร้างโรงนาเสร็จแล้ว'; else if (a === 'bag') note = '🎒 เก็บเข้ากระเป๋า ' + toBag(G) + ' ชิ้น · วางขายได้ที่ร้านของเราในตลาด';
       opts.onChange?.(); draw() };
   }
-  root.Garden = { fish, MADE, canMake, make, FW, FH, FN, DEBRIS, clearTile, till, fieldCount, contestPanel, ANIMALS, PRODUCTS, GOODS, PEN, HAY, buyAnimal, patAll, buyHay, buildBarn, steal, toBag, bagKey, registerGoods, contestOpen, entries, contest, RIVALS, of, trample, status, badge, SEASONS, CROPS, ITEMS, SIZES, SIZE_COST, season, seasonDay, rain, tick, canPlant, plant, water, waterAll, fertilise, harvest, harvestAll, clear, cook, sell, upgrade, stars, open };
+  root.Garden = { LOOSE, clearLoose, giveText, REPAIR, repairCost, repairText, repair, noRoom, fish, MADE, canMake, make, FW, FH, FN, DEBRIS, clearTile, till, fieldCount, contestPanel, ANIMALS, PRODUCTS, GOODS, PEN, HAY, buyAnimal, patAll, buyHay, buildBarn, steal, toBag, bagKey, registerGoods, contestOpen, entries, contest, RIVALS, of, trample, status, badge, SEASONS, CROPS, ITEMS, SIZES, SIZE_COST, season, seasonDay, rain, tick, canPlant, plant, water, waterAll, fertilise, harvest, harvestAll, clear, cook, sell, upgrade, stars, open };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Garden;
 })(typeof window !== 'undefined' ? window : globalThis);

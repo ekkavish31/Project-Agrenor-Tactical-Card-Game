@@ -9,10 +9,14 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))
-SRC=ROOT+'/assets/village-town/r18d-review/';DST=ROOT+'/assets/village-town/3d-r18/'
+SRC=ROOT+'/assets/village-town/r18d-review/';DST=ROOT+'/assets/village-town/3d-r18/';LIVE=ROOT+'/assets/village-town/3d/'
+CROPS=[f'garden-crop-{k}-{s}' for k in 'lettuce carrot potato wheat tomato strawberry pumpkin herb cabbage'.split() for s in(1,2,3,4)]   # js/town3d/farm3d.js draws the home farm's crops at every stage
 CT={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32,5120:np.int8,5122:np.int16};NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4,MAT4=16)
 def pack(name):
- raw=gzip.decompress(open(f'{SRC}models/{name}.glb.gz','rb').read());n=struct.unpack('<I',raw[12:16])[0];g=json.loads(raw[20:20+n]);B=raw[28+n:]
+ src=f'{SRC}models/{name}.glb.gz'
+ if os.path.exists(src):raw=gzip.decompress(open(src,'rb').read())
+ else:src=f'{LIVE}{name}.glb';raw=open(src,'rb').read()   # a growth stage the review town never showed: same atlas, so the R18 paint fits it
+ n=struct.unpack('<I',raw[12:16])[0];g=json.loads(raw[20:20+n]);B=raw[28+n:]
  def read(i):
   a=g['accessors'][i];v=g['bufferViews'][a['bufferView']];c=NC[a['type']];T=np.dtype(CT[a['componentType']]);o=v.get('byteOffset',0)+a.get('byteOffset',0);st=v.get('byteStride',0)
   if st and st!=T.itemsize*c:return np.stack([np.frombuffer(B,T,c,o+k*st) for k in range(a['count'])])
@@ -22,7 +26,7 @@ def pack(name):
   for p in m['primitives']:
    if 'indices' in p:use[p['indices']]='INDEX'
    for k,i in p['attributes'].items():use[i]=k
- sp=f'{SRC}models/{name}.site.json';site=json.load(open(sp)) if os.path.exists(sp) else {}
+ sp=src.split('.glb')[0]+'.site.json';site=json.load(open(sp)) if os.path.exists(sp) else {}
  metres=any('foliage' in m['name'] for m in g['materials']) or any(o['type']=='cloth' for o in site.get('fx',[]))
  lo=hi=None
  if not metres:
@@ -65,14 +69,14 @@ def pack(name):
  b=struct.pack('<III',0x46546C67,2,28+len(j)+len(out))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(out),0x004E4942)+bytes(out)
  z=gzip.compress(b,9,mtime=0);open(f'{DST}{name}.glb.gz','wb').write(z)
  if site:json.dump(site,open(f'{DST}{name}.site.json','w'),separators=(',',':'),ensure_ascii=False)
- return name,os.path.getsize(f'{SRC}models/{name}.glb.gz'),len(z),len(raw),len(b)
+ return name,os.path.getsize(src),len(z),len(raw),len(b)
 if __name__=='__main__':
  os.makedirs(DST+'r18-atlas',exist_ok=True);names=set()
  for st in('wild','repaired'):
   L=json.load(open(f'{ROOT}/art-production/fernvale-r18d-layout-farm-{st}.json'))
   names|={o['model'] for k in('buildings','props','trees') for o in L[k] if o.get('model')}
   json.dump(L,open(f'{ROOT}/js/town3d/layouts/fernvale-r18-{st}.json','w'),separators=(',',':'),ensure_ascii=False)
- names|={'plant-bush','plant-bush-flowers'};todo=[n for n in sys.argv[1:]] or sorted(names)
+ names|={'plant-bush','plant-bush-flowers',*CROPS};todo=[n for n in sys.argv[1:]] or sorted(names)
  with ProcessPoolExecutor() as ex:R=list(ex.map(pack,todo))
  t=[sum(r[i] for r in R)/1e6 for i in(1,2,3,4)];print(len(R),'models · gz %.1f → %.1f MB · unpacked %.1f → %.1f MB'%tuple(t))
  for n,q in(('glow',92),('paint',93),('relief',95),('roughness',90),('foliage',93)):Image.open(f'{SRC}r18-atlas/{n}.png').save(DST+f'r18-atlas/{n}.webp',quality=q,method=6,alpha_quality=100,exact=True)
