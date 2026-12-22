@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agrenor — แผนที่โลก 3 มิติ</title>
+<title>Agrenor — แผนที่โลก 3 มิติ (v6.3)</title>
 <meta name="claude:search" content="ฉากแผนที่โลกสามมิติลายพู่กันของโลกแฟนตาซี Agrenor จากเกมการ์ดวางแผน: ใจกลาง Nor'Chorthal กับเจ็ดหน่วยการเมืองและเมืองต่าง ๆ แดนหนาว Nul'Duum แดนภูเขาไฟ Chel'Koranor หมู่เกาะ Duna'Pharinor และมหาพงไพร Aeth'Va-Paelas ลากเพื่อหมุน ซูม คลิกป้ายชื่อเพื่อบินไปดูแต่ละที่ เปิดปิดเส้นเขตแดน หรือเปิดทัวร์อัตโนมัติ คล้ายแผนที่โลกแฟนตาซีแบบไดโอรามา">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,6 +93,12 @@ body.flying #c{cursor:crosshair}
 body.flying #credit{display:none}
 @media(max-width:700px){#nav{bottom:76px}#pad{grid-template-columns:repeat(4,46px);grid-template-rows:repeat(2,46px);bottom:76px;right:10px}#info{top:auto;bottom:76px;left:10px;right:10px;width:auto;max-height:44vh}#info h2{font-size:26px}#hint,#credit{display:none}#hd p{font-size:14px}.lab.t0 b{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.lab,#load{transition:none}}
+
+/* Distraction-free map mode: the only remaining UI is the restore button. */
+#hudToggle{position:fixed;top:14px;right:14px;z-index:12;min-height:44px;padding:9px 15px;border:1px solid rgba(233,184,92,.55);border-radius:24px;background:rgba(22,24,34,.84);color:#f6ecd6;font:600 14px 'Sarabun',sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 3px 18px rgba(0,0,0,.25)}
+#hudToggle:hover{background:rgba(55,47,40,.94)}
+#hudToggle:focus-visible{outline:2px solid #e9b85c;outline-offset:3px}
+body.hud-off #hd,body.hud-off #labels,body.hud-off #info,body.hud-off #hint,body.hud-off #credit,body.hud-off #nav,body.hud-off #pad,body.hud-off #bar{display:none!important}
 </style>
 </head>
 <body>
@@ -105,11 +111,14 @@ body.flying #credit{display:none}
 <aside id="nav" hidden aria-label="นำทางไปสถานที่"><div class="nh"><h2>นำทาง</h2><button id="navX" type="button" aria-label="ปิดเมนูนำทาง">×</button></div><input id="navQ" type="search" placeholder="ค้นหาสถานที่ ไทยหรืออังกฤษ…" aria-label="ค้นหาสถานที่"><div id="navL"></div></aside>
 <div id="pad" hidden aria-label="ปุ่มบิน"><span></span><button type="button" data-k="f" aria-label="บินไปข้างหน้า">▲</button><span></span><button type="button" data-k="u" aria-label="บินขึ้น">⤒<small>ขึ้น</small></button><button type="button" data-k="l" aria-label="ไปทางซ้าย">◀</button><button type="button" data-k="b" aria-label="ถอยหลัง">▼</button><button type="button" data-k="r" aria-label="ไปทางขวา">▶</button><button type="button" data-k="d" aria-label="บินลง">⤓<small>ลง</small></button></div>
 <nav id="bar"><div id="row"></div></nav>
+<button id="hudToggle" type="button" aria-pressed="false" aria-label="ซ่อน HUD และข้อความทั้งหมด">ซ่อน HUD / Text</button>
 <div id="load"><h1>Agrenor</h1><p id="loadmsg">กำลังปั้นแผ่นดิน…</p><div class="track"><div id="loadbar"></div></div></div>
 <script>window.AGR=/*DATA*/;</script>
 <script>window.AGRP=/*PAINT*/;</script>
 <script>window.AGRT=/*TEX*/;</script>
 <script>window.AGRX=/*TILE*/;</script>
+<script>window.AGRN=/*NORTH*/;</script>
+<script>window.AGRU=/*SKIN*/;</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -265,7 +274,7 @@ async function main() {
     const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * HPW + i;
     const a0 = A[k] + (A[k + 1] - A[k]) * tx, a1 = A[k + HPW] + (A[k + HPW + 1] - A[k + HPW]) * tx; return a0 + (a1 - a0) * tz;
   }
-  const hwAt = (X, Z) => smooth(0, 30, Math.min(X - HX0, HX0 + HPW * HKX - X, Z - HZ0, HZ0 + HPH * HKZ - Z));
+  const hwAt = (X, Z) => smooth(0, 30, Math.min(X - HX0, HX0 + HPW * HKX - X, HZ0 + HPH * HKZ - Z)) * smooth(0, 150, Z - HZ0);   // v5.8 · a wide hand-over on the north side, where the northern picture meets it
   const PFADE = 140;
   const pwAt = (X, Z) => smooth(0, PFADE, Math.min(X - WX0, WX0 + WPW * WKX - X, Z - WZ0, WZ0 + WPH * WKZ - Z));
   function psm(A, X, Z) {
@@ -307,10 +316,45 @@ async function main() {
     const a0 = XHh[k] + (XHh[k + 1] - XHh[k]) * tx, a1 = XHh[k + XW] + (XHh[k + XW + 1] - XHh[k + XW]) * tx; return a0 + (a1 - a0) * tz;
   }
   const xwAt = (X, Z) => smooth(0, 30, Math.min(X - XX0, XX0 + XW * XK - X, Z - XZ0, XZ0 + XHn * XK - Z));
-  const gxAt = (X, Z) => { const w = xwAt(X, Z), h = ghAt(X, Z); return w > 0 ? mix(h, xsm(X, Z), w) : h; };
+  const gxAt0 = (X, Z) => { const w = xwAt(X, Z), h = ghAt(X, Z); return w > 0 ? mix(h, xsm(X, Z), w) : h; };
+  // v5.8 · the creator (21 Dec): the crowning peak of Nul-Nor'Qrad raised to 140; the northern map (1.517 km/px, turned 8.07°) is the skin of the north; Nul-Nor'Qrad gets heights read from it
+  // (massifs with peaks and saddles, glaciers between the ridges, the steepest range in the world), and every shore and river in the picture
+  // gets low land: beaches and river flats, cliffs only where the rock of Nul-Nor'Qrad comes down to the water
+  const PND = window.AGRN, [NPX0, NPZ0, NPK, NPW, NPH] = PND.NP, [NHX0, NHZ0, NHK, NHW, NHH] = PND.HN, [NFX0, NFZ0, NFK, NFW, NFH] = PND.FD;
+  const [imNP, imNH, imNN, imNF] = await Promise.all([loadImg(PND.np), loadImg(PND.hn), loadImg(PND.nn), loadImg(PND.nf)]);
+  const NHh = new Float32Array(NHW * NHH), NHw = new Float32Array(NHW * NHH), NFs = new Float32Array(NFW * NFH), NFw = new Float32Array(NFW * NFH);
+  { const d = pixels(imNH, NHW, NHH); for (let i = 0; i < NHh.length; i++) { NHh[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 65535 * 146 - 6; NHw[i] = d[i * 4 + 2] / 255; } }
+  { const d = pixels(imNF, NFW, NFH); for (let i = 0; i < NFs.length; i++) { NFs[i] = d[i * 4] / 4 - d[i * 4 + 1] / 8; NFw[i] = d[i * 4 + 2] / 255; } }   // signed km to the water (− = in the water), weight
+  const NPC = pixels(imNP, NPW, NPH);
+  // v5.9 · the creator (22 Dec): the UHD world skin with each land the creator's way — the north under snow, all the land behind the giant range dark old forest,
+  // the south a high volcanic plateau with lava running in the cracks of its rock, the western islands reshaped (beaches, some mountains, some cliffs), and far west the island of the golden World Tree
+  const PUD = window.AGRU, [UX0, UZ0, UK, UW, UH] = PUD.UB, [LX0, LZ0, LK, LW, LH] = PUD.LB, [WIX0, WIZ0, WIK, WIW, WIH] = PUD.WB;
+  const [imU, imLV, imWI] = await Promise.all([loadImg(PUD.u), loadImg(PUD.lv), loadImg(PUD.wh)]);
+  const WIh = new Float32Array(WIW * WIH), WIw = new Float32Array(WIW * WIH);
+  { const d = pixels(imWI, WIW, WIH); for (let i = 0; i < WIh.length; i++) { WIh[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 65535 * 146 - 6; WIw[i] = d[i * 4 + 2] / 255; } }
+  function bil(A, W0, H0, X0, Z0, K, X, Z) {
+    let fx = (X - X0) / K - 0.5, fz = (Z - Z0) / K - 0.5; fx = clamp(fx, 0, W0 - 1.001); fz = clamp(fz, 0, H0 - 1.001);
+    const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * W0 + i;
+    const a0 = A[k] + (A[k + 1] - A[k]) * tx, a1 = A[k + W0] + (A[k + W0 + 1] - A[k + W0]) * tx; return a0 + (a1 - a0) * tz;
+  }
+  const nwAt = (X, Z) => { const e = smooth(0, 15, Math.min(X - NHX0, NHX0 + NHW * NHK - X, Z - NHZ0, NHZ0 + NHH * NHK - Z)); return e > 0 ? e * bil(NHw, NHW, NHH, NHX0, NHZ0, NHK, X, Z) : 0; };
+  const npAt = (X, Z) => { const i = Math.floor((X - NPX0) / NPK), j = Math.floor((Z - NPZ0) / NPK); if (i < 0 || j < 0 || i >= NPW || j >= NPH) return null; const k = (j * NPW + i) * 4; return NPC[k + 3] > 128 ? [NPC[k], NPC[k + 1], NPC[k + 2]] : null; };
+  const smin = (a, b, k) => { const t = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return mix(b, a, t) - k * t * (1 - t); };
+  function shoreFix(h, X, Z, wm) {
+    if (X < NFX0 || Z < NFZ0 || X > NFX0 + NFW * NFK || Z > NFZ0 + NFH * NFK) return h;
+    const wt = bil(NFw, NFW, NFH, NFX0, NFZ0, NFK, X, Z); if (wt <= 0) return h;
+    const sd = bil(NFs, NFW, NFH, NFX0, NFZ0, NFK, X, Z);
+    let h2;
+    if (sd <= 0) h2 = Math.min(h, Math.max(-5, -0.3 + 0.45 * sd));
+    else { const a = 1 + 3 * wm; h2 = Math.max(h, 0.25 + 0.08 * sd); h2 = smin(h2, 0.5 + a * (0.25 * sd + 0.03 * sd * sd), 1.5); }
+    return mix(h, h2, wt);
+  }
+  const wiAt = (X, Z) => (X < WIX0 || Z < WIZ0 || X > WIX0 + WIW * WIK || Z > WIZ0 + WIH * WIK) ? 0 : bil(WIw, WIW, WIH, WIX0, WIZ0, WIK, X, Z);
+  const gxAt = (X, Z) => { let h = gxAt0(X, Z); const w = nwAt(X, Z); if (w > 0) h = mix(h, bil(NHh, NHW, NHH, NHX0, NHZ0, NHK, X, Z), w); h = shoreFix(h, X, Z, w);
+    const wi = wiAt(X, Z); return wi > 0 ? mix(h, bil(WIh, WIW, WIH, WIX0, WIZ0, WIK, X, Z), wi) : h; };
   const pzAt0 = (X, Z) => { const hw = hwAt(X, Z), h = gxAt(X, Z); return hw > 0 ? mix(h, qsm(ZH, X, Z), hw) : h; };
   // the painting's colour at a point (for the trees: only where the picture shows forest)
-  function pcolAt(X, Z) { const i = clamp(Math.floor((X - WX0) / WKX), 0, WPW - 1), j = clamp(Math.floor((Z - WZ0) / WKZ), 0, WPH - 1), k = (j * WPW + i) * 4; return [PCOL[k], PCOL[k + 1], PCOL[k + 2]]; }
+  function pcolAt(X, Z) { if (Z < -650) { const q = npAt(X, Z); if (q) return q; } const i = clamp(Math.floor((X - WX0) / WKX), 0, WPW - 1), j = clamp(Math.floor((Z - WZ0) / WKZ), 0, WPH - 1), k = (j * WPW + i) * 4; return [PCOL[k], PCOL[k + 1], PCOL[k + 2]]; }
   const paintForest = (X, Z) => { const [r, g, b] = pcolAt(X, Z); return g > r * 1.15 && g > b * 1.35 && Math.max(r, g, b) < 130 ? 1 : 0; };
   const PWg = new Float32Array(NN);
   await tick(0.03, 'กำลังปั้นแผ่นดิน Nor\'Chorthal…');
@@ -443,7 +487,7 @@ async function main() {
   function heightRaw(X, Z) {
         const hw = hwAt(X, Z);
     let h = hw > 0 ? mix(gxAt(X, Z), qsm(ZH, X, Z), hw) : gxAt(X, Z);   /* v5.1 · the world heightmap already has its ridges, hills and swells */
-    for (const v of VOLC) { const d = Math.hypot(X - v.x, Z - v.z); if (d < v.r * 0.6) { const t = 1 - d / (v.r * 0.6); let add = v.h * 0.55 * Math.pow(t, 1.7) * (1 - hw); const cr = v.r * 0.08; if (d < cr) add -= v.h * 0.12 * smooth(cr, 0, d); h += add; } }
+    for (const v of VOLC) { const d = Math.hypot(X - v.x, Z - v.z), R = v.r * 0.75; if (d < R) { const t = 1 - d / R, th = Math.atan2(Z - v.z, X - v.x), gul = 0.07 * Math.sin(th * 17 + Math.sin(th * 5 + v.x) * 2) * 4 * t * (1 - t); let add = v.h * 0.85 * (0.7 * Math.pow(t, 2.3) + 0.3 * t) * (1 + gul); const cr = v.r * 0.07; add -= v.h * 0.16 * smooth(cr, 0, d); h += add * (1 - 0.5 * hw); } }   /* v5.9 · the creator: real cones, steep near the top, a crater, gullies down the sides */
     return h;
   }
 
@@ -580,7 +624,7 @@ async function main() {
     return out.set(GXC + rx, -Re + ry2, GZC + rz2);
   }
   const ptex = im => { const t = new THREE.Texture(im); t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
-  const tWW = ptex(imWW), tHD = ptex(imHD), tNZ = ptex(imNZ), tNX = ptex(imXN);
+  const tUU = ptex(imU), tLV = ptex(imLV), tWW = ptex(imWW), tHD = ptex(imHD), tNZ = ptex(imNZ), tNX = ptex(imXN), tNP = ptex(imNP), tNN = ptex(imNN);
   // v4.6 · the creator: the painting stays the skin everywhere, except the mountains: the painting lights them from one side only, so they get a rock (and snow) texture lit by the 3D sun
   const TXK = ['rock', 'snow'];
   const TX = (await Promise.all(TXK.map(k => loadImg(window.AGRT[k])))).map(im => { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; });
@@ -588,7 +632,8 @@ async function main() {
   const AMB0 = V3(0.42, 0.45, 0.64);
   const U = {
     uGlobe: { value: 0 }, uGC: { value: new THREE.Vector4(GXC, GZC, GRX, GRZ) },
-    tWW: { value: tWW }, tHD: { value: tHD }, uPW: { value: new THREE.Vector4(WX0, WZ0, WPW * WKX, WPH * WKZ) }, uPH: { value: new THREE.Vector4(HX0, HZ0, HPW * HKX, HPH * HKZ) },
+    tUU: { value: tUU }, uPU: { value: new THREE.Vector4(UX0, UZ0, UW * UK, UH * UK) }, tLV: { value: tLV }, uPL: { value: new THREE.Vector4(LX0, LZ0, LW * LK, LH * LK) },
+    tWW: { value: tWW }, tHD: { value: tHD }, tNP: { value: tNP }, uPN: { value: new THREE.Vector4(NPX0, NPZ0, NPW * NPK, NPH * NPK) }, uPW: { value: new THREE.Vector4(WX0, WZ0, WPW * WKX, WPH * WKZ) }, uPH: { value: new THREE.Vector4(HX0, HZ0, HPW * HKX, HPH * HKZ) },
     uTime: { value: 0 }, uSun: { value: sunDir.clone() }, uSunCol: { value: V3(1.22, 1.04, 0.82) }, uAmb: { value: AMB0.clone() },
     uHazeW: { value: V3(0.98, 0.82, 0.62) }, uHazeC: { value: V3(0.60, 0.68, 0.82) }, uZen: { value: V3(0.24, 0.38, 0.68) }, uMoon: { value: moonDir },
     uFogD: { value: 0.00008 }, uBrush: { value: brush }, tC: { value: tC }, uG: { value: new THREE.Vector4(BX0 - CS / 2, BZ0 - CS / 2, 1 / (NX * CS), 1 / (NZ * CS)) }
@@ -619,21 +664,32 @@ vec3 paint(vec3 base, vec3 n, vec3 wp, float sh, float br){
   return c;
 }
 float gshadow(vec3 wp){ return texture2D(tC, (wp.xz - uG.xy)*uG.zw).a; }
-uniform sampler2D tWW; uniform sampler2D tHD; uniform vec4 uPW; uniform vec4 uPH; uniform float uGlobe;
+uniform sampler2D tWW; uniform sampler2D tHD; uniform vec4 uPW; uniform vec4 uPH; uniform float uGlobe; uniform sampler2D tNP; uniform vec4 uPN;
+// v5.8 · the northern painting (0.75 km texels, lights removed): colour-matched to the world painting, wins north of Z −720 and hands over by Z −480; open sea left to the world's water
+vec4 northP(vec2 xz, float bias){ vec2 q = (xz - uPN.xy)/uPN.zw; if(q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) return vec4(0.); vec4 t = texture2D(tNP, q, bias); return vec4(t.rgb, t.a*smoothstep(-480., -720., xz.y)); }
+uniform sampler2D tUU; uniform vec4 uPU; uniform sampler2D tLV; uniform vec4 uPL;
+float lavaU(vec2 xz){ vec2 q = (xz - uPL.xy)/uPL.zw; if(q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) return 0.; return texture2D(tLV, q).r; }
 float edgeW(vec2 xz, vec4 r, float f){ vec2 a = xz - r.xy, b = r.xy + r.zw - xz; return smoothstep(0., f, min(min(a.x, a.y), min(b.x, b.y))); }
 // v4 · the creator's painting at this point: rgb, and how much of it shows (fades out over the last 140 km of the picture; the close-up painting over the heartland)
 // the painting's colour without its painted light and shade (a blurred read), for ground that the 3D light shapes itself
 vec3 paintedB(vec2 xz, float bias){
   vec3 c = texture2D(tWW, (xz - uPW.xy)/uPW.zw, bias).rgb;
-  float wh = edgeW(xz, uPH, 30.);
+  { float wu = edgeW(xz, uPU, 20.); if(wu > 0.) c = mix(c, texture2D(tUU, (xz - uPU.xy)/uPU.zw, bias).rgb, wu); }   /* v5.9 · the new world skin */
+  vec4 N = northP(xz, min(bias, 1.)); if(N.a > 0.) c = mix(c, N.rgb, edgeW(xz, uPW, 1.) > 0. ? N.a : 1.);   /* the north keeps its detail */
+  float wh = edgeW(xz, uPH, 30.)*mix(1., smoothstep(uPH.y, uPH.y + 200., xz.y), smoothstep(0., 0.3, N.a));   /* v5.8 · north of Nor'Chorthal the two pictures hand over across 200 km, not along a line */
   if(wh > 0.) c = mix(c, texture2D(tHD, (xz - uPH.xy)/uPH.zw, bias + 1.).rgb, wh);
   return c;
 }
 vec4 painted(vec2 xz){
   float w = edgeW(xz, uPW, 140.);
-  if(w <= 0.) return vec4(0.);
+  vec4 N = northP(xz, 0.);
+  float wu = edgeW(xz, uPU, 20.);
+  if(w <= 0. && N.a <= 0. && wu <= 0.) return vec4(0.);
   vec3 c = texture2D(tWW, (xz - uPW.xy)/uPW.zw).rgb;
-  float wh = edgeW(xz, uPH, 30.);
+  if(wu > 0.){ c = mix(c, texture2D(tUU, (xz - uPU.xy)/uPU.zw).rgb, wu); w = max(w, wu); }   /* v5.9 · the new world skin */
+  if(N.a > 0.) c = mix(c, N.rgb, w > 0. ? N.a : 1.);
+  w = max(w, N.a);
+  float wh = edgeW(xz, uPH, 30.)*mix(1., smoothstep(uPH.y, uPH.y + 200., xz.y), smoothstep(0., 0.3, N.a));   /* v5.8 · north of Nor'Chorthal the two pictures hand over across 200 km, not along a line */
   if(wh > 0.) c = mix(c, texture2D(tHD, (xz - uPH.xy)/uPH.zw).rgb, wh);
   return vec4(c, w);
 }
@@ -684,8 +740,8 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const TX0 = -3300, TX1 = 4300, TZ0 = -1850, TZ1 = 1950;
   /* v4 · denser over the paintings (world-wide picture X -2400..2300, Z -1190..930) and densest (about 2 km) over the heartland, Nor'Qrad and the snow plateaus of the north */
   const NU = Math.round(2400 * Math.sqrt(QF)), NV = Math.round(1400 * Math.sqrt(QF));
-  const us = axis(NU, u => { const x = mix(TX0, TX1, u); return 0.28 + 0.55 * smooth(-2500, -2300, x) * smooth(2450, 2250, x) + smooth(-1450, -1250, x) * smooth(1450, 1250, x) + 1.1 * smooth(-800, -720, x) * smooth(1120, 1040, x) + 0.5 * smooth(1040, 1120, x) * smooth(1760, 1680, x); });
-  const vs = axis(NV, v => { const z = mix(TZ0, TZ1, v); return 0.28 + 0.55 * smooth(-1300, -1150, z) * smooth(1050, 900, z) + smooth(-1300, -1150, z) * smooth(800, 600, z) + 1.1 * smooth(-800, -720, z) * smooth(560, 480, z); });
+  const us = axis(NU, u => { const x = mix(TX0, TX1, u); return 0.28 + 0.55 * smooth(-2500, -2300, x) * smooth(2450, 2250, x) + smooth(-1450, -1250, x) * smooth(1450, 1250, x) + 1.1 * smooth(-800, -720, x) * smooth(1120, 1040, x) + 0.5 * smooth(1040, 1120, x) * smooth(1760, 1680, x) + 0.55 * smooth(-1450, -1150, x) * smooth(1450, 1150, x); });
+  const vs = axis(NV, v => { const z = mix(TZ0, TZ1, v); return 0.28 + 0.55 * smooth(-1300, -1150, z) * smooth(1050, 900, z) + smooth(-1300, -1150, z) * smooth(800, 600, z) + 1.1 * smooth(-800, -720, z) * smooth(560, 480, z) + 0.8 * smooth(-1850, -1650, z) * smooth(-600, -800, z); });
   const tpos = new Float32Array((NU + 1) * (NV + 1) * 3);
   for (let j = 0; j <= NV; j++) {
     const z = mix(TZ0, TZ1, vs[j]);
@@ -695,14 +751,22 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   function gridIndex(nx, ny) { const idx = new Uint32Array(nx * ny * 6); let o = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx[o++] = a; idx[o++] = c; idx[o++] = b; idx[o++] = b; idx[o++] = c; idx[o++] = d; } return idx; }
   const tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3));
-  tg.setIndex(new THREE.BufferAttribute(gridIndex(NU, NV), 1));
-  tg.computeVertexNormals();
+  // v6.3 · the ground was one mesh of 7 million triangles, all drawn every frame. Now it is cut in pieces; see terrainTick
+  {
+    const n = new Float32Array(tpos.length), W = NU + 1;
+    for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+      const o = (j * W + i) * 3, l = (i > 0 ? -3 : 0), r = (i < NU ? 3 : 0), u = (j > 0 ? -W * 3 : 0), d = (j < NV ? W * 3 : 0);
+      const nx = -(tpos[o + r + 1] - tpos[o + l + 1]) / (tpos[o + r] - tpos[o + l]), nz = -(tpos[o + d + 1] - tpos[o + u + 1]) / (tpos[o + d + 2] - tpos[o + u + 2]), q = 1 / Math.sqrt(nx * nx + nz * nz + 1);
+      n[o] = nx * q; n[o + 1] = q; n[o + 2] = nz * q;
+    }
+    tg.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+  }
   const uRealm = { value: 1 }, uDet = { value: 1 };
   const uPR = { value: new THREE.Vector4(0, 0, 1, 0) }, uPR2 = { value: new THREE.Vector4(0, 0, 1, 0) };
   const TOPT = ({
-    u: { tNZ: { value: tNZ }, tNX: { value: tNX }, uPX: { value: new THREE.Vector4(XX0, XZ0, XW * XK, XHn * XK) }, tA: { value: tA }, tB: { value: tB }, tD: { value: tD }, tE: { value: tE }, uRealm, tTR: { value: TX[0] }, tTS: { value: TX[1] }, uTM: { value: TXM }, uDet, uPR, uPR2, uIsP: { value: 0 } },
+    u: { tNZ: { value: tNZ }, tNX: { value: tNX }, tNN: { value: tNN }, uPNN: { value: new THREE.Vector4(NHX0, NHZ0, NHW * NHK, NHH * NHK) }, uPX: { value: new THREE.Vector4(XX0, XZ0, XW * XK, XHn * XK) }, tA: { value: tA }, tB: { value: tB }, tD: { value: tD }, tE: { value: tE }, uRealm, tTR: { value: TX[0] }, tTS: { value: TX[1] }, uTM: { value: TXM }, uDet, uPR, uPR2, uIsP: { value: 0 } },
     v: `varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vN = normal; mat3 F; vB = bendF(w.xyz, F); vNl = F*normal; gl_Position = projectionMatrix*viewMatrix*vec4(vB, 1.); }`,
-    f: `uniform sampler2D tNX; uniform vec4 uPX; uniform sampler2D tNZ; uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tD; uniform sampler2D tE; uniform float uRealm; varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl;
+    f: `uniform sampler2D tNX; uniform vec4 uPX; uniform sampler2D tNN; uniform vec4 uPNN; uniform sampler2D tNZ; uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tD; uniform sampler2D tE; uniform float uRealm; varying vec3 vW; varying vec3 vN; varying vec3 vB; varying vec3 vNl;
     uniform sampler2D tTR; uniform sampler2D tTS; uniform vec3 uTM[2]; uniform float uDet;
     // one tile read twice (rotated, 3.7× larger) and mixed by slow noise, so the repeat never lines up
     uniform float uIsP; uniform vec4 uPR; uniform vec4 uPR2;
@@ -719,8 +783,12 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       /* v5.2 · the test tile east of Nor'Qrad: its own 0.58 km normal map (Nor'Chorthal's, below, wins where both lie) */
       { float wx = edgeW(vW.xz, uPX, 30.)*step(0.3, vW.y);
         if(wx > 0.){ vec3 Nx = normalize(texture2D(tNX, (vW.xz - uPX.xy)/uPX.zw).xyz*2. - 1.); n = normalize(mix(n, Nx, 0.9*wx)); nl = normalize(mix(nl, Nx, 0.9*wx*(1. - uGlobe))); } }
+      /* v5.8 · Nul-Nor'Qrad: its own 0.58 km normal map (alpha = where its heights are used) */
+      { vec2 q = (vW.xz - uPNN.xy)/uPNN.zw;
+        if(vW.y > 0.3 && q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1.){ vec4 t = texture2D(tNN, q); float wn = t.a*edgeW(vW.xz, uPNN, 15.);
+          if(wn > 0.){ vec3 Nn = normalize(t.xyz*2. - 1.); n = normalize(mix(n, Nn, 0.9*wn)); nl = normalize(mix(nl, Nn, 0.9*wn*(1. - uGlobe))); } } }
       /* v5 · over the close-up painting: the finer eroded relief (gullies and spurs, ~0.6 km) as a normal map, as in the approved heightmap test */
-      { float wq = edgeW(vW.xz, uPH, 30.)*step(0.3, vW.y);
+      { float wq = edgeW(vW.xz, uPH, 30.)*step(0.3, vW.y)*mix(1., smoothstep(uPH.y, uPH.y + 200., vW.z), smoothstep(0., 0.3, northP(vW.xz, 0.).a));
         if(wq > 0.){ vec3 Nt = normalize(texture2D(tNZ, (vW.xz - uPH.xy)/uPH.zw).xyz*2. - 1.); n = normalize(mix(n, Nt, 0.9*wq)); nl = normalize(mix(nl, Nt, 0.9*wq*(1. - uGlobe))); } }
       vec2 uv = (vW.xz - uG.xy)*uG.zw;
       vec4 A = texture2D(tA, uv), B = texture2D(tB, uv), C = texture2D(tC, uv), Dr = texture2D(tD, uv), Ew = texture2D(tE, uv);
@@ -730,6 +798,8 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       float b4 = texture2D(uBrush, vW.xz*0.19 + 3.1).a;
       float k = (b1 - 0.5)*0.55 + (b2 - 0.5)*0.3;
       #define PW(w) smoothstep(0.3, 0.7, (w) + k)
+      vec4 P = painted(vW.xz); float nA = northP(vW.xz, 0.).a, slope = 1. - n.y, sh = mix(C.a, 1., uGlobe); vec3 realm = Dr.rgb, c = vec3(0.);
+      if(P.a < 0.999){   /* v6.3 · hidden ground is skipped */
       // v3 look, from the creator's high-res Nor'Chorthal painting: olive-gold grassland, dense dark forest, brown rock with snow on the ridges and in the gullies
       vec3 col = mix(vec3(0.29, 0.40, 0.14), vec3(0.47, 0.51, 0.20), b2);
       col = mix(col, vec3(0.64, 0.60, 0.28), smoothstep(0.6, 0.88, b3)*0.35);
@@ -747,7 +817,6 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       vec3 ash = mix(vec3(0.17, 0.13, 0.12), vec3(0.31, 0.24, 0.20), b2);
       ash = mix(ash, vec3(0.40, 0.20, 0.12), smoothstep(0.6, 0.85, b3)*0.5);
       col = mix(col, ash, PW(B.g));
-      float slope = 1. - n.y;
       vec3 rock = mix(vec3(0.26, 0.22, 0.18), vec3(0.47, 0.41, 0.33), b1);
       rock = mix(rock, ash*1.2, B.g);
       col = mix(col, rock, smoothstep(0.2, 0.46, slope + k*0.3));
@@ -761,13 +830,11 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       col = mix(col, mix(vec3(0.82, 0.85, 0.93), vec3(0.96, 0.96, 0.98), b1), PW(sn)*0.95);
       col = mix(col, mix(vec3(0.70, 0.64, 0.48), vec3(0.82, 0.75, 0.56), b2), smoothstep(0.9, 0.25, vW.y + k*0.4)*(1. - B.g)*0.85);
       col = mix(col, vec3(0.22, 0.34, 0.16), C.r*0.3);
-      vec3 realm = Dr.rgb;
       col = mix(col, col*0.7 + realm*0.38, Dr.a*uRealm*0.2);
-      float sh = mix(C.a, 1., uGlobe);
-      vec3 c = paint(col, nl, vB, sh, b2)*(0.6 + 0.45*Ew.b);
+      c = paint(col, nl, vB, sh, b2)*(0.6 + 0.45*Ew.b);
       c *= 0.8 + 0.38*smoothstep(-0.25, 0.9, dot(nl, uSun));   /* v3 · more relief: sunlit and shaded faces of a ridge read apart */
+      }
       // v4 · the painting itself is the land's skin; the light it already holds is kept, the 3D light only adds the slope of the land against flat ground
-      vec4 P = painted(vW.xz);
       if(P.a > 0.){
         float rel = dot(nl, uSun) - mix(uSun.y, 0.3, uGlobe);
         float near = smoothstep(260., 25., distance(cameraPosition, vB));
@@ -777,11 +844,11 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         float snl = mix(7., 65., smoothstep(-1150., 650., vW.z));
         /* v5.1 · where the painting shows forest (Duum'Rynbae across the Nor'Qrad gap, the eastern forest) the ground stays forest: no snow or bare rock on it */
         float fg = smoothstep(0.015, 0.06, P.g - max(P.r, P.b)*1.02)*smoothstep(0.42, 0.3, dot(P.rgb, vec3(.3, .59, .11)));
-        float sw = smoothstep(snl, snl + 7., vW.y + k*7. + (b1 - 0.5)*5.)*(1. - B.g)*smoothstep(0.9, 0.55, 1. - n.y + (b3 - 0.5)*0.3)*(1. - fg);
+        float sw = smoothstep(snl, snl + 7., vW.y + k*7. + (b1 - 0.5)*5.)*(1. - B.g)*smoothstep(0.9, 0.55, 1. - n.y + (b3 - 0.5)*0.3)*(1. - fg)*(1. - 0.85*nA);
         pc = mix(pc, mix(vec3(0.80, 0.84, 0.93), vec3(0.97, 0.97, 0.99), b1)*clamp(1. + 0.8*rel, 0.5, 1.25), sw*0.88);
         // v4.7 · mountains: the creator — the painting lights its ranges from one side only, and the new eroded ranges no longer sit under its painted ridges.
         // So on mountains: the painting's colour without its painted shading, × a rock or snow texture (triplanar on cliffs), lit by the 3D sun on every side.
-        float mw = uDet*max(smoothstep(0.32, 0.6, 1. - n.y), smoothstep(10., 22., vW.y))*(1. - B.g*0.4)*smoothstep(0.1, 0.02, P.b - max(P.r, P.g))*(1. - 0.85*fg);
+        float mw = uDet*max(smoothstep(0.32, 0.6, 1. - n.y), smoothstep(10., 22., vW.y))*(1. - B.g*0.4)*smoothstep(0.1, 0.02, P.b - max(P.r, P.g))*(1. - 0.85*fg)*(1. - 0.65*nA);
         if(mw > 0.01){
           float camD2 = distance(cameraPosition, vW);
           float kk = 1. - smoothstep(30., 140., camD2);
@@ -825,12 +892,46 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       lv *= 1. - P.a;
       c = mix(c, c*0.55, lv*0.6);
       c += vec3(1., 0.27, 0.04)*lv*(0.35 + 1.1*vein)*(0.85 + 0.3*sin(uTime*1.7 + b1*8.));
+      { float lu = lavaU(vW.xz); if(lu > 0.01){ c = mix(c, c*0.55, lu*0.4); c += vec3(1., 0.34, 0.06)*lu*(0.55 + 0.2*sin(uTime*1.3 + b1*9. + vW.x*0.07)); } }   /* v5.9 · lava in the cracks of the southern plateau glows */
       gl_FragColor = vec4(fogit(c, vB, 1.), 1.);
     }`
   });
-  const terrain = new THREE.Mesh(tg, mat(TOPT));
-
-  terrain.frustumCulled = false; scene.add(terrain);
+  const terrain = new THREE.Group(), TPC = []; scene.add(terrain);
+  {
+    const m = mat(TOPT), W = NU + 1, C = 96;
+    // one piece at stride s; along its border every point is kept, so pieces of different detail always meet
+    const pieceIndex = (i0, j0, i1, j1, s) => {
+      const id = [], at = (i, j) => j * W + i;
+      for (let j = j0; j < j1; j += s) for (let i = i0; i < i1; i += s) {
+        const a = Math.min(i + s, i1), b = Math.min(j + s, j1), L = i === i0, R = a === i1, T = j === j0, B = b === j1;
+        if (s === 1 || !(L || R || T || B)) { id.push(at(i, j), at(i, b), at(a, j), at(a, j), at(i, b), at(a, b)); continue; }
+        const ring = [];
+        if (L) for (let q = j; q < b; q++) ring.push(at(i, q)); else ring.push(at(i, j));
+        if (B) for (let q = i; q < a; q++) ring.push(at(q, b)); else ring.push(at(i, b));
+        if (R) for (let q = b; q > j; q--) ring.push(at(a, q)); else ring.push(at(a, b));
+        if (T) for (let q = a; q > i; q--) ring.push(at(q, j)); else ring.push(at(a, j));
+        // fan from a point in the middle of the cell
+        const c = at((i + a) >> 1, (j + b) >> 1); for (let q = 0; q < ring.length; q++) id.push(c, ring[q], ring[(q + 1) % ring.length]);
+      }
+      return new THREE.BufferAttribute(new Uint32Array(id), 1);
+    };
+    for (let j = 0; j < NV; j += C) for (let i = 0; i < NU; i += C) {
+      const i1 = Math.min(i + C, NU), j1 = Math.min(j + C, NV); let lo = 1e9, hi = -1e9;
+      for (let q = j; q <= j1; q++) for (let p = i; p <= i1; p++) { const y = tpos[(q * W + p) * 3 + 1]; if (y < lo) lo = y; if (y > hi) hi = y; }
+      const o0 = (j * W + i) * 3, o1 = (j1 * W + i1) * 3, box = new THREE.Box3(V3(tpos[o0], lo, tpos[o0 + 2]), V3(tpos[o1], hi, tpos[o1 + 2]));
+      const g = [1, 2, 4].map(s => { const q = new THREE.BufferGeometry(); q.setAttribute('position', tg.attributes.position); q.setAttribute('normal', tg.attributes.normal); q.setIndex(pieceIndex(i, j, i1, j1, s)); q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
+      const me = new THREE.Mesh(g[2], m); me.matrixAutoUpdate = false; me.frustumCulled = false; terrain.add(me); TPC.push({ me, g, box, deep: hi < -0.02 });
+    }
+  }
+  const tFr = new THREE.Frustum(), tMx = new THREE.Matrix4();
+  function terrainTick() {
+    const globe = U.uGlobe.value > 0.0005, cp = camera.position; camera.updateMatrixWorld(); tFr.setFromProjectionMatrix(tMx.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const px = innerHeight * PR / 900;   /* a taller picture keeps full detail further out */
+    for (const p of TPC) {
+      const d = globe ? cp.distanceTo(GC0) - GRX : p.box.distanceToPoint(cp), vis = globe ? !p.deep : tFr.intersectsBox(p.box) && !(p.deep && d > 2200);
+      p.me.visible = vis; if (vis) { const g = p.g[d < 750 * px ? 0 : d < 1900 * px ? 1 : 2]; if (p.me.geometry !== g) p.me.geometry = g; }
+    }
+  }
   // v4.6 · finer ground follows the camera: patch 1 (48 km, ~150 m between points) inside patch 2 (200 km, ~600 m), with sharper ridges on rock like the texture sample.
   // They are rebuilt a few rows per frame in the background and swapped in when done, so moving never stalls a frame.
   const PN = QF >= 1.4 ? 320 : QF >= 0.9 ? 256 : 192;
@@ -844,7 +945,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
     return Object.assign(o, { geo, mesh, cur: 0, job: null });
   });
   function patchStep(o, budget) {
-    const j = o.job, P = j.g.attributes.position.array, t0 = performance.now(), PS = o.PS;
+    const j = o.job, P = j.g.attributes.position.array, Nn = j.g.attributes.normal.array, t0 = performance.now(), PS = o.PS, st = 2 * PS / PN, W3 = (PN + 1) * 3;
     while (j.row <= PN && performance.now() - t0 < budget) {
       const z = j.cz - PS + 2 * PS * j.row / PN;
       for (let i = 0; i <= PN; i++) {
@@ -854,8 +955,17 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       }
       j.row++;
     }
-    if (j.row > PN) {
-      j.g.attributes.position.needsUpdate = true; j.g.computeVertexNormals();
+    while (j.row > PN && j.row <= 2 * PN + 1 && performance.now() - t0 < budget) {
+      const r = j.row - PN - 1;
+      for (let i = 0; i <= PN; i++) {
+        const k = r * W3 + i * 3, l = i > 0 ? k - 3 : k, q = i < PN ? k + 3 : k, u = r > 0 ? k - W3 : k, d = r < PN ? k + W3 : k;
+        const nx = -(P[q + 1] - P[l + 1]) / (P[q] - P[l]), nz = -(P[d + 1] - P[u + 1]) / (P[d + 2] - P[u + 2]), m = 1 / Math.sqrt(nx * nx + nz * nz + 1);
+        Nn[k] = nx * m; Nn[k + 1] = m; Nn[k + 2] = nz * m;
+      }
+      j.row++;
+    }
+    if (j.row > 2 * PN + 1) {
+      j.g.attributes.position.needsUpdate = true; j.g.attributes.normal.needsUpdate = true;
       o.mesh.geometry = j.g; o.cur = o.geo.indexOf(j.g); o.U.value.set(j.cx, j.cz, PS, 1); o.mesh.visible = true; o.job = null;
     }
   }
@@ -867,7 +977,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       if (!ok || dist > o.maxD) { if (o.mesh.visible) { o.mesh.visible = false; o.U.value.w = 0; } o.job = null; continue; }
       const need = !o.mesh.visible || Math.max(Math.abs(c.x - o.U.value.x), Math.abs(c.z - o.U.value.y)) > o.PS * 0.35;
       if (need && !o.job) o.job = { g: o.geo[1 - o.cur], cx: Math.round(c.x), cz: Math.round(c.z), row: 0 };
-      if (o.job && !busy) { patchStep(o, 5); busy = true; }
+      if (o.job && !busy) { patchStep(o, 3); busy = true; }
     }
     pJob = busy;
   }
@@ -940,7 +1050,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         vec3 col = mix(vec3(0.04, 0.12, 0.29), vec3(0.10, 0.27, 0.40), ax*ax*0.8 + (f1 - 0.5)*0.4);
         vec3 v = normalize(vW - cameraPosition);
         col = mix(col, min(haze(reflect(v, vec3(0., 1., 0.))), vec3(0.62, 0.68, 0.78))*0.85, 0.08 + 0.28*pow(1. - max(-v.y, 0.), 5.));
-        gl_FragColor = vec4(fogit(col, vW, 1.), 0.95*(1. - smoothstep(0.75, 1., ax))*(1. - edgeW(vW.xz, uPW, 140.))*smoothstep(3200., 1800., distance(cameraPosition, vW)));   /* v4.2 · far off the ribbon and the river bed share a depth step: fade the ribbon out */
+        gl_FragColor = vec4(fogit(col, vW, 1.), 0.95*(1. - smoothstep(0.75, 1., ax))*(1. - edgeW(vW.xz, uPU, 20.))*smoothstep(3200., 1800., distance(cameraPosition, vW)));   /* v4.2 · far off the ribbon and the river bed share a depth step: fade the ribbon out */
       }`
     }));
     river.renderOrder = 2; scene.add(river);
@@ -1091,8 +1201,17 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   FORTS.forEach(([c, r, n, line], i) => { const [x, z] = hx(c, r); place({ id: 'fort' + i, th: n, en: '', sub: 'ป้อม ' + line, d: 'ป้อมบนทางหลักข้ามชายแดน ' + line + (n === 'ทาลมีร์' ? ' ส่วนใหญ่เป็นท่าข้ามแม่น้ำ' : '') + ' ชื่อกับตำแหน่งเป็น canon (M14) ส่วนรูปร่างป้อมในฉากนี้ปั้นเอง', src: 'js/realm-proposals.js · MAIN-STORY-CANON M14', x, z, kind: 'fort', tier: 3 }); });
   for (const [id, th, m, kind, d] of DESTS) { const [x, z] = hx(m[0], m[1]); place({ id, th, en: '', sub: 'สถานที่ในเกม · ข่าวลือ', d, src: 'js/world-gen.js DESTS · marks', x, z, kind, tier: 3 }); }
   // far places
+  place({"id": "sz_gate", "th": "ด่านเพลิงเหนือ", "en": "", "sub": "ภูเขาไฟเหนือ ประตูจากนอร์ชอร์ธัล", "d": "คอคอดหินเถ้าใต้ภูเขาไฟเหนือ ทางบกทางเดียวจากนอร์ชอร์ธัลลงมาแดนใต้ (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": 243, "z": 504, "kind": "zone", "tier": 2});
+  place({"id": "sz_obs", "th": "ทุ่งออบซิเดียน", "en": "", "sub": "ที่ราบแก้วดำ", "d": "ที่ราบแก้วดำที่ธารลาวาตะวันตกตัดผ่าน มีทะเลสาบลาวาและบ่อแร่ แหล่งออบซิเดียนอาบมานาไฟ (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": -108, "z": 680, "kind": "zone", "tier": 2});
+  place({"id": "sz_dune", "th": "ทะเลทรายเถ้า", "en": "", "sub": "เนินเถ้าสีซีดใต้ฝนเถ้าเวท", "d": "แอ่งตะวันออกที่ฝนเถ้าเวทตกทับถมเป็นเนิน ลมเปลี่ยนทางเดินทุกฤดู (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": 428, "z": 766, "kind": "zone", "tier": 2});
+  place({"id": "sz_wall", "th": "กำแพงเขี้ยวเถ้า", "en": "", "sub": "เทือกเขาตะวันตก", "d": "แนวเขากั้นความร้อนของฝั่งเหนือออกจากหุบเขาเขียวทางใต้ ช่องเขามีน้อย (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": -284, "z": 822, "kind": "zone", "tier": 2});
+  place({"id": "sz_green", "th": "หุบเถ้าอุดม", "en": "", "sub": "ทะเลสาบและที่ราบเขียวกลางแดนไฟ", "d": "เถ้าแร่จากภูเขาไฟทำให้ดินดีที่สุดในแดนใต้ ลำธารสี่สายลงทะเลสาบแล้วออกทะเลทางใต้ เหมาะเป็นที่ตั้งชุมชน (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": -210, "z": 1031, "kind": "zone", "tier": 2});
+  place({"id": "sz_old", "th": "แดนเย็นตัวตะวันตก", "en": "", "sub": "ทุ่งแห้งและป่าโปร่ง", "d": "ลาวาเก่าที่เย็นนานแล้ว มีทุ่งแห้ง ป่าโปร่ง และแม่น้ำสองสาย เดินทางง่ายที่สุดในแดนใต้ (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": -709, "z": 1068, "kind": "zone", "tier": 2});
+  place({"id": "sz_spr", "th": "ชายฝั่งบ่อเดือด", "en": "", "sub": "บ่อน้ำร้อนและผาไอน้ำ", "d": "บ่อน้ำร้อนสีฟ้าเขียวบนผาริมทะเลเดือด (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": -25, "z": 1179, "kind": "zone", "tier": 2});
+  place({"id": "sz_rust", "th": "แคนยอนสนิม", "en": "", "sub": "หุบผาหินแดง", "d": "หุบผาหินแดงซ้อนชั้น แร่หายากและทางลับใต้หน้าผา (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": 401, "z": 1118, "kind": "zone", "tier": 2});
+  place({"id": "sz_isle", "th": "เกาะไฟตะวันออก", "en": "", "sub": "ภูเขาไฟเหนือ ป่าชื้นใต้", "d": "ฝั่งเหนือเป็นภูเขาไฟ ฝั่งใต้เป็นป่าชื้นบนดินเถ้า (ร่างผังโดย Claude 22 ธ.ค. ชื่อยังไม่ใช่ canon)", "src": "Codex v10a #GR4 · ผังแดนใต้ v6.3", "guess": "ชื่อและขอบเขตเป็นร่าง รอผู้สร้างยืนยัน", "x": 807, "z": 1151, "kind": "zone", "tier": 2});
   place({ id: 'elu', th: 'นครแห่งแสง', en: "Elu'Aetharas", sub: 'ศูนย์กลางระเบียบฝ่ายแสง · อารยธรรม Glaelanar', d: 'นครบริสุทธิ์แห่งแสงกลางมหาพงไพร ยังมีอยู่ในยุคนี้แต่ห่างเหินจากโลกภายนอก ตาม lore ยุคอดีตคือเมืองเดิม Vael\'Tharantas ที่ฟื้นขึ้นหลังมหาสงครามธาตุ ผู้เฝ้าแสงออกมาจากที่นี่เพื่อขัดขวางการขุด Xyriel ของทาลชอร์ เพราะนครของตนเคยเสียหายจากการตัดสินใจคล้ายกัน ภาคนี้ผู้เล่นไม่ได้ไปถึงตัวเมือง', src: 'WORLD-GEOGRAPHY (13°N 66°E) · MAIN-STORY-CANON C1–C2', x: ELU[0], z: ELU[1], kind: 'elu', tier: 1 });
-  place({ id: 'smt', th: 'ต้นไม้ศักดิ์สิทธิ์', en: "Shael'Mier'Tas", sub: 'คุ้มครองและชีวิต', d: 'ต้นไม้ศักดิ์สิทธิ์ใจกลางอู่อารยธรรม เกี่ยวข้องกับการคุ้มครองและชีวิต อยู่ทางเหนือของนครแห่งแสงในมหาพงไพร', src: 'WORLD-GEOGRAPHY (18°N 67°E)', x: SMT[0], z: SMT[1], kind: 'sacred', tier: 2 });
+  place({ id: 'smt', th: 'พฤกษาแห่งดุลยภาพ', en: "Shael'Mier'Tas", sub: 'โอบอุ้มและหล่อเลี้ยง · คู่สมดุลแห่งทิศตะวันออก', d: 'พฤกษาที่ Vaelthoril เนรมิตขึ้นใจกลางมรสุมพลังงาน ลำต้นเปล่งประกายสีทองนวล เป็นคู่สมดุลของ Shael\'Itharas ทางตะวันตก ต้นหนึ่งชำระล้าง อีกต้นโอบอุ้มและหล่อเลี้ยง รากแผ่เป็นวงแหวนรัศมีทองที่ผลัก Gaerr-Chor ให้ไปอยู่รอบนอก นครแห่งแสงตั้งอยู่ใกล้ต้นนี้ และ Glaelanar รุ่นแรกลืมตาตื่นใต้ร่มเงาของมัน', src: 'AGRENOR Lore v15 §3, §6 · Modern Lore v15 §2', x: SMT[0], z: SMT[1], kind: 'worldtree', tier: 1 });
   place({ id: 'six', th: 'หกเมือง', en: 'The Six Cities', sub: 'เมืองของผู้รอดชีวิตฝ่ายเงา', d: 'เมืองหกแห่งที่ผู้รอดชีวิตฝ่ายเงาสร้างขึ้นหลังพ่ายแพ้ แต่ละเมืองเก็บรักษาชิ้นส่วนหนึ่งในหกของดาบมืด Dephorjeva\'Sithil มีสภาของตนเองและประลองหาผู้ดูแลทุกห้าปี นักล่าเงา (Duum\'Lorien) ที่ตามล่า Mip มาจากที่นี่', guess: 'lore ไม่ระบุที่ตั้งของหกเมือง ผู้สร้างกำหนด (16 ธ.ค.) ให้เป็นอาณาเขตริมชายฝั่งตะวันออกของมหาพงไพร มีเมืองท่าสองเมืองริมทะเลและเมืองหลวงอยู่ลึกเข้าไปในแผ่นดิน ชื่อแต่ละเมืองยังไม่มีใน lore', src: 'AGRENOR_Lore_v10 #LAE10 · MAIN-STORY-CANON C1, C3', x: SIX[0], z: SIX[1], kind: 'six', tier: 1 });
   place({ id: 'sit', th: 'ต้นไม้โลก', en: "Shael'Itharas", sub: 'กลไกชำระวิญญาณ · ชายขอบโลกตะวันตก', d: 'ต้นไม้โลกที่เชื่อมวัฏจักรการคืนพลังและชำระวิญญาณ อยู่ชายขอบโลกทางตะวันตกไกล กว้างราว 300 × 300 กม. ยุคอดีตตรงนี้คือพายุวิญญาณ Duum\'Pharis ที่ Ilyra ดิ่งลงไปหยั่งรากจนพายุกลายเป็นลำต้นสีรุ้ง เกาะรอบฐานเกิดจากรากของต้นไม้เอง', guess: 'lore ให้พิกัด 2°N 158°W แต่ในภาพแผนที่โลกเป็นเกาะเดี่ยวสีม่วงกลางมหาสมุทร', src: 'WORLD-GEOGRAPHY', x: SIT[0], z: SIT[1], kind: 'worldtree', tier: 1 });
   // ---- sub-places from the game (js/story-map-data.js · CURRENT-ERA-CANON §B)
@@ -1111,8 +1230,8 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   OLD({ id: 'aurumtas', th: 'เมืองรองออรัมทาส', en: 'Aurumtas', sub: 'ยุคอดีต · เมืองรองของ Glaelanar', d: 'เมืองรองของอาณาจักร Glaelanar ที่ขาดแคลนพลังงาน เพราะ Xyriel ส่งไปไม่ทันความต้องการ และกลุ่มขุนนางเหมืองของ Sarius กักแร่เกรดสูงไว้ใช้เอง', src: 'Codex #EM1 Xyriel', guess: 'ไม่มีพิกัดใน lore วางไว้ฝั่งตะวันตกของมหาพงไพร ระหว่างเหมืองที่เชิง Nor\'Qrad กับนครหลวง', x: 1560, z: -120, kind: 'oldmark', far: 1 });
   OLD({ id: 'sylfaetasia', th: "ซิลเฟ'ทาเซียนา", en: "Sylfae'Tasia'na", sub: 'ยุคอดีต · เมืองในอู่มรกต', d: 'เมืองในอู่มรกต (Sylfae\'Nor) ที่ใช้คาบพืชผลกำหนดจังหวะงานบำรุงเมือง มีสวนลมหายใจ ถนนระลอกเจตจำนง และวันพักการใช้พลังทั้งเมือง', src: 'Codex (สำนัก Sylar\'ien · ปฏิทินพิธี)', guess: 'ไม่มีพิกัดใน lore วางไว้ในป่าใกล้นครแห่งแสง', x: 2140, z: -40, kind: 'oldmark', far: 1 });
   OLD({ id: 'gaerrchor', th: 'หุบเหวแห่งความโกลาหล', en: 'Gaerr-Chor', sub: 'ยุคอดีต · แอ่ง Everflux', d: 'แอ่งที่พลัง Aethryn ดิบปะทุอย่างไร้การควบคุม เทพเลือกที่นี่เป็นบททดสอบของเผ่า Glaelanar แล้วปลูก Shael\'Mier\'Tas ไว้กลางพายุ รากต้นไม้สร้างวงแหวนรัศมีทองที่ผลักความปั่นป่วนออกไปอยู่รอบนอก จึงเป็นเขตปลอดภัยที่มีอันตรายล้อมรอบ (Everflux Basin)', src: 'Lore #LGE6 · Codex #EB1S9', guess: 'lore บอกว่าล้อมรอบต้นไม้ศักดิ์สิทธิ์ จึงวาดเป็นวงแสงม่วงรอบต้นไม้ ขนาดวงเป็นการเดา', x: SMT[0] + 120, z: SMT[1] - 120, kind: 'oldmark', far: 1 });
-  OLD({ id: 'yggdras', th: 'มหาพฤกษาแกนโลก', en: 'Aeth-Yggdras', sub: 'ยุคอดีต · ใจกลางมหาพงไพร', d: 'ต้นไม้โบราณมหึมาใจกลางมหาพงไพร เชื่อว่าเป็นจุดกำเนิดแรกของพืชพรรณทั่วโลก รากยกตัวขึ้นเป็นเทือกเขามีชีวิต กิ่งเป็นเส้นทางลอยฟ้าของสัตว์บนเรือนยอด ใกล้กันมีแม่น้ำสายโลหิต Aeth-Rin สีแดงใสที่ไหลหล่อเลี้ยงทั้งภูมิภาค', src: 'Codex #GR5', guess: 'lore บอกว่าอยู่ใจกลางป่า จึงวางที่กลางพื้นที่ Aeth\'Va-Paelas (7°N 82°E)', x: AV[0], z: AV[1], kind: 'oldtree', far: 1, tier: 1 });
-  OLD({ id: 'refuge', th: 'ชุมชนป่าของ Theralor', en: 'Forest Refuge', sub: 'ยุคอดีต · ที่ลี้ภัยของสำนักดั้งเดิม', d: 'ที่ตั้งถิ่นฐานของขบวนอพยพ Sylar\'ien ที่ Theralor นำหนีการกวาดล้างของฝ่ายแสง โดยมี Naera ช่วยให้ป่ายอมรับ อยู่ลึกในป่า ล้อมด้วยรากไม้ยักษ์และลำน้ำใต้พิภพ เป็นคำตอบที่สามของยุค ที่อยู่รอดด้วยความหลากหลาย ไม่ใช่ความเป็นหนึ่งหรืออำนาจ', src: 'Lore #LAE6', guess: 'ไม่มีพิกัดใน lore วางไว้ลึกในป่าใกล้รากของมหาพฤกษา', x: 2418, z: -156, kind: 'oldmark', far: 1 });
+  /* v5.9 · lore v15 has no Aeth-Yggdras: the great tree of the forest is Shael'Mier'Tas alone (the creator: there were two) */ false && OLD({ id: 'yggdras', th: 'มหาพฤกษาแกนโลก', en: 'Aeth-Yggdras', sub: 'ยุคอดีต · ใจกลางมหาพงไพร', d: 'ต้นไม้โบราณมหึมาใจกลางมหาพงไพร เชื่อว่าเป็นจุดกำเนิดแรกของพืชพรรณทั่วโลก รากยกตัวขึ้นเป็นเทือกเขามีชีวิต กิ่งเป็นเส้นทางลอยฟ้าของสัตว์บนเรือนยอด ใกล้กันมีแม่น้ำสายโลหิต Aeth-Rin สีแดงใสที่ไหลหล่อเลี้ยงทั้งภูมิภาค', src: 'Codex #GR5', guess: 'lore บอกว่าอยู่ใจกลางป่า จึงวางที่กลางพื้นที่ Aeth\'Va-Paelas (7°N 82°E)', x: AV[0], z: AV[1], kind: 'oldtree', far: 1, tier: 1 });
+  OLD({ id: 'refuge', th: 'ชุมชนป่าของ Theralor', en: 'Forest Refuge', sub: 'ยุคอดีต · ที่ลี้ภัยของสำนักดั้งเดิม', d: 'ที่ตั้งถิ่นฐานของขบวนอพยพ Sylar\'ien ที่ Theralor นำหนีการกวาดล้างของฝ่ายแสง โดยมี Naera ช่วยให้ป่ายอมรับ อยู่ลึกในป่า ล้อมด้วยรากไม้ยักษ์และลำน้ำใต้พิภพ เป็นคำตอบที่สามของยุค ที่อยู่รอดด้วยความหลากหลาย ไม่ใช่ความเป็นหนึ่งหรืออำนาจ', src: 'Lore #LAE6', guess: 'lore v15 บอกว่าเป็นชุมชนป่าตะวันออกเฉียงใต้ แต่ไม่มีพิกัด จึงวางไว้ลึกในป่าฝั่งตะวันออกเฉียงใต้ของมหาพงไพร', x: 2800, z: 200, kind: 'oldmark', far: 1 });
   OLD({ id: 'veshra', th: 'โพรงใต้เทือกเขาทมิฬ', en: "Veshra'Quen", sub: 'ยุคอดีต · ที่จำศีลของ Veshra\'Quen', d: 'Grat-Borak ที่รอดจากการชำระล้างถอยลงใต้ เข้าไปในโพรงลึกใต้ Dhai-Nor\'Qrad หินสีดำของเทือกเขาดูดซับพลังส่วนเกินจนบังพวกมันจากสายตาเทพ ร่างวิวัฒน์เป็น Veshra\'Quen ผิวแข็งดั่งออบซิเดียน ไร้ตา รับรู้ด้วยแรงสั่น และยังจำศีลรออยู่', src: 'Lore #LGE6-4', guess: 'lore บอกแค่ว่าอยู่ใต้ Dhai-Nor\'Qrad วางไว้ช่วงใต้ของเทือกเขา', x: 900, z: 0, kind: 'cave' });
   OLD({ id: 'panar', th: 'กำแพงกั้นลม', en: "Nul-Nor'Panar", sub: 'ยุคอดีต · แนวเขาใน Nul\'Duum', d: 'แนวเทือกเขาที่รับลมและกำหนดร่องทางลมหนาวที่ไหลลงสู่ที่ราบ เป็นชุดหมุดหมายของผู้สำรวจสนามพลังและเส้นทางในฤดูแสงน้อย', src: 'Codex #GR1', guess: 'ไม่มีพิกัดใน lore วางบนแนวเขาฝั่งตะวันตกของ Nul\'Duum', x: -822, z: -1116, kind: 'oldmark', far: 1 });
   OLD({ id: 'vakor', th: 'มหาบรรพต', en: 'Va-Kor', sub: 'ยุคอดีต · มหาภูเขาไฟบรรพกาล', d: 'มหาภูเขาไฟใจกลาง Chel\'Koranor ที่เชื่อมตรงกับแกนโลก พ่นฝนเถ้าเวท (Ash-fall) ที่ทับถมเป็นดินแร่ธาตุ Solm\'gorn เต่ายักษ์ภูเขาไฟถูกเรียกว่าผู้พิทักษ์ของภูเขานี้ ชายฝั่งรอบเป็นหน้าผาสูงกับทะเลเดือด', src: 'Codex #GR4 · #EB1S8', guess: 'lore บอกว่าอยู่ใจกลาง จึงวางบนภูเขาไฟลูกใหญ่กลางแดนตามภาพแผนที่โลก ความสูงปั้นเอง', x: 144, z: 882, kind: 'oldmark', far: 1 });
@@ -1171,15 +1290,34 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const walls = [[0.66, 0.62, 0.55], [0.58, 0.55, 0.5], [0.72, 0.67, 0.58], [0.62, 0.56, 0.46]];
   const roofs = [[0.66, 0.31, 0.18], [0.58, 0.27, 0.17], [0.72, 0.38, 0.21], [0.5, 0.25, 0.18], [0.36, 0.38, 0.46]];
   const stone = [0.62, 0.6, 0.56], dark = [0.3, 0.24, 0.2], wood = [0.45, 0.33, 0.22];
+  // v5.9 · the creator asked for finer, prettier towns: houses get a stone plinth, timber corner posts and a beam under the eaves, a door, windows on the long sides,
+  // a chimney on some, a ridge beam; a few have a lit window. Its own hash per house, so the town's layout (from rand) does not move.
+  const hsh = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
   function house(x, z, s, a, wall = pick(walls), roof = pick(roofs)) {
-    const y = H(x, z) - 0.05, w = s * rr(0.8, 1.2), d = s * rr(0.7, 1), h = s * rr(0.7, 1.1);
+    const y = H(x, z) - 0.05, w = s * rr(0.8, 1.2), d = s * rr(0.7, 1), h = s * rr(0.7, 1.1), rh = d * 0.5 * rr(1, 1.5);
+    const ca = Math.cos(a), sa = Math.sin(a), P = (u, v) => [x + u * ca + v * sa, z - u * sa + v * ca];
     b.add(houseBody, M4(x, y, z, w, h, d, 0, a, 0), vary(wall, 0.06));
-    b.add(roofG, M4(x, y + h - d * 0.5, z, w * 1.08, d * 0.5 * rr(1, 1.5), d * 1.1, 0, a, 0), vary(roof, 0.1));
+    b.add(roofG, M4(x, y + h - d * 0.5, z, w * 1.08, rh, d * 1.1, 0, a, 0), vary(roof, 0.1));
+    if (s < 0.45) return;
+    b.add(unitBox, M4(x, y + 0.04 * s, z, w * 1.04, 0.12 * s, d * 1.04, 0, a, 0), [0.46, 0.44, 0.41]);                       // plinth
+    b.add(unitBox, M4(x, y + h - 0.03 * s, z, w * 1.03, 0.06 * s, d * 1.03, 0, a, 0), wood);                                  // beam under the eaves
+    for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const [px, pz] = P(u * w / 2, v * d / 2); b.add(unitBox, M4(px, y + h / 2, pz, 0.07 * s, h, 0.07 * s, 0, a, 0), wood); }
+    { const [px, pz] = P(0, d / 2 + 0.005); b.add(unitBox, M4(px, y + 0.22 * s, pz, 0.2 * s, 0.4 * s, 0.03 * s, 0, a, 0), [0.32, 0.22, 0.14]); }   // door
+    const nw = w > 0.9 * s ? 2 : 1, lit = hsh(x, z, 1) < 0.25;
+    for (const v of [-1, 1]) for (let i = 0; i < nw; i++) { const u = nw === 1 ? (v > 0 ? w * 0.28 : 0) : (i - 0.5) * w * 0.5; const [px, pz] = P(u, v * (d / 2 + 0.006));
+      (lit && v > 0 && i === 0 ? bGlow : b).add(unitBox, M4(px, y + h * 0.6, pz, 0.15 * s, 0.17 * s, 0.025 * s, 0, a, 0), lit && v > 0 && i === 0 ? [1, 0.78, 0.45] : [0.2, 0.17, 0.16]); }
+    if (hsh(x, z, 2) < 0.55) { const [px, pz] = P(w * 0.3, -d * 0.12); b.add(unitBox, M4(px, y + h + rh * 0.55, pz, 0.12 * s, rh * 0.9, 0.12 * s, 0, a, 0), [0.5, 0.42, 0.36]); }   // chimney
   }
   function tower(x, z, r, h, cap = [0.36, 0.38, 0.5], col = stone, y0) {
     const y = y0 ?? H(x, z) - 0.1;
-    b.add(new THREE.CylinderGeometry(r, r * 1.1, h, 10), M4(x, y + h / 2, z), col);
-    b.add(new THREE.ConeGeometry(r * 1.3, r * 2.4, 10), M4(x, y + h + r * 1.2, z), cap);
+    b.add(new THREE.CylinderGeometry(r * 1.18, r * 1.25, h * 0.12, 12), M4(x, y + h * 0.06, z), col.map(c => c * 0.92));   // plinth
+    b.add(new THREE.CylinderGeometry(r, r * 1.1, h, 12), M4(x, y + h / 2, z), col);
+    b.add(new THREE.CylinderGeometry(r * 1.16, r * 1.04, h * 0.08, 12), M4(x, y + h * 0.96, z), col.map(c => c * 1.05));     // corbelled parapet
+    for (let k = 0; k < 8; k++) { const t = k / 8 * 6.283; b.add(unitBox, M4(x + Math.cos(t) * r * 1.1, y + h * 1.03, z + Math.sin(t) * r * 1.1, r * 0.3, h * 0.07, r * 0.3, 0, -t, 0), col); }
+    for (let k = 0; k < 3; k++) { const t = k / 3 * 6.283 + 0.5; b.add(unitBox, M4(x + Math.cos(t) * r * 1.0, y + h * (0.45 + 0.18 * k), z + Math.sin(t) * r * 1.0, r * 0.1, r * 0.35, r * 0.1, 0, -t, 0), [0.18, 0.16, 0.16]); }   // arrow slits
+    b.add(new THREE.ConeGeometry(r * 1.2, r * 2.6, 12), M4(x, y + h * 1.06 + r * 1.3, z), cap);
+    b.add(new THREE.CylinderGeometry(r * 0.04, r * 0.04, r * 0.9, 4), M4(x, y + h * 1.06 + r * 2.9, z), [0.3, 0.26, 0.2]);   // finial
   }
   function ringWall(x, z, R, h, n, col = stone, towers = true) {
     for (let k = 0; k < n; k++) {
@@ -1187,6 +1325,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0), y = Math.min(H(x0, z0), H(x1, z1), H(mx, mz)) - 0.2;
       if (H(mx, mz) < 0.1) continue;
       b.add(new THREE.BoxGeometry(L + 0.1, h, 0.25), M4(mx, y + h / 2, mz, 1, 1, 1, 0, -Math.atan2(z1 - z0, x1 - x0), 0), col);
+      { const an = -Math.atan2(z1 - z0, x1 - x0), nm = Math.max(2, Math.round(L / 0.45)); for (let m = 0; m < nm; m++) { const t = (m + 0.5) / nm; b.add(unitBox, M4(x0 + (x1 - x0) * t, y + h + 0.07, z0 + (z1 - z0) * t, Math.min(0.22, L / nm * 0.5), 0.16, 0.3, 0, an, 0), col); } }   // v5.9 · merlons
       if (towers && k % 2 === 0) tower(x0, z0, 0.32, h * 1.6, [0.36, 0.38, 0.5], col);
     }
   }
@@ -1299,16 +1438,57 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
     for (let k = 0; k < 160; k++) { const a = rand() * 6.283, d = rr(19, 34); house(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.8, a, [0.88, 0.86, 0.8], [0.82, 0.68, 0.38]); }
   }
   // the sacred tree and the world tree
-  const giantTrees = [];
-  { const p = PL.find(q => q.id === 'smt'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 34, col: [0.36, 0.62, 0.34], glow: 0.18 }); glows.push([p.x, p.y + 26, p.z, 40, [0.7, 1, 0.6]]); }
-  { const p = PL.find(q => q.id === 'sit'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 120, col: [0.62, 0.72, 0.95], glow: 0.35 }); glows.push([p.x, p.y + 95, p.z, 240, [0.75, 0.82, 1]], [p.x, p.y + 40, p.z, 160, [0.9, 0.85, 1]]); }
-  { const p = PL.find(q => q.id === 'yggdras'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 115, col: [0.3, 0.55, 0.42], glow: 0.2 }); glows.push([p.x, p.y + 90, p.z, 110, [0.6, 1, 0.75]]); }
-  { const p = PL.find(q => q.id === 'smt'); for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283, R = 150 + 25 * Math.sin(k * 2.3), gx = p.x + Math.cos(a) * R, gz = p.z + Math.sin(a) * R; glows.push([gx, Math.max(0, H(gx, gz)) + 14, gz, 50 + 20 * Math.abs(Math.sin(k * 1.7)), [0.72, 0.45, 1]]); } }
+  const giantTrees = [], WT = {};
+  { const p = PL.find(q => q.id === 'smt'); p.y = H(p.x, p.z); WT.m = p; glows.push([p.x, p.y + 80, p.z, 140, [0.5, 0.4, 0.2]]); }
+  { const p = PL.find(q => q.id === 'sit'); p.y = H(p.x, p.z); WT.p = p; glows.push([p.x, p.y + 100, p.z, 170, [0.55, 0.42, 0.18]]);   /* v5.9 · golden, its own detailed model below */ }
+  if (false) { const p = PL.find(q => q.id === 'yggdras'); p.y = H(p.x, p.z); giantTrees.push({ x: p.x, z: p.z, y: p.y, s: 115, col: [0.3, 0.55, 0.42], glow: 0.2 }); glows.push([p.x, p.y + 90, p.z, 110, [0.6, 1, 0.75]]); }
+  { const p = PL.find(q => q.id === 'smt'); for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283, R = 150 + 25 * Math.sin(k * 2.3), gx = p.x + Math.cos(a) * R, gz = p.z + Math.sin(a) * R; glows.push([gx, Math.max(0, H(gx, gz)) + 14, gz, 50 + 20 * Math.abs(Math.sin(k * 1.7)), [1, 0.8, 0.38]]); } }   /* v5.9 · lore v15: the roots' ring of golden light */
   {
     const g = giantGeo(9), im = new THREE.InstancedMesh(g, treeMat(0.25), giantTrees.length); im.frustumCulled = false;
     giantTrees.forEach((t, i) => { dummy.position.set(t.x, t.y - 1, t.z); dummy.rotation.set(0, i, 0); dummy.scale.set(t.s, t.s, t.s); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); tmpC.setRGB(...t.col); im.setColorAt(i, tmpC); });
     scene.add(im);
   }
+  // v5.9 · the creator: a detailed World Tree — a twisting trunk on buttress roots, limbs branching four times, golden leaf clouds at every twig, gold motes in the crown
+  WT.motes = [];
+  const mkWorldTree = (p, S, tint, rainbow, seed) => {
+    let sd = seed; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const b = new GB(), up = V3(0, 1, 0), ctr = [0, 0.86, 0], hc = new THREE.Color();
+    const rbw = (P, l) => { hc.setHSL(((Math.atan2(P.z, P.x) / 6.283 + P.y * 1.3) % 1 + 1) % 1, 0.5, l); return [hc.r, hc.g, hc.b]; };
+    const barkC = P => rainbow ? rbw(P, 0.74) : [1.0, 0.86, 0.58];
+    const seg = (A, B, r0, r1, sides = 7) => { const d = B.clone().sub(A), L = d.length(), c = barkC(B); const m = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()), V3(1, 1, 1)); b.add(new THREE.CylinderGeometry(r1, r0, L * 1.04, sides, 1, true), m, c); b.add(new THREE.SphereGeometry(r1 * 1.02, sides, 4), new THREE.Matrix4().makeTranslation(B.x, B.y, B.z), c); };
+    // trunk: five twisting pieces, thick at the foot
+    let P = V3(0, 0, 0), rad = 0.085; const trunkTop = [];
+    for (let i = 0; i < 5; i++) { const Q = P.clone().add(V3(Math.sin(i * 1.7) * 0.025, 0.12, Math.cos(i * 1.3) * 0.025)); const r1 = rad * 0.84; seg(P, Q, rad, r1, 12); P = Q; rad = r1; }
+    // buttress roots
+    for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + R() * 0.3; let A = V3(Math.cos(a) * 0.04, 0.13, Math.sin(a) * 0.04), r = 0.04; for (let j = 0; j < 4; j++) { const t = (j + 1) / 4, B = V3(Math.cos(a) * (0.05 + 0.22 * t), 0.13 * (1 - t) * (1 - t) - 0.01, Math.sin(a) * (0.05 + 0.22 * t)); seg(A, B, r, r * 0.7, 7); A = B; r *= 0.7; } }
+    // limbs
+    const tips = [];
+    const grow = (A, dir, L, r, depth) => {
+      const B = A.clone().add(dir.clone().multiplyScalar(L)); seg(A, B, r, r * 0.68, depth < 2 ? 9 : 6);
+      if (depth >= 4) { tips.push(B); return; }
+      const n = depth === 0 ? 3 : 3 + (R() < 0.4 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const az = i / n * 6.283 + R() * 1.2, tilt = 0.45 + R() * 0.45;
+        const side = V3(Math.cos(az), 0, Math.sin(az)), nd = dir.clone().multiplyScalar(Math.cos(tilt)).add(side.multiplyScalar(Math.sin(tilt))).add(V3(0, 0.18, 0)).normalize();
+        grow(B, nd, L * (0.66 + R() * 0.12), r * 0.62, depth + 1);
+      }
+      if (depth >= 2) tips.push(B);
+    };
+    for (let k = 0; k < 6; k++) { const az = k / 6 * 6.283 + 0.3, tilt = 0.55 + R() * 0.35; grow(P, V3(Math.cos(az) * Math.sin(tilt), Math.cos(tilt), Math.sin(az) * Math.sin(tilt)), 0.2 + R() * 0.05, rad * 0.62, 1); }
+    grow(P, V3(0, 1, 0), 0.18, rad * 0.7, 1);
+    // golden leaf clouds
+    tips.forEach((t, i) => { const s = 0.045 + R() * 0.035; b.add(blob(1, 0.3, i * 1.7), M4(t.x, t.y + s * 0.3, t.z, s * 1.2, s * 0.85, s * 1.2), rainbow ? (R() < 0.6 ? [1, 0.88, 0.55] : rbw(t, 0.8)) : W1, 1, ctr, 0.42); });
+    const g = b.build(), im = new THREE.InstancedMesh(g, treeMat(0.22), 1); im.frustumCulled = false;
+    dummy.position.set(p.x, p.y - 1, p.z); dummy.rotation.set(0, 0.4, 0); dummy.scale.set(S, S, S); dummy.updateMatrix(); im.setMatrixAt(0, dummy.matrix); tmpC.setRGB(...tint); im.setColorAt(0, tmpC);
+    scene.add(im);
+    // gold motes drifting in the crown
+    const k = S / 118, NM = 700, mp = new Float32Array(NM * 3); for (let i = 0; i < NM; i++) { const a = R() * 6.283, rr = Math.sqrt(R()) * 75 * k, y = (55 + R() * 85) * k; mp[i * 3] = Math.cos(a) * rr; mp[i * 3 + 1] = y; mp[i * 3 + 2] = Math.sin(a) * rr; }
+    const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+    const motes = new THREE.Points(mg, new THREE.PointsMaterial({ map: glowTex, color: 0xffe08a, size: 5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 }));
+    motes.position.set(p.x, p.y, p.z); scene.add(motes); WT.motes.push(motes);
+  };
+  if (WT.p) mkWorldTree(WT.p, 118, [1, 1, 1], true, 7);            // Shael'Itharas, the World Tree: per lore v15 a rainbow trunk; gold leaves among the rainbow
+  if (WT.m) mkWorldTree(WT.m, 100, [1.0, 0.84, 0.46], false, 11);   // Shael'Mier'Tas, the tree of balance: per lore v15 a softly glowing golden trunk
   // the Six Cities: dark stone, violet lights — a realm on the east coast of the great forest (the creator, 16 Dec): two ports on the sea, the capital inland, three more cities between
   {
     const p = PL.find(q => q.id === 'six');
@@ -1343,6 +1523,9 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   // ---------------------------------------------------------------- glows, clouds and volcano smoke (camera-facing sprites)
   await tick(0.86, 'กำลังปั้นเมฆ…');
   const SP = [];
+  /* v5.3 · the creator (21 Dec): a button to take the clouds away (remembered between visits) */
+  let cloudsOn = true; try { cloudsOn = localStorage.getItem('agrClouds') !== '0'; } catch (e) {}
+  const uCloud = { value: cloudsOn ? 1 : 0 };
   for (const [x, y, z, s, c] of glows) SP.push([x, y, z, s, 4, 0, 2, 1, ...c]);
   const nCl = Math.round(70 * Math.max(QF, 0.5));
   for (let k = 0, t = 0; k < nCl && t < 4000; t++) {
@@ -1359,8 +1542,8 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
     g.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(aQ, 4)); g.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 3));
     g.instanceCount = N;
     const spr = new THREE.Mesh(g, mat({
-      u: { tCl: { value: cloudTex }, tGl: { value: glowTex } }, p: { transparent: true, depthWrite: false },
-      v: `attribute vec4 aP; attribute vec4 aQ; attribute vec3 aC; varying vec2 vUv; varying float vA; varying vec3 vCol; varying vec3 vW; varying float vK;
+      u: { tCl: { value: cloudTex }, tGl: { value: glowTex }, uCloud }, p: { transparent: true, depthWrite: false },
+      v: `uniform float uCloud; attribute vec4 aP; attribute vec4 aQ; attribute vec3 aC; varying vec2 vUv; varying float vA; varying vec3 vCol; varying vec3 vW; varying float vK;
       void main(){
         vec3 c = bend(aP.xyz); float s = aP.w, a = aQ.w; float idx = aQ.x;
         if (aQ.z > 0.5 && aQ.z < 1.5) { float k = fract(uTime*0.03 + aQ.y); c.y += k*s*2.2; c.x += k*s*0.8; c.z -= k*s*0.3; s *= 0.35 + k*1.3; a *= smoothstep(0., .12, k)*(1. - k); }
@@ -1369,7 +1552,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         float asp = aQ.z < 0.5 ? 0.62 : 1.;
         vec3 p = c + (right*position.x + up*position.y*asp)*s;
         float d = distance(cameraPosition, c);
-        if (aQ.z < 0.5) a *= smoothstep(s*0.5, s*1.6, d)*smoothstep(5200., 2600., d);
+        if (aQ.z < 0.5) a *= smoothstep(s*0.5, s*1.6, d)*smoothstep(5200., 2600., d)*uCloud;
         vA = a; vCol = aC; vK = aQ.z; vW = p;
         vec2 o = idx > 3.5 ? vec2(0.) : vec2(mod(idx, 2.), 1. - floor(idx/2.))*0.5;
         vUv = idx > 3.5 ? uv : o + uv*0.5;
@@ -1452,9 +1635,9 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   // ---------------------------------------------------------------- views
   for (const p of PL) {
     if (p.y == null) p.y = Math.max(H(p.x, p.z), 0);
-    const lift = { region: 60, realm: 20, capital: 6, port: 4, elu: 46, six: 30, worldtree: 150, sacred: 50, elukhor: 0, oldcity: 5, oldtree: 190, oldmark: 25 }[p.kind] ?? 3;
+    const lift = { region: 60, realm: 20, capital: 6, port: 4, elu: 46, six: 30, worldtree: 150, sacred: 50, elukhor: 0, zone: 6, oldcity: 5, oldtree: 190, oldmark: 25 }[p.kind] ?? 3;
     p.at = [p.x, p.y + lift, p.z];
-    if (!p.v) p.v = { region: [0, 46, 1500], realm: [5, 52, 520], capital: [18, 30, 52], port: [18, 30, 42], village: [20, 32, 30], elu: [25, 22, 190], six: [10, 38, 900], worldtree: [30, 14, 620], sacred: [30, 16, 150], elukhor: [20, 20, 260], sixc: [20, 28, 60], oldcity: [25, 30, 40], oldtree: [25, 12, 520], oldmark: [20, 40, 420] }[p.kind] || [20, 32, 32];
+    if (!p.v) p.v = { zone: [10, 34, 300], region: [0, 46, 1500], realm: [5, 52, 520], capital: [18, 30, 52], port: [18, 30, 42], village: [20, 32, 30], elu: [25, 22, 190], six: [10, 38, 900], worldtree: [30, 14, 620], sacred: [30, 16, 150], elukhor: [20, 20, 260], sixc: [20, 28, 60], oldcity: [25, 30, 40], oldtree: [25, 12, 520], oldmark: [20, 40, 420] }[p.kind] || [20, 32, 32];
   }
   PL.find(q => q.id === 'norch').v = [0, 52, 2300];
   PL.find(q => q.id === 'avp').v = [-10, 42, 2600];
@@ -1539,6 +1722,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const bLab = btn('ป้ายชื่อ', () => { labelsOn = !labelsOn; bLab.setAttribute('aria-pressed', labelsOn); $('#labels').style.display = labelsOn ? '' : 'none'; }, true); bLab.classList.add('tg'); bLab.title = 'กดเพื่อเปิด/ปิด';
   const bOld = btn('ยุคอดีต', () => { oldOn = !oldOn; bOld.setAttribute('aria-pressed', oldOn); document.body.classList.toggle('noold', !oldOn); }, true); bOld.classList.add('tg'); bOld.title = 'กดเพื่อเปิด/ปิด';
   const bPaint = btn('ลายพู่กัน', () => { const on = post.uniforms.uPaint.value < 0.5; post.uniforms.uPaint.value = on ? 1 : 0; bPaint.setAttribute('aria-pressed', on); }, false); bPaint.classList.add('tg'); bPaint.title = 'กดเพื่อเปิด/ปิด';
+  const bCloud = btn('เมฆ', () => { cloudsOn = !cloudsOn; uCloud.value = cloudsOn ? 1 : 0; bCloud.setAttribute('aria-pressed', cloudsOn); try { localStorage.setItem('agrClouds', cloudsOn ? '1' : '0'); } catch (e) {} }, cloudsOn); bCloud.classList.add('tg'); bCloud.title = 'กดเพื่อเปิด/ปิดเมฆ';
   {  // quality: a segmented control, the level in use is lit; picking another reloads the page
     const seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'คุณภาพภาพ');
     const lab = document.createElement('span'); lab.textContent = 'คุณภาพ'; seg.appendChild(lab);
@@ -1552,7 +1736,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   }
   // the places live in one navigation menu (☰ นำทาง · key M): grouped, with a search box
   const chips = {}, nav = $('#nav'), navL = $('#navL'), navQ = $('#navQ');
-  const GROUPS = [['ภาพรวม', p => p.id === 'overview'], ['ภูมิภาคของโลก', p => p.kind === 'region'], ["ดินแดนใน Nor'Chorthal", p => p.kind === 'realm'],
+  const GROUPS = [['ภาพรวม', p => p.id === 'overview'], ['ภูมิภาคของโลก', p => p.kind === 'region'], ['เขตใน Chel\'Koranor (ร่าง)', p => p.kind === 'zone'], ["ดินแดนใน Nor'Chorthal", p => p.kind === 'realm'],
     ['เมืองหลวงและเมืองท่า', p => p.kind === 'capital' || p.kind === 'port'], ['หมู่บ้าน ค่าย และเหมือง', p => ['village', 'camp', 'mine'].includes(p.kind)],
     ['ด่านและป้อม', p => p.kind === 'fort'], ['ถ้ำ ศาล และซาก', p => ['shrine', 'cave', 'ruin'].includes(p.kind) && p.era !== 'old'],
     ['แสงและต้นไม้ศักดิ์สิทธิ์', p => ['elu', 'sacred', 'six', 'sixc', 'worldtree', 'elukhor'].includes(p.kind)], ['ยุคอดีต', p => p.era === 'old'], ['อื่น ๆ', () => true]];
@@ -1589,7 +1773,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
     if (p.kind === 'elukhor') { p.tgt = [elk.position.x, elk.position.y, elk.position.z]; }
     const [c, t] = viewOf(p); flyTo(c, t, dur || 3.6); showInfo(p);
   }
-  const tourIds = ['overview', 'norch', 'fernvale', 'lakenhold', 'realm_aldren', 'northgate', 'nulasa', 'nolasa', 'nirasa', 'haven', 'palasa', 'dhai', 'nulduum', 'chel', 'duna', 'sit', 'avp', 'yggdras', 'elu', 'six', 'myrhael'];
+  const tourIds = ['overview', 'norch', 'fernvale', 'lakenhold', 'realm_aldren', 'northgate', 'nulasa', 'nolasa', 'nirasa', 'haven', 'palasa', 'dhai', 'nulduum', 'chel', 'duna', 'sit', 'avp', 'smt', 'elu', 'six', 'myrhael'];
   function setTour(on) {
     tourOn = on; bTour.setAttribute('aria-pressed', on); bTour.textContent = on ? '■ หยุดทัวร์' : '▶ ทัวร์';
     clearTimeout(tourT);
@@ -1640,7 +1824,28 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lockPR = false, lastDrop = -99, ema = 16, lastT = now(), adaptT = now(), elkI = 0, elkT = 0;
   elk.position.set(ELK[0].x, ELK[0].y, ELK[0].z);
+  // v5.9 · the creator: the World Tree Shael'Itharas is golden, with an aura of gold and rainbow
+  const wtree = new THREE.Group(), WTX = SIT[0], WTZ = SIT[1], WTY = heightAt(WTX, WTZ);
+  {
+    // aura: a gold glow, a rainbow ring round it, a slow second ring and a column of light
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g2 = cv.getContext('2d');
+    for (let r = 127; r > 0; r--) { const t = r / 127; let a = 0, col = '255,214,110';
+      if (t > 0.55 && t < 0.98) { const h = (t - 0.55) / 0.43 * 300; a = Math.sin(Math.PI * (t - 0.55) / 0.43) * 0.55; col = null; g2.fillStyle = 'hsla(' + h + ',100%,62%,' + a + ')'; }
+      else if (t <= 0.55) { a = 0.06 * Math.pow(t / 0.55, 2); g2.fillStyle = 'rgba(' + col + ',' + a + ')'; }
+      else continue;
+      g2.beginPath(); g2.arc(128, 128, r, 0, 6.283); g2.arc(128, 128, Math.max(0, r - 1), 0, 6.283, true); g2.fill(); }
+    const ringTex = new THREE.CanvasTexture(cv);
+    const add = (o) => Object.assign({ transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending }, o);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial(add({ map: glowTex, color: 0xffd76a, opacity: 0.0 }))); glow.scale.set(260, 260, 1); glow.position.y = 95; wtree.add(glow);
+    const ring = new THREE.Sprite(new THREE.SpriteMaterial(add({ map: ringTex, opacity: 0.6 }))); ring.scale.set(175, 175, 1); ring.position.y = 128; wtree.add(ring);
+    const ring2 = new THREE.Sprite(new THREE.SpriteMaterial(add({ map: ringTex, opacity: 0.2 }))); ring2.scale.set(235, 235, 1); ring2.position.y = 132; wtree.add(ring2);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(14, 30, 900, 24, 1, true), new THREE.MeshBasicMaterial(add({ color: 0xffdc80, opacity: 0.06, side: THREE.DoubleSide }))); beam.position.y = 560; wtree.add(beam);
+    wtree.userData = { glow, ring, ring2, beam };
+  }
+  wtree.position.set(WTX, WTY, WTZ); scene.add(wtree); window.__wtree = wtree;
   function animate(t) {
+    { const u = wtree.userData, p = 1 + 0.06 * Math.sin(t * 1.1);  u.ring.material.rotation = t * 0.08; u.ring2.material.rotation = -t * 0.05; u.ring2.material.opacity = 0.16 + 0.08 * Math.sin(t * 0.7); u.beam.material.opacity = 0.05 + 0.02 * Math.sin(t * 0.9); for (const m of WT.motes) { m.rotation.y = t * 0.03; m.material.opacity = 0.65 + 0.25 * Math.sin(t * 1.3); m.visible = U.uGlobe.value < 0.01; }
+      wtree.position.set(WTX, WTY, WTZ); bendJS(WTX, WTY, WTZ, U.uGlobe.value, wtree.position); }
     U.uTime.value = t;
     // Elukhor hangs for a while, fades, and shows up elsewhere
     const per = 18, k = t / per, i = Math.floor(k) % ELK.length, f = k - Math.floor(k);
@@ -1698,6 +1903,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
       if (ema > 40 && PR > 0.9) { PR = Math.max(0.9, PR * 0.9); resize(); lastDrop = t; }
       else if (ema < 15 && PR < maxPR && t - lastDrop > 30) { PR = Math.min(maxPR, PR * 1.08); resize(); }
     }
+    terrainTick();
     renderer.setRenderTarget(rt); renderer.render(scene, camera);
     renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   }
@@ -1714,6 +1920,17 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
 if (!window.THREE || !THREE.OrbitControls) msgEl.textContent = 'โหลดไลบรารี 3 มิติไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง';
 else main().catch(err => { msgEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message; console.error(err); });
 }
+</script>
+<script>
+(function(){
+  const toggle=document.getElementById('hudToggle');
+  toggle.addEventListener('click',function(){
+    const hidden=document.body.classList.toggle('hud-off');
+    toggle.textContent=hidden?'แสดง HUD / Text':'ซ่อน HUD / Text';
+    toggle.setAttribute('aria-pressed',String(hidden));
+    toggle.setAttribute('aria-label',hidden?'แสดง HUD และข้อความทั้งหมด':'ซ่อน HUD และข้อความทั้งหมด');
+  });
+})();
 </script>
 </body>
 </html>
