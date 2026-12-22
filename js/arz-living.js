@@ -5,8 +5,12 @@
  const base='assets/characters/hero-male/';
  const poses=['idle','village/crouch','village/hips','village/look-left','village/look-right','village/stretch','village/yawn',
  'stance/bow','stance/heavy','stance/long','stance/one-hand-orb','stance/one-hand','stance/orb','stance/tome','stance/unarmed','stance/wand',
- 'idle/item-use','idle/weight-shift','cast/cast-1','cast/cast-2','cast/orb-cast','cast/tome-cast','cast/wand-cast','victory/victory-1','victory/victory-2','stance/one-hand-tome','stance/one-hand-shield'];
+ 'idle/item-use','idle/weight-shift','cast/cast-1','cast/cast-2','cast/orb-cast','cast/tome-cast','cast/wand-cast','victory/victory-1','victory/victory-2','stance/one-hand-tome','stance/one-hand-shield','stance/dual','idle/look-left','idle/look-right'];
+ function supported(index,dir){
+   return !!poses[index] && ((index!==28 && index!==29) || !dir.toUpperCase().includes('N'));
+ }
  function file(index,dir){
+   if(!supported(index,dir))return null;
    const d=dir.toLowerCase(), p=poses[index];
    if(!index)return 'assets/tactics/imported/idle-'+(d==='sw'?'sw-mwfkzn64-62zu':'nw-mwfkzbt2-dmar')+'/frame-01.webp';
    return base+(/-\d$/.test(p)?p.slice(0,-2)+'-'+d+p.slice(-2):p+'-'+d)+'.webp';
@@ -14,11 +18,11 @@
  // Each eye is registered on the original art. Closed, obscured and transient faces are skipped.
  const eyes={0:[158,90,179,87],1:[178,198,194,196],2:[183,85,199,83],3:[169,84,0,0],4:[212,80,197,82],
  7:[153,92,171,89],8:[149,115,167,111],9:[151,92,170,89],10:[168,81,187,78],25:[169,81,187,79],26:[168,81,187,78],11:[171,94,191,91],
- 12:[165,83,185,80],13:[170,88,187,84],14:[165,94,185,91],15:[166,84,186,81],17:[161,97,179,94]};
- const tops=[[28,143,28,28,28,26,28,32,46,31,21,28,22,27,29,22,28,29,62,75,28,17,28,56,55,21,21],
- [27,163,7,28,28,28,28,42,49,40,27,29,26,25,30,26,24,25,69,76,53,24,53,64,49,24,27]];
+ 12:[165,83,185,80],13:[170,88,187,84],14:[165,94,185,91],15:[166,84,186,81],17:[161,97,179,94],27:[156,85,175,83],28:[161,86,176,85],29:[209,81,190,83]};
+ const tops=[[28,143,28,28,28,26,28,32,46,31,21,28,22,27,29,22,28,29,62,75,28,17,28,56,55,21,21,23,30,30],
+ [27,163,28,28,28,28,28,42,49,40,27,29,26,25,30,26,24,25,69,76,53,24,53,64,49,24,27,28]];
  const catalog=new Map();
- for(const [b,d] of ['sw','ne'].entries()) poses.forEach((_,id)=>catalog.set(file(id,d),{id,b}));
+ for(const [b,d] of ['sw','ne'].entries()) poses.forEach((_,id)=>{if(supported(id,d))catalog.set(file(id,d),{id,b})});
  const norm=src=>String(src).split('?')[0].replace(/\.png$/,'.webp');
  const settingsPath='js/arz-living-data.js', prefix='window.ARZ_LIVING_DEFAULTS=';
  const limits={motion:[0,1.35],wind:[0,1.5],dx:[-24,24],dy:[-24,24]};
@@ -77,7 +81,7 @@
    return {id,b,x,y,t,wind,blink:blink*Math.min(1,level),eye:e||[0,0,0,0],top:tops[b][id],
      // Uniform upper body displacement extends below all held props.
      waist:short?255:battle?235:207,ankle:short?302:battle?279:286,
-     cape:short?0:id===5?.55:id===2&&b?.32:1,loose:id===0&&!b?level:0};
+     cape:short||id===27?0:id===5?.55:id===2&&b?.32:1,loose:id===0&&!b?level:0};
  }
  const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
  const fs=`precision highp float;
@@ -86,7 +90,7 @@
  float band(float a,float b,float v){return smoothstep(a,b,v);}
  vec4 lid(vec4 tex,vec2 delta,float w){
    vec2 p=delta/vec2(w,5.6);
-   p.y+=.17*p.x;
+   p.y+=(eye.x>eye.z && eye.z>0.?-.17:.17)*p.x;
    float k=1.-band(.72,1.15,length(p));
    vec3 skin=mix(vec3(.825,.55,.39),vec3(1.,.841,.68),band(-1.,.55,p.y));
    float lash=(1.-band(.06,.27,abs(p.y-.12+.24*p.x*p.x)))*(1.-band(.73,1.,abs(p.x)));
@@ -157,10 +161,11 @@
      return body?{body,x:r.x/384,y:r.y/384,dx:(opts.dx||0)/384,dy:(opts.dy||0)/384}:null;
    }catch(e){disabled=true;console.warn('Arz idle fallback',e);return null}
  }
- const starts=new WeakMap();
+ const starts=new WeakMap(), waitPeriod=11800;
+ function waitPhase(u,t){return Math.floor((t-starts.get(u))/waitPeriod)%3}
  function shift(u,t){
    if(!starts.has(u)||t<starts.get(u))starts.set(u,t);
-   return (t-starts.get(u))%11800>=9800;
+   return (t-starts.get(u))%waitPeriod>=9800;
  }
- root.ArzLiving={shift,resetShift:u=>starts.delete(u),file,poses,sample,frame,config,save,refresh,uniforms,vs,fs};
+ root.ArzLiving={shift,waitPhase,supported,resetShift:u=>starts.delete(u),file,poses,sample,frame,config,save,refresh,uniforms,vs,fs};
 })(globalThis);
