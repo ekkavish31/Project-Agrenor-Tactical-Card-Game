@@ -140,7 +140,7 @@
 - ตอนกด New Game ระบบจะลบ `agrenor-world-v1`, `agrenor-mind-v1`, `agrenor-clock-v1`, `agrenor-standalone-v1` (อยู่ใน `js/title-screen.js`)
 
 **เทสต์อัตโนมัติ**
-- `tools/test-*.cjs` มี 137 ไฟล์ (13 ธ.ค. 2026) · รันทั้งหมดด้วย `bash tools/run-tests.sh` (เปิดเซิร์ฟเวอร์พอร์ต 8765 8767 8768 8810 ให้เอง · เทสต์ภาพต้องมี `@napi-rs/canvas` ดูหัวไฟล์) · CI `.github/workflows/tests.yml` รันชุดเดียวกันทุก PR เข้า `main` (~15 นาที)
+- `tools/test-*.cjs` มี 137 ไฟล์ (13 ธ.ค. 2026) · รันทั้งหมดด้วย `bash tools/run-tests.sh` (เปิดเซิร์ฟเวอร์พอร์ต 8765 8767 8768 8810 ให้เอง · เทสต์ภาพต้องมี `@napi-rs/canvas` ดูหัวไฟล์) · บน GitHub สั่งรันชุดเดียวกันได้ที่ Actions → Run game tests → Run workflow (`.github/workflows/tests.yml`)
 - ชุดกันถอยของ Master Audit: `node tools/test-audit-baselines.cjs` (+ `--browser` สำหรับตัวตรวจเบราว์เซอร์ที่ช้า) · ตัวจำลองสมดุลสนามรบ: `node tools/simulate-flat.cjs [รอบ]` (อัตราชนะ/เทิร์น/HP ที่เหลือ ตามเลเวล × ความอันตราย)
 - ไฟล์หลัก: `test-flat-battle`, `test-flat-heights` (14), `test-village-mind` (645), `test-world-gen`, `test-height-cards`, `test-rules-v32`, `test-terrain-height`
 
