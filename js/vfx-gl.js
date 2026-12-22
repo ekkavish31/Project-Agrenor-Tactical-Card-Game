@@ -55,7 +55,7 @@
     const P = { frag: def.frag, atlas: def.atlas, p: null, loc: {}, atlasTex: null, atlasOf: null, broken: false };
     if (def.atlas && typeof Image !== 'undefined') try { image(def.atlas) } catch (e) { }   /* v98.1455 §46 · start loading the atlas now (this file is loaded when a battle opens), so the first fire spell already has its flames */
     P.ready = () => !!(init() && !P.broken && (!P.atlas || image(P.atlas)));
-    /* o: {t, caster:{x,y}, target:{x,y} (world · chest points), s, cw, pad:{l,r,t,b} (stage units around the caster–target box), u:{name:value}, res} */
+    /* o: {t, caster:{x,y} (world · where the spell gathers: the hand), target:{x,y} (world · chest), feet:{x,y} (world · the caster's ground point, the seal is drawn there), s, cw, pad:{l,r,t,b} (stage units around the caster–target box), u:{name:value}, res} */
     P.draw = (g, o) => {
       if (!P.ready()) return false;
       try {
@@ -73,7 +73,7 @@
         sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cvs, x0, y0, cwid, chei, 0, 0, w, h);
         shared(); gl.useProgram(P.p);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texs.bg); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, stage);
-        /* v98.1234 · OCCLUSION: o.mask = a canvas (same pixel grid as the game canvas) holding the TARGET UNIT drawn alone — its alpha tells the shader where the character stands, so the parts of the effect that are BEHIND it (far half of the floor effects, rear petals / spikes / arcs) are hidden by the body, while the parts in front are drawn over it */
+        /* v98.1234 · OCCLUSION: o.mask = a canvas (same pixel grid as the game canvas) holding the TARGET UNIT drawn alone (while the spell gathers: the CASTER, so the far half of the seal goes behind his legs) — its alpha tells the shader where the character stands, so the parts of the effect that are BEHIND it (far half of the floor effects, rear petals / spikes / arcs) are hidden by the body, while the parts in front are drawn over it */
         gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texs.mask);
         const hasMask = !!o.mask;
         if (hasMask) {
@@ -94,6 +94,7 @@
         const offX = (x0 - m.e) / m.a / s, offY = (y0 - m.f) / m.d / s, sizeX = cwid / m.a / s, sizeY = chei / m.d / s;
         gl.uniform2f(uni(P, 'u_size'), sizeX, sizeY); gl.uniform2f(uni(P, 'u_off'), offX, offY);
         gl.uniform2f(uni(P, 'u_caster'), C.x / s, C.y / s); gl.uniform2f(uni(P, 'u_target'), T.x / s, T.y / s);
+        const F = o.feet || { x: C.x, y: C.y + 141 * s }; gl.uniform2f(uni(P, 'u_feet'), F.x / s, F.y / s);
         gl.uniform1f(uni(P, 'u_dist'), Math.hypot(T.x - C.x, T.y - C.y) / s); gl.uniform1f(uni(P, 'u_t'), o.t);
         for (const k in o.u) gl.uniform1f(uni(P, k), o.u[k]);
         for (const k in o.vec4 || {}) gl.uniform4fv(uni(P, k), o.vec4[k]);
@@ -112,7 +113,7 @@ uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;
 uniform sampler2D u_noise;
 uniform sampler2D u_flames;
-uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform float u_dist;
+uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;uniform float u_dist;
 uniform float u_t;
 uniform float u_hit;
 uniform float u_blastScale;
@@ -431,9 +432,9 @@ void main(){
  float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
  if(gathering>.001){
   float r=72.+ch*12.;
-  vec2 q=(px-(caster+vec2(-64.,141.)))/vec2(1.,.34);
+  vec2 q=(px-u_feet)/vec2(1.,.34);
   // Flame packets orbit in the ground plane with trailing tongues rising above their roots.
-  vec2 groundDelta=px-(caster+vec2(-64.,141.));
+  vec2 groundDelta=px-u_feet;
   if(abs(groundDelta.x)<110.&&abs(groundDelta.y)<57.){
    vec3 orbit=vec3(0.);
    for(int k=0;k<18;k++){
@@ -451,13 +452,13 @@ void main(){
     float occ=depth<0.?.5:1.;
     orbit+=(licks*vec3(2.45,.96,.29)+vec3(1.3,.22,.025)*streak)*occ;
    }
-   sum+=orbit*gathering;
+   sum+=orbit*gathering*(groundDelta.y<0.?behindW:1.);
   }
   if(length(q)<r+12.){
    vec2 stepAA=vec2(.25,.25/.34);
    vec3 engraving=seal(q+stepAA,r,t)+seal(q-stepAA,r,t)
                  +seal(q+vec2(stepAA.x,-stepAA.y),r,t)+seal(q+vec2(-stepAA.x,stepAA.y),r,t);
-   sum+=engraving*.25*gathering;
+   sum+=engraving*.25*gathering*(q.y<0.?behindW:1.);
   }
  }
  // A brief casting flare and an impact flare, each anchored to its source.
@@ -581,10 +582,12 @@ void main(){
   function draw(g, e, t01, p, a, cw) {
     if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;   /* no shooter: the caller uses the painted look (v98.1542: a neighbour cell is far enough) */
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
-    const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    if (!FB.draw(g, { t, s, caster: C, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
+    const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
+    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
     overlay(g, t, C, T, s, low ? .5 : 1); return true;
   }
-  root.VfxGL = { make, ready: () => init() };
-  root.FireballGL = { draw, ready: () => FB.ready(), TIMING: { life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
+  /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
+  const palmOf = (e, a, cw) => e.palm || { x: a.x, y: a.y - cw * .65 };
+  root.VfxGL = { make, palmOf, ready: () => init() };
+  root.FireballGL = { draw, ready: () => FB.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);
