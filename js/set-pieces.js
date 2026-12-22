@@ -18,7 +18,7 @@
   /* ตัวอักษร: t เต็นท์ · f รั้วไม้ · p เสาหิน · # กำแพง(boulder) · . พื้น · + ที่กำบัง(เศษหิน) · ~ โคลนเลือดช้า · 1 2 พื้นสูงระดับ 1/2 · b กำแพงกระดูก */
   const TILE = { '#': { k: 'blocked', prop: 'boulder' }, b: { k: 'blocked', prop: 'bones' }, '.': { k: 'normal' }, '+': { k: 'cover' }, '~': { k: 'slow' }, 1: { k: 'normal', level: 1 }, 2: { k: 'normal', level: 2 }, t: { k: 'blocked', prop: 'tent' }, f: { k: 'blocked', prop: 'barricade' }, p: { k: 'blocked', prop: 'pillar' },
     /* v98.569 · town dressing (street / plaza scenes): x = wall with no picture · H house · S red stall · T blue stall · k crates · r barrel · z sacks · c cart · y hay · L lamp post · w well · V veg stand · B bench (cover) · F flower box (cover) */
-    M: { k: 'blocked', level: 4 }, m: { k: 'blocked', level: 1, prop: 'boulder' },   /* v98.1551 · M cliff top (no picture: the ground itself rises) · m rock spine */
+    M: { k: 'blocked', level: 4 }, m: { k: 'blocked', level: 1, prop: 'boulder' }, n: { k: 'blocked', level: 1 },   /* v98.1551 · M cliff top (no picture: the ground itself rises) · m rocks on a low rise · n the same rise, bare (outer rim) */
     x: { k: 'blocked' }, H: { k: 'blocked', prop: 'house' }, S: { k: 'blocked', prop: 'stallR' }, T: { k: 'blocked', prop: 'stallB' }, k: { k: 'blocked', prop: 'crates' }, r: { k: 'blocked', prop: 'barrel' }, z: { k: 'blocked', prop: 'sacks' }, c: { k: 'blocked', prop: 'cart' }, y: { k: 'blocked', prop: 'hay' }, L: { k: 'blocked', prop: 'lamp' }, w: { k: 'blocked', prop: 'well' }, V: { k: 'blocked', prop: 'vegstand' }, B: { k: 'cover', prop: 'bench' }, F: { k: 'cover', prop: 'flowerbox' } };
 
   /* ===================================================================================================
@@ -91,18 +91,18 @@
       'MMMM333333333MMMM',   // v −6 · the ledge
       'MMM233333333322MM',
       'MM11MMMMMMMMM12MM',   // v −4 · stairs up (west) and down (east)
-      '#....+..f.+..122M',
+      'm....+..f.+..122M',
       '.............1222',   // v −2 · the road and its gate
       '......+.f+...122M',
-      '....mmmmmm1m..11#',   // v  0 · the rock spine and the side stair
+      '....mmmmmm1m..11m',   // v  0 · the rock spine and the side stair
       '....mmmmmm1m.....',
-      '#...+..~...##....',
-      '##..#..~+.......#',   // v  3 · the gully
-      '###...#+..+..####',
-      '########...######',
-      '#################',
-      '#################',
-      '#################'
+      'm...+..~...mm....',
+      'mm..m..~+.......m',   // v  3 · the gully
+      'nmm...m+..+..mmmm',
+      'nnmmmmmm...mmmnnn',
+      'nnnnnnnmmmmmnnnnn',
+      'nnnnnnnnnnnnnnnnn',
+      'nnnnnnnnnnnnnnnnn'
     ],
     hero: { u: -6, v: -1 }, allies: [{ u: -7, v: -2 }, { u: -7, v: 0 }, { u: -6, v: 1 }],
     enemies: [
