@@ -224,7 +224,7 @@ function pavingStone(x,z,pol){
  const P=(p,t,y)=>[mix(center[0],p[0],t),y,mix(center[1],p[1],t)];
  const uv=ring.map(p=>[ux+uScale*(.5+(p[0]-center[0])/(w+.001)),uy+vScale*(.5+(p[1]-center[1])/(d+.001))]);
  const bot=ring.map(p=>P(p,shrink,.031)),mid=ring.map(p=>P(p,shrink,.039)),top=ring.map(p=>P(p,shrink*.968,h+rand(-.005,.007)));
- const peak=[center[0]+rand(-.015,.015),h+rand(.018,.034),center[1]+rand(-.014,.014)];
+ const peak=[center[0]+rand(-.015,.015),h+rand(.004,.010),center[1]+rand(-.014,.014)];
  const round=ring.map(p=>{const x=p[0]-center[0],z=p[1]-center[1],l=Math.hypot(x,z)||1;return[x/l*.62,1,z/l*.62]});   // pillow-shaped, like a pressed lump of clay
  for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;const side=col.map(v=>v*.9);
  

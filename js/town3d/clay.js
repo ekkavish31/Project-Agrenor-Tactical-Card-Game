@@ -1,4 +1,4 @@
-// The hand-made miniature look of a 3D town (user, 22 Dec 2026, with eight photographs of clay and resin model villages: "it still looks like a
+// R19 (named by the user, 22 Dec 2026) · the hand-made miniature look of a 3D town, on top of the R18 models (user, 22 Dec 2026, with eight photographs of clay and resin model villages: "it still looks like a
 // program's picture, not a clay miniature; up close the surfaces and edges look sharp, rough and broken"). Two parts, used by village-3d.html:
 //   clayWalls(THREE, m) / clayGround(sh)   the surface: painted detail calmed down, soft hand-pressed lumps, walls and roofs a little out of true
 //   const lens = makeLens(THREE, R, { low })   the photograph: smooth edges, shade in the corners, warm soft tones, soft focus at the top and bottom
@@ -41,7 +41,7 @@ export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen
       #endif`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + LUMP(lump.toFixed(2)))
       .replace('#include <lights_physical_fragment>', `roughnessFactor=min(roughnessFactor,${sheen.toFixed(2)});\n#include <lights_physical_fragment>`)
-      .replace('#include <opaque_fragment>', 'if(!(dot(outgoingLight,vec3(1.))>=0.&&dot(outgoingLight,vec3(1.))<200.))outgoingLight=diffuseColor.rgb*.35;\n#include <opaque_fragment>');   // a sliver triangle can give a broken number: one white or black dot, spread by the blur
+      .replace('#include <opaque_fragment>', 'if(!(dot(outgoingLight,vec3(1.))>=0.&&dot(outgoingLight,vec3(1.))<200.))outgoingLight=diffuseColor.rgb*.35;\noutgoingLight=clamp(outgoingLight,vec3(.004),clamp(diffuseColor.rgb,0.,1.)*3.+totalEmissiveRadiance+.04);\n#include <opaque_fragment>');   // at the rim of a thin triangle a value can be broken, below zero or far too bright: one black or white dot, spread by the blur
   };
   m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen]; m.needsUpdate = true;
 }
@@ -74,6 +74,7 @@ export function makeLens(THREE, R, { low = false } = {}) {
      float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
      vec3 pick(vec2 q){vec3 s=texture2D(src,q).rgb;return vec3(s.r>=0.?min(s.r,4.):0.,s.g>=0.?min(s.g,4.):0.,s.b>=0.?min(s.b,4.):0.);}
      void main(){float z=d(v),r=blurOf(v.y);vec3 c=pick(v);
+      {vec3 a=pick(v+vec2(px.x,0.)),b=pick(v-vec2(px.x,0.)),e=pick(v+vec2(0.,px.y)),f=pick(v-vec2(0.,px.y));c=clamp(c,min(min(a,b),min(e,f))*.6,max(max(a,b),max(e,f))*1.25+.01);}   // a lone dot is an error, not a detail
       if(r>.7){vec3 sum=c;float n=1.;for(int i=0;i<${B};i++){float a=float(i)*2.39996323,t=sqrt((float(i)+.5)/${B}.);vec2 q=v+vec2(cos(a),sin(a))*t*r*px;vec3 s=pick(q);float w=1.+.6*smoothstep(.8,2.,max(s.r,s.g));sum+=s*w;n+=w;}c=sum/n;}
       if(shade>0.){float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.0002,.0002),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.0002,.0002),near=0.,wide=0.;
        float turn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
@@ -91,7 +92,7 @@ export function makeLens(THREE, R, { low = false } = {}) {
   quad.frustumCulled = false; const PS = new THREE.Scene(); PS.add(quad); const PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let rt = null, W = 0, H = 0;
   const lens = {
-    on: true, u,
+    on: true, u, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
     size(w, h, pr) {
       const a = Math.round(w * pr), b = Math.round(h * pr); if (a === W && b === H) return; W = a; H = b; rt?.depthTexture.dispose(); rt?.dispose();
       rt = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples: 4 }); rt.depthTexture = new THREE.DepthTexture(a, b, THREE.UnsignedIntType);
@@ -102,9 +103,11 @@ export function makeLens(THREE, R, { low = false } = {}) {
       if (!lens.on || !rt) { R.setRenderTarget(null); R.render(S, C); return }
       if (R.domElement.width !== W || R.domElement.height !== H) lens.size(R.domElement.width, R.domElement.height, 1);   // always the canvas' own size
       u.ppm.value = ppm; u.night.value = night; u.range.value = C.far - C.near; const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
+      for (const o of lens.late) o.layers.set(1);
       C.layers.set(0); R.setRenderTarget(rt); R.autoClear = true; R.render(S, C); lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
       R.setRenderTarget(null); R.render(PS, PC);
       C.layers.set(1); S.background = null; R.autoClear = false; R.shadowMap.autoUpdate = false; R.render(S, C);
+      for (const o of lens.late) o.layers.set(0);
       C.layers.mask = mask; S.background = back; R.autoClear = auto; R.shadowMap.autoUpdate = sh;
     },
   };
