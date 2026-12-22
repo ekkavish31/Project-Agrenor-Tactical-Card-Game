@@ -49,3 +49,14 @@ Inventory all model IDs actually visible or loaded in the requested zone (includ
 ## R18D handoff (22 December 2026)
 
 The user approved the latest district art except the temple, which must be redesigned to belong to TalChor. The old monumental dome design is not an approved template. Source and audit: `tools/buildings/fernvale-r18d/`; all 48 review models and shared atlas in `agrenor-assets/village-town/r18d-review/`. The review page is separate from the live village, pending runtime tests and whole-city expansion.
+
+## Whole town and home farm (22 December 2026, approved by the user)
+Live in the game's 3D town since v98.1546 (`village-3d.html`; `?r18=0` or localStorage `fernvale-art-v1` = `classic` shows the old town, `?farm=repaired` the repaired farm).
+- After any change to the review models or layouts, run `python3 tools/buildings/fernvale-r18d/publish.py`: it packs the models into agrenor-assets `village-town/3d-r18/` and writes `js/town3d/layouts/fernvale-r18-wild.json` / `-repaired.json`. The ground dressing and shaders of the live page are in `js/town3d/r18.js`, separate from the review page's copy.
+- A site.json with an empty `blocks` list means walk-through (weeds, crops, soft shrubs).
+- `fernvale-r18d-review.html?group=town` shows the whole town; `&box=x0,x1,z0,z1` limits it, `&farm=wild` / `&farm=repaired` shows the heroes' home farm in its two states.
+- Models: agrenor-assets `village-town/r18d-review/models/`. Rebuild with `tools/buildings/fernvale-r18d/rebuild-town.py <ids>`, then `proportions.py bake` for the buildings in its table.
+- Layouts: `art-production/fernvale-r18d-layout.json` (town) and `-farm-wild.json` / `-farm-repaired.json` (the same town with the farm, written by `farm.py`, which runs last).
+- Layout order: `proportions.py layout` → `turn-buildings.py` → `fill-lots.py` → `fix-overlaps.py --keep-fences` → `farm.py` → `check-overlaps.py`. The first step starts from the layout at commit d23b3fde.
+- Farm data for the game: `farm` in each farm layout holds the state, fence corners, gate and the 10 × 7 crop field (centre, columns, rows, tile size). Everything to clear carries `clutter: true` in `props` and `trees`; pieces on crop tiles also carry `onfield: true` in `props`. Ruins are `farm-barn-ruin` and `farm-coop-ruin`, at the same place and angle as `farm-barn` and `farm-coop`.
+- The user's rules: houses face the square or the street to it; plots reach the street; plaza seats are separate two-seat benches, never one long curve; sizes are judged by doors and windows against a character (2.5 m read, 2.75 m door opening).

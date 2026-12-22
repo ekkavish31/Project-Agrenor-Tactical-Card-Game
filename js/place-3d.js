@@ -1,4 +1,4 @@
-// v98.1545 · A sub-map in 3D (village-place.html?view=3d) · 22 Dec 2026 · first sample: the Fernvale market.
+// v98.1551 · A sub-map in 3D (village-place.html?view=3d) · 22 Dec 2026 · first sample: the Fernvale market.
 // User: the insides of places are remade with R18 models, every 2D piece copied and set down where the 2D layout has it; the two far walls stand
 // full height, the two near ones are cut low and change over when the view turns; the town outside is blurred; characters and HUD stay 2D.
 //

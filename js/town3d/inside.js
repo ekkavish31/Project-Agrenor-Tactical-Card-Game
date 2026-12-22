@@ -56,11 +56,11 @@ export async function openInside(canvas, layout, opt = {}) {
   const HALL = ['hall-floor', 'hall-corner-low', 'hall-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`hall-${s}-low`, `hall-${s}-high`])];
   const items = [...layout.stations, ...layout.props], names = [...new Set([...items.map(o => o.model), ...(opt.noHall ? [] : HALL)])];
   const url = n => base + layout.dir + 'inside-' + n;
-  // fetched by hand: the game pages send every <img> .png to a .webp twin, and the shared atlas has none
+  // fetched by hand: the game pages rewrite the address of every <img>
   const picture = async f => { const r = await fetch(f); if (!r.ok) throw Error(f + ' ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t };
   const [{ MODELS }, paint, relief, rough] = await Promise.all([
     loadModels(THREE, GLTFLoader, names, n => ({ glb: url(n) + '.glb.gz', site: url(n) + '.site.json' }), opt.onProgress),
-    ...['paint', 'relief', 'roughness'].map(n => picture(base + layout.atlas + n + '.png'))]);
+    ...['paint', 'relief', 'roughness'].map(n => picture(base + layout.atlas + n + '.webp'))]);
   const missing = names.filter(n => !MODELS[n]); if (missing.length) throw Error('missing inside models: ' + missing.join(', '));
   for (const t of [paint, relief, rough]) { t.flipY = false; t.anisotropy = 8; } paint.colorSpace = THREE.SRGBColorSpace;
   const mats = new Set();

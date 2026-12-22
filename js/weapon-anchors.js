@@ -30,18 +30,40 @@
   // Image-specific grips for the four-frame weapon sets.
   const authoredGrips = {"kier":{"slash:1":{"SW":{"x":0.3672,"y":0.2578,"a":-10,"layer":"under"}},"slash:2":{"SW":{"x":0.3021,"y":0.6172,"a":-70,"layer":"under"}},"slash:3":{"SW":{"x":0.237,"y":0.6849,"a":-115,"layer":"under"}},"slash:4":{"SW":{"x":0.4115,"y":0.763,"a":-145,"layer":"under"}},"thrust:1":{"SW":{"x":0.3906,"y":0.5781,"a":-90,"layer":"under"}},"thrust:2":{"SW":{"x":0.2604,"y":0.4974,"a":-90,"layer":"under"}},"thrust:3":{"SW":{"x":0.1589,"y":0.4922,"a":-90,"layer":"under"}},"thrust:4":{"SW":{"x":0.362,"y":0.5365,"a":-90,"layer":"under"}},"slash2:1":{"SW":{"x":0.4141,"y":0.1562,"a":-15,"layer":"under"}},"slash2:2":{"SW":{"x":0.2943,"y":0.4401,"a":-50,"layer":"under"}},"slash2:3":{"SW":{"x":0.2891,"y":0.6797,"a":-120,"layer":"under"}},"slash2:4":{"SW":{"x":0.3594,"y":0.7057,"a":-140,"layer":"under"}},"thrust2:1":{"SW":{"x":0.2552,"y":0.4609,"a":-90,"layer":"under"}},"thrust2:2":{"SW":{"x":0.1953,"y":0.4661,"a":-90,"layer":"under"}},"thrust2:3":{"SW":{"x":0.099,"y":0.4792,"a":-90,"layer":"under"}},"thrust2:4":{"SW":{"x":0.2839,"y":0.4974,"a":-90,"layer":"under"}}},"bram":{"slash:1":{"SW":{"x":0.55,"y":0.4167,"a":-24,"layer":"under"},"NE":{"x":0.675,"y":0.3667,"a":24,"layer":"under"},"NW":{"x":0.325,"y":0.3667,"a":-24,"layer":"under"},"SE":{"x":0.45,"y":0.4167,"a":24,"layer":"under"}},"slash:2":{"SW":{"x":0.5833,"y":0.1583,"a":-8,"layer":"under"},"NE":{"x":0.7333,"y":0.125,"a":26,"layer":"under"},"NW":{"x":0.2667,"y":0.125,"a":-26,"layer":"under"},"SE":{"x":0.4167,"y":0.1583,"a":8,"layer":"under"}},"slash:3":{"SW":{"x":0.5833,"y":0.55,"a":-125,"layer":"under"},"NE":{"x":0.8,"y":0.5,"a":115,"layer":"under"},"NW":{"x":0.2,"y":0.5,"a":-115,"layer":"under"},"SE":{"x":0.4167,"y":0.55,"a":125,"layer":"under"}},"slash:4":{"SW":{"x":0.5,"y":0.5167,"a":-90,"layer":"under"},"NE":{"x":0.7917,"y":0.55,"a":120,"layer":"under"},"NW":{"x":0.2083,"y":0.55,"a":-120,"layer":"under"},"SE":{"x":0.5,"y":0.5167,"a":90,"layer":"under"}},"slash2:1":{"SW":{"x":0.625,"y":0.1,"a":28,"layer":"under"},"NE":{"x":0.4833,"y":0.0917,"a":25,"layer":"under"},"NW":{"x":0.5167,"y":0.0917,"a":-25,"layer":"under"},"SE":{"x":0.375,"y":0.1,"a":-28,"layer":"under"}},"slash2:2":{"SW":{"x":0.65,"y":0.2083,"a":42,"layer":"under"},"NE":{"x":0.3667,"y":0.1833,"a":-25,"layer":"under"},"NW":{"x":0.6333,"y":0.1833,"a":25,"layer":"under"},"SE":{"x":0.35,"y":0.2083,"a":-42,"layer":"under"}},"slash2:3":{"SW":{"x":0.65,"y":0.5417,"a":-127,"layer":"under"},"NE":{"x":0.8,"y":0.525,"a":128,"layer":"under"},"NW":{"x":0.2,"y":0.525,"a":-128,"layer":"under"},"SE":{"x":0.35,"y":0.5417,"a":127,"layer":"under"}},"slash2:4":{"SW":{"x":0.4917,"y":0.5167,"a":-100,"layer":"under"},"NE":{"x":0.7083,"y":0.4417,"a":100,"layer":"under"},"NW":{"x":0.2917,"y":0.4417,"a":-100,"layer":"under"},"SE":{"x":0.5083,"y":0.5167,"a":100,"layer":"under"}},"read:1":{"SW":{"x":0.3333,"y":0.4917,"a":0,"layer":"under"},"NE":{"x":0.6417,"y":0.425,"a":0,"layer":"under"},"NW":{"x":0.3583,"y":0.425,"a":0,"layer":"under"},"SE":{"x":0.6667,"y":0.4917,"a":0,"layer":"under"}},"read:2":{"SW":{"x":0.3333,"y":0.4917,"a":0,"layer":"under"},"NE":{"x":0.6417,"y":0.425,"a":0,"layer":"under"},"NW":{"x":0.3583,"y":0.425,"a":0,"layer":"under"},"SE":{"x":0.6667,"y":0.4917,"a":0,"layer":"under"}},"read:3":{"SW":{"x":0.2417,"y":0.3333,"a":0,"layer":"under"},"NE":{"x":0.7583,"y":0.25,"a":0,"layer":"under"},"NW":{"x":0.2417,"y":0.25,"a":0,"layer":"under"},"SE":{"x":0.7583,"y":0.3333,"a":0,"layer":"under"}},"read:4":{"SW":{"x":0.2417,"y":0.3333,"a":0,"layer":"under"},"NE":{"x":0.7583,"y":0.25,"a":0,"layer":"under"},"NW":{"x":0.2417,"y":0.25,"a":0,"layer":"under"},"SE":{"x":0.7583,"y":0.3333,"a":0,"layer":"under"}}},"luna":{"thrust:1":{"SW":{"x":0.371,"y":0.4896,"a":-90,"layer":"under"}},"thrust:2":{"SW":{"x":0.2868,"y":0.4472,"a":-90,"layer":"under"}},"thrust:3":{"SW":{"x":0.1686,"y":0.3932,"a":-90,"layer":"under"}},"thrust:4":{"SW":{"x":0.3477,"y":0.4742,"a":-90,"layer":"under"}},"thrust2:1":{"SW":{"x":0.3579,"y":0.4823,"a":-90,"layer":"under"}},"thrust2:2":{"SW":{"x":0.2161,"y":0.4374,"a":-90,"layer":"under"}},"thrust2:3":{"SW":{"x":0.1544,"y":0.4015,"a":-90,"layer":"under"}},"thrust2:4":{"SW":{"x":0.2833,"y":0.4644,"a":-90,"layer":"under"}}},"mil":{"slash:1":{"SW":{"x":0.3326,"y":0.3132,"a":0,"layer":"under"}},"slash:2":{"SW":{"x":0.2684,"y":0.3132,"a":-45,"layer":"under"}},"slash:3":{"SW":{"x":0.1816,"y":0.595,"a":-120,"layer":"under"}},"slash:4":{"SW":{"x":0.3092,"y":0.6587,"a":-140,"layer":"under"}},"thrust:1":{"SW":{"x":0.4105,"y":0.5122,"a":-90,"layer":"under"}},"thrust:2":{"SW":{"x":0.2528,"y":0.4669,"a":-90,"layer":"under"}},"thrust:3":{"SW":{"x":0.1478,"y":0.4125,"a":-90,"layer":"under"}},"thrust:4":{"SW":{"x":0.3494,"y":0.485,"a":-90,"layer":"under"}}},"hero-female":{"slash:1":{"SW":{"x":0.4286,"y":0.1993,"a":0,"layer":"under"}},"slash:2":{"SW":{"x":0.3321,"y":0.3433,"a":-45,"layer":"under"}},"slash:3":{"SW":{"x":0.2476,"y":0.5909,"a":-120,"layer":"under"}},"slash:4":{"SW":{"x":0.3303,"y":0.6855,"a":-140,"layer":"under"}},"thrust:1":{"SW":{"x":0.4051,"y":0.4514,"a":-90,"layer":"under"}},"thrust:2":{"SW":{"x":0.2718,"y":0.4162,"a":-90,"layer":"under"}},"thrust:3":{"SW":{"x":0.1712,"y":0.3986,"a":-90,"layer":"under"}},"thrust:4":{"SW":{"x":0.3625,"y":0.4691,"a":-90,"layer":"under"}},"slash2:2":{"SW":{"x":0.3916,"y":0.4753,"a":-40,"layer":"under"}},"slash2:1":{"SW":{"x":0.3325,"y":0.2576,"a":-10,"layer":"under"}},"slash2:3":{"SW":{"x":0.318,"y":0.5924,"a":-110,"layer":"under"}},"slash2:4":{"SW":{"x":0.3157,"y":0.6541,"a":-140,"layer":"under"}},"thrust2:1":{"SW":{"x":0.3864,"y":0.4588,"a":-90,"layer":"under"}},"thrust2:2":{"SW":{"x":0.2822,"y":0.4208,"a":-90,"layer":"under"}},"thrust2:3":{"SW":{"x":0.165,"y":0.4032,"a":-90,"layer":"under"}},"thrust2:4":{"SW":{"x":0.3199,"y":0.465,"a":-90,"layer":"under"}}}};
   for (const [char, poses] of Object.entries(authoredGrips)) Object.assign(DEFAULTS[char] ||= {}, poses);
+  /* v98.1546 · grips measured on the pictures (owner 22 Dec 2026: "รวมทั้งจุดถืออาวุธ"): the handle runs through the FIST, a two-handed shaft through BOTH fists.
+     x, y = the leading fist · s = how far the grip sits behind that fist (share of the weapon's own length — a spear and a staff are held near the middle, not by the end) ·
+     f = the other fist(s), redrawn over the handle so the fingers close round it (fistDraw). */
+  const G = (char, key, dir, x, y, a, more) => { const m = { SE: 'SW', SW: 'SE', NE: 'NW', NW: 'NE' }, d = (DEFAULTS[char] ||= {})[key] ||= {}, v = { x, y, a, layer: 'over', ...more };
+    d[dir] = v; d[m[dir]] = { ...v, x: 1 - x, a: -a, ...(v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}) } };
+  const rows = (char, key, dir, list, more) => list.forEach((r, i) => G(char, key + ':' + (i + 1), dir, r[0], r[1], r[2], { ...more, ...(r[3] ? { f: r[3] } : {}) }));
+  rows('hero-male', 'slash2', 'SW', [[.40,.262,-25,[[.375,.30]]], [.335,.552,-65,[[.31,.545],[.36,.567]]], [.335,.638,-120,[[.325,.636],[.365,.632]]], [.365,.618,-145,[[.345,.618],[.388,.614]]]]);
+  rows('hero-male', 'thrust2', 'SW', [[.466,.557,-120,[[.614,.473]]], [.26,.59,-111.5,[[.59,.46]]], [.186,.60,-110,[[.50,.484]]], [.182,.609,-112.5,[[.489,.482]]]], { s: .36 });
+  rows('hero-male', 'slash2-ne', 'NE', [[.633,.217,43], [.67,.535,58], [.73,.6,141], [.66,.62,152]], { layer: 'under' });
+  rows('hero-male', 'thrust2-ne', 'NE', [[.643,.51,62], [.79,.367,58], [.79,.405,57], [.833,.393,59]], { layer: 'under', s: .30 });
+  rows('hero-female', 'slash', 'SW', [[.42,.222,0], [.32,.345,-45], [.25,.595,-120], [.30,.692,-140]]);
+  rows('hero-female', 'thrust', 'SW', [[.413,.448,-90], [.30,.41,-90], [.193,.405,-90], [.373,.455,-90]]);
+  rows('hero-female', 'slash2', 'SW', [[.345,.239,-10,[[.334,.295]]], [.405,.447,-40], [.323,.58,-110,[[.35,.572]]], [.318,.67,-140,[[.345,.66]]]]);
+  rows('hero-female', 'thrust2', 'SW', [[.375,.443,-73,[[.643,.523]]], [.255,.436,-76,[[.66,.539]]], [.175,.427,-76,[[.66,.545]]], [.323,.47,-77,[[.63,.539]]]], { s: .36 });
+  rows('bram', 'slash', 'SW', [[.60,.435,68], [.60,.14,-8], [.618,.572,-125], [.507,.543,-90]]);
+  rows('bram', 'slash', 'NE', [[.597,.43,-60], [.74,.09,26], [.823,.515,115], [.818,.557,132]], { layer: 'under' });
+  rows('bram', 'slash2', 'SW', [[.61,.06,28], [.638,.16,42], [.677,.556,-127], [.489,.511,-100]]);
+  rows('bram', 'slash2', 'NE', [[.47,.064,10], [.37,.15,-25], [.818,.545,128], [.75,.46,100]], { layer: 'under' });
+  rows('kier', 'thrust2', 'SW', [[.25,.457,-79,[[.693,.54]]], [.183,.46,-83,[[.717,.527]]], [.09,.46,-83.5,[[.71,.53]]], [.267,.487,-83,[[.70,.537]]]], { s: .36 });
+  for (const n of [1, 2, 3, 4]) DEFAULTS.luna['thrust2:' + n].SW.s = .36;
   for (const poses of Object.values(DEFAULTS)) for (const [pose, dirs] of Object.entries(poses)) {
     if (!/^(slash2?|thrust2?):[1-4]$|^(bowdraw|read)$/.test(pose)) continue;
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
-    if (sw) { dirs.NW ||= {...sw}; dirs.NE ||= {...sw, x:1-sw.x, a:-sw.a}; }
+    if (sw) { const flipF = v => v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}; dirs.NW ||= {...sw}; dirs.NE ||= {...sw, x:1-sw.x, a:-sw.a, ...flipF(sw)}; }
   }
   let cache = null, raw = null;
   const user = () => { let r = null; try { r = localStorage.getItem(KEY) } catch (e) { } if (r !== raw || !cache) { raw = r; try { cache = JSON.parse(r || '{}') || {} } catch (e) { cache = {} } } return cache };
   const find = (src, c, p, d) => src?.[c]?.[p]?.[d];
-  function lookup(c, p, d) { const a = find(user(), c, p, d); return a !== undefined ? a : find(DEFAULTS, c, p, d) }
+  /* v98.1546 · a two-hand thrust place saved before both fists were measured (game-settings hero-male thrust2:1–4: the shaft ran across the belly, past the fists) gives way to the measured one; a new one from the editor carries v2 (set()) */
+  const oldPlace = (p, a) => a && !a.v2 && /^thrust2:/.test(p);
+  function lookup(c, p, d) { let a = find(user(), c, p, d); if (oldPlace(p, a)) a = undefined; return a !== undefined ? a : find(DEFAULTS, c, p, d) }
   function get(char, pose, dir) {
     const a = lookup(char, pose, dir); if (a) return a.off ? null : a;
-    const m = lookup(char, pose, MIR[dir]); if (m && !m.off) return { ...m, x: m.rel ? -m.x : 1 - m.x, a: -m.a, mirrored: true };
+    const m = lookup(char, pose, MIR[dir]); if (m && !m.off) return { ...m, x: m.rel ? -m.x : 1 - m.x, a: -m.a, ...(m.f ? { f: m.f.map(([p, q]) => [1 - p, q]) } : {}), mirrored: true };
     return null;
   }
   /* what the editor shows: where the value comes from → 'user' | 'default' | 'mirror' | 'none' */
@@ -51,7 +73,7 @@
     const m = lookup(char, pose, MIR[dir]); return m && !m.off ? 'mirror' : 'none';
   }
   function set(char, pose, dir, anchor) {
-    if (anchor && /^stow:(knife|oldKnife)$/.test(pose)) anchor = { ...anchor, v2: 1 };   /* see oldKnifePlace */
+    if (anchor && /^(stow:(knife|oldKnife)$|thrust2:)/.test(pose)) anchor = { ...anchor, v2: 1 };   /* see oldKnifePlace */
     const U = JSON.parse(JSON.stringify(user())); U[char] ||= {}; U[char][pose] ||= {};
     if (anchor === null) { delete U[char][pose][dir]; if (!Object.keys(U[char][pose]).length) delete U[char][pose]; if (!Object.keys(U[char]).length) delete U[char] } else U[char][pose][dir] = anchor;
     try { if (Object.keys(U).length) localStorage.setItem(KEY, JSON.stringify(U)); else localStorage.removeItem(KEY) } catch (e) { }
@@ -68,6 +90,14 @@
   function draw(g, img, def, a, size, x0, y0) {
     const h = size * (def.fixed ? def.scale * (a.k || 1) : (a.h || def.scale || .63)), w = h * def.size[0] / def.size[1];
     g.save(); g.translate(x0 + a.x * size, y0 + a.y * size); g.rotate(a.a * Math.PI / 180); g.drawImage(img, -def.pivot[0] * w, -def.pivot[1] * h, w, h); g.restore();
+  }
+  /* v98.1546 · the anchor with its grip moved back along the shaft by s (needs the weapon's own length) → what draw() and the tip maths use; hx, hy = the fist it was measured at */
+  const gripped = (a, def) => { if (!a?.s) return a; const r = a.a * Math.PI / 180, L = (def.fixed ? def.scale : a.h || def.scale || .63) * a.s; return { ...a, hx: a.x, hy: a.y, x: a.x - Math.sin(r) * L, y: a.y + Math.cos(r) * L, s: 0 } };
+  /* the fingers in front of the handle: the body picture again, only inside a small disc at each fist (after a weapon drawn OVER the body) */
+  function fistDraw(g, img, flipped, a, size, x0, y0) {
+    if (!img || a.layer !== 'over') return; const own = [a.hx ?? a.x, a.hy ?? a.y], r = size * .038;
+    g.save(); g.beginPath(); for (const [x, y] of [own, ...(a.f || [])]) { const X = x0 + x * size, Y = y0 + y * size; g.moveTo(X + r, Y); g.arc(X, Y, r, 0, 7) } g.clip();
+    if (flipped) { g.translate(2 * x0 + size, 0); g.scale(-1, 1) } g.drawImage(img, x0, y0, size, size); g.restore();
   }
   /* ---------- STOWED weapon (standing / walking): carried on the BACK, following the body frame by frame ----------
      The anchor is BODY-RELATIVE: it is stored as an offset from the figure's landmarks measured on the picture that is being drawn — the torso's centre line (cx), the top of the head (top) and the figure's height (H):
@@ -164,5 +194,5 @@
       g.drawImage(e.c, x0, y0, size, size);
     } catch (er) { }
   }
-  root.WeaponAnchors = { SCALE, sized, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  root.WeaponAnchors = { gripped, fistDraw, SCALE, sized, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);

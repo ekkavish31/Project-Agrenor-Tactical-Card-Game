@@ -29,5 +29,5 @@ TalChor's source-of-truth visual target is the R18 sample cottage. The user appr
 User accepted current direction except temple; temple must be redesigned. Review models are isolated at `assets/village-town/r18d-review` (asset repo), gzip-compressed, with external atlas. For the original package scripts, unpack those models and copy atlas into a working directory matching the README dependencies. `fernvale-r18d-review.html` is a relocatable browser review at game root, not the live scene. Production integration and full-city expansion remain open.
 
 ## Inside maps (sub-maps)
-`python3 tools/buildings/fernvale-r18d/inside-build.py [part …]` builds the rooms' models (`builders/inside_kit.py` helpers, `inside_market.py` furniture, `inside_hall.py` floor and walls) into `assets/village-town/r18d-review/inside/`.
+`python3 tools/buildings/fernvale-r18d/inside-build.py [part …]` builds the rooms' models (`builders/inside_kit.py` helpers, `inside_market.py` furniture, `inside_hall.py` floor and walls) into `assets/village-town/inside-r18/`.
 Layout: `js/town3d/insides/<place>.json`. Blurred town behind: `node tools/bake-inside-backdrop.cjs <layout.json>` (needs the R18 town models). View: `village-place.html?place=market&view=3d`.

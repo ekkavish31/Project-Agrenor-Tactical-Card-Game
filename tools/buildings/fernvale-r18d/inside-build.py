@@ -1,6 +1,6 @@
 """Build the inside-map models (market hall and everything in it) as R18 GLB/site pairs with smooth normals.
   python3 tools/buildings/fernvale-r18d/inside-build.py [-o out folder] [part …]      (repo root, assets/ checked out)
-Parts: builders/inside_market.py + inside_hall.py. Default output assets/village-town/r18d-review/inside/."""
+Parts: builders/inside_market.py + inside_hall.py. Default output assets/village-town/inside-r18/."""
 import sys,os,json,struct,gzip,subprocess,tempfile,shutil,re
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -25,8 +25,8 @@ def finish(n,b,out):
  nv=ac[p['attributes']['POSITION']]['count'];ni=ac[p['indices']]['count'];v=np.frombuffer(raw(p['attributes']['POSITION']),'<f4',nv*3).reshape(-1,3).astype('f8');f=np.frombuffer(raw(p['indices']),'<u4',ni).reshape(-1,3)
  nm=np.zeros((nv,4),'i1');nm[:,:3]=np.round(normals(v,f)*127)
  for im in j['images']:
-  if 'uri' in im:im['uri']='../r18-atlas/'+Path(im['uri']).name
-  else:q=bv.pop(im.pop('bufferView'));im.pop('mimeType',None);im['uri']='../r18-atlas/roughness.png';d=d[:q['byteOffset']]
+  if 'uri' in im:im['uri']='../3d-r18/r18-atlas/'+Path(im['uri']).stem+'.webp'
+  else:q=bv.pop(im.pop('bufferView'));im.pop('mimeType',None);im['uri']='../3d-r18/r18-atlas/roughness.webp';d=d[:q['byteOffset']]
  d+=bytes(-len(d)%4);bv.append(dict(buffer=0,byteOffset=len(d),byteLength=nv*4,byteStride=4));ac.append(dict(bufferView=len(bv)-1,componentType=5120,normalized=True,count=nv,type='VEC3'));p['attributes']['NORMAL']=len(ac)-1;d+=nm.tobytes()
  j['extensionsUsed']=j['extensionsRequired']=['KHR_mesh_quantization']
  j['buffers'][0]['byteLength']=len(d);j['asset']['generator']='Agrenor R18 inside maps';site=j['nodes'][0]['extras']['agrenor']
@@ -35,7 +35,7 @@ def finish(n,b,out):
  (out/(n+'.glb.gz')).write_bytes(gzip.compress(g,7,mtime=0));(out/(n+'.site.json')).write_text(json.dumps(site,ensure_ascii=False,indent=1))
  return f"{n}: {ni//3} tris, {(out/(n+'.glb.gz')).stat().st_size//1024} KB, size {np.round(v.max(0)-v.min(0),2).tolist()}"
 def main():
- a=sys.argv[1:];out=A/'r18d-review/inside'
+ a=sys.argv[1:];out=A/'inside-r18'
  if a[:1]==['-o']:out=Path(a[1]);a=a[2:]
  out.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp())
  for f in('paint','glow','relief','roughness'):shutil.copy(A/f'r18d-review/r18-atlas/{f}.png',work)

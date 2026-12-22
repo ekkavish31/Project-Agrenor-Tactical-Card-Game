@@ -1,4 +1,5 @@
-/* v98.1218 · LIGHTNING "Call Lightning" (sample) — a second lightning look, built from the owner's reference screenshots of a call-lightning spell: THREE thin diagonal bolts from the sky, each a braid of strands with rungs and branches that
+/* v98.1544 · AFTER THE HIT redrawn (owner 22 Dec 2026: "ดูเป็นเส้น ๆ แปลก ๆ"): bolt() channels instead of straight-segment ladders, light along the body's silhouette, short floor currents, smoke; no line stays hanging in the air.
+   v98.1218 · LIGHTNING "Call Lightning" (sample) — a second lightning look, built from the owner's reference screenshots of a call-lightning spell: THREE thin diagonal bolts from the sky, each a braid of strands with rungs and branches that
    re-roll 30 times a second; a huge white-cyan burst with radial rays + a zoom blur of the scene; the whole scene goes cold and dim; the creature is wrapped in a dense web of thin arcs hugging its body; arcs crawl over the floor; the ionised air hangs after the strike.
    Same timeline as 'lightningGL' (charge .18–.90 · call · strike 1.05 · life 3.8 s) so it uses the same sound (assets/audio/sfx/vfx/lightning.mp3).   Callable: LightningCallGL.draw(g, e, t01, p, a, cw) · opt-in look 'lightningCall' of 'lightning'. */
 (function (root) {
@@ -6,7 +7,7 @@
   const FRAG = `precision highp float;
 uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
-uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
+uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;
 uniform float u_t;uniform float u_hit;uniform float u_blastScale;
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
@@ -35,6 +36,19 @@ float jag(vec2 p,vec2 a,vec2 b,float seed,float amp){
  }
  return best;
 }
+// v98.1544 · a natural channel: one line whose sideways offset is a sum of kinked waves (big bends + small crackle), pinned at both ends.
+// Returns (distance to the channel, 0-1 along it). No straight segments, so it never reads as a wire frame.
+float kink(float x,float s){float i=floor(x);return mix(hash(i*1.37+s),hash(i*1.37+1.37+s),x-i)-.5;}
+float wander(float f,float s){return (kink(f*5.,s)*1.+kink(f*13.,s+5.1)*.46+kink(f*31.,s+9.7)*.20+kink(f*74.,s+2.3)*.08)*min(1.,min(f,1.-f)*7.);}
+vec2 bolt(vec2 p,vec2 a,vec2 b,float seed,float amp){
+ vec2 d=b-a;float L=max(length(d),.001);d/=L;vec2 r=p-a;float f=dot(r,d)/L;
+ if(f<0.)return vec2(length(r),0.);if(f>1.)return vec2(length(p-b),1.);
+ float y=dot(r,vec2(-d.y,d.x)),w=wander(f,seed)*amp*L;
+ float k=(wander(min(1.,f+.006),seed)-wander(max(0.,f-.006),seed))*amp/.012;
+ return vec2(abs(y-w)/sqrt(1.+k*k),f);
+}
+vec2 onBolt(vec2 a,vec2 b,float seed,float amp,float f){vec2 d=b-a;return a+d*f+vec2(-d.y,d.x)*wander(f,seed)*amp;}
+float body(vec2 o){return texture2D(u_mask,v_uv+vec2(o.x,-o.y)/u_size).a;}
 // Core + halo of a thin electric channel at distance d (stage px).
 vec3 chan(float d,float w){
  return vec3(9.,9.4,11.)*exp(-d*d/(w*w*.30))+vec3(1.15,1.05,4.4)*exp(-d/(w*3.4))+vec3(.30,.22,1.35)*exp(-d/(w*15.));
@@ -115,12 +129,12 @@ void main(){
  }
  float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
  if(gathering>.001){
-  float r=72.+ch*12.;vec2 gc=caster+vec2(-64.,141.),gd=px-gc;
+  float r=72.+ch*12.;vec2 gc=u_feet,gd=px-gc;
   if(abs(gd.x)<110.&&abs(gd.y)<57.){
    vec2 q=gd/vec2(1.,.34);
    if(length(q)<r+12.){
     vec2 s=vec2(.25,.25/.34);
-    sum+=(seal(q+s,r,t)+seal(q-s,r,t)+seal(q+vec2(s.x,-s.y),r,t)+seal(q+vec2(-s.x,s.y),r,t))*.25*gathering;
+    sum+=(seal(q+s,r,t)+seal(q-s,r,t)+seal(q+vec2(s.x,-s.y),r,t)+seal(q+vec2(-s.x,s.y),r,t))*.25*gathering*(gd.y<0.?behindW:1.);
    }
    // small bright arcs hopping along the ring
    for(int k=0;k<4;k++){
@@ -142,46 +156,37 @@ void main(){
  float call=smoothstep(.88,.90,t)*(1.-smoothstep(.90,u_hit,t));
  if(call>.001){
   vec2 top=caster+vec2(14.,-340.);
-  float d=jag(px,caster,top,77.+tick,.12);
+  float d=bolt(px,caster,top,77.+floor(t*18.),.16).x;
   sum+=chan(d,1.3)*call*.8*(1.-sat((caster.y-px.y)/380.));
  }
  vec2 cq=px-caster;float rel=t>=.90?exp(-(t-.90)*50.):0.,windup=smoothstep(.48,.86,t)*(1.-smoothstep(.89,.96,t));
  sum+=vec3(2.4,4.4,7.)*(exp(-dot(cq,cq)/300.)+exp(-abs(cq.y)*.7-abs(cq.x)*.025)*.26)*(windup+rel)*.8;
 
- // ---- Call Lightning: three diagonal bolts, each a braid of thin strands with rungs and little branches, re-rolled 30 times a second ----
+ // ---- Call Lightning (v98.1544 · was three ladders of straight strands re-rolled 30 times a second, left hanging as a wire frame): one thick bolt and two thinner ones,
+ // each a single crackling channel with a fine companion and tapering branches. A new shape only with each of the three strokes. ----
  float sk=size;
- vec2 tA=target+vec2(-14.,18.)*sk,tB=target+vec2(24.,32.)*sk,tC=target+vec2(-62.,42.)*sk;
- vec2 sA=tA+vec2(-400.,-1000.)*sk,sB=tB+vec2(340.,-950.)*sk,sC=tC+vec2(-640.,-780.)*sk;
+ vec2 tA=target+vec2(-6.,40.)*sk,tB=target+vec2(26.,70.)*sk,tC=target+vec2(-44.,86.)*sk;
+ vec2 sA=tA+vec2(-250.,-1080.)*sk,sB=tB+vec2(420.,-960.)*sk,sC=tC+vec2(-660.,-820.)*sk;
  float lead=sat((t-.90)/max(.05,u_hit-.90));
- float strike=0.;
- if(el>=0.)strike=exp(-el*7.)+.7*(el>.09?exp(-(el-.09)*16.):0.)+.5*(el>.20?exp(-(el-.20)*16.):0.)+.35*(el>.33?exp(-(el-.33)*16.):0.);
- float sdT=floor(max(el,0.)*30.),sd=3.+sdT*.013;
- float dA=1e5,dB=1e5,dC=1e5,dBr=1e5;
- if(t>=.90&&el<2.4){
-  float LA=length(sA-tA);
-  if(segment(px,sA,tA)<LA*.09){
-   dA=min(jag(px,sA,tA,sd,.055),min(jag(px,sA,tA,sd+3.7,.065),jag(px,sA,tA,sd+7.1,.05)));
-   for(int k=0;k<6;k++){float f=.10+float(k)*.15+hash(float(k)+sd)*.05;dA=min(dA,segment(px,jv(sA,tA,sd,.055,f),jv(sA,tA,sd+3.7,.065,f)));}
-  }
-  float LB=length(sB-tB);
-  if(segment(px,sB,tB)<LB*.09){
-   dB=min(jag(px,sB,tB,sd+11.,.06),min(jag(px,sB,tB,sd+14.7,.07),jag(px,sB,tB,sd+17.,.05)));
-   for(int k=0;k<5;k++){float f=.12+float(k)*.17;dB=min(dB,segment(px,jv(sB,tB,sd+11.,.06,f),jv(sB,tB,sd+14.7,.07,f)));}
-  }
-  float LC=length(sC-tC);
-  if(segment(px,sC,tC)<LC*.09)dC=min(jag(px,sC,tC,sd+23.,.055),jag(px,sC,tC,sd+27.,.07));
-  // branches off the main bolt
-  for(int k=0;k<7;k++){
-   float j=float(k),f=.18+j*.11;vec2 s0=jv(sA,tA,sd,.055,f);
-   vec2 e0=s0+vec2((hash(j+11.)-.3)*2.,.6+hash(j+13.)*.9)*(90.+hash(j+17.)*140.)*sk;
-   if(segment(px,s0,e0)<60.*sk)dBr=min(dBr,jag(px,s0,e0,j*3.+sd,.20));
-  }
-  if(el<0.){
-   float vis=lead*lead*.20,tip=step(px.y,sA.y+(tA.y-sA.y)*lead);
-   sum+=(chan(dA,1.5*sk))*vis*tip;
-  }else{
-   sum+=(chan(dA,2.3*sk)+chan(dB,2.1*sk)*.9+chan(dC,1.7*sk)*.7*behindW+chan(dBr,1.1*sk)*.55)*strike;
-   sum+=vec3(.15,.45,1.5)*(exp(-dA/(8.*sk))+exp(-dB/(8.*sk))*.7)*exp(-el*2.4)*.5;   // the ionised air left behind
+ float stroke=el<.09?0.:el<.20?1.:2.,since=el-(el<.09?0.:el<.20?.09:.20);
+ float strike=el>=0.?exp(-since*(stroke<1.5?13.:9.))*(1.-stroke*.20):0.,sd=3.+stroke*17.;
+ if(t>=.90&&el<.75){
+  vec2 A=bolt(px,sA,tA,sd,.17);
+  if(el<0.){sum+=chan(A.x,1.3*sk)*lead*lead*.28*step(A.y,lead);}
+  else{
+   vec2 A2=bolt(px,sA,tA,sd+4.,.19),B=bolt(px,sB,tB,sd+11.,.17),C=bolt(px,sC,tC,sd+23.,.16);
+   vec3 v=chan(A.x,4.8*sk)+chan(A2.x,1.3*sk)*.4+chan(B.x,2.7*sk)*.8+chan(C.x,2.1*sk)*.6*behindW;
+   for(int k=0;k<6;k++){   // branches: leave the main bolt, thin out and die away
+    float j=float(k),f=.22+j*.115;vec2 s0=onBolt(sA,tA,sd,.17,f);
+    float side=mod(j,2.)<.5?-1.:1.;
+    vec2 e0=s0+vec2(side*(.45+hash(j+sd)*.6),.75)*(120.+hash(j+sd+7.)*190.)*sk;
+    vec2 q=bolt(px,s0,e0,j*3.+sd,.30);
+    v+=chan(q.x,mix(1.5,.35,q.y)*sk)*(1.-q.y)*.6;
+   }
+   sum+=v*strike;
+   // what stays in the air: a soft violet haze where the bolt was, torn by the wind and gone within half a second — no lines
+   float hz=fbm(vec3(px*.013+vec2(0.,el*1.6),el*1.5+4.));
+   sum+=vec3(.22,.42,1.25)*exp(-A.x/((16.+el*70.)*sk))*smoothstep(.34+el*.35,.75,hz)*exp(-el*4.2)*1.1;
   }
  }
  // ---- impact ----
@@ -210,31 +215,55 @@ void main(){
   }
   // the whole scene goes cold and dim around the strike
   vec2 fd=(px-target)/(vec2(420.,340.)*sk);float fall=exp(-dot(fd,fd));
-  bg=mix(bg*.80,bg*vec3(.55,.85,1.3)+vec3(.01,.04,.10),fall*(.6*exp(-el*1.0)+.2));
+  bg=mix(bg*(1.-.20*exp(-el*2.6)),bg*vec3(.55,.85,1.3)+vec3(.01,.04,.10),fall*.75*exp(-el*2.6));
   // floor: reflected glow, ring, scorch, crawling currents
   vec2 refl=(px-floorAt)/vec2(230.*sk,72.*sk);bg+=vec3(.25,.7,2.)*bell(refl)*exp(-el*5.);
   vec2 rq=(px-floorAt)/vec2(1.,.33);float rd=length(rq),rf=sk*(40.+190.*(1.-exp(-el*7.)));
   sum+=vec3(.7,1.7,3.6)*exp(-pow((rd-rf)/(9.*sk),2.))*exp(-el*5.)*.9*farB;
   vec2 sq=(px-floorAt)/vec2(95.*sk,30.*sk);bg*=1.-.5*exp(-dot(sq,sq)*1.6)*sat(el*4.)*(1.-smoothstep(2.0,3.3,el));
-  float ef=floor(el*28.);
-  if(el<2.8&&abs(px.x-floorAt.x)<320.*sk&&abs(px.y-floorAt.y)<110.*sk){
-   for(int k=0;k<10;k++){
-    float j=float(k),ang=j*.628+hash(j+ef*.37)*.5,R=(70.+hash(j+3.)*140.)*sk*(1.-exp(-el*9.));
-    vec2 e=floorAt+vec2(cos(ang)*R,sin(ang)*R*.33);
-    float on=step(.25,hash(j*5.+ef*.61))*exp(-el*1.5);
-    sum+=chan(jag(px,floorAt,e,j*4.+ef,.22),1.5*sk)*on*.7*farB;
+  // v98.1544 · currents running out over the floor: a few at a time, each flashes once, branches out from the feet and thins to nothing (was ten zigzags re-rolled 28 times a second)
+  if(el<1.5&&abs(px.x-floorAt.x)<330.*sk&&abs(px.y-floorAt.y)<115.*sk){
+   for(int k=0;k<8;k++){
+    float j=float(k),ts=el*4.6+hash(j+2.)*.9,id=floor(ts),fr=ts-id;
+    float on=step(hash(j*5.3+id*2.1),1.5*exp(-el*1.1))*smoothstep(0.,.10,fr)*pow(1.-fr,1.6);
+    if(on>.01){
+     float ang=j*.785+hash(j+id*3.7)*.7,R=(110.+hash(j+id*1.9)*190.)*sk*smoothstep(-.1,.22,fr+el);
+     vec2 q=bolt(rq,vec2(cos(ang),sin(ang))*16.*sk,vec2(cos(ang),sin(ang))*R,j*4.+id*7.,.34);
+     sum+=chan(q.x,mix(4.2,1.3,q.y)*sk)*(1.-q.y*q.y)*on*1.1*farB;
+    }
    }
   }
-  // the creature is wrapped in lightning: a dense web of thin arcs hugging the body, re-rolled 30 times a second
-  if(el<2.4&&abs(px.x-target.x)<110.*sk&&abs(px.y-target.y)<130.*sk){
-   for(int k=0;k<16;k++){
-    float j=float(k),a0=hash(j+ef*.43)*6.2832,a1=a0+.6+hash(j+ef*.77)*1.5;
-    vec2 p0=target+vec2(cos(a0)*28.,sin(a0)*54.)*sk,p1=target+vec2(cos(a1)*36.,sin(a1)*64.)*sk;
-    float on=step(.18,hash(j*7.+ef*.29))*exp(-el*1.15);
-    sum+=chan(jag(px,p0,p1,j+ef*1.3,.35),1.1*sk)*on*.8*(mod(j,2.)<.5?behindW:1.);
+  // v98.1544 · the charge on the body: light runs along the figure's own outline (its silhouette), with a few arcs that jump from it to the ground (was a ball of re-rolled thin lines at the waist)
+  float hold=exp(-el*1.7)*(1.-smoothstep(1.3,1.9,el));
+  if(el<1.9&&abs(px.x-target.x)<190.*sk&&px.y>target.y-260.*sk&&px.y<floorAt.y+50.*sk){
+   if(u_hasMask>.5){
+    float m0=body(vec2(0.)),hi=m0,lo=m0,far=0.;
+    for(int k=0;k<8;k++){float a=float(k)*.7854;vec2 o=vec2(cos(a),sin(a));float m=body(o*3.6);hi=max(hi,m);lo=min(lo,m);far+=body(o*13.);}
+    float edge=hi-lo,run=fbm(vec3(px.x*.022,px.y*.022+el*3.4,el*5.));
+    float live=smoothstep(.50,.66,run),near=far/8.*(1.-m0);
+    sum+=(vec3(2.6,4.2,8.)*edge*live*.8+vec3(.30,.70,2.2)*edge*.5+vec3(.34,.72,2.3)*near*(.35+2.2*live))*hold;
+    bg=mix(bg,bg*vec3(.75,1.05,1.5)+vec3(.02,.06,.16),m0*hold*(.35+.5*live));
+   }else sum+=vec3(.3,.8,2.4)*bell((px-target)/(vec2(60.,110.)*sk))*hold*.8;
+   for(int k=0;k<5;k++){
+    float j=float(k),ts=el*5.2+hash(j+41.),id=floor(ts),fr=ts-id;
+    float on=step(hash(j*3.1+id*1.7),1.1*exp(-el*1.25))*smoothstep(0.,.08,fr)*pow(1.-fr,1.5);
+    if(on>.01){
+     float side=hash(j+id*2.3)<.5?-1.:1.;
+     vec2 p0=target+vec2(side*(18.+hash(j+id)*34.),-90.+hash(j+id*5.)*150.)*sk,p1=floorAt+vec2(side*(60.+hash(j+id*7.)*95.),(hash(j+id*9.)-.35)*34.)*sk;
+     vec2 pp=px;pp.x-=side*42.*sk*sin(sat((px.y-p0.y)/max(1.,p1.y-p0.y))*3.1416);   // it bows outwards
+     vec2 q=bolt(pp,p0,p1,j*6.+id*11.,.22);
+     sum+=chan(q.x,mix(1.9,.9,q.y)*sk)*on*.8*(mod(j,3.)<.5?behindW:1.);
+    }
    }
-   vec2 bq=(px-target)/vec2(46.*sk,72.*sk);
-   sum+=vec3(.3,.9,2.6)*bell(bq*1.05)*exp(-el*1.4)*(.55+.45*step(.5,hash(ef)));
+  }
+  // v98.1544 · thin smoke rises from the scorched ground while the charge dies down
+  {
+   vec2 mq=(px-floorAt)/sk;float up=-mq.y/210.,sm=smoothstep(.12,.5,el)*(1.-smoothstep(1.1,2.3,el));
+   if(sm>.01&&up>-.12&&up<1.2){
+    float wd=34.+70.*max(up,0.),n=fbm(vec3(mq.x*.017+sin(mq.y*.02+el*2.)*.25,mq.y*.013+el*1.5,el*.5));
+    float d=exp(-pow(mq.x/wd,2.))*smoothstep(-.12,.05,up)*(1.-smoothstep(.45,1.2,up))*smoothstep(.34,.62,n);
+    bg=mix(bg,vec3(.62,.68,.80),d*sm*.75*behindW);
+   }
   }
   // sparks
   if(el<1.1&&abs(px.x-target.x)<300.&&px.y>target.y-220.&&px.y<target.y+200.){
@@ -259,14 +288,16 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.05, LIFE = 3800, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  /* v98.1548 · FASTER CAST like fire and water: gather .18–.90 → 0–.42 s, the way to the target .90–1.05 → .42–.66 s, then normal speed. Contact .66 s (was 1.05) */
+  const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .15 : 1.05 + r - REAL_HIT;
+  const HIT = 1.05, LIFE = 3000, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
   function draw(g, e, t01, p, a, cw) {
     const pr = prog(); if (!pr || !a) return false;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
-    const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 700, r: 520, t: 1150, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
+    const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 700, r: 520, t: 1150, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
   }
-  root.LightningCallGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  root.LightningCallGL = { draw, ready: () => !!prog()?.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);

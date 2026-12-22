@@ -103,6 +103,7 @@ def audit(L):
   A_,B_=objs[a],objs[b];ks={A_['k'],B_['k']}
   if ks=={'tree'} or ks=={'fence'} and n<200 or ks=={'building'} and n<30:continue      # woods grow together, fence pieces meet at posts
   if ks=={'fence'} and A_['o'].get('bi')==B_['o'].get('bi'):continue
+  if 'tree' in ks and any('tree-ring' in x['o']['model'] for x in(A_,B_)):continue      # a shade tree stands in its own round bed
   if n<(12 if 'tree' in ks else 4):continue
   if B_['k']=='building':A_,B_=B_,A_
   if 'crop' in A_['o']['model'] and 'crop' in B_['o']['model'] or (A_['o']['model'],B_['o']['model']) in JOINED:continue   # leaves of one bed touch
