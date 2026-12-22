@@ -26,7 +26,7 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 <nav id="shortcuts" aria-label="จุดทำงาน" hidden></nav><style>#shortcuts{display:none!important}</style>
 <script src="js/code-bld-gl.js?v=v98.1394"></script><script src="js/town-status.js?v=v98.1528"></script><script src="js/place-hud.js?v=v98.1528"></script><script src="js/console-ui.js?v=v98.1528"></script><script src="js/town-hud.js?v=v98.1425"></script><div id="status" role="status">คลิกจุดทำงานเพื่อเดินไปใช้ · ลากเพื่อเลื่อนกล้อง · หมุนล้อเพื่อซูม</div>
 <section id="pick" hidden></section><section id="edit" hidden></section>
-<script src="js/game-settings.js?v=v98.1539"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/character-scale-adjust-data.js?v=v98.1315"></script><script src="js/character-scale-adjust.js?v=v98.1313"></script><script src="js/asset-manifest-play.js?v=v98.1540"></script><script src="js/tactics-sprites.js?v=v98.1540"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1489"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1539"></script><script src="js/hero-follower.js?v=v98.1533"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1523"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script>
+<script src="js/game-settings.js?v=v98.1539"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/character-scale-adjust-data.js?v=v98.1315"></script><script src="js/character-scale-adjust.js?v=v98.1313"></script><script src="js/asset-manifest-play.js?v=v98.1545"></script><script src="js/tactics-sprites.js?v=v98.1545"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1489"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1539"></script><script src="js/hero-follower.js?v=v98.1533"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1523"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script>
 <script src="js/ground-paint.js?v=v98.910"></script><script src="js/village-layout-v67.js?v=v98.1528"></script><script src="js/town-walk-maps.js?v=v98.1436"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/placeable-art.js?v=v98.1439"></script><script src="js/art-frames.js?v=v98.1359"></script><script src="js/art-ready.js?v=v98.1379"></script><script src="js/settlements.js?v=v98.1482"></script><script src="js/town-services.js?v=v98.1359"></script><script src="js/town-builder.js?v=v98.1484"></script><script>
 'use strict';
 /* v38m · One 2.5D sub-map engine for every place (market, forge, home). Layout = data (localStorage 'place-maps-v1',
@@ -431,15 +431,18 @@ function persist() {
 }
 
 /* ---------- geometry ---------- */
+/* v98.1545 · 3D sub-map (js/place-3d.js · ?view=3d · market only so far): the page keeps its rules, Place3D draws; PLACE_VIEW = the turned view */
+window.Place3D = Q.get('view') === '3d' && PLACE === 'market' && Q.get('edit') !== '1' ? { loading: true } : null;
 const S = 45,
- project = (u, v, z = 0) => ({
-  x: 1100 + (u - v) * S,
-  y: 700 + (u + v) * S / 2 - z
- }),
- inv = (x, y) => ({
-  u: ((x - 1100) / S + (y - 700) / (S / 2)) / 2,
-  v: ((y - 700) / (S / 2) - (x - 1100) / S) / 2
- });
+ project = (u, v, z = 0) => {
+  if (window.PLACE_VIEW) [u, v] = PLACE_VIEW.to(u, v);
+  return { x: 1100 + (u - v) * S, y: 700 + (u + v) * S / 2 - z }
+ },
+ inv = (x, y) => {
+  let u = ((x - 1100) / S + (y - 700) / (S / 2)) / 2, v = ((y - 700) / (S / 2) - (x - 1100) / S) / 2;
+  if (window.PLACE_VIEW) [u, v] = PLACE_VIEW.from(u, v);
+  return { u, v }
+ };
 const hero = {
  u: 0,
  v: 0,
@@ -486,6 +489,7 @@ function propBlocks() {
  return propBlk;
 }
 function blocked(u, v) {
+ if (window.Place3D?.blocked) return Place3D.blocked(u, v);
  const F = M.floor,
   q = { x: 1100 + (u - v) * 45, y: 700 + (u + v) * 22.5 },
   w = window.PlacePaint ? PlacePaint.walk(q.x, q.y) : 0;
@@ -1088,7 +1092,7 @@ function townPeople() {
 }
 function vendorObj(s, i) {
  if (!s.vendor?.kind || !VENDOR_KINDS[s.vendor.kind]) return null;
- const w = vendorWorld(s), p = project(w.u, w.v), face = vendorFace(s), kind = s.vendor.kind, hash = [...kind + s.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 628 / 100,
+ const w = vendorWorld(s), p = project(w.u, w.v), face = window.PLACE_VIEW ? ({ SW: 'SW', SE: 'SE', NW: 'SW', NE: 'SE' })[PLACE_VIEW.face(vendorFace(s))] : vendorFace(s), kind = s.vendor.kind, hash = [...kind + s.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 628 / 100,
   fk = window.CharScaleAdjust?.factor('village', kind) || 1,   /* v98.1010 · the seller's ⚖ Scale Lineup factor (its own kind: m1…g4) like every villager (place-people.js castScale) */
   px = CharSize.VILLAGE_HERO_PX * (CharSize.DRAW.ally / CharSize.DRAW.hero) * window.placeScale() * fk;
  hits.push({ type: 'station', i, r: { x: p.x - px * .22, y: p.y - px * .9, w: px * .44, h: px * .95 } });   /* a click on the seller = the station */
@@ -1153,6 +1157,46 @@ function exitDoorObj() {
  } }
 }
 
+/* the pieces of a frame both drawings (2D below · 3D js/place-3d.js) share */
+function heroObject(t) {
+ const hp = project(hero.u, hero.v), dir = window.PLACE_VIEW ? PLACE_VIEW.face(hero.dir) : hero.dir;
+ return {
+  y: hp.y, hero: true, wu: hero.u, wv: hero.v,
+  draw: () => {
+   g.fillStyle = '#182b2866';
+   g.beginPath();
+   g.ellipse(hp.x, hp.y, 13 * PLACE_CHAR_K, 6 * PLACE_CHAR_K, 0, 0, 7);
+   g.fill();
+   const hc = heroCast();
+   /* v95.21: same size as on the village map (93.6 px × the village's hero scale) */ if (!window.PlaceBuild?.drawHero?.(g, hp, dir, CharSize.VILLAGE_HERO_PX * window.placeHeroScale(), hc)) TownArt.hero(g, hp, dir, t, path.length > 0 || !!window.TouchControls?.moving?.(), CharSize.VILLAGE_HERO_PX * window.placeHeroScale())   /* v98.532 · was (hc.s || 1): the village editor's OLD per-hero cast scale (≈0.58 here) → the lead hero was drawn at ~60 % of the follower and every villager; same rule as the first branch now */
+  }
+ }
+}
+function drawWork(t) {
+ if (work && t < work.until) {
+  const s = M.stations[work.i];
+  if (s) {
+   const p = project(s.u, s.v, 60);
+   for (let k = 0; k < 6; k++) {
+    const a = (t / 90 + k * 1.1) % 6.28,
+     r = 20 + ((t / 7 + k * 37) % 40);
+    g.fillStyle = `rgba(255,${180+k*10},90,${.8-r/70})`;
+    g.beginPath();
+    g.arc(p.x + Math.cos(a) * r, p.y - Math.abs(Math.sin(a)) * r, 3, 0, 7);
+    g.fill()
+   }
+  }
+ }
+}
+function drawLabels() {
+ // labels + doors
+ for (const s of M.stations) {
+  const d = door(s),
+   p = project(d.u, d.v);
+  if (window.NamePlate) window.NamePlate.draw(g, s.name, p.x, p.y + 6, { size: 14, dir: 'down' });   /* v98.606 · shared name plate */
+ }
+}
+
 function draw(t) {
  requestAnimationFrame(draw);
  if (!active || document.hidden) {
@@ -1193,6 +1237,7 @@ function draw(t) {
   if (!isFinite(dragOff.x) || !isFinite(dragOff.y)) dragOff = { x: 0, y: 0 };
   pan = { x: followPan.x + dragOff.x, y: followPan.y + dragOff.y }
  }
+ if (window.Place3D) { Place3D.frame?.(t, dt); return }   /* v98.1545 */
  g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
  g.fillStyle = '#2c3d2e';
  g.fillRect(0, 0, W, H);
@@ -1278,17 +1323,7 @@ function draw(t) {
  for (const o of surroundObjects()) objects.push({ y: project(o.u, o.v).y, z: -1, draw: () => drawArt(o.art, o.u, o.v, o.width, o.s, o.flip, t, hp, null) });   /* v98.1336 */
  for (const f of fencePieces()) objects.push({ y: project(f.m.u, f.m.v).y, draw: () => drawFencePiece(f, hp) });
  objects.push(...(window.HeroFollower?.objects(hero, dt, t, { show: !editing, project, g, ellipse: (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill() }, face: (du, dv, pd) => { if (window.WalkSpeed) return WalkSpeed.dir.face(FOLLOW_FACE, du, dv); const dx = du - dv, dy = du + dv; return dy >= 0 ? (dx >= 0 ? 'SE' : 'SW') : (dx >= 0 ? 'NE' : 'NW') }, size: CharSize.VILLAGE_HERO_PX * window.placeHeroScale(), scale: window.placeScale() }) || []));
- objects.push({
-  y: hp.y, hero: true, wu: hero.u, wv: hero.v,
-  draw: () => {
-   g.fillStyle = '#182b2866';
-   g.beginPath();
-   g.ellipse(hp.x, hp.y, 13 * PLACE_CHAR_K, 6 * PLACE_CHAR_K, 0, 0, 7);
-   g.fill();
-   const hc = heroCast();
-   /* v95.21: same size as on the village map (93.6 px × the village's hero scale) */ if (!window.PlaceBuild?.drawHero?.(g, hp, hero.dir, CharSize.VILLAGE_HERO_PX * window.placeHeroScale(), hc)) TownArt.hero(g, hp, hero.dir, t, path.length > 0 || !!window.TouchControls?.moving?.(), CharSize.VILLAGE_HERO_PX * window.placeHeroScale())   /* v98.532 · was (hc.s || 1): the village editor's OLD per-hero cast scale (≈0.58 here) → the lead hero was drawn at ~60 % of the follower and every villager; same rule as the first branch now */
-  }
- });
+ objects.push(heroObject(t));
  { const dr = exitDoorObj(); if (dr) objects.push(dr) }   /* v98.548 */
  objects.push(...(window.PlacePeople?.objects(project, g, t, blocked, hero) || []));   // v94.02 villagers who are here now
  // v87 · a work station and its own decorations are one set (layer number, then depth); sets and loose things sort by depth
@@ -1314,29 +1349,11 @@ list.sort((a, b) => a.y - b.y);
   }
   e.o ? put(e.o) : e.G.m.sort((a, b) => (a.z || 0) - (b.z || 0) || a.y - b.y).forEach(put)
  });
- if (work && t < work.until) {
-  const s = M.stations[work.i];
-  if (s) {
-   const p = project(s.u, s.v, 60);
-   for (let k = 0; k < 6; k++) {
-    const a = (t / 90 + k * 1.1) % 6.28,
-     r = 20 + ((t / 7 + k * 37) % 40);
-    g.fillStyle = `rgba(255,${180+k*10},90,${.8-r/70})`;
-    g.beginPath();
-    g.arc(p.x + Math.cos(a) * r, p.y - Math.abs(Math.sin(a)) * r, 3, 0, 7);
-    g.fill()
-   }
-  }
- }
+ drawWork(t);
  drawFx(t);
  if (DAYLIGHT_ON) { DayLight.capture(g); DayLight.render(g, cv) }   /* v98.894 */
  if (!editing) window.TiltShift?.apply(g, cv);   /* v98.575 · Octopath tilt-shift (in-canvas) */
- // labels + doors
- for (const s of M.stations) {
-  const d = door(s),
-   p = project(d.u, d.v);
-  if (window.NamePlate) window.NamePlate.draw(g, s.name, p.x, p.y + 6, { size: 14, dir: 'down' });   /* v98.606 · shared name plate */
- }
+ drawLabels();
  /* v98.1328 · TODO §48.13: the gold ◆ over the station of the main quest step (js/main-quests.js · the world map sends it as a quest action) */
  if (KIND === 'town' && !editing) for (const s of M.stations) { const qa = stationActs(s).map(actionInfo).filter(a => a?.quest); if (!qa.length) continue; const p = project(s.u, s.v, 0), top = p.y - Math.max(230, (s.width || 300) * .85);
   /* v98.1331 · TODO §48.14 C: the person of the crossroad / quest waits here — their portrait in a gold ring (code stand-in until they have a walk sprite) */
@@ -1746,6 +1763,7 @@ document.querySelectorAll('[data-menu]').forEach(b => b.onclick = () => send('me
 }));
 
 function setup() {
+ window.Place3D?.adopt?.(M);
  $('title').textContent = M.name;
  $('subtitle').textContent = M.sub || '';
  document.title = M.name + ' · Project A';
@@ -1905,7 +1923,7 @@ Interactables.add(() => {
 });
 window.joyPlaceWalk = dt => {
  const tc = window.TouchControls; if (!tc || editing || !tc.moving() || !$('pick').hidden || document.querySelector('dialog[open],[data-key-owner]')) return;
- const v = tc.vec(); let du = v.x / 2 + v.y, dv = v.y - v.x / 2; const l = Math.hypot(du, dv) || 1; du /= l; dv /= l;
+ const v = tc.vec(); let du = v.x / 2 + v.y, dv = v.y - v.x / 2; if (window.PLACE_VIEW) [du, dv] = PLACE_VIEW.undir(du, dv); const l = Math.hypot(du, dv) || 1; du /= l; dv /= l;
  const sp = dt * 5.5 * Math.min(1, Math.hypot(v.x, v.y)), nu = hero.u + du * sp, nv = hero.v + dv * sp;
  path = []; target = null;
  if (!blocked(nu, nv)) { hero.u = nu; hero.v = nv } else if (!blocked(nu, hero.v)) hero.u = nu; else if (!blocked(hero.u, nv)) hero.v = nv;
@@ -1913,8 +1931,8 @@ window.joyPlaceWalk = dt => {
 };
 window.TouchControls?.attach({
  paused: () => editing || !$('pick').hidden,
- context() { if (editing) return null; const it = Interactables.nearest(hero); return it && { ...it, sx: ((it.u - hero.u) - (it.v - hero.v)) * 45, sy: ((it.u - hero.u) + (it.v - hero.v)) * 22.5 } },
+ context() { if (editing) return null; const it = Interactables.nearest(hero); if (!it) return it; const a = project(it.u, it.v), b = project(hero.u, hero.v); return { ...it, sx: a.x - b.x, sy: a.y - b.y } },
  act(c) { if (c.option?.run) c.option.run(c); else c.run?.(c) },
  buttons: [{ id: 'bag', icon: 'v2-card-book', title: 'สมุดผนึก', run: () => send('menu', { id: 'bag' }) }, { id: 'menu', icon: 'v2-system-menu', title: 'เมนู', run: () => send('menu', { id: 'settings' }) }, ...(KIND === 'forge' ? [{ id: 'wip', icon: 'forge', title: 'ซ่อน/แสดงการ์ดงาน', run: () => send('wip-toggle') }] : [])]
 });
-</script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1482"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1483"></script><script src="js/editor-tools.js?v=98.99"></script><script src="js/dev-window.js?v=v98.1483"></script></html>
+</script><script>if (window.Place3D) { const s = document.createElement('script'); s.src = 'js/vendor/three-glb.js'; s.onload = () => import('./js/place-3d.js?v=v98.1545'); s.onerror = () => { window.Place3D = null }; document.head.append(s) }</script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1482"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1483"></script><script src="js/editor-tools.js?v=98.99"></script><script src="js/dev-window.js?v=v98.1483"></script></html>

@@ -1,0 +1,40 @@
+{
+ "id": "market-fernvale",
+ "note": "Fernvale market, indoor 3D map. u,v = map cells of village-place.html (1 cell = 0.787 m), true ground centres. rot = the way the front looks: 0 = SW (+v), 90 = SE (+u). size = blocked cells [along the front, depth].",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 12, "d": 11 }, "dir": "village-town/r18d-review/inside/", "atlas": "village-town/r18d-review/r18-atlas/",
+ "backdrop": { "dir": "village-town/r18d-review/inside/", "name": "back-market-fernvale", "town": [1.1, -20.5], "building": "building-market-fv", "w": 66, "h": 44, "blur": 3, "drift": 0.92 },
+ "exit": { "u": 0.5, "v": 11.9, "dir": "SW" },
+ "walls": [
+  { "side": "NE", "at": [0, -11], "rot": 0 }, { "side": "NW", "at": [-12, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 12], "rot": 180 }, { "side": "SE", "at": [12, 0.5], "rot": -90 }
+ ],
+ "sizes": { "bench": [1.8, 0.9], "flower-bed": [2.4, 1.5], "lamp-post": [0.5, 0.5], "stall-veg": [3.9, 2.0], "stall-green": [3.4, 1.8], "stall-gold": [3.6, 1.9], "stall-bread": [3.4, 1.8], "stall-blue": [3.8, 2.0],
+  "fruit-crate": [0.9, 0.9], "veg-basket": [1.1, 1.0], "wheelbarrow": [2.2, 0.8], "hay": [1.5, 1.1], "map-table": [1.6, 1.0], "cart": [2.6, 1.4], "cheese-table": [1.3, 1.0], "cloth-shelf": [1.8, 0.6],
+  "sack-pile": [1.1, 0.9], "woodpile": [2.2, 1.4], "ingots": [1.3, 1.0], "crate-stack": [1.0, 1.0], "till-scale": [1.1, 0.8], "weapon-display": [2.1, 0.7], "rack-weapons": [1.4, 0.6], "trunk": [1.3, 0.8],
+  "plant-large": [0.8, 0.8], "banner-pole": [0.4, 0.4], "flower-box": [2.1, 0.8], "well": [1.8, 1.8] },
+ "stations": [
+  { "id": "materials", "model": "materials", "u": -10.2, "v": -8.1, "rot": 90, "size": [5.4, 2.9], "door": [-7.1, -8.9], "vendor": [-7.9, -7.4], "face": "SE" },
+  { "id": "equipment", "model": "equipment", "u": 6.0, "v": -9.55, "rot": 0, "size": [5.4, 2.6], "door": [6.6, -7.3], "vendor": [5.5, -7.6], "face": "SW" },
+  { "id": "orders", "model": "orders", "u": -4.05, "v": -1.9, "rot": 0, "size": [5.0, 2.2], "door": [-4.0, 0.4] },
+  { "id": "myshop", "model": "stall-red", "u": -2.2, "v": -9.6, "rot": 0, "size": [4.4, 2.2], "door": [-2.4, -7.4] }
+ ],
+ "props": [
+  { "model": "bench", "u": -9.7, "v": 0.7 }, { "model": "bench", "u": -7.3, "v": 0.7 },
+  { "model": "flower-bed", "u": -10.55, "v": -1.0 }, { "model": "flower-bed", "u": -7.95, "v": -1.0 },
+  { "model": "lamp-post", "u": -8.2, "v": -10.55 }, { "model": "lamp-post", "u": 11.4, "v": -8.3 }, { "model": "lamp-post", "u": 2.8, "v": -2.1 },
+  { "model": "lamp-post", "u": 11.3, "v": 11.3 }, { "model": "lamp-post", "u": -11.3, "v": 1.95 },
+  { "model": "stall-veg", "u": 9.05, "v": -2.1 }, { "model": "stall-green", "u": 5.0, "v": -2.1 },
+  { "model": "fruit-crate", "u": 6.85, "v": -0.45 }, { "model": "veg-basket", "u": 10.8, "v": -0.35 },
+  { "model": "wheelbarrow", "u": 8.7, "v": 0.8 }, { "model": "hay", "u": 11.1, "v": 1.25 },
+  { "model": "stall-gold", "u": 8.9, "v": 3.1 }, { "model": "map-table", "u": 5.85, "v": 3.3 }, { "model": "cart", "u": 9.9, "v": 5.75 },
+  { "model": "cheese-table", "u": -10.9, "v": 3.35, "rot": 90 }, { "model": "stall-bread", "u": -10.85, "v": 6.0, "rot": 90 },
+  { "model": "stall-blue", "u": -10.8, "v": 9.85, "rot": 90 }, { "model": "cloth-shelf", "u": -9.1, "v": 10.7, "rot": 90 },
+  { "model": "sack-pile", "u": -10.7, "v": -2.95 }, { "model": "woodpile", "u": -10.6, "v": -4.4 }, { "model": "ingots", "u": -9.0, "v": -2.75 },
+  { "model": "crate-stack", "u": -6.9, "v": -10.2 }, { "model": "till-scale", "u": 0.8, "v": -8.2 },
+  { "model": "weapon-display", "u": 3.4, "v": -7.6 }, { "model": "rack-weapons", "u": 8.2, "v": -7.6 },
+  { "model": "trunk", "u": 9.7, "v": -9.9 }, { "model": "plant-large", "u": 11.15, "v": -10.1 },
+  { "model": "banner-pole", "u": -2.1, "v": 11.4 }, { "model": "banner-pole", "u": 3.1, "v": 11.4 },
+  { "model": "flower-box", "u": 5.5, "v": 10.6, "rot": 90 }, { "model": "flower-box", "u": 5.5, "v": 7.9, "rot": 90 },
+  { "model": "well", "u": 8.8, "v": 9.6 }, { "model": "plant-large", "u": 11.1, "v": 9.6 }
+ ]
+}
