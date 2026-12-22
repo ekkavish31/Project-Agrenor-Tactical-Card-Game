@@ -1090,7 +1090,7 @@
     try { await wait(reduced ? Math.min(220, duration) : duration) } finally { u._chg = null }
   }
   async function heroAction(r) {
-    const h = FB.hero(st), m = r.target || FB.monster(st); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
+    const h = FB.hero(st), m = r.target || FB.monster(st); h._far = !r.leap && !!m && m !== h && FB.dist(h, m) > (h.weapon === 'spear' ? 2 : 1); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
     if (r.self) {
       const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card) && heroLookOf(h)==='male';
       if(drink) h._act={kind:'drink'};
@@ -1197,7 +1197,7 @@
   /* any AI attack (monster on hero/companion, companion on monster). Full cut-scene when the hero is hit, on crits, knock-outs and bosses;
      a quick push-in without bars otherwise so a big fight keeps moving */
   async function unitAttack(a, t, s) {
-    a.dir = dirTo(a, t); const M = window.MonsterArt, isMon = a.side === 'monster', fxk = isMon ? (MON[a.kind]?.fx || 'sword') : (a.fx || 'sword');
+    a._far = FB.dist(a, t) > ((a.weapon || ALLYW[a.key]) === 'spear' ? 2 : 1); a.dir = dirTo(a, t); const M = window.MonsterArt, isMon = a.side === 'monster', fxk = isMon ? (MON[a.kind]?.fx || 'sword') : (a.fx || 'sword');
     const strikePose = isMon && a.kind === 'pumpkinBoss' && FB.dist(a, t) > 1 ? 'cast' : 'strike';
     const tw = isMon ? M?.timing?.(a.kind, a.dir, 'windup') : null, ts = isMon ? M?.timing?.(a.kind, a.dir, strikePose) : null;
     const isHero = t === FB.hero(st), down = t.hp <= 0, guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, down); holdHp(s.counter ? [t, a] : [t]);
@@ -1950,6 +1950,8 @@
     if (S.r) { const d = Math.exp(-(t - S.at) / S.tau); if (d < .02) S.r = null; else for (const k of K) m[k] += S.r[k] * d }
     S.m = m; S.last = t; return m;
   }
+  /* v98.1546 · the PICTURE IS NEVER STRETCHED (owner 22 Dec 2026: "ระวังโค้ดขยับไปเปลี่ยนภาพต้นแบบจนสัดส่วนเพี้ยน"): a pose moves and leans the whole picture about the feet, sx = sy = 1.
+     Only a fighter with no fallen picture of their own is still squashed into a slump. */
   function poseTarget(u, t) {
     const name = u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle';
     if (u._rdy && name === 'windup' && u.hp > 0) { if (u._lp !== name) { u._lp = name; u._pt = t } return u._stance && window.HeroStances ? window.HeroStances.breath(u, t) : readyMotion(u, t, !!u._edPose) }   /* v98.1444 · a stance picture breathes around the feet */
@@ -1958,13 +1960,19 @@
     if (name === 'idle' && u.hp > 0 && !OLDPOSE) { const k = Math.sin(t * .0032 + (u.id?.length || 0) * 1.3) * .012; m.sy = 1 + k; m.sx = 1 - k * .5 }   /* v98.251 · a slow breath so a one-picture idle is not frozen */
     if (OLDPOSE || u._edPose) return m;   /* a multi-frame editor pose carries its own motion; a single picture still gets the lean / lunge */
     const PRF = !OLDPOSE ? profOf(u) : null;
+    /* v98.1546 · FROM AFAR (bow, tome, any spell, any blow at a target out of arm's reach) the feet stay planted: a small draw back, then a short recoil AWAY from the target — no lunge (owner 22 Dec 2026: "ธนูหรือพวกโจมตีไกลไม่ควรโยกไปด้านหน้าเยอะ") */
+    if ((name === 'windup' || name === 'strike') && (u._far || u._act?.kind === 'cast' || ['bow', 'tome'].includes(u.weapon || ALLYW[u.key]))) {
+      const up = ['NE', 'NW'].includes(u.dir) ? 1 : -1;
+      if (name === 'windup') { const k = ease(e / 260); return Object.assign(m, { dx: -fs * 2 * k, dy: up * .6 * k, rot: -fs * .025 * k, wpn: -fs * 75 * k }) }
+      const k = ease(e / 60), d = 1 - ease((e - 90) / 260); return Object.assign(m, { dx: -fs * 3.5 * k * d, dy: up * 1.2 * k * d, rot: -fs * .035 * k * d, wpn: fs * (-75 + 170 * k) * d });
+    }
     if (name === 'windup') { const k = ease(e / (PRF?.windMs || 200)); const h = 1 - Math.exp(-Math.max(0, e - 160) / 260), up = ['NE', 'NW'].includes(u.dir) ? 1 : -1;   /* v98.1546 · the coil keeps sinking while the blow is held (it stood still for up to half a second), one step back along the ground */
-      Object.assign(m, { dx: -fs * (8 * k + 5 * h), dy: up * (2.5 * k + 1.5 * h), rot: -fs * (.10 * k + .05 * h), sx: 1 + .03 * k + .015 * h, sy: 1 - .05 * k - .03 * h, wpn: -fs * 75 * k }) }
-    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1; Object.assign(m, { dx: b.dx, dy: up * Math.abs(b.dx) * .4 - 4 * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), rot: b.rot, sx: b.sx, sy: b.sy, wpn: fs * (-75 + 170 * k) * d }) }
-    else if (name === 'strike') { const k = ease(e / 90), d = 1 - ease((e - 220) / 320); Object.assign(m, { dx: fs * 18 * k * d, dy: -2 * k * d, rot: fs * .17 * k * d, sx: 1 - .03 * k * d, sy: 1 + .05 * k * d, wpn: fs * (-75 + 170 * k) * d }) }
-    else if (name === 'hit') { const k = Math.exp(-e / 170); Object.assign(m, { dx: -fs * 9 * k, rot: -fs * .13 * k, sy: 1 - .04 * k }) }
-    else if (name === 'guard') { const k = ease(e / 130); Object.assign(m, { dx: -fs * 3 * k, sx: 1 + .04 * k, sy: 1 - .08 * k, wpn: -fs * 40 * k }) }
-    else if (name === 'down') { const k = ease(e / 520); Object.assign(m, { rot: -fs * .2 * k, dy: 7 * k, sx: 1 + .07 * k, sy: 1 - .3 * k }) }   /* v98.610 · a slump (sink + squash), not lying sideways */
+      Object.assign(m, { dx: -fs * (8 * k + 5 * h), dy: up * (2.5 * k + 1.5 * h), rot: -fs * (.10 * k + .05 * h), wpn: -fs * 75 * k }) }
+    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1; Object.assign(m, { dx: b.dx, dy: up * Math.abs(b.dx) * .4 - 4 * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), rot: b.rot, wpn: fs * (-75 + 170 * k) * d }) }
+    else if (name === 'strike') { const k = ease(e / 90), d = 1 - ease((e - 220) / 320); Object.assign(m, { dx: fs * 18 * k * d, dy: -2 * k * d, rot: fs * .17 * k * d, wpn: fs * (-75 + 170 * k) * d }) }
+    else if (name === 'hit') { const k = Math.exp(-e / 170); Object.assign(m, { dx: -fs * 9 * k, rot: -fs * .13 * k }) }
+    else if (name === 'guard') { const k = ease(e / 130); Object.assign(m, { dx: -fs * 3 * k, wpn: -fs * 40 * k }) }
+    else if (name === 'down') { const k = ease(e / 520); const own = u.key === 'sib' || u === FB.hero(st) || !!im(`assets/tactics/${u.key}_se_down.webp`); Object.assign(m, own ? { dy: 3 * k } : { rot: -fs * .2 * k, dy: 7 * k, sx: 1 + .07 * k, sy: 1 - .3 * k }) }   /* v98.610 · a slump (sink + squash), not lying sideways */
     return m;
   }
   function weapon(g, def, hand, left, top, size, angle) {
