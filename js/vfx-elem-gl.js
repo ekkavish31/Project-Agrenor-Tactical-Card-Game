@@ -117,39 +117,46 @@ void main(){
   sum+=pal(.55+.45*n)*cres*(.40+.75*n)*.95+pal(.40)*tail*.36;
  }
  if(el>=0.&&near>.5){
-  float k0=smoothstep(0.,.10,el)*(1.-smoothstep(1.15,1.8,el));
+  float k0=smoothstep(0.,.05,el)*(1.-smoothstep(1.15,1.8,el));
+  // the blow: the air is squeezed outward (the scene bends with it) and a gale tears on past him
+  float br=1.45*(1.-exp(-el*5.5)),bw=exp(-pow((rr-br)/.20,2.))*exp(-el*3.4),bz=fbm(vec3(normalize(rv+.01)*3.2+sd,rr*2.5-el*4.));
+  vec2 push=normalize(rv+.01)*bw*34.;bg=texture2D(u_bg,clamp(v_uv-vec2(push.x,-push.y)/u_size,0.,1.)).rgb;
+  sum+=pal(.62)*bw*smoothstep(.40,.78,bz)*.95*mix(1.,.6,me);
+  vec2 gl=vec2(dot(rv,dir),dot(rv,nor))/H;float gn=fbm(vec3(gl.x*1.3-el*7.5,gl.y*13.+sin(gl.x*3.)*.5,sd)),ga=smoothstep(.50,.74,gn)*exp(-pow(gl.y/(.34+.16*max(gl.x,0.)),2.))*smoothstep(-.55,.05,gl.x)*smoothstep(1.65,.5,gl.x)*exp(-el*3.6);
+  bg=mix(bg,vec3(.88,1.,.95),sat(ga*.80)*mix(1.,.5,me));sum+=pal(.60)*ga*.55*mix(1.,.5,me);
+  float fb=fbm(vec3(normalize(rv+.01)*2.6,rr*2.4-el*3.)),fl=smoothstep(1.,.1,rr/(.20+.70*(1.-exp(-el*10.)))+(fb-.5)*1.4)*exp(-el*8.);sum+=pal(sat(.35+fl))*fl*.95*mix(1.,.5,me);
   // the whirl: a cone of turning air, front half over the body, back half behind it
-  float rise=1.55*(1.-exp(-el*5.5)),w=(.33+.17*up+.05*sin(up*5.-el*7.))*(1.+.25*exp(-el*5.)),cx=.05*sin(up*4.-el*5.)*up;
+  float rise=1.65*(1.-exp(-el*9.)),w=(.36+.24*up+.05*sin(up*5.-el*9.))*(1.+.45*exp(-el*5.)),cx=.05*sin(up*4.-el*5.)*up;
   float xn=(q.x/H-cx)/w,in1=1.-smoothstep(.78,1.03,abs(xn));
   float tall=smoothstep(-.10,.03,up-.02+.10*sqrt(max(0.,1.-xn*xn)))*(1.-smoothstep(rise*.62,rise,up));
   if(in1*tall>.002){
-   float th=asin(clamp(xn,-1.,1.)),spin=el*8.5-up*2.4,rim=pow(abs(xn),3.);
+   float th=asin(clamp(xn,-1.,1.)),spin=el*13.-up*2.4,rim=pow(abs(xn),3.);
    float nf=fbm(vec3(cos(th+spin)*.85,sin(th+spin)*.85,up*10.-el*2.2+th*.5)),nb=fbm(vec3(cos(3.14-th+spin)*.85,sin(3.14-th+spin)*.85,up*10.-el*2.2-th*.5));
    // bands of air climb it in a screw; noise tears and thins them
-   float pt=.40,bf=fract((up-(th+el*8.5)*pt/6.2832*2.+(nf-.5)*.10)/pt)-.5,bb=fract((up-(3.1416-th+el*8.5)*pt/6.2832*2.+(nb-.5)*.10)/pt)-.5;
+   float pt=.40,bf=fract((up-(th+el*13.)*pt/6.2832*2.+(nf-.5)*.10)/pt)-.5,bb=fract((up-(3.1416-th+el*13.)*pt/6.2832*2.+(nb-.5)*.10)/pt)-.5;
    float sf=exp(-bf*bf*(16.+34.*(1.-nf)))*smoothstep(.12,.46,nf),sb=exp(-bb*bb*(16.+34.*(1.-nb)))*smoothstep(.12,.46,nb);
-   vec2 off=vec2(cos(th),.25)*(nf-.5)*17.*k0*tall*in1;bg=texture2D(u_bg,clamp(v_uv+off/u_size,0.,1.)).rgb;
+   vec2 off=vec2(cos(th),.25)*(nf-.5)*(17.+30.*exp(-el*4.))*k0*tall*in1;bg=texture2D(u_bg,clamp(v_uv+off/u_size,0.,1.)).rgb;
    float dusty=smoothstep(.55,.0,up);
    vec3 air=mix(vec3(.80,1.0,.92),vec3(.74,.68,.50),dusty*.62);
    float o=(sf*(.86+.30*rim)*mix(1.,.62,me)+sb*.52*behind)*in1*tall*k0;
-   bg=mix(bg,air*(.72+.55*nf),sat(o));sum+=pal(.62)*sf*sf*(.34+.55*rim)*in1*tall*k0*mix(1.,.55,me);
+   bg=mix(bg,air*(.72+.55*nf),sat(o));sum+=pal(.62)*sf*sf*(.34+.55*rim+.9*exp(-el*4.))*in1*tall*k0*mix(1.,.55,me);
   }
   // the cut itself: two broad strokes of air, gone at once
-  for(int k=0;k<1;k++){float fk=float(k),tt=el-fk*.07;if(tt<0.||tt>.34)continue;vec2 l=rot((fk<.5?.62:-.75))*rv/H;float x=l.y-.32*l.x*l.x*(fk<.5?1.:-1.),se=1.-smoothstep(.25,.62,abs(l.x-(-.35+tt*3.2)*.6));
-   float n=fbm(vec3(l.x*4.,x*26.,fk+sd)),b=exp(-pow(x/(.012+.030*(1.-abs(l.x))),2.))*se*exp(-tt*8.);sum+=pal(.55+.45*n)*b*(.35+1.3*n)*1.3;}
+  for(int k=0;k<5;k++){float fk=float(k),tt=el-fk*.055;if(tt<0.||tt>.34)continue;float ag=.62-1.32*mod(fk,2.)+(hash(fk+3.+sd)-.5)*.5;vec2 l=rot(ag)*(rv-vec2(hash(fk+5.)-.5,(hash(fk+6.)-.5)*1.3)*H*.30*step(.5,fk))/H;float cv=(hash(fk+8.)<.5?-1.:1.)*.36,x=l.y-cv*l.x*l.x,se=1.-smoothstep(.30,.80,abs(l.x-(-.40+tt*4.2)*.6));
+   float n=fbm(vec3(l.x*4.,x*26.,fk+sd)),b=exp(-pow(x/(.010+.036*(1.-sat(abs(l.x)))),2.))*se*exp(-tt*8.);sum+=pal(.58+.42*n)*b*(.45+1.3*n)*(k==0?1.35:.95)*mix(1.,.55,me);}
   // dust is pushed out over the ground
-  float R=.25+.95*(1.-exp(-el*3.2)),dn=fbm(vec3(fp*3.0,el*.8+sd)),du=exp(-pow((r-R+(dn-.5)*.35)/.17,2.))*smoothstep(.35,.7,dn)*exp(-el*1.9);
-  bg=mix(bg,vec3(.70,.66,.52),du*.55*(q.y<0.?behind:1.));
+  float R=.25+1.25*(1.-exp(-el*4.2)),dn=fbm(vec3(fp*3.0,el*.8+sd)),du=exp(-pow((r-R+(dn-.5)*.35)/.24,2.))*smoothstep(.30,.62,dn)*exp(-el*1.9);
+  bg=mix(bg,vec3(.78,.73,.58),sat(du*.95)*(q.y<0.?behind:1.));
   // leaves ride the whirl
-  for(int k=0;k<15;k++){
-   float fi=float(k),a=el-hash(fi+3.)*.30,life=1.0+.5*hash(fi+5.);if(a<0.||a>life)continue;
-   float u=a/life,y=.06+u*(.9+.7*hash(fi+7.)),ph=fi*2.4+a*(8.+2.*hash(fi+8.)),rad=(.36+.20*y)*(1.+.5*u*u),dep=cos(ph);
+  for(int k=0;k<24;k++){
+   float fi=float(k),a=el-hash(fi+3.)*.22,life=1.0+.5*hash(fi+5.);if(a<0.||a>life)continue;
+   float u=a/life,y=.06+u*(.9+.7*hash(fi+7.)),ph=fi*2.4+a*(12.+3.*hash(fi+8.)),rad=(.36+.20*y)*(1.+.5*u*u),dep=cos(ph);
    vec2 c=vec2(sin(ph)*rad*H,-y*H+dep*H*.06),e=rot(ph*1.4+fi)*(q-c)/(H*(.042+.018*hash(fi+9.)));e.y/=max(.55,abs(sin(a*9.+fi)));if(dot(e,e)>2.)continue;
    float o=(1.-smoothstep(.75,1.,abs(e.y)/max(.02,.44*(1.-e.x*e.x))+step(1.,abs(e.x))*2.))*(1.-smoothstep(.75,1.,u))*(dep<0.?behind:1.);
    vec3 lc=mix(vec3(.62,.40,.10),vec3(1.0,.84,.34),step(0.,e.y)*.6+.4*hash(fi+14.));cov=mix(cov,lc,o);ca=max(ca,o);
   }
  }
-` + END,
+` + CHIPS(22, '1.75') + END,
 
     /* the ground breaks open toward the target → boulders heave up round him, dust */
     earth: `
@@ -160,7 +167,12 @@ void main(){
   vec2 l=vec2(dot(px-G,gd),dot(px-G,vec2(-gd.y,gd.x)));float x=l.x/gl,shown=step(0.,x)*smoothstep(f+.01,f-.03,x)*(1.-smoothstep(.6,1.2,el))*step(x,1.);
   float jag=(n3(vec3(l.x*.055,sd,1.))-.5)*H*.13+(n3(vec3(l.x*.19,sd,2.))-.5)*H*.05,w=H*(.012+.026*n3(vec3(l.x*.09,sd,5.)))*(1.-smoothstep(.2,1.,el)*.7),y=abs(l.y-jag);
   float cr=(1.-smoothstep(w*.7,w*1.3,y))*shown*behind,lip=exp(-pow((y-w*1.7)/(w*.7),2.))*shown*behind*step(l.y,jag);
-  bg=mix(bg,vec3(.055,.035,.02),cr*.88);bg=mix(bg,vec3(.50,.38,.24),lip*.55);sum+=pal(.35)*cr*exp(-y*y/(w*w*.18))*(.9*exp(-max(0.,el)*3.));
+  bg=mix(bg,vec3(.055,.035,.02),cr*.88);bg=mix(bg,vec3(.50,.38,.24),lip*.55);
+  float hotk=exp(-max(0.,el)*3.4),lagx=max(0.,f-x),tr=shown*exp(-lagx*1.5)*hotk;
+  sum+=(pal(.62)*cr*exp(-y*y/(w*w*.5))*1.5+u_hot.rgb*cr*exp(-y*y/(w*w*.12))*.9)*exp(-lagx*1.1)*hotk;
+  sum+=pal(.42)*exp(-pow(y/(H*.085),2.))*tr*.95*behind+pal(.30)*exp(-pow(y/(H*.24),2.))*tr*.42;   // the ground is lit on both sides
+  float hg=max(0.,jag-l.y),ray=smoothstep(.36,.72,fbm(vec3(l.x*.075,hg*.012-t*3.,sd+4.)));sum+=pal(.50)*ray*exp(-hg/(H*.20))*step(l.y,jag)*tr*exp(-lagx*2.5)*1.15*behind;   // light stands up out of the crack
+  vec2 hd=px-(G+gw*f+vec2(0.,-H*.03));sum+=(u_hot.rgb*bell(hd/(H*vec2(.085,.055)))*1.5+pal(.55)*bell(hd/(H*vec2(.26,.17)))*1.05)*step(GO,t)*(1.-smoothstep(-.02,.06,el));
   for(int k=0;k<9;k++){   // the ground jumps where the crack has just passed
    float fi=float(k),at=(fi+.6)/9.6,a=(t-GO)-at*(HIT-GO);if(a<0.||a>.55)continue;
    vec2 c=G+gw*at+vec2((hash(fi+2.+sd)-.5)*H*.10,-H*(1.25*a-3.6*a*a)*(.6+.7*hash(fi+4.)));if(c.y>G.y+gw.y*at+H*.02)continue;
@@ -174,17 +186,19 @@ void main(){
   float an=atan(fp.y,fp.x),cn=1.-abs(2.*fbm(vec3(cos(an)*2.2+sd,sin(an)*2.2,r*1.1))-1.),reach=.95*(1.-exp(-el*9.));
   float cr=smoothstep(.90-.10*(1.-r),.985,cn)*smoothstep(reach,reach-.25,r)*behind*(1.-smoothstep(1.2,1.8,el));
   bg=mix(bg,vec3(.05,.03,.02),cr*.85);sum+=pal(.38)*cr*exp(-el*3.2)*.8;
-  // boulders: far row behind the body, near row low
-  for(int k=0;k<12;k++){
-   float fi=float(k),back=step(fi,5.5),j=back>.5?fi/5.:(fi-6.)/5.,sx=(j-.5)*2.,a=el-.10*hash(fi+sd)-(back>.5?0.:.03);if(a<0.)continue;
+  // boulders in a ring: 0–5 behind him, 6–13 beside and before him (drawn over his shins), each row nearer and lighter
+  for(int k=0;k<14;k++){
+   float fi=float(k),back=step(fi,5.5),j=back>.5?fi/5.:fi<7.5?(fi-6.):(fi-8.)/5.,sx=(j-.5)*2.;if(back<.5&&fi>7.5)sx*=.80;
+   float arc=sqrt(max(0.,1.-sx*sx)),a=el-.09*hash(fi+sd)-(back>.5?0.:.04);if(a<0.)continue;
    float rise=(1.-exp(-a*15.)*cos(a*17.))*(1.-smoothstep(1.05,1.6,el+.2*hash(fi+3.)));if(rise<.02)continue;
-   float W=H*(back>.5?.150:.088)*(.80+.45*hash(fi+4.)),L=W*(back>.5?3.3:1.35)*(.85+.4*hash(fi+5.))*(1.-.25*abs(sx));
-   vec2 base=vec2(sx*H*.46,(back>.5?-.05:.11)*H*(1.-.55*sx*sx)),e=q-base;if(e.y>H*(.055*sqrt(max(0.,1.-pow(e.x/(W*1.1),2.)))+.020*(n3(vec3(q.x*.12,fi,sd))-.5)))continue;   // it stands in the ground
-   vec2 c=vec2(0.,L*(1.-rise)*1.0-L*.42);e=rot(-sx*.42-(hash(fi+7.)-.5)*.3)*(e-c)/vec2(W,L);if(dot(e,e)>2.6)continue;
+   float W=H*(back>.5?.135:.122)*(.80+.45*hash(fi+4.)),L=back>.5?W*3.3*(.80+.4*hash(fi+5.)):H*(.150+.15*sx*sx)*(.85+.4*hash(fi+5.));
+   vec2 base=vec2(sx*H*.50+(hash(fi+9.)-.5)*H*.05,(back>.5?-.15*arc:.03+.20*arc)*H),e=q-base;if(e.y>H*(.055*sqrt(max(0.,1.-pow(e.x/(W*1.1),2.)))+.020*(n3(vec3(q.x*.12,fi,sd))-.5)))continue;   // it stands in the ground
+   float foot=sat(-e.y/(H*.10));
+   vec2 c=vec2(0.,L*(1.-rise)*1.0-L*.42);e=rot(-sx*.46-(hash(fi+7.)-.5)*.35)*(e-c)/vec2(W,L);if(dot(e,e)>2.6)continue;
    vec3 st=stone(e,fi*1.3+sd);float o=smoothstep(0.,.035,st.z)*(back>.5?behind:1.);if(o<.004)continue;
    float gr=fbm(vec3(q*17./H,fi)),vein=pow(1.-abs(2.*n3(vec3(e*3.2,fi+sd))-1.),14.);
-   vec3 col=u_rock.rgb*(.45+2.1*st.x)*(.78+.44*gr);col*=1.-.28*vein;col*=mix(.45,1.,smoothstep(-.02,.16,-(q.y-base.y)/H));
-   col+=pal(.35)*(.25*exp(-el*5.))*smoothstep(.25,0.,-(q.y-base.y)/H);
+   vec3 col=u_rock.rgb*(.40+2.1*st.x)*(.78+.44*gr)*(back>.5?.74:.92+.22*arc);col*=1.-.28*vein;col*=mix(.40,1.,foot)*mix(.62,1.,smoothstep(0.,.13,st.z));
+   col+=pal(.42)*(.55*exp(-el*4.5))*(1.-foot);
    cov=mix(cov,col,o);ca=max(ca,o);
   }
   // the blow throws up earth: a dome of dust, warm inside for a moment
@@ -239,15 +253,17 @@ void main(){
 #define CHIPLIT .0
 ` + LIB + `
  {
-  float come=smoothstep(GO-.05,HIT,t),leave=smoothstep(.75,1.75,el),k0=come*(1.-leave);
+  float come=smoothstep(GO-.06,HIT-.06,t),leave=smoothstep(.75,1.75,el),k0=come*(1.-leave);
   float top=mix(5.2,-.05,pow(come,1.6)),x=q.x/H,y=max(up,0.);
   // shafts: each its own width, brightness and slow drift; dust in the light makes it uneven
   float lean=x-y*.055,sh=0.,w0=.33*(1.-.35*leave);
-  for(int k=0;k<6;k++){float fi=float(k),c=(hash(fi+2.+sd)-.5)*.50+sin(t*.8+fi*2.)*.018,w=.030+.085*hash(fi+4.);sh+=exp(-pow((lean-c*(1.+y*.10))/w,2.))*(.35+.65*hash(fi+6.))*(.72+.28*sin(t*(2.+fi*.6)+fi));}
+  for(int k=0;k<6;k++){float fi=float(k),c=(hash(fi+2.+sd)-.5)*.44+sin(t*.8+fi*2.)*.018,w=.030+.085*hash(fi+4.);sh+=exp(-pow((lean-c*(1.+y*.10))/w,2.))*(.35+.65*hash(fi+6.))*(.72+.28*sin(t*(2.+fi*.6)+fi));}
   float dustn=fbm(vec3(lean*7.,y*1.6+t*.55,t*.25+sd)),env=exp(-pow(lean/w0,2.));
-  float col=(sh*.52+env*.34)*(.55+.80*dustn)*smoothstep(top-.35,top+.55,up+.45)*step(-.12,up)*smoothstep(-.10,.05,up+.06*sqrt(max(0.,1.-pow(x/.4,2.))));
-  col*=k0*(1.+.45*exp(-max(el,0.)*7.)*step(0.,el))*(1.-.80*smoothstep(1.1,2.7,up));
-  float veil=sat(col*.62);bg=mix(bg,mix(vec3(1.,.90,.64),vec3(1.,.98,.90),veil),veil*.62*mix(1.,.40,me));sum+=vec3(1.,.80,.44)*col*.22*mix(1.,.5,me)+u_hot.rgb*pow(veil,3.)*.35*mix(1.,.4,me);
+  float col=(sh*.34+env*.60)*(.55+.80*dustn)*smoothstep(top-.35,top+.55,up+.45)*step(-.12,up)*smoothstep(-.10,.05,up+.06*sqrt(max(0.,1.-pow(x/.4,2.))));
+  col*=k0*(1.+1.55*exp(-max(el,0.)*7.))*(1.-.50*smoothstep(1.4,3.4,up));
+  float veil=sat(col*.62);bg=mix(bg,mix(vec3(1.,.90,.64),vec3(1.,.98,.90),veil),veil*.70*mix(1.,.40,me));sum+=vec3(1.,.80,.44)*col*.42*mix(1.,.32,me)+u_hot.rgb*pow(veil,3.)*.42*mix(1.,.18,me);
+  float hy=up-top;sum+=(u_hot.rgb*exp(-pow(x/.13,2.)-pow(hy/(hy>0.?.75:.16),2.))*1.3+pal(.48)*exp(-pow(x/.36,2.)-pow(hy/(hy>0.?1.1:.34),2.))*.85)*step(GO-.05,t)*(1.-smoothstep(-.03,.12,el))*mix(1.,.6,me);   // the head of the falling light
+
   if(el>=0.&&near>.5){
    float R=.16+.74*(1.-exp(-el*3.4)),n=fbm(vec3(fp*3.4,el*.6+sd));
    sum+=(pal(.50+.4*n)*exp(-pow((r-R+(n-.5)*.16)/.10,2.))*exp(-el*2.3)*1.05+pal(.34)*exp(-r*r/(.20+.25*R))*.62*(1.-leave)*(.65+.6*n))*behind;
