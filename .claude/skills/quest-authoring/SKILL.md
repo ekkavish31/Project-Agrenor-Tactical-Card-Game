@@ -16,8 +16,8 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 ## 1. ข้อมูลของเควสอยู่ที่ไหน
 | ชนิด | ที่อยู่ |
 |---|---|
-| ขั้นบทนำ | `js/story-quests.js` `STEPS` (`Story.steps` · 34 ขั้น) — `id tag chapter title goal hint talk place spot exit targets check begin tick onSpot acts intro outro reward skip progress todo` · `talkStep()` `:64` (คุยแล้วผ่าน + ปุ่ม "เดินอัตโนมัติ") · `SPOT` (ของในถนน) |
-| สถานะบทนำ | `s.village.story {mode, i, data[stepId], v}` · `migrate()` `:342` แปลงตำแหน่งเซฟรุ่นเก่า **ตาม id ขั้น** (`OLD_IDS` `V2_IDS`…`V5_IDS` · `STORY_V`) — แทรก/ลบ/ย้ายขั้น = ต้องเพิ่มรุ่นใหม่ |
+| ขั้นบทนำ | `js/story-quests.js` `STEPS` (`Story.steps` · 39 ขั้น) — `id tag chapter title goal hint talk place spot exit targets check begin tick onSpot acts intro outro reward skip progress todo` · `talkStep()` `:64` (คุยแล้วผ่าน + ปุ่ม "เดินอัตโนมัติ") · `SPOT` (ของในถนน) |
+| สถานะบทนำ | `s.village.story {mode, i, data[stepId], v}` · `migrate()` `:342` แปลงตำแหน่งเซฟรุ่นเก่า **ตาม id ขั้น** (`OLD_IDS` `V2_IDS`…`V5_IDS` `V6_LEN` · `STORY_V`) — แทรก/ลบ/ย้ายขั้น = ต้องเพิ่มรุ่นใหม่ |
 | ◆ ในหมู่บ้าน | `Story.questTargets()` → `js/town-quest.js` (`npcPlace` `:30` อ่านตารางคนจริง · ◆ ตามตัวคน) · `js/place-people.js` · `js/interior.js` · `placeLock` เปิดเฉพาะที่ที่ขั้นต้องใช้ + ที่ที่คนที่ต้องคุยอยู่ตอนนั้น |
 | ตารางคน | `js/village-life.js` `P[id].sched` `[[ชม.เริ่ม, ชม.จบ, ที่, งาน]]` · `homeOf` · ผังหมู่บ้าน `js/village-core.js:17` PLACES + `js/village-layout-v67.js` |
 | ศึกในบทนำ | `questBattle` `:292` (แพะ · ฟักทอง → `onSpot` เขียนธงเฉพาะเมื่อชนะ) · `startRaid` `:310` (`d.won` เฉพาะชนะ `:320`) · ศึกบนแผนที่โลกนับ `battles/kills` เฉพาะชนะ `js/world-map.js:1387` · รีโหลดกลางศึก `resumeFight` `:432` + `js/resume.js` |

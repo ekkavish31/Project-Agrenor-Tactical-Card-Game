@@ -34,7 +34,7 @@ const findings = [], add = (sev, key, text) => findings.push({ sev, key, text })
       const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(), er = [];
       p.on('pageerror', e => er.push(e.message.slice(0, 140)));
       p.on('console', m => { if (m.type() === 'error' && /Uncaught|TypeError|ReferenceError|SyntaxError/.test(m.text())) er.push('frame: ' + m.text().slice(0, 140)) });
-      const g = JSON.parse(fx.keys['three-card-forge-v4']); g.minutes = h * 60; g.village.story = { ...g.village.story, v: 6, mode: 'active', i: k, data: {}, closed: false };
+      const g = JSON.parse(fx.keys['three-card-forge-v4']); g.minutes = h * 60; g.village.story = { ...g.village.story, v: 7, mode: 'active', i: k, data: {}, closed: false };
       const keys = { ...fx.keys, 'three-card-forge-v4': JSON.stringify(g), ...(VIEW3D ? { 'fernvale-view-v1': '3d' } : {}) };
       await p.goto(BASE + 'tools/fixtures/saves/x'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, keys);
       await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(WAIT * (VIEW3D ? 2 : 1));

@@ -67,14 +67,16 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <script src="js/character-scale-adjust.js?v=v98.1313"></script>
 <script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1547"></script><script src="js/tactics-sprites.js?v=v98.1540"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1546"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1547"></script>
 <script src="js/weapon-anchors.js?v=v98.1549"></script>
-<script src="js/town-art.js?v=v98.1523"></script><script src="js/hero-follower.js?v=v98.1533"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1533"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1528"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1483"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/town-art.js?v=v98.1523"></script><script src="js/hero-follower.js?v=v98.1533"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1533"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/villager-draw.js?v=v98.1421"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1528"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1550"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1536"></script>
 <script src="js/vendor/three-glb.js"></script>
-<script src="js/town-hud.js?v=v98.1425"></script>
-<script src="js/console-ui.js?v=v98.1528"></script>
+<!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
+<script src="js/farm-crew.js?v=98.296"></script><script src="js/garden.js?v=v98.1550"></script><script src="js/home-farm.js?v=v98.1550"></script>
+<script src="js/town-hud.js?v=v98.1550"></script>
+<script src="js/console-ui.js?v=v98.1550"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout, FENCE_TYPES } from './js/town3d/towngen.js';
-import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js?v=v98.1528';
+import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js?v=v98.1550';
 import { walkGrid } from './js/town3d/nav.js';
 import { roadSpeed } from './js/town3d/road-speed.js';
 import { makeCompass } from './js/town3d/compass.js';
@@ -84,6 +86,7 @@ import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1533';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
+import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
 const seed = +(Q.get('seed') || 17), LOW = Q.get('q') === 'low' || matchMedia('(max-width:820px)').matches && Q.get('q') !== 'high';
@@ -104,10 +107,12 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 // v98.1526 · towns: js/town3d/layouts/plans/<town>[~<district>].json (tools/bake-town-plans.cjs) when baked, else generated live
 // 22 Dec 2026 · Fernvale's R18 look (approved in fernvale-r18d-review.html): its own plan, models (assets/village-town/3d-r18) and ground dressing
 // (js/town3d/r18.js). The older look stays behind ?r18=0 or localStorage fernvale-art-v1 = classic. ?farm=repaired shows the heroes' farm rebuilt.
-const R18 = !TM && !Q.has('replan') && !Q.has('seed') && (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })());
+const AT_FARM = Q.get('at') === 'farm';   // opened to work on the home farm (js/home-farm.js URL): the farm is part of the R18 town
+const R18 = !TM && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : R18 ? 'js/town3d/layouts/fernvale-r18-' + (Q.get('farm') === 'repaired' ? 'repaired' : 'wild') + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
 // v98.1530 · each town map has its own fountain, plaza paving and ring decor (js/town3d/fountains.js · tools/buildings/fountains.py)
+const FARM0 = R18 && PLAN && window.HomeFarm && window.Garden ? splitFarm(PLAN) : null;   // the home farm: what the player can change is drawn from the save (js/town3d/farm3d.js)
 if (R18 && PLAN) PLAN.lamps = [];   // the R18 plan has its own fountain and wrought lamps as models
 else if (PLAN) applyFountain(PLAN, TID); else if (fountainFor(TID)) K.fountain = fountainFor(TID).model;
 const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].map(a => a.model).filter(Boolean))
@@ -116,7 +121,7 @@ const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].m
     ...(lay?.fixed || []).flatMap(f => { const T = f.fence && FENCE_TYPES[f.fence.type]; return T ? ['', '-2', '-1', ...(T.post ? ['-post'] : []), '-gate'].map(x => T.base + x) : [] })]);
 if (!PLAN) for (const m of [fountainFor(TID)?.model, ...(fountainFor(TID)?.ring || [])]) if (m) names.add(m);
 const BASE = 'assets/village-town/3d/';
-if (R18 && PLAN) { names.add('plant-bush'); names.add('plant-bush-flowers') }   // the shrubs of the planted beds
+if (R18 && PLAN) { names.add('plant-bush'); names.add('plant-bush-flowers'); for (const m of FARM0?.models || []) names.add(m) }   // the shrubs of the planted beds
 const urlOf = n => { if (R18) return { glb: R18_DIR + n + '.glb.gz', site: R18_DIR + n + '.site.json' }; const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
 const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, names, urlOf, progress), R18 ? loadR18(THREE) : null]);
@@ -154,6 +159,8 @@ if (TM) {
 // the two village gates (the 2D village's exits 4 = south-west and 1 = north-east, in the plan's gateEnds order) → the world map
 const GATE_IDS = ['exit:gate4', 'exit:gate1'];
 if (!TM) L.props.filter(p => p.gate && p.of !== 'farm').forEach((p, i) => PLACES.push({ key: 'gate' + i, ids: [GATE_IDS[i] || 'exit:gate' + i], name: 'ประตูหมู่บ้าน', gate: true, msg: { id: GATE_IDS[i] || 'exit:gate' + i }, door: { x: p.x, z: p.z }, face: [0, 0] }));
+// the home farm: a place to walk to (town map, list), with no door to enter
+if (FARM0) PLACES.push({ key: 'farm', ids: ['farm'], name: 'ไร่หลังบ้าน', walkOnly: true, msg: { id: 'farm' }, door: { x: FARM0.gate[0], z: FARM0.gate[1] }, face: [0, 2] });
 // the walkable spot in front of a door
 for (const P of PLACES) { const c = NAV.nearestFree(P.door.x + P.face[0] * 0.6, P.door.z + P.face[1] * 0.6, 6); P.stand = c ? NAV.centre(...c) : [P.door.x, P.door.z] }
 const placeById = id => PLACES.find(P => P.ids.includes(id));
@@ -161,7 +168,7 @@ let HUD = null;   // js/town3d/hud3d.js (made once the renderer is up)
 // v98.1523 · the same places as the 2D village's `locations` (ids, names, actions), standing at the 3D doors, for the people / quest code
 const SH = window.V3DShim, uvOf = ([x, z]) => ({ u: SH.toU(x), v: SH.toV(z) });
 locations.length = 0;
-for (const P of PLACES) if (!P.gate && !P.link) { const m = P.msg, id = m.placeId || m.id;
+for (const P of PLACES) if (P.walkOnly) P.loc = { id: P.key, name: P.name }; else if (!P.gate && !P.link) { const m = P.msg, id = m.placeId || m.id;
   P.loc = { id, name: P.name, action: m.custom ? m.id : undefined, custom: !!m.custom, map: m.map, npc: /^npc\d+$/.test(id), heroHome: P.key === 'home' || undefined,
     x: 50, y: 50, w: 3, d: 3, h: 6, facing: 'SW', _door: uvOf(P.stand), _center: uvOf(P.b ? [P.b.x, P.b.z] : [P.door.x, P.door.z]) };
   locations.push(P.loc) }
@@ -178,6 +185,7 @@ r18?.materials(MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
 const built = buildTown(THREE, S, L, MODELS, { seed, N: LOW || r18 ? 2048 : 4096, foliage: +(Q.get('foliage') || (LOW ? r18 ? 0.28 : 0.4 : 1)) });   // v98.1523 · phones: 40 % of the leaf cards (js/town3d/scene.js thinFoliage)
 const dressed = r18?.dress({ S, L, MODELS, info, W, ground: built.ground, low: LOW });
+let FARM = null;   // js/town3d/farm3d.js, made below once the hero, the camera and the ways to walk exist
 const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normalize();   // fixed in the world: the light does not follow the camera
@@ -262,7 +270,7 @@ const keys = new Set(); let pending = null, suppressed = null, townActive = true
 // the quest code (walk to a goat, 📍 guide), the people code (walk up to talk) and travel() all set them, like on the 2D page.
 const SPEED = 3.2 /* m/s on grass; ×1.5 main road · ×1.25 lane (js/town3d/road-speed.js, 19 Dec 2026) */, RAD = 0.35, LIM = L.half - 2;
 const questFrozen = () => { try { return !!window.TownQuest?.frozen?.() } catch { return false } };
-const busy = () => !!$('cuMenu') || $('confirm').open || !townActive || questFrozen();
+const busy = () => !!$('cuMenu') || $('confirm').open || FARM?.modal() || !townActive || questFrozen();
 const talking = () => { const b = document.getElementById('npcTalk'); return !!(b && !b.hidden) };
 function stop() { path = []; destination = null }
 function walkTo(x, z, place) {
@@ -314,6 +322,7 @@ function arrived() {
 
 // ---- entering: the same "enter?" window as the 2D village, then the game decides (village-town-bridge.js arrived())
 function askEntry(P) {
+  if (P.walkOnly) { suppressed = P.key; return }
   if ($('confirm').open) return; if (window.ShiftWalk?.locked?.()) return;
   stop(); suppressed = P.key; pending = P;
   const d = $('confirm'); d.querySelector('h2').textContent = P.name;
@@ -347,6 +356,7 @@ function placeAt(cx, cy) {
   ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), C);
   let best = null, bd = 1e9;
   for (const P of PLACES) {
+    if (P.walkOnly) continue;
     if (P.gate || !P.b) { const q = toScreen(P.door.x, 1.5, P.door.z), d = Math.hypot(q[0] - cx, q[1] - cy); if (d < 60 && d < bd) { bd = d; best = P } continue }
     const I = info[P.b.model]; if (!I) continue;
     const c = Math.cos(P.b.rot), s = Math.sin(P.b.rot), box = new THREE.Box3();
@@ -380,12 +390,13 @@ R.domElement.addEventListener('pointerdown', e => {
   // it stays off until the button is pressed again (user, 20 Dec 2026). A click ON a villager or a quest thing starts its own walk on
   // pointerup (js/town-npcs.js · js/town-quest.js), after this.
   if (e.button === 0) { try { window.TownQuest?.cancel?.(); window.TownNPC?.cancel?.() } catch { } }
+  if (FARM?.click(e.clientX, e.clientY)) return;
   const P = placeAt(e.clientX, e.clientY); if (P) { if (Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 1.2) askEntry(P); else goPlace(P); return }
   const g = groundAt(e.clientX, e.clientY); if (g) { walkTo(g.x, g.z) }
 });
 let hoverP = null;
-R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { hoverP = placeAt(e.clientX, e.clientY); R.domElement.style.cursor = hoverP ? 'pointer' : '' } });
-R.domElement.addEventListener('pointerleave', () => hoverP = null);
+R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const f = busy() ? '' : FARM?.hover(e.clientX, e.clientY); hoverP = f ? null : placeAt(e.clientX, e.clientY); R.domElement.style.cursor = f || hoverP ? 'pointer' : '' } });
+R.domElement.addEventListener('pointerleave', () => { hoverP = null; FARM?.hover(null) });
 addEventListener('wheel', e => {
   if (busy() || e.target !== R.domElement) return;
   zoomRatio = Math.max(.82, Math.min(1.3, ppu / ppu2D() * Math.exp(-e.deltaY * .001)));
@@ -405,6 +416,10 @@ SH.bind({ H, viewFace, toScreen, groundAt, hit: (x, z, r) => W.hit(x, z, r), nav
   enter: id => { const P = placeById(id); if (!P) return; if (Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.6) askEntry(P); else goPlace(P) } });
 const ACT = makeActors(THREE, S, { aura: true, layer: 1 });
 const TOWARD = new THREE.Vector3();
+if (FARM0) FARM = makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil: dressed.soil, F: FARM0, H, urlOf, walkTo, stop, isWalking: () => path.length > 0, goal: () => path.length ? pt(path[path.length - 1]) : null, groundAt,
+  rayAt: (x, y) => { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), C); return ray.ray }, project, uvOf, toast: t => window.Toast?.show(t, { ms: 1900 }),
+  face: (dx, dz) => { if (Math.hypot(dx, dz) > .05) H.dir = hero.dir = hero.dir8 = screenDirection(dx, dz) }, paused: () => busy() || talking() });
+window.Interactables?.add(() => FARM && !busy() ? FARM.interact() : []);
 // what can be used now: the 2D page's one list (villagers · doors · quest things), read by the big button, E / Space, bump and the hover tip
 const npcName = id => { try { return window.VillageLife?.P?.[id]?.name || id } catch { return id } };
 const clickEl = sel => document.querySelector(sel)?.click();
@@ -417,7 +432,7 @@ window.Interactables?.add(() => {
   for (const n of window.TownNPC?.list?.() || []) { if (n.inside || n.hidden || n.mute) continue; const p = project(n.u, n.v), id = 'npc:' + n.id, nm = npcName(n.id);
     out.push({ id, kind: 'talk', u: n.u, v: n.v, r: 3.2, bumpR: 1.3, bumpT: .3, bump: true, quest: qn.has(id), label: 'คุย · ' + nm, icon: 'party', x: p.x, y: p.y, run: () => window.TownNPC.talk(n.id),
       options: [{ label: 'คุย', icon: 'party', run: () => window.TownNPC.talk(n.id) }, { label: 'ถามข่าว', icon: 'quest', run: () => { window.TownNPC.talk(n.id); setTimeout(() => clickEl('#npcTalk [data-topic=news]'), 450) } }] }) }
-  for (const P of PLACES) { const d = uvOf(P.stand), p = project(d.u, d.v), id = P.gate ? 'gate:' + P.key : 'place:' + P.loc.id;
+  for (const P of PLACES) { if (P.walkOnly) continue; const d = uvOf(P.stand), p = project(d.u, d.v), id = P.gate ? 'gate:' + P.key : 'place:' + P.loc.id;
     out.push({ id, kind: 'enter', u: d.u, v: d.v, r: 2.8, bumpR: 1.0, bumpT: .1, bump: false, quest: qp.has(id), label: (P.gate ? 'ออก · ' : 'เข้า · ') + P.name, icon: 'village', x: p.x, y: p.y, run: () => { path = []; askEntry(P) } }) }
   for (const o of window.TownQuest?.objects?.() || []) { const p = project(o.u, o.v); out.push({ id: 'q:' + o.key + ':' + o.i, kind: 'quest', u: o.u, v: o.v, r: 2.1, quest: true, pri: 1.5, label: o.label || (o.kind === 'goat' ? 'จับแพะ' : 'เก็บของ'), icon: 'treasure', x: p.x, y: p.y, run: () => window.TownQuest.use?.(o) }) }
   return out });
@@ -435,6 +450,7 @@ function actors(t, dt) {
   try { list.push(...(window.TownNPC?.objects?.(t) || [])) } catch (e) { console.warn('[3d people]', e) }
   try { list.push(...(window.TownQuest?.sorted?.(t) || [])) } catch (e) { }
   for (const n of townCastSpots()) { const p = project(n.u, n.v); list.push({ x: p.x, y: p.y, wu: n.u, wv: n.v, npc: { u: n.u, v: n.v }, draw: gg => window.VillagerDraw?.(gg, { sprite: n.who }, p.x, p.y, t, { face: viewFace('SW'), poseAdj: true, scale: VillageAssetEdit.charScale('npc:'+n.who) }) }) }
+  try { list.push(...(FARM?.animals(dt, t) || [])) } catch (e) { }
   try { if (window.MipFollower?.visible?.()) list.push(...(window.MipFollower.objects(hero, dt, t, { g, layer: () => 0, show: true, project, size }) || [])) } catch (e) { }
   { const fp = window.HeroFollower?.pos?.(); if (fp && !(Number.isFinite(fp.u) && Number.isFinite(fp.v))) window.HeroFollower.reset() }
   // v98.1533 · the party never stands inside a wall: a follower placed beside the lead on arrival (js/hero-follower.js: a fixed offset made for
@@ -483,7 +499,7 @@ addEventListener('message', e => {
   if (m.type === 'motion') { setMotion(m.data); return }
   if (m.type === 'visibility') { townActive = !!m.visible; if (!townActive) keys.clear(); return }
   if (m.type === 'init' && TM) { gameState = m.data; hud() }   // v98.1526 · a town: the hero stays at the gate he came in by (the game's location is a Fernvale place)
-  else if (m.type === 'init') { gameState = m.data; const P = placeById(m.data?.location) || placeById('home'); if (P) { H.x = P.stand[0]; H.z = P.stand[1]; suppressed = P.key } stop(); hud() }
+  else if (m.type === 'init') { gameState = m.data; const P = placeById(m.data?.location) || placeById('home'); if (P) { H.x = P.stand[0]; H.z = P.stand[1]; suppressed = P.key } if (AT_FARM && FARM && !H.atFarm) { H.atFarm = true; H.x = FARM.GATE.x; H.z = FARM.GATE.z + 1.2; suppressed = 'farm' } stop(); hud() }
   if (m.type === 'state' || m.type === 'init') { gameState = m.data; hud() }
   else if (m.type === 'place') showPlace(m);
   else if (m.type === 'return') { if ($('arrival').open) $('arrival').close(); stop(); R.domElement.focus() }
@@ -570,6 +586,7 @@ function frame(t) {
     else step(dt);
     if (EMBED && !$('confirm').open) try { WS()?.tick(dt) } catch (e) { }
   }
+  if (townActive && !document.hidden) FARM?.update(dt);
   yawShow += (-turns * Math.PI / 2 - yawShow) * Math.min(1, dt * 8);
   shadow.position.set(H.x, 0.02, H.z);
   { let k = 0; try { k = nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
@@ -590,7 +607,7 @@ function frame(t) {
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
 const lite = on => { S.traverse(o => { if (o.isInstancedMesh) o.visible = !on }); R.shadowMap.enabled = !on && !LOW; S.traverse(o => { if (o.material) o.material.needsUpdate = true }) };
-window.V3D = { lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D = { lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad, places: PLACES.length }) };
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
