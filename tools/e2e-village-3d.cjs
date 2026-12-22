@@ -1,4 +1,4 @@
-/* node tools/e2e-village-3d.cjs [--shots <dir>] [--low]
+/* node tools/e2e-village-3d.cjs [--shots <dir>] [--low] [--only 1|4|5|7]   (--only: one part, so the parts can run side by side)
    v98.1523 · Fernvale 3D in the REAL game (index.html → town frame → village-3d.html), played like a player, on saves from tools/fixtures/saves:
      T1 the town frame opens village-3d.html (3D is the default) · no page error
      T2 villagers of Fernvale stand in the 3D town (js/town-npcs.js through js/town3d/village-shim.js) and are drawn (atlas quads)
@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, '..'), FIX = path.join(__dirname, 'fixtures/sa
 const SHOTS = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--shots'));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.gz': 'application/octet-stream', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
+const ONLY = (i => i > 0 ? +process.argv[i + 1] : 0)(process.argv.indexOf('--only')), want = n => !ONLY || ONLY === n;
 let fails = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) fails++ };
 const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLesson deckLesson sleep1 tom planks stall guard cave caveBack gus lanterns craft hire sleep2 sell contest raid plate saf sibSword potions prep expedition return hospital sellLoot rest'.split(' ').indexOf(id);   // js/story-quests.js Story.steps (v98.1522)
 
@@ -70,7 +71,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
   const shot = async (p, n) => { if (!SHOTS) return; const f = p.frames().find(f => /village-3d\.html/.test(f.url())); await f?.evaluate(() => V3D.lite(false)).catch(() => { }); await p.waitForTimeout(f ? 6000 : 500); fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.jpg'), quality: 80 }); await f?.evaluate(() => V3D.lite(true)).catch(() => { }) };
   const walkUntil = async (f, cond, sec) => { for (let i = 0; i < sec * 2; i++) { if (i % 6 === 5) await skipScenes(f.page()); if (await f.evaluate(cond).catch(() => false)) return true; await f.page().waitForTimeout(500) } return false };
 
-  { // T1–T3: goats
+  if (want(1)) { // T1–T3: goats
     const { ctx, p, er, town } = await boot('goats', 9);
     const f = town(); ok(f && /village-3d\.html/.test(f.url()), 'T1 the town frame is village-3d.html: ' + (f ? f.url().split('/').pop() : 'none'));
     if (f && /village-3d/.test(f.url())) {
@@ -95,7 +96,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
     ok(!er.length, 'T1 no page error' + (er.length ? ': ' + er.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
-  { // T4: talk to Tom
+  if (want(4)) { // T4: talk to Tom
     const { ctx, p, er, town } = await boot('tom', 9);
     const f = town();
     if (f && /village-3d/.test(f.url())) {
@@ -116,7 +117,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
     ok(!er.length, 'T4 no page error' + (er.length ? ': ' + er.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
-  { // T5–T6: a place and the gate (late prologue: places and the world map are open)
+  if (want(5)) { // T5–T6: a place and the gate (late prologue: places and the world map are open)
     const { ctx, p, er, town } = await boot('late', 10);
     const f = town();
     if (f && /village-3d/.test(f.url())) {
@@ -195,7 +196,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
     ok(!er.length, 'T5 no page error' + (er.length ? ': ' + er.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
-  { // T7: the way back to 2D
+  if (want(7)) { // T7: the way back to 2D
     const { ctx, town } = await boot('late', 10, '2d');
     ok(/village-town\.html/.test(town()?.url() || ''), 'T7 setting 2D keeps the 2D village: ' + (town()?.url().split('/').pop() || 'none'));
     await ctx.close();
