@@ -68,7 +68,7 @@
   const CRYSTALS = 2, CRYSTAL_STAMINA = 15, HAND = { movement: 4, combat: 6 };
   /* v95.00 · the hero's growth in card battles: weapon cards add h.power (level, weapon, strength), element cards add h.spell (knowledge) */
   const SPELL_CARDS = new Set(['windBlade', 'smite', 'emberBurst', 'spell', 'thunder', 'frost', 'flame', 'gust', 'tide', 'pull', 'quake', 'rockfall', 'chaosBolt', 'chaosRend', 'shadowDrain', 'sleepMist', 'lightningArc', 'lightLance', 'vortex', 'tideSurge', 'markBrand', 'markBurst', 'toxicSpread', 'thornBind', 'emberTrail', 'frostPath', 'stonePillar', 'runeBolt', 'stoneSpike', 'galeLance', 'holyRay', 'chillWave', 'blinkBolt', 'windStep', 'emberDash', 'staffNova', 'weakCurse', 'sealGlyph', 'sunderRune', 'inkPoison']);
-  /* v98.1559 · THE LEVEL of a spell's picture, 1–5 (looks only, js/vfx-great-gl.js · method: .claude/skills/spell-vfx-levels): 1 = staff / tome basics and small tricks · 2 = the ordinary spell cards (not listed) · 3 = strong or wide ·
+  /* v98.1560 · THE LEVEL of a spell's picture, 1–5 (looks only, js/vfx-great-gl.js · method: .claude/skills/spell-vfx-levels): 1 = staff / tome basics and small tricks · 2 = the ordinary spell cards (not listed) · 3 = strong or wide ·
      4 = the strongest cards · 5 = a companion's or a boss's great skill. A new spell card that is not listed is level 2. */
   const SPELL_LEVEL = {
     gust: 1, pull: 1, hookSwap: 1, markBrand: 1, toxicSpread: 1, vortex: 1,
@@ -497,7 +497,7 @@
     }
     if (!tgt) {
       let best = 1e9;
-      for (const o of opp) { const f = distField(st, o), d = f.get(key(u.u, u.v)); const sc = (d === undefined ? 1e6 : d) + o.hp / 200; if (sc < best) { best = sc; tgt = o; field = f } }
+      for (const o of opp) { const f = distField(st, o), d = f.get(key(u.u, u.v)); const sc = (d === undefined ? 1e6 : d) + o.hp / 200 + (u.side === 'hero' && st.rules?.shielded?.(st, o) ? 40 : 0) /* v98.1558 · companions go for what feeds a shielded boss first */; if (sc < best) { best = sc; tgt = o; field = f } }
       const r = reach(st, u, u.move), dOf = (a, b) => { const x = field.get(key(a, b)); return x === undefined ? 1e6 : x };
       let bestE = null, bestD = dOf(u.u, u.v), bestC = 0;
       for (const e of r.values()) { const up = lv(st, e.u, e.v) - lv(st, tgt.u, tgt.v), inR = dist(e, tgt) <= u.range && (u.range > 1 || Math.abs(up) <= 1), d = inR ? -100 + (u.range > 1 ? -dist(e, tgt) : 0) - 2 * Math.max(-2, Math.min(3, up)) + (!u.fly && ledge(st, e.u, e.v) ? 1.5 : 0) : dOf(e.u, e.v) + (!u.fly && ledge(st, e.u, e.v) ? .5 : 0);   /* v94: in reach, prefer the higher cell · v94.03: keep off cliff edges */ if (d < bestD || (d === bestD && e.cost < bestC)) { bestE = e; bestD = d; bestC = e.cost } }

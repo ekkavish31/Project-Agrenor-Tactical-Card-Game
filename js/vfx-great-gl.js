@@ -1,4 +1,4 @@
-/* v98.1559 · THE LEVELS OF EVERY SPELL. A spell has five levels (e.level, 2 when not given); this file makes 1, 3, 4 and 5 out of the element's own spell (level 2, js/vfx-<element>-gl.js + js/vfx-elem-gl.js):
+/* v98.1560 · THE LEVELS OF EVERY SPELL. A spell has five levels (e.level, 2 when not given); this file makes 1, 3, 4 and 5 out of the element's own spell (level 2, js/vfx-<element>-gl.js + js/vfx-elem-gl.js):
    1 small and quick, no seal · 2 the spell itself · 3 larger, one wave of the element runs out over the ground · 4 the scene darkens, the element is drawn into the caster's feet, a great shape stands over the target and ends in a burst ·
    5 the spell comes from the sky, the ground breaks and the element rises all round.
    Fire has its own pieces (js/vfx-gl.js LEVELS + js/vfx-fire-big-gl.js), on the same clock. Every element keeps its own matter: crystals, water, dust and leaves, rock, bolts, star mist, beams, shadow, thorns, torn colours.

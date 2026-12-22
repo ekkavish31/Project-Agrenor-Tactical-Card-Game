@@ -1,4 +1,4 @@
-/* v98.1559 · every spell has a level (1–5) and every element can draw all five (js/vfx-great-gl.js · js/vfx-gl.js · js/flat-battle.js SPELL_LEVEL) */
+/* v98.1560 · every spell has a level (1–5) and every element can draw all five (js/vfx-great-gl.js · js/vfx-gl.js · js/flat-battle.js SPELL_LEVEL) */
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) bad++ };
 require('../js/vfx-gl.js'); require('../js/vfx-great-gl.js');

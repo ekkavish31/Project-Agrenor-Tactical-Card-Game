@@ -510,7 +510,7 @@ def encounter_night():
     put(out, hp(noise(int(1.2 * SR)), 4000) * (t_of(1.2) / 1.2) ** 2 * np.exp(-np.maximum(0, t_of(1.2) - .9) * 8), 1.0, .3)
     out = room(out, .4, 2.2); finish(out, 'encounter-night', peak=.7)
 
-# ------------------------------------------------------------ THE LEVELS (v98.1559): laid UNDER the element's own recording, on the level's own clock (js/vfx-great-gl.js LEVELS)
+# ------------------------------------------------------------ THE LEVELS (v98.1560): laid UNDER the element's own recording, on the level's own clock (js/vfx-great-gl.js LEVELS)
 def boom(f0, f1, d, g=1.):   # a deep blow: a falling sine with a torn front
     t = t_of(d); y = np.sin(2 * np.pi * (f1 * t + (f0 - f1) / 9 * (1 - np.exp(-t * 9)))) * np.exp(-t * 3.2 / d)
     return (y + band(noise(len(t)), 60, 900) * np.exp(-t * 9 / d) * .55 + band(noise(len(t)), 900, 5200) * np.exp(-t * 26 / d) * .22) * g

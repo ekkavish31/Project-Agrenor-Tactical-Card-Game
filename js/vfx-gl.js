@@ -117,7 +117,7 @@ uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_targ
 uniform float u_t;
 uniform float u_hit;
 uniform float u_blastScale;
-uniform float u_ball;uniform float u_seal;uniform float u_flare;uniform float u_spark;uniform float u_burn;uniform float u_over;uniform float u_rock;   /* v98.1559 the level of the spell: size of the ball · of the seal (0 = none) · casting flare · throw of the sparks · how long the ground burns · when all is over */
+uniform float u_ball;uniform float u_seal;uniform float u_flare;uniform float u_spark;uniform float u_burn;uniform float u_over;uniform float u_rock;   /* v98.1560 the level of the spell: size of the ball · of the seal (0 = none) · casting flare · throw of the sparks · how long the ground burns · when all is over */
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
 float hash(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
@@ -553,7 +553,7 @@ void main(){
 }
 `;
   /* v98.1542 · FASTER CAST: the shader keeps its own clock; the game plays gather .18–.90 → 0–.42 s and flight .90–1.30 → .42–.66 s, then normal speed. Contact .66 s (was 1.30) */
-  /* v98.1559 · FIVE LEVELS of the same spell (e.level, 2 when not given): 1 = a quick small shot, no seal · 2 = Fireball I · 3 = a heavier ball, one wave of flame runs out ·
+  /* v98.1560 · FIVE LEVELS of the same spell (e.level, 2 when not given): 1 = a quick small shot, no seal · 2 = Fireball I · 3 = a heavier ball, one wave of flame runs out ·
      4 = the great fire: opening, whirl, finishing burst · 5 = a meteor from the sky, broken ground, pillars of fire. `big` = what js/vfx-fire-big-gl.js adds (levels 3–5) · `sky` = the ball falls from there (stage units from the target) */
   const LEVELS = {
     1: { cast: .22, hit: .40, life: 1500, u: { u_ball: 1.15, u_seal: 0, u_flare: .35, u_spark: .5, u_burn: .27, u_over: 1.1, u_blastScale: .13 } },
