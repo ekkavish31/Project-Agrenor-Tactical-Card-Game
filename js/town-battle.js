@@ -1160,7 +1160,7 @@
     const big = o.big || o.crit || o.kill, col = FXCOL[kind] || '255,230,170';
     const offensive = !!o.from && kind !== 'heal' && kind !== 'shield' && kind !== 'parry';
     const enhanced = offensive && window.BattleVFX?.impactReady();
-    if (enhanced) { const tier = BattleVFX.impactTier(o); fx('impactCore', u, o.from, { tier, duration: BattleVFX.impactSpec(tier).duration, reducedMotion: !CINE }) }
+    if (enhanced) { const tier = BattleVFX.impactTier(o); fx('impactCore', u, o.from, { of: kind, tier, duration: BattleVFX.impactSpec(tier).duration, reducedMotion: !CINE }) }
     if (kind === 'fire' && offensive) smokeUp(u, 750);   /* v98.635 · fire hit → smoke wisps */
     u.flashUntil = now() + (big ? 190 : 120);
     if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
@@ -1707,7 +1707,7 @@
     if (!tm && !o.duration) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + dur + 250 }   /* v98.1262 · the ordinary attacks: the weapon's own recording, its strike on the same ms as the picture */
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
-    effects.push({ kind, tier: o.tier, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, by: from && from !== to ? from : null, start: now(), duration: dur });
+    effects.push({ kind, of: o.of, tier: o.tier, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, by: from && from !== to ? from : null, start: now(), duration: dur });
 
     /* v98.332 · free CC0 light / slash sprites (Kenney Particle Pack, assets/fx/kenney) on top of the old effects: a sweep for melee, a flare + star + ring for elements */
     if (to && !o.noK) { const base = effects[effects.length - 1], col = KFX_BURST[kind];
@@ -1989,6 +1989,7 @@
   }
   /* v98.1192 · the trail follows the REAL path of the weapon tip (positions saved in device pixels while the weapon is drawn): slash = a wide fading crescent · thrust / jab = a thin straight streak with a bright point */
   function tipTrail(g, u, P, t, size) {
+    if (u.weapon === 'bow') return;   /* v98.1545 · a bow is drawn, not swung: the trail left a stray streak above the archer's head */
     const pts = (u._tip || []).filter(p => t - p.t < (P.trail === 'line' ? 120 : 170) && p.t >= (u._pt || 0) && (!p.c || p.c === g.canvas)); if (pts.length < 2) return; const sc = g.getTransform().a || 1;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
     if (P.trail !== 'line') {   /* v98.1335 · SLASH / SMASH: the hero attack sets snap the weapon between a few pictures, so the raw tip points were 2–3 far-apart jumps (a jittery, stab-like line). The crescent is now ONE smooth curve from the first to the last tip point, bowed forward/up like a real swing, revealed head-first and tapered */
