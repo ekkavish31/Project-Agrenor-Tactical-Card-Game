@@ -18,10 +18,10 @@ for (const s of all) {
   ok(a.animPlan && a.animKey && a.prompt && a.usedIn, s.id + ' has plan fields + prompt');
   ok(!/(^|\.)(undefined|null)/.test(a.id + a.file), s.id + ' no undefined in names');
 }
-/* the game's own stance files = the wired slots of hero-male */
+/* Both hero looks share the same runtime API. */
 global.window = global; global.Image = function () { };
 require('../js/hero-stances.js'); require('../js/hero-attacks.js');
-const wired = new Set(P.slots('hero-male').filter(s => s.wired || (s.guideOf && P.slots('hero-male').find(x => x.id === s.guideOf)?.wired)).map(s => s.file));
+const wired = new Set(all.filter(s => s.wired || (s.guideOf && all.find(x => x.id === s.guideOf)?.wired)).map(s => s.file));
 const game = new Set([...window.HeroStances.files(), ...window.HeroAttacks.backFiles()]);   /* v98.1448 · + the rear-view attack pictures */
 ok(wired.size === game.size && [...game].every(f => wired.has(f)), 'wired slots = HeroStances.files() + HeroAttacks.backFiles() (' + wired.size + ' vs ' + game.size + ')');
 try { execFileSync('node', [path.join(ROOT, 'tools/add-anim-slots.cjs'), '--check'], { stdio: 'pipe' }) } catch (e) { ok(false, 'manifest in step with the plan: ' + e.stdout) }

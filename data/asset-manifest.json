@@ -117,6 +117,10 @@
   {
    "id": "anim-hero-male",
    "name": "อนิเมชันตัวเอกชาย (ท่าใหม่)"
+  },
+  {
+   "id": "anim-hero-female",
+   "name": "อนิเมชันตัวเอกหญิง (ท่าใหม่)"
   }
  ],
  "statuses": {
@@ -130384,6 +130388,568 @@
     "group": "characters"
    },
    "variant": "male"
+  },
+  {
+   "id": "hero-female-victory-sw-1",
+   "file": "assets/characters/hero-female/victory/victory-sw-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Celebrating with an empty raised right fist, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: Celebrating with an empty raised right fist, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ชนะ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "victory",
+   "animPlan": "hero-female",
+   "animKey": "victory",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "clip": "hero-female.victory.sw",
+   "frame": 1,
+   "frames": 2
+  },
+  {
+   "id": "hero-female-victory-sw-2",
+   "file": "assets/characters/hero-female/victory/victory-sw-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Celebrating with a raised sword in her right hand, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: Celebrating with a raised sword in her right hand, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ชนะ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "victory",
+   "animPlan": "hero-female",
+   "animKey": "victory",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "clip": "hero-female.victory.sw",
+   "frame": 2,
+   "frames": 2
+  },
+  {
+   "id": "hero-female-victory-sw-2-grip",
+   "file": "assets/characters/hero-female/victory/victory-sw-2-grip.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-female-victory-sw-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: grip guide mask for hero-female-victory-sw-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ชนะ · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-female-victory-sw-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "victory",
+   "animPlan": "hero-female",
+   "animKey": "victory.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-victory-ne-1",
+   "file": "assets/characters/hero-female/victory/victory-ne-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Celebrating with an empty raised right fist, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: Celebrating with an empty raised right fist, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ชนะ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-female",
+   "animKey": "victory",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "clip": "hero-female.victory.ne",
+   "frame": 1,
+   "frames": 2
+  },
+  {
+   "id": "hero-female-victory-ne-2",
+   "file": "assets/characters/hero-female/victory/victory-ne-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Celebrating with a raised sword in her right hand, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: Celebrating with a raised sword in her right hand, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ชนะ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-female",
+   "animKey": "victory",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "clip": "hero-female.victory.ne",
+   "frame": 2,
+   "frames": 2
+  },
+  {
+   "id": "hero-female-victory-ne-2-grip",
+   "file": "assets/characters/hero-female/victory/victory-ne-2-grip.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-female-victory-ne-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: grip guide mask for hero-female-victory-ne-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ชนะ · ชั้นม่วงจุดจับของ",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-female-victory-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "victory",
+   "animPlan": "hero-female",
+   "animKey": "victory.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-weight-shift-sw",
+   "file": "assets/characters/hero-female/idle/weight-shift-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing guard with weight shifted onto the back leg, shoulders slightly lowered, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing guard with weight shifted onto the back leg, shoulders slightly lowered, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ระหว่างรอ ถ่ายน้ำหนัก",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "weight-shift",
+   "animPlan": "hero-female",
+   "animKey": "weight-shift",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-weight-shift-ne",
+   "file": "assets/characters/hero-female/idle/weight-shift-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing guard with weight shifted onto the back leg, shoulders slightly lowered, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing guard with weight shifted onto the back leg, shoulders slightly lowered, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ระหว่างรอ ถ่ายน้ำหนัก",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "weight-shift",
+   "animPlan": "hero-female",
+   "animKey": "weight-shift",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-item-use-sw",
+   "file": "assets/characters/hero-female/idle/item-use-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Drinking a small red glass potion, rim touching lips, right hand holding the bulb, left arm relaxed, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: Drinking a small red glass potion, rim touching lips, right hand holding the bulb, left arm relaxed, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ใช้ไอเทม (ยา)",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "item-use",
+   "animPlan": "hero-female",
+   "animKey": "item-use",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-item-use-ne",
+   "file": "assets/characters/hero-female/idle/item-use-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Drinking a small red glass potion, rim touching lips, right hand holding the bulb, left arm relaxed, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: Drinking a small red glass potion, rim touching lips, right hand holding the bulb, left arm relaxed, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ใช้ไอเทม (ยา)",
+   "note": "ท่าระหว่างรอ / ชนะ / ใช้ของ · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "item-use",
+   "animPlan": "hero-female",
+   "animKey": "item-use",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-look-left-sw",
+   "file": "assets/characters/hero-female/village/look-left-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ยืนนาน ๆ หันมองซ้าย",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-look-left",
+   "animPlan": "hero-female",
+   "animKey": "village-look-left",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-look-left-ne",
+   "file": "assets/characters/hero-female/village/look-left-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing relaxed in town, head turned to glance left, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ยืนนาน ๆ หันมองซ้าย",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-look-left",
+   "animPlan": "hero-female",
+   "animKey": "village-look-left",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-look-right-sw",
+   "file": "assets/characters/hero-female/village/look-right-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หันมองขวา",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-look-right",
+   "animPlan": "hero-female",
+   "animKey": "village-look-right",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-look-right-ne",
+   "file": "assets/characters/hero-female/village/look-right-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing relaxed in town, head turned to glance right, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หันมองขวา",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-look-right",
+   "animPlan": "hero-female",
+   "animKey": "village-look-right",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-stretch-sw",
+   "file": "assets/characters/hero-female/village/stretch-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · บิดขี้เกียจ",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-stretch",
+   "animPlan": "hero-female",
+   "animKey": "village-stretch",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-stretch-ne",
+   "file": "assets/characters/hero-female/village/stretch-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · บิดขี้เกียจ",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-stretch",
+   "animPlan": "hero-female",
+   "animKey": "village-stretch",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-yawn-sw",
+   "file": "assets/characters/hero-female/village/yawn-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หาว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-yawn",
+   "animPlan": "hero-female",
+   "animKey": "village-yawn",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-yawn-ne",
+   "file": "assets/characters/hero-female/village/yawn-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · หาว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-yawn",
+   "animPlan": "hero-female",
+   "animKey": "village-yawn",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-crouch-sw",
+   "file": "assets/characters/hero-female/village/crouch-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "crouching down on her heels to look at the ground, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: crouching down on her heels to look at the ground, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ย่อตัวดูพื้น",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-crouch",
+   "animPlan": "hero-female",
+   "animKey": "village-crouch",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-crouch-ne",
+   "file": "assets/characters/hero-female/village/crouch-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "crouching down on her heels to look at the ground, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: crouching down on her heels to look at the ground, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · ย่อตัวดูพื้น",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-crouch",
+   "animPlan": "hero-female",
+   "animKey": "village-crouch",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-hips-sw",
+   "file": "assets/characters/hero-female/village/hips-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing in town with palms on the sides of the waist, thumbs back, fingers toward the front, elbows out, far hand naturally occluded by cape in rear view, confident smile, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing in town with palms on the sides of the waist, thumbs back, fingers toward the front, elbows out, far hand naturally occluded by cape in rear view, confident smile, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · เท้าสะเอว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "SW",
+   "pose": "village-hips",
+   "animPlan": "hero-female",
+   "animKey": "village-hips",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-village-hips-ne",
+   "file": "assets/characters/hero-female/village/hips-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "standing in town with palms on the sides of the waist, thumbs back, fingers toward the front, elbows out, far hand naturally occluded by cape in rear view, confident smile, no weapon, feet on the same ground line as the village idle frame",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: standing in town with palms on the sides of the waist, thumbs back, fingers toward the front, elbows out, far hand naturally occluded by cape in rear view, confident smile, no weapon, feet on the same ground line as the village idle frame. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "ในเมือง · เท้าสะเอว",
+   "note": "ท่าพักในเมือง · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "village-hips",
+   "animPlan": "hero-female",
+   "animKey": "village-hips",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
   }
  ],
  "studioReviews": {
