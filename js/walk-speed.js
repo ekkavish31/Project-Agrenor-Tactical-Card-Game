@@ -26,41 +26,43 @@
     reload: () => { cfg = load() },
     raw: () => JSON.parse(JSON.stringify(cfg))
   };
-  /* ---- walking direction → which walk animation (4 diagonal sets exist: NE SE SW NW) ----
-     The heading is read in the village's own 8 directions (angle of (du−dv , du+dv): E 0° · SE 45° · S 90° · SW 135° · W 180° · NW 225° · N 270° · NE 315°).
-     A straight heading (N S E W) takes the zone ±card° around its axis (card 22.5 = eight equal sectors, 0 = four quadrants), the rest is the diagonal in between.
-     map: which animation each of the 8 headings uses (default: N→NE · S→SE · W→SW · E→SE). hys: degrees the old heading is kept past its edge, so the picture does not flicker on a boundary. */
-  const ANG = { E: 0, SE: 45, S: 90, SW: 135, W: 180, NW: 225, N: 270, NE: 315 }, ORDER = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
-  const DEF_DIR = { map: { N: 'NE', S: 'SE', W: 'SW', E: 'SE', NE: 'NE', SE: 'SE', SW: 'SW', NW: 'NW' }, card: 22.5, hys: 6 };
-  const dcfg = () => { const d = cfg.dir || {}; return { map: { ...DEF_DIR.map, ...(d.map || {}) }, card: typeof d.card === 'number' ? Math.max(0, Math.min(45, d.card)) : DEF_DIR.card, hys: typeof d.hys === 'number' ? Math.max(0, Math.min(20, d.hys)) : DEF_DIR.hys } };
-  const diff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d };
-  const centre = k => ANG[k], half = (k, card) => k.length === 1 ? card : 45 - card;
-  function raw8(du, dv, prev) {
-    const c = dcfg(), a = ((Math.atan2((du + dv) * 28, (du - dv) * 28) * 180 / Math.PI) % 360 + 360) % 360;
-    if (prev && ANG[prev] != null && diff(a, centre(prev)) <= half(prev, c.card) + c.hys) return prev;
-    let best = ORDER[0], bd = 1e9;
-    for (const k of ORDER.filter(k => k.length === 1)) { const d = diff(a, centre(k)); if (d <= c.card && d < bd) { best = k; bd = d } }
-    if (bd === 1e9) for (const k of ORDER.filter(k => k.length === 2)) { const d = diff(a, centre(k)); if (d < bd) { best = k; bd = d } }
-    return best;
+  /* ---- walking direction → which walk picture (4 diagonal sets exist: NE SE SW NW) ----
+     v98.1542 · FRONT first (user, 22 Dec 2026): W, E and a slightly upward walk show SW / SE; a back view (NW / NE) only when the walk
+     clearly goes up (more than `back` degrees above the horizontal). Left walks use a left picture and right walks a right one (no moonwalk);
+     a walk that is nearly straight up or down (± `hys` degrees) keeps the side it already had.
+     The heading is the ground angle of (du−dv , du+dv): E 0° · S 90° · W 180° · N 270°. */
+  const DEF_DIR = { back: 35, hys: 6 };
+  const dcfg = () => { const d = cfg.dir || {}; return { back: typeof d.back === 'number' ? Math.max(0, Math.min(80, d.back)) : DEF_DIR.back, hys: typeof d.hys === 'number' ? Math.max(0, Math.min(20, d.hys)) : DEF_DIR.hys } };
+  const RAD = Math.PI / 180;
+  function pick(du, dv, prev) {
+    const c = dcfg(), x0 = du - dv, y0 = du + dv, l = Math.hypot(x0, y0); if (!l) return prev && prev.length === 2 ? prev : 'SE';
+    const x = x0 / l, up = Math.asin(Math.max(-1, Math.min(1, -y0 / l))) / RAD;
+    const wasBack = prev && prev.length === 2 ? prev[0] === 'N' : null;
+    const back = up > c.back + (wasBack === null ? 0 : wasBack ? -c.hys : c.hys);
+    let side = prev && prev.includes('W') ? 'W' : prev && prev.includes('E') ? 'E' : null;
+    if (!side || Math.abs(x) > Math.sin(c.hys * RAD)) side = x < -1e-9 ? 'W' : 'E';
+    return (back ? 'N' : 'S') + side;
   }
-  const animOf = r => dcfg().map[r] || 'SE';
   api.dir = {
-    DEF: DEF_DIR, ORDER, ANG, config: dcfg, raw8, anim: animOf,
-    /* hero / villager: remembers the raw heading on the object (o.raw8) and returns the animation direction */
-    /* v98.633 · anti-flicker for tight spots (a table in the inn, a staircase-shaped path): the heading is low-pass filtered (~0.2 s) before it is read, and a picture that just changed is kept for at least 0.3 s,
-       so a walker that bumps / zig-zags between two directions every frame keeps ONE walking picture. A new walk (no call for 0.4 s) or a big turn-around starts from the raw heading. */
+    DEF: DEF_DIR, config: dcfg, pick,
+    /* hero / villager: remembers the picture direction on the object (o.raw8) */
+    /* v98.633 · anti-flicker for tight spots (a table in the inn, a staircase-shaped path): the heading is low-pass filtered (~0.2 s) before it is read, and a picture that just changed is kept for a
+       short moment, so a walker that bumps / zig-zags between two directions every frame keeps ONE walking picture. A new walk (no call for 0.4 s) or a big turn-around starts from the raw heading. */
     face: (o, du, dv) => {
-      const l = Math.hypot(du, dv), now = typeof performance !== 'undefined' ? performance.now() : Date.now(); if (!l) return animOf(o.raw8 || 'SE');
+      const l = Math.hypot(du, dv), now = typeof performance !== 'undefined' ? performance.now() : Date.now(); if (!l) return o.raw8 && o.raw8.length === 2 ? o.raw8 : 'SE';
       const ux = du / l, uy = dv / l, gap = now - (o._ht || 0); o._ht = now;
-      /* v98.829 · a TURN-AROUND (≥ ~110° from the smoothed heading): no smoothing, no hold — the picture follows the walk at once. The filter + 0.3 s hold keep the OLD direction picture while the body already goes backwards = a moon walk. */
+      /* v98.829 · a TURN-AROUND (≥ ~110° from the smoothed heading): no smoothing, no hold — the picture follows the walk at once. */
       const turn = o._hv && o._hv[0] * ux + o._hv[1] * uy < -.35;
-      if (!o._hv || gap > 400 || turn) { o._hv = [ux, uy]; o._hc = now; o.raw8 = raw8(du, dv, o.raw8); return animOf(o.raw8) }
+      /* v98.1542 · walking one way while the picture faces the other (moonwalk) for more than 80 ms: same, follow the walk at once */
+      const side = (ux - uy) * Math.SQRT1_2, wrong = o.raw8 && ((side > .25 && o.raw8.includes('W')) || (side < -.25 && o.raw8.includes('E')));
+      o._bad = wrong ? (o._bad || now) : 0;
+      if (!o._hv || gap > 400 || turn || (wrong && now - o._bad > 80)) { o._hv = [ux, uy]; o._hc = now; o._bad = 0; o.raw8 = pick(du, dv, o.raw8); return o.raw8 }
       const k = 1 - Math.exp(-Math.min(.1, gap / 1000) / .2); let hx = o._hv[0] + (ux - o._hv[0]) * k, hy = o._hv[1] + (uy - o._hv[1]) * k; const hl = Math.hypot(hx, hy);
       if (hl < .25) { hx = ux; hy = uy } else { hx /= hl; hy /= hl } o._hv = [hx, hy];
-      const next = raw8(hx, hy, o.raw8); if (next !== o.raw8) { if (animOf(next) === animOf(o.raw8) || now - o._hc > 300) { o.raw8 = next; o._hc = now } }
-      return animOf(o.raw8);
+      const next = pick(hx, hy, o.raw8); if (next !== o.raw8 && now - o._hc > 300) { o.raw8 = next; o._hc = now }
+      return o.raw8;
     },
-    set: (patch) => { cfg.dir = { ...(cfg.dir || {}), ...patch }; if (patch.map) cfg.dir.map = { ...(cfg.dir.map || {}), ...patch.map }; save() },
+    set: (patch) => { cfg.dir = { ...(cfg.dir || {}), ...patch }; save() },
     reset: () => { delete cfg.dir; save() }
   };
   root.WalkSpeed = api;
