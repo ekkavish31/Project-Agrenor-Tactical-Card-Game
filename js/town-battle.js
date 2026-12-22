@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1555';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1556';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -66,7 +66,7 @@
     blightBat: { name: 'ค้างคาวทมิฬ', hp: 24, iq: 1, move: 5, atk: 8, scale: .82, fx: 'knife', img: 'blightBat', spritePortrait: true, fly: true, el: 'dark' },
     blightApe: { name: 'ลิงทมิฬ', hp: 36, iq: 1, move: 3, atk: 9, scale: .97, fx: 'blunt', img: 'blightApe', spritePortrait: true, range: 4, shove: true, el: 'dark' },
     blightBeetle: { name: 'ด้วงทมิฬ', hp: 16, iq: 0, move: 3, atk: 5, scale: .62, fx: 'knife', img: 'blightBeetle', el: 'dark' },
-    sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'arcane', img: 'sporeCap', range: 2, el: 'nature' },
+    sporeCap: { name: 'เห็ดพิษเดิน', hp: 28, iq: 1, move: 2, atk: 7, scale: .85, fx: 'nature', img: 'sporeCap', range: 2, el: 'nature' },
     webSpinner: { name: 'แมงมุมป่า', hp: 30, iq: 1, move: 3, atk: 8, scale: .9, fx: 'spear', img: 'webSpinner', range: 3, el: 'nature' },
     rockApe: { name: 'ลิงขว้างหิน', hp: 32, iq: 1, move: 3, atk: 8, scale: .95, fx: 'blunt', img: 'rockApe', range: 4, shove: true, el: 'earth' },
     /* v98.1323 · round B monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4): knock back / drag in on a hit (MON_PUSH in js/flat-battle.js) · no own picture yet = a tinted stand-in sprite */
@@ -80,7 +80,7 @@
     sandCrab: { name: 'ปูก้ามยักษ์', hp: 44, iq: 1, move: 2, atk: 10, scale: .9, fx: 'blunt', img: 'sandCrab', spritePortrait: true, el: 'water' },
     sandCentipede: { name: 'ตะขาบทราย', hp: 40, iq: 1, move: 5, atk: 9, scale: .78, fx: 'knife', img: 'sandCentipede', spritePortrait: true, el: 'earth' },
     /* v98.1325 · area minibosses (forest / swamp): rooted / draining — stand-in sprites until their own pictures exist */
-    gladeStag: { name: 'เจ้าป่ากวางงาม', hp: 100, iq: 2, move: 3, atk: 12, scale: 1.25, fx: 'arcane', img: 'gladeStag', spritePortrait: true, range: 2, el: 'nature' },
+    gladeStag: { name: 'เจ้าป่ากวางงาม', hp: 100, iq: 2, move: 3, atk: 12, scale: 1.25, fx: 'nature', img: 'gladeStag', spritePortrait: true, range: 2, el: 'nature' },
     bogMother: { name: 'แม่ปลิงบึง', hp: 110, iq: 1, move: 2, atk: 10, scale: 1.3, fx: 'knife', img: 'bogMother', spritePortrait: true, el: 'water' },
     stoneScorpion: { name: 'แมงป่องหิน', hp: 36, iq: 1, move: 3, atk: 10, scale: .85, fx: 'knife', img: 'stoneScorpion', el: 'earth' },
     wisp: { name: 'ไฟพราย', hp: 20, iq: 1, move: 4, atk: 9, scale: .7, fx: 'fire', img: 'wisp', range: 3, fly: true, el: 'fire' },
@@ -376,7 +376,7 @@
     return Math.max(120, Math.min(need, W / 2 - half - 12));
   }
   /* procedural battle audio from the old system (BattlePolish: synthesized + the recorded slash) */
-  const SFXK = { sword: 'slash', knife: 'knife', spear: 'spear', rapier: 'rapier', blunt: 'hammer', fire: 'fire', ice: 'ice', lightning: 'lightning', arcane: 'magic', wind: 'magic', earth: 'earth', heal: 'heal', shield: 'block', parry: 'block', sigLightM: 'slash', sigHeavyM: 'hammer', sigLightF: 'magic', sigHeavyF: 'lightning' };
+  const SFXK = { sword: 'slash', knife: 'knife', spear: 'spear', rapier: 'rapier', blunt: 'hammer', fire: 'fire', ice: 'ice', lightning: 'lightning', arcane: 'magic', nature: 'magic', chaos: 'magic', holy: 'magic', dark: 'magic', wind: 'magic', earth: 'earth', heal: 'heal', shield: 'block', parry: 'block', sigLightM: 'slash', sigHeavyM: 'hammer', sigLightF: 'magic', sigHeavyF: 'lightning' };
   function sfx(kind, s = .6) {
     if (window.Sfx?.battle(kind, s)) return;   /* v98.297 · recorded Kenney sounds (CC0) first; the old synth is the fallback while a file is still loading */
     const P = window.BattlePolish; if (!P) return;
@@ -1160,7 +1160,7 @@
   }
   const dirSign = (a, b) => (project(b.vu, b.vv).x >= project(a.vu, a.vv).x ? 1 : -1);
   /* hit: white flash on the sprite + a light pool on the ground at the target */
-  const FXCOL = { fire: '255,140,60', ice: '150,220,255', lightning: '190,210,255', arcane: '200,160,255', heal: '140,255,160', shield: '170,210,255', wind: '200,255,220', earth: '230,190,120', parry: '255,240,190', sigLightM: '255,232,160', sigHeavyM: '255,190,90', sigLightF: '170,190,255', sigHeavyF: '190,165,255' };
+  const FXCOL = { fire: '255,140,60', ice: '150,220,255', lightning: '190,210,255', arcane: '200,160,255', nature: '170,230,90', chaos: '240,110,190', holy: '255,236,165', dark: '170,110,255', heal: '140,255,160', shield: '170,210,255', wind: '200,255,220', earth: '230,190,120', parry: '255,240,190', sigLightM: '255,232,160', sigHeavyM: '255,190,90', sigLightF: '170,190,255', sigHeavyF: '190,165,255' };
   /* one hit landing: sprite flash, light pool, spark burst, knock-back, zoom punch, speed lines, white frame on big hits */
   function impact(u, kind, o = {}) {
     if (typeof o === 'boolean') o = { big: o };
@@ -1374,7 +1374,7 @@
         await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = f.hp; f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
           if (s.heal) { a.shown = a.hp; floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }
-          for (const h of s.hits) { fx(s.fx === 'ice' ? 'ice' : s.fx === 'dark' ? 'arcane' : 'earth', h.target, a, { scale: 1.2 }); impact(h.target, s.fx === 'ice' ? 'ice' : 'blunt', { big: true, from: a }); h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
+          for (const h of s.hits) { fx(s.fx === 'ice' ? 'ice' : s.fx === 'dark' ? 'dark' : 'earth', h.target, a, { scale: 1.2 }); impact(h.target, s.fx === 'ice' ? 'ice' : 'blunt', { big: true, from: a }); h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
           await wait(380); a.pose = 'idle' }, { z: 1.5 }) }
       else if (s.type === 'talk') await runTalk(s.lines, s.unit)
       else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
@@ -1740,7 +1740,7 @@
     /* v98.332 · free CC0 light / slash sprites (Kenney Particle Pack, assets/fx/kenney) on top of the old effects: a sweep for melee, a flare + star + ring for elements */
     if (to && !o.noK) { const base = effects[effects.length - 1], col = KFX_BURST[kind];
       const visual = window.VfxKit?.choiceOf(kind);
-      if (visual === 'atlas' || visual === 'painted8' || visual === 'drawnImpact' || visual === 'drawnSequence' || visual === 'paintedLight' || visual === 'fireball' || visual === 'lightningGL' || visual === 'lightningCall' || visual === 'iceGL' || visual === 'iceRay' || visual === 'waterGL' || visual === 'waterLance' || visual === 'windGL' || visual === 'webgl' || visual === 'earthGL' || visual === 'holyGL' || visual === 'darkGL' || visual === 'arcaneGL' || visual === 'healGL' || SPECIAL_ART[kind]) return hitMs;
+      if (visual === 'atlas' || visual === 'painted8' || visual === 'drawnImpact' || visual === 'drawnSequence' || visual === 'paintedLight' || visual === 'fireball' || visual === 'lightningGL' || visual === 'lightningCall' || visual === 'iceGL' || visual === 'iceRay' || visual === 'waterGL' || visual === 'waterLance' || visual === 'windGL' || visual === 'webgl' || visual === 'earthGL' || visual === 'holyGL' || visual === 'darkGL' || visual === 'arcaneGL' || visual === 'natureGL' || visual === 'chaosGL' || visual === 'healGL' || SPECIAL_ART[kind]) return hitMs;
       if (KFX_MELEE.has(kind)) effects.push({ ...base, kind: 'kslash', color: '#fff0c0', duration: 380 });
       else if (col) effects.push({ ...base, kind: 'kburst', color: col, duration: 560 }) }
     return hitMs;
@@ -1822,7 +1822,7 @@
   let silFn = null, silCv = null, stGLfail = false, silPass = false;   /* silPass: drawing only the figure for a mask — no HP / stamina bars, no job emblem (a glow along the outline would trace them) */
   const stKeys = u => { const k = Object.keys(u.sts || {}); if (u.stun) k.push('freeze'); if (u.slowed) k.push('shock'); return k };
   const stGLon = () => !stGLfail && !!window.StatusGL?.ready?.() && window.BattlePolish?.quality !== 'low';   /* set by draw() each frame · see the silhouette note there */
-  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL|webgl)$/;
+  const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|natureGL|chaosGL|healGL|webgl)$/;
   const gathering = (e, now) => { const tm = window.VfxKit?.timingOf?.(e.kind); return !!tm && now - e.start < (tm.cast ?? 900) };   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) · a weapon blow gathers nothing: its mask is the target from the start */
   function fxDraw(g, now) {
     effects = effects.filter(e => now < e.start + e.duration);
@@ -2430,7 +2430,7 @@
   const TINT = { fire: { c: '#ff2a10', mode: 'color', a: .92, add: '#ff5a1e', addA: .2, dur: 720 }, ice: { c: '#43bdff', mode: 'color', a: .9, add: '#c4f0ff', addA: .32, dur: 1700 }, lightning: { c: '#ffffff', mode: 'screen', a: .78, add: null, addA: 0, dur: 520, flicker: true } };
   TINT.water = TINT.ice;
   /* v98.1241 · the new WebGL elements dye the target too */
-  Object.assign(TINT, { earth: { c: '#c08038', mode: 'color', a: .75, add: null, addA: 0, dur: 900 }, holy: { c: '#ffe08a', mode: 'screen', a: .6, add: null, addA: 0, dur: 900 }, dark: { c: '#7a3cff', mode: 'color', a: .85, add: '#2a0a40', addA: .0, dur: 1300 }, arcane: { c: '#c070ff', mode: 'color', a: .8, add: '#f0d0ff', addA: .2, dur: 900 }, wind: { c: '#9cffc8', mode: 'color', a: .6, add: '#e0fff0', addA: .25, dur: 700 } });
+  Object.assign(TINT, { nature: { c: '#8ad23a', mode: 'color', a: .62, add: null, addA: 0, dur: 900 }, chaos: { c: '#ff4fb4', mode: 'color', a: .8, add: '#ffd0f0', addA: .2, dur: 900 }, earth: { c: '#c08038', mode: 'color', a: .75, add: null, addA: 0, dur: 900 }, holy: { c: '#ffe08a', mode: 'screen', a: .6, add: null, addA: 0, dur: 900 }, dark: { c: '#7a3cff', mode: 'color', a: .85, add: '#2a0a40', addA: .0, dur: 1300 }, arcane: { c: '#c070ff', mode: 'color', a: .8, add: '#f0d0ff', addA: .2, dur: 900 }, wind: { c: '#9cffc8', mode: 'color', a: .6, add: '#e0fff0', addA: .25, dur: 700 } });
   let tintCv = null;
   function tintK(u, t) {
     const k = u.tint; if (!k) return 0; const d = TINT[k.k], el = t - k.t0; if (el < 0) return 0; if (el >= d.dur) { u.tint = null; return 0 }
