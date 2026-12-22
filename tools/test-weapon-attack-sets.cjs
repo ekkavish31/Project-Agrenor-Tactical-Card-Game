@@ -20,6 +20,8 @@ for (const [char, weapon, name] of [
   for (const dir of ['SW', 'SE', 'NE', 'NW']) {
     const start = attacks.pick(char, weapon, 'windup', 0, profile, dir);
     const impact = attacks.pick(char, weapon, 'strike', 0, profile, dir);
+    /* v98.1540 · facing away needs REAR pictures: a set without them gives null (the page draws the character's own rear pose) — never the front picture */
+    if ((dir === 'NE' || dir === 'NW') && !(attacks.setFor(char, weapon).backSrcs && attacks.hasBack(attacks.setFor(char, weapon)))) { assert.equal(start, null); assert.equal(impact, null); continue }
     assert.ok(start && impact);
     assert.equal(start.n, 1);
     assert.equal(impact.n, ['bowdraw', 'read'].includes(name) ? 1 : 3);

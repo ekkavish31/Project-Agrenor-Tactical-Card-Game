@@ -288,14 +288,16 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.05, LIFE = 3400, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  /* v98.1548 · FASTER CAST like fire and water: gather .18–.90 → 0–.42 s, the way to the target .90–1.05 → .42–.66 s, then normal speed. Contact .66 s (was 1.05) */
+  const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .15 : 1.05 + r - REAL_HIT;
+  const HIT = 1.05, LIFE = 3000, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
   function draw(g, e, t01, p, a, cw) {
     const pr = prog(); if (!pr || !a) return false;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
     return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 700, r: 520, t: 1150, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
   }
-  root.LightningCallGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  root.LightningCallGL = { draw, ready: () => !!prog()?.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);

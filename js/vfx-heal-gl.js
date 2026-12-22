@@ -112,6 +112,11 @@ float jag(vec2 p,vec2 a,vec2 b,float seed,float amp){float best=1e5;vec2 prev=a;
 // distance to a quadratic curve a-b-c, and the curve parameter of the nearest point (in .y)
 vec2 bezDist(vec2 p,vec2 a,vec2 b,vec2 c){float dmin=1e5,tt=0.;vec2 prev=a;for(int i=1;i<=10;i++){float f=float(i)/10.;vec2 pt=bez(a,b,c,f);vec2 d=pt-prev;float pr=clamp(dot(p-prev,d)/max(dot(d,d),.001),0.,1.);float dd=length(p-prev-d*pr);if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/10.;}prev=pt;}return vec2(dmin,tt);}
 
+uniform float u_h;
+const vec3 DEEP=vec3(.10,.42,.10),MID=vec3(.85,1.55,.42),HOT=vec3(2.6,2.6,1.5);
+vec3 ramp(float h){return h<.5?mix(DEEP,MID,h*2.):mix(MID,HOT,clamp(h*2.-1.,0.,1.));}
+float mbody(vec2 p){vec2 l=(p-u_off)/u_size;return texture2D(u_mask,vec2(l.x,1.-l.y)).a*u_hasMask;}
+float around(vec2 p,float r){float s=0.;for(int k=0;k<8;k++){float a=float(k)*.7854;s+=mbody(p+vec2(cos(a),sin(a))*r);}return s*.125;}
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
  float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;
@@ -169,64 +174,62 @@ void main(){
   sum+=vec3(1.2,2.4,1.)*exp(-bd.x*bd.x/(14.*sk*sk+1.))*tail*.6+vec3(4.,6.,3.6)*bell((px-head)/(14.*sk+2.))+vec3(1.,2.,.9)*bell((px-head)/(40.*sk+2.))*.6;
  }
 
- if(el>=0.){   // the common strike: flash, an anamorphic streak, rays, a refractive ring, light on the scene
-  vec2 c0=target+vec2(0.,6.*sk),rv=px-c0;float rr=length(rv),an=atan(rv.y,rv.x);
-  vec2 q=(px-c0)/vec2(FLASHR*sk,FLASHR*.86*sk);
-  float white=1.-smoothstep(.45,1.15,length(q)+(fbm(vec3(q*3.8,el*4.))-.5)*.4);
-  sum+=FLASH*white*exp(-el*20.)+GLOW*bell(q*.6)*exp(-el*5.5);
-  sum+=STREAK*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*6.5)*.8;
-  float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(el*20.)*.7))*1.6-.25),2.);
-  sum+=RAY*rays*exp(-rr/(140.*sk))*exp(-el*4.8)*.8;
-  if(el<.6){
-   float Rs=sk*(30.+190.*(1.-exp(-el*7.))),e2=(rr-Rs)/(sk*15.),pressure=exp(-e2*e2)*exp(-el*4.);
-   vec2 nrm=rv/max(rr,1.);vec2 deflect=vec2(nrm.x,-nrm.y)*pressure*22.*sk/u_size;
-   bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=GLOW*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))*.6;
+ if(el>=0.){   // v98.1548 · it is warm light that washes up through the body, not an explosion: a bloom on the ground, two ribbons round him, leaves and motes
+  float H=u_h,me=1.-behindW,k=smoothstep(0.,.18,el)*(1.-smoothstep(1.35,2.1,el));
+  vec2 q=px-floorAt;float up=-q.y/H;vec2 rv=px-(floorAt+vec2(0.,-H*.48));
+  bg=bg*(1.+vec3(.50,.62,.30)*bell(rv/(H*vec2(1.1,.95)))*exp(-el*2.4));
+  sum+=HOT*bell(rv/(H*.24))*exp(-el*9.)*.55+MID*bell(rv/(H*vec2(.50,.62)))*exp(-el*4.2)*.42;
+  // the bloom on the ground opens
+  vec2 fp=q/(H*vec2(1.,.42));float r=length(fp),R=.16+.36*(1.-exp(-el*4.)),pa=atan(fp.y,fp.x);
+  float gn=fbm(vec3(fp*4.6+sdd,el*.7)),petal=.5+.5*cos(pa*8.+sin(el)*.5+r*5.);
+  float ring=exp(-pow((r-R*(.80+.26*petal)+(gn-.5)*.16)/(.055+.05*gn),2.));
+  sum+=(ramp(.45+.4*gn)*ring*(.10+1.4*gn*gn)+DEEP*1.3*exp(-r*r/(R*R*1.3))*(.6+.8*gn))*k*farB;
+  // a wash of light climbs the body, a rim stays for a while
+  float front=el*1.45-.12,wash=exp(-pow((up-front+(gn-.5)*.16)/.15,2.));
+  sum+=ramp(.62)*wash*me*(1.-smoothstep(.75,1.,el))*.95;
+  if(me>.02){float rim=me*(1.-around(px,H*.030));sum+=ramp(.60)*max(0.,rim)*smoothstep(.12,.5,el)*(1.-smoothstep(1.2,1.9,el))*.85;}
+  // two ribbons wind up round him, soft like breath
+  if(up>-.06&&up<1.35)for(int j=0;j<2;j++){
+   float fj=float(j),ph=up*6.4-el*3.6+fj*3.1416+sdd,amp=H*(.33-.12*up),cx=sin(ph)*amp,dep=cos(ph);
+   float slope=dep*amp*6.4/H,dd=abs(q.x-cx)/sqrt(1.+slope*slope),rn=fbm(vec3(up*5.-el*2.2,fj*4.+sdd,el*.5));
+   float seen=smoothstep(front-1.15,front-.35,up)*(1.-smoothstep(front-.05,front+.10,up))*smoothstep(-.06,.05,up)*(1.-smoothstep(1.0,1.32,up));
+   float w=H*(.012+.030*rn),rb=exp(-dd*dd/(w*w))+.30*exp(-dd*dd/(w*w*9.));
+   sum+=ramp(.42+.5*rn)*rb*seen*k*(dep<0.?behindW*.65:1.)*.95;
   }
-  vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
-  float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));
-  bg=bg*(1.+BOUNCE*light);
- }
-
- if(el>=0.){
-  float k=smoothstep(0.,.2,el)*(1.-smoothstep(1.6,2.3,el));
-  // a ring of light on the ground, a soft column, rings rising around the body
-  vec2 gd=px-floorAt;if(abs(gd.x)<130.*sk&&abs(gd.y)<60.*sk){vec2 q=gd/vec2(1.,.34);float r=88.*sk;if(length(q)<r+12.){vec2 s=vec2(.25,.25/.34);sum+=(seal(q+s,r,t)+seal(q-s,r,t))*.5*k*farB;}}
-  float dx=px.x-target.x;if(px.y<floorAt.y+6.&&px.y>floorAt.y-300.*sk)sum+=vec3(.7,1.6,.7)*exp(-dx*dx/(1800.*sk*sk))*k*.6*smoothstep(floorAt.y-300.*sk,floorAt.y-60.*sk,px.y);
-  for(int i=0;i<5;i++){
-   float fi=float(i),u=fract(el*.7+fi/5.),yy=floorAt.y-u*230.*sk;
-   vec2 rq=(px-vec2(target.x,yy))/(vec2(58.,19.)*sk*(1.-u*.35));float rr=length(rq);
-   sum+=vec3(1.4,3.,1.3)*exp(-pow((rr-1.)/.07,2.))*sin(u*3.14159)*k*(px.y<yy?behindW:1.);
+  // leaves
+  for(int i=0;i<9;i++){
+   float fi=float(i),a=el-.05-hash(fi+3.)*.75,life=.95+hash(fi+5.)*.5;if(a<0.||a>life)continue;float u=a/life,ph=fi*2.4+a*2.6;
+   vec2 c=vec2(sin(ph)*H*(.30+.14*hash(fi+8.)),-H*(.04+u*(.75+.45*hash(fi+9.)))+cos(ph)*H*.05);
+   vec2 d=rot(sin(a*3.2+fi)*1.1+fi)*(q-c)/(H*(.026+.014*hash(fi+11.)));d.y/=max(.28,abs(cos(a*3.7+fi)));
+   float leaf=1.-smoothstep(.78,1.,abs(d.y)/max(.02,.42*(1.-d.x*d.x))+step(1.,abs(d.x))*2.),vein=exp(-abs(d.y)*16.);
+   float o=leaf*smoothstep(0.,.12,u)*(1.-smoothstep(.65,1.,u))*(cos(ph)<0.?behindW:1.);
+   vec3 lc=mix(vec3(.30,.62,.16),vec3(.80,1.02,.38),step(0.,d.y)*.55+vein*.4+.25*hash(fi+14.));
+   wc=mix(wc,lc,o);wa=max(wa,o);sum+=MID*bell((q-c)/(H*.055))*.16*(1.-u);
   }
-  // little crosses of light floating up, sparkles
-  for(int i=0;i<12;i++){
-   float fi=float(i),a=el-hash(fi+3.)*.8,life=1.+hash(fi+5.)*.6;if(a<0.||a>life)continue;
-   vec2 c=target+vec2((hash(fi+sdd)-.5)*150.*sk+sin(a*3.+fi)*10.*sk,(40.-a*110.-hash(fi+9.)*40.)*sk);
-   vec2 q=abs(px-c)/sk;float s=4.+hash(fi+11.)*3.;
-   float plus=max(step(q.x,1.4)*step(q.y,s),step(q.y,1.4)*step(q.x,s));
-   float o=plus*(1.-a/life)*(hash(fi+44.)<.5?behindW:1.);
-   wc=mix(wc,vec3(1.4,2.4,1.3),o*.9);wa=max(wa,o*.9);sum+=vec3(.6,1.4,.6)*bell((px-c)/(10.*sk))*(1.-a/life)*.5;
+  for(int i=0;i<24;i++){
+   float fi=float(i),a=el-hash(fi+60.)*1.0,life=.7+hash(fi+61.)*.7;if(a<0.||a>life)continue;float u=a/life,an=hash(fi+64.)*6.283;
+   vec2 c=vec2(cos(an)*H*(.14+.28*hash(fi+62.))+sin(a*4.+fi)*H*.03,sin(an)*H*.10-u*H*(.55+.65*hash(fi+63.)));
+   vec2 d=(q-c)/(H*(.007+.007*hash(fi+66.)));sum+=ramp(.92-.4*u)*(bell(d)+.13*bell(d*.27))*sin(u*3.14159)*1.35*(sin(an)<0.?behindW:1.);
   }
-  for(int i=0;i<34;i++){float fi=float(i),a=el-hash(fi+60.)*1.1,life=.8+hash(fi+61.)*.7;if(a<0.||a>life)continue;
-   float ph=fi*2.4+a*5.;vec2 c=vec2(target.x+cos(ph)*(36.+hash(fi+62.)*20.)*sk,floorAt.y-a*(150.+hash(fi+63.)*80.)*sk);
-   sum+=vec3(2.,3.6,1.8)*sparkle(px,c,1.5)*(1.-a/life)*.8*(sin(ph)<0.?behindW:1.);}
  }
  vec3 color=bg+sum;
- color=mix(color,wc+sum*.55,wa);
+ color=mix(color,wc+sum*.45,wa);
  color=color*(1.-mistA)+mistC;
  color=color/(vec3(1.)+max(color-bg0,0.)*.43);
  vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,110.,min(ed.x,ed.y)));
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.05, LIFE = 3400, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  /* v98.1548 · FASTER CAST like fire and water: gather .18–.90 → 0–.42 s, the way to the target .90–1.05 → .42–.66 s, then normal speed. Contact .66 s (was 1.05) */
+  const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .15 : 1.05 + r - REAL_HIT;
+  const HIT = 1.05, LIFE = 2900, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
   function draw(g, e, t01, p, a, cw) {
     const pr = prog(); if (!pr) return false; a = a || p;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 400, r: 420, t: 400, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 400, r: 420, t: 400, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_h: (e.h || cw * 1.04 * (e.scale || 1)) / s, u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
-  root.HealGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  root.HealGL = { draw, ready: () => !!prog()?.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);
