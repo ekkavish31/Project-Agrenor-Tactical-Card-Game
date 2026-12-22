@@ -176,7 +176,7 @@ void main(){
   }
   root.EvolveGL = {
     /* SWAP: the ms at which the body is all light — change the picture then · LIFE: the whole effect */
-    SWAP: 1500, LIFE: 3400, PAL,
+    SWAP: 1500, LIFE: 3400, PAL, HEAD,   /* HEAD: the shared start of the shader (js/vfx-aid-gl.js builds on it) */
     ready: () => !!prog()?.ready(),
     draw: (g, o) => run(prog(), g, o, [2.4, 2.3, 1.2], low() ? .7 : 1.25),
     aura: (g, o) => run(aur(), g, o, [1.25, 1.6, .65], low() ? .5 : .85)

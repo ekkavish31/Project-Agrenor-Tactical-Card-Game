@@ -145,27 +145,6 @@ void main(){
  vec2 dir=normalize(target-caster+vec2(.0001,0.)),nor=vec2(-dir.y,dir.x);
  vec2 c0=target,rv=px-c0;float rr=length(rv),an=atan(rv.y,rv.x);
 
- // power of the common strike for each weapon (0 sword · 1 knife · 2 blunt · 3 spear · 4 rapier · 5 arrow · 6 shield · 7 parry)
- float pw=K<6.5?0.:.9;   // v98.1545 · every weapon draws its own hit now; only the parry keeps the common one
- vec3 tint=K<2.5&&K>1.5?vec3(1.,.85,.6):vec3(1.,.95,.85);
- if(el>=0.&&pw>0.){
-  vec2 q=rv/vec2(52.*sk*pw,46.*sk*pw);
-  float white=1.-smoothstep(.4,1.1,length(q)+(fbm(vec3(q*4.,el*6.))-.5)*.4);
-  sum+=vec3(7.,6.6,5.8)*tint*white*exp(-el*32.)+vec3(1.4,1.2,.9)*tint*bell(q*.55)*exp(-el*9.);
-  float ang=K<3.5&&K>2.5?atan(dir.y,dir.x):.0;vec2 sq=rot(-ang)*rv;
-  sum+=vec3(3.4,3.2,2.8)*tint*exp(-abs(sq.y)/(2.*sk)-abs(sq.x)/(110.*sk*pw))*exp(-el*12.)*.8*(K<.5?0.:1.);   // v98.1422 · no straight streak for the sword: a flat line read as a thrust (creator 4 Dec: "ฟันยังดูใกล้เคียงแทง")
-  if(el<.3){float Rs=sk*pw*(18.+120.*(1.-exp(-el*12.))),e2=(rr-Rs)/(sk*10.),pr=exp(-e2*e2)*exp(-el*9.);
-   vec2 nrm=rv/max(rr,1.);vec2 dfl=vec2(nrm.x,-nrm.y)*pr*14.*sk*pw/u_size;
-   bg=vec3(texture2D(u_bg,v_uv-dfl*1.2).r,texture2D(u_bg,v_uv-dfl).g,texture2D(u_bg,v_uv-dfl*.8).b);sum+=vec3(.9,.85,.7)*tint*pr*.5;}
-  for(int k=0;k<22;k++){   // sparks thrown along the blow
-   float fi=float(k),a=el-hash(fi+4.)*.02,life=.12+hash(fi+31.)*.32;if(a<0.||a>=life)continue;
-   float spread=K<2.5&&K>1.5?6.2832:2.2,base=atan(dir.y,dir.x);
-   float ag=base+(hash(fi+sdd)-.5)*spread,sp=(160.+hash(fi+21.)*420.)*sk*pw;vec2 vel=vec2(cos(ag),sin(ag))*sp;
-   vec2 c=c0+vel*(1.-exp(-a*5.))/5.+vec2(0.,160.*sk*a*a),tl=-vel*.02*exp(-a*5.);
-   float u=sat(dot(px-c,tl)/max(.5,dot(tl,tl))),sd=length(px-c-tl*u);
-   sum+=mix(vec3(3.,1.6,.5),vec3(5.,4.6,3.6),exp(-a*18.))*exp(-sd*sd/(1.+hash(fi)*1.6))*(1.-a/life)*1.1;
-  }
- }
  float sx=dir.x<0.?-1.:1.,th=atan(dir.y,dir.x),D=length(target-caster),vary=hash(sdd)-.5;
  if(K<1.5&&!(K>.5)){   // SWORD: the blade turns round the hand that holds it: from above the shoulder, through the target, down past the knee
   float R=clamp(D+34.*sk,104.*sk,190.*sk),age=max(0.,el-.045);vec2 pv=target-dir*(R-30.*sk);
@@ -277,25 +256,6 @@ void main(){
    for(int k=0;k<7;k++){float fi=float(k),a=el-hash(fi)*.02,life=.34+hash(fi+3.)*.34;if(a<0.||a>=life)continue;float ag=th+3.14159+(hash(fi+sdd)-.5)*2.1;
     vec2 c=c0+vec2(cos(ag),sin(ag)-.5)*(1.-exp(-a*6.))/6.*(190.+hash(fi+5.)*190.)*sk+vec2(0.,270.*sk*a*a);
     vec4 b=crystalB(px,c,fi+a*10.,(7.+hash(fi+2.)*8.)*sk,1.9*sk,fi);float al=b.a*(1.-a/life);wc=mix(wc,b.rgb*vec3(.9,.72,.5),al);wa=max(wa,al);}}
- }else if(K<6.5){   // SHIELD: a dome of hexagons rises around the target, rippling as it forms, then fades
-  float k=smoothstep(0.,.18,t)*(1.-smoothstep(.65,.95,t/max(.01,u_dist)));
-  vec2 dq=(px-(target+vec2(0.,20.*sk)))/(vec2(78.,96.)*sk);float dr=length(dq);
-  if(dr<1.15&&k>.001){
-   float z=sqrt(max(0.,1.-dr*dr)),fres=pow(1.-z,2.5);
-   vec2 h=dq*7.;h.x*=1.1547;h.y+=mod(floor(h.x),2.)*.5;vec2 f=abs(fract(h)-.5);float hexl=smoothstep(.40,.48,max(f.x*1.5+f.y,f.y*2.)*.5+.25);
-   float rip=exp(-pow((dr-fract(t*1.6))*8.,2.))*(1.-fract(t*1.6));
-   float inside=1.-smoothstep(.97,1.03,dr);
-   vec2 off=dq*vec2(1.,-1.)*z*6.*k*inside/u_size;bg=texture2D(u_bg,v_uv-off).rgb;
-   sum+=(vec3(.5,1.,1.6)*fres*1.4+vec3(.8,1.4,2.)*hexl*(.25+fres)*.7+vec3(1.4,2.,2.6)*rip*.8+vec3(2.,2.6,3.2)*exp(-pow((dr-1.)/.03,2.)))*k*inside*(dq.y<0.&&dr<.95?.9:1.);
-  }
- }else{   // PARRY: a clash of steel in front of the target — a star, a fan of sparks back toward the attacker, a ring
-  vec2 p=c0-dir*34.*sk;vec2 q=px-p;float f=el>=0.?exp(-el*10.):0.;
-  sum+=vec3(7.,6.6,5.)*(exp(-abs(q.x)/(2.*sk)-abs(q.y)/(70.*sk))+exp(-abs(q.y)/(2.*sk)-abs(q.x)/(70.*sk))+exp(-dot(q,q)/(60.*sk*sk)))*f;
-  if(el>=0.)sum+=vec3(2.,1.8,1.2)*exp(-pow((length(q)-(10.+160.*el)*sk)/(3.*sk),2.))*exp(-el*8.);
-  for(int k=0;k<24;k++){float fi=float(k),a=el-hash(fi)*.02,life=.15+hash(fi+31.)*.3;if(a<0.||a>=life)continue;
-   float ag=atan(-dir.y,-dir.x)+(hash(fi+sdd)-.5)*2.4,sp=(200.+hash(fi+21.)*400.)*sk;vec2 vel=vec2(cos(ag),sin(ag))*sp;
-   vec2 c=p+vel*(1.-exp(-a*6.))/6.+vec2(0.,200.*sk*a*a),tl=-vel*.02;float u=sat(dot(px-c,tl)/max(.5,dot(tl,tl))),sd=length(px-c-tl*u);
-   sum+=vec3(4.,2.8,1.)*exp(-sd*sd/1.2)*(1.-a/life);}
  }
 
  vec3 color=bg+sum;
@@ -453,152 +413,18 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const FRAG_DEATH = `precision highp float;
-uniform sampler2D u_mask;uniform float u_hasMask;
-uniform sampler2D u_bg;uniform sampler2D u_noise;
-uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
-uniform float u_dist;uniform float u_t;uniform float u_hit;uniform float u_blastScale;uniform float u_seed;uniform float u_kind;
-varying vec2 v_uv;
-float sat(float x){return clamp(x,0.,1.);}
-float hash(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
-float n3(vec3 p){
- vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- vec2 uv=i.xy+f.xy+vec2(37.,71.)*i.z+.5;
- return mix(texture2D(u_noise,uv/256.).r,texture2D(u_noise,(uv+vec2(37.,71.))/256.).r,f.z);
-}
-float fbm(vec3 p){return n3(p)*.55+n3(p*2.03+vec3(5.3,9.1,1.7))*.28+n3(p*4.09+vec3(17.,1.,7.))*.17;}
-float bell(vec2 p){return exp(-dot(p,p));}
-float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
-float etch(float distance,float width){return 1.-smoothstep(width,width+.72,distance);}
-vec3 seal(vec2 q,float r,float clock){
- float rho=length(q),angle=atan(q.y,q.x);
- float radial=abs(rho-r);
- float fine=min(radial,min(abs(rho-r*.94),abs(rho-r*.72)));
- float frame=etch(fine,.72);
- float sector=6.2831853/12.;
- float a=mod(angle+clock*.21+sector*.5,sector)-sector*.5;
- vec2 z=vec2(cos(a)*rho-.835*r,sin(a)*rho)/r;
- float id=mod(floor((angle+clock*.21+sector*.5)/sector)+24.,3.);
- float d=segment(z,vec2(-.058,0.),vec2(.068,0.));
- if(id<.5){d=min(d,segment(z,vec2(.012,-.059),vec2(.064,0.)));d=min(d,segment(z,vec2(.012,.059),vec2(.064,0.)));}
- else if(id<1.5){d=abs(abs(z.x)*.78+abs(z.y)*.68-.048);}
- else{d=min(d,segment(z,vec2(-.044,-.065),vec2(.017,0.)));d=min(d,segment(z,vec2(-.044,.065),vec2(.017,0.)));}
- float glyph=etch(d*r,.72);
- float starR=.735*r;
- vec2 top=vec2(0.,-starR),left=vec2(-.8660254,.5)*starR,right=vec2(.8660254,.5)*starR;
- float triA=min(segment(q,top,left),min(segment(q,left,right),segment(q,right,top)));
- float triB=min(segment(-q,top,left),min(segment(-q,left,right),segment(-q,right,top)));
- float hexagram=etch(min(triA,triB),1.48);
- float accents=etch(abs(rho-r*.665),.7)*smoothstep(.28,.67,cos(angle*12.+clock*2.5));
- float nib=exp(-length(vec2(rho-r*.936,sin(a)*rho))*1.05);
- return vec3(.25,.85,1.6)*(frame*.68+hexagram*1.20+accents*.56)+vec3(1.6,2.6,3.6)*(glyph*.89+nib*.62)+vec3(.04,.20,.52)*exp(-radial*.37);
-}
-
-// a hard, faceted crystal prism: base b, axis angle ang from straight up, length L, half width W. Three flat facets, bright ridge lines, a glint on the tip.
-vec4 crystal(vec2 p,vec2 b,float ang,float L,float W,float seed){
- vec2 d=p-b;float c=cos(ang),s=sin(ang);
- vec2 ax=vec2(s,-c),nx=vec2(c,s);
- float x=dot(d,ax),y=dot(d,nx);
- if(x<0.||x>L)return vec4(0.);
- float f=x/L;
- float w=W*mix(.72,1.,smoothstep(0.,.2,f))*(1.-smoothstep(.2,1.,f));
- if(abs(y)>w+1.)return vec4(0.);
- float a=1.-smoothstep(w-.8,w+.2,abs(y));
- float u=y/max(w,.001);
- vec3 col=u<-.34?vec3(.30,.62,1.0):u<.34?vec3(.95,1.05,1.15):vec3(.14,.38,.80);
- col*=.82+.32*(.5+.5*sin(f*13.+seed*9.+u*3.));
- float ridge=exp(-pow((abs(u)-.34)/.035,2.))*.8+exp(-pow((1.-abs(u))/.05,2.))*.9;
- col+=vec3(1.3,1.8,2.3)*ridge*.7;
- col+=vec3(2.,2.5,3.)*exp(-pow((f-.9)/.04,2.))*.5*(1.-abs(u));
- return vec4(col,a);
-}
-
-// a BLUNT, chunky crystal: a thick prism with a flat chisel-cut top (not a needle): three flat facets, bevelled edges, a bright ridge
-vec4 crystalB(vec2 p,vec2 b,float ang,float L,float W,float seed){
- vec2 d=p-b;float c=cos(ang),s=sin(ang);
- vec2 ax=vec2(s,-c),nx=vec2(c,s);
- float x=dot(d,ax),y=dot(d,nx);
- if(x<-1.||x>L+1.)return vec4(0.);
- float f=clamp(x/L,0.,1.);
- float w=W*(.86+.14*smoothstep(0.,.25,f))*(1.-.30*smoothstep(.6,1.,f));   // only a slight taper
- if(abs(y)>w+1.)return vec4(0.);
- float u=y/max(w,.001);
- float cut=L-W*(.9+.55*u);                                              // the slanted flat top
- if(x>cut+1.)return vec4(0.);
- float a=(1.-smoothstep(w-.8,w+.2,abs(y)))*(1.-smoothstep(cut-.8,cut+.4,x))*smoothstep(-1.,.6,x);
- vec3 col=u<-.34?vec3(.55,.42,.30):u<.34?vec3(.80,.66,.48):vec3(.30,.22,.15);
- col*=.84+.28*(.5+.5*sin(f*7.+seed*9.+u*2.));
- float ridge=exp(-pow((abs(u)-.34)/.045,2.))*.7+exp(-pow((1.-abs(u))/.07,2.))*.8;
- float bevel=exp(-(cut-x)/(W*.12+.5))*.8;                                // glint along the cut top
- col+=vec3(1.3,1.8,2.3)*(ridge*.7+bevel);
- return vec4(col,a);
-}
-float sparkle(vec2 p,vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d)*2.2)+.6*(exp(-abs(d.x)*3.-abs(d.y)*22.)+exp(-abs(d.y)*3.-abs(d.x)*22.));}
-
-mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-vec2 bez(vec2 a,vec2 b,vec2 c,float t){float u=1.-t;return u*u*a+2.*u*t*b+t*t*c;}
-vec2 bezDist(vec2 p,vec2 a,vec2 b,vec2 c){float dmin=1e5,tt=0.;vec2 prev=a;for(int i=1;i<=12;i++){float f=float(i)/12.;vec2 pt=bez(a,b,c,f);vec2 d=pt-prev;float pr=clamp(dot(p-prev,d)/max(dot(d,d),.001),0.,1.);float dd=length(p-prev-d*pr);if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/12.;}prev=pt;}return vec2(dmin,tt);}
-// a curved cut drawn across the body from one end to the other: L half length, bulge of the curve, rev 0..1 how far the blade has travelled, w the thickness in the middle
-float slash(vec2 p,vec2 c,float ang,float L,float bulge,float rev,float w){
- mat2 r=rot(ang);vec2 a=c+r*vec2(-L,0.),b=c+r*vec2(L,0.),m=c+r*vec2(0.,bulge);
- vec2 bd=bezDist(p,a,m,b);float tt=bd.y;
- if(tt>rev)return 0.;
- float th=sin(tt*3.14159)*w+.6,trail=exp(-(rev-tt)*3.2);
- return exp(-bd.x*bd.x/(th*th*.5))*trail;
-}
-// a tapered arc swept from one end to the other: q in the arc's frame, R radius, rev 0..1 how much is revealed, w the thickness at the middle
-float arc(vec2 q,float R,float span,float rev,float w){
- vec2 pc=q+vec2(0.,R*.92);float rr=length(pc),an=atan(pc.x,pc.y),u=an/span;
- if(abs(u)>1.)return 0.;
- float shown=smoothstep(-1.,-1.+2.*rev,u)*step(-1.,u);
- float lead=-1.+2.*rev;float trail=exp(-max(0.,lead-u)*1.6);   // the newest part is the brightest
- float th=(1.-abs(u))*w+.8,d=abs(rr-R);
- return exp(-d*d/(th*th*.5))*shown*trail;
-}
-
-void main(){
- vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
- float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;
- float t=u_t,el=t-u_hit,K=u_kind;
- vec2 caster=u_caster,target=u_target,floorAt=target+vec2(0.,141.);
- float farB=(px.y<floorAt.y)?behindW:1.;
- vec3 bg=texture2D(u_bg,v_uv).rgb,bg0=bg,sum=vec3(0.),wc=vec3(0.);float wa=0.;
- float sk=sqrt(u_blastScale/.40),sdd=u_seed*43.7;
- vec2 dir=normalize(target-caster+vec2(.0001,0.)),nor=vec2(-dir.y,dir.x);
- vec2 c0=target,rv=px-c0;float rr=length(rv),an=atan(rv.y,rv.x);
-
- // the body dissolves from the edges into light (the target's own silhouette, u_mask), wisps spiral up, a small soul rises at the end
- float body=texture2D(u_mask,v_uv).a*u_hasMask;
- float p=sat(t/(u_dist*.8));
- if(body>.05){float n=fbm(vec3(px*.07,3.));float edge=exp(-pow((n-(1.15-p*1.3))/.05,2.));sum+=vec3(1.2,1.9,2.6)*edge*body*1.4;}
- for(int k=0;k<10;k++){
-  float fi=float(k),a=t-hash(fi+3.)*.8,life=1.1+hash(fi+5.)*.6;if(a<0.||a>life)continue;
-  float u=a/life;vec2 c=vec2(target.x+sin(u*6.+fi*1.7)*(20.+fi*2.)*sk,target.y+40.*sk-u*190.*sk);
-  vec2 tg=vec2(cos(u*6.+fi*1.7),-3.)*8.*sk;float d=segment(px,c,c-tg);
-  sum+=vec3(1.,1.6,2.2)*exp(-d*d/(5.*sk*sk+.5))*sin(u*3.14159)*.7*(sin(u*6.+fi*1.7)<0.?behindW:1.);
- }
- float sp=smoothstep(.55,.75,p);vec2 so=target+vec2(sin(t*3.)*6.*sk,-(30.+260.*smoothstep(.6,1.,p))*sk);
- sum+=(vec3(3.,3.6,4.)*bell((px-so)/(9.*sk))+vec3(.6,1.,1.4)*bell((px-so)/(30.*sk))*.6)*sp*(1.-smoothstep(.92,1.,p));
- vec2 fp=(px-floorAt)/vec2(1.,.33);sum+=vec3(.5,.8,1.)*exp(-pow((length(fp)-60.*sk)/(4.*sk),2.))*sin(p*3.14159)*.5*farB;
-
- vec3 color=bg+sum;
- color=mix(color,wc+sum*.5,wa);
- color=color/(vec3(1.)+max(color-bg0,0.)*.43);
- vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,110.,min(ed.x,ed.y)));
- gl_FragColor=vec4(color,1.);
-}
-`;
   const KIND = { sword: 0, knife: 1, blunt: 2, spear: 3, rapier: 4, arrow: 5, shield: 6, parry: 7 };
   /* [the effect's length, the moment the blow lands] in ms. v98.1545: the battle lands the number and the flash on that same ms (js/vfx-kit.js OWN_TIMING); a blow lands with the weapon's own strike (js/attack-profiles.js strikeMs),
      so the effect must touch within it — before, the hammer's burst came 0.3 s after its number. The recordings were laid on the old hits (260 / 230 / 360 / 270 / 200 / 430): js/vfx-kit.js LOOK_SOUND_FROM skips the difference. */
-  const TIME = { sword: [560, 100], knife: [480, 55], blunt: [900, 110], spear: [560, 70], rapier: [560, 60], arrow: [720, 300], shield: [900, 60], parry: [650, 200] };
+  const TIME = { sword: [560, 100], knife: [480, 55], blunt: [900, 110], spear: [560, 70], rapier: [560, 60], arrow: [720, 300], shield: [1150, 60], parry: [650, 200] };
   const TIER = { light: 0, heavy: 1, critical: 2, finisher: 3 };
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  let PM = null, PI = null, PD = null;
-  const pm = () => PM || (PM = root.VfxGL?.make({ frag: FRAG_MELEE })), pi = () => PI || (PI = root.VfxGL?.make({ frag: FRAG_IMPACT })), pd = () => PD || (PD = root.VfxGL?.make({ frag: FRAG_DEATH }));
+  let PM = null, PI = null;
+  const pm = () => PM || (PM = root.VfxGL?.make({ frag: FRAG_MELEE })), pi = () => PI || (PI = root.VfxGL?.make({ frag: FRAG_IMPACT }));
   const seedOf = e => (((e.seed || 7) * 0.6180339) % 1 + 1) % 1;
   function base(cw, p, a) { const s = cw / 217; a = a || p; return { s, C: { x: a.x, y: a.y - cw * .65 }, T: { x: p.x, y: p.y - cw * .65 } } }
   function draw(g, e, t01, p, a, cw) {
+    if (e.kind === 'shield' || e.kind === 'parry') return !!root.AidGL && root.AidGL.draw(g, e, t01, p, a, cw);   /* v98.1548 · js/vfx-aid-gl.js */
     const k = KIND[e.kind]; if (k == null) return false; const pr = pm(); if (!pr) return false;
     const [life0, hit] = TIME[e.kind], life = e.duration || life0, { s, C: C0, T } = base(cw, p, a), C = (k === 3 || k === 5) && e.palm ? e.palm : C0,   /* a spear and an arrow leave the hands; the short weapons reach the target already, so their way is body to body */
        t = clamp(t01) * life / 1000;
@@ -608,12 +434,8 @@ void main(){
     const pr = pi(); if (!pr) return false; const { s, C, T } = base(cw, p, a), dur = root.BattleVFX?.impactSpec?.(e.tier)?.duration || 520, t = clamp(t01) * dur / 1000;
     return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 420, r: 420, t: 400, b: 340 }, mask: e.maskCv, res: root.BattlePolish?.quality === 'low' ? .6 : 1.1, u: { u_hit: 0, u_blastScale: .4 * (e.scale || 1), u_seed: seedOf(e), u_kind: TIER[e.tier] ?? 0, u_weapon: KIND[e.of] < 6 ? 1 : 0 } });
   }
-  function death(g, e, t01, p, a, cw) {
-    const pr = pd(); if (!pr) return false; const { s, C, T } = base(cw, p, p), t = clamp(t01) * 2.3;
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 200, r: 200, t: 420, b: 220 }, mask: e.maskCv, res: 1, u: { u_hit: 0, u_blastScale: .4 * (e.scale || 1), u_seed: seedOf(e), u_dist: 2.3 } });
-  }
   const timing = kind => TIME[kind] ? { life: TIME[kind][0], hit: TIME[kind][1], cast: 0 } : null;
   root.MeleeGL = { draw, timing, ready: () => !!pm()?.ready(), KINDS: Object.keys(KIND) };
   root.ImpactGL = { draw: impact, ready: () => !!pi()?.ready() };
-  root.DeathGL = { draw: death, ready: () => !!pd()?.ready() };
+  root.DeathGL = { draw: (g, e, t, p, a, cw) => !!root.AidGL && root.AidGL.death(g, e, t, p, a, cw), ready: () => !!root.AidGL?.ready() };
 })(globalThis);
