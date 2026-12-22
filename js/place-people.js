@@ -62,7 +62,7 @@
       const a = people[pi], moving = mv[pi], pt = project(a.u, a.v);
       out.push({ y: pt.y, wu: a.u, wv: a.v, npc: a.p.id, draw: () => {
         g.fillStyle = 'rgba(20,30,20,.35)'; g.beginPath(); g.ellipse(pt.x, pt.y, 14, 6, 0, 0, 7); g.fill();
-        root.VillagerDraw(g, a.p.look || {}, pt.x, pt.y, t, { walking: moving, face: a.face, phase: a.phase, poseAdj: true, scale: castScale('npc:' + a.p.id) });
+        root.VillagerDraw(g, a.p.look || {}, pt.x, pt.y, t, { walking: moving, face: root.PLACE_VIEW ? root.PLACE_VIEW.face(a.face) : a.face, phase: a.phase, poseAdj: true, scale: castScale('npc:' + a.p.id) });
         if (questNpc(a.p.id)) mark(g, pt, t, castScale('npc:' + a.p.id));
 
       } });
