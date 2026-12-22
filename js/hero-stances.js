@@ -20,7 +20,7 @@
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1489', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1545', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
@@ -122,8 +122,18 @@
     if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
     return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
   }
+  // Only front glances are drawn. Preserve the usual weight shift from behind.
+  const glances = ['idle/look-left', 'idle/look-right'];
+  const gazeFiles = glances.map(p => HERO + p + '-sw.webp');
+  function waiting(look, dir, phase) {
+    const kind = glances[phase - 1];
+    if (!kind || (MIR[dir] || dir) !== 'SW') return extra(look, 'idle/weight-shift', dir);
+    if (look !== 'male') return null;
+    const src = gazeFiles[phase - 1], body = pic(src);
+    return ok(body) ? {src:rev(src), body, held:null, flip:!!MIR[dir], anchor:null, act:kind} : null;
+  }
   function preloadActions() {
-    actionFiles().concat(extraFiles()).forEach(pic);
+    actionFiles().concat(extraFiles(), gazeFiles).forEach(pic);
     extraFiles().filter(f=>!f.includes('weight-shift')&&!f.includes('-grip')).forEach(f=>pic(overlay(f)));
   }
   /* v98.1446 · VILLAGE IDLE (owner's sheets 11 Dec 2026): standing still in town for a while, the male lead now and then looks left / right, stretches,
@@ -151,7 +161,7 @@
     const base = MIR[dir] || dir; if (!['SW', 'NE'].includes(base)) return null;
     const pose = villagePose(stillMs, seed); if (!pose) return null;
     const src = villageFile(pose, base.toLowerCase()), im = pic(src); if (!ok(im)) return null;
-    return { src, flipImage: !!MIR[dir], pose };
+    return { src: rev(src), flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles(), gazeFiles), waiting, extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -2,7 +2,7 @@
 <title>Agrenor · Arz Living Character</title>
 <style>
 *{box-sizing:border-box}html{scrollbar-gutter:stable}body{margin:0;background:#101714;color:#efe7d2;font:15px system-ui,sans-serif;accent-color:#e4bf79}main{max-width:1250px;margin:auto;padding:20px}
-header,section,.bar,.line,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font:32px Georgia,serif;margin:0 auto 0 0}small,.muted{color:#c0c5b7;font-size:13px}header{padding:4px 0 19px}b{color:#ebcd8d}button,select{border:1px solid #5a5e4e;color:inherit;background:#24332c;border-radius:7px;cursor:pointer;padding:9px 13px;font:inherit}button:hover,button.on,#save{background:#e8c485;color:#16221b}button:focus-visible,select:focus-visible{outline:2px solid #ffdc90}
+header,section,.bar,.line,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font:32px Georgia,serif;margin:0 auto 0 0}small,.muted{color:#c0c5b7;font-size:13px}header{padding:4px 0 19px}b{color:#ebcd8d}button,select{border:1px solid #5a5e4e;color:inherit;background:#24332c;border-radius:7px;cursor:pointer;padding:9px 13px;font:inherit}button:disabled{opacity:.4;cursor:default}button:enabled:hover,button.on,#save{background:#e8c485;color:#16221b}button:focus-visible,select:focus-visible{outline:2px solid #ffdc90}
 article{display:grid;grid-template-columns:minmax(0,1fr) 292px;grid-template-rows:clamp(440px,70svh,690px);gap:16px}.stage,aside{border:1px solid #635d47;border-radius:14px;overflow:hidden;position:relative}.stage{display:flex;justify-content:space-evenly;align-items:center;min-height:0;isolation:isolate;background:#293a31}.stage:before,.stage:after{position:absolute;content:"";inset:-16px;z-index:-2;background:var(--bg) center/cover;filter:blur(5px)}.stage:after{background:linear-gradient(#101610e8,#17241e57 36%,#2e251855 65%,#100e0af5);z-index:-1;filter:none}
 .cell{min-width:0;width:50%;display:grid;place-items:center;position:relative;height:100%}.actor{width:min(44vw,410px);aspect-ratio:1;position:relative;transform-origin:center center}.actor>*{position:absolute;inset:0;width:100%;height:100%}.actor img,.actor canvas{display:block;width:100%;height:100%}.actor .gear{position:absolute;inset:auto;max-width:none}.cap{position:absolute;bottom:24px;color:#ffebbb;letter-spacing:1px}.top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;color:#ffe6bb;z-index:2;font-size:14px}.floor{position:absolute;top:calc(50% + var(--ground,0px));height:1px;width:90%;background:#ffd88788;display:none}.guides .floor{display:block}
 aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;background:#1b2822}aside select{width:100%;margin:7px 0 12px}.line{justify-content:space-between;margin:9px 0 3px}.line output{font-variant-numeric:tabular-nums;color:#edd099}aside input[type=range]{width:100%;margin:5px 0}hr{border:0;border-top:1px solid #435144;margin:15px 0}section{padding:14px 0}section input{flex:1;min-width:80px}footer{justify-content:space-between;border-top:1px solid #414b40;padding:15px 0}#status{min-height:22px;font-size:13px;color:#ebcb87}#save{flex:1}.bar{gap:6px}#time{font-variant-numeric:tabular-nums}#props[hidden]{display:none}
@@ -21,21 +21,21 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
 <section><button id="pause">พัก</button><input aria-label="เวลา" type="range" min="0" max="7999" value="0" id="scrub"><span id="time"></span><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></section>
 <footer><span id="scale"></span><small>ขนาดหมู่บ้านคิดตามหน้าต่างและซูมเริ่มต้น · สนามรบอิงช่อง 84 px ก่อนซูมกล้อง</small></footer></main>
 <script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script><script src="js/char-size.js"></script><script src="js/character-scale-adjust-data.js"></script><script src="js/character-scale-adjust.js"></script><script src="js/map-scale.js"></script>
-<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js?v=v98.1544"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1489"></script>
+<script src="js/tactics-sprites.js"></script><script src="js/weapon-anchors.js"></script><script src="js/hero-stances.js?v=v98.1545"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1545"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id),A=ArzLiving,H=HeroStances;
- const srcFor=p=>window.EMBED?.[p]||p;
+ const srcFor=p=>window.EMBED?.[p]||(p.startsWith('assets/characters/hero-male/')?p+'?v='+H.ART_REV:p);
  $('stage').style.setProperty('--bg','url("'+srcFor('assets/scenes/dialogue/village-gate.webp')+'")');
- const labels=['ยืนพัก','นั่งยอง','เท้าเอว','มองซ้าย','มองขวา','ยืดตัว','หาว','ธนู','อาวุธหนัก','อาวุธยาว','ดาบกับลูกแก้ว','มือเดียว','ลูกแก้ว','ตำรา','มือเปล่า','คทาสั้น','ดื่มยา','ถ่ายน้ำหนัก','ร่ายเวท 1','ร่ายเวท 2','ปล่อยลูกแก้ว','เปิดตำรา','ร่ายคทาสั้น','ชูหมัด','ชูดาบ','ดาบกับตำรา','ดาบกับโล่'];
- const planned=[10,25,26],order=[0,3,4,5,6,1,2,14,17,11,8,9,7,13,16,15,22,12,20,18,19,21,23,24,...planned];
+ const labels=['ยืนพัก','นั่งยอง','เท้าเอว','มองซ้าย','มองขวา','ยืดตัว','หาว','ธนู','อาวุธหนัก','อาวุธยาว','ดาบกับลูกแก้ว','มือเดียว','ลูกแก้ว','ตำรา','มือเปล่า','คทาสั้น','ดื่มยา','ถ่ายน้ำหนัก','ร่ายเวท 1','ร่ายเวท 2','ปล่อยลูกแก้ว','เปิดตำรา','ร่ายคทาสั้น','ชูหมัด','ชูดาบ','ดาบกับตำรา','ดาบกับโล่','ดาบคู่','ตั้งการ์ด · มองซ้าย','ตั้งการ์ด · มองขวา'];
+ const planned=[10,25,26,27],order=[0,3,4,5,6,1,2,14,17,28,29,11,8,9,7,13,16,15,22,12,20,18,19,21,23,24,...planned];
  order.forEach(id=>$('pose').add(new Option(labels[id]+(planned.includes(id)?' · รออุปกรณ์':''),id)));
  const controls={motion:['การเคลื่อนไหว',0,135,100],wind:['แรงลม',0,150,100],dx:['ตำแหน่งของ · X',-24,24,0],dy:['ตำแหน่งของ · Y',-24,24,0]};
  for(const [id,[text,min,max,init]] of Object.entries(controls)){
   $(id.startsWith('d')?'props':'sliders').insertAdjacentHTML('beforeend','<label class="line" for="'+id+'">'+text+'<output id="'+id+'V"></output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+init+'">');
  }
  let dir='SW',src='',idx=0,clock=0,paused=false,prev=0,model=null,generation=0;
- function options(){return {motion:+$('motion').value/100,wind:+$('wind').value/100,blink:$('blink').checked,dx:+$('dx').value,dy:+$('dy').value}}
+ function options(){return {motion:+$('motion').value/100,wind:+$('wind').value/100,blink:$('blink').checked,dx:idx===27?0:+$('dx').value,dy:idx===27?0:+$('dy').value}}
  function settings(o){for(let k of Object.keys(controls))$(k).value=o[k]==null?controls[k][3]:Math.round(o[k]*(k.startsWith('d')?1:100));$('blink').checked=o.blink!==false;values()}
  function values(){for(let k of Object.keys(controls))$(k+'V').value=$(k).value+(k.startsWith('d')?' px':'%')}
  function sizes(){
@@ -48,7 +48,7 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
   const wide=idx>=7;
   const size=zoom?Math.min(410,$('stage').clientWidth*(wide?.32:.43),$('stage').clientHeight*(wide?.61:.75)):Math.min(px,$('stage').clientWidth*.46,$('stage').clientHeight*.75);
   for(let id of ['before','after'])$(id).style.width=size+'px';
-  const foot=idx===0?(/N/.test(dir)?373:370):idx<7||[7,8,9,10,11,12,13,14,15,16,17,20,21,22,25,26].includes(idx)?360:366;
+  const foot=idx===0?(/N/.test(dir)?373:370):idx<7||[7,8,9,10,11,12,13,14,15,16,17,20,21,22,25,26,27,28,29].includes(idx)?360:366;
   $('stage').style.setProperty('--ground',(size*(366/384-.5))+'px');
   for(const id of ['before','after'])$(id).style.top=size*(366-foot)/384+'px';
   $('sizeTag').textContent=Math.round(size)+' px · '+dir;
@@ -63,6 +63,11 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
  const img=async p=>{let i=new Image();i.src=srcFor(p);await i.decode();return i};
  async function load(keep=false){
   const token=++generation;model=null;idx=+$('pose').value;
+  if(!A.supported(idx,dir))dir=dir==='NE'?'SW':'SE';
+  for(const b of $('dirs').children){
+   b.disabled=!A.supported(idx,b.textContent);
+   b.classList.toggle('on',b.textContent===dir);
+  }
   const base=dir.includes('N')?'NE':'SW',flip=idx===0&&base==='NE'?dir==='NE':base!==dir;
   src=A.file(idx,base);if(!keep)settings(A.config(src));sizes();
   $('scene').textContent=labels[idx];$('status').textContent='กำลังโหลด…';
@@ -71,7 +76,7 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
   const anchor=key&&(idx<18?H.ANCHOR[H.groupOf(key)+':'+base]:H.ACT_ANCHOR[(idx===24?'victory-2':'cast-'+(idx-17))+':'+base]);
   let overlay=[16,21].includes(idx)?H.overlay(src):([12,13,15,20,22].includes(idx)||planned.includes(idx))?src.replace('.webp','-grip.webp'):null;
   const compare=$('compare').value;
-  const matched=compare!=='old'&&idx>=7&&![7,8,9,10,11,12,13,14,15,16,17,20,21,22,25,26].includes(idx)?(await palette())[src]:null;
+  const matched=compare!=='old'&&idx>=7&&![7,8,9,10,11,12,13,14,15,16,17,20,21,22,25,26,27,28,29].includes(idx)?(await palette())[src]:null;
   if(token!==generation)return;
   const [original,obj,mask]=await Promise.all([img(src),def?img(def.src):overlay?img(overlay):null,def?img(src.replace('.webp','-grip.webp')):null]);
   if(token!==generation)return;
@@ -79,7 +84,7 @@ aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:17px;backgrou
   if(token!==generation)return;
   document.querySelectorAll('.cap').forEach((c,j)=>c.textContent=j?(compare==='color'?(idx?'สีทดลอง':'ต้นแบบ'):'Living Character'):(compare==='live'&&idx?'สีทดลอง':'สีต้นฉบับ'));
   if(idx>=1&&idx<=6)document.querySelectorAll('.cap').forEach((c,j)=>c.textContent=j&&compare!=='color'?'Living Character':'ภาพต้นฉบับ');
-  $('props').hidden=!obj;$('blink').disabled=compare==='color'||!A.sample(src,0,{blink:true}).eye[0];
+  $('props').hidden=!obj||idx===27;$('blink').disabled=compare==='color'||!A.sample(src,0,{blink:true}).eye[0];
   $('status').textContent=planned.includes(idx)?'สีม่วงแสดงตำแหน่งของที่ยังไม่เปิดใช้ในเกม':'';
   const layers=[];
   for(const id of ['before','after']){

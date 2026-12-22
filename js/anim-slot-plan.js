@@ -28,7 +28,7 @@
     run: 'วิ่ง'
   };
   const POSE = 'same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted';
-  const GRIP = 'held item painted flat purple (#7a2df2) as a grip guide, no real weapon drawn';
+  const GRIP = 'held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn';
   const SETS = {
     hero: [
       /* ---- wired in v98.1444 (js/hero-stances.js) ---- */
@@ -39,7 +39,7 @@
       { key: 'stance-bow', group: 'stance', file: 'stance/bow-{dir}.webp', dirs: ['sw', 'ne'], guide: true, wired: true, subject: 'battle-ready stance holding a bow low in the left hand, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ธนู' },
       { key: 'stance-tome', group: 'stance', file: 'stance/tome-{dir}.webp', dirs: ['sw', 'ne'], guide: true, wired: true, subject: 'battle-ready stance holding an open spell book in front of the chest, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ตำรา' },
       /* ---- two items at once: needs the off-hand slot (TODO §62 stage 2–3) ---- */
-      { key: 'stance-dual', group: 'offhand', file: 'stance/dual-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance holding a one-handed sword in each hand, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ถือ 2 อาวุธ (dual)' },
+      { key: 'stance-dual', group: 'offhand', file: 'stance/dual-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance holding a one-handed sword in each hand, both blade tips angled down and outward, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ถือ 2 อาวุธ (dual)' },
       { key: 'stance-shield', group: 'offhand', file: 'stance/one-hand-shield-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, sword in the right hand and a round shield on the left arm, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ดาบ + โล่' },
       { key: 'stance-sword-tome', group: 'offhand', file: 'stance/one-hand-tome-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, sword in the right hand and an open spell book in the left hand, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ดาบ + ตำรา' },
       { key: 'stance-sword-orb', group: 'offhand', file: 'stance/one-hand-orb-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'battle-ready stance, sword in the right hand and a crystal orb resting on the open left palm, ' + GRIP + ', ' + POSE, use: 'สนามรบ · ดาบ + ลูกแก้ว' },
@@ -52,8 +52,8 @@
       /* ---- poses that need code before the game plays them ---- */
       { key: 'cast', group: 'cast', file: 'cast/cast-{dir}-{f}.webp', dirs: ['sw', 'ne'], frames: 2, guide: true, wired: true, subject: 'casting a spell with a staff, frame {f} of 2 (1 = staff held across the body gathering power, 2 = staff thrust forward releasing it), ' + GRIP + ', ' + POSE, use: 'สนามรบ · ใช้การ์ดเวท' },
       { key: 'victory', group: 'react', file: 'victory/victory-{dir}-{f}.webp', dirs: ['sw', 'ne'], frames: 2, guide: true, wired: true, subject: 'victory pose after a won battle, frame {f} of 2 (1 = fist pumped up, empty hands · 2 = one-handed sword raised high), ' + GRIP + ', ' + POSE, use: 'สนามรบ · ชนะ' },
-      { key: 'look-left', group: 'react', file: 'idle/look-left-sw.webp', dirs: ['sw'], subject: 'standing guard, head turned to glance to his right side (viewer left), body unchanged, ' + POSE, use: 'สนามรบ · ระหว่างรอ หันมองซ้าย' },
-      { key: 'look-right', group: 'react', file: 'idle/look-right-sw.webp', dirs: ['sw'], subject: 'standing guard, head turned to glance to his left side (viewer right), body unchanged, ' + POSE, use: 'สนามรบ · ระหว่างรอ หันมองขวา' },
+      { key: 'look-left', group: 'react', wired: true, file: 'idle/look-left-sw.webp', dirs: ['sw'], subject: 'standing guard, head turned to glance to his right side (viewer left), body unchanged, ' + POSE, use: 'สนามรบ · ระหว่างรอ หันมองซ้าย' },
+      { key: 'look-right', group: 'react', wired: true, file: 'idle/look-right-sw.webp', dirs: ['sw'], subject: 'standing guard, head turned to glance to his left side (viewer right), body unchanged, ' + POSE, use: 'สนามรบ · ระหว่างรอ หันมองขวา' },
       { key: 'weight-shift', wired: true, group: 'react', file: 'idle/weight-shift-{dir}.webp', dirs: ['sw', 'ne'], subject: 'standing guard with weight shifted onto the back leg, shoulders slightly lowered, ' + POSE, use: 'สนามรบ · ระหว่างรอ ถ่ายน้ำหนัก' },
       { key: 'item-use', wired: true, group: 'react', file: 'idle/item-use-{dir}.webp', dirs: ['sw', 'ne'], guide: true, subject: 'drinking from a small potion bottle held up in the right hand, bottle ' + GRIP.replace('held item ', '') + ', ' + POSE, use: 'สนามรบ · ใช้ไอเทม (ยา)' },
       { key: 'attack-windup', group: 'attackNE', file: 'attack/windup-ne.webp', dirs: ['ne'], guide: true, subject: 'back view (NE), plain wind-up with a one-handed sword (no weapon set), matching the SW windup picture, ' + GRIP, use: 'สนามรบ · ง้าง แบบพื้นฐาน (หันหลัง) · มีภาพแล้ว ยังไม่ต่อเข้าเกม' },
@@ -69,14 +69,14 @@
       { key: 'village-stretch', group: 'village', file: 'village/stretch-{dir}.webp', dirs: ['sw', 'ne'], wired: true, subject: 'relaxed in town, stretching both arms up overhead, no weapon, feet on the same ground line as the village idle frame', use: 'ในเมือง · บิดขี้เกียจ' },
       { key: 'village-yawn', group: 'village', file: 'village/yawn-{dir}.webp', dirs: ['sw', 'ne'], wired: true, subject: 'relaxed in town, yawning with a hand over the mouth, no weapon, feet on the same ground line as the village idle frame', use: 'ในเมือง · หาว' },
       { key: 'village-crouch', group: 'village', file: 'village/crouch-{dir}.webp', dirs: ['sw', 'ne'], wired: true, subject: 'crouching down on his heels to look at the ground, no weapon, feet on the same ground line as the village idle frame', use: 'ในเมือง · ย่อตัวดูพื้น' },
-      { key: 'village-hips', group: 'village', file: 'village/hips-{dir}.webp', dirs: ['sw', 'ne'], wired: true, subject: 'standing in town with both hands on the hips, confident smile, no weapon, feet on the same ground line as the village idle frame', use: 'ในเมือง · เท้าสะเอว' },
+      { key: 'village-hips', group: 'village', file: 'village/hips-{dir}.webp', dirs: ['sw', 'ne'], wired: true, subject: 'standing in town with palms on the sides of the waist, thumbs back, fingers toward the front, elbows out, far hand naturally occluded by cape in rear view, confident smile, no weapon, feet on the same ground line as the village idle frame', use: 'ในเมือง · เท้าสะเอว' },
       { key: 'blink', group: 'face', file: 'blink/head-{dir}.webp', dirs: ['sw', 'ne'], subject: 'head only with eyes closed (blink), same head size and position as the unarmed stance, everything else transparent', use: 'กะพริบตา · แปะทับหัวทุกท่า' },
       { key: 'run', group: 'run', file: 'run/run-{dir}-{f}.webp', dirs: ['sw', 'ne'], frames: 8, subject: 'running cycle frame {f} of 8, no weapon, same scale as the walk cycle', use: 'วิ่ง (ไม่บังคับ)' }
     ]
   };
   const CHARACTERS = {
     /* owner = the character in Asset Studio › Animation (js/studio-catalog.js owner) · variant = the hero look it belongs to (js/studio-variants.js) */
-    'hero-male': { name: 'ตัวเอกชาย', base: 'assets/characters/hero-male/', set: 'hero', style: 'hero', size: [384, 384], owner: { id: 'hero', name: 'ตัวหลัก · Hero', group: 'characters' }, variant: 'male' }
+    'hero-male': { omit: ['run', 'blink'], name: 'ตัวเอกชาย', base: 'assets/characters/hero-male/', set: 'hero', style: 'hero', size: [384, 384], owner: { id: 'hero', name: 'ตัวหลัก · Hero', group: 'characters' }, variant: 'male' }
     /* later: 'hero-female': { name:'ตัวเอกหญิง', base:'assets/characters/hero-female/', set:'hero', style:'hero', size:[384,384] } */
   };
   const category = id => 'anim-' + id;
@@ -88,6 +88,7 @@
     const c = CHARACTERS[id]; if (!c) return [];
     const out = [];
     for (const s of SETS[c.set] || []) for (const dir of s.dirs) {
+      if (c.omit?.includes(s.key)) continue; // Arz uses shader eyelids and has no run requirement.
       const n = s.frames || 1;
       for (let f = 1; f <= n; f++) {
         const sub = t => t.replace(/\{dir\}/g, dir).replace(/\{f\}/g, f);
@@ -97,7 +98,7 @@
         out.push(row);
         const held = /^(stance-(wand|orb|tome)|cast-(wand|orb))$/.test(s.key);
         if (s.guide) out.push(Object.assign({}, row, { id: sid + '-grip', file: row.file.replace(/\.webp$/, '-grip.webp'), guideOf: sid, clip: undefined, frame: undefined, frames: undefined,
-          heldLayer: held, subject: held ? 'Transparent painted item layer for '+sid+', fingers excluded, aligned to body.' : 'grip guide mask for ' + sid + ': only the purple held-item area of that picture, flat purple (#7a2df2) on transparent, same size and position' }));
+          heldLayer: held, subject: held ? 'Transparent painted item layer for '+sid+', fingers excluded, aligned to body.' : 'grip guide mask for ' + sid + ': only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position' }));
       }
     }
     return out;
