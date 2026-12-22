@@ -200,7 +200,8 @@ function blockedBase(u, v) { const c = FIELD.cells.get(FIELD.key(Math.floor(u), 
 const TownPaint = { matsAt: pts => { const own = new Map(); for (const c of FIELD.cells.values()) { const p = project(c.u + .5, c.v + .5); own.set(Math.round(p.x) + ',' + Math.round(p.y), c) }
   return pts.map(p => { let c = own.get(Math.round(p.x) + ',' + Math.round(p.y)); if (!c) { const q = inv(p.x, p.y); c = FIELD.cells.get(FIELD.key(Math.floor(q.u), Math.floor(q.v))) } return !c ? null : c.k === 'slow' ? FIELD.MIX.slowMat : c.k === 'cover' ? FIELD.MIX.coverMat : null }) } };
 /* water, walls and forts already read as obstacles: no red blocked tint over them */
-window.FieldCellTint = (u, v, k, col) => { const F = window.FieldHeight; if (!F || k !== 'blocked') return col; const i = (v + F.R) * F.n + u + F.R, M = F.map; return M.water?.[i] || M.mat?.[i] ? null : (() => { const c = FIELD.cells.get(FIELD.key(u, v)); return c && (c.prop || c.big) ? (window.FieldR18?.ready ? null : 'rgba(210,60,60,.14)') : col })() };
+window.FieldCellTint = (u, v, k, col) => { const F = window.FieldHeight; if (!F || k !== 'blocked') return col; if (window.FieldR18?.r19 && FieldR18.ready) return null;   /* v98.1558 · R19: a closed cell shows its own wall, rock or cliff */
+  const i = (v + F.R) * F.n + u + F.R, M = F.map; return M.water?.[i] || M.mat?.[i] ? null : (() => { const c = FIELD.cells.get(FIELD.key(u, v)); return c && (c.prop || c.big) ? (window.FieldR18?.ready ? null : 'rgba(210,60,60,.14)') : col })() };
 
 /* v98.618 · the ground picture is as big as the whole field (3742×2564 px) but is shown at ~½ size on screen: scaling it down every frame cost 20–30 ms (a slideshow on a weak GPU).
    Now a reduced copy (⅔ · ½ · ⅓ · ¼ — the smallest that is still ≥ the on-screen size) is made ONCE per zoom step and that is blitted instead. */
@@ -422,6 +423,12 @@ window.FieldOcc = { draw(g, u, v, fn) { const hs = occOf(u, v); if (!hs.length) 
 /* entities that can hide behind higher cells in front of them: units (from town-battle) and standing props */
 function occluders(ents) {
   const F = window.FieldHeight, out = []; if (!F || !window.FieldDiorama) return out;
+  if (window.FieldR18?.ready && FieldR18.r19) {   /* v98.1558 · R19: the cliff in front of a fighter is cut from the photograph */
+    const rot = effRot(), X = OXc, Y = OYc + HHc; if (TURN) return out;
+    for (const e of ents) if (e.unit) for (const m of F.meta) { if (m.d <= e.d + .02 || m.x1 < e.x0 || m.x0 > e.x1 || m.top > e.foot - 3) continue; let a = m.a, b = m.b; for (let t = 0; t < rot; t++) { const na = b; b = F.n - 1 - a; a = na }
+      const q = FieldR18.tile(a - F.R, b - F.R, rot); if (!q) continue; const put = ctx => ctx.drawImage(q.pic, X + q.x, Y + q.y, q.w, q.h); e.unit._occT = true; (e.unit._occTiles ||= []).push(put); out.push({ d: m.d, y: m.top, draw: ctx => { ctx.save(); ctx.beginPath(); ctx.rect(e.x0, e.y0, e.x1 - e.x0, e.foot + 8 - e.y0); ctx.clip(); put(ctx); ctx.restore() } }) }
+    return out;
+  }
   for (const e of ents) for (const m of F.meta) {
     if (m.water || m.d <= e.d + .02 || m.x1 < e.x0 || m.x0 > e.x1 || m.top > e.foot - 3) continue;
     if (e.unit) { e.unit._occT = true; (e.unit._occTiles ||= []).push(ctx => { const t = FieldDiorama.tile(F.view, m.i); if (t) ctx.drawImage(t.canvas, t.x, t.y) }) }   /* v98.1439 · §61 D2: the ground pieces in front of the unit, for its see-through silhouette (js/battle-ghost-gl.js) */
@@ -431,7 +438,7 @@ function occluders(ents) {
 }
 /* v98.327 · a prop that stands in front of a unit stays solid — only a soft aura of transparency opens around the unit behind it */
 let HOLE_CV = null;
-function cellProp(ctx, kind, u, v, s, now, big) { const sp = !big && r18Pic(FIELD.cells.get(FIELD.key(u, v))); return sp ? r18Draw(ctx, project(u + .5, v + .5), sp, now, s) : prop(ctx, kind, u, v, s, now, big) }
+function cellProp(ctx, kind, u, v, s, now, big) { const cut = window.FieldR18?.r19 && FieldR18.ready && FIELD.cells.get(FIELD.key(u, v))?._r19; if (cut) return r18Draw(ctx, project(u + .5, v + .5), cut, now, s); const sp = !big && r18Pic(FIELD.cells.get(FIELD.key(u, v))); return sp ? r18Draw(ctx, project(u + .5, v + .5), sp, now, s) : prop(ctx, kind, u, v, s, now, big) }
 function propAura(ctx, c, e, t, bg) {
   const hs = c._holes, k = c._ha ?? 0;
   if (!hs || k < .02) return cellProp(ctx, c.prop, c.u, c.v, c.seed, t, bg);
@@ -461,11 +468,14 @@ window.FieldShadowClip = (g, u, v) => {
 window.TownBattleExtras = () => {
   const out = [], ents = [], D = window.FieldDepth;
   const props = [];
-  for (const c of FIELD.cells.values()) if (c.prop && c.prop !== 'pool') { const bg = !!c.big, o = bg ? 1 : .5, p = project(c.u + o, c.v + o), d = D(c.u + o, c.v + o) + .01, b = propBox(c.prop, c.seed, bg), rp = bg ? null : r18Pic(c), e = rp ? { d, x0: p.x + rp.dx + 8, x1: p.x + rp.dx + rp.w - 8, y0: p.y + rp.dy, foot: p.y } : { d, x0: p.x - b.w / 2, x1: p.x + b.w / 2, y0: p.y - b.h, foot: p.y }; e.cell = c; out.push({ y: p.y, d, fp: propFp(c, bg), box: { x0: e.x0, x1: e.x1, y0: e.y0, foot: e.foot }, label: c.prop, draw: (ctx, t) => propAura(ctx, c, e, t, bg) }); ents.push(e); props.push(e) }
+  /* v98.1558 · R19: everything that stands on the field is cut from the photograph, cell by cell (rim walls and tall grass too); nothing is drawn twice while the picture turns */
+  const R19 = window.FieldR18?.ready && FieldR18.r19;
+  if (R19 && !TURN) for (const q of FieldR18.things(effRot())) { const c = FIELD.cells.get(FIELD.key(q.u, q.v)), o = q.big ? 1 : .5, p = project(q.u + .5, q.v + .5), d = D(q.u + o, q.v + o) + .01, e = { d, x0: p.x + q.dx + 6, x1: p.x + q.dx + q.w - 6, y0: p.y + q.dy, foot: p.y, cell: c }; c._r19 = q; out.push({ y: p.y, d, fp: propFp(c, q.big), box: { x0: e.x0, x1: e.x1, y0: e.y0, foot: e.foot }, label: c.prop || 'r19', draw: (ctx, t) => propAura(ctx, c, e, t, q.big) }); ents.push(e); props.push(e) }
+  if (!R19) for (const c of FIELD.cells.values()) if (c.prop && c.prop !== 'pool') { const bg = !!c.big, o = bg ? 1 : .5, p = project(c.u + o, c.v + o), d = D(c.u + o, c.v + o) + .01, b = propBox(c.prop, c.seed, bg), rp = bg ? null : r18Pic(c), e = rp ? { d, x0: p.x + rp.dx + 8, x1: p.x + rp.dx + rp.w - 8, y0: p.y + rp.dy, foot: p.y } : { d, x0: p.x - b.w / 2, x1: p.x + b.w / 2, y0: p.y - b.h, foot: p.y }; e.cell = c; out.push({ y: p.y, d, fp: propFp(c, bg), box: { x0: e.x0, x1: e.x1, y0: e.y0, foot: e.foot }, label: c.prop, draw: (ctx, t) => propAura(ctx, c, e, t, bg) }); ents.push(e); props.push(e) }
   /* v98.1546 · R18: fence, trees and the farmhouse round the field are always wholly behind or wholly in front of everyone on it */
   if (window.FieldR18?.ready) for (const q of FieldR18.scenery(effRot())) out.push({ d: D(q.u, q.v) + (q.front ? 1e3 : -1e3), draw: (ctx, t) => r18Draw(ctx, project(q.u, q.v), q.sp, t, q.u) });
   /* v97.01: tall grass is sorted with everyone else (it used to be drawn last, over units and trees standing behind it) */
-  for (const c of FIELD.cells.values()) if (c.k === 'cover') out.push({ d: D(c.u + .5, c.v + .5) + .005, draw: (ctx, t) => cover(ctx, c, t) });
+  if (!R19) for (const c of FIELD.cells.values()) if (c.k === 'cover') out.push({ d: D(c.u + .5, c.v + .5) + .005, draw: (ctx, t) => cover(ctx, c, t) });
   const st = window.TownBattle?.state?.(); if (st) for (const u of st.units) { u._occ = false; u._occT = false; u._occTiles = null; if (u.hp <= 0 && u.deadAt) continue; const p = project(u.vu, u.vv), h = 128 * (u.boss ? 1.3 : 1), e = { unit: u, d: D(u.vu, u.vv), x0: p.x - 38, x1: p.x + 38, y0: p.y - h, foot: p.y };
     ents.push(e) }   /* v98.327 · no see-through ghost of a unit any more: ground in front hides it, props open a soft aura around it */
   /* v97.08 · a tree / rock standing in front of a unit or of the cell under the pointer fades out (Triangle Strategy style), smoothly */
@@ -598,7 +608,7 @@ requestAnimationFrame(frame);
   if (!groundCanvas) paintGround();
   window.TownBattle?.pre?.();
   const dio = window.FieldDiorama && window.FieldHeight;
-  g.setTransform(1, 0, 0, 1, 0, 0); if (groundCanvas?.fw) { g.fillStyle = '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height) } else if (dio) FieldDiorama.sky(g, cv.width, cv.height, FIELD.biome, FIELD.night, FQ.get('poi')); else { g.fillStyle = FIELD.biome === 'snow' ? '#9aa8b5' : '#1a2016'; g.fillRect(0, 0, cv.width, cv.height) }
+  g.setTransform(1, 0, 0, 1, 0, 0); if (groundCanvas?.fw) { g.fillStyle = window.FieldR18?.fill || '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height) } else if (dio) FieldDiorama.sky(g, cv.width, cv.height, FIELD.biome, FIELD.night, FQ.get('poi')); else { g.fillStyle = FIELD.biome === 'snow' ? '#9aa8b5' : '#1a2016'; g.fillRect(0, 0, cv.width, cv.height) }
   const k = devicePixelRatio * scale * zoom; g.setTransform(k, 0, 0, k, devicePixelRatio * (W / 2 + pan.x) - WORLD_W / 2 * k, devicePixelRatio * (H / 2 + pan.y) - WORLD_H / 2 * k);
   const tm = TURN ? turnMat(TURN.th, TURN.pu, TURN.pv) : null; if (tm) { g.save(); g.transform(...tm) }   /* the ground picture turns with the view; units and props below are placed (upright) with the same turn */
   if (groundCanvas) drawGround(g, groundCanvas);
@@ -615,7 +625,7 @@ requestAnimationFrame(frame);
   if (FQ.get('edit') !== '1') window.TiltShift?.apply(g, cv, { top: .16, bottom: .14 });   /* v98.575 · Octopath tilt-shift (in-canvas) */
   window.TownBattle?.draw?.(g, t);
   g.setTransform(1, 0, 0, 1, 0, 0); if (dio) FieldDiorama.grade(g, cv.width, cv.height, FIELD.biome, FIELD.night);
-  if (FIELD.night) { g.fillStyle = 'rgba(10,18,55,.42)'; g.fillRect(0, 0, cv.width, cv.height) }
+  if (FIELD.night) { g.fillStyle = window.FieldR18?.r19 && FieldR18.ready ? 'rgba(14,20,55,.16)' : 'rgba(10,18,55,.42)'; /* the R19 photograph is already taken at night */ g.fillRect(0, 0, cv.width, cv.height) }
   panel(t);
 }
 requestAnimationFrame(frame);

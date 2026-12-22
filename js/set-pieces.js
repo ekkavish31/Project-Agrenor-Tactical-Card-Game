@@ -27,7 +27,7 @@
      คำตอบ (ต้องคิด): ตัดปมก่อนบอส · ใช้เศษหิน/เสากันคลื่นสัตว์ · แบ่งทีมกดสองข้าง · อย่าปีนขึ้นที่สูงไปสู้บอสทั้งที่ปมยังอยู่
      =================================================================================================== */
   const R9 = 12;   /* v98.494 · ขยายจาก 9 → 12 (สนาม 25×25) */
-  /* v98.1556 · redrawn for tactics: 25×25 → 17×17 · each side root now feeds its own tunnel (mouths[].horn): cut it and nobody comes from there · the west gallery ramps up to the boss level, the centre stair is shorter but fights uphill · side rooms have two-cell doors with cover */
+  /* v98.1558 · redrawn for tactics: 25×25 → 17×17 · each side root now feeds its own tunnel (mouths[].horn): cut it and nobody comes from there · the west gallery ramps up to the boss level, the centre stair is shorter but fights uphill · side rooms have two-cell doors with cover */
   const hungerPit = {
     id: 'hungerPit', name: 'ก้นเหมือง · ก้อนหิว', R: 8, biome: 'hills', noFlee: true, obj: { type: 'boss' },
     map: [
@@ -148,7 +148,7 @@
      =================================================================================================== */
   const R7c = 10, campOps = [['.', -10, -10, 10, 10], ['f', -5, -5, 5, -5], ['f', -5, 5, 5, 5], ['f', -5, -5, -5, 5], ['f', 5, -5, 5, 5], ['.', 0, -5, 0, -5], ['.', 5, 0, 5, 0], ['.', 0, 5, 0, 5], ['.', -5, 0, -5, 0],
     ['t', -3, -3, -2, -3], ['t', 3, 3, 3, 3], ['+', 2, -3, 2, -3], ['+', -2, 3, -2, 3], ['+', 3, -2, 3, -2], ['+', -3, 2, -3, 2], ['+', 0, -2, 0, -2], ['+', 0, 2, 0, 2], ['~', -9, -9, -8, -8], ['~', 8, 8, 9, 9], ['#', -8, 4, -8, 4], ['#', 8, -4, 8, -4], ['#', -7, -7, -7, -7], ['#', 7, 7, 7, 7]];
-  /* v98.1556 · redrawn for tactics: 21×21 → 15×15 · the four gaps differ (hill · wide with mud outside · one cell · the back) · four people can close the bed off completely, fewer have to hold the gaps */
+  /* v98.1558 · redrawn for tactics: 21×21 → 15×15 · the four gaps differ (hill · wide with mud outside · one cell · the back) · four people can close the bed off completely, fewer have to hold the gaps */
   const campDefense = {
     id: 'campDefense', name: 'ค่ายผู้อพยพ · ผู้ป่วยล้ม', R: 7, biome: 'grass', noFlee: true, night: true, obj: { type: 'defend', turns: 8, cells: [{ u: 0, v: 0 }], leash: 6 },
     map: [
@@ -191,7 +191,7 @@
      คำตอบ (ต้องคิด): ปลอกคอ Mip ปล่อยแสงทุกรอบที่ 3 และ 6 ทำดาเมจศัตรูรอบแท่น (รัศมี 2) — ล่อให้ศัตรูเข้ามาใกล้แท่นก่อนถึงจังหวะ แล้วเก็บที่เหลือ
      =================================================================================================== */
   const R6 = 9;   /* v98.494 · ขยายจาก 6 → 9 (ลาน 19×19) */
-  /* v98.1556 · redrawn for tactics: 19×19 → 15×15 · the altar stands on a level-2 terrace with one-cell stairs on four sides: hold the stair heads, or let them up and use the light · bigger waves to match */
+  /* v98.1558 · redrawn for tactics: 19×19 → 15×15 · the altar stands on a level-2 terrace with one-cell stairs on four sides: hold the stair heads, or let them up and use the light · bigger waves to match */
   const moonGuard = {
     id: 'moonGuard', name: 'คืนจันทร์ม่วง · เฝ้า Mip', R: 7, biome: 'hills', noFlee: true, night: true, obj: { type: 'defend', turns: 7, cells: [{ u: 0, v: 0 }], leash: 5 },
     map: [
@@ -237,7 +237,7 @@
      คำตอบ: แยกทีมตัดแก่นสามจุด · อย่าปีนที่สูงตอนแก่นยังอยู่ · ใช้เสา/เศษหินบังลมหายใจ · ตัวบางอย่ายืนรวมกลุ่มตอนเสียงคร่ำครวญ (ใบ้)
      =================================================================================================== */
   const R11 = 11;
-  /* v98.1556 · redrawn for tactics: 23×23 → 17×17 · the dragon sits in the MIDDLE of the crater: the outer rim is long but out of its breath (4), the inner ring is short and burns · each side core owns one rift */
+  /* v98.1558 · redrawn for tactics: 23×23 → 17×17 · the dragon sits in the MIDDLE of the crater: the outer rim is long but out of its breath (4), the inner ring is short and burns · each side core owns one rift */
   const dragonLair = {
     id: 'dragonLair', name: 'ปากปล่องใต้ · มังกรดำจ้าววิญญาณ', R: 8, biome: 'hills', noFlee: true, night: true, obj: { type: 'boss' }, anchorKind: 'soulCore', anchorName: 'แก่นตะกอนวิญญาณ', bossName: 'มังกร',
     map: [
@@ -324,7 +324,7 @@
      คำตอบ: เข้าไปยืนในซากกระท่อม ให้เสาบังด้านข้าง · อย่าแยกกันไกล หมาป่าเร็ว
      =================================================================================================== */
   const RH = 8;
-  /* v98.1556 · redrawn for tactics: 17×17 → 15×15 · shelter in the ruin (safe, slow) or the knoll behind it (fast, open) · a muddy creek slows whoever crosses */
+  /* v98.1558 · redrawn for tactics: 17×17 → 15×15 · shelter in the ruin (safe, slow) or the knoll behind it (fast, open) · a muddy creek slows whoever crosses */
   const ruinHut = {
     id: 'ruinHut', name: 'กระท่อมเก่าชายป่า', R: 7, biome: 'forest', obj: { type: 'rout' },
     map: [
@@ -359,7 +359,7 @@
   /* เชิงกำแพงด่าน (ขั้น "บนกำแพงด่าน"): แนวเครื่องกีดขวางหน้ากำแพงมีช่องประตูช่องเดียว · หุบเขาด้านเหนือเป็นโคลน · สัตว์ทมิฬวิ่งลงมาจากหุบ
      คำตอบ: ยืนอุดช่องประตูให้มันเข้ามาทีละตัว · ใช้ที่กำบังหลังแนว */
   const RW = 9;
-  /* v98.1556 · redrawn for tactics: 19×19 → 15×15 · gate in the middle, sally port in the east, two level-2 parapets reached only from behind */
+  /* v98.1558 · redrawn for tactics: 19×19 → 15×15 · gate in the middle, sally port in the east, two level-2 parapets reached only from behind */
   const wallFront = {
     id: 'wallFront', name: 'เชิงกำแพงด่าน', R: 7, biome: 'hills', obj: { type: 'rout' },
     map: [
@@ -396,7 +396,7 @@
        • festivalRaid = the festival night raid of the prologue (bandits + wolves on the village square) — the same square as goatStreet, different fight (not "imm": the hero can fall; may retreat)
        • trainingYard = the scarecrow yard (dummies that never fight back) — a small walled yard with hay, benches (cover) and lamps; may retreat any time
      =================================================================================================== */
-  /* v98.1556 · redrawn for tactics: own map now (was the goat square) · the festival stage (level 2, one way up at a time) or the stall alley; charging the open square is the losing plan */
+  /* v98.1558 · redrawn for tactics: own map now (was the goat square) · the festival stage (level 2, one way up at a time) or the stall alley; charging the open square is the losing plan */
   const festivalRaid = {
     id: 'festivalRaid', name: 'คืนเทศกาล · โจรป่าบุก', R: 6, biome: 'grass', poi: 'town', night: true, obj: { type: 'rout' },
     map: [
@@ -427,7 +427,7 @@
     ]
   };
   const RT = 5;
-  /* v98.1556 · redrawn for tactics: three stations — push into a fence · height · push off a ledge */
+  /* v98.1558 · redrawn for tactics: three stations — push into a fence · height · push off a ledge */
   const trainingYard = {
     id: 'trainingYard', name: 'ลานฝึกหุ่นฟาง', R: 5, biome: 'grass', poi: 'town', obj: { type: 'rout' },
     map: [
@@ -494,7 +494,7 @@
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
         notes.push((sc.anchorName || 'ปมหิว') + ' ' + n + ' จุดยังป้อนอยู่ −' + Math.round((1 - sc.rootShield) * 100) + '%'); return Math.max(1, Math.round(d * sc.rootShield));
       },
-      /* v98.1556 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
+      /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
       shielded(st, tgt) { return !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
       pending(st) { const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
