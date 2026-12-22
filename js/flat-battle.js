@@ -328,7 +328,7 @@
   const MON_STATUS = { gladeStag: ['bind', .5], bogMother: ['weak', .35], sandCrab: ['bind', .35], sandCentipede: ['poison', .4],  hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
-    if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
+    if (k === 'freeze') t.stunBy = null; if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
     if (st.actor && st.actor !== t) (t.stsBy ||= {})[k] = st.actor.id;   /* v98.1482 · §37: who put the status on (poison / burn damage is credited to them in the report) */
     st.log.push(t.name + ' ติดสถานะ' + STATUS[k].name); notes?.push(STATUS[k].icon + ' ' + STATUS[k].name); return k;
   }
@@ -462,7 +462,7 @@
   function aiAct(st, u) { if (!u?.slowed) return aiActCore(st, u); const m = u.move; u.move = Math.max(1, m - 2); u.slowed = 0; try { return aiActCore(st, u) } finally { u.move = m } }
   function aiActCore(st, u) {
     const steps = [], opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
-    if (u.stun) { u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
+    if (u.stun) { u.stunBy = null; u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
     if (u.side === 'monster' && (u.hold || u.stay) && guardPost(st, u, steps)) return steps;   /* v98.1554 */
     if (u.boss && u.side === 'monster' && bossTurn(st, u, steps)) return steps;   /* v97.20 */
     /* a healer companion mends the most hurt friend in reach (walking closer if needed) instead of attacking */
@@ -639,18 +639,19 @@
     return at;
   }
   /* companion signature skills (from the old SIGNATURE cards), ordered by the player for 1 crystal, then a cooldown of 3 player turns */
+  /* look = the skill's own picture (js/vfx-ally-gl.js) · fx stays the weapon: its element and its hit sound */
   const ALLY_SKILL = {
     bram: { id: 'wall', name: 'กำแพงโล่', guard: 14, near: 8, fx: 'shield' },
     luna: { id: 'frost', name: 'หอกน้ำแข็ง', range: 4, dmg: 13, stun: 1, fx: 'ice' },
     kier: { id: 'whirl', name: 'ดาบหมุน', range: 1, dmg: 14, aoe: 'self', fx: 'wind' },
-    mil: { id: 'twin', name: 'สองคมต่อเนื่อง', range: 1, dmg: 10, hits: 2, fx: 'knife' },
+    mil: { id: 'twin', name: 'สองคมต่อเนื่อง', range: 1, dmg: 10, hits: 2, fx: 'knife', look: 'allyTwin' },
     /* v92.17 recruits from the inn and the village */
-    sigrid: { id: 'cleave', name: 'ผ่าขวานหนัก', range: 1, dmg: 22, push: 1, fx: 'blunt' },
-    ren: { id: 'aimed', name: 'ธนูเล็งจุดตาย', range: 5, dmg: 22, fx: 'arrow' },
+    sigrid: { id: 'cleave', name: 'ผ่าขวานหนัก', range: 1, dmg: 22, push: 1, fx: 'blunt', look: 'allyAxe' },
+    ren: { id: 'aimed', name: 'ธนูเล็งจุดตาย', range: 5, dmg: 22, fx: 'arrow', look: 'allyAim' },
     olwen: { id: 'flame', name: 'ระเบิดไฟนิรันดร์', range: 4, dmg: 14, aoe: 'splash', fx: 'fire' },
-    nadia: { id: 'backstab', name: 'แทงเงา', range: 1, dmg: 26, fx: 'knife' },
+    nadia: { id: 'backstab', name: 'แทงเงา', range: 1, dmg: 26, fx: 'knife', look: 'allyShade' },
     orla: { id: 'mendAll', name: 'พรแห่งผืนดิน', healAll: 15, fx: 'heal' },
-    berg: { id: 'snare', name: 'ลูกดอกตรึง', range: 4, dmg: 12, stun: 1, fx: 'arrow' },
+    berg: { id: 'snare', name: 'ลูกดอกตรึง', range: 4, dmg: 12, stun: 1, fx: 'arrow', look: 'allySnare' },
     /* v98.1019 · the OTHER sibling (key 'sib') fights with the signature the lead does not use — set per battle by setSignature(level, leadIsFemale) */
     get sib() {
       if (!SIG.level) return undefined;
@@ -671,14 +672,14 @@
   }
   function allySkill(st, id) {
     const a = st.units.find(u => u.id === id), why = skillBlock(st, a); if (why) return { ok: false, reason: why }; st.actor = a;
-    const sk = ALLY_SKILL[a.key], out = { ok: true, ally: a, skill: sk.id, name: sk.name, fx: sk.fx, hits: [], shielded: [] };
+    const sk = ALLY_SKILL[a.key], out = { ok: true, ally: a, skill: sk.id, name: sk.name, fx: sk.fx, look: sk.look, hits: [], shielded: [] };
     st.spent++; a.cd = SKILL_CD;
     if (sk.healAll) { out.heals = []; for (const f of st.units) if (f.side === 'hero' && alive(f)) { const b = f.hp; f.hp = Math.min(f.maxHp, f.hp + sk.healAll); if (f.hp > b) out.heals.push({ unit: f, heal: f.hp - b }) } st.log.push(a.name + ' ' + sk.name); return out }
     if (sk.guard) { a.guard = Math.max(a.guard || 0, sk.guard); out.shielded.push({ unit: a, guard: a.guard }); for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) { f.guard = Math.max(f.guard || 0, sk.near); out.shielded.push({ unit: f, guard: f.guard }) } st.log.push(a.name + ' ' + sk.name); return out }
     const inR = targets(st, a, sk.range), t = inR.find(x => x.id === st.target) || inR[0]; out.target = t; a.face = faceOf(a, t);
     const list = sk.aoe === 'self' ? inR.filter(o => dist(o, a) <= 1) : sk.aoe === 'splash' ? opponents(st, a).filter(o => o === t || dist(o, t) <= 1) : [t];
     for (const o of list) for (let i = 0; i < (sk.hits || 1); i++) { if (!alive(o)) break; const crit = (st.rng || Math.random)() < CRIT.ally, en = [], r = hurt(st, o, sk.dmg * heightMult(st, a, o) * elMult(st, FX_EL[sk.fx] || a.el, o, en) * (crit ? CRIT.mult : 1)); r.notes.push(...en); out.hits.push({ target: o, damage: r.damage, notes: r.notes, crit }) }
-    if (sk.stun && alive(t)) { t.stun = 1; out.stun = t }
+    if (sk.stun && alive(t)) { t.stun = 1; t.stunBy = sk.fx === 'ice' ? null : 'bind';   /* v98.1561 · what holds him: ice, or a snare (the body then shows bonds, not ice) */ out.stun = t }
     if (sk.status) { out.statuses = []; for (const o of list) { const k = alive(o) && inflict(st, o, sk.status[0], sk.status[1]); if (k) out.statuses.push({ unit: o, kind: k }) } }   /* v98.1019 */
     if (sk.push && alive(t)) { const sv = shove(st, t, a, 1); out.moved = !!sv; if (sv === false) bump(st, t, out) }
     st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); checkOutcome(st);

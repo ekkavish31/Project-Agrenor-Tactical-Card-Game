@@ -17,7 +17,7 @@
     sigLightM: { pal: GOLD, pad: [330, 340, 190], id: 'CROSS' }, sigHeavyM: { pal: GOLD, pad: [640, 560, 340], id: 'CLEAVE' },
     sigLightF: { pal: STAR, pad: [300, 420, 200], id: 'ARROW' }, sigHeavyF: { pal: STAR, pad: [560, 760, 330], id: 'STAKES' }, diveTrail: { pal: AIR, pad: [280, 380, 170], id: 'LEAP' }
   };
-  const BODY = `
+  const HELP = `
 uniform vec2 u_caster;uniform vec2 u_target;uniform float u_cast;uniform float u_hit;uniform float u_side;uniform float u_small;
 const float TILT=.40;
 #ifdef CLEAVE
@@ -56,6 +56,8 @@ vec4 stake(vec2 p,float L,float W,float sd){
  float n=fbm(vec3(p*.045,sd*7.)),split=-.15+.3*hash(sd),l=(u<split?.95:.42)+.35*(n-.5);
  return vec4(l,n,exp(-pow((u-split)/.13,2.))+.6*exp(-pow((abs(u)-.92)/.12,2.)),1.-smoothstep(1.-1.8/max(w,1.8),1.02,abs(u)));
 }
+// a torn flash that opens fast and goes out
+void burst(vec2 z,float age,float R0,float R1,float amp){if(age<0.)return;float n=fbm(vec3(normalize(z+.01)*2.6,length(z)*.013-age*4.)),fl=smoothstep(1.,.1,length(z)/(R0+R1*(1.-exp(-age*9.)))+(n-.5)*1.45)*exp(-age*8.)*amp;sum+=pal(sat(.2+fl))*fl*1.35;}
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size,q=px-u_target,c0=q+vec2(0.,118.);   // q = from the target's feet · c0 = from his chest
  float a=u_t-u_hit,t=u_t+10.,me=body(px),hidden=1.-me,A=max(a,0.),live=step(0.,a);
@@ -64,6 +66,8 @@ void main(){
  vec2 way=u_target-u_caster,gd=normalize(vec2(way.x,way.y/TILT)+vec2(.001,0.));   // the way of the blow, over the ground
  bg*=1.+u_mid.rgb*.34*live*exp(-A*4.)*exp(-dot(c0,c0)/46000.);
 
+`;
+  const SHAPES = `
 #ifdef CROSS
  // dust off the quick side step
  {float al=dot(e0,gd),ac=dot(e0,vec2(-gd.y,gd.x)),h=0.;float n=fbm(vec3(px.x*.022-u_side*A*2.,px.y*.034,u_t*1.3));
@@ -210,12 +214,14 @@ void main(){
   for(int k=0;k<6;k++){float h=float(k)*.18;vec2 p=(o0+vec2(0.,h*52.))/vec2(1.,TILT);v=max(v,ring(length(p),(130.+120.*f)*(1.-exp(-l*6.)),34.+80.*l)*(1.-h)*((o0.y+h*52.)<-4.?hidden:1.));}
   dust(smoothstep(0.,.42,v*1.6*amp*exp(-l*2.2)-(1.-n)*.78)*.92,n,.03);}
 #endif
+`;
+  const TAIL = `
  gl_FragColor=vec4(finish(bg+sum,bg0),1.);
 }
 `;
-  const P = {}, PAL = {};
-  for (const [k, d] of Object.entries(LOOK)) PAL[k] = { u_deep: [...d.pal[0], 1], u_mid: [...d.pal[1], 1], u_hot: [...d.pal[2], 1], u_rock: [...d.pal[3], 1] };
-  const program = k => P[k] || (LOOK[k] && root.EvolveGL?.HEAD && root.VfxGL ? P[k] = root.VfxGL.make({ frag: root.EvolveGL.HEAD + '#define ' + LOOK[k].id + '\n' + BODY }) : null);
+  const P = {}, PAL = {}, paint = k => { const d = LOOK[k].pal; PAL[k] = { u_deep: [...d[0], 1], u_mid: [...d[1], 1], u_hot: [...d[2], 1], u_rock: [...d[3], 1] } };
+  Object.keys(LOOK).forEach(paint);
+  const program = k => P[k] || (LOOK[k] && root.EvolveGL?.HEAD && root.VfxGL ? P[k] = root.VfxGL.make({ frag: root.EvolveGL.HEAD + '#define ' + LOOK[k].id + '\n' + HELP + (LOOK[k].body || SHAPES) + TAIL }) : null);
   const ready = k => !root.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !!program(k)?.ready();
   const small = (k, level) => level === 1 && (k === 'sigHeavyM' || k === 'sigHeavyF');
   const timing = (k, level) => LOOK[k] && ready(k) ? small(k, level) ? SMALL : TIME[k] : null;
@@ -229,5 +235,8 @@ void main(){
   }
   const SOUND = { sigLightM: 'sig-m1', sigHeavyM: 'sig-m2', sigLightF: 'sig-f1', sigHeavyF: 'sig-f2' };   /* tools/synth-vfx-sounds.py signature: on the same clock as the picture */
   const sound = (k, level) => SOUND[k] && ready(k) && !small(k, level) ? 'assets/audio/sfx/vfx/' + SOUND[k] + '.mp3' : null;
-  root.SigGL = { draw, sound, timing, ready, has: k => !!LOOK[k], TIME };
+  /* another file may add a move: look = {pal, pad, id, body}, time = {cast, hit, life} in ms, rec = its sound file (js/vfx-ally-gl.js) */
+  const add = (k, look, time, rec) => { LOOK[k] = look; TIME[k] = time; if (rec) SOUND[k] = rec; paint(k) };
+  root.SigGL = { add, draw, sound, timing, ready, has: k => !!LOOK[k], TIME };
+  root.AllyGL?.join(root.SigGL);
 })(globalThis);

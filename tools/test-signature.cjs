@@ -37,4 +37,9 @@ test('origin canon: story scenes exist, speakers valid, no forbidden lore', () =
   for (const w of ['พ่อบังเกิด', 'สายเลือด', 'แก่นธาตุ', 'โบราณ', 'G.', 'Mip', 'จานหิน' && '\u0000']) assert.ok(!parts.includes(w), w);
   const who = [...src.slice(i, j).matchAll(/who:'(\w+)'/g)].map(x => x[1]); assert.ok(who.every(w => ['clerk', 'B', 'S', 'hero', 'sib'].includes(w)), who.join());
 });
+test('companions with a weapon: every named picture exists; a snare binds, ice freezes', () => {
+  const src = require('fs').readFileSync(__dirname + '/../js/vfx-ally-gl.js', 'utf8'), looks = ['mil', 'sigrid', 'ren', 'nadia', 'berg'].map(k => B.ALLY_SKILL[k].look);
+  for (const l of looks) assert.ok(l && src.includes(`add('${l}'`), l);
+  for (const [key, by] of [['berg', 'bind'], ['luna', null]]) { const st = mk(); st.turn = 'hero'; const a = { id: 'al', key, side: 'hero', name: key, u: 1, v: 0, hp: 50, maxHp: 50, atk: 5, move: 3, def: 0, guard: 0 }; st.units.push(a); const r = B.allySkill(st, 'al'); assert.ok(r.ok, r.reason); assert.equal(r.stun.stunBy, by); assert.equal(r.look, B.ALLY_SKILL[key].look) }
+});
 console.log(n + ' ok');

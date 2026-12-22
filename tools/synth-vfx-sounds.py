@@ -566,7 +566,31 @@ def signature():
     for j in range(16): put(out, glint(1900 + 170 * ((j * 5) % 13), .35), H + 1.50 + .30 * ((j * 7) % 16) / 16, .12)   # and breaking
     finish(room(out, .32, 1.8), 'sig-f2', .74)
 
+def allies():   # the weapon companions' signature skills, on the clock of js/vfx-ally-gl.js
+    out = np.zeros(int(1.3 * SR)); H = .085   # Mil: two quick cuts, .24 s apart
+    for j, (f0, f1) in enumerate(((6200, 1800), (1500, 6800))):
+        put(out, swish(.17, f0, f1), H - .075 + .24 * j, .95); put(out, glint(2090 + 420 * j, .35), H + .24 * j, .24); put(out, boom(260, 110, .16), H + .24 * j, .42 + .15 * j)
+    put(out, rush(.5, 3200, 700), H + .27, .20); finish(room(out, .14, .7), 'ally-twin', .70)
+    out = np.zeros(int(2.4 * SR)); H = .12   # Sigrid: the axe goes into the ground
+    put(out, swish(.26, 2400, 260), 0, .95); put(out, boom(105, 30, 1.3), H, 1.3); put(out, boom(210, 70, .3), H, .7); put(out, glint(480, .5), H, .20); put(out, rush(.9, 1000, 140), H + .02, .55)
+    for j in range(16): put(out, band(noise(int(.05 * SR)), 450, 2300) * np.exp(-t_of(.05) * 65), H + .30 + .055 * j + .02 * ((j * 7) % 5), .17)
+    finish(room(out, .22, 1.2), 'ally-axe', .80)
+    out = np.zeros(int(1.9 * SR)); C, H = .46, .60   # Ren: the wind drawn in, the shot, through him
+    n = int(C * SR); put(out, sweep_noise(n, 500, 2600, .3) * np.linspace(0, 1, n) ** 1.6, 0, .50); put(out, drawn(.46), 0, .16)
+    put(out, boom(330, 120, .14), C, .55); n = int(.30 * SR); put(out, sweep_noise(n, 6500, 1200, .3) * np.exp(-np.arange(n) / n * 3), C, .85)
+    put(out, boom(190, 62, .45), H, .95); put(out, glint(1320, .6), H, .26); put(out, rush(.6, 2600, 400), H + .02, .30); finish(room(out, .22, 1.1), 'ally-aim', .74)
+    out = np.zeros(int(2.0 * SR)); H = .30   # Nadia: breath of the dark, the cut, rags of it blown off
+    n = int(H * SR); put(out, sweep_noise(n, 160, 700, .5) * np.linspace(0, 1, n) ** 1.4, 0, .75); put(out, boom(70, 52, .5), 0, .35)
+    put(out, swish(.20, 1200, 7000), H - .09, 1.0); put(out, glint(1660, .7), H, .28); put(out, boom(150, 44, .6), H, .85); put(out, rush(.9, 900, 200), H + .05, .42); finish(room(out, .32, 1.6), 'ally-shade', .72)
+    out = np.zeros(int(2.7 * SR)); C, H = .26, .43   # Berg: the heavy bolt, ropes whipping out and biting, creaking
+    put(out, boom(280, 90, .16), C, .7); n = int(.22 * SR); put(out, sweep_noise(n, 3000, 900, .3) * np.exp(-np.arange(n) / n * 2.5), C, .6); put(out, boom(170, 55, .4), H, .95)
+    for j in range(6): put(out, swish(.09, 1400, 4200), H + .02 + .024 * j, .34); put(out, boom(420, 180, .07), H + .10 + .026 * j, .34)
+    for j in range(5): n = int(.13 * SR); k = np.arange(n) / SR; put(out, band(np.sign(np.sin(6.283 * (62 + 9 * j) * k * (1 + .5 * k))) * np.sin(3.1416 * np.arange(n) / n), 250, 1500), H + .35 + .20 * j, .10)
+    finish(room(out, .18, .9), 'ally-snare', .74)
+
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'allies':
+    allies(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'signature':
     signature(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'levels':
@@ -577,4 +601,4 @@ if len(sys.argv) > 1 and sys.argv[1] == 'nature-chaos':
     nature(); chaos(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5(); signature()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5(); signature(); allies()
