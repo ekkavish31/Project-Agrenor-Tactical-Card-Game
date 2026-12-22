@@ -127,7 +127,7 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/battle-hud-art.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
@@ -971,6 +971,8 @@
       /* v98.1539 · bot / recording: play one combat card at a target (the same path as a click: FB.playCombat → heroAction) · let a unit attack another (unitAttack) */
       async play(id, targetId) { if (busy) return 'busy'; const h = FB.hero(st); h.stamina = Math.max(h.stamina, 100); if (targetId) st.target = targetId; this.giveCard(id, 'hand'); const i = st.deck.combat.hand.findIndex(c => c.id === id && /-sb/.test(c.uid)); const r = FB.playCombat(st, i); if (!r.ok) return r.reason; busy = true; try { await heroAction(r) } finally { busy = false } refresh(); return 'ok' },
       async strike(aId, tId, dmg = 6) { const a = st.units.find(u => u.id === aId), t = st.units.find(u => u.id === tId); if (!a || !t || busy) return 'no'; const d = Math.min(t.hp, dmg); t.hp -= d; busy = true; try { await unitAttack(a, t, { damage: d, notes: [], crit: false }) } finally { busy = false; a.pose = 'idle'; t.pose = 'idle' } refresh(); return 'ok' },
+      /* v98.1547 · make a monster change into its next form now (recording / checks): the same path as in a fight (FB.evolveNow → playSteps) */
+      async evolve(id) { const u = st.units.find(x => x.id === id), E = u && EVOLVE[u.kind], N = E && MON[E[0]]; if (!N || busy) return 'no'; u.evo = { kind: E[0], tier: E[1], line: N.el, name: N.name, hp: N.hp, atk: N.atk, move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 }; const steps = []; FB.evolveNow(st, u, steps); busy = true; try { await playSteps0(steps) } finally { busy = false } refresh(); return 'ok' },
       screen: id => { const u = st.units.find(x => x.id === id); return u ? screenOf(u) : null },
       setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; FB.applyWeapon?.(st); refresh(); return h.weapon },
       /* dest: 'hand' (now) · 'top' (drawn next) · 'deck' (shuffled into the draw pile) */
@@ -1292,9 +1294,16 @@
     for (const b of bolts) { const a = 1 - (t - b.t0) / b.life; for (const [w, c] of [[6, `rgba(255,200,60,${a * .35})`], [2.2, `rgba(255,255,230,${a})`]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); b.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke() } }
     g.restore();
   }
+  /* v98.1547 · the height of the monster on the field as drawn now (u._mh, noted by drawMonster) — js/vfx-evolve-gl.js fits the effect to it */
+  const evoH = u => u._mh || UNIT * 1.15 * (MON[u.evoShow || u.kind]?.scale || 1);
   /* the persistent aura behind an evolved monster: a golden glow + licking flames */
   function evoAura(g, u, p, h, t) {
-    if (!u.evolved || u.hp <= 0) return;
+    if (!u.evolved || u.hp <= 0 || silPass || u.evoShow) return;   /* silPass: a mask holds the body alone · evoShow: still the old form */
+    if (window.EvolveGL?.ready()) {   /* v98.1547 · a quiet flame on its own outline, in the colour of its element */
+      const fade = u.evoSwap ? t - u.evoSwap : 1e9; if (fade < 700) return;   /* the change itself is still burning on the body */
+      let mask = null; try { mask = silFn?.({ x: u.vu, y: u.vv }, true) } catch (_) { }
+      g.save(); g.globalAlpha = 1; const ok = EvolveGL.aura(g, { t: t / 1000 % 600, x: p.x, y: p.y, h: evoH(u), s: UNIT / 217, el: u.el, mask, seed: (u.id.length * .37 + u.id.charCodeAt(u.id.length - 1) * .113) % 1 }); g.restore(); if (ok) return;
+    }
     const cx = p.x, by = p.y, k = h / UNIT, pulse = .85 + .15 * Math.sin(t * .008 + u.id.length);
     g.save(); g.globalCompositeOperation = 'lighter';
     const gr = g.createRadialGradient(cx, by - h * .45, 0, cx, by - h * .45, h * .9); gr.addColorStop(0, `rgba(255,214,90,${.34 * pulse})`); gr.addColorStop(.6, `rgba(255,150,30,${.14 * pulse})`); gr.addColorStop(1, 'rgba(255,120,0,0)');
@@ -1305,9 +1314,23 @@
     g.restore();
     if (Math.random() < .12) evoSparks(u, 1, { r: .5, up: 160 });
   }
+  /* v98.1547 · the change of form drawn by js/vfx-evolve-gl.js: the picture is swapped while the body is all light, so the two sizes never jump */
+  async function playEvolveGL(s) {
+    const u = s.unit, G = window.EvolveGL, t0 = now(), until = async ms => { while (now() - t0 < ms) await wait(Math.max(8, ms - (now() - t0))) };
+    let h = 7; for (const c of String(u.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    effects.push({ kind: 'evolve', unit: u, to: { x: u.vu, y: u.vv }, start: t0, duration: G.LIFE, h0: evoH(u), el: u.el, seed: h % 997 / 997 });
+    sfx('cast', .7); for (let i = 0; i < 6; i++) { await until(i * 230); shake(2 + i * 1.6, 240); if (i === 3) sfx('cast', .5) }
+    await until(G.SWAP);
+    u.evoShow = null; u.evoSwap = now(); u.shown = u.hp; shake(24, 520); sfx('critical', 1); hudSync();
+    await until(G.SWAP + 420); banner('วิวัฒน์!  ' + s.to.name, 'crit');
+    await until(G.SWAP + 1450); floatText(u, 'ATK ' + s.to.atk, '#ffd25a', false, true);   /* after the banner: the two names used to lie over each other */
+    hint('⚠ ' + s.to.name + ' วิวัฒน์แล้ว! พลังเพิ่มขึ้นมาก');
+    await until(G.LIFE - 900);
+  }
   async function playEvolve(s) {
     const u = s.unit; actUnit = u; u.pose = 'idle'; u.evoCharge = now();
     hint('…ตัวนี้ผิดปกติ');
+    if (window.EvolveGL?.ready()) return playEvolveGL(s);
     sfx('swing', .4);
     // ① gather power: shake grows, dark vignette, sparks and rocks rise, the ground glows
     screenFlash('0,0,0', .5, 1700);
@@ -1734,6 +1757,8 @@
     if (t > .35) { const u = (t - .35) / .65, cx = p.x, cy = p.y - UNIT * .6, L = UNIT * (.9 + u * .5); g.globalAlpha = 1 - u; g.strokeStyle = '#fff6d0'; g.lineWidth = 5 * (1 - u) + 1; for (const ang of [-.7, .55]) { g.beginPath(); g.moveTo(cx - Math.cos(ang) * L, cy - Math.sin(ang) * L); g.lineTo(cx + Math.cos(ang) * L, cy + Math.sin(ang) * L); g.stroke() }
       for (let i = 0; i < 8; i++) { const an = R(i) * 6.28, d = UNIT * (.3 + u * 1.1) * (.6 + R(i + 5) * .6); g.globalAlpha = (1 - u) * .9; g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(cx + Math.cos(an) * d, cy + Math.sin(an) * d * .6, 2.5 * (1 - u) + .5, 0, 7); g.fill() } }
   };
+  /* v98.1547 · the change of form (js/vfx-evolve-gl.js) — the mask follows the form shown now: the old one, then the new one */
+  HEIGHT_FX.evolve = (g, e, t, p) => { const u = e.unit; let mask = null; try { mask = silFn?.({ x: u.vu, y: u.vv }, true) } catch (_) { } window.EvolveGL?.draw(g, { t: t * e.duration / 1000, x: p.x, y: p.y, h: u.evoShow ? e.h0 : evoH(u), h0: e.h0, s: UNIT / 217, el: e.el, mask, seed: e.seed }) };
   HEIGHT_FX.sigHeavyM = (g, e, t, p, a) => {   // a gathering ring on the caster → a heavy crescent over the target + a ground shock ring with cracks
     const R = SIGR(e), s = e.scale || 1, b = a || p, cx = p.x, cy = p.y - UNIT * .15; g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     if (t < .4) { const u = t / .4; g.globalAlpha = (1 - u) * .8; g.strokeStyle = '#ffd98a'; g.lineWidth = 3; g.beginPath(); g.ellipse(b.x, b.y - UNIT * .4, UNIT * (1.1 - u * .8), UNIT * (1.1 - u * .8) * .5, 0, 0, 7); g.stroke() }
@@ -2340,7 +2365,7 @@
       if (lootGone(u, T, t)) return;   /* v98.601 · a beaten pumpkin pops up, then fades away — it does not stay on the field */
       shadow(g, p0, UNIT * .26 * (T.scale || 1) * lootFade(u, T, t));
       if (u.hp <= 0 && T.loot && u.deadAt && t > u.deadAt) { g.save(); g.globalAlpha = lootFade(u, T, t); CodeMonsters.drawLoot(g, { x: p0.x, y: p0.y, h, t: t - u.deadAt }); g.restore(); return }   /* the pumpkin pops into a pumpkin to collect */
-      evoAura(g, u, { x: p0.x, y: p0.y - lift0 }, h, t);
+      u._mh = h * .95; evoAura(g, u, { x: p0.x, y: p0.y - lift0 }, h, t);
       g.save(); g.translate(p0.x + (hitMs != null ? Math.sin(t * .08) * 3 : 0), p0.y); if (['SW', 'NW'].includes(u.dir)) g.scale(-1, 1);
       CodeMonsters.draw(g, kind, { x: 0, y: 0, h, dir: u.dir, t, hp: u.hp, hit: atk ? t % 420 : hitMs, walking: !!u.walking, pose: atk ? 'attack' : u.pose, vine: atk && kind === 'pumpkinBoss', seed: u.id.length * 1.7 + (u.id.charCodeAt(u.id.length - 1) || 0), evoFlash: !!(u.evoCharge && t - u.evoCharge < 1800) });
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; CodeMonsters.draw(g, kind, { x: 0, y: 0, h, dir: u.dir, t, hp: u.hp, hit: null, walking: false, pose: 'idle', seed: 0 }) }
@@ -2355,9 +2380,9 @@
     shadow(g, p0, UNIT * .26 * T.scale * (lift ? .7 - lift / UNIT * .3 : 1));
     if (af) {
       const h = UNIT * CharSize.MON.base * CharSize.MON.k * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * monNorm(kind, T) * (af.renderHeight || 1) * (window.CharScaleAdjust?.poseFactor('enemy:' + kind, String(af.clipId || '').split('-').pop() || 'idle', null, u.dir) || 1), w = h * af.sw / af.sh, pv = af.pivot || [.5, .95];   /* v98.1005 · the size set for this pose in 📐 เรียงท่า (entity enemy:<kind>) */
-      evoAura(g, u, p, h, t);
-      const ec = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? 1 + .06 * Math.sin(t * .05) : 1, ex = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? Math.sin(t * .09) * 3 : 0;
-      g.save(); g.translate(p.x + ex, p.y); g.scale(ec, ec); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
+      u._mh = h * (af.barHeight || .85); evoAura(g, u, p, h, t);
+      const ex = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? Math.sin(t * .09) * 3 : 0;
+      g.save(); g.translate(p.x + ex, p.y); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
       const ai = u.variant || u.leader ? window.JobLook?.tint(af.image, JobLook.VARIANT[u.variant || 'elite']) || af.image : T.tint ? window.JobLook?.tint(af.image, T.tint) || af.image : af.image;   /* v97.26 · J6 */
       g.drawImage(ai, af.sx, af.sy, af.sw, af.sh, -w * pv[0], -h * pv[1], w, h);
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; for (let k = 0; k < 2; k++) g.drawImage(af.image, af.sx, af.sy, af.sw, af.sh, -w * pv[0], -h * pv[1], w, h) }
@@ -2366,7 +2391,7 @@
     }
     const back = ['NE', 'NW'].includes(u.dir), i = im('assets/enemies/' + T.img + (back ? '-back' : '') + '.webp') || im('assets/enemies/' + T.img + '.webp'); if (!i) return;
     const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight;
-    evoAura(g, u, p, h, t);
+    u._mh = h; evoAura(g, u, p, h, t);
     g.save(); g.translate(p.x + ((u.hitUntil || 0) > t ? Math.sin(t * .08) * 4 : 0), p.y); if (['SE', 'NE'].includes(u.dir)) g.scale(-1, 1); if (u.hp <= 0) { g.rotate(Math.PI * .4); g.globalAlpha = .5 }
     g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
   }
@@ -2481,8 +2506,8 @@
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
     /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */
-    silFn = at => {   /* the unit standing at `at`, drawn alone */
-      if (!at || window.BattlePolish?.quality === 'low') return null;
+    silFn = (at, force) => {   /* the unit standing at `at`, drawn alone */
+      if (!at || (!force && window.BattlePolish?.quality === 'low')) return null;
       const u = st.units.find(x => Math.abs(x.vu - at.x) < .01 && Math.abs(x.vv - at.y) < .01); if (!u) return null;
       const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return null;
       const cw = g.canvas.width, ch = g.canvas.height, o = kbOff(u, t);
