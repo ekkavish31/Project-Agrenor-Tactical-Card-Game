@@ -342,7 +342,7 @@ void main(){
   // All flight geometry is evaluated in distance from the palm, including the soft ends.
   vec2 dir=normalize(target-caster),normal=vec2(-dir.y,dir.x);
   float fromPalm=plane(px-caster,dir),traveled=length(center-caster);
-   float big=flight>.5?2.1:1.;   /* v98.1541 · the ball and its wake are drawn 2.1× larger, so the shot reads at battle zoom */
+   float big=flight>.5?2.1:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger, so the shot reads at battle zoom */
   float lag=(traveled-fromPalm)/big,side=dot(px-center,normal)/big;
   float forwardMask=smoothstep(0.,2.5,fromPalm);
   if(flight>.5){
@@ -475,7 +475,7 @@ void main(){
   vec2 q=(px-target-vec2(0.,14.+11.*lift))/vec2(124.*size,104.*size);
   float edge=fbm(vec3(q*3.8,elapsed*4.));
   float white=1.-smoothstep(.53,1.23,length(q)+(edge-.5)*.40);
-  sum+=vec3(7.4,4.5,2.3)*white*flash;   /* v98.1541 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
+  sum+=vec3(7.4,4.5,2.3)*white*flash;   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
   sum+=vec3(3.5,.62,.095)*bell(q*.52)*exp(-elapsed*10.);
   float down=sat((px.y-target.y)/(floorAt.y-target.y));
   vec2 axis=vec2((px.x-target.x)/(32.+41.*down),0.);
@@ -540,7 +540,7 @@ void main(){
    }
   }
  }
- // v98.1541 · the hit keeps a fire colour: for the first moments the added light saturates to warm gold (soft cap per channel) instead of white
+ // v98.1542 · the hit keeps a fire colour: for the first moments the added light saturates to warm gold (soft cap per channel) instead of white
  if(elapsed>=0.){vec3 cap=vec3(4.,1.42,.52);float k=exp(-elapsed*5.);sum=mix(sum,cap*(1.-exp(-sum/cap)),k);bg=mix(bg,min(bg,bg0*vec3(2.3,1.55,1.05)+vec3(.20,.05,.0)),k);}
  vec3 color=(bg*trans+sum)*(1.-smokeAlpha)+smokeLight;
 
@@ -549,7 +549,7 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  /* v98.1541 · FASTER CAST: the shader keeps its own clock; the game plays gather .18–.90 → 0–.42 s and flight .90–1.30 → .42–.66 s, then normal speed. Contact .66 s (was 1.30) */
+  /* v98.1542 · FASTER CAST: the shader keeps its own clock; the game plays gather .18–.90 → 0–.42 s and flight .90–1.30 → .42–.66 s, then normal speed. Contact .66 s (was 1.30) */
   const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .40 : 1.30 + r - REAL_HIT;
   const HIT = 1.30, LIFE = 3960, SIZE = .40;   /* the shader's own clock: charge .18–.90 s · flight to HIT · impact · smoke to 6.2 s */
   const FB = make({ frag: FRAG, atlas: 'assets/fx/anim/fire-flames8.webp' });
@@ -579,7 +579,7 @@ void main(){
     }
   }
   function draw(g, e, t01, p, a, cw) {
-    if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;   /* no shooter: the caller uses the painted look (v98.1541: a neighbour cell is far enough) */
+    if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;   /* no shooter: the caller uses the painted look (v98.1542: a neighbour cell is far enough) */
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
     const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
     if (!FB.draw(g, { t, s, caster: C, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
