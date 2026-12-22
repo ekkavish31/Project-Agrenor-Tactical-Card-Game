@@ -11191,3 +11191,15 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 
 ## 22 ธ.ค. 2026 — TalChor R18D review handoff
 - เก็บมาตรฐาน R18 และ roof builders ใน skill · เก็บ source/coverage/scene และ GLB/site 48 คู่ใน repo ภาพแบบแยก review · หน้า preview แยกจากเกมจริง · วิหารยังไม่ผ่าน จึงไม่ promote เข้า production · งานขยายทั้งเมืองและ runtime ยังเปิด
+
+## v98.1540 — 21 ธันวาคม 2026 · ลบภาพตัวเอก 2D สำรองชุดเก่า
+ผู้ใช้: "เพื่อไม่ให้เกิดการสับสนซ้ำ ลบภาพ 2d สำรอง" (ภาพเดินที่ไม่ใช่ภาพกึ่ง SD ที่เกมใช้จริง)
+- ไฟล์ที่ลบ (repo ภาพ agrenor-assets): `tactics/hero_[se|sw|ne|nw]_*` 66 ไฟล์ (walk · walk-left/right · windup · strike · guard · hit · down · walk_review) + ภาพยืนนำเข้ารุ่นเก่า `tactics/imported/idle-sw-mvkgx1xj-xj7n` · `idle-nw-mvkgz7yh-hdcx` (ผมดำ)
+- ตรวจในเกมจริงก่อนลบ: หมู่บ้าน ฉากต่อสู้ แผนที่โลก ภายในบ้าน ไม่โหลดไฟล์เหล่านี้ · มีแต่หน้าเมนูที่โหลดล่วงหน้าตามรายชื่อใน manifest (หมวด tactics-hero) → เอาออกจาก manifest แล้ว
+- `js/tactics-sprites.js`: ค่าตั้งต้นของตัวเอกชี้ไปที่ภาพชุดที่เกมใช้อยู่จริง (ผลลัพธ์หลัง manifest เหมือนเดิมทุกทิศทุกท่า ตรวจแล้วตรงกันทุกค่า) · ลบ walk-left / walk-right (ใช้เฉพาะตอนไม่มีชุดเดิน)
+- `js/asset-manifest.js` · `data/asset-manifest.json` · `js/asset-manifest-play.js`: ลบ 62 รายการ + ประวัติ/รีวิวใน Asset Studio ที่อ้างภาพเหล่านี้ (กดย้อนกลับไปหาภาพเก่าไม่ได้อีก) · `data/image-index.js` · `data/asset-usage.js` ลบรายการ · Asset Studio ภาพอ้างอิงตอนเขียน prompt = ภาพยืนตัวเอกปัจจุบัน
+- กันกลับ: `tools/test-no-old-hero-art.cjs`
+
+**รอบเดียวกัน · ภาพเก่าที่ไม่มีโค้ดใช้** (ผู้ใช้: "จัดการลบภาพเก่าไม่มีโค้ดด้วยเลย")
+- repo ภาพ: `tactics/imported/` ชุดท่านำเข้าเก่า 264 ชุดที่ไม่มีโค้ด/การตั้งค่าเกมอ้างถึง และไม่โหลดเมื่อบอทเปิดทุกฉาก + `_versions/` (สำเนาสำรองของ editor · ย้อนได้จาก git)
+- manifest · ดัชนีภาพ · asset-usage เอารายการที่อ้างภาพเหล่านี้ออก · ประวัติรูปเก่าใน Asset Studio ว่างลง
