@@ -86,6 +86,7 @@ import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1533';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
+import { makeLens } from './js/town3d/clay.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
@@ -176,10 +177,14 @@ for (const P of PLACES) if (P.walkOnly) P.loc = { id: P.key, name: P.name }; els
 PLACES.filter(P => P.gate).forEach(P => { const i = TM ? 4 : P.ids[0] === 'exit:gate1' ? 1 : 4; P.loc = { id: P.ids[0], name: P.name }; EXITS3D[i] = { ...uvOf(P.stand), name: P.name } });
 
 // ---- renderer, scene, town
-const R = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' });
-let PR = LOW ? 1 : Math.min(devicePixelRatio, 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// 22 Dec 2026 · phones drew the town at one pixel per CSS px without smoothing and the screen blew it up 2–3 times: broken edges, blurred people (user).
+// Now up to 2 device px per CSS px everywhere, within a pixel budget that a phone's screen fits in.
+const fitPR = () => Math.min(devicePixelRatio, 2, LOW ? Math.max(1.5, Math.sqrt(1.7e6 / (innerWidth * innerHeight))) : 2);
+let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
+const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 r18?.materials(MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
@@ -192,6 +197,7 @@ S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normali
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
+if (LENS) S.traverse(o => { if (o.material?.blending === THREE.AdditiveBlending) LENS.late.push(o) });
 const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
   NIGHT = { sky: new THREE.Color(0x232638), hs: new THREE.Color(0x8c86c4), hg: new THREE.Color(0x4a3428), sun: new THREE.Color(0xa0a8e0) };
 function sky(k) {
@@ -244,7 +250,9 @@ const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000); C.layers.enab
 // v98.1523 · the SAME play camera as the 2D village (village-town.html resize(): fit scale min(W/1800, H/950) × 1.55 × CharSize.TOWN_ZOOM, the creator's
 // zoom of 16 Dec), turned into screen px per metre (one 2D map px = 0.03006 px per metre at ppu 1) — characters and houses keep their 2D size on screen
 const mapUnits = SH.CELL0 * 0.7906 / 31.305;
-const ppu2D = () => CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits;
+// R19 stands a step further back (user, 22 Dec 2026: "too close and the miniature feeling goes; the sample pictures are too far"): about a third less zoom,
+// but never under 30 px a metre, and a tall phone screen, which already sees that far, stays as it was. The wheel reaches the old distance and the pictures'.
+const ppuTown = () => CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits, ppu2D = () => { const k = ppuTown(); return LENS ? Math.min(k, Math.max(k * .68, 30)) : k };
 let turns = 0, yawShow = 0, zoomRatio = 1, ppu = +Q.get('ppu') || ppu2D();
 const RIGHT = new THREE.Vector3(), DOWN = new THREE.Vector3();
 const compass = makeCompass(d => turn(d));
@@ -400,11 +408,11 @@ R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse
 R.domElement.addEventListener('pointerleave', () => { hoverP = null; FARM?.hover(null) });
 addEventListener('wheel', e => {
   if (busy() || e.target !== R.domElement) return;
-  zoomRatio = Math.max(.82, Math.min(1.3, ppu / ppu2D() * Math.exp(-e.deltaY * .001)));
+  zoomRatio = Math.max(LENS ? .7 : .82, Math.min(LENS ? 1.5 : 1.3, ppu / ppu2D() * Math.exp(-e.deltaY * .001)));
   ppu = ppu2D() * zoomRatio;
 }, { passive: true });
 addEventListener('resize', () => {
-  R.setSize(innerWidth, innerHeight);
+  R.setSize(innerWidth, innerHeight); LENS?.size(innerWidth, innerHeight, PR);
   if (!Q.has('ppu') || zoomRatio !== 1) ppu = ppu2D() * zoomRatio;
 });
 document.addEventListener('keydown', () => sendGame('input'), { capture: true });
@@ -572,7 +580,8 @@ function autoQuality() {
   if (navigator.webdriver || !townActive || document.hidden || busy() || performance.now() - T0 < 8000) { slow = 0; return }   // test browsers render in software: never judge them
   slow = fps < 24 ? slow + 1 : 0; if (slow < 8) return; slow = 0;
   if (R.shadowMap.enabled) { R.shadowMap.enabled = false; sun.castShadow = false; S.traverse(o => { if (o.material) o.material.needsUpdate = true }); QUAL = 'ไม่มีเงา' }
-  else if (PR > 1) { PR = 1; R.setPixelRatio(1); R.setSize(innerWidth, innerHeight); QUAL = 'ไม่มีเงา · ความคมปกติ' }
+  else if (LENS?.on) { LENS.on = false; QUAL = 'ไม่มีเงา · ไม่มีเลนส์' }
+  else if (PR > 1.3) { PR = Math.max(1.3, PR * .75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); QUAL = 'ไม่มีเงา · ความคมปกติ' }
 }
 let last = performance.now(), frames = 0, acc = 0, fps = 0;
 const label = $('label');
@@ -595,19 +604,20 @@ function frame(t) {
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
   TOWARD.set(Math.sin(Math.PI / 4 + yawShow), Math.tan(Math.PI / 6) * Math.SQRT2, Math.cos(Math.PI / 4 + yawShow)).normalize();
   if (townActive && !document.hidden) paintHero(t);
-  if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, sharp: Math.max(LOW ? 1 : 1.5, PR), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
+  if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
   if (SHOTQ.length) { runShots(); camera() }
-  R.render(S, C); overlay(t);
+  if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
+  overlay(t);
   // name of the place under the mouse or in front of the hero
   // v98.1533 · the 2D village's place card (bottom right) instead of a floating name: full when pointing at a place, dimmed at a door
   { const at = PLACES.find(P => Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), show = !busy() && !document.getElementById('townMap') && !$('arrival').open; HUD.hover(show ? hoverP || (path.length ? null : at) : null, !hoverP); HUD.tick() }
   frames++; acc += raw; if (acc >= 0.5) { fps = frames / acc; frames = 0; acc = 0; autoQuality() }
-  if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${R.info.render.triangles} สามเหลี่ยม · ${R.info.render.calls} draw · ${QUAL}`;
+  if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${(LENS?.on && LENS.stats || R.info.render).triangles ?? LENS.stats.tris} สามเหลี่ยม · ${(LENS?.on && LENS.stats || R.info.render).calls} draw · ${QUAL}`;
   requestAnimationFrame(frame);
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
 const lite = on => { S.traverse(o => { if (o.isInstancedMesh) o.visible = !on }); R.shadowMap.enabled = !on && !LOW; S.traverse(o => { if (o.material) o.material.needsUpdate = true }) };
-window.V3D = { lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D = { zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);

@@ -7,6 +7,7 @@
 // Layouts: js/town3d/layouts/fernvale-r18-*.json · models: assets/village-town/3d-r18 (tools/buildings/fernvale-r18d/publish.py).
 // Everything is laid from a fixed seed, so the town looks the same at every visit.
 import { thinFoliage } from './scene.js';
+import { clayWalls, clayGround, clayLeaves } from './clay.js';
 
 export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
@@ -79,8 +80,8 @@ vPatinaN=normal;
 function materials(MODELS){
  const walls=new Set(),foliage=new Set();
  for(const model of Object.values(MODELS))model.traverse(o=>{if(!o.isMesh)return;(o.material.name===FOLIAGE?foliage:walls).add(o.material)});
- for(const m of walls){weatherHouse(m);m.map=paint;m.normalMap=relief;m.normalScale.set(.68,.68);m.roughnessMap=rough;m.emissiveMap=glow;m.roughness=Math.max(.90,m.roughness);m.emissiveIntensity=.11;m.userData.emi0=.11;m.needsUpdate=true}
- for(const m of foliage){m.map=leaves;m.color.multiplyScalar(1.28);m.roughness=1;m.needsUpdate=true}
+ for(const m of walls){weatherHouse(m);clayWalls(THREE,m);m.map=paint;m.normalMap=relief;m.normalScale.set(.68,.68);m.roughnessMap=rough;m.emissiveMap=glow;m.roughness=Math.max(.90,m.roughness);m.emissiveIntensity=.11;m.userData.emi0=.11;m.needsUpdate=true}
+ for(const m of foliage){m.map=leaves;m.color.multiplyScalar(1.28);m.roughness=1;clayLeaves(THREE,m)}
  for(const [name,model] of Object.entries(MODELS))if(/^tree-(cypress|pine|fir|conifer|spruce)/.test(name))model.traverse(o=>{if(!o.isMesh||!foliage.has(o.material))return;
   const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(.66,.64,.49);o.material=m});
 }
@@ -92,7 +93,7 @@ const rand=(a,b)=>a+(b-a)*rnd(),choose=a=>a[Math.floor(rnd()*a.length)],mix=(a,b
 const HALF=L.half-1,[PX0,PX1,PZ0,PZ1]=[-HALF,HALF,-HALF,HALF],KEEP=low?.28:1;   // KEEP: share of the small grass that phones get
 for(const o of S.children){
  if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(.45,.42,.35);o.material.polygonOffset=false;o.material.needsUpdate=true}
- if(o.name==='roads-kerb')o.material.color.setRGB(.42,.40,.34);
+ if(o.name==='roads-kerb'){o.material.color.setRGB(.50,.45,.36);clayWalls(THREE,o.material,{lean:0,lump:.8})}
  if(o.name==='roads-dirt'||o.name==='roads-square')o.visible=false;   // the ground shader draws the lanes, set stones the square
 }
 // ---- ground: real grass, moss, soil and gravel textures over the painted ground. Four signed distances (m, −1.6 … 0.95) in one
@@ -149,22 +150,24 @@ gmat.onBeforeCompile=sh=>{
  yardDirt*=clamp(baseLum/.18,.63,1.12);
  diffuseColor.rgb=mix(result,yardDirt,yard*.92);
  `);
-};gmat.customProgramCacheKey=()=>'fernvale-r18-ground';gmat.needsUpdate=true;
+ clayGround(THREE,sh);
+};gmat.customProgramCacheKey=()=>'fernvale-r18-ground-clay';gmat.needsUpdate=true;
 
 // ---- geometry collected per 24 m ground cell, so the camera skips what it cannot see
 class Geo{
  constructor(){this.cells=new Map()}
- tri(a,b,c,cols,uvs){
+ tri(a,b,c,cols,uvs,ns){   // ns: one direction per corner, for rounded pieces; without it the face is flat
   const k=Math.floor(a[0]/24)*1000+Math.floor(a[2]/24);let g=this.cells.get(k);if(!g)this.cells.set(k,g={p:[],c:[],uv:[],n:[]});
   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=127/(Math.hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l;
   const per=Array.isArray(cols[0]);
-  for(let i=0;i<3;i++){const q=i?i>1?c:b:a,col=per?cols[i]:cols;g.p.push(q[0],q[1],q[2]);g.c.push(Math.min(255,col[0]*255),Math.min(255,col[1]*255),Math.min(255,col[2]*255));if(uvs)g.uv.push(uvs[i][0],uvs[i][1]);g.n.push(nx,ny,nz)}
+  for(let i=0;i<3;i++){const q=i?i>1?c:b:a,col=per?cols[i]:cols;g.p.push(q[0],q[1],q[2]);g.c.push(Math.min(255,col[0]*255),Math.min(255,col[1]*255),Math.min(255,col[2]*255));if(uvs)g.uv.push(uvs[i][0],uvs[i][1]);if(ns){const v=ns[i],q=127/Math.hypot(v[0],v[1],v[2]);g.n.push(v[0]*q,v[1]*q,v[2]*q)}else g.n.push(nx,ny,nz)}
  }
  mesh(mat,name,shadow=true){for(const g of this.cells.values()){const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));b.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(g.c),3,true));b.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(g.n),3,true));
   if(g.uv.length)b.setAttribute('uv',new THREE.Float32BufferAttribute(g.uv,2));b.computeBoundingSphere();const m=new THREE.Mesh(b,mat);m.name=name;m.castShadow=shadow&&!low;m.receiveShadow=true;S.add(m)}this.cells.clear()}
 }
 const borderStones=[],decorBushes=[],greenGeo=new Geo(),flowerGeo=new Geo(),stoneGeo=new Geo(),fieldGeo=new Geo(),roofGeo=new Geo();
 const stoneMat=new THREE.MeshStandardMaterial({map:paint,normalMap:relief,normalScale:new THREE.Vector2(.67,.67),roughnessMap:rough,vertexColors:true,roughness:.96,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+clayWalls(THREE,stoneMat,{lean:0,calm:.85,lump:.42});
 const plantMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),soilMat=new THREE.MeshStandardMaterial({map:dirt,roughness:1,vertexColors:true,side:THREE.DoubleSide});
 // ---- plants
 const greenPal=[0x667742,0x87924c,0x4c633b,0x344b2c,0x9c9d50,0x6c783e,0x546435].map(v=>new THREE.Color(v).toArray());
@@ -211,20 +214,22 @@ function pavingStone(x,z,pol){
  if(pol.length<3)return;
  const w=Math.max(...pol.map(p=>p[0]))-Math.min(...pol.map(p=>p[0])),d=Math.max(...pol.map(p=>p[1]))-Math.min(...pol.map(p=>p[1]));
  if(w<.13||d<.13)return;
+ if(pol.reduce((n,p,i)=>{const q=pol[(i+1)%pol.length];return n+p[0]*q[1]-q[0]*p[1]},0)<0)pol=[...pol].reverse();   // one winding, so the rounded tops all face the sky
  const center=[pol.reduce((a,p)=>a+p[0],0)/pol.length,pol.reduce((a,p)=>a+p[1],0)/pol.length];
  // Truncate each angular corner, then bevel the top perimeter; the carved slab is an actual mesh.
  const trim=(p,q,f)=>[mix(p[0],q[0],f),mix(p[1],q[1],f)];
  const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
- const shrink=rand(.943,.975),h=rand(.018,.037)+.034,tone=rand(.42,.80),rgb=choose([[.88,.95,1.02],[.76,.88,.98],[.94,.96,.96],[1,.97,.85],[.86,.96,.90],[.91,.88,.81]]);
+ const shrink=rand(.943,.975),h=rand(.018,.037)+.034,tone=rand(.52,.80),rgb=choose([[.88,.95,1.02],[.76,.88,.98],[.94,.96,.96],[1,.97,.85],[.86,.96,.90],[.91,.88,.81]]);
  const damp=.92+.08*Math.sin(x*.38+z*.27)*Math.cos(z*.61-x*.22);const col=rgb.map((v,i)=>v*tone*damp*(i===1?1.018:1)),uScale=rand(.135,.205),vScale=rand(.25,.37),ux=rand(.505,.744-uScale),uy=rand(.015,.485-vScale);
  const P=(p,t,y)=>[mix(center[0],p[0],t),y,mix(center[1],p[1],t)];
  const uv=ring.map(p=>[ux+uScale*(.5+(p[0]-center[0])/(w+.001)),uy+vScale*(.5+(p[1]-center[1])/(d+.001))]);
  const bot=ring.map(p=>P(p,shrink,.031)),mid=ring.map(p=>P(p,shrink,.039)),top=ring.map(p=>P(p,shrink*.968,h+rand(-.005,.007)));
  const peak=[center[0]+rand(-.015,.015),h+rand(.004,.010),center[1]+rand(-.014,.014)];
- for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;const side=col.map(v=>v*.82);
+ const round=ring.map(p=>{const x=p[0]-center[0],z=p[1]-center[1],l=Math.hypot(x,z)||1;return[x/l*.62,1,z/l*.62]});   // pillow-shaped, like a pressed lump of clay
+ for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;const side=col.map(v=>v*.9);
  
  if(!low){stoneGeo.tri(mid[i],top[i],top[j],side,[uv[i],uv[i],uv[j]]);stoneGeo.tri(mid[i],top[j],mid[j],side,[uv[i],uv[j],uv[j]]);}
- stoneGeo.tri(top[j],top[i],peak,col,[uv[j],uv[i],[ux+uScale*.5,uy+vScale*.5]]);
+ stoneGeo.tri(top[j],top[i],peak,col,[uv[j],uv[i],[ux+uScale*.5,uy+vScale*.5]],[round[j],round[i],[0,1,0]]);
  }
  
 }
@@ -399,7 +404,7 @@ return {soil:soilMat,tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)&&o.ge
 }
 
 // ---- light: the review page's day and night, blended by the clock; the village page owns the lights and passes them in
-const DAYL={exposure:1.18,key:0xffe8c8,power:3.55,dir:[.13,1.75,.93],sky:0xc5d7ed,ground:0xb9a078,ambient:1.32,bounce:.50,fill:.25,fillC:0xc5d5ec,bs:0xc9cbd5,bg:0xc3a986,back:0x343f30};
+const DAYL={exposure:1.32,key:0xffdfb6,power:4.3,dir:[-.62,1.35,.88],sky:0xd6dcea,ground:0xc49f76,ambient:1.52,bounce:.58,fill:.30,fillC:0xc5d5ec,bs:0xc9cbd5,bg:0xc3a986,back:0x343f30};
 const NIGHTL={exposure:1.42,key:0xc2b0ff,power:1.26,dir:[.40,1.0,1.2],sky:0xb8a8ed,ground:0x947dae,ambient:1.85,bounce:.62,fill:.29,fillC:0xb8b0ff,bs:0xb5a1df,bg:0xa58aba,back:0x232638};
 const cA=new THREE.Color(),cB=new THREE.Color(),mixC=(to,k,key)=>to.copy(cA.setHex(DAYL[key])).lerp(cB.setHex(NIGHTL[key]),k),mixN=(k,key)=>DAYL[key]+(NIGHTL[key]-DAYL[key])*k;
 let fill=null,bounce=null;

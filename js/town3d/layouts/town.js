@@ -13,6 +13,7 @@
 // in grid cells lands on the right 3D spots. The square's middle is the origin.
 
 import { marketPlace, extraMarket } from './markets.js';   // 20 Dec 2026 · each town's own market hall, lot and yard
+import { streetPlan } from './talchor.js';   // 22 Dec 2026 · Talchor's towns stand on streets like Fernvale
 
 export const CELL = 2.6;
 const MW = 4480, MH = 2520;
@@ -118,6 +119,18 @@ export function townLayout(TMAP, cat, K) {
   });
 
   { const M = extraMarket(TMAP, cat); if (M) { fixed.push(M); used.add(M.model) } }
+
+  // a town with a street plan of its own: same places, new ground (talchor.js)
+  const SP = streetPlan(TMAP.id + (TMAP.district && TMAP.district !== 'main' ? '~' + TMAP.district : ''), TMAP.base.map(b => b[0]));
+  if (SP) {
+    const to = id => SP.spots[id];
+    TMAP.base.forEach(b => { const s = spots.find(q => q.id === b[0]), q = to(b[0]); if (!s || !q) return;
+      const p = props.find(P => P.at === s.at); s.at = q; if (p) { p.at = q; p.rot = Math.abs(q[0]) > Math.abs(q[1]) + 0.1 ? (q[0] > 0 ? -1 : 1) * Math.PI / 2 : q[1] > 0 ? Math.PI : 0 } });
+    for (const F of fixed) { const q = SP.put[F.id]; if (q) { F.front = q.front; F.face = q.face } }
+    return { frame: { cell: CELL, ou: O[0], ov: O[1] }, spawn: SP.spawn, gate: SP.gate, spots, homes,
+      layout: { half: SP.half, plazaR: 9, plazaShape: 'square', villageR: SP.villageR, extraHomes: SP.homes, homesFrom: 0, core: SP.core,
+        roads: SP.roads, fixed, props, fences: K.fences } };
+  }
 
   // towns without drawn roads (the hand-made ones): a main road from the gate to the square, and a lane from the square
   // to the front of every building (their doors face the road the 2D picture walks up to)

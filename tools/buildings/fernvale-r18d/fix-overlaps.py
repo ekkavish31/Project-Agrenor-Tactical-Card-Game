@@ -5,7 +5,7 @@ import sys,json,os,importlib.util,numpy as np
 s=importlib.util.spec_from_file_location('c',os.path.join(os.path.dirname(os.path.abspath(__file__)),'check-overlaps.py'));C=importlib.util.module_from_spec(s);src,out=sys.argv[1:3];opt=sys.argv[3:];sys.argv=['x'];s.loader.exec_module(C)
 L=json.load(open(src));Pr=L['props']
 # the home farm waits for the user's own layout orders (22 Dec 2026)
-HOLD=lambda o:o.get('plaza') or -92<o['x']<-39 and -34<o['z']<36 and (o['model'].startswith('tree') or o['model']=='street-hay-bales')
+HOLD=lambda o:o.get('plaza') or bool(L.get('farm')) and -92<o['x']<-39 and -34<o['z']<36 and (o['model'].startswith('tree') or o['model']=='street-hay-bales')
 FR=dict(fence=True)
 def drop(f):Pr[:]=[p for p in Pr if not f(p)]
 def fence(m,x,z,rot,like):Pr.append({**{k:v for k,v in like.items()},'model':m,'x':x,'z':z,'rot':rot})
@@ -77,4 +77,4 @@ for turn in range(4):   # something still in the way after two moves is taken ou
   else:dead.append((lst,i));log.append(('removed',o['model'],x0,z0))
  for lst,i in sorted(dead,reverse=True):L[lst].pop(i)
 for l in log:print(*l)
-json.dump(L,open(out,'w'),separators=(',',':'))
+json.dump(L,open(out,'w'),separators=(',',':'),ensure_ascii=False)

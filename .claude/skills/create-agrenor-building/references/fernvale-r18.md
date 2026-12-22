@@ -60,3 +60,13 @@ Live in the game's 3D town since v98.1546 (`village-3d.html`; `?r18=0` or localS
 - Layout order: `proportions.py layout` → `turn-buildings.py` → `fill-lots.py` → `fix-overlaps.py --keep-fences` → `farm.py` → `check-overlaps.py`. The first step starts from the layout at commit d23b3fde.
 - Farm data for the game: `farm` in each farm layout holds the state, fence corners, gate and the 10 × 7 crop field (centre, columns, rows, tile size). Everything to clear carries `clutter: true` in `props` and `trees`; pieces on crop tiles also carry `onfield: true` in `props`. Ruins are `farm-barn-ruin` and `farm-coop-ruin`, at the same place and angle as `farm-barn` and `farm-coop`.
 - The user's rules: houses face the square or the street to it; plots reach the street; plaza seats are separate two-seat benches, never one long curve; sizes are judged by doors and windows against a character (2.5 m read, 2.75 m door opening).
+
+## R19: clay miniature look (22 December 2026, named and approved by the user)
+
+R19 is the R18 models drawn with `js/town3d/clay.js`; no model changes.
+
+- `clayWalls` (atlas materials and set stones), `clayLeaves` (leaf cards), `clayGround` (the r18.js ground shader): calmer paint, hand-pressed lumps, walls slightly out of true.
+- `makeLens`: smooth edges, corner shade, warm tones, blur at the top and bottom of the screen. Characters (layer 1) and lamp glow (`lens.late`) are drawn after it and stay sharp.
+- Paving stone tops stay under y 0.1, the height of the lamp light on the ground (`poolY`), or their centres turn dark at night.
+- Set stones share one winding in `pavingStone`, or their rounded normals flip and they turn dark.
+- The town camera is 0.68 of the standard zoom, never under 30 px a metre: closer loses the miniature feeling.
