@@ -10,11 +10,20 @@ const C=new THREE.OrthographicCamera(-1,1,1,-1,-1000,1000);
 const original=await fetch('./art-production/fernvale-r18d-layout.json').then(r=>r.json());
 // Western home district: actual baked Fernvale home, Mira, inn, mill and bakery. Padded asset bounds avoid pop-out at the camera edges.
 // Existing placement coordinates, IDs, facings, collision boxes and road control points are unchanged.
-const inZone=(o)=>o.x>=-86&&o.x<=-23&&o.z>=-31&&o.z<=35;
+// ?group=shop adds one trial group next to the home district (building + its yard props + the ground round it);
+// ?before=1 shows the same group with the game's current models and without the R18 dressing, for a same-camera comparison.
+const GROUPS={shop:{of:'building-shop-fv',box:[-26,-12,-10,5.5],bushes:[[-23.9,3.9,.40],[-22.7,5.7,.46],[-17.2,5.6,.38],[-24.1,-7.4,.44]]}};
+const Q=new URLSearchParams(location.search),GROUP=GROUPS[Q.get('group')],BEFORE=Q.get('before')==='1';
+const inBox=(x,z,g=0)=>!!GROUP&&x>=GROUP.box[0]-g&&x<=GROUP.box[1]+g&&z>=GROUP.box[2]-g&&z<=GROUP.box[3]+g;
+const inHome=(o)=>o.x>=-86&&o.x<=-23&&o.z>=-31&&o.z<=35;
+const inZone=(o)=>inHome(o)||inBox(o.x,o.z);
 const L={...original,buildings:original.buildings.filter(inZone),props:original.props.filter(inZone),trees:original.trees.filter(inZone),lamps:original.lamps.filter(inZone)};
+// the group's painted flower edging gives way to a real border (groupDressing below)
+if(GROUP&&!BEFORE)L.lots=L.lots.map(f=>inBox(...f.c)&&f.edge==='flowers'?{...f,edge:'none',border:true}:f);
 const names=new Set([...L.buildings,...L.props,...L.trees].map(o=>o.model).filter(Boolean));
 for(const n of ['plant-bush','plant-bush-flowers'])names.add(n);
 const upgraded=new Set(names);
+if(GROUP)for(const o of [...L.buildings,...L.props])if(!inHome(o)&&(BEFORE||!(o.model===GROUP.of||o.of===GROUP.of)))upgraded.delete(o.model);
 const urlOf=n=>{if(upgraded.has(n))return {glb:'./assets/village-town/r18d-review/models/'+n+'.glb.gz',site:'./assets/village-town/r18d-review/models/'+n+'.site.json'};const custom=FERNVALE.files[n],e=AssetCatalog3D.byId(n),f=custom?'./assets/'+custom.glb:e?.file?'./assets/'+e.file:'./assets/village-town/3d/'+n+(n.startsWith('building-')?'.glb.gz':'.glb');return {glb:f,site:custom?'./assets/'+custom.site:f.replace(/\.glb(\.gz)?$/,'.site.json')}};
 const {MODELS,info}=await loadModels(THREE,GLTFLoader,names,urlOf,(d,n)=>{if(d===n||d%15===0)console.log('models',d,n)});
 const missing=[...names].filter(n=>!MODELS[n]);if(missing.length)console.log('missing models',missing);
@@ -159,6 +168,7 @@ class Geo {
  mesh(mat,name){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=m.receiveShadow=true;S.add(m);meshes17.push(m);return m}
 }
 
+const borderStones=[];
 const greenGeo=new Geo(),flowerGeo=new Geo();let grassCount=0,flowerCount=0;
 const mix=(a,b,t)=>a+(b-a)*t;
 const stoneGeo=new Geo(),fieldGeo=new Geo(),roofGeo=new Geo();let flagCount=0,rockCount=0,fieldRows=0,roofTufts=0;
@@ -227,13 +237,13 @@ function pavingStone(x,z,pol){
 // Same hand-set R18 chipped flagstones, constrained to the ORIGINAL road corridor.
 // Spatial hash fixes density and keeps joins consistent between adjacent streets.
 const segs=[];for(const r of [...L.roads,...L.paths])if(['cobble','flag','square'].includes(r.type||r.mat))for(let i=1;i<r.pts.length;i++){
- const a=r.pts[i-1],b=r.pts[i];if(Math.max(a[0],b[0])<-91||Math.min(a[0],b[0])>-18||Math.max(a[1],b[1])<-36||Math.min(a[1],b[1])>40)continue;
+ const a=r.pts[i-1],b=r.pts[i];if(Math.max(a[0],b[0])<-91||Math.min(a[0],b[0])>(GROUP?GROUP.box[1]+2:-18)||Math.max(a[1],b[1])<-36||Math.min(a[1],b[1])>40)continue;
  segs.push([a,b,r.w*.5]);
 }
-const pavedLots=L.lots.filter(f=>inZone({x:f.c[0],z:f.c[1]})).flatMap(f=>[f,...(f.apron?[{...f.apron,ax:f.ax}]:[])]).filter(f=>['cobble','flag'].includes(f.surf));
+const pavedLots=L.lots.filter(f=>inZone({x:f.c[0],z:f.c[1]})).flatMap(f=>[f,...(f.apron?[{...f.apron,ax:f.ax}]:[])]).filter(f=>['cobble','flag'].includes(f.surf)&&!(BEFORE&&inBox(...f.c)));
 const roadDist=(x,z)=>{let min=1e4;for(const f of pavedLots){let dx=x-f.c[0],dz=z-f.c[1];min=Math.min(min,Math.max(Math.abs(dx*f.ax[0][0]+dz*f.ax[0][1])-f.h[0],Math.abs(dx*f.ax[1][0]+dz*f.ax[1][1])-f.h[1]));}for(const [a,b,w] of segs){let dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));min=Math.min(min,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w)}return min};
 const step=.48,seeds=new Map(),key=(i,j)=>i+','+j;
-for(let j=Math.floor(-36/step);j<=40/step;j++)for(let i=Math.floor(-91/step);i<=-18/step;i++){
+for(let j=Math.floor(-36/step);j<=40/step;j++)for(let i=Math.floor(-91/step);i<=(GROUP?GROUP.box[1]+2:-18)/step;i++){
  const x=i*step+rand(-.17,.17),z=j*step+rand(-.17,.17);if(roadDist(x,z)<.95)seeds.set(key(i,j),[x,z,i,j]);
 }
 for(const [x,z,i,j] of seeds.values()){
@@ -308,6 +318,22 @@ for(const [x,z] of bushPatches){
  decorBushes.push([x,z,rand(.36,.55),rand(0,6.28),rnd()<.27?'plant-bush-flowers':'plant-bush']);
  for(let k=0;k<22;k++){let a=rand(0,6.28),r=rand(.35,1.15),xx=x+Math.cos(a)*r,zz=z+Math.sin(a)*r;if(blockers.hit(xx,zz,.15)||roadDist(xx,zz)<.25)continue;tuft(xx,zz,rand(.7,1.3));if(k%3===0)rosette(xx,zz,rand(.8,1.1));if(k%5===0)bloom(xx,zz,rand(.8,1.1));}
 }
+// Trial group ground: a planted border with small set stones instead of the painted edging, lawn tufts, a bush at the
+// back corner and worn earth pebbles along the wall. Everything stays off the paving, the doors and the collision boxes.
+if(GROUP&&!BEFORE)for(const f of L.lots.filter(f=>f.border)){
+ const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax,loc=(p,q)=>[cx+u[0]*p+v[0]*q,cz+u[1]*p+v[1]*q],ok=(x,z,g=.12)=>!blockers.hit(x,z,g)&&roadDist(x,z)>.12&&!doors.some(d=>Math.hypot(x-d[0],z-d[1])<1.5);
+ const doors=L.buildings.filter(o=>o.of===f.of||o.model===GROUP.of).flatMap(o=>[o.door,...(MODELS[o.model]?.userData.site?.doors||[]).map(d=>{const r=o.rot||0,s=o.s||1,x=d.x*s,z=-d.y*s;return [o.x+x*Math.cos(r)+z*Math.sin(r),o.z-x*Math.sin(r)+z*Math.cos(r)]})]);
+ const inset=.38,W=a-inset,D=b-inset,per=[[-W,-D,W,-D],[W,-D,W,D],[W,D,-W,D],[-W,D,-W,-D]];
+ for(const [x0,z0,x1,z1] of per){const len=Math.hypot(x1-x0,z1-z0),n=Math.round(len/.235);
+  for(let i=0;i<=n;i++){const t=i/n,wave=.09*Math.sin(i*.55)+rand(-.04,.04),nx=(z1-z0)/len,nz=-(x1-x0)/len;
+   const [x,z]=loc(x0+(x1-x0)*t+nx*wave,z0+(z1-z0)*t+nz*wave);if(!ok(x,z))continue;
+   tuft(x,z,rand(.75,1.25));if(i%2===0)rosette(x,z,rand(.9,1.35));
+   const c=petalPal[(Math.floor(i/7)*5+2)%petalPal.length];for(let k=0;k<3;k++){const px=x+rand(-.16,.16),pz=z+rand(-.16,.16);if(ok(px,pz))bloom(px,pz,rand(.95,1.45),rnd()<.75?c:choose(petalPal))}
+   for(const side of [-1,1]){const [sx,sz]=loc(x0+(x1-x0)*t+nx*(wave+side*.27),z0+(z1-z0)*t+nz*(wave+side*.27));if(ok(sx,sz,.1)&&rnd()<.86)borderStones.push([sx,sz,rand(.075,.125),rand(.8,1.25)])}
+  }}
+ for(const [x,z,s] of GROUP.bushes)if(ok(x,z,.4)){decorBushes.push([x,z,s,rand(0,6.28),s>.42?'plant-bush-flowers':'plant-bush']);for(let k=0;k<16;k++){const q=rand(0,6.28),g=rand(.4,1),px=x+Math.cos(q)*g,pz=z+Math.sin(q)*g;if(ok(px,pz)){tuft(px,pz,rand(.7,1.2));if(k%4===0)bloom(px,pz)}}}
+ for(let i=0;i<300;i++){const [x,z]=loc(rand(-a-2.6,a+2.6),rand(-b-1.6,b+1.6));if(!ok(x,z,.2))continue;const m=Math.sin(x*1.3+z*.7)*Math.cos(z*1.1);if(m<-.35)continue;tuft(x,z,rand(.55,1.05));if(i%3===0)rosette(x,z,rand(.6,1));if(i%5===0)mossClump(x,z,rand(.8,1.2));if(i%9===0)bloom(x,z,rand(.7,1))}
+}
 for(const type of ['plant-bush','plant-bush-flowers']){
  const group=decorBushes.filter(p=>p[4]===type);if(!group.length||!MODELS[type])continue;
  MODELS[type].updateMatrixWorld(true);MODELS[type].traverse(o=>{if(!o.isMesh)return;
@@ -362,7 +388,7 @@ for(let k=0;k<220;k++){
 }
 greenGeo.mesh(plantMat,'Home R18C | grass and moss');flowerGeo.mesh(plantMat,'Home R18C | wildflowers');
 // Low stones nestled into earth, not blocking the character.
-const pebbles=[];
+const pebbles=[...borderStones];
 for(let i=0;i<90;i++){const [x,z,a,b]=choose(patches);const xx=x+rand(-a,a),zz=z+rand(-b,b);if(xx<-54.8&&!blockers.hit(xx,zz,.24))pebbles.push([xx,zz,rand(.045,.125),rand(.5,1.2)]);}
 const pebble=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),pebbles.length);
 const dummy=new THREE.Object3D();pebbles.forEach(([x,z,r,sc],i)=>{dummy.position.set(x,r*.25,z);dummy.scale.set(r,r*.50,r*sc);dummy.rotation.set(rand(-.2,.2),rand(0,6.283),rand(-.2,.2));dummy.updateMatrix();pebble.setMatrixAt(i,dummy.matrix);pebble.setColorAt(i,new THREE.Color(choose([0x908066,0xada18a,0x79796a,0x9e987d])));});pebble.castShadow=pebble.receiveShadow=true;pebble.computeBoundingSphere();S.add(pebble);
@@ -376,8 +402,8 @@ const lighting={
 const lamps=Array.from({length:6},()=>{const l=new THREE.PointLight(0xffb961,0,9,2);S.add(l);return l;});
 const lampSites=L.props.filter(p=>p.model==='street-lamp-post');
 for(const b of L.buildings)if(b.door){
- if(b.id==='home'){
- const site=master.userData.site, a=b.rot||0,sc=b.s||1;
+ if(b.id==='home'||b.model===GROUP?.of){
+ const site=MODELS[b.model].userData.site, a=b.rot||0,sc=b.s||1;
  for(const f of site.fx.filter(f=>f.type==='glow'))lampSites.push({x:b.x+(Math.cos(a)*f.x-Math.sin(a)*f.y)*sc,z:b.z+(-Math.sin(a)*f.x-Math.cos(a)*f.y)*sc,y:f.z*sc});
  }else lampSites.push({x:b.door[0],z:b.door[1],y:2.35});
 }
@@ -450,13 +476,14 @@ function fastRender(amount=1,ao=1){
 }
 
 let focusX=0,focusZ=0;
-const dir=new THREE.Vector3(Math.sin(Math.PI/4),Math.tan(Math.PI/6)*Math.SQRT2,Math.cos(Math.PI/4)).normalize();
+let dir=new THREE.Vector3(Math.sin(Math.PI/4),Math.tan(Math.PI/6)*Math.SQRT2,Math.cos(Math.PI/4)).normalize();
 function free(x,z){for(let r=0;r<5;r+=.35)for(let i=0;i<12;i++){const a=i*Math.PI/6,p=[x+Math.cos(a)*r,z+Math.sin(a)*r];if(!blockers.hit(...p,.55))return p}return [x,z]}
 function camera(cx,cz,pp){focusX=cx;focusZ=cz;C.position.set(cx,0,cz).addScaledVector(dir,300);C.up.set(0,1,0);C.lookAt(cx,0,cz);C.left=-W/2/pp;C.right=W/2/pp;C.top=H/2/pp;C.bottom=-H/2/pp;C.updateProjectionMatrix();C.updateMatrixWorld();}
 function setLight(time,cx,cz,span){const p=lighting[time],g=gradeProfiles[time];R.toneMappingExposure=p.exposure;hemi.color.setHex(p.sky);hemi.groundColor.setHex(p.ground);hemi.intensity=p.ambient;sun.color.setHex(p.key);sun.intensity=p.power;sun.target.position.set(cx,0,cz);sun.position.set(cx,0,cz).addScaledVector(new THREE.Vector3(...p.dir).normalize(),120);Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:1,far:250});sun.shadow.camera.updateProjectionMatrix();fill.castShadow=false;fill.color.setHex(time==='night'?0xb8b0ff:0xc5d5ec);fill.intensity=p.fill;fill.position.set(cx+18,24,cz-24);fill.target.position.set(cx,0,cz);bounce.color.setHex(time==='night'?0xb5a1df:0xc9cbd5);bounce.groundColor.setHex(time==='night'?0xa58aba:0xc3a986);bounce.intensity=p.bounce;gradeStrength.value=.48;gradeShadow.value.set(...g.s);gradeLight.value.set(...g.h);gradeSat.value=g.sat;for(const m of mats)m.emissiveIntensity=time==='night'?1:time==='morning'?.23:.11;
  const nearest=[...lampSites].sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz));lamps.forEach((l,i)=>{const s=nearest[i];if(s)l.position.set(s.x,s.y||3,s.z);l.intensity=time==='night'?10:0;});
 }
-window.shot=({time='day',cx=36,cz=8,pp=ppu,overview=false,blur=1,hx=cx,hz=cz}={})=>{
+window.shot=({time='day',cx=36,cz=8,pp=ppu,overview=false,blur=1,hx=cx,hz=cz,turn=0}={})=>{
+ const az=Math.PI/4+turn*Math.PI/2;dir=new THREE.Vector3(Math.sin(az),Math.tan(Math.PI/6)*Math.SQRT2,Math.cos(az)).normalize();   // turn = the game's four camera directions
  camera(cx,cz,pp);setLight(time,cx,cz,Math.max(18,Math.max(W,H)/pp*.67+4));heroes.forEach((h,i)=>{const [x,z]=free(hx+(i?1.9:-.6),hz+(i?-.4:1.0));h.sp.position.set(x,.035,z).addScaledVector(dir,.5);h.sh.position.set(x,.065,z);h.sp.visible=h.sh.visible=!overview;});
  const t=performance.now();const stats=fastRender(blur,1);const im=R.domElement.toDataURL('image/png');return {image:im,stats:{...stats,upgradedModels:upgraded.size,roofTufts,decorBushes:decorBushes.length,flagstones:flagCount,brickCount,fieldRows,grassClumps:grassCount,flowers:flowerCount,pebbles:pebbles.length,cx,cz,pp,heroPx:heroes.map(h=>h.sz*pp),worldPasses:1,ms:performance.now()-t,buildings:L.buildings.length,props:L.props.length,trees:L.trees.length,models:names.size,missing,instancedDrawGroups:built.draws,overview}};
 };
