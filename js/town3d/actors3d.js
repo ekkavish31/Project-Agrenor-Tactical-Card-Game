@@ -11,7 +11,34 @@
 //   · same draw order as the hero (renderOrder 2 for both): three.js sorts them back to front, so a follower standing behind the lead is
 //     drawn behind him (was always on top).
 //   · the party (d.follower) gets the see-through aura behind buildings, like the hero (auraMaterial).
-//   const A = makeActors(THREE, scene, { aura: true });   A.draw(drawables, { k, ppu, feet, toward, sharp, native, onScreen })
+//   const A = makeActors(THREE, scene, { aura: true });   A.draw(drawables, { k, ppu, feet, toward, sharp, native, onScreen, sun, right })
+// v98.1550 · the sun's shadow of a 2D character (user, 22 Dec 2026: "เงาแบบนี้ สวยมาก ทำให้หมดเลย"): an upright card with the character's own
+// picture, turned square to the sun, that is not drawn itself but is seen by the scene's shadow map. So the shadow has the character's
+// outline, follows the sun and the camera turns, falls over kerbs and walls, and disappears inside a house's shadow like every other shadow.
+// The town's sky light is strong, so that shadow alone is faint on pale stone: the same outline is also laid flat on the ground, thin (and stronger
+// on a phone without a shadow map, where it is the only one). Both fall on the same spot.
+//   const c = sunCard(THREE, scene, texture, { foot, layer, top });   c.set(x, z, w, h, { dir, k (0 night … 1 day), mapped }, right, toward)   c.hide()
+export function sunCard(THREE, S, tex, opt = {}) {
+  const geo = new THREE.PlaneGeometry(1, 1), top = opt.top ?? 1;   // top: leave out what floats above the head (the hero's arrow is in his picture)
+  for (let i = 0; i < 4; i++) { const up = geo.attributes.uv.getY(i) > 0.5 ? top : 0; geo.attributes.uv.setY(i, up); geo.attributes.position.setY(i, up - (opt.foot ?? 0.2)) }
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, colorWrite: false, depthWrite: false }));
+  m.castShadow = true; m.frustumCulled = false; m.visible = false; m.name = 'sun-card'; m.raycast = () => { }; m.layers.set(opt.layer || 0); S.add(m);
+  const flat = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: 0, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false }));
+  flat.matrixAutoUpdate = false; flat.frustumCulled = false; flat.visible = false; flat.renderOrder = 1; flat.name = 'sun-flat'; flat.raycast = () => { }; flat.layers.set(opt.layer || 0); S.add(flat);
+  const LIFT = 0.1;   // above the raised paving stones, moved along the view so that it still lies at the feet on screen
+  m.hide = () => { m.visible = flat.visible = false };
+  // w, h = the picture's size on the camera's own plane; the camera looks 30° down, so an upright card is 1 / cos 30° taller
+  m.set = (x, z, w, h, light, right, toward) => {
+    const sun = light.dir;
+    let nx = sun.x, nz = sun.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+    if (nz * right.x - nx * right.z < 0) { nx = -nx; nz = -nz }   // the card's own right side towards the right of the screen: no mirrored shadow
+    m.position.set(x, 0, z); m.rotation.y = Math.atan2(nx, nz); m.scale.set(w, h / Math.cos(Math.PI / 6), 1); m.visible = true;
+    const hh = h / Math.cos(Math.PI / 6) / Math.max(0.35, sun.y), up = LIFT / toward.y;
+    flat.matrix.set(nz * w, -sun.x * hh, 0, x + toward.x * up, 0, 0, 1, LIFT, -nx * w, -sun.z * hh, 0, z + toward.z * up, 0, 0, 0, 1); flat.matrixWorldNeedsUpdate = true;
+    flat.material.opacity = (light.mapped ? 0.36 : 0.5) * light.k; flat.visible = light.k > 0.05;
+  };
+  return m;
+}
 export function makeActors(THREE, S, opt = {}) {
   const SW = 150, SH = 210, FOOT = 0.8, MAX = 48;   // slot size in map px at the old raster (feet sit 80 % down the slot)
   const slots = [];
@@ -24,7 +51,8 @@ export function makeActors(THREE, S, opt = {}) {
     const sp = new THREE.Sprite(m); sp.center.set(0.5, 1 - FOOT); sp.visible = false; sp.renderOrder = 2; sp.layers.set(opt.layer || 0); S.add(sp);
     let aura = null;
     if (opt.aura) { aura = new THREE.Sprite(auraMaterial(THREE, tex)); aura.center.copy(sp.center); aura.visible = false; aura.renderOrder = 10; aura.layers.set(opt.layer || 0); S.add(aura) }
-    return slots[i] = { cv, g, tex, sp, aura, w: 0, h: 0 };
+    const card = sunCard(THREE, S, tex, { foot: 1 - FOOT, layer: opt.layer });
+    return slots[i] = { cv, g, tex, sp, aura, card, w: 0, h: 0 };
   }
   let used = 0, cur = null;
   // list: drawables {x, y, draw(g)} in the page's map pixels (project()); o.k = map px → screen px; o.ppu = screen px per metre;
@@ -54,9 +82,10 @@ export function makeActors(THREE, S, opt = {}) {
       const sx = EW * o.k / o.ppu, sy = EH * o.k / o.ppu;
       s.sp.visible = true; s.sp.position.set(at[0] + o.toward.x * 0.5, o.toward.y * 0.5, at[1] + o.toward.z * 0.5); s.sp.scale.set(sx, sy, 1);
       s.sp.material.opacity = d.alpha ?? 1;
+      if (o.sun && (d.alpha ?? 1) > 0.5) s.card.set(at[0], at[1], sx, sy, o.sun, o.right, o.toward); else s.card.hide();
       if (s.aura) { s.aura.visible = !!d.follower; if (d.follower) { s.aura.position.copy(s.sp.position); s.aura.scale.copy(s.sp.scale) } }
     }
-    for (let i = k; i < used; i++) { slots[i].sp.visible = false; if (slots[i].aura) slots[i].aura.visible = false }
+    for (let i = k; i < used; i++) { slots[i].sp.visible = false; slots[i].card.hide(); if (slots[i].aura) slots[i].aura.visible = false }
     used = k; cur = null;
     return k;
   }

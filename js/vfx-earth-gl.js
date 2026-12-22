@@ -162,7 +162,7 @@ void main(){
   sum+=REL*(exp(-dot(cq,cq)/330.)+exp(-abs(cq.y)*.6-abs(cq.x)*.022)*.34)*(windup+rel)*.8;}
 
  float mistA=0.;vec3 mistC=vec3(0.);
- // v98.1553 · from the moment it leaves the hand: js/vfx-elem-gl.js
+ // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;

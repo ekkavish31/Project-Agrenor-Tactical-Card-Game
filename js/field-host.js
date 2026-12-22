@@ -50,6 +50,7 @@ function center() { return { u: 0, v: 0 } }
 /* ---------- field generation ---------- */
 /* v98.492 · ?scene=<id> (js/set-pieces.js): a FIXED field — the map is drawn by hand, no random props, no random heights */
 const SCENE = window.SetPieces && FQ.get('scene') ? window.SetPieces.get(FQ.get('scene')) : null;
+const LAY = !SCENE && window.FieldR18Layout || null;   /* v98.1546 · a hand-laid R18 field (js/field-r18-layouts.js, trial: ?look=r18): its own size and cells, its ground and props photographed from a 3D scene (js/field-r18.js) */
 const POI = FQ.get('poi') || SCENE?.poi || null;   /* v98.570 · a set-piece can dress its own ground (poi 'town' = cobbled street) */
 const FIELD = (function () {
   const biome = ['forest', 'grass', 'hills', 'swamp', 'snow', 'sand'].includes(FQ.get('biome')) ? FQ.get('biome') : 'grass';
@@ -65,8 +66,8 @@ const FIELD = (function () {
     sand: { block: .06, big: .02, props: ['rock', 'cactus', 'cactus', 'bones'], bigProps: ['wagon', 'brokenwall'], slow: .12, cover: .06, slowMat: 'sand', coverMat: 'clover' }
   }[biome];
   /* v97.01: the field is 1.7× wider than the ?r the host asks for (r 7 → R 12 = 25×25 instead of 15×15; r 5 → R 9) */
-  const R = SCENE ? SCENE.R : Math.max(6, Math.min(13, Math.round((+FQ.get('r') || 7) * 1.7))), cells = new Map(), key = (u, v) => u + ',' + v;
-  const S = Math.min(6, Math.round(R * .45)), OPEN = 2;   // where each side gathers (town-battle reads window.FieldGap = S)
+  const R = SCENE ? SCENE.R : LAY ? LAY.R : Math.max(6, Math.min(13, Math.round((+FQ.get('r') || 7) * 1.7))), cells = new Map(), key = (u, v) => u + ',' + v;
+  const S = LAY ? LAY.S : Math.min(6, Math.round(R * .45)), OPEN = 2;   // where each side gathers (town-battle reads window.FieldGap = S)
   for (let u = -R; u <= R; u++) for (let v = -R; v <= R; v++) {
     const x = rnd(); let k = 'normal', prop = null;
     if (x < MIX.block * .45) { k = 'blocked'; prop = MIX.props[Math.floor(rnd() * MIX.props.length)] }
@@ -114,6 +115,7 @@ const FIELD = (function () {
   { const gr = new Map(); for (const c of cells.values()) if (c.big) (gr.get(c.big.id) || gr.set(c.big.id, []).get(c.big.id)).push(c);
     for (const cs of gr.values()) if (cs.some(c => c.k !== 'blocked')) for (const c of cs) { if (c.k === 'blocked') c.k = 'normal'; c.prop = null; c.big = null } }
   if (SCENE) for (const c of cells.values()) { const t = window.SetPieces.cell(SCENE, c.u, c.v); c.k = t.k; c.prop = t.prop; c.big = t.big ? { id: 9000 + t.big.id, anchor: t.big.anchor, kind: t.big.kind } : null; if (t.big) c.seed = (t.big.id * .618) % 1 }   /* v98.492 · the hand-drawn map replaces everything above */
+  if (LAY) for (const c of cells.values()) { const t = LAY.cell(c.u, c.v); c.k = t.k; c.prop = t.prop; c.big = null }
   /* scenery beyond the field (never part of the fight) */
   const outer = [];
   for (let u = -R - 7; u <= R + 7; u++) for (let v = -R - 7; v <= R + 7; v++) { if (Math.abs(u) <= R && Math.abs(v) <= R) continue; const x = rnd(); outer.push({ u, v, prop: x < .12 ? MIX.props[Math.floor(rnd() * MIX.props.length)] : x < .20 ? 'tuft' : null, seed: rnd() }) }
@@ -136,7 +138,7 @@ window.FieldHeight = (function () {
   if (poi === 'patch') { const bed = (lu, lv) => lu % 3 !== 2 && lu > 0 && lu < n - 1 && lv > 0 && lv < n - 1; for (let i = 0; i < n * n; i++) { map.levels[i] = 0; if (map.ramp) map.ramp[i] = 0; if (map.stair) map.stair[i] = 0; map.flat[i] = bed(i % n, (i / n) | 0) ? 1 : 0 } }   /* v98.332 · a dead-flat garden: soil beds (planting rows) between grass walkways, no random heights */
   map.origin = { u: -R, v: -R };                        // local lattice → field cells (−R … R)
   const cellAt = i => FIELD.cells.get(FIELD.key((i % n) - R, ((i / n) | 0) - R));
-  if (window.FieldDiorama && !SCENE) {
+  if (window.FieldDiorama && !SCENE && !LAY) {
     const near = (u, v) => [[R - S, R + S], [R + S, R - S]].some(([a, b]) => Math.abs(u - a) <= 3 && Math.abs(v - b) <= 3);
     const seed = [...fseed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
     /* v95.18 high ground (v96: some plateaus are stone forts) · v96 rivers with bridges, broken walls, pools as real water */
@@ -198,12 +200,13 @@ function blockedBase(u, v) { const c = FIELD.cells.get(FIELD.key(Math.floor(u), 
 const TownPaint = { matsAt: pts => { const own = new Map(); for (const c of FIELD.cells.values()) { const p = project(c.u + .5, c.v + .5); own.set(Math.round(p.x) + ',' + Math.round(p.y), c) }
   return pts.map(p => { let c = own.get(Math.round(p.x) + ',' + Math.round(p.y)); if (!c) { const q = inv(p.x, p.y); c = FIELD.cells.get(FIELD.key(Math.floor(q.u), Math.floor(q.v))) } return !c ? null : c.k === 'slow' ? FIELD.MIX.slowMat : c.k === 'cover' ? FIELD.MIX.coverMat : null }) } };
 /* water, walls and forts already read as obstacles: no red blocked tint over them */
-window.FieldCellTint = (u, v, k, col) => { const F = window.FieldHeight; if (!F || k !== 'blocked') return col; const i = (v + F.R) * F.n + u + F.R, M = F.map; return M.water?.[i] || M.mat?.[i] ? null : (() => { const c = FIELD.cells.get(FIELD.key(u, v)); return c && (c.prop || c.big) ? 'rgba(210,60,60,.14)' : col })() };
+window.FieldCellTint = (u, v, k, col) => { const F = window.FieldHeight; if (!F || k !== 'blocked') return col; const i = (v + F.R) * F.n + u + F.R, M = F.map; return M.water?.[i] || M.mat?.[i] ? null : (() => { const c = FIELD.cells.get(FIELD.key(u, v)); return c && (c.prop || c.big) ? (window.FieldR18?.ready ? null : 'rgba(210,60,60,.14)') : col })() };
 
 /* v98.618 · the ground picture is as big as the whole field (3742×2564 px) but is shown at ~½ size on screen: scaling it down every frame cost 20–30 ms (a slideshow on a weak GPU).
    Now a reduced copy (⅔ · ½ · ⅓ · ¼ — the smallest that is still ≥ the on-screen size) is made ONCE per zoom step and that is blitted instead. */
 const lodMap = new WeakMap();
 function drawGround(g, gc) {
+  if (gc.fw) { g.imageSmoothingQuality = 'high'; g.drawImage(gc, gc.ox, gc.oy, gc.fw, gc.fh); return }   /* an R18 photograph has more pixels than the field, so a camera close-up stays sharp */
   const t = g.getTransform(), sc = Math.hypot(t.a, t.b); let ls = 1;
   if (sc < .72) ls = sc < .3 ? .34 : sc < .45 ? .5 : .75;   // never smaller than the screen size → no blur
   if (ls === 1) { g.drawImage(gc, gc.ox, gc.oy); return }
@@ -217,6 +220,7 @@ const SLOWC = { mud: ['#6b5236', '#7a5f3f'], snow: ['#f7fbff', '#e6eef6'], sand:
 let groundCanvas = null;
 function diamond(ctx, u, v, pad = 0) { const L = window.FieldHeight ? FieldHeight.lift(u, v) : 0, P = (x, y) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - L } }, a = P(u, v), b = P(u + 1, v), c = P(u + 1, v + 1), d = P(u, v + 1); ctx.beginPath(); ctx.moveTo(a.x, a.y - pad); ctx.lineTo(b.x + pad, b.y); ctx.lineTo(c.x, c.y + pad); ctx.lineTo(d.x - pad, d.y); ctx.closePath() }
 function paintGround() {
+  if (window.FieldR18?.ready) { const p = FieldR18.ground(ROT); if (p) { groundCanvas = p; p.ox = OXc - FieldR18.GX; p.oy = OYc + HHc - FieldR18.GY; p.fw = 2 * FieldR18.GX; p.fh = 2 * FieldR18.GY; return } FieldR18.want(ROT) }
   const F = FIELD, ext = F.R + 8, cs = [project(-ext, ext), project(ext, -ext), project(-ext, -ext), project(ext, ext)];   // v96: any camera turn
   const x0 = Math.floor(Math.min(...cs.map(p => p.x))) - 40, x1 = Math.ceil(Math.max(...cs.map(p => p.x))) + 40, y0 = Math.floor(Math.min(...cs.map(p => p.y))) - 140, y1 = Math.ceil(Math.max(...cs.map(p => p.y))) + 40;
   groundCanvas = document.createElement('canvas'); groundCanvas.width = x1 - x0; groundCanvas.height = y1 - y0; groundCanvas.ox = x0; groundCanvas.oy = y0;
@@ -297,6 +301,10 @@ function marketStallView(kind, seed, rotation = effRot()) {
 // Warm both views together; late rear downloads keep the existing front as a fallback.
 for (const color of ['red', 'blue']) for (const side of ['', '-ne']) propImg('village-town/decor/market-stall-' + color + side);
 /* drawn size of a prop (for depth and occlusion boxes) */
+/* v98.1546 · R18: the photograph of the thing on cell c, or null (2D picture) */
+window.FieldR18Rot = () => ROT;
+const r18Pic = c => window.FieldR18?.ready && c ? FieldR18.sprite(c, effRot()) : null;
+function r18Draw(ctx, p, sp, t, s) { ctx.save(); ctx.translate(p.x, p.y); if (sp.sway) ctx.transform(1, 0, Math.sin(t * .0012 + s * 9) * .009 * sp.sway, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sp.pic, sp.dx, sp.dy, sp.w, sp.h); ctx.restore() }
 function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * AK, h: b.h * AK } }
 window.FieldPropBox = propBox;   /* v98.1437 · read by the footprint check (S3) and tests */
 const CODE_BOX = { pumpkinPlant: { w: 58, h: 46 }, hay: { w: 58, h: 44 }, fence: { w: 60, h: 46 }, scarecrow: { w: 46, h: 96 } };   /* v98.332 · code-drawn garden props */
@@ -423,27 +431,39 @@ function occluders(ents) {
 }
 /* v98.327 · a prop that stands in front of a unit stays solid — only a soft aura of transparency opens around the unit behind it */
 let HOLE_CV = null;
+function cellProp(ctx, kind, u, v, s, now, big) { const sp = !big && r18Pic(FIELD.cells.get(FIELD.key(u, v))); return sp ? r18Draw(ctx, project(u + .5, v + .5), sp, now, s) : prop(ctx, kind, u, v, s, now, big) }
 function propAura(ctx, c, e, t, bg) {
   const hs = c._holes, k = c._ha ?? 0;
-  if (!hs || k < .02) return prop(ctx, c.prop, c.u, c.v, c.seed, t, bg);
+  if (!hs || k < .02) return cellProp(ctx, c.prop, c.u, c.v, c.seed, t, bg);
   /* v98.618 · only the patch around the hidden unit(s) goes through the offscreen buffer (the prop was copied WHOLE: a house = a full-screen buffer every frame);
      the rest of the prop is drawn straight onto the canvas with that patch clipped out (even-odd). */
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of hs) { x0 = Math.min(x0, q.x - q.r); y0 = Math.min(y0, q.y - q.r); x1 = Math.max(x1, q.x + q.r); y1 = Math.max(y1, q.y + q.r) }
   x0 = Math.floor(x0 - 2); y0 = Math.floor(y0 - 2); x1 = Math.ceil(x1 + 2); y1 = Math.ceil(y1 + 2);
   const sc = Math.max(.4, Math.min(2, ctx.getTransform().a)), w = x1 - x0, h = y1 - y0, W2 = Math.ceil(w * sc), H2 = Math.ceil(h * sc), BIG = 6000;
-  ctx.save(); ctx.beginPath(); ctx.rect(-BIG, -BIG, 2 * BIG, 2 * BIG); ctx.rect(x0, y0, w, h); ctx.clip('evenodd'); prop(ctx, c.prop, c.u, c.v, c.seed, t, bg); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(-BIG, -BIG, 2 * BIG, 2 * BIG); ctx.rect(x0, y0, w, h); ctx.clip('evenodd'); cellProp(ctx, c.prop, c.u, c.v, c.seed, t, bg); ctx.restore();
   HOLE_CV = HOLE_CV || document.createElement('canvas'); if (HOLE_CV.width < W2 || HOLE_CV.height < H2) { HOLE_CV.width = Math.max(HOLE_CV.width, W2); HOLE_CV.height = Math.max(HOLE_CV.height, H2) }
   const o = HOLE_CV.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W2 + 2, H2 + 2); o.setTransform(sc, 0, 0, sc, -x0 * sc, -y0 * sc);
-  o.save(); o.beginPath(); o.rect(x0, y0, w, h); o.clip(); prop(o, c.prop, c.u, c.v, c.seed, t, bg); o.restore();
+  o.save(); o.beginPath(); o.rect(x0, y0, w, h); o.clip(); cellProp(o, c.prop, c.u, c.v, c.seed, t, bg); o.restore();
   o.globalCompositeOperation = 'destination-out';
   for (const q of hs) { const gr = o.createRadialGradient(q.x, q.y, q.r * .35, q.x, q.y, q.r); gr.addColorStop(0, `rgba(0,0,0,${k})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = gr; o.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2) }
   ctx.drawImage(HOLE_CV, 0, 0, W2, H2, x0, y0, W2 / sc, H2 / sc);
 }
 /* standing props inside the field are drawn by town-battle together with the units, sorted by depth (v96: view depth + occluders) */
+/* v98.1550 · keep a fighter's thrown shadow on the ground it stands on: on stepped ground, clip to the cells round (u, v) that lie at the same height (no water, no lower or higher step). Flat all round = no clip. */
+window.FieldShadowClip = (g, u, v) => {
+  const F = window.FieldHeight; if (!F) return; const p = rotUV(u, v), R = F.R, at = (a, b) => { if (!F.meta._at) { F.meta._at = new Map(); for (const m of F.meta) F.meta._at.set(m.a + ',' + m.b, m) } return F.meta._at.get(a + ',' + b) };
+  const a0 = Math.floor(p.u) + R, b0 = Math.floor(p.v) + R, own = at(a0, b0); if (!own) return;
+  const lv = (m, k) => m.quad[k].y - ((m.a + (k === 1 || k === 2 ? 1 : 0)) + (m.b + (k > 1 ? 1 : 0))) * HHc, h = [0, 1, 2, 3].map(k => lv(own, k)), lo = Math.min(...h) - 3, hi = Math.max(...h) + 3;
+  const ok = []; let all = true; for (let da = -1; da <= 2; da++) for (let db = -2; db <= 1; db++) { const m = at(a0 + da, b0 + db); if (!m) continue; const good = !m.water && [0, 1, 2, 3].some(k => { const y = lv(m, k); return y >= lo && y <= hi }) && [0, 1, 2, 3].every(k => Math.abs(lv(m, k) - h[0]) < HHc); good ? ok.push(m) : all = false }
+  if (all || !ok.length) return;
+  g.beginPath(); for (const m of ok) { m.quad.forEach((q, k) => k ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath() } g.clip();
+};
 window.TownBattleExtras = () => {
   const out = [], ents = [], D = window.FieldDepth;
   const props = [];
-  for (const c of FIELD.cells.values()) if (c.prop && c.prop !== 'pool') { const bg = !!c.big, o = bg ? 1 : .5, p = project(c.u + o, c.v + o), d = D(c.u + o, c.v + o) + .01, b = propBox(c.prop, c.seed, bg), e = { d, x0: p.x - b.w / 2, x1: p.x + b.w / 2, y0: p.y - b.h, foot: p.y }; e.cell = c; out.push({ y: p.y, d, fp: propFp(c, bg), box: { x0: e.x0, x1: e.x1, y0: e.y0, foot: e.foot }, label: c.prop, draw: (ctx, t) => propAura(ctx, c, e, t, bg) }); ents.push(e); props.push(e) }
+  for (const c of FIELD.cells.values()) if (c.prop && c.prop !== 'pool') { const bg = !!c.big, o = bg ? 1 : .5, p = project(c.u + o, c.v + o), d = D(c.u + o, c.v + o) + .01, b = propBox(c.prop, c.seed, bg), rp = bg ? null : r18Pic(c), e = rp ? { d, x0: p.x + rp.dx + 8, x1: p.x + rp.dx + rp.w - 8, y0: p.y + rp.dy, foot: p.y } : { d, x0: p.x - b.w / 2, x1: p.x + b.w / 2, y0: p.y - b.h, foot: p.y }; e.cell = c; out.push({ y: p.y, d, fp: propFp(c, bg), box: { x0: e.x0, x1: e.x1, y0: e.y0, foot: e.foot }, label: c.prop, draw: (ctx, t) => propAura(ctx, c, e, t, bg) }); ents.push(e); props.push(e) }
+  /* v98.1546 · R18: fence, trees and the farmhouse round the field are always wholly behind or wholly in front of everyone on it */
+  if (window.FieldR18?.ready) for (const q of FieldR18.scenery(effRot())) out.push({ d: D(q.u, q.v) + (q.front ? 1e3 : -1e3), draw: (ctx, t) => r18Draw(ctx, project(q.u, q.v), q.sp, t, q.u) });
   /* v97.01: tall grass is sorted with everyone else (it used to be drawn last, over units and trees standing behind it) */
   for (const c of FIELD.cells.values()) if (c.k === 'cover') out.push({ d: D(c.u + .5, c.v + .5) + .005, draw: (ctx, t) => cover(ctx, c, t) });
   const st = window.TownBattle?.state?.(); if (st) for (const u of st.units) { u._occ = false; u._occT = false; u._occTiles = null; if (u.hp <= 0 && u.deadAt) continue; const p = project(u.vu, u.vv), h = 128 * (u.boss ? 1.3 : 1), e = { unit: u, d: D(u.vu, u.vv), x0: p.x - 38, x1: p.x + 38, y0: p.y - h, foot: p.y };
@@ -578,13 +598,13 @@ requestAnimationFrame(frame);
   if (!groundCanvas) paintGround();
   window.TownBattle?.pre?.();
   const dio = window.FieldDiorama && window.FieldHeight;
-  g.setTransform(1, 0, 0, 1, 0, 0); if (dio) FieldDiorama.sky(g, cv.width, cv.height, FIELD.biome, FIELD.night, FQ.get('poi')); else { g.fillStyle = FIELD.biome === 'snow' ? '#9aa8b5' : '#1a2016'; g.fillRect(0, 0, cv.width, cv.height) }
+  g.setTransform(1, 0, 0, 1, 0, 0); if (groundCanvas?.fw) { g.fillStyle = '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height) } else if (dio) FieldDiorama.sky(g, cv.width, cv.height, FIELD.biome, FIELD.night, FQ.get('poi')); else { g.fillStyle = FIELD.biome === 'snow' ? '#9aa8b5' : '#1a2016'; g.fillRect(0, 0, cv.width, cv.height) }
   const k = devicePixelRatio * scale * zoom; g.setTransform(k, 0, 0, k, devicePixelRatio * (W / 2 + pan.x) - WORLD_W / 2 * k, devicePixelRatio * (H / 2 + pan.y) - WORLD_H / 2 * k);
   const tm = TURN ? turnMat(TURN.th, TURN.pu, TURN.pv) : null; if (tm) { g.save(); g.transform(...tm) }   /* the ground picture turns with the view; units and props below are placed (upright) with the same turn */
   if (groundCanvas) drawGround(g, groundCanvas);
   if (dio && tm) waterFx(g, t);
   if (tm) g.restore();
-  if (fadeGround) { const a = 1 - (performance.now() - fadeAt) / 320; if (a <= 0) { fadeGround = null; fadeMat = null } else { g.save(); if (fadeMat) g.transform(...fadeMat); g.globalAlpha = a; g.drawImage(fadeGround, fadeGround.ox, fadeGround.oy); g.restore() } }
+  if (fadeGround) { const a = 1 - (performance.now() - fadeAt) / 320; if (a <= 0) { fadeGround = null; fadeMat = null } else { g.save(); if (fadeMat) g.transform(...fadeMat); g.globalAlpha = a; drawGround(g, fadeGround); g.restore() } }
   if (dio && !tm) waterFx(g, t);
   const props = [];
   if (!dio) for (const o of FIELD.outer) if (o.prop) props.push([o.prop, o.u, o.v, o.seed]);   // a floating field has no land beyond its edge

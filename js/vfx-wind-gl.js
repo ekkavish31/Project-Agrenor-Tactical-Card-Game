@@ -145,7 +145,7 @@ void main(){
  }
  vec2 cq=px-caster;float rel=t>=.90?exp(-(t-.90)*55.):0.,windup=smoothstep(.48,.86,t)*(1.-smoothstep(.89,.96,t));
  sum+=vec3(1.5,3.4,2.4)*(exp(-dot(cq,cq)/300.)+exp(-abs(cq.y)*.7-abs(cq.x)*.025)*.26)*(windup+rel)*.8;
- // v98.1553 · from the moment it leaves the hand: js/vfx-elem-gl.js
+ // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.5,wa);
  color=color/(vec3(1.)+max(color-bg0,0.)*.43);

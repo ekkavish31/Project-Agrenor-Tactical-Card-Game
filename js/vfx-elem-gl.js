@@ -1,4 +1,4 @@
-/* v98.1553 · ICE · WIND · EARTH · ARCANE · HOLY · DARK in WebGL, from the moment the spell leaves the hand: the way to the target, the strike, the end. (The gathering in the hand and the seal stay in js/vfx-<element>-gl.js.)
+/* v98.1555 · ICE · WIND · EARTH · ARCANE · HOLY · DARK in WebGL, from the moment the spell leaves the hand: the way to the target, the strike, the end. (The gathering in the hand and the seal stay in js/vfx-<element>-gl.js.)
    Same manner as js/vfx-evolve-gl.js (its HEAD: noise, palette, the body's outline from the mask): shapes torn by noise and lit, no thin wires, no common bubble / cross of light, the body always readable.
    Clock (seconds): 0 – .42 the hand · .42 – .66 the way · .66 contact (like fire, water, lightning) · LIFE the end.
    ElemGL.spell(kind, cast) → {draw, TIMING, ready}: cast(g, e, t, …) draws the gathering */
