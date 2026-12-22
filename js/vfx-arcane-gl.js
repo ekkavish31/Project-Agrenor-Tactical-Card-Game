@@ -112,6 +112,7 @@ float jag(vec2 p,vec2 a,vec2 b,float seed,float amp){float best=1e5;vec2 prev=a;
 // distance to a quadratic curve a-b-c, and the curve parameter of the nearest point (in .y)
 vec2 bezDist(vec2 p,vec2 a,vec2 b,vec2 c){float dmin=1e5,tt=0.;vec2 prev=a;for(int i=1;i<=10;i++){float f=float(i)/10.;vec2 pt=bez(a,b,c,f);vec2 d=pt-prev;float pr=clamp(dot(p-prev,d)/max(dot(d,d),.001),0.,1.);float dd=length(p-prev-d*pr);if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/10.;}prev=pt;}return vec2(dmin,tt);}
 
+uniform vec4 u_tint;
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
  float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;
@@ -170,62 +171,8 @@ void main(){
    sum+=vec3(2.,1.1,3.)*exp(-pow((rr-R)/1.4,2.))*(.4+.6*tick)*ch*smoothstep(.18,.34,t)*(q.y<0.?.6:1.);
   }
  }
- // DELIVERY: three homing missiles of light on curving paths, arriving one after another
- if(t>=.90&&el<.15){
-  for(int k=0;k<3;k++){
-   float kf=float(k),f=sat((t-.90-kf*.05)/max(.05,u_hit-1.0)),side=(kf-1.)*1.2+(hash(kf+sdd)-.5)*.5;
-   vec2 p1=mix(caster,target,.45)+nor*side*90.*sk+vec2(0.,-60.*sk);
-   if(f<=0.||f>=1.)continue;
-   vec2 head=bez(caster,p1,target,f);
-   vec2 bd=bezDist(px,caster,p1,target);
-   float tail=sat(1.-(f-bd.y)/.35)*step(bd.y,f);
-   sum+=vec3(2.,1.,3.)*exp(-bd.x*bd.x/(5.*sk*sk+1.))*tail*.8+vec3(.8,.4,1.4)*exp(-bd.x/(10.*sk))*tail*.4;
-   sum+=vec3(6.,4.6,8.)*sparkle(px,head,6.*sk+1.)+vec3(2.,1.,3.)*bell((px-head)/(26.*sk));
-  }
- }
-
- if(el>=0.){   // the common strike: flash, an anamorphic streak, rays, a refractive ring, light on the scene
-  vec2 c0=target+vec2(0.,6.*sk),rv=px-c0;float rr=length(rv),an=atan(rv.y,rv.x);
-  vec2 q=(px-c0)/vec2(FLASHR*sk,FLASHR*.86*sk);
-  float white=1.-smoothstep(.45,1.15,length(q)+(fbm(vec3(q*3.8,el*4.))-.5)*.4);
-  sum+=FLASH*white*exp(-el*20.)+GLOW*bell(q*.6)*exp(-el*5.5);
-  sum+=STREAK*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*6.5)*.8;
-  float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(el*20.)*.7))*1.6-.25),2.);
-  sum+=RAY*rays*exp(-rr/(140.*sk))*exp(-el*4.8)*.8;
-  if(el<.6){
-   float Rs=sk*(30.+190.*(1.-exp(-el*7.))),e2=(rr-Rs)/(sk*15.),pressure=exp(-e2*e2)*exp(-el*4.);
-   vec2 nrm=rv/max(rr,1.);vec2 deflect=vec2(nrm.x,-nrm.y)*pressure*22.*sk/u_size;
-   bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=GLOW*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))*.6;
-  }
-  vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
-  float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));
-  bg=bg*(1.+BOUNCE*light);
- }
-
- if(el>=0.){
-  vec2 c0=target+vec2(0.,6.*sk);
-  float collapse=smoothstep(1.,1.35,el);
-  // tilted rune rings expanding out of the strike, then collapsing back into a last pop
-  for(int k=0;k<3;k++){
-   float kf=float(k),tilt=.34+kf*.14;vec2 q=rot((kf-1.)*.45+sdd)*(px-c0);q.y/=tilt;
-   float R=(70.+kf*45.)*sk*(1.-exp(-el*(6.-kf)))*(1.-.92*collapse);float rr=length(q);
-   float an=atan(q.y,q.x)+el*(1.2-kf*.4),tick=step(.5,fract(an*30./6.2832));
-   float ring=exp(-pow((rr-R)/(2.2*sk+.4),2.))*(.45+.55*tick)+exp(-pow((rr-R*.9)/(1.2*sk+.3),2.))*.4;
-   sum+=vec3(2.4,1.4,3.6)*ring*(1.-smoothstep(1.6,2.4,el))*(q.y<0.?behindW:1.);
-  }
-  sum+=vec3(7.,5.,9.)*sparkle(px,c0,14.*sk)*exp(-pow((el-1.36)/.06,2.))*1.2;
-  // a hexagram under the target
-  vec2 gd=px-floorAt;if(abs(gd.x)<130.*sk&&abs(gd.y)<60.*sk){vec2 q=gd/vec2(1.,.34);float r=90.*sk;if(length(q)<r+12.){vec2 s=vec2(.25,.25/.34);sum+=(seal(q+s,r,t)+seal(q-s,r,t))*.5*smoothstep(0.,.2,el)*(1.-smoothstep(1.5,2.3,el))*farB;}}
-  // shards of crystal light thrown out, sparkles spiralling up
-  if(el<1.6){for(int k=0;k<22;k++){float fi=float(k),a=el-hash(fi+4.)*.03,life=.5+hash(fi+31.)*.8;if(a<0.||a>=life)continue;
-   float ang=fi*2.39996+sdd,sp=(140.+hash(fi+21.)*320.)*sk;vec2 vel=vec2(cos(ang),sin(ang)*.7-.25)*sp;
-   vec2 c=c0+vel*(1.-exp(-a*2.6))/2.6+vec2(0.,.5*300.*sk*a*a);
-   vec4 s=crystalB(px,c,fi*1.7+a*7.,(8.+hash(fi+2.)*10.)*sk,(3.+hash(fi+3.)*2.6)*sk,fi);float fd=1.-a/life*.6;wc=mix(wc,s.rgb,s.a*fd);wa=max(wa,s.a*fd);}}
-  for(int k=0;k<36;k++){float fi=float(k),a=el-hash(fi+60.)*1.2,life=.9+hash(fi+61.)*.6;if(a<0.||a>life)continue;
-   float ph=fi*2.4+a*6.;vec2 c=c0+vec2(cos(ph)*(30.+a*60.)*sk,-a*(80.+hash(fi+62.)*80.)*sk+sin(ph)*10.*sk);
-   sum+=vec3(3.,2.,4.4)*sparkle(px,c,1.5+hash(fi+63.))*(1.-a/life)*.8*(sin(ph)<0.?behindW:1.);}
- }
+ // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
+ if(u_tint.a>.5){sum=dot(sum,vec3(.34,.33,.33))*u_tint.rgb*1.15;wc=dot(wc,vec3(.34,.33,.33))*u_tint.rgb;}   // nature · chaos borrow this gathering in their own colour
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;
@@ -234,14 +181,15 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.15, LIFE = 3800, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const HIT = 1.15, SIZE = .40;   /* HIT: the old clock of the gathering */
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
-  function draw(g, e, t01, p, a, cw) {
+  function cast(g, e, t, p, a, cw, tint) {
     const pr = prog(); if (!pr) return false; a = a || p;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217;
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 420, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 420, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, vec4: { u_tint: tint || [0, 0, 0, 0] }, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
-  root.ArcaneGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  let S = null; const spell = () => S || (S = root.ElemGL?.spell('arcane', cast, () => prog()?.ready()));   /* asked for when used: the scripts load in any order */
+  root.ArcaneGL = { cast, draw: (...a) => spell()?.draw(...a) || false, ready: () => !!spell()?.ready(), TIMING: { cast: 420, life: 2650, hit: 660 } };
 })(globalThis);

@@ -90,7 +90,8 @@ const KIND={
  dark(g,e,t,p,a,cw){const W=cw*(e.scale||1),k=travel(g,e,t,a,p,cw,.45,'mote',W*.5);if(k<0)return !!I('particle/mote');return stamp(g,'skill/dark',p.x,chest(p,cw),W*1.9*(.6+.4*back(pop(k,.35))),{rot:k*2,alpha:fade(k,.5),blend:'source-over'})}};
 /* v98.405 · the code-drawn VFX Kit (js/vfx-kit.js) takes a kind over when it is switched on (off by default — see vfx-kit-preview.html); drawOld = always the painted stamps */
 function draw(e,t,p,a,g,camera){const K=root.VfxKit;if(K&&!(e.kind==='impactCore'&&impactMode==='vector')&&K.uses(e.kind)){const ok=K.draw(e,t,p,a,g,camera);if(ok)return true}return drawOld(e,t,p,a,g,camera)}
-function drawOld(e,t,p,a,g,camera){if(e.kind==='impactCore'){try{return drawImpact(g,e,t,p,a||p,camera.w)}catch(_){return false}}const f=KIND[e.kind];if(!f)return false;try{return !!f(g,e,t,p,a||p,camera.w)}catch(err){return false}}
+const ALIAS={nature:'arcane',chaos:'arcane'};   /* v98.1556 · elements whose own picture is WebGL only (js/vfx-elem-gl.js): without it the arcane stamps stand in */
+function drawOld(e,t,p,a,g,camera){if(e.kind==='impactCore'){try{return drawImpact(g,e,t,p,a||p,camera.w)}catch(_){return false}}const f=KIND[ALIAS[e.kind]||e.kind];if(!f)return false;try{return !!f(g,e,t,p,a||p,camera.w)}catch(err){return false}}
 // ---------- weather: sprites instead of dots. Returns false (code fallback) until the images are loaded. ----------
 function weather(g,r,now,kind,low){const W=r.width,H=r.height;
  if(kind==='rain'){if(!I('particle/rain'))return false;const n=low?24:60;for(let i=0;i<n;i++){const x=(i*117.31+now*.13)%W,y=(i*83.7+now*.5)%H;stamp(g,'particle/rain',x,y,26+(i%3)*6,{alpha:.45,blend:'source-over'})}return true}

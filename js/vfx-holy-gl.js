@@ -162,69 +162,7 @@ void main(){
   sum+=REL*(exp(-dot(cq,cq)/330.)+exp(-abs(cq.y)*.6-abs(cq.x)*.022)*.34)*(windup+rel)*.8;}
 
  float mistA=0.;vec3 mistC=vec3(0.);
- // DELIVERY: the sky opens — a column of light comes down on the target, rings sliding down it, god rays
- float pk=smoothstep(.92,u_hit,t)*(1.-smoothstep(u_hit+.9,u_hit+1.45,t));
- if(pk>.001){
-  float narrow=1.-.75*smoothstep(u_hit+.85,u_hit+1.4,t);
-  float dx=px.x-target.x,w=(46.+8.*sin(t*9.))*sk*narrow,top=floorAt.y-1100.*sk;
-  float desc=el<0.?mix(top,floorAt.y,smoothstep(.92,u_hit,t)):floorAt.y;
-  if(px.y<desc+8.){
-   float core=exp(-dx*dx/(w*w*.16)),glow=exp(-abs(dx)/(w*1.3)),haze=exp(-abs(dx)/(w*4.));
-   float gr=pow(fbm(vec3(dx*.045,px.y*.008-t*1.8,1.)),3.)*2.2;
-   float tipF=1.-smoothstep(desc-30.*sk,desc+8.,px.y);
-   sum+=(vec3(7.,6.6,5.)*core+vec3(2.2,1.8,.8)*glow*(.6+.6*gr)+vec3(.5,.4,.15)*haze)*pk*tipF;
-  }
-  for(int k=0;k<4;k++){   // rings sliding down the column
-   float kf=float(k),yy=mix(top,floorAt.y,fract(t*.9+kf/4.));
-   vec2 rq=(px-vec2(target.x,yy))/vec2(w*1.7,w*1.7*.33);float rr=length(rq);
-   sum+=vec3(3.,2.6,1.4)*exp(-pow((rr-1.)/.06,2.))*pk*.6*(px.y<yy?behindW:1.)*smoothstep(top,top+200.*sk,yy);
-  }
- }
-
- if(el>=0.){   // the common strike: flash, an anamorphic streak, rays, a refractive ring, light on the scene
-  vec2 c0=target+vec2(0.,6.*sk),rv=px-c0;float rr=length(rv),an=atan(rv.y,rv.x);
-  vec2 q=(px-c0)/vec2(FLASHR*sk,FLASHR*.86*sk);
-  float white=1.-smoothstep(.45,1.15,length(q)+(fbm(vec3(q*3.8,el*4.))-.5)*.4);
-  sum+=FLASH*white*exp(-el*20.)+GLOW*bell(q*.6)*exp(-el*5.5);
-  sum+=STREAK*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*6.5)*.8;
-  float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(el*20.)*.7))*1.6-.25),2.);
-  sum+=RAY*rays*exp(-rr/(140.*sk))*exp(-el*4.8)*.8;
-  if(el<.6){
-   float Rs=sk*(30.+190.*(1.-exp(-el*7.))),e2=(rr-Rs)/(sk*15.),pressure=exp(-e2*e2)*exp(-el*4.);
-   vec2 nrm=rv/max(rr,1.);vec2 deflect=vec2(nrm.x,-nrm.y)*pressure*22.*sk/u_size;
-   bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=GLOW*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))*.6;
-  }
-  vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
-  float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));
-  bg=bg*(1.+BOUNCE*light);
- }
-
- if(el>=0.){
-  vec2 c0=target+vec2(0.,6.*sk);
-  // a cross-shaped flare
-  vec2 cr=px-c0;sum+=vec3(5.,4.6,3.)*(exp(-abs(cr.x)/(2.5*sk)-abs(cr.y)/(110.*sk))+exp(-abs(cr.y)/(2.5*sk)-abs(cr.x)/(110.*sk)))*exp(-el*5.)*.8;
-  // the halo seal turning under the target
-  float hk=smoothstep(0.,.25,el)*(1.-smoothstep(1.5,2.2,el));
-  vec2 gd=px-floorAt;if(abs(gd.x)<130.*sk&&abs(gd.y)<60.*sk){vec2 q=gd/vec2(1.,.34);float r=96.*sk;if(length(q)<r+12.){vec2 s=vec2(.25,.25/.34);sum+=(seal(q+s,r,t)+seal(q-s,r,t))*.5*hk*farB;}}
-  // feathers drifting down, sparkles rising
-  for(int k=0;k<16;k++){
-   float fi=float(k),a=el-hash(fi+3.)*.4,life=1.4+hash(fi+5.)*.8;if(a<0.||a>life)continue;
-   vec2 c=target+vec2((hash(fi+sdd)-.5)*220.*sk+sin(a*3.+fi)*16.*sk,-(160.+hash(fi+9.)*80.)*sk+a*70.*sk);
-   vec2 fq=rot(sin(a*4.+fi)*.8)*(px-c);fq/=vec2(3.2,9.)*sk;
-   float fe=exp(-dot(fq,fq))*(1.-a/life);
-   float bk=hash(fi+44.)<.5?behindW:1.;
-   wc=mix(wc,vec3(1.5,1.45,1.25),fe*.9*bk);wa=max(wa,fe*.9*bk);
-  }
-  for(int k=0;k<40;k++){
-   float fi=float(k),a=el-hash(fi+60.)*.9,life=.9+hash(fi+61.)*.8;if(a<0.||a>life)continue;
-   vec2 c=floorAt+vec2((hash(fi+62.+sdd)-.5)*200.*sk,-a*(90.+hash(fi+63.)*90.)*sk-hash(fi+64.)*40.*sk);
-   sum+=vec3(3.4,3.,1.6)*sparkle(px,c,1.6+hash(fi+65.)*1.4)*(1.-a/life)*(.5+.5*sin(t*14.+fi*3.))*.8;
-  }
-  // the column dissolves upward at the end in a shower of light
-  if(el>.9&&el<2.2){for(int k=0;k<24;k++){float fi=float(k),a=el-.9-hash(fi+70.)*.4;if(a<0.||a>1.)continue;
-   vec2 c=vec2(target.x+(hash(fi+71.)-.5)*60.*sk,floorAt.y-(hash(fi+72.)*240.+a*260.)*sk);sum+=vec3(3.6,3.2,1.8)*sparkle(px,c,1.8)*(1.-a)*.8;}}
- }
+ // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;
@@ -233,14 +171,15 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.10, LIFE = 3600, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const HIT = 1.10, SIZE = .40;   /* HIT: the old clock of the gathering */
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
-  function draw(g, e, t01, p, a, cw) {
+  function cast(g, e, t, p, a, cw) {
     const pr = prog(); if (!pr) return false; a = a || p;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217;
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
     return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 1150, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
-  root.HolyGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  let S = null; const spell = () => S || (S = root.ElemGL?.spell('holy', cast, () => prog()?.ready()));   /* asked for when used: the scripts load in any order */
+  root.HolyGL = { draw: (...a) => spell()?.draw(...a) || false, ready: () => !!spell()?.ready(), TIMING: { cast: 420, life: 2650, hit: 660 } };
 })(globalThis);

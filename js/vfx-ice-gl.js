@@ -128,136 +128,8 @@ void main(){
  }
  vec2 cq=px-caster;float rel=t>=.90?exp(-(t-.90)*55.):0.,windup=smoothstep(.48,.86,t)*(1.-smoothstep(.89,.96,t));
  sum+=vec3(2.,4.,6.)*(exp(-dot(cq,cq)/300.)+exp(-abs(cq.y)*.7-abs(cq.x)*.025)*.26)*(windup+rel)*.8;
- // ---- projectile: a long crystal lance, a frozen trail of mist and shed shards ----
- if(t>=.90){
-  float f=flight>.5?sat((t-.90)/max(.05,u_hit-.90)):1.;
-  vec2 center=mix(caster,target,f);
-  float fromPalm=dot(px-caster,dir),traveled=length(center-caster),lag=traveled-fromPalm,side=dot(px-center,nor),age=t-.90;
-  if(flight>.5){
-   float ang=atan(dir.x,-dir.y);
-   vec2 base=center-dir*84.;
-   vec4 c=crystal(px,base,ang,150.,24.,1.);wc=mix(wc,c.rgb,c.a);wa=max(wa,c.a);
-   vec4 c2=crystal(px,base+nor*9.,ang+.07,96.,10.,2.);wc=mix(wc,c2.rgb*.9,c2.a*.9);wa=max(wa,c2.a*.9);
-   vec4 c3=crystal(px,base-nor*9.,ang-.07,84.,10.,3.);wc=mix(wc,c3.rgb*.9,c3.a*.9);wa=max(wa,c3.a*.9);
-   vec2 hl=(px-center)/vec2(80.,50.);sum+=vec3(.5,1.3,2.4)*exp(-dot(hl,hl)*2.4)*.55;
-  }
-  if(fromPalm>=0.&&lag>=-10.&&lag<u_dist&&abs(side)<70.&&(flight>.5||el<1.4)){   // trailing cold mist
-   float d=max(lag,0.),u=d/u_dist;
-   float n=fbm(vec3(d*.035-age*5.,side*.07,age*.8));
-   float w=mix(16.,34.,smoothstep(0.,.5,u));
-   float m=exp(-pow(side/(w*(.6+.7*n)),2.))*smoothstep(.35,.85,n)*exp(-d*.0035)*(1.-smoothstep(.0,1.,u));
-   float tail=el>=0.?exp(-el*2.2):1.;
-   sum+=vec3(.55,1.1,1.6)*m*.5*smoothstep(-10.,10.,lag)*tail;
-  }
-  for(int k=0;k<22;k++){   // shards shedding from the lance, tumbling down
-   float fi=float(k),u0=(fi+hash(fi))/22.,born=.90+(u_hit-.90)*u0,a=t-born,life=.5+hash(fi+9.)*.5;
-   if(a<0.||a>life)continue;
-   vec2 c=caster+(target-caster)*u0+nor*(hash(fi+4.)-.5)*22.+vec2((hash(fi+6.)-.5)*16.*a,a*a*150.);
-   vec4 s=crystal(px,c,fi+a*5.,(10.+hash(fi+2.)*12.)*(1.-a/life*.6),3.4,fi);
-   wc=mix(wc,s.rgb,s.a);wa=max(wa,s.a);
-  }
- }
- // ---- impact: it shatters ----
- if(el>=0.){
-  float flash=exp(-el*26.),lift=1.-exp(-el*22.);
-  vec2 q=(px-target-vec2(0.,14.+11.*lift))/vec2(95.*size,85.*size);
-  float edgeN=fbm(vec3(q*3.8,el*4.));
-  float white=1.-smoothstep(.45,1.1,length(q)+(edgeN-.5)*.4);
-  sum+=vec3(8.,10.,13.)*white*flash+vec3(.5,1.4,2.8)*bell(q*.55)*exp(-el*10.);
-  vec2 sq=px-target;   // a hard four-point glint
-  sum+=vec3(5.,7.,9.)*(exp(-abs(sq.x)/(2.5*size)-abs(sq.y)/(60.*size))+exp(-abs(sq.y)/(2.5*size)-abs(sq.x)/(60.*size)))*exp(-el*16.)*.7;
-  if(el<.5){
-   vec2 delta=px-(target+vec2(0.,28.*size));float dist=length(delta),front=size*(165.+120.*(1.-exp(-el*12.)));
-   vec2 normal=delta/max(dist,.01);float e2=(dist-front)/(size*17.),pressure=exp(-e2*e2)*exp(-el*9.);
-   vec2 deflect=vec2(normal.x,-normal.y)*pressure*24.*size/u_size;
-   bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=vec3(.35,.9,1.6)*pressure*(.4+.6*pow(abs(dot(normal,vec2(.81,-.58))),3.));
-  }
-  vec2 lq=(px-target-vec2(0.,40.*size))/(vec2(300.,230.)*size);
-  float light=bell(lq)*(.8*exp(-el*5.5)+.2*exp(-el*2.2));
-  bg=bg*(1.+vec3(.35,.9,1.6)*light)+vec3(.03,.10,.18)*light;
-  // frost over the floor: whitened, veined, cracked
-  float spread=1.-exp(-el*5.);
-  vec2 pq=(px-floorAt)/vec2(150.*size*(.25+.75*spread),50.*size*(.25+.75*spread));
-  float patch=1.-smoothstep(.72,1.05,length(pq));
-  float keep=smoothstep(0.,.25,el)*(1.-smoothstep(2.6,3.9,el));
-  float vein=1.-abs(2.*fbm(vec3(px*.05,3.))-1.);
-  vec3 frost=mix(vec3(.62,.82,.98),vec3(.92,.98,1.),pow(vein,5.));
-  bg=mix(bg,frost*(.45+.9*dot(bg,vec3(.33))),patch*.58*keep*farB);
-  sum+=vec3(1.,2.1,3.)*pow(vein,12.)*patch*keep*.8*farB;
-  if(patch>.001){
-   for(int k=0;k<10;k++){   // cracks racing out across the floor
-    float j=float(k),ang=j*.6283+hash(j+2.)*.4,R=(70.+hash(j+3.)*90.)*size*spread;
-    vec2 e=floorAt+vec2(cos(ang)*R,sin(ang)*R*.33);
-    vec2 d=e-floorAt,pp=px-floorAt;
-    float best=1e5;vec2 prev=vec2(0.);
-    for(int i=1;i<=6;i++){
-     float f=float(i)/6.;vec2 qv=d*f+vec2(-d.y,d.x)/max(length(d),1.)*(hash(j*7.+float(i))-.5)*16.*size*sin(f*3.14);
-     best=min(best,segment(pp,prev,qv));prev=qv;
-    }
-    sum+=vec3(1.4,2.5,3.6)*exp(-best*best/1.4)*keep*.7*farB;
-   }
-  }
-  // crystal bloom from the floor + shatter shards
-  if(abs(px.x-target.x)<340.*size&&px.y>target.y-300.*size&&px.y<floorAt.y+30.){
-   float grow=1.-exp(-el*13.),die=1.-smoothstep(2.3,3.2,el);
-   for(int k=0;k<9;k++){
-    float j=float(k),side=(j-4.)/4.;
-    vec2 root=floorAt+vec2(side*(60.+hash(j+3.)*50.)*size,(hash(j+8.)-.5)*16.*size);
-    float len=(80.+hash(j+5.)*110.)*size*(1.-abs(side)*.35)*grow*(.35+.65*die),wd=(16.+hash(j+1.)*10.)*size*(.35+.65*die);
-    vec4 c=crystal(px,root,side*.62+(hash(j+6.)-.5)*.3,len,wd,j);
-    float tip=1.+.4*exp(-pow((el-.06*j-.35)/.07,2.));
-    float bk=hash(j+77.)<.5?behindW:1.;wc=mix(wc,c.rgb*tip,c.a*bk);wa=max(wa,c.a*bk);
-   }
-   if(el>2.25&&el<4.){   // the end: the standing crystals crack and burst into small splinters that glitter and fall
-    sum+=vec3(1.6,2.6,3.6)*exp(-pow((el-2.4)/.12,2.))*bell((px-floorAt-vec2(0.,-45.*size))/(vec2(140.,80.)*size))*.7;
-    for(int k=0;k<56;k++){
-     float fi=float(k),born=2.35+hash(fi+60.)*.55,a=el-born,life=.55+hash(fi+61.)*.55;
-     if(a<0.||a>life)continue;
-     float j=floor(hash(fi+62.)*9.),sd=(j-4.)/4.;
-     vec2 root=floorAt+vec2(sd*(60.+hash(j+3.)*50.)*size,(hash(j+8.)-.5)*16.*size);
-     float ca=sd*.62+(hash(j+6.)-.5)*.3,cl=(80.+hash(j+5.)*110.)*size*(1.-abs(sd)*.35)*.55;
-     vec2 p0=root+vec2(sin(ca),-cos(ca))*cl*hash(fi+63.);
-     float an=hash(fi+64.)*6.2832,sp=(40.+hash(fi+65.)*190.)*size;
-     vec2 vel=vec2(cos(an)*sp+sd*60.*size,-(30.+hash(fi+66.)*150.)*size+sin(an)*sp*.3);
-     vec2 c=p0+vel*(1.-exp(-a*2.2))/2.2+vec2(0.,.5*430.*size*a*a);
-     float fade=1.-smoothstep(.55,1.,a/life);
-     vec4 sh=crystal(px,c,fi*1.9+a*(5.+hash(fi)*9.),(4.+hash(fi+2.)*9.)*size,(1.5+hash(fi+3.)*1.8)*size,fi);
-     wc=mix(wc,sh.rgb*(1.+.5*step(.7,hash(fi+9.))),sh.a*fade);wa=max(wa,sh.a*fade);
-     vec2 gq=(px-c)/(2.6*size+1.);sum+=vec3(2.4,3.4,4.4)*exp(-dot(gq,gq)*1.6)*fade*step(.55,hash(fi+11.))*.8;
-    }
-   }
-   if(el<1.5){
-    for(int k=0;k<36;k++){
-     float fi=float(k),a=el-hash(fi+4.)*.03,life=.5+hash(fi+31.)*.9;
-     if(a>=0.&&a<life){
-      float ang=fi*2.39996,sp=(110.+hash(fi+21.)*330.)*size;
-      vec2 vel=vec2(cos(ang)*sp,-(60.+hash(fi+8.)*300.)*size);
-      vec2 c=target+vec2(0.,10.)+vel*(1.-exp(-a*2.6))/2.6+vec2(0.,.5*480.*size*a*a);
-      vec4 s=crystal(px,c,fi*1.7+a*(4.+hash(fi)*8.),(10.+hash(fi+2.)*18.)*size*(1.-.5*a/life),(3.6+hash(fi+3.)*3.4)*size,fi);
-      wc=mix(wc,s.rgb,s.a*(1.-a/life*.5));wa=max(wa,s.a*(1.-a/life*.5));
-     }
-    }
-   }
-  }
-  // glitter of frost dust + low mist
-  sum+=vec3(3.,4.,5.)*step(.955,n3(vec3(px*.4,floor(el*14.))))*patch*keep*.9;
-  sum+=vec3(1.5,2.6,3.6)*step(.985,n3(vec3(px*.3+floor(el*9.)*3.1,5.)))*exp(-el*.8)*bell((px-target)/(vec2(180.,130.)*size))*1.2;
- }
+ // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
  float mistA=0.;vec3 mistC=vec3(0.);
- if(el>.1&&el<3.0&&abs(px.x-target.x)<230.&&px.y>floorAt.y-120.&&px.y<floorAt.y+30.){
-  for(int k=0;k<12;k++){
-   float fi=float(k),born=.1+hash(fi+12.)*.6,a=el-born,life=1.4+hash(fi+27.)*.9;
-   if(a<0.||a>life)continue;
-   vec2 c=floorAt+vec2((hash(fi+6.)-.5)*200.*size+a*(hash(fi+7.)-.5)*30.,-4.-a*(8.+hash(fi+3.)*14.));
-   vec2 qq=(px-c)/vec2(40.+a*26.,12.+a*9.);
-   if(length(qq)<1.6){
-    float n=fbm(vec3(qq*2.1,fi*1.3-t*.3)),shape=1.-length(qq)+(n-.5)*.5;
-    float o=smoothstep(-.1,.7,shape)*sin(a/life*3.14159)*.3;
-    mistC+=(1.-mistA)*o*mix(vec3(.6,.78,.92),vec3(.9,.97,1.),n);mistA+=(1.-mistA)*o;
-   }
-  }
- }
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;
@@ -266,14 +138,15 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.30, LIFE = 5000, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const HIT = 1.30, SIZE = .40;   /* HIT: the old clock of the gathering */
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
-  function draw(g, e, t01, p, a, cw) {
-    const pr = prog(); if (!pr || !a || Math.hypot(p.x - a.x, p.y - a.y) < cw * 1.6) return false;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
+  function cast(g, e, t, p, a, cw) {
+    const pr = prog(); if (!pr) return false;
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217;
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
     return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 380, b: 320 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
   }
-  root.IceGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  let S = null; const spell = () => S || (S = root.ElemGL?.spell('ice', cast, () => prog()?.ready()));   /* asked for when used: the scripts load in any order */
+  root.IceGL = { draw: (...a) => spell()?.draw(...a) || false, ready: () => !!spell()?.ready(), TIMING: { cast: 420, life: 2650, hit: 660 } };
 })(globalThis);
