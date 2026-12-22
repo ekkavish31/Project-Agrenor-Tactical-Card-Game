@@ -62,7 +62,7 @@
         if (!P.p) link(P);
         const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || m.a <= 0 || m.d <= 0) return false;
         const s = o.s, pad = o.pad, C = o.caster, T = o.target, cvs = g.canvas;
-        const sx = x => (x / s), minX = Math.min(sx(C.x), sx(T.x)) - pad.l, maxX = Math.max(sx(C.x), sx(T.x)) + pad.r, minY = Math.min(C.y, T.y) / s - pad.t, maxY = Math.max(C.y, T.y) / s + pad.b;
+        const W0 = o.box || C, sx = x => (x / s), minX = Math.min(sx(W0.x), sx(T.x)) - pad.l, maxX = Math.max(sx(W0.x), sx(T.x)) + pad.r, minY = Math.min(W0.y, T.y) / s - pad.t, maxY = Math.max(W0.y, T.y) / s + pad.b;   /* o.box: the window is laid round this point and the target instead of caster–target */
         /* the window in canvas pixels, clipped to the canvas */
         let x0 = Math.floor(m.a * minX * s + m.e), x1 = Math.ceil(m.a * maxX * s + m.e), y0 = Math.floor(m.d * minY * s + m.f), y1 = Math.ceil(m.d * maxY * s + m.f);
         x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(cvs.width, x1); y1 = Math.min(cvs.height, y1);

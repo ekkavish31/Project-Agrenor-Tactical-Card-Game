@@ -166,107 +166,7 @@ void main(){
   vec2 d=px-caster;float r=length(d),R=40.+ch*50.;
   if(r<R*1.5){float tw=ch*2.4*exp(-r/(R*.5));vec2 dd=rot(tw)*d;bg=texture2D(u_bg,v_uv+(dd-d)*vec2(1.,-1.)/u_size).rgb;bg*=1.-.6*ch*exp(-r*r/(R*R*.3));}
  }
- // DELIVERY: a black orb ringed with violet, bending the scene around it, trailing smoke and tendrils
- if(t>=.90&&t<u_hit+.05){
-  float f=sat((t-.90)/max(.05,u_hit-.90)),age=t-.90,gone=1.-smoothstep(u_hit-.01,u_hit+.05,t);
-  vec2 center=mix(caster,target,f),rel=px-center;float Rb=40.*sk,lq=length(rel)/Rb;
-  if(lq<2.2){
-   vec2 nrm=rel/max(length(rel),1.);float lens=exp(-pow((lq-1.15)/.35,2.))*14.+(lq<1.?10.*lq:0.);
-   bg=texture2D(u_bg,v_uv+nrm*vec2(1.,-1.)*lens/u_size*gone).rgb;
-   float body=1.-smoothstep(.86,1.02,lq+(fbm(vec3(rel*.06,age*6.))-.5)*.25);
-   wc=mix(wc,vec3(.02,0.,.04)+vec3(.3,.05,.5)*pow(fbm(vec3(rel*.05,age*3.)),3.),body*gone);wa=max(wa,body*gone);
-   sum+=vec3(1.6,.5,2.6)*exp(-pow((lq-1.)/.08,2.))*gone*(.6+.4*fbm(vec3(rel*.1,age*8.)))+vec3(.5,.1,.9)*exp(-pow(max(0.,lq-1.),2.)*3.)*gone*.6;
-  }
-  float bk=dot(-rel,dir),sd2=dot(rel,nor);
-  if(bk>0.&&bk<300.*sk&&abs(sd2)<90.*sk){
-   float k=bk/(300.*sk),n=fbm(vec3(bk*.035-age*9.,sd2*.06,age*.7));
-   float sm=exp(-pow(sd2/((24.+60.*k)*sk),2.))*(1.-k)*smoothstep(.35,.72,n);
-   mistC+=(1.-mistA)*sm*.55*vec3(.12,.04,.18);mistA+=(1.-mistA)*sm*.55*gone;
-   for(int i=0;i<4;i++){float j=float(i),yy=(j-1.5)*12.*sk*(1.+k*2.)+sin(bk*.05-age*30.+j*2.)*10.*sk*k;sum+=vec3(1.,.3,1.6)*exp(-pow((sd2-yy)/(1.2*sk+k*2.),2.))*(1.-k)*gone*.5;}
-  }
- }
- if(el>=0.&&el<.14){   // implosion: everything is pulled in for a breath before the burst
-  vec2 rv=px-target;float rr=length(rv);float pull=exp(-rr/(160.*sk))*sin(el/.14*3.14159)*18.;
-  bg=texture2D(u_bg,v_uv+rv/max(rr,1.)*vec2(1.,-1.)*pull*sk/u_size).rgb*(1.-.4*sin(el/.14*3.14159));
- }
-
- if(el>=0.){   // the common strike: flash, an anamorphic streak, rays, a refractive ring, light on the scene
-  vec2 c0=target+vec2(0.,6.*sk),rv=px-c0;float rr=length(rv),an=atan(rv.y,rv.x);
-  vec2 q=(px-c0)/vec2(FLASHR*sk,FLASHR*.86*sk);
-  float white=1.-smoothstep(.45,1.15,length(q)+(fbm(vec3(q*3.8,el*4.))-.5)*.4);
-  sum+=FLASH*white*exp(-el*20.)+GLOW*bell(q*.6)*exp(-el*5.5);
-  sum+=STREAK*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*6.5)*.8;
-  float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(el*20.)*.7))*1.6-.25),2.);
-  sum+=RAY*rays*exp(-rr/(140.*sk))*exp(-el*4.8)*.8;
-  if(el<.6){
-   float Rs=sk*(30.+190.*(1.-exp(-el*7.))),e2=(rr-Rs)/(sk*15.),pressure=exp(-e2*e2)*exp(-el*4.);
-   vec2 nrm=rv/max(rr,1.);vec2 deflect=vec2(nrm.x,-nrm.y)*pressure*22.*sk/u_size;
-   bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=GLOW*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))*.6;
-  }
-  vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
-  float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));
-  bg=bg*(1.+BOUNCE*light);
- }
-
- if(el>=0.){
-  float grow=1.-exp(-el*10.),back=smoothstep(1.05,1.6,el);
-  // the shadow pool spreading under the target, the scene going dim around it
-  vec2 fp=(px-floorAt)/vec2(1.,.33);float fr=length(fp),Rp=(60.+170.*(1.-exp(-el*4.)))*sk*(1.-.4*back);
-  float pool=1.-smoothstep(.75,1.,fr/(Rp*(1.+.35*(fbm(vec3(px*.02,el*.4))-.5))));
-  bg*=1.-pool*.7*farB;sum+=vec3(.8,.2,1.4)*exp(-pow((fr/Rp-.92)/.06,2.))*farB*.6*(1.-back);
-  vec2 vq=(px-target)/(vec2(260.,210.)*sk);bg*=1.-.45*exp(-dot(vq,vq))*exp(-el*.6)*(1.-smoothstep(2.,3.,el));
-  // claws of shadow tear out of the floor, curl, and sink back at the end
-  if(abs(px.x-target.x)<340.*sk&&px.y>target.y-320.*sk&&px.y<floorAt.y+50.*sk){
-   for(int k=0;k<10;k++){
-    float j=float(k),sd=(hash(j+sdd*1.7+3.)-.5)*2.,side=sign(sd+.0001);
-    vec2 root=floorAt+vec2(sd*(30.+hash(j+5.)*60.)*sk,(hash(j+7.)-.5)*30.*sk);
-    float H=(110.+hash(j+9.+sdd)*150.)*sk*grow*(1.-back),reach=(30.+hash(j+11.)*80.)*sk;
-    if(H<4.)continue;
-    vec2 p1=root+vec2(side*reach*.2,-H*.9),p2=root+vec2(side*reach,-H*1.05);
-    vec2 bd=bezDist(px,root,p1,p2);float wdk=mix(16.,1.5,pow(bd.y,.7))*sk;
-    float e=bd.x/wdk;if(e<1.2){
-     float a2=(1.-smoothstep(.8,1.,e));float bk=root.y<floorAt.y?behindW:1.;
-     vec3 col=mix(vec3(.04,.01,.07),vec3(.2,.06,.32),bd.y)+vec3(1.5,.45,2.4)*exp(-pow((e-.85)/.1,2.));
-     wc=mix(wc,col,a2*.95*bk);wa=max(wa,a2*.95*bk);
-    }
-   }
-  }
-  for(int k=0;k<36;k++){   // violet sparks thrown out
-   float fi=float(k),a=el-hash(fi+4.)*.05,life=.3+hash(fi+31.)*.7;if(a<0.||a>=life)continue;
-   float ang=fi*2.39996+sdd,sp=(150.+hash(fi+21.)*360.)*sk;vec2 vel=vec2(cos(ang),sin(ang)*.7-.3)*sp;
-   vec2 c=target+vel*(1.-exp(-a*3.))/3.+vec2(0.,90.*sk*a*a);
-   sum+=vec3(2.,.6,3.)*sparkle(px,c,1.4+hash(fi)*1.2)*(1.-a/life)*.8;
-  }
- }
- if(el>0.&&el<0.+.5+1.4+.9&&abs(px.x-target.x)<300.*sk&&px.y>target.y-280.*sk&&px.y<floorAt.y+50.*sk){
-  for(int k=0;k<16;k++){
-   float fi=float(k),born=0.+hash(fi+12.+sdd)*.5,a=el-born,life=1.4+hash(fi+27.)*.8;
-   if(a<0.||a>life)continue;
-   float ang=hash(fi+31.+sdd)*6.2832;
-   vec2 c=floorAt+vec2(cos(ang)*70.*sk*(.3+a),sin(ang)*70.*.3*sk*(.3+a)-a*60.*sk);
-   vec2 qq=(px-c)/(vec2(24.+a*40.,24.*.75+a*40.*.8)*sk);
-   if(length(qq)<1.6){
-    float n=fbm(vec3(qq*2.1,fi*1.3-t*.4)),shape=1.-length(qq)+(n-.5)*.5;
-    float o=smoothstep(-.1,.7,shape)*sin(a/life*3.14159)*.5*(c.y<floorAt.y-4.?behindW:1.);
-    mistC+=(1.-mistA)*o*mix(vec3(.06,.02,.09),vec3(.20,.10,.28),n);mistA+=(1.-mistA)*o;
-   }
-  }
- }
- if(el>1.1&&el<1.1+.4+1.2+.9&&abs(px.x-target.x)<300.*sk&&px.y>target.y-280.*sk&&px.y<floorAt.y+50.*sk){
-  for(int k=0;k<10;k++){
-   float fi=float(k),born=1.1+hash(fi+12.+sdd)*.4,a=el-born,life=1.2+hash(fi+27.)*.8;
-   if(a<0.||a>life)continue;
-   float ang=hash(fi+31.+sdd)*6.2832;
-   vec2 c=floorAt+vec2(cos(ang)*40.*sk*(.3+a),sin(ang)*40.*.3*sk*(.3+a)-a*90.*sk);
-   vec2 qq=(px-c)/(vec2(16.+a*26.,16.*.75+a*26.*.8)*sk);
-   if(length(qq)<1.6){
-    float n=fbm(vec3(qq*2.1,fi*1.3-t*.4)),shape=1.-length(qq)+(n-.5)*.5;
-    float o=smoothstep(-.1,.7,shape)*sin(a/life*3.14159)*.4*(c.y<floorAt.y-4.?behindW:1.);
-    mistC+=(1.-mistA)*o*mix(vec3(.10,.04,.15),vec3(.30,.16,.40),n);mistA+=(1.-mistA)*o;
-   }
-  }
- }
+ // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;
@@ -275,14 +175,15 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.25, LIFE = 4200, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const HIT = 1.25, SIZE = .40;   /* HIT: the old clock of the gathering */
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
-  function draw(g, e, t01, p, a, cw) {
+  function cast(g, e, t, p, a, cw) {
     const pr = prog(); if (!pr) return false; a = a || p;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217;
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
     return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 420, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
-  root.DarkGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  let S = null; const spell = () => S || (S = root.ElemGL?.spell('dark', cast, () => prog()?.ready()));   /* asked for when used: the scripts load in any order */
+  root.DarkGL = { draw: (...a) => spell()?.draw(...a) || false, ready: () => !!spell()?.ready(), TIMING: { cast: 420, life: 2650, hit: 660 } };
 })(globalThis);
