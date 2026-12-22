@@ -18,7 +18,7 @@
   /* v97.82 · the farm sub-map (place-interior.html?place=farm&farm=<plot id>&back=<page>): a 🌾 farm plot of js/estates.js, drawn
      outdoors — soil beds that show each crop of js/garden.js as it grows, the pen with its animals, the barn and the tools you bought.
      Click a bed: plant (opens the seed list) · water · harvest · clear. Click the pen: pat them. The gate leads back to where you came from. */
-  const FARM_ID = Q.get('farm') || '', farmPlot = SS => (SS.estates || []).find(p => p.id === FARM_ID) || null, HOME = PLACE === 'farm' && FARM_ID === 'home' && window.HomeFarm || null;   /* HOME: the hero's own farm (js/home-farm.js), its coop and barn start as ruins */
+  const FARM_ID = Q.get('farm') || '', farmPlot = SS => (SS.estates || []).find(p => p.id === FARM_ID) || null;
   const cv = document.getElementById('room'), g = cv.getContext('2d');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -427,8 +427,7 @@
   const ART = window.INTERIOR_ART || {}, artImgs = {};
   const COUNTER = { inn: 'counter-bar', shop: 'counter-shop', guild: 'counter-guild', healer: 'counter-healer' };
   const FARM_ART = { tree: 1, barn: 'barn', scarecrow: 'scarecrow', compost: 'compost', hay: 'hay-bale', signpost: 'farm-sign', coop: 'chicken-coop', well: 'farm-well' };
-  const ruined = k => !!HOME && (k === 'coop' || k === 'barn') && !farmG()?.have[k];
-  const artFor = i => KIND === 'farm' ? (HOME && (i.k === 'coop' || i.k === 'barn') ? 'farm-' + i.k + (ruined(i.k) ? '-ruin' : '') : i.k === 'tree' ? ['farm-tree-oak', 'farm-tree-fir', 'farm-tree-oak', 'farm-tree-grove'][(i.u * 7 + i.v * 3) % 4] : FARM_ART[i.k] || null) : i.k === 'counter' ? (COUNTER[KIND] || 'counter-bar') : i.k === 'stage' ? 'stage' : i.k === 'stairs' ? 'stairs' : i.k === 'stall' ? ({ '#b8463a': 'stall-red', '#3a6aa8': 'stall-blue', '#4a8a3a': 'stall-green', '#c9a03a': 'stall-gold' }[i.col] || 'stall-red') : i.k === 'oven' ? 'bread-oven' : i.k === 'bench' ? 'carpenter-bench' : i.k === 'logs' ? 'log-pile' : (['weapon-display', 'armor-display', 'potion-display', 'jewel-case', 'tool-stand', 'cloth-shelf', 'rug-barrel', 'pack-rack', 'till-scale'].includes(i.k)) ? (KIND === 'shop' ? i.k : i.k + '-b') : (['big-bookcase', 'reading-chair', 'globe-stand', 'telescope', 'alchemy-table', 'scroll-rack', 'astrolabe-table', 'specimen-cabinet', 'armchair-set', 'roast-spit', 'kitchen-table', 'barrel-rack', 'wine-rack', 'lute-stand', 'drum-stool', 'game-table', 'pot-rack', 'mead-cask', 'tankards', 'plate-food', 'stew-pot', 'candles-cluster', 'book-scrolls', 'wine-set', 'flower-vase', 'stove-iron', 'fire-tools', 'log-basket', 'floor-lamp', 'table-lantern', 'fire-pit', 'quest-board', 'trophy-case', 'reg-desk', 'armor-stand', 'weapon-barrel', 'map-table', 'training-dummy', 'banner-stand', 'gear-bench', 'loom', 'writing-desk', 'net-rack', 'millstone', 'spinning-wheel', 'price-post', 'cheese-table', 'sack-pile'].includes(i.k)) ? i.k : i.k === 'hearth' ? (KIND === 'house' || KIND === 'home' ? 'fireplace-pot' : 'fireplace-stone') : i.k === 'table' && KIND === 'healer' ? 'mortar-table' : i.k === 'jars' ? 'herb-cabinet' : (['potion-table', 'drawer-cabinet', 'doctor-chair', 'bandage-basket', 'folding-screen', 'wash-stand', 'herb-drying-rack'].includes(i.k)) ? i.k : i.k === 'table' ? ((i.u * 5 + i.v * 3) % 2 ? 'table-square' : 'table-round') : i.k === 'stool' ? (i.tall ? 'stool-bar' : 'stool') : (['altar', 'statue', 'pew', 'lectern', 'brazier', 'font', 'candle-stand', 'offering-box'].includes(i.k)) ? i.k : i.k === 'candles' ? 'candelabra' : (['furnace', 'anvil', 'quench', 'bellows', 'grindstone', 'bench-smith', 'coal-bin', 'ingots', 'forge-open'].includes(i.k)) ? i.k : i.k === 'rug' ? rugArt(i) : i.k === 'bed' ? (KIND === 'healer' ? 'bed-cot' : 'bed-single') : i.k === 'wardrobe' ? 'wardrobe' : i.k === 'plant' ? ((i.u * 3 + i.v) % 2 ? 'plant-large' : 'plant-fern') : i.k === 'barrel' ? 'table-barrel' : i.k === 'keg' ? 'keg' : i.k === 'basket' ? (KIND === 'market' ? 'veg-basket' : 'basket') : i.k === 'chest' ? (['home', 'house', 'inn'].includes(KIND) ? 'footlocker' : 'trunk')
+  const artFor = i => KIND === 'farm' ? (i.k === 'tree' ? ['farm-tree-oak', 'farm-tree-fir', 'farm-tree-oak', 'farm-tree-grove'][(i.u * 7 + i.v * 3) % 4] : FARM_ART[i.k] || null) : i.k === 'counter' ? (COUNTER[KIND] || 'counter-bar') : i.k === 'stage' ? 'stage' : i.k === 'stairs' ? 'stairs' : i.k === 'stall' ? ({ '#b8463a': 'stall-red', '#3a6aa8': 'stall-blue', '#4a8a3a': 'stall-green', '#c9a03a': 'stall-gold' }[i.col] || 'stall-red') : i.k === 'oven' ? 'bread-oven' : i.k === 'bench' ? 'carpenter-bench' : i.k === 'logs' ? 'log-pile' : (['weapon-display', 'armor-display', 'potion-display', 'jewel-case', 'tool-stand', 'cloth-shelf', 'rug-barrel', 'pack-rack', 'till-scale'].includes(i.k)) ? (KIND === 'shop' ? i.k : i.k + '-b') : (['big-bookcase', 'reading-chair', 'globe-stand', 'telescope', 'alchemy-table', 'scroll-rack', 'astrolabe-table', 'specimen-cabinet', 'armchair-set', 'roast-spit', 'kitchen-table', 'barrel-rack', 'wine-rack', 'lute-stand', 'drum-stool', 'game-table', 'pot-rack', 'mead-cask', 'tankards', 'plate-food', 'stew-pot', 'candles-cluster', 'book-scrolls', 'wine-set', 'flower-vase', 'stove-iron', 'fire-tools', 'log-basket', 'floor-lamp', 'table-lantern', 'fire-pit', 'quest-board', 'trophy-case', 'reg-desk', 'armor-stand', 'weapon-barrel', 'map-table', 'training-dummy', 'banner-stand', 'gear-bench', 'loom', 'writing-desk', 'net-rack', 'millstone', 'spinning-wheel', 'price-post', 'cheese-table', 'sack-pile'].includes(i.k)) ? i.k : i.k === 'hearth' ? (KIND === 'house' || KIND === 'home' ? 'fireplace-pot' : 'fireplace-stone') : i.k === 'table' && KIND === 'healer' ? 'mortar-table' : i.k === 'jars' ? 'herb-cabinet' : (['potion-table', 'drawer-cabinet', 'doctor-chair', 'bandage-basket', 'folding-screen', 'wash-stand', 'herb-drying-rack'].includes(i.k)) ? i.k : i.k === 'table' ? ((i.u * 5 + i.v * 3) % 2 ? 'table-square' : 'table-round') : i.k === 'stool' ? (i.tall ? 'stool-bar' : 'stool') : (['altar', 'statue', 'pew', 'lectern', 'brazier', 'font', 'candle-stand', 'offering-box'].includes(i.k)) ? i.k : i.k === 'candles' ? 'candelabra' : (['furnace', 'anvil', 'quench', 'bellows', 'grindstone', 'bench-smith', 'coal-bin', 'ingots', 'forge-open'].includes(i.k)) ? i.k : i.k === 'rug' ? rugArt(i) : i.k === 'bed' ? (KIND === 'healer' ? 'bed-cot' : 'bed-single') : i.k === 'wardrobe' ? 'wardrobe' : i.k === 'plant' ? ((i.u * 3 + i.v) % 2 ? 'plant-large' : 'plant-fern') : i.k === 'barrel' ? 'table-barrel' : i.k === 'keg' ? 'keg' : i.k === 'basket' ? (KIND === 'market' ? 'veg-basket' : 'basket') : i.k === 'chest' ? (['home', 'house', 'inn'].includes(KIND) ? 'footlocker' : 'trunk')
     : i.k === 'crate' ? (KIND === 'market' ? 'fruit-crate' : (i.u + i.v * 2) % 3 === 0 ? 'crate-stack' : 'crate')
     : i.k === 'shelfbox' ? (['guild', 'temple', 'home', 'house'].includes(KIND) ? 'shelf-books' : 'shelf-store')
     : i.k === 'rack' ? (KIND === 'forge' || i.tools ? 'rack-tools' : 'rack-weapons') : null;
@@ -534,7 +533,7 @@
     requestAnimationFrame(frame);
     const dt = Math.min(.1, (t - last) / 1000 || .016); last = t;
     if (!document.hidden && shown) window.WorldState?.tick(dt);   // v94: the one game clock keeps running indoors
-    if (t > syncAt) { syncAt = t + 1000; syncPeople(false); if (HOME && !modalOpen) { const k = farmTask(); if ((k === 'plant' || k === 'water') && farmPlot(S)) { const n = window.HomeFarm.assist(structuredClone(window.Garden.of(farmPlot(S))), k); if (n) { farmDo(G => window.HomeFarm.assist(G, k)); toast('ฮิลดาให้เมล็ดสมุนไพรเพิ่ม ' + n + ' เมล็ด') } } } hudSync() }
+    if (t > syncAt) { syncAt = t + 1000; syncPeople(false); hudSync() }
     if (KIND === 'farm') { if (t > (frame.herdAt || 0)) { frame.herdAt = t + 700; syncHerd() } stepHerd(dt) } followCam(false)
     if (!(window.TouchControls?.moving?.() && !modalOpen && joyHero(dt))) stepActor(hero, dt, 3.6); if (!hero.path.length && hero.then) { const f = hero.then; hero.then = null; f() }
     for (const [id, a] of people) {
@@ -572,7 +571,6 @@
     /* v98.233 · the other hero (the sibling) follows one body length behind */
     for (const o of window.HeroFollower?.objects({ u: hero.vu, v: hero.vv }, null, t, { show: true, project: P, size: CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1), face: (du, dv, pd) => faceOf(du, dv, FOLLOW_FACE) || pd, drawFn: (p, dir, walking, mot, ph, look) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(p.x, p.y, 15 * IK(), 6 * IK(), 0, 0, 7); g.fill(); return drawHeroMotion(t + (ph || 0), p, CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1) * (window.HeroFollower?.lookFix?.() || 1), dir, walking, mot, look) } }) || []) list.push({ y: o.uv, f: o.draw });
     list.sort((a, b) => a.y - b.y); for (const x of list) x.f();
-    if (HOME) { const q = taskTile(); if (q) { const p = P(q.u + .5, q.v + .5); window.QuestGem?.draw(g, p.x, p.y - 34, t, { k: .9 }) } }
     /* lights + night */
     const day = daylight();
     g.save(); g.globalCompositeOperation = 'lighter';
@@ -690,7 +688,6 @@
       if (tile) { walkNear({ u: tile.u, v: tile.v }, () => fieldAction(tile.idx)); return }
       const thing = R.items.find(i => ['cabin', 'bin', 'coop', 'barn'].includes(i.k) && cell.u >= i.u - 1 && cell.u <= i.u + i.w && cell.v >= i.v - 1 && cell.v <= i.v + i.d);
       if (thing?.k === 'cabin') { walkNear({ u: thing.u + 1, v: thing.v + thing.d }, cabinMenu); return }
-      if (thing && ruined(thing.k)) { walkNear({ u: thing.u, v: thing.v + thing.d - 1 }, () => ruinMenu(thing.k)); return }
       if (thing?.k === 'bin') { walkNear({ u: thing.u, v: thing.v }, shipAll); return }
       const pond = R.items.find(i => i.k === 'pond' && cell.u >= i.u - 1 && cell.u <= i.u + i.w && cell.v >= i.v - 1 && cell.v <= i.v + i.d);
       if (pond) { walkNear({ u: pond.u + 1, v: pond.v + 1 }, castLine); return }   /* v97.86 */
@@ -731,19 +728,16 @@
   @keyframes inT{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
   .in-party{position:fixed;inset:0;z-index:25;background:#000a;display:flex;align-items:center;justify-content:center}.in-party>div{width:min(560px,94vw);background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;border-radius:14px;padding:16px}
   .in-party .col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.in-party .slot{background:#fff7e3;border:1px solid #b89a62;border-radius:8px;padding:6px 8px;margin:4px 0;cursor:pointer;display:flex;justify-content:space-between}.in-party .slot:hover{background:#ffe9b8}
-  @media (min-width:761px){#inHud.home-farm{left:auto;right:14px;top:auto;bottom:14px}}
-  .fm-goals{margin:4px 0 8px;padding:6px 9px;border-radius:8px;background:#ffffff12;font-size:12.5px;line-height:1.55}.fm-goals b{color:#ffe2a8}.fm-goals div::before{content:'';display:inline-block;width:7px;height:7px;margin-right:7px;border:1px solid #c9a86a;transform:rotate(45deg) translateY(-1px)}
   #inBattle{position:fixed;inset:0;z-index:40;border:0;width:100%;height:100%;background:#000}
   @media (max-width:760px){#inHud{width:200px;font-size:12px}.in-dlg{grid-template-columns:70px 1fr}.in-dlg canvas{width:70px;height:84px}}`;
   document.head.append(css);
   const hud = document.createElement('div'); hud.id = 'inHud'; document.body.append(hud);
-  if (HOME) hud.classList.add('home-farm');
   function hudSync() {
     S = L.save(); const back = MIND?.tick(S) || []; if (back.length) { L.writeSave(S); for (const b of back) toast(`💼 ${L.P[b.id]?.name || b.id} กลับจากงานแล้ว · ${b.gain}`) }
     const c = CLK.read(), icon = daylight() > .5 ? '☀' : '🌙';
     const here = [...people.values()].filter(a => !a.leaving);
     const html = `<h1>${esc(NAME)}</h1><div class="sub">ทีม ${S.party.length}/${L.MAX_ACTIVE}${S.bench.length ? ' (+' + S.bench.length + ')' : ''}</div>
-      <div>${KIND === 'healer' ? '<button id="inWard">🏥 ห้องผู้ป่วย</button>' : ''}${KIND === 'inn' ? '<button id="inParty">👥 จัดทีม</button><button id="inRoom">🛏 เช่าห้อง 10💰</button>' : ''}${KIND === 'home' ? '<button id="inSleep">🛏 นอนพัก</button>' : ''}${KIND === 'farm' ? (() => { const G = farmG(), b = G ? window.Garden.badge(G) : ''; const Gd = window.Garden, c = G ? Gd.fieldCount(G) : null; if (HOME && !seedPick) seedPick = freeSeed(G); return goalsHtml() + '<div style="font-size:12px;margin:2px 0">🌱 เมล็ดในมือ <select id="fmSeed"><option value="">— เลือกตอนปลูก —</option>' + Object.entries(Gd.CROPS).filter(([k]) => Gd.canPlant(k)).map(([k, C]) => `<option value="${k}" ${k === seedPick ? 'selected' : ''}>${C.icon} ${C.name} ${G?.seeds?.[k] > 0 ? 'มี ' + G.seeds[k] : C.seed + '💰'}</option>`).join('') + '</select></div>' + (c ? `<div style="font-size:12px">แปลงไถแล้ว ${c.soil} · ปลูก ${c.planted} · ต้องถาง ${c.debris}</div>` : '') + '<button id="fmOpen">🌾 จัดการไร่' + b + '</button><button id="fmWater">💧 รดน้ำทุกแปลง</button><button id="fmHarvest">🧺 เก็บทุกแปลงที่สุก</button>' })() : ''}${services()}<button id="inOut" class="ghost">🚪 ออกไปข้างนอก</button></div>
+      <div>${KIND === 'healer' ? '<button id="inWard">🏥 ห้องผู้ป่วย</button>' : ''}${KIND === 'inn' ? '<button id="inParty">👥 จัดทีม</button><button id="inRoom">🛏 เช่าห้อง 10💰</button>' : ''}${KIND === 'home' ? '<button id="inSleep">🛏 นอนพัก</button>' : ''}${KIND === 'farm' ? (() => { const G = farmG(), b = G ? window.Garden.badge(G) : ''; const Gd = window.Garden, c = G ? Gd.fieldCount(G) : null; return '<div style="font-size:12px;margin:2px 0">🌱 เมล็ดในมือ <select id="fmSeed"><option value="">— เลือกตอนปลูก —</option>' + Object.entries(Gd.CROPS).filter(([k]) => Gd.canPlant(k)).map(([k, C]) => `<option value="${k}" ${k === seedPick ? 'selected' : ''}>${C.icon} ${C.name} ${C.seed}💰</option>`).join('') + '</select></div>' + (c ? `<div style="font-size:12px">แปลงไถแล้ว ${c.soil} · ปลูก ${c.planted} · ต้องถาง ${c.debris}</div>` : '') + '<button id="fmOpen">🌾 จัดการไร่' + b + '</button><button id="fmWater">💧 รดน้ำทุกแปลง</button><button id="fmHarvest">🧺 เก็บทุกแปลงที่สุก</button>' })() : ''}${services()}<button id="inOut" class="ghost">🚪 ออกไปข้างนอก</button></div>
       <div class="who">${here.length ? here.map(a => `<div data-id="${a.id}"><span>${a.p.recruit && !L.inParty(S, a.id) ? '★ ' : ''}${esc(a.p.name)}</span><small>${esc(a.p.benched ? 'พักกับทีม' : fill(a.p.role))}</small></div>`).join('') : '<small style="color:#bba57f">ไม่มีใครอยู่ตอนนี้</small>'}</div>
       <div style="margin-top:6px;font-size:11px;color:#9a8a6a">${KIND === 'farm' ? 'คลิกช่องในไร่ = ถาง → ไถ → ปลูก → รดน้ำ → เก็บ · กระท่อม = จัดการไร่ · กล่องส่งขาย = ขายของในตะกร้า · คอก = ลูบหัวสัตว์ · บ่อน้ำ = ตกปลา · ประตูซ้าย = ออก' : 'คลิกพื้น = เดิน · คลิกคน = คุย · ★ = ชวนเข้าทีมได้ · ประตูซ้าย = ออก'}</div>`;
     if (html === hud._html) return; hud._html = html; hud.innerHTML = html;   // only rebuild when something changed (keeps clicks reliable)
@@ -773,28 +767,10 @@
   /* v97.82 · farm actions — each one reloads the world save, changes the farm and writes it back */
   function farmDo(fn) { const S0 = L.save(), fp = farmPlot(S0); if (!fp || !window.Garden) return null; const G = window.Garden.of(fp), r = fn(G, S0); L.writeSave(S0); farmCache = null; hud._html = ''; hudSync(); return r }
   let seedPick = '';   /* the seed in hand (HUD); clicking tilled soil plants it */
-  const freeSeed = G => Object.keys(G?.seeds || {}).find(k => G.seeds[k] > 0 && window.Garden.canPlant(k)) || '';
-  /* the home farm: which tutorial step is running in the game page ('' = none), and the nearest tile it can be done on */
-  const farmTask = () => { try { const st = parent.Story?.state?.(); return HOME && st?.mode === 'active' ? parent.Story.steps[st.i]?.farm || '' : '' } catch (e) { return '' } };
-  function taskTile() {
-    const k = farmTask(), G = k && farmG(), today = window.WorldState?.game?.()?.day || 1; if (!G) return null;
-    const ok = i => { const gr = G.ground[i], p = G.plots[i]; return k === 'clear' ? !!window.Garden.DEBRIS[gr] : k === 'till' ? gr === 'grass' : k === 'plant' || (k === 'water' && !G.plots.some(x => x && !x.dead && !x.ripe && x.w !== today)) ? gr === 'soil' && (!p || p.dead) : !!p && !p.dead && !p.ripe && p.w !== today };
-    const pick = test => R.items.filter(i => i.k === 'ftile' && test(i.idx)).sort((a, b) => Math.hypot(a.u - hero.u, a.v - hero.v) - Math.hypot(b.u - hero.u, b.v - hero.v))[0] || null;
-    return pick(ok) || (k === 'plant' || k === 'water' ? pick(i => G.ground[i] === 'grass') : k === 'till' ? pick(i => !!window.Garden.DEBRIS[G.ground[i]]) : null);   /* nothing left to do it on: the tile that makes one */
-  }
-  function goalsHtml() { if (!HOME) return ''; const L0 = HOME.goals(farmPlot(S)), open = L0.filter(x => !x.done); return `<div class="fm-goals"><b>สิ่งที่ทำได้ในไร่ ${L0.length - open.length}/${L0.length}</b>${open.slice(0, 3).map(x => `<div>${esc(x.text)}</div>`).join('') || '<div>ครบทุกอย่างแล้ว</div>'}</div>` }
-  function ruinMenu(k) {
-    close(); const Gd = window.Garden, Rp = Gd.REPAIR[k], c = Gd.repairCost(k); modalOpen = true; const bg = document.createElement('div'); bg.className = 'in-dlg-bg';
-    bg.innerHTML = `<div class="in-dlg" style="grid-template-columns:1fr"><div><h2>ซาก${Rp.name}</h2><p>${k === 'coop' ? 'หลังคาทะลุ รังไก่ผุไปครึ่งหนึ่ง แต่เสายังแข็งแรงดี' : 'หลังคายุบลงมาทั้งแถบ เถาวัลย์ขึ้นคลุมผนัง แต่โครงไม้ยังตั้งอยู่ได้'}</p>
-      <div class="cond">ใช้ ไม้ ${Rp.wood} · หิน ${Rp.stone} · ${Rp.coins} เหรียญ<br>มี ไม้ ${c.wood}/${Rp.wood} · หิน ${c.stone}/${Rp.stone}${c.extra ? `<br>ซื้อวัสดุที่ขาดเพิ่ม ${c.extra} เหรียญ รวมจ่าย ${c.coins} เหรียญ` : ''}<br>ซ่อมแล้ว${Rp.opens}</div>
-      <div class="acts"><button data-a="fix" ${c.ok ? '' : 'disabled'}>${c.ok ? 'ซ่อม' + Rp.name : 'เงินไม่พอ'}</button><button class="ghost" data-a="x">ไว้ทีหลัง</button></div></div></div>`;
-    document.body.append(bg); dlg = bg;
-    bg.onclick = e => { const b = e.target.closest('[data-a]'); if (e.target === bg || b?.dataset.a === 'x') return close(); if (!b || b.disabled) return; close(); const why = farmDo(G => Gd.repair(G, k)); toast(why || 'ซ่อม' + Rp.name + 'เสร็จแล้ว · ' + Rp.opens); if (!why && k === 'barn') setTimeout(() => location.reload(), 1600) };
-  }
   function fieldAction(i) {
     const today = window.WorldState?.game?.()?.day || 1;
     const msg = farmDo(G => { const Gd = window.Garden, k = G.ground[i], p = G.plots[i];
-      if (Gd.DEBRIS[k]) { const D = Gd.DEBRIS[k], w = Gd.clearTile(G, i); return w || Gd.giveText(D) }
+      if (Gd.DEBRIS[k]) { const D = Gd.DEBRIS[k], w = Gd.clearTile(G, i); return w || (D.verb + D.name + 'แล้ว' + (D.give ? ' · ได้' + (D.give[0] === 'wood' ? 'ไม้ ' : 'หิน ') + D.give[1] : '') + ' · เหนื่อย +' + D.fat) }
       if (k === 'grass') return Gd.till(G, i) || '⛏ ไถดินแล้ว พร้อมปลูก';
       if (!p) { if (seedPick && Gd.CROPS[seedPick]) return Gd.plant(G, i, seedPick) || Gd.CROPS[seedPick].icon + ' ปลูก' + Gd.CROPS[seedPick].name + 'แล้ว อย่าลืมรดน้ำ'; return 'seed' }
       if (p.dead) { Gd.clear(G, i); return '🥀 ถอนต้นที่ตายแล้ว' }
@@ -803,7 +779,7 @@
       return '🌿 ' + Gd.CROPS[p.crop].name + ' โตแล้ว ' + Math.floor(p.g) + '/' + Gd.CROPS[p.crop].days + ' วัน · วันนี้รดน้ำแล้ว' });
     if (msg === 'seed') return openFarm(i); if (msg) toast(msg);
   }
-  if (KIND === 'farm') window.FarmScene = { home: !!HOME, guide: () => { const t = taskTile(); if (t) walkNear({ u: t.u, v: t.v }, () => { }) }, taskTile, ruin: k => ruinMenu(k), go: (u, v) => walkTo({ u, v }), cell: (u, v) => screen(u + .5, v + .5), act: i => fieldAction(i), ship: () => shipAll(), pen: () => penAction(), seed: k => { seedPick = k }, screenOf: i => { const it = R.items.find(x => x.k === 'ftile' && x.idx === i); return it && screen(it.u + .5, it.v + .5) } };   /* for tests and tools */
+  if (KIND === 'farm') window.FarmScene = { go: (u, v) => walkTo({ u, v }), cell: (u, v) => screen(u + .5, v + .5), act: i => fieldAction(i), ship: () => shipAll(), pen: () => penAction(), seed: k => { seedPick = k }, screenOf: i => { const it = R.items.find(x => x.k === 'ftile' && x.idx === i); return it && screen(it.u + .5, it.v + .5) } };   /* for tests and tools */
   /* v98.295 · the ward of the healer (js/injury.js): who is wounded, put a heavily wounded one in a bed (paid by the day), take them home, visit */
   /* v97.84 · the cabin: the farm's book, or a bed to sleep off the day's clearing */
   function cabinMenu() {
@@ -838,8 +814,7 @@
   addEventListener('keydown', e => { if (e.key === 'Escape') { close(); document.querySelector('.in-party')?.remove(); modalOpen = false } });
 
   /* ---------- start ---------- */
-  if (HOME) farmDo((G, S0) => { farmPlot(S0).visited = true });
-  if (KIND === 'farm') { const msgs = farmDo(G => window.Garden.tick(G)) || []; for (const m of msgs.slice(0, 3)) toast(m); if (!farmTask() && !(HOME && HOME.count(farmPlot(S), 'water'))) window.Tips?.once('farm', 'ไร่ของเรา', ['คลิกช่องในทุ่ง: ถางหิน ตอไม้ กิ่งไม้ และวัชพืช แล้วไถดิน', 'เลือก 🌱 เมล็ดในมือ แล้วคลิกดินที่ไถแล้วเพื่อปลูก · รดน้ำทุกวัน (ฝนตกรดให้เอง)', 'กระท่อม = จัดการไร่และนอนพัก · กล่องส่งขาย = ขายของในตะกร้า · บ่อน้ำ = ตกปลา'], 'assets/icons/menu/village.webp') }   /* v97.82 · the days you were away · v97.89 the first-time tip */
+  if (KIND === 'farm') { const msgs = farmDo(G => window.Garden.tick(G)) || []; for (const m of msgs.slice(0, 3)) toast(m); window.Tips?.once('farm', 'ไร่ของเรา', ['คลิกช่องในทุ่ง: ถางหิน ตอไม้ กิ่งไม้ และวัชพืช แล้วไถดิน', 'เลือก 🌱 เมล็ดในมือ แล้วคลิกดินที่ไถแล้วเพื่อปลูก · รดน้ำทุกวัน (ฝนตกรดให้เอง)', 'กระท่อม = จัดการไร่และนอนพัก · กล่องส่งขาย = ขายของในตะกร้า · บ่อน้ำ = ตกปลา', 'ถางและไถทำให้เหนื่อย ถ้าเหนื่อยมากต้องพักก่อน'], 'assets/icons/menu/village.webp') }   /* v97.82 · the days you were away · v97.89 the first-time tip */
   resize(); syncPeople(true); hudSync(); requestAnimationFrame(frame);
   if (KIND === 'square') toast('ลานกลางหมู่บ้านเป็นที่โล่ง — กลับออกไปข้างนอกได้เลย');
   /* v98.16 · joystick / keyboard walking and the one-button action (js/touch-controls.js) */

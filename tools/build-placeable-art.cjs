@@ -91,7 +91,7 @@ const INTERIOR = {
   'tool-stand-b': ['ขาตั้งเครื่องมือ แบบ 2', G.shop], 'cloth-shelf-b': ['ชั้นผ้า แบบ 2', G.shop], 'rug-barrel-b': ['ถังม้วนพรม แบบ 2', G.shop], 'pack-rack-b': ['ราวกระเป๋า แบบ 2', G.shop], 'till-scale-b': ['ตาชั่ง แบบ 2', G.shop],
   // sheet 13A · farm
   barn: ['ยุ้งฉาง', G.farm], scarecrow: ['หุ่นไล่กา', G.farm], compost: ['กองปุ๋ยหมัก', G.farm], 'water-trough': ['รางน้ำสัตว์', G.farm], 'hay-bale': ['ฟางอัดก้อน', G.farm],
-  'farm-sign': ['ป้ายไร่', G.farm], 'chicken-coop': ['เล้าไก่', G.farm], beehives: ['รังผึ้ง', G.farm], 'farm-well': ['บ่อน้ำไร่', G.farm], 'farm-coop': ['โรงไก่ไร่บ้าน', G.farm], 'farm-coop-ruin': ['ซากโรงไก่', G.farm], 'farm-barn': ['โรงนาไร่บ้าน', G.farm], 'farm-barn-ruin': ['ซากโรงนา', G.farm]
+  'farm-sign': ['ป้ายไร่', G.farm], 'chicken-coop': ['เล้าไก่', G.farm], beehives: ['รังผึ้ง', G.farm], 'farm-well': ['บ่อน้ำไร่', G.farm]
 };
 
 /* ---------- everything else: [file under assets/, name, group, width in the village (0 = sub-maps only), anchor] ---------- */

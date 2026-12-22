@@ -70,7 +70,7 @@
   /* v97.85 · your farm in Fernvale (js/estates.js · town:fernvale), walked into straight from the village */
   function farmsHere() { try { return ((parent.WorldState || window.WorldState)?.world()?.estates || []).filter(p => p.at === 'town:fernvale' && p.kind === 'farm').sort((a, b) => !!b.own - !!a.own) } catch (e) { return [] } }   /* the home farm first, then the rented branch farms */
   const farmName = (p, all) => p.own ? 'ไร่ของเรา' : all.some(x => x.own) ? 'ไร่สาขา · ' + p.name : 'ไร่ของเรา';
-  const goFarm = p => { location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(p.id) + '&name=' + encodeURIComponent(p.own ? p.name : 'ไร่ · ' + p.name) + '&back=village-town.html' };
+  const goFarm = p => { if (p.own) { if (window.FarmScene) window.FarmScene.enter(); else location.href = 'village-3d.html?at=farm'; return } location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(p.id) + '&name=' + encodeURIComponent('ไร่ · ' + p.name) + '&back=village-town.html' };   /* our own farm is a part of the 3D town: walk there */
   function villageMenu() {
     const old = document.getElementById('cuMenu'); if (old) { old.remove(); return true }
     if (!document.querySelector('[data-game]')) return false;   // town-ux moves the toolbar buttons into its icon row (#townGameMenu)

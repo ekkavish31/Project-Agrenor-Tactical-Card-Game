@@ -1,8 +1,8 @@
 /* The hero's HOME FARM — the overgrown field behind the house, given after the prologue (js/story-quests.js steps farmGift … farmWater).
    It is an ordinary farm plot of the world save (js/estates.js S.estates, tended with js/garden.js) with `own: true`: no rent, never taken back.
    Rented farms stay as branch farms. The coop and the barn stand there as ruins; repairing them opens the chickens / the bigger animals.
-   This file knows the plot, its counters, its goals and what the tutorial needs. It never draws anything, so the farm can be shown by the
-   farm page today (js/interior.js) and by the 3D town later without touching the quest. */
+   This file knows the plot, its counters, its goals and what the tutorial needs. It never draws anything: the farm is shown and worked on in the
+   3D town (js/town3d/farm3d.js). */
 (function (root) {
   'use strict';
   const ID = 'home', AT = 'town:fernvale', NAME = 'ไร่หลังบ้าน';
@@ -12,7 +12,7 @@
   const W = () => root.WorldState, Gd = () => root.Garden;
   const find = S => (S?.estates || []).find(p => p.id === ID) || null;
   const read = () => { try { return find(W().world()) } catch (e) { return null } };
-  const URL = 'place-interior.html?place=farm&farm=' + ID + '&name=' + encodeURIComponent(NAME) + '&back=village-town.html';
+  const URL = 'village-3d.html?at=farm';   /* the farm is a part of the 3D town (js/town3d/farm3d.js); this opens it for a player on the flat town map */
   /* give the plot (once) · true = it is new */
   function grant() {
     const S = W()?.world() || {}; if (find(S)) return false;

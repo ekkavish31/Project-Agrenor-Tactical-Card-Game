@@ -1313,38 +1313,6 @@ window.INTERIOR_ART={
   "fy": 334,
   "k": 0.58
  },
- "farm-barn": {
-  "src": "assets/interior/farm-barn.webp",
-  "w": 431,
-  "h": 378,
-  "fx": 216,
-  "fy": 287,
-  "k": 0.58
- },
- "farm-barn-ruin": {
-  "src": "assets/interior/farm-barn-ruin.webp",
-  "w": 446,
-  "h": 394,
-  "fx": 230,
-  "fy": 287,
-  "k": 0.58
- },
- "farm-coop": {
-  "src": "assets/interior/farm-coop.webp",
-  "w": 378,
-  "h": 352,
-  "fx": 218,
-  "fy": 237,
-  "k": 0.42
- },
- "farm-coop-ruin": {
-  "src": "assets/interior/farm-coop-ruin.webp",
-  "w": 378,
-  "h": 352,
-  "fx": 218,
-  "fy": 237,
-  "k": 0.42
- },
  "scarecrow": {
   "src": "assets/interior/scarecrow.webp",
   "w": 247,
