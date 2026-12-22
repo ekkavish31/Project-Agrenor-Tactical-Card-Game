@@ -41,13 +41,13 @@ for(let d of ['SW','SE','NE','NW']){
  assert.equal(seen.size,6);
  for(let k of [null,'sword','bow','hammer','staff','tome']){
   const f=H.pick('male',k,d);assert(A.sample(f.src,0));const ready=H.pick('female',k,d);
-  if(base==='SW' && [null,'sword','hammer','staff'].includes(k)){
-   assert.equal(ready.flip,d==='SE');
-   assert(ready.src.includes('hero-female/stance/'+f.group+'-sw.webp'));
+  if([null,'sword','hammer','staff'].includes(k)){
+   assert.equal(ready.flip,d!==base);
+   assert(ready.src.includes('hero-female/stance/'+f.group+'-'+base.toLowerCase()+'.webp'));
    assert(fs.existsSync(ready.src.split('?')[0]));
    if(k){
     assert(fs.existsSync(ready.grip.src.split('?')[0]));
-    const a=H.pick('female',k,'SW').anchor;
+    const a=H.pick('female',k,base).anchor;
     assert.equal(ready.anchor.x,d===base?a.x:1-a.x);
     assert.equal(ready.anchor.a,d===base?a.a:-a.a);
    }else assert(!ready.grip && !ready.anchor);

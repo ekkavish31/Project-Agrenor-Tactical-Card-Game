@@ -20,17 +20,21 @@
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1553', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1561', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
   function files() { const out = []; for (const g of ['unarmed', ...new Set(Object.values(GROUP))]) for (const d of ['sw', 'ne']) { out.push(BASE + g + '-' + d + '.webp'); if (g !== 'unarmed') out.push(BASE + g + '-' + d + '-grip.webp') } return out }
-  // Front view only until the matching rear sheet is ready. The long shaft runs through both fists.
+  // Rear-view grips use independent coordinates. The spear pivot lies behind the cape on the shaft line.
   const FEMALE_READY = {
     'unarmed:SW': null,
     'one-hand:SW': {x:.3165,y:.4547,a:-29.8},
     'heavy:SW': {x:.4593,y:.4301,a:-37.1},
-    'long:SW': {x:.6509,y:.5576,a:-64.1}
+    'long:SW': {x:.6509,y:.5576,a:-64.1},
+    'unarmed:NE': null,
+    'one-hand:NE': {x:.6636,y:.4170,a:30.2},
+    'heavy:NE': {x:.5728,y:.4412,a:34.4},
+    'long:NE': {x:.3770,y:.5322,a:65.4}
   };
   function femaleReadyFiles() {
     return Object.keys(FEMALE_READY).flatMap(key => {
@@ -53,8 +57,8 @@
     if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src: rev(src), body, held:grip, flip, anchor:null } : null;
     let anchor = (female ? FEMALE_READY : ANCHOR)[key] || null;
     // Offset along the shaft for short hafts and the staff's large crystal, keeping the same weapon scale.
-    if (female && base === 'SW' && anchor) {
-      const offset = {staff: .096, axe: -.053, log: -.043}[weapon];
+    if (female && anchor) {
+      const offset = (base === 'SW' ? {staff: .096, axe: -.053, log: -.043} : {staff: .156, spear: .016, hammer: .025})[weapon];
       if (offset) {
         const angle = anchor.a * Math.PI / 180;
         anchor = {...anchor, x:anchor.x + offset*Math.sin(angle), y:anchor.y - offset*Math.cos(angle)};
