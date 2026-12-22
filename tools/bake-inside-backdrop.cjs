@@ -18,15 +18,16 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   };
   await p.route('**/fernvale-r18d-layout.json', async r => {
     const j = JSON.parse(fs.readFileSync('art-production/fernvale-r18d-layout.json')), off = o => o.id === B.building || o.model === B.building || o.of === B.building || (Math.abs(o.x - cx) < half[0] + 1 && Math.abs(o.z - cz) < half[1] + 1);
-    for (const [k, tall, wide] of [['buildings', 10, 5], ['props', 2.5, 0.5], ['trees', 7, 2], ['lamps', 3.5, 0.3]]) j[k] = j[k].filter(o => !off(o) && !cuts(o, tall, wide));
+    for (const [k, tall, wide] of [['buildings', 10, 5], ['props', 4.5, 0.5], ['trees', 7, 2], ['lamps', 4.5, 0.4]]) j[k] = j[k].filter(o => !off(o) && !cuts(o, tall, wide));
     await r.fulfill({ json: j });
   });
   for (; q < 4; q++) {
    if (process.env.TURN && +process.env.TURN !== q) continue;
    await p.goto(`http://localhost:8123/fernvale-r18d-review.html?group=town&box=${cx - R},${cx + R},${cz - R},${cz + R}`);
    await p.waitForFunction('window.ready', null, { timeout: 240000 });
+   // rise: the sub-maps look down at 30°, the 3D town at 39°; with the town's own angle its streets do not run along the walls
    for (const time of ['morning', 'day', 'night']) {
-    const im = await p.evaluate(o => shot(o).image, { time, cx, cz, pp, turn: q, overview: true, blur: 0 });
+    const im = await p.evaluate(o => shot(o).image, { time, cx, cz, pp, turn: q, overview: true, blur: 0, rise: Math.tan(Math.PI / 6) });
     const f = `${tmp}/${B.name}-${q}-${time}.png`; fs.writeFileSync(f, Buffer.from(im.split(',')[1], 'base64'));
     execFileSync('python3', [path.join(__dirname, 'buildings/fernvale-r18d/soften-backdrop.py'), f, path.join(out, `${B.name}-${q}-${time}.webp`),
       JSON.stringify({ pp, turn: q, half: [(L.floor.w * L.cell) + 0.36, (L.floor.d + 0.5) * L.cell + 0.36], far: B.blur, dim: time === 'night' ? 0.35 : 0.42 })]);
