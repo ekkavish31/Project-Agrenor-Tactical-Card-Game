@@ -29,7 +29,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
       const r = await p.evaluate(() => {
         for (const x of document.querySelectorAll('button')) { if (!/เข้าใจแล้ว|เก็บเข้าสมุดผนึก|รับทราบ|ต่อไป ›/.test(x.textContent)) continue; const r = x.getBoundingClientRect(); if (r.width && x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }
         return Cutscene.isPlaying() ? { scene: document.body.innerText } : null }).catch(() => null);
-      if (r?.x) { await p.mouse.click(r.x, r.y); calm = 0 } else if (r?.scene) { for (const l of r.scene.split('\n')) said.add(l); await p.mouse.click(640, 640); calm = 0 } else if (await until() && ++calm > 3) return true;
+      if (r?.x) { await p.mouse.click(r.x, r.y); calm = 0 } else if (r?.scene) { for (const l of r.scene.split('\n')) said.add(l); await p.evaluate(() => { const c = document.querySelector('#cutscene') || document.elementFromPoint(640, 640); if (Cutscene.isPlaying()) c.click() }); calm = 0 }   /* clicks the scene only: a mouse click that lands just after it ends would walk the hero into the gate */ else if (await until() && ++calm > 3) return true;
       await p.waitForTimeout(350);
     } return false;
   }
