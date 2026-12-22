@@ -150,7 +150,9 @@
     prog(.85); fn();
   }
   /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena (v98.1220: no short cap — the HUD must be complete before the fight is shown) */
-  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return } prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
+  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return }
+    if (window.FieldR18 && !FieldR18.settled) { if (!arenaReady._r) { arenaReady._r = 1; FieldR18.done.then(() => { FieldR18.settled = true; arenaReady() }) } return }   /* v98.1546 · an R18 field: the cover stays until its pictures are taken (or it gave up) */
+    prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
     /* v98.1331 · the veil fades AFTER the parent's cover has started to lift (it used to fade at the same moment: "PREPARING BATTLE…" flashed through the opening shards) */
     if (veil0) setTimeout(() => { if (!veil0) return; veil0.textContent = ''; veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) }, Q.get('warm') === '1' ? 0 : 700) }
   const prog = p => { if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-progress', p }, '*') } catch (e) { } };   /* v98.1331 · feeds the encounter cut's loading bar */
