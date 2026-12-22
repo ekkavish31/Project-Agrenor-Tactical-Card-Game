@@ -37,6 +37,7 @@ def bwin(x,y,z,w=1,style='roof',lead=True):
  for i in range(n0,len(C)):C[i]=SHUT.get(C[i],C[i])
  if lead:diamonds(x,y-.27,z,w,.78)
 def diamonds(x,y,z,w,h):
+ if os.environ.get("AGRENOR_CLAY")=="1":return   # clay models: thin leading would swell into blots
  for k in [-1,1]:
   for j in range(-6,7):
    def ht(u):return z+j*.21+k*u*1.25
