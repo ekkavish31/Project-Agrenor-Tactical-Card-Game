@@ -1141,7 +1141,7 @@
       if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
       if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
       if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { al.pose = 'idle' }, 420) }
-      h._act = null; if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(260); h.pose = 'idle';
+      if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else { await wait(260); h._act = null } h.pose = 'idle';   /* v98.1543 · the casting pose stays to the end: clearing it first showed the old strike picture for a quarter second */
     }, { z: heavy ? 1.95 : 1.75 });
   }
   /* effect text is English; the log keeps the Thai notes */
@@ -1707,7 +1707,7 @@
     if (!tm && !o.duration) { const rec = window.VfxKit?.soundOf?.(kind); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + dur + 250 }   /* v98.1262 · the ordinary attacks: the weapon's own recording, its strike on the same ms as the picture */
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
-    effects.push({ kind, tier: o.tier, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, start: now(), duration: dur });
+    effects.push({ kind, tier: o.tier, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, by: from && from !== to ? from : null, start: now(), duration: dur });
 
     /* v98.332 · free CC0 light / slash sprites (Kenney Particle Pack, assets/fx/kenney) on top of the old effects: a sweep for melee, a flare + star + ring for elements */
     if (to && !o.noK) { const base = effects[effects.length - 1], col = KFX_BURST[kind];
@@ -1793,11 +1793,13 @@
   const stKeys = u => { const k = Object.keys(u.sts || {}); if (u.stun) k.push('freeze'); if (u.slowed) k.push('shock'); return k };
   const stGLon = () => !stGLfail && !!window.StatusGL?.ready?.() && window.BattlePolish?.quality !== 'low';   /* set by draw() each frame · see the silhouette note there */
   const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL|webgl)$/;
+  const gathering = (e, now) => now - e.start < (window.VfxKit?.timingOf?.(e.kind)?.cast ?? 900);   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) */
   function fxDraw(g, now) {
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of effects) {
       const t = Math.min(1, (now - e.start) / e.duration), p = project(e.to.x, e.to.y), a = e.from ? project(e.from.x, e.from.y) : p;
-      if (silFn && e.to && GL_LOOKS.test(window.VfxKit?.choiceOf(e.kind) || '')) { try { e.maskCv = silFn(e) } catch (_) { e.maskCv = null } }
+      if (e.by && a && GL_LOOKS.test(window.VfxKit?.choiceOf(e.kind) || '')) { const h = e.by._palm, f = e.by._feet, on = gathering(e, now); if (h && (!e.palm || on)) e.palm = { x: a.x + h.x, y: a.y + h.y }; if (f && (!e.feet || on)) e.feet = { x: a.x + f.x, y: a.y + f.y } }   /* v98.1543 · the spell gathers in the caster's hand and leaves from there; once it has left, its path stays */
+      if (silFn && e.to && GL_LOOKS.test(window.VfxKit?.choiceOf(e.kind) || '')) { try { e.maskCv = silFn(e.from && gathering(e, now) ? e.from : e.to) } catch (_) { e.maskCv = null } }
       g.save(); let ok = specialArt(g, e, t, p, a);
       if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, p, a, g, { w: UNIT, h: UNIT / 2 }) } catch (err) { ok = false }
       if (!ok) { g.globalAlpha = 1 - t; g.strokeStyle = e.color || '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .6, Math.max(0, UNIT * (.3 + t * .6)), Math.max(0, UNIT * (.18 + t * .35)), 0, 0, 7); g.stroke() }
@@ -1906,7 +1908,7 @@
       g.globalCompositeOperation = 'source-over'; gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, `rgba(36,40,50,${.38 * ak})`); gr.addColorStop(1, 'rgba(36,40,50,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore();
     }
     let h = 7; for (const c of String(u.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    let dm = null; if (silFn && window.VfxKit?.choiceOf?.('death') === 'webgl') { try { dm = silFn({ to: { x: u.vu, y: u.vv } }) } catch (_) { } }   /* v98.1257 · the dissolve needs the body's silhouette */
+    let dm = null; if (silFn && window.VfxKit?.choiceOf?.('death') === 'webgl') { try { dm = silFn({ x: u.vu, y: u.vv }) } catch (_) { } }   /* v98.1257 · the dissolve needs the body's silhouette */
     if (window.VfxKit?.uses('death') && window.BattleVFX?.draw(
       { kind: 'death', seed: h, scale: big, maskCv: dm }, e / 2300, p, p, g, { w: UNIT }
     )) return;
@@ -2075,6 +2077,35 @@
     const tipUp = ['spear', 'staff', 'bow'].includes(wk), flatBack = wk === 'tome';   // blades, hammers: point / edge down · spears (and staves): point up
     g.save(); g.translate(left + size * (.5 + side * (['knife', 'tome', 'bow'].includes(wk) ? .2 : away ? .06 : .15)), top + size * (flatBack ? .62 : wk === 'knife' ? .52 : tipUp ? .56 : .38)); g.rotate(flatBack ? 0 : (side * (away ? 38 : -38) + (tipUp ? 0 : 180)) * Math.PI / 180); g.drawImage(i2, -W.pivot[0] * w, -W.pivot[1] * h, w, h); g.restore()
   }
+  /* v98.1543 · THE CASTING HAND: where the drawn picture holds out its hand, kept on the unit as an offset from its ground point (u._palm) · js/vfx-gl.js palmOf gathers the spell there.
+     o = { p (ground point), T0 (the transform before the picture's own), size, left, top, at {x,y} (a marked point) | aw {an, Wd} + wk (the weapon in the hand) | img + flip (o.left/top hold the shown picture) | mir (the canvas itself is mirrored) (measured from the picture) } */
+  const REACH = new WeakMap();   /* picture → { l, r: the hand on that side · f: the middle between the two soles } */
+  function reachOf(img, faceLeft) {   /* the farthest point of the figure on the side it faces, between the shoulder and the hip */
+    let r = REACH.get(img);
+    if (!r) {
+      r = { l: null, r: null, f: null };
+      try {
+        const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0, N, N); const d = q.getImageData(0, 0, N, N).data, on = (x, y) => d[(y * N + x) * 4 + 3] > 90;
+        let y0 = N, y1 = -1; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (on(x, y)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+        const a = Math.round(y0 + (y1 - y0) * .2), b = Math.round(y0 + (y1 - y0) * .58);
+        for (let y = a; y < b; y++) for (let x = 0; x < N; x++) if (on(x, y)) { if (!r.l || x < r.l.x) r.l = { x, y }; if (!r.r || x > r.r.x) r.r = { x, y } }
+        let f0 = N, f1 = -1; for (let y = Math.round(y1 - (y1 - y0) * .1); y <= y1; y++) for (let x = 0; x < N; x++) if (on(x, y)) { f0 = Math.min(f0, x); f1 = Math.max(f1, x) }
+        if (f1 > f0) r.f = { x: (f0 + f1 + 1) / 2 / N, y: (y1 - (y1 - y0) * .045) / N };
+        for (const k of ['l', 'r']) if (r[k]) r[k] = { x: (r[k].x + .5) / N, y: (r[k].y + .5) / N };
+      } catch (e) { }
+      REACH.set(img, r);
+    }
+    return { hand: faceLeft ? r.l : r.r, feet: r.f };
+  }
+  function notePalm(g, u, o) {
+    if (u.hp <= 0 || !['windup', 'strike', 'cast', 'guard'].includes(u.pose)) { u._palm = u._feet = null; return }
+    let at = o.at; const left = ['SW', 'NW'].includes(u.dir), R = o.img ? reachOf(o.img, left !== !!(o.flip || o.mir)) : null, M = o.T0.inverse().multiply(g.getTransform());
+    const shown = q => ({ x: o.flip ? 1 - q.x : q.x, y: q.y }), world = q => { const w = M.transformPoint(new DOMPoint(o.left + q.x * o.size, o.top + q.y * o.size)); return { x: w.x - o.p.x, y: w.y - o.p.y } };
+    u._feet = R?.feet ? world(shown(R.feet)) : null;
+    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, long = ['staff', 'spear'].includes(o.wk), L = long ? (W.fixed ? W.scale : A.h || W.scale || .63) * W.pivot[1] : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
+    if (!at && R?.hand) at = shown(R.hand);
+    u._palm = at ? world(at) : null;
+  }
   function drawHero(g, u, t) {
     const A = sprites(), p = project(u.vu, u.vv); let f = heroFrame(u, t); if (!A || !f) return;
     /* v98.1444 · STANCES (js/hero-stances.js): standing ready, the male lead holds the weapon he carries (pose by weapon group · bare guard without one) */
@@ -2094,7 +2125,7 @@
     if(live && (u._rdy || u.pose==='idle')) Object.assign(pm,readyMotion(u,t,true));
     if(live)i=live.body;
     const heldLeft=left+(live?(stance.flip?-1:1)*(live.x+live.dx)*size:0),heldTop=top+(live?(live.y+live.dy)*size:0);
-    shadow(g, p, UNIT * .26); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .26); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
     g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
@@ -2103,6 +2134,7 @@
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
     const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: (atk.keyBase || atk.name) + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
+    notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, wk: u.weapon, img: i, flip: !!f.flipImage });
     jobAura(g, u, p, size, t, false);
     if (stW) window.HeroStances.drawUnder(g, stance, stW, W, size, heldLeft, heldTop);
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
@@ -2163,8 +2195,9 @@
       if (!picture || !aw) return false;
       const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const left = -size / 2, top = -size * .9375, pm = poseMotion(u, t);
-      shadow(g, p, UNIT * .24);
+      const T0 = g.getTransform(); shadow(g, p, UNIT * .24);
       g.save(); g.translate(p.x + pm.dx * .45, p.y - (u.lift || 0));
+      notePalm(g, u, { p, T0, size, left, top, aw, wk: weapon, img: picture, flip: selected.flip });
       if (aw.an.layer !== 'over') window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top);
       g.save(); if (selected.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) }
       g.drawImage(picture, left, top, size, size); g.restore();
@@ -2183,10 +2216,11 @@
     const size = UNIT * CharSize.DRAW.ally * MAPK * (scale?.factor('battle', u.key) || 1) * (scale?.poseFactor(u.key, pose, null, u.dir) || 1);
     const left = -size / 2, top = -size * .94, cell = sheet.naturalWidth / 4;
     const pm = poseMotion(u, t), grip = art.grip;
-    shadow(g, p, UNIT * .24);
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .24);
     g.save();
     g.translate(p.x + pm.dx * .45, p.y - (u.lift || 0));
     if (art.flip) g.scale(-1, 1);
+    notePalm(g, u, { p, T0, size, left, top, aw: { an: grip, Wd: def }, wk: weapon });
     WA.draw(g, weaponImage, def, grip, size, left, top);
     g.drawImage(sheet, art.col * cell, art.row * cell, cell, cell, left, top, size, size);
     g.restore();
@@ -2220,9 +2254,10 @@
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_se_idle.webp`); useFlip = flip }
     shadow(g, p, UNIT * .24);
     if (!i) return; const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
-    g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .5); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
+    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .5); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : u.dir, pose);
+    notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
     const stowK = !OLDPOSE && u.hp > 0 && sprites() && (u.weapon || ALLYW[u.key]) && (u.walking || u._rdy || !FLOATPOSE.includes(actState(u, t).act)) ? (u.weapon || ALLYW[u.key]) : null, aAway = ['NE', 'NW'].includes(u.dir);   /* v98.1131 · the class weapon is stowed on the back unless the ally is really attacking */
     if (stowK && !aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .3 / (j + 1); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, -size / 2, -size * .94) }); g.restore() }   /* v98.1192 · smear: faint copies of the weapon a few ms behind */
@@ -2402,9 +2437,9 @@
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
     /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */
-    silFn = e => {
-      if (!e.to || window.BattlePolish?.quality === 'low') return null;
-      const u = st.units.find(x => Math.abs(x.vu - e.to.x) < .01 && Math.abs(x.vv - e.to.y) < .01); if (!u) return null;
+    silFn = at => {   /* the unit standing at `at`, drawn alone */
+      if (!at || window.BattlePolish?.quality === 'low') return null;
+      const u = st.units.find(x => Math.abs(x.vu - at.x) < .01 && Math.abs(x.vv - at.y) < .01); if (!u) return null;
       const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return null;
       const cw = g.canvas.width, ch = g.canvas.height, o = kbOff(u, t);
       if (!silCv) silCv = document.createElement('canvas'); if (silCv.width !== cw || silCv.height !== ch) { silCv.width = cw; silCv.height = ch }
@@ -2430,7 +2465,7 @@
   }
   const statusPass = (u, t, o) => {
     const k = stKeys(u); if (!k.length) return; const q = project(u.vu, u.vv), sh = UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1);
-    let m = null; try { m = silFn ? silFn({ to: { x: u.vu, y: u.vv } }) : null } catch (_) { }
+    let m = null; try { m = silFn ? silFn({ x: u.vu, y: u.vv }) : null } catch (_) { }
     if (!window.StatusGL.draw(g, k, q.x + o.x, q.y + o.y, sh, t, m, (u.id || '').length + 1)) stGLfail = true;
   };
   const tintPass = (u, t, o, fnDraw) => {   /* g is draw()'s own binding, so drawUnit(u) paints wherever g points */

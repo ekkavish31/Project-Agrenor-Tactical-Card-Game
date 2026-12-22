@@ -9,7 +9,7 @@
   const FRAG = `precision highp float;
 uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
-uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
+uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;
 uniform float u_dist;uniform float u_t;uniform float u_hit;uniform float u_blastScale;uniform float u_seed;
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
@@ -127,16 +127,16 @@ void main(){
    wc=mix(wc,s.rgb,s.a*.82*fade);wa=max(wa,s.a*.82*fade);
   }
   float rays=pow(sat(fbm(vec3(cos(an)*2.4,sin(an)*2.4,t*2.))*1.7-.3),2.);
-  sum+=vec3(1.4,4.,7.)*rays*exp(-r/(30.+ch*34.))*ch*fade*.35+vec3(1.6,3.2,4.2)*bell(d/(8.+ch*7.))*fade;
+  sum+=vec3(1.4,4.,7.)*rays*exp(-r/(30.+ch*34.))*ch*fade*.8+vec3(3.4,6.,7.8)*bell(d/(8.+ch*8.))*fade;
  }
  float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
  if(gathering>.001){
-  float r=72.+ch*12.;vec2 gc=caster+vec2(-64.,141.),gd=px-gc;
+  float r=72.+ch*12.;vec2 gc=u_feet,gd=px-gc;
   if(abs(gd.x)<115.&&abs(gd.y)<60.){
    vec2 q=gd/vec2(1.,.34);
    if(length(q)<r+12.){
     vec2 s=vec2(.25,.25/.34);
-    sum+=(seal(q+s,r,t)+seal(q-s,r,t)+seal(q+vec2(s.x,-s.y),r,t)+seal(q+vec2(-s.x,s.y),r,t))*.25*gathering;
+    sum+=(seal(q+s,r,t)+seal(q-s,r,t)+seal(q+vec2(s.x,-s.y),r,t)+seal(q+vec2(-s.x,s.y),r,t))*.25*gathering*(gd.y<0.?behindW:1.);
    }
    for(int k=0;k<3;k++){   // ripples running out from the centre of the seal
     float ph=fract(t*1.1+float(k)/3.);
@@ -166,7 +166,7 @@ void main(){
 
  // ---- release flare ----
  vec2 cq=px-caster;float rel=t>=.90?exp(-(t-.90)*45.):0.,windup=smoothstep(.48,.86,t)*(1.-smoothstep(.89,.96,t));
- sum+=vec3(1.6,3.8,6.)*(exp(-dot(cq,cq)/330.)+exp(-abs(cq.y)*.6-abs(cq.x)*.022)*.34)*(windup+rel)*.38;
+ sum+=vec3(1.6,3.8,6.)*(exp(-dot(cq,cq)/330.)+exp(-abs(cq.y)*.6-abs(cq.x)*.022)*.34)*(windup+rel)*.8;
  // ---- the water ball: it leaves the palm, a rough glossy sphere that spins and sheds drops, and flies to the target (the references: a glowing turbulent ball of water with drips) ----
  if(t>=.90&&t<u_hit+.05){
   float f=sat((t-.90)/max(.05,u_hit-.90)),age=t-.90,gone=1.-smoothstep(u_hit-.01,u_hit+.05,t);
@@ -212,7 +212,9 @@ void main(){
    bg=mix(bg,texture2D(u_bg,v_uv-off).rgb,bolt.a);
    wc=mix(wc,bolt.rgb,bolt.a*gone);wa=max(wa,bolt.a*gone);
   }
-  sum+=vec3(.05,.24,.46)*bell(rel/(70.*sk))*gone;
+  // the light it carries: a glow around the head and a sheen along the body
+  sum+=(vec3(.25,.95,1.7)*bell(rel/(62.*sk))*.75+vec3(.10,.50,1.05)*bell(rel/(130.*sk))*.6)*gone;
+  sum+=vec3(.20,.85,1.6)*bolt.a*(.35+.65*fbm(vec3(rel*.045,age*7.)))*gone*.55;
  }
  // ---- the strike on the target ----
  if(el>=0.){
@@ -221,10 +223,10 @@ void main(){
   vec2 q=(px-c0)/vec2(110.*sk,95.*sk);
   float edgeN=fbm(vec3(q*3.8,el*4.));
   float white=1.-smoothstep(.45,1.15,length(q)+(edgeN-.5)*.4);
-  sum+=vec3(.75,1.7,2.3)*white*flash+vec3(.10,.42,.75)*bell(q*.6)*exp(-el*6.5);
-  sum+=vec3(2.6,5.,8.)*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*9.)*.25;
+  sum+=vec3(5.6,8.2,10.6)*white*flash+vec3(.4,1.5,3.2)*bell(q*.6)*exp(-el*5.5);
+  sum+=vec3(2.6,5.,8.)*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*6.5)*.8;
   float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(el*20.)*.7))*1.6-.25),2.);
-  sum+=vec3(1.6,4.2,7.5)*rays*exp(-rr/(140.*sk))*exp(-el*8.)*.28;
+  sum+=vec3(1.6,4.2,7.5)*rays*exp(-rr/(140.*sk))*exp(-el*4.8)*.9;
   if(el<.7){   // an expanding dome of water: a refractive bubble
    float Rs=sk*(30.+200.*(1.-exp(-el*7.))),e2=(rr-Rs)/(sk*15.);
    float pressure=exp(-e2*e2)*exp(-el*4.),inside=(1.-smoothstep(Rs*.85,Rs,rr))*exp(-el*3.);
@@ -233,7 +235,7 @@ void main(){
    sum+=vec3(.3,.9,1.7)*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))+vec3(.06,.3,.6)*inside*(.5+.5*fbm(vec3(rv*.04,el*2.)));
   }
   vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
-  float light=bell(lq)*(.42*exp(-el*6.)+.12*exp(-el*2.));
+  float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));
   bg=bg*(1.+vec3(.2,.9,1.8)*light)+vec3(.01,.08,.2)*light;
   // ---- THE FLOOD: an uneven sheet of water spreads over the floor (off-centre, lobed), waves run out of it, rivulets creep along, drops land and ring ----
   float sdd=u_seed*43.7;
@@ -248,7 +250,7 @@ void main(){
   bg*=1.-patch*.30*wet;
   if(patch>.002){
    float nF=fbm(vec3(px*.03,el*.4));float rimF=exp(-pow((rEdge-.93)/.05,2.));
-   vec3 colF=waterShade(sat(rEdge*.9),nF,rimF*.10)+vec3(.5,.7,.8)*rimF*.5*nF;
+   vec3 colF=waterShade(sat(rEdge*.9),nF,rimF*.10)+vec3(1.2,2.1,2.7)*rimF*.6*(.4+.6*nF);
    float aF=patch*wet*mix(.22,.6,smoothstep(.4,.95,rEdge))*farB;
    wc=mix(wc,colF,aF);wa=max(wa,aF);
   }
@@ -259,7 +261,7 @@ void main(){
     float rw=fr+(fbm(vec3(cos(fan)*2.+kf,sin(fan)*2.,el*.8))-.5)*42.*sk;
     float crest=exp(-pow((rw-Rw)/(9.*sk),2.)),trough=exp(-pow((rw-Rw+18.*sk)/(13.*sk),2.));
     float fade=exp(-Rw/(320.*sk))*exp(-el*.5)*(1.-smoothstep(2.4,3.8,el))*patchW;
-    sum+=vec3(.30,.62,.80)*crest*fade*(.6+.6*hash(kf+3.))*farB;bg*=1.-trough*.22*fade*farB;
+    sum+=vec3(.7,1.7,2.4)*crest*fade*(.6+.6*hash(kf+3.))*farB;bg*=1.-trough*.22*fade*farB;
    }
   }
   for(int k=0;k<16;k++){   // drops landing: small rings that spread and fade
@@ -267,18 +269,18 @@ void main(){
    if(a>0.&&a<1.1){
     float a1=hash(kf+sdd+20.)*6.2832;vec2 pos=vec2(cos(a1),sin(a1))*(40.+hash(kf+sdd+21.)*190.)*sk;
     float rg=exp(-pow((length(fp-pos)-a*52.*sk)/(3.4*sk),2.))*(1.-a/1.1)*patchW;
-    sum+=vec3(.35,.65,.8)*rg*.7*farB;
+    sum+=vec3(.7,1.8,2.5)*rg*.85*farB;
    }
   }
   vec2 rp=(px-floorAt)/vec2(1.,.33);float rd=length(rp);
   float rid=1.-abs(2.*fbm(vec3(px*.045+vec2(el*.7,0.),el*.8))-1.);
-  sum+=vec3(.25,.60,.75)*pow(rid,6.)*patch*wet*.6;
+  sum+=vec3(.25,.95,1.35)*pow(rid,6.)*patch*wet*1.2*(1.-.6*smoothstep(.8,1.6,el));
   sum+=vec3(3.,3.4,3.8)*step(.94,n3(vec3(px*.33,floor(el*16.))))*patch*exp(-el*1.0);
   // THE END (~1.1 s after the strike): the water falls back into a second splash — a wave runs out over the floor, droplets burst
   if(el>1.05&&el<2.9){
    float e2=el-1.1;float Rw=sk*(20.+230.*(1.-exp(-e2*4.2)));
-   sum+=vec3(.3,.7,.95)*exp(-pow((rd-Rw)/(10.*sk),2.))*exp(-e2*2.4)*.9*step(0.,e2);
-   sum+=vec3(.2,.5,.7)*exp(-pow((el-1.12)/.09,2.))*bell((px-floorAt-vec2(0.,-40.*sk))/(vec2(130.,80.)*sk))*.8;
+   sum+=vec3(1.2,2.9,4.3)*exp(-pow((rd-Rw)/(10.*sk),2.))*exp(-e2*2.4)*.9*step(0.,e2);
+   sum+=vec3(.6,1.4,2.1)*exp(-pow((el-1.12)/.09,2.))*bell((px-floorAt-vec2(0.,-40.*sk))/(vec2(130.,80.)*sk))*.8;
   }
   // ---- THE SPLASH (references: glossy water forms, thick sheets flowing out to a pool, drop-tipped petals, fine strands + mist) ----
   // phase 0 at the strike; phase 1, a smaller splash of the falling water, at the end (~1.1 s later)
@@ -293,7 +295,7 @@ void main(){
    if(inP>.002){
     float nP=fbm(vec3(px*.035+vec2(el*.5,0.),el*.6));
     float rim=exp(-pow((rP-.9)/.07,2.));
-    vec3 colP=waterShade(sat(rP*.8),nP,0.)*.55+vec3(.55,.8,.95)*rim*smoothstep(.36,.62,nP)*.7;
+    vec3 colP=waterShade(sat(rP*.8),nP,0.)*.55+vec3(1.3,2.2,2.7)*rim*smoothstep(.30,.62,nP)*mix(.7,.35,smoothstep(.8,1.6,el));
     wc=mix(wc,colP,inP*.62*keepP);wa=max(wa,inP*.62*keepP);
    }
   }
@@ -318,6 +320,10 @@ void main(){
    }
    vec4 cf=crown(fw,1.,Rc,Hc*.80,le,sdd+3.,old);
    wc=mix(wc,cf.rgb,cf.a);wa=max(wa,cf.a);
+   {   // the flash of the strike stays inside the water: it glows from its foot up and dims as it falls
+    float in1=max(cb.a,cf.a),up=exp(-max(0.,-fw.y)/(95.*sk));
+    sum+=vec3(.16,.80,1.55)*in1*(.35+.85*up)*exp(-le*1.7)*amp*.85;
+   }
    for(int k=0;k<90;k++){   // a fine mist of tiny droplets thrown off the crown
     float fi=float(k),aa=le-.02-hash(fi+90.)*.18,lf=.35+hash(fi+91.)*.6;
     if(aa<0.||aa>=lf)continue;
@@ -327,9 +333,9 @@ void main(){
     vec2 tl=-(vel+vec2(0.,480.*sk*aa))*.016;
     float rr=(1.1+hash(fi+96.)*1.5)*sqrt(sk);
     float u=sat(dot(px-c,tl)/max(.5,dot(tl,tl))),sd=length(px-c-tl*u);
-    sum+=vec3(1.1,1.7,2.)*exp(-sd*sd/(rr*rr))*(1.-aa/lf)*.8;
+    sum+=vec3(1.4,2.8,3.8)*exp(-sd*sd/(rr*rr))*(1.-aa/lf)*.9;
    }
-   sum+=vec3(.15,.6,1.2)*bell((px-floorAt-vec2(0.,-60.*sk))/(vec2(150.,110.)*sk))*exp(-le*3.)*act*.30;   // the cool glow around the splash
+   sum+=vec3(.15,.6,1.2)*bell((px-floorAt-vec2(0.,-60.*sk))/(vec2(150.,110.)*sk))*exp(-le*2.)*act*.7;   // the cool glow around the splash
   }
   // droplets thrown out (the first splash) and, at the end, the second burst
   if(el<2.8&&abs(px.x-target.x)<360.&&px.y>target.y-320.&&px.y<floorAt.y+60.){
@@ -346,7 +352,7 @@ void main(){
     float u=sat(dot(px-c,tail)/max(1.,dot(tail,tail))),sd=length(px-c-tail*u);
     float streak=exp(-sd*sd/(rr2*rr2*.5))*.55;
     vec3 col=mix(vec3(.15,.7,1.3),vec3(2.6,3.2,3.8),exp(-pow(length(d2-vec2(-.35,-.4)),2.)*5.));
-    sum+=(col*blob*.75+vec3(.4,.9,1.2)*streak*.6)*(1.-a/life)*.95;
+    sum+=(col*blob+vec3(.4,1.4,2.2)*streak)*(1.-a/life)*.95;
    }
   }
   if(el>.15&&el<2.0){   // rain falling back
@@ -388,8 +394,8 @@ void main(){
   function draw(g, e, t01, p, a, cw) {
     const pr = prog(); if (!pr || !a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
-    const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 440, r: 480, t: 380, b: 320 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
+    const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 380, b: 320 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
-  root.WaterLanceGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
+  root.WaterLanceGL = { draw, ready: () => !!prog()?.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);
