@@ -535,7 +535,40 @@ def lv5():
     for j in range(8): put(out, boom(150 + 12 * j, 60, .42), H + .28 + .135 * j, .34)                 # what breaks out of the ground, one after another
     put(out, boom(95, 30, 1.6), E, 1.0); put(out, rush(1.4, 1600, 180), E + .02, .55); finish(room(out, .3, 1.9), 'lv5', .82)
 
+# ------------------------------------------------------------ THE SIGNATURE MOVES (v98.1561), on the clock of js/vfx-sig-gl.js TIME
+def swish(d, f0, f1, g=1.):   # a blade through the air: rises fast, thins out
+    n = int(d * SR); k = np.arange(n) / n; return (sweep_noise(n, f0, f1, .35) + .35 * hp(noise(n), 5200)) * np.minimum(1, k * 9) * np.exp(-k * 4.6) * g
+def glint(f, d, g=1.):        # struck glass / steel: a few partials that do not agree
+    t = t_of(d); return sum(np.sin(2 * np.pi * f * r * t) * np.exp(-t * (4 + 2.2 * r) / d) * a for r, a in ((1, .5), (2.76, .3), (5.4, .16), (8.9, .07))) * np.minimum(1, t / .002) * g
+def signature():
+    out = np.zeros(int(1.5 * SR)); H = .09   # two crossing cuts, then they burn open
+    put(out, swish(.24, 5200, 900), 0, .9); put(out, glint(1480, .5), H, .30); put(out, boom(210, 80, .22), H, .5)
+    put(out, swish(.26, 900, 5600), H + .10, .9); put(out, glint(1870, .55), H + .16, .28)
+    put(out, boom(170, 58, .5), H + .42, .75); put(out, glint(990, .7), H + .42, .22); put(out, hp(noise(int(.4 * SR)), 3800) * np.exp(-t_of(.4) * 12), H + .42, .35); finish(room(out, .16, .8), 'sig-m1', .72)
+    out = np.zeros(int(2.6 * SR)); H = .13   # the great cleave
+    put(out, swish(.34, 3200, 300), 0, 1.0); put(out, boom(130, 34, 1.2), H, 1.25); put(out, glint(620, .7), H, .25); put(out, rush(1.0, 1300, 160), H + .03, .5)
+    for j in range(9): put(out, boom(260 - 14 * j, 90, .13), H + .05 + .045 * j + .02 * (j % 3), .30)   # the ground tearing, away from him
+    for j in range(14): put(out, band(noise(int(.05 * SR)), 500, 2600) * np.exp(-t_of(.05) * 70), H + .45 + .055 * j + .02 * ((j * 7) % 5), .16)   # stones falling back
+    finish(room(out, .22, 1.3), 'sig-m2', .80)
+    out = np.zeros(int(2.4 * SR)); C, H = .42, .66   # the arrow of light
+    for j, f in enumerate((587, 784, 988, 1319)): put(out, glint(f, .6), .02 + .09 * j, .20)
+    put(out, drawn(.42), 0, .22); n = int(.24 * SR); put(out, sweep_noise(n, 900, 4200, .25) * np.linspace(.3, 1, n), C, .55)
+    put(out, boom(240, 90, .3), H, .65); put(out, glint(1760, .9), H, .34)
+    for j, f in enumerate((1319, 1175, 988, 880, 740, 659, 587)): put(out, glint(f, .7), H + .12 + .13 * j, .13)   # his strength going out of him
+    finish(room(out, .34, 1.7), 'sig-f1', .66)
+    out = np.zeros(int(3.4 * SR)); C, H = .54, .88   # the star, the wave, the stakes
+    put(out, drawn(.54), 0, .45)
+    for j, f in enumerate((440, 587, 659, 880, 1175)): put(out, glint(f, .8), .02 + .09 * j, .18)
+    n = int(.34 * SR); k = np.arange(n) / n; put(out, sweep_noise(n, 3000, 500, .3) * k ** 1.3, C, .75)
+    put(out, boom(120, 40, 1.1), H, 1.0); put(out, glint(880, 1.4), H, .30)
+    for w in range(3): put(out, rush(.7, 1500 - 250 * w, 260), H + .02 + .20 * w, .34 - .07 * w)
+    for j in range(15): put(out, glint(1250 + 95 * ((j * 7) % 11), .3), H + .09 + .030 * j, .15); put(out, boom(320, 140, .07), H + .09 + .030 * j, .16)   # the stakes going in
+    for j in range(16): put(out, glint(1900 + 170 * ((j * 5) % 13), .35), H + 1.50 + .30 * ((j * 7) % 16) / 16, .12)   # and breaking
+    finish(room(out, .32, 1.8), 'sig-f2', .74)
+
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'signature':
+    signature(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'levels':
     lv3(); lv4(); lv5(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'encounters':
@@ -544,4 +577,4 @@ if len(sys.argv) > 1 and sys.argv[1] == 'nature-chaos':
     nature(); chaos(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5(); signature()

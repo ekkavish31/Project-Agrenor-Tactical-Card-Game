@@ -548,7 +548,7 @@ void main(){
  vec3 color=(bg*trans+sum)*(1.-smokeAlpha)+smokeLight;
 
  color=color/(vec3(1.)+max(color-bg0,0.)*.43);
- vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,110.,min(ed.x,ed.y)));   /* the window edge never shows */
+ vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,mix(110.,430.,sat((u_blastScale-.5)/1.2)),min(ed.x,ed.y)));   /* the window edge never shows · v98.1561 the big blasts light a wide area: a wider fade */
  gl_FragColor=vec4(color,1.);
 }
 `;

@@ -284,7 +284,7 @@ void main(){
  }
  vec3 color=bg+sum;
  color=color/(vec3(1.)+max(color-bg0,0.)*.43);
- vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,110.,min(ed.x,ed.y)));
+ vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,max(110.,min(340.,u_size.x*.24)),min(ed.x,ed.y)));   /* v98.1561 · wider: the strike's light reached the window edge and showed as a box */
  gl_FragColor=vec4(color,1.);
 }
 `;
