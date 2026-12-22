@@ -454,7 +454,7 @@ vec3 clash(float n){n=fract(n);return n<.42?vec3(1.65,.22,.95):n<.68?vec3(1.75,.
   const prog = k => P[k] || (root.EvolveGL?.HEAD && root.VfxGL ? P[k] = root.VfxGL.make({ frag: root.EvolveGL.HEAD + FRAGS[k] }) : null);
   function fly(k, g, e, sec, p, a, cw) {
     const pr = prog(k); if (!pr) return false;
-    const s = cw / 217, h = e.h || cw * 1.32 * (e.scale || 1), H = h / s, C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - h * .5 }, G = e.feet || a, low = root.BattlePolish?.quality === 'low';
+    const s = cw / 217, h = (e.h || cw * 1.32 * (e.scale || 1)) * (e.size || 1), H = h / s, C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - h / (e.size || 1) * .5 }, G = e.feet || a, low = root.BattlePolish?.quality === 'low';
     const far = sec * 1000 < HIT + 120 || (k === 'earth' && sec * 1000 < HIT + 1250);   /* after the contact the window stays round the target */
     return pr.draw(g, { t: sec, s, caster: C, target: T, feet: p, box: far ? null : T, pad: { l: H * 1.7, r: H * 1.7, t: H * (k === 'holy' ? 4.4 : 1.55), b: H * 1.05 }, mask: e.maskCv, res: low ? .7 : 1.25, vec4: { ...V4[k], u_from: [G.x / s, G.y / s, 0, 0] }, u: { u_h: H, u_h1: H, u_seed: (((e.seed || 7) * .6180339) % 1 + 1) % 1 } });
   }

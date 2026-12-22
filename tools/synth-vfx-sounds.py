@@ -510,11 +510,38 @@ def encounter_night():
     put(out, hp(noise(int(1.2 * SR)), 4000) * (t_of(1.2) / 1.2) ** 2 * np.exp(-np.maximum(0, t_of(1.2) - .9) * 8), 1.0, .3)
     out = room(out, .4, 2.2); finish(out, 'encounter-night', peak=.7)
 
+# ------------------------------------------------------------ THE LEVELS (v98.1560): laid UNDER the element's own recording, on the level's own clock (js/vfx-great-gl.js LEVELS)
+def boom(f0, f1, d, g=1.):   # a deep blow: a falling sine with a torn front
+    t = t_of(d); y = np.sin(2 * np.pi * (f1 * t + (f0 - f1) / 9 * (1 - np.exp(-t * 9)))) * np.exp(-t * 3.2 / d)
+    return (y + band(noise(len(t)), 60, 900) * np.exp(-t * 9 / d) * .55 + band(noise(len(t)), 900, 5200) * np.exp(-t * 26 / d) * .22) * g
+def rush(d, f0, f1, g=1.):   # the wave that runs out over the ground
+    n = int(d * SR); t = t_of(d); return sweep_noise(n, f0, f1, .45) * np.minimum(1, t / .03) * np.exp(-t * 3 / d) * g
+def drawn(d, g=1.):          # power drawn in: grows and is cut off at the release
+    n = int(d * SR); k = np.arange(n) / n; return (sweep_noise(n, 120, 900, .5) * k ** 2.2 + lp(noise(n), 110) * k * .9) * np.minimum(1, (1 - k) * 30) * g
+def lv3():
+    out = np.zeros(int(2.4 * SR)); H = .80
+    put(out, boom(95, 38, .9), H); put(out, rush(.9, 900, 180), H + .03, .5); finish(room(out, .2, 1.1), 'lv3', .62)
+def lv4():
+    out = np.zeros(int(3.6 * SR)); H = 1.04; E = H + 1.05
+    put(out, drawn(.78), 0, .7); put(out, boom(105, 32, 1.3), H, 1.1); put(out, rush(1.1, 1000, 150), H + .03, .5)
+    n = int(1.05 * SR); w = np.arange(n) / SR; put(out, band(noise(n), 140, 700) * (.55 + .45 * np.sin(2 * np.pi * 5.2 * w)) * np.minimum(1, w / .2), H + .08, .42)   # the turning shape
+    put(out, boom(85, 34, 1.2), E, .8); put(out, rush(1.1, 1400, 200), E + .02, .5); finish(room(out, .26, 1.5), 'lv4', .72)
+def lv5():
+    out = np.zeros(int(4.6 * SR)); H = 1.30; E = H + 1.5
+    put(out, drawn(.80), 0, .6); n = int(.5 * SR); k = np.arange(n) / n
+    put(out, sweep_noise(n, 2600, 320, .3) * k ** 1.6 * 1.3 + lp(noise(n), 160) * k ** 2, .80, .9)   # it falls from the sky
+    put(out, boom(120, 27, 1.9), H, 1.35); put(out, boom(60, 24, 2.2), H + .06, .7); put(out, rush(1.4, 1100, 120), H + .03, .6)
+    n = int(1.6 * SR); w = np.arange(n) / SR; put(out, lp(noise(n), 190) * np.exp(-w * .9) * np.minimum(1, w / .08), H + .1, .9)
+    for j in range(8): put(out, boom(150 + 12 * j, 60, .42), H + .28 + .135 * j, .34)                 # what breaks out of the ground, one after another
+    put(out, boom(95, 30, 1.6), E, 1.0); put(out, rush(1.4, 1600, 180), E + .02, .55); finish(room(out, .3, 1.9), 'lv5', .82)
+
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'levels':
+    lv3(); lv4(); lv5(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'encounters':
     encounter_boss(); encounter_ambush(); encounter_night(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'nature-chaos':
     nature(); chaos(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5()
