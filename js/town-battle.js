@@ -1793,7 +1793,7 @@
   const stKeys = u => { const k = Object.keys(u.sts || {}); if (u.stun) k.push('freeze'); if (u.slowed) k.push('shock'); return k };
   const stGLon = () => !stGLfail && !!window.StatusGL?.ready?.() && window.BattlePolish?.quality !== 'low';   /* set by draw() each frame · see the silhouette note there */
   const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL|webgl)$/;
-  const gathering = (e, now) => now - e.start < (window.VfxKit?.timingOf?.(e.kind)?.cast ?? 900);   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) */
+  const gathering = (e, now) => { const tm = window.VfxKit?.timingOf?.(e.kind); return !!tm && now - e.start < (tm.cast ?? 900) };   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) · a weapon blow gathers nothing: its mask is the target from the start */
   function fxDraw(g, now) {
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of effects) {
