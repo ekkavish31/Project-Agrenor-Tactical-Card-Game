@@ -163,7 +163,7 @@ void main(){
 #define CHIPLIT .15
 ` + LIB + `
  vec2 G=u_from.xy,gw=u_feet-G;float gl=max(length(gw),1.);vec2 gd=gw/gl;
- if(length(gw)>H*.2){   /* v98.1561 · a spell that falls from the sky has no crack on its way (with no way the crack's light filled the whole window) */
+ if(length(gw)>H*.2){   /* v98.1562 · a spell that falls from the sky has no crack on its way (with no way the crack's light filled the whole window) */
   vec2 l=vec2(dot(px-G,gd),dot(px-G,vec2(-gd.y,gd.x)));float x=l.x/gl,shown=step(0.,x)*smoothstep(f+.01,f-.03,x)*(1.-smoothstep(.6,1.2,el))*step(x,1.);
   float jag=(n3(vec3(l.x*.055,sd,1.))-.5)*H*.13+(n3(vec3(l.x*.19,sd,2.))-.5)*H*.05,w=H*(.012+.026*n3(vec3(l.x*.09,sd,5.)))*(1.-smoothstep(.2,1.,el)*.7),y=abs(l.y-jag);
   float cr=(1.-smoothstep(w*.7,w*1.3,y))*shown*behind,lip=exp(-pow((y-w*1.7)/(w*.7),2.))*shown*behind*step(l.y,jag);

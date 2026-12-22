@@ -1,4 +1,4 @@
-/* v98.1561 · THE SIGNATURE MOVES of the two leads and the leap, each with a picture of its own (before, they borrowed the knife, the sword, the dark spell, the lightning and the spear, pressed into .65 s).
+/* v98.1562 · THE SIGNATURE MOVES of the two leads and the leap, each with a picture of its own (before, they borrowed the knife, the sword, the dark spell, the lightning and the spear, pressed into .65 s).
    Brother: gold steel. sigLightM = two crossing cuts, then the cuts burn open · sigHeavyM = one great cleave that splits the ground behind the target.
    Sister: blue and violet starlight. sigLightF = an arrow of light that bends after its target and winds round it · sigHeavyF = a star that falls, a wave over the ground, and stakes of light that pin everyone in it.
    diveTrail = the air torn open behind a leap, and the dust where it lands.

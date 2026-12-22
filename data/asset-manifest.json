@@ -131125,6 +131125,181 @@
     "group": "characters"
    },
    "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-unarmed-ne",
+   "file": "assets/characters/hero-female/stance/unarmed-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance, fists raised in a light guard, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: battle-ready stance, fists raised in a light guard, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ยืนสู้มือเปล่า",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-unarmed",
+   "animPlan": "hero-female",
+   "animKey": "stance-unarmed",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-one-hand-ne",
+   "file": "assets/characters/hero-female/stance/one-hand-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance holding a one-handed sword forward in the right hand, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: battle-ready stance holding a one-handed sword forward in the right hand, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ดาบ / มีด / เรเปียร์",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-one-hand",
+   "animPlan": "hero-female",
+   "animKey": "stance-one-hand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-one-hand-ne-grip",
+   "file": "assets/characters/hero-female/stance/one-hand-ne-grip.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-female-stance-one-hand-ne: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: grip guide mask for hero-female-stance-one-hand-ne: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ดาบ / มีด / เรเปียร์ · ชั้นม่วงจุดจับของ",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-female-stance-one-hand-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-one-hand",
+   "animPlan": "hero-female",
+   "animKey": "stance-one-hand.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-heavy-ne",
+   "file": "assets/characters/hero-female/stance/heavy-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance holding a heavy two-handed hammer resting on the shoulder, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: battle-ready stance holding a heavy two-handed hammer resting on the shoulder, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · ค้อน / ขวาน / ท่อนไม้",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-heavy",
+   "animPlan": "hero-female",
+   "animKey": "stance-heavy",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-heavy-ne-grip",
+   "file": "assets/characters/hero-female/stance/heavy-ne-grip.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-female-stance-heavy-ne: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: grip guide mask for hero-female-stance-heavy-ne: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · ค้อน / ขวาน / ท่อนไม้ · ชั้นม่วงจุดจับของ",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-female-stance-heavy-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-heavy",
+   "animPlan": "hero-female",
+   "animKey": "stance-heavy.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-long-ne",
+   "file": "assets/characters/hero-female/stance/long-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "battle-ready stance holding a long spear diagonally with both hands, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: battle-ready stance holding a long spear diagonally with both hands, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn, same body proportions, scale, framing and feet position as the battle stance sheet; both feet planted. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
+   "usedIn": "สนามรบ · หอก / ไม้เท้า",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-long",
+   "animPlan": "hero-female",
+   "animKey": "stance-long",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-long-ne-grip",
+   "file": "assets/characters/hero-female/stance/long-ne-grip.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "grip guide mask for hero-female-stance-long-ne: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
+   "prompt": "Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines. Subject: grip guide mask for hero-female-stance-long-ne: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
+   "usedIn": "สนามรบ · หอก / ไม้เท้า · ชั้นม่วงจุดจับของ",
+   "note": "ท่ายืนสู้ถืออาวุธ (สนามรบ) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-female-stance-long-ne: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
+   "view": "NE",
+   "pose": "stance-long",
+   "animPlan": "hero-female",
+   "animKey": "stance-long.grip",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female"
   }
  ],
  "studioReviews": {

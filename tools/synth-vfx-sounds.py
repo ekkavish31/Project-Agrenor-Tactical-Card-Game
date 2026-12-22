@@ -535,7 +535,7 @@ def lv5():
     for j in range(8): put(out, boom(150 + 12 * j, 60, .42), H + .28 + .135 * j, .34)                 # what breaks out of the ground, one after another
     put(out, boom(95, 30, 1.6), E, 1.0); put(out, rush(1.4, 1600, 180), E + .02, .55); finish(room(out, .3, 1.9), 'lv5', .82)
 
-# ------------------------------------------------------------ THE SIGNATURE MOVES (v98.1561), on the clock of js/vfx-sig-gl.js TIME
+# ------------------------------------------------------------ THE SIGNATURE MOVES (v98.1562), on the clock of js/vfx-sig-gl.js TIME
 def swish(d, f0, f1, g=1.):   # a blade through the air: rises fast, thins out
     n = int(d * SR); k = np.arange(n) / n; return (sweep_noise(n, f0, f1, .35) + .35 * hp(noise(n), 5200)) * np.minimum(1, k * 9) * np.exp(-k * 4.6) * g
 def glint(f, d, g=1.):        # struck glass / steel: a few partials that do not agree

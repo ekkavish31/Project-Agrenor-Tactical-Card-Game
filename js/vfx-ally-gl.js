@@ -1,4 +1,4 @@
-/* v98.1561 · THE WEAPON COMPANIONS' SIGNATURE SKILLS, each with a picture of its own (before, they showed the ordinary blow of their weapon). Same engine, helpers and clock as js/vfx-sig-gl.js; the rules (ALLY_SKILL in js/flat-battle.js) name the picture in `look`.
+/* v98.1562 · THE WEAPON COMPANIONS' SIGNATURE SKILLS, each with a picture of its own (before, they showed the ordinary blow of their weapon). Same engine, helpers and clock as js/vfx-sig-gl.js; the rules (ALLY_SKILL in js/flat-battle.js) name the picture in `look`.
    allyTwin (Mil) = two quick green-steel cuts, one for each hit · allyAxe (Sigrid) = one chop from overhead: the ground bursts round the target and the blast is thrown on past him, the way he is pushed
    allyAim (Ren) = the wind gathers in the bow, the shot tears the air and goes through · allyShade (Nadia) = shadow rises behind the target and the cut comes out of it · allySnare (Berg) = the bolt bursts into ropes that wind round him and are pegged to the ground */
 (function (root) {

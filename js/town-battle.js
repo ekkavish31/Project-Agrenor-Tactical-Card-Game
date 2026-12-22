@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1560';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1562';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -977,7 +977,7 @@
       async evolve(id) { const u = st.units.find(x => x.id === id), E = u && EVOLVE[u.kind], N = E && MON[E[0]]; if (!N || busy) return 'no'; u.evo = { kind: E[0], tier: E[1], line: N.el, name: N.name, hp: N.hp, atk: N.atk, move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 }; const steps = []; FB.evolveNow(st, u, steps); busy = true; try { await playSteps0(steps) } finally { busy = false } refresh(); return 'ok' },
       /* v98.1548 · one effect on a unit, as the battle plays it (recording / checks) */
       fx(kind, toId, fromId, o = {}) { const t = st.units.find(u => u.id === toId), a = st.units.find(u => u.id === fromId) || t; if (!t) return false; if (o.pose) a.pose = o.pose; fx(kind, t, a, o); if (kind !== 'heal' || a === t) impact(t, kind, kind === 'heal' || kind === 'shield' ? false : { from: a }); return true },
-      /* v98.1561 · a companion's own skill, and a boss's great skill, through the real turn code (recording / checks) */
+      /* v98.1562 · a companion's own skill, and a boss's great skill, through the real turn code (recording / checks) */
       async skill(id, targetId) { const a = st.units.find(u => u.id === id); if (!a || busy) return 'no'; a.cd = 0; st.spent = 0; st.turn = 'hero'; if (targetId) st.target = targetId; const why = FB.skillBlock(st, a); if (why) return why; await allySkillAct(id); return 'ok' },
       async boss(id) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2; const steps = []; if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
       screen: id => { const u = st.units.find(x => x.id === id); return u ? screenOf(u) : null },
@@ -1247,7 +1247,7 @@
     } else if (r.shielded.length) {
       await cinematic(a, a, async () => { a.pose = 'guard'; await wait(200); for (const x of r.shielded) { fx('shield', x.unit, x.unit, {}); impact(x.unit, 'shield', false); floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true); await wait(140) } shake(6, 220); await wait(500); a.pose = 'idle' }, { z: 1.5, bars: false, lead: 220, tail: 120 });
     } else {
-      const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0); holdHp(r.hits.map(x => x.target)); holdSts({ status: r.stun && { unit: r.stun, kind: 'freeze' }, statuses: r.statuses });   /* v98.1561 · the ice or the bonds appear with the blow, not before it */
+      const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0); holdHp(r.hits.map(x => x.target)); holdSts({ status: r.stun && { unit: r.stun, kind: 'freeze' }, statuses: r.statuses });   /* v98.1562 · the ice or the bonds appear with the blow, not before it */
       await cinematic(a, t, async () => {
         a.dir = dirTo(a, t); a.pose = 'windup'; if (cine) { cine.z += .15; cine.speed = 4 } await chargeAttack(a); const PA = profOf(a); { a.pose = 'strike'; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(a, t) * 1.6 * (PA ? PA.roll / 1.4 : 1)); if (PA?.shake) shake(PA.shake, 140); } lines(t, 220);
         { const fxo = { scale: 1.2, level: 5, color: '#9fd4ff' }, look = r.look && window.SigGL?.ready(r.look) ? r.look : r.fx, lead = fxHit(look, t, a, fxo); if (PA && KFX_MELEE.has(r.fx)) await wait(Math.max(0, PA.strikeMs - lead)); fx(look, t, a, fxo); await wait(lead) }   /* v98.1539 · the hit lands on the effect's contact */
@@ -1810,7 +1810,7 @@
     sigLightF: ['dark', 0], sigHeavyF: ['lightning', .26]
   };
   function specialArt(g, e, t, p, a) {
-    if (window.SigGL?.has(e.kind) && window.SigGL.draw(e.kind, g, e, t, p, a, UNIT)) return true;   /* v98.1561 · the signature moves and the leap have their own pictures; the painted stand-ins below are only for machines without WebGL */
+    if (window.SigGL?.has(e.kind) && window.SigGL.draw(e.kind, g, e, t, p, a, UNIT)) return true;   /* v98.1562 · the signature moves and the leap have their own pictures; the painted stand-ins below are only for machines without WebGL */
     const spec = SPECIAL_ART[e.kind];
     const battle = window.BattleVFX;
     if (!spec || !battle) return false;
