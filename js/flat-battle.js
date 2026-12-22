@@ -451,6 +451,7 @@
   function aiActCore(st, u) {
     const steps = [], opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
     if (u.stun) { u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
+    if (u.side === 'monster' && (u.hold || u.stay) && guardPost(st, u, steps)) return steps;   /* v98.1551 */
     if (u.boss && u.side === 'monster' && bossTurn(st, u, steps)) return steps;   /* v97.20 */
     /* a healer companion mends the most hurt friend in reach (walking closer if needed) instead of attacking */
     if (u.side === 'hero' && u.healer) {
@@ -493,6 +494,17 @@
     }
     if (tgt) { st.cur = u; const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
     return steps;
+  }
+  /* ---------- v98.1551 · guards of a fixed scene keep their posts (fields on the unit, from js/set-pieces.js enemies) ----------
+     hold: N  = stands still until a foe is within N cells or it has been hurt; then it fights as usual for the rest of the battle, and so do the guards sharing its `post`
+     stay     = never leaves its spot: hits what comes into range (a stone-thrower on a ledge)
+     → true when the turn is used up */
+  function guardPost(st, u, steps) {
+    if (u.hold && !u.woke && (u.hp < u.maxHp || opponents(st, u).some(o => dist(o, u) <= u.hold))) for (const f of st.units) if (f === u || (u.post && f.side === u.side && f.post === u.post)) f.woke = true;
+    if (u.hold && u.woke) return false;
+    const tgt = targets(st, u).sort((a, b) => a.hp - b.hp)[0];
+    if (!tgt) { u.face = faceOf(u, foe(st, u)); steps.push({ unit: u, type: 'hold' }); return true }
+    st.cur = u; const at = strike(st, u, tgt); steps.push({ unit: u, type: 'attack', target: tgt, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }); return true;
   }
   /* ---------- v97.20 · boss mechanics (B1): FFT-style tells and specials ----------
      • enrage once under 50 % HP: hits ×1.25, +1 move · • every 3rd turn a special, announced the turn before ("⚠ กำลังรวบรวมพลัง"):
