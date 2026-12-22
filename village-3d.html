@@ -250,7 +250,9 @@ const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000); C.layers.enab
 // v98.1523 · the SAME play camera as the 2D village (village-town.html resize(): fit scale min(W/1800, H/950) × 1.55 × CharSize.TOWN_ZOOM, the creator's
 // zoom of 16 Dec), turned into screen px per metre (one 2D map px = 0.03006 px per metre at ppu 1) — characters and houses keep their 2D size on screen
 const mapUnits = SH.CELL0 * 0.7906 / 31.305;
-const ppu2D = () => CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits;
+// R19 stands a step further back (user, 22 Dec 2026: "too close and the miniature feeling goes; the sample pictures are too far"): about a third less zoom,
+// but never under 30 px a metre, and a tall phone screen, which already sees that far, stays as it was. The wheel reaches the old distance and the pictures'.
+const ppu2D = () => { const k = CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits; return LENS ? Math.min(k, Math.max(k * .68, 30)) : k };
 let turns = 0, yawShow = 0, zoomRatio = 1, ppu = +Q.get('ppu') || ppu2D();
 const RIGHT = new THREE.Vector3(), DOWN = new THREE.Vector3();
 const compass = makeCompass(d => turn(d));
@@ -406,7 +408,7 @@ R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse
 R.domElement.addEventListener('pointerleave', () => { hoverP = null; FARM?.hover(null) });
 addEventListener('wheel', e => {
   if (busy() || e.target !== R.domElement) return;
-  zoomRatio = Math.max(.82, Math.min(1.3, ppu / ppu2D() * Math.exp(-e.deltaY * .001)));
+  zoomRatio = Math.max(LENS ? .7 : .82, Math.min(LENS ? 1.5 : 1.3, ppu / ppu2D() * Math.exp(-e.deltaY * .001)));
   ppu = ppu2D() * zoomRatio;
 }, { passive: true });
 addEventListener('resize', () => {
