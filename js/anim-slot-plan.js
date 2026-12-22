@@ -1,7 +1,7 @@
 /* v98.1445 · ANIMATION SLOT PLAN — the list of character animation pictures that are planned (TODO §62).
    One template list (SETS) + a list of characters that use it. tools/add-anim-slots.cjs expands this into Asset Studio slots
    (manifest assets, category 'anim-<character>'), so the editor shows every planned picture as an empty slot with its prompt,
-   and the slot fills when a file is dropped in. Another character (female lead, companion, monster) = one more CHARACTERS row.
+   and the slot fills when a file is dropped in. Another character (companion, monster) = one more CHARACTERS row.
 
    Slot fields
      key      unique inside the set → slot id '<character>-<key>-<dir>[-<frame>]'
@@ -76,8 +76,13 @@
   };
   const CHARACTERS = {
     /* owner = the character in Asset Studio › Animation (js/studio-catalog.js owner) · variant = the hero look it belongs to (js/studio-variants.js) */
-    'hero-male': { omit: ['run', 'blink'], name: 'ตัวเอกชาย', base: 'assets/characters/hero-male/', set: 'hero', style: 'hero', size: [384, 384], owner: { id: 'hero', name: 'ตัวหลัก · Hero', group: 'characters' }, variant: 'male' }
-    /* later: 'hero-female': { name:'ตัวเอกหญิง', base:'assets/characters/hero-female/', set:'hero', style:'hero', size:[384,384] } */
+    'hero-male': { omit: ['run', 'blink'], name: 'ตัวเอกชาย', base: 'assets/characters/hero-male/', set: 'hero', style: 'hero', size: [384, 384], owner: { id: 'hero', name: 'ตัวหลัก · Hero', group: 'characters' }, variant: 'male' },
+    'hero-female': {
+      name:'ตัวเอกหญิง', base:'assets/characters/hero-female/', set:'hero', size:[384,384],
+      owner:{id:'hero',name:'ตัวหลัก · Hero',group:'characters'}, variant:'female',
+      promptStyle:'Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines.',
+      include:['village-look-left','village-look-right','village-stretch','village-yawn','village-crouch','village-hips','weight-shift','item-use','victory']
+    }
   };
   const category = id => 'anim-' + id;
   /* Thai row name of a slot key in the editor ('stance-one-hand' → 'ยืนสู้ · ดาบ / มีด / เรเปียร์') */
@@ -88,16 +93,22 @@
     const c = CHARACTERS[id]; if (!c) return [];
     const out = [];
     for (const s of SETS[c.set] || []) for (const dir of s.dirs) {
-      if (c.omit?.includes(s.key)) continue; // Arz uses shader eyelids and has no run requirement.
+      if (c.omit?.includes(s.key) || (c.include && !c.include.includes(s.key))) continue;
       const n = s.frames || 1;
       for (let f = 1; f <= n; f++) {
         const sub = t => t.replace(/\{dir\}/g, dir).replace(/\{f\}/g, f);
         const sid = id + '-' + s.key + '-' + dir + (n > 1 ? '-' + f : '');
         const row = { id: sid, file: c.base + sub(s.file), group: s.group, key: s.key, view: dir.toUpperCase(), wired: !!s.wired, subject: sub(s.subject), use: s.use, size: c.size };
+        // Only the sword victory has a separate mask in the heroine's first set.
+        if(id==='hero-female'){
+          if(s.key==='item-use') row.subject='Drinking a small red glass potion, rim touching lips, right hand holding the bulb, left arm relaxed, '+POSE;
+          if(s.key==='victory') row.subject=(f===1?'Celebrating with an empty raised right fist':'Celebrating with a raised sword in her right hand, '+GRIP)+', '+POSE;
+          if(s.key.startsWith('village-')) row.subject=row.subject.replaceAll(' his ',' her ');
+        }
         if (n > 1) Object.assign(row, { clip: id + '.' + s.key + '.' + dir, frame: f, frames: n });
         out.push(row);
         const held = /^(stance-(wand|orb|tome)|cast-(wand|orb))$/.test(s.key);
-        if (s.guide) out.push(Object.assign({}, row, { id: sid + '-grip', file: row.file.replace(/\.webp$/, '-grip.webp'), guideOf: sid, clip: undefined, frame: undefined, frames: undefined,
+        if (s.guide && (id!=='hero-female'||(s.key==='victory'&&f===2))) out.push(Object.assign({}, row, { id: sid + '-grip', file: row.file.replace(/\.webp$/, '-grip.webp'), guideOf: sid, clip: undefined, frame: undefined, frames: undefined,
           heldLayer: held, subject: held ? 'Transparent painted item layer for '+sid+', fingers excluded, aligned to body.' : 'grip guide mask for ' + sid + ': only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position' }));
       }
     }

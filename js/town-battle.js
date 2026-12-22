@@ -1096,7 +1096,7 @@
   async function heroAction(r) {
     const h = FB.hero(st), m = r.target || FB.monster(st); h._far = !r.leap && !!m && m !== h && FB.dist(h, m) > (h.weapon === 'spear' ? 2 : 1); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
     if (r.self) {
-      const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card) && heroLookOf(h)==='male';
+      const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card);
       if(drink) h._act={kind:'drink'};
       try {
       h.pose = r.guard ? 'guard' : 'idle'; fx(r.fx, h, h, { color: r.heal ? '#7fe08a' : '#f4d36a' }); if (r.card === 'climb') fx('climbUp', h); if (r.card === 'perch') fx('perchFlag', h); impact(h, r.fx, false); h.flashUntil = 0;
