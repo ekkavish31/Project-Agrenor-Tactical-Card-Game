@@ -86,6 +86,7 @@ import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1533';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
+import { makeLens } from './js/town3d/clay.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
@@ -176,10 +177,14 @@ for (const P of PLACES) if (P.walkOnly) P.loc = { id: P.key, name: P.name }; els
 PLACES.filter(P => P.gate).forEach(P => { const i = TM ? 4 : P.ids[0] === 'exit:gate1' ? 1 : 4; P.loc = { id: P.ids[0], name: P.name }; EXITS3D[i] = { ...uvOf(P.stand), name: P.name } });
 
 // ---- renderer, scene, town
-const R = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' });
-let PR = LOW ? 1 : Math.min(devicePixelRatio, 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// 22 Dec 2026 · phones drew the town at one pixel per CSS px without smoothing and the screen blew it up 2–3 times: broken edges, blurred people (user).
+// Now up to 2 device px per CSS px everywhere, within a pixel budget that a phone's screen fits in.
+const fitPR = () => Math.min(devicePixelRatio, 2, LOW ? Math.max(1.5, Math.sqrt(1.7e6 / (innerWidth * innerHeight))) : 2);
+let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
+const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 r18?.materials(MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
@@ -404,7 +409,7 @@ addEventListener('wheel', e => {
   ppu = ppu2D() * zoomRatio;
 }, { passive: true });
 addEventListener('resize', () => {
-  R.setSize(innerWidth, innerHeight);
+  R.setSize(innerWidth, innerHeight); LENS?.size(innerWidth, innerHeight, PR);
   if (!Q.has('ppu') || zoomRatio !== 1) ppu = ppu2D() * zoomRatio;
 });
 document.addEventListener('keydown', () => sendGame('input'), { capture: true });
@@ -572,7 +577,8 @@ function autoQuality() {
   if (navigator.webdriver || !townActive || document.hidden || busy() || performance.now() - T0 < 8000) { slow = 0; return }   // test browsers render in software: never judge them
   slow = fps < 24 ? slow + 1 : 0; if (slow < 8) return; slow = 0;
   if (R.shadowMap.enabled) { R.shadowMap.enabled = false; sun.castShadow = false; S.traverse(o => { if (o.material) o.material.needsUpdate = true }); QUAL = 'ไม่มีเงา' }
-  else if (PR > 1) { PR = 1; R.setPixelRatio(1); R.setSize(innerWidth, innerHeight); QUAL = 'ไม่มีเงา · ความคมปกติ' }
+  else if (LENS?.on) { LENS.on = false; QUAL = 'ไม่มีเงา · ไม่มีเลนส์' }
+  else if (PR > 1.3) { PR = Math.max(1.3, PR * .75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); QUAL = 'ไม่มีเงา · ความคมปกติ' }
 }
 let last = performance.now(), frames = 0, acc = 0, fps = 0;
 const label = $('label');
@@ -595,19 +601,20 @@ function frame(t) {
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
   TOWARD.set(Math.sin(Math.PI / 4 + yawShow), Math.tan(Math.PI / 6) * Math.SQRT2, Math.cos(Math.PI / 4 + yawShow)).normalize();
   if (townActive && !document.hidden) paintHero(t);
-  if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, sharp: Math.max(LOW ? 1 : 1.5, PR), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
+  if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
   if (SHOTQ.length) { runShots(); camera() }
-  R.render(S, C); overlay(t);
+  if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
+  overlay(t);
   // name of the place under the mouse or in front of the hero
   // v98.1533 · the 2D village's place card (bottom right) instead of a floating name: full when pointing at a place, dimmed at a door
   { const at = PLACES.find(P => Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), show = !busy() && !document.getElementById('townMap') && !$('arrival').open; HUD.hover(show ? hoverP || (path.length ? null : at) : null, !hoverP); HUD.tick() }
   frames++; acc += raw; if (acc >= 0.5) { fps = frames / acc; frames = 0; acc = 0; autoQuality() }
-  if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${R.info.render.triangles} สามเหลี่ยม · ${R.info.render.calls} draw · ${QUAL}`;
+  if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${(LENS?.on && LENS.stats || R.info.render).triangles ?? LENS.stats.tris} สามเหลี่ยม · ${(LENS?.on && LENS.stats || R.info.render).calls} draw · ${QUAL}`;
   requestAnimationFrame(frame);
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
 const lite = on => { S.traverse(o => { if (o.isInstancedMesh) o.visible = !on }); R.shadowMap.enabled = !on && !LOW; S.traverse(o => { if (o.material) o.material.needsUpdate = true }) };
-window.V3D = { lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: R.info.render.calls, tris: R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D = { lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);

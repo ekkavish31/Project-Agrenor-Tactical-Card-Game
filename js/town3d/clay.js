@@ -1,0 +1,112 @@
+// The hand-made miniature look of a 3D town (user, 22 Dec 2026, with eight photographs of clay and resin model villages: "it still looks like a
+// program's picture, not a clay miniature; up close the surfaces and edges look sharp, rough and broken"). Two parts, used by village-3d.html:
+//   clayWalls(THREE, m) / clayGround(sh)   the surface: painted detail calmed down, soft hand-pressed lumps, walls and roofs a little out of true
+//   const lens = makeLens(THREE, R, { low })   the photograph: smooth edges, shade in the corners, warm soft tones, soft focus at the top and bottom
+//     lens.size(w, h, pr) · lens.render(S, C, ppu, night) draws the town (camera layer 0), then the 2D characters (layer 1) sharp on top
+// Phones get the same surface and a lighter lens (fewer samples).
+
+let lumps = null;
+/** a small tiling picture of smooth random directions: one look-up gives the push of a thumb in clay */
+function lumpTexture(THREE) {
+  if (lumps) return lumps;
+  const N = 128, d = new Uint8Array(N * N * 4), grid = (n, s) => { const a = []; for (let i = 0; i < n * n * 3; i++) { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; a.push((s >>> 0) / 4294967296 * 2 - 1) } return a };
+  const L = [[8, .62, grid(8, 11)], [21, .38, grid(21, 47)]], ease = t => t * t * (3 - 2 * t);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let c = 0; c < 3; c++) {
+    let v = 0; for (const [n, k, g] of L) { const fx = x / N * n, fy = y / N * n, i = fx | 0, j = fy | 0, u = ease(fx - i), w = ease(fy - j), q = (a, b) => g[((b % n) * n + a % n) * 3 + c]; v += k * ((q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - w) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * w) }
+    d[(y * N + x) * 4 + c] = 128 + v * 127;
+  }
+  for (let i = 3; i < d.length; i += 4) d[i] = 255;
+  lumps = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); lumps.wrapS = lumps.wrapT = THREE.RepeatWrapping; lumps.magFilter = THREE.LinearFilter; lumps.minFilter = THREE.LinearMipmapLinearFilter; lumps.generateMipmaps = true; lumps.needsUpdate = true;
+  return lumps;
+}
+
+const LUMP = (k, where = 'vClay') => `{vec3 L=texture2D(clayLumps,${where}.xz*.42+${where}.y*vec2(.31,.53)).rgb+texture2D(clayLumps,${where}.zx*1.27+${where}.y*vec2(1.13,.71)).rgb*.6-.8;normal=normalize(normal+mat3(viewMatrix)*L*${k});}`;
+
+/** buildings, props and set stones: every opaque material that shares the painted atlas */
+export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen = .8 } = {}) {
+  const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    prior(sh, r); sh.uniforms.clayLumps = { value: lumpTexture(THREE) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClay;').replace('#include <project_vertex>', `
+      vec4 clayW=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+       clayW=instanceMatrix*clayW;
+      #endif
+      clayW=modelMatrix*clayW;vClay=clayW.xyz;
+      clayW.xyz+=vec3(sin(clayW.y*1.7+clayW.z*.9)+.5*sin(clayW.y*3.9-clayW.x*1.3),sin(clayW.x*1.5+clayW.z*1.1),sin(clayW.y*1.9+clayW.x*1.1)+.5*sin(clayW.y*3.3+clayW.z*1.7))*${lean.toFixed(3)}*smoothstep(.4,2.,clayW.y);
+      vec4 mvPosition=viewMatrix*clayW;gl_Position=projectionMatrix*mvPosition;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vClay;uniform sampler2D clayLumps;')
+      .replace('#include <map_fragment>', `#ifdef USE_MAP
+       {vec4 fineP=texture2D(map,vMapUv);fineP.rgb=mix(fineP.rgb,texture2D(map,vMapUv,3.).rgb,${calm.toFixed(2)});diffuseColor*=fineP;}
+      #endif`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + LUMP(lump.toFixed(2)))
+      .replace('#include <lights_physical_fragment>', `roughnessFactor=min(roughnessFactor,${sheen.toFixed(2)});\n#include <lights_physical_fragment>`)
+      .replace('#include <opaque_fragment>', 'if(!(dot(outgoingLight,vec3(1.))>=0.&&dot(outgoingLight,vec3(1.))<200.))outgoingLight=diffuseColor.rgb*.35;\n#include <opaque_fragment>');   // a sliver triangle can give a broken number: one white or black dot, spread by the blur
+  };
+  m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen]; m.needsUpdate = true;
+}
+
+/** leaf cards: smooth edges and calmer colour inside each leaf, so a tree reads as model foliage and not as cut paper */
+export function clayLeaves(THREE, m) {
+  const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    prior(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+      {vec4 leafP=texture2D(map,vMapUv),soft=texture2D(map,vMapUv,2.5);leafP.rgb=mix(leafP.rgb,soft.rgb/max(soft.a,.35)*min(1.,soft.a+.35),.6);diffuseColor*=leafP;}
+    #endif`);
+  };
+  m.customProgramCacheKey = () => key + '|clay-leaf'; m.alphaToCoverage = true; m.needsUpdate = true;
+}
+
+/** the ground shader of js/town3d/r18.js (it has `wp`, metres): softer pictures of grass and soil, and the same lumps */
+export function clayGround(THREE, sh) {
+  sh.uniforms.clayLumps = { value: lumpTexture(THREE) };
+  sh.fragmentShader = sh.fragmentShader.replace(/texture2D\((g[1-6]),([^;]*?)\)\.rgb/g, 'texture2D($1,$2,1.7).rgb').replace('#include <common>', '#include <common>\nuniform sampler2D clayLumps;')
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 gp=vec3(wp.x,0.,wp.y);' + LUMP('.42', 'gp') + '}');
+}
+
+export function makeLens(THREE, R, { low = false } = {}) {
+  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 } };
+  const N = low ? 7 : 14, B = low ? 14 : 36;
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 px;uniform float range,ppm,night,focus,shade;
+     float d(vec2 q){return texture2D(depth,q).r;}
+     float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
+     vec3 pick(vec2 q){vec3 s=texture2D(src,q).rgb;return vec3(s.r>=0.?min(s.r,4.):0.,s.g>=0.?min(s.g,4.):0.,s.b>=0.?min(s.b,4.):0.);}
+     void main(){float z=d(v),r=blurOf(v.y);vec3 c=pick(v);
+      if(r>.7){vec3 sum=c;float n=1.;for(int i=0;i<${B};i++){float a=float(i)*2.39996323,t=sqrt((float(i)+.5)/${B}.);vec2 q=v+vec2(cos(a),sin(a))*t*r*px;vec3 s=pick(q);float w=1.+.6*smoothstep(.8,2.,max(s.r,s.g));sum+=s*w;n+=w;}c=sum/n;}
+      if(shade>0.){float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.0002,.0002),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.0002,.0002),near=0.,wide=0.;
+       float turn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
+       for(int i=0;i<${N};i++){float a=float(i)*2.39996323+turn,t=sqrt((float(i)+.5)/${N}.);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+ppm*.22*t),q=o*(3.+ppm*1.1*t);
+        float s=(z+dx*p.x+dy*p.y-d(v+p*px))*range,w=(z+dx*q.x+dy*q.y-d(v+q*px))*range;
+        near+=smoothstep(.02,.25,s)*(1.-smoothstep(.7,1.6,s));wide+=smoothstep(.12,1.2,w)*(1.-smoothstep(3.,6.,w));}
+       float k=shade/${N}.;c*=mix(vec3(1.),vec3(.52,.40,.34),clamp(near*k*1.3,0.,1.)*.42);c*=mix(vec3(1.),vec3(.55,.47,.47),clamp(wide*k*1.4,0.,1.)*.42);}
+      gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      vec3 q=gl_FragColor.rgb;float l=dot(q,vec3(.2126,.7152,.0722));q=mix(vec3(l),q,mix(.97,.95,night));
+      q*=mix(mix(vec3(.97,.98,1.05),vec3(1.05,1.005,.92),smoothstep(.02,.5,l)),vec3(1.),night);
+      q=mix(q,sqrt(max(q,0.)),.13*(1.-night));q=q*.965+vec3(.022,.018,.015);q*=1.-.14*smoothstep(.42,.86,length((v-.5)*vec2(1.,.92)));gl_FragColor.rgb=q;
+      #include <colorspace_fragment>
+      gl_FragDepth=z;}` }));
+  quad.frustumCulled = false; const PS = new THREE.Scene(); PS.add(quad); const PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  let rt = null, W = 0, H = 0;
+  const lens = {
+    on: true, u,
+    size(w, h, pr) {
+      const a = Math.round(w * pr), b = Math.round(h * pr); if (a === W && b === H) return; W = a; H = b; rt?.depthTexture.dispose(); rt?.dispose();
+      rt = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples: 4 }); rt.depthTexture = new THREE.DepthTexture(a, b, THREE.UnsignedIntType);
+      u.src.value = rt.texture; u.depth.value = rt.depthTexture; u.px.value.set(1 / a, 1 / b);
+    },
+    /** ppm = device px per metre */
+    render(S, C, ppm, night) {
+      if (!lens.on || !rt) { R.setRenderTarget(null); R.render(S, C); return }
+      if (R.domElement.width !== W || R.domElement.height !== H) lens.size(R.domElement.width, R.domElement.height, 1);   // always the canvas' own size
+      u.ppm.value = ppm; u.night.value = night; u.range.value = C.far - C.near; const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
+      C.layers.set(0); R.setRenderTarget(rt); R.autoClear = true; R.render(S, C); lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
+      R.setRenderTarget(null); R.render(PS, PC);
+      C.layers.set(1); S.background = null; R.autoClear = false; R.shadowMap.autoUpdate = false; R.render(S, C);
+      C.layers.mask = mask; S.background = back; R.autoClear = auto; R.shadowMap.autoUpdate = sh;
+    },
+  };
+  return lens;
+}
