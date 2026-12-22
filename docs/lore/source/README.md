@@ -1,5 +1,11 @@
 # แหล่งต้นฉบับ Lore ของ Agrenor
 
+## Lore v15 (รับ 22 ธ.ค. 2026 · ฉบับล่าสุด — ใช้ก่อน v10)
+
+- `AGRENOR_Lore_v15.docx` → `AGRENOR_Lore_v15.md` · SHA-256 `97b15a22daea1b45f379cbffb701a07795b7c9f5a6d6f7f3b3a236bd16bf9dc9`
+- `Agrenor_Modern_Lore_v15.docx` → [`../MODERN-LORE-V15.md`](../MODERN-LORE-V15.md) · SHA-256 `cfac36f78890fbcb5b4b65b0af255b320f43f814dc4c232255e4345dad65d5a3`
+- สรุปสิ่งที่เปลี่ยนจาก v10 และผลต่อเกม: [`../LORE-V15-CHANGES-TH.md`](../LORE-V15-CHANGES-TH.md)
+
 ## เอกสารยุคปัจจุบันที่รับเพิ่ม 7 พ.ย. 2026
 
 - `Agrenor_Current_Era_Complete_Canon.docx` → ฉบับข้อความ [`../CURRENT-ERA-CANON.md`](../CURRENT-ERA-CANON.md): ส่วน A อนุมัติแล้ว ส่วน B เป็น game baseline ส่วน C เป็นข้อจำกัด

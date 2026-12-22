@@ -18,7 +18,7 @@
   /* ตัวอักษร: t เต็นท์ · f รั้วไม้ · p เสาหิน · # กำแพง(boulder) · . พื้น · + ที่กำบัง(เศษหิน) · ~ โคลนเลือดช้า · 1 2 พื้นสูงระดับ 1/2 · b กำแพงกระดูก */
   const TILE = { '#': { k: 'blocked', prop: 'boulder' }, b: { k: 'blocked', prop: 'bones' }, '.': { k: 'normal' }, '+': { k: 'cover' }, '~': { k: 'slow' }, 1: { k: 'normal', level: 1 }, 2: { k: 'normal', level: 2 }, t: { k: 'blocked', prop: 'tent' }, f: { k: 'blocked', prop: 'barricade' }, p: { k: 'blocked', prop: 'pillar' },
     /* v98.569 · town dressing (street / plaza scenes): x = wall with no picture · H house · S red stall · T blue stall · k crates · r barrel · z sacks · c cart · y hay · L lamp post · w well · V veg stand · B bench (cover) · F flower box (cover) */
-    M: { k: 'blocked', level: 4 }, m: { k: 'blocked', level: 1, prop: 'boulder' }, n: { k: 'blocked', level: 1 },   /* v98.1551 · M cliff top (no picture: the ground itself rises) · m rocks on a low rise · n the same rise, bare (outer rim) */
+    M: { k: 'blocked', level: 4 }, m: { k: 'blocked', level: 1, prop: 'boulder' }, n: { k: 'blocked', level: 1 },   /* v98.1554 · M cliff top (no picture: the ground itself rises) · m rocks on a low rise · n the same rise, bare (outer rim) */
     x: { k: 'blocked' }, H: { k: 'blocked', prop: 'house' }, S: { k: 'blocked', prop: 'stallR' }, T: { k: 'blocked', prop: 'stallB' }, k: { k: 'blocked', prop: 'crates' }, r: { k: 'blocked', prop: 'barrel' }, z: { k: 'blocked', prop: 'sacks' }, c: { k: 'blocked', prop: 'cart' }, y: { k: 'blocked', prop: 'hay' }, L: { k: 'blocked', prop: 'lamp' }, w: { k: 'blocked', prop: 'well' }, V: { k: 'blocked', prop: 'vegstand' }, B: { k: 'cover', prop: 'bench' }, F: { k: 'cover', prop: 'flowerbox' } };
 
   /* ===================================================================================================
@@ -77,7 +77,7 @@
      ศัตรูได้เปรียบ: จำนวนเยอะ · หัวหน้ายึดที่สูง (ระดับ 2) · ทุก 3 รอบแตรเรียกโจรมาเสริมจากฝั่งตะวันออก (ไม่เกิน 4)
      คำตอบ (ต้องคิด): ตัดแตรก่อน (เสียงดังเรียกกำลังเสริมต่อไม่ได้) แล้วค่อยกดหัวหน้า · ใช้โขดหินกั้นทางเดี่ยวให้พวกมันมาทีละตัว · อย่าปีนที่สูงตอนยังโดนล้อม
      =================================================================================================== */
-  /* v98.1551 · redrawn for tactics: 21×21 open canyon → 17×17 with THREE ways in, each with its own price
+  /* v98.1554 · redrawn for tactics: 21×21 open canyon → 17×17 with THREE ways in, each with its own price
        ถนนกลาง   shortest · one-cell gate (0,−2) between two barricades · under the stone-thrower on the ledge
        ชะง่อนผาเหนือ  level 3 ledge above the road: takes the thrower and the north horn, comes down BEHIND the captain · narrow, a fall costs 15 HP
        ร่องน้ำใต้  long and muddy, out of the thrower's reach · the south horn · a side stair (2,0)–(2,1) opens behind the gate
@@ -117,7 +117,7 @@
     ],
     waves: { everyRounds: 3, first: 4, mouths: [{ u: 8, v: -2, horn: 'horn1' }, { u: 8, v: 1, horn: 'horn2' }], kind: 'bandit', per: 1, cap: 5, needAnchor: true, capBy: 'wave' }, waveHint: 'เสียงแตรดังจากฝั่งตะวันออก — รอบหน้าโจรจะมาเสริม',
     cutStun: false, cutSay: '📯 แตรเงียบแล้ว — กำลังเสริมเรียกไม่ได้อีก เหลือแต่หัวหน้ากับพวกที่อยู่ตรงนี้', cutLog: 'แตรสัญญาณถูกทำลาย — ไม่มีกำลังเสริมอีก',
-    talk: { rounds: { 4: [{ who: 'helga', emo: 'worry', text: 'แตรดังแล้ว! พวกเสริมกำลังลงมาจากหน้าผาตะวันออก — ตัดแตรให้เร็วที่สุด' }] },   /* v98.1021 · event at the first horn call (round 4 since v98.1551) */
+    talk: { rounds: { 4: [{ who: 'helga', emo: 'worry', text: 'แตรดังแล้ว! พวกเสริมกำลังลงมาจากหน้าผาตะวันออก — ตัดแตรให้เร็วที่สุด' }] },   /* v98.1021 · event at the first horn call (round 4 since v98.1554) */
       cut: [{ who: 'helga', emo: 'happy', text: 'แตรเงียบแล้ว! ไม่มีใครมาเสริมอีก เหลือแค่พวกที่ยืนอยู่ตรงนี้' }], half: [{ who: 'hero', emo: 'angry', text: 'หัวหน้าเริ่มเสียกระบวนแล้ว — กดต่อ!' }],
       win: [{ who: 'helga', emo: 'worry', text: 'เปิดเกวียนเถอะ… คนข้างในต้องได้ออกมาสูดอากาศสักที' }, { who: 'helga', emo: 'neutral', text: 'ถ้าพวกเขาถาม บอกว่าผู้แสวงบุญรอรุ่งอรุณเปิดให้ … ไม่ใช่ทหาร ไม่ใช่สมาคม แค่คนที่รอเหมือนกัน' }], lose: [{ who: 'helga', emo: 'worry', text: 'ถอย! ถอยไปทางช่องเขาก่อน!' }] },
     intro: [
@@ -377,7 +377,7 @@
           if (r >= W.first - 1 && (r - W.first + 1) % W.everyRounds === 0 && r < W.first + W.everyRounds * 9) steps.push({ type: 'say', unit: who, text: sc.waveHint || sc.hints[2] });
           if (r >= W.first && (r - W.first) % W.everyRounds === 0) {
             const alive = st.units.filter(u => u.side === 'monster' && u.kind === W.kind && (W.capBy !== 'wave' || u.fromWave) && api.alive(u)).length; let room = W.cap - alive; const wi = st.waveN = (st.waveN || 0) + 1, per = Array.isArray(W.per) ? W.per[Math.min(wi - 1, W.per.length - 1)] : W.per;
-            for (const m of W.mouths) if (!m.horn || rs.some(x => x.sceneId === m.horn)) /* v98.1551 · a mouth may belong to one horn: that horn silenced = nobody comes from there */ for (let i = 0; i < per && room > 0; i++) { const p = nearestFree(st, m); if (!p) continue; const nu = api.mk(W.kind, p, { fromWave: r }); if (nu) { st.units.push(nu); room--; st.log.push(sc.waveLog || 'สัตว์ทมิฬไหลลงมาจากอุโมงค์เหนือ'); steps.push({ type: 'spawn', unit: nu, text: 'สัตว์ทมิฬมาเสริม!' }) } }
+            for (const m of W.mouths) if (!m.horn || rs.some(x => x.sceneId === m.horn)) /* v98.1554 · a mouth may belong to one horn: that horn silenced = nobody comes from there */ for (let i = 0; i < per && room > 0; i++) { const p = nearestFree(st, m); if (!p) continue; const nu = api.mk(W.kind, p, { fromWave: r }); if (nu) { st.units.push(nu); room--; st.log.push(sc.waveLog || 'สัตว์ทมิฬไหลลงมาจากอุโมงค์เหนือ'); steps.push({ type: 'spawn', unit: nu, text: 'สัตว์ทมิฬมาเสริม!' }) } }
           }
         }
         return steps;

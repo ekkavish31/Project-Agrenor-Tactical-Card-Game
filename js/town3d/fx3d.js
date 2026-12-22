@@ -145,10 +145,10 @@ export function buildFX(THREE, S, L, MODELS, opt = {}) {
     poolMat = new THREE.ShaderMaterial({ uniforms: { uNight: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `varying vec2 vU; varying float vS; uniform float uT; void main(){ vU=uv*2.-1.; vS=instanceMatrix[3].x*.37+instanceMatrix[3].z*.71; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }`,
       fragmentShader: `varying vec2 vU; varying float vS; uniform float uNight; uniform float uT; void main(){ float r=dot(vU,vU); if(r>1.)discard;
-        float fl=.94+.06*sin(uT*1.9+vS*9.); float a=(exp(-r*2.2)*.85+exp(-r*12.)*.25)*(1.-r)*uNight*fl;
+        float fl=.94+.06*sin(uT*1.9+vS*9.); float a=(exp(-r*2.2)*.85+exp(-r*12.)*.25)*(1.-r)*uNight*fl*${(opt.poolGain ?? 1).toFixed(2)};
         vec3 c=mix(vec3(1.,.7,.36),vec3(1.,.42,.12),smoothstep(0.,.7,r)); gl_FragColor=vec4(c*a,a); }` });
     const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), poolMat, pools.length), M4 = new THREE.Matrix4();
-    pools.forEach((o, i) => m.setMatrixAt(i, M4.makeScale(o.r, 1, o.r).setPosition(o.x, 0.06, o.z)));
+    pools.forEach((o, i) => m.setMatrixAt(i, M4.makeScale(o.r, 1, o.r).setPosition(o.x, opt.poolY ?? 0.06, o.z)));
     m.frustumCulled = false; m.renderOrder = 2; S.add(m); mats.push(poolMat);
   }
 

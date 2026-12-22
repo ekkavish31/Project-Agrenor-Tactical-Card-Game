@@ -56,11 +56,12 @@ export function makeActors(THREE, S, opt = {}) {
   }
   let used = 0, cur = null;
   // list: drawables {x, y, draw(g)} in the page's map pixels (project()); o.k = map px → screen px; o.ppu = screen px per metre;
+  // o.size = character scale of the page when it is not the village's (sub-maps draw people bigger)
   // o.feet(d) → [x, z] ground point; o.toward = unit vector from the ground to the camera (the quad is pulled 0.5 m toward it, so its own
   // feet are not cut by the ground or a kerb just behind them); o.sharp = texture px per screen px (device density); o.native = the art's
   // own px per map px (no point drawing finer); o.onScreen([x, z]) → false skips a character far off screen
   function draw(list, o) {
-    const MS = Math.max(0.2, window.MapScale.get('village')), EW = SW * MS / 1.45, EH = SH * MS / 1.45;
+    const MS = o.size || Math.max(0.2, window.MapScale.get('village')), EW = SW * MS / 1.45, EH = SH * MS / 1.45;
     const res = Math.max(0.5, Math.min(o.native || 6, o.k * (o.sharp || 1.5)));   // texture px per map px
     const w = Math.ceil(EW * res), h = Math.ceil(EH * res);
     let k = 0;

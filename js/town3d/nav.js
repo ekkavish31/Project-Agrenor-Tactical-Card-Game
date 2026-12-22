@@ -14,6 +14,11 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35, speedAt = null } = {
     free[j * N + i] = W.hit(x, z, rad) ? 0 : 1;
     if (speedAt) { const v = speedAt(x, z) || 1; slow[j * N + i] = 1 / v; if (v > vmax) vmax = v }
   }
+  // the ground of a box looked at again, after something there came or went (farm3d.js)
+  function refresh(x0, z0, x1, z1) {
+    const [i0, j0] = cellOf(x0, z0), [i1, j1] = cellOf(x1, z1);
+    for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N - 1, i1); i++) free[j * N + i] = W.hit(...centre(i, j), rad) ? 0 : 1;
+  }
   const cellOf = (x, z) => [Math.floor((x + half) / step), Math.floor((z + half) / step)];
   const centre = (i, j) => [-half + (i + 0.5) * step, -half + (j + 0.5) * step];
   const ok = (i, j) => i >= 0 && j >= 0 && i < N && j < N && free[j * N + i] === 1;
@@ -81,5 +86,5 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35, speedAt = null } = {
     return out;
   }
   const speedOf = (x, z) => { const [i, j] = cellOf(x, z); return i >= 0 && j >= 0 && i < N && j < N ? 1 / slow[j * N + i] : 1 };
-  return { N, step, free, ok, cellOf, centre, nearestFree, clear, findPath, speedOf, lineTime };
+  return { N, step, free, refresh, ok, cellOf, centre, nearestFree, clear, findPath, speedOf, lineTime };
 }

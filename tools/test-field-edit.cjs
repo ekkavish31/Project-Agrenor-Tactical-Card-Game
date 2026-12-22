@@ -33,7 +33,11 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   if (tree) { treeDest = await p.evaluate(({ u, v }) => { for (let r = 3; r < 9; r++) for (const [du, dv] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r]]) { const a = u + du, b = v + dv, cs = [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]], F = FieldHeight; if (cs.every(([x, y]) => { const c = FIELD.cells.get(FIELD.key(x, y)); return c && c.k === 'normal' && !c.big && Math.abs(x) <= FIELD.R && Math.abs(y) <= FIELD.R && !TownBattle.state().units.some(z => z.u === x && z.v === y) }) && new Set(cs.map(([x, y]) => F.sub(x, y))).size === 1) return { u: a, v: b } } return null }, tree);
     ok(!!treeDest, 'a free flat 2×2 spot exists for the tree');
     if (treeDest) { const s1 = await scr(tree.u + 1, tree.v + 1), s2 = await scr(treeDest.u + .5, treeDest.v + .5);
-      await p.mouse.move(s1.x, s1.y - 60); await p.mouse.down(); await p.mouse.move(s2.x, s2.y - 10, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(200);
+      /* the monsters and allies stand on random cells at every load, and a click takes a unit before a prop (js/field-edit.js pick): hold the tree at a point no unit covers */
+      const units = await p.evaluate(() => TownBattle.state().units.filter(u => u.hp > 0).map(u => ({ u: u.vu ?? u.u + .5, v: u.vv ?? u.v + .5 }))), at = await Promise.all(units.map(u => scr(u.u, u.v))), k = await p.evaluate(() => scale * zoom * (window.FIELD_K || 1.5));
+      const covered = (x, y) => at.some(q => Math.abs(x - q.x) < 34 * k && y - q.y > -100 * k && y - q.y < 18 * k);
+      const [gx, gy] = [[0, -60], [0, -95], [22, -60], [-22, -60], [22, -95], [-22, -95], [0, -30], [0, -130]].find(([x, y]) => !covered(s1.x + x, s1.y + y)) || [0, -60];
+      await p.mouse.move(s1.x + gx, s1.y + gy); await p.mouse.down(); await p.mouse.move(s2.x, s2.y - 10, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(200);
       const r = await p.evaluate(({ a, b }) => ({ oldFree: [...FIELD.cells.values()].filter(c => c.u >= a.u && c.u <= a.u + 1 && c.v >= a.v && c.v <= a.v + 1).every(c => c.k === 'normal' && !c.big), newTree: !!FIELD.cells.get(FIELD.key(b.u, b.v))?.big?.anchor, ops: FieldEdit.ops().length }), { a: tree, b: treeDest });
       ok(r.oldFree && r.newTree && r.ops === 2, 'dragging the tree frees the old 2×2 and fills the new one') } }
   /* undo / redo */

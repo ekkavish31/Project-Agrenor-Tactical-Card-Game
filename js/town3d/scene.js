@@ -154,7 +154,8 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   };
   const box = (o, fill) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const x = c[0] + u[0] * h[0] * a + v[0] * h[1] * b, z = c[1] + u[1] * h[0] * a + v[1] * h[1] * b; i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z)) }); g.closePath(); g.fillStyle = fill; g.fill() };
   const rows = (o, step, w, col, a) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * PM; for (let t = -h[1] + step / 2; t < h[1]; t += step) { g.beginPath(); for (const e of [-1, 1]) { const x = c[0] + u[0] * h[0] * e * 0.96 + v[0] * t, z = c[1] + u[1] * h[0] * e * 0.96 + v[1] * t; e < 0 ? g.moveTo(px(x), px(z)) : g.lineTo(px(x), px(z)) } g.stroke() } g.restore() };
-  for (const F of L.fields || []) {   // crop strips: soil base, rows along the long side
+  for (const F of L.fields || []) { if (F.tiles) continue;   // tiles: the home farm draws its own (farm3d.js)
+   // crop strips: soil base, rows along the long side
     box(F, { wheat: '#b8a052', green: '#6e9a3a', soil: '#7a5a3a' }[F.crop]);
     rows(F, 0.9, 0.38, { wheat: '#d6bf68', green: '#86b048', soil: '#5f4329' }[F.crop], 0.8);
   }
@@ -209,7 +210,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   let draws = 0;
   if (opt.roads3d !== false) draws += buildRoads(THREE, S, L, { size: N >= 4096 ? 1024 : 512 }).draws;
 
-  if (GD) draws += buildTufts(THREE, S, L, F, D, grassMask(cv, HALF, F), rnd, { max: opt.tufts ?? (N >= 4096 ? 9000 : 4500), clumps: N >= 4096 ? 700 : 350 }).draws;   // 3D grass tufts, one draw
+  if (GD) draws += buildTufts(THREE, S, L, F, D, offTiles(L, grassMask(cv, HALF, F)), rnd, { max: opt.tufts ?? (N >= 4096 ? 9000 : 4500), clumps: N >= 4096 ? 700 : 350 }).draws;   // 3D grass tufts, one draw
 
   // ---- every placement, grouped by model → instanced meshes
   // grouped by model and by a 24 m ground cell, so the camera skips the cells it cannot see (a walk view shows a few)
@@ -273,11 +274,16 @@ export function thinFoliage(geo, keep) {
 
 // ---- walk blocks: every placed model's site.json blocks (boxes and circles) in world metres, for collision.
 // Returns { hit(x, z, r) → true when a circle of radius r at (x, z) overlaps a block }.
+// no grass tufts on the home farm's crop tiles
+function offTiles(L, mask) {
+  const T = (L.fields || []).filter(f => f.tiles); if (!T.length) return mask;
+  return (x, z) => mask(x, z) && !T.some(({ c, h, ax: [u, v] }) => Math.abs((x - c[0]) * u[0] + (z - c[1]) * u[1]) < h[0] && Math.abs((x - c[0]) * v[0] + (z - c[1]) * v[1]) < h[1]);
+}
 export function townBlocks(L, info) {
   const B = [], cell = 8, grid = new Map(), key = (i, j) => i * 4096 + j;
   const put = (b, x0, z0, x1, z1) => { for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++) for (let j = Math.floor(z0 / cell); j <= Math.floor(z1 / cell); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b) } };
   const place = (m, x, z, a, s = 1, trunkOnly = false) => {
-    const I = info[m]; if (!I) return;
+    const I = info[m], from = B.length; if (!I) return [];
     const c = Math.cos(a), sn = Math.sin(a), tr = (bx, bz) => [x + (bx * c + bz * sn) * s, z + (-bx * sn + bz * c) * s];   // three.js rotation.y
     const list = I.blocks?.length ? I.blocks : [{ x: (I.min[0] + I.max[0]) / 2, z: (I.min[1] + I.max[1]) / 2, w: (I.max[0] - I.min[0]) * 0.8, d: (I.max[1] - I.min[1]) * 0.8 }];
     for (const k of list) {
@@ -287,6 +293,7 @@ export function townBlocks(L, info) {
       const hx = k.w / 2 * s, hz = k.d / 2 * s, e = Math.abs(hx * c) + Math.abs(hz * sn), f = Math.abs(hx * sn) + Math.abs(hz * c);
       const b = { cx, cz, hx, hz, c, s: sn, m }; B.push(b); put(b, cx - e, cz - f, cx + e, cz + f);
     }
+    return B.slice(from);
   };
   for (const b of L.buildings) place(b.model, b.x, b.z, b.rot, b.s || 1);
   for (const p of L.props) place(p.model, p.x, p.z, p.rot);
@@ -294,7 +301,7 @@ export function townBlocks(L, info) {
   const hit = (x, z, r) => {
     const seen = new Set();
     for (let i = Math.floor((x - r) / cell); i <= Math.floor((x + r) / cell); i++) for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) for (const b of grid.get(key(i, j)) || []) {
-      if (seen.has(b)) continue; seen.add(b);
+      if (b.off || seen.has(b)) continue; seen.add(b);
       const dx = x - b.cx, dz = z - b.cz;
       if (b.r != null) { if (dx * dx + dz * dz < (b.r + r) ** 2) return true; continue }
       const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c;   // into the block's own frame (inverse of the turn above)
@@ -303,7 +310,8 @@ export function townBlocks(L, info) {
     }
     return false;
   };
-  return { hit, count: B.length, near: (x, z, d) => B.filter(b => Math.hypot(b.cx - x, b.cz - z) < d) };
+  // add / drop: a thing that comes or goes while playing (the home farm, farm3d.js) · call NAV.refresh for the ground under it
+  return { hit, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
 }
 
 // ---- land plot painter (18 Dec 2026 · towngen lotPlan): yard surfaces, edges and footpath materials on the ground canvas.

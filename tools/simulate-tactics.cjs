@@ -1,4 +1,4 @@
-/* v98.1551 · Does a fixed scene really offer different ways to win? Plays one scene with several PLANS (routes / orders of targets) and prints them side by side.
+/* v98.1554 · Does a fixed scene really offer different ways to win? Plays one scene with several PLANS (routes / orders of targets) and prints them side by side.
      node tools/simulate-tactics.cjs [scene=convoyPass] [runs=12] [level=8,12]        MAPS=<path of another set-pieces.js> to compare with an older layout
    A plan = the hero's list of goals, done in order: a cell to reach ({u,v}) or an enemy to kill ('horn1', 'cap', or '*' = the nearest). The companions follow the hero while
    walking and charge once the target is within 4 cells. The bot plays its strongest card each time, so it stays below a careful player: read the numbers AGAINST each other. */
