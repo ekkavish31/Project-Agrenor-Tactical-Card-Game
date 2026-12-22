@@ -7,7 +7,7 @@ const {THREE,GLTFLoader}=window.THREE3,W=innerWidth,H=innerHeight;
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;document.body.append(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x343f30);
 const C=new THREE.OrthographicCamera(-1,1,1,-1,-1000,1000);
-const original=await fetch('./art-production/fernvale-r18d-layout.json').then(r=>r.json());
+const original=await fetch('./art-production/fernvale-r18d-layout'+({wild:'-farm-wild',repaired:'-farm-repaired'}[new URLSearchParams(location.search).get('farm')]||'')+'.json').then(r=>r.json());
 // Western home district: actual baked Fernvale home, Mira, inn, mill and bakery. Padded asset bounds avoid pop-out at the camera edges.
 // Existing placement coordinates, IDs, facings, collision boxes and road control points are unchanged.
 // ?group=shop adds one trial group next to the home district (building + its yard props + the ground round it);

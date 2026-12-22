@@ -29,11 +29,15 @@ sq=lambda m,x,z,rot,**k:L['props'].append(dict(model=m,x=round(F[0]+x,2),z=round
 L['trees']=[t for t in L['trees'] if not(abs(t['x']-F[0])<11.5 and abs(t['z']-F[1])<9.2)]
 for sx in(-1,1):
  for sz in(-1,1):
-  a=atan2(sz*.80,sx);x,z=7.5*cos(a),7.5*sin(a);sq('plaza-bench',x,z,atan2(-x,-z))                     # a curved bench in each corner, facing the water
-  for b in(a-.60*sx*sz,a+.60*sx*sz):sq('kit-street-lamp',8.0*cos(b),8.0*sin(b),0)                    # a lamp either side of it
-  if sx+sz<2:L['trees'].append(dict(model='tree-round-b',x=round(F[0]+sx*9.3,2),z=round(F[1]+sz*7.3,2),s=.52,a=sx+sz*2,plaza=True))   # shade behind it
-sq('kit-flower-bed',9.2,7.2,0)   # the corner nearest the camera stays low so the bench is seen
-sq('gov-proclamation-board',10.6,-3.1,-pi/2);sq('street-well',10.0,2.7,-pi/2);sq('decor-canal-hand-pump',-10.4,2.6,pi/2);sq('mira-planter',-10.6,-2.7,pi/2)
+  a=atan2(sz*.80,sx);at=lambda r,t:(r*cos(t),r*sin(t))
+  for t in(a-.225,a+.225):x,z=at(7.35,t);sq('street-bench',x,z,atan2(-x,-z))                          # in each corner two benches side by side, facing the water
+  sq('mira-planter',*at(7.45,a),atan2(-cos(a),-sin(a)));sq('kit-street-lamp',*at(8.35,a),0)          # flowers between them, one lamp behind
+  if sx+sz<2:                                                                                        # a shade tree in its own round bed; the corner nearest the camera stays low
+   sq('plaza-tree-ring',sx*9.7,sz*7.6,0);L['trees'].append(dict(model='tree-round-b',x=round(F[0]+sx*9.7,2),z=round(F[1]+sz*7.6,2),s=.52,a=sx+sz*2,plaza=True))
+  else:sq('kit-flower-bed',9.7,7.6,0)
+# the well and the notice board stand on the far (west) side, so they never hide a bench
+sq('gov-proclamation-board',-10.7,-2.9,pi/2);sq('street-well',-10.2,1.5,pi/2)
+for z in(-2.6,2.6):sq('garden-flower-box',10.7,z,pi/2)
 STREET=('kit-street-lamp','street-signpost','street-town-gate','street-bench','gov-','street-cart','street-hay')
 groups={}
 for i,b in enumerate(B):

@@ -1,7 +1,7 @@
 """Furniture of the Fernvale fountain square (user, 22 Dec 2026: lamps look like blocks, seats are scattered, not a place to rest):
  plaza_r18.py street-lamp   wrought-iron lamp post with one lantern on a scrolled bracket head (replaces kit-street-lamp)
- plaza_r18.py plaza-bench   curved oak bench on carved stone feet with a flower urn at each end; the seat looks at local −y,
-                            where the fountain stands 7.6 m away (arc centre)"""
+ plaza_r18.py plaza-tree-ring   round stone-edged bed with flowers for the shade trees
+The seats are the town's own two-seat street-bench (user: a long curved bench read as a fence)."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import r18_run as rr18;rr18.setup()
 import agrenor_parts as ap
@@ -30,18 +30,15 @@ def street_lamp():
   m=(a+b)/2;k=.875;swept(ap,[(r*k*cos(m)*1.02,r*k*sin(m)*1.02,z) for r,z in((r0,z0),(r1,z1))],.012,.012,IR)
  turned(0,0,[(.0,3.32),(.27,3.33),(.275,3.37),(.20,3.44),(.12,3.55),(.085,3.60),(.09,3.63),(.06,3.66),(.03,3.72),(.045,3.76),(.0,3.82)],IR,12)
  lamps.append(pt(0,0,3.1))
-def plaza_bench():
- axis();RC=7.6;W=.36;c=lambda r,t,z:(r*sin(t),-RC+r*cos(t),z);place('bench',0,.05,5.0,.8);T=np.linspace(-W,W,23)
- for i,(r,z) in enumerate(((7.32,.475),(7.46,.485),(7.60,.485),(7.74,.475))):swept(ap,[c(r,t,z) for t in T],.125,.05,pick(['96602f','a56c38','8a552a']),(0,0,1))
- for r,z in((7.88,.72),(7.93,.87),(7.98,1.02)):swept(ap,[c(r,t,z) for t in T],.045,.125,pick(['96602f','a56c38','8a552a']),(0,0,1))
- swept(ap,[c(8.0,t,1.11) for t in T],.09,.05,'7c4a24',(0,0,1))
- for t in np.linspace(-W+.03,W-.03,5):   # carved stone feet and curved iron back stays
-  for r,h,w in((7.38,.42,.22),(7.70,.42,.22)):x,y,_=c(r,t,0);box(x,y,h/2,w,.2,h,pick(rock[:4]),t)
-  x,y,_=c(7.54,t,0);box(x,y,.43,.2,.60,.06,pick(rock[:4]),0) if abs(t)<.02 else None
-  swept(ap,[c(7.72+.27*u**1.5,t,.42+.70*u) for u in np.linspace(0,1,7)],.045,.05,IR);swept(ap,[c(7.33+.12*sin(u*pi),t,.44+.24*u) for u in np.linspace(0,1,6)],.035,.035,IR) if abs(t)>.3 else None
- for t in(-W-.10,W+.10):
-  x,y,_=c(7.62,t,0);turned(x,y,[(.33,0),(.33,.09),(.24,.13),(.16,.22),(.15,.30),(.24,.38),(.37,.55),(.43,.72),(.47,.76),(.47,.82),(.40,.82),(.38,.76),(.0,.77)],pick(rock[:3]),20)
-  for i in range(7):a=i*tau/6;q=0 if i==6 else .24;flowers(x+q*cos(a),y+q*sin(a),.86+(.16 if i==6 else 0),.62)
-  for i in range(6):a=i*tau/6+.4;flowers(x+.40*cos(a),y+.40*sin(a),.70,.36)
+def tree_ring():
+ """round bed for a shade tree in the paving: rounded kerb stones, soil, flowers at the foot"""
+ axis();place('bed',0,0,1.35);n=15
+ turned(0,0,[(1.28,.0),(1.28,.20),(.6,.27),(.0,.29)],'5b3f24',28)
+ for i in range(n):
+  a0,a1=i*tau/n+.018,(i+1)*tau/n-.018;c=pick(rock[:4]);h=.31+rand.uniform(-.015,.02);T=np.linspace(a0,a1,5);P=[(1.56,0),(1.57,h-.07),(1.51,h),(1.32,h),(1.27,h-.06),(1.27,.1)]
+  for t0,t1 in zip(T,T[1:]):
+   for (r0,z0),(r1,z1) in zip(P,P[1:]):face(c,(r0*cos(t0),r0*sin(t0),z0),(r0*cos(t1),r0*sin(t1),z0),(r1*cos(t1),r1*sin(t1),z1),(r1*cos(t0),r1*sin(t0),z1))
+  for t,f in((a0,1),(a1,-1)):q=[(r*cos(t),r*sin(t),z) for r,z in P];face(c,*q[::f])
+ for i in range(17):a=i*tau/17;r=1.0+.1*sin(i*2.3);flowers(r*cos(a),r*sin(a),.36,.46)
 if __name__=='__main__':
- k=sys.argv[1];(street_lamp if k=='street-lamp' else plaza_bench)();emit(k,'Fernvale square · '+k)
+ k=sys.argv[1];(street_lamp if k=='street-lamp' else tree_ring)();emit(k,'Fernvale square · '+k)
