@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, '_site');
 const SKIP = new Set(['.git', '.github', '.claude', 'dev', 'archive', '_archive', '_site', 'node_modules', '.wrangler', 'tools', 'tests']);
 /* v98.1443 · lean site: folders the game never loads (paths from the repo root) — the source paintings of the intro video (~29 MB) */
-const SKIP_PATHS = new Set(['assets/intro/story']);
+const SKIP_PATHS = new Set(['assets/intro/story', 'assets/village-town/r18d-review', 'fernvale-r18d-review.html'])   /* R18 review page + its full-size models: the game loads the packed assets/village-town/3d-r18 */;
 const SKIP_ANY = new Set(['_versions', '_archive', 'archive']);
 const MAX = 25 * 1024 * 1024, MAX_FILES = 20000, CHECK = process.argv.includes('--check');
 /* v98.1474 · assets/ is the asset repo (ekkavish31/agrenor-assets), not part of this repo: fetch it when missing (Cloudflare / GitHub Actions build) */
