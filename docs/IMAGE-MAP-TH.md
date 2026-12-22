@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 5118 ไฟล์ (457.3 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 5126 ไฟล์ (458.4 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,7 +17,7 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.5 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 1336 | 71.1 MB | `assets/tactics` 1077 · `assets/characters` 254 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 1282 | 94 |
+| 🧑‍🎤 ตัวเอก | 1344 | 72.2 MB | `assets/tactics` 1077 · `assets/characters` 262 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 1289 | 94 |
 | 👥 ชาวบ้าน / NPC | 537 | 15.2 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 34 |
 | 🤝 เพื่อนร่วมทีม | 360 | 12.6 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 12 |
@@ -43,7 +43,7 @@
 
 ### 🧑‍🎤 ตัวเอก
 - ท่าตัวเอกที่นำเข้าจากสตูดิโอ — 1077
-- ลุคตัวเอก (ชาย/หญิง) — 254
+- ลุคตัวเอก (ชาย/หญิง) — 262
 - ตัวเอก (เดิม) — 3
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 

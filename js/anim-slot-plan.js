@@ -81,7 +81,8 @@
       name:'ตัวเอกหญิง', base:'assets/characters/hero-female/', set:'hero', size:[384,384],
       owner:{id:'hero',name:'ตัวหลัก · Hero',group:'characters'}, variant:'female',
       promptStyle:'Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines.',
-      include:['village-look-left','village-look-right','village-stretch','village-yawn','village-crouch','village-hips','weight-shift','item-use','victory']
+      include:['village-look-left','village-look-right','village-stretch','village-yawn','village-crouch','village-hips','weight-shift','item-use','victory','stance-unarmed','stance-one-hand','stance-heavy','stance-long'],
+      views:{stance:['sw']}
     }
   };
   const category = id => 'anim-' + id;
@@ -92,23 +93,23 @@
   function slots(id) {
     const c = CHARACTERS[id]; if (!c) return [];
     const out = [];
-    for (const s of SETS[c.set] || []) for (const dir of s.dirs) {
+    for (const s of SETS[c.set] || []) for (const dir of c.views?.[s.group] || s.dirs) {
       if (c.omit?.includes(s.key) || (c.include && !c.include.includes(s.key))) continue;
       const n = s.frames || 1;
       for (let f = 1; f <= n; f++) {
         const sub = t => t.replace(/\{dir\}/g, dir).replace(/\{f\}/g, f);
         const sid = id + '-' + s.key + '-' + dir + (n > 1 ? '-' + f : '');
         const row = { id: sid, file: c.base + sub(s.file), group: s.group, key: s.key, view: dir.toUpperCase(), wired: !!s.wired, subject: sub(s.subject), use: s.use, size: c.size };
-        // Only the sword victory has a separate mask in the heroine's first set.
+        // The potion is painted into her frame. The second victory and armed stances use masks.
         if(id==='hero-female'){
           if(s.key==='item-use') row.subject='Drinking a small red glass potion, rim touching lips, right hand holding the bulb, left arm relaxed, '+POSE;
           if(s.key==='victory') row.subject=(f===1?'Celebrating with an empty raised right fist':'Celebrating with a raised sword in her right hand, '+GRIP)+', '+POSE;
-          if(s.key.startsWith('village-')) row.subject=row.subject.replaceAll(' his ',' her ');
+          if(s.key.startsWith('village-')||s.group==='stance') row.subject=row.subject.replaceAll(' his ',' her ');
         }
         if (n > 1) Object.assign(row, { clip: id + '.' + s.key + '.' + dir, frame: f, frames: n });
         out.push(row);
         const held = /^(stance-(wand|orb|tome)|cast-(wand|orb))$/.test(s.key);
-        if (s.guide && (id!=='hero-female'||(s.key==='victory'&&f===2))) out.push(Object.assign({}, row, { id: sid + '-grip', file: row.file.replace(/\.webp$/, '-grip.webp'), guideOf: sid, clip: undefined, frame: undefined, frames: undefined,
+        if (s.guide && (id!=='hero-female'||s.group==='stance'||(s.key==='victory'&&f===2))) out.push(Object.assign({}, row, { id: sid + '-grip', file: row.file.replace(/\.webp$/, '-grip.webp'), guideOf: sid, clip: undefined, frame: undefined, frames: undefined,
           heldLayer: held, subject: held ? 'Transparent painted item layer for '+sid+', fingers excluded, aligned to body.' : 'grip guide mask for ' + sid + ': only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position' }));
       }
     }

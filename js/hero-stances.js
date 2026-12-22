@@ -1,8 +1,8 @@
-/* v98.1444 · HERO STANCES — the male lead's battle-ready pose by the weapon in his hand (owner 11 Dec 2026).
+/* v98.1444 · HERO STANCES — the hero's battle-ready pose by the weapon in his hand (owner 11 Dec 2026).
    The artist drew each stance with the held item painted flat purple; the purple was removed (the body behind it restored from the other frames of the
    same direction) and kept as a separate GRIP layer: assets/characters/hero-male/stance/<group>-<sw|ne>.webp + <group>-<sw|ne>-grip.webp.
    Groups by how the weapon is held: unarmed · one-hand (sword knife rapier) · heavy (hammer log axe) · long (spear staff) · bow · tome.
-   SE / NW = the SW / NE picture mirrored. The female lead and the companions keep their old ready pose (no stance pictures yet).
+   SE / NW = the SW / NE picture mirrored. Unsupported loadouts and views keep the previous ready pose.
    Drawing (js/town-battle.js drawHero): weapon UNDER the body → body → the same weapon again OVER the body, but only inside the grip layer
    (where the purple was), so fingers stay in front of the grip and a gap in the weapon shows the body or the ground behind it.
    Grip anchors (x, y = the hand, 0–1 of the 384 frame · a = blade direction, degrees clockwise from up) were measured from the purple layer;
@@ -20,21 +20,47 @@
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1547', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1553', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
   function files() { const out = []; for (const g of ['unarmed', ...new Set(Object.values(GROUP))]) for (const d of ['sw', 'ne']) { out.push(BASE + g + '-' + d + '.webp'); if (g !== 'unarmed') out.push(BASE + g + '-' + d + '-grip.webp') } return out }
-  function preload() { files().forEach(pic) }
+  // Front view only until the matching rear sheet is ready. The long shaft runs through both fists.
+  const FEMALE_READY = {
+    'unarmed:SW': null,
+    'one-hand:SW': {x:.3165,y:.4547,a:-29.8},
+    'heavy:SW': {x:.4593,y:.4301,a:-37.1},
+    'long:SW': {x:.6509,y:.5576,a:-64.1}
+  };
+  function femaleReadyFiles() {
+    return Object.keys(FEMALE_READY).flatMap(key => {
+      const [group,dir] = key.split(':'), file = HEROINE+'stance/'+group+'-'+dir.toLowerCase();
+      return FEMALE_READY[key] ? [file+'.webp',file+'-grip.webp'] : [file+'.webp'];
+    });
+  }
+  function preload() { files().concat(femaleReadyFiles()).forEach(pic) }
   /* the stance for this look / weapon / screen direction → { group, src, body, grip, flip, anchor } or null (keep the old pose) */
   function pick(look, weapon, dir) {
-    if (look !== 'male') return null;
+    const female = look === 'female'; if (!female && look !== 'male') return null;
     const g = groupOf(weapon), base = MIR[dir] || dir; if (!g || !['SW', 'NE'].includes(base)) return null;
-    const src = BASE + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
-    const grip = g === 'unarmed' ? null : pic(BASE + g + '-' + base.toLowerCase() + '-grip.webp'), flip = !!MIR[dir];
+    const key = g + ':' + base;
+    if (female && !Object.hasOwn(FEMALE_READY,key)) return null;
+    const folder = female ? HEROINE+'stance/' : BASE;
+    const src = folder + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
+    const grip = g === 'unarmed' ? null : pic(src.replace('.webp','-grip.webp')), flip = !!MIR[dir];
+    if (female && grip && !ok(grip)) return null;
     // The open book overlay already includes the correct cover/pages and finger cutouts.
     if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src: rev(src), body, held:grip, flip, anchor:null } : null;
-    let anchor = ANCHOR[g + ':' + base] || null; if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
+    let anchor = (female ? FEMALE_READY : ANCHOR)[key] || null;
+    // Offset along the shaft for short hafts and the staff's large crystal, keeping the same weapon scale.
+    if (female && base === 'SW' && anchor) {
+      const offset = {staff: .096, axe: -.053, log: -.043}[weapon];
+      if (offset) {
+        const angle = anchor.a * Math.PI / 180;
+        anchor = {...anchor, x:anchor.x + offset*Math.sin(angle), y:anchor.y - offset*Math.cos(angle)};
+      }
+    }
+    if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
     return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor };
   }
   /* the weapon OVER the body, clipped to the grip layer (drawn into a scratch canvas, then 'destination-in' the grip picture) */
@@ -177,5 +203,5 @@
     const src = villageFile(pose, base.toLowerCase(), look), im = pic(src); if (!ok(im)) return null;
     return { src: rev(src), flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles(), gazeFiles, femaleBattleFiles(), villageFiles('female')), waiting, extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles(root.HeroVariant?.get?.()).forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(femaleReadyFiles(), actionFiles(), villageFiles(), extraFiles(), gazeFiles, femaleBattleFiles(), villageFiles('female')), waiting, extra, overlay, stanceFiles: () => files().concat(femaleReadyFiles()), actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles(root.HeroVariant?.get?.()).forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
