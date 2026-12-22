@@ -12,8 +12,9 @@ for(let d of ['SW','SE','NE','NW']){
  assert.equal(idle.src,A.file(0,base));assert.equal(A.sample(idle.src,0).b,+d.includes('N'));
  assert.equal(idle.flipImage,['SE','NE'].includes(d));
  for(let id=0;id<A.poses.length;id++){
+  if(!A.supported(id,base)){assert.equal(A.file(id,base),null);continue}
   const f=A.file(id,base);unique.add(f);
-  if([10,25,26].includes(id))assert(fs.existsSync(f.replace('.webp','-grip.webp')),f);
+  if([10,25,26,27].includes(id))assert(fs.existsSync(f.replace('.webp','-grip.webp')),f);
   assert(fs.existsSync(f),f);
   assert.deepEqual(A.sample(f,0),A.sample(f,8000));
   assert.deepEqual(A.uniforms(A.sample(f,111)).map(x=>x.length),[4,4,4,4]);
@@ -49,7 +50,20 @@ for(let d of ['SW','SE','NE','NW']){
  assert(!H.action('female',null,'drink',1,d));
  assert(H.extra('male','idle/weight-shift',d));
 }
-assert.equal(unique.size,54);
+assert.equal(unique.size,58);
+for(const dir of ['SW','SE','NE','NW']){
+ const unit={},base=dir.includes('N')?'NE':'SW';
+ assert(!A.shift(unit,0));
+ for(const phase of [0,1,2,3]){
+  const t=phase*11800+9900;
+  assert(A.shift(unit,t));assert.equal(A.waitPhase(unit,t),phase%3);
+  const f=H.waiting('male',dir,A.waitPhase(unit,t));
+  assert.equal(f.src.split('?')[0],A.file(base==='NE'||phase%3===0?17:27+phase%3,base));
+  assert.equal(f.flip,dir!==base);
+  assert.equal(H.waiting('female',dir,phase%3),null);
+ }
+ A.resetShift(unit);assert(!A.shift(unit,60000));assert.equal(A.waitPhase(unit,60000),0);
+}
 const u={};assert(!A.shift(u,0));assert(A.shift(u,9900));A.resetShift(u);assert(!A.shift(u,9910));
 assert.equal(A.frame(new Image(),'unknown',0),null);
 const path=A.file(0,'SW');assert.equal(A.sample(path,1530).blink,1);
@@ -75,7 +89,7 @@ assert.equal(A.frame(new Image(),path,0),null);
 const html=fs.readFileSync('arz-living.html','utf8');
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const p of ['world-map','place-interior','village-place','village-town','battle-field'])assert(fs.readFileSync(p+'.html','utf8').includes('js/arz-living.js'));
-console.log('✓ 54 registered sources, 4 views, 6 village poses, gear, item, cast, shift, settings and fallback');
+console.log('✓ 58 registered sources, 4 views, 6 village poses, gear, item, cast, shift, settings and fallback');
 
 assert.equal(Object.keys(JSON.parse(fs.readFileSync('data/arz-palette-preview.json','utf8'))).length,48);
 assert(html.includes('grid-template-rows:clamp(')&&html.includes('overflow-y:auto'));
