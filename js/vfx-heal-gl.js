@@ -25,7 +25,7 @@
 #define BOUNCE vec3(.4,.9,.45)
 uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
-uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;
+uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;
 uniform float u_dist;uniform float u_t;uniform float u_hit;uniform float u_blastScale;uniform float u_seed;
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
@@ -143,7 +143,7 @@ void main(){
  }
  float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
  if(gathering>.001){   // the seal on the ground
-  float r=72.+ch*12.;vec2 gc=caster+vec2(-64.*far,141.),gd=px-gc;
+  float r=72.+ch*12.;vec2 gc=u_feet,gd=px-gc;
   if(abs(gd.x)<118.&&abs(gd.y)<62.){
    vec2 q=gd/vec2(1.,.34);
    if(length(q)<r+12.){vec2 s=vec2(.25,.25/.34);sum+=(seal(q+s,r,t)+seal(q-s,r,t)+seal(q+vec2(s.x,-s.y),r,t)+seal(q+vec2(-s.x,s.y),r,t))*.25*gathering*(gd.y<0.?behindW:1.);}
@@ -225,8 +225,8 @@ void main(){
   function draw(g, e, t01, p, a, cw) {
     const pr = prog(); if (!pr) return false; a = a || p;
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
-    const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 400, r: 420, t: 400, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
+    const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 400, r: 420, t: 400, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
   root.HealGL = { draw, ready: () => !!prog()?.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
 })(globalThis);

@@ -34,7 +34,7 @@
   }
   function draw(g, p, t, px, walking) {
     if (!g) return; const im = sheet(), M = root.MainStory, dark = Math.max(0, Math.min(1, (M?.mip?.(game())?.dark || 0) / 100));
-    g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(p.x, p.y, px * .32, px * .12, 0, 0, 7); g.fill();
+    g.save(); { const c0 = im && im.naturalWidth / 12, f0 = walking ? Math.floor(t / 70) % 12 : 3; if (!im || !root.UnitGround?.feet(g, { img: im, sx: f0 * c0, sy: 0, sw: c0, sh: im.naturalHeight, x: p.x, y: p.y, left: -px / 2, top: -px * .92, w: px, h: px, flip: !!flipRight })) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(p.x, p.y, px * .32, px * .12, 0, 0, 7); g.fill() } }
     if (im) {
       const cell = im.naturalWidth / 12, f = walking ? Math.floor(t / 70) % 12 : 3, bob = walking ? 0 : Math.abs(Math.sin(t * .004)) * 1.5;
       g.translate(p.x, p.y - bob); if (flipRight) g.scale(-1, 1);

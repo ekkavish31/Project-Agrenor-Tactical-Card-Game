@@ -55,7 +55,7 @@
     const P = { frag: def.frag, atlas: def.atlas, p: null, loc: {}, atlasTex: null, atlasOf: null, broken: false };
     if (def.atlas && typeof Image !== 'undefined') try { image(def.atlas) } catch (e) { }   /* v98.1455 §46 · start loading the atlas now (this file is loaded when a battle opens), so the first fire spell already has its flames */
     P.ready = () => !!(init() && !P.broken && (!P.atlas || image(P.atlas)));
-    /* o: {t, caster:{x,y}, target:{x,y} (world · chest points), s, cw, pad:{l,r,t,b} (stage units around the caster–target box), u:{name:value}, res} */
+    /* o: {t, caster:{x,y} (world · where the spell gathers: the hand), target:{x,y} (world · chest), feet:{x,y} (world · the caster's ground point, the seal is drawn there), s, cw, pad:{l,r,t,b} (stage units around the caster–target box), u:{name:value}, res} */
     P.draw = (g, o) => {
       if (!P.ready()) return false;
       try {
@@ -73,7 +73,7 @@
         sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cvs, x0, y0, cwid, chei, 0, 0, w, h);
         shared(); gl.useProgram(P.p);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texs.bg); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, stage);
-        /* v98.1234 · OCCLUSION: o.mask = a canvas (same pixel grid as the game canvas) holding the TARGET UNIT drawn alone — its alpha tells the shader where the character stands, so the parts of the effect that are BEHIND it (far half of the floor effects, rear petals / spikes / arcs) are hidden by the body, while the parts in front are drawn over it */
+        /* v98.1234 · OCCLUSION: o.mask = a canvas (same pixel grid as the game canvas) holding the TARGET UNIT drawn alone (while the spell gathers: the CASTER, so the far half of the seal goes behind his legs) — its alpha tells the shader where the character stands, so the parts of the effect that are BEHIND it (far half of the floor effects, rear petals / spikes / arcs) are hidden by the body, while the parts in front are drawn over it */
         gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texs.mask);
         const hasMask = !!o.mask;
         if (hasMask) {
@@ -94,6 +94,7 @@
         const offX = (x0 - m.e) / m.a / s, offY = (y0 - m.f) / m.d / s, sizeX = cwid / m.a / s, sizeY = chei / m.d / s;
         gl.uniform2f(uni(P, 'u_size'), sizeX, sizeY); gl.uniform2f(uni(P, 'u_off'), offX, offY);
         gl.uniform2f(uni(P, 'u_caster'), C.x / s, C.y / s); gl.uniform2f(uni(P, 'u_target'), T.x / s, T.y / s);
+        const F = o.feet || { x: C.x, y: C.y + 141 * s }; gl.uniform2f(uni(P, 'u_feet'), F.x / s, F.y / s);
         gl.uniform1f(uni(P, 'u_dist'), Math.hypot(T.x - C.x, T.y - C.y) / s); gl.uniform1f(uni(P, 'u_t'), o.t);
         for (const k in o.u) gl.uniform1f(uni(P, k), o.u[k]);
         for (const k in o.vec4 || {}) gl.uniform4fv(uni(P, k), o.vec4[k]);
@@ -112,7 +113,7 @@ uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;
 uniform sampler2D u_noise;
 uniform sampler2D u_flames;
-uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform float u_dist;
+uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;uniform float u_dist;
 uniform float u_t;
 uniform float u_hit;
 uniform float u_blastScale;
@@ -283,7 +284,7 @@ void main(){
  if(elapsed>=0.){
   // Preserve masonry and figure detail in the broad orange bounce.
   vec2 lightQ=(px-target-vec2(0.,40.*size))/(vec2(378.,257.)*size);
-  float light=bell(lightQ)*(.98*exp(-elapsed*5.4)+.23*exp(-elapsed*2.4));
+  float light=bell(lightQ)*(.84*exp(-elapsed*5.4)+.23*exp(-elapsed*2.4));
   bg=bg*(1.+vec3(2.9,1.0,.11)*light)+vec3(.64,.145,.021)*light;
  }
  if(elapsed>=0.&&elapsed<1.25&&abs(px.x-target.x)<270.*size&&px.y>target.y-235.-45.*size&&px.y<target.y+160.+40.*size){
@@ -342,11 +343,12 @@ void main(){
   // All flight geometry is evaluated in distance from the palm, including the soft ends.
   vec2 dir=normalize(target-caster),normal=vec2(-dir.y,dir.x);
   float fromPalm=plane(px-caster,dir),traveled=length(center-caster);
-  float lag=traveled-fromPalm,side=dot(px-center,normal);
+   float big=flight>.5?2.1:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger, so the shot reads at battle zoom */
+  float lag=(traveled-fromPalm)/big,side=dot(px-center,normal)/big;
   float forwardMask=smoothstep(0.,2.5,fromPalm);
   if(flight>.5){
    // The long axis follows the shot direction. The tapered shoulder opens into its wake.
-   q=vec2(-lag/20.,side/8.2);
+   q=vec2(-lag/19.,side/11.);
    if(fromPalm>=0.&&lag>=-24.&&lag<u_dist&&abs(side)<60.){
     float d=max(lag,0.),u=d/u_dist,endFade=1.-smoothstep(.63,1.,u);
     float age=t-.90;
@@ -385,7 +387,7 @@ void main(){
    float fade=charge>.5?smoothstep(.18,.34,t):forwardMask;
    sum+=(e*.8+vec3(5.,4.5,3.25)*bell(q*1.8))*fade;trans*=1.-a*fade;
   }
-  vec2 halo=(px-center)/vec2(83.,73.);sum+=vec3(1.9,.36,.025)*exp(-dot(halo,halo)*2.9)*.055*(charge>.5?ch:1.);
+  vec2 halo=(px-center)/(vec2(83.,73.)*big);sum+=vec3(1.9,.36,.025)*exp(-dot(halo,halo)*2.9)*.055*(charge>.5?ch:1.);
   lightPos=center;intensity=charge>.5?ch*.31:.35;
  }
  if(elapsed>=0.)intensity+=exp(-elapsed*6.)*.9;
@@ -430,9 +432,9 @@ void main(){
  float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
  if(gathering>.001){
   float r=72.+ch*12.;
-  vec2 q=(px-(caster+vec2(-64.,141.)))/vec2(1.,.34);
+  vec2 q=(px-u_feet)/vec2(1.,.34);
   // Flame packets orbit in the ground plane with trailing tongues rising above their roots.
-  vec2 groundDelta=px-(caster+vec2(-64.,141.));
+  vec2 groundDelta=px-u_feet;
   if(abs(groundDelta.x)<110.&&abs(groundDelta.y)<57.){
    vec3 orbit=vec3(0.);
    for(int k=0;k<18;k++){
@@ -450,13 +452,13 @@ void main(){
     float occ=depth<0.?.5:1.;
     orbit+=(licks*vec3(2.45,.96,.29)+vec3(1.3,.22,.025)*streak)*occ;
    }
-   sum+=orbit*gathering;
+   sum+=orbit*gathering*(groundDelta.y<0.?behindW:1.);
   }
   if(length(q)<r+12.){
    vec2 stepAA=vec2(.25,.25/.34);
    vec3 engraving=seal(q+stepAA,r,t)+seal(q-stepAA,r,t)
                  +seal(q+vec2(stepAA.x,-stepAA.y),r,t)+seal(q+vec2(-stepAA.x,stepAA.y),r,t);
-   sum+=engraving*.25*gathering;
+   sum+=engraving*.25*gathering*(q.y<0.?behindW:1.);
   }
  }
  // A brief casting flare and an impact flare, each anchored to its source.
@@ -474,7 +476,7 @@ void main(){
   vec2 q=(px-target-vec2(0.,14.+11.*lift))/vec2(124.*size,104.*size);
   float edge=fbm(vec3(q*3.8,elapsed*4.));
   float white=1.-smoothstep(.53,1.23,length(q)+(edge-.5)*.40);
-  sum+=vec3(13.,10.,7.8)*white*flash;
+  sum+=vec3(7.4,4.5,2.3)*white*flash;   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
   sum+=vec3(3.5,.62,.095)*bell(q*.52)*exp(-elapsed*10.);
   float down=sat((px.y-target.y)/(floorAt.y-target.y));
   vec2 axis=vec2((px.x-target.x)/(32.+41.*down),0.);
@@ -539,6 +541,8 @@ void main(){
    }
   }
  }
+ // v98.1542 · the hit keeps a fire colour: for the first moments the added light saturates to warm gold (soft cap per channel) instead of white
+ if(elapsed>=0.){vec3 cap=vec3(4.,1.42,.52);float k=exp(-elapsed*5.);sum=mix(sum,cap*(1.-exp(-sum/cap)),k);bg=mix(bg,min(bg,bg0*vec3(2.3,1.55,1.05)+vec3(.20,.05,.0)),k);}
  vec3 color=(bg*trans+sum)*(1.-smokeAlpha)+smokeLight;
 
  color=color/(vec3(1.)+max(color-bg0,0.)*.43);
@@ -546,7 +550,9 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  const HIT = 1.30, LIFE = 4600, SIZE = .40;   /* the shader's own clock: charge .18–.90 s · flight to HIT · impact · smoke to 6.2 s */
+  /* v98.1542 · FASTER CAST: the shader keeps its own clock; the game plays gather .18–.90 → 0–.42 s and flight .90–1.30 → .42–.66 s, then normal speed. Contact .66 s (was 1.30) */
+  const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .40 : 1.30 + r - REAL_HIT;
+  const HIT = 1.30, LIFE = 3960, SIZE = .40;   /* the shader's own clock: charge .18–.90 s · flight to HIT · impact · smoke to 6.2 s */
   const FB = make({ frag: FRAG, atlas: 'assets/fx/anim/fire-flames8.webp' });
   /* the small Canvas layers of the reference: wake sparks left along the path, and the embers that rise from the floor after the impact (stage units → world by s) */
   function overlay(g, t, C, T, s, k) {
@@ -574,12 +580,14 @@ void main(){
     }
   }
   function draw(g, e, t01, p, a, cw) {
-    if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * 1.6) return false;   /* no shooter / point blank: the caller uses the painted look */
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clamp(t01) * LIFE / 1000;
-    const C = { x: a.x, y: a.y - cw * .65 }, T = { x: p.x, y: p.y - cw * .65 };
-    if (!FB.draw(g, { t, s, caster: C, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
+    if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;   /* no shooter: the caller uses the painted look (v98.1542: a neighbour cell is far enough) */
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
+    const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
+    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
     overlay(g, t, C, T, s, low ? .5 : 1); return true;
   }
-  root.VfxGL = { make, ready: () => init() };
-  root.FireballGL = { draw, ready: () => FB.ready(), TIMING: { life: LIFE, hit: Math.round(HIT * 1000) } };
+  /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
+  const palmOf = (e, a, cw) => e.palm || { x: a.x, y: a.y - cw * .65 };
+  root.VfxGL = { make, palmOf, ready: () => init() };
+  root.FireballGL = { draw, ready: () => FB.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);

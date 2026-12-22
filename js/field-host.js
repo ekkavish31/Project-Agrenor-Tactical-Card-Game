@@ -449,6 +449,15 @@ function propAura(ctx, c, e, t, bg) {
   ctx.drawImage(HOLE_CV, 0, 0, W2, H2, x0, y0, W2 / sc, H2 / sc);
 }
 /* standing props inside the field are drawn by town-battle together with the units, sorted by depth (v96: view depth + occluders) */
+/* v98.1550 · keep a fighter's thrown shadow on the ground it stands on: on stepped ground, clip to the cells round (u, v) that lie at the same height (no water, no lower or higher step). Flat all round = no clip. */
+window.FieldShadowClip = (g, u, v) => {
+  const F = window.FieldHeight; if (!F) return; const p = rotUV(u, v), R = F.R, at = (a, b) => { if (!F.meta._at) { F.meta._at = new Map(); for (const m of F.meta) F.meta._at.set(m.a + ',' + m.b, m) } return F.meta._at.get(a + ',' + b) };
+  const a0 = Math.floor(p.u) + R, b0 = Math.floor(p.v) + R, own = at(a0, b0); if (!own) return;
+  const lv = (m, k) => m.quad[k].y - ((m.a + (k === 1 || k === 2 ? 1 : 0)) + (m.b + (k > 1 ? 1 : 0))) * HHc, h = [0, 1, 2, 3].map(k => lv(own, k)), lo = Math.min(...h) - 3, hi = Math.max(...h) + 3;
+  const ok = []; let all = true; for (let da = -1; da <= 2; da++) for (let db = -2; db <= 1; db++) { const m = at(a0 + da, b0 + db); if (!m) continue; const good = !m.water && [0, 1, 2, 3].some(k => { const y = lv(m, k); return y >= lo && y <= hi }) && [0, 1, 2, 3].every(k => Math.abs(lv(m, k) - h[0]) < HHc); good ? ok.push(m) : all = false }
+  if (all || !ok.length) return;
+  g.beginPath(); for (const m of ok) { m.quad.forEach((q, k) => k ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath() } g.clip();
+};
 window.TownBattleExtras = () => {
   const out = [], ents = [], D = window.FieldDepth;
   const props = [];

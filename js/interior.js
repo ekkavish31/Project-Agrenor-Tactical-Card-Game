@@ -569,7 +569,7 @@
     for (const a of people.values()) list.push({ y: a.vu + a.vv, f: () => drawPerson(a, t) });
     list.push({ y: hero.vu + hero.vv, f: () => drawHero(t) });
     /* v98.233 · the other hero (the sibling) follows one body length behind */
-    for (const o of window.HeroFollower?.objects({ u: hero.vu, v: hero.vv }, null, t, { show: true, project: P, size: CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1), face: (du, dv, pd) => faceOf(du, dv, FOLLOW_FACE) || pd, drawFn: (p, dir, walking, mot, ph, look) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(p.x, p.y, 15 * IK(), 6 * IK(), 0, 0, 7); g.fill(); return drawHeroMotion(t + (ph || 0), p, CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1) * (window.HeroFollower?.lookFix?.() || 1), dir, walking, mot, look) } }) || []) list.push({ y: o.uv, f: o.draw });
+    for (const o of window.HeroFollower?.objects({ u: hero.vu, v: hero.vv }, null, t, { show: true, project: P, size: CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1), face: (du, dv, pd) => faceOf(du, dv, FOLLOW_FACE) || pd, drawFn: (p, dir, walking, mot, ph, look) => { return drawHeroMotion(t + (ph || 0), p, CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1) * (window.HeroFollower?.lookFix?.() || 1), dir, walking, mot, look) } }) || []) list.push({ y: o.uv, f: o.draw });
     list.sort((a, b) => a.y - b.y); for (const x of list) x.f();
     /* lights + night */
     const day = daylight();
@@ -612,6 +612,7 @@
     if (!f || !f.src) return false;
     const im0 = motionPic(f.src); if (!im0.complete || !im0.naturalWidth) return false;
     const a = MOT.anchor || [.5, .9375], im = LOOK && !motArg ? JobLook.pic(im0, f.src, LOOK) : im0, face = face0, walking = walk0;
+    if (!window.UnitGround?.feet(g, { img: im0, x: p.x, y: p.y + 3, left: -s * a[0], top: -s * a[1], w: s, h: s, flip: !!f.flipImage })) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(p.x, p.y, 15 * IK(), 6 * IK(), 0, 0, 7); g.fill() }   /* v98.1550 · a contact spot under each foot */
     g.save(); g.translate(p.x, p.y + 3);
     const live=!walk0&&!motArg&&window.HeroVariant?.get?.()==='male'&&window.ArzLiving?.frame(im,f.src,t);
     if(!live) try { window.ProcMotion?.apply(g, 'tactics.' + (walking ? 'walk' : 'idle') + '.' + face.toLowerCase(), { frames: walking ? (MOT.directions?.[face]?.walk?.length || 1) : 1, pose: walking ? 'walk' : 'idle' }, t, s, 'town-hero') } catch (e) { }
@@ -625,7 +626,7 @@
     g.restore(); return true;
   }
   function drawHero(t) {
-    { const p0 = P(hero.vu, hero.vv), k = IK(); window.VillagerDraw?.shadow ? VillagerDraw.shadow(g, p0.x, p0.y, k * (window.CharScaleAdjust?.factor('village', 'hero') || 1)) : (g.fillStyle = 'rgba(0,0,0,.3)', g.beginPath(), g.ellipse(p0.x, p0.y, 15 * k, 6 * k, 0, 0, 7), g.fill()); if (drawHeroMotion(t, p0, 104 * k * (window.CharScaleAdjust?.factor('village', 'hero') || 1))) return }
+    { const p0 = P(hero.vu, hero.vv), k = IK(); if (drawHeroMotion(t, p0, 104 * k * (window.CharScaleAdjust?.factor('village', 'hero') || 1))) return; window.VillagerDraw?.shadow ? VillagerDraw.shadow(g, p0.x, p0.y, k * (window.CharScaleAdjust?.factor('village', 'hero') || 1)) : (g.fillStyle = 'rgba(0,0,0,.3)', g.beginPath(), g.ellipse(p0.x, p0.y, 15 * k, 6 * k, 0, 0, 7), g.fill()); }
     const set = hero.walking ? walkImgs : heroImgs, im0 = set[Math.floor(t / (hero.walking ? 110 : 260)) % set.length], im = LOOK ? JobLook.pic(im0, im0.src, LOOK) : im0, s = CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1) * (window.CharScaleAdjust?.heroPose?.(hero.walking, hero.face) || 1), p = P(hero.vu, hero.vv);   /* (the shadow was drawn above) */
     if (LOOK) JobLook.aura(g, LOOK, { x: p.x, y: p.y + 3 }, s, t, false);
     if (im0.complete && im0.naturalWidth) { g.save(); g.translate(p.x, p.y + 3); if (hero.face === 'SW' || hero.face === 'NW') g.scale(-1, 1); g.drawImage(im, -s / 2, -s * .94, s, s); g.restore() }

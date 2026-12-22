@@ -20,7 +20,7 @@
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1489', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1545', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
@@ -66,6 +66,16 @@
     'cast-1:SW': { x: .4589, y: .5318, a: -33 }, 'cast-2:SW': { x: .2255, y: .4358, a: -71 }, 'victory-2:SW': { x: .3273, y: .1858, a: 53 },
     'cast-1:NE': { x: .6316, y: .5057, a: 29 }, 'cast-2:NE': { x: .4147, y: .5626, a: 67 }, 'victory-2:NE': { x: .7164, y: .1642, a: -61 }
   };
+  /* v98.1544 · where a spell gathers in each casting picture (x, y = 0–1 of the 384 frame): the orb over the palm · the wand's tip · the front fist · the open hand of the tome cast.
+     Read off the pictures. A long weapon (staff / spear) uses its own head instead: js/town-battle.js notePalm. */
+  const PALM = {
+    'stance/orb-sw': [.303, .322], 'stance/orb-ne': [.695, .323], 'cast/orb-cast-sw': [.250, .234], 'cast/orb-cast-ne': [.724, .253],
+    'stance/wand-sw': [.282, .292], 'stance/wand-ne': [.727, .286], 'cast/wand-cast-sw': [.175, .243], 'cast/wand-cast-ne': [.784, .229],
+    'cast/cast-sw-1': [.370, .404], 'cast/cast-ne-1': [.672, .410], 'cast/cast-sw-2': [.200, .428], 'cast/cast-ne-2': [.815, .400],
+    'cast/tome-cast-sw': [.290, .268], 'cast/tome-cast-ne': [.748, .206]
+  };
+  /* the point as it appears on screen (mirrored with the picture) or null */
+  function palmOf(pose) { const m = /hero-male\/(.+)\.webp/.exec(pose?.src || ''), p = m && PALM[m[1]]; return p ? { x: pose.flip ? 1 - p[0] : p[0], y: p[1] } : null }
   const actFile = (kind, d, n) => HERO + ACTION[kind].file.replace('{d}', d).replace('{n}', n) + '.webp';
   function actionFiles() { const out = []; for (const k of Object.keys(ACTION)) for (const d of ['sw', 'ne']) for (let n = 1; n <= ACTION[k].frames; n++) { const f = actFile(k, d, n); out.push(f, f.replace(/\.webp$/, '-grip.webp')) } return out }
   const extras = ['cast/wand-cast','cast/orb-cast','idle/weight-shift','idle/item-use','cast/tome-cast'];
@@ -112,8 +122,18 @@
     if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
     return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
   }
+  // Only front glances are drawn. Preserve the usual weight shift from behind.
+  const glances = ['idle/look-left', 'idle/look-right'];
+  const gazeFiles = glances.map(p => HERO + p + '-sw.webp');
+  function waiting(look, dir, phase) {
+    const kind = glances[phase - 1];
+    if (!kind || (MIR[dir] || dir) !== 'SW') return extra(look, 'idle/weight-shift', dir);
+    if (look !== 'male') return null;
+    const src = gazeFiles[phase - 1], body = pic(src);
+    return ok(body) ? {src:rev(src), body, held:null, flip:!!MIR[dir], anchor:null, act:kind} : null;
+  }
   function preloadActions() {
-    actionFiles().concat(extraFiles()).forEach(pic);
+    actionFiles().concat(extraFiles(), gazeFiles).forEach(pic);
     extraFiles().filter(f=>!f.includes('weight-shift')&&!f.includes('-grip')).forEach(f=>pic(overlay(f)));
   }
   /* v98.1446 · VILLAGE IDLE (owner's sheets 11 Dec 2026): standing still in town for a while, the male lead now and then looks left / right, stretches,
@@ -141,7 +161,7 @@
     const base = MIR[dir] || dir; if (!['SW', 'NE'].includes(base)) return null;
     const pose = villagePose(stillMs, seed); if (!pose) return null;
     const src = villageFile(pose, base.toLowerCase()), im = pic(src); if (!ok(im)) return null;
-    return { src, flipImage: !!MIR[dir], pose };
+    return { src: rev(src), flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles()), extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(actionFiles(), villageFiles(), extraFiles(), gazeFiles), waiting, extra, overlay, stanceFiles: files, actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles().forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
