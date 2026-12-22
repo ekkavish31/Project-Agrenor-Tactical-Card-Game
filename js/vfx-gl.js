@@ -117,7 +117,7 @@ uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_targ
 uniform float u_t;
 uniform float u_hit;
 uniform float u_blastScale;
-uniform float u_ball;uniform float u_seal;uniform float u_flare;uniform float u_spark;uniform float u_burn;uniform float u_over;   /* v98.1557 the level of the spell: size of the ball · of the seal (0 = none) · casting flare · throw of the sparks · how long the ground burns · when all is over */
+uniform float u_ball;uniform float u_seal;uniform float u_flare;uniform float u_spark;uniform float u_burn;uniform float u_over;uniform float u_rock;   /* v98.1557 the level of the spell: size of the ball · of the seal (0 = none) · casting flare · throw of the sparks · how long the ground burns · when all is over */
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
 float hash(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
@@ -385,8 +385,9 @@ void main(){
   }
   if(length(q)<2.){
    vec3 e;float a;orb(q,t,e,a);
+   if(u_rock>.5&&flight>.5){float crust=smoothstep(.40,.56,fbm(vec3(q*2.6+vec2(t*3.,0.),t*1.6)));e*=mix(1.,.13,crust*(1.-smoothstep(.75,1.15,length(q))));}   // level 5: a glowing rock, dark crust with fire in its cracks
    float fade=charge>.5?smoothstep(.18,.34,t):forwardMask;
-   sum+=(e*.8+vec3(5.,4.5,3.25)*bell(q*1.8))*fade;trans*=1.-a*fade;
+   sum+=(e*.8+vec3(5.,4.5,3.25)*bell(q*1.8)*(1.-.93*u_rock*flight))*fade;if(u_rock*flight>.5)sum*=1.-.62*(1.-smoothstep(.55,1.05,length(q)));trans*=1.-a*fade;
   }
   vec2 halo=(px-center)/(vec2(83.,73.)*big);sum+=vec3(1.9,.36,.025)*exp(-dot(halo,halo)*2.9)*.055*(charge>.5?ch:1.);
   lightPos=center;intensity=charge>.5?ch*.31:.35;
@@ -552,14 +553,17 @@ void main(){
 }
 `;
   /* v98.1542 · FASTER CAST: the shader keeps its own clock; the game plays gather .18–.90 → 0–.42 s and flight .90–1.30 → .42–.66 s, then normal speed. Contact .66 s (was 1.30) */
-  /* v98.1557 · THREE LEVELS of the same spell (e.level, 2 when not given): 1 = a quick small shot, no seal · 2 = Fireball I · 3 = the great fire (js/vfx-fire-big-gl.js adds the opening, the whirl and the end) */
+  /* v98.1557 · FIVE LEVELS of the same spell (e.level, 2 when not given): 1 = a quick small shot, no seal · 2 = Fireball I · 3 = a heavier ball, one wave of flame runs out ·
+     4 = the great fire: opening, whirl, finishing burst · 5 = a meteor from the sky, broken ground, pillars of fire. `big` = what js/vfx-fire-big-gl.js adds (levels 3–5) · `sky` = the ball falls from there (stage units from the target) */
   const LEVELS = {
     1: { cast: .22, hit: .40, life: 1500, u: { u_ball: 1.15, u_seal: 0, u_flare: .35, u_spark: .5, u_burn: .27, u_over: 1.1, u_blastScale: .13 } },
     2: { cast: .42, hit: .66, life: 3960, u: { u_ball: 2.1, u_seal: 1, u_flare: 1, u_spark: 1, u_burn: 1, u_over: 3.3, u_blastScale: .40 } },
-    3: { cast: .78, hit: 1.04, life: 4100, u: { u_ball: 3.7, u_seal: 1.5, u_flare: 1.25, u_spark: 1.7, u_burn: .75, u_over: 3.06, u_blastScale: .95 } }
+    3: { cast: .54, hit: .80, life: 3700, shake: [12, 420], u: { u_ball: 2.9, u_seal: 1.2, u_flare: 1.1, u_spark: 1.3, u_burn: .85, u_over: 2.9, u_blastScale: .62 }, big: { end: .55, size: .82, dim: .14, open: .5 } },
+    4: { cast: .78, hit: 1.04, life: 4100, shake: [18, 620], u: { u_ball: 3.7, u_seal: 1.5, u_flare: 1.25, u_spark: 1.7, u_burn: .75, u_over: 3.06, u_blastScale: .95 }, big: { end: 1.05, size: 1, dim: .42, open: 1, whirl: 1 } },
+    5: { cast: .80, hit: 1.30, life: 5000, shake: [26, 900], u: { u_ball: 7.5, u_seal: 1.9, u_flare: 1.4, u_spark: 2.3, u_burn: .95, u_over: 3.7, u_blastScale: 1.7, u_rock: 1 }, big: { end: 1.5, size: 1.42, dim: .60, open: 1.15, whirl: 1, crack: 1 }, sky: { x: -620, y: -1050 } }
   };
   const levelOf = n => LEVELS[n] || LEVELS[2], clock = (r, L) => r < L.cast ? .18 + r / L.cast * .72 : r < L.hit ? .90 + (r - L.cast) / (L.hit - L.cast) * .40 : 1.30 + r - L.hit;
-  const timing = n => { const L = levelOf(n); return { cast: L.cast * 1000, life: L.life, hit: Math.round(L.hit * 1000) } };
+  const timing = n => { const L = levelOf(n); return { cast: L.cast * 1000, life: L.life, hit: Math.round(L.hit * 1000), shake: L.shake, end: L.big?.whirl ? Math.round((L.hit + L.big.end) * 1000) : 0 } };
   const HIT = 1.30;   /* the shader's own clock: charge .18–.90 s · flight to HIT · impact · smoke to 6.2 s */
   const FB = make({ frag: FRAG, atlas: 'assets/fx/anim/fire-flames8.webp' });
   /* the small Canvas layers of the reference: wake sparks left along the path, and the embers that rise from the floor after the impact (stage units → world by s) */
@@ -590,9 +594,11 @@ void main(){
   function draw(g, e, t01, p, a, cw) {
     if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;   /* no shooter: the caller uses the painted look (v98.1542: a neighbour cell is far enough) */
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, L = levelOf(e.level), r = clamp(t01) * L.life / 1000, t = clock(r, L);
-    const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    if (e.level === 3) root.FireBigGL?.draw(g, { r, cast: L.cast, hit: L.hit, s, caster: e.feet || a, target: p, mask: e.maskCv, low });
-    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: e.level === 3 ? { l: 860, r: 860, t: 640, b: 560 } : { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { ...L.u, u_hit: HIT, u_blastScale: L.u.u_blastScale * (e.scale || 1) } })) return false;
+    const hand = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 }, B = L.big, falls = L.sky && r >= L.cast, k = e.scale || 1;
+    const C = falls ? { x: T.x + L.sky.x * s * (T.x < hand.x ? -1 : 1), y: T.y + L.sky.y * s } : hand;
+    if (B) root.FireBigGL?.draw(g, { r, cast: L.cast, hit: L.hit, s: s * B.size, caster: e.feet || a, target: p, mask: e.maskCv, low, big: B });
+    const w = B ? 560 + 300 * B.size : 560, W = { l: w, r: w, t: B ? 380 + 260 * B.size : 380, b: B ? 340 + 220 * B.size : 340 };
+    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, box: falls && t >= HIT ? T : null, pad: W, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_rock: 0, ...L.u, u_hit: HIT, u_blastScale: L.u.u_blastScale * k } })) return false;
     overlay(g, t, C, T, s, (low ? .5 : 1) * (e.level === 1 ? .4 : 1)); return true;
   }
   /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
