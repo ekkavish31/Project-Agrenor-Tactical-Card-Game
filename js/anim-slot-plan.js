@@ -81,8 +81,7 @@
       name:'ตัวเอกหญิง', base:'assets/characters/hero-female/', set:'hero', size:[384,384],
       owner:{id:'hero',name:'ตัวหลัก · Hero',group:'characters'}, variant:'female',
       promptStyle:'Same Agrenor heroine as the female idle reference. Chestnut braided high ponytail, brick red ribbon, embroidered red cape, ivory blouse, brown leather bodice, boots and fingerless gloves. Semi-SD 4.5 heads, full body, warm fine outlines.',
-      include:['village-look-left','village-look-right','village-stretch','village-yawn','village-crouch','village-hips','weight-shift','item-use','victory','stance-unarmed','stance-one-hand','stance-heavy','stance-long'],
-      views:{stance:['sw']}
+      include:['village-look-left','village-look-right','village-stretch','village-yawn','village-crouch','village-hips','weight-shift','item-use','victory','stance-unarmed','stance-one-hand','stance-heavy','stance-long']
     }
   };
   const category = id => 'anim-' + id;
@@ -93,7 +92,7 @@
   function slots(id) {
     const c = CHARACTERS[id]; if (!c) return [];
     const out = [];
-    for (const s of SETS[c.set] || []) for (const dir of c.views?.[s.group] || s.dirs) {
+    for (const s of SETS[c.set] || []) for (const dir of s.dirs) {
       if (c.omit?.includes(s.key) || (c.include && !c.include.includes(s.key))) continue;
       const n = s.frames || 1;
       for (let f = 1; f <= n; f++) {
