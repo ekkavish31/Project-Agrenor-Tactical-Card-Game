@@ -166,7 +166,7 @@ void main(){
   vec2 d=px-caster;float r=length(d),R=40.+ch*50.;
   if(r<R*1.5){float tw=ch*2.4*exp(-r/(R*.5));vec2 dd=rot(tw)*d;bg=texture2D(u_bg,v_uv+(dd-d)*vec2(1.,-1.)/u_size).rgb;bg*=1.-.6*ch*exp(-r*r/(R*R*.3));}
  }
- // v98.1551 · from the moment it leaves the hand: js/vfx-elem-gl.js
+ // v98.1553 · from the moment it leaves the hand: js/vfx-elem-gl.js
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;

@@ -170,7 +170,7 @@ void main(){
    sum+=vec3(2.,1.1,3.)*exp(-pow((rr-R)/1.4,2.))*(.4+.6*tick)*ch*smoothstep(.18,.34,t)*(q.y<0.?.6:1.);
   }
  }
- // v98.1551 · from the moment it leaves the hand: js/vfx-elem-gl.js
+ // v98.1553 · from the moment it leaves the hand: js/vfx-elem-gl.js
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;
