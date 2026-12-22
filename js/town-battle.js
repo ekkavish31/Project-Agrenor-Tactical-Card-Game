@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1553';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1554';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -150,7 +150,9 @@
     prog(.85); fn();
   }
   /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena (v98.1220: no short cap — the HUD must be complete before the fight is shown) */
-  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return } prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
+  function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return }
+    if (window.FieldR18 && !FieldR18.settled) { if (!arenaReady._r) { arenaReady._r = 1; FieldR18.done.then(() => { FieldR18.settled = true; arenaReady() }) } return }   /* v98.1546 · an R18 field: the cover stays until its pictures are taken (or it gave up) */
+    prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
     /* v98.1331 · the veil fades AFTER the parent's cover has started to lift (it used to fade at the same moment: "PREPARING BATTLE…" flashed through the opening shards) */
     if (veil0) setTimeout(() => { if (!veil0) return; veil0.textContent = ''; veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) }, Q.get('warm') === '1' ? 0 : 700) }
   const prog = p => { if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-progress', p }, '*') } catch (e) { } };   /* v98.1331 · feeds the encounter cut's loading bar */
@@ -199,7 +201,7 @@
     const AGr = p => { const a = HPRO.allyGear?.[p.key] || {}; return { armor: +a.armor || 0, hp: +a.hp || 0 } };   /* v98.1428 · เฟส 2: เกราะที่เพื่อนร่วมทีมสวม (Progression.battleHero → hero.allyGear) */
     const allies = PARTY.map((p, pi) => ({ ...(SCENE && SCENE.allies[pi] ? SP(SCENE.allies[pi]) : near(hs)), key: p.key, weapon: allyWeapon(p.key), kind: 'ally', name: ALLY[p.key].name, hp: Math.max(0, Math.min(p.max + AGr(p).hp, p.hp + AGr(p).hp)), maxHp: p.max + AGr(p).hp, atk: ALLY[p.key].atk + (p.level - 1), level: p.level, def: (ALLY[p.key].def || 0) + AGr(p).armor, armor: (ALLY[p.key].def || 0) + AGr(p).armor, move: ALLY[p.key].move, range: ALLY[p.key].range, fx: ALLY[p.key].fx, healer: !!ALLY[p.key].healer, order: p.order, control: !!p.control, el: { blunt: 'earth', arcane: 'fusion', sword: 'fire', knife: 'wind', arrow: 'wind', fire: 'fire', holy: 'light' }[ALLY[p.key].fx] || 'earth' })).filter(a => a.hp > 0 && a.u != null);
     /* v98.492 · set-piece enemies: exact cells, stats from the scene (× the level scale in ?hp), the boss flagged for its specials */
-    const sceneMons = () => SCENE.enemies.map(e => { const T = MON[e.kind]; if (!T) return null; return { ...SP(e), evo: null, variant: null, kind: e.kind, name: e.name || T.name, hp: Math.round(T.hp * (e.hp || 1) * HPX), maxHp: Math.round(T.hp * (e.hp || 1) * HPX), atk: Math.round(T.atk * ATKX * (e.boss ? 1.15 : 1) * (e.atkMul ?? 1)), move: T.move, boss: !!e.boss, iq: Math.min(3, (T.iq || 0) + (e.boss ? 1 : 0)), shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: null, ct: e.ct, sceneId: e.id, artKind: e.artKind, ...(e.mystery ? { mystery: true, immortal: true } : {}) } }).filter(Boolean);
+    const sceneMons = () => SCENE.enemies.map(e => { const T = MON[e.kind]; if (!T) return null; return { ...SP(e), evo: null, variant: null, kind: e.kind, name: e.name || T.name, hp: Math.round(T.hp * (e.hp || 1) * HPX), maxHp: Math.round(T.hp * (e.hp || 1) * HPX), atk: Math.round(T.atk * ATKX * (e.boss ? 1.15 : 1) * (e.atkMul ?? 1)), move: T.move, boss: !!e.boss, iq: Math.min(3, (T.iq || 0) + (e.boss ? 1 : 0)), shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: null, ct: e.ct, range: e.range || 1, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, sceneId: e.id, artKind: e.artKind, ...(e.mystery ? { mystery: true, immortal: true } : {}) } }).filter(Boolean);
     /* v98.611 · the monsters start SCATTERED over the map — not all in one clump next to the leader every time. Each one takes a random free cell that is
        (1) at least `minK` cells (king-move) from every party member, so nobody starts in melee range, (2) spaced from the monsters already placed (bigger monsters want more room),
        and (3) preferring the cells with the most room around them. The party itself still starts together. A boss fight keeps the boss at the far corner. Falls back to the old clump if the map is too tight. */
@@ -1874,7 +1876,21 @@
       if (len <= sp) { u.vu = tu; u.vv = tv; a.i++; if (!a.slide) sfx('step', .3) } else { u.vu += du / len * sp; u.vv += dv / len * sp }
     }
   }
-  function shadow(g, p, r) { g.fillStyle = '#0006'; g.beginPath(); g.ellipse(p.x, p.y, Math.max(0, r), Math.max(0, r * .45), 0, 0, 7); g.fill() }
+  /* v98.1550 · a fighter's shadow comes from its own picture (js/unit-ground.js). pic = the picture being drawn; the shadows are laid down before anyone is drawn (groundPass), so nobody's shadow
+     falls over somebody else's boots — they are one frame old, which cannot be seen. Side canvases (tint, status mask, ghost) get no shadow: it is not part of the body.
+     No sun at night and down a mine: contact spots only. On stepped ground the thrown shadow stays on the fighter's own level (FieldShadowClip, js/field-host.js). */
+  const SUN = NIGHT || SCENE?.night || Q.get('poi') === 'mine' || SCENE?.id === 'hungerPit' ? 0 : 1;
+  function shadow(g, p, r, pic) {
+    if (!window.UnitGround) return oval(g, p, r);
+    if (!barQ || g !== barQ.g || !barU) return;
+    const T = g.getTransform(); barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: T.e / T.a - barQ.e, oy: T.f / T.d - barQ.f } }
+  function groundPass(g, units) {
+    if (!window.UnitGround) return;
+    for (const u of units) {
+      const q = u._gs; if (!q) continue; u._gs = null; g.save();
+      if (q.s && SUN) { try { window.FieldShadowClip?.(g, u.vu, u.vv) } catch (e) { } }
+      g.translate(q.ox, q.oy); if (!q.s || !UnitGround.draw(g, q.s)) { g.globalAlpha = q.a; oval(g, q.p, q.r) } g.restore() } }
+  function oval(g, p, r) { g.fillStyle = '#0006'; g.beginPath(); g.ellipse(p.x, p.y, Math.max(0, r), Math.max(0, r * .45), 0, 0, 7); g.fill() }
   /* v98.1439 · §61 D1: during the painter pass the HP bars are queued and drawn after every unit, nudged up until no two overlap
      (the hero's bar stays where it is: its stamina bar and job emblem hang under it) — side-canvas redraws (tint · status mask) still draw at once */
   let barQ = null, barU = null;
@@ -2172,7 +2188,7 @@
     if(live && (u._rdy || u.pose==='idle')) Object.assign(pm,readyMotion(u,t,true));
     if(live)i=live.body;
     const heldLeft=left+(live?(stance.flip?-1:1)*(live.x+live.dx)*size:0),heldTop=top+(live?(live.y+live.dy)*size:0);
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .26); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .26, { img: im(f.src) || i, left: f.flipImage ? -(left - p.x + size) : left - p.x, top: top - p.y, w: size, h: size, flip: !!f.flipImage, x: p.x + pm.dx, lift: u.lift }); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
     g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
@@ -2264,7 +2280,7 @@
       if (!picture || !aw) return false;
       const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const left = -size / 2, top = -size * .9375, pm = poseMotion(u, t);
-      const T0 = g.getTransform(); shadow(g, p, UNIT * .24);
+      const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: picture, left: selected.flip ? -(size + left) : left, top, w: size, h: size, flip: !!selected.flip, x: p.x + pm.dx, lift: u.lift });
       g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7); g.scale(pm.sx, pm.sy);   /* v98.1546 · the companions lean, step and coil like the lead (they only slid sideways) */
       notePalm(g, u, { p, T0, size, left, top, aw, wk: weapon, img: picture, flip: selected.flip });
       if (aw.ghosts) { g.save(); aw.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, aw.wi, aw.Wd, ga, size, left, top) }); g.restore() }
@@ -2287,7 +2303,7 @@
     const size = UNIT * CharSize.DRAW.ally * MAPK * (scale?.factor('battle', u.key) || 1) * (scale?.poseFactor(u.key, pose, null, u.dir) || 1);
     const left = -size / 2, top = -size * .94, cell = sheet.naturalWidth / 4;
     const pm = poseMotion(u, t), grip = art.grip;
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .24);
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx * .45, lift: u.lift });
     g.save();
     g.translate(p.x + pm.dx * .45, p.y - (u.lift || 0));
     if (art.flip) g.scale(-1, 1);
@@ -2323,8 +2339,8 @@
     let i = im(`assets/tactics/${u.key}_${u.dir.toLowerCase()}_${pose}.webp`), useFlip = false;
     if (u.walking && u.hp > 0) { const wf = allyWalkPic(u, t); if (wf) i = wf }
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
-    shadow(g, p, UNIT * .24);
-    if (!i) return; const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
+    if (!i) return shadow(g, p, UNIT * .24); const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
+    shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx * .6, lift: u.lift });
     const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .5); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : u.dir, pose);
@@ -2379,9 +2395,9 @@
     const af = window.MonsterArt?.frame(T.artAs || kind, u.dir, isLoot ? { pose: 'loot' } : v, isLoot ? 1 : u.hp, t, 'fb-' + u.id);
     /* v97.26 · B3: fliers hover half a cell up and bob; their shadow stays on the ground, smaller as they rise */
     const lift = (u.fly || T.fly) && u.hp > 0 ? UNIT * (.42 + .07 * Math.sin(t * .005 + (u.id.length * 1.7))) : 0, p = { x: p0.x, y: p0.y - lift };
-    shadow(g, p0, UNIT * .26 * T.scale * (lift ? .7 - lift / UNIT * .3 : 1));
+    const shR = UNIT * .26 * T.scale * (lift ? .7 - lift / UNIT * .3 : 1);
     if (af) {
-      const h = UNIT * CharSize.MON.base * CharSize.MON.k * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * monNorm(kind, T) * (af.renderHeight || 1) * (window.CharScaleAdjust?.poseFactor('enemy:' + kind, String(af.clipId || '').split('-').pop() || 'idle', null, u.dir) || 1), w = h * af.sw / af.sh, pv = af.pivot || [.5, .95];   /* v98.1005 · the size set for this pose in 📐 เรียงท่า (entity enemy:<kind>) */
+      const h = UNIT * CharSize.MON.base * CharSize.MON.k * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * monNorm(kind, T) * (af.renderHeight || 1) * (window.CharScaleAdjust?.poseFactor('enemy:' + kind, String(af.clipId || '').split('-').pop() || 'idle', null, u.dir) || 1), w = h * af.sw / af.sh, pv = af.pivot || [.5, .95]; shadow(g, p0, shR, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, left: -w * pv[0], top: -h * pv[1] - lift, w, h, flip: !!af.flip, lift });   /* v98.1005 · the size set for this pose in 📐 เรียงท่า (entity enemy:<kind>) */
       u._mh = h * (af.barHeight || .85); evoAura(g, u, p, h, t);
       const ex = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? Math.sin(t * .09) * 3 : 0;
       g.save(); g.translate(p.x + ex, p.y); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
@@ -2391,8 +2407,8 @@
       g.restore();
       if (u.hp > 0) bar(g, p, p.y - h * (af.barHeight || .85), u.shown / u.maxHp, '#e2705f'); return;
     }
-    const back = ['NE', 'NW'].includes(u.dir), i = im('assets/enemies/' + T.img + (back ? '-back' : '') + '.webp') || im('assets/enemies/' + T.img + '.webp'); if (!i) return;
-    const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight;
+    const back = ['NE', 'NW'].includes(u.dir), i = im('assets/enemies/' + T.img + (back ? '-back' : '') + '.webp') || im('assets/enemies/' + T.img + '.webp'); if (!i) return shadow(g, p0, shR);
+    const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight; shadow(g, p0, shR, u.hp > 0 ? { img: i, left: -w / 2, top: -h - lift, w, h, flip: ['SE', 'NE'].includes(u.dir), lift } : null);
     u._mh = h; evoAura(g, u, p, h, t);
     g.save(); g.translate(p.x + ((u.hitUntil || 0) > t ? Math.sin(t * .08) * 4 : 0), p.y); if (['SE', 'NE'].includes(u.dir)) g.scale(-1, 1); if (u.hp <= 0) { g.rotate(Math.PI * .4); g.globalAlpha = .5 }
     g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
@@ -2566,6 +2582,7 @@
       try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (rdy) { u.pose = lp; u._rdy = false } }
       if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
+    groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
     for (const it of order) {
       if (!it.unit) { it.draw(g, t); continue }
       const u = it.unit, o = kbOff(u, t); barU = u; g.save(); g.translate(o.x, o.y);
