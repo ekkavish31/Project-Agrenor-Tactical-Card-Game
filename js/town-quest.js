@@ -227,8 +227,8 @@
   const contestDays = () => { try { return Math.min(3, story()?.pumpkinDays?.() || 0) } catch (e) { return 0 } };
   /* v98.604 · the quest planks are drawn as real BOARDS (a small stack of three, solid colours + dark outline, nails and grain) — the 🪵 emoji looked like a see-through log */
   /* the gate of the home farm: its painted sign */
-  const SIGN = Object.assign(new Image(), { src: 'assets/interior/farm-sign.webp' });
-  function signDraw(gx) { if (!SIGN.complete || !SIGN.naturalWidth) return; const h = 74, w = h * SIGN.naturalWidth / SIGN.naturalHeight; gx.drawImage(SIGN, -w / 2, 8 - h, w, h) }
+  let SIGN = null;
+  function signDraw(gx) { SIGN ||= Object.assign(new Image(), { src: 'assets/interior/farm-sign.webp' }); if (!SIGN.complete || !SIGN.naturalWidth) return; const h = 74, w = h * SIGN.naturalWidth / SIGN.naturalHeight; gx.drawImage(SIGN, -w / 2, 8 - h, w, h) }
   function plankDraw(gx, o, t) {
     if (root.VillagePaintedArt?.draw(gx, 'plank', 0, 0, 48)) return;
     const bob = Math.sin(t * .003 + o.phase) * 1.2; gx.save(); gx.translate(0, 6 + bob);

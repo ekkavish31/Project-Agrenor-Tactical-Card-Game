@@ -23,7 +23,7 @@
     crystal: 'mine', gusLantern: 'forge', lanternsDone: 'workshop', craftDone: 'forge', hireDone: 'square', day3: 'square',
     soldOne: 'square', raid: 'square', awaken: 'square', plate: 'square', safTalk: 'healer', sibSwordIntro: 'forge',
     sibSwordDone: 'forge', sigLight: 'guild', potionsDone: 'healer', kierHurt: 'forest-stream', kierAdmitted: 'healer', homeKier: 'square',
-    departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'square', farmGift: 'house'
+    departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'square', farmGift: 'house', farmReady: 'farm'
   };
   const EVENTS = {
     gravenPartner: 'supply-warehouse', gravenCart: 'road', supplyLedger: 'royal-office', gusOrders: null, darrenArmor: 'deep-mine', jobWatch: 'deep-mine', jobHunt: 'forest-camp', jobMagus: 'royal-library', jobWarden: 'refugee-camp', jobEye: 'northgate',
