@@ -202,12 +202,12 @@
   const LOOK_SOUND_FROM = { fireball: '#t=0.64', water2: '#t=0.59', lightning: '#t=0.39', heal: '#t=0.39', ice: '#t=0.64', wind: '#t=0.54', earth: '#t=0.49', arcane: '#t=0.49', nature: '#t=0.49', chaos: '#t=0.49', holy: '#t=0.44', dark: '#t=0.59', 'w-sword': '#t=0.16', 'w-knife': '#t=0.175', 'w-blunt': '#t=0.25', 'w-spear': '#t=0.20', 'w-rapier': '#t=0.14', 'w-arrow': '#t=0.13' };   /* v98.1542 fire · v98.1544 water: the picture hits at .66 s, the recordings at 1.30 / 1.25 s (v98.1548 lightning · heal: 1.05 s): start that much later (the skipped part is quiet) */
   /* v98.1560 · THE FIVE LEVELS of a spell (level 2 = the look itself): fire keeps its own clock, every other element gets it from js/vfx-great-gl.js */
   const leveled = (kind, T, level) => !!(level && level !== 2 && T?.cast && root.GreatGL?.EL?.[kind]);
-  const timingOf = (kind, level) => { const k = nameOf(kind), f = OWN_TIMING[k]?.[choiceOf(k)], T = f ? f(level) || null : null; return leveled(k, T, level) ? root.GreatGL.timing(level) : T };
+  const timingOf = (kind, level) => { if (root.SigGL?.has(kind)) return root.SigGL.timing(kind, level); const k = nameOf(kind), f = OWN_TIMING[k]?.[choiceOf(k)], T = f ? f(level) || null : null; return leveled(k, T, level) ? root.GreatGL.timing(level) : T };
   /* where the recording starts, so that its blow falls on the contact of this level; when the contact comes later than the recording's own, it waits (soundWait, ms) */
   const soundShift = (n, kind, level) => { const from = +(LOOK_SOUND_FROM[n] || '').slice(3) || 0, T = timingOf(kind), L = timingOf(kind, level); return level && T && L ? from + (T.hit - L.hit) / 1000 : from };
   const soundName = kind => { const k = nameOf(kind); return LOOK_SOUND[k]?.[choiceOf(k)] };
-  const soundOf = (kind, level) => { const n = soundName(kind); if (!n) return null; const at = soundShift(n, kind, level); return 'assets/audio/sfx/vfx/' + n + '.mp3' + (at > 0 ? '#t=' + +at.toFixed(3) : '') };
-  const soundWait = (kind, level) => { const n = soundName(kind); return n ? Math.max(0, Math.round(-soundShift(n, kind, level) * 1000)) : 0 };
+  const soundOf = (kind, level) => { if (root.SigGL?.has(kind)) return root.SigGL.sound(kind, level); const n = soundName(kind); if (!n) return null; const at = soundShift(n, kind, level); return 'assets/audio/sfx/vfx/' + n + '.mp3' + (at > 0 ? '#t=' + +at.toFixed(3) : '') };
+  const soundWait = (kind, level) => { if (root.SigGL?.has(kind)) return 0; const n = soundName(kind); return n ? Math.max(0, Math.round(-soundShift(n, kind, level) * 1000)) : 0 };
   const defaultChoice = kind => {
     const looks = EXTRA[nameOf(kind)];
     const h = hidden(kind);

@@ -17,7 +17,7 @@
   const COL = { burn: '255,140,50', poison: '120,220,90', sleep: '190,170,255', freeze: '150,220,255', shock: '255,235,110', weak: '170,120,210', silence: '200,200,210', bind: '110,170,70' };
   let SMK = null; const smokeImg = () => { if (!SMK) { SMK = new Image(); SMK.src = 'assets/fx/smoke-wisp.webp' } return SMK.complete && SMK.naturalWidth ? SMK : null };
   const seen = new WeakMap();   /* unit → { keys:Set, born:{kind:t} } so a new status gets its burst */
-  function keys(u) { const k = Object.keys(u.sts || {}); if (u.stun) k.push('freeze'); if (u.slowed) k.push('shock'); return k }
+  function keys(u) { const k = Object.keys(u.sts || {}); if (u.stun) k.push(u.stunBy || 'freeze'); if (u.slowed) k.push('shock'); return k }
   function track(u, t) { let s = seen.get(u); if (!s) seen.set(u, s = { keys: new Set(), born: {} }); const k = keys(u); for (const x of k) if (!s.keys.has(x)) s.born[x] = t; s.keys = new Set(k); return { k, born: s.born } }
   const seedOf = u => { const id = String(u.id || u.kind || ''); let n = 7; for (let i = 0; i < id.length; i++) n = n * 31 + id.charCodeAt(i) | 0; return Math.abs(n) % 9973 };
   /* a puff: n particles, each with its own life inside a cycle of `period` ms; fn(k 0..1, i, cycleNo) draws one */

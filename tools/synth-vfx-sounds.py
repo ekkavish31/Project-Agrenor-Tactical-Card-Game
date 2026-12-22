@@ -535,7 +535,64 @@ def lv5():
     for j in range(8): put(out, boom(150 + 12 * j, 60, .42), H + .28 + .135 * j, .34)                 # what breaks out of the ground, one after another
     put(out, boom(95, 30, 1.6), E, 1.0); put(out, rush(1.4, 1600, 180), E + .02, .55); finish(room(out, .3, 1.9), 'lv5', .82)
 
+# ------------------------------------------------------------ THE SIGNATURE MOVES (v98.1562), on the clock of js/vfx-sig-gl.js TIME
+def swish(d, f0, f1, g=1.):   # a blade through the air: rises fast, thins out
+    n = int(d * SR); k = np.arange(n) / n; return (sweep_noise(n, f0, f1, .35) + .35 * hp(noise(n), 5200)) * np.minimum(1, k * 9) * np.exp(-k * 4.6) * g
+def glint(f, d, g=1.):        # struck glass / steel: a few partials that do not agree
+    t = t_of(d); return sum(np.sin(2 * np.pi * f * r * t) * np.exp(-t * (4 + 2.2 * r) / d) * a for r, a in ((1, .5), (2.76, .3), (5.4, .16), (8.9, .07))) * np.minimum(1, t / .002) * g
+def signature():
+    out = np.zeros(int(1.5 * SR)); H = .09   # two crossing cuts, then they burn open
+    put(out, swish(.24, 5200, 900), 0, .9); put(out, glint(1480, .5), H, .30); put(out, boom(210, 80, .22), H, .5)
+    put(out, swish(.26, 900, 5600), H + .10, .9); put(out, glint(1870, .55), H + .16, .28)
+    put(out, boom(170, 58, .5), H + .42, .75); put(out, glint(990, .7), H + .42, .22); put(out, hp(noise(int(.4 * SR)), 3800) * np.exp(-t_of(.4) * 12), H + .42, .35); finish(room(out, .16, .8), 'sig-m1', .72)
+    out = np.zeros(int(2.6 * SR)); H = .13   # the great cleave
+    put(out, swish(.34, 3200, 300), 0, 1.0); put(out, boom(130, 34, 1.2), H, 1.25); put(out, glint(620, .7), H, .25); put(out, rush(1.0, 1300, 160), H + .03, .5)
+    for j in range(9): put(out, boom(260 - 14 * j, 90, .13), H + .05 + .045 * j + .02 * (j % 3), .30)   # the ground tearing, away from him
+    for j in range(14): put(out, band(noise(int(.05 * SR)), 500, 2600) * np.exp(-t_of(.05) * 70), H + .45 + .055 * j + .02 * ((j * 7) % 5), .16)   # stones falling back
+    finish(room(out, .22, 1.3), 'sig-m2', .80)
+    out = np.zeros(int(2.4 * SR)); C, H = .42, .66   # the arrow of light
+    for j, f in enumerate((587, 784, 988, 1319)): put(out, glint(f, .6), .02 + .09 * j, .20)
+    put(out, drawn(.42), 0, .22); n = int(.24 * SR); put(out, sweep_noise(n, 900, 4200, .25) * np.linspace(.3, 1, n), C, .55)
+    put(out, boom(240, 90, .3), H, .65); put(out, glint(1760, .9), H, .34)
+    for j, f in enumerate((1319, 1175, 988, 880, 740, 659, 587)): put(out, glint(f, .7), H + .12 + .13 * j, .13)   # his strength going out of him
+    finish(room(out, .34, 1.7), 'sig-f1', .66)
+    out = np.zeros(int(3.4 * SR)); C, H = .54, .88   # the star, the wave, the stakes
+    put(out, drawn(.54), 0, .45)
+    for j, f in enumerate((440, 587, 659, 880, 1175)): put(out, glint(f, .8), .02 + .09 * j, .18)
+    n = int(.34 * SR); k = np.arange(n) / n; put(out, sweep_noise(n, 3000, 500, .3) * k ** 1.3, C, .75)
+    put(out, boom(120, 40, 1.1), H, 1.0); put(out, glint(880, 1.4), H, .30)
+    for w in range(3): put(out, rush(.7, 1500 - 250 * w, 260), H + .02 + .20 * w, .34 - .07 * w)
+    for j in range(15): put(out, glint(1250 + 95 * ((j * 7) % 11), .3), H + .09 + .030 * j, .15); put(out, boom(320, 140, .07), H + .09 + .030 * j, .16)   # the stakes going in
+    for j in range(16): put(out, glint(1900 + 170 * ((j * 5) % 13), .35), H + 1.50 + .30 * ((j * 7) % 16) / 16, .12)   # and breaking
+    finish(room(out, .32, 1.8), 'sig-f2', .74)
+
+def allies():   # the weapon companions' signature skills, on the clock of js/vfx-ally-gl.js
+    out = np.zeros(int(1.3 * SR)); H = .085   # Mil: two quick cuts, .24 s apart
+    for j, (f0, f1) in enumerate(((6200, 1800), (1500, 6800))):
+        put(out, swish(.17, f0, f1), H - .075 + .24 * j, .95); put(out, glint(2090 + 420 * j, .35), H + .24 * j, .24); put(out, boom(260, 110, .16), H + .24 * j, .42 + .15 * j)
+    put(out, rush(.5, 3200, 700), H + .27, .20); finish(room(out, .14, .7), 'ally-twin', .70)
+    out = np.zeros(int(2.4 * SR)); H = .12   # Sigrid: the axe goes into the ground
+    put(out, swish(.26, 2400, 260), 0, .95); put(out, boom(105, 30, 1.3), H, 1.3); put(out, boom(210, 70, .3), H, .7); put(out, glint(480, .5), H, .20); put(out, rush(.9, 1000, 140), H + .02, .55)
+    for j in range(16): put(out, band(noise(int(.05 * SR)), 450, 2300) * np.exp(-t_of(.05) * 65), H + .30 + .055 * j + .02 * ((j * 7) % 5), .17)
+    finish(room(out, .22, 1.2), 'ally-axe', .80)
+    out = np.zeros(int(1.9 * SR)); C, H = .46, .60   # Ren: the wind drawn in, the shot, through him
+    n = int(C * SR); put(out, sweep_noise(n, 500, 2600, .3) * np.linspace(0, 1, n) ** 1.6, 0, .50); put(out, drawn(.46), 0, .16)
+    put(out, boom(330, 120, .14), C, .55); n = int(.30 * SR); put(out, sweep_noise(n, 6500, 1200, .3) * np.exp(-np.arange(n) / n * 3), C, .85)
+    put(out, boom(190, 62, .45), H, .95); put(out, glint(1320, .6), H, .26); put(out, rush(.6, 2600, 400), H + .02, .30); finish(room(out, .22, 1.1), 'ally-aim', .74)
+    out = np.zeros(int(2.0 * SR)); H = .30   # Nadia: breath of the dark, the cut, rags of it blown off
+    n = int(H * SR); put(out, sweep_noise(n, 160, 700, .5) * np.linspace(0, 1, n) ** 1.4, 0, .75); put(out, boom(70, 52, .5), 0, .35)
+    put(out, swish(.20, 1200, 7000), H - .09, 1.0); put(out, glint(1660, .7), H, .28); put(out, boom(150, 44, .6), H, .85); put(out, rush(.9, 900, 200), H + .05, .42); finish(room(out, .32, 1.6), 'ally-shade', .72)
+    out = np.zeros(int(2.7 * SR)); C, H = .26, .43   # Berg: the heavy bolt, ropes whipping out and biting, creaking
+    put(out, boom(280, 90, .16), C, .7); n = int(.22 * SR); put(out, sweep_noise(n, 3000, 900, .3) * np.exp(-np.arange(n) / n * 2.5), C, .6); put(out, boom(170, 55, .4), H, .95)
+    for j in range(6): put(out, swish(.09, 1400, 4200), H + .02 + .024 * j, .34); put(out, boom(420, 180, .07), H + .10 + .026 * j, .34)
+    for j in range(5): n = int(.13 * SR); k = np.arange(n) / SR; put(out, band(np.sign(np.sin(6.283 * (62 + 9 * j) * k * (1 + .5 * k))) * np.sin(3.1416 * np.arange(n) / n), 250, 1500), H + .35 + .20 * j, .10)
+    finish(room(out, .18, .9), 'ally-snare', .74)
+
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'allies':
+    allies(); sys.exit()
+if len(sys.argv) > 1 and sys.argv[1] == 'signature':
+    signature(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'levels':
     lv3(); lv4(); lv5(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'encounters':
@@ -544,4 +601,4 @@ if len(sys.argv) > 1 and sys.argv[1] == 'nature-chaos':
     nature(); chaos(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5(); signature(); allies()
