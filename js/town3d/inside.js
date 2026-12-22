@@ -194,7 +194,7 @@ export async function openInside(canvas, layout, opt = {}) {
       R.render(SP, C); R.autoClear = true;
     },
     actorCtx: () => actors.ctx(),
-    /** boxes of every placed piece in map cells, for the tidy check (tools/check-inside-map.cjs) */
+    /** boxes of every placed piece in map cells, for the tidy check */
     boxes() { const b = new THREE.Box3(), out = []; S.updateMatrixWorld(true); let i = 0; for (const o of S.children) { const it = items[i]; if (!it) break; b.setFromObject(o, true); out.push({ model: it.model, id: it.id, u0: b.min.x / CELL + CU, u1: b.max.x / CELL + CU, v0: b.min.z / CELL + CV, v1: b.max.z / CELL + CV, h: b.max.y }); i++ } return out },
   };
   room.setTime(opt.time || 'day');
