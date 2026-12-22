@@ -19,7 +19,7 @@ if(GROUP&&Q.get('box'))GROUP.box=Q.get('box').split(',').map(Number);
 const inBox=(x,z,g=0)=>!!GROUP&&x>=GROUP.box[0]-g&&x<=GROUP.box[1]+g&&z>=GROUP.box[2]-g&&z<=GROUP.box[3]+g;
 const inHome=(o)=>o.x>=-86&&o.x<=-23&&o.z>=-31&&o.z<=35;
 const inZone=(o)=>(!TOWN&&inHome(o))||inBox(o.x,o.z);
-const L={...original,buildings:original.buildings.filter(inZone),props:original.props.filter(inZone),trees:original.trees.filter(inZone),lamps:original.lamps.filter(inZone)};
+const L={...original,buildings:original.buildings.filter(inZone),props:original.props.filter(inZone),trees:original.trees.filter(inZone),lamps:[]};
 // the group's painted flower edging gives way to a real border (groupDressing below)
 if(GROUP&&!BEFORE)L.lots=L.lots.map(f=>inBox(...f.c)&&(f.edge==='flowers'||f.edge==='stones')?{...f,edge:'none',border:f.edge}:f);
 const names=new Set([...L.buildings,...L.props,...L.trees].map(o=>o.model).filter(Boolean));
@@ -266,13 +266,17 @@ const segs=[];for(const r of [...L.roads,...L.paths])if(['cobble','flag','square
  segs.push([a,b,r.w*.5]);
 }
 const pavedLots=L.lots.filter(f=>inZone({x:f.c[0],z:f.c[1]})).flatMap(f=>[f,...(f.apron?[{...f.apron,ax:f.ax}]:[])]).filter(f=>['cobble','flag'].includes(f.surf)&&!(BEFORE&&inBox(...f.c)));
+// The fountain square: street cobbles run up to a ring of kerb stones, inside it slabs are laid in circles round the water.
+const SQ=TOWN&&!BEFORE&&L.square&&inBox(...L.square.c)?L.square:null;
+if(SQ){pavedLots.push({c:SQ.c,h:SQ.h,ax:[[1,0],[0,1]],surf:'cobble'});for(const o of S.children)if(o.name==='roads-square')o.visible=false;}
+const inRing=(x,z,g=0)=>!!SQ&&Math.hypot(x-SQ.c[0],z-SQ.c[1])<SQ.r+g;
 const roadDist=(x,z)=>{let min=1e4;for(const f of pavedLots){let dx=x-f.c[0],dz=z-f.c[1];min=Math.min(min,Math.max(Math.abs(dx*f.ax[0][0]+dz*f.ax[0][1])-f.h[0],Math.abs(dx*f.ax[1][0]+dz*f.ax[1][1])-f.h[1]));}for(const [a,b,w] of segs){let dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));min=Math.min(min,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w)}return min};
 const step=.48,seeds=new Map(),key=(i,j)=>i+','+j;
 for(let j=Math.floor(PZ0/step);j<=PZ1/step;j++)for(let i=Math.floor(PX0/step);i<=PX1/step;i++){
  const x=i*step+rand(-.17,.17),z=j*step+rand(-.17,.17);if(roadDist(x,z)<.95)seeds.set(key(i,j),[x,z,i,j]);
 }
 for(const [x,z,i,j] of seeds.values()){
- if(roadDist(x,z)>-.10||blockers.hit(x,z,.03))continue;
+ if(roadDist(x,z)>-.10||inRing(x,z,.16)||blockers.hit(x,z,.03))continue;
  let poly=[[x-.75,z-.75],[x+.75,z-.75],[x+.75,z+.75],[x-.75,z+.75]];
  for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){
   if(!di&&!dj)continue;let p=seeds.get(key(i+di,j+dj));if(!p)continue;
@@ -280,6 +284,13 @@ for(const [x,z,i,j] of seeds.values()){
  }
  if(poly.length&&poly.some(p=>roadDist(...p)>.07))continue;
  pavingStone(x,z,poly);
+}
+if(SQ){const [cx,cz]=SQ.c;let r=4.3;
+ const rows=[.62,.55,.60,.26,.58,.62,.56,.60,.34];const k=(SQ.r-r)/rows.reduce((a,b)=>a+b);
+ rows.forEach((w0,row)=>{const w=w0*k,narrow=w0<.4,n=Math.round(6.2832*(r+w/2)/(narrow?.42:rand(.72,.86))),off=rand(0,1);
+  for(let i=0;i<n;i++){const j0=(i+off+rand(-.05,.05))/n*6.2832,j1=(i+1+off+rand(-.03,.03))/n*6.2832,mid=(j0+j1)/2,P=(q,a)=>[cx+q*Math.cos(a),cz+q*Math.sin(a)];
+   const x=cx+(r+w/2)*Math.cos(mid),z=cz+(r+w/2)*Math.sin(mid);pavingStone(x,z,[P(r,j0),P(r+w,j0),P(r+w,mid),P(r+w,j1),P(r,j1)].reverse());}
+  r+=w;});
 }
 // R18 individually set warm clay bricks on original brick lot, same blocker mask and original axes.
 let brickCount=0;
@@ -345,7 +356,24 @@ for(const [x,z] of bushPatches){
 }
 // Trial group ground: a planted border with small set stones instead of the painted edging, lawn tufts, a bush at the
 // back corner and worn earth pebbles along the wall. Everything stays off the paving, the doors and the collision boxes.
-if(GROUP&&!BEFORE)for(const f of L.lots.filter(f=>f.border)){
+// Planted beds along the plot edges (layout.beds, tools/buildings/fernvale-r18d/fill-lots.py): a low mound of dark soil, a rim of small
+// stones, leafy clumps at the back, flowers in drifts of one colour at the front, a rounded shrub now and then.
+if(TOWN&&!BEFORE)for(const f of (L.beds||[]).filter(f=>inBox(...f.c))){
+ const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax,loc=(p,q)=>[cx+u[0]*p+v[0]*q,cz+u[1]*p+v[1]*q],soil=new THREE.Color(0x6b523b).toArray();
+ const nx=Math.max(3,Math.round(a/.22)),nz=5,H=[];for(let i=0;i<=nx;i++){H.push([]);for(let j=0;j<=nz;j++){const s=2*i/nx-1,t=2*j/nz-1,rim=Math.max(Math.abs(s)**(a/b*2.2),Math.abs(t)**2.4);H[i].push([...loc(s*a,t*b*(1-.28*Math.abs(s)**(a/b*3))),.012+.11*Math.max(0,1-rim)*rand(.75,1.2)])}}
+ const P=q=>[q[0],q[2],q[1]],uv=q=>[q[0]/1.1,q[1]/1.1];
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const A=H[i][j],B=H[i+1][j],C=H[i+1][j+1],D=H[i][j+1],c=soil.map(q=>q*rand(.78,1.12));fieldGeo.tri(P(A),P(B),P(C),c,[uv(A),uv(B),uv(C)]);fieldGeo.tri(P(A),P(C),P(D),c,[uv(A),uv(C),uv(D)])}
+ const rimN=Math.round((a+b)*4/.27);for(let i=0;i<rimN;i++){let t=i/rimN*(a+b)*4,x,z;if(t<2*a){x=-a+t;z=-b}else if((t-=2*a)<2*b){x=a;z=-b+t}else if((t-=2*b)<2*a){x=a-t;z=b}else{x=-a;z=b-(t-2*a)}
+  if(rnd()<.93){const q=loc(x*.985+rand(-.03,.03),z*(1-.28*Math.abs(x/a)**(a/b*3))+rand(-.03,.03));borderStones.push([...q,rand(.085,.145),rand(.75,1.25)])}}
+ const pal=[choose(petalPal),choose(petalPal),choose(petalPal)];
+ for(let x=-a+.18;x<a-.1;x+=.24){const g=pal[Math.floor((x+a)/1.3)%3];
+  for(const [z,k] of [[b*.52,0],[b*.08,1],[-b*.42,2]]){const q=loc(x+rand(-.08,.08),z+rand(-.07,.07));if(blockers.hit(...q,.05))continue;
+   if(k===0){for(let i=0;i<7;i++)leaf(q[0]+rand(-.06,.06),.06,q[1]+rand(-.06,.06),rand(0,6.28),rand(.26,.52),rand(.05,.095),rand(.08,.2));if(rnd()<.55)bloom(q[0],q[1],rand(1.9,2.5),g)}
+   else if(k===1){rosette(q[0],q[1],rand(1.6,2.3));bloom(q[0]+rand(-.07,.07),q[1]+rand(-.07,.07),rand(1.6,2.1),g)}
+   else{tuft(q[0],q[1],rand(1.1,1.7));for(let i=0;i<2;i++)bloom(q[0]+rand(-.1,.1),q[1]+rand(-.08,.08),rand(1.2,1.6),rnd()<.8?g:choose(petalPal))}}}
+ for(let x=-a+.7;x<a-.6;x+=rand(1.5,2.6))if(rnd()<.6)decorBushes.push([...loc(x,b*.25),rand(.17,.27),rand(0,6.28),rnd()<.5?'plant-bush-flowers':'plant-bush']);
+}
+if(GROUP&&!BEFORE&&!(TOWN&&L.beds))for(const f of L.lots.filter(f=>f.border)){
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax,loc=(p,q)=>[cx+u[0]*p+v[0]*q,cz+u[1]*p+v[1]*q],ok=(x,z,g=.12)=>!blockers.hit(x,z,g)&&roadDist(x,z)>.12&&!doors.some(d=>Math.hypot(x-d[0],z-d[1])<1.5);
  const doors=L.buildings.filter(o=>TOWN?Math.hypot(o.x-cx,o.z-cz)<a+b:o.of===f.of||o.model===GROUP.of).flatMap(o=>[o.door,...(MODELS[o.model]?.userData.site?.doors||[]).map(d=>{const r=o.rot||0,s=o.s||1,x=d.x*s,z=-d.y*s;return [o.x+x*Math.cos(r)+z*Math.sin(r),o.z-x*Math.sin(r)+z*Math.cos(r)]})]);
  const inset=.38,W=a-inset,D=b-inset,per=[[-W,-D,W,-D],[W,-D,W,D],[W,D,-W,D],[-W,D,-W,-D]];

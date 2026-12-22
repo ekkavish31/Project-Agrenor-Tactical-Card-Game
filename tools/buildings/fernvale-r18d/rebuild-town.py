@@ -8,8 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2];A=ROOT/'assets/village-town'
 KIT={'garden':'garden','street':'street','wall':'walls','trade':'trade','gov':'gov','war':'war','hero':'hero_house','mira':'mira_house','market':'market','decor':'decor3','kit':'kit'}
 SPECIAL={'guild-v1':('guild','fernvale','Guild-v1'),'building-forge-fv':('forge','fernvale','Forge-fernvale'),'building-market-fv':('market_hall','fernvale','Market-fernvale'),
- 'building-healer-fv':('healer','fernvale','Healer-fernvale'),'building-temple-a':('temple_r18','','Temple-r18')}
-REDESIGNED=set()
+ 'building-healer-fv':('healer','fernvale','Healer-fernvale'),'building-temple-a':('temple_r18','','Temple-r18'),'kit-street-lamp':('plaza_r18','street-lamp','street-lamp'),'plaza-bench':('plaza_r18','plaza-bench','plaza-bench')}
+SCULPTED='hero-sack kit-flour-sacks street-hay-bales kit-display-table kit-anvil-stand war-training-dummy trade-trade-chest wall-fence-wood-post wall-fence-picket-post wall-stone-wall-low-post hero-lean-to hero-awning kit-sign-forge kit-sign-healer kit-sign-market'.split()
+SPECIAL.update({n:('decor_r18',n,n) for n in SCULPTED})
+REDESIGNED={'plaza-bench'}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
  if n.startswith('building-villager-'):return 'villager',n[9:],'Kit-'+n[9:]
@@ -25,7 +27,7 @@ def near(a,b):
  return abs(a-b)<.012 if isinstance(a,(int,float)) and isinstance(b,(int,float)) else a==b
 def finish(n,b,out,note):
  k=struct.unpack_from('<I',b,12)[0];j=json.loads(b[20:20+k]);d=b[28+k:]
- old=old_site(n);new=j['nodes'][0]['extras']['agrenor']
+ old={} if n in REDESIGNED else old_site(n);new=j['nodes'][0]['extras']['agrenor']
  bad=[] if n in REDESIGNED else [q for q in('blocks','floors','doors') if not near(old.get(q) or [],new.get(q) or [])]
  site=new if n in REDESIGNED else ({**old,'fx':new.get('fx') or old['fx']} if old.get('fx') or new.get('fx') else old)
  if new.get('fx'):site['fx']=new['fx']
@@ -47,7 +49,7 @@ def main():
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
  def build(n):
   s,arg,o=job(n)
-  cmd=['flora_r18.py'] if s=='flora' else ['temple_r18.py'] if s=='temple_r18' else ['r18_run.py',s]
+  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18') else ['r18_run.py',s]
   q=subprocess.run([sys.executable,str(HERE/'builders'/cmd[0]),*cmd[1:]]+([arg] if arg else []),cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True)
   f=work/(o+'.glb')
   if q.returncode or not f.exists():return n+': FAILED '+q.stderr[-900:]
