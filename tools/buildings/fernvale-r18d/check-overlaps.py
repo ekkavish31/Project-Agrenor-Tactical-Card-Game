@@ -1,7 +1,7 @@
 """Does any decoration stand inside something else? Real mesh geometry is voxelised (15 cm) for every placed model in the Fernvale
 layout and every pair is compared: fences, props, bushes and trees against buildings, each other, doorways, footpaths and roads.
   python3 tools/buildings/fernvale-r18d/check-overlaps.py [layout.json]     exit code 1 when anything overlaps"""
-import sys,json,gzip,struct,glob,os,collections
+import sys,json,gzip,tempfile,struct,glob,os,collections
 import numpy as np
 ROOT=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'));A=ROOT+'/assets/village-town/'
 LAY=sys.argv[1] if len(sys.argv)>1 else ROOT+'/art-production/fernvale-r18d-layout.json'
@@ -41,12 +41,14 @@ def key(v):return (v[:,0]+4096)*(1<<26)+(v[:,1]+16)*(1<<13)+(v[:,2]+4096)
 def points(name):
  """surface samples about 9 cm apart, one per 5 cm cell"""
  if name in cache:return cache[name]
+ f=path(name);k=f and os.path.join(tempfile.gettempdir(),'agrenor-points',name+'-%d.npy'%os.stat(f).st_mtime)   # kept between runs: reading the models takes a minute
+ if k and os.path.exists(k):cache[name]=np.load(k);return cache[name]
  t=tris(name)
  if t is None:cache[name]=None;return None
  rng=np.random.default_rng(1);t=t[t[:,:,1].max(1)>.06];a=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
  m=np.ceil(a/.008).astype(int).clip(1,4000);i=np.repeat(np.arange(len(t)),m);r=rng.random((len(i),2));s=r.sum(1)>1;r[s]=1-r[s]
  q=t[i,0]+(t[i,1]-t[i,0])*r[:,:1]+(t[i,2]-t[i,0])*r[:,1:]
- q=q[(q[:,1]>.06)];_,k=np.unique(key(np.floor(q/.09).astype(np.int64)),return_index=True);cache[name]=q[k];return cache[name]
+ q=q[(q[:,1]>.06)];_,i=np.unique(key(np.floor(q/.09).astype(np.int64)),return_index=True);cache[name]=q[i].astype(np.float32);os.makedirs(os.path.dirname(k),exist_ok=True);np.save(k,cache[name]);return cache[name]
 def place(q,o):
  s=o.get('s',1) or 1;r=o.get('rot',o.get('a',0)) or 0;c,n=np.cos(r),np.sin(r);x,y,z=(q*s).T;return np.c_[o['x']+c*x+n*z,y,o['z']-n*x+c*z]
 def near(P,pts,m):
@@ -71,7 +73,7 @@ def ground(L,b):
   if not gate and near(P,r['pts'],r['w']) and (m:=int((polydist(P,r['pts'])<r['w']/2-.15).sum()))>5:bad.append((m,dict(k='road',o=dict(model='road '+r['type'],x=r['pts'][0][0],z=r['pts'][0][1]),i=0,list='roads'),b,'on road'))
  for f in L['fields']:
   c,ax,h=np.array(f['c']),np.array(f['ax']),f['h']
-  if 'crop' not in m0:
+  if 'crop' not in m0 and not b['o'].get('field'):      # a cart or a scarecrow left on a field belongs there
    u=abs((P-c)@ax.T)
    if (m:=int(((u[:,0]<h[0]-.1)&(u[:,1]<h[1]-.1)).sum()))>8:bad.append((m,dict(k='field',o=dict(model='field',x=c[0],z=c[1]),i=0,list='fields'),b,'in field'))
  return bad

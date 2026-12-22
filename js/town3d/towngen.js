@@ -84,7 +84,7 @@ export function generate(seed, info, opt = {}) {
   const addRoad = (ctrl, w, type, sharp) => { const pts = sharp ? straight(ctrl, 0.5) : catmull(ctrl, 0.5); roads.push({ w, type, pts, ctrl }); return roads[roads.length - 1] };
   if (LAY) for (const r of LAY.roads) addRoad(r.ctrl.map(p => [...p]), r.w, r.type, r.sharp);   // sharp: straight legs (the 2D village's grid roads)
   if (LAY?.tidy) tidyRoads(roads, LAY.gateEnds || [[0, 0]], LAY.tidy, plaza, straight);   // dead ends run on to the next road
-  else {
+  if (!LAY) {
   addRoad([dirAt(a0, S * 1.5, 0), dirAt(a0, S * 0.72, 0.2), dirAt(a0, S * 0.36, 0.25), [0, 0], dirAt(a1, S * 0.36, 0.25), dirAt(a1, S * 0.72, 0.2), dirAt(a1, S * 1.5, 0)], 5.2, 'cobble');
   const ab = a0 + (R() < 0.5 ? 1 : -1) * Math.PI / 2 + rr(-0.35, 0.35);
   addRoad([[0, 0], dirAt(ab, 20, 0.2), dirAt(ab, 36, 0.3), dirAt(ab, 50 + rr(0, 8), 0.3)], 3.8, 'dirt');
@@ -198,9 +198,25 @@ export function generate(seed, info, opt = {}) {
     if (nr.d < 14) { const sg = nr.s, w = roads[sg.ri].w / 2, l = len(door[0] - sg.x, door[1] - sg.z) || 1; paths.push({ pts: [door, [sg.x + (door[0] - sg.x) / l * w * 0.8, sg.z + (door[1] - sg.z) / l * w * 0.8]], w: 1.3, of: buildings.length - 1 }) }
     return b;
   }
+  // a place on a street (talchor.js): the middle of its front at F.front on the kerb line, facing the street, set back as far as
+  // its own yard props reach; when something is in the way it slides along the street, nearest free spot first
+  function placeFront(model, F) {
+    const G = geom(model), d = G.d, f = F.face, along = [-f[1], f[0]], dist = (d.x - G.bcx) * d.nx + (d.z - G.bcz) * d.nz, half = G.hx * Math.abs(d.nx) + G.hz * Math.abs(d.nz);
+    const yardF = Math.max(0, ...(F.yard || []).map(([, x, z]) => (x - G.bcx) * d.nx + (z - G.bcz) * d.nz + 0.6 - half)), back = Math.max(1.8, yardF + 0.6);
+    for (let k = 0; k < 60; k++) for (const more of [0, 1.5, 3]) {
+      const s = Math.ceil(k / 2) * (k % 2 ? 0.6 : -0.6), c = [F.front[0] + along[0] * s - f[0] * (back + half + more), F.front[1] + along[1] * s - f[1] * (back + half + more)];
+      // the box middle on c: the door point fit() wants lies 1.3 m before the model's door, shifted sideways by the door's own offset
+      const dl = G.dl, t = angOf(f[0], f[1]) - angOf(d.nx, d.nz), wl = rot(G.lat[0], G.lat[1], t);
+      const door = [c[0] + f[0] * (dist + 1.3) + wl[0] * dl, c[1] + f[1] * (dist + 1.3) + wl[1] * dl];
+      const b = fit(model, F.kind, door, f, 0.9, false);
+      if (b) { b.fixed = true; if (F.id) b.id = F.id; if (F.fence) b.fence = F.fence; if (F.yard) b.ownYard = true; if (F.lot) b.lotSet = F.lot; return b }
+    }
+    return null;
+  }
   // a fixed landmark: near its spot in the plan, door square to the nearest road (or to the square); nudged if it does not fit
   function placeFixed(model, F) {
     if (F.exact) return placeExact(model, F);
+    if (F.front) return placeFront(model, F);
     const G = geom(model);
     // a big landmark with its own yard (temples, 20 Dec 2026): when its front (stair, forecourt) would reach past the front of
     // its 2D plot, its spot steps back by the difference, so the stair stays off the road and the fence has room
@@ -267,7 +283,9 @@ export function generate(seed, info, opt = {}) {
   const wants = dc => queue.findIndex(q => (q.where === 'core' && dc < 32 && R() < 0.45) || (q.where === 'edge' && dc > 26 && R() < 0.3) || (q.where === 'home' && dc > plaza.r + 10 && R() < 0.12));
   let last = null, homes = 0;
   const nextHome = () => { let m, k = 0; do { m = pick(K.villager) } while (m === last && K.villager.length > 1 && ++k < 20); return m };
-  for (const [ri, road] of roads.entries()) for (const side of [1, -1]) {
+  // a street plan (talchor.js: LAY.core = the box of the outer street) fills its blocks and leaves the land outside to fields and wood
+  const inCore = (x, z, m = 0) => !LAY?.core || (x > LAY.core[0] - m && z > LAY.core[1] - m && x < LAY.core[2] + m && z < LAY.core[3] + m);
+  for (const pass of LAY?.core ? [1] : [0]) for (const [ri, road] of roads.entries()) for (const side of [1, -1]) {
     const sb = ri === 0 ? rr(1.4, 1.9) : rr(1.1, 1.6), gap = ri === 0 ? [0.7, 1.3] : [0.9, 2.0];
     let s = 1, nb = null;
     while (s < road.L - 2 && homes < K.villagers) {
@@ -275,10 +293,12 @@ export function generate(seed, info, opt = {}) {
       if (!q && !K.villager.length) { s += 2; continue }
       const m = q ? q.model : nextHome(), kind = q ? q.kind : K.homeKinds[0], G = geom(m), sc = s + G.w / 2, P = roadAt(road, sc), dc = len(P.x, P.z);
       if (dc > VR || dc < plaza.r + 5 || (!q && dc < (LAY?.homesFrom || 0))) { s += 2; nb = null; continue }   // homesFrom: a fixed plan's own houses fill the middle
+      if (pass && Math.min(Math.abs(P.tx), Math.abs(P.tz)) > 0.05) { s += 1; nb = null; continue }   // round a street corner
       const n = [-P.tz * side, P.tx * side], face = [-n[0], -n[1]], t = angOf(face[0], face[1]) - angOf(G.d.nx, G.d.nz);
       const wl = rot(G.lat[0], G.lat[1], t), sg = Math.sign(wl[0] * P.tx + wl[1] * P.tz) || 1, Q = roadAt(road, sc + sg * G.dl);
       const off = road.w / 2 + Math.max(0.4, sb - G.front);   // every box front on the same building line
       const door = [Q.x + n[0] * off, Q.z + n[1] * off];
+      if (pass === 1 && !inCore(door[0] + n[0] * 6, door[1] + n[1] * 6)) { s += 2; nb = null; continue }
       const b = fit(m, kind, door, face, q && !isHome(kind) ? 0.9 : 0.55, false, nb);   // houses at least 1.1 m apart (18 Dec 2026: roofs touched at 0.8 m)
       if (b) { nb = blocks[blocks.length - 1]; if (q) queue.splice(qi, 1); else { last = m; homes++ } s += G.w + rr(...gap) + (q ? 0.8 : 0) } else s += 0.8;
     }
@@ -446,7 +466,7 @@ export function generate(seed, info, opt = {}) {
     if (nr.d < 2 || nr.d > 28) continue;
     const tl = len(nr.s.tx, nr.s.tz) || 1, ax = [nr.s.tx / tl, nr.s.tz / tl], F = { c: [cx, cz], h: [rr(6, 10), rr(4.5, 7)], ax: [ax, [-ax[1], ax[0]]], crop: pick(K.crops) };
     const pts = obbPoints(F, 1.5);
-    if (!pts.every(([x, z]) => inMap(x, z, 3)) || pts.some(([x, z]) => nearRoad(x, z).d < 1 || pathHit(x, z, 1) || inPlot(x, z, 1) || inLot(x, z, 1) || inField(x, z, 1.5))) continue;
+    if (!pts.every(([x, z]) => inMap(x, z, 3)) || pts.some(([x, z]) => nearRoad(x, z).d < 1 || pathHit(x, z, 1) || (LAY?.core && inCore(x, z, 4)) || inPlot(x, z, 1) || inLot(x, z, 1) || inField(x, z, 1.5))) continue;
     if (blocks.some(B => obbHit(F, B.m))) continue;
     fields.push(F);
   }
