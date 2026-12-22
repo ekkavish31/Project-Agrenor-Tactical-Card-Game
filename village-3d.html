@@ -252,7 +252,7 @@ const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000); C.layers.enab
 const mapUnits = SH.CELL0 * 0.7906 / 31.305;
 // R19 stands a step further back (user, 22 Dec 2026: "too close and the miniature feeling goes; the sample pictures are too far"): about a third less zoom,
 // but never under 30 px a metre, and a tall phone screen, which already sees that far, stays as it was. The wheel reaches the old distance and the pictures'.
-const ppu2D = () => { const k = CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits; return LENS ? Math.min(k, Math.max(k * .68, 30)) : k };
+const ppuTown = () => CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits, ppu2D = () => { const k = ppuTown(); return LENS ? Math.min(k, Math.max(k * .68, 30)) : k };
 let turns = 0, yawShow = 0, zoomRatio = 1, ppu = +Q.get('ppu') || ppu2D();
 const RIGHT = new THREE.Vector3(), DOWN = new THREE.Vector3();
 const compass = makeCompass(d => turn(d));
@@ -617,7 +617,7 @@ function frame(t) {
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
 const lite = on => { S.traverse(o => { if (o.isInstancedMesh) o.visible = !on }); R.shadowMap.enabled = !on && !LOW; S.traverse(o => { if (o.material) o.material.needsUpdate = true }) };
-window.V3D = { lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D = { zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);

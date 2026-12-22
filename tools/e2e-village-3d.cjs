@@ -172,7 +172,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
         const rotated = faces();
         V3D.turn(-1);
         return { menu, signs, hud:!!(chip?.offsetWidth && button('bag')?.offsetWidth), walks, poses:[...poses],
-          size:Math.abs(h-CharSize.heroScreenPx(innerWidth,innerHeight))<1, color:!heroSp.material.toneMapped && !heroSp.material.fog, initial, rotated };
+          size:Math.abs(h-CharSize.heroScreenPx(innerWidth,innerHeight)*V3D.zoomK())<1, color:!heroSp.material.toneMapped && !heroSp.material.fog, initial, rotated };
       });
       ok(parity.hud, 'Stamina and bag lesson targets visible');
       ok(parity.menu, 'Character menu opens');
