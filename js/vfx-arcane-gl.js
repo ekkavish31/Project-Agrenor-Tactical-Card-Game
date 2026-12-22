@@ -112,6 +112,7 @@ float jag(vec2 p,vec2 a,vec2 b,float seed,float amp){float best=1e5;vec2 prev=a;
 // distance to a quadratic curve a-b-c, and the curve parameter of the nearest point (in .y)
 vec2 bezDist(vec2 p,vec2 a,vec2 b,vec2 c){float dmin=1e5,tt=0.;vec2 prev=a;for(int i=1;i<=10;i++){float f=float(i)/10.;vec2 pt=bez(a,b,c,f);vec2 d=pt-prev;float pr=clamp(dot(p-prev,d)/max(dot(d,d),.001),0.,1.);float dd=length(p-prev-d*pr);if(dd<dmin){dmin=dd;tt=(float(i-1)+pr)/10.;}prev=pt;}return vec2(dmin,tt);}
 
+uniform vec4 u_tint;
 void main(){
  vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size;
  float behindW=1.-texture2D(u_mask,v_uv).a*u_hasMask;
@@ -171,6 +172,7 @@ void main(){
   }
  }
  // v98.1555 · from the moment it leaves the hand: js/vfx-elem-gl.js
+ if(u_tint.a>.5){sum=dot(sum,vec3(.34,.33,.33))*u_tint.rgb*1.15;wc=dot(wc,vec3(.34,.33,.33))*u_tint.rgb;}   // nature · chaos borrow this gathering in their own colour
  vec3 color=bg+sum;
  color=mix(color,wc+sum*.55,wa);
  color=color*(1.-mistA)+mistC;
@@ -182,12 +184,12 @@ void main(){
   const HIT = 1.15, SIZE = .40;   /* HIT: the old clock of the gathering */
   let P = null;
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
-  function cast(g, e, t, p, a, cw) {
+  function cast(g, e, t, p, a, cw, tint) {
     const pr = prog(); if (!pr) return false; a = a || p;
     const low = root.BattlePolish?.quality === 'low', s = cw / 217;
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 420, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 440, r: 480, t: 420, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, vec4: { u_tint: tint || [0, 0, 0, 0] }, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1), u_seed: (((e.seed || 7) * 0.6180339) % 1 + 1) % 1 } });
   }
   let S = null; const spell = () => S || (S = root.ElemGL?.spell('arcane', cast, () => prog()?.ready()));   /* asked for when used: the scripts load in any order */
-  root.ArcaneGL = { draw: (...a) => spell()?.draw(...a) || false, ready: () => !!spell()?.ready(), TIMING: { cast: 420, life: 2650, hit: 660 } };
+  root.ArcaneGL = { cast, draw: (...a) => spell()?.draw(...a) || false, ready: () => !!spell()?.ready(), TIMING: { cast: 420, life: 2650, hit: 660 } };
 })(globalThis);

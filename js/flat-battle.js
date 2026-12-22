@@ -225,7 +225,10 @@
   const EW = () => root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null);
   const WEAPON_EL = { bow: 'wind', axe: 'earth', tome: 'light', sword: 'fire', hammer: 'earth', staff: 'fusion', unarmed: 'earth', log: 'earth', knife: 'wind', spear: 'wind', rapier: 'water' };
   const CARD_EL = { thunder: 'lightning', frost: 'ice', flame: 'fire', gust: 'wind', quake: 'earth', aimed: 'light', spell: 'fusion', tide: 'water', push: 'earth', pull: 'wind', rockfall: 'earth', whirl: 'wind', chaosBolt: 'chaos', chaosRend: 'chaos', chaosWard: 'chaos', ghostStep: 'dark', sweepFoot: 'earth', windBlade: 'wind', lightLance: 'light', shadowDrain: 'dark', sleepMist: 'water', lightningArc: 'lightning', knockback: 'earth', wallSlam: 'earth', bounceBall: 'earth', vortex: 'wind', tideSurge: 'water', slipCut: 'wind', hitRun: 'wind', rushLine: 'earth', pierceDash: 'earth', vault: 'wind', hookSwap: 'wind', throwOver: 'earth', teamStrike: 'earth', followUp: 'wind', markBrand: 'light', markBurst: 'light', toxicSpread: 'nature', thornBind: 'nature', emberTrail: 'fire', frostPath: 'ice', stonePillar: 'earth', lunge: 'wind', tumbleCut: 'wind', stoneSpike: 'earth', galeLance: 'wind', holyRay: 'light', chillWave: 'ice', blinkBolt: 'fusion', windStep: 'wind', emberDash: 'fire', fireArrow: 'fire', staffNova: 'fusion', weakCurse: 'dark', sealGlyph: 'light', sunderRune: 'earth', inkPoison: 'nature', staffCrack: 'lightning' };
-  const FX_EL = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', earth: 'earth', holy: 'light', heal: 'light', water: 'water', arcane: 'fusion' };
+  const FX_EL = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', earth: 'earth', holy: 'light', heal: 'light', water: 'water', arcane: 'fusion', dark: 'dark', nature: 'nature', chaos: 'chaos' };
+  /* v98.1556 · a spell is drawn in its own element: the cards written with the common 'arcane' picture take the one of their element (looks only — damage and element are unchanged) */
+  const EL_FX = { light: 'holy', dark: 'dark', nature: 'nature', chaos: 'chaos' };
+  for (const id of Object.keys(CARD)) { const c = CARD[id], v = c.fx === 'arcane' && !c.self && (id === 'smite' ? 'holy' : EL_FX[CARD_EL[id]]); if (v) c.fx = v }
   const WEAPON_TH = { sword: 'ดาบ', knife: 'มีด', rapier: 'เรเพียร์', spear: 'หอก', axe: 'ขวาน', hammer: 'ค้อน', staff: 'ไม้เท้า', bow: 'ธนู', tome: 'ตำรา', log: 'ท่อนไม้', unarmed: 'มือเปล่า' };
   const cardEl = (id, h) => CARD_EL[id] || WEAPON_EL[h.weapon] || 'earth';
   function elOf(u) { return u.el || null }
@@ -749,11 +752,11 @@
     mushroomSoup: { heal: 20, restore: 30, fx: 'heal' }, energyDrink: { restore: 70, fx: 'heal' }, bandage: { heal: 16, cure: 1, fx: 'heal' }, antidote: { heal: 6, cure: 1, fx: 'heal' },
     stoneSkin: { guard: 30, fx: 'shield' }, guardCharm: { guard: 20, fx: 'shield' }, smokeBomb: { evade: 1, fx: 'wind' }, whetstone: { ambush: 1.6, fx: 'arcane' },
     firebomb: { el: 'fire', range: 4, dmg: 22, fx: 'fire', status: ['burn', .6] }, iceBomb: { el: 'ice', range: 4, dmg: 18, fx: 'ice', status: ['freeze', .5] }, thunderJar: { el: 'wind', range: 4, dmg: 20, fx: 'lightning', status: ['shock', .5] },
-    holyWater: { el: 'light', range: 3, dmg: 24, fx: 'arcane' }, poisonDart: { el: 'nature', range: 5, dmg: 14, fx: 'spear', status: ['poison', .85] }, oilFlask: { el: 'fire', range: 3, dmg: 12, fx: 'fire', aoe: 1, status: ['burn', .8] },
-    flashPowder: { el: 'light', range: 3, dmg: 6, fx: 'arcane', status: ['freeze', 1] },
+    holyWater: { el: 'light', range: 3, dmg: 24, fx: 'holy' }, poisonDart: { el: 'nature', range: 5, dmg: 14, fx: 'spear', status: ['poison', .85] }, oilFlask: { el: 'fire', range: 3, dmg: 12, fx: 'fire', aoe: 1, status: ['burn', .8] },
+    flashPowder: { el: 'light', range: 3, dmg: 6, fx: 'holy', status: ['freeze', 1] },
     /* v98.1033 · round A items */
     antiShock: { cure: 1, guard: 6, fx: 'shield' }, antiSilence: { cure: 1, restore: 15, fx: 'heal' }, wakeSalt: { cure: 1, fx: 'heal' }, echoBell: { cure: 1, restore: 30, fx: 'heal' }, guardBalm: { guard: 14, fx: 'shield' },
-    mendKit: { heal: 20, cure: 1, fx: 'heal' }, bigStew: { heal: 30, fx: 'heal' }, sleepDart: { el: 'water', range: 4, dmg: 6, fx: 'spear', status: ['sleep', .6] }, glueFlask: { el: 'nature', range: 3, dmg: 4, fx: 'earth', status: ['bind', .9] },
+    mendKit: { heal: 20, cure: 1, fx: 'heal' }, bigStew: { heal: 30, fx: 'heal' }, sleepDart: { el: 'water', range: 4, dmg: 6, fx: 'spear', status: ['sleep', .6] }, glueFlask: { el: 'nature', range: 3, dmg: 4, fx: 'nature', status: ['bind', .9] },
     /* v98.1327 · the other 11 items of the proposal §5: move (+walking points) · pullN (drag n cells) · blast (push every adjacent foe 1) · thorns (next 3 melee hits taken: −4 to the attacker)
        coat (the next attack card adds a status) · focus (next spell ×) · ward (dodge: you + allies next to you) · spike (a trap on the target's cell: −12 + bind when its turn starts there) · flare (weakens foes within n) */
     hasteDust: { move: 2, fx: 'wind' }, hookRope: { el: 'earth', range: 3, dmg: 4, pullN: 2, fx: 'arcane' }, bangPetard: { blast: 1, fx: 'earth' }, thornCloak: { guard: 10, thorns: 4, fx: 'shield' },

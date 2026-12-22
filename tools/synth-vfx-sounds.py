@@ -330,6 +330,34 @@ def arcane():
     put(out, ping(2349, .3, n=int(1. * SR)), H + 1.36, .8); put(out, hp(noise(int(.3 * SR)), 3000) * env_ad(int(.3 * SR), .001, .06, 3), H + 1.36, .6)
     for _ in range(36): put(out, ping(rng.uniform(2500, 9000), .05, n=int(.3 * SR)), H + .1 + rng.random() * 2.2, .1)
     out = room(out, .3, 1.6); finish(out, 'arcane')
+def nature():   # v98.1556 · thorned vines: rustle, a whip through the air, wood creaking tight, pollen
+    L = 3.4; n = int(L * SR); out = np.zeros(n); H = 1.15
+    charge_common(out, 420, 1500, .6)
+    for _ in range(26): at = .3 + rng.random() * .8; m = int(.07 * SR); put(out, band(noise(m), 1800, 7000) * env_ad(m, .01, .02, 3), at, .22)   # leaves
+    nb = int(.27 * SR); put(out, sweep_noise(nb, 500, 3200, .4) * np.linspace(.2, 1, nb), .88, .7)   # the vines fly
+    for k in range(2): m = int(.12 * SR); put(out, band(noise(m), 700, 5000) * env_ad(m, .001, .025, 3), H + k * .045, 1.0)   # they lash round him
+    th = t_of(.6); put(out, np.sin(2 * np.pi * (52 + 70 * np.exp(-th * 18)) * th) * np.exp(-th * 7), H, .9)
+    for at, f0, d in ((.10, 210, .34), (.34, 165, .42), (.62, 240, .25), (1.0, 140, .4)):   # wood under strain: a stick-slip creak
+        t = t_of(d); rate = f0 * .16 * (1 + .5 * np.sin(2 * np.pi * 2.3 * t)); ph = np.cumsum(rate) / SR; clicks = np.maximum(0, np.sin(2 * np.pi * ph)) ** 18
+        put(out, band(clicks * noise(len(t)) + clicks * np.sin(2 * np.pi * f0 * 3 * t), 250, 3200) * np.sin(np.pi * t / d) * 1.6, H + at, .6)
+    for _ in range(46): at = H + .05 + rng.random() ** 1.3 * 1.5; m = int(.06 * SR); put(out, band(noise(m), 2000, 8000) * env_ad(m, .006, .018, 3), at, .20)
+    put(out, chord([196., 246.9, 293.7, 440.], 1.5, 1., .12), H + .05, .28)
+    for _ in range(14): put(out, ping(rng.uniform(1800, 4200), .12, n=int(.4 * SR), inh=(1, 2.0)), H + .3 + rng.random() * 1.2, .10)
+    out = room(out, .22, 1.2); finish(out, 'nature')
+def chaos():   # v98.1556 · the air breaks: detuned voices, jolts on the picture's beats (0 · .30 · .55 · .86 s after the contact), a rift that sucks shut
+    L = 3.2; n = int(L * SR); out = np.zeros(n); H = 1.15
+    charge_common(out, 700, 1900, .7)
+    for k in range(16):   # it stutters while it gathers and while it flies
+        at = .34 + k * .05; m = int(.035 * SR); f = rng.choice([233., 311., 466., 622., 932., 1319.]); t = t_of(.035); put(out, np.sign(np.sin(2 * np.pi * f * t))[:m] * env_ad(len(t), .002, .02, 3) * .5, at, .22 + .02 * k)
+    def jolt(at, g):
+        m = int(.5 * SR); t = t_of(.5); put(out, band(noise(m), 200, 6000) * env_ad(m, .001, .07, 3), at, 1.0 * g)
+        put(out, np.sin(2 * np.pi * (44 + 90 * np.exp(-t * 20)) * t) * np.exp(-t * 8), at, .9 * g)
+        for _ in range(9): put(out, ping(rng.uniform(1500, 7500), .08, n=int(.4 * SR)), at + rng.random() * .09, .20 * g)
+        for f in (155.6, 164.8, 233.1): put(out, lp(saw(f * rng.uniform(.97, 1.03), .28, 8), 2600) * np.exp(-t_of(.28) * 11), at, .26 * g)
+    for at, g in ((0, 1.), (.30, .7), (.55, .6), (.86, .7)): jolt(H + at, g)
+    t = t_of(1.1); put(out, band(noise(len(t)), 250, 1600) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 19 * t))) * np.sin(np.pi * t / 1.1) * .7, H + .05, .35)
+    m = int(.28 * SR); put(out, sweep_noise(m, 700, 5000, .4) * np.linspace(.1, 1, m) ** 2, H + .98, .7); put(out, hp(noise(int(.2 * SR)), 1500) * env_ad(int(.2 * SR), .001, .03, 3), H + 1.27, .8)
+    out = room(out, .24, 1.3); finish(out, 'chaos')
 def heal():
     L = 3.4; n = int(L * SR); out = np.zeros(n); H = 1.05
     tc = t_of(.74); put(out, chord([392, 493.9, 587.3], .9, .9, .3), .2, .35)
@@ -485,6 +513,8 @@ def encounter_night():
 import sys
 if len(sys.argv) > 1 and sys.argv[1] == 'encounters':
     encounter_boss(); encounter_ambush(); encounter_night(); sys.exit()
+if len(sys.argv) > 1 and sys.argv[1] == 'nature-chaos':
+    nature(); chaos(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos()
