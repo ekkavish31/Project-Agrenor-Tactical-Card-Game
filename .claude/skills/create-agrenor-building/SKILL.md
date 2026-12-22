@@ -1,6 +1,6 @@
 ---
 name: create-agrenor-building
-description: สร้างและปรับอาคาร 3D หรือพร็อพแผนที่ Agrenor ตามมาตรฐาน Hotel V5 ของ TalChor จากภาพ 2D รวมวัสดุสไตล์ภาพวาด GLB พรีวิว WebGL การชน บันได ทางเข้า และการบังสไปรต์ ใช้เมื่อขอทำโรงแรม บ้าน ร้านค้า หรืออาคารแบบ Hotel ในเกม
+description: สร้างและปรับอาคาร 3D หรือพร็อพแผนที่ Agrenor ตามมาตรฐาน R18 และ Hotel V5 ของ TalChor จากภาพ 2D รวมวัสดุสไตล์ภาพวาด GLB พรีวิว WebGL การชน บันได ทางเข้า และการบังสไปรต์ ใช้เมื่อขอทำโรงแรม บ้าน ร้านค้า หรืออาคารแบบ Hotel ในเกม
 ---
 
 # Agrenor buildings
@@ -27,6 +27,16 @@ The builder emits the model, site.json, compressed WebGL geometry data and meta.
 ## Inns for other towns (recipes)
 
 Fernvale's Hotel V5 is the original of the inn family. For another town's inn add a recipe at the end of `scripts/hotel.py` and run `python3 "$S/hotel.py" <recipe>`. Read `references/variety.md` first: a town must differ in colour by region, structure, size, land plot and small decor (colour alone does not count), plus age, one signature piece, terrain, weather layer and sign/flags. The default recipe `fernvale` must stay byte-identical to the shipped GLB.
+
+## R18 environment quality (default for new TalChor districts)
+
+R18D is the approved home-district direction except the temple: redesign the temple from TalChor architectural vocabulary before promoting it. The R18D handoff is at `tools/buildings/fernvale-r18d/`; review models and atlases are in the separate asset repository at `village-town/r18d-review/`. The R18 sample cottage is the user-confirmed TalChor Master Art, with priority on architectural design AND texture quality. R18 means a complete quality gate over every visible element, never a selectable menu of improvements. For a scene, district, or village upgrade, inventory every asset ID and all scene layers; do not label a partial upgrade R18. Read [references/fernvale-r18.md](references/fernvale-r18.md) before editing. Keep Hotel V5 as the architectural/collision baseline; R18 adds coherent materials, vegetation, roads, terrain relief, lighting and efficient depth-aware rendering at neighborhood scale.
+
+- Start from the current baked town layout and current canonical model IDs. Preserve placements, road/path widths, door/trigger locations, collision, camera and character scale unless explicitly asked to redesign.
+- Assess and upgrade every visible building against the master in both architecture/geometry and material/texture (not a material-only recolor). For applicable roofs use the user-approved hero roof from `scripts/master_roof.py` and its dimension-adaptable `scripts/talchor_roof.py` profile, not the generic linear-gable helper. Apply the complete R18 checklist to every prop, tree, road and other scene component. Retain existing geometry only when explicitly demonstrated to already meet the applicable master criteria, with evidence in the audit. Build exterior furniture, foliage and paving as independently reusable assets or deterministic scene dressing, not as one baked house or flat background.
+- Review a gameplay-scale daylight, morning and night shot at the same camera plus an overview. Protect sprite sharpness and depth occlusion; do not use a second full-world render just to apply the miniature effect.
+- Deliver GLBs, compatible site metadata, shared atlas, reproducible scene code, before/after measurements, and an integration status. A preview is not a merged game feature; verify live navigation, sprites, lighting and hardware frame time when integrating.
+
 
 ## Art and runtime
 
