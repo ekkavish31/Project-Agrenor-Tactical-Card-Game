@@ -56,10 +56,14 @@
     return src ? { src, flip: dir === 'SE' || dir === 'NE' } : null;
   }
   function framesOf(set, char, dirTable, dir) {
-    const frames = dirTable?.[set.name + 'Frames'];
+    let frames = dirTable?.[set.name + 'Frames'];
+    /* a studio list for a rear view that only repeats the FRONT pictures is not a rear view (female lead NW) */
+    if ((dir === 'NE' || dir === 'NW') && frames?.every(f => set.srcs.includes(f.src))) frames = null;
     if (frames?.length >= set.srcs.length) return frames.slice(0, set.srcs.length).map(f => ({ src: f.src, flip: !!f.flipImage }));
     if (!['SW', 'SE', 'NW', 'NE'].includes(dir)) return null;
-    if (set.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return set.backSrcs.map(src => ({ src, flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(src) : null }));
+    /* v98.1540 · facing away with no rear pictures for this set (female lead · Luna · Mil · Kier): the front picture turned the fighter's back to the enemy → null,
+       so the page draws that character's own rear windup / strike pose instead */
+    if (dir === 'NE' || dir === 'NW') return set.backSrcs && hasBack(set) ? set.backSrcs.map(src => ({ src, flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(src) : null })) : null;
     return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE' }));
   }
   function pick(char, weapon, pose, elapsed, profile, dir, dirTable, style) {

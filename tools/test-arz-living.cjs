@@ -47,7 +47,20 @@ for(let d of ['SW','SE','NE','NW']){
  for(let kind of ['drink','cast','victory']){
   const f=H.action('male','tome',kind,1,d);assert(A.sample(f.src,0));if(kind!=='victory')assert(fs.existsSync(f.held.src.split('?')[0]))
  }
- assert(!H.action('female',null,'drink',1,d));
+ const femalePoses=new Set();
+ for(let t=0;t<60000;t+=500){
+  const v=H.villageIdle('female',d,t,0);if(!v)continue;
+  femalePoses.add(v.pose);assert(v.src.startsWith('assets/characters/hero-female/village/'));
+  assert.equal(v.flipImage,d!==base);assert(fs.existsSync(v.src.split('?')[0]));
+ }
+ assert.equal(femalePoses.size,6);assert.equal(H.villageIdle('female',d,1000),null);
+ for(const weapon of [null,'sword','bow','knife','hammer']){
+  const win=H.action('female',weapon,'victory',1,d), sword=weapon==='sword'||weapon==='knife';
+  assert.equal(win.flip,d!==base);assert(win.src.includes('hero-female/victory/victory-'+base.toLowerCase()+'-'+(sword?2:1)+'.webp'));
+  assert.equal(!!win.grip,sword);assert.equal(!!win.anchor,sword);
+  if(sword){assert(fs.existsSync(win.grip.src.split('?')[0]));const a=H.action('female',weapon,'victory',1,base).anchor;assert.equal(win.anchor.x,d===base?a.x:1-a.x)}
+ }
+ const drink=H.action('female',null,'drink',1,d);assert(drink.src.includes('hero-female/idle/item-use-'));assert.equal(drink.flip,d!==base);assert(!drink.held);
  assert(H.extra('male','idle/weight-shift',d));
 }
 assert.equal(unique.size,58);
@@ -60,7 +73,7 @@ for(const dir of ['SW','SE','NE','NW']){
   const f=H.waiting('male',dir,A.waitPhase(unit,t));
   assert.equal(f.src.split('?')[0],A.file(base==='NE'||phase%3===0?17:27+phase%3,base));
   assert.equal(f.flip,dir!==base);
-  assert.equal(H.waiting('female',dir,phase%3),null);
+  const idle=H.waiting('female',dir,phase%3);assert(idle.src.includes('hero-female/idle/weight-shift-'));assert.equal(idle.flip,dir!==base);
  }
  A.resetShift(unit);assert(!A.shift(unit,60000));assert.equal(A.waitPhase(unit,60000),0);
 }
