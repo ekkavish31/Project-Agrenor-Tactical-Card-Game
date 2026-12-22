@@ -295,9 +295,9 @@ void main(){
   const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
   function draw(g, e, t01, p, a, cw) {
     const pr = prog(); if (!pr || !a) return false;
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
+    const z = Math.max(1, e.size || 1) ** 2, low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 700, r: 520, t: 1150, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } });
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 700 * z, r: 520 * z, t: 1150 * z, b: 340 * z }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) * (e.size || 1) ** 1.3 } });
   }
   root.LightningCallGL = { draw, ready: () => !!prog()?.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);

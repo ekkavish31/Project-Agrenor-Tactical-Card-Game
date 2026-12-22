@@ -1,4 +1,4 @@
-/* v98.1557 · THE GREAT FIRE — what fire levels 3–5 add round Fireball I (js/vfx-gl.js LEVELS draws the ball and its blast, larger each time):
+/* v98.1559 · THE GREAT FIRE — what fire levels 3–5 add round Fireball I (js/vfx-gl.js LEVELS draws the ball and its blast, larger each time):
    OPENING (while the spell is in the caster's hand): the scene darkens, fire is drawn over the ground from all sides into the caster's feet →
    THE BLAST: a wall of flame runs out over the ground · 4–5: a whirl of fire stands up round the target · 5: the ground breaks into glowing cracks and pillars of fire break out of it, one after another →
    THE END (4–5, `end` seconds after the contact): the whirl draws tight, bursts, a second wave runs out, embers rain down and smoke is left.

@@ -200,9 +200,14 @@
   /* v98.1241 · the synthesised recording of a WebGL look (laid on the same clock as the picture, t = 0 = the start of the effect) — the battle plays it instead of the catalog hit sound */
   const LOOK_SOUND = { fire: { fireball: 'fireball' }, lightning: { lightningGL: 'lightning', lightningCall: 'lightning' }, ice: { iceGL: 'ice', iceRay: 'ice2' }, water: { waterGL: 'water', waterLance: 'water2' }, wind: { windGL: 'wind' }, sword: { webgl: 'w-sword' }, knife: { webgl: 'w-knife' }, blunt: { webgl: 'w-blunt' }, spear: { webgl: 'w-spear' }, rapier: { webgl: 'w-rapier' }, arrow: { webgl: 'w-arrow' }, shield: { webgl: 'w-shield' }, parry: { webgl: 'w-parry' }, earth: { earthGL: 'earth' }, holy: { holyGL: 'holy' }, dark: { darkGL: 'dark' }, arcane: { arcaneGL: 'arcane' }, nature: { natureGL: 'nature' }, chaos: { chaosGL: 'chaos' }, heal: { healGL: 'heal' } };
   const LOOK_SOUND_FROM = { fireball: '#t=0.64', water2: '#t=0.59', lightning: '#t=0.39', heal: '#t=0.39', ice: '#t=0.64', wind: '#t=0.54', earth: '#t=0.49', arcane: '#t=0.49', nature: '#t=0.49', chaos: '#t=0.49', holy: '#t=0.44', dark: '#t=0.59', 'w-sword': '#t=0.16', 'w-knife': '#t=0.175', 'w-blunt': '#t=0.25', 'w-spear': '#t=0.20', 'w-rapier': '#t=0.14', 'w-arrow': '#t=0.13' };   /* v98.1542 fire · v98.1544 water: the picture hits at .66 s, the recordings at 1.30 / 1.25 s (v98.1548 lightning · heal: 1.05 s): start that much later (the skipped part is quiet) */
-  const LEVEL_FROM = { fireball: { 1: '#t=0.90', 3: '#t=0.50', 4: '#t=0.26', 5: '#t=0' } };   /* v98.1557 · the levels of a spell touch at other moments (js/vfx-gl.js LEVELS) */
-  const soundOf = (kind, level) => { const k = nameOf(kind), n = LOOK_SOUND[k]?.[choiceOf(k)]; return n ? 'assets/audio/sfx/vfx/' + n + '.mp3' + (LEVEL_FROM[n]?.[level] || LOOK_SOUND_FROM[n] || '') : null };
-  const timingOf = (kind, level) => { const k = nameOf(kind), f = OWN_TIMING[k]?.[choiceOf(k)]; return f ? f(level) || null : null };
+  /* v98.1559 · THE FIVE LEVELS of a spell (level 2 = the look itself): fire keeps its own clock, every other element gets it from js/vfx-great-gl.js */
+  const leveled = (kind, T, level) => !!(level && level !== 2 && T?.cast && root.GreatGL?.EL?.[kind]);
+  const timingOf = (kind, level) => { const k = nameOf(kind), f = OWN_TIMING[k]?.[choiceOf(k)], T = f ? f(level) || null : null; return leveled(k, T, level) ? root.GreatGL.timing(level) : T };
+  /* where the recording starts, so that its blow falls on the contact of this level; when the contact comes later than the recording's own, it waits (soundWait, ms) */
+  const soundShift = (n, kind, level) => { const from = +(LOOK_SOUND_FROM[n] || '').slice(3) || 0, T = timingOf(kind), L = timingOf(kind, level); return level && T && L ? from + (T.hit - L.hit) / 1000 : from };
+  const soundName = kind => { const k = nameOf(kind); return LOOK_SOUND[k]?.[choiceOf(k)] };
+  const soundOf = (kind, level) => { const n = soundName(kind); if (!n) return null; const at = soundShift(n, kind, level); return 'assets/audio/sfx/vfx/' + n + '.mp3' + (at > 0 ? '#t=' + +at.toFixed(3) : '') };
+  const soundWait = (kind, level) => { const n = soundName(kind); return n ? Math.max(0, Math.round(-soundShift(n, kind, level) * 1000)) : 0 };
   const defaultChoice = kind => {
     const looks = EXTRA[nameOf(kind)];
     const h = hidden(kind);
@@ -223,7 +228,7 @@
   const setChoice = (k, v) => { try { const c = JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; c[nameOf(k)] = (v === 'new' || (v && v !== 'old')) ? String(v) : 'old'; root.localStorage.setItem(KEY, JSON.stringify(c)); cache = null } catch (_) { } };
   const enabled = () => Object.keys(FX).some(uses);
   function draw(e, t, p, a, g, camera, variant) { const k = nameOf(e.kind), id = variant || choiceOf(k), f = (id !== 'old' && id !== 'new' && EXTRA[k]?.[id]?.fn) || FX[k]; if (!f) return false; g.save(); try { return !!f(g, e, clamp(t), p, a || p, camera.w) } catch (err) { return false } finally { g.restore() } }
-  root.VfxKit = { KEY, draw, has: k => !!FX[nameOf(k)], resetChoices, timingOf, soundOf, LOOK_SOUND, hidden, hide, unhide, allVariants, kinds: Object.keys(FX), uses, setChoice, choiceOf, variants, addVariant, enabled, setEnabled: v => { for (const k of Object.keys(FX)) setChoice(k, v ? 'new' : 'old') } };
+  root.VfxKit = { KEY, draw, has: k => !!FX[nameOf(k)], resetChoices, timingOf, leveled, soundOf, soundWait, LOOK_SOUND, hidden, hide, unhide, allVariants, kinds: Object.keys(FX), uses, setChoice, choiceOf, variants, addVariant, enabled, setEnabled: v => { for (const k of Object.keys(FX)) setChoice(k, v ? 'new' : 'old') } };
 
   /* v98.621 · FIRE — hand-painted frame animation (two 4×4 sheets, 16 frames each: assets/fx/anim/fire-ball.webp = the flying fireball, fire-impact.webp = the burst that grows, burns and fades into smoke).
      Added as an extra look of 'fire' (id 'atlas'); the editor lists it next to 'old' and 'new', and the game plays it when it is the chosen one. Frames cross-fade, so it stays smooth at any frame rate. */
@@ -369,7 +374,7 @@
     return !reduced && !!root.LightningGL && root.LightningGL.draw(g, e, t, p, a, cw);
   }
   /* v98.1215 · ICE "iceGL" and WATER "waterGL" (opt-in looks, WebGL): js/vfx-ice-gl.js (hard faceted crystals that shatter) · js/vfx-water-gl.js (jet + splash). Not the default of anything: pick them in the editor. */
-  const glLook = (name, mod) => (g, e, t, p, a, cw) => { const reduced = e.reducedMotion || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches; return !reduced && !!root[mod] && root[mod].draw(g, e, t, p, a, cw) };
+  const glLook = (name, mod) => (g, e, t, p, a, cw) => { const reduced = e.reducedMotion || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches; if (reduced || !root[mod]) return false; return leveled(name, root[mod].TIMING, e.level) ? root.GreatGL.play(name, root[mod], g, e, t, p, a, cw) : root[mod].draw(g, e, t, p, a, cw) };
   if (root.VfxKit && root.VfxKit.addVariant) { root.VfxKit.addVariant('ice', 'iceGL', 'น้ำแข็ง · ผลึกเหลี่ยม WebGL', glLook('ice', 'IceGL')); root.VfxKit.addVariant('ice', 'iceRay', 'น้ำแข็ง · Ray of Frost (ลำแสง+ระเบิดผลึก WebGL)', glLook('ice', 'IceRayGL')); root.VfxKit.addVariant('water', 'waterGL', 'น้ำ · ลำน้ำ+สาด WebGL', glLook('water', 'WaterGL')); root.VfxKit.addVariant('water', 'waterLance', 'น้ำ · Water Lance (ชาร์จ→ลำน้ำ→สาด WebGL)', glLook('water', 'WaterLanceGL')); root.VfxKit.addVariant('wind', 'windGL', 'ลม · ใบมีดลม WebGL', glLook('wind', 'WindGL')); root.VfxKit.addVariant('lightning', 'lightningCall', 'สายฟ้า · Call Lightning (3 สาย WebGL)', glLook('lightning', 'LightningCallGL')) }
   /* v98.1257 · the ordinary attacks, the hit impacts and the death in WebGL (js/vfx-melee-gl.js, tools/gen-gl-melee.py) — look id 'webgl' */
   const meleeLook = (g, e, t, p, a, cw) => { const reduced = e.reducedMotion || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches; if (reduced || !root.MeleeGL) return false; return root.MeleeGL.draw(g, e, t, p, a, cw) };
