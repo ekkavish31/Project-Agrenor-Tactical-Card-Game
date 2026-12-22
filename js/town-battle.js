@@ -1941,7 +1941,16 @@
   }
   /* v98.1192 · ATTACK PROFILES (js/attack-profiles.js): slash / thrust / smash / jab by the weapon the fighter carries — timing, body lunge, weapon path, trail, camera, sound */
   const profOf = u => { const AP = window.AttackProfiles; if (!AP || !u || u.side === 'monster') return null; const wk = u.weapon || ALLYW[u.key]; return wk ? AP.get(AP.kindOf(wk)) : null };
+  /* v98.1546 · NO JUMPS between poses: when the pose changes, what is left of the last lean / step runs out in ~60 ms instead of vanishing in one frame
+     (the wind-up lean snapped upright the moment the blow started, the lunge snapped home when it ended) */
   function poseMotion(u, t) {
+    const m = { ...poseTarget(u, t) }, key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy'];
+    if (OLDPOSE || u._edPose) return m;
+    if (S.key !== key) { const run = S.key && t - S.last < 200; S.r = run ? Object.fromEntries(K.map(k => [k, S.m[k] - m[k]])) : null; S.at = t; S.tau = key.startsWith('strike') ? 34 : key.startsWith('idle') || key.endsWith('r') ? 95 : 60; S.key = key }
+    if (S.r) { const d = Math.exp(-(t - S.at) / S.tau); if (d < .02) S.r = null; else for (const k of K) m[k] += S.r[k] * d }
+    S.m = m; S.last = t; return m;
+  }
+  function poseTarget(u, t) {
     const name = u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle';
     if (u._rdy && name === 'windup' && u.hp > 0) { if (u._lp !== name) { u._lp = name; u._pt = t } return u._stance && window.HeroStances ? window.HeroStances.breath(u, t) : readyMotion(u, t, !!u._edPose) }   /* v98.1444 · a stance picture breathes around the feet */
     if (u._lp !== name) { u._lp = name; u._pt = t }
@@ -1949,8 +1958,9 @@
     if (name === 'idle' && u.hp > 0 && !OLDPOSE) { const k = Math.sin(t * .0032 + (u.id?.length || 0) * 1.3) * .012; m.sy = 1 + k; m.sx = 1 - k * .5 }   /* v98.251 · a slow breath so a one-picture idle is not frozen */
     if (OLDPOSE || u._edPose) return m;   /* a multi-frame editor pose carries its own motion; a single picture still gets the lean / lunge */
     const PRF = !OLDPOSE ? profOf(u) : null;
-    if (name === 'windup') { const k = ease(e / (PRF?.windMs || 200)); Object.assign(m, { dx: -fs * 7 * k, rot: -fs * .15 * k, sx: 1 + .03 * k, sy: 1 - .05 * k, wpn: -fs * 75 * k }) }
-    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); Object.assign(m, { dx: b.dx, dy: -2 * k * d, rot: b.rot, sx: b.sx, sy: b.sy, wpn: fs * (-75 + 170 * k) * d }) }
+    if (name === 'windup') { const k = ease(e / (PRF?.windMs || 200)); const h = 1 - Math.exp(-Math.max(0, e - 160) / 260), up = ['NE', 'NW'].includes(u.dir) ? 1 : -1;   /* v98.1546 · the coil keeps sinking while the blow is held (it stood still for up to half a second), one step back along the ground */
+      Object.assign(m, { dx: -fs * (8 * k + 5 * h), dy: up * (2.5 * k + 1.5 * h), rot: -fs * (.10 * k + .05 * h), sx: 1 + .03 * k + .015 * h, sy: 1 - .05 * k - .03 * h, wpn: -fs * 75 * k }) }
+    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1; Object.assign(m, { dx: b.dx, dy: up * Math.abs(b.dx) * .4 - 4 * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), rot: b.rot, sx: b.sx, sy: b.sy, wpn: fs * (-75 + 170 * k) * d }) }
     else if (name === 'strike') { const k = ease(e / 90), d = 1 - ease((e - 220) / 320); Object.assign(m, { dx: fs * 18 * k * d, dy: -2 * k * d, rot: fs * .17 * k * d, sx: 1 - .03 * k * d, sy: 1 + .05 * k * d, wpn: fs * (-75 + 170 * k) * d }) }
     else if (name === 'hit') { const k = Math.exp(-e / 170); Object.assign(m, { dx: -fs * 9 * k, rot: -fs * .13 * k, sy: 1 - .04 * k }) }
     else if (name === 'guard') { const k = ease(e / 130); Object.assign(m, { dx: -fs * 3 * k, sx: 1 + .04 * k, sy: 1 - .08 * k, wpn: -fs * 40 * k }) }
@@ -1990,12 +2000,12 @@
   }
   /* v98.1192 · the trail follows the REAL path of the weapon tip (positions saved in device pixels while the weapon is drawn): slash = a wide fading crescent · thrust / jab = a thin straight streak with a bright point */
   function tipTrail(g, u, P, t, size) {
-    if (u.weapon === 'bow') return;   /* v98.1545 · a bow is drawn, not swung: the trail left a stray streak above the archer's head */
+    if (window.MeleeGL || u.weapon === 'bow' || P.trail === 'line') return;   /* v98.1546 · the WebGL blow already draws the sweep; this second canvas arc lay beside it and ended in a white ball */   /* v98.1545 · a bow is drawn, not swung: the trail left a stray streak above the archer's head · v98.1546: a thrust left a white ball on the point */
     const pts = (u._tip || []).filter(p => t - p.t < (P.trail === 'line' ? 120 : 170) && p.t >= (u._pt || 0) && (!p.c || p.c === g.canvas)); if (pts.length < 2) return; const sc = g.getTransform().a || 1;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
     if (P.trail !== 'line') {   /* v98.1335 · SLASH / SMASH: the hero attack sets snap the weapon between a few pictures, so the raw tip points were 2–3 far-apart jumps (a jittery, stab-like line). The crescent is now ONE smooth curve from the first to the last tip point, bowed forward/up like a real swing, revealed head-first and tapered */
       const a0 = pts[0], b0 = pts[pts.length - 1], dx = b0.x - a0.x, dy = b0.y - a0.y, ch = Math.hypot(dx, dy);
-      if (ch > 3 * sc) {
+      if (ch > size * sc * .16) {   /* v98.1546 · a weapon that has come to rest leaves no trail (the short thick stroke was a white ball on its tip) */
         const fwd = (u.dir === 'SE' || u.dir === 'NE') ? 1 : -1; let nx = dy / ch, ny = -dx / ch; if (nx * fwd * .7 - ny * .7 < -nx * fwd * .7 + ny * .7) { nx = -nx; ny = -ny }
         const bow = ch * (P.bulge ? Math.min(.7, P.bulge * 2.6) : .45), cx = (a0.x + b0.x) / 2 + nx * bow, cy = (a0.y + b0.y) / 2 + ny * bow;
         const reveal = Math.min(1, 1 - Math.pow(1 - Math.min(1, (t - a0.t) / 110), 2)), fade = Math.max(0, 1 - (t - b0.t) / 170), N = 26, n = Math.max(2, Math.round(N * reveal));
@@ -2143,9 +2153,10 @@
     else if (useFloat) { if (faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size) }
     else if (OLDPOSE && f.rightBehind) sword();
     const body = () => { if (f.flipImage) { g.save(); g.translate(left + size / 2, 0); g.scale(-1, 1); g.drawImage(i, -size / 2, top, size, size); g.restore() } else g.drawImage(i, left, top, size, size) };
-    if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .3 / (j + 1); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, left, top) }); g.restore() }
+    if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, left, top) }); g.restore() }
     if (anchoredW && u.pose === 'strike') pushTip(g, u, t, anchoredW, size, left, top);   /* v98.1539 · the swing trail starts with the strike: the wind-up tip (high above the head) made the crescent start off-screen */
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
+    const melt = atk && poseMelt(u, t, i, !!f.flipImage); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(2 * left + size, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, top, size, size); g.restore() }
     if (i) { body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() } }
     if (stW && i) window.HeroStances.drawOver(g, stance, stW, W, size, heldLeft, heldTop);
     if(stance?.held){
@@ -2158,6 +2169,7 @@
     else if (useFloat) { if (!faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size); if (!anchoredW) actionTrail(g, u, t, u.weapon, p.x, top, size, p.y, .52); else if (anchoredW.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) }
     else if (OLDPOSE && !f.rightBehind) sword();
     if (anchoredW && anchoredW.an.layer === 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
+    if (anchoredW && atk && i && u.weapon !== 'bow' && u.weapon !== 'tome') window.WeaponAnchors.fistDraw(g, i, !!f.flipImage, anchoredW.an, size, left, top);   /* v98.1546 · fingers round the handle */
     if (anchoredW && i) window.WeaponAnchors.coverDraw(g, i, !!f.flipImage, 'hero-' + heroLookOf(u), atk ? atk.anchorKey : u.pose, u.dir, size, left, top);   /* v98.1237 · painted cover mask: fingers / arm stay in front of the weapon */
     jobAura(g, u, p, size, t, true);
     g.restore();
@@ -2174,6 +2186,19 @@
     const fa = _assetById.get(fr.assetId), src = (fa?.file || fr.src) + (fa?.artRevision ? '?r=' + fa.artRevision : ''); return im(src);
   }
   /* v98.1194 · the weapon IN THE HAND for a real attack picture (windup / strike / guard): anchor + profile solve (js/weapon-anchors.js · js/attack-profiles.js) → { an, Wd, wi, ghosts, PR, pose } | null */
+  /* v98.1546 · the weapon TURNS IN THE FIST between two attack pictures instead of snapping to each one: the angle runs from the last picture's to this one's
+     (a blow accelerates into the hit, a wind-up eases), keeps drifting back while it is held, and settles after the follow-through. ghosts = the same turn a moment earlier. */
+  function swingTurn(u, t, key, an, PR, pose) {
+    const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, '');
+    if (S.key !== key) { S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? S.a : null; S.key = key; S.set = set; S.at = t }
+    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, line = PR.path === 'line', T = n === 3 ? Math.max(45, PR.strikeMs * .8) : n === 4 ? 150 : 150;
+    const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a;
+      if (S.from != null) { let d = an.a - S.from; if (Math.abs(d) > 200) d -= Math.sign(d) * 360; const k = Math.min(1, e / T), q = n === 3 ? k * k * (2.2 - 1.2 * k) : 1 - Math.pow(1 - k, 3); a = S.from + d * q; if (n === 3 && k >= 1) a += Math.sign(d) * (line ? 1 : 7) * (1 - Math.exp(-(e - T) / 70)) }
+      if (pose === 'windup') a -= fs * (line ? 2 : 9) * (1 - Math.exp(-e / 320)) - Math.sin(tt * .021) * .5;
+      return a };
+    S.a = ang(t); const G = []; if (n === 3 && t - S.at < T + 45 && !line) for (let j = 1; j <= 5; j++) { const tt = t - j * 11; if (tt < S.at) break; G.push({ ...an, a: ang(tt) }) }
+    return { an: { ...an, a: S.a }, ghosts: G.length ? G : null };
+  }
   function anchoredAttack(u, t, A0, wk, char, dirKey, pose, o) {   /* o = { cur, wind, direct } — picture-specific anchor keys (hero attack sets: 'slash:3' …) */
     const WA = window.WeaponAnchors, dead = u.hp <= 0 && pose === 'down';   /* v98.1283 · also the HIT pose and the FALL pose (the weapon lying on the floor beside the body) when an anchor was set in Editor › A.Studio › Animation › ⚔ โจมตี */
     if (OLDPOSE || !WA || !A0 || !wk || (u.hp <= 0 && !dead) || (!dead && (u._rdy || u.walking)) || !['windup', 'strike', 'guard', 'hit', 'down'].includes(pose) || (!dead && !FLOATPOSE.includes(actState(u, t).act))) return null;
@@ -2182,12 +2207,19 @@
     if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } } }
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
-    if (o && o.direct) { const own = x => x && ({ ...x, h: Wd.scale || .63 }); cur = own(an); ghosts = null; if (o.prev && o.ft < 90) { const pa = WA.get(char, o.prev, dirKey); if (pa) ghosts = [own(pa)] } }   /* hero attack sets: the picture itself carries the motion — the weapon snaps to each picture's anchor, a faint copy stays at the previous one */
+    if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
+      const own = x => ({ ...x, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose) : { an: own(an), ghosts: null };
+      cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped(x, Wd)) || null }
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
   function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = (A.h || .6) * size * aw.Wd.pivot[1], r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
   const heroLookOf = u => { try { const c = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male'; return u.key === 'sib' ? (c === 'female' ? 'male' : 'female') : c } catch (e) { return 'male' } };
+  /* v98.1546 · the last attack picture melts away under the new one (70 ms) so four pictures read as one movement */
+  function poseMelt(u, t, i, flip) {
+    const S = u._melt ||= {}; if (S.i !== i) { S.prev = S.i && t - S.last < 200 ? { i: S.i, flip: S.flip } : null; S.i = i; S.flip = flip; S.at = t } S.last = t;
+    const k = 1 - (t - S.at) / 70; return S.prev && k > 0 && S.prev.flip === flip ? { ...S.prev, k: k * .5 } : null;
+  }
   function drawCompanionAttack(g, u, t, p, pose) {
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
     const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir);
@@ -2198,12 +2230,14 @@
       const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const left = -size / 2, top = -size * .9375, pm = poseMotion(u, t);
       const T0 = g.getTransform(); shadow(g, p, UNIT * .24);
-      g.save(); g.translate(p.x + pm.dx * .45, p.y - (u.lift || 0));
+      g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7); g.scale(pm.sx, pm.sy);   /* v98.1546 · the companions lean, step and coil like the lead (they only slid sideways) */
       notePalm(g, u, { p, T0, size, left, top, aw, wk: weapon, img: picture, flip: selected.flip });
+      if (aw.ghosts) { g.save(); aw.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, aw.wi, aw.Wd, ga, size, left, top) }); g.restore() }
       if (aw.an.layer !== 'over') window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top);
+      const melt = poseMelt(u, t, picture, !!selected.flip); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, top, size, size); g.restore() }
       g.save(); if (selected.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) }
       g.drawImage(picture, left, top, size, size); g.restore();
-      if (aw.an.layer === 'over') window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top);
+      if (aw.an.layer === 'over') { window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top); if (weapon !== 'tome') window.WeaponAnchors.fistDraw(g, picture, !!selected.flip, aw.an, size, left, top) }
       if (pose === 'strike') pushTip(g, u, t, aw, size, left, top);
       g.restore();
       bar(g, p, p.y - size * .8, u.shown / u.maxHp, '#7fc8a0');
@@ -2262,7 +2296,7 @@
     notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
     const stowK = !OLDPOSE && u.hp > 0 && sprites() && (u.weapon || ALLYW[u.key]) && (u.walking || u._rdy || !FLOATPOSE.includes(actState(u, t).act)) ? (u.weapon || ALLYW[u.key]) : null, aAway = ['NE', 'NW'].includes(u.dir);   /* v98.1131 · the class weapon is stowed on the back unless the ally is really attacking */
     if (stowK && !aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
-    if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .3 / (j + 1); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, -size / 2, -size * .94) }); g.restore() }   /* v98.1192 · smear: faint copies of the weapon a few ms behind */
+    if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, -size / 2, -size * .94) }); g.restore() }   /* v98.1192 · smear: faint copies of the weapon a few ms behind */
     if (anchoredW) pushTip(g, u, t, anchoredW, size, -size / 2, -size * .94);
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94);
     g.drawImage(i, -size / 2, -size * .94, size, size);

@@ -12,10 +12,10 @@
   const KEY = 'project-a-motion-profiles-v1';
   const NAMES = { slash: 'ฟัน (slash)', thrust: 'แทง (thrust)', smash: 'ฟาดหนัก (smash)', jab: 'จิก (jab)' };
   const DEFAULTS = {
-    slash:  { path: 'arc',  windMs: 200, strikeMs: 110, hold: 150, lunge: 18, lean: .17, squash: .05, bulge: .20, overshoot: .10, smear: 3, trail: 'arc',  roll: 1.4, shake: 0,  sfx: 'swing' },
-    thrust: { path: 'line', windMs: 140, strikeMs: 70,  hold: 220, lunge: 30, lean: .05, squash: .07, bulge: 0,   overshoot: .05, smear: 2, trail: 'line', roll: .3,  shake: 5,  sfx: 'knife', pull: .10 },
-    smash:  { path: 'arc',  windMs: 260, strikeMs: 130, hold: 260, lunge: 12, lean: .22, squash: .08, bulge: .24, overshoot: .05, smear: 3, trail: 'arc',  roll: 2.2, shake: 12, sfx: 'swing' },
-    jab:    { path: 'line', windMs: 100, strikeMs: 55,  hold: 100, lunge: 22, lean: .04, squash: .05, bulge: 0,   overshoot: .04, smear: 2, trail: 'line', roll: .2,  shake: 3,  sfx: 'knife', pull: .08 }
+    slash:  { path: 'arc',  windMs: 200, strikeMs: 110, hold: 150, lunge: 26, lean: .17, squash: .05, bulge: .20, overshoot: .10, smear: 3, trail: 'arc',  roll: 1.4, shake: 0,  sfx: 'swing' },
+    thrust: { path: 'line', windMs: 140, strikeMs: 70,  hold: 220, lunge: 36, lean: .05, squash: .07, bulge: 0,   overshoot: .05, smear: 2, trail: 'line', roll: .3,  shake: 5,  sfx: 'knife', pull: .10 },
+    smash:  { path: 'arc',  windMs: 260, strikeMs: 130, hold: 260, lunge: 20, lean: .22, squash: .08, bulge: .24, overshoot: .05, smear: 3, trail: 'arc',  roll: 2.2, shake: 12, sfx: 'swing' },
+    jab:    { path: 'line', windMs: 100, strikeMs: 55,  hold: 100, lunge: 26, lean: .04, squash: .05, bulge: 0,   overshoot: .04, smear: 2, trail: 'line', roll: .2,  shake: 3,  sfx: 'knife', pull: .08 }
   };
   const KIND_OF = { sword: 'slash', rapier: 'thrust', spear: 'thrust', knife: 'jab', oldKnife: 'jab', axe: 'smash', hammer: 'smash', staff: 'smash', tome: 'slash', bow: 'thrust', log: 'smash' };   /* v98.1283 · the fir log is a hammer (see WeaponAnchors.cat) */
   const kindOf = wk => KIND_OF[wk] || 'slash';
