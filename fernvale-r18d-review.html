@@ -117,6 +117,7 @@ const fieldMasks=L.fields.filter(f=>inZone({x:f.c[0],z:f.c[1]})).map(f=>{const [
  vec2 dv=wp-vec2(${num(x)},${num(z)});vec2 uvf=vec2(dot(dv,vec2(${num(u[0])},${num(u[1])})),dot(dv,vec2(${num(v[0])},${num(v[1])})));
  float ed=max(abs(uvf.x)-${num(a)},abs(uvf.y)-${num(b)})+(med-.5)*.42;
  float fmask=1.-smoothstep(-.40,.28,ed);
+ ${f.fallow?'fmask*=smoothstep(.50,.66,nn(wp*.42+7.))*.8;':''}
  if(ed<.55){vec3 soil=dt*vec3(.66,.52,.38)*mix(.80,1.1,broad);result=mix(gr,soil,fmask);}
  }`}).join('\n');
 const worklotMasks=L.lots.filter(f=>inZone({x:f.c[0],z:f.c[1]})&&f.surf==='earth').map(f=>{const [x,z]=f.c,[a,b]=f.h,[u,v]=f.ax;const num=n=>Number(n).toFixed(4);return `{
@@ -313,6 +314,9 @@ for(const f of L.lots.filter(f=>inZone({x:f.c[0],z:f.c[1]})&&f.surf==='brick')){
 }
 // Soft dirt banks and irregular furrows, with sparse real 3D crops on the actual field footprint.
 const soilMat=new THREE.MeshStandardMaterial({map:dirt,roughness:1,vertexColors:true,side:THREE.DoubleSide});
+// same value noise as nn() in the ground shader, so the old furrows show only where bare soil is left
+const hh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+const fallowNoise=(X,_,Z)=>{const x=X*.42+7,y=Z*.42+7,i=Math.floor(x),j=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j);return (hh(i,j)*(1-u)+hh(i+1,j)*u)*(1-v)+(hh(i,j+1)*(1-u)+hh(i+1,j+1)*u)*v};
 const fields=L.fields.filter(f=>inZone({x:f.c[0],z:f.c[1]}));
 for(const f of fields){
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax;
@@ -321,6 +325,7 @@ for(const f of fields){
  for(let z=-b+.28;z<b-.2;z+=.57){
   fieldRows++;let w=rand(.19,.25),h=rand(.055,.12);
   for(let x=-a+.23;x<a-.24;x+=.65){
+   if(f.fallow&&fallowNoise(...loc(x+.3,z,0))<.60)continue;
    const e=Math.min(a-.22,x+.65);let z1=z+rand(-.035,.035),y=h*rand(.82,1.15);
    const A=loc(x,z1-w,.007),B=loc(e,z1-w,.007),C=loc(e,z1,y),D=loc(x,z1,y),E=loc(x,z1+w,.007),F=loc(e,z1+w,.007);
    const c=new THREE.Color(tone).multiplyScalar(rand(.65,1.0)).toArray(),uv=(p)=>[p[0]/1.2,p[2]/1.2];
@@ -439,6 +444,8 @@ for(let k=0;k<(TOWN?Math.round((PX1-PX0)*(PZ1-PZ0)/16):220);k++){
  if(Math.sin(x*.7+z*.23)*Math.cos(z*.55)<.25)continue;
  for(let i=0;i<4;i++){let xx=x+rand(-.38,.38),zz=z+rand(-.38,.38);tuft(xx,zz,rand(.6,1.2));if(i===0&&rnd()<.32)bloom(xx,zz,.82);}
 }
+// The abandoned farm: ankle-high growth over everything that is not a building.
+if(L.farm?.state==='wild'){const [[X0,Z0],[X1,Z1]]=L.farm.fence;for(let k=0;k<5200;k++){const x=rand(X0,X1),z=rand(Z0,Z1);if((x>-70.6&&z<5)||(x>-63&&z<20.5&&rnd()<.8)||(x>-55&&z<15.4)||roadDist(x,z)<.3||blockers.hit(x,z,.15))continue;tuft(x,z,rand(.9,2.1));if(k%9===0)rosette(x,z,rand(1,1.7));if(k%23===0)bloom(x,z,rand(.8,1.2));}}
 greenGeo.mesh(plantMat,'Home R18C | grass and moss');flowerGeo.mesh(plantMat,'Home R18C | wildflowers');
 // Low stones nestled into earth, not blocking the character.
 const pebbles=[...borderStones];

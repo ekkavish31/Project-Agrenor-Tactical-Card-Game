@@ -267,6 +267,43 @@ def p_trough():
  for k in(-1,1):q=[(k*.95,y,z) for y,z in T];face(NEW[0],*q);face(NEW[0],*q[::-1])
  for j in(-1,1):bar([(-1.02,j*.32,.69),(1.02,j*.32,.69)],.07,.06,wood)
  face('4f8fa0',(-.93,-.28,.60),(.93,-.28,.60),(.93,.28,.60),(-.93,.28,.60))
-P={'farm-barn':lambda:p_barn(False),'farm-barn-ruin':lambda:p_barn(True),'farm-coop':lambda:p_coop(False),'farm-coop-ruin':lambda:p_coop(True),'farm-pond':p_pond,'farm-gate':p_gate,'farm-fence-broken-a':lambda:fence('a'),
+def leaf(q,g,l,w,c,up=.5):
+ """pointed two-sided leaf from q towards heading g, folded along its rib"""
+ x,y,z=q;dx,dy=cos(g),sin(g);m=(x+dx*l*.5,y+dy*l*.5,z+l*up*.62);e=(x+dx*l,y+dy*l,z+l*up*.55)
+ for k in(-1,1):s=(m[0]-dy*w*k,m[1]+dx*w*k,m[2]+w*.35);face(c,q,m,s);face(c,q,s,m);face(c,m,e,s);face(c,m,s,e)
+def p_bramble():
+ """thicket of arching thorn canes with dark leaves and berries"""
+ axis();place('bush',0,0,2.0,1.7)
+ for i in range(30):
+  a=rr(0,tau);x,y=rr(-.5,.5),rr(-.4,.4);l=rr(.8,1.45);h=rr(.65,1.35);t0=rr(-.6,.6);C=lambda t:(x+l*t*cos(a+t0*t),y+l*t*sin(a+t0*t)*.9,h*(1-(1.55*t-.72)**2/.72)+.30*t)
+  bar([C(t) for t in np.linspace(0,1,9)],.034,.030,pick(['6b3f2c','71422c','5d5a2c']))
+  for t in np.linspace(.14,1,11):
+   for k in(-1,1):leaf(C(t),a+k*rr(.7,1.7),rr(.15,.25),rr(.05,.08),pick(MOSS+['3a5428','466231']),rr(-.1,.6))
+   if rr(0,1)<.13:gem(*[c+rr(-.03,.03) for c in C(t)],rr(.035,.05),pick(['4a1f3a','7a2436','2f1c33']))
+def p_weeds():
+ """waist-high weeds: broad dock leaves, thistles in flower, dry seed stalks"""
+ axis()
+ for i in range(5):
+  x,y=rr(-.5,.5),rr(-.4,.4)
+  for j in range(9):leaf((x,y,.02),rr(0,tau),rr(.35,.62),rr(.09,.14),pick(MOSS+['7a9440']),rr(.6,1.3))
+ for i in range(8):
+  x,y=rr(-.65,.65),rr(-.5,.5);h=rr(.8,1.35);b=rr(-.15,.15);C=lambda t:(x+b*t*t,y+b*.5*t,h*t);bar([C(t) for t in np.linspace(0,1,5)],.03,.025,pick(['5d7a30','7a7040']))
+  for t in np.linspace(.2,.85,6):leaf(C(t),rr(0,tau),rr(.20,.34),.045,pick(['6b8434','5d7a30']),.4)
+  if i%2:turned(FLAT(*C(1)),[(0,-.03),(.06,.0),(.065,.06),(.04,.09)],'5d7a30',8);turned(FLAT(C(1)[0],C(1)[1],h+.08),[(.035,0),(.085,.08),(.06,.12),(0,.11)],pick(['a8619c','8f5aa8']),10)
+  else:
+   for k in range(9):gem(C(1)[0]+rr(-.035,.035),C(1)[1]+rr(-.035,.035),h-.02*k*1.4+.08,.035,pick(['8a5a32','a06a3a']))
+def p_snag():
+ """dead tree left standing: bare forked trunk, ivy at the foot"""
+ axis();place('tree',0,0,.6)
+ turned(FLAT(0,0,0),[(.62,0),(.42,.12),(.31,.45),(.27,1.2),(.24,2.0),(.20,2.7)],lambda i,j:pick(OLD),18,lambda a,h:1+.05*sin(7*a+h)+(.2*max(0,1-h/.35))*abs(sin(2.5*a)))
+ def limb(q,g,e,l,w,n):
+  b=rr(-.5,.5);C=lambda t:(q[0]+l*t*cos(g+b*t)*cos(e),q[1]+l*t*sin(g+b*t)*cos(e),q[2]+l*t*sin(e)+.12*l*sin(t*3))
+  P=[C(t) for t in np.linspace(0,1,7)]
+  for i in range(6):v=w*(1-.13*i);bar([P[i],P[i+1]],v,v,pick(OLD))
+  if n:
+   for t in(.4,.62,.85,1.):limb(C(t),g+rr(-1.1,1.1),e+rr(-.35,.45),l*.48,w*.5,n-1)
+ for g,e,h in((.4,.9,2.5),(2.5,.75,2.6),(4.4,1.0,2.6),(1.4,.45,1.8)):limb((0,0,h),g,e,rr(1.3,1.9),.20,2)
+ for i in range(34):a=rr(0,tau);z=rr(0,1)**1.6*1.5;q=(.62-.5*min(z,.5));flowers(q*cos(a),q*sin(a),z+.05,rr(.3,.5))
+P={'farm-bramble':p_bramble,'farm-weeds':p_weeds,'farm-snag':p_snag,'farm-barn':lambda:p_barn(False),'farm-barn-ruin':lambda:p_barn(True),'farm-coop':lambda:p_coop(False),'farm-coop-ruin':lambda:p_coop(True),'farm-pond':p_pond,'farm-gate':p_gate,'farm-fence-broken-a':lambda:fence('a'),
  'farm-fence-broken-b':lambda:fence('b'),'farm-stump':p_stump,'farm-boulder':p_boulder,'farm-rocks':p_rocks,'farm-branches':p_branches,'farm-log':p_log,'farm-bin':p_bin,'farm-compost':p_compost,'farm-trough':p_trough}
 if __name__=='__main__':P[ME]();emit(ME,'Fernvale home farm · '+ME)

@@ -43,7 +43,9 @@ def build(is_wild):
    elif not free(x,z,2.4 if x>-88 else 1.4) or dist(x,z)<2.6 or edge(x,z)<1.6 or (not is_wild and (x>-76 or z>29)):continue
   T.append(t)
  L['trees']=T
- for l in LANES:L['paths'].append(dict(w=2.0 if l is LANES[0] else 1.6,pts=[list(p) for p in l]))
+ for f in L['fields']:
+  if is_wild and abs(f['c'][0]-FIELD['c'][0])<1 and abs(f['c'][1]-FIELD['c'][1])<1:f['fallow']=True      # grass has taken most of the old rows
+ for l in LANES[:1] if is_wild else LANES:L['paths'].append(dict(w=1.1 if is_wild else 2.0 if l is LANES[0] else 1.6,pts=[list(p) for p in l]))
  for a,b in(((FX,Z0),(X0,Z0)),((X0,Z0),(X0,Z1)),((X0,Z1),(X1,Z1)),((X1,Z1),(X1,FR)),((X1,FR),(GX+2.35,FR)),((FX,4.6),(FX,Z0))):run(a,b,'rail',.42 if is_wild else 0,R,P)
  run((DV,FR+.5),(DV,23.2),'rail',.6 if is_wild else 0,R,P);run((DV,27.2),(DV,Z1-.4),'rail',.6 if is_wild else 0,R,P)
  if not is_wild:add('wall-fence-rail-gate',DV,25.2,pi/2,gate=True,fence=True,bi='farm')
@@ -51,12 +53,12 @@ def build(is_wild):
  s='-ruin' if is_wild else '';add('farm-barn'+s,*BARN,pi/2);add('farm-coop'+s,*COOP);add('farm-pond',*POND,pi/2);add('street-well',-62.6,18.0,0)
  grid=[(FIELD['c'][0]-FIELD['x']+.95+i*1.9,FIELD['c'][1]-FIELD['z']+.95+j*1.9) for j in range(10) for i in range(7)]
  put=[]
- def scatter(models,n,r,test,s=(1,1)):
+ def scatter(models,n,r,test,s=(1,1),lane=1.15,gap=.35):
   k=0
   for _ in range(n*60):
    if k>=n:break
    x,z=R.uniform(X0+1,X1-1),R.uniform(Z0+1,Z1-1)
-   if not inside(x,z,-1) or edge(x,z)<r+.6 or dist(x,z)<r+1.15 or not free(x,z,r) or not test(x,z) or any(hypot(x-a,z-b)<r+c+.35 for a,b,c in put) or any(hypot(x-t['x'],z-t['z'])<r+1.7 for t in L['trees']) or any(hypot(x-p['x'],z-p['z'])<r+.9 for p in P if p['x']<-40 and p['z']>4 and (p.get('of')!='farm' or not (p.get('fence') or p.get('clutter') or 'crop' in p['model'] or p['model'].startswith(('farm-barn','farm-coop','farm-pond'))))):continue
+   if not inside(x,z,-1) or edge(x,z)<r+.6 or dist(x,z)<r+lane or not free(x,z,r) or not test(x,z) or any(hypot(x-a,z-b)<r+c+gap for a,b,c in put) or any(hypot(x-t['x'],z-t['z'])<r+1.7 for t in L['trees']) or any(hypot(x-p['x'],z-p['z'])<r+.9 for p in P if p['x']<-40 and p['z']>4 and (p.get('of')!='farm' or not (p.get('fence') or p.get('clutter') or 'crop' in p['model'] or p['model'].startswith(('farm-barn','farm-coop','farm-pond'))))):continue
    put.append((x,z,r));k+=1;m=R.choice(models);q=round(R.uniform(*s),2)
    if q==1:add(m,x,z,R.uniform(0,6.28),clutter=True)
    else:L['trees'].append(dict(model=m,x=round(x,2),z=round(z,2),s=q,a=round(R.uniform(0,6.28),2),clutter=True))
@@ -64,14 +66,18 @@ def build(is_wild):
  if is_wild:
   # the crop field: about half its tiles hold something to clear (weed, stone, branch, stump as in the game's garden)
   R.shuffle(grid)
-  for i,(x,z) in enumerate(grid[:39]):
-   m='farm-stump' if i<6 else 'farm-rocks' if i<14 else 'farm-branches' if i<21 else None
+  for i,(x,z) in enumerate(grid[:66]):
+   m='farm-stump' if i<8 else 'farm-rocks' if i<18 else 'farm-branches' if i<27 else 'farm-weeds' if i<43 else None
    if m:add(m,x,z,R.choice([0,pi/2,pi]) if m=='farm-branches' else R.uniform(0,6.28),clutter=True,onfield=True)
-   else:L['trees'].append(dict(model=R.choice(['plant-tall-grass','plant-tall-grass','plant-bush']),x=round(x,2),z=round(z,2),s=round(R.uniform(.55,.8),2),a=round(R.uniform(0,6),2),clutter=True))
-  scatter(['farm-boulder'],7,1.2,everywhere);scatter(['farm-log'],5,1.5,everywhere);scatter(['farm-stump'],10,.8,everywhere)
-  scatter(['farm-branches'],9,.95,everywhere);scatter(['farm-rocks'],11,.75,everywhere)
-  scatter(['plant-tall-grass'],75,.45,everywhere,(.7,1.15));scatter(['plant-bush','plant-bush-flowers'],20,.8,everywhere,(.45,.75))
-  scatter(['tree-sapling'],6,.9,everywhere,(.5,.8))
+   else:L['trees'].append(dict(model=R.choice(['plant-tall-grass','plant-tall-grass','plant-bush']),x=round(x,2),z=round(z,2),s=round(R.uniform(.6,1.0),2),a=round(R.uniform(0,6),2),clutter=True))
+  yard=lambda x,z:x>-63 and z<20.5                          # the house's own yard stays walkable, a few weeds only
+  far=lambda x,z:not yard(x,z)
+  scatter(['farm-snag'],5,1.0,far);scatter(['farm-boulder'],10,1.2,far);scatter(['farm-log'],8,1.5,far);scatter(['farm-stump'],15,.8,far)
+  scatter(['farm-bramble'],26,1.15,far,lane=.9,gap=.1);scatter(['tree-sapling'],16,.8,far,(.55,1.0),gap=.2)
+  scatter(['farm-branches'],14,.95,far,gap=.15);scatter(['farm-rocks'],16,.7,far,gap=.15)
+  scatter(['plant-bush','plant-bush-flowers'],34,.7,far,(.5,.95),lane=.7,gap=.1)
+  scatter(['farm-weeds'],95,.55,far,lane=.25,gap=.05);scatter(['farm-weeds'],7,.55,yard,lane=.3)
+  scatter(['plant-tall-grass'],230,.4,far,(.75,1.3),lane=.1,gap=.02);scatter(['plant-tall-grass'],10,.4,yard,(.6,.9),lane=.3)
  else:
   kinds=['cabbage','carrot','tomato','pumpkin','strawberry','lettuce','potato'];per={}
   for j in range(10):

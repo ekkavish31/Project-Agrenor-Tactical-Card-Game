@@ -11,7 +11,7 @@ SPECIAL={'guild-v1':('guild','fernvale','Guild-v1'),'building-forge-fv':('forge'
  'building-healer-fv':('healer','fernvale','Healer-fernvale'),'building-temple-a':('temple_r18','','Temple-r18'),'kit-street-lamp':('plaza_r18','street-lamp','street-lamp'),'plaza-tree-ring':('plaza_r18','plaza-tree-ring','plaza-tree-ring')}
 SCULPTED='hero-sack kit-flour-sacks street-hay-bales kit-display-table kit-anvil-stand war-training-dummy trade-trade-chest wall-fence-wood-post wall-fence-picket-post wall-stone-wall-low-post hero-lean-to hero-awning kit-sign-forge kit-sign-healer kit-sign-market'.split()
 SPECIAL.update({n:('decor_r18',n,n) for n in SCULPTED})
-FARM=['farm-'+k for k in 'barn barn-ruin coop coop-ruin pond gate fence-broken-a fence-broken-b stump boulder rocks branches log bin compost trough'.split()]
+FARM=['farm-'+k for k in 'barn barn-ruin coop coop-ruin pond gate fence-broken-a fence-broken-b stump boulder rocks branches log bin compost trough bramble weeds snag'.split()]
 SPECIAL.update({n:('farm_r18',n,n) for n in FARM})
 REDESIGNED={'plaza-tree-ring',*FARM}   # new pieces the game has no collision for yet
 def job(n):
