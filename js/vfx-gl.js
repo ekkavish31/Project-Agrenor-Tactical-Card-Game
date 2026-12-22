@@ -117,6 +117,7 @@ uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_targ
 uniform float u_t;
 uniform float u_hit;
 uniform float u_blastScale;
+uniform float u_ball;uniform float u_seal;uniform float u_flare;uniform float u_spark;uniform float u_burn;uniform float u_over;   /* v98.1557 the level of the spell: size of the ball · of the seal (0 = none) · casting flare · throw of the sparks · how long the ground burns · when all is over */
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
 float hash(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
@@ -287,7 +288,7 @@ void main(){
   float light=bell(lightQ)*(.84*exp(-elapsed*5.4)+.23*exp(-elapsed*2.4));
   bg=bg*(1.+vec3(2.9,1.0,.11)*light)+vec3(.64,.145,.021)*light;
  }
- if(elapsed>=0.&&elapsed<1.25&&abs(px.x-target.x)<270.*size&&px.y>target.y-235.-45.*size&&px.y<target.y+160.+40.*size){
+ if(elapsed>=0.&&elapsed<1.25&&abs(px.x-target.x)<270.*size&&px.y>target.y-235.-45.*size&&px.y<target.y+160.+40.*size+190.*max(0.,size-1.)){
   // Back-to-front depth layers. Rising floor pockets and airborne ejecta share
   // a pressure impulse but have different launch heights, speeds and cooling.
   for(int k=0;k<39;k++){
@@ -338,12 +339,12 @@ void main(){
  if(charge>.5||flight>.5){
   float f=sat((t-.90)/max(.05,u_hit-.90));
   vec2 center=charge>.5?caster:mix(caster,target,f);
-  float radius=charge>.5?mix(3.,13.,ch):13.;
+  float radius=charge>.5?mix(3.,13.,ch)*sqrt(u_ball/2.1):13.;
   vec2 q=(px-center)/radius;
   // All flight geometry is evaluated in distance from the palm, including the soft ends.
   vec2 dir=normalize(target-caster),normal=vec2(-dir.y,dir.x);
   float fromPalm=plane(px-caster,dir),traveled=length(center-caster);
-   float big=flight>.5?2.1:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger, so the shot reads at battle zoom */
+   float big=flight>.5?u_ball:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger (level 2), so the shot reads at battle zoom */
   float lag=(traveled-fromPalm)/big,side=dot(px-center,normal)/big;
   float forwardMask=smoothstep(0.,2.5,fromPalm);
   if(flight>.5){
@@ -392,14 +393,14 @@ void main(){
  }
  if(elapsed>=0.)intensity+=exp(-elapsed*6.)*.9;
  // A contact-rooted impulse travels from the torso down to the first ignited floor patch.
- float burn=step(0.,elapsed)*(1.-smoothstep(1.85,2.95,elapsed));
+ float burn=step(0.,elapsed)*(1.-smoothstep(1.85*u_burn,2.95*u_burn,elapsed));
  float groundScale=.70*size;
  float patchR=135.*groundScale;
  vec2 patchQ=(px-floorAt)/vec2(patchR,patchR*.33);
  float patch=1.-smoothstep(.70,1.12,length(patchQ));
  if(elapsed>=0.&&abs(px.x-floorAt.x)<patchR*1.7&&px.y>floorAt.y-175.*size&&px.y<floorAt.y+patchR*.52){
   float grain=fbm(vec3(patchQ*4.6,4.2));
-  bg*=1.-patch*(.23+.56*grain)*smoothstep(.02,.30,elapsed);
+  bg*=1.-patch*(.23+.56*grain)*smoothstep(.02,.30,elapsed)*(1.-smoothstep(u_over-.45,u_over-.02,elapsed));
   float spread=1.-exp(-elapsed*14.);
   float front=exp(-abs(length(patchQ)+.16*(grain-.5)-spread)*12.)*exp(-elapsed*4.);
   sum+=vec3(4.,.58,.07)*front*(.23+.9*grain)*farB;
@@ -429,13 +430,13 @@ void main(){
   }
  }
  // A small fiery charge circle at the caster's feet, fading on release.
- float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t));
+ float gathering=smoothstep(.18,.42,t)*(1.-smoothstep(.90,1.01,t))*step(.01,u_seal);
  if(gathering>.001){
-  float r=72.+ch*12.;
+  float r=(72.+ch*12.)*u_seal;
   vec2 q=(px-u_feet)/vec2(1.,.34);
   // Flame packets orbit in the ground plane with trailing tongues rising above their roots.
   vec2 groundDelta=px-u_feet;
-  if(abs(groundDelta.x)<110.&&abs(groundDelta.y)<57.){
+  if(abs(groundDelta.x)<110.*u_seal&&abs(groundDelta.y)<57.*u_seal){
    vec3 orbit=vec3(0.);
    for(int k=0;k<18;k++){
     float j=float(k),a=j*2.39996+(t-.18)*7.6;
@@ -466,17 +467,17 @@ void main(){
  vec2 cq=px-caster;float castFlare=exp(-dot(cq,cq)/310.)+exp(-abs(cq.y)*.7-abs(cq.x)*.025)*.26;
  float windup=smoothstep(.48,.86,t)*(1.-smoothstep(.89,.96,t));
  vec2 star=rot(.14)*cq;
- sum+=vec3(5.2,3.3,1.65)*(castFlare*.85+exp(-abs(star.y)*.45-abs(star.x)*.035)*.60)*(windup+release);
+ sum+=vec3(5.2,3.3,1.65)*(castFlare*.85+exp(-abs(star.y)*.45-abs(star.x)*.035)*.60)*(windup+release)*u_flare;
  float preFlash=exp(-pow((abs(t-.842)/.045),2.));
  vec2 castQ=(px-caster)/vec2(93.,79.);
- sum+=preFlash*(vec3(2.2,.64,.16)*bell(castQ*1.45)+vec3(8.3,5.2,2.3)*bell(castQ*4.8)
+ sum+=u_flare*preFlash*(vec3(2.2,.64,.16)*bell(castQ*1.45)+vec3(8.3,5.2,2.3)*bell(castQ*4.8)
        +vec3(2.8,1.3,.40)*exp(-abs(star.y)/2.6-abs(star.x)/54.));
  if(elapsed>=0.){
   float flash=exp(-elapsed*25.),lift=1.-exp(-elapsed*24.);
   vec2 q=(px-target-vec2(0.,14.+11.*lift))/vec2(124.*size,104.*size);
   float edge=fbm(vec3(q*3.8,elapsed*4.));
   float white=1.-smoothstep(.53,1.23,length(q)+(edge-.5)*.40);
-  sum+=vec3(7.4,4.5,2.3)*white*flash;   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
+  sum+=vec3(7.4,4.5,2.3)*white*flash*min(1.,1.18/size);   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
   sum+=vec3(3.5,.62,.095)*bell(q*.52)*exp(-elapsed*10.);
   float down=sat((px.y-target.y)/(floorAt.y-target.y));
   vec2 axis=vec2((px.x-target.x)/(32.+41.*down),0.);
@@ -503,11 +504,11 @@ void main(){
   }
  }
  // Ballistic impact sparks; every spark retains its own birth and lifetime.
- if(elapsed>=0.&&elapsed<1.15&&abs(px.x-target.x)<260.&&px.y>target.y-195.&&px.y<target.y+195.){
+ if(elapsed>=0.&&elapsed<1.15&&abs(px.x-target.x)<260.*u_spark&&px.y>target.y-195.*u_spark&&px.y<target.y+195.*u_spark){
   for(int k=0;k<78;k++){
    float fi=float(k),a=elapsed-hash(fi+4.)*.025,life=.20+hash(fi+31.)*.82;
    if(a>=0.&&a<life){
-    float angle=fi*2.39996,speed=220.+hash(fi+21.)*580.;
+    float angle=fi*2.39996,speed=(220.+hash(fi+21.)*580.)*u_spark;
     vec2 vel=vec2(cos(angle)*speed,sin(angle)*speed*.78-24.);
     float travel=(1.-exp(-a*3.1))/3.1;
     vec2 root=(k<48)?target:floorAt+vec2((hash(fi+70.)-.5)*90.,0.);
@@ -551,8 +552,15 @@ void main(){
 }
 `;
   /* v98.1542 · FASTER CAST: the shader keeps its own clock; the game plays gather .18–.90 → 0–.42 s and flight .90–1.30 → .42–.66 s, then normal speed. Contact .66 s (was 1.30) */
-  const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .40 : 1.30 + r - REAL_HIT;
-  const HIT = 1.30, LIFE = 3960, SIZE = .40;   /* the shader's own clock: charge .18–.90 s · flight to HIT · impact · smoke to 6.2 s */
+  /* v98.1557 · THREE LEVELS of the same spell (e.level, 2 when not given): 1 = a quick small shot, no seal · 2 = Fireball I · 3 = the great fire (js/vfx-fire-big-gl.js adds the opening, the whirl and the end) */
+  const LEVELS = {
+    1: { cast: .22, hit: .40, life: 1500, u: { u_ball: 1.15, u_seal: 0, u_flare: .35, u_spark: .5, u_burn: .27, u_over: 1.1, u_blastScale: .13 } },
+    2: { cast: .42, hit: .66, life: 3960, u: { u_ball: 2.1, u_seal: 1, u_flare: 1, u_spark: 1, u_burn: 1, u_over: 3.3, u_blastScale: .40 } },
+    3: { cast: .78, hit: 1.04, life: 4100, u: { u_ball: 3.7, u_seal: 1.5, u_flare: 1.25, u_spark: 1.7, u_burn: .75, u_over: 3.06, u_blastScale: .95 } }
+  };
+  const levelOf = n => LEVELS[n] || LEVELS[2], clock = (r, L) => r < L.cast ? .18 + r / L.cast * .72 : r < L.hit ? .90 + (r - L.cast) / (L.hit - L.cast) * .40 : 1.30 + r - L.hit;
+  const timing = n => { const L = levelOf(n); return { cast: L.cast * 1000, life: L.life, hit: Math.round(L.hit * 1000) } };
+  const HIT = 1.30;   /* the shader's own clock: charge .18–.90 s · flight to HIT · impact · smoke to 6.2 s */
   const FB = make({ frag: FRAG, atlas: 'assets/fx/anim/fire-flames8.webp' });
   /* the small Canvas layers of the reference: wake sparks left along the path, and the embers that rise from the floor after the impact (stage units → world by s) */
   function overlay(g, t, C, T, s, k) {
@@ -581,13 +589,14 @@ void main(){
   }
   function draw(g, e, t01, p, a, cw) {
     if (!a || Math.hypot(p.x - a.x, p.y - a.y) < cw * .3) return false;   /* no shooter: the caller uses the painted look (v98.1542: a neighbour cell is far enough) */
-    const low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
+    const low = root.BattlePolish?.quality === 'low', s = cw / 217, L = levelOf(e.level), r = clamp(t01) * L.life / 1000, t = clock(r, L);
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
-    overlay(g, t, C, T, s, low ? .5 : 1); return true;
+    if (e.level === 3) root.FireBigGL?.draw(g, { r, cast: L.cast, hit: L.hit, s, caster: e.feet || a, target: p, mask: e.maskCv, low });
+    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: e.level === 3 ? { l: 860, r: 860, t: 640, b: 560 } : { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { ...L.u, u_hit: HIT, u_blastScale: L.u.u_blastScale * (e.scale || 1) } })) return false;
+    overlay(g, t, C, T, s, (low ? .5 : 1) * (e.level === 1 ? .4 : 1)); return true;
   }
   /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
   const palmOf = (e, a, cw) => e.palm || { x: a.x, y: a.y - cw * .65 };
   root.VfxGL = { make, palmOf, ready: () => init() };
-  root.FireballGL = { draw, ready: () => FB.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
+  root.FireballGL = { draw, ready: () => FB.ready(), timing, TIMING: timing(2) };
 })(globalThis);
