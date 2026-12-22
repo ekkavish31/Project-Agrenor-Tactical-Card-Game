@@ -1789,7 +1789,7 @@
     return battle.draw({ ...e, kind, from: keepSource ? e.from : null }, (t - strike) / (1 - strike),
       p, keepSource || e.kind === 'sigHeavyM' ? a : p, g, { w: UNIT });
   }
-  let silFn = null, silCv = null, stGLfail = false;
+  let silFn = null, silCv = null, stGLfail = false, silPass = false;   /* silPass: drawing only the figure for a mask — no HP / stamina bars, no job emblem (a glow along the outline would trace them) */
   const stKeys = u => { const k = Object.keys(u.sts || {}); if (u.stun) k.push('freeze'); if (u.slowed) k.push('shock'); return k };
   const stGLon = () => !stGLfail && !!window.StatusGL?.ready?.() && window.BattlePolish?.quality !== 'low';   /* set by draw() each frame · see the silhouette note there */
   const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|healGL|webgl)$/;
@@ -1852,9 +1852,9 @@
   let barQ = null, barU = null;
   function barsFlush(g) { const Q = barQ; barQ = null; if (!Q) return; const placed = Q.filter(b => b.fixed); Q.filter(b => !b.fixed).sort((a, b) => b.by - a.by).forEach(b => { for (let k = 0; k < 6 && placed.some(o => Math.abs(o.x - b.x) < 48 && Math.abs(o.by - b.by) < 8); k++) b.by -= 8; placed.push(b) }); for (const b of placed) if (!b.fixed) barDraw(g, b.x, b.by, b.frac, b.col) }
   function barDraw(g, x, by, frac, col) { const bw = 46, bx = x - bw / 2; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
-  function bar(g, p, top, frac, col) { if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
+  function bar(g, p, top, frac, col) { if (silPass) return; if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
   /* v98.954 · stamina bar (แรง) directly under the HP bar — only the hero has stamina (u.stamina is a number); same x / width as bar(), 3 px high, gold; empties toward red when low */
-  function staBar(g, p, top, u) {
+  function staBar(g, p, top, u) { if (silPass) return;
     if (typeof u.stamina !== 'number' || u.hp <= 0) return; const cap = u.stMax || 100, f = Math.max(0, Math.min(1, u.stamina / cap)), bw = 46, bx = p.x - bw / 2, by = top - 8 + 7;
     g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 5); g.fillStyle = f < .2 ? '#e0703a' : '#e8c34a'; g.fillRect(bx, by, bw * f, 3)
   }
@@ -2062,7 +2062,7 @@
      done once per picture and job, then cached · aura: code-drawn, behind and around the hero · emblem: the job sign next to the HP bar */
   const jobPic = (img, src, L) => window.JobLook ? JobLook.pic(img, src, L) : img;
   const jobAura = (g, u, p, size, t, front) => { if (u.hp > 0) window.JobLook?.aura(g, u.look, p, size, t, front) };
-  function jobEmblem(g, u, p, top) {
+  function jobEmblem(g, u, p, top) { if (silPass) return;
     const L = u.look; if (!L?.icon) return; const x = p.x - 32, y = top - 7;
     g.save(); g.fillStyle = L.col || '#888'; g.strokeStyle = '#1a140c'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8.5, 0, 7); g.fill(); g.stroke();
     g.fillStyle = '#fff8e8'; g.font = '700 11px AgThai,system-ui,"Segoe UI Symbol",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L.icon, x, y + .5); g.restore();
@@ -2446,7 +2446,7 @@
       const og = silCv.getContext('2d'), main = g;
       og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.clearRect(0, 0, cw, ch);
       og.save(); og.setTransform(m); og.translate(o.x, o.y);
-      g = og; try { drawUnit(u) } finally { g = main }
+      g = og; silPass = true; try { drawUnit(u) } finally { g = main; silPass = false }
       og.restore(); return silCv;
     };
     /* v98.1257 · STATUS EFFECTS in WebGL (js/vfx-status-gl.js): drawn ON the fighter through its silhouette, after the fighter · the code-drawn StatusFX is the fallback (no WebGL / quality low / a failure) */
