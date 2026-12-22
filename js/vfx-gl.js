@@ -586,7 +586,7 @@ void main(){
     if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 560, r: 560, t: 380, b: 340 }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) } })) return false;
     overlay(g, t, C, T, s, low ? .5 : 1); return true;
   }
-  /* v98.1543 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
+  /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
   const palmOf = (e, a, cw) => e.palm || { x: a.x, y: a.y - cw * .65 };
   root.VfxGL = { make, palmOf, ready: () => init() };
   root.FireballGL = { draw, ready: () => FB.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };

@@ -67,13 +67,13 @@ vec4 sphere(vec2 q,float t,float seed){
 }
 
 vec2 bez(vec2 a,vec2 b,vec2 c,float t){float u=1.-t;return u*u*a+2.*u*t*b+t*t*c;}
-// v98.1543 · torn sheet of water: st = streaks running through it (0-1), foam = white broken water (0-1)
+// v98.1544 · torn sheet of water: st = streaks running through it (0-1), foam = white broken water (0-1)
 vec3 sheet(float st,float foam){
  vec3 c=mix(vec3(.05,.27,.48),vec3(.15,.56,.85),smoothstep(.25,.62,st));
  c=mix(c,vec3(.55,.98,1.22),smoothstep(.56,.80,st)*.85);
  return mix(c,vec3(1.35,1.52,1.62),foam);
 }
-// v98.1543 · one half of a CROWN SPLASH (s=-1 the far wall, s=+1 the near wall): a wall of water standing on a floor ellipse, leaning out, with a torn, foamy top edge
+// v98.1544 · one half of a CROWN SPLASH (s=-1 the far wall, s=+1 the near wall): a wall of water standing on a floor ellipse, leaning out, with a torn, foamy top edge
 vec4 crown(vec2 f,float s,float R0,float H,float le,float sd,float age){
  if(H<4.||abs(f.x)>R0*2.1||f.y>R0*.45||f.y<-H*2.1)return vec4(0.);
  float h=0.,u=2.,R=R0;
@@ -172,7 +172,7 @@ void main(){
   float f=sat((t-.90)/max(.05,u_hit-.90)),age=t-.90,gone=1.-smoothstep(u_hit-.01,u_hit+.05,t);
   vec2 center=mix(caster,target,f);
   vec2 rel=px-center;float Rb=35.*sk;
-  // v98.1543 · a surging bolt of water (was a glass marble): blunt foaming head, a twisting body, a tail that tears into drops
+  // v98.1544 · a surging bolt of water (was a glass marble): blunt foaming head, a twisting body, a tail that tears into drops
   float bkB=dot(-rel,dir),sdB=dot(rel,nor),LB=min(300.*sk,40.*sk+u_dist*f);
   vec4 bolt=vec4(0.);vec2 boltN=vec2(0.);
   if(bkB>-Rb*1.2&&bkB<LB&&abs(sdB)<80.*sk){
@@ -386,7 +386,7 @@ void main(){
  gl_FragColor=vec4(color,1.);
 }
 `;
-  /* v98.1543 · FASTER CAST like the fireball: gather .18–.90 → 0–.42 s, flight .90–1.25 → .42–.66 s, then normal speed. Contact .66 s (was 1.25) */
+  /* v98.1544 · FASTER CAST like the fireball: gather .18–.90 → 0–.42 s, flight .90–1.25 → .42–.66 s, then normal speed. Contact .66 s (was 1.25) */
   const CAST = .42, REAL_HIT = .66, clock = r => r < CAST ? .18 + r / CAST * .72 : r < REAL_HIT ? .90 + (r - CAST) / (REAL_HIT - CAST) * .35 : 1.25 + r - REAL_HIT;
   const HIT = 1.25, LIFE = 3700, SIZE = .40, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   let P = null;

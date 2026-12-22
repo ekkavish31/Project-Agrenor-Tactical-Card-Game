@@ -66,7 +66,7 @@
     'cast-1:SW': { x: .4589, y: .5318, a: -33 }, 'cast-2:SW': { x: .2255, y: .4358, a: -71 }, 'victory-2:SW': { x: .3273, y: .1858, a: 53 },
     'cast-1:NE': { x: .6316, y: .5057, a: 29 }, 'cast-2:NE': { x: .4147, y: .5626, a: 67 }, 'victory-2:NE': { x: .7164, y: .1642, a: -61 }
   };
-  /* v98.1543 · where a spell gathers in each casting picture (x, y = 0–1 of the 384 frame): the orb over the palm · the wand's tip · the front fist · the open hand of the tome cast.
+  /* v98.1544 · where a spell gathers in each casting picture (x, y = 0–1 of the 384 frame): the orb over the palm · the wand's tip · the front fist · the open hand of the tome cast.
      Read off the pictures. A long weapon (staff / spear) uses its own head instead: js/town-battle.js notePalm. */
   const PALM = {
     'stance/orb-sw': [.303, .322], 'stance/orb-ne': [.695, .323], 'cast/orb-cast-sw': [.250, .234], 'cast/orb-cast-ne': [.724, .253],

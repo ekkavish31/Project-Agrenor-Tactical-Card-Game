@@ -1,4 +1,4 @@
-/* v98.1543 · AFTER THE HIT redrawn (owner 22 Dec 2026: "ดูเป็นเส้น ๆ แปลก ๆ"): bolt() channels instead of straight-segment ladders, light along the body's silhouette, short floor currents, smoke; no line stays hanging in the air.
+/* v98.1544 · AFTER THE HIT redrawn (owner 22 Dec 2026: "ดูเป็นเส้น ๆ แปลก ๆ"): bolt() channels instead of straight-segment ladders, light along the body's silhouette, short floor currents, smoke; no line stays hanging in the air.
    v98.1218 · LIGHTNING "Call Lightning" (sample) — a second lightning look, built from the owner's reference screenshots of a call-lightning spell: THREE thin diagonal bolts from the sky, each a braid of strands with rungs and branches that
    re-roll 30 times a second; a huge white-cyan burst with radial rays + a zoom blur of the scene; the whole scene goes cold and dim; the creature is wrapped in a dense web of thin arcs hugging its body; arcs crawl over the floor; the ionised air hangs after the strike.
    Same timeline as 'lightningGL' (charge .18–.90 · call · strike 1.05 · life 3.8 s) so it uses the same sound (assets/audio/sfx/vfx/lightning.mp3).   Callable: LightningCallGL.draw(g, e, t01, p, a, cw) · opt-in look 'lightningCall' of 'lightning'. */
@@ -36,7 +36,7 @@ float jag(vec2 p,vec2 a,vec2 b,float seed,float amp){
  }
  return best;
 }
-// v98.1543 · a natural channel: one line whose sideways offset is a sum of kinked waves (big bends + small crackle), pinned at both ends.
+// v98.1544 · a natural channel: one line whose sideways offset is a sum of kinked waves (big bends + small crackle), pinned at both ends.
 // Returns (distance to the channel, 0-1 along it). No straight segments, so it never reads as a wire frame.
 float kink(float x,float s){float i=floor(x);return mix(hash(i*1.37+s),hash(i*1.37+1.37+s),x-i)-.5;}
 float wander(float f,float s){return (kink(f*5.,s)*1.+kink(f*13.,s+5.1)*.46+kink(f*31.,s+9.7)*.20+kink(f*74.,s+2.3)*.08)*min(1.,min(f,1.-f)*7.);}
@@ -162,7 +162,7 @@ void main(){
  vec2 cq=px-caster;float rel=t>=.90?exp(-(t-.90)*50.):0.,windup=smoothstep(.48,.86,t)*(1.-smoothstep(.89,.96,t));
  sum+=vec3(2.4,4.4,7.)*(exp(-dot(cq,cq)/300.)+exp(-abs(cq.y)*.7-abs(cq.x)*.025)*.26)*(windup+rel)*.8;
 
- // ---- Call Lightning (v98.1543 · was three ladders of straight strands re-rolled 30 times a second, left hanging as a wire frame): one thick bolt and two thinner ones,
+ // ---- Call Lightning (v98.1544 · was three ladders of straight strands re-rolled 30 times a second, left hanging as a wire frame): one thick bolt and two thinner ones,
  // each a single crackling channel with a fine companion and tapering branches. A new shape only with each of the three strokes. ----
  float sk=size;
  vec2 tA=target+vec2(-6.,40.)*sk,tB=target+vec2(26.,70.)*sk,tC=target+vec2(-44.,86.)*sk;
@@ -221,7 +221,7 @@ void main(){
   vec2 rq=(px-floorAt)/vec2(1.,.33);float rd=length(rq),rf=sk*(40.+190.*(1.-exp(-el*7.)));
   sum+=vec3(.7,1.7,3.6)*exp(-pow((rd-rf)/(9.*sk),2.))*exp(-el*5.)*.9*farB;
   vec2 sq=(px-floorAt)/vec2(95.*sk,30.*sk);bg*=1.-.5*exp(-dot(sq,sq)*1.6)*sat(el*4.)*(1.-smoothstep(2.0,3.3,el));
-  // v98.1543 · currents running out over the floor: a few at a time, each flashes once, branches out from the feet and thins to nothing (was ten zigzags re-rolled 28 times a second)
+  // v98.1544 · currents running out over the floor: a few at a time, each flashes once, branches out from the feet and thins to nothing (was ten zigzags re-rolled 28 times a second)
   if(el<1.5&&abs(px.x-floorAt.x)<330.*sk&&abs(px.y-floorAt.y)<115.*sk){
    for(int k=0;k<8;k++){
     float j=float(k),ts=el*4.6+hash(j+2.)*.9,id=floor(ts),fr=ts-id;
@@ -233,7 +233,7 @@ void main(){
     }
    }
   }
-  // v98.1543 · the charge on the body: light runs along the figure's own outline (its silhouette), with a few arcs that jump from it to the ground (was a ball of re-rolled thin lines at the waist)
+  // v98.1544 · the charge on the body: light runs along the figure's own outline (its silhouette), with a few arcs that jump from it to the ground (was a ball of re-rolled thin lines at the waist)
   float hold=exp(-el*1.7)*(1.-smoothstep(1.3,1.9,el));
   if(el<1.9&&abs(px.x-target.x)<190.*sk&&px.y>target.y-260.*sk&&px.y<floorAt.y+50.*sk){
    if(u_hasMask>.5){
@@ -256,7 +256,7 @@ void main(){
     }
    }
   }
-  // v98.1543 · thin smoke rises from the scorched ground while the charge dies down
+  // v98.1544 · thin smoke rises from the scorched ground while the charge dies down
   {
    vec2 mq=(px-floorAt)/sk;float up=-mq.y/210.,sm=smoothstep(.12,.5,el)*(1.-smoothstep(1.1,2.3,el));
    if(sm>.01&&up>-.12&&up<1.2){
