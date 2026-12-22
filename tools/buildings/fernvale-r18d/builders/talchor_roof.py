@@ -6,7 +6,8 @@ arc-length tile spacing, swept trim; shallow monumental roofs have a gentler swe
 """
 from math import *
 import numpy as np
-import random
+import random,os
+CLAY=os.environ.get('AGRENOR_CLAY')=='1'   # big thick tiles, each laid by hand, for the clay models (tools/buildings/clay)
 def smooth(t):
  t=max(0,min(1,t));return t*t*(3-2*t)
 class Profile:
@@ -34,6 +35,8 @@ def swept(m,pts,w,h,col,side=(0,1,0)):
 def surface(m,w,d,z,s,tile=.34,brows=(),wallhalf=None,post=True):
  p=Profile(w,d,z,s,brows,wallhalf);rng=random.Random(round(813+w*1237+d*127+z*199+s*312))
  P=p.point; D=p.D
+ if CLAY:tile*=1.8
+ thick,crown,drop,wob=(.10,.085,.15,3.2) if CLAY else (.054,.049,.077,1)
  rows=max(5,ceil(p.r/(tile*.65))); strips=4
  for k in [-1,1]:
   for i in range(rows):
@@ -47,11 +50,11 @@ def surface(m,w,d,z,s,tile=.34,brows=(),wallhalf=None,post=True):
    steps=[0]+[(j+.5*(i%2)+rng.uniform(-.12,.12))/count for j in range(1-i%2,count) if j+.5*(i%2)>0]+[1]
    ys=np.interp(np.array(steps)*lengths[-1],lengths,path)
    for y0,y1 in zip(ys,ys[1:]):
-    col=rng.choice(m.red);u0=rng.uniform(.04,.57);v0=rng.uniform(.04,.54);nose=rng.uniform(.008,.020);tilt=rng.uniform(-.008,.008);lift=rng.uniform(.003,.018)
+    col=rng.choice(m.red);u0=rng.uniform(.04,.57);v0=rng.uniform(.04,.54);nose=rng.uniform(.008,.020);tilt=wob*rng.uniform(-.008,.008);lift=wob*rng.uniform(.003,.018)
     def T(u,v):
      t=a-.006+(b-a+.006+nose)*u-.009*(v*2-1)**4*u
-     return P(k,t,y0+.003+(y1-y0-.006)*v+tilt*u,.035+.054*u+lift+tilt*v+.049*sin(v*pi))
-    def low(q):return (*q[:2],q[2]-.077)
+     return P(k,t,y0+.003+(y1-y0-.006)*v+tilt*u,.035+thick*u+lift+tilt*v+crown*sin(v*pi))
+    def low(q):return (*q[:2],q[2]-drop)
     for j in range(strips):
      u=j/strips;v=(j+1)/strips
      quad=[T(0,u),T(1,u),T(1,v),T(0,v)];uv=[(0,u),(1,u),(1,v),(0,v)]

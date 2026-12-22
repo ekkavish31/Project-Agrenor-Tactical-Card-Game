@@ -86,6 +86,7 @@ import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1533';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
+import { sculptModels } from './js/town3d/clay-sculpt.js';
 import { makeLens } from './js/town3d/clay.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
@@ -110,6 +111,7 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 // (js/town3d/r18.js). The older look stays behind ?r18=0 or localStorage fernvale-art-v1 = classic. ?farm=repaired shows the heroes' farm rebuilt.
 const AT_FARM = Q.get('at') === 'farm';   // opened to work on the home farm (js/home-farm.js URL): the farm is part of the R18 town
 const R18 = !TM && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
+const SCULPT = R18 && Q.get('sculpt') === '1';   // 23 Dec 2026 · sample: the item shop and what stands round it sculpted as clay (js/town3d/clay-sculpt.js)
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : R18 ? 'js/town3d/layouts/fernvale-r18-' + (Q.get('farm') === 'repaired' ? 'repaired' : 'wild') + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
 // v98.1530 · each town map has its own fountain, plaza paving and ring decor (js/town3d/fountains.js · tools/buildings/fountains.py)
@@ -125,7 +127,7 @@ const BASE = 'assets/village-town/3d/';
 if (R18 && PLAN) { names.add('plant-bush'); names.add('plant-bush-flowers'); for (const m of FARM0?.models || []) names.add(m) }   // the shrubs of the planted beds
 const urlOf = n => { if (R18) return { glb: R18_DIR + n + '.glb.gz', site: R18_DIR + n + '.site.json' }; const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
-const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, names, urlOf, progress), R18 ? loadR18(THREE) : null]);
+const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, names, urlOf, progress), R18 ? loadR18(THREE, { sculpt: SCULPT }) : null]);
 if (r18) for (const I of Object.values(info)) if (I.blocks && !I.blocks.length) I.blocks = [{ role: 'floor' }];   // weeds, crops and soft shrubs: walk through them (an empty list would count as a solid box)
 // v98.1526 · a town builds only the landmarks its 2D plan has (a theme's extra market or temple would be a building nobody can enter)
 const L = PLAN || applyFountain(generate(seed, info, { theme: TM ? { ...K, landmarks: [], villager: TLY.homes } : K, layout: lay }), TID);
@@ -186,7 +188,7 @@ R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneM
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
 const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
-r18?.materials(MODELS);
+r18?.materials(MODELS); if (SCULPT) await sculptModels(THREE, new GLTFLoader(), MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
 const built = buildTown(THREE, S, L, MODELS, { seed, N: LOW || r18 ? 2048 : 4096, foliage: +(Q.get('foliage') || (LOW ? r18 ? 0.28 : 0.4 : 1)) });   // v98.1523 · phones: 40 % of the leaf cards (js/town3d/scene.js thinFoliage)
 const dressed = r18?.dress({ S, L, MODELS, info, W, ground: built.ground, low: LOW });

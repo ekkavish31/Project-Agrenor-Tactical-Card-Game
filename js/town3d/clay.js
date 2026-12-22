@@ -7,7 +7,7 @@
 
 let lumps = null;
 /** a small tiling picture of smooth random directions: one look-up gives the push of a thumb in clay */
-function lumpTexture(THREE) {
+export function lumpTexture(THREE) {
   if (lumps) return lumps;
   const N = 128, d = new Uint8Array(N * N * 4), grid = (n, s) => { const a = []; for (let i = 0; i < n * n * 3; i++) { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; a.push((s >>> 0) / 4294967296 * 2 - 1) } return a };
   const L = [[8, .62, grid(8, 11)], [21, .38, grid(21, 47)]], ease = t => t * t * (3 - 2 * t);
@@ -23,7 +23,7 @@ function lumpTexture(THREE) {
 const LUMP = (k, where = 'vClay') => `{vec3 L=texture2D(clayLumps,${where}.xz*.42+${where}.y*vec2(.31,.53)).rgb+texture2D(clayLumps,${where}.zx*1.27+${where}.y*vec2(1.13,.71)).rgb*.6-.8;normal=normalize(normal+mat3(viewMatrix)*L*${k});}`;
 
 /** buildings, props and set stones: every opaque material that shares the painted atlas */
-export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen = .8 } = {}) {
+export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen = .8, mip = 3 } = {}) {
   const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     prior(sh, r); sh.uniforms.clayLumps = { value: lumpTexture(THREE) };
@@ -37,13 +37,13 @@ export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen
       vec4 mvPosition=viewMatrix*clayW;gl_Position=projectionMatrix*mvPosition;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vClay;uniform sampler2D clayLumps;')
       .replace('#include <map_fragment>', `#ifdef USE_MAP
-       {vec4 fineP=texture2D(map,vMapUv);fineP.rgb=mix(fineP.rgb,texture2D(map,vMapUv,3.).rgb,${calm.toFixed(2)});diffuseColor*=fineP;}
+       {vec4 fineP=texture2D(map,vMapUv);fineP.rgb=mix(fineP.rgb,texture2D(map,vMapUv,${mip.toFixed(1)}).rgb,${calm.toFixed(2)});diffuseColor*=fineP;}
       #endif`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + LUMP(lump.toFixed(2)))
       .replace('#include <lights_physical_fragment>', `roughnessFactor=min(roughnessFactor,${sheen.toFixed(2)});\n#include <lights_physical_fragment>`)
       .replace('#include <opaque_fragment>', 'if(!(dot(outgoingLight,vec3(1.))>=0.&&dot(outgoingLight,vec3(1.))<200.))outgoingLight=diffuseColor.rgb*.35;\noutgoingLight=clamp(outgoingLight,vec3(.004),clamp(diffuseColor.rgb,0.,1.)*3.+totalEmissiveRadiance+.04);\n#include <opaque_fragment>');   // at the rim of a thin triangle a value can be broken, below zero or far too bright: one black or white dot, spread by the blur
   };
-  m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen]; m.needsUpdate = true;
+  m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen, mip]; m.needsUpdate = true;
 }
 
 /** leaf cards: smooth edges and calmer colour inside each leaf, so a tree reads as model foliage and not as cut paper */
@@ -58,10 +58,10 @@ export function clayLeaves(THREE, m) {
 }
 
 /** the ground shader of js/town3d/r18.js (it has `wp`, metres): softer pictures of grass and soil, and the same lumps */
-export function clayGround(THREE, sh) {
+export function clayGround(THREE, sh, { calm = 1.7, lump = .42 } = {}) {
   sh.uniforms.clayLumps = { value: lumpTexture(THREE) };
-  sh.fragmentShader = sh.fragmentShader.replace(/texture2D\((g[1-6]),([^;]*?)\)\.rgb/g, 'texture2D($1,$2,1.7).rgb').replace('#include <common>', '#include <common>\nuniform sampler2D clayLumps;')
-    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 gp=vec3(wp.x,0.,wp.y);' + LUMP('.42', 'gp') + '}');
+  sh.fragmentShader = sh.fragmentShader.replace(/texture2D\((g[1-6]),([^;]*?)\)\.rgb/g, 'texture2D($1,$2,' + calm.toFixed(1) + ').rgb').replace('#include <common>', '#include <common>\nuniform sampler2D clayLumps;')
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 gp=vec3(wp.x,0.,wp.y);' + LUMP(lump.toFixed(2), 'gp') + '}');
 }
 
 export function makeLens(THREE, R, { low = false } = {}) {
