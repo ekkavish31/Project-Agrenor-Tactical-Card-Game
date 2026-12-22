@@ -971,6 +971,7 @@
       /* v98.1539 · bot / recording: play one combat card at a target (the same path as a click: FB.playCombat → heroAction) · let a unit attack another (unitAttack) */
       async play(id, targetId) { if (busy) return 'busy'; const h = FB.hero(st); h.stamina = Math.max(h.stamina, 100); if (targetId) st.target = targetId; this.giveCard(id, 'hand'); const i = st.deck.combat.hand.findIndex(c => c.id === id && /-sb/.test(c.uid)); const r = FB.playCombat(st, i); if (!r.ok) return r.reason; busy = true; try { await heroAction(r) } finally { busy = false } refresh(); return 'ok' },
       async strike(aId, tId, dmg = 6) { const a = st.units.find(u => u.id === aId), t = st.units.find(u => u.id === tId); if (!a || !t || busy) return 'no'; const d = Math.min(t.hp, dmg); t.hp -= d; busy = true; try { await unitAttack(a, t, { damage: d, notes: [], crit: false }) } finally { busy = false; a.pose = 'idle'; t.pose = 'idle' } refresh(); return 'ok' },
+      screen: id => { const u = st.units.find(x => x.id === id); return u ? screenOf(u) : null },
       setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; FB.applyWeapon?.(st); refresh(); return h.weapon },
       /* dest: 'hand' (now) · 'top' (drawn next) · 'deck' (shuffled into the draw pile) */
       giveCard(id, dest = 'hand') { const g = TD.MOVE[id] ? 'movement' : TD.COMBAT[id] ? 'combat' : null; if (!g) return false; const d = st.deck[g], c = { id, uid: id + '-sb' + (++n), used: false }; if (dest === 'hand') d.hand.push(c); else if (dest === 'top') d.draw.push(c); else d.draw.splice(Math.floor(Math.random() * (d.draw.length + 1)), 0, c); refresh(); return true },
@@ -2217,7 +2218,7 @@
     const mirSrc = `assets/tactics/${u.key}_${back ? 'ne' : 'se'}_${pose}.webp`;
     let i = im(`assets/tactics/${u.key}_${u.dir.toLowerCase()}_${pose}.webp`), useFlip = false;
     if (u.walking && u.hp > 0) { const wf = allyWalkPic(u, t); if (wf) i = wf }
-    if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_se_idle.webp`); useFlip = flip }
+    if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
     shadow(g, p, UNIT * .24);
     if (!i) return; const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
     g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .5); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
