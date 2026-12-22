@@ -226,6 +226,9 @@
   const PIC = {}, picOf = n => { if (!PIC[n]) { const im = new Image(); im.src = 'assets/crops/pumpkin-' + n + '.webp'; PIC[n] = im } return PIC[n] };
   const contestDays = () => { try { return Math.min(3, story()?.pumpkinDays?.() || 0) } catch (e) { return 0 } };
   /* v98.604 · the quest planks are drawn as real BOARDS (a small stack of three, solid colours + dark outline, nails and grain) — the 🪵 emoji looked like a see-through log */
+  /* the gate of the home farm: its painted sign */
+  const SIGN = Object.assign(new Image(), { src: 'assets/interior/farm-sign.webp' });
+  function signDraw(gx) { if (!SIGN.complete || !SIGN.naturalWidth) return; const h = 74, w = h * SIGN.naturalWidth / SIGN.naturalHeight; gx.drawImage(SIGN, -w / 2, 8 - h, w, h) }
   function plankDraw(gx, o, t) {
     if (root.VillagePaintedArt?.draw(gx, 'plank', 0, 0, 48)) return;
     const bob = Math.sin(t * .003 + o.phase) * 1.2; gx.save(); gx.translate(0, 6 + bob);
@@ -298,7 +301,7 @@
     if (!o.flee || pending === o) { gx.strokeStyle = 'rgba(255,214,90,' + (.45 + Math.sin(t * .006) * .3) + ')'; gx.lineWidth = 2.5; gx.beginPath(); gx.ellipse(p.x, p.y, 24, 11, 0, 0, 7); gx.stroke() }
     gx.font = '34px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; gx.textAlign = 'center';
     gx.translate(p.x, p.y - (o.kind === 'goat' ? 0 : 6) - hop); { const right = o.flee && o.dir && o.dir.du - o.dir.dv > 0; if (o.kind !== 'goat' && right) gx.scale(-1, 1) }
-    if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else if (o.kind === 'stranger' || o.kind === 'thief') strangerDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
+    if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else if (o.kind === 'farmgate') signDraw(gx); else if (o.kind === 'stranger' || o.kind === 'thief') strangerDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
     if (o.flee && o.mode === 'rest') { gx.save(); gx.font = `700 ${12}px AgThai,system-ui`; gx.fillStyle = '#e8f4ff'; gx.textAlign = 'center'; gx.fillText('หอบ…', p.x, p.y - 46); gx.restore() }
   }
   /* v97.14 · the goat is drawn (solid colours with a dark outline) instead of the pale 🐐 emoji that washed out on the light cobbles:

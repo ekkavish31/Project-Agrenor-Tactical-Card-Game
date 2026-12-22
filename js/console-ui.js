@@ -68,19 +68,20 @@
 
   /* ---------- village main menu (Esc) ---------- */
   /* v97.85 · your farm in Fernvale (js/estates.js · town:fernvale), walked into straight from the village */
-  function farmHere() { try { return ((parent.WorldState || window.WorldState)?.world()?.estates || []).find(p => p.at === 'town:fernvale' && p.kind === 'farm') || null } catch (e) { return null } }
+  function farmsHere() { try { return ((parent.WorldState || window.WorldState)?.world()?.estates || []).filter(p => p.at === 'town:fernvale' && p.kind === 'farm').sort((a, b) => !!b.own - !!a.own) } catch (e) { return [] } }   /* the home farm first, then the rented branch farms */
+  const farmName = (p, all) => p.own ? 'ไร่ของเรา' : all.some(x => x.own) ? 'ไร่สาขา · ' + p.name : 'ไร่ของเรา';
+  const goFarm = p => { location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(p.id) + '&name=' + encodeURIComponent(p.own ? p.name : 'ไร่ · ' + p.name) + '&back=village-town.html' };
   function villageMenu() {
     const old = document.getElementById('cuMenu'); if (old) { old.remove(); return true }
     if (!document.querySelector('[data-game]')) return false;   // town-ux moves the toolbar buttons into its icon row (#townGameMenu)
     /* v98.4 · three groups instead of 16 buttons (docs/UI-BRUSHUP.md): the first screen shows ตัวเรา · ชีวิต · ระบบ · กลับไปเล่น,
        a group opens in place (← กลับ returns). Every item still clicks the same button / opens the same window as before. */
     const q = sel => document.querySelector(sel), go = q('.town-go') || q('[data-game="adventure"]');
-    const openFarm = () => { const f = farmHere(); if (f) location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(f.id) + '&name=' + encodeURIComponent('ไร่ · ' + f.name) + '&back=village-town.html' };
     const host = n => { try { return parent[n] || window[n] } catch (e) { return window[n] } };
     const item = (label, fn, icon, ok = true) => ok ? { label, fn, icon } : null;
     const GROUPS = [
       ['me', 'ตัวเรา', 'ตัวละคร · อาชีพ · สำรับ · สมุดผนึก', () => [item('ตัวละคร', () => q('[data-game="character"]')?.click(), 'character'), item('อาชีพ', () => host('JobsUI')?.open(), 'jobs'), item('สำรับ', () => q('[data-game="deck"]')?.click(), 'deck'), item('สมุดผนึก', () => q('[data-game="bag"]')?.click(), 'card-book'), item('สารานุกรม', () => host('CodexUI')?.open() || q('#elChart')?.click(), 'elements')], 'party'],
-      ['life', 'ชีวิต', 'สมุดหมู่บ้าน · กิจกรรม · ไร่ · หมู่บ้าน', () => [item('สมุดหมู่บ้าน', () => q('[data-game="journal"]')?.click(), 'journal'), item('กิจกรรม', () => q('#activities')?.click(), 'activities', !!q('#activities')), item('ไร่ของเรา', openFarm, 'farm', !!farmHere()), item('พัฒนาหมู่บ้าน', () => host('VillageProjects')?.open(), 'village-projects'), item('ชื่อเสียง', () => host('Factions')?.open(), 'reputation'), item('ออกเดินทาง', () => go?.click(), 'travel', !!go)], 'farm'],
+      ['life', 'ชีวิต', 'สมุดหมู่บ้าน · กิจกรรม · ไร่ · หมู่บ้าน', () => [item('สมุดหมู่บ้าน', () => q('[data-game="journal"]')?.click(), 'journal'), item('กิจกรรม', () => q('#activities')?.click(), 'activities', !!q('#activities')), ...farmsHere().map((f, i, all) => item(farmName(f, all), () => goFarm(f), 'farm')), item('พัฒนาหมู่บ้าน', () => host('VillageProjects')?.open(), 'village-projects'), item('ชื่อเสียง', () => host('Factions')?.open(), 'reputation'), item('ออกเดินทาง', () => go?.click(), 'travel', !!go)], 'farm'],
       ['sys', 'ระบบ', 'บันทึก · โหลด · ตั้งค่า · เต็มจอ', () => [item('บันทึกเกม', () => slotMenu('save'), 'save-game'), item('โหลดเกม', () => slotMenu('load'), 'load-game'), item('ย้อนโปรเกรส (dev)', () => RS().tm.ui(), 'load-game', !!RS()?.tm?.dev?.()), item('ตั้งค่า', () => q('[data-game="settings"]')?.click(), 'options'), item('เต็มจอ', () => q('#fullscreen')?.click(), 'fullscreen', !!q('#fullscreen'))], 'system-menu']
     ];
     const d = document.createElement('div'); d.id = 'cuMenu'; let acts = [];

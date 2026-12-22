@@ -83,7 +83,19 @@ const SPOT={
  ripe:{key:'ripe',kind:'ripe',near:['npc13'],n:3,spread:4,mark:true,label:'ฟักทองสุก'},
  plot:{key:'plot',kind:'plot',near:['npc13'],n:1,spread:2,mark:true,label:'ฟักทองประกวดของฮิลดา'},
  stall:{key:'stall',kind:'stall',near:['market'],n:1,spread:3,mark:true,label:'แผงขายของ'},
- contest:{key:'contest',kind:'pumpkin',near:['square'],n:1,spread:3,mark:true,label:'ลานประกวดฟักทอง'}};
+ contest:{key:'contest',kind:'pumpkin',near:['square'],n:1,spread:3,mark:true,label:'ลานประกวดฟักทอง'},
+ farmgate:{key:'farmgate',kind:'farmgate',near:['home'],n:1,spread:4,mark:true,label:'ประตูไร่หลังบ้าน'}};
+/* ---------- the home farm (js/home-farm.js): after the finale, before setting out ----------
+   Every farm step is finished by the work itself, counted on the plot, so work done earlier counts and a reload keeps it. The gate by the house leads in;
+   on the farm page the guide walks to the next tile (FarmScene.guide of js/interior.js). */
+const HF=()=>root.HomeFarm,farmPage=()=>{try{const w=townWin();return w?.FarmScene?.home?w:null}catch(e){return null}};
+function enterHomeFarm(){const w=townWin();if(!w||!HF()||onWorld())return {msg:''};HF().grant();w.location.href=HF().URL;return {msg:'เข้าไร่หลังบ้าน'}}
+const farmGuideBtn={...guideBtn,tip:'นำทาง · เดินไปที่ไร่ หรือไปยังช่องที่ต้องทำต่อ',run:()=>{const w=farmPage();if(w)w.FarmScene.guide();else guide()}};
+/* k = the counter of js/home-farm.js this step waits for */
+function farmStep(o,k){const did=()=>Math.min(HF().NEED[k],HF().count(HF().read(),k));return {tag:'real',farm:k,spot:SPOT.farmgate,onSpot:enterHomeFarm,begin:()=>{HF()?.grant()},progress:()=>did()/HF().NEED[k],check:()=>!!HF()&&did()>=HF().NEED[k],acts:[farmGuideBtn],...o}}
+/* saves that finished the prologue before the farm existed get it too */
+function farmCatchUp(st){if(!HF()||!['done','off'].includes(st?.mode)||onWorld()||scene()!=='town'||root.Cutscene?.isPlaying()||tacticsOpen()||HF().read())return;
+ if(HF().grant())root.Tips?.once('homeFarm','ไร่หลังบ้าน',['แม่ยกไร่หลังบ้านให้แล้ว · เป็นที่ของบ้านเรา ไม่มีค่าเช่า','เปิดได้จากไอคอน วันนี้ แล้วเลือก ไร่ของเรา','ในไร่มีเมล็ดผักให้ 6 เมล็ด และมีรายการสิ่งที่ทำได้ ทำเมื่อไรก็ได้'],'assets/icons/menu/v2-farm.webp')}
 const plotIfDry=()=>(V()?.story?.seeds&&!wateredToday())?[SPOT.plot]:[];
 
 /* ---------- v97.16 · the prologue is the tutorial ----------
@@ -114,6 +126,7 @@ const LESSON={
  hospital:['โรงพยาบาลและบาดแผล',['ตัวละครที่ล้มในสนามอาจได้แผล: เจ็บ (หายเองได้ทีละวัน) หรือ หนัก (หายได้เฉพาะเตียงโรงพยาบาล)','แผลหนักห้ามสู้ ทำงาน หรือเดินทางตามตำแหน่ง · เตียงคิดค่าพักต่อวัน','ที่บ้านหมอยามีปุ่ม 🏥 ห้องผู้ป่วย: รับเข้าพัก รับกลับ และเยี่ยมไข้วันละครั้ง (ความสนิท +1 และหายไวขึ้นเล็กน้อย)']],
  prep:['เตรียมตัวเดินทาง',['ซื้อเสบียงและยาก่อนออก · จัดสำรับที่ 🃏 สำรับ ให้เข้ากับสนาม']],
  expedition:['การเดินทางไกล',['ศัตรูซุ่มโจมตีได้ระหว่างทาง · ชนะแล้วได้ EXP เงิน และของ','แรงหมดในสนาม ใช้ ♻ ทิ้งไพ่แลกแรง · การ์ดปีน/กระโจนใช้ความสูงให้เป็นประโยชน์']],
+ farmClear:['ทำไร่',['คลิกช่องในทุ่งเพื่อทำงานตามลำดับ: ถาง ไถ ปลูก รดน้ำ แล้วรอเก็บ','ไม้และหินที่ได้จากการถางเก็บไว้ซ่อมโรงไก่กับโรงนา','ต้องรดน้ำทุกวัน วันที่ฝนตกไม่ต้องรด · แห้งติดกัน 3 วันต้นจะตาย','ไม่อยู่บ้านก็ฝากแม่หรือจ้างคนดูแลได้ที่ จัดการไร่']],
  rest:['การผจญภัยของเจ้าเริ่มแล้ว',['จบบทนำแล้วเล่นได้อิสระ: บอร์ดเควส ร้านการ์ด ครูฝึก เมืองบนแผนที่โลก และบอสในตำนาน','เพื่อนเก่งขึ้นตามเลเวล · ไพ่ใหม่ได้จากเลเวล บอส ร้าน และครู']]
 };
 function rememberLesson(id){const st=V().story;(st.lessons||=[]).includes(id)||st.lessons.push(id);doSave()}
@@ -218,7 +231,12 @@ talkStep({id:'seeds',outro:'seeds',title:'งานในไร่ของฮ�
   place:'healer',skip:()=>!V().story.kierHurt,check:()=>!!root.Injury?.of?.(root.WorldState?.game?.()||G(),'kier')?.bed,acts:[guideBtn]},
  {id:'sellLoot',tag:'real',intro:()=>V().story.kierHurt?'homeKier':null,reward:async()=>{addCoins(20);try{const b=V().bag||(V().bag={});b.potion=(b.potion||0)+1}catch{}toast('รางวัล: +20 เหรียญ · ยา 1 ขวด');await root.ItemGet?.show([{key:'potion',n:1}],{kicker:'รางวัลขายของ'})},title:'ขายของจากการเดินทาง',goal:'ขายของที่ได้มาที่ตลาด 1 ครั้ง',hint:'ของป่า (เขี้ยวหมาป่า สมุนไพร เหรียญโบราณ) ขายได้ที่ตลาด',place:'market',check:d=>d.sales>0,acts:[guideBtn]},
  {id:'rest',tag:'real',outro:'finale',title:'พักฟื้น',goal:'กลับบ้านแล้วนอนพัก',hint:'ในบ้านเดินไปที่เตียงแล้วเลือก "นอนถึงเช้า"',place:'home',begin:d=>{d.day=G().day},check:d=>G().day>d.day,acts:[guideBtn],
-  reward:async()=>{addCoins(30);await root.StarterKit?.unlockSignature?.(2);await root.StarterKit?.unlock?.([{group:'combat',id:'backstab',n:1},{group:'combat',id:'ambush',n:1},{group:'combat',id:'rockfall',n:1},{group:'combat',id:'perch',n:1}],{kicker:'จบบทนำ',title:'ไพ่ของนักผจญภัย',text:'+30 เหรียญ · การ์ดใบอื่นหาได้จากการเดินทาง'});toast('จบบทนำ · เล่นอิสระได้แล้ว','quest')}}];
+  reward:async()=>{addCoins(30);await root.StarterKit?.unlockSignature?.(2);await root.StarterKit?.unlock?.([{group:'combat',id:'backstab',n:1},{group:'combat',id:'ambush',n:1},{group:'combat',id:'rockfall',n:1},{group:'combat',id:'perch',n:1}],{kicker:'จบบทนำ',title:'ไพ่ของนักผจญภัย',text:'+30 เหรียญ · การ์ดใบอื่นหาได้จากการเดินทาง'});toast('จบบทนำ','quest')}},
+ farmStep({id:'farmGift',chapter:'ไร่หลังบ้าน',intro:'farmGift',title:'ไร่หลังบ้าน',goal:'เดินไปที่ประตูไร่หลังบ้าน',hint:'◆ สีทองข้างบ้านคือประตูไร่',progress:null,check:()=>!!HF()?.read()?.visited},'clear'),
+ farmStep({id:'farmClear',title:'ถางของรก',goal:'ถางวัชพืช กิ่งไม้ หิน หรือตอไม้ในทุ่ง 6 ช่อง',hint:'คลิกช่องที่มีของรก · ไม้กับหินที่ได้เก็บไว้ซ่อมโรงไก่และโรงนา'},'clear'),
+ farmStep({id:'farmTill',title:'ไถดิน',goal:'ไถช่องที่โล่งแล้ว 3 ช่อง',hint:'คลิกช่องหญ้าโล่งในทุ่ง ดินที่ไถแล้วจะเป็นสีน้ำตาล'},'till'),
+ farmStep({id:'farmPlant',title:'หยอดเมล็ด',goal:'ปลูกเมล็ดที่ฮิลดาให้ 3 ช่อง',hint:'คลิกดินที่ไถแล้ว · เปลี่ยนชนิดเมล็ดได้ที่ช่อง เมล็ดในมือ'},'plant'),
+ farmStep({id:'farmWater',outro:'farmReady',title:'รดน้ำ',goal:'รดน้ำต้นที่ปลูกไว้ 3 ช่อง',hint:'คลิกช่องที่ปลูกแล้วเพื่อรดน้ำ',reward:()=>toast('ไร่หลังบ้านพร้อมแล้ว · จะทำไร่ต่อหรือออกเดินทางก็ได้','quest')},'water')];
 /* v98.1480 · prologue audit B3: where the elder is NOW (his daily schedule) — the hint / the sibling's line used to say "the market" all day long */
 const PLACE_TH={market:'ที่ตลาด',square:'ที่ลานกลางหมู่บ้าน',inn:'ที่โรงแรมเขากวางทอง',temple:'ที่ศาลเจ้า',forge:'ที่โรงตีเหล็ก',guild:'ที่สมาคม'};
 const whereNow=id=>{const w=npcPlace(id);if(!w)return '';return PLACE_TH[w]||(/^npc\d+$/.test(w)||w==='home'?'ที่บ้านของเขา':'')};
@@ -341,9 +359,11 @@ const V3_IDS=['wake','goats','goatsBack','seeds','pumpkin','tom','planks','stall
 /* v98.1176 · v4 → v5: the Tom steps (tom · planks · stall) moved from before the evening at home to DAY 2 (after sleep1). A save before them restarts at homeWelcome and does Tom on day 2; a save that was past them keeps them done (story.tomDone) so they are skipped. */
 const V4_IDS=['wake','goats','goatsBack','seeds','pumpkin','tom','planks','stall','homeWelcome','chestLesson','deckLesson','sleep1','guard','cave','caveBack','gus','lanterns','craft','hire','sleep2','sell','contest','raid','plate','saf','sibSword','potions','prep','expedition','return','hospital','sellLoot','rest'];
 /* v98.1179 · v5 → v6: the step 'bread' (eat the bread · lesson) was inserted after goatsBack. Every branch below maps a saved position BY STEP ID into the current STEPS and ends at STORY_V. */
-const STORY_V=6;
+/* v6 → v7: the home-farm steps were added at the end, after 'rest' — a prologue that was finished stays finished */
+const STORY_V=7,V6_LEN=34;
 const V5_IDS=['wake','goats','goatsBack','seeds','pumpkin','homeWelcome','chestLesson','deckLesson','sleep1','tom','planks','stall','guard','cave','caveBack','gus','lanterns','craft','hire','sleep2','sell','contest','raid','plate','saf','sibSword','potions','prep','expedition','return','hospital','sellLoot','rest'];
-function migrate(st){if(st&&st.v===5){const old=V5_IDS[st.i];if(old){const i=byId(old);if(i>=0)st.i=i}else if(st.i>=V5_IDS.length)st.i=STEPS.length;st.v=STORY_V;doSave();return st}
+function migrate(st){if(st&&st.v===6){if(st.i>=V6_LEN)st.i=STEPS.length;st.v=STORY_V;doSave();return st}
+ if(st&&st.v===5){const old=V5_IDS[st.i];if(old){const i=byId(old);if(i>=0)st.i=i}else if(st.i>=V5_IDS.length)st.i=STEPS.length;st.v=STORY_V;doSave();return st}
  if(st&&st.v===4){const old=V4_IDS[st.i];if(old){const oi=V4_IDS.indexOf(old);if(['tom','planks','stall'].includes(old)){const i=byId('homeWelcome');if(i>=0)st.i=i}else{if(oi>V4_IDS.indexOf('stall'))(V().story||st).tomDone=true;const i=byId(old);if(i>=0)st.i=i}}else if(st.i>=V4_IDS.length)st.i=STEPS.length;st.v=STORY_V;doSave();return st}
  if(st&&st.v===3){const old=V3_IDS[st.i];if(old){const i=byId(old);if(i>=0)st.i=i}else if(st.i>=V3_IDS.length)st.i=STEPS.length;st.v=STORY_V;doSave();return st}
  if(st&&st.v===2){const old=V2_IDS[st.i];if(old){const i=byId(old==='prep'?'sibSword':old);if(i>=0)st.i=i}else if(st.i>=V2_IDS.length)st.i=STEPS.length;st.v=STORY_V;doSave();return st}
@@ -414,7 +434,7 @@ function lastScene(){const st=story();for(let j=st.i;j>=0;j--){const s1=STEPS[j]
 /* ---------- loop ---------- */
 let busy=false;
 async function tick(){if(busy||root.QuestAnnouncement?.busy()||!G()||!V())return;if(root.TitleScreen?.active){draw();return}init();const st=story();
- const sale=detectSale();if(!st||st.mode!=='active'){draw();return}
+ const sale=detectSale();if(!st||st.mode!=='active'){farmCatchUp(st);draw();return}
  const step=STEPS[st.i];if(!step){st.mode='done';doSave();draw(true);return}const d=dataOf(step);
  if(step.skip?.(d)){st.i++;doSave();try{root.RunSlots?.tm?.mark()}catch(e){}draw(true);return}
  if(sale){d.sales=(d.sales||0)+1}

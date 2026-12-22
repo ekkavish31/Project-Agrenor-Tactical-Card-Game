@@ -38,7 +38,9 @@
   const pick = k => { let v; try { v = (JSON.parse(localStorage.getItem('menu-icons-v1')) || {})['hud-' + k] } catch (e) { } return v === '-' ? '' : (v || PICS[k] || '') };
   const pic = k => { const p = pick(k); return p ? `<img src="assets/icons/menu/${p}.webp" alt="" draggable="false">` : svg(k) };
   const click = sel => { const b = typeof sel === 'string' ? store.querySelector(sel) || document.querySelector(sel) : sel; if (b) b.click(); return !!b };
-  function farmHere() { try { return ((parent.WorldState || window.WorldState)?.world()?.estates || []).find(p => p.at === 'town:fernvale' && p.kind === 'farm') || null } catch (e) { return null } }
+  function farmsHere() { try { return ((parent.WorldState || window.WorldState)?.world()?.estates || []).filter(p => p.at === 'town:fernvale' && p.kind === 'farm').sort((a, b) => !!b.own - !!a.own) } catch (e) { return [] } }   /* the home farm first, then the rented branch farms */
+  const farmName = (p, all) => p.own ? 'ไร่ของเรา' : all.some(x => x.own) ? 'ไร่สาขา · ' + p.name : 'ไร่ของเรา';
+  const goFarm = p => { location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(p.id) + '&name=' + encodeURIComponent(p.own ? p.name : 'ไร่ · ' + p.name) + '&back=village-town.html' };
   /* v98.337 · the closed quest window: a number on the 'วันนี้' icon, a ภารกิจ entry in its menu opens it again (Story lives in the parent page) */
   const storyInfo = () => { try { return parent.Story?.trackerInfo?.() || { closed: false, count: 0 } } catch (e) { return { closed: false, count: 0 } } };
   function badge() { const b = row.querySelector('[data-hud="today"] .hud-medal'); if (!b) return; const i = storyInfo(); let n = b.querySelector('.hud-badge'); if (!i.closed) { n?.remove(); return } if (!n) { n = document.createElement('i'); n.className = 'hud-badge'; b.append(n) } n.textContent = i.count || 1; n.classList.toggle('fresh', !!i.fresh) }
@@ -50,7 +52,7 @@
       ...(storyInfo().closed ? [['quests', '📜 ภารกิจ' + (storyInfo().count ? ' (' + storyInfo().count + ')' : '') + ' · ' + storyInfo().title, () => { try { parent.Story.openTracker() } catch (e) { } badge() }]] : []),
       ['activity', 'กิจกรรมวันนี้', () => click('#activities')],
       ['journal', 'สมุดหมู่บ้าน', () => click('[data-game="journal"]')],
-      ...(farmHere() ? [['farm', 'ไร่ของเรา', () => { const f = farmHere(); location.href = 'place-interior.html?place=farm&farm=' + encodeURIComponent(f.id) + '&name=' + encodeURIComponent('ไร่ · ' + f.name) + '&back=village-town.html' }]] : [])
+      ...farmsHere().map((f, i, all) => ['farm', farmName(f, all), () => goFarm(f)])
     ],
     me: () => [
       ['character', 'ตัวละคร', () => click('[data-game="character"]')],
