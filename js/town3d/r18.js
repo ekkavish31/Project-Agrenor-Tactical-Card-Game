@@ -102,10 +102,10 @@ const dirtSegs=[];for(const o of L.roads)if(o.type==='dirt'){const q=o.pts.filte
 const SPAN=2*L.half,MN=low?1024:2048,md=new Uint8Array(MN*MN*4).fill(255);
 const lay=(ch,x0,x1,z0,z1,fn)=>{const c=v=>Math.max(0,Math.min(MN-1,Math.floor((v/SPAN+.5)*MN)));for(let j=c(z0-1);j<=c(z1+1);j++)for(let i=c(x0-1);i<=c(x1+1);i++){const k=(j*MN+i)*4+ch,d=Math.max(0,Math.min(255,(fn(((i+.5)/MN-.5)*SPAN,((j+.5)/MN-.5)*SPAN)+1.6)*100));if(d<md[k])md[k]=d}};
 const layBox=(ch,f)=>{const [u,v]=f.ax,[a,b]=f.h,[cx,cz]=f.c,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b;lay(ch,cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>Math.max(Math.abs((x-cx)*u[0]+(z-cz)*u[1])-a,Math.abs((x-cx)*v[0]+(z-cz)*v[1])-b))};
-for(const f of L.fields)layBox(0,f);for(const f of L.lots)if(f.surf==='earth')layBox(1,f);for(const f of gravelLots)layBox(2,f);
+for(const f of L.fields)if(!f.tiles)layBox(0,f);for(const f of L.lots)if(f.surf==='earth')layBox(1,f);for(const f of gravelLots)layBox(2,f);
 for(const [a,b,w] of dirtSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(3,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const masks=new THREE.DataTexture(md,MN,MN,THREE.RGBAFormat);masks.magFilter=masks.minFilter=THREE.LinearFilter;masks.needsUpdate=true;
-const ff=L.fields.find(f=>f.fallow),fallow=ff?new THREE.Vector4(ff.c[0],ff.c[1],Math.abs(ff.ax[0][0])*ff.h[0]+Math.abs(ff.ax[1][0])*ff.h[1]+.6,Math.abs(ff.ax[0][1])*ff.h[0]+Math.abs(ff.ax[1][1])*ff.h[1]+.6):new THREE.Vector4(0,0,-1,-1);
+const ff=L.fields.find(f=>f.fallow&&!f.tiles),fallow=ff?new THREE.Vector4(ff.c[0],ff.c[1],Math.abs(ff.ax[0][0])*ff.h[0]+Math.abs(ff.ax[1][0])*ff.h[1]+.6,Math.abs(ff.ax[0][1])*ff.h[0]+Math.abs(ff.ax[1][1])*ff.h[1]+.6):new THREE.Vector4(0,0,-1,-1);
 const gmat=ground.material;
 gmat.onBeforeCompile=sh=>{
  Object.assign(sh.uniforms,{g1:{value:grass},g2:{value:clover},g3:{value:moss},g4:{value:worn},g5:{value:dirt},g6:{value:flag},masks:{value:masks},maskSpan:{value:SPAN},fallow:{value:fallow}});
@@ -284,6 +284,7 @@ const hh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floo
 const fallowNoise=(X,_,Z)=>{const x=X*.42+7,y=Z*.42+7,i=Math.floor(x),j=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j);return (hh(i,j)*(1-u)+hh(i+1,j)*u)*(1-v)+(hh(i,j+1)*(1-u)+hh(i+1,j+1)*u)*v};
 const fields=L.fields;
 for(const f of fields){
+ if(f.tiles)continue;   // the home farm's own tiles (farm3d.js)
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax;
  const loc=(x,z,y)=>[cx+u[0]*x+v[0]*z,y,cz+u[1]*x+v[1]*z];
  const tone=f.crop==='wheat'?0xa18753:0x8a7155;
@@ -384,7 +385,7 @@ for(let k=0;k<Math.round(4*HALF*HALF/16*KEEP);k++){
  for(let i=0;i<4;i++){const xx=x+rand(-.38,.38),zz=z+rand(-.38,.38);tuft(xx,zz,rand(.6,1.2));if(i===0&&rnd()<.32)bloom(xx,zz,.82)}
 }
 if(L.farm?.state==='wild'){const [[X0,Z0],[X1,Z1]]=L.farm.fence;for(let k=0;k<5200*KEEP;k++){const x=rand(X0,X1),z=rand(Z0,Z1);
- if((x>-70.6&&z<5)||(x>-63&&z<20.5&&rnd()<.8)||(x>-55&&z<15.4)||roadDist(x,z)<.3||blockers.hit(x,z,.15))continue;tuft(x,z,rand(.9,2.1));if(k%9===0)rosette(x,z,rand(1,1.7));if(k%23===0)bloom(x,z,rand(.8,1.2))}}
+ if((x>-70.6&&z<5)||(x>-63&&z<20.5&&rnd()<.8)||(x>-55&&z<15.4)||roadDist(x,z)<.3||inField(x,z,.1)||blockers.hit(x,z,.15))continue;tuft(x,z,rand(.9,2.1));if(k%9===0)rosette(x,z,rand(1,1.7));if(k%23===0)bloom(x,z,rand(.8,1.2))}}
 greenGeo.mesh(plantMat,'r18-green',false);flowerGeo.mesh(plantMat,'r18-flowers',false);
 // ---- small stones: bed rims, gravel lots, lanes
 const pebbles=[...borderStones];
@@ -394,7 +395,7 @@ for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i
  for(const p of pebbles){const k=Math.floor(p[0]/24)*1000+Math.floor(p[1]/24);(cells.get(k)||cells.set(k,[]).get(k)).push(p)}
  for(const list of cells.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,z,r,sc],i)=>{d.position.set(x,r*.25,z);d.scale.set(r,r*.5,r*sc);d.rotation.set(rand(-.2,.2),rand(0,6.283),rand(-.2,.2));d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,choose(tones))});m.name='r18-pebbles';m.receiveShadow=true;m.computeBoundingSphere();S.add(m)}}
 
-return {tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)&&o.geometry?(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1):0),0)};
+return {soil:soilMat,tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)&&o.geometry?(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1):0),0)};
 }
 
 // ---- light: the review page's day and night, blended by the clock; the village page owns the lights and passes them in
