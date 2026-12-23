@@ -83,7 +83,7 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     if (MODELS[n] || wantCrops.has(n)) return; wantCrops.add(n);
     loadModels(THREE, GLTFLoader, [n], urlOf).then(r => {   // the packed file has no picture of its own: it takes the town's shared R18 material
       const got = r.MODELS[n]; if (!got) return; let shared = null;
-      MODELS['farm-coop'].traverse(o => { if (o.isMesh && !/foliage/.test(o.material.name)) shared ||= o.material });
+      for (const m of Object.values(MODELS)) { if (shared) break; m.traverse(o => { if (o.isMesh && /^TalChor/.test(o.material.name)) shared ||= o.material }) }   // not the clay one (js/town3d/clay-sculpt.js)
       got.traverse(o => { if (o.isMesh) o.material = shared }); MODELS[n] = got; draw();
     });
   }
