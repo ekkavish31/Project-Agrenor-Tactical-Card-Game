@@ -1,0 +1,27 @@
+/* free battle camera (js/field-live.js, ?cam=3d) · user, 23 Dec 2026: the command row leaves the middle of the field for the left edge, the two duel portraits take the place of the turn buttons (bottom right), the three views sit above them */
+#fieldViews{position:fixed;right:12px;bottom:372px;z-index:41;display:flex;gap:3px;padding:3px;border-radius:12px;background:#10201be0;border:1px solid #b9c48a55;box-shadow:0 4px 12px #0008}
+#fieldViews button{display:grid;justify-items:center;gap:1px;width:42px;padding:5px 0 4px;border:0;border-radius:9px;background:none;color:#cdbf98;font:600 12px/1.2 AgThai,system-ui,sans-serif;cursor:pointer}
+#fieldViews svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fieldViews button:hover{background:#2d4a40;color:#fff2cc}#fieldViews button.on{background:#c9a24a;color:#1c1408}#fieldViews button:focus-visible{outline:2px solid #ffe19c;outline-offset:2px}
+.field-live body.fb-cine #fieldViews{opacity:.35}
+@media (min-width:861px) and (min-height:561px){
+  html.field-live body #fbDuel:not(.min){bottom:12px;right:12px}
+  html.field-live #fbDuel:not(.min) .tools{bottom:auto;top:-30px}
+  html.field-live #fbDuel.min{top:auto;bottom:12px}
+  html.field-live body #fbActions.fb-art-controls{--art:clamp(30px,4.9vh,46px);left:8px!important;right:auto!important;bottom:58px!important;margin:0;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:clamp(3px,.7vh,8px);width:84px;padding:8px 0;background:#10201bcc;border:1px solid #b9c48a44}
+  html.field-live body #fbActions.fb-art-controls button.fb-art-button,html.field-live body #fbActions.fb-art-controls button.fb-wide-control{position:static!important;width:80px!important;min-width:0!important;max-width:none!important;align-items:center}
+  html.field-live #fbActions.fb-art-controls .fb-control-art{width:var(--art);height:var(--art)}
+  html.field-live #fbActions.fb-art-controls .fb-control-label{font-size:12px;min-height:0;white-space:normal;line-height:1.15}
+  html.field-live body #fbActions.fb-art-controls #fbEnd{zoom:1.15;width:70px!important}
+  html.field-live body #fbActions.fb-art-controls #gridBtn{order:7}html.field-live body #fbActions.fb-art-controls #fbMenu{order:8}
+  html.field-live body #fbSceneBtn{left:8px!important;bottom:12px!important;z-index:42}
+}
+@media (max-height:800px) and (min-height:561px){#fieldViews{bottom:min(372px,46vh)}}
+/* low or narrow windows: the command bar takes two columns under the info panel, the hand of cards gives way to both side frames */
+@media (min-width:861px) and (min-height:561px) and (max-height:860px){
+  html.field-live body #fbActions.fb-art-controls{--art:clamp(26px,4.4vh,38px);display:grid;grid-template-columns:62px 62px;width:auto;gap:4px 6px;padding:6px;justify-items:center;align-items:start}
+  html.field-live body #fbActions.fb-art-controls button.fb-art-button,html.field-live body #fbActions.fb-art-controls button.fb-wide-control{width:62px!important}
+  html.field-live body #fbActions.fb-art-controls #fbEnd{zoom:1;width:62px!important}
+}
+@media (min-width:861px) and (max-width:1400px){html.field-live body #fbHand{zoom:.8;left:calc(50% + 14px)}}
+@media (min-width:861px) and (max-width:1180px){html.field-live body #fbHand{zoom:.68;left:calc(50% + 26px)}}

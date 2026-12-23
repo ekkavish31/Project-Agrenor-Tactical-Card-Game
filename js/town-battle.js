@@ -334,7 +334,11 @@
   function editFitZoom(dx, dy) { const narrow = W < 820; return Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale)))) }
   /* close-ups (cut-scenes · a unit picked in the queue) were tuned against the old fit zoom ≈ 1.05: keep the same push-in relative to the new base */
   const closeZ = z => z * Math.max(1, baseZoom() / 1.05);
+  /* the free 3D camera (js/field-live.js) is told whom to look at in the flat px of the unturned field, so aiming never depends on where it already looks */
+  const LIVE = () => window.FieldLive?.on ? window.FieldLive : null;
+  const PROJ = (u, v) => project(u, v);
   function frameTarget() {
+    const project = (u, v) => LIVE() ? LIVE().mapP(u, v) : PROJ(u, v);
     if (inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: closeZ(1.2) } }   /* v98.253 · a unit picked in the queue is centred and closer */
     if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .75, z: closeZ(cine.z) } }
     const pts = st.units.filter(u => u.hp > 0 || u.side === 'hero').map(u => project(u.vu, u.vv)), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -362,6 +366,7 @@
     zoom = cam.z;
     let sx = 0, sy = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7 } }
     const narrow = W < 820; ox += ((cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
+    if (LIVE()) { LIVE().aim(cam.x, cam.y + UNIT * .5, ox, narrow ? 30 : -10); pan = { x: sx, y: sy } } else
     pan = { x: -(cam.x - WORLD_W / 2) * scale * zoom + ox + sx, y: -(cam.y - WORLD_H / 2) * scale * zoom + (narrow ? 30 : -40) + sy };
     light += ((cine ? (cine.soft ? .4 : 1) : 0) - light) * Math.min(1, dt * 6);
     kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
@@ -1678,6 +1683,8 @@
   function facingWedge(h, du, dv, f) {
     const at = (a, b) => screenOf({ vu: h.vu + du * a - dv * b, vv: h.vv + dv * a + du * b }), A = at(.5, 0), B = at(1.1, 0), mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
     /* v98.921 · the arrow PICTURE follows where the arrow really sits on the SCREEN (B − A), not the lattice name: on a map whose camera is turned the names no longer match the screen, and every arrow pointed one step counter-clockwise */
+    if (LIVE()) { const vx = B.x - A.x, vy = B.y - A.y, len = Math.hypot(vx, vy) || 1, n = Math.max(44, len * 1.15), ar = c => `<svg class="fi ${c}" viewBox="-50 -50 100 100" aria-hidden="true" style="position:absolute;width:${n}px;height:${n}px;left:calc(50% - ${n / 2}px);top:calc(50% - ${n / 2}px)"><path transform="rotate(${Math.atan2(vy, vx) * 180 / Math.PI})" d="M-34-15H4V-32L42 0 4 32V15H-34Z" fill="${c === 's' ? '#f3c14b' : '#2f9a8c'}" stroke="#10201b" stroke-width="5" stroke-linejoin="round"/></svg>`;
+      return { back: false, x: mid.x, y: mid.y, w: n, h: n, left: n / 2, top: n / 2, ang: Math.atan2(vy, vx), svg: `<u class="aura" style="width:${n * 1.5}px;height:${n * 1.1}px"></u>` + ar('n') + ar('s'), cell: len / .08 * .2 } }
     const sk = (B.y - A.y < 0 ? 'N' : 'S') + (B.x - A.x < 0 ? 'W' : 'E'), K = FBLK[sk], vx = (K.t[0] - K.b[0]) * 128, vy = (K.t[1] - K.b[1]) * 128, s = Math.hypot(B.x - A.x, B.y - A.y) / Math.hypot(vx, vy), len = Math.hypot(vx, vy) * s, size = 128 * s;
     const ox = (.5 - (K.b[0] + K.t[0]) / 2) * size, oy = (.5 - (K.b[1] + K.t[1]) / 2) * size, bw = Math.abs(vx) * s + len * .5, bh = Math.abs(vy) * s + len * .5, nm = d => `assets/fx/facing/${sk.toLowerCase()}-${d}.webp`;
     const svg = `<u class="aura" style="width:${(len * 1.7).toFixed(1)}px;height:${(len * 1.05).toFixed(1)}px"></u><img class="fi n" src="${nm('normal')}" alt="" draggable="false" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;left:calc(50% + ${(ox - size / 2).toFixed(1)}px);top:calc(50% + ${(oy - size / 2).toFixed(1)}px)"><img class="fi s" src="${nm('selected')}" alt="" draggable="false" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;left:calc(50% + ${(ox - size / 2).toFixed(1)}px);top:calc(50% + ${(oy - size / 2).toFixed(1)}px)">`;
@@ -1685,7 +1692,7 @@
   }
   /* v98.1058 · the back arrows (those that point up the screen) are drawn on the canvas just before the fighter, so the body covers them and they only show through its transparent parts */
   function drawFaceBack(g, t) {
-    const fd = faceDraw; if (!fd) return; const h = fd.h;
+    const fd = faceDraw; if (!fd || LIVE()) return; const h = fd.h;
     for (const [f, du, dv] of FACES) {
       const at = (a, b) => project(h.vu + du * a - dv * b, h.vv + dv * a + du * b), A = at(.5, 0), B = at(1.1, 0); if (B.y - A.y >= 0) continue;
       const sk = 'N' + (B.x - A.x < 0 ? 'W' : 'E'), K = FBLK[sk], vx = (K.t[0] - K.b[0]) * 128, vy = (K.t[1] - K.b[1]) * 128, s = Math.hypot(B.x - A.x, B.y - A.y) / Math.hypot(vx, vy), len = Math.hypot(vx, vy) * s, size = 128 * s;
@@ -1892,12 +1899,16 @@
   function shadow(g, p, r, pic) {
     if (!window.UnitGround) return oval(g, p, r);
     if (!barQ || g !== barQ.g || !barU) return;
-    const T = g.getTransform(); barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: T.e / T.a - barQ.e, oy: T.f / T.d - barQ.f } }
+    const T = g.getTransform(); if (LIVE()) { const o = kbOff(barU, now()); barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: o.x, oy: o.y }; return }
+    barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: T.e / T.a - barQ.e, oy: T.f / T.d - barQ.f } }
+  /* free camera: people farther away are smaller · everything drawn for one fighter is scaled about the point where the fighter stands */
+  function near3d(g, u) { const p = project(u.vu, u.vv); if (!p.s) return; g.translate(p.x, p.y); g.scale(p.s, p.s); g.translate(-p.x, -p.y) }
   function groundPass(g, units) {
+    if (LIVE()?.bird() > .5) return;
     if (!window.UnitGround) return;
     for (const u of units) {
       const q = u._gs; if (!q) continue; u._gs = null; g.save();
-      if (q.s && SUN) { try { window.FieldShadowClip?.(g, u.vu, u.vv) } catch (e) { } }
+      if (LIVE()) near3d(g, u); else if (q.s && SUN) { try { window.FieldShadowClip?.(g, u.vu, u.vv) } catch (e) { } }
       g.translate(q.ox, q.oy); if (!q.s || !UnitGround.draw(g, q.s)) { g.globalAlpha = q.a; oval(g, q.p, q.r) } g.restore() } }
   function oval(g, p, r) { g.fillStyle = '#0006'; g.beginPath(); g.ellipse(p.x, p.y, Math.max(0, r), Math.max(0, r * .45), 0, 0, 7); g.fill() }
   /* v98.1439 · §61 D1: during the painter pass the HP bars are queued and drawn after every unit, nudged up until no two overlap
@@ -2423,15 +2434,33 @@
     g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
   }
   /* v98.282 · the user's ground pictures (js/ground-art.js): ring under the active / targeted fighter, frame on a cell, glowing corners on the hovered cell — all fitted to the grid cell (width = 2 half-widths, read from project()) */
-  const cellW = (u, v) => Math.abs(project(u + 1, v).x - project(u, v + 1).x);
+  const cellW = (u, v) => LIVE() ? LIVE().CELL * LIVE().P * Math.SQRT2 * project(u + .5, v + .5).s : Math.abs(project(u + 1, v).x - project(u, v + 1).x);
   /* v98.308 · the ground art (cell frames, foot rings, hover corners, turn crystals) is drawn by code (js/ground-art-code.js) — smooth, bright, one source for the battle AND the BG editor. ?gart=pic or localStorage project-a-gart=pic brings the old picture sets back. */
   const CODE_ART = !!window.GroundArtCode && GroundArtCode.enabled(), RING_STYLE = window.GroundArtCode ? GroundArtCode.ringStyle() : 1;
   /* v98.324 · selection frames / hover corners sit on the ground: when taller ground stands in front of their cell they are mostly hidden (faint), they no longer glow through a cliff */
   const SEL_OUTLINE = !/[?&]selglow=0/.test(location.search);
   let HID_ALL = null; const behind = (u, v) => !!HID_ALL && HID_ALL.has(u + ',' + v);
-  function cellFrame(g, name, u, v, k = FP) { let r = false; const f = () => { r = cellFrame0(g, name, u, v, k) }; window.FieldOcc ? FieldOcc.draw(g, u, v, f) : f(); return r }
+  function cellFrame(g, name, u, v, k = FP) { if (LIVE()) return false; let r = false; const f = () => { r = cellFrame0(g, name, u, v, k) }; window.FieldOcc ? FieldOcc.draw(g, u, v, f) : f(); return r }
   function cellFrame0(g, name, u, v, k = 1) { if (CODE_ART) { const p = project(u + .5 * k, v + .5 * k), w = cellW(u, v) * 1.06 * k; return GroundArtCode.frame(g, name, p.x, p.y, w, w * .56, performance.now()) } const G = window.GroundArt; if (!G) return false; const p = project(u + .5 * k, v + .5 * k), w = cellW(u, v) * 1.06 * k; return G.frame(g, name, p.x, p.y, w, w * .56) }
-  function footRing(g, unit, foe, t) { if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t) }
+  function footRing(g, unit, foe, t) { if (LIVE()) { const p = project(unit.vu, unit.vv); g.save(); g.translate(p.x, p.y); g.scale(1, Math.sin(LIVE().basis.el) / .5); GroundArtCode.ring(g, foe, 0, 0, cellW(unit.u, unit.v) * .72 * (unit.fp || FP), t, RING_STYLE); g.restore(); return true } if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t) }
+  /* bird's eye (js/field-live.js): a fighter is a portrait lying on its cell — gold or red edge for the side, HP under it, and a tip towards the way it faces (blows from behind hurt more) */
+  function faceCrop(g, f, x, y, w) {
+    const pic = im(f.src); g.fillStyle = '#16130f'; g.fillRect(x, y, w, w); if (!pic) return;
+    const iw = pic.naturalWidth || pic.width, ih = pic.naturalHeight || pic.height, m = String(f.size || 'cover'), pc = m.match(/([\d.]+)%(?:\s+([\d.]+)%)?/), k = pc ? w * pc[1] / 100 / iw : m === 'contain' ? Math.min(w / iw, w / ih) : Math.max(w / iw, w / ih);
+    const dw = iw * k, dh = pc?.[2] ? w * pc[2] / 100 : ih * k, [px, py] = (String(f.pos || '50% 50%').match(/-?[\d.]+(?=%)/g) || [50, 50]).map(Number); g.save(); g.beginPath(); g.rect(x, y, w, w); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(pic, x + (w - dw) * px / 100, y + (w - dh) * (py ?? 50) / 100, dw, dh); g.restore();
+  }
+  const FACEV = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] };
+  function drawToken(g, u, t) {
+    if (u.deadAt && t > u.deadAt + 1400) return; const p = project(u.vu, u.vv), foe = u.side === 'monster', act = actUnit === u || (!actUnit && FB.queue(st, 1)[0] === u), w = L_CELL() * .66 * (u.fp || FP) * p.s, x = p.x - w / 2, y = p.y - w / 2, edge = foe ? '#e0523c' : u.id === 'hero' ? '#ffd25a' : '#6fd1b0', r = w * .14;
+    g.save(); if (u.hp <= 0) g.globalAlpha *= Math.max(.15, 1 - (t - (u.deadAt || t)) / 1400);
+    { const [du, dv] = FACEV[u.face || u.dir] || FACEV.SE, a = project(u.vu + du * .5, u.vv + dv * .5), an = Math.atan2(a.y - p.y, a.x - p.x), q = w * .5 * Math.max(1, Math.min(1.42, 1 / Math.max(Math.abs(Math.cos(an)), Math.abs(Math.sin(an))))); g.save(); g.translate(p.x, p.y); g.rotate(an); g.beginPath(); g.moveTo(q - 2, -w * .24); g.lineTo(q + w * .27, 0); g.lineTo(q - 2, w * .24); g.closePath(); g.fillStyle = edge; g.strokeStyle = '#120d08'; g.lineWidth = w * .035; g.fill(); g.stroke(); g.restore() }
+    g.shadowColor = act ? '#fff3b0' : '#000b'; g.shadowBlur = (act ? 16 : 9) * (devicePixelRatio || 1); g.fillStyle = '#120d08'; g.beginPath(); g.roundRect(x - w * .06, y - w * .06, w * 1.12, w * 1.12, r); g.fill(); g.shadowBlur = 0; g.shadowColor = 'transparent';
+    g.save(); g.beginPath(); g.roundRect(x, y, w, w, r * .7); g.clip(); try { const BP = window.BattlePortrait, code = foe && !BP?.bossPortrait(u) && MON[u.evoShow || u.kind]?.code && window.CodeMonsters; faceCrop(g, code ? { src: CodeMonsters.icon(u.evoShow || u.kind), pos: '50% 50%', size: '100%' } : BP ? BP.face(u, 'idle', { look: window.HeroVariant?.get?.() === 'female' ? 'female' : 'male' }) : faceFor(u), x, y, w) } catch (e) { } const k = tintK(u, t); if (k > .02) { g.globalAlpha *= k * .6; g.fillStyle = TINT[u.tint.k].c; g.fillRect(x, y, w, w) } g.restore();
+    g.lineWidth = w * .055; g.strokeStyle = edge; g.beginPath(); g.roundRect(x - w * .02, y - w * .02, w * 1.04, w * 1.04, r * .8); g.stroke();
+    if (u.hp > 0) { const bh = w * .11, by = y + w - bh * .6, f = Math.max(0, Math.min(1, (u.shown ?? u.hp) / u.maxHp)); g.fillStyle = '#0d0a07'; g.fillRect(x + w * .04, by, w * .92, bh); g.fillStyle = foe ? '#e2705f' : '#6fd18a'; g.fillRect(x + w * .06, by + bh * .2, w * .88 * f, bh * .6) }
+    g.restore();
+  }
+  const L_CELL = () => LIVE().CELL * LIVE().P;
   /* v98.360 · draw(g, t, mode): the village page calls it twice per frame — 'ground' BEFORE its buildings/props are drawn (the grid, its colours and the markers lie on the ground, so every object stands over them
      and the grid shows through only where the picture is transparent) and 'rest' after (units, effects, HUD overlays). battle-field.html calls it once with no mode (it clips the ground overlays itself, FieldOcc). */
   /* v98.1209 · ELEMENT TINT — a unit hit by fire / water-ice / lightning is dyed for a moment: fire red, water icy blue, lightning white. The unit is drawn again on a side canvas, turned into a flat silhouette of the tint colour, and laid over the unit
@@ -2512,13 +2541,14 @@
     if (pendAlly?.to && !busy) { poly(g, pendAlly.to.u, pendAlly.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pendAlly.to.u, pendAlly.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     if (pend?.to && !busy) { poly(g, pend.to.u, pend.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pend.to.u, pend.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     const hc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null);
-    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if (Q?.sloped && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
+    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if ((Q?.sloped || LIVE()) && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
     /* v98.1433 · §61 G1: the walking path to the cell under the pointer, drawn as a line from the actor (green / yellow range only) */
     if (!EDIT && !busy && !st.outcome && st.turn === 'hero' && FB.pathTo) { const pc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null) || (padOn && padCur), pk = pc && pc.u + ',' + pc.v, M = pk && [reachMap, farMap, farMap2].find(m => m && m.get(pk) && m.get(pk).cost > 0);
       if (M) { const pts = FB.pathTo(M, pc).map(c => project(c.u + OFF, c.v + OFF)); if (pts.length > 1) { g.save(); g.lineJoin = g.lineCap = 'round';
         for (const [w, c] of [[7, 'rgba(10,16,30,.55)'], [3.5, M === farMap2 ? '#ffe08a' : '#ffffff']]) { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.lineWidth = w; g.strokeStyle = c; g.stroke() }
         const a = pts[pts.length - 2], b = pts[pts.length - 1], an = Math.atan2(b.y - a.y, b.x - a.x), L = 11; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - L * Math.cos(an - .5), b.y - L * Math.sin(an - .5)); g.lineTo(b.x - L * Math.cos(an + .5), b.y - L * Math.sin(an + .5)); g.closePath(); g.fillStyle = M === farMap2 ? '#ffe08a' : '#ffffff'; g.strokeStyle = 'rgba(10,16,30,.7)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore() } } }
     g.restore();
+    if (LIVE()) { const D = window.FieldDepth; g.save(); groundPass(g, [...st.units].sort((a, b) => D(a.vu, a.vv) - D(b.vu, b.vv))); g.restore() }   /* free camera: shadows lie on the ground, so stones and cliffs cover them */
     }   /* end of the ground pass */
     if (mode === 'ground') return;
     if (CINE) spotlight(g, cine ? [cine.a, cine.b] : st.units.filter(u => u.hp > 0));
@@ -2591,15 +2621,17 @@
       try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (rdy) { u.pose = lp; u._rdy = false } }
       if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
-    groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
+    if (!LIVE()) groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
     for (const it of order) {
       if (!it.unit) { it.draw(g, t); continue }
       const u = it.unit, o = kbOff(u, t); barU = u; g.save(); g.translate(o.x, o.y);
+      if (LIVE()) { if (LIVE().bird() > .5) { drawToken(g, u, t); g.restore(); barU = null; if (u.hp > 0 && !u.deadAt) stSound(u); continue } near3d(g, u) }
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
       if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
     barsFlush(g);   /* v98.1439 · D1 */
+    g.save(); if (LIVE()) g.translate(0, UNIT * .72 * LIVE().bird());   /* seen from above there is no body: marks and effects sit on the portrait */
     smokeDraw(g, t);
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
     if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
@@ -2639,6 +2671,7 @@
       const base = x.small ? 14 : x.big ? 30 : 23, y = p.y - UNIT * 1.6 - (x.small ? 18 : 0) + (x.dy || 0) - Math.min(1, e / 260) * 26 - a * 18;
       g.save(); g.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3; g.font = `900 ${Math.round(base * pop)}px AgThai,system-ui,"Noto Sans Thai",sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = x.small ? 4 : 6; g.strokeStyle = '#1a0d08e6'; g.fillStyle = x.col; g.strokeText(x.txt, p.x + (x.dx || 0), y); g.fillText(x.txt, p.x + (x.dx || 0), y); g.restore();
     }
+    g.restore();
   }
   /* ---------- HD-2D light (code-drawn) ----------
      spotlight: a dark veil in screen space with soft holes over the fighters; always a light vignette, deep during cut-scenes */
@@ -2721,12 +2754,12 @@
   cv.addEventListener('pointermove', e => { try { const w = world(e); tbHover = anchorAt(inv(w.x, w.y)) } catch (x) { tbHover = null } }); cv.addEventListener('pointerleave', () => { tbHover = null });
   { let down = null; cv.addEventListener('pointerdown', e => { if (e.button === 0) down = { x: e.clientX, y: e.clientY } }, true);
     /* v98.358 · pointing at a character / monster: white edge + a short info window; clicking marks it with the grey crystal */
-    const unitAt = wp => { let best = null, by = -1e9; for (const u of st.units) { if (u.hp <= 0 || u.deadAt) continue; const g0 = inv(wp.x, wp.y), p = project(u.vu, u.vv); const same = inBlock(u, g0), box = Math.abs(wp.x - p.x) < 30 && wp.y < p.y + 6 && wp.y > p.y - UNIT * 1.5; if ((same || box) && p.y > by) { best = u; by = p.y } } return best };
+    const unitAt = wp => { let best = null, by = -1e9; for (const u of st.units) { if (u.hp <= 0 || u.deadAt) continue; const g0 = inv(wp.x, wp.y), p = project(u.vu, u.vv); const same = inBlock(u, g0), box = !(LIVE()?.bird() > .5) && Math.abs(wp.x - p.x) < 30 && wp.y < p.y + 6 && wp.y > p.y - UNIT * 1.5; if ((same || box) && p.y > by) { best = u; by = p.y } } return best };
     cv.addEventListener('pointermove', e => { if (!st || e.pointerType === 'touch') return; const u = unitAt(world(e)); if (u !== hoverU) { hoverU = u; cv.style.cursor = u ? 'pointer' : ''; inspectSync() } });
     cv.addEventListener('pointerleave', () => { if (hoverU) { hoverU = null; inspectSync() } });
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || !st) return; const u = unitAt(world(e)); if (u && u !== pickU) { pickU = u; sfx('cast', .15); inspectSync(); if (u.side === 'monster' && u.hp > 0) { try { FB.setTarget(st, u.id) } catch (e) { } } handSync() } else if (!u && pickU && !hoverU) { /* clicking the ground keeps the mark: it clears when that unit acts or falls */ } }, true);
-    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (moved) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else click(world(e)) } }, true);
-    cv.addEventListener('wheel', () => { userCam = true; try { follow = false } catch (e) { } }, true) }
+    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (LIVE()?.moved()) { /* the view was turned */ } else if (moved && !LIVE()) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else click(world(e)) } }, true);
+    cv.addEventListener('wheel', () => { if (LIVE()) return; userCam = true; try { follow = false } catch (e) { } }, true) }
   /* runs before the frame's camera transform: TownUX re-centres on the village hero every frame, so the arena has to win after it */
   function pre() { if (st && userCam) { try { follow = false } catch (e) { } }   /* v98.354 · zoom / drag: the village must not pull the camera back to the hero's house */
     if (st && (!userCam || cine)) focusCamera(); else if (kick.roll) { kick.roll = 0; cv.style.transform = '' } }
@@ -2765,6 +2798,6 @@
     return o;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
-  window.TownBattle = { dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
+  window.TownBattle = { dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, userCam: () => { userCam = true }, refocus: () => { cam.set = false; userCam = false }, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
     act: { undo: undoWalk, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();

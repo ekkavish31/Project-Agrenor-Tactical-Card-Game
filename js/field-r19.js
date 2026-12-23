@@ -274,8 +274,15 @@ function finish(cv) {
 Object.assign(API, { GX, GY, K, fill: T.beyond, ground: rot => SHOTS[rot]?.ground || null, things: rot => SHOTS[rot]?.things || [], tile: (u, v, rot) => SHOTS[rot]?.tiles.get(kk(u, v)) || null, sprite: () => null, scenery: () => [], has: rot => !!SHOTS[rot] });
 let queue = Promise.resolve(); API.want = rot => { if (!SHOTS[rot] && !API.busy?.[rot]) { (API.busy ||= {})[rot] = 1; queue = queue.then(() => SHOTS[rot] || shoot(rot, false)).then(() => window.FieldRepaint?.()) } };
 try {
-  const t0 = performance.now(); await build(); const t1 = performance.now(), first = window.FieldR18Rot?.() || 0; await shoot(first, false); if (bad || RR.getContext().isContextLost()) throw Error('drawing failed');
+  const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
+  if (window.FieldLive) {   /* ?cam=3d · the place is drawn live instead of photographed */
+    const { live } = await import('./field-live-gl.js?v=v98.1564'); const gl = live({ THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, inside, MODELS, PR, TREES, NIGHT });
+    API.stats = { load: round(performance.now() - t0), live: gl.stats }; FieldLive.start(gl); FieldLive.gl.scene(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; throw Error('live drawing failed') }
+    API.ready = true; API.settle(true);
+  } else {
+  const t1 = performance.now(), first = window.FieldR18Rot?.() || 0; await shoot(first, false); if (bad || RR.getContext().isContextLost()) throw Error('drawing failed');
   API.ready = true; window.FieldRepaint?.(); API.stats = { load: round(t1 - t0), shoot: round(performance.now() - t1), things: things.length, calls: RR.info.render.calls }; API.settle(true);
   (async () => { if (!/[?&]one=1/.test(location.search)) for (const d of [1, 3, 2]) { const r = (first + d) & 3; await idle(); if (!SHOTS[r] && !API.busy?.[r]) { (API.busy ||= {})[r] = 1; await (queue = queue.then(() => shoot(r, true))) } }
     else return; API.stats.all = round(performance.now() - t0); await queue; post.rt.dispose(); idRT.dispose(); S.traverse(o => { o.geometry?.dispose?.() }); RR.dispose(); RR.forceContextLoss?.(); API.done4 = true })().catch(e => console.warn('field-r19', e));
+  }
 } catch (e) { console.warn('field-r19: 2D field instead', e); API.failed = String(e); API.settle(false) }

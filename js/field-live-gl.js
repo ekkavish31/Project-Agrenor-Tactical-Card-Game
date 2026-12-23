@@ -1,0 +1,96 @@
+/* The battle place drawn live for the camera of js/field-live.js (built by js/field-r19.js: same ground, stones, models and light as the photographs).
+     scene()     draws the place when the camera moved → picture() for the bottom of the 2D canvas
+     cover()     only what stands above its own cell's floor (stones, cliffs, trees): laid over the grid and the coloured cells
+     fronts(list) for each fighter only what stands between the camera and that fighter, thinned out round the body
+   The place never moves, so a still camera costs nothing but copying pictures.
+   Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
+export function live(X) {
+  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, lv, inside, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
+  const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
+  root.rotation.y = 0; const CD = { value: new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
+  RR.shadowMap.autoUpdate = false; RR.shadowMap.needsUpdate = true; RR.autoClear = false;
+
+  /* the land goes on to where the haze closes it */
+  { const mat = land.children.find(o => o.userData.ids && o.isMesh).material, A = (R + OUT + .5) * CELL, far = 120, st = [A - .6, A + 1.5, A + 4, A + 8, A + 14, A + 24, A + 42, far], p = [], n = [], ix = [], seg = 96;
+    const sq = a => { const x = Math.cos(a), z = Math.sin(a), m = Math.max(Math.abs(x), Math.abs(z)); return [x / m, z / m] };
+    st.forEach((d, j) => { for (let i = 0; i <= seg; i++) { const [x, z] = sq((i + .5) / seg * Math.PI * 2), y = j === 0 ? -.12 : j < 2 ? 0 : Math.sin(x * d * .11 + 1) * Math.cos(z * d * .09) * Math.min(1.6, (d - A) * .06); p.push(x * d, y, z * d); n.push(0, 1, 0) } });
+    for (let j = 0; j < st.length - 1; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + seg + 1; ix.push(a, a + 1, b, b, a + 1, b + 1) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; root.add(m) }
+
+  /* what stands outside the field thins out while it is on the camera's side: nothing tall ever comes between the player and the fight */
+  const faded = new Map();
+  function fade(m) {
+    if (faded.has(m)) return faded.get(m); const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; const prior = q.onBeforeCompile.bind(q), key = q.customProgramCacheKey();
+    q.onBeforeCompile = (sh, r) => { prior(sh, r); sh.uniforms.camSide = CD;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFoot;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        {vec4 o=vec4(0.,0.,0.,1.);
+        #ifdef USE_INSTANCING
+         o=instanceMatrix*o;
+        #endif
+        vFoot=(modelMatrix*o).xz;}`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFoot;uniform vec2 camSide;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(${(EDGE * .25).toFixed(2)},${(EDGE * .72).toFixed(2)},dot(vFoot,camSide)))discard;`) };
+    q.customProgramCacheKey = () => key + '|camside'; q.userData = m.userData; faded.set(m, q); return q }
+  for (const t of things) { t.o.visible = true; if (t.far) t.o.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material) }) }
+
+  /* a wood round the field, so that the low view does not look out on an empty plain */
+  const set = TREES[T.far]; if (set) { const { rr, reseed, pick } = PR; reseed(707); const at = new Map(), all = [];
+    for (let k = 0; k < 900 && all.length < 120; k++) { const a = rr(0, Math.PI * 2), d = EDGE + 8 + Math.pow(rr(0, 1), 1.5) * 46, x = Math.cos(a) * d * 1.15, z = Math.sin(a) * d * 1.15; if (Math.max(Math.abs(x), Math.abs(z)) < EDGE + 7.5 || all.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4)) continue; const cu = Math.round(x / CELL), cv = Math.round(z / CELL); if (T.path?.(cu, cv)) continue; all.push([x, z]); const [m, s] = pick(set); (at.get(m) || at.set(m, []).get(m)).push([x, z, s * rr(.8, 1.2), rr(0, 6.3)]) }
+    for (const [name, list] of at) MODELS[name].traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(MODELS[name].matrixWorld).invert().multiply(o.matrixWorld), I = new THREE.InstancedMesh(o.geometry, fade(o.material), list.length); list.forEach(([x, z, s, r], i) => I.setMatrixAt(i, M.makeRotationY(r).scale(new THREE.Vector3(s, s, s)).setPosition(x, -.05, z).clone().multiply(inv))); I.castShadow = false; I.receiveShadow = false; I.frustumCulled = false; root.add(I) }) }
+
+  /* ---------- pictures ---------- */
+  const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
+  const fin = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, colorSpace: THREE.NoColorSpace });
+  const lvl = (() => { const n = 2 * R + 3, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i - R - 1, v = j - R - 1; d[(j * n + i) * 4] = lv(u, v) * LV; d[(j * n + i) * 4 + 1] = inside(u, v) ? 1 : 0 } const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return { t, n } })();
+  const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() } };
+  const HEAD = `varying vec2 v;uniform sampler2D src,dep,fin,lvl;uniform vec2 px,nf,side;uniform float ppm,foc,field,fdist,soft,warm,gain;uniform vec3 haze,eye,fwd,mid;uniform mat4 inv;uniform vec4 at,box;
+    float d(vec2 q){float r=texture2D(dep,q).r;return nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);}
+    vec3 place(vec2 q){vec4 a=inv*vec4(q*2.-1.,1.,1.);vec3 r=a.xyz/a.w-eye;return eye+r*(d(q)/dot(r,fwd));}`;
+  const quad = (frag, blend) => { const s = new THREE.Scene(), m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, transparent: !!blend, blending: THREE.NoBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: HEAD + frag }); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return s }, PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const photo = quad(`
+    vec3 aces(vec3 c){c*=1.18/.6;mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*c;vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.4329510)+.238081;return clamp(B*(a/b),0.,1.);}
+    float coc(float z){return (.42*(1.-exp(-max(z-foc-field,0.)*.07))+.34*smoothstep(field*.72,field*1.5,foc-z))*ppm*soft;}
+    vec3 pick(vec2 q,float l){vec3 s=textureLod(src,q,l).rgb;return vec3(s.r>=0.?min(s.r,5.):0.,s.g>=0.?min(s.g,5.):0.,s.b>=0.?min(s.b,5.):0.);}
+    void main(){float z=d(v),me=coc(z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),top=.42*ppm*soft;vec3 c=pick(v,0.);
+      if(top>1.){float n=1./max(1.,me*me*.02);vec3 sum=c*n;for(int i=0;i<44;i++){float a=float(i)*2.39996+turn,t=sqrt((float(i)+.5)/44.)*top;vec2 q=v+vec2(cos(a),sin(a))*t*px;float zq=d(q),k=coc(zq);if(zq>z)k=min(k,me*1.4);float w=smoothstep(t-1.5,t+.5,k);if(w<=0.)continue;w/=max(1.,k*k*.02);sum+=pick(q,log2(max(1.,k*.3)))*w;n+=w;}c=sum/n;}
+      float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.12,.12),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.12,.12),occ=0.,wide=0.,pm=ppm*fdist/z;
+      for(int j=0;j<20;j++){float a=float(j)*2.39996,t=sqrt((float(j)+.5)/20.);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+pm*.16*t),w=o*(4.+pm*.36*t);float s=z+dx*p.x+dy*p.y-d(v+p*px),q=z+dx*w.x+dy*w.y-d(v+w*px);occ+=smoothstep(.02,.16,s)*(1.-smoothstep(.6,1.5,s));wide+=smoothstep(.1,.8,q)*(1.-smoothstep(2.2,4.5,q));}
+      float far=1.-smoothstep(1.,6.,me);c*=mix(vec3(1.),vec3(.50,.39,.34),clamp(occ/9.,0.,1.)*.62*far);c*=mix(vec3(1.),vec3(.55,.47,.48),clamp(wide/11.,0.,1.)*.5*far);
+      c=aces(c*gain);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(vec3(1.),mix(vec3(.97,.98,1.05),vec3(1.06,1.01,.92),smoothstep(.12,.72,l)),warm);
+      c=mix(vec3(l),c,1.03);c=mix(c,sqrt(max(c,0.)),.05)*.97+vec3(.016,.013,.011);
+      vec3 w=place(v);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};c=mix(c,haze,smoothstep(9.,62.,out1)*.94);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+  /* above the floor of its own cell (or outside the field) */
+  const cover = quad(`void main(){vec3 w=place(v);vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r)):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
+  /* at = foot of the fighter (xyz) + height of the body · box = its rectangle in the big picture */
+  const front = quad(`void main(){vec2 q=box.xy+v*box.zw;vec3 w=place(q);float a=step(.34,dot(w.xz-at.xz,side))*smoothstep(.10,.20,w.y-at.y);if(a<.01)discard;vec2 e=(v-vec2(.5,.52))*vec2(2.3,2.05);a*=mix(.30,1.,smoothstep(.45,1.05,length(e)));gl_FragColor=vec4(texture2D(fin,q).rgb*a,a);}`, 1);
+
+  const mk = () => document.createElement('canvas'), pic = mk(), cov = mk(); let w = 0, h = 0, ver = -1, pr = 1;
+  const show = (s, target = null) => { RR.setRenderTarget(target); RR.setScissorTest(false); if (!target) RR.setViewport(0, 0, w, h); RR.clear(); RR.render(s, PC) };
+  const copy = to => { if (to.width !== w || to.height !== h) { to.width = w; to.height = h } const g = to.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(RR.domElement, 0, 0) };
+  const api = {
+    stats: {},
+    scene() {
+      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(3.4e6 / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); if (ver === L.ver && nw === w && nh === h) return false;
+      ver = L.ver; if (nw !== w || nh !== h) { w = nw; h = nh; rt.setSize(w, h); fin.setSize(w, h); RR.setSize(w, h, false); u.px.value.set(1 / w, 1 / h) }
+      cam.fov = B.fov * 180 / Math.PI; cam.aspect = B.W / B.H; cam.setViewOffset(B.W, B.H, -B.ox, -B.oy, B.W, B.H);
+      cam.matrix.set(B.right[0], B.up[0], -B.fwd[0], B.pos[0], 0, B.up[1], -B.fwd[1], B.pos[1], B.right[2], B.up[2], -B.fwd[2], B.pos[2], 0, 0, 0, 1); cam.matrix.decompose(cam.position, cam.quaternion, cam.scale); cam.updateMatrixWorld(true);
+      CD.value.set(B.near[0], B.near[1]).multiplyScalar(Math.min(1, Math.max(0, (80 - B.el * 57.3) / 12))); if (B.el > 1.35) CD.value.multiplyScalar(.0);
+      u.inv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.eye.value.fromArray(B.pos); u.fwd.value.fromArray(B.fwd); u.ppm.value = B.f / B.D * pr; u.fdist.value = B.D;
+      /* the field's middle is the focus: from there to its far corner everything is sharp */
+      u.foc.value = -(B.pos[0] * B.fwd[0] + B.pos[1] * B.fwd[1] + B.pos[2] * B.fwd[2]); u.field.value = EDGE * 1.05 * Math.cos(B.el) + 1; u.soft.value = Math.min(1, Math.max(0, (60 - B.el * 57.3) / 20));
+      const t0 = performance.now(); RR.setRenderTarget(rt); RR.setScissorTest(false); RR.clear(); RR.render(S, cam); api.stats.calls = RR.info.render.calls; api.stats.tris = RR.info.render.triangles;
+      show(photo, fin); show(blit); copy(pic); show(cover); copy(cov); CD.value.set(B.near[0], B.near[1]); api.stats.ms = performance.now() - t0; return true;
+    },
+    picture: () => pic, cover: () => cov, pr: () => pr,
+    /* list: { x, y, w, h (css px on the screen), foot: [x, y, z] } → where each piece lies in RR.domElement */
+    fronts(list) {
+      RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, w, h); RR.clear(); RR.setScissorTest(true); let X0 = 0, Y0 = 0, row = 0; const out = [];
+      for (const q of list) {
+        const a = Math.max(8, Math.round(q.w * pr)), b = Math.max(8, Math.round(q.h * pr)); if (X0 + a > w) { X0 = 0; Y0 += row + 2; row = 0 } if (Y0 + b > h || a > w) { out.push(null); continue }
+        u.box.value.set(q.x * pr / w, 1 - (q.y * pr + b) / h, a / w, b / h); u.at.value.set(q.foot[0], q.foot[1], q.foot[2], 1); RR.setViewport(X0, h - Y0 - b, a, b); RR.setScissor(X0, h - Y0 - b, a, b); RR.render(front, PC); out.push({ x: X0, y: Y0, w: a, h: b }); X0 += a + 2; row = Math.max(row, b) }
+      RR.setScissorTest(false); return { pic: RR.domElement, out };
+    }
+  };
+  const blit = quad('void main(){gl_FragColor=vec4(texture2D(fin,v).rgb,1.);}');
+  return api;
+}

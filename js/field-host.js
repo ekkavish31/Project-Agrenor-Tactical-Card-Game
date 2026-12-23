@@ -30,18 +30,22 @@ function rotUV(u, v, t = ROT) { for (let k = 0; k < t; k++) { const a = 1 - v; v
 function unrotUV(u, v, t = ROT) { for (let k = 0; k < t; k++) { const a = v; v = 1 - u; u = a } return { u, v } }
 /* v98.316 · while the view turns, TURN = { th, pu, pv }: every position is rotated by the angle th about the pivot (old-view coords) before it is projected, so sprites orbit upright while the ground (a flat picture) is turned with the matching matrix */
 let TURN = null;
+/* the free 3D camera (js/field-live.js, ?cam=3d): while it is on, every point of the lattice is placed by it */
+const LIVE = () => window.FieldLive?.on ? window.FieldLive : null, liveY = px => px / (TerrainHeight.LEVEL_PX * TerrainHeight.STEP) * window.FieldLive.LV;
 /* v98.1100 · ART ROTATION follows the camera: when the turn animation passes 45° (the middle of the 90° turn) every view-dependent picture (unit facing, market stall variants) switches to the NEW view right then, while the ground goes on turning — it used to switch only after the animation ended, which looked like a late pop */
-const effRot = () => (TURN && Math.abs(TURN.th) >= Math.PI / 4 ? ROT + TURN.d + 4 : ROT) & 3;
-function rv(u, v) { const r = rotUV(u, v); if (!TURN) return r; const c = Math.cos(TURN.th), s = Math.sin(TURN.th), du = r.u - TURN.pu, dv = r.v - TURN.pv; return { u: TURN.pu + du * c - dv * s, v: TURN.pv + du * s + dv * c } }
-function projectFlat(u, v) { const r = rv(u, v); return { x: OXc + (r.u - r.v) * HWc, y: OYc + (r.u + r.v) * HHc } }
-function invFlat(x, y) { const a = (x - OXc) / HWc, b = (y - OYc) / HHc; return unrotUV((a + b) / 2, (b - a) / 2) }
+const effRot = () => LIVE() ? LIVE().quarter() : (TURN && Math.abs(TURN.th) >= Math.PI / 4 ? ROT + TURN.d + 4 : ROT) & 3;
+function rv(u, v) { if (LIVE()) return LIVE().rot(u, v); const r = rotUV(u, v); if (!TURN) return r; const c = Math.cos(TURN.th), s = Math.sin(TURN.th), du = r.u - TURN.pu, dv = r.v - TURN.pv; return { u: TURN.pu + du * c - dv * s, v: TURN.pv + du * s + dv * c } }
+/* a point z height units (TerrainHeight levels) above the flat lattice */
+function projectZ(u, v, z) { if (LIVE()) return LIVE().pt(u, v, liveY(z * TerrainHeight.LEVEL_PX)); const p = projectFlat(u, v); return { x: p.x, y: p.y - z * TerrainHeight.LEVEL_PX } }
+function projectFlat(u, v) { if (LIVE()) return LIVE().pt(u, v, 0); const r = rv(u, v); return { x: OXc + (r.u - r.v) * HWc, y: OYc + (r.u + r.v) * HHc } }
+function invFlat(x, y) { if (LIVE()) return LIVE().pick(x, y); const a = (x - OXc) / HWc, b = (y - OYc) / HHc; return unrotUV((a + b) / 2, (b - a) / 2) }
 /* depth for painter's order in view space (bigger = nearer the viewer) */
 window.FieldDepth = (u, v) => { const r = rv(u, v); return r.u + r.v };
 /* v98.284 · the same turned coordinates, and a prop's footprint in them (box rule of js/depth-style.js: in front when beyond the front edge on either axis) */
 window.FieldRot = (u, v) => rv(u, v);
 const propFp = (c, big) => { const s = big ? 2 : 1, a = rv(c.u, c.v), b = rv(c.u + s, c.v + s); return { u0: Math.min(a.u, b.u), u1: Math.max(a.u, b.u), v0: Math.min(a.v, b.v), v1: Math.max(a.v, b.v) } };
 /* lifted by the ground height; between two walkable cells the lift eases across the edge so a walk up a step reads as a step, not a teleport */
-function project(u, v) { const p = projectFlat(u, v); return window.FieldHeight ? { x: p.x, y: p.y - FieldHeight.liftAt(u, v) } : p }
+function project(u, v) { if (LIVE()) return LIVE().pt(u, v, window.FieldHeight ? liveY(FieldHeight.liftAt(u, v)) : 0); const p = projectFlat(u, v); return window.FieldHeight ? { x: p.x, y: p.y - FieldHeight.liftAt(u, v) } : p }
 function inv(x, y) { if (window.FieldHeight) { const c = FieldHeight.hit(x, y, window.TownBattle?.reach?.()); if (c) return { u: c.u + .5, v: c.v + .5 } } return invFlat(x, y) }
 function world(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - W / 2 - pan.x) / (scale * zoom) + WORLD_W / 2, y: (e.clientY - r.top - H / 2 - pan.y) / (scale * zoom) + WORLD_H / 2 } }
 const locations = [{ id: 'square', name: 'สนาม' }];
@@ -186,7 +190,14 @@ window.FieldHeight = (function () {
   const inQuad = (q, x, y) => { let s = 0; for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) & 3], c = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x); if (c !== 0) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c) } } return true };
   /* screen point (world px) → the front-most logical cell whose top contains it; with `prefer` (a Map of 'u,v' → reachable cell, the blue
      highlights, which are drawn over everything) a highlighted cell hidden behind higher ground still wins the click */
+  let liveQ = null, liveV = -1;
+  function hitLive(x, y, prefer) {
+    if (liveV !== LIVE().ver) { liveV = LIVE().ver; liveQ = []; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) liveQ.push({ u, v, d: FieldDepth(u + .5, v + .5), quad: FieldCellQuad(u, v).q }); liveQ.sort((a, b) => b.d - a.d) }
+    let first = null; for (const c of liveQ) { if (!inQuad(c.quad, x, y)) continue; const o = { u: c.u, v: c.v }; if (!prefer) return o; if (!first) first = o; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return o }
+    return first;
+  }
   function hit(x, y, prefer) {
+    if (LIVE()) return hitLive(x, y, prefer);
     let first = null;
     for (let k = meta.length - 1; k >= 0; k--) { const m = meta[k]; if (!inQuad(m.quad, x, y)) continue; let a = m.a, b = m.b; for (let t = 0; t < ROT; t++) { const na = b; b = n - 1 - a; a = na }
       const c = { u: a - R, v: b - R }; if (!prefer) return c; if (!first) first = c; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return c }
@@ -395,10 +406,10 @@ function waterFx(ctx, now) {
 }
 /* a logical cell's outline on its (possibly sloped) top, for town-battle's highlights */
 /* v98.1401 · the 4 screen corners of a cell on its real (sloped) surface + whether it is sloped — the white corner marks follow the slope with this */
-window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], PX = TerrainHeight.LEVEL_PX, P = (x, y, z) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - z * PX } };
+window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], P = projectZ;
   return { q: [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])], sloped: !(c[0] === c[1] && c[1] === c[2] && c[2] === c[3]) } } : null;
-window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], PX = TerrainHeight.LEVEL_PX;
-  const P = (x, y, z) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - z * PX } }, q = [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])];
+window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0];
+  const P = projectZ, q = [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])];
   g.beginPath(); g.moveTo(q[0].x, q[0].y); for (let k = 1; k < 4; k++) g.lineTo(q[k].x, q[k].y); g.closePath() } : null;
 /* v98.325 · FieldOcc — ONE exact occlusion rule for everything drawn ON the ground (grid lines, cell tints, reach / range highlights, selection frames, editor rings), shared by the battle and the BG editor:
    a cell's overlay is clipped away wherever a taller cell IN FRONT of it (greater view depth) covers it. FieldOcc.draw(g, u, v, fn) runs fn() with that clip applied. */
@@ -409,13 +420,13 @@ function occBuild() {
   const PX = T.LEVEL_PX, n = F.n, Rr = F.R;
   for (let v = -Rr; v <= Rr; v++) for (let u = -Rr; u <= Rr; u++) {
     const c = T.corners(F.map, (v + Rr) * n + u + Rr), P = (x, y) => projectFlat(x, y), q = [P(u, v), P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)], avg = (c[0] + c[1] + c[2] + c[3]) / 4, mx = Math.max(...c);
-    const top = q.map((a, k) => ({ x: a.x, y: a.y - c[k] * PX })), xs = top.map(a => a.x), ys = top.map(a => a.y), info = { u, v, d: window.FieldDepth(u + .5, v + .5), avg, mx, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    const top = LIVE() ? [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b], k) => projectZ(u + a, v + b, c[k])) : q.map((a, k) => ({ x: a.x, y: a.y - c[k] * PX })), xs = top.map(a => a.x), ys = top.map(a => a.y), info = { u, v, d: window.FieldDepth(u + .5, v + .5), avg, mx, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
     OCC.cells.set(u + ',' + v, info);
     if (mx > .05) { info.hull = occHull(top.concat(q.map(a => ({ x: a.x, y: a.y })))); OCC.raised.push(info) }   /* top face + the body down to the ground line */
   }
 }
 function occOf(u, v) {
-  if (OCC.built !== OCC.frame) occBuild();
+  if (LIVE()) { if (OCC.live !== LIVE().ver) { occBuild(); OCC.live = LIVE().ver } } else if (OCC.built !== OCC.frame) occBuild();
   const me = OCC.cells.get(u + ',' + v); if (!me) return [];
   const out = []; for (const n of OCC.raised) { if (n.d <= me.d + .4 || n.avg <= me.avg + .2 || n.x1 < me.x0 || n.x0 > me.x1 || n.y1 < me.y0 || n.y0 > me.y1) continue; out.push(n.hull) } return out;
 }
@@ -466,6 +477,7 @@ window.FieldShadowClip = (g, u, v) => {
   g.beginPath(); for (const m of ok) { m.quad.forEach((q, k) => k ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath() } g.clip();
 };
 window.TownBattleExtras = () => {
+  if (LIVE()) return liveFronts();
   const out = [], ents = [], D = window.FieldDepth;
   const props = [];
   /* v98.1558 · R19: everything that stands on the field is cut from the photograph, cell by cell (rim walls and tall grass too); nothing is drawn twice while the picture turns */
@@ -486,6 +498,14 @@ window.TownBattleExtras = () => {
     const c = q.cell; if (hs.length) c._holes = hs; c._ha = (c._ha ?? 0) + ((hs.length ? 1 : 0) - (c._ha ?? 0)) * Math.min(1, dt * 9); if (!hs.length && c._ha < .02) c._holes = null }
   const occ = occluders(ents); const eds = window.FieldEdit?.items ? window.FieldEdit.items() : []; return out.concat(occ, eds);   /* BG editor rings sort with the units and props (v98.327) */
 };
+/* free camera: what stands between the camera and each fighter, laid over that fighter (thinned out round the body, so nobody is lost behind a rock) */
+function liveFronts() {
+  const st = window.TownBattle?.state?.(), L = LIVE(); if (!st || L.bird() > .5) return []; const list = [], us = [];
+  for (const u of st.units) { u._occ = false; u._occTiles = null; if (u.hp <= 0 && u.deadAt) continue; const y = liveY(FieldHeight.liftAt(u.vu, u.vv)), p = L.px(u.vu, u.vv, y), m = p.s * scale * zoom * (u.boss ? 1.4 : 1), w = 190 * m, h = 205 * m;
+    if (p.x < -w || p.x > W + w || p.y < -h || p.y > H + h) continue; list.push({ x: p.x - w / 2, y: p.y - h * .9, w, h, foot: [(u.vu - .5) * L.CELL, y, (u.vv - .5) * L.CELL] }); us.push(u) }
+  if (!list.length) return []; const F = L.gl.fronts(list), dpr = devicePixelRatio;
+  return us.flatMap((u, i) => { const c = F.out[i], q = list[i]; return c ? [{ d: window.FieldDepth(u.vu, u.vv) + 1e-4, draw: g => { g.save(); g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.drawImage(F.pic, c.x, c.y, c.w, c.h, q.x, q.y, q.w, q.h); g.restore() } }] : [] });
+}
 let fadeGround = null, fadeAt = 0, fadeT = 0, fadeMat = null;
 /* v97.14 · FFT-style turn: the whole field rotates in the ground plane. A turn of the ground by θ is an affine map on screen,
    M(θ) = P·R(θ)·P⁻¹ (P = screen vectors of one lattice step along u and v), applied to the canvas with the Web Animations API
@@ -552,8 +572,8 @@ compass.innerHTML = `<style>#fieldCompass{position:fixed;right:14px;bottom:14px;
 @media (max-width:820px){#fieldCompass{bottom:14px}#fieldCompass .hudb{--s:46px}#fieldCompass .cmp{width:84px;height:84px}}</style>
 <button class="hudb hudb-rot-left" data-d="-1" title="หมุนกล้องซ้าย (Q)" aria-label="หมุนกล้องซ้าย"></button><div class="cmp"><img class="fr" src="assets/ui/hud/compass-frame.webp" alt=""><img class="ro" src="assets/ui/hud/compass-rose.webp" alt=""><div class="nn"><span>N</span></div></div><button class="hudb hudb-rot-right" data-d="1" title="หมุนกล้องขวา (E)" aria-label="หมุนกล้องขวา"></button>`;
 let roseTurn = ROT * 90; const syncRose = () => { const el = compass.querySelector('.ro'); if (!el) return; let target = ROT * 90; while (target - roseTurn > 180) target -= 360; while (target - roseTurn < -180) target += 360; roseTurn = target; el.style.transform = 'rotate(' + target + 'deg)'; const nn = compass.querySelector('.nn'); if (nn) { nn.style.transform = 'rotate(' + target + 'deg)'; nn.firstChild.style.transform = 'rotate(' + -target + 'deg)' } };
-if (window.FieldHeight) { document.body.append(compass); syncRose() }
-const turnBy = d => { turnView(d); setTimeout(syncRose, 40); setTimeout(syncRose, 700) };
+if (window.FieldHeight && !window.FieldLive) { document.body.append(compass); syncRose() }
+const turnBy = d => { if (window.FieldLive) return; turnView(d); setTimeout(syncRose, 40); setTimeout(syncRose, 700) };
 compass.querySelectorAll('button').forEach(b => b.onclick = () => turnBy(+b.dataset.d));
 addEventListener('keydown', e => { if (e.target.closest?.('input,textarea') || e.repeat) return; const k = e.key.toLowerCase(); if (k === 'q') turnBy(-1); else if (k === 'e') turnBy(1) });
 /* v98.326 · ทดลองสนาม: this run came from the BG editor's test button — a small pill to go back to editing */
@@ -595,6 +615,15 @@ function resize() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * d
 addEventListener('resize', resize); resize();
 window.applyRenderScale = () => { cv.width = Math.round(W * devicePixelRatio); cv.height = Math.round(H * devicePixelRatio) };   /* v98.574 · js/perf-scale.js lowers the resolution when frames are slow (the fights had no such safety net) */
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, e => { if (ev !== 'pointermove' || e.buttons) window.__fieldTouchAt = performance.now() }, { capture: true, passive: true });
+/* one frame with the free camera: the 3D place · what lies on the ground · everything standing · the fighters and effects */
+function frameLive(t) {
+  const L = LIVE(), dpr = devicePixelRatio, k = dpr * scale * zoom; L.step(performance.now()); L.gl.scene();
+  const lay = pic => { g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, W, H) }, world_ = () => g.setTransform(k, 0, 0, k, dpr * (W / 2 + pan.x) - WORLD_W / 2 * k, dpr * (H / 2 + pan.y) - WORLD_H / 2 * k);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = window.FieldR18?.fill || '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height); lay(L.gl.picture());
+  world_(); window.TownBattle?.draw?.(g, t, 'ground'); lay(L.gl.cover()); world_(); window.TownBattle?.draw?.(g, t, 'rest');
+  g.setTransform(1, 0, 0, 1, 0, 0); if (window.FieldDiorama) FieldDiorama.grade(g, cv.width, cv.height, FIELD.biome, FIELD.night); if (FIELD.night) { g.fillStyle = 'rgba(14,20,55,.16)'; g.fillRect(0, 0, cv.width, cv.height) }
+  panel(t);
+}
 function frame(t) {
   OCC.frame++;
   window.__feDirtyGround = () => { groundCanvas = null };   // BG Editor: repaint the ground (blocked-cell tint) after a prop moved
@@ -605,8 +634,9 @@ requestAnimationFrame(frame);
      (the big fight maps were raster-bound and dipped hard). Any click, key, wheel or drag gives the full rate back for half a second. */
   if (window.TownBattle?.calm?.() && t - (frame.calmT || 0) < 30 && performance.now() - (window.__fieldTouchAt || 0) > 500) return; frame.calmT = t;
   if (TURN) stepTurn(performance.now());
-  if (!groundCanvas) paintGround();
+  if (!LIVE() && !groundCanvas) paintGround();
   window.TownBattle?.pre?.();
+  if (LIVE()) return frameLive(t);
   const dio = window.FieldDiorama && window.FieldHeight;
   g.setTransform(1, 0, 0, 1, 0, 0); if (groundCanvas?.fw) { g.fillStyle = window.FieldR18?.fill || '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height) } else if (dio) FieldDiorama.sky(g, cv.width, cv.height, FIELD.biome, FIELD.night, FQ.get('poi')); else { g.fillStyle = FIELD.biome === 'snow' ? '#9aa8b5' : '#1a2016'; g.fillRect(0, 0, cv.width, cv.height) }
   const k = devicePixelRatio * scale * zoom; g.setTransform(k, 0, 0, k, devicePixelRatio * (W / 2 + pan.x) - WORLD_W / 2 * k, devicePixelRatio * (H / 2 + pan.y) - WORLD_H / 2 * k);
