@@ -2,7 +2,8 @@
 here every tile, beam, brick and pane stays its own piece and is rounded by itself: each sharp edge becomes a soft strip, each corner a
 cap, normals run smoothly over both, pieces sit a little out of true. The atlas picture stays on (its relief gives the scraped grain).
   python3 tools/buildings/clay/claypieces.py <out dir> model …        trees: single thick leaves · needs scipy · CLAY_SRC = folder searched first, as in clayify.py
-Writes <out>/<model>.glb.gz, material "clay-pieces", packed attributes (KHR_mesh_quantization)."""
+Writes <out>/<model>.clay.gz (pack.py). Cloth that waves in the wind (fx 'cloth' of the site.json next to the source) is not rounded and comes last.
+A model with leaves (a tree) is written as <model>.glb.gz with packed attributes instead."""
 import sys, os, json, gzip, struct
 import numpy as np
 from scipy import ndimage as nd
@@ -10,7 +11,8 @@ from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from clayify import parts, sample, atlas, look
+from clayify import parts, sample, atlas, look, D
+from pack import pack
 unit = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
 def groups(a, b, n): return connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), (n, n)), False)[1]
 def total(i, x, n): return np.stack([np.bincount(i, x[:, k], n) for k in range(x.shape[1])], 1)
@@ -112,10 +114,21 @@ def seen(P, rng, px=.016, slack=.035):
             top = np.full(k.max() + 1, -9e9, np.float32); np.maximum.at(top, k, z); ok[i[z > top[k] - slack]] = True
     return ok
 
+def site_fx(name):
+    p = os.path.join(os.environ.get('CLAY_SRC') or D, name + '.site.json'); p = p if os.path.exists(p) else D + name + '.site.json'
+    return json.load(open(p)).get('fx', []) if os.path.exists(p) else []
+
 def run(name, out):
     rng = np.random.default_rng(11); got = []; pts = []; leafy = []; src = 0; trunk = False
+    waves = [o['faces'] for o in site_fx(name) if o['type'] == 'cloth' and o.get('faces')]; flags = []
     for t, uv, c, m in parts(name):
         src += len(t)
+        if waves and 'foliage' not in m:   # face numbers count in the model's one mesh
+            for a, b in waves:
+                q = t[a:b]; flags.append((q.reshape(-1, 3), np.repeat(unit(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])), 3, 0), uv[a:b].reshape(-1, 2), c[a:b].reshape(-1, 3)))
+            k = np.ones(len(t), bool)
+            for a, b in waves: k[a:b] = False
+            t, uv, c = t[k], uv[k], c[k]
         if 'foliage' in m:
             wood = (uv.mean(1)[:, 1] > BARK[0]) & (uv.mean(1)[:, 1] < BARK[1]); trunk = trunk or wood.any()
             if (~wood).any(): got.append(leaves(t[~wood], uv[~wood], c[~wood], rng, 'cypress' in name)); leafy.append(np.ones(len(got[-1][0]) // 3, bool)); pts.append(sample(t[~wood], uv[~wood], c[~wood], .05, rng)[0])
@@ -127,8 +140,14 @@ def run(name, out):
     P, N, U, C = [np.concatenate(z) for z in zip(*got)]
     if np.ptp(P, 0).max() > 4 and not np.concatenate(leafy).any():   # walls and beams bend a little, neighbours together
         g = nd.gaussian_filter(rng.normal(size=(40, 40, 40, 3)), (1, 1, 1, 0)); g /= g.std(); P = P + np.stack([nd.map_coordinates(g[..., a], ((P - P.min(0)) / .55 + 1).T, order=1, mode='nearest') for a in range(3)], 1) * .009
-    ok = np.repeat(seen(P, rng), 3) if not np.concatenate(leafy).any() else np.ones(len(P), bool); full = np.concatenate(pts); leafy = [np.concatenate(leafy)[ok[::3]]]; P, N, U, C = P[ok], N[ok], U[ok], C[ok]
-    C = C * shade(P, N, full)[:, None] ** np.array([.85, 1, 1.1]); lo, hi = P.min(0), P.max(0); sc = max((hi - lo).max() / 65535, .0008)   # under a millimetre is noise: rounder numbers pack far better
+    ok = np.repeat(seen(P, rng, *((.024, .045) if np.ptp(P, 0).max() > 13 else ())), 3) if not np.concatenate(leafy).any() else np.ones(len(P), bool); full = np.concatenate(pts); leafy = [np.concatenate(leafy)[ok[::3]]]; P, N, U, C = P[ok], N[ok], U[ok], C[ok]
+    C = C * shade(P, N, full)[:, None] ** np.array([.85, 1, 1.1])
+    if not leafy[0].any():
+        cloth = []; n = len(P) // 3
+        for w in flags: cloth.append((n, n + len(w[0]) // 3)); n = cloth[-1][1]
+        P, N, U, C = [np.concatenate(z) for z in zip((P, N, U, C), *flags)]; z = pack(P, N, U, C, np.arange(len(P)).reshape(-1, 3), cloth)
+        open(os.path.join(out, name + '.clay.gz'), 'wb').write(z); print(f'{name}: {src} -> {len(P) // 3} triangles, {len(z) // 1024} KB', flush=True); return
+    lo, hi = P.min(0), P.max(0); sc = max((hi - lo).max() / 65535, .0008)   # under a millimetre is noise: rounder numbers pack far better
     rec = np.zeros(len(P), np.dtype([('p', '<u2', 4), ('n', 'i1', 4), ('u', '<u2', 2), ('c', 'u1', 4)])); rec['p'][:, :3] = ((P - lo) / sc).round(); rec['n'][:, :3] = ((N * 21).round() * 6); rec['u'] = ((U * 4096).round() * 15.99); rec['c'][:, :3] = ((C.clip(0, 1) * 85).round() * 3); rec['c'][:, 3] = 255
     v, i = np.unique(rec.view('V20').ravel(), return_inverse=True); f = i.reshape(-1, 3); w = np.argsort(np.concatenate(leafy), kind='stable'); f = f[w]; leaf = np.concatenate(leafy)[w]; ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f = f[ok]; hard = int((~leaf[ok]).sum())   # leaves last
     order = np.full(len(v), -1); q, first = np.unique(f.ravel(), return_index=True); order[q[np.argsort(first)]] = np.arange(len(q)); f = order[f].astype('<u4'); v = v[q[np.argsort(first)]]; v = v.view(rec.dtype); p = v['p'][:, :3]
