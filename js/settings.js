@@ -7,7 +7,7 @@ const settingArt=k=>`<img src="assets/icons/menu/v2-${k}.webp" alt="" width="28"
 function S(){if(typeof s==='undefined'||!s.village)return {...DEF};s.village.settings||={...DEF};for(let k in DEF)s.village.settings[k]??=DEF[k];return s.village.settings}
 function apply(){let c=S();window.GAME_SPEED=c.speed||1}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* v98.1569 · the 3D performance check, the autoplay and the full-loop test, for the player's own machine (user, 23 Dec 2026: "เรียกใช้ได้จาก Setting ในเกม").
+/* v98.1571 · the 3D performance check, the autoplay and the full-loop test, for the player's own machine (user, 23 Dec 2026: "เรียกใช้ได้จาก Setting ในเกม").
    perf → perf-check.html · loop → this page on a copy of the save (?sandbox=1 · js/bench-probe.js, js/auto-test.js). Both leave the running game, so it is saved first. */
 window.PerfTools={
  leave(url){try{if(typeof save==='function'&&s?.village)save()}catch(e){}location.href=url},

@@ -5,7 +5,7 @@
      game windows (confirm / alert: never says yes to a question that wipes something) · the quest announcement · cutscenes · NPC talk (sometimes asks a random topic)
      · item / victory / battle-talk / facing / condition screens (Enter) · lesson cards (เข้าใจแล้ว) · any choice list (a random choice) · a place card at a door (the highlighted button)
      · battles (TownBattle.dev.auto: the battle's own Auto, also in the tutorial fights) · free walking: the quest tracker's "เดินอัตโนมัติ", else TownQuest.guide().
-   v98.1569 · 3D town (village-3d.html), free battle camera and rooms: the bot looks around while it walks and fights (js/bench-drive.js), strolls when the quest gives no target
+   v98.1571 · 3D town (village-3d.html), free battle camera and rooms: the bot looks around while it walks and fights (js/bench-drive.js), strolls when the quest gives no target
      (a villager, then a building, then the next one) and walks out of a room again. DevWindow.assist() = only the answers (windows, talk, fights): js/auto-test.js does the walking.
    What it did is listed in the window (last 12 steps). Nothing is saved by this file; the game saves as it always does. */
 (function () {
@@ -132,7 +132,7 @@
     try { if (w.TownQuest.guide()) return 'เดินไปเป้าเควส ◆' } catch (e) { }
     return stroll(w) || 'ไม่มีเป้าเควสในหมู่บ้าน · รอ';
   }
-  /* v98.1569 · the quest has nowhere to go: talk to somebody, visit a building, and so on in turn */
+  /* v98.1571 · the quest has nowhere to go: talk to somebody, visit a building, and so on in turn */
   let strolls = 0;
   function stroll(w) {
     const n = strolls++;

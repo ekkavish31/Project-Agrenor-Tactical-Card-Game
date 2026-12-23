@@ -1,4 +1,4 @@
-/* v98.1569 · what the numbers of the 3D performance check mean, in plain Thai: a verdict per scene, one for the whole game, and what to do.
+/* v98.1571 · what the numbers of the 3D performance check mean, in plain Thai: a verdict per scene, one for the whole game, and what to do.
    No DOM in here (perf-check.html, js/auto-test.js and tools/test-perf-check.cjs share it).
      PerfAdvice.gpu(rendererName) → { name, soft, weak }     PerfAdvice.level(sample) → 'good' | 'ok' | 'bad'
      PerfAdvice.limit(sample) → 'gpu' | 'cpu' | null         PerfAdvice.judge(report) → { level, title, text, tips: [] }     PerfAdvice.text(report) → the copyable report */

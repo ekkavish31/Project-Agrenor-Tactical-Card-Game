@@ -1,4 +1,4 @@
-/* v98.1569 · perf-check.html: opens the real game pages one after another, measures each and writes the report (js/perf-advice.js).
+/* v98.1571 · perf-check.html: opens the real game pages one after another, measures each and writes the report (js/perf-advice.js).
    Per scene: open (timed) → let it settle → stand still → walk and turn the camera → what it holds in memory. A 3D scene that stays under 30 fps on the first
    town is measured once more in the town page's light look (?q=low), so the report can say whether a lighter setting would be enough.
    ?run=quick | full starts at once · the last 5 reports stay in localStorage 'projectA.perfReports' (js/settings.js reads them). */
@@ -11,8 +11,8 @@
   const battle = (id, name, q) => ({ id: 'battle-' + id, name, kind: 'battle', url: 'battle-field.html?battle=1&embed=1&noflee=1&imm=1&r=7&seed=4100&m=wolf&ms=wolf*3,slime*3,bandit*3&party=kier:60:60:charge:3:0,luna:50:50:charge:3:0&title=' + encodeURIComponent('ตรวจประสิทธิภาพ') + q });
   const FERN = town('fernvale', 'เฟิร์นเวล'), WORLD = { id: 'world', name: 'แผนที่โลก', kind: 'world', url: 'world-map.html?bench=1' };
   const PLAN = {
-    quick: [FERN, town('lakenhold', 'นครหลวงเลคเคนโฮลด์'), battle('grass', 'สนามรบทุ่งหญ้า', '&biome=grass'), battle('pass', 'สนามรบช่องเขา', '&scene=convoyPass'), WORLD],
-    full: [FERN, ...[['thornwatch', 'ธอร์นวอตช์'], ['willowshore', 'วิลโลว์ชอร์'], ['brookmere', 'บรู๊คเมียร์'], ['vinehollow', 'ไวน์ฮอลโลว์'], ['lakenhold', 'นครหลวงเลคเคนโฮลด์'], ['northgate', 'ด่านเมียร์นูล'], ['deepcairn', 'ดีปแคร์น'], ['haven', 'ท่าเรือฟาลเฟรน'], ['nirasa', 'นครเนียราซา'], ['nolasa', 'นครโนลาซา'], ['palasa', 'นครฟาลาซา'], ['nulasa', 'นครนูลาซา']].map(t => town(...t)),
+    quick: [FERN, town('lakenhold', 'นครหลวงชอราซา'), battle('grass', 'สนามรบทุ่งหญ้า', '&biome=grass'), battle('pass', 'สนามรบช่องเขา', '&scene=convoyPass'), WORLD],
+    full: [FERN, ...[['thornwatch', 'ธอร์นวอตช์'], ['willowshore', 'วิลโลว์ชอร์'], ['brookmere', 'บรู๊คเมียร์'], ['vinehollow', 'ไวน์ฮอลโลว์'], ['lakenhold', 'นครหลวงชอราซา'], ['northgate', 'ด่านเมียร์นูล'], ['deepcairn', 'ดีปแคร์น'], ['haven', 'ท่าเรือฟาลเฟรน'], ['nirasa', 'นครเนียราซา'], ['nolasa', 'นครโนลาซา'], ['palasa', 'นครฟาลาซา'], ['nulasa', 'นครนูลาซา']].map(t => town(...t)),
       ...[['grass', 'ทุ่งหญ้า'], ['forest', 'ป่า'], ['snow', 'หิมะ'], ['sand', 'ทราย'], ['swamp', 'หนองน้ำ']].map(([b, n]) => battle(b, 'สนามรบ' + n, '&biome=' + b)), battle('pass', 'สนามรบช่องเขา', '&scene=convoyPass'), battle('festival', 'สนามรบงานเทศกาล', '&scene=festivalRaid'), WORLD]
   };
   let frame = null, stopped = false, report = null;
