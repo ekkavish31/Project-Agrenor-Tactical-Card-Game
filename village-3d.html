@@ -629,7 +629,8 @@ function frame(t) {
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
 const lite = on => { S.traverse(o => { if (o.isInstancedMesh) o.visible = !on }); R.shadowMap.enabled = !on && !LOW; S.traverse(o => { if (o.material) o.material.needsUpdate = true }) };
-window.V3D = { zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length, quality: QUAL }) };
+window.V3D = { zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D.quality = () => QUAL;   // what autoQuality() has switched off so far (js/auto-test.js reports it)
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);

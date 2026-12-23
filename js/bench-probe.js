@@ -11,8 +11,10 @@
   'use strict';
   let B = null;
   try { B = window.top.__AG_BENCH || null } catch (e) { }
-  if (!B && window === window.top && (/[?&]sandbox=1\b/.test(location.search) && /(^|\/)(index\.html)?$/.test(location.pathname) || document.currentScript?.hasAttribute('data-bench'))) B = window.__AG_BENCH = { local: new Map(), session: new Map() };
+  if (!B && window === window.top && (/[?&]sandbox=1\b/.test(location.search) && /(^|\/)(index\.html)?$/.test(location.pathname) || document.currentScript?.hasAttribute('data-bench'))) B = window.__AG_BENCH = { local: new Map(), session: new Map(), errors: [] };
   if (!B) return;
+  const PAGE = location.pathname.split('/').pop() || 'index.html', fault = m => { if (B.errors.length < 50) B.errors.push(PAGE + ': ' + String(m).slice(0, 200)) };
+  addEventListener('error', e => { if (e.message) fault(e.message) }); addEventListener('unhandledrejection', e => fault(e.reason?.message || e.reason));
 
   /* ---------- 1 · sandbox ---------- */
   /* the page still calls Storage.prototype (js/editor-store.js and js/town-maps.js wrap it), so the sandbox sits UNDER it: the native calls are answered here for the two sandboxed stores */

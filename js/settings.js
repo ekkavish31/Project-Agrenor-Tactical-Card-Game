@@ -7,6 +7,16 @@ const settingArt=k=>`<img src="assets/icons/menu/v2-${k}.webp" alt="" width="28"
 function S(){if(typeof s==='undefined'||!s.village)return {...DEF};s.village.settings||={...DEF};for(let k in DEF)s.village.settings[k]??=DEF[k];return s.village.settings}
 function apply(){let c=S();window.GAME_SPEED=c.speed||1}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* v98.1569 · the 3D performance check, the autoplay and the full-loop test, for the player's own machine (user, 23 Dec 2026: "เรียกใช้ได้จาก Setting ในเกม").
+   perf → perf-check.html · loop → this page on a copy of the save (?sandbox=1 · js/bench-probe.js, js/auto-test.js). Both leave the running game, so it is saved first. */
+window.PerfTools={
+ leave(url){try{if(typeof save==='function'&&s?.village)save()}catch(e){}location.href=url},
+ perf(){PerfTools.leave('perf-check.html')},last(){PerfTools.leave('perf-check.html?last=1')},loop(){PerfTools.leave('index.html?skipTitle=1&sandbox=1')},
+ play(m){document.querySelector('#panel[open]')?.close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());m?DevWindow[m]():DevWindow.stop()},
+ has(){try{return !!JSON.parse(localStorage.getItem('projectA.perfReports')||'[]').length}catch(e){return false}},
+ rows(art){const m=window.DevWindow?.mode?.();return `<label><span>${art('graphics')}ตรวจประสิทธิภาพ 3D (เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วบอกว่าเครื่องนี้เล่นไหวไหม)</span> <span><button onclick="PerfTools.perf()">เริ่มตรวจ</button>${PerfTools.has()?' <button onclick="PerfTools.last()">ดูผลล่าสุด</button>':''}</span></label>
+ <label><span>${art('controls')}เล่นแทน (เกมเดินตามเควส คุย และสู้ให้เอง · ใช้เซฟจริง)</span> <span>${m?'<button onclick="PerfTools.play()">หยุดเล่นแทน</button>':'<button onclick="PerfTools.play(\'play\')">เริ่ม</button> <button onclick="PerfTools.play(\'fast\')">เริ่มแบบเร่ง</button>'}</span></label>
+ <label><span>${art('skills')}ทดสอบเล่นครบวงจร (เดิน คุย เข้าออกอาคาร สู้จนจบ บนสำเนาเซฟ เซฟจริงไม่เปลี่ยน)</span> <button onclick="PerfTools.loop()">เริ่มทดสอบ</button></label>`}};
 window.openSettings=function(){let c=S();
  villageDialog('ตั้งค่า',`<div class="settings-box">
  <label><span>${settingArt('character')}ชื่อตัวเอก</span> <span><b>${esc(window.heroName?.()||'')}</b> <button onclick="HeroIdentity.askHeroName(false);openSettings()">เปลี่ยนชื่อ</button></span></label>
@@ -17,6 +27,7 @@ window.openSettings=function(){let c=S();
  <label><span>${settingArt('help')}คำแนะนำครั้งแรก</span> <span><input type="checkbox" ${c.tips?'checked':''} onchange="GameSettings.set('tips',this.checked)"> แสดง <button onclick="GameSettings.resetTips()">ดูคำแนะนำอีกครั้ง</button></span></label>
  <label><span>${settingArt('graphics')}แผนที่หมู่บ้านเฟิร์นเวล (3D = ค่าเริ่มต้น · เลือก 2D ได้ถ้าเครื่องช้าหรือโหลดไม่ไหว)</span> <select onchange="FernvaleView.set(this.value)">${(()=>{const m=FernvaleView.get();return [['3d','3D'],['2d','2D (แบบเดิม)']].map(([v,n])=>`<option value="${v}" ${m===v?'selected':''}>${n}</option>`).join('')})()}</select></label>
  <label><span>${settingArt('graphics')}ลดความละเอียดอัตโนมัติเมื่อกระตุก (ภาพจะเบาลงเมื่อเครื่องช้า · ปกติปิดไว้)</span> <span><input type="checkbox" ${(()=>{try{return localStorage.getItem('projectA.autoRes')==='1'?'checked':''}catch(e){return ''}})()} onchange="try{localStorage.setItem('projectA.autoRes',this.checked?'1':'0')}catch(e){};GameSettings&&alert('มีผลเมื่อโหลดหน้าใหม่')"> เปิด</span></label>
+ ${PerfTools.rows(settingArt)}
  <p class="muted small">เดินด้วยจอยสติ๊กหรือแป้น W A S D / ลูกศร · ปุ่มใหญ่ (E หรือ Space) = คุย / เข้าประตู / ออก · เสียงและเพลงเริ่มหลังคลิกหรือกดปุ่มครั้งแรก · สำรอง/นำเข้าเซฟอยู่ท้ายหน้าเกม</p></div>`)};
 const TIPS={
  village:['ยินดีต้อนรับสู่หมู่บ้าน','เดินทางด้วยปุ่ม <b>แผนที่</b> · โรงตีเหล็กใช้คราฟต์อาวุธ 9 ชนิด · ตลาดซื้อขายและจ้างเพื่อนร่วมทาง · ทางออกรอบหมู่บ้านพาไปผจญภัย (★ = ความยาก)'],
