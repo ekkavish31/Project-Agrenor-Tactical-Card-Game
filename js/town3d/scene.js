@@ -203,12 +203,13 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   if (PV.ring) { g.strokeStyle = PV.ring; g.lineWidth = 0.35 * PM; g.beginPath(); g.arc(c0, c0, 6.4 * PM, 0, 7); g.stroke() }
   g.restore();
   g.strokeStyle = L.plaza.edge || PV.edge; g.lineWidth = 0.32 * PM; g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7); g.stroke();
+  opt.paint?.(g, px, PM);   // river beds and rock floors (scape.js)
   if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.name = 'ground'; S.add(ground);
-  { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
+  { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; far.name = 'far'; S.add(far) }
 
   // 3D road surfaces over the painted ground (js/town3d/roads3d.js, 18 Dec 2026): relief cobbles + kerbs, dirt lanes, flagstones
   let draws = 0;
@@ -223,7 +224,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y]); return true };
   const SINK = GD ? -0.04 : 0;   // buildings sit 4 cm into the ground, so the plinth line meets the grass with no gap
   for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1, SINK);   // s: a fixed plan's building shrunk into its 2D land plot
-  for (const p of L.props) add(p.model, p.x, p.z, p.rot);
+  for (const p of L.props) add(p.model, p.x, p.z, p.rot, p.s || 1, p.y || 0);
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
@@ -311,7 +312,7 @@ export function townBlocks(L, info) {
     return B.slice(from);
   };
   for (const b of L.buildings) place(b.model, b.x, b.z, b.rot, b.s || 1);
-  for (const p of L.props) place(p.model, p.x, p.z, p.rot);
+  for (const p of L.props) place(p.model, p.x, p.z, p.rot, p.s || 1);
   for (const t of L.trees) if (t.model) place(t.model, t.x, t.z, t.a, t.s, true);
   const hit = (x, z, r) => {
     const seen = new Set();

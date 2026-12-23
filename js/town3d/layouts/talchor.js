@@ -1,74 +1,178 @@
-// Street plans of the Talchor towns (22 Dec 2026 · user: "ผังของ fernvale เอาไปปรับใช้กับ เมืองอื่นๆ ใน talchor ด้วย").
-// Fernvale's layout, adapted to each town: a square with a ring street, streets that leave the ring from its corners, an outer
-// street that closes the blocks, places with their fronts on a street, and houses filling the rest of every block.
-// The other realms keep the winding roads of their 2D plan (town.js). Places, ids, services and district gates do not change.
-//
-// Every plan is one pinwheel, turned into its own town by: which way it turns (mirror), how far each street runs (D), where the
-// gate stands, which outer corners stay open, extra lanes, and what stands where.
-//   side n / e / s / w = the row of fronts on that side of the square. It starts at the square and runs on along the street that
-//   leaves its far corner. put: { id: [side, t] } = the middle of the front, t metres along that row from the square's middle.
-const A = 11.5, W = 4.6, LANE = 3.4;   // ring centre line, street width, outer street width
-const KERB = A + W / 2;
-const TURN = { n: ([x, z]) => [x, z], e: ([x, z]) => [-z, x], s: ([x, z]) => [-x, -z], w: ([x, z]) => [z, -x] };
+// The Talchor towns (23 Dec 2026 · user: every town its own plan by Fernvale's standard, its own centre and places from its lore,
+// no fountain square everywhere; approved as drawings, then "ลุยสร้างแมพได้เลย แบบ r20").
+// One entry per map: streets, where each place stands and looks, the houses, water / rock / terraces (js/town3d/scape.js), walls and
+// the pieces of the centre. Metres, x = east, z = south, the heart of the town near (0, 0). Place ids are the 2D plan's (quests use them).
+// town.js turns it into a fixed plan for towngen; tools/bake-town-plans.cjs + tools/town/dress-town.py write plans/<town>.json.
+import { makeScape } from '../scape.js';
 
-export const STREETS = {
-  // a mill village on the stream road: long west side, open corner to the fields
-  brookmere: { D: { n: 46, e: 44, s: 48, w: 54 }, gate: 's', open: ['ne'], homes: 30,
-    put: { hall: ['n', 0], shop: ['n', 21], inn: ['e', 4], 'npc-house1': ['s', -2], 'npc-house2': ['s', 14], 'npc-house3': ['s', 29], 'npc-house4': ['w', 0], 'npc-house5': ['w', 16] } },
-  // turned the other way, the toll fort stands by the landing at the end of the east street
-  willowshore: { mirror: true, D: { n: 44, e: 48, s: 46, w: 50 }, gate: 's', open: ['sw'], homes: 30,
-    put: { hall: ['n', 1], shop: ['n', 21], inn: ['e', 4], gate: ['w', 32], 'npc-house1': ['s', -2], 'npc-house2': ['s', 14], 'npc-house3': ['w', 0], 'npc-house4': ['w', 14] } },
-  // a mining village: the mine closes the long north street
-  deepcairn: { D: { n: 58, e: 42, s: 44, w: 44 }, gate: 's', open: ['se', 'nw'], homes: 24,
-    put: { hall: ['n', 1], shop: ['w', 1], inn: ['e', 4], mine: ['e', 42] } },
-  // a hunters' camp: one half of the loop only, the forest gate to the north
-  thornwatch: { mirror: true, D: { n: 46, e: 40, s: 40, w: 44 }, gate: 's', open: ['sw', 'se', 'nw'], homes: 12,
-    put: { hall: ['n', 2], inn: ['e', 4], shop: ['w', 0], lodge: ['s', 0], gate: ['e', 36] } },
-  // a border fort: a regular, closed square of streets under the wall
-  northgate: { D: { n: 48, e: 48, s: 48, w: 48 }, gate: 's', open: [], homes: 36,
-    put: { hall: ['n', 1], faith: ['n', 27], inn: ['e', 4], depot: ['w', 1] } },
-  // the capital: big blocks, the cathedral on the axis of the square
-  lakenhold: { D: { n: 62, e: 62, s: 58, w: 66 }, gate: 's', open: [], homes: 52, lanes: [[[-A, 36], [-66, 36]], [[A, -38], [62, -38]]],
-    put: { temple: ['n', 2], museum: ['n', 34], guild: ['e', 4], tower: ['e', 27], inn: ['s', 2], hall: ['s', 23], shop: ['w', -2], gate: ['s', 44] } },
-  'lakenhold~harbor': { mirror: true, D: { n: 54, e: 58, s: 54, w: 60 }, gate: 's', open: ['nw'], homes: 50, lanes: [[[A, -34], [58, -34]]],
-    put: { market: ['n', 1], 'npc-house1': ['e', 0], 'npc-house2': ['e', 14], 'npc-house3': ['s', -2], 'npc-house4': ['s', 12], 'npc-house5': ['w', -2], 'npc-house6': ['w', 12] } },
-  // terraced lanes: short blocks, twice the lanes
-  'lakenhold~lanes': { D: { n: 60, e: 60, s: 60, w: 60 }, gate: 's', open: [], homes: 60,
-    lanes: [[[-A, 36], [-60, 36]], [[A, -36], [60, -36]], [[36, A], [36, 60]], [[-36, -A], [-36, -60]]],
-    put: { 'npc-house1': ['n', -2], 'npc-house2': ['n', 11], 'npc-house3': ['n', 24], 'npc-house4': ['e', -2], 'npc-house5': ['e', 11], 'npc-house6': ['s', -2], 'npc-house7': ['s', 11], 'npc-house8': ['w', -2], 'npc-house9': ['w', 11] } },
+export const R20_TOWNS = new Set(['brookmere', 'willowshore', 'deepcairn', 'thornwatch', 'northgate', 'lakenhold', 'lakenhold~harbor', 'lakenhold~lanes']);
+const PI = Math.PI, FACE = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }, TURN = { s: 0, e: PI / 2, n: PI, w: -PI / 2 };   // TURN: a model whose front is +z looks that way
+const vec = f => typeof f === 'number' ? [Math.cos(f), Math.sin(f)] : FACE[f];
+const MAIN = 4.6, WIDE = 7, LANE = 3;
+const road = (ctrl, w = MAIN, type = w === LANE ? 'dirt' : 'cobble') => ({ ctrl, w, type, sharp: true });
+const circle = (r, a0 = 0, a1 = 360, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * PI / 180; return [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)] });
+// a place: id → [x, z, front width, depth, face, { model, kind, yard }]
+const round = (deg, r, w, d, o) => { const a = deg * PI / 180; return [(r + d / 2) * Math.cos(a), (r + d / 2) * Math.sin(a), w, d, Math.atan2(-Math.sin(a), -Math.cos(a)), o] };
+// ---- pieces laid by the metre
+const P = (model, x, z, rot = 0, o = {}) => ({ model, x: +x.toFixed(2), z: +z.toFixed(2), rot: +(typeof rot === 'string' ? TURN[rot] : rot).toFixed(4), ...o });
+/** segments of length L from a to b; gaps = [[from, to] …] metres along; turn = added to the line's own direction */
+function run(model, L, a, b, { gaps = [], turn = 0, off = 0, from = 0 } = {}) {
+  const D = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / D, (b[1] - a[1]) / D], rot = Math.atan2(-u[1], u[0]) + turn, out = [], ends = [from, ...gaps.flat(), D];
+  for (let k = 0; k < ends.length; k += 2) { const len = ends[k + 1] - ends[k], n = Math.floor(len / L + .35); if (n < 1) continue; const st = len / n;
+    for (let i = 0; i < n; i++) { const t = ends[k] + (i + .5) * st; out.push(P(model, a[0] + u[0] * t - u[1] * off, a[1] + u[1] * t + u[0] * off, rot)) } }
+  return out;
+}
+const tiles = (model, L, a, b, o) => run(model, L, a, b, { turn: PI / 2, ...o });   // piers: their length runs along +z of the model
+const ring = (n, r, f, a0 = 0, c = [0, 0]) => Array.from({ length: n }, (_, i) => { const a = a0 + i / n * 2 * PI; return f(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), i) });   // rot: looks at the middle
+const wall = (a, b, gaps) => run('wall-city-wall', 4, a, b, { gaps }), tower = (x, z) => P('wall-city-wall-tower-round', x, z);
+const lamps = list => list.map(([x, z]) => P('kit-street-lamp', x, z));
+
+export const TOWNS = {
+  // ---------------------------------------------------------------- a mill village on a stream: the mill pond and its green
+  brookmere: { half: 88, heart: [-6, 2], homes: ['building-villager-1', 'building-cottage-timber', 'building-villager-5', 'building-villager-4', 'building-house-plaster-green', 'building-villager-8', 'building-cottage-green', 'building-villager-3', 'building-house-tall-half', 'building-villager-2'],
+    roads: [road([[92, 28], [38, 28], [-12, 28]]), road([[-12, -44], [-12, 62]]), road([[-12, 28], [-54, 28], [-54, -44], [-12, -44]], LANE), road([[-12, -44], [38, -44], [38, 28]], LANE), road([[-12, 62], [-54, 62], [-54, 28]], LANE)],
+    places: { inn: [-24, -4, 26, 18, 'e'], hall: [-22, -28, 15, 14, 'e'], shop: [-20.5, 17.5, 13, 11, 'e'], mill: [28.6, -3, 8, 11, 's', { model: 'building-brookmere-watermill', kind: 'work' }] },
+    spots: { board: [-8.4, 5.2, PI / 2], people: [-5, -4], rest: [-3.2, 9.5, PI / 2] },
+    gate: [84, 28, 'e', 'street-town-gate-timber'], spawn: [76, 28], zone: { x: 4, z: 2, r: 22 }, green: [[-9.5, -16, 11, 48], [-11, 37, 20, 16]],
+    scape: { water: [{ line: [[30, -115], [22, -58], [13, -30], [12, 0], [17, 26], [10, 58], [16, 115]], w: 6 }, { ell: [12, 0, 12.5, 15] }] },
+    fields: [[-74, -20, 24, 32, 'wheat'], [-74, 20, 24, 28, 'green'], [-32, -68, 40, 20, 'wheat'], [62, -14, 24, 30, 'flower'], [62, 54, 28, 24, 'flower'], [-34, 77, 34, 14, 'green']],
+    pieces: () => [P('scape-bridge-timber', 17.2, 28), P('scape-bridge-foot', 17.4, -44), P('decor-canal-sluice-gate', 14.6, 17.6, 0, { free: true }), P('decor-rowboat', 5.2, 9.2, .7, { free: true }),
+      ...[[6, -8, 0], [17, 7.5, 2], [9.5, 6, 4], [15, -9.5, 1], [19, -2, 3]].map(([x, z, a]) => P('scape-lilies', x, z, a, { free: true, y: -.35 })),
+      ...[40.5, 43.7, 46.9, 50.1].flatMap(z => [P('decor-laundry-line', -5.2, z), P('healer-willowshore-laundry-line', .6, z)]), P('healer-willowshore-wash-tub', 3.6, 40.5, .3), P('hero-crate', -8.2, 38.8), P('shop-basket', -8.3, 47.8), P('shop-basket', 3.6, 46.6),
+      P('street-bench', -4.2, -8.5, 'e'), P('street-bench', -4.2, 15, 'e'), P('mira-garden-bench', -4.4, -13, 'e'), P('garden-flower-bed', -7.4, -10.6, 'e'), P('garden-flower-bed', -7.4, 12.6, 'e'), P('kit-flower-bed', -6.2, 22), P('street-well', -5, 25.6 - 7.4), P('mira-planter', -8.4, -1), P('mira-planter', -8.4, 9)],
+    trees: [['tree-willow', 3.2, -17.5, .72], ['tree-willow', 24.5, 14.5, .66], ['tree-willow', 3.4, 20.8, .6], ['tree-birch', -6.4, 30.9 + 4, .6], ['tree-apple', 27, -20, .8], ['tree-willow', 20.5, 40, .7], ['tree-willow', 6.8, 72, .75]] },
+  // ---------------------------------------------------------------- a fishing village: the great willow at the ferry pier
+  willowshore: { half: 88, heart: [3, 3], homes: ['building-villager-2', 'building-cottage-blue', 'building-villager-3', 'building-house-blue-half', 'building-villager-7', 'building-tal-bay', 'building-house-plaster-green', 'building-villager-4', 'building-tal-semi'],
+    roads: [road([[-92, 0], [-6, 0]]), road([[26, -72], [26, 66]]), road([[26, -15], [-6, -15], [-6, 15], [26, 15]]), road([[-6, -39], [26, -39]], LANE), road([[-36, 0], [-36, -39], [-6, -39]], LANE), road([[-36, 0], [-36, 44], [26, 44]], LANE)],
+    places: { inn: [9, -26.8, 26, 18, 's'], hall: [-15.8, -10.5, 15, 14, 'e'], shop: [-14.5, 9.6, 13, 11, 'e'], gate: [31.6, -10.6, 12, 6.6, 's', { model: 'building-willowshore-ferry-shelter', kind: 'gate', turn: 0 }], care: [15, -56, 28, 18, 'e', { model: 'building-willowshore-infirmary', kind: 'healer' }] },
+    spots: { board: [-1.4, -10.4, 0], people: [3, 6], rest: [3.8, -4.5, PI / 2] },
+    gatePt: 1, gate: [-84, 0, 'w', 'street-town-gate-timber'], spawn: [-76, 0], zone: { x: 10, z: 0, r: 22 }, courts: [[12.6, 17.6, 10.6, 12, 'flag']], green: [[-3.5, -12.5, 27, 25]],
+    scape: { water: [{ poly: [[40, -140], [37, -62], [42, -34], [36, -6], [36, 8], [42, 34], [37, 62], [43, 140], [160, 140], [160, -140]] }], far: ['e'] },
+    fields: [[-66, -26, 28, 28, 'green'], [-66, 26, 28, 28, 'wheat'], [-62, 62, 34, 22, 'green']],
+    pieces: () => [...tiles('scape-pier-wide', 4, [32, 0], [64, 0]), ...tiles('scape-pier', 4, [34, 28], [58, 28]), ...tiles('scape-pier', 4, [34, 40], [58, 40]), ...tiles('scape-pier', 4, [33, 52], [57, 52]),
+      P('scape-ferry', 58, 4.8, 0, { free: true }), P('scape-barge', 50, -4.6, PI, { free: true }), ...[[45, 31, .1], [52, 25.2, 3.3], [46, 43, 0], [54, 37.2, 3], [47, 54.8, .1], [66, 20, 1.1]].map(([x, z, a]) => P('decor-rowboat', x, z, a, { free: true })),
+      ...[[33.4, -3.3], [33.4, 3.3], [33, 26], [33, 42.4]].map(([x, z]) => P('scape-bollard', x, z)), ...ring(6, 6.6, (x, z, a, i) => P('street-bench', 10 + x, z, a + PI), .52),
+      ...lamps([[3.2, -10.6], [21.6, -10.6], [3.2, 10.8], [22, 10.8]]), P('mira-planter', 0, -11), P('mira-planter', 0, 11), P('garden-flower-bed', 17.6, -11), P('kit-flower-bed', 2.2, 0),
+      P('market-stall-produce', 15.2, 26.4, 'n'), P('trade-fish-rack', 19.8, 20.8, 'w'), P('trade-fish-rack', 19.8, 24.2, 'w'), P('market-haven-fish-crates', 15, 20.2), P('market-haven-fish-crates', 16.8, 19.8, .3), P('trade-scales-table', 14.2, 23), P('market-haven-net-rack', 31.4, 20, 'e'), P('market-haven-net-rack', 31.6, 34, 'e'), P('market-haven-net-rack', 31.4, 47, 'e'), P('market-haven-lobster-pots', 31.6, 23), P('market-haven-lobster-pots', 32, 37.4), P('market-haven-rope-coil', 31.2, 30.8), P('shop-willowshore-net-post', 31.2, 44.4), P('market-haven-rowboat', 32.6, 57.6, 1.2),
+      P('temple-lake-obelisk', 10, -11.4), P('healer-willowshore-laundry-line', 6.4, -66.6), P('healer-willowshore-laundry-line', 12, -66.6)],
+    trees: [['tree-willow', 10, 0, 1.18], ['tree-willow', 32.6, -26, .75], ['tree-willow', 31.6, 60 + 8, .8], ['tree-willow', 31, -50, .7], ['tree-poplar', -14, 2.4 + 20, .6]] },
+  // ---------------------------------------------------------------- a mining village on three steps: the ore yard, its scale and the cart rails
+  deepcairn: { half: 88, heart: [4, 3.4], homes: ['building-deepcairn-miner', 'building-villager-5', 'building-tal-semi', 'building-villager-8', 'building-deepcairn-miner', 'building-log-hut', 'building-villager-4', 'building-cottage-timber'],
+    roads: [road([[0, 92], [0, 48]]), road([[-52, 48], [52, 48]]), road([[-42, 48], [-42, 14]]), road([[-42, 14], [52, 14]]), road([[52, 14], [52, -38]], LANE), road([[-52, -38], [52, -38]], LANE), road([[0, 48], [0, 14]], LANE, 'cobble'), road([[14, -38], [14, -15]], LANE, 'cobble')],
+    places: { inn: [-31.5, -4, 24, 18, 'e'], shop: [10.5, 39, 13, 12, 's'], hall: [-28, -47, 16, 14, 's'], smith: [33.5, -3, 20, 20, 'w', { model: 'building-forge-deepcairn', kind: 'smith' }], cut: [28, -47, 16, 14, 's', { model: 'building-forge-b', kind: 'smith' }] },
+    spots: { mine: [0, -55.4], board: [-8.2, 9.2, PI], rest: [16.4, 8.6, -PI / 2], people: [8, 5] },
+    gate: [0, 82, 's', 'street-town-gate-timber'], spawn: [0, 74], zone: { x: 0, z: -2, r: 20 }, courts: [[-22, -15, 42, 26.7, 'gravel'], [-15, -48.8, 30, 9.5, 'gravel'], [21.6, -38 + 1.7, 12.8, 5.6, 'gravel']], heaps: [[-34, 76, 26, 14], [36, 76, 26, 14]],
+    scape: { cliffs: [[[-150, -150], [150, -150], [150, -62], [62, -66], [30, -72], [9, -65], [4.6, -61], [-4.6, -61], [-9, -65], [-30, -72], [-62, -64], [-150, -60]]], peak: 15, mouth: [0, -61.6, 7, 6.4],
+      terr: [{ z: 31, h: 1.575, x0: -60, x1: 60, ramps: [[-42, 2.6, 14, 2.6], [0, 1.9, 3.6, .3]] }, { z: -23, h: 1.575, x0: -60, x1: 60, ramps: [[52, 1.9, 13, 2.6], [14, 1.9, 3.6, .3], [0, 1.2, 17, 2.4]] }] },
+    fields: [],
+    pieces: () => [P('wall-gate-mine', 0, -60.2, 0, { s: 1.5 }), ...tiles('scape-rail', 4, [0, -61], [0, -9], { turn: 0 }), P('scape-rail-buffer', 0, -8.4, PI / 2), P('kit-ore-cart', 0, -13, PI / 2), P('kit-ore-cart', 0, -31, PI / 2), P('kit-ore-cart', 0, -47, PI / 2),
+      P('scape-ore-scale', 0, -1.6), P('scape-crystals', -12.4, -11.4), P('scape-crystals', -15.6, -8.6, 1), P('scape-crystals', 24, -41, .5), P('scape-crystals', 8.6, -46.4, 2), P('forge-orepile', 9.6, -12, 0), P('forge-orepile', 13.4, -10.6, 1), P('forge-orepile', -7.6, -46, 1), P('trade-ore-trough', 6.6, -9.6), P('trade-ore-trough', 17, -4, PI / 2), P('forge-coal', 17.4, -12.6), P('kit-ore-cart', 12.4, -5.6, .5),
+      P('trade-goods-pallet', -17.6, 5.6), P('trade-goods-pallet', -14.4, 7.8, .3), P('trade-crates-barrel', -17.4, 1.6), P('shop-deepcairn-tool-rack', -17.8, -3.4, 'e'), P('shop-deepcairn-oil-barrels', -18, -12.4, 'e'), P('street-woodpile', 15.4, 5), P('kit-brazier', 14.2, 9.2), P('trade-orders-board', 3.4, 9.2, PI), P('street-wheelbarrow', -10, 3.6, .6), P('street-cart', 9, 9.4, .2), P('trade-merchant-tent', -14.6, 1.4, 'e'), P('market-stall-goods', -8.6, -12.6, 0), P('forge-orepile', -4.4, -12.4, 2), P('forge-orepile', 16.4, -9, .4), P('forge-orepile', 10.8, -8.4, 2.2), P('forge-ingots', -11.4, 1.2, .3), P('trade-scales-table', -5, 1.6, .4), P('trade-goods-pallet', 5.4, -13, .1), P('hero-crate-stack', 13, 1.2, .2), P('kit-ore-cart', 8.6, -1.6, 1.2), P('scape-crystals', 6.2, -5.4, 2.4), P('street-bench', 5.6, 8.8, PI), P('street-bench', -4.6, 9, PI), P('kit-brazier', -4.4, -55.8), P('kit-brazier', 4.4, -55.8), ...lamps([[-20.4, 10.4], [18.6, 10.8], [-9.6, -41], [9.6, -41], [2.4, 45], [-2.4, 17.6], [-46, 44.4]]),
+      ...[[-60, 60, 31, [[-42, 5.2], [0, 2.3]]], [-60, 60, -23, [[0, 3.6], [14, 2.3], [52, 4.5]]]].flatMap(([x0, x1, z, holes]) => run('scape-retaining', 4, [x0, z + .45], [x1, z + .45], { gaps: holes.map(([x, r]) => [x - r - x0, x + r - x0]) })), P('scape-stairs', 0, 32.8, 0, { free: true }), P('scape-stairs', 14, -21.2, 0, { free: true })],
+    trees: [['tree-spruce', -20, -56, .8], ['tree-spruce', 44, -52, .9], ['tree-fir', -44, -52, .8], ['tree-pine', 60, 24, .8]] },
+  // ---------------------------------------------------------------- the guild's camp at the wood's edge: a ring round the great fire
+  thornwatch: { half: 88, heart: [4.4, 5], homes: ['building-thornwatch-log-home', 'building-log-cabin', 'building-log-house', 'building-log-hut', 'building-log-lodge'],
+    roads: [road([[-92, 0], [-15, 0]]), road(circle(15)), road([[15, 0], [92, 0]]), road(circle(41, -168, -12), LANE), road(circle(41, 12, 168), LANE), road([[-41, 0], [-40.1, -8.5]], LANE), road([[-41, 0], [-40.1, 8.5]], LANE), road([[41, 0], [40.1, -8.5]], LANE), road([[41, 0], [40.1, 8.5]], LANE)],
+    places: { hall: round(-90, 18, 22, 14), shop: round(-32, 18, 12, 11), lodge: round(32, 18, 13, 12, { model: 'building-log-longhouse' }), inn: round(129, 18, 18, 17) },
+    spots: { gate: [56, 0], fire: [0, 3.8], board: [-9.2, -5.6, 1.02], people: [4, 7.6] },
+    gate: [-58, 0, 'w', 'street-town-gate-timber'], spawn: [-50, 0], zone: { x: 0, z: 0, r: 20 }, square: { c: [0, 0], h: [8, 8], r: 12.4 }, courts: [[-31.5, -23, 13, 12, 'earth'], [2, 19.4, 16, 14, 'earth']], keep: 57,
+    scape: { water: [] }, fields: [],
+    pieces: () => [P('scape-bonfire', 0, 0), ...ring(8, 6.2, (x, z, a) => P('scape-log-seat', x, z, a), .39), P('street-woodpile', 8.8, -5, -.6), P('street-woodpile', 9.6, -2.6, -1.2), P('hero-chopping-stumps', 7.6, -7.4, .4), P('war-spear-stack', -9.6, 4.8), P('war-banner', -10.2, -2.8, PI / 2), P('war-banner', 10.2, 3, -PI / 2), P('decor-trail-map-shelter', -4.8, -10, .45),
+      ...ring(92, 58, (x, z, a) => P('wall-palisade', x, z, a + PI)).filter(p => Math.abs(p.z) > 5.6), P('wall-gate-forest', 58, 0, PI / 2), P('wall-watchtower', 52.6, -7.6), P('wall-watchtower', 52.6, 7.6), P('wall-watchtower', -52.6, -7.6, PI), P('war-brazier', 47.4, -3.4), P('war-brazier', 47.4, 3.4), P('war-brazier', -54, -5), P('war-brazier', -54, 5),
+      P('war-army-tent', 6.4, 24, .3), P('war-army-tent', 13.4, 24.6, -.4), P('decor-trail-tent', 5, 30, .8), P('decor-trail-tent', 10.2, 30.8, 0), P('decor-trail-bedroll-pack', 9.8, 27, .4), P('kit-brazier', 9.6, 22), P('war-supply-crates', 15.4, 30.2), P('shop-thornwatch-pelt-rack', 3.4, 21.6, .2),
+      P('war-archery-target', -29.8, -20.8, .9), P('war-archery-target', -27.2, -21.4, .7), P('war-training-dummy', -22.4, -15), P('war-training-dummy', -20.6, -18.2, .5), P('war-weapon-rack', -29, -13.6, 1.2), P('war-barricade', -24.6, -18.6, .8)],
+    trees: [['tree-old-oak', -4.4, 30, .72], ['tree-pine', 30, -2 + 10, .7], ['tree-fir', -31, 8, .7], ['tree-pine', 23.4, 25.6, .7], ['tree-spruce', -8, -44 + 10, .7]] },
+  // ---------------------------------------------------------------- the pass fort: one street between the cliffs, the muster court and its beacon
+  northgate: { half: 88, heart: [0, -12], homes: ['building-north-cottage', 'building-north-house', 'building-north-tall', 'building-north-longhouse'], ground: 'snow',
+    roads: [road([[0, 92], [0, -64]], WIDE), road([[-44, 24], [44, 24]]), road([[-40, -44], [42, -44]], LANE), road([[-40, -44], [-40, 24]], LANE), road([[42, -44], [42, 24]], LANE)],
+    places: { hall: [-24, -20, 20, 16, 'e'], depot: [-24, .5, 18, 16, 'e'], inn: [-14.4, 40, 22, 20, 'e'], faith: [18, 40, 18, 25, 'w', { model: 'building-temple-northgate' }], barr: [23, -17, 24, 14, 'w', { model: 'building-log-lodge', kind: 'house' }], barr2: [23, -28.4, 12, 12, 'w', { model: 'building-log-longhouse', kind: 'house' }],
+      smith: [15.6, 9.6, 21, 14, 'w', { model: 'building-forge-northgate', kind: 'smith' }], care: [-17.6, 14.6, 19, 11, 's', { model: 'building-healer-northgate', kind: 'healer' }] },
+    spots: { wall: [0, -56], camp: [6.4, 71, 'none'], board: [-9.4, -1.6, PI / 2], rest: [9.8, -4.4, -PI / 2], people: [-8, -10] },
+    gate: [0, 84, 's', null], spawn: [0, 78], zone: { x: 0, z: -14, r: 18 }, courts: [[-15, -31, 30, 34, 'flag'], [4.6, 62.6, 19, 18, 'earth']],
+    scape: { cliffs: [[[-150, -150], [-52, -150], [-52, -95], [-47, -62], [-55, -30], [-49, 0], [-55, 30], [-48, 58], [-58, 95], [-60, 150], [-150, 150]], [[150, -150], [52, -150], [52, -95], [48, -62], [56, -32], [50, -2], [56, 28], [48, 58], [60, 95], [62, 150], [150, 150]]], snow: true, peak: 17 },
+    fields: [],
+    pieces: () => [P('scape-beacon', 9.6, -14, -PI / 2), ...wall([-49, -60], [49, -60], [[45, 53]]), P('wall-gatehouse', 0, -60), P('war-barricade', -2.4, -55, 0), P('war-barricade', 2.4, -55, 0), tower(-24, -60), tower(24, -60), ...wall([-49, 56], [49, 56], [[43.4, 54.6]]), P('street-town-gate-stone', 0, 56), tower(-24, 56), tower(24, 56),
+      P('war-banner', -6.4, -28.6), P('war-banner', 6.4, -28.6), P('war-banner', -6.4, 1.6), P('war-banner', 6.4, 1.6), P('war-ballista', -10.6, -28, 2.2), P('war-supply-crates', -12.6, -8.4, PI / 2), P('war-weapon-rack', 12.8, -24, 'w'), P('war-training-dummy', 9.4, -24), P('war-training-dummy', 11, -21.4), P('war-spear-stack', -12.4, -24), P('war-brazier', -4.2, -51), P('war-brazier', 4.2, -51), P('war-brazier', -7, 52), P('war-brazier', 7, 52), P('gov-sentry-box', 7.6, 59, PI), P('gov-sentry-box', -7.6, 59, PI), P('healer-northgate-supply-sled', -6.4, 5, 1.2), P('temple-frost-brazier', 6.8, 30), P('temple-prayer-cairn', 7, 48.6), P('gov-flagpole', -12.6, -28.4),
+      ...[[8, 66, .3], [13.6, 65, -.2], [19.4, 66.6, -.5], [9, 76.6, 2.8], [15.4, 77.4, 3.2], [21, 74.6, -2]].map(([x, z, a], i) => P(i % 2 ? 'war-army-tent' : 'decor-trail-tent', x, z, a)), P('kit-brazier', 14.2, 71), P('trade-merchant-tent', 23, 70.2, -1.4), P('decor-trail-bedroll-pack', 11.4, 70, .5), P('decor-trail-bedroll-pack', 17, 73, 2), P('street-cart', 6.2, 79.4, .4), P('hero-sack', 12.4, 73.4), P('hero-crate-stack', 18.2, 69.4, .3), P('street-woodpile', 11.4, 79.6),
+      ...lamps([[-4.6, 34], [4.6, 28.2], [-4.6, -40.6], [4.6, -47.2], [4.6, 62]])],
+    trees: [['tree-snow-spruce', -34, -52, .8], ['tree-snow-pine', 34, -52, .8], ['tree-snow-spruce', 30, 50 - 1, .7], ['tree-snow-fir-young', -36, 48, .8], ['tree-snow-pine', -20, 68, .9], ['tree-snow-spruce', -32, 74, 1], ['tree-snow-spruce', 34, 66, .9], ['tree-snow-pine', -14, 78, .8], ['tree-snow-spruce', 40, 80, .9]] },
+  // ---------------------------------------------------------------- the capital: the stone bridge over the canal, cathedral on one bank, market on the other
+  lakenhold: { half: 98, heart: [2, -13], names: { rest: 'ม้านั่งริมสะพานหิน' }, homes: ['building-lakenhold-rowhouse-a', 'building-house-tall-half', 'building-lakenhold-rowhouse-c', 'building-house-blue-half', 'building-lakenhold-rowhouse-b', 'building-tal-bay', 'building-house-shopfront'],
+    roads: [road([[0, 100], [0, -26]], WIDE), road([[-60, -26], [96, -26]]), road([[-60, -96], [-60, 58]]), road([[-60, 46], [66, 46]]), road([[66, 46], [66, -62]]), road([[-60, -62], [66, -62]], LANE), road([[-60, 72], [66, 72], [66, 46]], LANE), road([[-60, 58], [-60, 72]], LANE)],
+    places: { temple: [0, -45, 28, 32, 's', { fit: 1 }], guild: [-31.5, -12.4, 22.4, 20, 'e'], hall: [30, -12, 21, 17, 'w', { model: 'building-market-lakenhold' }], museum: [32, -38.5, 22, 19, 's', { model: 'building-lakenhold-museum' }], tower: [53, -37, 14, 15, 's'], inn: [-30.4, 26, 22, 20, 'e'], gate: [-52, 21, 13, 13, 'w', { model: 'building-talmir-customs', kind: 'gate' }], shop: [-14, 54.5, 13, 11, 'n'],
+      market: [29.5, 25, 22, 17, 'w', { model: 'building-market-fv', kind: 'market' }], smith: [18, 57, 20, 14, 'n', { model: 'building-forge-lakenhold', kind: 'smith' }] },
+    spots: { board: [-9.4, -20.6, 0], people: [9, -12], rest: [-11, 16, PI], 'link-harbor': [-60, -85], 'link-lanes': [84, -26] },
+    gate: [0, 86, 's', 'street-town-gate-stone'], spawn: [0, 78], zone: { x: 0, z: 6, r: 24 }, courts: [[-19.4, -23.6, 38.8, 23.4, 'flag'], [-19, 12.2, 38, 31.2, 'brick']],
+    scape: { water: [{ poly: [[-150, -150], [-74, -150], [-70, -60], [-73, -20], [-69, 20], [-73, 60], [-70, 150], [-150, 150]] }, { poly: [[-76, 1.5], [52, 1.5], [52, 10.5], [-76, 10.5]], hard: true }], far: ['w'] },
+    fields: [],
+    pieces: () => [P('scape-bridge-stone', 0, 6), P('scape-bridge-timber', -60, 6, PI / 2), ...run('scape-quay', 4, [-68, 1.5], [52, 1.5], { gaps: [[63.4, 72.6]] }), ...run('scape-quay', 4, [52, 10.5], [-68, 10.5], { gaps: [[47.4, 56.6]] }), ...run('scape-quay', 4, [52, 1.5], [52, 10.5]),
+      P('scape-barge', -22, 8.6, PI, { free: true }), P('scape-barge', 20, 3.6, 0, { free: true }), P('decor-rowboat', 34, 8.8, .05, { free: true }), P('decor-rowboat', -40, 3.4, 3.1, { free: true }), P('decor-rowboat', 12, 9, 0, { free: true }), P('scape-ferry', -82, 21.6, PI, { free: true }), ...tiles('scape-pier-wide', 4, [-66, 16.4], [-90, 16.4]),
+      ...[-46, -30, -14, 14, 30, 44].flatMap(x => [P('scape-bollard', x, .2), P('scape-bollard', x, 11.8)]), ...lamps([[-24, -.6], [24, -.6], [-36, 12.6], [36, 12.6], [-15.6, -21.6], [15.6, -21.6], [-16.6, 41], [16.6, 41], [5.4, 62], [-5.4, 70], [-56.6, -44], [62.6, 0], [62.6, 24]]),
+      P('temple-lake-obelisk', -12, -11.6), P('temple-lake-obelisk', 12, -11.6 - 6), ...[[-15.6, -6.4], [15.6, -6.4]].map(([x, z]) => P('garden-stone-planter', x, z)), P('street-bench', -12, -4.4, PI), P('street-bench', 12, -4.4, PI), P('street-bench', -16, -13.6, 'e'), P('street-bench', 6.6, -20.6, 0), P('gov-flagpole', -15.6, -18), P('gov-law-stele', 15.8, -15.4, 'w'), P('plaza-tree-ring', -7.6, -7.2), P('plaza-tree-ring', 7.6, -7.2),
+      ...[['market-stall-produce', -13.4, 21, 'e'], ['market-stall-cloth', -13.4, 25.4, 'e'], ['market-stall-goods', -13.4, 29.8, 'e'], ['trade-veg-stand', 10.4, 20, 'w'], ['street-market-stall-blue', 10.4, 34.6, 'w'], ['street-market-stall-red', -13.4, 34.4, 'e'], ['trade-money-changer', 10.4, 39, 'w'], ['market-lakenhold-flower-stand', 9.6, 16.2, 'w'], ['market-lakenhold-crate-cart', -8, 38.6, 1], ['trade-goods-pallet', -17.4, 23.2, 0], ['trade-crates-barrel', -17.4, 32, 1], ['market-lakenhold-crest-board', 14.6, 15.2, PI], ['shop-lakenhold-display-cart', -7.6, 17.2, 1.2], ['street-well', 13.8, 29.6, 0]].map(a => P(...a)),
+      P('trade-goods-pallet', -65.4, 13.2), P('hero-barrel', -65, 19.6), P('hero-crate-stack', -64.8, 21.4),
+      ...wall([-66, 86], [86, 86], [[60.4, 71.6]]), ...wall([86, 86], [86, -88], [[106.4, 117.6]]), ...wall([86, -88], [-52, -88], []), P('street-town-gate-stone', 86, -26, PI / 2), P('street-town-gate-stone', -60, -88), tower(-66.6, 86), tower(86, 86), tower(86, -88), tower(86, 30), tower(16, -88), tower(-36, 86), tower(40, 86)],
+    trees: [['tree-linden', -17.8, -2.4 - 18, .62], ['tree-linden', 18, -21, .62], ['tree-willow', 57, 6, .7], ['tree-linden', 0 + 24, 14.6, .5], ['tree-poplar', -19, 41.4, .5]] },
+  // ---------------------------------------------------------------- the lake harbour: a walled basin with the crane
+  'lakenhold~harbor': { half: 92, heart: [7.4, 1], homes: ['building-tal-semi', 'building-house-blue-half', 'building-villager-4', 'building-lakenhold-rowhouse-b', 'building-cottage-blue', 'building-villager-5', 'building-tal-bay', 'building-lakenhold-rowhouse-a'],
+    roads: [road([[3.5, 96], [3.5, 17]]), road([[3.5, 0], [96, 0]]), road([[-50, -17], [3.5, -17], [3.5, 17], [-50, 17]]), road([[3.5, -17], [3.5, -50]]), road([[-50, -17], [-50, -50], [62, -50], [62, 50], [-50, 50], [-50, 17]], LANE), road([[34, -50], [34, 50]], LANE)],
+    places: { market: [-13, -27, 23, 14, 's', { model: 'building-market-haven', kind: 'market' }], ware1: [-37, -27, 18, 14, 's', { model: 'building-northgate-depot', kind: 'warehouse' }], ware2: [-37, 27, 18, 14, 'n', { model: 'building-market-c', kind: 'warehouse' }], tavern: [14.5, -11.5, 16, 14, 'w', { model: 'building-lakenhold-inn', kind: 'house' }] },
+    spots: { 'link-main': [82, 0] }, gate: [3.5, 84, 's', 'street-town-gate-stone'], spawn: [3.5, 76], zone: { x: -6, z: 0, r: 22 }, courts: [[-24, 19.6, 20, 16, 'gravel']],
+    scape: { water: [{ poly: [[-150, -150], [-60, -150], [-56, -60], [-58, -13], [-58, 13], [-56, 60], [-60, 150], [-150, 150]] }, { poly: [[-62, -13], [0, -13], [0, 13], [-62, 13]], hard: true }], far: ['w'] },
+    fields: [],
+    pieces: () => [...run('scape-quay', 4, [-56, -13], [0, -13]), ...run('scape-quay', 4, [0, 13], [-56, 13]), ...run('scape-quay', 4, [0, -13], [0, 13]), ...tiles('scape-pier-wide', 4, [-12, 0], [0, 0]), P('scape-crane', -8.4, 0, -PI / 2), P('scape-barge', -20, -9.4, PI, { free: true }), P('scape-barge', -34, 9.6, 0, { free: true }), P('scape-barge', -18, 1.6, PI / 2 + .1, { free: true }), P('scape-ferry', -44, -9, 0, { free: true }), ...[[-10, 9.8, .1], [-7, -9.8, 3], [-28, -3, .8], [-50, 4, .3]].map(([x, z, a]) => P('decor-rowboat', x, z, a, { free: true })),
+      ...[-34, -24, 30, 42].flatMap(z => tiles('scape-pier', 4, [-56, z], [-80, z])), ...[[-68, -31, 0], [-72, -21.4, 3], [-70, 32.8, .1], [-74, 39.4, 3.2]].map(([x, z, a]) => P('decor-rowboat', x, z, a, { free: true })), P('scape-barge', -70, 45.4, 0, { free: true }),
+      ...[-46, -34, -22, -10].flatMap(x => [P('scape-bollard', x, -13.9), P('scape-bollard', x, 13.9)]), P('scape-slipway', -14, 27.4, PI / 2 * 0), P('street-woodpile', -21.8, 21.8), P('street-woodpile', -21.8, 24, .1), P('hero-workbench', -6, 22, PI), P('market-haven-rope-coil', -7, 33), P('shop-haven-rope-crates', -20, 32.6),
+      P('trade-goods-pallet', -.9 + .0, 6.4), P('hero-crate-stack', -30.6, -14.4 - 5.4), P('trade-goods-pallet', -26, 21), P('trade-crates-barrel', -26.4, 24), P('trade-goods-pallet', -26.2, -21.4), P('trade-sack-pile', -26, -24.6), P('market-haven-fish-crates', -2.8, -21.4), P('trade-fish-rack', -1.4, -24.6, 'w'), P('market-haven-net-rack', -1.4, -28.4, 'w'), P('market-haven-lobster-pots', -1.6, -31), P('market-stall-produce', -4.4, -33.6, 0),
+      ...lamps([[6.8, 4], [6.8, -4], [.2, 21.6], [.2, -21.4], [-30, 20.8], [-27.4, -20.6], [30, -3.6], [50, 3.6], [6.8, 40], [6.8, 62]]), ...wall([-46, 84], [84, 84], [[43.9, 55.1]]), ...wall([84, 84], [84, -84], [[78.4, 89.6]]), ...wall([84, -84], [-46, -84], []), P('street-town-gate-stone', 84, 0, PI / 2), tower(-47, 84), tower(84, 84), tower(84, -84), tower(-47, -84), tower(84, 42), tower(84, -42), tower(20, -84), tower(44, 84)],
+    trees: [['tree-willow', -52, -56 - 6, .8], ['tree-willow', -51.4, 57, .8], ['tree-linden', 8.6, 44, .5]] },
+  // ---------------------------------------------------------------- the terraced lanes: the wash-house court between rows of narrow houses
+  'lakenhold~lanes': { half: 92, heart: [15, 5.4], homes: ['building-lakenhold-rowhouse-a', 'building-lakenhold-rowhouse-c', 'building-lakenhold-rowhouse-b', 'building-tal-bay', 'building-lakenhold-rowhouse-c', 'building-house-shopfront', 'building-lakenhold-rowhouse-b'],
+    roads: [road([[-30, 96], [-30, 0]]), road([[-96, 0], [-2, 0]]), road([[26, 0], [62, 0]]), road([[-30, 0], [-30, -56]]), road([[-62, -28], [62, -28]], LANE), road([[-62, 28], [62, 28]], LANE), road([[-62, -56], [62, -56]], LANE), road([[-62, 56], [62, 56]], LANE), road([[62, -56], [62, 56]], LANE), road([[-62, -56], [-62, 56]], LANE), road([[12, -11], [12, -56]], LANE, 'cobble'), road([[12, 11], [12, 56]], LANE, 'cobble')],
+    places: { bake: [-12, -9, 12, 11, 's', { model: 'building-bakery-a', kind: 'bakery' }] },
+    spots: { 'link-main': [-82, 0] }, gate: [-30, 84, 's', 'street-town-gate-stone'], spawn: [-30, 76], zone: { x: 12, z: 0, r: 20 }, courts: [[-2, -11, 28, 22, 'brick'], [-37, -35, 14, 14, 'brick'], [37, 21, 14, 14, 'brick']],
+    scape: { water: [], terr: [{ z: 42, h: 1.575, x0: -74, x1: 74, ramps: [[-30, 2.6, 13, 1.6], [12, 1.9, 3.6, .3], [-62, 1.8, 12, 2], [62, 1.8, 12, 2]] }, { z: -42, h: 1.575, x0: -74, x1: 74, ramps: [[-30, 2.6, 13, 1.6], [12, 1.9, 3.6, .3], [-62, 1.8, 12, 2], [62, 1.8, 12, 2]] }] },
+    fields: [],
+    pieces: () => [P('scape-washhouse', 11, -3.4), P('street-well', 20.6, 4.6), P('decor-laundry-line', 2, 6.8), P('healer-willowshore-laundry-line', 6.4, 7.6), P('healer-willowshore-laundry-line', 3.6, 9), P('healer-willowshore-wash-tub', 18, 1.4, .4), P('street-bench', 16.4, 8.6, PI), P('street-bench', 23.4, -2.4, 'w'), P('mira-planter', .4, -8.6), P('mira-planter', 24, 8.4), P('garden-flower-box', 23.6, -8.6), P('shop-basket', 16, .6), P('hero-barrel', .6, 3.4), P('plaza-tree-ring', 21, -6.4),
+      P('street-well', -34, -31.8 - .4), P('street-bench', -26.6, -33, PI / 2 * 3), P('plaza-tree-ring', 44, 32.4), P('street-bench', 39.6, 32.6, 'e'), P('street-bench', 48.4, 32.6, 'w'), P('kit-flower-bed', 44, 24),
+      ...[42, -42].flatMap(z => run('scape-retaining', 4, [-74, z + .45], [74, z + .45], { gaps: [[-62, 3.9], [-30, 4.4], [12, 2.3], [62, 3.9]].map(([x, r]) => [x - r + 74, x + r + 74]) })), P('scape-stairs', 12, 43.8, 0, { free: true }), P('scape-stairs', 12, -40.2, 0, { free: true }),
+      ...lamps([[-33.4, 12], [-26.6, 24], [-33.4, -12], [-46, 3.4], [-62.6 - 3, -3.4], [32, 3.4], [50, -3.4], [15, 14], [15, -14], [15, 38], [9.4, -46.6], [-33.4, 64]]),
+      ...wall([-84, 84], [84, 84], [[48.4, 59.6]]), ...wall([84, 84], [84, -84], []), ...wall([84, -84], [-84, -84], []), ...wall([-84, -84], [-84, 84], [[78.4, 89.6]]), P('street-town-gate-stone', -84, 0, PI / 2), tower(-84, 84), tower(84, 84), tower(84, -84), tower(-84, -84), tower(84, 0), tower(20, 84), tower(20, -84)],
+    trees: [['tree-linden', -36, -23 - 8, .4]] },
+};
+// the houses, [x, z, facing, model when it must be that one] as drawn and checked in the plan (doors reachable, no plot over another)
+export const HOUSES = {
+  'brookmere': [[29.75, 18.95, 's'], [-2.95, -35.75, 'w'], [29.75, -22.75, 'e'], [-32.75, 19.75, 's'], [-21.05, 36.25, 'e'], [26.25, -35.75, 'n'], [-45.75, 6.25, 'w'], [-45.75, -7.25, 'w'], [32.25, 37.05, 'n'], [-45.75, 19.75, 'w'], [-34.25, 36.25, 'n'], [-45.75, -20.75, 'w'], [48.75, 18.95, 's'], [-4.75, -52.25, 's'], [-21.05, 49.75, 'e'], [-45.75, -34.25, 'w'], [31.75, -52.25, 's'], [-34.25, 53.75, 's'], [62.25, 18.95, 's'], [-19.25, 70.25, 'n'], [-62.25, 42.75, 'e'], [-32.75, 70.25, 'n'], [75.75, 18.95, 's'], [-62.25, 56.25, 'e'], [-46.25, 70.25, 'n']],
+  'willowshore': [[-0.25, 24.05, 'n'], [-27.75, 9.05, 'n'], [-14.75, -30.75, 'n'], [-27.75, 22.25, 'w'], [-27.75, -24.75, 'w'], [16.95, 34.75, 'e'], [-14.75, 35.75, 's'], [-44.25, 9.05, 'n'], [-44.25, -9.05, 's'], [-27.75, 35.75, 'w'], [-0.25, -47.25, 's'], [-44.25, -22.25, 'e'], [-44.25, 22.25, 'e'], [-16.75, -47.25, 's'], [-3.25, 52.25, 'n'], [-16.75, 52.25, 'n'], [16.95, 52.25, 'e'], [-30.25, -47.25, 's'], [-44.25, 35.75, 'e'], [-30.25, 52.25, 'n']],
+  'deepcairn': [[8.25, 23.05, 'n'], [-19.25, 23.05, 'n'], [21.75, 23.05, 'n'], [-32.75, 23.05, 'n'], [35.25, 23.05, 'n'], [-19.25, 38.95, 's'], [23.75, 38.95, 's'], [-32.75, 38.95, 's'], [37.25, 38.95, 's'], [-51.05, 22.75, 'e'], [60.25, 6.75, 'w'], [60.25, -6.75, 'w'], [22.25, 57.05, 'n'], [9.05, 62.25, 'w'], [-9.05, 62.25, 'e'], [42.75, -46.25, 's'], [-46.25, -46.25, 's'], [-32.75, 57.05, 'n'], [35.75, 57.05, 'n'], [60.25, -31.25, 'w'], [-46.25, 57.05, 'n'], [9.05, 75.75, 'w'], [-9.05, 75.75, 'e']],
+  'thornwatch': [[13.51, -47.36, 1.88], [43.77, -22.57, 2.69], [-13.51, 47.36, -1.26], [-47.28, -13.76, 0.31], [-37.93, -31.41, 0.72], [-22.34, -43.89, 1.13], [-3.07, -49.15, 1.54], [31.21, -38.09, 2.29], [47.28, 13.76, -2.83], [3.07, 49.15, -1.6], [-31.21, 38.09, -0.86]],
+  'northgate': [[28.25, 14.95, 's'], [33.75, 2.25, 'e'], [-31.75, 15.25, 'w'], [34, 32.6, 'n', 'building-north-cottage'], [-31.75, -36.75, 'w'], [33.75, -36.25, 'e'], [-38.25, 33.05, 'n'], [9.25, -52.25, 's'], [-12.25, -52.25, 's'], [21.25, -52.25, 's'], [-24.25, -52.25, 's'], [33.25, -52.25, 's'], [-36.25, -52.25, 's']],
+  'lakenhold': [[-20.75, -35.05, 's'], [43.75, -16.95, 'n'], [-31.25, -35.05, 's'], [-50.95, -5.25, 'w'], [-50.95, 15.75, 'w'], [-41.75, -35.05, 's'], [-52.25, -16.95, 'n'], [42.75, 36.95, 's'], [54.25, -16.95, 'n'], [56.95, -3.75, 'e'], [-50.95, 26.25, 'w'], [-28.75, -53.75, 'n'], [28.25, 55.05, 'n'], [56.95, 25.25, 'e'], [-50.95, 36.75, 'w'], [-52.25, -35.05, 's'], [-31.25, 55.05, 'n'], [53.25, 36.95, 's'], [-10.25, 65.25, 'e'], [-39.25, -53.75, 'n'], [38.75, 55.05, 'n'], [-41.75, 55.05, 'n'], [2.75, -70.25, 's'], [-7.75, -70.25, 's'], [13.25, -70.25, 's'], [-18.25, -70.25, 's'], [49.25, 55.05, 'n'], [23.75, -70.25, 's'], [75.05, -1.75, 'w'], [-50.95, -55.25, 'w'], [75.05, 8.75, 'w'], [56.95, -49.75, 'e'], [73.75, -16.95, 'n'], [-52.25, 55.05, 'n'], [-28.75, -70.25, 's'], [75.05, 19.25, 'w'], [34.25, -70.25, 's'], [10.25, 79.25, 'w'], [-10.25, 79.25, 'e'], [-39.25, -70.25, 's'], [75.05, 29.75, 'w'], [73.75, -35.05, 's'], [44.75, -70.25, 's'], [75.05, 40.25, 'w']],
+  'lakenhold~harbor': [[11.25, 9.05, 'n'], [21.75, 9.05, 'n'], [12.55, 22.75, 'w'], [12.55, -24.75, 'w'], [25.75, 20.75, 'e'], [12.55, 33.25, 'w'], [12.55, -35.25, 'w'], [-5.55, -39.25, 'e'], [25.75, -30.25, 'e'], [-5.55, 40.25, 'e'], [40.75, 9.05, 'n'], [40.75, -9.05, 's'], [-17.25, 41.75, 's'], [-19.75, -41.75, 'n'], [24.25, -41.75, 'n'], [27.25, 41.75, 's'], [-27.75, 41.75, 's'], [-30.25, -41.75, 'n'], [51.25, 9.05, 'n'], [51.25, -9.05, 's'], [-38.25, 41.75, 's'], [-5.55, 56.75, 'e'], [-41.75, -39.25, 'w'], [53.75, 20.75, 'e'], [12.55, 56.75, 'w'], [-2.25, -58.25, 's'], [40.75, -41.75, 'n'], [9.25, -58.25, 's'], [42.25, 41.75, 's'], [-12.75, -58.25, 's'], [-17.25, 58.25, 'n'], [19.75, -58.25, 's'], [53.75, -30.25, 'e'], [53.75, 31.25, 'e'], [-23.25, -58.25, 's'], [24.75, 58.25, 'n'], [-27.75, 58.25, 'n'], [30.25, -58.25, 's']],
+  'lakenhold~lanes': [[-14.5, 8.05, 'n'], [-1.5, -20.75, 'n'], [-4, 20.75, 's'], [4.5, 20.75, 's'], [-10, -20.75, 'n'], [-12.5, 20.75, 's'], [-23, 8.05, 'n'], [-23.5, -8.05, 's'], [17.5, 20.75, 's'], [18, -20.75, 'n'], [-18.5, -20.75, 'n'], [-21.95, 17.5, 'w'], [31, 8.05, 'n'], [31, -8.05, 's'], [26, 20.75, 's'], [26.5, -20.75, 'n'], [-3.5, 35.25, 'n'], [-4, -35.25, 's'], [4.5, -35.25, 's'], [5, 35.25, 'n'], [-12, 35.25, 'n'], [-12.5, -35.25, 's'], [17.5, -35.25, 's'], [18, 35.25, 'n'], [-39, 8.05, 'n'], [-21.95, 33.5, 'w'], [-39.5, -8.05, 's'], [39.5, 8.05, 'n'], [39.5, -8.05, 's'], [35, -20.75, 'n'], [-38.05, 18, 'e'], [26, -35.25, 's'], [26.5, 35.25, 'n'], [-21.95, -39.5, 'w'], [-21.95, 42, 'w'], [-47.5, 8.05, 'n'], [43.5, -20.75, 'n'], [-48, -8.05, 's'], [48, 8.05, 'n'], [48, -8.05, 's'], [-3.5, -48.75, 'n'], [-4, 48.75, 's'], [4.5, 48.75, 's'], [5, -48.75, 'n'], [34.5, -35.25, 's'], [-12, -48.75, 'n'], [-12.5, 48.75, 's'], [-38.05, 34, 'e'], [17.5, 48.75, 's'], [-47.5, -20.75, 'n'], [18, -48.75, 'n'], [-48, 20.75, 's'], [-21.95, -48, 'w'], [-38.05, -39, 'e'], [26, 48.75, 's'], [26.5, -48.75, 'n'], [43, -35.25, 's'], [52, -20.75, 'n'], [-56, 8.05, 'n'], [-38.05, 42.5, 'e'], [-56.5, -8.05, 's'], [56.5, 8.05, 'n']],
 };
 
-// where the open-air places stand: on the square's rim (inside the ring, clear of the fountain) or out by a street
-const RIM = { board: [-6.6, -6.6], rest: [6.6, 6.6], fire: [6.6, -6.6], people: [-5.5, 5.5] };
-
 export function streetPlan(key, places) {   // places = the town's place ids in its 2D plan
-  const T = STREETS[key]; if (!T) return null;
-  const { D } = T, sx = T.mirror ? -1 : 1, M = ([x, z]) => [+(sx * x).toFixed(2), +z.toFixed(2)];
-  const half = Math.max(D.n, D.e, D.s, D.w) + 30, end = half - 5;
-  const out = { n: [A, -D.n], e: [D.e, A], s: [-A, D.s], w: [-D.w, -A] };            // where each street meets the outer street
-  const from = { n: [A, -A], e: [A, A], s: [-A, A], w: [-A, -A] };
-  const edge = { n: [A, -end], e: [end, A], s: [-A, end], w: [-end, -A] };
-  const links = places.filter(id => /^link-/.test(id)), linkSide = {};
-  ['e', 'w', 'n'].slice(0, links.length).forEach((k, i) => { linkSide[k] = links[i] });
-  const roads = [], add = (ctrl, w, type) => roads.push({ ctrl: ctrl.map(M), w, type, sharp: true });
-  add([edge[T.gate], out[T.gate], from[T.gate]], W, 'cobble');                       // the gate street first (towngen: the gate stands at road 0's start)
-  add([[-A, -A], [A, -A], [A, A], [-A, A], [-A, -A]], W, 'cobble');
-  for (const k of 'nesw') if (k !== T.gate) add([from[k], linkSide[k] ? edge[k] : out[k]], W, 'cobble');
-  // the outer street, corner by corner
-  const corner = { ne: [[A, -D.n], [D.e, -D.n], [D.e, A]], se: [[D.e, A], [D.e, D.s], [-A, D.s]], sw: [[-A, D.s], [-D.w, D.s], [-D.w, -A]], nw: [[-D.w, -A], [-D.w, -D.n], [A, -D.n]] };
-  for (const [k, c] of Object.entries(corner)) if (!T.open.includes(k)) add(c, LANE, 'dirt');
-  for (const l of T.lanes || []) add(l, LANE, 'dirt');
-  const put = {};
-  for (const [id, [side, t]] of Object.entries(T.put)) { const f = TURN[side]([0, 1]); put[id] = { front: M(TURN[side]([-t, -KERB])), face: M(f) } }
-  const spots = {}, near = (k, d, o) => { const [x, z] = edge[k], l = Math.hypot(x, z) || 1; return k === 'n' || k === 's' ? [x + o, z - Math.sign(z) * d] : [x - Math.sign(x) * d, z + o] };
-  for (const id of places) {
-    const b = id.replace(/\d+$/, '');
-    if (RIM[b]) spots[id] = M(RIM[b]);
-    else if (b === 'camp') spots[id] = M(near('s', 14, 8));                          // tents outside the last houses, by the gate street
-    else if (b === 'wall') spots[id] = M([A, -(end - 8)]);                           // the wall tower ends the north street
+  const T = TOWNS[key]; if (!T) return null;
+  const put = {}, extra = [], fronts = {};
+  for (const [id, [x, z, w, d, f, o = {}]] of Object.entries(T.places)) {
+    const face = vec(f), along = Math.abs(face[0]) > .5, slot = { at: [x, z], face, ...(typeof f === 'string' ? { plot: along ? [d, w] : [w, d] } : {}), exact: true, ...(o.model ? { model: o.model } : {}) };
+    if (places.includes(id)) put[id] = slot; else extra.push({ id: 'x-' + id, kind: o.kind || 'work', ...slot });   // no name: part of the town, not a place to enter
   }
-  for (const [k, id] of Object.entries(linkSide)) spots[id] = M(near(k, 2, 0));
-  if (places.some(id => /^wall/.test(id))) add([out.n, [A, -(end - 13)]], W, 'cobble');
-  const g = edge[T.gate], gate = M(g);
-  return { roads, put, spots, gate, spawn: M(near(T.gate, 6, 0)), half, homes: T.homes, core: T.mirror ? [-D.e, -D.n, D.w, D.s] : [-D.w, -D.n, D.e, D.s], villageR: Math.min(Math.hypot(Math.max(D.e, D.w), Math.max(D.n, D.s)) + 12, end - 4) };
+  // houses: the nearest to the heart are the 2D plan's named ones; models in turn, never two alike side by side
+  const npc = places.filter(id => /^npc-house/.test(id)), H = (HOUSES[key] || []).map((h, i) => ({ h, i, d: Math.hypot(h[0], h[1]) })).sort((a, b) => a.d - b.d), taken = [];
+  for (const [n, { h: [x, z, f, own] }] of H.entries()) { const near = taken.filter(t => Math.hypot(t.x - x, t.z - z) < 21).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, 3).map(t => t.m);
+    const list = T.homes, m = own || Array.from({ length: list.length }, (_, k) => list[(n + k) % list.length]).find(m => !near.includes(m)) || list[n % list.length]; taken.push({ x, z, m });
+    const slot = { at: [x, z], face: vec(f), exact: true, model: m }; if (npc[n]) put[npc[n]] = slot; else extra.push({ id: 'h-' + n, kind: 'house', ...slot }) }
+  // ground nothing grows or stands on: water, rock, courts, greens, the feet of terraces
+  const L = { half: T.half, scape: T.scape }, land = makeScape(L), reserve = [], S = T.half;
+  for (let z = -S + 1.5; z < S; z += 3) for (let x = -S + 1.5; x < S; x += 3) if (land.wet(x, z) > -2.2 || land.rock(x, z) > -1.5) reserve.push({ at: [x, z], h: [1.5, 1.5] });
+  for (const t of T.scape.terr || []) { reserve.push({ at: [0, t.z], h: [t.x1 + 1, 1.1] }); for (const [x, hw, len, b] of t.ramps) reserve.push({ at: [x, t.z], h: [hw + b, len / 2] }) }
+  for (const [x, z, w, d] of [...(T.courts || []), ...(T.green || [])]) reserve.push({ at: [x + w / 2, z + d / 2], h: [w / 2, d / 2] });
+  if (T.square) reserve.push({ at: T.square.c, h: [T.square.r, T.square.r] });
+  const [gx, gz, gf, gm] = T.gate, pieces = T.pieces(); if (gm) pieces.push(P(gm, gx, gz, TURN[gf], { gate: true }));
+  const lots = (T.courts || []).map(([x, z, w, d, surf]) => ({ of: 'court', kind: 'court', c: [x + w / 2, z + d / 2], h: [w / 2, d / 2], ax: [[-1, 0], [0, 1]], surf, edge: 'none', mood: 'court' }));
+  const fields = T.fields.map(([x, z, w, d, crop]) => ({ crop, c: [x, z], h: [w / 2, d / 2], ax: [[1, 0], [0, 1]] }));
+  return { roads: T.roads, names: T.names || {}, heart: T.heart, put, extra, spots: T.spots, gate: [gx, gz], spawn: T.spawn, half: S, reserve, pieces, courts: lots, fields, ground: T.ground, trees: (T.trees || []).map(([model, x, z, s]) => ({ model, x, z, s, a: +(x * 1.7 % 6.28).toFixed(2), fixed: true })),
+    scape: { ...T.scape, zone: T.zone, ...(T.heaps ? { heaps: T.heaps } : {}) }, square: T.square || null, keep: T.keep || null };
 }

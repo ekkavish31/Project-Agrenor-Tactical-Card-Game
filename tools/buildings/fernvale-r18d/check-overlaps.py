@@ -61,7 +61,7 @@ def polydist(P,pts):
 def ground(L,b):
  """what a decoration stands on that has to stay clear: doorways, footpaths, roads, crops"""
  bad=[];w=b['w'];m0=b['o']['model'];P=w[w[:,1]<(1.9 if b['k']!='tree' else 1.5)][:,[0,2]]
- if b['k']=='building' or not len(P):return bad
+ if b['k']=='building' or not len(P) or b['o'].get('plan') and m0.startswith('scape-'):return bad      # a drawn plan's bridge, stair or rail lies on the road
  P=np.unique(np.round(P/.1).astype(int),axis=0)*.1;gate='gate' in m0
  for h in L['buildings']:
   if h.get('door') and not gate:
@@ -107,7 +107,7 @@ def audit(L):
   if ks=={'tree'} or ks=={'fence'} and n<200 or ks=={'building'} and n<30:continue      # woods grow together, fence pieces meet at posts
   if ks=={'fence'} and A_['o'].get('bi')==B_['o'].get('bi'):continue
   if 'tree' in ks and any('tree-ring' in x['o']['model'] for x in(A_,B_)):continue      # a shade tree stands in its own round bed
-  if n<(12 if 'tree' in ks else 4):continue
+  if n<(12 if 'tree' in ks else 4) or A_['o'].get('plan') and B_['o'].get('plan'):continue      # quay to quay, crane on its pier
   if B_['k']=='building':A_,B_=B_,A_
   if 'crop' in A_['o']['model'] and 'crop' in B_['o']['model'] or (A_['o']['model'],B_['o']['model']) in JOINED:continue   # leaves of one bed touch
   bad.append((n,A_,B_,'overlap'))
