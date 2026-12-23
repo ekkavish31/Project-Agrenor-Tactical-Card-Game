@@ -6,7 +6,8 @@
 //   DG.update(t seconds, dt, lit, ppu, night, focus)          every frame · ppu = device px per metre · night 0…1 (a little stronger on the dark ground) · focus = the hero under the macro lens
 export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false, ground = () => 0 } = {}) {
   const DG = window.DoorGlow, list = PLACES.filter(P => !P.walkOnly), n = list.length; if (!DG || !n) return null;
-  const R = macro ? 1.75 : 1.45, GAIN = macro ? 1.45 : 1,   // the macro view looks from lower down and darkens the ground: a little larger and stronger there, to look the same on the screen
+  const R = macro ? 0.875 : 0.725,   // half of the first size (user, 23 Dec 2026)
+     GAIN = macro ? 1.45 : 1,   // the macro view looks from lower down and darkens the ground: a little larger and stronger there, to look the same on the screen
      MOTES = 7, uT = { value: 0 }, uPx = { value: 60 }, uNear = { value: new THREE.Vector3(0, 0, 0) }, uNight = { value: 0 }, M4 = new THREE.Matrix4(), meshes = [];
   // added light with a little cover of its own, so that it still tints a sunny pavement instead of only washing it out
   const mat = o => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, ...o, uniforms: { uT, uPx, uNight, uNear } });

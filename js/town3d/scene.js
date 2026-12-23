@@ -7,6 +7,7 @@
 
 import { buildRoads } from './roads3d.js';
 import { isClay, unpackClay } from './clay-pack.js';
+import { openGlb } from '../glb-pack.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
 // v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
 const PAVE = {
@@ -27,8 +28,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   let done = 0; const list = [...new Set(names)].filter(Boolean);
   const bytes = async url => {
     const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
-    const buf = await r.arrayBuffer(), u = new Uint8Array(buf, 0, 2);
-    return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf;
+    return openGlb(await r.arrayBuffer());   // .glb, .glb.gz or the packed form of the website (js/glb-pack.js)
   };
   // Every GLB can decode its own copy of the same atlas. Share materials before
   // fetching the next batch, preserving the original alphabetical first choice.
