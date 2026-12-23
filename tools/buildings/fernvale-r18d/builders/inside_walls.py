@@ -1,6 +1,9 @@
 """Walls of the inside maps, one manner for each place (user 23 Dec 2026: every place its own walls, in keeping with the building it is in):
   arcade_*   market hall   brick parapet with a stone cap · open oak arcade, boarded bays, striped valances
   stone_*    forge         thick sooty rubble masonry · buttresses, barred windows under oak lintels, clay tiles on the wall head
+  hall_*     guild         walnut panels · ashlar, close studs, pointed windows, hammer brackets, green shingles
+  inn_*      the inn       sandstone foot with an oak rail · ochre plaster, dark braced frame, round lattice windows with green shutters, hop garlands,
+                           red roof tiles; gallery() = the upper floor with the guest-room doors, stairs() = the flight up to it
   cottage_*  hero's home   oak wainscot · plaster, curtained casements, low plate under the green shingles of its own roof
 Same frame as inside_hall.py: built along x, inside face y=0 looking to −y, thickness T behind it. *_low = up to .96 m, always shown · *_high = the rest,
 shown on the two far sides · *_corner(high). door = x of the opening or None."""
@@ -314,3 +317,132 @@ def hall_corner(high_):
   H=HALL.H;z=1.02
   for i in range(2):slab('S',ASH[i+1],0,0,z+.18,.62-.05*i,.62-.05*i,.35,.05);z+=.36
   slab('W','74492b',0,0,(z+H)/2,.44,.44,H-z,.06);slab('W','8a5a30',0,0,H-.62,.54,.54,.14,.04);slab('W','8a5a30',0,0,H+.16,.60,.60,.40,.06);finial_(0,0,H+.34,1.15)
+
+# ---------- inn ----------
+SAND=['cdb083','bfa172','d8bd92','b6976a','c7a87a'];TIM=['55331f','5e3a24','4c2d1b'];ROOF=['a8412a','b84e30','97381f','c25c38','8f3520'];SHUT='46643a'
+def hops(x0,x1,z,y=-.16,sag=.20,seed=0):
+ """a garland of hop bines: leaves and pale cones on a slack line"""
+ g=R.Random(seed*7+3);L=x1-x0;P=lambda t:(x0+L*t,y+.02*sin(t*21),z-sag*4*t*(1-t));tube('N','5b6a2c',[P(t) for t in np.linspace(0,1,13)],.016,5,False)
+ for i in range(int(L/.085)):
+  p=P((i+.5)*.085/L)
+  for k in (0,1):leafblade(g.choice(('4f6b2a','5f7d33','6d8a3c','587530')),(p[0],p[1],p[2]+.02*k),g.uniform(-pi,0),g.uniform(-1.1,.1) if k==0 else g.uniform(.1,1.0),.21,.17,.9,.12,3)
+  if i%3==0:q=(p[0]+g.uniform(-.03,.03),p[1]-.07,p[2]-.06);lathe('N',g.choice(('8fa04a','9dac56','7f9440')),[(0,-.13),(.036,-.09),(.050,-.04),(.034,.01),(0,.03)],*q,8)
+def roundwin(cx,r,s,sp):
+ """round-headed light in a sandstone frame, diamond leading, a shutter folded back on each side"""
+ n=11
+ for i in range(n):a0,a1=pi*i/n+.012,pi*(i+1)/n-.012;p=[(cx-q*cos(t),sp+q*sin(t)) for q,t in ((r,a0),(r,a1),(r+.19,a1),(r+.19,a0))];solid(*[[(u,y,v) for u,v in p] for y in (T+.05,-.07)],SAND[i%5])
+ for k in (-1,1):
+  for i in range(4):h=(sp-s)/4;slab('S',SAND[(i*2+k)%5],cx+k*(r+.10),T/2-.01,s+(i+.5)*h,.21-.03*(i%2),T+.12,h-.012,.03)
+ slab('S','d8bd92',cx,-.02,s-.05,2*r+.56,.34,.12,.04);y=T*.42;top=lambda x:sp+sqrt(max(0,r*r-(x-cx)**2));m=10
+ for i in range(m):
+  a,b=cx-r+2*r*i/m,cx-r+2*r*(i+1)/m
+  for z0,z1a,z1b,cc in ((s,sp,sp,'ffdf8a'),(sp,top(a),top(b),'ffe7a6')):
+   q=[(a,z0),(b,z0),(b,z1b),(a,z1a)]
+   if max(z1a,z1b)-z0<.004:continue
+   for yy,f in ((y,False),(y+.012,True)):v=[(u,yy,w) for u,w in q];quad('G',cc,v[::-1] if f else v)
+ st=.21;hh=sp+r-s
+ for d in (-1,1):
+  c=-3.0
+  while c<3.0:   # lead lines at 55 degrees, cut to the opening
+   pts=[(cx-r+.02+2*(r-.02)*t/40,s+hh/2+d*1.35*(-r+2*r*t/40)+c) for t in range(41)];pts=[q for q in pts if s<q[1]<top(q[0])]
+   if len(pts)>2:tube('N','4b3a30',[(pts[0][0],y-.012,pts[0][1]),(pts[-1][0],y-.012,pts[-1][1])],.009,4,False)
+   c+=st*1.35
+ slab('W','4c2d1b',cx,y-.01,s+hh/2,.045,.045,hh,.012)
+ for k in (-1,1):
+  x=cx+k*(r+.44);slab('W',shade(SHUT,.8),x,-.055,(s+sp)/2+.10,.40,.045,sp-s+.34,.018)
+  for i in range(7):slab('W',SHUT,x,-.085,s+.04+(i+.5)*(sp-s+.14)/7,.29,.035,.075,.012)
+  for z in (s+.05,sp+.16):slab('N',ironc,x,-.088,z,.38,.018,.035,.006)
+def inn_low(L,door=None):
+ for a,b in runs(L,door,1.38):
+  slab('S','8d7650',(a+b)/2,T/2,.43,b-a-.02,T-.10,.82,.01);n0=0
+  for r_,(z,h) in enumerate(((.02,.33),(.35,.26),(.61,.24))):
+   x=a;i=r_
+   while x<b-.05:
+    w=min(b-x,rr(.42,.78));w=b-x if b-x-w<.25 else w
+    for y in (.01,T-.01):slab('S',shade(pick(SAND),rr(.92,1.06)),x+w/2,y+rr(-.01,.01),z+h/2,w-.016,.14,h-.016,.045)
+    x+=w;i+=1
+  m=max(1,round((b-a)/1.6))
+  for i in range(m):slab('W',pick(TIM),a+(i+.5)*(b-a)/m,T/2,.90,(b-a)/m-.008,T+.20,.12,.04)
+  slab('W','7a4a28',(a+b)/2,-.10,.80,b-a-.02,.05,.07,.018)
+ if door is not None:jambs(door,SAND)
+def inn_high(L,n,skip=(),door=None,deco=None,breast=None,gallery=None,garlands=True):
+ """gallery = (x0, x1): no frame or windows are drawn where the upper floor stands before the wall. breast = x of a chimney"""
+ H=HALL.H;b=bays(L,n);w=L/n;R0,S0,SP=.50,1.62,2.52;wins=[c for i,c in enumerate(b) if i not in skip];up=lambda x:gallery and gallery[0]-.05<x<gallery[1]+.05
+ off=lambda x,g=0:(door is not None and abs(x-door)<1.52+g) or (breast is not None and abs(x-breast)<1.0+g)
+ HALL.PLASTER='dcc391';HALL.ARCH=1.0;HALL.DOOR_R,HALL.DOOR_S=1.14,1.95;plaster(L,[(c,R0,S0,SP) for c in wins],door,.94,H-.08)
+ for c in wins:roundwin(c,R0,S0,SP)
+ for i in range(n+1):   # posts, with a long curved brace either side as on the front of the house
+  x=-L/2+i*w+(.15 if i==0 else -.15 if i==n else 0)
+  if off(x):continue
+  slab('W',pick(TIM),x,-.05,(H+.94)/2,.27,.22,H-.96,.04);slab('W',pick(TIM),x,T,(H+.94)/2,.25,.14,H-.96,.03)
+  if up(x):continue
+  for k in (-1,1):
+   if (i==0 and k<0) or (i==n and k>0) or off(x+k*.6):continue
+   beam3((x+k*.10,-.04,H-1.02),(x+k*.72,-.04,H-.22),.15,.12,pick(TIM),-.10);beam3((x+k*.10,T,H-1.02),(x+k*.72,T,H-.22),.15,.10,pick(TIM),-.10)
+  slab('W','7a4a28',x,-.12,1.16,.33,.10,.12,.03)
+ for i,cx in enumerate(b):   # a rail over the windows, V-braces and a short stud in the closed bays
+  if up(cx):continue
+  A,B=cx-w/2+.14,cx+w/2-.14
+  for y,d in ((-.03,.12),(T,.10)):
+   if not off(cx,.75):slab('W',pick(TIM),cx,y,H-.50,B-A,d,.13,.025)
+   if i in skip and not off(cx,.9) and not (deco and y<0):
+    slab('W',pick(TIM),cx,y,1.90,B-A,d,.13,.025);slab('W',pick(TIM),cx,y,(1.9+H-.5)/2,.15,d,H-2.4,.025)
+    for k in (-1,1):beam3((cx+k*.12,y,1.98),(cx+k*(B-A)*.44,y,H-.58),.13,d-.01,pick(TIM),0)
+  if i in skip and deco and not(door is not None and abs(cx-door)<1.9):deco(i,cx)
+  if garlands and i not in skip and not off(cx,.9):hops(cx-w/2+.25,cx+w/2-.25,H-.40,-.17,.10,i)
+ slab('W',TIM[2],0,-.08,H-.13,L-.02,.26,.28,.05);slab('W','7a4a28',0,-.20,H-.06,L-.04,.10,.12,.03);slab('W',TIM[2],0,T/2,H,L-.02,T+.24,.14,.04)
+ for i in range(round(L/.62)):slab('W',pick(TIM),-L/2+(i+.5)*L/round(L/.62),-.24,H-.17,.13,.14,.13,.025)
+ m=round(L/.27);q=L/m
+ for r_ in (0,1,2):   # three courses of flat red tiles with round ends, as on the roof outside
+  for i in range(m+(r_%2)):
+   x=-L/2+(i+(.5 if r_%2==0 else 0))*q
+   if abs(x)<L/2-.05:beam3((x,-.17+.02*r_,H+.33-.055*r_),(x+rr(-.01,.01),T+.02+.17*(2-r_),H+.02+.05*r_),q-.014,.045,pick(ROOF))
+ lathe_dir('C','b84e30',[(0,0),(.095,0),(.10,.02),(.10,L-.06),(0,L-.04)],(-L/2+.02,-.15,H+.31),(1,0,0),10)
+ if door is not None:
+  doorway(door);slab('W',TIM[0],door,-.10,H-.34,1.9,.08,.36,.05)
+  hops(door-1.5,door+1.5,H-.24,-.20,.24,9)
+def inn_corner(high_):
+ if not high_:
+  for i,(z,h) in enumerate(((0,.34),(.34,.27),(.61,.25))):slab('S',SAND[i],0,0,z+h/2,.66-.05*(i%2),.66-.05*((i+1)%2),h-.01,.05)
+  slab('W',TIM[0],0,0,.91,.72,.72,.12,.04)
+ else:
+  H=HALL.H;slab('W',TIM[0],0,0,(H+.96)/2,.46,.46,H-.96,.06);slab('W','7a4a28',0,0,H-.62,.56,.56,.13,.04);slab('W',TIM[2],0,0,H-.06,.64,.64,.42,.06)
+  lathe('C',ROOF[1],[(.46,0),(.47,.03),(.30,.09),(0,.12)],0,0,H+.15,12)
+def turned(x,y,z,h):lathe('W',pick(('8a5530','7a4a28')),[(.045,0),(.045,h*.10),(.024,h*.16),(.046,h*.38),(.026,h*.62),(.042,h*.72),(.026,h*.80),(.042,h*.90),(.042,h)],x,y,z,8)
+def gallery(x0,x1,doors,gz=2.36,D=.98):
+ """the upper floor: boards on carved brackets, turned balusters, the guest-room doors with numbers and lamps"""
+ n=round((x1-x0)/.24)
+ for i in range(n):slab('W',pick(('8a5a32','94633a','7f5230')),x0+(i+.5)*(x1-x0)/n,-D/2,gz-.03,(x1-x0)/n-.010,D,.06,.014)
+ slab('W',TIM[0],(x0+x1)/2,-D+.02,gz-.13,x1-x0,.14,.20,.035);slab('W','7a4a28',(x0+x1)/2,-D-.05,gz-.02,x1-x0+.06,.08,.09,.025)
+ m=round((x1-x0)/1.55)
+ for i in range(m+1):
+  x=x0+.10+i*(x1-x0-.2)/m;slab('W',TIM[1],x,-D/2,gz-.15,.15,D-.08,.16,.03);beam3((x,-.12,gz-.86),(x,-D+.12,gz-.22),.14,.14,TIM[0],-.12);slab('W',TIM[1],x,-.05,(gz+.90)/2,.20,.16,gz-.96,.03)
+  slab('W',TIM[0],x,-D+.05,gz+.42,.13,.13,.92,.03);ball('W','9c6938',x,-D+.05,gz+.94,.075,1,10,6)
+  if i<m:
+   a,c=x,x+(x1-x0-.2)/m;slab('W','8a5530',(a+c)/2,-D+.05,gz+.74,c-a-.12,.13,.07,.028);slab('W',TIM[1],(a+c)/2,-D+.05,gz+.08,c-a-.12,.08,.07,.02);k=7
+   for j in range(k):turned(a+(j+1)*(c-a)/(k+1),-D+.05,gz+.11,.60)
+   hops(a+.06,c-.06,gz+.70,-D-.05,.13,i+20)
+ for i,x in enumerate(doors):
+  h=1.26;slab('W',TIM[0],x,-.05,gz+h/2+.04,.92,.14,h+.10,.03)
+  for j in range(4):slab('W',pick(('8c3f2a','97472f','843a27')),x-.27+j*.18,-.13,gz+h/2,.172,.05,h-.08,.014)
+  for z in (.26,.94):slab('N',ironc,x-.02,-.165,gz+z,.62,.02,.05,.008)
+  ball('N',gold,x+.26,-.19,gz+.66,.035);lathe_dir('N',gold,[(0,0),(.095,0),(.10,.015),(0,.02)],(x,-.155,gz+.80),(0,-1,0),14)
+  for q in range(i+1):slab('N','4c2d1b',x+(q-i/2)*.035,-.18,gz+.80,.014,.01,.085,.003)
+  if i<len(doors)-1:axis(0,-.02,0);lantern((x+doors[i+1])/2,-.26,gz+.86,.62,(0,-.16));axis()
+def stairs(x0,x1,part,gz=2.36,D=.98,n=11):
+ """flight from the floor at x1 up to the gallery at x0, closed below with boards. part 'low' = up to the cut, 'high' = the rest"""
+ q=(x1-x0)/n;h=gz/n;cut=.95;lo=part=='low'
+ for i in range(n):
+  x=x1-(i+.5)*q;z=(i+1)*h;vis=z<=cut
+  if vis==lo:
+   slab('W',pick(('94633a','8a5a32')),x-.02,-D/2,z-.03,q+.07,D-.04,.06,.018);slab('W',TIM[1],x+q/2-.03,-D/2,z-h/2-.03,.04,D-.08,h-.04,.01)
+   grid('N',lambda u,v:shade('8c2f2c' if .10<v<.90 else gold,.96),lambda u,v,x=x,z=z:(x-q/2+(q+.045)*u,-D/2+(v-.5)*.52,z+.006),2,10)
+  a,b=(.02,min(z-.06,cut)) if lo else (cut,z-.06)
+  if b-a>.03:slab('W',pick(('7a4a28','845332','6f4224')),x,-D+.06,(a+b)/2,q-.008,.06,b-a,.012)
+ for i in range(0,n,2):
+  x=x1-(i+.5)*q;z=(i+1)*h
+  if (z<=cut)==lo:
+   if lo and z+.1>cut:continue
+   turned(x,-D+.08,z,.70 if not lo else min(.70,.93-z))
+ if lo:slab('W',TIM[0],x1+.04,-D+.08,.47,.17,.17,.94,.03);ball('W','9c6938',x1+.04,-D+.08,1.00,.10,1,12,7)
+ else:beam3((x1-(cut/h-.4)*q,-D+.08,cut+.55),(x0+.05,-D+.08,gz+.74),.10,.08,'8a5530');beam3((x1-cut/h*q,-D+.04,cut-.02),(x0,-D+.04,gz-.10),.07,.20,TIM[0])
