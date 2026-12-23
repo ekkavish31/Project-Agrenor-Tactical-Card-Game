@@ -28,7 +28,7 @@ Ten scenes are done. Before starting, read the one nearest to yours: `convoyPass
 | `js/field-r19-kit.js` | sculpted pieces: rock, wall, palisade, boards, column, tent, canopy, crystals, bones, brazier … |
 | `js/field-r19.js` | builds the place, photographs it once per camera turn, cuts out what people can walk behind |
 | `js/town3d/clay.js` | the clay surface, shared with the 3D town. Do not change it for one battle |
-| `js/field-host.js`, `js/town-battle.js` | draw the fight on top; the 2D field is the fallback |
+| `js/field-host.js`, `js/town-battle.js` | draw the fight on top; the plain code-drawn field is the fallback |
 | `docs/SET-PIECES-TH.md` | every field of a scene and the table of scenes |
 | `tools/simulate-tactics.cjs` | bot fights, one row per plan |
 | `tools/check-battle-scene.cjs` | builds the R19 place, opens the real fight, saves pictures |
@@ -87,7 +87,9 @@ Then run `test-set-pieces`, `test-flat-ai`, `test-flat-heights` and `test-field-
 
 ## Switches
 
-R19 is on for every `?scene=` that has an `S[id]`, on machines with a graphics chip. `&look=2d` keeps the old pictures, `&look=r19` forces the new ones, `&one=1` builds only one turn.
+The live 3D look is on for every battle, fixed scenes (`S[id]`) and random fields (`WILD` by biome and `?poi=`), on machines with a graphics chip. `&look=2d` shows the plain field drawn by code, `&look=r19` forces 3D.
+Random fields are checked with `node tools/check-battle-scene.cjs wild:<biome>[:<poi>][:<seed>]`.
+Higher ground stops spells and answers them (`js/field-live-hit.js`, skill `spell-vfx-levels`): stone colours come from the scene's `rock`.
 If the place is not ready in 12 seconds the fight starts in 2D and changes over when it is. Any failure keeps 2D without a message on screen, so read the console.
 
 ## Traps
@@ -97,6 +99,11 @@ If the place is not ready in 12 seconds the fight starts in 2D and changes over 
 - Night, mine and ember light were all too dark at first. Judge them in the fight picture, not in the view alone.
 - Blocked cells get no red tint in R19; the shape has to say it.
 - Build time on a real graphics card has not been measured. The cloud machine needs 10–18 seconds per view and says nothing about it.
+
+## Free camera (every battle since v98.1567)
+
+Three views (24° default, 36°, bird's eye with portraits), turned by hand, no turn buttons. `js/field-live.js` (camera, input), `js/field-live-gl.js` (drawing), `css/field-live.css` (HUD).
+A field seen this way can be looked at from every side: model the backs of things too. At 24° more ground hides behind walls than at 36°, so keep tall blocks off the cells a plan depends on.
 
 ## Finish
 

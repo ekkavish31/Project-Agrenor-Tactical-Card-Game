@@ -1,4 +1,4 @@
-/* v98.1564 · every per-picture size (CHARACTER_SCALE_ADJUST.frame) belongs to a real picture, is found from the address the battle uses, and leaves the weapon's length alone. Run: node tools/test-hero-proportions.cjs */
+/* v98.1568 · every per-picture size (CHARACTER_SCALE_ADJUST.frame) belongs to a real picture, is found from the address the battle uses, and leaves the weapon's length alone. Run: node tools/test-hero-proportions.cjs */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const w = {}; w.window = w.globalThis = w; vm.createContext(w);

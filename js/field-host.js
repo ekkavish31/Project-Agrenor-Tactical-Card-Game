@@ -30,18 +30,22 @@ function rotUV(u, v, t = ROT) { for (let k = 0; k < t; k++) { const a = 1 - v; v
 function unrotUV(u, v, t = ROT) { for (let k = 0; k < t; k++) { const a = v; v = 1 - u; u = a } return { u, v } }
 /* v98.316 · while the view turns, TURN = { th, pu, pv }: every position is rotated by the angle th about the pivot (old-view coords) before it is projected, so sprites orbit upright while the ground (a flat picture) is turned with the matching matrix */
 let TURN = null;
+/* the free 3D camera (js/field-live.js): while it is on, every point of the lattice is placed by it */
+const LIVE = () => window.FieldLive?.on ? window.FieldLive : null, liveY = px => px / (TerrainHeight.LEVEL_PX * TerrainHeight.STEP) * window.FieldLive.LV;
 /* v98.1100 · ART ROTATION follows the camera: when the turn animation passes 45° (the middle of the 90° turn) every view-dependent picture (unit facing, market stall variants) switches to the NEW view right then, while the ground goes on turning — it used to switch only after the animation ended, which looked like a late pop */
-const effRot = () => (TURN && Math.abs(TURN.th) >= Math.PI / 4 ? ROT + TURN.d + 4 : ROT) & 3;
-function rv(u, v) { const r = rotUV(u, v); if (!TURN) return r; const c = Math.cos(TURN.th), s = Math.sin(TURN.th), du = r.u - TURN.pu, dv = r.v - TURN.pv; return { u: TURN.pu + du * c - dv * s, v: TURN.pv + du * s + dv * c } }
-function projectFlat(u, v) { const r = rv(u, v); return { x: OXc + (r.u - r.v) * HWc, y: OYc + (r.u + r.v) * HHc } }
-function invFlat(x, y) { const a = (x - OXc) / HWc, b = (y - OYc) / HHc; return unrotUV((a + b) / 2, (b - a) / 2) }
+const effRot = () => LIVE() ? LIVE().quarter() : (TURN && Math.abs(TURN.th) >= Math.PI / 4 ? ROT + TURN.d + 4 : ROT) & 3;
+function rv(u, v) { if (LIVE()) return LIVE().rot(u, v); const r = rotUV(u, v); if (!TURN) return r; const c = Math.cos(TURN.th), s = Math.sin(TURN.th), du = r.u - TURN.pu, dv = r.v - TURN.pv; return { u: TURN.pu + du * c - dv * s, v: TURN.pv + du * s + dv * c } }
+/* a point z height units (TerrainHeight levels) above the flat lattice */
+function projectZ(u, v, z) { if (LIVE()) return LIVE().pt(u, v, liveY(z * TerrainHeight.LEVEL_PX)); const p = projectFlat(u, v); return { x: p.x, y: p.y - z * TerrainHeight.LEVEL_PX } }
+function projectFlat(u, v) { if (LIVE()) return LIVE().pt(u, v, 0); const r = rv(u, v); return { x: OXc + (r.u - r.v) * HWc, y: OYc + (r.u + r.v) * HHc } }
+function invFlat(x, y) { if (LIVE()) return LIVE().pick(x, y); const a = (x - OXc) / HWc, b = (y - OYc) / HHc; return unrotUV((a + b) / 2, (b - a) / 2) }
 /* depth for painter's order in view space (bigger = nearer the viewer) */
 window.FieldDepth = (u, v) => { const r = rv(u, v); return r.u + r.v };
 /* v98.284 · the same turned coordinates, and a prop's footprint in them (box rule of js/depth-style.js: in front when beyond the front edge on either axis) */
 window.FieldRot = (u, v) => rv(u, v);
 const propFp = (c, big) => { const s = big ? 2 : 1, a = rv(c.u, c.v), b = rv(c.u + s, c.v + s); return { u0: Math.min(a.u, b.u), u1: Math.max(a.u, b.u), v0: Math.min(a.v, b.v), v1: Math.max(a.v, b.v) } };
 /* lifted by the ground height; between two walkable cells the lift eases across the edge so a walk up a step reads as a step, not a teleport */
-function project(u, v) { const p = projectFlat(u, v); return window.FieldHeight ? { x: p.x, y: p.y - FieldHeight.liftAt(u, v) } : p }
+function project(u, v) { if (LIVE()) return LIVE().pt(u, v, window.FieldHeight ? liveY(FieldHeight.liftAt(u, v)) : 0); const p = projectFlat(u, v); return window.FieldHeight ? { x: p.x, y: p.y - FieldHeight.liftAt(u, v) } : p }
 function inv(x, y) { if (window.FieldHeight) { const c = FieldHeight.hit(x, y, window.TownBattle?.reach?.()); if (c) return { u: c.u + .5, v: c.v + .5 } } return invFlat(x, y) }
 function world(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - W / 2 - pan.x) / (scale * zoom) + WORLD_W / 2, y: (e.clientY - r.top - H / 2 - pan.y) / (scale * zoom) + WORLD_H / 2 } }
 const locations = [{ id: 'square', name: 'สนาม' }];
@@ -186,7 +190,14 @@ window.FieldHeight = (function () {
   const inQuad = (q, x, y) => { let s = 0; for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) & 3], c = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x); if (c !== 0) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c) } } return true };
   /* screen point (world px) → the front-most logical cell whose top contains it; with `prefer` (a Map of 'u,v' → reachable cell, the blue
      highlights, which are drawn over everything) a highlighted cell hidden behind higher ground still wins the click */
+  let liveQ = null, liveV = -1;
+  function hitLive(x, y, prefer) {
+    if (liveV !== LIVE().ver) { liveV = LIVE().ver; liveQ = []; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) liveQ.push({ u, v, d: FieldDepth(u + .5, v + .5), quad: FieldCellQuad(u, v).q }); liveQ.sort((a, b) => b.d - a.d) }
+    let first = null; for (const c of liveQ) { if (!inQuad(c.quad, x, y)) continue; const o = { u: c.u, v: c.v }; if (!prefer) return o; if (!first) first = o; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return o }
+    return first;
+  }
   function hit(x, y, prefer) {
+    if (LIVE()) return hitLive(x, y, prefer);
     let first = null;
     for (let k = meta.length - 1; k >= 0; k--) { const m = meta[k]; if (!inQuad(m.quad, x, y)) continue; let a = m.a, b = m.b; for (let t = 0; t < ROT; t++) { const na = b; b = n - 1 - a; a = na }
       const c = { u: a - R, v: b - R }; if (!prefer) return c; if (!first) first = c; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return c }
@@ -255,52 +266,7 @@ function paintGround() {
   /* soft shading toward the edge of the field */
   const cpt = project(.5, .5), rg = t.createRadialGradient(cpt.x, cpt.y, 160, cpt.x, cpt.y, 700); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.45)'); t.fillStyle = rg; t.fillRect(x0, y0, x1 - x0, y1 - y0);
 }
-/* v97.01 · props use the painted art already in the repo (village nature set + old tactics props), a variant per cell seed;
-   cactus and dead trees have no picture yet, so they (and any picture still loading) fall back to the code drawing below.
-   [file, size in world px, 'h' = height or 'w' = width] */
-const PA = 'assets/', PROP_ART = {
-  tuft: { _: [['tactics/props/wildflower-tuft', 36, 'w']] },
-  /* trees are ×2 (v97.01): a 2×2-cell block each */
-  tree: { forest: [['tactics/tree', 248, 'h'], ['village-town/nature/broadleaf', 248, 'h'], ['village-town/nature/old-oak', 240, 'h'], ['village-town/nature/tree-round', 208, 'h'], ['village-town/nature/w1-oak-tree', 248, 'h']],
-    _: [['tactics/tree', 256, 'h'], ['village-town/nature/broadleaf', 256, 'h'], ['village-town/nature/tree-round', 216, 'h'], ['village-town/nature/tree-round-2', 200, 'h'], ['village-town/nature/tree-blossom', 236, 'h'], ['village-town/nature/w1-autumn-tree', 236, 'h']] },
-  pine: { snow: [['village-town/edge/snow-pine-m', 264, 'h'], ['village-town/edge/snow-pine-l', 280, 'h'], ['village-town/nature/w1-snow-pine', 272, 'h']], _: [['tactics/props/pine', 280, 'h'], ['village-town/nature/tree-conifer', 256, 'h'], ['village-town/nature/w1-fir-tree', 268, 'h']] },
-  rock: { snow: [['village-town/edge/snow-rock-m', 54, 'w'], ['village-town/edge/snow-rock-s', 44, 'w']], hills: [['tactics/rock', 54, 'w'], ['tactics/props/standstone', 64, 'h'], ['village-town/nature/rock-cluster', 56, 'w']],
-    sand: [['tactics/rock', 52, 'w'], ['tactics/props/standstone', 62, 'h']], forest: [['tactics/props/mossrock', 54, 'w'], ['village-town/nature/rock-cluster', 56, 'w'], ['tactics/decor/mushrooms', 46, 'w'], ['tactics/props/log', 56, 'w'], ['tactics/stump', 46, 'w']],
-    swamp: [['tactics/props/mossrock', 52, 'w'], ['village-town/edge/coast-rocks-s', 56, 'w'], ['tactics/props/log', 54, 'w'], ['tactics/stump', 44, 'w']], _: [['tactics/rock', 52, 'w'], ['tactics/props/mossrock', 52, 'w'], ['village-town/nature/rock-cluster', 56, 'w']] },
-  boulder: { snow: [['village-town/edge/snow-rock-l', 66, 'w']], _: [['tactics/rock', 64, 'w'], ['tactics/props/mossrock', 64, 'w']] },
-  bush: { snow: [['village-town/edge/frozen-bush', 46, 'w']], _: [['village-town/nature/bush-small', 46, 'w'], ['tactics/props/bush', 52, 'w'], ['village-town/nature/w1-bush-flowers', 54, 'w']] },
-  pillar: { _: [['tactics/props/b1-ruined-pillar', 124, 'h'], ['tactics/pillar', 112, 'h']] },
-  wagon: { _: [['tactics/props/b1-wrecked-wagon', 190, 'w']] }, fallentree: { _: [['tactics/props/b1-fallen-tree', 200, 'w']] }, brokenwall: { _: [['tactics/props/b1-broken-wall', 190, 'w']] },
-  tent: { _: [['tactics/props/b1-tent-ruin', 84, 'w']] }, bones: { _: [['tactics/props/b1-bone-pile', 80, 'w']] }, iceblock: { _: [['tactics/props/b1-ice-block', 70, 'w']] }, barricade: { _: [['tactics/props/b1-barricade', 82, 'w']] },
-  deadtree: { _: [['village-town/nature/w1-dead-tree', 236, 'h'], ['village-town/nature/w1-swamp-willow', 236, 'h'], ['tactics/props/deadtree', 208, 'h']] },
-  /* v98.562 · the pumpkin garden (poi=patch) now uses the real pictures: pumpkin plants (assets/crops), hay bale, picket fence piece, scarecrow */
-  pumpkinPlant: { _: [['crops/pumpkin-4', 74, 'w'], ['crops/pumpkin-3', 68, 'w'], ['crops/pumpkin-4', 70, 'w']] }, hay: { _: [['village-town/decor/hay', 54, 'w']] }, fence: { _: [['village-town/decor/fence-picket', 62, 'w']] }, scarecrow: { _: [['scarecrow', 104, 'h']] },
-  /* v98.570 · town dressing for the street scenes (set-pieces TILE letters H S T k r z c L w V B F) — the village's own pictures */
-  house: { _: [['village-town/inn', 176, 'w'], ['village-town/shop', 176, 'w'], ['village-town/healer', 176, 'w']] },
-  stallR: { _: [['village-town/decor/market-stall-red', 104, 'w']] }, stallB: { _: [['village-town/decor/market-stall-blue', 104, 'w']] }, crates: { _: [['interior/crate-stack', 58, 'w']] },
-  barrel: { _: [['interior/keg', 44, 'w'], ['village-town/decor/v1-rain-barrel', 42, 'w']] }, sacks: { _: [['interior/sack-pile', 56, 'w']] }, cart: { _: [['village-town/decor/cart', 90, 'w']] },
-  lamp: { _: [['village-town/decor/lamp-post', 25, 'w']] }, well: { _: [['village-town/decor/well', 66, 'w']] }, vegstand: { _: [['village-town/decor/v1-veg-stand', 86, 'w']] },
-  bench: { _: [['village-town/decor/bench', 66, 'w']] }, flowerbox: { _: [['village-town/decor/flower-box', 56, 'w']] },
-  cactus: { _: [['tactics/props/b1-cactus', 84, 'h'], ['tactics/props/cactus', 72, 'h']] }   // deadtree / cactus pictures are planned (docs/ART-TODO.md): code drawing until they exist
-};
-const PIMG = {};
-function propImg(f) {
-  let im = PIMG[f]; if (im) return im.ok ? im : null;
-  im = PIMG[f] = new Image(); im.onload = () => {   /* the picture's base = lowest opaque row, so it stands on the cell centre */
-    try { const c = document.createElement('canvas'), w = c.width = 64, h = c.height = Math.max(8, Math.round(64 * im.naturalHeight / im.naturalWidth)), q = c.getContext('2d'); q.drawImage(im, 0, 0, w, h); const d = q.getImageData(0, 0, w, h).data; let b = h - 1; for (; b > 0; b--) { let hit = false; for (let x = 0; x < w; x++) if (d[(b * w + x) * 4 + 3] > 40) { hit = true; break } if (hit) break } im.base = (b + 1) / h } catch (e) { im.base = .97 }
-    im.ok = true }; im.src = PA + f + '.webp'; return null;
-}
-function propSpec(kind, s) { const set = PROP_ART[kind]; if (!set) return null; const list = set[FIELD.biome] || set._, sp = list[Math.floor(s * 997) % list.length] || null; if (!sp) return null; const r = window.AssetSize?.get(PA + sp[0] + '.webp'); return r ? [sp[0], Math.round(r * AssetSize.heroPx('battle')), sp[2]] : sp }   /* v98.576 · a picture's own size next to the hero (js/asset-size.js) wins over the table */
-/* v98.1090 · stable world-facing stalls: SW/NE art; SE/NW are horizontal mirrors.
-   rotUV maps SW → NW → NE → SE. Preserve each seed's original facing at ROT=0. */
-function marketStallView(kind, seed, rotation = effRot()) {
-  if (kind !== 'stallR' && kind !== 'stallB') return null;
-  const mirrored = seed * 1000 % 2 < 1, direction = (((rotation % 4) + 4) % 4 + (mirrored ? 3 : 0)) % 4;
-  const rear = direction === 1 || direction === 2;
-  return { file: 'village-town/decor/market-stall-' + (kind === 'stallR' ? 'red' : 'blue') + (rear ? '-ne' : ''), flip: direction === 1 || direction === 3, rear };
-}
-// Warm both views together; late rear downloads keep the existing front as a fallback.
-for (const color of ['red', 'blue']) for (const side of ['', '-ne']) propImg('village-town/decor/market-stall-' + color + side);
+/* the plain field, only for a machine that cannot draw the 3D one (js/field-r19.js) and for the field editor: every thing is drawn by code, no pictures (user, 23 Dec 2026: 2D art that became 3D leaves the game) */
 /* drawn size of a prop (for depth and occlusion boxes) */
 /* v98.1546 · R18: the photograph of the thing on cell c, or null (2D picture) */
 window.FieldR18Rot = () => ROT;
@@ -309,22 +275,17 @@ function r18Draw(ctx, p, sp, t, s) { ctx.save(); ctx.translate(p.x, p.y); if (sp
 function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * AK, h: b.h * AK } }
 window.FieldPropBox = propBox;   /* v98.1437 · read by the footprint check (S3) and tests */
 const CODE_BOX = { pumpkinPlant: { w: 58, h: 46 }, hay: { w: 58, h: 44 }, fence: { w: 60, h: 46 }, scarecrow: { w: 46, h: 96 } };   /* v98.332 · code-drawn garden props */
-function propBox0(kind, s, big) { const sp = propSpec(kind, s), im = sp && propImg(sp[0]); if (CODE_BOX[kind]) return CODE_BOX[kind]; if (!im) return big ? { w: 104, h: 190 } : { w: 52, h: 95 }; const ar = im.naturalWidth / im.naturalHeight; return sp[2] === 'h' ? { w: sp[1] * ar, h: sp[1] } : { w: sp[1], h: sp[1] / ar } }
+function propBox0(kind, s, big) { return CODE_BOX[kind] || (big ? { w: 104, h: 190 } : { w: 52, h: 95 }) }
 /* props are drawn every frame so they can sway; painter's order by view depth together with the units */
 function prop(ctx, kind, u, v, s, now, big) {
-  const sp = propSpec(kind, s), facing = marketStallView(kind, s), front = sp && propImg(sp[0]), im = facing ? (propImg(facing.file) || front) : front, c = big ? .5 : 0, p = project(u + .5 + c, v + .5 + c), sw = Math.sin(now * .0012 + s * 9) * 1.5;
-  if (im) {
-    const b = propBox(kind, s, big), tall = !facing && b.h > 90, flip = facing ? facing.flip : s * 1000 % 2 < 1, rx = big ? Math.min(78, b.w * .3) : Math.min(30, b.w * .42);
-    /* v98.325 · no ground shadow under props: it made trees, logs and barricades look like they float */
-    ctx.save(); ctx.translate(p.x, p.y + 3); if (tall) ctx.transform(1, 0, sw * (big ? .003 : .006), 1, 0, 0); if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(im, -b.w / 2, -b.h * (front?.base || im.base), b.w, b.h); ctx.restore(); return;
-  }
+  const c = big ? .5 : 0, p = project(u + .5 + c, v + .5 + c), sw = Math.sin(now * .0012 + s * 9) * 1.5;
   if (big) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(2, 2); ctx.translate(-p.x, -p.y); propCode(ctx, kind, u, v, s, now, p, sw); ctx.restore(); return }
   propCode(ctx, kind, u, v, s, now, p, sw);
 }
-/* the code drawings (no picture yet, or still loading) */
+
 function propCode(ctx, kind, u, v, s, now, p, sw) {
   if (['wagon', 'fallentree', 'brokenwall'].includes(kind)) kind = 'boulder'; else if (['tent', 'bones', 'iceblock', 'barricade'].includes(kind)) kind = 'rock';
+  if (['stallR', 'stallB', 'crates', 'barrel', 'sacks', 'cart', 'lamp', 'well', 'vegstand', 'bench', 'flowerbox', 'house'].includes(kind)) { ctx.fillStyle = '#7a5530'; ctx.fillRect(p.x - 16, p.y - 28, 32, 30); ctx.fillStyle = '#946a3c'; ctx.fillRect(p.x - 16, p.y - 34, 32, 8); ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 16, p.y - 34, 32, 36); return }
   const shadow = () => { };   /* v98.325 · props have no ground shadow */
   if (kind === 'tree' || kind === 'pine' || kind === 'deadtree') {
     const h = 64 + s * 26; shadow(20, 8);
@@ -364,16 +325,9 @@ function propCode(ctx, kind, u, v, s, now, p, sw) {
   }
   else if (kind === 'tuft') { ctx.strokeStyle = 'rgba(40,70,30,.55)'; ctx.lineWidth = 1.5; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(p.x + i * 4, p.y); ctx.lineTo(p.x + i * 5 + sw, p.y - 8); ctx.stroke() } }
 }
-/* tall grass / reeds in front of whoever stands there: painted clumps (v97.01), the old blades only while the picture loads */
-const COVER_ART = { forest: [['tactics/decor/fern', 62], ['tactics/ground/tallgrass', 64]], grass: [['tactics/ground/tallgrass', 64], ['village-town/nature/tall-grass', 58]], hills: [['tactics/ground/tallgrass', 60]],
-  swamp: [['tactics/ground/tallgrass', 62], ['tactics/decor/fern', 56]], snow: [['terrain/decal/grass-tufts', 58]], sand: [['tactics/ground/tallgrass', 56]] };
+/* tall grass / reeds in front of whoever stands there */
 function cover(ctx, c, now) {
-  const p = project(c.u + .5, c.v + .5), set = COVER_ART[FIELD.biome] || COVER_ART.grass, sp = set[Math.floor(c.seed * 997) % set.length], im = propImg(sp[0]);
-  if (im) {
-    const w = sp[1] * AK * (.9 + (c.seed * 13 % 1) * .25), h = w * im.naturalHeight / im.naturalWidth, sway = Math.sin(now * .002 + c.seed * 9) * .05;
-    ctx.save(); ctx.translate(p.x + (c.seed * 7 % 1 - .5) * 8, p.y + 5); ctx.transform(1, 0, sway, 1, 0, 0); if (c.seed * 31 % 1 < .5) ctx.scale(-1, 1);
-    ctx.drawImage(im, -w / 2, -h * (im.base || .97), w, h); ctx.restore(); return;
-  }
+  const p = project(c.u + .5, c.v + .5);
   const col = COVERC[FIELD.biome];
   ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const x = p.x - 20 + i * 5 + (c.seed * 7 % 3), sw = Math.sin(now * .002 + i + c.seed * 6) * 2.5, h = 12 + ((i * 7 + c.seed * 13) % 7); ctx.beginPath(); ctx.moveTo(x, p.y + 6 - Math.abs(i - 4) * 1.2); ctx.quadraticCurveTo(x + sw * .5, p.y - h * .5, x + sw, p.y - h); ctx.stroke() }
@@ -395,10 +349,10 @@ function waterFx(ctx, now) {
 }
 /* a logical cell's outline on its (possibly sloped) top, for town-battle's highlights */
 /* v98.1401 · the 4 screen corners of a cell on its real (sloped) surface + whether it is sloped — the white corner marks follow the slope with this */
-window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], PX = TerrainHeight.LEVEL_PX, P = (x, y, z) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - z * PX } };
+window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], P = projectZ;
   return { q: [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])], sloped: !(c[0] === c[1] && c[1] === c[2] && c[2] === c[3]) } } : null;
-window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], PX = TerrainHeight.LEVEL_PX;
-  const P = (x, y, z) => { const q = projectFlat(x, y); return { x: q.x, y: q.y - z * PX } }, q = [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])];
+window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0];
+  const P = projectZ, q = [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])];
   g.beginPath(); g.moveTo(q[0].x, q[0].y); for (let k = 1; k < 4; k++) g.lineTo(q[k].x, q[k].y); g.closePath() } : null;
 /* v98.325 · FieldOcc — ONE exact occlusion rule for everything drawn ON the ground (grid lines, cell tints, reach / range highlights, selection frames, editor rings), shared by the battle and the BG editor:
    a cell's overlay is clipped away wherever a taller cell IN FRONT of it (greater view depth) covers it. FieldOcc.draw(g, u, v, fn) runs fn() with that clip applied. */
@@ -409,13 +363,13 @@ function occBuild() {
   const PX = T.LEVEL_PX, n = F.n, Rr = F.R;
   for (let v = -Rr; v <= Rr; v++) for (let u = -Rr; u <= Rr; u++) {
     const c = T.corners(F.map, (v + Rr) * n + u + Rr), P = (x, y) => projectFlat(x, y), q = [P(u, v), P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)], avg = (c[0] + c[1] + c[2] + c[3]) / 4, mx = Math.max(...c);
-    const top = q.map((a, k) => ({ x: a.x, y: a.y - c[k] * PX })), xs = top.map(a => a.x), ys = top.map(a => a.y), info = { u, v, d: window.FieldDepth(u + .5, v + .5), avg, mx, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    const top = LIVE() ? [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b], k) => projectZ(u + a, v + b, c[k])) : q.map((a, k) => ({ x: a.x, y: a.y - c[k] * PX })), xs = top.map(a => a.x), ys = top.map(a => a.y), info = { u, v, d: window.FieldDepth(u + .5, v + .5), avg, mx, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
     OCC.cells.set(u + ',' + v, info);
     if (mx > .05) { info.hull = occHull(top.concat(q.map(a => ({ x: a.x, y: a.y })))); OCC.raised.push(info) }   /* top face + the body down to the ground line */
   }
 }
 function occOf(u, v) {
-  if (OCC.built !== OCC.frame) occBuild();
+  if (LIVE()) { if (OCC.live !== LIVE().ver) { occBuild(); OCC.live = LIVE().ver } } else if (OCC.built !== OCC.frame) occBuild();
   const me = OCC.cells.get(u + ',' + v); if (!me) return [];
   const out = []; for (const n of OCC.raised) { if (n.d <= me.d + .4 || n.avg <= me.avg + .2 || n.x1 < me.x0 || n.x0 > me.x1 || n.y1 < me.y0 || n.y0 > me.y1) continue; out.push(n.hull) } return out;
 }
@@ -466,6 +420,7 @@ window.FieldShadowClip = (g, u, v) => {
   g.beginPath(); for (const m of ok) { m.quad.forEach((q, k) => k ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath() } g.clip();
 };
 window.TownBattleExtras = () => {
+  if (LIVE()) return liveFronts();
   const out = [], ents = [], D = window.FieldDepth;
   const props = [];
   /* v98.1558 · R19: everything that stands on the field is cut from the photograph, cell by cell (rim walls and tall grass too); nothing is drawn twice while the picture turns */
@@ -486,6 +441,14 @@ window.TownBattleExtras = () => {
     const c = q.cell; if (hs.length) c._holes = hs; c._ha = (c._ha ?? 0) + ((hs.length ? 1 : 0) - (c._ha ?? 0)) * Math.min(1, dt * 9); if (!hs.length && c._ha < .02) c._holes = null }
   const occ = occluders(ents); const eds = window.FieldEdit?.items ? window.FieldEdit.items() : []; return out.concat(occ, eds);   /* BG editor rings sort with the units and props (v98.327) */
 };
+/* free camera: what stands between the camera and each fighter, laid over that fighter (thinned out round the body, so nobody is lost behind a rock) */
+function liveFronts() {
+  const st = window.TownBattle?.state?.(), L = LIVE(); if (!st || L.bird() > .5) return []; const list = [], us = [];
+  for (const u of st.units) { u._occ = false; u._occTiles = null; if (u.hp <= 0 && u.deadAt) continue; const y = liveY(FieldHeight.liftAt(u.vu, u.vv)), p = L.px(u.vu, u.vv, y), m = p.s * scale * zoom * (u.boss ? 1.4 : 1), w = 190 * m, h = 205 * m;
+    if (p.x < -w || p.x > W + w || p.y < -h || p.y > H + h) continue; list.push({ x: p.x - w / 2, y: p.y - h * .9, w, h, foot: [(u.vu - .5) * L.CELL, y, (u.vv - .5) * L.CELL] }); us.push(u) }
+  if (!list.length) return []; const F = L.gl.fronts(list), dpr = devicePixelRatio;
+  return us.flatMap((u, i) => { const c = F.out[i], q = list[i]; return c ? [{ d: window.FieldDepth(u.vu, u.vv) + 1e-4, draw: g => { g.save(); g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.drawImage(F.pic, c.x, c.y, c.w, c.h, q.x, q.y, q.w, q.h); g.restore() } }] : [] });
+}
 let fadeGround = null, fadeAt = 0, fadeT = 0, fadeMat = null;
 /* v97.14 · FFT-style turn: the whole field rotates in the ground plane. A turn of the ground by θ is an affine map on screen,
    M(θ) = P·R(θ)·P⁻¹ (P = screen vectors of one lattice step along u and v), applied to the canvas with the Web Animations API
@@ -552,8 +515,8 @@ compass.innerHTML = `<style>#fieldCompass{position:fixed;right:14px;bottom:14px;
 @media (max-width:820px){#fieldCompass{bottom:14px}#fieldCompass .hudb{--s:46px}#fieldCompass .cmp{width:84px;height:84px}}</style>
 <button class="hudb hudb-rot-left" data-d="-1" title="หมุนกล้องซ้าย (Q)" aria-label="หมุนกล้องซ้าย"></button><div class="cmp"><img class="fr" src="assets/ui/hud/compass-frame.webp" alt=""><img class="ro" src="assets/ui/hud/compass-rose.webp" alt=""><div class="nn"><span>N</span></div></div><button class="hudb hudb-rot-right" data-d="1" title="หมุนกล้องขวา (E)" aria-label="หมุนกล้องขวา"></button>`;
 let roseTurn = ROT * 90; const syncRose = () => { const el = compass.querySelector('.ro'); if (!el) return; let target = ROT * 90; while (target - roseTurn > 180) target -= 360; while (target - roseTurn < -180) target += 360; roseTurn = target; el.style.transform = 'rotate(' + target + 'deg)'; const nn = compass.querySelector('.nn'); if (nn) { nn.style.transform = 'rotate(' + target + 'deg)'; nn.firstChild.style.transform = 'rotate(' + -target + 'deg)' } };
-if (window.FieldHeight) { document.body.append(compass); syncRose() }
-const turnBy = d => { turnView(d); setTimeout(syncRose, 40); setTimeout(syncRose, 700) };
+if (window.FieldHeight && !window.FieldLive) { document.body.append(compass); syncRose() }
+const turnBy = d => { if (window.FieldLive) return; turnView(d); setTimeout(syncRose, 40); setTimeout(syncRose, 700) };
 compass.querySelectorAll('button').forEach(b => b.onclick = () => turnBy(+b.dataset.d));
 addEventListener('keydown', e => { if (e.target.closest?.('input,textarea') || e.repeat) return; const k = e.key.toLowerCase(); if (k === 'q') turnBy(-1); else if (k === 'e') turnBy(1) });
 /* v98.326 · ทดลองสนาม: this run came from the BG editor's test button — a small pill to go back to editing */
@@ -595,6 +558,15 @@ function resize() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * d
 addEventListener('resize', resize); resize();
 window.applyRenderScale = () => { cv.width = Math.round(W * devicePixelRatio); cv.height = Math.round(H * devicePixelRatio) };   /* v98.574 · js/perf-scale.js lowers the resolution when frames are slow (the fights had no such safety net) */
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, e => { if (ev !== 'pointermove' || e.buttons) window.__fieldTouchAt = performance.now() }, { capture: true, passive: true });
+/* one frame with the free camera: the 3D place · what lies on the ground · everything standing · the fighters and effects */
+function frameLive(t) {
+  const L = LIVE(), dpr = devicePixelRatio, k = dpr * scale * zoom; L.step(performance.now()); L.gl.scene();
+  const lay = pic => { g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, W, H) }, world_ = () => g.setTransform(k, 0, 0, k, dpr * (W / 2 + pan.x) - WORLD_W / 2 * k, dpr * (H / 2 + pan.y) - WORLD_H / 2 * k);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = window.FieldR18?.fill || '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height); lay(L.gl.picture());
+  world_(); window.TownBattle?.draw?.(g, t, 'ground'); lay(L.gl.cover()); world_(); window.TownBattle?.draw?.(g, t, 'rest');
+  g.setTransform(1, 0, 0, 1, 0, 0); if (window.FieldDiorama) FieldDiorama.grade(g, cv.width, cv.height, FIELD.biome, FIELD.night); if (FIELD.night) { g.fillStyle = 'rgba(14,20,55,.16)'; g.fillRect(0, 0, cv.width, cv.height) }
+  panel(t);
+}
 function frame(t) {
   OCC.frame++;
   window.__feDirtyGround = () => { groundCanvas = null };   // BG Editor: repaint the ground (blocked-cell tint) after a prop moved
@@ -605,8 +577,9 @@ requestAnimationFrame(frame);
      (the big fight maps were raster-bound and dipped hard). Any click, key, wheel or drag gives the full rate back for half a second. */
   if (window.TownBattle?.calm?.() && t - (frame.calmT || 0) < 30 && performance.now() - (window.__fieldTouchAt || 0) > 500) return; frame.calmT = t;
   if (TURN) stepTurn(performance.now());
-  if (!groundCanvas) paintGround();
+  if (!LIVE() && !groundCanvas) paintGround();
   window.TownBattle?.pre?.();
+  if (LIVE()) return frameLive(t);
   const dio = window.FieldDiorama && window.FieldHeight;
   g.setTransform(1, 0, 0, 1, 0, 0); if (groundCanvas?.fw) { g.fillStyle = window.FieldR18?.fill || '#2c3a1c'; g.fillRect(0, 0, cv.width, cv.height) } else if (dio) FieldDiorama.sky(g, cv.width, cv.height, FIELD.biome, FIELD.night, FQ.get('poi')); else { g.fillStyle = FIELD.biome === 'snow' ? '#9aa8b5' : '#1a2016'; g.fillRect(0, 0, cv.width, cv.height) }
   const k = devicePixelRatio * scale * zoom; g.setTransform(k, 0, 0, k, devicePixelRatio * (W / 2 + pan.x) - WORLD_W / 2 * k, devicePixelRatio * (H / 2 + pan.y) - WORLD_H / 2 * k);

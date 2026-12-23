@@ -169,18 +169,17 @@ void main(){
  sum+=vec3(1.6,3.8,6.)*(exp(-dot(cq,cq)/330.)+exp(-abs(cq.y)*.6-abs(cq.x)*.022)*.34)*(windup+rel)*.8;
  // ---- the water ball: it leaves the palm, a rough glossy sphere that spins and sheds drops, and flies to the target (the references: a glowing turbulent ball of water with drips) ----
  if(t>=.90&&t<u_hit+.05){
-  float f=sat((t-.90)/max(.05,u_hit-.90)),age=t-.90,gone=1.-smoothstep(u_hit-.01,u_hit+.05,t);
+  float f=sat((t-.90)/max(.05,u_hit-.90));f=mix(f,f*f,.5);float age=t-.90,gone=1.-smoothstep(u_hit-.01,u_hit+.05,t);
   vec2 center=mix(caster,target,f);
   vec2 rel=px-center;float Rb=35.*sk;
-  // v98.1544 · a surging bolt of water (was a glass marble): blunt foaming head, a twisting body, a tail that tears into drops
+  // v98.1544 · a surging bolt of water (was a glass marble): blunt foaming head, a straight body, a tail that runs out to a point and tears into drops
   float bkB=dot(-rel,dir),sdB=dot(rel,nor),LB=min(300.*sk,40.*sk+u_dist*f);
   vec4 bolt=vec4(0.);vec2 boltN=vec2(0.);
   if(bkB>-Rb*1.2&&bkB<LB&&abs(sdB)<80.*sk){
    float x=max(bkB,0.)/LB;
-   float sw=sin(bkB*.045/sk-age*40.)*7.*sk*smoothstep(.05,.6,x)+(n3(vec3(bkB*.022/sk-age*14.,2.,u_seed*9.))-.5)*30.*sk*smoothstep(.05,.8,x);
-   float y=sdB-sw,w=Rb*(bkB<0.?sqrt(max(0.,1.-pow(bkB/Rb,2.))):pow(max(0.,1.-x),.6)*(1.+.28*sin(sat(x*3.2)*3.1416)));
-   float st=fbm(vec3(bkB*.018/sk-age*15.,y*.075/sk+sin(bkB*.03/sk-age*26.)*.9,age*4.));
-   float rag=(fbm(vec3(bkB*.05/sk-age*22.,y*.07/sk,age*5.))-.5)*(.45+1.7*x);
+   float y=sdB,w=Rb*(bkB<0.?sqrt(max(0.,1.-pow(bkB/Rb,2.))):pow(max(0.,1.-x),.85)*(1.+.22*sin(sat(x*3.2)*3.1416)));
+   float st=fbm(vec3(bkB*.010/sk-age*20.,y*.105/sk,age*4.));
+   float rag=(fbm(vec3(bkB*.022/sk-age*26.,y*.11/sk,age*5.))-.5)*(.40+1.1*x);
    float e=abs(y)/max(w,.5)+rag;
    float cov=(1.-smoothstep(.86,1.,e))*(1.-smoothstep(.82,1.,x));
    float foam=sat(smoothstep(.62,.95,e+(st-.5)*.8)+(1.-smoothstep(-Rb*.75,-Rb*.05,bkB))*smoothstep(.35,.55,st+.12));
@@ -191,19 +190,19 @@ void main(){
   // the wake: a drag of mist and drops shed behind the ball
   for(int k=0;k<22;k++){
    float fi=float(k),back=(14.+hash(fi)*170.)*sk*(.4+.6*f);
-   vec2 c=center-dir*back+nor*((hash(fi+3.)-.5)*52.*sk*1.7*(.4+back/(170.*sk)))+vec2(0.,pow(back/(170.*sk),2.)*34.*sk+sin(age*30.+fi)*2.);
+   vec2 c=center-dir*back+nor*((hash(fi+3.)-.5)*52.*sk*1.7*(.4+back/(170.*sk)));
    float rr=(2.+hash(fi+5.)*3.8)*sk*(1.-back/(260.*sk));vec2 dd=(px-c)/rr;
    float blob=1.-smoothstep(.6,1.,length(dd));
    vec3 col=mix(vec3(.12,.65,1.25),vec3(2.4,3.1,3.7),exp(-pow(length(dd-vec2(-.3,-.35)),2.)*5.));
    float aa=blob*(1.-back/(200.*sk))*gone*.9;
    wc=mix(wc,col,aa);wa=max(wa,aa);
-   float tl=segment(px,c,c-dir*(back*.06+6.*sk));sum+=vec3(.3,.8,1.1)*exp(-tl*tl/(rr*rr*.7))*gone*.25*(1.-back/(220.*sk));
+   float tl=segment(px,c,c-dir*(back*.22+14.*sk));sum+=vec3(.3,.8,1.1)*exp(-tl*tl/(rr*rr*.7))*gone*.25*(1.-back/(220.*sk));
   }
   {   // soft mist trailing the ball
    float bk=dot(-rel,dir),sd2=dot(rel,nor);
    if(bk>0.&&bk<260.*sk&&abs(sd2)<70.*sk){
-    float k=bk/(260.*sk),mn=fbm(vec3(bk*.04-age*10.,sd2*.07,age*.8));
-    float m=exp(-pow(sd2/((22.+55.*k)*sk),2.))*(1.-k)*smoothstep(.34,.7,mn);
+    float k=bk/(260.*sk),mn=fbm(vec3(bk*.013/sk-age*18.,sd2*.13/sk,age*.8));
+    float m=exp(-pow(sd2/((24.+16.*k)*sk),2.))*(1.-k)*smoothstep(.34,.7,mn);
     sum+=vec3(.25,.85,1.4)*m*gone*.55;
    }
   }

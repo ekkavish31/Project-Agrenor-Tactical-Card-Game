@@ -108,7 +108,7 @@ void main(){
   let P = null;
   const program = () => P || (root.EvolveGL?.HEAD && root.VfxGL ? P = root.VfxGL.make({ frag: root.EvolveGL.HEAD + FRAG }) : null);
   /* the light of the scene is drawn away while the spell gathers and while the whirl stands */
-  function dim(g, k) { if (k <= .005) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; g.fillStyle = '#0b0610'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore() }
+  function dim(g, k) { if (k <= .005) return; if (root.FieldImpact) root.FieldImpact.dim = k; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; g.fillStyle = '#0b0610'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore() }
   /* embers thrown up by the finishing burst, falling slowly over the whole area */
   function embers(g, b, T, s, n) {
     if (b <= 0) return;
