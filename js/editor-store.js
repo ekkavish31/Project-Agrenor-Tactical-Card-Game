@@ -171,7 +171,7 @@
     'project-a-bgm-v24', 'project-a-sfx', 'project-a-field-grid', 'project-a-field-grid2', 'project-a-fp-float', 'project-a-fs', 'project-a-gart', 'project-a-gart-ring', 'project-a-grid-mode', 'project-a-grid-show',
     'project-a-ground-brush', 'project-a-lock-ratio', 'project-a-manager-mode', 'project-a-ramp', 'project-a-sharp', 'project-a-sharp-amt', 'project-a-place-clipboard-v1', 'project-a-layout-sync-v1',
     'projectA.autoRes', 'projectA.battleSnap', 'projectA.bump', 'projectA.csAuto', 'projectA.cursor', 'projectA.dev', 'projectA.editQuality', 'projectA.fbDuel', 'projectA.fbHudMin', 'projectA.fieldRot',
-    'projectA.github', 'projectA.hd2d', 'projectA.mood', 'projectA.precached', 'projectA.renderStep', 'projectA.skipIntro', 'projectA.texelNorm', 'projectA.texelStats',
+    'projectA.autoTest', 'projectA.github', 'projectA.hd2d', 'projectA.mood', 'projectA.perfReports', 'projectA.precached', 'projectA.renderStep', 'projectA.skipIntro', 'projectA.texelNorm', 'projectA.texelStats',
     'projectA.touchUI', 'projectA.resumeLast', 'projectA.wipShown', 'projectA.wmFight', 'projectA.worldScale', 'scale-lineup-filter-v1', 'scale-lineup-hidden-v1', 'scale-lineup-subfilter-v1', 'studio.dockH', 'studio.dockMin', 'studio.filesOpen',
     'editor-last-tab', 'editor-ui-memory-v1', 'editor-tab-url-v1', 'lineup.collapsed', 'pose-sheet-qa-vert-open', 'lineup.inspFolded', 'lineup.rtOpen', 'lineup.standU', 'lineup.vp', 'proc-motion-walk-reset-v98.640', 'project-a-village-group-clip-v1', 'project-a-village-repo-assets-v1'];
   /* v98.1488 · the lore-scale map preview (world-map.html?world=lore · js/world-state.js) plays on a copy of the save: a try-out on this browser, never backed up or pushed */
