@@ -2,7 +2,7 @@
 // ควรเอา hud ตอน 2d กลับมาให้หมด"). The same pieces, words and places on screen as village-town.html + js/town-ux.js + js/town-menu.js:
 //   · the town's name at the top left (PROJECT A / VILLAGE · หมู่บ้านเฟิร์นเวล)
 //   · the help line and the status box at the bottom left (always there, like 2D)
-//   · (v98.1563: no place card any more — the light at a place's door shows the way in, js/town3d/doorglow.js)
+//   · (v98.1564: no place card any more — the light at a place's door shows the way in, js/town3d/doorglow.js)
 //   · the "enter?" window docked to the bottom edge with the place's picture and its line (ยังไม่เข้า · ใช้บริการ / เข้าไปข้างใน), Space = yes
 //   · "หยุดเดิน · Esc" while walking somewhere · the short toast in the middle ("มุ่งหน้าไป…", "เข้าสู่…")
 //   · the town map (แผนที่ · M): a picture of the whole town with a pin on every place (click = walk there) and "● คุณอยู่ที่นี่"

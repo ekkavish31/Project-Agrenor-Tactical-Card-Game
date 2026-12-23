@@ -8,11 +8,12 @@
 // Everything is laid from a fixed seed, so the town looks the same at every visit.
 import { thinFoliage } from './scene.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
+import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
 export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
 
-export async function loadR18(THREE) {
+export async function loadR18(THREE, { sculpt = false } = {}) {
 const TL=new THREE.TextureLoader(),aniso=t=>{t.anisotropy=8;return t};
 const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'));t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
 const groundTex=async n=>{const t=aniso(await TL.loadAsync('assets/terrain/ground/'+n+'.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t};
@@ -150,7 +151,7 @@ gmat.onBeforeCompile=sh=>{
  yardDirt*=clamp(baseLum/.18,.63,1.12);
  diffuseColor.rgb=mix(result,yardDirt,yard*.92);
  `);
- clayGround(THREE,sh);
+ clayGround(THREE,sh,sculpt?{calm:4.5,lump:.8}:{});
 };gmat.customProgramCacheKey=()=>'fernvale-r18-ground-clay';gmat.needsUpdate=true;
 
 // ---- geometry collected per 24 m ground cell, so the camera skips what it cannot see
@@ -167,7 +168,8 @@ class Geo{
 }
 const borderStones=[],decorBushes=[],greenGeo=new Geo(),flowerGeo=new Geo(),stoneGeo=new Geo(),fieldGeo=new Geo(),roofGeo=new Geo();
 const stoneMat=new THREE.MeshStandardMaterial({map:paint,normalMap:relief,normalScale:new THREE.Vector2(.67,.67),roughnessMap:rough,vertexColors:true,roughness:.96,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-clayWalls(THREE,stoneMat,{lean:0,calm:.85,lump:.42});
+clayWalls(THREE,stoneMat,sculpt?{lean:0,calm:1,lump:.75,sheen:.68,mip:6}:{lean:0,calm:.85,lump:.42});if(sculpt)stoneMat.normalScale.set(.12,.12);
+const bits=sculpt?makeBlobs(THREE):null,soft=(c,k)=>c.map(v=>Math.min(1,v*k));
 const plantMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),soilMat=new THREE.MeshStandardMaterial({map:dirt,roughness:1,vertexColors:true,side:THREE.DoubleSide});
 // ---- plants
 const greenPal=[0x667742,0x87924c,0x4c633b,0x344b2c,0x9c9d50,0x6c783e,0x546435].map(v=>new THREE.Color(v).toArray());
@@ -179,10 +181,12 @@ function leaf(x,y,z,a,h,w,bend,geo=greenGeo,col=choose(greenPal)){
  if(low){const base=P(0,0);geo.tri(base,pts[2],pts[6],[dark,col,tip]);geo.tri(base,pts[6],pts[3],[dark,tip,col]);return}   // phones: two triangles a blade
  geo.tri(pts[0],pts[1],pts[2],[dark,dark,col]);geo.tri(pts[0],pts[2],pts[3],[dark,col,col]);geo.tri(pts[3],pts[2],pts[4],[col,col,tip]);geo.tri(pts[3],pts[4],pts[5],[col,tip,tip]);geo.tri(pts[5],pts[4],pts[6],[tip,tip,tip]);
 }
-function tuft(x,z,scale=1){let size=rand(.7,1.24)*scale;for(let k=0;k<rand(5,11);k++)leaf(x+rand(-.065,.065)*size,0.015,z+rand(-.065,.065)*size,rand(0,6.283),rand(.055,.18)*size,rand(.015,.043)*size,rand(.034,.115)*size)}
-function rosette(x,z,s=1){for(let i=0;i<rand(5,9);i++)leaf(x,.018,z,rand(0,6.283),rand(.045,.13)*s,rand(.05,.10)*s,rand(.11,.24)*s)}
+function tuft(x,z,scale=1){if(bits?.in(x,z)){const n=3+Math.floor(rnd()*3),t=rand(0,6.28);for(let k=0;k<n;k++){const a=t+k*6.283/n,h=rand(.07,.13)*scale;bits.add(x+Math.sin(a)*.045*scale,h*.62,z+Math.cos(a)*.045*scale,[.030*scale,h,.030*scale],rand(.25,.6),a,soft(choose(greenPal),1.25))}return}
+ let size=rand(.7,1.24)*scale;for(let k=0;k<rand(5,11);k++)leaf(x+rand(-.065,.065)*size,0.015,z+rand(-.065,.065)*size,rand(0,6.283),rand(.055,.18)*size,rand(.015,.043)*size,rand(.034,.115)*size)}
+function rosette(x,z,s=1){if(bits?.in(x,z)){for(let k=0;k<5;k++){const a=k*1.2566+x*9;bits.add(x+Math.sin(a)*.085*s,.05*s,z+Math.cos(a)*.085*s,[.045*s,.018*s,.09*s],-.35,a,soft(choose(greenPal),1.2))}return}
+ for(let i=0;i<rand(5,9);i++)leaf(x,.018,z,rand(0,6.283),rand(.045,.13)*s,rand(.05,.10)*s,rand(.11,.24)*s)}
 const mossPal=[0x67743a,0x82884a,0x526735,0x5d7d3e,0x9c9950].map(v=>new THREE.Color(v).toArray());
-function mossClump(x,z,s=1){
+function mossClump(x,z,s=1){if(bits?.in(x,z)){for(let k=0;k<3;k++)bits.add(x+rand(-.1,.1)*s,.02,z+rand(-.1,.1)*s,[rand(.05,.09)*s,.035*s,rand(.05,.09)*s],0,rand(0,6),choose(mossPal));return}
  for(let i=0;i<rand(9,17);i++){
  let a=rand(0,6.283),r=rand(.016,.064)*s,xx=x+rand(-.12,.12)*s,zz=z+rand(-.11,.11)*s,y=rand(.014,.052)*s,col=choose(mossPal);
  // Small convex rounded leaves: low, rounded clusters rather than vertical needles.
@@ -192,7 +196,7 @@ function mossClump(x,z,s=1){
  }
 }
 const petalPal=[0xe3b54e,0xdcb36b,0xdad4bf,0xc59162,0xb09bb3,0xdbd1a5].map(v=>new THREE.Color(v).toArray());
-function bloom(x,z,s=1,c=choose(petalPal)){
+function bloom(x,z,s=1,c=choose(petalPal)){if(bits?.in(x,z)){const y=rand(.13,.2)*s,r=.05*s,t=rand(0,6);bits.add(x,y*.5,z,[.014*s,y*.55,.014*s],0,0,soft(greenPal[2],1.3));for(let k=0;k<5;k++){const a=t+k*1.2566;bits.add(x+Math.sin(a)*r,y,z+Math.cos(a)*r,[r*.62,r*.36,r*.72],-.25,a,soft(c,1.12))}bits.add(x,y+r*.22,z,[r*.45,r*.38,r*.45],0,0,[.62,.36,.08]);return}
  const y=rand(.14,.26)*s,dx=rand(-.035,.035),dz=rand(-.035,.035);
  leaf(x,.02,z,Math.atan2(dz,dx),y,.023*s,Math.hypot(dx,dz),greenGeo,greenPal[2]);
  const cx=x+dx,cz=z+dz,rad=rand(.046,.072)*s,p0=[cx,y+.02,cz];
@@ -218,14 +222,14 @@ function pavingStone(x,z,pol){
  const center=[pol.reduce((a,p)=>a+p[0],0)/pol.length,pol.reduce((a,p)=>a+p[1],0)/pol.length];
  // Truncate each angular corner, then bevel the top perimeter; the carved slab is an actual mesh.
  const trim=(p,q,f)=>[mix(p[0],q[0],f),mix(p[1],q[1],f)];
- const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
+ const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=sculpt?rand(.20,.30):rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
  const shrink=rand(.943,.975),h=rand(.018,.037)+.034,tone=rand(.52,.80),rgb=choose([[.88,.95,1.02],[.76,.88,.98],[.94,.96,.96],[1,.97,.85],[.86,.96,.90],[.91,.88,.81]]);
- const damp=.92+.08*Math.sin(x*.38+z*.27)*Math.cos(z*.61-x*.22);const col=rgb.map((v,i)=>v*tone*damp*(i===1?1.018:1)),uScale=rand(.135,.205),vScale=rand(.25,.37),ux=rand(.505,.744-uScale),uy=rand(.015,.485-vScale);
+ const damp=.92+.08*Math.sin(x*.38+z*.27)*Math.cos(z*.61-x*.22);const col=rgb.map((v,i)=>v*tone*damp*(i===1?1.018:1)*(sculpt?[.80,.74,.64][i]:1)),uScale=rand(.135,.205),vScale=rand(.25,.37),ux=rand(.505,.744-uScale),uy=rand(.015,.485-vScale);
  const P=(p,t,y)=>[mix(center[0],p[0],t),y,mix(center[1],p[1],t)];
  const uv=ring.map(p=>[ux+uScale*(.5+(p[0]-center[0])/(w+.001)),uy+vScale*(.5+(p[1]-center[1])/(d+.001))]);
  const bot=ring.map(p=>P(p,shrink,.031)),mid=ring.map(p=>P(p,shrink,.039)),top=ring.map(p=>P(p,shrink*.968,h+rand(-.005,.007)));
  const peak=[center[0]+rand(-.015,.015),h+rand(.004,.010),center[1]+rand(-.014,.014)];
- const round=ring.map(p=>{const x=p[0]-center[0],z=p[1]-center[1],l=Math.hypot(x,z)||1;return[x/l*.62,1,z/l*.62]});   // pillow-shaped, like a pressed lump of clay
+ const round=ring.map(p=>{const x=p[0]-center[0],z=p[1]-center[1],l=Math.hypot(x,z)||1,k=sculpt?1.05:.62;return[x/l*k,1,z/l*k]});   // pillow-shaped, like a pressed lump of clay
  for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;const side=col.map(v=>v*.9);
  
  if(!low){stoneGeo.tri(mid[i],top[i],top[j],side,[uv[i],uv[i],uv[j]]);stoneGeo.tri(mid[i],top[j],mid[j],side,[uv[i],uv[j],uv[j]]);}
@@ -325,7 +329,7 @@ for(const f of L.beds||[]){
  const pal=[choose(petalPal),choose(petalPal),choose(petalPal)];
  for(let x=-a+.18;x<a-.1;x+=.24){const g=pal[Math.floor((x+a)/1.3)%3];
   for(const [z,k] of [[b*.52,0],[b*.08,1],[-b*.42,2]]){const q=loc(x+rand(-.08,.08),z+rand(-.07,.07));if(blockers.hit(...q,.05))continue;
-   if(k===0){for(let i=0;i<7;i++)leaf(q[0]+rand(-.06,.06),.06,q[1]+rand(-.06,.06),rand(0,6.28),rand(.26,.52),rand(.05,.095),rand(.08,.2));if(rnd()<.55)bloom(q[0],q[1],rand(1.9,2.5),g)}
+   if(k===0){if(bits?.in(...q)){tuft(q[0],q[1],rand(1.7,2.3))}else for(let i=0;i<7;i++)leaf(q[0]+rand(-.06,.06),.06,q[1]+rand(-.06,.06),rand(0,6.28),rand(.26,.52),rand(.05,.095),rand(.08,.2));if(rnd()<.55)bloom(q[0],q[1],rand(1.9,2.5),g)}
    else if(k===1){rosette(q[0],q[1],rand(1.6,2.3));bloom(q[0]+rand(-.07,.07),q[1]+rand(-.07,.07),rand(1.6,2.1),g)}
    else{tuft(q[0],q[1],rand(1.1,1.7));for(let i=0;i<2;i++)bloom(q[0]+rand(-.1,.1),q[1]+rand(-.08,.08),rand(1.2,1.6),rnd()<.8?g:choose(petalPal))}}}
  for(let x=-a+.7;x<a-.6;x+=rand(1.5,2.6))if(rnd()<.6)decorBushes.push([...loc(x,b*.25),rand(.17,.27),rand(0,6.28),rnd()<.5?'plant-bush-flowers':'plant-bush']);
@@ -400,6 +404,7 @@ for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i
  for(const p of pebbles){const k=Math.floor(p[0]/24)*1000+Math.floor(p[1]/24);(cells.get(k)||cells.set(k,[]).get(k)).push(p)}
  for(const list of cells.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,z,r,sc],i)=>{d.position.set(x,r*.25,z);d.scale.set(r,r*.5,r*sc);d.rotation.set(rand(-.2,.2),rand(0,6.283),rand(-.2,.2));d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,choose(tones))});m.name='r18-pebbles';m.receiveShadow=true;m.computeBoundingSphere();S.add(m)}}
 
+bits?.mesh(S);
 return {soil:soilMat,tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)&&o.geometry?(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1):0),0)};
 }
 

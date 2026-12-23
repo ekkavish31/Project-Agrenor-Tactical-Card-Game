@@ -136,7 +136,7 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
               {bubbles:true, pointerType, clientX:innerWidth/2+60, clientY:innerHeight/2, button:0}));
           } finally { ShiftWalk.lock(false); path=[]; destination=null }
         }
-        const h = heroSp.scale.y * 384 / 672 * innerHeight / (C.top-C.bottom);
+        const h = heroSp.scale.y * 384 / 672 * innerHeight / (C.isPerspectiveCamera ? -2 * heroSp.position.clone().applyMatrix4(C.matrixWorldInverse).z * Math.tan(C.fov * Math.PI / 360) : C.top-C.bottom);   // px a metre where the hero stands
         // Measure the actual canvas flip. Three.Sprite ignores the sign of scale.x.
         const signs = {};
         const g = heroSp.material.map.image.getContext('2d'), drawImage = g.drawImage;

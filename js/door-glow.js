@@ -1,4 +1,4 @@
-/* v98.1563 · DoorGlow — the light that marks a way in (user, 23 Dec 2026: no building highlight and no place card under the mouse; light at the entrance instead).
+/* v98.1564 · DoorGlow — the light that marks a way in (user, 23 Dec 2026: no building highlight and no place card under the mouse; light at the entrance instead).
    One picture for both maps, written once in GLSL:
      · 3D town (village-3d.html): js/town3d/doorglow.js puts GLSL on the ground in front of every door
      · 2D village (village-town.html): begin(t) renders the picture once per frame in a small WebGL canvas, stamp(g, x, y, on, du, dv) puts it at an entrance (js/town-ux.js)

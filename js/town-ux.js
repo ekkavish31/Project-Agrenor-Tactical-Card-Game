@@ -97,7 +97,7 @@ function entry(o){const a=center(o);if(o.entry){const e=gridEntry(o,o.entry);ret
 door=entry;
 /* v91.71 · the label as drawn: pin (r 11) + name box (text width + 22, 25 high). Returns the place whose label is under world point p (topmost); only `onlyId` when given. */
 /* v98.1111 · INTERACT ZONE: a place is "pointed at" (door cursor, click to enter) only inside the zone round its entrance (auraPlace · AURA_R in village-town.html).
-   v98.1563 · user: no outline on the building and no place card under the mouse. Every entrance has its own light on the ground (js/door-glow.js · WebGL); it brightens for the place
+   v98.1564 · user: no outline on the building and no place card under the mouse. Every entrance has its own light on the ground (js/door-glow.js · WebGL); it brightens for the place
    that is pointed at (building or entrance), walked to, or stood at. The outline is left for the editor only. */
 let hoverSoft=false;const zoneAt=p=>{try{return typeof auraPlace==='function'?auraPlace(p):null}catch(e){return null}};
 const glowOn=new Map();let glowT=0;

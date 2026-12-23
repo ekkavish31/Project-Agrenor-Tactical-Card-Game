@@ -1,4 +1,4 @@
-/* node tools/test-door-glow.cjs · v98.1563 · 2D village: the mouse over a building draws no outline and opens no place card; the light at its entrance brightens instead.
+/* node tools/test-door-glow.cjs · v98.1564 · 2D village: the mouse over a building draws no outline and opens no place card; the light at its entrance brightens instead.
    The same rule on the 3D page is checked in its source (the 3D town is too heavy for this suite; played by tools/e2e-village-3d.cjs). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), ROOT = path.join(__dirname, '..');

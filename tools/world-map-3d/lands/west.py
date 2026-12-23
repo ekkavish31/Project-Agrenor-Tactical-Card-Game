@@ -25,6 +25,16 @@ dT=np.hypot(tx-TREE[0],tz-TREE[1])
 dTe=np.hypot((tx-TREE[0])*0.85,(tz-TREE[1])*1.18)
 sdT=(112-dTe)+warpn(26,131,24)+warpn(8,141,7)+warpn(3,145,2,2)
 sdn=np.maximum(sdn,sdT)
+# v6.6 · a string of small islands from the archipelago to the World Tree island: three loose, winding lines that thin out and swell
+rc=np.random.default_rng(66); CH=[]
+for (x0,z0),(x1,z1),bow,m in (((-2330,-250),(-2735,-150),-70,11),((-2320,60),(-2740,-70),45,12),((-2340,330),(-2790,40),110,11)):
+    for k in range(m):
+        a=(k+rc.uniform(.1,.9))/m; CH.append((x0+(x1-x0)*a+rc.normal()*12,z0+(z1-z0)*a+bow*np.sin(3.1416*a)+rc.normal()*20,rc.choice([5,7,9,13,18],p=[.25,.28,.22,.16,.09])))
+nA=warpn(16,161,5)+warpn(5,171,2)
+for cx,cz,rr in CH:
+    if np.hypot(cx-TREE[0],cz-TREE[1])<128: continue
+    th=rc.uniform(0,3.14); ex=rc.uniform(1.0,1.9); u=(tx-cx)*np.cos(th)+(tz-cz)*np.sin(th); v=-(tx-cx)*np.sin(th)+(tz-cz)*np.cos(th)
+    sdn=np.maximum(sdn,rr-np.hypot(u/ex,v*ex**.4)+nA*min(1,rr/9))
 land=sdn>0
 lab2,n2=nd.label(land)
 area=nd.sum(np.ones_like(sdn),lab2,range(1,n2+1))*TK*TK
@@ -51,13 +61,28 @@ hl=np.where(T==2,base+mount+0.3*hill,np.where(T==1,base+hill,base+0.4*hill))
 hl=np.where(T==3,base+5.5*ss(10,75,din)*(0.8+0.2*hil)+0.6*hill,hl)
 ch=(3.5+4*hil)*cliff
 hl=np.maximum(hl,ch*ss(0,1.6,din))
+# v6.6 · mountains on the large islands (ridged massifs, wide foot) and small volcanoes with a crater
+def massif(cx,cz,rx,rz,ang,H,seed):
+    u=((tx-cx)*np.cos(ang)+(tz-cz)*np.sin(ang))/rx+warpn(40,seed,.16); v=(-(tx-cx)*np.sin(ang)+(tz-cz)*np.cos(ang))/rz+warpn(40,seed+5,.16); q=np.hypot(u,v)
+    rg=1-np.abs(warpn(26,seed+9,1.,4)); rg=np.clip(rg,0,1)**1.4; crest=np.exp(-(v/.22)**2)
+    return H*np.clip(1-q,0,1)**1.15*(.45+.75*rg+.35*crest)
+def volcano(cx,cz,R,H,seed):
+    d=np.hypot(tx-cx,tz-cz)*(1+warpn(20,seed,.05)); t=np.clip(1-d/R,0,1); an=np.arctan2(tz-cz,tx-cx); g=1+.10*np.sin(an*13+2*np.sin(an*4+seed))*4*t*(1-t)
+    return H*(.65*t**2.1+.35*t)*g-H*.30*ss(.12*R,.02*R,d)
+MS=[(-1290,-300,120,62,.95,30,301),(-1190,-175,85,48,.7,22,311),(-1430,330,95,60,1.2,27,321),(-1330,700,110,60,.6,26,331),(-1235,850,90,55,.9,24,341),(-1860,445,62,34,.4,18,351),(-2190,-150,48,30,.8,15,361),(-1190,480,70,34,.3,16,371)]
+VS=[(-1345,-215,46,27),(-1400,395,42,24),(-1265,790,50,29),(-1330,625,34,19),(-2045,235,30,16)]
+inl=ss(1,26,din)*(T!=3); mv=np.zeros_like(hl); vv=np.zeros_like(hl); cra=np.zeros_like(hl)
+for k,m in enumerate(MS): mv=np.maximum(mv,massif(*m))
+for k,(x,z,R,H) in enumerate(VS): mv*=1-.75*ss(R*1.05,R*.5,np.hypot(tx-x,tz-z)); vv=np.maximum(vv,volcano(x,z,R,H,401+k*7)); cra=np.maximum(cra,ss(.13*R,.07*R,np.hypot(tx-x,tz-z)))
+hl=hl+(mv+vv)*inl; vash=np.zeros_like(hl)
+for x,z,R,H in VS: vash=np.maximum(vash,ss(R*.95,R*.45,np.hypot(tx-x,tz-z)+warpn(8,451,4)))
 hs=np.maximum(-5,-0.25-0.45*dsea-1.6*cliff*ss(0,2,dsea))
 Hn=np.where(land,hl,hs)
 # weight: whole tile, away from the continent and the snowy north-west islands, faded at the tile edges
 cdist=nd.distance_transform_edt(C0<0.5)*TK
 wt=ss(10,40,cdist)*ss(0,40,np.minimum.reduce([tx-TX0+40,TX1-tx,tz-TZ0,TZ1-tz]))
-np.savez('/tmp/rc/west.npz',H=Hn.astype(np.float32),W=wt.astype(np.float32),T=T,cliff=cliff.astype(np.float32),din=din.astype(np.float32),dsea=dsea.astype(np.float32),land=land,box=np.array([TX0,TZ0,TK,TW,TH]))
+np.savez('/tmp/v66/west.npz',H=Hn.astype(np.float32),W=wt.astype(np.float32),T=T,cliff=cliff.astype(np.float32),din=din.astype(np.float32),dsea=dsea.astype(np.float32),land=land,vash=(vash*land).astype(np.float32),cra=cra.astype(np.float32),box=np.array([TX0,TZ0,TK,TW,TH]))
 enc=np.clip((Hn+6)/146*65535,0,65535).astype(np.uint32)
 img=np.dstack([(enc>>8).astype(np.uint8),(enc&255).astype(np.uint8),(wt*255).astype(np.uint8)])
-Image.fromarray(img).save('/tmp/rc/west_h.png')
+Image.fromarray(img).save('/tmp/v66/west_h.png')
 print('tile',TW,TH,'islands',n2,'tree label',treeL, 'types',np.bincount(typ[1:]))

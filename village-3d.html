@@ -10,7 +10,7 @@
      Day / night follows the game clock (lamps, smoke, water, cloth: js/town3d/fx3d.js). Phase 2 (NPCs, companions, quest ◆, cutscenes) is not here yet. Other towns and battles stay on the 2D page.
      Query: ?seed= · ?q=low (half texture, no shadows) · standalone (not in the game frame) it runs on the local save. -->
 <link rel="stylesheet" href="css/hud-art.css">
-<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1563">
+<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1564">
 <link rel="stylesheet" href="css/town-status.css?v=v98.1528"><script src="js/town-status.js?v=v98.1528"></script>
 <link rel="stylesheet" href="css/thai-font.css">
 <style>
@@ -67,7 +67,7 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <script src="js/character-scale-adjust.js?v=v98.1313"></script>
 <script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1561"></script><script src="js/tactics-sprites.js?v=v98.1540"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1546"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1561"></script>
 <script src="js/weapon-anchors.js?v=v98.1549"></script>
-<script src="js/door-glow.js?v=v98.1563"></script><script src="js/town-art.js?v=v98.1554"></script><script src="js/hero-follower.js?v=v98.1554"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1554"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1554"></script><script src="js/villager-draw.js?v=v98.1554"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1528"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1550"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/door-glow.js?v=v98.1564"></script><script src="js/town-art.js?v=v98.1554"></script><script src="js/hero-follower.js?v=v98.1554"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1554"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1554"></script><script src="js/villager-draw.js?v=v98.1554"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1528"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1507"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1550"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1536"></script>
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
@@ -81,13 +81,14 @@ import { walkGrid } from './js/town3d/nav.js';
 import { roadSpeed } from './js/town3d/road-speed.js';
 import { makeCompass } from './js/town3d/compass.js';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
-import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1563';
+import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1564';
 import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1554';
-import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1563';
+import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1564';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
-import { makeLens } from './js/town3d/clay.js';
+import { sculptPieces } from './js/town3d/clay-sculpt.js';
+import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
@@ -111,6 +112,7 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 // (js/town3d/r18.js). The older look stays behind ?r18=0 or localStorage fernvale-art-v1 = classic. ?farm=repaired shows the heroes' farm rebuilt.
 const AT_FARM = Q.get('at') === 'farm';   // opened to work on the home farm (js/home-farm.js URL): the farm is part of the R18 town
 const R18 = !TM && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
+const SCULPT = R18 && (Q.has('sculpt') ? Q.get('sculpt') !== '0' : !LOW);   // R20 (23 Dec 2026): the item shop and what stands round it sculpted as clay, piece by piece (js/town3d/clay-sculpt.js) · ?sculpt=0 or the low setting = the R18 models
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : R18 ? 'js/town3d/layouts/fernvale-r18-' + (Q.get('farm') === 'repaired' ? 'repaired' : 'wild') + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
 // v98.1530 · each town map has its own fountain, plaza paving and ring decor (js/town3d/fountains.js · tools/buildings/fountains.py)
@@ -126,7 +128,7 @@ const BASE = 'assets/village-town/3d/';
 if (R18 && PLAN) { names.add('plant-bush'); names.add('plant-bush-flowers'); for (const m of FARM0?.models || []) names.add(m) }   // the shrubs of the planted beds
 const urlOf = n => { if (R18) return { glb: R18_DIR + n + '.glb.gz', site: R18_DIR + n + '.site.json' }; const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
-const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, names, urlOf, progress), R18 ? loadR18(THREE) : null]);
+const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, names, urlOf, progress), R18 ? loadR18(THREE, { sculpt: SCULPT }) : null]);
 if (r18) for (const I of Object.values(info)) if (I.blocks && !I.blocks.length) I.blocks = [{ role: 'floor' }];   // weeds, crops and soft shrubs: walk through them (an empty list would count as a solid box)
 // v98.1526 · a town builds only the landmarks its 2D plan has (a theme's extra market or temple would be a building nobody can enter)
 const L = PLAN || applyFountain(generate(seed, info, { theme: TM ? { ...K, landmarks: [], villager: TLY.homes } : K, layout: lay }), TID);
@@ -185,9 +187,10 @@ const fitPR = () => Math.min(devicePixelRatio, 2, LOW ? Math.max(1.5, Math.sqrt(
 let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
-const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
+const DEEP = R18 && Q.get('lens') !== '0' && Q.get('dof') !== '0', MACRO = DEEP && Q.get('dof') !== '1', TILT = MACRO ? (+Q.get('el') || 24) * Math.PI / 180 : Math.atan(Math.tan(Math.PI / 6) * Math.SQRT2);   // 23 Dec 2026 (user: "24 degrees fits very well"): a low camera with perspective and blur by true distance, like a macro photograph · ?dof=0 the flat camera of before · dof=1 only the new blur
+const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW, deep: DEEP }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
-r18?.materials(MODELS);
+r18?.materials(MODELS); if (SCULPT) await sculptPieces(THREE, new GLTFLoader(), MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
 const built = buildTown(THREE, S, L, MODELS, { seed, N: LOW || r18 ? 2048 : 4096, foliage: +(Q.get('foliage') || (LOW ? r18 ? 0.28 : 0.4 : 1)) });   // v98.1523 · phones: 40 % of the leaf cards (js/town3d/scene.js thinFoliage)
 const dressed = r18?.dress({ S, L, MODELS, info, W, ground: built.ground, low: LOW });
@@ -198,8 +201,10 @@ S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normali
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
-if (LENS) S.traverse(o => { if (o.material?.blending === THREE.AdditiveBlending) LENS.late.push(o) });
-const DOORS = makeDoorGlow(THREE, S, PLACES, { y: r18 ? 0.12 : 0.08 });   // v98.1563 · the light at every way in (js/town3d/doorglow.js)
+if (LENS) { const seen = new Set(); S.traverse(o => { const m = o.material; if (m?.blending !== THREE.AdditiveBlending) return; if (!DEEP) { LENS.late.push(o); return }
+  // the deep lens photographs the lamp glow too (drawn later, it would cut sharp lamps into the soft picture); its colours were written for the screen, the photograph wants them linear
+  if (m.isShaderMaterial && !seen.has(m)) { seen.add(m); m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.rgb=pow(max(gl_FragColor.rgb/max(gl_FragColor.a,.001),0.),vec3(2.2))*gl_FragColor.a*1.25;}'); m.needsUpdate = true } }) }
+const DOORS = makeDoorGlow(THREE, S, PLACES, { y: r18 ? 0.12 : 0.08, macro: MACRO });   // v98.1564 · the light at every way in (js/town3d/doorglow.js)
 if (LENS && DOORS) LENS.late.push(...DOORS.meshes);
 const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
   NIGHT = { sky: new THREE.Color(0x232638), hs: new THREE.Color(0x8c86c4), hg: new THREE.Color(0x4a3428), sun: new THREE.Color(0xa0a8e0) };
@@ -249,7 +254,7 @@ const H = { x: 0, z: 0, dir: 'SW', walking: false, t: 0 };
 { const back = TM && window.TownMaps.from ? PLACES.find(P => P.link === window.TownMaps.from) : null;   // v98.1526 · from another district: beside its gate
   const home = TM ? back : placeById('home'), sp = TLY && NAV.nearestFree(TLY.spawn[0], TLY.spawn[1], 12); const p = home ? home.stand : sp ? NAV.centre(...sp) : NAV.centre(...NAV.nearestFree(0, 8)); H.x = p[0]; H.z = p[1] }
 // ---- camera: the game's 2:1 map view (30° down), turned in 90° steps (Q / R or the compass, like the battle field)
-const C = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000); C.layers.enable(1);
+const C = MACRO ? new THREE.PerspectiveCamera(30, 1, 4, 260) : new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000); C.layers.enable(1);
 // v98.1523 · the SAME play camera as the 2D village (village-town.html resize(): fit scale min(W/1800, H/950) × 1.55 × CharSize.TOWN_ZOOM, the creator's
 // zoom of 16 Dec), turned into screen px per metre (one 2D map px = 0.03006 px per metre at ppu 1) — characters and houses keep their 2D size on screen
 const mapUnits = SH.CELL0 * 0.7906 / 31.305;
@@ -266,15 +271,22 @@ function screenDirection(dx, dz, prev) {
 }
 const vectors = { SE:[1,0], S:[1,1], SW:[0,1], W:[-1,1], NW:[-1,0], N:[-1,-1], NE:[0,-1], E:[1,-1] };
 function viewFace(face) { return vectors[face] ? screenDirection(...vectors[face]) : face }
+const HERO_VIEW = { value: new THREE.Vector3() };
+if (MACRO) { const done = new Set(); S.traverse(o => { const m = o.material; if (m?.name === 'Agrenor | foliage atlas' && !done.has(m)) { done.add(m); seeThrough(m, HERO_VIEW) } }) }
 function camera() {
   const a = Math.PI / 4 + yawShow, k = Math.tan(Math.PI / 6) * Math.SQRT2;
   const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
   C.position.set(H.x, 0, H.z).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(H.x, 0, H.z);
-  const w = innerWidth, h = innerHeight; C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix();
+  if (DEEP && LENS) { LENS.focus = new THREE.Vector3(H.x, 1, H.z); LENS.u.focus.value = +Q.get('blur') || 1 }
+  if (MACRO) { const e = TILT, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5, H.z).add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(far)); C.lookAt(H.x, 1.5, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld();
+    const top = C.position.y, low = e + Math.PI / 12; LENS.u.front.value = far - top / Math.sin(low) * Math.cos(Math.PI / 12);   // metres from the hero to the ground at the bottom edge, along the view
+    HERO_VIEW.value.set(H.x, 1, H.z).applyMatrix4(C.matrixWorldInverse) }
+  const w = innerWidth, h = innerHeight; if (!MACRO) { C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix() }
   RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));
   sun.target.position.set(H.x, 0, H.z); sun.position.set(H.x, 0, H.z).addScaledVector(sunDir, 120);
 }
-const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
+const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z); if (MACRO && v.clone().applyMatrix4(C.matrixWorldInverse).z > -C.near) return [-9999, -9999];   // behind the camera
+  v.project(C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
 
 // ---- walking: keys move in screen directions; a click walks a path (A* on the walk grid)
 const keys = new Set(); let pending = null, suppressed = null, townActive = true;
@@ -603,11 +615,11 @@ function frame(t) {
   yawShow += (-turns * Math.PI / 2 - yawShow) * Math.min(1, dt * 8);
   { let k = 0; try { k = nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
   // v98.1563 · no card and no highlight on the building under the mouse: the light at its door brightens (also for the door walked to or stood at)
-  { const quiet = busy(), to = path.length ? destination : null; DOORS?.update(t / 1000, dt, P => !quiet && (P === hoverP || to && P.loc === to || !to && Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), ppu * PR, nightShow) }
+  { const quiet = busy(), to = path.length ? destination : null; DOORS?.update(t / 1000, dt, P => !quiet && (P === hoverP || to && P.loc === to || !to && Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), ppu * PR, nightShow, DEEP ? H : null) }
   camera();
   // v98.1523 · one map pixel = (screen px per metre) × 1.19 m / 31.3 px (the 2D grid step): the 2D drawings keep their 2D size at the 3D zoom
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
-  TOWARD.set(Math.sin(Math.PI / 4 + yawShow), Math.tan(Math.PI / 6) * Math.SQRT2, Math.cos(Math.PI / 4 + yawShow)).normalize();
+  TOWARD.set(Math.sin(Math.PI / 4 + yawShow), Math.tan(TILT), Math.cos(Math.PI / 4 + yawShow)).normalize();
   if (townActive && !document.hidden) paintHero(t);
   if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
   if (SHOTQ.length) { runShots(); camera() }

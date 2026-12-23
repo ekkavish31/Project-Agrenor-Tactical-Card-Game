@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/tmp/rcs')
 from common import *
-d=np.load('/tmp/rc/west.npz'); TX0,TZ0,TK,TW,TH=d['box']; TW=int(TW); TH=int(TH)
+d=np.load('/tmp/v66/west.npz'); TX0,TZ0,TK,TW,TH=d['box']; TW=int(TW); TH=int(TH)
 U=np.asarray(Image.open('/tmp/rc/U_nes.png')).copy()
 i0=int((TX0-X0)/KM); i1=int((TX0+TW*TK-X0)/KM); j0=int((TZ0-Z0)/KM); j1=int((TZ0+TH*TK-Z0)/KM)
 i0=max(i0,0)
@@ -18,9 +18,11 @@ forest=np.array([40,82,38],np.float32)*(1+0.12*n2)[...,None]
 fw=ss(0.05,0.45,n2*0.6+n1*0.5+0.25*ss(3,9,H))*ss(1.5,4,din)
 col=grass*(1-fw[...,None])+forest*fw[...,None]
 rock=np.array([128,118,106],np.float32)*(1+0.1*n2)[...,None]
-rw=np.maximum(ss(9,15,H),ss(1.0,2.2,sl))
+rw=np.maximum(ss(11,20,H+2*n2),ss(1.1,2.3,sl))
 col=col*(1-rw[...,None])+rock*rw[...,None]
-snow=ss(23,27,H); col=col*(1-snow[...,None])+np.array([236,238,242],np.float32)*snow[...,None]
+snow=ss(33,38,H); col=col*(1-snow[...,None])+np.array([236,238,242],np.float32)*snow[...,None]
+va=S('vash'); cr=S('cra'); an=(.5+.5*noise(H.shape,s(5),231,3)).clip(0,1); ash=np.array([74,66,62],np.float32)*(1-an[...,None])+np.array([124,108,98],np.float32)*an[...,None]
+col=col*(1-va[...,None])+ash*va[...,None]; col=col*(1-cr[...,None])+np.array([196,74,28],np.float32)*cr[...,None]
 # beaches and rock cliffs at the shore
 bw=ss(3.6,1.0,din)*(1-ss(0.3,0.6,cliff))*ss(2.5,0.8,H)
 col=col*(1-bw[...,None])+np.array([224,206,160],np.float32)*bw[...,None]
@@ -49,13 +51,13 @@ new=sea*(1-la)+col*la
 a=U[j0:j1,i0:i1].astype(np.float32)
 out=a*(1-W[...,None])+new*W[...,None]
 U[j0:j1,i0:i1]=np.clip(out,0,255).astype(np.uint8)
-Image.fromarray(U).save('/tmp/rc/U_all.png')
+Image.fromarray(U).save('/tmp/v66/U_all.png')
 # review: texture x a simple light from the new heights (the 3D map lights it itself)
 Hf=np.load('/tmp/rc/hg2.npy')
 def shade(Hb):
     gy,gx=np.gradient(Hb); n=np.dstack([-gx*0.8,-gy*0.8,np.ones_like(Hb)*KM]); n/=np.linalg.norm(n,axis=2,keepdims=True)
     return np.clip(0.55+0.6*(n@np.array([-0.5,-0.6,0.62])),0.35,1.25)
 hsh=shade(np.where(W>0.5,H,np.maximum(H,-0.5)))
-Image.fromarray(np.clip(new*hsh[...,None],0,255).astype(np.uint8)).save('/tmp/rc/west_shaded.png')
-Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save('/tmp/rc/west_before.png')
+Image.fromarray(np.clip(new*hsh[...,None],0,255).astype(np.uint8)).save('/tmp/v66/west_shaded.png')
+Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save('/tmp/v66/west_before.png')
 print('box',i0,j0,i1,j1)

@@ -7,7 +7,7 @@
 
 let lumps = null;
 /** a small tiling picture of smooth random directions: one look-up gives the push of a thumb in clay */
-function lumpTexture(THREE) {
+export function lumpTexture(THREE) {
   if (lumps) return lumps;
   const N = 128, d = new Uint8Array(N * N * 4), grid = (n, s) => { const a = []; for (let i = 0; i < n * n * 3; i++) { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; a.push((s >>> 0) / 4294967296 * 2 - 1) } return a };
   const L = [[8, .62, grid(8, 11)], [21, .38, grid(21, 47)]], ease = t => t * t * (3 - 2 * t);
@@ -23,7 +23,7 @@ function lumpTexture(THREE) {
 const LUMP = (k, where = 'vClay') => `{vec3 L=texture2D(clayLumps,${where}.xz*.42+${where}.y*vec2(.31,.53)).rgb+texture2D(clayLumps,${where}.zx*1.27+${where}.y*vec2(1.13,.71)).rgb*.6-.8;normal=normalize(normal+mat3(viewMatrix)*L*${k});}`;
 
 /** buildings, props and set stones: every opaque material that shares the painted atlas */
-export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen = .8 } = {}) {
+export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen = .8, mip = 3 } = {}) {
   const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     prior(sh, r); sh.uniforms.clayLumps = { value: lumpTexture(THREE) };
@@ -37,72 +37,108 @@ export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen
       vec4 mvPosition=viewMatrix*clayW;gl_Position=projectionMatrix*mvPosition;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vClay;uniform sampler2D clayLumps;')
       .replace('#include <map_fragment>', `#ifdef USE_MAP
-       {vec4 fineP=texture2D(map,vMapUv);fineP.rgb=mix(fineP.rgb,texture2D(map,vMapUv,3.).rgb,${calm.toFixed(2)});diffuseColor*=fineP;}
+       {vec4 fineP=texture2D(map,vMapUv);fineP.rgb=mix(fineP.rgb,texture2D(map,vMapUv,${mip.toFixed(1)}).rgb,${calm.toFixed(2)});diffuseColor*=fineP;}
       #endif`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + LUMP(lump.toFixed(2)))
       .replace('#include <lights_physical_fragment>', `roughnessFactor=min(roughnessFactor,${sheen.toFixed(2)});\n#include <lights_physical_fragment>`)
       .replace('#include <opaque_fragment>', 'if(!(dot(outgoingLight,vec3(1.))>=0.&&dot(outgoingLight,vec3(1.))<200.))outgoingLight=diffuseColor.rgb*.35;\noutgoingLight=clamp(outgoingLight,vec3(.004),clamp(diffuseColor.rgb,0.,1.)*3.+totalEmissiveRadiance+.04);\n#include <opaque_fragment>');   // at the rim of a thin triangle a value can be broken, below zero or far too bright: one black or white dot, spread by the blur
   };
-  m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen]; m.needsUpdate = true;
+  m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen, mip]; m.needsUpdate = true;
 }
 
-/** leaf cards: smooth edges and calmer colour inside each leaf, so a tree reads as model foliage and not as cut paper */
+/** leaf cards: the painted leaves become pressed clay leaves. The picture's own light and dark is read as height: every leaf gets a lit and a shaded
+    side, a dark seam where it lies over the next one, and one calm colour inside. The outline stays crisp: the leaf's shape is what tells the trees
+    apart (user, 23 Dec 2026). `?leaves=0` = the softer first R19 version, which blurred the leaves into each other. */
+const LEAF_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('leaves') === '0';
 export function clayLeaves(THREE, m) {
   const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
-    prior(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+    prior(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', LEAF_OLD ? `#ifdef USE_MAP
       {vec4 leafP=texture2D(map,vMapUv),soft=texture2D(map,vMapUv,2.5);leafP.rgb=mix(leafP.rgb,soft.rgb/max(soft.a,.35)*min(1.,soft.a+.35),.6);diffuseColor*=leafP;}
+    #endif` : `#ifdef USE_MAP
+      {vec4 leafP=texture2D(map,vMapUv,-.8),near=texture2D(map,vMapUv,.6),soft=texture2D(map,vMapUv,3.);
+       leafP.a=max(leafP.a,texture2D(map,vMapUv).a);   // thin needles keep their width
+       vec3 body=near.rgb/max(near.a,.3),wide=soft.rgb/max(soft.a,.3);float own=leafLum(leafP.rgb),mean=max(leafLum(wide),.02),k=clamp(own/mean,.25,2.2);
+       vec3 hue=mix(body/max(leafLum(body),.02),wide/mean,.35);
+       leafP.rgb=hue*mean*pow(k,1.2)*1.3;
+       if(vCard>.5){vec2 e=max(fwidth(vMapUv)*.9,vec2(.0006));
+         leafSlope=vec2(leafLum(texture2D(map,vMapUv+vec2(e.x,0.)).rgb)-leafLum(texture2D(map,vMapUv-vec2(e.x,0.)).rgb),leafLum(texture2D(map,vMapUv+vec2(0.,e.y)).rgb)-leafLum(texture2D(map,vMapUv-vec2(0.,e.y)).rgb))/mean;
+         vec2 su=vec2(dFdx(vMapUv.x),dFdy(vMapUv.y));leafSlope=clamp(leafSlope*sign(su),-1.6,1.6);}
+       diffuseColor*=leafP;}
     #endif`);
+    if (!LEAF_OLD) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvec2 leafSlope=vec2(0.);float leafLum(vec3 c){return dot(c,vec3(.3,.6,.1));}')
+      .replace('#include <lights_physical_fragment>', 'normal=normalize(normal-vec3(leafSlope*.55,0.));\n#include <lights_physical_fragment>');
   };
-  m.customProgramCacheKey = () => key + '|clay-leaf'; m.alphaToCoverage = true; m.needsUpdate = true;
+  m.customProgramCacheKey = () => key + '|clay-leaf' + (LEAF_OLD ? 0 : 2); m.alphaToCoverage = true; if (!LEAF_OLD) m.roughness = .82; m.needsUpdate = true;
 }
 
 /** the ground shader of js/town3d/r18.js (it has `wp`, metres): softer pictures of grass and soil, and the same lumps */
-export function clayGround(THREE, sh) {
+export function clayGround(THREE, sh, { calm = 1.7, lump = .42 } = {}) {
   sh.uniforms.clayLumps = { value: lumpTexture(THREE) };
-  sh.fragmentShader = sh.fragmentShader.replace(/texture2D\((g[1-6]),([^;]*?)\)\.rgb/g, 'texture2D($1,$2,1.7).rgb').replace('#include <common>', '#include <common>\nuniform sampler2D clayLumps;')
-    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 gp=vec3(wp.x,0.,wp.y);' + LUMP('.42', 'gp') + '}');
+  sh.fragmentShader = sh.fragmentShader.replace(/texture2D\((g[1-6]),([^;]*?)\)\.rgb/g, 'texture2D($1,$2,' + calm.toFixed(1) + ').rgb').replace('#include <common>', '#include <common>\nuniform sampler2D clayLumps;')
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 gp=vec3(wp.x,0.,wp.y);' + LUMP(lump.toFixed(2), 'gp') + '}');
 }
 
-export function makeLens(THREE, R, { low = false } = {}) {
-  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 } };
+/** trees between the camera and the hero thin out round the hero, so that a low camera never loses the hero behind a crown · at: { value: Vector3 } the hero in view space */
+export function seeThrough(m, at) {
+  const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    prior(sh, r); sh.uniforms.heroView = at;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 heroView;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if(vViewPosition.z<-heroView.z-1.2){vec2 o=(-vViewPosition.xy/vViewPosition.z*heroView.z-heroView.xy)*vec2(1.,.8);
+       if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>mix(-.02,1.,smoothstep(1.3,2.5,length(o))))discard;}`);
+  };
+  m.customProgramCacheKey = () => key + '|see-through'; m.needsUpdate = true;
+}
+
+/** deep: blur by true distance from the hero, as a real macro lens does (trial, 23 Dec 2026, user's model: Elden Ring as a miniature); without it the blur follows the height on the screen */
+export function makeLens(THREE, R, { low = false, deep = false } = {}) {
+  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 }, front: { value: 9 } };
   const N = low ? 7 : 14, B = low ? 14 : 36;
+  // each neighbour spreads over its own circle: what lies in front spills over sharp things, what lies behind never does
+  const DEEP = `{float me=coc(z),R0=.30*ppm*focus,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float n=1./max(1.,me*me*.02);vec3 sum=c*n;
+       for(int i=0;i<${low ? 28 : 80};i++){float a=float(i)*2.39996323+turn,t=sqrt((float(i)+.5)/${low ? 28 : 80}.)*R0;vec2 q=v+vec2(cos(a),sin(a))*t*px;float zq=d(q),k=coc(zq);if(zq>z)k=min(k,me*1.5);
+        float w=smoothstep(t-1.5,t+.5,k);if(w<=0.)continue;vec3 s=clamp(textureLod(src,q,log2(max(1.,k*.24))).rgb,0.,4.);w*=(1.+2.2*smoothstep(.7,2.,max(s.r,max(s.g,s.b))))/max(1.,k*k*.02);sum+=s*w;n+=w;}
+       c=sum/n;}`;
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 px;uniform float range,ppm,night,focus,shade;
-     float d(vec2 q){return texture2D(depth,q).r;}
+    fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 px;uniform float range,ppm,night,focus,shade,near,focusAt,front;
+     float d(vec2 q){float z=texture2D(depth,q).r;return near>0.?near*z/(near+range*(1.-z)):z;}   // 0 to 1 in metres, also for a perspective camera
+     float coc(float z){float m=(z-focusAt)*range;return .30*(m<0.?smoothstep(front,front+5.,-m):1.-exp(-max(m-3.,0.)*.075))*ppm*focus;}   // behind the hero: sharp for 3 m, then slowly softer; in front: only what stands nearer than the ground at the bottom of the screen (a roof, a crown that gets in the way), so all ground one can walk on stays sharp (user, 23 Dec 2026: "else it is too blurred to play"); never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
      float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
      vec3 pick(vec2 q){vec3 s=texture2D(src,q).rgb;return vec3(s.r>=0.?min(s.r,4.):0.,s.g>=0.?min(s.g,4.):0.,s.b>=0.?min(s.b,4.):0.);}
-     void main(){float z=d(v),r=blurOf(v.y);vec3 c=pick(v);
+     void main(){float raw=texture2D(depth,v).r,z=d(v),r=${deep ? '0.' : 'blurOf(v.y)'};vec3 c=pick(v);
       {vec3 a=pick(v+vec2(px.x,0.)),b=pick(v-vec2(px.x,0.)),e=pick(v+vec2(0.,px.y)),f=pick(v-vec2(0.,px.y));c=clamp(c,min(min(a,b),min(e,f))*.6,max(max(a,b),max(e,f))*1.25+.01);}   // a lone dot is an error, not a detail
       if(r>.7){vec3 sum=c;float n=1.;for(int i=0;i<${B};i++){float a=float(i)*2.39996323,t=sqrt((float(i)+.5)/${B}.);vec2 q=v+vec2(cos(a),sin(a))*t*r*px;vec3 s=pick(q);float w=1.+.6*smoothstep(.8,2.,max(s.r,s.g));sum+=s*w;n+=w;}c=sum/n;}
+      ${deep ? DEEP : ''}
       if(shade>0.){float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.0002,.0002),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.0002,.0002),near=0.,wide=0.;
        float turn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
        for(int i=0;i<${N};i++){float a=float(i)*2.39996323+turn,t=sqrt((float(i)+.5)/${N}.);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+ppm*.22*t),q=o*(3.+ppm*1.1*t);
         float s=(z+dx*p.x+dy*p.y-d(v+p*px))*range,w=(z+dx*q.x+dy*q.y-d(v+q*px))*range;
         near+=smoothstep(.02,.25,s)*(1.-smoothstep(.7,1.6,s));wide+=smoothstep(.12,1.2,w)*(1.-smoothstep(3.,6.,w));}
-       float k=shade/${N}.;c*=mix(vec3(1.),vec3(.52,.40,.34),clamp(near*k*1.3,0.,1.)*.42);c*=mix(vec3(1.),vec3(.55,.47,.47),clamp(wide*k*1.4,0.,1.)*.42);}
+       float k=shade/${N}.${deep ? '*(1.-smoothstep(.8,5.,coc(z)))' : ''};c*=mix(vec3(1.),vec3(.52,.40,.34),clamp(near*k*1.3,0.,1.)*.42);c*=mix(vec3(1.),vec3(.55,.47,.47),clamp(wide*k*1.4,0.,1.)*.42);}
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       vec3 q=gl_FragColor.rgb;float l=dot(q,vec3(.2126,.7152,.0722));q=mix(vec3(l),q,mix(.97,.95,night));
       q*=mix(mix(vec3(.97,.98,1.05),vec3(1.05,1.005,.92),smoothstep(.02,.5,l)),vec3(1.),night);
-      q=mix(q,sqrt(max(q,0.)),.13*(1.-night));q=q*.965+vec3(.022,.018,.015);q*=1.-.14*smoothstep(.42,.86,length((v-.5)*vec2(1.,.92)));gl_FragColor.rgb=q;
+      q=mix(q,sqrt(max(q,0.)),.13*(1.-night));q=q*.965+vec3(.022,.018,.015);q*=1.-.14*smoothstep(.42,.86,length((v-.5)*vec2(1.,.92)));${deep ? 'q=mix(q,q*q*(3.-2.*q),.45);q*=vec3(.93,.92,.88);q*=1.-.42*smoothstep(.34,.80,length((v-.5)*vec2(1.,.9)));' : ''}gl_FragColor.rgb=q;
       #include <colorspace_fragment>
-      gl_FragDepth=z;}` }));
+      gl_FragDepth=raw;}` }));
   quad.frustumCulled = false; const PS = new THREE.Scene(); PS.add(quad); const PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let rt = null, W = 0, H = 0;
   const lens = {
-    on: true, u, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
+    on: true, u, focus: null /* deep: the point that is sharp */, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
     size(w, h, pr) {
       const a = Math.round(w * pr), b = Math.round(h * pr); if (a === W && b === H) return; W = a; H = b; rt?.depthTexture.dispose(); rt?.dispose();
-      rt = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples: 4 }); rt.depthTexture = new THREE.DepthTexture(a, b, THREE.UnsignedIntType);
+      rt = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples: 4 }); if (deep) { rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter }   // wide circles read a coarser picture: smooth blur from few samples
+      rt.depthTexture = new THREE.DepthTexture(a, b, THREE.UnsignedIntType);
       u.src.value = rt.texture; u.depth.value = rt.depthTexture; u.px.value.set(1 / a, 1 / b);
     },
     /** ppm = device px per metre */
     render(S, C, ppm, night) {
       if (!lens.on || !rt) { R.setRenderTarget(null); R.render(S, C); return }
       if (R.domElement.width !== W || R.domElement.height !== H) lens.size(R.domElement.width, R.domElement.height, 1);   // always the canvas' own size
-      u.ppm.value = ppm; u.night.value = night; u.range.value = C.far - C.near; const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
+      u.ppm.value = ppm; u.night.value = night; u.range.value = C.far - C.near; u.near.value = C.isPerspectiveCamera ? C.near : 0; if (lens.focus) u.focusAt.value = (lens.focus.clone().applyMatrix4(C.matrixWorldInverse).z * -1 - C.near) / (C.far - C.near); const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
       for (const o of lens.late) o.layers.set(1);
       C.layers.set(0); R.setRenderTarget(rt); R.autoClear = true; R.render(S, C); lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
       R.setRenderTarget(null); R.render(PS, PC);
