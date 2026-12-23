@@ -1,6 +1,6 @@
 """Build the inside-map models (market hall and everything in it) as R18 GLB/site pairs with smooth normals.
   python3 tools/buildings/fernvale-r18d/inside-build.py [-o out folder] [part …]      (repo root, assets/ checked out)
-Parts: builders/inside_market.py + inside_hall.py. Default output assets/village-town/inside-r18/."""
+Parts: the PARTS tables of builders/inside_market.py + inside_hall.py, inside_forge.py, inside_home.py. Default output assets/village-town/inside-r18/."""
 import sys,os,json,struct,gzip,subprocess,tempfile,shutil,re
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -40,10 +40,11 @@ def main():
  out.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp())
  for f in('paint','glow','relief','roughness'):shutil.copy(A/f'r18d-review/r18-atlas/{f}.png',work)
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
- names=a or [m for f in('inside_market','inside_hall') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])]
+ file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
+ names=a or list(file)
  def build(n):
-  q=subprocess.run([sys.executable,str(HERE/'builders/inside_market.py'),n],cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True);g=work/f'inside-{n}.glb'
-  if q.returncode or not g.exists():return n+': FAILED '+q.stderr[-700:]
+  q=subprocess.run([sys.executable,str(HERE/f'builders/{file[n]}.py'),n],cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True);g=work/f'inside-{n}.glb'
+  if q.returncode or not g.exists():return n+': FAILED '+q.stderr[-900:]
   return finish('inside-'+n,g.read_bytes(),out)
  with ThreadPoolExecutor(4) as p:r=list(p.map(build,names))
  print('\n'.join(r));shutil.rmtree(work);sys.exit(any('FAILED' in x for x in r))

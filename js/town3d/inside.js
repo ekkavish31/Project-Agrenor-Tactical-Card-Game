@@ -42,16 +42,17 @@ export async function openInside(canvas, layout, opt = {}) {
   S.background = new THREE.Color(0x4f6a35); C.layers.enable(1);   // layer 1 = characters: drawn sharp, after the lens
 
   // ---- models ----
-  const HALL = ['hall-floor', 'hall-corner-low', 'hall-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`hall-${s}-low`, `hall-${s}-high`])];
-  const items = [...layout.stations, ...layout.props], own = [...new Set([...items.map(o => o.model), ...HALL])].map(n => 'inside-' + n);
+  const hall = layout.hall || 'hall', HALL = [hall + '-floor', 'hall-corner-low', 'hall-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`${hall}-${s}-low`, `${hall}-${s}-high`])];   // layout.hall: a room of another size has its own floor and walls, the corner posts are shared
+  const items = [...layout.stations, ...layout.props], nameOf = o => o.town ? o.model : 'inside-' + o.model;   // "town": true = a piece the town outside uses too
+  const own = [...new Set([...items.filter(o => !o.town).map(nameOf), ...HALL.map(n => 'inside-' + n)])];
   const L = around(await fetch(`js/town3d/layouts/${layout.town.plan}.json`).then(r => r.json()), [OX, OZ], half);
-  const town = [...new Set([...L.buildings, ...L.props, ...L.trees].map(o => o.model).filter(Boolean)), 'plant-bush', 'plant-bush-flowers'];
+  const town = [...new Set([...L.buildings, ...L.props, ...L.trees, ...items.filter(o => o.town)].map(o => o.model).filter(Boolean)), 'plant-bush', 'plant-bush-flowers'];
   const urlOf = n => own.includes(n) ? { glb: base + layout.dir + n + '.clay.gz', alt: base + layout.source + n + '.glb.gz', site: base + layout.source + n + '.site.json' }
     : clayUrl(n, { glb: R18_DIR + n + '.glb.gz', site: R18_DIR + n + '.site.json' });
   // fetched by hand: the game pages rewrite the address of every <img>
   const picture = async f => { const r = await fetch(f); if (!r.ok) throw Error(f + ' ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t };
   const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, [...own, ...town], urlOf, opt.onProgress), loadR18(THREE, { sculpt: true, load: picture })]);
-  const missing = own.filter(n => !MODELS[n]); if (missing.length) throw Error('missing inside models: ' + missing.join(', '));
+  const missing = [...own, ...items.map(nameOf)].filter(n => !MODELS[n]); if (missing.length) throw Error('missing inside models: ' + missing.join(', '));
   for (const I of Object.values(info)) if (I.blocks && !I.blocks.length) I.blocks = [{ role: 'floor' }];
   r18.materials(MODELS); sculptPieces(THREE, MODELS);
 
@@ -74,19 +75,19 @@ export async function openInside(canvas, layout, opt = {}) {
   // ---- room ----
   const placed = [], clone = (src, planes) => { const m = src.clone(); m.onBeforeCompile = src.onBeforeCompile; m.customProgramCacheKey = src.customProgramCacheKey; m.clippingPlanes = planes; m.clipShadows = true; return m };
   const put = (n, x, z, rot = 0, planes) => {
-    const o = MODELS['inside-' + n].clone(true); o.position.set(x, 0, z); o.rotation.y = rot * Math.PI / 180;
+    const o = MODELS[n].clone(true); o.position.set(x, 0, z); o.rotation.y = rot * Math.PI / 180;
     o.traverse(q => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; if (planes) q.material = clone(q.material, planes) } }); S.add(o); return o;
   };
-  for (const o of items) placed.push({ it: o, o: put(o.model, X(o.u), Z(o.v), o.rot || 0) });
-  const H = 4.7, walls = {}, corners = [], floor = put('hall-floor', OX, OZ), top = (layout.floorY ?? .03); floor.position.y = top;   // over the painted ground
+  for (const o of items) placed.push({ it: o, o: put(nameOf(o), X(o.u), Z(o.v), o.rot || 0) });
+  const H = 4.7, walls = {}, corners = [], floor = put(`inside-${hall}-floor`, OX, OZ), top = (layout.floorY ?? .03); floor.position.y = top;   // over the painted ground
   for (const w of layout.walls) {
     const s = w.side.toLowerCase(), x = X(w.at[0]), z = Z(w.at[1]), plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    put(`hall-${s}-low`, x, z, w.rot); walls[w.side] = { plane, k: -1, high: put(`hall-${s}-high`, x, z, w.rot, [plane]) };
+    put(`inside-${hall}-${s}-low`, x, z, w.rot); walls[w.side] = { plane, k: -1, high: put(`inside-${hall}-${s}-high`, x, z, w.rot, [plane]) };
   }
   const cw = layout.floor.w * CELL + .18, cd = (layout.floor.d + .5) * CELL + .18;
   for (const [a, b, sx, sz] of [['NE', 'NW', -1, -1], ['NW', 'SW', -1, 1], ['SW', 'SE', 1, 1], ['SE', 'NE', 1, -1]]) {
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    put('hall-corner-low', OX + sx * cw, OZ + sz * cd); corners.push({ a, b, k: -1, plane, high: put('hall-corner-high', OX + sx * cw, OZ + sz * cd, 0, [plane]) });
+    put('inside-hall-corner-low', OX + sx * cw, OZ + sz * cd); corners.push({ a, b, k: -1, plane, high: put('inside-hall-corner-high', OX + sx * cw, OZ + sz * cd, 0, [plane]) });
   }
 
   // ---- light: the town's own (r18.sky), turned with the view so that a full wall never shades the room ----
@@ -96,9 +97,10 @@ export async function openInside(canvas, layout, opt = {}) {
   // lamps: the lamp posts, plus the lanterns the models say they carry (site.fx glow)
   const glowOf = (model, x, z, rot, s = 1) => (MODELS[model].userData.site?.fx || []).filter(f => f.type === 'glow').map(f => { const c = Math.cos(rot), n = Math.sin(rot); return [x + (c * f.x - n * f.y) * s, f.z * s, z + (-n * f.x - c * f.y) * s] });
   const lampAt = [...layout.props.filter(o => o.model === 'lamp-post').map(o => [X(o.u), 2.55, Z(o.v)]), ...(layout.lights || []).map(([u, y, v]) => [X(u), y, Z(v)])];
-  const inside = [...lampAt, ...items.flatMap(o => glowOf('inside-' + o.model, X(o.u), Z(o.v), (o.rot || 0) * Math.PI / 180))];
+  const inside = [...lampAt, ...items.flatMap(o => glowOf(nameOf(o), X(o.u), Z(o.v), (o.rot || 0) * Math.PI / 180))];
   const street = [...L.buildings, ...L.props].flatMap(b => MODELS[b.model] ? glowOf(b.model, b.x, b.z, b.rot || 0, b.s || 1).map(p => ({ p, at: b, tall: info[b.model].hgt * (b.s || 1) })) : []);
   const lamps = lampAt.slice(0, 8).map(p => { const l = new THREE.PointLight(0xffb45c, 0, 9, 1.7); l.position.set(...p); S.add(l); return l });
+  const fires = (layout.fires || []).map(([u, y, v]) => { const l = new THREE.PointLight(0xff7a2c, 0, 8.5, 1.6); l.position.set(X(u), y, Z(v)); S.add(l); return l });   // an open hearth: burns by day too
   const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [t, a] of [[0, 1], [.25, .6], [.5, .25], [.75, .07], [1, 0]]) q.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })();
   const halo = [...inside.map(p => ({ p })), ...street].map(g => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xffa94a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); h.position.set(...g.p); h.scale.setScalar(1.5); S.add(h); return { ...g, h } });
   const glass = new Set(); S.traverse(o => { if (o.isMesh && o.material?.emissiveMap) glass.add(o.material) });
@@ -156,6 +158,7 @@ export async function openInside(canvas, layout, opt = {}) {
       }
       const a = view.angle * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), d = v3.set(sunDir.x * c + sunDir.z * s, sunDir.y, -sunDir.x * s + sunDir.z * c).clone();
       sun.target.position.set(OX, 0, OZ); sun.position.set(OX, 0, OZ).addScaledVector(d, 120);
+      fires.forEach((l, i) => l.intensity = (9 + 13 * night) * (1 + .10 * Math.sin(t * .011 + i) + .07 * Math.sin(t * .027 + 2 * i)));
       const go = .5 + .5 * Math.sin(t * .0042); arrow.position.x = X(E.u - DIR[0] * (1.35 - .25 * go)); arrow.position.z = Z(E.v - DIR[1] * (1.35 - .25 * go)); door.material.opacity = .32 + .05 * Math.sin(t * .0021);
       actors.draw(list, { k, ppu: view.ppu, feet: o => [X(o.u), Z(o.v), top], toward, right, size, sharp: Math.max(2, dpr * 1.5), native: 4, sun: { dir: d, k: 1 - night * .85, mapped: R.shadowMap.enabled } });
       LENS.render(S, C, view.ppu * dpr, night); room.stats = LENS.on ? LENS.stats : { calls: R.info.render.calls, tris: R.info.render.triangles };

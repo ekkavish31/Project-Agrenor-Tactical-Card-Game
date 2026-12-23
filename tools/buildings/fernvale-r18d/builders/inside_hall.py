@@ -4,6 +4,8 @@ A wall is built along x, inside face at y=0 looking to −y, thickness behind it
 from inside_kit import *
 CELLM=.787;LX,LZ=24*CELLM,23*CELLM
 T=.36;DADO=.86;H=4.05
+# another room (inside_forge.py …) sets these before it calls the functions below: plaster and flag colours, soot(x, y) = how dark a flag is
+PLASTER='e9d8b4';FLAGS=['7c7c7c','6d6e70','87868a','65676b','75736f','807c74'];soot=lambda x,y:1
 def bays(L,n):return [-L/2+L*(i+.5)/n for i in range(n)]
 def arch_top(x,cx,r,spring):return spring+sqrt(max(0,r*r-(x-cx)**2))*.82
 def low(L,door=None):
@@ -52,7 +54,7 @@ def plaster(L,wins,door=None,z0=.96,z1=H-.16):
  xs=set(np.linspace(-L/2,L/2,int(L/.40)+1))
  for cx,r,s,sp in ops:
   xs=set(x for x in xs if not cx-r-.05<x<cx+r+.05)|set(cx+r*k for k in np.linspace(-1,1,15))
- xs=sorted(xs);c0='e9d8b4'
+ xs=sorted(xs);c0=PLASTER
  tint=lambda x,z:shade(c0,.95+.05*sin(x*1.3+z*.9)+.03*sin(x*3.1-z*2.2)-.10*max(0,1-(z-z0)/.7)-.07*max(0,(z-z1+.5)))
  def strip(a,b,za0,zb0,za1,zb1,y,flip):
   if max(za1-za0,zb1-zb0)<.01:return
@@ -77,7 +79,8 @@ def plaster(L,wins,door=None,z0=.96,z1=H-.16):
    if s>z0:quad('P','e0cda6',[(a,0,s),(b,0,s),(b,T,s),(a,T,s)])
  for cx,r,s,sp in ops:
   for k in (-1,1):p=[(cx+k*r,0,max(s,z0)),(cx+k*r,T,max(s,z0)),(cx+k*r,T,sp),(cx+k*r,0,sp)];quad('P','d8c49a',p if k<0 else p[::-1])
-def high(L,n,skip=(),door=None,deco='a'):
+def high(L,n,skip=(),door=None,deco='a',hang=None):
+ """n bays with windows but in `skip`; deco(i, x) and hang(x, w) = a room's own wall pieces in those bays and on the posts between lanterns"""
  b=bays(L,n);w=L/n;wins=[(cx,.72,1.72,2.55) for i,cx in enumerate(b) if i not in skip]
  plaster(L,wins,door)
  for q in wins:window(*q)
@@ -98,13 +101,14 @@ def high(L,n,skip=(),door=None,deco='a'):
  for i in skip:   # wall decoration in the bays without a window
   cx=b[i]
   if door is not None and abs(cx-door)<1.6:continue
-  if deco=='a' and (i%2):banner_wall(cx)
+  if callable(deco):deco(i,cx)
+  elif deco=='a' and (i%2):banner_wall(cx)
   else:shelf_wall(cx)
  for i in range(1,n):
   x=-L/2+i*w
   if door is not None and abs(x-door)<1.3:continue
   if i%2:lantern(x,-.46,2.62,1.05,(0,-.30))
-  else:garland(x,w)
+  else:(hang or garland)(x,w)
  if door is not None:doorway(door)
 def garland(x,w):
  """drying herbs, onions and flowers on a peg under the brace"""
@@ -146,7 +150,7 @@ def corner(high_=False):
   slab('W','7d5029',0,0,(H+.9)/2,.42,.42,H-.90,.04);slab('W','a06c3a',0,0,H+.06,.54,.54,.18,.05)
 def floor():
  """hand-set flagstones in courses; plank aisles where the 2D map paints them: door → crossing (u −1.5..2.5) and the cross aisle"""
- g=R.Random(12);cols=['7c7c7c','6d6e70','87868a','65676b','75736f','807c74'];x0,x1,y0,y1=-LX/2,LX/2,-LZ/2,LZ/2
+ g=R.Random(12);cols=FLAGS;x0,x1,y0,y1=-LX/2,LX/2,-LZ/2,LZ/2
  ai=AISLES
  inside=lambda a,b,c,d:any(a<q1 and b>q0 and c<r1 and d>r0 for q0,q1,r0,r1 in ai)
  quad('N','4a443c',[(x0,y0,-.05),(x1,y0,-.05),(x1,y1,-.05),(x0,y1,-.05)])
@@ -162,7 +166,7 @@ def floor():
    for s0,s1 in spans_:
     x=s0
     while x<s1-.02:
-     w=g.uniform(.50,1.02);w=s1-x if s1-x-w<.34 else w;stone(x+w/2,(a+b)/2,w-.022,b-a-.022,g.choice(cols),g);x+=w
+     w=g.uniform(.50,1.02);w=s1-x if s1-x-w<.34 else w;stone(x+w/2,(a+b)/2,w-.022,b-a-.022,shade(g.choice(cols),soot(x+w/2,(a+b)/2)),g);x+=w
  for q0,q1,r0,r1 in ai:
   along=(r1-r0)>(q1-q0)   # boards lie across the walking direction
   L0,L1=(r0,r1) if along else (q0,q1);n=round((L1-L0)/.225);w=(L1-L0)/n

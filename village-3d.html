@@ -612,6 +612,8 @@ function autoQuality() {
 let last = performance.now(), frames = 0, acc = 0, fps = 0;
 const label = $('label');
 function frame(t) {
+  // inside a place the game hides this frame, but the browser keeps calling it: drawing the town there would starve the 3D room
+  if (EMBED && window.frameElement?.hidden && !SHOTQ.length) { last = t; requestAnimationFrame(frame); return }
   const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.1, raw); last = t;
   if (townActive && !document.hidden) {
     if (questFrozen()) { path = []; destination = null }
