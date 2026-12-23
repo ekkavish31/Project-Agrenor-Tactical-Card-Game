@@ -1,10 +1,10 @@
 // v98.1564 · Light at the ways in of a 3D town (user, 23 Dec 2026: no building highlight / place card under the mouse, light at the entrance instead).
 // For every place: a triangle of honey light with round corners on the ground, pointing into its door, and a few motes rising from it.
 // Soft all the time; `lit(P)` = pointed at, walked to or stood at → brighter. The pool's picture is js/door-glow.js (shared with the 2D village).
-//   const DG = makeDoorGlow(THREE, S, PLACES, { y, macro })   after the ground is dressed · y = height above the ground
+//   const DG = makeDoorGlow(THREE, S, PLACES, { y, macro, ground })   after the ground is dressed · y = height above the ground · ground(x, z) = height of the steps / porch there
 //   DG.meshes → the page hands them to the lens as late light (js/town3d/clay.js), so the photograph does not blur or tone them
 //   DG.update(t seconds, dt, lit, ppu, night, focus)          every frame · ppu = device px per metre · night 0…1 (a little stronger on the dark ground) · focus = the hero under the macro lens
-export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false } = {}) {
+export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false, ground = () => 0 } = {}) {
   const DG = window.DoorGlow, list = PLACES.filter(P => !P.walkOnly), n = list.length; if (!DG || !n) return null;
   const R = macro ? 1.75 : 1.45, GAIN = macro ? 1.45 : 1,   // the macro view looks from lower down and darkens the ground: a little larger and stronger there, to look the same on the screen
      MOTES = 7, uT = { value: 0 }, uPx = { value: 60 }, uNear = { value: new THREE.Vector3(0, 0, 0) }, uNight = { value: 0 }, M4 = new THREE.Matrix4(), meshes = [];
@@ -24,14 +24,16 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false } = {}) 
   const VS = `${LIFT} attribute float aOn; varying float vOn, vF; varying vec2 vQ; varying float vS; void main(){ vOn=aOn; vQ=uv*2.-1.; vS=instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; vF=max(fade(instanceMatrix[3].xz),aOn); gl_Position=lifted(modelViewMatrix*instanceMatrix*vec4(position,1.)); }`;
   const FS = k => `varying float vOn, vF; varying vec2 vQ; varying float vS; uniform float uT,uNight; ${DG.GLSL}
     void main(){ vec4 g=doorGlow(vQ,uT+vS); float a=g.a*${k}*(1.+.45*uNight)*vF*${GAIN.toFixed(2)}; if(a<.004)discard; gl_FragColor=vec4(g.rgb*a,min(1.,a*.45)); }`;
-  const place = m => list.forEach((P, i) => { const [x, z] = at(P), f = away(P); m.setMatrixAt(i, M4.makeRotationY(Math.atan2(f[0], f[1])).setPosition(x, y, z)) });
+  // on door steps the light lies along the flight: level at the middle of its two ends, tipped by their difference
+  const lie = P => { const [x, z] = at(P), f = away(P), d = R * .45, tip = ground(x - f[0] * d, z - f[1] * d), tail = ground(x + f[0] * d, z + f[1] * d); return { x, z, f, y: y + (tip + tail) / 2, pitch: Math.atan2(tip - tail, 2 * d) } };
+  const TIP = new THREE.Matrix4(), place = m => list.forEach((P, i) => { const l = lie(P); m.setMatrixAt(i, M4.makeRotationY(Math.atan2(l.f[0], l.f[1])).multiply(TIP.makeRotationX(l.pitch)).setPosition(l.x, l.y, l.z)) });
   place(add(new THREE.InstancedMesh(poolGeo, mat({ vertexShader: VS, fragmentShader: FS(`(${DG.IDLE.toFixed(2)}+${(1 - DG.IDLE).toFixed(2)}*vOn)`) }), n), 1));
   // the pointed-at door behind a house: its light shows faintly through the wall, so the player sees which side to walk to
   place(add(new THREE.InstancedMesh(poolGeo, mat({ vertexShader: VS, fragmentShader: FS('.6*vOn'), depthFunc: THREE.GreaterDepth }), n), 1));
 
   // motes: small specks of light rising off the pool
   const pos = [], seed = [], pOn = new THREE.BufferAttribute(new Float32Array(n * MOTES), 1); pOn.setUsage(THREE.DynamicDrawUsage);
-  list.forEach((P, i) => { const [x, z] = at(P); for (let k = 0; k < MOTES; k++) { const h = Math.abs(Math.sin((i * 7 + k) * 12.9898) * 43758.5453) % 1, w = k * 2.399, r = R * (.25 + .45 * h); pos.push(x + Math.cos(w) * r, y, z + Math.sin(w) * r); seed.push(h, k) } });
+  list.forEach((P, i) => { const { x, z, y } = lie(P); for (let k = 0; k < MOTES; k++) { const h = Math.abs(Math.sin((i * 7 + k) * 12.9898) * 43758.5453) % 1, w = k * 2.399, r = R * (.25 + .45 * h); pos.push(x + Math.cos(w) * r, y, z + Math.sin(w) * r); seed.push(h, k) } });
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 2)); pg.setAttribute('aOn', pOn);
   add(new THREE.Points(pg, mat({ vertexShader: `${LIFT} attribute vec2 aSeed; attribute float aOn; uniform float uT,uPx; varying float vA;
     void main(){ float a=fract(uT/(3.4+aSeed.x*1.6)+aSeed.x*7.); vec3 p=position+vec3(sin(uT*.9+aSeed.y*2.)*.07,a*1.5,cos(uT*.7+aSeed.y*3.)*.07);
