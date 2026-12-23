@@ -35360,7 +35360,7 @@ window.VillageDefaultLayout={
         "forge:6.5,8.5",
         "forge:-5.5,8.7",
         "forge:front:anvil",
-        "forge:front:ingots"
+        "forge:front:coal-bin"
       ],
       "npc6": [
         "npc6:-5.1,-0.4"

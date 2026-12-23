@@ -229,14 +229,6 @@ window.INTERIOR_ART={
   "fy": 284,
   "k": 0.205
  },
- "furnace": {
-  "src": "assets/interior/furnace.webp",
-  "w": 426,
-  "h": 474,
-  "fx": 213,
-  "fy": 389,
-  "k": 0.3
- },
  "anvil": {
   "src": "assets/interior/anvil.webp",
   "w": 240,
@@ -244,14 +236,6 @@ window.INTERIOR_ART={
   "fx": 120,
   "fy": 228,
   "k": 0.2
- },
- "quench": {
-  "src": "assets/interior/quench.webp",
-  "w": 315,
-  "h": 278,
-  "fx": 157,
-  "fy": 199,
-  "k": 0.205
  },
  "bellows": {
   "src": "assets/interior/bellows.webp",
@@ -285,14 +269,6 @@ window.INTERIOR_ART={
   "fy": 252,
   "k": 0.205
  },
- "ingots": {
-  "src": "assets/interior/ingots.webp",
-  "w": 295,
-  "h": 220,
-  "fx": 147,
-  "fy": 155,
-  "k": 0.21
- },
  "forge-open": {
   "src": "assets/interior/forge-open.webp",
   "w": 317,
@@ -308,14 +284,6 @@ window.INTERIOR_ART={
   "fx": 173,
   "fy": 267,
   "k": 0.31
- },
- "bed-double": {
-  "src": "assets/interior/bed-double.webp",
-  "w": 409,
-  "h": 383,
-  "fx": 204,
-  "fy": 285,
-  "k": 0.34
  },
  "bed-cot": {
   "src": "assets/interior/bed-cot.webp",
@@ -716,54 +684,6 @@ window.INTERIOR_ART={
   "fy": 283,
   "k": 0.27,
   "longU": true
- },
- "stall-red": {
-  "src": "assets/interior/stall-red.webp",
-  "w": 383,
-  "h": 407,
-  "fx": 191,
-  "fy": 319,
-  "k": 0.27
- },
- "stall-blue": {
-  "src": "assets/interior/stall-blue.webp",
-  "w": 381,
-  "h": 408,
-  "fx": 190,
-  "fy": 320,
-  "k": 0.27
- },
- "stall-green": {
-  "src": "assets/interior/stall-green.webp",
-  "w": 383,
-  "h": 415,
-  "fx": 191,
-  "fy": 327,
-  "k": 0.27
- },
- "stall-gold": {
-  "src": "assets/interior/stall-gold.webp",
-  "w": 385,
-  "h": 415,
-  "fx": 192,
-  "fy": 326,
-  "k": 0.27
- },
- "fruit-crate": {
-  "src": "assets/interior/fruit-crate.webp",
-  "w": 338,
-  "h": 291,
-  "fx": 169,
-  "fy": 210,
-  "k": 0.19
- },
- "veg-basket": {
-  "src": "assets/interior/veg-basket.webp",
-  "w": 380,
-  "h": 308,
-  "fx": 190,
-  "fy": 224,
-  "k": 0.15
  },
  "sack-pile": {
   "src": "assets/interior/sack-pile.webp",
