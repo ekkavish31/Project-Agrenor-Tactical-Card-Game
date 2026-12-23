@@ -74,10 +74,25 @@ The finished examples are the Fernvale market, forge, hero's home and guild: `vi
 - Blur `.6` (`layout.blur`): at the town's full strength the stalls at the edge of the room go soft.
 - Earlier versions used photographs of the town as a backdrop. The user sent them back twice (the room floated, the slant did not match). Do not go back to that.
 
+## The same kind of place in another town (user, 24 Dec 2026)
+
+An inn in Fernvale and an inn in Lakenhold must not look alike inside. For each new room of a kind that already exists, change at least five of these seven,
+following the building it is in and the town's own look (`docs/ART-MASTER-*`, the building's model in the town plan):
+wall material and frame · window shape · floor pattern · main colours · the signature piece (Fernvale's inn: the golden stag over the hearth, the gallery with room doors) ·
+floor plan (where counter, hearth, stage and stairs stand) · small goods on tables and shelves.
+Plain pieces (stools, crates, barrels) may be shared; walls, counter and signature piece may not. Files: `js/town3d/insides/<place>-<town>.json`, own `*_low / *_high` functions in `inside_walls.py`.
+Before the pull request, put the two rooms side by side in one picture and look.
+
+## People and services of a room that used to be `place-interior.html`
+
+- `spots` in the page's default map: where people stand, by the tag of their schedule (`js/village-life.js`): work, bar, table, stage … (`js/place-people.js`).
+- A service the page runs itself (rent a room, party panel): `LOCAL` in `js/place-talk.js`; the station's action id is its key.
+- `solid` in the layout json blocks ground that has no model of its own (stairs that belong to a wall).
+
 ## Traps
 
 - **Check that the town's door leads to the room** (`e2e-inside-3d.cjs --only 1 --place <id>`). Doors of editor places and of every place outside `CORE` in `js/village-town-bridge.js` open `place-interior.html`. That page has the conversation window (gifts, recruiting, hired work): add the place to `PLACES` in `js/place-talk.js`, or these are lost.
-- Wall tops: everything above 4.7 m is cut off by the clipping plane of `inside.js`. Keep `HALL.H` at 4.2 m or less so that the coping still shows.
+- Wall tops: everything above 4.7 m is cut off by the clipping plane of `inside.js`. Heights in the builder are stretched by 1.109, so keep `HALL.H` + roof tiles at 4.2 m or less (the inn: H 3.88) or the coping is cut to shreds.
 - A thin cloth or paper with a back throws its shadow on itself (dark squares). Use one skin (`sheet` in `inside_guild.py`) or `hangcloth(…, thick=.02)`. Rugs lie at .05 m or more, or floor stones come through.
 - Game pages rewrite every `<img>` address, so the atlas is fetched by hand in `inside.js`. Textures are the shared `village-town/3d-r18/r18-atlas/*.webp`.
 - Test browsers (`navigator.webdriver`) get 2D unless they ask with `?view=3d` or `fernvale-view-v1` = '3d'.
