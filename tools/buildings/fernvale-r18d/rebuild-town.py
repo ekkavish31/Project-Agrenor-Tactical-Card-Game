@@ -14,7 +14,9 @@ SCULPTED='hero-sack kit-flour-sacks street-hay-bales kit-display-table kit-anvil
 SPECIAL.update({n:('decor_r18',n,n) for n in SCULPTED})
 FARM=['farm-'+k for k in 'barn barn-ruin coop coop-ruin pond gate fence-broken-a fence-broken-b stump boulder rocks branches log bin compost trough bramble weeds snag'.split()]
 SPECIAL.update({n:('farm_r18',n,n) for n in FARM})
-REDESIGNED={'plaza-tree-ring',*FARM}   # new pieces the game has no collision for yet
+SCAPE=['scape-'+k for k in 'pier pier-wide bridge-timber bridge-foot bridge-stone quay bollard retaining stairs rail rail-buffer crystals ore-scale bonfire log-seat beacon crane barge ferry washhouse slipway lilies'.split()]   # bridges, quays and town centres (23 Dec 2026)
+SPECIAL.update({n:('scape_r20',n,n) for n in SCAPE})
+REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
  if n.startswith('building-villager-'):return 'villager',n[9:],'Kit-'+n[9:]
@@ -54,7 +56,7 @@ def main():
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
  def build(n):
   s,arg,o=job(n)
-  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','hotel-r18') else ['r18_run.py',s]
+  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','scape_r20','hotel-r18') else ['r18_run.py',s]
   q=subprocess.run([sys.executable,str(HERE/'builders'/cmd[0]),*cmd[1:]]+([arg] if arg else []),cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True)
   f=work/(o+'.glb')
   if q.returncode or not f.exists():return n+': FAILED '+q.stderr[-900:]

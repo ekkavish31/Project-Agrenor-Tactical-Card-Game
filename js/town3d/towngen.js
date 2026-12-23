@@ -244,7 +244,8 @@ export function generate(seed, info, opt = {}) {
     }
     return null;
   }
-  if (has(K.fountain)) buildings.push({ model: K.fountain, kind: 'fountain', x: 0, z: 0, rot: +(R() * Math.PI * 2).toFixed(3) });
+  const PLN = LAY?.scape ? LAY : null;   // a fully drawn plan (layouts/talchor.js): its own centre, fields, gates and pieces; nothing random but yards, verges and wood
+  if (has(K.fountain) && !PLN) buildings.push({ model: K.fountain, kind: 'fountain', x: 0, z: 0, rot: +(R() * Math.PI * 2).toFixed(3) });
   const fixedKinds = new Set(), missed = [], yardProps = [];
   if (LAY) for (const F of LAY.fixed) {
     const m = has(F.model) ? F.model : K.landmarks.find(L => L.kind === F.kind)?.models[0];
@@ -263,6 +264,12 @@ export function generate(seed, info, opt = {}) {
   for (const Z of reserves) blocks.push({ o: Z.o, m: Z.o, b: { kind: 'reserve' } });
   if (LAY?.extraHomes != null) K.villagers = Math.min(K.villagers, LAY.extraHomes);
   if (LAY?.fences) K.fences = { ...(K.fences || {}), ...LAY.fences };   // a plan may name its own house fence kinds
+  // the plan's own pieces (bridges, quays, walls, the centre's things): they stand exactly as drawn; what comes later keeps clear
+  if (PLN) for (const { free: loose, ...P } of PLN.pieces) { if (!has(P.model)) { missed.push(P.model); continue }
+    const I = info[P.model], k = (P.s || 1) / 2, c = rot((I.max[0] + I.min[0]) * k, (I.max[1] + I.min[1]) * k, P.rot), hx = (I.max[0] - I.min[0]) * k, hz = (I.max[1] - I.min[1]) * k, O = obb(P.x + c[0], P.z + c[1], hx, hz, P.rot);
+    props.push({ ...P, plan: true, r: Math.min(hx, hz) + 0.2 }); if (!loose) blocks.push({ o: O, m: O, b: { kind: 'reserve' } }) }
+  if (PLN) for (const F of PLN.fields) fields.push(F);
+  if (PLN) for (const t of PLN.trees) if (has(t.model)) trees.push(t);
   // fixed props and trees of the plan (market stalls, the trees round the square): blocks first, so the rows leave them room
   const fixedProps = [];
   if (LAY) for (const P of [...yardProps, ...(LAY.props || [])]) {
@@ -364,6 +371,7 @@ export function generate(seed, info, opt = {}) {
 
   // 4d · land plots dressed (18 Dec 2026, user: every plot gets a defined, decorated lot that suits the place): lotPlan below
   const lots = lotPlan({ K, R, has, info, blocks, plots, paths, buildings, props, pathHit, nearRoad, isHome, plaza, ext, free, inPlot, addProp, propR, wpick, rr, pick, fenceSegs });
+  if (PLN) lots.push(...PLN.courts);
   const inLot = (x, z, m = 0) => lots.some(T => obbDist(T, x, z) < m);   // fields and the wood keep off the lots
 
   // 5 · yards: landmarks keep their themed props; houses get one or two by the door or the side walls
@@ -392,10 +400,10 @@ export function generate(seed, info, opt = {}) {
 
   // 6 · street furniture: lamp posts at an even beat on both sides of the main road and the branch,
   //     an avenue of street trees where the frontage is open, a sign at each lane mouth, the plaza ring
-  const LAMP = has(K.lamp) ? K.lamp : null;
+  const LAMP = PLN && has('kit-street-lamp') ? 'kit-street-lamp' : has(K.lamp) ? K.lamp : null;
   const edgeAt = (road, s, side, off) => { const P = roadAt(road, s); return [P.x - P.tz * side * (road.w / 2 + off), P.z + P.tx * side * (road.w / 2 + off), P] };
   for (const [ri, road] of roads.entries()) {
-    if (ri > 1) continue;
+    if (PLN ? road.type !== 'cobble' : ri > 1) continue;
     for (let s = 6, k = 0; s < road.L; s += 14, k++) {
       const side = k % 2 ? 1 : -1, [x, z, P] = edgeAt(road, s, side, 0.55);
       if (len(x, z) < plaza.r + 1 || len(x, z) > VR + 6 || !inMap(x, z, 3) || blocks.some(B => obbDist(B.o, x, z) < 0.6) || pathHit(x, z, 0.8)) continue;
@@ -418,7 +426,7 @@ export function generate(seed, info, opt = {}) {
     const sign = has(K.sign) ? K.sign : 'mira-sign-post';
     if (free(x, z, 0.4)) addProp(sign, x, z, angOf(q[0] - p[0], q[1] - p[1]), 0.4);
   }
-  for (let k = 0; k < 12; k++) {   // plaza ring: bench, planter, bench, lamp … evenly round the fountain
+  for (let k = PLN ? 12 : 0; k < 12; k++) {   // plaza ring: bench, planter, bench, lamp … evenly round the fountain
     const a = k / 12 * Math.PI * 2, r = plaza.r - 1.3, x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (samples.some(s => s.ri === 0 && len(s.x - x, s.z - z) < 4.5) || samples.some(s => s.ri === 1 && len(s.x - x, s.z - z) < 3.5) || pathHit(x, z, 1.6)) continue;
     const ring = K.ring.filter(has), m = k % 3 === 2 && LAMP ? LAMP : k % 3 === 1 && has(K.bench) ? K.bench : ring.length ? pick(ring) : null; if (!m) continue;
@@ -428,7 +436,7 @@ export function generate(seed, info, opt = {}) {
 
   // 6b · plaza features (notice board, proclamation board, flag, well, statue …) on the plaza edge; gates where the main road
   //      leaves the village, with wall or fence stubs either side; roadside pieces (milestone, cairn, cart …) out past the houses
-  { const F = (K.plazaFeatures || []).filter(has), n = Math.min(F.length, opt.features ?? 3), used = new Set();
+  { const F = (K.plazaFeatures || []).filter(has), n = PLN ? 0 : Math.min(F.length, opt.features ?? 3), used = new Set();
     for (let at = 0, k = 0; at < 400 && k < n; at++) {
       const m = pick(F); if (used.has(m)) continue; const r = propR(m), a = R() * Math.PI * 2, d = plaza.r + r + rr(0.4, 2.2), x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (!free(x, z, r) || inPlot(x, z, r)) continue;
@@ -461,7 +469,7 @@ export function generate(seed, info, opt = {}) {
     } }
 
   // 7 · fields in the open ground between and beyond the houses: rectangles square to the nearest road, crop rows on the ground
-  for (let at = 0; at < 600 && fields.length < (opt.fields ?? 11); at++) {
+  for (let at = 0; !PLN && at < 600 && fields.length < (opt.fields ?? 11); at++) {
     const a = R() * Math.PI * 2, r = rr(plaza.r + 16, S - 8), cx = Math.cos(a) * r, cz = Math.sin(a) * r, nr = nearRoad(cx, cz);
     if (nr.d < 2 || nr.d > 28) continue;
     const tl = len(nr.s.tx, nr.s.tz) || 1, ax = [nr.s.tx / tl, nr.s.tz / tl], F = { c: [cx, cz], h: [rr(6, 10), rr(4.5, 7)], ax: [ax, [-ax[1], ax[0]]], crop: pick(K.crops) };
@@ -479,7 +487,8 @@ export function generate(seed, info, opt = {}) {
   const WOOD = K.wood.filter(([m]) => info[m]);
   for (let gx = -S - 14; gx <= S + 14; gx += 4.6) for (let gz = -S - 14; gz <= S + 14; gz += 4.6) {
     const x = gx + rr(-1.8, 1.8), z = gz + rr(-1.8, 1.8), dc = len(x, z), near = Math.min(...blocks.filter(B => B.b.kind !== 'reserve').map(B => obbDist(B.o, x, z))), Z = reserves.find(Z => obbDist(Z.o, x, z) === 0);
-    const p = Z ? Z.wood : dc > S - 10 ? 0.85 : dc > VR + 8 ? 0.45 : near > 12 ? 0.08 : 0;
+    if (PLN?.keep && dc < PLN.keep + 3) continue;
+    const p = Z ? Z.wood : PLN?.keep ? 0.8 : dc > S - 10 ? 0.85 : dc > VR + 8 ? 0.45 : near > 12 ? 0.08 : 0;
     if (R() > p) continue;
     const s = rr(0.55, 0.8), r = 3 * s;
     if (nearRoad(x, z).d < r + 1 || dc < plaza.r + 3 || near < r + 1.5 || pathHit(x, z, r + 0.5) || inPlot(x, z, r * 0.6) || inLot(x, z, r * 0.9) || inField(x, z, r * 0.5) || props.some(q => len(q.x - x, q.z - z) < r * 0.5 + q.r)) continue;
@@ -494,7 +503,8 @@ export function generate(seed, info, opt = {}) {
     buildings, props: props.filter(p => p.model).map(({ r, ...p }) => p), lamps, trees,
     plots: plots.map(P => ({ kind: P.kind, c: P.o.c.map(v => +v.toFixed(2)), h: P.o.h.map(v => +v.toFixed(2)), ax: P.o.ax.map(a => a.map(v => +v.toFixed(4))) })),
     fields: fields.map(F => ({ crop: F.crop, c: F.c.map(v => +v.toFixed(2)), h: F.h.map(v => +v.toFixed(2)), ax: F.ax.map(a => a.map(v => +v.toFixed(4))) })),
-    theme: K.name, ground: K.ground || 'grass', stats: { placed: buildings.length, homes: buildings.filter(b => isHome(b.kind)).length, plots: plots.length, fenced: buildings.filter(b => b.fenced).length, fences: props.filter(p => p.fence && !p.post).length, lots: lots.length, lotDecor: props.filter(p => p.lot).length, fields: fields.length, maxHomes: K.villagers, props: props.length, ...(LAY ? { fixed: buildings.filter(b => b.fixed).length, missed } : {}) },
+    ...(PLN ? { scape: PLN.scape, ...(PLN.square ? { square: PLN.square } : {}) } : {}),
+    theme: K.name, ground: LAY?.ground || K.ground || 'grass', stats: { placed: buildings.length, homes: buildings.filter(b => isHome(b.kind)).length, plots: plots.length, fenced: buildings.filter(b => b.fenced).length, fences: props.filter(p => p.fence && !p.post).length, lots: lots.length, lotDecor: props.filter(p => p.lot).length, fields: fields.length, maxHomes: K.villagers, props: props.length, ...(LAY ? { fixed: buildings.filter(b => b.fixed).length, missed } : {}) },
   };
 }
 

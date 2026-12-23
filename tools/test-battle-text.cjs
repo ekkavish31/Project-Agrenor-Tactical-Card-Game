@@ -1,4 +1,4 @@
-/* v98.1581 · the words over a fighter (js/battle-text.js): what a raw battle text becomes, how hits add up. Run: node tools/test-battle-text.cjs */
+/* v98.1582 · the words over a fighter (js/battle-text.js): what a raw battle text becomes, how hits add up. Run: node tools/test-battle-text.cjs */
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('node:assert/strict'), ROOT = path.join(__dirname, '..');
 globalThis.document = { createElement: () => ({ getContext: () => ({ measureText: s => ({ width: s.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length * 12 }), scale() { }, fillText() { } }) }) };

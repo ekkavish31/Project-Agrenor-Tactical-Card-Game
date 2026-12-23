@@ -1,4 +1,4 @@
-/* v98.1581 · BATTLE TEXT — the damage numbers and words that rise over a fighter (user's pick, 23 Dec 2026: raised ivory and gold numerals, no outline, no frame).
+/* v98.1582 · BATTLE TEXT — the damage numbers and words that rise over a fighter (user's pick, 23 Dec 2026: raised ivory and gold numerals, no outline, no frame).
    One hit = one block above the HP bar: the number on top, the reason and its icon under it. More hits on the same fighter add up in ONE number, one small needle per hit.
    Colour says what happened: ivory we hit · gold critical · red we are hit · green healing · orange / green burning, poison. Long Thai text is broken at spaces first, never inside a word.
    The numbers are drawn in WebGL from a distance picture made once per digit; they pop up, hold still, then burn away along the stroke like a one-use card.
