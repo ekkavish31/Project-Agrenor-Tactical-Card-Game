@@ -278,12 +278,13 @@ def ivytrail(x,y,z,dx,dy,L,cols=('4f6b2a','5f7d33','6d8a3c'),seed=0):
  a=atan2(dy,dx)
  for i,(px,py,pz) in enumerate(pts):
   for s in (-1,1):leafblade(g.choice(cols),(px,py,pz),a+s*1.0+g.uniform(-.3,.3),.1,.085,.07,.9,.2,3)
-def hangcloth(x,y,z,w,h,c,hem=None,tail='flat',m='N',stripe=None,fringe=False,nx=8,ny=6,sway=.012,emb=None):
+def hangcloth(x,y,z,w,h,c,hem=None,tail='flat',m='N',stripe=None,fringe=False,nx=8,ny=6,sway=.012,emb=None,thick=0):
  """cloth hanging in the plane y (front −y): soft folds; tail flat | point | swallow; stripe(u,v)→colour"""
  def low(u):return h*(1 if tail=='flat' else .80+.20*(1-abs(2*u-1)) if tail=='point' else .82+.18*abs(2*u-1))
  P=lambda u,v:(x+(u-.5)*w,y-.012*0-sway*sin(u*9+v*2)*v,z-low(u)*v)
  f=stripe or (lambda u,v:c);sh=lambda u,v:shade(f(u,v),.98+.07*sin(u*9+v*2))
- grid(m,sh,P,nx,ny,two=True)
+ if thick:grid(m,sh,P,nx,ny,flip=True);grid(m,sh,lambda u,v:tuple(np.array(P(u,v))+np.array([0,thick,0])),nx,ny)   # two skins apart: no shadow of the cloth on itself
+ else:grid(m,sh,P,nx,ny,two=True)
  if hem:
   tube('N',hem,[(q[0],q[1]-.008,q[2]) for q in [P(k/16,1) for k in range(17)]],.013,5,False)
   for u in (.0,1.):tube('N',hem,[(q[0],q[1]-.008,q[2]) for q in [P(u,k/6) for k in range(7)]],.012,5,False)

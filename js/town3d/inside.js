@@ -24,7 +24,7 @@ const REACH = { building: 62, tree: 66, prop: 36 };   // metres round the room: 
 function around(plan, at, half) {
   const far = (x, z) => Math.hypot(x - at[0], z - at[1]), inRoom = (x, z, g) => Math.abs(x - at[0]) < half[0] + g && Math.abs(z - at[1]) < half[1] + g;
   const cut = (list, r, g) => list.filter(o => far(o.x, o.z) < r && !inRoom(o.x, o.z, g));
-  const lines = list => list.flatMap(o => { const out = []; let run = null; for (const p of o.pts) if (far(...p) < 60) { if (!run) out.push(run = []); run.push(p) } else run = null; return out.filter(r => r.length > 1).map(pts => ({ ...o, pts })) });
+  const lines = list => list.flatMap(o => { const out = []; let run = null; for (const p of o.pts) if (far(...p) < 60 && !inRoom(...p, .2)) { if (!run) out.push(run = []); run.push(p) } else run = null; return out.filter(r => r.length > 1).map(pts => ({ ...o, pts })) });
   const near = list => (list || []).filter(o => far(...o.c) < 60);
   return { ...plan, lamps: [], roads: lines(plan.roads), paths: lines(plan.paths), lots: near(plan.lots), plots: near(plan.plots), beds: near(plan.beds).filter(o => !inRoom(...o.c, 1.5)), farm: null,
     fields: [...near(plan.fields), { tiles: true, c: at, h: half.map(v => v + .5), ax: [[1, 0], [0, 1]] }],   // "tiles": no grass grows on the room's floor

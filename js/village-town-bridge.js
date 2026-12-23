@@ -83,10 +83,12 @@ const CORE=['market','forge','home','guild'];   /* v98.585 · + guild */
 function arrived(id,map,info={}){if(id.startsWith('exit:')){openWorld();return}if(busy||devActive||s.mode==='battle'){send({type:'place',id,ok:false,message:'รอให้กิจกรรมปัจจุบันเสร็จก่อน',actions:[]});return}
  // v94: the hero's own house (an editor place) is home; editor houses with an empty sub-map and every non-core place open the living interior
  if(info.name&&/บ้านของเรา|บ้านเรา/.test(info.name))id='home';
+ if(info.placeId==='custom-mvq8veu1'&&!(placeMaps()[map]?.stations||[]).length){id='guild';map=''}   /* v98.1587: the guild building (an editor place with an empty map) opens the guild hall: desks with staff, 3D */
  {const why=window.Story?.placeLock?.([id,info.placeId],info.name);if(why){if(!window.Story?.sibBlock?.(why))villageDialog('ยังไม่ถึงเวลา','<p>'+why.replace(/[<>&]/g,'')+'</p>');send({type:'place',id,ok:false,message:'',actions:[]});return}}
  const real=info.placeId||id,emptyMap=map&&!(placeMaps()[map]?.stations||[]).length;
  if(!CORE.includes(id)||(info.custom&&emptyMap&&id!=='home')){if(id==='square'||real==='square'){send({type:'place',id,ok:false,message:'ลานกลางหมู่บ้าน',actions:[]});return}enterPlace(real,'',info.name||real);sync();return}
  if(!PLACES[id]){send({type:'place',id,ok:false,message:'สถานที่นี้เตรียมไว้ ยังไม่เปิดกิจกรรม',actions:[]});return}
+ if(id==='guild'&&s.village.location!=='guild'){s.village.location='guild';save()}   /* its door costs no time and is open at night, as before: people sit here until 23:00 */
  const result=id===s.village.location?{ok:true}:travel(id);if(!result.ok){send({type:'place',id,ok:false,message:result.reason,actions:[]});return}
  if(id==='guild')setTimeout(()=>{try{window.Story?.guildFirst?.()}catch(e){}},1600);   /* v98.585 · the registrar's first talk, once */
  if(CORE.includes(id)){render();/* v95.30: the hero's house uses its own sub-map when one has been built in the editor (with home services), else the built-in home */ enterPlace(id,info.name&&/บ้านของเรา|บ้านเรา/.test(info.name)?(map&&!emptyMap?map:''):map);return}

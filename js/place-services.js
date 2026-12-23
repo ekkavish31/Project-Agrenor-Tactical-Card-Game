@@ -266,5 +266,14 @@
     }
     return { services, service, contract, missing, healCost, PRICE, keeperIn, HOUSE_SVC, openWard, rest, partyPanel, talk, act, duel, personOptions, tierOf, mats, joinNow };
   }
-  root.PlaceServices = { create };
+  /* the conversation window's look, shared by js/interior.js and js/place-talk.js */
+  const DLG_CSS = `
+  .in-dlg button{background:#c9893a;color:#fff;border:0;border-radius:8px;padding:6px 10px;margin:2px 2px 0 0}.in-dlg button.ghost{background:#4a3e2e}.in-dlg button:disabled{opacity:.45;cursor:default}
+  .in-dlg-bg{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:linear-gradient(#0000 40%,#000a)}
+  .in-dlg{width:min(760px,100%);background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:110px 1fr;gap:14px;box-shadow:0 20px 60px #000c,inset 0 0 0 2px #8a6a3a}
+  .in-dlg canvas{width:110px;height:130px;background:radial-gradient(#fff6dc,#d9c08a);border-radius:10px;border:2px solid #8a6a3a}
+  .in-dlg h2{margin:0;font-size:23px;color:#5a2e10}.in-dlg h2 .tier{font-size:12px;font-weight:600;color:#a0442a;background:#fff6;border-radius:999px;padding:1px 8px;margin-left:4px}.in-dlg .role{font-size:14px;color:#7a5a30}.in-dlg p{margin:10px 0;font-size:19px;line-height:1.7;min-height:3.4em}.in-dlg .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}.in-dlg .acts button{margin:0;min-height:50px;padding:8px 12px;font-size:17px;font-weight:700;border-radius:12px;box-shadow:0 3px 0 #8a5a20;text-align:left;display:flex;align-items:center;gap:8px}.in-dlg .acts button:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a20}.in-dlg .acts button.ghost{box-shadow:0 3px 0 #2a2218;justify-content:center}.in-dlg .acts{counter-reset:k}.in-dlg .acts button{counter-increment:k}.in-dlg .acts button::after{content:counter(k);margin-left:auto;font:600 11px system-ui;opacity:.75;border:1px solid #fff8;border-radius:5px;padding:1px 5px}@media (max-width:760px){.in-dlg .acts button::after{display:none}.in-dlg .acts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.in-dlg p{font-size:17px}}
+  .in-dlg .cond{font-size:12px;background:#fff7e3;border:1px dashed #b89a62;border-radius:8px;padding:6px 8px;margin:6px 0}
+  @media (max-width:760px){.in-dlg{grid-template-columns:70px 1fr}.in-dlg canvas{width:70px;height:84px}}`;
+  root.PlaceServices = { create, DLG_CSS };
 })(globalThis);

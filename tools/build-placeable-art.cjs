@@ -37,20 +37,20 @@ const G = {
 /* ---------- interior pictures (js/interior-art.js · one tile = 68 px there) ---------- */
 const INTERIOR = {
   // sheet 1 · tables & seating
-  'table-round': ['โต๊ะกลม', G.home], 'table-square': ['โต๊ะสี่เหลี่ยม', G.home], 'table-long': ['โต๊ะยาว', G.home], stool: ['เก้าอี้สตูล', G.home],
-  chair: ['เก้าอี้พนักพิง', G.home], 'bench-long': ['ม้านั่งยาว (ในร่ม)', G.home], 'stool-bar': ['สตูลบาร์สูง', G.inn], 'table-side': ['โต๊ะข้าง', G.home], 'table-barrel': ['โต๊ะถังไม้', G.inn],
+  'table-round': ['โต๊ะกลม', G.home], 'table-square': ['โต๊ะสี่เหลี่ยม', G.home], stool: ['เก้าอี้สตูล', G.home],
+  chair: ['เก้าอี้พนักพิง', G.home], 'stool-bar': ['สตูลบาร์สูง', G.inn], 'table-side': ['โต๊ะข้าง', G.home], 'table-barrel': ['โต๊ะถังไม้', G.inn],
   // sheet 2 · counters, desks, stage, stairs
-  'counter-bar': ['เคาน์เตอร์บาร์', G.inn], 'counter-bar-end': ['เคาน์เตอร์บาร์ (ปลาย)', G.inn], 'counter-shop': ['เคาน์เตอร์ร้านค้า', G.shop], 'counter-guild': ['เคาน์เตอร์สมาคม', G.guild],
+  'counter-bar': ['เคาน์เตอร์บาร์', G.inn], 'counter-bar-end': ['เคาน์เตอร์บาร์ (ปลาย)', G.inn], 'counter-shop': ['เคาน์เตอร์ร้านค้า', G.shop], 
   'counter-healer': ['เคาน์เตอร์หมอ', G.healer], 'desk-writing': ['โต๊ะเขียนหนังสือ (ลิ้นชัก)', G.home], stage: ['เวทีไม้', G.inn], stairs: ['บันได', G.wall], 'counter-flap': ['เคาน์เตอร์ (ช่องเปิด)', G.shop],
   // sheet 3 · storage
-  crate: ['ลังไม้', G.home], 'crate-stack': ['ลังไม้ซ้อน', G.home], keg: ['ถังเบียร์เล็ก', G.inn], basket: ['ตะกร้า', G.home], trunk: ['หีบเดินทาง', G.bed],
+  crate: ['ลังไม้', G.home], 'crate-stack': ['ลังไม้ซ้อน', G.home], basket: ['ตะกร้า', G.home], trunk: ['หีบเดินทาง', G.bed],
   'shelf-store': ['ชั้นวางของร้าน', G.shop], 'shelf-books': ['ชั้นหนังสือ', G.sage], 'rack-weapons': ['ชั้นวางอาวุธ', G.forge], 'rack-tools': ['ชั้นแขวนเครื่องมือช่าง', G.forge],
   // sheet 5A · forge
   anvil: ['ทั่งตีเหล็ก', G.forge], bellows: ['เครื่องเป่าลม', G.forge], grindstone: ['หินลับมีด', G.forge],
   'bench-smith': ['โต๊ะช่างตีเหล็ก', G.forge], 'coal-bin': ['ถังถ่านหิน', G.forge], 'forge-open': ['เตาเผาเปิด', G.forge],
   // sheet 4 · bedroom & rugs
   'bed-single': ['เตียงเดี่ยว', G.bed], 'bed-cot': ['เตียงผ้าใบ', G.bed], footlocker: ['หีบปลายเตียง', G.bed], wardrobe: ['ตู้เสื้อผ้า', G.bed],
-  'rug-3x3': ['พรม 3×3', G.bed], 'rug-4x3': ['พรม 4×3', G.bed], 'rug-runner': ['พรมทางเดิน', G.bed], 'rug-round': ['พรมกลม', G.bed],
+  'rug-3x3': ['พรม 3×3', G.bed], 'rug-4x3': ['พรม 4×3', G.bed], 'rug-runner': ['พรมทางเดิน', G.bed], 
   // sheet 7 · temple
   altar: ['แท่นบูชา', G.temple], statue: ['รูปปั้นเทพ', G.temple], pew: ['ม้านั่งโบสถ์', G.temple], candelabra: ['เชิงเทียนกิ่ง', G.temple], 'candle-stand': ['เสาเทียน', G.temple],
   font: ['อ่างน้ำมนต์', G.temple], lectern: ['แท่นอ่านคัมภีร์', G.temple], 'offering-box': ['กล่องถวาย', G.temple], brazier: ['กระถางไฟ', G.temple],
@@ -59,7 +59,7 @@ const INTERIOR = {
   'window-casement': ['หน้าต่างบานเปิด', G.wall], 'window-barred': ['หน้าต่างลูกกรง', G.wall], 'window-arched': ['หน้าต่างโค้ง', G.wall], 'window-stained': ['หน้าต่างกระจกสี', G.wall], 'window-shuttered': ['หน้าต่างบานเกล็ด', G.wall],
   // sheet 11B · wall hangings
   'wall-shelf-jars': ['ชั้นแขวนโหล', G.wall], 'wall-shelf-books': ['ชั้นแขวนหนังสือ', G.wall], noticeboard: ['บอร์ดประกาศ (ผนัง)', G.wall], 'banner-long': ['ธงแขวนยาว', G.wall],
-  'banner-guild': ['ธงสมาคม', G.guild], 'swords-shield': ['โล่ดาบไขว้', G.wall], antlers: ['เขากวางแขวน', G.wall], 'wall-torch': ['คบไฟผนัง', G.fire], painting: ['ภาพวาด', G.wall],
+  'swords-shield': ['โล่ดาบไขว้', G.wall], antlers: ['เขากวางแขวน', G.wall], 'wall-torch': ['คบไฟผนัง', G.fire], painting: ['ภาพวาด', G.wall],
   // sheet 8 · healer
   'mortar-table': ['โต๊ะบดยา', G.healer], 'potion-table': ['โต๊ะปรุงยา', G.healer], 'herb-cabinet': ['ตู้สมุนไพร', G.healer], 'drawer-cabinet': ['ตู้ลิ้นชัก', G.healer],
   'doctor-chair': ['เก้าอี้ตรวจ', G.healer], 'bandage-basket': ['ตะกร้าผ้าพันแผล', G.healer], 'folding-screen': ['ฉากกั้น', G.healer], 'wash-stand': ['อ่างล้างมือ', G.healer], 'herb-drying-rack': ['ราวตากสมุนไพร', G.healer],
@@ -70,13 +70,13 @@ const INTERIOR = {
   
   'sack-pile': ['กองกระสอบ', G.shop], 'cheese-table': ['โต๊ะชีส', G.shop], 'price-post': ['ป้ายราคา', G.shop],
   // sheet 10 · adventurers' guild
-  'quest-board': ['กระดานภารกิจ', G.guild], 'trophy-case': ['ตู้ถ้วยรางวัล', G.guild], 'reg-desk': ['โต๊ะลงทะเบียน', G.guild], 'armor-stand': ['หุ่นชุดเกราะ', G.guild], 'weapon-barrel': ['ถังเสียบอาวุธ', G.guild],
-  'map-table': ['โต๊ะแผนที่', G.guild], 'training-dummy': ['หุ่นฝึก', G.guild], 'banner-stand': ['เสาธงสมาคม', G.guild], 'gear-bench': ['ม้านั่งวางอุปกรณ์', G.guild],
+  'reg-desk': ['โต๊ะลงทะเบียน', G.guild], 'armor-stand': ['หุ่นชุดเกราะ', G.guild], 
+  'map-table': ['โต๊ะแผนที่', G.guild], 'training-dummy': ['หุ่นฝึก', G.guild], 
   // sheet 5B · fireplaces & light
-  'fireplace-stone': ['เตาผิงหิน', G.fire], 'fireplace-grand': ['เตาผิงใหญ่', G.fire], 'fireplace-pot': ['เตาผิงแขวนหม้อ', G.fire], 'stove-iron': ['เตาเหล็ก', G.fire], 'fire-tools': ['ชุดเครื่องมือเตาผิง', G.fire],
-  'log-basket': ['ตะกร้าฟืน', G.fire], 'floor-lamp': ['โคมตั้งพื้น', G.fire], 'table-lantern': ['ตะเกียงตั้งโต๊ะ', G.fire], 'fire-pit': ['หลุมไฟ', G.fire],
+  'fireplace-stone': ['เตาผิงหิน', G.fire], 'fireplace-pot': ['เตาผิงแขวนหม้อ', G.fire], 'stove-iron': ['เตาเหล็ก', G.fire], 'fire-tools': ['ชุดเครื่องมือเตาผิง', G.fire],
+  'log-basket': ['ตะกร้าฟืน', G.fire], 'floor-lamp': ['โคมตั้งพื้น', G.fire], 'fire-pit': ['หลุมไฟ', G.fire],
   // sheet 12 · small things & plants
-  tankards: ['เหยือกเบียร์', G.small], 'plate-food': ['จานอาหาร', G.small], 'stew-pot': ['หม้อสตู', G.small], 'candles-cluster': ['กลุ่มเทียน', G.small], 'book-scrolls': ['หนังสือ/ม้วนกระดาษ', G.small],
+  tankards: ['เหยือกเบียร์', G.small], 'plate-food': ['จานอาหาร', G.small], 'stew-pot': ['หม้อสตู', G.small], 'candles-cluster': ['กลุ่มเทียน', G.small], 
   'wine-set': ['ชุดไวน์', G.small], 'plant-large': ['ต้นไม้กระถางใหญ่', G.small], 'plant-fern': ['เฟิร์นกระถาง', G.small], 'flower-vase': ['แจกันดอกไม้', G.small],
   // sheet 15 · inn & kitchen
   'roast-spit': ['เตาย่างหมุน', G.inn], 'kitchen-table': ['โต๊ะครัว', G.inn], 'barrel-rack': ['ชั้นถังไม้', G.inn], 'wine-rack': ['ชั้นไวน์', G.inn], 'lute-stand': ['ขาตั้งพิณ', G.inn],
