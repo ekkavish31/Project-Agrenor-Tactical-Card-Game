@@ -209,7 +209,7 @@ User ask: buildings, small props, ground and fences of every plot in the right, 
 - Check: `node tools/test-town-tidy.cjs --report` (per town: tight houses, slivers, props outside lot, fences off the lot
   edge, skewed props, trees in lots — all must be 0).
 
-## Drawn towns in R20 (v98.1580 · 23 Dec 2026)
+## Drawn towns in R20 (v98.1581 · 23 Dec 2026)
 
 The eight Talchor maps are not generated: `js/town3d/layouts/talchor.js` holds each plan (streets, places with size and facing, houses,
 `scape`, `courts`, `fields`, `pieces`, `trees`). User's rules: Fernvale's standard, but every town its own centre (no fountain square everywhere)

@@ -412,20 +412,29 @@
   const destOf = () => S.dest ? world.dests.find(d => d.id === S.dest) : null;
   /* v98.607 · the story guide: while a prologue step sends the player somewhere on this map (the old mine · back home) the same beacon + edge arrow as a quest destination point there.
      Story.worldGuide() → { id:'mine'|'home', label } or null */
+  /* v98.1580 · the old mine of the prologue (step cave) stands two hexes north of the village: there and back in one day, as the story tells it.
+     (It used to be the quest place เหมืองหินร้าง, 110 hexes = 5 days each way: the player came home on day 7 for "the festival is tomorrow".) Not saved: worked out from the map. */
+  function storyMine() {
+    try { if ((window.Story || window.parent?.Story)?.worldGuide?.()?.id !== 'mine') return null; const h = world.home;
+      return G.within(h.c, h.r, 2).map(([c, r]) => tile(c, r)).filter(t => t && t.r < h.r && G.dist(h, t) === 2 && G.stepCost(t) < Infinity && !t.poi && !t.enc)
+        .sort((a, b) => (b.biome === 'hills') - (a.biome === 'hills') || Math.abs(a.c - h.c) - Math.abs(b.c - h.c) || a.c - b.c)[0] || null } catch (e) { return null }
+  }
+  const mineFight = () => battle('bat', .2, { n: 2, roster: ['bat', 'slime'] });
   function guideOf() {
-    if (S.dest) return null;
     try { const G0 = (window.Story || window.parent?.Story)?.worldGuide?.(); if (!G0) return null;
-      if (G0.id === 'home') { const h = world.home; return h ? { id: 'story:home', name: G0.label || 'หมู่บ้านเฟิร์นเวล', c: h.c, r: h.r } : null }
+      if (G0.id === 'home') { const h = world.home; return h ? { id: 'story:home', name: G0.label || 'หมู่บ้านเฟิร์นเวล', c: h.c, r: h.r } : null }   /* v98.1579 · a walk home wins over a chosen destination (the beacon stayed on the wolf den while the quest said "go home") */
+      if (G0.id === 'mine') { const m = storyMine(); return m ? { id: 'story:mine', name: G0.label, icon: 'mine', near: true, c: m.c, r: m.r } : null }
+      if (S.dest) return null;
       const d = world.dests.find(x => x.id === G0.id) || world.dests.find(x => x.icon === G0.id); return d ? { ...d, id: 'story:' + d.id, name: G0.label || d.name } : null } catch (e) { return null }
   }
   function drawBeacon(now) {
-    const d = destOf() || guideOf(); if (!d) return; const p = center(d.c, d.r), pulse = (Math.sin(now * .003) + 1) / 2;
+    const d = guideOf() || destOf(); if (!d) return; const p = center(d.c, d.r), pulse = (Math.sin(now * .003) + 1) / 2;
     g.save(); g.globalCompositeOperation = 'lighter';
     const col = S.done[d.id] ? '140,255,170' : '255,200,110', gr = g.createLinearGradient(p.x, p.y - 260, p.x, p.y); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(1, `rgba(${col},${.35 + pulse * .15})`);
     g.fillStyle = gr; g.beginPath(); g.moveTo(p.x - 10, p.y - 260); g.lineTo(p.x + 10, p.y - 260); g.lineTo(p.x + 22, p.y); g.lineTo(p.x - 22, p.y); g.closePath(); g.fill();
     for (let k = 0; k < 2; k++) { const e = ((now * .0006 + k * .5) % 1); g.strokeStyle = `rgba(${col},${(1 - e) * .7})`; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y + 4, 14 + e * 30, (14 + e * 30) * .45, 0, 0, 7); g.stroke() }
     g.restore();
-    if (!(LMIMG[lmName(d)] && LMIMG[lmName(d)].complete && LMIMG[lmName(d)].naturalWidth)) poiIcon(g, d, p.x, p.y + 6, 1);
+    if (d.near || !(LMIMG[lmName(d)] && LMIMG[lmName(d)].complete && LMIMG[lmName(d)].naturalWidth)) poiIcon(g, d, p.x, p.y + 6, 1);
     label(g, (S.done[d.id] ? '✔ ' : '') + d.name, p.x, p.y + 30, S.done[d.id] ? '#bfffd0' : '#ffe2a8');
   }
   function label(ctx, txt, x, y, col = '#f6e7c1', size = 13) { ctx.save(); ctx.font = `700 ${size}px VillageThai,system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,10,5,.85)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); ctx.restore() }
@@ -548,7 +557,7 @@
   }
   /* arrow on the screen edge pointing at the destination when it is off screen */
   function drawCompass() {
-    const d = destOf() || guideOf(); if (!d || S.done[d.id]) return; const p = center(d.c, d.r), s = toScreen(p.x, p.y), m = 46;
+    const d = guideOf() || destOf(); if (!d || S.done[d.id]) return; const p = center(d.c, d.r), s = toScreen(p.x, p.y), m = 46;
     if (d.id.startsWith('story:')) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); label(g, '📍 เป้าหมายตอนนี้: ' + d.name + ' — เดินไปทางลูกศรสีทองที่ขอบจอ', W / 2, H - 28, '#ffe2a8', 15); g.restore() }
     if (s.x > m && s.x < W - m && s.y > m && s.y < H - m) return;
     const cx = W / 2, cy = H / 2, ang = Math.atan2(s.y - cy, s.x - cx), k = Math.min((W / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(ang) || 1e-6)), x = cx + Math.cos(ang) * k, y = cy + Math.sin(ang) * k;
@@ -1027,7 +1036,7 @@
   function clickHex(h) {
     if (busy || modalOpen) return;
     const t = tile(h.c, h.r), k = K(h.c, h.r);
-    if (h.c === S.pos.c && h.r === S.pos.r) return;
+    if (h.c === S.pos.c && h.r === S.pos.r) { const m = storyMine(); if (m && m.c === h.c && m.r === h.r) { busy = true; mineFight().catch(e => console.warn('[world] mine', e)).finally(() => { busy = false; hudSync(); save() }) } return }   /* fled the fight at the mine: a click on it starts it again */
     if (G.stepCost(t) === Infinity) { toast(isKnown(k) ? G.BIOME[t.biome].name + ' — ผ่านไม่ได้' : 'ผ่านไม่ได้'); return }
     if (G.dist(S.pos, h) === 1) { walk([S.pos, h]); return }
     if (!isKnown(k)) {   /* v97.94 · into the fog: walk as close as the known land allows, then one step into the unknown */
@@ -1081,6 +1090,7 @@
     if (d && !S.done[d.id] && d.c === to.c && d.r === to.r) { await bossFight(d); return true }
     if (t.poi?.id === 'home') { await arriveHome(); return true }
     if (t.poi?.town) { await townVisit(t.poi); return true }
+    const mine = storyMine(); if (mine && mine.c === to.c && mine.r === to.r) { await mineFight(); return true }
     if (await plotRaid()) return true;   /* v97.49 · T5 */
     { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv) } }   /* v98.1390 · §48.16b: a word in passing — the walk goes on */   /* v97.90 · W2 */
     { const b = window.Bounties?.at(S, to.c, to.r); if (b) {   /* v97.73 · T3: the wanted one is here */
@@ -1095,6 +1105,7 @@
     S.calm = Math.max(0, (S.calm || 0) - 1);
     const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Nuleth at war */
     const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
+    if (mine) return false;   /* v98.1580 · the way to the prologue's mine is quiet: its fight waits at the mouth of the cave */
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(blightFoe(t, window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t)), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
     chatter('walk', .35);
@@ -1520,5 +1531,5 @@
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
   setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
-  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = destOf() || guideOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
+  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
 })();
