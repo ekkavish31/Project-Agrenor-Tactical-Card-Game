@@ -31,5 +31,7 @@ ok(/Object\.keys\(g\.injuries/.test(src('place-services.js')), 'ward: lists ever
 { const line = src('town-quest.js').match(/const ALIAS = .*\n\s*const loc = .*/)?.[0] || '';
   const loc = line ? new Function('locations', line + ';return loc')([{ id: 'market' }, { id: 'custom-mvqgnp43', action: 'market', heroHome: true }, { id: 'custom-mvq8veu1', action: 'market' }]) : () => null;
   ok(loc('home')?.heroHome && loc('guild')?.id === 'custom-mvq8veu1' && loc('market')?.id === 'market', '◆ in the 3D town: home, guild and market are found') }
+{ const at = id => { set(ST.steps.findIndex(x => x.id === id)); return ST.worldGuide()?.id }; ok(at('cave') === 'mine' && at('caveBack') === 'home' && at('return') === 'home', 'world map: both walks home have the golden beacon on the village') }
+ok(!/destOf\(\) \|\| guideOf\(\)/.test(src('world-map.js')), 'world map: the walk home comes before a chosen destination');
 ok(/data-join/.test(src('town-npcs.js')) && VillageLife.RECRUIT.kier.kind === 'friend', 'Kier can be invited out in the village');
 console.log(bad ? `FAIL ${bad}` : 'PASS'); process.exit(bad ? 1 : 0);

@@ -81,6 +81,8 @@ function quick(fake) {
     if (n.id === UNTIL || n.id === 'done') break; if (Date.now() - at > 90000) { stuck = n.id; await picture('stuck'); break }
     if (Date.now() - at > 20000 && Date.now() - esc > 10000) { esc = Date.now(); await p.keyboard.press('Escape'); await wait(500); await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.offsetWidth > 10 && b.innerText.trim() === 'กลับไปเล่น')?.click()) }   // the autoplay leaves the card book open after the bread · with nothing open Escape brings the menu: closed again
     // the outdoor plot of the contest pumpkin comes first on day 2: the autoplay does it, then this bot takes the bed
+    // the autoplay can step into an optional cave (area map) on the way: the bot takes its exit button
+    if (Date.now() - at > 40000) for (const f of p.frames()) await press(f, 'ออกจากพื้นที่').catch(() => 0);
     // inside a room (place-interior) the tracker's walk button only says "you are here": the bot clicks the person's row, like a player clicking the person
     if (n.scene.startsWith('place:in:') && !n.busy && await room()?.evaluate(id => { const e = document.querySelector('#inHud .who [data-id="' + id + '"]'); e?.click(); return !!e }, n.talk)) { await bot(false); await wait(4000); continue }
     if (HAND[n.id] && !n.busy && !(n.id === 'sleep2' && Date.now() - at < 25000)) { await bot(false); await HAND[n.id](n).catch(e => console.log('   ' + n.id + ' ' + e.message.slice(0, 120))); if (++tries === 40) console.log('   40 tries in ' + n.id); await wait(700) } else { await bot(true); await wait(700) }
