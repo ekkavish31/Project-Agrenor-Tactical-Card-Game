@@ -20,7 +20,7 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
   const open = async view => { const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); p.er = []; p.on('console', m => /place-3d/.test(m.text()) && console.log('  ' + m.text().slice(0, 300))); p.on('crash', () => console.log('  page crashed')); p.on('pageerror', e => p.er.push(e.message.slice(0, 160))); p.got = []; p.on('request', q => { const f = q.frame?.()?.url?.() || ''; if (/village-place/.test(f)) p.got.push(q.url()) });
     await p.goto(BASE + 'tools/fixtures/saves/v98.1413-late.json'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, { ...SAVE.keys, 'fernvale-view-v1': view }); return p };
 
-  const PLACES = arg('--place') ? [arg('--place')] : ['market', 'forge', 'home'];
+  const PLACES = arg('--place') ? [arg('--place')] : ['market', 'forge', 'home', 'guild'];
   const inGame = async () => {
     const p = await open('3d'); await p.goto(BASE + 'index.html?skipTitle=1');
     const town = () => p.frames().find(f => /village-3d\.html/.test(f.url())), room = () => p.frames().find(f => /village-place\.html/.test(f.url()));
