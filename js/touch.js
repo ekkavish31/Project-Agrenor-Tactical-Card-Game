@@ -20,7 +20,7 @@
 
   /* ---------- pinch → wheel ---------- */
   const pts = new Map(); let pinch = null;
-  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY, el: e.target }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), el: a.el.closest?.('canvas') || a.el } } }, true);
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || e.target.closest?.('#tc')) return; /* a thumb on the joystick or a button is not half of a pinch */ pts.set(e.pointerId, { x: e.clientX, y: e.clientY, el: e.target }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), el: a.el.closest?.('canvas') || a.el } } }, true);
   addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
     if (!pinch || pts.size < 2) return; const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (!pinch.d) { pinch.d = d; return }

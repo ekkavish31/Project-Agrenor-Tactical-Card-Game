@@ -18,7 +18,7 @@
   function objects(hero, dt, t, o) {
     if (dt == null) { dt = Math.min(.08, Math.max(0, (t - (lastT || t)) / 1000)); lastT = t }
     if (!o.show) { trail = []; pos = null; return [] }
-    const a0 = o.project(0, 0), a1 = o.project(1, 0), dpc = Math.max(1e-6, Math.hypot(a1.x - a0.x, a1.y - a0.y)), gap = o.size ? o.size * GAP * .5 / dpc : GAP, jump = 110 / dpc, minStep = 2 / dpc;
+    const a0 = o.project(0, 0), a1 = o.project(1, 0), dpc = o.cell || Math.max(1e-6, Math.hypot(a1.x - a0.x, a1.y - a0.y)), gap = o.size ? o.size * GAP * .5 / dpc : GAP, jump = 110 / dpc, minStep = 2 / dpc;
     const last = trail[trail.length - 1];
     if (!last || Math.hypot(hero.u - last.u, hero.v - last.v) > jump) { trail = [{ u: hero.u, v: hero.v }]; pos = null }
     else if (Math.hypot(hero.u - last.u, hero.v - last.v) >= minStep) trail.push({ u: hero.u, v: hero.v });
@@ -28,7 +28,7 @@
     const tg = trail.length > 1 && plen >= gap ? target(gap) : pos, du = tg.u - pos.u, dv = tg.v - pos.v, k = Math.min(1, dt * 12);
     const nu = pos.u + du * k, nv = pos.v + dv * k, step = Math.hypot(nu - pos.u, nv - pos.v); pos.u = nu; pos.v = nv;
     moving = step / Math.max(dt, 1e-3) > .35 ? 1 : (moving > 0 ? moving - dt * 6 : 0);
-    const p = o.project(pos.u, pos.v); if (lastX != null && Math.abs(p.x - lastX) > .4) flipRight = p.x > lastX; lastX = p.x;
+    const p = o.project(pos.u, pos.v); if (lastX != null && Math.abs(p.x - lastX) > .4 && (!o.cell || step > 1e-3)) flipRight = p.x > lastX; lastX = p.x;
     const px = Math.max(24, (o.size || 90) * .5), g0 = o.g;
     return [{ x: p.x, y: p.y, uv: pos.u + pos.v, mobile: true, follower: true, z: o.layer ? (o.layer(pos.u, pos.v) || 0) : 0, draw: gg => draw(gg || g0, p, t, px, moving > 0) }];
   }
