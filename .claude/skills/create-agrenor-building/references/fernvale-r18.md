@@ -70,3 +70,24 @@ R19 is the R18 models drawn with `js/town3d/clay.js`; no model changes.
 - Paving stone tops stay under y 0.1, the height of the lamp light on the ground (`poolY`), or their centres turn dark at night.
 - Set stones share one winding in `pavingStone`, or their rounded normals flip and they turn dark.
 - The town camera is 0.68 of the standard zoom, never under 30 px a metre: closer loses the miniature feeling.
+
+## R20: macro photograph (23 December 2026, named and approved by the user)
+
+R20 is R19 plus a low camera, blur by true distance, readable leaves, and models sculpted piece by piece. The goal is the Elden Ring tilt-shift look: the camera and the depth make the miniature, more than the textures do. The whole town has the camera, blur and leaves. Sculpted models exist only for the item shop and what stands within about 25 m of it.
+
+Camera and blur (`village-3d.html`, `makeLens` in `js/town3d/clay.js`):
+
+- The camera looks down 24° with a 30° perspective lens (`TILT`, `MACRO`). The R19 camera was about 39° and flat. 18° shows more depth, but trees hide the hero.
+- Blur follows the distance from the hero, not the height on the screen. Behind: sharp for 3 m, then slowly softer, at most 0.30 m. In front: only what stands nearer than the ground at the bottom edge of the screen (a roof or crown that gets in the way). All ground one can walk on stays sharp, or the game is hard to play.
+- Characters stay 2D and sharp. Leaves in front of the hero open a hole (`seeThrough`). Lamp glow is drawn inside the photograph.
+
+Leaves (`clayLeaves`): never blur the leaf cards into each other. The leaf's shape is what tells the trees apart. The picture's own light and dark becomes relief, with a dark seam between leaves. Do not sculpt crowns: melted lumps and leaf-by-leaf models were both tried, looked worse than the cards and cost far more.
+
+Sculpted models (`tools/buildings/clay/claypieces.py`, loaded by `js/town3d/clay-sculpt.js`):
+
+- Round every tile, beam, brick and frame by itself, so the joints stay. Never melt a building into one lump: lattice windows, wood grain and brick edges disappear.
+- Keep the painted atlas as a dark wash in the grooves and calm the colour inside each piece.
+- Rebuild the shop: `mkdir -p /tmp/src && AGRENOR_CLAY=2 python3 tools/buildings/fernvale-r18d/rebuild-shop.py /tmp/src shop`, then `CLAY_SRC=/tmp/src python3 tools/buildings/clay/claypieces.py <out> building-shop-fv ...`. Put the `.glb.gz` files in the asset repo at `village-town/3d-clay2/` and add the names to `PIECES`.
+- The shop has 268k triangles against 169k in R18, and the 19 files take 9 MB against 4 MB. Check `node tools/build-site.cjs --check` before adding more: the site must stay under 1 GB.
+
+Switches for comparing: `?dof=0` old camera and blur, `?blur=.6` lighter blur, `?leaves=0` R19 leaves, `?sculpt=0` R18 models, `?el=` camera angle. The low setting (`?q=low`) keeps the R18 models.
