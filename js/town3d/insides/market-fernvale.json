@@ -1,8 +1,8 @@
 {
  "id": "market-fernvale",
  "note": "Fernvale market, indoor 3D map. u,v = map cells of village-place.html (1 cell = 0.787 m), true ground centres. rot = the way the front looks: 0 = SW (+v), 90 = SE (+u). size = blocked cells [along the front, depth].",
- "cell": 0.787, "center": [0, 0.5], "floor": { "w": 12, "d": 11 }, "dir": "village-town/inside-r18/", "atlas": "village-town/3d-r18/r18-atlas/",
- "backdrop": { "dir": "village-town/inside-r18/", "name": "back-market-fernvale", "town": [1.1, -20.5], "building": "building-market-fv", "w": 66, "h": 44, "blur":13, "drift":1 },
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 12, "d": 11 }, "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [1.1, -21.6] },
  "exit": { "u": 0.5, "v": 11.9, "dir": "SW" },
  "walls": [
   { "side": "NE", "at": [0, -11], "rot": 0 }, { "side": "NW", "at": [-12, 0.5], "rot": 90 },

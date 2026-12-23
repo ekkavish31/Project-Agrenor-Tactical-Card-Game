@@ -13,8 +13,8 @@ import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers r
 export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
 
-export async function loadR18(THREE, { sculpt = false } = {}) {
-const TL=new THREE.TextureLoader(),aniso=t=>{t.anisotropy=8;return t};
+export async function loadR18(THREE, { sculpt = false, load = null } = {}) {   // load: another way to fetch a picture (js/town3d/inside.js)
+const TL=load?{loadAsync:load}:new THREE.TextureLoader(),aniso=t=>{t.anisotropy=8;return t};
 const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'));t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
 const groundTex=async n=>{const t=aniso(await TL.loadAsync('assets/terrain/ground/'+n+'.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t};
 const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Promise.all([atlasTex('paint',1),atlasTex('relief'),atlasTex('roughness'),atlasTex('glow',1),atlasTex('foliage',1),...['grass-lush','grass-clover','moss','grass-worn','dirt','stone-path'].map(groundTex)]);
@@ -87,11 +87,11 @@ function materials(MODELS){
   const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(.66,.64,.49);o.material=m});
 }
 
-function dress({S,L,MODELS,info,W:blockers,ground,low=false}){
+function dress({S,L,MODELS,info,W:blockers,ground,low=false,roofMoss=true}){
 let s17=0x7398ab5d;
 const rnd=()=>{s17^=s17<<13;s17^=s17>>>17;s17^=s17<<5;return(s17>>>0)/4294967296};
 const rand=(a,b)=>a+(b-a)*rnd(),choose=a=>a[Math.floor(rnd()*a.length)],mix=(a,b,t)=>a+(b-a)*t;
-const HALF=L.half-1,[PX0,PX1,PZ0,PZ1]=[-HALF,HALF,-HALF,HALF],KEEP=low?.28:1;   // KEEP: share of the small grass that phones get
+const HALF=L.half-1,[PX0,PX1,PZ0,PZ1]=[-HALF,HALF,-HALF,HALF],KEEP=(low?.28:1)*(L.ground==='snow'?.10:L.ground==='rock'?.55:1);   // KEEP: share of the small grass that phones get
 for(const o of S.children){
  if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(.45,.42,.35);o.material.polygonOffset=false;o.material.needsUpdate=true}
  if(o.name==='roads-kerb'){o.material.color.setRGB(.50,.45,.36);clayWalls(THREE,o.material,{lean:0,lump:.8})}
@@ -145,14 +145,14 @@ gmat.onBeforeCompile=sh=>{
  float creep=smoothstep(.52,.80,nn(wp*1.7+3.))*smoothstep(-1.05,-1.45,laneD);
  result=mix(result,mix(earth,gr,creep*.75),lane);
  // Home yard is worn earth, as in the original painting, with a soft feather into grass.
- float homeYard=length((wp-vec2(-60.2,13.45))/vec2(6.4,4.65))+(med-.5)*.13;
+ float homeYard=${L.farm?0:9}.+length((wp-vec2(-60.2,13.45))/vec2(6.4,4.65))+(med-.5)*.13;
  float yard=(1.-smoothstep(.72,1.04,homeYard))*(1.-smoothstep(-55.2,-54.6,wp.x))*smoothstep(8.9,10.0,wp.y);
  vec3 yardDirt=mix(dt,texture2D(g4,wp/2.6).rgb,.16)*vec3(.87,.79,.66)*mix(.84,1.08,broad);
  yardDirt*=clamp(baseLum/.18,.63,1.12);
  diffuseColor.rgb=mix(result,yardDirt,yard*.92);
  `);
  clayGround(THREE,sh,sculpt?{calm:4.5,lump:.8}:{});
-};gmat.customProgramCacheKey=()=>'fernvale-r18-ground-clay';gmat.needsUpdate=true;
+};gmat.customProgramCacheKey=()=>'fernvale-r18-ground-clay'+(L.farm?'':'|town');gmat.needsUpdate=true;
 
 // ---- geometry collected per 24 m ground cell, so the camera skips what it cannot see
 class Geo{
@@ -169,7 +169,7 @@ class Geo{
 const borderStones=[],decorBushes=[],greenGeo=new Geo(),flowerGeo=new Geo(),stoneGeo=new Geo(),fieldGeo=new Geo(),roofGeo=new Geo();
 const stoneMat=new THREE.MeshStandardMaterial({map:paint,normalMap:relief,normalScale:new THREE.Vector2(.67,.67),roughnessMap:rough,vertexColors:true,roughness:.96,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 clayWalls(THREE,stoneMat,sculpt?{lean:0,calm:1,lump:.75,sheen:.68,mip:6}:{lean:0,calm:.85,lump:.42});if(sculpt)stoneMat.normalScale.set(.12,.12);
-const bits=sculpt?makeBlobs(THREE):null,soft=(c,k)=>c.map(v=>Math.min(1,v*k));
+const bits=sculpt?makeBlobs(THREE,L.scape?.zone):null,soft=(c,k)=>c.map(v=>Math.min(1,v*k));
 const plantMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),soilMat=new THREE.MeshStandardMaterial({map:dirt,roughness:1,vertexColors:true,side:THREE.DoubleSide});
 // ---- plants
 const greenPal=[0x667742,0x87924c,0x4c633b,0x344b2c,0x9c9d50,0x6c783e,0x546435].map(v=>new THREE.Color(v).toArray());
@@ -249,7 +249,8 @@ for(const f of pavedLots){const [u,v]=f.ax,[a,b]=f.h,ex=Math.abs(u[0])*a+Math.ab
 for(const [a,b,w] of pavedSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;file(Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const roadDist=(x,z)=>{let m=9;for(const fn of near.get(nk(Math.floor(x/4),Math.floor(z/4)))||[]){const d=fn(x,z);if(d<m)m=d}return m};
 const step=.48,seeds=new Map(),key=(i,j)=>i+','+j;
-for(let j=Math.floor(PZ0/step);j<=PZ1/step;j++)for(let i=Math.floor(PX0/step);i<=PX1/step;i++){
+const PAVE=L.scape?L.half+14:HALF;   // a drawn town's roads run on to the edge of the ground
+for(let j=Math.floor(-PAVE/step);j<=PAVE/step;j++)for(let i=Math.floor(-PAVE/step);i<=PAVE/step;i++){
  const x=i*step+rand(-.17,.17),z=j*step+rand(-.17,.17);if(roadDist(x,z)<.95)seeds.set(key(i,j),[x,z,i,j]);
 }
 for(const [x,z,i,j] of seeds.values()){
@@ -363,7 +364,7 @@ if(low)for(const n of ['plant-bush','plant-bush-flowers','hero-bush','mira-flowe
   });
  }}
 // raised moss on the roofs: sampled on faces whose texture lies in the clay part of the atlas
-if(!low){
+if(!low&&roofMoss){
 for(const b of L.buildings){
  const model=MODELS[b.model];if(!model)continue;model.updateMatrixWorld(true);
  const A=b.rot||0,sc=b.s||1;

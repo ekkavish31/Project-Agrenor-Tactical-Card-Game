@@ -203,12 +203,13 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   if (PV.ring) { g.strokeStyle = PV.ring; g.lineWidth = 0.35 * PM; g.beginPath(); g.arc(c0, c0, 6.4 * PM, 0, 7); g.stroke() }
   g.restore();
   g.strokeStyle = L.plaza.edge || PV.edge; g.lineWidth = 0.32 * PM; g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7); g.stroke();
+  opt.paint?.(g, px, PM);   // river beds and rock floors (scape.js)
   if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.name = 'ground'; S.add(ground);
-  { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
+  { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; far.name = 'far'; S.add(far) }
 
   // 3D road surfaces over the painted ground (js/town3d/roads3d.js, 18 Dec 2026): relief cobbles + kerbs, dirt lanes, flagstones
   let draws = 0;
@@ -223,7 +224,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y]); return true };
   const SINK = GD ? -0.04 : 0;   // buildings sit 4 cm into the ground, so the plinth line meets the grass with no gap
   for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1, SINK);   // s: a fixed plan's building shrunk into its 2D land plot
-  for (const p of L.props) add(p.model, p.x, p.z, p.rot);
+  for (const p of L.props) add(p.model, p.x, p.z, p.rot, p.s || 1, p.y || 0);
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
@@ -311,7 +312,7 @@ export function townBlocks(L, info) {
     return B.slice(from);
   };
   for (const b of L.buildings) place(b.model, b.x, b.z, b.rot, b.s || 1);
-  for (const p of L.props) place(p.model, p.x, p.z, p.rot);
+  for (const p of L.props) place(p.model, p.x, p.z, p.rot, p.s || 1);
   for (const t of L.trees) if (t.model) place(t.model, t.x, t.z, t.a, t.s, true);
   const hit = (x, z, r) => {
     const seen = new Set();
@@ -327,12 +328,13 @@ export function townBlocks(L, info) {
   };
   const NONE = [], floorsAt = (x, z) => F.length ? fgrid.get(key(Math.floor(x / cell), Math.floor(z / cell))) || NONE : NONE;
   const off = (f, x, z) => { const dx = x - f.cx, dz = z - f.cz; return Math.hypot(Math.max(Math.abs(dx * f.c - dz * f.s) - f.hx, 0), Math.max(Math.abs(dx * f.s + dz * f.c) - f.hz, 0)) };   // metres outside the floor
-  const floor = (x, z) => { let h = 0; for (const f of floorsAt(x, z)) if (f.h > h && off(f, x, z) < 0.02) h = f.h; return h };
+  const floor = (x, z, m = 0.02) => { let h = 0; for (const f of floorsAt(x, z)) if (f.h > h && off(f, x, z) < m) h = f.h; return h };
   const ground = (x, z) => { const l = floorsAt(x, z); if (!l.length) return 0; const at = floor(x, z); let h = at;
     for (const f of l) if (f.h > h && f.h - at <= CLIMB) { const d = off(f, x, z); if (d < EDGE) h = Math.max(h, at + (f.h - at) * (1 - d / EDGE)) } return h };
   const raised = (x, z, d = 0) => floorsAt(x, z).some(f => off(f, x, z) <= d);   // d up to 1 m (the margin the floors are filed with)
-  const climb = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1)); let h = floor(ax, az);
-    for (let k = 1; k <= n; k++) { const q = floor(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (Math.abs(q - h) > CLIMB) return false; h = q } return true };
+  const climb = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1)); let h = floor(ax, az, 0.06);   // 6 cm: a slit between a step and its porch is not a hole
+   
+    for (let k = 1; k <= n; k++) { const q = floor(ax + (bx - ax) * k / n, az + (bz - az) * k / n, 0.06); if (Math.abs(q - h) > CLIMB) return false; h = q } return true };
   // add / drop: a thing that comes or goes while playing (the home farm, farm3d.js) · call NAV.refresh for the ground under it
   return { hit, floor, ground, climb, raised, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
 }
