@@ -167,10 +167,10 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
         }
         const faces = () => ['SE','SW','NW','NE'].map(d => V3DShim.api().viewFace(d)).join();
         const initial = faces();
-        V3D.turn(1);
+        V3D.look(-Math.PI / 2);
         for(let i=0;i<80 && faces()!=='NE,SE,SW,NW';i++) await new Promise(resolve=>setTimeout(resolve,100));
         const rotated = faces();
-        V3D.turn(-1);
+        V3D.look(0);
         return { menu, signs, hud:!!(chip?.offsetWidth && button('bag')?.offsetWidth), walks, poses:[...poses],
           size:Math.abs(h-CharSize.heroScreenPx(innerWidth,innerHeight)*V3D.zoomK())<1, color:!heroSp.material.toneMapped && !heroSp.material.fog, initial, rotated };
       });
