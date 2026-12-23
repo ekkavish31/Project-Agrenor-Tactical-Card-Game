@@ -29,7 +29,7 @@ var V3DShim = (function () {
 
 function project(u, v, z = 0) {
   const A = V3DShim.api(); if (!A) return { x: 2240 + (u - v) * 28, y: 1232 + (u + v) * 14 - z };
-  const s = A.toScreen(V3DShim.toX(u), 0, V3DShim.toZ(v)), k = V3DShim.k();
+  const x3 = V3DShim.toX(u), z3 = V3DShim.toZ(v), s = A.toScreen(x3, A.ground ? A.ground(x3, z3) : 0, z3), k = V3DShim.k();
   return { x: WORLD_W / 2 + (s[0] - W / 2) / k, y: WORLD_H / 2 + (s[1] - H / 2) / k - z };
 }
 /* map pixels → screen → the ground under it → (u, v) */

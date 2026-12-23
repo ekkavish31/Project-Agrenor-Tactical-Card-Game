@@ -57,6 +57,8 @@ function quick(fake) {
   const buy = short => p.evaluate(short => short.map(k => { let ok; for (let i = 0; i < 3; i++) ok = buyMaterial(k); return k + (ok ? ' ✓' : ' ✗') }).join(' '), short);
   let asked = 0, slept = 0;
   const HAND = {   // steps the developer autoplay cannot finish
+    async chestLesson() { if (await go('home')) await p.evaluate(() => { for (const k of ['wood', 'coal', 'iron']) if (transferMaterial(k, true)) { save(); break } }) },
+    async deckLesson() { if (await go('home')) await p.evaluate(() => { const t = s.village.tacticDecks ||= {}; (t.combat ||= {}).thunder = 1; save() }) },   // the deck screen itself is not played here
     async lanterns(n) { const short = ['wood', 'coal'].filter(k => n.m[k] < 3 - (n.d.n || 0)); if (short.length) { if (await go('market')) console.log('   bought ' + await buy(short)) } else if (await go('forge')) await p.evaluate(() => runPlaceAction('lantern')) },
     async craft(n) { if (n.stamina < 15) { if (await go('home')) await p.evaluate(() => runPlaceAction('sleep')); return }
       const short = n.shape || n.heat ? [] : Object.entries({ iron: 2, coal: 1, wood: 1 }).filter(([k, q]) => n.m[k] < q).map(x => x[0]);
@@ -70,7 +72,7 @@ function quick(fake) {
     async prep() { if (await go('market')) await buy(['food']) },
     async hospital() { if (await go('healer')) { await press(room(), 'ห้องผู้ป่วย'); await wait(700); await press(room(), 'ฝากรักษา') } }
   };
-  HAND.sibSword = HAND.craft; HAND.sellLoot = HAND.sell; HAND.rest = HAND.sleep2;
+  HAND.sibSword = HAND.craft; HAND.sellLoot = HAND.sell; HAND.rest = HAND.sleep1 = HAND.sleep2;
   const t0 = Date.now(); let last = '', at = Date.now(), esc = 0, stuck = '', tries = 0; const bot = on => p.evaluate(on => { if (!!DevWindow.mode() !== on) on ? DevWindow.fast() : DevWindow.stop() }, on);
   const picture = async name => { await p.evaluate(() => { window.__draw = 1 }); await wait(1500); await p.screenshot({ path: path.join(SNAPS, name + '.jpg'), type: 'jpeg', quality: 75, timeout: 25000 }).catch(() => { }); await p.evaluate(() => { window.__draw = 0 }) };
   while (Date.now() - t0 < MIN * 60000) {

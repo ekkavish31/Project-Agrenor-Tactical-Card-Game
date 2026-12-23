@@ -25,18 +25,18 @@ if (!wild) for (const e of SP.validate(sc)) fail('map:', e);
     const p = await open('view ' + rot, { width: 600, height: 400 }, '&one=1', rot);
     if (!wild && !await p.waitForFunction(id => window.FieldR19Scenes && (FieldR19Scenes[id] || true), id, { timeout: 60000 }).then(() => p.evaluate(id => !!FieldR19Scenes[id], id))) { fail('no dressing for "' + id + '" in js/field-r19-scenes.js'); return p.close() }
     if (!await built(p)) fail('view', rot, 'was not built');
-    else { await p.waitForTimeout(1500); if (!await p.evaluate(() => !!window.FieldLive?.on)) fail('view', rot, 'shows the plain field'); await p.screenshot({ path: path.join(out, `${file}-view${rot}.jpg`), type: 'jpeg', quality: 90 }) }
+    else { await p.waitForTimeout(1500); if (!await p.evaluate(() => !!window.FieldLive?.on)) fail('view', rot, 'shows the plain field'); await p.screenshot({ path: path.join(out, `${file}-view${rot}.jpg`), type: 'jpeg', quality: 90, timeout: 120000 }) }
     await p.close();
   };
   const fight = async () => {   // the real fight, with people and HUD
     const p = await open('fight', { width: 1500, height: 950 }, '&one=1&battle=1&embed=1&cine=0&party=kier:80:80:charge:10,bram:86:86:charge:10,luna:76:76:charge:10&hhp=160&hmax=160');
     await p.waitForFunction(() => window.__ready, null, { timeout: 200000, polling: 300 }).catch(() => fail('the fight did not open')); if (!await built(p)) fail('the fight shows the 2D field');
-    await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('#fbSceneGo')?.click()); await p.waitForTimeout(2500); await p.screenshot({ path: path.join(out, file + '-fight.jpg'), type: 'jpeg', quality: 88 });
+    await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('#fbSceneGo')?.click()); await p.waitForTimeout(2500); await p.screenshot({ path: path.join(out, file + '-fight.jpg'), type: 'jpeg', quality: 88, timeout: 120000 });
     const n = await p.evaluate(() => TownBattle.units()?.length), want = wild ? 5 : 1 + sc.allies.length + sc.enemies.length; if (wild ? n < want : n !== want) fail('units', n, 'of', want);
     if (+auto) {
       await p.evaluate(() => TownBattle.dev.auto(true)); const t0 = Date.now(); let end;
       while (!end && Date.now() - t0 < +auto * 1000) { await p.waitForTimeout(1500); end = await p.evaluate(() => { [...document.querySelectorAll('button')].filter(q => /^\s*(เข้าใจแล้ว|ต่อไป|ข้ามฉาก)/.test(q.textContent) && q.offsetParent).forEach(q => q.click()); return window.__end }) }
-      await p.screenshot({ path: path.join(out, file + '-auto.jpg'), type: 'jpeg', quality: 88 }); console.log('Auto:', end ? 'ended, ' + end : 'still fighting after ' + auto + ' s');
+      await p.screenshot({ path: path.join(out, file + '-auto.jpg'), type: 'jpeg', quality: 88, timeout: 120000 }); console.log('Auto:', end ? 'ended, ' + end : 'still fighting after ' + auto + ' s');
     }
     await p.close();
   };

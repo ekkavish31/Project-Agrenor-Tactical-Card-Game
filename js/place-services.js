@@ -80,7 +80,7 @@
       const I = window.Injury, g = window.WorldState?.game?.(); if (!I || !g) return toast('ระบบบาดเจ็บยังไม่พร้อม');
       E.close(); E.modalOpen = true; const TOWN = 'fernvale', q = I.quality(TOWN), v = g.village || {};
       const people = [{ id: 'hero', name: E.heroName() }, { id: 'sib', name: v.siblingName || (window.HeroVariant?.get?.() === 'female' ? 'พี่ชาย' : 'น้องสาว') }, ...[...(v.party || []), ...(v.bench || [])].filter(m => m.key !== 'sib').map(m => ({ id: m.key, name: m.name }))];
-      /* v98.1569 · somebody hurt who is no longer in the team (Kier after the bandit den: he leaves the team the moment he is hurt) still needs a row here — without it the prologue step 'hospital' could never be done */
+      /* v98.1573 · somebody hurt who is no longer in the team (Kier after the bandit den: he leaves the team the moment he is hurt) still needs a row here — without it the prologue step 'hospital' could never be done */
       for (const id of Object.keys(g.injuries || {})) if (id !== '_day' && !people.some(p => p.id === id) && L.P[id]) people.push({ id, name: L.P[id].name });
       const day = CLK.read().day, rows = people.filter(p => I.hurt(g, p.id) || I.of(g, p.id)).map(p => {
         const r = I.of(g, p.id), heavy = I.heavyParts(g, p.id).length > 0;

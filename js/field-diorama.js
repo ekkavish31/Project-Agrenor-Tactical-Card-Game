@@ -78,7 +78,7 @@
   };
   function tex(kind, o, seed) { const k = kind + JSON.stringify(o); if (cache[k]) return cache[k]; const c = canvas(); TEX[kind](c.getContext('2d'), rng(seed || 7), o); return cache[k] = c }
 
-  /* ---------- painted textures (assets/terrain/diorama, 256 px seamless, 2 cells per tile); the procedural ones stand in until they load ---------- */
+  /* ---------- painted textures (TEXFILE, 256 px seamless, 2 cells per tile); the procedural ones stand in until they load ---------- */
   /* v97.01: planks, brick, slabs, water, mud, snow, sand, per-biome cliffs and the lip strips come from the terrain sets already in the repo;
   */
   /* the ground pictures of the 3D fields serve the plain field too · cliff faces, lips and decals are gone (the plain field draws them by code) */

@@ -204,7 +204,7 @@ function talk(n){if(n.mute)return;if(localTalk(n))return;let quest=false;try{if(
  else{const L=n.lines,p=period();lines=[...(L[p]||[]),...(p!=='day'?L.day.slice(0,1):[])].map(s=>s.replace(/\{name\}/g,name));extra=0}li=0;
  box.querySelector('b').textContent=n.name+(MIND()?.npc?' · '+TIER.filter(t=>(MIND().npc(n.id).aff||0)>=t[0]).at(-1)[1]:'');box.querySelector('[data-ask]').hidden=!MIND()?.ask;box.querySelector('[data-join]').hidden=!canJoin(n.id);box.querySelector('small').textContent=String(n.role).replace(/\{name\}/g,name);box.hidden=false;const c=box.querySelector('canvas'),q=c.getContext('2d');q.clearRect(0,0,180,210);q.save();q.scale(3,3);drawVillager(q,{...n,small:false,look:{...n.look,small:false}},{x:30,y:66},0,false,'SE');q.restore();mood(lines[0]);show()}
 let extra=0,lineKind='';
-/* v98.1569 · a friend can be asked along out in the village too (it was only possible inside a building, so the prologue step "หาคนช่วย" had no way to be done while Kier was at the plaza) */
+/* v98.1573 · a friend can be asked along out in the village too (it was only possible inside a building, so the prologue step "หาคนช่วย" had no way to be done while Kier was at the plaza) */
 function canJoin(id){try{return !!LIFE&&LIFE.RECRUIT?.[id]?.kind==='friend'&&!LIFE.inParty(LIFE.save(),id)}catch(e){return false}}
 function joinNow(){const n=talking;if(!n||!canJoin(n.id))return;const S=LIFE.save();if(!LIFE.join(S,n.id))return;LIFE.writeSave(S);MIND()?.emit?.('recruit:join',{who:n.id,witness:[n.id]});MIND()?.save?.();
  box.querySelector('[data-join]').hidden=true;const t=LIFE.RECRUIT[n.id].joinLine||'ไปด้วยกันสิ!';TT?.finish();lines.push(t);mood(t);TT.add([t]);TT.nextPage();btn()}
