@@ -55,6 +55,8 @@
     alarmHorn: { name: 'แตรสัญญาณ', hp: 30, iq: 0, move: 0, atk: 0, scale: .85, fx: 'blunt', img: 'alarmHorn', passive: true, el: 'earth' },
     byrexael: { name: 'มังกรดำจ้าววิญญาณ', hp: 170, iq: 2, move: 1, atk: 13, scale: 2.3, fx: 'fire', img: 'byrexael', range: 3, shove: true, el: 'fire' },
     soulCore: { name: 'แก่นตะกอนวิญญาณ', hp: 46, iq: 0, move: 0, atk: 0, scale: .95, fx: 'blunt', img: 'soulCore', passive: true, el: 'dark' },
+    treant: { name: 'เจ้าไม้เฒ่า', hp: 205, iq: 0, move: 0, atk: 13, scale: 2.1, fx: 'nature', img: 'treant', range: 2, el: 'nature' },   /* v98.1586 · rootHall (trial): numbers are a proposal, wait for the creator */
+    oldRoot: { name: 'รากค้ำเพดาน', hp: 38, iq: 0, move: 0, atk: 0, scale: 1.25, fx: 'nature', img: 'oldRoot', spritePortrait: true, passive: true, el: 'nature' },
     hungerRoot: { name: 'ปมหิว', hp: 42, iq: 0, move: 0, atk: 0, scale: .9, fx: 'blunt', img: 'hungerRoot', passive: true, el: 'dark' },
     hunger: { name: 'ก้อนหิว', hp: 150, iq: 2, move: 2, atk: 14, scale: 1.7, fx: 'blunt', img: 'hunger', range: 3, shove: true, el: 'dark' },
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
@@ -259,7 +261,8 @@
     if (st.fp > 1) u.fp = st.fp; u.speed = Math.max(5, Math.min(10, Math.round(5 + (u.move || 3)))); u.ct = u.speed * 2; u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.pose = 'idle'; u.dir = (hero.u - u.u >= hero.v - u.v) ? 'SE' : 'SW'; u.face = u.dir; return u;   /* v98.1057 · SW / SE only at the start */
   }
   function attachScene() {
-    if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && FB.overlap(s, x, u, v)), mk: mkSpawn });
+    if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && FB.overlap(s, x, u, v)), mk: mkSpawn, hurt: FB.hurt });
+    if (SCENE.shore) st.shore = st.shore || { props: [], cut: {}, fall: [], lash: null };
     scenePanelBtn(); if (Q.get('resume') !== '1') scenePanel();
   }
   /* v98.492 · the rules of a set-piece are shown BEFORE the fight (a panel to read, not floating text) and can be re-opened with the 📜 button */
@@ -318,7 +321,7 @@
   }
   function refresh() { if (pickEl && (busy || !st || st.turn !== 'hero' || st.outcome)) closePick(); snapSoon(); if (TUT && !coachState.t0 && st) coachState.t0 = st.turns || 1; setTimeout(coach, 0); reachMap = (st.turn === 'hero' || st.turn === 'ally') && !st.acted && !st.outcome && st.mp > 0 ? FB.reach(st, FB.actor(st)) : null;
     /* v98.244 · second layer: where the farthest move card in hand would take you */
-    if (inspectU && (inspectU.hp <= 0 || !st.units.includes(inspectU))) inspectU = null; inspectMap = inspectU && !st.outcome ? FB.reach(st, inspectU, inspectU.move || 4) : null; inspectSync();
+    if (inspectU && (inspectU.hp <= 0 || !st.units.includes(inspectU))) inspectU = null; inspectMap = inspectU && !st.outcome ? FB.reach(st, inspectU, inspectU.move ?? 4) : null; inspectSync();
     /* v98.1078 · two layers: green = the best ONE walking step (a move card, or the emergency step) · yellow = the best TWO steps (two move cards, or a card + the emergency step) */
     { const P = st.turn === 'hero' && FB.movePlan ? FB.movePlan(st) : null, a = FB.actor(st); farInfo = null; farMap = P?.one ? FB.reach(st, a, st.mp + P.one.move) : null; farMap2 = P?.two ? FB.reach(st, a, st.mp + P.two.move) : null } allyBar(); hudSync(); handSync() }
   /* ---------- camera director ----------
@@ -2512,6 +2515,7 @@
     }
     /* v98.1322 · E5 field tiles: burning ground · slippery ice · a stone pillar (2 rounds) */
     if (st.tiles) for (const [kk, T] of Object.entries(st.tiles)) { const [u, v] = kk.split(',').map(Number), pul = .5 + .5 * Math.sin(t * .006 + u + v);
+      if (/^(lash|fall|rubble)$/.test(T.k) || (T.k === 'stone' && st.shore)) continue;   /* drawn below, over the walking range */
       if (T.k === 'spike') { OV(u, v, () => { polyC(g, u, v); g.fillStyle = 'rgba(150,140,120,.35)'; g.fill(); g.strokeStyle = '#d8cfbf'; g.setLineDash([3, 3]); g.lineWidth = 1.5; g.stroke(); g.setLineDash([]) }); const p = project(u + .5, v + .5); g.save(); g.fillStyle = '#9a9384'; for (const [dx, dy] of [[-8, 0], [0, -4], [8, 0], [0, 4]]) { g.beginPath(); g.moveTo(p.x + dx - 3, p.y + dy); g.lineTo(p.x + dx, p.y + dy - 9); g.lineTo(p.x + dx + 3, p.y + dy); g.fill() } g.restore(); continue }
       OV(u, v, () => { polyC(g, u, v); g.fillStyle = T.k === 'fire' ? `rgba(255,120,40,${.30 + .22 * pul})` : T.k === 'ice' ? `rgba(170,225,255,${.40 + .12 * pul})` : 'rgba(120,112,100,.55)'; g.fill(); g.strokeStyle = T.k === 'fire' ? '#ffb070' : T.k === 'ice' ? '#e6f7ff' : '#d8cfbf'; g.lineWidth = 2; g.stroke() });
       if (T.k !== 'ice') { const p = project(u + .5, v + .5); g.save(); if (T.k === 'stone') { const w = 15, hh = 34; g.fillStyle = '#8a8274'; g.fillRect(p.x - w, p.y - hh, w * 2, hh); g.fillStyle = '#a79e8c'; g.beginPath(); g.ellipse(p.x, p.y - hh, w, w * .45, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeRect(p.x - w, p.y - hh, w * 2, hh) }
@@ -2521,6 +2525,14 @@
     if (!busy && !EDIT) { const inG = k => (reachMap && reachMap.has(k)) || (farMap && farMap.has(k));
       if (farMap2) for (const e of farMap2.values()) { if (e.cost === 0 || inG(e.u + ',' + e.v)) continue; OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(255,200,60,.10)'; g.fill(); g.strokeStyle = 'rgba(255,228,140,.6)'; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]) }) }   /* v98.1433 · §61 G1: the two-step (yellow) cells are a light dashed outline, so the field is not covered in colour */
       const seen = new Set(); for (const M of [reachMap, farMap]) if (M) for (const e of M.values()) { const k = e.u + ',' + e.v; if (e.cost === 0 || seen.has(k)) continue; seen.add(k); OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(70,200,110,.34)'; g.fill(); g.strokeStyle = 'rgba(165,240,175,.85)'; g.lineWidth = 1.5; g.stroke() }) } }
+    if (st.shore && st.tiles) for (const [kk, T] of Object.entries(st.tiles)) { const [u, v] = kk.split(',').map(Number), pul = .5 + .5 * Math.sin(t * .006 + u + v);
+      /* v98.1586 · the old mine (js/set-pieces.js sc.shore): orange = the roots strike here next round · red = the ceiling comes down here next round · rubble stays as cover */
+      if (T.k === 'lash' || T.k === 'fall') { const red = T.k === 'fall'; OV(u, v, () => { polyC(g, u, v); g.fillStyle = red ? `rgba(255,50,40,${.30 + .22 * pul})` : `rgba(255,150,40,${.24 + .16 * pul})`; g.fill(); g.strokeStyle = red ? '#ff9a8a' : '#ffd08a'; g.lineWidth = 2; g.setLineDash(red ? [] : [6, 4]); g.stroke(); g.setLineDash([]) }); continue }
+      if (T.k === 'rubble' || (T.k === 'stone' && st.shore)) { const big = T.k === 'stone', i = im('assets/enemies/mine-rubble.webp'), p = project(u + .5, v + .5), w = cellW(u, v) * (big ? 1.25 : .72); if (i) g.drawImage(i, p.x - w / 2, p.y - w * .86, w, w); continue }
+    }
+    if (st.shore && SCENE?.shore) for (const c of SCENE.shore.spots) { const P = st.shore.props.find(x => x.u === c.u && x.v === c.v), pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
+      OV(c.u, c.v, () => { polyC(g, c.u, c.v); if (!P) { g.fillStyle = `rgba(80,190,255,${.24 + .2 * pul})`; g.fill() } g.strokeStyle = '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
+      if (P) { const i = im('assets/enemies/mine-timber.webp'), w = cellW(c.u, c.v) * 1.5; if (i) { g.save(); if (P.hp < SCENE.shore.wood) g.filter = 'brightness(.7) saturate(.7)'; g.drawImage(i, p.x - w / 2, p.y - w * .84, w, w); g.restore() } } }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
     if (st.obj?.cells) for (const c of st.obj.cells) { const esc_ = st.obj.type === 'escape', pul = .5 + .5 * Math.sin(t * .005); polyC(g, c.u, c.v); g.fillStyle = esc_ ? `rgba(80,230,120,${.22 + .18 * pul})` : `rgba(255,200,60,${.25 + .2 * pul})`; g.fill(); g.strokeStyle = esc_ ? '#7dffa0' : '#ffd25a'; g.lineWidth = 2.5; g.stroke();

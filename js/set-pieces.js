@@ -454,7 +454,53 @@
       'ออกจากลานเมื่อไรก็ได้ หุ่นไม่ตีกลับ'
     ]
   };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront };
+  /* ===================================================================================================
+     โถงรากไม้ · เจ้าไม้เฒ่าป่าตะวันออก (อุโมงค์เหมืองเก่าหลังธอร์นวอตช์ · เฟส 1 · แบบที่ผู้สร้างอนุมัติ 23 ธ.ค. 2026) — ฉากลองเล่น ยังไม่มีเควสไหนเรียก
+     "ภูเขาหนัก": รากพยุงเพดานอยู่ 4 เส้น · รากขาด = ช่องรอบราก 3×3 ขึ้นเตือน แล้วเพดานถล่มต้นรอบถัดไป โดนทุกฝ่าย
+     ชนะได้สองทาง: โค่น (HP หมด · รากคู่หน้าอยู่ใต้เพดานเดียวกับลำต้น ตัดแล้วเพดานลงใส่มันเอง) หรือ ค้ำแทนราก (ยืนที่จุดค้ำข้ามรอบ ครบ 3 จุด ต้นไม้จะคลายราก)
+     รากฟาด: ทุกต้นรอบประกาศแนวหนึ่งแถว แล้วฟาดต้นรอบถัดไป · ไม้ค้ำที่อยู่ในแนวรับแรงได้ sc.shore.wood ครั้ง
+     =================================================================================================== */
+  const rootHall = {
+    id: 'rootHall', name: 'โถงรากไม้ · เจ้าไม้เฒ่า', R: 7, biome: 'hills', poi: 'mine', noFlee: true, obj: { type: 'boss', text: 'โค่นเจ้าไม้เฒ่า หรือตั้งไม้ค้ำแทนราก 3 จุด' }, bossName: 'เจ้าไม้เฒ่า', cutText: false,
+    map: [
+      'nnnnnnnnnnnnnnn',
+      'nMMMMMMMMMMMMMn',
+      'nMMm......mMMMn',
+      'nMm........mMMn',
+      'nM..+...+...mMn',
+      'nM....mm.....Mn',
+      'nM....m.....mMn',
+      'nM...........Mn',
+      'nM...........Mn',
+      'nM..+.~~.....Mn',
+      'nM...~~~+...mMn',
+      'nMm...~....mMMn',
+      'nMMm......mMMMn',
+      'nMMMMMMMMMMMMMn',
+      'nnnnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -5, v: 0 }],
+    enemies: [
+      { id: 'boss', kind: 'treant', u: 4, v: 0, fp: 2, boss: true, hp: 1, range: 2, name: 'เจ้าไม้เฒ่าป่าตะวันออก', ct: 20 },
+      { id: 'rootA', kind: 'oldRoot', u: 4, v: -1, hp: 1, name: 'รากค้ำหน้าลำต้น (เหนือ)' },
+      { id: 'rootB', kind: 'oldRoot', u: 4, v: 2, hp: 1, name: 'รากค้ำหน้าลำต้น (ใต้)' },
+      { id: 'rootN', kind: 'oldRoot', u: 1, v: -4, hp: 1, name: 'รากค้ำผนังเหนือ' },
+      { id: 'rootS', kind: 'oldRoot', u: 1, v: 4, hp: 1, name: 'รากค้ำผนังใต้' },
+      { id: 's1', kind: 'sporeCap', u: 1, v: 0, hp: 1, ct: 30 }
+    ],
+    shore: { kind: 'oldRoot', spots: [{ u: -1, v: -4 }, { u: 2, v: 0 }, { u: -1, v: 4 }], wood: 2, lash: .9, fall: 1.5, cut: .10, crush: .22 },
+    waves: { everyRounds: 3, first: 3, mouths: [{ u: 3, v: -4 }, { u: 3, v: 4 }], kind: 'sporeCap', per: 1, cap: 3 },
+    waveLog: 'เห็ดพิษเดินงอกขึ้นจากรากเก่า', waveSay: 'เห็ดพิษเดินงอกขึ้นมา!',
+    intro: [{ who: null, text: 'รากไม้หนาเท่าลำตัวคนแทงทะลุหินลงมาเต็มโถง ลมจากป่าอีกฟากลอดเข้ามาทางช่องแคบหลังลำต้น รากพวกนี้ขวางทางอยู่ แต่ก็เป็นสิ่งเดียวที่ยังรับน้ำหนักเพดานไว้' }],
+    hints: [
+      'ชนะได้สองทาง: โค่นเจ้าไม้เฒ่า หรือตั้งไม้ค้ำแทนรากให้ครบ 3 จุด (ช่องสีฟ้า) แล้วมันจะคลายรากเอง',
+      'ตั้งไม้ค้ำ: ให้ตัวเอกหรือเพื่อนยืนบนช่องสีฟ้าจนขึ้นรอบใหม่ · รากฟาดโดนไม้ค้ำได้ ไม้ 1 ต้นรับได้ 2 ครั้ง',
+      'รากฟาด: ช่องสีส้มคือแนวที่จะโดนตอนขึ้นรอบใหม่ ออกจากแนวก่อนจบตา',
+      'รากค้ำขาดเมื่อไร ช่องสีแดงรอบรากจะถล่มตอนขึ้นรอบใหม่ โดนทั้งเราและมัน · รากสองเส้นหน้าลำต้นอยู่ใต้เพดานเดียวกับเจ้าไม้เฒ่า'
+    ]
+  };
+
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -488,6 +534,32 @@
   function rules(sc, api) {
     const AK = sc.anchorKind || 'hungerRoot', isRoot = u => u.kind === AK, roots = st => st.units.filter(u => u.side === 'monster' && isRoot(u) && api.alive(u)), boss = st => st.units.find(u => u.boss && u.side === 'monster');
     const nearestFree = (st, p) => { for (let r = 0; r <= 4; r++) for (let du = -r; du <= r; du++) for (let dv = -r; dv <= r; dv++) { if (Math.max(Math.abs(du), Math.abs(dv)) !== r) continue; const u = p.u + du, v = p.v + dv; if (walk(sc, u, v) && api.free(st, u, v)) return { u, v } } return null };
+    /* v98.1586 · the old mine: a ceiling that rests on roots and timbers (sc.shore) · tiles 'fall' / 'lash' are warnings only, the blow lands at the start of the next round */
+    const around = p => { const o = []; for (let du = -1; du <= 1; du++) for (let dv = -1; dv <= 1; dv++) if (walk(sc, p.u + du, p.v + dv)) o.push({ u: p.u + du, v: p.v + dv }); return o };
+    function shoreTurn(st, b, r, steps) {
+      const S = sc.shore, W = st.shore = st.shore || { props: [], cut: {}, fall: [], lash: null }, T = st.tiles = st.tiles || {}, k = c => c.u + ',' + c.v, at = c => st.units.find(x => { const f = x.fp || 1; return api.alive(x) && c.u >= x.u && c.u < x.u + f && c.v >= x.v && c.v < x.v + f });   /* the trunk is a 2×2 block */
+      const blow = (u, raw) => api.hurt ? api.hurt(st, u, raw).damage : (u.hp = Math.max(0, u.hp - Math.round(raw)), Math.round(raw)), warn = (c, kind) => { if (T[k(c)]?.k !== 'stone' && T[k(c)]?.k !== 'fall') T[k(c)] = { k: kind, t: 2 } };
+      const collapseSoon = p => { W.fall.push({ u: p.u, v: p.v }) };
+      /* 1 · what was announced last round lands now */
+      if (W.lash) { const hits = []; for (const c of W.lash) { const x = at(c); if (x && x.side === 'hero') hits.push({ target: x, damage: blow(x, b.atk * S.lash), notes: [] }); const P = W.props.find(q => k(q) === k(c)); if (P && --P.hp <= 0) { W.props.splice(W.props.indexOf(P), 1); delete T[k(c)]; W.broke = P } }
+        st.log.push('รากฟาดพื้น' + (hits.length ? ' (' + hits.map(h => h.target.name + ' −' + h.damage).join(', ') + ')' : ' ไม่โดนใคร')); steps.push({ type: 'bossSkill', unit: b, name: 'รากฟาด', fx: 'earth', hits, cells: W.lash }); W.lash = null; if (W.broke) { steps.push({ type: 'say', unit: b, text: 'ไม้ค้ำหักแล้ว 1 ต้น!', big: true }); collapseSoon(W.broke); W.broke = null } }
+      const landing = W.down || []; W.down = null;
+      for (const p of landing) { const hits = []; for (const c of around(p)) { delete T[k(c)]; const x = at(c); if (!x || x.kind === S.kind || hits.some(h => h.target === x)) continue; hits.push({ target: x, damage: x === b ? blow(x, b.maxHp * S.crush) : blow(x, b.atk * S.fall), notes: [] }) }
+        for (const c of around(p)) { if (at(c) || S.spots.some(q => k(q) === k(c))) continue; T[k(c)] = { k: k(c) === k(p) ? 'stone' : 'rubble', t: 999 } }
+        st.log.push('เพดานถล่ม' + (hits.length ? ' (' + hits.map(h => h.target.name + ' −' + h.damage).join(', ') + ')' : '')); steps.push({ type: 'bossSkill', unit: b, name: 'เพดานถล่ม', fx: 'earth', hits, cells: around(p) }) }
+      if (!api.alive(b)) { st.outcome = 'win'; st.wonBy = 'fell'; return }
+      if (!api.alive(st.units[0])) { st.outcome = 'lose'; return }
+      /* 2 · somebody has held a spot through the round: the timber stands */
+      for (const q of S.spots) { if (W.props.some(x => k(x) === k(q))) continue; const x = at(q); if (!x || x.side !== 'hero' || r < 2) continue; W.props.push({ u: q.u, v: q.v, hp: S.wood }); st.log.push(x.name + ' ตั้งไม้ค้ำ'); steps.push({ type: 'say', unit: x, text: 'ตั้งไม้ค้ำแล้ว ' + W.props.length + '/' + S.spots.length, big: true }) }
+      if (W.props.length === S.spots.length) { st.outcome = 'win'; st.wonBy = 'shore'; steps.push({ type: 'say', unit: b, text: 'เจ้าไม้เฒ่าคลายราก ทางเปิดแล้ว', big: true }); return }
+      /* 3 · roots cut since last round: they hurt the tree, and their ceiling comes down next round */
+      for (const x of st.units) if (x.kind === S.kind && !api.alive(x) && !W.cut[x.sceneId || x.id]) { W.cut[x.sceneId || x.id] = 1; b.hp = Math.max(1, b.hp - Math.round(b.maxHp * S.cut)); collapseSoon(x); steps.push({ type: 'say', unit: b, text: 'รากค้ำขาด! เพดานกำลังจะถล่ม ออกจากช่องสีแดง', big: true }) }
+      if (W.fall.length) { W.down = W.fall; W.fall = []; for (const p of W.down) for (const c of around(p)) { delete T[k(c)]; warn(c, 'fall') } }
+      /* 4 · the next lash: the row or column that holds most of our side (the hero counts a little more) */
+      const ours = st.units.filter(x => x.side === 'hero' && api.alive(x)); let best = null;
+      for (const ax of ['v', 'u']) for (const val of new Set(ours.map(x => x[ax]))) { const n = ours.filter(x => x[ax] === val).reduce((a, x) => a + (x.id === 'hero' ? 1.5 : 1), 0) + W.props.filter(x => x[ax] === val).length * .6 + (ax === (r % 2 ? 'v' : 'u') ? .4 : 0) - (W.last === ax + val ? 1 : 0); if (!best || n > best.n) best = { ax, val, n } }
+      if (best && r >= 2) { W.last = best.ax + best.val; W.lash = []; for (let i = -sc.R; i <= sc.R; i++) { const c = best.ax === 'v' ? { u: i, v: best.val } : { u: best.val, v: i }; if (walk(sc, c.u, c.v) && at(c) !== b) W.lash.push(c) } for (const c of W.lash) warn(c, 'lash') }
+    }
     return {
       /* ดาเมจที่บอสได้รับ: ปมหิวยังอยู่ = เหลือ 40% */
       dmgMod(st, tgt, d, notes) {
@@ -516,12 +588,13 @@
         if (b && rs.length && r > 1 && sc.rootHeal) { const h = Math.min(b.maxHp - b.hp, sc.rootHeal * rs.length); if (h > 0) { b.hp += h; st.log.push((sc.anchorName || 'ปมหิว') + ' ' + rs.length + ' จุดป้อน' + (sc.bossName || 'ก้อนหิว') + ' +' + h); steps.push({ type: 'say', unit: b, text: '🩸 ' + (sc.anchorName || 'ปมหิว') + ' ' + rs.length + ' จุดป้อน' + (sc.bossName || 'ก้อนหิว') + ' +' + h, heal: h }) } }
         /* ตัดปมครบ: บอสเสียหลัก 1 ตา */
         if (b && (sc.anchorKind || sc.rootShield) && !rs.length && !st.rootsCut && sc.cutText !== false) { st.rootsCut = true; talk('cut', TK.cut, b); if (sc.cutStun !== false) b.stun = 1; st.log.push(sc.cutLog || ((sc.anchorName || 'ปมหิว') + 'ขาดหมด — ' + (sc.bossName || 'ก้อนหิว') + 'เสียหลัก!')); steps.push({ type: 'say', unit: b, text: sc.cutSay || ('✂ ตัดอาหารมันได้แล้ว — ' + (sc.bossName || 'ก้อนหิว') + 'เสียหลัก! ตอนนี้ฟันมันได้เต็มแรง'), big: true }) }
+        if (sc.shore && b) { shoreTurn(st, b, r, steps); if (st.outcome) return steps }
         /* คลื่นสัตว์ทมิฬ: ประกาศก่อน 1 รอบ */
         const W = sc.waves; if (W && !(W.needAnchor && !rs.length) && (!W.count || (st.waveN || 0) < W.count)) {
-          if (r >= W.first - 1 && (r - W.first + 1) % W.everyRounds === 0 && r < W.first + W.everyRounds * 9) steps.push({ type: 'say', unit: who, text: sc.waveHint || sc.hints[2] });
+          if (!sc.shore && r >= W.first - 1 && (r - W.first + 1) % W.everyRounds === 0 && r < W.first + W.everyRounds * 9) steps.push({ type: 'say', unit: who, text: sc.waveHint || sc.hints[2] });
           if (r >= W.first && (r - W.first) % W.everyRounds === 0) {
             const alive = st.units.filter(u => u.side === 'monster' && u.kind === W.kind && (W.capBy !== 'wave' || u.fromWave) && api.alive(u)).length; let room = W.cap - alive; const wi = st.waveN = (st.waveN || 0) + 1, per = Array.isArray(W.per) ? W.per[Math.min(wi - 1, W.per.length - 1)] : W.per;
-            for (const m of W.mouths) if (!m.horn || rs.some(x => x.sceneId === m.horn)) /* v98.1554 · a mouth may belong to one horn: that horn silenced = nobody comes from there */ for (let i = 0; i < per && room > 0; i++) { const p = nearestFree(st, m); if (!p) continue; const nu = api.mk(W.kind, p, { fromWave: r }); if (nu) { st.units.push(nu); room--; st.log.push(sc.waveLog || 'สัตว์ทมิฬไหลลงมาจากอุโมงค์เหนือ'); steps.push({ type: 'spawn', unit: nu, text: 'สัตว์ทมิฬมาเสริม!' }) } }
+            for (const m of W.mouths) if (!m.horn || rs.some(x => x.sceneId === m.horn)) /* v98.1554 · a mouth may belong to one horn: that horn silenced = nobody comes from there */ for (let i = 0; i < per && room > 0; i++) { const p = nearestFree(st, m); if (!p) continue; const nu = api.mk(W.kind, p, { fromWave: r }); if (nu) { st.units.push(nu); room--; st.log.push(sc.waveLog || 'สัตว์ทมิฬไหลลงมาจากอุโมงค์เหนือ'); steps.push({ type: 'spawn', unit: nu, text: sc.waveSay || 'สัตว์ทมิฬมาเสริม!' }) } }
           }
         }
         return steps;
