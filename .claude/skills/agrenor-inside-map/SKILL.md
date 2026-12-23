@@ -53,7 +53,7 @@ The finished example is the Fernvale market: `village-place.html?place=market&vi
 6. **Switch on.** Add the place to `LAYOUT` in `js/place-3d.js` and to the `window.Place3D` line in `village-place.html`.
    Keep it behind `?view=3d` until the user has approved the look.
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.
-   Also run `test-place-camera`, `test-place-camera-touch`, `test-town-walk` and `test-station-actions`. The 2D map without `?view=3d` must be unchanged.
+   Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. The 2D map without `?view=3d` must be unchanged.
 8. **Show the user** a day picture, a turned view and a night picture, with the 2D map beside them if the change is large.
 
 ## Backdrop: what made the room look wrong
@@ -74,7 +74,7 @@ The user sent the first two versions back. All of these are now in the tools; ke
 - Cloth uses front faces only; two-sided cloth flickers. Keep beams below the awning.
 - Models live in the second repo, `agrenor-assets`. Merge its PR before the game's.
 - Any failure (no WebGL, a missing model) puts the 2D map back without a message on screen. If the 3D room does not show, read the console.
-- The cloud machine has no GPU, so its frame rate says nothing. The market is about 700,000 triangles and has not been measured on a real phone.
+- The cloud machine has no GPU, so its frame rate says nothing. The market is about 700,000 triangles and has not been measured on a computer with a graphics card. Do not measure or tune for phones (AGENTS.md: no mobile work for now).
 
 ## Finish
 

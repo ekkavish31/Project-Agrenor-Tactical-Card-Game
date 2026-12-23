@@ -132,7 +132,7 @@ description: Master Audit — the creator's full game-completeness check for Pro
 ### ง. เทคนิค
 12. **ประสิทธิภาพ** — เวลาโหลด (`window.__loadTimes`, `?perf=1`) · fps หมู่บ้าน/แผนที่โลก/ต่อสู้ · ขนาดไฟล์รวม (`js/asset-manifest.js`) · รายการ "WebGL-only" ใน TODO
 13. **ไฟล์ที่ไม่ได้ใช้/หาย** — 404 · ภาพที่ไม่มีใครอ้าง · error ใน console · เครื่องมือ: `tools/audit-404.cjs` · `tools/check-manifest-paths.cjs` · `tools/report-unlisted-assets.py` · `data/precache-list.json` (`tools/build-precache-list.cjs`)
-14. **อุปกรณ์/การควบคุม** — มือถือ/จอสัมผัส · ขนาดจอหลายแบบ · คีย์บอร์ดล้วน (Playwright viewport หลายขนาด · เครื่องจริง = ผู้ใช้)
+14. **อุปกรณ์/การควบคุม** — ขนาดจอคอมหลายแบบ · คีย์บอร์ดล้วน · เกมแพด · ไม่ตรวจมือถือ/จอสัมผัสจนกว่าผู้ใช้สั่ง (กฎใน AGENTS.md) (Playwright viewport ขนาดจอคอม · เครื่องจริง = ผู้ใช้)
 
 ### ฉ. ความทนทานและความรู้สึกตอนเล่น (เพิ่ม 4 ธ.ค. 2026 · ผู้สร้างสั่ง "ทำลง Master Audit - Robustness" และ "Juiciness")
 16. **ความทนทาน (Robustness)** — เกมไม่ "เอ๋อ" เมื่อผู้เล่นใจร้อน: คลิก/กดรัว · ทำผิดลำดับ · พับจอ/สลับแท็บ · ย่อขยายจอ · โหลดหน้าใหม่กลางฉาก · คีย์บอร์ด/จอยล้วน

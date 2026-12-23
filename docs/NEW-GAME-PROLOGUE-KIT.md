@@ -94,7 +94,7 @@
 - Escape/skip, name entry, transition to mother's cutscene and game remain functional.
 - Continue does NOT show this prologue.
 - The Opening Intro video/music and Title Menu are unchanged.
-- Review Thai text readability with 16:9 and tablet; verify images on GitHub Pages hard refresh.
+- Review Thai text readability with 16:9; verify images on GitHub Pages hard refresh.
 - Run a browser check when possible (not included in this kit-only commit).
 
 ## Files
