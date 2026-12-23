@@ -32,7 +32,9 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   let treeDest = null;
   if (tree) { treeDest = await p.evaluate(({ u, v }) => { for (let r = 3; r < 9; r++) for (const [du, dv] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r]]) { const a = u + du, b = v + dv, cs = [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]], F = FieldHeight; if (cs.every(([x, y]) => { const c = FIELD.cells.get(FIELD.key(x, y)); return c && c.k === 'normal' && !c.big && Math.abs(x) <= FIELD.R && Math.abs(y) <= FIELD.R && !TownBattle.state().units.some(z => z.u === x && z.v === y) }) && new Set(cs.map(([x, y]) => F.sub(x, y))).size === 1) return { u: a, v: b } } return null }, tree);
     ok(!!treeDest, 'a free flat 2×2 spot exists for the tree');
-    if (treeDest) { const s1 = await scr(tree.u + 1, tree.v + 1), s2 = await scr(treeDest.u + .5, treeDest.v + .5);
+    /* where the camera stands depends on the units' random cells, so the tree or its new spot can be off the screen: bring the middle of the two to the middle */
+    if (treeDest) { const m = await scr((tree.u + treeDest.u + 1.5) / 2, (tree.v + treeDest.v + 1.5) / 2); await p.evaluate(m => { pan.x += innerWidth / 2 - m.x; pan.y += innerHeight / 2 - m.y }, m); await p.waitForTimeout(100);
+      const s1 = await scr(tree.u + 1, tree.v + 1), s2 = await scr(treeDest.u + .5, treeDest.v + .5);
       /* the monsters and allies stand on random cells at every load, and a click takes a unit before a prop (js/field-edit.js pick): hold the tree at a point no unit covers */
       const units = await p.evaluate(() => TownBattle.state().units.filter(u => u.hp > 0).map(u => ({ u: u.vu ?? u.u + .5, v: u.vv ?? u.v + .5 }))), at = await Promise.all(units.map(u => scr(u.u, u.v))), k = await p.evaluate(() => scale * zoom * (window.FIELD_K || 1.5));
       const covered = (x, y) => at.some(q => Math.abs(x - q.x) < 34 * k && y - q.y > -100 * k && y - q.y < 18 * k);

@@ -316,9 +316,9 @@
     { id: 'garden-garden-pond', role: 'water', with: ['any'], place: ['garden', 'plaza', 'temple-grounds'], max: 1, tier: ['town', 'capital'], src: 'village-town/garden-pond.webp' },
     { id: 'garden-stone-planter', role: 'garden', with: ['any'], place: ['plaza', 'street', 'temple-grounds'], tier: ['town', 'capital'], src: 'village-town/decor/chorasa-stone-planter.webp' },
     /* batch 9 · trade (tools/buildings/trade.py → trade-*.glb) · pieces with no src are procedural */
-    { id: 'trade-stall-equipment', role: 'goods', place: ['market', 'plaza'], with: ['market', 'smith', 'guild'], tier: ['town', 'capital'], max: 1, src: 'village-town/market-equipment.webp', note: 'weapons and gear' },
-    { id: 'trade-stall-materials', role: 'goods', place: ['market', 'yard-work'], with: ['market', 'smith'], tier: SETTLED, max: 1, src: 'village-town/market-materials.webp', note: 'ingots, planks, coal' },
-    { id: 'trade-orders-board', role: 'goods', place: ['market', 'plaza', 'gate'], with: ['market', 'guild', 'hall'], tier: ['village', 'town', 'capital'], max: 1, src: 'village-town/market-orders.webp', note: 'trade orders / requests board' },
+    { id: 'trade-stall-equipment', role: 'goods', place: ['market', 'plaza'], with: ['market', 'smith', 'guild'], tier: ['town', 'capital'], max: 1, note: 'weapons and gear' },
+    { id: 'trade-stall-materials', role: 'goods', place: ['market', 'yard-work'], with: ['market', 'smith'], tier: SETTLED, max: 1, note: 'ingots, planks, coal' },
+    { id: 'trade-orders-board', role: 'goods', place: ['market', 'plaza', 'gate'], with: ['market', 'guild', 'hall'], tier: ['village', 'town', 'capital'], max: 1, note: 'trade orders / requests board' },
     { id: 'trade-crates-barrel', role: 'goods', place: ['market', 'yard-work', 'street', 'waterfront', 'gate'], with: ['any'], tier: ALL_TIERS, src: 'village-town/props/crates-barrel.webp' },
     { id: 'trade-veg-stand', role: 'goods', place: ['market', 'street', 'plaza'], with: ['market', 'any'], biome: ['temperate', 'plain', 'lake', 'coast', 'forest'], tier: ALL_TIERS, src: 'village-town/decor/v1-veg-stand.webp' },
     { id: 'trade-fish-rack', role: 'goods', place: ['waterfront', 'yard-work'], with: ['any'], biome: ['coast', 'lake', 'swamp'], tier: ALL_TIERS, src: 'village-town/decor/willowshore-fish-rack.webp' },

@@ -2,7 +2,7 @@
 
 > สร้างโดย `node tools/report-art-ready.cjs --write` จากค่าที่ ⬆ Push ไว้ (`js/game-settings.js`) · ดู/แก้บทบาท-ภูมิประเทศที่ `asset-ready.html` · 🟦 กำหนดการบัง · 🟥 บล็อกการเดิน · 📐 สัดส่วนเทียบตัวละคร
 
-ภาพทั้งหมด **389** · พร้อมใช้ **46** · ติ๊กบางข้อ **0** · บทบาท: building 9 · deco 17 · fence 4 · prop 16
+ภาพทั้งหมด **375** · พร้อมใช้ **41** · ติ๊กบางข้อ **0** · บทบาท: building 9 · deco 17 · fence 4 · prop 11
 
 | คีย์ภาพ | บทบาท | ภูมิประเทศ | ที่มาของค่า |
 |---|---|---|---|
@@ -31,15 +31,10 @@
 | `int:sack-pile` | prop | any | AI เดา |
 | `int:weapon-display` | prop | any | AI เดา |
 | `int:cloth-shelf` | prop | any | AI เดา |
-| `int:veg-basket` | prop | any | AI เดา |
 | `int:till-scale` | prop | any | AI เดา |
 | `int:cheese-table` | prop | any | AI เดา |
-| `int:stall-green` | prop | any | AI เดา |
-| `int:stall-red` | prop | any | AI เดา |
-| `int:stall-gold` | prop | any | AI เดา |
 | `decor:market-stall-blue` | prop | any | AI เดา |
 | `decor:v1-veg-stand` | prop | any | AI เดา |
-| `int:fruit-crate` | prop | any | AI เดา |
 | `int:rack-weapons` | prop | any | AI เดา |
 | `decor:hay` | prop | farm | AI เดา |
 | `decor:v1-wheelbarrow` | prop | farm | AI เดา |
