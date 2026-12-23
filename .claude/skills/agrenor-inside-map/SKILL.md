@@ -7,7 +7,7 @@ description: สร้างหรือปรับภายในสถาน�
 
 An inside map is a sub-map of `village-place.html?place=<id>`: the hero walks in it, uses services and leaves by the door.
 This skill replaces what is **drawn** with an R20 3D room. The page keeps every rule: walking, services, vendors, villagers, saves.
-The finished examples are the Fernvale market, forge and hero's home: `village-place.html?place=market|forge|home`. Read their files before starting another.
+The finished examples are the Fernvale market, forge, hero's home and guild: `village-place.html?place=market|forge|home|guild`. Read their files before starting another.
 
 ## Rules the user set (22-23 Dec 2026)
 
@@ -30,7 +30,7 @@ The finished examples are the Fernvale market, forge and hero's home: `village-p
 | `js/place-3d.js` | joins the room to the page; `LAYOUT` maps a place id to its layout file |
 | `village-place.html` | `PLACES_3D` lists the places that open in 3D |
 | `tools/buildings/fernvale-r18d/builders/inside_kit.py` | rounded helpers: slab, awning, counter, lantern, sack, barrel, basket, flowers, cloth, sword … |
-| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home) |
+| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_guild.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home, hall = guild) |
 | `tools/buildings/fernvale-r18d/inside-build.py` | builds the R18 models (source, `.site.json`, stand-in) into `assets/village-town/inside-r18/` |
 | `tools/buildings/clay/claypieces.py` | sculpts them into R20 clay models for `assets/village-town/inside-r20/` |
 | `tools/check-inside-map.cjs` | measures, walks and photographs the result |
@@ -76,6 +76,9 @@ The finished examples are the Fernvale market, forge and hero's home: `village-p
 
 ## Traps
 
+- **Check that the town's door leads to the room** (`e2e-inside-3d.cjs --only 1 --place <id>`). Doors of editor places and of every place outside `CORE` in `js/village-town-bridge.js` open `place-interior.html`. That page has the conversation window (gifts, recruiting, hired work): add the place to `PLACES` in `js/place-talk.js`, or these are lost.
+- Wall tops: everything above 4.7 m is cut off by the clipping plane of `inside.js`. Keep `HALL.H` at 4.2 m or less so that the coping still shows.
+- A thin cloth or paper with a back throws its shadow on itself (dark squares). Use one skin (`sheet` in `inside_guild.py`) or `hangcloth(…, thick=.02)`. Rugs lie at .05 m or more, or floor stones come through.
 - Game pages rewrite every `<img>` address, so the atlas is fetched by hand in `inside.js`. Textures are the shared `village-town/3d-r18/r18-atlas/*.webp`.
 - Test browsers (`navigator.webdriver`) get 2D unless they ask with `?view=3d` or `fernvale-view-v1` = '3d'.
 - `assets/village-town/r18d-review/` is left out of the published site. Never point the game at it; ship from `inside-r20/`.

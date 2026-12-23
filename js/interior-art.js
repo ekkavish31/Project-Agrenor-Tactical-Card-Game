@@ -18,14 +18,6 @@ window.INTERIOR_ART={
   "fy": 247,
   "k": 0.245
  },
- "table-long": {
-  "src": "assets/interior/table-long.webp",
-  "w": 393,
-  "h": 330,
-  "fx": 196,
-  "fy": 271,
-  "k": 0.245
- },
  "stool": {
   "src": "assets/interior/stool.webp",
   "w": 179,
@@ -41,14 +33,6 @@ window.INTERIOR_ART={
   "fx": 110,
   "fy": 308,
   "k": 0.2
- },
- "bench-long": {
-  "src": "assets/interior/bench-long.webp",
-  "w": 378,
-  "h": 303,
-  "fx": 189,
-  "fy": 250,
-  "k": 0.22
  },
  "stool-bar": {
   "src": "assets/interior/stool-bar.webp",
@@ -99,16 +83,6 @@ window.INTERIOR_ART={
   "fx": 208,
   "fy": 227,
   "k": 0.3269,
-  "stretch": 3,
-  "noShadow": true
- },
- "counter-guild": {
-  "src": "assets/interior/counter-guild.webp",
-  "w": 403,
-  "h": 331,
-  "fx": 202,
-  "fy": 230,
-  "k": 0.3375,
   "stretch": 3,
   "noShadow": true
  },
@@ -171,14 +145,6 @@ window.INTERIOR_ART={
   "h": 346,
   "fx": 137,
   "fy": 278,
-  "k": 0.22
- },
- "keg": {
-  "src": "assets/interior/keg.webp",
-  "w": 215,
-  "h": 277,
-  "fx": 107,
-  "fy": 234,
   "k": 0.22
  },
  "basket": {
@@ -328,13 +294,6 @@ window.INTERIOR_ART={
   "w": 396,
   "h": 324,
   "quad": [93, 3, 392, 259, 4, 48],
-  "noShadow": true
- },
- "rug-round": {
-  "src": "assets/interior/rug-round.webp",
-  "w": 384,
-  "h": 238,
-  "quad": [192, -45, 458, 118, -75, 118],
   "noShadow": true
  },
  "altar": {
@@ -504,13 +463,6 @@ window.INTERIOR_ART={
   "h": 390,
   "wall": [0, 389, 211, 389, 389],
   "ww": 0.7
- },
- "banner-guild": {
-  "src": "assets/interior/banner-guild.webp",
-  "w": 268,
-  "h": 366,
-  "wall": [0, 365, 267, 365, 365],
-  "ww": 0.9
  },
  "swords-shield": {
   "src": "assets/interior/swords-shield.webp",
@@ -709,22 +661,6 @@ window.INTERIOR_ART={
   "fy": 322,
   "k": 0.22
  },
- "quest-board": {
-  "src": "assets/interior/quest-board.webp",
-  "w": 405,
-  "h": 420,
-  "fx": 202,
-  "fy": 327,
-  "k": 0.27
- },
- "trophy-case": {
-  "src": "assets/interior/trophy-case.webp",
-  "w": 246,
-  "h": 408,
-  "fx": 123,
-  "fy": 349,
-  "k": 0.23
- },
  "reg-desk": {
   "src": "assets/interior/reg-desk.webp",
   "w": 417,
@@ -740,14 +676,6 @@ window.INTERIOR_ART={
   "fx": 105,
   "fy": 371,
   "k": 0.21
- },
- "weapon-barrel": {
-  "src": "assets/interior/weapon-barrel.webp",
-  "w": 207,
-  "h": 360,
-  "fx": 103,
-  "fy": 310,
-  "k": 0.2
  },
  "map-table": {
   "src": "assets/interior/map-table.webp",
@@ -765,22 +693,6 @@ window.INTERIOR_ART={
   "fy": 326,
   "k": 0.2
  },
- "banner-stand": {
-  "src": "assets/interior/banner-stand.webp",
-  "w": 153,
-  "h": 405,
-  "fx": 76,
-  "fy": 374,
-  "k": 0.24
- },
- "gear-bench": {
-  "src": "assets/interior/gear-bench.webp",
-  "w": 411,
-  "h": 336,
-  "fx": 205,
-  "fy": 241,
-  "k": 0.27
- },
  "fireplace-stone": {
   "src": "assets/interior/fireplace-stone.webp",
   "w": 317,
@@ -788,15 +700,6 @@ window.INTERIOR_ART={
   "fx": 158,
   "fy": 341,
   "k": 0.31,
-  "longV": true
- },
- "fireplace-grand": {
-  "src": "assets/interior/fireplace-grand.webp",
-  "w": 448,
-  "h": 435,
-  "fx": 224,
-  "fy": 323,
-  "k": 0.29,
   "longV": true
  },
  "fireplace-pot": {
@@ -840,14 +743,6 @@ window.INTERIOR_ART={
   "fy": 353,
   "k": 0.22
  },
- "table-lantern": {
-  "src": "assets/interior/table-lantern.webp",
-  "w": 133,
-  "h": 239,
-  "fx": 66,
-  "fy": 219,
-  "k": 0.2
- },
  "fire-pit": {
   "src": "assets/interior/fire-pit.webp",
   "w": 341,
@@ -890,15 +785,6 @@ window.INTERIOR_ART={
   "fx": 170,
   "fy": 287,
   "k": 0.1,
-  "noShadow": true
- },
- "book-scrolls": {
-  "src": "assets/interior/book-scrolls.webp",
-  "w": 353,
-  "h": 316,
-  "fx": 176,
-  "fy": 245,
-  "k": 0.09,
   "noShadow": true
  },
  "wine-set": {
