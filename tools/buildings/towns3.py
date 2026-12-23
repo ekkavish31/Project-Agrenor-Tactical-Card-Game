@@ -135,7 +135,8 @@ def toll_fort():
   hip_roof(tx,0,TH+.25,TW+.6,TW+.6,2.4,red)
   cyl(tx,0,TH+2.85,.07,.5,iron,6);gem(tx,0,TH+3.15,.14,gold)
  axis()
- for i in range(4):box(0,-3.2-.9-i*.34,.36-i*.09,3.6+i*.4,.36,.2,pick(rock))
+ site['floors'][:]=[f for f in site['floors'] if f['y']>-3.9]   # the kit's two lower steps lie under the broad flight below
+ for i in range(4):box(0,-3.2-.9-i*.34,.36-i*.09,3.6+i*.4,.36,.2,pick(rock));place('step',0,-3.2-.9-i*.34,3.6+i*.4,.36,.46-i*.09)
  for k in [-1,1]:box(k*2.2,-4.3,.55,.4,1.4,1.1,rock[1]);lamp(k*2.2,-4.8,1.3)
 def ferry_shelter():
  axis();set_tiles(SLATE,['3a404c','454c5a','505868','2c313a'])

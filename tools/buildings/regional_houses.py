@@ -170,25 +170,29 @@ def ura_longhouse():
  thatch_roof(b,H+.15,.85,.5)
  axis();chim(-.8,-2.6,H+2.7,H)
 def ura_granary_home():
- """Urathal · square house with a raised granary on mushroom staddle stones beside it, under one long thatch"""
+ """Urathal · square house with a raised granary on mushroom staddle stones at its front right corner, under one long thatch;
+ the thatch runs on over the door steps as a porch (23 Dec 2026: the granary used to stand right across the door)"""
  stones(ROCK_RIVER);c=plaster('b8664a')
  b=(-2.4,2.4,-.6,3.6);H=3.6;Z=.7
  body(b,H,c);ura_wall(b,'NWE',H,c)
- L=side(b,'S');plinth(L,Z);vine_frame(L,Z,H-Z,[-L/2,-.5,L/2]);plank_door(-1.3,Z,1.0,2.05);shutters(1.25,Z+1.3,.55,URA_TIM)
+ L=side(b,'S');plinth(L,Z);vine_frame(L,Z,H-Z,[-L/2,-.5,L/2]);plank_door(-1.3,Z,1.0,2.05);
  # granary: timber box on staddle stones, plank walls, ladder
- axis();g=(-2.0,2.0,-3.9,-1.3)
- for x in [-1.7,0,1.7]:
-  for y in [-3.6,-1.6]:
+ axis();g=(.1,2.2,-3.9,-1.0)
+ for x in [.4,1.9]:
+  for y in [-3.6,-1.3]:
    cyl(x,y,.32,.12,.64,rock[0],10);cyl(x,y,.72,.34,.14,pick(rock),14);place("barrel",x,y,.35)
- box(0,-2.6,.86,4.2,2.8,.14,'905934')
+ box(1.15,-2.45,.86,2.3,3.1,.14,'905934');place("wall",1.15,-2.45,2.3,3.1)
  for f in 'SEW':
   L=side(g,f)
   for i in range(int(L/.24)):box(-L/2+.12+i*.24,-.05,1.0+1.0,.22,.08,2.0,pick(URA_TIM+['905934']))
   box(0,-.1,1.0,L+.1,.14,.14,URA_TIM[0]);box(0,-.1,2.95,L+.1,.14,.14,URA_TIM[0])
- L=side(g,'S');box(.9,-.14,1.9,.9,.06,1.2,'4a3426')
- axis(.9,-4.2,0)
+ L=side(g,'S');box(0,-.14,1.9,.9,.06,1.2,'4a3426')
+ axis(1.15,-4.2,0)
  for k in [-1,1]:box(k*.28,0,.85,.07,.07,1.9,'7a5634',0,.35)
  for i in range(5):box(0,-.1+i*.0,.2+i*.33,.6,.05,.05,'7a5634')
+ # porch: a post on a stone at the outer corner and the eaves beam the thatch rests on
+ axis();cyl(-2.15,-3.7,.12,.2,.24,rock[0],10);box(-2.15,-3.7,H/2,.18,.18,H,URA_TIM[0]);place("post",-2.15,-3.7,.2)
+ box(-2.15,-2.2,H-.1,.16,3.2,.18,URA_TIM[0]);box(-.95,-3.7,H-.1,2.4,.16,.18,URA_TIM[0])
  thatch_roof((-2.4,2.4,-3.9,3.6),H,.9,.5)
  axis();chim(1.4,2.4,H+3.4,H)
 def ura_twostorey():

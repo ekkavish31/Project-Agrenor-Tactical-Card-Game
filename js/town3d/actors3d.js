@@ -17,7 +17,7 @@
 // outline, follows the sun and the camera turns, falls over kerbs and walls, and disappears inside a house's shadow like every other shadow.
 // The town's sky light is strong, so that shadow alone is faint on pale stone: the same outline is also laid flat on the ground, thin (and stronger
 // on a phone without a shadow map, where it is the only one). Both fall on the same spot.
-//   const c = sunCard(THREE, scene, texture, { foot, layer, top });   c.set(x, z, w, h, { dir, k (0 night … 1 day), mapped }, right, toward)   c.hide()
+//   const c = sunCard(THREE, scene, texture, { foot, layer, top });   c.set(x, z, w, h, { dir, k (0 night … 1 day), mapped }, right, toward, y = height of the ground there)   c.hide()
 export function sunCard(THREE, S, tex, opt = {}) {
   const geo = new THREE.PlaneGeometry(1, 1), top = opt.top ?? 1;   // top: leave out what floats above the head (the hero's arrow is in his picture)
   for (let i = 0; i < 4; i++) { const up = geo.attributes.uv.getY(i) > 0.5 ? top : 0; geo.attributes.uv.setY(i, up); geo.attributes.position.setY(i, up - (opt.foot ?? 0.2)) }
@@ -28,13 +28,13 @@ export function sunCard(THREE, S, tex, opt = {}) {
   const LIFT = 0.1;   // above the raised paving stones, moved along the view so that it still lies at the feet on screen
   m.hide = () => { m.visible = flat.visible = false };
   // w, h = the picture's size on the camera's own plane; the camera looks 30° down, so an upright card is 1 / cos 30° taller
-  m.set = (x, z, w, h, light, right, toward) => {
+  m.set = (x, z, w, h, light, right, toward, y = 0) => {
     const sun = light.dir;
     let nx = sun.x, nz = sun.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
     if (nz * right.x - nx * right.z < 0) { nx = -nx; nz = -nz }   // the card's own right side towards the right of the screen: no mirrored shadow
-    m.position.set(x, 0, z); m.rotation.y = Math.atan2(nx, nz); m.scale.set(w, h / Math.cos(Math.PI / 6), 1); m.visible = true;
+    m.position.set(x, y, z); m.rotation.y = Math.atan2(nx, nz); m.scale.set(w, h / Math.cos(Math.PI / 6), 1); m.visible = true;
     const hh = h / Math.cos(Math.PI / 6) / Math.max(0.35, sun.y), up = LIFT / toward.y;
-    flat.matrix.set(nz * w, -sun.x * hh, 0, x + toward.x * up, 0, 0, 1, LIFT, -nx * w, -sun.z * hh, 0, z + toward.z * up, 0, 0, 0, 1); flat.matrixWorldNeedsUpdate = true;
+    flat.matrix.set(nz * w, -sun.x * hh, 0, x + toward.x * up, 0, 0, 1, y + LIFT, -nx * w, -sun.z * hh, 0, z + toward.z * up, 0, 0, 0, 1); flat.matrixWorldNeedsUpdate = true;
     flat.material.opacity = (light.mapped ? 0.36 : 0.5) * light.k; flat.visible = light.k > 0.05;
   };
   return m;
@@ -57,7 +57,7 @@ export function makeActors(THREE, S, opt = {}) {
   let used = 0, cur = null;
   // list: drawables {x, y, draw(g)} in the page's map pixels (project()); o.k = map px → screen px; o.ppu = screen px per metre;
   // o.size = character scale of the page when it is not the village's (sub-maps draw people bigger)
-  // o.feet(d) → [x, z] ground point; o.toward = unit vector from the ground to the camera (the quad is pulled 0.5 m toward it, so its own
+  // o.feet(d) → [x, z, height] ground point; o.toward = unit vector from the ground to the camera (the quad is pulled 0.5 m toward it, so its own
   // feet are not cut by the ground or a kerb just behind them); o.sharp = texture px per screen px (device density); o.native = the art's
   // own px per map px (no point drawing finer); o.onScreen([x, z]) → false skips a character far off screen
   function draw(list, o) {
@@ -80,9 +80,9 @@ export function makeActors(THREE, S, opt = {}) {
       try { d.draw(s.g) } catch (e) { }
       s.tex.needsUpdate = true;
       const sx = EW * o.k / o.ppu, sy = EH * o.k / o.ppu;
-      s.sp.visible = true; s.sp.position.set(at[0] + o.toward.x * 0.5, o.toward.y * 0.5, at[1] + o.toward.z * 0.5); s.sp.scale.set(sx, sy, 1);
+      s.sp.visible = true; s.sp.position.set(at[0] + o.toward.x * 0.5, (at[2] || 0) + o.toward.y * 0.5, at[1] + o.toward.z * 0.5); s.sp.scale.set(sx, sy, 1);
       s.sp.material.opacity = d.alpha ?? 1;
-      if (o.sun && (d.alpha ?? 1) > 0.5) s.card.set(at[0], at[1], sx, sy, o.sun, o.right, o.toward); else s.card.hide();
+      if (o.sun && (d.alpha ?? 1) > 0.5) s.card.set(at[0], at[1], sx, sy, o.sun, o.right, o.toward, at[2]); else s.card.hide();
       if (s.aura) { s.aura.visible = !!d.follower; if (d.follower) { s.aura.position.copy(s.sp.position); s.aura.scale.copy(s.sp.scale) } }
     }
     for (let i = k; i < used; i++) { slots[i].sp.visible = false; slots[i].card.hide(); if (slots[i].aura) slots[i].aura.visible = false }
