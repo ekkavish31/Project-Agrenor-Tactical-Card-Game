@@ -15,6 +15,7 @@ The finished examples are the Fernvale market, forge and hero's home: `village-p
 - **Every** piece of the 2D sub-map gets a 3D model, set down where the **original layout** has it.
 - When a place is 3D, take its old 2D out of the game: the 3D page must not download it, and a picture nobody else uses is deleted. Keep what the 2D fallback, the editor or another map still needs, and tell the user which.
 - The two far walls (NW, NE) stand full height. The two near ones (SW, SE) are cut low. They change over when the view turns.
+- **Every place has its own walls**, in keeping with the building it is in (23 Dec). Do not reuse another room's walls with new decorations.
 - Outside the room is the **real** town, blurred by distance as in the R20 town view.
 - Characters stay 2D and the whole HUD stays 2D. Do not redraw or restyle either.
 - Tidy small faults on the way: pieces past the floor edge or into each other, service spots that are not in front of their stall.
@@ -29,7 +30,7 @@ The finished examples are the Fernvale market, forge and hero's home: `village-p
 | `js/place-3d.js` | joins the room to the page; `LAYOUT` maps a place id to its layout file |
 | `village-place.html` | `PLACES_3D` lists the places that open in 3D |
 | `tools/buildings/fernvale-r18d/builders/inside_kit.py` | rounded helpers: slab, awning, counter, lantern, sack, barrel, basket, flowers, cloth, sword … |
-| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_hall.py` | furniture of each place (forge and home also their own floor and walls); shared hall floor, walls and corners |
+| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home) |
 | `tools/buildings/fernvale-r18d/inside-build.py` | builds the R18 models (source, `.site.json`, stand-in) into `assets/village-town/inside-r18/` |
 | `tools/buildings/clay/claypieces.py` | sculpts them into R20 clay models for `assets/village-town/inside-r20/` |
 | `tools/check-inside-map.cjs` | measures, walks and photographs the result |
@@ -46,8 +47,9 @@ The finished examples are the Fernvale market, forge and hero's home: `village-p
    Then sculpt: `CLAY_SRC=assets/village-town/inside-r18 python3 tools/buildings/clay/claypieces.py <out> <models>` (25 s for the market's 41;
    needs numpy, scipy, scikit-image, fast_simplification, pillow) and copy the `.clay.gz` files to `inside-r20/`.
 3. **Room.** The hall models are cut for a 24 × 23 cell floor. Another floor size needs its own floor and walls: see `inside_forge.py`
-   and `inside_home.py`, which call `inside_hall.py` with their own size, plaster, floor and `deco` / `hang` callbacks for what hangs on the walls.
-   Name the parts `<place>-hall-floor`, `<place>-hall-{ne,nw,sw,se}-{low,high}` and set `"hall": "<place>-hall"` in the layout; corner posts are shared.
+   and `inside_home.py`. Look at the building's outside first, then add a new manner to `inside_walls.py` (`*_low`, `*_high`, `*_corner`, with `deco` / `hang`
+   callbacks for what hangs on the walls; `HALL.H` = wall height).
+   Name the parts `<place>-hall-floor`, `<place>-hall-{ne,nw,sw,se}-{low,high}`, `<place>-hall-corner-{low,high}` and set `"hall": "<place>-hall"` in the layout.
    Something built into a wall (a chimney breast) belongs to the high wall, so it goes when the wall is cut. Close backs and tops: turned views show them.
    Give it wall details that fit the place (forge: soot and tools; guild: banners and notice boards).
 4. **Layout json.** Copy the market's. `u,v` is the true centre of a piece on the floor, not the 2D picture's anchor. `size` is
@@ -61,7 +63,9 @@ The finished examples are the Fernvale market, forge and hero's home: `village-p
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.
    `node tools/e2e-inside-3d.cjs --only 1 --place <id>` walks in from the real game (2 to 5 minutes without a graphics card, run one or two at a time).
    Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. `?view=2d` must be unchanged.
-8. **Show the user** a day picture, a turned view and a night picture, with the 2D map beside them if the change is large.
+8. **Take the 2D out.** List the pictures the 2D map loads that no other room, town, battle field or editor list uses, and delete them in the asset PR. Point the saved layout,
+   the default map and `GONE_ART` in `village-place.html` at pictures that stay, so the emergency map (no WebGL) still works and asks for nothing missing.
+9. **Show the user** a day picture, a turned view and a night picture, with the 2D map beside them if the change is large.
 
 ## The view
 

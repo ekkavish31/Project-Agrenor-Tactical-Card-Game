@@ -1,11 +1,12 @@
-"""The inside of the siblings' house at R20: one warm room, 12 × 11 cells of 0.787 m, on the walls of inside_hall.py.
+"""The inside of the siblings' house at R20: one warm room, 12 × 11 cells of 0.787 m, with the cottage walls of inside_walls.py.
   python3 inside_home.py <part>      (work folder as for inside_market.py · tools/buildings/fernvale-r18d/inside-build.py calls it)
 Wall frame: x along the wall, inside face y=0, the room on −y. The fireplace stands at u −1.5; its breast belongs to the NE wall and sinks with it."""
 import sys;PART=sys.argv[1];sys.argv[1:]=['home-inside']
 import forge_r20 as FORGE
 import inside_hall as HALL
+import inside_walls as WALLS
 from inside_market import *
-HALL.LX,HALL.LZ=LX,LZ=12*.787,11*.787;HALL.PLASTER='efdfba'
+HALL.LX,HALL.LZ=LX,LZ=12*.787,11*.787;HALL.PLASTER='f0e2c0';HALL.H=3.45
 HX=-1.5*.787
 def floor():
  """wide oak boards from wall to wall, joints broken, and a woven rug"""
@@ -47,7 +48,7 @@ def books(x):
  jar(x+.48,-.15,2.13,.09,.24,'9fb0c4',.5,1)
 def ne(i,x):HALL.shelf_wall(x)
 def side(i,x):(books if i%2 else pictures)(x)
-def wall_ne():HALL.high(LX,4,(1,2),deco=lambda i,x:None if i==1 else HALL.shelf_wall(x));breast()
+def wall_ne():WALLS.cottage_high(LX,4,(1,2),deco=lambda i,x:None if i==1 else HALL.shelf_wall(x),hang=HALL.garland);breast()
 def fireplace():
  """stone fireplace: hearthstone, arched mouth, fire on logs, oak mantel with the family's things"""
  S=FORGE.STONES;W=1.96;b=FORGE.box
@@ -141,7 +142,8 @@ def vase():
   else:daisy(x,y,h,.062,('f3ead6','d9606a','e8b040')[i%3 if i%2 else 0],tilt=.3)
   leafblade(pick(('4f6b2a','6d8a3c')),(x*.4,y*.4,1.08),a,.5,.20,.05,.5)
  place('table',0,0,.32)
-PARTS={'home-hall-floor':floor,'home-hall-ne-low':lambda:HALL.low(LX),'home-hall-nw-low':lambda:HALL.low(LZ),'home-hall-sw-low':lambda:HALL.low(LX,0),'home-hall-se-low':lambda:HALL.low(LZ),
- 'home-hall-ne-high':wall_ne,'home-hall-nw-high':lambda:HALL.high(LZ,4,(1,2),deco=side),'home-hall-sw-high':lambda:HALL.high(LX,4,(1,2),0),'home-hall-se-high':lambda:HALL.high(LZ,4,(1,2),deco=side),
+PARTS={'home-hall-floor':floor,'home-hall-ne-low':lambda:WALLS.cottage_low(LX),'home-hall-nw-low':lambda:WALLS.cottage_low(LZ),'home-hall-sw-low':lambda:WALLS.cottage_low(LX,0),'home-hall-se-low':lambda:WALLS.cottage_low(LZ),
+ 'home-hall-ne-high':wall_ne,'home-hall-nw-high':lambda:WALLS.cottage_high(LZ,4,(1,2),deco=side,hang=HALL.garland),'home-hall-sw-high':lambda:WALLS.cottage_high(LX,4,(1,2),0,hang=HALL.garland),'home-hall-se-high':lambda:WALLS.cottage_high(LZ,4,(1,2),deco=side,hang=HALL.garland),
+ 'home-hall-corner-low':lambda:WALLS.cottage_corner(False),'home-hall-corner-high':lambda:WALLS.cottage_corner(True),
  'home-fireplace':fireplace,'home-bed':bed,'home-table':table,'home-stool':stool,'home-vase':vase}
 if __name__=='__main__':axis();PARTS[PART]();emit('inside-'+PART,'inside · '+PART)

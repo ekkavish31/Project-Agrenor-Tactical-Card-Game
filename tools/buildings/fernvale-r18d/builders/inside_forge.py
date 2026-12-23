@@ -1,4 +1,4 @@
-"""The inside of Fernvale's forge at R20: a smoky workshop, 14 × 13 cells of 0.787 m, made with the walls and floor of inside_hall.py and the
+"""The inside of Fernvale's forge at R20: a smoky workshop, 14 × 13 cells of 0.787 m, made with the stone walls of inside_walls.py, the floor of inside_hall.py and the
 masonry hearth, tools and shelves of the forge's own outside (forge_r20.py), so that both sides of the door are one building.
   python3 inside_forge.py <part>      (work folder as for inside_market.py · tools/buildings/fernvale-r18d/inside-build.py calls it)
 Wall frame: x along the wall, inside face y=0, the room on −y. NE wall x = u; the hearth stands at u −3.6 and its stack belongs to the wall
@@ -6,6 +6,7 @@ above it, so it sinks with the wall when the view turns."""
 import sys;PART=sys.argv[1];sys.argv[1:]=['forge-inside']
 import forge_r20 as FORGE
 import inside_hall as HALL
+import inside_walls as WALLS
 from inside_market import *
 HALL.LX,HALL.LZ=LX,LZ=14*.787,13*.787;HALL.AISLES=[];HALL.PLASTER='cbb48e'
 HALL.FLAGS=['8b7d6c','7d7061','958774','72675a','857564','8f7f6b']
@@ -43,7 +44,8 @@ def shields(x):
  lathe_dir('N','a83a32',[(.41,.035),(.29,.078),(.14,.105)],(x,-.145,2.62),(0,-1,0),26)
  lathe_dir('N','6d6a6e',[(.455,-.03),(.485,0),(.455,.04),(.40,.045)],(x,-.14,2.62),(0,-1,0),28);lathe_dir('N',gold,[(.14,.08),(.13,.13),(.08,.18),(0,.20)],(x,-.14,2.62),(0,-1,0),16)
  for i in range(10):a=i*tau/10;ball('N',gold,x+.43*cos(a),-.185,2.62+.43*sin(a),.018,1,6,3)
-def wall_ne():HALL.high(LX,4,(0,1,3),deco=ne,hang=hooks);stack()
+smoke=lambda x,z:.62+.38*min(1,max(0,(hypot(x-HX,(z-2.4)*.8)-.7)/2.6))   # soot on the stones round the hearth
+def wall_ne():WALLS.stone_high(LX,4,(0,1,3),deco=ne,hang=hooks,dark=smoke);stack()
 def furnace():
  """the hearth with its hood closed on top (the stack above it is the wall's), a pile of coal in reach, poker and shovel"""
  FORGE.hearth(.42,0,2.2,1.5);slab('N','3a3234',.42,.52,2.95,.58,.52,.06,.02)
@@ -89,7 +91,8 @@ def book():
  for i in range(4):lathe_dir('P',('e2cb98','d8bd84')[i%2],[(0,0),(.030,0),(.030,.36),(0,.36)],(-.28+.06*(i%3),.03+.06*(i//2),.64),(.15*(i-1.5),-.05,1),10)
  for i,(c,h) in enumerate((('7a2f2a',.07),('35527a',.06),('5a6a3a',.07))):slab('N',c,.20+.01*i,.06,.64+i*.067,.32,.24,h-.006,.014,.08*i);slab('P','e2d3ac',.20+.01*i,.055,.64+i*.067,.31,.245,h-.03,.004,.08*i)
  place('desk',0,0,W+.06,D+.12)
-PARTS={'forge-hall-floor':lambda:HALL.floor(),'forge-hall-ne-low':lambda:HALL.low(LX),'forge-hall-nw-low':lambda:HALL.low(LZ),'forge-hall-sw-low':lambda:HALL.low(LX,0),'forge-hall-se-low':lambda:HALL.low(LZ),
- 'forge-hall-ne-high':wall_ne,'forge-hall-nw-high':lambda:HALL.high(LZ,4,(0,3),deco=nw,hang=hooks),'forge-hall-sw-high':lambda:HALL.high(LX,4,(1,2),0,hang=hooks),'forge-hall-se-high':lambda:HALL.high(LZ,4,(1,2),deco=se,hang=hooks),
+PARTS={'forge-hall-floor':lambda:HALL.floor(),'forge-hall-ne-low':lambda:WALLS.stone_low(LX,dark=smoke),'forge-hall-nw-low':lambda:WALLS.stone_low(LZ),'forge-hall-sw-low':lambda:WALLS.stone_low(LX,0),'forge-hall-se-low':lambda:WALLS.stone_low(LZ),
+ 'forge-hall-ne-high':wall_ne,'forge-hall-nw-high':lambda:WALLS.stone_high(LZ,4,(0,3),deco=nw,hang=hooks),'forge-hall-sw-high':lambda:WALLS.stone_high(LX,4,(1,2),0,hang=hooks),'forge-hall-se-high':lambda:WALLS.stone_high(LZ,4,(1,2),deco=se,hang=hooks),
+ 'forge-hall-corner-low':lambda:WALLS.stone_corner(False),'forge-hall-corner-high':lambda:WALLS.stone_corner(True),
  'forge-furnace':furnace,'forge-tub':tub,'forge-book':book}
 if __name__=='__main__':axis();PARTS[PART]();emit('inside-'+PART,'inside · '+PART)

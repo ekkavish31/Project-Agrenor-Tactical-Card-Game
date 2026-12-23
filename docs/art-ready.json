@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-23",
  "counts": {
-  "all": 389,
-  "ready": 46,
+  "all": 375,
+  "ready": 41,
   "partial": 0,
   "byRole": {
    "building": 9,
    "deco": 17,
    "fence": 4,
-   "prop": 16
+   "prop": 11
   }
  },
  "ready": [
@@ -188,13 +188,6 @@
    "by": "ai"
   },
   {
-   "key": "int:veg-basket",
-   "src": "assets/interior/veg-basket.webp",
-   "role": "prop",
-   "biome": "any",
-   "by": "ai"
-  },
-  {
    "key": "int:till-scale",
    "src": "assets/interior/till-scale.webp",
    "role": "prop",
@@ -209,27 +202,6 @@
    "by": "ai"
   },
   {
-   "key": "int:stall-green",
-   "src": "assets/interior/stall-green.webp",
-   "role": "prop",
-   "biome": "any",
-   "by": "ai"
-  },
-  {
-   "key": "int:stall-red",
-   "src": "assets/interior/stall-red.webp",
-   "role": "prop",
-   "biome": "any",
-   "by": "ai"
-  },
-  {
-   "key": "int:stall-gold",
-   "src": "assets/interior/stall-gold.webp",
-   "role": "prop",
-   "biome": "any",
-   "by": "ai"
-  },
-  {
    "key": "decor:market-stall-blue",
    "src": "assets/village-town/decor/market-stall-blue.webp",
    "role": "prop",
@@ -239,13 +211,6 @@
   {
    "key": "decor:v1-veg-stand",
    "src": "assets/village-town/decor/v1-veg-stand.webp",
-   "role": "prop",
-   "biome": "any",
-   "by": "ai"
-  },
-  {
-   "key": "int:fruit-crate",
-   "src": "assets/interior/fruit-crate.webp",
    "role": "prop",
    "biome": "any",
    "by": "ai"

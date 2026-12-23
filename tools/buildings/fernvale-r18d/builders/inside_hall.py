@@ -1,56 +1,17 @@
-"""The market hall itself: paved floor with plank aisles, and four walls in two parts each —
-  low  = stone dado with a timber rail (always shown)     high = plaster, posts, arched windows, wall plate (shown on the two far sides)
+"""The market hall itself: paved floor with plank aisles and what hangs on its walls. The walls are in inside_walls.py, in two parts each —
+  low  = parapet or dado (always shown)     high = the rest (shown on the two far sides)
 A wall is built along x, inside face at y=0 looking to −y, thickness behind it (+y). Sizes follow the 2D map: 24 × 23 cells of 0.787 m."""
 from inside_kit import *
 CELLM=.787;LX,LZ=24*CELLM,23*CELLM
 T=.36;DADO=.86;H=4.05
-# another room (inside_forge.py …) sets these before it calls the functions below: plaster and flag colours, soot(x, y) = how dark a flag is
+# another room (inside_forge.py …) sets these (and H) before it calls the functions below: plaster and flag colours, soot(x, y) = how dark a flag is
 PLASTER='e9d8b4';FLAGS=['7c7c7c','6d6e70','87868a','65676b','75736f','807c74'];soot=lambda x,y:1
 def bays(L,n):return [-L/2+L*(i+.5)/n for i in range(n)]
-def arch_top(x,cx,r,spring):return spring+sqrt(max(0,r*r-(x-cx)**2))*.82
-def low(L,door=None):
- """stone dado, both faces finished, with a cut-proof rail on top"""
- holes=[(door-1.38,door+1.38,0,9)] if door is not None else []
- g=R.Random(int(L*10));cols=['b3a894','a3998a','bfb4a0','968d80','aaa08e']
- for side in (0,1):
-  z=0;i=0
-  for hh in (.24,.22,.21,.16):
-   x=-L/2-(g.uniform(.1,.4) if i%2 else 0)
-   while x<L/2:
-    w=g.uniform(.38,.82);a,b=max(x,-L/2),min(x+w,L/2);x+=w
-    for h0,h1,_,_ in holes:
-     if a<h1 and b>h0:
-      if a<h0:b=h0
-      elif b>h1:a=h1
-      else:b=a
-    if b-a<.10:continue
-    slab('S',g.choice(cols),(a+b)/2,.02+g.uniform(-.018,.012) if side==0 else T-.02+g.uniform(-.012,.018),z+hh/2,b-a-.014,.16,hh-.012,.030)
-   z+=hh;i+=1
- for a,b in ([(-L/2,L/2)] if door is None else [(-L/2,door-1.38),(door+1.38,L/2)]):
-  slab('S','6f675c',(a+b)/2,T/2,.40,b-a-.02,T-.14,.80,.01)
-  n=max(1,round((b-a)/2.1))
-  for i in range(n):
-   w=(b-a)/n;slab('W',pick(('8d5c32','99663a','85552d')),a+(i+.5)*w,T/2,.905,w-.010,T+.14,.115,.032);slab('W','6d4526',a+(i+.5)*w,-.035,.83,w-.01,.05,.05,.012)
- if door is not None:
-  for k in (-1,1):   # door jamb stones: stand by themselves when the wall is cut
-   for i,hh in enumerate((.30,.30,.32)):slab('S',cols[(i+k)%5],door+k*1.27,T/2,.15+i*.30,.30+.05*(i%2),T+.16,hh-.012,.045)
-   slab('S','c2b8a4',door+k*1.27,T/2,.96,.40,T+.24,.10,.035)
-  for i in range(5):slab('S',cols[i],door-.92+i*.46,T/2,.02,.45,T+.30,.09,.03)
-def window(cx,r,sill,spring):
- """open arched window: stone sill, oak frame, leaded bars"""
- slab('W','8d5c32',cx,-.05,sill-.05,2*r+.34,.26,.10,.03);slab('S','b3a894',cx,T/2,sill-.03,2*r+.10,T+.02,.07,.02)
- pts=[(cx-r,sill),(cx-r,spring)]+[(cx-r*cos(t),spring+r*.82*sin(t)) for t in np.linspace(0,pi,17)][1:-1]+[(cx+r,spring),(cx+r,sill)]
- for y,w in ((-.03,.15),(T*.45,.09)):swept(ap,[(x,y,z) for x,z in pts],w,.11,'a26136' if y<0 else wood)
- n=5
- for i in range(1,n):
-  x=cx-r+2*r*i/n;top=arch_top(x,cx,r,spring);tube('N','4b3a30',[(x,T*.45,sill),(x,T*.45,top)],.013,5)
- z=sill+.30
- while z<spring+r*.7:
-  hw=r if z<spring else r*sqrt(max(0,1-((z-spring)/(r*.82))**2));tube('N','4b3a30',[(cx-hw,T*.45,z),(cx+hw,T*.45,z)],.012,5);z+=.30
- slab('W','85552d',cx,T*.45,sill+(spring-sill)*.55,2*r,.08,.08,.015)
+ARCH,DOOR_R,DOOR_S=.82,1.12,1.95   # rise of the openings in plaster() (0 = square) · its door: half width, springing
+def arch_top(x,cx,r,spring):return spring+sqrt(max(0,r*r-(x-cx)**2))*ARCH
 def plaster(L,wins,door=None,z0=.96,z1=H-.16):
  """plaster skin with real openings (window r, sill, spring / door), inside face and plain outside face, with reveals"""
- ops=[(cx,r,s,sp) for cx,r,s,sp in wins]+([(door,1.12,0,1.95)] if door is not None else [])
+ ops=[(cx,r,s,sp) for cx,r,s,sp in wins]+([(door,DOOR_R,0,DOOR_S)] if door is not None else [])
  xs=set(np.linspace(-L/2,L/2,int(L/.40)+1))
  for cx,r,s,sp in ops:
   xs=set(x for x in xs if not cx-r-.05<x<cx+r+.05)|set(cx+r*k for k in np.linspace(-1,1,15))
@@ -79,37 +40,6 @@ def plaster(L,wins,door=None,z0=.96,z1=H-.16):
    if s>z0:quad('P','e0cda6',[(a,0,s),(b,0,s),(b,T,s),(a,T,s)])
  for cx,r,s,sp in ops:
   for k in (-1,1):p=[(cx+k*r,0,max(s,z0)),(cx+k*r,T,max(s,z0)),(cx+k*r,T,sp),(cx+k*r,0,sp)];quad('P','d8c49a',p if k<0 else p[::-1])
-def high(L,n,skip=(),door=None,deco='a',hang=None):
- """n bays with windows but in `skip`; deco(i, x) and hang(x, w) = a room's own wall pieces in those bays and on the posts between lanterns"""
- b=bays(L,n);w=L/n;wins=[(cx,.72,1.72,2.55) for i,cx in enumerate(b) if i not in skip]
- plaster(L,wins,door)
- for q in wins:window(*q)
- for i in range(n+1):   # posts on corbel feet, sculpted knee braces up to the plate
-  x=-L/2+i*w
-  if door is not None and abs(x-door)<1.3:continue
-  e=.16 if i==0 else -.16 if i==n else 0
-  slab('W',pick(('7d5029','8a5a30','85552d')),x+e,-.06,(H+.96)/2-.02,.24,.26,H-1.0,.03);slab('W','6d4526',x+e,-.08,1.06,.32,.34,.18,.04);slab('W','a06c3a',x+e,-.08,H-.34,.32,.34,.14,.04)
-  for k in (-1,1):
-   if (i==0 and k<0) or (i==n and k>0):continue
-   beam3((x+e+k*.10,-.07,H-1.05),(x+e+k*.66,-.07,H-.26),.12,.14,'8a5a30',-.10*1)
-  beam3((x+e,-.16,H-.95),(x+e,-.72,H-.20),.12,.14,'8a5a30',-.10)
- for k in range(round(L/2.4)):
-  q=L/round(L/2.4);slab('W',pick(('8d5c32','85552d')),-L/2+(k+.5)*q,T/2-.04,H-.02,q-.01,T+.20,.24,.035)
- slab('W','6d4526',0,-.06,H-.20,L-.05,.10,.10,.02);slab('W','8a5a30',0,-.03,1.62,L-.05,.07,.09,.018) if door is None else None
- for k in range(int(L/.62)):   # rafter feet: the roof is lifted off for the player
-  x=-L/2+.31+k*L/int(L/.62);slab('W',pick(('99663a','8d5c32')),x,T/2-.10,H+.17,.17,T+.56,.17,.035,0)
- for i in skip:   # wall decoration in the bays without a window
-  cx=b[i]
-  if door is not None and abs(cx-door)<1.6:continue
-  if callable(deco):deco(i,cx)
-  elif deco=='a' and (i%2):banner_wall(cx)
-  else:shelf_wall(cx)
- for i in range(1,n):
-  x=-L/2+i*w
-  if door is not None and abs(x-door)<1.3:continue
-  if i%2:lantern(x,-.46,2.62,1.05,(0,-.30))
-  else:(hang or garland)(x,w)
- if door is not None:doorway(door)
 def garland(x,w):
  """drying herbs, onions and flowers on a peg under the brace"""
  for j,(dx,c) in enumerate(((-.10,('6d8a3c','5b7a34')),(.02,('8a7a3c','a08f48')),(.13,('7a4a68','8c5c7c')))):
@@ -142,12 +72,6 @@ def doorway(x):
  for i in range(n):
   a0,a1=pi*i/n+.008,pi*(i+1)/n-.008
   p=[(x-q*cos(t),sp+q*.82*sin(t)+(.0 if q==r else .02)) for q,t in ((r,a0),(r,a1),(r+.33,a1),(r+.33,a0))];solid(*[[(u,y,v) for u,v in p] for y in (T+.08,-.09)],g.choice(rock))
-def corner(high_=False):
- if not high_:
-  for i,hh in enumerate((.30,.30,.30)):slab('S',('b3a894','a3998a','bfb4a0')[i],0,0,.15+i*.30,.62-.05*(i%2),.62-.05*((i+1)%2),hh-.012,.05)
-  slab('S','c2b8a4',0,0,.955,.66,.66,.12,.045);lathe('S','b3a894',[(.20,1.0),(.22,1.03),(.12,1.07),(.17,1.16),(.15,1.26),(.0,1.33)],n=14)
- else:
-  slab('W','7d5029',0,0,(H+.9)/2,.42,.42,H-.90,.04);slab('W','a06c3a',0,0,H+.06,.54,.54,.18,.05)
 def floor():
  """hand-set flagstones in courses; plank aisles where the 2D map paints them: door → crossing (u −1.5..2.5) and the cross aisle"""
  g=R.Random(12);cols=FLAGS;x0,x1,y0,y1=-LX/2,LX/2,-LZ/2,LZ/2
@@ -195,6 +119,10 @@ u=lambda a:a*CELLM
 # plank aisles in builder axes (x = u, y = .5 − v, the floor runs v −11..12): the door aisle and the cross aisle of the 2D ground paint
 AISLES=[(u(-1.35),u(2.35),-LZ/2,u(.5+3.3)),(u(-8.6),u(11.6),u(.5+3.3),u(.5+6.7))]
 DOOR=u(.5)
-PARTS={'hall-floor':floor,'hall-ne-low':lambda:low(LX),'hall-nw-low':lambda:low(LZ),'hall-sw-low':lambda:low(LX,-DOOR),'hall-se-low':lambda:low(LZ),
- 'hall-ne-high':lambda:high(LX,6,(1,4)),'hall-nw-high':lambda:high(LZ,6,(0,3)),'hall-sw-high':lambda:high(LX,6,(2,3),-DOOR),'hall-se-high':lambda:high(LZ,6,(1,4)),
- 'hall-corner-low':corner,'hall-corner-high':lambda:corner(True)}
+def market_deco(i,x):(banner_wall if i%2 else shelf_wall)(x)
+def _w():
+ import inside_walls;return inside_walls   # it uses the helpers above
+PARTS={'hall-floor':floor,'hall-ne-low':lambda:_w().arcade_low(LX),'hall-nw-low':lambda:_w().arcade_low(LZ),'hall-sw-low':lambda:_w().arcade_low(LX,-DOOR),'hall-se-low':lambda:_w().arcade_low(LZ),
+ 'hall-ne-high':lambda:_w().arcade_high(LX,6,(1,4),deco=market_deco),'hall-nw-high':lambda:_w().arcade_high(LZ,6,(0,3),deco=market_deco),
+ 'hall-sw-high':lambda:_w().arcade_high(LX,6,(),-DOOR),'hall-se-high':lambda:_w().arcade_high(LZ,6,(1,4),deco=market_deco),
+ 'hall-corner-low':lambda:_w().arcade_corner(False),'hall-corner-high':lambda:_w().arcade_corner(True)}

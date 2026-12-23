@@ -42,7 +42,7 @@ export async function openInside(canvas, layout, opt = {}) {
   S.background = new THREE.Color(0x4f6a35); C.layers.enable(1);   // layer 1 = characters: drawn sharp, after the lens
 
   // ---- models ----
-  const hall = layout.hall || 'hall', HALL = [hall + '-floor', 'hall-corner-low', 'hall-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`${hall}-${s}-low`, `${hall}-${s}-high`])];   // layout.hall: a room of another size has its own floor and walls, the corner posts are shared
+  const hall = layout.hall || 'hall', HALL = [hall + '-floor', hall + '-corner-low', hall + '-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`${hall}-${s}-low`, `${hall}-${s}-high`])];   // layout.hall: every place has its own floor, walls and corner posts
   const items = [...layout.stations, ...layout.props], nameOf = o => o.town ? o.model : 'inside-' + o.model;   // "town": true = a piece the town outside uses too
   const own = [...new Set([...items.filter(o => !o.town).map(nameOf), ...HALL.map(n => 'inside-' + n)])];
   const L = around(await fetch(`js/town3d/layouts/${layout.town.plan}.json`).then(r => r.json()), [OX, OZ], half);
@@ -87,7 +87,7 @@ export async function openInside(canvas, layout, opt = {}) {
   const cw = layout.floor.w * CELL + .18, cd = (layout.floor.d + .5) * CELL + .18;
   for (const [a, b, sx, sz] of [['NE', 'NW', -1, -1], ['NW', 'SW', -1, 1], ['SW', 'SE', 1, 1], ['SE', 'NE', 1, -1]]) {
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    put('inside-hall-corner-low', OX + sx * cw, OZ + sz * cd); corners.push({ a, b, k: -1, plane, high: put('inside-hall-corner-high', OX + sx * cw, OZ + sz * cd, 0, [plane]) });
+    put(`inside-${hall}-corner-low`, OX + sx * cw, OZ + sz * cd); corners.push({ a, b, k: -1, plane, high: put(`inside-${hall}-corner-high`, OX + sx * cw, OZ + sz * cd, 0, [plane]) });
   }
 
   // ---- light: the town's own (r18.sky), turned with the view so that a full wall never shades the room ----

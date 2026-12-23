@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..'), SAVE = JSON.parse(fs.readFileSync(path.
 const arg = n => (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf(n)), SHOTS = arg('--shots');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
-const SCENERY = /assets\/(terrain\/ground\/(ice|snow|sand|basalt)|village-town\/(props|fountain|market-materials|market-equipment|garden-pond)\.|generated-village\/farmprops|interior\/stall)/;
+const SCENERY = /assets\/(terrain\/ground\/(ice|snow|sand|basalt)|village-town\/(props|fountain|garden-pond)\.|generated-village\/farmprops|village-town\/decor\/market-stall)/;
 let fails = 0; const ok = (c, t) => { console.log((c ? "✓ " : "✗ ") + t); if (!c) fails++; return c };
 const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v = await f(); if (v) return v } catch (e) { } await new Promise(r => setTimeout(r, 500)) } return null };
 
@@ -43,7 +43,7 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
     const p = await open('3d'); await p.route(/inside-r(18|20)\/inside-equipment/, r => r.abort()); await p.goto(BASE + 'village-place.html?place=market');
     ok(!!await until(() => p.evaluate(() => window.Place3D === null && !document.getElementById('world3d') && !window.PLACE_VIEW), 90), 'I2 a lost model puts the 2D map back');
     await p.waitForTimeout(4000); const g = p.got.map(u => u.split("?")[0]);
-    ok(['market-materials.webp', 'market-equipment.webp', 'cobble.webp'].every(n => g.some(u => u.endsWith(n))), 'I2 the 2D map has its pictures'); ok(!p.er.length, 'I2 no page error' + p.er.slice(0, 2));
+    ok(['market-stall-red.webp', 'market-stall-blue.webp', 'cobble.webp'].every(n => g.some(u => u.endsWith(n))), 'I2 the 2D map has its pictures'); ok(!p.er.length, 'I2 no page error' + p.er.slice(0, 2));
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: SHOTS + '/market-fallback-2d.jpg', type: 'jpeg', quality: 88 }) }
   };
   const setting = async () => { const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=market'); await p.waitForTimeout(3000); ok(await p.evaluate(() => !window.Place3D && !window.PLACE_VIEW), "I3 the setting '2d' keeps the 2D map") };
