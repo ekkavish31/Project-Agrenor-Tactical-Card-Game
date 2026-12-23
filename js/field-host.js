@@ -192,7 +192,7 @@ window.FieldHeight = (function () {
      highlights, which are drawn over everything) a highlighted cell hidden behind higher ground still wins the click */
   let liveQ = null, liveV = -1;
   function hitLive(x, y, prefer) {
-    if (liveV !== LIVE().ver) { liveV = LIVE().ver; liveQ = []; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) liveQ.push({ u, v, d: FieldDepth(u + .5, v + .5), quad: FieldCellQuad(u, v).q }); liveQ.sort((a, b) => b.d - a.d) }
+    if (liveV !== LIVE().ver) { liveV = LIVE().ver; liveQ = []; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) liveQ.push({ u, v, h: liftAt(u + .5, v + .5), d: FieldDepth(u + .5, v + .5), quad: FieldCellQuad(u, v).q }); liveQ.sort((a, b) => b.h - a.h || b.d - a.d) }   // the look goes downwards, so of the cells under the pointer the highest is the one that is seen
     let first = null; for (const c of liveQ) { if (!inQuad(c.quad, x, y)) continue; const o = { u: c.u, v: c.v }; if (!prefer) return o; if (!first) first = o; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return o }
     return first;
   }
