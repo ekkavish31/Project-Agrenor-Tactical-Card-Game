@@ -1,0 +1,148 @@
+/* The village HUD and its windows in one look (direction A, 23 Dec 2026): cream paper, red stitched leather, brass; the family of the card book.
+   Loaded after ivory-ui / sealbook-ui. --hud-u = screen size against a 1600×900 design (js/leather-ui.js). */
+:root{--lu-paper:url('../assets/ui/paper-ivory.webp');--lu-frame:url('../assets/ui/leather-frame.webp');--lu-ink:#3a2412;--lu-soft:#6b4c2b;--lu-line:#b98a3c;--lu-leather:#7a3b1d;--lu-brass:#d9ae5b;--lu-red:#b3281f;
+ --lu-plate-edge:inset 0 0 18px #b98a3c55,0 0 0 3px #7a3b1d,0 0 0 4.5px #d9ae5b,0 0 0 6px #5a2a14,0 9px 18px #000a;
+ --lu-gold:linear-gradient(#f6cd66,#d9962a);--lu-gold-edge:inset 0 0 0 2px #7a4a12,inset 0 2px 0 3px #ffe9a8aa,0 4px 6px #0005}
+
+/* ---------- plates: town, quest, sub-menus, tips, notices, the "enter?" window ---------- */
+html body #townGameHud .hb-top,html body #storyTracker,html body .hud-pop,html body #tipCard,html body #townToast,html body dialog#confirm,html body dialog#arrival,html body #walkCancel{
+ background:var(--lu-paper) center/360px!important;border:0!important;border-image:none!important;border-radius:12px!important;box-shadow:var(--lu-plate-edge)!important;color:var(--lu-ink)!important;text-shadow:none!important;filter:none!important}
+html body #townGameHud .hb-top::before,html body #storyTracker::before,html body .hud-pop::before,html body dialog#confirm::before{content:'';position:absolute;inset:5px;border:1.5px dashed #a8552d88;border-radius:8px;pointer-events:none}
+
+/* town plate (top left) + the two of us (bottom left) */
+html body #townGameHud{display:contents!important}html body #townGameHud[hidden],body.fb-open #townGameHud>*{display:none!important}
+html.lu-hud:not(.lu-edit) #hud3dTitle,html.lu-hud:not(.lu-edit) body>header{display:none!important}
+#townGameHud .hb-top{position:fixed;left:22px;top:22px;z-index:12;zoom:var(--hud-u,1);display:flex;align-items:center;gap:22px;padding:11px 24px 12px;font:15px/1.35 AgThai,VillageThai,system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+#townGameHud .hb-place b{display:block;font-size:21px;line-height:1.25;font-weight:700}#townGameHud .hb-when{display:flex;gap:6px;color:var(--lu-soft)}
+html body #townGameHud .hb-chip{display:flex;align-items:center;gap:7px;padding:0;border:0;border-radius:0;background:none}
+#townGameHud .hb-coins{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.lu-coin{display:inline-block;flex:none;width:1.15em;height:1.15em;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe9a8,#e0a02c 65%,#a86a12);box-shadow:0 0 0 1.5px #6b3c14}
+#townGameHud .hb-party{position:fixed;left:30px;bottom:30px;z-index:12;zoom:var(--hud-u,1);display:flex;align-items:center;gap:22px;pointer-events:none}
+#townGameHud .hb-who{display:flex;align-items:center;gap:20px}
+html body #townGameHud .hb-face{position:relative!important;width:84px!important;height:84px!important;flex:none;border-radius:50%;overflow:hidden;background:#e8d3a4;box-shadow:0 0 0 3px #3c7fc0,0 0 0 5px #d9ae5b,0 0 0 6.5px #6b3c14,0 5px 9px #0009}
+html body #townGameHud .hb-face img{position:absolute!important;left:-42%!important;top:-3%!important;width:184%!important;height:auto!important;max-width:none!important;object-fit:initial;filter:none!important}
+html body #townGameHud .hb-who.mate .hb-face{width:58px!important;height:58px!important}
+#townGameHud .hb-bars{display:grid;gap:9px;width:150px}#townGameHud .mate .hb-bars{width:84px}
+html body #townGameHud .hb-bars .hb-chip{display:block;height:13px;border-radius:9px;background:#5b3a21;box-shadow:0 0 0 2px #d9ae5b,0 2px 5px #0009;overflow:hidden}
+#townGameHud .hb-bars i{display:block;height:100%;background:linear-gradient(#7fc864,#3f8f3a);transition:width .4s}#townGameHud .hb-bars .low i{background:linear-gradient(#ef7a5f,#a92c22)}
+html body #townGameHud .hb-bars .st,html body #townGameHud .mate .hb-bars .hb-chip{height:10px}#townGameHud .hb-bars .st i{background:linear-gradient(#ffd766,#d9961c)}
+html.lu-hud #hud3dHelp,html.lu-hud:not(.lu-edit) #help{display:none!important}
+html body.lu-page #status{left:auto!important;right:24px!important;bottom:24px!important;max-width:min(420px,40vw)!important;padding:7px 16px!important;border:0!important;border-radius:10px!important;background:var(--lu-paper) center/360px!important;box-shadow:0 0 0 2px #7a3b1d,0 0 0 3px #d9ae5b,0 5px 10px #0008!important;color:var(--lu-ink)!important;font-size:13px!important;transition:opacity .5s}
+html body.lu-page #status.lu-quiet{opacity:0}
+
+/* quest plate */
+html body #storyTracker{left:22px;top:calc(122px*var(--hud-u,1));zoom:1;width:calc(318px*var(--hud-u,1));margin:0;padding:calc(13px*var(--hud-u,1)) calc(22px*var(--hud-u,1)) calc(15px*var(--hud-u,1))!important;font-size:calc(16px*var(--hud-u,1))}
+html body #storyTracker::before{z-index:0}
+html body #storyTracker .stk-head{margin:0;padding:0;border:0;gap:0 6px}
+html body #storyTracker .stk-head small{font-size:.92em;letter-spacing:0;color:var(--lu-soft)!important;white-space:normal}html body #storyTracker .stk-head b{font-size:1.12em;color:var(--lu-ink)!important}
+html body #storyTracker .stk-goal{font-size:1em;line-height:1.4;margin:.25em 0 0;color:var(--lu-ink)!important}
+html body #storyTracker .stk-goal::before{width:10px;height:10px;top:.38em;left:1px;background:#e0a02c;border:0;box-shadow:0 0 0 1.5px #6b3c14}
+html body #storyTracker .stk-hint{font-size:.88em;color:var(--lu-soft)!important}
+html body #storyTracker .stk-acts{gap:8px;margin-top:.6em}
+html body #storyTracker .stk-acts button.ib,html body #storyTracker .stk-acts button.txt{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;width:auto;height:auto;min-height:2.2em;padding:0 1em!important;border:0!important;border-image:none!important;border-radius:9px!important;background:var(--lu-paper) center/200px!important;box-shadow:inset 0 0 0 2px #a8713a,inset 0 -4px 0 #c79a5277,0 3px 5px #0004;color:var(--lu-ink)!important;font:700 .95em/1 AgThai,VillageThai,system-ui,sans-serif;text-shadow:none!important;filter:none}
+html body #storyTracker .stk-acts button.ib img,html body #storyTracker .stk-acts button.ib.primary::before{display:none}
+html body #storyTracker .stk-acts button.primary{background:var(--lu-gold)!important;box-shadow:var(--lu-gold-edge)}
+html body #storyTracker .stk-acts button:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+
+/* icons: the painted picture with its name under it, no pill; the key on the corner */
+html body .town-icon-row{zoom:var(--hud-u,1);top:20px!important;right:14px!important;gap:4px!important}
+html body .town-icon-row>.hud-ico,html body .town-icon-row>.hud-small{width:78px;gap:5px}
+html body .hud-medal.has-img,html body .hud-small .hud-medal.has-img{width:54px;height:54px;box-shadow:none!important}
+html body .town-icon-row .hud-medal img{width:100%!important;height:100%!important;filter:drop-shadow(0 4px 5px #0008)!important}
+html body .hud-lbl{padding:0;border:0;background:none;box-shadow:none;color:#fff3d2;font:600 14px/1.3 AgThai,VillageThai,system-ui,sans-serif;text-shadow:0 1px 3px #000,0 0 6px #000,0 0 2px #000}
+.hud-key{position:absolute;right:-6px;bottom:-5px;z-index:2;display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:7px;background:#6d2417;color:#ffeec9;font:700 12px/1 AgThai,system-ui,sans-serif}
+html body .hud-badge{right:-7px;top:-7px;background:var(--lu-red);border-color:#ffeec9}
+html body .town-icon-row>.hud-ico:hover .hud-medal img,html body .town-icon-row>.hud-ico[aria-expanded=true] .hud-medal img{filter:brightness(1.12) drop-shadow(0 0 6px #ffd98a) drop-shadow(0 4px 5px #0008)!important}
+
+/* sub-menu under an icon */
+html body .hud-pop{zoom:var(--hud-u,1);width:262px;box-sizing:border-box;padding:14px 12px;gap:2px}
+html body .hud-pop button{position:relative;gap:13px;padding:9px 13px;border-radius:10px;color:var(--lu-ink);font:700 17px/1.3 AgThai,VillageThai,system-ui,sans-serif}
+html body .hud-pop button small{display:block;font-size:14px;font-weight:400;color:var(--lu-soft)}html body .hud-pop img{width:44px;height:44px}html body .hud-pop svg{width:36px;height:36px;color:var(--lu-leather)}
+html body .hud-pop button:hover,html body .hud-pop button:focus-visible{background:#f3d58a;box-shadow:inset 0 0 0 2px #b98a3c}
+
+/* tips, toast, "enter?" */
+html body #tipCard{top:auto!important;bottom:28px!important;right:24px!important;transform:none!important;padding:16px 22px 18px!important;animation:none!important;font-family:AgThai,VillageThai,system-ui,sans-serif!important}
+html body #tipCard ul{font-size:15px!important}html body #tipCard b{font-size:18px!important}
+html body #tipCard button{min-height:34px;border:0!important;border-radius:9px!important;background:var(--lu-paper) center/200px!important;box-shadow:inset 0 0 0 2px #a8713a,inset 0 -4px 0 #c79a5277,0 3px 5px #0004;color:var(--lu-ink)!important}html body #tipCard button[data-next]{background:var(--lu-gold)!important;box-shadow:var(--lu-gold-edge)}
+html body #townToast{top:26px;font:700 17px AgThai,VillageThai,system-ui,sans-serif;padding:8px 24px}
+html body dialog#confirm{overflow:visible;padding:16px 26px;width:min(720px,calc(100vw - 32px));margin-bottom:10px}html body dialog#arrival{padding:16px 24px}
+html body dialog#confirm::backdrop{background:none}
+html body :is(dialog#confirm,dialog#arrival) h2{color:var(--lu-ink)!important;font-size:21px}html body :is(dialog#confirm,dialog#arrival) p{color:var(--lu-soft)!important}
+html body dialog#confirm img{box-shadow:0 0 0 2px #7a4a22,0 0 0 4px #d9ae5b;background:#cdb98a}
+html body :is(dialog#confirm,dialog#arrival,#placeActions) button,html body dialog#confirm .row button,html body #walkCancel{border:0!important;border-radius:10px!important;background:var(--lu-paper) center/200px!important;box-shadow:inset 0 0 0 2px #a8713a,inset 0 -4px 0 #c79a5277,0 3px 5px #0004!important;color:var(--lu-ink)!important;font-weight:700!important}
+html body dialog#confirm button:is(.yes,#entryYes){background:var(--lu-gold)!important;box-shadow:var(--lu-gold-edge)!important;color:var(--lu-ink)!important}
+html body :is(dialog#confirm,dialog#arrival) button:is(:hover,:focus-visible){filter:brightness(1.06)}
+
+/* ---------- windows ---------- */
+html body #panel:not(:has(.card-book)):not(.unified-editor),html body .ew-bg .ew-box,html body #gameDialog .gd-box,html body #townMap .tm-box,html body #cuMenu .box,html body #charUI .cu-pn,html body #jobsUI .ju-pn,html body #codexUI .cx-pn,html body .lu-win{
+ border:40px solid transparent;border-image:var(--lu-frame) 113/40px stretch;border-radius:22px;background:radial-gradient(120% 120% at 50% 45%,#0000 60%,#b98a3c40) border-box,var(--lu-paper) center/520px border-box;color:var(--lu-ink);filter:drop-shadow(0 20px 28px #000a);box-shadow:none}
+html body #panel:not(:has(.card-book)):not(.unified-editor){padding:0 8px 6px}
+html body #panel:not(:has(.card-book)) .panelhead{top:0;margin:0 0 18px;padding:0 6px 10px;background:var(--lu-paper) center/520px!important;border-bottom:2px solid #b98a3c88}
+html body #cuMenu .box{padding:0 6px;width:min(460px,92vw)}html body #cuMenu h2{font-size:26px;color:var(--lu-ink);padding-bottom:10px;margin-bottom:8px;border-bottom:2px solid #b98a3c88}
+html body #cuMenu button{border:0;border-radius:10px;background:none;box-shadow:none;color:var(--lu-ink);font-size:18px;min-height:62px}html body #cuMenu button small{color:var(--lu-soft);font-size:14px}html body #cuMenu .cu-art{width:44px;height:44px}
+html body #cuMenu button:is(:hover,:focus-visible){background:#f3d58a;box-shadow:inset 0 0 0 2px #b98a3c;outline:0}
+html body :is(#charUI,#jobsUI,#codexUI,#cuMenu,#townMap,.ew-bg){background:#0e0905b8;backdrop-filter:blur(5px)}
+/* one button family inside the windows: paper, gold for the main action */
+html body .seal-action:not([data-seal-icon=close],[data-seal-icon=step]){border:0;border-radius:11px;background:var(--lu-gold);box-shadow:var(--lu-gold-edge);color:var(--lu-ink);font-weight:700}
+
+/* ตัวเรา windows: the shared header (picture + name on the left) and buttons in place of the ribbon and the dark battle buttons */
+html body :is(#charUI .cu-rib,#jobsUI .ju-rib,#codexUI .cx-rib){justify-content:flex-start;margin:0 0 14px;padding:0 60px 8px 4px;border-bottom:2px solid #b98a3c88}
+html body :is(#charUI .cu-rib,#jobsUI .ju-rib,#codexUI .cx-rib) b{display:flex;align-items:center;gap:14px;min-width:0;padding:0;background:none;color:var(--lu-ink);font-size:27px;line-height:44px;text-shadow:none}
+html body :is(#charUI .cu-rib,#jobsUI .ju-rib,#codexUI .cx-rib) b::before{content:'';width:44px;height:44px;background:url('../assets/icons/menu/v2-character.webp') center/contain no-repeat}
+html body #jobsUI .ju-rib b::before{background-image:url('../assets/icons/menu/v2-jobs.webp')}html body #codexUI .cx-rib b::before{background-image:url('../assets/icons/menu/v2-collection.webp')}
+html body :is(#charUI .cu-x,#jobsUI .ju-x,#codexUI .cx-x){top:0;right:4px}
+html body :is(#charUI .cu-btn,#jobsUI .ju-btn,#codexUI .cx-btn){min-height:36px;padding:5px 18px;border:0;border-image:none;border-radius:10px;background:var(--lu-paper) center/200px;box-shadow:inset 0 0 0 2px #a8713a,inset 0 -4px 0 #c79a5277,0 3px 5px #0004;color:var(--lu-ink);font-weight:700;text-shadow:none}
+html body :is(#charUI .cu-btn,#jobsUI .ju-btn,#codexUI .cx-btn).hot{background:var(--lu-gold);box-shadow:var(--lu-gold-edge);color:var(--lu-ink)}
+/* the quest plate belongs to the game page, the map and the menu to the town frame under it: it steps aside while one of them is open */
+body.lu-cover :is(#storyTracker,#tipCard){visibility:hidden}
+
+/* the panel of a room (#inHud, js/interior.js) and of the world map (#wmHud, js/world-map.js): under the icons on the right, because the plate and the quest plate hold the left edge */
+html.lu-hud body :is(#inHud,#wmHud){left:auto;right:22px;top:calc(122px*var(--hud-u,1));max-height:calc(100dvh - 150px*var(--hud-u,1));overflow:auto;border:2px solid #7a3516;border-radius:12px;background:var(--lu-paper) center/420px;box-shadow:0 0 0 1px #d9a441,0 6px 14px #0007;color:var(--lu-ink)}
+html.lu-hud body :is(#inHud,#wmHud) :is(h1,b,.row,.row *,.who div){color:var(--lu-ink)}html.lu-hud body :is(#inHud,#wmHud) :is(.sub,small,.hint,.tip){color:var(--lu-soft)}
+html.lu-hud body :is(#inHud,#wmHud) button{border:0;border-radius:9px;background:var(--lu-paper) center/200px;box-shadow:inset 0 0 0 1.5px #a8713a,0 2px 4px #0003;color:var(--lu-ink);text-shadow:none}
+html.lu-hud body :is(#inHud,#wmHud) button:not(.ghost):not(:disabled){background:var(--lu-gold);box-shadow:var(--lu-gold-edge)}
+
+/* side bookmarks of ตัวเรา (js/leather-ui.js) */
+.lu-marks{position:fixed;z-index:2051;display:flex;flex-direction:column;align-items:flex-end;gap:12px;transform:translateX(-100%)}.lu-marks[hidden]{display:none}
+.lu-marks button{display:flex;align-items:center;gap:8px;width:142px;height:56px;padding:0 14px 0 12px;border:0;border-radius:9px 0 0 9px;background:linear-gradient(#7a4526,#55290f);box-shadow:inset 0 0 0 1.5px #c79445,inset 0 0 0 4px #4a230d,0 4px 8px #0008;color:#ffe9c2;font:700 16px AgThai,VillageThai,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.lu-marks img{width:36px;height:36px;flex:none}.lu-marks button[aria-current]{width:158px;background:linear-gradient(#b3281f,#7c130f);box-shadow:inset 0 0 0 1.5px #f3cc74,inset 0 0 0 4px #5a0f0a,0 4px 10px #0009;color:#fff}
+.lu-marks button:is(:hover,:focus-visible){filter:brightness(1.15);outline:0}
+.lu-marks.tight button,.lu-marks.tight button[aria-current]{width:60px;padding:0 12px}.lu-marks.tight span{display:none}
+
+/* ---------- list + detail (shops) ---------- */
+.lu-two{zoom:min(1,var(--hud-u,1));display:grid;grid-template-columns:1fr 1fr;gap:56px;position:relative;min-height:min(560px,60vh);font:16px/1.35 AgThai,VillageThai,system-ui,sans-serif;color:var(--lu-ink)}
+.lu-two::before{content:'';position:absolute;left:50%;top:-18px;bottom:-6px;width:60px;margin-left:-30px;pointer-events:none;background:linear-gradient(90deg,#7a4a1c00,#7a4a1c40 46%,#4a260c70 50%,#7a4a1c40 54%,#7a4a1c00)}
+.lu-list{display:flex;flex-direction:column;gap:4px;min-width:0}
+html body button.lu-li{display:flex;align-items:center;gap:13px;width:100%;padding:9px 13px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--lu-ink);font:inherit;text-align:left;cursor:pointer}
+html body button.lu-li:hover{background:#fff3cf99}html body button.lu-li[aria-pressed=true]{background:#f3d58a;box-shadow:inset 0 0 0 2px #b98a3c}html body button.lu-li:focus-visible{outline:2px solid #7a3b1d;outline-offset:1px}
+.lu-li img{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none}.lu-li span{flex:1;min-width:0}.lu-li b{display:block;font-size:17px;font-weight:700}.lu-li small{display:block;font-size:15px;color:var(--lu-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lu-pr{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.lu-det{display:flex;flex-direction:column;gap:15px;min-width:0}.lu-det>img{width:100%;height:clamp(150px,25vh,230px);object-fit:cover;border-radius:9px;box-shadow:0 0 0 2px #7a4a22,0 0 0 4px #d9ae5b,0 6px 10px #0006}
+.lu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}.lu-row h3{margin:0;font-size:26px;color:var(--lu-ink)}.lu-row small{font-size:16px;color:var(--lu-soft)}.lu-det p{margin:0;font-size:18px}
+.lu-qty{padding:10px 16px;border-radius:10px;background:#fff8e266;box-shadow:inset 0 0 0 1.5px #b98a3c66}.lu-qty div{display:flex;align-items:center;gap:14px}.lu-qty output{min-width:1.6em;text-align:center;font-weight:700;font-size:24px}
+html body button.lu-b{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--lu-paper) center/200px;box-shadow:inset 0 0 0 2px #a8713a,inset 0 -4px 0 #c79a5277,0 3px 5px #0004;color:var(--lu-ink);font:700 18px AgThai,VillageThai,system-ui,sans-serif;cursor:pointer}
+html body button.lu-b.go{align-self:flex-end;min-width:210px;min-height:48px;margin-top:auto;background:var(--lu-gold);box-shadow:var(--lu-gold-edge)}html body button.lu-b:disabled{opacity:.45;cursor:default}html body button.lu-b:hover:not(:disabled){filter:brightness(1.06)}html body button.lu-b:focus-visible{outline:2px solid #7a3b1d;outline-offset:2px}
+.lu-note{margin:0;padding:8px 14px;border-radius:9px;background:#b3281f1c;box-shadow:inset 0 0 0 1.5px #b3281f66;font-size:15px}
+.lu-shade{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0e0905b8;backdrop-filter:blur(5px)}
+.lu-win{box-sizing:border-box;width:min(1230px,94vw);max-height:92vh;overflow:auto;padding:0 6px 4px}
+.lu-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:0 6px 10px;border-bottom:2px solid #b98a3c88;font:16px AgThai,VillageThai,system-ui,sans-serif}.lu-head>img{width:44px;height:44px}.lu-head h2{flex:1;margin:0;font-size:27px;color:var(--lu-ink)}.lu-head .lu-pr{font-size:20px}
+html body button.lu-x{width:44px;height:44px;padding:0;border:0;background:url('../assets/ui/close-x.webp') center/40px no-repeat;box-shadow:none;cursor:pointer}
+html body #panel:has(.lu-two) .panelhead h2::before{background-image:url('../assets/icons/menu/v2-market.webp')}html body #panel:has(.lu-two):not(:has(.card-book)):not(.unified-editor){width:min(1230px,94vw)}
+
+/* ---------- town map: the picture, and the list of places beside it ---------- */
+html body #townMap .tm-box{width:min(1460px,95vw);padding:0 4px 4px}
+html body #townMap .tm-head{padding:0 6px 10px;margin-bottom:16px;border-bottom:2px solid #b98a3c88}html body #townMap .tm-head b{font-size:26px;color:var(--lu-ink)}html body #townMap .tm-head small{font-size:14px}
+#townMap .tm-body{display:flex;gap:26px;align-items:stretch}#townMap .tm-body .tm-pic{flex:1 1 auto;min-width:0;margin:0}
+html body #townMap .tm-pic{border:0;border-radius:9px;box-shadow:0 0 0 2px #7a4a22,0 0 0 4px #d9ae5b,0 6px 10px #0006}
+#townMap .tm-side{flex:0 0 256px;display:flex;flex-direction:column;gap:8px;min-height:0;position:relative}#townMap .tm-side h3{margin:0;font:700 18px AgThai,VillageThai,system-ui,sans-serif;color:var(--lu-ink)}
+#townMap .tm-places{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#9b723a #ebd5a9;display:flex;flex-direction:column;gap:3px;padding:2px}
+#townMap .tm-side .lu-li{padding:7px 9px;gap:10px}#townMap .tm-side .lu-li img{width:38px;height:38px;object-fit:contain}#townMap .tm-side .lu-li small{font-size:13px}#townMap .tm-side .lu-li b{font-size:16px}
+#townMap .tm-side .lu-b.go{align-self:stretch;min-width:0}
+html body #townMap .tm-pin{padding:3px 11px;border:0;border-radius:8px;background:var(--lu-paper) center/200px;color:var(--lu-ink);font:700 14px AgThai,VillageThai,system-ui,sans-serif;box-shadow:0 0 0 1.5px #7a3b1d,0 3px 5px #0009}
+html body #townMap .tm-pin::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:#7a3b1d;border-bottom:0}
+html body #townMap .tm-pin:is(:hover,.on){background:var(--lu-gold);z-index:3}html body #townMap .tm-pin.me{background:#3c7fc0;color:#fff;z-index:2}html body #townMap .tm-pin.gate{background:#e9d3a2}
+html body #townMap .tm-pin.home:not(:hover,.on){opacity:.86;font-size:12px;padding:1px 8px}
+html body #townMap .tm-2d{border:0;border-radius:9px;background:var(--lu-paper) center/200px;box-shadow:inset 0 0 0 1.5px #a8713a;color:var(--lu-ink)}
+@media(max-width:900px){#townGameHud .hb-party{left:12px;bottom:12px;gap:12px}html body #storyTracker{top:auto;bottom:86px;left:12px}#townMap .tm-side{display:none}.lu-two{grid-template-columns:1fr;gap:18px}.lu-two::before{display:none}
+ html body :is(#panel:not(:has(.card-book)):not(.unified-editor),.ew-bg .ew-box,#gameDialog .gd-box,#townMap .tm-box,#cuMenu .box,#charUI .cu-pn,#jobsUI .ju-pn,#codexUI .cx-pn,.lu-win){border-width:22px;border-image-width:22px}}
+@media(prefers-reduced-motion:reduce){#townGameHud .hb-bars i,html body.lu-page #status{transition:none}}

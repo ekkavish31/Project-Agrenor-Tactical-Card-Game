@@ -10,8 +10,8 @@
      Day / night follows the game clock (lamps, smoke, water, cloth: js/town3d/fx3d.js). Phase 2 (NPCs, companions, quest ◆, cutscenes) is not here yet. Other towns and battles stay on the 2D page.
      Query: ?seed= · ?q=low (half texture, no shadows) · standalone (not in the game frame) it runs on the local save. -->
 <link rel="stylesheet" href="css/hud-art.css">
-<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1570">
-<link rel="stylesheet" href="css/town-status.css?v=v98.1528"><script src="js/town-status.js?v=v98.1528"></script>
+<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1570"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1573"><script src="js/leather-ui.js?v=v98.1573"></script>
+<link rel="stylesheet" href="css/town-status.css?v=v98.1573"><script src="js/town-status.js?v=v98.1573"></script>
 <link rel="stylesheet" href="css/thai-font.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif;color:#f6ecd0}
@@ -59,7 +59,7 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <!-- v98.1526 · every other town in 3D (?town=<id>[&district=<d>]): the same town plan as the 2D page (js/town-maps.js · must load before js/town-npcs.js) -->
 <script src="js/settlements.js"></script><script src="js/town-services.js"></script><script src="js/town-walk-maps.js"></script><script src="js/town-builder.js"></script><script src="js/town-maps.js?v=v98.1484"></script>
 <script src="js/town3d/village-shim.js?v=v98.1570"></script>
-<script src="js/ui-preload-list.js?v=v98.1234"></script><script src="js/ui-preload.js?v=v98.1528"></script>
+<script src="js/ui-preload-list.js?v=v98.1573"></script><script src="js/ui-preload.js?v=v98.1573"></script>
 <script src="js/game-cursor.js?v=v98.1234"></script>
 <script src="js/shift-walk.js?v=v98.1528"></script>
 <script src="js/map-scale.js?v=v98.380"></script>
@@ -72,7 +72,7 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
 <script src="js/farm-crew.js?v=98.296"></script><script src="js/garden.js?v=v98.1550"></script><script src="js/home-farm.js?v=v98.1550"></script>
-<script src="js/town-hud.js?v=v98.1550"></script>
+<script src="js/town-hud.js?v=v98.1573"></script>
 <script src="js/console-ui.js?v=v98.1550"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout, FENCE_TYPES } from './js/town3d/towngen.js';
@@ -83,7 +83,7 @@ import { makeCompass } from './js/town3d/compass.js';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1570';
 import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1570';
-import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1570';
+import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1573';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';

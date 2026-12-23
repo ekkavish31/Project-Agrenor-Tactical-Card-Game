@@ -69,7 +69,7 @@ export function makeHud3D(page) {
     const old = $('townMap'); if (old) { old.remove(); return }
     { const why = (() => { try { return parent !== window ? parent.Story?.menuLock?.('map') || '' : '' } catch { return '' } })(); if (why) { try { parent.Story.sibBlock(why) } catch { } return } }   // prologue: the town map is not taught yet
     const d = el('div', { id: 'townMap' }); d.dataset.keyOwner = '1';
-    d.innerHTML = '<div class="tm-box"><div class="tm-head"><b></b><small>ล้อเมาส์/ถ่างนิ้ว = ซูม · ลาก = เลื่อน · คลิกสถานที่ = เดินไป · Esc/M ปิด</small><button class="tm-2d" type="button" title="กลับไปใช้แผนที่แบบ 2D">แผนที่ 2D</button><button class="tm-x" type="button">✕</button></div><div class="tm-pic loading"><div class="tm-inner"><img class="tm-img" alt=""></div></div></div>';
+    d.innerHTML = '<div class="tm-box"><div class="tm-head"><b></b><small>หมุนล้อเพื่อซูม ลากเพื่อเลื่อน คลิกป้ายเพื่อเดินไป</small><button class="tm-2d" type="button" title="กลับไปใช้แผนที่แบบ 2D">แผนที่ 2D</button><button class="tm-x" type="button">✕</button></div><div class="tm-body"><div class="tm-pic loading"><div class="tm-inner"><img class="tm-img" alt=""></div></div><aside class="tm-side"><h3>ไปที่ไหน</h3><div class="tm-places"></div><button class="lu-b go" type="button" disabled>เลือกสถานที่</button></aside></div></div>';
     d.querySelector('b').textContent = 'แผนที่ ' + page.title; document.body.append(d);
     const close = () => { d.remove(); removeEventListener('keydown', key, true) }, key = e => { if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') { e.preventDefault(); e.stopPropagation(); close() } };
     addEventListener('keydown', key, true);
@@ -78,13 +78,21 @@ export function makeHud3D(page) {
     const pic = d.querySelector('.tm-pic'), inner = d.querySelector('.tm-inner'), img = d.querySelector('.tm-img');
     const shot = await page.mapShot(); if (!d.isConnected || !shot) return;
     img.src = shot.url; pic.classList.remove('loading');
-    pic.style.width = 'min(100%,' + Math.round((innerHeight - (innerWidth < 760 ? 180 : 160)) * shot.w / shot.h) + 'px)';
-    let moved = false;
+    pic.style.width = 'min(100%,' + Math.round((innerHeight - 210) * shot.w / shot.h) + 'px)'; pic.style.aspectRatio = shot.w + '/' + shot.h; pic.style.flex = '0 1 auto';
+    let moved = false, picked = null; const side = d.querySelector('.tm-places'), go = d.querySelector('.tm-side .go');
+    // the list beside the picture: town places first, then the ways out, then the villagers' homes · a choice lights its sign, the gold button walks there
+    const ICON = { home: 'farm', forge: 'forge', market: 'market', shop: 'items', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', square: 'activities' }, kind = P => ICON[P.key] || ICON[P.loc?.id], rank = P => kind(P) ? 0 : P.gate || P.link ? 1 : 2;
+    const choose = (q, row, pin) => { picked?.row.setAttribute('aria-pressed', 'false'); picked?.pin.classList.remove('on'); picked = { q, row, pin }; row.setAttribute('aria-pressed', 'true'); pin.classList.add('on'); go.disabled = false; go.textContent = (q.P.gate ? 'เดินไป' : 'เดินไปที่') + q.P.name };
+    go.onclick = () => { if (picked) { close(); page.go(picked.q.P) } };
+    const rows = [];
     for (const q of shot.pins) {
-      const b = el('span', { className: 'tm-pin' + (q.P.gate ? ' gate' : ''), textContent: (q.P.gate ? '◇ ' : '') + q.P.name });
+      const b = el('span', { className: 'tm-pin' + (q.P.gate ? ' gate' : rank(q.P) === 2 ? ' home' : ''), textContent: (q.P.gate ? '◇ ' : '') + q.P.name });
       b.style.left = q.x * 100 + '%'; b.style.top = q.y * 100 + '%'; b.onclick = () => { if (moved) return; close(); page.go(q.P) }; inner.append(b);
+      const row = el('button', { type: 'button', className: 'lu-li' }); row.setAttribute('aria-pressed', 'false'); row.append(el('img', { src: 'assets/icons/menu/v2-' + (kind(q.P) || (rank(q.P) === 1 ? 'travel' : 'village-projects')) + '.webp', alt: '' }), el('span')); row.lastChild.append(el('b', { textContent: q.P.name }), el('small', { textContent: descOf(q.P) }));
+      row.onclick = () => choose(q, row, b); row.ondblclick = () => go.click(); rows.push([rank(q.P), row]);
     }
-    { const b = el('span', { className: 'tm-pin me', textContent: '● คุณอยู่ที่นี่' }); b.style.left = shot.me.x * 100 + '%'; b.style.top = shot.me.y * 100 + '%'; inner.append(b) }
+    side.append(...rows.sort((a, b) => a[0] - b[0]).map(r => r[1]));
+    { const b = el('span', { className: 'tm-pin me', textContent: 'เราอยู่ที่นี่' }); b.style.left = shot.me.x * 100 + '%'; b.style.top = shot.me.y * 100 + '%'; inner.append(b) }
     // zoom with the wheel / pinch (1× … 3×), drag to move (as js/town-ux.js townMap)
     let z = 1, tx = 0, ty = 0, drag = null;
     const apply = () => { const r = pic.getBoundingClientRect(); tx = Math.min(0, Math.max(r.width * (1 - z), tx)); ty = Math.min(0, Math.max(r.height * (1 - z), ty)); inner.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; inner.style.setProperty('--pz', 1 / z) };
