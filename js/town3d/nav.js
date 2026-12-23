@@ -5,13 +5,15 @@
 // 19 Dec 2026: with `speedAt(x, z)` (js/town3d/road-speed.js: main road ×1.5, lane ×1.25, else ×1) A* counts TIME, not metres,
 // and a straight leg is only kept when it is no slower than the way it replaces — so walkers keep to the roads and cut a
 // corner only where the shortcut really saves time.
+// v98.1564 · where the town has steps and porches (W.raised), a leg may not go up or down more than a foot can (W.climb): walkers use the stairs.
 
 export function walkGrid(W, half, { step = 0.5, rad = 0.35, speedAt = null } = {}) {
-  const N = Math.ceil(half * 2 / step), free = new Uint8Array(N * N), slow = new Float32Array(N * N).fill(1);   // slow = 1 / speed
+  const N = Math.ceil(half * 2 / step), free = new Uint8Array(N * N), high = new Uint8Array(N * N), slow = new Float32Array(N * N).fill(1);   // slow = 1 / speed
   let vmax = 1;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = -half + (i + 0.5) * step, z = -half + (j + 0.5) * step;
     free[j * N + i] = W.hit(x, z, rad) ? 0 : 1;
+    if (W.raised?.(x, z, 0.8)) high[j * N + i] = 1;
     if (speedAt) { const v = speedAt(x, z) || 1; slow[j * N + i] = 1 / v; if (v > vmax) vmax = v }
   }
   // the ground of a box looked at again, after something there came or went (farm3d.js)
@@ -41,8 +43,9 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35, speedAt = null } = {
   // straight line on free cells only (sampled every half cell)
   function clear(ax, az, bx, bz) {
     const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / (step * 0.5));
-    for (let k = 1; k < n; k++) { const [i, j] = cellOf(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (!ok(i, j)) return false }
-    return true;
+    let up = false;
+    for (let k = 1; k < n; k++) { const [i, j] = cellOf(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (!ok(i, j)) return false; if (high[j * N + i]) up = true }
+    return !up || W.climb(ax, az, bx, bz);
   }
   // time (in cell units at speed 1) to walk the straight line a → b, by the ground under it
   function lineTime(ax, az, bx, bz) {
@@ -70,6 +73,7 @@ export function walkGrid(W, half, { step = 0.5, rad = 0.35, speedAt = null } = {
         if (!di && !dj) continue;
         const ni = i + di, nj = j + dj; if (!ok(ni, nj)) continue;
         if (di && dj && (!ok(i + di, j) || !ok(i, j + dj))) continue;   // no squeezing past a corner
+        if (high[k] && high[nj * N + ni] && !W.climb(...centre(i, j), ...centre(ni, nj))) continue;
         const nk = nj * N + ni, ng = gs[k] + (di && dj ? 1.414 : 1) * (slow[k] + slow[nk]) / 2;
         if (ng < gs[nk]) { gs[nk] = ng; from[nk] = k; push(ng + h(nk), nk) }
       }
