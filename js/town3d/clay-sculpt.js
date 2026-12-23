@@ -37,8 +37,9 @@ export function clayMaterial(THREE, o = {}) {
 }
 
 /** the second sample (?sculpt=2): tools/buildings/clay/claypieces.py, every tile and beam rounded by itself, the painted atlas kept as scraped, washed detail */
+// Trees stay as in R19: the user finds them prettier than both clay versions (23 Dec 2026).
 export const PIECES_DIR = 'assets/village-town/3d-clay2/';
-export const PIECES = ['building-shop-fv', 'tree-round-b', 'tree-birch', 'tree-cypress', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
+export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
   'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post'];
 const unpack = async url => { const r = await fetch(url); if (!r.ok) return null; const b = await r.arrayBuffer(), u = new Uint8Array(b); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b };
 
@@ -56,11 +57,11 @@ function piecesMaterial(old) {
 }
 
 export async function sculptPieces(THREE, loader, MODELS) {
-  const made = new Map(), leaf = clayMaterial(THREE, { roughness: .72 }); 
+  const made = new Map(); 
   await Promise.all(PIECES.filter(n => MODELS[n]).map(async n => {
     const b = await unpack(PIECES_DIR + n + '.glb.gz').catch(() => null); if (!b) return;
-    let old = null; MODELS[n].traverse(o => { if (o.isMesh) old ??= o.material }); if (!n.startsWith('tree-') && !made.has(old)) made.set(old, piecesMaterial(old));
-    const g = await loader.parseAsync(b, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.name === 'clay-leaves' ? leaf : o.material.name === 'clay-bark' ? old : made.get(old); o.castShadow = o.receiveShadow = true } });
+    let old = null; MODELS[n].traverse(o => { if (o.isMesh) old ??= o.material }); if (!made.has(old)) made.set(old, piecesMaterial(old));
+    const g = await loader.parseAsync(b, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = made.get(old); o.castShadow = o.receiveShadow = true } });
     g.scene.userData = { ...MODELS[n].userData, clayPieces: true }; MODELS[n] = g.scene;
   }));
 }

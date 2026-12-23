@@ -50,7 +50,7 @@ def pieces(t, uv, c, R, small, rng):
     has = twin >= 0; sharp = has & ((fn[hf] * fn[hf[twin]]).sum(1) < np.cos(np.radians(38))) & (size[comp[s]] > small); soft = np.flatnonzero(has & ~sharp)
     fan = groups(np.r_[soft, nxt[soft]], np.r_[nxt[twin[soft]], twin[soft]], 3 * n); nf = fan.max() + 1; fv = np.zeros(nf, int); fv[fan] = s
     d = V[e] - V[s]; L = np.linalg.norm(d, axis=1); inw = np.cross(fn[hf], unit(d)); room = np.full(nf, 9.); np.minimum.at(room, fan, L); np.minimum.at(room, fan[nxt], L)
-    h = np.flatnonzero(sharp); S = total(np.r_[fan[h], fan[nxt[h]]], np.r_[inw[h], inw[h]], nf); m = np.bincount(np.r_[fan[h], fan[nxt[h]]], minlength=nf); r = np.minimum(R, .30 * room)
+    h = np.flatnonzero(sharp); S = total(np.r_[fan[h], fan[nxt[h]]], np.r_[inw[h], inw[h]], nf); m = np.bincount(np.r_[fan[h], fan[nxt[h]]], minlength=nf); r = np.minimum(R, .30 * room); r[r < R * .30] = 0   # rounding under a pixel of the town camera costs triangles and shows nothing
     q2 = (S ** 2).sum(1); off = S * (r * np.where(m > 1, 2 / q2.clip(.7), 1))[:, None]; pos = V[fv] + off
     N = unit(total(fan, np.repeat(cr, 3, 0), nf)); whole = unit(total(fv, N, len(V))); N = unit(N + .22 * whole[fv])
     # the picture runs on over the rounded edge
@@ -67,6 +67,7 @@ def pieces(t, uv, c, R, small, rng):
     if len(w):
         k = np.bincount(inv); ce = np.stack([np.bincount(inv, pos[ca[w], a]) / k for a in range(3)], 1); out.append((np.stack([nf + inv, ca[w], cb[w]], 1).ravel(), np.repeat(cf[w], 3), np.repeat(cc[w], 3, 0))); pos = np.r_[pos, ce]; N = np.r_[N, whole[vs]]; fv = np.r_[fv, vs]
     fi, fc, co = [np.concatenate(z) for z in zip(*out)]; tone = 1 + rng.normal(0, .055, (nc, 1)) + rng.normal(0, .018, (nc, 3)); co = co * tone[comp[fv[fi]]]
+    x = pos[fi].reshape(-1, 3, 3); ok = np.repeat(np.linalg.norm(np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]), axis=1) > 2e-7, 3); fi, fc, co = fi[ok], fc[ok], co[ok]
     return pos[fi], N[fi], paint(fc, pos[fi]), co
 
 def smooth(P, n):
@@ -101,6 +102,16 @@ def leaves(t, uv, c, rng, up):
     if flip: P, N, C = [w.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3) for w in (P, N, C)]
     return P, N, np.zeros((len(P), 2)), C
 
+def seen(P, rng, px=.016, slack=.035):
+    """which triangles can ever be seen from outside and above: 16 sides, three heights of eye (town camera, sun and more); the rest is buried in walls"""
+    t = P.reshape(-1, 3, 3); a = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2; m = np.ceil(a / px ** 2 * 1.5).astype(int) + 2; i = np.repeat(np.arange(len(t)), m); r = rng.random((len(i), 2)); f = r.sum(1) > 1; r[f] = 1 - r[f]; r = r * .96 + .013
+    q = (t[i, 0] + r[:, :1] * (t[i, 1] - t[i, 0]) + r[:, 1:] * (t[i, 2] - t[i, 0])).astype(np.float32); ok = np.zeros(len(t), bool)
+    for el in np.radians((14, 38, 68)):
+        for yaw in np.arange(16) * np.pi / 8:
+            d = np.array([np.cos(el) * np.cos(yaw), np.sin(el), np.cos(el) * np.sin(yaw)], np.float32); u = np.array([-np.sin(yaw), 0, np.cos(yaw)], np.float32); v = np.cross(d, u); x, y = ((q @ u) / px).astype(np.int64), ((q @ v) / px).astype(np.int64); x -= x.min(); y -= y.min(); k = x * (y.max() + 1) + y; z = q @ d
+            top = np.full(k.max() + 1, -9e9, np.float32); np.maximum.at(top, k, z); ok[i[z > top[k] - slack]] = True
+    return ok
+
 def run(name, out):
     rng = np.random.default_rng(11); got = []; pts = []; leafy = []; src = 0; trunk = False
     for t, uv, c, m in parts(name):
@@ -112,11 +123,12 @@ def run(name, out):
                 w = np.flatnonzero(wood); q = t[w].mean(1); near = cKDTree(q).query(q, k=min(60, len(q)))[1]; wood[w[(np.cross(t[w][:, 1] - t[w][:, 0], t[w][:, 2] - t[w][:, 0]) * (q - q[near].mean(1))).sum(1) <= 0]] = False
                 n = unit(np.repeat(np.cross(t[wood][:, 1] - t[wood][:, 0], t[wood][:, 2] - t[wood][:, 0]), 3, 0)); got.append((*smooth(t[wood].reshape(-1, 3), n), uv[wood].reshape(-1, 2), c[wood].reshape(-1, 3))); leafy.append(np.zeros(wood.sum(), bool))
             continue
-        span = np.ptp(t.reshape(-1, 3), 0).max(); got.append(pieces(t, uv, c, .044 if span > 4 else .020, .11 if span > 4 else .03, rng)); pts.append(sample(t, uv, c, .03, rng)[0]); leafy.append(np.zeros(len(got[-1][0]) // 3, bool))
+        span = np.ptp(t.reshape(-1, 3), 0).max(); got.append(pieces(t, uv, c, .044 if span > 4 else .020, .15 if span > 4 else .03, rng)); pts.append(sample(t, uv, c, .03, rng)[0]); leafy.append(np.zeros(len(got[-1][0]) // 3, bool))
     P, N, U, C = [np.concatenate(z) for z in zip(*got)]
     if np.ptp(P, 0).max() > 4 and not np.concatenate(leafy).any():   # walls and beams bend a little, neighbours together
         g = nd.gaussian_filter(rng.normal(size=(40, 40, 40, 3)), (1, 1, 1, 0)); g /= g.std(); P = P + np.stack([nd.map_coordinates(g[..., a], ((P - P.min(0)) / .55 + 1).T, order=1, mode='nearest') for a in range(3)], 1) * .009
-    C = C * shade(P, N, np.concatenate(pts))[:, None] ** np.array([.85, 1, 1.1]); lo, hi = P.min(0), P.max(0); sc = max((hi - lo).max() / 65535, .0008)   # under a millimetre is noise: rounder numbers pack far better
+    ok = np.repeat(seen(P, rng), 3) if not np.concatenate(leafy).any() else np.ones(len(P), bool); full = np.concatenate(pts); leafy = [np.concatenate(leafy)[ok[::3]]]; P, N, U, C = P[ok], N[ok], U[ok], C[ok]
+    C = C * shade(P, N, full)[:, None] ** np.array([.85, 1, 1.1]); lo, hi = P.min(0), P.max(0); sc = max((hi - lo).max() / 65535, .0008)   # under a millimetre is noise: rounder numbers pack far better
     rec = np.zeros(len(P), np.dtype([('p', '<u2', 4), ('n', 'i1', 4), ('u', '<u2', 2), ('c', 'u1', 4)])); rec['p'][:, :3] = ((P - lo) / sc).round(); rec['n'][:, :3] = ((N * 21).round() * 6); rec['u'] = ((U * 4096).round() * 15.99); rec['c'][:, :3] = ((C.clip(0, 1) * 85).round() * 3); rec['c'][:, 3] = 255
     v, i = np.unique(rec.view('V20').ravel(), return_inverse=True); f = i.reshape(-1, 3); w = np.argsort(np.concatenate(leafy), kind='stable'); f = f[w]; leaf = np.concatenate(leafy)[w]; ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f = f[ok]; hard = int((~leaf[ok]).sum())   # leaves last
     order = np.full(len(v), -1); q, first = np.unique(f.ravel(), return_index=True); order[q[np.argsort(first)]] = np.arange(len(q)); f = order[f].astype('<u4'); v = v[q[np.argsort(first)]]; v = v.view(rec.dtype); p = v['p'][:, :3]

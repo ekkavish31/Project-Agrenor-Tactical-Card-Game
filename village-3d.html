@@ -188,7 +188,7 @@ R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneM
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
 const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
-r18?.materials(MODELS); if (SCULPT && Q.get('sculpt') === '2') await sculptPieces(THREE, new GLTFLoader(), MODELS); if (SCULPT) await sculptModels(THREE, new GLTFLoader(), MODELS);
+r18?.materials(MODELS); if (SCULPT && Q.get('sculpt') === '2') await sculptPieces(THREE, new GLTFLoader(), MODELS); else if (SCULPT) await sculptModels(THREE, new GLTFLoader(), MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
 const built = buildTown(THREE, S, L, MODELS, { seed, N: LOW || r18 ? 2048 : 4096, foliage: +(Q.get('foliage') || (LOW ? r18 ? 0.28 : 0.4 : 1)) });   // v98.1523 · phones: 40 % of the leaf cards (js/town3d/scene.js thinFoliage)
 const dressed = r18?.dress({ S, L, MODELS, info, W, ground: built.ground, low: LOW });
