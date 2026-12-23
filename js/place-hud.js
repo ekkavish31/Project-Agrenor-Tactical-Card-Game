@@ -19,10 +19,9 @@
   document.documentElement.classList.add('place-hud');
   const css = document.createElement('style'); css.textContent = '#placeToolbar,#hud{display:none!important}'; document.head.append(css);   /* the old toolbar + text pill (kept in the page: its handlers are still wired) */
 
-  /* the status pill: same markup as the village page (clock · wallet · HP · stamina) */
+  /* the town plate and the party bars: same as the village page (js/town-status.js) */
   const hud = document.createElement('div'); hud.id = 'townGameHud';
   function pill() {
-    if (hud.parentNode !== row) row.prepend(hud);
     root.paintTownStatus(hud, false, W());
   }
   setInterval(() => { if (!document.hidden) pill() }, 1000); setTimeout(pill, 300);

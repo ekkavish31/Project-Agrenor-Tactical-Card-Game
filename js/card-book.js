@@ -20,47 +20,29 @@
     { id: 'event', icon: ICON('v2-quests'), name: 'เหตุการณ์', tip: 'ใช้แล้วเกิดเรื่องราว' }
   ];
   const PER_PAGE = 6, PER_SPREAD = PER_PAGE * 2, SIDE_CAP = 6;
-  /* v98.904 · page-turn pictures: the owner's 20-frame turn (assets/ui/bookturn/turn-01..20.webp, same 1672×941 as the open book, top-right ornament removed to match): forward = frames 1→20 (the right page lifts and falls to the left), backward = the same frames in reverse. The content is swapped (mid) when the turning page stands over the spine (about frame 10). */
-  const FLIP = Array.from({ length: 20 }, (_, i) => `assets/ui/bookturn/turn-${String(i + 1).padStart(2, '0')}.webp`), FLIP_MS = 26, FLIP_MID = 9;
-  /* v98.1001 · the first flip flickered / the book showed up late: (1) the loading screen fetched the OLD book picture only (js/title-screen.js BOOK_ART) — the new book + the 20 frames were downloaded at the first flip;
-     (2) a frame that is fetched but not yet DECODED paints as nothing for a moment (1672×941 each) → the turn blinked.
-     Now: the pictures are fetched during loading · every time the book opens the frames are decoded ahead (kept referenced) · a flip that is asked before they are ready waits (max 450 ms), then simply switches the page without the animation. */
-  const BOOK_BASE = 'assets/ui/cardbook2-open.webp', IMGS = [BOOK_BASE, ...FLIP].map(f => { const im = new Image(); im.decoding = 'async'; im.src = f; return im });
-  let READY = false, DEC = null;
-  const decodeWarm = () => { READY = false; DEC = Promise.all(IMGS.map(im => (im.decode ? im.decode() : new Promise(r => { im.complete ? r() : (im.onload = im.onerror = r) })).catch(() => { }))).then(() => { READY = true }); return DEC };
-  try { (window.requestIdleCallback || setTimeout)(decodeWarm, 600) } catch (e) { }
+  /* The page turn: js/book-turn.js bends one sheet of the book's own page picture and carries the cards on it (the 20 frame pictures of v98.904 are gone).
+     el = .cb-open · mid = put the next spread's elements on the pages · done = the turn is over · opt.blankTo / opt.blankFrom: that side is an empty page (a card's detail page lies over the book) */
   const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } };
-  /* play the turn on `el` (its background is the book), call `mid` when the old page is covered, `done` at the end */
-  function pageTurn(el, dir, mid, done) {
-    if (!el || reduced()) { mid?.(); done?.(); return }
-    if (READY) return play(el, dir, mid, done);
-    let fired = false; const t = setTimeout(() => { if (fired) return; fired = true; mid?.(); done?.() }, 450);   /* not ready in time: no animation (never a blinking one) */
-    (DEC || decodeWarm()).then(() => { if (fired) return; fired = true; clearTimeout(t); play(el, dir, mid, done) });
+  const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => setTimeout(r, ms, null))]);
+  const BT = () => window.BookTurn;
+  try { (window.requestIdleCallback || setTimeout)(() => BT()?.warm(), 600) } catch (e) { }
+  const SHOT = new WeakMap();   /* the open spread as a picture, made while the player reads it */
+  const keep = el => { if (!reduced() && BT()?.ready() && el.isConnected && !el.classList.contains('cb-turning')) SHOT.set(el, BT().shot(el).catch(() => null)) };
+  let keepT = 0; const keepSoon = el => { SHOT.delete(el); clearTimeout(keepT); keepT = setTimeout(() => keep(el), 220) };
+  async function pageTurn(el, dir, mid, done, opt = {}) {
+    if (!el || reduced() || !BT()?.ready()) { el?.classList.remove('cb-turning'); mid?.(); done?.(); return }
+    const from = opt.blankFrom ? null : await within(SHOT.get(el) || BT().shot(el), 260), turn = BT().begin(el, dir, from);
+    mid?.(); if (!turn) { el.classList.remove('cb-turning'); done?.(); return }
+    let next = null; if (!opt.blankTo) { const p = BT().shot(el).catch(() => null); SHOT.set(el, p); next = await within(p, 320) }   /* not ready in time: the cards fade in after the turn */
+    turn.go(next, () => done?.());
   }
-  /* v98.1017 · WARM PAINT. `decode()` only decodes the picture at its FULL size (1672×941); the turn paints each frame as a CSS background scaled to the book on screen, which is a different decode / raster — done for the first time at the first flips,
-     one frame late, so the page blinked. Once per book size (after the pictures are decoded) all 20 frames are painted for ~0.4 s at 2 % opacity, so the browser has them at the real size before the first turn. */
-  let WARM_KEY = '';
-  function warmPaint(el) {
-    try {
-      if (!el || reduced()) return; const r = el.getBoundingClientRect(); if (!(r.width > 50)) return;
-      const key = Math.round(r.width) + 'x' + Math.round(r.height) + '@' + (window.devicePixelRatio || 1); if (key === WARM_KEY) return; WARM_KEY = key;
-      (DEC || decodeWarm()).then(() => requestAnimationFrame(() => {
-        if (!el.isConnected) { WARM_KEY = ''; return }
-        const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.className = 'cb-warm'; box.style.cssText = 'position:absolute;inset:0;overflow:hidden;opacity:.02;pointer-events:none;z-index:0';
-        box.innerHTML = FLIP.map(f => `<i style="position:absolute;inset:0;background:url('${new URL(f, document.baseURI).href}') center/100% 100% no-repeat"></i>`).join(''); el.appendChild(box); setTimeout(() => box.remove(), 400)
-      }))
-    } catch (e) { }
-  }
-  function play(el, dir, mid, done) { const fr = dir < 0 ? [...FLIP].reverse() : FLIP; el.classList.add('cb-turning'); let i = 0, midDone = false;
-    const step = () => { if (i < fr.length) { el.style.setProperty('--cb-page', `url("${new URL(fr[i], document.baseURI).href}")`); if (i === FLIP_MID && !midDone) { midDone = true; mid?.() } i++; setTimeout(step, FLIP_MS) } else { if (!midDone) mid?.(); el.style.removeProperty('--cb-page'); el.classList.remove('cb-turning'); done?.() } };
-    step() }
   window.CardBookTurn = pageTurn;
   let tab = 'use';
   const spreadOf = {};
   const kindOf = t => /^ของใช้ ·/.test(t) ? 'use' : /^การ์ดเหตุการณ์/.test(t) ? 'event' : /^ไอเทมทั่วไป/.test(t) ? 'goods' : /^วัตถุดิบและของใช้/.test(t) ? 'mat' : /^อุปกรณ์/.test(t) ? 'gear' : '';
   const prev = renderBag;
   renderBag = function () {
-    prev(); decodeWarm();
+    prev(); BT()?.warm();
     try { rebuild() } catch (e) { console.error('card-book', e) }
     try { window.Story?.bookFirst?.() } catch (e) { }   /* v98.589 · the first-time lesson (story scene bookFirst) */
   };
@@ -115,7 +97,18 @@
       book.querySelectorAll('.cb-page').forEach(p => p.hidden = p.dataset.p !== id);
       lay(id); try { window.CardStudio?.fit(book) } catch (e) { }
     };
-    const open = book.querySelector('.cb-open'); let busyTurn = false; requestAnimationFrame(() => warmPaint(open));   /* v98.1017 */
+    const open = book.querySelector('.cb-open'); let busyTurn = false;
+    /* the pictures of the other tabs and of the next spread are read ahead at the size they have on the page, so a turn never waits for them:
+       each one is laid out, copied and put back within one step, nothing of it is ever painted */
+    BT()?.warm().then(ok => {
+      if (!ok || reduced()) return; keepSoon(open);
+      const jobs = tabs.filter(t => t.id !== tab).map(t => [t.id, spreadOf[t.id] || 0]); if ((spreadOf[tab] || 0) + 1 < spreads(tab)) jobs.unshift([tab, (spreadOf[tab] || 0) + 1]);
+      const next = () => { const job = jobs.shift(); if (!job || !book.isConnected) return; if (busyTurn) { jobs.unshift(job); return setTimeout(next, 700) }
+        const now = tab, k = spreadOf[now], other = spreadOf[job[0]]; let p; const focus = document.activeElement;
+        try { spreadOf[job[0]] = job[1]; show(job[0]); p = BT().shot(open) } finally { spreadOf[job[0]] = other; spreadOf[now] = k; show(now); if (focus && focus.isConnected && focus !== document.activeElement) focus.focus({ preventScroll: true }) }
+        Promise.resolve(p).catch(() => null).then(() => setTimeout(next, 60)) };
+      setTimeout(next, 350);
+    });
     const turnTo = (dir, fn) => { if (busyTurn) return; busyTurn = true; try { window.Sfx?.play?.('page') } catch (e) { } pageTurn(open, dir, fn, () => { busyTurn = false }) };
     const turn = d => { const n = spreads(tab), k = (spreadOf[tab] || 0) + d; if (k < 0 || k >= n) return; turnTo(d, () => { spreadOf[tab] = k; show(tab) }) };
     book.querySelectorAll('.cb-tabs').forEach(nav => nav.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b || b.dataset.t === tab) return; const ids = tabs.map(t => t.id), d = ids.indexOf(b.dataset.t) > ids.indexOf(tab) ? 1 : -1; turnTo(d, () => show(b.dataset.t)) }));
