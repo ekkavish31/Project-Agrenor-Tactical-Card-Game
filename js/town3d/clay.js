@@ -64,12 +64,24 @@ export function clayGround(THREE, sh, { calm = 1.7, lump = .42 } = {}) {
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 gp=vec3(wp.x,0.,wp.y);' + LUMP(lump.toFixed(2), 'gp') + '}');
 }
 
+/** trees between the camera and the hero thin out round the hero, so that a low camera never loses the hero behind a crown · at: { value: Vector3 } the hero in view space */
+export function seeThrough(m, at) {
+  const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    prior(sh, r); sh.uniforms.heroView = at;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 heroView;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if(vViewPosition.z<-heroView.z-1.2){vec2 o=(-vViewPosition.xy/vViewPosition.z*heroView.z-heroView.xy)*vec2(1.,.8);
+       if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>mix(-.02,1.,smoothstep(1.3,2.5,length(o))))discard;}`);
+  };
+  m.customProgramCacheKey = () => key + '|see-through'; m.needsUpdate = true;
+}
+
 /** deep: blur by true distance from the hero, as a real macro lens does (trial, 23 Dec 2026, user's model: Elden Ring as a miniature); without it the blur follows the height on the screen */
 export function makeLens(THREE, R, { low = false, deep = false } = {}) {
   const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 } };
   const N = low ? 7 : 14, B = low ? 14 : 36;
   // each neighbour spreads over its own circle: what lies in front spills over sharp things, what lies behind never does
-  const DEEP = `{float me=coc(z),R0=.62*ppm*focus,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float n=1./max(1.,me*me*.02);vec3 sum=c*n;
+  const DEEP = `{float me=coc(z),R0=.30*ppm*focus,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float n=1./max(1.,me*me*.02);vec3 sum=c*n;
        for(int i=0;i<${low ? 28 : 80};i++){float a=float(i)*2.39996323+turn,t=sqrt((float(i)+.5)/${low ? 28 : 80}.)*R0;vec2 q=v+vec2(cos(a),sin(a))*t*px;float zq=d(q),k=coc(zq);if(zq>z)k=min(k,me*1.5);
         float w=smoothstep(t-1.5,t+.5,k);if(w<=0.)continue;vec3 s=clamp(textureLod(src,q,log2(max(1.,k*.24))).rgb,0.,4.);w*=(1.+2.2*smoothstep(.7,2.,max(s.r,max(s.g,s.b))))/max(1.,k*k*.02);sum+=s*w;n+=w;}
        c=sum/n;}`;
@@ -77,7 +89,7 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
     uniforms: u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 px;uniform float range,ppm,night,focus,shade,near,focusAt;
      float d(vec2 q){float z=texture2D(depth,q).r;return near>0.?near*z/(near+range*(1.-z)):z;}   // 0 to 1 in metres, also for a perspective camera
-     float coc(float z){float m=(z-focusAt)*range;return min(max(abs(m)-2.2,0.)*(m<0.?.050:.036),.62)*ppm*focus;}
+     float coc(float z){float m=(z-focusAt)*range;float e=max(abs(m)-3.,0.);return .30*(1.-exp(-e*(m<0.?.105:.075)))*ppm*focus;}   // sharp for 3 m each way, then slowly softer, never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
      float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
      vec3 pick(vec2 q){vec3 s=texture2D(src,q).rgb;return vec3(s.r>=0.?min(s.r,4.):0.,s.g>=0.?min(s.g,4.):0.,s.b>=0.?min(s.b,4.):0.);}
      void main(){float raw=texture2D(depth,v).r,z=d(v),r=${deep ? '0.' : 'blurOf(v.y)'};vec3 c=pick(v);

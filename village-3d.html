@@ -87,7 +87,7 @@ import { townLayout } from './js/town3d/layouts/town.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
 import { sculptModels, sculptPieces } from './js/town3d/clay-sculpt.js';
-import { makeLens } from './js/town3d/clay.js';
+import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
@@ -186,7 +186,7 @@ const fitPR = () => Math.min(devicePixelRatio, 2, LOW ? Math.max(1.5, Math.sqrt(
 let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
-const DEEP = !!Q.get('dof'), MACRO = Q.get('dof') === 'macro';   // trial, 23 Dec 2026: dof=1 blur by true distance · dof=macro also a near, low camera with perspective (picture only: clicks still assume the flat camera)
+const DEEP = R18 && Q.get('lens') !== '0' && Q.get('dof') !== '0', MACRO = DEEP && Q.get('dof') !== '1', TILT = MACRO ? (+Q.get('el') || 24) * Math.PI / 180 : Math.atan(Math.tan(Math.PI / 6) * Math.SQRT2);   // 23 Dec 2026 (user: "24 degrees fits very well"): a low camera with perspective and blur by true distance, like a macro photograph · ?dof=0 the flat camera of before · dof=1 only the new blur
 const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW, deep: DEEP }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 r18?.materials(MODELS); if (SCULPT && Q.get('sculpt') === '2') await sculptPieces(THREE, new GLTFLoader(), MODELS); else if (SCULPT) await sculptModels(THREE, new GLTFLoader(), MODELS);
@@ -200,7 +200,9 @@ S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normali
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
-if (LENS) S.traverse(o => { if (o.material?.blending === THREE.AdditiveBlending) LENS.late.push(o) });
+if (LENS) { const seen = new Set(); S.traverse(o => { const m = o.material; if (m?.blending !== THREE.AdditiveBlending) return; if (!DEEP) { LENS.late.push(o); return }
+  // the deep lens photographs the lamp glow too (drawn later, it would cut sharp lamps into the soft picture); its colours were written for the screen, the photograph wants them linear
+  if (m.isShaderMaterial && !seen.has(m)) { seen.add(m); m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.rgb=pow(max(gl_FragColor.rgb/max(gl_FragColor.a,.001),0.),vec3(2.2))*gl_FragColor.a*1.25;}'); m.needsUpdate = true } }) }
 const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
   NIGHT = { sky: new THREE.Color(0x232638), hs: new THREE.Color(0x8c86c4), hg: new THREE.Color(0x4a3428), sun: new THREE.Color(0xa0a8e0) };
 function sky(k) {
@@ -266,17 +268,20 @@ function screenDirection(dx, dz, prev) {
 }
 const vectors = { SE:[1,0], S:[1,1], SW:[0,1], W:[-1,1], NW:[-1,0], N:[-1,-1], NE:[0,-1], E:[1,-1] };
 function viewFace(face) { return vectors[face] ? screenDirection(...vectors[face]) : face }
+const HERO_VIEW = { value: new THREE.Vector3() };
+if (MACRO) { const done = new Set(); S.traverse(o => { const m = o.material; if (m?.name === 'Agrenor | foliage atlas' && !done.has(m)) { done.add(m); seeThrough(m, HERO_VIEW) } }) }
 function camera() {
   const a = Math.PI / 4 + yawShow, k = Math.tan(Math.PI / 6) * Math.SQRT2;
   const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
   C.position.set(H.x, 0, H.z).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(H.x, 0, H.z);
-  if (DEEP && LENS) LENS.focus = new THREE.Vector3(H.x, 1, H.z);
-  if (MACRO) { const e = (+Q.get('el') || 24) * Math.PI / 180, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5, H.z).add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(far)); C.lookAt(H.x, 1.5, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld() }
+  if (DEEP && LENS) { LENS.focus = new THREE.Vector3(H.x, 1, H.z); LENS.u.focus.value = +Q.get('blur') || 1 }
+  if (MACRO) { const e = TILT, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5, H.z).add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(far)); C.lookAt(H.x, 1.5, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld(); HERO_VIEW.value.set(H.x, 1, H.z).applyMatrix4(C.matrixWorldInverse) }
   const w = innerWidth, h = innerHeight; if (!MACRO) { C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix() }
   RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));
   sun.target.position.set(H.x, 0, H.z); sun.position.set(H.x, 0, H.z).addScaledVector(sunDir, 120);
 }
-const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
+const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z); if (MACRO && v.clone().applyMatrix4(C.matrixWorldInverse).z > -C.near) return [-9999, -9999];   // behind the camera
+  v.project(C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
 
 // ---- walking: keys move in screen directions; a click walks a path (A* on the walk grid)
 const keys = new Set(); let pending = null, suppressed = null, townActive = true;
@@ -607,7 +612,7 @@ function frame(t) {
   camera();
   // v98.1523 · one map pixel = (screen px per metre) × 1.19 m / 31.3 px (the 2D grid step): the 2D drawings keep their 2D size at the 3D zoom
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
-  TOWARD.set(Math.sin(Math.PI / 4 + yawShow), Math.tan(Math.PI / 6) * Math.SQRT2, Math.cos(Math.PI / 4 + yawShow)).normalize();
+  TOWARD.set(Math.sin(Math.PI / 4 + yawShow), Math.tan(TILT), Math.cos(Math.PI / 4 + yawShow)).normalize();
   if (townActive && !document.hidden) paintHero(t);
   if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
   if (SHOTQ.length) { runShots(); camera() }
