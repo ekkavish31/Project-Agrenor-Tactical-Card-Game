@@ -7,7 +7,7 @@ description: สร้างและปรับอาคาร 3D หรือ
 
 Start from the building's current 3D model as it stands in the town (`village-3d.html`) and its entry in the layout. The old 2D pictures (`assets/village-town/*.webp`) are no longer a reference: the 3D town has moved far from them (user, 23 Dec 2026). Do not model from them, compare with them or show them to the user; compare before and after in the 3D town with the same camera, and take quality from the buildings already approved there. A picture counts only when the user supplies it for that job. Use the TalChor Hotel workflow for fidelity and technical conventions. Preserve the target's architecture and regional identity. Keep any unseen rear service entrance simple, rectangular, and off center unless the reference specifies otherwise.
 
-For a building outside Talchor, read `docs/ART-MASTER-REALMS-TH.md` first (data: `data/art-master-realms.json`): it lists what is locked per realm and what may differ per town. It is a proposal until its status line says approved; do not sculpt from it before then.
+For a building outside Talchor, read `docs/ART-MASTER-REALMS-TH.md` first (data: `data/art-master-realms.json`): it lists what is locked per realm and what may differ per town. Approved by the user on 24 Dec 2026.
 
 ## Reproduce or adapt the hotel
 

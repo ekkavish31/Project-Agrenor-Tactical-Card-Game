@@ -5,7 +5,7 @@
 > ฐานข้อเท็จจริง: `docs/lore/MAIN-STORY-CANON.md` §M · `docs/lore/CURRENT-ERA-CANON.md` · ข้อความเมืองใน `js/settlements.js` · `docs/lore/WORLD-GEOGRAPHY.md` · `docs/lore/NORCHORTHAL-REFERENCE-TH.md` §06
 > ป้ายในเอกสาร: **[C]** = canon · **[G]** = มีในข้อความเกมแล้ว · **[A]** = มาตรฐานภาพที่อนุมัติ 5 ธ.ค. (ใช้วาดได้ ใช้พูดได้แค่ "สิ่งที่ตาเห็น") · **[?]** = ยังเปิด
 
-> **มาสเตอร์อาร์ต R20 รายแดนและ nuance รายเมือง (ร่างเสนอ 23 ธ.ค. 2026 รออนุมัติ):** `docs/ART-MASTER-REALMS-TH.md`
+> **มาสเตอร์อาร์ต R20 รายแดนและ nuance รายเมือง (อนุมัติ 24 ธ.ค. 2026):** `docs/ART-MASTER-REALMS-TH.md`
 
 > **รายละเอียดเต็มรายที่ (ทุกนคร เมืองท่า ป้อม หมู่บ้าน + แม่แบบหมู่บ้านทุกดินแดน):** `docs/ART-SETTLEMENTS-GAZETTEER-TH.md`
 
