@@ -17,6 +17,8 @@ if (!fs.existsSync(path.join(ROOT, 'assets', '.git')) && !(fs.existsSync(path.jo
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'fetch-assets.cjs'), '--ref', process.env.ASSETS_REF || 'main'], { stdio: 'inherit' });
   if (r.status) { console.error('✗ ดึง repo ภาพไม่ได้ (tools/fetch-assets.cjs)'); process.exit(1) }
 }
+/* 23 Dec 2026 · the plain .glb town models go out gzipped under the same name (75 → 23 MB; Pages allows 1 GB). Their loaders look at the first two bytes and unpack: js/town3d/scene.js loadModels, js/building-3d.js. */
+const GZ = r => r.startsWith('assets/village-town/3d/') && r.endsWith('.glb'), gz = f => require('zlib').gzipSync(fs.readFileSync(f), { level: 9 });
 const SKIP_IN_ASSETS = new Set(['.git', 'README.md']);   /* the asset repo's own files */
 let files = 0, bytes = 0; const big = [];
 function walk(dir, rel) {
@@ -28,9 +30,9 @@ function walk(dir, rel) {
     if (SKIP_PATHS.has(r)) continue;
     if (e.isDirectory() || (e.isSymbolicLink() && fs.statSync(src).isDirectory())) { walk(src, r); continue }   /* v98.1474 · assets/ may be a link to a separate clone of the asset repo */
     if (!e.isFile() && !(e.isSymbolicLink() && fs.statSync(src).isFile())) continue;
-    const size = fs.statSync(src).size; files++; bytes += size;
+    const zip = GZ(r) ? gz(src) : null, size = zip ? zip.length : fs.statSync(src).size; files++; bytes += size;
     if (size > MAX) { big.push(`${(size / 1048576).toFixed(1)} MiB  ${r}`); continue }
-    if (!CHECK) { const dst = path.join(OUT, r); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst) }
+    if (!CHECK) { const dst = path.join(OUT, r); fs.mkdirSync(path.dirname(dst), { recursive: true }); zip ? fs.writeFileSync(dst, zip) : fs.copyFileSync(src, dst) }
   }
 }
 if (!CHECK) fs.rmSync(OUT, { recursive: true, force: true });

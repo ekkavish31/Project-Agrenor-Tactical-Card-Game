@@ -6,6 +6,7 @@
 // town of ~500 props and ~500 trees costs a few hundred draws, and the camera culls the cells it does not see.
 
 import { buildRoads } from './roads3d.js';
+import { isClay, unpackClay } from './clay-pack.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
 // v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
 const PAVE = {
@@ -33,11 +34,13 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   // fetching the next batch, preserving the original alphabetical first choice.
   list.sort();
   const load = async n => {
-    const { glb, site } = urlOf(n);
+    const { glb, site, alt } = urlOf(n);   // alt: the model to use when the first one is missing (a clay model's R18 version)
     try {
-      const buf = await bytes(glb), g = await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1));
-      MODELS[n] = g.scene;
-      const s = site ? await fetch(site).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+      const [buf, s] = await Promise.all([bytes(glb).catch(e => { if (alt) return bytes(alt); throw e }), site ? fetch(site).then(r => r.ok ? r.json() : null).catch(() => null) : null]);
+      if (isClay(buf)) {   // packed clay (js/town3d/clay-pack.js); its cloth faces have numbers of their own
+        const waves = (s?.fx || []).filter(o => o.type === 'cloth' && o.faces), { mesh, cloth } = unpackClay(THREE, buf, waves.length > 0);
+        waves.forEach((o, i) => { if (cloth[i]) o.faces = cloth[i]; else delete o.faces }); MODELS[n] = new THREE.Group().add(mesh); MODELS[n].userData.clayPieces = true;
+      } else MODELS[n] = (await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1))).scene;
       if (s) MODELS[n].userData.site = s;
     } catch (e) { /* a missing model is left out; the generator skips it */ }
     onProgress?.(++done, list.length);
