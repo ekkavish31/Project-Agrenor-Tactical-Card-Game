@@ -20,7 +20,7 @@ MASTER_GREEN=('3c5541 4d6247 52694a 394e40 45624c 607151 465744'.split(),['3c514
 for k,v in dict(TYP={},PLASTERS=set(),GRAINS=set()).items():
  if not hasattr(ap,k):setattr(ap,k,v)
 RIDGE_CLAY='9c5738 aa6040 b66a40 733b2c'.split()
-ROOFS=[];LOW=[]
+ROOFS=[];LOW=[];CLAY=os.environ.get("AGRENOR_CLAY")=="2";NAME=""   # R20: r20.py adds its parts
 def frame(m):return m.X,m.Y,m.A,m.B
 # ---------------------------------------------------------------- timbers
 _box=ap.box
@@ -44,6 +44,7 @@ def tile_patch(m,col,T,flip,rng,strips=3):
   q,r=T(1,a),T(1,b);m.face(col,q,r,low(r),low(q))
 def hip18(m,w,d,z,s,tile=.40,caps=True):
  """swept hip roof in the current frame: eave rectangle w × d (either may be longer) at height z; returns the ridge height"""
+ if CLAY:tile*=1.6
  r=min(w,d)/2;ex,ey=max(0,w/2-r),max(0,d/2-r);rise=s*r;lift=min(.22,.075*rise);rng=random.Random(round(w*991+d*77+z*13))
  H=lambda t:z+rise*max(0,1-t)**1.42+lift*t**7
  rows=max(5,ceil(r/(tile*.65)))
@@ -58,10 +59,10 @@ def hip18(m,w,d,z,s,tile=.40,caps=True):
    n=max(1,round(2*lim(b)/(tile*.86)));edges=[-lim(b)]+[(-1+2*(j+.5*(i%2)+rng.uniform(-.1,.1))/n)*lim(b) for j in range(1-i%2,n)]+[lim(b)]
    for y0,y1 in zip(edges,edges[1:]):
     if y1-y0<.05:continue
-    li=rng.uniform(.003,.018);nose=rng.uniform(.006,.016)
+    li=rng.uniform(.003,.05 if CLAY else .018);nose=rng.uniform(.006,.016)
     def T(u,v):
      t=max(.002,a-.006+(b-a+.006+nose)*u);y=y0+.003+(y1-y0-.006)*v
-     return P(t,max(-lim(t),min(lim(t),y)),.035+.054*u+li+.049*sin(v*pi))
+     return P(t,max(-lim(t),min(lim(t),y)),.035+(.10 if CLAY else .054)*u+li+(.085 if CLAY else .049)*sin(v*pi))
     tile_patch(m,rng.choice(m.red),T,False,rng)
   for t,dz,wi,he,col in [(1,-.045,.215,.214,m.wood),(1.025,-.016,.056,.090,m.oak),(.98,-.17,.18,.055,m.dark)]:
    L=lim(1);swept(m,[P(t,y,dz) for y in np.linspace(-L-.05,L+.05,max(9,ceil(L/.3)))],wi,he,col,(c,sn,0))
@@ -131,6 +132,10 @@ def patch(ns):
  for k in GABLES:
   f=ns.get(k)
   if callable(f) and not getattr(f,'r18',False) and getattr(f,'__module__','')!='talchor_roof':ns[k]=lower(ap,f)
+ if CLAY:
+  import r20
+  for k in ('win','gwin'):
+   if callable(ns.get(k)):ns[k]=r20.watch(ns[k])
  if 'flare' in ns:ns['flare']=lambda *a,**k:None
  if 'brace' in ns and 'tw' in ns:
   ns['brace']=lambda xa,za,xb,zb,y=-.07:swept(ap,[(xa+(xb-xa)*t+(1 if zb>za else -1)*-.10*(zb-za)*4*t*(1-t)*(1 if xb>xa else -1),y,za+(zb-za)*t) for t in np.linspace(0,1,9)],.19,.16,'ae6532')
@@ -138,6 +143,8 @@ def patch(ns):
 def setup():
  ap.box=bowed(ap,_box);ap.solid=fitted(ap,ap.solid);ap.RIDGE[:]=RIDGE_CLAY;ap.roof=hook_roof(ap,ap.roof_linear);e=ap.emit
  def emit(*a,**k):
+  if CLAY:
+   import r20;r20.buried(ROOFS);r20.craft(NAME)
   if DRESS:dress(sum(map(ord,a[0])))
   settle(ap);LOW.clear();return e(*a,**k)
  ap.emit=emit
@@ -145,6 +152,8 @@ def setup():
  for st in kit.STYLES.values():
   if st['ridge'][0]=='c3592b':st['ridge']=RIDGE_CLAY
  for m in (kit,market,villager,landmarks):patch(m.__dict__)
+ if CLAY:
+  import r20;kit.chimney=r20.chimney
 def dress(seed):
  """finish bare walls (every side is seen when the map turns): on each plaster plane, a shuttered window with a flower box where
  there is room for one, else a patch of rubble showing through; climbing roses up bare corners. Nothing is added in front of or
@@ -245,6 +254,6 @@ def guild_patch(m):
   p=surface(m,w,d,z,s,.38 if w*d>40 else .34);ROOFS.append((*frame(m),p))
  m.roof=roof
 if __name__=='__main__':
- name,args=sys.argv[1],sys.argv[2:];setup();import kit   # hooks first: kit copies the shared parts when it is imported
+ name,args=sys.argv[1],sys.argv[2:];NAME=args[0] if args else name;setup();import kit   # hooks first: kit copies the shared parts when it is imported
  DRESS=name in('villager','forge') or (name=='kit' and args[0] not in kit.KIT_PROPS and args[0]!='fountain-a')
  guild(args[0]) if name=='guild' else run(name,args)

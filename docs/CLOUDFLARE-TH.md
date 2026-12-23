@@ -1,4 +1,4 @@
-# ขึ้นเกมบน Cloudflare (v98.1573 · 23 ธ.ค. 2026)
+# ขึ้นเกมบน Cloudflare (v98.1574 · 23 ธ.ค. 2026)
 
 ผู้ใช้เลือกย้ายทั้งเว็บไป Cloudflare Workers Static Assets เพราะ GitHub Pages รับเว็บได้ไม่เกิน 1 GB (วัด 23 ธ.ค. 2026: 7,183 ไฟล์ 941 MB) · ตอนนี้เป็น**ช่วงทดลอง**: เว็บจริงยังเป็น GitHub Pages และ PMD ยังสั่ง `deploy-pages.yml`
 

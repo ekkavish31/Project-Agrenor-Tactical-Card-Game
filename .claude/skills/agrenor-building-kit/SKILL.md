@@ -47,8 +47,8 @@ go flat into `assets/village-town/3d/`: `building-<recipe>.glb.gz` + `.site.json
 (groups hero, mira, market, kit), with the atlas folder next to them. Update that folder's README.
 
 Render for review with `tools/render-glb-iso` (render.html + shot.cjs, three@0.170, Playwright):
-`node shot.cjs "m=Kit-x.glb&fit=1&exp=1.55&sun=3&hemi=1.7" out.png`. Always compare against the source painting side by
-side at the same size on gray (200,200,200), and show the user the before/after sheet.
+`node shot.cjs "m=Kit-x.glb&fit=1&exp=1.55&sun=3&hemi=1.7" out.png`. Compare with the current 3D model side by side at
+the same size and show the user the before/after sheet. The old 2D paintings are no longer a reference (user, 23 Dec 2026).
 
 ## Frame
 
@@ -105,8 +105,8 @@ then run check-props. Props from other builders are named `hero:<part>` / `mira:
    `tools/buildings/villager.py`); move them into kit.py only when more than one type uses them.
 2. A piece draws on the wall plane y=0 of the current frame, outside −y, and emits its own `place()` blockers,
    `floor` steps and door `trigger()`s. Mark new semantic parts when they are made.
-3. Add the recipe, run the body, `check-building`, the scene, and a render next to the painting.
-4. Report triangles, file size, what still differs from the painting, and what the user must choose.
+3. Add the recipe, run the body, `check-building`, the scene, and a render next to the model it replaces.
+4. Report triangles, file size, what changed from the model it replaces, and what the user must choose.
 
 ## Street props, trees and the catalog (16 Dec 2026)
 

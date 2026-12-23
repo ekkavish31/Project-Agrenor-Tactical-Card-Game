@@ -4,7 +4,7 @@
    If WebGL or a file fails, ready stays false and the plain code-drawn field stays (same cells, same rules). */
 import { loadModels } from './town3d/scene.js';
 import { clayWalls, clayLeaves } from './town3d/clay.js';
-import { sculptPieces } from './town3d/clay-sculpt.js';
+import { sculptPieces, clayUrl } from './town3d/clay-sculpt.js';
 import { makeProps } from './field-r18-props.js';
 import { makeKit } from './field-r19-kit.js';
 
@@ -175,10 +175,10 @@ async function build() {
   if (used.has('crates')) want('hero-crate-stack', 'hero-crate'); if (used.has('barrel')) want('hero-barrel'); if (used.has('sacks')) want('kit-flour-sacks'); if (used.has('cart')) want('street-wheelbarrow'); if (used.has('hay')) want('street-hay-bales'); if (used.has('lamp')) want('kit-street-lamp'); if (used.has('well')) want('street-well'); if (used.has('bench')) want('street-bench'); if (used.has('flowerbox')) want('garden-flower-box'); if (used.has('vegstand')) want('market-stall-produce'); if (used.has('stallR') || used.has('stallB')) want('shop-display-table', 'shop-basket', 'hero-crate');
   if (TREES[T.far]) TREES[T.far].forEach(t => want(t[0])), want('plant-bush', 'plant-bush-flowers'); if (T.far === 'houses') want(...HOUSES); if (T.yard) want('war-archery-target', 'hero-weapon-rack', 'war-training-dummy'); for (const d of T.decor || []) want(d[0]); if (T.pillar === 'hut') want('farm-log', 'farm-stump'); if (TREES[T.far] && T.far !== 'houses') want('farm-log', 'farm-stump'); if (T.id === 'campDefense') want('hero-crate', 'hero-barrel', 'street-woodpile');
   THREE.DefaultLoadingManager.setURLModifier(u => /r18-atlas\/\w+\.png$/.test(u) ? u.replace(/\.png$/, '.webp') : u);
-  const got = await loadModels(THREE, GLTFLoader, [...need], n => ({ glb: DIR + n + '.glb.gz', site: null }), (d, n) => { API.progress = d / n }); MODELS = got.MODELS; const miss = [...need].filter(n => !MODELS[n]); if (miss.length) throw Error('missing ' + miss.join(', '));
+  const got = await loadModels(THREE, GLTFLoader, [...need], n => clayUrl(n, { glb: DIR + n + '.glb.gz', site: null }), (d, n) => { API.progress = d / n }); MODELS = got.MODELS; const miss = [...need].filter(n => !MODELS[n]); if (miss.length) throw Error('missing ' + miss.join(', '));
   const [paint, relief, rough, glowT, leafs, rockT] = await Promise.all([...[['paint', 1], ['relief'], ['roughness'], ['glow', 1], ['foliage', 1]].map(([n, s]) => tex(DIR + 'r18-atlas/' + n + '.webp', !!s)), GT('mountain-rock')]);
   const seen = new Set(); for (const [nm, m] of Object.entries(MODELS)) m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const q = o.material; if (seen.has(q)) return; seen.add(q); if (/foliage/.test(q.name)) { q.map = leafs; q.roughness = 1; q.color.setRGB(1.5, 1.42, 1.08); clayLeaves(THREE, q); q.alphaToCoverage = false; q.userData.leaf = true } else { q.map = paint; q.normalMap = relief; q.normalScale?.set(.68, .68); q.roughnessMap = rough; q.emissiveMap = glowT; q.emissiveIntensity = T.light === 'night' ? 1.5 : .2; q.roughness = max(.9, q.roughness); q.metalness = 0; clayWalls(THREE, q, { lean: 0 }) } q.needsUpdate = true });
-  await sculptPieces(THREE, new GLTFLoader(), MODELS);   /* R20: what the town has as sculpted clay is the same model here */
+  sculptPieces(THREE, MODELS);   /* R20: what the town has as sculpted clay is the same model here */
   PR = makeProps(THREE, 4102); KIT = makeKit(THREE, PR, { rock: rockT }); KIT.rock.moss.value.set(T.moss[0]); KIT.rock.mossK.value = T.moss[1];
   const { rr, rnd, reseed, cover } = PR, { put } = KIT; reseed(R * 7 + T.id.length);
   terrain(await groundMat()); if (T.paved) paving(); edges(); if (T.auto) await waters();

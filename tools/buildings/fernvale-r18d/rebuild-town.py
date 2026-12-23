@@ -1,5 +1,6 @@
 """Build every Fernvale model that is not R18 yet on the R18 parts and write GLB/site pairs next to the R18D review models.
   python3 tools/buildings/fernvale-r18d/rebuild-town.py [-o out folder] [model id …]     (repo root, assets/ checked out)
+R20 sources for the clay models: AGRENOR_CLAY=2 python3 …/rebuild-town.py -o /tmp/r20 <buildings> (builders/r20.py), then CLAY_SRC=/tmp/r20 …/clay/claypieces.py.
 The model list is the game's own plan (art-production/fernvale-r18d-layout.json). Collision blocks, floors and doors are compared
 with the game's site.json; the game's values are always the ones written, so walking stays as it is."""
 import sys,os,json,struct,gzip,subprocess,tempfile,shutil
@@ -7,7 +8,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2];A=ROOT/'assets/village-town'
 KIT={'garden':'garden','street':'street','wall':'walls','trade':'trade','gov':'gov','war':'war','hero':'hero_house','mira':'mira_house','market':'market','decor':'decor3','kit':'kit'}
-SPECIAL={'guild-v1':('guild','fernvale','Guild-v1'),'building-forge-fv':('forge','fernvale','Forge-fernvale'),'building-market-fv':('market_hall','fernvale','Market-fernvale'),
+SPECIAL={'hotel-v5':('hotel-r18','','Hotel-v5'),'building-house-hero-a':('hero_house','house','Hero-house'),'guild-v1':('guild','fernvale','Guild-v1'),'building-forge-fv':('forge','fernvale','Forge-fernvale'),'building-market-fv':('market_hall','fernvale','Market-fernvale'),
  'building-healer-fv':('healer','fernvale','Healer-fernvale'),'building-temple-a':('temple_r18','','Temple-r18'),'kit-street-lamp':('plaza_r18','street-lamp','street-lamp'),'plaza-tree-ring':('plaza_r18','plaza-tree-ring','plaza-tree-ring')}
 SCULPTED='hero-sack kit-flour-sacks street-hay-bales kit-display-table kit-anvil-stand war-training-dummy trade-trade-chest wall-fence-wood-post wall-fence-picket-post wall-stone-wall-low-post hero-lean-to hero-awning kit-sign-forge kit-sign-healer kit-sign-market'.split()
 SPECIAL.update({n:('decor_r18',n,n) for n in SCULPTED})
@@ -22,7 +23,7 @@ def job(n):
  a,b=n.split('-',1);return KIT[a],b,n
 def plan():
  L=json.load(open(ROOT/'art-production/fernvale-r18d-layout.json'));return sorted({o['model'] for k in('buildings','props','trees') for o in L[k]})
-def old_site(n):return json.load(open(A/'guild-v1/site.json' if n=='guild-v1' else A/f'3d/{n}.site.json'))
+def old_site(n):return json.load(open(A/f'{n}/site.json' if n in('guild-v1','hotel-v5') else A/f'3d/{n}.site.json'))
 def near(a,b):
  if isinstance(a,dict):return isinstance(b,dict) and a.keys()==b.keys() and all(near(a[k],b[k]) for k in a)
  if isinstance(a,list):return isinstance(b,list) and len(a)==len(b) and all(near(x,y) for x,y in zip(a,b))
@@ -34,6 +35,8 @@ def finish(n,b,out,note):
  site=new if n in REDESIGNED else ({**old,'fx':new.get('fx') or old['fx']} if old.get('fx') or new.get('fx') else old)
  if new.get('fx'):site['fx']=new['fx']
  j['nodes'][0]['extras'].update(agrenor=site,r18MasterArt={'tier':'R18','pass':note})
+ if n=='hotel-v5':   # an older emit(): its pictures are inside the file, after the geometry
+  first=min(im['bufferView'] for im in j['images'] if 'bufferView' in im);d=d[:j['bufferViews'][first]['byteOffset']];j['bufferViews']=j['bufferViews'][:first];j['images']=[{'uri':f+'.png'} for f in('paint','glow','relief')]
  for im in j['images']:
   if 'uri' in im:im['uri']='../r18-atlas/'+Path(im['uri']).name
   else:v=j['bufferViews'].pop(im.pop('bufferView'));im.pop('mimeType',None);im['uri']='../r18-atlas/roughness.png';d=d[:v['byteOffset']]
@@ -51,10 +54,12 @@ def main():
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
  def build(n):
   s,arg,o=job(n)
-  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18') else ['r18_run.py',s]
+  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','hotel-r18') else ['r18_run.py',s]
   q=subprocess.run([sys.executable,str(HERE/'builders'/cmd[0]),*cmd[1:]]+([arg] if arg else []),cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True)
   f=work/(o+'.glb')
   if q.returncode or not f.exists():return n+': FAILED '+q.stderr[-900:]
+  for l in q.stdout.splitlines():
+   if l.startswith(('crafts','windows')) and not l.endswith((' 0','left []')):print(n,l)
   try:return finish(n,f.read_bytes(),out,'whole town')
   except Exception as e:return n+': FAILED '+repr(e)
  with ThreadPoolExecutor(4) as p:
