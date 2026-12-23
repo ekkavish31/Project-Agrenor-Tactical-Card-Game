@@ -78,7 +78,8 @@ def ground(L,b):
    if (m:=int(((u[:,0]<h[0]-.1)&(u[:,1]<h[1]-.1)).sum()))>8:bad.append((m,dict(k='field',o=dict(model='field',x=c[0],z=c[1]),i=0,list='fields'),b,'in field'))
  return bad
 # standing against its own building by design: the lean-to woodshed is part of the hero's house
-JOINED={('building-house-hero-a','hero-woodshed')}
+# and the smith's tools stand on the flag floor of the open forge
+JOINED={('building-house-hero-a','hero-woodshed'),*(('building-forge-fv','forge-'+k) for k in('anvil','bench','quench'))}
 def audit(L):
  objs=[]
  for kind in('buildings','props','trees'):

@@ -1,5 +1,6 @@
 from agrenor_parts import *
-rng=R.Random(1197)
+import os
+rng=R.Random(1197);CLAY=os.environ.get('AGRENOR_CLAY')=='2'   # R20: big thick tiles
 D=3.56
 CY=.30
 def ss(t):
@@ -34,7 +35,7 @@ def meshroof():
     y=D*(j/26-1);yy=y+D/26
     face(dark,point(k,lo,y),point(k,hi,y),point(k,hi,yy),point(k,lo,yy))
   # Staggered courses, individual edges with a shallow crown and an irregular rounded nose
-  rows=16
+  rows=9 if CLAY else 16
   for i in range(rows):
    a=(i/rows)**1.18;b=((i+1)/rows)**1.18
    count=22
@@ -42,16 +43,16 @@ def meshroof():
    path=np.linspace(-D,D,201)
    prof=np.array([height(k,(a+b)*.5,y) for y in path])
    length=np.r_[0,np.cumsum(np.hypot(np.diff(path),np.diff(prof)))]
-   count=round(length[-1]/.235)
+   count=round(length[-1]/(.40 if CLAY else .235))
    ys=[-D]+[-D+2*D*(j+.5*(i%2)+rng.uniform(-.12,.12))/count for j in range(1-i%2,count)]+[D]
    ys=np.interp((np.array(ys)+D)*length[-1]/(2*D),length,path)
    for j,(y0,y1) in enumerate(zip(ys,ys[1:])):
     col=rng.choice(red);u0=rng.uniform(.04,.57);v0=rng.uniform(.04,.54)
-    nose=rng.uniform(.008,.024);tilt=rng.uniform(-.009,.009);lift=rng.uniform(.003,.018)
+    nose=rng.uniform(.008,.024);tilt=rng.uniform(-.009,.009);lift=rng.uniform(.003,.05 if CLAY else .018)
     def tile(u,v):
      t=a-.006+(b-a+.006+nose)*u-.009*(v*2-1)**4*u
      y=y0+.004+(y1-y0-.008)*v+tilt*u
-     return point(k,t,y,.035+.056*u+lift+tilt*v+.052*sin(v*pi))
+     return point(k,t,y,.035+(.10 if CLAY else .056)*u+lift+tilt*v+(.085 if CLAY else .052)*sin(v*pi))
     for m in range(4):
      u=m/4;v=(m+1)/4
      quad=[tile(0,u),tile(1,u),tile(1,v),tile(0,v)]
@@ -59,7 +60,7 @@ def meshroof():
      if k<0:quad.reverse();coords.reverse()
      face(col,*quad);UV[-4:]=[((1+u0+.36*vv)/4,(v0+.40*uu)/2) for uu,vv in coords]
      p,q=tile(1,u),tile(1,v)
-     def low(p):return (*p[:2],p[2]-.081)
+     def low(p):return (*p[:2],p[2]-(.14 if CLAY else .081))
      face(col,p,q,low(q),low(p))
     for v in [0,1]:
      p,q=tile(0,v),tile(1,v)

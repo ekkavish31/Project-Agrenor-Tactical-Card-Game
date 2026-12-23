@@ -261,7 +261,7 @@ def v3():
  L=side(b,'S');tw(L,0,H,[-L/2,L/2],[],[],True)
  # lean-to: y from −2.0 out to −4.4 · store room x −2.3…−.1 · open bay x −.1…2.3
  Y0,Y1,XM=-4.4,-2.0,-.1;HL=2.15;s2=.42
- sb=(-2.3,XM,Y0,Y1);body(sb,HL+.4)
+ sb=(-2.3,XM,Y0,Y1);body(sb,HL+.05)
  L=side(sb,'S');tw(L,0,HL,[-L/2,0,L/2],[(-L/2+.1,.8,-.1,HL-.1)],[],True)
  win(.6,0,1.45,.42,False,'lead')
  L=side(sb,'W');tw(L,0,HL,[-L/2,L/2],[],[],True);win(0,0,1.45,.42,True,PANE)
@@ -299,7 +299,7 @@ def v4():
  """npc-house-4 · two-storey: jettied gable to the lower right, dormer on the left slope"""
  b=(-2.9,2.9,-2.5,2.5);H1,H,S,J=3.3,4.4,1.15,.35
  body(b,H);back(b,'NW',H,H1)
- axis(2.9+J/2,0,0);box(0,0,(H1+H)/2+.15,J,5.0,H-H1+.3,wall)
+ axis(2.9+J/2,0,0);box(0,0,(H1+H)/2-.05,J,5.0,H-H1-.1,wall)
  L=side(b,'S');tw(L,0,H,[-L/2,-1.6,-.2,.75,2.75,L/2],[(-L/2+.1,.8,-1.7,3.2),(-.3,.8,.65,3.2)],[H1+.05],True)
  for x in np.linspace(-L/2+.45,L/2-.45,9):box(x,-.08,(H1+H)/2+.05,.16,.2,H-H1-.15,pick(TIM))
  gwin(1.75,1.75,.62,True,False)
