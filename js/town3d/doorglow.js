@@ -12,7 +12,7 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1 } = {}) {
   const add = (o, order) => { o.frustumCulled = false; o.renderOrder = order; o.raycast = () => { }; o.name = 'door-glow'; S.add(o); meshes.push(o); return o };
   // the light lies in front of the door, its tip at the sill; an open place (notice board …) is pointed at from where the hero stands, a gate outward from the town
   const away = P => { const v = P.face[0] || P.face[1] ? P.face : P.gate ? [-P.door.x, -P.door.z] : [P.stand[0] - P.door.x, P.stand[1] - P.door.z], l = Math.hypot(...v); return l > .05 ? [v[0] / l, v[1] / l] : [.7071, .7071] };
-  const at = P => { const f = away(P), k = P.gate ? 0 : 1.05; return [P.door.x + f[0] * k, P.door.z + f[1] * k] };
+  const at = P => { const f = away(P), k = P.gate ? 0 : 0.75; return [P.door.x + f[0] * k, P.door.z + f[1] * k] };
   const on = new Float32Array(n), aOn = new THREE.InstancedBufferAttribute(on, 1); aOn.setUsage(THREE.DynamicDrawUsage);
 
   const poolGeo = new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(-Math.PI / 2); poolGeo.setAttribute('aOn', aOn);

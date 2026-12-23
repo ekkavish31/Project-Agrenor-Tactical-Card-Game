@@ -9,21 +9,22 @@
   /* doorGlow(q, t): q = −1…1 across the light, +y = toward the door, t = seconds → colour (rgb) and strength (a).
      The shape is a triangle with round corners that points into the door (user, 23 Dec 2026; the first version was a round pool). */
   const GLSL = `
-float doorTri(vec2 p){   // distance to a slim triangle with round corners, tip at +y (negative inside)
-  const vec2 k=vec2(.46,1.10); p=vec2(abs(p.x),.63-p.y);
+float doorTri(vec2 p){   // distance to a short triangle with round corners, tip at +y (negative inside)
+  const vec2 k=vec2(.42,.67); p=vec2(abs(p.x),.42-p.y);
   vec2 a=p-k*clamp(dot(p,k)/dot(k,k),0.,1.), b=p-k*vec2(clamp(p.x/k.x,0.,1.),1.);
   vec2 d=min(vec2(dot(a,a),p.y*k.x-p.x*k.y),vec2(dot(b,b),k.y-p.y));   // y > 0 inside
   return (d.y>0.?-1.:1.)*sqrt(d.x)-.17;
 }
 vec4 doorGlow(vec2 q, float t){
+  q.y-=.075*sin(t*2.6);   // it moves a little toward the door and back (user, 23 Dec 2026)
   float r=length(q), br=.5+.5*sin(t*1.7), d=doorTri(q), e1=(d+.05)/.05, e2=(d+.04)/.14;
-  float up=smoothstep(-.75,.75,q.y), to=fract(t*.32)*2.6-1.3, s=(q.y-to)/.28;   // brighter toward the tip · a soft wave of light that runs to the door
+  float up=smoothstep(-.45,.55,q.y), to=fract(t*.32)*2.6-1.3, s=(q.y-to)/.28;   // brighter toward the tip · a soft wave of light that runs to the door
   float in1=1.-smoothstep(-.14,.02,d);
   float pool=in1*(.24+.05*br+.26*up*up+.13*exp(-s*s));
   float edge=exp(-e1*e1)*(.50+.22*up+.12*exp(-s*s));
   float halo=exp(-e2*e2)*(.14+.08*up);
   float a=(pool+edge+halo)*(1.-smoothstep(.92,1.,r));
-  vec3 c=mix(vec3(1.,.60,.16),vec3(1.,.72,.30),smoothstep(-.8,.8,q.y));
+  vec3 c=mix(vec3(1.,.60,.16),vec3(1.,.72,.30),smoothstep(-.5,.6,q.y));
   return vec4(mix(c,vec3(1.,.78,.34),clamp(edge,0.,1.)),clamp(a,0.,1.));
 }`;
   const IDLE = .6;   // strength of an entrance nobody is pointing at

@@ -108,7 +108,7 @@ function doorGlowFrame(g,t){const G=window.DoorGlow;if(!G)return;G.end();if(edit
 /* the way from an entrance into its building, along the grid: facing SW = the door is on the front that looks down-left (way in −v), SE = down-right (−u). "Flip picture" in the editor only makes a picture agree
    with the facing, so it does not count — except for the guild, whose picture was flipped the other way (its steps come down to the left). */
 function wayIn(o){const se=o.facing==='SE';return(o.id==='custom-mvq8veu1'||o.id==='guild'?se!==!!o.flipArt:se)?{du:-1,dv:0}:{du:0,dv:-1}}
-function doorLight(g,o){if(o.id==='square'||o.hidden||!window.DoorGlow)return;const d=door(o),n=wayIn(o),p=project(d.u-n.du*.5,d.v-n.dv*.5),k=scale*zoom,x=(p.x-WORLD_W/2)*k+pan.x,y=(p.y-WORLD_H/2)*k+pan.y,m=DoorGlow.RX*2*k;if(Math.abs(x)<W/2+m&&Math.abs(y)<H/2+m)DoorGlow.stamp(g,p.x,p.y,glowOn.get(o.id),n.du,n.dv)}
+function doorLight(g,o){if(o.id==='square'||o.hidden||!window.DoorGlow)return;const d=door(o),n=wayIn(o),p=project(d.u-n.du*.2,d.v-n.dv*.2),k=scale*zoom,x=(p.x-WORLD_W/2)*k+pan.x,y=(p.y-WORLD_H/2)*k+pan.y,m=DoorGlow.RX*2*k;if(Math.abs(x)<W/2+m&&Math.abs(y)<H/2+m)DoorGlow.stamp(g,p.x,p.y,glowOn.get(o.id),n.du,n.dv)}
 let labelCtx=null;
 function labelAt(p,onlyId){if(!labelCtx){labelCtx=document.createElement('canvas').getContext('2d')}labelCtx.font='13px VillageThai,system-ui';for(let i=locations.length-1;i>=0;i--){const o=locations[i];if(onlyId&&o.id!==onlyId)continue;const a=labelPoint(o),w=labelCtx.measureText(o.num+'  '+o.name).width+22;if(Math.abs(p.x-a.x)<=w/2&&p.y>=a.y+12&&p.y<=a.y+37)return o;if(Math.hypot(p.x-a.x,p.y-a.y)<=13)return o}return null}
 function labelPoint(o){return{x:o.x*MX+(o.label?.dx||0),y:o.y*MY+(o.label?.dy||0)}}
