@@ -140,7 +140,7 @@
 - ตอนกด New Game ระบบจะลบ `agrenor-world-v1`, `agrenor-mind-v1`, `agrenor-clock-v1`, `agrenor-standalone-v1` (อยู่ใน `js/title-screen.js`)
 
 **เทสต์อัตโนมัติ**
-- `tools/test-*.cjs` มี 137 ไฟล์ (13 ธ.ค. 2026) · รันทั้งหมดด้วย `bash tools/run-tests.sh` (เปิดเซิร์ฟเวอร์พอร์ต 8765 8767 8768 8810 ให้เอง · เทสต์ภาพต้องมี `@napi-rs/canvas` ดูหัวไฟล์) · CI `.github/workflows/tests.yml` รันชุดเดียวกันทุก PR เข้า `main` (~15 นาที)
+- `tools/test-*.cjs` มี 137 ไฟล์ (13 ธ.ค. 2026) · รันทั้งหมดด้วย `bash tools/run-tests.sh` (เปิดเซิร์ฟเวอร์พอร์ต 8765 8767 8768 8810 ให้เอง · เทสต์ภาพต้องมี `@napi-rs/canvas` ดูหัวไฟล์) · บน GitHub สั่งรันชุดเดียวกันได้ที่ Actions → Run game tests → Run workflow (`.github/workflows/tests.yml`)
 - ชุดกันถอยของ Master Audit: `node tools/test-audit-baselines.cjs` (+ `--browser` สำหรับตัวตรวจเบราว์เซอร์ที่ช้า) · ตัวจำลองสมดุลสนามรบ: `node tools/simulate-flat.cjs [รอบ]` (อัตราชนะ/เทิร์น/HP ที่เหลือ ตามเลเวล × ความอันตราย)
 - ไฟล์หลัก: `test-flat-battle`, `test-flat-heights` (14), `test-village-mind` (645), `test-world-gen`, `test-height-cards`, `test-rules-v32`, `test-terrain-height`
 
@@ -1368,6 +1368,9 @@
 - [x] (v98.1555 `js/vfx-elem-gl.js`) VFX ชุด 3: น้ำแข็ง · ลม · ดิน · อาร์เคน · แสง · มืด ยังโดนเป้าที่ 1.1–1.3 วินาที (ไฟ · น้ำ · สายฟ้า 0.66) ต้องเร่งจังหวะและดูหน้าตาทีละธาตุ
 - [x] (v98.1556) ธาตุพฤกษากับโกลาหลมีเอฟเฟกต์และเสียงของตัวเอง (`NatureGL` · `ChaosGL` ใน `js/vfx-elem-gl.js`) · การ์ดเวทแสดงภาพตามธาตุของการ์ด (`EL_FX` ใน `js/flat-battle.js`) เดิมการ์ดแสงและมืดยืมภาพอาร์เคน
 - [x] (v98.1560) เวท 5 ระดับครบ 11 ธาตุ ผูกกับการ์ด ไอเทม มอนสเตอร์ บอส และสกิลเพื่อนร่วมทีม (`js/vfx-great-gl.js` · `SPELL_LEVEL` ใน `js/flat-battle.js` · วิธีทำ `.claude/skills/spell-vfx-levels`) · หินถล่มใช้ดินระดับ 3 แบบตกจากฟ้า
+- [x] (v98.1562 `js/vfx-sig-gl.js`) ท่าประจำตัวพระเอก/นางเอก 4 ท่าและท่ากระโดดเข้าหามีภาพของตัวเอง
+- [x] (v98.1562 `js/vfx-ally-gl.js`) สกิลประจำตัวของเพื่อนสายอาวุธ 5 คนมีภาพของตัวเอง
+- [ ] วัด FPS เวทระดับ 4–5 บนมือถือจริง
 - [ ] เวทระดับ 4–5: วัด FPS บนมือถือจริง
 - [ ] ท่าพิเศษ (sigHeavy · sigLight · diveTrail) ยังวาดด้วย canvas 2D → ทำเป็น WebGL
 - [x] เสียงเฉพาะ: ทุกธาตุ · ท่าทั่วไป · ติดสถานะ · ดาเมจไหม้/พิษ · Encounter — เล่นในการต่อสู้จริง (v98.1241 / v98.1266)
