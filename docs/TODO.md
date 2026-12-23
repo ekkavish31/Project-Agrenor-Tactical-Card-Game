@@ -949,8 +949,8 @@
 - [ ] (สแกน v98.1279 · 1 ธ.ค. 2026) ภาพที่มีแต่ไม่มีที่ใช้ 42 ไฟล์ (ไม่นับดัชนี/manifest):
   - ✅ (v98.1282 เชื่อมแล้ว) ผิวหน้าผา `terrain/cliff/` 11 แบบ (basalt-columns · cave-wet · crystal-vein · granite · granite-moss · ice-wall · ivy · limestone · mesa · moss-heavy · rubble-face) → ผนังข้างที่สูงในสนามรบตามไบโอม
   - ✅ (v98.1282 เชื่อมแล้ว) ลายพื้น `terrain/decal/` 7 แบบ (cracks · flowers · leaves · moss-patch · mushrooms · pebbles · rubble) → โปรยบนช่องสนามรบ · `terrain/hill-textures.*` (เก่า)
-  - UI: `ui/ground/ring-ally|foe` (วงใต้ตัวละคร) · `ui/arrows/face-ne|nw|se|sw` (ลูกศรทิศที่หัน) · `ui/battle-compass-frame|rose` · `ui/cardbook2-flip1|2` (พลิกหน้าสมุด) · `ui/cursor-target.svg` · `ui/return-village-v34` · `ui/mip-sit-source|mip-rest-source` (ภาพต้นฉบับ)
-  - ไอคอนปุ่มแบบเก่า (ถอดระบบปุ่มเก่าแล้ว §27): `action-chest|deck|orders` · `ui-bag|develop|map`
+  - UI: `ui/ground/ring-ally|foe` (วงใต้ตัวละคร) · `ui/arrows/face-ne|nw|se|sw` (ลูกศรทิศที่หัน) · `ui/battle-compass-frame|rose` · `ui/cursor-target.svg` · `ui/mip-sit-source|mip-rest-source` (ภาพต้นฉบับ)
+  - ไอคอนปุ่มแบบเก่า (ถอดระบบปุ่มเก่าแล้ว §27): `action-chest|deck|orders` (`ui-bag|develop|map` ลบแล้ว v98.1570)
   - การ์ด: `cards/portraits/en-pumpkinBoss` (ภาพบอสฟักทองบนการ์ด) · `cards/src/frame-gold-master` (ต้นฉบับกรอบ)
 
 ## 27. ถอดระบบปุ่มกดเก่า (12 พ.ย. 2026 · v98.434 · รอผู้ใช้อนุมัติขั้น 1) — ดู docs/LEGACY-BUTTON-SYSTEM-TH.md
