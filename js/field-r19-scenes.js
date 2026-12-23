@@ -11,6 +11,9 @@
     grass: { ground: ['grass-lush', 'grass-worn', 'dirt'], tint: [.96, .95, .72], rock: ['#9c927e', '#aca18a', '#887f6e'], moss: ['#73863e', .6], grass: 1.3, beyond: '#37452a', cover: 'grass', slow: 'mud' },
     town: { ground: ['grass-lush', 'grass-worn', 'dirt'], tint: [.96, .93, .72], rock: ['#b5a88f', '#c3b69b', '#a3977f', '#b8a98a'], moss: ['#7b8a46', .4], grass: .9, beyond: '#4b4a36', cover: 'grass', slow: 'mud' },
     mine: { ground: ['mine-floor', 'scree', 'cave-floor'], tint: [1.0, .90, .80], rock: ['#7b6b60', '#8a786a', '#6a5c55', '#75655c'], moss: ['#8a5a86', .22], grass: 0, beyond: '#120d10', cover: 'mushrooms', slow: 'mud' },
+    swamp: { ground: ['swamp', 'moss', 'mud-wet'], tint: [.98, .98, .84], rock: ['#7c7a6a', '#8b8875', '#6c6b5e', '#85806c'], moss: ['#5f7638', .95], grass: 1.5, beyond: '#262f24', haze: '#7f8a72', cover: 'fern', slow: 'mud', water: 'swamp', waterTint: '#5f7352', leaf: 0xb8c08a, leafIn: 0xc4c8a4 },
+    snow: { ground: ['snow-thin', 'snow-deep', 'snow-trampled'], tint: [1.0, 1.02, 1.05], rock: ['#8b93a0', '#9aa2ae', '#7c8492', '#969daa'], moss: ['#dfe9f4', 1.15], grass: .22, beyond: '#5a6878', haze: '#c3d0dc', cover: 'grass', slow: 'snow', snow: 1, dirt: 'snow-trampled', waterTint: '#7fa6bc', leaf: 0xe2dcc8 },
+    sand: { ground: ['sand-coarse', 'clay-cracked', 'sand-ripple'], tint: [1.06, .98, .82], rock: ['#c09a6c', '#cda97c', '#ad885c', '#c6a072'], moss: ['#dcc08c', .55], grass: .16, beyond: '#6b5638', haze: '#d9c49a', cover: 'grass', slow: 'sand', dirt: 'dirt-orange', leaf: 0xd8c07c, leafIn: 0xcfc08a },
     crater: { ground: ['basalt', 'ash', 'scree'], tint: [1.02, .93, .90], rock: ['#5d5257', '#6b5d60', '#4c4449', '#746263'], moss: ['#8d8480', .45], grass: 0, beyond: '#140c0f', cover: 'shards', slow: 'ember' }
   };
   const S = {
@@ -26,14 +29,25 @@
     goatStreet: { land: 'town', light: 'day', paved: () => true, far: 'houses' }
   };
   root.FieldR19Scenes = S;
-  const q = new URLSearchParams(location.search), id = q.get('scene'), T = S[id], map = T && root.SetPieces?.get(id);
-  if (!map || q.get('look') === '2d' || q.get('edit') === '1') return;
+  /* random fields: how each land of js/field-host.js is dressed · the place of a boss (?poi=) changes it */
+  const WILD = { grass: { land: 'grass', far: 'meadow' }, forest: { land: 'forest', far: 'forest', leaf: 0xc2c284 }, hills: { land: 'hills', far: 'pines', leaf: 0xf0d890 }, swamp: { land: 'swamp', far: 'swamp' }, snow: { land: 'snow', far: 'snow' }, sand: { land: 'sand', far: 'desert' } };
+  function wild(q, map) {
+    const biome = WILD[q.get('biome')] ? q.get('biome') : 'grass', poi = q.get('poi') || map?.poi, T = { ...WILD[biome], light: q.get('night') === '1' || map?.night ? 'night' : 'day', auto: 1 };
+    const road = (u, v) => { const F = root.FieldHeight, i = (v + F.R) * F.n + u + F.R; return u >= -F.R && u <= F.R && v >= -F.R && v <= F.R && !!F.map.flat[i] && !F.map.water?.[i] };
+    T.paved = (u, v) => poi === 'town'; if (biome !== 'snow' || poi) T.path = road;
+    if (poi === 'mine') Object.assign(T, { land: 'mine', light: 'mine', far: 'cave', pillar: 'mine', crystals: '#8d5bd0', path: road, lights: [[0, 0, 2.2, 'warm'], [-5, 5, 1.6, 'warm'], [5, -5, 1.6, 'violet'], [-6, -6, 1.6, 'violet'], [6, 6, 1.6, 'warm']] });
+    if (poi === 'ruin') T.pillar = 'shrine'; if (poi === 'town') T.far = 'houses';
+    if (poi === 'patch') T.path = (u, v) => { const R = root.FieldR; return (u + R) % 3 !== 2 && Math.abs(u) < R && Math.abs(v) < R };
+    return { ...T, id: 'wild-' + biome + (poi ? '-' + poi : ''), poi };
+  }
+  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && id && root.SetPieces?.get(id), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
+  if (q.get('look') === 'r18' || q.get('look') === '2d' || q.get('edit') === '1') return;
   if (q.get('look') !== 'r19') {   /* a machine that draws 3D on its processor would need a quarter of a minute per view: it keeps the 2D field */
     try { const gl = document.createElement('canvas').getContext('webgl2'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'), n = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : ''; gl?.getExtension('WEBGL_lose_context')?.loseContext(); if (!gl || /swiftshader|llvmpipe|software|basic render/i.test(n)) return } catch (e) { return }
   }
-  root.FieldR19 = { ...LANDS[T.land], ...T, id, map };
+  root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
   let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* same questions and answers as the R18 field (js/field-r18.js), so js/field-host.js has one way in */
-  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1558';
+  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1567';
   addEventListener('DOMContentLoaded', () => add('js/vendor/three-glb.js' + v).then(() => add('js/field-r19.js' + v, true)).catch(e => { console.warn('field-r19', e); A.settle(false) }));
   setTimeout(() => A.settle(false), q.get('look') === 'r19' ? 25000 : 12000);   /* never hold the fight back for a slow line: the 2D field shows, and turns into the 3D one when it is there */
 })(window);

@@ -2218,24 +2218,6 @@
    "artRevision": "v16"
   },
   {
-   "id": "prop-pillar",
-   "file": "assets/tactics/pillar.webp",
-   "category": "tactics-props",
-   "status": "final",
-   "size": [
-    600,
-    900
-   ],
-   "transparent": true,
-   "subject": "isometric weathered stone pillar for a quarry tile",
-   "prompt": "Clean cel-shaded fantasy game sprite matching the reference art style, full object visible, centred, nothing cropped. Subject: isometric weathered stone pillar for a quarry tile. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "pivot": [
-    0.62,
-    0.95
-   ],
-   "usedIn": "สนามเหมืองหินร้าง"
-  },
-  {
    "id": "prop-ruins-stone-arch-v01",
    "file": "assets/tactics/ruins-stone-arch-v01.webp",
    "category": "tactics-props",
@@ -6386,26 +6368,6 @@
    "artRevision": "20261106-132337"
   },
   {
-   "id": "prop-pine",
-   "file": "assets/tactics/props/pine.webp",
-   "category": "battle-scenery",
-   "status": "final",
-   "size": [
-    444,
-    640
-   ],
-   "transparent": true,
-   "subject": "ต้นสน",
-   "prompt": "Use case: stylized-concept. Asset type: ONE isolated isometric fantasy tactics battlefield prop. Reference images are rendering/material style references ONLY. Subject: a tall layered evergreen pine tree with a visible brown trunk and roots. Rich hand-painted fantasy game art, crisp readable silhouette, tactile materials, soft upper-left sunlight and ambient occlusion within the object. Elevated isometric 30-degree camera, base centered near bottom, entire object inside canvas with 5% padding. Genuine transparent background, no floor patch, no cast shadow on background, no characters, no text, no card frame, no UI, no extra objects. Match style of existing painted tree and rock assets.",
-   "usedIn": "วัตถุในสนาม (กีดขวาง)",
-   "pivot": [
-    0.5,
-    0.95
-   ],
-   "note": "ตอนนี้วาดด้วยโค้ด (tactics-scenery.js)",
-   "artRevision": "v21"
-  },
-  {
    "id": "prop-standstone",
    "file": "assets/tactics/props/standstone.webp",
    "category": "battle-scenery",
@@ -6837,26 +6799,6 @@
    "transparent": true,
    "subject": "ดอกไม้",
    "prompt": "Use case: stylized-concept. ONE isolated small ground decoration for isometric fantasy tactics battlefield: a small loose cluster of wild yellow, white and pink forest flowers with slender stems. Elevated 30-degree isometric view, tactile detailed hand-painted natural fantasy materials matching reference rock. Broad readable silhouette, close framing with small padding, entire object visible, base centered at bottom. Genuine transparent background, no ground patch, no cast shadow, no scene, no characters, no text, no frame or UI.",
-   "usedIn": "ของตกแต่งพื้น (เดินผ่านได้)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "v21",
-   "pivot": [
-    0.5,
-    0.95
-   ]
-  },
-  {
-   "id": "decor-mushrooms",
-   "file": "assets/tactics/decor/mushrooms.webp",
-   "category": "battle-scenery",
-   "status": "final",
-   "size": [
-    630,
-    640
-   ],
-   "transparent": true,
-   "subject": "เห็ด",
-   "prompt": "Use case: stylized-concept. ONE isolated small ground decoration for isometric fantasy tactics battlefield: three red-brown forest mushrooms with pale stems in a small cluster. Elevated 30-degree isometric view, tactile detailed hand-painted natural fantasy materials matching reference rock. Broad readable silhouette, close framing with small padding, entire object visible, base centered at bottom. Genuine transparent background, no ground patch, no cast shadow, no scene, no characters, no text, no frame or UI.",
    "usedIn": "ของตกแต่งพื้น (เดินผ่านได้)",
    "note": "ตอนนี้วาดด้วยโค้ด",
    "artRevision": "v21",
@@ -48138,54 +48080,6 @@
     ],
     "flipX": false
    }
-  },
-  {
-   "id": "terrain-diorama-wood",
-   "file": "assets/terrain/diorama/wood.webp",
-   "category": "battle-field",
-   "status": "planned",
-   "size": [
-    256,
-    256
-   ],
-   "transparent": false,
-   "subject": "wooden planks for bridges and boardwalks (planks run left-right)",
-   "prompt": "Seamless tileable square texture, top-down orthographic, hand-painted fantasy RPG style matching the existing diorama ground textures (assets/terrain/diorama/grass.webp), even lighting, no shadows baked in, no text. Subject: weathered wooden bridge planks running left to right, dark seams, a few nails.",
-   "usedIn": "สนามรบแผนที่โลก (battle-field.html)",
-   "note": "v96: ตอนนี้วาดด้วยโค้ด ใส่ไฟล์แล้วเกมใช้ทันที",
-   "artRevision": "v96"
-  },
-  {
-   "id": "terrain-diorama-brick",
-   "file": "assets/terrain/diorama/brick.webp",
-   "category": "battle-field",
-   "status": "planned",
-   "size": [
-    256,
-    256
-   ],
-   "transparent": false,
-   "subject": "stone brick wall face for forts and broken walls (also the vertical faces)",
-   "prompt": "Seamless tileable square texture, top-down orthographic, hand-painted fantasy RPG style matching the existing diorama ground textures (assets/terrain/diorama/grass.webp), even lighting, no shadows baked in, no text. Subject: grey fortress stone bricks in offset rows, worn mortar, a little moss.",
-   "usedIn": "สนามรบแผนที่โลก (battle-field.html)",
-   "note": "v96: ตอนนี้วาดด้วยโค้ด ใส่ไฟล์แล้วเกมใช้ทันที",
-   "artRevision": "v96"
-  },
-  {
-   "id": "terrain-diorama-slab",
-   "file": "assets/terrain/diorama/slab.webp",
-   "category": "battle-field",
-   "status": "planned",
-   "size": [
-    256,
-    256
-   ],
-   "transparent": false,
-   "subject": "large worn flagstones for fort tops and stone stairs",
-   "prompt": "Seamless tileable square texture, top-down orthographic, hand-painted fantasy RPG style matching the existing diorama ground textures (assets/terrain/diorama/grass.webp), even lighting, no shadows baked in, no text. Subject: large worn grey flagstones, cracks, moss in the joints.",
-   "usedIn": "สนามรบแผนที่โลก (battle-field.html)",
-   "note": "v96: ตอนนี้วาดด้วยโค้ด ใส่ไฟล์แล้วเกมใช้ทันที",
-   "artRevision": "v96"
   },
   {
    "id": "prop-cactus",

@@ -1,6 +1,6 @@
 /* v98.1562 · THE SIGNATURE MOVES of the two leads and the leap, each with a picture of its own (before, they borrowed the knife, the sword, the dark spell, the lightning and the spear, pressed into .65 s).
    Brother: gold steel. sigLightM = two crossing cuts, then the cuts burn open · sigHeavyM = one great cleave that splits the ground behind the target.
-   Sister: blue and violet starlight. sigLightF = an arrow of light that bends after its target and winds round it · sigHeavyF = a star that falls, a wave over the ground, and stakes of light that pin everyone in it.
+   Sister: blue and violet starlight. sigLightF = an arrow of light, straight and fast, that winds round its target · sigHeavyF = a star that falls, a wave over the ground, and stakes of light that pin everyone in it.
    diveTrail = the air torn open behind a leap, and the dust where it lands.
    SigGL.draw(kind, g, e, t01, p, a, cw) · SigGL.timing(kind, level) → {cast, hit, life} in ms · level 1 = a second target caught by the same blow: only what reaches him. */
 (function (root) {
@@ -127,7 +127,7 @@ void main(){
 #endif
 
 #ifdef ARROW
- vec2 hand=u_caster,chest=u_target+vec2(0.,-118.),d0=chest-hand;float D=length(d0);vec2 dir=d0/max(D,1.),nor=vec2(-dir.y,dir.x);if(nor.y>0.)nor=-nor;float bend=min(150.,D*.34);
+ vec2 hand=u_caster,chest=u_target+vec2(0.,-118.),d0=chest-hand;float D=length(d0);vec2 dir=d0/max(D,1.),nor=vec2(-dir.y,dir.x);if(nor.y>0.)nor=-nor;const float bend=0.;   // the way is straight (user, 23 Dec 2026)
  if(u_t<u_cast&&u_small<.5){   // starlight drawn into the hand, and the arrow forming there
   float g=u_t/u_cast;vec2 z=px-hand;float r=length(z),an=atan(z.y,z.x),n=fbm(vec3(cos(an+r*.02-t*3.)*2.2,sin(an+r*.02-t*3.)*2.2,r*.018+t*3.)),R=mix(150.,34.,g);
   sum+=pal(sat(.3+.5*n))*smoothstep(.50,.72,n)*smoothstep(R,R*.35,r)*smoothstep(6.,24.,r)*.95*g*(1.-.5*me);
@@ -135,11 +135,11 @@ void main(){
   float x=dot(z,dir),y=dot(z,nor),L=160.*g;sum+=(u_hot.rgb*exp(-y*y/(9.*g+.5))+u_mid.rgb*exp(-abs(y)/7.)*.5)*smoothstep(-L*.55,-L*.1,x)*(1.-smoothstep(L*.5,L,x))*g*g;
  }
  float k0=sat((u_t-u_cast)/max(u_hit-u_cast,.01));
- if(u_t>=u_cast&&a<.42&&u_small<.5){   // the flight: it swings out and bends in after him; two strands wind behind it
+ if(u_t>=u_cast&&a<.42&&u_small<.5){   // the flight: straight at him; two strands run out behind it to a wedge
   float best=1e5,tt=0.,sg=1.;vec2 prev=hand;for(int i=1;i<=14;i++){float f=float(i)/14.;vec2 pt=hand+d0*f+nor*bend*sin(3.14159*f)*(1.-.35*f);vec2 v=pt-prev;float pr=sat(dot(px-prev,v)/max(dot(v,v),.01));vec2 o=px-prev-v*pr;float dd=length(o);if(dd<best){best=dd;tt=(float(i-1)+pr)/14.;sg=sign(v.x*o.y-v.y*o.x);}prev=pt;}
   float he=a<0.?pow(k0,1.35):1.,back=(he-tt)*D,y=best*sg,gone=exp(-A*9.);
-  if(back>-20.){float n=fbm(vec3(tt*D*.012-t*3.,y*.05,t)),w=(5.+15.*sat(back/260.))*(1.-smoothstep(200.,620.,back)*.6),fade=exp(-max(back,0.)/310.)*smoothstep(-20.,4.,back)*gone;
-   float s1=sin(tt*D*.030-t*16.)*w*1.3,s2=-s1;
+  if(back>-20.){float n=fbm(vec3(tt*D*.010-t*12.,y*.13,t)),w=(5.+15.*sat(back/260.))*(1.-smoothstep(200.,620.,back)*.6),fade=exp(-max(back,0.)/310.)*smoothstep(-20.,4.,back)*gone;
+   float s1=w*.62,s2=-s1;
    sum+=(pal(.85)*exp(-pow((y-s1)/4.6,2.))+pal(.55)*exp(-pow((y-s2)/5.6,2.)))*fade*(.45+.9*n)*1.15+pal(sat(.2+.5*n))*exp(-pow(y/(w*2.1),2.))*smoothstep(.34,.66,n)*fade*.75;}
   if(a<0.){vec2 h1=hand+d0*he+nor*bend*sin(3.14159*he)*(1.-.35*he),h2=hand+d0*(he-.03)+nor*bend*sin(3.14159*(he-.03))*(1.-.35*(he-.03)),dv=normalize(h1-h2+.001),z=px-h1;float x=dot(z,dv),y2=dot(z,vec2(-dv.y,dv.x)),bk=max(-x,0.);
    float head=exp(-pow(y2/(2.+.17*min(bk,60.)*(1.-smoothstep(40.,120.,bk))+1.6),2.))*(1.-smoothstep(-2.,6.,x))*(1.-smoothstep(50.,135.,bk));sum+=u_hot.rgb*head*1.5+u_mid.rgb*exp(-dot(z,z)/3200.)*.55+star(z/34.,t,1.)*.8;}
