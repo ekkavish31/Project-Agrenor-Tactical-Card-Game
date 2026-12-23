@@ -1,6 +1,6 @@
 ---
 name: agrenor-battle-map
-description: สร้างหรือปรับฉากต่อสู้ตายตัว (set-piece) ของ Agrenor ให้เน้น tactic และเป็นภาพ 3D แบบ R19 ดินปั้นมินิเอเจอร์ ตั้งแต่ออกแบบผัง ให้บอทเทียบแผนการเล่น จัดวางของให้ต่อกัน จนตรวจภาพ 4 มุมกล้อง ใช้เมื่อขอ "ฉากต่อสู้ใหม่", "แมพต่อสู้", "สนามต่อสู้ R19", "ผังเน้น tactic", "แก้สนามบอส", "set-piece" ไม่ใช้กับแมพเมือง (agrenor-town-gen) ภายในสถานที่ (agrenor-inside-map) หรือสนามสุ่ม ซึ่งยังเป็นภาพเดิม
+description: สร้างหรือปรับฉากต่อสู้ตายตัว (set-piece) ของ Agrenor ให้เน้น tactic และเป็นภาพ 3D แบบ R20 ดินปั้นมินิเอเจอร์ ตั้งแต่ออกแบบผัง ให้บอทเทียบแผนการเล่น จัดวางของให้ต่อกัน จนตรวจภาพ 4 มุมกล้อง ใช้เมื่อขอ "ฉากต่อสู้ใหม่", "แมพต่อสู้", "สนามต่อสู้ R19", "ผังเน้น tactic", "แก้สนามบอส", "set-piece" ไม่ใช้กับแมพเมือง (agrenor-town-gen) ภายในสถานที่ (agrenor-inside-map) · สนามสุ่มใช้หน้าตา R20 เดียวกันจากตาราง WILD
 ---
 
 # Agrenor battle map
@@ -15,6 +15,7 @@ Ten scenes are done. Before starting, read the one nearest to yours: `convoyPass
 - Important scenes are fixed maps with **as much tactics as possible**. Layout first, 3D after it: a changed layout means dressing the place again.
 - Fields are small: 11×11 to 17×17 cells (`R` 5–8). The old 21×21 and 25×25 were too large.
 - Characters, monsters and HUD stay 2D. Each boot has its contact shadow and the body throws a shadow along the scene's sun (`js/unit-ground.js`).
+- 2D pictures that a 3D model has replaced leave the game, after checking that nothing else uses them (`js/village-painted-art.js` builds file names, so a plain search can miss one). Delete them in `agrenor-assets` and rebuild the picture lists.
 - Things **join**: cliffs, walls, fences, stairs and paving meet their neighbours. No lone stubs, no gaps at corners.
 - Shapes are rounded and in proportion to the people. The user rejects decorations that look like blocks.
 - `goatStreet` is the user's own Editor map (`set-piece-edits-v1` in the game settings). Do not redraw it.
@@ -26,7 +27,7 @@ Ten scenes are done. Before starting, read the one nearest to yours: `convoyPass
 | `js/set-pieces.js` | the map, the units, the rules; `validate(scene)`; `SCENES` lists every scene |
 | `js/field-r19-scenes.js` | how each scene is dressed: `LANDS` (ground, rock, growth) and `S[id]` (light, paths, far view, decor); the on/off rule |
 | `js/field-r19-kit.js` | sculpted pieces: rock, wall, palisade, boards, column, tent, canopy, crystals, bones, brazier … |
-| `js/field-r19.js` | builds the place, photographs it once per camera turn, cuts out what people can walk behind |
+| `js/field-r19.js` | builds the place; `js/field-live-gl.js` draws it live for the free camera of `js/field-live.js` |
 | `js/town3d/clay.js` | the clay surface, shared with the 3D town. Do not change it for one battle |
 | `js/field-host.js`, `js/town-battle.js` | draw the fight on top; the plain code-drawn field is the fallback |
 | `docs/SET-PIECES-TH.md` | every field of a scene and the table of scenes |

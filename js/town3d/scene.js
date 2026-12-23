@@ -64,6 +64,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
     if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
     if (site?.blocks) info[n].blocks = site.blocks.map(B => ({ role: B.role, x: B.x, z: -B.y, w: B.w, d: B.d, r: B.r }));
+    if (site?.floors?.length) info[n].floors = site.floors.map(F => ({ x: F.x, z: -F.y, w: F.w, d: F.d, h: F.z }));   // what a foot can stand on: door steps, porches, decks
   }
   return { MODELS, info };
 }
@@ -277,17 +278,28 @@ export function thinFoliage(geo, keep) {
 
 // ---- walk blocks: every placed model's site.json blocks (boxes and circles) in world metres, for collision.
 // Returns { hit(x, z, r) → true when a circle of radius r at (x, z) overlaps a block }.
+// v98.1564 · and the floors of the same files (door steps, porches, decks), so people walk up them instead of sinking in (user, 23 Dec 2026):
+//   floor(x, z)            height of what is stood on there (0 = the ground)
+//   ground(x, z)           the same with each edge drawn out into a short slope: the height a walker's feet are drawn at
+//   climb(ax, az, bx, bz)  false when the straight way between two points goes up or down more than a foot can (CLIMB)
+//   raised(x, z, d)        is any floor within d metres?
+const CLIMB = 0.42, EDGE = 0.16, SUNK = -0.04;   // SUNK: buildings stand 4 cm in the ground (buildTown)
 // no grass tufts on the home farm's crop tiles
 function offTiles(L, mask) {
   const T = (L.fields || []).filter(f => f.tiles); if (!T.length) return mask;
   return (x, z) => mask(x, z) && !T.some(({ c, h, ax: [u, v] }) => Math.abs((x - c[0]) * u[0] + (z - c[1]) * u[1]) < h[0] && Math.abs((x - c[0]) * v[0] + (z - c[1]) * v[1]) < h[1]);
 }
 export function townBlocks(L, info) {
-  const B = [], cell = 8, grid = new Map(), key = (i, j) => i * 4096 + j;
+  const F = [], fgrid = new Map(), B = [], cell = 8, grid = new Map(), key = (i, j) => i * 4096 + j;
   const put = (b, x0, z0, x1, z1) => { for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++) for (let j = Math.floor(z0 / cell); j <= Math.floor(z1 / cell); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b) } };
   const place = (m, x, z, a, s = 1, trunkOnly = false) => {
     const I = info[m], from = B.length; if (!I) return [];
     const c = Math.cos(a), sn = Math.sin(a), tr = (bx, bz) => [x + (bx * c + bz * sn) * s, z + (-bx * sn + bz * c) * s];   // three.js rotation.y
+    for (const f of I.floors || []) {
+      const [cx, cz] = tr(f.x, f.z), hx = f.w / 2 * s, hz = f.d / 2 * s, h = f.h * s + SUNK, e = Math.abs(hx * c) + Math.abs(hz * sn) + 1, g = Math.abs(hx * sn) + Math.abs(hz * c) + 1; if (h < 0.05) continue;
+      const o = { cx, cz, hx, hz, c, s: sn, h }; F.push(o);
+      for (let i = Math.floor((cx - e) / cell); i <= Math.floor((cx + e) / cell); i++) for (let j = Math.floor((cz - g) / cell); j <= Math.floor((cz + g) / cell); j++) { const k = key(i, j); (fgrid.get(k) || fgrid.set(k, []).get(k)).push(o) }
+    }
     const list = I.blocks?.length ? I.blocks : [{ x: (I.min[0] + I.max[0]) / 2, z: (I.min[1] + I.max[1]) / 2, w: (I.max[0] - I.min[0]) * 0.8, d: (I.max[1] - I.min[1]) * 0.8 }];
     for (const k of list) {
       if (k.role === 'deck' || k.role === 'floor') continue;
@@ -313,8 +325,16 @@ export function townBlocks(L, info) {
     }
     return false;
   };
+  const NONE = [], floorsAt = (x, z) => F.length ? fgrid.get(key(Math.floor(x / cell), Math.floor(z / cell))) || NONE : NONE;
+  const off = (f, x, z) => { const dx = x - f.cx, dz = z - f.cz; return Math.hypot(Math.max(Math.abs(dx * f.c - dz * f.s) - f.hx, 0), Math.max(Math.abs(dx * f.s + dz * f.c) - f.hz, 0)) };   // metres outside the floor
+  const floor = (x, z) => { let h = 0; for (const f of floorsAt(x, z)) if (f.h > h && off(f, x, z) < 0.02) h = f.h; return h };
+  const ground = (x, z) => { const l = floorsAt(x, z); if (!l.length) return 0; const at = floor(x, z); let h = at;
+    for (const f of l) if (f.h > h && f.h - at <= CLIMB) { const d = off(f, x, z); if (d < EDGE) h = Math.max(h, at + (f.h - at) * (1 - d / EDGE)) } return h };
+  const raised = (x, z, d = 0) => floorsAt(x, z).some(f => off(f, x, z) <= d);   // d up to 1 m (the margin the floors are filed with)
+  const climb = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1)); let h = floor(ax, az);
+    for (let k = 1; k <= n; k++) { const q = floor(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (Math.abs(q - h) > CLIMB) return false; h = q } return true };
   // add / drop: a thing that comes or goes while playing (the home farm, farm3d.js) · call NAV.refresh for the ground under it
-  return { hit, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
+  return { hit, floor, ground, climb, raised, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
 }
 
 // ---- land plot painter (18 Dec 2026 · towngen lotPlan): yard surfaces, edges and footpath materials on the ground canvas.
