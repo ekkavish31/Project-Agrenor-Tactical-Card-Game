@@ -3,7 +3,7 @@
    elsewhere a villager answers with a speech bubble. The Fernvale guild came first: its door used to lead to an interior.js room with this window. */
 (function (root) {
   'use strict';
-  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild'];
+  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn'];
   if (!PLACES.includes(KIND) || !root.PlaceServices) return;
   const L = root.VillageLife, CLK = root.VillageClock, MIND = root.Mind || null;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,7 +18,7 @@
     get S() { return S }, set S(v) { S = v }, get modalOpen() { return modalOpen }, set modalOpen(v) { modalOpen = v }, get talkingTo() { return talkingTo }, set talkingTo(v) { talkingTo = v },
     get dlg() { return dlg }, set dlg(v) { dlg = v; if (v) v.dataset.keyOwner = '1' },   /* data-key-owner: the page stops walking while the window is up */
     hero, people, L, CLK, KIND, OWNER: null, VISIT: false, MIND, hud: {}, hudSync: () => { }, toast, esc, fill, heroName, close, faceOf: (du, dv) => faceOf(du, dv),
-    leave: () => { }, farmDo: () => null, syncPeople: () => { }, resetRoom: () => { }, wait: ms => new Promise(r => setTimeout(r, ms)), workPanel
+    leave: () => { }, farmDo: () => null, syncPeople: () => { }, resetRoom: () => root.PlacePeople?.refresh?.(), wait: ms => new Promise(r => setTimeout(r, ms)), workPanel
   });
   function workPanel(a) {
     const jobs = MIND.canWork(a.p.id, a.p.benched), JOBS = root.VillageLines.JOBS;
@@ -33,5 +33,11 @@
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return }
     if (/^[1-9]$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) { const b = dlg.querySelectorAll('.acts button')[+e.key - 1]; if (b && !b.disabled) { e.preventDefault(); b.click() } }
   }, true);
-  root.PlaceTalk = { open(a, h, face) { a.id = a.p.id; if (h) { hero.u = h.u; hero.v = h.v } if (face) faceOf = face; SV.talk(a) }, options: a => { a.id = a.p.id; return SV.personOptions(a) }, isOpen: () => !!dlg || modalOpen, talkingTo: () => talkingTo, close };
+  /* v98.1589 · services the place runs itself, asked for at a station (village-place.html use()) → true when it was one of them */
+  const LOCAL = KIND !== 'inn' ? {} : {
+    bar: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'marta'); if (a) root.PlaceTalk.open(a); else toast('มาร์ธาเข้านอนแล้ว กลับมาตอนเช้านะ (5:00)') },
+    room: () => SV.rest(10), party: () => SV.partyPanel()
+  };
+  const local = id => { if (!LOCAL[id]) return false; if (!dlg && !modalOpen) LOCAL[id](); return true };
+  root.PlaceTalk = { local, has: id => !!LOCAL[id], open(a, h, face) { a.id = a.p.id; if (h) { hero.u = h.u; hero.v = h.v } if (face) faceOf = face; SV.talk(a) }, options: a => { a.id = a.p.id; return SV.personOptions(a) }, isOpen: () => !!dlg || modalOpen, talkingTo: () => talkingTo, close };
 })(globalThis);

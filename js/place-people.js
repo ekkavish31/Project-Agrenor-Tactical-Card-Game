@@ -18,11 +18,20 @@
     if (PLACE === 'home') return at === 'home' || at === 'custom-mvqgnp43';
     return at === PLACE;
   }
+  /* v98.1589 · a map with M.spots seats people by the tag of their schedule (bar · stage · table …); the innkeeper works behind the counter. A benched companion rests at a table. */
+  function spotFor(p, hour, taken) {
+    const all = root.PLACE_SPOTS?.() || []; if (!all.length) return null;
+    const tag = p.benched ? 'table' : p.id === 'marta' ? 'work' : (p.sched || []).find(([a, b]) => hour >= a && hour < b)?.[3], free = all.filter(s => !taken.has(s) && (s.tag === tag || !['work', 'stage'].includes(s.tag)));   /* nobody else behind the counter or on the stage */
+    const own = free.filter(s => s.tag === tag), from = own.length ? own : free; return from.length ? from[hash(p.id) % from.length] : null;
+  }
+  const resting = S => PLACE === 'inn' ? (S.bench || []).filter(b => !root.Mind?.away?.(b.key)).map(b => ({ ...(L().P[b.key] || { id: b.key, name: b.name, role: 'เพื่อนร่วมทาง', look: { coat: '#5a6a8a', hair: '#3a2a1a', hat: 'none', weapon: 'sword' }, lines: { day: ['พักอยู่ที่โรงแรม พร้อมออกเดินทางเมื่อเจ้าเรียก'] } }), benched: true })) : [];
   function sync(blocked) {
     const Lf = L(), C = CLK(); if (!Lf || !C) return; const n = C.read(), S = Lf.save();
-    const want = Object.values(Lf.P).filter(p => here(p, n.day, n.hour, S)).slice(0, 8);
+    const seats = (root.PLACE_SPOTS?.() || []).length, rest = resting(S), want = [...rest, ...Object.values(Lf.P).filter(p => here(p, n.day, n.hour, S) && !rest.some(b => b.id === p.id))].slice(0, seats ? 14 : 8);
+    const taken = new Set(people.filter(a => want.some(p => p.id === a.p.id)).map(a => a.spot).filter(Boolean));
     people = want.map((p, i) => {
       const old = people.find(x => x.p.id === p.id); if (old) return old;
+      const seat = spotFor(p, n.hour, taken); if (seat) { taken.add(seat); return { p, u: seat.u, v: seat.v, face: seat.face || 'SW', act: seat.act || '', spot: seat, phase: i * 1.7, goal: null, wait: 1e9, pinned: true } }
       // a stable free spot near the middle of the floor for each person
       /* v98.586 · a map can pin a person to a spot (village-place.html M.npcSpots → window.PLACE_NPC_SPOTS): they stand there, turn to the hero, never stroll */
       const pin = (root.PLACE_NPC_SPOTS?.() || {})[p.id]; if (pin) return { p, u: pin.u, v: pin.v, face: pin.face || 'SW', phase: i * 1.7, goal: null, wait: 1e9, pinned: true };
@@ -62,7 +71,7 @@
       const a = people[pi], moving = mv[pi], pt = project(a.u, a.v);
       out.push({ y: pt.y, wu: a.u, wv: a.v, npc: a.p.id, draw: () => {
         g.fillStyle = 'rgba(20,30,20,.35)'; g.beginPath(); g.ellipse(pt.x, pt.y, 14, 6, 0, 0, 7); g.fill();
-        root.VillagerDraw(g, a.p.look || {}, pt.x, pt.y, t, { walking: moving, face: root.PLACE_VIEW ? root.PLACE_VIEW.face(a.face) : a.face, phase: a.phase, poseAdj: true, scale: castScale('npc:' + a.p.id) });
+        root.VillagerDraw(g, a.p.look || {}, pt.x, pt.y, t, { walking: moving, face: root.PLACE_VIEW ? root.PLACE_VIEW.face(a.face) : a.face, phase: a.phase, act: a.act || '', poseAdj: true, scale: castScale('npc:' + a.p.id) });
         if (questNpc(a.p.id)) mark(g, pt, t, castScale('npc:' + a.p.id));
 
       } });
@@ -118,5 +127,5 @@
   /* v98.1483 · walk up to a villager of this place by id and talk (the quest tracker's "เดินอัตโนมัติ" and the developer autoplay bot) */
   function approachId(id, ctx) { const a = people.find(x => x.p.id === id); if (!a) return false; if (ctx) CTX = ctx; if (!CTX) return false;
     if (Math.hypot(CTX.hero.u - a.u, CTX.hero.v - a.v) > REACH) { approach = { a, next: 0 }; CTX.go(a.u, a.v) } else { approach = null; talkTo(a) } return true }
-  root.PlacePeople = { cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), actors: () => people, state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
+  root.PlacePeople = { refresh: () => { people = []; lastSync = 0 }, cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), actors: () => people, state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
 })(globalThis);

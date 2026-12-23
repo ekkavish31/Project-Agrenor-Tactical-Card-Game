@@ -25,7 +25,7 @@ let bad = 0; const fail = (...a) => { bad++; console.log('FAIL', ...a) }, f2 = x
   }
   console.log(list.length + ' pieces measured');
 
-  await p.evaluate(() => { window.__got = []; addEventListener('message', e => { if (e.data?.source === 'project-a-place' && /action|leave/.test(e.data.type)) __got.push(e.data.type + ':' + (e.data.id || '')) }) });
+  await p.evaluate(() => { window.__got = []; if (window.PlaceTalk) PlaceTalk.local = id => PlaceTalk.has(id) && !!__got.push('local:' + id); addEventListener('message', e => { if (e.data?.source === 'project-a-place' && /action|leave/.test(e.data.type)) __got.push(e.data.type + ':' + (e.data.id || '')) }) });
   const n = await p.evaluate(() => M.stations.length), start = await p.evaluate(() => { const { u, v, dir } = Place3D.layout.exit, d = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] }[dir]; return { u: u - d[0] * 3, v: v - d[1] * 3 } });
   for (let q = 0; q < 4; q++) for (let i = 0; i <= n; i++) {
     await p.evaluate(([q, i, n, s]) => { Place3D.still(q); PlacePeople.cancel(); Object.assign(hero, s); path = []; __got.length = 0; $('pick').hidden = true; i < n ? travel(i) : PlaceGuide.toExit() }, [q, i, n, start]);
