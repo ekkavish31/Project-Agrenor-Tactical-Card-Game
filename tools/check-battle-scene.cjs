@@ -15,8 +15,8 @@ if (!wild) for (const e of SP.validate(sc)) fail('map:', e);
   fs.mkdirSync(out, { recursive: true }); await new Promise(r => server.listen(0, r));
   const base = `http://localhost:${server.address().port}/battle-field.html?look=r19&${wild ? 'seed=' + sc.seed : 'scene=' + id}&biome=${sc.biome}${sc.poi ? '&poi=' + sc.poi : ''}&r=${sc.R}`;
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const open = async (name, size, query, rot = 0) => {
-    const p = await b.newPage({ viewport: size }); p.on('pageerror', e => fail(name, 'page error', e.message)); p.on('console', m => { if (/field-r19/.test(m.text())) fail(name, m.text().slice(0, 300)) });
+  const open = async (name, size, query, rot = 0) => {   // a frame can take seconds without a graphics card
+    const p = await b.newPage({ viewport: size }); p.setDefaultTimeout(120000); p.on('pageerror', e => fail(name, 'page error', e.message)); p.on('console', m => { if (/field-r19/.test(m.text())) fail(name, m.text().slice(0, 300)) });
     await p.addInitScript(r => { sessionStorage.setItem('agrenor-battle-turn', String(r * Math.PI / 2)); addEventListener('message', e => { if (e.data?.type === 'agrenor-battle-ready') window.__ready = 1; if (e.data?.type === 'agrenor-battle') window.__end = e.data.outcome }) }, String(rot));
     await p.goto(base + query, { waitUntil: 'commit' }); return p;
   };
