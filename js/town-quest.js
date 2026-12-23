@@ -19,7 +19,9 @@
   /* ---------- helpers ---------- */
   const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 };
   function rng(seed) { let a = seed || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
-  const loc = id => locations.find(o => o.id === id || o.action === id);
+  /* v98.1579 · in the 3D town the hero's house and the guild carry their custom ids: home = heroHome, guild = CUSTOM_PLACE — without this no ◆ and no auto walk led home */
+  const ALIAS = { guild: 'custom-mvq8veu1' };
+  const loc = id => locations.find(o => o.id === id) || (id === 'home' && locations.find(o => o.heroHome)) || (ALIAS[id] && locations.find(o => o.id === ALIAS[id])) || locations.find(o => o.action === id);
   const free = (u, v) => { try { return !blocked(u, v) } catch (e) { return false } };
   const dist = (a, b) => Math.hypot(a.u - b.u, a.v - b.v);
   const K = () => 1 / Math.max(.35, scale * zoom);
