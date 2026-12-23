@@ -1,5 +1,5 @@
 // v98.1563 · Light at the ways in of a 3D town (user, 23 Dec 2026: no building highlight / place card under the mouse, light at the entrance instead).
-// For every place: a pool of honey light on the ground at its door and a few motes rising from it.
+// For every place: a triangle of honey light with round corners on the ground, pointing into its door, and a few motes rising from it.
 // Soft all the time; `lit(P)` = pointed at, walked to or stood at → brighter. The pool's picture is js/door-glow.js (shared with the 2D village).
 //   const DG = makeDoorGlow(THREE, S, PLACES, { y })   after the ground is dressed · y = height of the pool above the ground
 //   DG.meshes → the page hands them to the lens as late light (js/town3d/clay.js), so the photograph does not blur or tone them
@@ -10,7 +10,9 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1 } = {}) {
   // added light with a little cover of its own, so that it still tints a sunny pavement instead of only washing it out
   const mat = o => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, ...o, uniforms: { uT, uPx, uLift, uNight } });
   const add = (o, order) => { o.frustumCulled = false; o.renderOrder = order; o.raycast = () => { }; o.name = 'door-glow'; S.add(o); meshes.push(o); return o };
-  const at = P => { const f = P.face, k = f[0] || f[1] ? 0.55 : 0; return [P.door.x + f[0] * k, P.door.z + f[1] * k] };
+  // the light lies in front of the door, its tip at the sill; an open place (notice board …) is pointed at from where the hero stands, a gate outward from the town
+  const away = P => { const v = P.face[0] || P.face[1] ? P.face : P.gate ? [-P.door.x, -P.door.z] : [P.stand[0] - P.door.x, P.stand[1] - P.door.z], l = Math.hypot(...v); return l > .05 ? [v[0] / l, v[1] / l] : [.7071, .7071] };
+  const at = P => { const f = away(P), k = P.gate ? 0 : 1.05; return [P.door.x + f[0] * k, P.door.z + f[1] * k] };
   const on = new Float32Array(n), aOn = new THREE.InstancedBufferAttribute(on, 1); aOn.setUsage(THREE.DynamicDrawUsage);
 
   const poolGeo = new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(-Math.PI / 2); poolGeo.setAttribute('aOn', aOn);
@@ -19,7 +21,7 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1 } = {}) {
   const VS = `uniform float uLift; attribute float aOn; varying float vOn; varying vec2 vQ; varying float vS; void main(){ vOn=aOn; vQ=uv*2.-1.; vS=instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); gl_Position.z-=uLift; }`;
   const FS = k => `varying float vOn; varying vec2 vQ; varying float vS; uniform float uT,uNight; ${DG.GLSL}
     void main(){ vec4 g=doorGlow(vQ,uT+vS); float a=g.a*${k}*(1.+.45*uNight); if(a<.004)discard; gl_FragColor=vec4(g.rgb*a,a*.30); }`;
-  const place = m => list.forEach((P, i) => { const [x, z] = at(P); m.setMatrixAt(i, M4.makeTranslation(x, y, z)) });
+  const place = m => list.forEach((P, i) => { const [x, z] = at(P), f = away(P); m.setMatrixAt(i, M4.makeRotationY(Math.atan2(f[0], f[1])).setPosition(x, y, z)) });
   place(add(new THREE.InstancedMesh(poolGeo, mat({ vertexShader: VS, fragmentShader: FS(`(${DG.IDLE.toFixed(2)}+${(1 - DG.IDLE).toFixed(2)}*vOn)`) }), n), 1));
   // the pointed-at door behind a house: its light shows faintly through the wall, so the player sees which side to walk to
   place(add(new THREE.InstancedMesh(poolGeo, mat({ vertexShader: VS, fragmentShader: FS('.42*vOn'), depthFunc: THREE.GreaterDepth }), n), 1));

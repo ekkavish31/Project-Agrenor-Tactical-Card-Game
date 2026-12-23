@@ -16,8 +16,9 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
   await p.goto(`http://localhost:${server.address().port}/village-town.html?view=2d`); await p.waitForFunction(() => window.__townDrawnAt, null, { timeout: 120000 });
   await p.waitForFunction(() => document.elementFromPoint(640, 700) === cv, null, { timeout: 60000 });   // the loading cover is gone (the camera tours the map behind it)
   await p.evaluate(() => {   // stand a few steps from the inn, its entrance on the screen; record what is stamped
-    window.__st = new Map(); const s = DoorGlow.stamp; DoorGlow.stamp = (g, x, y, on) => { __st.set(Math.round(x) + ',' + Math.round(y), on); s(g, x, y, on) };
-    const o = locations.find(o => o.id === 'inn'), d = TownUX.entryPoint(o), q = project(d.u, d.v); hero.u = d.u + 5; hero.v = d.v + 5; focusHero();
+    window.__st = new Map(); const s = DoorGlow.stamp; DoorGlow.stamp = (g, x, y, on, du, dv) => { __st.set(Math.round(x) + ',' + Math.round(y), on); s(g, x, y, on, du, dv) };
+    const o = locations.find(o => o.id === 'inn'), d = TownUX.entryPoint(o), n = TownUX.wayIn(o), q = project(d.u - n.du * .5, d.v - n.dv * .5);   // the light lies half a cell in front of the door
+    hero.u = d.u + 5; hero.v = d.v + 5; focusHero();
     window.__at = () => { const k = scale * zoom; return { x: (q.x - WORLD_W / 2) * k + W / 2 + pan.x, y: (q.y - WORLD_H / 2) * k + H / 2 + pan.y, key: Math.round(q.x) + ',' + Math.round(q.y) } } });
   await p.mouse.move(640, 700); await p.waitForTimeout(2500); const at = await p.evaluate(() => __at());   // the camera has settled
   const state = () => p.evaluate(key => ({ on: __st.get(key), hovered, outlined: locations.filter(o => TownUX.art(o)?.im._townHovered).length, card: !!document.getElementById('townPreview') }), at.key);
