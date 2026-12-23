@@ -4,6 +4,7 @@
      fronts(list) for each fighter only what stands between the camera and that fighter, thinned out round the body
    The place never moves, so a still camera costs nothing but copying pictures.
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
+import { impact } from './field-live-hit.js?v=v98.1567';
 export function live(X) {
   const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
@@ -40,7 +41,7 @@ export function live(X) {
 
   /* ---------- pictures ---------- */
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
-  const fin = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, colorSpace: THREE.NoColorSpace });
+  const [fin, lit] = [0, 1].map(() => new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, colorSpace: THREE.NoColorSpace }));   // the finished picture · the same with the light of a spell on it
   const lvl = (() => { const n = 2 * R + 3, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i - R - 1, v = j - R - 1; d.set([floorAt(u, v)[0], inside(u, v) ? 1 : 0, floorAt(u, v)[1], floorAt(u, v)[2]], (j * n + i) * 4) } const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return { t, n } })();
   const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() } };
   const HEAD = `varying vec2 v;uniform sampler2D src,dep,fin,lvl;uniform vec2 px,nf,side;uniform float ppm,foc,field,fdist,soft,warm,gain;uniform vec3 haze,eye,fwd,mid;uniform mat4 inv;uniform vec4 at,box;
@@ -67,11 +68,13 @@ export function live(X) {
   const mk = () => document.createElement('canvas'), pic = mk(), cov = mk(); let w = 0, h = 0, ver = -1, pr = 1;
   const show = (s, target = null) => { RR.setRenderTarget(target); RR.setScissorTest(false); if (!target) RR.setViewport(0, 0, w, h); RR.clear(); RR.render(s, PC) };
   const copy = to => { if (to.width !== w || to.height !== h) { to.width = w; to.height = h } const g = to.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(RR.domElement, 0, 0) };
+  const IM = window.FieldImpact = impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size: () => [w, h], rock: T.rock });
+  function pieces() { u.fin.value = fin.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } show(blit); copy(pic); show(cover); copy(cov) }
   const api = {
     stats: {},
     scene() {
-      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(3.4e6 / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); if (ver === L.ver && nw === w && nh === h) return false;
-      ver = L.ver; if (nw !== w || nh !== h) { w = nw; h = nh; rt.setSize(w, h); fin.setSize(w, h); RR.setSize(w, h, false); u.px.value.set(1 / w, 1 / h) }
+      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(3.4e6 / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); if (ver === L.ver && nw === w && nh === h) { if (!IM.tick()) return false; pieces(); return true }
+      ver = L.ver; if (nw !== w || nh !== h) { w = nw; h = nh; rt.setSize(w, h); fin.setSize(w, h); lit.setSize(w, h); RR.setSize(w, h, false); u.px.value.set(1 / w, 1 / h) }
       cam.fov = B.fov * 180 / Math.PI; cam.aspect = B.W / B.H; cam.setViewOffset(B.W, B.H, -B.ox, -B.oy, B.W, B.H);
       cam.matrix.set(B.right[0], B.up[0], -B.fwd[0], B.pos[0], 0, B.up[1], -B.fwd[1], B.pos[1], B.right[2], B.up[2], -B.fwd[2], B.pos[2], 0, 0, 0, 1); cam.matrix.decompose(cam.position, cam.quaternion, cam.scale); cam.updateMatrixWorld(true);
       CD.value.set(B.near[0], B.near[1]).multiplyScalar(Math.min(1, Math.max(0, (80 - B.el * 57.3) / 12))); if (B.el > 1.35) CD.value.multiplyScalar(.0);
@@ -79,7 +82,7 @@ export function live(X) {
       /* the field's middle is the focus: from there to its far corner everything is sharp */
       u.foc.value = -(B.pos[0] * B.fwd[0] + B.pos[1] * B.fwd[1] + B.pos[2] * B.fwd[2]); u.field.value = EDGE * 1.05 * Math.cos(B.el) + 1; u.soft.value = Math.min(1, Math.max(0, (60 - B.el * 57.3) / 20));
       const t0 = performance.now(); RR.setRenderTarget(rt); RR.setScissorTest(false); RR.clear(); RR.render(S, cam); api.stats.calls = RR.info.render.calls; api.stats.tris = RR.info.render.triangles;
-      show(photo, fin); show(blit); copy(pic); show(cover); copy(cov); CD.value.set(B.near[0], B.near[1]); api.stats.ms = performance.now() - t0; return true;
+      show(photo, fin); IM.tick(); pieces(); CD.value.set(B.near[0], B.near[1]); api.stats.ms = performance.now() - t0; return true;
     },
     picture: () => pic, cover: () => cov, pr: () => pr,
     /* list: { x, y, w, h (css px on the screen), foot: [x, y, z] } → where each piece lies in RR.domElement */

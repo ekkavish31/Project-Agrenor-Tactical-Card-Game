@@ -1,4 +1,4 @@
-/* free battle camera (js/field-live.js, ?cam=3d) · user, 23 Dec 2026: the command row leaves the middle of the field for the left edge, the two duel portraits take the place of the turn buttons (bottom right), the three views sit above them */
+/* free battle camera (js/field-live.js) · user, 23 Dec 2026: the command row leaves the middle of the field for the left edge, the two duel portraits take the place of the turn buttons (bottom right), the three views sit above them */
 #fieldViews{position:fixed;right:12px;bottom:372px;z-index:41;display:flex;gap:3px;padding:3px;border-radius:12px;background:#10201be0;border:1px solid #b9c48a55;box-shadow:0 4px 12px #0008}
 #fieldViews button{display:grid;justify-items:center;gap:1px;width:42px;padding:5px 0 4px;border:0;border-radius:9px;background:none;color:#cdbf98;font:600 12px/1.2 AgThai,system-ui,sans-serif;cursor:pointer}
 #fieldViews svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -8,7 +8,7 @@
   html.field-live body #fbDuel:not(.min){bottom:12px;right:12px}
   html.field-live #fbDuel:not(.min) .tools{bottom:auto;top:-30px}
   html.field-live #fbDuel.min{top:auto;bottom:12px}
-  html.field-live body #fbActions.fb-art-controls{--art:clamp(30px,4.9vh,46px);left:8px!important;right:auto!important;bottom:58px!important;margin:0;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:clamp(3px,.7vh,8px);width:84px;padding:8px 0;background:#10201bcc;border:1px solid #b9c48a44}
+  html.field-live body #fbActions.fb-art-controls{--art:clamp(28px,4.3vh,46px);left:8px!important;right:auto!important;bottom:58px!important;margin:0;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:clamp(2px,.5vh,8px);width:84px;padding:8px 0;background:#10201bcc;border:1px solid #b9c48a44}
   html.field-live body #fbActions.fb-art-controls button.fb-art-button,html.field-live body #fbActions.fb-art-controls button.fb-wide-control{position:static!important;width:80px!important;min-width:0!important;max-width:none!important;align-items:center}
   html.field-live #fbActions.fb-art-controls .fb-control-art{width:var(--art);height:var(--art)}
   html.field-live #fbActions.fb-art-controls .fb-control-label{font-size:12px;min-height:0;white-space:normal;line-height:1.15}

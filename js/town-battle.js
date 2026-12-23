@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1564';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1567';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1840,9 +1840,9 @@
   const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|natureGL|chaosGL|healGL|webgl)$/;
   const isGL = k => window.SigGL?.has(k) || GL_LOOKS.test(window.VfxKit?.choiceOf(k) || '');
   const gathering = (e, now) => { const tm = window.VfxKit?.timingOf?.(e.kind, e.level); return !!tm && now - e.start < (tm.cast ?? 900) };   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) · a weapon blow gathers nothing: its mask is the target from the start */
-  function fxDraw(g, now) {
+  function fxDraw(g, now, only) {
     effects = effects.filter(e => now < e.start + e.duration);
-    for (const e of effects) {
+    for (const e of only || effects) {
       const t = Math.min(1, (now - e.start) / e.duration), p = project(e.to.x, e.to.y), a = e.from ? project(e.from.x, e.from.y) : p;
       if (e.by && a && isGL(e.kind)) { const h = e.by._palm, f = e.by._feet, on = gathering(e, now); if (h && (!e.palm || on)) e.palm = { x: a.x + h.x, y: a.y + h.y }; if (f && (!e.feet || on)) e.feet = { x: a.x + f.x, y: a.y + f.y } }   /* v98.1544 · the spell gathers in the caster's hand and leaves from there; once it has left, its path stays */
       if (silFn && e.to && isGL(e.kind)) { try { e.maskCv = silFn(e.from && gathering(e, now) ? e.from : e.to) } catch (_) { e.maskCv = null } }
@@ -2663,7 +2663,7 @@
     for (const u of st.units) { if (u.hp <= 0) continue; const ic = [u.leader ? '👑' : '', ...Object.keys(u.sts || {}).map(k => stiSrc(k) ? { k } : FB.STATUS[k]?.icon), u.stun ? { k: 'stun' } : '', u.slowed ? { k: 'slowed' } : ''].filter(Boolean); if (!ic.length) continue;
       const q = project(u.vu, u.vv), y = q.y - UNIT * 1.95 + Math.sin(t * .004) * 2, w = ic.length * 18 + 6; g.fillStyle = 'rgba(10,14,20,.7)'; g.beginPath(); g.roundRect?.(q.x - w / 2, y - 14, w, 20, 9); g.fill(); ic.forEach((x, k) => { const cx = q.x - w / 2 + 12 + k * 18; if (typeof x === 'string') g.fillText(x, cx, y + 1); else { const pic = im(stiSrc(x.k)); if (pic) g.drawImage(pic, cx - 8, y - 9, 17, 17); else g.fillText('•', cx, y + 1) } }) }
     g.restore();
-    fxDraw(g, t); partDraw(g, t); boltDraw(g, t);
+    { const rest = () => { partDraw(g, t); boltDraw(g, t) }; if (LIVE() && window.FieldImpact) { effects = effects.filter(e => t < e.start + e.duration); FieldImpact.wrap(g, effects, t, list => fxDraw(g, t, list), rest) } else { fxDraw(g, t); rest() } }   /* the 3D place stops the effect where it stands higher, and answers it (js/field-live-hit.js) */
     if (CINE) { speedDraw(g, t); atmosphere(g, t0); flashDraw(g) }
     texts = texts.filter(x => t - x.t0 < 1300);
     for (const x of texts) {

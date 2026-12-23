@@ -47,7 +47,7 @@
   }
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
   let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* same questions and answers as the R18 field (js/field-r18.js), so js/field-host.js has one way in */
-  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1565';
+  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1567';
   addEventListener('DOMContentLoaded', () => add('js/vendor/three-glb.js' + v).then(() => add('js/field-r19.js' + v, true)).catch(e => { console.warn('field-r19', e); A.settle(false) }));
   setTimeout(() => A.settle(false), q.get('look') === 'r19' ? 25000 : 12000);   /* never hold the fight back for a slow line: the 2D field shows, and turns into the 3D one when it is there */
 })(window);

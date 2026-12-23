@@ -1,5 +1,5 @@
 /* FREE BATTLE CAMERA (user, 23 Dec 2026: three views like Disgaea — 24° · 36° · bird's eye with portraits on the grid — and a view turned by hand instead of the ⟲ ⟳ buttons).
-   Prototype behind ?cam=3d, only for the fixed scenes that have an R19 place (js/field-r19-scenes.js). Without the switch the battle is exactly as before.
+   The camera of every battle whose place js/field-r19.js could build (fixed scenes and random fields). A machine without a graphics chip, or ?look=2d, keeps the plain field of js/field-host.js.
    The place is not photographed four times any more: js/field-live-gl.js draws it for the camera below. The fight itself stays what it was, a 2D canvas on top —
    js/field-host.js asks this file where a point of the lattice is (project, world, inv, depth), so rules, cards, effects and HUD need no 3D of their own.
      FieldLive.on             the 3D place is ready and drawn live
@@ -81,6 +81,6 @@
   box.innerHTML = ORDER.map(m => `<button type="button" data-m="${m}" title="${VIEWS[m].tip} (V) · กดซ้ำ = หันกลับทิศเดิม" aria-label="${VIEWS[m].tip}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg><b>${VIEWS[m].name}</b></button>`).join('');
   box.onclick = e => { const b = e.target.closest('button'); if (b) L.view(b.dataset.m) };
   const sync = () => box.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', String(b.dataset.m === mode)) });
-  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/field-live.css?v=v98.1564'; document.head.append(l) }
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/field-live.css?v=v98.1567'; document.head.append(l) }
   L.start = gl => { if (L.on) return; basis(); L.gl = gl; L.on = true; document.documentElement.classList.add('field-live'); document.body.append(box); sync(); L.step(performance.now()); root.TownBattle?.refocus?.() };
 })(window);

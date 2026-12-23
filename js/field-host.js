@@ -30,7 +30,7 @@ function rotUV(u, v, t = ROT) { for (let k = 0; k < t; k++) { const a = 1 - v; v
 function unrotUV(u, v, t = ROT) { for (let k = 0; k < t; k++) { const a = v; v = 1 - u; u = a } return { u, v } }
 /* v98.316 · while the view turns, TURN = { th, pu, pv }: every position is rotated by the angle th about the pivot (old-view coords) before it is projected, so sprites orbit upright while the ground (a flat picture) is turned with the matching matrix */
 let TURN = null;
-/* the free 3D camera (js/field-live.js, ?cam=3d): while it is on, every point of the lattice is placed by it */
+/* the free 3D camera (js/field-live.js): while it is on, every point of the lattice is placed by it */
 const LIVE = () => window.FieldLive?.on ? window.FieldLive : null, liveY = px => px / (TerrainHeight.LEVEL_PX * TerrainHeight.STEP) * window.FieldLive.LV;
 /* v98.1100 · ART ROTATION follows the camera: when the turn animation passes 45° (the middle of the 90° turn) every view-dependent picture (unit facing, market stall variants) switches to the NEW view right then, while the ground goes on turning — it used to switch only after the animation ended, which looked like a late pop */
 const effRot = () => LIVE() ? LIVE().quarter() : (TURN && Math.abs(TURN.th) >= Math.PI / 4 ? ROT + TURN.d + 4 : ROT) & 3;
