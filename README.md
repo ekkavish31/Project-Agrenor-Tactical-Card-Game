@@ -8,7 +8,8 @@
 - รันเทสต์ทั้งหมด: `bash tools/run-tests.sh` (`tools/test-*.cjs` · CI รันให้ทุก PR เข้า `main` ผ่าน `.github/workflows/tests.yml`)
 - ตรวจค่าฐานของเครื่องมือ audit: `node tools/test-audit-baselines.cjs` · Master Audit ทั้งเกม: `.claude/skills/master-audit/SKILL.md`
 - หลัง merge: `node tools/sync-asset-versions.cjs` ให้ `?v=` ตรงกัน
-- ขึ้นเว็บ: workflow `deploy-pages.yml` (สั่งเอง หรือ push tag `release-*`) ใช้ `node tools/build-site.cjs` สร้าง `_site/` (ไม่รวมเครื่องมือ เทสต์ และโฟลเดอร์ `_versions` / `_archive`)
+- เล่น: https://agrenor.ekkavish31.workers.dev
+- ขึ้นเว็บ: workflow `deploy-cloudflare.yml` (สั่งเอง หรือ push tag `release-*`) ใช้ `node tools/build-site.cjs` สร้าง `_site/` (ไม่รวมเครื่องมือ เทสต์ และโฟลเดอร์ `_versions` / `_archive`)
 
 ## โครงสร้างโฟลเดอร์
 | โฟลเดอร์ | เนื้อหา |
