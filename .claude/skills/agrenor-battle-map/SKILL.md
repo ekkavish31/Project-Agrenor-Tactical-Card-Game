@@ -96,7 +96,7 @@ If the place is not ready in 12 seconds the fight starts in 2D and changes over 
 - A lone barricade must lean on a cliff or wall; `linked()` finds the neighbour.
 - Night, mine and ember light were all too dark at first. Judge them in the fight picture, not in the view alone.
 - Blocked cells get no red tint in R19; the shape has to say it.
-- Build time on a real phone or graphics card has not been measured. The cloud machine needs 10–18 seconds per view and says nothing about it.
+- Build time on a real graphics card has not been measured. The cloud machine needs 10–18 seconds per view and says nothing about it.
 
 ## Finish
 
