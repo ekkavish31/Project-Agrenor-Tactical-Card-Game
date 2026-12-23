@@ -1,5 +1,5 @@
 {
-  // v98.1572 · Cloudflare Workers Static Assets (whole site, free plan: 20,000 files, 25 MiB per file). Guide: docs/CLOUDFLARE-TH.md
+  // v98.1573 · Cloudflare Workers Static Assets (whole site, free plan: 20,000 files, 25 MiB per file). Guide: docs/CLOUDFLARE-TH.md
   // Deploy: .github/workflows/deploy-cloudflare.yml · by hand: node tools/build-site.cjs && npx wrangler deploy
   "name": "agrenor",
   "compatibility_date": "2026-12-01",

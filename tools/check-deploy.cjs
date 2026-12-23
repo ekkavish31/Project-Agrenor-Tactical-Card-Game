@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v98.1572 · Is the site at <url> the one in _site/? Checks what broke or could break on Cloudflare: the address / · page names that keep .html ·
+/* v98.1573 · Is the site at <url> the one in _site/? Checks what broke or could break on Cloudflare: the address / · page names that keep .html ·
    a missing file is 404 · cache headers · models and pictures arrive byte for byte.
    Usage: node tools/build-site.cjs && node tools/check-deploy.cjs https://agrenor.<account>.workers.dev
    Local: npx wrangler dev --port 8787  →  node tools/check-deploy.cjs http://localhost:8787 */

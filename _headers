@@ -10,6 +10,6 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
-# v98.1572 · pictures, models and sound: 10 minutes, as on GitHub Pages (a 3D town asks for ~1,200 files; without this each one is re-checked)
+# v98.1573 · pictures, models and sound: 10 minutes, as on GitHub Pages (a 3D town asks for ~1,200 files; without this each one is re-checked)
 /assets/*
   Cache-Control: public, max-age=600

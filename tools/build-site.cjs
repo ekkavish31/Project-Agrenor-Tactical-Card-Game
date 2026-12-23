@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* v98.1441 · Build the playable site into _site/ (TODO 18).
-   Used by .github/workflows/deploy-cloudflare.yml (Cloudflare Workers Static Assets, v98.1572) and deploy-pages.yml (GitHub Pages, v98.1443): everything except .git .github .claude dev archive _archive _site node_modules tools tests + SKIP_PATHS.
+   Used by .github/workflows/deploy-cloudflare.yml (Cloudflare Workers Static Assets, v98.1573) and deploy-pages.yml (GitHub Pages, v98.1443): everything except .git .github .claude dev archive _archive _site node_modules tools tests + SKIP_PATHS.
    Cloudflare refuses any file over 25 MiB and more than 20,000 files (free plan), so the build stops with a list if either limit is broken.
    Cloudflare settings: wrangler.jsonc · _headers · _redirects (guide: docs/CLOUDFLARE-TH.md).
    Local check: node tools/build-site.cjs --check  (counts and checks sizes, copies nothing) */

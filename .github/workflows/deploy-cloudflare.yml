@@ -1,5 +1,5 @@
 name: Deploy game to Cloudflare
-# v98.1572 · ขึ้นเว็บเกมทั้งชุดที่ Cloudflare Workers Static Assets (แทน GitHub Pages ที่จำกัด 1 GB) · คู่มือ: docs/CLOUDFLARE-TH.md
+# v98.1573 · ขึ้นเว็บเกมทั้งชุดที่ Cloudflare Workers Static Assets (แทน GitHub Pages ที่จำกัด 1 GB) · คู่มือ: docs/CLOUDFLARE-TH.md
 # ช่วงทดลอง: สั่งเองเท่านั้น (Actions → "Deploy game to Cloudflare" → Run workflow) · GitHub Pages ยังใช้ deploy-pages.yml ตามเดิม
 # ต้องมี Secrets ของ repo: CLOUDFLARE_API_TOKEN (สิทธิ์ Edit Cloudflare Workers) · CLOUDFLARE_ACCOUNT_ID
 on:
