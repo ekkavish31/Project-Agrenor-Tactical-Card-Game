@@ -38,10 +38,10 @@ const G = {
 const INTERIOR = {
   // sheet 1 · tables & seating
   'table-round': ['โต๊ะกลม', G.home], 'table-square': ['โต๊ะสี่เหลี่ยม', G.home], stool: ['เก้าอี้สตูล', G.home],
-  chair: ['เก้าอี้พนักพิง', G.home], 'stool-bar': ['สตูลบาร์สูง', G.inn], 'table-side': ['โต๊ะข้าง', G.home], 'table-barrel': ['โต๊ะถังไม้', G.inn],
+  chair: ['เก้าอี้พนักพิง', G.home], 'table-side': ['โต๊ะข้าง', G.home], 'table-barrel': ['โต๊ะถังไม้', G.inn],
   // sheet 2 · counters, desks, stage, stairs
   'counter-bar': ['เคาน์เตอร์บาร์', G.inn], 'counter-bar-end': ['เคาน์เตอร์บาร์ (ปลาย)', G.inn], 'counter-shop': ['เคาน์เตอร์ร้านค้า', G.shop], 
-  'counter-healer': ['เคาน์เตอร์หมอ', G.healer], 'desk-writing': ['โต๊ะเขียนหนังสือ (ลิ้นชัก)', G.home], stage: ['เวทีไม้', G.inn], stairs: ['บันได', G.wall], 'counter-flap': ['เคาน์เตอร์ (ช่องเปิด)', G.shop],
+  'counter-healer': ['เคาน์เตอร์หมอ', G.healer], 'desk-writing': ['โต๊ะเขียนหนังสือ (ลิ้นชัก)', G.home], 'counter-flap': ['เคาน์เตอร์ (ช่องเปิด)', G.shop],
   // sheet 3 · storage
   crate: ['ลังไม้', G.home], 'crate-stack': ['ลังไม้ซ้อน', G.home], basket: ['ตะกร้า', G.home], trunk: ['หีบเดินทาง', G.bed],
   'shelf-store': ['ชั้นวางของร้าน', G.shop], 'shelf-books': ['ชั้นหนังสือ', G.sage], 'rack-weapons': ['ชั้นวางอาวุธ', G.forge], 'rack-tools': ['ชั้นแขวนเครื่องมือช่าง', G.forge],
@@ -74,13 +74,13 @@ const INTERIOR = {
   'map-table': ['โต๊ะแผนที่', G.guild], 'training-dummy': ['หุ่นฝึก', G.guild], 
   // sheet 5B · fireplaces & light
   'fireplace-stone': ['เตาผิงหิน', G.fire], 'fireplace-pot': ['เตาผิงแขวนหม้อ', G.fire], 'stove-iron': ['เตาเหล็ก', G.fire], 'fire-tools': ['ชุดเครื่องมือเตาผิง', G.fire],
-  'log-basket': ['ตะกร้าฟืน', G.fire], 'floor-lamp': ['โคมตั้งพื้น', G.fire], 'fire-pit': ['หลุมไฟ', G.fire],
+  'log-basket': ['ตะกร้าฟืน', G.fire], 'fire-pit': ['หลุมไฟ', G.fire],
   // sheet 12 · small things & plants
-  tankards: ['เหยือกเบียร์', G.small], 'plate-food': ['จานอาหาร', G.small], 'stew-pot': ['หม้อสตู', G.small], 'candles-cluster': ['กลุ่มเทียน', G.small], 
-  'wine-set': ['ชุดไวน์', G.small], 'plant-large': ['ต้นไม้กระถางใหญ่', G.small], 'plant-fern': ['เฟิร์นกระถาง', G.small], 'flower-vase': ['แจกันดอกไม้', G.small],
+  'stew-pot': ['หม้อสตู', G.small], 
+  'plant-large': ['ต้นไม้กระถางใหญ่', G.small], 'plant-fern': ['เฟิร์นกระถาง', G.small], 'flower-vase': ['แจกันดอกไม้', G.small],
   // sheet 15 · inn & kitchen
-  'roast-spit': ['เตาย่างหมุน', G.inn], 'kitchen-table': ['โต๊ะครัว', G.inn], 'barrel-rack': ['ชั้นถังไม้', G.inn], 'wine-rack': ['ชั้นไวน์', G.inn], 'lute-stand': ['ขาตั้งพิณ', G.inn],
-  'drum-stool': ['เก้าอี้กลอง', G.inn], 'game-table': ['โต๊ะเกม', G.inn], 'pot-rack': ['ราวแขวนหม้อ', G.inn], 'mead-cask': ['ถังมี้ด', G.inn],
+  'roast-spit': ['เตาย่างหมุน', G.inn], 'kitchen-table': ['โต๊ะครัว', G.inn], 
+  'pot-rack': ['ราวแขวนหม้อ', G.inn], 
   // sheet 16 · library & sage
   'big-bookcase': ['ตู้หนังสือใหญ่', G.sage], 'reading-chair': ['เก้าอี้อ่านหนังสือ', G.sage], 'globe-stand': ['ลูกโลก', G.sage], telescope: ['กล้องดูดาว', G.sage], 'alchemy-table': ['โต๊ะเล่นแร่แปรธาตุ', G.sage],
   'scroll-rack': ['ชั้นม้วนคัมภีร์', G.sage], 'astrolabe-table': ['โต๊ะแอสโตรเลบ', G.sage], 'specimen-cabinet': ['ตู้ตัวอย่าง', G.sage], 'armchair-set': ['ชุดอาร์มแชร์', G.sage],

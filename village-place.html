@@ -30,7 +30,7 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 /* 23 Dec 2026 · 3D sub-map (js/place-3d.js): the page keeps its rules, Place3D draws; PLACE_VIEW = its camera. 3D is the default for the places that have a room (PLACES_3D), as in the village.
    2D stays: the village setting on 2D, ?view=2d, the editor, no WebGL, a load that fails. Automated test browsers keep 2D unless they ask (?view=3d or 'fernvale-view-v1' = '3d').
    Decided before the art scripts below, so that a 3D place does not download the 2D ground, stalls and props. */
-const PLACES_3D = ['market','forge','home','guild'];
+const PLACES_3D = ['market','forge','home','guild','inn'];
 window.Place3D = (() => {
  const q = new URLSearchParams(location.search), id = q.get('place') || 'market';
  if (!PLACES_3D.includes(id) || q.get('edit') === '1' || q.get('view') === '2d') return null;
@@ -41,7 +41,7 @@ window.Place3D = (() => {
 })();
 </script>
 <script src="js/game-settings.js?v=v98.1587"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/character-scale-adjust-data.js?v=v98.1585"></script><script src="js/character-scale-adjust.js?v=v98.1568"></script><script src="js/asset-manifest-play.js?v=v98.1571"></script><script src="js/tactics-sprites.js?v=v98.1540"></script><script src="js/hero-variant.js?v=98.238"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1568"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1549"></script><script src="js/hero-follower.js?v=v98.1554"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1584"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script>
-<script src="js/ground-paint.js?v=v98.1583"></script><script src="js/village-layout-v67.js?v=v98.1584"></script><script src="js/town-walk-maps.js?v=v98.1436"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/placeable-art.js?v=v98.1587"></script><script src="js/art-frames.js?v=v98.1359"></script><script src="js/art-ready.js?v=v98.1379"></script><script src="js/settlements.js?v=v98.1482"></script><script src="js/town-services.js?v=v98.1359"></script><script src="js/town-builder.js?v=v98.1484"></script><script>
+<script src="js/ground-paint.js?v=v98.1583"></script><script src="js/village-layout-v67.js?v=v98.1584"></script><script src="js/town-walk-maps.js?v=v98.1436"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/placeable-art.js?v=v98.1589"></script><script src="js/art-frames.js?v=v98.1359"></script><script src="js/art-ready.js?v=v98.1379"></script><script src="js/settlements.js?v=v98.1482"></script><script src="js/town-services.js?v=v98.1359"></script><script src="js/town-builder.js?v=v98.1484"></script><script>
 'use strict';
 /* v38m · One 2.5D sub-map engine for every place (market, forge, home). Layout = data (localStorage 'place-maps-v1',
    defaults below, pushed into js/game-settings.js?v=v98.1587 A station walks the hero to its door and runs the game's own place
@@ -53,11 +53,11 @@ const Q = new URLSearchParams(location.search),
 /* v98.434 · placeable-picture catalogue (js/placeable-art.js) — needed before the map is loaded (withArt) */
 const PA_ITEMS = (window.PLACEABLE_ART?.items || []), PA_BY = Object.fromEntries(PA_ITEMS.map(i => [i.sub, i]));
 const CODE_SWAP = { 'code:furnace': 'int:forge-open', 'code:anvil': 'int:anvil', 'code:tub': 'int:water-trough', 'code:board': 'int:writing-desk', 'code:crate': 'int:crate', 'code:lamp': 'decor:lamp-post', 'code:table': 'int:table-square', 'code:bed': 'int:bed-single', 'code:chest': 'int:trunk', 'code:hearth': 'int:fireplace-stone', 'code:shelf': 'int:shelf-store' };
-/* v98.1584–87 · market, forge, home and guild are 3D rooms: the pictures only they used are gone. A map saved in this browser gets a picture that is still here. */
-const GONE_ART = {'int:furnace': 'int:forge-open', 'int:quench': 'int:water-trough', 'int:ingots': 'int:coal-bin', 'int:bed-double': 'int:bed-single', 'int:stall-green': 'decor:market-stall-blue', 'int:stall-blue': 'decor:market-stall-blue', 'int:stall-gold': 'decor:market-stall-red', 'int:stall-red': 'decor:market-stall-red', 'int:fruit-crate': 'int:crate', 'int:veg-basket': 'int:basket', 'vt:market-materials.png': 'decor:market-stall-red', 'vt:market-equipment.png': 'decor:market-stall-blue', 'vt:market-orders.png': 'int:noticeboard', 'int:banner-guild': 'int:banner-long', 'int:banner-stand': 'int:banner-long', 'int:bench-long': 'int:pew', 'int:book-scrolls': 'int:globe-stand', 'int:counter-guild': 'int:counter-bar', 'int:fireplace-grand': 'int:fireplace-stone', 'int:gear-bench': 'int:pack-rack', 'int:quest-board': 'int:noticeboard', 'int:table-lantern': 'int:candle-stand', 'int:table-long': 'int:kitchen-table', 'int:trophy-case': 'int:specimen-cabinet', 'int:weapon-barrel': 'int:rack-weapons', 'int:rug-round': 'int:rug-3x3', 'int:keg': 'int:mead-cask'};
+/* v98.1584–89 · market, forge, home, guild and inn are 3D rooms: the pictures only they used are gone. A map saved in this browser gets a picture that is still here. */
+const GONE_ART = {'int:furnace': 'int:forge-open', 'int:quench': 'int:water-trough', 'int:ingots': 'int:coal-bin', 'int:bed-double': 'int:bed-single', 'int:stall-green': 'decor:market-stall-blue', 'int:stall-blue': 'decor:market-stall-blue', 'int:stall-gold': 'decor:market-stall-red', 'int:stall-red': 'decor:market-stall-red', 'int:fruit-crate': 'int:crate', 'int:veg-basket': 'int:basket', 'vt:market-materials.png': 'decor:market-stall-red', 'vt:market-equipment.png': 'decor:market-stall-blue', 'vt:market-orders.png': 'int:noticeboard', 'int:banner-guild': 'int:banner-long', 'int:banner-stand': 'int:banner-long', 'int:bench-long': 'int:pew', 'int:book-scrolls': 'int:globe-stand', 'int:counter-guild': 'int:counter-bar', 'int:fireplace-grand': 'int:fireplace-stone', 'int:gear-bench': 'int:pack-rack', 'int:quest-board': 'int:noticeboard', 'int:table-lantern': 'int:candle-stand', 'int:table-long': 'int:kitchen-table', 'int:trophy-case': 'int:specimen-cabinet', 'int:weapon-barrel': 'int:rack-weapons', 'int:rug-round': 'int:rug-3x3', 'int:keg': 'int:crate', 'int:candles-cluster': 'int:candle-stand', 'int:drum-stool': 'int:stool', 'int:floor-lamp': 'int:candle-stand', 'int:lute-stand': 'int:stool', 'int:plate-food': 'int:basket', 'int:stage': 'int:rug-4x3', 'int:stairs': 'int:trunk', 'int:tankards': 'int:basket', 'int:wine-rack': 'int:cloth-shelf', 'int:wine-set': 'int:candle-stand', 'int:barrel-rack': 'int:crate-stack', 'int:mead-cask': 'int:crate', 'int:game-table': 'int:kitchen-table', 'int:stool-bar': 'int:stool'};
 let SAVED_MAP = null;
 try { SAVED_MAP = (JSON.parse(localStorage.getItem(KEY) || '{}') || {})[PLACE] || null } catch (e) {}
-const KINDS_OK = ['market', 'forge', 'home', 'guild', 'town'];   /* v98.1283 · + town: a walkable world town (js/town-walk-maps.js · TODO §48.5) */   /* v98.585 · + guild (the Adventurers' Guild hall · js/guild-desk.js) */
+const KINDS_OK = ['market', 'forge', 'home', 'guild', 'inn', 'town'];   /* v98.1283 · + town: a walkable world town (js/town-walk-maps.js · TODO §48.5) */   /* v98.585 · + guild (the Adventurers' Guild hall · js/guild-desk.js) */
 const KIND = KINDS_OK.includes(PLACE) ? PLACE : (KINDS_OK.includes(Q.get('kind')) ? Q.get('kind') : (KINDS_OK.includes(SAVED_MAP?.kind) ? SAVED_MAP.kind : 'market'));
 const cv = document.getElementById('world'),
  $ = id => document.getElementById(id),
@@ -89,6 +89,8 @@ const ACTIONS = {
   bounty: 'ประกาศจับ',
   cards: 'ตู้การ์ด'
  },
+ /* v98.1589 · the inn: its services run in this page (js/place-talk.js local) */
+ inn: { bar: 'คุยกับมาร์ธา', room: 'เช่าห้องพัก 10💰', party: 'จัดทีม' },
  /* v98.1283 · town: stations hold anchors; the world map sends the live options that join them (js/town-walk-maps.js) */
  town: { 'at:inn': 'โรงเตี๊ยม', 'at:shop': 'ร้าน/เสบียง', 'at:hall': 'ศาลากลาง', 'at:board': 'กระดานข่าว', 'at:people': 'คนในเมือง', 'at:rest': 'จุดพัก (ปลอกคอ/ป้อน Mip)',
   'at:mine': 'ปากเหมือง', 'at:camp': 'ค่ายผู้อพยพ', 'at:wall': 'กำแพงด่าน', 'at:faith': 'ผู้แสวงบุญ', 'at:depot': 'คลังเสบียง', 'at:gate': 'ประตู/ทางออกพิเศษ',
@@ -126,7 +128,7 @@ const DEFAULTS = {
    { art: 'decor:v1-veg-stand', u: 8.6, v: 0.5, s: 1 }, { art: 'decor:market-stall-blue', u: 9.4, v: 3.6, s: 1 }, { art: 'decor:market-stall-red', u: 8.2, v: 7, s: 1 },
    { art: 'int:crate', u: 6.2, v: 1.6, s: 1 }, { art: 'int:basket', u: 10.2, v: 1.8, s: 1 }, { art: 'int:cheese-table', u: 5.8, v: 6.4, s: 1 }, { art: 'decor:v1-wheelbarrow', u: 10.4, v: 5.4, s: 1 },
    /* ฝั่งตะวันตก: แผงของเกรเวน (พ่อค้าคู่แข่ง) · ผ้า · เครื่องดื่ม */
-   { art: 'decor:market-stall-blue', u: -9, v: 7.2, s: 1 }, { art: 'int:cloth-shelf', u: -10.4, v: -1.4, s: 1 }, { art: 'int:barrel-rack', u: -5.2, v: 7.6, s: 1 }, { art: 'int:mead-cask', u: -6.4, v: 8.6, s: 1 }, { art: 'int:tankards', u: -4.4, v: 8.4, s: 1 },
+   { art: 'decor:market-stall-blue', u: -9, v: 7.2, s: 1 }, { art: 'int:cloth-shelf', u: -10.4, v: -1.4, s: 1 }, { art: 'int:crate-stack', u: -5.2, v: 7.6, s: 1 }, { art: 'int:crate', u: -6.4, v: 8.6, s: 1 }, { art: 'int:basket', u: -4.4, v: 8.4, s: 1 },
    /* รอบร้านวัตถุดิบ: กระสอบ ลัง ไม้ฟืน */
    { art: 'int:sack-pile', u: -4.4, v: -3.4, s: 1 }, { art: 'int:crate-stack', u: -10, v: -4.2, s: 1 }, { art: 'decor:woodpile', u: -10.2, v: -8.2, s: 1 }, { art: 'int:log-pile', u: -3.6, v: -9, s: .8 }, { art: 'int:coal-bin', u: -2.6, v: -4.8, s: 1 },
    /* รอบร้านรับซื้ออุปกรณ์: ชั้นอาวุธ ตู้โชว์ */
@@ -137,6 +139,36 @@ const DEFAULTS = {
    { art: 'decor:banner-pole', u: -3.8, v: 10.2, s: .62 }, { art: 'decor:banner-pole', u: 3.8, v: 10.2, s: .62 }, { art: 'decor:signpost', u: 6.4, v: 8.4, s: 1 }, { art: 'decor:flower-box', u: -5.4, v: 9.8, s: 1 }, { art: 'decor:flower-box', u: 5.2, v: 9.8, s: 1 },
    { art: 'decor:well', u: 7.4, v: 9.2, s: 1 }, { art: 'decor:cart', u: 9.6, v: 9.4, s: 1 }, { art: 'decor:hay', u: 11, v: 7.6, s: .9 }, { art: 'int:water-trough', u: -7.4, v: 10.4, s: 1 }, { art: 'int:map-table', u: 4.6, v: 4.6, s: .9 },
    { art: 'int:plant-large', u: -11, v: 9.4, s: 1 }, { art: 'int:plant-large', u: 11, v: -1, s: 1 }, { art: 'decor:flower-bed', u: -11, v: 0.8, s: 1 }
+  ]
+ },
+ /* v98.1589 · the Golden Stag inn: the common room of js/interior.js set out as a sub-map (counter · stage · hearth · tables · stairs up to the guest rooms).
+    spots = where people of the roster stand, by the tag of their schedule (js/village-life.js): work = the innkeeper, bar, stage, table, corner, fire */
+ inn: {
+  rev: 1,
+  name: 'โรงแรมเขากวางทอง',
+  sub: 'คุยกับคนในหมู่บ้าน · เช่าห้องพัก · จัดทีม',
+  kind: 'inn',
+  floor: { w: 12, d: 10, tex: 'paving', walls: true },
+  exit: { u: 0, v: 10.4 },
+  spots: [
+   { tag: 'work', u: -3.9, v: -7.7, face: 'SW' }, { tag: 'work', u: -6.6, v: -7.7, face: 'SW' },
+   { tag: 'bar', u: -7.7, v: -4.5, face: 'NE', act: 'drink' }, { tag: 'bar', u: -5.8, v: -4.4, face: 'NE', act: 'drink' }, { tag: 'bar', u: -0.6, v: -4.4, face: 'NE', act: 'drink' }, { tag: 'bar', u: 1.4, v: -5.6, face: 'NW', act: 'drink' }, { tag: 'bar', u: 1.3, v: -7.2, face: 'NW' },
+   { tag: 'stage', u: 9.9, v: -3.7, face: 'SW', act: 'play' }, { tag: 'stage', u: 7.4, v: -4.6, face: 'SW' },
+   { tag: 'fire', u: -8.7, v: -3.4, face: 'NW' }, { tag: 'fire', u: -8.6, v: -1.8, face: 'NW' },
+   { tag: 'table', u: -6.6, v: 1.4, face: 'SE' }, { tag: 'table', u: -4.6, v: -0.3, face: 'SW' }, { tag: 'table', u: -3.0, v: 1.9, face: 'NW' }, { tag: 'table', u: 3.1, v: 1.6, face: 'SE' }, { tag: 'table', u: 5.0, v: -0.4, face: 'SW' }, { tag: 'table', u: 6.7, v: 1.8, face: 'NW' },
+   { tag: 'table', u: -6.4, v: 6.8, face: 'SE' }, { tag: 'table', u: -4.4, v: 5.0, face: 'SW' }, { tag: 'table', u: 3.0, v: 6.4, face: 'SE' }, { tag: 'table', u: 5.0, v: 4.7, face: 'SW' }, { tag: 'table', u: 6.7, v: 7.0, face: 'NW' },
+   { tag: 'corner', u: 9.8, v: 7.0, face: 'SW' }
+  ],
+  stations: [
+   { id: 'bar', name: 'เคาน์เตอร์', actions: ['bar'], u: -3.9, v: -6.2, w: 4.4, d: .8, door: { du: 1, dv: 1.9 }, art: 'int:counter-bar', width: 420 },
+   { id: 'rooms', name: 'ห้องพักชั้นบน', actions: ['room'], u: 10.2, v: -9.1, w: .9, d: .6, door: { du: 0, dv: 1.7 }, art: 'int:writing-desk', width: 190 },
+   { id: 'team', name: 'กระดานเพื่อนร่วมทาง', actions: ['party'], u: -11.1, v: 6.8, w: .6, d: 1.2, door: { du: 2.2, dv: 0 }, art: 'int:noticeboard', width: 200 }
+  ],
+  props: [
+   { art: 'int:crate-stack', u: -7, v: -9.3, s: 1 }, { art: 'int:crate-stack', u: -4.4, v: -9.3, s: 1 }, { art: 'int:crate-stack', u: -1.8, v: -9.3, s: 1 }, { art: 'int:trunk', u: 5.2, v: -8.6, s: 1 },
+   { art: 'int:fireplace-stone', u: -11.3, v: -3.7, s: 1 }, { art: 'int:fire-tools', u: -11.4, v: -1.2, s: 1 }, { art: 'int:pew', u: -9.8, v: -0.4, s: 1 }, { art: 'int:kitchen-table', u: -9.4, v: 2.8, s: 1 },
+   { art: 'int:kitchen-table', u: -4.8, v: 1.6, s: 1 }, { art: 'int:kitchen-table', u: 4.8, v: 1.4, s: 1 }, { art: 'int:kitchen-table', u: -4.6, v: 6.9, s: 1 }, { art: 'int:kitchen-table', u: 4.8, v: 6.6, s: 1 }, { art: 'int:candle-stand', u: 10.6, v: 8.6, s: 1 },
+   { art: 'int:crate', u: 11, v: 1, s: 1 }, { art: 'int:crate-stack', u: 11.2, v: 4.7, s: .9 }, { art: 'int:rug-4x3', u: 0, v: 4.4, s: 1 }, { art: 'int:plant-large', u: -11, v: 10, s: 1 }, { art: 'int:plant-large', u: 2.8, v: 10, s: 1 }
   ]
  },
  /* v98.585 · the Adventurers' Guild hall (rich interior: counters, boards, lounge, hearth, bar) · 4 counters with staff (js/guild-desk.js) */
@@ -165,9 +197,9 @@ const DEFAULTS = {
    /* กลางห้อง: โต๊ะแผนที่ พรม โต๊ะยาวของปาร์ตี้ */
    { art: 'int:rug-4x3', u: 0.4, v: 1.6, s: 1.2 }, { art: 'int:map-table', u: 0, v: -2.4, s: 1 }, { art: 'int:candle-stand', u: -2.4, v: -3.2, s: 1 }, { art: 'int:candle-stand', u: 2.4, v: -3.2, s: 1 },
    { art: 'int:kitchen-table', u: -3.2, v: 2.8, s: 1 }, { art: 'int:pew', u: -3.2, v: 4.4, s: 1 }, { art: 'int:pew', u: -3.2, v: 1.2, s: 1 }, { art: 'int:candle-stand', u: -3.4, v: 2.6, s: 1 },
-   { art: 'int:game-table', u: 3.8, v: 2.6, s: 1 }, { art: 'int:stool', u: 2.4, v: 3.8, s: 1 }, { art: 'int:stool', u: 5.2, v: 1.6, s: 1 }, { art: 'int:stool', u: 5.2, v: 3.8, s: 1 },
+   { art: 'int:kitchen-table', u: 3.8, v: 2.6, s: 1 }, { art: 'int:stool', u: 2.4, v: 3.8, s: 1 }, { art: 'int:stool', u: 5.2, v: 1.6, s: 1 }, { art: 'int:stool', u: 5.2, v: 3.8, s: 1 },
    /* ฝั่งขวา: บาร์เล็ก ถังเบียร์ ชั้นอุปกรณ์ */
-   { art: 'int:counter-bar', u: 8.6, v: 6.4, s: 1 }, { art: 'int:barrel-rack', u: 11, v: 4.4, s: 1 }, { art: 'int:mead-cask', u: 11, v: 8.4, s: 1 }, { art: 'int:stool-bar', u: 7.2, v: 8, s: 1 }, { art: 'int:stool-bar', u: 8.6, v: 8.2, s: 1 }, { art: 'int:stool-bar', u: 10, v: 8, s: 1 },
+   { art: 'int:counter-bar', u: 8.6, v: 6.4, s: 1 }, { art: 'int:crate-stack', u: 11, v: 4.4, s: 1 }, { art: 'int:crate', u: 11, v: 8.4, s: 1 }, { art: 'int:stool', u: 7.2, v: 8, s: 1 }, { art: 'int:stool', u: 8.6, v: 8.2, s: 1 }, { art: 'int:stool', u: 10, v: 8, s: 1 },
    { art: 'int:pack-rack', u: 10.2, v: -5.6, s: 1 }, { art: 'int:armor-display', u: 6.6, v: -4.4, s: 1 }, { art: 'int:rack-weapons', u: 11.2, v: 1.4, s: 1 }, { art: 'int:rack-weapons', u: 7.6, v: -1.2, s: 1 },
    { art: 'int:trunk', u: -10.8, v: -5.4, s: 1 }, { art: 'int:crate-stack', u: 11, v: -3.6, s: .9 },
    /* ทางเข้า: กระถางต้นไม้ ธงตั้ง รูปปั้น */
@@ -487,6 +519,7 @@ const door = s => ({
 
 window.PLACE_ROUTE = (a, b) => route(a, b, 'npc');
 window.PLACE_NPC_SPOTS = () => (typeof M !== 'undefined' && M?.npcSpots) || {};   /* v98.586 · pinned villagers (js/place-people.js) */   /* v97.69 · V2: villagers walk around furniture with the hero's A* */
+window.PLACE_SPOTS = () => (typeof M !== 'undefined' && M?.spots) || [];   /* v98.1589 · places to stand, by schedule tag (js/place-people.js) */
 window.PLACE_STATIONS = () => (typeof M !== 'undefined' && M?.stations) ? M.stations.map(s => ({ u: s.u, v: s.v, d: s.d || 1 })) : [];
 /* v98.894 · STATION FRAMES (blue = order / red = walk-block), edited in the 🔍 detail window like any piece: a station with its own frame fields uses them, otherwise the old box (±w, ±d around its centre).
    s.block === false → the station blocks nothing · fields: sw sh orderU orderV zo (blue) · fw fh blockU blockV zb (red) */
@@ -1460,6 +1493,7 @@ function use(i, id) {
   until: performance.now() + 1600
  };
  $('status').textContent = (s?.name || '') + ' · ' + (a?.name || ACTIONS[id]);
+ if (window.PlaceTalk?.local?.(id)) return;   /* v98.1589 · a service of the place itself (the inn) */
  send('action', {
   id
  })
@@ -1952,4 +1986,4 @@ window.TouchControls?.attach({
  act(c) { if (c.option?.run) c.option.run(c); else c.run?.(c) },
  buttons: [{ id: 'bag', icon: 'v2-card-book', title: 'สมุดผนึก', run: () => send('menu', { id: 'bag' }) }, { id: 'menu', icon: 'v2-system-menu', title: 'เมนู', run: () => send('menu', { id: 'settings' }) }, ...(KIND === 'forge' ? [{ id: 'wip', icon: 'forge', title: 'ซ่อน/แสดงการ์ดงาน', run: () => send('wip-toggle') }] : [])]
 });
-</script><script>if (window.Place3D) { const s = document.createElement('script'); s.src = 'js/vendor/three-glb.js'; s.onload = () => import('./js/place-3d.js?v=v98.1587'); s.onerror = () => { window.Place3D = null }; document.head.append(s) }</script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/villager-draw.js?v=v98.1554"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1587"></script><script>/* v98.1587 · the guild: villagers get the full conversation window (js/place-talk.js) */ if (KIND === 'guild') document.write(['js/progression.js?v=v98.1466', 'js/factions.js?v=v98.1310', 'js/village-projects.js?v=97.41', 'js/story-actors.js?v=v98.1281', 'js/victory-screen.js?v=v98.1482', 'js/battle-launcher.js?v=v98.1373', 'js/buy-fx.js?v=v98.1431', 'js/place-services.js?v=v98.1587', 'js/place-talk.js?v=v98.1587'].map(f => '<script src="' + f + '"><\/script>').join(''))</script><script src="js/editor-tools.js?v=98.99"></script><script src="js/dev-window.js?v=v98.1483"></script></html>
+</script><script>if (window.Place3D) { const s = document.createElement('script'); s.src = 'js/vendor/three-glb.js'; s.onload = () => import('./js/place-3d.js?v=v98.1589'); s.onerror = () => { window.Place3D = null }; document.head.append(s) }</script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/place-surround.js?v=v98.1341"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/villager-draw.js?v=v98.1554"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1589"></script><script>/* v98.1587 · the guild and the inn: villagers get the full conversation window (js/place-talk.js) */ if (KIND === 'guild' || KIND === 'inn') document.write(['js/progression.js?v=v98.1466', 'js/factions.js?v=v98.1310', 'js/village-projects.js?v=97.41', 'js/story-actors.js?v=v98.1281', 'js/victory-screen.js?v=v98.1482', 'js/battle-launcher.js?v=v98.1373', 'js/buy-fx.js?v=v98.1431', 'js/place-services.js?v=v98.1587', 'js/place-talk.js?v=v98.1589'].map(f => '<script src="' + f + '"><\/script>').join(''))</script><script src="js/editor-tools.js?v=98.99"></script><script src="js/dev-window.js?v=v98.1483"></script></html>

@@ -13,7 +13,7 @@
  const shops = {
   forge: { stones: ['#82786c','#a39989'], props: [['anvil',72],['coal-bin',52]] },
   market: { stones: ['#b49971','#ccaf84'], props: [['crate',60],['basket',48]] },
-  inn: { stones: ['#aa9076','#c8b397'], props: [['pack-rack',75],['mead-cask',55]] }
+  inn: { stones: ['#aa9076','#c8b397'], props: [['pack-rack',75],['crate',55]] }
  };
  /* v98.836 · the shop threshold stones followed the courtyard path — gone with the courtyard */
  function ground(ctx) { }
