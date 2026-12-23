@@ -328,12 +328,13 @@ export function townBlocks(L, info) {
   };
   const NONE = [], floorsAt = (x, z) => F.length ? fgrid.get(key(Math.floor(x / cell), Math.floor(z / cell))) || NONE : NONE;
   const off = (f, x, z) => { const dx = x - f.cx, dz = z - f.cz; return Math.hypot(Math.max(Math.abs(dx * f.c - dz * f.s) - f.hx, 0), Math.max(Math.abs(dx * f.s + dz * f.c) - f.hz, 0)) };   // metres outside the floor
-  const floor = (x, z) => { let h = 0; for (const f of floorsAt(x, z)) if (f.h > h && off(f, x, z) < 0.02) h = f.h; return h };
+  const floor = (x, z, m = 0.02) => { let h = 0; for (const f of floorsAt(x, z)) if (f.h > h && off(f, x, z) < m) h = f.h; return h };
   const ground = (x, z) => { const l = floorsAt(x, z); if (!l.length) return 0; const at = floor(x, z); let h = at;
     for (const f of l) if (f.h > h && f.h - at <= CLIMB) { const d = off(f, x, z); if (d < EDGE) h = Math.max(h, at + (f.h - at) * (1 - d / EDGE)) } return h };
   const raised = (x, z, d = 0) => floorsAt(x, z).some(f => off(f, x, z) <= d);   // d up to 1 m (the margin the floors are filed with)
-  const climb = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1)); let h = floor(ax, az);
-    for (let k = 1; k <= n; k++) { const q = floor(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (Math.abs(q - h) > CLIMB) return false; h = q } return true };
+  const climb = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1)); let h = floor(ax, az, 0.06);   // 6 cm: a slit between a step and its porch is not a hole
+   
+    for (let k = 1; k <= n; k++) { const q = floor(ax + (bx - ax) * k / n, az + (bz - az) * k / n, 0.06); if (Math.abs(q - h) > CLIMB) return false; h = q } return true };
   // add / drop: a thing that comes or goes while playing (the home farm, farm3d.js) · call NAV.refresh for the ground under it
   return { hit, floor, ground, climb, raised, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
 }

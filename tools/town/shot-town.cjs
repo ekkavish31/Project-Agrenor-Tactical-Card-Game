@@ -1,7 +1,7 @@
 // Pictures of a town at given spots: node tools/town/shot-town.cjs <out prefix> "<query>" "x,z,turns,ppu[,night]" …   (needs node tools/dev-server.cjs --port 8810)
 const {chromium}=require('playwright');const [out,q,...views]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const p=await b.newPage({viewport:{width:+process.env.W||1280,height:Math.round((+process.env.W||1280)*.5625)}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/404|Failed to load/.test(m.text())||/fall/.test(m.text()))errs.push(m.text().slice(0,900))});
+const p=await b.newPage({deviceScaleFactor:+process.env.DSF||1,viewport:{width:+process.env.W||1280,height:Math.round((+process.env.W||1280)*.5625)}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/404|Failed to load/.test(m.text())||/fall/.test(m.text()))errs.push(m.text().slice(0,900))});
 await p.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.__hold=false;window.__q=[];window.requestAnimationFrame=f=>window.__hold?(window.__q.push(f),0):raf(f)});
 const t0=Date.now();await p.goto('http://localhost:8810/village-3d.html?'+q);try{await p.waitForFunction(()=>window.V3D&&window.__townDrawnAt,null,{timeout:280000})}catch(e){console.log('TIMEOUT',errs.slice(0,4).join('\n'),p.url());process.exit(1)}
 console.log('loaded',(Date.now()-t0)/1000);await p.evaluate(()=>{window.__hold=true});await p.waitForTimeout(300);
