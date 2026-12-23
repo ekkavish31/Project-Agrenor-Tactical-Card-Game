@@ -337,7 +337,7 @@ void main(){
  }
  vec2 lightPos=target;float intensity=0.;
  if(charge>.5||flight>.5){
-  float f=sat((t-.90)/max(.05,u_hit-.90));
+  float f=sat((t-.90)/max(.05,u_hit-.90));f=mix(f,f*f,.5);   // it gathers speed on the way
   vec2 center=charge>.5?caster:mix(caster,target,f);
   float radius=charge>.5?mix(3.,13.,ch)*sqrt(u_ball/2.1):13.;
   vec2 q=(px-center)/radius;
@@ -356,14 +356,12 @@ void main(){
     float full=min(u_dist,360.),d=max(lag,0.),squeeze=max(1.,full/room),u=d*squeeze/max(u_dist,full),endFade=1.-smoothstep(.63,1.,u);
     float point=sqrt(max(0.,1.-along))*(1.-.55*smoothstep(.25,1.,along)),tip=1.-smoothstep(.70,1.,along);
     float age=t-.90;
-    // A pulse of hot gas leaves the head and rolls down the tail. The phase
-    // travels in head-local space; the time envelope remains visible in a single short flight.
+    // Straight as the shot itself (user, 23 Dec 2026: a waving tail looked silly in play): speed shows in
+    // long torn streaks that are drawn out along the way, never in a bent centre line.
     float flutter=smoothstep(4.,82.,d);
-    float roll=sin(d*.033-age*33.)+.42*sin(d*.061-age*46.+.8);
-    float centerline=flutter*(10.+3.*u)*roll*(1.-.55*u)*tip;
-    float width=mix(10.7,1.45,smoothstep(0.,.58,u))*(1.+.19*flutter*cos(d*.045-age*38.))*point;
-    float n=fbm(vec3(d*.045-age*18.,(side-centerline)*.10,age*3.));
-    float warp=centerline+(n-.5)*width*.70;
+    float width=mix(12.5,2.2,smoothstep(0.,.75,u))*point;
+    float n=fbm(vec3(d*.016-age*24.,side*.17,age*3.));
+    float warp=(n-.5)*width*.45;
     float cap=smoothstep(-23.,1.,lag)*endFade*(1.-smoothstep(.82,1.,along+(n-.5)*.22));
     float wake=exp(-abs(side-warp)/width*2.)*smoothstep(.22,.69,n)*exp(-d*.008);
     sum+=vec3(3.2,.39,.032)*wake*cap;
@@ -373,14 +371,16 @@ void main(){
      float fraction=d*squeeze/len;
      if(fraction<1.){
       float phase=d*(.035+.009*j)-age*(37.+6.*j)+j*2.1;
-      float offset=(j-1.)*(6.+3.*sin(phase*.65))*(1.-fraction)*point;
-      float lick=sin(phase)*(.6+5.5*flutter)+sin(phase*1.65+j)*2.8*flutter;lick*=tip;
+      float offset=(j-1.)*6.5*(1.-fraction)*point;
+      float lick=sin(phase)*(.5+.9*flutter)*tip;
       float v=(side-warp-offset-lick)/max(1.2,width*(.69+.31*(1.-fraction)));
       vec2 uv=vec2(.5+v*.41,1.-fraction);
       vec3 fire=painted(uv,3.6+1.29*sin(age*(24.+j*3.)-fraction*8.+j));
       sum+=fire*vec3(2.65,1.32,.65)*cap*(1.-smoothstep(.72,1.,fraction));
      }
     }
+    float streak=smoothstep(.50,.74,fbm(vec3(d*.011-age*30.,side*.30,7.)))*exp(-side*side/(260.*point*point+1.));
+    sum+=(vec3(3.4,.62,.06)*streak*exp(-d*.0065)+vec3(5.,2.6,.8)*exp(-abs(side)/max(.9,width*.30))*exp(-d*.012))*cap*.75;
     float filament=exp(-abs(side-warp)/max(.80,width*.22))*exp(-d*.0038);
     sum+=vec3(3.6,1.22,.25)*filament*cap;
     sum+=vec3(.78,.075,.009)*exp(-abs(side-warp)/max(1.4,width*.68))*exp(-d*.0028)*cap;
