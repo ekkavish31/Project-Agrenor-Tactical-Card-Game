@@ -1,6 +1,7 @@
-# v98.1441 · Cloudflare Pages response headers (ignored by GitHub Pages). Guide: docs/CLOUDFLARE-PAGES-TH.md
+# v98.1441 · Cloudflare response headers (ignored by GitHub Pages). Guide: docs/CLOUDFLARE-TH.md
 # Pages and the version file are always re-checked, so a new push shows at once (the old "browser keeps the old page" problem, v98.349).
-# Scripts, styles and pictures are loaded with ?v=… and may stay in the cache; Cloudflare's default (re-check with ETag) is kept for them.
+# Scripts and styles are loaded with ?v=… and keep Cloudflare's default (re-check with ETag).
+# Rules must not overlap: Cloudflare joins the values of every rule that matches.
 /
   Cache-Control: no-cache
 /*.html
@@ -9,3 +10,6 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+# v98.1572 · pictures, models and sound: 10 minutes, as on GitHub Pages (a 3D town asks for ~1,200 files; without this each one is re-checked)
+/assets/*
+  Cache-Control: public, max-age=600

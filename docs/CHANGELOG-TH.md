@@ -11419,3 +11419,10 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ลบภาพต้นฉบับขนาดเต็มของตัวเอกในโฟลเดอร์ `source-hd` และเพลงเก่า `audio/bgm/_archive/` อีก 45 ไฟล์ 43.4 MB (ผู้ใช้เลือก) เกมและเว็บไม่ได้ใช้ · ไฟล์สุดท้ายก่อนลบอยู่ที่ commit `4c7a8fa` ของ repo ภาพ
 - ไม่แตะภาพสนามรบและภาพ 2D สำรองของเมือง/ภายในร้าน
 - กู้คืน: ใน repo ภาพ `git log --diff-filter=D --oneline -- <path>` หา commit ที่ลบ แล้ว `git checkout <commit>^ -- <path>` และย้อนรายการใน `js/asset-manifest.js` กับ `data/asset-manifest.json`
+
+## v98.1572 · 23 ธ.ค. 2026 · เตรียมขึ้นเว็บที่ Cloudflare (ช่วงทดลอง)
+
+- เพิ่ม workflow **Deploy game to Cloudflare** (สั่งเอง) ขึ้นเว็บทั้งชุดที่ Cloudflare Workers Static Assets เพราะเว็บ 941 MB ใกล้เพดาน 1 GB ของ GitHub Pages · GitHub Pages และ PMD ยังทำงานเหมือนเดิม
+- `wrangler.jsonc` + `_redirects`: ที่อยู่หน้าเว็บคง `.html` ไว้ (โค้ดเกมตรวจชื่อหน้า) และ `/` เปิดหน้าเกม · `_headers`: `assets/` แคช 10 นาทีเท่า GitHub Pages
+- `tools/check-deploy.cjs`: ตรวจเว็บที่ขึ้นแล้วเทียบกับ `_site/` · `tools/build-site.cjs` เตือนเมื่อเกิน 16,000 ไฟล์
+- คู่มือ `docs/CLOUDFLARE-TH.md` แทน `docs/CLOUDFLARE-PAGES-TH.md` · ไม่แตะโค้ดเกม

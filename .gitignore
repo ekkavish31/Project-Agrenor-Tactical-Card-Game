@@ -15,3 +15,6 @@ _archive/
 
 # v98.1474 · pictures/audio live in the asset repo ekkavish31/agrenor-assets, cloned here by: node tools/fetch-assets.cjs
 /assets
+
+# v98.1572 · local state of wrangler (Cloudflare)
+.wrangler/
