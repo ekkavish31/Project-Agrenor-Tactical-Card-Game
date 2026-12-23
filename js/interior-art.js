@@ -34,14 +34,6 @@ window.INTERIOR_ART={
   "fy": 308,
   "k": 0.2
  },
- "stool-bar": {
-  "src": "assets/interior/stool-bar.webp",
-  "w": 197,
-  "h": 347,
-  "fx": 98,
-  "fy": 314,
-  "k": 0.15
- },
  "table-side": {
   "src": "assets/interior/table-side.webp",
   "w": 197,
@@ -103,25 +95,6 @@ window.INTERIOR_ART={
   "fx": 163,
   "fy": 261,
   "k": 0.3129
- },
- "stage": {
-  "src": "assets/interior/stage.webp",
-  "w": 466,
-  "h": 282,
-  "fx": 233,
-  "fy": 152,
-  "k": 0.31,
-  "noShadow": true
- },
- "stairs": {
-  "src": "assets/interior/stairs.webp",
-  "w": 293,
-  "h": 355,
-  "fx": 146,
-  "fy": 282,
-  "k": 0.3481,
-  "mirror": true,
-  "noShadow": true
  },
  "counter-flap": {
   "src": "assets/interior/counter-flap.webp",
@@ -735,14 +708,6 @@ window.INTERIOR_ART={
   "fy": 169,
   "k": 0.18
  },
- "floor-lamp": {
-  "src": "assets/interior/floor-lamp.webp",
-  "w": 144,
-  "h": 382,
-  "fx": 72,
-  "fy": 353,
-  "k": 0.22
- },
  "fire-pit": {
   "src": "assets/interior/fire-pit.webp",
   "w": 341,
@@ -751,48 +716,12 @@ window.INTERIOR_ART={
   "fy": 250,
   "k": 0.19
  },
- "tankards": {
-  "src": "assets/interior/tankards.webp",
-  "w": 336,
-  "h": 333,
-  "fx": 168,
-  "fy": 266,
-  "k": 0.09,
-  "noShadow": true
- },
- "plate-food": {
-  "src": "assets/interior/plate-food.webp",
-  "w": 353,
-  "h": 235,
-  "fx": 176,
-  "fy": 157,
-  "k": 0.1,
-  "noShadow": true
- },
  "stew-pot": {
   "src": "assets/interior/stew-pot.webp",
   "w": 368,
   "h": 357,
   "fx": 184,
   "fy": 283,
-  "k": 0.09,
-  "noShadow": true
- },
- "candles-cluster": {
-  "src": "assets/interior/candles-cluster.webp",
-  "w": 340,
-  "h": 355,
-  "fx": 170,
-  "fy": 287,
-  "k": 0.1,
-  "noShadow": true
- },
- "wine-set": {
-  "src": "assets/interior/wine-set.webp",
-  "w": 345,
-  "h": 390,
-  "fx": 172,
-  "fy": 321,
   "k": 0.09,
   "noShadow": true
  },
@@ -839,46 +768,6 @@ window.INTERIOR_ART={
   "fy": 262,
   "k": 0.25
  },
- "barrel-rack": {
-  "src": "assets/interior/barrel-rack.webp",
-  "w": 364,
-  "h": 410,
-  "fx": 182,
-  "fy": 326,
-  "k": 0.27
- },
- "wine-rack": {
-  "src": "assets/interior/wine-rack.webp",
-  "w": 224,
-  "h": 409,
-  "fx": 112,
-  "fy": 360,
-  "k": 0.22
- },
- "lute-stand": {
-  "src": "assets/interior/lute-stand.webp",
-  "w": 256,
-  "h": 372,
-  "fx": 128,
-  "fy": 321,
-  "k": 0.2
- },
- "drum-stool": {
-  "src": "assets/interior/drum-stool.webp",
-  "w": 212,
-  "h": 276,
-  "fx": 106,
-  "fy": 234,
-  "k": 0.16
- },
- "game-table": {
-  "src": "assets/interior/game-table.webp",
-  "w": 445,
-  "h": 349,
-  "fx": 222,
-  "fy": 247,
-  "k": 0.25
- },
  "pot-rack": {
   "src": "assets/interior/pot-rack.webp",
   "w": 303,
@@ -886,14 +775,6 @@ window.INTERIOR_ART={
   "fx": 151,
   "fy": 331,
   "k": 0.21
- },
- "mead-cask": {
-  "src": "assets/interior/mead-cask.webp",
-  "w": 293,
-  "h": 327,
-  "fx": 146,
-  "fy": 268,
-  "k": 0.18
  },
  "big-bookcase": {
   "src": "assets/interior/big-bookcase.webp",

@@ -40,7 +40,7 @@ def main():
  out.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp())
  for f in('paint','glow','relief','roughness'):shutil.copy(A/f'r18d-review/r18-atlas/{f}.png',work)
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
- file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home','inside_guild') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
+ file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home','inside_guild','inside_inn') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
  names=a or list(file)
  def build(n):
   q=subprocess.run([sys.executable,str(HERE/f'builders/{file[n]}.py'),n],cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True);g=work/f'inside-{n}.glb'

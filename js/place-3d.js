@@ -9,7 +9,7 @@ import { openInside } from './town3d/inside.js';
 import { makeCompass } from './town3d/compass.js';
 
 if (!document.querySelector('link[href*="hud-art.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/hud-art.css'; document.head.append(l) }   // compass buttons
-const P3 = window.Place3D, LAYOUT = { market: 'market-fernvale', forge: 'forge-fernvale', home: 'home-fernvale', guild: 'guild-fernvale' };
+const P3 = window.Place3D, LAYOUT = { market: 'market-fernvale', forge: 'forge-fernvale', home: 'home-fernvale', guild: 'guild-fernvale', inn: 'inn-fernvale' };
 const params = new URLSearchParams(location.search);
 
 /** Blocked cells of one piece, turned with it. */
@@ -26,7 +26,7 @@ async function start() {
   if (gaveUp) return;
 
   // ---- what blocks the way ----
-  const F = L.floor, blocks = [...L.stations, ...L.props.filter(o => L.sizes[o.model])].map(o => footprint(o, o.size || L.sizes[o.model]));
+  const F = L.floor, blocks = [...L.stations, ...(L.solid || []), ...L.props.filter(o => L.sizes[o.model])].map(o => footprint(o, o.size || L.sizes[o.model]));
   P3.boxes = blocks;
   P3.blocked = (u, v) => u < -F.w + 0.35 || u > F.w - 0.35 || v < -F.d + 0.35 || v > F.d + 0.65 || blocks.some(r => u > r.u0 - 0.2 && u < r.u1 + 0.2 && v > r.v0 - 0.2 && v < r.v1 + 0.2);
 
