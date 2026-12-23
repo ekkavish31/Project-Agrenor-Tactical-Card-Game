@@ -275,7 +275,9 @@ function camera() {
   const dir = new THREE.Vector3(Math.sin(a), k, Math.cos(a)).normalize();
   C.position.set(H.x, 0, H.z).addScaledVector(dir, 300); C.up.set(0, 1, 0); C.lookAt(H.x, 0, H.z);
   if (DEEP && LENS) { LENS.focus = new THREE.Vector3(H.x, 1, H.z); LENS.u.focus.value = +Q.get('blur') || 1 }
-  if (MACRO) { const e = TILT, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5, H.z).add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(far)); C.lookAt(H.x, 1.5, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld(); HERO_VIEW.value.set(H.x, 1, H.z).applyMatrix4(C.matrixWorldInverse) }
+  if (MACRO) { const e = TILT, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5, H.z).add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(far)); C.lookAt(H.x, 1.5, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld();
+    const top = C.position.y, low = e + Math.PI / 12; LENS.u.front.value = far - top / Math.sin(low) * Math.cos(Math.PI / 12);   // metres from the hero to the ground at the bottom edge, along the view
+    HERO_VIEW.value.set(H.x, 1, H.z).applyMatrix4(C.matrixWorldInverse) }
   const w = innerWidth, h = innerHeight; if (!MACRO) { C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix() }
   RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));
   sun.target.position.set(H.x, 0, H.z); sun.position.set(H.x, 0, H.z).addScaledVector(sunDir, 120);

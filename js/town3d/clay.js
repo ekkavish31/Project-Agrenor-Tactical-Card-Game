@@ -78,7 +78,7 @@ export function seeThrough(m, at) {
 
 /** deep: blur by true distance from the hero, as a real macro lens does (trial, 23 Dec 2026, user's model: Elden Ring as a miniature); without it the blur follows the height on the screen */
 export function makeLens(THREE, R, { low = false, deep = false } = {}) {
-  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 } };
+  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 }, front: { value: 9 } };
   const N = low ? 7 : 14, B = low ? 14 : 36;
   // each neighbour spreads over its own circle: what lies in front spills over sharp things, what lies behind never does
   const DEEP = `{float me=coc(z),R0=.30*ppm*focus,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float n=1./max(1.,me*me*.02);vec3 sum=c*n;
@@ -87,9 +87,9 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
        c=sum/n;}`;
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 px;uniform float range,ppm,night,focus,shade,near,focusAt;
+    fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 px;uniform float range,ppm,night,focus,shade,near,focusAt,front;
      float d(vec2 q){float z=texture2D(depth,q).r;return near>0.?near*z/(near+range*(1.-z)):z;}   // 0 to 1 in metres, also for a perspective camera
-     float coc(float z){float m=(z-focusAt)*range;float e=max(abs(m)-3.,0.);return .30*(1.-exp(-e*(m<0.?.105:.075)))*ppm*focus;}   // sharp for 3 m each way, then slowly softer, never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
+     float coc(float z){float m=(z-focusAt)*range;return .30*(m<0.?smoothstep(front,front+5.,-m):1.-exp(-max(m-3.,0.)*.075))*ppm*focus;}   // behind the hero: sharp for 3 m, then slowly softer; in front: only what stands nearer than the ground at the bottom of the screen (a roof, a crown that gets in the way), so all ground one can walk on stays sharp (user, 23 Dec 2026: "else it is too blurred to play"); never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
      float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
      vec3 pick(vec2 q){vec3 s=texture2D(src,q).rgb;return vec3(s.r>=0.?min(s.r,4.):0.,s.g>=0.?min(s.g,4.):0.,s.b>=0.?min(s.b,4.):0.);}
      void main(){float raw=texture2D(depth,v).r,z=d(v),r=${deep ? '0.' : 'blurOf(v.y)'};vec3 c=pick(v);
