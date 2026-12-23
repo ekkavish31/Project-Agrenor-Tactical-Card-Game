@@ -208,3 +208,16 @@ User ask: buildings, small props, ground and fences of every plot in the right, 
 - Houses in a row ≥ 1.1 m apart; buildings of other streets keep `BACK` = 2.2 m of grass; street/wood trees never in a lot.
 - Check: `node tools/test-town-tidy.cjs --report` (per town: tight houses, slivers, props outside lot, fences off the lot
   edge, skewed props, trees in lots — all must be 0).
+
+## Drawn towns in R20 (v98.1581 · 23 Dec 2026)
+
+The eight Talchor maps are not generated: `js/town3d/layouts/talchor.js` holds each plan (streets, places with size and facing, houses,
+`scape`, `courts`, `fields`, `pieces`, `trees`). User's rules: Fernvale's standard, but every town its own centre (no fountain square everywhere)
+and areas from its lore; show a new plan as a diagram first.
+- `scape` (js/town3d/scape.js) shapes the ground: `water` (line / ell / poly, `hard` = quay edge), `far` sides, `terr` (terraces with ramps),
+  `cliffs`, `mouth` (tunnel). It re-meshes the ground, lifts what stands on it, and closes water and rock to walkers; a deck (bridge, pier) opens it.
+- Pieces for it: `scape-*` models (builders/scape_r20.py): bridges, piers, quays, retaining wall, stairs, rails, crane, boats, bonfire, beacon, wash-house.
+- `free: true` on a piece = it stands in water or overlaps on purpose. A place id of the 2D plan needs an entry in `places` or `spots`, else it is lost (quests use `at:`).
+- After a change: `bash tools/town/finish-town.sh <town[~district]>` (bake, dress-town.py, fix-overlaps, check-trees, clear-rest; 5 to 12 min a town, two at a time),
+  then `node tools/check-town-doors-3d.cjs <town>` and pictures with `node tools/town/shot-town.cjs`. A plain rebake loses the dressing.
+- Buildings in clay: rebuild-town.py for kit houses, else claypieces.py straight on the `3d/` model; put the name in `PIECES` (clay-sculpt.js).

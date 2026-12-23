@@ -1,0 +1,14 @@
+{
+  // v98.1574 · Cloudflare Workers Static Assets (whole site, free plan: 20,000 files, 25 MiB per file). Guide: docs/CLOUDFLARE-TH.md
+  // Deploy: .github/workflows/deploy-cloudflare.yml · by hand: node tools/build-site.cjs && npx wrangler deploy
+  "name": "agrenor",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./_site",
+    // "none": the default turns /village-town.html into /village-town, and the game checks page names that end in .html.
+    // With "none" the address / has no page, so _redirects points it at /index.html.
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}

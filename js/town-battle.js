@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1562';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1582';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -127,11 +127,11 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/battle-hud-art.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow' };
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
-    window.HeroStances?.preload();
+    window.HeroStances?.preload(); window.BattleText?.preload();
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
   }
@@ -266,7 +266,7 @@
   function scenePanel() {
     if (!SCENE || !(SCENE.intro?.length || SCENE.hints?.length) || document.getElementById('fbScenePanel')) return; const d = document.createElement('div'); d.id = 'fbScenePanel';
     d.style.cssText = 'position:fixed;inset:0;z-index:90;background:#05060aee;display:flex;align-items:center;justify-content:center;font-family:AgThai,system-ui,sans-serif';
-    d.innerHTML = `<div style="width:min(620px,92vw);max-height:88vh;overflow:auto;padding:22px 26px;border-radius:16px;background:linear-gradient(#2a2234,#171320);border:2px solid #b49a5a;color:#f2e6c8;box-shadow:0 20px 60px #000c"><h2 style="margin:0 0 10px;font-size:22px;color:#ffd98a">⚔ ${esc(SCENE.name)}</h2><h3 style="margin:16px 0 6px;font-size:15px;color:#9fd4a8">📜 ต้องรู้ก่อนสู้</h3><ul style="margin:0 0 6px 18px;padding:0;line-height:1.6;font-size:14.5px">${(SCENE.hints || []).filter(h => !/^(เสียง|ปลอกคอของ Mip สั่น)/.test(h)).map(h => `<li>${esc(h)}</li>`).join('')}</ul><p style="font-size:12.5px;color:#a89c82;margin:10px 0 0">ฉากนี้ตายตัว ไม่สุ่ม — ศัตรูได้เปรียบ ต้องใช้กลยุทธ์ · เปิดอ่านซ้ำได้จากปุ่ม 📜 มุมซ้ายบน</p><div style="text-align:right;margin-top:16px"><button id="fbSceneGo" style="padding:9px 26px;border-radius:10px;border:2px solid #d8b46a;background:#c28a2c;color:#fff;font:700 16px AgThai,system-ui,sans-serif;cursor:pointer">เริ่มสู้</button></div></div>`;
+    d.innerHTML = `<div style="width:min(620px,92vw);max-height:88vh;overflow:auto;padding:22px 26px;border-radius:16px;background:linear-gradient(#2a2234,#171320);border:2px solid #b49a5a;color:#f2e6c8;box-shadow:0 20px 60px #000c"><h2 style="margin:0 0 10px;font-size:22px;color:#ffd98a">⚔ ${esc(SCENE.name)}</h2><h3 style="margin:16px 0 6px;font-size:15px;color:#9fd4a8">📜 ต้องรู้ก่อนสู้</h3><ul style="margin:0 0 6px 18px;padding:0;line-height:1.6;font-size:14.5px">${(SCENE.hints || []).filter(h => !/^(เสียง|ปลอกคอของ Mip สั่น)/.test(h)).map(h => `<li>${esc(h)}</li>`).join('')}</ul><p style="font-size:12.5px;color:#a89c82;margin:10px 0 0">ฉากนี้ตายตัว ไม่สุ่ม — ศัตรูได้เปรียบ ต้องใช้กลยุทธ์ · เปิดอ่านซ้ำได้จากปุ่ม 📜 กติกาฉาก มุมซ้ายล่าง</p><div style="text-align:right;margin-top:16px"><button id="fbSceneGo" style="padding:9px 26px;border-radius:10px;border:2px solid #d8b46a;background:#c28a2c;color:#fff;font:700 16px AgThai,system-ui,sans-serif;cursor:pointer">เริ่มสู้</button></div></div>`;
     document.body.append(d); d.querySelector('#fbSceneGo').onclick = () => d.remove();
   }
   function scenePanelBtn() {
@@ -334,7 +334,11 @@
   function editFitZoom(dx, dy) { const narrow = W < 820; return Math.max(narrow ? .4 : .6, Math.min(1.35, Math.min((W - (narrow ? 20 : 330)) / (dx * scale), (H - (narrow ? 330 : 240)) / (dy * scale)))) }
   /* close-ups (cut-scenes · a unit picked in the queue) were tuned against the old fit zoom ≈ 1.05: keep the same push-in relative to the new base */
   const closeZ = z => z * Math.max(1, baseZoom() / 1.05);
+  /* the free 3D camera (js/field-live.js) is told whom to look at in the flat px of the unturned field, so aiming never depends on where it already looks */
+  const LIVE = () => window.FieldLive?.on ? window.FieldLive : null;
+  const PROJ = (u, v) => project(u, v);
   function frameTarget() {
+    const project = (u, v) => LIVE() ? LIVE().mapP(u, v) : PROJ(u, v);
     if (inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: closeZ(1.2) } }   /* v98.253 · a unit picked in the queue is centred and closer */
     if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .75, z: closeZ(cine.z) } }
     const pts = st.units.filter(u => u.hp > 0 || u.side === 'hero').map(u => project(u.vu, u.vv)), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -362,6 +366,7 @@
     zoom = cam.z;
     let sx = 0, sy = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7 } }
     const narrow = W < 820; ox += ((cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
+    if (LIVE()) { LIVE().aim(cam.x, cam.y + UNIT * .5, ox, narrow ? 30 : -10); pan = { x: sx, y: sy } } else
     pan = { x: -(cam.x - WORLD_W / 2) * scale * zoom + ox + sx, y: -(cam.y - WORLD_H / 2) * scale * zoom + (narrow ? 30 : -40) + sy };
     light += ((cine ? (cine.soft ? .4 : 1) : 0) - light) * Math.min(1, dt * 6);
     kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
@@ -432,7 +437,7 @@
 
   /* ---------- styles ---------- */
   const css = document.createElement('style'); css.textContent = `
-  #status,#help,#credit,.toolbar,#menuBtn,.town-icon-row,#townPreview{display:none!important}
+  #status,#help,#credit,.toolbar,#menuBtn,.town-icon-row{display:none!important}
   ${EMBED ? '.floatBtn,#townTools,#hudTop,.town-hud,.townux-top{display:none!important}' : ''}
   #fbHud{position:fixed;left:14px;top:14px;z-index:40;width:260px;background:#1b302af2;border:1px solid #b9c48a66;border-radius:12px;padding:10px 12px;color:#f3e9c9;font:13px AgThai,system-ui,"Noto Sans Thai",sans-serif;box-shadow:0 8px 30px #0008}
   #fbHud button{font:inherit;background:#c9893a;color:#fff;border:0;border-radius:7px;padding:6px 9px;cursor:pointer}#fbHud button:disabled{opacity:.4;cursor:default}
@@ -692,7 +697,7 @@
     const mini = (u, col) => `<div class="mini ${u.hp <= 0 ? 'down' : ''} ${st.target === u.id ? 'tgt' : ''}" data-id="${u.id}" title="${u.side === 'monster' ? esc(IQN[u.iq | 0]) : ''}"><span>${esc(u.name)}${elb(u)}${lvb(u)}</span><b>${u.hp > 0 ? u.shown + '/' + u.maxHp : 'ล้ม'}</b><i style="width:${Math.max(0, u.shown / u.maxHp * 100)}%;background:${col}"></i></div>`;
     hud.querySelector('#fbUnits').innerHTML =
       `<div>${esc(h.name)}${Object.keys(h.sts || {}).map(k => ' ' + stiHtml(k, esc(FB.STATUS[k].name) + ' ' + h.sts[k] + ' เทิร์น')).join('')} <span style="float:right">${h.shown}/${h.maxHp}${h.guard ? ' <small style="color:#9cc8ff"><img class="sti" src="assets/ui/status/guard.webp" alt="" draggable="false"> ' + h.guard + '</small>' : ''}</span></div>${bar(h.shown, h.maxHp, '#6fd18a')}` +
-      `<div><small style="color:#bba57f">แรง</small> <span style="float:right">${h.stamina}/100</span></div>${bar(h.stamina, 100, '#e8c34a')}` +
+      `<div><small style="color:#bba57f">แรง</small> <span style="float:right">${h.stamina}/${h.stMax || 100}</span></div>${bar(h.stamina, h.stMax || 100, '#e8c34a')}` +
       `<div class="chips"><button data-sec-open="team">👥 ทีม ${FB.allies(st).filter(u => u.hp > 0).length + 1}</button><button data-sec-open="foes">☠ ศัตรู ${FB.monsters(st).filter(u => u.hp > 0).length}</button></div>` +
       '<div class="fb-sec" data-sec="team"><div class="sec-h"><b>👥 ทีม</b><small>สั่งการ · ท่าพิเศษใช้ 1 คริสตัล</small><button class="sec-x" aria-label="ปิด">✕</button></div>' + (FB.allies(st).length ? FB.allies(st).map(u => allyRow(u)).join('') : '<small>ยังไม่มีเพื่อนร่วมทีม</small>') + '</div>' +
       '<div class="fb-sec" data-sec="foes"><div class="sec-h"><b>☠ ศัตรู</b><small>คลิกเพื่อเล็งเป้า</small><button class="sec-x" aria-label="ปิด">✕</button></div>' + FB.monsters(st).map(u => mini(u, '#e2705f')).join('') + '</div>';
@@ -1127,10 +1132,9 @@
         if (x.splash) fx(r.fx, tu, h, { scale: .8, level: 1 });
         tally(h, tu, x, down); if (r.item) { const A0 = statId(h); STAT.itemDmg[A0] = (STAT.itemDmg[A0] || 0) + Math.max(0, x.damage | 0) }   /* v98.1467 · §37: attack-item damage counted per fighter */
         impact(tu, r.fx, { big: heavy, crit: x.crit, kill: fin || down, from: h }); tu.hitUntil = now() + 460;
-        if (x.crit) banner('CRITICAL!', 'crit');
         if (fin) { hitStop(380); if (cine) cine.z = 2.3; shake(20, 600) } else if (down) { hitStop(240); shake(14, 420) } else if (x.crit) { hitStop(210); shake(17, 460) } else { hitStop(heavy ? 140 : 100); shake(heavy ? 13 : 8, heavy ? 380 : 280) }
         if (down) tu.deadAt = now() + 380;
-        floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : heavy ? '#ffd27a' : '#ff9a8a', false, heavy || x.crit); if (x.notes.length) floatText(tu, noteEn(x.notes), '#cfe4ff', true);
+        floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : heavy ? '#ffd27a' : '#ff9a8a', false, heavy || x.crit, { crit: x.crit }); floatNotes(tu, x.notes);
         tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 260 : 220);
       }
       for (const x of r.hits) { (x.target || m).shown = (x.target || m).hp; (x.target || m)._hold = 0 } for (const x of [r.status, ...(r.statuses || [])]) if (x?.unit) x.unit._holdSts = null; hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
@@ -1155,7 +1159,6 @@
     }, { z: heavy ? 1.95 : 1.75 });
   }
   /* effect text is English; the log keeps the Thai notes */
-  function noteEn(notes) { return notes.map(n => n === 'คริติคอล' ? '' : n.startsWith('กำบัง') ? 'COVER −30%' : n.startsWith('ป้องกัน') ? 'GUARD ' + n.replace(/[^0-9−-]/g, '') : n).filter(Boolean).join(' · ') }
   /* dive: an arc through the air to the cell next to the target */
   function leapAnim(u, to) {
     return new Promise(res => { const f = { u: u.vu, v: u.vv }, t1 = { u: to.u + OF(u), v: to.v + OF(u) }, t0 = performance.now(), dur = 380; u.dir = dirTo({ u: f.u, v: f.v }, { u: t1.u, v: t1.v });
@@ -1218,10 +1221,10 @@
       await wait(Math.max(0, contact - lead));
       if (s.evaded) { const o = { u: t.vu, v: t.vv }; t.vu += (t.vu - a.vu) * .35; t.vv += (t.vv - a.vv) * .35; fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await wait(420); t.vu = o.u; t.vv = o.v; a.pose = 'idle'; return }
       fx(fxKind, t, a, fxo); await wait(lead); impact(t, fxKind, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || !FB.monsters(st).some(u => u.hp > 0)), from: a });
-      if (s.crit) banner('CRITICAL!', 'crit'); if (isHero && s.damage && CINE) screenFlash('255,30,20', s.crit || down ? .38 : .22, 320);
+      if (isHero && s.damage && CINE) screenFlash('255,30,20', s.crit || down ? .38 : .22, 320);
       t.pose = guarded ? 'guard' : 'hit'; t.hitUntil = now() + 420;
       if (down) { hitStop(isHero ? 380 : 240); shake(isHero ? 20 : 13, 500); if (t.side === 'monster') t.deadAt = now() + 380 } else if (s.crit) { hitStop(200); shake(16, 440) } else { hitStop(s.damage ? (full ? 110 : 80) : 60); shake(s.damage ? (full ? 10 : 6) : 4, 260) }
-      floatText(t, s.damage ? '−' + s.damage : 'BLOCKED', s.damage ? (isMon ? '#ff9a8a' : '#ffe0a0') : '#9cc8ff', false, s.damage >= 12); { const n = noteEn(s.notes); if (n) floatText(t, n, '#cfe4ff', true) }
+      floatText(t, s.damage ? '−' + s.damage : 'BLOCKED', s.damage ? (isMon ? '#ff9a8a' : '#ffe0a0') : '#9cc8ff', false, s.damage >= 12, { crit: s.crit }); floatNotes(t, s.notes);
       if (down && t.side === 'hero' && !isHero) floatText(t, 'DOWN', '#ff8a7a', true);
       t.shown = t.hp; hudSync();
       await wait(full ? Math.max(300, Math.min(900, (ts?.duration || 500) - (ts?.impactMs ?? 160))) : 260);
@@ -1254,8 +1257,8 @@
         for (const [n, x] of r.hits.entries()) {
           const tu = x.target, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
           if (tu !== t) fx(r.fx, tu, a, { level: 1 }); impact(tu, r.fx, { big: true, crit: x.crit, kill: down && last, from: a }); tu.hitUntil = now() + 440;
-          if (x.crit) banner('CRITICAL!', 'crit'); if (down) { tu.deadAt = now() + 380; hitStop(240); shake(14, 420) } else { hitStop(120); shake(10, 320) }
-          floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : '#ffe0a0', false, true); tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 240 : 200);
+          if (down) { tu.deadAt = now() + 380; hitStop(240); shake(14, 420) } else { hitStop(120); shake(10, 320) }
+          floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : '#ffe0a0', false, true, { crit: x.crit }); tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 240 : 200);
         }
         if (r.moved && t.hp > 0) { const from = { u: t.vu - .5, v: t.vv - .5 }; shake(6, 200); await walkAnim(t, [from, { u: t.u, v: t.v }], 5, true) }
         if (r.bump) { shake(11, 320); fx('fallDust', t); floatText(t, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true); t.shown = t.hp; hudSync() }   /* v98.1163 */
@@ -1369,7 +1372,7 @@
       if (s.type === 'move') await walkAnim(s.unit, s.path);
       else if (s.type === 'attack') await unitAttack(s.unit, s.target, s);
       else if (s.type === 'stun') { floatText(s.unit, 'FROZEN — SKIP', '#bfe8ff', true); await wait(420) }
-      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a'); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
+      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a', false, false, { dot: s.kind }); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
       else if (s.type === 'evolve') await playEvolve(s)
       else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,210,90', r: UNIT * 1.5, t0: now(), dur: 1100 }); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await wait(700) }
@@ -1449,8 +1452,10 @@
   function finish() {
     if (st.outcome === 'win') { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'win') }
     if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => conditionCheck(st.outcome)).then(() => report(st.outcome)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
-  function flash(msg) { texts.push({ u: FB.hero(st).vu, v: FB.hero(st).vv, txt: msg, col: '#f6d79b', t0: now(), small: true }) }
-  function floatText(unit, txt, col, small, big) { const t = now(), stack = texts.filter(x => x.unit === unit && t - x.t0 < 450).length; texts.push({ unit, u: unit.vu, v: unit.vv, txt, col, t0: t, small, big, dx: (Math.random() - .5) * 18, dy: -stack * 22 }) }   // texts on the same unit stack upward
+  function flash(msg) { floatText(FB.hero(st), msg) }
+  /* v98.1582 · the numbers and words over a fighter: js/battle-text.js (one block per blow, in Thai) · o.crit, o.dot ('burn' …) · col / small / big are kept for the callers, the look comes from what happened */
+  function floatText(unit, txt, col, small, big, o) { if (unit && window.BattleText) BattleText.push(texts, unit, txt, { ...o, t: now() }) }
+  function floatNotes(unit, notes) { for (const n of notes || []) if (n !== 'คริติคอล') floatText(unit, n) }
   function walkAnim(unit, path, speed = 4.2, slide = false) { return new Promise(res => { anims.push({ unit, pts: path.slice(1), i: 0, res, speed, slide }) }) }
 
   /* ---------- v97.16 · battle coach for the prologue's fights (?tut=cave|raid|expedition): one tip at a time at the top of the screen;
@@ -1678,6 +1683,8 @@
   function facingWedge(h, du, dv, f) {
     const at = (a, b) => screenOf({ vu: h.vu + du * a - dv * b, vv: h.vv + dv * a + du * b }), A = at(.5, 0), B = at(1.1, 0), mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
     /* v98.921 · the arrow PICTURE follows where the arrow really sits on the SCREEN (B − A), not the lattice name: on a map whose camera is turned the names no longer match the screen, and every arrow pointed one step counter-clockwise */
+    if (LIVE()) { const vx = B.x - A.x, vy = B.y - A.y, len = Math.hypot(vx, vy) || 1, n = Math.max(44, len * 1.15), ar = c => `<svg class="fi ${c}" viewBox="-50 -50 100 100" aria-hidden="true" style="position:absolute;width:${n}px;height:${n}px;left:calc(50% - ${n / 2}px);top:calc(50% - ${n / 2}px)"><path transform="rotate(${Math.atan2(vy, vx) * 180 / Math.PI})" d="M-34-15H4V-32L42 0 4 32V15H-34Z" fill="${c === 's' ? '#f3c14b' : '#2f9a8c'}" stroke="#10201b" stroke-width="5" stroke-linejoin="round"/></svg>`;
+      return { back: false, x: mid.x, y: mid.y, w: n, h: n, left: n / 2, top: n / 2, ang: Math.atan2(vy, vx), svg: `<u class="aura" style="width:${n * 1.5}px;height:${n * 1.1}px"></u>` + ar('n') + ar('s'), cell: len / .08 * .2 } }
     const sk = (B.y - A.y < 0 ? 'N' : 'S') + (B.x - A.x < 0 ? 'W' : 'E'), K = FBLK[sk], vx = (K.t[0] - K.b[0]) * 128, vy = (K.t[1] - K.b[1]) * 128, s = Math.hypot(B.x - A.x, B.y - A.y) / Math.hypot(vx, vy), len = Math.hypot(vx, vy) * s, size = 128 * s;
     const ox = (.5 - (K.b[0] + K.t[0]) / 2) * size, oy = (.5 - (K.b[1] + K.t[1]) / 2) * size, bw = Math.abs(vx) * s + len * .5, bh = Math.abs(vy) * s + len * .5, nm = d => `assets/fx/facing/${sk.toLowerCase()}-${d}.webp`;
     const svg = `<u class="aura" style="width:${(len * 1.7).toFixed(1)}px;height:${(len * 1.05).toFixed(1)}px"></u><img class="fi n" src="${nm('normal')}" alt="" draggable="false" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;left:calc(50% + ${(ox - size / 2).toFixed(1)}px);top:calc(50% + ${(oy - size / 2).toFixed(1)}px)"><img class="fi s" src="${nm('selected')}" alt="" draggable="false" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;left:calc(50% + ${(ox - size / 2).toFixed(1)}px);top:calc(50% + ${(oy - size / 2).toFixed(1)}px)">`;
@@ -1685,7 +1692,7 @@
   }
   /* v98.1058 · the back arrows (those that point up the screen) are drawn on the canvas just before the fighter, so the body covers them and they only show through its transparent parts */
   function drawFaceBack(g, t) {
-    const fd = faceDraw; if (!fd) return; const h = fd.h;
+    const fd = faceDraw; if (!fd || LIVE()) return; const h = fd.h;
     for (const [f, du, dv] of FACES) {
       const at = (a, b) => project(h.vu + du * a - dv * b, h.vv + dv * a + du * b), A = at(.5, 0), B = at(1.1, 0); if (B.y - A.y >= 0) continue;
       const sk = 'N' + (B.x - A.x < 0 ? 'W' : 'E'), K = FBLK[sk], vx = (K.t[0] - K.b[0]) * 128, vy = (K.t[1] - K.b[1]) * 128, s = Math.hypot(B.x - A.x, B.y - A.y) / Math.hypot(vx, vy), len = Math.hypot(vx, vy) * s, size = 128 * s;
@@ -1833,9 +1840,9 @@
   const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|natureGL|chaosGL|healGL|webgl)$/;
   const isGL = k => window.SigGL?.has(k) || GL_LOOKS.test(window.VfxKit?.choiceOf(k) || '');
   const gathering = (e, now) => { const tm = window.VfxKit?.timingOf?.(e.kind, e.level); return !!tm && now - e.start < (tm.cast ?? 900) };   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) · a weapon blow gathers nothing: its mask is the target from the start */
-  function fxDraw(g, now) {
+  function fxDraw(g, now, only) {
     effects = effects.filter(e => now < e.start + e.duration);
-    for (const e of effects) {
+    for (const e of only || effects) {
       const t = Math.min(1, (now - e.start) / e.duration), p = project(e.to.x, e.to.y), a = e.from ? project(e.from.x, e.from.y) : p;
       if (e.by && a && isGL(e.kind)) { const h = e.by._palm, f = e.by._feet, on = gathering(e, now); if (h && (!e.palm || on)) e.palm = { x: a.x + h.x, y: a.y + h.y }; if (f && (!e.feet || on)) e.feet = { x: a.x + f.x, y: a.y + f.y } }   /* v98.1544 · the spell gathers in the caster's hand and leaves from there; once it has left, its path stays */
       if (silFn && e.to && isGL(e.kind)) { try { e.maskCv = silFn(e.from && gathering(e, now) ? e.from : e.to) } catch (_) { e.maskCv = null } }
@@ -1892,20 +1899,25 @@
   function shadow(g, p, r, pic) {
     if (!window.UnitGround) return oval(g, p, r);
     if (!barQ || g !== barQ.g || !barU) return;
-    const T = g.getTransform(); barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: T.e / T.a - barQ.e, oy: T.f / T.d - barQ.f } }
+    const T = g.getTransform(); if (LIVE()) { const o = kbOff(barU, now()); barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: o.x, oy: o.y }; return }
+    barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: T.e / T.a - barQ.e, oy: T.f / T.d - barQ.f } }
+  /* free camera: people farther away are smaller · everything drawn for one fighter is scaled about the point where the fighter stands */
+  function near3d(g, u) { const p = project(u.vu, u.vv); if (!p.s) return; g.translate(p.x, p.y); g.scale(p.s, p.s); g.translate(-p.x, -p.y) }
   function groundPass(g, units) {
+    if (LIVE()?.bird() > .5) return;
     if (!window.UnitGround) return;
     for (const u of units) {
       const q = u._gs; if (!q) continue; u._gs = null; g.save();
-      if (q.s && SUN) { try { window.FieldShadowClip?.(g, u.vu, u.vv) } catch (e) { } }
+      if (LIVE()) near3d(g, u); else if (q.s && SUN) { try { window.FieldShadowClip?.(g, u.vu, u.vv) } catch (e) { } }
       g.translate(q.ox, q.oy); if (!q.s || !UnitGround.draw(g, q.s)) { g.globalAlpha = q.a; oval(g, q.p, q.r) } g.restore() } }
   function oval(g, p, r) { g.fillStyle = '#0006'; g.beginPath(); g.ellipse(p.x, p.y, Math.max(0, r), Math.max(0, r * .45), 0, 0, 7); g.fill() }
   /* v98.1439 · §61 D1: during the painter pass the HP bars are queued and drawn after every unit, nudged up until no two overlap
      (the hero's bar stays where it is: its stamina bar and job emblem hang under it) — side-canvas redraws (tint · status mask) still draw at once */
   let barQ = null, barU = null;
-  function barsFlush(g) { const Q = barQ; barQ = null; if (!Q) return; const placed = Q.filter(b => b.fixed); Q.filter(b => !b.fixed).sort((a, b) => b.by - a.by).forEach(b => { for (let k = 0; k < 6 && placed.some(o => Math.abs(o.x - b.x) < 48 && Math.abs(o.by - b.by) < 8); k++) b.by -= 8; placed.push(b) }); for (const b of placed) if (!b.fixed) barDraw(g, b.x, b.by, b.frac, b.col) }
+  function barsFlush(g) { const Q = barQ; barQ = null; if (!Q) return; const placed = Q.filter(b => b.fixed); Q.filter(b => !b.fixed).sort((a, b) => b.by - a.by).forEach(b => { for (let k = 0; k < 6 && placed.some(o => Math.abs(o.x - b.x) < 48 && Math.abs(o.by - b.by) < 8); k++) { b.by -= 8; if (b.u?._bar) b.u._bar.y -= 8 } placed.push(b) }); for (const b of placed) if (!b.fixed) barDraw(g, b.x, b.by, b.frac, b.col) }
   function barDraw(g, x, by, frac, col) { const bw = 46, bx = x - bw / 2; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
-  function bar(g, p, top, frac, col) { if (silPass) return; if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
+  function bar(g, p, top, frac, col) { if (silPass) return; if (barU && barQ && g === barQ.g) { const T = g.getTransform(), q = project(barU.vu, barU.vv); if (!T.b && !T.c) barU._bar = { x: (p.x * T.a + T.e) / barQ.a - barQ.e - q.x, y: ((top - 8) * T.d + T.f) / barQ.d - barQ.f - q.y } }   /* where the numbers of js/battle-text.js stand */
+    if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { u: barU, x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
   /* v98.954 · stamina bar (แรง) directly under the HP bar — only the hero has stamina (u.stamina is a number); same x / width as bar(), 3 px high, gold; empties toward red when low */
   function staBar(g, p, top, u) { if (silPass) return;
     if (typeof u.stamina !== 'number' || u.hp <= 0) return; const cap = u.stMax || 100, f = Math.max(0, Math.min(1, u.stamina / cap)), bw = 46, bx = p.x - bw / 2, by = top - 8 + 7;
@@ -2035,7 +2047,7 @@
   /* v97.01: weapons the sprite sheet has no hand anchor for (axe, bow, knife, rapier, spear, tome) use the loose pictures in assets/tactics */
   const WEXTRA = { axe: { pivot: [.5, .9], size: [256, 768], scale: .62 }, knife: { pivot: [.5, .8], size: [256, 512], scale: .34 }, rapier: { pivot: [.5, .88], size: [256, 768], scale: .78 }, spear: { pivot: [.5, .72], size: [256, 1024], scale: 1.1 }, bow: { pivot: [.5, .5], size: [128, 320], scale: .6 }, tome: { pivot: [.5, .5], size: [160, 200], scale: .26 }, log: { pivot: [.5, .86], size: [160, 512], scale: .5 } };   /* v98.472 · log = ท่อนไม้ฟืน, the sibling's first weapon */
   // Visual identity is separate from the combat weapon type. Only the equipped heirloom uses these sprites.
-  const weaponDef = (A, k, unit, carried = false) => { const key = k === 'knife' && unit?.weaponArt === 'oldKnife' ? (carried ? 'oldKnife-sheathed' : 'oldKnife') : k, d = A.equipment[key] ? key : A.equipment[k] ? k : null, def = d ? A.equipment[d] : (WEXTRA[k] ? { src: `assets/tactics/${k}.webp`, ...WEXTRA[k] } : null); return window.WeaponAnchors?.sized ? WeaponAnchors.sized(d || k, def) : def };   /* v98.1539 · one length per weapon (WeaponAnchors.SCALE) */
+  const weaponDef = (A, k, unit, carried = false) => { const key = k === 'knife' && unit?.weaponArt === 'oldKnife' ? (carried ? 'oldKnife-sheathed' : 'oldKnife') : k, d = A.equipment[key] ? key : A.equipment[k] ? k : null, def = d ? A.equipment[d] : (WEXTRA[k] ? { src: `assets/tactics/${k}.webp`, ...WEXTRA[k] } : null); const W = window.WeaponAnchors?.sized ? WeaponAnchors.sized(d || k, def) : def, ak = carried ? 1 : unit?._artK || 1; return W && ak !== 1 ? { ...W, scale: (W.scale || .63) / ak } : W };   /* v98.1564 · _artK: the picture is drawn bigger to match the standing figure, the weapon in it keeps its length · v98.1539 · one length per weapon (WeaponAnchors.SCALE) */
   /* ---------- v97.48 · attack poses without hand anchors: the weapon floats in front of the fighter, the swing is a code-drawn trail ----------
      windup: weapon lifts behind the head and glows · strike: it swings over the top to the front with a light trail, a flash and (hammer/axe) a ground ring
      · guard: held up in front with a shimmer arc · hit: hangs loose. Allies carry their class weapon the same way. */
@@ -2189,7 +2201,8 @@
     if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
     let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) atk.ft = atk.n === 3 ? S0.e : atk.n === 4 ? S0.e - (PRa.strikeMs + PRa.hold * .5) : atk.n === 2 ? S0.e - PRa.windMs * .45 : S0.e; if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
-    const size = UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * (window.CharScaleAdjust?.poseFactor('hero', u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, null, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
+    const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
+    const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * (window.CharScaleAdjust?.poseFactor('hero', u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, null, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
     let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
     const live = stance && i && window.ArzLiving?.frame(i,stance.src,t);
@@ -2216,7 +2229,7 @@
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, left, top) }); g.restore() }
     if (anchoredW && u.pose === 'strike') pushTip(g, u, t, anchoredW, size, left, top);   /* v98.1539 · the swing trail starts with the strike: the wind-up tip (high above the head) made the crescent start off-screen */
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
-    const melt = atk && poseMelt(u, t, i, !!f.flipImage); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(2 * left + size, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, top, size, size); g.restore() }
+    const melt = atk && poseMelt(u, t, i, !!f.flipImage, size); if (melt) { const ms = melt.size || size, ml = p.x - ms * A.anchor[0], mt = p.y - ms * A.anchor[1]; g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(2 * ml + ms, 0); g.scale(-1, 1) } g.drawImage(melt.i, ml, mt, ms, ms); g.restore() }
     if (i) { body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() } }
     if (stW && i) window.HeroStances.drawOver(g, stance, stW, W, size, heldLeft, heldTop);
     if(stance?.held){
@@ -2233,7 +2246,7 @@
     if (anchoredW && i) window.WeaponAnchors.coverDraw(g, i, !!f.flipImage, 'hero-' + heroLookOf(u), atk ? atk.anchorKey : u.pose, u.dir, size, left, top);   /* v98.1237 · painted cover mask: fingers / arm stay in front of the weapon */
     jobAura(g, u, p, size, t, true);
     g.restore();
-    bar(g, p, top + size * .12, u.shown / u.maxHp, '#6fd18a'); staBar(g, p, top + size * .12, u); jobEmblem(g, u, p, top + size * .12);
+    const barY = p.y - size / artK * (A.anchor[1] - .12); bar(g, p, barY, u.shown / u.maxHp, '#6fd18a'); staBar(g, p, barY, u); jobEmblem(g, u, p, barY);   /* the bars stay put when the picture's own factor changes */
   }
   /* monster: old MonsterArt clips (idle/walk/windup/strike/hit/down, SE/NE + mirror); static picture until the clip loads */
   /* companions: the old per-character pictures (<key>_<se|ne>_<idle|windup|strike|hit|guard|down>.webp), SW/NW mirrored, moved with poseMotion */
@@ -2276,8 +2289,8 @@
   function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = (A.h || .6) * size * aw.Wd.pivot[1], r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
   const heroLookOf = u => { try { const c = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male'; return u.key === 'sib' ? (c === 'female' ? 'male' : 'female') : c } catch (e) { return 'male' } };
   /* v98.1546 · the last attack picture melts away under the new one (70 ms) so four pictures read as one movement */
-  function poseMelt(u, t, i, flip) {
-    const S = u._melt ||= {}; if (S.i !== i) { S.prev = S.i && t - S.last < 200 ? { i: S.i, flip: S.flip } : null; S.i = i; S.flip = flip; S.at = t } S.last = t;
+  function poseMelt(u, t, i, flip, size) {
+    const S = u._melt ||= {}; if (S.i !== i) { S.prev = S.i && t - S.last < 200 ? { i: S.i, flip: S.flip, size: S.size } : null; S.i = i; S.flip = flip; S.size = size; S.at = t } S.last = t;
     const k = 1 - (t - S.at) / 70; return S.prev && k > 0 && S.prev.flip === flip ? { ...S.prev, k: k * .5 } : null;
   }
   function drawCompanionAttack(g, u, t, p, pose) {
@@ -2423,15 +2436,33 @@
     g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
   }
   /* v98.282 · the user's ground pictures (js/ground-art.js): ring under the active / targeted fighter, frame on a cell, glowing corners on the hovered cell — all fitted to the grid cell (width = 2 half-widths, read from project()) */
-  const cellW = (u, v) => Math.abs(project(u + 1, v).x - project(u, v + 1).x);
+  const cellW = (u, v) => LIVE() ? LIVE().CELL * LIVE().P * Math.SQRT2 * project(u + .5, v + .5).s : Math.abs(project(u + 1, v).x - project(u, v + 1).x);
   /* v98.308 · the ground art (cell frames, foot rings, hover corners, turn crystals) is drawn by code (js/ground-art-code.js) — smooth, bright, one source for the battle AND the BG editor. ?gart=pic or localStorage project-a-gart=pic brings the old picture sets back. */
   const CODE_ART = !!window.GroundArtCode && GroundArtCode.enabled(), RING_STYLE = window.GroundArtCode ? GroundArtCode.ringStyle() : 1;
   /* v98.324 · selection frames / hover corners sit on the ground: when taller ground stands in front of their cell they are mostly hidden (faint), they no longer glow through a cliff */
   const SEL_OUTLINE = !/[?&]selglow=0/.test(location.search);
   let HID_ALL = null; const behind = (u, v) => !!HID_ALL && HID_ALL.has(u + ',' + v);
-  function cellFrame(g, name, u, v, k = FP) { let r = false; const f = () => { r = cellFrame0(g, name, u, v, k) }; window.FieldOcc ? FieldOcc.draw(g, u, v, f) : f(); return r }
+  function cellFrame(g, name, u, v, k = FP) { if (LIVE()) return false; let r = false; const f = () => { r = cellFrame0(g, name, u, v, k) }; window.FieldOcc ? FieldOcc.draw(g, u, v, f) : f(); return r }
   function cellFrame0(g, name, u, v, k = 1) { if (CODE_ART) { const p = project(u + .5 * k, v + .5 * k), w = cellW(u, v) * 1.06 * k; return GroundArtCode.frame(g, name, p.x, p.y, w, w * .56, performance.now()) } const G = window.GroundArt; if (!G) return false; const p = project(u + .5 * k, v + .5 * k), w = cellW(u, v) * 1.06 * k; return G.frame(g, name, p.x, p.y, w, w * .56) }
-  function footRing(g, unit, foe, t) { if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t) }
+  function footRing(g, unit, foe, t) { if (LIVE()) { const p = project(unit.vu, unit.vv); g.save(); g.translate(p.x, p.y); g.scale(1, Math.sin(LIVE().basis.el) / .5); GroundArtCode.ring(g, foe, 0, 0, cellW(unit.u, unit.v) * .72 * (unit.fp || FP), t, RING_STYLE); g.restore(); return true } if (CODE_ART) { const p = project(unit.vu, unit.vv); GroundArtCode.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t, RING_STYLE); return true } const G = window.GroundArt; if (!G) return false; const p = project(unit.vu, unit.vv); return G.ring(g, foe, p.x, p.y + 1, cellW(unit.u, unit.v) * .98 * (unit.fp || FP), t) }
+  /* bird's eye (js/field-live.js): a fighter is a portrait lying on its cell — gold or red edge for the side, HP under it, and a tip towards the way it faces (blows from behind hurt more) */
+  function faceCrop(g, f, x, y, w) {
+    const pic = im(f.src); g.fillStyle = '#16130f'; g.fillRect(x, y, w, w); if (!pic) return;
+    const iw = pic.naturalWidth || pic.width, ih = pic.naturalHeight || pic.height, m = String(f.size || 'cover'), pc = m.match(/([\d.]+)%(?:\s+([\d.]+)%)?/), k = pc ? w * pc[1] / 100 / iw : m === 'contain' ? Math.min(w / iw, w / ih) : Math.max(w / iw, w / ih);
+    const dw = iw * k, dh = pc?.[2] ? w * pc[2] / 100 : ih * k, [px, py] = (String(f.pos || '50% 50%').match(/-?[\d.]+(?=%)/g) || [50, 50]).map(Number); g.save(); g.beginPath(); g.rect(x, y, w, w); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(pic, x + (w - dw) * px / 100, y + (w - dh) * (py ?? 50) / 100, dw, dh); g.restore();
+  }
+  const FACEV = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] };
+  function drawToken(g, u, t) {
+    if (u.deadAt && t > u.deadAt + 1400) return; const p = project(u.vu, u.vv), foe = u.side === 'monster', act = actUnit === u || (!actUnit && FB.queue(st, 1)[0] === u), w = L_CELL() * .66 * (u.fp || FP) * p.s, x = p.x - w / 2, y = p.y - w / 2, edge = foe ? '#e0523c' : u.id === 'hero' ? '#ffd25a' : '#6fd1b0', r = w * .14;
+    g.save(); if (u.hp <= 0) g.globalAlpha *= Math.max(.15, 1 - (t - (u.deadAt || t)) / 1400);
+    { const [du, dv] = FACEV[u.face || u.dir] || FACEV.SE, a = project(u.vu + du * .5, u.vv + dv * .5), an = Math.atan2(a.y - p.y, a.x - p.x), q = w * .5 * Math.max(1, Math.min(1.42, 1 / Math.max(Math.abs(Math.cos(an)), Math.abs(Math.sin(an))))); g.save(); g.translate(p.x, p.y); g.rotate(an); g.beginPath(); g.moveTo(q - 2, -w * .24); g.lineTo(q + w * .27, 0); g.lineTo(q - 2, w * .24); g.closePath(); g.fillStyle = edge; g.strokeStyle = '#120d08'; g.lineWidth = w * .035; g.fill(); g.stroke(); g.restore() }
+    g.shadowColor = act ? '#fff3b0' : '#000b'; g.shadowBlur = (act ? 16 : 9) * (devicePixelRatio || 1); g.fillStyle = '#120d08'; g.beginPath(); g.roundRect(x - w * .06, y - w * .06, w * 1.12, w * 1.12, r); g.fill(); g.shadowBlur = 0; g.shadowColor = 'transparent';
+    g.save(); g.beginPath(); g.roundRect(x, y, w, w, r * .7); g.clip(); try { const BP = window.BattlePortrait, code = foe && !BP?.bossPortrait(u) && MON[u.evoShow || u.kind]?.code && window.CodeMonsters; faceCrop(g, code ? { src: CodeMonsters.icon(u.evoShow || u.kind), pos: '50% 50%', size: '100%' } : BP ? BP.face(u, 'idle', { look: window.HeroVariant?.get?.() === 'female' ? 'female' : 'male' }) : faceFor(u), x, y, w) } catch (e) { } const k = tintK(u, t); if (k > .02) { g.globalAlpha *= k * .6; g.fillStyle = TINT[u.tint.k].c; g.fillRect(x, y, w, w) } g.restore();
+    g.lineWidth = w * .055; g.strokeStyle = edge; g.beginPath(); g.roundRect(x - w * .02, y - w * .02, w * 1.04, w * 1.04, r * .8); g.stroke();
+    if (u.hp > 0) { const bh = w * .11, by = y + w - bh * .6, f = Math.max(0, Math.min(1, (u.shown ?? u.hp) / u.maxHp)); g.fillStyle = '#0d0a07'; g.fillRect(x + w * .04, by, w * .92, bh); g.fillStyle = foe ? '#e2705f' : '#6fd18a'; g.fillRect(x + w * .06, by + bh * .2, w * .88 * f, bh * .6) }
+    g.restore();
+  }
+  const L_CELL = () => LIVE().CELL * LIVE().P;
   /* v98.360 · draw(g, t, mode): the village page calls it twice per frame — 'ground' BEFORE its buildings/props are drawn (the grid, its colours and the markers lie on the ground, so every object stands over them
      and the grid shows through only where the picture is transparent) and 'rest' after (units, effects, HUD overlays). battle-field.html calls it once with no mode (it clips the ground overlays itself, FieldOcc). */
   /* v98.1209 · ELEMENT TINT — a unit hit by fire / water-ice / lightning is dyed for a moment: fire red, water icy blue, lightning white. The unit is drawn again on a side canvas, turned into a flat silhouette of the tint colour, and laid over the unit
@@ -2512,13 +2543,14 @@
     if (pendAlly?.to && !busy) { poly(g, pendAlly.to.u, pendAlly.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pendAlly.to.u, pendAlly.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     if (pend?.to && !busy) { poly(g, pend.to.u, pend.to.v); g.fillStyle = 'rgba(255,210,90,.28)'; g.fill(); if (!cellFrame(g, 'yellow', pend.to.u, pend.to.v)) { g.strokeStyle = '#ffd25a'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     const hc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null);
-    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if (Q?.sloped && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
+    if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if ((Q?.sloped || LIVE()) && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
     /* v98.1433 · §61 G1: the walking path to the cell under the pointer, drawn as a line from the actor (green / yellow range only) */
     if (!EDIT && !busy && !st.outcome && st.turn === 'hero' && FB.pathTo) { const pc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null) || (padOn && padCur), pk = pc && pc.u + ',' + pc.v, M = pk && [reachMap, farMap, farMap2].find(m => m && m.get(pk) && m.get(pk).cost > 0);
       if (M) { const pts = FB.pathTo(M, pc).map(c => project(c.u + OFF, c.v + OFF)); if (pts.length > 1) { g.save(); g.lineJoin = g.lineCap = 'round';
         for (const [w, c] of [[7, 'rgba(10,16,30,.55)'], [3.5, M === farMap2 ? '#ffe08a' : '#ffffff']]) { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.lineWidth = w; g.strokeStyle = c; g.stroke() }
         const a = pts[pts.length - 2], b = pts[pts.length - 1], an = Math.atan2(b.y - a.y, b.x - a.x), L = 11; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - L * Math.cos(an - .5), b.y - L * Math.sin(an - .5)); g.lineTo(b.x - L * Math.cos(an + .5), b.y - L * Math.sin(an + .5)); g.closePath(); g.fillStyle = M === farMap2 ? '#ffe08a' : '#ffffff'; g.strokeStyle = 'rgba(10,16,30,.7)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore() } } }
     g.restore();
+    if (LIVE()) { const D = window.FieldDepth; g.save(); groundPass(g, [...st.units].sort((a, b) => D(a.vu, a.vv) - D(b.vu, b.vv))); g.restore() }   /* free camera: shadows lie on the ground, so stones and cliffs cover them */
     }   /* end of the ground pass */
     if (mode === 'ground') return;
     if (CINE) spotlight(g, cine ? [cine.a, cine.b] : st.units.filter(u => u.hp > 0));
@@ -2591,18 +2623,20 @@
       try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (rdy) { u.pose = lp; u._rdy = false } }
       if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
-    groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
+    if (!LIVE()) groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
     for (const it of order) {
       if (!it.unit) { it.draw(g, t); continue }
       const u = it.unit, o = kbOff(u, t); barU = u; g.save(); g.translate(o.x, o.y);
+      if (LIVE()) { if (LIVE().bird() > .5) { drawToken(g, u, t); g.restore(); barU = null; if (u.hp > 0 && !u.deadAt) stSound(u); continue } near3d(g, u) }
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
       if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
     barsFlush(g);   /* v98.1439 · D1 */
+    g.save(); if (LIVE()) g.translate(0, UNIT * .72 * LIVE().bird());   /* seen from above there is no body: marks and effects sit on the portrait */
     smokeDraw(g, t);
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
-    if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
+    if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
     /* v96: units hidden behind higher ground show through as a ghost in normal colours (Tactics Ogre / Triangle Strategy style) */
     /* v98.1439 · §61 D2: a unit hidden by higher ground in front shows through as a tinted silhouette with a rim (team teal · enemies red) — only where the ground covers it; WebGL (js/battle-ghost-gl.js), no WebGL = nothing */
@@ -2611,7 +2645,7 @@
     /* v98.278 · the turn crystal over the head of whoever's turn it is: the user's own 8-frame art (gold = team, silver = monsters) — assets/fx/plumbob-ally|foe.webp, 8 frames of 100×160 (source sheet: art-production/plumbob-crystal-sheet-8x2.webp). No code-drawn glow any more: the picture carries its own light. */
     duelTick(t);
     if (!st.outcome) { const au = actUnit && actUnit.hp > 0 ? actUnit : FB.queue(st, 1)[0];
-      if (au && au.hp > 0 && !(au.deadAt && t > au.deadAt)) { const foe = au.side === 'monster', pic = im('assets/fx/plumbob-' + (foe ? 'foe' : 'ally') + '.webp'), ha = window.HeadArrow?.ready();
+      if (au && au.hp > 0 && !(au.deadAt && t > au.deadAt) && !window.BattleText?.busy(texts, au, t)) { const foe = au.side === 'monster', pic = im('assets/fx/plumbob-' + (foe ? 'foe' : 'ally') + '.webp'), ha = window.HeadArrow?.ready();
         if (ha) { /* v98.662 · whose turn it is = the head arrow (js/head-arrow.js): teal for the team, red for enemies; bobs 20 % of its own length */
           const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1; HeadArrow.draw(g, q.x + ko.x, q.y + ko.y - UNIT * 1.42 * big, UNIT * .74, t, { foe }) }
         else if (pic || CODE_ART) { const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1, ph = UNIT * .98, pw = ph * 100 / 160, bob = Math.sin(t * .0042) * UNIT * .05, cx = q.x + ko.x, cy = q.y + ko.y - UNIT * (1.78 * big + .1) + bob;
@@ -2628,17 +2662,17 @@
     drawSay(g);
     /* v97.19 · status icons above the head (sleep, burn, poison, silence, weak, frozen, slowed) */
     g.save(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center';
-    for (const u of st.units) { if (u.hp <= 0) continue; const ic = [u.leader ? '👑' : '', ...Object.keys(u.sts || {}).map(k => stiSrc(k) ? { k } : FB.STATUS[k]?.icon), u.stun ? { k: 'stun' } : '', u.slowed ? { k: 'slowed' } : ''].filter(Boolean); if (!ic.length) continue;
+    for (const u of st.units) { if (u.hp <= 0 || window.BattleText?.busy(texts, u, t)) continue; const ic = [u.leader ? '👑' : '', ...Object.keys(u.sts || {}).map(k => stiSrc(k) ? { k } : FB.STATUS[k]?.icon), u.stun ? { k: 'stun' } : '', u.slowed ? { k: 'slowed' } : ''].filter(Boolean); if (!ic.length) continue;
       const q = project(u.vu, u.vv), y = q.y - UNIT * 1.95 + Math.sin(t * .004) * 2, w = ic.length * 18 + 6; g.fillStyle = 'rgba(10,14,20,.7)'; g.beginPath(); g.roundRect?.(q.x - w / 2, y - 14, w, 20, 9); g.fill(); ic.forEach((x, k) => { const cx = q.x - w / 2 + 12 + k * 18; if (typeof x === 'string') g.fillText(x, cx, y + 1); else { const pic = im(stiSrc(x.k)); if (pic) g.drawImage(pic, cx - 8, y - 9, 17, 17); else g.fillText('•', cx, y + 1) } }) }
     g.restore();
-    fxDraw(g, t); partDraw(g, t); boltDraw(g, t);
+    { const rest = () => { partDraw(g, t); boltDraw(g, t) }; if (LIVE() && window.FieldImpact) { effects = effects.filter(e => t < e.start + e.duration); FieldImpact.wrap(g, effects, t, list => fxDraw(g, t, list), rest) } else { fxDraw(g, t); rest() } }   /* the 3D place stops the effect where it stands higher, and answers it (js/field-live-hit.js) */
     if (CINE) { speedDraw(g, t); atmosphere(g, t0); flashDraw(g) }
-    texts = texts.filter(x => t - x.t0 < 1300);
-    for (const x of texts) {
-      const p = project(x.u, x.v), e = (t - x.t0), a = e / 1300, pop = x.small ? 1 : e < 140 ? 1 + .9 * (1 - e / 140) : 1 + .08 * Math.max(0, 1 - (e - 140) / 200);
-      const base = x.small ? 14 : x.big ? 30 : 23, y = p.y - UNIT * 1.6 - (x.small ? 18 : 0) + (x.dy || 0) - Math.min(1, e / 260) * 26 - a * 18;
-      g.save(); g.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3; g.font = `900 ${Math.round(base * pop)}px AgThai,system-ui,"Noto Sans Thai",sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = x.small ? 4 : 6; g.strokeStyle = '#1a0d08e6'; g.fillStyle = x.col; g.strokeText(x.txt, p.x + (x.dx || 0), y); g.fillText(x.txt, p.x + (x.dx || 0), y); g.restore();
+    if (texts.length && window.BattleText) {
+      const T = g.getTransform(), dpr = devicePixelRatio || 1, bird = LIVE()?.bird() > .5;
+      texts = BattleText.draw(g, texts, { t, px: T.a / dpr, box: { l: -T.e / T.a, t: (96 * dpr - T.f) / T.d, r: (g.canvas.width - T.e) / T.a, b: (g.canvas.height - T.f) / T.d },
+        at: u => { const p = project(u.vu, u.vv), b = !bird && u._bar; return b ? { x: p.x + b.x, y: p.y + b.y } : { x: p.x, y: p.y - UNIT * (bird ? .7 : 1.6) } } });
     }
+    g.restore();
   }
   /* ---------- HD-2D light (code-drawn) ----------
      spotlight: a dark veil in screen space with soft holes over the fighters; always a light vignette, deep during cut-scenes */
@@ -2721,12 +2755,12 @@
   cv.addEventListener('pointermove', e => { try { const w = world(e); tbHover = anchorAt(inv(w.x, w.y)) } catch (x) { tbHover = null } }); cv.addEventListener('pointerleave', () => { tbHover = null });
   { let down = null; cv.addEventListener('pointerdown', e => { if (e.button === 0) down = { x: e.clientX, y: e.clientY } }, true);
     /* v98.358 · pointing at a character / monster: white edge + a short info window; clicking marks it with the grey crystal */
-    const unitAt = wp => { let best = null, by = -1e9; for (const u of st.units) { if (u.hp <= 0 || u.deadAt) continue; const g0 = inv(wp.x, wp.y), p = project(u.vu, u.vv); const same = inBlock(u, g0), box = Math.abs(wp.x - p.x) < 30 && wp.y < p.y + 6 && wp.y > p.y - UNIT * 1.5; if ((same || box) && p.y > by) { best = u; by = p.y } } return best };
+    const unitAt = wp => { let best = null, by = -1e9; for (const u of st.units) { if (u.hp <= 0 || u.deadAt) continue; const g0 = inv(wp.x, wp.y), p = project(u.vu, u.vv); const same = inBlock(u, g0), box = !(LIVE()?.bird() > .5) && Math.abs(wp.x - p.x) < 30 && wp.y < p.y + 6 && wp.y > p.y - UNIT * 1.5; if ((same || box) && p.y > by) { best = u; by = p.y } } return best };
     cv.addEventListener('pointermove', e => { if (!st || e.pointerType === 'touch') return; const u = unitAt(world(e)); if (u !== hoverU) { hoverU = u; cv.style.cursor = u ? 'pointer' : ''; inspectSync() } });
     cv.addEventListener('pointerleave', () => { if (hoverU) { hoverU = null; inspectSync() } });
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || !st) return; const u = unitAt(world(e)); if (u && u !== pickU) { pickU = u; sfx('cast', .15); inspectSync(); if (u.side === 'monster' && u.hp > 0) { try { FB.setTarget(st, u.id) } catch (e) { } } handSync() } else if (!u && pickU && !hoverU) { /* clicking the ground keeps the mark: it clears when that unit acts or falls */ } }, true);
-    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (moved) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else click(world(e)) } }, true);
-    cv.addEventListener('wheel', () => { userCam = true; try { follow = false } catch (e) { } }, true) }
+    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (LIVE()?.moved()) { /* the view was turned */ } else if (moved && !LIVE()) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else click(world(e)) } }, true);
+    cv.addEventListener('wheel', () => { if (LIVE()) return; userCam = true; try { follow = false } catch (e) { } }, true) }
   /* runs before the frame's camera transform: TownUX re-centres on the village hero every frame, so the arena has to win after it */
   function pre() { if (st && userCam) { try { follow = false } catch (e) { } }   /* v98.354 · zoom / drag: the village must not pull the camera back to the hero's house */
     if (st && (!userCam || cine)) focusCamera(); else if (kick.roll) { kick.roll = 0; cv.style.transform = '' } }
@@ -2765,6 +2799,6 @@
     return o;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
-  window.TownBattle = { dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
+  window.TownBattle = { floatText, dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, userCam: () => { userCam = true }, refocus: () => { cam.set = false; userCam = false }, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
     act: { undo: undoWalk, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();

@@ -120,16 +120,22 @@ export function townLayout(TMAP, cat, K) {
 
   { const M = extraMarket(TMAP, cat); if (M) { fixed.push(M); used.add(M.model) } }
 
-  // a town with a street plan of its own: same places, new ground (talchor.js)
+  // a town with a plan of its own (talchor.js): same places, new ground
   const SP = streetPlan(TMAP.id + (TMAP.district && TMAP.district !== 'main' ? '~' + TMAP.district : ''), TMAP.base.map(b => b[0]));
   if (SP) {
-    const to = id => SP.spots[id];
-    TMAP.base.forEach(b => { const s = spots.find(q => q.id === b[0]), q = to(b[0]); if (!s || !q) return;
-      const p = props.find(P => P.at === s.at); s.at = q; if (p) { p.at = q; p.rot = Math.abs(q[0]) > Math.abs(q[1]) + 0.1 ? (q[0] > 0 ? -1 : 1) * Math.PI / 2 : q[1] > 0 ? Math.PI : 0 } });
-    for (const F of fixed) { const q = SP.put[F.id]; if (q) { F.front = q.front; F.face = q.face } }
-    return { frame: { cell: CELL, ou: O[0], ov: O[1] }, spawn: SP.spawn, gate: SP.gate, spots, homes,
-      layout: { half: SP.half, plazaR: 9, plazaShape: 'square', villageR: SP.villageR, extraHomes: SP.homes, homesFrom: 0, core: SP.core,
-        roads: SP.roads, fixed, props, fences: K.fences } };
+    for (const s of spots) { const q = SP.spots[s.id]; if (!q) continue;   // [x, z, turn]; 'none' = a spot only, the plan's own pieces stand there
+      const p = props.findIndex(P => P.at === s.at); s.at = [q[0], q[1]]; if (SP.names[s.id]) s.name = SP.names[s.id];
+      if (p < 0) continue; if (q[2] == null || q[2] === 'none') props.splice(p, 1); else { props[p].at = s.at; props[p].rot = q[2] } }
+    const dressOf = m => { const e = cat.byId(m) || {}; return { ...(e.fence ? { fence: e.fence } : {}), ...(e.lot ? { lot: e.lot } : {}), ...(e.yard ? { yard: e.yard } : {}) } };
+    const all = [];
+    for (const F of fixed) { const q = SP.put[F.id], o = SP.spots[F.id]; if (!q) { if (o) spots.push({ id: F.id, name: F.name, at: [o[0], o[1]], prop: null, face: F.face }); else console.warn('no spot for', F.id); continue }   // a place that is not a house here (a mine mouth, a gate in the palisade): its spot
+      const { plot, front, ...rest } = F, swap = q.model && q.model !== F.model;
+      if (swap) for (const k of ['fence', 'lot', 'yard']) delete rest[k];
+      all.push({ ...rest, ...(swap ? dressOf(q.model) : {}), ...q }) }
+    for (const F of SP.extra) all.push({ ...dressOf(F.model), ...F });
+    return { frame: { cell: CELL, ou: O[0], ov: O[1] }, spawn: SP.spawn, gate: SP.gate, heart: SP.heart, spots, homes,
+      layout: { half: SP.half, plazaR: SP.square ? SP.square.r : 2, villageR: SP.half - 6, extraHomes: 0, gateEnds: [], roads: SP.roads, fixed: all, props, fences: K.fences, ground: SP.ground,
+        reserve: SP.reserve, pieces: SP.pieces, courts: SP.courts, fields: SP.fields, trees: SP.trees, scape: SP.scape, square: SP.square, keep: SP.keep } };
   }
 
   // towns without drawn roads (the hand-made ones): a main road from the gate to the square, and a lane from the square

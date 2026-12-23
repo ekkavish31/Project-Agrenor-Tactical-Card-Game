@@ -1,0 +1,52 @@
+name: Deploy game to Cloudflare
+# v98.1574 · ขึ้นเว็บเกมทั้งชุดที่ Cloudflare Workers Static Assets (แทน GitHub Pages ที่จำกัด 1 GB) · คู่มือ: docs/CLOUDFLARE-TH.md
+# v98.1576 · เว็บหลักของเกม · PMD = merge เข้า main แล้วสั่ง workflow นี้ · ขึ้นเมื่อกด Run workflow หรือ push tag release-* (ไม่ขึ้นทุก push)
+# ต้องมี Secrets ของ repo: CLOUDFLARE_API_TOKEN (สิทธิ์ Edit Cloudflare Workers) · CLOUDFLARE_ACCOUNT_ID
+on:
+  workflow_dispatch:
+  push:
+    tags: ['release-*']
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!n}" ] || { echo "::error::ยังไม่ได้ใส่ $n ใน Settings → Secrets and variables → Actions (ดู docs/CLOUDFLARE-TH.md)"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect site files
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}   # only needed while the asset repo is private
+        run: node tools/build-site.cjs
+      - name: Upload (only files Cloudflare does not have yet)
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.177.0 deploy | tee /tmp/deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          [ -n "$url" ] || { echo "::error::ไม่พบที่อยู่เว็บในผลของ wrangler"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "เว็บเกม: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the live site
+        run: node tools/check-deploy.cjs "${{ steps.upload.outputs.url }}"

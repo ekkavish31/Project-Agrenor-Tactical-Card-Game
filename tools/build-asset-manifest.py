@@ -115,7 +115,6 @@ for k, e in T['props'].items():
 for k, n in [('knife','a short steel knife'),('spear','a long wooden spear with a steel leaf-shaped head'),('rapier','a slim rapier with a gold swept hilt')]:
     add(entry('tactics-equip-'+k, f'assets/tactics/{k}.webp', 'tactics-equipment', 'code', f'{n}, drawn alone pointing straight up, grip near the bottom third', 'sprite', True, [256,1024] if k=='spear' else [256,768] if k=='rapier' else [256,512],
               pivot=[0.5,0.75], usedIn='อาวุธทดสอบในสนามตาราง', note='ตอนนี้วาดด้วยโค้ด เมื่อใส่ภาพแล้วเกมใช้แทนทันที (ปรับจุดจับด้วย ✋)'))
-add(entry('prop-pillar', 'assets/tactics/pillar.webp', 'tactics-props', 'final', 'isometric weathered stone pillar for a quarry tile', 'sprite', True, pivot=[0.62,0.95], usedIn='สนามเหมืองหินร้าง'))
 for f in glob.glob('assets/tactics/ruins-*.webp'):
     add(entry('prop-'+os.path.splitext(os.path.basename(f))[0], f, 'tactics-props', 'final', 'stone ruins arch', 'sprite', True, usedIn='ยังไม่ได้ใช้ในสนาม'))
 

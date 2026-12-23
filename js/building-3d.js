@@ -79,9 +79,7 @@
  }
  async function bytes(url) { const r = await fetch(url); if (!r.ok) throw new Error('โหลดโมเดลไม่ได้ (' + r.status + ')'); return unzip(await r.arrayBuffer()) }
  async function unzip(buf) {
-  const u = new Uint8Array(buf);
-  if (u[0] === 0x1f && u[1] === 0x8b) return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  return buf;
+  return (await import('./glb-pack.js')).openGlb(buf);   // .glb, .glb.gz or the packed form of the website
  }
  async function gzip(buf) { return new Response(new Blob([buf]).stream().pipeThrough(new CompressionStream('gzip'))).blob() }
 

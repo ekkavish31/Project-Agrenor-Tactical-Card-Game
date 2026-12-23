@@ -22,7 +22,7 @@
       const LW = window.Law, lawWhy = LW && !LW.clean(E.S, 'fernvale') ? 'มีคดีค้าง — ไปจ่ายค่าปรับที่บ้านยามดอร์ก' : '', steal = LW && (KIND === 'shop' || KIND === 'market') ? B('steal', '🤫 ลักของ', 0, '') : '';
       if (lawWhy && ['healer', 'shop', 'market', 'guild'].includes(KIND)) return B('x', '⚖ ' + lawWhy, 0, lawWhy) + steal;
       if (KIND === 'healer') return B('heal', '✚ รักษาทั้งทีม', missing() ? healCost() : 0, away || (missing() ? '' : 'ทุกคนแข็งแรงดี')) + B('potion', '🧪 ซื้อยา', PRICE.potion, away);
-      if (KIND === 'shop' || KIND === 'market') return B('potion', '🧪 ซื้อยา', PRICE.potion, away) + B('food', '🍞 เสบียง ×3', PRICE.food * 3, away) + B('flare', '🎆 พลุเรียกเกวียน', PRICE.flare, away) + (KIND === 'market' && window.Settlements ? B('trade', '🛒 ซื้อขายสินค้า', 0, away) : '') + steal;
+      if (KIND === 'shop' || KIND === 'market') return (window.ShopWindow ? B('store', '🛒 เลือกซื้อของ', 0, away) : '') + B('potion', '🧪 ซื้อยา', PRICE.potion, away) + B('food', '🍞 เสบียง ×3', PRICE.food * 3, away) + B('flare', '🎆 พลุเรียกเกวียน', PRICE.flare, away) + (KIND === 'market' && window.Settlements ? B('trade', '🛒 ซื้อขายสินค้า', 0, away) : '') + steal;
       /* v97.40 · the guild's contracts and what each household offers */
       if (KIND === 'guild') { const c = contract(); if (away) return B('x', '📜 งานกิลด์', 0, 'ซิกริดไม่อยู่ที่เคาน์เตอร์ (8:00–17:00)');
         const bn = window.Bounties ? B('bounty', '☠ ประกาศจับ' + (window.Bounties.active(E.S).some(b => b.state === 'slain') ? ' · มีรางวัลรอรับ' : ''), 0) : '';   /* v97.73 · T3 */
@@ -47,6 +47,11 @@
       let paid = 0; const from = btn?.getBoundingClientRect?.();
       E.S = L.save(); const pay = c => { if (E.S.gold < c) { toast('เงินไม่พอ'); return false } E.S.gold -= c; paid += c; return true };
       if (k.startsWith('take:')) { const G = contract(), o = G.offers[+k.slice(5)]; if (!o || G.taken || G.active) return; G.active = { ...o, base: E.S.kills || 0 }; G.taken = true; L.writeSave(E.S); toast('📜 รับงาน: ' + o.label) }
+      else if (k === 'store') { const once = (id, n, b) => { let c = 0; while (c < n && E.S.gold >= (id === 'food' ? PRICE.food * 3 : PRICE[id])) { service(id, b); c++ } return c }, bagOf = id => { E.S = L.save(); return id === 'potion' ? E.S.potions || 0 : id === 'food' ? E.S.food || 0 : E.S.village?.bag?.returnFlare || 0 };
+        window.ShopWindow.open(KIND === 'shop' ? 'ร้านไอเทม' : 'แผงของใช้', KIND === 'shop' ? 'items' : 'market', { max: 10, coins: () => { E.S = L.save(); return E.S.gold }, buy: once, goods: () => [
+          { id: 'potion', name: 'ยาฟื้นฟู', short: 'ฟื้นเลือด 25', text: 'ฟื้นเลือด 25 ใช้ได้ทุกที่', img: 'assets/cards/item/potion.webp', price: PRICE.potion, own: bagOf('potion') },
+          { id: 'food', name: 'เสบียง 3 ห่อ', short: 'กินตอนเดินทางไกล', text: 'เสบียงสำหรับออกเดินทางไกล ซื้อหนึ่งชิ้นได้ 3 ห่อ', img: 'assets/cards/item/bread.webp', price: PRICE.food * 3, own: bagOf('food') },
+          { id: 'flare', name: 'พลุเรียกเกวียน', short: 'กลับหมู่บ้านทันที', text: 'จุดบนแผนที่โลกเพื่อกลับหมู่บ้านทันที', img: 'assets/cards/item/returnFlare.webp', price: PRICE.flare, own: bagOf('flare') }] }, () => { hud._html = ''; hudSync() }); return }
       else if (k === 'contest') { const S0 = E.S; window.Garden?.contestPanel(S0, () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }   /* v97.81 · the harvest contest */
       else if (k === 'bounty') { const S0 = E.S; window.Bounties.panel(S0, 'fernvale', () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }
       else if (k === 'turnin') { const G = contract(), a = G.active; if (!a || (E.S.kills || 0) - a.base < a.n) return; a.reward = Math.round(a.reward * (FC()?.payMult('guild') ?? 1) * (1 + .15 * (window.Offices?.perk(E.S, 'magus') || 0))); E.S.gold += a.reward; FC()?.add('guild', 6, 'ส่งงาน ' + a.label); window.Law?.service(E.S, 'fernvale'); FC()?.add('village', 2, 'ช่วยกำจัดภัยรอบหมู่บ้าน'); G.done = (G.done || 0) + 1; G.active = null; L.writeSave(E.S); toast('✔ ส่งงานกิลด์ +' + a.reward + '💰 (ทำสำเร็จแล้ว ' + G.done + ' งาน)') }
@@ -80,6 +85,8 @@
       const I = window.Injury, g = window.WorldState?.game?.(); if (!I || !g) return toast('ระบบบาดเจ็บยังไม่พร้อม');
       E.close(); E.modalOpen = true; const TOWN = 'fernvale', q = I.quality(TOWN), v = g.village || {};
       const people = [{ id: 'hero', name: E.heroName() }, { id: 'sib', name: v.siblingName || (window.HeroVariant?.get?.() === 'female' ? 'พี่ชาย' : 'น้องสาว') }, ...[...(v.party || []), ...(v.bench || [])].filter(m => m.key !== 'sib').map(m => ({ id: m.key, name: m.name }))];
+      /* v98.1579 · somebody hurt who is no longer in the team (Kier after the bandit den: he leaves the team the moment he is hurt) still needs a row here — without it the prologue step 'hospital' could never be done */
+      for (const id of Object.keys(g.injuries || {})) if (id !== '_day' && !people.some(p => p.id === id) && L.P[id]) people.push({ id, name: L.P[id].name });
       const day = CLK.read().day, rows = people.filter(p => I.hurt(g, p.id) || I.of(g, p.id)).map(p => {
         const r = I.of(g, p.id), heavy = I.heavyParts(g, p.id).length > 0;
         return `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0;padding:6px 8px;background:#fff7e3;border-radius:8px"><span><b>${esc(p.name)}</b> · ${esc(I.describe(g, p.id))}${r.bed ? ' · 🛏 นอนพักอยู่' : ''}</span><span>${heavy && !r.bed ? `<button data-a="admit" data-id="${p.id}">ฝากรักษา ${q.cost}💰/วัน</button>` : ''}${r.bed ? `<button data-a="out" data-id="${p.id}">รับกลับ</button>` : ''}${r.bed && r.visitDay !== day ? `<button data-a="visit" data-id="${p.id}">เยี่ยม</button>` : ''}</span></div>`;

@@ -1,13 +1,16 @@
-name: Deploy game to GitHub Pages
+name: Deploy to GitHub Pages (old site)
+# v98.1576 · เว็บเดิม เลิกใช้แล้ว: เว็บหลักคือ Cloudflare (deploy-cloudflare.yml) และ PMD ไม่ใช้ workflow นี้ · เก็บไว้เป็นทางสำรอง ต้องติ๊ก old_site ตอนสั่ง
 # ขึ้นเว็บเกมเองแทนตัวสร้างอัตโนมัติ (pages build and deployment) ที่ค้างคิว
 # ต้องตั้ง Settings → Pages → Source = "GitHub Actions" หนึ่งครั้ง
 # ส่งเฉพาะไฟล์ที่เกมใช้: ตัด .git · dev · archive · _archive ออก (เว็บ Pages จำกัด 1 GB)
 # v98.1442 · ไม่ deploy ทุกครั้งที่ push แล้ว (เดิม ~1,840 ครั้งใน 7 สัปดาห์ สูงสุด 22 ครั้ง/ชม. ส่งเว็บ ~660 MB ทุกรอบ)
-# ขึ้นเว็บเมื่อ: กด Actions → "Deploy game to GitHub Pages" → Run workflow · หรือ push tag ชื่อ release-* (เช่น release-v98.1442)
 on:
   workflow_dispatch:
-  push:
-    tags: ['release-*']
+    inputs:
+      old_site:
+        description: 'ขึ้นเว็บเดิมบน GitHub Pages จริงๆ (เว็บหลักคือ Deploy game to Cloudflare)'
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
@@ -23,6 +26,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Only on purpose
+        if: ${{ !inputs.old_site }}
+        run: |
+          echo "::error::เว็บหลักย้ายไป Cloudflare แล้ว ให้สั่ง deploy-cloudflare.yml · ถ้าตั้งใจขึ้นเว็บเดิมให้ติ๊ก old_site"
+          exit 1
       - uses: actions/checkout@v4
       - name: Collect site files
         env:

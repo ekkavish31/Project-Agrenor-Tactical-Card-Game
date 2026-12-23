@@ -6,6 +6,8 @@
 // town of ~500 props and ~500 trees costs a few hundred draws, and the camera culls the cells it does not see.
 
 import { buildRoads } from './roads3d.js';
+import { isClay, unpackClay } from './clay-pack.js';
+import { openGlb } from '../glb-pack.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
 // v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
 const PAVE = {
@@ -26,18 +28,19 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
   let done = 0; const list = [...new Set(names)].filter(Boolean);
   const bytes = async url => {
     const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
-    const buf = await r.arrayBuffer(), u = new Uint8Array(buf, 0, 2);
-    return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf;
+    return openGlb(await r.arrayBuffer());   // .glb, .glb.gz or the packed form of the website (js/glb-pack.js)
   };
   // Every GLB can decode its own copy of the same atlas. Share materials before
   // fetching the next batch, preserving the original alphabetical first choice.
   list.sort();
   const load = async n => {
-    const { glb, site } = urlOf(n);
+    const { glb, site, alt } = urlOf(n);   // alt: the model to use when the first one is missing (a clay model's R18 version)
     try {
-      const buf = await bytes(glb), g = await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1));
-      MODELS[n] = g.scene;
-      const s = site ? await fetch(site).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+      const [buf, s] = await Promise.all([bytes(glb).catch(e => { if (alt) return bytes(alt); throw e }), site ? fetch(site).then(r => r.ok ? r.json() : null).catch(() => null) : null]);
+      if (isClay(buf)) {   // packed clay (js/town3d/clay-pack.js); its cloth faces have numbers of their own
+        const waves = (s?.fx || []).filter(o => o.type === 'cloth' && o.faces), { mesh, cloth } = unpackClay(THREE, buf, waves.length > 0);
+        waves.forEach((o, i) => { if (cloth[i]) o.faces = cloth[i]; else delete o.faces }); MODELS[n] = new THREE.Group().add(mesh); MODELS[n].userData.clayPieces = true;
+      } else MODELS[n] = (await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1))).scene;
       if (s) MODELS[n].userData.site = s;
     } catch (e) { /* a missing model is left out; the generator skips it */ }
     onProgress?.(++done, list.length);
@@ -61,6 +64,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
     const site = sc.userData.site, d = site?.doors?.find(d => d.role === 'main') || site?.doors?.[0];
     if (d) info[n].door = { x: d.x, z: -d.y, nx: d.nx, nz: -d.ny };   // site (x, y) → GLB (x, −z)
     if (site?.blocks) info[n].blocks = site.blocks.map(B => ({ role: B.role, x: B.x, z: -B.y, w: B.w, d: B.d, r: B.r }));
+    if (site?.floors?.length) info[n].floors = site.floors.map(F => ({ x: F.x, z: -F.y, w: F.w, d: F.d, h: F.z }));   // what a foot can stand on: door steps, porches, decks
   }
   return { MODELS, info };
 }
@@ -199,12 +203,13 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   if (PV.ring) { g.strokeStyle = PV.ring; g.lineWidth = 0.35 * PM; g.beginPath(); g.arc(c0, c0, 6.4 * PM, 0, 7); g.stroke() }
   g.restore();
   g.strokeStyle = L.plaza.edge || PV.edge; g.lineWidth = 0.32 * PM; g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7); g.stroke();
+  opt.paint?.(g, px, PM);   // river beds and rock floors (scape.js)
   if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.name = 'ground'; S.add(ground);
-  { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; S.add(far) }
+  { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; far.name = 'far'; S.add(far) }
 
   // 3D road surfaces over the painted ground (js/town3d/roads3d.js, 18 Dec 2026): relief cobbles + kerbs, dirt lanes, flagstones
   let draws = 0;
@@ -219,7 +224,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y]); return true };
   const SINK = GD ? -0.04 : 0;   // buildings sit 4 cm into the ground, so the plinth line meets the grass with no gap
   for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1, SINK);   // s: a fixed plan's building shrunk into its 2D land plot
-  for (const p of L.props) add(p.model, p.x, p.z, p.rot);
+  for (const p of L.props) add(p.model, p.x, p.z, p.rot, p.s || 1, p.y || 0);
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
@@ -274,17 +279,28 @@ export function thinFoliage(geo, keep) {
 
 // ---- walk blocks: every placed model's site.json blocks (boxes and circles) in world metres, for collision.
 // Returns { hit(x, z, r) → true when a circle of radius r at (x, z) overlaps a block }.
+// v98.1564 · and the floors of the same files (door steps, porches, decks), so people walk up them instead of sinking in (user, 23 Dec 2026):
+//   floor(x, z)            height of what is stood on there (0 = the ground)
+//   ground(x, z)           the same with each edge drawn out into a short slope: the height a walker's feet are drawn at
+//   climb(ax, az, bx, bz)  false when the straight way between two points goes up or down more than a foot can (CLIMB)
+//   raised(x, z, d)        is any floor within d metres?
+const CLIMB = 0.42, EDGE = 0.16, SUNK = -0.04;   // SUNK: buildings stand 4 cm in the ground (buildTown)
 // no grass tufts on the home farm's crop tiles
 function offTiles(L, mask) {
   const T = (L.fields || []).filter(f => f.tiles); if (!T.length) return mask;
   return (x, z) => mask(x, z) && !T.some(({ c, h, ax: [u, v] }) => Math.abs((x - c[0]) * u[0] + (z - c[1]) * u[1]) < h[0] && Math.abs((x - c[0]) * v[0] + (z - c[1]) * v[1]) < h[1]);
 }
 export function townBlocks(L, info) {
-  const B = [], cell = 8, grid = new Map(), key = (i, j) => i * 4096 + j;
+  const F = [], fgrid = new Map(), B = [], cell = 8, grid = new Map(), key = (i, j) => i * 4096 + j;
   const put = (b, x0, z0, x1, z1) => { for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++) for (let j = Math.floor(z0 / cell); j <= Math.floor(z1 / cell); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b) } };
   const place = (m, x, z, a, s = 1, trunkOnly = false) => {
     const I = info[m], from = B.length; if (!I) return [];
     const c = Math.cos(a), sn = Math.sin(a), tr = (bx, bz) => [x + (bx * c + bz * sn) * s, z + (-bx * sn + bz * c) * s];   // three.js rotation.y
+    for (const f of I.floors || []) {
+      const [cx, cz] = tr(f.x, f.z), hx = f.w / 2 * s, hz = f.d / 2 * s, h = f.h * s + SUNK, e = Math.abs(hx * c) + Math.abs(hz * sn) + 1, g = Math.abs(hx * sn) + Math.abs(hz * c) + 1; if (h < 0.05) continue;
+      const o = { cx, cz, hx, hz, c, s: sn, h }; F.push(o);
+      for (let i = Math.floor((cx - e) / cell); i <= Math.floor((cx + e) / cell); i++) for (let j = Math.floor((cz - g) / cell); j <= Math.floor((cz + g) / cell); j++) { const k = key(i, j); (fgrid.get(k) || fgrid.set(k, []).get(k)).push(o) }
+    }
     const list = I.blocks?.length ? I.blocks : [{ x: (I.min[0] + I.max[0]) / 2, z: (I.min[1] + I.max[1]) / 2, w: (I.max[0] - I.min[0]) * 0.8, d: (I.max[1] - I.min[1]) * 0.8 }];
     for (const k of list) {
       if (k.role === 'deck' || k.role === 'floor') continue;
@@ -296,7 +312,7 @@ export function townBlocks(L, info) {
     return B.slice(from);
   };
   for (const b of L.buildings) place(b.model, b.x, b.z, b.rot, b.s || 1);
-  for (const p of L.props) place(p.model, p.x, p.z, p.rot);
+  for (const p of L.props) place(p.model, p.x, p.z, p.rot, p.s || 1);
   for (const t of L.trees) if (t.model) place(t.model, t.x, t.z, t.a, t.s, true);
   const hit = (x, z, r) => {
     const seen = new Set();
@@ -310,8 +326,17 @@ export function townBlocks(L, info) {
     }
     return false;
   };
+  const NONE = [], floorsAt = (x, z) => F.length ? fgrid.get(key(Math.floor(x / cell), Math.floor(z / cell))) || NONE : NONE;
+  const off = (f, x, z) => { const dx = x - f.cx, dz = z - f.cz; return Math.hypot(Math.max(Math.abs(dx * f.c - dz * f.s) - f.hx, 0), Math.max(Math.abs(dx * f.s + dz * f.c) - f.hz, 0)) };   // metres outside the floor
+  const floor = (x, z, m = 0.02) => { let h = 0; for (const f of floorsAt(x, z)) if (f.h > h && off(f, x, z) < m) h = f.h; return h };
+  const ground = (x, z) => { const l = floorsAt(x, z); if (!l.length) return 0; const at = floor(x, z); let h = at;
+    for (const f of l) if (f.h > h && f.h - at <= CLIMB) { const d = off(f, x, z); if (d < EDGE) h = Math.max(h, at + (f.h - at) * (1 - d / EDGE)) } return h };
+  const raised = (x, z, d = 0) => floorsAt(x, z).some(f => off(f, x, z) <= d);   // d up to 1 m (the margin the floors are filed with)
+  const climb = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1)); let h = floor(ax, az, 0.06);   // 6 cm: a slit between a step and its porch is not a hole
+   
+    for (let k = 1; k <= n; k++) { const q = floor(ax + (bx - ax) * k / n, az + (bz - az) * k / n, 0.06); if (Math.abs(q - h) > CLIMB) return false; h = q } return true };
   // add / drop: a thing that comes or goes while playing (the home farm, farm3d.js) · call NAV.refresh for the ground under it
-  return { hit, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
+  return { hit, floor, ground, climb, raised, count: B.length, add: place, drop: list => { for (const b of list) b.off = true }, near: (x, z, d) => B.filter(b => !b.off && Math.hypot(b.cx - x, b.cz - z) < d) };
 }
 
 // ---- land plot painter (18 Dec 2026 · towngen lotPlan): yard surfaces, edges and footpath materials on the ground canvas.

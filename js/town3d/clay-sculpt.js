@@ -1,5 +1,6 @@
-// R20 (23 Dec 2026, named and approved by the user): the item shop of Fernvale and what stands round it, sculpted as clay piece by piece.
-//   await sculptPieces(THREE, loader, MODELS)      after r18.materials(): swaps the models that have a clay version
+// R20 (23 Dec 2026, named and approved by the user): the item shop and the forge of Fernvale and what stands round them, sculpted as clay piece by piece.
+//   clayUrl(name, url)                             for loadModels: the clay version of a model, if it has one
+//   sculptPieces(THREE, MODELS)                    after r18.materials(): gives the clay models their material
 //   makeBlobs(THREE)                               grass, leaves and flowers on the ground as small pressed pieces (used by r18.js)
 import { lumpTexture } from './clay.js';
 
@@ -36,8 +37,23 @@ export function clayMaterial(THREE, o = {}) {
 // Trees stay as in R19: the user finds them prettier than both clay versions (23 Dec 2026).
 export const PIECES_DIR = 'assets/village-town/3d-clay2/';
 export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
-  'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post'];
-const unpack = async url => { const r = await fetch(url); if (!r.ok) return null; const b = await r.arrayBuffer(), u = new Uint8Array(b); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b };
+  'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post',
+  // 23 Dec 2026 · the forge and its yard
+  'building-forge-fv', 'forge-anvil', 'forge-bench', 'forge-quench', 'forge-grindstone', 'forge-coal', 'forge-weapons', 'kit-anvil-stand', 'kit-quench-barrel', 'kit-sign-forge', 'street-woodpile', 'street-wheelbarrow', 'trade-trade-chest',
+  'hero-barrel', 'hero-crate', 'hero-crate-stack', 'hero-sack', 'hero-bush', 'mira-flower-bush', 'wall-fence-wood', 'wall-fence-wood-1', 'wall-fence-wood-post',
+  // 23 Dec 2026 · the rest of Fernvale
+  'building-villager-1', 'building-villager-2', 'building-villager-3', 'building-villager-4', 'building-villager-5', 'building-villager-6', 'building-villager-7', 'building-villager-8', 'building-cottage-green', 'building-cottage-timber',
+  'building-house-tall-half', 'building-house-plaster-green', 'building-farmhouse-long', 'building-log-hut', 'building-brookmere-watermill', 'building-fernvale-mill-granary', 'building-bakery-a', 'building-house-hero-a', 'building-house-hero-b', 'building-house-mira-a', 'building-house-mira-b', 'building-fountain-a', 'building-temple-a', 'building-market-fv', 'building-healer-fv', 'hotel-v5', 'guild-v1', 'street-town-gate-timber',
+  'decor-chopping-block', 'farm-barn', 'farm-barn-ruin', 'farm-bin', 'farm-boulder', 'farm-bramble', 'farm-branches', 'farm-compost', 'farm-coop', 'farm-coop-ruin', 'farm-fence-broken-a', 'farm-fence-broken-b',
+  'farm-gate', 'farm-log', 'farm-pond', 'farm-rocks', 'farm-snag', 'farm-stump', 'farm-trough', 'farm-weeds', 'garden-chicken-coop', 'garden-flower-bed', 'garden-raised-vegetable-bed', 'garden-scarecrow',
+  'hero-awning', 'hero-chopping-stumps', 'hero-lean-to', 'hero-weapon-rack', 'hero-woodshed', 'hero-workbench', 'kit-display-table', 'kit-flour-sacks', 'kit-flower-bed', 'kit-garden-bed', 'kit-herb-pots',
+  'kit-herb-rack', 'kit-sign-healer', 'kit-sign-market', 'market-chalkboard', 'market-stall-produce', 'mira-garden-bench', 'mira-sign-post', 'street-cart', 'street-hay-bales', 'street-rain-barrel', 'street-signpost', 'wall-fence-picket',
+  'wall-fence-picket-1', 'wall-fence-picket-2', 'wall-fence-picket-post', 'wall-fence-rail', 'wall-fence-rail-1', 'wall-fence-rail-2', 'wall-fence-rail-gate', 'wall-fence-rail-post', 'wall-stone-wall-low', 'wall-stone-wall-low-1', 'wall-stone-wall-low-2', 'wall-stone-wall-low-gate',
+  'wall-stone-wall-low-post', 'war-archery-target', 'war-training-dummy',
+  // 23 Dec 2026 · bridges, piers, quays, terraces and the centres of the Talchor towns (scape_r20.py)
+  'scape-barge', 'scape-beacon', 'scape-bollard', 'scape-bonfire', 'scape-bridge-foot', 'scape-bridge-stone', 'scape-bridge-timber', 'scape-crane', 'scape-crystals', 'scape-ferry', 'scape-lilies', 'scape-log-seat', 'scape-ore-scale', 'scape-pier', 'scape-pier-wide', 'scape-quay', 'scape-rail', 'scape-rail-buffer', 'scape-retaining', 'scape-slipway', 'scape-stairs', 'scape-washhouse',
+  // 23 Dec 2026 · the Talchor towns' own buildings
+  'building-cottage-blue', 'building-deepcairn-hall', 'building-deepcairn-miner', 'building-forge-b', 'building-forge-deepcairn', 'building-forge-lakenhold', 'building-forge-northgate', 'building-guild-lakenhold', 'building-guild-thornwatch', 'building-healer-northgate', 'building-house-blue-half', 'building-house-shopfront', 'building-inn-brookmere', 'building-inn-deepcairn', 'building-inn-lakenhold', 'building-inn-northgate', 'building-inn-thornwatch', 'building-inn-willowshore', 'building-lakenhold-arcane-tower', 'building-lakenhold-inn', 'building-lakenhold-museum', 'building-lakenhold-rowhouse-a', 'building-lakenhold-rowhouse-b', 'building-lakenhold-rowhouse-c', 'building-log-cabin', 'building-log-house', 'building-log-lodge', 'building-log-longhouse', 'building-market-c', 'building-market-haven', 'building-market-lakenhold', 'building-north-cottage', 'building-north-house', 'building-north-longhouse', 'building-north-tall', 'building-northgate-depot', 'building-shop-brookmere', 'building-shop-deepcairn', 'building-shop-lakenhold', 'building-shop-thornwatch', 'building-shop-willowshore', 'building-tal-bay', 'building-tal-semi', 'building-talmir-customs', 'building-thornwatch-log-home', 'building-willowshore-ferry-shelter', 'building-willowshore-infirmary'];
 
 /** from the town's wall material (its atlas pictures and weathering stay): colour calm like kneaded clay, the painted lines as a dark wash in the grooves, deeper relief */
 function piecesMaterial(old) {
@@ -52,21 +68,22 @@ function piecesMaterial(old) {
   m.customProgramCacheKey = () => old.customProgramCacheKey() + '|pieces'; return m;
 }
 
-export async function sculptPieces(THREE, loader, MODELS) {
-  const made = new Map(); 
-  await Promise.all(PIECES.filter(n => MODELS[n]).map(async n => {
-    const b = await unpack(PIECES_DIR + n + '.glb.gz').catch(() => null); if (!b) return;
-    let old = null; MODELS[n].traverse(o => { if (o.isMesh) old ??= o.material }); if (!made.has(old)) made.set(old, piecesMaterial(old));
-    const g = await loader.parseAsync(b, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = made.get(old); o.castShadow = o.receiveShadow = true } });
-    g.scene.userData = { ...MODELS[n].userData, clayPieces: true }; MODELS[n] = g.scene;
-  }));
+/** where loadModels (scene.js) finds a model: the clay version if there is one, with the R18 model behind it */
+export const clayUrl = (n, url) => PIECES.includes(n) ? { ...url, glb: PIECES_DIR + n + '.clay.gz', alt: url.glb } : url;
+
+/** after r18.materials(): the clay models get the town's wall material in its clay form */
+export function sculptPieces(THREE, MODELS) {
+  let wall = null, clay = null; const all = Object.values(MODELS);
+  for (const m of all) m.traverse(o => { if (o.isMesh && /^TalChor/.test(o.material.name)) wall ??= o.material });
+  if (!wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) wall ??= o.material });   // a battle field can have clay models only
+  if (wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) o.material = clay ??= piecesMaterial(wall) });
 }
 
 /** small pressed pieces: add(x, y, z, [rx, ry, rz], lean, turn, colour) … mesh(S) */
-export function makeBlobs(THREE) {
+export function makeBlobs(THREE, Z = ZONE) {
   const list = [], d = new THREE.Object3D(), c = new THREE.Color();
   return {
-    in: (x, z) => Math.hypot(x - ZONE.x, z - ZONE.z) < ZONE.r,
+    in: (x, z) => Math.hypot(x - Z.x, z - Z.z) < Z.r,
     add(x, y, z, r, lean, turn, col) { list.push([x, y, z, r, lean, turn, col]) },
     mesh(S) {
       const g = new THREE.IcosahedronGeometry(1, 2); g.computeVertexNormals(); g.setAttribute('normal', g.attributes.position.clone());

@@ -2,7 +2,7 @@
 // ควรเอา hud ตอน 2d กลับมาให้หมด"). The same pieces, words and places on screen as village-town.html + js/town-ux.js + js/town-menu.js:
 //   · the town's name at the top left (PROJECT A / VILLAGE · หมู่บ้านเฟิร์นเวล)
 //   · the help line and the status box at the bottom left (always there, like 2D)
-//   · the place card at the bottom right (picture · name · what you do there · "คลิกเพื่อเข้า ▸") when pointing at a place or standing at its door
+//   · (v98.1564: no place card any more — the light at a place's door shows the way in, js/town3d/doorglow.js)
 //   · the "enter?" window docked to the bottom edge with the place's picture and its line (ยังไม่เข้า · ใช้บริการ / เข้าไปข้างใน), Space = yes
 //   · "หยุดเดิน · Esc" while walking somewhere · the short toast in the middle ("มุ่งหน้าไป…", "เข้าสู่…")
 //   · the town map (แผนที่ · M): a picture of the whole town with a pin on every place (click = walk there) and "● คุณอยู่ที่นี่"
@@ -16,14 +16,6 @@ const CSS = `
 #hud3dHelp{position:fixed;bottom:65px;left:24px;z-index:20;pointer-events:none;font-size:12px;color:#f4edce;text-shadow:0 1px 4px #1a3326}
 #status{left:24px!important;bottom:24px!important;font-size:12px!important;padding:10px 14px!important;border-radius:10px!important;border:1px solid #d1d5a250!important;background:#213b2de0!important;pointer-events:none}
 html.touch #hud3dHelp,html.compact #hud3dHelp{display:none}
-#townPreview{position:fixed;left:auto;top:auto;right:18px;bottom:170px;width:560px;padding:20px;zoom:.7;z-index:8;pointer-events:none;transition:opacity .15s;
- background:transparent;border:18px solid transparent;border-image:url('assets/ui/ivory-panel.webp') 12% fill / 18px / 0 stretch;color:#3e2a18;filter:drop-shadow(0 5px 8px #22150960)}
-#townPreview[hidden]{display:none}#townPreview img{display:block;width:100%;height:260px;object-fit:contain;box-sizing:border-box;padding:clamp(10px,2.2vh,22px) clamp(14px,3vw,34px) clamp(4px,1vh,10px)}
-#townPreview img:not([src]),#townPreview img[src=""]{visibility:hidden}
-#townPreview h3{margin:4px 0 7px;font-size:22px;color:#3e2a18}#townPreview p{margin:0;font-size:15px;line-height:1.7;color:#4a3419}
-#townPreview .pvGo{display:block;margin-top:6px;font-size:13px;color:#8a5a14;letter-spacing:.02em}#townPreview.pv-soft{opacity:.72}#townPreview.pv-soft .pvGo{display:none}
-@media(max-width:1100px){#townPreview{width:min(420px,calc(50vw - 90px))}#townPreview img{height:180px}}
-@media(max-width:760px){#townPreview{right:12px;bottom:120px;width:min(320px,calc(100vw - 24px));zoom:1}}
 #confirm{width:min(780px,calc(100vw - 32px));max-width:none;margin:0 auto;inset:auto 0 clamp(12px,3.2vh,30px) 0;padding:12px 16px;text-align:left;background:#1b2e2e;color:#e9e6d7;border:1px solid #9ca77d}
 #confirm[open]{display:grid;grid-template-columns:132px minmax(0,1fr) minmax(150px,auto);grid-template-areas:"img h2 ch" "img p ch";column-gap:16px;align-items:center}
 #confirm::backdrop{background:transparent}#confirm img{grid-area:img;width:132px;height:98px;object-fit:contain;border-radius:8px}
@@ -49,24 +41,12 @@ export function makeHud3D(page) {
   { const c = el('style', { id: 'hud3dCss', textContent: CSS }); document.head.append(c) }
   const title = el('header', { id: 'hud3dTitle', innerHTML: '<small></small><h1></h1>' }); title.querySelector('small').textContent = page.kicker; title.querySelector('h1').textContent = page.title; document.body.append(title);
   const help = el('div', { id: 'hud3dHelp', textContent: 'คลิกถนนเพื่อเดิน · คลิกสถานที่เพื่อเดินไปทางเข้า · Q / R หมุนแผนที่ · หมุนล้อเพื่อซูม' }); document.body.append(help);
-  const preview = el('section', { id: 'townPreview', hidden: true, innerHTML: '<img alt=""><h3></h3><p></p><b class="pvGo">คลิกเพื่อเข้า ▸</b>' }); document.body.append(preview);
   const cancel = el('button', { id: 'walkCancel', type: 'button', textContent: 'หยุดเดิน · Esc', hidden: true }); cancel.onclick = () => { page.stop(); page.status('หยุดเดินแล้ว'); cancel.hidden = true }; document.body.append(cancel);
   const toastEl = el('div', { id: 'townToast' }); document.body.append(toastEl);
   let toastTimer = 0;
   function toast(text, ms = 1500) { toastEl.textContent = text; toastEl.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.style.opacity = 0, ms) }
   const descOf = P => P.gate ? (page.townish ? 'ออกจากเมืองไปแผนที่โลก · เลือกเส้นทางที่จะเดินทาง' : 'ออกสำรวจเส้นทางนี้') : P.link ? 'เดินไปอีกย่านของเมือง' : DESC[P.key] || DESC[P.loc?.id] || P.loc?.desc || (P.spot ? 'จุดในเมือง · คลิกเพื่อเดินไปดู' : 'เลือกเพื่อเดินไปยังสถานที่');
 
-  // ---- the place card (bottom right): full while pointing at a place, dimmed when the hero just stands at a door
-  let shown = null, soft = false;
-  function hover(P, isSoft) {
-    if (!P) { if (shown) { preview.hidden = true; shown = null } return }
-    if (shown === P && soft === !!isSoft) return;
-    shown = P; soft = !!isSoft; preview.hidden = false; preview.classList.toggle('pv-soft', soft);
-    preview.querySelector('h3').textContent = P.name; preview.querySelector('p').textContent = descOf(P);
-    preview.querySelector('.pvGo').textContent = page.near(P) ? 'คลิกเพื่อเข้า ▸' : 'คลิกเพื่อเดินไป ▸';
-    const img = preview.querySelector('img'); img.removeAttribute('src');
-    page.thumb(P).then(url => { if (shown === P && url) img.src = url }).catch(() => { });
-  }
   // ---- the "enter?" window: picture + line (the page opens #confirm; this fills it like js/town-ux.js requestEntry)
   function entry(P) {
     const d = $('confirm'); let img = d.querySelector('img'); if (!img) { img = el('img', { alt: '' }); d.prepend(img) }
@@ -74,7 +54,7 @@ export function makeHud3D(page) {
     d.querySelector('p').textContent = descOf(P) + (P.gate || P.link ? '' : P.spot ? ' · ดูที่นี่?' : ' · ต้องการเข้าใช้บริการไหม?');
     const core = ['home', 'forge', 'market'].includes(P.key) && !page.townish;
     if (!P.gate && !P.link && !P.spot) $('entryYes').textContent = core ? 'ใช้บริการ' : 'เข้าไปข้างใน';
-    $('entryNo').textContent = 'ยังไม่เข้า'; hover(null);
+    $('entryNo').textContent = 'ยังไม่เข้า';
   }
   addEventListener('keydown', e => {   // Space = yes while the window is open (the 2D village's rule, v98.178) · Esc = stop walking
     if ($('confirm').open && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) $('entryYes').click(); return }
@@ -89,7 +69,7 @@ export function makeHud3D(page) {
     const old = $('townMap'); if (old) { old.remove(); return }
     { const why = (() => { try { return parent !== window ? parent.Story?.menuLock?.('map') || '' : '' } catch { return '' } })(); if (why) { try { parent.Story.sibBlock(why) } catch { } return } }   // prologue: the town map is not taught yet
     const d = el('div', { id: 'townMap' }); d.dataset.keyOwner = '1';
-    d.innerHTML = '<div class="tm-box"><div class="tm-head"><b></b><small>ล้อเมาส์/ถ่างนิ้ว = ซูม · ลาก = เลื่อน · คลิกสถานที่ = เดินไป · Esc/M ปิด</small><button class="tm-2d" type="button" title="กลับไปใช้แผนที่แบบ 2D">แผนที่ 2D</button><button class="tm-x" type="button">✕</button></div><div class="tm-pic loading"><div class="tm-inner"><img class="tm-img" alt=""></div></div></div>';
+    d.innerHTML = '<div class="tm-box"><div class="tm-head"><b></b><small>หมุนล้อเพื่อซูม ลากเพื่อเลื่อน คลิกป้ายเพื่อเดินไป</small><button class="tm-2d" type="button" title="กลับไปใช้แผนที่แบบ 2D">แผนที่ 2D</button><button class="tm-x" type="button">✕</button></div><div class="tm-body"><div class="tm-pic loading"><div class="tm-inner"><img class="tm-img" alt=""></div></div><aside class="tm-side"><h3>ไปที่ไหน</h3><div class="tm-places"></div><button class="lu-b go" type="button" disabled>เลือกสถานที่</button></aside></div></div>';
     d.querySelector('b').textContent = 'แผนที่ ' + page.title; document.body.append(d);
     const close = () => { d.remove(); removeEventListener('keydown', key, true) }, key = e => { if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') { e.preventDefault(); e.stopPropagation(); close() } };
     addEventListener('keydown', key, true);
@@ -98,13 +78,21 @@ export function makeHud3D(page) {
     const pic = d.querySelector('.tm-pic'), inner = d.querySelector('.tm-inner'), img = d.querySelector('.tm-img');
     const shot = await page.mapShot(); if (!d.isConnected || !shot) return;
     img.src = shot.url; pic.classList.remove('loading');
-    pic.style.width = 'min(100%,' + Math.round((innerHeight - (innerWidth < 760 ? 180 : 160)) * shot.w / shot.h) + 'px)';
-    let moved = false;
+    pic.style.width = 'min(100%,' + Math.round((innerHeight - 210) * shot.w / shot.h) + 'px)'; pic.style.aspectRatio = shot.w + '/' + shot.h; pic.style.flex = '0 1 auto';
+    let moved = false, picked = null; const side = d.querySelector('.tm-places'), go = d.querySelector('.tm-side .go');
+    // the list beside the picture: town places first, then the ways out, then the villagers' homes · a choice lights its sign, the gold button walks there
+    const ICON = { home: 'farm', forge: 'forge', market: 'market', shop: 'items', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', square: 'activities' }, kind = P => ICON[P.key] || ICON[P.loc?.id], rank = P => kind(P) ? 0 : P.gate || P.link ? 1 : 2;
+    const choose = (q, row, pin) => { picked?.row.setAttribute('aria-pressed', 'false'); picked?.pin.classList.remove('on'); picked = { q, row, pin }; row.setAttribute('aria-pressed', 'true'); pin.classList.add('on'); go.disabled = false; go.textContent = (q.P.gate ? 'เดินไป' : 'เดินไปที่') + q.P.name };
+    go.onclick = () => { if (picked) { close(); page.go(picked.q.P) } };
+    const rows = [];
     for (const q of shot.pins) {
-      const b = el('span', { className: 'tm-pin' + (q.P.gate ? ' gate' : ''), textContent: (q.P.gate ? '◇ ' : '') + q.P.name });
+      const b = el('span', { className: 'tm-pin' + (q.P.gate ? ' gate' : rank(q.P) === 2 ? ' home' : ''), textContent: (q.P.gate ? '◇ ' : '') + q.P.name });
       b.style.left = q.x * 100 + '%'; b.style.top = q.y * 100 + '%'; b.onclick = () => { if (moved) return; close(); page.go(q.P) }; inner.append(b);
+      const row = el('button', { type: 'button', className: 'lu-li' }); row.setAttribute('aria-pressed', 'false'); row.append(el('img', { src: 'assets/icons/menu/v2-' + (kind(q.P) || (rank(q.P) === 1 ? 'travel' : 'village-projects')) + '.webp', alt: '' }), el('span')); row.lastChild.append(el('b', { textContent: q.P.name }), el('small', { textContent: descOf(q.P) }));
+      row.onclick = () => choose(q, row, b); row.ondblclick = () => go.click(); rows.push([rank(q.P), row]);
     }
-    { const b = el('span', { className: 'tm-pin me', textContent: '● คุณอยู่ที่นี่' }); b.style.left = shot.me.x * 100 + '%'; b.style.top = shot.me.y * 100 + '%'; inner.append(b) }
+    side.append(...rows.sort((a, b) => a[0] - b[0]).map(r => r[1]));
+    { const b = el('span', { className: 'tm-pin me', textContent: 'เราอยู่ที่นี่' }); b.style.left = shot.me.x * 100 + '%'; b.style.top = shot.me.y * 100 + '%'; inner.append(b) }
     // zoom with the wheel / pinch (1× … 3×), drag to move (as js/town-ux.js townMap)
     let z = 1, tx = 0, ty = 0, drag = null;
     const apply = () => { const r = pic.getBoundingClientRect(); tx = Math.min(0, Math.max(r.width * (1 - z), tx)); ty = Math.min(0, Math.max(r.height * (1 - z), ty)); inner.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; inner.style.setProperty('--pz', 1 / z) };
@@ -119,5 +107,5 @@ export function makeHud3D(page) {
     };
     pic.onpointerup = pic.onpointercancel = e => { pts.delete(e.pointerId); if (!pts.size) setTimeout(() => moved = false, 0) };
   }
-  return { hover, entry, toast, tick, openMap, descOf };
+  return { entry, toast, tick, openMap, descOf };
 }

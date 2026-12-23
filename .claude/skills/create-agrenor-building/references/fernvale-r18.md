@@ -73,7 +73,7 @@ R19 is the R18 models drawn with `js/town3d/clay.js`; no model changes.
 
 ## R20: macro photograph (23 December 2026, named and approved by the user)
 
-R20 is R19 plus a low camera, blur by true distance, readable leaves, and models sculpted piece by piece. The goal is the Elden Ring tilt-shift look: the camera and the depth make the miniature, more than the textures do. The whole town has the camera, blur and leaves. Sculpted models exist only for the item shop and what stands within about 25 m of it.
+R20 is R19 plus a low camera, blur by true distance, readable leaves, and models sculpted piece by piece. The goal is the Elden Ring tilt-shift look: the camera and the depth make the miniature, more than the textures do. The whole town has the camera, blur and leaves. Sculpted models exist for every building of Fernvale and for its props (trees, bushes, crops, `war-banner` and `hero-shield` are not sculpted). The reference for a building is its present 3D model, with the item shop and the forge as the bar, never the old 2D pictures.
 
 Camera and blur (`village-3d.html`, `makeLens` in `js/town3d/clay.js`):
 
@@ -87,7 +87,15 @@ Sculpted models (`tools/buildings/clay/claypieces.py`, loaded by `js/town3d/clay
 
 - Round every tile, beam, brick and frame by itself, so the joints stay. Never melt a building into one lump: lattice windows, wood grain and brick edges disappear.
 - Keep the painted atlas as a dark wash in the grooves and calm the colour inside each piece.
-- Rebuild the shop: `mkdir -p /tmp/src && AGRENOR_CLAY=2 python3 tools/buildings/fernvale-r18d/rebuild-shop.py /tmp/src shop`, then `CLAY_SRC=/tmp/src python3 tools/buildings/clay/claypieces.py <out> building-shop-fv ...`. Put the `.glb.gz` files in the asset repo at `village-town/3d-clay2/` and add the names to `PIECES`.
-- The shop has 268k triangles against 169k in R18, and the 19 files take 9 MB against 4 MB. Check `node tools/build-site.cjs --check` before adding more: the site must stay under 1 GB.
+- Rebuild the shop: `mkdir -p /tmp/src && AGRENOR_CLAY=2 python3 tools/buildings/fernvale-r18d/rebuild-shop.py /tmp/src shop`, then `CLAY_SRC=/tmp/src python3 tools/buildings/clay/claypieces.py <out> building-shop-fv ...`. Put the `.clay.gz` files in the asset repo at `village-town/3d-clay2/` and add the names to `PIECES`.
+- Rebuild the forge: `python3 tools/buildings/fernvale-r18d/rebuild-forge.py`, then `CLAY_SRC=/tmp/forge-r20 python3 tools/buildings/clay/claypieces.py <out> building-forge-fv forge-anvil …`. Its builder `builders/forge_r20.py` is the pattern for the next building: run the old recipe, replace only the weak parts (hearth, chimney, floor, posts, sign, tools), keep doors, steps and collision, and make each yard piece its own asset. `forge-yard.py` places the pieces in the three layouts; then run `publish.py <pieces>`, `check-overlaps.py` and copy the clay files.
+- Check a new building by day, by night and with the camera turned once. A `glow` marker on top of a `fire` marker burns the picture out at night: keep one of them. Dark iron needs a pale board behind it to be seen from 24°, and tools must hang below 1.9 m or the eave hides them.
+- `PIECES` is by model, not by place: crates, barrels, sacks and fences sculpted for one yard change everywhere in Fernvale.
+- Rebuild any other building: `AGRENOR_CLAY=2 python3 tools/buildings/fernvale-r18d/rebuild-town.py -o /tmp/r20 <models>`, then `CLAY_SRC=/tmp/r20 python3 tools/buildings/clay/claypieces.py <out> <models>`. `builders/r20.py` adds what R20 asks of a house: large tiles, a rubble chimney, one craft on a free wall that tells who lives there (`CRAFTS`), and no window cut by a roof. The run prints whether the collision is still the same. Props need only `claypieces.py` on their R18 model.
+- Run the temple, hotel, guild and healer at most two at a time: four together run out of 15 GB of memory.
+- Files are `.clay.gz` (`tools/buildings/clay/pack.py`, read by `js/town3d/clay-pack.js`), about 43% smaller than the same model as `.glb.gz`. Cloth that waves (`site_fx`) stays unsculpted at the end of the file.
+- Thin sheets break: flat cloth hanging against a pole and nested thin discs come out torn. Look at every prop beside its R18 model, and leave such a model out of `PIECES`.
+- The website ships every other town model packed (`tools/glb-pack.cjs`), so a new R18 or plain `.glb` costs the site about half its size on disk.
+- The 131 files take 96 MB (houses 1.3 to 3.2 MB, temple 7.9, hotel 7.1) and a view of the town draws about 20% more triangles than with R18 houses. Check `node tools/build-site.cjs --check` before adding more: the site must stay under 1 GB (Pages counts 1,000,000,000 bytes, about 953 MiB).
 
 Switches for comparing: `?dof=0` old camera and blur, `?blur=.6` lighter blur, `?leaves=0` R19 leaves, `?sculpt=0` R18 models, `?el=` camera angle. The low setting (`?q=low`) keeps the R18 models.

@@ -6,7 +6,7 @@
    UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1) } */
 (() => {
   /* the sun of field-r18.js stands at (-26, 62, 34), the camera at 45° / 30°: one px of height throws UP px of shadow, one px of width lies along SIDE */
-  const UP = [.79, -.053], SIDE = [.13, .5], INK = '24,20,12', N = 96;
+  const SUN = { up: [.79, -.053], side: [.13, .5] }, INK = '24,20,12', N = 96;
   const cache = new WeakMap();
   function read(s) {
     const iw = s.img.naturalWidth || s.img.width, ih = s.img.naturalHeight || s.img.height, sx = s.sx || 0, sy = s.sy || 0, sw = s.sw || iw, sh = s.sh || ih;
@@ -38,6 +38,7 @@
   let spot = null;
   function blob() { if (spot) return spot; spot = document.createElement('canvas'); spot.width = spot.height = 64; const x = spot.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${INK},1)`); gr.addColorStop(.45, `rgba(${INK},.8)`); gr.addColorStop(1, `rgba(${INK},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return spot }
   function draw(g, s) {
+    const { up: UP, side: SIDE } = window.UnitGround.sun;   // the free battle camera (js/field-live.js) turns the sun with the view
     const r = read(s); if (!r) return false; const sun = s.sun ?? 1;
     const fl = s.flip ? -1 : 1, X = v => s.x + fl * (s.left + v * s.w), Y = v => s.y + s.top + v * s.h, up = Math.max(0, s.lift || 0), a = (s.a ?? 1) * (up ? .7 : 1), side = r.tilt * fl;
     if (sun < 1) { const w = s.w * .2 * (up ? .8 : 1); g.save(); g.globalAlpha = .3 * (1 - sun) * a; g.drawImage(blob(), X(r.cx) - w, Y(r.cy) + up - w * .42, w * 2, w * .84); g.restore() }
@@ -49,5 +50,5 @@
     if (!up) { g.save(); const b = blob(); for (const f of r.f) { const w = Math.max(6, f.r * s.w * 1.6), h = w * .46, x = X(f.x) + w * .1, y = Y(f.y) - h * .12; g.globalAlpha = .92 * a; g.drawImage(b, x - w, y - h, w * 2, h * 2) } g.restore() }
     return true;
   }
-  window.UnitGround = { draw, feet: (g, s) => draw(g, { ...s, sun: 0 }) };
+  window.UnitGround = { sun: SUN, draw, feet: (g, s) => draw(g, { ...s, sun: 0 }) };
 })();
