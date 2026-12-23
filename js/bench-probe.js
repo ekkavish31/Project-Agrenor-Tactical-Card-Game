@@ -1,4 +1,4 @@
-/* v98.1571 · measuring and sandbox layer for the 3D performance check (perf-check.html) and the full-loop autoplay test (index.html?sandbox=1).
+/* v98.1572 · measuring and sandbox layer for the 3D performance check (perf-check.html) and the full-loop autoplay test (index.html?sandbox=1).
    The FIRST script of every game page. In normal play it finds no session and returns at once: nothing is wrapped, nothing is stored.
    With a session (the top page made one: window.__AG_BENCH) every same-origin frame gets
      1. a SANDBOX: localStorage / sessionStorage read the player's real values but keep every write in memory of the top page, so a test never touches the save

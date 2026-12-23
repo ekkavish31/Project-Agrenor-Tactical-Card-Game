@@ -1,5 +1,5 @@
 // v98.576 · seeds 'asset-hero-ratio-v1' (js/asset-size.js): every picture that is placed on a map today gets its size next to the hero (width ÷ hero height on that map).
-// Sources: the village (decor + buildings) · the sub-maps (market, forge, home + every saved place map) · the battle props table.   One number per picture:
+// Sources: the village (decor + buildings) · the sub-maps (market, forge, home + every saved place map).   One number per picture:
 // the village's own value wins; otherwise the MEDIAN of the other maps.   Writes js/game-settings.js (key asset-hero-ratio-v1) — run:  node tools/seed-asset-sizes.cjs   (needs Playwright + a server on :8765)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8765/', GS = path.join(__dirname, '..', 'js', 'game-settings.js');
@@ -19,10 +19,7 @@ const BASE = process.env.BASE || 'http://localhost:8765/', GS = path.join(__dirn
       for (const o of [...(m.props || []), ...(m.stations || [])]) { if (!o.art || /^code:/.test(o.art)) continue; const src = imgOf(o.art)?.src; if (!src) continue; out.push([new URL(src).pathname.replace(/^\//, ''), (+o.width || 110) * (+o.s || 1) / hero, id]) } }
     return out });
   console.log('sub-map pieces', pm.length); pm.forEach(([f, r, id]) => rows.push([f, r, 'place:' + id])); await p.close();
-  /* battle props */
-  p = await ctx.newPage(); await p.goto(BASE + 'battle-field.html?battle=1&embed=1&imm=1&noflee=1&warm=1&r=6&biome=grass&seed=1&ms=goat*1'); await p.waitForTimeout(5000);
-  const bt = await p.evaluate(() => { const out = []; for (const set of Object.values(PROP_ART)) for (const list of Object.values(set)) for (const sp of list) out.push([PA + sp[0] + '.webp', sp[1] / 109]); return out });
-  console.log('battle props', bt.length); bt.forEach(([f, r]) => rows.push([f, r, 'battle'])); await p.close(); await b.close();
+  await b.close();
   const by = new Map(); for (const [f, r, src] of rows) { if (!by.has(f)) by.set(f, []); by.get(f).push([src, r]) }
   const med = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2 }, out = {};
   for (const [f, list] of by) { const vil = list.filter(x => x[0] === 'village'); out[f] = +(vil.length ? vil[0][1] : med(list.map(x => x[1]))).toFixed(4) }

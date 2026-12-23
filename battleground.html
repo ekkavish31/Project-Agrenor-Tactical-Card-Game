@@ -82,7 +82,7 @@ body.real #realFrame{display:block}body.real #realBar{display:flex}body.real #ba
  <p class="muted">โอกาสใส่ชิ้น = ทุกกี่ศึกจะมีชิ้นทำมือหนึ่งชิ้นวางบนแผนที่ (ถ้าวางแล้วทำให้ทางไปจุดเกิดขาด ระบบจะย้ายที่หรือไม่วาง) · กลางคืน = โอกาสเป็นฉากกลางคืน</p></details>
 </aside>
 <div id="tileInfo"></div><div id="warn"></div><div id="status"></div>
-<script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/terrain-height.js?v=v98.1288"></script><script src="js/set-pieces.js?v=v98.1559"></script><script src="js/field-diorama.js?v=v98.1435"></script><script src="js/game-settings.js?v=v98.1539"></script>
+<script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/terrain-height.js?v=v98.1288"></script><script src="js/set-pieces.js?v=v98.1559"></script><script src="js/field-diorama.js?v=v98.1569"></script><script src="js/game-settings.js?v=v98.1539"></script>
 <script src="js/manifest-merge.js?v=v98.444"></script><script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script>
 <script>
 'use strict';
@@ -299,7 +299,7 @@ $('adClose').onclick=()=>{$('animDrawer').classList.remove('on');$('adFrame').sr
  $('realDice').onclick=()=>{$('realSeed').value=Math.floor(Math.random()*9e5)+1e5;load()};
  
 })();
-/* v98.1292 · 🧪 ทดลองเล่น: the real battle scene with ?sandbox=1 (js/town-battle.js?v=v98.1568 → window.__SANDBOX) — spawn monsters / allies / weapons / cards freely, god mode, skip / rewind turn, reset. Separate from the real save. */
+/* v98.1292 · 🧪 ทดลองเล่น: the real battle scene with ?sandbox=1 (js/town-battle.js?v=v98.1570 → window.__SANDBOX) — spawn monsters / allies / weapons / cards freely, god mode, skip / rewind turn, reset. Separate from the real save. */
 (function(){
  let frame=$('realFrame'),god=false,api=null;const msg=t=>$('sbMsg').textContent=t;
  const WEAPONS={sword:'ดาบ',knife:'มีด',axe:'ขวาน',hammer:'ค้อน',spear:'หอก',rapier:'เรเพียร์',staff:'คทา',bow:'ธนู',tome:'ตำรา',unarmed:'มือเปล่า'};

@@ -1,4 +1,4 @@
-/* v98.1571 · the 3D performance check without a browser: the verdict (js/perf-advice.js) and the pages and buttons it needs */
+/* v98.1572 · the 3D performance check without a browser: the verdict (js/perf-advice.js) and the pages and buttons it needs */
 const assert = require('assert'), fs = require('fs'), path = require('path'), A = require('../js/perf-advice.js'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const S = o => ({ frames: 500, secs: 9, slow: 0, worst: 40, hidden: false, cpu: 5, gpu: 6, tris: 4e6, calls: 200, ...o });
 const scene = (name, o, more) => ({ id: name, name, kind: 'town', ok: true, is3d: true, load: 5, mb: 40, netMb: 0, files: 200, still: S(o), move: S(o), mem: { tex: 3e8, buf: 1e8, rt: 5e7 }, heap: 2e8, ...more });
