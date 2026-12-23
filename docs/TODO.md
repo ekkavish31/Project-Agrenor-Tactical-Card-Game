@@ -28,6 +28,8 @@
 
 ---
 
+- **HUD ใหม่ (v98.1575 · 23 ธ.ค. 2026):** หมู่บ้าน หน้าต่างย่อย ร้านค้า แผนที่เมือง เข้าเกมแล้ว · เหลือ: ฉากต่อสู้ (มือไพ่ คริสตัล จบเทิร์น การ์ดกระดาษ จังหวะเล่นการ์ด: มีแบบแล้ว ผู้ใช้ยังไม่ตอบ) · สถานะทีม ลำดับเทิร์น เป้าหมาย · ข้อมูลเป้าหมาย · แผนที่โลก (ตอนนี้แค่เปลี่ยนผิว) · บทสนทนาและแจ้งเตือน · หน้าต่างโรงแรม สมาคม โรงตีเหล็ก · ภาพ `ui/bookturn/` 20 เฟรมและ `ui/cardbook2-*` เกมไม่ใช้แล้ว เก็บไว้เพราะเป็นงานของผู้ใช้ ลบเมื่อผู้ใช้สั่ง
+
 ## 0. บริบทสำหรับ session ใหม่ (อ่านก่อนทำงาน)
 
 **ส่งต่อ Fernvale · โรงแรม `inn`**
@@ -84,19 +86,19 @@
 - [ ] รอบถัดไปให้ AI ที่รับงานเชื่อมแทนภาพโรงแรมเฉพาะ Fernvale ด้วย WebGL จัดประตู main ให้ตรงทางเข้าเดิม เชื่อมการเดินและ depth สำหรับบังตัวละคร ทดสอบตำแหน่งจาก editor การเดินอัตโนมัติและ FPS รักษา inn.webp และการชนเดิมเป็น fallback ตรวจรุ่นล่าสุดก่อนแก้ `village-town.html`
 
 **Repo และการรัน**
-- GitHub: `ekkavish31/Project-Agrenor-Tactical-Card-Game` (branch `main`) เปิดเล่นผ่าน GitHub Pages
+- GitHub: `ekkavish31/Project-Agrenor-Tactical-Card-Game` (branch `main`) · เล่นที่ https://agrenor.ekkavish31.workers.dev (Cloudflare)
 - ผู้ใช้ใช้ GitHub ผ่านเว็บเท่านั้น ไม่มีเครื่องมือ desktop
 - เข้าเกมที่ `index.html`
 - ทดสอบในเครื่อง: `node tools/dev-server.cjs --port 8810` แล้วเปิด `http://localhost:8810/index.html` (สร้าง `js/asset-manifest-play.js` สดให้เอง) · `python3 -m http.server` ก็ยังใช้ได้
   - หน้าเกมโหลดราว 20 วินาทีในเครื่องทดสอบ เป็นเรื่องปกติ · หน้าแรกบนมือถือโหลดราว 800 คำขอ / ~68 MB (วัด 13 ธ.ค. 2026 · ส่วนใหญ่เป็นภาพ · JS ~12 MB)
 - repo ใหญ่: `assets/` ~570 MB · `.git` ~820 MB (13 ธ.ค. 2026) · clone ด้วย `--depth 1 --filter=blob:limit=500k` แล้วไฟล์โค้ดจะมาครบ
-- เว็บจริง: GitHub Pages ผ่าน workflow `.github/workflows/deploy-pages.yml` — รันเมื่อสั่ง (workflow_dispatch) หรือ push tag `release-*` เท่านั้น ไม่ได้รันทุก push
+- เว็บจริง: Cloudflare ผ่าน workflow `.github/workflows/deploy-cloudflare.yml` (คู่มือ `docs/CLOUDFLARE-TH.md` · GitHub Pages เลิกใช้ 23 ธ.ค. 2026) — รันเมื่อสั่ง (workflow_dispatch) หรือ push tag `release-*` เท่านั้น ไม่ได้รันทุก push
 
 **ผู้ใช้และวิธีทำงาน**
 - ตอบเป็นภาษาไทยเสมอ
 - ผู้ใช้ไม่ต้องการขั้นทดสอบยาว ให้ทำแค่ `node --check js/*.js` กับ `bash tools/run-tests.sh` (รัน `tools/test-*.cjs` ทุกไฟล์) แล้ว push ได้เลย ผู้ใช้จะเล่นทดสอบเองแล้วส่งบั๊กกลับมา
 - เขียนโค้ดเสร็จให้ commit แล้ว push ขึ้น**บรานช์ของ session** (ไม่ใช่ `main`) ใส่บรรทัด attribution ตามที่ระบบกำหนด
-  - merge เข้า `main` เฉพาะเมื่อผู้ใช้พิมพ์ **PMM** (Push Merge Main · กฎเต็มอยู่ใน `AGENTS.md`) · **PMD** = PMM แล้วสั่ง `deploy-pages.yml` ต่อทันที · ถ้าผู้ใช้ไม่ได้สั่ง ให้ push แค่บรานช์แล้วถาม
+  - merge เข้า `main` เฉพาะเมื่อผู้ใช้พิมพ์ **PMM** (Push Merge Main · กฎเต็มอยู่ใน `AGENTS.md`) · **PMD** = PMM แล้วสั่ง `deploy-cloudflare.yml` ต่อทันที (ผู้ใช้สั่งเปลี่ยน 23 ธ.ค. 2026) · ถ้าผู้ใช้ไม่ได้สั่ง ให้ push แค่บรานช์แล้วถาม
 - ถ้าผู้ใช้สั่งหยุด ให้ถามก่อน push งานที่ค้าง
 
 **เลขเวอร์ชัน**
@@ -855,7 +857,7 @@
 - **8 ธ.ค. 2026 · v98.1441 · ผู้ใช้สั่งใช้ Cloudflare Pages ชั่วคราว** (บัญชี GitHub ถูก flag → เว็บ GitHub Pages ขึ้น 404 · ผู้ใช้ส่ง GitHub Support แล้ว): [x] (1) บีบ `agrenor-intro.mp4` 80 → 22.5 MB (SSIM 0.96 · ยังไม่ได้ดูเล่นในเกมจริง) [x] (2) `tools/build-site.cjs` (แทน `.assetsignore` · ตรวจ 25 MiB/20,000 ไฟล์) + `_headers` · คู่มือ `docs/CLOUDFLARE-TH.md` · [ ] (3) ผู้ใช้สร้างโปรเจกต์ → `docs/USER-TODO.md` · [ ] (5) หน้าย้ายเซฟ (ตอนนี้เว็บเดิมเปิดไม่ได้ ย้ายจากที่นั่นไม่ได้) · [ ] (6) ลิงก์หลัก/README เมื่อรู้ชื่อ `*.pages.dev`
 - **9 ธ.ค. 2026 · v98.1442 · ลดภาระบน GitHub (บัญชีถูก flag ซ้ำหลัง Support ปลด)** — ผู้ใช้อนุมัติ: [x] GitHub Pages ไม่ deploy ทุก push แล้ว (`deploy-pages.yml`: Run workflow เอง หรือ tag `release-*`) [x] เอา `dev/ archive/ _archive/` ออกจาก repo (~150 MB · `.gitignore` · สำรองนอก git) [x] Editor เช็กสถานะ GitHub ทุก 5 นาทีและเฉพาะตอนเปิดแท็บอยู่ (เดิมทุก 25 วิ) [x] คู่มือ Cloudflare: ปิด preview ของบรานช์อื่น · [ ] ห้าม push ถี่: รวมงานเป็นก้อนก่อน push (เดิม ~2,600 คอมมิต/7 สัปดาห์ สูงสุด 36/ชม.) · [ ] ประวัติ git ยัง 1.41 GB (แนะนำ < 1 GB) — ลดได้ด้วยการเขียนประวัติใหม่เท่านั้น **ผู้ใช้ยังไม่อนุมัติ** รอบัญชีปลด flag ก่อน
 - **9 ธ.ค. 2026 · v98.1443 · lean:** [x] ลบ PNG ที่มี webp คู่ 472 ไฟล์ [x] ไม่ส่ง `tools/ tests/ assets/intro/story/` ขึ้นเว็บ (เว็บ 645 → 563 MiB) · [ ] ทางเลือกต่อ (ยังไม่ทำ ต้องเล่นทดสอบ): บีบเพลง mp3 (39 MB) · แปลง PNG ใน `assets/generated-village/` (~45 MB) เป็น webp ต้องแก้ `js/webp-redirect.js` · ไฟล์ที่ `data/asset-usage.js` บอกว่าไม่มีใครใช้ 165 ไฟล์ (~15 MB) ต้องเล่นยืนยันก่อนลบ · [ ] ลบ branch ที่ merge แล้ว 131 อัน (ผู้ใช้อนุมัติ · สภาพแวดล้อม AI ลบไม่ได้ ผู้ใช้ต้องรันเอง)
-- **23 ธ.ค. 2026 · v98.1574 · ผู้ใช้เลือกย้ายทั้งเว็บไป Cloudflare Workers Static Assets** (เว็บ 941 MB ใกล้เพดาน 1 GB ของ GitHub Pages): [x] ไฟล์ตั้งค่า workflow และตัวตรวจ · คู่มือ `docs/CLOUDFLARE-TH.md` · [ ] deploy ทดลองครั้งแรก (รอ Secrets ของ Cloudflare) · [ ] ตรวจเว็บทดลอง เทียบเวลาโหลดกับ GitHub Pages · [ ] เมื่อผู้ใช้สั่งสลับ: PMD → `deploy-cloudflare.yml` · แถบบอกที่อยู่ใหม่และปุ่มสำรองเซฟบนเว็บเดิม · ลิงก์ใน README
+- **23 ธ.ค. 2026 · v98.1576 · เว็บหลักย้ายไป Cloudflare Workers Static Assets แล้ว** (ผู้ใช้สั่ง): [x] deploy และตรวจเว็บจริง · [x] PMD และ tag `release-*` ใช้ `deploy-cloudflare.yml` · [x] เว็บเดิมมีป้ายบอกที่อยู่ใหม่และย้ายเซฟให้ (`js/site-move.js`) · คู่มือ `docs/CLOUDFLARE-TH.md`
 
 
 

@@ -1,9 +1,11 @@
 name: Deploy game to Cloudflare
 # v98.1574 · ขึ้นเว็บเกมทั้งชุดที่ Cloudflare Workers Static Assets (แทน GitHub Pages ที่จำกัด 1 GB) · คู่มือ: docs/CLOUDFLARE-TH.md
-# ช่วงทดลอง: สั่งเองเท่านั้น (Actions → "Deploy game to Cloudflare" → Run workflow) · GitHub Pages ยังใช้ deploy-pages.yml ตามเดิม
+# v98.1576 · เว็บหลักของเกม · PMD = merge เข้า main แล้วสั่ง workflow นี้ · ขึ้นเมื่อกด Run workflow หรือ push tag release-* (ไม่ขึ้นทุก push)
 # ต้องมี Secrets ของ repo: CLOUDFLARE_API_TOKEN (สิทธิ์ Edit Cloudflare Workers) · CLOUDFLARE_ACCOUNT_ID
 on:
   workflow_dispatch:
+  push:
+    tags: ['release-*']
 permissions:
   contents: read
 concurrency:
@@ -45,6 +47,6 @@ jobs:
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
           [ -n "$url" ] || { echo "::error::ไม่พบที่อยู่เว็บในผลของ wrangler"; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "เว็บทดลอง: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "เว็บเกม: $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the live site
         run: node tools/check-deploy.cjs "${{ steps.upload.outputs.url }}"
