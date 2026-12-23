@@ -5,7 +5,7 @@ import sys,json,os,importlib.util,numpy as np
 s=importlib.util.spec_from_file_location('c',os.path.join(os.path.dirname(os.path.abspath(__file__)),'check-overlaps.py'));C=importlib.util.module_from_spec(s);src,out=sys.argv[1:3];opt=sys.argv[3:];sys.argv=['x'];s.loader.exec_module(C)
 L=json.load(open(src));Pr=L['props']
 # the home farm waits for the user's own layout orders (22 Dec 2026)
-HOLD=lambda o:o.get('plaza') or bool(L.get('farm')) and -92<o['x']<-39 and -34<o['z']<36 and (o['model'].startswith('tree') or o['model']=='street-hay-bales')
+HOLD=lambda o:o.get('plaza') or o.get('plan') or o.get('fixed') or bool(L.get('farm')) and -92<o['x']<-39 and -34<o['z']<36 and (o['model'].startswith('tree') or o['model']=='street-hay-bales')
 FR=dict(fence=True)
 def drop(f):Pr[:]=[p for p in Pr if not f(p)]
 def fence(m,x,z,rot,like):Pr.append({**{k:v for k,v in like.items()},'model':m,'x':x,'z':z,'rot':rot})
@@ -46,7 +46,7 @@ for turn in range(4):   # something still in the way after two moves is taken ou
  bad=[t for t in C.audit(L)];todo={}
  rank={'prop':0,'tree':1,'fence':2}
  for n,a,b,w in bad:
-  c=[x for x in(a,b) if x['k'] in rank and 'gate' not in x['o']['model']];c.sort(key=lambda x:rank[x['k']]+('crop' in x['o']['model'])*.5)
+  c=[x for x in(a,b) if x['k'] in rank and 'gate' not in x['o']['model'] and not (x['o'].get('plan') or x['o'].get('fixed'))];c.sort(key=lambda x:rank[x['k']]+('crop' in x['o']['model'])*.5)
   if w=='overlap' and len(c)==2 and c[0]['k']=='prop' and c[1]['k']=='tree':c=c[::-1]
   if c and not HOLD(c[0]['o']):todo[c[0]['list'],c[0]['i']]=(n,w)
  print('round',turn,len(bad),'conflicts',len(todo),'to move',flush=True)
