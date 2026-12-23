@@ -1,0 +1,52 @@
+{
+  "note": "Art master: proportions every character is matched to. Read docs/ART-MASTER-TH.md. Units: picture pixels x in-game size factor, from the ground.",
+  "approved": "2026-12-23",
+  "reference": "hero-male",
+  "masters": {
+    "hero-male": {
+      "heightM": 1.7,
+      "factor": 1,
+      "sw": {
+        "src": "assets/tactics/imported/idle-sw-mwfkzn64-62zu/frame-01.webp",
+        "sha1": "4953b89ad93620c704ebfae61881c41ec340329e"
+      },
+      "ne": {
+        "src": "assets/tactics/imported/idle-ne-mwfkzbt2-dmar/frame-01.webp",
+        "sha1": "3be554e9cf8584b80a0c171935d04757ae53ed44"
+      },
+      "marks": {
+        "crown": 330,
+        "eyes": 281,
+        "chin": 259,
+        "belt": 178,
+        "fingertips": 132,
+        "bootCuff": 85
+      }
+    },
+    "hero-female": {
+      "heightM": 1.64,
+      "factor": 0.98,
+      "sw": {
+        "src": "assets/tactics/imported/idle-sw-mwflx0mt-37a0/frame-01.webp",
+        "sha1": "cca9acd223ae2343ea4f1e84f233a51480f6a2c8"
+      },
+      "ne": {
+        "src": "assets/tactics/imported/idle-ne-mwfm3ei2-6j5a/frame-01.webp",
+        "sha1": "85001e5cde80761f77d515742b16232b32a1bf3b"
+      },
+      "marks": {
+        "crown": 318,
+        "eyes": 269,
+        "chin": 250,
+        "belt": 176,
+        "fingertips": 124,
+        "bootCuff": 89
+      }
+    }
+  },
+  "headShareOfHeightGap": 0.3333333333333333,
+  "headTolerance": {
+    "ok": 0.05,
+    "look": 0.1
+  }
+}

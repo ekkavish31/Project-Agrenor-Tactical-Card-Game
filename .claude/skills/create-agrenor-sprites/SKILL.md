@@ -7,6 +7,7 @@ description: Create or audit Agrenor tactical RPG full-body character sprites, v
 
 ## Anchor each sheet
 
+- Read `docs/ART-MASTER-TH.md` first. The two leads' standing pictures are the game's art master for proportions and look; it gives the head size for a character of any height and wins over older prompt documents.
 - Inspect the approved original for every generation. For Arz use the bundled assets/arz-master.png (1402 × 1122). The left figure is SW front three-quarter toward screen left. The right figure is NE rear three-quarter toward screen right. Keep the master immutable. A new trial does not supersede it without approval.
 - For another character use their own approved face, outfit, height and build from Scale Lineup. Use Arz for rendering quality only. Avoid obsolete references. Preserve distinguishing features, silhouettes, sex and age.
 - Attach the same master directly to every image call. Never use a preceding generated sheet as the sole reference. State the direction, pose order, camera, scale, materials and light explicitly. Preserve semi-SD anatomy at roughly 4.5 heads, 21–24% head height when standing, warm fine outlines, softly painted material texture and subdued upper-left lighting. Match the individual reference over generic style adjectives.
