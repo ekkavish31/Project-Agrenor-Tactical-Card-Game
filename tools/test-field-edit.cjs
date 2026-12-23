@@ -61,6 +61,10 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   await p.goto(BASE + 'battle-field.html?battle=1&embed=1&warm=1&cine=0&bg=test-bg&ms=' + q('wolf*1.2,bandit*1.2') + '&party=' + q('sib:50:50:charge:1,luna:44:44:charge:1')); await p.waitForTimeout(7000);
   const play = await p.evaluate(({ b }) => { const u = TownBattle.state().units.find(x => x.id === 'ally1'); return { fe: !!window.FieldEdit, seed: new URLSearchParams(location.search).get('seed'), newTree: !!FIELD.cells.get(FIELD.key(b.u, b.v))?.big, u: u.u, v: u.v } }, { b: treeDest });
   ok(!play.fe && play.seed === '4242' && play.newTree && play.u === target.u && play.v === target.v, 'play mode with ?bg=test-bg uses the saved field (seed ' + play.seed + ', tree moved, fighter at its spawn)');
+  /* before the asset places them the fighters stand on random cells, also on each other's saved ones: swapped fighters must still get home */
+  const swap = await p.evaluate(() => { const at = () => JSON.stringify(BgField.spawnsNow()), sp = BgField.spawnsNow(), us = TownBattle.state().units, a = us.find(x => x.id === 'ally0'), b = us.find(x => x.id === 'ally1'), e = us.find(x => x.side === 'monster'), was = at();
+    const c = { u: a.u, v: a.v }; a.u = b.u; a.v = b.v; b.u = e.u; b.v = e.v; e.u = c.u; e.v = c.v; BgField.placeSpawns(sp); return { was, now: at() } });
+  ok(swap.was === swap.now, 'saved spawns are reached even when the fighters start on each other\'s cells');
   /* a missing asset must not break the game */
   await p.goto(BASE + 'battle-field.html?battle=1&embed=1&warm=1&cine=0&bg=nope&biome=grass&seed=7&ms=' + q('wolf*1.2') + '&party=' + q('sib:50:50:charge:1')); await p.waitForTimeout(5000);
   ok(await p.evaluate(() => !!TownBattle.state()), 'an unknown ?bg falls back to the generator (battle still starts)');
