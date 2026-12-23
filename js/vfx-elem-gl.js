@@ -7,6 +7,8 @@
   const LIB = `
 uniform vec2 u_caster;uniform vec2 u_target;uniform vec4 u_from;
 const float GO=.42,HIT=.66;
+// what a fast thing tears out of the air behind it: straight, drawn out along the way, running to a point (b = how far behind the head, y = beside the way, L = the way it has come, h = the height of a person)
+float rush(float b,float y,float L,float h,float t){float l=max(1.,min(L,h*1.75)),k=1.-b/l;if(b<0.||k<=0.)return 0.;float w=h*(.018+.085*k),n=fbm(vec3(b*2.1/h-t*13.,y*24./h,3.));return smoothstep(.40,.70,n+.16*k)*exp(-y*y/(w*w))*k*smoothstep(0.,h*.05,b);}
 float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/max(dot(d,d),.001),0.,1.));}
 // a cut stone: seven planes; xy = the light on it, z = how deep inside (>0 inside)
 vec3 stone(vec2 p,float seed){
@@ -34,7 +36,7 @@ void main(){
  float me=body(px),behind=1.-me,up=-q.y/H;
  vec3 bg0=texture2D(u_bg,v_uv).rgb,bg=bg0,sum=vec3(0.),cov=vec3(0.);float ca=0.;
  vec2 A=u_caster,B=u_target,way=B-A;float D=max(length(way),1.);vec2 dir=way/D,nor=vec2(-dir.y,dir.x);
- float f=sat((t-GO)/(HIT-GO)),fly=step(GO,t)*step(el,0.);
+ float f=sat((t-GO)/(HIT-GO));f=mix(f,f*f,.5);float fly=step(GO,t)*step(el,0.);
  vec2 rv=px-B;float rr=length(rv)/H;vec2 fp=q/(H*vec2(1.,.5));float r=length(fp);
  float near=step(abs(q.x),H*1.7)*step(-H*2.1,q.y)*step(q.y,H*1.0);
  // what is left of the light in the hand
@@ -63,6 +65,7 @@ void main(){
 #define CHIPLIT .9
 ` + LIB + `
  if(fly>.5){
+  sum+=(pal(.50)*.95+u_hot.rgb*.30)*rush(-dot(px-A-way*f,dir),dot(px-A,nor),D*f,H,t);
   vec2 h=A+way*f;vec2 l=vec2(dot(px-h,dir),dot(px-h,nor));
   float trail=smoothstep(-min(D*f,H*1.1),0.,l.x)*step(l.x,0.),n=fbm(vec3(l.x*.030+t*3.,l.y*.075,sd));
   float w=H*(.035+.075*(1.-trail));sum+=pal(.25+.5*n)*trail*exp(-l.y*l.y/(w*w))*smoothstep(.30,.75,n)*1.15;
@@ -109,6 +112,7 @@ void main(){
 #define CHIPLIT .0
 ` + LIB + `
  if(fly>.5){
+  sum+=(pal(.50)*.95+u_hot.rgb*.30)*rush(-dot(px-A-way*f,dir),dot(px-A,nor),D*f,H,t);
   vec2 h=A+way*f,l=vec2(dot(px-h,dir),dot(px-h,nor))/H;
   float R=.30,x=length(l-vec2(-.24,0.))-R,ends=1.-smoothstep(.10,.27,abs(l.y)),n=fbm(vec3(l.x*3.+t*9.,l.y*15.,sd));
   float cres=(x>0.?exp(-x*x*2600.):exp(-x*x*190.))*ends;
@@ -209,17 +213,17 @@ void main(){
  }
 ` + CHIPS(24, '1.45') + END,
 
-    /* three comets on winding ways → the air turns into a small nebula round the body, folds in and goes out */
+    /* three comets, straight and side by side → the air turns into a small nebula round the body, folds in and goes out */
     arcane: `
 #define CHIPLIT 1.0
 ` + LIB + `
  if(t<HIT+.10)for(int k=0;k<3;k++){
-  float fk=float(k),ph=fk*2.094+sd,ff=sat((t-GO-fk*.022)/(HIT-GO));if(ff<=0.)continue;
+  float fk=float(k),ff=sat((t-GO-fk*.022)/(HIT-GO));if(ff<=0.)continue;ff=mix(ff,ff*ff,.5);float lane=(fk-1.)*H*.085;
   float x=dot(px-A,dir)/D,lag=ff-x;if(x<-.05||x>1.03||lag<-.06)continue;
-  float am=sin(sat(x)*3.1416)*H*.24,y=dot(px-A,nor)-sin(x*6.5+ph)*am;
-  float tail=smoothstep(.62,0.,lag)*step(0.,lag),n=fbm(vec3(x*D*.030-t*5.,y*.09,fk+sd)),w=H*(.020+.075*(1.-tail)+.0*n);
+  float y=dot(px-A,nor)-lane;
+  float tail=smoothstep(.62,0.,lag)*step(0.,lag),n=fbm(vec3(x*D*.012-t*14.,y*.16,fk+sd)),w=H*(.012+.046*tail);
   sum+=pal(.22+.62*tail*n*1.5)*tail*exp(-y*y/(w*w))*smoothstep(.22,.70,n+.25*tail)*1.05*(1.-smoothstep(0.,.10,el));
-  vec2 h=A+way*ff+nor*sin(ff*6.5+ph)*sin(ff*3.1416)*H*.24;if(ff<1.)sum+=u_hot.rgb*bell((px-h)/(H*.030))*1.35+pal(.52)*bell((px-h)/(H*.095))*.70;
+  vec2 h=A+way*ff+nor*lane;if(ff<1.)sum+=u_hot.rgb*bell((px-h)/(H*.030))*1.35+pal(.52)*bell((px-h)/(H*.095))*.70;
  }
  if(el>=0.&&near>.5){
   float open=1.-exp(-el*6.),fold=smoothstep(.95,1.45,el),R=(.24+.60*open)*(1.-.80*fold),k0=1.-smoothstep(1.25,1.62,el);
@@ -291,6 +295,7 @@ void main(){
 #define CHIPLIT .7
 ` + LIB + `
  if(fly>.5){
+  sum+=(pal(.50)*.95+u_hot.rgb*.30)*rush(-dot(px-A-way*f,dir),dot(px-A,nor),D*f,H,t);
   vec2 h=A+way*f,l=vec2(dot(px-h,dir),dot(px-h,nor))/H;float lr=length(l);
   bg=texture2D(u_bg,clamp(v_uv+vec2(px.x-h.x,-(px.y-h.y))*.32*exp(-lr*lr*38.)/u_size,0.,1.)).rgb;
   float an=fbm(vec3(l*vec2(5.,9.)+vec2(t*9.,0.),t*2.+sd)),tail=step(l.x,0.)*smoothstep(-.85,0.,l.x),w=.045+.085*tail;
@@ -343,11 +348,12 @@ vec3 stem(float v,float n){float l=.30+.62*sqrt(max(0.,1.-v*v))-.34*v;return mix
  if(t>=GO&&t<HIT+.16){
   float gone=smoothstep(.02,.16,el),x=dot(px-A,dir)/D;
   for(int k=0;k<2;k++){
-   float fk=float(k),y=dot(px-A,nor),am=sin(sat(x)*3.1416)*H*.10+H*.03,yy=y-sin(x*D/H*4.6+fk*3.1416+sd)*am+sin(x*D/H*1.7)*H*.04;
+   float fk=float(k),y=dot(px-A,nor),yy=y-(fk-.5)*H*.052*sat((f-x)*D/(H*.35));   // two stems shot out side by side, straight, meeting at the head
    float tip=sat((f-x)*D/(H*.55)),w=H*(.008+.024*sqrt(tip)),thorn=pow(abs(fract(x*D/(H*.105)+fk*.5)*2.-1.),7.)*H*.030*tip;
    if(x>0.&&x<f&&abs(yy)<w+thorn){float n=n3(vec3(x*D*.10,yy*.35,fk));float o=smoothstep(0.,.05,x)*(1.-gone);cov=mix(cov,abs(yy)<w?stem(yy/w,n):vec3(.72,.70,.38),o);ca=max(ca,o);}
   }
-  for(int k=0;k<9;k++){float fi=float(k),at=(fi+.7)/9.6;if(at>f-.02)continue;float gs=sat((f-at)*5.);vec2 c=A+way*at+nor*(sin(at*D/H*4.6+mod(fi,2.)*3.1416+sd)*(sin(at*3.1416)*H*.10+H*.03)-sin(at*D/H*1.7)*H*.04),e=rot(-atan(dir.y,dir.x)+(mod(fi,2.)<.5?.85:-.85)+sin(t*14.+fi)*.2)*(px-c)/(H*.078*gs+.01);e.x-=.9;vec4 lf=leaf(e,hash(fi));cov=mix(cov,lf.rgb,lf.a*(1.-gone));ca=max(ca,lf.a*(1.-gone));}
+  for(int k=0;k<9;k++){float fi=float(k),at=(fi+.7)/9.6;if(at>f-.02)continue;float gs=sat((f-at)*5.);vec2 c=A+way*at+nor*(mod(fi,2.)-.5)*H*.052,e=rot(-atan(dir.y,dir.x)+3.1416+(mod(fi,2.)<.5?-.42:.42))*(px-c)/(H*.078*gs+.01);e.x-=.9;vec4 lf=leaf(e,hash(fi));cov=mix(cov,lf.rgb,lf.a*(1.-gone));ca=max(ca,lf.a*(1.-gone));}
+  if(fly>.5)sum+=(pal(.50)*.95+u_hot.rgb*.30)*rush(-dot(px-A-way*f,dir),dot(px-A,nor),D*f,H,t);
   vec2 h=A+way*f;float n=fbm(vec3(px*.035-dir*t*5.,sd));sum+=(u_hot.rgb*bell((px-h)/(H*.050))*1.2+pal(.52)*bell((px-h)/(H*.17))*.9)*(1.-gone)*step(el,0.);
   sum+=pal(.42)*exp(-pow(dot(px-A,nor)/(H*.13),2.))*smoothstep(f-.5,f,x)*step(x,f)*step(0.,x)*smoothstep(.35,.7,n)*.75*(1.-gone);
  }
@@ -400,9 +406,10 @@ vec3 clash(float n){n=fract(n);return n<.42?vec3(1.65,.22,.95):n<.68?vec3(1.75,.
 ` + LIB + `
  float tick=floor(t*22.);
  if(fly>.5){
-  // it jumps: never quite where it should be, with a torn tail of the places it was
+  sum+=(pal(.50)*.95+u_hot.rgb*.30)*rush(-dot(px-A-way*f,dir),dot(px-A,nor),D*f,H,t);
+  // it jumps along its way (never aside: the way is straight), with a torn tail of the places it was
   for(int k=0;k<5;k++){
-   float fk=float(k),ff=f-fk*.095;if(ff<0.)continue;float jt=floor((t-fk*.022)*30.);vec2 h=A+way*ff+nor*(hash(jt*.37+sd)-.5)*H*.30*sin(ff*3.1416)+dir*(hash(jt*.71+sd)-.5)*H*.08;
+   float fk=float(k),ff=f-fk*.095;if(ff<0.)continue;float jt=floor((t-fk*.022)*30.);vec2 h=A+way*ff+nor*(hash(jt*.37+sd)-.5)*H*.05+dir*(hash(jt*.71+sd)-.5)*H*.16;
    vec2 l=rot(jt*1.7+t*6.)*(px-h)/H;float n=fbm(vec3(l*11.,t*7.+fk)),sp=max(abs(l.x)*(.75+.5*hash(jt)),abs(l.y)*(1.25-.5*hash(jt)))+(n-.5)*.10,c=smoothstep(.105,.045,sp)*(1.-fk*.19);
    float lr=length(l);sum+=clash(hash(jt+fk)+n*.35)*c*(k==0?1.25:.62)+u_hot.rgb*smoothstep(.055,.0,sp)*(k==0?1.3:.25)+pal(.35)*exp(-lr*lr*30.)*(k==0?.75:.22);
   }

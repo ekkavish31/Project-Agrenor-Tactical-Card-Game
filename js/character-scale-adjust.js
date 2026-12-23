@@ -22,5 +22,7 @@
   /* v98.944 · the size of the hero's STANDING / WALKING picture outside the battle (docs/TODO.md §35): the per-pose size set in 📐 เรียงท่า (walk@SW …) — the same value the battle uses.
      look = 'male' | 'female' of the picture being drawn (the follower is the OTHER look); omitted = the look the player has chosen. Only idle / walk exist outside the battle. */
   function heroPose(walking, dir, look) { const D = root.CHARACTER_SCALE_ADJUST; if (!D?.pose) return 1; let l = look; if (!l) { try { l = root.HeroVariant?.get?.() } catch (e) { } } return poseFactor(l === 'female' ? 'hero-female' : 'hero', walking ? 'walk' : 'idle', D, dir) }
-  root.CharScaleAdjust = { factor, poseFactor, heroPose };
+  /* v98.1564 · the size of ONE picture (drawn sets do not all show the figure at the same scale): 'assets/characters/hero-male/cast/cast-sw-1.webp?v=…' → frame['characters/hero-male/cast/cast-sw-1'] · 1 when nothing is set */
+  function frameFactor(src, data) { const d = data || root.CHARACTER_SCALE_ADJUST || {}; return num(d.frame?.[String(src || '').replace(/[?#].*$/, '').replace(/^.*?assets\//, '').replace(/\.\w+$/, '')]) }
+  root.CharScaleAdjust = { factor, poseFactor, heroPose, frameFactor };
 })(globalThis);

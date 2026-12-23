@@ -71,6 +71,7 @@ export const clayUrl = (n, url) => PIECES.includes(n) ? { ...url, glb: PIECES_DI
 export function sculptPieces(THREE, MODELS) {
   let wall = null, clay = null; const all = Object.values(MODELS);
   for (const m of all) m.traverse(o => { if (o.isMesh && /^TalChor/.test(o.material.name)) wall ??= o.material });
+  if (!wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) wall ??= o.material });   // a battle field can have clay models only
   if (wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) o.material = clay ??= piecesMaterial(wall) });
 }
 
