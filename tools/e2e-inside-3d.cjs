@@ -1,5 +1,5 @@
 /* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3]
-   v98.1580 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the market's door, on a late save.
+   v98.1583 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the market's door, on a late save.
      I1 the market opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
      I2 a model that fails to load → the 2D map is back, with its ground and stalls
      I3 the setting '2d' keeps the 2D map

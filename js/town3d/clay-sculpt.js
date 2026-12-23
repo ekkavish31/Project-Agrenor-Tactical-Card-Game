@@ -49,7 +49,11 @@ export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'st
   'hero-awning', 'hero-chopping-stumps', 'hero-lean-to', 'hero-weapon-rack', 'hero-woodshed', 'hero-workbench', 'kit-display-table', 'kit-flour-sacks', 'kit-flower-bed', 'kit-garden-bed', 'kit-herb-pots',
   'kit-herb-rack', 'kit-sign-healer', 'kit-sign-market', 'market-chalkboard', 'market-stall-produce', 'mira-garden-bench', 'mira-sign-post', 'street-cart', 'street-hay-bales', 'street-rain-barrel', 'street-signpost', 'wall-fence-picket',
   'wall-fence-picket-1', 'wall-fence-picket-2', 'wall-fence-picket-post', 'wall-fence-rail', 'wall-fence-rail-1', 'wall-fence-rail-2', 'wall-fence-rail-gate', 'wall-fence-rail-post', 'wall-stone-wall-low', 'wall-stone-wall-low-1', 'wall-stone-wall-low-2', 'wall-stone-wall-low-gate',
-  'wall-stone-wall-low-post', 'war-archery-target', 'war-training-dummy'];
+  'wall-stone-wall-low-post', 'war-archery-target', 'war-training-dummy',
+  // 23 Dec 2026 · bridges, piers, quays, terraces and the centres of the Talchor towns (scape_r20.py)
+  'scape-barge', 'scape-beacon', 'scape-bollard', 'scape-bonfire', 'scape-bridge-foot', 'scape-bridge-stone', 'scape-bridge-timber', 'scape-crane', 'scape-crystals', 'scape-ferry', 'scape-lilies', 'scape-log-seat', 'scape-ore-scale', 'scape-pier', 'scape-pier-wide', 'scape-quay', 'scape-rail', 'scape-rail-buffer', 'scape-retaining', 'scape-slipway', 'scape-stairs', 'scape-washhouse',
+  // 23 Dec 2026 · the Talchor towns' own buildings
+  'building-cottage-blue', 'building-deepcairn-hall', 'building-deepcairn-miner', 'building-forge-b', 'building-forge-deepcairn', 'building-forge-lakenhold', 'building-forge-northgate', 'building-guild-lakenhold', 'building-guild-thornwatch', 'building-healer-northgate', 'building-house-blue-half', 'building-house-shopfront', 'building-inn-brookmere', 'building-inn-deepcairn', 'building-inn-lakenhold', 'building-inn-northgate', 'building-inn-thornwatch', 'building-inn-willowshore', 'building-lakenhold-arcane-tower', 'building-lakenhold-inn', 'building-lakenhold-museum', 'building-lakenhold-rowhouse-a', 'building-lakenhold-rowhouse-b', 'building-lakenhold-rowhouse-c', 'building-log-cabin', 'building-log-house', 'building-log-lodge', 'building-log-longhouse', 'building-market-c', 'building-market-haven', 'building-market-lakenhold', 'building-north-cottage', 'building-north-house', 'building-north-longhouse', 'building-north-tall', 'building-northgate-depot', 'building-shop-brookmere', 'building-shop-deepcairn', 'building-shop-lakenhold', 'building-shop-thornwatch', 'building-shop-willowshore', 'building-tal-bay', 'building-tal-semi', 'building-talmir-customs', 'building-thornwatch-log-home', 'building-willowshore-ferry-shelter', 'building-willowshore-infirmary'];
 
 /** from the town's wall material (its atlas pictures and weathering stay): colour calm like kneaded clay, the painted lines as a dark wash in the grooves, deeper relief */
 function piecesMaterial(old) {
@@ -76,10 +80,10 @@ export function sculptPieces(THREE, MODELS) {
 }
 
 /** small pressed pieces: add(x, y, z, [rx, ry, rz], lean, turn, colour) … mesh(S) */
-export function makeBlobs(THREE) {
+export function makeBlobs(THREE, Z = ZONE) {
   const list = [], d = new THREE.Object3D(), c = new THREE.Color();
   return {
-    in: (x, z) => Math.hypot(x - ZONE.x, z - ZONE.z) < ZONE.r,
+    in: (x, z) => Math.hypot(x - Z.x, z - Z.z) < Z.r,
     add(x, y, z, r, lean, turn, col) { list.push([x, y, z, r, lean, turn, col]) },
     mesh(S) {
       const g = new THREE.IcosahedronGeometry(1, 2); g.computeVertexNormals(); g.setAttribute('normal', g.attributes.position.clone());
