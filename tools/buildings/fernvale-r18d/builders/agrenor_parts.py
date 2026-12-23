@@ -32,7 +32,7 @@ def trigger(name,x,y):
  site['doors'].append(dict(role=name,x=u,y=v,nx=B,ny=-A,r=.86))
 rand=R.Random(25);rr=rand.uniform
 # colours that towns outside Fernvale add (as in tools/buildings/agrenor_parts.py): atlas cell by colour, plaster colours, wood-grain colours
-TYP={};PLASTERS=set();GRAINS=set()
+TYP={};PLASTERS=set();GRAINS=set();CLEAN=set()   # CLEAN: colours that keep their hue in emit() (no Talchor moss, ochre or oak tint): grey granite, lime-wash, paint
 def face(c,*p):
  typ=0
  if c in TYP:typ=TYP[c]
@@ -385,6 +385,7 @@ def emit(OUT,name,ox=0,oy=0):
  uv=np.array(UV,'f')
  t=np.floor(uv[:,0]*4)+np.floor(uv[:,1]*2)*4
  x,y,z=v.T
+ c0=c[:,:3].astype(float)
  # Weathered masonry and clay surfaces with broad areas of patina.
  m=(np.sin(x*1.87+y*.73+np.sin(z*1.8))+np.cos(y*2.6-x*.7+z*.65)+np.sin(x*4.5+z*2.37)*.47)/2.47
  clay=t==1
@@ -403,6 +404,8 @@ def emit(OUT,name,ox=0,oy=0):
  for typ,target,mixw in [(1,[82,97,74],.37),(2,[165,151,127],.31),(4,[103,83,64],.32)]:
   q=t==typ
   c[q,:3]=np.clip(c[q,:3]*(1-mixw)+np.array(target)*mixw,0,255)
+ if CLEAN:
+  q=np.isin(np.array(C),list(CLEAN));c[q,:3]=np.clip(c0[q]*(.97+.05*m[q,None]+.03*fine[q,None]),0,255)
  c[:,:3]=np.clip(c[:,:3]*np.where(t==5,1, (.49+.61*ao)*np.choose(t.astype(int),[1,1.085,1.14,1.082,1.32,1,1.19,1]))[:,None],0,255)
  png=open('paint.png','rb').read()
  data=v.tobytes()+c.tobytes()+f.tobytes()+uv.tobytes()
