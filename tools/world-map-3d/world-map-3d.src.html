@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agrenor — แผนที่โลก 3 มิติ (v6.6)</title>
+<title>Agrenor — แผนที่โลก 3 มิติ (v6.8)</title>
 <meta name="claude:search" content="ฉากแผนที่โลกสามมิติลายพู่กันของโลกแฟนตาซี Agrenor จากเกมการ์ดวางแผน: ใจกลาง Nor'Chorthal กับเจ็ดหน่วยการเมืองและเมืองต่าง ๆ แดนหนาว Nul'Duum แดนภูเขาไฟ Chel'Koranor หมู่เกาะ Duna'Pharinor และมหาพงไพร Aeth'Va-Paelas ลากเพื่อหมุน ซูม คลิกป้ายชื่อเพื่อบินไปดูแต่ละที่ เปิดปิดเส้นเขตแดน หรือเปิดทัวร์อัตโนมัติ คล้ายแผนที่โลกแฟนตาซีแบบไดโอรามา">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,7 +184,8 @@ function realmAt(X, Z) {
 }
 
 // ---------------------------------------------------------------- the lands outside the hex map (shapes are this scene's own reading)
-const ND = LL(41, -47), NQ = LL(49, -20), AV = LL(7, 82), ELU = LL(13, 66), SMT = LL(18, 67), SIT = LL(2, -158);
+const ND = LL(41, -47), NQ = LL(49, -20), AV = LL(7, 82), ELU = [1800, -290], SMT = [1822, -403], SIT = LL(2, -158);
+// v6.7 · the creator (23 Dec): old lore grid numbers come from another map, the written lore decides: the City of Light lies about 700 km behind the range, by the great tree
 const SIX = [3330, -280]; // the Six Cities: no location in lore — the creator (16 Dec 2026) set them as a realm on the east coast of the great forest, with ports and an inland capital
 function shape(X, Z, cx, cz, rx, rz, rot, seed, rough = 0.14) {
   const c = Math.cos(rot), s = Math.sin(rot), dx = X - cx, dz = Z - cz;
@@ -664,6 +665,12 @@ vec3 paint(vec3 base, vec3 n, vec3 wp, float sh, float br){
   c += uHazeW*rim*0.12*(0.3 + 0.7*t);
   return c;
 }
+  /* v6.8 · the creator (23 Dec): woods beside the snow carry snow too. 0..1 = how snowed-in a wood is here: whole in the north, thinning out south and east of the snowfields, and again above the snow line */
+  float woodSnow(vec3 w){
+    float a = texture2D(uBrush, w.zx*0.021).b - 0.5, b = texture2D(uBrush, w.xz*0.05).r - 0.5, line = mix(7., 65., smoothstep(-1150., 650., w.z));
+    float north = smoothstep(-330., -520., w.z + a*110. + b*50.)*smoothstep(230. + 260.*smoothstep(-500., -900., w.z), -30., w.x - (620. + (w.z + 500.)) + a*90. + b*50.);
+    return max(north, 0.85*smoothstep(line - 3., line + 10., w.y + b*6.));
+  }
 float gshadow(vec3 wp){ return texture2D(tC, (wp.xz - uG.xy)*uG.zw).a; }
 uniform sampler2D tHD; uniform vec4 uPW; uniform vec4 uPH; uniform float uGlobe; uniform sampler2D tNP; uniform vec4 uPN;
 // v5.8 · the northern painting (0.75 km texels, lights removed): colour-matched to the world painting, wins north of Z −720 and hands over by Z −480; open sea left to the world's water
@@ -780,7 +787,10 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         if(uIsP > 1.5){ if(uPR.w < 0.5 || i1 > 0.) discard; }
         else if(uIsP > 0.5){ if(uPR2.w < 0.5 || i2 > 0. || (uPR.w > 0.5 && i1 < -0.4)) discard; }
         else if(uPR2.w > 0.5 && i2 < -1.5) discard; }
-      float camD = distance(cameraPosition, vB); if(vW.y < -0.02 && camD > 2200.) discard;
+      float camD = distance(cameraPosition, vB); if(vW.y < -0.02 && camD > 2200.){
+        /* v6.8 · the far sea leaves out inland water (see the sea's own discard), so the painted river bed must stay there, or the sky shows through the rivers */
+        vec2 eu = (vW.xz - uG.xy)*uG.zw; bool inl = eu.x > 0. && eu.x < 1. && eu.y > 0. && eu.y < 1. && texture2D(tE, eu).r < 0.012;
+        if(!inl) discard; }
       vec3 n = normalize(vN), nl = normalize(vNl);
       /* v5.2 · the test tile east of Nor'Qrad: its own 0.58 km normal map (Nor'Chorthal's, below, wins where both lie) */
       /* v5.8 · Nul-Nor'Qrad: its own 0.58 km normal map (alpha = where its heights are used) */
@@ -847,7 +857,12 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         float snl = mix(7., 65., smoothstep(-1150., 650., vW.z));
         /* v5.1 · where the painting shows forest (Duum'Rynbae across the Nor'Qrad gap, the eastern forest) the ground stays forest: no snow or bare rock on it */
         float fg = smoothstep(0.015, 0.06, P.g - max(P.r, P.b)*1.02)*smoothstep(0.42, 0.3, dot(P.rgb, vec3(.3, .59, .11)));
+        fg *= smoothstep(30., 52., distance(vW.xz, vec2(265., -622.)));   /* a treeless green smudge of the painting beside Deepcairn */
         float sw = smoothstep(snl, snl + 7., vW.y + k*7. + (b1 - 0.5)*5.)*(1. - B.g)*smoothstep(0.9, 0.55, 1. - n.y + (b3 - 0.5)*0.3)*(1. - fg)*(1. - 0.85*nA);
+        /* v6.7 · the creator (23 Dec): the north looked like bare soil. West of the crest the snow lies down to the lowland and breaks up into patches at its southern edge */
+        float nsn = smoothstep(-370., -500., vW.z + (b3 - 0.5)*110. + (b1 - 0.5)*45.)*smoothstep(90., -20., vW.x - (620. + (vW.z + 500.)))*smoothstep(0.35, 1.1, vW.y)*(1. - fg);
+        sw = max(sw, nsn*smoothstep(0.78, 0.42, 1. - n.y + (b3 - 0.5)*0.25)*(1. - 0.5*nA));
+        if(fg > 0.01) sw = max(sw, fg*woodSnow(vW)*(0.34 + 0.45*smoothstep(0.38, 0.66, b1*0.6 + b2*0.4))*(1. - B.g));
         pc = mix(pc, mix(vec3(0.80, 0.84, 0.93), vec3(0.97, 0.97, 0.99), b1)*clamp(1. + 0.8*rel, 0.5, 1.25), sw*0.88);
         // v4.7 · mountains: the creator — the painting lights its ranges from one side only, and the new eroded ranges no longer sit under its painted ridges.
         // So on mountains: the painting's colour without its painted shading, × a rock or snow texture (triplanar on cliffs), lit by the 3D sun on every side.
@@ -1168,8 +1183,10 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
     vec3 n = normalize(vN);
     float b = texture2D(uBrush, vW.xz*1.7 + vW.y*0.9).g;
     vec3 base = vC*(0.8 + 0.4*b);
+    
     float sh = gshadow(vW);
     vec3 c = paint(base, n, vW, sh, b);
+    float ws = woodSnow(vW)*vL; c = mix(c, vec3(1.0, 0.98, 0.97)*(0.62 + 0.62*max(dot(n, uSun), 0.))*(0.9 + 0.2*b), ws*smoothstep(0.1, 0.5, n.y + (b - 0.5)*1.5 - (1. - ws)*0.5)*0.9);   /* snow lies on top of the crown, the dark sides stay */
     c += vC*uGlow*vL;
     gl_FragColor = vec4(fogit(c, vW, 1.), 1.);
   }`;
@@ -1198,19 +1215,19 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   const PL = [];
   const H = (x, z) => heightAt(x, z);
   const place = o => { PL.push(o); return o; };
-  const hx = (c, r) => hexXZ(c, r);
+  const hx = (c, r) => hexXZ(c, r), at = m => m.km || hx(m[0], m[1]);   // v6.7 · places set by the written lore carry km instead of a game hex
   // towns of Nor'Chorthal
   const TOWNS = [
-    ['fernvale', 'เฟิร์นเวล', 'Fernvale', [76, 53], 'village', 1, 'หมู่บ้านบ้านเกิด · ทาลชอร์ (ปกครองตนเอง)', 'หมู่บ้านบ้านเกิดริมป่าของสองพี่น้อง มีโรงตีเหล็ก ตลาดเล็ก และสมาคมนักผจญภัย อยู่ในเขตทาลชอร์แต่ปกครองตนเอง ทางตะวันออกคือป่าและเชิงเขา Nor\'Qrad', 'js/settlements.js · marks.home'],
-    ['lakenhold', 'ชอราซา', 'Chorasa', [65, 71], 'capital', 1, 'นครหลวงแห่งราชอาณาจักรทาลชอร์', 'นครหลวงริมทะเลสาบกลางฝั่งตะวันออก กำแพงสูง สะพานหิน หอคอยเวท พิพิธภัณฑ์ และตลาดที่ใหญ่ที่สุดในที่ราบ ทะเลสาบกลางเป็นของทาลชอร์ (canon M8)', 'js/settlements.js · MAIN-STORY-CANON M1, M8'],
+    ['fernvale', 'เฟิร์นเวล', 'Fernvale', { km: [165, -35] }, 'village', 1, 'หมู่บ้านบ้านเกิด · ทาลชอร์ (ปกครองตนเอง)', 'หมู่บ้านบ้านเกิดริมป่าของสองพี่น้อง มีโรงตีเหล็ก ตลาดเล็ก และสมาคมนักผจญภัย อยู่ในเขตทาลชอร์แต่ปกครองตนเอง อยู่ชานเมืองของนครหลวงชอราซา', 'js/settlements.js · GAME-ERA (หมู่บ้านชานเมืองใหญ่)'],
+    ['lakenhold', 'ชอราซา', 'Chorasa', { km: [128, 6] }, 'capital', 1, 'นครหลวงแห่งราชอาณาจักรทาลชอร์', 'นครหลวงริมทะเลสาบกลางฝั่งตะวันออก กำแพงสูง สะพานหิน หอคอยเวท พิพิธภัณฑ์ และตลาดที่ใหญ่ที่สุดในที่ราบ ทะเลสาบกลางเป็นของทาลชอร์ (canon M8)', 'js/settlements.js · MAIN-STORY-CANON M1, M8'],
     ['nulasa', 'นูลาซา', 'Nulasa', [17, 28], 'capital', 1, 'เมืองหลวงแห่งราชอาณาจักรนูเลท', 'นครหลวงของนูเลทบนที่ราบริมแม่น้ำ กำแพงหินเทาสูงกว่าเมืองใดในทาลชอร์ ระฆังบนหอดังทุกรุ่งอรุณ ระหว่างสงครามปิดประตูไม่ให้คนจากทาลชอร์เข้า', 'js/settlements.js · realm-proposals cap_frostmere'],
     ['nolasa', 'โนลาซา', 'Nolasa', [24, 54], 'capital', 1, 'เมืองหลวงแห่งรัฐโนลูท', 'เมืองตลาดกลางทุ่งกว้าง ลานจอดคาราวานใหญ่กว่าตัวเมือง ลมพัดธงสัญญาค้าบนเสาทุกต้นจนเสียงผ้าดังทั้งวัน', 'js/settlements.js · realm-proposals cap_westPlains'],
-    ['nirasa', 'เนียราซา', 'Nirasa', [32, 85], 'capital', 1, 'เมืองหลวงแห่งรัฐเนียร์ทาล', 'เมืองริมทะเลสาบที่เรือทุกลำต้องผ่านก่อนลงทะเล ท่าน้ำมีโซ่กั้นสองชั้น ชั้นหนึ่งไว้เก็บค่าผ่าน อีกชั้นไว้ให้เห็นว่าเก็บได้', 'js/settlements.js · realm-proposals cap_lakeState'],
+    ['nirasa', 'เนียราซา', 'Nirasa', { km: [-150, 150] }, 'capital', 1, 'เมืองหลวงแห่งรัฐเนียร์ทาล', 'เมืองริมทะเลสาบที่เรือทุกลำต้องผ่านก่อนลงทะเล ท่าน้ำมีโซ่กั้นสองชั้น ชั้นหนึ่งไว้เก็บค่าผ่าน อีกชั้นไว้ให้เห็นว่าเก็บได้', 'js/settlements.js · realm-proposals cap_lakeState'],
     ['palasa', 'ฟาลาซา', 'Palasa', [75, 81], 'capital', 1, 'เมืองหลวงแห่งสมาพันธ์อูราทาล', 'เมืองที่ประชุมของสมาพันธ์ ริมแม่น้ำและยุ้งข้าวเรียงเป็นแถว ห้องสภาไม่มีเก้าอี้หัวโต๊ะ ทุกหมู่บ้านนั่งระดับเดียวกัน', 'js/settlements.js · realm-proposals cap_riverConf'],
     ['haven', 'ฟาลเฟรน', 'Palfren', [54, 99], 'port', 1, 'นครรัฐการค้า · เมืองท่า', 'เมืองท่าเสียงดัง กลิ่นปลาเค็มและเกลือทะเล เรือสินค้าจอดเรียงเต็มท่า สภาพ่อค้าปกครอง เป็นอิสระ ค้าได้หลายฝ่าย', 'js/settlements.js · MAIN-STORY-CANON M6'],
     ['willowshore', 'วิลโลว์ชอร์', 'Willowshore', [54, 71], 'village', 2, 'หมู่บ้านชาวประมง · ทาลชอร์', 'หมู่บ้านชาวประมงใต้ต้นหลิวฝั่งตะวันตกของทะเลสาบกลาง เรือพายจอดเรียงริมน้ำ มีเรือข้ามฟากไปนครหลวง และเรือนพยาบาลของผู้ลี้ภัย', 'js/settlements.js'],
     ['brookmere', 'บรู๊คเมียร์', 'Brookmere', [35, 66], 'village', 2, 'หมู่บ้านปกครองตนเอง · ขอบตะวันตกของทาลชอร์', 'หมู่บ้านเกษตรเล็ก ๆ ริมลำธาร ทุ่งดอกไม้ล้อมรอบ ผู้คนรู้จักเฟิร์นเวลดี มีคนรับจ้างเกี่ยวข้าวให้หมู่บ้านใกล้เคียงเป็นฤดู', 'js/settlements.js · MAIN-STORY-CANON M9'],
-    ['deepcairn', 'ดีปแคร์น', 'Deepcairn', [67, 31], 'mine', 2, 'หมู่บ้านเหมือง · ทาลชอร์', 'หมู่บ้านคนงานเหมืองบนลานหิน เสียงค้อนดังทั้งวัน ปากเหมืองเรืองแสงจาง ๆ ตอนกลางคืน ชั้นล่างของเหมืองถูกปิดไว้ ไม่ใช่เพราะแร่หมด', 'js/settlements.js'],
+    ['deepcairn', 'ดีปแคร์น', 'Deepcairn', { km: [290, -590] }, 'mine', 2, 'หมู่บ้านเหมือง · ทาลชอร์', 'หมู่บ้านคนงานเหมืองบนลานหิน เสียงค้อนดังทั้งวัน ปากเหมืองเรืองแสงจาง ๆ ตอนกลางคืน ชั้นล่างของเหมืองถูกปิดไว้ ไม่ใช่เพราะแร่หมด', 'js/settlements.js'],
     ['thornwatch', 'ธอร์นวอตช์', 'Thornwatch', [81, 44], 'camp', 2, 'ค่ายสมาคมนักผจญภัย · ชายแดนตะวันออก', 'ค่ายรั้วไม้ของสมาคมนักผจญภัยที่ปากช่องเขาตะวันออก จุดพักสุดท้ายของนายพรานและนักสำรวจก่อนเข้าป่าใหญ่ ใกล้ร่องรอยสำนักชายป่าของ Naera', 'js/settlements.js · MAIN-STORY-CANON C5'],
     ['vinehollow', 'ไวน์ฮอลโลว์', 'Vinehollow', [74, 88], 'village', 2, 'หมู่บ้านไร่องุ่น · สมาพันธ์อูราทาล', 'หมู่บ้านไร่องุ่นบนดินแดงทางใต้ มีบ่อน้ำร้อนข้างศาลเจ้าเก่า ไอน้ำลอยขึ้นทุกเช้า ศาลเจ้าปกครองหมู่บ้าน', 'js/settlements.js · MAIN-STORY-CANON M10'],
     ['northgate', 'ด่านเมียร์นูล', 'Mirnul', [46, 24], 'fort', 2, 'ป้อมชายแดนทาลชอร์–นูเลท', 'ด่านหินบนช่องเขา ทหารเฝ้าทางขึ้นเหนือ นักเดินทาง พ่อค้า และผู้แสวงบุญแวะพักก่อนข้ามเขา เป็นแนวรบของสงครามกับนูเลท', 'js/settlements.js · MAIN-STORY-CANON M2'],
@@ -1221,7 +1238,7 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   ];
   const FORTS = [[45, 54, 'ทาลมีร์', 'ทาลชอร์–โนลูท'], [50, 75, 'ทาลมีร์', 'ทาลชอร์–เนียร์ทาล'], [65, 73, 'ทาลมีร์', 'ทาลชอร์–อูราทาล'], [80, 34, 'คอร์มีร์', 'ทาลชอร์–นูลคอร์ · ช่องเขา'], [82, 51, 'โนลมีร์', 'ทาลชอร์–คอรัล์ม · ด่านทุ่ง'], [25, 42, 'ทาลมีร์', 'โนลูท–นูเลท'], [51, 86, 'ทาลมีร์', 'เนียร์ทาล–อูราทาล'], [58, 97, 'ทาลมีร์', 'อูราทาล–ฟาลเฟรน'], [85, 76, 'โนลมีร์', 'อูราทาล–ไดคอร์ · ด่านทุ่ง']];
   const DESTS = [['frost', 'ศาลโบราณในถ้ำเขาหิมะ', [86, 40], 'shrine', 'บนยอดหิมะมีปากถ้ำที่ลมหายใจเย็นเยียบพัดออกมา ข้างในมีเสาหินสลักลายเก่า'], ['den', 'ถ้ำจ่าฝูง', [66, 34], 'cave', 'พรานเล่าว่าเสียงหอนดังมาจากถ้ำลึกกลางป่า ใครเข้าไปไม่เคยกลับมา'], ['mine', 'เหมืองหินร้าง', [62, 10], 'mine', 'คนงานเหมืองหนีออกมากลางดึก บอกว่าหินในเหมืองลุกขึ้นเดินได้'], ['ruin', 'วิหารจมบึง', [60, 72], 'ruin', 'ระฆังวิหารเก่าในบึงหมอกดังเองทุกคืนข้างแรม']];
-  for (const [id, th, en, m, kind, tier, sub, d, src] of TOWNS) { const [x, z] = hx(m[0], m[1]); place({ id, th, en, sub, d, src, x, z, kind, tier }); }
+  for (const [id, th, en, m, kind, tier, sub, d, src] of TOWNS) { const [x, z] = at(m); place({ id, th, en, sub, d, src, x, z, kind, tier }); }
   FORTS.forEach(([c, r, n, line], i) => { const [x, z] = hx(c, r); place({ id: 'fort' + i, th: n, en: '', sub: 'ป้อม ' + line, d: 'ป้อมบนทางหลักข้ามชายแดน ' + line + (n === 'ทาลมีร์' ? ' ส่วนใหญ่เป็นท่าข้ามแม่น้ำ' : '') + ' ชื่อกับตำแหน่งเป็น canon (M14) ส่วนรูปร่างป้อมในฉากนี้ปั้นเอง', src: 'js/realm-proposals.js · MAIN-STORY-CANON M14', x, z, kind: 'fort', tier: 3 }); });
   for (const [id, th, m, kind, d] of DESTS) { const [x, z] = hx(m[0], m[1]); place({ id, th, en: '', sub: 'สถานที่ในเกม · ข่าวลือ', d, src: 'js/world-gen.js DESTS · marks', x, z, kind, tier: 3 }); }
   // far places
@@ -1241,16 +1258,17 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
   place({ id: 'sit', th: 'ต้นไม้โลก', en: "Shael'Itharas", sub: 'กลไกชำระวิญญาณ · ชายขอบโลกตะวันตก', d: 'ต้นไม้โลกที่เชื่อมวัฏจักรการคืนพลังและชำระวิญญาณ อยู่ชายขอบโลกทางตะวันตกไกล กว้างราว 300 × 300 กม. ยุคอดีตตรงนี้คือพายุวิญญาณ Duum\'Pharis ที่ Ilyra ดิ่งลงไปหยั่งรากจนพายุกลายเป็นลำต้นสีรุ้ง เกาะรอบฐานเกิดจากรากของต้นไม้เอง', guess: 'lore ให้พิกัด 2°N 158°W แต่ในภาพแผนที่โลกเป็นเกาะเดี่ยวสีม่วงกลางมหาสมุทร', src: 'WORLD-GEOGRAPHY', x: SIT[0], z: SIT[1], kind: 'worldtree', tier: 1 });
   // ---- sub-places from the game (js/story-map-data.js · CURRENT-ERA-CANON §B)
   { const G2 = [
-      ['deepmine', 'เหมืองชั้นล่าง', [66, 28], 'cave', 'ดันเจี้ยนใต้หมู่บ้านดีปแคร์น ปากทางชั้นล่างถูกปิดไว้ ไม่ใช่เพราะแร่หมด ในเรื่องหลักเป็นที่ของบอสก้อนหิว', 'js/story-map-data.js · js/story-map-world.js MARK', 'ในเกมไม่มีหมุดของจุดนี้ ใช้ตำแหน่งที่แผนที่เรื่องในเกมวางไว้ใกล้ดีปแคร์น'],
-      ['ruinsite', 'ร่องรอยสำนักชายป่า', [84, 47], 'ruin', 'ที่ที่เคยมีคนสอนอยู่ชายป่าใกล้ธอร์นวอตช์ ตาม lore คือสำนักเล็กที่ Naera ย้ายมาอยู่ตอนชราในปี 35 JZ และสิ้นชีวิตที่นี่ในปี 50 JZ ท่ามกลางศิษย์ ยุคนี้เหลือแต่ร่องรอย', 'js/story-map-data.js · Lore #LAE11', 'ในเกมไม่มีหมุดของจุดนี้ ใช้ตำแหน่งที่แผนที่เรื่องในเกมวางไว้ใกล้ธอร์นวอตช์'],
-      ['bandits', 'ค่ายโจรทางตะวันออก', [79, 58], 'camp', 'ค่ายของโจรป่าที่บุกเฟิร์นเวลคืนเทศกาล แผนที่ที่โจรทิ้งไว้ชี้มาทางนี้ ข้างในมีจดหมายจากผู้ว่าจ้างที่ลงชื่อ G.', 'CURRENT-ERA-CANON §B (บทนำ)', 'canon บอกแค่ว่าอยู่ทางตะวันออกของเฟิร์นเวล ตำแหน่งนี้วางเอง']
+      ['deepmine', 'เหมืองชั้นล่าง', { km: [306, -606] }, 'cave', 'ดันเจี้ยนใต้หมู่บ้านดีปแคร์น ปากทางชั้นล่างถูกปิดไว้ ไม่ใช่เพราะแร่หมด ในเรื่องหลักเป็นที่ของบอสก้อนหิว', 'js/story-map-data.js · js/story-map-world.js MARK', 'ในเกมไม่มีหมุดของจุดนี้ ใช้ตำแหน่งที่แผนที่เรื่องในเกมวางไว้ใกล้ดีปแคร์น'],
+      ['naeraschool', 'ร่องรอยสำนักชายป่าของ Naera', { km: [1010, -350] }, 'ruin', 'สำนักเล็กที่ Naera ย้ายมาอยู่ตอนชราในปี 35 JZ และสิ้นชีวิตที่นี่ในปี 50 JZ ท่ามกลางศิษย์ อยู่ชายป่าตะวันตกของมหาพงไพร ใกล้เชิง Dhai-Nor\'Qrad ยุคนี้เหลือแต่ร่องรอย', 'Lore v15 #LAE11', 'lore บอกแค่ว่าอยู่ชายป่าตะวันตกใกล้เชิงเขา จึงวางที่ปากช่องเขาฝั่งป่า ตรงข้ามธอร์นวอตช์'],
+      ['ruinsite', 'ที่พักศิษย์ของ Naera', [84, 47], 'ruin', 'ร่องรอยที่พักของศิษย์ฝั่งทาลชอร์ ใกล้ปากช่องเขาธอร์นวอตช์ ทางไปสำนักชายป่าอีกฟากของเทือกเขา', 'js/story-map-data.js · Modern Lore v15 §6', 'ที่พักศิษย์เป็นข้อเสนอที่ผู้สร้างรับแล้ว (23 ธ.ค.) ไม่มีใน lore เดิม เพื่อให้ร่องรอยใกล้ธอร์นวอตช์เข้ากับสำนักที่อยู่ฝั่งป่า'],
+      ['bandits', 'ค่ายโจรทางตะวันออก', { km: [209, -8] }, 'camp', 'ค่ายของโจรป่าที่บุกเฟิร์นเวลคืนเทศกาล แผนที่ที่โจรทิ้งไว้ชี้มาทางนี้ ข้างในมีจดหมายจากผู้ว่าจ้างที่ลงชื่อ G.', 'CURRENT-ERA-CANON §B (บทนำ)', 'canon บอกแค่ว่าอยู่ทางตะวันออกของเฟิร์นเวล ตำแหน่งนี้วางเอง']
     ];
-    for (const [id, th, m, kind, d, src, guess] of G2) { const [x, z] = hx(m[0], m[1]); place({ id, th, en: '', sub: 'สถานที่ในเกม', d, src, guess, x, z, kind, tier: 3 }); }
+    for (const [id, th, m, kind, d, src, guess] of G2) { const [x, z] = at(m); place({ id, th, en: '', sub: 'สถานที่ในเกม', d, src, guess, x, z, kind, tier: 3 }); }
   }
   // ---- places of the ancient eras (Lore v10 · Codex v10a) — labelled "ยุคอดีต"
   const OLD = (o) => place(Object.assign({ era: 'old', tier: 2 }, o));
   { const [mx, mz] = hx(74, 64);
-    OLD({ id: 'myrhael', th: 'ซากมหานครอมตะ', en: "Myrhael'Va-Tasia", sub: 'ยุคอดีต · นครหลวงของ Wyridean', d: 'นครหลวงของ Wyridean ปฐมบุตร ตั้งที่จุดศูนย์กลางของ Nor\'Chorthal ตรงที่กระแส Aethryn จากทุกทิศมาบรรจบกัน หอคอยคริสตัลเรียงเป็นวงจันทร์เสี้ยวซ้อนกันรอบลานกลาง Plenum เชื่อมด้วยสะพานแสง มีท่าเรือ Everflux-Piers ตลาด Resonance-Arcade และโรงงาน Korth\'Qhaelar Yards เมื่อยุค Wyridean จบ ความทรงจำทั้งเมืองถูก Morwyn หลอมเข้ากับจันทร์ Yvarn ยุคนี้เหลือแต่ฐานรากที่นักสำรวจมาศึกษา (คุณยายลินในเฟิร์นเวลเล่าถึงวิหารใหญ่ของเผ่าโบราณทางตะวันตกเฉียงใต้)', src: 'Codex #GR2C1 · Lore #LGE2-3', guess: 'lore บอกแค่ว่าอยู่ใจกลาง Nor\'Chorthal จึงวางที่กลางภูมิภาคพอดี ระหว่างเฟิร์นเวลกับชอราซา', x: mx, z: mz, kind: 'oldcity' }); }
+    OLD({ id: 'myrhael', th: 'ซากมหานครอมตะ', en: "Myrhael'Va-Tasia", sub: 'ยุคอดีต · นครหลวงของ Wyridean', d: 'นครหลวงของ Wyridean ปฐมบุตร ตั้งที่จุดศูนย์กลางของ Nor\'Chorthal ตรงที่กระแส Aethryn จากทุกทิศมาบรรจบกัน หอคอยคริสตัลเรียงเป็นวงจันทร์เสี้ยวซ้อนกันรอบลานกลาง Plenum เชื่อมด้วยสะพานแสง มีท่าเรือ Everflux-Piers ตลาด Resonance-Arcade และโรงงาน Korth\'Qhaelar Yards เมื่อยุค Wyridean จบ ความทรงจำทั้งเมืองถูก Morwyn หลอมเข้ากับจันทร์ Yvarn ยุคนี้เหลือแต่ฐานรากที่นักสำรวจมาศึกษา (คุณยายลินในเฟิร์นเวลเล่าถึงวิหารใหญ่ของเผ่าโบราณทางตะวันตกเฉียงใต้)', src: 'Codex #GR2C1 · Lore #LGE2-3', guess: 'lore บอกแค่ว่าอยู่ใจกลาง Nor\'Chorthal จึงวางที่กลางภูมิภาค', x: mx, z: mz, kind: 'oldcity' }); }
   OLD({ id: 'vaeltharantas', th: 'นครลอยฟ้าเดิม', en: "Vael'Tharantas", sub: 'ยุคอดีต · นครหลวงของ Glaelanar', d: 'นครหลวงของ Glaelanar ที่ยกเขตชั้นในขึ้นลอยฟ้าด้วยแร่ Xyriel จาก Nor\'Qrad ส่วนเมืองเบื้องล่างเป็นถิ่นของช่างและคนงานเหมือง เป็นสนามรบของมหาสงครามธาตุ Jeva\'Zarnwyr ระหว่าง Elistarion กับ Malakor หลังสงคราม ฝ่ายแสงไม่ได้ย้ายไปไหน แต่ฟื้นเมืองเดิมขึ้นมาเป็นนครแห่งแสง', src: 'Lore #LAE3, #LAE8, #LAE9 · Codex (Aurumtas)', guess: 'lore ไม่ได้บอกพิกัด ผมตีความจาก #LAE9 ว่านครแห่งแสงคือเมืองเดิมที่ฟื้นขึ้นมา จึงวางซ้อนข้างนครแห่งแสง', x: ELU[0] + 30, z: ELU[1] + 34, kind: 'oldmark', far: 1 });
   OLD({ id: 'aurumtas', th: 'เมืองรองออรัมทาส', en: 'Aurumtas', sub: 'ยุคอดีต · เมืองรองของ Glaelanar', d: 'เมืองรองของอาณาจักร Glaelanar ที่ขาดแคลนพลังงาน เพราะ Xyriel ส่งไปไม่ทันความต้องการ และกลุ่มขุนนางเหมืองของ Sarius กักแร่เกรดสูงไว้ใช้เอง', src: 'Codex #EM1 Xyriel', guess: 'ไม่มีพิกัดใน lore วางไว้ฝั่งตะวันตกของมหาพงไพร ระหว่างเหมืองที่เชิง Nor\'Qrad กับนครหลวง', x: 1560, z: -120, kind: 'oldmark', far: 1 });
   OLD({ id: 'sylfaetasia', th: "ซิลเฟ'ทาเซียนา", en: "Sylfae'Tasia'na", sub: 'ยุคอดีต · เมืองในอู่มรกต', d: 'เมืองในอู่มรกต (Sylfae\'Nor) ที่ใช้คาบพืชผลกำหนดจังหวะงานบำรุงเมือง มีสวนลมหายใจ ถนนระลอกเจตจำนง และวันพักการใช้พลังทั้งเมือง', src: 'Codex (สำนัก Sylar\'ien · ปฏิทินพิธี)', guess: 'ไม่มีพิกัดใน lore วางไว้ในป่าใกล้นครแห่งแสง', x: 2140, z: -40, kind: 'oldmark', far: 1 });
@@ -1885,9 +1903,11 @@ vec3 bend(vec3 w){ mat3 F; return bendF(w, F); }
         vec4 t = texture2D(uBrush, vec2(vW.x + vW.y*0.6, vW.z - vW.y*0.8)*0.085), q = texture2D(uBrush, vec2(vW.z + vW.y*0.7, vW.x + vW.y*0.5)*0.21);
         float near = smoothstep(1100., 250., distance(cameraPosition, vW));
         vec3 n = normalize(vN + (vec3(t.g, q.g, t.r) - 0.5)*2.6*near); float b = mix(0.5, t.g*0.55 + q.g*0.45, near);
-        vec3 c = paint(vC*(0.35 + 1.3*b), n, vW, gshadow(vW), b);
+        vec3 lf = vC*(0.35 + 1.3*b); 
+        vec3 c = paint(lf, n, vW, gshadow(vW), b);
+        float ws = woodSnow(vW)*vL; c = mix(c, vec3(1.0, 0.98, 0.97)*(0.62 + 0.62*max(dot(n, uSun), 0.))*(0.9 + 0.2*b), ws*smoothstep(0.1, 0.5, n.y + (b - 0.5)*1.5 - (1. - ws)*0.5)*0.9);   /* snow lies on top of the crown, the dark sides stay */
         gl_FragColor = vec4(fogit(c, vW, 1.), 1.); }` }), B = new Map(), keep = PL.filter(p => ['capital', 'port', 'village', 'mine', 'camp', 'fort', 'elu', 'shrine', 'cave', 'sixc', 'oldcity'].includes(p.kind)).map(p => [p.x, p.z, p.kind === 'elu' ? 19 : p.kind === 'capital' ? 11 : 7]);
-    keep.push([1978, -453, 17]);
+    keep.push([SMT[0], SMT[1], 17]);
     let n = 0;
     for (let z = -2088 + SP / 2; z < 1990; z += SP) { for (let x = -3336 + SP / 2; x < 4400; x += SP) {
       const X = x + (r() - .5) * SP * .9, Z = z + (r() - .5) * SP * .9, i = Math.floor((X + 3336) / 3), j = Math.floor((Z + 2088) / 3), o = (j * DW + i) * 4; if (i < 0 || j < 0 || i >= DW || j >= DH) continue;
