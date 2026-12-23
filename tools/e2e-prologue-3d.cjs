@@ -79,7 +79,7 @@ function quick(fake) {
     const n = await now(); if (n.id !== last) { console.log(String((Date.now() - t0) / 1000 | 0).padStart(4) + ' s  ' + n.id.padEnd(12) + n.line); last = n.id; at = Date.now(); tries = 0;
       fs.writeFileSync(path.join(SNAPS, n.id + '.json'), await p.evaluate(() => { try { save() } catch (e) { } return JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k]) => !k.startsWith('projectA.tm.')))) })); if (SHOTS) await picture(n.id) }
     if (n.id === UNTIL || n.id === 'done') break; if (Date.now() - at > 90000) { stuck = n.id; await picture('stuck'); break }
-    if (Date.now() - at > 20000 && Date.now() - esc > 10000) { esc = Date.now(); await p.keyboard.press('Escape') }   // the autoplay leaves the card book open after the bread
+    if (Date.now() - at > 20000 && Date.now() - esc > 10000) { esc = Date.now(); await p.keyboard.press('Escape'); await wait(500); await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.offsetWidth > 10 && b.innerText.trim() === 'กลับไปเล่น')?.click()) }   // the autoplay leaves the card book open after the bread · with nothing open Escape brings the menu: closed again
     // the outdoor plot of the contest pumpkin comes first on day 2: the autoplay does it, then this bot takes the bed
     if (HAND[n.id] && !n.busy && !(n.id === 'sleep2' && Date.now() - at < 25000)) { await bot(false); await HAND[n.id](n).catch(e => console.log('   ' + n.id + ' ' + e.message.slice(0, 120))); if (++tries === 40) console.log('   40 tries in ' + n.id); await wait(700) } else { await bot(true); await wait(700) }
   }
