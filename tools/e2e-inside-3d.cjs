@@ -1,8 +1,9 @@
-/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3] [--place market|forge|home]
+/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4] [--place market|forge|home|guild]
    v98.1583 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the place's door, on a late save.
      I1 the place (all of them, or --place) opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
      I2 a model that fails to load → the 2D map is back, with its ground and stalls
      I3 the setting '2d' keeps the 2D map
+     I4 the guild: a villager's conversation window opens, Kier can be recruited, the hero stands still meanwhile
    Software WebGL, about 1-4 minutes. Not in tools/run-tests.sh. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
@@ -47,6 +48,18 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: SHOTS + '/market-fallback-2d.jpg', type: 'jpeg', quality: 88 }) }
   };
   const setting = async () => { const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=market'); await p.waitForTimeout(3000); ok(await p.evaluate(() => !window.Place3D && !window.PLACE_VIEW), "I3 the setting '2d' keeps the 2D map") };
-  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
+  const talk = async () => {   // the guild: the villager's window (js/place-talk.js) keeps what the older room had: chat, gifts, recruiting
+    const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=guild&nogate=1');
+    if (!ok(!!await until(() => p.evaluate(() => !!window.PlaceTalk && !!window.PlacePeople), 40), 'I4 the guild has the conversation window')) return;
+    await p.evaluate(() => { const C = VillageClock, r = C.read; C.read = function () { return { ...r.apply(C, arguments), hour: 19.5 } }; const S = VillageLife.save(); S.party = (S.party || []).filter(m => m.key !== 'kier'); S.bench = (S.bench || []).filter(m => m.key !== 'kier'); VillageLife.writeSave(S) });
+    if (!ok(!!await until(() => p.evaluate(() => PlacePeople.list().includes('kier')), 15), 'I4 Kier sits in the guild at 19:30')) return;
+    const at = await p.evaluate(() => { const k = PlacePeople.state().find(a => a.id === 'kier'); Object.assign(hero, { u: k.u + 1, v: k.v }); PlaceGuide.toPerson('kier'); return { u: hero.u, v: hero.v } });
+    ok(!!await until(() => p.evaluate(() => !!document.querySelector('.in-dlg-bg[data-key-owner] .in-dlg h2')), 8), 'I4 the window opens');
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: SHOTS + '/guild-talk.jpg', type: 'jpeg', quality: 88 }) }
+    await p.keyboard.down('d'); await p.waitForTimeout(500); await p.keyboard.up('d'); ok(await p.evaluate(a => Math.hypot(hero.u - a.u, hero.v - a.v) < .3, at), 'I4 the hero stands still while talking');
+    ok(await p.evaluate(() => { const b = document.querySelector('.in-dlg [data-a="recruit"]'); b?.click(); return !!b && VillageLife.inParty(VillageLife.save(), 'kier') }), 'I4 Kier can be asked into the party');
+    await p.keyboard.press('Escape'); ok(await p.evaluate(() => !document.querySelector('.in-dlg')), 'I4 Esc closes the window'); ok(!p.er.length, 'I4 no page error ' + p.er.slice(0, 2));
+  };
+  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
   await b.close(); server.close(); console.log(fails ? fails + ' FAILED' : 'e2e-inside-3d: all passed'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });
