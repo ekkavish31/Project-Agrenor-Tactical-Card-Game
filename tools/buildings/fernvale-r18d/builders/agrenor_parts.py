@@ -31,12 +31,15 @@ def trigger(name,x,y):
  u,v,_=pt(x,y,0)
  site['doors'].append(dict(role=name,x=u,y=v,nx=B,ny=-A,r=.86))
 rand=R.Random(25);rr=rand.uniform
+# colours that towns outside Fernvale add (as in tools/buildings/agrenor_parts.py): atlas cell by colour, plaster colours, wood-grain colours
+TYP={};PLASTERS=set();GRAINS=set()
 def face(c,*p):
  typ=0
- if c in red:typ=1
+ if c in TYP:typ=TYP[c]
+ elif c in red:typ=1
  elif c in rock or c in ('f6eee0','e9d7bd','e2ceb0','ece0c8','e2d4b8','eee0c8'):typ=2
- elif c==wall:typ=3
- elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523','c0783c','b36d36'):typ=4
+ elif c==wall or c in PLASTERS:typ=3
+ elif c in (wood,oak,dark,edge,'707640','565f30','808144','854d2b','915330','905934','ae6532','965027','884523','c0783c','b36d36') or c in GRAINS:typ=4
  elif c in (light,'ffdf68'):typ=5
  elif c in leaves:typ=6
  elif c in ('5b3f24','d7a868','8a6a3c'):typ=4
