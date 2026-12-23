@@ -53,6 +53,6 @@
     g.drawImage(r.image, r.x, r.y, r.w, r.h, -w / 2, -h, w, h); g.restore(); return true;
   }
   /* Request atlases early so page loading gates can observe them. */
-  if (typeof document !== 'undefined') { image(BASE + 'vendors.webp'); image(BASE + 'farmprops.webp'); if (typeof location !== 'undefined' && /place-interior/.test(location.pathname)) image(BASE + 'door.webp'); }
+  if (typeof document !== 'undefined') { if (!root.Place3D) { image(BASE + 'vendors.webp'); image(BASE + 'farmprops.webp') }   /* a 3D sub-map uses neither */ if (typeof location !== 'undefined' && /place-interior/.test(location.pathname)) image(BASE + 'door.webp'); }
   root.VillagePaintedArt = { BASE, BG, PORTRAITS, VENDORS, PROPS, background, scene, preload, image, cell, draw };
 })(typeof window !== 'undefined' ? window : globalThis);

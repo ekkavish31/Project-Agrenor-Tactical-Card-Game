@@ -30,4 +30,4 @@ User accepted current direction except temple; temple must be redesigned. Review
 
 ## Inside maps (sub-maps)
 `python3 tools/buildings/fernvale-r18d/inside-build.py [part …]` builds the rooms' models (`builders/inside_kit.py` helpers, `inside_market.py` furniture, `inside_hall.py` floor and walls) into `assets/village-town/inside-r18/`.
-Layout: `js/town3d/insides/<place>.json`. Blurred town behind: `node tools/bake-inside-backdrop.cjs <layout.json>` (needs the R18 town models). View: `village-place.html?place=market&view=3d`.
+Layout: `js/town3d/insides/<place>.json`. R20: sculpt them with `tools/buildings/clay/claypieces.py` into `inside-r20/`; the real town stands outside. View: `village-place.html?place=market`.

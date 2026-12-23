@@ -79,9 +79,9 @@
   /* v98.1488 · when the land under a save changes (the lore-scale preview ?world=lore re-reads it from the painting: Nor'Qrad is one high range) a position
      may stand on what is now a peak or a lake — it moves to the nearest hex you can stand on, and a bounty placed there is placed again (js/bounties.js). Cheap, runs on every load. */
   function fitLand() {
-    const t0 = tile(S.pos.c, S.pos.r);
-    if (!t0 || G.stepCost(t0) === Infinity) { let best = null, bd = 1e9; for (const t of Object.values(world.tiles)) { if (G.stepCost(t) === Infinity) continue; const d = G.dist(t, S.pos); if (d < bd) { bd = d; best = t } } if (best) { S.pos = { c: best.c, r: best.r }; S.prev = null; save() } }
-    for (const b of S.bounties || []) { if (b.c == null) continue; const t = tile(b.c, b.r); if (!t || G.stepCost(t) === Infinity || t.poi) { b.c = null; b.r = null } }
+    const open = G.reach(world), ok = p => open.has(K(p.c, p.r));   /* v98.1584 · also land the mountains now shut off */
+    if (!ok(S.pos)) { let best = null, bd = 1e9; for (const t of Object.values(world.tiles)) { if (!ok(t)) continue; const d = G.dist(t, S.pos); if (d < bd) { bd = d; best = t } } if (best) { S.pos = { c: best.c, r: best.r }; S.prev = null; save() } }
+    for (const b of S.bounties || []) { if (b.c == null) continue; if (!ok(b) || tile(b.c, b.r).poi) { b.c = null; b.r = null } }
   }
   function load() {
     if (Q.get('new') === '1') { fresh(+Q.get('seed') || undefined); history.replaceState(null, '', location.pathname); return }

@@ -13,8 +13,8 @@ import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers r
 export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
 
-export async function loadR18(THREE, { sculpt = false } = {}) {
-const TL=new THREE.TextureLoader(),aniso=t=>{t.anisotropy=8;return t};
+export async function loadR18(THREE, { sculpt = false, load = null } = {}) {   // load: another way to fetch a picture (js/town3d/inside.js)
+const TL=load?{loadAsync:load}:new THREE.TextureLoader(),aniso=t=>{t.anisotropy=8;return t};
 const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'));t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
 const groundTex=async n=>{const t=aniso(await TL.loadAsync('assets/terrain/ground/'+n+'.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t};
 const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Promise.all([atlasTex('paint',1),atlasTex('relief'),atlasTex('roughness'),atlasTex('glow',1),atlasTex('foliage',1),...['grass-lush','grass-clover','moss','grass-worn','dirt','stone-path'].map(groundTex)]);
@@ -87,7 +87,7 @@ function materials(MODELS){
   const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(.66,.64,.49);o.material=m});
 }
 
-function dress({S,L,MODELS,info,W:blockers,ground,low=false}){
+function dress({S,L,MODELS,info,W:blockers,ground,low=false,roofMoss=true}){
 let s17=0x7398ab5d;
 const rnd=()=>{s17^=s17<<13;s17^=s17>>>17;s17^=s17<<5;return(s17>>>0)/4294967296};
 const rand=(a,b)=>a+(b-a)*rnd(),choose=a=>a[Math.floor(rnd()*a.length)],mix=(a,b,t)=>a+(b-a)*t;
@@ -364,7 +364,7 @@ if(low)for(const n of ['plant-bush','plant-bush-flowers','hero-bush','mira-flowe
   });
  }}
 // raised moss on the roofs: sampled on faces whose texture lies in the clay part of the atlas
-if(!low){
+if(!low&&roofMoss){
 for(const b of L.buildings){
  const model=MODELS[b.model];if(!model)continue;model.updateMatrixWorld(true);
  const A=b.rot||0,sc=b.s||1;
