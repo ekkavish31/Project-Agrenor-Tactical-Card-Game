@@ -11,7 +11,7 @@
      Query: ?seed= · ?q=low (half texture, no shadows) · standalone (not in the game frame) it runs on the local save. -->
 <link rel="stylesheet" href="css/hud-art.css">
 <link rel="stylesheet" href="css/ivory-ui.css?v=v98.1416">
-<link rel="stylesheet" href="css/town-status.css?v=v98.1528"><script src="js/town-status.js?v=v98.1528"></script>
+<link rel="stylesheet" href="css/town-status.css?v=v98.1528"><script src="js/bench-probe.js?v=v98.1569"></script><script src="js/town-status.js?v=v98.1528"></script>
 <link rel="stylesheet" href="css/thai-font.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2c3a1e;font-family:system-ui,'Noto Sans Thai',sans-serif;color:#f6ecd0}
@@ -589,7 +589,7 @@ $('status').textContent = 'เลือกสถานที่ หรือค�
 const SHOWFPS = Q.has('fps') || (() => { try { return localStorage.getItem('projectA.fps3d') === '1' } catch { return false } })();
 let QUAL = LOW ? 'เบา' : 'เต็ม', slow = 0;
 function autoQuality() {
-  if (navigator.webdriver || !townActive || document.hidden || busy() || performance.now() - T0 < 8000) { slow = 0; return }   // test browsers render in software: never judge them
+  if (navigator.webdriver || Q.has('bench') || !townActive || document.hidden || busy() || performance.now() - T0 < 8000) { slow = 0; return }   // test browsers render in software: never judge them
   slow = fps < 24 ? slow + 1 : 0; if (slow < 8) return; slow = 0;
   if (R.shadowMap.enabled) { R.shadowMap.enabled = false; sun.castShadow = false; S.traverse(o => { if (o.material) o.material.needsUpdate = true }); QUAL = 'ไม่มีเงา' }
   else if (LENS?.on) { LENS.on = false; QUAL = 'ไม่มีเงา · ไม่มีเลนส์' }
@@ -629,7 +629,7 @@ function frame(t) {
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
 const lite = on => { S.traverse(o => { if (o.isInstancedMesh) o.visible = !on }); R.shadowMap.enabled = !on && !LOW; S.traverse(o => { if (o.material) o.material.needsUpdate = true }) };
-window.V3D = { zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+window.V3D = { zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, walkTo, turn, askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length, quality: QUAL }) };
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);

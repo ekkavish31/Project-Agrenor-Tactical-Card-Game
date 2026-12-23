@@ -1,0 +1,21 @@
+/* v98.1569 · perf-check.html · Vibe Agrenor: paper, stitched leather, the game's own buttons */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1c1409;color:#4a2e12;font:16px/1.6 AgThai,VillageThai,"Noto Sans Thai",system-ui,sans-serif}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;background:#120d06}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#home{position:relative;display:grid;place-items:center;min-height:100vh;padding:24px}
+.paper{width:min(1080px,100%);padding:8px 20px 12px;border:46px solid transparent;border-image:url(../assets/ui/va-frame.webp) 128 fill/46px stretch}
+h1{margin:0 0 4px;font-size:28px;line-height:1.3;color:#6b2418}h2{margin:20px 0 6px;font-size:19px;color:#6b2418}p{margin:0 0 14px;max-width:70ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.foot{margin-top:18px}
+.va{cursor:pointer;min-height:48px;padding:4px 18px;border:8px solid transparent;border-image:url(../assets/ui/battle-btn-hot.webp) 14 fill/8px stretch;background:none;color:#2a1a05;font:700 16px/1.25 AgThai,VillageThai,sans-serif}
+.va.dark{border-image-source:url(../assets/ui/battle-btn.webp);color:#fff3d2}.va small{display:block;font-weight:400;font-size:13px}
+.va:hover{filter:brightness(1.12)}.va:active{transform:translateY(1px)}.va:focus-visible{outline:3px solid #a34a1c;outline-offset:2px}
+#run{position:fixed;z-index:5;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 8px 6px 18px;border-radius:10px;background:#f3e6c6;border:2px solid #b8943f;font-size:14px;white-space:nowrap}
+#run i{width:140px;height:8px;border-radius:4px;background:#d9c391;overflow:hidden}#run u{display:block;height:100%;width:0;background:#8a4a1c}
+#run .va{min-height:34px;padding:0 8px;font-size:14px}
+.verdict{padding:12px 16px;border-radius:8px;background:#fff8e6;border:2px solid #b8943f}.verdict b{display:block;font-size:20px;line-height:1.4}.verdict p{margin:2px 0 0}
+.verdict.good{border-color:#4d7a34}.verdict.good b{color:#365a22}.verdict.ok{border-color:#b9791b}.verdict.ok b{color:#7c4c08}.verdict.bad{border-color:#a5331f}.verdict.bad b{color:#8c2413}
+.tips{margin:0;padding-left:22px}.tips li{margin:5px 0;max-width:80ch}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #cdb27a;white-space:nowrap}th{font-weight:600;color:#6e4a1e}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px}td small{display:block;color:#7a5a2a}
+.lv{font-weight:700}.lv.good{color:#365a22}.lv.ok{color:#7c4c08}.lv.bad{color:#9b2816}.machine{font-size:14px;color:#6e4a1e;margin-top:12px}

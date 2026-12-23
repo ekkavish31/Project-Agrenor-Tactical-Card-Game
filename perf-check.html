@@ -1,0 +1,15 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><script src="js/bench-probe.js?v=v98.1569" data-bench></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ตรวจประสิทธิภาพ 3D</title><link rel="icon" type="image/webp" href="assets/favicon.webp">
+<!-- v98.1569 · 3D performance check, opened from the game's Settings (js/settings.js). It opens each real game page in a full-window frame, looks around, and counts what a frame costs
+     (js/bench-probe.js). The game itself is not running meanwhile, so nothing else uses the graphics card; the player's save is only read, never written. Nothing is sent anywhere. -->
+<link rel="stylesheet" href="css/thai-font.css?v=1"><link rel="stylesheet" href="css/perf-check.css?v=v98.1569"></head><body>
+<div id="stage" aria-hidden="true"></div>
+<div id="run" hidden role="status"><b id="runName"></b><span id="runStep"></span><i><u id="runBar"></u></i><button id="stop" class="va dark">หยุด</button></div>
+<main id="home"><section class="paper">
+ <h1>ตรวจประสิทธิภาพ 3D</h1>
+ <p id="intro">เกมจะเปิดฉากจริงทีละฉาก เดินและหมุนกล้องให้เอง แล้วสรุปว่าเครื่องนี้เล่นไหวแค่ไหน เซฟของคุณไม่เปลี่ยน ระหว่างตรวจอย่าสลับแท็บหรือย่อหน้าต่าง</p>
+ <div class="acts" id="modes"><button class="va" data-mode="quick">ตรวจแบบเร็ว<small>5 ฉาก</small></button><button class="va dark" data-mode="full">ตรวจทุกเมือง<small>12 เมืองและสนามรบทุกแบบ</small></button></div>
+ <div id="result" hidden></div>
+ <div class="acts foot"><button class="va dark" id="copy" hidden>คัดลอกผล</button><button class="va dark" id="back">กลับเข้าเกม</button></div>
+</section></main>
+<script src="js/game-version.js"></script><script src="js/perf-advice.js?v=v98.1569"></script><script src="js/bench-drive.js?v=v98.1569"></script><script src="js/perf-check.js?v=v98.1569"></script></body></html>
