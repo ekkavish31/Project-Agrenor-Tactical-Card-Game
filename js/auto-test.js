@@ -7,22 +7,34 @@
   'use strict';
   if (window !== window.top || !window.__AG_BENCH || !/[?&]sandbox=1\b/.test(location.search)) return;
   const SAVE = 'three-card-forge-v4', KEEP = 'projectA.autoTest', Q = new URLSearchParams(location.search), SLOW = +Q.get('slow') || 1, ONLY = Q.get('steps')?.split(',');   // for the test tool: longer waits on a machine with no graphics chip · only these steps
-  try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (g?.village) { g.minutes = 600; g.hp = Math.max(g.hp || 0, 90); if (g.village.story) Object.assign(g.village.story, { mode: 'done', fight: null }); localStorage.setItem(SAVE, JSON.stringify(g)) } } catch (e) { console.warn('[auto-test] save copy', e) }
+  let started = false;
+  try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (g?.village) { started = true; g.minutes = 600; g.hp = Math.max(g.hp || 0, 90); if (g.village.story) Object.assign(g.village.story, { mode: 'done', fight: null }); localStorage.setItem(SAVE, JSON.stringify(g)) } } catch (e) { console.warn('[auto-test] save copy', e) }
   for (const k of ['projectA.resume', 'projectA.battleSnap', 'projectA.wmFight', 'town-walk-legacy']) localStorage.removeItem(k);
   localStorage.setItem('fernvale-view-v1', '3d');
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  async function until(what, fn, sec) { const end = performance.now() + sec * 1000 * SLOW; for (;;) { let v = null; try { v = fn() } catch (e) { } if (v) return v; if (performance.now() > end) throw Error(what + ' ไม่เกิดขึ้นใน ' + sec * SLOW + ' วินาที'); await wait(150) } }
+  async function until(what, fn, sec) { const end = performance.now() + sec * 1000 * SLOW; for (;;) { let v = null; try { v = fn() } catch (e) { } if (v) return v; if (performance.now() > end) throw Error(what + ' ไม่เกิดขึ้นใน ' + sec * SLOW + ' วินาที' + blocker()); await wait(150) } }
   const T = () => window.VillageTown, town = () => T().frame.contentWindow, V = () => town().V3D, inTown = () => T().getScene() === 'town' && !T().onWorld() && !!V();
-  const quiet = () => !document.querySelector('dialog[open],#cutscene,#questAnnouncement,#gameDialog,#itemGet,#npcTalk:not([hidden])') && !town().document.querySelector('dialog[open],#npcTalk:not([hidden])');
+  const WINDOWS = 'dialog[open],#cutscene,#questAnnouncement,#gameDialog,#itemGet,#npcTalk:not([hidden])', openWindow = () => document.querySelector(WINDOWS) || town().document.querySelector('dialog[open],#npcTalk:not([hidden])'), quiet = () => !openWindow();
+  /* what stood in the way, for the report */
+  function blocker() { try { const e = openWindow(); return ' (' + T().getScene() + (e ? ' · หน้าต่างค้าง ' + (e.id || e.className || e.tagName) + ': ' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '') + ')' } catch (e) { return '' } }
   /* walk to a place; a talk or a window met on the way ends the walk, so set out again when the hero stands still */
-  let left = 0; const setOut = P => { if (inTown() && quiet() && !town().eval('path.length') && performance.now() - left > 4000) { left = performance.now(); V().goPlace(P) } };
+  let left = 0; const setOut = P => {
+    const now = performance.now(), v = inTown() && V(); if (!v || !quiet() || town().eval('path.length')) return;
+    const there = Math.hypot(v.H.x - P.stand[0], v.H.z - P.stand[1]) < 3;   // at the door: the way in is opening, a second knock would send him in twice
+    if (now - left > (there ? 20000 : 4000) * SLOW) { left = now; v.goPlace(P) }
+  };
+  /* out through the door like a player: the room's own exit, or the walk to the gate of a sub-map */
+  let asked = 0; const goOut = () => {
+    if (inTown()) return true; if (performance.now() - asked < 6000 || !T().isMarketReady()) return false; asked = performance.now();
+    const w = T().marketFrame.contentWindow; if (w.PlaceGuide) w.PlaceGuide.toExit(); else w.Interactables?.all().find(i => i.kind === 'exit')?.run(); return false;
+  };
   /* frames of one part of the round, counted in the page that draws it */
   const speed = {};
   async function timed(name, w, job) { const M = w.BenchMeter; M?.start(); try { return await job() } finally { try { const r = M?.stop(); if (r?.frames) (speed[name] ||= []).push(...r.dts) } catch (e) { } } }
 
   const STEPS = [
-    ['เปิดเมือง 3D', async () => { await until('เมือง 3D', () => !window.TitleScreen?.active && T()?.isTownReady() && inTown() && town().__townDrawnAt, 120); DevWindow.assist(); await wait(1500); await until('หน้าต่างต้อนรับปิด', quiet, 60); return V().PLACES.length + ' สถานที่' }],
+    ['เปิดเมือง 3D', async () => { if (!started) throw Error('ยังไม่มีเซฟ · เริ่มเกมก่อน แล้วเปิดจากตั้งค่า'); await until('เมือง 3D', () => !window.TitleScreen?.active && T()?.isTownReady() && inTown() && town().__townDrawnAt, 120); DevWindow.assist(); await wait(1500); await until('หน้าต่างต้อนรับปิด', quiet, 60); return V().PLACES.length + ' สถานที่' }],
     ['เดินในเมืองพร้อมหมุนกล้อง', async () => {
       const w = town(), v = V(); let metres = 0, legs = 0; const angle = () => Math.atan2(v.C.position.x - v.H.x, v.C.position.z - v.H.z), a0 = angle(); let turned = 0;
       await timed('เมือง', w, async () => { for (let i = 0; i < 3; i++) { const x = v.H.x, z = v.H.z; if (!BenchDrive.walkOn(w, i)) continue; const stop = performance.now() + 25000 * SLOW; let last = performance.now();
@@ -35,10 +47,9 @@
       if (!met.length) throw why; return met.join(' · ') }],
     ['เข้าและออกจากอาคาร', async () => {
       const seen = []; for (const key of ['inn', 'market', 'shop']) {
-        const P = V().PLACES.find(p => p.key === key); if (!P) continue; await until('กลับมาในเมือง', () => inTown() && quiet(), 40);
+        const P = V().PLACES.find(p => p.key === key); if (!P) continue; await until('กลับมาในเมือง', () => goOut() && quiet(), 40);
         await until('เข้า' + P.name, () => /^place:/.test(T().getScene()) ? T().isMarketReady() : void setOut(P), 90); const w = T().marketFrame.contentWindow; await wait(1200); await timed('ในอาคาร', w, () => wait(2500));
-        /* out through the door like a player: the room's own exit, or the walk to the gate of a sub-map */
-        const out = () => { const x = w.Interactables?.all().find(i => i.kind === 'exit'); if (w.PlaceGuide) w.PlaceGuide.toExit(); else x?.run() }; await until('ออกจาก' + P.name, () => { if (inTown()) return true; if (performance.now() - (out.at || 0) > 6000) { out.at = performance.now(); out() } return false }, 60); seen.push(P.name) }
+        await until('ออกจาก' + P.name, goOut, 60); seen.push(P.name) }
       if (!seen.length) throw Error('ไม่พบอาคารที่เข้าได้'); return seen.join(' · ') }],
     ['ต่อสู้จนจบ', async () => {
       const fr = document.createElement('iframe'); fr.id = 'autoTestBattle'; fr.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:900';
@@ -48,7 +59,7 @@
         if (flat && w.FieldR18) throw Error('สนามรบ 3D โหลดไม่ทันจบศึก' + (w.FieldR18.failed ? ' (' + w.FieldR18.failed + ')' : '')); const word = { win: 'ชนะ', lose: 'แพ้', flee: 'หนี' }[res.outcome] || res.outcome; return word + ' ใน ' + (res.turns || '?') + ' เทิร์น · ' + (flat ? 'สนามรบใช้ภาพ 2D เพราะเบราว์เซอร์ไม่ได้ใช้การ์ดจอ' : 'สนามรบ 3D หมุนกล้องได้') }
       finally { removeEventListener('message', on); fr.remove(); window.VictoryScreen?.fightUI?.(false) } }],
     ['ออกไปแผนที่โลก', async () => {
-      await until('กลับมาในเมือง', () => inTown() && quiet(), 40); const G = V().PLACES.find(p => p.gate); const w = await until('แผนที่โลก', () => { if (!T().onWorld()) return void setOut(G); return T().onWorld() && T().frame.contentWindow.WorldMap && T().frame.contentWindow }, 90); await wait(2000);
+      await until('กลับมาในเมือง', () => goOut() && quiet(), 40); const G = V().PLACES.find(p => p.gate); const w = await until('แผนที่โลก', () => { if (!T().onWorld()) return void setOut(G); return T().onWorld() && T().frame.contentWindow.WorldMap && T().frame.contentWindow }, 90); await wait(2000);
       const M = w.WorldMap, at = { ...M.state().pos }, moved = () => { const p = M.state().pos; return p.c !== at.c || p.r !== at.r };
       await timed('แผนที่โลก', w, async () => { const near = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1]]; for (const [c, r] of near) { if (moved()) break; if (!M.busy() && !M.modal()) M.step({ c: at.c + c, r: at.r + r }); await wait(1800 * Math.min(3, SLOW)) } await until('ตัวเอกเดินบนแผนที่', moved, 20) }); return 'เดินบนแผนที่ได้' }]
   ];
