@@ -1,8 +1,8 @@
 /* v57 · Village: places menu with a village overview map, larger preview card, and gates at every exit.
    • The ☰ สถานที่ menu opens next to an overview of the whole village; pointing at a place (in the list or on the
      overview) outlines that building in white on the overview and on the village itself, and marks where the hero is.
-   • The hover preview card is twice as large and sits beside the screen centre (right of the hero, never over him).
-   • Small floating name tags on hover are gone (the preview card names the place); tags still show in edit / label mode.
+   • v98.1563: no place card and no building outline in the village itself (js/town-ux.js · js/door-glow.js); the outline is on this overview only.
+   • Small floating name tags on hover are gone; tags still show in edit / label mode.
    • Every exit to the adventure map gets a village gate: two stone posts, a timber beam with a little roof, a lantern
      and a name board — drawn in depth order with the rest of the village. */
 (function(root){'use strict';
@@ -14,12 +14,7 @@ const css=document.createElement('style');css.textContent=`
 #locationMenu .tm-map small{position:absolute;left:10px;bottom:8px;color:#f2e5be;font-size:11px;text-shadow:0 1px 3px #000;pointer-events:none}
 #locationMenu>h2,#locationMenu>#places,#locationMenu>.hint{grid-column:1}
 #locationMenu .tm-map{grid-column:2;grid-row:1 / span 3}
-#townPreview{left:auto!important;right:18px!important;top:auto!important;bottom:18px!important;transform:none!important;width:560px!important;padding:20px!important;zoom:.7}   /* v98.1072 · the place card sits in the bottom-right corner and is 30 % smaller */
-#townPreview img{height:260px!important}
-#townPreview h3{font-size:22px!important}
-#townPreview p{font-size:15px!important}
-@media(max-width:1100px){#townPreview{width:min(420px,calc(50vw - 90px))!important}#townPreview img{height:180px!important}}
-@media(max-width:760px){#locationMenu.open{grid-template-columns:1fr}#locationMenu .tm-map{grid-column:1;grid-row:auto}#locationMenu .tm-map canvas{width:calc(100vw - 70px)}#townPreview{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important;transform:none;width:min(320px,calc(100vw - 24px))!important;zoom:1}}`;
+@media(max-width:760px){#locationMenu.open{grid-template-columns:1fr}#locationMenu .tm-map{grid-column:1;grid-row:auto}#locationMenu .tm-map canvas{width:calc(100vw - 70px)}}`;
 document.head.appendChild(css);
 
 /* ---------- overview map ---------- */
@@ -44,7 +39,7 @@ const sils=new WeakMap();function silhouette(im){let c=sils.get(im);if(!c){c=doc
 function overviewHit(e){const r=mc.getBoundingClientRect(),W=world(),sx=mc.width/W.width,x=(e.clientX-r.left)*mc.width/r.width/sx,y=(e.clientY-r.top)*mc.height/r.height/sx;return root.TownUX?.hitObject({x,y})}
 mc.addEventListener('pointermove',e=>{const o=overviewHit(e);mapHover=o?.id||null;setHover(o)});mc.addEventListener('pointerleave',()=>{mapHover=null;setHover(null)});
 mc.addEventListener('click',e=>{const o=overviewHit(e);if(o){setHover(null);V().travel(V().getLocations().find(x=>x.id===o.id))}});
-function setHover(o){root.__townHovered=o?.id||null;for(const x of V().getLocations()){const r=root.TownUX?.art(x);if(r?.im)r.im._townHovered=x.id===root.__townHovered}}
+function setHover(o){root.__townHovered=o?.id||null}   /* v98.1563 · the outline is on this map only, no longer on the building in the village behind it */
 // list hover → same highlight
 $('places').addEventListener('pointerover',e=>{const b=e.target.closest('[data-id]');if(!b)return;const o=V().getLocations().find(x=>x.id===b.dataset.id);mapHover=o?.id||null;setHover(o)});
 $('places').addEventListener('pointerleave',()=>{mapHover=null;setHover(null)});
