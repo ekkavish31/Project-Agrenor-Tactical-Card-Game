@@ -1,0 +1,48 @@
+/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3]
+   v98.1580 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the market's door, on a late save.
+     I1 the market opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
+     I2 a model that fails to load → the 2D map is back, with its ground and stalls
+     I3 the setting '2d' keeps the 2D map
+   Software WebGL, about 1-4 minutes. Not in tools/run-tests.sh. */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..'), SAVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/saves/v98.1413-late.json'), 'utf8'));
+const SHOTS = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--shots'));
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
+const SCENERY = /assets\/(terrain\/ground\/(ice|snow|sand|basalt)|village-town\/(props|fountain|market-materials|market-equipment|garden-pond)\.|generated-village\/farmprops|interior\/stall)/;
+let fails = 0; const ok = (c, t) => { console.log((c ? "✓ " : "✗ ") + t); if (!c) fails++; return c };
+const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v = await f(); if (v) return v } catch (e) { } await new Promise(r => setTimeout(r, 500)) } return null };
+
+(async () => {
+  await new Promise(r => server.listen(0, r)); const BASE = 'http://localhost:' + server.address().port + '/';
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const open = async view => { const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); p.er = []; p.on('pageerror', e => p.er.push(e.message.slice(0, 160))); p.got = []; p.on('request', q => { const f = q.frame?.()?.url?.() || ''; if (/village-place/.test(f)) p.got.push(q.url()) });
+    await p.goto(BASE + 'tools/fixtures/saves/v98.1413-late.json'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, { ...SAVE.keys, 'fernvale-view-v1': view }); return p };
+
+  const inGame = async () => {
+    const p = await open('3d'); await p.goto(BASE + 'index.html?skipTitle=1');
+    const town = () => p.frames().find(f => /village-3d\.html/.test(f.url())), room = () => p.frames().find(f => /village-place\.html/.test(f.url()));
+    if (!ok(!!await until(() => town().evaluate(() => !!window.__townDrawnAt), 120), "I1 the 3D town is up")) return;
+    await town().evaluate(() => { V3D.lite(true); const P = V3D.PLACES.find(P => P.key === 'market'); V3D.H.x = P.stand[0]; V3D.H.z = P.stand[1]; V3D.askEntry(P) });
+    await until(() => town().evaluate(() => { const y = document.getElementById('entryYes'); y?.click(); return !!y }), 5);
+    ok(!!await until(() => room().evaluate(() => !!(window.Place3D?.room && window.PLACE_VIEW)), 90), 'I1 the door leads into the 3D market · ' + (room()?.url().split('/').pop() || 'no place frame'));
+    const bad = p.got.filter(u => SCENERY.test(u)); ok(!bad.length, 'I1 no 2D scenery downloaded' + (bad.length ? ': ' + bad.slice(0, 4).map(u => u.split('/').pop()) : ''));
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(4000); await p.screenshot({ path: SHOTS + '/market-in-game.jpg', type: 'jpeg', quality: 88, timeout: 60000 }) }
+    await room().evaluate(() => { const q = M.stations.find(s => s.id === 'materials'), d = door(q); hero.u = d.u; hero.v = d.v; path = []; });
+    ok(await room().evaluate(() => M.stations.every(s => s.actions.length) && !blocked(hero.u, hero.v)), 'I1 every stall keeps its actions, the spot in front is free');
+    await p.evaluate(() => window.VillageTown.open());
+    ok(!!await until(() => p.evaluate(() => document.querySelectorAll('#villageTownLayer iframe')[1]?.hidden), 20), 'I1 back to the town');
+    ok(!p.er.length, 'I1 no page error' + (p.er.length ? ': ' + p.er.slice(0, 3).join(' | ') : ''));
+  };
+  const broken = async () => {
+    const p = await open('3d'); await p.route(/inside-r(18|20)\/inside-equipment/, r => r.abort()); await p.goto(BASE + 'village-place.html?place=market');
+    ok(!!await until(() => p.evaluate(() => window.Place3D === null && !document.getElementById('world3d') && !window.PLACE_VIEW), 90), 'I2 a lost model puts the 2D map back');
+    await p.waitForTimeout(4000); const g = p.got.map(u => u.split("?")[0]);
+    ok(['market-materials.webp', 'market-equipment.webp', 'cobble.webp'].every(n => g.some(u => u.endsWith(n))), 'I2 the 2D map has its pictures'); ok(!p.er.length, 'I2 no page error' + p.er.slice(0, 2));
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: SHOTS + '/market-fallback-2d.jpg', type: 'jpeg', quality: 88 }) }
+  };
+  const setting = async () => { const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=market'); await p.waitForTimeout(3000); ok(await p.evaluate(() => !window.Place3D && !window.PLACE_VIEW), "I3 the setting '2d' keeps the 2D map") };
+  const ONLY = (i => i > 0 ? process.argv[i + 1] : '')(process.argv.indexOf('--only')); await Promise.all([inGame, broken, setting].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
+  await b.close(); server.close(); console.log(fails ? fails + ' FAILED' : 'e2e-inside-3d: all passed'); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1) });
