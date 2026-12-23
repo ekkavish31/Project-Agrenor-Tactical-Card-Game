@@ -95,6 +95,7 @@ Sculpted models (`tools/buildings/clay/claypieces.py`, loaded by `js/town3d/clay
 - Run the temple, hotel, guild and healer at most two at a time: four together run out of 15 GB of memory.
 - Files are `.clay.gz` (`tools/buildings/clay/pack.py`, read by `js/town3d/clay-pack.js`), about 43% smaller than the same model as `.glb.gz`. Cloth that waves (`site_fx`) stays unsculpted at the end of the file.
 - Thin sheets break: flat cloth hanging against a pole and nested thin discs come out torn. Look at every prop beside its R18 model, and leave such a model out of `PIECES`.
+- The website ships every other town model packed (`tools/glb-pack.cjs`), so a new R18 or plain `.glb` costs the site about half its size on disk.
 - The 131 files take 96 MB (houses 1.3 to 3.2 MB, temple 7.9, hotel 7.1) and a view of the town draws about 20% more triangles than with R18 houses. Check `node tools/build-site.cjs --check` before adding more: the site must stay under 1 GB (Pages counts 1,000,000,000 bytes, about 953 MiB).
 
 Switches for comparing: `?dof=0` old camera and blur, `?blur=.6` lighter blur, `?leaves=0` R19 leaves, `?sculpt=0` R18 models, `?el=` camera angle. The low setting (`?q=low`) keeps the R18 models.
