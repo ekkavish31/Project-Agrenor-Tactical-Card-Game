@@ -103,7 +103,7 @@
     if (now > approach.next) { approach.next = now + 450; CTX.go(a.u, a.v) }
   }
   function talkTo(a) {
-    if (root.PlaceTalk) { a.goal = null; a.path = null; root.PlaceTalk.open(a, CTX?.hero, faceTo); return }   /* v98.1586 · js/place-talk.js: the full window (gifts, recruit …) */
+    if (root.PlaceTalk) { a.goal = null; a.path = null; root.PlaceTalk.open(a, CTX?.hero, faceTo); return }   /* v98.1587 · js/place-talk.js: the full window (gifts, recruit …) */
     {
       let quest = false; try { if (parent !== window) quest = !!parent.Story?.talked?.(a.p.id) } catch (e) { } if (quest) return;   /* v98.664 · quest step: the scene plays, no speech bubble */
       const Lf = L(), C = CLK(), S = Lf.save(), per = C.period(C.read().hour);

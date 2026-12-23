@@ -16,9 +16,6 @@ from math import *
 import numpy as np,random
 from talchor_roof import surface,swept
 MASTER_GREEN=('3c5541 4d6247 52694a 394e40 45624c 607151 465744'.split(),['3c5140','51664b','566b50','334239'])
-# regional builders name extra colours per atlas cell (tools/buildings/agrenor_parts.py); the R18 copy of the parts lacks the tables
-for k,v in dict(TYP={},PLASTERS=set(),GRAINS=set()).items():
- if not hasattr(ap,k):setattr(ap,k,v)
 RIDGE_CLAY='9c5738 aa6040 b66a40 733b2c'.split()
 ROOFS=[];LOW=[];CLAY=os.environ.get("AGRENOR_CLAY")=="2";NAME=""   # R20: r20.py adds its parts
 def frame(m):return m.X,m.Y,m.A,m.B
@@ -140,6 +137,8 @@ def patch(ns):
  if 'brace' in ns and 'tw' in ns:
   ns['brace']=lambda xa,za,xb,zb,y=-.07:swept(ap,[(xa+(xb-xa)*t+(1 if zb>za else -1)*-.10*(zb-za)*4*t*(1-t)*(1 if xb>xa else -1),y,za+(zb-za)*t) for t in np.linspace(0,1,9)],.19,.16,'ae6532')
  if callable(ns.get('hip')) and 'hroof' in ns:ns['hip']=lambda w,d,z,s,tile=.34,caps=True:hip18(ap,w,d,z,s,.40,caps)
+ elif callable(ns.get('hip')) and 'tri_courses' in ns:   # market_hall has its own: hip(cx,cy,z,w,d,h)
+  import talchor_towns;ns['hip']=lambda cx,cy,z,w,d,h,tile=.34:talchor_towns.hip_roof(cx,cy,z,w,d,h)
 def setup():
  ap.box=bowed(ap,_box);ap.solid=fitted(ap,ap.solid);ap.RIDGE[:]=RIDGE_CLAY;ap.roof=hook_roof(ap,ap.roof_linear);e=ap.emit
  def emit(*a,**k):
@@ -148,7 +147,8 @@ def setup():
   if DRESS:dress(sum(map(ord,a[0])))
   settle(ap);LOW.clear();return e(*a,**k)
  ap.emit=emit
- import kit,market,villager,landmarks
+ import kit,market,villager,landmarks,towns3,talchor_towns
+ towns3.hip_roof,towns3.cone_roof,towns3.dormer_cone=talchor_towns.hip_roof,talchor_towns.cone_roof,talchor_towns.dormer_cone;towns3.PARTS['museum']=talchor_towns.museum(towns3.museum)
  for st in kit.STYLES.values():
   if st['ridge'][0]=='c3592b':st['ridge']=RIDGE_CLAY
  for m in (kit,market,villager,landmarks):patch(m.__dict__)
@@ -168,7 +168,7 @@ def dress(seed):
   n/=l;k=0 if abs(n[0])>.98 else 1 if abs(n[1])>.98 else None
   if k is None:continue
   planes.setdefault((k,round(float(p[k]),2)),[]).append((p,q,r,l/2))
- made=[0,0,0,0];full=[]
+ made=[0,0 if RUBBLE else 99,0,0];full=[]
  for (k,off),tris in sorted(planes.items(),key=lambda t:-sum(x[3] for x in t[1])):
   if sum(t[3] for t in tris)<5:continue
   T=np.array([t[:3] for t in tris]);u=T[:,:,1-k];z=T[:,:,2];mid=P[:,k].mean()
@@ -222,7 +222,7 @@ def dress(seed):
     for j in range(n):ap.flowers(.13*sin(j*1.37),-.24-.02*sin(j),.2+j*.31,.42*(1.15-.55*j/n))
     made[2]+=1;break
  ap.axis()
-DRESS=False
+DRESS=False;RUBBLE=True
 def source(name):
  for p in PATHS:
   f=p/(name+'.py')
@@ -231,20 +231,29 @@ def source(name):
 def run(name,args):
  f=source(name);sys.argv=[str(f)]+args;ns={'__name__':'__main__','__file__':str(f)}
  s=f.read_text();mark="if __name__=='__main__'"
- if name in('kit','market','villager','landmarks'):   # run the patched module itself, so its imports and it share one state
+ if name in('kit','market','villager','landmarks','towns3'):   # run the patched module itself, so its imports and it share one state
   ns=sys.modules[name].__dict__;ns['__name__']='__main__';s=s[s.index(mark):]
   exec(compile(s,str(f),'exec'),ns);return
- i=s.index(mark);exec(compile(s[:i],str(f),'exec'),ns);patch(ns);exec(compile(s[i:],str(f),'exec'),ns)
+ import talchor_towns;s=talchor_towns.fixed(name,s)
+ if name=='market_hall' and args[0]=='lakenhold':sys.modules['kit'].cone_roof=talchor_towns.cone_roof
+ i=s.index(mark);exec(compile(s[:i],str(f),'exec'),ns);patch(ns)
+ town={'temples':'temple','healer':'healer','item_shops':'shops'}.get(name)
+ if town and args[0]!='fernvale':ns['RECIPE_NAME']=args[0];getattr(talchor_towns,town)(ns)
+ exec(compile(s[i:],str(f),'exec'),ns)
 def guild(recipe):
  """guild.py carries its own copy of the primitives and builds at import: feed it the R18 box and roofs, then emit through the parts"""
  f=source('guild');s=f.read_text();s=s[:s.index("site['name']=RC['name']")]
  m=types.ModuleType('guild_r18');m.__file__=str(f);sys.modules['guild_r18']=m;sys.argv=[str(f),recipe]
  a,b=s.index('def elevation('),s.index('def cyl(')
- m.r18=lambda:guild_patch(m)
- exec(compile(s[:a]+'\nr18()\n'+s[a:],str(f),'exec'),m.__dict__)
+ import talchor_towns;m.r18=lambda:guild_patch(m)
+ b=s.index('def crest(');m.r18_blocks=lambda:talchor_towns.guild_blocks(m) if recipe!='fernvale' else None
+ exec(compile(s[:a]+'\nr18()\n'+s[a:b]+'\nr18_blocks()\n'+s[b:],str(f),'exec'),m.__dict__)
+ if recipe!='fernvale':talchor_towns.take(m);return ap.emit('Guild-'+recipe,m.RC['name'])
  for k in ('V','C','F','UV','lamps'):getattr(ap,k)[:]=getattr(m,k)
  ap.site.clear();ap.site.update(m.site);settle(ap);LOW.clear();ap.axis();ap.emit('Guild-v1',"Fernvale Adventurers' Guild")
 def guild_patch(m):
+ if m.RECIPE!='fernvale':
+  import talchor_towns;m.roof=talchor_towns.guild_roofs(m);return
  m.red=list(m.TILES);m.slate[:]=MASTER_GREEN[0];m.TILES[:]=MASTER_GREEN[0];m.TILESET=set(MASTER_GREEN[0]);m.red=m.TILES
  plain=m.box;m.RIDGE=MASTER_GREEN[1]
  for c in MASTER_GREEN[1]:m.TILESET.add(c)
@@ -254,6 +263,11 @@ def guild_patch(m):
   p=surface(m,w,d,z,s,.38 if w*d>40 else .34);ROOFS.append((*frame(m),p))
  m.roof=roof
 if __name__=='__main__':
+ sys.modules['r18_run']=sys.modules['__main__']   # talchor_towns uses this very module, with its ROOFS and LOW
  name,args=sys.argv[1],sys.argv[2:];NAME=args[0] if args else name;setup();import kit   # hooks first: kit copies the shared parts when it is imported
- DRESS=name in('villager','forge') or (name=='kit' and args[0] not in kit.KIT_PROPS and args[0]!='fountain-a')
- guild(args[0]) if name=='guild' else run(name,args)
+ DRESS=name in('villager','forge','item_shops','regional_houses') or (name=='kit' and args[0] not in kit.KIT_PROPS and args[0]!='fountain-a')
+ RUBBLE=not(name=='item_shops' and args[0] in('willowshore','thornwatch'))   # boards and logs: no plaster to fall off
+ import talchor_towns
+ if CLAY:
+  import r20;r20.CRAFTS.update({k.split('-',1)[1] if k==name+'-'+args[0] else k:v for k,v in talchor_towns.CRAFTS.items()})
+ guild(args[0]) if name=='guild' else talchor_towns.inn(args[0]) if name=='inn' else run(name,args)

@@ -42,7 +42,8 @@
     }
     return true;
   }
-  function canStand(u, v, unit) { const c = cells().get(key(u, v)); return !!c && c.k !== 'blocked' && !c.big && !(FH()?.map?.water?.[idx(u, v)]) && !unitAt(u, v, unit) && Math.abs(u) <= Rr() && Math.abs(v) <= Rr() }
+  function ground(u, v) { const c = cells().get(key(u, v)); return !!c && c.k !== 'blocked' && !c.big && !(FH()?.map?.water?.[idx(u, v)]) && Math.abs(u) <= Rr() && Math.abs(v) <= Rr() }
+  const canStand = (u, v, unit) => ground(u, v) && !unitAt(u, v, unit);
 
   /* ---------- operations ---------- */
   const invert = o => o.t === 'prop-move' ? { ...o, from: o.to, to: o.from } : o.t === 'prop-del' ? { ...o, t: 'prop-add' } : o.t === 'prop-add' ? { ...o, t: 'prop-del' } : { ...o, from: o.to, to: o.from };
@@ -69,7 +70,10 @@
   function spawnsNow() { const s = sides(), f = u => ({ u: u.u, v: u.v, dir: u.dir }); return { ally: s.ally.map(f), enemy: s.enemy.map(f) } }
   function placeSpawns(sp) {
     if (!sp) return; const s = sides();
-    for (const side of ['ally', 'enemy']) (sp[side] || []).forEach((p, i) => { const u = s[side][i]; if (!u) return; if (!canStand(p.u, p.v, u)) return; run({ t: 'unit', id: u.id, from: { u: u.u, v: u.v, dir: u.dir }, to: { u: p.u, v: p.v, dir: p.dir || u.dir } }, false) });
+    /* everyone moves at once: before this they stand on random cells, so one may be standing on another's saved cell. Only those who stay put block a cell. */
+    const taken = new Set(); let jobs = ['ally', 'enemy'].flatMap(side => (sp[side] || []).map((p, i) => ({ p, u: s[side][i] }))).filter(j => j.u && ground(j.p.u, j.p.v) && !taken.has(key(j.p.u, j.p.v)) && taken.add(key(j.p.u, j.p.v)));
+    for (let n = -1; n !== jobs.length;) { n = jobs.length; const moving = new Set(jobs.map(j => j.u)), stay = (stateOf()?.units || []).filter(u => u.hp > 0 && !moving.has(u)); jobs = jobs.filter(j => !stay.some(u => u.u === j.p.u && u.v === j.p.v)) }
+    for (const { p, u } of jobs) run({ t: 'unit', id: u.id, from: { u: u.u, v: u.v, dir: u.dir }, to: { u: p.u, v: p.v, dir: p.dir || u.dir } }, false);
   }
 
   /* ---------- assets: drafts in this browser, then the files ---------- */

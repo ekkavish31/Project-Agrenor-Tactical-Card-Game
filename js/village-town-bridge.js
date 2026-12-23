@@ -83,7 +83,7 @@ const CORE=['market','forge','home','guild'];   /* v98.585 · + guild */
 function arrived(id,map,info={}){if(id.startsWith('exit:')){openWorld();return}if(busy||devActive||s.mode==='battle'){send({type:'place',id,ok:false,message:'รอให้กิจกรรมปัจจุบันเสร็จก่อน',actions:[]});return}
  // v94: the hero's own house (an editor place) is home; editor houses with an empty sub-map and every non-core place open the living interior
  if(info.name&&/บ้านของเรา|บ้านเรา/.test(info.name))id='home';
- if(info.placeId==='custom-mvq8veu1'&&!(placeMaps()[map]?.stations||[]).length){id='guild';map=''}   /* v98.1586: the guild building (an editor place with an empty map) opens the guild hall: desks with staff, 3D */
+ if(info.placeId==='custom-mvq8veu1'&&!(placeMaps()[map]?.stations||[]).length){id='guild';map=''}   /* v98.1587: the guild building (an editor place with an empty map) opens the guild hall: desks with staff, 3D */
  {const why=window.Story?.placeLock?.([id,info.placeId],info.name);if(why){if(!window.Story?.sibBlock?.(why))villageDialog('ยังไม่ถึงเวลา','<p>'+why.replace(/[<>&]/g,'')+'</p>');send({type:'place',id,ok:false,message:'',actions:[]});return}}
  const real=info.placeId||id,emptyMap=map&&!(placeMaps()[map]?.stations||[]).length;
  if(!CORE.includes(id)||(info.custom&&emptyMap&&id!=='home')){if(id==='square'||real==='square'){send({type:'place',id,ok:false,message:'ลานกลางหมู่บ้าน',actions:[]});return}enterPlace(real,'',info.name||real);sync();return}

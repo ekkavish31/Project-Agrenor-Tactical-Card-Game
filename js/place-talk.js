@@ -1,4 +1,4 @@
-/* v98.1586 · PlaceTalk — the full conversation window inside a walkable sub-map (village-place.html): chat · gifts · recruit · teach · hired work.
+/* v98.1587 · PlaceTalk — the full conversation window inside a walkable sub-map (village-place.html): chat · gifts · recruit · teach · hired work.
    The rules are those of js/place-services.js, the same as in the older rooms (js/interior.js). Used by js/place-people.js where PLACES names the place;
    elsewhere a villager answers with a speech bubble. The Fernvale guild came first: its door used to lead to an interior.js room with this window. */
 (function (root) {

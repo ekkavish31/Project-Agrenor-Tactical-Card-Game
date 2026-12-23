@@ -16,6 +16,14 @@ FARM=['farm-'+k for k in 'barn barn-ruin coop coop-ruin pond gate fence-broken-a
 SPECIAL.update({n:('farm_r18',n,n) for n in FARM})
 SCAPE=['scape-'+k for k in 'pier pier-wide bridge-timber bridge-foot bridge-stone quay bollard retaining stairs rail rail-buffer crystals ore-scale bonfire log-seat beacon crane barge ferry washhouse slipway lilies'.split()]   # bridges, quays and town centres (23 Dec 2026)
 SPECIAL.update({n:('scape_r20',n,n) for n in SCAPE})
+# the other Talchor towns' own buildings (builders/talchor_towns.py): inn, shop, forge, healer, guild, market, temple, landmarks
+TOWNS='brookmere willowshore deepcairn thornwatch northgate lakenhold'.split()
+SPECIAL.update({'building-inn-'+t:('inn',t,'Inn-'+t) for t in TOWNS})
+SPECIAL.update({'building-shop-'+t:('item_shops',t,'building-shop-'+t) for t in TOWNS if t!='northgate'})
+SPECIAL.update({f'building-{k}-{t}':(b,t,f'{o}-{t}') for k,b,o,ts in (('forge','forge','Forge','deepcairn northgate lakenhold'),('healer','healer','Healer','northgate'),('guild','guild','Guild','thornwatch lakenhold'),
+ ('market','market_hall','Market','lakenhold haven'),('temple','temples','Temple','lakenhold northgate')) for t in ts.split()})
+SPECIAL.update({f'building-{m}':('towns3',a,'Town-'+a) for m,a in (('lakenhold-museum','museum'),('lakenhold-arcane-tower','arcane-tower'),('willowshore-ferry-shelter','ferry-shelter'))})
+SPECIAL.update({'building-'+k:('regional_houses',k,'Kit-'+k) for k in ('tal-bay','tal-semi')})
 REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
