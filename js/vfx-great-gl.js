@@ -270,7 +270,7 @@ void main(){
   }
   const P = {}, PAL = Object.fromEntries(Object.entries(EL).map(([k, d]) => [k, { u_deep: [...d.pal[0], 1], u_mid: [...d.pal[1], 1], u_hot: [...d.pal[2], 1], u_rock: [...d.pal[3], 1] }]));
   const program = k => P[k] || (EL[k] && root.EvolveGL?.HEAD && root.VfxGL ? P[k] = root.VfxGL.make({ frag: root.EvolveGL.HEAD + source(k) }) : null);
-  function dim(g, k) { if (k <= .005) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.fillStyle = '#080610'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore() }
+  function dim(g, k) { if (k <= .005) return; if (root.FieldImpact) root.FieldImpact.dim = k; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.fillStyle = '#080610'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore() }
   /* sparks of the element thrown up by the finishing burst, sinking slowly over the whole area */
   function motes(g, kind, b, T, s, n) {
     if (b <= 0) return; const c = EL[kind].pal, css = v => 'rgb(' + v.map(x => Math.round(255 * Math.min(1, x / 1.7))).join(',') + ')', A = css(c[1]), B = css(c[2]);

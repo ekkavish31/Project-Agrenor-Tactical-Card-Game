@@ -98,6 +98,11 @@ If the place is not ready in 12 seconds the fight starts in 2D and changes over 
 - Blocked cells get no red tint in R19; the shape has to say it.
 - Build time on a real graphics card has not been measured. The cloud machine needs 10–18 seconds per view and says nothing about it.
 
+## Free camera (prototype, user's direction of 23 Dec 2026)
+
+Three views (24° default, 36°, bird's eye with portraits), turned by hand, no turn buttons. Behind `?cam=3d` until the user approves it: `js/field-live.js` (camera, input), `js/field-live-gl.js` (drawing), `css/field-live.css` (HUD).
+A field seen this way can be looked at from every side: model the backs of things too. At 24° more ground hides behind walls than at 36°, so keep tall blocks off the cells a plan depends on.
+
 ## Finish
 
 Raise the version when the game changes, record it in `docs/TODO.md` and at the end of `docs/CHANGELOG-TH.md`, send the user the four views and a fight picture,
