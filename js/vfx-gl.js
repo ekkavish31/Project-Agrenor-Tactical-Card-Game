@@ -346,33 +346,36 @@ void main(){
   float fromPalm=plane(px-caster,dir),traveled=length(center-caster);
    float big=flight>.5?u_ball:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger (level 2), so the shot reads at battle zoom */
   float lag=(traveled-fromPalm)/big,side=dot(px-center,normal)/big;
-  float forwardMask=smoothstep(0.,2.5,fromPalm);
   if(flight>.5){
    // The long axis follows the shot direction. The tapered shoulder opens into its wake.
    q=vec2(-lag/19.,side/11.);
-   if(fromPalm>=0.&&lag>=-24.&&lag<u_dist&&abs(side)<60.){
-    float d=max(lag,0.),u=d/u_dist,endFade=1.-smoothstep(.63,1.,u);
+   // The tail is never longer than the way the ball has flown: near the hand it is drawn together and runs out
+   // to a point there, instead of being cut off straight (short shots showed the cut).
+   float room=max(traveled/big,1.),along=max(lag,0.)/room;
+   if(along<1.&&lag>=-24.&&abs(side)<60.){
+    float full=min(u_dist,360.),d=max(lag,0.),squeeze=max(1.,full/room),u=d*squeeze/max(u_dist,full),endFade=1.-smoothstep(.63,1.,u);
+    float point=sqrt(max(0.,1.-along))*(1.-.55*smoothstep(.25,1.,along)),tip=1.-smoothstep(.70,1.,along);
     float age=t-.90;
     // A pulse of hot gas leaves the head and rolls down the tail. The phase
     // travels in head-local space; the time envelope remains visible in a single short flight.
     float flutter=smoothstep(4.,82.,d);
     float roll=sin(d*.033-age*33.)+.42*sin(d*.061-age*46.+.8);
-    float centerline=flutter*(10.+3.*u)*roll*(1.-.55*u);
-    float width=mix(10.7,1.45,smoothstep(0.,.58,u))*(1.+.19*flutter*cos(d*.045-age*38.));
+    float centerline=flutter*(10.+3.*u)*roll*(1.-.55*u)*tip;
+    float width=mix(10.7,1.45,smoothstep(0.,.58,u))*(1.+.19*flutter*cos(d*.045-age*38.))*point;
     float n=fbm(vec3(d*.045-age*18.,(side-centerline)*.10,age*3.));
     float warp=centerline+(n-.5)*width*.70;
-    float cap=smoothstep(-23.,1.,lag)*forwardMask*endFade;
+    float cap=smoothstep(-23.,1.,lag)*endFade*(1.-smoothstep(.82,1.,along+(n-.5)*.22));
     float wake=exp(-abs(side-warp)/width*2.)*smoothstep(.22,.69,n)*exp(-d*.008);
     sum+=vec3(3.2,.39,.032)*wake*cap;
     for(int k=0;k<3;k++){
      float j=float(k);
      float len=(156.+j*102.)*(1.+.14*sin(age*(23.+2.*j)+j));
-     float fraction=d/len;
+     float fraction=d*squeeze/len;
      if(fraction<1.){
       float phase=d*(.035+.009*j)-age*(37.+6.*j)+j*2.1;
-      float offset=(j-1.)*(6.+3.*sin(phase*.65))*(1.-fraction);
-      float lick=sin(phase)*(.6+5.5*flutter)+sin(phase*1.65+j)*2.8*flutter;
-      float v=(side-warp-offset-lick)/max(2.,width*(.69+.31*(1.-fraction)));
+      float offset=(j-1.)*(6.+3.*sin(phase*.65))*(1.-fraction)*point;
+      float lick=sin(phase)*(.6+5.5*flutter)+sin(phase*1.65+j)*2.8*flutter;lick*=tip;
+      float v=(side-warp-offset-lick)/max(1.2,width*(.69+.31*(1.-fraction)));
       vec2 uv=vec2(.5+v*.41,1.-fraction);
       vec3 fire=painted(uv,3.6+1.29*sin(age*(24.+j*3.)-fraction*8.+j));
       sum+=fire*vec3(2.65,1.32,.65)*cap*(1.-smoothstep(.72,1.,fraction));
@@ -386,7 +389,7 @@ void main(){
   if(length(q)<2.){
    vec3 e;float a;orb(q,t,e,a);
    if(u_rock>.5&&flight>.5){float crust=smoothstep(.40,.56,fbm(vec3(q*2.6+vec2(t*3.,0.),t*1.6)));e*=mix(1.,.13,crust*(1.-smoothstep(.75,1.15,length(q))));}   // level 5: a glowing rock, dark crust with fire in its cracks
-   float fade=charge>.5?smoothstep(.18,.34,t):forwardMask;
+   float fade=charge>.5?smoothstep(.18,.34,t):1.;
    sum+=(e*.8+vec3(5.,4.5,3.25)*bell(q*1.8)*(1.-.93*u_rock*flight))*fade;if(u_rock*flight>.5)sum*=1.-.62*(1.-smoothstep(.55,1.05,length(q)));trans*=1.-a*fade;
   }
   vec2 halo=(px-center)/(vec2(83.,73.)*big);sum+=vec3(1.9,.36,.025)*exp(-dot(halo,halo)*2.9)*.055*(charge>.5?ch:1.);
