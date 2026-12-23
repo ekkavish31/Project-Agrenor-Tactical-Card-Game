@@ -1,4 +1,4 @@
-// R20 (23 Dec 2026, named and approved by the user): the item shop of Fernvale and what stands round it, sculpted as clay piece by piece.
+// R20 (23 Dec 2026, named and approved by the user): the item shop and the forge of Fernvale and what stands round them, sculpted as clay piece by piece.
 //   await sculptPieces(THREE, loader, MODELS)      after r18.materials(): swaps the models that have a clay version
 //   makeBlobs(THREE)                               grass, leaves and flowers on the ground as small pressed pieces (used by r18.js)
 import { lumpTexture } from './clay.js';
@@ -36,7 +36,10 @@ export function clayMaterial(THREE, o = {}) {
 // Trees stay as in R19: the user finds them prettier than both clay versions (23 Dec 2026).
 export const PIECES_DIR = 'assets/village-town/3d-clay2/';
 export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
-  'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post'];
+  'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post',
+  // 23 Dec 2026 · the forge and its yard
+  'building-forge-fv', 'forge-anvil', 'forge-bench', 'forge-quench', 'forge-grindstone', 'forge-coal', 'forge-weapons', 'kit-anvil-stand', 'kit-quench-barrel', 'kit-sign-forge', 'street-woodpile', 'street-wheelbarrow', 'trade-trade-chest',
+  'hero-barrel', 'hero-crate', 'hero-crate-stack', 'hero-sack', 'hero-bush', 'mira-flower-bush', 'wall-fence-wood', 'wall-fence-wood-1', 'wall-fence-wood-post'];
 const unpack = async url => { const r = await fetch(url); if (!r.ok) return null; const b = await r.arrayBuffer(), u = new Uint8Array(b); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b };
 
 /** from the town's wall material (its atlas pictures and weathering stay): colour calm like kneaded clay, the painted lines as a dark wash in the grooves, deeper relief */
