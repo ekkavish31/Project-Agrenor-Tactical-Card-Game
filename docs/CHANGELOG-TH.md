@@ -11440,3 +11440,10 @@ v35b: เปลี่ยนการหมุนสนามจาก crossfade 
 - ของในลานและรั้วไม้ 15 โมเดลปั้นแบบเดียวกัน · รุ่นเดียวกันที่อยู่จุดอื่นของเฟิร์นเวลเปลี่ยนตาม
 - แสงเตาไม่จ้าจนขาวตอนกลางคืน
 - สกิล `create-agrenor-building` และ `agrenor-building-kit` ยึดโมเดล 3D ในเมืองเป็นแบบ เลิกอ้างอิงภาพ 2D เดิม
+
+## v98.1574 · 23 ธ.ค. 2026 · เตรียมขึ้นเว็บที่ Cloudflare (ช่วงทดลอง)
+
+- เพิ่ม workflow **Deploy game to Cloudflare** (สั่งเอง) ขึ้นเว็บทั้งชุดที่ Cloudflare Workers Static Assets เพราะเว็บ 941 MB ใกล้เพดาน 1 GB ของ GitHub Pages · GitHub Pages และ PMD ยังทำงานเหมือนเดิม
+- `wrangler.jsonc` + `_redirects`: ที่อยู่หน้าเว็บคง `.html` ไว้ (โค้ดเกมตรวจชื่อหน้า) และ `/` เปิดหน้าเกม · `_headers`: `assets/` แคช 10 นาทีเท่า GitHub Pages
+- `tools/check-deploy.cjs`: ตรวจเว็บที่ขึ้นแล้วเทียบกับ `_site/` · `tools/build-site.cjs` เตือนเมื่อเกิน 16,000 ไฟล์
+- คู่มือ `docs/CLOUDFLARE-TH.md` แทน `docs/CLOUDFLARE-PAGES-TH.md` · ไม่แตะโค้ดเกม
