@@ -8,6 +8,6 @@ console.log('loaded',(Date.now()-t0)/1000);await p.evaluate(()=>{window.__hold=t
 for(const [i,v] of views.entries()){const [x,z,turn,ppu,night]=v.split(',').map(Number);const t=Date.now();
  await p.evaluate(a=>window.V3D.look(a.ppu?a:{...a,ppu:undefined}),{x,z,turn:turn||0,ppu:ppu||0,night:night||0});
  for(let k=0;k<2;k++)await p.evaluate(()=>{const f=window.__q.splice(0);f.forEach(g=>g(performance.now()))});
- await p.screenshot({path:`${out}-${i}.jpg`,type:'jpeg',quality:88});console.log(v,(Date.now()-t)/1000)}
+ await p.screenshot({timeout:120000,path:`${out}-${i}.jpg`,type:'jpeg',quality:88});console.log(v,(Date.now()-t)/1000)}
 console.log(JSON.stringify(await p.evaluate(()=>window.V3D.info())));
 if(errs.length)console.log('ERR',[...new Set(errs)].slice(0,6).join('\n'));await b.close()})().catch(e=>{console.error(e.message);process.exit(1)});
