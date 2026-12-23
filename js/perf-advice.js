@@ -9,7 +9,7 @@
   function gpu(name) {
     name = String(name || ''); const soft = !name || /swiftshader|llvmpipe|software|basic render/i.test(name);
     const weak = !soft && /intel/i.test(name) && !/\barc\b/i.test(name) || /radeon\(?(tm)?\)? (vega \d+ )?graphics/i.test(name);
-    return { name: name.replace(/^ANGLE \((.*)\)$/, '$1') || 'ไม่พบ WebGL', soft, weak };
+    return { name: name.replace(/^ANGLE \((.*)\)$/, '$1').replace(/^[^,]*, (?=.*,)/, '').replace(/ \(0x[0-9a-f]+\)/ig, '').replace(/ (Direct3D|vs_|ps_|D3D|OpenGL Engine).*$|,.*$/i, '') || 'ไม่พบ WebGL', soft, weak };
   }
   const level = s => !s || !s.frames ? 'bad' : s.fps >= GOOD && s.low1 >= LOW ? 'good' : s.fps >= PLAY ? 'ok' : 'bad';
   const limit = s => !s ? null : s.gpu != null && s.gpu > BUSY && s.gpu >= s.cpu ? 'gpu' : s.cpu > BUSY ? 'cpu' : null;

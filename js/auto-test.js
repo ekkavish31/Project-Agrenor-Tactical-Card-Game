@@ -15,6 +15,8 @@
   async function until(what, fn, sec) { const end = performance.now() + sec * 1000 * SLOW; for (;;) { let v = null; try { v = fn() } catch (e) { } if (v) return v; if (performance.now() > end) throw Error(what + ' ไม่เกิดขึ้นใน ' + sec * SLOW + ' วินาที'); await wait(150) } }
   const T = () => window.VillageTown, town = () => T().frame.contentWindow, V = () => town().V3D, inTown = () => T().getScene() === 'town' && !T().onWorld() && !!V();
   const quiet = () => !document.querySelector('dialog[open],#cutscene,#questAnnouncement,#gameDialog,#itemGet,#npcTalk:not([hidden])') && !town().document.querySelector('dialog[open],#npcTalk:not([hidden])');
+  /* walk to a place; a talk or a window met on the way ends the walk, so set out again when the hero stands still */
+  let left = 0; const setOut = P => { if (inTown() && quiet() && !town().eval('path.length') && performance.now() - left > 4000) { left = performance.now(); V().goPlace(P) } };
   /* frames of one part of the round, counted in the page that draws it */
   const speed = {};
   async function timed(name, w, job) { const M = w.BenchMeter; M?.start(); try { return await job() } finally { try { const r = M?.stop(); if (r?.frames) (speed[name] ||= []).push(...r.dts) } catch (e) { } } }
@@ -34,7 +36,7 @@
     ['เข้าและออกจากอาคาร', async () => {
       const seen = []; for (const key of ['inn', 'market', 'shop']) {
         const P = V().PLACES.find(p => p.key === key); if (!P) continue; await until('กลับมาในเมือง', () => inTown() && quiet(), 40);
-        V().goPlace(P); await until('เข้า' + P.name, () => /^place:/.test(T().getScene()) && T().isMarketReady(), 90); const w = T().marketFrame.contentWindow; await wait(1200); await timed('ในอาคาร', w, () => wait(2500));
+        await until('เข้า' + P.name, () => /^place:/.test(T().getScene()) ? T().isMarketReady() : void setOut(P), 90); const w = T().marketFrame.contentWindow; await wait(1200); await timed('ในอาคาร', w, () => wait(2500));
         /* out through the door like a player: the room's own exit, or the walk to the gate of a sub-map */
         const out = () => { const x = w.Interactables?.all().find(i => i.kind === 'exit'); if (w.PlaceGuide) w.PlaceGuide.toExit(); else x?.run() }; await until('ออกจาก' + P.name, () => { if (inTown()) return true; if (performance.now() - (out.at || 0) > 6000) { out.at = performance.now(); out() } return false }, 60); seen.push(P.name) }
       if (!seen.length) throw Error('ไม่พบอาคารที่เข้าได้'); return seen.join(' · ') }],
@@ -46,7 +48,7 @@
         const word = { win: 'ชนะ', lose: 'แพ้', flee: 'หนี' }[res.outcome] || res.outcome; return word + ' ใน ' + (res.turns || '?') + ' เทิร์น · ' + (flat ? 'สนามรบยังเป็นภาพ 2D' : 'สนามรบ 3D หมุนกล้องได้') }
       finally { removeEventListener('message', on); fr.remove(); window.VictoryScreen?.fightUI?.(false) } }],
     ['ออกไปแผนที่โลก', async () => {
-      await until('กลับมาในเมือง', () => inTown() && quiet(), 40); const G = V().PLACES.find(p => p.gate); V().goPlace(G); const w = await until('แผนที่โลก', () => T().onWorld() && T().frame.contentWindow.WorldMap && T().frame.contentWindow, 90); await wait(2000);
+      await until('กลับมาในเมือง', () => inTown() && quiet(), 40); const G = V().PLACES.find(p => p.gate); const w = await until('แผนที่โลก', () => { if (!T().onWorld()) return void setOut(G); return T().onWorld() && T().frame.contentWindow.WorldMap && T().frame.contentWindow }, 90); await wait(2000);
       const M = w.WorldMap, at = { ...M.state().pos }, moved = () => { const p = M.state().pos; return p.c !== at.c || p.r !== at.r };
       await timed('แผนที่โลก', w, async () => { const near = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1]]; for (const [c, r] of near) { if (moved()) break; if (!M.busy() && !M.modal()) M.step({ c: at.c + c, r: at.r + r }); await wait(1800 * Math.min(3, SLOW)) } await until('ตัวเอกเดินบนแผนที่', moved, 20) }); return 'เดินบนแผนที่ได้' }]
   ];

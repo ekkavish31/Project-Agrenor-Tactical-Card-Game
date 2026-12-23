@@ -245,7 +245,7 @@
     win.innerHTML = `<div class="hd"><span>🛠 Developer</span><small>Ctrl+Shift+D</small><button class="x" title="ปิดหน้าต่าง (เล่นแทนยังทำงานต่อ)" aria-label="ปิด">✕</button></div>
 <div class="row"><button data-m="play" title="ให้เกมเล่นแทนผู้เล่น ความเร็วปกติ">▶ เล่นแทน</button><button data-m="fast" title="เล่นแทนแบบเร่ง: กดเร็ว · ต่อสู้ ×3">⏩ เร่ง</button><button data-m="" title="หยุดเล่นแทน">⏹ หยุด</button></div>
 <button class="perf" title="วัด fps · การกระตุก · INP · เวลาโหลด · การ์ดจอ แล้วคัดลอกผลได้">📊 ตรวจประสิทธิภาพ</button>
-<div class="row two"><button data-go="perf" title="เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วสรุปว่าเครื่องนี้เล่นไหวไหม">ตรวจทุกฉาก 3D</button><button data-go="loop" title="ให้เกมเดิน คุย เข้าอาคาร และสู้จนจบเอง บนสำเนาเซฟ">ทดสอบเล่นครบวงจร</button></div>
+<div class="row two"><button data-go="perf" title="เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วสรุปว่าเครื่องนี้เล่นไหวไหม">ตรวจฉาก 3D</button><button data-go="loop" title="ให้เกมเดิน คุย เข้าอาคาร และสู้จนจบเอง บนสำเนาเซฟ">ทดสอบครบวงจร</button></div>
 <div class="st" aria-live="polite"></div><div class="hint">เล่นแทน: กดบทสนทนา · เลือกตัวเลือกแบบสุ่ม · ต่อสู้ด้วย Auto · เดินตาม ◆ เควส · ไม่มีเควสจะเดินเล่น คุย และเข้าอาคาร</div>`;
     document.body.append(win);
     win.querySelector('.x').onclick = () => toggle(false);
