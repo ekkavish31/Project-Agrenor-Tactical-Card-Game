@@ -12,6 +12,8 @@ const heroName=()=>{try{return (typeof s!=='undefined'&&s.village?.heroName)||'�
 const sibName=()=>{try{return (typeof s!=='undefined'&&s.village?.siblingName)||(root.HeroVariant?.get?.()==='female'?'พี่ชาย':'น้องสาว')}catch{return 'น้องสาว'}};   /* v98.995 · fallback by role (the elder brother / the younger sister), never a bare 'น้อง' */
 /* v98.230 · {hero} lead's name · {sib} the other hero · {sibrel} พี่ชาย (when you play the sister) / น้องสาว (when you play the brother) · {polite} ครับ / ค่ะ by the lead's look */
 const leadFemale=()=>{try{return root.HeroVariant?.get?.()==='female'}catch{return false}};
+/* v98.1580 · kier:true on a line = about Kier as the companion of this trip: left out when somebody else (Bram …) was hired instead */
+const kierGoes=()=>{try{const o=(s.village.party||[]).map(p=>p.key).filter(k=>k!=='sib');return !o.length||o.includes('kier')}catch{return true}};
 const polite=()=>{try{return root.HeroVariant?.get?.()==='female'?'ค่ะ':'ครับ'}catch{return 'ครับ'}};
 /* v98.585 · the two siblings by ROLE, whichever one the player leads: B = the elder brother (the late riser), S = the younger sister (always ready first).
    who:'B' / who:'S' on a line is resolved to 'hero' or 'sib'; {Bn} {Sn} their names · {S2B} how the sister calls him (พี่…) · {B2S} how he calls her · {Bp}/{Sp} ครับ/ค่ะ
@@ -113,7 +115,7 @@ async function showCard(card){const c=$('.cs-card');c.querySelector('small').tex
 function applyLine(line){line=root.VillagePaintedArt?.scene(line)||line;if(line.art)setArt(line.art);else if(line.bg){setArt(null);setBg(line.bg,line.pan)}if(line.tint!=null||line.fx)setLook({tint:line.tint,fx:line.fx??[...parts.kinds]});if(line.flash)flash(line.flash===true?null:line.flash);if(line.shake)shake(line.shake==='big');if(line.burst)burst(line.burst===true?{}:line.burst)}
 function play(scene){if(!scene)return Promise.resolve();scene=root.VillagePaintedArt?.scene(scene)||scene;if(playing)return playing.then(()=>play(scene));
  build();playing=new Promise(async resolve=>{
-  const lines=(scene.lines||[]).filter(l=>!l.lead||(l.lead==='sister')===leadFemale()).map(l=>l.who==='B'||l.who==='S'?{...l,who:roleWho(l.who)}:l);let i=-1,done=false,busy=false;
+  const lines=(scene.lines||[]).filter(l=>(!l.lead||(l.lead==='sister')===leadFemale())&&(!l.kier||kierGoes())).map(l=>l.who==='B'||l.who==='S'?{...l,who:roleWho(l.who)}:l);let i=-1,done=false,busy=false;
   try{await Promise.all([Promise.all([...el.querySelectorAll('.cs-ib img')].map(im=>im.decode().catch(()=>{}))),root.StoryActors?.preload?.(lines,speaker),root.VillagePaintedArt?.preload([scene.bg,...lines.map(l=>(root.VillagePaintedArt?.scene(l)||l).bg)])])}catch(e){}   /* v98.621 · portraits are decoded before the scene opens */
   /* v98.1335 · CvstS (scene.mode:'S' = semi): no backdrop, no letterbox — the map the hero stands on is the scene and the portraits talk over it · CvstF (default) = full-screen backdrop + portraits */
   el.classList.toggle('cs-semi',scene.mode==='S');
