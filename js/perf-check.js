@@ -8,7 +8,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const SETTLE = 3500, STILL = 4000, MOVE = +Q.get('move') || 9000, OPEN_MAX = 120000;
   const town = (id, name) => ({ id: 'town-' + id, name, kind: 'town', url: 'village-3d.html?bench=1' + (id === 'fernvale' ? '' : '&town=' + id) });
-  const battle = (id, name, q) => ({ id: 'battle-' + id, name, kind: 'battle', url: 'battle-field.html?battle=1&embed=1&noflee=1&imm=1&r=7&seed=4100&m=wolf&ms=wolf*3,slime*3,bandit*3&party=kier:60:60:charge:3:0,luna:50:50:charge:3:0&title=' + encodeURIComponent('ตรวจประสิทธิภาพ') + q });
+  const battle = (id, name, q) => ({ id: 'battle-' + id, name, kind: 'battle', url: 'battle-field.html?battle=1&embed=1&noflee=1&imm=1&r=7&seed=4100&m=wolf&ms=wolf*3,slime*3,bandit*3&party=kier:60:60:charge:3:0,luna:50:50:charge:3:0&title=' + encodeURIComponent('ตรวจประสิทธิภาพ') + q + (Q.get('look') ? '&look=' + Q.get('look') : '') });
   const FERN = town('fernvale', 'เฟิร์นเวล'), WORLD = { id: 'world', name: 'แผนที่โลก', kind: 'world', url: 'world-map.html?bench=1' };
   const PLAN = {
     quick: [FERN, town('lakenhold', 'นครหลวงชอราซา'), battle('grass', 'สนามรบทุ่งหญ้า', '&biome=grass'), battle('pass', 'สนามรบช่องเขา', '&scene=convoyPass'), WORLD],
@@ -27,8 +27,8 @@
       timer = setInterval(() => {
         let w, up = false; try { w = f.contentWindow; if (stopped) return end(no, Error('หยุดกลางคัน'));
           if (sc.kind === 'town') { if (/village-town/.test(w.location.pathname)) return end(no, Error('เปิดเมือง 3D ไม่ได้ เกมถอยไปใช้ 2D')); up = !!w.__townDrawnAt }
-          else if (sc.kind === 'battle') up = battleReady && (!w.FieldR18 || w.FieldR18.ready || w.__fieldDone); else up = !!w.WorldMap;
-          if (battleReady && w.FieldR18 && !w.__fieldAsked) { w.__fieldAsked = true; Promise.resolve(w.FieldR18.done).then(() => { w.__fieldDone = true }) } } catch (e) { }
+          else if (sc.kind === 'battle') up = battleReady && (!w.FieldR18 || w.FieldR18.ready); else up = !!w.WorldMap;
+          if (battleReady && w.FieldR18?.failed) return end(no, Error('สนามรบ 3D เปิดไม่ขึ้น เกมใช้ 2D แทน')) } catch (e) { }
         const ms = performance.now() - t0; if (up) end(ok, { w, load: ms / 1000 }); else if (ms > OPEN_MAX) end(no, Error('ไม่เสร็จใน ' + OPEN_MAX / 1000 + ' วินาที'));
       }, 50);
     });
@@ -42,7 +42,8 @@
     const loop = t => { if (!go) return; const s = Math.max(0, t - t0) / 1000, dt = Math.min(.1, Math.max(0, t - last) / 1000); last = t; try { D.sway(w, s, dt); if (sc.kind === 'town' && Math.floor(s / 3) !== leg) { leg = Math.floor(s / 3); D.walkOn(w, leg) } } catch (e) { console.warn('[perf-check]', e) } requestAnimationFrame(loop) };
     requestAnimationFrame(loop); await wait(sc.kind === 'battle' ? MOVE * 1.6 : MOVE); go = false; const r = M.stop(); D.letGo(w); return r;
   }
-  function files(w) { let mb = 0, net = 0, n = 0; for (const e of w.performance.getEntriesByType('resource')) { mb += e.encodedBodySize || 0; net += e.transferSize || 0; n++ } return { mb: mb / A.fmt.MB, netMb: net / A.fmt.MB, files: n } }
+  /* a picture that many models share is asked for again and again but downloaded once: count each address once */
+  function files(w) { const size = new Map(); let net = 0; for (const e of w.performance.getEntriesByType('resource')) { size.set(e.name, Math.max(size.get(e.name) || 0, e.encodedBodySize || 0)); net += e.transferSize || 0 } return { mb: [...size.values()].reduce((a, b) => a + b, 0) / A.fmt.MB, netMb: net / A.fmt.MB, files: size.size } }
   const slim = ({ dts, ...r }) => r;
   async function measure(sc, step) {
     const o = { id: sc.id, name: sc.name, kind: sc.kind, ok: false };

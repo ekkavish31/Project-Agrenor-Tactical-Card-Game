@@ -73,6 +73,7 @@
     if (!C) continue; const P = C.prototype;
     const after = (name, fn) => { const f = P[name]; if (typeof f !== 'function') return; P[name] = function (...a) { const r = f.apply(this, a); fn(this, a); return r } };
     const before = (name, fn) => { const f = P[name]; if (typeof f !== 'function') return; P[name] = function (...a) { fn(this, a); return f.apply(this, a) } };
+    after('getExtension', (gl, a) => { if (/lose_context/i.test(a[0])) letGo.add(gl) });
     before('drawArrays', (gl, a) => drew(gl, a[0], a[2], 1));
     before('drawElements', (gl, a) => drew(gl, a[0], a[1], 1));
     before('drawArraysInstanced', (gl, a) => drew(gl, a[0], a[2], a[3]));
@@ -90,12 +91,12 @@
     after('renderbufferStorageMultisample', (gl, a) => put('rt', gl.getParameter(0x8CA7), 'all', a[3] * a[4] * (BPP[a[2]] || 4) * Math.max(1, a[1])));
     before('deleteRenderbuffer', (gl, a) => drop('rt', a[0]));
   }
-  const seen = new WeakSet();
+  const seen = new WeakSet(), letGo = new WeakSet();   // letGo: a context the page gave back itself (it only asked for the card's name) is not a lost graphics card
   for (const K of [window.HTMLCanvasElement, window.OffscreenCanvas]) {
     if (!K) continue; const f = K.prototype.getContext;
     K.prototype.getContext = function (type, ...a) {
       const gl = f.call(this, type, ...a); if (!gl || !/^webgl/.test(type) || seen.has(gl)) return gl; seen.add(gl); MEM.contexts++;
-      this.addEventListener?.('webglcontextlost', () => { MEM.lost++; timers.delete(gl) });
+      this.addEventListener?.('webglcontextlost', () => { if (!letGo.has(gl)) MEM.lost++; timers.delete(gl) });
       if (type === 'webgl2') { const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (ext) timers.set(gl, { ext, run: null, wait: [] }) }
       return gl;
     };
