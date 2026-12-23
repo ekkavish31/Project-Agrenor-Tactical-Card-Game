@@ -45,7 +45,7 @@ function quick(fake) {
   for (let i = 0; i < 90 && !await town()?.evaluate(() => !!window.V3D && !!window.__townDrawnAt).catch(() => 0); i++) await wait(1000);
   await wait(1500); await p.evaluate(quick, !REAL);
   const now = () => p.evaluate(() => { const st = Story.state(), id = st.mode === 'active' ? Story.steps[st.i].id : st.mode, m = s.village.materials, w = s.village.work || {};
-    return { id, d: st.data?.[id] || {}, m: { wood: m.wood || 0, coal: m.coal || 0, iron: m.iron || 0 }, shape: w.shape || 0, heat: w.heat || 0, scene: VillageTown.getScene(), stamina: s.stamina,
+    return { id, talk: st.mode === 'active' ? Story.steps[st.i].talk || '-' : '-', d: st.data?.[id] || {}, m: { wood: m.wood || 0, coal: m.coal || 0, iron: m.iron || 0 }, shape: w.shape || 0, heat: w.heat || 0, scene: VillageTown.getScene(), stamina: s.stamina,
       busy: !!(Cutscene?.isPlaying?.() || document.querySelector('dialog[open],#gtour,#questAnnouncement,#itemGet,.ck-reveal,#vsv,#storyBattle,#tipCard')),
       line: `day ${s.day} ${String(s.minutes / 60 | 0).padStart(2, 0)}:${String(s.minutes % 60 | 0).padStart(2, 0)} · iron ${m.iron} coal ${m.coal} wood ${m.wood} food ${m.food} · ◉ ${s.village.coins} · st ${Math.round(s.stamina)} · hp ${s.hp}/${s.maxHp}` } });
   const enter = async key => {   // through the real 3D door; '' = in, else what the game answered
@@ -81,6 +81,8 @@ function quick(fake) {
     if (n.id === UNTIL || n.id === 'done') break; if (Date.now() - at > 90000) { stuck = n.id; await picture('stuck'); break }
     if (Date.now() - at > 20000 && Date.now() - esc > 10000) { esc = Date.now(); await p.keyboard.press('Escape'); await wait(500); await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.offsetWidth > 10 && b.innerText.trim() === 'กลับไปเล่น')?.click()) }   // the autoplay leaves the card book open after the bread · with nothing open Escape brings the menu: closed again
     // the outdoor plot of the contest pumpkin comes first on day 2: the autoplay does it, then this bot takes the bed
+    // inside a room (place-interior) the tracker's walk button only says "you are here": the bot clicks the person's row, like a player clicking the person
+    if (n.scene.startsWith('place:in:') && !n.busy && await room()?.evaluate(id => { const e = document.querySelector('#inHud .who [data-id="' + id + '"]'); e?.click(); return !!e }, n.talk)) { await bot(false); await wait(4000); continue }
     if (HAND[n.id] && !n.busy && !(n.id === 'sleep2' && Date.now() - at < 25000)) { await bot(false); await HAND[n.id](n).catch(e => console.log('   ' + n.id + ' ' + e.message.slice(0, 120))); if (++tries === 40) console.log('   40 tries in ' + n.id); await wait(700) } else { await bot(true); await wait(700) }
   }
   console.log((await now()).line); if (missing.size) console.log('404: ' + [...missing].filter(x => x !== '/x-none' && x !== '/favicon.ico').length + ' files'); if (errors.length) console.log('page errors:\n  ' + [...new Set(errors)].join('\n  '));

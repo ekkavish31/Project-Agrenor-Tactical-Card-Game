@@ -145,7 +145,7 @@ function lock(){const st=story();if(!st||st.mode!=='active')return '';const step
 function npcPlace(id){try{const L=root.VillageLife,p=L?.P?.[id];if(!p)return null;const h=L.VillageClock.read().hour;for(const [a,b,at] of p.sched||[])if(h>=a&&h<b)return at==='home'?(L.homeOf(p)||'inn'):at}catch{}return null}
 function placeLock(ids,name){const st=story();if(!st||st.mode!=='active')return '';const step=STEPS[st.i];if(!step||WORLD_STEPS.includes(step.id)||step.id==='raid')return '';
  const list=[].concat(ids).filter(Boolean),ok=new Set(['home','square']);for(const x of [].concat(step.place||[]))ok.add(x);
- /* v98.1573 · prologue audit 23 Dec: everybody the step sends you to counts, not only step.talk (Kier of "hire" was behind a closed inn / guild door), and a step that needs materials opens the market
+ /* v98.1579 · prologue audit 23 Dec: everybody the step sends you to counts, not only step.talk (Kier of "hire" was behind a closed inn / guild door), and a step that needs materials opens the market
     (craft · sibSword start with 0 wood / 0 coal and nothing else gives any: a dead end) */
  if(BUY_STEPS.includes(step.id))ok.add('market');
  for(const id of new Set([...(step.talk?[step.talk]:[]),...(targetsOf(step,dataOf(step)).npc||[])])){const w=npcPlace(id);if(!w)return '';ok.add(w)}
@@ -186,7 +186,7 @@ talkStep({id:'seeds',outro:'seeds',title:'งานในไร่ของฮ�
  {id:'planks',tag:'real',skip:()=>!!V().story?.tomDone,title:'เก็บไม้สองกอง',todo:d=>[{t:'เก็บกองไม้กองที่ 1',done:(d.got||0)>=1},{t:'เก็บกองไม้กองที่ 2',done:(d.got||0)>=2}],goal:'เก็บไม้ให้ครบสองกอง — กองหน้าบ้านเคน และกองที่โรงตีเหล็ก',hint:'เดินไปแตะกองไม้ 🪵 ทั้งสองกอง · ได้ไม้เข้าสมุดผนึก (หมวดวัตถุดิบ)',
   spot:SPOT.planks,progress:d=>(d.got||0)/2,check:d=>(d.got||0)>=2,acts:[guideBtn],
   onSpot:d=>{mats().wood=(mats().wood||0)+1;d.got=(d.got||0)+1;doSave();doRender();return {msg:'🪵 ไม้ +1 ('+d.got+'/2)',consume:true}}},
- {id:'stall',tag:'real',skip:d=>!!V().story?.tomDone&&!d.built,   /* v98.1573 · onSpot itself sets tomDone: without !built the step skipped its own ending (no scene, no 20 coins, no iron) */
+ {id:'stall',tag:'real',skip:d=>!!V().story?.tomDone&&!d.built,   /* v98.1579 · onSpot itself sets tomDone: without !built the step skipped its own ending (no scene, no 20 coins, no iron) */
   outro:'stallDone',title:'ซ่อมแผงขายของ',goal:'เดินไปที่แผงหน้าตลาด แล้วซ่อม (ใช้ไม้ 2)',hint:'เดินไปแตะแผง 🛠️ · ใช้แรง 6 และเวลา 30 นาที · ไม้ไม่พอซื้อได้ที่ตลาด',
   spot:SPOT.stall,check:d=>!!d.built,acts:[guideBtn],
   reward:async()=>{addCoins(20);try{mats().iron=(mats().iron||0)+3}catch(e){}toast('รางวัล: +20 เหรียญ · แท่งเหล็ก ×3 จากลุงทอม');try{await root.ItemGet?.show([{key:'iron',n:3}],{kicker:'ค่าแรงจากลุงทอม',text:'ลุงทอมจ่ายเป็นเหล็กไว้ให้ใช้ตีของครั้งแรก'})}catch(e){}   /* v98.605 · Tom pays in iron too (for the first forging) *//* v98.1176 · the Tom steps now run on DAY 2 (after the evening at home): no clock jump here any more — the jump to dusk moved to the end of the pumpkin step */},
@@ -350,7 +350,7 @@ function startRaid(d){if(d.fighting)return;if(onWorld()){toast('กลับห�
 
 /* ---------- sales detector (coins up while an item or goods left the bag at the market) ---------- */
 let prev=null;
-function snapshot(){return {shop:V()?.shop?.sold||0,coins:V()?.coins||0,inv:(G()?.inventory||[]).length,goods:goodsCount()+Object.values(mats()).reduce((n,c)=>n+(+c||0),0)/* v98.1573 · a sold material counts as a sale too: the step says "ขายของ 1 ครั้ง" */,loc:V()?.location,adv:!!adv()}}
+function snapshot(){return {shop:V()?.shop?.sold||0,coins:V()?.coins||0,inv:(G()?.inventory||[]).length,goods:goodsCount()+Object.values(mats()).reduce((n,c)=>n+(+c||0),0)/* v98.1579 · a sold material counts as a sale too: the step says "ขายของ 1 ครั้ง" */,loc:V()?.location,adv:!!adv()}}
 function detectSale(){const now=snapshot(),p=prev;prev=now;if(!p)return false;if(now.shop>p.shop)return true;if(now.adv||p.adv)return false;return now.loc==='market'&&now.coins>p.coins&&(now.inv<p.inv||now.goods<p.goods)}
 
 /* ---------- state ---------- */

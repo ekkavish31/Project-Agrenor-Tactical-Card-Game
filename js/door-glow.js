@@ -31,7 +31,8 @@ vec4 doorGlow(vec2 q, float t){
   const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } };
 
   /* ---- the 2D village: four stamps side by side (pointing to −v, −u, +v, +u of the map's grid), 2:1 like the map's ground, with a few motes rising */
-  const RX = 62, UP = 64, SS = 3;   // half width of the pool and room above it, in map px · canvas px per map px
+  const RX = 32, UP = 48, SS = 3;   // half width of the pool (an even whole number: it is written into the shader) and room above it, in map px · canvas px per map px
+  const BACK = -.19;   // the light's middle, in grid cells back from the entrance point: its tip stays at the sill (js/town-ux.js)
   const CW = RX * 2 * SS, CH = (RX + UP) * SS;
   let cv, gl, U, dead = false;
   function init() {
@@ -44,7 +45,7 @@ void main(){
   vec2 s=vec2(m.x,m.y*2.)/${RX}.*.70710678, uv=vec2(s.x-s.y,-s.x-s.y);   // the grid's u and v on the ground
   vec2 q=cell<.5?vec2(uv.x,-uv.y):cell<1.5?vec2(-uv.y,-uv.x):cell<2.5?vec2(-uv.x,uv.y):vec2(uv.y,uv.x); vec4 g=doorGlow(q,t); vec3 sum=g.rgb*g.a;
   for(int i=0;i<7;i++){float f=float(i),h=fract(sin(f*12.9898+4.1)*43758.5453),a=fract(t/(3.4+h*1.6)+h*7.),w=f*2.399;
-    vec2 p=vec2(cos(w)*(14.+22.*h)+sin(t*.9+f*2.)*3.,sin(w)*(7.+10.*h)+a*46.);
+    vec2 p=vec2(cos(w)*(7.+11.*h)+sin(t*.9+f*2.)*2.,sin(w)*(3.5+5.*h)+a*36.);
     float s=exp(-dot(m-p,m-p)/2.6)*smoothstep(0.,.15,a)*pow(1.-a,1.3);sum+=vec3(1.,.88,.55)*s;}
   gl_FragColor=vec4(sum,clamp(max(sum.r,max(sum.g,sum.b)),0.,1.));}`;
       const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o };
@@ -68,5 +69,5 @@ void main(){
     g.drawImage(cv, c * CW, 0, CW, CH, x - RX, y - UP - RX / 2, RX * 2, RX + UP);
     g.globalCompositeOperation = op; g.globalAlpha = a;
   }
-  root.DoorGlow = { GLSL, IDLE, RX, reduced, begin, stamp, end: () => { ready = false }, off: false };
+  root.DoorGlow = { GLSL, IDLE, RX, BACK, reduced, begin, stamp, end: () => { ready = false }, off: false };
 })(globalThis);

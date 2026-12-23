@@ -126,14 +126,14 @@
 /* v98.831 · the card book is a NON-modal panel (js/layout-v08.js): its fog is the panel shade, stretched over the whole screen (the game bar too) */
 body:has(#panel[open] .card-book.cb-v2) #panelShade{top:0;z-index:249;background:radial-gradient(80% 70% at 50% 45%,rgba(255,236,205,.30),rgba(40,28,18,.55) 100%),rgba(60,44,32,.35);backdrop-filter:blur(26px) saturate(.7);-webkit-backdrop-filter:blur(26px) saturate(.7)}
 
-/* ===== v98.853 · BOOK v3 (owner's new book pictures, 16:9): assets/ui/cardbook2-open.webp + page-turn frames cardbook2-flip1/2.webp
+/* ===== v98.853 · BOOK v3 (owner's new book pictures, 16:9): assets/ui/cardbook3-open.webp (the same book at twice the size) · page turn = js/book-turn.js
    • the book is ~88 % of the screen width / 95 % of its height, nothing else on screen (fog)
    • the tab ribbons hang out of the LEFT edge (then the RIGHT edge when the left is full), tucked UNDER the book
    • close = the gold X right of the book's top-right corner */
 /* centred on the screen: (screen height − book height) / 2 */
 .card-book.cb-v2{--w:min(86vw,166vh);--pt:max(.6vh,calc((100vh - var(--w)*.5628)/2 - 6px));padding-top:var(--pt)!important}
-.cb-v2 .cb-open{aspect-ratio:1672/941!important;background:var(--cb-page,url(../assets/ui/cardbook2-open.webp)) center/100% 100% no-repeat!important;z-index:1}
-.cb-v2 .cb-open.cb-turning .cb-page,.cb-v2 .cb-open.cb-turning .cb-nav{opacity:0;transition:opacity .06s}
+.cb-v2 .cb-open{aspect-ratio:1672/941!important;background:var(--cb-page,url(../assets/ui/cardbook3-open.webp)) center/100% 100% no-repeat!important;z-index:1}
+.cb-v2 .cb-open.cb-turning .cb-page,.cb-v2 .cb-open.cb-turning .cb-nav{opacity:0;transition:none}
 .cb-v2 .cb-page,.cb-v2 .cb-nav{transition:opacity .12s}
 .cb-v2 .cb-pg{top:8.5%!important;height:78%!important;width:39%!important}
 .cb-v2 .cb-pg.L{left:8.2%!important}.cb-v2 .cb-pg.R{left:53.4%!important}
@@ -237,3 +237,6 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*11)!important}
 .cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*1.1)!important}
 .cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*1.1)!important}
+/* the close X sits on the right leather edge of the cover, off the cards of the right page (same place on the book and on a card's detail page) */
+.cb-v2 .cb-close,dialog#collectionFocus.grim .collection-close{right:calc(var(--u)*1.55)!important}
+.cb-v2 .cb-close{top:calc(var(--u)*10.7)!important}dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*10.7)!important}

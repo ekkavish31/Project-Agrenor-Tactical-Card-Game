@@ -49,16 +49,16 @@
 
   const MENUS = {
     today: () => [
-      ...(storyInfo().closed ? [['quests', '📜 ภารกิจ' + (storyInfo().count ? ' (' + storyInfo().count + ')' : '') + ' · ' + storyInfo().title, () => { try { parent.Story.openTracker() } catch (e) { } badge() }]] : []),
-      ['activity', 'กิจกรรมวันนี้', () => click('#activities')],
-      ['journal', 'สมุดหมู่บ้าน', () => click('[data-game="journal"]')],
-      ...farmsHere().map((f, i, all) => ['farm', farmName(f, all), () => goFarm(f)])
+      ...(storyInfo().closed ? [['quests', 'ภารกิจ' + (storyInfo().count ? ' (' + storyInfo().count + ')' : ''), storyInfo().title || 'เปิดป้ายภารกิจ', () => { try { parent.Story.openTracker() } catch (e) { } badge() }]] : []),
+      ['activity', 'กิจกรรมวันนี้', 'สิ่งที่ทำได้ตอนนี้', () => click('#activities')],
+      ['journal', 'สมุดหมู่บ้าน', 'คำขอ ข่าว ความสนิท', () => click('[data-game="journal"]')],
+      ...farmsHere().map((f, i, all) => ['farm', farmName(f, all), f.own ? 'เดินไปที่ไร่' : 'ไร่ที่เช่าไว้', () => goFarm(f)])
     ],
     me: () => [
-      ['character', 'ตัวละคร', () => click('[data-game="character"]')],
-      ['deck', 'สำรับ', () => click('[data-game="deck"]')],
-      ['job', 'อาชีพ', () => call('JobsUI')],
-      ['element', 'สารานุกรม', () => call('CodexUI')]
+      ['character', 'ตัวละคร', 'สเตตัสและอุปกรณ์', () => click('[data-game="character"]')],
+      ['deck', 'สำรับ', 'จัดไพ่ที่ใช้ต่อสู้', () => click('[data-game="deck"]')],
+      ['job', 'อาชีพ', 'ดูและเปลี่ยนอาชีพ', () => call('JobsUI')],
+      ['element', 'สารานุกรม', 'ธาตุ สัตว์ประหลาด ผู้คน', () => call('CodexUI')]
     ]
   };
   const ICONS = [
@@ -74,9 +74,9 @@
   function openPop(btn, key) {
     if (popFor === btn) { closePop(); return }
     closePop(); popFor = btn; btn.setAttribute('aria-expanded', 'true');
-    pop.innerHTML = ''; for (const [ico, label, fn] of MENUS[key]()) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = pic(ico) + '<span></span>'; b.lastChild.textContent = label; b.onclick = () => { closePop(); fn() }; pop.append(b) }
-    pop.hidden = false; const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
-    pop.style.top = (r.bottom + 8) + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    pop.innerHTML = ''; for (const [ico, label, sub, fn] of MENUS[key]()) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = pic(ico) + '<span></span>'; b.lastChild.textContent = label; b.lastChild.append(Object.assign(document.createElement('small'), { textContent: sub })); b.onclick = () => { closePop(); fn() }; pop.append(b) }
+    pop.hidden = false; const r = btn.getBoundingClientRect(), z = +getComputedStyle(pop).zoom || 1, w = pop.getBoundingClientRect().width;
+    pop.style.top = (r.bottom + 14) / z + 'px'; pop.style.left = Math.max(14, Math.min(innerWidth - w - 14, r.left + r.width / 2 - w / 2)) / z + 'px';
     pop.querySelector('button')?.focus();
   }
   /* v98.1118 · prologue: menus the story has not taught yet are locked (greyed + a small lock); a click makes the sibling explain (Story.menuLock / Story.sibBlock live in the game page) */
@@ -85,18 +85,18 @@
   setInterval(lockUI, 700); setTimeout(lockUI, 50);
   for (const [key, label, title, act] of ICONS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-ico'; b.dataset.hud = key; b.title = title;
-    b.innerHTML = `<span class="hud-medal${pick(key) ? ' has-img' : ''}">${pic(key)}</span><span class="hud-lbl">${label}</span>`;
+    b.innerHTML = `<span class="hud-medal${pick(key) ? ' has-img' : ''}">${pic(key)}${key === 'map' ? '<kbd class="hud-key">M</kbd>' : ''}</span><span class="hud-lbl">${label}</span>`;
     if (typeof act === 'string') { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.onclick = () => { const w = lockOf(key); if (w) { closePop(); try { parent.Story.sibBlock(w) } catch (e) { } return } openPop(b, act) } } else b.onclick = () => { const w = lockOf(key); if (w) { closePop(); try { parent.Story.sibBlock(w) } catch (e) { } return } closePop(); act() };
     row.append(b);
   }
-  { const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-ico hud-small'; b.title = 'เมนู · บันทึก โหลด ตั้งค่า (Esc)'; b.innerHTML = `<span class="hud-medal${pick('menu') ? ' has-img' : ''}">${pic('menu')}</span><span class="hud-lbl">เมนู</span>`;
+  { const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-ico hud-small'; b.title = 'เมนู · บันทึก โหลด ตั้งค่า (Esc)'; b.innerHTML = `<span class="hud-medal${pick('menu') ? ' has-img' : ''}">${pic('menu')}<kbd class="hud-key">Esc</kbd></span><span class="hud-lbl">เมนู</span>`;
     b.onclick = () => { closePop(); dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) }; row.append(b) }
   addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('.hud-pop,.hud-ico')) closePop() }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { closePop(); e.preventDefault(); e.stopImmediatePropagation() } }, true);
 
   /* v98.1063 · the top HUD (status pill + icon row) is drawn in fixed pixels sized for a big screen: on a laptop at 100 % browser zoom it filled the picture.
      Scale it with the window width instead (full size from ~2700 px wide, down to 62 % at ~1700 px) · phones (≤ 900 px) keep their own rules */
-  { const st = document.createElement('style'); st.textContent = '@media (min-width:901px){#townGameHud{zoom:calc(var(--hud-s,1)*2)}.town-icon-row{zoom:calc(var(--hud-s,1)*1.3)}}'   /* v98.1071 · status bar +100 %, icon buttons +30 % */; document.head.appendChild(st);
+  { const st = document.createElement('style'); st.textContent = '@media (min-width:901px){.town-icon-row{zoom:calc(var(--hud-s,1)*1.3)}}'   /* css/leather-ui.css sets the size from --hud-u where it is loaded */; document.head.appendChild(st);
     const fit = () => document.documentElement.style.setProperty('--hud-s', String(Math.round(Math.max(.62, Math.min(1, innerWidth / 2700)) * 100) / 100)); fit(); addEventListener('resize', fit) }
   const css = document.createElement('style'); css.textContent = `
   .town-icon-row{gap:14px!important;top:12px!important;right:14px!important;align-items:flex-start}

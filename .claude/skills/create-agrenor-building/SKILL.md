@@ -1,11 +1,11 @@
 ---
 name: create-agrenor-building
-description: สร้างและปรับอาคาร 3D หรือพร็อพแผนที่ Agrenor ตามมาตรฐาน R18 ถึง R20 และ Hotel V5 ของ TalChor จากภาพ 2D รวมวัสดุสไตล์ภาพวาด GLB พรีวิว WebGL การชน บันได ทางเข้า และการบังสไปรต์ ใช้เมื่อขอทำโรงแรม บ้าน ร้านค้า หรืออาคารแบบ Hotel ในเกม
+description: สร้างและปรับอาคาร 3D หรือพร็อพแผนที่ Agrenor ตามมาตรฐาน R18 ถึง R20 และ Hotel V5 ของ TalChor โดยยึดโมเดล 3D ที่อยู่ในเมืองปัจจุบัน รวมวัสดุสไตล์ภาพวาด GLB พรีวิว WebGL การชน บันได ทางเข้า และการบังสไปรต์ ใช้เมื่อขอทำโรงแรม บ้าน ร้านค้า หรืออาคารแบบ Hotel ในเกม
 ---
 
 # Agrenor buildings
 
-Read the requested building's current artwork and map entry before modeling. Resolve the active art from the game or the user's supplied file. Use the TalChor Hotel workflow for fidelity and technical conventions. Preserve the target's architecture and regional identity. Keep any unseen rear service entrance simple, rectangular, and off center unless the reference specifies otherwise.
+Start from the building's current 3D model as it stands in the town (`village-3d.html`) and its entry in the layout. The old 2D pictures (`assets/village-town/*.webp`) are no longer a reference: the 3D town has moved far from them (user, 23 Dec 2026). Do not model from them, compare with them or show them to the user; compare before and after in the 3D town with the same camera, and take quality from the buildings already approved there. A picture counts only when the user supplies it for that job. Use the TalChor Hotel workflow for fidelity and technical conventions. Preserve the target's architecture and regional identity. Keep any unseen rear service entrance simple, rectangular, and off center unless the reference specifies otherwise.
 
 ## Reproduce or adapt the hotel
 
@@ -40,7 +40,7 @@ R18D is the approved home-district direction except the temple: redesign the tem
 
 ## Art and runtime
 
-Use the approved Hotel V5 detailing standard. Map each visible bay against the source before repeating any module. Match window counts, pane patterns, frame depths, shutter hardware and sill profiles by location. Review the entrance, roof and side elevations at close range and at gameplay scale. Keep the footprint and door metadata unchanged for detail passes. See references/hotel.md for the approved examples.
+Use the approved Hotel V5 detailing standard. Map each visible bay of the current 3D model before repeating any module. Keep window counts, pane patterns, frame depths, shutter hardware and sill profiles by location. Review the entrance, roof and side elevations at close range and at gameplay scale. Keep the footprint and door metadata unchanged for detail passes. See references/hotel.md for the approved examples.
 
 1. Match the footprint, doors, visible roof ridges, eaves, heights and wall axes before adding small parts. Compare silhouettes at equal width and identical orthographic angle. Keep the base flat. Leave removable grounds, terrain and road decoration outside the asset.
 2. Build beams, masonry and individually overlapping curved tiles. Align wood grain with each beam. Use beveled silhouettes, deliberate roughness and patina, restrained edge highlights and AO. Layer vines, flowers, lantern cages, warm light, signage and useful props with clear walking gaps. Test at map size and near the entry.
