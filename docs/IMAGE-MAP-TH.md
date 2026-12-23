@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4683 ไฟล์ (408.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4698 ไฟล์ (408.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -23,14 +23,14 @@
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 12 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 569 | 29.9 MB | `assets/tactics` 561 · `assets/objects` 7 · `assets/generated-village` 1 | 496 | 4 |
 | 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
-| 🎛 UI · ไอคอน · เมนู | 339 | 15.9 MB | `assets/ui` 159 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 5 |
+| 🎛 UI · ไอคอน · เมนู | 354 | 16.0 MB | `assets/ui` 174 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 5 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 254 | 61.6 MB | `assets/village-town` 239 · `assets/objects` 15 | 33 | 17 |
 | 🏠 ภายในอาคาร | 185 | 6.3 MB | `assets/interior` 185 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 81 | 7.4 MB | `assets/terrain` 41 · `assets/world` 37 · `assets/v03` 3 | 13 | 2 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
 | ✨ เอฟเฟกต์ | 97 | 21.0 MB | `assets/fx` 97 | 8 | 0 |
 | 🎒 ไอเทม · อาวุธ · พืชผล | 62 | 5.7 MB | `assets/crops` 36 · `assets/weapons` 8 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 26 | 1 |
-| 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 31.6 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
+| 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 31.5 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 16 | 7.2 MB | `docs/img` 4 · `docs/asset-fit` 3 · `art-production/bram` 2 · `art-production/facing-arrows-4.png` 1 | 0 | 0 |
 
@@ -85,7 +85,7 @@
 - การ์ด src — 1
 
 ### 🎛 UI · ไอคอน · เมนู
-- UI — 159
+- UI — 174
 - ไอคอน — 138
 - เคอร์เซอร์เกม — 37
 - UI / เคอร์เซอร์ — 5
