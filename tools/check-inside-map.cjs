@@ -30,7 +30,7 @@ let bad = 0; const fail = (...a) => { bad++; console.log('FAIL', ...a) }, f2 = x
   for (let q = 0; q < 4; q++) for (let i = 0; i <= n; i++) {
     await p.evaluate(([q, i, n, s]) => { Place3D.still(q); PlacePeople.cancel(); Object.assign(hero, s); path = []; __got.length = 0; $('pick').hidden = true; i < n ? travel(i) : PlaceGuide.toExit() }, [q, i, n, start]);
     const name = await p.evaluate(i => M.stations[i]?.id || 'exit', i);
-    await p.waitForFunction('__got.length', null, { timeout: 12000 }).then(async () => { if (!q) console.log('ok', name, await p.evaluate('__got.join()')) }, () => fail('never arrived', name, 'camera turn ' + q));
+    await p.waitForFunction("__got.length || !$('pick').hidden", null, { timeout: 12000 }).then(async () => { if (!q) console.log('ok', name, await p.evaluate("__got.join() || 'asks: ' + [...$('pick').querySelectorAll('button')].map(b => b.textContent.trim()).join(' / ')")) }, () => fail('never arrived', name, 'camera turn ' + q));
   }
   const lost = await p.evaluate(([s, F]) => {
     const seen = new Set(), st = [[Math.round(s.u * 2) / 2, Math.round(s.v * 2) / 2]], out = [];

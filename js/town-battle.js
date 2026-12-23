@@ -2205,7 +2205,8 @@
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
     let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) atk.ft = atk.n === 3 ? S0.e : atk.n === 4 ? S0.e - (PRa.strikeMs + PRa.hold * .5) : atk.n === 2 ? S0.e - PRa.windMs * .45 : S0.e; if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
-    const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', 'hero') || 1) * (window.CharScaleAdjust?.poseFactor('hero', u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, null, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
+    const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */
+    const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', sizeId, window.CHARACTER_SCALE_ADJUST) || 1) * (window.CharScaleAdjust?.poseFactor(sizeId, u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, window.CHARACTER_SCALE_ADJUST, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
     let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
     const live = stance && i && window.ArzLiving?.frame(i,stance.src,t);
@@ -2300,10 +2301,10 @@
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
     const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir);
     if (selected) {
-      const picture = im(selected.src), A = sprites();
+      const picture = im(selected.src), A = sprites(), artK = u._artK = window.CharScaleAdjust?.frameFactor?.(selected.src) || 1;   /* v98.1577 · like the lead: the set is drawn at the standing figure's size, the weapon keeps its length */
       const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true });
       if (!picture || !aw) return false;
-      const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
+      const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const left = -size / 2, top = -size * .9375, pm = poseMotion(u, t);
       const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: picture, left: selected.flip ? -(size + left) : left, top, w: size, h: size, flip: !!selected.flip, x: p.x + pm.dx, lift: u.lift });
       g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7); g.scale(pm.sx, pm.sy);   /* v98.1546 · the companions lean, step and coil like the lead (they only slid sideways) */
@@ -2316,10 +2317,10 @@
       if (aw.an.layer === 'over') { window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top); if (weapon !== 'tome') window.WeaponAnchors.fistDraw(g, picture, !!selected.flip, aw.an, size, left, top) }
       if (pose === 'strike') pushTip(g, u, t, aw, size, left, top);
       g.restore();
-      bar(g, p, p.y - size * .8, u.shown / u.maxHp, '#7fc8a0');
+      bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0');
       return true;
     }
-    const art = window.CompanionAttacks?.pick(u.key, u.weapon, pose, u.dir);
+    u._artK = 1; const art = window.CompanionAttacks?.pick(u.key, u.weapon, pose, u.dir);
     if (!art) return false;
     const sheet = im(art.file), WA = window.WeaponAnchors, A = sprites(), def = A && weaponDef(A, u.weapon, u);
     const weaponImage = def && im(def.src);
@@ -2346,6 +2347,7 @@
     bar(g, p, p.y - size * .8, u.shown / u.maxHp, '#7fc8a0');
     return true;
   }
+  const FRONT_DOWN = new Set(['kier']);
   function drawAlly(g, u, t) {
     let anchoredW = null;
     if (u.key === 'sib') {   /* v98.237 · the other hero is drawn by the lead's own routine (drawHero) on the sprite table of its look, so every picture the studio saved for it is used */
@@ -2360,15 +2362,17 @@
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; VillagerDraw(g, look, p.x, p.y, t, { face: u.dir, scale: UNIT / 56 * .78 }) } g.restore(); if (u.hp > 0) bar(g, p, p.y - UNIT * 1.25, u.shown / u.maxHp, '#7fc8a0'); return }
     /* v97.65: allies with their own SW/NW pictures (ALLY_OWN) use them as they are; everyone else mirrors SE/NE */
     /* v98.254 · the pictures the editor holds for this ally: its own picture for THIS direction first (all four exist in the manifest), the mirrored one only as a fallback; while walking, the 12-frame walk saved in the editor (studioAllyWalks) */
-    const mirSrc = `assets/tactics/${u.key}_${back ? 'ne' : 'se'}_${pose}.webp`;
-    let i = im(`assets/tactics/${u.key}_${u.dir.toLowerCase()}_${pose}.webp`), useFlip = false;
+    /* v98.1577 · FRONT_DOWN: no rear fallen picture yet (the file shows him standing) → the front one, lying toward the same side of the screen */
+    const rear = back && !(pose === 'down' && FRONT_DOWN.has(u.key)), dirPic = rear || !back ? u.dir : flip ? 'SW' : 'SE';
+    const mirSrc = `assets/tactics/${u.key}_${rear ? 'ne' : 'se'}_${pose}.webp`;
+    let i = im(`assets/tactics/${u.key}_${dirPic.toLowerCase()}_${pose}.webp`), useFlip = false;
     if (u.walking && u.hp > 0) { const wf = allyWalkPic(u, t); if (wf) i = wf }
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
-    if (!i) return shadow(g, p, UNIT * .24); const size = UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
+    if (!i) return shadow(g, p, UNIT * .24); const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(i.src) || 1, size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
     shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx * .6, lift: u.lift });
     const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .5); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
-    anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : u.dir, pose);
+    anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (rear ? 'NE' : 'SE') : dirPic, pose);
     notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
     const stowK = !OLDPOSE && u.hp > 0 && sprites() && (u.weapon || ALLYW[u.key]) && (u.walking || u._rdy || !FLOATPOSE.includes(actState(u, t).act)) ? (u.weapon || ALLYW[u.key]) : null, aAway = ['NE', 'NW'].includes(u.dir);   /* v98.1131 · the class weapon is stowed on the back unless the ally is really attacking */
     if (stowK && !aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
@@ -2383,7 +2387,7 @@
     g.restore();
     { const A = sprites(), wk = u.weapon || ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */
       if (!OLDPOSE && A && wk && u.hp > 0 && !u._rdy && FLOATPOSE.includes(actState(u, t).act)) { g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.lift || 0)); if (!anchoredW) { actionWeapon(g, u, t, wk, A, 0, -size * .94, size); actionTrail(g, u, t, wk, 0, -size * .94, size, 0, .56) } g.restore(); if (anchoredW?.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) } }
-    if (u.hp > 0) bar(g, p, p.y - size * .8, u.shown / u.maxHp, '#7fc8a0');
+    if (u.hp > 0) bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0');
   }
   function frozenMark(g, u, t) { if (!u.stun || u.stunBy || u.hp <= 0) return; const p = project(u.vu, u.vv); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(140,210,255,.28)'; g.beginPath(); g.ellipse(p.x, p.y, UNIT * .38, UNIT * .16, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(200,240,255,.8)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + t * .0005, x = p.x + Math.cos(a) * UNIT * .3, y = p.y + Math.sin(a) * UNIT * .12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 4, y - 14 - (i % 3) * 5); g.stroke() } g.restore(); g.save(); g.font = '18px AgThai,system-ui'; g.textAlign = 'center'; g.fillText('❄', p.x, p.y - UNIT * 1.7); g.restore() }
   /* v98.573 · Mip after the goat's shape drops: the run cycle of assets/ui/mip-sheet.webp (12 cells · faces LEFT), drawn over a soft blue glint · v98.994 stands still (cell 3, same as js/mip-follower.js) while it is not walking, i.e. during the talk; it only runs when it flees */

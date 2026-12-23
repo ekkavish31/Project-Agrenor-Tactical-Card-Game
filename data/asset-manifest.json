@@ -107420,6 +107420,24 @@
    "artRevision": "v98.1280"
   },
   {
+   "id": "enemy-oldRoot",
+   "file": "assets/enemies/oldRoot.webp",
+   "category": "enemies",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "subject": "รากค้ำ (สนามเจ้าไม้เฒ่า)",
+   "usedIn": "ฉากต่อสู้ rootHall · รากที่พยุงเพดานอุโมงค์เหมืองเก่า",
+   "pivot": [
+    0.5,
+    1
+   ],
+   "note": "เรนเดอร์จากโมเดลด้วยโค้ด ไม่ใช่ภาพเจน · ตัวลองเล่น"
+  },
+  {
    "id": "enemy-sporeCap",
    "file": "assets/enemies/sporeCap.webp",
    "category": "enemies",
