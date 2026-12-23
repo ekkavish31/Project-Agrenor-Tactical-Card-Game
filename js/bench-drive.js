@@ -1,4 +1,4 @@
-/* v98.1572 · hands for the performance check, the full-loop test and the autoplay bot: turn and move the camera of whatever 3D page is on screen.
+/* v98.1574 · hands for the performance check, the full-loop test and the autoplay bot: turn and move the camera of whatever 3D page is on screen.
    Each function takes the page's window. The town may have the hand-turned camera (V3D.look) or the older quarter turns (V3D.turn), the battle the live
    3D field (FieldLive) or the flat one: the page is asked, never the version.
      BenchDrive.turn(w, rad)    turn the view by an angle · true when the page can turn

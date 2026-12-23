@@ -1,4 +1,4 @@
-/* v98.1572 · the 3D performance check (perf-check.html) and the full-loop autoplay test (index.html?sandbox=1), run in a real browser.
+/* v98.1574 · the 3D performance check (perf-check.html) and the full-loop autoplay test (index.html?sandbox=1), run in a real browser.
      node tools/e2e-perf-loop.cjs perf [scene ids]   default: town-fernvale,battle-grass,world · every scene must open and give numbers
      node tools/e2e-perf-loop.cjs loop [steps]       default: 2,3,4,5,6 · every step must pass; the fight is played on the live 3D field
    Both must leave the player's save exactly as it was. Not part of run-tests.sh: 1 to 5 minutes each. This machine draws 3D on its processor, so the fps

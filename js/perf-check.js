@@ -1,4 +1,4 @@
-/* v98.1572 · perf-check.html: opens the real game pages one after another, measures each and writes the report (js/perf-advice.js).
+/* v98.1574 · perf-check.html: opens the real game pages one after another, measures each and writes the report (js/perf-advice.js).
    Per scene: open (timed) → let it settle → stand still → walk and turn the camera → what it holds in memory. A 3D scene that stays under 30 fps on the first
    town is measured once more in the town page's light look (?q=low), so the report can say whether a lighter setting would be enough.
    ?run=quick | full starts at once · the last 5 reports stay in localStorage 'projectA.perfReports' (js/settings.js reads them). */

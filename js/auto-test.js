@@ -1,4 +1,4 @@
-/* v98.1572 · full-loop autoplay test (Settings → "ทดสอบเล่นครบวงจร" = index.html?skipTitle=1&sandbox=1): the real game plays one round by itself and says what worked.
+/* v98.1574 · full-loop autoplay test (Settings → "ทดสอบเล่นครบวงจร" = index.html?skipTitle=1&sandbox=1): the real game plays one round by itself and says what worked.
      walk the 3D town while the camera turns → talk to villagers → in and out of buildings → a fight to its end → the world map
    It plays on a COPY of the save (js/bench-probe.js keeps every write in memory), in which the prologue is over and it is 10 in the morning, so nothing is locked.
    Windows, talk and the fight are answered by the autoplay bot (DevWindow.assist · js/dev-window.js); this file decides where to go and checks that it happened.
