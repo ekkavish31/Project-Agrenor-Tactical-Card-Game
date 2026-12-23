@@ -36,10 +36,39 @@ export function clayMaterial(THREE, o = {}) {
   m.customProgramCacheKey = () => 'clay-sculpt'; return m;
 }
 
+/** the second sample (?sculpt=2): tools/buildings/clay/claypieces.py, every tile and beam rounded by itself, the painted atlas kept as scraped, washed detail */
+export const PIECES_DIR = 'assets/village-town/3d-clay2/';
+export const PIECES = ['building-shop-fv', 'tree-round-b', 'tree-birch', 'tree-cypress', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
+  'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post'];
+const unpack = async url => { const r = await fetch(url); if (!r.ok) return null; const b = await r.arrayBuffer(), u = new Uint8Array(b); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b };
+
+/** from the town's wall material (its atlas pictures and weathering stay): colour calm like kneaded clay, the painted lines as a dark wash in the grooves, deeper relief */
+function piecesMaterial(old) {
+  const m = old.clone(), prior = old.onBeforeCompile; m.vertexColors = true; m.normalScale.set(1.05, 1.05); m.name = 'clay-pieces';
+  m.onBeforeCompile = (sh, r) => {
+    prior.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace(/fineP\.rgb=mix\(.*?;(?=diffuseColor)/, `vec3 kn=texture2D(map,vMapUv,4.5).rgb;float wash=dot(fineP.rgb,vec3(.34))/max(dot(kn,vec3(.34)),.02);
+        fineP.rgb=mix(kn,fineP.rgb,.30)*mix(1.,clamp(wash,.45,1.25),.62);`)
+      .replace('roughnessFactor=min(roughnessFactor,0.80)', 'roughnessFactor=min(roughnessFactor,.68)')
+      .replace('#include <lights_physical_fragment>', `{vec3 L=texture2D(clayLumps,vClay.zx*3.1+vClay.y*vec2(2.3,1.9)).rgb-.5;normal=normalize(normal+mat3(viewMatrix)*L*.34);}\n#include <lights_physical_fragment>`);   // small dents of a modelling tool
+  };
+  m.customProgramCacheKey = () => old.customProgramCacheKey() + '|pieces'; return m;
+}
+
+export async function sculptPieces(THREE, loader, MODELS) {
+  const made = new Map(), leaf = clayMaterial(THREE, { roughness: .72 }); 
+  await Promise.all(PIECES.filter(n => MODELS[n]).map(async n => {
+    const b = await unpack(PIECES_DIR + n + '.glb.gz').catch(() => null); if (!b) return;
+    let old = null; MODELS[n].traverse(o => { if (o.isMesh) old ??= o.material }); if (!n.startsWith('tree-') && !made.has(old)) made.set(old, piecesMaterial(old));
+    const g = await loader.parseAsync(b, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.name === 'clay-leaves' ? leaf : o.material.name === 'clay-bark' ? old : made.get(old); o.castShadow = o.receiveShadow = true } });
+    g.scene.userData = { ...MODELS[n].userData, clayPieces: true }; MODELS[n] = g.scene;
+  }));
+}
+
 let mat = null;
 export async function sculptModels(THREE, loader, MODELS) {
   mat ??= clayMaterial(THREE); const glow = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, emissive: 0xffb84a, emissiveIntensity: .32 }); glow.name = 'clay-glow'; glow.userData.emi0 = .32;
-  await Promise.all(SCULPTED.filter(n => MODELS[n]).map(async n => {
+  await Promise.all(SCULPTED.filter(n => MODELS[n] && !MODELS[n].userData.clayPieces).map(async n => {
     const g = await loader.loadAsync(SCULPT_DIR + n + '.glb').catch(() => null); if (!g) return;
     g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.name === 'clay-glow' ? glow : mat; o.castShadow = o.receiveShadow = true } });
     g.scene.userData = MODELS[n].userData; MODELS[n] = g.scene;

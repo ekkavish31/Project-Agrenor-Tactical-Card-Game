@@ -7,7 +7,7 @@ arc-length tile spacing, swept trim; shallow monumental roofs have a gentler swe
 from math import *
 import numpy as np
 import random,os
-CLAY=os.environ.get('AGRENOR_CLAY')=='1'   # big thick tiles, each laid by hand, for the clay models (tools/buildings/clay)
+CLAY=os.environ.get('AGRENOR_CLAY') in ('1','2')   # big thick tiles, each laid by hand, for the clay models (tools/buildings/clay): 1 for clayify.py, 2 for claypieces.py
 def smooth(t):
  t=max(0,min(1,t));return t*t*(3-2*t)
 class Profile:

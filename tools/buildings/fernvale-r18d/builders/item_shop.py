@@ -37,12 +37,14 @@ def bwin(x,y,z,w=1,style='roof',lead=True):
  for i in range(n0,len(C)):C[i]=SHUT.get(C[i],C[i])
  if lead:diamonds(x,y-.27,z,w,.78)
 def diamonds(x,y,z,w,h):
- if os.environ.get("AGRENOR_CLAY")=="1":return   # clay models: thin leading would swell into blots
+ clay=os.environ.get('AGRENOR_CLAY')
+ if clay=='1':return   # clayify.py: thin leading would swell into blots
+ t=1.5 if clay=='2' else 1
  for k in [-1,1]:
   for j in range(-6,7):
    def ht(u):return z+j*.21+k*u*1.25
    ok=[u for u in np.linspace(-w/2,w/2,61) if z-h/2<=ht(u)<=z+h/2]
-   if len(ok)>2:u=(ok[0]+ok[-1])/2;box(x+u,y,ht(u),ok[-1]-ok[0],.016,.022,'874118',k*1.25)
+   if len(ok)>2:u=(ok[0]+ok[-1])/2;box(x+u,y,ht(u),ok[-1]-ok[0],.016*t,.022*t,'874118',k*1.25)
 def fbox(x,y,z,w,n=None,trail=0):
  """flower box under a window: planter, flowers and a few trailing stems"""
  box(x,y-.16,z,w,.32,.24,oak);box(x,y-.33,z,w+.06,.04,.28,wood)
