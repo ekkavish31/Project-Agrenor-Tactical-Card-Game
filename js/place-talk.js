@@ -39,5 +39,5 @@
     room: () => SV.rest(10), party: () => SV.partyPanel()
   };
   const local = id => { if (!LOCAL[id]) return false; if (!dlg && !modalOpen) LOCAL[id](); return true };
-  root.PlaceTalk = { local,  open(a, h, face) { a.id = a.p.id; if (h) { hero.u = h.u; hero.v = h.v } if (face) faceOf = face; SV.talk(a) }, options: a => { a.id = a.p.id; return SV.personOptions(a) }, isOpen: () => !!dlg || modalOpen, talkingTo: () => talkingTo, close };
+  root.PlaceTalk = { local, has: id => !!LOCAL[id], open(a, h, face) { a.id = a.p.id; if (h) { hero.u = h.u; hero.v = h.v } if (face) faceOf = face; SV.talk(a) }, options: a => { a.id = a.p.id; return SV.personOptions(a) }, isOpen: () => !!dlg || modalOpen, talkingTo: () => talkingTo, close };
 })(globalThis);
