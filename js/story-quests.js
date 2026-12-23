@@ -231,7 +231,7 @@ talkStep({id:'seeds',outro:'seeds',title:'งานในไร่ของฮ�
   acts:[guideBtn],
   reward:()=>root.StarterKit?.unlock?.([{group:'movement',id:'sprint',n:2},{group:'combat',id:'climb',n:2},{group:'combat',id:'dive',n:1},{group:'combat',id:'evade',n:1},{group:'combat',id:'firstAid',n:1}],{kicker:'ของจากค่ายโจร',title:'ทักษะเอาตัวรอด',text:'ป่ามีเนินและหน้าผา · ปีนขึ้นที่สูงแล้วกระโจนฟาดลงมาแรงกว่าเดิม'})},
  {id:'return',tag:'real',outro:()=>kierCase()?'kierHurt':'home',title:'กลับบ้าน',reward:()=>kierCase()?kierInjured():leaveTemp(),goal:'กลับหมู่บ้านพร้อมของที่ได้',hint:'จะเดินต่อไปจนถึงจุดหมายก็ได้ ยิ่งลึกของยิ่งดี แต่ยิ่งเสี่ยง',check:()=>!onWorld(),acts:[]},
- {id:'hospital',tag:'real',outro:'kierAdmitted',title:'ส่งเคียร์เข้าโรงพยาบาล',goal:'พาเคียร์ไปบ้านหมอยา เปิด 🏥 ห้องผู้ป่วย แล้วรับเข้าพักฟื้น',hint:'บ้านหมอยา (ซาฟ) เปิด 6 โมงเช้าถึง 2 ทุ่ม · เดินเข้าไปแล้วกดปุ่ม 🏥 ห้องผู้ป่วย → "รับเข้าพัก" ที่แถวของเคียร์ · เตียงคิดค่าพักต่อวัน',
+ {id:'hospital',tag:'real',outro:'kierAdmitted',title:'ส่งเคียร์เข้าโรงพยาบาล',goal:'พาเคียร์ไปบ้านหมอยา เปิด 🏥 ห้องผู้ป่วย แล้วรับเข้าพักฟื้น',hint:'บ้านหมอยา (ซาฟ) เปิด 6 โมงเช้าถึง 2 ทุ่ม · เดินเข้าไปแล้วกดปุ่ม 🏥 ห้องผู้ป่วย → "ฝากรักษา" ที่แถวของเคียร์ · เตียงคิดค่าพักต่อวัน',
   place:'healer',skip:()=>!V().story.kierHurt,check:()=>!!root.Injury?.of?.(root.WorldState?.game?.()||G(),'kier')?.bed,acts:[guideBtn]},
  {id:'sellLoot',tag:'real',intro:()=>V().story.kierHurt?'homeKier':null,reward:async()=>{addCoins(20);try{const b=V().bag||(V().bag={});b.potion=(b.potion||0)+1}catch{}toast('รางวัล: +20 เหรียญ · ยา 1 ขวด');await root.ItemGet?.show([{key:'potion',n:1}],{kicker:'รางวัลขายของ'})},title:'ขายของจากการเดินทาง',goal:'ขายของที่ได้มาที่ตลาด 1 ครั้ง',hint:'ของป่า (เขี้ยวหมาป่า สมุนไพร เหรียญโบราณ) ขายได้ที่ตลาด',place:'market',check:d=>d.sales>0,acts:[guideBtn]},
  {id:'rest',tag:'real',outro:'finale',title:'พักฟื้น',goal:'กลับบ้านแล้วนอนพัก',hint:'ในบ้านเดินไปที่เตียงแล้วเลือก "นอนถึงเช้า"',place:'home',begin:d=>{d.day=G().day},check:d=>G().day>d.day,acts:[guideBtn],
@@ -350,7 +350,7 @@ function startRaid(d){if(d.fighting)return;if(onWorld()){toast('กลับห�
 
 /* ---------- sales detector (coins up while an item or goods left the bag at the market) ---------- */
 let prev=null;
-function snapshot(){return {shop:V()?.shop?.sold||0,coins:V()?.coins||0,inv:(G()?.inventory||[]).length,goods:goodsCount(),loc:V()?.location,adv:!!adv()}}
+function snapshot(){return {shop:V()?.shop?.sold||0,coins:V()?.coins||0,inv:(G()?.inventory||[]).length,goods:goodsCount()+Object.values(mats()).reduce((n,c)=>n+(+c||0),0)/* v98.1569 · a sold material counts as a sale too: the step says "ขายของ 1 ครั้ง" */,loc:V()?.location,adv:!!adv()}}
 function detectSale(){const now=snapshot(),p=prev;prev=now;if(!p)return false;if(now.shop>p.shop)return true;if(now.adv||p.adv)return false;return now.loc==='market'&&now.coins>p.coins&&(now.inv<p.inv||now.goods<p.goods)}
 
 /* ---------- state ---------- */
