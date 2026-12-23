@@ -1,12 +1,8 @@
-// Sample of the next step after R19 (23 Dec 2026, user: "can it be more like clay?"): models sculpted again as clay
-// (tools/buildings/clay/clayify.py) instead of painted wood, tile and leaf cards. Behind ?sculpt=1 on village-3d.html, Fernvale only.
-//   await sculptModels(THREE, loader, MODELS)      after r18.materials(): swaps the models that have a clay version
+// R20 (23 Dec 2026, named and approved by the user): the item shop of Fernvale and what stands round it, sculpted as clay piece by piece.
+//   await sculptPieces(THREE, loader, MODELS)      after r18.materials(): swaps the models that have a clay version
 //   makeBlobs(THREE)                               grass, leaves and flowers on the ground as small pressed pieces (used by r18.js)
 import { lumpTexture } from './clay.js';
 
-export const SCULPT_DIR = 'assets/village-town/3d-clay/';
-export const SCULPTED = ['building-shop-fv', 'tree-round-b', 'tree-birch', 'tree-cypress', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board',
-  'hero-flower-pot', 'mira-lupins', 'mira-planter', 'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post'];
 export const ZONE = { x: -13, z: 1, r: 25 };   // the sample's ground, metres
 
 /** matte clay: colour from the vertices, thumb dents, and fingerprints here and there */
@@ -36,7 +32,7 @@ export function clayMaterial(THREE, o = {}) {
   m.customProgramCacheKey = () => 'clay-sculpt'; return m;
 }
 
-/** the second sample (?sculpt=2): tools/buildings/clay/claypieces.py, every tile and beam rounded by itself, the painted atlas kept as scraped, washed detail */
+/** made by tools/buildings/clay/claypieces.py, every tile and beam rounded by itself, the painted atlas kept as scraped, washed detail */
 // Trees stay as in R19: the user finds them prettier than both clay versions (23 Dec 2026).
 export const PIECES_DIR = 'assets/village-town/3d-clay2/';
 export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
@@ -63,16 +59,6 @@ export async function sculptPieces(THREE, loader, MODELS) {
     let old = null; MODELS[n].traverse(o => { if (o.isMesh) old ??= o.material }); if (!made.has(old)) made.set(old, piecesMaterial(old));
     const g = await loader.parseAsync(b, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = made.get(old); o.castShadow = o.receiveShadow = true } });
     g.scene.userData = { ...MODELS[n].userData, clayPieces: true }; MODELS[n] = g.scene;
-  }));
-}
-
-let mat = null;
-export async function sculptModels(THREE, loader, MODELS) {
-  mat ??= clayMaterial(THREE); const glow = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, emissive: 0xffb84a, emissiveIntensity: .32 }); glow.name = 'clay-glow'; glow.userData.emi0 = .32;
-  await Promise.all(SCULPTED.filter(n => MODELS[n] && !MODELS[n].userData.clayPieces).map(async n => {
-    const g = await loader.loadAsync(SCULPT_DIR + n + '.glb').catch(() => null); if (!g) return;
-    g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.name === 'clay-glow' ? glow : mat; o.castShadow = o.receiveShadow = true } });
-    g.scene.userData = MODELS[n].userData; MODELS[n] = g.scene;
   }));
 }
 

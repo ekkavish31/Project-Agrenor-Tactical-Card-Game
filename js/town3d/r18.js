@@ -8,7 +8,7 @@
 // Everything is laid from a fixed seed, so the town looks the same at every visit.
 import { thinFoliage } from './scene.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
-import { makeBlobs } from './clay-sculpt.js';   // ?sculpt=1, the sample of the next clay step
+import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
 export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
