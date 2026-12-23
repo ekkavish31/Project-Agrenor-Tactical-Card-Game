@@ -107437,6 +107437,25 @@
    ],
    "note": "เรนเดอร์จากโมเดลด้วยโค้ด ไม่ใช่ภาพเจน · ตัวลองเล่น"
   },
+
+  {
+   "id": "enemy-mine-timber",
+   "file": "assets/enemies/mine-timber.webp",
+   "category": "enemies",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "subject": "ไม้ค้ำเก่า (อุโมงค์เหมือง)",
+   "usedIn": "ฉากต่อสู้ railHall mouthProp rootHall · ไม้ค้ำเพดาน",
+   "pivot": [
+    0.5,
+    1
+   ],
+   "note": "เรนเดอร์จากโมเดลด้วยโค้ด ไม่ใช่ภาพเจน · ตัวลองเล่น"
+  },
   {
    "id": "enemy-sporeCap",
    "file": "assets/enemies/sporeCap.webp",

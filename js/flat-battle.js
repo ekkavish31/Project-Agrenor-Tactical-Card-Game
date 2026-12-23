@@ -193,7 +193,7 @@
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
   const monster = st => monsters(st).find(alive) || monsters(st)[0];
   const actor = st => st.turn === 'hero' ? hero(st) : (st.cur && alive(st.cur) ? st.cur : monster(st));
-  const opponents = (st, u) => st.units.filter(x => x.side !== u.side && alive(x));
+  const opponents = (st, u) => st.units.filter(x => x.side !== u.side && alive(x) && !(x.prop && u.id !== 'hero' && st.turn !== 'ally'));   /* v98.1587 · a standing roof timber (prop): only the player's own hands strike it */
   /* nearest living opponent (falls back to any opponent so old callers still get a unit) */
   const foe = (st, u) => opponents(st, u).sort((a, b) => dist(u, a) - dist(u, b))[0] || st.units.find(x => x.side !== u.side);
   /* v97.22 · win conditions beyond a rout (st.obj): survive N turns · escape (the hero reaches an exit cell) · defend a cell for N turns
@@ -205,7 +205,7 @@
     if (!alive(hero(st))) st.outcome = 'lose';
     else if (o?.type === 'defend' && o.cells?.some(c => monsters(st).some(m => alive(m) && m.u === c.u && m.v === c.v))) st.outcome = 'lose';
     else if (o?.type === 'boss') { if (!monsters(st).some(m => m.boss && alive(m))) st.outcome = 'win' }   /* v98.492 · set-piece boss scenes: the boss falling ends it (its roots and wave units do not have to be cleared) */
-    else if (!monsters(st).some(m => alive(m) && !m.mystery) && !(st.rules?.pending?.(st))) st.outcome = 'win';   /* v98.573 · the odd goat (Mip) never has to be cleared */   /* v98.492 · a set-piece with waves still to come is not won yet */
+    else if (!monsters(st).some(m => alive(m) && !m.mystery && !m.prop) && !(st.rules?.pending?.(st))) st.outcome = 'win';   /* v98.573 · the odd goat (Mip) never has to be cleared */   /* v98.492 · a set-piece with waves still to come is not won yet */
     else if (o?.type === 'leader' && !monsters(st).some(m => m.leader && alive(m))) st.outcome = 'win';
     else if ((o?.type === 'survive' || o?.type === 'defend') && st.turns > o.turns) st.outcome = 'win';
     else if (o?.type === 'escape' && o.cells?.some(c => c.u === hero(st).u && c.v === hero(st).v)) st.outcome = 'win';
@@ -976,7 +976,7 @@
   /* ---------- v97 · Auto: the next thing the hero should do this turn ({type:'combat'|'moveCard'|'walk'|'end', …}) ---------- */
   function autoPlan(st) {
     if (!st.cards || st.outcome || st.turn !== 'hero') return { type: 'end' };
-    const h = hero(st), foes = opponents(st, h); if (!foes.length) return { type: 'end' };
+    const h = hero(st), foes = opponents(st, h).filter(x => !x.prop); if (!foes.length) return { type: 'end' };
     const TD = deckLib(), left = crystals(st), hand = st.deck.combat.hand;
     { /* v98.1332 · staff team cards: buff before the hit when an ally stands close · team heal / shield when someone near is hurt */
       const near = r => st.units.filter(u => u.side === h.side && alive(u) && dist(u, h) <= r.aura.r), auraAt = test => hand.findIndex((c, k) => { const r = CARD[c.id]; return r?.aura && test(r, near(r)) && !combatBlock(st, k) });

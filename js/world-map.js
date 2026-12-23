@@ -497,6 +497,9 @@
     }
     if (window.Bounties) for (const b of Bounties.active(S)) { if (b.state !== 'open' || b.c == null || !isKnown(b.c + ',' + b.r)) continue; const p = center(b.c, b.r), y = p.y - 8 + Math.sin(now * .005 + b.c) * 2;   /* v97.73 · wanted */
       g.save(); g.fillStyle = 'rgba(140,25,20,.9)'; g.beginPath(); g.arc(p.x, y, 14, 0, 7); g.fill(); g.strokeStyle = '#ffd27a'; g.lineWidth = 2; g.stroke(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('☠', p.x, y + 1); { const im = bountyPic(b); if (im) { const h = 46, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, p.x - w / 2, y - 14 - h, w, h) } } g.restore(); label(g, b.name, p.x, y + 26, '#ffb0a0', 11) }
+    for (const q of sqSpots()) { if (!isKnown(K(q.c, q.r))) continue; const p = center(q.c, q.r), y = p.y - 8 + (q.quiet ? 0 : Math.sin(now * .005) * 2);   /* v98.1587 · side quest spots */
+      if (q.key === 'mouth' && LMIMG.mine?.complete && LMIMG.mine.naturalWidth) poiIcon(g, { icon: 'mine' }, p.x, p.y + 6, 1);
+      if (!q.quiet) { g.save(); g.translate(p.x, y - (q.key === 'mouth' ? 26 : 0)); g.rotate(Math.PI / 4); g.fillStyle = '#7fd0ff'; g.strokeStyle = '#f4fbff'; g.lineWidth = 2; g.beginPath(); g.rect(-9, -9, 18, 18); g.fill(); g.stroke(); g.restore() } label(g, q.name, p.x, p.y + 26, '#bfe6ff', 12) }
     for (const tv of travellers()) { if (!isKnown(tv.c + ',' + tv.r)) continue; const p = center(tv.c, tv.r), y = p.y - 6 + Math.sin(now * .006 + tv.c) * 1.5;   /* v97.90 · W2 */
       g.save(); g.fillStyle = 'rgba(40,60,90,.88)'; g.beginPath(); g.arc(p.x - 16, y, 11, 0, 7); g.fill(); g.strokeStyle = '#cfe6ff'; g.lineWidth = 1.5; g.stroke(); g.font = '12px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; if (!window.VillagePaintedArt?.draw(g, 'traveller', p.x - 16, y + 8, 22)) g.fillText('🧳', p.x - 16, y + 1); g.restore(); label(g, tv.p.name, p.x - 16, y + 22, '#cfe6ff', 10) }
     const hp = center(world.home.c, world.home.r); label(g, 'หมู่บ้านเฟิร์นเวล', hp.x, hp.y + 32, '#f6e7c1', 12);
@@ -895,6 +898,24 @@
     try { const prev = window.MainStory?.stage(g)?.id; window.MainStory?.check(g); window.MilestoneScenes?.after(g, prev) } catch (e) { }
     WS.commit(); save(); hudSync(); return r;
   }
+  /* v98.1587 · side quests (js/side-quests.js): people in Thornwatch + spots on this map; the same cutscene player, fights and area walker as the main story */
+  let lastRes = null;
+  const sqSpots = () => { try { return (window.SideQuests?.places(WS.game()) || []).map(p => ({ ...p, ...(SideQuests.locate(world, G, p.key) || {}) })).filter(p => p.c != null) } catch (e) { return [] } };
+  /* the way to a new spot is told by the person who sends you: the hexes along it leave the fog */
+  function sqReveal() { try { const tw = (world.towns || []).find(t => t.id === SideQuests.TOWN); let n = 0; for (const p of sqSpots()) { const k = K(p.c, p.r); if (p.quiet || (S.sqSeen ||= {})[p.id + k]) continue; S.sqSeen[p.id + k] = 1; const way = tw && G.path(world, tw, p); if (way) for (const x of way) for (const [a, b] of G.within(x.c, x.r, 1)) S.known[K(a, b)] = 1; S.known[k] = 1; n++ } if (n) { fogDirty = true; save() } } catch (e) { console.warn('[world] side quest way', e) } }
+  async function playSide(step, id) {
+    const SQ = window.SideQuests, g = WS.game(); if (!SQ || !step || !g) return null;
+    const fem = (() => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } })(), role = { hero: fem ? 'S' : 'B', sib: fem ? 'B' : 'S' };
+    const goods = (k, n) => { const v = g.village, m = MATS.includes(k) ? v.materials : (v.bag ||= {}); m[k] = (m[k] || 0) + n };
+    const ctx = { S, toast, log, passTime, goods, wood: n => goods('wood', n), rest: () => { S.fatigue = 0; S.hp = S.maxHp; healParty(1) }, last: () => lastRes, say: () => { },
+      scene: (title, pages) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return pageSeq(title, pages.map(p => CS ? { ...p, who: role[p.who] || p.who } : SQ.SPEAKERS[p.who] ? { ...p, who: null, text: SQ.SPEAKERS[p.who].name + ': ' + p.text } : p)) },
+      choose: (title, text, options) => modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p>${options.filter(o => o.desc).map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}</small></p>`).join('')}`, [...options, { label: 'ยังก่อน', value: null, ghost: true }]),
+      battle: async (foe, dang, o = {}) => { const at0 = { ...S.pos }, r = await battle(foe, dang, { ambush: false, ...o }); if (r === 'flee') { S.pos = at0; const p = center(at0.c, at0.r); token.x = p.x; token.y = p.y } return r },
+      area: o => areaExplore({ ...o, ctx }) };
+    const r = await atDialogue(id ? { town: id } : step.place === 'mouth' ? { location: 'deep-mine' } : {}, () => SQ.play(g, step, ctx));
+    if (r === 'done') { log('◇ ' + step.quest + ': ' + (step.goal || step.placeName)); }
+    sqReveal(); WS.commit(); save(); hudSync(); return r;
+  }
   /* v98.1331 · TODO §48.14 B1: main-story news for the village mind (js/village-mind.js · lines js/village-lines.js STORY_REACT) · plus the two big changes noticed by flag: Mip gone · the ending */
   const townName = tid => (world.towns || []).find(t => t.id === tid)?.name || (window.MainQuests?.TOWN?.[tid]) || '';
   function storyEv(type, data) { ev(type, data); storyWatch() }
@@ -903,7 +924,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
@@ -911,6 +932,7 @@
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
     const map = TW.mapOf(id), acts = opts.filter(o => o && o.value).map(o => ({ id: String(o.value), name: o.label, reason: o.disabled ? 'ยังใช้ไม่ได้' : '', with: [TW.anchor(String(o.value), id, map)] }));
     { const mq = (() => { try { return window.MainQuests?.stepAt(WS.game(), id) } catch (e) { return null } })(); if (mq?.at) { const f = mq.who && window.StoryCast?.face(mq.who); acts.unshift({ id: 'mq:' + mq.id, name: '◆ ' + mq.title, reason: '', with: [mq.at], quest: true, ...(f?.src ? { face: f.src, faceName: mq.whoName || '' } : {}) }) } }   /* v98.1328 · TODO §48.13 */
+    for (const q of (() => { try { return window.SideQuests?.inTown(WS.game(), id) || [] } catch (e) { return [] } })()) acts.unshift({ id: 'sq:' + q.id, name: '◇ ' + q.quest + ' · ' + q.person, reason: '', with: [q.inn ? TW.anchor('inn', id, map) : TW.person(null, q.person, id, map)], quest: true });   /* v98.1587 */
     { const e = (() => { try { return window.Crossroads?.pick(WS.game(), S, id) } catch (x) { return null } })(); if (e) { const f = e.who && window.StoryCast?.face(e.who, e.mood || window.StoryCast?.mood?.(e.text)); acts.unshift({ id: 'cr:' + e.id, name: '⑂ ' + e.title + (e.cast ? ' · ' + e.cast : ''), reason: '', with: [e.who ? TW.person(e.who, e.cast, id, map) : TW.anchor('people', id, map)], quest: true, ...(e.who ? { who: e.who } : {}), ...(f?.src ? { face: f.src, faceName: topCutscene()?.speakers?.[e.who]?.name || e.cast || '' } : {}) }) } }   /* v98.1331 · TODO §48.14 C */
     talkers.forEach((p, i) => acts.push({ id: 'talk:' + i, name: '💬 ' + p.n + ' · ' + p.role, reason: '', with: [TW.person(p.pid, p.n, id, map)], ...(p.pid ? { who: p.pid } : {}) }));   /* v98.1284 · §48.5d */
     acts.push({ id: 'people', name: '👥 คุยกับคนในเมือง', reason: '', with: [TW.anchor('people', id, map)] });
@@ -954,7 +976,7 @@
       if (window.Law && Law.file(S, id).wanted) { const a = await Law.arrest(S, id, 'ยามที่ประตู' + poi.name + 'จำหน้าคุณได้ — คุณถูกหมายจับที่นี่'); if (a === 'jail') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to) } save(); hudSync(); if (a === 'run') { log('🏃 หนีออกจาก' + poi.name); break } }
       const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood = ST ? ST.price(id, 'food', 10) : 10, pPot = ST ? ST.price(id, 'potion', 18) : 18;
       const tev = window.TownEvents?.card(S, id);
-      const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || []));
+      const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = id === 'thornwatch' && window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */
       const talkers = [...localsRaw.map(([n, role, ls, pid]) => ({ n, role, ls, pid, lid: pid || window.Settlements?.localId?.(id, n) || null })), ...folk.map(p => ({ n: p.name, role: p.role, ls: p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…'], pid: p.id }))];
       const locals = localsRaw.map(([n, role, ls, pid]) => `<p>${faceBox(pid, 42, 48)}👤 <b>${esc(n)}</b> <small>${esc(role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>`).join('');
@@ -963,10 +985,11 @@
       let v;
       if (walking && canWalk) { v = await walkTown(id, opts, talkers); if (v === 'leave') { if (questWalk) break; walking = false; continue } }   /* v98.1328 · came in for a quest: the exit leaves the town (no menu in between) */
       else v = await modal(`${CITY_ART.has(id) ? `<img src="assets/world/settlements/${id}.webp" alt="${esc(poi.name)}" style="display:block;width:min(100%,420px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 12px">` : TOWN_PIC[id] ? `<img src="assets/village-town/decor/gate-${TOWN_PIC[id]}.webp" alt="" style="float:right;width:150px;margin:-6px 0 4px 10px;filter:drop-shadow(0 4px 8px #0006)">` : ''}<h2>${ST?.SETTLEMENTS?.[id]?.capital ? '🏰' : '🏘'} ${esc(poi.name)}</h2>${ST?.realmOf?.(id) ? `<p style="margin:-4px 0 6px;font-size:13px;opacity:.8">🏳 ${esc(ST.realmOf(id))}</p>` : ''}<p>${esc(TOWN_TEXT[id] || '')}</p>${ST ? ST.card(id) : ''}${tev ? tev.html : ''}${locals ? '<h3 style="margin:8px 0 2px;font-size:14px">ผู้คนที่นี่</h3>' + locals : ''}${folk.length || !locals ? '<h3 style="margin:8px 0 2px;font-size:14px">คนรู้จักจากเฟิร์นเวล</h3>' + people : ''}<p style="font-size:12px;opacity:.75">💰 ${S.gold} · 🍞 ${S.food} · 🧪 ${S.potions} · HP ${S.hp}/${S.maxHp}</p>`,
-        [...(canWalk ? [{ label: '🚶 เดินในเมือง', value: 'walk' }] : []), ...opts, { label: 'ออกเดินทางต่อ', value: null, ghost: true }]);
+        [...(canWalk ? [{ label: '🚶 เดินในเมือง', value: 'walk' }] : []), ...(() => { try { return (window.SideQuests?.inTown(WS.game(), id) || []).map(q => ({ label: '◇ ' + q.quest + ' · ' + q.person, value: 'sq:' + q.id })) } catch (e) { return [] } })(), ...opts, { label: 'ออกเดินทางต่อ', value: null, ghost: true }]);
       if (v === 'walk') { walking = true; continue }
       if (typeof v === 'string' && v.startsWith('cr:')) { const e = window.Crossroads?.pick(WS.game(), S, id); if (e && e.id === v.slice(3)) await crossroadsAt(id); continue }   /* v98.1331 · walked up to the person of the crossroad */
       if (typeof v === 'string' && v.startsWith('mq:')) { const mq = window.MainQuests?.stepAt(WS.game(), id); if (mq && mq.id === v.slice(3)) await playQuest(mq, id); continue }   /* v98.1328 · the ◆ station */
+      if (typeof v === 'string' && v.startsWith('sq:')) { const q = window.SideQuests?.inTown(WS.game(), id).find(x => x.id === v.slice(3)); if (q) await playSide(q, id); continue }   /* v98.1587 */
       if (typeof v === 'string' && v.startsWith('talk:')) {   /* v98.1284 · a person in the walk map */
         const p = talkers[+v.slice(5)]; if (p) { let line = null; try { line = p.lid && window.Mind?.talkLocal ? window.Mind.talkLocal(p.lid, { name: p.n, role: p.role, lines: p.ls }, { town: id })?.text : null } catch (e) { line = null }   /* v98.1367 · N6: a town person with an id remembers you, never repeats, keeps to the knowledge gate */
           line = String(line || p.ls[Math.floor(Math.random() * p.ls.length)] || '…').replace(/\{name\}/g, window.WorldState?.heroName() || '');
@@ -1038,7 +1061,8 @@
   function clickHex(h) {
     if (busy || modalOpen) return;
     const t = tile(h.c, h.r), k = K(h.c, h.r);
-    if (h.c === S.pos.c && h.r === S.pos.r) { const m = storyMine(); if (m && m.c === h.c && m.r === h.r) { busy = true; mineFight().catch(e => console.warn('[world] mine', e)).finally(() => { busy = false; hudSync(); save() }) } return }   /* fled the fight at the mine: a click on it starts it again */
+    if (h.c === S.pos.c && h.r === S.pos.r) { const q = sqSpots().find(x => x.c === h.c && x.r === h.r); if (q) { busy = true; playSide(q.step).catch(e => console.warn('[world] side quest', e)).finally(() => { busy = false; hudSync(); save() }); return }
+      const m = storyMine(); if (m && m.c === h.c && m.r === h.r) { busy = true; mineFight().catch(e => console.warn('[world] mine', e)).finally(() => { busy = false; hudSync(); save() }) } return }   /* fled the fight at the mine: a click on it starts it again */
     if (G.stepCost(t) === Infinity) { toast(isKnown(k) ? G.BIOME[t.biome].name + ' — ผ่านไม่ได้' : 'ผ่านไม่ได้'); return }
     if (G.dist(S.pos, h) === 1) { walk([S.pos, h]); return }
     if (!isKnown(k)) {   /* v97.94 · into the fog: walk as close as the known land allows, then one step into the unknown */
@@ -1093,6 +1117,7 @@
     if (t.poi?.id === 'home') { await arriveHome(); return true }
     if (t.poi?.town) { await townVisit(t.poi); return true }
     const mine = storyMine(); if (mine && mine.c === to.c && mine.r === to.r) { await mineFight(); return true }
+    { const q = sqSpots().find(x => x.c === to.c && x.r === to.r); if (q && (!q.quiet || walkGoal && walkGoal.c === to.c && walkGoal.r === to.r)) { await playSide(q.step); return true } }   /* v98.1587 */
     if (await plotRaid()) return true;   /* v97.49 · T5 */
     { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv) } }   /* v98.1390 · §48.16b: a word in passing — the walk goes on */   /* v97.90 · W2 */
     { const b = window.Bounties?.at(S, to.c, to.r); if (b) {   /* v97.73 · T3: the wanted one is here */
@@ -1215,19 +1240,20 @@
       const rnd = G.rng((o.seed >>> 0) || 7), AW = 13, AH = 9, RAD = 30, AHW = Math.sqrt(3) * RAD, AVS = 1.5 * RAD, KK = (c, r) => c + ',' + r;
       const NBR = [[[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]], [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]]];
       const nb = (c, r) => NBR[r & 1].map(([a, b]) => [c + a, r + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < AW && b < AH);
-      const cells = {}; for (let r = 0; r < AH; r++) for (let c = 0; c < AW; c++) cells[KK(c, r)] = { c, r, block: rnd() < .22, seed: rnd() };
+      const cells = {}; for (let r = 0; r < AH; r++) for (let c = 0; c < AW; c++) cells[KK(c, r)] = { c, r, block: o.map ? o.map[r][c] === '#' : rnd() < .22, seed: rnd() };
       const entry = { c: 0, r: 4 }, lair = { c: AW - 1, r: 4 };
       /* carve a winding way in */
-      { let c = 0, r = 4; while (c < AW - 1) { cells[KK(c, r)].block = false; if (rnd() < .65) c++; else r = Math.max(1, Math.min(AH - 2, r + (rnd() < .5 ? -1 : 1))) } cells[KK(lair.c, lair.r)].block = false; for (const [a, b] of nb(lair.c, lair.r)) cells[KK(a, b)].block = false }
+      if (!o.map) { let c = 0, r = 4; while (c < AW - 1) { cells[KK(c, r)].block = false; if (rnd() < .65) c++; else r = Math.max(1, Math.min(AH - 2, r + (rnd() < .5 ? -1 : 1))) } cells[KK(lair.c, lair.r)].block = false; for (const [a, b] of nb(lair.c, lair.r)) cells[KK(a, b)].block = false }
       const reach = new Set([KK(0, 4)]), q = [[0, 4]]; while (q.length) { const [c, r] = q.pop(); for (const [a, b] of nb(c, r)) { const x = cells[KK(a, b)]; if (!x.block && !reach.has(KK(a, b))) { reach.add(KK(a, b)); q.push([a, b]) } } }
       for (const k in cells) if (!reach.has(k)) cells[k].block = true;
       const free = [...reach].map(k => cells[k]).filter(x => x.c >= 2 && x.c <= AW - 3);
       for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[free[i], free[j]] = [free[j], free[i]] }
       const spots = {}, kinds = o.kinds ? o.kinds.slice() : ['foe', 'foe', 'chest', rnd() < .5 ? 'lore' : 'spring'];
-      for (const x of free) { if (!kinds.length) break; if (Object.values(spots).some(s => Math.abs(s.c - x.c) + Math.abs(s.r - x.r) < 3)) continue; const kind = kinds.shift(); spots[KK(x.c, x.r)] = { c: x.c, r: x.r, kind, foe: kind === 'foe' ? o.foes[Math.floor(rnd() * o.foes.length)] : null } }
-      spots[KK(lair.c, lair.r)] = { c: lair.c, r: lair.r, kind: o.boss ? 'lair' : 'prize' };
+      if (o.spots) for (const s of o.spots) spots[KK(s.c, s.r)] = { ...s, kind: 'event' };   /* v98.1587 · a hand-made place: o.map (9 rows × 13, '#' = rock) + o.spots [{c, r, icon, name, foe, run() → 'gone' | 'back' | 'finish:<v>'}] + o.start */
+      else for (const x of free) { if (!kinds.length) break; if (Object.values(spots).some(s => Math.abs(s.c - x.c) + Math.abs(s.r - x.r) < 3)) continue; const kind = kinds.shift(); spots[KK(x.c, x.r)] = { c: x.c, r: x.r, kind, foe: kind === 'foe' ? o.foes[Math.floor(rnd() * o.foes.length)] : null } }
+      if (!o.spots) spots[KK(lair.c, lair.r)] = { c: lair.c, r: lair.r, kind: o.boss ? 'lair' : 'prize' };
       const seen = new Set(), look = (c, r) => { for (const k in cells) { const x = cells[k]; if (Math.abs(x.c - c) + Math.abs(x.r - r) <= 3) seen.add(k) } };
-      let pos = { ...entry }, prev = null, walking = false, done = false; look(0, 4);
+      let pos = { ...(o.start || entry) }, prev = null, walking = false, done = false; look(pos.c, pos.r);
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
@@ -1254,18 +1280,20 @@
           gA.restore();
           if (!seen.has(KK(c, r))) { gA.save(); gA.translate(p.x, p.y); gA.scale(sc, sc); hexPath(gA, 0, 0, RAD + 1); gA.fillStyle = 'rgba(5,6,10,.88)'; gA.fill(); gA.restore() }
         }
-        for (const k in spots) { if (!seen.has(k)) continue; const s = spots[k], p = ctr(s.c, s.r), bob = Math.sin(now * .004 + s.c) * 3 * sc; gA.save(); gA.fillStyle = s.kind === 'foe' || s.kind === 'lair' ? 'rgba(150,30,25,.85)' : 'rgba(25,30,40,.75)'; gA.beginPath(); gA.arc(p.x, p.y - 8 * sc + bob, 15 * sc, 0, 7); gA.fill(); gA.font = `${18 * sc}px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif`; gA.textAlign = 'center'; gA.textBaseline = 'middle'; if (!drawExploreIcon(gA, s.kind, p.x, p.y - 7 * sc + bob, 34 * sc)) gA.fillText(ICON[s.kind], p.x, p.y - 7 * sc + bob); gA.restore() }
+        for (const k in spots) { if (!seen.has(k)) continue; const s = spots[k], p = ctr(s.c, s.r), bob = Math.sin(now * .004 + s.c) * 3 * sc; gA.save(); gA.fillStyle = s.kind === 'foe' || s.kind === 'lair' || s.foe && s.kind === 'event' ? 'rgba(150,30,25,.85)' : 'rgba(25,30,40,.75)'; gA.beginPath(); gA.arc(p.x, p.y - 8 * sc + bob, 15 * sc, 0, 7); gA.fill(); gA.font = `${18 * sc}px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif`; gA.textAlign = 'center'; gA.textBaseline = 'middle'; if (!drawExploreIcon(gA, s.kind, p.x, p.y - 7 * sc + bob, 34 * sc)) gA.fillText(s.icon || ICON[s.kind], p.x, p.y - 7 * sc + bob); if (s.name) { gA.font = `700 ${12 * sc}px VillageThai,system-ui`; gA.lineWidth = 3 * sc; gA.strokeStyle = '#0b0d12'; gA.fillStyle = '#e8d8a8'; gA.strokeText(s.name, p.x, p.y + 20 * sc); gA.fillText(s.name, p.x, p.y + 20 * sc) } gA.restore() }
         const pe = ctr(entry.c, entry.r); gA.save(); gA.font = `700 ${12 * sc}px VillageThai,system-ui`; gA.fillStyle = '#e8d8a8'; gA.textAlign = 'center'; gA.fillText('ทางเข้า', pe.x, pe.y + 26 * sc); gA.restore();
-        const pp = ctr(pos.c, pos.r), im = heroImgs[Math.floor(now / 160) % 4]; if (im.complete && im.naturalWidth) { const h = 70 * sc, w = h * im.naturalWidth / im.naturalHeight; gA.drawImage(im, pp.x - w / 2, pp.y - h + 10 * sc, w, h) } else { gA.fillStyle = '#ffd36a'; gA.beginPath(); gA.arc(pp.x, pp.y - 10, 8, 0, 7); gA.fill() }
+        const pp = ctr(pos.c, pos.r), im = heroImgs[Math.floor(now / 160) % heroImgs.length]; if (im && im.complete && im.naturalWidth) { const h = 70 * sc, w = h * im.naturalWidth / im.naturalHeight; gA.drawImage(im, pp.x - w / 2, pp.y - h + 10 * sc, w, h) } else { gA.fillStyle = '#ffd36a'; gA.beginPath(); gA.arc(pp.x, pp.y - 10, 8, 0, 7); gA.fill() }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame); status();
       box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking, cv: cvA };   /* tools/e2e-area-explore.cjs */
+      if (o.ctx) o.ctx.say = say;
       const finish = v => { done = true; removeEventListener('resize', fit); box.remove(); busy = false; hudSync(); save(); resolve(v) };
       box.querySelector('header button').onclick = () => { if (!walking && !modalOpen) finish('left') };
       async function arrive(s) {
         const k = KK(s.c, s.r);
-        if (s.kind === 'foe') { const r = await battle(s.foe, o.dang, o.roster ? { roster: o.roster } : {}); if (r === 'win') delete spots[k]; else if (prev) pos = { ...prev } }
+        if (s.kind === 'event') { walking = true; const v = await s.run().catch(e => { console.warn('[world] area event', e); return 'back' }) || 'back'; walking = false; if (v.startsWith('finish:')) { finish(v.slice(7)); return } if (v === 'gone') delete spots[k]; else if (prev) pos = { ...prev } }
+        else if (s.kind === 'foe') { const r = await battle(s.foe, o.dang, o.roster ? { roster: o.roster } : {}); if (r === 'win') delete spots[k]; else if (prev) pos = { ...prev } }
         else if (s.kind === 'chest') { const gold = Math.round(12 + Math.random() * 20 + o.dang * 40); S.gold += gold; delete spots[k]; const loot = dropLoot('', o.biome, o.dang * .5, false, []); log('พบหีบใน ' + o.title + ' +' + gold + (loot ? ' · ' + loot : '')); try { window.Sfx?.play('item-get') } catch (e) { } say(`🎁 หีบเก่า · <b>+${gold} 💰</b>${loot ? ' · ' + esc(loot) : ''}`) }   /* + one thing of this land (materials / trade goods, the same table as the fights' drops) */
         else if (s.kind === 'spring') { S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(.3); delete spots[k]; say('💧 ตาน้ำใส · น้ำเย็นชื่นใจ ทีมฟื้น <b>HP 30%</b>') }
         else if (s.kind === 'lore') { delete spots[k]; say('🪨 <b>ศิลาจารึก</b> · ' + esc(o.loreText || 'ตัวอักษรเก่าเลือนจนอ่านไม่ออก มีเพียงรูปแสงที่แตกออกเป็นหลายสายสลักอยู่ตรงกลาง… เหมือนนิทานที่ผู้เฒ่าเคยเล่า'), 9000); log('อ่านศิลาจารึกใน ' + o.title) }
@@ -1278,8 +1306,10 @@
         if (walking || modalOpen || done) return; let best = null, bd = 1e9; for (const k in cells) { const x = cells[k], p = ctr(x.c, x.r), d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; best = x } }
         if (!best || bd > RAD * sc || best.block) return;
         /* shortest way over walkable cells (unknown cells count as walkable so you can head into the fog) */
-        const start = KK(pos.c, pos.r), goal = KK(best.c, best.r), from = new Map([[start, null]]), qq = [[pos.c, pos.r]];
-        while (qq.length) { const [c, r] = qq.shift(); if (KK(c, r) === goal) break; for (const [a, b] of nb(c, r)) { const kk = KK(a, b); if (from.has(kk) || cells[kk].block) continue; from.set(kk, KK(c, r)); qq.push([a, b]) } }
+        const start = KK(pos.c, pos.r), goal = KK(best.c, best.r);
+        /* v98.1587 · go round a spot already in sight when there is another way (a shut passage must not catch you again and again) */
+        const find = skip => { const from = new Map([[start, null]]), qq = [[pos.c, pos.r]]; while (qq.length) { const [c, r] = qq.shift(); if (KK(c, r) === goal) break; for (const [a, b] of nb(c, r)) { const kk = KK(a, b); if (from.has(kk) || cells[kk].block || skip && kk !== goal && spots[kk] && seen.has(kk)) continue; from.set(kk, KK(c, r)); qq.push([a, b]) } } return from };
+        let from = find(true); if (!from.has(goal)) from = find(false);
         if (!from.has(goal)) return; const path = []; for (let k = goal; k && k !== start; k = from.get(k)) path.unshift(k);
         walking = true;
         for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); status(); await wait(170); if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k]) { walking = false; await arrive(spots[k]); if (done) return; break } }
@@ -1359,7 +1389,7 @@
     const here = tile(S.pos.c, S.pos.r), night = nightness() > .6;
     /* after dark: fierce night monsters (shadow wolves in open land, enraged ones elsewhere) */
     const RS = o.resume || null;   /* v98.340 · a fight resumed from the temporary save: the random parts come from the record */
-    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome)) foe = 'shadowWolf' }
+    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome)) foe = 'shadowWolf' }
     /* v98.1325 · area MINIBOSSES (proposal §4, the owner asked for them 24 Nov): deep in a forest / swamp, now and then the group is led by the land's miniboss instead */
     const mini = RS ? RS.mini || null : (!o.boss && !o.scene && !o.roster && !o.n && MINIBOSS[here.biome] && dang > .5 && Math.random() < .07) ? MINIBOSS[here.biome] : null; if (mini) foe = mini;
     const elite = RS ? RS.elite : !o.boss && (!!mini || (dang > .65 && Math.random() < .5)), base = MON_HP[foe] || 34;
@@ -1394,14 +1424,14 @@
     /* v98.340 · remember this fight (the temporary save re-opens it); a resumed one loads the same field from the snapshot's URL */
     { const sn = (() => { try { return JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null') } catch (e) { return null } })(), src0 = RS ? RS.src : fr.src;
       if (!RS) { try { localStorage.removeItem('projectA.battleSnap') } catch (e) { } } else fr.src = (RS.snapOk && sn ? sn.page + sn.search : RS.src) + '&resume=1';
-      try { localStorage.setItem('projectA.wmFight', JSON.stringify({ foe, dang, o: { boss: o.boss, ambush: o.ambush, camp: o.camp }, mini, elite, fierce, mult, atk, hst, title, poi, group, obj, src: src0 })) } catch (e) { } }
+      try { localStorage.setItem('projectA.wmFight', JSON.stringify({ foe, dang, o: { boss: o.boss, ambush: o.ambush, camp: o.camp, scene: o.scene }, mini, elite, fierce, mult, atk, hst, title, poi, group, obj, src: src0 })) } catch (e) { } }
     /* the shards stay over the screen until the arena inside the frame says it is ready (the village art may take a few seconds the first time) */
     const readyP = new Promise(resolve => { const on = e => { if (e.data?.type === 'agrenor-battle-ready' && !e.data.warm) { removeEventListener('message', on); resolve() } }; addEventListener('message', on); setTimeout(resolve, 20000) });
     const resP = new Promise(resolve => { const on = e => { if (e.data?.type === 'agrenor-battle') { removeEventListener('message', on); resolve(e.data) } }; addEventListener('message', on) });
     window.VictoryScreen?.fightUI?.(true); document.body.append(fr);
-    const wait1 = document.createElement('div'); wait1.className = 'wm-toast'; wait1.style.animation = 'none'; wait1.style.top = '62%'; wait1.style.cssText += ';display:flex;align-items:center;gap:12px;padding:8px 22px 8px 14px;border-radius:22px'; wait1.innerHTML = (window.MipLoader ? MipLoader.html({ size: '56px', width: '150px' }) : '') + '<span>กำลังเตรียมสนามรบ…</span>'; setTimeout(() => { if (wait1.isConnected === false && !fr.classList.contains('on')) document.body.append(wait1) }, 1400);
+    const wait1 = document.createElement('div'); wait1.className = 'wm-toast'; wait1.style.animation = 'none'; wait1.style.top = '62%'; wait1.style.cssText += ';display:flex;align-items:center;gap:12px;padding:8px 22px 8px 14px;border-radius:22px'; wait1.innerHTML = (window.MipLoader ? MipLoader.html({ size: '56px', width: '150px' }) : '') + '<span>กำลังเตรียมสนามรบ…</span>'; setTimeout(() => { if (fr.isConnected && !wait1.isConnected && !fr.classList.contains('on')) document.body.append(wait1) }, 1400);
     await readyP; wait1.remove(); fr.classList.add('on'); document.querySelectorAll('.wm-enc').forEach(e => setTimeout(() => e.remove(), 350));
-    const res = await resP; try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }
+    const res = await resP; lastRes = res; try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }
     /* v98.996 · a WIN keeps the battle frame under the Victory report (js/victory-screen.js) until its Continue button; every other result closes it now as before */
     const dropFrame = async () => { if (!fr.isConnected) return; fr.classList.remove('on'); await wait(380); fr.remove() };
     /* v98.1387 · being carried home after a defeat costs money (half), experience (30 % of the current level's need — never de-levels) and the hero is hurt for sure unless the roll protects — shown in the defeat report, taken below */
@@ -1527,11 +1557,11 @@
   load(); resize(); paint();
   { const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; cam.x = p.x; cam.y = p.y; cam.z = innerWidth < 700 ? .9 : 1.25 }
   try { if (window.Bounties) { for (const m of Bounties.expire(S)) log(m); Bounties.place(S, world, G); save() } } catch (e) { }   /* v97.73 · bounties get their hex */
-  hudSync(); requestAnimationFrame(frame);
+  sqReveal(); hudSync(); requestAnimationFrame(frame);
   /* v98.340 · temporary save: the world map was left in the middle of a fight → open the same fight again at the saved moment (js/resume.js sets the flag) */
   try { if (sessionStorage.getItem('projectA.wmResume') === '1') { sessionStorage.removeItem('projectA.wmResume'); const rec = JSON.parse(localStorage.getItem('projectA.wmFight') || 'null'), sn = JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null');
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
   setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
-  window.WorldMap = { goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
+  window.WorldMap = { goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
 })();

@@ -252,6 +252,11 @@
     "art": "enemy-nulethSoldier",
     "rank": "normal"
   },
+  "mineProp": {
+    "name": "ไม้ค้ำเก่า",
+    "art": "enemy-mine-timber",
+    "rank": "normal"
+  },
   "oldRoot": {
     "name": "รากค้ำ",
     "art": "enemy-oldRoot",
