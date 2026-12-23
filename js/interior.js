@@ -198,8 +198,10 @@
   }
   /* the hero */
   const hero = { u: DOOR.u, v: DOOR.v, vu: DOOR.u + .5, vv: DOOR.v + .5, path: [], face: 'SE', walking: false, then: null };
-  const heroImgs = [1, 2, 3, 4].map(i => { const im = new Image(); im.src = `assets/tactics/imported/idle-se-mvkft9t1-gv5z/frame-0${i}.webp`; return im });
-  const walkImgs = [1, 2, 3].map(i => { const im = new Image(); im.src = `assets/tactics/imported/walk-se-mvkaodo9-foiz/frame-0${i}.webp`; return im });
+  /* fallback pictures until HeroMotion is ready: the hero's own SE frames from the sprite table (was the removed dark-haired art, hard-coded) */
+  const heroPics = list => list.filter(Boolean).map(f => { const im = new Image(); im.src = f.src; im.flip = !!f.flipImage; return im });
+  const HERO_SE = typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES.directions.SE : {};
+  const heroImgs = heroPics([HERO_SE.idle]), walkImgs = heroPics(HERO_SE.walk || [HERO_SE.idle]);
 
   /* v98.345 · ONE walking-direction rule for everyone (js/walk-speed.js): N→NE · S→SE · W→SW · E→SE, diagonals as they are (the old test read the ground axes: walking W showed the back-facing NW picture = moonwalk).
      `o` = the walker (remembers its raw heading so the picture does not flicker on a boundary) */
@@ -629,7 +631,7 @@
     { const p0 = P(hero.vu, hero.vv), k = IK(); if (drawHeroMotion(t, p0, 104 * k * (window.CharScaleAdjust?.factor('village', 'hero') || 1))) return; window.VillagerDraw?.shadow ? VillagerDraw.shadow(g, p0.x, p0.y, k * (window.CharScaleAdjust?.factor('village', 'hero') || 1)) : (g.fillStyle = 'rgba(0,0,0,.3)', g.beginPath(), g.ellipse(p0.x, p0.y, 15 * k, 6 * k, 0, 0, 7), g.fill()); }
     const set = hero.walking ? walkImgs : heroImgs, im0 = set[Math.floor(t / (hero.walking ? 110 : 260)) % set.length], im = LOOK ? JobLook.pic(im0, im0.src, LOOK) : im0, s = CharSize.INTERIOR_HERO_PX * IK() * (window.CharScaleAdjust?.factor('village', 'hero') || 1) * (window.CharScaleAdjust?.heroPose?.(hero.walking, hero.face) || 1), p = P(hero.vu, hero.vv);   /* (the shadow was drawn above) */
     if (LOOK) JobLook.aura(g, LOOK, { x: p.x, y: p.y + 3 }, s, t, false);
-    if (im0.complete && im0.naturalWidth) { g.save(); g.translate(p.x, p.y + 3); if (hero.face === 'SW' || hero.face === 'NW') g.scale(-1, 1); g.drawImage(im, -s / 2, -s * .94, s, s); g.restore() }
+    if (im0.complete && im0.naturalWidth) { g.save(); g.translate(p.x, p.y + 3); if ((hero.face === 'SW' || hero.face === 'NW') !== im0.flip) g.scale(-1, 1); g.drawImage(im, -s / 2, -s * .94, s, s); g.restore() }
     if (LOOK) JobLook.aura(g, LOOK, { x: p.x, y: p.y + 3 }, s, t, true);
   }
   function label(txt, x, y) { g.save(); g.font = '600 13px VillageThai,system-ui'; const w = g.measureText(txt).width + 14; g.fillStyle = 'rgba(20,14,8,.85)'; g.beginPath(); g.roundRect(x - w / 2, y - 18, w, 22, 8); g.fill(); g.fillStyle = '#ffe9b8'; g.textAlign = 'center'; g.fillText(txt, x, y - 3); g.restore() }

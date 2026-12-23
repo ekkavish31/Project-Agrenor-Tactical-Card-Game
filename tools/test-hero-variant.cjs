@@ -14,10 +14,14 @@ const load = (variant) => {
   const code = fs.readFileSync(path.join(__dirname, '..', 'js', 'tactics-sprites.js'), 'utf8') + ';globalThis.TACTICS_SPRITES=TACTICS_SPRITES;\n' + fs.readFileSync(path.join(__dirname, '..', 'js', 'hero-variant.js'), 'utf8');
   const g = { localStorage: ctx.localStorage }; new Function('globalThis', 'localStorage', code.replace(/\}\)\(globalThis\);\s*$/, '})(globalThis);') + ';return globalThis')(g, ctx.localStorage); return g;
 };
-test('default is the male hero; classic leaves the original sprites untouched', () => {
+test('default is the male hero; a saved look that no longer exists (the removed original) falls back to it', () => {
   let g = load(null); assert.equal(g.HeroVariant.get(), 'male'); assert.equal(g.TACTICS_SPRITES.directions.NW.idle.src, 'assets/characters/hero-male/idle-nw.webp');
-  g = load('classic'); assert.equal(g.HeroVariant.get(), 'classic'); assert.match(g.TACTICS_SPRITES.directions.SW.idle.src, /imported\/idle-sw/); assert.equal(g.TACTICS_SPRITES.directions.SW.walk.length, 6);
+  g = load('classic'); assert.equal(g.HeroVariant.get(), 'male'); assert.equal(g.HeroVariant.VARIANTS.classic, undefined);
   for (const d of ['sw', 'se', 'nw', 'ne']) assert.ok(pic(`assets/characters/hero-male/idle-${d}.webp`, 'male', 'idle', d), 'male ' + d)
+});
+test('the base sprite table is the current hero: every picture it names is one the male look uses', () => {
+  const T = new Function(fs.readFileSync(path.join(__dirname, '..', 'js', 'tactics-sprites.js'), 'utf8') + ';return TACTICS_SPRITES')(), male = JSON.stringify(HV.male) + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'asset-manifest.json'), 'utf8')).assets.filter(a => /hero-male/.test(a.file)).map(a => a.file));
+  for (const [d, D] of Object.entries(T.directions)) for (const p of ['idle', 'windup', 'strike', 'guard', 'hit', 'down', 'walk']) for (const f of [].concat(D[p])) assert.ok(/mv[a-z0-9]+-[a-z0-9]{4}\//.test(f.src) === false && (male.includes(f.src) || /mw[a-z0-9]+-[a-z0-9]{4}\//.test(f.src)), d + ' ' + p + ' ' + f.src)
 });
 test('female: idle picture replaced in all 4 directions, hand anchors kept, no flipping', () => {
   const g = load('female'), T = g.TACTICS_SPRITES;

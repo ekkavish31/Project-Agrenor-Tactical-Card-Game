@@ -340,8 +340,10 @@
   }
 
   /* ---------- party token (the new-outfit hero idle frames) ---------- */
-  const heroImgs = [1, 2, 3, 4].map(i => { const im = new Image(); im.src = `assets/tactics/imported/idle-se-mvkft9t1-gv5z/frame-0${i}.webp`; return im });
-  const walkImgs = [1, 2, 3].map(i => { const im = new Image(); im.src = `assets/tactics/imported/walk-se-mvkaodo9-foiz/frame-0${i}.webp`; return im });
+  /* fallback pictures until HeroMotion is ready: the hero's own SE frames from the sprite table (was the removed dark-haired art, hard-coded) */
+  const heroPics = list => list.filter(Boolean).map(f => { const im = new Image(); im.src = f.src; im.flip = !!f.flipImage; return im });
+  const HERO_SE = typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES.directions.SE : {};
+  const heroImgs = heroPics([HERO_SE.idle]), walkImgs = heroPics(HERO_SE.walk || [HERO_SE.idle]);
   /* ---------- v97.27 · companions talk on the road (TODO "เพื่อนร่วมทีมพูดระหว่างทาง"): walking (by land, night, hunger, tiredness),
      making camp, before a fight and after a win — in each companion's village voice (VillageLife.P[key].voice); a bubble over the token ---------- */
   const SAY = window.PartyTalk?.SAY || {};
@@ -404,7 +406,7 @@
     if (drawTokenMotion(now, s)) return;
     tokenOval(token.x, token.y);
     const ap = { x: token.x, y: token.y + 4 }; if (LOOK) JobLook.aura(g, LOOK, ap, s, now, false);
-    if (im0.complete && im0.naturalWidth) { g.save(); g.translate(token.x, token.y + 4 - Math.abs(Math.sin(token.bob)) * (token.walking ? 3 : 0)); if (token.face < 0) g.scale(-1, 1); g.drawImage(im, -s / 2, -s * .94, s, s); g.restore() }
+    if (im0.complete && im0.naturalWidth) { g.save(); g.translate(token.x, token.y + 4 - Math.abs(Math.sin(token.bob)) * (token.walking ? 3 : 0)); if ((token.face < 0) !== im0.flip) g.scale(-1, 1); g.drawImage(im, -s / 2, -s * .94, s, s); g.restore() }
     if (LOOK) JobLook.aura(g, LOOK, ap, s, now, true);
   }
 
