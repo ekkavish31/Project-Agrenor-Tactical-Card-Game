@@ -46,15 +46,30 @@ export function clayWalls(THREE, m, { lean = .035, calm = .62, lump = .38, sheen
   m.customProgramCacheKey = () => key + '|clay' + [lean, calm, lump, sheen, mip]; m.needsUpdate = true;
 }
 
-/** leaf cards: smooth edges and calmer colour inside each leaf, so a tree reads as model foliage and not as cut paper */
+/** leaf cards: the painted leaves become pressed clay leaves. The picture's own light and dark is read as height: every leaf gets a lit and a shaded
+    side, a dark seam where it lies over the next one, and one calm colour inside. The outline stays crisp: the leaf's shape is what tells the trees
+    apart (user, 23 Dec 2026). `?leaves=0` = the softer first R19 version, which blurred the leaves into each other. */
+const LEAF_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('leaves') === '0';
 export function clayLeaves(THREE, m) {
   const prior = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
-    prior(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+    prior(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', LEAF_OLD ? `#ifdef USE_MAP
       {vec4 leafP=texture2D(map,vMapUv),soft=texture2D(map,vMapUv,2.5);leafP.rgb=mix(leafP.rgb,soft.rgb/max(soft.a,.35)*min(1.,soft.a+.35),.6);diffuseColor*=leafP;}
+    #endif` : `#ifdef USE_MAP
+      {vec4 leafP=texture2D(map,vMapUv,-.8),near=texture2D(map,vMapUv,.6),soft=texture2D(map,vMapUv,3.);
+       leafP.a=max(leafP.a,texture2D(map,vMapUv).a);   // thin needles keep their width
+       vec3 body=near.rgb/max(near.a,.3),wide=soft.rgb/max(soft.a,.3);float own=leafLum(leafP.rgb),mean=max(leafLum(wide),.02),k=clamp(own/mean,.25,2.2);
+       vec3 hue=mix(body/max(leafLum(body),.02),wide/mean,.35);
+       leafP.rgb=hue*mean*pow(k,1.2)*1.3;
+       if(vCard>.5){vec2 e=max(fwidth(vMapUv)*.9,vec2(.0006));
+         leafSlope=vec2(leafLum(texture2D(map,vMapUv+vec2(e.x,0.)).rgb)-leafLum(texture2D(map,vMapUv-vec2(e.x,0.)).rgb),leafLum(texture2D(map,vMapUv+vec2(0.,e.y)).rgb)-leafLum(texture2D(map,vMapUv-vec2(0.,e.y)).rgb))/mean;
+         vec2 su=vec2(dFdx(vMapUv.x),dFdy(vMapUv.y));leafSlope=clamp(leafSlope*sign(su),-1.6,1.6);}
+       diffuseColor*=leafP;}
     #endif`);
+    if (!LEAF_OLD) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvec2 leafSlope=vec2(0.);float leafLum(vec3 c){return dot(c,vec3(.3,.6,.1));}')
+      .replace('#include <lights_physical_fragment>', 'normal=normalize(normal-vec3(leafSlope*.55,0.));\n#include <lights_physical_fragment>');
   };
-  m.customProgramCacheKey = () => key + '|clay-leaf'; m.alphaToCoverage = true; m.needsUpdate = true;
+  m.customProgramCacheKey = () => key + '|clay-leaf' + (LEAF_OLD ? 0 : 2); m.alphaToCoverage = true; if (!LEAF_OLD) m.roughness = .82; m.needsUpdate = true;
 }
 
 /** the ground shader of js/town3d/r18.js (it has `wp`, metres): softer pictures of grass and soil, and the same lumps */
