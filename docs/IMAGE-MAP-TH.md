@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4675 ไฟล์ (406.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4661 ไฟล์ (405.2 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -18,14 +18,14 @@
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.5 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 987 | 25.7 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
-| 👥 ชาวบ้าน / NPC | 537 | 15.0 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 34 |
+| 👥 ชาวบ้าน / NPC | 537 | 14.8 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 34 |
 | 🤝 เพื่อนร่วมทีม | 360 | 12.2 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 599 | 79.8 MB | `assets/enemies` 599 | 560 | 12 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 569 | 29.9 MB | `assets/tactics` 561 · `assets/objects` 7 · `assets/generated-village` 1 | 496 | 4 |
 | 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 354 | 16.0 MB | `assets/ui` 174 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 5 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 239 | 59.5 MB | `assets/village-town` 224 · `assets/objects` 15 | 33 | 17 |
-| 🏠 ภายในอาคาร | 175 | 5.9 MB | `assets/interior` 175 | 0 | 0 |
+| 🏠 ภายในอาคาร | 161 | 5.4 MB | `assets/interior` 161 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 81 | 7.4 MB | `assets/terrain` 41 · `assets/world` 37 · `assets/v03` 3 | 13 | 2 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
 | ✨ เอฟเฟกต์ | 97 | 21.0 MB | `assets/fx` 97 | 8 | 0 |
@@ -99,7 +99,7 @@
 - พื้น — 13
 
 ### 🏠 ภายในอาคาร
-- เฟอร์นิเจอร์ · ของในห้อง — 175
+- เฟอร์นิเจอร์ · ของในห้อง — 161
 
 ### ⛰ ภูมิประเทศ · แผนที่โลก
 - ภูมิประเทศ (สนามรบ) — 41

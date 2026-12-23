@@ -34,7 +34,7 @@
   let lastT = 0;
   function walk(a, dt, blocked, hero) {
     if (bubble?.a === a && performance.now() < bubble.until) { if (hero) a.face = faceTo(hero.u - a.u, hero.v - a.v); return false }
-    if (a.pinned) return false;
+    if (a.pinned || root.PlaceTalk?.talkingTo() === a) return false;
     if (!a.goal) { a.wait -= dt; if (a.wait > 0) return false; const st = root.PLACE_STATIONS?.() || [], useSt = st.length && Math.random() < .45, s = useSt ? st[Math.floor(Math.random() * st.length)] : null;
       for (let k = 0; k < 12; k++) { const q = s ? { u: s.u + (Math.random() - .5) * 2, v: s.v + s.d + .8 + Math.random() } : { u: a.u + (Math.random() - .5) * 5, v: a.v + (Math.random() - .5) * 5 }; if (!blocked?.(q.u, q.v) && plan(a, q)) { a.goal = q; break } } a.wait = 3 + Math.random() * 6; if (!a.goal) return false }
     const w = a.path?.[0] || a.goal, du = w.u - a.u, dv = w.v - a.v, d = Math.hypot(du, dv), step = dt * 1.6;
@@ -103,6 +103,7 @@
     if (now > approach.next) { approach.next = now + 450; CTX.go(a.u, a.v) }
   }
   function talkTo(a) {
+    if (root.PlaceTalk) { a.goal = null; a.path = null; root.PlaceTalk.open(a, CTX?.hero, faceTo); return }   /* v98.1587 · js/place-talk.js: the full window (gifts, recruit …) */
     {
       let quest = false; try { if (parent !== window) quest = !!parent.Story?.talked?.(a.p.id) } catch (e) { } if (quest) return;   /* v98.664 · quest step: the scene plays, no speech bubble */
       const Lf = L(), C = CLK(), S = Lf.save(), per = C.period(C.read().hour);
@@ -117,5 +118,5 @@
   /* v98.1483 · walk up to a villager of this place by id and talk (the quest tracker's "เดินอัตโนมัติ" and the developer autoplay bot) */
   function approachId(id, ctx) { const a = people.find(x => x.p.id === id); if (!a) return false; if (ctx) CTX = ctx; if (!CTX) return false;
     if (Math.hypot(CTX.hero.u - a.u, CTX.hero.v - a.v) > REACH) { approach = { a, next: 0 }; CTX.go(a.u, a.v) } else { approach = null; talkTo(a) } return true }
-  root.PlacePeople = { cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
+  root.PlacePeople = { cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), actors: () => people, state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
 })(globalThis);
