@@ -5,7 +5,7 @@
    The place never moves, so a still camera costs nothing but copying pictures.
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
 export function live(X) {
-  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, lv, inside, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
+  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
   root.rotation.y = 0; const CD = { value: new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
   RR.shadowMap.autoUpdate = false; RR.shadowMap.needsUpdate = true; RR.autoClear = false;
@@ -34,14 +34,14 @@ export function live(X) {
   for (const t of things) { t.o.visible = true; if (t.far) t.o.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material) }) }
 
   /* a wood round the field, so that the low view does not look out on an empty plain */
-  const set = TREES[T.far]; if (set) { const { rr, reseed, pick } = PR; reseed(707); const at = new Map(), all = [];
+  const set = TREES[T.far]; if (set?.length) { const { rr, reseed, pick } = PR; reseed(707); const at = new Map(), all = [];
     for (let k = 0; k < 900 && all.length < 120; k++) { const a = rr(0, Math.PI * 2), d = EDGE + 8 + Math.pow(rr(0, 1), 1.5) * 46, x = Math.cos(a) * d * 1.15, z = Math.sin(a) * d * 1.15; if (Math.max(Math.abs(x), Math.abs(z)) < EDGE + 7.5 || all.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4)) continue; const cu = Math.round(x / CELL), cv = Math.round(z / CELL); if (T.path?.(cu, cv)) continue; all.push([x, z]); const [m, s] = pick(set); (at.get(m) || at.set(m, []).get(m)).push([x, z, s * rr(.8, 1.2), rr(0, 6.3)]) }
     for (const [name, list] of at) MODELS[name].traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(MODELS[name].matrixWorld).invert().multiply(o.matrixWorld), I = new THREE.InstancedMesh(o.geometry, fade(o.material), list.length); list.forEach(([x, z, s, r], i) => I.setMatrixAt(i, M.makeRotationY(r).scale(new THREE.Vector3(s, s, s)).setPosition(x, -.05, z).clone().multiply(inv))); I.castShadow = false; I.receiveShadow = false; I.frustumCulled = false; root.add(I) }) }
 
   /* ---------- pictures ---------- */
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
   const fin = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, colorSpace: THREE.NoColorSpace });
-  const lvl = (() => { const n = 2 * R + 3, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i - R - 1, v = j - R - 1; d[(j * n + i) * 4] = lv(u, v) * LV; d[(j * n + i) * 4 + 1] = inside(u, v) ? 1 : 0 } const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return { t, n } })();
+  const lvl = (() => { const n = 2 * R + 3, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i - R - 1, v = j - R - 1; d.set([floorAt(u, v)[0], inside(u, v) ? 1 : 0, floorAt(u, v)[1], floorAt(u, v)[2]], (j * n + i) * 4) } const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return { t, n } })();
   const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() } };
   const HEAD = `varying vec2 v;uniform sampler2D src,dep,fin,lvl;uniform vec2 px,nf,side;uniform float ppm,foc,field,fdist,soft,warm,gain;uniform vec3 haze,eye,fwd,mid;uniform mat4 inv;uniform vec4 at,box;
     float d(vec2 q){float r=texture2D(dep,q).r;return nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);}
@@ -60,9 +60,9 @@ export function live(X) {
       c=mix(vec3(l),c,1.03);c=mix(c,sqrt(max(c,0.)),.05)*.97+vec3(.016,.013,.011);
       vec3 w=place(v);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};c=mix(c,haze,smoothstep(9.,62.,out1)*.94);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
   /* above the floor of its own cell (or outside the field) */
-  const cover = quad(`void main(){vec3 w=place(v);vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r)):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
+  const cover = quad(`void main(){vec3 w=place(v);vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r-dot(q.ba,w.xz-c*${CELL}))):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
   /* at = foot of the fighter (xyz) + height of the body · box = its rectangle in the big picture */
-  const front = quad(`void main(){vec2 q=box.xy+v*box.zw;vec3 w=place(q);float a=step(.34,dot(w.xz-at.xz,side))*smoothstep(.10,.20,w.y-at.y);if(a<.01)discard;vec2 e=(v-vec2(.5,.52))*vec2(2.3,2.05);a*=mix(.30,1.,smoothstep(.45,1.05,length(e)));gl_FragColor=vec4(texture2D(fin,q).rgb*a,a);}`, 1);
+  const front = quad(`void main(){vec2 q=box.xy+v*box.zw;vec3 w=place(q);float a=step(.34,dot(w.xz-at.xz,side))*smoothstep(.10,.20,w.y-at.y);if(a<.01)discard;vec2 e=(v-vec2(.5,.52))*vec2(2.3,2.05),fc=floor(w.xz/${CELL}+.5);vec4 fl=texture2D(lvl,(fc+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});a*=1.-(1.-smoothstep(.10,.19,abs(w.y-fl.r-dot(fl.ba,w.xz-fc*${CELL}))))*smoothstep(.55,.95,length(e));   // bare ground only right over the body, or the patch shows its edge\n      a*=mix(.30,1.,smoothstep(.45,1.05,length(e)));gl_FragColor=vec4(texture2D(fin,q).rgb*a,a);}`, 1);
 
   const mk = () => document.createElement('canvas'), pic = mk(), cov = mk(); let w = 0, h = 0, ver = -1, pr = 1;
   const show = (s, target = null) => { RR.setRenderTarget(target); RR.setScissorTest(false); if (!target) RR.setViewport(0, 0, w, h); RR.clear(); RR.render(s, PC) };

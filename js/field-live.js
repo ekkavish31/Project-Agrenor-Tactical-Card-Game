@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   const Q = new URLSearchParams(location.search), T = root.FieldR19;
-  if (Q.get('cam') !== '3d' || !T || Q.get('edit') === '1') return;
+  if (!T) return;
   const CELL = 1.592, TAU = Math.PI * 2, RAD = Math.PI / 180, P = 28 * root.FIELD_K * Math.SQRT2 / CELL, LV = 2 * 9 * (root.FIELD_ART_K || 1.5) / (P * Math.cos(Math.PI / 6));   // the same metres as js/field-r19.js
   const VIEWS = { low: { el: 24, fov: 30, m: 1, name: '24°', tip: 'มุมต่ำ 24° · เห็นฉากลึกแบบโมเดลจิ๋ว' }, high: { el: 36, fov: 22, m: 1, name: '36°', tip: 'มุมสูง 36° · อ่านช่องง่ายขึ้น' }, bird: { el: 88, fov: 13, m: .62, name: 'บน', tip: 'มองจากด้านบน · ตัวละครเป็นภาพหน้า' } }, ORDER = ['low', 'high', 'bird'];
   const keep = (k, v) => { try { if (v === undefined) return sessionStorage.getItem('agrenor-battle-' + k); sessionStorage.setItem('agrenor-battle-' + k, v) } catch (e) { return null } };

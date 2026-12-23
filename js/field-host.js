@@ -266,52 +266,7 @@ function paintGround() {
   /* soft shading toward the edge of the field */
   const cpt = project(.5, .5), rg = t.createRadialGradient(cpt.x, cpt.y, 160, cpt.x, cpt.y, 700); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.45)'); t.fillStyle = rg; t.fillRect(x0, y0, x1 - x0, y1 - y0);
 }
-/* v97.01 · props use the painted art already in the repo (village nature set + old tactics props), a variant per cell seed;
-   cactus and dead trees have no picture yet, so they (and any picture still loading) fall back to the code drawing below.
-   [file, size in world px, 'h' = height or 'w' = width] */
-const PA = 'assets/', PROP_ART = {
-  tuft: { _: [['tactics/props/wildflower-tuft', 36, 'w']] },
-  /* trees are ×2 (v97.01): a 2×2-cell block each */
-  tree: { forest: [['tactics/tree', 248, 'h'], ['village-town/nature/broadleaf', 248, 'h'], ['village-town/nature/old-oak', 240, 'h'], ['village-town/nature/tree-round', 208, 'h'], ['village-town/nature/w1-oak-tree', 248, 'h']],
-    _: [['tactics/tree', 256, 'h'], ['village-town/nature/broadleaf', 256, 'h'], ['village-town/nature/tree-round', 216, 'h'], ['village-town/nature/tree-round-2', 200, 'h'], ['village-town/nature/tree-blossom', 236, 'h'], ['village-town/nature/w1-autumn-tree', 236, 'h']] },
-  pine: { snow: [['village-town/edge/snow-pine-m', 264, 'h'], ['village-town/edge/snow-pine-l', 280, 'h'], ['village-town/nature/w1-snow-pine', 272, 'h']], _: [['tactics/props/pine', 280, 'h'], ['village-town/nature/tree-conifer', 256, 'h'], ['village-town/nature/w1-fir-tree', 268, 'h']] },
-  rock: { snow: [['village-town/edge/snow-rock-m', 54, 'w'], ['village-town/edge/snow-rock-s', 44, 'w']], hills: [['tactics/rock', 54, 'w'], ['tactics/props/standstone', 64, 'h'], ['village-town/nature/rock-cluster', 56, 'w']],
-    sand: [['tactics/rock', 52, 'w'], ['tactics/props/standstone', 62, 'h']], forest: [['tactics/props/mossrock', 54, 'w'], ['village-town/nature/rock-cluster', 56, 'w'], ['tactics/decor/mushrooms', 46, 'w'], ['tactics/props/log', 56, 'w'], ['tactics/stump', 46, 'w']],
-    swamp: [['tactics/props/mossrock', 52, 'w'], ['village-town/edge/coast-rocks-s', 56, 'w'], ['tactics/props/log', 54, 'w'], ['tactics/stump', 44, 'w']], _: [['tactics/rock', 52, 'w'], ['tactics/props/mossrock', 52, 'w'], ['village-town/nature/rock-cluster', 56, 'w']] },
-  boulder: { snow: [['village-town/edge/snow-rock-l', 66, 'w']], _: [['tactics/rock', 64, 'w'], ['tactics/props/mossrock', 64, 'w']] },
-  bush: { snow: [['village-town/edge/frozen-bush', 46, 'w']], _: [['village-town/nature/bush-small', 46, 'w'], ['tactics/props/bush', 52, 'w'], ['village-town/nature/w1-bush-flowers', 54, 'w']] },
-  pillar: { _: [['tactics/props/b1-ruined-pillar', 124, 'h'], ['tactics/pillar', 112, 'h']] },
-  wagon: { _: [['tactics/props/b1-wrecked-wagon', 190, 'w']] }, fallentree: { _: [['tactics/props/b1-fallen-tree', 200, 'w']] }, brokenwall: { _: [['tactics/props/b1-broken-wall', 190, 'w']] },
-  tent: { _: [['tactics/props/b1-tent-ruin', 84, 'w']] }, bones: { _: [['tactics/props/b1-bone-pile', 80, 'w']] }, iceblock: { _: [['tactics/props/b1-ice-block', 70, 'w']] }, barricade: { _: [['tactics/props/b1-barricade', 82, 'w']] },
-  deadtree: { _: [['village-town/nature/w1-dead-tree', 236, 'h'], ['village-town/nature/w1-swamp-willow', 236, 'h'], ['tactics/props/deadtree', 208, 'h']] },
-  /* v98.562 · the pumpkin garden (poi=patch) now uses the real pictures: pumpkin plants (assets/crops), hay bale, picket fence piece, scarecrow */
-  pumpkinPlant: { _: [['crops/pumpkin-4', 74, 'w'], ['crops/pumpkin-3', 68, 'w'], ['crops/pumpkin-4', 70, 'w']] }, hay: { _: [['village-town/decor/hay', 54, 'w']] }, fence: { _: [['village-town/decor/fence-picket', 62, 'w']] }, scarecrow: { _: [['scarecrow', 104, 'h']] },
-  /* v98.570 · town dressing for the street scenes (set-pieces TILE letters H S T k r z c L w V B F) — the village's own pictures */
-  house: { _: [['village-town/inn', 176, 'w'], ['village-town/shop', 176, 'w'], ['village-town/healer', 176, 'w']] },
-  stallR: { _: [['village-town/decor/market-stall-red', 104, 'w']] }, stallB: { _: [['village-town/decor/market-stall-blue', 104, 'w']] }, crates: { _: [['interior/crate-stack', 58, 'w']] },
-  barrel: { _: [['interior/keg', 44, 'w'], ['village-town/decor/v1-rain-barrel', 42, 'w']] }, sacks: { _: [['interior/sack-pile', 56, 'w']] }, cart: { _: [['village-town/decor/cart', 90, 'w']] },
-  lamp: { _: [['village-town/decor/lamp-post', 25, 'w']] }, well: { _: [['village-town/decor/well', 66, 'w']] }, vegstand: { _: [['village-town/decor/v1-veg-stand', 86, 'w']] },
-  bench: { _: [['village-town/decor/bench', 66, 'w']] }, flowerbox: { _: [['village-town/decor/flower-box', 56, 'w']] },
-  cactus: { _: [['tactics/props/b1-cactus', 84, 'h'], ['tactics/props/cactus', 72, 'h']] }   // deadtree / cactus pictures are planned (docs/ART-TODO.md): code drawing until they exist
-};
-const PIMG = {};
-function propImg(f) {
-  let im = PIMG[f]; if (im) return im.ok ? im : null;
-  im = PIMG[f] = new Image(); im.onload = () => {   /* the picture's base = lowest opaque row, so it stands on the cell centre */
-    try { const c = document.createElement('canvas'), w = c.width = 64, h = c.height = Math.max(8, Math.round(64 * im.naturalHeight / im.naturalWidth)), q = c.getContext('2d'); q.drawImage(im, 0, 0, w, h); const d = q.getImageData(0, 0, w, h).data; let b = h - 1; for (; b > 0; b--) { let hit = false; for (let x = 0; x < w; x++) if (d[(b * w + x) * 4 + 3] > 40) { hit = true; break } if (hit) break } im.base = (b + 1) / h } catch (e) { im.base = .97 }
-    im.ok = true }; im.src = PA + f + '.webp'; return null;
-}
-function propSpec(kind, s) { const set = PROP_ART[kind]; if (!set) return null; const list = set[FIELD.biome] || set._, sp = list[Math.floor(s * 997) % list.length] || null; if (!sp) return null; const r = window.AssetSize?.get(PA + sp[0] + '.webp'); return r ? [sp[0], Math.round(r * AssetSize.heroPx('battle')), sp[2]] : sp }   /* v98.576 · a picture's own size next to the hero (js/asset-size.js) wins over the table */
-/* v98.1090 · stable world-facing stalls: SW/NE art; SE/NW are horizontal mirrors.
-   rotUV maps SW → NW → NE → SE. Preserve each seed's original facing at ROT=0. */
-function marketStallView(kind, seed, rotation = effRot()) {
-  if (kind !== 'stallR' && kind !== 'stallB') return null;
-  const mirrored = seed * 1000 % 2 < 1, direction = (((rotation % 4) + 4) % 4 + (mirrored ? 3 : 0)) % 4;
-  const rear = direction === 1 || direction === 2;
-  return { file: 'village-town/decor/market-stall-' + (kind === 'stallR' ? 'red' : 'blue') + (rear ? '-ne' : ''), flip: direction === 1 || direction === 3, rear };
-}
-// Warm both views together; late rear downloads keep the existing front as a fallback.
-for (const color of ['red', 'blue']) for (const side of ['', '-ne']) propImg('village-town/decor/market-stall-' + color + side);
+/* the plain field, only for a machine that cannot draw the 3D one (js/field-r19.js) and for the field editor: every thing is drawn by code, no pictures (user, 23 Dec 2026: 2D art that became 3D leaves the game) */
 /* drawn size of a prop (for depth and occlusion boxes) */
 /* v98.1546 · R18: the photograph of the thing on cell c, or null (2D picture) */
 window.FieldR18Rot = () => ROT;
@@ -320,22 +275,17 @@ function r18Draw(ctx, p, sp, t, s) { ctx.save(); ctx.translate(p.x, p.y); if (sp
 function propBox(kind, s, big) { const b = propBox0(kind, s, big); return { w: b.w * AK, h: b.h * AK } }
 window.FieldPropBox = propBox;   /* v98.1437 · read by the footprint check (S3) and tests */
 const CODE_BOX = { pumpkinPlant: { w: 58, h: 46 }, hay: { w: 58, h: 44 }, fence: { w: 60, h: 46 }, scarecrow: { w: 46, h: 96 } };   /* v98.332 · code-drawn garden props */
-function propBox0(kind, s, big) { const sp = propSpec(kind, s), im = sp && propImg(sp[0]); if (CODE_BOX[kind]) return CODE_BOX[kind]; if (!im) return big ? { w: 104, h: 190 } : { w: 52, h: 95 }; const ar = im.naturalWidth / im.naturalHeight; return sp[2] === 'h' ? { w: sp[1] * ar, h: sp[1] } : { w: sp[1], h: sp[1] / ar } }
+function propBox0(kind, s, big) { return CODE_BOX[kind] || (big ? { w: 104, h: 190 } : { w: 52, h: 95 }) }
 /* props are drawn every frame so they can sway; painter's order by view depth together with the units */
 function prop(ctx, kind, u, v, s, now, big) {
-  const sp = propSpec(kind, s), facing = marketStallView(kind, s), front = sp && propImg(sp[0]), im = facing ? (propImg(facing.file) || front) : front, c = big ? .5 : 0, p = project(u + .5 + c, v + .5 + c), sw = Math.sin(now * .0012 + s * 9) * 1.5;
-  if (im) {
-    const b = propBox(kind, s, big), tall = !facing && b.h > 90, flip = facing ? facing.flip : s * 1000 % 2 < 1, rx = big ? Math.min(78, b.w * .3) : Math.min(30, b.w * .42);
-    /* v98.325 · no ground shadow under props: it made trees, logs and barricades look like they float */
-    ctx.save(); ctx.translate(p.x, p.y + 3); if (tall) ctx.transform(1, 0, sw * (big ? .003 : .006), 1, 0, 0); if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(im, -b.w / 2, -b.h * (front?.base || im.base), b.w, b.h); ctx.restore(); return;
-  }
+  const c = big ? .5 : 0, p = project(u + .5 + c, v + .5 + c), sw = Math.sin(now * .0012 + s * 9) * 1.5;
   if (big) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(2, 2); ctx.translate(-p.x, -p.y); propCode(ctx, kind, u, v, s, now, p, sw); ctx.restore(); return }
   propCode(ctx, kind, u, v, s, now, p, sw);
 }
-/* the code drawings (no picture yet, or still loading) */
+
 function propCode(ctx, kind, u, v, s, now, p, sw) {
   if (['wagon', 'fallentree', 'brokenwall'].includes(kind)) kind = 'boulder'; else if (['tent', 'bones', 'iceblock', 'barricade'].includes(kind)) kind = 'rock';
+  if (['stallR', 'stallB', 'crates', 'barrel', 'sacks', 'cart', 'lamp', 'well', 'vegstand', 'bench', 'flowerbox', 'house'].includes(kind)) { ctx.fillStyle = '#7a5530'; ctx.fillRect(p.x - 16, p.y - 28, 32, 30); ctx.fillStyle = '#946a3c'; ctx.fillRect(p.x - 16, p.y - 34, 32, 8); ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 16, p.y - 34, 32, 36); return }
   const shadow = () => { };   /* v98.325 · props have no ground shadow */
   if (kind === 'tree' || kind === 'pine' || kind === 'deadtree') {
     const h = 64 + s * 26; shadow(20, 8);
@@ -375,16 +325,9 @@ function propCode(ctx, kind, u, v, s, now, p, sw) {
   }
   else if (kind === 'tuft') { ctx.strokeStyle = 'rgba(40,70,30,.55)'; ctx.lineWidth = 1.5; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(p.x + i * 4, p.y); ctx.lineTo(p.x + i * 5 + sw, p.y - 8); ctx.stroke() } }
 }
-/* tall grass / reeds in front of whoever stands there: painted clumps (v97.01), the old blades only while the picture loads */
-const COVER_ART = { forest: [['tactics/decor/fern', 62], ['tactics/ground/tallgrass', 64]], grass: [['tactics/ground/tallgrass', 64], ['village-town/nature/tall-grass', 58]], hills: [['tactics/ground/tallgrass', 60]],
-  swamp: [['tactics/ground/tallgrass', 62], ['tactics/decor/fern', 56]], snow: [['terrain/decal/grass-tufts', 58]], sand: [['tactics/ground/tallgrass', 56]] };
+/* tall grass / reeds in front of whoever stands there */
 function cover(ctx, c, now) {
-  const p = project(c.u + .5, c.v + .5), set = COVER_ART[FIELD.biome] || COVER_ART.grass, sp = set[Math.floor(c.seed * 997) % set.length], im = propImg(sp[0]);
-  if (im) {
-    const w = sp[1] * AK * (.9 + (c.seed * 13 % 1) * .25), h = w * im.naturalHeight / im.naturalWidth, sway = Math.sin(now * .002 + c.seed * 9) * .05;
-    ctx.save(); ctx.translate(p.x + (c.seed * 7 % 1 - .5) * 8, p.y + 5); ctx.transform(1, 0, sway, 1, 0, 0); if (c.seed * 31 % 1 < .5) ctx.scale(-1, 1);
-    ctx.drawImage(im, -w / 2, -h * (im.base || .97), w, h); ctx.restore(); return;
-  }
+  const p = project(c.u + .5, c.v + .5);
   const col = COVERC[FIELD.biome];
   ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const x = p.x - 20 + i * 5 + (c.seed * 7 % 3), sw = Math.sin(now * .002 + i + c.seed * 6) * 2.5, h = 12 + ((i * 7 + c.seed * 13) % 7); ctx.beginPath(); ctx.moveTo(x, p.y + 6 - Math.abs(i - 4) * 1.2); ctx.quadraticCurveTo(x + sw * .5, p.y - h * .5, x + sw, p.y - h); ctx.stroke() }
