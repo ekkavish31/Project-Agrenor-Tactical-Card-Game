@@ -16,6 +16,7 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn an
 - When a place is 3D, take its old 2D out of the game: the 3D page must not download it, and a picture nobody else uses is deleted. Keep what the 2D fallback, the editor or another map still needs, and tell the user which.
 - The two far walls (NW, NE) stand full height. The two near ones (SW, SE) are cut low. They change over when the view turns.
 - **Every place has its own walls**, in keeping with the building it is in (23 Dec). Do not reuse another room's walls with new decorations.
+- **The same kind of place differs from town to town**, following that town's master art (24 Dec): `references/town-differences.md`.
 - Outside the room is the **real** town, blurred by distance as in the R20 town view.
 - Characters stay 2D and the whole HUD stays 2D. Do not redraw or restyle either.
 - Tidy small faults on the way: pieces past the floor edge or into each other, service spots that are not in front of their stall.
@@ -76,12 +77,13 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn an
 
 ## The same kind of place in another town (user, 24 Dec 2026)
 
-An inn in Fernvale and an inn in Lakenhold must not look alike inside. For each new room of a kind that already exists, change at least five of these seven,
-following the building it is in and the town's own look (`docs/ART-MASTER-*`, the building's model in the town plan):
-wall material and frame · window shape · floor pattern · main colours · the signature piece (Fernvale's inn: the golden stag over the hearth, the gallery with room doors) ·
-floor plan (where counter, hearth, stage and stairs stand) · small goods on tables and shelves.
-Plain pieces (stools, crates, barrels) may be shared; walls, counter and signature piece may not. Files: `js/town3d/insides/<place>-<town>.json`, own `*_low / *_high` functions in `inside_walls.py`.
-Before the pull request, put the two rooms side by side in one picture and look.
+An inn in Fernvale and an inn in Shorasa must not look alike inside, and the difference comes from the **town's master art**.
+Before designing a room of a kind that already exists, or any room outside Fernvale, read [references/town-differences.md](references/town-differences.md): sources, what each realm locks indoors, the towns' dials, an example, the check.
+
+- The **kind** gives the furniture a player must recognise and the services. The **realm** gives walls, windows, hearth, wood and palette (locked, `docs/ART-MASTER-REALMS-TH.md`). The **town** gives the seven dials: roof tone, accent, signature, wear, height and base, floor, night light.
+- Another realm: walls, windows, hearth and furniture all change. Same realm: the locks stay, at least 5 of the 7 dials differ. The floor plan always differs. Colour alone is not a difference.
+- Walls, counter, hearth and signature piece are never shared. Plain pieces (stools, crates, barrels) may be.
+- Before the pull request, put the rooms of the same kind side by side in one picture and look.
 
 ## People and services of a room that used to be `place-interior.html`
 
