@@ -690,7 +690,10 @@
   }
   const loudCard = id => !!SCENE?.noise && window.SetPieces.loud(FB.CARD[id]);
   function noiseLine() { const S = SCENE?.noise; if (!S) return ''; const N = st.noise || { n: S.start || 0, mill: 0 }, dead = !st.units.some(u => u.kind === 'alarmHorn' && u.hp > 0);
-    return `<div id="fbNoise" style="margin-top:4px;font-size:13px;color:${!dead && !N.mill && N.n >= S.max ? '#ff9a8a' : '#ffe2a8'}">🔔 เสียง ${dead ? 'แตรพังแล้ว ไม่มีผล' : '●'.repeat(N.n) + '○'.repeat(S.max - N.n) + (N.mill ? ' · โม่กลบเสียง ' + N.mill + ' รอบ' : N.n >= S.max ? ' · แตรจะดังรอบหน้า' : '')}</div>` }
+    return `<div id="fbNoise" style="margin-top:4px;font-size:13px;color:${!dead && !N.mill && N.n >= S.max ? '#a8281a' : '#6a4a1c'};font-weight:600">🔔 เสียง ${dead ? 'แตรพังแล้ว ไม่มีผล' : '●'.repeat(N.n) + '○'.repeat(S.max - N.n) + (N.mill ? ' · โม่กลบเสียง ' + N.mill + ' รอบ' : N.n >= S.max ? ' · แตรจะดังรอบหน้า' : '')}</div>` }
+  /* v98.1631 · the hall under the lake (js/set-pieces.js sc.tide): level, rounds left, levers pulled, and whether the keeper's joints are open */
+  function tideLine() { const S = SCENE?.tide; if (!S) return ''; const N = st.tide || { high: false, left: S.every, pulled: {} }, b = st.units.find(u => u.boss && u.side === 'monster' && u.hp > 0), open = b && st.rules?.wet?.(st, b.u, b.v);
+    return `<div id="fbTide" style="margin-top:4px;font-size:13px;color:${N.high ? '#0f6284' : '#6a4a1c'};font-weight:600">🌊 น้ำ${N.high ? 'ขึ้น' : 'ลง'} · อีก ${N.left} รอบน้ำจะ${N.high ? 'ลง' : 'ขึ้น'} · คันโยก ${Object.keys(N.pulled).length}/${S.levers.length}${b ? `<br><span style="color:${open ? '#1f7a3f' : '#8a5a2a'}">${open ? 'ข้อต่อของผู้เฝ้าเปิดอยู่ ตีได้แรง' : 'ผู้เฝ้ายืนบนที่แห้ง ตีแทบไม่เข้า'}</span>` : ''}</div>` }
   function hudSync() { return withHeld(hudSyncNow) }
   function hudSyncNow() {
     if (!hud || !st) return;
@@ -713,7 +716,7 @@
     hud.querySelectorAll('#fbUnits [data-ctl]').forEach(e => e.onclick = () => { const u = st.units.find(x => x.id === e.dataset.ctl); if (!u) return; u.autoCtl = !u.autoCtl; floatText(u, u.autoCtl ? 'AI' : 'MANUAL', '#bfe8ff', true); hudSync() });
     hud.querySelectorAll('#fbUnits .mini[data-id^="monster"]').forEach(e => e.onclick = () => { if (st.turn === 'hero' && !busy) { FB.setTarget(st, e.dataset.id); hudSync(); handSync() } });
     hud.querySelector('#fbTurn').textContent = st.outcome ? (st.outcome === 'win' ? 'ชนะ!' : 'แพ้…') : st.turn === 'hero' ? `เทิร์น ${st.turns}${turnGoal()} · ตาคุณ · แต้มเดิน ${st.mp}` : st.turn === 'ally' && st.cur ? `เทิร์น ${st.turns}${turnGoal()} · ตาของ ${st.cur.name} · เดิน ${st.mp}` : `เทิร์น ${st.turns}${turnGoal()} · ตาศัตรู…`;
-    hud.querySelector('#fbTurn').title = goalLine(); hud.querySelector('#fbGoal').innerHTML = '<img class="bi" src="assets/icons/pack/target.webp" alt="" draggable="false">' + esc(FB.objText(st)) + noiseLine();
+    hud.querySelector('#fbTurn').title = goalLine(); hud.querySelector('#fbGoal').innerHTML = '<img class="bi" src="assets/icons/pack/target.webp" alt="" draggable="false">' + esc(FB.objText(st)) + noiseLine() + tideLine();
     const left = FB.crystals(st), max = st.crystalMax;
     hud.querySelector('#fbGems').innerHTML = '' + Array.from({ length: max }, (_, i) => `<img class="gemi" src="assets/ui/gem-${i < left ? 'on' : 'off'}.webp" alt="" draggable="false">`).join('');
     document.getElementById('fbEnd').disabled = busy || !!st.outcome || st.turn !== 'hero' || auto;
@@ -2608,6 +2611,10 @@
       if (!col && !lines) continue;
       OV(u, v, () => { polyC(g, u, v); if (col) { g.fillStyle = col; g.fill() } if (lines) { g.lineWidth = 1; g.strokeStyle = k === 'blocked' ? 'rgba(255,120,120,.35)' : 'rgba(255,255,255,.22)'; g.stroke() } });
     }
+    /* v98.1631 · the tide: water over the low cells while it is up · a dashed blue edge the round before it rises */
+    if (SCENE?.tide && window.SetPieces) { const N = st.tide, soon = !N?.high && N?.left === 1, S = window.SetPieces; if (N?.high || soon) for (const key of cells.keys()) { const [u, v] = key.split(',').map(Number); const c = S.cell(SCENE, u, v); if (c.level || (c.k === 'blocked' && c.prop !== 'pillar')) continue;
+      OV(u, v, () => { polyC(g, u, v); if (N.high) { g.fillStyle = `rgba(38,132,168,${.50 + .05 * Math.sin(t * .0016 + u * .9 + v * .6)})`; g.fill(); g.save(); polyC(g, u, v); g.clip(); const p = project(u + .5, v + .5), w = cellW(u, v); g.strokeStyle = 'rgba(196,240,255,.42)'; g.lineWidth = 1.4; for (let i = 0; i < 2; i++) { const f = (t * .00035 + (u * 7 + v * 13 + 60) % 5 / 5 + i * .5) % 1; g.globalAlpha = Math.sin(f * Math.PI); g.beginPath(); g.ellipse(p.x, p.y, w * (.12 + .36 * f), w * (.05 + .17 * f), 0, 0, 7); g.stroke() } g.restore() }
+        else { g.fillStyle = 'rgba(60,170,215,.13)'; g.fill(); g.strokeStyle = 'rgba(140,215,250,.6)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]) } }) } }
     /* v98.1322 · E5 field tiles: burning ground · slippery ice · a stone pillar (2 rounds) */
     if (st.tiles) for (const [kk, T] of Object.entries(st.tiles)) { const [u, v] = kk.split(',').map(Number), pul = .5 + .5 * Math.sin(t * .006 + u + v);
       if (/^(lash|fall|rubble)$/.test(T.k) || (T.k === 'stone' && st.shore)) continue;   /* drawn below, over the walking range */
@@ -2632,6 +2639,8 @@
     if (SCENE?.noise) for (const c of [...(SCENE.noise.lever ? [{ ...SCENE.noise.lever, lever: 1 }] : []), ...SCENE.noise.doors]) { const N = st.noise, done = c.lever ? N?.mill > 0 : N?.barred[c.id], pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
       OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = done ? 'rgba(90,220,130,.22)' : `rgba(80,190,255,${.24 + .2 * pul})`; g.fill(); g.strokeStyle = done ? '#9df0b4' : '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
       const s = c.lever ? (done ? 'โม่หมุน ' + N.mill : 'คันโม่') : (done ? 'ลงกลอนแล้ว' : c.name); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5) }
+    if (SCENE?.tide) for (const c of SCENE.tide.levers) { const done = st.tide?.pulled[c.id], pul = .5 + .5 * Math.sin(t * .005);
+      OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = done ? 'rgba(90,220,130,.22)' : `rgba(80,190,255,${.24 + .2 * pul})`; g.fill(); g.strokeStyle = done ? '#9df0b4' : '#a8e4ff'; g.lineWidth = 2.5; g.stroke() }); }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
     if (st.obj?.cells) for (const c of st.obj.cells) { const esc_ = st.obj.type === 'escape', pul = .5 + .5 * Math.sin(t * .005); polyC(g, c.u, c.v); g.fillStyle = esc_ ? `rgba(80,230,120,${.22 + .18 * pul})` : `rgba(255,200,60,${.25 + .2 * pul})`; g.fill(); g.strokeStyle = esc_ ? '#7dffa0' : '#ffd25a'; g.lineWidth = 2.5; g.stroke();
@@ -2749,6 +2758,8 @@
     barsFlush(g);   /* v98.1439 · D1 */
     g.save(); if (LIVE()) g.translate(0, UNIT * .72 * LIVE().bird());   /* seen from above there is no body: marks and effects sit on the portrait */
     smokeDraw(g, t);
+    /* v98.1631 · the levers' names go over the 3D place (rocks and crystals would cut the letters), and step aside for whoever stands there */
+    if (SCENE?.tide && !EDIT) for (const c of SCENE.tide.levers) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const done = st.tide?.pulled[c.id], p = project(c.u + .5, c.v + .5), s = done ? 'ดึงแล้ว' : c.name; g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5); g.restore() }
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
     if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */

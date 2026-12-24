@@ -757,8 +757,49 @@
     intro: [{ who: null, text: 'กระสอบซ้อนกันสูงท่วมหัวจนกลายเป็นทางเดินแคบๆ ห้องนี้ไม่มีโม่ เสียงฝีเท้าของคุณเองดังกว่าที่คิด' }],
     hints: [ROOM_HINTS[0], ROOM_HINTS[1], DOOR_HINT, ROOM_HINTS[2]]
   };
+  /* ===================================================================================================
+     โถงใต้ทะเลสาบ · ผู้เฝ้าประตูน้ำ (เฟส 2 ชุด 2 · วิลโลว์ชอร์–ชอราซา · แบบที่ผู้สร้างอนุมัติ 24 ธ.ค. 2026) — ฉากลองเล่น ยังไม่มีเควสไหนเรียก
+     "น้ำขึ้นลง" (sc.tide): พื้นระดับ 0 คือแอ่งน้ำ · น้ำเปลี่ยนระดับทุก tide.every รอบ บอกล่วงหน้า 1 รอบ · น้ำขึ้น = แอ่งเดินช้า ไฟใช้ไม่ได้ ปลิงออกจากท่อ
+     ผู้เฝ้า: ยืนบนที่แห้งโดนแค่ tide.dry ของดาเมจ · ยืนในแอ่งตอนน้ำขึ้น ข้อต่อเปิด โดน tide.wet เท่า
+     คันโยก: มีคนของเรายืนค้างข้ามรอบโดยไม่มีศัตรูยืนติด → ดึงแล้ว น้ำค้างระดับเดิมอีก 1 รอบ และผู้เฝ้าตื่น (โซ่เส้นเดียว ดึงได้รอบละอัน)
+     ชนะสองทาง: ล้มผู้เฝ้า (แสงดับ) หรือดึงคันโยกครบ (แสงยังอยู่ · st.wonBy = 'sluice')
+     =================================================================================================== */
+  const sluiceHall = {
+    id: 'sluiceHall', name: 'โถงใต้ทะเลสาบ · ผู้เฝ้าประตูน้ำ', R: 7, biome: 'hills', poi: 'mine', noFlee: true, obj: { type: 'boss', text: 'ล้มผู้เฝ้า หรือดึงคันโยก 3 อัน' }, bossName: 'ผู้เฝ้าประตูน้ำ',
+    map: [
+      'nnnnnnnnnnnnnnn',
+      'nMMMMMMMMMMMMMn',
+      'nM111m111m111Mn',
+      'nM11111m11111Mn',
+      'nM111.....111Mn',
+      'nM11...+...11Mn',
+      'nM11.p...p.11Mn',
+      'nM11.......11Mn',
+      'nM11.p...p.11Mn',
+      'nM11...+...11Mn',
+      'nM111.....111Mn',
+      'nM11111m11111Mn',
+      'nM111m111m111Mn',
+      'nMMMMMMMMMMMMMn',
+      'nnnnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -5, v: 0 }],
+    enemies: [
+      { id: 'boss', kind: 'golem', u: 4, v: 0, boss: true, hp: 1.7, atkMul: .8, name: 'ผู้เฝ้าประตูน้ำ', ct: 20, hold: 4 },
+      { id: 'l1', kind: 'leech', u: 1, v: -2, hp: 1, ct: 24, hold: 3 },
+      { id: 'l2', kind: 'leech', u: 1, v: 2, hp: 1, ct: 24, hold: 3 }
+    ],
+    tide: { every: 2, dry: .1, wet: 2, levers: [{ id: 'north', name: 'คันโยกเหนือ', u: 0, v: -5 }, { id: 'south', name: 'คันโยกใต้', u: 0, v: 5 }, { id: 'east', name: 'คันโยกประตู', u: 5, v: 0 }], kind: 'leech', mouths: [{ u: 2, v: -3 }, { u: 2, v: 3 }], cap: 3 },
+    intro: [{ who: null, text: 'บันไดพาลงมาถึงโถงหินที่กว้างกว่าตลาดชอราซา ผลึกบนเพดานส่องแสงสีฟ้าลงมาในน้ำ รูปสลักหินหน้าประตูน้ำหันหน้ามาช้าๆ พื้นตรงกลางโถงยังเปียก และน้ำกำลังกลับมา' }],
+    hints: [
+      'ชนะได้สองทาง: ล้มผู้เฝ้าประตูน้ำ หรือดึงคันโยก (ช่องสีฟ้า) ให้ครบ 3 อัน',
+      'ผู้เฝ้าแข็งมากเมื่อยืนบนที่แห้ง · ล่อหรือผลักลงแอ่งกลางโถงตอนน้ำขึ้น ข้อต่อจะเปิดและเจ็บเป็นสองเท่า',
+      'น้ำขึ้นลงทุก 2 รอบ และเตือนก่อน 1 รอบ · น้ำขึ้น: แอ่งเดินช้า ใช้ไฟไม่ได้ และปลิงออกมาจากท่อ',
+      'คันโยก: ให้ตัวเอกหรือเพื่อนยืนบนช่องจนขึ้นรอบใหม่ โดยไม่มีศัตรูยืนติดอยู่ · ดึงได้รอบละอัน แล้วน้ำจะค้างระดับเดิมต่ออีก 1 รอบ'
+    ]
+  };
   const rootHallSoft = { ...rootHall, id: 'rootHallSoft', shore: { ...rootHall.shore, wood: 1 }, hints: rootHall.hints.map(h => h.replace('ไม้ 1 ต้นรับได้ 2 ครั้ง', 'ไม้ล้มที่เก็บมารับได้ครั้งเดียว')) };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -784,6 +825,7 @@
     return { k: t.k, level: t.level || 0, prop: t.prop || null, ch };
   }
   const walk = (sc, u, v) => cell(sc, u, v).k !== 'blocked';
+  const lowCell = (sc, u, v) => walk(sc, u, v) && cell(sc, u, v).level === 0;   /* the basin of a scene with a tide */
   /* หน่วยเริ่มต้นแบบทั่วไป (town-battle ใช้สร้างจริง · เทสต์/ตัวจำลองใช้ตรง ๆ) */
   function units(sc) { return { hero: { ...sc.hero }, allies: sc.allies.map(a => ({ ...a })), enemies: sc.enemies.map(e => ({ ...e })) } }
 
@@ -866,16 +908,34 @@
       let room = S.cap - st.units.filter(u => u.fromWave && api.alive(u)).length;
       for (const d of S.doors) { if (N.barred[d.id] || room <= 0) continue; const p = nearestFree(st, d), nu = p && api.mk(S.kind, p, { fromWave: r }); if (!nu) continue; st.units.push(nu); room--; st.log.push('โจรออกมาจาก' + d.name); steps.push({ type: 'spawn', unit: nu, text: 'โจรออกมาจาก' + d.name }) }
     }
+    /* v98.1631 · the hall under the lake: the water rises and falls (sc.tide) · low ground = level 0 */
+    const wetAt = (st, u, v) => !!(sc.tide && st.tide?.high && lowCell(sc, u, v));
+    const tideOf = st => st.tide = st.tide || { high: false, left: sc.tide.every, pulled: {} };
+    function tideTurn(st, b, r, steps) {
+      const S = sc.tide, N = tideOf(st), hu = st.units.find(u => u.side === 'hero'), who = b || hu; if (r < 2) return;
+      const man = d => st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === d.u && x.v === d.v), beset = d => st.units.find(x => x.side === 'monster' && api.alive(x) && Math.abs(x.u - d.u) + Math.abs(x.v - d.v) <= 1);
+      const held = S.levers.filter(d => !N.pulled[d.id] && man(d)), lv = held.find(d => !beset(d)); if (!lv && held.length) { const x = man(held[0]); st.log.push(x.name + ' ถูกขวาง ดึงคันโยกไม่ได้'); steps.push({ type: 'say', unit: x, text: 'มีตัวขวางอยู่ ดึงคันโยกไม่ได้' }) }
+      if (lv) { if (b) b.woke = true; const x = man(lv), n = Object.keys(N.pulled).length + 1; N.pulled[lv.id] = 1; N.left++; st.log.push(x.name + ' ดึง' + lv.name + ' ' + n + '/' + S.levers.length); steps.push({ type: 'say', unit: x, text: 'ดึง' + lv.name + 'แล้ว ' + n + '/' + S.levers.length, big: true });
+        if (n === S.levers.length) { st.outcome = 'win'; st.wonBy = 'sluice'; steps.push({ type: 'say', unit: who, text: 'ประตูน้ำปิดสนิท ผู้เฝ้ากลับไปยืนที่เดิม', big: true }); return } }
+      if (--N.left <= 0) { N.high = !N.high; N.left = S.every; st.log.push(N.high ? 'น้ำขึ้น' : 'น้ำลง'); steps.push({ type: 'say', unit: hu, text: N.high ? 'น้ำขึ้นแล้ว!' : 'น้ำลงแล้ว ข้ามแอ่งได้', big: true });
+        if (N.high) { for (const k in st.tiles || {}) { const [u, v] = k.split(',').map(Number); if (st.tiles[k].k === 'fire' && lowCell(sc, u, v)) delete st.tiles[k] }
+          let room = S.cap - st.units.filter(u => u.side === 'monster' && u.kind === S.kind && api.alive(u)).length; for (const m of S.mouths) { if (room <= 0) break; const p = nearestFree(st, m), nu = p && api.mk(S.kind, p, { fromWave: r }); if (!nu) continue; st.units.push(nu); room--; st.log.push('ปลิงออกมาจากท่อ'); steps.push({ type: 'spawn', unit: nu, text: 'ปลิงออกมากับน้ำ!' }) } } }
+      else if (N.left === 1) steps.push({ type: 'say', unit: hu, text: N.high ? 'รอบหน้าน้ำจะลง' : 'รอบหน้าน้ำจะขึ้น' });
+    }
     return {
       /* a card or companion skill was used (js/flat-battle.js playCombat · allySkill) */
       onCard(st, rule) { const S = sc.noise; if (!S || !loud(rule) || quietNow(st) || !hornUp(st)) return; const N = noiseOf(st); N.n = Math.min(S.max, N.n + 1); st.log.push('เสียงดัง ' + N.n + '/' + S.max) },
       /* ดาเมจที่บอสได้รับ: ปมหิวยังอยู่ = เหลือ 40% */
+      /* the tide: which cells are under water now · fire does not burn in it (js/flat-battle.js kind · combatBlock · skillBlock · itemBlock) */
+      wet: (st, u, v) => wetAt(st, u, v),
+      fireBlock(st, rule, from, to) { return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
+        if (sc.tide && tgt.boss && tgt.side === 'monster') { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
         notes.push((sc.anchorName || 'ปมหิว') + ' ' + n + ' จุดยังป้อนอยู่ −' + Math.round((1 - sc.rootShield) * 100) + '%'); return Math.max(1, Math.round(d * sc.rootShield));
       },
       /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
-      shielded(st, tgt) { return !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
+      shielded(st, tgt) { return !!(tgt.boss && tgt.side === 'monster' && (sc.tide ? !wetAt(st, tgt.u, tgt.v) : sc.rootShield && roots(st).length)) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
       pending(st) { if (sc.shore?.all) return true; const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */
@@ -899,6 +959,7 @@
         if (sc.shore?.roof) { roofTurn(st, r, steps, hu); if (st.outcome) return steps }
         else if (sc.shore && b) { shoreTurn(st, b, r, steps); if (st.outcome) return steps }
         if (sc.noise) { noiseTurn(st, b || st.units.find(u => u.sceneId && u.sceneId === sc.noise.caller && api.alive(u)) || null, r, steps); if (st.outcome) return steps }
+        if (sc.tide) { tideTurn(st, b, r, steps); if (st.outcome) return steps }
         /* คลื่นสัตว์ทมิฬ: ประกาศก่อน 1 รอบ */
         const W = sc.waves; if (W && !(W.needAnchor && !rs.length) && (!W.count || (st.waveN || 0) < W.count)) {
           if (!sc.shore && r >= W.first - 1 && (r - W.first + 1) % W.everyRounds === 0 && r < W.first + W.everyRounds * 9) steps.push({ type: 'say', unit: who, text: sc.waveHint || sc.hints[2] });
@@ -926,6 +987,7 @@
     while (q.length) { const [u, v] = q.pop(); for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = u + du, b = v + dv; if (!walk(sc, a, b) || vis.has(key(a, b))) continue; if (Math.abs(cell(sc, a, b).level - cell(sc, u, v).level) > 1) continue; vis.add(key(a, b)); q.push([a, b]) } }
     for (const e of sc.enemies) if (!vis.has(key(e.u, e.v)) && !e.boss) err.push('enemy ' + e.id + ' unreachable from the hero start');
     if (sc.noise) for (const p of [sc.noise.lever, ...sc.noise.doors].filter(Boolean)) if (!vis.has(key(p.u, p.v))) err.push('noise spot unreachable ' + p.u + ',' + p.v);
+    if (sc.tide) for (const p of [...sc.tide.levers, ...sc.tide.mouths]) if (!vis.has(key(p.u, p.v))) err.push('tide spot unreachable ' + p.u + ',' + p.v);
     const boss = sc.enemies.find(e => e.boss);
     if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
     return err;
@@ -940,7 +1002,7 @@
     for (const f of FIELDS) if (e[f] != null) o[f] = e[f];
     /* an edit that does not describe a valid square map is ignored (never break the fight for a bad draft) */
     const n = 2 * o.R + 1; if (!Array.isArray(o.map) || o.map.length !== n || o.map.some(r => typeof r !== 'string' || r.length !== n)) return b; return o }
-  const api = { SCENES, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, loud, validate, makeGrid, TILE, FOOT };
+  const api = { SCENES, lowCell, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, loud, validate, makeGrid, TILE, FOOT };
   root.SetPieces = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
