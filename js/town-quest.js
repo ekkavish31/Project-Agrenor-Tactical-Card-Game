@@ -330,7 +330,7 @@
   const GOAT_POSES = ['idle', 'walk', 'run', 'pant', 'graze'];   /* v98.1133 · only the poses the village really draws (bleat / sleep / happy have no caller) */
   const goatPreload = () => { const MA = root.MonsterArt; if (!MA || goatPreload.done) return; try { MA.preload(['goat'], GOAT_POSES); goatPreload.done = 1 } catch (e) { } };
   setTimeout(goatPreload, 1500); setTimeout(goatPreload, 5000);
-  /* v98.1606 · the 3D town's camera turns freely: a heading on the ground → the heading on the screen (the 2D map never turns) */
+  /* v98.1608 · the 3D town's camera turns freely: a heading on the ground → the heading on the screen (the 2D map never turns) */
   const seen = d => root.V3DShim?.api()?.viewVec?.(d.du, d.dv) || d, onRight = d => { const q = seen(d); return q.du - q.dv > 0 };
   const quarterFace = d => { const q = seen(d); return (q.du + q.dv < 0 ? 'N' : 'S') + (q.du - q.dv > 0 ? 'E' : 'W') };
   function goatFace(o) { const d = o.dir || o.artDir; return d ? quarterFace(d) : (o.artFace || 'SE') }
