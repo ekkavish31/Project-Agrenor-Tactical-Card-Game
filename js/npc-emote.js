@@ -17,6 +17,7 @@
   ];
   function pick(text) { const s = String(text || ''); for (const [re, e] of RULES) if (re.test(s)) return e; return /[?？]|ไหมนะ|หรือเปล่า|เหรอ\?/.test(s) ? '❓' : '' }
   function idle(o = {}) { const L = o.near ? ['👋', '😊', '👋'] : o.walking ? ['🎵', '💭', '😊', '🎵'] : ['💭', '😌', '🤔', '🎵']; if (o.period === 'evening' || o.period === 'night') L.push('🥱', '🌙'); if (o.period === 'morning') L.push('☀️'); return L[Math.floor(Math.random() * L.length)] }
+  const SIZE = .5;   /* v98.1602 · bubbles over heads at half their old size (text, frame, tail and emoji together) */
   const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
   function wrap(g, txt, maxW) { const lines = []; let cur = ''; for (const ch of [...String(txt)]) { if (ch === '\n') { lines.push(cur); cur = ''; continue } if (cur && g.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch.trim() ? ch : '' } else cur += ch } if (cur) lines.push(cur); return lines }
   const paper = typeof Image !== 'undefined' ? new Image() : null;
@@ -30,7 +31,7 @@
   }
   function bubble(g, x, tipY, text, o = {}) {
     const view=g.getTransform?.();if(!o.free&&view&&g.canvas&&view.a>0&&view.d>0)o={minX:(8*(root.devicePixelRatio||1)-view.e)/view.a,maxX:(g.canvas.width-(o.edgeR||8)*(root.devicePixelRatio||1)-view.e)/view.a,minY:(8*(root.devicePixelRatio||1)-view.f)/view.d,...o};
-    const k = o.k || 1, F = 18 * k, NF = 14 * k, LH = 26 * k, PAD = 13 * k, maxW = Math.max(60*k,Math.min(300*k,(o.maxX??Infinity)-(o.minX??0)-60*k)), ER = o.emoji ? 19 * k : 0;
+    const k = (o.k || 1) * SIZE, F = 18 * k, NF = 14 * k, LH = 26 * k, PAD = 13 * k, maxW = Math.max(60*k,Math.min(300*k,(o.maxX??Infinity)-(o.minX??0)-60*k)), ER = o.emoji ? 19 * k : 0;
     g.save(); g.font = `600 ${F}px VillageThai,AgThai,system-ui,"Noto Sans Thai",sans-serif`;
     const lines = wrap(g, text, maxW), nameW = o.name ? (g.font = `800 ${NF}px VillageThai,AgThai,system-ui,sans-serif`, g.measureText(o.name).width) : 0; g.font = `600 ${F}px VillageThai,AgThai,system-ui,"Noto Sans Thai",sans-serif`;
     const w = Math.max(nameW, ...lines.map(l => g.measureText(l).width), 60 * k) + PAD * 2, h = lines.length * LH + PAD * 1.5 + (o.name ? NF + 5 * k : 0), tail = 11 * k;
@@ -47,7 +48,7 @@
     g.restore(); return { x: bx, y: by, w, h };
   }
   function badge(g, cx, cy, r, emoji, k) { g.save(); g.fillStyle = '#f4e8cb'; g.strokeStyle = '#9d793e'; g.lineWidth = 2.2 * k; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.stroke(); g.font = `${r * 1.25}px ${EMOJI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1c0a'; g.fillText(emoji, cx, cy + r * .08); g.restore() }
-  function pop(g, x, tipY, emoji, o = {}) { const k = o.k || 1, age = o.age ?? 999, s = age < 220 ? .4 + .6 * (age / 220) + .25 * Math.sin(age / 220 * Math.PI) : 1, r = 20 * k * s, cy = tipY - 10 * k - r + Math.sin((age || 0) * .005) * 2 * k;
+  function pop(g, x, tipY, emoji, o = {}) { const k = (o.k || 1) * SIZE, age = o.age ?? 999, s = age < 220 ? .4 + .6 * (age / 220) + .25 * Math.sin(age / 220 * Math.PI) : 1, r = 20 * k * s, cy = tipY - 10 * k - r + Math.sin((age || 0) * .005) * 2 * k;
     g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 8 * k; g.fillStyle = '#fffaeb'; g.beginPath(); g.moveTo(x - 6 * k, cy + r * .8); g.lineTo(x, tipY); g.lineTo(x + 6 * k, cy + r * .8); g.fill(); g.restore(); badge(g, x, cy, r, emoji, k) }
   root.NpcEmote = { pick, idle, bubble, pop, badge };
 })(globalThis);
