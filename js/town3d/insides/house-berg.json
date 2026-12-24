@@ -1,0 +1,29 @@
+{
+ "id": "house-berg",
+ "note": "The home of Berg the hunter in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 5, "d": 5 }, "hall": "home-berg-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [32.043, 22.65] },
+ "exit": { "u": 0, "v": 5.9, "dir": "SW", "in": 1.2 },
+ "walls": [
+  { "side": "NE", "at": [0, -5], "rot": 0 }, { "side": "NW", "at": [-5, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 6], "rot": 180 }, {"side": "SE", "at": [5, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[3.33, 0.6, -4.0]],
+ "sizes": {"home-berg-hearth": [2.62, 1.46], "home-berg-bed": [1.7, 2.67], "home-berg-stool": [0.61, 0.61], "home-berg-quiverbarrel": [1.59, 0.85], "trunk": [1.4, 0.9], "sack-pile": [1.12, 0.91], "hero-barrel": [0.9, 0.9], "crate-stack": [1, 1]},
+ "spots": [{"tag": "work", "u": -1.75, "v": -2.25, "face": "NE"}, {"tag": "home", "u": 4.0, "v": -2.5, "face": "SW"}, {"tag": "home", "u": -0.5, "v": 1.25, "face": "SE"}, {"tag": "home", "u": -1.0, "v": 0.0, "face": "SE"}],
+ "stations": [
+  {"id": "table", "model": "home-berg-table", "u": 1.0, "v": 2.0, "rot": 0, "size": [1.41, 1.41], "door": [1.0, 0.3999999999999999]},
+  {"id": "work", "model": "home-berg-hideframe", "u": -0.6, "v": -3.9, "rot": 0, "size": [1.91, 1.32], "door": [-0.6, -2.3]}
+ ],
+ "props": [
+  {"model": "home-berg-hearth", "u": 3.33, "v": -4.38},
+  {"model": "home-berg-bed", "u": -3.9, "v": -3.6},
+  {"model": "home-berg-stool", "u": -0.4, "v": 2.4, "rot": 106},
+  {"model": "home-berg-stool", "u": 2.3, "v": 2.7, "rot": -118},
+  {"model": "home-berg-quiverbarrel", "u": 4.4, "v": -1.2, "rot": -90},
+  {"model": "trunk", "u": -4.4, "v": 1.9, "rot": 90},
+  {"model": "sack-pile", "u": 4.0, "v": 4.6},
+  {"model": "hero-barrel", "town": true, "u": -4.3, "v": 4.9},
+  {"model": "crate-stack", "u": 4.3, "v": 1.2, "rot": -90}
+ ]
+}

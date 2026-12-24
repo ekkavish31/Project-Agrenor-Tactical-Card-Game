@@ -1,0 +1,33 @@
+{
+ "id": "house-oren",
+ "note": "The home of Oren, head of the village in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 5 }, "hall": "home-oren-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [10.707, 22.692] },
+ "exit": { "u": 0, "v": 5.9, "dir": "SW", "in": 1.2 },
+ "walls": [
+  { "side": "NE", "at": [0, -5], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 6], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[1.5, 0.6, -4.0]],
+ "sizes": {"home-oren-hearth": [2.86, 1.46], "home-oren-bed": [2.15, 2.67], "home-oren-stool": [0.61, 0.61], "home-oren-villagemodel": [2.01, 1.37], "guild-scrolls": [1.27, 0.61], "home-oren-wardrobe": [1.73, 0.89], "plant-large": [0.8, 0.8], "trunk": [1.4, 0.9], "guild-armor": [1.14, 1.02]},
+ "spots": [{"tag": "work", "u": 4.5, "v": 0.0, "face": "NE"}, {"tag": "home", "u": 0.75, "v": -2.5, "face": "SW"}, {"tag": "home", "u": 1.5, "v": 3.25, "face": "NE"}, {"tag": "home", "u": 0.0, "v": -1.0, "face": "SW"}],
+ "stations": [
+  {"id": "table", "model": "home-oren-table", "u": 0.6, "v": 1.8, "rot": 0, "size": [2.24, 1.16], "door": [-1.0, 0.5]},
+  {"id": "work", "model": "home-oren-granddesk", "u": 4.5, "v": -2.7, "rot": 0, "size": [2.34, 1.14], "door": [4.5, -1.2]}
+ ],
+ "props": [
+  {"model": "home-oren-hearth", "u": 1.5, "v": -4.38},
+  {"model": "home-oren-bed", "u": -4.8, "v": -3.6},
+  {"model": "home-oren-stool", "u": -1.2, "v": 2.0, "rot": 96},
+  {"model": "home-oren-stool", "u": 0.6, "v": 3.2, "rot": 180},
+  {"model": "home-oren-stool", "u": 2.5, "v": 2.0, "rot": -96},
+  {"model": "home-oren-stool", "u": 0.6, "v": 0.4},
+  {"model": "home-oren-villagemodel", "u": 5.0, "v": 1.6, "rot": -90},
+  {"model": "guild-scrolls", "u": -1.7, "v": -4.3},
+  {"model": "home-oren-wardrobe", "u": -5.5, "v": 1.0, "rot": 90},
+  {"model": "home-oren-stool", "u": 4.5, "v": -4.2},
+  {"model": "plant-large", "u": 5.2, "v": 4.8},
+  {"model": "trunk", "u": -5.2, "v": 4.9, "rot": 90},
+  {"model": "guild-armor", "u": -5.2, "v": 3.1, "rot": 60}
+ ]
+}
