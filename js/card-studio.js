@@ -1,7 +1,7 @@
 // Card data and the card renderer of the game (the page that edits cards is card-tab.html + js/card-tab.js).
 // • STORE = card-design.js (permanent) + this browser's edits (localStorage 'card-studio-v1') + cards that are new in the game data.
 // • The face in the game today = ZONES (boxes on the silver frame) + ITEMS (each piece of card info); window.CardStudio.renderCard(id) / cardHTML(card, design).
-// • The new paper face is js/card-face.js: with that script on the page every card uses it (v98.1620); a design with face:'silver' keeps the old one.
+// • The new paper face is js/card-face.js: with that script on the page every card uses it (v98.1622); a design with face:'silver' keeps the old one.
 // • SYMBOLS replace words with pictures: {atk} in a text inserts one; words listed on a symbol with "auto" are replaced automatically.
 (function(){
 const KEY='card-studio-v1',FRAME='assets/cards/frame-silver.webp',RATIO=750/1101;

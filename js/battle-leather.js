@@ -1,4 +1,4 @@
-/* v98.1620 · battle HUD, "book and leather" (user's pick, 23–24 Dec 2026): goal top left · turn order top centre · view / menu top right · team and hero bottom left · hand bottom centre · crystals and end turn bottom right.
+/* v98.1622 · battle HUD, "book and leather" (user's pick, 23–24 Dec 2026): goal top left · turn order top centre · view / menu top right · team and hero bottom left · hand bottom centre · crystals and end turn bottom right.
    It only re-seats the live controls of js/town-battle.js (same ids, same handlers) and draws the parts that show the hero and the team. Desktop windows only: a small screen keeps the older rows of css/battle-hud-art.css.
    The look is css/battle-leather.css under html.bl; everything is laid out for 1600 × 900 and scaled with --bk. */
 (function (root) {

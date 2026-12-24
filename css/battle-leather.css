@@ -1,4 +1,4 @@
-/* v98.1620 · battle HUD "book and leather" (js/battle-leather.js). Everything is laid out for 1600 × 900 and scaled with --bk. Cream paper on a leather edge with gold, the painted icons of the game; blue ring = ours, red ring = theirs. */
+/* v98.1622 · battle HUD "book and leather" (js/battle-leather.js). Everything is laid out for 1600 × 900 and scaled with --bk. Cream paper on a leather edge with gold, the painted icons of the game; blue ring = ours, red ring = theirs. */
 html.bl{--paper:url(../assets/ui/ivory-plain.webp);--edge:inset 0 0 18px #b98a3c55,0 0 0 3px #7a3b1d,0 0 0 4.5px #d9ae5b,0 0 0 6px #5a2a14,0 9px 18px #000a;--ring:0 0 0 5px #d9ae5b,0 0 0 6.5px #6b3c14,0 5px 9px #0009;--ours:#3c7fc0;--foe:#b5362a;--tagbg:#6d2417;--tagink:#ffeec9}
 html.bl #blMe,html.bl #blTeam,html.bl #blTop,html.bl #blTurn,html.bl #blSpend,html.bl body #fbHand,html.bl body #fbHud:not([data-open]),html.bl body #fbQueue,html.bl .fb-show.bl-full{zoom:var(--bk,1)}
 html.bl #blMe,html.bl #blTeam,html.bl #fbHand,html.bl #fbActions>*,html.bl #fbHud,html.bl #fbQueue{font-family:AgThai,system-ui,"Noto Sans Thai",sans-serif}
@@ -75,7 +75,7 @@ html.bl .fb-card>.fb-tag{display:none}html.bl .fb-card:hover,html.bl .fb-card:fo
 html.bl .fb-card.off{filter:none}html.bl .fb-card.off .cf-art,html.bl .fb-card.off .cf-cost{filter:grayscale(.85) brightness(.66)}html.bl .fb-card.off .face{filter:brightness(.88)}html.bl .fb-card.off:hover{transform:rotate(var(--r,0deg)) translateY(calc(var(--y,0px) - 6px))}
 html.bl .fb-card .bl-why{position:absolute;left:50%;top:30%;z-index:3;transform:translate(-50%,-50%);padding:2px 9px;border-radius:99px;background:#1a120ce0;color:#ffd9b8;font:600 12px/1.4 AgThai,system-ui,sans-serif;white-space:nowrap}
 html.bl .fb-card .bl-key{left:50%;right:auto;bottom:-10px;transform:translateX(-50%)}html.bl .bl-dup{display:none!important}
-html.bl .bl-x{position:absolute;right:-6px;top:-8px;z-index:3;padding:1px 8px;border-radius:99px;background:var(--tagbg);color:var(--tagink);font:700 14px/1.4 AgThai,system-ui,sans-serif;box-shadow:0 2px 4px #0007}
+html.bl .bl-x{position:absolute;right:16px;top:-8px;z-index:3;padding:1px 8px;border-radius:99px;background:var(--tagbg);color:var(--tagink);font:700 14px/1.4 AgThai,system-ui,sans-serif;box-shadow:0 2px 4px #0007}
 html.bl .bl-stk{isolation:isolate}html.bl .bl-stk::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:10px;transform:translate(5px,-5px);background:var(--paper) center/170px;box-shadow:0 0 0 2px #7b4a22,0 0 0 3.5px #d9ae5b,0 7px 12px #0009}
 html.bl .fb-card.new .face{box-shadow:0 0 0 2px #7b4a22,0 0 0 4px #ffe08a,0 0 16px 6px #ffd25a}html.bl .fb-card.auto{transform:rotate(var(--r,0deg)) translateY(calc(var(--y,0px) - 12px))}html.bl .fb-card.auto .face{box-shadow:0 0 0 2px #7b4a22,0 0 0 4.5px #ffd25a,0 0 18px 6px #ffd25a}
 html.bl .fb-card .fb-el{top:-10px;right:4px}
@@ -93,9 +93,34 @@ html.bl .fb-show.bl-turn,html.bl .fb-show.bl-turn .face{transform-style:preserve
 html.bl .fb-show.bl-turn .face,html.bl .bl-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}html.bl .bl-back{position:absolute;inset:0;transform:rotateY(180deg);background:url(../assets/cards/paper/back.webp) center/100% 100%}
 html.bl .fb-fly .face{overflow:visible;background:none}
 
+/* ---------- mini: the card in the hand, the item row and the card chooser of a battle. Picture, name and symbols only, large enough to read at ~108 px; the whole card opens when it is pointed at ---------- */
+html.bl .cface.mini{aspect-ratio:108/146;border-radius:10px;background:url(../assets/ui/ivory-plain.webp) center/170px #f4e6c6;color:#3a2412;filter:none}
+html.bl .cface.mini .cf-paper,html.bl .cface.mini .cf-seal,html.bl .cface.mini .cf-type,html.bl .cface.mini .cf-text{display:none}
+html.bl .cface.mini .cf-art{left:5.5%;top:4.1%;width:89%;height:53.5%;border-radius:5.5cqw;isolation:isolate}
+html.bl .cface.mini .cf-name{left:2%;top:59%;width:96%;height:15%;font-size:13cqw}
+html.bl .cface.mini .cf-stats{left:2%;top:75%;width:87%;height:16%;font-size:14.8cqw}html.bl .cface.mini .cf-stats span{gap:.42em}html.bl .cface.mini .cf-stats b{gap:.14em}
+html.bl .cface.mini .cf-stats b:nth-child(n+4){display:none}
+html.bl .cface.mini .cf-cost{left:-6.5%;top:-5.5%;width:30%;height:auto;aspect-ratio:1;border-radius:50%;font-size:14.8cqw;color:#2c1c00;background:radial-gradient(circle at 35% 28%,#ffe9a8,#e0a02c 65%,#a86a12);box-shadow:0 0 0 1.8cqw #6b3c14,0 2px 4px #0008}
+
 /* ---------- item row, card chooser, hints ---------- */
 html.bl body #fbItems{zoom:var(--bk,1);left:auto;right:240px;bottom:56px;transform:none;gap:14px;padding:18px 22px 20px 26px;border:0;border-radius:12px;background:var(--paper) center/360px #f4e6c6;box-shadow:var(--edge);z-index:45}html.bl #fbItems .lbl{top:-12px;border:0;padding:2px 12px;border-radius:99px;background:var(--tagbg);color:var(--tagink);font-size:13px}html.bl #fbItems .fb-card{transform:none}
-html.bl body #fbPick{border:0;border-radius:12px;background:var(--paper) center/360px #f4e6c6;box-shadow:var(--edge);color:#3a2412}html.bl #fbPick h4{color:#3a2412}html.bl body #fbPick button.pk{border:0;border-image:none;background:#e9d4a2;box-shadow:inset 0 0 0 1.5px #c79a52;color:#3a2412;text-shadow:none}html.bl body #fbPick button.pk:hover,html.bl body #fbPick button.pk:focus-visible{background:#f8e7bb;box-shadow:inset 0 0 0 2px #a86a12}html.bl #fbPick button.pk.best{box-shadow:inset 0 0 0 2.5px #d9961c}html.bl #fbPick .pk em{color:#8e2a14}html.bl #fbPick .pk small{color:#6b4a28}
+html.bl body #fbPick{border:0;border-radius:12px;background:var(--paper) center/1000px #f4e6c6;box-shadow:var(--edge);color:#3a2412}html.bl #fbPick h4{color:#3a2412}html.bl body #fbPick button.pk{border:0;border-image:none;background:#e9d4a2;box-shadow:inset 0 0 0 1.5px #c79a52;color:#3a2412;text-shadow:none}html.bl body #fbPick button.pk:hover,html.bl body #fbPick button.pk:focus-visible{background:#f8e7bb;box-shadow:inset 0 0 0 2px #a86a12}html.bl #fbPick button.pk.best{box-shadow:inset 0 0 0 2.5px #d9961c}html.bl #fbPick .pk em{color:#8e2a14}html.bl #fbPick .pk small{color:#6b4a28}
 html.bl #fbPick .pkcard .fb-tag{display:none}html.bl #fbPick .pkcard .face{width:92px;aspect-ratio:108/146;border-radius:9px;overflow:visible;background:none;box-shadow:0 0 0 2px #7b4a22,0 0 0 3.5px #d9ae5b}
 html.bl body #fbHint{top:calc(132px*var(--bk,1));border:0;background:#2b170be8;color:var(--tagink);box-shadow:0 0 0 1.5px #d9ae5b,0 5px 12px #0008}
 @media(prefers-reduced-motion:reduce){html.bl body #fbHand,html.bl .bl-bar i,html.bl body #fbActions button{transition:none}html.bl #fbEnd.ready::before,html.bl .fb-pile.bl-hit{animation:none!important}}
+
+/* ---------- windows of the info panel (team orders, foes, log, how to play), the unit card under the pointer, the facing step ---------- */
+html.bl body #fbHud[data-open]{border:0;border-image:none;background:none;box-shadow:none;backdrop-filter:none;z-index:60}html.bl #fbHud[data-open]>:not(#fbUnits):not(.fb-sec),html.bl #fbHud[data-open] #fbUnits>:not(.fb-sec){display:none!important}
+html.bl body #fbHud[data-open] .fb-sec{padding:18px 24px 20px;border:0;border-radius:12px;background:var(--paper) center/1000px #f4e6c6;box-shadow:var(--edge);color:#3a2412}
+html.bl #fbHud .fb-sec .sec-h b{color:#6d2417!important}html.bl #fbHud .fb-sec small,html.bl #fbHud .fb-sec.help>div,html.bl #fbHud #fbLog{color:#6b4a28!important}
+html.bl #fbHud .fb-sec .mini{border:0;border-radius:8px;background:#e9d4a2;box-shadow:inset 0 0 0 1.5px #c79a52;color:#3a2412}html.bl #fbHud .fb-sec .mini b{color:#3a2412}html.bl #fbHud .fb-sec[data-sec=foes] .mini:hover{background:#f8e7bb}
+html.bl #fbHud .fb-sec .ord button{border:0;border-image:none;border-radius:8px;background:#8a5a32!important;color:#fff3d2!important;text-shadow:none;box-shadow:inset 0 0 0 1.5px #5a2a14}html.bl #fbHud .fb-sec .ord button.on,html.bl #fbHud .fb-sec .ord button.sk{background:linear-gradient(#f3cd6d,#d9961c)!important;color:#3a2412!important}html.bl #fbHud .fb-sec .ord button:disabled{filter:grayscale(.8);opacity:.6}
+html.bl body #fbInspect{zoom:var(--bk,1);right:22px;top:104px;width:262px;padding:16px 20px;border:0;border-image:none;border-radius:12px;background:var(--paper) center/360px #f4e6c6;box-shadow:var(--edge);filter:none;color:#3a2412}
+html.bl #fbInspect small,html.bl #fbInspect .nx{color:#6b4a28}html.bl #fbInspect .st b{color:#3a2412}html.bl #fbInspect .x{right:-8px;top:-8px}
+html.bl #fbInspect .fc{border:0;border-radius:50%;background-color:#e8d3a4;box-shadow:0 0 0 2.5px var(--ours),0 0 0 4px #d9ae5b,0 0 0 5.5px #6b3c14}html.bl #fbInspect.foe .fc{border:0;box-shadow:0 0 0 2.5px var(--foe),0 0 0 4px #d9ae5b,0 0 0 5.5px #6b3c14}
+html.bl #fbInspect .bar{height:10px;margin:5px 0;border:0;border-image:none;border-radius:99px;background:#5b3a21;box-shadow:0 0 0 1.5px #b98a3c;overflow:hidden}html.bl #fbInspect .bar i{background:linear-gradient(#7fc864,#3f8f3a)!important}html.bl #fbInspect.foe .bar i{background:linear-gradient(#e8705a,#a92c22)!important}
+html.bl #fbFace .tip{top:calc(132px*var(--bk,1));border:0;background:#2b170bf0;color:var(--tagink);box-shadow:0 0 0 1.5px #d9ae5b,0 5px 12px #0008}html.bl #fbFace .bar{left:50%;top:auto;bottom:calc(200px*var(--bk,1));transform:translateX(-50%);gap:22px}
+html.bl body #fbBar{bottom:calc(210px*var(--bk,1));border:0;background:#2b170bf0;box-shadow:0 0 0 1.5px #d9ae5b,0 6px 20px #0008}
+html.bl #fbPick .pkcard{width:92px;margin:6px 8px 6px 6px}html.bl #fbItems .lbl{left:50%;transform:translateX(-50%);white-space:nowrap}
+html.bl body #fbPause .box{padding:22px 26px;border:0;border-radius:12px;background:var(--paper) center/1000px #f4e6c6;box-shadow:var(--edge);color:#3a2412}html.bl #fbPause small,html.bl #fbPause .keys,html.bl #fbPause .opt{color:#6b4a28}
+html.bl body #fbPause button{border:0;border-image:none;background:#e9d4a2;box-shadow:inset 0 0 0 1.5px #c79a52;color:#3a2412;text-shadow:none}html.bl body #fbPause button:hover:not(:disabled){background:#f8e7bb}html.bl body #fbPause button.warn{box-shadow:inset 0 0 0 1.5px #a92c22;color:#8e2a14}

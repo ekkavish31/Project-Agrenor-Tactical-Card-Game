@@ -15,11 +15,10 @@
 .cface .cf-text{left:8.8%;top:77%;width:82.4%;height:16%;font-size:4.93cqw;font-weight:500;line-height:1.38;display:grid;place-items:center}
 .cface .cf-text p{margin:0}
 
-/* ---------- mini: the card in the hand, the item row and the card chooser of a battle. Picture, name and symbols only, large enough to read at ~108 px; the whole card opens when it is pointed at ---------- */
-.cface.mini{aspect-ratio:108/146;border-radius:9.3cqw;background:url(../assets/ui/ivory-plain.webp) center/170px #f4e6c6;color:#3a2412;filter:none}
-.cface.mini .cf-paper,.cface.mini .cf-seal,.cface.mini .cf-type,.cface.mini .cf-text{display:none}
-.cface.mini .cf-art{left:5.5%;top:4.1%;width:89%;height:53.5%;border-radius:5.5cqw;isolation:isolate}
-.cface.mini .cf-name{left:2%;top:59%;width:96%;height:15%;font-size:13cqw}
-.cface.mini .cf-stats{left:3%;top:75%;width:94%;height:16%;font-size:14.8cqw}.cface.mini .cf-stats span{gap:.42em}.cface.mini .cf-stats b{gap:.14em}
-.cface.mini .cf-stats b:nth-child(n+4){display:none}
-.cface.mini .cf-cost{left:-6.5%;top:-5.5%;width:30%;height:auto;aspect-ratio:1;border-radius:50%;font-size:14.8cqw;color:#2c1c00;background:radial-gradient(circle at 35% 28%,#ffe9a8,#e0a02c 65%,#a86a12);box-shadow:0 0 0 1.8cqw #6b3c14,0 2px 4px #0008}
+/* small cards on the pages of the card book (~145 px) and in the deck window (~85 px): the few words that matter, set larger */
+.cb-v2 .cb-pg .cface .cf-type,.tdk-pic .cface .cf-type,.tdk-pic .cface .cf-text,.tdk-pic .cface .cf-seal,.tdk-pic .cface .cf-name{display:none}
+.cb-v2 .cb-pg .cface .cf-name{font-size:8.6cqw}.cb-v2 .cb-pg .cface .cf-cost{font-size:7.6cqw}
+.cb-v2 .cb-pg .cface .cf-stats{top:67.5%;height:8%;font-size:10.5cqw}
+.cb-v2 .cb-pg .cface .cf-text{top:76%;height:17%;font-size:7cqw;line-height:1.22}
+.tdk-pic .cface .cf-stats{left:7%;width:86%;top:71%;height:17%;font-size:14cqw}.tdk-pic .cface .cf-stats span{gap:.35em}
+.tdk-pic .cface .cf-cost{font-size:9cqw}
