@@ -1145,7 +1145,7 @@
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
     const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Nuleth at war */
-    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
+    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)) * sideCalm(t));
     if (mine) return false;   /* v98.1580 · the way to the prologue's mine is quiet: its fight waits at the mouth of the cave */
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(blightFoe(t, window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t)), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
@@ -1161,6 +1161,7 @@
   }
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
   const calmBears = (list, t) => { try { return list.includes('forestBear') && window.SideQuests?.calmNear(WS.game(), world, G, 'forestBear', t) ? list.filter(k => k !== 'forestBear') : list } catch (e) { return list } };   /* v98.1598 · the bears near Odric's hollow, after the shared honey */
+  const sideCalm = t => { try { return window.SideQuests?.calmRoad?.(WS.game(), world, G, t) ?? 1 } catch (e) { return 1 } };   /* v98.1634 · Bodil's long road · the old fort without its leader */
   const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); return a[Math.floor(Math.random() * a.length)] };
 
   /* ---------- encounters ---------- */

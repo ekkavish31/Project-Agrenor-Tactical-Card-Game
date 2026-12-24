@@ -887,7 +887,7 @@
   const fewLeech = sc => ({ ...sc, id: sc.id + 'Few', enemies: sc.enemies.filter(e => e.id !== 'l2'), tide: { ...sc.tide, cap: sc.tide.cap - 1 } });
   const sunkStairFew = fewLeech(sunkStair), pillarRoomFew = fewLeech(pillarRoom), leverRoomFew = fewLeech(leverRoom), leverRoomKnownFew = fewLeech(leverRoomKnown);
   /* ===================================================================================================
-     ลานป้อมหิมะเก่า · เยติจ่าฝูง (เฟส 2 ชุด 3 · ด่านเมียร์นูล–ดีปแคร์น · แบบที่ผู้สร้างอนุมัติ 24 ธ.ค. 2026) — ฉากลองเล่น ยังไม่มีเควสไหนเรียก
+     ลานป้อมหิมะเก่า · เยติจ่าฝูง (เฟส 2 ชุด 3 · ด่านเมียร์นูล–ดีปแคร์น · แบบที่ผู้สร้างอนุมัติ 24 ธ.ค. 2026) — ห้องสุดท้ายของป้อม (js/side-quests.js fort)
      "ลมพายุ" (sc.wind): ต้นรอบทุกรอบตั้งแต่รอบ 2 ลมผลักทุกคนรวมศัตรูไปทางเดียวกัน wind.push ช่อง · ลูกศรบอกทิศของรอบถัดไป · ทิศวนตาม wind.dirs
      ไม่โดนลม: มีกำแพงหรือก้อนหินอยู่ต้นลมติดตัว · อยู่รอบกองไฟที่ติดอยู่ (wind.warm ช่อง) · เยติจ่าฝูง (boss)
      จุดไฟ: คนของเรายืนที่ช่องข้างเตาจนขึ้นรอบใหม่ โดยไม่มีศัตรูติดอยู่ (จุดได้พร้อมกันหลายกอง)
@@ -895,7 +895,7 @@
      ชนะสองทาง: โค่นเยติ หรือไฟติดครบทุกกองค้าง wind.keep รอบ (st.wonBy = 'fire')
      =================================================================================================== */
   const snowFort = {
-    id: 'snowFort', name: 'ลานป้อมหิมะเก่า · เยติจ่าฝูง', R: 7, biome: 'snow', noFlee: true, obj: { type: 'boss', text: 'โค่นเยติ หรือรักษาไฟ 3 กอง' }, bossName: 'เยติจ่าฝูง',
+    id: 'snowFort', name: 'ลานในป้อม · เยติจ่าฝูง', R: 7, biome: 'snow', noFlee: true, obj: { type: 'boss', text: 'โค่นเยติ หรือรักษาไฟ 3 กอง' }, bossName: 'เยติจ่าฝูง',
     map: [
       'nnnnnnnnnnnnnnn',
       'nMMMM##MMMMMMMn',
@@ -929,8 +929,98 @@
       'เยติขว้างหิมะดับไฟกองที่ใกล้มันที่สุดทุก 3 รอบ · มีคนของเรายืนที่ช่องข้างเตา ไฟจะไม่ดับ แต่คนนั้นเจ็บแทน'
     ]
   };
+  /* v98.1634 · the rooms before the leader: the same wind, no snowballs. Won by clearing the room, or with every brazier of it burning for wind.keep rounds (st.wonBy = 'fire').
+     …Early = the party did not turn back with the patrol and is there before the storm: no gust before round 4. …Far = seen from the third beacon: the gust after the next one is known too. …Men = two soldiers on the wall hold their shields before the fires: the first two snowballs that nobody blocks do nothing. */
+  const WIND_HINT = 'ทุกต้นรอบลมผลักทุกคน 2 ช่อง รวมทั้งศัตรู · ลูกศรบอกทิศของรอบถัดไป · หลังหิน กำแพง หรือข้างกองไฟ ไม่โดนลม', FIRE_HINT = 'จุดไฟ: ยืนบนช่องข้างเตาจนขึ้นรอบใหม่ โดยไม่มีศัตรูยืนติดอยู่';
+  const fortWall = {
+    id: 'fortWall', name: 'กำแพงนอก', R: 6, biome: 'snow', obj: { type: 'rout', text: 'ล้มศัตรูให้หมด' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'n.....MMMM#Mn',
+      'n..#..M...#Mn',
+      'n.....#....Mn',
+      'n#....M..n.Mn',
+      'n.........nMn',
+      'n...#......Mn',
+      'n.........nMn',
+      'n#....M..n.Mn',
+      'n.....#....Mn',
+      'n..#..M...xMn',
+      'n.....MM#MMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -5, v: -1 }, { u: -5, v: 1 }, { u: -5, v: 0 }],
+    enemies: [
+      { id: 'k1', kind: 'snowKobold', u: 2, v: -1, hp: 1.4, ct: 22, hold: 2 },
+      { id: 'k2', kind: 'snowKobold', u: 2, v: 1, hp: 1.4, ct: 22, hold: 2 },
+      { id: 'w1', kind: 'frostWolf', u: 1, v: -3, hp: 1.4, ct: 26, hold: 2 },
+      { id: 'w2', kind: 'frostWolf', u: 1, v: 3, hp: 1.4, ct: 26, hold: 2 }
+    ],
+    wind: { push: 2, dirs: ['W', 'W', 'S', 'E', 'N'], warm: 1, snow: 99, ball: 0, keep: 99, fires: [{ id: 'wall', name: 'เตาหลังกำแพง', u: 3, v: 4, at: { u: 4, v: 4 } }] },
+    intro: [{ who: null, text: 'กำแพงนอกเหลือครึ่งเดียว หิมะกองสูงถึงเอวทางฝั่งที่ลมพัดเข้า มีรอยเท้าสามนิ้วเดินเลาะกำแพงไปทางช่องที่พัง' }],
+    hints: ['ล้มศัตรูให้หมด', WIND_HINT, FIRE_HINT]
+  };
+  const fortYard = {
+    id: 'fortYard', name: 'ลานเปิด', R: 6, biome: 'snow', obj: { type: 'rout', text: 'ล้มศัตรู หรือจุดไฟ 2 กอง' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM....x....Mn',
+      'nM.........Mn',
+      'nM..#...#..Mn',
+      'nM.........Mn',
+      'nM....n....Mn',
+      'nM.........Mn',
+      'nM..#...#..Mn',
+      'nM.........Mn',
+      'nM....x....Mn',
+      'nMMMM#MMMMMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -4, v: 2 }],
+    enemies: [
+      { id: 'w1', kind: 'frostWolf', u: 3, v: -2, hp: 1.1, ct: 24, hold: 2 },
+      { id: 'w2', kind: 'frostWolf', u: 3, v: 2, hp: 1.1, ct: 24, hold: 2 },
+      { id: 'w3', kind: 'frostWolf', u: 4, v: 0, hp: 1.1, ct: 28, hold: 3 },
+      { id: 'y1', kind: 'yeti', u: 3, v: 0, hp: .9, name: 'เยติหนุ่ม', ct: 20, hold: 3 }
+    ],
+    wind: { push: 2, dirs: ['N', 'W', 'S', 'W'], warm: 1, snow: 99, ball: 0, keep: 1, fires: [{ id: 'north', name: 'เตาเหนือ', u: 0, v: -3, at: { u: 0, v: -4 } }, { id: 'south', name: 'เตาใต้', u: 0, v: 3, at: { u: 0, v: 4 } }] },
+    intro: [{ who: null, text: 'ลานนี้ไม่มีหลังคาและแทบไม่มีที่บัง ลมพัดหิมะเป็นแนวเฉียงข้ามไปมา ฝูงหมาป่านอนขดอยู่ฝั่งโน้น โดยมีเยติหนุ่มนั่งเฝ้า' }],
+    hints: ['ชนะได้โดยล้มศัตรูทั้งหมด หรือจุดไฟติดทั้งสองกองค้างไว้ 1 รอบ', WIND_HINT, FIRE_HINT]
+  };
+  const fortTower = {
+    id: 'fortTower', name: 'ยอดหอสัญญาณ', R: 5, biome: 'snow', obj: { type: 'rout', text: 'ล้มศัตรู หรือจุดไฟสัญญาณ' },
+    map: [
+      'nnnnnnnnnnn',
+      'nMMM#MMMMMn',
+      'nM.......Mn',
+      'nM.#...#.Mn',
+      'nM.......#n',
+      'nM......xMn',
+      'nM.......Mn',
+      'nM.#...#.Mn',
+      'nM.......Mn',
+      'nMMMMM#MMMn',
+      'nnnnnnnnnnn'
+    ],
+    hero: { u: -3, v: 0 }, allies: [{ u: -3, v: -1 }, { u: -3, v: 1 }, { u: -3, v: 2 }],
+    enemies: [
+      { id: 'k1', kind: 'snowKobold', u: 2, v: -1, hp: 1.7, ct: 22, hold: 1 },
+      { id: 'k2', kind: 'snowKobold', u: 2, v: 1, hp: 1.7, ct: 22, hold: 1 },
+      { id: 'k3', kind: 'snowKobold', u: 1, v: 3, hp: 1.7, ct: 26, hold: 2 },
+      { id: 'k4', kind: 'snowKobold', u: 1, v: -3, hp: 1.7, ct: 26, hold: 2 },
+      { id: 'w1', kind: 'frostWolf', u: 2, v: -3, hp: 1.6, ct: 24, hold: 1 },
+      { id: 'w2', kind: 'frostWolf', u: 2, v: 3, hp: 1.6, ct: 24, hold: 1 }
+    ],
+    wind: { push: 3, dirs: ['W', 'N', 'W', 'S'], warm: 1, snow: 99, ball: 0, keep: 2, fires: [{ id: 'top', name: 'ไฟสัญญาณ', u: 2, v: 0, at: { u: 3, v: 0 } }] },
+    intro: [{ who: null, text: 'บนยอดหอลมแรงจนต้องคุกเข่าเดิน เตาสัญญาณยังตั้งอยู่ริมขอบ โคโบลด์สี่ตัวกำลังงัดขาเหล็กของมันออกทีละข้าง โดยมีหมาป่าสองตัวเฝ้าให้' }],
+    hints: ['ชนะได้โดยล้มศัตรูทั้งหมด หรือจุดไฟสัญญาณค้างไว้ 2 รอบ', 'บนยอดหอลมแรงกว่าข้างล่าง ผลัก 3 ช่อง · ลูกศรบอกทิศของรอบถัดไป · หลังหินหรือข้างกองไฟไม่โดนลม', FIRE_HINT]
+  };
+  const windKin = (sc, tag, w, hint) => ({ ...sc, id: sc.id + tag, look: sc.look || sc.id, wind: { ...sc.wind, ...w }, hints: [...sc.hints, hint] });
+  const early = sc => windKin(sc, 'Early', { start: 4 }, 'มาถึงก่อนพายุ: ลมเริ่มพัดในรอบที่ 4'), far = sc => windKin(sc, 'Far', { far: true }, 'เห็นแนวหิมะจากหอสัญญาณที่สาม: รู้ทิศลมล่วงหน้า 2 รอบ'), men = sc => windKin(sc, 'Men', { men: 2 }, 'ทหารสองคนถือโล่อยู่บนกำแพง ช่วยบังหิมะให้กองไฟได้ 2 ครั้ง');
+  const fortWallEarly = early(fortWall), fortWallFar = far(fortWall), fortWallEarlyFar = far(fortWallEarly), fortYardEarly = early(fortYard), fortYardFar = far(fortYard), fortYardEarlyFar = far(fortYardEarly), fortTowerFar = far(fortTower), snowFortMen = men(snowFort), snowFortFar = far(snowFort), snowFortMenFar = far(snowFortMen);
   const rootHallSoft = { ...rootHall, id: 'rootHallSoft', shore: { ...rootHall.shore, wood: 1 }, hints: rootHall.hints.map(h => h.replace('ไม้ 1 ต้นรับได้ 2 ครั้ง', 'ไม้ล้มที่เก็บมารับได้ครั้งเดียว')) };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1056,7 +1146,7 @@
     }
     /* v98.1634 · the old snow fort: the wind (sc.wind). Everyone who is not in the lee, by a fire or as heavy as the boss is blown along; the arrow of the next round is known */
     const WIND = { E: [1, 0, 'ตะวันออก'], W: [-1, 0, 'ตะวันตก'], S: [0, 1, 'ใต้'], N: [0, -1, 'เหนือ'] };
-    const gale = st => st.wind = st.wind || { i: 0, lit: {}, keep: 0, snow: sc.wind.snow, aim: null };
+    const gale = st => st.wind = st.wind || { i: 0, lit: {}, keep: 0, snow: sc.wind.snow, aim: null, men: sc.wind.men || 0 };
     const warmAt = (st, u, v) => sc.wind.fires.some(f => gale(st).lit[f.id] && Math.max(Math.abs(u - f.at.u), Math.abs(v - f.at.v)) <= sc.wind.warm);
     const lee = (st, u, v, D) => { const a = cell(sc, u - D[0], v - D[1]); return a.k === 'blocked' || a.level > cell(sc, u, v).level };
     const sheltered = (st, x, D) => !!(x.boss || x.prop || (x.fp || 1) > 1 || warmAt(st, x.u, x.v) || lee(st, x.u, x.v, D));
@@ -1068,12 +1158,13 @@
       /* 2 · the snowball announced last round */
       if (b && api.alive(b) && b.woke) { const lit = S.fires.filter(f => N.lit[f.id]), near = L => L.sort((p, q) => Math.abs(p.at.u - b.u) + Math.abs(p.at.v - b.v) - Math.abs(q.at.u - b.u) - Math.abs(q.at.v - b.v))[0];
         if (N.aim) { const f = S.fires.find(x => x.id === N.aim), g = man(f); N.aim = null; N.snow = S.snow;
-          if (N.lit[f.id]) { if (g) { const d = api.hurt ? api.hurt(st, g, S.ball).damage : (g.hp = Math.max(0, g.hp - S.ball), S.ball); st.log.push(g.name + ' บังหิมะให้' + f.name + ' −' + d); steps.push({ type: 'say', unit: g, text: g.name + 'บังหิมะไว้ ไฟยังไม่ดับ', big: true, hits: [g] }) } else { delete N.lit[f.id]; st.log.push('หิมะดับ' + f.name); steps.push({ type: 'say', unit: b, text: 'หิมะก้อนใหญ่ดับ' + f.name, big: true }) } } }
+          if (N.lit[f.id]) { if (g) { const d = api.hurt ? api.hurt(st, g, S.ball).damage : (g.hp = Math.max(0, g.hp - S.ball), S.ball); st.log.push(g.name + ' บังหิมะให้' + f.name + ' −' + d); steps.push({ type: 'say', unit: g, text: g.name + 'บังหิมะไว้ ไฟยังไม่ดับ', big: true, hits: [g] }) } else if (N.men > 0) { N.men--; st.log.push('ทหารบนกำแพงบังหิมะให้' + f.name); steps.push({ type: 'say', unit: hu, text: 'ทหารบนกำแพงกางโล่บังหิมะให้' + f.name, big: true }) } else { delete N.lit[f.id]; st.log.push('หิมะดับ' + f.name); steps.push({ type: 'say', unit: b, text: 'หิมะก้อนใหญ่ดับ' + f.name, big: true }) } } }
         else if (lit.length && --N.snow <= 0) { N.aim = near(lit).id; steps.push({ type: 'say', unit: b, text: 'เยติปั้นหิมะ เล็งไปที่' + near(lit).name }) } }
       if (!api.alive(hu)) { st.outcome = 'lose'; return }
       /* 3 · all fires burn */
-      if (S.fires.every(f => N.lit[f.id])) { if (++N.keep > S.keep) { st.outcome = 'win'; st.wonBy = 'fire'; steps.push({ type: 'say', unit: who, text: b ? 'ทั้งลานสว่างและอุ่น เยติถอยออกไปทางกำแพงที่พัง' : 'ไฟติดครบ ห้องนี้อุ่นแล้ว', big: true }); return } steps.push({ type: 'say', unit: hu, text: 'ไฟติดครบ รักษาไว้อีก ' + (S.keep - N.keep + 1) + ' รอบ', big: true }) } else N.keep = 0;
+      if (S.fires.every(f => N.lit[f.id])) { if (++N.keep > S.keep) { st.outcome = 'win'; st.wonBy = 'fire'; steps.push({ type: 'say', unit: who, text: b ? 'ทั้งลานสว่างและอุ่น เยติถอยออกไปทางกำแพงที่พัง' : 'ไฟติดแล้ว ศัตรูถอยออกไปจากแสง', big: true }); return } steps.push({ type: 'say', unit: hu, text: 'ไฟติดครบ รักษาไว้อีก ' + (S.keep - N.keep + 1) + ' รอบ', big: true }) } else N.keep = 0;
       /* 4 · the gust: those farthest down the wind go first, so nobody runs into a neighbour who is about to move */
+      if (r < (S.start || 2)) return;
       const D = WIND[S.dirs[N.i % S.dirs.length]], moves = [];
       for (const x of st.units.filter(u => api.alive(u) && !sheltered(st, u, D)).sort((p, q) => (q.u - p.u) * D[0] + (q.v - p.v) * D[1])) { const path = [{ u: x.u, v: x.v }];
         for (let i = 0; i < S.push; i++) { const u = x.u + D[0], v = x.v + D[1], c = cell(sc, u, v); if (c.k === 'blocked' || c.level > cell(sc, x.u, x.v).level || !api.free(st, u, v)) break; x.u = u; x.v = v; path.push({ u, v }); if (warmAt(st, u, v)) break }
@@ -1082,8 +1173,8 @@
     }
     return {
       /* the wind of the next gust, and who stands safe from it (js/town-battle.js draws both) */
-      windNext(st) { return sc.wind ? sc.wind.dirs[gale(st).i % sc.wind.dirs.length] : null },
-      leeAt(st, u, v) { if (!sc.wind) return false; return warmAt(st, u, v) || lee(st, u, v, WIND[this.windNext(st)]) },
+      windNext(st, k = 0) { return sc.wind && (st.round || 1) + 1 + k >= (sc.wind.start || 2) ? sc.wind.dirs[(gale(st).i + k) % sc.wind.dirs.length] : null },
+      leeAt(st, u, v) { const d = this.windNext(st); return !!d && (warmAt(st, u, v) || lee(st, u, v, WIND[d])) },
       /* a card or companion skill was used (js/flat-battle.js playCombat · allySkill) */
       onCard(st, rule) { const S = sc.noise; if (!S || !loud(rule) || quietNow(st) || !hornUp(st)) return; const N = noiseOf(st); N.n = Math.min(S.max, N.n + 1); st.log.push('เสียงดัง ' + N.n + '/' + S.max) },
       /* ดาเมจที่บอสได้รับ: ปมหิวยังอยู่ = เหลือ 40% */

@@ -698,7 +698,7 @@
   /* v98.1634 · the snow fort (js/set-pieces.js sc.wind): where the next gust goes, the fires, and the snowball that is coming */
   const WIND_TH = { E: 'ตะวันออก', W: 'ตะวันตก', S: 'ใต้', N: 'เหนือ' };
   function windLine() { const S = SCENE?.wind; if (!S || !st.rules?.windNext) return ''; const N = st.wind || { lit: {}, keep: 0 }, d = st.rules.windNext(st), n = S.fires.filter(f => N.lit[f.id]).length, aim = S.fires.find(f => f.id === N.aim);
-    return `<div id="fbWind" style="margin-top:4px;font-size:13px;color:#2f5878;font-weight:600">ต้นรอบหน้าลมพัดไปทาง${WIND_TH[d]}<br><span style="color:#8a4a16">ไฟ ${n}/${S.fires.length}${N.keep ? ` · ค้างอีก ${Math.max(1, S.keep - N.keep + 1)} รอบ` : ''}</span>${aim ? `<br><span style="color:#a02c1c">เยติเล็งหิมะไปที่${aim.name}</span>` : ''}</div>` }
+    return `<div id="fbWind" style="margin-top:4px;font-size:13px;color:#2f5878;font-weight:600">${d ? 'ต้นรอบหน้าลมพัดไปทาง' + WIND_TH[d] + (S.far ? '<br>รอบถัดไปทาง' + WIND_TH[st.rules.windNext(st, 1)] : '') : 'พายุยังมาไม่ถึง ลมเริ่มรอบที่ ' + S.start}<br><span style="color:#8a4a16">ไฟ ${n}/${S.fires.length}${N.men ? ` · โล่ทหาร ${N.men}` : ''}${N.keep ? ` · ค้างอีก ${Math.max(1, S.keep - N.keep + 1)} รอบ` : ''}</span>${aim ? `<br><span style="color:#a02c1c">เยติเล็งหิมะไปที่${aim.name}</span>` : ''}</div>` }
   function hudSync() { return withHeld(hudSyncNow) }
   function hudSyncNow() {
     if (!hud || !st) return;
@@ -2648,8 +2648,8 @@
     if (SCENE?.tide) for (const c of SCENE.tide.levers) { const done = st.tide?.pulled[c.id], pul = .5 + .5 * Math.sin(t * .005);
       OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = done ? 'rgba(90,220,130,.22)' : `rgba(80,190,255,${.24 + .2 * pul})`; g.fill(); g.strokeStyle = done ? '#9df0b4' : '#a8e4ff'; g.lineWidth = 2.5; g.stroke() }); }
     /* v98.1634 · the snow fort: arrows on the cells the next gust sweeps (cells in the lee stay clean) · the spots beside the braziers · flames */
-    if (SCENE?.wind && st.rules?.windNext && !EDIT) { const N = st.wind || { lit: {} }, wd = st.rules.windNext(st), [du, dv] = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }[wd], pul = .5 + .5 * Math.sin(t * .005);
-      for (const [key, k] of cells) { if (k === 'blocked') continue; const [u, v] = key.split(',').map(Number); if (st.rules.leeAt(st, u, v)) continue;
+    if (SCENE?.wind && st.rules?.windNext && !EDIT) { const N = st.wind || { lit: {} }, wd = st.rules.windNext(st), [du, dv] = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }[wd] || [0, 0], pul = .5 + .5 * Math.sin(t * .005);
+      if (wd) for (const [key, k] of cells) { if (k === 'blocked') continue; const [u, v] = key.split(',').map(Number); if (st.rules.leeAt(st, u, v)) continue;
         OV(u, v, () => { const f = (t * .0006) % 1 - .5, a = project(u + .5 + du * (f * .3 - .2), v + .5 + dv * (f * .3 - .2)), b = project(u + .5 + du * (f * .3 + .2), v + .5 + dv * (f * .3 + .2)), an = Math.atan2(b.y - a.y, b.x - a.x); g.save(); g.globalAlpha = .4 + .45 * Math.cos(f * Math.PI); g.strokeStyle = '#2f709c'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.moveTo(b.x - 6 * Math.cos(an - .6), b.y - 6 * Math.sin(an - .6)); g.lineTo(b.x, b.y); g.lineTo(b.x - 6 * Math.cos(an + .6), b.y - 6 * Math.sin(an + .6)); g.stroke(); g.restore() }) }
       for (const c of SCENE.wind.fires) { const lit = N.lit[c.id], aim = N.aim === c.id; OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = aim ? `rgba(255,90,60,${.2 + .2 * pul})` : lit ? 'rgba(255,170,70,.25)' : `rgba(60,150,235,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = aim ? '#ff8a6a' : lit ? '#ffc070' : '#2f86c8'; g.lineWidth = 2.5; g.stroke() }) } }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */

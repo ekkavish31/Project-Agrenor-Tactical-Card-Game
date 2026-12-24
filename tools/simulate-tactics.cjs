@@ -83,6 +83,9 @@ const PLANS = { convoyPass: {
  leverRoomKnown: {
   'ตีตัวใกล้สุด': ['*'],
   'ดึงคันโยกเหนือ': [{ u: 3, v: -4, pull: 1 }, '*'] },
+ fortWall: { 'ตีตัวใกล้สุด': ['*'], 'จุดไฟก่อน': [{ u: 3, v: 4, fire: 'wall' }, '*'], 'ล้มหมาป่าก่อน': ['*frostWolf', '*frostWolf', '*'] },
+ fortYard: { 'ตีตัวใกล้สุด': ['*'], 'บุกเยติก่อน': ['y1', '*'], 'จุดไฟสองกอง': { loop: 1, go: [{ u: 0, v: -3, fire: 'north' }, { u: 0, v: 3, fire: 'south' }] }, 'ล้มหมาป่าก่อน แล้วจุดไฟ': { first: ['w1', 'w2'], loop: 1, go: [{ u: 0, v: -3, fire: 'north' }, { u: 0, v: 3, fire: 'south' }] } },
+ fortTower: { 'ตีตัวใกล้สุด': ['*'], 'จุดไฟสัญญาณ': { loop: 1, go: [{ u: 2, v: 0, fire: 'top' }] }, 'ล้มสองตัวหน้า แล้วจุดไฟ': { first: ['k1', 'k2'], loop: 1, go: [{ u: 2, v: 0, fire: 'top' }] } },
  snowFort: {
   'ตีตัวใกล้สุด': ['*'],
   'บุกเยติทันที': ['boss'],
@@ -126,7 +129,7 @@ const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดช่องประตู': [{ u: 0, v: 2, wait: 6 }, '*'],
   'ยืนบนเชิงเทิน': [{ u: -4, v: 3, wait: 6 }, '*'],
-  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard', sunkStairFew: 'sunkStair', pillarRoomFew: 'pillarRoom', leverRoomFew: 'leverRoom', leverRoomKnownFew: 'leverRoomKnown' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
+  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard', sunkStairFew: 'sunkStair', pillarRoomFew: 'pillarRoom', leverRoomFew: 'leverRoom', leverRoomKnownFew: 'leverRoomKnown' }[ID] || ID.replace(/^((?:snow)?[fF]ort(?:Wall|Yard|Tower)?)(Early|Men)?(Far)?$/, '$1')] || { 'ตีตัวใกล้สุด': ['*'] };
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;

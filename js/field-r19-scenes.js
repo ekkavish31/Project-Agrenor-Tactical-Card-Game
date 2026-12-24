@@ -30,6 +30,9 @@
     millStore: { land: 'mine', light: 'mine', pillar: 'mine', cliff: 'ashlar', plank: 1, paved: (u, v, l) => l < 1 && u < 6 && u > -6, path: () => false, far: 'cave', doors: [[3, -5, 0, -1], [3, 5, 0, 1]], decor: [], lights: [[-4, 0, 1.8, 'warm'], [-1, -3, 1.5, 'warm'], [3, -4, 1.7, 'warm'], [3, 4, 1.7, 'warm'], [0, 3, 1.4, 'warm'], [4, 0, 1.8, 'warm']] },
     sluiceHall: { land: 'mine', light: 'mine', pillar: 'shrine', cliff: 'ashlar', paved: () => true, path: () => false, far: 'cave', crystals: '#4fb8e8', moss: ['#5f8a78', .6], decor: [], lights: [[0, 0, 2.6, 'moon'], [-4, 0, 1.7, 'warm'], [0, -5, 1.4, 'moon'], [0, 5, 1.4, 'moon'], [4, 0, 1.9, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },
     snowFort: { land: 'snow', light: 'day', cliff: 'ashlar', path: () => false, paved: (u, v) => Math.sin(u * .9 + 1) + Math.cos(v * 1.1 - u * .3) > .25, far: 'snow', decor: [], hearths: [[1, -4], [1, 4], [5, 0]], lights: [] },
+    fortWall: { land: 'snow', light: 'day', cliff: 'ashlar', path: () => false, paved: (u, v) => u > 0 && Math.sin(u * 1.3) + Math.cos(v * .9) > .1, far: 'snow', decor: [], hearths: [[4, 4]], lights: [] },
+    fortYard: { land: 'snow', light: 'day', cliff: 'ashlar', path: () => false, paved: (u, v) => Math.cos(u * .8) + Math.sin(v * 1.2 + 1) > .5, far: 'snow', decor: [], hearths: [[0, -4], [0, 4]], lights: [] },
+    fortTower: { land: 'snow', light: 'day', cliff: 'ashlar', path: () => false, paved: (u, v) => Math.sin(u * 1.7 + v * 2.3) > -.75, far: 'snow', decor: [], hearths: [[3, 0]], lights: [] },
     sunkStair: { land: 'mine', light: 'mine', pillar: 'shrine', cliff: 'ashlar', paved: () => true, path: () => false, far: 'cave', crystals: '#4fb8e8', moss: ['#5f8a78', .6], decor: [], lights: [[-4, 0, 1.9, 'warm'], [0, 0, 1.8, 'moon'], [4, 0, 1.7, 'moon'], [0, -4, 1.3, 'moon'], [0, 4, 1.3, 'moon']] },
     sunkStairFew: { land: 'mine', light: 'mine', pillar: 'shrine', cliff: 'ashlar', paved: () => true, path: () => false, far: 'cave', crystals: '#4fb8e8', moss: ['#5f8a78', .6], decor: [], lights: [[-4, 0, 1.9, 'warm'], [0, 0, 1.8, 'moon'], [4, 0, 1.7, 'moon'], [0, -4, 1.3, 'moon'], [0, 4, 1.3, 'moon']] },
     pillarRoom: { land: 'mine', light: 'mine', pillar: 'shrine', cliff: 'ashlar', paved: () => true, path: () => false, far: 'cave', crystals: '#4fb8e8', moss: ['#5f8a78', .6], decor: [], lights: [[-4, 0, 1.8, 'warm'], [0, 0, 2.2, 'moon'], [4, 0, 1.7, 'moon'], [0, -4, 1.3, 'moon'], [0, 4, 1.3, 'moon']] },
@@ -62,6 +65,8 @@
     if (poi === 'patch') T.path = (u, v) => { const R = root.FieldR; return (u + R) % 3 !== 2 && Math.abs(u) < R && Math.abs(v) < R };
     return { ...T, id: 'wild-' + biome + (poi ? '-' + poi : ''), poi };
   }
+  /* a scene told apart only by its rules (SetPieces look) wears the clothes of the one it comes from */
+  for (const [k, sc] of Object.entries(root.SetPieces?.SCENES || {})) if (sc.look && S[sc.look]) S[k] ||= S[sc.look];
   const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && id && root.SetPieces?.get(id), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
   const O3 = root.Only3D; if (q.get('look') === 'r18' || q.get('edit') === '1' || O3.test2d(q.get('look') === 'r19')) return;   /* the editor, and test browsers that did not ask for 3D, keep the plain field */
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };

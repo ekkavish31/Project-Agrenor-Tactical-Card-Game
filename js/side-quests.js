@@ -16,6 +16,12 @@
      divers  ย่านริมน้ำหลังระฆังสอง (Harold)   → divers: caught | hired (caught = crown +2 · hired = the side gate opens, round the sunken stair)
      slab    แผ่นหินนอกทะเบียน (Odette)       → slab: odette | silas   (odette = the plan: foes counted + the room behind the wall · silas = one lever is enough in the lever room)
      The slab shows water works only: no old name, nothing about the stone disc or the thing under the mine.
+   v98.1634 · Phase 2 set 3 (stories, choices and results approved 24 Dec 2026; the wording is a proposal): the Mirnul pass (northgate) and Deepcairn. Same time as set 2.
+     fort    ด่านก่อนด่านนี้ (Rowland)      → help: men | early     (men = two soldiers shield the leader's fires twice · early = the wind starts late in the first two rooms) · north: fell | fire (fell = fewer foes round the fort and the pass, calmRoad · fire = the fort is a free rest for good, step fortBed)
+     run     ยี่สิบเอ็ดรอบ (Toby)          → toby: ran | back      (ran = he becomes a runner · back = the wind in the fort is known two rounds ahead)
+     warm    ผลึกที่อุ่น (Thelma)          → crystals: bury | sell (bury = a cut crystal · sell = much money, Thelma asks nothing of you again). Nobody knows why they are warm: do not explain it here.
+     ore     ทางขนแร่สายเก่า (Bodil)       → road: short | long    (short = ore ×.8 in both towns, orePrice · long = half the foes along the way between them, calmRoad)
+     No dungeon in Deepcairn's lower mine: it belongs to the main story.
    A step's town: step.town (default thornwatch). villager: 'oren' | 'joe' = a Fernvale villager — ◆ over them in the village (js/story-quests.js), not on the town's list. step.location = the picture behind the talk (js/dialogue-backdrops.js).
    Nothing here blocks the main story. A lost fight keeps the step. NEW people (creator gives name + picture): surveyor · caretaker · the cart driver · the seed driver · the head of the bandits — shown by their role until then.
    Pure, no DOM (tools/test-side-quests.cjs). Flags live in MainStory flags as sq_<key>.
@@ -25,7 +31,7 @@
   'use strict';
   const MS = () => root.MainStory, num = x => Number.isFinite(+x) ? +x : 0;
   const fl = (g, k) => MS()?.flag(g, 'sq_' + k), set = (g, k, v) => MS()?.set(g, 'sq_' + k, v), at = (g, id) => !!MS()?.atLeast(g, id);
-  const TOWN = 'thornwatch', HOME = 'fernvale', TOWNS = { thornwatch: 'ธอร์นวอตช์', fernvale: 'เฟิร์นเวล', brookmere: 'บรู๊คเมียร์', willowshore: 'วิลโลว์ชอร์', lakenhold: 'ชอราซา' };
+  const TOWN = 'thornwatch', HOME = 'fernvale', TOWNS = { thornwatch: 'ธอร์นวอตช์', fernvale: 'เฟิร์นเวล', brookmere: 'บรู๊คเมียร์', willowshore: 'วิลโลว์ชอร์', lakenhold: 'ชอราซา', northgate: 'ด่านเมียร์นูล', deepcairn: 'ดีปแคร์น' };
   const townOf = s => s.town || TOWN;
   /* the first quests of the game are offered once the prologue is over, until the war moves (from 'release' on the crossroads granaryAsk / brookBees tell about the same people) */
   const early = g => at(g, 'free') && !at(g, 'release');
@@ -36,13 +42,15 @@
   /* who speaks: name on screen (no pictures yet) */
   const SPEAKERS = { sqRenald: { name: 'เรนัลด์', color: '#d8c08a' }, sqIvy: { name: 'ไอวี', color: '#9fcf8f' }, sqSurveyor: { name: 'ช่างสำรวจ', color: '#e0b48a' }, sqKeeper: { name: 'ผู้ดูแลสำนัก', color: '#b8d8d0' },
     sqAnna: { name: 'ผู้ใหญ่บ้านแอนนา', color: '#e6c87a' }, sqOdric: { name: 'ลุงโอดริก', color: '#e8b45a' }, sqGreta: { name: 'ป้ากรีตา', color: '#9fc8e0' }, sqCarter: { name: 'คนขับเกวียน', color: '#c9b090' }, sqSeedman: { name: 'คนขับเกวียนเมล็ดพันธุ์', color: '#c8d090' }, sqBoss: { name: 'หัวหน้าโจร', color: '#d89080' },
-    sqFergus: { name: 'ลุงเฟอร์กัส', color: '#a8c8b0' }, sqHarold: { name: 'จ่าฮาโรลด์', color: '#c8b8a0' }, sqOdette: { name: 'ท่านหญิงโอเดตต์', color: '#d8b8e0' }, sqSilas: { name: 'อาจารย์ซีลัส', color: '#a8b8e8' }, sqDiver: { name: 'คนดำน้ำ', color: '#90c8d8' } };
+    sqFergus: { name: 'ลุงเฟอร์กัส', color: '#a8c8b0' }, sqHarold: { name: 'จ่าฮาโรลด์', color: '#c8b8a0' }, sqOdette: { name: 'ท่านหญิงโอเดตต์', color: '#d8b8e0' }, sqSilas: { name: 'อาจารย์ซีลัส', color: '#a8b8e8' }, sqDiver: { name: 'คนดำน้ำ', color: '#90c8d8' },
+    sqRowland: { name: 'ผู้กองโรว์แลนด์', color: '#a8b8d0' }, sqToby: { name: 'โทบี', color: '#e8c090' }, sqScout: { name: 'ทหารลาดตระเวน', color: '#b0c0b8' }, sqTelma: { name: 'เทลมา', color: '#c0d8f0' }, sqTrader: { name: 'พ่อค้าผลึก', color: '#d8b070' }, sqBodil: { name: 'โบดิล', color: '#d0a888' } };
   const say = (who, text) => ({ who, text }), tell = text => ({ who: null, text });
-  const GOLD = { guildMap: 180, pelts: 120, trackThanks: 40, names: 60, rice: 80, law: 120, letters: 30, bees: 40, seedsAll: 70, seedsHalf: 40, light: 150, nets: 60, divers: 80, diverPay: 60, slab: 90, chest: 70, chestLeft: 20, plan: 80 };
+  const GOLD = { guildMap: 180, pelts: 120, trackThanks: 40, names: 60, rice: 80, law: 120, letters: 30, bees: 40, seedsAll: 70, seedsHalf: 40, light: 150, nets: 60, divers: 80, diverPay: 60, slab: 90, chest: 70, chestLeft: 20, plan: 80, fort: 220, run: 70, warm: 60, warmSell: 260, ore: 90 };
   /* [columns east, rows south, the town it is counted from (default thornwatch)]; locate() takes the nearest free walkable hex */
   const PLACES = { camp1: [4, -2], camp2: [9, 3], mouth: [14, 0], track1: [3, 4], track2: [8, 6], track3: [13, 3], grove: [5, 1],
     cartTrack: [-3, -2, HOME], cartStop: [-7, 2, HOME], mill: [-10, 1, HOME], ambush: [-16, -1, HOME], hive: [-6, 6, 'brookmere'],
-    /* the great lake lies between Willowshore (west shore) and Chorasa (east shore) */ pier: [5, 1, 'willowshore'], stair: [7, -1, 'willowshore'], nets: [5, 3, 'willowshore'], nest: [6, 5, 'willowshore'], quay: [0, 2, 'lakenhold'], mound: [-5, -2, 'lakenhold'] };
+    /* the great lake lies between Willowshore (west shore) and Chorasa (east shore) */ pier: [5, 1, 'willowshore'], stair: [7, -1, 'willowshore'], nets: [5, 3, 'willowshore'], nest: [6, 5, 'willowshore'], quay: [0, 2, 'lakenhold'], mound: [-5, -2, 'lakenhold'],
+    /* the fort lies south of the ridge, on the Talchor side of the pass */ patrol: [5, 3, 'northgate'], fort: [8, 2, 'northgate'], beacon1: [2, 4, 'northgate'], beacon2: [-4, 6, 'northgate'], cairn: [-6, 3, 'deepcairn'], oreway: [3, -4, 'deepcairn'] };
   /* the hex of a town; Fernvale is the map's home, not one of world.towns */
   const base = (world, id) => id === HOME ? world?.home : (world?.towns || []).find(t => t.id === id);
   function locate(world, G, key) {
@@ -453,7 +461,137 @@
         if (!v) return 'skip'; set(g, 'slab', v);
         await ctx.scene('', v === 'odette' ? [tell('โอเดตต์ทาบกระดาษคัดลายให้คุณหนึ่งแผ่น ก่อนวางหินลงตรงรอยฝุ่นเดิมพอดี'), say('sqOdette', 'ช่องนี้ไม่มีทางเข้า คนสลักไม่ได้ลืมหรอก เขาไม่อยากให้เห็นต่างหาก'), say('sqSilas', 'ข้าจะมาดูทุกวัน เปิดกี่โมง')]
           : [tell('รุ่งเช้าซีลัสกลับมา ชายเสื้อคลุมเปียกถึงเข่า แต่ยิ้มอยู่'), say('sqSilas', 'น้ำท่วมห้องข้าสองรอบ แต่รู้แล้ว ห้องที่มีคันโยกสามอัน อันทางเหนืออันเดียวที่ต่อกับประตู อีกสองอันคุมน้ำห้องอื่น'), say('sqOdette', 'ข้าจะลงทะเบียนว่า "ยืม" แล้วขีดเส้นใต้สองเส้น')]);
-        ctx.S.gold += GOLD.slab; ctx.rep('crown', 1, 'ตามแผ่นหินสลักคืนให้ชอราซา'); ctx.toast(`+${GOLD.slab} เหรียญ`); set(g, 'slabQ', 3); return 'done' } }
+        ctx.S.gold += GOLD.slab; ctx.rep('crown', 1, 'ตามแผ่นหินสลักคืนให้ชอราซา'); ctx.toast(`+${GOLD.slab} เหรียญ`); set(g, 'slabQ', 3); return 'done' } },
+
+    /* ---------- the old snow fort · Rowland ---------- */
+    { id: 'fort0', quest: 'ด่านก่อนด่านนี้', person: 'ผู้กองโรว์แลนด์', town: 'northgate', on: g => lakeTime(g) && !num(fl(g, 'fort')), offer: true,
+      goal: 'คุยกับผู้กองโรว์แลนด์ที่ด่านเมียร์นูล', hint: 'โรว์แลนด์ยืนหันหลังให้ทิศเหนือ มองลงมาทางใต้',
+      async play(g, ctx) {
+        await ctx.scene('ด่านก่อนด่านนี้', [tell('ทหารทั้งกำแพงมองไปทางเหนือ มีโรว์แลนด์คนเดียวที่มองกลับลงมาทางใต้ บนโต๊ะข้างเขามีถ้วยชาสี่ใบคว่ำไว้'), say('sqRowland', 'ก่อนมีด่านนี้ เรามีป้อมอีกหลังอยู่ในเขาทางตะวันออกเฉียงใต้ เก่าจนไม่มีใครจำชื่อ ข้าส่งคนสี่คนไปดูว่ายังใช้การได้ไหม'),
+          say('sqRowland', 'ควรกลับเมื่อสามวันก่อน ข้าส่งคนไปตามอีกไม่ได้ ถ้ากำแพงนี้บางลง คนข้างล่างทั้งหมดก็ไม่มีกำแพง'), say('hero', 'พวกเราไม่ได้อยู่บนกำแพง'), say('sqRowland', 'ข้ากำลังจะพูดแบบนั้นพอดี รอยของพวกเขาเริ่มที่ทางลาดหลังด่าน')]);
+        set(g, 'fort', 1); return 'done' } },
+    { id: 'fort1', quest: 'ด่านก่อนด่านนี้', place: 'patrol', placeName: 'รอยหน่วยลาดตระเวน', location: 'snow', on: g => num(fl(g, 'fort')) === 1,
+      goal: 'ตามรอยหน่วยลาดตระเวนไปทางตะวันออกเฉียงใต้ของด่าน', hint: 'มีหมาป่าน้ำแข็งแถวนั้น เตรียมทีมก่อนไป',
+      async play(g, ctx) {
+        if (!fl(g, 'patrolSafe')) {
+          await ctx.scene('รอยในหิมะ', [tell('รอยรองเท้าสี่คู่เดินเรียงกันมา แล้วกลายเป็นสามคู่กับรอยลากหนึ่งรอย ข้างรอยลากมีรอยอุ้งเท้าเดินตามมาไม่ห่าง'), tell('โล่สี่ใบตั้งพิงกันเป็นเพิงใต้ชะง่อนหิน หมาป่าสีน้ำเงินเดินวนอยู่ข้างนอก ไม่รีบร้อน')]);
+          if (await ctx.battle('frostWolf', .6, { n: 4, obj: '', roster: ['frostWolf'] }) !== 'win') return 'lost'; set(g, 'patrolSafe', true) }
+        await ctx.scene('ใต้โล่สี่ใบ', [tell('ทหารสี่คนนั่งเบียดกันอยู่ใต้โล่ คนหนึ่งขาหัก อีกคนมือชาจนกำอะไรไม่ได้ แต่ทุกคนยังนับชื่อกันอยู่ทุกชั่วโมง'), say('sqScout', 'เราถึงหน้าป้อมแล้ว แต่ลมข้างในผลักคนล้มได้ มีตัวขาวตัวใหญ่อยู่ในลาน ลมผลักมันไม่ได้'),
+          say('sqScout', 'พายุรอบหน้ามาเย็นนี้ ถ้าจะไปก็ต้องไปตอนนี้ เรามีฟืนกับเสบียงพอเดินกลับกันเองช้าๆ ไม่ต้องห่วง')]);
+        const v = await ctx.choose('หน่วยลาดตระเวน', 'ทหารสองคนยังเดินไหว อีกสองคนต้องพยุง', [
+          { label: 'พาคนเจ็บกลับด่านก่อน', value: 'men', desc: 'ใช้เวลาครึ่งวัน ทหารสองคนที่ยังไหวจะมาช่วยถือโล่บังกองไฟให้ในลานของเยติ' },
+          { label: 'ไปต่อก่อนพายุจะมา', value: 'early', desc: 'ทิ้งยาไว้ให้ 1 ขวด ทหารเดินกลับกันเอง เราถึงป้อมก่อนพายุ ในกำแพงนอกและลานเปิดลมจะเริ่มพัดช้าลง 2 รอบ', disabled: ctx.S.potions < 1 }]);
+        if (!v) return 'skip'; set(g, 'help', v); if (v === 'men') ctx.passTime(12); else ctx.S.potions -= 1;
+        await ctx.scene('', v === 'men' ? [tell('คุณพยุงคนขาหักกลับถึงด่านตอนไฟบนกำแพงติดพอดี โรว์แลนด์หงายถ้วยชาขึ้นทีละใบจนครบสี่'), say('sqScout', 'ขอโล่ใบใหม่สองใบ แล้วเราจะไปยืนบนกำแพงป้อมให้ ยืนเฉยๆ เราถนัด')]
+          : [tell('ทหารคนที่มือชารับขวดยาด้วยสองมือ แล้วชี้ทางลัดหลังชะง่อนหินให้'), say('sqScout', 'เดินให้ทันเงาเขา ถ้าเงาถึงกำแพงก่อนเจ้า แปลว่าสายแล้ว')]);
+        if (v === 'early') await ctx.scene('', [tell('ก่อนค่ำวันนั้น ทหารบนด่านเมียร์นูลเห็นคนสี่คนเดินขึ้นทางลาดมาช้าๆ ครบทุกคน')]);
+        ctx.rep('garrison', 1, 'ช่วยหน่วยลาดตระเวนที่หายไป'); set(g, 'fort', 2); return 'done' } },
+    { id: 'fort2', quest: 'ด่านก่อนด่านนี้', place: 'fort', placeName: 'ป้อมหิมะเก่า', location: 'snow', on: g => num(fl(g, 'fort')) === 2,
+      goal: 'เข้าไปในป้อมหิมะเก่า', hint: 'แนะนำเลเวล 8–9 · เรื่องของโทบีช่วยให้ข้างในง่ายขึ้น · ออกมาพักข้างนอกได้',
+      async play(g, ctx) { const r = await fortArea(g, ctx); return r === 'win' ? 'done' : r === 'lost' ? 'lost' : 'skip' } },
+    { id: 'fort3', quest: 'ด่านก่อนด่านนี้', person: 'ผู้กองโรว์แลนด์', town: 'northgate', on: g => num(fl(g, 'fort')) === 3,
+      goal: 'กลับไปรายงานผู้กองโรว์แลนด์ที่ด่านเมียร์นูล', hint: 'โรว์แลนด์อยู่บนกำแพงด่าน',
+      async play(g, ctx) {
+        const fire = fl(g, 'north') === 'fire';
+        await ctx.scene('ด่านก่อนด่านนี้', fire ? [tell('คืนนั้นมีแสงไฟสามจุดบนเขาทางตะวันออกเฉียงใต้ ทหารบนกำแพงหันมาดูทีละคน จนไม่มีใครมองทางเหนืออยู่ครู่หนึ่ง'), say('sqRowland', 'ข้าจะส่งคนไปเติมฟืนทุกสามวัน ถ้าวันหนึ่งกำแพงนี้ต้องเปิด คนข้างล่างจะได้มีที่ให้ถอยไป'), say('hero', 'เยติยังอยู่แถวนั้น'), say('sqRowland', 'มันอยู่มาก่อนเรา ให้มันได้ฝั่งที่ไม่มีไฟไปก็แล้วกัน')]
+          : [say('hero', 'ตัวใหญ่ในลานไม่อยู่แล้ว ฝูงของมันแตกขึ้นเขาไป'), tell('โรว์แลนด์เขียนลงสมุดหนึ่งบรรทัด แล้วพลิกกลับไปขีดคำว่า "ไม่กลับ" ที่เขียนค้างไว้สี่ครั้งออกทีละคำ'), say('sqRowland', 'ทางเขาทางนั้นเงียบมาสองคืนแล้ว คนส่งฟืนเพิ่งถามข้าว่าเดินคนเดียวได้หรือยัง ข้าตอบว่าได้')]);
+        ctx.S.gold += GOLD.fort; ctx.rep('garrison', 2, 'เปิดป้อมหิมะเก่า'); ctx.toast(`+${GOLD.fort} เหรียญ`); set(g, 'fort', 4); return 'done' } },
+    { id: 'fortBed', quest: 'ป้อมหิมะเก่า', place: 'fort', placeName: 'ป้อมหิมะเก่า', location: 'snow', quiet: true, on: g => num(fl(g, 'fort')) >= 4 && fl(g, 'north') === 'fire',
+      goal: '', hint: '',
+      async play(g, ctx) {
+        const v = await ctx.choose('ป้อมหิมะเก่า', 'เตาสามใบยังติดอยู่ มีฟืนแห้งกองใหม่กับผ้าห่มพับไว้ข้างเตา ทหารของโรว์แลนด์เพิ่งมา', [{ label: 'พักที่นี่ 6 ชั่วโมง', value: 'rest', desc: 'ไม่เสียเสบียงและไม่เสียเงิน · ทีมฟื้นเต็ม' }]);
+        if (v !== 'rest') return 'skip'; ctx.passTime(6); ctx.rest(); ctx.toast('พักเต็มอิ่ม ทีมฟื้นเต็ม'); return 'done' } },
+
+    /* ---------- the twenty-first round · Toby ---------- */
+    { id: 'run0', quest: 'ยี่สิบเอ็ดรอบ', person: 'โทบี', town: 'northgate', on: g => lakeTime(g) && !num(fl(g, 'run')), offer: true,
+      goal: 'คุยกับโทบีที่ค่ายในด่านเมียร์นูล', hint: 'โทบีนั่งหอบอยู่ข้างกองฟืน แต่ยังไม่ยอมนั่งพื้น',
+      async play(g, ctx) {
+        await ctx.scene('ยี่สิบเอ็ดรอบ', [tell('โทบีขีดถ่านลงบนเสาเต็นท์เป็นขีดที่ยี่สิบ แล้วมองออกไปนอกกำแพง ที่นั่นมีหอเตี้ยๆ สามหลังเรียงกันไปบนเนิน ไม่มีหลังไหนมีไฟ'), say('sqToby', 'พี่! ผมวิ่งครบยี่สิบรอบแล้ว แต่ไฟหอสัญญาณดับหมดทั้งสามหลัง ถ้ามืดแล้วยังไม่ติด คนลาดตระเวนจะหาทางกลับไม่ถูก'),
+          say('sqToby', 'พวกพี่ทหารลงจากกำแพงไม่ได้ ผมเลยบอกว่าผมไปเอง เขาหัวเราะ… พี่ไปกับผมหน่อยได้ไหม ผมถือน้ำมันได้สองกระป๋องเลยนะ')]);
+        set(g, 'run', 1); return 'done' } },
+    { id: 'run1', quest: 'ยี่สิบเอ็ดรอบ', place: 'beacon1', placeName: 'หอสัญญาณแรก', location: 'snow', on: g => num(fl(g, 'run')) === 1,
+      goal: 'จุดไฟหอสัญญาณแรก ใต้ด่านเมียร์นูล', hint: 'เดินไปที่เครื่องหมายสีฟ้า',
+      async play(g, ctx) {
+        await ctx.scene('หอสัญญาณแรก', [tell('ฟืนในเตาเปียกหิมะทั้งกอง โทบีเทน้ำมันลงไปครึ่งกระป๋อง ไฟลุกพรึบแล้วก็ดับ'), say('sqToby', 'มันไม่ยอมติด! ต้องหาอะไรแห้งๆ มารองข้างล่างก่อนใช่ไหมพี่')]);
+        const ok = await stretch(g, ctx, 'หอสัญญาณแรก', 'รอบหอมีของสามอย่างที่น่าจะใช้ก่อไฟได้ ฟ้าเริ่มเป็นสีส้มแล้ว', [
+          { label: 'กิ่งสนที่ร่วงอยู่บนหิมะ', value: 'snow', miss: 'กิ่งสนส่งเสียงฉ่าแล้วมีแต่ควัน ข้างในมันชุ่มน้ำแข็ง โทบีไอจนน้ำตาไหล ต้องเริ่มใหม่' },
+          { label: 'แผ่นไม้ใต้บันไดหอ', value: 'stair' },
+          { label: 'ตะไคร่บนกำแพงฝั่งเหนือ', value: 'moss', miss: 'ตะไคร่ฝั่งเหนือไม่เคยโดนแดดเลย มันอมน้ำเหมือนฟองน้ำ ต้องเริ่มใหม่' }],
+          { id: 'stair', text: 'ใต้บันไดหิมะเข้าไม่ถึง แผ่นไม้แห้งกรอบ ไฟติดตั้งแต่ครั้งแรก บนแผ่นไม้มีรอยขีดนับรอบเหมือนที่เสาเต็นท์ของโทบี แต่เก่ากว่าหลายสิบปี' });
+        if (!ok) return 'skip'; await ctx.scene('', [say('sqToby', 'มีคนวิ่งก่อนผมด้วย… เขาทำได้สิบเก้ารอบเอง!')]); set(g, 'run', 2); return 'done' } },
+    { id: 'run2', quest: 'ยี่สิบเอ็ดรอบ', place: 'beacon2', placeName: 'หอสัญญาณที่สอง', location: 'snow', on: g => num(fl(g, 'run')) === 2,
+      goal: 'จุดไฟหอสัญญาณที่สองก่อนมืด', hint: 'เดินไปที่เครื่องหมายสีฟ้า ทางตะวันตกเฉียงใต้ของด่าน',
+      async play(g, ctx) {
+        const late = !!fl(g, 'north');
+        await ctx.scene('หอสัญญาณที่สอง', [tell('ไฟหอที่สองติดง่ายกว่าหอแรก แต่พอหันกลับมา เงาเขาก็ทาบมาถึงตีนหอแล้ว หอสุดท้ายอยู่บนเนินไกลลิบ'), say('sqToby', 'ผมวิ่งถึงแน่ พี่เดินถึงตอนมืดพอดี แต่ผมวิ่งถึงก่อนมืด ผมนับก้าวไว้แล้ว'), tell('มือข้างที่ถือกระป๋องน้ำมันสั่นนิดๆ เขาเลยเอามืออีกข้างมาช่วยจับ')]);
+        const v = await ctx.choose('หอสุดท้าย', 'ทางไปหอสุดท้ายเป็นเนินโล่ง มองเห็นได้ตลอดทางจากตรงนี้', [
+          { label: 'ให้โทบีวิ่งหอสุดท้าย', value: 'ran', desc: 'เรายืนดูจากตรงนี้ตลอดทาง ถ้าไฟติดทัน กองทหารจะรับโทบีเป็นคนส่งสารจริงๆ' },
+          { label: 'ส่งโทบีกลับ แล้วไปเอง', value: 'back', desc: late ? 'โทบีจะงอน แต่เราได้เห็นหุบเขาทั้งผืนจากหอสุดท้าย' : 'โทบีจะงอน แต่จากหอสุดท้ายมองเห็นแนวหิมะเหนือป้อมเก่า จะรู้ทิศลมข้างในล่วงหน้า 2 รอบ' }]);
+        if (!v) return 'skip'; set(g, 'toby', v);
+        if (v === 'ran') { ctx.passTime(1); await ctx.scene('', [tell('โทบีออกวิ่งก่อนคุณพูดจบ จุดเล็กๆ ไต่เนินขึ้นไป ล้มหนึ่งครั้ง ลุกขึ้น แล้ววิ่งต่อโดยไม่ปัดหิมะ'), tell('แสงสุดท้ายหายไปหลังเขา ทุกอย่างมืดอยู่สามลมหายใจ แล้วไฟหอที่สามก็ลุกขึ้น มีเงาคนตัวเล็กกระโดดอยู่หน้าเปลวไฟ')]) }
+        else { ctx.passTime(4); await ctx.scene('', [say('sqToby', 'ผมทำได้นะ… ก็ได้ ผมจะไปบอกบนกำแพงว่าให้รอดู'), tell('คุณถึงหอที่สามตอนมืดสนิท พอไฟติด หุบเขาทั้งผืนก็ปรากฏขึ้น เห็นหิมะเหนือซากป้อมเก่าถูกลมกวาดเป็นริ้ว ริ้วแรกไปทางหนึ่ง ริ้วถัดไปเปลี่ยนทาง ซ้ำกันเป็นรอบ'), say('sib', 'ลมข้างในนั้นมีลำดับของมัน จดไว้สิ')]) }
+        set(g, 'run', 3); return 'done' } },
+    { id: 'run3', quest: 'ยี่สิบเอ็ดรอบ', person: 'โทบี', town: 'northgate', on: g => num(fl(g, 'run')) === 3,
+      goal: 'กลับไปหาโทบีที่ด่านเมียร์นูล', hint: 'โทบีอยู่ที่ค่ายในด่าน',
+      async play(g, ctx) {
+        const ran = fl(g, 'toby') === 'ran';
+        await ctx.scene('ยี่สิบเอ็ดรอบ', ran ? [tell('โทบีใส่ปลอกแขนคนส่งสารที่ใหญ่เกินไปสองเบอร์ เขาต้องพับชายขึ้นสามทบ'), say('sqToby', 'ผู้กองให้ผมเลือกเองว่าจะเอาปลอกแขนพอดีหรือปลอกแขนจริง ผมเอาอันจริง'), tell('บนเสาเต็นท์มีขีดที่ยี่สิบเอ็ด ยาวกว่าขีดอื่นทั้งหมด')]
+          : [tell('โทบีนั่งหันหลังให้ แต่ขยับที่ข้างๆ ให้ว่าง บนเสาเต็นท์มีขีดที่ยี่สิบเอ็ดครึ่งขีด'), say('sqToby', 'ครึ่งหลังเป็นของพี่… ผู้กองบอกว่าคนส่งสารที่ดีต้องรู้ว่าเมื่อไรควรกลับ ผมยังไม่เห็นด้วยนะ แต่ผมจดไว้แล้ว')]);
+        ctx.S.gold += GOLD.run; ctx.S.food += 3; ctx.rep('garrison', 1, 'จุดไฟหอสัญญาณทั้งสาม'); ctx.toast(`+${GOLD.run} เหรียญ · เสบียง +3`); set(g, 'run', 4); return 'done' } },
+
+    /* ---------- the warm crystals · Thelma ---------- */
+    { id: 'warm0', quest: 'ผลึกที่อุ่น', person: 'เทลมา', town: 'deepcairn', on: g => lakeTime(g) && !num(fl(g, 'warm')), offer: true,
+      goal: 'คุยกับเทลมาที่ดีปแคร์น', hint: 'เทลมาใส่ถุงมือหนาทั้งที่นั่งอยู่ข้างเตา',
+      async play(g, ctx) {
+        await ctx.scene('ผลึกที่อุ่น', [tell('บนโต๊ะเจียมีผลึกอยู่สองกอง กองหนึ่งใสและเย็น อีกกองวางอยู่ในถาดเหล็กคลุมผ้าไว้ ผ้าแห้งเป็นวงตรงที่ทับมัน'), say('sqTelma', 'กองนี้ข้าไม่เจีย มันอุ่น… วางไว้ข้างนอกทั้งคืนหิมะไม่เกาะเลย'), say('hero', 'ทำไมมันถึงอุ่น'), say('sqTelma', 'ข้าไม่รู้ แล้วก็ไม่อยากให้เด็กๆ ในหมู่บ้านเป็นคนหาคำตอบ'),
+          say('sqTelma', 'ช่วยเอามันออกไปให้พ้นหมู่บ้านที มีหลุมหินแห้งอยู่ทางตะวันตกเฉียงใต้ ฝังให้ลึก แล้วอย่าจับมันนาน')]);
+        set(g, 'warm', 1); return 'done' } },
+    { id: 'warm1', quest: 'ผลึกที่อุ่น', place: 'cairn', placeName: 'หลุมหินแห้ง', location: 'quarry', on: g => num(fl(g, 'warm')) === 1,
+      goal: 'เอาผลึกไปฝังที่หลุมหินแห้ง ทางตะวันตกเฉียงใต้ของดีปแคร์น', hint: 'เดินไปที่เครื่องหมายสีฟ้า · อาจมีอะไรตามผลึกมา',
+      async play(g, ctx) {
+        if (!fl(g, 'warmBats')) { await ctx.scene('หลุมหินแห้ง', [tell('ถาดหนักขึ้นทุกครั้งที่หยุดพัก ใกล้ถึงหลุมหินแล้ว ค้างคาวฝูงหนึ่งบินออกมาทั้งที่ยังมีแดด แล้ววนอยู่เหนือถาดในมือคุณ')]);
+          if (await ctx.battle('bat', .55, { n: 4, obj: '', roster: ['bat'] }) !== 'win') return 'lost'; set(g, 'warmBats', true) }
+        await ctx.scene('หลุมหินแห้ง', [tell('พ่อค้าในเสื้อคลุมขนสัตว์นั่งรออยู่บนขอบหลุม มีเกวียนเปล่าหนึ่งคัน และตาชั่งที่ตั้งไว้แล้ว'), say('sqTrader', 'ข้าเสนอราคาให้ช่างเจียสามครั้ง ปฏิเสธสามครั้ง ข้าเลยมารอตรงที่คนเอาของมาทิ้ง'), say('sqTrader', 'ลูกค้าที่นครหลวงจ่ายสองเท่าถ้ามันยังอุ่นอยู่ ข้าไม่ถามว่าเขาเอาไปทำอะไร เจ้าก็ไม่ต้องถามข้า')]);
+        const v = await ctx.choose('ผลึกที่อุ่น', 'หลุมอยู่ข้างซ้าย ตาชั่งอยู่ข้างขวา', [
+          { label: 'ฝังลงหลุม', value: 'bury', desc: 'เทลมาจะเจียผลึกก้อนที่เย็นให้หนึ่งก้อนเป็นการขอบคุณ' },
+          { label: 'ขายให้พ่อค้า', value: 'sell', desc: `ได้ ${GOLD.warmSell} เหรียญ แต่เทลมาจะรู้ และจะไม่รับงานเราอีก` }]);
+        if (!v) return 'skip'; set(g, 'crystals', v);
+        if (v === 'bury') { ctx.passTime(3); await ctx.scene('', [tell('คุณวางผลึกลงก้นหลุมทีละก้อน แล้วเรียงหินทับจนมองไม่เห็นแสง พ่อค้ามองอยู่จนหินก้อนสุดท้าย'), say('sqTrader', 'เจ้ารู้ไหมว่าเพิ่งฝังบ้านไปหนึ่งหลัง… เอาเถอะ ข้าจะไปขายเกลือ')]) }
+        else { ctx.S.gold += GOLD.warmSell; ctx.toast(`+${GOLD.warmSell} เหรียญ`); await ctx.scene('', [tell('พ่อค้านับเหรียญเร็วมาก แล้วห่อผลึกด้วยผ้าสี่ชั้น เกวียนออกไปทางใต้โดยไม่จุดตะเกียง'), say('sib', 'เขาใส่ถุงมือตั้งแต่ก่อนเราจะเปิดผ้าอีก')]) }
+        set(g, 'warm', 2); return 'done' } },
+    { id: 'warm2', quest: 'ผลึกที่อุ่น', person: 'เทลมา', town: 'deepcairn', on: g => num(fl(g, 'warm')) === 2,
+      goal: 'กลับไปหาเทลมาที่ดีปแคร์น', hint: 'เทลมาอยู่ที่ร้านเจียผลึก',
+      async play(g, ctx) {
+        const b = fl(g, 'crystals') === 'bury';
+        await ctx.scene('ผลึกที่อุ่น', b ? [tell('เทลมาถอดถุงมือออก แล้วหยิบผลึกก้อนที่เย็นที่สุดจากกองใสขึ้นมา เธอเจียอยู่จนเทียนหมดไปครึ่งเล่ม'), say('sqTelma', 'ก้อนนี้ธรรมดา ข้าตรวจสามรอบแล้ว มันแค่สวยเฉยๆ ข้าชอบของที่แค่สวยเฉยๆ')]
+          : [tell('ถุงมือสองข้างของเทลมาวางพับอยู่บนโต๊ะ ข้างๆ มีผ้าสี่เหลี่ยมผืนหนึ่ง แบบเดียวกับที่พ่อค้าใช้ห่อ'), say('sqTelma', 'เขาแวะมาอวด… ข้าขอให้เจ้าเอามันออกไปให้พ้นคน ไม่ใช่เอาไปให้คนอื่น'), say('sqTelma', 'ข้าไม่โกรธ แต่ข้าจะไม่ฝากอะไรเจ้าอีก')]);
+        if (b) { ctx.goods('glowCrystal', 1); ctx.S.gold += GOLD.warm; ctx.rep('village', 1, 'เอาผลึกอุ่นออกจากดีปแคร์น'); ctx.toast(`ได้ผลึกเจีย ×1 · +${GOLD.warm} เหรียญ`) } else ctx.rep('village', -1, 'ขายผลึกที่เทลมาฝากฝัง');
+        set(g, 'warm', 3); return 'done' } },
+
+    /* ---------- the old ore road · Bodil ---------- */
+    { id: 'ore0', quest: 'ทางขนแร่สายเก่า', person: 'โบดิล', town: 'deepcairn', on: g => lakeTime(g) && !num(fl(g, 'ore')), offer: true,
+      goal: 'คุยกับโบดิลที่ปากเหมืองดีปแคร์น', hint: 'โบดิลนับเกวียนแร่ที่จอดค้างอยู่',
+      async play(g, ctx) {
+        await ctx.scene('ทางขนแร่สายเก่า', [tell('เกวียนแร่หกคันจอดเรียงอยู่หน้าเหมือง คันหน้าสุดมีรอยบุบขนาดเท่ากำปั้นเต็มข้าง'), say('sqBodil', 'ลิงขว้างหิน ยึดทางขนแร่สายเก่าไว้ทั้งช่อง คนของข้าขนแร่ออกไปไม่ได้ แร่ก็กองอยู่อย่างนี้'),
+          say('sqBodil', 'มีสองทาง ทางสั้นตัดกลางที่มันอยู่ ทางอ้อมต้องเดินไกลกว่า แต่มันไม่เคยลงไปถึง ไม่มีใครปักหมุดทางอ้อมมาตั้งแต่สมัยพ่อข้า ไปดูให้ที แล้วเลือกมาว่าจะเอาทางไหน')]);
+        set(g, 'ore', 1); return 'done' } },
+    { id: 'ore1', quest: 'ทางขนแร่สายเก่า', place: 'oreway', placeName: 'ช่องเขาขนแร่', location: 'quarry', on: g => num(fl(g, 'ore')) === 1,
+      goal: 'ไปที่ช่องเขาขนแร่ ทางเหนือของดีปแคร์น', hint: 'จะเปิดทางสั้นหรือปักหมุดทางอ้อมก็ได้',
+      async play(g, ctx) {
+        await ctx.scene('ช่องเขาขนแร่', [tell('ลิงขว้างหินนั่งเรียงอยู่สองข้างช่องเขา ทุกตัวมีกองหินส่วนตัว ตัวหนึ่งเรียงหินตามขนาด อีกตัวแอบหยิบของเพื่อน'), tell('ทางซ้ายเป็นรางเก่าที่ยังตรงดี ทางขวาเป็นทางเดินเลาะเชิงเขา มีหลักไม้ผุปักอยู่ห่างๆ กัน')]);
+        const v = await ctx.choose('ทางขนแร่สายเก่า', 'เกวียนของโบดิลจะใช้ทางที่คุณเลือกไปอีกนาน', [
+          { label: 'เปิดทางสั้น', value: 'short', desc: 'ต้องสู้กับฝูงลิง แร่ที่ดีปแคร์นและด่านเมียร์นูลจะถูกลงหนึ่งในห้า' },
+          { label: 'ปักหมุดทางอ้อม', value: 'long', desc: 'ใช้เวลาครึ่งวัน ไม่ต้องสู้ มีคนเดินทางนี้ทุกวัน ศัตรูระหว่างสองเมืองจึงน้อยลงครึ่งหนึ่ง' }]);
+        if (!v) return 'skip';
+        if (v === 'short') { if (await ctx.battle('rockApe', .6, { n: 4, obj: '', roster: ['rockApe'] }) !== 'win') return 'lost'; await ctx.scene('', [tell('ฝูงลิงย้ายขึ้นไปบนยอดผา ขนกองหินของตัวเองไปด้วยทีละก้อน ตัวที่ชอบขโมยหินต้องเดินหลายรอบที่สุด')]) }
+        else { ctx.passTime(12); await ctx.scene('', [tell('คุณถอนหลักผุออกแล้วปักหลักใหม่ไปจนสุดทาง ลิงตัวหนึ่งเดินตามดูอยู่บนผา พอคุณปักหลักสุดท้าย มันก็กลับไปนั่งที่เดิม'), tell('ตอนขากลับมีคนเดินสวนมาแล้วสองคน คนหนึ่งแบกหม้อ อีกคนแบกเด็ก')]) }
+        set(g, 'road', v); set(g, 'ore', 2); return 'done' } },
+    { id: 'ore2', quest: 'ทางขนแร่สายเก่า', person: 'โบดิล', town: 'deepcairn', on: g => num(fl(g, 'ore')) === 2,
+      goal: 'กลับไปบอกโบดิลว่าเลือกทางไหน', hint: 'โบดิลอยู่ที่ปากเหมืองดีปแคร์น',
+      async play(g, ctx) {
+        await ctx.scene('ทางขนแร่สายเก่า', fl(g, 'road') === 'short' ? [tell('เกวียนคันแรกออกไปก่อนคุณพูดจบ โบดิลเดินตามไปสิบก้าว แล้วค่อยเดินกลับมา'), say('sqBodil', 'วันเดียวถึง เท่ากับสมัยพ่อข้าเลย แร่จะได้ไม่ต้องขายแพงเพราะค่าหญ้าม้า')]
+          : [tell('โบดิลลูบหลักไม้ตัวอย่างที่คุณถือกลับมา แล้วพยักหน้าให้คนขับทีละคน'), say('sqBodil', 'ช้ากว่าสองวัน แต่ไม่มีใครต้องก้มหัวหลบหิน ดี คนของข้าหายไปมากพอแล้ว ข้าไม่อยากเสียใครไปกับลิง')]);
+        ctx.S.gold += GOLD.ore; ctx.goods('iron', 3); ctx.rep('village', 1, 'เปิดทางขนแร่ให้ดีปแคร์น'); ctx.toast(`+${GOLD.ore} เหรียญ · เหล็ก ×3`); set(g, 'ore', 3); return 'done' } }
   ];
 
   /* what the caretaker says depends on two things you did: cut the living trees · felled the old tree */
@@ -578,11 +716,44 @@
     return ctx.area({ title: 'โถงใต้ทะเลสาบ', sub: 'ใต้แนวหินริมฝั่งตะวันตกของทะเลสาบ ใกล้วิลโลว์ชอร์', biome: 'mine', seed: 7119, dang: .7, foes: ['leech'], map: plan ? LAKE_PLAN : LAKE, spots, start: fl(g, 'lakePillars') ? { c: 8, r: 4 } : fl(g, 'lakeStair') || fl(g, 'lakeSide') ? { c: 7, r: 4 } : null });
   }
 
+  /* the old snow fort: the outer wall → the open yard → the bunk room (one rest) → the beacon tower → the inner yard. The fields: js/set-pieces.js fortWall … snowFort */
+  const FORT = ['#############', '#############', '#############', '#######..####', '...####......', '##.###..#.###', '###....##.###', '#############', '#############'];
+  function fortArea(g, ctx) {
+    const early = fl(g, 'help') === 'early' ? 'Early' : '', far = fl(g, 'toby') === 'back' ? 'Far' : '', men = fl(g, 'help') === 'men' ? 'Men' : '';
+    const spots = [], end = r => r === 'win' ? 'gone' : r === 'lose' ? 'finish:lost' : 'back';
+    const room = (key, c, r, name, scene, foe, after) => { if (!fl(g, key)) spots.push({ c, r, icon: '⚔', foe: true, name, async run() {
+      const v = await ctx.battle(foe, .75, { n: 3, obj: '', scene }); if (v !== 'win') return end(v); set(g, key, ctx.last()?.wonBy === 'fire' ? 'fire' : 'clear'); after(fl(g, key) === 'fire'); return 'gone' } }) };
+    room('fortWall', 5, 6, 'กำแพงนอก', 'fortWall' + early + far, 'snowKobold', () => { ctx.S.gold += 70; ctx.say('ใต้หิมะข้างกำแพงมีหีบเงินเดือนเก่า · <b>+70 เหรียญ</b>') });
+    room('fortYard', 8, 4, 'ลานเปิด', 'fortYard' + early + far, 'frostWolf', lit => { ctx.S.potions += lit ? 2 : 1; ctx.say(lit ? 'ไฟสองกองส่องให้เห็นกล่องยาที่ฝังอยู่ในหิมะ · ยาฟื้นฟู +2' : 'พบกล่องยาในหิมะ · ยาฟื้นฟู +1') });
+    if (!fl(g, 'fortRest')) spots.push({ c: 9, r: 6, icon: '⛺', name: 'โรงนอน', async run() {
+      if (!fl(g, 'fortRestSeen')) { await ctx.scene('โรงนอน', [tell('เตียงไม้ยี่สิบเตียงเรียงชิดกันเพื่อเอาไออุ่น บนเสามีรอยขีดนับรอบวิ่ง สูงขึ้นไปทีละปีตามความสูงของคนขีด'), tell('รอยสุดท้ายสูงเท่าไหล่ผู้ใหญ่ ข้างๆ เขียนว่า "ย้ายไปด่านใหม่ เอาฟืนไปด้วย"')]); set(g, 'fortRestSeen', true) }
+      const v = await ctx.choose('โรงนอน', 'ประตูยังปิดได้ ลมเข้าไม่ถึง พักได้ครั้งเดียว', [{ label: 'พักที่นี่ 6 ชั่วโมง', value: 'rest', desc: 'ใช้เสบียง 2 · ทีมฟื้นเต็ม', disabled: ctx.S.food < 2 }]);
+      if (v !== 'rest') return 'back'; ctx.S.food -= 2; ctx.passTime(6); ctx.rest(); set(g, 'fortRest', true); ctx.say('พักเต็มอิ่ม ทีมฟื้นเต็ม'); return 'gone' } });
+    room('fortTower', 10, 4, 'ยอดหอสัญญาณ', 'fortTower' + far, 'snowKobold', lit => { ctx.S.gold += lit ? 110 : 80; ctx.say((lit ? 'ไฟสัญญาณติด มีแสงตอบกลับมาจากด่านเมียร์นูลหนึ่งครั้ง · ' : 'ในรังโคโบลด์มีของที่เก็บมาจากทั้งป้อม · ') + '<b>+' + (lit ? 110 : 80) + ' เหรียญ</b>') });
+    spots.push({ c: 12, r: 4, icon: '☠', foe: true, name: 'ลานใน', async run() {
+      if (!fl(g, 'fortSeen')) { await ctx.scene('ลานใน', [tell('ลานในกว้างกว่าลานแรก เตาเหล็กสามใบยังตั้งอยู่ครบ ลมพัดหิมะผ่านไปเป็นคลื่น ทุกอย่างในลานไหวตาม ยกเว้นตัวเดียว'), tell('เยติจ่าฝูงนั่งหันหลังให้ลม ลูกฝูงตัวเล็กๆ ซุกอยู่ในขนของมัน'), ...(men ? [tell('บนกำแพงด้านหลัง ทหารสองคนยกโล่ขึ้นให้สัญญาณว่าถึงที่แล้ว')] : []), say('sib', 'มันไม่ชอบไฟ… ถ้าเตาติดครบสามใบ มันอาจจะไปเองก็ได้')]); set(g, 'fortSeen', true) }
+      const r = await ctx.battle('yeti', 1, { boss: true, scene: 'snowFort' + men + far }); if (r !== 'win') return end(r);
+      const by = ctx.last()?.wonBy === 'fire' ? 'fire' : 'fell'; set(g, 'north', by); set(g, 'fort', 3);
+      if (by === 'fell') { ctx.S.gold += 120; ctx.goods('bearPelt', 2); ctx.toast('+120 เหรียญ · หนังสัตว์ ×2') }
+      await ctx.scene('ลานใน', by === 'fell' ? [tell('เยติจ่าฝูงทรุดลงแล้วไม่ลุกขึ้นสู้อีก มันค่อยๆ ลากตัวเองออกทางกำแพงที่พัง ลูกฝูงวิ่งตามหลังไปบนเขา'), tell('ลมยังพัดอยู่ในลาน แต่ไม่มีอะไรขยับแล้ว')]
+        : [tell('ไฟสามกองลุกพร้อมกัน หิมะบนลานเริ่มยุบ เยติมองเตาทีละใบ แล้วใช้แขนกันลูกฝูงให้เดินออกไปก่อน'), tell('ตัวมันเองออกไปเป็นตัวสุดท้าย ก่อนพ้นกำแพง มันหยุดดูไฟอยู่ครู่หนึ่ง เหมือนจำได้ว่าที่นี่เคยอุ่น')]);
+      return 'finish:win' } });
+    return ctx.area({ title: 'ป้อมหิมะเก่า', sub: 'บนเขาทางตะวันออกเฉียงใต้ของด่านเมียร์นูล', biome: 'snow', seed: 7120, dang: .75, foes: ['snowKobold', 'frostWolf'], map: FORT, spots, start: fl(g, 'fortYard') ? { c: 8, r: 4 } : fl(g, 'fortWall') ? { c: 7, r: 4 } : null });
+  }
+
   /* ---------- what stays changed in the world ---------- */
   /* the pedlar's honey is cheaper once Odric has his whole hive back (js/bag.js) */
   const price = (g, k, p) => k === 'energyDrink' && fl(g, 'hive') === 'all' && num(fl(g, 'bees')) >= 3 ? Math.round(p * .75) : p;
   /* food in Willowshore is cheaper once the leeches' nest is gone (js/world-map.js, the town's shop) */
   const townPrice = (g, town, k, p) => town === 'willowshore' && k === 'food' && fl(g, 'nest') === 'burnt' && num(fl(g, 'nets')) >= 4 ? Math.max(1, Math.round(p * .8)) : p;
+  /* ore is cheaper to buy and to sell in both towns once the short road is open (js/settlements.js) */
+  const orePrice = (g, town, k, p) => k === 'ore' && (town === 'deepcairn' || town === 'northgate') && fl(g, 'road') === 'short' && num(fl(g, 'ore')) >= 3 ? Math.max(1, Math.round(p * .8)) : p;
+  /* chance of an ambush (js/world-map.js): halved along the way between the two towns once people walk Bodil's long road · ×.6 round the fort and the pass once the yetis' leader is gone */
+  const ways = new WeakMap();
+  function calmRoad(g, world, G, hex) {
+    let m = 1; const n = base(world, 'northgate'), d = base(world, 'deepcairn'); if (!n || !d) return 1;
+    if (fl(g, 'road') === 'long') { if (!ways.has(world)) ways.set(world, G.path(world, d, n) || []); if (ways.get(world).some(h => G.dist(h, hex) <= 3)) m *= .5 }
+    if (fl(g, 'north') === 'fell' && G.dist(n, hex) <= 14) m *= .6; return m }
   /* the bears round the hollow leave you alone after the shared honey (js/world-map.js) */
   function calmNear(g, world, G, foe, hex) { if (foe !== 'forestBear' || fl(g, 'hive') !== 'share') return false; const h = locate(world, G, 'hive'); return !!h && G.dist(h, hex) <= 6 }
 
@@ -605,6 +776,10 @@
     if (name === 'จ่าฮาโรลด์' && num(fl(g, 'dive')) >= 3) L.push(fl(g, 'divers') === 'caught' ? 'สามคนนั้นซ่อมท่าหินได้ดีกว่าช่างของเมืองอีก ครบเดือนแล้วข้าจะเสนอให้จ้างต่อ' : 'หลังระฆังสองเงียบดี ข้าไม่ได้ถามว่าทำไม และเจ้าก็ไม่ต้องตอบ');
     if (name === 'ท่านหญิงโอเดตต์' && num(fl(g, 'slabQ')) >= 3) { L.push(fl(g, 'slab') === 'odette' ? 'แผ่นหินได้เลขทะเบียนแล้ว ข้าติดกระดิ่งไว้ที่ชั้นล่างด้วย เผื่อคนร้ายตัวเตี้ยกลับมา' : 'ซีลัสยังไม่คืนแผ่นหิน ข้าส่งใบทวงไปสามใบ เขาตอบมาเป็นรูปวาดอ่างน้ำ'); if (fl(g, 'lake')) L.push('โถงใหญ่ขนาดนั้น แต่ไม่มีใครสลักชื่อไว้สักคำ ข้าชอบคนสร้างที่ทำแบบนั้น') }
     if (name === 'อาจารย์ซีลัส' && num(fl(g, 'slabQ')) >= 3) L.push(fl(g, 'slab') === 'silas' ? 'อ่างน้ำของข้าขึ้นลงตรงเวลาแล้ว ศิษย์ขอให้เลิกเพราะพื้นเปียก แต่ข้ายังไม่เลิก' : 'ข้าไปยืนดูแผ่นหินทุกเย็น โอเดตต์เริ่มวางเก้าอี้ไว้ให้แล้ว');
+    if (name === 'ผู้กองโรว์แลนด์' && num(fl(g, 'fort')) >= 4) { L.push(fl(g, 'north') === 'fire' ? 'ไฟที่ป้อมเก่ายังติดอยู่ ถ้าผ่านไปทางนั้นก็พักได้ ผ้าห่มผืนหนาเป็นของข้า แต่ใช้ได้' : 'ทางเขาฝั่งป้อมเก่าเงียบดี ข้าลดเวรทางนั้นลงคนหนึ่ง ให้ไปนอนแทน'); L.push(fl(g, 'help') === 'men' ? 'คนขาหักเริ่มเดินได้แล้ว เขาขอไปยืนกำแพงป้อมเก่า ข้าบอกให้ยืนสองขาให้ได้ก่อน' : 'สี่คนนั้นเดินกลับมาเอง ช้า แต่ครบ ข้าวัดหน่วยลาดตระเวนที่คำหลังเท่านั้น') }
+    if (name === 'โทบี' && num(fl(g, 'run')) >= 4) L.push(fl(g, 'toby') === 'ran' ? 'ผมเป็นคนส่งสารจริงๆ แล้วนะพี่! วันนี้ยี่สิบสามรอบ ได้เงินทุกรอบด้วย' : 'ผมซ้อมวิ่งไปหอที่สามตอนกลางวันแล้ว ถึงก่อนที่พี่บอกอีก คราวหน้าผมไปได้แน่');
+    if (name === 'เทลมา' && num(fl(g, 'warm')) >= 3) L.push(fl(g, 'crystals') === 'bury' ? 'ข้าเดินไปดูหลุมหินมาแล้ว หิมะเกาะเหนือหลุมบางกว่าที่อื่นนิดเดียว ข้าจะไม่บอกใคร' : 'ร้านเปิดอยู่ ซื้อได้ตามป้ายราคา… เรื่องอื่นข้าไม่มีจะฝาก');
+    if (name === 'โบดิล' && num(fl(g, 'ore')) >= 3) L.push(fl(g, 'road') === 'short' ? 'แร่ออกได้วันละสองเที่ยว ราคาลงแล้ว ลิงยังนั่งดูอยู่บนผา แต่ไม่ขว้าง ข้าว่ามันเบื่อ' : 'ทางอ้อมมีคนเดินทุกวัน มีคนตั้งเพิงขายซุปตรงหลักที่เก้าแล้วด้วย');
     if (name === 'ลุงโอดริก' && num(fl(g, 'bees')) >= 3) { if (fl(g, 'hive') === 'all') L.push('รังกลับมาครบ น้ำผึ้งปีนี้ข้าขายถูกลงได้ พ่อค้าเร่มารับไปแล้ว', 'หมีตัวนั้นไม่กลับมาที่โพรงอีก ข้าก็ยังวางใจไม่ค่อยลง'); if (fl(g, 'hive') === 'share') L.push('หมีเฝ้าโพรงนั้นดีกว่าข้าเฝ้าเสียอีก ข้าไปเอารวงของข้า มันไม่เงยหน้าด้วยซ้ำ', 'น้ำผึ้งได้ครึ่งเดียว แต่ป่าแถวนั้นข้าเดินคนเดียวได้แล้ว') }
     if (name === 'ผู้ใหญ่บ้านแอนนา') { if (fl(g, 'convoy') === 'chase' && num(fl(g, 'seeds')) >= 3) L.push('เมล็ดพันธุ์ถึงเฟิร์นเวลครบทุกถุง ปีหน้าทุ่งสองฝั่งจะสุกพร้อมกัน'); if (fl(g, 'convoy') === 'stay') L.push('คนขับของข้าเดินได้แล้ว เขาบอกว่าตื่นมาเห็นเจ้านั่งอยู่ ข้าไม่ลืมเรื่องนี้'); if (fl(g, 'millEnd') === 'repay') L.push('มีเกวียนข้าวมาส่งถึงหน้ายุ้ง คนขับไม่ยอมเงยหน้า ข้าเลยให้น้ำไปหนึ่งขัน'); if (fl(g, 'millEnd') === 'law') L.push('ถนนระหว่างสองหมู่บ้านเงียบดีแล้ว เกวียนของเราออกตอนเช้ามืดได้อีกครั้ง') }
     if (name === 'เรนัลด์') { if (num(fl(g, 'names')) >= 5) L.push('ช่างสำรวจลงชื่อกลับด้วยมือตัวเอง หน้านั้นข้าพับมุมไว้'); if (fl(g, 'map') === 'guild') L.push('สมาคมส่งใบเสร็จมาแล้ว ข่าวก็มาพร้อมกัน มีคนแปลกหน้าถามทางไปปากอุโมงค์สองรายแล้ว');
@@ -616,9 +791,10 @@
     const b = fl(g, 'boss'), m = fl(g, 'millEnd'), L = [];
     if (m) L.push({ who: null, text: m === 'law' ? 'โรงสีเก่าทางตะวันตกของเฟิร์นเวลถูกเปิดหน้าต่างทุกบาน โอเรนกับแอนนาแบ่งกันโม่ข้าวคนละสัปดาห์' : 'ทุกต้นเดือนมีเกวียนข้าวจอดหน้ายุ้งของสองหมู่บ้าน คนที่ขนลงเคยขโมยมันขึ้นไป และไม่มีใครต้องเดินคุมเขาอีก' });
     if (fl(g, 'lake')) L.push({ who: null, text: fl(g, 'lake') === 'fell' ? 'ทะเลสาบหน้าวิลโลว์ชอร์มืดสนิทในคืนเดือนดับ เฟอร์กัสแขวนตะเกียงไว้ที่แนวหินดวงหนึ่ง ตรงที่เคยมีแสง' : 'แสงสีฟ้ายังอยู่ใต้ทะเลสาบหน้าวิลโลว์ชอร์ เรือข้ามฟากเที่ยวดึกไม่ต้องจุดตะเกียงอีกแล้ว' });
+    if (fl(g, 'north')) L.push({ who: null, text: fl(g, 'north') === 'fire' ? 'ป้อมหิมะเก่าใต้ด่านเมียร์นูลมีไฟสามกองทุกคืน คนที่เดินลงมาจากช่องเขานับไฟก่อนนับก้าว' : 'หิมะกลบลานป้อมเก่าใต้ด่านเมียร์นูลจนเรียบ คนส่งฟืนเดินผ่านทุกเช้าโดยไม่ต้องหันไปมอง' });
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, flag: fl };
+  const api = { STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, fort: fortArea, FORT, orePrice, calmRoad, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
