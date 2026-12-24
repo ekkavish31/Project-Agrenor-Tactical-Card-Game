@@ -5192,7 +5192,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-133227"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-luna-sw-windup",
@@ -5208,7 +5208,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261106-133227"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-luna-se-strike",
@@ -5224,7 +5224,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-133227"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-luna-sw-strike",
@@ -5240,7 +5240,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261106-133227"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-luna-se-guard",
@@ -5256,7 +5256,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-133227"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-luna-sw-guard",
@@ -5272,7 +5272,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261106-133227"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-luna-se-hit",
@@ -6008,7 +6008,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing down-right (SE), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw3217vh",
+   "artRevision": "20261224-080000",
    "history": []
   },
   {
@@ -6092,7 +6092,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw31zpnf",
+   "artRevision": "20261224-080000",
    "history": []
   },
   {
@@ -6109,7 +6109,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw3222fa",
+   "artRevision": "20261224-080000",
    "history": []
   },
   {
@@ -6177,7 +6177,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Mil, a small cheerful junior swordsman with a big scarf, grid-battle sprite facing down-right (SE), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม mil ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-132322"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-mil-se-guard",
@@ -6193,7 +6193,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Mil, a small cheerful junior swordsman with a big scarf, grid-battle sprite facing down-right (SE), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม mil ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-132322"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-mil-se-hit",
@@ -6209,7 +6209,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Mil, a small cheerful junior swordsman with a big scarf, grid-battle sprite facing down-right (SE), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม mil ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-132323"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-mil-se-down",
@@ -44043,7 +44043,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw32158v",
+   "artRevision": "20261224-080000",
    "history": []
   },
   {
@@ -44128,7 +44128,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw31zshs",
+   "artRevision": "20261224-080000",
    "history": []
   },
   {
@@ -44145,7 +44145,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw3224xs",
+   "artRevision": "20261224-080000",
    "history": []
   },
   {
@@ -44464,7 +44464,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Mil, a small cheerful junior swordsman with a big scarf, grid-battle sprite facing up-right (NE, back view), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม mil ในสนาม",
    "note": "ช่องว่าง: ยังไม่มีภาพ — ใส่ไฟล์ตามชื่อนี้ได้เลย",
-   "artRevision": "20261106-132322"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-mil-sw-guard",
@@ -44480,7 +44480,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Mil, a small cheerful junior swordsman with a big scarf, grid-battle sprite facing up-right (NE, back view), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม mil ในสนาม",
    "note": "ช่องว่าง: ยังไม่มีภาพ — ใส่ไฟล์ตามชื่อนี้ได้เลย",
-   "artRevision": "20261106-132322"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-mil-sw-hit",
@@ -44496,7 +44496,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Mil, a small cheerful junior swordsman with a big scarf, grid-battle sprite facing up-right (NE, back view), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม mil ในสนาม",
    "note": "ช่องว่าง: ยังไม่มีภาพ — ใส่ไฟล์ตามชื่อนี้ได้เลย",
-   "artRevision": "20261106-132322"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-mil-sw-down",
@@ -50872,7 +50872,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-2",
@@ -50899,7 +50899,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-3",
@@ -50926,7 +50926,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-4",
@@ -50953,7 +50953,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-5",
@@ -50980,7 +50980,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-6",
@@ -51007,7 +51007,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-7",
@@ -51034,7 +51034,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-8",
@@ -51061,7 +51061,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-9",
@@ -51088,7 +51088,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-10",
@@ -51115,7 +51115,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-11",
@@ -51142,7 +51142,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-12",
@@ -51169,7 +51169,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgb1j"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-1",
@@ -51196,7 +51196,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-2",
@@ -51223,7 +51223,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-3",
@@ -51250,7 +51250,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-4",
@@ -51277,7 +51277,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-5",
@@ -51304,7 +51304,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-6",
@@ -51331,7 +51331,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-7",
@@ -51358,7 +51358,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-8",
@@ -51385,7 +51385,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-9",
@@ -51412,7 +51412,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-10",
@@ -51439,7 +51439,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-11",
@@ -51466,7 +51466,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-se-walk-mw2xgkgx-12",
@@ -51493,7 +51493,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "mw2xgkgx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-orla-nw-walk-mw2xgq1q-1",
@@ -55732,7 +55732,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162038"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-2",
@@ -55759,7 +55759,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162038"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-3",
@@ -55786,7 +55786,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162038"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-4",
@@ -55813,7 +55813,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162038"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-5",
@@ -55840,7 +55840,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162038"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-6",
@@ -55867,7 +55867,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-7",
@@ -55894,7 +55894,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-8",
@@ -55921,7 +55921,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-9",
@@ -55948,7 +55948,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-10",
@@ -55975,7 +55975,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-11",
@@ -56002,7 +56002,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-ne-walk-mw4etjik-12",
@@ -56029,7 +56029,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162039"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-1",
@@ -56056,7 +56056,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162017"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-2",
@@ -56083,7 +56083,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162018"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-3",
@@ -56110,7 +56110,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162020"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-4",
@@ -56137,7 +56137,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162021"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-5",
@@ -56164,7 +56164,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162023"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-6",
@@ -56191,7 +56191,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162025"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-7",
@@ -56218,7 +56218,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162027"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-8",
@@ -56245,7 +56245,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162029"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-9",
@@ -56272,7 +56272,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162030"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-10",
@@ -56299,7 +56299,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162032"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-11",
@@ -56326,7 +56326,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162033"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-kier-nw-walk-mw4etob7-12",
@@ -56353,7 +56353,7 @@
     "name": "Kier",
     "group": "characters"
    },
-   "artRevision": "20261126-162035"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-sigrid-sw-walk-mw4fgmyj-1",
@@ -57134,7 +57134,7 @@
     "name": "Sigrid",
     "group": "characters"
    },
-   "artRevision": "20261106-111250"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-sigrid-se-hit",
@@ -57153,7 +57153,7 @@
     "name": "Sigrid",
     "group": "characters"
    },
-   "artRevision": "20261106-111250"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-sigrid-sw-down",
@@ -57438,7 +57438,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134314"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-nw-strike",
@@ -57457,7 +57457,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134314"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-ne-guard",
@@ -57514,7 +57514,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134314"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-nw-hit",
@@ -57533,7 +57533,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134314"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-ne-down",
@@ -57590,7 +57590,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-se-windup",
@@ -57609,7 +57609,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-sw-strike",
@@ -57628,7 +57628,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-se-strike",
@@ -57647,7 +57647,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-sw-guard",
@@ -57666,7 +57666,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-se-guard",
@@ -57685,7 +57685,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-sw-hit",
@@ -57704,7 +57704,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-se-hit",
@@ -57723,7 +57723,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-ren-sw-down",
@@ -58350,7 +58350,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-se-windup",
@@ -58369,7 +58369,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-sw-strike",
@@ -58388,7 +58388,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-se-strike",
@@ -58407,7 +58407,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-sw-guard",
@@ -58426,7 +58426,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-se-guard",
@@ -58445,7 +58445,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-sw-hit",
@@ -58464,7 +58464,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-se-hit",
@@ -58483,7 +58483,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134857"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-sw-down",
@@ -58654,7 +58654,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134909"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-nw-hit",
@@ -58673,7 +58673,7 @@
     "name": "Orla",
     "group": "characters"
    },
-   "artRevision": "20261106-134909"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-orla-ne-down",
@@ -58730,7 +58730,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "mwkc8dds"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-se-windup",
@@ -58749,7 +58749,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "mwkc88n3"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-sw-strike",
@@ -58768,7 +58768,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134948"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-se-strike",
@@ -58787,7 +58787,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134948"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-sw-guard",
@@ -58806,7 +58806,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134948"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-se-guard",
@@ -58825,7 +58825,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134948"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-sw-hit",
@@ -58844,7 +58844,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134948"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-se-hit",
@@ -58863,7 +58863,7 @@
     "name": "Nadia",
     "group": "characters"
    },
-   "artRevision": "20261106-134948"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-nadia-sw-down",
@@ -62287,7 +62287,7 @@
     "group": "npcs"
    },
    "ms": 100,
-   "artRevision": "20261123-112644"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-se-stand",
@@ -62371,7 +62371,7 @@
     "group": "npcs"
    },
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-tom-sw-stand",
@@ -66189,7 +66189,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ฟินน์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:finn",
@@ -66224,7 +66224,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ฟินน์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:finn",
@@ -66331,7 +66331,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66366,7 +66366,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66402,7 +66402,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66437,7 +66437,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66473,7 +66473,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เวร่า · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:vera",
@@ -66508,7 +66508,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เวร่า · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:vera",
@@ -66544,7 +66544,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ฟินน์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:finn",
@@ -66579,7 +66579,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ฟินน์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:finn",
@@ -66686,7 +66686,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66721,7 +66721,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66757,7 +66757,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66792,7 +66792,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66828,7 +66828,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เวร่า · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:vera",
@@ -66863,7 +66863,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.432",
+   "artRevision": "20261224-080000",
    "usedIn": "NPC เวร่า · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:vera",
@@ -74255,7 +74255,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-se-windup",
@@ -74274,7 +74274,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-sw-strike",
@@ -74293,7 +74293,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-se-strike",
@@ -74312,7 +74312,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-sw-guard",
@@ -74331,7 +74331,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-se-guard",
@@ -74350,7 +74350,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-sw-hit",
@@ -74369,7 +74369,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-se-hit",
@@ -74388,7 +74388,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-sw-down",
@@ -74453,7 +74453,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-2",
@@ -74480,7 +74480,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-3",
@@ -74507,7 +74507,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-4",
@@ -74534,7 +74534,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-5",
@@ -74561,7 +74561,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-6",
@@ -74588,7 +74588,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-7",
@@ -74615,7 +74615,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-8",
@@ -74642,7 +74642,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-9",
@@ -74669,7 +74669,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-10",
@@ -74696,7 +74696,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-11",
@@ -74723,7 +74723,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-12",
@@ -74750,7 +74750,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5e3g"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-1",
@@ -74777,7 +74777,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-2",
@@ -74804,7 +74804,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-3",
@@ -74831,7 +74831,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-4",
@@ -74858,7 +74858,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-5",
@@ -74885,7 +74885,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-6",
@@ -74912,7 +74912,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-7",
@@ -74939,7 +74939,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-8",
@@ -74966,7 +74966,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-9",
@@ -74993,7 +74993,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-10",
@@ -75020,7 +75020,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-11",
@@ -75047,7 +75047,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-12",
@@ -75074,7 +75074,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd5ito"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-1",
@@ -75101,7 +75101,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-2",
@@ -75128,7 +75128,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-3",
@@ -75155,7 +75155,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-4",
@@ -75182,7 +75182,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-5",
@@ -75209,7 +75209,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-6",
@@ -75236,7 +75236,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-7",
@@ -75263,7 +75263,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-8",
@@ -75290,7 +75290,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-9",
@@ -75317,7 +75317,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6te0"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-1",
@@ -75344,7 +75344,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-2",
@@ -75371,7 +75371,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-3",
@@ -75398,7 +75398,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-4",
@@ -75425,7 +75425,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-5",
@@ -75452,7 +75452,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-6",
@@ -75479,7 +75479,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-7",
@@ -75506,7 +75506,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-8",
@@ -75533,7 +75533,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-9",
@@ -75560,7 +75560,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "mwkd6wsu"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-ne-windup",
@@ -75579,7 +75579,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-nw-windup",
@@ -75598,7 +75598,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-ne-strike",
@@ -75617,7 +75617,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-nw-strike",
@@ -75636,7 +75636,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-ne-guard",
@@ -75655,7 +75655,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-nw-guard",
@@ -75674,7 +75674,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-ne-hit",
@@ -75693,7 +75693,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-nw-hit",
@@ -75712,7 +75712,7 @@
     "name": "Berg",
     "group": "characters"
    },
-   "artRevision": "v98.1409"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "tactics-berg-ne-down",
@@ -75777,7 +75777,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-2",
@@ -75804,7 +75804,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-3",
@@ -75831,7 +75831,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-4",
@@ -75858,7 +75858,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-5",
@@ -75885,7 +75885,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-6",
@@ -75912,7 +75912,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-7",
@@ -75939,7 +75939,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-8",
@@ -75966,7 +75966,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-9",
@@ -75993,7 +75993,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-10",
@@ -76020,7 +76020,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-11",
@@ -76047,7 +76047,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-sw-walk-mwkdk9nh-12",
@@ -76074,7 +76074,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdk9nh"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-1",
@@ -76101,7 +76101,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-2",
@@ -76128,7 +76128,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-3",
@@ -76155,7 +76155,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-4",
@@ -76182,7 +76182,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-5",
@@ -76209,7 +76209,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-6",
@@ -76236,7 +76236,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-7",
@@ -76263,7 +76263,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-8",
@@ -76290,7 +76290,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-9",
@@ -76317,7 +76317,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-10",
@@ -76344,7 +76344,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-11",
@@ -76371,7 +76371,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-se-walk-mwkdkevo-12",
@@ -76398,7 +76398,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkevo"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-1",
@@ -76425,7 +76425,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-2",
@@ -76452,7 +76452,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-3",
@@ -76479,7 +76479,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-4",
@@ -76506,7 +76506,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-5",
@@ -76533,7 +76533,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-6",
@@ -76560,7 +76560,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-7",
@@ -76587,7 +76587,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-8",
@@ -76614,7 +76614,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-9",
@@ -76641,7 +76641,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-10",
@@ -76668,7 +76668,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-11",
@@ -76695,7 +76695,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-ne-walk-mwkdkyut-12",
@@ -76722,7 +76722,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdkyut"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-1",
@@ -76749,7 +76749,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-2",
@@ -76776,7 +76776,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-3",
@@ -76803,7 +76803,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-4",
@@ -76830,7 +76830,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-5",
@@ -76857,7 +76857,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-6",
@@ -76884,7 +76884,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-7",
@@ -76911,7 +76911,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-8",
@@ -76938,7 +76938,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-9",
@@ -76965,7 +76965,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-10",
@@ -76992,7 +76992,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-11",
@@ -77019,7 +77019,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-lin-nw-walk-mwkdl292-12",
@@ -77046,7 +77046,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdl292"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-1",
@@ -78369,7 +78369,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-2",
@@ -78396,7 +78396,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-3",
@@ -78423,7 +78423,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-4",
@@ -78450,7 +78450,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-5",
@@ -78477,7 +78477,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-6",
@@ -78504,7 +78504,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-7",
@@ -78531,7 +78531,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-8",
@@ -78558,7 +78558,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-9",
@@ -78585,7 +78585,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-10",
@@ -78612,7 +78612,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-11",
@@ -78639,7 +78639,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-sw-walk-12",
@@ -78666,7 +78666,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4yrx"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-1",
@@ -78693,7 +78693,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-2",
@@ -78720,7 +78720,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-3",
@@ -78747,7 +78747,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-4",
@@ -78774,7 +78774,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-5",
@@ -78801,7 +78801,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-6",
@@ -78828,7 +78828,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-7",
@@ -78855,7 +78855,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-8",
@@ -78882,7 +78882,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-9",
@@ -78909,7 +78909,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-10",
@@ -78936,7 +78936,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-11",
@@ -78963,7 +78963,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-se-walk-12",
@@ -78990,7 +78990,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5190"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-1",
@@ -79017,7 +79017,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-2",
@@ -79044,7 +79044,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-3",
@@ -79071,7 +79071,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-4",
@@ -79098,7 +79098,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-5",
@@ -79125,7 +79125,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-6",
@@ -79152,7 +79152,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-7",
@@ -79179,7 +79179,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-8",
@@ -79206,7 +79206,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-9",
@@ -79233,7 +79233,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-10",
@@ -79260,7 +79260,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-11",
@@ -79287,7 +79287,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-ne-walk-12",
@@ -79314,7 +79314,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155504"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-1",
@@ -79341,7 +79341,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-2",
@@ -79368,7 +79368,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-3",
@@ -79395,7 +79395,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-4",
@@ -79422,7 +79422,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-5",
@@ -79449,7 +79449,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-6",
@@ -79476,7 +79476,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-7",
@@ -79503,7 +79503,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-8",
@@ -79530,7 +79530,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-9",
@@ -79557,7 +79557,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-10",
@@ -79584,7 +79584,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-11",
@@ -79611,7 +79611,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-hilda-nw-walk-12",
@@ -79638,7 +79638,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke5i02"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-hero-se-walk-mwn3l3p2-5yf6-1",
@@ -93908,7 +93908,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "20261123-112644"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk3",
@@ -93934,7 +93934,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk4",
@@ -93960,7 +93960,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk5",
@@ -93986,7 +93986,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk6",
@@ -94012,7 +94012,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk7",
@@ -94038,7 +94038,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk8",
@@ -94064,7 +94064,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk9",
@@ -94090,7 +94090,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk10",
@@ -94116,7 +94116,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk11",
@@ -94142,7 +94142,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-ne-walk12",
@@ -94168,7 +94168,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk2",
@@ -94194,7 +94194,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "20261123-112645"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk3",
@@ -94220,7 +94220,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk4",
@@ -94246,7 +94246,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk5",
@@ -94272,7 +94272,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk6",
@@ -94298,7 +94298,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk7",
@@ -94324,7 +94324,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk8",
@@ -94350,7 +94350,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk9",
@@ -94376,7 +94376,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk10",
@@ -94402,7 +94402,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk11",
@@ -94428,7 +94428,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-may-nw-walk12",
@@ -94454,7 +94454,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "20261123-112646"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-1",
@@ -94481,7 +94481,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114700"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-2",
@@ -94508,7 +94508,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-3",
@@ -94535,7 +94535,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-4",
@@ -94562,7 +94562,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-5",
@@ -94589,7 +94589,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-6",
@@ -94616,7 +94616,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-7",
@@ -94643,7 +94643,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-8",
@@ -94670,7 +94670,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-9",
@@ -94697,7 +94697,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114701"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-10",
@@ -94724,7 +94724,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114702"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-11",
@@ -94751,7 +94751,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114702"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "studio-ally-may-sw-walk-12",
@@ -94778,7 +94778,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "20261123-114702"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "npc-tess-sw-walk2",
@@ -108336,7 +108336,8 @@
    "transparent": true,
    "view": "SW",
    "pose": "bowdraw",
-   "frame": 1
+   "frame": 1,
+   "artRevision": "20261224-080000"
   },
   {
    "id": "male-read-1312-5",
@@ -108819,7 +108820,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1313"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "weapon-bram-slash-sw-4",
@@ -109371,7 +109372,7 @@
    "studioOwner": {
     "id": "hero-female"
    },
-   "artRevision": "v98.1313"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "weapon-hero-female-slash-sw-4",
@@ -109394,7 +109395,7 @@
    "studioOwner": {
     "id": "hero-female"
    },
-   "artRevision": "v98.1313"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "weapon-hero-female-thrust-sw-1",
@@ -109578,7 +109579,7 @@
    "studioOwner": {
     "id": "hero-female"
    },
-   "artRevision": "v98.1313"
+   "artRevision": "20261224-080000"
   },
   {
    "id": "weapon-hero-female-thrust2-sw-1",
@@ -113305,7 +113306,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-stance-tome-sw-grip",
@@ -113330,7 +113332,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-stance-tome-ne",
@@ -113505,7 +113508,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-stance-shield-sw-grip",
@@ -113530,7 +113534,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-stance-shield-ne",
@@ -113948,7 +113953,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-item-use-ne",
@@ -114496,7 +114502,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-village-yawn-sw",
@@ -114521,7 +114528,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-village-crouch-sw",
@@ -114546,7 +114554,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-cast-sw-1-grip",
@@ -114852,7 +114861,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-item-use-ne-grip",
@@ -114902,7 +114912,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-village-look-left-ne",
@@ -114952,7 +114963,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-village-look-right-ne",
@@ -115077,7 +115089,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-village-hips-ne",
@@ -115127,7 +115140,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-stance-sword-orb-sw-grip",
@@ -115152,7 +115166,8 @@
     "name": "ตัวหลัก · Hero",
     "group": "characters"
    },
-   "variant": "male"
+   "variant": "male",
+   "artRevision": "20261224-080000"
   },
   {
    "id": "hero-male-stance-sword-orb-ne",

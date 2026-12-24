@@ -18,7 +18,7 @@
   const WEXTRA = { axe: { pivot: [.5, .9], size: [256, 768], scale: .62 }, knife: { pivot: [.5, .8], size: [256, 512], scale: .34 }, rapier: { pivot: [.5, .88], size: [256, 768], scale: .78 }, spear: { pivot: [.5, .72], size: [256, 1024], scale: 1.1 }, bow: { pivot: [.5, .5], size: [128, 320], scale: .6 }, tome: { pivot: [.5, .5], size: [160, 200], scale: .26 }, log: { pivot: [.5, .86], size: [160, 512], scale: .5 } };
   /* v98.1448 · the BOW is not the same on both sides (the string is on the left of the picture): it is drawn with the string toward the archer and the curve toward the target,
      so facing left (SW / NW) it is turned 180° and a mirrored direction is NOT the plain mirror (each direction has its own entry). Before, SW drew it back to front. */
-  DEFAULTS['hero-male'].bowdraw = { SW: {x:0.214,y:0.2692,a:180,h:.57,layer:'over'}, NW: {x:0.214,y:0.2692,a:180,h:.57,layer:'over'}, SE: {x:0.786,y:0.2692,a:0,h:.57,layer:'over'}, NE: {x:0.786,y:0.2692,a:0,h:.57,layer:'over'} };
+  DEFAULTS['hero-male'].bowdraw = { SW: {x:0.2283,y:0.3026,a:180,h:.57,layer:'over'}, NW: {x:0.2283,y:0.3026,a:180,h:.57,layer:'over'}, SE: {x:0.7717,y:0.3026,a:0,h:.57,layer:'over'}, NE: {x:0.7717,y:0.3026,a:0,h:.57,layer:'over'} };
   /* v98.1448 · grips of the male lead's REAR-VIEW attack pictures (js/hero-attacks.js backKey · read from each picture's purple guide · NW = mirror of NE).
      Layer 'under': the weapon goes behind the body and the part the purple guide shows in front is drawn over it again (HeroStances.drawOver). Weapon size = the SW size. */
   Object.entries({'slash-ne:1':[0.758,0.2199,53,0.63],'slash-ne:2':[0.6977,0.1022,12,0.63],'slash-ne:3':[0.8063,0.373,96,0.63],'slash-ne:4':[0.7871,0.502,141,0.63],'thrust-ne:1':[0.7372,0.1978,74,0.78],'thrust-ne:2':[0.6998,0.2938,78,0.78],'thrust-ne:3':[0.8679,0.2685,80,0.78],'thrust-ne:4':[0.8403,0.1972,84,0.78],'slash2-ne:1':[0.608,0.1842,43,0.62],'slash2-ne:2':[0.6853,0.4552,58,0.62],'slash2-ne:3':[0.7392,0.5865,141,0.62],'slash2-ne:4':[0.6664,0.6073,152,0.62],'thrust2-ne:1':[0.6,0.49,62,1.1],'thrust2-ne:2':[0.79,0.365,58,1.1],'thrust2-ne:3':[0.815,0.345,57,1.1],'thrust2-ne:4':[0.835,0.335,59,1.1],'read-ne':[0.653,0.3041,0,0.26]}).forEach(([k, [x, y, a, h]]) => { DEFAULTS['hero-male'][k] = { NE: {x, y, a, h, layer:'under'} } });
@@ -41,7 +41,7 @@
   rows('hero-female', 'thrust', 'SW', [[.413,.448,-90], [.3,.41,-90], [.193,.405,-90], [.373,.455,-90]]);
   rows('hero-female', 'slash2', 'SW', [[.345,.239,-10,[[.334,.295]]], [.405,.447,-40], [.323,.58,-110,[[.35,.572]]], [.318,.67,-140,[[.345,.66]]]]);
   rows('hero-female', 'thrust2', 'SW', [[.375,.443,-73,[[.643,.523]]], [.255,.436,-76,[[.66,.539]]], [.175,.427,-76,[[.66,.545]]], [.323,.47,-77,[[.63,.539]]]], { s: .36 });
-  rows('bram', 'slash', 'SW', [[0.5977,0.4468,68], [0.6018,0.1252,-8], [0.6177,0.5729,-125], [0.507,0.544,-90]]);
+  rows('bram', 'slash', 'SW', [[0.5977,0.4468,68], [0.6018,0.1252,-8], [0.613,0.5875,-125], [0.507,0.544,-90]]);
   rows('bram', 'slash', 'NE', [[0.5894,0.4698,-60], [0.7371,0.1002,26], [0.8068,0.5361,115], [0.7931,0.5869,132]], { layer: 'under' });
   rows('bram', 'slash2', 'SW', [[.61,.06,28], [.6311,.1989,42], [0.6673,0.5769,-127], [.489,.511,-100]]);
   rows('bram', 'slash2', 'NE', [[.47,.064,10], [.3791,.2051,-25], [0.79,0.5795,128], [.75,.46,100]], { layer: 'under' });
