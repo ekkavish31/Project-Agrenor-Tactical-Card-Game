@@ -456,7 +456,7 @@
     ]
   };
   /* ===================================================================================================
-     โถงรากไม้ · เจ้าไม้เฒ่าป่าตะวันออก (อุโมงค์เหมืองเก่าหลังธอร์นวอตช์ · เฟส 1 · แบบที่ผู้สร้างอนุมัติ 23 ธ.ค. 2026) — ฉากลองเล่น ยังไม่มีเควสไหนเรียก
+     โถงรากไม้ · เจ้าไม้เฒ่าป่าตะวันออก (อุโมงค์เหมืองเก่าหลังธอร์นวอตช์ · เฟส 1 · แบบที่ผู้สร้างอนุมัติ 23 ธ.ค. 2026) — ด่านจบของเควสชุดทะเลสาบ (js/side-quests.js lake)
      "ภูเขาหนัก": รากพยุงเพดานอยู่ 4 เส้น · รากขาด = ช่องรอบราก 3×3 ขึ้นเตือน แล้วเพดานถล่มต้นรอบถัดไป โดนทุกฝ่าย
      ชนะได้สองทาง: โค่น (HP หมด · รากคู่หน้าอยู่ใต้เพดานเดียวกับลำต้น ตัดแล้วเพดานลงใส่มันเอง) หรือ ค้ำแทนราก (ยืนที่จุดค้ำข้ามรอบ ครบ 3 จุด ต้นไม้จะคลายราก)
      รากฟาด: ทุกต้นรอบประกาศแนวหนึ่งแถว แล้วฟาดต้นรอบถัดไป · ไม้ค้ำที่อยู่ในแนวรับแรงได้ sc.shore.wood ครั้ง
@@ -758,7 +758,7 @@
     hints: [ROOM_HINTS[0], ROOM_HINTS[1], DOOR_HINT, ROOM_HINTS[2]]
   };
   /* ===================================================================================================
-     โถงใต้ทะเลสาบ · ผู้เฝ้าประตูน้ำ (เฟส 2 ชุด 2 · วิลโลว์ชอร์–ชอราซา · แบบที่ผู้สร้างอนุมัติ 24 ธ.ค. 2026) — ฉากลองเล่น ยังไม่มีเควสไหนเรียก
+     โถงใต้ทะเลสาบ · ผู้เฝ้าประตูน้ำ (เฟส 2 ชุด 2 · วิลโลว์ชอร์–ชอราซา · แบบที่ผู้สร้างอนุมัติ 24 ธ.ค. 2026) — ห้องสุดท้ายของด่านในเควส "แสงที่ไม่มีใครพายเข้าใกล้" (js/side-quests.js lakeArea)
      "น้ำขึ้นลง" (sc.tide): พื้นระดับ 0 คือแอ่งน้ำ · น้ำเปลี่ยนระดับทุก tide.every รอบ บอกล่วงหน้า 1 รอบ · น้ำขึ้น = แอ่งเดินช้า ไฟใช้ไม่ได้ ปลิงออกจากท่อ
      ผู้เฝ้า: ยืนบนที่แห้งโดนแค่ tide.dry ของดาเมจ · ยืนในแอ่งตอนน้ำขึ้น ข้อต่อเปิด โดน tide.wet เท่า
      คันโยก: มีคนของเรายืนค้างข้ามรอบโดยไม่มีศัตรูยืนติด → ดึงแล้ว น้ำค้างระดับเดิมอีก 1 รอบ และผู้เฝ้าตื่น (โซ่เส้นเดียว ดึงได้รอบละอัน)
@@ -798,8 +798,96 @@
       'คันโยก: ให้ตัวเอกหรือเพื่อนยืนบนช่องจนขึ้นรอบใหม่ โดยไม่มีศัตรูยืนติดอยู่ · ดึงได้รอบละอัน แล้วน้ำจะค้างระดับเดิมต่ออีก 1 รอบ'
     ]
   };
+  /* v98.1632 · the rooms before the keeper: the same tide, no boss. Won by clearing the room (leeches still come with every high water) or, in the lever room, by pulling its levers (st.wonBy = 'sluice').
+     tide.stone = statues with the keeper's joints: hard on dry stone (tide.dry), open in the water (tide.wet).
+     …Few = the fishers moved their nets away from the nest: one leech less. leverRoomKnown = Silas read the slab: only one lever turns this gate. */
+  const TIDE_HINT = 'น้ำขึ้นลงทุก 2 รอบ และเตือนก่อน 1 รอบ · น้ำขึ้น: แอ่งเดินช้า ใช้ไฟไม่ได้ และปลิงออกมาจากท่อ', STONE_HINT = 'รูปสลักแข็งเมื่อยืนบนที่แห้ง · ผลักหรือล่อลงแอ่งตอนน้ำขึ้น ข้อต่อจะเปิดและเจ็บมากขึ้น';
+  const sunkStair = {
+    id: 'sunkStair', name: 'บันไดจม', R: 6, biome: 'hills', poi: 'mine', obj: { type: 'rout', text: 'ล้มปลิงให้หมด' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM11m...m11Mn',
+      'nM111...111Mn',
+      'nM11.....11Mn',
+      'nM1..+...11Mn',
+      'nM11.....11Mn',
+      'nM1...+..11Mn',
+      'nM11.....11Mn',
+      'nM111...111Mn',
+      'nM11m...m11Mn',
+      'nMMMMMMMMMMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -4, v: 2 }],
+    enemies: [
+      { id: 'big', kind: 'leech', u: 3, v: 0, hp: 1.6, name: 'ปลิงตัวใหญ่', ct: 22, hold: 3 },
+      { id: 'l1', kind: 'leech', u: 1, v: -2, hp: 1, ct: 26, hold: 3 },
+      { id: 'l2', kind: 'leech', u: 1, v: 2, hp: 1, ct: 26, hold: 3 }
+    ],
+    tide: { every: 2, dry: 1, wet: 1, levers: [], kind: 'leech', mouths: [{ u: 0, v: -4 }, { u: 0, v: 4 }], cap: 3 },
+    intro: [{ who: null, text: 'บันไดหินหายลงไปในน้ำตรงขั้นที่สิบสอง แล้วโผล่ขึ้นอีกฝั่ง คราบตะไคร่บนผนังบอกว่าน้ำเพิ่งลดลงไปเมื่อครู่' }],
+    hints: ['ล้มปลิงให้หมด ก่อนน้ำพาตัวใหม่ออกมา', TIDE_HINT, 'ยืนบนขั้นที่แห้งตอนน้ำขึ้น แล้วให้ปลิงเดินขึ้นมาหาเอง']
+  };
+  const pillarRoom = {
+    id: 'pillarRoom', name: 'โถงเสา', R: 6, biome: 'hills', poi: 'mine', obj: { type: 'rout', text: 'ล้มรูปสลักและปลิงให้หมด' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM111111111Mn',
+      'nM1..p.p..1Mn',
+      'nM1.......1Mn',
+      'nM1.p...p.1Mn',
+      'nM111111111Mn',
+      'nM1.p...p.1Mn',
+      'nM1.......1Mn',
+      'nM1..p.p..1Mn',
+      'nM111111111Mn',
+      'nMMMMMMMMMMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -4, v: 2 }],
+    enemies: [
+      { id: 'stone', kind: 'golem', u: 2, v: 0, hp: .5, atkMul: .6, name: 'รูปสลักเฝ้าสะพาน', ct: 20, hold: 4 },
+      { id: 'l1', kind: 'leech', u: 1, v: -2, hp: 1, ct: 26, hold: 3 },
+      { id: 'l2', kind: 'leech', u: 1, v: 2, hp: 1, ct: 26, hold: 3 }
+    ],
+    tide: { every: 2, dry: .4, wet: 1.5, stone: ['stone'], levers: [], kind: 'leech', mouths: [{ u: 0, v: -2 }, { u: 0, v: 2 }], cap: 2 },
+    intro: [{ who: null, text: 'สะพานหินแคบๆ พาดข้ามโถงที่มีเสาแปดต้น กลางสะพานมีรูปสลักยืนขวางอยู่ เท้าของมันแห้งสนิท ทั้งที่ทุกอย่างรอบตัวเปียก' }],
+    hints: ['ล้มรูปสลักและปลิงให้หมด', STONE_HINT, TIDE_HINT]
+  };
+  const leverRoom = {
+    id: 'leverRoom', name: 'ห้องคันโยก', R: 6, biome: 'hills', poi: 'mine', obj: { type: 'rout', text: 'ดึงคันโยก หรือล้มให้หมด' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM111...111Mn',
+      'nM111...111Mn',
+      'nM1m.....m1Mn',
+      'nM11..+..11Mn',
+      'nM11.....11Mn',
+      'nM11..+..11Mn',
+      'nM1m.....m1Mn',
+      'nM111...111Mn',
+      'nM111...111Mn',
+      'nMMMMMMMMMMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -3, v: 0 }],
+    enemies: [
+      { id: 'stone', kind: 'golem', u: 4, v: 0, hp: .5, atkMul: .6, name: 'รูปสลักเฝ้าคันโยก', ct: 20, hold: 3 },
+      { id: 'l1', kind: 'leech', u: 0, v: -3, hp: 1, ct: 26, hold: 3 },
+      { id: 'l2', kind: 'leech', u: 0, v: 3, hp: 1, ct: 26, hold: 3 }
+    ],
+    tide: { every: 2, dry: .4, wet: 1.5, stone: ['stone'], levers: [{ id: 'west', name: 'คันโยกตะวันตก', u: -3, v: 4 }, { id: 'north', name: 'คันโยกเหนือ', u: 3, v: -4 }, { id: 'south', name: 'คันโยกใต้', u: 3, v: 4 }], kind: 'leech', mouths: [{ u: 1, v: -2 }, { u: 1, v: 2 }], cap: 3 },
+    intro: [{ who: null, text: 'โซ่สามเส้นหายเข้าไปในผนังคนละด้าน คันโยกแต่ละอันมีรอยมือจับจนหินเรียบ คนที่เคยทำงานที่นี่ต้องดึงมันทุกวัน' }],
+    hints: ['ดึงคันโยก (ช่องสีฟ้า) ให้ครบ หรือล้มศัตรูให้หมดก็ได้', 'คันโยก: ยืนบนช่องจนขึ้นรอบใหม่ โดยไม่มีศัตรูยืนติดอยู่ · ดึงได้รอบละอัน แล้วน้ำจะค้างระดับเดิมต่ออีก 1 รอบ', STONE_HINT, TIDE_HINT]
+  };
+  const leverRoomKnown = { ...leverRoom, id: 'leverRoomKnown', obj: { type: 'rout', text: 'ดึงคันโยกเหนือ หรือล้มให้หมด' }, tide: { ...leverRoom.tide, levers: leverRoom.tide.levers.filter(l => l.id === 'north') }, hints: ['ซีลัสอ่านไว้แล้ว: ประตูห้องนี้ต่อกับคันโยกเหนืออันเดียว', ...leverRoom.hints.slice(1)] };
+  const fewLeech = sc => ({ ...sc, id: sc.id + 'Few', enemies: sc.enemies.filter(e => e.id !== 'l2'), tide: { ...sc.tide, cap: sc.tide.cap - 1 } });
+  const sunkStairFew = fewLeech(sunkStair), pillarRoomFew = fewLeech(pillarRoom), leverRoomFew = fewLeech(leverRoom), leverRoomKnownFew = fewLeech(leverRoomKnown);
   const rootHallSoft = { ...rootHall, id: 'rootHallSoft', shore: { ...rootHall.shore, wood: 1 }, hints: rootHall.hints.map(h => h.replace('ไม้ 1 ต้นรับได้ 2 ครั้ง', 'ไม้ล้มที่เก็บมารับได้ครั้งเดียว')) };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -910,13 +998,14 @@
     }
     /* v98.1631 · the hall under the lake: the water rises and falls (sc.tide) · low ground = level 0 */
     const wetAt = (st, u, v) => !!(sc.tide && st.tide?.high && lowCell(sc, u, v));
+    const stony = u => !!(sc.tide && u.side === 'monster' && (u.boss || sc.tide.stone?.includes(u.sceneId)));   /* hard on dry stone, open in the water */
     const tideOf = st => st.tide = st.tide || { high: false, left: sc.tide.every, pulled: {} };
     function tideTurn(st, b, r, steps) {
       const S = sc.tide, N = tideOf(st), hu = st.units.find(u => u.side === 'hero'), who = b || hu; if (r < 2) return;
       const man = d => st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === d.u && x.v === d.v), beset = d => st.units.find(x => x.side === 'monster' && api.alive(x) && Math.abs(x.u - d.u) + Math.abs(x.v - d.v) <= 1);
       const held = S.levers.filter(d => !N.pulled[d.id] && man(d)), lv = held.find(d => !beset(d)); if (!lv && held.length) { const x = man(held[0]); st.log.push(x.name + ' ถูกขวาง ดึงคันโยกไม่ได้'); steps.push({ type: 'say', unit: x, text: 'มีตัวขวางอยู่ ดึงคันโยกไม่ได้' }) }
       if (lv) { if (b) b.woke = true; const x = man(lv), n = Object.keys(N.pulled).length + 1; N.pulled[lv.id] = 1; N.left++; st.log.push(x.name + ' ดึง' + lv.name + ' ' + n + '/' + S.levers.length); steps.push({ type: 'say', unit: x, text: 'ดึง' + lv.name + 'แล้ว ' + n + '/' + S.levers.length, big: true });
-        if (n === S.levers.length) { st.outcome = 'win'; st.wonBy = 'sluice'; steps.push({ type: 'say', unit: who, text: 'ประตูน้ำปิดสนิท ผู้เฝ้ากลับไปยืนที่เดิม', big: true }); return } }
+        if (n === S.levers.length) { st.outcome = 'win'; st.wonBy = 'sluice'; steps.push({ type: 'say', unit: who, text: b ? 'ประตูน้ำปิดสนิท ผู้เฝ้ากลับไปยืนที่เดิม' : 'โซ่เลื่อน ประตูห้องถัดไปเปิดแล้ว', big: true }); return } }
       if (--N.left <= 0) { N.high = !N.high; N.left = S.every; st.log.push(N.high ? 'น้ำขึ้น' : 'น้ำลง'); steps.push({ type: 'say', unit: hu, text: N.high ? 'น้ำขึ้นแล้ว!' : 'น้ำลงแล้ว ข้ามแอ่งได้', big: true });
         if (N.high) { for (const k in st.tiles || {}) { const [u, v] = k.split(',').map(Number); if (st.tiles[k].k === 'fire' && lowCell(sc, u, v)) delete st.tiles[k] }
           let room = S.cap - st.units.filter(u => u.side === 'monster' && u.kind === S.kind && api.alive(u)).length; for (const m of S.mouths) { if (room <= 0) break; const p = nearestFree(st, m), nu = p && api.mk(S.kind, p, { fromWave: r }); if (!nu) continue; st.units.push(nu); room--; st.log.push('ปลิงออกมาจากท่อ'); steps.push({ type: 'spawn', unit: nu, text: 'ปลิงออกมากับน้ำ!' }) } } }
@@ -930,12 +1019,12 @@
       wet: (st, u, v) => wetAt(st, u, v),
       fireBlock(st, rule, from, to) { return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
-        if (sc.tide && tgt.boss && tgt.side === 'monster') { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
+        if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
         notes.push((sc.anchorName || 'ปมหิว') + ' ' + n + ' จุดยังป้อนอยู่ −' + Math.round((1 - sc.rootShield) * 100) + '%'); return Math.max(1, Math.round(d * sc.rootShield));
       },
       /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
-      shielded(st, tgt) { return !!(tgt.boss && tgt.side === 'monster' && (sc.tide ? !wetAt(st, tgt.u, tgt.v) : sc.rootShield && roots(st).length)) },
+      shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
       pending(st) { if (sc.shore?.all) return true; const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */

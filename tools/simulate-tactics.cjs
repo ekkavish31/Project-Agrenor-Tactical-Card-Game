@@ -68,6 +68,21 @@ const PLANS = { convoyPass: {
   'คันโยก เหนือ → ใต้ → ประตู': { go: [{ u: 0, v: -5, pull: 1 }, { u: 0, v: 5, pull: 1 }, { u: 5, v: 0, pull: 1 }, 'boss'] },
   'คันโยก ประตูก่อน': { go: [{ u: 5, v: 0, pull: 1 }, { u: 0, v: -5, pull: 1 }, { u: 0, v: 5, pull: 1 }, 'boss'] },
   'ดึงเหนือ แล้วล่อลงแอ่ง': { go: [{ u: 0, v: -5, pull: 1 }, 'boss'], lure: { u: 0, v: -3 }, wait: { u: 0, v: -5 }, allies: 'charge' } },
+ sunkStair: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ลุยแอ่งไปหาตัวใหญ่': ['big', '*'],
+  'รอบนขั้นแห้ง': [{ u: -4, v: 0, wait: 4 }, '*'] },
+ pillarRoom: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกรูปสลักทันที': ['stone', '*'],
+  'ฆ่าปลิงก่อน แล้วล่อรูปสลักลงแอ่ง': { go: ['*leech', 'stone'], lure: { u: -2, v: -2 }, wait: { u: -4, v: -2 }, allies: 'charge' } },
+ leverRoom: {
+  'ตีตัวใกล้สุด': ['*'],
+  'คันโยก ตะวันตก → เหนือ → ใต้': [{ u: -3, v: 4, pull: 1 }, { u: 3, v: -4, pull: 1 }, { u: 3, v: 4, pull: 1 }, '*'],
+  'คันโยก เหนือ → ใต้ → ตะวันตก': [{ u: 3, v: -4, pull: 1 }, { u: 3, v: 4, pull: 1 }, { u: -3, v: 4, pull: 1 }, '*'] },
+ leverRoomKnown: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ดึงคันโยกเหนือ': [{ u: 3, v: -4, pull: 1 }, '*'] },
  millYard: {
   'ตีตัวใกล้สุด': ['*'],
   'ล้มหัวหน้าเวรก่อน': ['cap', '*'],
@@ -103,7 +118,7 @@ const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดช่องประตู': [{ u: 0, v: 2, wait: 6 }, '*'],
   'ยืนบนเชิงเทิน': [{ u: -4, v: 3, wait: 6 }, '*'],
-  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
+  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard', sunkStairFew: 'sunkStair', pillarRoomFew: 'pillarRoom', leverRoomFew: 'leverRoom', leverRoomKnownFew: 'leverRoomKnown' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;
@@ -128,7 +143,7 @@ function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
   const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st).filter(m => !m.prop)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
   /* the tide (sc.tide): the boss is on dry ground → wait on our bank while the basin is dry, step down when the water is about to rise, so that he follows into it */
-  const lureTo = foe => !P0.lure || !foe?.boss || st.rules.wet(st, foe.u, foe.v) ? null : st.tide?.high || st.tide?.left === 1 ? P0.lure : P0.wait || P0.lure;
+  const lureTo = foe => !P0.lure || !(foe?.boss || SC.tide?.stone?.includes(foe?.sceneId)) || st.rules.wet(st, foe.u, foe.v) ? null : st.tide?.high || st.tide?.left === 1 ? P0.lure : P0.wait || P0.lure;
   const goal = () => { if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.pull) { const L = SC.tide.levers.find(d => d.u === g.u && d.v === g.v); if (!st.tide?.pulled[L.id]) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
   for (let t = 0; t < 40 && !st.outcome; t++) {
     stuck++; const g0 = goal(), at0 = h.u + ',' + h.v; for (const a of B.allies(st)) a.order = P0.allies || (jam >= 2 /* boxed in by the companions: send them off, as a player would */ || g0 === '*' || (typeof g0 === 'string' && find(g0) && (find(g0).boss && plan.length > 1 || B.dist(find(g0), h) <= 4)) ? 'charge' : 'follow');

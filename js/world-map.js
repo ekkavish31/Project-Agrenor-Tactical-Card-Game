@@ -988,7 +988,7 @@
       /* v97.43 · T1: prices by what the town makes and lacks, and by your standing with whoever rules it (js/settlements.js) */
       /* v97.52 · T3: wanted here → the gate guards stop you first */
       if (window.Law && Law.file(S, id).wanted) { const a = await Law.arrest(S, id, 'ยามที่ประตู' + poi.name + 'จำหน้าคุณได้ — คุณถูกหมายจับที่นี่'); if (a === 'jail') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to) } save(); hudSync(); if (a === 'run') { log('🏃 หนีออกจาก' + poi.name); break } }
-      const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood = ST ? ST.price(id, 'food', 10) : 10, pPot = ST ? ST.price(id, 'potion', 18) : 18;
+      const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood0 = ST ? ST.price(id, 'food', 10) : 10, pFood = window.SideQuests?.townPrice?.(WS.game(), id, 'food', pFood0) ?? pFood0 /* v98.1632 · Greta's nets */, pPot = ST ? ST.price(id, 'potion', 18) : 18;
       const tev = window.TownEvents?.card(S, id);
       const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */

@@ -693,7 +693,7 @@
     return `<div id="fbNoise" style="margin-top:4px;font-size:13px;color:${!dead && !N.mill && N.n >= S.max ? '#a8281a' : '#6a4a1c'};font-weight:600">🔔 เสียง ${dead ? 'แตรพังแล้ว ไม่มีผล' : '●'.repeat(N.n) + '○'.repeat(S.max - N.n) + (N.mill ? ' · โม่กลบเสียง ' + N.mill + ' รอบ' : N.n >= S.max ? ' · แตรจะดังรอบหน้า' : '')}</div>` }
   /* v98.1631 · the hall under the lake (js/set-pieces.js sc.tide): level, rounds left, levers pulled, and whether the keeper's joints are open */
   function tideLine() { const S = SCENE?.tide; if (!S) return ''; const N = st.tide || { high: false, left: S.every, pulled: {} }, b = st.units.find(u => u.boss && u.side === 'monster' && u.hp > 0), open = b && st.rules?.wet?.(st, b.u, b.v);
-    return `<div id="fbTide" style="margin-top:4px;font-size:13px;color:${N.high ? '#0f6284' : '#6a4a1c'};font-weight:600">🌊 น้ำ${N.high ? 'ขึ้น' : 'ลง'} · อีก ${N.left} รอบน้ำจะ${N.high ? 'ลง' : 'ขึ้น'} · คันโยก ${Object.keys(N.pulled).length}/${S.levers.length}${b ? `<br><span style="color:${open ? '#1f7a3f' : '#8a5a2a'}">${open ? 'ข้อต่อของผู้เฝ้าเปิดอยู่ ตีได้แรง' : 'ผู้เฝ้ายืนบนที่แห้ง ตีแทบไม่เข้า'}</span>` : ''}</div>` }
+    return `<div id="fbTide" style="margin-top:4px;font-size:13px;color:${N.high ? '#0f6284' : '#6a4a1c'};font-weight:600">🌊 น้ำ${N.high ? 'ขึ้น' : 'ลง'} · อีก ${N.left} รอบน้ำจะ${N.high ? 'ลง' : 'ขึ้น'} ${S.levers.length ? ` · คันโยก ${Object.keys(N.pulled).length}/${S.levers.length}` : ''}${b ? `<br><span style="color:${open ? '#1f7a3f' : '#8a5a2a'}">${open ? 'ข้อต่อของผู้เฝ้าเปิดอยู่ ตีได้แรง' : 'ผู้เฝ้ายืนบนที่แห้ง ตีแทบไม่เข้า'}</span>` : ''}</div>` }
   function hudSync() { return withHeld(hudSyncNow) }
   function hudSyncNow() {
     if (!hud || !st) return;
