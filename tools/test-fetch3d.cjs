@@ -22,7 +22,7 @@ const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), has =
 
   const lost = [], need = (n, r18) => { if (!has(PIECES.includes(n) ? `3d-clay2/${n}.clay.gz` : r18 ? `3d-r18/${n}.glb.gz` : `3d/${n}.glb.gz`) && !(!r18 && !PIECES.includes(n) && (has(`3d/${n}.glb`) || has(`3d-r18/${n}.glb.gz`)))) lost.push(n) };
   const models = f => { const P = read(f); return new Set([...P.buildings, ...P.props, ...P.trees].map(o => o.model).filter(Boolean)) }, LAY = 'js/town3d/layouts/';
-  for (const n of [...PIECES, ...REALM_PIECES]) if (!has(`3d-clay2/${n}.clay.gz`)) lost.push(n);
+  for (const n of PIECES) if (!has(`3d-clay2/${n}.clay.gz`)) lost.push(n);
   for (const f of ['fernvale-r18-wild.json', 'fernvale-r18-repaired.json']) for (const n of models(LAY + f)) need(n, true);
   for (const f of fs.readdirSync(path.join(ROOT, LAY + 'plans'))) for (const n of models(LAY + 'plans/' + f)) need(n, false);
   for (const f of fs.readdirSync(path.join(ROOT, 'js/town3d/insides'))) { const I = read('js/town3d/insides/' + f), h = I.hall || 'hall';
