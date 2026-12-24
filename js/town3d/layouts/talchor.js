@@ -5,7 +5,10 @@
 // town.js turns it into a fixed plan for towngen; tools/bake-town-plans.cjs + tools/town/dress-town.py write plans/<town>.json.
 import { makeScape } from '../scape.js';
 
-export const R20_TOWNS = new Set(['brookmere', 'willowshore', 'deepcairn', 'thornwatch', 'northgate', 'lakenhold', 'lakenhold~harbor', 'lakenhold~lanes']);
+export const R20_TOWNS = new Set(['brookmere', 'willowshore', 'deepcairn', 'thornwatch', 'northgate', 'lakenhold', 'lakenhold~harbor', 'lakenhold~lanes',
+  // 24 Dec 2026 · outside Talchor: the old plans with the buildings of each realm's master art
+  'haven', 'haven~hall', 'haven~market', 'nulasa', 'nulasa~hall', 'nulasa~market', 'nirasa', 'nirasa~hall', 'nirasa~market', 'nolasa', 'nolasa~hall', 'nolasa~market',
+  'palasa', 'palasa~hall', 'palasa~market', 'vinehollow']);
 const PI = Math.PI, FACE = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }, TURN = { s: 0, e: PI / 2, n: PI, w: -PI / 2 };   // TURN: a model whose front is +z looks that way
 const vec = f => typeof f === 'number' ? [Math.cos(f), Math.sin(f)] : FACE[f];
 const MAIN = 4.6, WIDE = 7, LANE = 3;
