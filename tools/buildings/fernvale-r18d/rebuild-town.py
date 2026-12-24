@@ -33,7 +33,11 @@ SPECIAL.update({'building-'+k:('realms_r20',k,'Kit-'+k) for k in REALM})
 TOWNPIECES=['scape-'+k for k in 'nul-belltower nul-granary nul-barracks nul-palacewing pal-signal pal-seasteps nir-tolltower nir-chain-inner nir-chain-brass nol-scales nol-gate nol-wagonshed ura-ricebarn ura-floodmark ura-raft ura-hotspring ura-shrine'.split()]
 TOWNPIECES+=['building-council-palasa']+['building-forge-'+t for t in 'nulasa nirasa nolasa palasa vinehollow haven'.split()]
 SPECIAL.update({n:('realms_r20',n.replace('building-',''),'Kit-'+n.replace('building-','')) for n in TOWNPIECES})
-REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES}   # new pieces the game has no collision for yet
+# more homes per realm, each with its own silhouette, paint, roof tone and trade (24 Dec 2026, builders/homes_*.py)
+HOMES=['building-'+k for k in ('nir-boathouse nir-twin nir-lookout nir-corner nir-netloft nir-captain nir-cottage '
+ 'nol-watch nol-weaver nol-stable nol-potter nol-terrace nol-gatehome ura-corner ura-perch ura-vintner ura-twin ura-cook nul-watch nul-trapper nul-elbow nul-twin pal-row pal-fisher pal-ropemaker pal-lookout').split()]
+SPECIAL.update({n:('realms_r20',n[9:],'Kit-'+n[9:]) for n in HOMES})
+REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES,*HOMES}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
  if n.startswith('building-villager-'):return 'villager',n[9:],'Kit-'+n[9:]
