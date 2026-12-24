@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1582';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1599';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1851,7 +1851,7 @@
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of only || effects) {
       const t = Math.min(1, (now - e.start) / e.duration), p = project(e.to.x, e.to.y), a = e.from ? project(e.from.x, e.from.y) : p;
-      if (e.by && a && isGL(e.kind)) { const h = e.by._palm, f = e.by._feet, on = gathering(e, now); if (h && (!e.palm || on)) e.palm = { x: a.x + h.x, y: a.y + h.y }; if (f && (!e.feet || on)) e.feet = { x: a.x + f.x, y: a.y + f.y } }   /* v98.1544 · the spell gathers in the caster's hand and leaves from there; once it has left, its path stays */
+      if (e.by && a && isGL(e.kind)) { const h = e.by._palm, f = e.by._feet, on = gathering(e, now), k = a.s || 1; if (h && (!e.palm || on)) e.palm = { x: a.x + h.x * k, y: a.y + h.y * k }; if (f && (!e.feet || on)) e.feet = { x: a.x + f.x * k, y: a.y + f.y * k } }   /* v98.1544 · the spell gathers in the caster's hand and leaves from there; once it has left, its path stays · v98.1599 k: on the live 3D field a fighter is drawn at the size of the place he stands on (near3d), so the hand is that much farther from his feet */
       if (silFn && e.to && isGL(e.kind)) { try { e.maskCv = silFn(e.from && gathering(e, now) ? e.from : e.to) } catch (_) { e.maskCv = null } }
       g.save(); let ok = specialArt(g, e, t, p, a);
       if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, p, a, g, { w: UNIT, h: UNIT / 2 }) } catch (err) { ok = false }
@@ -2171,12 +2171,12 @@
   /* v98.1544 · THE CASTING HAND: where the drawn picture holds out its hand, kept on the unit as an offset from its ground point (u._palm) · js/vfx-gl.js palmOf gathers the spell there.
      o = { p (ground point), T0 (the transform before the picture's own), size, left, top, at {x,y} (a marked point) | aw {an, Wd} + wk (the weapon in the hand) | img + flip (o.left/top hold the shown picture) | mir (the canvas itself is mirrored) (measured from the picture) } */
   const REACH = new WeakMap();   /* picture → { l, r: the hand on that side · f: the middle between the two soles } */
-  function reachOf(img, faceLeft) {   /* the farthest point of the figure on the side it faces, between the shoulder and the hip */
-    let r = REACH.get(img);
+  function reachOf(img, faceLeft, cut) {   /* the farthest point of the figure on the side it faces, between the shoulder and the hip */
+    const key = cut?.sw ? cut.sx + ',' + cut.sy : ''; let all = REACH.get(img); if (!all) REACH.set(img, all = {}); let r = all[key];   /* one entry per frame of a sheet */
     if (!r) {
       r = { l: null, r: null, f: null };
       try {
-        const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0, N, N); const d = q.getImageData(0, 0, N, N).data, on = (x, y) => d[(y * N + x) * 4 + 3] > 90;
+        const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d', { willReadFrequently: true }); cut?.sw ? q.drawImage(img, cut.sx, cut.sy, cut.sw, cut.sh, 0, 0, N, N) : q.drawImage(img, 0, 0, N, N); const d = q.getImageData(0, 0, N, N).data, on = (x, y) => d[(y * N + x) * 4 + 3] > 90;
         let y0 = N, y1 = -1; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (on(x, y)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
         const a = Math.round(y0 + (y1 - y0) * .2), b = Math.round(y0 + (y1 - y0) * .58);
         for (let y = a; y < b; y++) for (let x = 0; x < N; x++) if (on(x, y)) { if (!r.l || x < r.l.x) r.l = { x, y }; if (!r.r || x > r.r.x) r.r = { x, y } }
@@ -2184,7 +2184,7 @@
         if (f1 > f0) r.f = { x: (f0 + f1 + 1) / 2 / N, y: (y1 - (y1 - y0) * .045) / N };
         for (const k of ['l', 'r']) if (r[k]) r[k] = { x: (r[k].x + .5) / N, y: (r[k].y + .5) / N };
       } catch (e) { }
-      REACH.set(img, r);
+      all[key] = r;
     }
     return { hand: faceLeft ? r.l : r.r, feet: r.f };
   }
@@ -2408,6 +2408,30 @@
   /* v98.601 · defeated loot pumpkins: visible 1.6 s (the pop), fade out over 0.9 s, then gone */
   const lootFade = (u, T, t) => (u.hp <= 0 && T.loot && u.deadAt && t > u.deadAt) ? Math.max(0, Math.min(1, 1 - ((t - u.deadAt) - 1600) / 900)) : 1;
   const lootGone = (u, T, t) => u.hp <= 0 && T.loot && u.deadAt && t > u.deadAt && (t - u.deadAt) > 2500;
+  /* v98.1599 · where a MONSTER's spell gathers and leaves from (user, 24 Dec 2026: the dragon's fire starts in its mouth, a held-out hand at the finger tips, a staff at its head).
+     Read off the pictures, 0–1 of the frame as it is shown facing RIGHT (SE / NE; SW / NW mirror it): [view-pose] → one point per frame of the clip. A monster without a row = the farthest point of its figure on the side it faces (reachOf). */
+  const CAST_AT = {
+    byrexael: { 'se-windup': [[.80, .354]], 'se-strike': [[.832, .407]], 'ne-windup': [[.82, .30]], 'ne-strike': [[.826, .324]] },   /* mouth */
+    hunger: { 'se-windup': [[.76, .50]], 'se-strike': [[.71, .46]], 'ne-windup': [[.76, .40]], 'ne-strike': [[.72, .38]] },   /* the maw */
+    frostQueen: { 'se-windup': [[.40, .165], [.39, .16]], 'se-strike': [[.865, .69]], 'ne-windup': [[.86, .185], [.82, .13]], 'ne-strike': [[.82, .13], [.875, .285]] },   /* head of the staff */
+    treant: { 'se-windup': [[.67, .55], [.70, .40]], 'se-strike': [[.76, .55], [.72, .64]], 'ne-windup': [[.69, .62], [.71, .61]], 'ne-strike': [[.75, .29], [.73, .61]] },   /* the reaching hand */
+    frostWolf: { 'se-windup': [[.90, .655], [.84, .87]], 'se-strike': [[.84, .87], [.92, .605]], 'ne-windup': [[.98, .29], [.885, .325]], 'ne-strike': [[.885, .325], [.90, .42]] },   /* muzzle */
+    iceStag: { se: [[.83, .44]], ne: [[.81, .43]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]] },   /* muzzle · one still picture per side */
+    sporeCap: { 'se-windup': [[.65, .47]], 'se-strike': [[.80, .47]], 'ne-windup': [[.70, .44]], 'ne-strike': [[.76, .45]] },   /* front edge of the cap */
+    wisp: { 'se-windup': [[.55, .75]], 'se-strike': [[.72, .81]], 'ne-windup': [[.43, .75]], 'ne-strike': [[.27, .81]] },   /* the bright core */
+    snowOwl: { 'se-windup': [[.59, .72]], 'se-strike': [[.61, .72]], 'ne-windup': [[.60, .62]], 'ne-strike': [[.645, .71]] },   /* beak */
+    gull: { 'se-windup': [[.65, .585], [.72, .595]], 'se-strike': [[.67, .59], [.75, .65]], 'ne-windup': [[.53, .31], [.55, .30]], 'ne-strike': [[.55, .27], [.595, .29]] }   /* beak */
+  };
+  /* f = { img, sx, sy, sw, sh (the frame in its sheet), flip (drawn mirrored), left, top, w, h (from the ground point), pose, frame } */
+  function noteCast(u, kind, f) {
+    if (u.hp <= 0 || !['windup', 'strike', 'cast', 'guard'].includes(u.pose)) { u._palm = null; return }
+    const view = ['NE', 'NW'].includes(u.dir) ? 'ne' : 'se', left = ['SW', 'NW'].includes(u.dir), R = CAST_AT[kind], row = R && (R[view + '-' + f.pose] || R[view]); let q = null;
+    if (row) { const [x, y] = row[Math.min(f.frame || 0, row.length - 1)]; q = { x: left ? 1 - x : x, y } }
+    else { const h = reachOf(f.img, left !== !!f.flip, f).hand; if (h) q = { x: f.flip ? 1 - h.x : h.x, y: h.y } }
+    if (!q) { u._palm = null; return }
+    const x0 = f.flip ? -f.left - f.w : f.left;   /* left edge of the picture as it is shown */
+    u._palm = { x: x0 + q.x * f.w, y: f.top + q.y * f.h };
+  }
   function drawMonster(g, u, t) {
     const p0 = project(u.vu, u.vv); if (u.mipForm) return drawMip(g, u, p0, t); const v = { walking: u.walking, hitUntil: u.hitUntil || 0, guardUntil: 0, pose: u.pose };
     const sk = u.artKind || u.evoShow || u.kind, T = MON[sk] || MT, kind = MON[sk] ? sk : MK, mid = 'm:' + kind;   /* v98.320 · ONE size per species in the ⚖ Scale Lineup — a boss is the same picture, so it uses the same row (no separate boss row, no hidden multiplier) */   /* v98.58: evoShow = the old form until the flash */
@@ -2432,6 +2456,7 @@
     if (af) {
       const h = UNIT * CharSize.MON.base * CharSize.MON.k * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * monNorm(kind, T) * (af.renderHeight || 1) * (window.CharScaleAdjust?.poseFactor('enemy:' + kind, String(af.clipId || '').split('-').pop() || 'idle', null, u.dir) || 1), w = h * af.sw / af.sh, pv = af.pivot || [.5, .95]; shadow(g, p0, shR, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, left: -w * pv[0], top: -h * pv[1] - lift, w, h, flip: !!af.flip, lift });   /* v98.1005 · the size set for this pose in 📐 เรียงท่า (entity enemy:<kind>) */
       u._mh = h * (af.barHeight || .85); evoAura(g, u, p, h, t);
+      noteCast(u, T.artAs || kind, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, flip: !!af.flip, left: -w * pv[0], top: -h * pv[1] - lift, w, h, pose: af.pose, frame: af.frame });
       const ex = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? Math.sin(t * .09) * 3 : 0;
       g.save(); g.translate(p.x + ex, p.y); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
       const ai = u.variant || u.leader ? window.JobLook?.tint(af.image, JobLook.VARIANT[u.variant || 'elite']) || af.image : T.tint ? window.JobLook?.tint(af.image, T.tint) || af.image : af.image;   /* v97.26 · J6 */
@@ -2443,6 +2468,7 @@
     const back = ['NE', 'NW'].includes(u.dir), i = im('assets/enemies/' + T.img + (back ? '-back' : '') + '.webp') || im('assets/enemies/' + T.img + '.webp'); if (!i) return shadow(g, p0, shR);
     const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight; shadow(g, p0, shR, u.hp > 0 ? { img: i, left: -w / 2, top: -h - lift, w, h, flip: ['SE', 'NE'].includes(u.dir), lift } : null);
     u._mh = h; evoAura(g, u, p, h, t);
+    noteCast(u, kind, { img: i, flip: ['SE', 'NE'].includes(u.dir), left: -w / 2, top: -h - lift, w, h, pose: u.pose });
     g.save(); g.translate(p.x + ((u.hitUntil || 0) > t ? Math.sin(t * .08) * 4 : 0), p.y); if (['SE', 'NE'].includes(u.dir)) g.scale(-1, 1); if (u.hp <= 0) { g.rotate(Math.PI * .4); g.globalAlpha = .5 }
     g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
   }
