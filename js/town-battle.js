@@ -689,7 +689,7 @@
       d.classList.remove('min'); try { localStorage.removeItem('projectA.fbHudMin') } catch (e) { } }   /* v98.1100 · no fold button: the HUD is compact already */
   }
   const loudCard = id => !!SCENE?.noise && window.SetPieces.loud(FB.CARD[id]);
-  function noiseLine() { const S = SCENE?.noise; if (!S) return ''; const N = st.noise || { n: 0, mill: 0 }, dead = !st.units.some(u => u.kind === 'alarmHorn' && u.hp > 0);
+  function noiseLine() { const S = SCENE?.noise; if (!S) return ''; const N = st.noise || { n: S.start || 0, mill: 0 }, dead = !st.units.some(u => u.kind === 'alarmHorn' && u.hp > 0);
     return `<div id="fbNoise" style="margin-top:4px;font-size:13px;color:${!dead && !N.mill && N.n >= S.max ? '#ff9a8a' : '#ffe2a8'}">🔔 เสียง ${dead ? 'แตรพังแล้ว ไม่มีผล' : '●'.repeat(N.n) + '○'.repeat(S.max - N.n) + (N.mill ? ' · โม่กลบเสียง ' + N.mill + ' รอบ' : N.n >= S.max ? ' · แตรจะดังรอบหน้า' : '')}</div>` }
   function hudSync() { return withHeld(hudSyncNow) }
   function hudSyncNow() {
@@ -2568,7 +2568,7 @@
       OV(c.u, c.v, () => { polyC(g, c.u, c.v); if (!P) { g.fillStyle = `rgba(80,190,255,${.24 + .2 * pul})`; g.fill() } g.strokeStyle = '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
       if (P) { const i = im('assets/enemies/mine-timber.webp'), w = cellW(c.u, c.v) * 1.5; if (i) { g.save(); if (P.hp < SCENE.shore.wood) g.filter = 'brightness(.7) saturate(.7)'; g.drawImage(i, p.x - w / 2, p.y - w * .84, w, w); g.restore() } } }
     /* v98.1594 · a guarded store (js/set-pieces.js sc.noise): the mill's lever and the two doors */
-    if (SCENE?.noise) for (const c of [{ ...SCENE.noise.lever, lever: 1 }, ...SCENE.noise.doors]) { const N = st.noise, done = c.lever ? N?.mill > 0 : N?.barred[c.id], pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
+    if (SCENE?.noise) for (const c of [...(SCENE.noise.lever ? [{ ...SCENE.noise.lever, lever: 1 }] : []), ...SCENE.noise.doors]) { const N = st.noise, done = c.lever ? N?.mill > 0 : N?.barred[c.id], pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
       OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = done ? 'rgba(90,220,130,.22)' : `rgba(80,190,255,${.24 + .2 * pul})`; g.fill(); g.strokeStyle = done ? '#9df0b4' : '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
       const s = c.lever ? (done ? 'โม่หมุน ' + N.mill : 'คันโม่') : (done ? 'ลงกลอนแล้ว' : c.name); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5) }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
