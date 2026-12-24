@@ -1,0 +1,780 @@
+{
+ "ash": {
+  "front": {
+   "walk": 95
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 94
+  }
+ },
+ "berg": {
+  "front": {
+   "walk": 100,
+   "guard": 103,
+   "hit": 113,
+   "windup": 105,
+   "strike": 108,
+   "sword windup": 99,
+   "sword strike": 99,
+   "thrust windup": 101,
+   "thrust strike": 98,
+   "hammer windup": 102,
+   "hammer strike": 95,
+   "spear windup": 101,
+   "spear strike": 100
+  },
+  "rear": {
+   "stand": 98,
+   "walk": 99,
+   "guard": 102,
+   "hit": 106,
+   "windup": 105,
+   "strike": 105,
+   "sword windup": 99,
+   "sword strike": 98,
+   "thrust windup": 97,
+   "thrust strike": 98,
+   "hammer windup": 100,
+   "hammer strike": 97,
+   "spear windup": 99,
+   "spear strike": 99
+  }
+ },
+ "bram": {
+  "front": {
+   "walk": 101,
+   "guard": 96,
+   "hit": 103,
+   "windup": 94,
+   "strike": 99,
+   "sword windup": 99,
+   "sword strike": 101,
+   "thrust windup": 100,
+   "thrust strike": 108,
+   "hammer windup": 103,
+   "hammer strike": 107,
+   "spear windup": 104,
+   "spear strike": 97,
+   "cast-ready": 95,
+   "cast-release": 99,
+   "slash-1": 101,
+   "slash-2": 101,
+   "slash-3": 101,
+   "slash-4": 101,
+   "slash2-1": 97,
+   "slash2-2": 98,
+   "slash2-3": 101,
+   "slash2-4": 98
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 98,
+   "guard": 95,
+   "hit": 103,
+   "windup": 95,
+   "strike": 104,
+   "sword windup": 104,
+   "sword strike": 106,
+   "thrust windup": 100,
+   "thrust strike": 109,
+   "hammer windup": 104,
+   "hammer strike": 108,
+   "spear windup": 102,
+   "spear strike": 93,
+   "cast-ready": 97,
+   "cast-release": 102,
+   "slash-1": 98,
+   "slash-2": 103,
+   "slash-3": 101,
+   "slash-4": 103,
+   "slash2-1": 98,
+   "slash2-2": 97,
+   "slash2-3": 99,
+   "slash2-4": 101
+  }
+ },
+ "bryn": {
+  "front": {
+   "walk": 101
+  },
+  "rear": {
+   "stand": 101,
+   "walk": 93
+  }
+ },
+ "darren": {
+  "front": {
+   "walk": 101
+  }
+ },
+ "ella": {
+  "front": {
+   "walk": 99
+  },
+  "rear": {
+   "stand": 95,
+   "walk": 100
+  }
+ },
+ "finn": {
+  "front": {
+   "walk": 105
+  },
+  "rear": {
+   "stand": 96,
+   "walk": 105
+  }
+ },
+ "graven": {
+  "front": {
+   "walk": 97
+  },
+  "rear": {
+   "stand": 100,
+   "walk": 96
+  }
+ },
+ "guard": {
+  "front": {
+   "walk": 100
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 98
+  }
+ },
+ "gus": {
+  "front": {
+   "walk": 100
+  },
+  "rear": {
+   "stand": 98,
+   "walk": 96
+  }
+ },
+ "helga": {
+  "front": {
+   "walk": 101
+  }
+ },
+ "hilda": {
+  "front": {
+   "walk": 101
+  },
+  "rear": {
+   "stand": 98,
+   "walk": 102
+  }
+ },
+ "hugo": {
+  "front": {
+   "walk": 106
+  },
+  "rear": {
+   "stand": 100,
+   "walk": 104
+  }
+ },
+ "ingrid": {
+  "front": {
+   "walk": 100
+  }
+ },
+ "joe": {
+  "front": {
+   "walk": 96
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 99
+  }
+ },
+ "ken": {
+  "front": {
+   "walk": 99
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 98
+  }
+ },
+ "kier": {
+  "front": {
+   "walk": 93,
+   "guard": 100,
+   "hit": 106,
+   "windup": 94,
+   "strike": 98,
+   "slash-1": 100,
+   "slash-2": 101,
+   "slash-3": 100,
+   "slash-4": 93,
+   "slash2-1": 100,
+   "slash2-2": 101,
+   "slash2-3": 97,
+   "slash2-4": 94,
+   "thrust-1": 98,
+   "thrust-2": 98,
+   "thrust-3": 99,
+   "thrust-4": 96,
+   "thrust2-1": 102,
+   "thrust2-2": 104,
+   "thrust2-3": 105,
+   "thrust2-4": 101
+  },
+  "rear": {
+   "stand": 95,
+   "walk": 99,
+   "guard": 106,
+   "hit": 111,
+   "windup": 103,
+   "strike": 102
+  }
+ },
+ "lin": {
+  "front": {
+   "walk": 109
+  },
+  "rear": {
+   "stand": 102,
+   "walk": 111
+  }
+ },
+ "luna": {
+  "front": {
+   "walk": 98,
+   "guard": 93,
+   "hit": 98,
+   "windup": 92,
+   "strike": 94,
+   "sword windup": 97,
+   "sword strike": 95,
+   "thrust windup": 97,
+   "thrust strike": 98,
+   "hammer windup": 100,
+   "hammer strike": 97,
+   "spear windup": 97,
+   "spear strike": 100,
+   "thrust-1": 96,
+   "thrust-2": 98,
+   "thrust-3": 101,
+   "thrust-4": 97,
+   "thrust2-1": 96,
+   "thrust2-2": 99,
+   "thrust2-3": 102,
+   "thrust2-4": 97
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 92,
+   "guard": 97,
+   "hit": 101,
+   "windup": 99,
+   "strike": 97,
+   "sword windup": 98,
+   "sword strike": 102,
+   "thrust windup": 101,
+   "thrust strike": 101,
+   "hammer windup": 101,
+   "hammer strike": 100,
+   "spear windup": 99,
+   "spear strike": 98
+  }
+ },
+ "marta": {
+  "front": {
+   "walk": 97
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 93
+  }
+ },
+ "may": {
+  "front": {
+   "walk": 99
+  },
+  "rear": {
+   "stand": 101,
+   "walk": 94
+  }
+ },
+ "mil": {
+  "front": {
+   "walk": 99,
+   "guard": 95,
+   "hit": 99,
+   "windup": 95,
+   "strike": 95,
+   "sword windup": 92,
+   "sword strike": 93,
+   "thrust windup": 93,
+   "thrust strike": 94,
+   "hammer windup": 96,
+   "hammer strike": 93,
+   "spear windup": 95,
+   "spear strike": 94,
+   "slash-1": 96,
+   "slash-2": 99,
+   "slash-3": 102,
+   "slash-4": 97,
+   "thrust-1": 96,
+   "thrust-2": 99,
+   "thrust-3": 102,
+   "thrust-4": 99
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 93,
+   "guard": 97,
+   "hit": 101,
+   "windup": 94,
+   "strike": 98,
+   "sword windup": 96,
+   "sword strike": 97,
+   "thrust windup": 99,
+   "thrust strike": 99,
+   "hammer windup": 97,
+   "hammer strike": 96,
+   "spear windup": 95,
+   "spear strike": 98
+  }
+ },
+ "mira": {
+  "front": {
+   "walk": 107
+  },
+  "rear": {
+   "stand": 101,
+   "walk": 100
+  }
+ },
+ "mother": {
+  "front": {
+   "walk": 94
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 96
+  }
+ },
+ "nadia": {
+  "front": {
+   "walk": 100,
+   "guard": 101,
+   "hit": 108,
+   "windup": 97,
+   "strike": 107,
+   "sword windup": 96,
+   "sword strike": 97,
+   "thrust windup": 96,
+   "thrust strike": 96,
+   "hammer windup": 98,
+   "hammer strike": 96,
+   "spear windup": 94,
+   "spear strike": 98
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 102,
+   "guard": 105,
+   "hit": 110,
+   "windup": 97,
+   "strike": 108,
+   "sword windup": 98,
+   "sword strike": 99,
+   "thrust windup": 98,
+   "thrust strike": 101,
+   "hammer windup": 100,
+   "hammer strike": 101,
+   "spear windup": 101,
+   "spear strike": 100
+  }
+ },
+ "olwen": {
+  "front": {
+   "walk": 103,
+   "guard": 100,
+   "hit": 105,
+   "windup": 102,
+   "strike": 102,
+   "sword windup": 101,
+   "sword strike": 98,
+   "thrust windup": 97,
+   "thrust strike": 97,
+   "hammer windup": 97,
+   "hammer strike": 95,
+   "spear windup": 99,
+   "spear strike": 99
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 103,
+   "guard": 95,
+   "hit": 100,
+   "windup": 101,
+   "strike": 95,
+   "sword windup": 100,
+   "sword strike": 103,
+   "thrust windup": 97,
+   "thrust strike": 97,
+   "hammer windup": 100,
+   "hammer strike": 99,
+   "spear windup": 101,
+   "spear strike": 100
+  }
+ },
+ "oren": {
+  "front": {
+   "walk": 103
+  },
+  "rear": {
+   "stand": 101,
+   "walk": 100
+  }
+ },
+ "orla": {
+  "front": {
+   "walk": 101,
+   "guard": 111,
+   "hit": 111,
+   "windup": 106,
+   "strike": 106,
+   "sword windup": 100,
+   "sword strike": 102,
+   "thrust windup": 98,
+   "thrust strike": 101,
+   "hammer windup": 99,
+   "hammer strike": 98,
+   "spear windup": 100,
+   "spear strike": 98
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 99,
+   "guard": 101,
+   "hit": 107,
+   "windup": 99,
+   "strike": 102,
+   "sword windup": 101,
+   "sword strike": 98,
+   "thrust windup": 98,
+   "thrust strike": 100,
+   "hammer windup": 98,
+   "hammer strike": 98,
+   "spear windup": 101,
+   "spear strike": 99
+  }
+ },
+ "pell": {
+  "front": {
+   "walk": 104
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 104
+  }
+ },
+ "pim": {
+  "front": {
+   "walk": 98
+  },
+  "rear": {
+   "stand": 100,
+   "walk": 98
+  }
+ },
+ "pip": {
+  "front": {
+   "walk": 96
+  },
+  "rear": {
+   "stand": 100,
+   "walk": 95
+  }
+ },
+ "ren": {
+  "front": {
+   "walk": 104,
+   "guard": 96,
+   "hit": 101,
+   "windup": 97,
+   "strike": 97,
+   "sword windup": 95,
+   "sword strike": 95,
+   "thrust windup": 93,
+   "thrust strike": 94,
+   "hammer windup": 95,
+   "hammer strike": 91,
+   "spear windup": 97,
+   "spear strike": 94
+  },
+  "rear": {
+   "stand": 98,
+   "walk": 101,
+   "guard": 100,
+   "hit": 103,
+   "windup": 98,
+   "strike": 100,
+   "sword windup": 97,
+   "sword strike": 99,
+   "thrust windup": 97,
+   "thrust strike": 98,
+   "hammer windup": 98,
+   "hammer strike": 96,
+   "spear windup": 97,
+   "spear strike": 95
+  }
+ },
+ "saf": {
+  "front": {
+   "walk": 104
+  },
+  "rear": {
+   "stand": 101,
+   "walk": 96
+  }
+ },
+ "shep": {
+  "front": {
+   "walk": 103
+  },
+  "rear": {
+   "stand": 96,
+   "walk": 102
+  }
+ },
+ "sigrid": {
+  "front": {
+   "walk": 99,
+   "guard": 98,
+   "hit": 107,
+   "windup": 104,
+   "strike": 100,
+   "sword windup": 95,
+   "sword strike": 94,
+   "thrust windup": 96,
+   "thrust strike": 94,
+   "hammer windup": 98,
+   "hammer strike": 93,
+   "spear windup": 98,
+   "spear strike": 98
+  },
+  "rear": {
+   "stand": 100,
+   "walk": 96,
+   "guard": 100,
+   "hit": 103,
+   "windup": 99,
+   "strike": 103,
+   "sword windup": 96,
+   "sword strike": 92,
+   "thrust windup": 92,
+   "thrust strike": 92,
+   "hammer windup": 97,
+   "hammer strike": 92,
+   "spear windup": 93,
+   "spear strike": 93
+  }
+ },
+ "tess": {
+  "front": {
+   "walk": 94
+  },
+  "rear": {
+   "stand": 99,
+   "walk": 90
+  }
+ },
+ "tom": {
+  "front": {
+   "walk": 92
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 96
+  }
+ },
+ "vera": {
+  "front": {
+   "walk": 101
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 101
+  }
+ },
+ "hero-male": {
+  "front": {
+   "walk": 98,
+   "guard": 104,
+   "hit": 107,
+   "windup": 102,
+   "strike": 104,
+   "attack/bowdraw": 113,
+   "attack/read": 107,
+   "attack/slash-1": 105,
+   "attack/slash-2": 106,
+   "attack/slash-3": 108,
+   "attack/slash-4": 103,
+   "attack/slash2-1": 108,
+   "attack/slash2-2": 107,
+   "attack/slash2-3": 104,
+   "attack/slash2-4": 106,
+   "attack/thrust-1": 105,
+   "attack/thrust-2": 103,
+   "attack/thrust-3": 106,
+   "attack/thrust-4": 106,
+   "attack/thrust2-1": 105,
+   "attack/thrust2-2": 107,
+   "attack/thrust2-3": 111,
+   "attack/thrust2-4": 112,
+   "cast/cast-1": 106,
+   "cast/cast-2": 108,
+   "cast/orb-cast": 106,
+   "cast/tome-cast": 99,
+   "cast/wand-cast": 108,
+   "stance/bow": 107,
+   "stance/dual": 101,
+   "stance/heavy": 95,
+   "stance/long": 106,
+   "stance/one-hand-orb": 101,
+   "stance/one-hand-shield": 94,
+   "stance/one-hand": 98,
+   "stance/one-hand-tome": 101,
+   "stance/orb": 98,
+   "stance/tome": 93,
+   "stance/unarmed": 102,
+   "stance/wand": 98,
+   "victory/victory-1": 102,
+   "victory/victory-2": 105,
+   "village/crouch": 81,
+   "village/hips": 96,
+   "village/look-left": 96,
+   "village/look-right": 96,
+   "village/stretch": 101,
+   "village/yawn": 98,
+   "idle/item-use": 100,
+   "idle/look-left": 99,
+   "idle/look-right": 99,
+   "idle/weight-shift": 94
+  },
+  "rear": {
+   "stand": 97,
+   "walk": 95,
+   "guard": 103,
+   "hit": 108,
+   "windup": 102,
+   "strike": 104,
+   "attack/bowdraw": 110,
+   "attack/read": 107,
+   "attack/slash-1": 101,
+   "attack/slash-2": 106,
+   "attack/slash-3": 108,
+   "attack/slash-4": 104,
+   "attack/slash2-1": 107,
+   "attack/slash2-2": 111,
+   "attack/slash2-3": 105,
+   "attack/slash2-4": 101,
+   "attack/strike": 96,
+   "attack/thrust-1": 110,
+   "attack/thrust-2": 106,
+   "attack/thrust-3": 106,
+   "attack/thrust-4": 109,
+   "attack/thrust2-1": 98,
+   "attack/thrust2-2": 96,
+   "attack/thrust2-3": 102,
+   "attack/thrust2-4": 102,
+   "attack/windup": 94,
+   "cast/cast-1": 105,
+   "cast/cast-2": 112,
+   "cast/orb-cast": 97,
+   "cast/tome-cast": 99,
+   "cast/wand-cast": 97,
+   "stance/bow": 102,
+   "stance/dual": 101,
+   "stance/heavy": 97,
+   "stance/long": 102,
+   "stance/one-hand": 97,
+   "stance/one-hand-orb": 101,
+   "stance/one-hand-shield": 101,
+   "stance/one-hand-tome": 99,
+   "stance/orb": 96,
+   "stance/tome": 96,
+   "stance/unarmed": 100,
+   "stance/wand": 96,
+   "victory/victory-1": 108,
+   "victory/victory-2": 97,
+   "village/crouch": 79,
+   "village/hips": 95,
+   "village/look-left": 96,
+   "village/look-right": 96,
+   "village/stretch": 99,
+   "village/yawn": 97,
+   "idle/item-use": 98,
+   "idle/weight-shift": 94
+  }
+ },
+ "hero-female": {
+  "front": {
+   "walk": 104,
+   "guard": 103,
+   "hit": 105,
+   "windup": 104,
+   "strike": 104,
+   "attack/slash-1": 99,
+   "attack/slash-2": 102,
+   "attack/slash-3": 99,
+   "attack/slash-4": 101,
+   "attack/slash2-1": 101,
+   "attack/slash2-2": 94,
+   "attack/slash2-3": 99,
+   "attack/slash2-4": 99,
+   "attack/thrust-1": 95,
+   "attack/thrust-2": 98,
+   "attack/thrust-3": 99,
+   "attack/thrust-4": 97,
+   "attack/thrust2-1": 98,
+   "attack/thrust2-2": 100,
+   "attack/thrust2-3": 102,
+   "attack/thrust2-4": 99,
+   "stance/heavy": 101,
+   "stance/long": 103,
+   "stance/one-hand": 103,
+   "stance/unarmed": 102,
+   "victory/victory-1": 107,
+   "victory/victory-2": 107,
+   "village/crouch": 83,
+   "village/hips": 101,
+   "village/look-left": 102,
+   "village/look-right": 100,
+   "village/stretch": 104,
+   "village/yawn": 102,
+   "idle/item-use": 102,
+   "idle/weight-shift": 101
+  },
+  "rear": {
+   "stand": 103,
+   "walk": 99,
+   "guard": 101,
+   "hit": 104,
+   "windup": 103,
+   "strike": 106,
+   "stance/heavy": 101,
+   "stance/long": 102,
+   "stance/one-hand": 102,
+   "stance/unarmed": 102,
+   "victory/victory-1": 106,
+   "victory/victory-2": 105,
+   "village/crouch": 84,
+   "village/hips": 96,
+   "village/look-left": 100,
+   "village/look-right": 101,
+   "village/stretch": 99,
+   "village/yawn": 97,
+   "idle/item-use": 104,
+   "idle/weight-shift": 100
+  }
+ }
+}
