@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4533 ไฟล์ (350.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4276 ไฟล์ (345.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,11 +17,11 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 987 | 25.3 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
-| 👥 ชาวบ้าน / NPC | 794 | 16.1 MB | `assets/village-town` 793 · `assets/generated-village` 1 | 453 | 34 |
+| 🧑‍🎤 ตัวเอก | 987 | 25.2 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
+| 👥 ชาวบ้าน / NPC | 537 | 11.3 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 34 |
 | 🤝 เพื่อนร่วมทีม | 360 | 9.3 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 6 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 12.5 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 12.6 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
 | 🃏 การ์ด | 280 | 51.6 MB | `assets/cards` 278 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 317 | 13.5 MB | `assets/icons` 138 · `assets/ui` 137 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 51 | 28.2 MB | `assets/village-town` 47 · `assets/objects` 4 | 3 | 2 |
@@ -48,7 +48,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 👥 ชาวบ้าน / NPC
-- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 793
+- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 536
 - พนักงานร้านและกิลด์ (atlas) — 1
 
 ### 🤝 เพื่อนร่วมทีม

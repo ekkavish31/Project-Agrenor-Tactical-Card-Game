@@ -62705,7 +62705,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mira-sw-walk1",
@@ -62726,7 +62726,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mira-ne-stand",
@@ -62746,7 +62746,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mira-ne-walk1",
@@ -62767,7 +62767,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mira-se-stand",
@@ -62787,7 +62787,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mira-se-walk1",
@@ -62827,7 +62827,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mira-nw-walk1",
@@ -62866,7 +62866,8 @@
     "id": "npc:joe",
     "name": "ชาวประมงโจ",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-joe-sw-walk1",
@@ -62886,7 +62887,8 @@
     "id": "npc:joe",
     "name": "ชาวประมงโจ",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-joe-ne-stand",
@@ -62905,7 +62907,8 @@
     "id": "npc:joe",
     "name": "ชาวประมงโจ",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-joe-ne-walk1",
@@ -62925,7 +62928,8 @@
     "id": "npc:joe",
     "name": "ชาวประมงโจ",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-joe-se-stand",
@@ -63023,7 +63027,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-ella-sw-walk1",
@@ -63044,7 +63048,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-ella-ne-stand",
@@ -63064,7 +63068,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-ella-ne-walk1",
@@ -63085,7 +63089,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-ella-se-stand",
@@ -63105,7 +63109,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-ella-se-walk1",
@@ -63145,7 +63149,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-ella-nw-walk1",
@@ -63511,7 +63515,7 @@
     "name": "ยามดอร์ก",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk1",
@@ -63533,7 +63537,7 @@
     "group": "npcs"
    },
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-stand",
@@ -63553,7 +63557,7 @@
     "name": "ยามดอร์ก",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk1",
@@ -63575,7 +63579,7 @@
     "group": "npcs"
    },
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-stand",
@@ -63595,7 +63599,7 @@
     "name": "ยามดอร์ก",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk1",
@@ -63617,7 +63621,7 @@
     "group": "npcs"
    },
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-stand",
@@ -63637,7 +63641,7 @@
     "name": "ยามดอร์ก",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk1",
@@ -63659,7 +63663,7 @@
     "group": "npcs"
    },
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-sw-stand",
@@ -63679,7 +63683,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155350"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-sw-walk1",
@@ -63699,7 +63703,8 @@
     "id": "npc:hilda",
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-ne-stand",
@@ -63719,7 +63724,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261123-155541"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-ne-walk1",
@@ -63739,7 +63744,8 @@
     "id": "npc:hilda",
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-se-stand",
@@ -63759,7 +63765,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4e9t"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-se-walk1",
@@ -63799,7 +63805,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "mwke4jfw"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-hilda-nw-walk1",
@@ -63998,7 +64004,8 @@
     "id": "npc:marta",
     "name": "มาร์ธา (เขากวางทอง)",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-marta-sw-walk1",
@@ -64018,7 +64025,8 @@
     "id": "npc:marta",
     "name": "มาร์ธา (เขากวางทอง)",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-marta-ne-stand",
@@ -64037,7 +64045,8 @@
     "id": "npc:marta",
     "name": "มาร์ธา (เขากวางทอง)",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-marta-ne-walk1",
@@ -64057,7 +64066,8 @@
     "id": "npc:marta",
     "name": "มาร์ธา (เขากวางทอง)",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-marta-se-stand",
@@ -64155,7 +64165,7 @@
     "name": "หมอยาซาฟ",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-saf-sw-walk1",
@@ -64176,7 +64186,7 @@
     "name": "หมอยาซาฟ",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-saf-ne-stand",
@@ -64196,7 +64206,7 @@
     "name": "หมอยาซาฟ",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-saf-ne-walk1",
@@ -64217,7 +64227,7 @@
     "name": "หมอยาซาฟ",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-saf-se-stand",
@@ -64315,7 +64325,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk1",
@@ -64336,7 +64346,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "ms": 100
   },
   {
@@ -64357,7 +64367,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk1",
@@ -64378,7 +64388,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "ms": 100
   },
   {
@@ -64399,7 +64409,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk1",
@@ -64420,7 +64430,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "ms": 100
   },
   {
@@ -64441,7 +64451,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk1",
@@ -64462,7 +64472,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "ms": 100
   },
   {
@@ -64596,7 +64606,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · ยืน",
    "studioOwner": {
     "id": "npc:ken",
@@ -64627,7 +64637,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · ยืน",
    "studioOwner": {
     "id": "npc:ken",
@@ -64659,7 +64669,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · ยืน",
    "studioOwner": {
     "id": "npc:shep",
@@ -64690,7 +64700,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · ยืน",
    "studioOwner": {
     "id": "npc:shep",
@@ -64900,7 +64910,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · ยืน",
    "studioOwner": {
     "id": "npc:ken",
@@ -64931,7 +64941,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · ยืน",
    "studioOwner": {
     "id": "npc:ken",
@@ -64963,7 +64973,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · ยืน",
    "studioOwner": {
     "id": "npc:shep",
@@ -64994,7 +65004,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · ยืน",
    "studioOwner": {
     "id": "npc:shep",
@@ -65314,7 +65324,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · ยืน",
    "studioOwner": {
     "id": "npc:graven",
@@ -65345,7 +65355,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · ยืน",
    "studioOwner": {
     "id": "npc:graven",
@@ -65377,7 +65387,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · ยืน",
    "studioOwner": {
     "id": "npc:tess",
@@ -65408,7 +65418,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · ยืน",
    "studioOwner": {
     "id": "npc:tess",
@@ -65629,7 +65639,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · ยืน",
    "studioOwner": {
     "id": "npc:graven",
@@ -65660,7 +65670,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · ยืน",
    "studioOwner": {
     "id": "npc:graven",
@@ -65692,7 +65702,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · ยืน",
    "studioOwner": {
     "id": "npc:tess",
@@ -65723,7 +65733,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · ยืน",
    "studioOwner": {
     "id": "npc:tess",
@@ -66347,7 +66357,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66382,7 +66392,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66418,7 +66428,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66453,7 +66463,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66702,7 +66712,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66737,7 +66747,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เคน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:ken",
@@ -66773,7 +66783,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66808,7 +66818,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC ปิแอร์ · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:shep",
@@ -66915,7 +66925,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:graven",
@@ -66951,7 +66961,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:graven",
@@ -66988,7 +66998,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:tess",
@@ -67024,7 +67034,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:tess",
@@ -67274,7 +67284,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:graven",
@@ -67310,7 +67320,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1624",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เกรเวน · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:graven",
@@ -67347,7 +67357,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:tess",
@@ -67383,7 +67393,7 @@
     0.5,
     0.9375
    ],
-   "artRevision": "v98.1621",
+   "artRevision": "v98.1626",
    "usedIn": "NPC เทส · เดินก้าวสั้น",
    "studioOwner": {
     "id": "npc:tess",
@@ -74469,7 +74479,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-2",
@@ -74496,7 +74506,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-3",
@@ -74523,7 +74533,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-4",
@@ -74550,7 +74560,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-5",
@@ -74577,7 +74587,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-6",
@@ -74604,7 +74614,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-7",
@@ -74631,7 +74641,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-8",
@@ -74658,7 +74668,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-9",
@@ -74685,7 +74695,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-10",
@@ -74712,7 +74722,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-11",
@@ -74739,7 +74749,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-sw-walk-mwkd5e3g-12",
@@ -74766,7 +74776,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-1",
@@ -74793,7 +74803,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-2",
@@ -74820,7 +74830,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-3",
@@ -74847,7 +74857,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-4",
@@ -74874,7 +74884,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-5",
@@ -74901,7 +74911,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-6",
@@ -74928,7 +74938,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-7",
@@ -74955,7 +74965,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-8",
@@ -74982,7 +74992,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-9",
@@ -75009,7 +75019,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-10",
@@ -75036,7 +75046,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-11",
@@ -75063,7 +75073,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-se-walk-mwkd5ito-12",
@@ -75090,7 +75100,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-1",
@@ -75117,7 +75127,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-2",
@@ -75144,7 +75154,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-3",
@@ -75171,7 +75181,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-4",
@@ -75198,7 +75208,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-5",
@@ -75225,7 +75235,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-6",
@@ -75252,7 +75262,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-7",
@@ -75279,7 +75289,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-8",
@@ -75306,7 +75316,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-ne-walk-mwkd6te0-9",
@@ -75333,7 +75343,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-1",
@@ -75360,7 +75370,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-2",
@@ -75387,7 +75397,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-3",
@@ -75414,7 +75424,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-4",
@@ -75441,7 +75451,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-5",
@@ -75468,7 +75478,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-6",
@@ -75495,7 +75505,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-7",
@@ -75522,7 +75532,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-8",
@@ -75549,7 +75559,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mira-nw-walk-mwkd6wsu-9",
@@ -75576,7 +75586,7 @@
     "name": "ครูมิรา",
     "group": "npcs"
    },
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "tactics-berg-ne-windup",
@@ -77089,7 +77099,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-2",
@@ -77116,7 +77126,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-3",
@@ -77143,7 +77153,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-4",
@@ -77170,7 +77180,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-5",
@@ -77197,7 +77207,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-6",
@@ -77224,7 +77234,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-7",
@@ -77251,7 +77261,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-8",
@@ -77278,7 +77288,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-9",
@@ -77305,7 +77315,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-10",
@@ -77332,7 +77342,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-11",
@@ -77359,7 +77369,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-sw-walk-mwkdt7a4-12",
@@ -77386,7 +77396,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-1",
@@ -77413,7 +77423,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-2",
@@ -77440,7 +77450,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-3",
@@ -77467,7 +77477,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-4",
@@ -77494,7 +77504,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-5",
@@ -77521,7 +77531,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-6",
@@ -77548,7 +77558,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-7",
@@ -77575,7 +77585,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-8",
@@ -77602,7 +77612,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-9",
@@ -77629,7 +77639,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-10",
@@ -77656,7 +77666,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-11",
@@ -77683,7 +77693,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-se-walk-mwkdtcg4-12",
@@ -77710,7 +77720,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-1",
@@ -77737,7 +77747,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-2",
@@ -77764,7 +77774,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-3",
@@ -77791,7 +77801,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-4",
@@ -77818,7 +77828,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-5",
@@ -77845,7 +77855,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-6",
@@ -77872,7 +77882,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-7",
@@ -77899,7 +77909,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-8",
@@ -77926,7 +77936,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-9",
@@ -77953,7 +77963,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-10",
@@ -77980,7 +77990,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-11",
@@ -78007,7 +78017,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-ne-walk-mwkdtvu1-12",
@@ -78034,7 +78044,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-1",
@@ -78061,7 +78071,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-2",
@@ -78088,7 +78098,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-3",
@@ -78115,7 +78125,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-4",
@@ -78142,7 +78152,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-5",
@@ -78169,7 +78179,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-6",
@@ -78196,7 +78206,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-7",
@@ -78223,7 +78233,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-8",
@@ -78250,7 +78260,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-9",
@@ -78277,7 +78287,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-10",
@@ -78304,7 +78314,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-11",
@@ -78331,7 +78341,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-ella-nw-walk-mwkdtyz7-12",
@@ -78358,7 +78368,7 @@
     "name": "ช่างทอผ้าเอลลา",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-1",
@@ -78385,7 +78395,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-2",
@@ -78412,7 +78422,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-3",
@@ -78439,7 +78449,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-4",
@@ -78466,7 +78476,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-5",
@@ -78493,7 +78503,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-6",
@@ -78520,7 +78530,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-7",
@@ -78547,7 +78557,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-8",
@@ -78574,7 +78584,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-9",
@@ -78601,7 +78611,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-10",
@@ -78628,7 +78638,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-11",
@@ -78655,7 +78665,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-sw-walk-12",
@@ -78682,7 +78692,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-1",
@@ -78709,7 +78719,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-2",
@@ -78736,7 +78746,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-3",
@@ -78763,7 +78773,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-4",
@@ -78790,7 +78800,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-5",
@@ -78817,7 +78827,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-6",
@@ -78844,7 +78854,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-7",
@@ -78871,7 +78881,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-8",
@@ -78898,7 +78908,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-9",
@@ -78925,7 +78935,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-10",
@@ -78952,7 +78962,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-11",
@@ -78979,7 +78989,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-se-walk-12",
@@ -79006,7 +79016,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-1",
@@ -79033,7 +79043,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-2",
@@ -79060,7 +79070,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-3",
@@ -79087,7 +79097,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-4",
@@ -79114,7 +79124,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-5",
@@ -79141,7 +79151,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-6",
@@ -79168,7 +79178,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-7",
@@ -79195,7 +79205,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-8",
@@ -79222,7 +79232,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-9",
@@ -79249,7 +79259,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-10",
@@ -79276,7 +79286,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-11",
@@ -79303,7 +79313,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-ne-walk-12",
@@ -79330,7 +79340,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-1",
@@ -79357,7 +79367,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-2",
@@ -79384,7 +79394,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-3",
@@ -79411,7 +79421,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-4",
@@ -79438,7 +79448,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-5",
@@ -79465,7 +79475,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-6",
@@ -79492,7 +79502,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-7",
@@ -79519,7 +79529,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-8",
@@ -79546,7 +79556,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-9",
@@ -79573,7 +79583,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-10",
@@ -79600,7 +79610,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-11",
@@ -79627,7 +79637,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-hilda-nw-walk-12",
@@ -79654,7 +79664,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-hero-se-walk-mwn3l3p2-5yf6-1",
@@ -82623,7 +82633,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk3",
@@ -82649,7 +82659,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk4",
@@ -82675,7 +82685,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk5",
@@ -82701,7 +82711,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk6",
@@ -82727,7 +82737,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk7",
@@ -82753,7 +82763,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk8",
@@ -82779,7 +82789,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk9",
@@ -82805,7 +82815,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk10",
@@ -82831,7 +82841,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk11",
@@ -82857,7 +82867,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-sw-walk12",
@@ -82883,7 +82893,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk2",
@@ -82909,7 +82919,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk3",
@@ -82935,7 +82945,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk4",
@@ -82961,7 +82971,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk5",
@@ -82987,7 +82997,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk6",
@@ -83013,7 +83023,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk7",
@@ -83039,7 +83049,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk8",
@@ -83065,7 +83075,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk9",
@@ -83091,7 +83101,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk10",
@@ -83117,7 +83127,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk11",
@@ -83143,7 +83153,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-se-walk12",
@@ -83169,7 +83179,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk2",
@@ -83195,7 +83205,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk3",
@@ -83221,7 +83231,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk4",
@@ -83247,7 +83257,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk5",
@@ -83273,7 +83283,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk6",
@@ -83299,7 +83309,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk7",
@@ -83325,7 +83335,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk8",
@@ -83351,7 +83361,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk9",
@@ -83377,7 +83387,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk10",
@@ -83403,7 +83413,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk11",
@@ -83429,7 +83439,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-ne-walk12",
@@ -83455,7 +83465,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk2",
@@ -83481,7 +83491,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk3",
@@ -83507,7 +83517,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk4",
@@ -83533,7 +83543,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk5",
@@ -83559,7 +83569,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk6",
@@ -83585,7 +83595,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk7",
@@ -83611,7 +83621,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk8",
@@ -83637,7 +83647,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk9",
@@ -83663,7 +83673,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk10",
@@ -83689,7 +83699,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk11",
@@ -83715,7 +83725,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-graven-nw-walk12",
@@ -83741,7 +83751,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-berg-sw-walk-mwp0iwga-yc71-1",
@@ -94820,7 +94830,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk3",
@@ -94846,7 +94856,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk4",
@@ -94872,7 +94882,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk5",
@@ -94898,7 +94908,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk6",
@@ -94924,7 +94934,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk7",
@@ -94950,7 +94960,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk8",
@@ -94976,7 +94986,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk9",
@@ -95002,7 +95012,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk10",
@@ -95028,7 +95038,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk11",
@@ -95054,7 +95064,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-sw-walk12",
@@ -95080,7 +95090,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk2",
@@ -95106,7 +95116,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk3",
@@ -95132,7 +95142,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk4",
@@ -95158,7 +95168,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk5",
@@ -95184,7 +95194,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk6",
@@ -95210,7 +95220,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk7",
@@ -95236,7 +95246,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk8",
@@ -95262,7 +95272,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk9",
@@ -95288,7 +95298,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk10",
@@ -95314,7 +95324,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk11",
@@ -95340,7 +95350,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-se-walk12",
@@ -95366,7 +95376,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk2",
@@ -95392,7 +95402,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk3",
@@ -95418,7 +95428,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk4",
@@ -95444,7 +95454,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk5",
@@ -95470,7 +95480,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk6",
@@ -95496,7 +95506,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk7",
@@ -95522,7 +95532,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk8",
@@ -95548,7 +95558,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk9",
@@ -95574,7 +95584,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk10",
@@ -95600,7 +95610,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk11",
@@ -95626,7 +95636,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-ne-walk12",
@@ -95652,7 +95662,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk2",
@@ -95678,7 +95688,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk3",
@@ -95704,7 +95714,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk4",
@@ -95730,7 +95740,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk5",
@@ -95756,7 +95766,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk6",
@@ -95782,7 +95792,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk7",
@@ -95808,7 +95818,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk8",
@@ -95834,7 +95844,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk9",
@@ -95860,7 +95870,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk10",
@@ -95886,7 +95896,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk11",
@@ -95912,7 +95922,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-tess-nw-walk12",
@@ -95938,7 +95948,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-1",
@@ -95965,7 +95975,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-2",
@@ -95992,7 +96002,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-3",
@@ -96019,7 +96029,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-4",
@@ -96046,7 +96056,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-5",
@@ -96073,7 +96083,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-6",
@@ -96100,7 +96110,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-7",
@@ -96127,7 +96137,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-8",
@@ -96154,7 +96164,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-9",
@@ -96181,7 +96191,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-10",
@@ -96208,7 +96218,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-11",
@@ -96235,7 +96245,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-sw-walk-12",
@@ -96262,7 +96272,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-1",
@@ -96289,7 +96299,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-2",
@@ -96316,7 +96326,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-3",
@@ -96343,7 +96353,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-4",
@@ -96370,7 +96380,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-5",
@@ -96397,7 +96407,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-6",
@@ -96424,7 +96434,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-7",
@@ -96451,7 +96461,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-8",
@@ -96478,7 +96488,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-9",
@@ -96505,7 +96515,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-10",
@@ -96532,7 +96542,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-11",
@@ -96559,7 +96569,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-tess-ne-walk-12",
@@ -96586,7 +96596,7 @@
     "name": "เทส",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk2",
@@ -96612,7 +96622,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk3",
@@ -96638,7 +96648,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk4",
@@ -96664,7 +96674,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk5",
@@ -96690,7 +96700,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk6",
@@ -96716,7 +96726,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk7",
@@ -96742,7 +96752,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk8",
@@ -96768,7 +96778,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk9",
@@ -96794,7 +96804,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk10",
@@ -96820,7 +96830,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk11",
@@ -96846,7 +96856,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-sw-walk12",
@@ -96872,7 +96882,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk2",
@@ -96898,7 +96908,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk3",
@@ -96924,7 +96934,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk4",
@@ -96950,7 +96960,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk5",
@@ -96976,7 +96986,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk6",
@@ -97002,7 +97012,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk7",
@@ -97028,7 +97038,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk8",
@@ -97054,7 +97064,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk9",
@@ -97080,7 +97090,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk10",
@@ -97106,7 +97116,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk11",
@@ -97132,7 +97142,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-se-walk12",
@@ -97158,7 +97168,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-1",
@@ -97185,7 +97195,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-2",
@@ -97212,7 +97222,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-3",
@@ -97239,7 +97249,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-4",
@@ -97266,7 +97276,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-5",
@@ -97293,7 +97303,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-6",
@@ -97320,7 +97330,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-7",
@@ -97347,7 +97357,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-8",
@@ -97374,7 +97384,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-9",
@@ -97401,7 +97411,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-10",
@@ -97428,7 +97438,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-11",
@@ -97455,7 +97465,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-sw-walk-12",
@@ -97482,7 +97492,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-1",
@@ -97509,7 +97519,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-2",
@@ -97536,7 +97546,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-3",
@@ -97563,7 +97573,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-4",
@@ -97590,7 +97600,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-5",
@@ -97617,7 +97627,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-6",
@@ -97644,7 +97654,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-7",
@@ -97671,7 +97681,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-8",
@@ -97698,7 +97708,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-9",
@@ -97725,7 +97735,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-10",
@@ -97752,7 +97762,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-11",
@@ -97779,7 +97789,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-se-walk-12",
@@ -97806,7 +97816,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk2",
@@ -97832,7 +97842,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk3",
@@ -97858,7 +97868,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk4",
@@ -97884,7 +97894,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk5",
@@ -97910,7 +97920,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk6",
@@ -97936,7 +97946,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk7",
@@ -97962,7 +97972,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk8",
@@ -97988,7 +97998,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk9",
@@ -98014,7 +98024,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk10",
@@ -98040,7 +98050,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk11",
@@ -98066,7 +98076,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-ne-walk12",
@@ -98092,7 +98102,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk2",
@@ -98118,7 +98128,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk3",
@@ -98144,7 +98154,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk4",
@@ -98170,7 +98180,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk5",
@@ -98196,7 +98206,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk6",
@@ -98222,7 +98232,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk7",
@@ -98248,7 +98258,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk8",
@@ -98274,7 +98284,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk9",
@@ -98300,7 +98310,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk10",
@@ -98326,7 +98336,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk11",
@@ -98352,7 +98362,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-mother-nw-walk12",
@@ -98378,7 +98388,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-1",
@@ -98405,7 +98415,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-2",
@@ -98432,7 +98442,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-3",
@@ -98459,7 +98469,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-4",
@@ -98486,7 +98496,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-5",
@@ -98513,7 +98523,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-6",
@@ -98540,7 +98550,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-7",
@@ -98567,7 +98577,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-8",
@@ -98594,7 +98604,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-9",
@@ -98621,7 +98631,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-10",
@@ -98648,7 +98658,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-11",
@@ -98675,7 +98685,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-ne-walk-12",
@@ -98702,7 +98712,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-1",
@@ -98729,7 +98739,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-2",
@@ -98756,7 +98766,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-3",
@@ -98783,7 +98793,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-4",
@@ -98810,7 +98820,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-5",
@@ -98837,7 +98847,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-6",
@@ -98864,7 +98874,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-7",
@@ -98891,7 +98901,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-8",
@@ -98918,7 +98928,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-9",
@@ -98945,7 +98955,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-10",
@@ -98972,7 +98982,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-11",
@@ -98999,7 +99009,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "studio-ally-mother-nw-walk-12",
@@ -99026,7 +99036,7 @@
     "name": "แม่",
     "group": "npcs"
    },
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "portrait-clerk-neutral",
@@ -101549,7 +101559,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk3",
@@ -101575,7 +101585,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk4",
@@ -101601,7 +101611,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk5",
@@ -101627,7 +101637,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk6",
@@ -101653,7 +101663,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk7",
@@ -101679,7 +101689,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk8",
@@ -101705,7 +101715,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk9",
@@ -101731,7 +101741,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk10",
@@ -101757,7 +101767,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk11",
@@ -101783,7 +101793,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-ne-walk12",
@@ -101809,7 +101819,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk2",
@@ -101835,7 +101845,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk3",
@@ -101861,7 +101871,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk4",
@@ -101887,7 +101897,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk5",
@@ -101913,7 +101923,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk6",
@@ -101939,7 +101949,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk7",
@@ -101965,7 +101975,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk8",
@@ -101991,7 +102001,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk9",
@@ -102017,7 +102027,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk10",
@@ -102043,7 +102053,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk11",
@@ -102069,7 +102079,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-nw-walk12",
@@ -102095,7 +102105,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk2",
@@ -102121,7 +102131,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk3",
@@ -102147,7 +102157,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk4",
@@ -102173,7 +102183,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk5",
@@ -102199,7 +102209,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk6",
@@ -102225,7 +102235,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk7",
@@ -102251,7 +102261,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk8",
@@ -102277,7 +102287,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk9",
@@ -102303,7 +102313,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk10",
@@ -102329,7 +102339,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk11",
@@ -102355,7 +102365,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-sw-walk12",
@@ -102381,7 +102391,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk2",
@@ -102407,7 +102417,7 @@
    },
    "frame": 2,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk3",
@@ -102433,7 +102443,7 @@
    },
    "frame": 3,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk4",
@@ -102459,7 +102469,7 @@
    },
    "frame": 4,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk5",
@@ -102485,7 +102495,7 @@
    },
    "frame": 5,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk6",
@@ -102511,7 +102521,7 @@
    },
    "frame": 6,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk7",
@@ -102537,7 +102547,7 @@
    },
    "frame": 7,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk8",
@@ -102563,7 +102573,7 @@
    },
    "frame": 8,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk9",
@@ -102589,7 +102599,7 @@
    },
    "frame": 9,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk10",
@@ -102615,7 +102625,7 @@
    },
    "frame": 10,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk11",
@@ -102641,7 +102651,7 @@
    },
    "frame": 11,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "npc-guard-se-walk12",
@@ -102667,7 +102677,7 @@
    },
    "frame": 12,
    "ms": 100,
-   "artRevision": "v98.1624"
+   "artRevision": "v98.1626"
   },
   {
    "id": "weapon-oldKnife",
@@ -108190,7 +108200,7 @@
    "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/helga-neutral.webp. Subject: Sister Helga, an elderly human pilgrim woman of a northern dawn-waiting faith: grey-blue hooded wool robe, silver-white hair under the hood, small ember lantern in hand, calm upright posture. Standing idle.",
    "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
    "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
-   "artRevision": "v98.1421",
+   "artRevision": "v98.1626",
    "villageStand": true,
    "studioOwner": {
     "id": "npc:helga",
@@ -108218,7 +108228,7 @@
    "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/helga-neutral.webp. Subject: Sister Helga, an elderly human pilgrim woman of a northern dawn-waiting faith: grey-blue hooded wool robe, silver-white hair under the hood, small ember lantern in hand, calm upright posture. Short walking step (one leg forward), same scale as the standing picture.",
    "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
    "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
-   "artRevision": "v98.1421",
+   "artRevision": "v98.1626",
    "frame": 1,
    "villageStand": false,
    "studioOwner": {
@@ -108247,7 +108257,7 @@
    "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/ingrid-neutral.webp. Subject: Ingrid, a human refugee mother from a mountain-pass village: patched brown-grey wool hood and shawl, honey-blond hair, worn travelling boots, a cloth bundle on her back, tired but steady posture. Standing idle.",
    "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
    "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
-   "artRevision": "v98.1421",
+   "artRevision": "v98.1626",
    "villageStand": true,
    "studioOwner": {
     "id": "npc:ingrid",
@@ -108275,7 +108285,7 @@
    "prompt": "Same soft semi-SD chibi game-sprite style and proportions as the existing village NPC sprites (reference: assets/village-town/npc/olwen/sw-stand.webp), full body, 3/4 view facing down-left (SW), transparent background, 384x384 canvas with the feet on y=360 at the horizontal centre, nothing cropped, no text. Face and clothes must match the portrait reference assets/portraits/story/ingrid-neutral.webp. Subject: Ingrid, a human refugee mother from a mountain-pass village: patched brown-grey wool hood and shawl, honey-blond hair, worn travelling boots, a cloth bundle on her back, tired but steady posture. Short walking step (one leg forward), same scale as the standing picture.",
    "usedIn": "แมพเมืองที่เดินได้ (js/town-walk-maps.js · TODO §48.5) — ยืนที่จุดงานของตัวเอง",
    "note": "v98.1285: ใส่ไฟล์แล้วเกมแสดงตัวละครในแมพเมืองทันที (ไม่มีไฟล์ = ไม่แสดง) · ทิศ SE ใช้ภาพกลับด้าน",
-   "artRevision": "v98.1421",
+   "artRevision": "v98.1626",
    "frame": 1,
    "villageStand": false,
    "studioOwner": {
