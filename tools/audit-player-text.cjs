@@ -46,12 +46,11 @@ for (const h of byText.values()) find('T', '✗', h.p.replace(/\[\d+\]/g, '[]') 
    Every js/*.js file is read as source: each string literal with Thai in it (template parts ${…} dropped · HTML tags/attributes and CSS rules removed · in a CSS block only
    `content:"…"` counts) goes through the same rule. Texts already scanned in T are skipped. A hit in player code is a CANDIDATE (⚠) until a person reads it:
    the ones read and confirmed shown to the player are listed in U_CONFIRMED (✗) with the line that shows them; dev-only lines in U_DEV_TEXT with the switch that hides them. */
-const U_DEV_FILES = [   /* creator tools: the player never opens them (editor.html · asset-studio.html · edit mode · dev switches) — counted, not judged */
-  [/^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|dev-window|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|code-monsters|character-scale|asset-manifest|attack-profiles)/, 'เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · attack-profiles ใช้แค่ weapon-anchor-tab.html · asset-manifest = ทะเบียนภาพ)'],
+const U_DEV_FILES = [   /* creator tools: the player never opens them (editor.html · dev switches) — counted, not judged */
+  [/^(asset-|studio-|editor|github-|card-studio|card-design|image-catalog|framegen|pose-sheet|proportion-|field-edit|layout-|speed-check|dev-window|manifest-|place-build|village-asset-edit|town-ux|depth-style|walk-speed-editor|code-monsters|character-scale|asset-manifest|attack-profiles)/, 'เครื่องมือผู้สร้าง (editor/studio/asset/push/วัดความเร็ว/โหมดแก้ฉาก · asset-manifest = ทะเบียนภาพ)'],
   [/^game-settings\.js$/, 'สำเนาผัง/การตั้งค่าที่ push เป็น JSON (ชื่อสถานที่อยู่ในค่า ไม่ได้แสดงทั้งก้อน)'],
   [/^(story-map-|realm-proposals|realm-cells)/, 'หน้าแผนที่เรื่อง story-map.html ของผู้สร้าง'],
   [/^vfx-/, 'หน้าทดลองเอฟเฟกต์ vfx-*-preview.html'],
-  [/^anim-slot-plan\.js$/, 'แผนช่องท่าทาง โหลดเฉพาะ asset-studio.html (v98.1455 MA12-7)']
 ];
 const U_NOT_SHOWN = [{ key: 'q', why: NOT_SHOWN.q }, { file: 'town-enclosure.js', key: 'note', why: 'บันทึกที่มาของชนิดรั้ว (canon/ข้อเสนอ) ให้ผู้สร้าง — ไม่มีโค้ดเกมแสดง' }, { file: 'town-enclosure.js', key: 'basis', why: 'canon/proposal ของรั้ว' }];
 const U_DEV_TEXT = [
@@ -157,7 +156,7 @@ for (const s of SITES) {
 
 /* ---------- H · text written in the game PAGES (*.html · v98.1463 · TODO H5-3 ต่อ): text between tags · title/placeholder/aria-label/alt · Thai string literals in inline scripts.
    Only the pages a player opens (H_PAGES); the editor/dev pages are listed as not shown. data/*.json: none is read by a game page at run time (only the editor / asset studio) → not shown. */
-const H_PAGES = ['index.html', 'world-map.html', 'village-town.html', 'village-place.html', 'place-interior.html', 'battle-field.html'];   /* battleground.html = the field editor (dev) */
+const H_PAGES = ['index.html', 'world-map.html', 'village-town.html', 'village-place.html', 'place-interior.html', 'battle-field.html'];
 const H = { strings: 0, pages: 0 }, TH = /[\u0E00-\u0E7F]/;
 for (const pg of H_PAGES) { let src; try { src = fs.readFileSync(path.join(ROOT, pg), 'utf8') } catch (e) { continue } H.pages++;
   const lineOf = i => src.slice(0, i).split('\n').length, seen = new Set(), check = (t, i) => { t = t.replace(/\s+/g, ' ').trim(); if (!t || !TH.test(t) || seen.has(t)) return; seen.add(t); H.strings++;

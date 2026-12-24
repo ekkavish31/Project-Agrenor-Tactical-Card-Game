@@ -3411,62 +3411,6 @@
   requestAnimationFrame(tick)
  })();
 
- /* ---------- push the whole layout (roads, places, asset edits, frames, characters) as the game's default layout ---------- */
- if (window.GitHubPush) {
-  const tools = document.getElementById('toolsPanel'),
-   row = document.createElement('div');
-  row.className = 'edit-row';
-  row.style.marginTop = '6px';
-  const push = document.createElement('button');
-  push.textContent = '⬆ บันทึกผังขึ้นเกม (GitHub)';
-  row.append(push);
-  (document.getElementById('reset') || tools.lastChild).after(row);
-  window.VillageLayoutPush = () => {
-   if (place) leave(true);
-   push.click()
-  };
-  push.onclick = async () => {
-   if (!GitHubPush.config().token) {
-    GitHubPush.openSettings(() => push.click());
-    return
-   }
-   const st = document.getElementById('status');
-   push.disabled = true;
-   try {
-    const snap = UX.snapshot(),
-     body = '// Village default layout — saved from the in-game editor ' + new Date().toISOString() + '.\nwindow.VillageDefaultLayout=' + JSON.stringify(snap, null, 2) + ';\n';
-    const sha = await GitHubPush.commit('Village layout from editor (' + Object.keys(snap.places).length + ' places' + (snap.assets ? ' + asset edits' : '') + ')', async head => {
-     const files=[],old=await head.read('js/village-layout-v67.js');
-     // v86: compare the layout itself (not the timestamp line) so an unchanged layout is not re-pushed
-     if((old||'').replace(/^\/\/.*\n/,'')!==body.replace(/^\/\/.*\n/,''))files.push({path:'js/village-layout-v67.js',content:body});
-     // everything else the village editor keeps outside the layout snapshot → js/game-settings.js
-     const keys=[UPLOAD_KEY,'project-a-village-custom-places-v1','project-a-village-hidden-places-v1','place-maps-v1','projectA.roadShape','projectA.roadBlend','project-a-npc-routes-v1','walk-speed-v1','map-char-scale-v1','depth-style-v1','place-art-frames-v1','art-lights-v1','asset-hero-ratio-v1'],vals={};
-     for(const k of keys){const v=localStorage.getItem(k);if(v!==null)vals[k]=v}
-     const text=await head.read('js/game-settings.js')||'',settings=GitHubPush.parseSettings(text)||{};
-     if(Object.entries(vals).some(([k,v])=>settings[k]!==v)){Object.assign(settings,vals);files.push({path:'js/game-settings.js',content:GitHubPush.settingsFile(settings)})}
-     return files
-    }, m => st.textContent = m);
-    st.textContent = sha ? '⬆ push ผังหมู่บ้านแล้ว · ' + sha : 'ไม่มีอะไรต้อง push'
-   } catch (e) {
-    st.textContent = 'push ไม่สำเร็จ: ' + e.message
-   } finally {
-    push.disabled = false
-   }
-  };
-  const tb = document.getElementById('townTools');
-  if (tb) {
-   const s = GitHubPush.settingsButton();
-   s.classList.add('gh');
-   s.title = 'ตั้งค่า GitHub (token / repo)';
-   s.innerHTML = '<b>⚙</b><span>GitHub</span>';
-   tb.append(s)
-  }
- }
- if (typeof EDIT_PAGE !== 'undefined' && EDIT_PAGE) {
-  const tp = document.getElementById('toolsPanel');
-  if (tp) tp.style.display = 'none'; // everything it held now lives in the top bar and the side panel
- }
-
  /* v98.522 · the order frame painted for a PLACE (data.buildings[id].zo, cells of 0.5 in world axes from the place centre) → composite footprint in world cells, or null = use the plot rectangle */
  const buildingOrder = o => { const t = data.buildings[o.id]; if (!t || !Array.isArray(t.zo) || !t.zo.length) return null; const c = center(o); return window.PieceGeometry.footprint({ zo: t.zo, orderU: t.orderU, orderV: t.orderV }, c.u, c.v, false) };
  window.VillageAssetEdit = {

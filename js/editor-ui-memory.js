@@ -8,7 +8,7 @@
   'use strict';
   const KEY = 'editor-ui-memory-v1', LOC = root.location;
   const page = (LOC.pathname.split('/').pop() || 'index.html') + '|' + ['place', 'kind', 'editor'].map(k => new URLSearchParams(LOC.search).get(k) ? k + '=' + new URLSearchParams(LOC.search).get(k) : '').filter(Boolean).join('&');
-  const TOOL_ONLY = /^(asset-studio|battle-tab|visual-tab|hud-tab|progress|story-map|scale-lineup|object-asset-studio|set-piece-editor|vfx-kit-preview|vfx-preview|fx-code-preview|portrait-facing|texel-report|tree-motion-demo|battleground)\.html$/;
+  const TOOL_ONLY = /^(progress|story-map)\.html$/;
   const inEditor = (() => { try { return /editor\.html$/.test(root.top.location.pathname) } catch (e) { return false } })();
   const Q = new URLSearchParams(LOC.search);
   if (!(TOOL_ONLY.test(LOC.pathname.split('/').pop()) || Q.get('edit') === '1' || Q.has('editor') || inEditor)) return;

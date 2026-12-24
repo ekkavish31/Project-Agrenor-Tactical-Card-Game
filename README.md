@@ -15,7 +15,7 @@
 | โฟลเดอร์ | เนื้อหา |
 |---|---|
 | `index.html` | ตัวเกม |
-| `editor.html`, `asset-studio.html` | เครื่องมือแก้เกม (เปิดจากในเกมได้) |
+| `editor.html` | เครื่องมือผู้สร้างที่เหลือ: การ์ด เสียง Progress เส้นเรื่อง World Atlas |
 | `js/` | โค้ดเกมทั้งหมด (รวม `card-design.js`, `asset-manifest.js`, `animation-data.js`) |
 | `village-town.html` | หมู่บ้าน 2.5D (ในเกมเปิดเป็น iframe ของ `index.html`) |
 | `village-place.html` | แผนที่ย่อยตลาด/โรงตีเหล็ก/บ้าน |

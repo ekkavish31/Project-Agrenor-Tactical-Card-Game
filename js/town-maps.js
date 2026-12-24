@@ -98,20 +98,6 @@
     try { if (root.parent && root.parent !== root) { root.parent.postMessage({ source: 'project-a-town', type: 'district', town: id, district: to, src }, '*'); return true } } catch (e) { }
     root.location.replace(src); return true;
   }
-  /* EDITOR: in the editor's 🏘 เมือง tab (village-town.html?edit=1&town=<id>) a small picker switches town (each town has its own saves) */
-  function picker() {
-    let q; try { q = new URLSearchParams(root.location.search) } catch (e) { return }
-    if (q.get('edit') !== '1' || !(id || q.get('towns') === '1')) return;
-    const SET = root.Settlements, ids = Object.keys((SET && SET.SETTLEMENTS) || {}).filter(t => t !== 'fernvale' && root.TownBuilder?.specFor?.(t, {}));
-    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:99999;background:#fff8e6;border:2px solid #8a5a2b;border-radius:8px;padding:4px 8px;font:13px AgThai,system-ui,sans-serif;color:#3a2410;display:flex;gap:6px;align-items:center';
-    const D = id ? districts(id) : null;
-    box.innerHTML = '<b>🏘 เมือง</b><select id="townPick">' + ['fernvale', ...ids].map(t => `<option value="${t}"${(id || 'fernvale') === t ? ' selected' : ''}>${(SET.SETTLEMENTS[t] && SET.SETTLEMENTS[t].name) || t}</option>`).join('') + '</select>'
-      + (D ? '<select id="districtPick">' + D.map(d => `<option value="${d.id}"${(dist || 'main') === d.id ? ' selected' : ''}>${d.name}</option>`).join('') + '</select>' : '') + '<small>เซฟแยกรายเมือง/ย่าน · เมืองใหม่เริ่มจากผังอัตโนมัติ</small>';
-    document.body.appendChild(box);
-    box.querySelector('#townPick').onchange = e => { const t = e.target.value; q.delete('town'); q.delete('district'); q.delete('from'); if (t !== 'fernvale') q.set('town', t); q.set('towns', '1'); root.location.search = '?' + q.toString() };
-    const dp = box.querySelector('#districtPick'); if (dp) dp.onchange = e => { q.delete('from'); if (e.target.value === 'main') q.delete('district'); else q.set('district', e.target.value); root.location.search = '?' + q.toString() };
-  }
-  if (root.document) root.document.addEventListener('DOMContentLoaded', () => setTimeout(picker, 400));
   /* DOOR FIXER (runs in the village page, only for ?town): the engine draws every place with its own picture and red frame, whose size the plan does not know. A place whose default door falls
      inside a red frame (or cannot be reached) gets an `entry` = the nearest free spot to its front, found with the page's own walking rules. Places that already have an entry (creator / earlier run) are left alone.
      Returns the number of doors set. */
