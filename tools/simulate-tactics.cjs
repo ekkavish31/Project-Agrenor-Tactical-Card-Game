@@ -7,7 +7,23 @@ const path = require('path'), J = f => path.join(__dirname, '..', 'js', f);
 global.window = global;
 const D = require(J('tactics-decks.js')); require(J('elements.js'));
 const B = require(J('flat-battle.js')), P = require(J('progression.js')), SP = require(process.env.MAPS ? path.resolve(process.env.MAPS) : J('set-pieces.js'));
-const ID = process.argv[2] || 'convoyPass', RUNS = +process.argv[3] || 12, LEVELS = (process.argv[4] || '8,12').split(',').map(Number), SC = SP.get(ID);
+const ID = process.argv[2] || 'convoyPass', RUNS = +process.argv[3] || 12, LEVELS = (process.argv[4] || '8,12').split(',').map(Number);
+/* tf:choke / tf:ledge = the random forest fields of js/tactic-fields.js: a new field and a new team every fight · DANG=.5 the danger of the place · N=4 foes (default: what the world map sends) */
+const TF = ID.startsWith('tf:') && require(J('tactic-fields.js')), DANG = +(process.env.DANG || .5);
+let SC = TF ? null : SP.get(ID);
+function nextField(problem, k) {
+  let s = 1000 + k * 7919; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) r();
+  const all = ['wolf', 'bandit', 'bat', 'sporeCap', 'webSpinner', 'forestBear'], n = +process.env.N || Math.max(2, Math.min(5, 2 + Math.round(DANG * 2))); let t; do t = TF.plan({ biome: 'forest', foe: all[Math.floor(r() * all.length)], n, allowed: all, dang: DANG, rnd: r }); while (!t.tf.startsWith(problem));
+  const [p, seed, edge] = t.tf.split(':'), sc = TF.get(p, +seed, +edge), at = TF.place(sc, t.kinds); TF.check(sc); const [one, two] = sc.ways;
+  SC = { ...sc, enemies: t.kinds.map((kind, i) => ({ id: at[i].role + i, kind, ...at[i], hp: i ? 1.2 + DANG * .6 : (1.4 + DANG * .8) * .85, range: MON[kind].range || 1 })) }; return { short: one, long: two } }
+const mid = (path, q) => { const c = path[Math.floor(path.length * q)]; return { u: c.u, v: c.v } }, shooter = () => { const l = SC.enemies.find(e => e.role === 'lookout'); return l ? [l.id] : [] }, gate = () => { const l = SC.enemies.find(e => e.role === 'gate'); return l ? [l.id] : [] };
+const TF_PLANS = {
+  'ตีตัวใกล้สุด': () => ['*'],
+  'ล้มตัวเฝ้าก่อน': () => [...gate(), '*'],
+  'เก็บตัวยิงก่อน': () => ({ go: [...shooter(), '*'], allies: 'charge' }),
+  'อ้อมทางยาว รวมพลแล้วเก็บตัวยิง': w => [{ ...mid(w.long, .5), regroup: 1 }, ...shooter(), '*'],
+  'อ้อมทางยาวแล้วตีจากด้านข้าง': w => ({ go: [mid(w.long, .6), '*'], allies: 'charge' }),
+  'ยันหน้าทางเข้า ให้พวกมันออกมา': w => ({ go: [{ ...mid(w.short, .15), wait: 2 }, '*'], allies: 'charge' }) };
 /* goals: 'id' = kill it · '*' = the nearest foe · '*kind' = every one of that kind, nearest first · {u,v} = walk there · {u,v,hold:1} = stand there to the end · {u,v,wait:n} = stand there until round n · {u,v,regroup:1} = wait there for the companions
    allies (default: follow while walking, charge at a target): 'guard' = they stay where they start · 'charge' = always */
 const PLANS = { convoyPass: {
@@ -139,6 +155,11 @@ function fight(lv, plan) {
   if (process.env.LOG) console.log(st.log.join('\n'), '\n----', st.outcome); if (process.env.DEBUG && !st.outcome) console.log(plan.toString(), JSON.stringify(goals[0]), st.units.filter(u => u.hp > 0).map(u => (u.sceneId || u.key || u.id) + '@' + u.u + ',' + u.v + ' hp' + u.hp + (u.order || '')).join(' '));
   return { by: st.wonBy, buried: st.shore?.buried ? 1 : 0, win: st.outcome === 'win', open: !st.outcome, t: st.turns, hp: Math.max(0, h.hp) / h.maxHp, down: B.allies(st).filter(a => a.hp <= 0).length, waves: st.units.filter(x => x.fromWave).length, left: st.units.filter(x => x.side === 'monster' && x.hp > 0).length } }
 if (!B.distField) throw Error('flat-battle.js must export distField');
-const rows = []; for (const lv of LEVELS) for (const [name, plan] of Object.entries(PLANS)) { seed = 7; const r = Array.from({ length: RUNS }, () => fight(lv, plan)), avg = k => r.reduce((a, x) => a + x[k], 0) / RUNS;
+/* FIELDS=40 with tf: = does reading the field pay? On every field the best plan is chosen from one half of the fights and scored on the other half, against "hit the nearest" on the same field */
+if (TF && process.env.FIELDS) { for (const lv of LEVELS) { const names = Object.keys(TF_PLANS), F = +process.env.FIELDS, sum = { near: 0, best: 0, use: {} };
+    for (let k = 0; k < F; k++) { const w = nextField(ID.slice(3), k), s = names.map((nm, i) => { const r = []; for (let j = 0; j < RUNS; j++) { seed = 7 + j * 101 + k * 13; r.push(fight(lv, TF_PLANS[nm](w)).win ? 1 : 0) } const h = RUNS >> 1, av = l => l.reduce((a, b) => a + b, 0) / l.length; return { nm, a: av(r.slice(0, h)) - i * 1e-6, b: av(r.slice(h)) } });
+      const best = s.slice().sort((x, y) => y.a - x.a)[0]; sum.near += s[0].b; sum.best += best.b; sum.use[best.nm] = (sum.use[best.nm] || 0) + 1 }
+    console.log(ID, 'danger', DANG, 'L' + lv, '· nearest', Math.round(sum.near / F * 100) + '%', '· best plan of the field', Math.round(sum.best / F * 100) + '%', JSON.stringify(sum.use)) } process.exit() }
+const rows = []; for (const lv of LEVELS) for (const [name, plan] of Object.entries(TF ? TF_PLANS : PLANS)) { seed = 7; const r = Array.from({ length: RUNS }, (_, k) => { if (!TF) return fight(lv, plan); const w = nextField(ID.slice(3), k); return fight(lv, plan(w)) }), avg = k => r.reduce((a, x) => a + x[k], 0) / RUNS;
   rows.push({ level: lv, plan: name, win: Math.round(avg('win') * 100) + '%', turns: avg('t').toFixed(1), heroHp: Math.round(avg('hp') * 100) + '%', alliesDown: avg('down').toFixed(1), reinforcements: avg('waves').toFixed(1), unfinished: r.filter(x => x.open).length }) }
 if (process.env.BRIEF) { console.log(ID + ' ' + (process.env.MAPS ? 'old' : 'new')); for (const r of rows) console.log(' L' + r.level + ' ' + r.win.padStart(4) + ' t' + r.turns + ' hp' + r.heroHp + ' down' + r.alliesDown + ' +' + r.reinforcements + (r.unfinished ? ' ∞' + r.unfinished : '') + '  ' + r.plan) } else console.table(rows);

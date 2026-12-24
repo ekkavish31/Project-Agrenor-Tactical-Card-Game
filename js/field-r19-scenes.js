@@ -52,7 +52,7 @@
     if (poi === 'patch') T.path = (u, v) => { const R = root.FieldR; return (u + R) % 3 !== 2 && Math.abs(u) < R && Math.abs(v) < R };
     return { ...T, id: 'wild-' + biome + (poi ? '-' + poi : ''), poi };
   }
-  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && id && root.SetPieces?.get(id), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
+  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
   const O3 = root.Only3D; if (q.get('look') === 'r18' || q.get('edit') === '1' || O3.test2d(q.get('look') === 'r19')) return;   /* the editor, and test browsers that did not ask for 3D, keep the plain field */
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
   let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* same questions and answers as the R18 field (js/field-r18.js), so js/field-host.js has one way in */

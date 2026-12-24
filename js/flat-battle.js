@@ -251,6 +251,7 @@
   /* cells `unit` can reach with `budget` movement points → Map key → { u, v, cost, from } */
   function reach(st, unit, budget = st.mp) {
     const F = unit.fp || st.fp || 1, best = new Map([[key(unit.u, unit.v), { u: unit.u, v: unit.v, cost: 0, from: null, fp: unit.fp }]]), open = [best.get(key(unit.u, unit.v))];   /* v98.1438 · entries carry the walker's fp so dist(entry, foe) is block-aware */
+    if (unit.sts?.bind) return best;   /* bound: no step for anyone, hero or not */
     while (open.length) {
       open.sort((a, b) => a.cost - b.cost); const c = open.shift();
       for (const [du, dv] of DIRS) {
@@ -328,14 +329,18 @@
   const MON_STATUS = { gladeStag: ['bind', .5], bogMother: ['weak', .35], sandCrab: ['bind', .35], sandCentipede: ['poison', .4],  hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
+    if (k === 'bind' && t.bindSafe) return null;   /* v98.1632 · just freed: one free turn before the next vines */
     if (k === 'freeze') t.stunBy = null; if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
     if (st.actor && st.actor !== t) (t.stsBy ||= {})[k] = st.actor.id;   /* v98.1482 · §37: who put the status on (poison / burn damage is credited to them in the report) */
     st.log.push(t.name + ' ติดสถานะ' + STATUS[k].name); notes?.push(STATUS[k].icon + ' ' + STATUS[k].name); return k;
   }
+  /* v98.1632 · vines hold through ONE whole turn of the bound unit (they used to be ticked off as that turn began, so they never held anyone in a CT fight).
+     Called when a unit's turn is over: the vines let go, and the unit cannot be bound again before it has had a free turn. */
+  function letGo(u) { if (!u) return; if (!u.sts?.bind) { u.bindSafe = 0; return } delete u.sts.bind; if (!Object.keys(u.sts).length) delete u.sts; u.bindSafe = 1 }
   /* start of a unit's own turn: damage over time, count down; true = asleep (skip the turn) */
   function tickStatus(st, u, steps) {
     const s = u.sts; if (!s) return false; let skip = false;
-    for (const k of Object.keys(s)) { const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - (u.immortal ? 1 : 0), k === 'toxin' ? S.dot * (4 - Math.min(3, s[k])) : S.dot)); u.hp -= d;
+    for (const k of Object.keys(s)) { if (k === 'bind') continue; const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - (u.immortal ? 1 : 0), k === 'toxin' ? S.dot * (4 - Math.min(3, s[k])) : S.dot)); u.hp -= d;
         if (k === 'seed' && d > 0) { const by = st.units.find(x => x.id === u.seedBy && alive(x)); if (by) by.hp = Math.min(by.maxHp, by.hp + d) }
         if (k === 'toxin' && !alive(u)) { const nx = st.units.find(x => x !== u && x.side === u.side && alive(x) && dist(x, u) <= 1 && !x.sts?.toxin); if (nx) { (nx.sts ||= {}).toxin = STATUS.toxin.turns; st.log.push('พิษทวีลามไป ' + nx.name) } } st.log.push(u.name + ' ' + S.name + ' −' + d); steps?.push({ unit: u, type: 'dot', kind: k, damage: d, by: u.stsBy?.[k] }) } if (k === 'sleep') skip = true; if (--s[k] <= 0) delete s[k] }
     if (!s.mark) u.marks = 0; if (!Object.keys(s).length) delete u.sts; checkOutcome(st); return skip && alive(u);
@@ -406,7 +411,7 @@
       st.turn = 'monster'; st.cur = u; steps.push({ type: 'turn', unit: u }); if (u.side === 'hero') u.guard = 0;
       if (u.side === 'hero' && u.control && !u.autoCtl && !u.stun && st.cards) { beginAllyTurn(st, u); steps.push({ type: 'control', unit: u }); return steps }   /* v97.15 · the player commands this one */
       if (u.side === 'monster' && (evoEventTurn(st, u, steps) || evolveCheck(st, u, steps))) { st.cur = null; continue }   /* v98.58 · evolution eats the turn (v98.331: the scripted pumpkin event first) */
-      steps.push(...aiAct(st, u)); st.cur = null; checkOutcome(st);
+      steps.push(...aiAct(st, u)); letGo(u); st.cur = null; checkOutcome(st);
     }
     return steps;
   }
@@ -437,14 +442,14 @@
   function allyAuto(st) { const u = st.cur; st.turn = 'monster'; const s = aiAct(st, u); st.turn = 'ally'; st.acted = true; st.mp = 0; checkOutcome(st); return s }
   function endAllyTurn(st) {
     if (st.turn !== 'ally' || st.outcome) return { ok: false, steps: [] };
-    st.turn = 'monster'; st.cur = null; st.acted = false; st.mp = 0; checkOutcome(st);
+    letGo(st.cur); st.turn = 'monster'; st.cur = null; st.acted = false; st.mp = 0; checkOutcome(st);
     return { ok: true, steps: st.outcome ? [] : runCT(st) };
   }
   /* CT version of endTurn: the hero's end-of-turn effects, then every AI turn until the hero's next one */
   function endTurnCT(st) {
     if (st.outcome) return { ok: false, steps: [] };
     if (st.cards && st.turn === 'hero') { const h = hero(st); h.stamina = Math.min(h.stMax || 100, h.stamina + 10); h.climb = 0 }
-    st.turn = 'monster'; st.acted = false; st.mp = 0; hero(st).ct -= 100;
+    st.turn = 'monster'; st.acted = false; st.mp = 0; letGo(hero(st)); hero(st).ct -= 100;
     return { ok: true, steps: runCT(st) };
   }
   function endTurn(st) {
@@ -743,7 +748,7 @@
     const steps = [];
     if (st.outcome || st.turn !== 'monster') return steps;
     evoEventPick(st);
-    for (const m of monsters(st)) { if (!alive(m) || spent(m)) continue; if (st.evoEventTarget === m.id && m.evo && !m.evolved) { st.evoEventTarget = null; st.evoEventDone = true; st.cur = m; evolveNow(st, m, steps); continue } if (m.sts && tickStatus(st, m, steps)) { steps.push({ unit: m, type: 'sleep' }); continue } if (!alive(m) || st.outcome) { if (st.outcome) break; continue } st.cur = m; if (evolveCheck(st, m, steps)) continue; steps.push(...aiAct(st, m)); if (st.outcome) break }
+    for (const m of monsters(st)) { if (!alive(m) || spent(m)) continue; if (st.evoEventTarget === m.id && m.evo && !m.evolved) { st.evoEventTarget = null; st.evoEventDone = true; st.cur = m; evolveNow(st, m, steps); continue } if (m.sts && tickStatus(st, m, steps)) { steps.push({ unit: m, type: 'sleep' }); continue } if (!alive(m) || st.outcome) { if (st.outcome) break; continue } st.cur = m; if (evolveCheck(st, m, steps)) continue; steps.push(...aiAct(st, m)); letGo(m); if (st.outcome) break }
     st.cur = null;
     if (!st.outcome) endTurn(st);
     return steps;

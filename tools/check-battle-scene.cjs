@@ -1,6 +1,6 @@
 // Checks a battle place in the live 3D look (skill agrenor-battle-map): the map is valid, the place builds without errors in all 4 camera turns,
 // the fight opens with every unit, and (with a number of seconds) plays on Auto. Leaves pictures to look at.
-//   <scene> = a fixed scene, or a random field: wild:<biome>[:<poi>][:<seed>], e.g. wild:snow or wild:hills:mine:4102
+//   <scene> = a fixed scene, or a random field: wild:<biome>[:<poi>][:<seed>], e.g. wild:snow or wild:hills:mine:4102 · a fifth part = a field with a problem (js/tactic-fields.js): wild:forest::7:choke
 //   node tools/check-battle-scene.cjs <scene> [picture folder=/tmp/battle] [seconds of Auto=0]      e.g. convoyPass /tmp/battle 60      (needs assets/)
 //   VIEWS=0 (or 0,2) = only these camera turns, for a quick look · FIGHT=0 = no fight
 // Without a graphics card the 3D is drawn by the processor: about 2 minutes for everything, half a minute with VIEWS=0 FIGHT=0. The times say nothing about a real machine.
@@ -13,7 +13,7 @@ if (!sc) { console.log('FAIL no scene "' + id + '" in js/set-pieces.js'); proces
 if (!wild) for (const e of SP.validate(sc)) fail('map:', e);
 (async () => {
   fs.mkdirSync(out, { recursive: true }); await new Promise(r => server.listen(0, r));
-  const base = `http://localhost:${server.address().port}/battle-field.html?look=r19&${wild ? 'seed=' + sc.seed : 'scene=' + id}&biome=${sc.biome}${sc.poi ? '&poi=' + sc.poi : ''}&r=${sc.R}`;
+  const base = `http://localhost:${server.address().port}/battle-field.html?look=r19&${wild ? 'seed=' + sc.seed : 'scene=' + id}&biome=${sc.biome}${sc.poi ? '&poi=' + sc.poi : ''}${wild?.[4] ? '&tf=' + wild[4] + ':' + sc.seed + ':3' : ''}&r=${sc.R}`;
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const open = async (name, size, query, rot = 0) => {   // a frame can take seconds without a graphics card
     const p = await b.newPage({ viewport: size }); p.setDefaultTimeout(120000); p.on('pageerror', e => fail(name, 'page error', e.message)); p.on('console', m => { if (/field-r19/.test(m.text())) fail(name, m.text().slice(0, 300)) });
@@ -29,7 +29,7 @@ if (!wild) for (const e of SP.validate(sc)) fail('map:', e);
     await p.close();
   };
   const fight = async () => {   // the real fight, with people and HUD
-    const p = await open('fight', { width: 1500, height: 950 }, '&one=1&battle=1&embed=1&cine=0&party=kier:80:80:charge:10,bram:86:86:charge:10,luna:76:76:charge:10&hhp=160&hmax=160');
+    const p = await open('fight', { width: 1500, height: 950 }, (process.env.MS ? '&ms=' + process.env.MS : '') + '&one=1&battle=1&embed=1&cine=0&party=kier:80:80:charge:10,bram:86:86:charge:10,luna:76:76:charge:10&hhp=160&hmax=160');
     await p.waitForFunction(() => window.__ready, null, { timeout: 200000, polling: 300 }).catch(() => fail('the fight did not open')); if (!await built(p)) fail('the fight shows the 2D field');
     await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('#fbSceneGo')?.click()); await p.waitForTimeout(2500); await p.screenshot({ path: path.join(out, file + '-fight.jpg'), type: 'jpeg', quality: 88, timeout: 120000 });
     const n = await p.evaluate(() => TownBattle.units()?.length), want = wild ? 5 : 1 + sc.allies.length + sc.enemies.length; if (wild ? n < want : n !== want) fail('units', n, 'of', want);

@@ -53,7 +53,7 @@ function center() { return { u: 0, v: 0 } }
 
 /* ---------- field generation ---------- */
 /* v98.492 · ?scene=<id> (js/set-pieces.js): a FIXED field — the map is drawn by hand, no random props, no random heights */
-const SCENE = window.SetPieces && FQ.get('scene') ? window.SetPieces.get(FQ.get('scene')) : null;
+const SCENE = window.SetPieces && FQ.get('scene') ? window.SetPieces.get(FQ.get('scene')) : window.TacticFields?.fromQuery(FQ) || null;   /* v98.1632 · ?tf= a random field built round a problem (js/tactic-fields.js) */
 const LAY = !SCENE && window.FieldR18Layout || null;   /* v98.1546 · a hand-laid R18 field (js/field-r18-layouts.js, trial: ?look=r18): its own size and cells, its ground and props photographed from a 3D scene (js/field-r18.js) */
 const POI = FQ.get('poi') || SCENE?.poi || null;   /* v98.570 · a set-piece can dress its own ground (poi 'town' = cobbled street) */
 const FIELD = (function () {
