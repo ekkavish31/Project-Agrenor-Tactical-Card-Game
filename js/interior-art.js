@@ -269,14 +269,6 @@ window.INTERIOR_ART={
   "quad": [93, 3, 392, 259, 4, 48],
   "noShadow": true
  },
- "altar": {
-  "src": "assets/interior/altar.webp",
-  "w": 416,
-  "h": 344,
-  "fx": 208,
-  "fy": 244,
-  "k": 0.34
- },
  "statue": {
   "src": "assets/interior/statue.webp",
   "w": 191,
@@ -293,14 +285,6 @@ window.INTERIOR_ART={
   "fy": 257,
   "k": 0.33
  },
- "candelabra": {
-  "src": "assets/interior/candelabra.webp",
-  "w": 195,
-  "h": 392,
-  "fx": 97,
-  "fy": 369,
-  "k": 0.21
- },
  "candle-stand": {
   "src": "assets/interior/candle-stand.webp",
   "w": 223,
@@ -308,22 +292,6 @@ window.INTERIOR_ART={
   "fx": 111,
   "fy": 277,
   "k": 0.2
- },
- "font": {
-  "src": "assets/interior/font.webp",
-  "w": 222,
-  "h": 305,
-  "fx": 111,
-  "fy": 256,
-  "k": 0.2
- },
- "lectern": {
-  "src": "assets/interior/lectern.webp",
-  "w": 230,
-  "h": 366,
-  "fx": 115,
-  "fy": 315,
-  "k": 0.21
  },
  "offering-box": {
   "src": "assets/interior/offering-box.webp",
@@ -392,13 +360,6 @@ window.INTERIOR_ART={
   "w": 205,
   "h": 395,
   "wall": [22, 389, 200, 346, 331.5],
-  "ww": 1
- },
- "window-stained": {
-  "src": "assets/interior/window-stained.webp",
-  "w": 208,
-  "h": 400,
-  "wall": [24, 394, 204, 349, 337.5],
   "ww": 1
  },
  "window-shuttered": {

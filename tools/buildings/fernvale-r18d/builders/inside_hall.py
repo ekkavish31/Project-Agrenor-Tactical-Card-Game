@@ -4,8 +4,8 @@ A wall is built along x, inside face at y=0 looking to −y, thickness behind it
 from inside_kit import *
 CELLM=.787;LX,LZ=24*CELLM,23*CELLM
 T=.36;DADO=.86;H=4.05
-# another room (inside_forge.py …) sets these (and H) before it calls the functions below: plaster and flag colours, soot(x, y) = how dark a flag is
-PLASTER='e9d8b4';FLAGS=['7c7c7c','6d6e70','87868a','65676b','75736f','807c74'];soot=lambda x,y:1
+# another room (inside_forge.py …) sets these (and H) before it calls the functions below: plaster and flag colours, SKIN = its material (N = smooth marble), soot(x, y) = how dark a flag is
+PLASTER='e9d8b4';SKIN='P';FLAGS=['7c7c7c','6d6e70','87868a','65676b','75736f','807c74'];soot=lambda x,y:1
 def bays(L,n):return [-L/2+L*(i+.5)/n for i in range(n)]
 ARCH,DOOR_R,DOOR_S=.82,1.12,1.95   # rise of the openings in plaster() (0 = square) · its door: half width, springing
 def arch_top(x,cx,r,spring):return spring+sqrt(max(0,r*r-(x-cx)**2))*ARCH
@@ -26,7 +26,7 @@ def plaster(L,wins,door=None,z0=.96,z1=H-.16):
    if max(v for _,v in uv)-min(v for _,v in uv)>.5:uv=[(u,v+1 if v<.5 else v) for u,v in uv]
    uv=[(u*.45,v*.45) for u,v in uv];cs=[tint(q[0],q[2]) for q in p]
    if flip:p,uv,cs=p[::-1],uv[::-1],cs[::-1]
-   quad('P',cs,p,uv,(.02,.02,.96,.96))
+   quad(SKIN,cs,p,uv,(.02,.02,.96,.96) if SKIN=='P' else (.4,.4,.05,.05))
  for a,b in zip(xs,xs[1:]):
   m=(a+b)/2;op=next((o for o in ops if o[0]-o[1]<m<o[0]+o[1]),None)
   for y,fl in ((0,False),(T,True)):

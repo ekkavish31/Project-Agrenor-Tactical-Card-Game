@@ -52,11 +52,11 @@ const INTERIOR = {
   'bed-single': ['เตียงเดี่ยว', G.bed], 'bed-cot': ['เตียงผ้าใบ', G.bed], footlocker: ['หีบปลายเตียง', G.bed], wardrobe: ['ตู้เสื้อผ้า', G.bed],
   'rug-3x3': ['พรม 3×3', G.bed], 'rug-4x3': ['พรม 4×3', G.bed], 'rug-runner': ['พรมทางเดิน', G.bed], 
   // sheet 7 · temple
-  altar: ['แท่นบูชา', G.temple], statue: ['รูปปั้นเทพ', G.temple], pew: ['ม้านั่งโบสถ์', G.temple], candelabra: ['เชิงเทียนกิ่ง', G.temple], 'candle-stand': ['เสาเทียน', G.temple],
-  font: ['อ่างน้ำมนต์', G.temple], lectern: ['แท่นอ่านคัมภีร์', G.temple], 'offering-box': ['กล่องถวาย', G.temple], brazier: ['กระถางไฟ', G.temple],
+  statue: ['รูปปั้นเทพ', G.temple], pew: ['ม้านั่งโบสถ์', G.temple], 'candle-stand': ['เสาเทียน', G.temple],
+  'offering-box': ['กล่องถวาย', G.temple], brazier: ['กระถางไฟ', G.temple],
   // sheet 11A · doors & windows
   'door-open': ['ประตูเปิด', G.wall], 'door-closed': ['ประตูปิด', G.wall], 'door-double': ['ประตูคู่', G.wall], 'door-arch': ['ประตูโค้ง', G.wall],
-  'window-casement': ['หน้าต่างบานเปิด', G.wall], 'window-barred': ['หน้าต่างลูกกรง', G.wall], 'window-arched': ['หน้าต่างโค้ง', G.wall], 'window-stained': ['หน้าต่างกระจกสี', G.wall], 'window-shuttered': ['หน้าต่างบานเกล็ด', G.wall],
+  'window-casement': ['หน้าต่างบานเปิด', G.wall], 'window-barred': ['หน้าต่างลูกกรง', G.wall], 'window-arched': ['หน้าต่างโค้ง', G.wall], 'window-shuttered': ['หน้าต่างบานเกล็ด', G.wall],
   // sheet 11B · wall hangings
   'wall-shelf-jars': ['ชั้นแขวนโหล', G.wall], 'wall-shelf-books': ['ชั้นแขวนหนังสือ', G.wall], noticeboard: ['บอร์ดประกาศ (ผนัง)', G.wall], 'banner-long': ['ธงแขวนยาว', G.wall],
   'swords-shield': ['โล่ดาบไขว้', G.wall], antlers: ['เขากวางแขวน', G.wall], 'wall-torch': ['คบไฟผนัง', G.fire], painting: ['ภาพวาด', G.wall],
