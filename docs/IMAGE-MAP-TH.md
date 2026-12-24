@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4562 ไฟล์ (404.8 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 5255 ไฟล์ (413.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.5 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 987 | 26.9 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
-| 👥 ชาวบ้าน / NPC | 537 | 15.3 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 34 |
+| 👥 ชาวบ้าน / NPC | 1230 | 24.2 MB | `assets/village-town` 1229 · `assets/generated-village` 1 | 453 | 34 |
 | 🤝 เพื่อนร่วมทีม | 360 | 11.3 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 602 | 79.8 MB | `assets/enemies` 602 | 562 | 12 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 498 | 29.6 MB | `assets/tactics` 490 · `assets/objects` 7 · `assets/generated-village` 1 | 425 | 4 |
@@ -48,7 +48,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 👥 ชาวบ้าน / NPC
-- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 536
+- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 1229
 - พนักงานร้านและกิลด์ (atlas) — 1
 
 ### 🤝 เพื่อนร่วมทีม
