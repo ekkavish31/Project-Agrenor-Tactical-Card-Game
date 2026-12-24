@@ -1,6 +1,6 @@
 ---
 name: npc-authoring
-description: Required checklist for Project A (Agrenor) whenever you CREATE a new NPC / character (Fernvale villager, visitor, companion, town person, story-cast character, scene-only speaker) or EDIT an existing one (name, voice, backstory, lines, schedule, story role, removal, merge). Covers where the data lives, canon/proposal rules, character tiers (1 main / 2 named / 3 unnamed extras — which gates each tier must pass, and promotion), and the readiness gates every character must pass — DIALOGUE: identity & own voice, unique lines, the 5 dialogue layers (L0–L4), a context-correct answer in every situation, reactions to player choices / endings / brother-sister lead, storyline knowledge gate and continuity; BEHAVIOUR: daily routine, travel/presence, personality in actions, relations and actions with other NPCs, relation with the player, memory, work, wants, reaction to the world, companion kit, state continuity; EVERY SYSTEM: world sprite, portraits, on-screen name, voice audio, quests/story presence (softlock), battle/cards, shops, faction, village systems, save/id migration, registries, tests, performance, canon status & secrecy boundary — plus the audit commands to prove it. Use for "สร้าง NPC", "เพิ่มตัวละคร", "แก้ NPC", "แก้บทพูด", "แก้ตาราง/กิจวัตร NPC", "เพิ่มคนในเมือง", "ตัวละครใหม่", "เพื่อนร่วมทางใหม่".
+description: Required checklist for Project A (Agrenor) whenever you CREATE a new NPC / character (Fernvale villager, visitor, companion, town person, story-cast character, scene-only speaker) or EDIT an existing one (name, voice, backstory, lines, schedule, story role, removal, merge). Covers where the data lives, canon/proposal rules, the four character groups (ตัวเอก / สหาย / ตัวละครหลัก / ชาวเมือง) and the gate levels 1–3 behind them, promotion, how story people stay findable in a crowd, and the readiness gates every character must pass — DIALOGUE: identity & own voice, unique lines, the 5 dialogue layers (L0–L4), a context-correct answer in every situation, reactions to player choices / endings / brother-sister lead, storyline knowledge gate and continuity; BEHAVIOUR: daily routine, travel/presence, personality in actions, relations and actions with other NPCs, relation with the player, memory, work, wants, reaction to the world, companion kit, state continuity; EVERY SYSTEM: world sprite, portraits, on-screen name, voice audio, quests/story presence (softlock), battle/cards, shops, faction, village systems, save/id migration, registries, tests, performance, canon status & secrecy boundary — plus the audit commands to prove it. Use for "สร้าง NPC", "เพิ่มตัวละคร", "แก้ NPC", "แก้บทพูด", "แก้ตาราง/กิจวัตร NPC", "เพิ่มคนในเมือง", "ตัวละครใหม่", "เพื่อนร่วมทางใหม่", "ชาวเมือง", "ฝูงชน", "ตัวประกอบ", "เลื่อนขั้น NPC".
 ---
 
 # สร้าง / แก้ NPC และตัวละคร — ต้องพร้อมทุกหัวข้อ (ผู้สร้างสั่ง 4 ธ.ค. 2026)
@@ -71,6 +71,21 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 | T4 | ประสิทธิภาพ | ตัวที่มีภาพ | ขนาด/ความละเอียดภาพ · ไม่เพิ่มของวาดด้วย 2D | `tools/audit-resolution.cjs` · กฎ WebGL ใน `AGENTS.md` |
 | C1 | canon และความลับ | ทุกคน | สถานะ canon ของตัวละคร (ยืนยัน / ข้อเสนอ / รอแคนอน) · อยู่ในรายชื่อ A1 ไหม · **ขอบเขตความลับ** = สิ่งที่ตัวนี้ห้ามพูดก่อนจุดเปิดเผย จดในการ์ดตัวละคร | `docs/lore/CURRENT-ERA-CANON.md` · `docs/lore/GAME-LORE-REVISION-BRIEF.md` · `docs/NPC-DIALOGUE-LAYERS-TH.md` §3 · `VillageLines.GATES` |
 
+## 2ก. ตัวละคร 4 กลุ่ม (ผู้สร้างตกลง 24 ธ.ค. 2026)
+เริ่มจากเลือกกลุ่มก่อนเสมอ กลุ่มบอกว่าตัวละครนี้ลึกแค่ไหน ส่วน "ระดับ 1/2/3" ใน §2ง คือระดับประตูตรวจที่เครื่องมือ audit ใช้
+| กลุ่ม | คือใคร | ต้องมี | ระดับประตู (§2ง) |
+|---|---|---|---|
+| **ตัวเอก** | พี่น้องสองคน (ชาย/หญิง ผู้เล่นเลือกคนนำ) | บทสองฝั่งตามคนนำ · ต่อสู้ · ทุกตอนจบ | 1 (`sib`) |
+| **สหาย** | คนที่รับเข้าทีมได้ (`RECRUIT` 10 คน: `kier` `bram` `luna` `sigrid` `ren` `olwen` `nadia` `mil` `orla` `berg`) | ทุกอย่างของตัวละครหลัก + B10 + G2 | 1 หรือ 2 ตามที่เครื่องมือนับ |
+| **ตัวละครหลัก** | คนที่มีบทเขียนไว้ มีภาพหน้า หรือมีเควส | บท portrait กิจวัตร และเควสเมื่อมี | 1 ถ้ามีเควสหลักหรือทางแยกตามเกณฑ์ §2ง · นอกนั้น 2 |
+| **ชาวเมือง** | คนเดินในเมืองให้คึกคัก | ชื่อ นิสัย โป่งความคิด บทสั้น ความจำเบา ๆ แต่ไม่ลึกเท่าตัวละครหลัก · เลื่อนขั้นได้ | 3 |
+
+- ชาวเมืองที่มีชื่อ **ยังใช้ประตูระดับ 3** บวกการ์ดชาวเมืองใน `references/town-folk.md` §3 · การมีชื่ออย่างเดียวไม่ทำให้ต้องผ่านระดับ 2 แล้ว จะเข้าระดับ 2 เมื่อผู้สร้างเลื่อนเป็นตัวละครหลัก
+- ตอนนี้ชาวเมืองในเกมยังไม่มีชื่อ นิสัย หรือความจำ สถานะ ช่องว่าง แบบ และลำดับทำ อยู่ใน `references/town-folk.md` **อ่านก่อนแตะชาวเมืองหรือกลไก NPC**
+- `tools/lib/npc-tier.cjs` ยังรู้จักแค่ระดับ 1/2/3 ยังไม่แยก 4 กลุ่ม
+
+**แยกคนมีบทออกจากฝูงชน:** ชื่อเหนือหัวและเครื่องหมายเควสมีเฉพาะคนมีบท · ชาวเมืองสีหม่นกว่า · โป่งและอีโมจิของชาวเมืองขึ้นเฉพาะใกล้ตัวเอกและพร้อมกันไม่กี่คน · คนมีบทอยู่จุดประจำ · มีรายชื่อคนสำคัญให้เดินไปหา (ข้อสุดท้ายยังไม่มีในเกม)
+
 ## 2ง. ระดับตัวละคร — ประตูไหนบังคับกับใคร (ผู้สร้างสั่ง "แบ่งระดับตัวละคร" 4 ธ.ค. 2026 · **ตารางและตัวเลขเป็น [ข้อเสนอ] รอยืนยันใน ข้อความตอบผู้ใช้ ⑧**)
 ใช้คำว่า **ระดับ 1/2/3** (ไม่ใช่ A/B/C) เพื่อไม่ชนกับเกรดคำตอบ A/B/C/✗ ในประตูข้อ 4 และกับ T1–T4 ใน §2ค · คำนวณจากข้อมูลจริงที่ `tools/lib/npc-tier.cjs` (เครื่องมือ audit ทุกตัวใช้ตัวเดียวกัน)
 | ระดับ | ใคร (นับจากข้อมูลจริง) | ความสัมพันธ์กับ `docs/NPC-DIALOGUE-LAYERS-TH.md` §3 |
@@ -104,16 +119,16 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 - ระดับ 3: บทของตัวเอง ≥ 1 ต่อการปรากฏ · ไม่มีประโยคตรงกับบทของคนมีชื่อ
 - (อ้างอิงข้อมูล 4 ธ.ค.: ระดับ 1 บทไม่ซ้ำ ต่ำ/กลาง/สูง 4/23/154 · ระดับ 2 3/10/51 — ดู `docs/audit/NPC-LINES-AUDIT-TH.md` หัวข้อ "แยกตามระดับตัวละคร")
 
-**การเลื่อนระดับ:** ตัวประกอบได้ชื่อหรือ id → ต้องผ่านประตูระดับ 2 ทั้งหมด **ก่อน** ใส่ชื่อลงเกม (ใส่ `LOCAL_ID`/`P`/`CAST` · ทำการ์ดตัวละคร · ตรวจตาม §3) · คนมีชื่อได้ทางแยก/เควส/ฉากของตัวเอง หรือผู้สร้างเพิ่มเข้า A1/A2 → เครื่องมือจะขึ้น **"เสนอเลื่อนเป็นระดับ 1"** และต้องผ่านประตูระดับ 1 ก่อนบอกว่าเสร็จ · ผู้สร้างเป็นคนตัดสินการเลื่อน (ตอนนี้ที่ขึ้น: `oren` · `hugo` · `olwen` · `sigrid` · `bram` · `luna` — มีทางแยกของตัวเองแต่ไม่อยู่ใน A1/CAST) · ลดระดับ (ตัดชื่อ/ลบคน) = ทำตาม "แก้ของเดิม" + migration ของ id
+**การเลื่อนระดับ:** (ชาวเมืองที่มีชื่อเป็นข้อยกเว้น ดู §2ก) ตัวประกอบได้ชื่อหรือ id → ต้องผ่านประตูระดับ 2 ทั้งหมด **ก่อน** ใส่ชื่อลงเกม (ใส่ `LOCAL_ID`/`P`/`CAST` · ทำการ์ดตัวละคร · ตรวจตาม §3) · คนมีชื่อได้ทางแยก/เควส/ฉากของตัวเอง หรือผู้สร้างเพิ่มเข้า A1/A2 → เครื่องมือจะขึ้น **"เสนอเลื่อนเป็นระดับ 1"** และต้องผ่านประตูระดับ 1 ก่อนบอกว่าเสร็จ · ผู้สร้างเป็นคนตัดสินการเลื่อน (ตอนนี้ที่ขึ้น: `oren` · `hugo` · `olwen` · `sigrid` · `bram` · `luna` — มีทางแยกของตัวเองแต่ไม่อยู่ใน A1/CAST) · ลดระดับ (ตัดชื่อ/ลบคน) = ทำตาม "แก้ของเดิม" + migration ของ id
 
 ## 3. ขั้นตอน
-1. **สร้างใหม่:** ทำ "การ์ดตัวละคร" ก่อนเขียนโค้ด (id · ชื่อ · **ระดับ 1/2/3 (§2ง) — ระดับบอกว่าประตูไหนบังคับ** · เมือง · ช่วงเรื่องที่อยู่ · voice + สรรพนาม · เรื่องหลัง · ชั้น L0–L4 · สถานการณ์ที่เขาจะเจอ · ทางเลือกที่เกี่ยว · พฤติกรรม B1–B11 · ทุกระบบ V/G/T/C · ภาพ) → ให้ผู้สร้างตรวจถ้ามีเนื้อหาใหม่ → ใส่ข้อมูล → ตรวจ
+1. **สร้างใหม่:** ทำ "การ์ดตัวละคร" ก่อนเขียนโค้ด (ชาวเมืองใช้การ์ดสั้นใน `references/town-folk.md` §3 แทน) (id · ชื่อ · กลุ่ม (§2ก) · **ระดับ 1/2/3 (§2ง) — ระดับบอกว่าประตูไหนบังคับ** · เมือง · ช่วงเรื่องที่อยู่ · voice + สรรพนาม · เรื่องหลัง · ชั้น L0–L4 · สถานการณ์ที่เขาจะเจอ · ทางเลือกที่เกี่ยว · พฤติกรรม B1–B11 · ทุกระบบ V/G/T/C · ภาพ) → ให้ผู้สร้างตรวจถ้ามีเนื้อหาใหม่ → ใส่ข้อมูล → ตรวจ
 2. **แก้ของเดิม:** ค้นทุกที่ที่อ้างถึง (`grep -rn "<id>" js/ tools/ docs/` · ชื่อ · ชื่อแฝงใน SPEAKERS · SCENES · BEATS · PERSONAL · เควส · ทางแยก · ภาพ · ทะเบียน · เอกสาร) ก่อนแก้ · รักษาน้ำเสียงเดิม · ห้ามเปลี่ยนข้อเท็จจริง canon โดยไม่ได้อนุมัติ · รายงานก่อน/หลังตามประตูข้อ 2
 3. **ตรวจ (ต้องรันก่อนบอกว่าเสร็จ):**
    - `node tools/audit-npc-lines.cjs --npc <id>` — ระดับตัวละคร · บทประจำตัว · ซ้ำ · สรรพนาม · ที่ได้ยินจริง
    - `node tools/audit-npc-situations.cjs --npc <id>` — การ์ด Layer · ตารางสถานการณ์ A/B/C/✗ · ทางเลือก/ตอนจบ · เส้นเรื่อง
    - `node tools/test-village-mind.cjs` · `node tools/test-knowledge-gate.cjs` · `node tools/test-early-dialogue-scope.cjs`
-   - พฤติกรรม: ตรวจตาม Master Audit ข้อ 1ค (เครื่องมืออัตโนมัติยังไม่มี — ดู `docs/TODO.md` หัวข้อ Master Audit)
+   - พฤติกรรม: `node tools/audit-npc-behavior.cjs` (B1–B11 ของชาวเฟิร์นเวลและผู้มาเยือน) · ชาวเมือง: `node tools/test-town-folk.cjs`
    - ทุกระบบ: ตรวจตาม Master Audit ข้อ 1ง + รันเครื่องมือในตาราง §2ค ที่ตรงกับชนิดตัวละคร
    - อ่านช่อง ✗ และสรรพนามที่ต่างด้วยตาก่อนรายงาน
 4. **รายงาน:** การ์ดความพร้อม (ระดับ 1/2/3 + ประตูที่ระดับนั้นบังคับตาม §2ง — ประตูที่ไม่บังคับเขียน "ไม่บังคับ (ระดับ N)" · ประตูบทพูด 1–7 + ประตูพฤติกรรม B1–B11 + ประตูทุกระบบ V1–V4 · G1–G5 · T1–T4 · C1: ✅ / ⚠ / ว่าง / รอผู้สร้าง) พร้อม `ไฟล์:บรรทัด` · เรื่องที่ผู้สร้างต้องตัดสินไป ข้อความตอบผู้ใช้ · งานค้างของ AI ไป `docs/TODO.md` · บันทึก `docs/CHANGELOG-TH.md` · แก้โค้ด/ข้อมูลรันไทม์ = ทำตามกฎเวอร์ชันใน TODO
