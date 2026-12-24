@@ -60,6 +60,22 @@ const REALM = ['building-council-palasa', 'building-forge-haven', 'building-forg
 PIECES.push(...REALM,
   // the pieces of their centres
   'scape-nir-chain-brass', 'scape-nir-chain-inner', 'scape-nir-tolltower', 'scape-nol-gate', 'scape-nol-scales', 'scape-nol-wagonshed', 'scape-nul-barracks', 'scape-nul-belltower', 'scape-nul-granary', 'scape-nul-palacewing', 'scape-pal-seasteps', 'scape-pal-signal', 'scape-ura-floodmark', 'scape-ura-hotspring', 'scape-ura-raft', 'scape-ura-ricebarn', 'scape-ura-shrine');
+// 24 Dec 2026 · the small props, fences and city walls of the other towns (props_r20.py) · -snow = as it stands in the snow towns
+PIECES.push(
+  'forge-anchor', 'forge-buoy', 'wall-city-wall', 'garden-stone-planter', 'market-haven-net-rack', 'decor-laundry-line', 'market-haven-lobster-pots', 'market-haven-rope-coil', 'market-palasa-pumpkins', 'wall-palisade', 'war-supply-crates', 'shop-palasa-vine-arbour',
+  'trade-fish-rack', 'decor-rowboat', 'market-nolasa-hay-bales', 'forge-orepile', 'mira-book-stack', 'market-nolasa-caravan', 'forge-wheels', 'wall-city-wall-tower-round', 'shop-haven-salt-barrels', 'decor-canal-hand-pump', 'forge-flag-nolasa',
+  'war-brazier', 'trade-goods-pallet', 'decor-banner-pole', 'mira-scroll-barrel', 'kit-brazier', 'decor-trail-bedroll-pack', 'trade-crates-barrel', 'war-army-tent', 'wall-city-wall-tower', 'trade-merchant-tent', 'kit-statue', 'forge-screen',
+  'market-stall-cloth', 'market-nolasa-trough', 'shop-nolasa-spice-sacks', 'trade-scales-table', 'war-spear-stack', 'market-haven-fish-crates', 'wall-fence-wood-2', 'market-nulasa-sledge', 'healer-willowshore-laundry-line', 'street-town-gate-stone',
+  'street-market-stall-red', 'trade-sack-pile', 'kit-ore-cart', 'decor-festival-ribbon-pole', 'market-palasa-sack-stack', 'war-weapon-rack', 'market-palasa-wine-barrels', 'market-stall-goods', 'wall-village-gate', 'gov-sentry-box',
+  'decor-trail-tent', 'shop-nirasa-buoy-post', 'wall-watchtower', 'shop-vinehollow-barrel-cradle', 'war-barricade', 'war-ballista', 'garden-pond-lilies', 'market-nirasa-bales', 'temple-lake-obelisk', 'shop-nulasa-fur-sled', 'decor-festival-pennant-line',
+  'decor-trail-milestone', 'shop-haven-rope-crates', 'decor-trail-map-shelter', 'market-palasa-veg-cart', 'shop-palasa-amphora-rack', 'market-barrel', 'wall-fence-wood-gate', 'mira-fence', 'market-nirasa-cargo-net', 'market-nulasa-firewood',
+  'market-nulasa-fur-frame', 'market-nolasa-spice-sacks', 'trade-caravan-wagon', 'market-orange-crate', 'decor-trail-cairn', 'trade-veg-stand', 'decor-canal-waterwheel', 'trade-stall-equipment', 'trade-ore-trough', 'healer-willowshore-wash-tub',
+  'gov-boundary-stone', 'decor-stepping-stones', 'market-fruit-crate', 'market-palasa-balance', 'forge-trellis', 'temple-frost-brazier', 'temple-prayer-cairn', 'gov-flagpole', 'market-haven-rowboat', 'decor-outdoor-stairs-ruin', 'market-nirasa-hand-cart',
+  'shop-willowshore-net-post', 'shop-deepcairn-tool-rack', 'trade-orders-board', 'market-grain-sacks', 'street-notice-board', 'street-lamp-post', 'market-nulasa-ingot-crates', 'shop-nulasa-wind-screen', 'kit-bread-oven', 'kit-sign-bakery',
+  'decor-canal-sluice-gate', 'shop-brookmere-cloth-rack', 'wall-fence-iron-gate', 'wall-gatehouse', 'healer-northgate-supply-sled', 'healer-northgate-sign', 'decor-canal-mooring-posts', 'healer-willowshore-sign', 'wall-gate-mine', 'shop-deepcairn-oil-barrels',
+  'forge-ingots', 'gov-law-stele', 'street-market-stall-blue', 'trade-money-changer', 'market-lakenhold-flower-stand', 'market-lakenhold-crate-cart', 'market-lakenhold-crest-board', 'shop-lakenhold-display-cart', 'temple-lake-pool',
+  'market-nirasa-jar-rack', 'healer-nirasa-water-jars', 'wall-gate-forest', 'shop-thornwatch-pelt-rack', 'garden-stone-planter-snow',
+  'garden-crop-cabbage-4-snow', 'garden-crop-herb-4-snow', 'garden-crop-potato-4-snow', 'garden-raised-vegetable-bed-snow', 'kit-garden-bed-snow', 'hero-bush-snow', 'mira-planter-snow', 'garden-flower-box-snow', 'hero-flower-pot-snow', 'plant-hedge-snow', 'garden-flower-bed-snow', 'kit-flower-bed-snow');
 
 /** from the town's wall material (its atlas pictures and weathering stay): colour calm like kneaded clay, the painted lines as a dark wash in the grooves, deeper relief */
 function piecesMaterial(old) {
