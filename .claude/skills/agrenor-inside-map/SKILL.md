@@ -7,7 +7,7 @@ description: สร้างหรือปรับภายในสถาน�
 
 An inside map is a sub-map of `village-place.html?place=<id>`: the hero walks in it, uses services and leaves by the door.
 This skill replaces what is **drawn** with an R20 3D room. The page keeps every rule: walking, services, vendors, villagers, saves.
-The finished examples are the Fernvale market, forge, hero's home, guild, inn and temple: `village-place.html?place=market|forge|home|guild|inn|temple`. Read their files before starting another.
+The finished examples are the Fernvale market, forge, hero's home, guild, inn, temple and item shop: `village-place.html?place=market|forge|home|guild|inn|temple|shop`. Read their files before starting another.
 
 ## Rules the user set (22-23 Dec 2026)
 
@@ -31,7 +31,7 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn an
 | `js/place-3d.js` | joins the room to the page; `LAYOUT` maps a place id to its layout file |
 | `village-place.html` | `PLACES_3D` lists the places that open in 3D |
 | `tools/buildings/fernvale-r18d/builders/inside_kit.py` | rounded helpers: slab, awning, counter, lantern, sack, barrel, basket, flowers, cloth, sword … |
-| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_guild.py`, `inside_inn.py`, `inside_temple.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home, hall = guild, one manner each for the inn and the temple) |
+| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_guild.py`, `inside_inn.py`, `inside_temple.py`, `inside_shop.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home, hall = guild, one manner each for the inn and the temple) |
 | `tools/buildings/fernvale-r18d/inside-build.py` | builds the R18 models (source, `.site.json`, stand-in) into `assets/village-town/inside-r18/` |
 | `tools/buildings/clay/claypieces.py` | sculpts them into R20 clay models for `assets/village-town/inside-r20/` |
 | `tools/check-inside-map.cjs` | measures, walks and photographs the result |
@@ -60,7 +60,7 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn an
 5. **Town outside.** Set `town.plan` to the town's plan and `town.at` to the building's x, z in it. `inside.js` crops the plan round the room and
    leaves out the building itself and whatever stands between the camera and the room, for each of the four turns.
 6. **Switch on.** Add the place to `LAYOUT` in `js/place-3d.js` and to `PLACES_3D` in `village-place.html`. It is then the default.
-   The other insides (shops, healer, villagers' houses) run on `place-interior.html`, which has no 3D switch yet.
+   The other insides (bakery, healer, villagers' houses) run on `place-interior.html`, which has no 3D switch yet.
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.
    `node tools/e2e-inside-3d.cjs --only 1 --place <id>` walks in from the real game (2 to 5 minutes without a graphics card, run one or two at a time).
    Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. `?view=2d` must be unchanged.
@@ -102,6 +102,10 @@ Before designing a room of a kind that already exists, or any room outside Fernv
 - `js/place-talk.js` is loaded only for the places listed in `village-place.html`: add the new one, or its services do nothing (`e2e-inside-3d.cjs --only 6` shows the pattern for the temple).
 - Do not run `tools/scan-asset-usage.cjs` with a short time limit: when it is stopped midway it writes poor data to `data/asset-usage.js`.
 - Game pages rewrite every `<img>` address, so the atlas is fetched by hand in `inside.js`. Textures are the shared `village-town/3d-r18/r18-atlas/*.webp`.
+- A room larger than its building can run into the neighbour's house (the shop and the inn). Look at all four turns; move `town.at` a few metres off the house, toward open ground.
+- The floor is `2w` by `2d + 1` cells (v from `-d` to `d + 1`): cut `LX`, `LZ` in the builder to that.
+- A station with one action runs it at once. Give one that costs the player something (theft, an offering) a second choice, so that a menu opens first.
+- The wood skin is warm: blue paint turns green on it. Take a stronger blue than you want to see (`BLU` in `inside_walls.py`).
 - Test browsers (`navigator.webdriver`) get 2D unless they ask with `?view=3d` or `fernvale-view-v1` = '3d'.
 - `assets/village-town/r18d-review/` is left out of the published site. Never point the game at it; ship from `inside-r20/`.
 - A hidden frame of the game may keep getting animation frames. `village-3d.html` stops drawing while a place is open; keep that, or the room starves.

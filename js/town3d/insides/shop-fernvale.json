@@ -1,0 +1,44 @@
+{
+ "id": "shop-fernvale",
+ "note": "The item shop of Fernvale, indoor 3D map (fields: see market-fernvale.json). Where people stand: spots of the page's map (village-place.html).",
+ "cell": 0.787,
+ "center": [0, 0.5],
+ "floor": {"w": 9, "d": 8},
+ "hall": "shop-hall",
+ "dir": "village-town/inside-r20/",
+ "source": "village-town/inside-r18/",
+ "town": {"plan": "fernvale-r18-wild", "at": [-16.8, -2.29]},
+ "exit": {"u": 0, "v": 8.9, "dir": "SW"},
+ "fires": [],
+ "lights": [[-3.0, 1.6, -4.3], [-1.9, 1.7, -7.2], [0, 2.4, 2], [6.3, 1.9, 1.0], [-8.2, 2.0, -1.5]],
+ "sizes": {"weapon-display": [2.1, 0.7], "guild-armor": [1.2, 1.0], "cloth-shelf": [1.8, 0.6], "plant-large": [0.8, 0.8], "shop-shelf-a": [2.3, 0.8], "shop-shelf-b": [2.3, 0.8], "shop-potions": [1.9, 0.9], "shop-ladder": [0.9, 1.0], "shop-sacks": [1.8, 1.4], "shop-packs": [2.0, 1.0], "shop-jewels": [2.1, 1.3], "shop-tools": [2.1, 0.8], "shop-rugs": [1.9, 1.1], "shop-casks": [1.8, 1.6], "shop-boxes": [2.0, 1.1]},
+ "walls": [
+   {"side": "NE", "at": [0, -8], "rot": 0},
+   {"side": "NW", "at": [-9, 0.5], "rot": 90},
+   {"side": "SW", "at": [0, 9], "rot": 180},
+   {"side": "SE", "at": [9, 0.5], "rot": -90}
+  ],
+ "stations": [
+   {"id": "counter", "model": "shop-counter", "u": -1.0, "v": -4.4, "rot": 0, "size": [8.5, 1.35], "door": [-1.0, -2.6], "face": "SW"},
+   {"id": "offers", "model": "shop-offers", "u": 6.3, "v": 1.2, "rot": -90, "size": [3.0, 1.6], "door": [4.4, 1.2], "face": "NW"}
+  ],
+ "props": [
+   {"model": "shop-shelf-a", "u": -7.7, "v": -7.45},
+   {"model": "weapon-display", "u": -5.5, "v": -7.4},
+   {"model": "guild-armor", "u": -3.45, "v": -7.3},
+   {"model": "shop-potions", "u": -1.8, "v": -7.35},
+   {"model": "cloth-shelf", "u": 0.1, "v": -7.45},
+   {"model": "shop-shelf-b", "u": 2.25, "v": -7.45},
+   {"model": "shop-ladder", "u": 3.9, "v": -7.2},
+   {"model": "shop-sacks", "u": 5.6, "v": -7.0},
+   {"model": "shop-packs", "u": 7.8, "v": -7.35},
+   {"model": "shop-jewels", "u": 4.75, "v": -4.4},
+   {"model": "shop-tools", "u": -8.4, "v": -2.9, "rot": 90},
+   {"model": "shop-rugs", "u": -8.2, "v": 1.0, "rot": 90},
+   {"model": "shop-casks", "u": -7.7, "v": 5.2, "rot": 90},
+   {"model": "shop-boxes", "u": 8.2, "v": 6.0, "rot": -90},
+   {"model": "plant-large", "u": -3.0, "v": 7.9},
+   {"model": "plant-large", "u": 3.0, "v": 7.9},
+   {"model": "plant-large", "u": 7.9, "v": -3.4}
+  ]
+}
