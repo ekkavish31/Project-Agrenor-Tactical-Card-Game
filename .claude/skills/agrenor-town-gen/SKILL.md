@@ -221,3 +221,13 @@ and areas from its lore; show a new plan as a diagram first.
 - After a change: `bash tools/town/finish-town.sh <town[~district]>` (bake, dress-town.py, fix-overlaps, check-trees, clear-rest; 5 to 12 min a town, two at a time),
   then `node tools/check-town-doors-3d.cjs <town>` and pictures with `node tools/town/shot-town.cjs`. A plain rebake loses the dressing.
 - Buildings in clay: rebuild-town.py for kit houses, else claypieces.py straight on the `3d/` model; put the name in `PIECES` (clay-sculpt.js).
+
+## Ground and wild plants per region (v98.1617 · 24 Dec 2026)
+
+Every town except Fernvale gets its ground from `js/town3d/realm-ground.js`, at load time (no rebake, no new assets).
+
+- `realmLook(L)` picks one of 8 looks by town id: talchor, forest, mine, snow, coast, lake, steppe, river. A look holds the stone, kerb and leaf colours, the ground textures and the plants. It is null for Fernvale (no `scape` in its plan) and with `?ground=0`. Fernvale's ground is approved by the user: keep it null there.
+- A new town: add its id to a look. A new region: add a look.
+- Laid yards (slate, sandstone, terracotta, tile) are set stone by stone by `layYards`, never a flat print. The central square's own stones win: nothing grows inside it.
+- `plantWild` puts plants in drifts, not evenly. Snow heaps go only on snow or wild ground, never on paving.
+- Check one map per look beside Fernvale at the same zoom, by day, and compare against `?ground=0`. Watch for blown-out snow and for green rims beside snowy roads.

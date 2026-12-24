@@ -55,7 +55,8 @@ export function makeScape(L) {
     const deck = (x, z) => W.floor(x, z) > .05, closed = (x, z) => wet(x, z) > .3 && !deck(x, z) || rock(x, z) > .2;
     const hit = (x, z, r) => { if (W.hit(x, z, r)) return true; if (!nearW(x, z) && !nearC(x, z)) return false;
       return closed(x, z) || RING.some(([a, b]) => closed(x + a * r, z + b * r)) };
-    return { ...W, hit, ground: (x, z) => { const f = W.ground(x, z); return f > .02 && wet(x, z) > -1.5 ? Math.max(base(x, z) + f, height(x, z)) : height(x, z) + f } };
+    const stony = (x, z) => water.some(w => w.o.hard && w.f(x, z) > -1);   // a quay, not a bank
+    return { ...W, hit, wet, stony, ground: (x, z) => { const f = W.ground(x, z); return f > .02 && wet(x, z) > -1.5 ? Math.max(base(x, z) + f, height(x, z)) : height(x, z) + f } };
   }
 
   function paint(g, px, PM) {
