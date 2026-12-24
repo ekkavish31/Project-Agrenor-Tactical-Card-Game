@@ -4,7 +4,7 @@
      fronts(list) for each fighter only what stands between the camera and that fighter, thinned out round the body
    The place never moves, so a still camera costs nothing but copying pictures.
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
-import { impact } from './field-live-hit.js?v=v98.1618';
+import { impact } from './field-live-hit.js?v=v98.1620';
 export function live(X) {
   const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;

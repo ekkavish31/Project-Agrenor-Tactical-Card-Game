@@ -101,10 +101,6 @@ body.one-bar .fresh-face{cursor:default}
 
 .header-actions .illustrated-nav.icon-nav span{white-space:nowrap;overflow:hidden}
 /* v12 editor mode (inside editor.html): no game bar, tools fill the frame */
-body.editor-mode main>header{display:none!important}
-body.editor-mode #advLayer{display:none!important}
-body.editor-cards #cardStudio{top:0!important}
-body.editor-cards #cardStudio [data-act=close],body.editor-cards #cardStudio [data-act=legacy]{display:none}
 body.editor-battle #tacticsExit{display:none}
 main>footer .backup-tools{display:inline-flex;gap:6px;margin-left:auto;margin-right:8px}
 main>footer .backup-tools button{font-size:11px;padding:2px 8px}

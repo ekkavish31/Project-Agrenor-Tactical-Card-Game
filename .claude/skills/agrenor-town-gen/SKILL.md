@@ -233,7 +233,7 @@ Every town except Fernvale gets its ground from `js/town3d/realm-ground.js`, at 
 - Check one map per look beside Fernvale at the same zoom, by day, and compare against `?ground=0`. Watch for blown-out snow and for green rims beside snowy roads.
 - Snow towns: `winterPlan(L)` swaps the green garden models for their `…-snow` twins (map `WINTER`). A new garden prop used in a snow town needs a twin there.
 
-## Small props in R20 (v98.1618)
+## Small props in R20 (v98.1620)
 
 - Small props, walls and gates are sculpted in `tools/buildings/fernvale-r18d/builders/props_r20.py`: `SOLO` holds the hand-made ones, `WINTER` the snow twins, the rest run the old builder with its shapes patched.
 - Build with `rebuild-town.py` (list `PROPS` / `SNOWY`), make the clay GLB, publish to the assets repo, run `node tools/town/list-r18-models.cjs`, and add the name to `PIECES` in `js/town3d/clay-sculpt.js`.

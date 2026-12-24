@@ -81,7 +81,7 @@ inside=false;marketOpen=false;if($('panel').open)$('panel').close();send({type:'
 function homeRoom(id){const L=window.VillageLife,o=L?.HOUSE_OF?.[id];if(!o||o==='may'||navigator.webdriver&&localStorage.getItem('fernvale-view-v1')!=='3d')return '';let away=null;try{const M=window.Mind||frame.contentWindow.Mind;if(M)away=x=>M.away(x)}catch{}return L.isHome(o,away)?o:''}
 let homeOwner='';
 function enterPlace(id,map,interior){const sub=interior?'in:'+id:map||id,home=interior?homeRoom(id):'';placeAct=id;inside=false;marketOpen=true;if(placeId!==sub||homeOwner!==home){placeId=sub;homeOwner=home;marketReady=false;marketFrame.src=home?'village-place.html?v='+(GV||'95.01')+'&place='+encodeURIComponent(id)+'&kind=house&owner='+home+'&name='+encodeURIComponent(interior):interior?'place-interior.html?embed=1&v='+(GV||'95.01')+'&place='+encodeURIComponent(id)+'&name='+encodeURIComponent(interior):'village-place.html?v='+(GV||'95.01')+'&place='+encodeURIComponent(sub)+(map?'&kind='+id:'')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}lastStamp='';sync()}
-renderMap=function(edit){openTown();if(edit)send({type:'edit'})};window.openMapEditor=function(){renderMap(true)};
+renderMap=function(){openTown()};
 villageTravel=function(id){if(['home','forge','market'].includes(id)){openTown();send({type:'walk',id})}};
 const oldRender=render;render=function(){const r=oldRender.apply(this,arguments);sync();return r};
 const CORE=['market','forge','home','guild'];   /* v98.585 · + guild */

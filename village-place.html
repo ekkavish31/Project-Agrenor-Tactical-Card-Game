@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><meta charset="utf-8"><script src="js/bench-probe.js?v=v98.1606"></script><script src="js/ui-preload-list.js?v=v98.1575"></script><script src="js/ui-preload.js?v=v98.1575"></script><script src="js/vendor-kinds.js?v=v98.947"></script><script src="js/editor-store.js?v=v98.1606"></script><script src="js/play-guard.js?v=v98.894"></script><script src="js/perf-scale.js?v=v98.1473"></script><script src="js/asset-size.js?v=v98.894"></script><script src="js/tilt-shift.js?v=v98.663"></script><script src="js/game-cursor.js?v=v98.1234"></script><script src="js/shift-walk.js?v=v98.1528"></script><script src="js/texel.js?v=v98.1074"></script><script src="js/piece-geometry.js?v=v98.1359"></script><link rel="icon" type="image/webp" href="assets/favicon.webp"><meta name="viewport" content="width=device-width,initial-scale=1"><title>สถานที่ · Project A</title>
-<script src="js/mip-loader.js?v=v98.1160"></script><script src="js/game-loader.js?v=v98.1583"></script><script src="js/img-gate.js?v=v98.1598"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/webp-redirect.js?v=v98.1234"></script><script src="js/staged-preview.js?v=v98.387"></script><link rel="stylesheet" href="css/thai-font.css?v=1"><link rel="stylesheet" href="css/ivory-ui.css?v=v98.1570"><link rel="stylesheet" href="css/sealbook-ui.css?v=v98.1106"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1575"><script src="js/leather-ui.js?v=v98.1575"></script><link rel="stylesheet" href="css/town-hud.css?v=v98.1575"><script defer src="js/seal-ui.js?v=v98.1430"></script><style>
+<script src="js/mip-loader.js?v=v98.1160"></script><script src="js/game-loader.js?v=v98.1583"></script><script src="js/img-gate.js?v=v98.1598"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/webp-redirect.js?v=v98.1234"></script><link rel="stylesheet" href="css/thai-font.css?v=1"><link rel="stylesheet" href="css/ivory-ui.css?v=v98.1570"><link rel="stylesheet" href="css/sealbook-ui.css?v=v98.1106"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1575"><script src="js/leather-ui.js?v=v98.1575"></script><link rel="stylesheet" href="css/town-hud.css?v=v98.1575"><script defer src="js/seal-ui.js?v=v98.1430"></script><style>
 @font-face{font-family:TownThai;src:url(assets/village-town/noto-sans-thai-thai-400-normal.woff2)}@font-face{font-family:TownThai;src:url(assets/village-town/noto-sans-thai-latin-400-normal.woff2)}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#2c3d2e;color:#f6edce;font:14px TownThai,system-ui,sans-serif}canvas{width:100vw;height:100dvh;display:block;touch-action:none}
 button,select,input{font:inherit;background:#233a2ef0;color:#fff0c7;border:1px solid #cad6a77a;border-radius:9px;padding:8px 12px;cursor:pointer}button:hover{background:#4b6040}button:disabled{opacity:.45;cursor:default}
@@ -21,11 +21,11 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 #edit h3{margin:4px 0 6px;font-size:14px;color:#fff0c7}#edit label{display:grid;grid-template-columns:90px 1fr 42px;gap:6px;align-items:center;margin:5px 0}#edit label.two{grid-template-columns:90px 1fr}#edit .row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}#edit button,#edit select,#edit input{padding:5px 8px;font-size:12px}#edit select,#edit input[type=text]{width:100%}#edit hr{border:0;border-top:1px solid #4d6656;margin:10px 0}.sub{color:#c9d2b8}#edit .acts{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}#edit .acts label{display:flex;gap:5px;margin:2px 0}
 </style>
 <canvas id="world" aria-label="แผนที่สถานที่ คลิกจุดทำงานเพื่อเดินไปใช้"></canvas>
-<header><script src="js/editor-ui-memory.js?v=v98.974"></script><h1 id="title">สถานที่</h1><small id="subtitle">เดินไปที่จุดทำงานเพื่อใช้บริการ</small></header><div id="hud"></div>
-<div class="toolbar" id="placeToolbar"><button data-menu="bag" title="สมุดผนึก" aria-label="สมุดผนึก"><img src="assets/icons/menu/cardbook.webp" alt="" draggable="false"></button><button data-menu="character" title="ตัวละคร" aria-label="ตัวละคร"><img src="assets/icons/menu/stats.webp" alt="" draggable="false"></button><button data-menu="settings" title="ตั้งค่า" aria-label="ตั้งค่า"><img src="assets/icons/menu/settings.webp" alt="" draggable="false"></button><button id="focus" title="หาตัวละคร" aria-label="หาตัวละคร"><img src="assets/icons/menu/party.webp" alt="" draggable="false"></button><button id="fit" title="ดูทั้งหมด" aria-label="ดูทั้งหมด"><img src="assets/icons/menu/map.webp" alt="" draggable="false"></button><button id="editBtn" title="จัดแผนที่" aria-label="จัดแผนที่"><img src="assets/icons/menu/quest.webp" alt="" draggable="false"></button><button id="leave" title="กลับหมู่บ้าน" aria-label="กลับหมู่บ้าน"><img src="assets/icons/menu/village.webp" alt="" draggable="false"></button></div><script>for(const b of document.querySelectorAll('#placeToolbar button')){const t=b.getAttribute('title');if(t&&!b.querySelector('.tl')){const l=document.createElement('span');l.className='tl';l.textContent=t;b.append(l)}}</script>
+<header><script src="js/editor-ui-memory.js?v=v98.1620"></script><h1 id="title">สถานที่</h1><small id="subtitle">เดินไปที่จุดทำงานเพื่อใช้บริการ</small></header><div id="hud"></div>
+<div class="toolbar" id="placeToolbar"><button data-menu="bag" title="สมุดผนึก" aria-label="สมุดผนึก"><img src="assets/icons/menu/cardbook.webp" alt="" draggable="false"></button><button data-menu="character" title="ตัวละคร" aria-label="ตัวละคร"><img src="assets/icons/menu/stats.webp" alt="" draggable="false"></button><button data-menu="settings" title="ตั้งค่า" aria-label="ตั้งค่า"><img src="assets/icons/menu/settings.webp" alt="" draggable="false"></button><button id="focus" title="หาตัวละคร" aria-label="หาตัวละคร"><img src="assets/icons/menu/party.webp" alt="" draggable="false"></button><button id="fit" title="ดูทั้งหมด" aria-label="ดูทั้งหมด"><img src="assets/icons/menu/map.webp" alt="" draggable="false"></button><button id="leave" title="กลับหมู่บ้าน" aria-label="กลับหมู่บ้าน"><img src="assets/icons/menu/village.webp" alt="" draggable="false"></button></div><script>for(const b of document.querySelectorAll('#placeToolbar button')){const t=b.getAttribute('title');if(t&&!b.querySelector('.tl')){const l=document.createElement('span');l.className='tl';l.textContent=t;b.append(l)}}</script>
 <nav id="shortcuts" aria-label="จุดทำงาน" hidden></nav><style>#shortcuts{display:none!important}</style>
 <script src="js/code-bld-gl.js?v=v98.1394"></script><script src="js/town-status.js?v=v98.1575"></script><script src="js/place-hud.js?v=v98.1575"></script><script src="js/console-ui.js?v=v98.1550"></script><script src="js/town-hud.js?v=v98.1575"></script><div id="status" role="status">คลิกจุดทำงานเพื่อเดินไปใช้ · ลากเพื่อเลื่อนกล้อง · หมุนล้อเพื่อซูม</div>
-<section id="pick" hidden></section><section id="edit" hidden></section>
+<section id="pick" hidden></section>
 <script src="js/only-3d.js?v=v98.1598"></script><script>
 /* 23 Dec 2026 · 3D sub-map (js/place-3d.js): the page keeps its rules, Place3D draws; PLACE_VIEW = its camera.
    v98.1595 (user, 24 Dec 2026: "3D of the latest version only"): a place that has a room (PLACES_3D) is that room and nothing else; it waits for its files and js/only-3d.js says what
@@ -34,13 +34,12 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 const PLACES_3D = ['market','forge','home','guild','inn','temple','shop'];
 window.Place3D = (() => {
  const q = new URLSearchParams(location.search), id = q.get('place') || 'market';
- if (!(PLACES_3D.includes(id) || q.get('kind') === 'house') || q.get('edit') === '1') return null;
+ if (!(PLACES_3D.includes(id) || q.get('kind') === 'house')) return null;
  let v = q.get('view'); try { v = v || localStorage.getItem('fernvale-view-v1') } catch (e) {}
  return Only3D.test2d(v === '3d') ? null : { loading: true }
 })();
 </script>
-<script src="js/game-settings.js?v=v98.1587"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/character-scale-adjust-data.js?v=v98.1618"></script><script src="js/character-scale-adjust.js?v=v98.1568"></script><script src="js/asset-manifest-play.js?v=v98.1618"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1618"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/manifest-merge.js?v=v98.444"></script><script src="js/play-manifest.js?v=v98.1448"></script><script src="js/github-push.js?v=v98.1474"></script>
-<script src="js/ground-paint.js?v=v98.1611"></script><script src="js/village-layout-v67.js?v=v98.1584"></script><script src="js/town-walk-maps.js?v=v98.1436"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/placeable-art.js?v=v98.1609"></script><script src="js/art-frames.js?v=v98.1359"></script><script src="js/art-ready.js?v=v98.1379"></script><script src="js/settlements.js?v=v98.1583"></script><script src="js/town-services.js?v=v98.1359"></script><script src="js/town-builder.js?v=v98.1484"></script><script>
+<script src="js/game-settings.js?v=v98.1587"></script><script src="js/map-scale.js?v=v98.380"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/character-scale-adjust-data.js?v=v98.1620"></script><script src="js/character-scale-adjust.js?v=v98.1568"></script><script src="js/asset-manifest-play.js?v=v98.1620"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/village-alpha-masks.js"></script><script src="js/weapon-anchors.js?v=v98.1620"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script><script src="js/ground-paint.js?v=v98.1611"></script><script src="js/village-layout-v67.js?v=v98.1584"></script><script src="js/town-walk-maps.js?v=v98.1436"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/placeable-art.js?v=v98.1609"></script><script src="js/art-frames.js?v=v98.1359"></script><script src="js/art-ready.js?v=v98.1379"></script><script src="js/settlements.js?v=v98.1583"></script><script src="js/town-services.js?v=v98.1359"></script><script src="js/town-builder.js?v=v98.1484"></script><script>
 'use strict';
 /* v38m · One 2.5D sub-map engine for every place (market, forge, home). Layout = data (localStorage 'place-maps-v1',
    defaults below, pushed into js/game-settings.js?v=v98.1587 A station walks the hero to its door and runs the game's own place
@@ -567,7 +566,7 @@ let W = 0,
  active = true,
  dirty = true,
  state = null,
- editing = Q.get('edit') === '1',
+ editing = false,   /* the 2D room editor (?edit=1) is gone, 24 Dec 2026; its rooms (place-maps-v1) are still read */
  sel = null,
  work = null,
  undo = [];
@@ -1727,137 +1726,10 @@ cv.onwheel = e => {
 /* ---------- thumbnails + visual picker ---------- */
 const thumbs = new Map();
 
-function thumbOf(a, width = 120) {
- const key = a + '|' + width;
- if (thumbs.has(key)) return thumbs.get(key);
- const big = document.createElement('canvas');
- big.width = big.height = 560;
- const q = big.getContext('2d'),
-  main = g;
- g = q;
- try {
-  q.translate(280 - 1100, 520 - 700);
-  drawArt(a, 0, 0, width, 1, false, 0, null)
- } catch (e) {} finally {
-  g = main
- }
- const out = document.createElement('canvas');
- out.width = 112;
- out.height = 92;
- const o = out.getContext('2d');
- let bx = 0,
-  by = 0,
-  bw = 560,
-  bh = 560,
-  any = true;
- try {
-  const d = q.getImageData(0, 0, 560, 560).data;
-  let x0 = 560,
-   y0 = 560,
-   x1 = -1,
-   y1 = -1;
-  for (let y = 0; y < 560; y += 2)
-   for (let x = 0; x < 560; x += 2)
-    if (d[(y * 560 + x) * 4 + 3] > 20) {
-     if (x < x0) x0 = x;
-     if (x > x1) x1 = x;
-     if (y < y0) y0 = y;
-     if (y > y1) y1 = y
-    } if (x1 < 0) any = false;
-  else {
-   bx = x0;
-   by = y0;
-   bw = x1 - x0 + 2;
-   bh = y1 - y0 + 2
-  }
- } catch (e) {}
- if (!any) return null;
- const sc = Math.min(104 / bw, 84 / bh, 1.2);
- o.drawImage(big, bx, by, bw, bh, (112 - bw * sc) / 2, (92 - bh * sc) / 2, bw * sc, bh * sc);
- thumbs.set(key, out);
- return out
-}
-
-function putThumb(slot, a, w) {
- slot.replaceChildren();
- const c = thumbOf(a, w);
- if (c) {
-  const n = document.createElement('canvas');
-  n.width = c.width;
-  n.height = c.height;
-  n.getContext('2d').drawImage(c, 0, 0);
-  slot.append(n)
- } else {
-  slot.textContent = '…';
-  setTimeout(() => {
-   if (slot.isConnected && !slot.querySelector('canvas')) putThumb(slot, a, w)
-  }, 700)
- }
-}
-const ART_GROUP = a => a.startsWith('code:') ? 'วาดด้วยโค้ด (ชั่วคราว)' : PA_BY[a]?.g || (a.startsWith('vt:') ? 'อาคาร (ภาพทั้งหลัง)' : 'ของประดับ');   /* v98.434 · catalogue groups */
-
-function openArtPicker(title, cur, onPick) {
- let d = document.getElementById('artPick');
- if (!d) {
-  d = document.createElement('dialog');
-  d.id = 'artPick';
-  document.body.append(d)
- }
- /* v98.434 · opens on the tab of the current picture (เปลี่ยนภาพ) or of this kind of map (forge → โรงตีเหล็ก …) */
- const KIND_TAB = { guild: 'สมาคมนักผจญภัย', forge: 'โรงตีเหล็ก/งานช่าง', market: 'ร้านค้า/ตลาด', home: 'บ้าน: โต๊ะ/ที่นั่ง/ตู้' };
- let tab = cur ? ART_GROUP(cur) : KIND_TAB[KIND] || 'ทั้งหมด',
-  q = '';
- const groups = [...new Set(ART_LIST.map(([a]) => ART_GROUP(a)))];
- if (!groups.includes(tab)) tab = 'ทั้งหมด';
- const draw = () => {
-  const list = ART_LIST.filter(([a, l]) => (tab === 'ทั้งหมด' || ART_GROUP(a) === tab) && (!q || l.includes(q) || a.includes(q)));
-  d.innerHTML = `<div class="pk-head"><b>${title}</b><input type="search" placeholder="ค้นหา…" value="${q}"><button data-x>ปิด (Esc)</button></div><div class="pk-tabs">${['ทั้งหมด',...groups].map(gr=>`<button data-tab="${gr}" class="${gr===tab?'on':''}">${gr}</button>`).join('')}</div><div class="grid">${list.map(([a,l])=>`<button data-a="${a}" class="${a===cur?'cur':''}"><span class="th"></span><span>${l}</span></button>`).join('')}</div><div class="pk-tabs"><input id="pkFile" placeholder="หรือใส่ไฟล์ภาพเอง เช่น assets/village-town/xxx.png" style="flex:1"><button id="pkUse">ใช้ไฟล์นี้</button></div>`;
-  d.querySelectorAll('[data-a]').forEach(b => {
-   putThumb(b.querySelector('.th'), b.dataset.a);
-   b.onclick = () => {
-    d.close();
-    onPick(b.dataset.a)
-   }
-  });
-  d.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-   tab = b.dataset.tab;
-   draw()
-  });
-  d.querySelector('[data-x]').onclick = () => d.close();
-  const s = d.querySelector('input[type=search]');
-  s.oninput = () => {
-   q = s.value.trim();
-   draw();
-   const n = d.querySelector('input[type=search]');
-   n.focus();
-   n.setSelectionRange(q.length, q.length)
-  };
-  d.querySelector('#pkUse').onclick = () => {
-   const v = d.querySelector('#pkFile').value.trim();
-   if (v) {
-    d.close();
-    onPick('img:' + v)
-   }
-  }
- };
- draw();
- d.showModal()
-}
-
-const renderEdit = () => window.PlaceBuild?.render();
 document.addEventListener('keydown', e => {
  if (e.key === 'Escape') hidePick()
 });
- {
- const st = document.createElement('style');
- st.textContent = `#edit{padding:0;display:flex;flex-direction:column}#edit .body{overflow:auto;padding:12px}#edit .chip{display:inline-block;background:#e5c06b;color:#1b302a;border-radius:20px;padding:1px 8px;font-size:11px;margin-left:6px}#edit .items{display:grid;gap:3px;max-height:260px;overflow:auto}#edit .items button{display:flex;align-items:center;gap:8px;text-align:left}#edit .items small{color:#c9d2b8;font-size:10px}#edit .mini{width:44px;height:36px;flex:none;display:grid;place-items:center;background:#132621;border-radius:6px}#edit .mini canvas{max-width:44px;max-height:36px}
-#edit .art{display:flex;gap:10px;align-items:center;background:#132621;border:1px solid #4d6656;border-radius:10px;padding:8px;margin:6px 0}#edit .th,#artPick .th{width:112px;height:92px;display:grid;place-items:center;background:repeating-conic-gradient(#20372e 0 25%,#1a2f27 0 50%) 0 0/16px 16px;border-radius:8px}
-#edit .foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #4d6656;background:#16281f;border-radius:0 0 12px 12px}#edit .foot button{flex:1;padding:9px}#edit .ok{background:#4f7a3c;border-color:#b8d39a}#edit .cancel{background:#5b3a30;border-color:#c49a8a}#edit.shake{animation:pShake .35s}@keyframes pShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-#artPick{width:min(760px,94vw);max-height:86vh;padding:0;border:1px solid #b9c48f;border-radius:14px;background:#1b302a;color:#f3ead0}#artPick::backdrop{background:#071c17aa}#artPick .pk-head{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid #4d6656}#artPick .pk-head b{flex:1;font-size:15px;color:#fff0c7}#artPick .pk-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px}#artPick .pk-tabs .on{background:#e5c06b;color:#1b302a}#artPick .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:12px;overflow:auto;max-height:56vh}#artPick .grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:#132621}#artPick .grid .cur{border-color:#9ff3f5}#artPick canvas,#edit canvas{width:auto;height:auto;display:block}`;
- document.head.append(st)
-}
-if (Q.get('edit') === '1') document.querySelectorAll('[data-menu],#leave,#focus,#fit,#editBtn').forEach(b => b.style.display = 'none');
-else $('editBtn').style.display = 'none'; // editing lives only in the Editor page
+
 /* ---------- game link ---------- */
 $('focus').onclick = focus;
 $('fit').onclick = fitView;
@@ -1882,7 +1754,6 @@ function setup() {
  target = null;
  dirty = true;
  shortcuts();
- renderEdit()
 }
 /* v98.340 · temporary save (js/resume.js): where the hero stands */
 const FOLLOW_FACE = {};
@@ -2050,4 +1921,4 @@ window.TouchControls?.attach({
  Only3D.watch({ done: () => !!Place3D.room, step: t => SceneLoad?.say(t), ...out }); Place3D.fail = e => Only3D.fail(e, out);
  s.src = 'js/vendor/three-glb.js'; s.onload = () => import('./js/place-3d.js?v=v98.1608').catch(lost('js/place-3d.js')); s.onerror = lost('js/vendor/three-glb.js');
  if (Only3D.webgl()) document.head.append(s); else Only3D.fail(Error('WebGL 2'), out);
-}</script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/place-surround.js?v=v98.1609"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1350"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/test-lab.js?v=98.293"></script><script src="js/editor-dock.js?v=98.293"></script><script src="js/piece-detail.js?v=v98.894"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk.js?v=v98.1600"></script><script src="js/villager-draw.js?v=v98.1600"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1605"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1608"></script><script>/* v98.1587 · the guild and the inn: villagers get the full conversation window (js/place-talk.js) */ if (['guild', 'inn', 'temple', 'shop', 'house'].includes(KIND)) document.write([...(KIND === 'shop' || KIND === 'house' ? ['js/law.js?v=98.294'] : []), ...(KIND === 'house' ? ['js/garden.js?v=v98.1550', 'js/offices.js?v=v98.1310'] : []), 'js/progression.js?v=v98.1466', 'js/factions.js?v=v98.1310', 'js/village-projects.js?v=97.41', 'js/story-actors.js?v=v98.1281', 'js/victory-screen.js?v=v98.1482', 'js/battle-launcher.js?v=v98.1598', 'js/buy-fx.js?v=v98.1431', 'js/place-services.js?v=v98.1608', 'js/place-talk.js?v=v98.1608'].map(f => '<script src="' + f + '"><\/script>').join(''))</script><script src="js/editor-tools.js?v=98.99"></script><script src="js/dev-window.js?v=v98.1606"></script></html>
+}</script><script src="js/roof-tint.js?v=v98.1352"></script><script src="js/place-surround.js?v=v98.1609"></script><script src="js/place-catalog.js?v=v98.1310"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1620"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk.js?v=v98.1600"></script><script src="js/villager-draw.js?v=v98.1600"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1605"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1608"></script><script>/* v98.1587 · the guild and the inn: villagers get the full conversation window (js/place-talk.js) */ if (['guild', 'inn', 'temple', 'shop', 'house'].includes(KIND)) document.write([...(KIND === 'shop' || KIND === 'house' ? ['js/law.js?v=98.294'] : []), ...(KIND === 'house' ? ['js/garden.js?v=v98.1550', 'js/offices.js?v=v98.1310'] : []), 'js/progression.js?v=v98.1466', 'js/factions.js?v=v98.1310', 'js/village-projects.js?v=97.41', 'js/story-actors.js?v=v98.1281', 'js/victory-screen.js?v=v98.1482', 'js/battle-launcher.js?v=v98.1598', 'js/buy-fx.js?v=v98.1431', 'js/place-services.js?v=v98.1608', 'js/place-talk.js?v=v98.1608'].map(f => '<script src="' + f + '"><\/script>').join(''))</script><script src="js/dev-window.js?v=v98.1606"></script></html>
