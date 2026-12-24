@@ -9,16 +9,19 @@
 import { thinFoliage } from './scene.js';
 import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
+import { realmLook, groundShader, lotMasks, layYards, plantWild } from './realm-ground.js';   // the other towns' own ground and plants
 import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
 export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
 
-export async function loadR18(THREE, { sculpt = false, load = null } = {}) {   // load: another way to fetch a picture (js/town3d/inside.js)
+export async function loadR18(THREE, { sculpt = false, load = null, town = null } = {}) {   // town: the baked plan · a drawn town gets the ground of its land (realm-ground.js)
+ const LOOK = realmLook(town);
+   // load: another way to fetch a picture (js/town3d/inside.js)
 const TL={loadAsync:load||(url=>texture3d(THREE,url))},aniso=t=>{t.anisotropy=8;return t};
 const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'));t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
 const groundTex=async n=>{const t=aniso(await TL.loadAsync('assets/terrain/ground/'+n+'.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t};
-const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Promise.all([atlasTex('paint',1),atlasTex('relief'),atlasTex('roughness'),atlasTex('glow',1),atlasTex('foliage',1),...['grass-lush','grass-clover','moss','grass-worn','dirt','stone-path'].map(groundTex)]);
+const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Promise.all([atlasTex('paint',1),atlasTex('relief'),atlasTex('roughness'),atlasTex('glow',1),atlasTex('foliage',1),...['grass-lush','grass-clover','moss','grass-worn','dirt','stone-path'].map(groundTex)]),own=LOOK?await Promise.all(LOOK.tex.map(groundTex)):null;
 
 // ---- weathering: roof tiles, stone, timber and plaster (the four parts of the atlas) age by place on the building
 function weatherHouse(m){
@@ -94,27 +97,31 @@ const rnd=()=>{s17^=s17<<13;s17^=s17>>>17;s17^=s17<<5;return(s17>>>0)/4294967296
 const rand=(a,b)=>a+(b-a)*rnd(),choose=a=>a[Math.floor(rnd()*a.length)],mix=(a,b,t)=>a+(b-a)*t;
 const HALF=L.half-1,[PX0,PX1,PZ0,PZ1]=[-HALF,HALF,-HALF,HALF],KEEP=(low?.28:1)*(L.ground==='snow'?.10:L.ground==='rock'?.55:1);   // KEEP: share of the small grass that phones get
 for(const o of S.children){
- if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(.45,.42,.35);o.material.polygonOffset=false;o.material.needsUpdate=true}
- if(o.name==='roads-kerb'){o.material.color.setRGB(.50,.45,.36);clayWalls(THREE,o.material,{lean:0,lump:.8})}
+ if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(...(LOOK?LOOK.road:[.45,.42,.35]));o.material.polygonOffset=false;o.material.needsUpdate=true}
+ if(o.name==='roads-kerb'){o.material.color.setRGB(...(LOOK?LOOK.kerb:[.50,.45,.36]));clayWalls(THREE,o.material,{lean:0,lump:.8})}
  if(o.name==='roads-dirt'||o.name==='roads-square')o.visible=false;   // the ground shader draws the lanes, set stones the square
 }
 // ---- ground: real grass, moss, soil and gravel textures over the painted ground. Four signed distances (m, −1.6 … 0.95) in one
 // texture say where things are: R crop fields · G earth lots · B gravel lots · A dirt lanes
 const gravelLots=L.lots.flatMap(f=>[f,...(f.apron?[{...f.apron,ax:f.ax}]:[])]).filter(f=>f.surf==='gravel');
 const dirtSegs=[];for(const o of L.roads)if(o.type==='dirt'){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1);for(let i=1;i<q.length;i++)dirtSegs.push([q[i-1],q[i],o.w/2])}
-const SPAN=2*L.half,MN=low?1024:2048,md=new Uint8Array(MN*MN*4).fill(255);
+const SPAN=2*L.half,MN=low?1024:2048;let md=new Uint8Array(MN*MN*4).fill(255);
 const lay=(ch,x0,x1,z0,z1,fn)=>{const c=v=>Math.max(0,Math.min(MN-1,Math.floor((v/SPAN+.5)*MN)));for(let j=c(z0-1);j<=c(z1+1);j++)for(let i=c(x0-1);i<=c(x1+1);i++){const k=(j*MN+i)*4+ch,d=Math.max(0,Math.min(255,(fn(((i+.5)/MN-.5)*SPAN,((j+.5)/MN-.5)*SPAN)+1.6)*100));if(d<md[k])md[k]=d}};
 const layBox=(ch,f)=>{const [u,v]=f.ax,[a,b]=f.h,[cx,cz]=f.c,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b;lay(ch,cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>Math.max(Math.abs((x-cx)*u[0]+(z-cz)*u[1])-a,Math.abs((x-cx)*v[0]+(z-cz)*v[1])-b))};
 for(const f of L.fields)if(!f.tiles)layBox(0,f);for(const f of L.lots)if(f.surf==='earth')layBox(1,f);for(const f of gravelLots)layBox(2,f);
 for(const [a,b,w] of dirtSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(3,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const masks=new THREE.DataTexture(md,MN,MN,THREE.RGBAFormat);masks.magFilter=masks.minFilter=THREE.LinearFilter;masks.needsUpdate=true;
+let lots2=null;if(LOOK){md=new Uint8Array(MN*MN*4).fill(255);lotMasks(L,layBox);
+ if(LOOK.land==='snow')for(const o of L.roads){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1),w=o.w/2;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(2,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}}
+ lots2=new THREE.DataTexture(md,MN,MN,THREE.RGBAFormat);lots2.magFilter=lots2.minFilter=THREE.LinearFilter;lots2.needsUpdate=true}
+const REALM=LOOK?groundShader(LOOK):{head:'',body:''};
 const ff=L.fields.find(f=>f.fallow&&!f.tiles),fallow=ff?new THREE.Vector4(ff.c[0],ff.c[1],Math.abs(ff.ax[0][0])*ff.h[0]+Math.abs(ff.ax[1][0])*ff.h[1]+.6,Math.abs(ff.ax[0][1])*ff.h[0]+Math.abs(ff.ax[1][1])*ff.h[1]+.6):new THREE.Vector4(0,0,-1,-1);
 const gmat=ground.material;
 gmat.onBeforeCompile=sh=>{
- Object.assign(sh.uniforms,{g1:{value:grass},g2:{value:clover},g3:{value:moss},g4:{value:worn},g5:{value:dirt},g6:{value:flag},masks:{value:masks},maskSpan:{value:SPAN},fallow:{value:fallow}});
+ Object.assign(sh.uniforms,{g1:{value:grass},g2:{value:clover},g3:{value:moss},g4:{value:worn},g5:{value:dirt},g6:{value:flag},masks:{value:masks},maskSpan:{value:SPAN},fallow:{value:fallow}},LOOK&&{gA:{value:own[0]},gB:{value:own[1]},lots2:{value:lots2}});
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 wp;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=(modelMatrix*vec4(position,1.)).xz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
- varying vec2 wp;uniform sampler2D g1,g2,g3,g4,g5,g6,masks;uniform float maskSpan;uniform vec4 fallow;
+ varying vec2 wp;uniform sampler2D g1,g2,g3,g4,g5,g6,masks;uniform float maskSpan;uniform vec4 fallow;${REALM.head}
  float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
  `).replace('#include <map_fragment>',`#include <map_fragment>
@@ -138,6 +145,7 @@ gmat.onBeforeCompile=sh=>{
  float gravelD=D.b,laneD=D.a;
  float fine=nn(wp*9.),grit=nn(wp*21.);
  vec3 crushed=mix(dt*vec3(1.02,.93,.80),vec3(.40,.355,.275),.55)*mix(.66,1.22,grit)*mix(.86,1.12,fine)*mix(.9,1.08,broad);
+${REALM.body}
  result=mix(result,crushed,1.-smoothstep(-.35,.10,gravelD+(med-.5)*.35));
  float lane=1.-smoothstep(-.45,.22,laneD+(med-.5)*.75+(fine-.5)*.22);
  float track=smoothstep(.34,.05,abs(laneD+.72));
@@ -153,7 +161,7 @@ gmat.onBeforeCompile=sh=>{
  diffuseColor.rgb=mix(result,yardDirt,yard*.92);
  `);
  clayGround(THREE,sh,sculpt?{calm:4.5,lump:.8}:{});
-};gmat.customProgramCacheKey=()=>'fernvale-r18-ground-clay'+(L.farm?'':'|town');gmat.needsUpdate=true;
+};gmat.customProgramCacheKey=()=>'fernvale-r18-ground-clay'+(L.farm?'':'|town')+(LOOK?'|'+LOOK.id+LOOK.land:'');gmat.needsUpdate=true;
 
 // ---- geometry collected per 24 m ground cell, so the camera skips what it cannot see
 class Geo{
@@ -173,7 +181,7 @@ clayWalls(THREE,stoneMat,sculpt?{lean:0,calm:1,lump:.75,sheen:.68,mip:6}:{lean:0
 const bits=sculpt?makeBlobs(THREE,L.scape?.zone):null,soft=(c,k)=>c.map(v=>Math.min(1,v*k));
 const plantMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),soilMat=new THREE.MeshStandardMaterial({map:dirt,roughness:1,vertexColors:true,side:THREE.DoubleSide});
 // ---- plants
-const greenPal=[0x667742,0x87924c,0x4c633b,0x344b2c,0x9c9d50,0x6c783e,0x546435].map(v=>new THREE.Color(v).toArray());
+const greenPal=LOOK?LOOK.leaf:[0x667742,0x87924c,0x4c633b,0x344b2c,0x9c9d50,0x6c783e,0x546435].map(v=>new THREE.Color(v).toArray());
 function leaf(x,y,z,a,h,w,bend,geo=greenGeo,col=choose(greenPal)){
  const sx=Math.cos(a),sz=Math.sin(a),dx=-sz,dz=sx;
  const P=(t,off)=>[x+sx*bend*t*t+dx*off,y+h*t,z+sz*bend*t*t+dz*off];
@@ -196,7 +204,7 @@ function mossClump(x,z,s=1){if(bits?.in(x,z)){for(let k=0;k<3;k++)bits.add(x+ran
  for(let j=0;j<5;j++)greenGeo.tri(ring[(j+1)%5],ring[j],q,col);
  }
 }
-const petalPal=[0xe3b54e,0xdcb36b,0xdad4bf,0xc59162,0xb09bb3,0xdbd1a5].map(v=>new THREE.Color(v).toArray());
+const petalPal=LOOK?LOOK.petal:[0xe3b54e,0xdcb36b,0xdad4bf,0xc59162,0xb09bb3,0xdbd1a5].map(v=>new THREE.Color(v).toArray());
 function bloom(x,z,s=1,c=choose(petalPal)){if(bits?.in(x,z)){const y=rand(.13,.2)*s,r=.05*s,t=rand(0,6);bits.add(x,y*.5,z,[.014*s,y*.55,.014*s],0,0,soft(greenPal[2],1.3));for(let k=0;k<5;k++){const a=t+k*1.2566;bits.add(x+Math.sin(a)*r,y,z+Math.cos(a)*r,[r*.62,r*.36,r*.72],-.25,a,soft(c,1.12))}bits.add(x,y+r*.22,z,[r*.45,r*.38,r*.45],0,0,[.62,.36,.08]);return}
  const y=rand(.14,.26)*s,dx=rand(-.035,.035),dz=rand(-.035,.035);
  leaf(x,.02,z,Math.atan2(dz,dx),y,.023*s,Math.hypot(dx,dz),greenGeo,greenPal[2]);
@@ -215,7 +223,8 @@ function clip(poly,nx,nz,c){
  if(da<=0)out.push(a);if((da<=0)!==(db<=0)){const t=da/(da-db);out.push([mix(a[0],b[0],t),mix(a[1],b[1],t)])}}
  return out;
 }
-function pavingStone(x,z,pol){
+const COBBLE=[[.88,.95,1.02],[.76,.88,.98],[.94,.96,.96],[1,.97,.85],[.86,.96,.90],[.91,.88,.81]],WARM=LOOK?LOOK.warm:[.80,.74,.64];
+function pavingStone(x,z,pol,set=null){   // set: another kind of stone { rgb, tone, warm }
  if(pol.length<3)return;
  const w=Math.max(...pol.map(p=>p[0]))-Math.min(...pol.map(p=>p[0])),d=Math.max(...pol.map(p=>p[1]))-Math.min(...pol.map(p=>p[1]));
  if(w<.13||d<.13)return;
@@ -223,9 +232,9 @@ function pavingStone(x,z,pol){
  const center=[pol.reduce((a,p)=>a+p[0],0)/pol.length,pol.reduce((a,p)=>a+p[1],0)/pol.length];
  // Truncate each angular corner, then bevel the top perimeter; the carved slab is an actual mesh.
  const trim=(p,q,f)=>[mix(p[0],q[0],f),mix(p[1],q[1],f)];
- const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=sculpt?rand(.20,.30):rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
- const shrink=rand(.943,.975),h=rand(.018,.037)+.034,tone=rand(.52,.80),rgb=choose([[.88,.95,1.02],[.76,.88,.98],[.94,.96,.96],[1,.97,.85],[.86,.96,.90],[.91,.88,.81]]);
- const damp=.92+.08*Math.sin(x*.38+z*.27)*Math.cos(z*.61-x*.22);const col=rgb.map((v,i)=>v*tone*damp*(i===1?1.018:1)*(sculpt?[.80,.74,.64][i]:1)),uScale=rand(.135,.205),vScale=rand(.25,.37),ux=rand(.505,.744-uScale),uy=rand(.015,.485-vScale);
+ const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=set?rand(.07,.13):sculpt?rand(.20,.30):rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
+ const shrink=rand(.943,.975),h=rand(.018,.037)+.034,tone=rand(...(set?set.tone:[.52,.80])),rgb=choose(set?set.rgb:LOOK?LOOK.cobble:COBBLE),warm=set?set.warm:WARM;
+ const damp=.92+.08*Math.sin(x*.38+z*.27)*Math.cos(z*.61-x*.22);const col=rgb.map((v,i)=>v*tone*damp*(i===1?1.018:1)*(sculpt?warm[i]:1)),uScale=rand(.135,.205),vScale=rand(.25,.37),ux=rand(.505,.744-uScale),uy=rand(.015,.485-vScale);
  const P=(p,t,y)=>[mix(center[0],p[0],t),y,mix(center[1],p[1],t)];
  const uv=ring.map(p=>[ux+uScale*(.5+(p[0]-center[0])/(w+.001)),uy+vScale*(.5+(p[1]-center[1])/(d+.001))]);
  const bot=ring.map(p=>P(p,shrink,.031)),mid=ring.map(p=>P(p,shrink,.039)),top=ring.map(p=>P(p,shrink*.968,h+rand(-.005,.007)));
@@ -335,6 +344,7 @@ for(const f of fields){
  }
 }
 
+if(LOOK)layYards({L,look:LOOK,blockers,roadDist,pavingStone,rnd,choose});
 stoneGeo.mesh(stoneMat,'r18-paving',false);
 const inField=(x,z,g)=>fields.some(f=>{const d=[x-f.c[0],z-f.c[1]];return Math.abs(d[0]*f.ax[0][0]+d[1]*f.ax[0][1])<f.h[0]+g&&Math.abs(d[0]*f.ax[1][0]+d[1]*f.ax[1][1])<f.h[1]+g});
 // ---- planted beds along the plot edges (L.beds): a low mound of soil, a rim of small stones, leaves behind, drifts of flowers in front
@@ -370,6 +380,8 @@ for(const [x,z] of seeds.values()){
  const d=roadDist(x,z);if(d<.10||d>.55||rnd()>.56*KEEP||blockers.hit(x,z,.20))continue;
  tuft(x,z,rand(.52,.90));if(rnd()<.28)mossClump(x,z,rand(.6,.9));
 }
+const extraStones=[];
+const grown=LOOK?plantWild({THREE,S,L,look:LOOK,blockers,roadDist,inField,rnd,choose,leaf,tuft,rosette,bloom,mossClump,low,pebbles:extraStones,bushes:decorBushes,zone:bits?.in,tri:(a,b,c,col)=>greenGeo.tri(a,b,c,col),flower:(a,b,c,col)=>flowerGeo.tri(a,b,c,col)}):null;
 // phones: shrubs keep a share of their leaf cards, as the trees do in buildTown
 if(low)for(const n of ['plant-bush','plant-bush-flowers','hero-bush','mira-flower-bush','plant-hedge','plant-hedge-1','plant-hedge-2'])MODELS[n]?.traverse(o=>{if(o.isMesh)thinFoliage(o.geometry,.35)});
 {const groups=new Map();
@@ -416,7 +428,7 @@ if(L.farm?.state==='wild'){const [[X0,Z0],[X1,Z1]]=L.farm.fence;for(let k=0;k<52
  if((x>-70.6&&z<5)||(x>-63&&z<20.5&&rnd()<.8)||(x>-55&&z<15.4)||roadDist(x,z)<.3||inField(x,z,.1)||blockers.hit(x,z,.15))continue;tuft(x,z,rand(.9,2.1));if(k%9===0)rosette(x,z,rand(1,1.7));if(k%23===0)bloom(x,z,rand(.8,1.2))}}
 greenGeo.mesh(plantMat,'r18-green',false);flowerGeo.mesh(plantMat,'r18-flowers',false);
 // ---- small stones: bed rims, gravel lots, lanes
-const pebbles=[...borderStones];
+const pebbles=[...borderStones,...extraStones];
 for(const f of gravelLots){const [a,b]=f.h,[u,v]=f.ax;for(let i=0;i<a*b*28*KEEP;i++){const x=rand(-a,a),z=rand(-b,b),X=f.c[0]+u[0]*x+v[0]*z,Z=f.c[1]+u[1]*x+v[1]*z;if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.03))pebbles.push([X,Z,rand(.035,.085),rand(.7,1.3)])}}
 for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i=0;i<n*5*KEEP;i++){const t=rnd(),off=(rnd()<.5?-1:1)*w*Math.sqrt(rand(.25,1.35)),X=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/n*off,Z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/n*off;if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.05))pebbles.push([X,Z,rand(.03,.11),rand(.6,1.3)])}}
 {const cells=new Map(),geo=new THREE.DodecahedronGeometry(1,0),mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),d=new THREE.Object3D(),tones=[0x908066,0xada18a,0x79796a,0x9e987d].map(c=>new THREE.Color(c));
@@ -424,7 +436,7 @@ for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i
  for(const list of cells.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,z,r,sc],i)=>{d.position.set(x,r*.25,z);d.scale.set(r,r*.5,r*sc);d.rotation.set(rand(-.2,.2),rand(0,6.283),rand(-.2,.2));d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,choose(tones))});m.name='r18-pebbles';m.receiveShadow=true;m.computeBoundingSphere();S.add(m)}}
 
 bits?.mesh(S);
-return {soil:soilMat,tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)&&o.geometry?(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1):0),0)};
+return {grown,soil:soilMat,tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)&&o.geometry?(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1):0),0)};
 }
 
 // ---- light: the review page's day and night, blended by the clock; the village page owns the lights and passes them in
