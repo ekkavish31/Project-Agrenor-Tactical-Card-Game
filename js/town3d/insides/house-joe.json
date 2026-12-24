@@ -1,0 +1,28 @@
+{
+ "id": "house-joe",
+ "note": "The home of Joe the fisherman in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 5, "d": 4 }, "hall": "home-joe-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [63.509, 22.639] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW", "in": 1.2 },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-5, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [5, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[-3.33, 0.6, -3.0]],
+ "sizes": {"home-joe-hearth": [2.62, 1.46], "home-joe-bed": [1.58, 2.67], "home-joe-stool": [0.61, 0.61], "home-joe-rowboat": [2.74, 1.14], "home-joe-wardrobe": [1.73, 0.89], "hero-barrel": [0.9, 0.9], "crate-stack": [1, 1]},
+ "spots": [{"tag": "work", "u": -0.75, "v": -1.75, "face": "NE"}, {"tag": "home", "u": -4.0, "v": -1.5, "face": "SE"}, {"tag": "home", "u": -0.5, "v": 0.5, "face": "SE"}, {"tag": "home", "u": -1.5, "v": -0.5, "face": "SE"}],
+ "stations": [
+  {"id": "table", "model": "home-joe-table", "u": 0.8, "v": 1.6, "rot": 0, "size": [1.35, 1.35], "door": [0.8, 0.0]},
+  {"id": "work", "model": "home-joe-fishrack", "u": 0.4, "v": -3.1, "rot": 0, "size": [2.08, 0.88], "door": [0.4, -1.7]}
+ ],
+ "props": [
+  {"model": "home-joe-hearth", "u": -3.33, "v": -3.38},
+  {"model": "home-joe-bed", "u": 3.9, "v": -2.6},
+  {"model": "home-joe-stool", "u": -0.6, "v": 1.9, "rot": 102},
+  {"model": "home-joe-stool", "u": 2.1, "v": 2.1, "rot": -111},
+  {"model": "home-joe-rowboat", "u": -4.0, "v": 1.7, "rot": 90},
+  {"model": "home-joe-wardrobe", "u": 4.45, "v": 0.9, "rot": -90},
+  {"model": "hero-barrel", "town": true, "u": 4.3, "v": 4.0},
+  {"model": "crate-stack", "u": -4.2, "v": 4.3, "rot": 90}
+ ]
+}

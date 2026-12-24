@@ -11,7 +11,7 @@
     const VP = id => !!window.VillageProjects?.has(id);   /* v97.35 · R3 village projects: herb garden, granary, shrine */
     /* v97.41 · prices also follow your standing (js/factions.js): merchants for the shop and market, the village for the healer */
     const FC = () => window.Factions, standing = () => FC()?.priceMult(KIND === 'healer' ? 'village' : 'merchants') ?? 1;
-    const PRICE = { get potion() { return Math.max(5, Math.round(((KIND === 'healer' ? 15 : 18) - (VP('herbs') ? 3 : 0)) * standing())) }, get flare() { return Math.max(30, Math.round((window.ADVENTURE_DATA?.CONSUMABLES?.returnFlare?.price || 60) * standing())) }, get food() { return Math.max(2, Math.round((VP('granary') ? 3 : 4) * standing())) } };
+    const PRICE = { get potion() { return Math.max(5, Math.round(((KIND === 'healer' ? 15 : KIND === 'house' ? 14 : 18) - (VP('herbs') ? 3 : 0)) * standing())) }, get flare() { return Math.max(30, Math.round((window.ADVENTURE_DATA?.CONSUMABLES?.returnFlare?.price || 60) * standing())) }, get food() { return Math.max(2, Math.round((VP('granary') ? 3 : 4) * standing())) } };
     const keeperIn = () => [...people.values()].some(a => !a.leaving && (OWNER ? a.id === OWNER : !a.p.benched && !L.inParty(E.S, a.id)));   /* somebody of the place is in (not one of your own party) */
     const missing = () => { E.S = L.save(); return Math.max(0, (E.S.maxHp || 60) - (E.S.hp ?? 60)) + [...E.S.party, ...E.S.bench].reduce((n, m) => n + Math.max(0, m.max - m.hp), 0) };
     const healCost = () => Math.max(3, Math.ceil(missing() / 4 * (VP('herbs') ? .6 : 1) * standing()));

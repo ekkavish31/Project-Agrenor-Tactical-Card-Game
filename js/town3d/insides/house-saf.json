@@ -1,0 +1,29 @@
+{
+ "id": "house-saf",
+ "note": "The home of Saf the healer (at home, not the ward) in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 5, "d": 4 }, "hall": "home-saf-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [-16.26, 23.055] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW", "in": 1.2 },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-5, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [5, 0.5], "rot": -90, "low": "nw-low"}
+ ],
+ "fires": [[-4.0, 0.6, 0.5]],
+ "sizes": {"home-saf-hearth": [2.62, 1.46], "home-saf-bed": [1.64, 2.67], "home-saf-stool": [0.61, 0.61], "home-saf-herbdrawers": [2.06, 0.72], "kit-herb-rack": [2.29, 0.64], "plant-large": [0.8, 0.8], "trunk": [1.4, 0.9]},
+ "spots": [{"tag": "work", "u": -0.75, "v": -0.75, "face": "NE"}, {"tag": "home", "u": -2.5, "v": -0.25, "face": "SE"}, {"tag": "home", "u": 1.75, "v": 3.0, "face": "NE"}, {"tag": "home", "u": -0.75, "v": 0.75, "face": "SE"}],
+ "stations": [
+  {"id": "table", "model": "home-saf-table", "u": 0.8, "v": 1.6, "rot": 0, "size": [1.28, 1.28], "door": [0.8, 0.0]},
+  {"id": "work", "model": "home-saf-alembics", "u": 0, "v": -3.0, "rot": 0, "size": [2.11, 0.99], "door": [0, -1.7]}
+ ],
+ "props": [
+  {"model": "home-saf-hearth", "u": -4.38, "v": 0.5, "rot": 90},
+  {"model": "home-saf-bed", "u": 3.9, "v": -2.6},
+  {"model": "home-saf-stool", "u": -0.5, "v": 2.1, "rot": 111},
+  {"model": "home-saf-stool", "u": 2.0, "v": 2.2, "rot": -117},
+  {"model": "home-saf-herbdrawers", "u": -3.4, "v": -3.45},
+  {"model": "kit-herb-rack", "town": true, "u": 4.4, "v": 1.0, "rot": -90},
+  {"model": "plant-large", "u": -4.12, "v": 4.15},
+  {"model": "plant-large", "u": 4.15, "v": 4.1},
+  {"model": "trunk", "u": -4.4, "v": 2.65, "rot": 90}
+ ]
+}
