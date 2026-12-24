@@ -689,6 +689,7 @@
     if (sk.stun && alive(t)) { t.stun = 1; t.stunBy = sk.fx === 'ice' ? null : 'bind';   /* v98.1562 · what holds him: ice, or a snare (the body then shows bonds, not ice) */ out.stun = t }
     if (sk.status) { out.statuses = []; for (const o of list) { const k = alive(o) && inflict(st, o, sk.status[0], sk.status[1]); if (k) out.statuses.push({ unit: o, kind: k }) } }   /* v98.1019 */
     if (sk.push && alive(t)) { const sv = shove(st, t, a, 1); out.moved = !!sv; if (sv === false) bump(st, t, out) }
+    st.rules?.onCard?.(st, sk);
     st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); checkOutcome(st);
     return out;
   }
@@ -942,6 +943,7 @@
     if (rule.retreat) { const from = { u: h.u, v: h.v }; let k = 0; for (; k < rule.retreat; k++) if (!shove(st, h, t, 1)) break; if (k) out.retreat = { from, to: { u: h.u, v: h.v } } }
     if (CARD_STATUS[id] && out.hits.some(x => x.target === t && x.damage > 0)) { const k = inflict(st, t, CARD_STATUS[id][0], statusP(h, CARD_STATUS[id][1])); if (k) out.status = { unit: t, kind: k } }   /* v97.19 */
     if (CARD_STATUS[id] && rule.statusAll) { out.statuses = []; for (const o of new Set(out.hits.filter(x => x.damage > 0 && x.target !== t).map(x => x.target))) { const k = inflict(st, o, CARD_STATUS[id][0], statusP(h, CARD_STATUS[id][1])); if (k) out.statuses.push({ unit: o, kind: k }) } }   /* v98.1019 · splash cards that mark everyone they hit */
+    st.rules?.onCard?.(st, rule);
     checkOutcome(st);
     return out;
   }
