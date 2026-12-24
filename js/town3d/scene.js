@@ -162,8 +162,8 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const rows = (o, step, w, col, a) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * PM; for (let t = -h[1] + step / 2; t < h[1]; t += step) { g.beginPath(); for (const e of [-1, 1]) { const x = c[0] + u[0] * h[0] * e * 0.96 + v[0] * t, z = c[1] + u[1] * h[0] * e * 0.96 + v[1] * t; e < 0 ? g.moveTo(px(x), px(z)) : g.lineTo(px(x), px(z)) } g.stroke() } g.restore() };
   for (const F of L.fields || []) { if (F.tiles) continue;   // tiles: the home farm draws its own (farm3d.js)
    // crop strips: soil base, rows along the long side
-    box(F, { wheat: '#b8a052', green: '#6e9a3a', soil: '#7a5a3a' }[F.crop]);
-    rows(F, 0.9, 0.38, { wheat: '#d6bf68', green: '#86b048', soil: '#5f4329' }[F.crop], 0.8);
+    box(F, { wheat: '#b8a052', green: '#6e9a3a', soil: '#7a5a3a', vine: '#8d8350' }[F.crop]);
+    rows(F, 0.9, 0.38, { wheat: '#d6bf68', green: '#86b048', soil: '#5f4329', vine: '#75603f' }[F.crop], 0.8);
   }
   if (GD) paintWear(g, px, PM, rnd, D, F, L);   // worn earth round building bases and along road verges (paved lots and paths cover it)
   const LP = lotPainter(g, px, PM, rnd, patchOver);

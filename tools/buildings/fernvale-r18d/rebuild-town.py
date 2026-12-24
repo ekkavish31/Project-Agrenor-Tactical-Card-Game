@@ -29,7 +29,11 @@ REALM=('nul-granite nul-loghouse nul-porch nul-tall nul-house nir-balcony nir-cl
  'ura-veranda ura-longhouse ura-twostorey ura-granary-home pal-narrow pal-warehouse-home pal-corner pal-merchant pal-captain pal-step').split()
 REALM+=[f'{k}-{t}' for k in ('inn','shop','market','hall') for t in 'nulasa nirasa nolasa palasa vinehollow haven'.split() if (k,t)!=('market','vinehollow')]
 SPECIAL.update({'building-'+k:('realms_r20',k,'Kit-'+k) for k in REALM})
-REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE}   # new pieces the game has no collision for yet
+# what the drawn plans outside Talchor needed new (24 Dec 2026, builders/town_*.py): town centres, landmarks, the forges with their hearths
+TOWNPIECES=['scape-'+k for k in 'nul-belltower nul-granary nul-barracks nul-palacewing pal-signal pal-seasteps nir-tolltower nir-chain-inner nir-chain-brass nol-scales nol-gate nol-wagonshed ura-ricebarn ura-floodmark ura-raft ura-hotspring ura-shrine'.split()]
+TOWNPIECES+=['building-council-palasa']+['building-forge-'+t for t in 'nulasa nirasa nolasa palasa vinehollow haven'.split()]
+SPECIAL.update({n:('realms_r20',n.replace('building-',''),'Kit-'+n.replace('building-','')) for n in TOWNPIECES})
+REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
  if n.startswith('building-villager-'):return 'villager',n[9:],'Kit-'+n[9:]

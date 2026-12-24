@@ -81,7 +81,7 @@ export function makeScape(L) {
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(idx);
     ground.geometry.dispose(); ground.geometry = G;
     // ---- everything placed so far stands on it
-    const m4 = new THREE.Matrix4(), done = new Set(), deck = /^(scape-(pier|bridge|quay|barge|ferry|lilies|bollard)|decor-rowboat|decor-canal|market-haven-rowboat)/;   // these keep their own level at the water
+    const m4 = new THREE.Matrix4(), done = new Set(), deck = /^(scape-(pier|bridge|quay|barge|ferry|lilies|bollard|nir-|pal-seasteps|ura-raft|ura-hotspring)|building-nir-pilehouse|decor-rowboat|decor-canal|market-haven-rowboat)/;   // these keep their own level at the water
     S.updateMatrixWorld(true);
     S.traverse(o => {
       if (o === ground || !o.geometry || o.isSprite) return;
@@ -101,8 +101,12 @@ export function makeScape(L) {
   function layWater(THREE, S) {
     const st = .7, pos = [], dep = [], idx = [], ids = new Map(), N = Math.ceil(HALF * 2 / st), id = (i, j) => { const k = j * (N + 1) + i; let v = ids.get(k); if (v == null) { const x = -HALF + i * st, z = -HALF + j * st; v = pos.length / 3; ids.set(k, v); pos.push(x, LEVEL + base(x, z), z); dep.push(LEVEL - bed(x, z)) } return v };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { if (wet(-HALF + (i + .5) * st, -HALF + (j + .5) * st) < -.5) continue; const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1); idx.push(a, c, b, b, c, d) }
-    const E = 420, far = (x0, z0, x1, z1) => { const o = pos.length / 3; for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { pos.push(x, -.012, z); dep.push(1.1) } idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3) };
-    for (const s of D.far || []) s === 'w' ? far(-E, -E, -HALF, E) : s === 'e' ? far(HALF, -E, E, E) : s === 'n' ? far(-E, -E, E, -HALF) : far(-E, HALF, E, E);
+    // past the map the water lies a little higher (over the far land): a slope of 6 m leads up to it, so no dark line shows at the edge
+    const E = 420, H = HALF, I = H - 6, low = LEVEL + .004, sheet = q => { const o = pos.length / 3; for (const [x, y, z] of q) { pos.push(x, y, z); dep.push(1.1) } idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3) };
+    const far = (x0, z0, x1, z1) => sheet([[x0, -.012, z0], [x1, -.012, z0], [x0, -.012, z1], [x1, -.012, z1]]), slope = (at, y0, y1) => { let from = null;   // only where the map's edge is water
+      for (let t = -H; t <= H; t += 2) { const w = t < H && wet(...at(H - 3, t + 1)) > 1; if (w) from ??= t; else if (from != null) { const [a, b, c, d] = [at(I, from), at(H, from), at(I, t), at(H, t)]; sheet([[a[0], y0, a[1]], [b[0], y1, b[1]], [c[0], y0, c[1]], [d[0], y1, d[1]]]); from = null } } };
+    for (const s of D.far || []) { slope(s === 'w' ? (r, t) => [-r, -t] : s === 'e' ? (r, t) => [r, t] : s === 'n' ? (r, t) => [t, -r] : (r, t) => [-t, r], low, -.012);
+      s === 'w' ? far(-E, -E, -H, E) : s === 'e' ? far(H, -E, E, E) : s === 'n' ? far(-E, -E, E, -H) : far(-E, H, E, E) }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aDeep', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); g.computeVertexNormals();
     const uT = { value: 0 }, m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .16, metalness: 0 });
     m.onBeforeCompile = sh => { sh.uniforms.uT = uT;

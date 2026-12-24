@@ -294,10 +294,27 @@ for(const f of L.lots.filter(f=>f.surf==='brick')){
 const hh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 const fallowNoise=(X,_,Z)=>{const x=X*.42+7,y=Z*.42+7,i=Math.floor(x),j=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j);return (hh(i,j)*(1-u)+hh(i+1,j)*u)*(1-v)+(hh(i,j+1)*(1-u)+hh(i+1,j+1)*u)*v};
 const fields=L.fields;
+// a vineyard: posts and two wires along each row, the vines trained on them, grapes hanging under the leaves
+function vineyard(f,loc,a,b){
+ const wood=new THREE.Color(0x7d5f3f).toArray(),wire=new THREE.Color(0x5d5548).toArray(),stem=new THREE.Color(0x5b4128).toArray(),grape=[0x5a2f63,0x6d3b70,0x47295a].map(c=>new THREE.Color(c).toArray()),vine=[0x6f8f38,0x5f8234,0x86a145,0x97a348].map(c=>new THREE.Color(c).toArray());
+ const bar=(x0,x1,z,y0,y1,w,c)=>{const p=(x,q,y)=>loc(x,z+q,y),side=(A,B,C,D,k)=>{const e=c.map(v=>v*k);greenGeo.tri(A,B,C,e);greenGeo.tri(A,C,D,e)};   // an upright or level bar with four sides and a top
+  side(p(x0,w,y0),p(x1,w,y0),p(x1,w,y1),p(x0,w,y1),1);side(p(x1,-w,y0),p(x0,-w,y0),p(x0,-w,y1),p(x1,-w,y1),.75);side(p(x1,w,y0),p(x1,-w,y0),p(x1,-w,y1),p(x1,w,y1),.88);side(p(x0,-w,y0),p(x0,w,y0),p(x0,w,y1),p(x0,-w,y1),.88);side(p(x0,w,y1),p(x1,w,y1),p(x1,-w,y1),p(x0,-w,y1),1.12)};
+ const rows=Math.max(1,Math.round((2*b-1)/2.1)),span=(2*a-1)/Math.max(1,Math.round((2*a-1)/3));
+ for(let r=0;r<rows;r++){const z=-b+(r+.5)*2*b/rows;
+  for(let x=-a+.5;x<a-.4;x+=span){bar(x-.055,x+.055,z,0,1.45,.055,wood)}
+  if(!low)for(const y of [.72,1.26])bar(-a+.5,a-.5,z,y,y+.022,.011,wire);
+  for(let x=-a+.7;x<a-.6;x+=low?.5:.27){const thick=.7+.3*Math.sin(x*4.1+r);
+   if(Math.abs((x+a)%1.35)<.27)bar(x-.03,x+.03,z,0,.75,.03,stem);
+   for(let k=0;k<(low?4:8);k++){const q=loc(x+rand(-.18,.18),z+rand(-.15,.15),rand(.5,1.24));leaf(...q,rand(0,6.28),rand(.2,.38)*thick,rand(.24,.37),rand(.14,.3),greenGeo,choose(vine))}
+   if(rnd()<.34){const s=rnd()<.5?1:-1,q=loc(x,z+s*rand(.13,.2),rand(.5,.72)),c=choose(grape),w=.062,h=.2,t=[[w,0],[0,w],[-w,0],[0,-w]];
+    for(let k=0;k<4;k++){const [m,n]=t[k],[o,e]=t[(k+1)%4],A=[q[0]+m,q[1]+h,q[2]+n],B=[q[0]+o,q[1]+h,q[2]+e];greenGeo.tri(B,A,[q[0],q[1],q[2]],c.map(v=>v*(1-.12*k)));greenGeo.tri(A,B,[q[0],q[1]+h*1.25,q[2]],c.map(v=>v*1.2))}}
+  }}
+}
 for(const f of fields){
  if(f.tiles)continue;   // the home farm's own tiles (farm3d.js)
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax;
  const loc=(x,z,y)=>[cx+u[0]*x+v[0]*z,y,cz+u[1]*x+v[1]*z];
+ if(f.crop==='vine'){vineyard(f,loc,a,b);continue}
  const tone=f.crop==='wheat'?0xa18753:0x8a7155;
  for(let z=-b+.28;z<b-.2;z+=.57){
   let w=rand(.19,.25),h=rand(.055,.12);

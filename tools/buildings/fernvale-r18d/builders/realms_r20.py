@@ -4,8 +4,9 @@ A model that replaces an older one keeps its plan, door and collision, so the to
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import importlib,agrenor_parts as ap
 def module(n):
- """nul-granite → realm_nul; inn-nulasa, market-haven … → the town's realm"""
+ """nul-granite → realm_nul; inn-nulasa, market-haven … → the town's realm; scape-nul-belltower, forge-…, council-palasa → its town pieces (town_nul)"""
+ if n.startswith('scape-'):return importlib.import_module('town_'+n.split('-')[1])
  t=n.split('-');k=t[0] if t[0] in ('nul','nir','nol','ura','pal') else {'nulasa':'nul','nirasa':'nir','nolasa':'nol','palasa':'ura','vinehollow':'ura','haven':'pal'}[t[-1]]
- return importlib.import_module('realm_'+k)
+ return importlib.import_module(('town_' if t[0] in ('forge','council') else 'realm_')+k)
 if __name__=='__main__':
- n=sys.argv[1];m=module(n);f=getattr(m,n.replace('-','_'));f();ap.emit('Kit-'+n,(f.__doc__ or n).strip().split('\n')[0])
+ n=sys.argv[1];m=module(n);f=getattr(m,(n.split('-',2)[2] if n.startswith('scape-') else n).replace('-','_'));f();ap.emit('Kit-'+n,(f.__doc__ or n).strip().split('\n')[0])

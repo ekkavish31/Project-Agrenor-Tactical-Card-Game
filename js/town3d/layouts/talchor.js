@@ -4,31 +4,13 @@
 // the pieces of the centre. Metres, x = east, z = south, the heart of the town near (0, 0). Place ids are the 2D plan's (quests use them).
 // town.js turns it into a fixed plan for towngen; tools/bake-town-plans.cjs + tools/town/dress-town.py write plans/<town>.json.
 import { makeScape } from '../scape.js';
+import { PI, TURN, MAIN, WIDE, LANE, vec, road, circle, round, P, run, tiles, ring, wall, tower, lamps } from './parts.js';
+import { REALM_TOWNS, housesFor } from './realms.js';   // the towns outside Talchor, the same form
 
 export const R20_TOWNS = new Set(['brookmere', 'willowshore', 'deepcairn', 'thornwatch', 'northgate', 'lakenhold', 'lakenhold~harbor', 'lakenhold~lanes',
-  // 24 Dec 2026 · outside Talchor: the old plans with the buildings of each realm's master art
+  // 24 Dec 2026 · outside Talchor: each realm's master art, on the drawn plans of realms.js
   'haven', 'haven~hall', 'haven~market', 'nulasa', 'nulasa~hall', 'nulasa~market', 'nirasa', 'nirasa~hall', 'nirasa~market', 'nolasa', 'nolasa~hall', 'nolasa~market',
   'palasa', 'palasa~hall', 'palasa~market', 'vinehollow']);
-const PI = Math.PI, FACE = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }, TURN = { s: 0, e: PI / 2, n: PI, w: -PI / 2 };   // TURN: a model whose front is +z looks that way
-const vec = f => typeof f === 'number' ? [Math.cos(f), Math.sin(f)] : FACE[f];
-const MAIN = 4.6, WIDE = 7, LANE = 3;
-const road = (ctrl, w = MAIN, type = w === LANE ? 'dirt' : 'cobble') => ({ ctrl, w, type, sharp: true });
-const circle = (r, a0 = 0, a1 = 360, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * PI / 180; return [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)] });
-// a place: id → [x, z, front width, depth, face, { model, kind, yard }]
-const round = (deg, r, w, d, o) => { const a = deg * PI / 180; return [(r + d / 2) * Math.cos(a), (r + d / 2) * Math.sin(a), w, d, Math.atan2(-Math.sin(a), -Math.cos(a)), o] };
-// ---- pieces laid by the metre
-const P = (model, x, z, rot = 0, o = {}) => ({ model, x: +x.toFixed(2), z: +z.toFixed(2), rot: +(typeof rot === 'string' ? TURN[rot] : rot).toFixed(4), ...o });
-/** segments of length L from a to b; gaps = [[from, to] …] metres along; turn = added to the line's own direction */
-function run(model, L, a, b, { gaps = [], turn = 0, off = 0, from = 0 } = {}) {
-  const D = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / D, (b[1] - a[1]) / D], rot = Math.atan2(-u[1], u[0]) + turn, out = [], ends = [from, ...gaps.flat(), D];
-  for (let k = 0; k < ends.length; k += 2) { const len = ends[k + 1] - ends[k], n = Math.floor(len / L + .35); if (n < 1) continue; const st = len / n;
-    for (let i = 0; i < n; i++) { const t = ends[k] + (i + .5) * st; out.push(P(model, a[0] + u[0] * t - u[1] * off, a[1] + u[1] * t + u[0] * off, rot)) } }
-  return out;
-}
-const tiles = (model, L, a, b, o) => run(model, L, a, b, { turn: PI / 2, ...o });   // piers: their length runs along +z of the model
-const ring = (n, r, f, a0 = 0, c = [0, 0]) => Array.from({ length: n }, (_, i) => { const a = a0 + i / n * 2 * PI; return f(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), i) });   // rot: looks at the middle
-const wall = (a, b, gaps) => run('wall-city-wall', 4, a, b, { gaps }), tower = (x, z) => P('wall-city-wall-tower-round', x, z);
-const lamps = list => list.map(([x, z]) => P('kit-street-lamp', x, z));
 
 export const TOWNS = {
   // ---------------------------------------------------------------- a mill village on a stream: the mill pond and its green
@@ -156,21 +138,21 @@ export const HOUSES = {
 };
 
 export function streetPlan(key, places) {   // places = the town's place ids in its 2D plan
-  const T = TOWNS[key]; if (!T) return null;
+  const T = TOWNS[key] || REALM_TOWNS[key]; if (!T) return null;
   const put = {}, extra = [], fronts = {};
   for (const [id, [x, z, w, d, f, o = {}]] of Object.entries(T.places)) {
     const face = vec(f), along = Math.abs(face[0]) > .5, slot = { at: [x, z], face, ...(typeof f === 'string' ? { plot: along ? [d, w] : [w, d] } : {}), exact: true, ...(o.model ? { model: o.model } : {}) };
     if (places.includes(id)) put[id] = slot; else extra.push({ id: 'x-' + id, kind: o.kind || 'work', ...slot });   // no name: part of the town, not a place to enter
   }
   // houses: the nearest to the heart are the 2D plan's named ones; models in turn, never two alike side by side
-  const npc = places.filter(id => /^npc-house/.test(id)), H = (HOUSES[key] || []).map((h, i) => ({ h, i, d: Math.hypot(h[0], h[1]) })).sort((a, b) => a.d - b.d), taken = [];
+  const npc = places.filter(id => /^npc-house/.test(id)), H = (HOUSES[key] || housesFor(T, makeScape({ half: T.half, scape: T.scape }))).map((h, i) => ({ h, i, d: Math.hypot(h[0], h[1]) })).sort((a, b) => a.d - b.d), taken = [];
   for (const [n, { h: [x, z, f, own] }] of H.entries()) { const near = taken.filter(t => Math.hypot(t.x - x, t.z - z) < 21).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, 3).map(t => t.m);
     const list = T.homes, m = own || Array.from({ length: list.length }, (_, k) => list[(n + k) % list.length]).find(m => !near.includes(m)) || list[n % list.length]; taken.push({ x, z, m });
     const slot = { at: [x, z], face: vec(f), exact: true, model: m }; if (npc[n]) put[npc[n]] = slot; else extra.push({ id: 'h-' + n, kind: 'house', ...slot }) }
   // ground nothing grows or stands on: water, rock, courts, greens, the feet of terraces
   const L = { half: T.half, scape: T.scape }, land = makeScape(L), reserve = [], S = T.half;
   for (let z = -S - 16.5; z < S + 16; z += 3) for (let x = -S - 16.5; x < S + 16; x += 3) if (land.wet(x, z) > -2.2 || land.rock(x, z) > -1.5) reserve.push({ at: [x, z], h: [1.5, 1.5] });
-  for (const t of T.scape.terr || []) { reserve.push({ at: [0, t.z], h: [t.x1 + 1, 1.1] }); for (const [x, hw, len, b] of t.ramps) reserve.push({ at: [x, t.z], h: [hw + b, len / 2] }) }
+  for (const t of T.scape.terr || []) { reserve.push({ at: [0, t.z], h: [t.x1 + 1, 1.1] }); for (const [x, hw, len, b = 2] of t.ramps) reserve.push({ at: [x, t.z], h: [hw + b, len / 2] }) }
   for (const [x, z, w, d] of [...(T.courts || []), ...(T.green || [])]) reserve.push({ at: [x + w / 2, z + d / 2], h: [w / 2, d / 2] });
   if (T.square) reserve.push({ at: T.square.c, h: [T.square.r, T.square.r] });
   const [gx, gz, gf, gm] = T.gate, pieces = T.pieces(); if (gm) pieces.push(P(gm, gx, gz, TURN[gf], { gate: true }));
