@@ -65,18 +65,22 @@ export function makeMinis(THREE, S, { land, data, places, gone, stands, small = 
   const lamps = places.filter(p => p.r > 3);
 
   // ---- squares of wood, made when the camera comes near
+  // what stands alone (a den, a hamlet, a shrine) keeps the wood in front of it open, or nobody would see it
+  const glade = new Set(), clearing = (x, z, r) => { for (let q = -1; q <= 3; q++) for (let k = -2; k <= 2; k++) { const [c, j] = land.pick(x + k * 1.0, z + q * ROW * .9); const [hx, hz] = hexXZ(c, j); if (Math.abs(hx - x) <= r - Math.max(0, hz - z) * .2 && hz - z < r + 2.2) glade.add(c + ',' + j) } };
+  for (const p of places) if (p.r < 3) clearing(p.x, p.z, 2.3); for (const k of stands.keys()) { const [c, r] = k.split(',').map(Number); clearing(...hexXZ(c, r), 1.7) }
+  for (const t of land.all) if (t.enc && STAND.has(t.enc.type)) clearing(...hexXZ(t.c, t.r), 1.7);
   const cells = new Map(), free = (x, z, r) => !near(x, z, r) && land.roadAt(x, z) > .72 + r * .4 && land.mask.water(x, z) < .3;
   function fill(i, j) {
     const list = [], add = (n, x, z, s, o) => list.push({ n, x, y: land.heightAt(x, z) - .05, z, s, ...o });
     const r0 = Math.ceil(j * CELL / ROW), r1 = Math.ceil((j + 1) * CELL / ROW), c0 = i * CELL / 2 - 1, c1 = c0 + CELL / 2 + 1;
     for (let r = r0; r < r1; r++) for (let c = Math.floor(c0); c <= c1; c++) { const t = land.at(c, r); if (!t || t.biome === 'water') continue; const [hx, hz] = hexXZ(c, r); if (hx < i * CELL || hx >= (i + 1) * CELL) continue;
       const wood = t.biome === 'forest', edge = wood && land.around(t).some(n => n.biome !== 'forest'), high = land.heightAt(hx, hz), snow = land.mask.snow(hx, hz), chill = smooth(130, 50, hz) * .5 + smooth(1.8, 4, high) + snow + (noise(hx * .09, hz * .09, 7) - .5) * 1.1, q0 = hash(c, r, 1);
-      const n = !t.poi && (t.enc && STAND.has(t.enc.type) || stands.has(c + ',' + r)) ? 0 : wood ? edge ? 3 : 4 : t.biome === 'grass' ? q0 < .10 ? 1 : 0 : /hills|highland/.test(t.biome) ? q0 < .5 ? 1 : 0 : /swamp|snow/.test(t.biome) ? q0 < .25 ? 1 : 0 : 0, cold = snow > .45 ? .75 : 0;
+      const n = glade.has(c + ',' + r) || !t.poi && (t.enc && STAND.has(t.enc.type) || stands.has(c + ',' + r)) ? 0 : wood ? edge ? 3 : 4 : t.biome === 'grass' ? q0 < .10 ? 1 : 0 : /hills|highland/.test(t.biome) ? q0 < .5 ? 1 : 0 : /swamp|snow/.test(t.biome) ? q0 < .25 ? 1 : 0 : 0, cold = snow > .45 ? .75 : 0;
       for (let k = 0; k < n; k++) { const a = (k + hash(c, r, k + 10) * .7) / n * 6.283, d = .55 + hash(c, r, k + 20) * .45, x = hx + Math.cos(a) * d, z = hz + Math.sin(a) * d * .92; if (!free(x, z, .5) || land.slopeAt(x, z) > .95) continue;
         const q = hash(c, r, k + 30), kind = chill > .75 || t.biome === 'highland' ? q < .55 ? 'tree-pine' : 'tree-pine-b' : chill > .3 && q < .45 ? 'tree-pine-b' : q < .42 ? 'tree-oak' : q < .68 ? 'tree-round' : q < .95 ? 'tree-round-b' : 'tree-birch';
         add(kind, x, z, (1.95 + hash(c, r, k + 50) * .95) / data.tall(kind), { turn: hash(c, r, k + 40) < .5 ? 0 : 1, flip: hash(c, r, k + 45) < .5, cold: cold || (kind === 'tree-birch' ? -1 : 0) }) }
       if (!stands.has(c + ',' + r) && !(t.enc && STAND.has(t.enc.type)) && hash(c, r, 60) < ({ hills: .5, highland: .7, mountain: .7, stone: .8, ash: .3 }[t.biome] || .06)) { const x = hx + hash(c, r, 61) * 1.4 - .7, z = hz + hash(c, r, 62) * 1.4 - .7; if (free(x, z, .2)) add(hash(c, r, 63) < .5 ? 'farm-boulder' : 'farm-rocks', x, z, .30 + hash(c, r, 65) * .35, { flip: hash(c, r, 64) < .5, cold }) }
-      if (wood || !cold && hash(c, r, 70) < .08) for (let k = 0; k < (edge ? 2 : 1); k++) { const x = hx + hash(c, r, 71 + k) * 1.8 - .9, z = hz + hash(c, r, 75 + k) * 1.6 - .8; if (free(x, z, .1)) add('plant-bush', x, z, .24 + hash(c, r, 83 + k) * .16, { flip: hash(c, r, 79 + k) < .5, cold }) }
+      if (!glade.has(c + ',' + r) && (wood || !cold && hash(c, r, 70) < .08)) for (let k = 0; k < (edge ? 2 : 1); k++) { const x = hx + hash(c, r, 71 + k) * 1.8 - .9, z = hz + hash(c, r, 75 + k) * 1.6 - .8; if (free(x, z, .1)) add('plant-bush', x, z, .24 + hash(c, r, 83 + k) * .16, { flip: hash(c, r, 79 + k) < .5, cold }) }
       const own = t.enc && STAND.has(t.enc.type) && !gone(t) ? t.enc.type : stands.get(c + ',' + r); if (own && !t.poi) { const [A, B, C] = data.places[own]; let k = 0; for (const [L, w] of [[A, 1.7], [B, 1.6], [C, .8]]) for (const n of L) { const a = 3.6 + k * 1.9, d = k ? .85 : .35; add(n, hx + Math.cos(a) * d, hz + Math.sin(a) * d * .8, Math.min(.42, w / data.wide(n)), { cold: cold * .7 }); k++ } } }
     return list.length ? mesh(list) : null;
   }

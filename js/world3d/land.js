@@ -162,7 +162,7 @@ export async function makeLand(THREE, { world, neighbors, places, heights, breat
     for (const [, l, q] of want) { if (!q.lod[l]) { if (made < most || !q.now) { q.lod[l] = build(q, 1 << l); made++ } else continue } if (q.now !== q.lod[l]) { if (q.now) q.now.visible = false; q.now = q.lod[l]; q.now.visible = true } }
     return made }
   group.add(outside(THREE, far, near, farAt, u));
-  return { group, u, look, setKnown, drift, heightAt, levelAt, roadAt, slopeAt, mask, pick, tileAt, at, around, roads, bounds: { x0: -1, x1: cols * 2 + 1, z0: -1, z1: rows * ROW } };
+  return { group, u, look, setKnown, drift, heightAt, levelAt, roadAt, slopeAt, mask, pick, tileAt, at, all, around, roads, bounds: { x0: -1, x1: cols * 2 + 1, z0: -1, z1: rows * ROW } };
 }
 
 /** what was never seen lies under slow dark cloud (GLSL) */
