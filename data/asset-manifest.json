@@ -36016,8 +36016,8 @@
    "subject": "frostQueen · idle · SE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36076,8 +36076,8 @@
    "subject": "frostQueen · walk · SE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36091,7 +36091,7 @@
     ],
     "regions": [
      [
-      405,
+      453,
       13,
       267,
       299
@@ -36103,7 +36103,7 @@
       309
      ],
      [
-      727,
+      787,
       11,
       259,
       304
@@ -36175,8 +36175,8 @@
    "subject": "frostQueen · windup · SE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36194,7 +36194,7 @@
       309
      ],
      [
-      1076,
+      1148,
       4,
       317,
       314
@@ -36369,8 +36369,8 @@
    "subject": "frostQueen · hit · SE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36382,8 +36382,8 @@
     ],
     "regions": [
      [
-      740,
-      314,
+      800,
+      330,
       239,
       259
      ],
@@ -36442,8 +36442,8 @@
    "subject": "frostQueen · down · SE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36455,14 +36455,14 @@
     ],
     "regions": [
      [
-      740,
-      314,
+      800,
+      330,
       239,
       259
      ],
      [
-      1045,
-      406,
+      1117,
+      422,
       374,
       155
      ]
@@ -36575,8 +36575,8 @@
    "subject": "frostQueen · idle · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36588,7 +36588,7 @@
     "regions": [
      [
       37,
-      567,
+      599,
       263,
       276
      ]
@@ -36635,8 +36635,8 @@
    "subject": "frostQueen · walk · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36650,26 +36650,26 @@
     ],
     "regions": [
      [
-      403,
-      569,
+      451,
+      601,
       269,
       266
      ],
      [
       37,
-      567,
+      599,
       263,
       276
      ],
      [
-      739,
-      567,
+      799,
+      599,
       259,
       275
      ],
      [
       37,
-      567,
+      599,
       263,
       276
      ]
@@ -36734,8 +36734,8 @@
    "subject": "frostQueen · windup · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36748,13 +36748,13 @@
     "regions": [
      [
       37,
-      567,
+      599,
       263,
       276
      ],
      [
-      1080,
-      557,
+      1152,
+      589,
       296,
       286
      ]
@@ -36807,8 +36807,8 @@
    "subject": "frostQueen · strike · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36820,14 +36820,14 @@
     ],
     "regions": [
      [
-      1080,
-      557,
+      1152,
+      589,
       296,
       286
      ],
      [
       43,
-      837,
+      885,
       404,
       250
      ]
@@ -36881,8 +36881,8 @@
    "subject": "frostQueen · guard · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36895,13 +36895,13 @@
     "regions": [
      [
       37,
-      567,
+      599,
       263,
       276
      ],
      [
-      413,
-      830,
+      461,
+      878,
       243,
       257
      ]
@@ -36954,8 +36954,8 @@
    "subject": "frostQueen · hit · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -36967,14 +36967,14 @@
     ],
     "regions": [
      [
-      742,
-      841,
+      802,
+      889,
       216,
       251
      ],
      [
       37,
-      567,
+      599,
       263,
       276
      ]
@@ -37027,8 +37027,8 @@
    "subject": "frostQueen · down · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -37040,14 +37040,14 @@
     ],
     "regions": [
      [
-      742,
-      841,
+      802,
+      889,
       216,
       251
      ],
      [
-      1038,
-      940,
+      1110,
+      988,
       380,
       149
      ]
@@ -37100,8 +37100,8 @@
    "subject": "frostQueen · cast · NE",
    "file": "assets/enemies/animations/v32/queen-fixed.webp",
    "size": [
-    1426,
-    1103
+    1498,
+    1151
    ],
    "animation": {
     "columns": 4,
@@ -37113,14 +37113,14 @@
     ],
     "regions": [
      [
-      1080,
-      557,
+      1152,
+      589,
       296,
       286
      ],
      [
       43,
-      837,
+      885,
       404,
       250
      ]
@@ -45161,9 +45161,9 @@
      ]
     ],
     "renderHeights": [
-     0.81149,
-     0.88804,
-     0.78305
+     0.95756,
+     1.04789,
+     0.924
     ],
     "timings": [
      200,
