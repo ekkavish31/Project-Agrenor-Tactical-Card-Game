@@ -183,19 +183,13 @@ function measure(img, flip, raw) {
 const PXM_V = CharSize.VILLAGE_HERO_PX / HERO_M, V = 'assets/village-town/';
 const WORLD = {
   building: { name: 'อาคาร', ref: [5, 12], items: [
-    ['home', 'บ้านตัวเอก', V + 'player-house.webp', { w: 560 }], ['house-02', 'บ้านชาวบ้าน 2', V + 'buildings/house-02.webp', { w: 430 }], ['house-03', 'บ้านชาวบ้าน 3', V + 'buildings/house-03.webp', { w: 430 }],
-    ['inn', 'โรงแรม', V + 'inn.webp', { w: 780 }], ['healer', 'สถานพยาบาล', V + 'healer.webp', { w: 840 }], ['shop', 'ร้านของทั่วไป', V + 'shop.webp', { w: 720 }], ['market', 'ตลาด', V + 'market.webp', { w: 740 }],
-    ['temple', 'วิหาร', V + 'temple.webp', { w: 660 }], ['forge', 'โรงตีเหล็ก', V + 'forge.webp', { w: 800 }], ['fountain', 'น้ำพุกลางลาน', V + 'fountain.webp', { w: 400 }, [2, 5]]] },
+    ['house-02', 'บ้านชาวบ้าน 2', V + 'buildings/house-02.webp', { w: 430 }]] },
   prop: { name: 'ของประดับ', ref: [.4, 2], items: [
-    ['bench', 'ม้านั่ง', V + 'decor/bench.webp', { w: 110 }, [.7, 1.3]], ['lamp-post', 'เสาตะเกียง', V + 'decor/lamp-post.webp', { h: 150 }, [2.5, 3.8]], ['market-stall-red', 'แผงตลาด (แดง)', V + 'decor/market-stall-red.webp', {}, [2.2, 3.2]], ['market-stall-blue', 'แผงตลาด (น้ำเงิน)', V + 'decor/market-stall-blue.webp', {}, [2.2, 3.2]],
-    ['banner-pole', 'เสาธง', V + 'decor/banner-pole.webp', {}, [3.5, 5]], ['woodpile', 'กองฟืน', V + 'decor/woodpile.webp', {}, [.7, 1.3]], ['signpost', 'ป้ายบอกทาง', V + 'decor/signpost.webp', {}, [1.8, 2.6]], ['well', 'บ่อน้ำ', V + 'decor/well.webp', {}, [1.2, 2.2]],
-    ['cart', 'เกวียน', V + 'decor/cart.webp', {}, [1.2, 2]], ['hay', 'กองฟาง', V + 'decor/hay.webp', {}, [.8, 1.6]], ['flower-box', 'กระถางดอกไม้', V + 'decor/flower-box.webp', {}, [.3, .8]], ['flower-bed', 'แปลงดอกไม้', V + 'decor/flower-bed.webp', {}, [.3, .8]],
-    ['fence-picket', 'รั้วไม้', V + 'decor/fence-picket.webp', {}, [.8, 1.3]], ['stone-wall-low', 'กำแพงหินเตี้ย', V + 'decor/stone-wall-low.webp', {}, [.6, 1.2]], ['hedge-row', 'พุ่มรั้ว', V + 'decor/hedge-row.webp', {}, [.8, 1.5]],
+    ['woodpile', 'กองฟืน', V + 'decor/woodpile.webp', {}, [.7, 1.3]], ['signpost', 'ป้ายบอกทาง', V + 'decor/signpost.webp', {}, [1.8, 2.6]], ['well', 'บ่อน้ำ', V + 'decor/well.webp', {}, [1.2, 2.2]],
+    ['cart', 'เกวียน', V + 'decor/cart.webp', {}, [1.2, 2]], ['hay', 'กองฟาง', V + 'decor/hay.webp', {}, [.8, 1.6]],
     ['gate-forest', 'ประตูป่า', V + 'decor/gate-forest.webp', {}, [3.5, 6]], ['gate-mine', 'ประตูเหมือง', V + 'decor/gate-mine.webp', {}, [3.5, 6]], ['gate-frost', 'ประตูหิมะ', V + 'decor/gate-frost.webp', {}, [3.5, 6]]] },
   nature: { name: 'ธรรมชาติ', ref: [.4, 10], items: [
-    ['broadleaf', 'ต้นใบกว้าง', V + 'nature/broadleaf.webp', { w: 230 }, [3.5, 10]], ['old-oak', 'โอ๊กเก่า', V + 'nature/old-oak.webp', { w: 250 }, [3.5, 10]], ['tree-round', 'ต้นไม้กลม', V + 'nature/tree-round.webp', { w: 190 }, [3.5, 10]], ['tree-round-2', 'ต้นไม้กลม 2', V + 'nature/tree-round-2.webp', { w: 175 }, [3.5, 10]],
-    ['pine', 'สน', V + 'nature/pine.webp', { w: 215 }, [3.5, 10]], ['tree-conifer', 'ต้นสนใบ', V + 'nature/tree-conifer.webp', { w: 200 }, [3.5, 10]], ['tree-blossom', 'ต้นดอกไม้', V + 'nature/tree-blossom.webp', { w: 185 }, [3, 9]],
-    ['bush-small', 'พุ่มไม้เล็ก', V + 'nature/bush-small.webp', { w: 74 }, [.6, 1.6]], ['rock-cluster', 'กลุ่มหิน', V + 'nature/rock-cluster.webp', { w: 66 }, [.4, 1.4]], ['tall-grass', 'หญ้าสูง', V + 'nature/tall-grass.webp', { w: 64 }, [.3, .9]]] }
+    ['w1-oak-tree', 'ต้นโอ๊ก', V + 'nature/w1-oak-tree.webp', { w: 235 }, [3.5, 10]], ['w1-oak-grove', 'ดงโอ๊ก', V + 'nature/w1-oak-grove.webp', { w: 250 }, [3.5, 10]], ['w1-fir-tree', 'ต้นเฟอร์', V + 'nature/w1-fir-tree.webp', { w: 215 }, [3.5, 10]]] }
 };
 /* v98.383 · two embedded layouts inside Asset Studio:
    ?dock=1  → the CHARACTER row at the top of the Animation tab (size · proportion · real grid · per map) — no list on the left (the studio's own list picks the character)
@@ -254,7 +248,7 @@ const AK = id => { const l = lookOfId(id); return l ? (l === 'female' ? 'hero-fe
 const isRefId = id => lookOfId(id) === 'male';
 const GROUPOF = {};   /* id → the studio's group (characters / npcs) so the lineup filter matches the left panel */
 async function buildChars() {
-  if (!window.ASSET_MANIFEST) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'js/asset-manifest.js?v=v98.1611' + (window.GAME_VERSION?.v || 'v98.1047'); sc.onload = sc.onerror = r; document.head.append(sc) });   /* v98.530 · the game's real hero pictures (lookPic) */
+  if (!window.ASSET_MANIFEST) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'js/asset-manifest.js?v=v98.1613' + (window.GAME_VERSION?.v || 'v98.1047'); sc.onload = sc.onerror = r; document.head.append(sc) });   /* v98.530 · the game's real hero pictures (lookPic) */
   const list = ST ? ST.lineup.entities().map(e => { const id = e.id === 'hero' ? 'hero' : e.id.replace(/^(ally|npc|svc):/, ''); if (e.group) GROUPOF[id] = e.group; return { id, sid: e.id, name: e.name, clips: e.clips } }) : [{ id: 'hero', sid: 'hero' }, ...Object.keys(ALLIES).map(k => ({ id: k, sid: 'ally:' + k }))];
   /* v98.962 · SPEED: the pictures were asked for and loaded ONE AFTER ANOTHER (≈100 round trips in a row — minutes on a slow link). Now every character's picture is looked up at the same time and
      the files are requested together; addChar() below then finds them already in the browser's cache. */

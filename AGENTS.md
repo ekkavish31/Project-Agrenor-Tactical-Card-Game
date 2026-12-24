@@ -15,8 +15,16 @@
 
 - **Lore v15 (ผู้สร้างส่ง 22 ธ.ค. 2026 · canon ล่าสุด):** ก่อนงาน lore/เรื่อง อ่าน `docs/lore/LORE-V15-CHANGES-TH.md` และ `docs/lore/MODERN-LORE-V15.md` · ยุคโบราณใช้ `docs/lore/source/AGRENOR_Lore_v15.md` แทน v10
 
-- **PMC = PMM แล้วปิดเธรด (resolved thread)** (คำย่อของผู้ใช้ 23 ธ.ค. 2026) ไม่ deploy
+## คำย่อคำสั่งของผู้ใช้
+
+ผู้ใช้พิมพ์คำเหล่านี้เป็นคำสั่ง AI ทุกตัวต้องเข้าใจตรงกัน (ผู้ใช้สั่งจดไว้ที่นี่ 24 ธ.ค. 2026)
+
 - **PMM = Push Merge Main** (คำย่อของผู้ใช้): เมื่อผู้ใช้พิมพ์ "PMM" (หรือ "merge") ให้ push บรานช์ แล้ว merge เข้า `main` และ push `main` ได้ทันที (merge origin/main เข้าบรานช์ก่อน, แก้คอนฟลิกต์ `?v=`/เวอร์ชัน/changelog, bump เวอร์ชันใหม่ต่อจาก main) ห้าม force-push main · ถ้าผู้ใช้ไม่ได้สั่ง ให้ push แค่บรานช์แล้วถาม
+- **PMC = PMM แล้วปิดเธรด (resolved thread)** (คำย่อของผู้ใช้ 23 ธ.ค. 2026) ไม่ deploy
+- **PMD = Push Merge main Deploy**: ทำตาม PMM ให้ครบ แล้วสั่ง workflow `deploy-cloudflare.yml` จาก `main` ขึ้น Cloudflare (https://agrenor.ekkavish31.workers.dev) ต่อทันที · ผู้ใช้พิมพ์ PMD = อนุมัติทั้ง merge และ deploy แล้ว ไม่ต้องถามซ้ำ · ไม่ใช้ `deploy-pages.yml` แล้ว (ตั้งแต่ 23 ธ.ค. 2026)
+- **CPB = Check Pr Branch**: ตรวจและนับ PR กับบรานช์ที่ยังไม่เข้า `main` ทั้งสอง repo (`ekkavish31/project-agrenor-tactical-card-game` และ `ekkavish31/agrenor-assets`) แล้วรายงานจำนวนพร้อมสถานะของแต่ละอัน · อ่านอย่างเดียว ห้าม merge ปิด หรือลบอะไร
+
+## กฎอื่นของโปรเจกต์
 
 - **Vibe Agrenor / VA** (คำย่อของผู้ใหญ่: สไตล์ UI มาตรฐานของเกม): แผงสีกระดาษ (พื้นครีม/ทอง ตัวหนังสือน้ำตาลเข้ม) + ขอบหนังเย็บด้ายสีแดงน้ำตาลมุมทอง/เขียวรูปเข็มทิศ (`assets/ui/va-frame.webp` ใช้เป็น 9-slice `border-image`) · เอฟเฟกต์ฉลองใช้ออร่าแสง + กระดาษสีโปรยปราย ไม่ใช้รังสีแบบพระอาทิตย์ · ชุด asset VA: `assets/ui/va-frame.webp` (กรอบกระดาษ) · `assets/ui/va-ribbon.webp` (ริบบิ้นแดงหัวข้อ พื้นโปร่งใส) · **ปุ่ม VA = ภาพปุ่มเดิมของเกม (`assets/ui/battle-btn.webp` น้ำตาลเข้ม = ปุ่มรอง · `battle-btn-hot.webp` ทอง = ปุ่มหลัก · `battle-btn-warn.webp` = เตือน) ใช้ 9-slice `border-image` (slice 14 · width 8px) ผสมโค้ดแบบฉาก Victory — ผู้ใช้ยืนยันว่าสวยแล้ว ไม่ต้องรอภาพปุ่มใหม่ (`va-btn.webp` ที่ตัดจากริบบิ้นเลิกใช้)** · ปุ่มดินสอ/ปุ่มกลมไอคอนทำด้วย CSS · หน้าที่ใช้ VA แล้ว: ฉาก Victory (`js/victory-screen.js`) · หน้าต่างตั้งชื่อสองพี่น้อง (`css/title-screen.css` ท้ายไฟล์) · เมื่อผู้ใช้สั่งให้ทำ UI "แบบ VA" ให้ใช้แบบนี้
 

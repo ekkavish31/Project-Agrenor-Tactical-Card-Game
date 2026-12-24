@@ -103,7 +103,7 @@
     css();
     if (opt.compact || (!opt.full && isSmall(items))) return mini(items, opt);
     /* v98.1227 · EVERY picture of the cards (art · frame · element orb · icons) is downloaded and decoded BEFORE the scene opens: the card used to rise out of the light with an empty green art window that filled in later */
-    return preloadPics(items.map(it => it.html || '').join('') + items.map(it => it.key ? `src="assets/cards/item/${it.key}.webp"` : '').join('')).then(() => new Promise(resolve => {
+    return preloadPics(items.map(it => it.html || '').join('') + items.map(it => it.key && !/^[atm]-/.test(it.id || '') ? `src="assets/cards/item/${it.key}.webp"` : '').join('')).then(() => new Promise(resolve => {
       const el = document.createElement('div'); el.id = 'itemGet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'ได้รับไอเทม');
       const sparks = Array.from({ length: 22 }, (_, i) => { const a = Math.random() * 6.283, r = 90 + Math.random() * 190; return `<i class="ig-spark" style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 40)}px;--t:${(Math.random() * 1.6).toFixed(2)}s;--d:${(1.4 + Math.random() * 1.2).toFixed(2)}s"></i>` }).join('');
       el.innerHTML = `<div class="cfx-aura"></div>${root.ConfettiFX ? root.ConfettiFX.html(46) : ''}${sparks}<div class="ig-box"><div class="ig-card"><div class="ig-in"></div><div class="ig-shine"></div><b class="ig-cnt"></b></div><div class="ig-info"></div></div>`;
