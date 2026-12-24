@@ -103,11 +103,11 @@ const BOOK_ART=['assets/ui/cardbook3-open.webp','assets/ui/cardbook3-page.webp',
 const LATE_FACE=u=>/portraits\/boss-|\/story\//.test(u);
 function portraitSet(early){try{const l=uniq(root.StoryActors?.allFaces?.()||[]);return early?l.filter(u=>!LATE_FACE(u)):l}catch(e){return[]}}
 const portraitLate=()=>portraitSet().filter(LATE_FACE);
-function villageSet(){return uniq([...VILLAGE,...heroFrames(),'assets/hero.webp','assets/home.webp','assets/market.webp','assets/workshop.webp',...['bag','map','develop'].map(k=>'assets/ui-'+k+'.webp'),'assets/audio/bgm/bgm-village-festival-01.mp3',...BOOK_ART])}
+function villageSet(){return uniq([...VILLAGE,...heroFrames(),'assets/hero.webp','assets/home.webp','assets/market.webp','assets/workshop.webp','assets/audio/bgm/bgm-village-festival-01.mp3',...BOOK_ART])}
 // what a battle draws the moment it opens (measured: hero/ally frames, weapons, props, hand cards) — the loader waits for these
-function battleCore(){return uniq(byCategory('tactics-hero','tactics-equipment','tactics-props','tactic-cards','allies','battle-scenery'))}
+function battleCore(){return uniq(byCategory('tactics-hero','tactics-equipment','tactic-cards','allies'))}
 // the rest of the battle art — fetched quietly in the background after the village is up
-function battleExtra(){return uniq([...byCategory('battle-ground-animation','battle-large-objects','battle-directional','ui-packs','elements'),...manifest().filter(a=>a.category==='unit-card-art'&&/\/u-/.test(a.file)).map(a=>a.file)])}
+function battleExtra(){return uniq([...byCategory('ui-packs','elements'),...manifest().filter(a=>a.category==='unit-card-art'&&/\/u-/.test(a.file)).map(a=>a.file)])}
 const kebab=k=>k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
 function enemySet(kinds){const files=manifest().map(a=>a.file);return uniq(kinds.flatMap(k=>files.filter(f=>f===`assets/enemies/${kebab(k)}.webp`||f===`assets/enemies/${kebab(k)}-back.webp`||f.startsWith(`assets/enemies/animations/${k}/`)&&/(idle|walk)/.test(f)||f.endsWith(`/portraits/en-${k}.webp`))))}
 function areaKinds(area){const e=root.ADVENTURE_DATA?.AREAS?.[area]?.enemies;return e?uniq([...(e.normal||[]),...(e.elite||[]),e.miniboss,e.boss]):[]}
