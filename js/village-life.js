@@ -291,6 +291,11 @@
     if (S.party.length < MAX_ACTIVE) S.party.push(m); else S.bench.push(m);
     return true;
   }
-  root.VillageLife = { VillageClock, P, present, drafted, DRAFT, DRAFT_BACK, originText, homeOf: p => p.home || Object.keys(HOUSE_OF).find(h => HOUSE_OF[h] === p.id) || null, RECRUIT, ALLY_STATS, HOUSE_OF, placeKind, save, writeSave, join, inParty, MAX_ACTIVE };
+  /* the villager is at home right now (away = js/village-mind.js: out on hired work) */
+  function isHome(id, away) {
+    const p = P[id], n = VillageClock.read(); if (!p || inParty(save(), id) || away?.(id) || !present(p, n.day, n.hour)) return false;
+    const at = (p.sched || []).find(([a, b]) => n.hour >= a && n.hour < b)?.[2] || 'home'; return at === 'home' || HOUSE_OF[at] === id;
+  }
+  root.VillageLife = { isHome, VillageClock, P, present, drafted, DRAFT, DRAFT_BACK, originText, homeOf: p => p.home || Object.keys(HOUSE_OF).find(h => HOUSE_OF[h] === p.id) || null, RECRUIT, ALLY_STATS, HOUSE_OF, placeKind, save, writeSave, join, inParty, MAX_ACTIVE };
   root.VillageClock = VillageClock;
 })(globalThis);

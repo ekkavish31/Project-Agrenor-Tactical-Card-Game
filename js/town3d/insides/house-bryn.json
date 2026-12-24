@@ -1,0 +1,30 @@
+{
+ "id": "house-bryn",
+ "note": "The home of Bryn the miller in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-bryn-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [-16.447, 48.24] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW", "in": 1.2 },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low"}
+ ],
+ "fires": [[-5.0, 0.6, 0.5]],
+ "sizes": {"home-bryn-hearth": [2.62, 1.46], "home-bryn-bed": [1.64, 2.67], "home-bryn-stool": [0.61, 0.61], "home-bryn-siftbench": [1.96, 0.89], "home-bryn-wardrobe": [1.73, 0.89], "sack-pile": [1.12, 0.91], "hero-sack": [0.9, 0.9], "plant-large": [0.8, 0.8]},
+ "spots": [{"tag": "work", "u": -3.0, "v": -2.75, "face": "NW"}, {"tag": "home", "u": -3.5, "v": -0.25, "face": "SE"}, {"tag": "home", "u": 0.25, "v": 1.0, "face": "SE"}, {"tag": "home", "u": -1.0, "v": 0.0, "face": "SE"}],
+ "stations": [
+  {"id": "table", "model": "home-bryn-table", "u": 1.7, "v": 1.9, "rot": 0, "size": [1.41, 1.41], "door": [1.7, 0.2999999999999998]},
+  {"id": "work", "model": "home-bryn-quern", "u": -4.4, "v": -2.6, "rot": 0, "size": [1.52, 1.93], "door": [-2.9, -1.6]}
+ ],
+ "props": [
+  {"model": "home-bryn-hearth", "u": -5.38, "v": 0.5, "rot": 90},
+  {"model": "home-bryn-bed", "u": 4.9, "v": -2.6},
+  {"model": "home-bryn-stool", "u": 0.4, "v": 2.5, "rot": 115},
+  {"model": "home-bryn-stool", "u": 3.0, "v": 2.5, "rot": -115},
+  {"model": "home-bryn-siftbench", "u": 1.6, "v": -3.35},
+  {"model": "home-bryn-wardrobe", "u": 5.5, "v": 1.0, "rot": -90},
+  {"model": "sack-pile", "u": -1.4, "v": -3.2},
+  {"model": "hero-sack", "town": true, "u": 5.1, "v": 4.1},
+  {"model": "hero-sack", "town": true, "u": 5.2, "v": 2.9, "rot": 40},
+  {"model": "plant-large", "u": -5.1, "v": 4.1}
+ ]
+}

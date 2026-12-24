@@ -20,7 +20,7 @@ function footprint(o, size) {
 }
 
 async function start() {
-  const L = await get3d(`js/town3d/insides/${LAYOUT[PLACE]}.json`, { as: 'json' });
+  const L = await get3d(`js/town3d/insides/${KIND === 'house' ? 'house-' + HOUSE_OWNER : LAYOUT[PLACE]}.json`, { as: 'json' });
   const canvas = document.createElement('canvas'); canvas.id = 'world3d'; canvas.style.cssText = 'position:fixed;inset:0;z-index:-1'; cv.before(canvas); cv.style.background = 'none';
   const nightNow = () => { const m = window.DayLight?.minutes?.() ?? 720; return m >= 1200 || m < 300 ? 1 : m >= 1080 ? (m - 1080) / 120 : m < 390 ? 1 - (m - 300) / 90 : 0 };   // the town's clock (village-3d.html)
   const room = await openInside(canvas, L, { night: nightNow(), keep: params.has('shot'), onProgress: (d, n) => { window.Only3D.moved(); window.SceneLoad?.models(d, n) } });
@@ -32,7 +32,7 @@ async function start() {
 
   // ---- the page's map, with the tidied places ----
   P3.adopt = m => {
-    m.exit = { ...L.exit };
+    m.exit = { ...L.exit }; if (L.spots) m.spots = L.spots;
     m.stations = L.stations.map(q => {
       const s = m.stations.find(x => x.id === q.id) || {}, f = footprint(q, q.size), vendor = s.vendor && q.vendor ? { ...s.vendor, du: q.vendor[0] - q.u, dv: q.vendor[1] - q.v, face: q.face } : undefined;
       return { id: q.id, name: s.name, actions: s.actions || [], vendor, art: s.art, width: s.width, fo: 1, u: q.u, v: q.v, w: (f.u1 - f.u0) / 2, d: (f.v1 - f.v0) / 2, door: { du: q.door[0] - q.u, dv: q.door[1] - q.v } };
@@ -98,7 +98,8 @@ async function start() {
     window.SceneLoad?.painted();
   };
   P3.room = room; P3.layout = L; P3.turn = turn; P3.still = q => { goal = q; setAngle(q); compass.sync(-q); focus(); look() };
-  size(); look(); P3.adopt(M); setup(); fitView(); look();
+  size(); look(); P3.adopt(M); if (P3.blocked(hero.u, hero.v)) { hero.u = L.exit.u; hero.v = L.exit.v - (L.exit.in || 3) }   /* small rooms have furniture where a big one has its entrance */
+  setup(); fitView(); look();
 }
 
 start().catch(P3.fail);
