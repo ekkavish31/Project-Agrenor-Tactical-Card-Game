@@ -40,7 +40,9 @@ const ROSTER=[
 const TP=root.TownMaps?.on&&root.TownPeople?(()=>{try{return root.TownPeople.roster(root.TownMaps.get(),root.TownMaps.id)}catch(e){console.warn('[town-people]',e);return []}})():null;
 const LIFE=TP?null:root.VillageLife,MIND=()=>TP?null:root.Mind;
 if(TP){ROSTER.length=0;ROSTER.push(...TP)}
-if(LIFE){ROSTER.length=0;for(const p of Object.values(LIFE.P))ROSTER.push({id:p.id,name:p.name,role:p.role,home:LIFE.homeOf(p)||'inn',stops:[],look:p.look||{},small:!!p.look?.small,speed:p.age>75?.6:p.age<13?1.3:1,life:p})}
+if(LIFE){ROSTER.length=0;for(const p of Object.values(LIFE.P))ROSTER.push({id:p.id,name:p.name,role:p.role,home:LIFE.homeOf(p)||'inn',stops:[],look:p.look||{},small:!!p.look?.small,speed:p.age>75?.6:p.age<13?1.3:1,life:p});
+ /* v98.1600 · Fernvale's unnamed townspeople (js/town-folk.js): they fill the streets, the people of the story keep their own schedules */
+ if(root.TownFolk)ROSTER.push(...root.TownFolk.roster())}
 const EXIT_IDX={north:0,northeast:1,east:2,southeast:3,southwest:4,west:5};
 const ROUTE_KEY='project-a-npc-routes-v1';
 function routeLocations(){try{return(V()?.getLocations?.()||[]).map(o=>o.id)}catch(e){return[]}}
@@ -59,11 +61,13 @@ const FIG={W:140,H:170,FX:70,FY:155,S:1.5},figs=new Map();
 function figCache(g,n,p,t,walking,face){try{const k=(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1),step=walking?1+(Math.floor((t*.012+n.phase)/Math.PI)&1):0,key=n.id+'|'+face+'|'+step+'|'+k;let c=figs.get(key);
  if(!c){if(figs.size>600)figs.clear();c=document.createElement('canvas');c.width=FIG.W*FIG.S;c.height=FIG.H*FIG.S;const q=c.getContext('2d');q.scale(FIG.S,FIG.S);root.VillagerDraw(q,n.look||{},FIG.FX,FIG.FY,walking?(step===1?Math.PI/2:Math.PI*1.5)/.012:0,{walking:!!walking,face,phase:0,scale:k,poseAdj:true});figs.set(key,c)}
  const bob=walking?0:Math.sin(t*.002+n.phase)*.6;g.drawImage(c,p.x-FIG.FX,p.y-FIG.FY+bob,FIG.W,FIG.H);return true}catch(e){return false}}
-function drawVillager(g,n,p,t,walking,face){const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';
+/* v98.1600 · townspeople are sized like the named character whose body they share */
+const sizeKey=n=>'npc:'+(FOLK_LIKE[n.look?.sprite]||n.id),FOLK_LIKE=Object.fromEntries((root.TownFolk?.LOOKS||[]).map(f=>[f.id,f.like]));
+function drawVillager(g,n,p,t,walking,face){const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';
  if(!root.VillagerDraw||art[n.id]){g.fillStyle='rgba(20,30,20,.38)';g.beginPath();g.ellipse(p.x,p.y,15*sc,6*sc,0,0,Math.PI*2);g.fill()}
  if(root.VillageAssetEdit?.drawChar?.('npc:'+n.id,g,{x:p.x,y:p.y-bob},face,h))return;const im=art[n.id+(back?'-back':'')]||art[n.id];if(im){const w=h*im.naturalWidth/im.naturalHeight*1.15;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);root.TownArt.draw(g,im,null,[-w/2,-h*1.15,w,h*1.15],null);g.restore();return}
  if(TP&&root.VillagerDraw&&!n.look?.sprite&&figCache(g,n,p,t,walking,face))return;   /* v98.1484 · TB6: the town people are drawn from a small picture cache (the code figure every frame cost ~⅓ of the frame rate in town) */
- if(root.VillagerDraw){const k=(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1);root.VillagerDraw(g,n.look||{},p.x,p.y,t,{walking,face,phase:n.phase,scale:k,poseAdj:true});return}
+ if(root.VillagerDraw){const k=(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1);root.VillagerDraw(g,n.look||{},p.x,p.y,t,{walking,face,phase:n.phase,scale:k,poseAdj:true});return}
  const L=n.look,s=sc;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);
  const step=walking?Math.sin(t*.012+n.phase)*5*s:0;g.strokeStyle='#3a2a1e';g.lineWidth=5*s;g.lineCap='round';g.beginPath();g.moveTo(-5*s,-22*s);g.lineTo(-5*s+step,-2*s);g.moveTo(5*s,-22*s);g.lineTo(5*s-step,-2*s);g.stroke();
  // body
@@ -85,10 +89,11 @@ function drawVillager(g,n,p,t,walking,face){const sc=(n.small?.72:1)*(window.Vil
 /* ---------- movement ---------- */
 let npcs=null,last=0,talking=null,hover=null;
 function target(stop){const v=V();if(stop in EXIT_IDX){const e=v.getExits()[EXIT_IDX[stop]];return e?{u:e.u,v:e.v}:null}const L=v.getLocations(),o=L.find(o=>o.id===stop)||(LIFE?.placeKind?L.find(o=>LIFE.placeKind(o.id,o.name||'')===stop):null);return o?v.door(o):null}   /* v97.40 · a schedule may name a kind of place (e.g. 'guild') built in the editor under its own id */
-function init(){const v=V();if(!v)return false;npcs=ROSTER.map((n,i)=>{let start;if(n.fixed){const e=v.getExits()[EXIT_IDX[n.home]];start={u:e.u-1.5,v:e.v+1.5};const s=snap(start);if(s)start=s}else start=target(n.home)||target('square');return {...n,inside:null,enter:null,alpha:1,u:start.u,v:start.v,path:[],wait:1+i*.6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
+function init(){const v=V();if(!v)return false;npcs=ROSTER.map((n,i)=>{let start;if(n.fixed){const e=v.getExits()[EXIT_IDX[n.home]];start={u:e.u-1.5,v:e.v+1.5};const s=snap(start);if(s)start=s}else start=n.folk&&folkSpot({u:1e6,v:1e6})||target(n.home)||target('square');const asleep=n.folk&&(h=>h>=21||h<6)(clockHour())&&folkSleeps(n);return {...n,inside:asleep?n.home:null,enter:null,alpha:1,u:start.u,v:start.v,path:[],wait:1+i*.6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
 function snap(p){const v=V();for(let r=0;r<=6;r+=.5)for(let a=0;a<8;a++){const q={u:p.u+Math.cos(a/8*Math.PI*2)*r,v:p.v+Math.sin(a/8*Math.PI*2)*r};if(!v.blocked(q.u,q.v))return q}return null}
 function update(dt){if(!npcs&&!init())return;const v=V(),h=v.getHero(),fs0=performance.now();   /* v98.620 · fs0: villagers that want to plan a walk stop asking once this frame has used 10 ms — the rest try again a moment later (no pile-up of searches in one frame) */
  for(const n of npcs){n.alpha+=((n.inside?0:1)-n.alpha)*Math.min(1,dt*5);
+  if(n.folk){folkStep(n,dt,clockHour(),fs0);continue}   /* v98.1600 · Tal'Chor's towns: the same busy streets as Fernvale */
   if(n.inside&&n!==talking){n.path=[];n.wait-=dt;if(n.wait<=0){n.inside=null;n.wait=.6}continue}
   if(n===talking){const du=h.u-n.u,dv=h.v-n.v;n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);continue}
   if(n.path.length){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells(n):n.speed)*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);if(len<=st){n.u=b.u;n.v=b.v;n.path.shift();if(!n.path.length&&n.enter){n.inside=n.enter;n.enter=null;n.wait=7+Math.random()*12}else if(!n.path.length)n.wait=n.pause?n.pause[0]+Math.random()*(n.pause[1]-n.pause[0]):3+Math.random()*5}else{n.u+=du/len*st;n.v+=dv/len*st}continue}
@@ -119,34 +124,53 @@ function lifeGo(n,want){const v=V();n.goal=want;n.enter=null;n.leaveTown=false;
  n.path=v.findPath({u:n.u,v:n.v},tgt);
  if(!n.path.length){if(room)n.inside=want;else if(want==='gone')n.hidden=true;else{n.u=tgt.u;n.v=tgt.v}return}
  n.enter=room?want:null;n.leaveTown=want==='gone'}
+/* v98.1600 · the unnamed townspeople of Fernvale: from door to door and across the square, mostly around where the hero is (so the street he is in is busy), at night most of them are at home */
+const FOLK_NEAR=15,folkSleeps=n=>+/\d+$/.exec(n.id)[0]%5!==0;   /* four of five are at home at night */
+function folkSpot(n){const v=V(),h=v.getHero();if(Math.random()<.35){const L=v.getLocations().filter(o=>!(o.id in EXIT_IDX)),o=L[Math.floor(Math.random()*L.length)],d=o&&target(o.id);if(d&&Math.hypot(d.u-h.u,d.v-h.v)<FOLK_NEAR*2)return{...d,room:o.id!=='square'&&Math.random()<.5?o.id:null}}
+ const c=!n.lost&&Math.random()<.75?h:target('square')||h;for(let i=0;i<14;i++){const q={u:c.u+(Math.random()-.5)*FOLK_NEAR*2,v:c.v+(Math.random()-.5)*FOLK_NEAR*2};if(v.blocked(q.u,q.v)||Math.hypot(q.u-n.u,q.v-n.v)<6||root.CrowdSep&&!CrowdSep.free(q.u,q.v,.6))continue;return q}return null}
+function folkStep(n,dt,hour,fs0){const night=hour>=21||hour<6,home=night&&folkSleeps(n);
+ if(n.inside){n.wait-=dt;if(home){n.wait=Math.max(n.wait,2+Math.random()*8);return}if(n.wait<=0){const d=target(n.inside);if(d){n.u=d.u;n.v=d.v}n.inside=null;n.wait=.3}return}
+ if(n.path.length){walkStep(n,dt);if(!n.path.length){if(n.enter){n.inside=n.enter;n.enter=null;n.wait=4+Math.random()*10}else n.wait=Math.random()<.6?.2+Math.random()*.8:2+Math.random()*5}return}
+ n.wait-=dt;if(n.wait>0)return;if(performance.now()-fs0>10){n.wait=.04;return}   /* same limit as the villagers: one frame never plans many walks */
+ const q=folkSpot(n);if(!q){n.wait=1;return}n.path=V().findPath({u:n.u,v:n.v},q);n.enter=n.path.length&&(q.room||home)?q.room||null:null;n.lost=!n.path.length;if(n.lost)n.wait=2+Math.random()*2}   /* no way there (the hero is outside the wall, on another bank …): next time around the square, and not at once — a failed search is the dear one */
+function walkStep(n,dt){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells({id:n.id,speed:1.9})*n.speed/1.9:n.speed)*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);if(len<=st){n.u=b.u;n.v=b.v;n.path.shift()}else{n.u+=du/len*st;n.v+=dv/len*st}}
 function lifeInit(){const v=V();if(!v)return false;const hour=clockHour();lifeSave=LIFE.save();
- npcs=ROSTER.map((n,i)=>{const want=desire(n,hour),d=want&&want!=='gone'?(want==='square'?nearSquare():target(want)):null,s=d||target(n.home)||target('square')||{u:0,v:0};
+ npcs=ROSTER.map((n,i)=>{if(n.folk){const night=hour>=21||hour<6,s=folkSpot({u:1e6,v:1e6})||target('square')||{u:0,v:0};return {...n,inside:night&&folkSleeps(n)?'square':null,hidden:false,enter:null,alpha:0,u:s.u,v:s.v,path:[],wait:Math.random()*2.5,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}}
+  const want=desire(n,hour),d=want&&want!=='gone'?(want==='square'?nearSquare():target(want)):null,s=d||target(n.home)||target('square')||{u:0,v:0};
   return {...n,goal:want,inside:want&&want!=='square'&&want!=='gone'&&d?want:null,hidden:!want||want==='gone'||!d,enter:null,alpha:0,u:s.u,v:s.v,path:[],wait:2+Math.random()*6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
 function lifeUpdate(dt){if(!npcs&&!lifeInit())return;const v=V(),h=v.getHero(),hour=clockHour(),now=performance.now(),fs0=now;
  if(now>lifeSaveAt){lifeSaveAt=now+2000;lifeSave=LIFE.save();const done=MIND()?.tick?.(lifeSave);if(done?.length){LIFE.writeSave(lifeSave)}}
  for(const n of npcs){n.alpha+=((n.inside||n.hidden?0:1)-n.alpha)*Math.min(1,dt*5);
+  if(n.folk){folkStep(n,dt,hour,fs0);continue}
   if(n===talking){const du=h.u-n.u,dv=h.v-n.v;n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);continue}
   const want=desire(n,hour);if(want!==n.goal){lifeGo(n,want);continue}
   if(n.path.length){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells(n):n.speed)*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);
    if(len<=st){n.u=b.u;n.v=b.v;n.path.shift();if(!n.path.length){if(n.enter){n.inside=n.enter;n.enter=null}else if(n.leaveTown)n.hidden=true;n.wait=3+Math.random()*6}}else{n.u+=du/len*st;n.v+=dv/len*st}continue}
   if(n.goal==='square'&&!n.inside&&!n.hidden){n.wait-=dt;if(n.wait<=0&&performance.now()-now>10)n.wait=.04;if(n.wait<=0){const q=nearSquare();if(q)n.path=v.findPath({u:n.u,v:n.v},q);n.wait=4+Math.random()*8}}}
  /* v94.03 · two villagers standing close together near the hero now and then talk to each other out loud (same scenes as indoors) */
- if(now>sceneAt&&MIND()&&!scenePlaying){sceneAt=now+20000+Math.random()*15000;const per=root.VillageClock?.period(hour)||'day',idle=npcs.filter(n=>!n.inside&&!n.hidden&&!n.path?.length&&n!==talking&&Math.hypot(n.u-h.u,n.v-h.v)<16);
+ if(now>sceneAt&&MIND()&&!scenePlaying){sceneAt=now+20000+Math.random()*15000;const per=root.VillageClock?.period(hour)||'day',idle=npcs.filter(n=>!n.folk&&!n.inside&&!n.hidden&&!n.path?.length&&n!==talking&&Math.hypot(n.u-h.u,n.v-h.v)<16);
   let pair=null;for(const a of idle){const b=idle.find(x=>x!==a&&Math.hypot(x.u-a.u,x.v-a.v)<3);if(b){pair=[a,b];break}}
   if(pair){const sc=MIND().scene(pair.map(n=>n.id),{place:'square',period:per});if(sc?.lines?.length){scenePlaying=true;let delay=0;for(const [who,txt] of sc.lines){const n=npcs.find(x=>x.id===who);if(!n)continue;setTimeout(()=>{const o=pair.find(x=>x!==n);if(o)n.face=faceOf(o.u-n.u,o.v-n.v);n.say={txt:String(txt).replace(/\{name\}/g,heroName()),until:performance.now()+3600}},delay);delay+=3400}setTimeout(()=>{scenePlaying=false},delay+400)}}}
  /* now and then someone near the hero says something aloud */
- if(now>sayAt&&MIND()){sayAt=now+4500+Math.random()*4000;const per=root.VillageClock?.period(hour)||'day';const near=npcs.filter(n=>!n.inside&&!n.hidden&&n!==talking&&Math.hypot(n.u-h.u,n.v-h.v)<14);const n=near[Math.floor(Math.random()*near.length)];if(n){const txt=MIND().bubble(n.id,{period:per,place:'outside'});if(txt)n.say={txt:txt.replace(/\{name\}/g,heroName()),until:now+3800}}}}
+ if(now>sayAt&&MIND()){sayAt=now+4500+Math.random()*4000;const per=root.VillageClock?.period(hour)||'day';const near=npcs.filter(n=>!n.crowd&&!n.inside&&!n.hidden&&n!==talking&&Math.hypot(n.u-h.u,n.v-h.v)<14);const n=near[Math.floor(Math.random()*near.length)];if(n){const txt=MIND().bubble(n.id,{period:per,place:'outside'});if(txt)n.say={txt:txt.replace(/\{name\}/g,heroName()),until:now+3800}}}}
 function heroName(){return root.WorldState?.heroName()||'นักผจญภัย'}   // v94: s.village.heroName in the game save
 /* v98.397 · lines said aloud: a bigger bubble with the speaker's name and a mood emoji, text size fixed on screen (js/npc-emote.js) */
 const zoomK=g=>{const m=g.getTransform(),d=root.devicePixelRatio||1;return d/Math.max(.2,Math.hypot(m.a,m.b))};
-function sayBubble(g,n,p){const top=p.y-(n.small?78:104),E=root.NpcEmote;if(E){E.bubble(g,p.x,top,n.say.txt,{emoji:n.say.emo??(n.say.emo=E.pick(n.say.txt)),name:n.name,k:zoomK(g),edgeR:210,free:1});return}   /* v98.1093 · keep the right edge free (quest direction label) */
+/* v98.1600 · bubbles and emoji float clear above the head (user, 24 Dec 2026: they covered the face) */
+const HEAD=n=>n.small?74:100,LIFT=22;
+function sayBubble(g,n,p,placed){const top=p.y-HEAD(n)-LIFT,E=root.NpcEmote;if(E){E.bubble(g,p.x,top,n.say.txt,{emoji:n.say.emo??(n.say.emo=E.pick(n.say.txt)),name:n.crowd?'':n.name,k:zoomK(g),edgeR:210,free:1,placed});return}   /* v98.1093 · keep the right edge free (quest direction label) */
  g.save();g.font='13px VillageThai,system-ui';const maxW=200,lines=[];let cur='';for(const ch of[...n.say.txt]){if(g.measureText(cur+ch).width>maxW){lines.push(cur);cur=ch}else cur+=ch}if(cur)lines.push(cur);
  const w=Math.max(...lines.map(l=>g.measureText(l).width))+16,hh=lines.length*17+10,x=p.x-w/2,y=top-hh-8;g.fillStyle='rgba(255,250,235,.95)';g.strokeStyle='rgba(80,60,30,.6)';g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,hh,10);g.fill();g.stroke();g.beginPath();g.moveTo(p.x-6,y+hh);g.lineTo(p.x,y+hh+8);g.lineTo(p.x+6,y+hh);g.fill();g.fillStyle='#3a2a14';g.textAlign='left';lines.forEach((l,i)=>g.fillText(l,x+8,y+18+i*17));g.restore()}
+/* v98.1600 · small talk of the unnamed townspeople (js/town-folk.js), only near the hero and at most three at once, so a named person's words are not lost */
+let folkSayAt=0;
+function folkSay(now){const F=root.TownFolk;if(!F||now<folkSayAt)return;folkSayAt=now+2200+Math.random()*2600;const h=V().getHero(),near=npcs.filter(n=>n.crowd&&!n.inside&&!n.hidden&&n.alpha>.5&&Math.hypot(n.u-h.u,n.v-h.v)<12);
+ if(near.filter(n=>n.say&&now<n.say.until).length>=3)return;const idle=near.filter(n=>!(n.say&&now<n.say.until+9000)),n=idle[Math.floor(Math.random()*idle.length)];if(!n)return;
+ const said=near.map(x=>x.say?.txt),txt=F.line(root.VillageClock?.period(clockHour())||'day');if(!said.includes(txt)){n.say={txt,until:now+3200};n.emote=null}}
 /* a villager who is not speaking now and then shows a small emoji (hums, thinks, waves at the hero) */
 let emoteAt=0;
-function emoteTick(now){if(now<emoteAt||!npcs||!root.NpcEmote)return;emoteAt=now+2600+Math.random()*2600;const h=V().getHero(),per=root.VillageClock?.period(clockHour())||'day';const near=npcs.filter(n=>!n.inside&&!n.hidden&&n!==talking&&n.alpha>.5&&!(n.say&&now<n.say.until)&&!(n.emote&&now<n.emote.until)&&Math.hypot(n.u-h.u,n.v-h.v)<13);const n=near[Math.floor(Math.random()*near.length)];if(!n)return;
+function emoteTick(now){if(now<emoteAt||!npcs||!root.NpcEmote)return;folkSay(now);emoteAt=now+(npcs.some(n=>n.folk||n.crowd)?1100+Math.random()*1300:2600+Math.random()*2600);const h=V().getHero(),per=root.VillageClock?.period(clockHour())||'day';const near=npcs.filter(n=>!n.inside&&!n.hidden&&n!==talking&&n.alpha>.5&&!(n.say&&now<n.say.until)&&!(n.emote&&now<n.emote.until)&&Math.hypot(n.u-h.u,n.v-h.v)<13);const n=near[Math.floor(Math.random()*near.length)];if(!n)return;
  n.emote={e:NpcEmote.idle({walking:n.path.length>0,period:per,near:Math.hypot(n.u-h.u,n.v-h.v)<2.6}),t0:now,until:now+2300}}
-function emotePop(g,n,p){const now=performance.now();NpcEmote.pop(g,p.x,p.y-(n.small?74:100),n.emote.e,{k:zoomK(g),age:now-n.emote.t0})}
+function emotePop(g,n,p){const now=performance.now();NpcEmote.pop(g,p.x,p.y-HEAD(n)-LIFT,n.emote.e,{k:zoomK(g),age:now-n.emote.t0})}
 function faceOf(du,dv){const x=(du-dv)*28,y=(du+dv)*14;return y>=0?(x>=0?'SE':'SW'):(x>=0?'NE':'NW')}
 /* v98.1187 · every character has a body (js/crowd-sep.js): villagers and goats are pushed apart when they overlap, the hero / the follower / whoever is talking never move for it */
 function crowd(dt){const C=root.CrowdSep,vv=V();if(!C||!npcs||!vv)return;
@@ -159,7 +183,10 @@ function crowd(dt){const C=root.CrowdSep,vv=V();if(!C||!npcs||!vv)return;
  C.run(dt,{movers:mv,pins,blocked:(u,v)=>{try{return !!vv.blocked(u,v)}catch(e){return false}}})}
 function objects(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(root.VillageAssetEdit?.frozen?.()){if(!npcs)(LIFE?lifeInit:init)()}else{(LIFE?lifeUpdate:update)(dt);crowd(dt)}chase(performance.now());emoteTick(performance.now());if(!npcs)return[];const v=V();
  return npcs.filter(n=>n.alpha>.02).map(n=>{const p=v.project(n.u,n.v);return {x:p.x,y:p.y,z:root.VillageAssetEdit?.heroLayer?.(n.u,n.v)||0,npc:n,draw:g=>{g.save();g.globalAlpha=Math.max(0,Math.min(1,n.alpha));if(root.Interactables?.isActive('npc:'+n.id)&&'filter' in g)g.filter=OUTLINE_FX;drawVillager(g,n,p,t,n.path.length>0&&n!==talking,root.V3DShim?.api()?.viewFace?.(n.face) || n.face);if('filter' in g)g.filter='none';/* v98.606 · the outline glow filter used to wash the name plate out too */if((hover===n||talking===n)&&!(n.say&&performance.now()<n.say.until))tag(g,n,p);/* v98.1093 · a speaking villager's bubble already carries the name: no second plate under it */g.restore()}}})}
-function drawTop(g,t){if(!npcs)return;const v=V();try{root.CrowdSep?.debugDraw?.(g,v.project)}catch(e){}for(const n of npcs){if(n.inside||n.hidden||n.alpha<=.5)continue;const p=v.project(n.u,n.v);if(n.say&&t<n.say.until)sayBubble(g,n,p);else if(n.emote&&t<n.emote.until&&n!==talking&&hover!==n&&root.NpcEmote)emotePop(g,n,p)}}
+/* v98.1600 · the people of the story near the hero carry their name, so they are found in a crowd (the unnamed never do); the quest's gold ◆ stays the sign of who to talk to */
+const NAME_NEAR=11;
+function nameOver(g,n,p){const k=zoomK(g),y=p.y-HEAD(n)-4*k;g.save();g.textAlign='center';g.lineJoin='round';g.font=`700 ${13*k}px VillageThai,AgThai,system-ui,"Noto Sans Thai",sans-serif`;g.strokeStyle='rgba(40,22,8,.9)';g.lineWidth=3.6*k;g.strokeText(n.name,p.x,y);g.fillStyle='#ffe9b0';g.fillText(n.name,p.x,y);g.restore()}
+function drawTop(g,t){if(!npcs)return;const v=V(),h=v.getHero(),placed=[],crowded=npcs.some(n=>n.crowd);let marked=null;if(crowded)try{marked=new Set((root.TownQuest?.targets?.()||[]).map(m=>m.npc?.id).filter(Boolean))}catch(e){}try{root.CrowdSep?.debugDraw?.(g,v.project)}catch(e){}for(const n of npcs){if(n.inside||n.hidden||n.alpha<=.5)continue;const p=v.project(n.u,n.v);if(crowded&&!n.crowd&&n!==talking&&hover!==n&&!(n.say&&t<n.say.until)&&!marked?.has(n.id)&&Math.hypot(n.u-h.u,n.v-h.v)<NAME_NEAR)nameOver(g,n,p);if(n.say&&t<n.say.until)sayBubble(g,n,p,placed);else if(n.emote&&t<n.emote.until&&n!==talking&&hover!==n&&root.NpcEmote)emotePop(g,n,p)}}
 /* v98.20 · white outline on the villager the mouse is over / the big button would talk to */const OUTLINE_FX='drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)';
 function tag(g,n,p){const role=String(n.role||'').replace(/\{name\}/g,heroName()),top=p.y-(n.small?72:100);/* v98.606 · the shared name plate (js/name-plate.js) */if(root.NamePlate)root.NamePlate.draw(g,n.name,p.x,top,{sub:role,size:17,dir:'up'})}
 
