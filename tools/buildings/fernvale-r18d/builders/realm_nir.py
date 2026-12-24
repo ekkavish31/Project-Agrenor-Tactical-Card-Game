@@ -6,8 +6,9 @@ W=WH[0]
 def long(x,z,w,h=1.12):
  n=max(2,round(w/.46));pane(x,z-h*.13,w,h*.72,-.06,n,1,W,.06);pane(x,z+h*.37,w,h*.23,-.06,n*2,1,W,.05);box(x,-.12,z+h*.24,w,.10,.07,W);frame(x,z,w,h,.12,W,-.14,.13)
  box(x,-.21,z-h/2-.15,w+.50,.30,.09,W);box(x,-.20,z+h/2+.17,w+.52,.26,.10,W)
+DOOR=[]   # a house's own door colour (homes_nir.py); empty = the wall paint
 def door(x,z,w=1.0,h=2.05):
- planks(x,z,w,h,GR[1:3],-.09,5);disc(x,z+h*.68,.22,LIT,-.13,.06);ring(x,z+h*.68,.20,.10,BRASS,-.17);ball(x+w*.36,-.20,z+h*.42,.055,BRASS);box(x,-.14,z+.22,w-.06,.03,.20,BRASS)
+ planks(x,z,w,h,DOOR or GR[1:3],-.09,5);disc(x,z+h*.68,.22,LIT,-.13,.06);ring(x,z+h*.68,.20,.10,BRASS,-.17);ball(x+w*.36,-.20,z+h*.42,.055,BRASS);box(x,-.14,z+.22,w-.06,.03,.20,BRASS)
  for k in (-1,1):box(x+k*(w/2+.07),-.13,z+h/2,.14,.15,h+.10,W)
  box(x,-.14,z+h+.09,w+.44,.19,.17,W)
 def buoy(x,y,z,c,s=1):turned(FLAT(x,y,z),[(0,-.27*s),(.10*s,-.22*s),(.17*s,-.05*s),(.17*s,.05*s),(.11*s,.20*s),(0,.25*s)],lambda i,j:c if j<2 else W if j==2 else c,14)
