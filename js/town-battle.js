@@ -1019,7 +1019,7 @@
     const h = FB.hero(st), du = Math.sign(u.u - h.u) || 1, dv = Math.sign(u.v - h.v) || -1, far = SCENE ? SCENE.R + 3 : 9;
     const to = Math.abs(u.u - h.u) >= Math.abs(u.v - h.v) ? { u: du * far, v: u.v } : { u: u.u, v: dv * far };
     u.dir = dirTo(u, to); u.walking = true; setTimeout(() => { u.deadAt = now() }, 450);
-    await walkAnim(u, [{ u: u.u, v: u.v }, to], 7.5, true); u.walking = false;
+    await walkAnim(u, [{ u: u.u, v: u.v }, to], 7.5, 'run'); u.walking = false;
     u.hp = 0; try { FB.checkOutcome(st) } catch (e) { }
     refresh(); hudSync();
   }
@@ -1145,7 +1145,7 @@
         tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 260 : 220);
       }
       for (const x of r.hits) { (x.target || m).shown = (x.target || m).hp; (x.target || m)._hold = 0 } for (const x of [r.status, ...(r.statuses || [])]) if (x?.unit) x.unit._holdSts = null; hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
-      if (r.moved) { const from = { u: m.vu - .5, v: m.vv - .5 }; shake(6, 200); await walkAnim(m, [from, { u: m.u, v: m.v }], 5, true) }
+      if (r.moved) { const from = { u: m.vu - .5, v: m.vv - .5 }; shake(6, 200); await walkAnim(m, [from, { u: m.u, v: m.v }], 5, r.bump ? 'bump' : r.fall ? 'fall' : true) }
       if (r.status) floatText(r.status.unit, (FB.STATUS[r.status.kind]?.icon || '') + ' ' + (FB.STATUS[r.status.kind]?.name || ''), '#ffe08a', true);
       for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
       if (r.bump) { const bu = r.bump.unit || m; shake(11, 320); fx('fallDust', bu); floatText(bu, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(bu, '💫 สตันท์', '#ffe08a', true); bu.shown = bu.hp; hudSync() }   /* v98.1166 · pushed into an obstacle */
@@ -1168,8 +1168,14 @@
   /* effect text is English; the log keeps the Thai notes */
   /* dive: an arc through the air to the cell next to the target */
   function leapAnim(u, to) {
-    return new Promise(res => { const f = { u: u.vu, v: u.vv }, t1 = { u: to.u + OF(u), v: to.v + OF(u) }, t0 = performance.now(), dur = 380; u.dir = dirTo({ u: f.u, v: f.v }, { u: t1.u, v: t1.v });
-      const tick = () => { const e = Math.min(1, (performance.now() - t0) / dur); u.vu = f.u + (t1.u - f.u) * e; u.vv = f.v + (t1.v - f.v) * e; u.lift = Math.sin(e * Math.PI) * 46; if (e < 1) requestAnimationFrame(tick); else { u.lift = 0; res() } }; tick() });
+    return new Promise(res => { const f = { u: u.vu, v: u.vv }, t1 = { u: to.u + OF(u), v: to.v + OF(u) }, t0 = now(), dur = 380; u.dir = dirTo({ u: f.u, v: f.v }, { u: t1.u, v: t1.v });
+      const tick = () => { const e = Math.min(1, (now() - t0) / dur); u.vu = f.u + (t1.u - f.u) * e; u.vv = f.v + (t1.v - f.v) * e; u.lift = Math.sin(e * Math.PI) * 46; if (e < 1) requestAnimationFrame(tick); else { u.lift = 0; res() } }; tick() });
+  }
+  /* v98.1566 · dodge: a quick step away, a beat, and back to the same cell (it used to jump there and back in one frame) */
+  function dodgeAnim(u, du, dv) {
+    return new Promise(res => { const o = { u: u.vu, v: u.vv }, t0 = now(), OUT = 130, HOLD = 130, BACK = 220;
+      const tick = () => { const e = now() - t0, b = Math.min(1, Math.max(0, (e - OUT - HOLD) / BACK)), k = e < OUT ? 1 - Math.pow(1 - e / OUT, 3) : 1 - b * b * (3 - 2 * b);
+        u.vu = o.u + du * k; u.vv = o.v + dv * k; u.lift = e < OUT ? Math.sin(Math.PI * e / OUT) * 9 : 0; if (b < 1) requestAnimationFrame(tick); else { u.vu = o.u; u.vv = o.v; u.lift = 0; res() } }; tick() });
   }
   const dirSign = (a, b) => (project(b.vu, b.vv).x >= project(a.vu, a.vv).x ? 1 : -1);
   /* hit: white flash on the sprite + a light pool on the ground at the target */
@@ -1222,11 +1228,11 @@
     const isHero = t === FB.hero(st), down = t.hp <= 0, guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, down); holdHp(s.counter ? [t, a] : [t]);
     await cinemaIf(s.crit || s.damage >= 20 || a.boss || (down && isHero), a, t, async () => {
       a.pose = 'windup'; if (cine) { cine.z += .12; cine.speed = 4 } if (isMon) await monsterCharge(a, Math.max(a.boss || s.damage >= 20 ? 900 : full ? 800 : 650, tw?.duration || 0)); else if (a.boss || s.damage >= 20) await chargeAttack(a, Math.max(560, Math.min(900, tw?.duration || 0))); else await wait(full ? 300 : 200);
-      const PA = profOf(a); { a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140); lines(t, 200) } }
+      const PA = profOf(a); { a._hitAt = isMon ? Math.min(600, ts?.impactMs ?? 160) : 0; a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140); lines(t, 200) } }
       /* v98.1539 · contact = the monster clip's impact frame / the companion's swing reaching out (profile strikeMs) · the effect starts early enough to touch on that ms, the hit lands with it */
       const contact = isMon ? Math.min(600, ts?.impactMs ?? 160) : (PA?.strikeMs ?? 110), fxKind = guarded ? 'parry' : fxk, fxo = { color: isMon ? '#ffb36a' : '#9fd4ff', level: a.boss ? 4 : s.damage >= 14 ? 3 : a.maxHp <= 26 ? 1 : 2 }, lead = s.evaded ? 0 : fxHit(fxKind, t, a, fxo);
-      await wait(Math.max(0, contact - lead));
-      if (s.evaded) { const o = { u: t.vu, v: t.vv }; t.vu += (t.vu - a.vu) * .35; t.vv += (t.vv - a.vv) * .35; fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await wait(420); t.vu = o.u; t.vv = o.v; a.pose = 'idle'; return }
+      await wait(Math.max(0, contact - lead - (s.evaded ? 90 : 0)));   /* v98.1566 · the dodge starts just before the blow arrives */
+      if (s.evaded) { const len = Math.hypot(t.vu - a.vu, t.vv - a.vv) || 1, away = dodgeAnim(t, (t.vu - a.vu) / len * .38, (t.vv - a.vv) / len * .38); fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await away; a.pose = 'idle'; return }
       fx(fxKind, t, a, fxo); await wait(lead); impact(t, fxKind, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || !FB.monsters(st).some(u => u.hp > 0)), from: a });
       if (isHero && s.damage && CINE) screenFlash('255,30,20', s.crit || down ? .38 : .22, 320);
       t.pose = guarded ? 'guard' : 'hit'; t.hitUntil = now() + 420;
@@ -1235,9 +1241,9 @@
       if (down && t.side === 'hero' && !isHero) floatText(t, 'DOWN', '#ff8a7a', true);
       t.shown = t.hp; hudSync();
       await wait(full ? Math.max(300, Math.min(900, (ts?.duration || 500) - (ts?.impactMs ?? 160))) : 260);
-      if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, a.hp <= 0); t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); fx('sword', a, t, {}); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = a.hp; hudSync(); if (a.hp <= 0) a.deadAt = now() + 300; await wait(420) }
-      if (s.knock && t.hp > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } t.shown = t.hp; hudSync() }   /* v98.1323 */
-      if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, true); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); t.shown = t.hp; hudSync() }   /* v94: knocked off a ledge */
+      if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, a.hp <= 0); t._far = a._far; t._hitAt = 60; t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); fx('sword', a, t, {}); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = a.hp; hudSync(); if (a.hp <= 0) a.deadAt = now() + 300; await wait(420) }
+      if (s.knock && t.hp > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, s.knock.bump ? 'bump' : true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } t.shown = t.hp; hudSync() }   /* v98.1323 */
+      if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, 'fall'); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); t.shown = t.hp; hudSync() }   /* v94: knocked off a ledge */
       a.pose = 'idle'; if (t.hp > 0) t.pose = 'idle';
     }, full ? { z: 1.7 } : { z: 1.4, bars: false, lead: 170, tail: 90 });
     await mysteryCheck();
@@ -1267,7 +1273,7 @@
           if (down) { tu.deadAt = now() + 380; hitStop(240); shake(14, 420) } else { hitStop(120); shake(10, 320) }
           floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : '#ffe0a0', false, true, { crit: x.crit }); tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 240 : 200);
         }
-        if (r.moved && t.hp > 0) { const from = { u: t.vu - .5, v: t.vv - .5 }; shake(6, 200); await walkAnim(t, [from, { u: t.u, v: t.v }], 5, true) }
+        if (r.moved && t.hp > 0) { const from = { u: t.vu - .5, v: t.vv - .5 }; shake(6, 200); await walkAnim(t, [from, { u: t.u, v: t.v }], 5, r.bump ? 'bump' : true) }
         if (r.bump) { shake(11, 320); fx('fallDust', t); floatText(t, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true); t.shown = t.hp; hudSync() }   /* v98.1163 */
         if (r.bounce) { fx('fallDust', r.bounce.unit); floatText(r.bounce.unit, 'กระดอน −' + r.bounce.damage, '#ffb08a', false, true); r.bounce.unit.shown = r.bounce.unit.hp; hudSync() }   /* v98.1306 · round B */
         if (r.pulled?.length) { shake(5, 240); await Promise.all(r.pulled.map(p => walkAnim(p.unit, [{ u: p.from.u + OFF - .5, v: p.from.v + OFF - .5 }, { u: p.unit.u, v: p.unit.v }], 5, true))) }
@@ -1384,7 +1390,7 @@
       else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,210,90', r: UNIT * 1.5, t0: now(), dur: 1100 }); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await wait(700) }
       else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit');
-        await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' ? '170,90,255' : '255,207,138', .3, 300);
+        await cinematic(a, tg, async () => { a._far = true; await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = f.hp; f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
           if (s.heal) { a.shown = a.hp; floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }
           const look = window.VfxKit?.timingOf?.(s.fx) ? s.fx : 'earth';   /* v98.1560 · a boss's great skill = level 5 on the first target, its wave reaches the others; the blows land with it */
@@ -1395,7 +1401,7 @@
       else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
       else if (s.type === 'spawn') { const nu = s.unit; nu.shown = nu.hp; nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
-      else if (s.type === 'heal') { s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); s.unit.pose = 'idle' }
+      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); s.unit.pose = 'idle' }
       else if (s.type === 'hold') { s.unit.pose = 'guard'; setTimeout(() => { if (s.unit.pose === 'guard') s.unit.pose = 'idle' }, 700) }
     }
     for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); if (u.face && u.hp > 0) u.dir = u.face }   /* v97.14: a unit that turned at the end (clever monsters) shows it */
@@ -1464,6 +1470,14 @@
   function floatText(unit, txt, col, small, big, o) { if (unit && window.BattleText) BattleText.push(texts, unit, txt, { ...o, t: now() }) }
   function floatNotes(unit, notes) { for (const n of notes || []) if (n !== 'คริติคอล') floatText(unit, n) }
   function walkAnim(unit, path, speed = 4.2, slide = false) { return new Promise(res => { anims.push({ unit, pts: path.slice(1), i: 0, res, speed, slide }) }) }
+  /* v98.1566 · pace along the whole path (× the speed): a walk picks up over the first half cell and slows into the last one · a push starts hard and runs out (same total time as before)
+     · 'fall' / 'bump' = even speed: the drop or the wall ends it, not friction */
+  function pace(a, len) {
+    let rem = len; for (let i = a.i + 1; i < a.pts.length; i++) rem += Math.hypot(a.pts[i].u - a.pts[i - 1].u, a.pts[i].v - a.pts[i - 1].v);
+    a.total ??= rem; if (!(a.total > 0) || typeof a.slide === 'string') return 1;
+    if (a.slide) return Math.max(.3, 1.9 * Math.sqrt(rem / a.total));
+    return 1.12 * Math.min(1, .5 + (a.total - rem), .45 + 1.1 * rem);
+  }
 
   /* ---------- v97.16 · battle coach for the prologue's fights (?tut=cave|raid|expedition): one tip at a time at the top of the screen;
      a tip with a check moves on by itself when the player has done it, the others have "ถัดไป". ---------- */
@@ -1894,7 +1908,7 @@
     for (let k = anims.length - 1; k >= 0; k--) {
       const a = anims[k], u = a.unit, tgt = a.pts[a.i];
       if (!tgt) { anims.splice(k, 1); a.res(); continue }
-      const tu = tgt.u + OF(u), tv = tgt.v + OF(u), du = tu - u.vu, dv = tv - u.vv, len = Math.hypot(du, dv), sp = dt * a.speed;
+      const tu = tgt.u + OF(u), tv = tgt.v + OF(u), du = tu - u.vu, dv = tv - u.vv, len = Math.hypot(du, dv), sp = dt * a.speed * pace(a, len);
       if (!a.slide) { u.walking = true; if (len > .01) u.dir = Math.abs(du) >= Math.abs(dv) ? (du > 0 ? 'SE' : 'NW') : (dv > 0 ? 'SW' : 'NE') }
       if (len <= sp) { u.vu = tu; u.vv = tv; a.i++; if (!a.slide) sfx('step', .3) } else { u.vu += du / len * sp; u.vv += dv / len * sp }
     }
@@ -2023,7 +2037,25 @@
   }
   /* v98.1546 · the PICTURE IS NEVER STRETCHED (owner 22 Dec 2026: "ระวังโค้ดขยับไปเปลี่ยนภาพต้นแบบจนสัดส่วนเพี้ยน"): a pose moves and leans the whole picture about the feet, sx = sy = 1.
      Only a fighter with no fallen picture of their own is still squashed into a slump. */
+  /* v98.1566 · MONSTERS move their body too (they only changed picture): a small coil while charging, then a drive at the target that arrives on the clip's own contact moment (u._hitAt, set by unitAttack),
+     a short hold and an eased way back. A shooter, or a blow at a target out of arm's reach, keeps its feet planted and only recoils (same rule as the fighters). Moves and leans only — never stretched. */
+  function monsterMotion(u, t) {
+    const m = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, wpn: 0 }, name = u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle';
+    if (u._lp !== name) { u._lp = name; u._pt = t }
+    if (OLDPOSE || (name !== 'windup' && name !== 'strike')) return m;
+    const e = Math.max(0, t - u._pt), T = MON[u.evoShow || u.kind] || MT, fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, up = ['NE', 'NW'].includes(u.dir) ? -1 : 1, ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const far = u._far || ((T.range || 1) > 2 && !T.boss && !u.boss), size = Math.min(1.2, Math.max(.75, T.scale || 1)), back = (far ? .03 : .14) * UNIT * size, reach = .26 * UNIT * size;   /* reach: the muzzle touches the target; more and the head goes behind a target standing in front */
+    let d, lean, hop = 0;   /* d = pixels toward the target */
+    if (name === 'windup') { const k = ease(e / 320); d = -back * k; lean = (far ? -.02 : -.05) * k }
+    else if (far) { const k = ease(e / 60), out = 1 - ease((e - 90) / 260); d = -back - 3 * k; d *= out; lean = -.03 * out }
+    else {
+      const hit = u._hitAt || 160, run = Math.min(130, hit), k = Math.min(1, Math.max(0, (e - (hit - run)) / run)), q = k * k * (3 - 2 * k), o = Math.min(1, Math.max(0, (e - hit - 110) / 300)), out = 1 - o * o * (3 - 2 * o);
+      d = (-back + (back + reach) * q) * out; lean = (-.05 + .15 * q) * out; hop = -5 * Math.sin(Math.PI * k);
+    }
+    return Object.assign(m, { dx: fs * d, dy: up * d * .4 + hop, rot: fs * lean });
+  }
   function poseTarget(u, t) {
+    if (u.side === 'monster') return monsterMotion(u, t);
     const name = u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle';
     if (u._rdy && name === 'windup' && u.hp > 0) { if (u._lp !== name) { u._lp = name; u._pt = t } return u._stance && window.HeroStances ? window.HeroStances.breath(u, t) : readyMotion(u, t, !!u._edPose) }   /* v98.1444 · a stance picture breathes around the feet */
     if (u._lp !== name) { u._lp = name; u._pt = t }
@@ -2145,7 +2177,7 @@
     g.restore();
     const wk = u.weapon || NPCW[look.weapon];
     if (A && wk && u.hp > 0 && FLOATPOSE.includes(actState(u, t).act)) {
-      g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.lift || 0)); actionWeapon(g, u, t, wk, A, 0, -size * CharSize.FEET_Y / 384, size); actionTrail(g, u, t, wk, 0, -size * CharSize.FEET_Y / 384, size, 0, .56); g.restore();
+      g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); actionWeapon(g, u, t, wk, A, 0, -size * CharSize.FEET_Y / 384, size); actionTrail(g, u, t, wk, 0, -size * CharSize.FEET_Y / 384, size, 0, .56); g.restore();
     }
   }
   /* ---------- v97.18 · the job's look on the same hero picture (docs/TODO.md "อาชีพและอาวุธ") ----------
@@ -2333,9 +2365,9 @@
     const size = UNIT * CharSize.DRAW.ally * MAPK * (scale?.factor('battle', u.key) || 1) * (scale?.poseFactor(u.key, pose, null, u.dir) || 1);
     const left = -size / 2, top = -size * .94, cell = sheet.naturalWidth / 4;
     const pm = poseMotion(u, t), grip = art.grip;
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx * .45, lift: u.lift });
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx, lift: u.lift });
     g.save();
-    g.translate(p.x + pm.dx * .45, p.y - (u.lift || 0));
+    g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7);
     if (art.flip) g.scale(-1, 1);
     notePalm(g, u, { p, T0, size, left, top, aw: { an: grip, Wd: def }, wk: weapon });
     WA.draw(g, weaponImage, def, grip, size, left, top);
@@ -2343,7 +2375,7 @@
     g.restore();
     if (pose === 'strike') {
       g.save();
-      g.translate(p.x + pm.dx * .45, p.y - (u.lift || 0));
+      g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7);
       const tip = art.flip ? { ...grip, x: 1 - grip.x, a: -grip.a } : grip;
       pushTip(g, u, t, { an: tip, Wd: def }, size, left, top);
       g.restore();
@@ -2362,7 +2394,7 @@
     if (!OLDPOSE && !u._rdy && !u.walking && drawCompanionAttack(g, u, t, p, pose)) return;
     if (!ALLY_ART.includes(u.key) && !(pose !== 'idle' && !u.walking && (im(`assets/tactics/${u.key}_${u.dir.toLowerCase()}_${pose}.webp`) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_${pose}.webp`))) && window.VillagerDraw) { const look = window.VillageLife?.P?.[u.key]?.look || { coat: '#5a6a8a', hair: '#3a2a1a', weapon: 'sword' }, pm = poseMotion(u, t);
       if (look.sprite && !OLDPOSE) { drawNpcSprite(g, u, t, p, look, pm, UNIT, sprites(), UNIT * CharSize.DRAW.ally / CharSize.NPC_CANVAS_K * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1));   /* v98.126 · ×1.065 = same 1.45-UNIT canvas as bram/luna/mil, × the ⚖ size */ if (u.hp > 0) bar(g, p, p.y - UNIT * 1.25, u.shown / u.maxHp, '#7fc8a0'); return }
-      g.save(); if (u.hp <= 0) g.globalAlpha *= .5; g.translate(pm.dx * .6, pm.dy - (u.lift || 0)); VillagerDraw(g, look, p.x, p.y, t, { walking: u.walking, face: u.dir, scale: UNIT / 56 * .78, act: u.hp <= 0 ? 'sleep' : u.pose === 'strike' ? 'work' : '' });
+      g.save(); if (u.hp <= 0) g.globalAlpha *= .5; g.translate(pm.dx, pm.dy - (u.lift || 0)); VillagerDraw(g, look, p.x, p.y, t, { walking: u.walking, face: u.dir, scale: UNIT / 56 * .78, act: u.hp <= 0 ? 'sleep' : u.pose === 'strike' ? 'work' : '' });
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; VillagerDraw(g, look, p.x, p.y, t, { face: u.dir, scale: UNIT / 56 * .78 }) } g.restore(); if (u.hp > 0) bar(g, p, p.y - UNIT * 1.25, u.shown / u.maxHp, '#7fc8a0'); return }
     /* v97.65: allies with their own SW/NW pictures (ALLY_OWN) use them as they are; everyone else mirrors SE/NE */
     /* v98.254 · the pictures the editor holds for this ally: its own picture for THIS direction first (all four exist in the manifest), the mirrored one only as a fallback; while walking, the 12-frame walk saved in the editor (studioAllyWalks) */
@@ -2373,8 +2405,8 @@
     if (u.walking && u.hp > 0) { const wf = allyWalkPic(u, t); if (wf) i = wf }
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
     if (!i) return shadow(g, p, UNIT * .24); const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(i.src) || 1, size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
-    shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx * .6, lift: u.lift });
-    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .5); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
+    shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, lift: u.lift });
+    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (rear ? 'NE' : 'SE') : dirPic, pose);
     notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
@@ -2390,7 +2422,7 @@
     if (stowK && aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     g.restore();
     { const A = sprites(), wk = u.weapon || ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */
-      if (!OLDPOSE && A && wk && u.hp > 0 && !u._rdy && FLOATPOSE.includes(actState(u, t).act)) { g.save(); g.translate(p.x + pm.dx * .6, p.y + pm.dy - (u.lift || 0)); if (!anchoredW) { actionWeapon(g, u, t, wk, A, 0, -size * .94, size); actionTrail(g, u, t, wk, 0, -size * .94, size, 0, .56) } g.restore(); if (anchoredW?.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) } }
+      if (!OLDPOSE && A && wk && u.hp > 0 && !u._rdy && FLOATPOSE.includes(actState(u, t).act)) { g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); if (!anchoredW) { actionWeapon(g, u, t, wk, A, 0, -size * .94, size); actionTrail(g, u, t, wk, 0, -size * .94, size, 0, .56) } g.restore(); if (anchoredW?.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) } }
     if (u.hp > 0) bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0');
   }
   function frozenMark(g, u, t) { if (!u.stun || u.stunBy || u.hp <= 0) return; const p = project(u.vu, u.vv); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(140,210,255,.28)'; g.beginPath(); g.ellipse(p.x, p.y, UNIT * .38, UNIT * .16, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(200,240,255,.8)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + t * .0005, x = p.x + Math.cos(a) * UNIT * .3, y = p.y + Math.sin(a) * UNIT * .12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 4, y - 14 - (i % 3) * 5); g.stroke() } g.restore(); g.save(); g.font = '18px AgThai,system-ui'; g.textAlign = 'center'; g.fillText('❄', p.x, p.y - UNIT * 1.7); g.restore() }
@@ -2430,18 +2462,19 @@
     else { const h = reachOf(f.img, left !== !!f.flip, f).hand; if (h) q = { x: f.flip ? 1 - h.x : h.x, y: h.y } }
     if (!q) { u._palm = null; return }
     const x0 = f.flip ? -f.left - f.w : f.left;   /* left edge of the picture as it is shown */
-    u._palm = { x: x0 + q.x * f.w, y: f.top + q.y * f.h };
+    const x = x0 + q.x * f.w, y = f.top + (f.lift || 0) + q.y * f.h, m = f.pm, c = m ? Math.cos(m.rot) : 1, sn = m ? Math.sin(m.rot) : 0;
+    u._palm = { x: x * c - y * sn + (m ? m.dx : 0), y: x * sn + y * c + (m ? m.dy : 0) - (f.lift || 0) };   /* the body leans and drives (monsterMotion): the point goes with it */
   }
   function drawMonster(g, u, t) {
-    const p0 = project(u.vu, u.vv); if (u.mipForm) return drawMip(g, u, p0, t); const v = { walking: u.walking, hitUntil: u.hitUntil || 0, guardUntil: 0, pose: u.pose };
+    const p0 = project(u.vu, u.vv); if (u.mipForm) return drawMip(g, u, p0, t); const pm = poseMotion(u, t), v = { walking: u.walking, hitUntil: u.hitUntil || 0, guardUntil: 0, pose: u.pose };
     const sk = u.artKind || u.evoShow || u.kind, T = MON[sk] || MT, kind = MON[sk] ? sk : MK, mid = 'm:' + kind;   /* v98.320 · ONE size per species in the ⚖ Scale Lineup — a boss is the same picture, so it uses the same row (no separate boss row, no hidden multiplier) */   /* v98.58: evoShow = the old form until the flash */
     if (T.code && window.CodeMonsters?.has(kind)) {   /* v98.331 · code-drawn unit */
       const lift0 = 0, h = UNIT * 1.3 * (T.scale || 1) * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1), hitMs = (u.hitUntil || 0) > t ? 420 - ((u.hitUntil || 0) - t) : null, atk = u.pose === 'strike' || u.pose === 'windup';
       if (lootGone(u, T, t)) return;   /* v98.601 · a beaten pumpkin pops up, then fades away — it does not stay on the field */
-      shadow(g, p0, UNIT * .26 * (T.scale || 1) * lootFade(u, T, t));
+      shadow(g, { x: p0.x + pm.dx, y: p0.y }, UNIT * .26 * (T.scale || 1) * lootFade(u, T, t));
       if (u.hp <= 0 && T.loot && u.deadAt && t > u.deadAt) { g.save(); g.globalAlpha = lootFade(u, T, t); CodeMonsters.drawLoot(g, { x: p0.x, y: p0.y, h, t: t - u.deadAt }); g.restore(); return }   /* the pumpkin pops into a pumpkin to collect */
       u._mh = h * .95; evoAura(g, u, { x: p0.x, y: p0.y - lift0 }, h, t);
-      g.save(); g.translate(p0.x + (hitMs != null ? Math.sin(t * .08) * 3 : 0), p0.y); if (['SW', 'NW'].includes(u.dir)) g.scale(-1, 1);
+      g.save(); g.translate(p0.x + pm.dx + (hitMs != null ? Math.sin(t * .08) * 3 : 0), p0.y + pm.dy); g.rotate(pm.rot); if (['SW', 'NW'].includes(u.dir)) g.scale(-1, 1);
       CodeMonsters.draw(g, kind, { x: 0, y: 0, h, dir: u.dir, t, hp: u.hp, hit: atk ? t % 420 : hitMs, walking: !!u.walking, pose: atk ? 'attack' : u.pose, vine: atk && kind === 'pumpkinBoss', seed: u.id.length * 1.7 + (u.id.charCodeAt(u.id.length - 1) || 0), evoFlash: !!(u.evoCharge && t - u.evoCharge < 1800) });
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; CodeMonsters.draw(g, kind, { x: 0, y: 0, h, dir: u.dir, t, hp: u.hp, hit: null, walking: false, pose: 'idle', seed: 0 }) }
       g.restore(); if (u.hp > 0) bar(g, p0, p0.y - h * 1.02, u.shown / u.maxHp, '#e2705f'); return;
@@ -2454,11 +2487,11 @@
     const lift = (u.fly || T.fly) && u.hp > 0 ? UNIT * (.42 + .07 * Math.sin(t * .005 + (u.id.length * 1.7))) : 0, p = { x: p0.x, y: p0.y - lift };
     const shR = UNIT * .26 * T.scale * (lift ? .7 - lift / UNIT * .3 : 1);
     if (af) {
-      const h = UNIT * CharSize.MON.base * CharSize.MON.k * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * monNorm(kind, T) * (af.renderHeight || 1) * (window.CharScaleAdjust?.poseFactor('enemy:' + kind, String(af.clipId || '').split('-').pop() || 'idle', null, u.dir) || 1), w = h * af.sw / af.sh, pv = af.pivot || [.5, .95]; shadow(g, p0, shR, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, left: -w * pv[0], top: -h * pv[1] - lift, w, h, flip: !!af.flip, lift });   /* v98.1005 · the size set for this pose in 📐 เรียงท่า (entity enemy:<kind>) */
+      const h = UNIT * CharSize.MON.base * CharSize.MON.k * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * monNorm(kind, T) * (af.renderHeight || 1) * (window.CharScaleAdjust?.poseFactor('enemy:' + kind, String(af.clipId || '').split('-').pop() || 'idle', null, u.dir) || 1), w = h * af.sw / af.sh, pv = af.pivot || [.5, .95]; shadow(g, p0, shR, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, left: -w * pv[0], top: -h * pv[1] - lift, w, h, flip: !!af.flip, x: p0.x + pm.dx, lift });   /* v98.1005 · the size set for this pose in 📐 เรียงท่า (entity enemy:<kind>) */
       u._mh = h * (af.barHeight || .85); evoAura(g, u, p, h, t);
-      noteCast(u, T.artAs || kind, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, flip: !!af.flip, left: -w * pv[0], top: -h * pv[1] - lift, w, h, pose: af.pose, frame: af.frame });
+      noteCast(u, T.artAs || kind, { img: af.image, sx: af.sx, sy: af.sy, sw: af.sw, sh: af.sh, flip: !!af.flip, left: -w * pv[0], top: -h * pv[1] - lift, w, h, pose: af.pose, frame: af.frame, pm, lift });
       const ex = u.evoCharge && t - u.evoCharge < 1800 && u.evoShow ? Math.sin(t * .09) * 3 : 0;
-      g.save(); g.translate(p.x + ex, p.y); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
+      g.save(); g.translate(p.x + ex + pm.dx, p.y + pm.dy); g.rotate(pm.rot); if (af.flip) g.scale(-1, 1); if (u.hp <= 0 && !isLoot) g.globalAlpha *= .55;
       const ai = u.variant || u.leader ? window.JobLook?.tint(af.image, JobLook.VARIANT[u.variant || 'elite']) || af.image : T.tint ? window.JobLook?.tint(af.image, T.tint) || af.image : af.image;   /* v97.26 · J6 */
       g.drawImage(ai, af.sx, af.sy, af.sw, af.sh, -w * pv[0], -h * pv[1], w, h);
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; for (let k = 0; k < 2; k++) g.drawImage(af.image, af.sx, af.sy, af.sw, af.sh, -w * pv[0], -h * pv[1], w, h) }
@@ -2466,10 +2499,10 @@
       if (u.hp > 0) bar(g, p, p.y - h * (af.barHeight || .85), u.shown / u.maxHp, '#e2705f'); return;
     }
     const back = ['NE', 'NW'].includes(u.dir), i = im('assets/enemies/' + T.img + (back ? '-back' : '') + '.webp') || im('assets/enemies/' + T.img + '.webp'); if (!i) return shadow(g, p0, shR);
-    const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight; shadow(g, p0, shR, u.hp > 0 ? { img: i, left: -w / 2, top: -h - lift, w, h, flip: ['SE', 'NE'].includes(u.dir), lift } : null);
+    const h = UNIT * CharSize.MON.base * MAPK * (window.CharScaleAdjust?.factor('battle', mid) || 1) * CharSize.MON.k, w = h * i.naturalWidth / i.naturalHeight; shadow(g, p0, shR, u.hp > 0 ? { img: i, left: -w / 2, top: -h - lift, w, h, flip: ['SE', 'NE'].includes(u.dir), x: p0.x + pm.dx, lift } : null);
     u._mh = h; evoAura(g, u, p, h, t);
-    noteCast(u, kind, { img: i, flip: ['SE', 'NE'].includes(u.dir), left: -w / 2, top: -h - lift, w, h, pose: u.pose });
-    g.save(); g.translate(p.x + ((u.hitUntil || 0) > t ? Math.sin(t * .08) * 4 : 0), p.y); if (['SE', 'NE'].includes(u.dir)) g.scale(-1, 1); if (u.hp <= 0) { g.rotate(Math.PI * .4); g.globalAlpha = .5 }
+    noteCast(u, kind, { img: i, flip: ['SE', 'NE'].includes(u.dir), left: -w / 2, top: -h - lift, w, h, pose: u.pose, pm, lift });
+    g.save(); g.translate(p.x + pm.dx + ((u.hitUntil || 0) > t ? Math.sin(t * .08) * 4 : 0), p.y + pm.dy); g.rotate(pm.rot); if (['SE', 'NE'].includes(u.dir)) g.scale(-1, 1); if (u.hp <= 0) { g.rotate(Math.PI * .4); g.globalAlpha = .5 }
     g.drawImage(u.variant || u.leader ? window.JobLook?.tint(i, JobLook.VARIANT[u.variant || 'elite']) || i : T.tint ? window.JobLook?.tint(i, T.tint) || i : i, -w / 2, -h, w, h); g.restore(); bar(g, p, p.y - h, u.shown / u.maxHp, '#e2705f');
   }
   /* v98.282 · the user's ground pictures (js/ground-art.js): ring under the active / targeted fighter, frame on a cell, glowing corners on the hovered cell — all fitted to the grid cell (width = 2 half-widths, read from project()) */
