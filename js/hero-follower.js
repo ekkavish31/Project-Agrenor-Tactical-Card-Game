@@ -1,10 +1,10 @@
 /* v98.225 · the hero you did NOT choose walks behind you everywhere in the village (male ↔ female). It follows the exact path the lead walked
    (a breadcrumb trail, GAP cells behind), faces the way it moves, and uses the other look's own walk frames (HeroVariant.defaultsTo on a copy of the sprite table).
-   API: HeroFollower.objects(hero, dt, t, o) → [drawable] for the village's depth-sorted list.   o = {project, ellipse, face(du,dv,prevDir), size, show}  */
+   API: HeroFollower.objects(hero, dt, t, o) → [drawable] for the village's depth-sorted list.   o = {project, ellipse, face(du,dv,prevDir), size, show, cell (map px per grid cell when project() turns), turning}  */
 (function (root) {
   'use strict';
   const GAP = 3.0, MAXJUMP = 3.5;
-  let trail = [], pos = null, dir = 'SE', motion = null, motionFor = '', moving = 0;
+  let trail = [], pos = null, dir = 'SE', head = null, motion = null, motionFor = '', moving = 0;
   const other = () => { try { return root.HeroVariant?.get?.() === 'female' ? 'male' : 'female' } catch (e) { return 'female' } };
   function build() {
     const id = other(); if (motion && motionFor === id) return motion;
@@ -29,7 +29,7 @@
     if (o && o.size) o = { ...o, size: o.size * lookFix() };
     if (dt == null) { dt = Math.min(.08, Math.max(0, (t - (lastT || t)) / 1000)); lastT = t }   /* pages without their own dt (interior) */
     if (!o.show) { trail = []; pos = null; return [] }
-    const a0 = o.project(0, 0), a1 = o.project(1, 0), dpc = Math.max(1e-6, Math.hypot(a1.x - a0.x, a1.y - a0.y)), gap = o.size ? o.size * .5 / dpc : GAP * .5, jump = 110 / dpc, minStep = 2 / dpc;   // dpc = screen px per map unit   // one body length behind, whatever the page's map scale
+    const a0 = o.project(0, 0), a1 = o.project(1, 0), dpc = o.cell || Math.max(1e-6, Math.hypot(a1.x - a0.x, a1.y - a0.y)), gap = o.size ? o.size * .5 / dpc : GAP * .5, jump = 110 / dpc, minStep = 2 / dpc;   // dpc = screen px per map unit   // one body length behind, whatever the page's map scale
     const last = trail[trail.length - 1];
     if (!last || Math.hypot(hero.u - last.u, hero.v - last.v) > jump) { trail = [{ u: hero.u, v: hero.v }]; pos = null }
     else if (Math.hypot(hero.u - last.u, hero.v - last.v) >= minStep) trail.push({ u: hero.u, v: hero.v });
@@ -39,7 +39,7 @@
     /* v98.288 · just arrived (left a place): the follower appears BESIDE the lead (lead drawn in front) and WAITS until the lead is one gap ahead, then follows the trail normally */
     const tg = trail.length > 1 && plen >= gap ? target(gap) : pos, du = tg.u - pos.u, dv = tg.v - pos.v, dist = Math.hypot(du, dv), k = Math.min(1, dt * 14);
     const nu = pos.u + du * k, nv = pos.v + dv * k, step = Math.hypot(nu - pos.u, nv - pos.v);
-    if (step > 1e-4) dir = o.face(nu - pos.u, nv - pos.v, dir);
+    if (step > 1e-4) { head = [nu - pos.u, nv - pos.v]; dir = o.face(head[0], head[1], dir) } else if (o.turning && head) dir = o.face(head[0], head[1], dir);   /* o.turning: the 3D town's camera turns while everybody stands */
     pos.u = nu; pos.v = nv;
     moving = step / Math.max(dt, 1e-3) > .35 ? 1 : (moving > 0 ? moving - dt * 6 : 0);   // short grace so it does not flicker between walk and idle
     const m = build(); if (!m || (!root.TownArt && !o.drawFn)) return [];
