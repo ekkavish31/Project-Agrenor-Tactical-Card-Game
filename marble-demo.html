@@ -420,7 +420,7 @@ function frame(now){
  const g=x.createRadialGradient(640,380,300,640,380,820);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,5,0,.55)');x.fillStyle=g;x.fillRect(0,0,1280,720);x.fillStyle='rgba(255,190,110,.06)';x.fillRect(0,0,1280,720);
  x.restore();requestAnimationFrame(frame)}
 (async()=>{
- const list={grass:'assets/village-town/grass.webp',soil:'assets/village-town/soil.webp',bush:'assets/village-town/nature/bush-small.webp',rock:'assets/village-town/nature/rock-cluster.webp',tg:'assets/village-town/nature/tall-grass.webp',pim:NPC.pim.sprite,pip:NPC.pip.sprite};
+ const list={grass:'assets/village-town/grass.webp',soil:'assets/terrain/ground/soil-dark.webp',bush:'assets/interior/plant-fern.webp',rock:'assets/tactics/rock.webp',pim:NPC.pim.sprite,pip:NPC.pip.sprite};
  const ims=await Promise.all(Object.values(list).map(L));Object.keys(list).forEach((k,i)=>IM[k]=ims[i]);
  showMenu();requestAnimationFrame(frame);
  window.__marble={get G(){return G},newGame,release,stopCharge,get input(){return input},opts,aiShot,aiThrow,curP,actor};

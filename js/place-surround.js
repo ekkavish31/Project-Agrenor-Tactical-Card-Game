@@ -7,25 +7,25 @@
    Art = existing pictures only (assets/village-town/nature · edge · decor). API: layout({F, project, biome, seed, exit}) → [{art,u,v,width,s,flip}] · biomeOf(town) · ground(ctx, F, project, biome) */
 (function (root) {
   'use strict';
-  const N = 'img:assets/village-town/nature/', E = 'img:assets/village-town/edge/', D = 'img:assets/village-town/decor/';
+  const N = 'img:assets/village-town/nature/', D = 'img:assets/village-town/decor/';
   /* width = drawn width in canvas px (a house station is ~420–520) */
   const BIOME = {
     temperate: {
-      tall: [[N + 'tree-round.webp', 300], [N + 'tree-round-2.webp', 260], [N + 'broadleaf.webp', 380], [N + 'old-oak.webp', 400], [N + 'w1-oak-tree.webp', 270], [N + 'tree-blossom.webp', 300], [N + 'w1-oak-grove.webp', 330]],
-      mid: [[N + 'bush-small.webp', 120], [N + 'w1-bush-flowers.webp', 150], [D + 'hedge-row.webp', 200], [N + 'rock-cluster.webp', 120]],
-      low: [[N + 'tall-grass.webp', 110], [D + 'flower-bed.webp', 120], [D + 'hay.webp', 110], [D + 'woodpile.webp', 120]],
+      tall: [[N + 'w1-oak-tree.webp', 270], [N + 'w1-oak-grove.webp', 330]],
+      mid: [[D + 'woodpile.webp', 120]],
+      low: [[D + 'hay.webp', 110], [D + 'woodpile.webp', 120]],
       grass: [.0, .0, 0], tint: null
     },
     forest: {
-      tall: [[N + 'w1-fir-tree.webp', 250], [N + 'pine.webp', 300], [N + 'w1-oak-tree.webp', 280], [N + 'tree-conifer.webp', 280], [N + 'old-oak.webp', 380], [N + 'w1-oak-grove.webp', 340]],
-      mid: [[N + 'bush-small.webp', 120], [N + 'w1-bush-flowers.webp', 140], [N + 'rock-cluster.webp', 130], [N + 'tall-grass.webp', 120]],
-      low: [[N + 'tall-grass.webp', 110], [D + 'woodpile.webp', 120], [N + 'bush-small.webp', 90]],
+      tall: [[N + 'w1-fir-tree.webp', 250], [N + 'w1-oak-tree.webp', 280], [N + 'w1-oak-grove.webp', 340]],
+      mid: [[D + 'woodpile.webp', 120]],
+      low: [[D + 'woodpile.webp', 120]],
       tint: 'rgba(20,60,30,.18)'
     },
     snow: {
-      tall: [[E + 'snow-pine-l.webp', 250], [E + 'snow-pine-m.webp', 210], [E + 'snow-pine-s.webp', 170], [N + 'w1-snow-pine.webp', 250]],
-      mid: [[E + 'snow-rock-l.webp', 170], [E + 'snow-rock-m.webp', 130], [E + 'frozen-bush.webp', 120], [E + 'snow-log.webp', 150]],
-      low: [[E + 'snowdrift.webp', 150], [E + 'snow-rock-s.webp', 80], [E + 'frozen-puddle.webp', 110]],
+      tall: [[N + 'w1-fir-tree.webp', 250]],
+      mid: [[D + 'woodpile.webp', 120]],
+      low: [[D + 'hay.webp', 110]],
       tint: 'rgba(238,244,252,.62)'
     }
   };

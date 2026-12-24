@@ -95,7 +95,7 @@ const manifest=()=>root.ASSET_MANIFEST?.assets||[];
 const byCategory=(...cats)=>manifest().filter(a=>cats.includes(a.category)&&a.status!=='missing').map(a=>a.file);   /* v98.347 · empty slots ('missing': no picture yet) were fetched → a pile of 404s in the console */
 const uniq=list=>[...new Set(list.filter(Boolean))];
 function heroFrames(){const t=root.TACTICS_SPRITES;if(!t?.directions)return[];const out=[];for(const p of Object.values(t.directions))for(const f of Object.values(p).flat())if(f?.src)out.push(f.src);return out}
-const VILLAGE=['grass','paving','soil','meadow-details','garden-pond','props','fountain','player-house','inn','healer','shop','market','temple','forge'].map(f=>'assets/village-town/'+f+'.png').concat(['broadleaf','pine','old-oak'].map(f=>'assets/village-town/nature/'+f+'.webp'));
+const VILLAGE=['assets/village-town/grass.webp'];   /* the towns are 3D and load their own files; the 2D town pictures are gone (24 Dec 2026) */
 /* v98.1001 · + the CURRENT book picture (cardbook3-open) and its page mask. v98.679 · the card book (สมุดผนึก) is the first thing the lesson opens: its pictures are fetched during the loading screen so it never pops in late */
 const BOOK_ART=['assets/ui/cardbook3-open.webp','assets/ui/cardbook3-page.webp','assets/ui/cardbook-open.webp','assets/ui/grimoire-open.webp','assets/ui/close-x.webp','assets/icons/menu/cardbook.webp','assets/icons/menu/potion.webp','assets/icons/menu/battle.webp','assets/icons/menu/forge.webp','assets/icons/menu/treasure.webp','assets/icons/menu/mail.webp',...['items','equipment','materials','collection','quests'].map(k=>'assets/icons/menu/v2-'+k+'.webp'),'assets/cards/item/potion.webp','assets/cards/item/momWater.webp','assets/cursor/cursor-atlas.webp','assets/cursor/talk-atlas.webp','assets/cursor/walk-atlas.webp','assets/cursor/door-atlas.webp','assets/cursor/os-door.png','assets/cursor/os-door@2x.png','assets/ui/quest-marker.webp','assets/cursor/pointer.png','assets/cursor/pointer@2x.png','assets/cursor/grab.png','assets/cursor/grabbing.png','assets/cursor/zoom.png'];
 /* v98.687 · all story portraits (~10 MB, stored once by the service worker) are fetched behind the Mip loading screen so a talk never shows a missing / previous face */
@@ -103,11 +103,11 @@ const BOOK_ART=['assets/ui/cardbook3-open.webp','assets/ui/cardbook3-page.webp',
 const LATE_FACE=u=>/portraits\/boss-|\/story\//.test(u);
 function portraitSet(early){try{const l=uniq(root.StoryActors?.allFaces?.()||[]);return early?l.filter(u=>!LATE_FACE(u)):l}catch(e){return[]}}
 const portraitLate=()=>portraitSet().filter(LATE_FACE);
-function villageSet(){return uniq([...VILLAGE,...heroFrames(),'assets/hero.webp','assets/home.webp','assets/market.webp','assets/workshop.webp',...['bag','map','develop'].map(k=>'assets/ui-'+k+'.webp'),'assets/audio/bgm/bgm-village-festival-01.mp3',...BOOK_ART])}
+function villageSet(){return uniq([...VILLAGE,...heroFrames(),'assets/hero.webp','assets/home.webp','assets/market.webp','assets/workshop.webp','assets/audio/bgm/bgm-village-festival-01.mp3',...BOOK_ART])}
 // what a battle draws the moment it opens (measured: hero/ally frames, weapons, props, hand cards) — the loader waits for these
-function battleCore(){return uniq(byCategory('tactics-hero','tactics-equipment','tactics-props','tactic-cards','allies','battle-scenery'))}
+function battleCore(){return uniq(byCategory('tactics-hero','tactics-equipment','tactic-cards','allies'))}
 // the rest of the battle art — fetched quietly in the background after the village is up
-function battleExtra(){return uniq([...byCategory('battle-ground-animation','battle-large-objects','battle-directional','ui-packs','elements'),...manifest().filter(a=>a.category==='unit-card-art'&&/\/u-/.test(a.file)).map(a=>a.file)])}
+function battleExtra(){return uniq([...byCategory('ui-packs','elements'),...manifest().filter(a=>a.category==='unit-card-art'&&/\/u-/.test(a.file)).map(a=>a.file)])}
 const kebab=k=>k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
 function enemySet(kinds){const files=manifest().map(a=>a.file);return uniq(kinds.flatMap(k=>files.filter(f=>f===`assets/enemies/${kebab(k)}.webp`||f===`assets/enemies/${kebab(k)}-back.webp`||f.startsWith(`assets/enemies/animations/${k}/`)&&/(idle|walk)/.test(f)||f.endsWith(`/portraits/en-${k}.webp`))))}
 function areaKinds(area){const e=root.ADVENTURE_DATA?.AREAS?.[area]?.enemies;return e?uniq([...(e.normal||[]),...(e.elite||[]),e.miniboss,e.boss]):[]}

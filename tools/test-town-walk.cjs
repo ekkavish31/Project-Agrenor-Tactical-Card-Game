@@ -1,16 +1,15 @@
 /* v98.1283 · node tools/test-town-walk.cjs — walkable towns (TODO §48.5 · js/town-walk-maps.js): only the story towns · maps are valid · every town-menu option finds a station */
 const fs = require('fs'), path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
-const T = require(J('town-walk-maps.js')); require(J('placeable-art.js')); const SC = require(J('story-cast.js')); const TS0 = fs.readFileSync(J('town-services.js'), 'utf8');
+const T = require(J('town-walk-maps.js')); const SC = require(J('story-cast.js')); const TS0 = fs.readFileSync(J('town-services.js'), 'utf8');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };
-const subs = new Set(window.PLACEABLE_ART.items.map(i => i.sub));
 ok(JSON.stringify(T.TOWNS.slice().sort()) === JSON.stringify(['deepcairn', 'lakenhold', 'northgate', 'thornwatch']), 'only the story towns walk (Canon L4)');
 ok(!T.has('brookmere') && !T.has('haven') && !T.has('willowshore') && !T.has('vinehollow') && !T.has('fernvale'), 'small towns stay menus');
 for (const t of T.TOWNS) {
   const m = T.MAPS[T.key(t)]; ok(m && m.kind === 'town' && m.town === t && m.temp, t + ': map exists, kind town, marked temporary');
   ok(m.exit && m.floor && Math.abs(m.exit.v) <= m.floor.d && Math.abs(m.exit.u) <= m.floor.w, t + ': exit on the floor');
   const all = [...m.stations, ...m.props]; ok(all.every(x => Math.abs(x.u) <= m.floor.w && Math.abs(x.v) <= m.floor.d), t + ': everything on the floor');
-  /* v98.1430 · a station whose picture was removed on purpose (Cart v98.1428 · new art to come) is a code-drawn stand-in marked temp — never a missing picture */
-  ok(all.every(x => x.art.startsWith('img:') ? fs.existsSync(path.join(__dirname, '..', x.art.slice(4))) : x.temp && /^code:bld:/.test(x.art) || subs.has(x.art)), t + ': every picture exists or is a temp code stand-in');
+  /* 24 Dec 2026 · the 2D pictures of the towns are gone; a picture name here is the id the 3D plans choose their models by (js/town3d/layouts/town.js), so it only has to be well formed */
+  ok(all.every(x => /^img:assets\/[\w/.-]+\.webp$|^(decor|vt|int):[\w.-]+$/.test(x.art) || x.temp && /^code:bld:/.test(x.art)), t + ': every piece has a picture id or is a temp code stand-in');
   ok(all.every(x => !/^vt:(inn|shop|temple|healer|forge|market|player-house)|adventurer-guild|house-hero/.test(x.art)), t + ': no Fernvale buildings (creator 1 Dec · houses only)');
   ok(new Set(m.stations.map(s => s.id)).size === m.stations.length, t + ': station ids unique');
   ok(m.stations.every(s => s.actions.length && s.actions.every(a => a.startsWith('at:')) && s.door), t + ': stations hold anchors + a door');
