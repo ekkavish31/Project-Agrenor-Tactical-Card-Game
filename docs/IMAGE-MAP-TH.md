@@ -17,9 +17,9 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.5 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 987 | 25.7 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
+| 🧑‍🎤 ตัวเอก | 987 | 26.0 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
 | 👥 ชาวบ้าน / NPC | 537 | 14.8 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 34 |
-| 🤝 เพื่อนร่วมทีม | 360 | 12.2 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
+| 🤝 เพื่อนร่วมทีม | 360 | 12.0 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 602 | 79.8 MB | `assets/enemies` 602 | 562 | 12 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 498 | 28.5 MB | `assets/tactics` 490 · `assets/objects` 7 · `assets/generated-village` 1 | 425 | 4 |
 | 🃏 การ์ด | 252 | 50.1 MB | `assets/cards` 250 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |

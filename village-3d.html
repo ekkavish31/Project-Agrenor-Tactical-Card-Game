@@ -63,10 +63,10 @@ addEventListener('error',function(e){if(e.target&&e.target!==window)return;back(
 <script src="js/game-cursor.js?v=v98.1234"></script>
 <script src="js/shift-walk.js?v=v98.1528"></script>
 <script src="js/map-scale.js?v=v98.380"></script>
-<script src="js/character-scale-adjust-data.js?v=v98.1588"></script>
+<script src="js/character-scale-adjust-data.js?v=v98.1591"></script>
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
-<script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1583"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1568"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1572"></script>
-<script src="js/weapon-anchors.js?v=v98.1549"></script>
+<script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1583"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1591"></script>
+<script src="js/weapon-anchors.js?v=v98.1591"></script>
 <script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1584"></script><script src="js/hero-follower.js?v=v98.1554"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1554"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/villager-draw.js?v=v98.1554"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1552"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1361"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1484"></script><script src="js/town-npcs.js?v=v98.1580"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1580"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1584"></script>
 <script src="js/vendor/three-glb.js"></script>
@@ -89,7 +89,7 @@ import { R20_TOWNS } from './js/town3d/layouts/talchor.js';
 import { R18_MODELS } from './js/town3d/r18-models.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
-import { sculptPieces, clayUrl } from './js/town3d/clay-sculpt.js';
+import { sculptPieces, clayUrl, PIECES, REALM_PIECES } from './js/town3d/clay-sculpt.js';
 import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { makeScape } from './js/town3d/scape.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
@@ -114,7 +114,9 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 // 22 Dec 2026 · Fernvale's R18 look (approved in fernvale-r18d-review.html): its own plan, models (assets/village-town/3d-r18) and ground dressing
 // (js/town3d/r18.js). The older look stays behind ?r18=0 or localStorage fernvale-art-v1 = classic. ?farm=repaired shows the heroes' farm rebuilt.
 const AT_FARM = Q.get('at') === 'farm';   // opened to work on the home farm (js/home-farm.js URL): the farm is part of the R18 town
-const R18 = (!TM || R20_TOWNS.has(TID)) && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
+const REALM_PREVIEW = !!TM && !R20_TOWNS.has(TID) && Q.get('r20') === 'preview';   // 24 Dec 2026: a town outside Talchor with the R20 camera and its realm's sample house
+if (REALM_PREVIEW) PIECES.push(...REALM_PIECES);
+const R18 = (!TM || R20_TOWNS.has(TID) || REALM_PREVIEW) && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
 const SCULPT = R18 && (Q.has('sculpt') ? Q.get('sculpt') !== '0' : !LOW);   // R20 (23 Dec 2026): the item shop and what stands round it sculpted as clay, piece by piece (js/town3d/clay-sculpt.js) · ?sculpt=0 or the low setting = the R18 models
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : R18 ? 'js/town3d/layouts/fernvale-r18-' + (Q.get('farm') === 'repaired' ? 'repaired' : 'wild') + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);
