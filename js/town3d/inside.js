@@ -14,6 +14,7 @@ import { loadModels, buildTown, townBlocks } from './scene.js';
 import { loadR18, R18_DIR } from './r18.js';
 import { clayUrl, sculptPieces } from './clay-sculpt.js';
 import { makeLens } from './clay.js';
+import { get3d } from './fetch3d.js';
 import { makeActors } from './actors3d.js';
 
 const FAR = { 0: ['NE', 'NW'], 1: ['NW', 'SW'], 2: ['SW', 'SE'], 3: ['SE', 'NE'] };   // full-height walls for each quarter turn of the camera
@@ -45,12 +46,12 @@ export async function openInside(canvas, layout, opt = {}) {
   const hall = layout.hall || 'hall', HALL = [hall + '-floor', hall + '-corner-low', hall + '-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`${hall}-${s}-low`, `${hall}-${s}-high`])];   // layout.hall: every place has its own floor, walls and corner posts
   const items = [...layout.stations, ...layout.props], nameOf = o => o.town ? o.model : 'inside-' + o.model;   // "town": true = a piece the town outside uses too
   const own = [...new Set([...items.filter(o => !o.town).map(nameOf), ...HALL.map(n => 'inside-' + n)])];
-  const L = around(await fetch(`js/town3d/layouts/${layout.town.plan}.json`).then(r => r.json()), [OX, OZ], half);
+  const L = around(await get3d(`js/town3d/layouts/${layout.town.plan}.json`, { as: 'json' }), [OX, OZ], half);
   const town = [...new Set([...L.buildings, ...L.props, ...L.trees, ...items.filter(o => o.town)].map(o => o.model).filter(Boolean)), 'plant-bush', 'plant-bush-flowers'];
-  const urlOf = n => own.includes(n) ? { glb: base + layout.dir + n + '.clay.gz', alt: base + layout.source + n + '.glb.gz', site: base + layout.source + n + '.site.json' }
+  const urlOf = n => own.includes(n) ? { glb: base + layout.dir + n + '.clay.gz', site: base + layout.source + n + '.site.json' }
     : clayUrl(n, { glb: R18_DIR + n + '.glb.gz', site: R18_DIR + n + '.site.json' });
   // fetched by hand: the game pages rewrite the address of every <img>
-  const picture = async f => { const r = await fetch(f); if (!r.ok) throw Error(f + ' ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t };
+  const picture = async f => { const t = new THREE.Texture(await createImageBitmap(await get3d(f, { as: 'blob' }), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t };
   const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, [...own, ...town], urlOf, opt.onProgress), loadR18(THREE, { sculpt: true, load: picture })]);
   const missing = [...own, ...items.map(nameOf)].filter(n => !MODELS[n]); if (missing.length) throw Error('missing inside models: ' + missing.join(', '));
   for (const I of Object.values(info)) if (I.blocks && !I.blocks.length) I.blocks = [{ role: 'floor' }];

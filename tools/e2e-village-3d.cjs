@@ -6,7 +6,7 @@
      T4 a step that needs a villager (step "tom"): the guide walks the hero to him and the talk window opens with his name
      T5 enter a building from its door (the game's place frame opens) and come back to the 3D town
      T6 the village gate opens the world map
-     T7 ?view=2d and the saved setting '2d' keep the 2D village (the way back)
+     T7 a test browser that asks for '2d' gets the 2D village (players never do: tools/e2e-only-3d.cjs)
    Uses software WebGL (swiftshader): fps here says nothing about a phone. Not in tools/run-tests.sh (needs ~3 min). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -196,9 +196,9 @@ const STEP = id => 'wake goats goatsBack bread seeds pumpkin homeWelcome chestLe
     ok(!er.length, 'T5 no page error' + (er.length ? ': ' + er.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
-  if (want(7)) { // T7: the way back to 2D
+  if (want(7)) { // T7: the 2D page the older tests drive
     const { ctx, town } = await boot('late', 10, '2d');
-    ok(/village-town\.html/.test(town()?.url() || ''), 'T7 setting 2D keeps the 2D village: ' + (town()?.url().split('/').pop() || 'none'));
+    ok(/village-town\.html/.test(town()?.url() || ''), 'T7 a test browser gets the 2D village: ' + (town()?.url().split('/').pop() || 'none'));
     await ctx.close();
   }
   await b.close(); server.close();

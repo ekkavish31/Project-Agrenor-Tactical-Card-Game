@@ -1,8 +1,9 @@
 /* v98.1558 · R19 (clay miniature) for the fixed battle scenes · how each scene is dressed: js/field-r19-scenes.js · sculpted pieces: js/field-r19-kit.js · surface: js/town3d/clay.js (the same as the 3D town).
    The battle stays a 2D canvas with 2D people. This file models the place, js/field-live-gl.js draws it for the camera of js/field-live.js.
    Fixed scenes come from their own map (js/set-pieces.js), random fields (T.auto) from the cells and heights of js/field-host.js, so the rules never change.
-   If WebGL or a file fails, ready stays false and the plain code-drawn field stays (same cells, same rules). */
+   The fight waits behind its cover until this is ready. If it cannot be made, js/only-3d.js says so; the plain code-drawn field is never shown instead (24 Dec 2026). */
 import { loadModels } from './town3d/scene.js';
+import { texture3d } from './town3d/fetch3d.js';
 import { clayWalls, clayLeaves } from './town3d/clay.js';
 import { sculptPieces, clayUrl } from './town3d/clay-sculpt.js';
 import { makeProps } from './field-r18-props.js';
@@ -52,7 +53,7 @@ function glow(x, y, z, kind, k = 1) { const [c, p, d] = GLOWC[kind], l = new THR
 const idOf = (u, v, thing) => [(u + 64) / 255, (v + 64) / 255, thing ? 2 / 255 : 1 / 255], NOID = [0, 0, 0];
 
 /* ---------- materials ---------- */
-const TL = new THREE.TextureLoader(), tex = async (u, srgb, rep) => { const t = await TL.loadAsync(u); if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; else t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }, GT = n => tex('assets/terrain/ground/' + n + '.webp', true, true);
+const tex = async (u, srgb, rep) => { const t = await texture3d(THREE, u); if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; else t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }, GT = n => tex('assets/terrain/ground/' + n + '.webp', true, true);
 /* where things are: distance (cells) to the edge of slow ground · trodden path · paving, as one small picture · values −1 … 1, inside < 0 */
 function maskTex() {
   const q = 8, n = (2 * (R + OUT) + 1) * q, d = new Uint8Array(n * n * 4).fill(255), kinds = [c => c.k === 'slow', c => !!T.path?.(c.u, c.v), c => isPaved(c) || isPlank(c)];
@@ -282,4 +283,4 @@ try {
   const { live } = await import('./field-live-gl.js?v=v98.1567'), gl = live({ THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; throw Error('live drawing failed') }
   API.ready = true; API.settle(true);
-} catch (e) { console.warn('field-r19: the plain field stays', e); API.failed = String(e?.message || e); API.ready = false; API.settle(false); RR.dispose() }
+} catch (e) { console.warn('field-r19', e); API.failed = String(e?.message || e); API.ready = false; RR.dispose(); window.Only3D?.fail(e) }

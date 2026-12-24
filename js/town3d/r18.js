@@ -7,6 +7,7 @@
 // Layouts: js/town3d/layouts/fernvale-r18-*.json · models: assets/village-town/3d-r18 (tools/buildings/fernvale-r18d/publish.py).
 // Everything is laid from a fixed seed, so the town looks the same at every visit.
 import { thinFoliage } from './scene.js';
+import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
 import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
@@ -14,7 +15,7 @@ export const R18_DIR = 'assets/village-town/3d-r18/';
 const FOLIAGE = 'Agrenor | foliage atlas';
 
 export async function loadR18(THREE, { sculpt = false, load = null } = {}) {   // load: another way to fetch a picture (js/town3d/inside.js)
-const TL=load?{loadAsync:load}:new THREE.TextureLoader(),aniso=t=>{t.anisotropy=8;return t};
+const TL={loadAsync:load||(url=>texture3d(THREE,url))},aniso=t=>{t.anisotropy=8;return t};
 const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'));t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
 const groundTex=async n=>{const t=aniso(await TL.loadAsync('assets/terrain/ground/'+n+'.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t};
 const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Promise.all([atlasTex('paint',1),atlasTex('relief'),atlasTex('roughness'),atlasTex('glow',1),atlasTex('foliage',1),...['grass-lush','grass-clover','moss','grass-worn','dirt','stone-path'].map(groundTex)]);

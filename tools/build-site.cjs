@@ -21,6 +21,8 @@ if (!fs.existsSync(path.join(ROOT, 'assets', '.git')) && !(fs.existsSync(path.jo
 const { pack } = require('./glb-pack.cjs'), MODEL = r => r.startsWith('assets/village-town/') && /\.glb(\.gz)?$/.test(r);
 const packed = f => { const b = fs.readFileSync(f), p = pack(b); return p && p.length < b.length ? p : b };
 const SKIP_IN_ASSETS = new Set(['.git', 'README.md']);   /* the asset repo's own files */
+/* v98.1595 · the fingerprint of every file a 3D scene loads goes into js/town3d/fetch3d.js, so a player always gets the latest one whatever a cache still holds */
+const OF_3D = r => /^assets\/(village-town\/(3d|inside-r|battle-r18|hotel-v5|guild-v1)|terrain\/ground\/)/.test(r), prints = {}, PRINT_LINE = 'const VERSIONS = null;';
 let files = 0, bytes = 0; const big = [];
 function walk(dir, rel) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -32,6 +34,7 @@ function walk(dir, rel) {
     if (e.isDirectory() || (e.isSymbolicLink() && fs.statSync(src).isDirectory())) { walk(src, r); continue }   /* v98.1474 · assets/ may be a link to a separate clone of the asset repo */
     if (!e.isFile() && !(e.isSymbolicLink() && fs.statSync(src).isFile())) continue;
     const zip = MODEL(r) ? packed(src) : null, size = zip ? zip.length : fs.statSync(src).size; files++; bytes += size;
+    if (OF_3D(r)) prints[r] = require('crypto').createHash('sha256').update(zip || fs.readFileSync(src)).digest('hex').slice(0, 10);
     if (size > MAX) { big.push(`${(size / 1048576).toFixed(1)} MiB  ${r}`); continue }
     if (!CHECK) { const dst = path.join(OUT, r); fs.mkdirSync(path.dirname(dst), { recursive: true }); zip ? fs.writeFileSync(dst, zip) : fs.copyFileSync(src, dst) }
   }
@@ -40,6 +43,9 @@ if (!CHECK) fs.rmSync(OUT, { recursive: true, force: true });
 walk(ROOT, '');
 /* v98.1448 · the lean asset list of the game pages is rebuilt from the full one here, so the website never serves a stale copy (js/play-manifest.js) */
 if (!CHECK) { fs.writeFileSync(path.join(OUT, 'js/asset-manifest-play.js'), require('./build-play-manifest.cjs').build(fs.readFileSync(path.join(ROOT, 'js/asset-manifest.js'), 'utf8'))) }
+{ const f = 'js/town3d/fetch3d.js', code = fs.readFileSync(path.join(ROOT, f), 'utf8'), n = Object.keys(prints).length;
+  if (!code.includes(PRINT_LINE) || !n) { console.error('✗ no place for the 3D fingerprints in ' + f + ' ("' + PRINT_LINE + '"), or no 3D files'); process.exit(1) }
+  if (!CHECK) fs.writeFileSync(path.join(OUT, f), code.replace(PRINT_LINE, () => 'const VERSIONS = ' + JSON.stringify(prints) + ';')); console.log(`3D files with a fingerprint: ${n}`) }
 console.log(`${CHECK ? 'checked' : 'built _site/'}: ${files} files · ${(bytes / 1048576).toFixed(0)} MiB`);
 let bad = false;
 if (big.length) { bad = true; console.error('✗ files over 25 MiB (Cloudflare refuses them) — shrink them or add their folder to SKIP:\n  ' + big.join('\n  ')) }

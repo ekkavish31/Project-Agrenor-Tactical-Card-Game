@@ -2,7 +2,7 @@
    Before, five entry points (story quests, camp raid, world-map fights, the inn duel, the training ground) each did it their own way: only the quest fights had the
    encounter cut + waited for the arena, the duel / training frames popped in empty, and the duel forgot the hero's level / weapon.
    BattleLauncher.cut() → {open(), drop()}   the zoom + black bars ("ENCOUNTER!") that hide the page while the arena loads behind them
-   BattleLauncher.ready(frame) → Promise       resolves when the frame says 'agrenor-battle-ready' (or after 20 s)
+   BattleLauncher.ready(frame) → Promise       resolves when the frame says 'agrenor-battle-ready' (or after 20 s without any news from it)
    BattleLauncher.heroQuery(g) → '&lv=…'       level / weapon / stats of the hero (Progression.battleParam), '' when unavailable
    BattleLauncher.mount(frame, {id}) → Promise append the frame under the encounter cut and open it when the arena is ready (frames of fights that had no cover before) */
 (function (root) {
@@ -35,7 +35,7 @@
    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add('flash');setTimeout(()=>{el.classList.remove('flash');el.classList.add('on')},120)}));
    const t0=performance.now();
    return {open:()=>new Promise(res=>{real=1;bar.style.width='100%';txt.textContent='พร้อมแล้ว!';const wait=Math.max(0,1050-(performance.now()-t0));setTimeout(()=>{town?.classList.remove('qb-zoom');el.classList.add('out');setTimeout(()=>{stop();el.remove();res()},560)},wait)}),drop:()=>{stop();town?.classList.remove('qb-zoom');el.remove()}}}
-  function battleReady(fr){return new Promise(res=>{const on=e=>{if(e.source===fr.contentWindow&&e.data?.type==='agrenor-battle-ready'){removeEventListener('message',on);res()}};addEventListener('message',on);setTimeout(res,20000)})}
+  function battleReady(fr){return new Promise(res=>{let late;const end=()=>{clearTimeout(late);removeEventListener('message',on);res()},wait=()=>{clearTimeout(late);late=setTimeout(end,20000)},on=e=>{if(e.source!==fr.contentWindow)return;const t=e.data?.type;if(t==='agrenor-battle-ready'||t==='failed3d')end();else if(t==='agrenor-battle-progress')wait()};addEventListener('message',on);wait()})}
   function heroQuery(g) { try { return root.Progression && g ? '&' + root.Progression.battleParam(g, root.Progression.recipes) : '' } catch (e) { return '' } }
   /* v98.1181 · BATTLE PROFILES — the defaults of each kind of fight in ONE table (TODO §42 B1). url(profile, params) builds the frame address: page + ?v=… &battle=1 &embed=1 + the profile's defaults overridden by
      `params` (null / '' / false = left out). `raw` is appended as is (e.g. the hero's stats from heroQuery). Kinds: quest (story fights: immortal heroes, no fleeing, the village music keeps playing) · raid (the festival

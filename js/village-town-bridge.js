@@ -12,13 +12,14 @@ const back=document.createElement('button');back.id='townReturn';back.textConten
 let ready=false,marketReady=false,initialized=false,lastStamp='',lastMotion='',inside=false,marketOpen=false,lastVisible='';
 // Cover the iframe before navigation, including the gap before its own scripts run.
 const loading=window.StdLoader?window.StdLoader.make({title:'กำลังเตรียมสถานที่',step:'กำลังเปิดหน้าบันทึกการเดินทาง',absolute:true}):document.createElement('div');loading.hidden=true;host.appendChild(loading);   /* v98.1108 · the standard loading screen (js/game-loader.js) */
-let loadTimer=0;(loading.querySelector('.gl-retry')||{}).onclick=()=>{if(marketOpen){marketReady=false;marketFrame.src=marketFrame.src;sync()}};
+let loadTimer=0;(loading.querySelector('.gl-retry')||{}).onclick=()=>{if(marketOpen){marketReady=false;failed3d='';marketFrame.src=marketFrame.src;sync()}};
 let loadingWait=false,loadEndToken=0,loadVal=0,loadShown=0,loadStart=0,loadTick=0;
 /* v98.1234 · the sub-map loading bar SHOWS PROGRESS (same bar as the standard loader) instead of the sliding "working" bar: the place page reports how many of its pictures are decoded (img-gate.js → 'loadprogress'); before it reports (the page itself is still arriving) the bar creeps up to ~30 % on its own, so it never stands still. It never goes backwards and stays under 97 % until the place says it is ready. */
 function paintLoad(){const f=Math.max(loadVal*.95,.3*(1-Math.exp(-(performance.now()-loadStart)/2200)));loadShown=Math.max(loadShown,f);window.StdLoader?.progress(loading,Math.min(.97,loadShown))}
 function stopLoadTick(){clearInterval(loadTick);loadTick=0}
+let failed3d='';   /* v98.1595 · the address of the place whose 3D could not be loaded: its own page says so (js/only-3d.js), so the cover is lifted */
 function syncLoading(){
- const wait=marketOpen&&!marketReady;if(wait===loadingWait)return;loadingWait=wait;const token=++loadEndToken;clearTimeout(loadTimer);
+ const wait=marketOpen&&!marketReady&&failed3d!==marketFrame.src;if(wait===loadingWait)return;loadingWait=wait;const token=++loadEndToken;clearTimeout(loadTimer);
  const rb=loading.querySelector('.gl-retry');if(rb)rb.hidden=true;
  if(wait){loading.hidden=false;document.body.classList.toggle('scene-loading',true);window.MipLoader?.still(loading,false);
   loadVal=0;loadShown=0;loadStart=performance.now();stopLoadTick();paintLoad();loadTick=setInterval(paintLoad,120);const sp=loading.querySelector('.gl-step');if(sp)sp.textContent='กำลังเปิดหน้าบันทึกการเดินทาง';loadTimer=setTimeout(()=>{if(sp)sp.textContent='กำลังรอภาพของสถานที่…';if(rb)rb.hidden=false},15000);
@@ -63,7 +64,7 @@ function sync(){host.hidden=activeHide();if(legacyMain)legacyMain.inert=!host.hi
 }
 /* v98.1283 · the world map asks: show the town as a walkable sub-map; resolves with the option the player picked at a station, or 'leave' at the exit */
 /* v98.1375 · TODO 48.15 TB1f step 3: a walkable town opens on the FERNVALE-TYPE map (village-town.html?town=<id> in the place frame), not the sub-map. The page tells us which place the hero reached ('arrive' + the place's anchors); the options of the world map tied to those anchors are offered there. localStorage 'town-walk-legacy'='1' brings the old sub-map back. */
-let legacyTown=false;try{legacyTown=localStorage.getItem('town-walk-legacy')==='1'}catch{}
+let legacyTown=false;try{legacyTown=!!navigator.webdriver&&localStorage.getItem('town-walk-legacy')==='1'}catch{}
 const badTowns=new Set();   /* towns whose Fernvale-type map has an unreachable place with options → old sub-map (set by the page's 'townCheck') */
 function walkTown(town,map,actions){return new Promise(res=>{if(townWalk)townWalk.res('leave');const village=!legacyTown&&!badTowns.has(town);townWalk={town,res,actions:Array.isArray(actions)?actions:[],village,map};lastStamp='';
  if(village){const sub='town:'+town;placeAct='town';inside=false;marketOpen=true;if(placeId!==sub&&!placeId.startsWith(sub+'~')){placeId=sub;marketReady=false;marketFrame.src='village-town.html?town='+encodeURIComponent(town)+'&v='+(GV||'95.01')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}sync();return}
@@ -72,8 +73,9 @@ function walkTown(town,map,actions){return new Promise(res=>{if(townWalk)townWal
 function townArrive(m){const w=townWalk;if(!w)return;const id=String(m.id||'');if(id.startsWith('exit:')){endWalk('leave');return}
  const an=Array.isArray(m.anchors)?m.anchors:[],acts=w.actions.filter(a=>(a.with||[]).some(x=>an.includes(x)));
  post(marketFrame,{type:'place',id,ok:true,message:acts.length?'':'ที่นี่ยังไม่มีกิจกรรม',actions:acts.map(a=>({id:a.id,name:a.name,cost:'',effect:'',reason:a.reason||''}))})}
-function endWalk(v){const w=townWalk;townWalk=null;if(v==='leave'&&w&&placeId.startsWith('town:'+w.town+'~'))placeId='';/* v98.1484 · TB3: an option used in a district comes back to that district; leaving the town → the next visit starts at the main district */marketOpen=false;inside=false;lastStamp='';sync();send({type:'focus'});w?.res(v)}
-function openTown(){if(townWalk){endWalk('leave');return}if(busy||s.mode==='battle')return;if(inside||marketOpen){const why=window.Story?.homeLock?.();if(why){villageDialog('ยังออกไปไม่ได้','<p>'+why.replace(/[<>&]/g,'')+'</p>');return}}   /* v98.605 · day-1 evening: no going out until bed */
+function endWalk(v){const w=townWalk;townWalk=null;forgetFailed();if(v==='leave'&&w&&placeId.startsWith('town:'+w.town+'~'))placeId='';/* v98.1484 · TB3: an option used in a district comes back to that district; leaving the town → the next visit starts at the main district */marketOpen=false;inside=false;lastStamp='';sync();send({type:'focus'});w?.res(v)}
+function forgetFailed(){if(failed3d){failed3d='';placeId='';marketReady=false}}   /* a place that could not be loaded is loaded anew the next time */
+function openTown(){if(townWalk){endWalk('leave');return}if(busy||s.mode==='battle')return;forgetFailed();if(inside||marketOpen){const why=window.Story?.homeLock?.();if(why){villageDialog('ยังออกไปไม่ได้','<p>'+why.replace(/[<>&]/g,'')+'</p>');return}}   /* v98.605 · day-1 evening: no going out until bed */
 inside=false;marketOpen=false;if($('panel').open)$('panel').close();send({type:'return'});sync();send({type:'focus'})}
 function enterPlace(id,map,interior){const sub=interior?'in:'+id:map||id;placeAct=id;inside=false;marketOpen=true;if(placeId!==sub){placeId=sub;marketReady=false;marketFrame.src=interior?'place-interior.html?embed=1&v='+(GV||'95.01')+'&place='+encodeURIComponent(id)+'&name='+encodeURIComponent(interior):'village-place.html?v='+(GV||'95.01')+'&place='+encodeURIComponent(sub)+(map?'&kind='+id:'')}else if(marketReady){post(marketFrame,{type:'init',data:stateData()});post(marketFrame,{type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)})}lastStamp='';sync()}
 renderMap=function(edit){openTown();if(edit)send({type:'edit'})};window.openMapEditor=function(){renderMap(true)};
@@ -96,7 +98,7 @@ function arrived(id,map,info={}){if(id.startsWith('exit:')){openWorld();return}i
  inside=true;marketOpen=false;closeCardFocus();hideEntityPeek();render();applySceneLayout(true);sync();
 }
 function menu(k){if(busy)return;{const why=window.Story?.menuLock?.(k);if(why){window.Story.sibBlock?.(why);return}}   /* v98.1118 · prologue: a menu not taught yet stays shut */if(k==='journal'){window.VillageJournal?.open?.();return}if(['bag','character','editor'].includes(k))openPanel(k);else if(k==='deck'||k==='upgrade')openPanel('tdeck');else if(k==='settings')openSettings();else if(k==='activities')arrived(s.village.location);else if(k==='adventure'){if($('panel').open)$('panel').close();openWorld()}else if(k==='training')openTactical()}
-window.addEventListener('message',e=>{const m=e.data;if(e.source===frame.contentWindow&&m?.source==='project-a-town'){
+window.addEventListener('message',e=>{const m=e.data;if(m?.source==='project-a-3d'){if(e.source===marketFrame.contentWindow&&m.type==='failed3d'){failed3d=marketFrame.src;syncLoading()}return}if(e.source===frame.contentWindow&&m?.source==='project-a-town'){
  if(m.type==='ready'){ready=true;initialized=true;send({type:'init',data:stateData()});send({type:'motion',data:HeroMotion.snapshot(TACTICS_SPRITES)});lastStamp='';sync()}
  else if(m.type==='arrive'&&typeof m.id==='string')arrived(m.id,typeof m.map==='string'?m.map:'',{placeId:typeof m.placeId==='string'?m.placeId:'',name:typeof m.name==='string'?m.name:'',custom:!!m.custom});
  else if(m.type==='menu')menu(m.id);

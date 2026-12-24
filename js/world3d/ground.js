@@ -3,6 +3,7 @@
 // (data/world-r20/tiles.json), so what one sees is what one can walk on.
 // The heights-*.json files are not in the repo (cut from the v6.6 data, which waits for the user): copy them from project files world-map-3d/r20-test/data/.
 // Units: a hex is 2 wide (rows 1.732 apart), Fernvale is at 0,0, the hero is 1.8 tall.
+import { texture3d } from '../town3d/fetch3d.js';
 import { lumpTexture } from '../town3d/clay.js';
 
 export const ROW = Math.sqrt(3), HOME = [154, 90], KM = 4.3575;   // one unit in kilometres of the 3D map
@@ -87,7 +88,7 @@ export async function makeGround(THREE, { near, far, tiles, tall = .5, towns = [
   // ---- two pictures the shader reads: distance to the road, water, forest, rock · swamp, snow, town, hill
   const pic = f => { const d = new Uint8Array(n * 4); each((k, x, z) => { const v = f(k, x, z); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255 }); const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t };
   const A = pic(k => [RD[k] / 2.5, M.water[k], M.forest[k], M.rock[k]]), B = pic((k, x, z) => [M.swamp[k], Math.max(M.snow[k], smooth(66, 88, raw[k] * .01 + (noise(x * .3, z * .3, 5) - .5) * 14)), Math.max(0, ...towns.map(t => 1 - smooth(t.r * .55, t.r * 1.1, Math.hypot(x - t.x, z - t.z)))), M.hill[k]]);
-  const TL = new THREE.TextureLoader(), tex = async (f) => { const t = await TL.loadAsync('assets/terrain/ground/' + f + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
+  const tex = async (f) => { const t = await texture3d(THREE, 'assets/terrain/ground/' + f + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
   const [grass, dirt, moss] = await Promise.all(['grass-lush', 'dirt', 'moss'].map(tex));
   const u = { mA: { value: A }, mB: { value: B }, tGrass: { value: grass }, tDirt: { value: dirt }, tMoss: { value: moss }, clayLumps: { value: lumpTexture(THREE) }, box: { value: new THREE.Vector4(x0, z0, w * s, h * s) }, grid: { value: 0 }, hov: { value: new THREE.Vector3(0, 0, 0) }, hovC: { value: new THREE.Color(1, .86, .5) } };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8 });
