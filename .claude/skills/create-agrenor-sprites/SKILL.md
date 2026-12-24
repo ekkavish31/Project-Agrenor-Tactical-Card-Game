@@ -1,6 +1,6 @@
 ---
 name: create-agrenor-sprites
-description: Create or audit Agrenor tactical RPG full-body character sprites, village idle poses, walk cycles and paired SW/NE sheets. Use for heroes, companions, villagers, semi-SD scale matching, hand and weapon checks, missing-pose audits, previews and sprite integration.
+description: Create, audit or correct the proportions of Agrenor tactical RPG full-body character sprites, village idle poses, walk cycles and paired SW/NE sheets. Use for heroes, companions, villagers, head / body / height comparison between characters and between poses, semi-SD scale matching, hand and weapon checks, missing-pose audits, previews and sprite integration. Also for "ปรับสัดส่วนตัวละคร", "หัวโตไป", "หัวเล็กไป", "ตัวหนาไป", "ตัวเตี้ยไป", "เทียบขนาดตัวละคร".
 ---
 
 # Agrenor character production
@@ -10,8 +10,28 @@ description: Create or audit Agrenor tactical RPG full-body character sprites, v
 - Read `docs/ART-MASTER-TH.md` first. The two leads' standing pictures are the game's art master for proportions and look; it gives the head size for a character of any height and wins over older prompt documents.
 - Inspect the approved original for every generation. For Arz use the bundled assets/arz-master.png (1402 × 1122). The left figure is SW front three-quarter toward screen left. The right figure is NE rear three-quarter toward screen right. Keep the master immutable. A new trial does not supersede it without approval.
 - For another character use their own approved face, outfit, height and build from Scale Lineup. Use Arz for rendering quality only. Avoid obsolete references. Preserve distinguishing features, silhouettes, sex and age.
-- Attach the same master directly to every image call. Never use a preceding generated sheet as the sole reference. State the direction, pose order, camera, scale, materials and light explicitly. Preserve semi-SD anatomy at roughly 4.5 heads, 21–24% head height when standing, warm fine outlines, softly painted material texture and subdued upper-left lighting. Match the individual reference over generic style adjectives.
+- Attach the same master directly to every image call. Never use a preceding generated sheet as the sole reference. State the direction, pose order, camera, scale, materials and light explicitly. Preserve semi-SD anatomy at roughly 4.5 heads (head size: see the next section), warm fine outlines, softly painted material texture and subdued upper-left lighting. Match the individual reference over generic style adjectives.
 - For Arz keep chestnut hair, sharp dark brows and eyes, muted olive hood down, worn gold botanical trim, ochre scarf, brass brooch, crossing leather straps, single hip pouch, ivory sleeves, dark fingerless gloves, umber trousers and thick cuffed brown boots.
+
+## Match proportions between characters (the creator's standard, 24 Dec 2026)
+
+`docs/ART-MASTER-TH.md` section 2 holds the numbers and wins over this summary. Follow the steps in order.
+
+1. **Compare in one row.** Standing pictures facing SW, at the size drawn in the game, on one foot line, next to the lead of the same sex (big people also next to Bram). Show only the new pictures: a "before" picture in between makes comparing hard. Rear view on its own sheet.
+2. **Check 1, face.** Triangle of the two eyes and the chin, corrected for how far the head is turned and bowed: 95–115 % of the lead. Aim for 100 % and go above 105 % only when check 2 fails.
+3. **Check 2, whole head.** Top of the hair to the chin: about 19–20 % of the standing height or more. A big body with short hair fails this with a lead-sized face. Enlarge the head up to a 115 % face; if that is not enough make the whole person smaller. With a hat on, judge by eye.
+4. **Body thickness** after the head is right: arm span, forearm, belt and boot against the lead, cloth not counted. Slim 95–107 %, sturdy 108–120 %, muscular 125–135 %. Dwarfs, children and monsters are outside these classes.
+5. **How to change.** Head = evenly in all directions about the chin. Body thickness = sideways only, no height. Height = the size factor in `js/character-scale-adjust-data.js`, or a vertical stretch of the body when the creator asks for it. Never stretch a face and never redraw eyes in code.
+6. **Ask first, then all poses.** Show the standing picture with two or three options and name the one you recommend. After the creator's word use the same values for every pose, front and rear, and the mirrors. Changing a body's width needs the creator's word for that person. The creator's eye wins over the numbers, which are read by eye and good to about 5 %.
+
+Tools: read the points on an enlarged picture with a ruler grid, put them in `tools/characters/face-points.json`, run `python3 tools/characters/measure-face.py <id>` (both checks). Values per picture go in `tools/characters/pose-heads.json`; `ASSETS=<untouched pictures> python3 tools/characters/pose-heads.py OUTDIR` builds them. Always start from the pictures before any correction (asset repository commit 70660e4), never from corrected ones.
+
+After building, check:
+- Heights: a smaller head lowers the figure, so raise the person's size factor until the standing height is as agreed.
+- Unnamed townspeople share the size of named people (`js/town-folk.js` LIKE and SIZE). Give them their own key when only the named person changes.
+- Mirrors: SE is SW mirrored and NW is NE mirrored, by the same file name. A standing picture must never land on a walk frame.
+- Weapon grips move with the body in battle pictures: use `moved()` of `pose-heads.py`.
+- Every changed picture needs a new `artRevision` in both manifests, or players keep the old one.
 
 ## Produce paired sheets
 
@@ -26,7 +46,7 @@ description: Create or audit Agrenor tactical RPG full-body character sprites, v
 
 1. Inspect actual alpha and connected bounds, including inner gaps between arms, legs, straps and cloak. Review on dark and light backgrounds. Preserve eye whites, teeth, sleeve highlights and embroidery. Detect crossing cells and clipped tips before cutting.
 2. Compare each facing to its corresponding master at matched camera scale using a neutral standing baseline. Measure the hair width excluding raised hands, crown to chin for SW and crown to nape separately for NE. Record shoulder landmarks only where visible. Never normalize to the bounding box of a pose with raised hands or bent legs. Report estimates and hidden landmarks separately.
-3. Target ±3% head width and height, ±5% visible shoulder span and CIEDE2000 ≤5 per sampled material. Compare equivalent hair, cloak, trousers and boot samples in sRGB converted to Lab under the same lighting. Avoid sampling skin, metallic trim or transparent edges. Inspect the actual face and pose even if numerical tests pass.
+3. Poses of the same character against their own standing picture: target ±3% head width and height, ±5% visible shoulder span and CIEDE2000 ≤5 per sampled material. Compare equivalent hair, cloak, trousers and boot samples in sRGB converted to Lab under the same lighting. Avoid sampling skin, metallic trim or transparent edges. Inspect the actual face and pose even if numerical tests pass.
 4. Separate raw results from calibrated preview values. Show the master next to each pose on a shared foot line, include a head zoom and check all mirrors. For failures revise only affected poses or apply explicit registration corrections. Avoid cumulative warping. Reuse the original for retries.
 5. Before replacing assets, inspect sharpness during movement, exposed eyelids only, stable feet, no doubled limbs and correct layering. Keep the existing game art until the replacement is accepted. Follow the current repository instructions for integration and user authorization for publishing.
 
