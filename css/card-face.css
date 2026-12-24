@@ -1,5 +1,5 @@
 /* v98.1619 · the paper card face (js/card-face.js). Boxes measured on the 1500 × 2202 px paper: x px = x / 15 % (or cqw), y px = y / 22.02 % */
-/* v98.1625 · second look, .cface.full: see the end of this file */
+/* v98.1628 · second look, .cface.full: see the end of this file */
 .cface{position:relative;width:100%;aspect-ratio:1500/2202;container-type:inline-size;user-select:none;color:#331b0b;text-align:center;font-family:AgThai,system-ui,"Noto Sans Thai",sans-serif;filter:drop-shadow(0 6px 12px #0009)}
 .cface>*{position:absolute}
 .cface .cf-art{left:7.2%;top:11.7%;width:85.6%;height:51.3%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#6b533a,#2a1d13)}

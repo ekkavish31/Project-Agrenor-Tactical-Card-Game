@@ -18,8 +18,8 @@ description: Create, audit or correct the proportions of Agrenor tactical RPG fu
 `docs/ART-MASTER-TH.md` section 2 holds the numbers and wins over this summary. Follow the steps in order.
 
 1. **Compare in one row.** Standing pictures facing SW, at the size drawn in the game, on one foot line, next to the lead of the same sex (big people also next to Bram). Show only the new pictures: a "before" picture in between makes comparing hard. Rear view on its own sheet.
-2. **Check 1, face.** Triangle of the two eyes and the chin, corrected for how far the head is turned and bowed: 95–115 % of the lead. Aim for 100 % and go above 105 % only when check 2 fails.
-3. **Check 2, whole head.** Top of the hair to the chin: about 19–20 % of the standing height or more. A big body with short hair fails this with a lead-sized face. Enlarge the head up to a 115 % face; if that is not enough make the whole person smaller. With a hat on, judge by eye.
+2. **Check 1, head size.** One size for everybody: 95–105 % of the lead, aim for 100 %. It is the geometric mean of the eyes-and-chin triangle and the width of the face (far cheek to near ear), both corrected for the turn of the head. Read the turn from the NOSE (how far its tip moved from the middle of the eyes), never from the ear or the cheek: hair and hats hide those. The triangle alone reads too big on long chins and beards.
+3. **Check 2, whole head.** Top of the hair to the chin: about 19–20 % of the standing height or more. A big body with short hair fails this with a lead-sized head: make the whole person smaller. With a hat on, judge by eye.
 4. **Body thickness** after the head is right: arm span, forearm, belt and boot against the lead, cloth not counted. Slim 95–107 %, sturdy 108–120 %, muscular 125–135 %. Dwarfs, children and monsters are outside these classes.
 5. **How to change.** Head = evenly in all directions about the chin. Body thickness = sideways only, no height. Height = the size factor in `js/character-scale-adjust-data.js`, or a vertical stretch of the body when the creator asks for it. Never stretch a face and never redraw eyes in code.
 6. **Ask first, then all poses.** Show the standing picture with two or three options and name the one you recommend. After the creator's word use the same values for every pose, front and rear, and the mirrors. Changing a body's width needs the creator's word for that person. The creator's eye wins over the numbers, which are read by eye and good to about 5 %.
@@ -28,7 +28,9 @@ Tools: read the points on an enlarged picture with a ruler grid, put them in `to
 
 After building, check:
 - Heights: a smaller head lowers the figure, so raise the person's size factor until the standing height is as agreed.
-- Unnamed townspeople share the size of named people (`js/town-folk.js` LIKE and SIZE). Give them their own key when only the named person changes.
+- Unnamed townspeople (`js/town-folk.js`, tf01 and up) have their own pictures and size factors since v98.1624, so a change to a named person does not touch them.
+- Neck: a larger head can leave the neck looking long. Lower the head with `down` in `pose-heads.json`.
+- Walks against standing: compare the heights of both, in every folder (`npc/<id>` and `tactics/imported/ally-<id>-walk-*` may be drawn at different sizes).
 - Mirrors: SE is SW mirrored and NW is NE mirrored, by the same file name. A standing picture must never land on a walk frame.
 - Weapon grips move with the body in battle pictures: use `moved()` of `pose-heads.py`.
 - Every changed picture needs a new `artRevision` in both manifests, or players keep the old one.

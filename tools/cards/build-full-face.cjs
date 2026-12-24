@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v98.1625 · writes the pictures of the full-art card face into assets/cards/full/: one frame per element (transparent where the art shows) and the card pictures with a character.
+/* v98.1628 · writes the pictures of the full-art card face into assets/cards/full/: one frame per element (transparent where the art shows) and the card pictures with a character.
    Run: python3 -m http.server 8765 (repo root) · node tools/cards/build-full-face.cjs   (needs Playwright, Python with Pillow) */
 'use strict';
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');

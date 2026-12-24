@@ -4,7 +4,7 @@
    CardFace.fit(root)                         → shrinks a name / text that does not fit its box (call it after the html is on the page)
    CardFace.stats(card) / extras(card)        → the numbers and rule words, read from the RULES of the game (js/flat-battle.js), never typed twice
    Pictures: assets/cards/paper/ (one paper per element, back, sym/) · boxes: measured on the 1500 × 2202 px paper, written here as px and turned into cqw / %.
-   Two looks: 'full' (v98.1625 · the picture fills the card, a big element orb in the middle, light words on a dark foot — the creator's trial of 24 Dec) and 'paper' (v98.1619). CardFace.look() reads it, ?card=paper / ?card=full in the address tries the other one.
+   Two looks: 'full' (v98.1628 · the picture fills the card, a big element orb in the middle, light words on a dark foot — the creator's pick of 24 Dec) and 'paper' (v98.1619). CardFace.look() reads it, ?card=paper / ?card=full in the address tries the other one.
    In a text: {atk} {target} {def} … puts that symbol in the line. Look: css/card-face.css. */
 (function (root) {
   'use strict';
