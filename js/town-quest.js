@@ -302,7 +302,7 @@
     if (pump && o.kind === 'plot') pumpAura(gx, p, t);   /* v98.598 · the contest pumpkin: big, with a golden aura */
     if (!o.flee || pending === o) { gx.strokeStyle = 'rgba(255,214,90,' + (.45 + Math.sin(t * .006) * .3) + ')'; gx.lineWidth = 2.5; gx.beginPath(); gx.ellipse(p.x, p.y, 24, 11, 0, 0, 7); gx.stroke() }
     gx.font = '34px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; gx.textAlign = 'center';
-    gx.translate(p.x, p.y - (o.kind === 'goat' ? 0 : 6) - hop); { const right = o.flee && o.dir && o.dir.du - o.dir.dv > 0; if (o.kind !== 'goat' && right) gx.scale(-1, 1) }
+    gx.translate(p.x, p.y - (o.kind === 'goat' ? 0 : 6) - hop); { const right = o.flee && o.dir && onRight(o.dir); if (o.kind !== 'goat' && right) gx.scale(-1, 1) }
     if (o.mystery) mysteryDraw(gx, o, t); else if (o.kind === 'goat') goat(gx, o, t); else if (pump && pumpDraw(gx, o, t)) { /* picture drawn */ } else if (o.kind === 'plank') plankDraw(gx, o, t); else if (o.kind === 'farmgate') signDraw(gx); else if (o.kind === 'stranger' || o.kind === 'thief') strangerDraw(gx, o, t); else gx.fillText(ICON[o.kind] || '❔', 0, 0); gx.restore();
     if (o.flee && o.mode === 'rest') { gx.save(); gx.font = `700 ${12}px AgThai,system-ui`; gx.fillStyle = '#e8f4ff'; gx.textAlign = 'center'; gx.fillText('หอบ…', p.x, p.y - 46); gx.restore() }
   }
@@ -315,7 +315,7 @@
     if (o.mode === 'reveal' || o.mode === 'mip') {
       const im = mipSheet(), k = o.mode === 'reveal' ? 1 - Math.max(0, o.t) / .75 : 1;
       if (o.mode === 'reveal') { for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + t * .01, r = 10 + k * 26; glint(gx, Math.cos(a) * r, -20 + Math.sin(a) * r * .5, 1 - k * .5, 4 + (i % 3)) } }
-      if (im) { const cell = im.naturalWidth / 12, f = Math.floor(t / 70) % 12, sz = 58, right = o.dir && o.dir.du - o.dir.dv > 0; gx.save(); gx.translate(0, 0); if (right) gx.scale(-1, 1); gx.globalAlpha = o.mode === 'reveal' ? .35 + k * .65 : 1; gx.drawImage(im, f * cell, 0, cell, im.naturalHeight, -sz / 2, -sz * .92, sz, sz); gx.restore() }
+      if (im) { const cell = im.naturalWidth / 12, f = Math.floor(t / 70) % 12, sz = 58, right = o.dir && onRight(o.dir); gx.save(); gx.translate(0, 0); if (right) gx.scale(-1, 1); gx.globalAlpha = o.mode === 'reveal' ? .35 + k * .65 : 1; gx.drawImage(im, f * cell, 0, cell, im.naturalHeight, -sz / 2, -sz * .92, sz, sz); gx.restore() }
       else { gx.fillStyle = '#d8b99a'; gx.beginPath(); gx.ellipse(0, -16, 14, 10, 0, 0, 7); gx.fill() }
       return;
     }
@@ -330,7 +330,10 @@
   const GOAT_POSES = ['idle', 'walk', 'run', 'pant', 'graze'];   /* v98.1133 · only the poses the village really draws (bleat / sleep / happy have no caller) */
   const goatPreload = () => { const MA = root.MonsterArt; if (!MA || goatPreload.done) return; try { MA.preload(['goat'], GOAT_POSES); goatPreload.done = 1 } catch (e) { } };
   setTimeout(goatPreload, 1500); setTimeout(goatPreload, 5000);
-  function goatFace(o) { return o.dir ? (o.dir.du + o.dir.dv < 0 ? (o.dir.du - o.dir.dv > 0 ? 'NE' : 'NW') : (o.dir.du - o.dir.dv > 0 ? 'SE' : 'SW')) : (o.artFace || 'SE') }
+  /* v98.1604 · the 3D town's camera turns freely: a heading on the ground → the heading on the screen (the 2D map never turns) */
+  const seen = d => root.V3DShim?.api()?.viewVec?.(d.du, d.dv) || d, onRight = d => { const q = seen(d); return q.du - q.dv > 0 };
+  const quarterFace = d => { const q = seen(d); return (q.du + q.dv < 0 ? 'N' : 'S') + (q.du - q.dv > 0 ? 'E' : 'W') };
+  function goatFace(o) { const d = o.dir || o.artDir; return d ? quarterFace(d) : (o.artFace || 'SE') }
   function goatLoading(o, t) {
     const MA = root.MonsterArt; if (!MA) return false; goatPreload();
     const pose = o.mode === 'run' ? 'run' : o.mode === 'rest' ? 'pant' : 'idle', face = goatFace(o);
@@ -340,7 +343,7 @@
   function goat(gx, o, t) {
     /* v98.444 · chase states use the existing authored goat extras. Remember
        facing while resting; MonsterArt owns SW/NW mirroring (never flip twice). */
-    if (o.dir) o.artFace = o.dir.du + o.dir.dv < 0 ? (o.dir.du - o.dir.dv > 0 ? 'NE' : 'NW') : (o.dir.du - o.dir.dv > 0 ? 'SE' : 'SW');
+    if (o.dir) o.artDir = o.dir; o.artFace = goatFace(o);
     const pose = o.mode === 'run' ? 'run' : o.mode === 'rest' ? 'pant' : 'idle';
     /* v98.999 · each goat pose is its own picture file, loaded the first time it is used — until then frame() is null and the CODE goat below flashed (e.g. the moment a chase starts).
        Now: all goat poses are preloaded once; while one is still loading we keep the last picture (or the standing one) and only draw the code goat when the goat has no clip at all. */
