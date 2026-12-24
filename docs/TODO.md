@@ -33,7 +33,7 @@
 ## 0. บริบทสำหรับ session ใหม่ (อ่านก่อนทำงาน)
 
 **ส่งต่อ Fernvale · โรงแรม `inn`**
-- [~] **Editor ใหม่ (24 ธ.ค. 2026):** editor เดิมที่เป็น 2D หรือเก่าลบแล้วใน v98.1618 (รายการใน CHANGELOG) · งานในไฟล์นี้ที่พูดถึง Asset Studio, Animation tab, Scale Lineup, map editor, BG/Battleground Editor = เลิกทำ · เหลือ: (1) ผู้ใช้ตัดสินแท็บที่เหลือใน `editor.html` (การ์ด เสียง Progress เส้นเรื่อง World Atlas) (2) ออกแบบ editor ใหม่บนเมือง 3D (3) เขียนเทสต์กติกาเมืองใหม่บน `village-3d.html` แล้วลบ `village-town.html` + `js/village-asset-edit.js`
+- [~] **Editor ใหม่ (24 ธ.ค. 2026):** editor เดิมที่เป็น 2D หรือเก่าลบแล้วใน v98.1618 (รายการใน CHANGELOG) · งานในไฟล์นี้ที่พูดถึง Asset Studio, Animation tab, Scale Lineup, map editor, BG/Battleground Editor = เลิกทำ · เหลือ: (1) 5 แท็บใน `editor.html` (การ์ด เสียง Progress เส้นเรื่อง World Atlas) เก็บไว้ก่อน แล้วย้ายเข้า editor ใหม่ (ผู้ใช้เลือก 24 ธ.ค.) (2) ออกแบบ editor ใหม่บนเมือง 3D (3) เขียนเทสต์กติกาเมืองใหม่บน `village-3d.html` แล้วลบ `village-town.html` + `js/village-asset-edit.js`
 - [x] v98.1475 รั้วเหล็ก 3D แบบต่อกันใน Editor พร้อมตรวจการชน · js/iron-fence.js และแท็บรั้วใน js/village-asset-edit.js เก็บพิกัดท้องถิ่นกับโรงแรม ใช้ระบบจัดชั้นเดิมสำหรับตัวละครบนแผนที่
 - [x] v98.1467 เก็บ Hotel V5 ที่อนุมัติแล้วใน `assets/village-town/hotel-v5/` พร้อมข้อมูลชนและตัวตรวจ อ่าน README.md ในโฟลเดอร์นี้ก่อนใช้
 - [x] v98.1471 ใช้ Hotel V5 แทนภาพโรงแรมเดิมในเฟิร์นเวลแล้ว (ภาพเรนเดอร์จากโมเดล `tools/render-glb-iso/`) · **เหลือ:** ต่อ `collision.js` (การชนตามผนัง/ระเบียงจริง) และโหลดโมเดลสดใน WebGL ถ้าต้องการ
