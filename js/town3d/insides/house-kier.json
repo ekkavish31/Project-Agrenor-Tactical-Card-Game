@@ -1,0 +1,28 @@
+{
+ "id": "house-kier",
+ "note": "The home of Kier the swordsman in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-kier-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [61.745, 4.66] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW" },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[-1.5, 0.6, -3.0]],
+ "sizes": {"home-kier-hearth": [2.62, 1.46], "home-kier-bed": [1.51, 2.67], "home-kier-stool": [0.61, 0.61], "home-kier-dummy": [1.37, 1.07], "home-kier-wardrobe": [1.73, 0.89], "weapon-display": [2.17, 0.74], "trunk": [1.4, 0.9], "crate-stack": [1, 1]},
+ "stations": [
+  {"id": "table", "model": "home-kier-table", "u": 1.0, "v": 1.8, "rot": 0, "size": [1.35, 1.35], "door": [1.0, 0.19999999999999996]},
+  {"id": "work", "model": "home-kier-swordstand", "u": 2.0, "v": -3.4, "rot": 0, "size": [1.73, 0.8], "door": [2.0, -1.9]}
+ ],
+ "props": [
+  {"model": "home-kier-hearth", "u": -1.5, "v": -3.38},
+  {"model": "home-kier-bed", "u": -5, "v": -2.6},
+  {"model": "home-kier-stool", "u": -0.4, "v": 2.4, "rot": 113},
+  {"model": "home-kier-stool", "u": 2.3, "v": 2.6, "rot": -122},
+  {"model": "home-kier-dummy", "u": 4.6, "v": -1.6, "rot": -30},
+  {"model": "home-kier-wardrobe", "u": -5.5, "v": 1.0, "rot": 90},
+  {"model": "weapon-display", "u": 5.3, "v": 2.0, "rot": -90},
+  {"model": "trunk", "u": -5.1, "v": 4.0, "rot": 90},
+  {"model": "crate-stack", "u": 5.1, "v": 4.1, "rot": -90}
+ ]
+}

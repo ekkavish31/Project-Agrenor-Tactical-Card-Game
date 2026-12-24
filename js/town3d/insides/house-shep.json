@@ -1,0 +1,28 @@
+{
+ "id": "house-shep",
+ "note": "The home of Shep the shepherd in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-shep-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [46.395, 23.201] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW" },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[1.5, 0.6, -3.0]],
+ "sizes": {"home-shep-hearth": [2.62, 1.46], "home-shep-bed": [2.15, 2.67], "home-shep-stool": [0.61, 0.61], "home-shep-lambpen": [2.29, 1.72], "home-shep-cheeseshelf": [1.7, 0.61], "home-shep-wardrobe": [1.73, 0.89], "hero-sack": [0.9, 0.9], "home-vase": [0.8, 0.8]},
+ "stations": [
+  {"id": "table", "model": "home-shep-table", "u": 1.0, "v": 1.8, "rot": 0, "size": [1.47, 1.47], "door": [1.0, 0.19999999999999996]},
+  {"id": "work", "model": "home-shep-spinwheel", "u": 4.3, "v": -2.5, "rot": 0, "size": [1.5, 1.42], "door": [3.2, -1.2]}
+ ],
+ "props": [
+  {"model": "home-shep-hearth", "u": 1.5, "v": -3.38},
+  {"model": "home-shep-bed", "u": -4.6, "v": -2.6},
+  {"model": "home-shep-stool", "u": -0.4, "v": 2.4, "rot": 113},
+  {"model": "home-shep-stool", "u": 2.3, "v": 2.7, "rot": -125},
+  {"model": "home-shep-lambpen", "u": 4.6, "v": 1.9, "rot": -90},
+  {"model": "home-shep-cheeseshelf", "u": -1.6, "v": -3.5},
+  {"model": "home-shep-wardrobe", "u": -5.5, "v": 0.9, "rot": 90},
+  {"model": "hero-sack", "town": true, "u": -5.1, "v": 4.1},
+  {"model": "home-vase", "u": -5.2, "v": 2.7}
+ ]
+}

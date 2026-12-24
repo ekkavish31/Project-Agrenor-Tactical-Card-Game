@@ -1,0 +1,28 @@
+{
+ "id": "house-tom",
+ "note": "The home of Tom the carpenter in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-tom-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [43.07, -1.672] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW" },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[-1.5, 0.6, -3.0]],
+ "sizes": {"home-tom-hearth": [2.62, 1.46], "home-tom-bed": [1.64, 2.67], "home-tom-stool": [0.61, 0.61], "home-tom-lumber": [2.34, 1.21], "home-tom-halfchair": [1.02, 1.21], "trunk": [1.4, 0.9], "plant-large": [0.8, 0.8], "crate-stack": [1, 1]},
+ "stations": [
+  {"id": "table", "model": "home-tom-table", "u": 1.6, "v": 1.8, "rot": 0, "size": [1.41, 1.41], "door": [1.6, 0.19999999999999996]},
+  {"id": "work", "model": "home-tom-workbench", "u": 4.1, "v": -3.35, "rot": 0, "size": [2.62, 1.13], "door": [4.1, -1.9]}
+ ],
+ "props": [
+  {"model": "home-tom-hearth", "u": -1.5, "v": -3.38},
+  {"model": "home-tom-bed", "u": -5, "v": -2.6},
+  {"model": "home-tom-stool", "u": 0.2, "v": 2.2, "rot": 106},
+  {"model": "home-tom-stool", "u": 2.7, "v": 3.0, "rot": -137},
+  {"model": "home-tom-lumber", "u": 5.35, "v": 0.6, "rot": -90},
+  {"model": "home-tom-halfchair", "u": 4.7, "v": 3.6, "rot": -40},
+  {"model": "trunk", "u": -5.4, "v": 0.3, "rot": 90},
+  {"model": "plant-large", "u": -5.3, "v": 4.2},
+  {"model": "crate-stack", "u": -5.25, "v": 2.2, "rot": 90}
+ ]
+}
