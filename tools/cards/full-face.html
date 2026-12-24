@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8">
+<!-- v98.1628 · draws the full-art card frames (assets/cards/full/) and the card pictures with a character. Shot by tools/cards/build-full-face.cjs · ?frame=<element> or ?art=<card> -->
+<base href="/"><style>*{box-sizing:border-box}html,body{margin:0;background:transparent}#c{position:relative;width:750px;height:1101px;overflow:hidden}#c>*{position:absolute}.pic{overflow:hidden;inset:0}.pic>*{position:absolute}svg{left:0;top:0}</style>
+<div id="c"></div>
+<script>
+const q = new URLSearchParams(location.search), box = document.getElementById('c');
+/* dark · middle · light of each element */
+const PAL = {
+  fire: ['#3a0f08', '#a83a18', '#ffd08a'], ice: ['#0f2c44', '#2f7fa8', '#c9f1ff'], wind: ['#0c2e24', '#2b8263', '#d0ffe4'], water: ['#0a2348', '#2460a8', '#bcdcff'], light: ['#40300c', '#b08a2c', '#fff0b8'],
+  dark: ['#1d1236', '#58409a', '#dccbff'], earth: ['#332210', '#86602c', '#f2d8a4'], nature: ['#15300f', '#4a8a30', '#d8f5b4'], chaos: ['#380c2e', '#9a2f78', '#ffc4ea'], fusion: ['#1c2038', '#7078b0', '#f0f0ff'], plain: ['#2a1d13', '#7a5a36', '#f0dcb0']
+};
+const rr = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+const dia = (x, y, w, h) => `M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z`;
+const FIL = 'M18 150C18 95 26 62 52 44C78 26 108 18 170 18M34 132C38 98 50 78 74 68C96 60 104 82 88 88C76 92 70 80 78 75M132 34C98 38 78 50 68 74M150 30C136 44 118 44 112 34M30 150C44 136 44 118 34 112';
+function frame(el) {
+  const p = PAL[el], corners = [[1, 1, 0, 0], [-1, 1, 750, 0], [1, -1, 0, 1101], [-1, -1, 750, 1101]].map(([x, y, X, Y]) => `<path transform="translate(${X} ${Y}) scale(${x} ${y})" d="${FIL}" fill="none" stroke="url(#m)" stroke-width="7" stroke-linecap="round"/>`).join('');
+  box.innerHTML = `<div style="inset:6px;border-radius:32px;background:linear-gradient(#000a,transparent 15%,transparent 46%,${p[0]}e8 66%,${p[0]} 77%,#080a10 100%)"></div>
+<svg width="750" height="1101"><defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="750" y2="1101"><stop offset="0" stop-color="#fff0bd"/><stop offset=".3" stop-color="#d8a64a"/><stop offset=".55" stop-color="#7a4a18"/><stop offset=".75" stop-color="#f3cf7c"/><stop offset="1" stop-color="#7a4a18"/></linearGradient>
+<filter id="b" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="a"/><feSpecularLighting in="a" surfaceScale="5" specularConstant=".95" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".75" k4="0" result="o"/><feDropShadow in="o" dx="0" dy="3" stdDeviation="3" flood-opacity=".7"/></filter></defs>
+<g filter="url(#b)" fill="none" stroke="url(#m)"><path d="${rr(6, 6, 738, 1089, 33)}" stroke-width="12"/><path d="${rr(24, 24, 702, 1053, 18)}" stroke-width="3"/>${corners}<path d="M60 716H262M690 716H488" stroke-width="6" stroke-linecap="round"/><path d="M262 716C286 716 286 690 268 694M488 716C464 716 464 690 482 694M262 716C286 716 286 742 268 738M488 716C464 716 464 742 482 738" stroke-width="5"/></g>
+<path d="${dia(60, 716, 12, 17)}${dia(690, 716, 12, 17)}" fill="#ffe7a8"/><g filter="url(#b)"><path d="${dia(375, 1076, 26, 20)}" fill="url(#m)"/>${el === 'plain' ? `<path d="${dia(375, 716, 62, 62)}" fill="url(#m)"/>` : ''}</g>${el === 'plain' ? `<path d="${dia(375, 716, 46, 46)}" fill="${p[1]}"/><path d="${dia(375, 716, 20, 30)}" fill="#ffe7a8"/>` : ''}</svg>`;
+}
+/* the painted scene of the card + the character's own strike picture + the light of the spell */
+const CAST = {
+  frost: { bg: 'frost', el: 'ice', ch: 'assets/tactics/luna_se_strike.webp', x: .30, y: .60, s: 1.02, over: .5 },
+  whirl: { bg: 'whirl', el: 'wind', ch: 'assets/tactics/kier_sw_strike.webp', fx: .375, fy: .765, a: -78, x: .52, y: .60, s: 1.15, over: .3 },
+  'flame-male': { bg: 'flame', el: 'fire', ch: 'assets/characters/hero-male/attack/slash-3.webp', fx: .265, fy: .47, a: -48, x: .62, y: .60, s: .95, over: .3 },
+  'flame-female': { bg: 'flame', el: 'fire', ch: 'assets/characters/hero-female/attack/slash-3.webp', fx: .265, fy: .61, a: -48, x: .62, y: .60, s: .95, over: .3 }
+};
+function art(k) {
+  const S = CAST[k], g = PAL[S.el][2], m = PAL[S.el][1], w = 738, h = 860, W = w * S.s, bg = `assets/cards/tactic-${S.bg}.webp`, cover = 'left:0;top:0;width:100%;height:100%;object-fit:cover'; box.style.cssText = `width:${w}px;height:${h}px`;
+  box.innerHTML = `<div class="pic"><img src="${bg}" style="${cover};filter:saturate(1.05)"><div style="inset:0;background:radial-gradient(circle at ${S.x * 100}% ${S.y * 100}%,${g}55,transparent 45%)"></div>
+${S.fx ? `<img src="assets/tactics/sword.webp" style="width:${W * .17}px;left:${w * S.x - W / 2 + W * S.fx - W * .085}px;top:${h * S.y - W * .52 + W * S.fy - W * .17 * 3.26 * .86}px;transform-origin:50% 86%;transform:rotate(${S.a}deg);filter:drop-shadow(0 0 5px ${g}) drop-shadow(0 0 18px ${m})">` : ''}
+<img src="${S.ch}" style="width:${W}px;left:${w * S.x - W / 2}px;top:${h * S.y - W * .52}px;filter:drop-shadow(0 0 3px ${g}) drop-shadow(0 0 22px ${m}) drop-shadow(0 14px 10px #0009) contrast(1.06)">
+<img src="${bg}" style="${cover};mix-blend-mode:screen;opacity:${S.over};filter:contrast(1.7) brightness(.72);-webkit-mask:linear-gradient(transparent 50%,#000 85%)"></div>`;
+}
+if (q.get('frame')) frame(q.get('frame')); else if (q.get('art')) art(q.get('art'));
+window.LIST = { frame: Object.keys(PAL), art: Object.keys(CAST) };
+</script>

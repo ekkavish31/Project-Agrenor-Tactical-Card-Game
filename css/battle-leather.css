@@ -124,3 +124,11 @@ html.bl body #fbBar{bottom:calc(210px*var(--bk,1));border:0;background:#2b170bf0
 html.bl #fbPick .pkcard{width:92px;margin:6px 8px 6px 6px}html.bl #fbItems .lbl{left:50%;transform:translateX(-50%);white-space:nowrap}
 html.bl body #fbPause .box{padding:22px 26px;border:0;border-radius:12px;background:var(--paper) center/1000px #f4e6c6;box-shadow:var(--edge);color:#3a2412}html.bl #fbPause small,html.bl #fbPause .keys,html.bl #fbPause .opt{color:#6b4a28}
 html.bl body #fbPause button{border:0;border-image:none;background:#e9d4a2;box-shadow:inset 0 0 0 1.5px #c79a52;color:#3a2412;text-shadow:none}html.bl body #fbPause button:hover:not(:disabled){background:#f8e7bb}html.bl body #fbPause button.warn{box-shadow:inset 0 0 0 1.5px #a92c22;color:#8e2a14}
+/* v98.1628 · the full-art look in the hand: the picture fills the card, a small orb over the name */
+html.bl .cface.full.mini{background:var(--d);color:#fff3d2;overflow:visible}
+html.bl .cface.full.mini .cf-art{left:0;top:0;width:100%;height:76%;border-radius:9cqw 9cqw 0 0}
+html.bl .cface.full.mini .cf-art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 48%,color-mix(in srgb,var(--d) 85%,transparent) 84%,var(--d))}
+html.bl .cface.full.mini .cf-seal{display:block;left:36%;top:39%;width:28%}
+html.bl .cface.full.mini .cf-name{left:3%;top:60%;width:94%;height:15%;font-size:13cqw;text-shadow:0 1px 2px #000,0 0 5px #000}
+html.bl .cface.full.mini .cf-stats{text-shadow:0 1px 2px #000}html.bl .cface.full.mini .cf-stats b:nth-child(n+4){display:none}
+html.bl .cface.full.mini .cf-cost{color:#fff;background:radial-gradient(circle at 35% 25%,#fff6 0 10%,transparent 32%),linear-gradient(var(--m),var(--d));box-shadow:0 0 0 1.8cqw #d8a64a,0 0 0 2.8cqw #6b3c14,0 2px 4px #0008}

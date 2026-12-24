@@ -1,4 +1,5 @@
 /* v98.1619 · the paper card face (js/card-face.js). Boxes measured on the 1500 × 2202 px paper: x px = x / 15 % (or cqw), y px = y / 22.02 % */
+/* v98.1628 · second look, .cface.full: see the end of this file */
 .cface{position:relative;width:100%;aspect-ratio:1500/2202;container-type:inline-size;user-select:none;color:#331b0b;text-align:center;font-family:AgThai,system-ui,"Noto Sans Thai",sans-serif;filter:drop-shadow(0 6px 12px #0009)}
 .cface>*{position:absolute}
 .cface .cf-art{left:7.2%;top:11.7%;width:85.6%;height:51.3%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#6b533a,#2a1d13)}
@@ -22,3 +23,33 @@
 .cb-v2 .cb-pg .cface .cf-text{top:76%;height:17%;font-size:7cqw;line-height:1.22}
 .tdk-pic .cface .cf-stats{left:7%;width:86%;top:71%;height:17%;font-size:14cqw}.tdk-pic .cface .cf-stats span{gap:.35em}
 .tdk-pic .cface .cf-cost{font-size:9cqw}
+
+/* ---------- the full-art look (assets/cards/full/, 750 × 1101 px: x px = x / 7.5 cqw, y px = y / 11.01 %) ---------- */
+.cface.full{--d:#2a1d13;--m:#7a5a36;--l:#f0dcb0;color:#fff;border-radius:4.8cqw}
+.cface.full[data-el=fire]{--d:#3a0f08;--m:#a83a18;--l:#ffd08a}.cface.full[data-el=ice]{--d:#0f2c44;--m:#2f7fa8;--l:#c9f1ff}.cface.full[data-el=wind]{--d:#0c2e24;--m:#2b8263;--l:#d0ffe4}
+.cface.full[data-el=water]{--d:#0a2348;--m:#2460a8;--l:#bcdcff}.cface.full[data-el=light]{--d:#40300c;--m:#b08a2c;--l:#fff0b8}.cface.full[data-el=dark]{--d:#1d1236;--m:#58409a;--l:#dccbff}
+.cface.full[data-el=earth]{--d:#332210;--m:#86602c;--l:#f2d8a4}.cface.full[data-el=nature]{--d:#15300f;--m:#4a8a30;--l:#d8f5b4}.cface.full[data-el=chaos]{--d:#380c2e;--m:#9a2f78;--l:#ffc4ea}.cface.full[data-el=fusion]{--d:#1c2038;--m:#7078b0;--l:#f0f0ff}
+.cface.full .cf-art{left:.8%;top:.55%;width:98.4%;height:78%;border-radius:4.2cqw 4.2cqw 0 0;background:radial-gradient(circle at 50% 40%,var(--m),var(--d) 75%)}
+.cface.full .cf-name{left:16%;top:2.4%;width:65%;height:7.4%;font-size:7.2cqw;color:#fff3d2;text-shadow:0 .4cqw .8cqw #000,0 0 2.4cqw #000}
+.cface.full .cf-cost{left:82.4%;top:2.2%;width:14.4%;height:auto;aspect-ratio:1;border-radius:50%;font-size:7cqw;color:#fff;background:radial-gradient(ellipse at 38% 22%,#fff6 0 12%,transparent 34%),linear-gradient(var(--m),var(--d));box-shadow:inset 0 0 0 .3cqw #0008,0 0 0 1cqw #d8a64a,0 0 0 1.3cqw #7a4a18,0 .8cqw 1.4cqw #000a}
+.cface.full .cf-seal{left:35.5%;top:55.2%;width:29%;filter:drop-shadow(0 .8cqw 1.3cqw #000a)}
+.cface.full .cf-side{top:67.4%;width:26%;height:7%;font-size:9.4cqw;font-weight:700;line-height:1;display:grid;place-items:center;white-space:nowrap;color:#fff3d2;text-shadow:0 .4cqw .8cqw #000}.cface.full .cf-side.s0{left:8%}.cface.full .cf-side.s1{left:66%}
+.cface.full .cf-side b,.cface.full .cf-stats b{display:inline-flex;align-items:center;gap:.18em}
+.cface.full .cf-side b,.cface.full .cf-stats b{color:inherit!important}   /* the book paints every <b> on its pages dark */
+/* the symbols are drawn in dark ink for paper: on the dark foot each sits on a small cream seal */
+.cface.full .cf-side .cf-sym,.cface.full .cf-stats .cf-sym,.cface.full .cf-text .cf-sym{box-sizing:border-box;padding:.1em;border-radius:50%;background:#f6e7c4;box-shadow:0 0 0 .05em #d8a64a}
+.cface.full .cf-stats{left:8%;top:75.4%;width:84%;height:5.6%;font-size:7cqw;color:#fff3d2;text-shadow:0 .4cqw .8cqw #000}
+.cface.full.sides .cf-stats b:nth-child(-n+2){display:none}
+.cface.full .cf-text{left:9%;top:81%;width:82%;height:10.6%;font-size:4.7cqw;font-weight:600;line-height:1.36;text-shadow:0 .3cqw .6cqw #000}.cface.full .cf-text p+p{color:var(--l);font-weight:500}
+.cface.full.sides:not(:has(.cf-stats b:nth-child(3))) .cf-text{top:76%;height:15.4%;font-size:5cqw}
+.cface.full .cf-type{left:24%;top:92%;width:52%;height:3.7%;font-size:3.8cqw;color:var(--l)}
+
+/* small: card book (~145 px), deck window (~85 px) and the hand (108 × 146): picture, orb, name, cost and one row of numbers */
+.cb-v2 .cb-pg .cface.full .cf-name{font-size:9cqw}.cb-v2 .cb-pg .cface.full .cf-cost{font-size:8cqw}
+.cb-v2 .cb-pg .cface.full .cf-side,.tdk-pic .cface.full .cf-side,.cface.full.mini .cf-side{display:none}
+.cb-v2 .cb-pg .cface.full .cf-stats b:nth-child(n),.tdk-pic .cface.full .cf-stats b:nth-child(n),.cface.full.mini .cf-stats b:nth-child(n){display:inline-flex}
+.cb-v2 .cb-pg .cface.full .cf-seal{left:39%;top:55%;width:22%}
+.cb-v2 .cb-pg .cface.full .cf-stats{top:69.6%;height:8%;font-size:10cqw}
+.cb-v2 .cb-pg .cface.full .cf-text{top:78.4%;height:15.6%;font-size:6.8cqw;line-height:1.22}
+.tdk-pic .cface.full .cf-seal{display:block;left:34%;top:48%;width:32%}.tdk-pic .cface.full .cf-cost{width:24%;left:73%;font-size:12cqw}
+.tdk-pic .cface.full .cf-stats{top:72%;height:17%;font-size:14cqw}
