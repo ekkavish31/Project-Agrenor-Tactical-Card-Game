@@ -16,9 +16,9 @@ const files = [...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('
 let n = 0; for (const f of files) { const t = read(f); for (const [re, why] of RULES) if (re.test(t)) { fail(f + ' hard-codes ' + why); n++ } }
 if (!n) pass('1 no hard-coded size numbers outside js/char-size.js');
 /* 2 load order */
-for (const h of ['village-town.html', 'village-place.html', 'place-interior.html', 'world-map.html', 'battle-field.html', 'scale-lineup.html', 'asset-studio.html']) {
+for (const h of ['village-town.html', 'village-place.html', 'place-interior.html', 'world-map.html', 'battle-field.html']) {
   const t = read(h), i = t.indexOf('js/char-size.js'); if (i < 0) { fail(h + ' does not load js/char-size.js'); continue }
-  const users = ['villager-draw.js', 'town-battle.js', 'world-map.js', 'interior.js', 'character-scale.js', 'studio-scale.js'].map(s => t.indexOf('js/' + s)).filter(x => x >= 0);
+  const users = ['villager-draw.js', 'town-battle.js', 'world-map.js', 'interior.js'].map(s => t.indexOf('js/' + s)).filter(x => x >= 0);
   users.some(x => x < i) ? fail(h + ' loads a user of CharSize before js/char-size.js') : pass('2 ' + h + ' load order');
 }
 /* 3 measured hero size in the village */

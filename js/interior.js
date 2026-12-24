@@ -32,7 +32,7 @@
   const HW = 34, HH = 17;
   const P = (u, v) => ({ x: (u - v) * HW, y: (u + v) * HH });
   const screen = (u, v) => { const p = P(u, v); return { x: p.x * Z + CX, y: p.y * Z + CY } };
-  const FARM_KEY = 'farm-layout-v1', farmOv = (() => { try { return JSON.parse(localStorage.getItem(FARM_KEY) || '{}') || {} } catch (e) { return {} } })(), FARM_EDIT = new URLSearchParams(location.search).get('edit') === '1';
+  const FARM_KEY = 'farm-layout-v1', farmOv = (() => { try { return JSON.parse(localStorage.getItem(FARM_KEY) || '{}') || {} } catch (e) { return {} } })();
   const toCell = (sx, sy) => { const x = (sx - CX) / Z, y = (sy - CY) / Z, a = x / HW, b = y / HH; return { u: (a + b) / 2, v: (b - a) / 2 } };
 
   /* ---------- rooms ---------- */
@@ -47,7 +47,7 @@
     };
     const sp = (tag, u, v, face = 'SE', act = 'stand') => R.spots.push({ tag, u, v, face, act });
     if (KIND === 'farm') {   /* v97.83 · laid out like the old farming games: the field in the middle, the cabin, the shipping bin, coop and barn with a yard, a pond, trees */
-      const G = window.Garden && farmPlot(S) ? window.Garden.of(farmPlot(S)) : (FARM_EDIT ? { have: new Proxy({}, { get: () => true }) } : null), Gd = window.Garden;   /* v98.1190 · the layout editor shows every part (barn, scarecrow, compost, channel …) even without a farm plot of your own */
+      const G = window.Garden && farmPlot(S) ? window.Garden.of(farmPlot(S)) : null, Gd = window.Garden;
       Object.assign(R, { W: 22, D: 17, door: 9, floor: 'grass', wall: 'fence' });
       const F = { u: 3, v: 7 }; R.field = F;
       for (let i = 0; i < (Gd?.FN || 70); i++) it('ftile', F.u + i % (Gd?.FW || 10), F.v + Math.floor(i / (Gd?.FW || 10)), 1, 1, { idx: i, walk: true, flat: true });
@@ -522,10 +522,7 @@
     followCam(true) }
   /* v97.83 · the farm is bigger than the screen: the camera follows the hero (snap on resize, glide otherwise) */
   function followCam(snap) { const p = P(hero.vu, hero.vv);
-    if (FARM_EDIT && KIND === 'farm' && R) {   /* v98.1190 · layout editor: the whole farm fits on the screen (no following the hero) */
-      const c = [P(0, 0), P(R.W, 0), P(0, R.D), P(R.W, R.D)], x0 = Math.min(...c.map(q => q.x)), x1 = Math.max(...c.map(q => q.x)), y0 = Math.min(...c.map(q => q.y)) - 40, y1 = Math.max(...c.map(q => q.y)) + 30;
-      Z = Math.max(.25, Math.min((W - 40) / (x1 - x0), (H - 120) / (y1 - y0))); CX = W / 2 - (x0 + x1) / 2 * Z; CY = (H + 80) / 2 - (y0 + y1) / 2 * Z; return
-    } let tx = (W < 760 ? W / 2 : W / 2 + 120) - p.x * Z, ty = H / 2 + 30 - p.y * Z;
+    let tx = (W < 760 ? W / 2 : W / 2 + 120) - p.x * Z, ty = H / 2 + 30 - p.y * Z;
     if (KIND !== 'farm' && R) {   /* a room: follow the hero but never show empty space beyond the room (when the room is smaller than the screen it stays centred) */
       const c = [P(0, 0), P(R.W, 0), P(0, R.D), P(R.W, R.D)], x0 = Math.min(...c.map(q => q.x)), x1 = Math.max(...c.map(q => q.x)), y0 = Math.min(...c.map(q => q.y)) - WALL_H, y1 = Math.max(...c.map(q => q.y)) + 30, L = W < 760 ? 10 : 300, Rr = W - 10;
       const clamp = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)); tx = clamp(tx, Rr - x1 * Z, L - x0 * Z); ty = clamp(ty, H - 10 - y1 * Z, 10 - y0 * Z) }
@@ -584,11 +581,6 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (hoverId && people.get(hoverId)) { const a = people.get(hoverId), p = screen(a.vu, a.vv); label(a.p.name + ' · ' + fill(a.p.role), p.x, p.y - 100 * Z) }
     placed = []; for (const a of people.values()) if (a.bubble && t < a.bubble.until) bubble(a, a.bubble.txt);
-    if (FARM_EDIT && KIND === 'farm') {   /* v98.1190 · layout editor: every movable part gets a thin outline, the selected one a bright one */
-      g.save(); g.lineJoin = 'round';
-      for (const i of R.items) { if (!i.ekey) continue; const q = [screen(i.u, i.v), screen(i.u + i.w, i.v), screen(i.u + i.w, i.v + i.d), screen(i.u, i.v + i.d)], on = i === farmSel; g.strokeStyle = on ? '#ffe27a' : 'rgba(255,255,255,.35)'; g.lineWidth = on ? 3 : 1; g.beginPath(); q.forEach((pt, k) => k ? g.lineTo(pt.x, pt.y) : g.moveTo(pt.x, pt.y)); g.closePath(); g.stroke() }
-      g.restore()
-    }
     window.SceneLoad?.painted();
   }
   /* v95.01 · the villager the current intro quest wants (js/story-quests.js) gets a gold ◆ */
@@ -653,27 +645,6 @@
       if (cell.u <= 0 && Math.abs(cell.v - DOOR.v) <= 1 || (cell.u < 0 && cell.v >= DOOR.v - 1 && cell.v <= DOOR.v + 1)) k = 'door'; else if (free(cell.u, cell.v)) k = 'walk' } catch (x) { } }
     if (modalOpen) k = ''; if (cv.dataset.agc !== k) cv.dataset.agc = k });
   cv.addEventListener('pointerleave', () => { if (cv.dataset.agc) cv.dataset.agc = '' });
-  /* ---------- v98.1190 · FARM LAYOUT EDITOR (editor.html › 🌾 ไร่ = place-interior.html?place=farm&edit=1) ---------- */
-  let farmSel = null;
-  if (KIND === 'farm' && FARM_EDIT) {
-    let grab = null, dirty = false;
-    const parts = () => R.items.filter(i => i.ekey), clampU = (i, u) => Math.max(0, Math.min(R.W - i.w, Math.round(u))), clampV = (i, v) => Math.max(0, Math.min(R.D - i.d, Math.round(v)));
-    const hit = e => { const c = toCell(e.clientX, e.clientY); let best = null; for (const i of parts()) if (c.u >= i.u && c.u < i.u + i.w && c.v >= i.v && c.v < i.v + i.d && (!best || i.u + i.v > best.u + best.v)) best = i; return best };
-    const bar = document.createElement('div'); bar.id = 'farmEd';
-    bar.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:12px;background:#1d2a1fee;border:1px solid #8fb36a;color:#eaf3d8;font:13px AgThai,system-ui,sans-serif;box-shadow:0 6px 20px #0008';
-    bar.innerHTML = '<b>🌾 แก้ผังไร่ (แมพพิเศษ)</b><span style="opacity:.8">ลากอาคาร/ต้นไม้เพื่อย้าย · ลูกศร = เลื่อนทีละช่อง</span><button data-a="save">💾 บันทึก</button><button data-a="reset">↺ คืนค่าเริ่มต้น</button><span id="farmEdMsg" style="min-width:120px"></span>';
-    bar.querySelectorAll('button').forEach(b => b.style.cssText = 'font:inherit;color:#1d1608;background:#e6c47c;border:1px solid #f5dc9c;border-radius:8px;padding:4px 10px;cursor:pointer');
-    document.body.append(bar);
-    const msg = t => { const m = document.getElementById('farmEdMsg'); if (m) m.textContent = t };
-    const mark = i => { farmOv[i.ekey] = { u: i.u, v: i.v }; dirty = true; msg('ยังไม่ได้บันทึก · ' + i.ekey + ' → ' + i.u + ',' + i.v) };
-    cv.addEventListener('pointerdown', e => { e.stopImmediatePropagation(); e.preventDefault(); farmSel = hit(e); if (farmSel) { const c = toCell(e.clientX, e.clientY); grab = { du: c.u - farmSel.u, dv: c.v - farmSel.v }; try { cv.setPointerCapture(e.pointerId) } catch (x) { } msg(farmSel.ekey) } else { grab = null; msg('') } }, true);
-    cv.addEventListener('pointermove', e => { if (!farmSel || !grab || !(e.buttons & 1)) return; e.stopImmediatePropagation(); const c = toCell(e.clientX, e.clientY), u = clampU(farmSel, c.u - grab.du), v = clampV(farmSel, c.v - grab.dv); if (u !== farmSel.u || v !== farmSel.v) { farmSel.u = u; farmSel.v = v; mark(farmSel) } }, true);
-    cv.addEventListener('pointerup', e => { grab = null; e.stopImmediatePropagation(); e.preventDefault() }, true);   /* the room's own walk / talk handler listens on pointerup: it must not run while editing */
-    addEventListener('keydown', e => { if (!farmSel) return; const d = { ArrowLeft: [-1, 1], ArrowRight: [1, -1], ArrowUp: [-1, -1], ArrowDown: [1, 1] }[e.key]; if (!d) return; e.preventDefault(); const u = clampU(farmSel, farmSel.u + d[0]), v = clampV(farmSel, farmSel.v + d[1]); if (u !== farmSel.u || v !== farmSel.v) { farmSel.u = u; farmSel.v = v; mark(farmSel) } }, true);
-    bar.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (a === 'save') { try { localStorage.setItem(FARM_KEY, JSON.stringify(farmOv)); dirty = false; msg('✔ บันทึกแล้ว · เกมเห็นเมื่อรีโหลด') } catch (x) { msg('บันทึกไม่ได้') } } else if (a === 'reset') { try { localStorage.removeItem(FARM_KEY) } catch (x) { } location.reload() } };
-    cv.addEventListener('click', e => { e.stopImmediatePropagation(); e.preventDefault() }, true);   /* no walking / field actions while editing */
-    addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = '' } });
-  }
    /* v98.1021 · speech-bubble cursor over a villager (js/game-cursor.js) */
   /* v98.1083 · Shift + click = walk only (js/shift-walk.js): nobody is talked to, no door / field / bin reacts */
   window.ShiftWalk?.set({ canvas: cv, ok: () => !modalOpen, walk: e => {
