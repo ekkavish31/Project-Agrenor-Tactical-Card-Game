@@ -59,7 +59,7 @@ The finished examples are the Fernvale market, forge, hero's home and guild: `vi
 5. **Town outside.** Set `town.plan` to the town's plan and `town.at` to the building's x, z in it. `inside.js` crops the plan round the room and
    leaves out the building itself and whatever stands between the camera and the room, for each of the four turns.
 6. **Switch on.** Add the place to `LAYOUT` in `js/place-3d.js` and to `PLACES_3D` in `village-place.html`. It is then the default.
-   The other insides (inn, temple, shops, healer, villagers' houses) run on `place-interior.html`, which has no 3D switch yet.
+   The other insides (shops, healer, villagers' houses) run on `place-interior.html`, which has no 3D switch yet.
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.
    `node tools/e2e-inside-3d.cjs --only 1 --place <id>` walks in from the real game (2 to 5 minutes without a graphics card, run one or two at a time).
    Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. `?view=2d` must be unchanged.

@@ -30,7 +30,7 @@ nav{position:fixed;left:22px;bottom:76px;display:flex;gap:6px;flex-wrap:wrap;max
 /* 23 Dec 2026 · 3D sub-map (js/place-3d.js): the page keeps its rules, Place3D draws; PLACE_VIEW = its camera. 3D is the default for the places that have a room (PLACES_3D), as in the village.
    2D stays: the village setting on 2D, ?view=2d, the editor, no WebGL, a load that fails. Automated test browsers keep 2D unless they ask (?view=3d or 'fernvale-view-v1' = '3d').
    Decided before the art scripts below, so that a 3D place does not download the 2D ground, stalls and props. */
-const PLACES_3D = ['market','forge','home','guild','inn'];
+const PLACES_3D = ['market','forge','home','guild','inn','temple'];
 window.Place3D = (() => {
  const q = new URLSearchParams(location.search), id = q.get('place') || 'market';
  if (!PLACES_3D.includes(id) || q.get('edit') === '1' || q.get('view') === '2d') return null;
@@ -53,11 +53,11 @@ const Q = new URLSearchParams(location.search),
 /* v98.434 · placeable-picture catalogue (js/placeable-art.js) — needed before the map is loaded (withArt) */
 const PA_ITEMS = (window.PLACEABLE_ART?.items || []), PA_BY = Object.fromEntries(PA_ITEMS.map(i => [i.sub, i]));
 const CODE_SWAP = { 'code:furnace': 'int:forge-open', 'code:anvil': 'int:anvil', 'code:tub': 'int:water-trough', 'code:board': 'int:writing-desk', 'code:crate': 'int:crate', 'code:lamp': 'decor:lamp-post', 'code:table': 'int:table-square', 'code:bed': 'int:bed-single', 'code:chest': 'int:trunk', 'code:hearth': 'int:fireplace-stone', 'code:shelf': 'int:shelf-store' };
-/* v98.1584–89 · market, forge, home, guild and inn are 3D rooms: the pictures only they used are gone. A map saved in this browser gets a picture that is still here. */
-const GONE_ART = {'int:furnace': 'int:forge-open', 'int:quench': 'int:water-trough', 'int:ingots': 'int:coal-bin', 'int:bed-double': 'int:bed-single', 'int:stall-green': 'decor:market-stall-blue', 'int:stall-blue': 'decor:market-stall-blue', 'int:stall-gold': 'decor:market-stall-red', 'int:stall-red': 'decor:market-stall-red', 'int:fruit-crate': 'int:crate', 'int:veg-basket': 'int:basket', 'vt:market-materials.png': 'decor:market-stall-red', 'vt:market-equipment.png': 'decor:market-stall-blue', 'vt:market-orders.png': 'int:noticeboard', 'int:banner-guild': 'int:banner-long', 'int:banner-stand': 'int:banner-long', 'int:bench-long': 'int:pew', 'int:book-scrolls': 'int:globe-stand', 'int:counter-guild': 'int:counter-bar', 'int:fireplace-grand': 'int:fireplace-stone', 'int:gear-bench': 'int:pack-rack', 'int:quest-board': 'int:noticeboard', 'int:table-lantern': 'int:candle-stand', 'int:table-long': 'int:kitchen-table', 'int:trophy-case': 'int:specimen-cabinet', 'int:weapon-barrel': 'int:rack-weapons', 'int:rug-round': 'int:rug-3x3', 'int:keg': 'int:crate', 'int:candles-cluster': 'int:candle-stand', 'int:drum-stool': 'int:stool', 'int:floor-lamp': 'int:candle-stand', 'int:lute-stand': 'int:stool', 'int:plate-food': 'int:basket', 'int:stage': 'int:rug-4x3', 'int:stairs': 'int:trunk', 'int:tankards': 'int:basket', 'int:wine-rack': 'int:cloth-shelf', 'int:wine-set': 'int:candle-stand', 'int:barrel-rack': 'int:crate-stack', 'int:mead-cask': 'int:crate', 'int:game-table': 'int:kitchen-table', 'int:stool-bar': 'int:stool'};
+/* v98.1584–92 · market, forge, home, guild, inn and temple are 3D rooms: the pictures only they used are gone. A map saved in this browser gets a picture that is still here. */
+const GONE_ART = {'int:altar': 'int:table-round', 'int:font': 'int:water-trough', 'int:lectern': 'int:writing-desk', 'int:window-stained': 'int:window-arched', 'int:candelabra': 'int:candle-stand', 'int:furnace': 'int:forge-open', 'int:quench': 'int:water-trough', 'int:ingots': 'int:coal-bin', 'int:bed-double': 'int:bed-single', 'int:stall-green': 'decor:market-stall-blue', 'int:stall-blue': 'decor:market-stall-blue', 'int:stall-gold': 'decor:market-stall-red', 'int:stall-red': 'decor:market-stall-red', 'int:fruit-crate': 'int:crate', 'int:veg-basket': 'int:basket', 'vt:market-materials.png': 'decor:market-stall-red', 'vt:market-equipment.png': 'decor:market-stall-blue', 'vt:market-orders.png': 'int:noticeboard', 'int:banner-guild': 'int:banner-long', 'int:banner-stand': 'int:banner-long', 'int:bench-long': 'int:pew', 'int:book-scrolls': 'int:globe-stand', 'int:counter-guild': 'int:counter-bar', 'int:fireplace-grand': 'int:fireplace-stone', 'int:gear-bench': 'int:pack-rack', 'int:quest-board': 'int:noticeboard', 'int:table-lantern': 'int:candle-stand', 'int:table-long': 'int:kitchen-table', 'int:trophy-case': 'int:specimen-cabinet', 'int:weapon-barrel': 'int:rack-weapons', 'int:rug-round': 'int:rug-3x3', 'int:keg': 'int:crate', 'int:candles-cluster': 'int:candle-stand', 'int:drum-stool': 'int:stool', 'int:floor-lamp': 'int:candle-stand', 'int:lute-stand': 'int:stool', 'int:plate-food': 'int:basket', 'int:stage': 'int:rug-4x3', 'int:stairs': 'int:trunk', 'int:tankards': 'int:basket', 'int:wine-rack': 'int:cloth-shelf', 'int:wine-set': 'int:candle-stand', 'int:barrel-rack': 'int:crate-stack', 'int:mead-cask': 'int:crate', 'int:game-table': 'int:kitchen-table', 'int:stool-bar': 'int:stool'};
 let SAVED_MAP = null;
 try { SAVED_MAP = (JSON.parse(localStorage.getItem(KEY) || '{}') || {})[PLACE] || null } catch (e) {}
-const KINDS_OK = ['market', 'forge', 'home', 'guild', 'inn', 'town'];   /* v98.1283 · + town: a walkable world town (js/town-walk-maps.js · TODO §48.5) */   /* v98.585 · + guild (the Adventurers' Guild hall · js/guild-desk.js) */
+const KINDS_OK = ['market', 'forge', 'home', 'guild', 'inn', 'temple', 'town'];   /* v98.1283 · + town: a walkable world town (js/town-walk-maps.js · TODO §48.5) */   /* v98.585 · + guild (the Adventurers' Guild hall · js/guild-desk.js) */
 const KIND = KINDS_OK.includes(PLACE) ? PLACE : (KINDS_OK.includes(Q.get('kind')) ? Q.get('kind') : (KINDS_OK.includes(SAVED_MAP?.kind) ? SAVED_MAP.kind : 'market'));
 const cv = document.getElementById('world'),
  $ = id => document.getElementById(id),
@@ -91,6 +91,7 @@ const ACTIONS = {
  },
  /* v98.1589 · the inn: its services run in this page (js/place-talk.js local) */
  inn: { bar: 'คุยกับมาร์ธา', room: 'เช่าห้องพัก 10💰', party: 'จัดทีม' },
+ temple: { pray: 'ภาวนา', offer: 'ถวาย · รับน้ำมนต์ 25💰' },
  /* v98.1283 · town: stations hold anchors; the world map sends the live options that join them (js/town-walk-maps.js) */
  town: { 'at:inn': 'โรงเตี๊ยม', 'at:shop': 'ร้าน/เสบียง', 'at:hall': 'ศาลากลาง', 'at:board': 'กระดานข่าว', 'at:people': 'คนในเมือง', 'at:rest': 'จุดพัก (ปลอกคอ/ป้อน Mip)',
   'at:mine': 'ปากเหมือง', 'at:camp': 'ค่ายผู้อพยพ', 'at:wall': 'กำแพงด่าน', 'at:faith': 'ผู้แสวงบุญ', 'at:depot': 'คลังเสบียง', 'at:gate': 'ประตู/ทางออกพิเศษ',
@@ -169,6 +170,30 @@ const DEFAULTS = {
    { art: 'int:fireplace-stone', u: -11.3, v: -3.7, s: 1 }, { art: 'int:fire-tools', u: -11.4, v: -1.2, s: 1 }, { art: 'int:pew', u: -9.8, v: -0.4, s: 1 }, { art: 'int:kitchen-table', u: -9.4, v: 2.8, s: 1 },
    { art: 'int:kitchen-table', u: -4.8, v: 1.6, s: 1 }, { art: 'int:kitchen-table', u: 4.8, v: 1.4, s: 1 }, { art: 'int:kitchen-table', u: -4.6, v: 6.9, s: 1 }, { art: 'int:kitchen-table', u: 4.8, v: 6.6, s: 1 }, { art: 'int:candle-stand', u: 10.6, v: 8.6, s: 1 },
    { art: 'int:crate', u: 11, v: 1, s: 1 }, { art: 'int:crate-stack', u: 11.2, v: 4.7, s: .9 }, { art: 'int:rug-4x3', u: 0, v: 4.4, s: 1 }, { art: 'int:plant-large', u: -11, v: 10, s: 1 }, { art: 'int:plant-large', u: 2.8, v: 10, s: 1 }
+  ]
+ },
+ /* v98.1592 · the temple of the earth: a nave with pews, the altar, the offering chest (rules: js/place-services.js) */
+ temple: {
+  rev: 1,
+  name: 'วิหาร',
+  sub: 'ภาวนา · ถวาย · คุยกับคนในหมู่บ้าน',
+  kind: 'temple',
+  floor: { w: 10, d: 12, tex: 'paving', walls: true },
+  exit: { u: 0, v: 12.4 },
+  spots: [
+   { tag: 'work', u: 2.6, v: -6.7, face: 'SW' },
+   { tag: 'altar', u: -1.9, v: -6.6, face: 'NE', act: 'pray' }, { tag: 'altar', u: -1.9, v: -5.2, face: 'NE', act: 'pray' },
+   { tag: 'pew', u: -3.1, v: -3.4, face: 'NE', act: 'pray' }, { tag: 'pew', u: 3.1, v: -3.4, face: 'NE', act: 'pray' }, { tag: 'pew', u: -5.1, v: -3.4, face: 'NE', act: 'pray' }, { tag: 'pew', u: 5.1, v: -3.4, face: 'NE', act: 'pray' },
+   { tag: 'pew', u: -4.1, v: -0.3, face: 'NE', act: 'pray' }, { tag: 'pew', u: 4.1, v: -0.3, face: 'NE', act: 'pray' }, { tag: 'pew', u: -4.1, v: 2.8, face: 'NE', act: 'pray' }, { tag: 'pew', u: 4.1, v: 2.8, face: 'NE', act: 'pray' }, { tag: 'pew', u: 4.1, v: 5.9, face: 'NE', act: 'pray' }
+  ],
+  stations: [
+   { id: 'altar', name: 'แท่นบูชา', actions: ['pray'], u: 0, v: -8.6, w: 2.6, d: 1.1, door: { du: 0, dv: 2.2 }, art: 'int:table-round', width: 300 },
+   { id: 'offering', name: 'หีบถวาย', actions: ['offer'], u: 8.9, v: 6.4, w: .6, d: 1, door: { du: -2, dv: 0 }, art: 'int:offering-box', width: 170 }
+  ],
+  props: [
+   { art: 'int:pew', u: -4.1, v: -2.2, s: 1 }, { art: 'int:pew', u: 4.1, v: -2.2, s: 1 }, { art: 'int:pew', u: -4.1, v: 0.9, s: 1 }, { art: 'int:pew', u: 4.1, v: 0.9, s: 1 }, { art: 'int:pew', u: -4.1, v: 4, s: 1 }, { art: 'int:pew', u: 4.1, v: 4, s: 1 }, { art: 'int:pew', u: -4.1, v: 7.1, s: 1 }, { art: 'int:pew', u: 4.1, v: 7.1, s: 1 },
+   { art: 'int:candle-stand', u: -3.9, v: -10.6, s: 1 }, { art: 'int:candle-stand', u: 3.9, v: -10.6, s: 1 }, { art: 'int:rug-runner', u: 0, v: 3, s: 1 },
+   { art: 'int:plant-large', u: -9.3, v: -11, s: 1 }, { art: 'int:plant-large', u: 9.3, v: -11, s: 1 }, { art: 'int:plant-large', u: -9.3, v: 12, s: 1 }, { art: 'int:plant-large', u: 9.3, v: 12, s: 1 }
   ]
  },
  /* v98.585 · the Adventurers' Guild hall (rich interior: counters, boards, lounge, hearth, bar) · 4 counters with staff (js/guild-desk.js) */
