@@ -61,8 +61,8 @@ const FIG={W:140,H:170,FX:70,FY:155,S:1.5},figs=new Map();
 function figCache(g,n,p,t,walking,face){try{const k=(window.VillageAssetEdit?.charScale?.('npc:'+n.id)||1),step=walking?1+(Math.floor((t*.012+n.phase)/Math.PI)&1):0,key=n.id+'|'+face+'|'+step+'|'+k;let c=figs.get(key);
  if(!c){if(figs.size>600)figs.clear();c=document.createElement('canvas');c.width=FIG.W*FIG.S;c.height=FIG.H*FIG.S;const q=c.getContext('2d');q.scale(FIG.S,FIG.S);root.VillagerDraw(q,n.look||{},FIG.FX,FIG.FY,walking?(step===1?Math.PI/2:Math.PI*1.5)/.012:0,{walking:!!walking,face,phase:0,scale:k,poseAdj:true});figs.set(key,c)}
  const bob=walking?0:Math.sin(t*.002+n.phase)*.6;g.drawImage(c,p.x-FIG.FX,p.y-FIG.FY+bob,FIG.W,FIG.H);return true}catch(e){return false}}
-/* v98.1600 · townspeople are sized like the named character whose body they share */
-const sizeKey=n=>'npc:'+(FOLK_LIKE[n.look?.sprite]||n.id),FOLK_LIKE=Object.fromEntries((root.TownFolk?.LOOKS||[]).map(f=>[f.id,f.like]));
+/* v98.1600 · townspeople are sized like the named character whose body they share (TownFolk.LOOKS size) */
+const sizeKey=n=>'npc:'+(FOLK_LIKE[n.look?.sprite]||n.id),FOLK_LIKE=Object.fromEntries((root.TownFolk?.LOOKS||[]).map(f=>[f.id,f.size]));
 function drawVillager(g,n,p,t,walking,face){const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';
  if(!root.VillagerDraw||art[n.id]){g.fillStyle='rgba(20,30,20,.38)';g.beginPath();g.ellipse(p.x,p.y,15*sc,6*sc,0,0,Math.PI*2);g.fill()}
  if(root.VillageAssetEdit?.drawChar?.('npc:'+n.id,g,{x:p.x,y:p.y-bob},face,h))return;const im=art[n.id+(back?'-back':'')]||art[n.id];if(im){const w=h*im.naturalWidth/im.naturalHeight*1.15;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);root.TownArt.draw(g,im,null,[-w/2,-h*1.15,w,h*1.15],null);g.restore();return}

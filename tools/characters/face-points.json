@@ -1,0 +1,12 @@
+{
+ "hero-male": {"lead": "hero-male", "body": "slim", "eyes": [[4.5, 39], [25, 36]], "chin": [17, 58], "cheek": -2.5, "ear": 38.5, "earMid": [43.5, 35.5], "whole": 0.234},
+ "ken": {"lead": "hero-male", "body": "muscular", "eyes": [[16.5, 33.5], [35.5, 32.5]], "chin": [27.0, 57.0], "cheek": 9.5, "ear": 46.0, "earMid": [52.0, 37.0], "whole": 0.205},
+ "shep": {"lead": "hero-male", "body": "slim", "eyes": [[16.5, 27.0], [34.0, 25.5]], "chin": [24.5, 52.0], "cheek": 11.0, "ear": 46.5, "earMid": [51.5, 32.0], "whole": null},
+ "guard": {"lead": "hero-male", "body": "sturdy", "eyes": [[12.0, 25.1], [29.4, 25.1]], "chin": [20.2, 50.1], "cheek": 8.7, "ear": 46.3, "earMid": [51.1, 30.8], "whole": null},
+ "gus": {"lead": "hero-male", "body": "sturdy", "eyes": [[25.0, 25.0], [42.0, 26.0]], "chin": [33.0, 56.0], "cheek": 21.0, "ear": 62.0, "earMid": [67.0, 33.5], "whole": 0.19},
+ "hero-female": {"lead": "hero-female", "body": "slim", "eyes": [[24, 43], [45, 40]], "chin": [36, 61], "cheek": 18, "ear": 61, "earMid": [65, 40.5], "whole": 0.263},
+ "vera": {"lead": "hero-female", "body": "sturdy", "eyes": [[22.9, 32.5], [43.9, 31.5]], "chin": [34.4, 55.4], "cheek": 17.7, "ear": 58.3, "earMid": [62.1, 37.3], "whole": 0.197},
+ "ella": {"lead": "hero-female", "body": "slim", "eyes": [[19.1, 32.1], [36.0, 29.5]], "chin": [32.1, 55.9], "cheek": 15.6, "ear": 51.1, "earMid": [57.2, 32.9], "whole": 0.201},
+ "tess": {"lead": "hero-female", "body": "slim", "eyes": [[23.1, 36.2], [40.9, 33.4]], "chin": [33.9, 57.9], "cheek": 16.5, "ear": 55.5, "earMid": [61.2, 36.2], "whole": 0.204},
+ "mother": {"lead": "hero-female", "body": "slim", "eyes": [[17.7, 33.5], [33.5, 31.1]], "chin": [28.8, 58.6], "cheek": 14.4, "ear": 50.2, "earMid": [56.7, 36.2], "whole": 0.205}
+}

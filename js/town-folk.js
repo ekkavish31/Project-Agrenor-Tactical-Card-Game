@@ -8,7 +8,9 @@
   'use strict';
   /* look → the named character whose size it shares (js/villager-draw.js `like`: same body, other clothes / head) */
   const LIKE = ['mother', 'mother', 'mother', 'mother', 'mira', 'mira', 'mira', 'ella', 'ella', 'tess', 'tess', 'hilda', 'hilda', 'hilda', 'may', 'may', 'lin', 'lin', 'oren', 'oren', 'oren', 'oren', 'graven', 'graven', 'graven', 'berg', 'berg'];
-  const LOOKS = LIKE.map((like, i) => ({ id: 'folk' + String(i + 1).padStart(2, '0'), like, old: like === 'lin', ne: like === 'mira' ? 9 : 12 }));
+  /* v98.1621 · these three got smaller heads and a new size factor; the townspeople's pictures did not change, so they keep the old factor under their own key */
+  const SIZE = { mother: 'folk-mother', ella: 'folk-ella', tess: 'folk-tess' };
+  const LOOKS = LIKE.map((like, i) => ({ id: 'folk' + String(i + 1).padStart(2, '0'), like, size: SIZE[like] || like, old: like === 'lin', ne: like === 'mira' ? 9 : 12 }));
   const COUNT = { fernvale: 24, village: 18, town: 22, city: 26 };   /* per map · with the named people it stays under the 48 characters js/town3d/actors3d.js draws */
   const LINES = {
     morning: ['สวัสดีตอนเช้า', 'สายแล้ว ๆ', 'ขนมปังร้อน ๆ หอมจัง'],
