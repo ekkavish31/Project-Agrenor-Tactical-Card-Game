@@ -19,6 +19,7 @@
   const TILE = { '#': { k: 'blocked', prop: 'boulder' }, b: { k: 'blocked', prop: 'bones' }, '.': { k: 'normal' }, '+': { k: 'cover' }, '~': { k: 'slow' }, 1: { k: 'normal', level: 1 }, 2: { k: 'normal', level: 2 }, t: { k: 'blocked', prop: 'tent' }, f: { k: 'blocked', prop: 'barricade' }, p: { k: 'blocked', prop: 'pillar' },
     /* v98.569 · town dressing (street / plaza scenes): x = wall with no picture · H house · S red stall · T blue stall · k crates · r barrel · z sacks · c cart · y hay · L lamp post · w well · V veg stand · B bench (cover) · F flower box (cover) */
     M: { k: 'blocked', level: 4 }, m: { k: 'blocked', level: 1, prop: 'boulder' }, n: { k: 'blocked', level: 1 },   /* v98.1554 · M cliff top (no picture: the ground itself rises) · m rocks on a low rise · n the same rise, bare (outer rim) */
+    o: { k: 'blocked', prop: 'boulder' },   /* v98.1595 · a millstone (2×2, drawn whole by js/field-r19.js · rocks in the 2D field) */
     x: { k: 'blocked' }, H: { k: 'blocked', prop: 'house' }, S: { k: 'blocked', prop: 'stallR' }, T: { k: 'blocked', prop: 'stallB' }, k: { k: 'blocked', prop: 'crates' }, r: { k: 'blocked', prop: 'barrel' }, z: { k: 'blocked', prop: 'sacks' }, c: { k: 'blocked', prop: 'cart' }, y: { k: 'blocked', prop: 'hay' }, L: { k: 'blocked', prop: 'lamp' }, w: { k: 'blocked', prop: 'well' }, V: { k: 'blocked', prop: 'vegstand' }, B: { k: 'cover', prop: 'bench' }, F: { k: 'cover', prop: 'flowerbox' } };
 
   /* ===================================================================================================
@@ -617,8 +618,50 @@
   const railHallLeak = { ...railHall, id: 'railHallLeak',
     enemies: [...railHall.enemies, { id: 'g1', kind: 'bandit', u: 4, v: -3, hp: 1.2, ct: 18 }, { id: 'g2', kind: 'bandit', u: 5, v: 1, hp: 1.2, ct: 18 }],
     intro: [{ who: null, text: 'มีแสงตะเกียงอยู่ก่อนแล้วในโถงราง โจรสองคนกำลังแบ่งของกับพวกโคโบลด์ คนหนึ่งถือแผนที่ลอกมือแบบเดียวกับที่คุณส่งให้สมาคม' }] };
+  /* ===================================================================================================
+     คลังใต้โรงสีเก่า · หัวหน้าโจร (เฟส 2 ชุด 1 · เฟิร์นเวล–บรู๊คเมียร์ · แบบที่ผู้สร้างอนุมัติ 24 ธ.ค. 2026) — ฉากลองเล่น ยังไม่มีเควสไหนเรียก
+     "เสียง": การ์ดและท่าที่ดัง (loud) เพิ่มเสียงใบละ 1 · หัวหน้าที่ตื่นแล้วตะโกนเพิ่มอีกรอบละ 1 · เสียงครบ sc.noise.max ตอนขึ้นรอบใหม่ = แตรดัง โจรออกมาจากประตูที่ยังเปิดอยู่บานละคน และทุกคนตื่น
+     คันโม่: มีคนของเรายืนค้างข้ามรอบ → โม่หมุน 3 รอบ เสียงของเราถูกกลบ · ประตู: ยืนค้างข้ามรอบ → ลงกลอน ไม่มีใครออกมาจากบานนั้นอีก
+     ชนะสองทาง: ล้มหัวหน้า หรือ พังแตรและลงกลอนทั้งสองประตู (เขายอมคุย · st.wonBy = 'talk')
+     =================================================================================================== */
+  const millStore = {
+    id: 'millStore', name: 'คลังใต้โรงสีเก่า · หัวหน้าโจร', R: 7, biome: 'hills', poi: 'mine', noFlee: true, obj: { type: 'boss', text: 'ล้มหัวหน้าโจร หรือพังแตรแล้วลงกลอนประตูทั้งสองบาน' }, bossName: 'หัวหน้าโจร', anchorKind: 'alarmHorn', cutText: false,
+    map: [
+      'nnnnnnnnnnnnnnn',
+      'nMMMMMMMMMMMMMn',
+      'nM..zz.k....zMn',
+      'nM.....k.....Mn',
+      'nM..r....+..zMn',
+      'nM.zz........Mn',
+      'nM..z.oo..111Mn',
+      'nM....oo..111Mn',
+      'nM..z.....111Mn',
+      'nM.zz..+.....Mn',
+      'nM.......+..zMn',
+      'nM..r..k.....Mn',
+      'nM.....k....zMn',
+      'nMMMMMMMMMMMMMn',
+      'nnnnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -5, v: 0 }],
+    enemies: [
+      { id: 'boss', kind: 'bandit', u: 4, v: 0, boss: true, hp: 3.2, name: 'หัวหน้าโจร', ct: 20, hold: 3 },
+      { id: 'horn', kind: 'alarmHorn', u: 5, v: 1, hp: 1, name: 'แตรเรียกพวก' },
+      { id: 'n1', kind: 'bandit', u: 1, v: -3, hp: 1, name: 'ยามเหนือ', ct: 26, hold: 3 },
+      { id: 's1', kind: 'bandit', u: 1, v: 3, hp: 1, name: 'ยามใต้', ct: 26, hold: 3 },
+      { id: 'd1', kind: 'wolf', u: 2, v: 0, hp: 1.1, name: 'หมาเฝ้าคลัง', ct: 30, hold: 3 }
+    ],
+    noise: { max: 3, mill: 3, lever: { u: -2, v: 1 }, doors: [{ id: 'north', name: 'ประตูเหนือ', u: 3, v: -5 }, { id: 'south', name: 'ประตูใต้', u: 3, v: 5 }], kind: 'bandit', hp: 1, cap: 4 },
+    intro: [{ who: null, text: 'ใต้พื้นโรงสีมีห้องกว้างกว่าตัวโรงสีข้างบน กระสอบตราเฟิร์นเวลกับบรู๊คเมียร์กองปนกันจนถึงเพดาน หัวหน้าโจรนั่งนับกระสอบอยู่ข้างแตรทองเหลือง หลังประตูสองบานมีเสียงคนเล่นลูกเต๋า' }],
+    hints: [
+      'ชนะได้สองทาง: ล้มหัวหน้าโจร หรือพังแตรแล้วลงกลอนประตูทั้งสองบาน เขาจะยอมคุย',
+      'การ์ดที่มีรูประฆังทำให้เกิดเสียง 1 ขีด · เสียงครบ 3 ขีดตอนขึ้นรอบใหม่ แตรจะดัง โจรออกมาจากประตูที่ยังเปิดอยู่บานละคน',
+      'คันโม่และประตู (ช่องสีฟ้า): ให้ตัวเอกหรือเพื่อนยืนบนช่องจนขึ้นรอบใหม่ · โม่หมุนกลบเสียงได้ 3 รอบ · ประตูที่ลงกลอนแล้วไม่มีใครออกมาอีก',
+      'ยามอยู่กับที่จนกว่าคุณจะเข้าใกล้ 3 ช่องหรือแตรดัง · หัวหน้าที่ตื่นแล้วจะตะโกน เพิ่มเสียงรอบละ 1 ขีด · แตรพังแล้วเสียงไม่มีผลอีก'
+    ]
+  };
   const rootHallSoft = { ...rootHall, id: 'rootHallSoft', shore: { ...rootHall.shore, wood: 1 }, hints: rootHall.hints.map(h => h.replace('ไม้ 1 ต้นรับได้ 2 ครั้ง', 'ไม้ล้มที่เก็บมารับได้ครั้งเดียว')) };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millStore };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -647,6 +690,9 @@
   /* หน่วยเริ่มต้นแบบทั่วไป (town-battle ใช้สร้างจริง · เทสต์/ตัวจำลองใช้ตรง ๆ) */
   function units(sc) { return { hero: { ...sc.hero }, allies: sc.allies.map(a => ({ ...a })), enemies: sc.enemies.map(e => ({ ...e })) } }
 
+  /* which cards are heard: heavy blows, shoves, area hits, thunder, fire and falling rock · quiet: plain blades, arrows, ice, light, healing */
+  const LOUD_FX = new Set(['lightning', 'fire', 'earth', 'blunt']);
+  const loud = c => !!c && !c.self && !c.guard && !c.healAll && !!(c.push || c.aoe || c.throwBack || c.bumpDmg || (c.big || 1) >= 1.4 || LOUD_FX.has(c.fx));
   /* ---------- กติกาของฉาก ----------
      api = { alive(u), mk(kind, pos, extra) → หน่วยใหม่ที่ผูกภาพแล้ว (ตัวเรียกให้), free(u,v) → ช่องว่าง? } ; ผลคือรายการ step สำหรับเล่นภาพ */
   function rules(sc, api) {
@@ -702,7 +748,28 @@
       if (S.crack && r % S.crack === 0) { const open = S.spots.filter(q => !set(q)); if (open.length) { const q = open[(r / S.crack) % open.length]; if (!W.fall.some(p => k(p) === k(q))) W.fall.push({ u: q.u, v: q.v }) } }
       if (W.fall.length) { W.down = W.fall; W.fall = []; for (const p of W.down) for (const c of around(p)) if (T[k(c)]?.k !== 'stone') T[k(c)] = { k: 'fall', t: 2 } }
     }
+    /* v98.1594 · a guarded store: noise calls the guards (sc.noise) */
+    const quietNow = st => !!(st.noise && st.noise.mill > 0), hornUp = st => st.units.some(u => u.kind === 'alarmHorn' && api.alive(u));
+    function noiseTurn(st, b, r, steps) {
+      const S = sc.noise, N = st.noise = st.noise || { n: 0, max: S.max, mill: 0, barred: {} }, on = c => st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === c.u && x.v === c.v), horn = st.units.find(u => u.kind === 'alarmHorn');
+      N.horn = hornUp(st); if (N.mill > 0) N.mill--;
+      if (r >= 2) {
+        const x = on(S.lever); if (x) { if (!N.mill) steps.push({ type: 'say', unit: x, text: 'โม่หมุนแล้ว เสียงของเราถูกกลบ ' + S.mill + ' รอบ', big: true }); N.mill = S.mill; st.log.push(x.name + ' หมุนโม่') }
+        for (const d of S.doors) { const y = !N.barred[d.id] && on(d); if (!y) continue; N.barred[d.id] = 1; st.log.push(y.name + ' ลงกลอน' + d.name); steps.push({ type: 'say', unit: y, text: 'ลงกลอน' + d.name + 'แล้ว ' + Object.keys(N.barred).length + '/' + S.doors.length, big: true }) }
+      }
+      if (!N.horn && !N.told) { N.told = 1; N.n = 0; steps.push({ type: 'say', unit: b, text: 'แตรพังแล้ว เรียกพวกไม่ได้อีก', big: true }); st.log.push('แตรพังแล้ว') }
+      if (!N.horn && S.doors.every(d => N.barred[d.id])) { st.outcome = 'win'; st.wonBy = 'talk'; steps.push({ type: 'say', unit: b, text: 'พอแล้ว! ข้ายอมคุย', big: true }); return }
+      if (!N.horn) return;
+      if (b.woke && r >= 2 && !quietNow(st)) { N.n = Math.min(S.max, N.n + 1); steps.push({ type: 'say', unit: b, text: 'มีคนบุก! เป่าแตรเร็ว!' }); st.log.push(b.name + ' ตะโกน เสียง ' + N.n + '/' + S.max) }
+      if (N.n < S.max) return;
+      N.n = 0; N.blasts = (N.blasts || 0) + 1; st.log.push('แตรดัง'); steps.push({ type: 'say', unit: horn, text: 'แตรดังแล้ว!', big: true });
+      for (const u of st.units) if (u.side === 'monster' && u.hold) u.woke = true;
+      let room = S.cap - st.units.filter(u => u.fromWave && api.alive(u)).length;
+      for (const d of S.doors) { if (N.barred[d.id] || room <= 0) continue; const p = nearestFree(st, d), nu = p && api.mk(S.kind, p, { fromWave: r }); if (!nu) continue; st.units.push(nu); room--; st.log.push('โจรออกมาจาก' + d.name); steps.push({ type: 'spawn', unit: nu, text: 'โจรออกมาจาก' + d.name }) }
+    }
     return {
+      /* a card or companion skill was used (js/flat-battle.js playCombat · allySkill) */
+      onCard(st, rule) { const S = sc.noise; if (!S || !loud(rule) || quietNow(st) || !hornUp(st)) return; const N = st.noise = st.noise || { n: 0, max: S.max, mill: 0, barred: {} }; N.n = Math.min(S.max, N.n + 1); st.log.push('เสียงดัง ' + N.n + '/' + S.max) },
       /* ดาเมจที่บอสได้รับ: ปมหิวยังอยู่ = เหลือ 40% */
       dmgMod(st, tgt, d, notes) {
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
@@ -732,6 +799,7 @@
         if (b && (sc.anchorKind || sc.rootShield) && !rs.length && !st.rootsCut && sc.cutText !== false) { st.rootsCut = true; talk('cut', TK.cut, b); if (sc.cutStun !== false) b.stun = 1; st.log.push(sc.cutLog || ((sc.anchorName || 'ปมหิว') + 'ขาดหมด — ' + (sc.bossName || 'ก้อนหิว') + 'เสียหลัก!')); steps.push({ type: 'say', unit: b, text: sc.cutSay || ('✂ ตัดอาหารมันได้แล้ว — ' + (sc.bossName || 'ก้อนหิว') + 'เสียหลัก! ตอนนี้ฟันมันได้เต็มแรง'), big: true }) }
         if (sc.shore?.roof) { roofTurn(st, r, steps, hu); if (st.outcome) return steps }
         else if (sc.shore && b) { shoreTurn(st, b, r, steps); if (st.outcome) return steps }
+        if (sc.noise && b) { noiseTurn(st, b, r, steps); if (st.outcome) return steps }
         /* คลื่นสัตว์ทมิฬ: ประกาศก่อน 1 รอบ */
         const W = sc.waves; if (W && !(W.needAnchor && !rs.length) && (!W.count || (st.waveN || 0) < W.count)) {
           if (!sc.shore && r >= W.first - 1 && (r - W.first + 1) % W.everyRounds === 0 && r < W.first + W.everyRounds * 9) steps.push({ type: 'say', unit: who, text: sc.waveHint || sc.hints[2] });
@@ -758,6 +826,7 @@
     const start = sc.hero, key = (u, v) => u + ',' + v, vis = new Set([key(start.u, start.v)]), q = [[start.u, start.v]];
     while (q.length) { const [u, v] = q.pop(); for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = u + du, b = v + dv; if (!walk(sc, a, b) || vis.has(key(a, b))) continue; if (Math.abs(cell(sc, a, b).level - cell(sc, u, v).level) > 1) continue; vis.add(key(a, b)); q.push([a, b]) } }
     for (const e of sc.enemies) if (!vis.has(key(e.u, e.v)) && !e.boss) err.push('enemy ' + e.id + ' unreachable from the hero start');
+    if (sc.noise) for (const p of [sc.noise.lever, ...sc.noise.doors]) if (!vis.has(key(p.u, p.v))) err.push('noise spot unreachable ' + p.u + ',' + p.v);
     const boss = sc.enemies.find(e => e.boss);
     if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
     return err;
@@ -772,7 +841,7 @@
     for (const f of FIELDS) if (e[f] != null) o[f] = e[f];
     /* an edit that does not describe a valid square map is ignored (never break the fight for a bad draft) */
     const n = 2 * o.R + 1; if (!Array.isArray(o.map) || o.map.length !== n || o.map.some(r => typeof r !== 'string' || r.length !== n)) return b; return o }
-  const api = { SCENES, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, validate, makeGrid, TILE, FOOT };
+  const api = { SCENES, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, loud, validate, makeGrid, TILE, FOOT };
   root.SetPieces = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

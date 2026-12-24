@@ -23,6 +23,7 @@
     rootHallSoft: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.6 && u < 4, far: 'cave', moss: ['#6f8038', .9], decor: [], lights: [[-5, 0, 1.8, 'warm'], [-1, -4, 1.5, 'warm'], [-1, 4, 1.5, 'warm'], [2, 0, 1.4, 'warm'], [5, 0, 2.6, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },
     railHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.2, far: 'cave', decor: [], lights: [[-5, 0, 1.8, 'warm'], [1, 0, 1.6, 'warm'], [2, -3, 1.4, 'warm'], [3, 3, 1.4, 'warm']] },
     railHallLeak: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.2, far: 'cave', decor: [], lights: [[-5, 0, 1.8, 'warm'], [1, 0, 1.6, 'warm'], [2, -3, 1.4, 'warm'], [3, 3, 1.4, 'warm']] },
+    millStore: { land: 'mine', light: 'mine', pillar: 'mine', cliff: 'ashlar', plank: 1, paved: (u, v, l) => l < 1 && u < 6 && u > -6, path: () => false, far: 'cave', doors: [[3, -5, 0, -1], [3, 5, 0, 1]], decor: [], lights: [[-4, 0, 1.8, 'warm'], [-1, -3, 1.5, 'warm'], [3, -4, 1.7, 'warm'], [3, 4, 1.7, 'warm'], [0, 3, 1.4, 'warm'], [4, 0, 1.8, 'warm']] },
     mouthProp: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
     mouthPropHard: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
     shedSiege: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u) < 1.6 && v > 0, far: 'forest' },
