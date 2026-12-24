@@ -3,13 +3,14 @@
  "note": "The home of Kier the swordsman in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
  "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-kier-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
  "town": { "plan": "fernvale-r18-wild", "at": [61.745, 4.66] },
- "exit": { "u": 0, "v": 4.9, "dir": "SW" },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW", "in": 1.2 },
  "walls": [
   { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
   { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
  ],
  "fires": [[-1.5, 0.6, -3.0]],
  "sizes": {"home-kier-hearth": [2.62, 1.46], "home-kier-bed": [1.51, 2.67], "home-kier-stool": [0.61, 0.61], "home-kier-dummy": [1.37, 1.07], "home-kier-wardrobe": [1.73, 0.89], "weapon-display": [2.17, 0.74], "trunk": [1.4, 0.9], "crate-stack": [1, 1]},
+ "spots": [{"tag": "work", "u": 1.0, "v": -2.5, "face": "SE"}, {"tag": "home", "u": -2.25, "v": -1.5, "face": "SW"}, {"tag": "home", "u": -0.5, "v": 1.0, "face": "SE"}, {"tag": "home", "u": 0.0, "v": -1.0, "face": "SW"}],
  "stations": [
   {"id": "table", "model": "home-kier-table", "u": 1.0, "v": 1.8, "rot": 0, "size": [1.35, 1.35], "door": [1.0, 0.19999999999999996]},
   {"id": "work", "model": "home-kier-swordstand", "u": 2.0, "v": -3.4, "rot": 0, "size": [1.73, 0.8], "door": [2.0, -1.9]}

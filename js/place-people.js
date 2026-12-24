@@ -7,6 +7,7 @@
   'use strict';
   const Q = new URLSearchParams(location.search), L = () => root.VillageLife, CLK = () => root.VillageClock;
   const PLACE = Q.get('kind') || Q.get('place') || '';
+  const HOME = PLACE === 'house' ? Q.get('owner') : '';   /* a villager's home: whose */
   let people = [], lastSync = 0, bubble = null;
   const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h };
   /* is p in this place now? */
@@ -15,6 +16,7 @@
     if (!Lf.present(p, day, hour)) return false;
     let at = null; for (const [a, b, place] of p.sched || []) if (hour >= a && hour < b) { at = place; break }
     if (at === 'home' || at == null) at = p.home || null;
+    if (HOME) return Lf.HOUSE_OF[at || Lf.homeOf(p)] === HOME;
     if (PLACE === 'home') return at === 'home' || at === 'custom-mvqgnp43';
     return at === PLACE;
   }

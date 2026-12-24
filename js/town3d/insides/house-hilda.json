@@ -3,13 +3,14 @@
  "note": "The home of Hilda the grower in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
  "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-hilda-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
  "town": { "plan": "fernvale-r18-wild", "at": [33.725, 48.322] },
- "exit": { "u": 0, "v": 4.9, "dir": "SW" },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW", "in": 1.2 },
  "walls": [
   { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
   { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
  ],
  "fires": [[1.5, 0.6, -3.0]],
  "sizes": {"home-hilda-hearth": [2.62, 1.46], "home-hilda-bed": [1.83, 2.67], "home-hilda-stool": [0.61, 0.61], "home-hilda-churn": [1.5, 0.91], "home-saf-herbdrawers": [2.06, 0.72], "home-hilda-wardrobe": [1.73, 0.89], "sack-pile": [1.12, 0.91], "veg-basket": [1.02, 1.02], "fruit-crate": [0.91, 0.84]},
+ "spots": [{"tag": "work", "u": 3.75, "v": -0.5, "face": "NE"}, {"tag": "home", "u": 0.75, "v": -1.5, "face": "SW"}, {"tag": "home", "u": 2.5, "v": 0.75, "face": "NW"}, {"tag": "home", "u": -1.0, "v": 0.0, "face": "SE"}],
  "stations": [
   {"id": "table", "model": "home-hilda-table", "u": 1.2, "v": 1.8, "rot": 0, "size": [2.11, 1.16], "door": [1.2, 0.19999999999999996]},
   {"id": "work", "model": "home-hilda-harvest", "u": 4.6, "v": -2.9, "rot": 0, "size": [2.13, 1.37], "door": [4.6, -1.3]}
