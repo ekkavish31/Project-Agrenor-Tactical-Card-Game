@@ -273,7 +273,7 @@
   /* the area's painted backdrop (assets/scenes), cover-fitted, softened and darkened so the floating field stays the focus */
   const BG = { forest: 'bg_forest', grass: 'bg_forest', hills: 'bg_quarry', swamp: 'bg_swamp', snow: 'bg_frost', sand: 'bg_coast' }, bgCache = {};
   function backdrop(g, w, h, biome, poi, night) {
-    const n = poi === 'ruin' ? 'bg_ruins' : poi === 'mine' ? 'bg_mine' : BG[biome] || 'bg_forest', im = want(n); if (!loaded(im)) return false;
+    const n = poi === 'ruin' ? 'bg_ruins' : poi === 'mine' ? 'bg_mine' : BG[biome] || 'bg_forest', im = want(n); if (!loaded(im)) return false; if (!w || !h) return true;   // the warm battle page waits in a hidden frame of no size: nothing to paint, and drawing an empty canvas throws every frame
     const k = n + w + 'x' + h + night; let c = bgCache[k];
     if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'), sc = Math.max(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * sc, ih = im.naturalHeight * sc;
       q.filter = 'blur(5px) saturate(.9)'; q.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); q.filter = 'none';
