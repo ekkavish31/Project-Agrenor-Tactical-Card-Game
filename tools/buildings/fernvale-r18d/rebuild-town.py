@@ -25,7 +25,10 @@ SPECIAL.update({f'building-{k}-{t}':(b,t,f'{o}-{t}') for k,b,o,ts in (('forge','
 SPECIAL.update({f'building-{m}':('towns3',a,'Town-'+a) for m,a in (('lakenhold-museum','museum'),('lakenhold-arcane-tower','arcane-tower'),('willowshore-ferry-shelter','ferry-shelter'))})
 SPECIAL.update({'building-'+k:('regional_houses',k,'Kit-'+k) for k in ('tal-bay','tal-semi')})
 # the master house of each realm outside Talchor (builders/realms_r20.py, docs/ART-MASTER-REALMS-TH.md)
-SPECIAL.update({'building-'+k:('realms_r20',k,'Kit-'+k) for k in 'nul-granite nir-balcony nol-flat ura-veranda pal-narrow'.split()})
+REALM=('nul-granite nul-loghouse nul-porch nul-tall nul-house nir-balcony nir-clapboard nir-pilehouse nol-flat nol-courtyard nol-tilehouse '
+ 'ura-veranda ura-longhouse ura-twostorey ura-granary-home pal-narrow pal-warehouse-home pal-corner pal-merchant pal-captain pal-step').split()
+REALM+=[f'{k}-{t}' for k in ('inn','shop','market','hall') for t in 'nulasa nirasa nolasa palasa vinehollow haven'.split() if (k,t)!=('market','vinehollow')]
+SPECIAL.update({'building-'+k:('realms_r20',k,'Kit-'+k) for k in REALM})
 REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]

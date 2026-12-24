@@ -1,4 +1,4 @@
-/* v98.1604 · FREE CAMERA for the 3D town (user, 23 Dec 2026: turn the view by hand, no more 90° buttons).
+/* v98.1606 · FREE CAMERA for the 3D town (user, 23 Dec 2026: turn the view by hand, no more 90° buttons).
    Drag the scene (mouse: any button · touch: one finger) = turn and tilt the camera · a press that does not move stays a click / tap.
    Two fingers on the scene = pinch zoom (js/touch.js), never a turn. A finger on the joystick does not count, so one thumb walks while the other turns.
    Loads BEFORE js/shift-walk.js, js/town-npcs.js and js/town-quest.js: those stop pointer events they use, and this file must see every press and release.

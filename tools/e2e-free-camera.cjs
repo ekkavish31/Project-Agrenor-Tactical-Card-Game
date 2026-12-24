@@ -1,5 +1,5 @@
 /* node tools/e2e-free-camera.cjs [--shots <dir>]
-   v98.1604 · the free camera of the 3D town (js/town-orbit.js · village-3d.html), with real mouse input:
+   v98.1606 · the free camera of the 3D town (js/town-orbit.js · village-3d.html), with real mouse input:
    a drag turns and tilts within the limits and never walks · a click still walks to the spot under it, at any angle · keys walk along the screen ·
    the hero keeps facing the same way on the ground while the view turns · Q / R and the turn buttons are gone ·
    the view is kept in the temporary save. Software WebGL: the models are hidden (V3D.lite) except for the pictures. Not in tools/run-tests.sh. */

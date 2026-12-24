@@ -1,7 +1,7 @@
 // Camera-turn control for the 3D town pages (17 Dec 2026, user: "add 4-way map rotation like the battle map").
 // The same HUD pieces as the battle field (js/field-host.js #fieldCompass, css/hud-art.css): turn-left button, compass
 // (frame + rose that turns with the view, N marker), turn-right button, bottom right. Q / R turn too (the page wires keys).
-// v98.1604 · { free: true, reset }: the freely turned camera of the 3D town. No buttons: the rose follows the view, a click on it calls reset().
+// v98.1606 · { free: true, reset }: the freely turned camera of the 3D town. No buttons: the rose follows the view, a click on it calls reset().
 // makeCompass(onTurn) → { el, sync(quarterTurns) }; onTurn(+1 | −1) is called by the buttons.
 
 export function makeCompass(onTurn, { free = false, reset } = {}) {
