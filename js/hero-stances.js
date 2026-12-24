@@ -20,7 +20,7 @@
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1572', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1589', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
@@ -100,15 +100,15 @@
   }
   const ACTION = { cast: { file: 'cast/cast-{d}-{n}', frames: 2, holds: 'long' }, victory: { file: 'victory/victory-{d}-{n}', frames: 2, holds: 'one-hand' } };
   const ACT_ANCHOR = {
-    'cast-1:SW': { x: .4589, y: .5318, a: -33 }, 'cast-2:SW': { x: .2255, y: .4358, a: -71 }, 'victory-2:SW': { x: .3273, y: .1858, a: 53 },
-    'cast-1:NE': { x: .6316, y: .5057, a: 29 }, 'cast-2:NE': { x: .4926, y: .5294, a: 67 }, 'victory-2:NE': { x: .7164, y: .1642, a: -61 }
+    'cast-1:SW': { x: 0.4523, y: 0.4669, a: -33 }, 'cast-2:SW': { x: 0.1816, y: 0.3555, a: -71 }, 'victory-2:SW': { x: 0.3135, y: 0.1257, a: 53 },
+    'cast-1:NE': { x: 0.6553, y: 0.428, a: 29 }, 'cast-2:NE': { x: 0.4913, y: 0.4559, a: 67 }, 'victory-2:NE': { x: .7164, y: .1642, a: -61 }
   };
   /* v98.1544 · where a spell gathers in each casting picture (x, y = 0–1 of the 384 frame): the orb over the palm · the wand's tip · the front fist · the open hand of the tome cast.
      Read off the pictures. A long weapon (staff / spear) uses its own head instead: js/town-battle.js notePalm. */
   const PALM = {
     'stance/orb-sw': [.303, .322], 'stance/orb-ne': [.695, .323], 'cast/orb-cast-sw': [.250, .234], 'cast/orb-cast-ne': [.724, .253],
     'stance/wand-sw': [.282, .292], 'stance/wand-ne': [.727, .286], 'cast/wand-cast-sw': [.175, .243], 'cast/wand-cast-ne': [.784, .229],
-    'cast/cast-sw-1': [.370, .404], 'cast/cast-ne-1': [.672, .410], 'cast/cast-sw-2': [.200, .428], 'cast/cast-ne-2': [.815, .400],
+    'cast/cast-sw-1': [0.3492, 0.3186], 'cast/cast-ne-1': [0.703, 0.315], 'cast/cast-sw-2': [0.152, 0.3465], 'cast/cast-ne-2': [0.8717, 0.3033],
     'cast/tome-cast-sw': [.290, .268], 'cast/tome-cast-ne': [.748, .206]
   };
   /* the point as it appears on screen (mirrored with the picture) or null */
