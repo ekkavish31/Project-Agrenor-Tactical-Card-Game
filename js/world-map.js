@@ -54,7 +54,7 @@
   function healParty(f) { for (const p of S.party) p.hp = Math.min(p.max, f >= 1 ? p.max : p.hp + Math.round(p.max * f)) }
   function fresh(seed) {
     world = G.generate(seed);
-    S = WS.bind({ worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
+    S = WS.bind({ placeRev: 2, worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
     reveal(); save();
   }
   /* v98.612 · a save made at another hex scale (S.worldScale, 1 when missing) is converted: position, previous hex, trail, cleared fights and the explored hexes (a new hex counts as explored when the
@@ -83,10 +83,22 @@
     if (!ok(S.pos)) { let best = null, bd = 1e9; for (const t of Object.values(world.tiles)) { if (!ok(t)) continue; const d = G.dist(t, S.pos); if (d < bd) { bd = d; best = t } } if (best) { S.pos = { c: best.c, r: best.r }; S.prev = null; save() } }
     for (const b of S.bounties || []) { if (b.c == null) continue; if (!ok(b) || tile(b.c, b.r).poi) { b.c = null; b.r = null } }
   }
+  /* v98.1593 · Fernvale, Deepcairn, Nirasa and the wolf den moved on the map (lore v15 · creator 23 Dec 2026). A save from before: whoever stood in one of
+     them still stands in it, places already found are shown again at their new spot, and a way being walked is dropped. */
+  const MOVED = { home: [154, 90], den: [135, 51], deepcairn: [132, 46], nirasa: [66, 154] };
+  function movePlaces() {
+    if (S.placeRev === 2) return; S.placeRev = 2; if (world.real !== 'norchorthal' || window.WorldScale?.geo?.k !== 2 || window.WorldScale.lore) return;
+    for (const [id, [c, r]] of Object.entries(MOVED)) {
+      const to = id === 'home' ? world.home : [...world.dests, ...world.towns].find(t => t.id === id); if (!to) continue;
+      if (S.known?.[K(c, r)]) for (const [a, b] of G.within(to.c, to.r, 3 * SCx)) S.known[K(a, b)] = 1;
+      if (S.pos.c === c && S.pos.r === r) { S.pos = { c: to.c, r: to.r }; S.prev = null; S.trail = [K(to.c, to.r)] }
+    }
+    save();
+  }
   function load() {
     if (Q.get('new') === '1') { fresh(+Q.get('seed') || undefined); history.replaceState(null, '', location.pathname); return }
     try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && s.seed != null && (s.map || 'random') !== (G.generate.real || 'random')) { /* v95.22: an old random-map save moves to Nor'Chorthal: same seed, finished destinations kept, back at Fernvale */ fresh(s.seed); S.done = s.done || {}; S.dest = S.done[s.dest] ? null : s.dest || null; S.log = ['— แผนที่ใหม่: ดินแดน Nor\'Chorthal —']; reveal(); save(); adoptVillage(); adoptLeads(); return }
-      if (s && s.seed != null && (!Q.get('seed') || +Q.get('seed') === s.seed)) { world = G.generate(s.seed); S = WS.bind(s); S.done ??= {}; S.log ??= []; convertSave(); fitLand(); adoptVillage(); adoptLeads(); reveal(); return } } catch (e) { }
+      if (s && s.seed != null && (!Q.get('seed') || +Q.get('seed') === s.seed)) { world = G.generate(s.seed); S = WS.bind(s); S.done ??= {}; S.log ??= []; convertSave(); movePlaces(); fitLand(); adoptVillage(); adoptLeads(); reveal(); return } } catch (e) { }
     fresh(+Q.get('seed') || undefined);
   }
   function save() { WS.writeWorld(S) }
