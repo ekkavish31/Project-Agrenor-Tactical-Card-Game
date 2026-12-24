@@ -89,7 +89,7 @@ import { R20_TOWNS } from './js/town3d/layouts/talchor.js';
 import { R18_MODELS } from './js/town3d/r18-models.js';
 import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
-import { sculptPieces, clayUrl, PIECES, REALM_PIECES } from './js/town3d/clay-sculpt.js';
+import { sculptPieces, clayUrl, PIECES } from './js/town3d/clay-sculpt.js';
 import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { makeScape } from './js/town3d/scape.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
@@ -114,9 +114,7 @@ const lay = TLY ? TLY.layout : await loadLayout('fernvale');
 // 22 Dec 2026 · Fernvale's R18 look (approved in fernvale-r18d-review.html): its own plan, models (assets/village-town/3d-r18) and ground dressing
 // (js/town3d/r18.js). The older look stays behind ?r18=0 or localStorage fernvale-art-v1 = classic. ?farm=repaired shows the heroes' farm rebuilt.
 const AT_FARM = Q.get('at') === 'farm';   // opened to work on the home farm (js/home-farm.js URL): the farm is part of the R18 town
-const REALM_PREVIEW = !!TM && !R20_TOWNS.has(TID) && Q.get('r20') === 'preview';   // 24 Dec 2026: a town outside Talchor with the R20 camera and its realm's sample house
-if (REALM_PREVIEW) PIECES.push(...REALM_PIECES);
-const R18 = (!TM || R20_TOWNS.has(TID) || REALM_PREVIEW) && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
+const R18 = (!TM || R20_TOWNS.has(TID)) && !Q.has('replan') && !Q.has('seed') && (AT_FARM || (Q.has('r18') ? Q.get('r18') !== '0' : (() => { try { return localStorage.getItem('fernvale-art-v1') !== 'classic' } catch { return true } })()));
 const SCULPT = R18 && (Q.has('sculpt') ? Q.get('sculpt') !== '0' : !LOW);   // R20 (23 Dec 2026): the item shop and what stands round it sculpted as clay, piece by piece (js/town3d/clay-sculpt.js) · ?sculpt=0 or the low setting = the R18 models
 const planUrl = TM ? 'js/town3d/layouts/plans/' + TID + '.json' : R18 ? 'js/town3d/layouts/fernvale-r18-' + (Q.get('farm') === 'repaired' ? 'repaired' : 'wild') + '.json' : 'js/town3d/layouts/fernvale-plan.json';
 const PLAN = Q.has('replan') || Q.has('seed') ? null : await fetch(planUrl + '?v=' + (Q.get('v') || '')).then(r => r.ok ? r.json() : null).catch(() => null);

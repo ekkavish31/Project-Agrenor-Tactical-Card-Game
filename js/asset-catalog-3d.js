@@ -116,7 +116,7 @@
     { id: 'building-house-hero-a', role: 'house', group: 'house-hero', place: ['street', 'yard-home'], only: ['fernvale'], note: "the heroes' home · built by tools/buildings/hero_house.py (Hotel parts, 18 Dec), not the kit recipe; its yard is HERO_YARD in layouts/fernvale.js" },
     { id: 'building-house-hero-b', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
     { id: 'building-house-mira-a', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'] },
-    { id: 'building-house-mira-b', role: 'house', group: 'house', place: ['street', 'garden', 'waterfront'], style: ['palfren', 'talchor'], biome: ['coast', 'lake'], note: 'plaster + blue slate · harbour' },
+    { id: 'building-house-mira-b', role: 'house', group: 'house', place: ['street', 'garden', 'waterfront'], style: ['talchor'], biome: ['coast', 'lake'], note: 'plaster + blue slate · harbour' },
     /* batch 13 · homes and chapels so generated towns stop repeating (kit.py recipes, no single 2D source; tools/town theme.js) */
     { id: 'building-cottage-green', role: 'house', group: 'house', place: ['street', 'yard-home', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['hamlet', 'village', 'town'], note: 'stone cottage · green tile · ivy' },
     { id: 'building-cottage-timber', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['hamlet', 'village', 'town'], note: 'small half-timber cottage · steep red tile' },
@@ -124,12 +124,12 @@
     { id: 'building-house-plaster-green', role: 'house', group: 'house', place: ['street'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'two storeys · plaster upper · green tile · porch' },
     { id: 'building-farmhouse-long', role: 'house', group: 'house', place: ['street', 'farm', 'yard-home'], biome: ['temperate', 'plain', 'forest', 'lake'], tier: ['hamlet', 'village'], note: 'long timber farmhouse with an open shed' },
     { id: 'building-house-shopfront', role: 'house', group: 'house', place: ['street', 'market'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'home over a small shop · green awning' },
-    { id: 'building-cottage-blue', role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['talchor', 'palfren'], biome: ['lake', 'coast'], note: 'stone cottage · blue slate · porch' },
-    { id: 'building-house-blue-half', role: 'house', group: 'house', place: ['street', 'waterfront'], style: ['talchor', 'palfren'], biome: ['lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'half-timber · blue slate' },
+    { id: 'building-cottage-blue', role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['talchor'], biome: ['lake', 'coast'], note: 'stone cottage · blue slate · porch' },
+    { id: 'building-house-blue-half', role: 'house', group: 'house', place: ['street', 'waterfront'], style: ['talchor'], biome: ['lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'half-timber · blue slate' },
     { id: 'building-north-cottage', role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['hamlet', 'village', 'town', 'camp'], note: 'grey stone · snowy slate' },
-    { id: 'building-north-house', role: 'house', group: 'house', place: ['street'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['village', 'town', 'capital'], note: 'two storeys · snowy red tile' },
+    { id: 'building-north-house', role: 'house', group: 'house', place: ['street'], style: ['talchor'], biome: ['snow', 'mine'], tier: ['village', 'town', 'capital'], note: 'two storeys · snowy red tile' },
     { id: 'building-north-longhouse', role: 'house', group: 'house', place: ['street', 'yard-work', 'farm'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['hamlet', 'village', 'town', 'camp'], note: 'long stone house · open shed · slate' },
-    { id: 'building-north-tall', role: 'house', group: 'house', place: ['street'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['town', 'capital'], note: 'tall all-stone house · dark slate' },
+    { id: 'building-north-tall', role: 'house', group: 'house', place: ['street'], style: ['talchor'], biome: ['snow', 'mine'], tier: ['town', 'capital'], note: 'tall all-stone house · dark slate' },
     { id: 'building-log-cabin', role: 'house', group: 'house', place: ['street', 'forest-edge', 'yard-home'], biome: ['forest', 'mine', 'snow'], tier: ['hamlet', 'village', 'camp'], note: 'small log cabin · green tile · porch' },
     { id: 'building-log-house', role: 'house', group: 'house', place: ['street', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['hamlet', 'village', 'camp'], note: 'log house · two dormers' },
     { id: 'building-log-lodge', role: 'house', group: 'house', place: ['street', 'forest-edge'], biome: ['forest', 'temperate'], tier: ['hamlet', 'village', 'town', 'camp'], note: 'log ground floor · plaster upper storey · porch' },
@@ -141,6 +141,9 @@
     { id: 'building-deepcairn-inn', role: 'inn', group: 'inn-north', biome: ['snow', 'mine'], tier: ['village', 'town'], src: 'village-town/buildings/towns/deepcairn-inn.webp' },
     { id: 'building-deepcairn-hall', role: 'hall', group: 'hall', biome: ['snow', 'mine'], tier: ['village', 'town'], max: 1, src: 'village-town/buildings/towns/deepcairn-hall.webp' },
     { id: 'building-deepcairn-miner', role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['hamlet', 'village', 'town', 'camp'], src: 'village-town/buildings/towns/deepcairn-miner-home.webp' },
+    /* R20 · the town hall of each town outside Talchor in its realm's master art (docs/ART-MASTER-REALMS-TH.md · builders/realm_*.py) */
+    ...[['haven', 'palfren'], ['nulasa', 'nuleth'], ['nirasa', 'nirtal'], ['nolasa', 'noluth'], ['palasa', 'urathal'], ['vinehollow', 'urathal']]
+      .map(([t, style]) => ({ id: 'building-hall-' + t, role: 'hall', group: 'hall', style: [style], only: [t], max: 1, note: 'town hall · ' + style + ' master art' })),
     { id: 'building-northgate-hall', role: 'hall', group: 'hall', biome: ['snow', 'mine'], tier: ['town', 'capital'], max: 1, src: 'village-town/buildings/towns/northgate-hall.webp' },
     { id: 'building-northgate-depot', role: 'warehouse', group: 'warehouse', place: ['street', 'gate', 'yard-work'], style: ['talchor', 'nuleth'], biome: ['snow', 'mine'], tier: ['town', 'capital', 'camp'], src: 'village-town/buildings/towns/northgate-depot.webp' },
     /* batch 3 · Lakenhold (lake capital), Thornwatch (forest camp), Talmir (river-ford fort), Willowshore (lake village), the mills */
@@ -185,10 +188,12 @@
       ['nir-pilehouse', 'raised on dark timber piles · long porch · stair']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['nirtal'], biome: ['lake', 'coast', 'swamp', 'temperate'], note })),
     ...[['pal-narrow', 'three storeys · gable to the street · hoist beam · loading doors'], ['pal-warehouse-home', 'twin gables · loading arch · warehouse mark'],
-      ['pal-corner', 'corner tower wing with hip roof + two-storey wing']]
+      ['pal-corner', 'corner tower wing with hip roof + two-storey wing'], ['pal-merchant', 'white stepped gable · warm tile · merchant front'],
+      ['pal-captain', 'low white house · stepped gable · captain\'s porch'], ['pal-step', 'narrow white house · stepped gable to the street']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'market'], style: ['palfren'], biome: ['coast', 'lake'], tier: ['village', 'town', 'capital'], note })),
     ...[['nul-granite', 'granite + log upper · very steep snowy slate · wind porch'], ['nul-loghouse', 'long two storeys · snow dormers · woodpile shelter'],
-      ['nul-porch', 'single storey granite · steep slate down low · gabled wind porch']]
+      ['nul-porch', 'single storey granite · steep slate down low · gabled wind porch'],
+      ['nul-tall', 'tall granite + log upper · steep snowy roof'], ['nul-house', 'two storeys · logs on granite · snow-kick eaves']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['nuleth'], biome: ['snow', 'mine'], note })),
     { id: 'building-tal-semi', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'semi-detached pair cottage · two doors · red tile' },
     { id: 'building-tal-bay', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake'], note: 'stone + half-timber · two-storey bay window · green tile hip' },
