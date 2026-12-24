@@ -7,7 +7,7 @@ description: สร้างหรือปรับภายในสถาน�
 
 An inside map is a sub-map of `village-place.html?place=<id>`: the hero walks in it, uses services and leaves by the door.
 This skill replaces what is **drawn** with an R20 3D room. The page keeps every rule: walking, services, vendors, villagers, saves.
-The finished examples are the Fernvale market, forge, hero's home and guild: `village-place.html?place=market|forge|home|guild`. Read their files before starting another.
+The finished examples are the Fernvale market, forge, hero's home, guild, inn and temple: `village-place.html?place=market|forge|home|guild|inn|temple`. Read their files before starting another.
 
 ## Rules the user set (22-23 Dec 2026)
 
@@ -30,7 +30,7 @@ The finished examples are the Fernvale market, forge, hero's home and guild: `vi
 | `js/place-3d.js` | joins the room to the page; `LAYOUT` maps a place id to its layout file |
 | `village-place.html` | `PLACES_3D` lists the places that open in 3D |
 | `tools/buildings/fernvale-r18d/builders/inside_kit.py` | rounded helpers: slab, awning, counter, lantern, sack, barrel, basket, flowers, cloth, sword … |
-| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_guild.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home, hall = guild) |
+| `…/builders/inside_market.py`, `inside_forge.py`, `inside_home.py`, `inside_guild.py`, `inside_inn.py`, `inside_temple.py`, `inside_hall.py`, `inside_walls.py` | furniture and floor of each place; flagstone floor and wall ornaments; walls (arcade = market, stone = forge, cottage = home, hall = guild, one manner each for the inn and the temple) |
 | `tools/buildings/fernvale-r18d/inside-build.py` | builds the R18 models (source, `.site.json`, stand-in) into `assets/village-town/inside-r18/` |
 | `tools/buildings/clay/claypieces.py` | sculpts them into R20 clay models for `assets/village-town/inside-r20/` |
 | `tools/check-inside-map.cjs` | measures, walks and photographs the result |
@@ -94,6 +94,11 @@ Before the pull request, put the two rooms side by side in one picture and look.
 - **Check that the town's door leads to the room** (`e2e-inside-3d.cjs --only 1 --place <id>`). Doors of editor places and of every place outside `CORE` in `js/village-town-bridge.js` open `place-interior.html`. That page has the conversation window (gifts, recruiting, hired work): add the place to `PLACES` in `js/place-talk.js`, or these are lost.
 - Wall tops: everything above 4.7 m is cut off by the clipping plane of `inside.js`. Heights in the builder are stretched by 1.109, so keep `HALL.H` + roof tiles at 4.2 m or less (the inn: H 3.88) or the coping is cut to shreds.
 - A thin cloth or paper with a back throws its shadow on itself (dark squares). Use one skin (`sheet` in `inside_guild.py`) or `hangcloth(…, thick=.02)`. Rugs lie at .05 m or more, or floor stones come through.
+- Smooth stone (marble, clean plaster) looks dirty with the usual rough skin: build it with `SKIN = 'N'` (`inside_hall.py`) and draw the block joints.
+  White frames and pale floors burn out in daylight: choose them a tone darker than they should look.
+- Panels, reliefs and floor inlays that lie in the same plane as what is behind them flicker or break up: raise them. Look at a close picture, not only the whole room.
+- `js/place-talk.js` is loaded only for the places listed in `village-place.html`: add the new one, or its services do nothing (`e2e-inside-3d.cjs --only 6` shows the pattern for the temple).
+- Do not run `tools/scan-asset-usage.cjs` with a short time limit: when it is stopped midway it writes poor data to `data/asset-usage.js`.
 - Game pages rewrite every `<img>` address, so the atlas is fetched by hand in `inside.js`. Textures are the shared `village-town/3d-r18/r18-atlas/*.webp`.
 - Test browsers (`navigator.webdriver`) get 2D unless they ask with `?view=3d` or `fernvale-view-v1` = '3d'.
 - `assets/village-town/r18d-review/` is left out of the published site. Never point the game at it; ship from `inside-r20/`.
