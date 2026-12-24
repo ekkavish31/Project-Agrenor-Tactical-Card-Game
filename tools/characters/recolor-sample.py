@@ -11,7 +11,7 @@ import os, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/village-town/')
+A = os.path.join(os.environ.get('ASSETS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets')), 'village-town/')
 def picture(k): return A + (f'vendors/{k}-sw.webp' if k in ('f1', 'f2', 'f3', 'g1', 'g4') else f'npc/{k}/sw-stand.webp')
 ss=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 # cell px of hg.png: origin per picture, 4 px = 1 canvas px. hair = polygons; skip = polygons kept (eyes, mouth); hi = L where skin begins
