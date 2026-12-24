@@ -75,7 +75,7 @@
   /* ---------- words ---------- */
   function typeLine(c) { const a = c.attr || {}; return c.family === 'enemy' ? [a.title || '', a.rank && a.rank !== 'ทั่วไป' ? a.rank : '', a.title ? '' : c.type].filter(Boolean).slice(0, 2).join(' · ') : c.type || '' }
   /* the sentence on the card: the creator's own (paperText) or the short line the card already has. The old "effects" of combat cards repeat numbers that the rules have moved on from, so they are not used. */
-  const SAID = /^(ในสนามรบ: ?)?(ฟื้น ?(HP|แรง) ?\d+( และแรง \d+)?|ได้เกราะกันความเสียหาย \d+|.*ความเสียหาย \d+)$/; // an item sentence that only repeats the numbers in the row
+  const SAID = /^(ในสนามรบ: ?)?((ฟื้น ?)?(HP|แรง) ?\d+( และแรง \d+)?|ได้เกราะกันความเสียหาย \d+|.*ความเสียหาย \d+)$/; // an item sentence that only repeats the numbers in the row
   function baseText(c) {
     if (c.family === 'action') return c.main?.label || '';
     if (c.family === 'move') return moveOf(c)?.note || (c.effects || [])[0] || '';
@@ -92,12 +92,18 @@
     const fit = a.fit || (['enemy', 'unit'].includes(c.family) ? 'contain' : 'cover');
     const pic = src ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy" style="object-fit:${fit};transform:translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale || 1) * (a.flipX ? -1 : 1)},${a.scale || 1})">` : `<span class="cf-noart">${opt.noArt || 'ยังไม่มีภาพ'}</span>`;
     return `<div class="cface${opt.mini ? ' mini' : ''}" data-card="${esc(c.id)}"><div class="cf-art">${pic}</div><img class="cf-paper" src="${DIR + paper}.webp" alt="" draggable="false">${PAPERS.includes(el) ? `<img class="cf-seal" src="assets/cards/elements/${el}.webp" alt="" draggable="false">` : ''}
- <div class="cf-name"><span>${esc(c.name)}</span></div>${k === '' || k == null ? '' : `<div class="cf-cost" title="แรงที่ใช้">${esc(k)}</div>`}<div class="cf-type"><span>${esc(T)}</span></div>
+ <div class="cf-name"><span>${esc(c.name)}</span></div>${k === '' || k == null || opt.mini && !+k ? '' : `<div class="cf-cost" title="แรงที่ใช้">${esc(k)}</div>`}<div class="cf-type"><span>${esc(T)}</span></div>
  <div class="cf-stats"><span>${stats(c).map(([s, v]) => `<b>${sym(s)}${esc(v)}</b>`).join('')}</span></div><div class="cf-text"><div>${L.map(x => `<p>${rich(x)}</p>`).join('')}</div></div></div>`;
   }
   const back = () => `<div class="cface cf-back"><img class="cf-paper" src="${DIR}back.webp" alt="หลังการ์ด" draggable="false"></div>`;
   function fit(el) {
     el.querySelectorAll('.cf-name,.cf-type,.cf-stats,.cf-text').forEach(b => { const x = b.firstElementChild; if (!x || !b.clientWidth) return; b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize), n = 0; while ((x.scrollWidth > b.clientWidth + 1 || x.offsetHeight > b.clientHeight + 1) && n++ < 30) { f *= .95; b.style.fontSize = f + 'px' } b.dataset.shrunk = n });
+  }
+  /* v98.1622 · every face that comes onto the page is fitted by itself, and again when its size changes (a closed window has no size yet), so the many places that print a card need no extra call */
+  if (root.MutationObserver && root.ResizeObserver) {
+    let due = false; const ro = new ResizeObserver(L => L.forEach(e => e.contentRect.width && fit(e.target)));
+    const look = () => { due = false; document.querySelectorAll('.cface:not([data-fit])').forEach(e => { e.dataset.fit = 1; ro.observe(e) }) };
+    new MutationObserver(M => { if (!due && M.some(m => m.addedNodes.length)) { due = true; requestAnimationFrame(look) } }).observe(document, { childList: true, subtree: true });
   }
   const api = { html, back, fit, stats, extras, element, cost, text, baseText, sym, SYMBOLS, ruleOf };
   root.CardFace = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
