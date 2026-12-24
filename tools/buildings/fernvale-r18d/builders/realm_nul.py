@@ -75,9 +75,9 @@ def logs(b,z0,H,wins,gaps={},shut=True):
  for i,f in enumerate('SENW'):
   L=side(b,f);w=wins.get(f,[]);logwall(L,z0+.16,H+.1,LOG,CUT,[(x-.36,x+.36,z-.5,z+.5) for x,z in w]+gaps.get(f,[]),.34,i%2)
   for x,z in w:lightlog(x,z,shut=shut)
-def steep(b,H,a=0,s=1.60,over=(.875,.75),attic=True,sides=None,drifts=True,beam=True):
+def steep(b,H,a=0,s=1.60,over=(.875,.75),attic=True,sides=None,drifts=True,beam=True,tile=.36):
  """the straight 58° slates with the snow-kick eave, log gables, snow and the notched ridge beam; ridge along y (a = 0) or x (1). Leaves the frame on the roof"""
- W,D=middle(b,a);p=roof_on(Kick,W+2*over[0],D+2*over[1],W/2,H,s,.36,(DK,LOG[1],LOG[3],DK,IRON))
+ W,D=middle(b,a);p=roof_on(Kick,W+2*over[0],D+2*over[1],W/2,H,s,tile,(DK,LOG[1],LOG[3],DK,IRON))
  for f in sides or ends(a):
   L=side(b,f);infill(L,H,under(p,D/2),DK);hole=[(-.36,.36,H+.62,H+1.62)] if attic else []
   logwall(L,H+.1,H+s*W/2+.3,LOG,CUT,hole,0,0,half(under(p,D/2,.24),L))

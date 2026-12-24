@@ -2,18 +2,18 @@
 from town_kit import *
 from realm_nul import *
 import realm_nul as M
-def ground(b,z0,z1,wins,gaps={},foot=True,row=.39):
+def ground(b,z0,z1,wins,gaps={},foot=True,row=.39,sides='SENW'):
  """granite storey at any height with deep windows"""
  body(b,z0,z1,G[0]);zc=(z0+z1)/2+.12
- for f in 'SENW':
+ for f in sides:
   L=side(b,f);xs=wins.get(f,[]);gp=gaps.get(f,[]);holes=[(x-.5,x+.5,zc-.65,zc+.75) for x in xs]+[(p,q,z0,t) for p,q,t in gp];a=z0
   if foot:courses(L,z0,z0+.42,.42,.95,G2,[(p,q,z0,z0+.42) for p,q,_ in gp],.30,-.08);a+=.42
-  courses(L,a,z1,row,.74,G,holes,.18,-.04);quoins(L,a,z1,G2);box(0,-.10,z1+.07,L+.42,.40,.17,G2[1])
+  courses(L,a,z1,row,.74*row/.39,G,holes,.18,-.04);quoins(L,a,z1,G2);box(0,-.10,z1+.07,L+.42,.40,.17,G2[1])
   for x in xs:deep(x,zc)
 def belltower():
  """Nulasa · the dawn bell: a granite tower in two steps, an open log belfry with the great bronze bell under a steep slate roof"""
  axis();paving(-4.2,4.2,-4.2,4.2,.17,G2,.8,.17);deck(0,0,8.4,8.4,.17)
- b=(-2.55,2.55,-2.55,2.55);u=(-2.15,2.15,-2.15,2.15);H1,H2,H=4.1,8.3,11.0
+ b=(-2.55,2.55,-2.55,2.55);u=(-2.15,2.15,-2.15,2.15);H1,H2,H=4.1,8.0,11.4
  ground(b,.17,H1,{'E':[0],'N':[0],'W':[0]},{'S':[(-.68,.68,2.75)]});place('wall',0,0,5.6,5.6)
  side(b,'S');lift(.17,crimson_door,0,1.3,2.2);lift(.17,lintel,0,1.0,2.55);box(0,-.45,.25,2.0,.7,.17,G2[1])
  ground(u,H1+.15,H2,{f:[0] for f in 'SENW'},{},False)
@@ -62,11 +62,11 @@ def barracks():
 def palacewing():
  """Nulasa · a wing of the stone palace: two granite storeys between corner pavilions, steep slates, bronze lamps; the same from both ends, so it stands on either side"""
  b=(-7.4,7.4,-3.2,3.2);H1,H=3.3,6.3
- ground(b,0,H1,{'S':[-5.2,-3.2,3.2,5.2],'N':[-5.2,-2.6,0,2.6,5.2]},{'S':[(-1.0,1.0,2.75)]});ground(b,H1+.15,H,{'S':[-5.2,-3.2,-1.1,1.1,3.2,5.2],'N':[-5.2,-2.6,0,2.6,5.2]},{},False)
- p=steep(b,H,1,1.45,(.8,.2),False,'',True,False)
- for y in (-4.2,0,4.2):middle(b,1);dormer(p,1,y,.42,1.35,1.2);middle(b,1);dormer(p,-1,y,.42,1.35,1.2)
+ ground(b,0,H1,{'S':[-5.2,-3.2,3.2,5.2],'N':[-5.2,-2.6,0,2.6,5.2]},{'S':[(-1.0,1.0,2.75)]},True,.48,'SN');ground(b,H1+.15,H,{'S':[-5.2,-3.2,-1.1,1.1,3.2,5.2],'N':[-5.2,-2.6,0,2.6,5.2]},{},False,.48,'SN')
+ p=steep(b,H,1,1.45,(.8,.2),False,'',True,False,.50)
+ for y in (-4.2,0,4.2):middle(b,1);dormer(p,-1,y,.42,1.35,1.2)
  for k in (-1,1):
-  q=(k*8.7-2.0,k*8.7+2.0,-4.3,4.3);w={'S':[0],'E':[-2.3,0,2.3],'N':[0],'W':[-2.3,0,2.3]};ground(q,0,H1,{**w,'EW'[(k+1)//2]:[-3.75]});ground(q,H1+.15,H+.7,{**w,'EW'[(k+1)//2]:[-3.75]},{},False);steep(q,H+.7,0,1.75,(.75,.65));place('wall',k*8.7,0,4.3,8.9)
+  q=(k*8.7-2.0,k*8.7+2.0,-4.3,4.3);w={'S':[0],'E':[-2.3,0,2.3],'N':[0],'W':[-2.3,0,2.3]};w['EW'[(k+1)//2]]=[];ground(q,0,H1,w,{},True,.48);ground(q,H1+.15,H+.7,w,{},False,.48);steep(q,H+.7,0,1.75,(.75,.65),tile=.50);place('wall',k*8.7,0,4.3,8.9)
   banner('S',q,0,H1+.05,.75,1.9);stack(k*4.6,.4,H+3.4,p.height(1,0,0)+.7)
  place('wall',0,0,14.8,6.7);side(b,'S');crimson_door(0,1.8,2.45);lintel(0,1.35,2.75);box(0,-.6,.07,3.2,1.2,.15,G2[1])
  for k in (-1,1):lantern(k*1.45,-.42,2.2);banner('S',b,k*2.2,H-.15,.6,1.9);side(b,'S')
@@ -85,4 +85,4 @@ def forge_nulasa():
  side((1.3,7.15,-2.2,2.35),'N');courses(5.8,0,1.5,.38,.7,G,[],.34,.05);logwall(5.8,1.5,h,LOG,CUT,(),.1);place('wall',0,.1,5.9,.5)
  q=steep((1.35,7.1,-2.2,2.3),h,1,1.15,(.7,.55),False,'E');axis();smithy(5.4,1.45,G,q.height(1,0,0)+.9);place('hearth',5.4,1.45,2.1,1.4)
  anvil(4.0,-.5);place('anvil',4.0,-.5,.42);tub(6.6,-.6);place('tub',6.6,-.6,.42);side((1.3,7.15,-2.2,2.05),'N');s=shift(1.7,0);tools(2.2,1.95);axis(*s)
- axis();side(b,'S');disc(.45,1.75,.40,'7a2430',-.16,.08);ring(.45,1.75,.38,.07,IRON,-.18,20,.10);drift(-3.2,-3.0,0,.7,.34,.34,M.S);finish()
+ axis();side(b,'S');disc(.45,1.75,.40,'7a2430',-.16,.08);ring(.45,1.75,.38,.07,IRON,-.18,20,.10);axis();drift(-3.2,-3.0,0,.7,.34,.34,M.S);finish()

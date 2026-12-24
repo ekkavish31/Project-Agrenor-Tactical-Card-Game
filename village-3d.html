@@ -543,7 +543,7 @@ addEventListener('message', e => {
   else if (m.type === 'focus') R.domElement.focus();
 });
 // temporary save (js/resume.js): where the hero stands. 3D positions are kept apart from the 2D village's (u, v)
-window.ResumeHook = { ready: () => !!gameState || !EMBED, get: () => ({ x3: +H.x.toFixed(2), z3: +H.z.toFixed(2), dir: H.dir, turns }), set: d => { if (!d || d.x3 == null) return; stop(); H.x = d.x3; H.z = d.z3; if (d.dir) hero.dir = hero.dir8 = H.dir = String(d.dir).toUpperCase(); if (d.turns != null) { turns = d.turns | 0; yawShow = -turns * Math.PI / 2; compass.sync(turns) } } };
+window.ResumeHook = { ready: () => !!gameState || !EMBED, get: () => ({ x3: +H.x.toFixed(2), z3: +H.z.toFixed(2), dir: H.dir, turns }), set: d => { if (!d || d.x3 == null) return; stop(); H.x = d.x3; H.z = d.z3; if (W.hit(H.x, H.z, .2)) { const c = NAV.nearestFree(H.x, H.z, 60); if (c) [H.x, H.z] = NAV.centre(...c) }   /* the town was rebuilt since the save: water or a house stands there now */ if (d.dir) hero.dir = hero.dir8 = H.dir = String(d.dir).toUpperCase(); if (d.turns != null) { turns = d.turns | 0; yawShow = -turns * Math.PI / 2; compass.sync(turns) } } };
 
 // ---- v98.1533 · pictures of the town taken by its own renderer (the place card, the enter window, the town map): drawn into a corner
 // of the screen's picture just before the frame's own render, copied out, then the frame draws over it. Characters (layer 1) are left out.

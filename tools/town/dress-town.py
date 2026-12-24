@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 s=importlib.util.spec_from_file_location('c',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../buildings/fernvale-r18d/check-overlaps.py'));C=importlib.util.module_from_spec(s);src,out=sys.argv[1:3];sys.argv=['x'];s.loader.exec_module(C)
 L=json.load(open(src));B=L['buildings'];rng=random.Random(2212);HF=int(L['half'])+2;G=HF*20;town=L['town'].split('~')[0]
-LOOK='snow' if L['ground']=='snow' else 'mine' if town=='deepcairn' else 'camp' if town=='thornwatch' else 'city' if town=='lakenhold' else 'grass'
+LOOK='snow' if L['ground']=='snow' else 'mine' if town=='deepcairn' else 'camp' if town=='thornwatch' else 'city' if town=='lakenhold' else 'coast' if town in('haven','nirasa') else 'steppe' if town=='nolasa' else 'river' if town in('palasa','vinehollow') else 'grass'
 px=lambda p:((p[0]+HF)*10,(p[1]+HF)*10)
 def raster(draw):
  im=Image.new('1',(G,G));draw(ImageDraw.Draw(im));return np.array(im)
@@ -45,13 +45,17 @@ def nogo(D):
  for P in SC.get('cliffs',[]):p=[px(q) for q in P];D.polygon(p,fill=1);D.line(p+p[:1],fill=1,width=26)
  for t in SC.get('terr',[]):
   D.rectangle([*px((t['x0'],t['z']-1.1)),*px((t['x1'],t['z']+1.7))],fill=1)
-  for x,h,l,b in t['ramps']:D.rectangle([*px((x-h-b,t['z']-l/2)),*px((x+h+b,t['z']+l/2))],fill=1)
+  for x,h,l,b in ([*r,2][:4] for r in t['ramps']):D.rectangle([*px((x-h-b,t['z']-l/2)),*px((x+h+b,t['z']+l/2))],fill=1)
  for p in L['props']:
   if not p.get('plan'):continue
   w=C.place(C.points(p['model']),p);a,b=w.min(0),w.max(0);D.rectangle([*px((a[0]-.2,a[2]-.2)),*px((b[0]+.2,b[2]+.2))],fill=1)
 FARM=raster(nogo)
 FARM|=raster(lambda D:[D.polygon(rect(f['c'],f['h'],f['ax'],.3),fill=1) for f in bloom])
-lots=L['lots'];old=[dict(c=l['c'][:],h=l['h'][:]) for l in lots]
+lots=L['lots']
+for l in lots:   # the blue and white glaze shouts under a whole yard: slate instead
+ if l['surf']=='glaze':l['surf']='slate'
+ if (l.get('apron') or {}).get('surf')=='glaze':l['apron']['surf']='slate'
+old=[dict(c=l['c'][:],h=l['h'][:]) for l in lots]
 def lotmask(k):return raster(lambda D:D.polygon(rect(lots[k]['c'],lots[k]['h'],lots[k]['ax']),fill=1))
 LAB=np.zeros((G,G),np.int16)
 for k in range(len(lots)):LAB[lotmask(k)]=k+1
@@ -211,19 +215,26 @@ def put(k,m,x,z,rot,s=None):
  return True
 HAVE=lambda ms:[m for m in ms if C.path(m)]
 beds=[];count=0
-TREES={'grass':[('tree-sapling',.62),('tree-birch',.5),('tree-apple',.6)],'mine':[('tree-sapling',.6),('tree-spruce',.42)],'camp':[('tree-pine',.45),('tree-fir',.45),('tree-birch',.5)],'snow':[('tree-snow-fir-young',.6),('tree-snow-pine',.42)],'city':[('tree-linden',.4),('tree-sapling',.6),('tree-birch',.45)]}[LOOK]
+TREES={'grass':[('tree-sapling',.62),('tree-birch',.5),('tree-apple',.6)],'mine':[('tree-sapling',.6),('tree-spruce',.42)],'camp':[('tree-pine',.45),('tree-fir',.45),('tree-birch',.5)],'snow':[('tree-snow-fir-young',.6),('tree-snow-pine',.42)],'coast':[('tree-olive',.55),('tree-sapling',.6),('tree-umbrella-pine',.45)],'steppe':[('tree-olive',.55),('tree-cypress',.42)],'river':[('tree-olive',.55),('tree-sapling',.6),('tree-willow',.4)],
+ 'city':[('tree-linden',.4),('tree-sapling',.6),('tree-birch',.45)]}[LOOK]
 WALL={k:HAVE(v) for k,v in {'grass':['mira-planter','garden-flower-box','kit-herb-pots','street-rain-barrel','hero-flower-pot','garden-flower-box','street-woodpile','mira-lupins','hero-barrel','mira-planter'],
  'mine':['street-woodpile','hero-barrel','hero-crate','street-rain-barrel','shop-deepcairn-oil-barrels','hero-flower-pot','hero-crate-stack','mira-planter','trade-crates-barrel'],
  'camp':['street-woodpile','hero-barrel','decor-chopping-block','hero-crate','street-rain-barrel','hero-sack','shop-thornwatch-pelt-rack','street-woodpile'],
  'snow':['street-woodpile','hero-barrel','hero-crate','street-woodpile','hero-crate-stack','hero-sack','decor-chopping-block'],
+ 'coast':['market-haven-fish-crates','garden-flower-box','street-rain-barrel','market-haven-rope-coil','hero-flower-pot','market-haven-lobster-pots','hero-barrel','mira-planter','shop-haven-salt-barrels','kit-herb-pots'],
+ 'steppe':['hero-sack','market-nolasa-spice-sacks','hero-barrel','hero-flower-pot','kit-herb-pots','street-rain-barrel','hero-crate','market-nolasa-hay-bales','shop-basket'],
+ 'river':['market-palasa-sack-stack','kit-herb-pots','street-rain-barrel','shop-basket','market-palasa-pumpkins','hero-flower-pot','hero-barrel','garden-flower-box','market-palasa-wine-barrels'],
  'city':['garden-flower-box','mira-planter','hero-flower-pot','kit-herb-pots','street-rain-barrel','garden-flower-box','hero-crate','hero-barrel','mira-planter']}.items()}[LOOK]
 YARD={k:HAVE(v) for k,v in {'grass':['garden-raised-vegetable-bed','mira-flower-bush','kit-garden-bed','hero-bush','mira-garden-bench','garden-flower-bed','mira-lupins','kit-flower-bed','mira-flower-bush','decor-chopping-block','hero-bush','street-wheelbarrow'],
  'mine':['hero-bush','garden-raised-vegetable-bed','street-woodpile','forge-orepile','hero-bush','street-wheelbarrow','decor-chopping-block','kit-garden-bed','trade-crates-barrel'],
  'camp':['hero-bush','street-woodpile','decor-trail-bedroll-pack','hero-bush','decor-chopping-block','garden-raised-vegetable-bed','war-spear-stack','hero-bush','street-wheelbarrow'],
  'snow':['street-woodpile','hero-crate-stack','decor-chopping-block','street-woodpile','war-supply-crates','street-wheelbarrow','hero-barrel'],
+ 'coast':['market-haven-net-rack','hero-bush','garden-raised-vegetable-bed','decor-laundry-line','mira-flower-bush','trade-fish-rack','hero-bush','market-haven-lobster-pots','mira-garden-bench','kit-flower-bed'],
+ 'steppe':['market-nolasa-hay-bales','hero-bush','decor-laundry-line','farm-trough','garden-raised-vegetable-bed','hero-bush','street-wheelbarrow','forge-wheels','mira-garden-bench','kit-garden-bed'],
+ 'river':['garden-raised-vegetable-bed','kit-garden-bed','hero-bush','shop-palasa-vine-arbour','market-palasa-pumpkins','decor-laundry-line','mira-flower-bush','hero-bush','street-wheelbarrow','garden-raised-vegetable-bed'],
  'city':['garden-raised-vegetable-bed','mira-flower-bush','garden-stone-planter','hero-bush','mira-garden-bench','garden-flower-bed','mira-lupins','kit-flower-bed','mira-planter','hero-bush']}.items()}[LOOK]
 GREEN={k:HAVE(v) for k,v in {'grass':['mira-flower-bush','hero-bush','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush'],'mine':['hero-bush','street-woodpile','hero-bush','street-bench','forge-orepile'],
- 'camp':['hero-bush','hero-bush','street-woodpile','mira-lupins'],'snow':['street-woodpile','hero-crate-stack','street-bench'],'city':['mira-flower-bush','garden-stone-planter','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush']}.items()}[LOOK]
+ 'camp':['hero-bush','hero-bush','street-woodpile','mira-lupins'],'snow':['street-woodpile','hero-crate-stack','street-bench'],'coast':['hero-bush','market-haven-net-rack','mira-flower-bush','street-bench','hero-bush'],'steppe':['hero-bush','hero-bush','street-hay-bales','street-bench'],'river':['hero-bush','mira-flower-bush','street-bench','hero-bush'],'city':['mira-flower-bush','garden-stone-planter','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush']}.items()}[LOOK]
 WORK={'smith','market','farm','work'}
 for k,l in enumerate(lots):
  if l['of']=='court':continue
@@ -241,7 +252,7 @@ for k,l in enumerate(lots):
  # flower beds hug the edges, broken where paths, gates or props stand
  for ax,sg in ((0,1),(0,-1),(1,1),(1,-1)):
   U,V=(u,v) if ax==0 else (v,u);U=U*sg;half=H[1-ax]-.25;fenced=any('bi' in l and p.get('bi')==l['bi'] and BASE(p['model']) and abs(((np.array([p['x'],p['z']])-c)@U)-H[ax])<.9 for p in L['props'])
-  if LOOK=='snow' or rng.random()<{'mine':.75,'camp':.7}.get(LOOK,0):continue
+  if LOOK=='snow' or rng.random()<{'mine':.75,'camp':.7,'steppe':.6,'coast':.3,'river':.25}.get(LOOK,0):continue
   dep=rng.choice([.42,.5,.55]);off=H[ax]-dep-(.62 if fenced else .22)-(.7 if fenced and any(BASE(p['model'])=='plant-hedge' for p in L['props'] if 'bi' in l and p.get('bi')==l['bi']) else 0)
   t=-half
   while t<half-.5:
