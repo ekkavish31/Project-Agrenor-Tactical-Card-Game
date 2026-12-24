@@ -88,9 +88,11 @@
   const SRC = document.currentScript?.src || '', IMG = {}, CORE = ['grass', 'drygrass', 'dirt', 'cobble', 'snow', 'sand', 'cliff', 'earth'], WANT = CORE.concat(Object.keys(TEXFILE).filter(n => !n.startsWith('bg_') && !['grass', 'drygrass', 'dirt', 'cobble', 'snow', 'sand', 'cliff', 'earth'].includes(n)));
   const imgUrl = n => { const f = 'assets/' + TEXFILE[n] + '.webp'; return SRC ? new URL('../' + f, SRC).href : f };
   const want = n => { if (!IMG[n]) { const im = new Image(); im.src = imgUrl(n); IMG[n] = im } return IMG[n] };
-  for (const n of WANT) want(n);
+  /* v98.1611 · a field that is shown in 3D never shows these: only the editor, the trial look and test browsers on the plain field load them (same rule as js/field-r19-scenes.js) */
+  const PLAIN = (() => { try { const q = new URLSearchParams(location.search), look = q.get('look'); return !window.Only3D || look === 'r18' || q.get('edit') === '1' || Only3D.test2d(look === 'r19') } catch (e) { return true } })();
+  if (PLAIN) for (const n of WANT) want(n);
   const loaded = im => im && im.complete && im.naturalWidth > 0;
-  const ready = () => Promise.all(WANT.map(n => IMG[n]).map(im => loaded(im) || im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r }))).then(() => ['grass', 'cliff'].every(n => loaded(IMG[n])));
+  const ready = () => !PLAIN ? Promise.resolve(false) : Promise.all(WANT.map(n => IMG[n]).map(im => loaded(im) || im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r }))).then(() => ['grass', 'cliff'].every(n => loaded(IMG[n])));
   /* which painted texture each slot uses per biome, and a colour wash on top of it */
   const PAINTED = {
     grass: { top: 'grass', path: 'dirt', lip: 'earth', cliff: 'cliff' },

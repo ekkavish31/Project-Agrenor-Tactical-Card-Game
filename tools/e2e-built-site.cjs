@@ -1,9 +1,10 @@
-/* node tools/build-site.cjs && node tools/e2e-built-site.cjs [--only visit|deploy|slow|cut|lost|offline|place|fight|game] [--place market,forge,…] [--shots <dir>]      (parts can run side by side)
+/* node tools/build-site.cjs && node tools/e2e-built-site.cjs [--only visit|deploy|stale|slow|cut|lost|offline|place|fight|game] [--place market,forge,…] [--shots <dir>]      (parts can run side by side)
    24 Dec 2026 · plays the BUILT site (_site/, with the fingerprints of the 3D files) with its service worker on, as a player's browser gets it from Cloudflare. The other
    e2e tests use localhost, where the game takes the service worker off. The server here answers as agrenor.localhost (a browser trusts it, the game does not take it for a developer's machine) with the rules of _headers and ETags; faults are made
    in the server, because the browser's own request interception does not see what the service worker asks.
      visit    first visit: every 3D file is asked for with its fingerprint, none is missing · second visit: the pictures come from the worker, no 3D file is sent again
      deploy   a new version is put up (one 3D picture and one model changed): the next visit shows both, the worker drops the older picture, the rest is not sent again
+     stale    the server answers one new address with other bytes (a version half way up): the worker does not keep them
      slow     every 3D file waits 3 s before it is sent, at most 12 at a time: the town waits and comes up
      cut      every fifth 3D file breaks off half way or answers 503 the first time: the town comes up, nothing broken stays in the worker's store
      lost     a model, then a picture, that is not there: the message; when it is back "ลองใหม่" brings the town
@@ -59,7 +60,7 @@ async function site() {
 }
 const failed = p => p.evaluate(() => document.getElementById('only3dFail')?.querySelector('h2').textContent);
 
-/** 24 Dec 2026: fails for the fight, the market, the guild, the inn and the game: some pictures of assets/terrain/ground/ are asked for without a fingerprint (see docs/HANDOFF-ONLY-3D-TH.md) */
+/** every 3D file that was asked for carries its fingerprint, and nothing asked for is missing on the site */
 function own(S, ok, n) {
   const A = S.of3d(), plain = [...new Set(A.filter(e => e.v !== PRINTS[e.f]).map(e => e.f))], none = [...new Set(S.log.filter(e => e.status === 404).map(e => e.f))];
   ok(A.length && !plain.length, `${n}: every 3D file has its fingerprint · ${A.length} · without: ${plain.length} ${plain.slice(0, 5)}`); ok(!none.length, n + ': nothing is missing · ' + none.slice(0, 5));
@@ -88,6 +89,11 @@ const PARTS = {
     ok(await S.visit(p), 'new version: the town is up'); const sent = [...new Set(S.sent().map(e => e.f))].sort();
     ok(String(sent) === String(Object.keys(now).sort()), 'only the changed files are sent · ' + sent); ok(S.sent().every(e => e.v === next[e.f]), 'under their new address');
     await S.rest(p); const kept = (await S.store(p)).filter(u => u.includes(pic)); ok(kept.length === 1 && kept[0].endsWith(next[pic]), 'the older picture is gone from the worker\'s store · ' + kept.length);
+  },
+  async stale(S, ok) {
+    const p = await S.page(); await S.worker(p); const pic = Object.keys(PRINTS).find(f => PIC.test(f)), url = pic + '?v=' + PRINTS[pic], ask = () => p.evaluate(async u => (await (await fetch(u, { cache: 'reload' })).blob()).size, url), kept = async () => (await S.store(p)).some(u => u.endsWith(url));
+    S.swap.set(pic, Buffer.from('the older picture')); await ask(); await wait(1000); ok(!await kept(), 'other bytes under the new address are not kept · ' + pic);
+    S.swap.clear(); await ask(); ok(await until(kept, 10), 'the right ones are');
   },
   async slow(S, ok, shot) {
     const p = await S.page(); await S.worker(p); let on = 0; S.fault = async f => { if (!is3d(f)) return; while (on >= 12) await wait(50); on++; await wait(1000); on-- };
