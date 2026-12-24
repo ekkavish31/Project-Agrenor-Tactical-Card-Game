@@ -55,6 +55,9 @@
     alarmHorn: { name: 'แตรสัญญาณ', hp: 30, iq: 0, move: 0, atk: 0, scale: .85, fx: 'blunt', img: 'alarmHorn', passive: true, el: 'earth' },
     byrexael: { name: 'มังกรดำจ้าววิญญาณ', hp: 170, iq: 2, move: 1, atk: 13, scale: 2.3, fx: 'fire', img: 'byrexael', range: 3, shove: true, el: 'fire' },
     soulCore: { name: 'แก่นตะกอนวิญญาณ', hp: 46, iq: 0, move: 0, atk: 0, scale: .95, fx: 'blunt', img: 'soulCore', passive: true, el: 'dark' },
+    treant: { name: 'เจ้าไม้เฒ่า', hp: 205, iq: 0, move: 0, atk: 13, scale: 2.1, fx: 'nature', img: 'treant', range: 2, el: 'nature' },   /* v98.1586 · rootHall (trial): numbers are a proposal, wait for the creator */
+    mineProp: { name: 'ไม้ค้ำเก่า', hp: 24, iq: 0, move: 0, atk: 0, scale: 1.1, fx: 'blunt', img: 'mine-timber', spritePortrait: true, passive: true, el: 'earth' },   /* v98.1587 · railHall: a roof timber that can be broken */
+    oldRoot: { name: 'รากค้ำเพดาน', hp: 38, iq: 0, move: 0, atk: 0, scale: 1.25, fx: 'nature', img: 'oldRoot', spritePortrait: true, passive: true, el: 'nature' },
     hungerRoot: { name: 'ปมหิว', hp: 42, iq: 0, move: 0, atk: 0, scale: .9, fx: 'blunt', img: 'hungerRoot', passive: true, el: 'dark' },
     hunger: { name: 'ก้อนหิว', hp: 150, iq: 2, move: 2, atk: 14, scale: 1.7, fx: 'blunt', img: 'hunger', range: 3, shove: true, el: 'dark' },
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
@@ -201,7 +204,7 @@
     const AGr = p => { const a = HPRO.allyGear?.[p.key] || {}; return { armor: +a.armor || 0, hp: +a.hp || 0 } };   /* v98.1428 · เฟส 2: เกราะที่เพื่อนร่วมทีมสวม (Progression.battleHero → hero.allyGear) */
     const allies = PARTY.map((p, pi) => ({ ...(SCENE && SCENE.allies[pi] ? SP(SCENE.allies[pi]) : near(hs)), key: p.key, weapon: allyWeapon(p.key), kind: 'ally', name: ALLY[p.key].name, hp: Math.max(0, Math.min(p.max + AGr(p).hp, p.hp + AGr(p).hp)), maxHp: p.max + AGr(p).hp, atk: ALLY[p.key].atk + (p.level - 1), level: p.level, def: (ALLY[p.key].def || 0) + AGr(p).armor, armor: (ALLY[p.key].def || 0) + AGr(p).armor, move: ALLY[p.key].move, range: ALLY[p.key].range, fx: ALLY[p.key].fx, healer: !!ALLY[p.key].healer, order: p.order, control: !!p.control, el: { blunt: 'earth', arcane: 'fusion', sword: 'fire', knife: 'wind', arrow: 'wind', fire: 'fire', holy: 'light' }[ALLY[p.key].fx] || 'earth' })).filter(a => a.hp > 0 && a.u != null);
     /* v98.492 · set-piece enemies: exact cells, stats from the scene (× the level scale in ?hp), the boss flagged for its specials */
-    const sceneMons = () => SCENE.enemies.map(e => { const T = MON[e.kind]; if (!T) return null; return { ...SP(e), evo: null, variant: null, kind: e.kind, name: e.name || T.name, hp: Math.round(T.hp * (e.hp || 1) * HPX), maxHp: Math.round(T.hp * (e.hp || 1) * HPX), atk: Math.round(T.atk * ATKX * (e.boss ? 1.15 : 1) * (e.atkMul ?? 1)), move: T.move, boss: !!e.boss, iq: Math.min(3, (T.iq || 0) + (e.boss ? 1 : 0)), shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: null, ct: e.ct, range: e.range || 1, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, sceneId: e.id, artKind: e.artKind, ...(e.mystery ? { mystery: true, immortal: true } : {}) } }).filter(Boolean);
+    const sceneMons = () => SCENE.enemies.map(e => { const T = MON[e.kind]; if (!T) return null; return { ...SP(e), evo: null, variant: null, kind: e.kind, name: e.name || T.name, hp: Math.round(T.hp * (e.hp || 1) * HPX), maxHp: Math.round(T.hp * (e.hp || 1) * HPX), atk: Math.round(T.atk * ATKX * (e.boss ? 1.15 : 1) * (e.atkMul ?? 1)), move: T.move, boss: !!e.boss, iq: Math.min(3, (T.iq || 0) + (e.boss ? 1 : 0)), shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: null, ct: e.ct, range: e.range || 1, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, sceneId: e.id, artKind: e.artKind, ...(e.prop ? { prop: true } : {}), ...(e.mystery ? { mystery: true, immortal: true } : {}) } }).filter(Boolean);
     /* v98.611 · the monsters start SCATTERED over the map — not all in one clump next to the leader every time. Each one takes a random free cell that is
        (1) at least `minK` cells (king-move) from every party member, so nobody starts in melee range, (2) spaced from the monsters already placed (bigger monsters want more room),
        and (3) preferring the cells with the most room around them. The party itself still starts together. A boss fight keeps the boss at the far corner. Falls back to the old clump if the map is too tight. */
@@ -259,7 +262,8 @@
     if (st.fp > 1) u.fp = st.fp; u.speed = Math.max(5, Math.min(10, Math.round(5 + (u.move || 3)))); u.ct = u.speed * 2; u.vu = u.u + OF(u); u.vv = u.v + OF(u); u.shown = u.hp; u.pose = 'idle'; u.dir = (hero.u - u.u >= hero.v - u.v) ? 'SE' : 'SW'; u.face = u.dir; return u;   /* v98.1057 · SW / SE only at the start */
   }
   function attachScene() {
-    if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && FB.overlap(s, x, u, v)), mk: mkSpawn });
+    if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && FB.overlap(s, x, u, v)), mk: mkSpawn, hurt: FB.hurt });
+    if (SCENE.shore) st.shore = st.shore || { props: [], cut: {}, fall: [], lash: null };
     scenePanelBtn(); if (Q.get('resume') !== '1') scenePanel();
   }
   /* v98.492 · the rules of a set-piece are shown BEFORE the fight (a panel to read, not floating text) and can be re-opened with the 📜 button */
@@ -318,7 +322,7 @@
   }
   function refresh() { if (pickEl && (busy || !st || st.turn !== 'hero' || st.outcome)) closePick(); snapSoon(); if (TUT && !coachState.t0 && st) coachState.t0 = st.turns || 1; setTimeout(coach, 0); reachMap = (st.turn === 'hero' || st.turn === 'ally') && !st.acted && !st.outcome && st.mp > 0 ? FB.reach(st, FB.actor(st)) : null;
     /* v98.244 · second layer: where the farthest move card in hand would take you */
-    if (inspectU && (inspectU.hp <= 0 || !st.units.includes(inspectU))) inspectU = null; inspectMap = inspectU && !st.outcome ? FB.reach(st, inspectU, inspectU.move || 4) : null; inspectSync();
+    if (inspectU && (inspectU.hp <= 0 || !st.units.includes(inspectU))) inspectU = null; inspectMap = inspectU && !st.outcome ? FB.reach(st, inspectU, inspectU.move ?? 4) : null; inspectSync();
     /* v98.1078 · two layers: green = the best ONE walking step (a move card, or the emergency step) · yellow = the best TWO steps (two move cards, or a card + the emergency step) */
     { const P = st.turn === 'hero' && FB.movePlan ? FB.movePlan(st) : null, a = FB.actor(st); farInfo = null; farMap = P?.one ? FB.reach(st, a, st.mp + P.one.move) : null; farMap2 = P?.two ? FB.reach(st, a, st.mp + P.two.move) : null } allyBar(); hudSync(); handSync() }
   /* ---------- camera director ----------
@@ -698,7 +702,7 @@
     hud.querySelector('#fbUnits').innerHTML =
       `<div>${esc(h.name)}${Object.keys(h.sts || {}).map(k => ' ' + stiHtml(k, esc(FB.STATUS[k].name) + ' ' + h.sts[k] + ' เทิร์น')).join('')} <span style="float:right">${h.shown}/${h.maxHp}${h.guard ? ' <small style="color:#9cc8ff"><img class="sti" src="assets/ui/status/guard.webp" alt="" draggable="false"> ' + h.guard + '</small>' : ''}</span></div>${bar(h.shown, h.maxHp, '#6fd18a')}` +
       `<div><small style="color:#bba57f">แรง</small> <span style="float:right">${h.stamina}/${h.stMax || 100}</span></div>${bar(h.stamina, h.stMax || 100, '#e8c34a')}` +
-      `<div class="chips"><button data-sec-open="team">👥 ทีม ${FB.allies(st).filter(u => u.hp > 0).length + 1}</button><button data-sec-open="foes">☠ ศัตรู ${FB.monsters(st).filter(u => u.hp > 0).length}</button></div>` +
+      `<div class="chips"><button data-sec-open="team">👥 ทีม ${FB.allies(st).filter(u => u.hp > 0).length + 1}</button><button data-sec-open="foes">☠ ศัตรู ${FB.monsters(st).filter(u => u.hp > 0 && !u.prop).length}</button></div>` +
       '<div class="fb-sec" data-sec="team"><div class="sec-h"><b>👥 ทีม</b><small>สั่งการ · ท่าพิเศษใช้ 1 คริสตัล</small><button class="sec-x" aria-label="ปิด">✕</button></div>' + (FB.allies(st).length ? FB.allies(st).map(u => allyRow(u)).join('') : '<small>ยังไม่มีเพื่อนร่วมทีม</small>') + '</div>' +
       '<div class="fb-sec" data-sec="foes"><div class="sec-h"><b>☠ ศัตรู</b><small>คลิกเพื่อเล็งเป้า</small><button class="sec-x" aria-label="ปิด">✕</button></div>' + FB.monsters(st).map(u => mini(u, '#e2705f')).join('') + '</div>';
     hud.querySelectorAll('#fbUnits [data-order]').forEach(e => e.onclick = () => { if (busy) return; FB.setOrder(st, e.dataset.ally, e.dataset.order); floatText(st.units.find(u => u.id === e.dataset.ally), { charge: 'CHARGE!', follow: 'FOLLOW', guard: 'HOLD' }[e.dataset.order], '#bfe8ff', true); hudSync() });
@@ -812,7 +816,7 @@
     const q = document.getElementById('fbQueue'); if (!q || !st) return;
     if (!q._wired) { q._wired = true; q.addEventListener('click', e => { const c = e.target.closest('.qc'); if (!c) return; const u = st.units.find(x => x.id === c.dataset.id); if (u) setInspect(u) }) }
     if (st.outcome) { q.innerHTML = ''; return }
-    const list = FB.queue(st, 9), act = actUnit && actUnit.hp > 0 ? actUnit : list[0], rest = list.filter(u => u !== act).slice(0, 8), chip = (u, on) => {
+    const list = FB.queue(st, 14).filter(u => !u.prop).slice(0, 9), act = actUnit && actUnit.hp > 0 ? actUnit : list[0], rest = list.filter(u => u !== act).slice(0, 8), chip = (u, on) => {
       const E = window.ElementWheel?.info(u.el), pct = Math.max(0, Math.min(100, u.hp / u.maxHp * 100)), side = u.side === 'monster' ? 'foe' : u === FB.hero(st) ? 'hero' : 'ally';
       const face = faceFor(u);
       /* v98.251 · the queue shows each fighter's face (cropped from their portrait); the element icon is a small badge */
@@ -938,7 +942,7 @@
     const hero = FB.hero(st), L = [];
     const down = FB.allies(st).find(a => a.hp <= 0 && !TALKED.has('down' + a.key)); if (down) { TALKED.add('down' + down.key); const t = window.PartyTalk?.line(down.key, 'down'); if (t) L.push({ who: down.key, emo: 'worry', text: t }); L.push({ who: 'hero', emo: 'worry', text: 'ล้มไปแล้วหรือ… ไหวไหม? ข้าจะจัดการเอง!' }) }
     once('low', () => { if (hero.hp > 0 && hero.hp <= hero.maxHp * .3) { L.push({ who: 'hero', emo: 'worry', text: 'เจ็บชะมัด… แต่ยังไม่ล้ม' }); return 1 } });
-    const mons = FB.monsters(st).filter(m => !m.mystery), tot = mons.reduce((a, m) => a + m.maxHp, 0), cur = mons.reduce((a, m) => a + Math.max(0, m.hp), 0);
+    const mons = FB.monsters(st).filter(m => !m.mystery && !m.prop), tot = mons.reduce((a, m) => a + m.maxHp, 0), cur = mons.reduce((a, m) => a + Math.max(0, m.hp), 0);
     if (!SCENE?.talk?.half && tot && cur <= tot * .5) once('half', () => { const t = scriptOf('half'); if (t) { L.push(...t); return 1 } });
     if (L.length) await runTalk(L, hero);
   }
@@ -1437,7 +1441,7 @@
     if (outcome !== 'win' && outcome !== 'lose') return Promise.resolve();
     if (!document.getElementById('fbCondCss')) { const c = document.createElement('style'); c.id = 'fbCondCss'; c.textContent = `#fbCond{position:fixed;inset:0;z-index:2900;display:grid;place-items:center;background:#0008;animation:fbCondIn .25s ease both}@keyframes fbCondIn{from{opacity:0}}#fbCond .cp{box-sizing:border-box;width:min(520px,94vw);padding:6px 10px 8px;border:44px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill/44px stretch;color:#4a2e12;filter:drop-shadow(0 20px 30px #000b);font:15px VillageThai,"Noto Sans Thai",system-ui,sans-serif;text-align:center}#fbCond h3{margin:0 0 10px;font:800 21px/1.2 VillageThai,"Noto Sans Thai",system-ui,sans-serif;color:#7a3a14;letter-spacing:.04em}#fbCond ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#fbCond li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:#fff6dcaa;border:1px solid #b98a4a66;font-weight:700}#fbCond li b{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#fff}#fbCond li.ok b{background:#3f9a56}#fbCond li.no b{background:#b8402f}#fbCond li.no{color:#8a2a1e}#fbCond .rs{margin:0 0 12px;font-weight:800;font-size:16px}#fbCond .rs.ok{color:#2c6a3c}#fbCond .rs.no{color:#a3322a}#fbCond button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:150px;padding:0 22px;border:8px solid transparent;border-image:url(assets/ui/battle-btn-hot.webp) 14 fill/8px stretch;color:#2a1a05;font:700 16px/1 VillageThai,"Noto Sans Thai",system-ui,sans-serif}#fbCond button:hover{filter:brightness(1.12)}#fbCond button:focus-visible{outline:2px solid #6a3a10;outline-offset:2px}`; document.head.append(c) }
     const win = outcome === 'win', hero = FB.hero(st), o = st.obj, rows = [];
-    const alive = hero.hp > 0, type = o?.type || 'rout', foesLeft = FB.monsters(st).some(m => m.hp > 0 && !m.mystery);
+    const alive = hero.hp > 0, type = o?.type || 'rout', foesLeft = FB.monsters(st).some(m => m.hp > 0 && !m.mystery && !m.prop);
     let goalOk = win;
     if (!win) { if (type === 'defend' && alive) goalOk = false; else if (type === 'survive' && alive) goalOk = false }
     try { rows.push({ ok: goalOk, t: 'เป้าหมาย: ' + FB.objText(st) }) } catch (e) { rows.push({ ok: win, t: 'เป้าหมาย: ล้มศัตรูทั้งหมด' }) }
@@ -1448,7 +1452,7 @@
     document.body.append(d); sfx('cast', .3);
     return new Promise(res => { let on = true; const go = () => { if (!on) return; on = false; removeEventListener('keydown', key, true); d.remove(); res() }, key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); go() } }; addEventListener('keydown', key, true); d.querySelector('button').onclick = go; d.querySelector('button').focus({ preventScroll: true }) });
   }
-  function report(outcome) { if (reported || !EMBED) return; reported = true; try { localStorage.removeItem(SNAP_KEY) } catch (e) { } try { parent.postMessage({ type: 'agrenor-battle', outcome, hp: FB.hero(st).hp, kills: FB.monsters(st).filter(m => m.hp <= 0).length, party: FB.allies(st).map(a => ({ key: a.key, hp: a.hp, order: a.order || 'charge' })), used: st.itemsUsed || {}, goal: (() => { try { return FB.objText(st) } catch (e) { return '' } })(), turns: st.turns, stat: statOut(), evolved: FB.monsters(st).filter(m => m.evolved).map(m => ({ from: m.evoFrom, kind: m.kind, tier: m.evoTier || 1, line: m.evoLine || m.el, dead: m.hp <= 0 })) }, '*') } catch (e) { } }
+  function report(outcome) { if (reported || !EMBED) return; reported = true; try { localStorage.removeItem(SNAP_KEY) } catch (e) { } try { parent.postMessage({ type: 'agrenor-battle', outcome, hp: FB.hero(st).hp, kills: FB.monsters(st).filter(m => m.hp <= 0 && !m.prop).length, wonBy: st.wonBy || null, buried: !!st.shore?.buried, party: FB.allies(st).map(a => ({ key: a.key, hp: a.hp, order: a.order || 'charge' })), used: st.itemsUsed || {}, goal: (() => { try { return FB.objText(st) } catch (e) { return '' } })(), turns: st.turns, stat: statOut(), evolved: FB.monsters(st).filter(m => m.evolved).map(m => ({ from: m.evoFrom, kind: m.kind, tier: m.evoTier || 1, line: m.evoLine || m.el, dead: m.hp <= 0 })) }, '*') } catch (e) { } }
   function finish() {
     if (st.outcome === 'win') { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'win') }
     if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => conditionCheck(st.outcome)).then(() => report(st.outcome)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
@@ -2516,6 +2520,7 @@
     }
     /* v98.1322 · E5 field tiles: burning ground · slippery ice · a stone pillar (2 rounds) */
     if (st.tiles) for (const [kk, T] of Object.entries(st.tiles)) { const [u, v] = kk.split(',').map(Number), pul = .5 + .5 * Math.sin(t * .006 + u + v);
+      if (/^(lash|fall|rubble)$/.test(T.k) || (T.k === 'stone' && st.shore)) continue;   /* drawn below, over the walking range */
       if (T.k === 'spike') { OV(u, v, () => { polyC(g, u, v); g.fillStyle = 'rgba(150,140,120,.35)'; g.fill(); g.strokeStyle = '#d8cfbf'; g.setLineDash([3, 3]); g.lineWidth = 1.5; g.stroke(); g.setLineDash([]) }); const p = project(u + .5, v + .5); g.save(); g.fillStyle = '#9a9384'; for (const [dx, dy] of [[-8, 0], [0, -4], [8, 0], [0, 4]]) { g.beginPath(); g.moveTo(p.x + dx - 3, p.y + dy); g.lineTo(p.x + dx, p.y + dy - 9); g.lineTo(p.x + dx + 3, p.y + dy); g.fill() } g.restore(); continue }
       OV(u, v, () => { polyC(g, u, v); g.fillStyle = T.k === 'fire' ? `rgba(255,120,40,${.30 + .22 * pul})` : T.k === 'ice' ? `rgba(170,225,255,${.40 + .12 * pul})` : 'rgba(120,112,100,.55)'; g.fill(); g.strokeStyle = T.k === 'fire' ? '#ffb070' : T.k === 'ice' ? '#e6f7ff' : '#d8cfbf'; g.lineWidth = 2; g.stroke() });
       if (T.k !== 'ice') { const p = project(u + .5, v + .5); g.save(); if (T.k === 'stone') { const w = 15, hh = 34; g.fillStyle = '#8a8274'; g.fillRect(p.x - w, p.y - hh, w * 2, hh); g.fillStyle = '#a79e8c'; g.beginPath(); g.ellipse(p.x, p.y - hh, w, w * .45, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeRect(p.x - w, p.y - hh, w * 2, hh) }
@@ -2525,6 +2530,14 @@
     if (!busy && !EDIT) { const inG = k => (reachMap && reachMap.has(k)) || (farMap && farMap.has(k));
       if (farMap2) for (const e of farMap2.values()) { if (e.cost === 0 || inG(e.u + ',' + e.v)) continue; OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(255,200,60,.10)'; g.fill(); g.strokeStyle = 'rgba(255,228,140,.6)'; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]) }) }   /* v98.1433 · §61 G1: the two-step (yellow) cells are a light dashed outline, so the field is not covered in colour */
       const seen = new Set(); for (const M of [reachMap, farMap]) if (M) for (const e of M.values()) { const k = e.u + ',' + e.v; if (e.cost === 0 || seen.has(k)) continue; seen.add(k); OV(e.u, e.v, () => { poly(g, e.u, e.v); g.fillStyle = 'rgba(70,200,110,.34)'; g.fill(); g.strokeStyle = 'rgba(165,240,175,.85)'; g.lineWidth = 1.5; g.stroke() }) } }
+    if (st.shore && st.tiles) for (const [kk, T] of Object.entries(st.tiles)) { const [u, v] = kk.split(',').map(Number), pul = .5 + .5 * Math.sin(t * .006 + u + v);
+      /* v98.1586 · the old mine (js/set-pieces.js sc.shore): orange = the roots strike here next round · red = the ceiling comes down here next round · rubble stays as cover */
+      if (T.k === 'lash' || T.k === 'fall') { const red = T.k === 'fall'; OV(u, v, () => { polyC(g, u, v); g.fillStyle = red ? `rgba(255,50,40,${.30 + .22 * pul})` : `rgba(255,150,40,${.24 + .16 * pul})`; g.fill(); g.strokeStyle = red ? '#ff9a8a' : '#ffd08a'; g.lineWidth = 2; g.setLineDash(red ? [] : [6, 4]); g.stroke(); g.setLineDash([]) }); continue }
+      if (T.k === 'rubble' || (T.k === 'stone' && st.shore)) { const big = T.k === 'stone', i = im('assets/enemies/mine-rubble.webp'), p = project(u + .5, v + .5), w = cellW(u, v) * (big ? 1.25 : .72); if (i) g.drawImage(i, p.x - w / 2, p.y - w * .86, w, w); continue }
+    }
+    if (st.shore && SCENE?.shore) for (const c of SCENE.shore.spots) { const P = st.shore.props.find(x => x.u === c.u && x.v === c.v), pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
+      OV(c.u, c.v, () => { polyC(g, c.u, c.v); if (!P) { g.fillStyle = `rgba(80,190,255,${.24 + .2 * pul})`; g.fill() } g.strokeStyle = '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
+      if (P) { const i = im('assets/enemies/mine-timber.webp'), w = cellW(c.u, c.v) * 1.5; if (i) { g.save(); if (P.hp < SCENE.shore.wood) g.filter = 'brightness(.7) saturate(.7)'; g.drawImage(i, p.x - w / 2, p.y - w * .84, w, w); g.restore() } } }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
     if (st.obj?.cells) for (const c of st.obj.cells) { const esc_ = st.obj.type === 'escape', pul = .5 + .5 * Math.sin(t * .005); polyC(g, c.u, c.v); g.fillStyle = esc_ ? `rgba(80,230,120,${.22 + .18 * pul})` : `rgba(255,200,60,${.25 + .2 * pul})`; g.fill(); g.strokeStyle = esc_ ? '#7dffa0' : '#ffd25a'; g.lineWidth = 2.5; g.stroke();

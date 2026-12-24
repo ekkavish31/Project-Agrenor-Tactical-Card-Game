@@ -19,6 +19,13 @@
   const S = {
     convoyPass: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => v >= -3 && v <= 1 || u >= 5 && v < 3 || v >= 1 && v < 6 && u <= -2 && u > -6, far: 'pines', decor: [['war-banner', 3, -5, .6, .9], ['street-cart', 4, 4, 1.2, .8]] },
     hungerPit: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 2, far: 'cave', crystals: '#8d5bd0', lights: [[-3, -2, 1.4, 'violet'], [3, -2, 1.4, 'violet'], [0, 6, 1.6, 'warm'], [-6, -5, 1.4, 'violet'], [6, -5, 1.4, 'violet']] },
+    rootHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.6 && u < 4, far: 'cave', moss: ['#6f8038', .9], decor: [], lights: [[-5, 0, 1.8, 'warm'], [-1, -4, 1.5, 'warm'], [-1, 4, 1.5, 'warm'], [2, 0, 1.4, 'warm'], [5, 0, 2.6, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },
+    rootHallSoft: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.6 && u < 4, far: 'cave', moss: ['#6f8038', .9], decor: [], lights: [[-5, 0, 1.8, 'warm'], [-1, -4, 1.5, 'warm'], [-1, 4, 1.5, 'warm'], [2, 0, 1.4, 'warm'], [5, 0, 2.6, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },
+    railHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.2, far: 'cave', decor: [], lights: [[-5, 0, 1.8, 'warm'], [1, 0, 1.6, 'warm'], [2, -3, 1.4, 'warm'], [3, 3, 1.4, 'warm']] },
+    railHallLeak: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.2, far: 'cave', decor: [], lights: [[-5, 0, 1.8, 'warm'], [1, 0, 1.6, 'warm'], [2, -3, 1.4, 'warm'], [3, 3, 1.4, 'warm']] },
+    mouthProp: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
+    mouthPropHard: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
+    shedSiege: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u) < 1.6 && v > 0, far: 'forest' },
     dragonLair: { land: 'crater', light: 'ember', path: () => false, far: 'cave', bones: 1, crystals: '#d0532c', lights: [[-7, -3, 1.1, 'ember'], [6, -3, 1.1, 'ember'], [0, 6, 1.5, 'ember'], [0, -7, 1.6, 'ember'], [-4, 3, 1.2, 'ember'], [4, 3, 1.2, 'ember']] },
     campDefense: { land: 'grass', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 4 && Math.abs(v) < 5 || Math.abs(u) < 1.5 || Math.abs(v) < 1.5, far: 'pines', fires: [[-3, 2], [3, -2]], tent: 'sand', lights: [] },
     moonGuard: { land: 'hills', light: 'night', beyond: '#1a1f2a', pillar: 'shrine', paved: (u, v, l) => l > 0 || Math.abs(u) < 1.5 && v > 1 || Math.abs(v) < 1 && Math.abs(u) > 3, far: 'pines', tint: [.82, .88, .84], fires: [[-5, 6], [5, 6]], lights: [[0, 0, 2.6, 'moon']] },

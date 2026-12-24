@@ -256,6 +256,13 @@
   function danger(w, t) { return Math.min(1, dist(t, w.home) / (w.real ? 70 * SC : 14) + (w.real ? ({ highland: .2, snow: .4, stone: .05 }[t.biome] || 0) : 0)) }
 
   generate.real = NC ? 'norchorthal' : null;
-  const api = { ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
+  /* v98.1584 · every hex you can walk to from Fernvale (Nor'Qrad shuts some land off): a Set of keys, kept per world */
+  const REACH = new WeakMap();
+  function reach(w) {
+    let s = REACH.get(w); if (s) return s; s = new Set([key(w.home.c, w.home.r)]); const q = [[w.home.c, w.home.r]];
+    while (q.length) { const [c, r] = q.pop(); for (const [a, b] of neighbors(c, r)) { const k = key(a, b); if (!s.has(k) && BIOME[w.tiles[k].biome].pass) { s.add(k); q.push([a, b]) } } }
+    REACH.set(w, s); return s;
+  }
+  const api = { reach, ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
   root.WorldGen = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

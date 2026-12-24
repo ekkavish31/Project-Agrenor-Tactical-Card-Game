@@ -283,7 +283,7 @@ BUILDING: {role} — {tier: village / town / city} — {details from section 6 /
 - ชิ้นเด่น: `buildings/mirnul-gatehouse` `edge/snow-*` `gate-frost` `banner-pole` · ยังขาด: ค่ายทหาร (ชั่วคราวใช้ `trail-tent`)
 - NPC พูดถึงได้: ธงน้ำเงินบนประตู · หิมะบาง · ทหารเปลี่ยนเวร · ผู้แสวงบุญ [G]
 
-**ธอร์นวอตช์** `thornwatch` · ค่ายสมาคมปากช่องเขาตะวันออก [C]
+**ธอร์นวอตช์** `thornwatch` · ค่ายสมาคมหน้าปากอุโมงค์เหมืองโบราณ เชิงเขาตะวันออก [C]
 - ผัง: วงรอบกองไฟกลาง · ขอบ: `palisade` ([G] "ค่ายรั้วไม้")
 - ชิ้นเด่น: `trail-tent` `trail-watch-platform` `trail-bedroll-pack` `trail-map-shelter` `trail-cairn`
 - NPC พูดถึงได้: หอดูบนรั้ว · กองไฟกลางค่าย · กระดานแผนที่ใต้เพิง
