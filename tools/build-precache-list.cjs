@@ -28,7 +28,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null, POOL = +proc
     if (ONLY && !ONLY.includes(name)) continue;
     const files = [], run = async u => {
       const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
-      p.on('response', r => { try { const url = new URL(r.url()); if (url.origin === new URL(BASE).origin && /\.(webp|png|jpe?g)$/i.test(url.pathname)) { const f = decodeURIComponent(url.pathname.slice(1)); if (!seen.has(f) && /^assets\//.test(f)) { const bytes = +r.headers()['content-length'] || 0; seen.set(f, 1); files.push([f, bytes]) } } } catch (e) { } });
+      p.on('response', r => { try { const url = new URL(r.url()); if (url.origin === new URL(BASE).origin && /\.(webp|png|jpe?g)$/i.test(url.pathname)) { const f = decodeURIComponent(url.pathname.slice(1)); if (!seen.has(f) && /^assets\//.test(f) && !/^assets\/(village-town\/(3d|inside-r|battle-r18|hotel-v5|guild-v1)|terrain\/ground\/)/.test(f)) { const bytes = +r.headers()['content-length'] || 0; seen.set(f, 1); files.push([f, bytes]) } } } catch (e) { } });
       await p.goto(BASE + u).catch(() => { }); await p.waitForTimeout(/^village-town/.test(u) ? 7000 : 4500);
       for (let i = 0; i < (/^village-town/.test(u) ? 8 : 3); i++) { await p.mouse.click(220 + i * 130, 330 + (i % 3) * 70).catch(() => { }); await p.waitForTimeout(900) }
       await p.close();

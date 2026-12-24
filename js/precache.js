@@ -10,10 +10,12 @@
     const WANT = { portrait: 1, interior: 1, terrain: 1, battlefield: 1, item: 1 }, CAP = 110e6;   /* v98.580 · ~70 MB of recorded scenes + portraits etc. */
     /* v98.579 · the list is what the game REALLY requests (tools/build-precache-list.cjs: village → sub-maps → fights, in that order); the old guess by picture category
        missed 318 of the 473 pictures a short session used — including temple / shop / market and the hero's walk frames — because the 60 MB cut-off stopped it early */
+    /* v98.1611 · files of the 3D scenes are asked for with their fingerprint (js/town3d/fetch3d.js); a copy without it would never be used · same folders as OF_3D in tools/build-site.cjs */
+    const OF_3D = /^assets\/(village-town\/(3d|inside-r|battle-r18|hotel-v5|guild-v1)|terrain\/ground\/)/;
     const go = async () => {
       try {
         const reg = await navigator.serviceWorker.ready, sw = navigator.serviceWorker.controller || reg.active; if (!sw) return;
-        let total = 0; const urls = [], seen = new Set(), add = (f, bytes) => { if (seen.has(f) || total + (bytes || 0) > CAP) return; seen.add(f); total += bytes || 0; urls.push(f) };
+        let total = 0; const urls = [], seen = new Set(), add = (f, bytes) => { if (typeof f !== 'string' || OF_3D.test(f) || seen.has(f) || total + (bytes || 0) > CAP) return; seen.add(f); total += bytes || 0; urls.push(f) };
         try { const L = await (await fetch('data/precache-list.json?v=' + encodeURIComponent(V))).json(); for (const g of L.groups || []) for (const [f, bytes] of g.files) add(f, bytes) } catch (e) { }
         await new Promise(res => { const s = document.createElement('script'); s.src = 'data/image-index.js?v=' + encodeURIComponent(V); s.onload = s.onerror = res; document.head.append(s) });
         for (const it of (window.IMAGE_INDEX && window.IMAGE_INDEX.items) || []) { if (!WANT[it[5]] || it[9] < 1 || /^(_|archive|versions)/.test(it[0])) continue; add(it[0], it[1]) }

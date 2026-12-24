@@ -18,7 +18,8 @@ const MATERIALS=[
  {id:'road-cave',name:'พื้นถ้ำ',tex:'cave-floor',walk:true,g:G4},{id:'road-mine',name:'พื้นเหมือง',tex:'mine-floor',walk:true,g:G4},{id:'road-rail',name:'ทางรางเหมือง',tex:'rail-track',walk:true,g:G4},{id:'road-ruin',name:'พื้นซากโบราณ',tex:'ruin-floor',walk:true,g:G4},{id:'crystal-b',name:'ผลึกฟ้า',tex:'crystal-blue',g:G4},{id:'crystal-p',name:'ผลึกม่วง',tex:'crystal-purple',g:G4},
  {id:'water',name:'น้ำตื้น',tex:'shallow-pebbles',walk:false,g:G5},{id:'pond',name:'น้ำลึก',tex:'water-deep',walk:false,g:G5}];
 const BY=Object.fromEntries(MATERIALS.map(m=>[m.id,m])),texImgs={};
-function texOf(m){let im=texImgs[m.tex];if(!im){im=new Image();im.src=url('assets/terrain/ground/'+m.tex+'.webp');texImgs[m.tex]=im}return im.complete&&im.naturalWidth?im:null}
+function texOf(m){let im=texImgs[m.tex];if(!im&&window.Place3D)return null;   /* v98.1611 · a 3D room keeps the painted map only to know where one can walk */
+ if(!im){im=new Image();im.src=url('assets/terrain/ground/'+m.tex+'.webp');texImgs[m.tex]=im}return im.complete&&im.naturalWidth?im:null}
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 
 function create(o){
