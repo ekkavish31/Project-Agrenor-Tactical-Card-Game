@@ -914,17 +914,19 @@
   let lastRes = null;
   const sqSpots = () => { try { return (window.SideQuests?.places(WS.game()) || []).map(p => ({ ...p, ...(SideQuests.locate(world, G, p.key) || {}) })).filter(p => p.c != null) } catch (e) { return [] } };
   /* the way to a new spot is told by the person who sends you: the hexes along it leave the fog */
-  function sqReveal() { try { const tw = (world.towns || []).find(t => t.id === SideQuests.TOWN); let n = 0; for (const p of sqSpots()) { const k = K(p.c, p.r); if (p.quiet || (S.sqSeen ||= {})[p.id + k]) continue; S.sqSeen[p.id + k] = 1; const way = tw && G.path(world, tw, p); if (way) for (const x of way) for (const [a, b] of G.within(x.c, x.r, 1)) S.known[K(a, b)] = 1; S.known[k] = 1; n++ } if (n) { fogDirty = true; save() } } catch (e) { console.warn('[world] side quest way', e) } }
+  function sqReveal() { try { let n = 0; const far = (SideQuests.trackers(WS.game()) || []).filter(q => q.town && q.town !== SideQuests.HOME && q.town !== SideQuests.TOWN).map(q => ({ id: q.id, from: SideQuests.HOME, ...(SideQuests.base(world, q.town) || {}) })).filter(q => q.c != null);   /* v98.1598 · sent to a person in another town: the way there */
+    for (const p of [...sqSpots(), ...far]) { const tw = SideQuests.base(world, p.from || SideQuests.placeTown(p.key)); const k = K(p.c, p.r); if (p.quiet || (S.sqSeen ||= {})[p.id + k]) continue; S.sqSeen[p.id + k] = 1; const way = tw && G.path(world, tw, p); if (way) for (const x of way) for (const [a, b] of G.within(x.c, x.r, 1)) S.known[K(a, b)] = 1; S.known[k] = 1; n++ } if (n) { fogDirty = true; save() } } catch (e) { console.warn('[world] side quest way', e) } }
   async function playSide(step, id) {
     const SQ = window.SideQuests, g = WS.game(); if (!SQ || !step || !g) return null;
     const fem = (() => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } })(), role = { hero: fem ? 'S' : 'B', sib: fem ? 'B' : 'S' };
     const goods = (k, n) => { const v = g.village, m = MATS.includes(k) ? v.materials : (v.bag ||= {}); m[k] = (m[k] || 0) + n };
     const ctx = { S, toast, log, passTime, goods, wood: n => goods('wood', n), rest: () => { S.fatigue = 0; S.hp = S.maxHp; healParty(1) }, last: () => lastRes, say: () => { },
+      rep: (f, n, why) => { try { window.Factions?.add?.(f, n, why) } catch (e) { } },
       scene: (title, pages) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return pageSeq(title, pages.map(p => CS ? { ...p, who: role[p.who] || p.who } : SQ.SPEAKERS[p.who] ? { ...p, who: null, text: SQ.SPEAKERS[p.who].name + ': ' + p.text } : p)) },
       choose: (title, text, options) => modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p>${options.filter(o => o.desc).map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}</small></p>`).join('')}`, [...options, { label: 'ยังก่อน', value: null, ghost: true }]),
       battle: async (foe, dang, o = {}) => { const at0 = { ...S.pos }, r = await battle(foe, dang, { ambush: false, ...o }); if (r === 'flee') { S.pos = at0; const p = center(at0.c, at0.r); token.x = p.x; token.y = p.y } return r },
       area: o => areaExplore({ ...o, ctx }) };
-    const r = await atDialogue(id ? { town: id } : step.place === 'mouth' ? { location: 'deep-mine' } : {}, () => SQ.play(g, step, ctx));
+    const r = await atDialogue({ ...(id ? { town: id } : {}), ...(step.location || step.place === 'mouth' ? { location: step.location || 'deep-mine' } : {}) }, () => SQ.play(g, step, ctx));
     if (r === 'done') { log('◇ ' + step.quest + ': ' + (step.goal || step.placeName)); }
     sqReveal(); WS.commit(); save(); hudSync(); return r;
   }
@@ -988,7 +990,7 @@
       if (window.Law && Law.file(S, id).wanted) { const a = await Law.arrest(S, id, 'ยามที่ประตู' + poi.name + 'จำหน้าคุณได้ — คุณถูกหมายจับที่นี่'); if (a === 'jail') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to) } save(); hudSync(); if (a === 'run') { log('🏃 หนีออกจาก' + poi.name); break } }
       const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood = ST ? ST.price(id, 'food', 10) : 10, pPot = ST ? ST.price(id, 'potion', 18) : 18;
       const tev = window.TownEvents?.card(S, id);
-      const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = id === 'thornwatch' && window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
+      const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */
       const talkers = [...localsRaw.map(([n, role, ls, pid]) => ({ n, role, ls, pid, lid: pid || window.Settlements?.localId?.(id, n) || null })), ...folk.map(p => ({ n: p.name, role: p.role, ls: p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…'], pid: p.id }))];
       const locals = localsRaw.map(([n, role, ls, pid]) => `<p>${faceBox(pid, 42, 48)}👤 <b>${esc(n)}</b> <small>${esc(role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>`).join('');
@@ -1158,7 +1160,8 @@
     const gold = Math.round(20 + Math.random() * 30); S.gold += gold; log('พบของมีค่าใต้แสงจันทร์ +' + gold); try { window.Sfx?.play('item-get') } catch (e) { } say('🌙 ประกายใต้แสงจันทร์', `มีบางอย่างสะท้อนแสงจันทร์อยู่ในพงหญ้า — ถุงเหรียญของนักเดินทาง <b>+${gold} 💰</b>`); hudSync(); return false;
   }
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
-  const pickFoe = t => { const a = G.FOES[t.biome] || G.FOES.grass; return a[Math.floor(Math.random() * a.length)] };
+  const calmBears = (list, t) => { try { return list.includes('forestBear') && window.SideQuests?.calmNear(WS.game(), world, G, 'forestBear', t) ? list.filter(k => k !== 'forestBear') : list } catch (e) { return list } };   /* v98.1598 · the bears near Odric's hollow, after the shared honey */
+  const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); return a[Math.floor(Math.random() * a.length)] };
 
   /* ---------- encounters ---------- */
   /* ---------- v94.03 · event cards from the bag, used out here (they were tied to the old area maps) ---------- */
@@ -1384,7 +1387,9 @@
   function crHomeOk(e) { const k = e?.who; return !!(k && window.VillageLife?.P?.[k] && ![...(S.party || []), ...(S.bench || [])].some(p => p.key === k)) }
   /* the villager was talked to (s.village.crRun): play that crossroad here, then straight back to the village */
   async function crHomeRun() {
-    const g = WS.game(), v = g?.village, id = v?.crRun; if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
+    const g = WS.game(), v = g?.village, id = v?.crRun;
+    if (v?.sqRun) { const q = (window.SideQuests?.villagers(g) || []).find(x => x.id === v.sqRun); delete v.sqRun; WS.commit(); save(); if (q) await playSide(q, 'fernvale'); save(); syncClock(); leave('village-town.html'); return }   /* v98.1598 · a side quest of a Fernvale villager */
+    if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
     const e = (() => { try { return window.Crossroads?.pick(g, S, 'fernvale') } catch (x) { return null } })();
     if (e && e.id === id) await crossroadsAt('fernvale');
     save(); syncClock(); leave('village-town.html');
@@ -1420,7 +1425,7 @@
     const n = o.n ? o.n : o.boss ? 3 : Math.max(2, Math.min(5, 2 + Math.round(dang * 2) + (night ? 1 : 0) + (o.ambush ? 1 : 0)));   // a party of four meets 2–5 monsters
     const group = RS ? RS.group.slice() : [foe + '*' + (n > 1 && !o.boss ? Math.round(mult * .85 * 10) / 10 : mult)];
     /* v98.250 · a varied group: kinds not yet in the group come first, no kind appears more than twice, and now and then a wanderer from a neighbouring land joins (it used to be 60 % the leader's kind again) */
-    const roster = [...new Set(o.roster || G.FOES[here.biome] || G.FOES.grass)], wander = o.roster ? [] : ['bandit', 'wolf', 'bat', 'kobold', 'slime'].filter(k => !roster.includes(k)), used = { [foe]: 1 };
+    const roster = [...new Set(o.roster || calmBears(G.FOES[here.biome] || G.FOES.grass, here))], wander = o.roster ? [] : ['bandit', 'wolf', 'bat', 'kobold', 'slime'].filter(k => !roster.includes(k)), used = { [foe]: 1 };
     for (let i = 1; !RS && i < n; i++) { let cand = roster.slice(); if (wander.length && Math.random() < .3) cand = cand.concat(wander);
       cand = cand.filter(k => (used[k] || 0) < 2); if (!cand.length) cand = roster.slice(); cand.sort((a, b) => ((used[a] || 0) - (used[b] || 0)) || (Math.random() - .5));
       const k = cand[0]; used[k] = (used[k] || 0) + 1; group.push(k + '*' + Math.round((1.2 + dang * .6) * (k === 'shadowWolf' ? .8 : 1) * fs.hp * 10) / 10) }
@@ -1575,5 +1580,5 @@
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
   setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
-  window.WorldMap = { goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
+  window.WorldMap = { goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
 })();

@@ -660,8 +660,105 @@
       'ยามอยู่กับที่จนกว่าคุณจะเข้าใกล้ 3 ช่องหรือแตรดัง · หัวหน้าที่ตื่นแล้วจะตะโกน เพิ่มเสียงรอบละ 1 ขีด · แตรพังแล้วเสียงไม่มีผลอีก'
     ]
   };
+  /* v98.1598 · the rooms before the store (side quest "กระสอบที่เบาลง"): the same noise rule, one part at a time — the yard: horn + one gate · the mill: + the lever · the sack store: two doors, no lever.
+     No boss: noise.caller = the guard who shouts once awake. Won by clearing the guards, or by breaking the horn and barring every door (st.wonBy = 'sealed'). The horn is a prop: it never has to be cleared. */
+  const ROOM_HINTS = [
+    'ล้มยามให้หมด หรือพังแตรแล้วลงกลอนประตูทุกบาน ยามที่เหลือจะยอมวางอาวุธ',
+    'การ์ดที่มีรูประฆังทำให้เกิดเสียง 1 ขีด · เสียงครบ 3 ขีดตอนขึ้นรอบใหม่ แตรจะดัง โจรออกมาจากประตูที่ยังเปิดอยู่บานละคน',
+    'ยามอยู่กับที่จนกว่าคุณจะเข้าใกล้หรือแตรดัง · หัวหน้าเวรที่ตื่นแล้วจะตะโกน เพิ่มเสียงรอบละ 1 ขีด' ];
+  const DOOR_HINT = 'ประตู (ช่องสีฟ้า): ให้ตัวเอกหรือเพื่อนยืนบนช่องจนขึ้นรอบใหม่ ประตูจะลงกลอน ไม่มีใครออกมาอีก';
+  const millYard = {
+    id: 'millYard', name: 'ลานเกวียนหน้าโรงสี', R: 6, biome: 'hills', obj: { type: 'rout', text: 'ล้มยามให้หมด หรือพังแตรแล้วลงกลอนประตู' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM..k....z.Mn',
+      'nf.........fn',
+      'nf.y.c..+..fn',
+      'nf.........fn',
+      'nf...y..c..fn',
+      'nf.........fn',
+      'nf.+..k....fn',
+      'nf.......y.fn',
+      'nf.........fn',
+      'nffff...ffffn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }],
+    enemies: [
+      { id: 'horn', kind: 'alarmHorn', u: 2, v: -4, hp: 1, prop: true, name: 'แตรเรียกพวก' },
+      { id: 'cap', kind: 'bandit', u: 0, v: -3, hp: 1.1, name: 'หัวหน้าเวรลานเกวียน', ct: 24, hold: 3 },
+      { id: 'w1', kind: 'bandit', u: -3, v: -1, hp: .85, name: 'ยามข้างเกวียน', ct: 26, hold: 3 },
+      { id: 'e1', kind: 'bandit', u: 3, v: -1, hp: .85, name: 'ยามข้างกองฟาง', ct: 26, hold: 3 },
+      { id: 'm1', kind: 'bandit', u: 0, v: -1, hp: .8, name: 'คนขนกระสอบ', ct: 22, hold: 2 }
+    ],
+    noise: { max: 3, mill: 0, lever: null, caller: 'cap', doors: [{ id: 'gate', name: 'ประตูโรงสี', u: 0, v: -4 }], kind: 'bandit', hp: 1, cap: 2 },
+    intro: [{ who: null, text: 'ใบพัดโรงสีหักไปสองใบ แต่รอยล้อเกวียนหน้าประตูยังใหม่ ยามสี่คนยืนห่างกันพอที่จะไม่เห็นหน้ากัน แต่ใกล้พอที่จะได้ยินเสียงกัน' }],
+    hints: [ROOM_HINTS[0], ROOM_HINTS[1], DOOR_HINT, ROOM_HINTS[2]]
+  };
+  /* the driver was handed over: the gang noticed that he did not come back */
+  const millYardAlert = { ...millYard, id: 'millYardAlert', enemies: [...millYard.enemies.map(e => ({ ...e, hp: Math.max(1, e.hp) })), { id: 'd1', kind: 'wolf', u: 1, v: 1, hp: 1, name: 'หมาเฝ้าลาน', ct: 28, hold: 3 }], noise: { ...millYard.noise, start: 1 },
+    intro: [{ who: null, text: 'คนขับเกวียนไม่กลับมาตามเวลา ในลานจึงมีหมาเพิ่มมาหนึ่งตัว และยามทุกคนหันหน้าออกถนน' }] };
+  const millWheel = {
+    id: 'millWheel', name: 'ห้องโม่', R: 6, biome: 'hills', poi: 'mine', obj: { type: 'rout', text: 'ล้มยามให้หมด หรือพังแตรแล้วลงกลอนประตู' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM..z...k..Mn',
+      'nM.........Mn',
+      'nM..r...+..Mn',
+      'nM...oo....Mn',
+      'nM...oo....Mn',
+      'nM.........Mn',
+      'nM..+...z..Mn',
+      'nM.........Mn',
+      'nM..k...r..Mn',
+      'nMMMMMMMMMMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -4, v: 2 }],
+    enemies: [
+      { id: 'horn', kind: 'alarmHorn', u: 4, v: 2, hp: 1, prop: true, name: 'แตรเรียกพวก' },
+      { id: 'cap', kind: 'bandit', u: 3, v: 0, hp: 1.2, name: 'หัวหน้าเวรห้องโม่', ct: 24, hold: 3 },
+      { id: 'n1', kind: 'bandit', u: 1, v: -3, hp: .9, name: 'คนเฝ้ากระสอบ', ct: 26, hold: 3 },
+      { id: 's1', kind: 'bandit', u: 1, v: 3, hp: .9, name: 'คนกวาดแป้ง', ct: 26, hold: 3 },
+      { id: 'd1', kind: 'wolf', u: 1, v: 0, hp: 1, name: 'หมาเฝ้าโม่', ct: 28, hold: 2 }
+    ],
+    noise: { max: 3, mill: 3, lever: { u: -2, v: 1 }, caller: 'cap', doors: [{ id: 'east', name: 'ประตูตะวันออก', u: 4, v: -3 }], kind: 'bandit', hp: 1, cap: 2 },
+    intro: [{ who: null, text: 'โม่หินตั้งอยู่กลางห้อง คันโม่ขึ้นเงาเพราะมีคนจับทุกวัน โรงสีนี้ควรจะร้างไปแล้ว แต่แป้งบนพื้นยังขาวอยู่' }],
+    hints: [ROOM_HINTS[0], ROOM_HINTS[1], 'คันโม่ (ช่องสีฟ้า): ยืนบนช่องจนขึ้นรอบใหม่ โม่จะหมุนกลบเสียงของเรา 3 รอบ', DOOR_HINT, ROOM_HINTS[2]]
+  };
+  const millSacks = {
+    id: 'millSacks', name: 'คลังกระสอบ', R: 6, biome: 'hills', poi: 'mine', obj: { type: 'rout', text: 'ล้มยามให้หมด หรือพังแตรแล้วลงกลอนประตูทั้งสองบาน' },
+    map: [
+      'nnnnnnnnnnnnn',
+      'nMMMMMMMMMMMn',
+      'nM....z....Mn',
+      'nM.zz.z.zz.Mn',
+      'nM.z.....z.Mn',
+      'nM...k.k...Mn',
+      'nM.........Mn',
+      'nM...k.k...Mn',
+      'nM.z.....z.Mn',
+      'nM.zz.z.zz.Mn',
+      'nM....z....Mn',
+      'nMMMMMMMMMMMn',
+      'nnnnnnnnnnnnn'
+    ],
+    hero: { u: -4, v: 0 }, allies: [{ u: -4, v: -1 }, { u: -4, v: 1 }, { u: -3, v: 0 }],
+    enemies: [
+      { id: 'horn', kind: 'alarmHorn', u: 4, v: 0, hp: 1, prop: true, name: 'แตรเรียกพวก' },
+      { id: 'cap', kind: 'bandit', u: 3, v: 0, hp: 1.2, name: 'หัวหน้าเวรคลัง', ct: 24, hold: 3 },
+      { id: 'n1', kind: 'bandit', u: 1, v: -3, hp: 1, name: 'ยามประตูเหนือ', ct: 26, hold: 2 },
+      { id: 's1', kind: 'bandit', u: 1, v: 3, hp: 1, name: 'ยามประตูใต้', ct: 26, hold: 2 },
+      { id: 'd1', kind: 'wolf', u: 0, v: 0, hp: 1, name: 'หมาเฝ้ากระสอบ', ct: 30, hold: 2 }
+    ],
+    noise: { max: 3, mill: 0, lever: null, caller: 'cap', doors: [{ id: 'north', name: 'ประตูเหนือ', u: 1, v: -4 }, { id: 'south', name: 'ประตูใต้', u: 1, v: 4 }], kind: 'bandit', hp: 1, cap: 3 },
+    intro: [{ who: null, text: 'กระสอบซ้อนกันสูงท่วมหัวจนกลายเป็นทางเดินแคบๆ ห้องนี้ไม่มีโม่ เสียงฝีเท้าของคุณเองดังกว่าที่คิด' }],
+    hints: [ROOM_HINTS[0], ROOM_HINTS[1], DOOR_HINT, ROOM_HINTS[2]]
+  };
   const rootHallSoft = { ...rootHall, id: 'rootHallSoft', shore: { ...rootHall.shore, wood: 1 }, hints: rootHall.hints.map(h => h.replace('ไม้ 1 ต้นรับได้ 2 ครั้ง', 'ไม้ล้มที่เก็บมารับได้ครั้งเดียว')) };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millStore };
+  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -749,18 +846,20 @@
       if (W.fall.length) { W.down = W.fall; W.fall = []; for (const p of W.down) for (const c of around(p)) if (T[k(c)]?.k !== 'stone') T[k(c)] = { k: 'fall', t: 2 } }
     }
     /* v98.1594 · a guarded store: noise calls the guards (sc.noise) */
+    const noiseOf = st => st.noise = st.noise || { n: sc.noise.start || 0, max: sc.noise.max, mill: 0, barred: {} };
     const quietNow = st => !!(st.noise && st.noise.mill > 0), hornUp = st => st.units.some(u => u.kind === 'alarmHorn' && api.alive(u));
+    /* b = who shouts and speaks for the gang: the boss, or in a room without one the guard noise.caller (null once he is down) */
     function noiseTurn(st, b, r, steps) {
-      const S = sc.noise, N = st.noise = st.noise || { n: 0, max: S.max, mill: 0, barred: {} }, on = c => st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === c.u && x.v === c.v), horn = st.units.find(u => u.kind === 'alarmHorn');
+      const S = sc.noise, N = noiseOf(st), voice = b || st.units.find(x => x.side === 'monster' && !x.prop && x.kind !== 'alarmHorn' && api.alive(x)) || st.units[0], on = c => st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === c.u && x.v === c.v), horn = st.units.find(u => u.kind === 'alarmHorn');
       N.horn = hornUp(st); if (N.mill > 0) N.mill--;
       if (r >= 2) {
-        const x = on(S.lever); if (x) { if (!N.mill) steps.push({ type: 'say', unit: x, text: 'โม่หมุนแล้ว เสียงของเราถูกกลบ ' + S.mill + ' รอบ', big: true }); N.mill = S.mill; st.log.push(x.name + ' หมุนโม่') }
+        const x = S.lever && on(S.lever); if (x) { if (!N.mill) steps.push({ type: 'say', unit: x, text: 'โม่หมุนแล้ว เสียงของเราถูกกลบ ' + S.mill + ' รอบ', big: true }); N.mill = S.mill; st.log.push(x.name + ' หมุนโม่') }
         for (const d of S.doors) { const y = !N.barred[d.id] && on(d); if (!y) continue; N.barred[d.id] = 1; st.log.push(y.name + ' ลงกลอน' + d.name); steps.push({ type: 'say', unit: y, text: 'ลงกลอน' + d.name + 'แล้ว ' + Object.keys(N.barred).length + '/' + S.doors.length, big: true }) }
       }
-      if (!N.horn && !N.told) { N.told = 1; N.n = 0; steps.push({ type: 'say', unit: b, text: 'แตรพังแล้ว เรียกพวกไม่ได้อีก', big: true }); st.log.push('แตรพังแล้ว') }
-      if (!N.horn && S.doors.every(d => N.barred[d.id])) { st.outcome = 'win'; st.wonBy = 'talk'; steps.push({ type: 'say', unit: b, text: 'พอแล้ว! ข้ายอมคุย', big: true }); return }
+      if (!N.horn && !N.told) { N.told = 1; N.n = 0; steps.push({ type: 'say', unit: voice, text: 'แตรพังแล้ว เรียกพวกไม่ได้อีก', big: true }); st.log.push('แตรพังแล้ว') }
+      if (!N.horn && S.doors.length && S.doors.every(d => N.barred[d.id])) { st.outcome = 'win'; st.wonBy = S.caller ? 'sealed' : 'talk'; steps.push({ type: 'say', unit: voice, text: S.caller ? 'ไม่มีใครมาช่วยแล้ว… พวกเราวางอาวุธ' : 'พอแล้ว! ข้ายอมคุย', big: true }); return }
       if (!N.horn) return;
-      if (b.woke && r >= 2 && !quietNow(st)) { N.n = Math.min(S.max, N.n + 1); steps.push({ type: 'say', unit: b, text: 'มีคนบุก! เป่าแตรเร็ว!' }); st.log.push(b.name + ' ตะโกน เสียง ' + N.n + '/' + S.max) }
+      if (b?.woke && r >= 2 && !quietNow(st)) { N.n = Math.min(S.max, N.n + 1); steps.push({ type: 'say', unit: b, text: 'มีคนบุก! เป่าแตรเร็ว!' }); st.log.push(b.name + ' ตะโกน เสียง ' + N.n + '/' + S.max) }
       if (N.n < S.max) return;
       N.n = 0; N.blasts = (N.blasts || 0) + 1; st.log.push('แตรดัง'); steps.push({ type: 'say', unit: horn, text: 'แตรดังแล้ว!', big: true });
       for (const u of st.units) if (u.side === 'monster' && u.hold) u.woke = true;
@@ -769,7 +868,7 @@
     }
     return {
       /* a card or companion skill was used (js/flat-battle.js playCombat · allySkill) */
-      onCard(st, rule) { const S = sc.noise; if (!S || !loud(rule) || quietNow(st) || !hornUp(st)) return; const N = st.noise = st.noise || { n: 0, max: S.max, mill: 0, barred: {} }; N.n = Math.min(S.max, N.n + 1); st.log.push('เสียงดัง ' + N.n + '/' + S.max) },
+      onCard(st, rule) { const S = sc.noise; if (!S || !loud(rule) || quietNow(st) || !hornUp(st)) return; const N = noiseOf(st); N.n = Math.min(S.max, N.n + 1); st.log.push('เสียงดัง ' + N.n + '/' + S.max) },
       /* ดาเมจที่บอสได้รับ: ปมหิวยังอยู่ = เหลือ 40% */
       dmgMod(st, tgt, d, notes) {
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
@@ -799,7 +898,7 @@
         if (b && (sc.anchorKind || sc.rootShield) && !rs.length && !st.rootsCut && sc.cutText !== false) { st.rootsCut = true; talk('cut', TK.cut, b); if (sc.cutStun !== false) b.stun = 1; st.log.push(sc.cutLog || ((sc.anchorName || 'ปมหิว') + 'ขาดหมด — ' + (sc.bossName || 'ก้อนหิว') + 'เสียหลัก!')); steps.push({ type: 'say', unit: b, text: sc.cutSay || ('✂ ตัดอาหารมันได้แล้ว — ' + (sc.bossName || 'ก้อนหิว') + 'เสียหลัก! ตอนนี้ฟันมันได้เต็มแรง'), big: true }) }
         if (sc.shore?.roof) { roofTurn(st, r, steps, hu); if (st.outcome) return steps }
         else if (sc.shore && b) { shoreTurn(st, b, r, steps); if (st.outcome) return steps }
-        if (sc.noise && b) { noiseTurn(st, b, r, steps); if (st.outcome) return steps }
+        if (sc.noise) { noiseTurn(st, b || st.units.find(u => u.sceneId && u.sceneId === sc.noise.caller && api.alive(u)) || null, r, steps); if (st.outcome) return steps }
         /* คลื่นสัตว์ทมิฬ: ประกาศก่อน 1 รอบ */
         const W = sc.waves; if (W && !(W.needAnchor && !rs.length) && (!W.count || (st.waveN || 0) < W.count)) {
           if (!sc.shore && r >= W.first - 1 && (r - W.first + 1) % W.everyRounds === 0 && r < W.first + W.everyRounds * 9) steps.push({ type: 'say', unit: who, text: sc.waveHint || sc.hints[2] });
@@ -826,7 +925,7 @@
     const start = sc.hero, key = (u, v) => u + ',' + v, vis = new Set([key(start.u, start.v)]), q = [[start.u, start.v]];
     while (q.length) { const [u, v] = q.pop(); for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = u + du, b = v + dv; if (!walk(sc, a, b) || vis.has(key(a, b))) continue; if (Math.abs(cell(sc, a, b).level - cell(sc, u, v).level) > 1) continue; vis.add(key(a, b)); q.push([a, b]) } }
     for (const e of sc.enemies) if (!vis.has(key(e.u, e.v)) && !e.boss) err.push('enemy ' + e.id + ' unreachable from the hero start');
-    if (sc.noise) for (const p of [sc.noise.lever, ...sc.noise.doors]) if (!vis.has(key(p.u, p.v))) err.push('noise spot unreachable ' + p.u + ',' + p.v);
+    if (sc.noise) for (const p of [sc.noise.lever, ...sc.noise.doors].filter(Boolean)) if (!vis.has(key(p.u, p.v))) err.push('noise spot unreachable ' + p.u + ',' + p.v);
     const boss = sc.enemies.find(e => e.boss);
     if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
     return err;
