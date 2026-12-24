@@ -31,6 +31,7 @@ const AUDIT = () => {
   const b = await chromium.launch(); let fail = 0;
   for (const [name, url, ready] of PAGES) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 810 } }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(() => performance.setResourceTimingBufferSize(4000));   /* v98.1598 · the browser lists only the first 250 files by default: pages that load more had finished pictures counted as not ready */
     const cdp = await ctx.newCDPSession(p); await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 6 * 1024 * 1024, uploadThroughput: 1024 * 1024 });
     await p.goto(BASE + url, { waitUntil: 'commit' });
     try { await p.waitForFunction(ready, null, { timeout: 120000, polling: 30 }) } catch (e) { console.log('FAIL', name, 'never became ready'); fail++; await ctx.close(); continue }
