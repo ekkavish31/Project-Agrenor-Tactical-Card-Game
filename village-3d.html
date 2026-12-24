@@ -61,14 +61,14 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/town3d/village-shim.js?v=v98.1570"></script>
 <script src="js/ui-preload-list.js?v=v98.1575"></script><script src="js/ui-preload.js?v=v98.1575"></script>
 <script src="js/game-cursor.js?v=v98.1234"></script>
-<script src="js/town-orbit.js?v=v98.1608"></script>
+<script src="js/town-orbit.js?v=v98.1609"></script>
 <script src="js/shift-walk.js?v=v98.1528"></script>
 <script src="js/map-scale.js?v=v98.380"></script>
 <script src="js/character-scale-adjust-data.js?v=v98.1597"></script>
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
 <script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1597"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1591"></script>
 <script src="js/weapon-anchors.js?v=v98.1597"></script>
-<script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1584"></script><script src="js/hero-follower.js?v=v98.1608"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1608"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk.js?v=v98.1600"></script><script src="js/villager-draw.js?v=v98.1600"></script><script src="js/village-life.js?v=v98.1482"></script><script src="js/village-lines.js?v=v98.1605"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1600"></script><script src="js/town-npcs.js?v=v98.1608"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1608"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1584"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk.js?v=v98.1600"></script><script src="js/villager-draw.js?v=v98.1600"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1605"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1600"></script><script src="js/town-npcs.js?v=v98.1609"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1584"></script>
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
@@ -80,11 +80,11 @@ import { generate, themeFor, themeModels, loadLayout, FENCE_TYPES } from './js/t
 import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js?v=v98.1598';
 import { walkGrid } from './js/town3d/nav.js?v=v98.1570';
 import { roadSpeed } from './js/town3d/road-speed.js';
-import { makeCompass } from './js/town3d/compass.js?v=v98.1608';
+import { makeCompass } from './js/town3d/compass.js?v=v98.1609';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1578';
-import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1608';
-import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1608';
+import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1609';
+import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1609';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { R20_TOWNS } from './js/town3d/layouts/talchor.js';
 import { R18_MODELS } from './js/town3d/r18-models.js';
@@ -268,7 +268,7 @@ const mapUnits = SH.CELL0 * 0.7906 / 31.305;
 // R19 stands a step further back (user, 22 Dec 2026: "too close and the miniature feeling goes; the sample pictures are too far"): about a third less zoom,
 // but never under 30 px a metre, and a tall phone screen, which already sees that far, stays as it was. The wheel reaches the old distance and the pictures'.
 const ppuTown = () => CharSize.townFit(innerWidth, innerHeight) * CharSize.TOWN_ZOOM / mapUnits, ppu2D = () => { const k = ppuTown(); return LENS ? Math.min(k, Math.max(k * .68, 30)) : k };
-// v98.1608 · the free camera (user, 23 Dec 2026). yaw = turn round the hero, 0 = the 2D map's own view, any angle · tilt = how far down it looks.
+// v98.1609 · the free camera (user, 23 Dec 2026). yaw = turn round the hero, 0 = the 2D map's own view, any angle · tilt = how far down it looks.
 // Lower than TILT_MIN the houses in front hide the street, higher than TILT_MAX the flat characters look laid down.
 const RADIAN = Math.PI / 180, MAP_TILT = 39.2 * RADIAN, TILT_MIN = Math.min(24 * RADIAN, TILT), TILT_MAX = 55 * RADIAN;
 const TOWARD = new THREE.Vector3(); let PULL = .5;   // ground → camera · how far (m) a character's quad stands toward it
@@ -443,7 +443,7 @@ ShiftWalk.set({canvas:R.domElement, ok:()=>!busy(), walk:e=>{
 R.domElement.addEventListener('pointerdown', e => {
   sendGame('input'); if (busy()) return; $('places').hidden = true; if ($('arrival').open) $('arrival').close();
 });
-// v98.1608 · a click counts when the button comes up without having turned the camera (js/town-orbit.js). A press on a villager or a quest
+// v98.1609 · a click counts when the button comes up without having turned the camera (js/town-orbit.js). A press on a villager or a quest
 // thing never gets here: js/town-npcs.js and js/town-quest.js take it on the way.
 R.domElement.addEventListener('pointerup', e => {
   if (busy() || !TownOrbit.clicked()) return;

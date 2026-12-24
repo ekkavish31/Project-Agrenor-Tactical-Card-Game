@@ -1,4 +1,4 @@
-/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6|7] [--place market|forge|home|guild|inn|temple|shop]
+/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6|7|8|9] [--place market|forge|home|guild|inn|temple|shop]
    v98.1583 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the place's door, on a late save.
      I1 the place (all of them, or --place) opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
      I2 a model that fails to load → js/only-3d.js says so, no 2D map and no older model
@@ -7,6 +7,8 @@
      I5 the inn: the counter opens Marta's window, the board opens the party panel, a room costs 10 coins and brings the morning; people stand in their places
      I6 the temple: Orla stands by the altar, a prayer heals once a day, an offering costs 25 coins and gives holy water, her window opens
      I7 the item shop: Vera is behind the counter, the shop window sells, a theft is an arrest or loot, an open case closes the shop, her window opens
+     I8 the villagers' homes: the 15 owners at their work place, their services, their window
+     I9 in the real game: the door of a home leads into its 3D room while the owner is in, to the door page (nobody answers) when not
    Software WebGL, about 1-4 minutes. Not in tools/run-tests.sh. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
@@ -107,6 +109,38 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.keyboard.press('Escape'); await p.waitForTimeout(1500); await p.screenshot({ path: SHOTS + '/shop-2d.jpg', type: 'jpeg', quality: 88 }) }
     ok(!p.er.length, 'I7 no page error ' + p.er.slice(0, 2));
   };
-  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk, inn, temple, shop].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
+  const HOMES = { tom: 'npc1', lin: 'custom-mvqaxpl5', ken: 'npc3', berg: 'npc4', mira: 'custom-mvqfrlx9', joe: 'npc6', shep: 'npc7', ella: 'npc8', saf: 'npc9', oren: 'npc10', gus: 'npc11', dork: 'npc12', hilda: 'npc13', bryn: 'npc14', kier: 'npc15' };
+  const atHour = h => { for (const w of [window, ...[...document.querySelectorAll('iframe')].map(f => f.contentWindow)]) { const C = w.VillageClock; if (!C) continue; C.__read ||= C.read; C.read = function () { return { ...C.__read.apply(C, arguments), hour: h } } } };
+  const homes = async () => {
+    const p = await open('2d'), url = o => BASE + `village-place.html?place=${HOMES[o]}&kind=house&owner=${o}&name=x&nogate=1`;
+    for (const o of Object.keys(HOMES)) {
+      await p.goto(url(o)); if (!ok(!!await until(() => p.evaluate(() => window.PlaceTalk && !!window.PlacePeople), 40), `I8 ${o}: opens`)) continue;
+      await p.evaluate(o => { const S = VillageLife.save(); S.party = S.party.filter(m => m.key !== o); S.bench = S.bench.filter(m => m.key !== o); S.gold = 200; VillageLife.writeSave(S) }, o); await p.evaluate(atHour, 23.2);
+      if (o === 'ken' || o === 'joe' || o === 'shep') await p.evaluate(atHour, 10);
+      if (o === 'berg') await p.evaluate(atHour, 22);
+      if (!ok(!!await until(() => p.evaluate(o => PlacePeople.list().includes(o), o), 12), `I8 ${o}: the owner is in`)) continue;
+      await p.evaluate(() => use(0, 'owner')); const name = await p.evaluate(o => document.querySelector('.in-dlg h2')?.textContent.includes(VillageLife.P[o].name), o); ok(name, `I8 ${o}: the owner's window opens`);
+      await p.keyboard.press('Escape');
+    }
+    const S = () => p.evaluate(() => { const S = VillageLife.save(); return { gold: S.gold, food: S.food || 0, potions: S.potions || 0 } });
+    const buy = async (o, k, h) => { await p.goto(url(o)); await until(() => p.evaluate(() => !!window.PlaceTalk), 40); await p.evaluate(atHour, h); await until(() => p.evaluate(o => PlacePeople.list().includes(o), o), 12); await p.evaluate(() => { const S = VillageLife.save(); S.gold = 200; VillageLife.writeSave(S) }); const a = await S(); await p.evaluate(k => use(1, k), k); return [a, await S()] };
+    let [a, c] = await buy('hilda', 'veg', 8); ok(c.food === a.food + 3 && c.gold === a.gold - 9, 'I8 Hilda sells vegetables ' + JSON.stringify([a, c]));
+    [a, c] = await buy('saf', 'potion', 22); const price = await p.evaluate(() => +ACTIONS.potion.match(/(\d+)💰/)[1]); ok(c.potions === a.potions + 1 && a.gold - c.gold === price, 'I8 Saf: the potion costs what the sign says ' + price);
+    for (const [o, k] of [['hilda', 'contest'], ['oren', 'office'], ['oren', 'petition']]) { await p.goto(url(o)); await until(() => p.evaluate(() => !!window.PlaceTalk), 40); await p.evaluate(atHour, 7); await until(() => p.evaluate(o => PlacePeople.list().includes(o), o), 12); const n = await p.evaluate(() => document.body.children.length); await p.evaluate(k => use(1, k), k); ok(!!await until(() => p.evaluate(n => document.body.children.length > n, n), 4), `I8 ${o}: ${k} opens its panel`) }
+    ok(!p.er.length, 'I8 no page error ' + p.er.slice(0, 3));
+  };
+  const homeDoor = async () => {
+    const p = await open('3d'); await p.goto(BASE + 'index.html?skipTitle=1');
+    const town = () => p.frames().find(f => /village-3d\.html/.test(f.url())), room = () => p.frames().find(f => /village-place\.html/.test(f.url())), doorPage = () => p.frames().find(f => /place-interior\.html/.test(f.url()));
+    if (!ok(!!await until(() => town().evaluate(() => !!window.__townDrawnAt), 120), 'I9 the 3D town is up')) return;
+    const enter = async (o, h) => { await p.evaluate(atHour, h); await town().evaluate(id => { V3D.lite(true); const P = V3D.PLACES.find(P => P.key === id || P.id === id || P.placeId === id); if (!P) throw Error('no place ' + id + ' in ' + V3D.PLACES.map(P => P.key)); V3D.H.x = P.stand[0]; V3D.H.z = P.stand[1]; V3D.askEntry(P) }, HOMES[o]).catch(e => console.log(e.message.slice(0, 900))); await until(() => town().evaluate(() => { const y = document.getElementById('entryYes'); y?.click(); return !!y }), 5) };
+    await enter('hilda', 8); ok(!!await until(() => room().evaluate(() => KIND === 'house' && HOUSE_OWNER === 'hilda' && !!Place3D?.room && !!window.PLACE_VIEW), 90), 'I9 Hilda is in: her door leads into the 3D room · ' + (room()?.url().split('/').pop() || doorPage()?.url() || 'no frame'));
+    ok(!p.got.some(u => SCENERY.test(u)), 'I9 no 2D scenery downloaded');
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(5000); await p.screenshot({ path: SHOTS + '/hilda-in-game.jpg', type: 'jpeg', quality: 88, timeout: 60000 }) }
+    await p.evaluate(() => window.VillageTown.open()); ok(!!await until(() => p.evaluate(() => document.querySelectorAll('#villageTownLayer iframe')[1]?.hidden), 20), 'I9 back to the town');
+    await enter('hilda', 13); ok(!!await until(() => !!doorPage(), 30), 'I9 Hilda is out: the door page, nobody answers');
+    ok(!p.er.length, 'I9 no page error' + (p.er.length ? ': ' + p.er.slice(0, 3).join(' | ') : ''));
+  };
+  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk, inn, temple, shop, homes, homeDoor].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
   await b.close(); server.close(); console.log(fails ? fails + ' FAILED' : 'e2e-inside-3d: all passed'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

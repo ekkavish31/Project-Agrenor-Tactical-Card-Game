@@ -26,7 +26,7 @@ const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), has =
   for (const f of ['fernvale-r18-wild.json', 'fernvale-r18-repaired.json']) for (const n of models(LAY + f)) need(n, true);
   for (const f of fs.readdirSync(path.join(ROOT, LAY + 'plans'))) for (const n of models(LAY + 'plans/' + f)) need(n, false);
   for (const f of fs.readdirSync(path.join(ROOT, 'js/town3d/insides'))) { const I = read('js/town3d/insides/' + f), h = I.hall || 'hall';
-    for (const n of [...[...I.stations, ...I.props].filter(o => !o.town).map(o => o.model), ...['floor', 'corner-low', 'corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [s + '-low', s + '-high'])].map(x => h + '-' + x)]) if (!fs.existsSync(path.join(ROOT, 'assets', I.dir, 'inside-' + n + '.clay.gz'))) lost.push(f + ': ' + n) }
+    for (const n of [...[...I.stations, ...I.props].filter(o => !o.town).map(o => o.model), ...['floor', 'corner-low', 'corner-high', ...I.walls.flatMap(w => ['low', 'high'].map(k => w[k] || w.side.toLowerCase() + '-' + k))].map(x => h + '-' + x)]) if (!fs.existsSync(path.join(ROOT, 'assets', I.dir, 'inside-' + n + '.clay.gz'))) lost.push(f + ': ' + n) }
   ok(!lost.length, 'every model of the town plans and the rooms is in assets/' + (lost.length ? ': ' + [...new Set(lost)].join(', ') : ''));
 
   const src = fs.readFileSync(path.join(ROOT, 'js/town3d/fetch3d.js'), 'utf8'); ok(src.includes('\nconst VERSIONS = null;'), 'the line tools/build-site.cjs fills in with the fingerprints is there');

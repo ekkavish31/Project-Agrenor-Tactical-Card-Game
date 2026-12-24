@@ -3,7 +3,7 @@
    elsewhere a villager answers with a speech bubble. The Fernvale guild came first: its door used to lead to an interior.js room with this window. */
 (function (root) {
   'use strict';
-  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn', 'temple', 'shop'];
+  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn', 'temple', 'shop', 'house'], OWNER = KIND === 'house' ? Q.get('owner') : null;
   if (!PLACES.includes(KIND) || !root.PlaceServices) return;
   const L = root.VillageLife, CLK = root.VillageClock, MIND = root.Mind || null;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,11 +13,11 @@
   const hero = { u: 0, v: 0 };
   const css = document.createElement('style'); css.textContent = root.PlaceServices.DLG_CSS + '.in-dlg-bg{z-index:2100}#inBattle{position:fixed;inset:0;z-index:2200;border:0;width:100%;height:100%;background:#000}'; document.head.append(css);
   const close = () => { dlg?.remove(); dlg = null; modalOpen = false; talkingTo = null };
-  const people = { values: () => (root.PlacePeople?.actors?.() || []).values(), keys: () => (root.PlacePeople?.list?.() || []).values() };
+  const people = { values: () => (root.PlacePeople?.actors?.() || []).map(a => { a.id = a.p.id; return a }).values(), keys: () => (root.PlacePeople?.list?.() || []).values() };
   const SV = root.PlaceServices.create({
     get S() { return S }, set S(v) { S = v }, get modalOpen() { return modalOpen }, set modalOpen(v) { modalOpen = v }, get talkingTo() { return talkingTo }, set talkingTo(v) { talkingTo = v },
     get dlg() { return dlg }, set dlg(v) { dlg = v; if (v) v.dataset.keyOwner = '1' },   /* data-key-owner: the page stops walking while the window is up */
-    hero, people, L, CLK, KIND, OWNER: null, VISIT: false, MIND, hud: {}, hudSync: () => { }, toast, esc, fill, heroName, close, faceOf: (du, dv) => faceOf(du, dv),
+    hero, people, L, CLK, KIND, OWNER, VISIT: false, MIND, hud: {}, hudSync: () => { }, toast, esc, fill, heroName, close, faceOf: (du, dv) => faceOf(du, dv),
     leave: () => { }, farmDo: () => null, syncPeople: () => { }, resetRoom: () => root.PlacePeople?.refresh?.(), wait: ms => new Promise(r => setTimeout(r, ms)), workPanel
   });
   function workPanel(a) {
@@ -34,7 +34,19 @@
     if (/^[1-9]$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) { const b = dlg.querySelectorAll('.acts button')[+e.key - 1]; if (b && !b.disabled) { e.preventDefault(); b.click() } }
   }, true);
   /* v98.1589 · services the place runs itself, asked for at a station (village-place.html use()) → true when it was one of them */
-  const LOCAL = ({ inn: {
+  /* a villager's home: the owner's services (HOUSE_SVC in js/place-services.js) are asked for at the owner's work place */
+  function house() {
+    const owner = () => (root.PlacePeople?.actors?.() || []).find(a => a.p.id === OWNER), gone = () => toast((L.P[OWNER]?.name || 'เจ้าของบ้าน') + 'ไม่อยู่บ้านตอนนี้');
+    const ALWAYS = ['projects', 'office', 'petition', 'safety', 'lessons'], svc = SV.HOUSE_SVC[OWNER] || [], out = { owner: () => { const a = owner(); if (a) root.PlaceTalk.open(a); else gone() } };
+    for (const [k, label, cost] of svc) {
+      ACTIONS[k] = label + (cost ? ' ' + (k === 'potion' ? SV.PRICE.potion : cost) + '💰' : '');
+      out[k] = () => { S = L.save(); if (k === 'payfine' && !root.Law?.owed(S, 'fernvale')) toast('ไม่มีคดีค้างในเฟิร์นเวล'); else if (!ALWAYS.includes(k) && !SV.keeperIn()) gone(); else SV.service(k) };
+    }
+    ACTIONS.owner = 'คุยกับ' + (L.P[OWNER]?.name || 'เจ้าของบ้าน');
+    const work = M.stations.find(s => s.id === 'work'); if (work && svc.length) work.actions = svc.map(([k]) => k);
+    return out;
+  }
+  const LOCAL = ({ house: KIND === 'house' ? house() : null, inn: {
     bar: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'marta'); if (a) root.PlaceTalk.open(a); else toast('มาร์ธาเข้านอนแล้ว กลับมาตอนเช้านะ (5:00)') },
     room: () => SV.rest(10), party: () => SV.partyPanel()
   }, temple: {   /* v98.1594 · the rules and the price: js/place-services.js pray · offer */
