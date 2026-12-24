@@ -18,7 +18,7 @@
     sigLightF: { pal: STAR, pad: [300, 420, 200], id: 'ARROW' }, sigHeavyF: { pal: STAR, pad: [560, 760, 330], id: 'STAKES' }, diveTrail: { pal: AIR, pad: [280, 380, 170], id: 'LEAP' }
   };
   const HELP = `
-uniform vec2 u_caster;uniform vec2 u_target;uniform float u_cast;uniform float u_hit;uniform float u_side;uniform float u_small;
+uniform vec2 u_caster;uniform vec2 u_target;uniform float u_cast;uniform float u_hit;uniform float u_side;uniform float u_small;uniform float u_chest;
 const float TILT=.40;
 #ifdef CLEAVE
 #define TEAR 7.
@@ -59,7 +59,7 @@ vec4 stake(vec2 p,float L,float W,float sd){
 // a torn flash that opens fast and goes out
 void burst(vec2 z,float age,float R0,float R1,float amp){if(age<0.)return;float n=fbm(vec3(normalize(z+.01)*2.6,length(z)*.013-age*4.)),fl=smoothstep(1.,.1,length(z)/(R0+R1*(1.-exp(-age*9.)))+(n-.5)*1.45)*exp(-age*8.)*amp;sum+=pal(sat(.2+fl))*fl*1.35;}
 void main(){
- vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size,q=px-u_target,c0=q+vec2(0.,118.);   // q = from the target's feet · c0 = from his chest
+ vec2 px=u_off+vec2(v_uv.x,1.-v_uv.y)*u_size,q=px-u_target,c0=q+vec2(0.,u_chest);   // q = from the target's feet · c0 = from his chest
  float a=u_t-u_hit,t=u_t+10.,me=body(px),hidden=1.-me,A=max(a,0.),live=step(0.,a);
  vec3 bg0=texture2D(u_bg,v_uv).rgb;bg=bg0;sum=vec3(0.);
  vec2 e0=q/vec2(1.,TILT);float r0=length(e0);
@@ -77,7 +77,7 @@ void main(){
  for(int k=0;k<2;k++){
   float f=float(k),st=f<.5?-.075:.115,l=a-st;if(l<0.||l>.62||(u_small>.5&&f<.5))continue;
   float am=f<.5?.42:-.48;if(s<0.)am=3.14159-am;float sw=s*(f<.5?2.35:-2.35),R=f<.5?205.:222.;
-  vec2 c=vec2(0.,-118.)-vec2(cos(am),sin(am))*(R-62.);
+  vec2 c=vec2(0.,-u_chest)-vec2(cos(am),sin(am))*(R-62.);
   blade2(sweep(q,c,R,am-sw*.5,sw,sat(1.-pow(1.-sat(l/.13),2.2)),f<.5?62.:78.,max(0.,l-.10),1.3+f*4.));
  }
  // the two cuts stay in him, glowing, then burst open
@@ -127,7 +127,7 @@ void main(){
 #endif
 
 #ifdef ARROW
- vec2 hand=u_caster,chest=u_target+vec2(0.,-118.),d0=chest-hand;float D=length(d0);vec2 dir=d0/max(D,1.),nor=vec2(-dir.y,dir.x);if(nor.y>0.)nor=-nor;const float bend=0.;   // the way is straight (user, 23 Dec 2026)
+ vec2 hand=u_caster,chest=u_target+vec2(0.,-u_chest),d0=chest-hand;float D=length(d0);vec2 dir=d0/max(D,1.),nor=vec2(-dir.y,dir.x);if(nor.y>0.)nor=-nor;const float bend=0.;   // the way is straight (user, 23 Dec 2026)
  if(u_t<u_cast&&u_small<.5){   // starlight drawn into the hand, and the arrow forming there
   float g=u_t/u_cast;vec2 z=px-hand;float r=length(z),an=atan(z.y,z.x),n=fbm(vec3(cos(an+r*.02-t*3.)*2.2,sin(an+r*.02-t*3.)*2.2,r*.018+t*3.)),R=mix(150.,34.,g);
   sum+=pal(sat(.3+.5*n))*smoothstep(.50,.72,n)*smoothstep(R,R*.35,r)*smoothstep(6.,24.,r)*.95*g*(1.-.5*me);
@@ -231,7 +231,7 @@ void main(){
     const C = magic ? e.palm || { x: F.x, y: F.y - cw * .65 } : F, q = sm ? .55 : 1;
     if (e.level === undefined || e.side === undefined) e.side = Math.abs(p.x - F.x) < 2 ? 1 : p.x < F.x ? -1 : 1;
     return P[k].draw(g, { t: ms / 1000, s, caster: C, target: p, feet: F, pad: { l: w * q, r: w * q, t: up * q, b: down * q }, mask: e.maskCv, res: low ? .7 : 1.2, vec4: PAL[k],
-      u: { u_cast: T.cast / 1000, u_hit: T.hit / 1000, u_side: e.side, u_small: sm ? 1 : 0, u_h: 250, u_h1: 250, u_seed: .37 } });
+      u: { u_cast: T.cast / 1000, u_hit: T.hit / 1000, u_side: e.side, u_small: sm ? 1 : 0, u_chest: e.h ? Math.max(70, Math.min(230, e.h / s * .5)) : 118, u_h: 250, u_h1: 250, u_seed: .37 } });
   }
   const SOUND = { sigLightM: 'sig-m1', sigHeavyM: 'sig-m2', sigLightF: 'sig-f1', sigHeavyF: 'sig-f2' };   /* tools/synth-vfx-sounds.py signature: on the same clock as the picture */
   const sound = (k, level) => SOUND[k] && ready(k) && !small(k, level) ? 'assets/audio/sfx/vfx/' + SOUND[k] + '.mp3' : null;

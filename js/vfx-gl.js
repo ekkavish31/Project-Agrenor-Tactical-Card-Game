@@ -108,6 +108,16 @@
   }
 
   /* ---------------------------------------------------------------- FIREBALL I ---------------------------------------------------------------- */
+  const BLACK = `
+/* v98.1603 · BLACK FIRE (u_black, the black dragon · user 24 Dec 2026: "ดำม่วงผสมเปลวแดง"): the same flames, their heat read as black at the heart, violet round it, and red tongues torn through */
+vec3 blackFire(vec3 color,vec3 bg0,vec2 p,float t){
+ vec3 add=max(color-bg0,0.);float k=smoothstep(.10,.40,add.g),h=clamp(add.g*.72+add.b*.55,0.,1.2);
+ float n=fbm(vec3(p.x*.011,p.y*.007+t*1.1,t*.35)),m=fbm(vec3(p.x*.034+7.,p.y*.019+t*2.4,3.+t*.6)),w=smoothstep(.44,.68,n+(.45-h)*.22);
+ vec3 rim=mix(vec3(.36,.10,.80),vec3(.92,.09,.08),w),core=mix(vec3(.045,.010,.10),vec3(.26,.012,.03),w);
+ vec3 c=mix(rim,core,smoothstep(.22,.84,h))*(.72+.75*smoothstep(.25,.75,m));
+ return mix(bg0+add.r*vec3(.30,.07,.46)+min(add.b,.4)*.3,c,k);
+}
+`;
   const FRAG = `precision highp float;
 uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;
@@ -115,7 +125,7 @@ uniform sampler2D u_noise;
 uniform sampler2D u_flames;
 uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;uniform float u_dist;
 uniform float u_t;
-uniform float u_hit;
+uniform float u_hit;uniform float u_black;
 uniform float u_blastScale;
 uniform float u_ball;uniform float u_seal;uniform float u_flare;uniform float u_spark;uniform float u_burn;uniform float u_over;uniform float u_rock;   /* v98.1560 the level of the spell: size of the ball · of the seal (0 = none) · casting flare · throw of the sparks · how long the ground burns · when all is over */
 varying vec2 v_uv;
@@ -126,7 +136,7 @@ float n3(vec3 p){
  vec2 uv=i.xy+f.xy+vec2(37.,71.)*i.z+.5;
  return mix(texture2D(u_noise,uv/256.).r,texture2D(u_noise,(uv+vec2(37.,71.))/256.).r,f.z);
 }
-float fbm(vec3 p){return n3(p)*.55+n3(p*2.03+vec3(5.3,9.1,1.7))*.28+n3(p*4.09+vec3(17.,1.,7.))*.17;}
+float fbm(vec3 p){return n3(p)*.55+n3(p*2.03+vec3(5.3,9.1,1.7))*.28+n3(p*4.09+vec3(17.,1.,7.))*.17;}${BLACK}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 palette(float h){
  vec3 red=vec3(.65,.027,.003),orange=vec3(3.0,.32,.015),gold=vec3(5.5,2.3,.25),white=vec3(6.0,4.6,2.1);
@@ -550,7 +560,7 @@ void main(){
  if(elapsed>=0.){vec3 cap=vec3(4.,1.42,.52);float k=exp(-elapsed*5.);sum=mix(sum,cap*(1.-exp(-sum/cap)),k);bg=mix(bg,min(bg,bg0*vec3(2.3,1.55,1.05)+vec3(.20,.05,.0)),k);}
  vec3 color=(bg*trans+sum)*(1.-smokeAlpha)+smokeLight;
 
- color=color/(vec3(1.)+max(color-bg0,0.)*.43);
+ color=color/(vec3(1.)+max(color-bg0,0.)*.43);if(u_black>.5)color=blackFire(color,bg0,px,u_t);
  vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,mix(110.,430.,sat((u_blastScale-.5)/1.2)),min(ed.x,ed.y)));   /* the window edge never shows · v98.1562 the big blasts light a wide area: a wider fade */
  gl_FragColor=vec4(color,1.);
 }
@@ -599,13 +609,13 @@ void main(){
     const low = root.BattlePolish?.quality === 'low', s = cw / 217, L = levelOf(e.level), r = clamp(t01) * L.life / 1000, t = clock(r, L);
     const hand = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 }, B = L.big, falls = L.sky && r >= L.cast, k = e.scale || 1;
     const C = falls ? { x: T.x + L.sky.x * s * (T.x < hand.x ? -1 : 1), y: T.y + L.sky.y * s } : hand;
-    if (B) root.FireBigGL?.draw(g, { r, cast: L.cast, hit: L.hit, s: s * B.size, caster: e.feet || a, target: p, mask: e.maskCv, low, big: B });
+    if (B) root.FireBigGL?.draw(g, { r, cast: L.cast, hit: L.hit, s: s * B.size, caster: e.feet || a, target: p, mask: e.maskCv, low, big: B, black: e.black });
     const w = B ? 560 + 300 * B.size : 560, W = { l: w, r: w, t: B ? 380 + 260 * B.size : 380, b: B ? 340 + 220 * B.size : 340 };
-    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, box: falls && t >= HIT ? T : null, pad: W, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_rock: 0, ...L.u, u_hit: HIT, u_blastScale: L.u.u_blastScale * k } })) return false;
-    overlay(g, t, C, T, s, (low ? .5 : 1) * (e.level === 1 ? .4 : 1)); return true;
+    if (!FB.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, box: falls && t >= HIT ? T : null, pad: W, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_rock: 0, ...L.u, u_black: e.black ? 1 : 0, u_hit: HIT, u_blastScale: L.u.u_blastScale * k } })) return false;
+    if (!e.black) overlay(g, t, C, T, s, (low ? .5 : 1) * (e.level === 1 ? .4 : 1)); return true;
   }
   /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
   const palmOf = (e, a, cw) => e.palm || { x: a.x, y: a.y - cw * .65 };
   root.VfxGL = { make, palmOf, ready: () => init() };
-  root.FireballGL = { draw, ready: () => FB.ready(), timing, TIMING: timing(2) };
+  root.FireballGL = { BLACK, draw, ready: () => FB.ready(), timing, TIMING: timing(2) };
 })(globalThis);

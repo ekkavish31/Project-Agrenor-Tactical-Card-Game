@@ -16,6 +16,7 @@ float n3(vec3 p){
  return mix(texture2D(u_noise,uv/256.).r,texture2D(u_noise,(uv+vec2(37.,71.))/256.).r,f.z);
 }
 float fbm(vec3 p){return n3(p)*.55+n3(p*2.03+vec3(5.3,9.1,1.7))*.28+n3(p*4.09+vec3(17.,1.,7.))*.17;}
+//BLACK
 float bell(vec2 p){return exp(-dot(p,p));}
 float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
 float etch(float distance,float width){return 1.-smoothstep(width,width+.72,distance);}
@@ -183,20 +184,21 @@ void main(){
  color=mix(color,wc+sum*.5,wa);
  color=color/(vec3(1.)+max(color-bg0,0.)*.43);
  vec2 ed=min(v_uv,1.-v_uv)*u_size;color=mix(bg0,color,smoothstep(0.,40.,min(ed.x,ed.y)));
+ if(u_black>.5)color=blackFire(color,bg0,px,u_t);
  gl_FragColor=vec4(color,1.);
 }
 `;
   const ORDER = ['burn', 'poison', 'sleep', 'freeze', 'shock', 'weak', 'silence', 'bind'];
-  let P = null; const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG }));
+  let P = null; const prog = () => P || (P = root.VfxGL?.make({ frag: FRAG.replace('//BLACK', 'uniform float u_black;' + root.FireballGL.BLACK) }));
   /* v98.1300 · many afflicted units at once: the shader is the cost (one full draw per unit) → from the 3rd unit in a frame the resolution drops (.75 → .5 from the 5th); one or two units look exactly as before */
   let lastT = -1, nFrame = 0;
-  function draw(g, kinds, x, y, h, t, mask, seed) {
+  function draw(g, kinds, x, y, h, t, mask, seed, black) {   /* black: the burning was lit by black fire (js/vfx-gl.js BLACK) */
     const pr = prog(); if (!pr || !kinds || !kinds.length) return false;
     if (t !== lastT) { lastT = t; nFrame = 0 } nFrame++;
     const f = ORDER.map(k => kinds.includes(k) ? 1 : 0); if (!f.some(Boolean)) return false;
     const s = h / 217 / 1.3 * 1.0, Hs = h / s;   /* stage units: the body is Hs tall */
     return pr.draw(g, { t: t / 1000, s, caster: { x: x, y: y + Hs * s }, target: { x, y }, pad: { l: 190, r: 190, t: Hs * 1.35, b: 60 }, mask, res: (root.BattlePolish?.quality === 'low' ? .6 : 1) * (nFrame > 4 ? .5 : nFrame > 2 ? .75 : 1),
-      u: { u_hit: 0, u_blastScale: .4, u_seed: ((seed || 1) * .6180339) % 1 }, vec4: { u_st0: f.slice(0, 4), u_st1: f.slice(4, 8) } });
+      u: { u_black: black ? 1 : 0, u_hit: 0, u_blastScale: .4, u_seed: ((seed || 1) * .6180339) % 1 }, vec4: { u_st0: f.slice(0, 4), u_st1: f.slice(4, 8) } });
   }
   root.StatusGL = { draw, ready: () => !!prog()?.ready(), kinds: ORDER };
 })(globalThis);

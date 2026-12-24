@@ -981,7 +981,7 @@
       spawnMon(kind, u, v, mult) { const T = MON[kind], at = T && place(u, v); if (!at) return null; const m = +mult || 1;
         return finish({ id: 'sbm' + (++n), side: 'monster', ai: true, kind, name: T.name, hp: Math.round(T.hp * m), maxHp: Math.round(T.hp * m), atk: T.atk, def: 0, move: T.move, range: T.range || 1, iq: T.iq || 0, shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: T.evoGroup || null, speed: Math.max(5, Math.min(10, Math.round(5 + (T.move || 3)))), ...at }) },
       spawnAlly(key, u, v) { const A = ALLY[key], at = A && place(u, v); if (!at) return null;
-        return finish({ id: 'sba' + (++n), side: 'hero', ai: true, key, kind: 'ally', name: A.name, hp: A.hp, maxHp: A.hp, atk: A.atk, level: 1, def: A.def || 0, armor: A.def || 0, move: A.move, range: A.range, fx: A.fx, healer: !!A.healer, order: 'charge', weapon: ALLYW[key], speed: { bram: 6, luna: 7, kier: 8, mil: 9 }[key] || 8, ...at }) },
+        return finish({ id: 'sba' + (++n), side: 'hero', ai: true, key, kind: 'ally', name: A.name, hp: A.hp, maxHp: A.hp, atk: A.atk, level: 1, def: A.def || 0, armor: A.def || 0, move: A.move, range: A.range, fx: A.fx, healer: !!A.healer, order: 'charge', weapon: ALLYW[key] || NPCW[window.VillageLife?.P?.[key]?.look?.weapon], speed: { bram: 6, luna: 7, kier: 8, mil: 9 }[key] || 8, ...at }) },
       /* v98.1539 · bot / recording: play one combat card at a target (the same path as a click: FB.playCombat → heroAction) · let a unit attack another (unitAttack) */
       async play(id, targetId) { if (busy) return 'busy'; const h = FB.hero(st); h.stamina = Math.max(h.stamina, 100); if (targetId) st.target = targetId; this.giveCard(id, 'hand'); const i = st.deck.combat.hand.findIndex(c => c.id === id && /-sb/.test(c.uid)); const r = FB.playCombat(st, i); if (!r.ok) return r.reason; busy = true; try { await heroAction(r) } finally { busy = false } refresh(); return 'ok' },
       async strike(aId, tId, dmg = 6) { const a = st.units.find(u => u.id === aId), t = st.units.find(u => u.id === tId); if (!a || !t || busy) return 'no'; const d = Math.min(t.hp, dmg); t.hp -= d; busy = true; try { await unitAttack(a, t, { damage: d, notes: [], crit: false }) } finally { busy = false; a.pose = 'idle'; t.pose = 'idle' } refresh(); return 'ok' },
@@ -1100,14 +1100,15 @@
   async function chargeAttack(unit, duration = 560) {
     unit.pose = 'windup';
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) glows.push({ u: unit.vu, v: unit.vv, col: '255,210,110', r: UNIT * 1.2, charge: true, t0: now(), dur: duration });
+    if (!reduced) glows.push({ u: unit.vu, v: unit.vv, col: isBlackFire(unit) ? '150,80,255' : '255,210,110', r: UNIT * 1.2, charge: true, t0: now(), dur: duration });
     await wait(reduced ? Math.min(220, duration) : duration);
   }
   /* v98.958 · a monster's attack reads idle → CHARGE (windup held, body trembles and squats, a gold ring fills) → strike: every monster attack now has that visible build-up
      (650 ms · 800 ms when it is a full cut-scene hit · 900 ms for a boss or a hit of 20+), never shorter than the monster's own windup clip. */
+  const isBlackFire = u => u?.side === 'monster' && u.kind === 'byrexael';   /* v98.1603 · the black dragon breathes black fire: js/vfx-gl.js blackFire */
   async function monsterCharge(u, duration) {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; u.pose = 'windup';
-    if (!reduced) { u._chg = { t0: now(), dur: duration }; glows.push({ u: u.vu, v: u.vv, col: '255,190,90', r: UNIT * 1.2, charge: true, t0: now(), dur: duration }) }
+    if (!reduced) { u._chg = { t0: now(), dur: duration }; glows.push({ u: u.vu, v: u.vv, col: isBlackFire(u) ? '150,80,255' : '255,190,90', r: UNIT * 1.2, charge: true, t0: now(), dur: duration }) }
     try { await wait(reduced ? Math.min(220, duration) : duration) } finally { u._chg = null }
   }
   async function heroAction(r) {
@@ -1183,13 +1184,13 @@
   /* one hit landing: sprite flash, light pool, spark burst, knock-back, zoom punch, speed lines, white frame on big hits */
   function impact(u, kind, o = {}) {
     if (typeof o === 'boolean') o = { big: o };
-    const big = o.big || o.crit || o.kill, col = FXCOL[kind] || '255,230,170';
+    const big = o.big || o.crit || o.kill, black = kind === 'fire' && isBlackFire(o.from), col = black ? '150,70,255' : FXCOL[kind] || '255,230,170';
     const offensive = !!o.from && kind !== 'heal' && kind !== 'shield' && kind !== 'parry';
     const enhanced = offensive && window.BattleVFX?.impactReady();
     if (enhanced) { const tier = BattleVFX.impactTier(o); fx('impactCore', u, o.from, { of: kind, tier, duration: BattleVFX.impactSpec(tier).duration, reducedMotion: !CINE }) }
     if (kind === 'fire' && offensive) smokeUp(u, 750);   /* v98.635 · fire hit → smoke wisps */
     u.flashUntil = now() + (big ? 190 : 120);
-    if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
+    if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: black ? 'blackfire' : kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
     glows.push({ u: u.vu, v: u.vv, col, r: UNIT * (enhanced ? .65 : big ? 1.8 : 1.2), t0: now(), dur: big ? 620 : 420 });
     if (o.sound !== false) hitSound(kind, { big, crit: o.crit, kill: o.kill });
     if (kind === 'heal' || kind === 'shield' && !o.from) return;
@@ -1390,13 +1391,13 @@
       else if (s.type === 'evolve') await playEvolve(s)
       else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,210,90', r: UNIT * 1.5, t0: now(), dur: 1100 }); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await wait(700) }
-      else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit');
-        await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' ? '170,90,255' : '255,207,138', .3, 300);
+      else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit'); if (s.fx === 'fire') holdSts({ statuses: s.hits.filter(x => x.target.sts?.burn).map(x => ({ unit: x.target, kind: 'burn' })) });   /* v98.1603 · the burning starts with the blow, not before it */
+        await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = f.hp; f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
           if (s.heal) { a.shown = a.hp; floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }
           const look = window.VfxKit?.timingOf?.(s.fx) ? s.fx : 'earth';   /* v98.1560 · a boss's great skill = level 5 on the first target, its wave reaches the others; the blows land with it */
           if (s.hits[0]) await wait(fx(look, s.hits[0].target, a, { scale: 1.2, level: 5 }));
-          for (const [n, h] of s.hits.entries()) { if (n) fx(look, h.target, a, { level: 1 }); impact(h.target, s.fx === 'ice' ? 'ice' : 'blunt', { big: true, from: a }); h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
+          for (const [n, h] of s.hits.entries()) { if (n) fx(look, h.target, a, { level: 1 }); impact(h.target, s.fx === 'ice' ? 'ice' : s.fx === 'fire' && isBlackFire(a) ? 'dark' : 'blunt', { big: true, from: a }); h.target._holdSts = null; h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
           await wait(380); a.pose = 'idle' }, { z: 1.5 }) }
       else if (s.type === 'talk') await runTalk(s.lines, s.unit)
       else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
@@ -1771,7 +1772,7 @@
     if (tm?.shake) { wait(hitMs).then(() => shake(...tm.shake)); if (tm.end) wait(tm.end).then(() => shake(tm.shake[0] * .6, 460)) }   /* v98.1560 · a great spell shakes the field when it lands and once more when it ends */
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
-    effects.push({ kind, of: o.of, tier: o.tier, level: o.level, drop: o.drop, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, h: to._mh, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, by: from && from !== to ? from : null, start: now(), duration: dur });
+    effects.push({ kind, of: o.of, tier: o.tier, level: o.level, drop: o.drop, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, h: to._mh, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, by: from && from !== to ? from : null, black: kind === 'fire' && isBlackFire(from), start: now(), duration: dur });
 
     /* v98.332 · free CC0 light / slash sprites (Kenney Particle Pack, assets/fx/kenney) on top of the old effects: a sweep for melee, a flare + star + ring for elements */
     if (to && !o.noK) { const base = effects[effects.length - 1], col = KFX_BURST[kind];
@@ -1839,7 +1840,7 @@
     sigLightF: ['dark', 0], sigHeavyF: ['lightning', .26]
   };
   function specialArt(g, e, t, p, a) {
-    if (window.SigGL?.has(e.kind) && window.SigGL.draw(e.kind, g, e, t, p, a, UNIT)) return true;   /* v98.1562 · the signature moves and the leap have their own pictures; the painted stand-ins below are only for machines without WebGL */
+    if (window.SigGL?.has(e.kind) && window.SigGL.draw(e.kind, g, e, t, p, a, UNIT * (p.s || 1))) return true;   /* v98.1562 · the signature moves and the leap have their own pictures; the painted stand-ins below are only for machines without WebGL */
     const spec = SPECIAL_ART[e.kind];
     const battle = window.BattleVFX;
     if (!spec || !battle) return false;
@@ -1862,14 +1863,18 @@
   const GL_LOOKS = /^(fireball|lightningGL|lightningCall|iceGL|iceRay|waterGL|waterLance|windGL|earthGL|holyGL|darkGL|arcaneGL|natureGL|chaosGL|healGL|webgl)$/;
   const isGL = k => window.SigGL?.has(k) || GL_LOOKS.test(window.VfxKit?.choiceOf(k) || '');
   const gathering = (e, now) => { const tm = window.VfxKit?.timingOf?.(e.kind, e.level); return !!tm && now - e.start < (tm.cast ?? 900) };   /* the spell is still in the caster's hand (ms · fire and water leave at 420, the others at 900) · a weapon blow gathers nothing: its mask is the target from the start */
+  const BODY_FX = new Set(['sword', 'knife', 'blunt', 'spear', 'rapier', 'arrow', 'impactCore']);   /* drawn round the point of contact, nothing of it lies on the ground */
   function fxDraw(g, now, only) {
     effects = effects.filter(e => now < e.start + e.duration);
     for (const e of only || effects) {
       const t = Math.min(1, (now - e.start) / e.duration), p = project(e.to.x, e.to.y), a = e.from ? project(e.from.x, e.from.y) : p;
       if (e.by && a && isGL(e.kind)) { const h = e.by._palm, f = e.by._feet, on = gathering(e, now), k = a.s || 1; if (h && (!e.palm || on)) e.palm = { x: a.x + h.x * k, y: a.y + h.y * k }; if (f && (!e.feet || on)) e.feet = { x: a.x + f.x * k, y: a.y + f.y * k } }   /* v98.1544 · the spell gathers in the caster's hand and leaves from there; once it has left, its path stays · v98.1601 k: on the live 3D field a fighter is drawn at the size of the place he stands on (near3d), so the hand is that much farther from his feet */
-      if (silFn && e.to && isGL(e.kind)) { try { e.maskCv = silFn(e.from && gathering(e, now) ? e.from : e.to) } catch (_) { e.maskCv = null } }
+      if (silFn && e.to && isGL(e.kind)) { try { e.maskCv = e.from && gathering(e, now) ? silFn(e.from, false, e.to) : silFn(e.to) } catch (_) { e.maskCv = null } }
+      /* v98.1603 · an effect is as big as the place it stands on, like the fighters (near3d), and a weapon's blow lands on the middle of the BODY: before, both kept the flat size, so on the 3D field a cut landed at the shins (user, 24 Dec 2026) */
+      const k3 = p.s || 1; if (e.h && k3 !== 1) { e.h0 ??= e.h; e.h = e.h0 * k3 }
+      const hitP = BODY_FX.has(e.kind) && e.h ? { ...p, y: p.y - Math.max(-.35 * UNIT * k3, e.h * .5 - UNIT * k3 * .65) } : p;
       g.save(); let ok = specialArt(g, e, t, p, a);
-      if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, p, a, g, { w: UNIT, h: UNIT / 2 }) } catch (err) { ok = false }
+      if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, hitP, a, g, { w: UNIT * k3, h: UNIT * k3 / 2 }) } catch (err) { ok = false }
       if (!ok) { g.globalAlpha = 1 - t; g.strokeStyle = e.color || '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .6, Math.max(0, UNIT * (.3 + t * .6)), Math.max(0, UNIT * (.18 + t * .35)), 0, 0, 7); g.stroke() }
       g.restore();
     }
@@ -1997,7 +2002,7 @@
     let h = 7; for (const c of String(u.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     let dm = null; if (silFn && window.VfxKit?.choiceOf?.('death') === 'webgl') { try { dm = silFn({ x: u.vu, y: u.vv }) } catch (_) { } }   /* v98.1257 · the dissolve needs the body's silhouette */
     if (window.VfxKit?.uses('death') && window.BattleVFX?.draw(
-      { kind: 'death', seed: h, scale: big, h: u._mh, maskCv: dm }, e / 2300, p, p, g, { w: UNIT }
+      { kind: 'death', seed: h, scale: big, h: u._mh && u._mh * (p.s || 1), maskCv: dm }, e / 2300, p, p, g, { w: UNIT * (p.s || 1) }
     )) return;
     for (let i = 0; i < 9; i++) {
       const k = (e - i * 110) / 1500; if (k < 0 || k > 1) continue; const rnd = ((h >> i) & 7) / 7, x = p.x + Math.sin(k * 5 + i * 1.7 + rnd * 6) * UNIT * .22 * (.4 + k), y = p.y - UNIT * .5 * big - k * UNIT * 1.9 * big, r = UNIT * (.16 + .2 * k) * big;
@@ -2316,7 +2321,8 @@
   function anchoredAttack(u, t, A0, wk, char, dirKey, pose, o) {   /* o = { cur, wind, direct } — picture-specific anchor keys (hero attack sets: 'slash:3' …) */
     const WA = window.WeaponAnchors, dead = u.hp <= 0 && pose === 'down';   /* v98.1283 · also the HIT pose and the FALL pose (the weapon lying on the floor beside the body) when an anchor was set in Editor › A.Studio › Animation › ⚔ โจมตี */
     if (OLDPOSE || !WA || !A0 || !wk || (u.hp <= 0 && !dead) || (!dead && (u._rdy || u.walking)) || !['windup', 'strike', 'guard', 'hit', 'down'].includes(pose) || (!dead && !FLOATPOSE.includes(actState(u, t).act))) return null;
-    const an = WA.get(char, (o && o.cur) || pose, dirKey), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
+    const aimed = pose === 'strike' && ['staff', 'spear', 'rapier', 'knife', 'oldKnife'].includes(wk) && WA.get(char, 'strike-point', dirKey);
+    const an = (o && o.cur ? WA.get(char, o.cur, dirKey) : aimed || WA.get(char, pose, dirKey)), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
     const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR && !(o && o.direct) ? WA.get(char, (o && o.wind) || 'windup', dirKey) : null, S0 = actState(u, t); let cur = an, ghosts = null;
     if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } } }
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
@@ -2384,6 +2390,22 @@
     bar(g, p, p.y - size * .8, u.shown / u.maxHp, '#7fc8a0');
     return true;
   }
+  /* v98.1603 · STANDING READY with a two-handed weapon IN the hands: the wind-up picture with bare fists and the hammer floating behind the shoulder looked wrong (user, 24 Dec 2026: "Bram ทำท่าแปลกๆ").
+     The picture = the last one of his own two-handed set (both fists together, low); a = the angle of the weapon there, head up and forward. */
+  const READY_HOLD = { bram: { set: 'slash2', n: 4, a: 38, of: ['hammer', 'axe', 'log'] } };
+  function drawReadyHold(g, u, t, p) {
+    const H = READY_HOLD[u.key], wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!H || !H.of.includes(wk) || !WA || !A) return false;
+    const key = H.set + ':' + H.n, f = window.HeroAttacks?.frameInfo(u.key, key, u.dir), at = WA.get(u.key, key, u.dir), pic = f && im(f.src); if (!pic || !at) return false;
+    const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
+    const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = { ...at, a: (['SE', 'NE'].includes(u.dir) ? 1 : -1) * H.a };
+    shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip: !!f.flip, x: p.x + pm.dx, lift: u.lift });
+    g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
+    const body = () => { g.save(); if (f.flip) g.scale(-1, 1); g.drawImage(pic, left, top, size, size); g.restore() };
+    if (an.layer !== 'over') WA.draw(g, wi, W, an, size, left, top);
+    body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() }
+    if (an.layer === 'over') { WA.draw(g, wi, W, an, size, left, top); WA.fistDraw(g, pic, !!f.flip, an, size, left, top) }
+    g.restore(); bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0'); return true;
+  }
   const FRONT_DOWN = new Set(['kier']);
   function drawAlly(g, u, t) {
     let anchoredW = null;
@@ -2393,6 +2415,7 @@
     }
     const p = project(u.vu, u.vv), back = ['NE', 'NW'].includes(u.dir), flip = ['SW', 'NW'].includes(u.dir), pose = u.hp <= 0 ? 'down' : u.walking ? 'idle' : (['windup', 'strike', 'hit', 'guard'].includes(u.pose) ? u.pose : 'idle');
     if (!OLDPOSE && !u._rdy && !u.walking && drawCompanionAttack(g, u, t, p, pose)) return;
+    if (!OLDPOSE && u._rdy && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p)) return;
     if (!ALLY_ART.includes(u.key) && !(pose !== 'idle' && !u.walking && (im(`assets/tactics/${u.key}_${u.dir.toLowerCase()}_${pose}.webp`) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_${pose}.webp`))) && window.VillagerDraw) { const look = window.VillageLife?.P?.[u.key]?.look || { coat: '#5a6a8a', hair: '#3a2a1a', weapon: 'sword' }, pm = poseMotion(u, t);
       if (look.sprite && !OLDPOSE) { drawNpcSprite(g, u, t, p, look, pm, UNIT, sprites(), UNIT * CharSize.DRAW.ally / CharSize.NPC_CANVAS_K * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1));   /* v98.126 · ×1.065 = same 1.45-UNIT canvas as bram/luna/mil, × the ⚖ size */ if (u.hp > 0) bar(g, p, p.y - UNIT * 1.25, u.shown / u.maxHp, '#7fc8a0'); return }
       g.save(); if (u.hp <= 0) g.globalAlpha *= .5; g.translate(pm.dx, pm.dy - (u.lift || 0)); VillagerDraw(g, look, p.x, p.y, t, { walking: u.walking, face: u.dir, scale: UNIT / 56 * .78, act: u.hp <= 0 ? 'sleep' : u.pose === 'strike' ? 'work' : '' });
@@ -2541,7 +2564,7 @@
   const TINT = { fire: { c: '#ff2a10', mode: 'color', a: .92, add: '#ff5a1e', addA: .2, dur: 720 }, ice: { c: '#43bdff', mode: 'color', a: .9, add: '#c4f0ff', addA: .32, dur: 1700 }, lightning: { c: '#ffffff', mode: 'screen', a: .78, add: null, addA: 0, dur: 520, flicker: true } };
   TINT.water = TINT.ice;
   /* v98.1241 · the new WebGL elements dye the target too */
-  Object.assign(TINT, { nature: { c: '#8ad23a', mode: 'color', a: .62, add: null, addA: 0, dur: 900 }, chaos: { c: '#ff4fb4', mode: 'color', a: .8, add: '#ffd0f0', addA: .2, dur: 900 }, earth: { c: '#c08038', mode: 'color', a: .75, add: null, addA: 0, dur: 900 }, holy: { c: '#ffe08a', mode: 'screen', a: .6, add: null, addA: 0, dur: 900 }, dark: { c: '#7a3cff', mode: 'color', a: .85, add: '#2a0a40', addA: .0, dur: 1300 }, arcane: { c: '#c070ff', mode: 'color', a: .8, add: '#f0d0ff', addA: .2, dur: 900 }, wind: { c: '#9cffc8', mode: 'color', a: .6, add: '#e0fff0', addA: .25, dur: 700 } });
+  Object.assign(TINT, { nature: { c: '#8ad23a', mode: 'color', a: .62, add: null, addA: 0, dur: 900 }, chaos: { c: '#ff4fb4', mode: 'color', a: .8, add: '#ffd0f0', addA: .2, dur: 900 }, earth: { c: '#c08038', mode: 'color', a: .75, add: null, addA: 0, dur: 900 }, holy: { c: '#ffe08a', mode: 'screen', a: .6, add: null, addA: 0, dur: 900 }, dark: { c: '#7a3cff', mode: 'color', a: .85, add: '#2a0a40', addA: .0, dur: 1300 }, arcane: { c: '#c070ff', mode: 'color', a: .8, add: '#f0d0ff', addA: .2, dur: 900 }, blackfire: { c: '#7a2cff', mode: 'color', a: .85, add: '#5a0818', addA: .3, dur: 900 }, wind: { c: '#9cffc8', mode: 'color', a: .6, add: '#e0fff0', addA: .25, dur: 700 } });
   let tintCv = null;
   function tintK(u, t) {
     const k = u.tint; if (!k) return 0; const d = TINT[k.k], el = t - k.t0; if (el < 0) return 0; if (el >= d.dur) { u.tint = null; return 0 }
@@ -2649,7 +2672,7 @@
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
     /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */
-    silFn = (at, force) => {   /* the unit standing at `at`, drawn alone */
+    silFn = (at, force, also) => {   /* the unit standing at `at`, drawn alone */
       if (!at || (!force && window.BattlePolish?.quality === 'low')) return null;
       const u = st.units.find(x => Math.abs(x.vu - at.x) < .01 && Math.abs(x.vv - at.y) < .01); if (!u) return null;
       const m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return null;
@@ -2657,9 +2680,12 @@
       if (!silCv) silCv = document.createElement('canvas'); if (silCv.width !== cw || silCv.height !== ch) { silCv.width = cw; silCv.height = ch }
       const og = silCv.getContext('2d'), main = g;
       og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.clearRect(0, 0, cw, ch);
-      og.save(); og.setTransform(m); og.translate(o.x, o.y);
+      og.save(); og.setTransform(m); og.translate(o.x, o.y); if (LIVE()) near3d(og, u);   /* v98.1603 · the same size as the fighter on the live 3D field: a smaller mask left a small copy of the body in the light after a hit, and let the far half of the charge ring show through the legs */
       g = og; silPass = true; try { drawUnit(u) } finally { g = main; silPass = false }
-      og.restore(); return silCv;
+      og.restore();
+      const v = also && st.units.find(x => x !== u && Math.abs(x.vu - also.x) < .01 && Math.abs(x.vv - also.y) < .01);   /* the one standing next to the caster hides the far half of the ring too */
+      if (v) { const o2 = kbOff(v, t); og.save(); og.setTransform(m); og.translate(o2.x, o2.y); if (LIVE()) near3d(og, v); g = og; silPass = true; try { drawUnit(v) } finally { g = main; silPass = false } og.restore() }
+      return silCv;
     };
     /* v98.1257 · STATUS EFFECTS in WebGL (js/vfx-status-gl.js): drawn ON the fighter through its silhouette, after the fighter · the code-drawn StatusFX is the fallback (no WebGL / quality low / a failure) */
   let ghA = null, ghB = null; const GH_HALF = 1.7;   /* half width of the side-canvas box around a hidden unit (a margin, not a drawing size) */
@@ -2671,24 +2697,24 @@
     const prep = c => { c = c || document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(m.a, 0, 0, m.d, m.e - x0, m.f - y0); return c };
     ghA = prep(ghA); ghB = prep(ghB); const xa = ghA.getContext('2d'), xb = ghB.getContext('2d');
     for (const f of u._occTiles) f(xb);
-    xa.save(); xa.translate(o.x, o.y); const main = g; g = xa; try { drawUnit(u) } finally { g = main } xa.restore();
+    xa.save(); xa.translate(o.x, o.y); if (LIVE()) near3d(xa, u); const main = g; g = xa; try { drawUnit(u) } finally { g = main } xa.restore();
     const out = GhostGL.draw(ghA, ghB, u.side === 'monster' ? [240, 96, 84] : [110, 225, 200], 1); if (!out) return;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(out, x0, y0); g.restore();
   }
   const statusPass = (u, t, o) => {
-    const k = stKeys(u); if (!k.length) return; const q = project(u.vu, u.vv), sh = UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1);
+    const k = stKeys(u); if (!k.length) return; const q = project(u.vu, u.vv), sh = UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1) * (q.s || 1);
     let m = null; try { m = silFn ? silFn({ x: u.vu, y: u.vv }) : null } catch (_) { }
-    if (!window.StatusGL.draw(g, k, q.x + o.x, q.y + o.y, sh, t, m, (u.id || '').length + 1)) stGLfail = true;
+    if (!window.StatusGL.draw(g, k, q.x + o.x, q.y + o.y, sh, t, m, (u.id || '').length + 1, u.sts?.burn && isBlackFire(st.units.find(x => x.id === u.stsBy?.burn)))) stGLfail = true;
   };
   const tintPass = (u, t, o, fnDraw) => {   /* g is draw()'s own binding, so drawUnit(u) paints wherever g points */
       const k = tintK(u, t); if (k <= .02) return; const d = TINT[u.tint.k], m = g.getTransform(); if (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6) return;
-      const q = project(u.vu, u.vv), big = u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1, cw = g.canvas.width, ch = g.canvas.height;
+      const q = project(u.vu, u.vv), big = (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1) * (q.s || 1), cw = g.canvas.width, ch = g.canvas.height;
       const bx = Math.max(0, Math.floor(m.a * (q.x + o.x - UNIT * 1.5 * big) + m.e)), by = Math.max(0, Math.floor(m.d * (q.y + o.y - UNIT * 3.1 * big) + m.f));
       const bw = Math.min(cw, Math.ceil(m.a * (q.x + o.x + UNIT * 1.5 * big) + m.e)) - bx, bh = Math.min(ch, Math.ceil(m.d * (q.y + o.y + UNIT * .7 * big) + m.f)) - by; if (bw < 4 || bh < 4) return;
       if (!tintCv) tintCv = document.createElement('canvas'); if (tintCv.width < cw || tintCv.height < ch) { tintCv.width = cw; tintCv.height = ch }
       const og = tintCv.getContext('2d'), main = g;
       og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.clearRect(bx, by, bw, bh);
-      og.save(); og.beginPath(); og.rect(bx, by, bw, bh); og.clip(); og.setTransform(m); og.translate(o.x, o.y);
+      og.save(); og.beginPath(); og.rect(bx, by, bw, bh); og.clip(); og.setTransform(m); og.translate(o.x, o.y); if (LIVE()) near3d(og, u);
       g = og; try { fnDraw(u) } finally { g = main }
       og.restore(); og.save(); og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = d.c; og.fillRect(bx, by, bw, bh); og.restore();
       main.save(); main.setTransform(1, 0, 0, 1, 0, 0);
