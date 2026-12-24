@@ -157,6 +157,7 @@
     for (const [k, who, tx] of comp) { const v = f(k); if (v && tx[v]) L.push({ who, text: tx[v] + (num(f('bond_' + who)) >= 1 && BOND[who] ? ' ' + BOND[who] : '') }) }
     if (f('studyShared')) L.push({ who: null, text: 'สำเนาจารึกที่คุณแบ่งให้ราชสำนักถูกจัดแสดงที่พิพิธภัณฑ์ใต้ป้ายชื่อของคุณ โอเดตต์เขียนข้างล่างว่า "ผู้ที่เลือกแบ่งปัน"' });
     else if (f('studyKept')) L.push({ who: null, text: 'ร่องรอยสำนักชายป่ายังเงียบเหมือนเดิม — เพียงแต่มีเทียนวางที่โต๊ะเรียนเก่าทุกเช้า ไม่มีใครรู้ว่าใครวาง' });
+    try { L.unshift(...(root.SideQuests?.epilogue(g) || [])) } catch (e) { }   /* v98.1587 · the old tree under the mountain */
     if (f('lightShownRuin')) L.push({ who: 'mierris', text: 'เมียร์ริสกลับมาที่กระท่อมเก่าก่อนกลับป่า พร้อมกับเมล็ดต้นไม้จากเมืองของเธอหนึ่งกำมือ "ปลูกตรงนี้… ให้คนที่เรียนต่อมีร่มเงา"' });
     return L.slice(0, 8);
   }

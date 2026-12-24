@@ -55,7 +55,7 @@ function pieces(N, set) {
 }
 const pO = pieces(OLD, 'mM'), pL = pieces(L, 'mM'), land = N => N.grid.join('').replace(/w/g, '').length, wall = N => (N.grid.join('').match(/[mM]/g) || []).length;
 ok(pL.length * 1.5 <= pO.length, 'mountains in fewer pieces: ' + pL.length + ' (game map ' + pO.length + ')');
-ok(pL[0] >= 1000 && pL.slice(0, 3).reduce((a, b) => a + b, 0) >= pO.slice(0, 3).reduce((a, b) => a + b, 0), 'the three largest ranges are at least as large as on the game map (' + pL.slice(0, 3).join(' · ') + ' vs ' + pO.slice(0, 3).join(' · ') + ')');
+ok(pL[0] >= 1000 && pL.slice(0, 3).reduce((a, b) => a + b, 0) >= 3000 /* v98.1584 · a fixed size: the game map's range is now joined on purpose (tools/seal-norqrad.cjs) */, 'the three largest ranges stay large (' + pL.slice(0, 3).join(' · ') + ')');
 const share = wall(L) / land(L);
 ok(share > .1 && share < .22, 'impassable mountain is ' + (share * 100).toFixed(1) + '% of the land (game map ' + (wall(OLD) / land(OLD) * 100).toFixed(1) + '%) — the land stays walkable');
 

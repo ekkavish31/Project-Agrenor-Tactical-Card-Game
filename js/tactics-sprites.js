@@ -9,27 +9,28 @@ const TACTICS_SPRITES = {
     0.5,
     0.9375
   ],
-  "note": "Native SW/NW idle/action poses in v26 recovery. Legacy SW/NW walking retained; new six-frame candidates require limb-phase review. Runtime main/offhand anchors explicit per pose.",
+  "note": "Weaponless base = the current male hero (same pictures as heroVariants.male in data/asset-manifest.json). The earlier dark-haired hero was removed on the creator's order, 23 Dec 2026. Runtime main/offhand anchors explicit per pose.",
   "directions": {
     "SE": {
       "idle": {
-        "src": "assets/tactics/imported/idle-sw-mvvjerz1-zo68/frame-01.webp",
-        "flipImage": true,
+        "src": "assets/tactics/imported/idle-sw-mwfkzn64-62zu/frame-01.webp",
         "right": [
-          0.4951,
-          0.5981
+          0.6625,
+          0.62613
         ],
         "left": [
-          0.7235,
-          0.6034
+          0.40337999999999996,
+          0.63634
         ],
-        "rotation": 20,
+        "rotation": 18,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false
+        "mirrored": true,
+        "flipImage": true,
+        "ms": 120
       },
       "windup": {
-        "src": "assets/tactics/imported/windup-se-mvvhkd3a-auu4/frame-01.webp",
+        "src": "assets/tactics/imported/windup-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.715,
           0.17
@@ -41,10 +42,12 @@ const TACTICS_SPRITES = {
         "rotation": 35,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false
+        "mirrored": false,
+        "ms": 120,
+        "flipImage": false
       },
       "strike": {
-        "src": "assets/tactics/imported/strike-se-mvvhoka7-0loq/frame-01.webp",
+        "src": "assets/tactics/imported/strike-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.496,
           0.75
@@ -56,27 +59,31 @@ const TACTICS_SPRITES = {
         "rotation": 85,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false
+        "mirrored": false,
+        "ms": 120,
+        "flipImage": false
       },
       "guard": {
-        "src": "assets/tactics/imported/guard-sw-mvvhoxmf-c3j0/frame-01.webp",
+        "src": "assets/tactics/imported/guard-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.84,
           0.45
         ],
         "left": [
-          0.67,
+          0.6699999999999999,
           0.43
         ],
         "rotation": 10,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false
+        "mirrored": false,
+        "flipImage": false,
+        "ms": 120
       },
       "hit": {
-        "src": "assets/tactics/imported/hit-sw-mvvhr073-521a/frame-01.webp",
+        "src": "assets/tactics/imported/hit-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
-          0.82,
+          0.8200000000000001,
           0.46
         ],
         "left": [
@@ -86,10 +93,12 @@ const TACTICS_SPRITES = {
         "rotation": 20,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false
+        "mirrored": false,
+        "flipImage": false,
+        "ms": 120
       },
       "down": {
-        "src": "assets/tactics/imported/down-se-mvvhrfux-4v3k/frame-01.webp",
+        "src": "assets/tactics/imported/down-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.5107,
           0.68729
@@ -101,104 +110,220 @@ const TACTICS_SPRITES = {
         "rotation": 70,
         "rightBehind": true,
         "leftBehind": false,
-        "mirrored": false
+        "mirrored": false,
+        "ms": 120,
+        "flipImage": false
       },
       "walk": [
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-01.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-01.webp",
           "right": [
-            0.4,
-            0.67
+            0.6625,
+            0.62613
           ],
           "left": [
-            0.74,
-            0.58
+            0.40337999999999996,
+            0.63634
           ],
-          "rotation": 15,
+          "rotation": 18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": false
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-03.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-02.webp",
           "right": [
-            0.38,
-            0.67
+            0.6625,
+            0.62613
           ],
           "left": [
-            0.74,
-            0.58
+            0.40337999999999996,
+            0.63634
           ],
-          "rotation": 15,
+          "rotation": 18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": false
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-05.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-03.webp",
           "right": [
-            0.37,
-            0.64
+            0.6625,
+            0.62613
           ],
           "left": [
-            0.74,
-            0.57
+            0.40337999999999996,
+            0.63634
           ],
-          "rotation": 15,
+          "rotation": 18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": false
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-08.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-04.webp",
           "right": [
-            0.65,
-            0.59
+            0.6625,
+            0.62613
           ],
           "left": [
-            0.7,
-            0.58
+            0.40337999999999996,
+            0.63634
           ],
-          "rotation": 30,
+          "rotation": 18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": false
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-10.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-05.webp",
           "right": [
-            0.73,
-            0.57
+            0.6625,
+            0.62613
           ],
           "left": [
-            0.68,
-            0.6
+            0.40337999999999996,
+            0.63634
           ],
-          "rotation": 30,
+          "rotation": 18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": false
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-12.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-06.webp",
           "right": [
-            0.55,
-            0.62
+            0.6625,
+            0.62613
           ],
           "left": [
-            0.76,
-            0.62
+            0.40337999999999996,
+            0.63634
           ],
-          "rotation": 30,
+          "rotation": 18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": false
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-07.webp",
+          "right": [
+            0.6625,
+            0.62613
+          ],
+          "left": [
+            0.40337999999999996,
+            0.63634
+          ],
+          "rotation": 18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-08.webp",
+          "right": [
+            0.6625,
+            0.62613
+          ],
+          "left": [
+            0.40337999999999996,
+            0.63634
+          ],
+          "rotation": 18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-09.webp",
+          "right": [
+            0.6625,
+            0.62613
+          ],
+          "left": [
+            0.40337999999999996,
+            0.63634
+          ],
+          "rotation": 18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-10.webp",
+          "right": [
+            0.6625,
+            0.62613
+          ],
+          "left": [
+            0.40337999999999996,
+            0.63634
+          ],
+          "rotation": 18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-11.webp",
+          "right": [
+            0.6625,
+            0.62613
+          ],
+          "left": [
+            0.40337999999999996,
+            0.63634
+          ],
+          "rotation": 18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-12.webp",
+          "right": [
+            0.6625,
+            0.62613
+          ],
+          "left": [
+            0.40337999999999996,
+            0.63634
+          ],
+          "rotation": 18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": true,
+          "flipImage": true,
+          "ms": 100
         }
       ]
     },
     "SW": {
       "idle": {
-        "src": "assets/tactics/imported/idle-sw-mvvjerz1-zo68/frame-01.webp",
+        "src": "assets/tactics/imported/idle-sw-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.3375,
           0.62613
@@ -211,12 +336,13 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": false,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "windup": {
-        "src": "assets/tactics/imported/windup-sw-mvvhk7df-zgsl/frame-01.webp",
+        "src": "assets/tactics/imported/windup-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
-          0.285,
+          0.28500000000000003,
           0.17
         ],
         "left": [
@@ -226,27 +352,29 @@ const TACTICS_SPRITES = {
         "rotation": -35,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false,
-        "flipImage": false
+        "mirrored": true,
+        "ms": 120,
+        "flipImage": true
       },
       "strike": {
-        "src": "assets/tactics/imported/strike-sw-mvvhofqt-j7ko/frame-01.webp",
+        "src": "assets/tactics/imported/strike-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.504,
           0.75
         ],
         "left": [
-          0.568,
+          0.5680000000000001,
           0.62
         ],
         "rotation": -85,
         "rightBehind": false,
         "leftBehind": false,
-        "mirrored": false,
-        "flipImage": false
+        "mirrored": true,
+        "ms": 120,
+        "flipImage": true
       },
       "guard": {
-        "src": "assets/tactics/imported/guard-sw-mvvhoxmf-c3j0/frame-01.webp",
+        "src": "assets/tactics/imported/guard-sw-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.16,
           0.45
@@ -259,10 +387,11 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": false,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "hit": {
-        "src": "assets/tactics/imported/hit-sw-mvvhr073-521a/frame-01.webp",
+        "src": "assets/tactics/imported/hit-sw-mwfkzn64-62zu/frame-01.webp",
         "right": [
           0.18,
           0.46
@@ -275,144 +404,255 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": false,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "down": {
-        "src": "assets/tactics/imported/down-sw-mvvhrikm-61it/frame-01.webp",
+        "src": "assets/tactics/imported/down-se-mwfkzn64-62zu/frame-01.webp",
         "right": [
-          0.48929,
+          0.48929999999999996,
           0.68729
         ],
         "left": [
-          0.82286,
+          0.8229,
           0.80639
         ],
         "rotation": -70,
         "rightBehind": true,
         "leftBehind": false,
-        "mirrored": false,
-        "flipImage": false
+        "mirrored": true,
+        "ms": 120,
+        "flipImage": true
       },
       "walk": [
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-01.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-01.webp",
           "right": [
-            0.6,
-            0.67
+            0.3375,
+            0.62613
           ],
           "left": [
-            0.26,
-            0.58
+            0.59662,
+            0.63634
           ],
-          "rotation": -15,
+          "rotation": -18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": true,
-          "flipImage": true
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-03.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-02.webp",
           "right": [
-            0.62,
-            0.67
+            0.3375,
+            0.62613
           ],
           "left": [
-            0.26,
-            0.58
+            0.59662,
+            0.63634
           ],
-          "rotation": -15,
+          "rotation": -18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": true,
-          "flipImage": true
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-05.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-03.webp",
           "right": [
-            0.63,
-            0.64
+            0.3375,
+            0.62613
           ],
           "left": [
-            0.26,
-            0.57
+            0.59662,
+            0.63634
           ],
-          "rotation": -15,
+          "rotation": -18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": true,
-          "flipImage": true
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-08.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-04.webp",
           "right": [
-            0.35,
-            0.59
+            0.3375,
+            0.62613
           ],
           "left": [
-            0.30000000000000004,
-            0.58
+            0.59662,
+            0.63634
           ],
-          "rotation": -30,
+          "rotation": -18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": true,
-          "flipImage": true
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-10.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-05.webp",
           "right": [
-            0.27,
-            0.57
+            0.3375,
+            0.62613
           ],
           "left": [
-            0.31999999999999995,
-            0.6
+            0.59662,
+            0.63634
           ],
-          "rotation": -30,
+          "rotation": -18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": true,
-          "flipImage": true
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-sw-mvke05mg-w0yc/frame-12.webp",
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-06.webp",
           "right": [
-            0.44999999999999996,
-            0.62
+            0.3375,
+            0.62613
           ],
           "left": [
-            0.24,
-            0.62
+            0.59662,
+            0.63634
           ],
-          "rotation": -30,
+          "rotation": -18,
           "rightBehind": false,
           "leftBehind": false,
-          "mirrored": true,
-          "flipImage": true
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-07.webp",
+          "right": [
+            0.3375,
+            0.62613
+          ],
+          "left": [
+            0.59662,
+            0.63634
+          ],
+          "rotation": -18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-08.webp",
+          "right": [
+            0.3375,
+            0.62613
+          ],
+          "left": [
+            0.59662,
+            0.63634
+          ],
+          "rotation": -18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-09.webp",
+          "right": [
+            0.3375,
+            0.62613
+          ],
+          "left": [
+            0.59662,
+            0.63634
+          ],
+          "rotation": -18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-10.webp",
+          "right": [
+            0.3375,
+            0.62613
+          ],
+          "left": [
+            0.59662,
+            0.63634
+          ],
+          "rotation": -18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-11.webp",
+          "right": [
+            0.3375,
+            0.62613
+          ],
+          "left": [
+            0.59662,
+            0.63634
+          ],
+          "rotation": -18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-12.webp",
+          "right": [
+            0.3375,
+            0.62613
+          ],
+          "left": [
+            0.59662,
+            0.63634
+          ],
+          "rotation": -18,
+          "rightBehind": false,
+          "leftBehind": false,
+          "mirrored": false,
+          "flipImage": false,
+          "ms": 100
         }
       ]
     },
     "NE": {
       "idle": {
-        "src": "assets/tactics/imported/idle-ne-mvvjf26d-mdg1/frame-01.webp",
-        "flipImage": true,
+        "src": "assets/tactics/imported/idle-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
-          0.7026,
-          0.5706
+          0.42425,
+          0.53585
         ],
         "left": [
-          0.5272,
-          0.5945
+          0.6819200000000001,
+          0.56988
         ],
         "rotation": 20,
         "rightBehind": true,
-        "leftBehind": true,
-        "mirrored": false
+        "leftBehind": false,
+        "mirrored": true,
+        "flipImage": true,
+        "ms": 120
       },
       "windup": {
-        "src": "assets/tactics/imported/windup-ne-mvvhkbuj-rih1/frame-01.webp",
+        "src": "assets/tactics/imported/windup-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
-          0.58,
+          0.5800000000000001,
           0.156
         ],
         "left": [
@@ -422,25 +662,29 @@ const TACTICS_SPRITES = {
         "rotation": -25,
         "rightBehind": false,
         "leftBehind": true,
-        "mirrored": false
+        "mirrored": true,
+        "flipImage": true,
+        "ms": 120
       },
       "strike": {
-        "src": "assets/tactics/imported/strike-ne-mvvhoil0-2lp4/frame-01.webp",
+        "src": "assets/tactics/imported/strike-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.862,
           0.475
         ],
         "left": [
-          0.5712,
+          0.5711999999999999,
           0.5412
         ],
         "rotation": 100,
         "rightBehind": false,
         "leftBehind": true,
-        "mirrored": false
+        "mirrored": true,
+        "flipImage": true,
+        "ms": 120
       },
       "guard": {
-        "src": "assets/tactics/imported/guard-ne-mvvhp548-lcca/frame-01.webp",
+        "src": "assets/tactics/imported/guard-ne-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.74,
           0.43
@@ -452,12 +696,14 @@ const TACTICS_SPRITES = {
         "rotation": 10,
         "rightBehind": false,
         "leftBehind": true,
-        "mirrored": false
+        "mirrored": false,
+        "ms": 120,
+        "flipImage": false
       },
       "hit": {
-        "src": "assets/tactics/imported/hit-nw-mvvhr93y-rs2g/frame-01.webp",
+        "src": "assets/tactics/imported/hit-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
-          0.2495,
+          0.24950000000000006,
           0.4498
         ],
         "left": [
@@ -467,221 +713,237 @@ const TACTICS_SPRITES = {
         "rotation": -20,
         "rightBehind": false,
         "leftBehind": true,
-        "mirrored": false
+        "mirrored": true,
+        "flipImage": true,
+        "ms": 120
       },
       "down": {
-        "src": "assets/tactics/imported/down-ne-mvviei73-503a/frame-01.webp",
+        "src": "assets/tactics/imported/down-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.7658,
           0.8488
         ],
         "left": [
-          0.5772,
+          0.5771999999999999,
           0.8328
         ],
         "rotation": 80,
         "rightBehind": false,
         "leftBehind": true,
-        "mirrored": false
+        "mirrored": true,
+        "flipImage": true,
+        "ms": 120
       },
       "walk": [
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-01.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-01.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-02.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-02.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-03.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-03.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-04.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-04.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-05.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-05.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-06.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-06.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-07.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-07.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-08.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-08.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-09.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-09.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-10.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-10.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-11.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-11.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-12.webp",
-          "ms": 90,
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-12.webp",
+          "flipImage": false,
           "right": [
-            0.75,
-            0.65
+            0.7026,
+            0.5706
           ],
           "left": [
-            0.56,
-            0.59
+            0.5272,
+            0.5945
           ],
-          "rotation": 15,
+          "rotation": 20,
           "rightBehind": true,
           "leftBehind": true,
-          "mirrored": false
+          "mirrored": false,
+          "ms": 100
         }
       ]
     },
     "NW": {
       "idle": {
-        "src": "assets/tactics/imported/idle-nw-mvvjex4z-jav0/frame-01.webp",
+        "src": "assets/tactics/imported/idle-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.57575,
           0.53585
@@ -694,10 +956,11 @@ const TACTICS_SPRITES = {
         "rightBehind": true,
         "leftBehind": false,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "windup": {
-        "src": "assets/tactics/imported/windup-nw-mvvhkaci-m1zc/frame-01.webp",
+        "src": "assets/tactics/imported/windup-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.42,
           0.156
@@ -710,10 +973,11 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": true,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "strike": {
-        "src": "assets/tactics/imported/strike-nw-mvvhom9j-3pug/frame-01.webp",
+        "src": "assets/tactics/imported/strike-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.138,
           0.475
@@ -726,10 +990,11 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": true,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "guard": {
-        "src": "assets/tactics/imported/guard-ne-mvvhp548-lcca/frame-01.webp",
+        "src": "assets/tactics/imported/guard-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.26,
           0.43
@@ -742,10 +1007,11 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": true,
         "mirrored": false,
+        "ms": 120,
         "flipImage": false
       },
       "hit": {
-        "src": "assets/tactics/imported/hit-nw-mvvhr93y-rs2g/frame-01.webp",
+        "src": "assets/tactics/imported/hit-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.7505,
           0.4498
@@ -758,10 +1024,11 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": true,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "down": {
-        "src": "assets/tactics/imported/down-nw-mvvhrkjk-mt1h/frame-01.webp",
+        "src": "assets/tactics/imported/down-nw-mwfkzbt2-dmar/frame-01.webp",
         "right": [
           0.2342,
           0.8488
@@ -774,104 +1041,213 @@ const TACTICS_SPRITES = {
         "rightBehind": false,
         "leftBehind": true,
         "mirrored": false,
-        "flipImage": false
+        "flipImage": false,
+        "ms": 120
       },
       "walk": [
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-01.webp",
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-01.webp",
+          "flipImage": true,
           "right": [
-            0.25,
-            0.65
+            0.2974,
+            0.5706
           ],
           "left": [
-            0.43999999999999995,
-            0.59
+            0.4728,
+            0.5945
           ],
-          "rotation": -15,
+          "rotation": -20,
           "rightBehind": true,
           "leftBehind": true,
           "mirrored": true,
-          "flipImage": true
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-03.webp",
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-02.webp",
+          "flipImage": true,
           "right": [
-            0.25,
-            0.65
+            0.2974,
+            0.5706
           ],
           "left": [
-            0.43999999999999995,
-            0.59
+            0.4728,
+            0.5945
           ],
-          "rotation": -15,
+          "rotation": -20,
           "rightBehind": true,
           "leftBehind": true,
           "mirrored": true,
-          "flipImage": true
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-05.webp",
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-03.webp",
+          "flipImage": true,
           "right": [
-            0.25,
-            0.65
+            0.2974,
+            0.5706
           ],
           "left": [
-            0.43999999999999995,
-            0.59
+            0.4728,
+            0.5945
           ],
-          "rotation": -15,
+          "rotation": -20,
           "rightBehind": true,
           "leftBehind": true,
           "mirrored": true,
-          "flipImage": true
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-08.webp",
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-04.webp",
+          "flipImage": true,
           "right": [
-            0.26,
-            0.58
+            0.2974,
+            0.5706
           ],
           "left": [
-            0.43999999999999995,
-            0.57
+            0.4728,
+            0.5945
           ],
-          "rotation": -30,
+          "rotation": -20,
           "rightBehind": true,
           "leftBehind": true,
           "mirrored": true,
-          "flipImage": true
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-10.webp",
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-05.webp",
+          "flipImage": true,
           "right": [
-            0.26,
-            0.59
+            0.2974,
+            0.5706
           ],
           "left": [
-            0.43999999999999995,
-            0.57
+            0.4728,
+            0.5945
           ],
-          "rotation": -30,
+          "rotation": -20,
           "rightBehind": true,
           "leftBehind": true,
           "mirrored": true,
-          "flipImage": true
+          "ms": 100
         },
         {
-          "src": "assets/tactics/imported/walk-nw-mvke36hd-xj6u/frame-12.webp",
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-06.webp",
+          "flipImage": true,
           "right": [
-            0.29000000000000004,
-            0.56
+            0.2974,
+            0.5706
           ],
           "left": [
-            0.43999999999999995,
-            0.57
+            0.4728,
+            0.5945
           ],
-          "rotation": -30,
+          "rotation": -20,
           "rightBehind": true,
           "leftBehind": true,
           "mirrored": true,
-          "flipImage": true
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-07.webp",
+          "flipImage": true,
+          "right": [
+            0.2974,
+            0.5706
+          ],
+          "left": [
+            0.4728,
+            0.5945
+          ],
+          "rotation": -20,
+          "rightBehind": true,
+          "leftBehind": true,
+          "mirrored": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-08.webp",
+          "flipImage": true,
+          "right": [
+            0.2974,
+            0.5706
+          ],
+          "left": [
+            0.4728,
+            0.5945
+          ],
+          "rotation": -20,
+          "rightBehind": true,
+          "leftBehind": true,
+          "mirrored": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-09.webp",
+          "flipImage": true,
+          "right": [
+            0.2974,
+            0.5706
+          ],
+          "left": [
+            0.4728,
+            0.5945
+          ],
+          "rotation": -20,
+          "rightBehind": true,
+          "leftBehind": true,
+          "mirrored": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-10.webp",
+          "flipImage": true,
+          "right": [
+            0.2974,
+            0.5706
+          ],
+          "left": [
+            0.4728,
+            0.5945
+          ],
+          "rotation": -20,
+          "rightBehind": true,
+          "leftBehind": true,
+          "mirrored": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-11.webp",
+          "flipImage": true,
+          "right": [
+            0.2974,
+            0.5706
+          ],
+          "left": [
+            0.4728,
+            0.5945
+          ],
+          "rotation": -20,
+          "rightBehind": true,
+          "leftBehind": true,
+          "mirrored": true,
+          "ms": 100
+        },
+        {
+          "src": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-12.webp",
+          "flipImage": true,
+          "right": [
+            0.2974,
+            0.5706
+          ],
+          "left": [
+            0.4728,
+            0.5945
+          ],
+          "rotation": -20,
+          "rightBehind": true,
+          "leftBehind": true,
+          "mirrored": true,
+          "ms": 100
         }
       ]
     }

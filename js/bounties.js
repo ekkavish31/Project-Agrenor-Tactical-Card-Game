@@ -41,8 +41,8 @@
   /* world map: give each open bounty a hex · w = world, G = WorldGen · v98.1309: tiers count 12-km steps (× G.SCALE on the half-size-hex map) */
   function place(S, w, G) {
     for (const b of list(S)) {
-      if (b.state !== 'open' || b.c != null) continue; const T = TIERS[b.tier], h = hash(b.id);
-      const cands = Object.values(w.tiles).filter(t => G.BIOME[t.biome].pass && !t.poi && !t.road && !t.enc && G.dist(t, w.home) >= T.min * (G.SCALE || 1) && G.dist(t, w.home) <= T.max * (G.SCALE || 1) && !list(S).some(x => x !== b && x.c === t.c && x.r === t.r));
+      if (b.state !== 'open' || b.c != null) continue; const T = TIERS[b.tier], h = hash(b.id), open = G.reach?.(w);
+      const cands = Object.values(w.tiles).filter(t => G.BIOME[t.biome].pass && (!open || open.has(t.c + ',' + t.r)) && !t.poi && !t.road && !t.enc && G.dist(t, w.home) >= T.min * (G.SCALE || 1) && G.dist(t, w.home) <= T.max * (G.SCALE || 1) && !list(S).some(x => x !== b && x.c === t.c && x.r === t.r));
       if (!cands.length) continue; const t = cands[h % cands.length], foes = G.FOES[t.biome] || ['bandit'];
       b.c = t.c; b.r = t.r; b.foe = foes.includes(b.kind) ? b.kind : foes[(h >>> 5) % foes.length];
       (S.known ||= {})[t.c + ',' + t.r] = 1;   /* the poster comes with a sketch of where it was last seen */
