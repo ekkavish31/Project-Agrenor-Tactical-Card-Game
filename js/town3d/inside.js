@@ -42,7 +42,8 @@ export async function openInside(canvas, layout, opt = {}) {
   S.background = new THREE.Color(0x4f6a35); C.layers.enable(1);   // layer 1 = characters: drawn sharp, after the lens
 
   // ---- models ----
-  const hall = layout.hall || 'hall', HALL = [hall + '-floor', hall + '-corner-low', hall + '-corner-high', ...['ne', 'nw', 'sw', 'se'].flatMap(s => [`${hall}-${s}-low`, `${hall}-${s}-high`])];   // layout.hall: every place has its own floor, walls and corner posts
+  const hall = layout.hall || 'hall', wallOf = (w, part) => `${hall}-${w[part] || w.side.toLowerCase() + '-' + part}`;   // a wall may borrow the part of the wall across the room: { "side": "SE", "low": "nw-low", "high": "nw-high" }
+  const HALL = [hall + '-floor', hall + '-corner-low', hall + '-corner-high', ...layout.walls.flatMap(w => [wallOf(w, 'low'), wallOf(w, 'high')])];   // layout.hall: every place has its own floor, walls and corner posts
   const items = [...layout.stations, ...layout.props], nameOf = o => o.town ? o.model : 'inside-' + o.model;   // "town": true = a piece the town outside uses too
   const own = [...new Set([...items.filter(o => !o.town).map(nameOf), ...HALL.map(n => 'inside-' + n)])];
   const L = around(await fetch(`js/town3d/layouts/${layout.town.plan}.json`).then(r => r.json()), [OX, OZ], half);
@@ -81,8 +82,8 @@ export async function openInside(canvas, layout, opt = {}) {
   for (const o of items) placed.push({ it: o, o: put(nameOf(o), X(o.u), Z(o.v), o.rot || 0) });
   const H = 4.7, walls = {}, corners = [], floor = put(`inside-${hall}-floor`, OX, OZ), top = (layout.floorY ?? .03); floor.position.y = top;   // over the painted ground
   for (const w of layout.walls) {
-    const s = w.side.toLowerCase(), x = X(w.at[0]), z = Z(w.at[1]), plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    put(`inside-${hall}-${s}-low`, x, z, w.rot); walls[w.side] = { plane, k: -1, high: put(`inside-${hall}-${s}-high`, x, z, w.rot, [plane]) };
+    const x = X(w.at[0]), z = Z(w.at[1]), plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    put('inside-' + wallOf(w, 'low'), x, z, w.rot); walls[w.side] = { plane, k: -1, high: put('inside-' + wallOf(w, 'high'), x, z, w.rot, [plane]) };
   }
   const cw = layout.floor.w * CELL + .18, cd = (layout.floor.d + .5) * CELL + .18;
   for (const [a, b, sx, sz] of [['NE', 'NW', -1, -1], ['NW', 'SW', -1, 1], ['SW', 'SE', 1, 1], ['SE', 'NE', 1, -1]]) {

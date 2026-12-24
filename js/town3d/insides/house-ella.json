@@ -1,0 +1,28 @@
+{
+ "id": "house-ella",
+ "note": "The home of Ella the weaver in Fernvale, indoor 3D map (fields: see market-fernvale.json). Rug and floor are one model, the chimney breast is part of its wall.",
+ "cell": 0.787, "center": [0, 0.5], "floor": { "w": 6, "d": 4 }, "hall": "home-ella-hall", "dir": "village-town/inside-r20/", "source": "village-town/inside-r18/",
+ "town": { "plan": "fernvale-r18-wild", "at": [-3.77, 24.809] },
+ "exit": { "u": 0, "v": 4.9, "dir": "SW" },
+ "walls": [
+  { "side": "NE", "at": [0, -4], "rot": 0 }, { "side": "NW", "at": [-6, 0.5], "rot": 90 },
+  { "side": "SW", "at": [0, 5], "rot": 180 }, {"side": "SE", "at": [6, 0.5], "rot": -90, "low": "nw-low", "high": "nw-high"}
+ ],
+ "fires": [[-1.5, 0.6, -3.0]],
+ "sizes": {"home-ella-hearth": [2.62, 1.46], "home-ella-bed": [1.96, 2.67], "home-ella-stool": [0.61, 0.61], "home-ella-yarnshelf": [1.75, 0.56], "home-ella-dressform": [1.02, 0.89], "home-ella-wardrobe": [1.73, 0.89], "plant-large": [0.8, 0.8], "cloth-shelf": [1.87, 0.64]},
+ "stations": [
+  {"id": "table", "model": "home-ella-table", "u": 1.3, "v": 1.8, "rot": 0, "size": [1.35, 1.35], "door": [1.3, 0.19999999999999996]},
+  {"id": "work", "model": "home-ella-loom", "u": 3.9, "v": -2.6, "rot": 0, "size": [2.36, 2.03], "door": [1.9, -1.4]}
+ ],
+ "props": [
+  {"model": "home-ella-hearth", "u": -1.5, "v": -3.38},
+  {"model": "home-ella-bed", "u": -4.8, "v": -2.6},
+  {"model": "home-ella-stool", "u": -0.1, "v": 2.4, "rot": 113},
+  {"model": "home-ella-stool", "u": 2.6, "v": 2.7, "rot": -125},
+  {"model": "home-ella-yarnshelf", "u": 5.45, "v": 1.2, "rot": -90},
+  {"model": "home-ella-dressform", "u": 4.9, "v": 3.7, "rot": -50},
+  {"model": "home-ella-wardrobe", "u": -5.5, "v": 1.0, "rot": 90},
+  {"model": "plant-large", "u": -5.2, "v": 4.2},
+  {"model": "cloth-shelf", "u": -5.1, "v": 2.9, "rot": 90}
+ ]
+}
