@@ -79,30 +79,40 @@ def head(k,hair=None,sk=None,hat=None):
     if hat:o=tone(o,hm,hat)
     cut=cv2.GaussianBlur(((a[...,3]>128)&(m<.5)).astype(np.float32),(0,0),1.1)*(m>.3);o[...,0]*=1-np.clip(cut*1.5,0,.7)
     r=a.copy();r[...,:3]=unlab(o);r[...,3]*=m;return r
+def smooth(r):   # the walking pictures were enlarged: round off their stair-stepped outline, take the edge colour from inside
+    A=r[...,3]/255;w=(A>.9).astype(np.float32);w=cv2.erode(w,np.ones((3,3)));b=cv2.GaussianBlur(r[...,:3]*w[...,None],(0,0),1.6)/np.maximum(cv2.GaussianBlur(w,(0,0),1.6),1e-3)[...,None]
+    k=(w<.5)&(cv2.GaussianBlur(w,(0,0),1.6)>.01);o=r.copy();o[...,:3]=np.where(k[...,None],b*.72,r[...,:3]);o[...,3]=ss(cv2.GaussianBlur(A,(0,0),1.5),.3,.7)*255;return o
 def body(b,pic,cl,sk,off=(0,0)):
     a=np.array(Image.open(F+f'{b}/{pic}.webp').convert('RGBA')).astype(np.float32);l=lab(a[...,:3]);L,A,B=l[...,0],l[...,1],l[...,2];C=np.hypot(A,B);h=np.degrees(np.arctan2(B,A))%360
     s=skinmask(l,a);yy,xx=np.mgrid[:384,:384]
     if b=='folk16':s=s*~((xx<172)&(yy>165)&(yy<235)&(pic=='sw-stand'))*~((xx-off[0]<164)&(yy>150)&(yy<218)&('sw-walk' in pic));s=s*((yy<255)|('walk' in pic)&(yy>302))
     if b in('folk20','folk22'):s=s*~((xx>146)&(xx<172)&(yy>150))
     if b in HAND and 'sw' in pic:
-        hb=sum(box(x,off) for x in HAND[b]);s=(s*(yy<150) if b in('folk25','folk26') else s);s=np.maximum(s,np.minimum(hb,1)*ss(L,42,54)*ss(C,8,13)*(h>20)*(h<85))
+        hb=sum(box(x,off) for x in HAND[b]);s=(s*(yy<150) if b in('folk25','folk26') else s);wk='walk' in pic and b in('folk25','folk26');s=np.maximum(s,np.minimum(hb,1)*ss(L,*((58,66) if wk else (42,54)))*ss(C,8,13)*(h>20)*(h<(76 if wk else 85))*(1 if not wk else 0))
     if b in('folk25','folk26') and pic!='sw-stand':
-        X,Y=xx-off[0],yy-off[1];c=((L>52)&(C>(11 if b=='folk25' else 9))&(C<38)&(h>28)&(h<82)&(Y>(208 if b=='folk25' else 218))&(Y<268)&((X<133)|(X>200)|(b=='folk26')&(X>178)&(X<212))).astype(np.uint8)
+        X,Y=xx-off[0],yy-off[1];c=((L>(52 if b=='folk25' else 62))&(C>(11 if b=='folk25' else 9))&(C<38)&(h>28)&(h<82)&(Y>(np.where(X>180,226,208) if b=='folk25' else 218))&(Y<268)&((X<133)|(X>200)|(b=='folk26')&(X>178)&(X<212))).astype(np.uint8)
         if b=='folk26' and 'ne' in pic:c=((L>58)&(C<30)&(h>20)&(h<85)&(Y>222)&(Y<272)&((X<168)|(X>205))).astype(np.uint8)
-        c=cv2.morphologyEx(c,cv2.MORPH_OPEN,np.ones((3,3)));n,lb,st,_=cv2.connectedComponentsWithStats(c);m=np.isin(lb,[q for q in range(1,n) if 45<st[q][4]<520 and st[q][2]<34 and st[q][3]<40]);s=np.maximum(s*(yy<150),cv2.dilate(m.astype(np.uint8),np.ones((3,3)))*(L>42))
+        c=cv2.morphologyEx(c,cv2.MORPH_OPEN,np.ones((3,3)));n,lb,st,_=cv2.connectedComponentsWithStats(c);m=np.isin(lb,[q for q in range(1,n) if 45<st[q][4]<520 and st[q][2]<34 and st[q][3]<40]);s=np.maximum(s*(yy<150),cv2.morphologyEx(cv2.dilate(m.astype(np.uint8),np.ones((3,3))),cv2.MORPH_CLOSE,np.ones((5,5)))*(L>42))
+        if b=='folk25' and 'sw' in pic:   # the near hand, also where it touches the purse or the cuff
+            c=((L>56)&(C<32)&(h>18)&(h<74)&(X>184)&(X<226)&(Y>224)&(Y<264)).astype(np.uint8);c=cv2.morphologyEx(c,cv2.MORPH_OPEN,np.ones((3,3)));n,lb,st,_=cv2.connectedComponentsWithStats(c)
+            if n>1:q=1+int(np.argmax(st[1:,4]));s=np.maximum(s,cv2.morphologyEx((lb==q).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5))).astype(np.float32)) if st[q][4]>60 else s
     s=cv2.GaussianBlur(s.astype(np.float32),(0,0),.6)
     lea=((h>25)&(h<85)&(C>10)&(L<48)).astype(np.float32);cr=cv2.GaussianBlur(((L>62)&(C<26)&((C<7)|(h>25)&(h<100))).astype(np.float32),(0,0),.8)
-    if b=='folk16':lea=lea*((yy<240)&(xx<172)|(yy>318))
-    if b in('folk20','folk22'):tu=((h>48)&(h<105)&(L>38)&(C>7)).astype(np.float32);lea=lea*(1-tu);cr=np.maximum(cr,cv2.GaussianBlur(tu,(0,0),.8))
-    lea=cv2.GaussianBlur(lea,(0,0),.7);main=(1-s)*(1-cr)*(1-lea)
+    if b=='folk16':lea=lea*((yy<240)&(xx<172)|(yy>318)|('walk' in pic)&(xx>222)&(yy>302-(xx-222)*.6))
+    if b in('folk20','folk22'):tu=((h>48)&(h<105)&(L>38)&(C>7)).astype(np.float32);tu=cv2.medianBlur(tu.astype(np.uint8),5).astype(np.float32) if 'walk' in pic else tu;lea=lea*(1-tu);cr=np.maximum(cr,cv2.GaussianBlur(tu,(0,0),.8))
+    if 'walk' in pic and b!='folk16':lea=np.maximum(lea,ss(yy,*((322,328) if b in('folk20','folk22') else (341,346)))*(L<60))
+    lea=cv2.GaussianBlur(lea.astype(np.float32),(0,0),.7);main=(1-s)*(1-cr)*(1-lea)
     o=tone(l,main*.93,cl);n=o.copy();n[...,0]=np.where(l[...,0]>62,l[...,0]*1.0,l[...,0]*1.12+3);n[...,1:]=l[...,1:]*.85;w=(1-s)*np.maximum(cr,lea)*(1-main);o=o*(1-w[...,None])+n*w[...,None]
     if b=='folk16':
         X,Y=xx-off[0],yy-off[1];bk=((X<168)&(Y>165)&(Y<235)) if pic=='sw-stand' else ((X<164)&(Y>150)&(Y<218)) if 'sw' in pic else ((X>222)&(Y>150)&(Y<205))
-        bk=cv2.GaussianBlur((bk&(L>50)).astype(np.float32),(0,0),.7);o=tone(o,bk*(1-s),(.95,4,7,19))
+        bk=bk&(L>50)|(('sw-walk' in pic)&(X>=164)&(X<184)&(Y>150)&(Y<212)&(C>20)&(L>40)&((h<90)|(h>150)))
+        bk=cv2.GaussianBlur((bk).astype(np.float32),(0,0),.7);o=tone(o,bk*(1-s),(.95,4,7,19))
         if 'walk' in pic:
-            fo=cv2.GaussianBlur(((yy>302)&((s>.3)|(h>130)&(h<280)&(yy>316))).astype(np.float32),(0,0),.8);o=tone(o,fo,(.62,-6,10,15));s=s*(yy<=302)
+            fo=cv2.GaussianBlur(((yy>302)&((s>.3)|(h>130)&(h<280)&((yy>316)|(xx>222)&(yy>302-(xx-222)*.6)))).astype(np.float32),(0,0),.8);o=tone(o,fo,(.62,-6,10,15));s=s*(yy<=302)
+    if b in('folk25','folk26'):
+        w=(s*(yy>150))[...,None];t=o.copy();t[...,1]=np.maximum(o[...,1],13);t[...,2]=np.maximum(o[...,2],22);t[...,0]=o[...,0]*.95;o=o*(1-w)+t*w
     if sk:o=skin(o,s,sk)
-    r=a.copy();r[...,:3]=unlab(o);return r
+    r=a.copy();r[...,:3]=unlab(o);return smooth(r) if 'walk' in pic else r
 N02=[(100,0),(100,156),(150,158),(168,157),(182,150),(192,146),(200,150),(206,152),(212,158),(240,158),(260,0)]
 N20=[(100,0),(100,138),(165,139),(176,139),(200,139),(208,140),(216,143),(260,143),(260,0)]
 C20=[(160,60),(160,121),(185,123),(200,117),(212,110),(222,113),(240,112),(240,60)]
