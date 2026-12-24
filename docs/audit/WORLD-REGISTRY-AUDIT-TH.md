@@ -1,18 +1,18 @@
-# ทะเบียนโลกและตัวตรวจอ้างอิงข้ามชนิด (World Event WE2–WE3) · 2026-12-13
+# ทะเบียนโลกและตัวตรวจอ้างอิงข้ามชนิด (World Event WE2–WE3) · 2026-12-24
 
-สร้างโดย `node tools/world-registry.cjs --write` จาก commit `7769f1f` · ทะเบียน `data/world-registry.json` (400 รายการ) · ✗ 0 · ⚠ 0
+สร้างโดย `node tools/world-registry.cjs --write` จาก commit `003a474` · ทะเบียน `data/world-registry.json` (433 รายการ) · ✗ 0 · ⚠ 0
 
 | ชนิด | จำนวน |
 |---|---|
 | realm | 7 |
 | place | 13 |
-| scene | 10 |
-| monster | 46 |
+| scene | 22 |
+| monster | 49 |
 | character | 70 |
 | faction | 10 |
 | item | 119 |
 | stage | 9 |
-| event | 116 |
+| event | 134 |
 
 ## ✗ อ้างอิงหาย / id ซ้ำ (0)
 ✅ ไม่พบ

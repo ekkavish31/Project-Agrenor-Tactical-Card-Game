@@ -1,0 +1,16 @@
+/* v98.1619 · the paper card face (js/card-face.js). Boxes measured on the 1500 × 2202 px paper: x px = x / 15 % (or cqw), y px = y / 22.02 % */
+.cface{position:relative;width:100%;aspect-ratio:1500/2202;container-type:inline-size;user-select:none;color:#331b0b;text-align:center;font-family:AgThai,system-ui,"Noto Sans Thai",sans-serif;filter:drop-shadow(0 6px 12px #0009)}
+.cface>*{position:absolute}
+.cface .cf-art{left:7.2%;top:11.7%;width:85.6%;height:51.3%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#6b533a,#2a1d13)}
+.cface .cf-art img{width:100%;height:100%;display:block;pointer-events:none}
+.cface .cf-noart{position:absolute;inset:0;display:grid;place-items:center;font-size:5cqw;color:#e8d3a4aa}
+.cface .cf-paper{inset:0;width:100%;height:100%;pointer-events:none}
+.cface .cf-seal{left:5.07%;top:4%;width:13.6%;height:auto;filter:drop-shadow(.4cqw .8cqw .8cqw #0008);pointer-events:none}
+.cface .cf-name{left:18.6%;top:5.63%;width:62.8%;height:7.63%;font-size:6.67cqw;font-weight:700;display:grid;place-items:center;white-space:nowrap}
+.cface .cf-cost{left:82.47%;top:4.95%;width:12.4%;height:8.45%;font-size:6.27cqw;font-weight:700;display:grid;place-items:center;color:#38190a}
+.cface .cf-type{left:28.67%;top:64.1%;width:42.67%;height:4.3%;font-size:4.4cqw;font-weight:600;display:grid;place-items:center;white-space:nowrap}
+.cface .cf-stats{left:10%;top:70.2%;width:80%;height:6.4%;font-size:8cqw;font-weight:700;display:grid;place-items:center;white-space:nowrap;line-height:1}
+.cface .cf-stats span{display:flex;align-items:center;gap:.62em}.cface .cf-stats b{display:inline-flex;align-items:center;gap:.18em}
+.cface .cf-sym{width:1.03em;height:1.03em;object-fit:contain}.cface .cf-sym.in{vertical-align:-.2em;margin:0 .06em}
+.cface .cf-text{left:8.8%;top:77%;width:82.4%;height:16%;font-size:4.93cqw;font-weight:500;line-height:1.38;display:grid;place-items:center}
+.cface .cf-text p{margin:0}

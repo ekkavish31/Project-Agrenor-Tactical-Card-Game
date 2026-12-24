@@ -1246,5 +1246,37 @@
    "art": 59.5,
    "release": 15.6
   }
+ },
+ {
+  "v": "v98.1618",
+  "date": "2026-12-24",
+  "overall": 43.6,
+  "gameOverall": 42.5,
+  "phases": {
+   "foundation": 49.9,
+   "story": 56.4,
+   "village": 45.6,
+   "combat": 78.6,
+   "world": 14.2,
+   "systems": 27.9,
+   "art": 59.5,
+   "release": 15.6
+  }
+ },
+ {
+  "v": "v98.1619",
+  "date": "2026-12-24",
+  "overall": 68.5,
+  "gameOverall": 65.9,
+  "phases": {
+   "foundation": 82.9,
+   "story": 65.8,
+   "village": 80.7,
+   "combat": 85.5,
+   "world": 25.9,
+   "systems": 60,
+   "art": 90,
+   "release": 26.3
+  }
  }
 ]

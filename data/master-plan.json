@@ -29,13 +29,15 @@
      "id": "f-char-size",
      "title": "ขนาดตัวละครเป็นระบบเดียว: Scale Lineup × ตัวคูณฉาก (ตัวเอก NPC มอนสเตอร์ บอส)",
      "w": 3,
-     "status": "done"
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-asset-mgr",
      "title": "Asset Manager: ตารางไฟล์ภาพ + ใช้ที่ไหน + ลบหลายอัน",
      "w": 2,
-     "status": "done"
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-usage",
@@ -59,13 +61,15 @@
      "id": "f-anim-collapse",
      "title": "ยุบเฟรมอนิเมชันเป็นแถวเดียวต่อตัว→ท่า→ทิศ ใน Asset Studio",
      "w": 2,
-     "status": "todo"
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-light-edit",
      "title": "โหมดแก้ไขแบบเบา (editor ไม่ลดความละเอียด ไม่วาดพื้นใหม่ทั้งผืน)",
      "w": 1,
-     "status": "todo"
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-old-scene",
@@ -95,13 +99,15 @@
      "id": "f-bg-editor",
      "title": "Battleground Editor: ทางลาด บันได น้ำ สะพาน และผูกกับฉากจริง",
      "w": 3,
-     "todo": "B10"
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-c5",
      "title": "Battleground: collision/occlusion รายชิ้น",
      "w": 1,
-     "todo": "C5"
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-checkplaces",
@@ -119,43 +125,70 @@
      "id": "f-we1",
      "title": "World Event: สำรวจทะเบียนจริง",
      "w": 1,
-     "todo": "WE1"
+     "status": "done",
+     "src": "v98.1460"
     },
     {
      "id": "f-we2",
      "title": "World Event: schema + registry/adapters",
      "w": 2,
-     "todo": "WE2"
+     "status": "done",
+     "src": "v98.1460"
     },
     {
      "id": "f-we3",
      "title": "World Event: validator + รายงาน",
      "w": 1,
-     "todo": "WE3"
+     "status": "done",
+     "src": "v98.1460"
     },
     {
      "id": "f-we4",
      "title": "World Event: Event Atlas ค้น/กรอง",
      "w": 2,
-     "todo": "WE4"
+     "status": "done",
+     "src": "v98.1462, v98.1482"
     },
     {
      "id": "f-we5",
      "title": "World Event: workflow วิเคราะห์ candidate",
      "w": 1,
-     "todo": "WE5"
+     "status": "done",
+     "src": "v98.1465–1482"
     },
     {
      "id": "f-mapstudio",
      "title": "Map editor × Asset Studio: แผงแบ่งหมวด · ห้องทดสอบเดิน/บัง · หน้าต่างแก้ละเอียด · ชิ้นประกอบ (กรอบรวม/เรียงซ้ำ) · เลย์เอาต์ตัว U · ใช้ได้ทั้งหมู่บ้านและแมพย่อย",
      "w": 3,
-     "status": 85
+     "status": "closed",
+     "src": "ลบเครื่องมือ 2D 24 ธ.ค. 2026"
     },
     {
      "id": "f-occlusion",
      "title": "ระบบบัง/ถูกบังแบบกรอบพื้น (fp): ตัวตรวจหมู่บ้าน+สนามรบ · fixOrder · กรอบเรียงลำดับแยกจากบล็อกเดิน · สูง/เตี้ยต่อชิ้น (เหลือโรงพยาบาล 2 จุด)",
      "w": 2,
      "status": 85
+    },
+    {
+     "id": "f-cards-tab",
+     "w": 2,
+     "title": "แท็บการ์ดใน editor บนหน้าการ์ดกระดาษแบบใหม่",
+     "status": "done",
+     "src": "v98.1619"
+    },
+    {
+     "id": "f-editor-3d",
+     "w": 3,
+     "title": "editor ใหม่สำหรับเมืองและฉาก 3D",
+     "status": "todo",
+     "src": "ผู้ใช้ 24 ธ.ค. 2026"
+    },
+    {
+     "id": "f-cloudflare",
+     "w": 1,
+     "title": "เว็บหลักย้ายไป Cloudflare",
+     "status": "done",
+     "src": "v98.1576"
     }
    ],
    "in_game": false
@@ -177,7 +210,7 @@
      "id": "s-prologue-music",
      "title": "เพลงบทนำใหม่",
      "w": 1,
-     "todo": "NG2"
+     "status": "todo"
     },
     {
      "id": "s-dual-hero",
@@ -226,19 +259,22 @@
      "id": "s-lc1",
      "title": "ตรวจ dependency ราย NPC/สถานที่ ตาม lore ใหม่",
      "w": 2,
-     "todo": "LC1"
+     "status": "closed",
+     "src": "แทนด้วย lore v15"
     },
     {
      "id": "s-lc2",
      "title": "ตรวจระบบการ์ด/รางวัลตาม lore ใหม่",
      "w": 2,
-     "todo": "LC2"
+     "status": "closed",
+     "src": "แทนด้วย lore v15"
     },
     {
      "id": "s-lc3",
      "title": "ตรวจข้อขัดแย้งกับ GAME-ERA และเอกสารเดิม",
      "w": 2,
-     "todo": "LC3"
+     "status": "closed",
+     "src": "แทนด้วย lore v15"
     },
     {
      "id": "s-s2",
@@ -257,6 +293,21 @@
      "title": "ฉากจบหลายแบบ (ข้อเสนอจดไว้ ยังไม่ปลดพัก)",
      "w": 3,
      "status": "todo"
+    },
+    {
+     "id": "s-lore15",
+     "w": 3,
+     "title": "ปรับเกมให้ตรง lore v15",
+     "status": "done",
+     "src": "PR 168"
+    },
+    {
+     "id": "s-phase2",
+     "w": 3,
+     "title": "เควสรองทาลชอร์ เฟส 2 (เฟิร์นเวลและบรู๊กเมียร์แล้ว 4 เควส)",
+     "status": 25,
+     "src": "v98.1598",
+     "est": true
     }
    ],
    "in_game": true
@@ -388,6 +439,35 @@
      "title": "ภาพหน้าตอนคุย 4 อารมณ์ — ใส่แล้ว 5 ชุด (ตัวเอก ฮิลดา แม่ ดอร์ก ลิน) · ต่อเข้าหน้าต่างคุยชาวบ้านยังไม่ได้",
      "w": 2,
      "status": 30
+    },
+    {
+     "id": "v-3d-towns",
+     "w": 5,
+     "title": "เมืองทุกเมืองเป็น 3D เดินได้",
+     "status": "done",
+     "src": "v98.1526, v98.1613"
+    },
+    {
+     "id": "v-3d-inside",
+     "w": 4,
+     "title": "ภายในสถานที่เป็น 3D: เฟิร์นเวลเหลือร้านขนมปังกับหมอ · เมืองอื่นยังเป็นเมนู",
+     "status": 40,
+     "src": "v98.1608",
+     "est": true
+    },
+    {
+     "id": "v-home-farm",
+     "w": 3,
+     "title": "ฟาร์มที่บ้านและบทสอนหลังบทนำ",
+     "status": "done",
+     "src": "v98.1550"
+    },
+    {
+     "id": "v-crowd",
+     "w": 2,
+     "title": "ชาวเมืองเดินคึกคักในเมือง 3D",
+     "status": "done",
+     "src": "v98.1600"
     }
    ],
    "in_game": true
@@ -506,6 +586,29 @@
      "title": "ไอเดียการ์ดเก็บไว้ (ยก-ขว้าง ฯลฯ)",
      "w": 1,
      "todo": "C11"
+    },
+    {
+     "id": "c-3d-fields",
+     "w": 4,
+     "title": "สนามรบทุกแบบเป็น 3D แทนภาพ 2D",
+     "status": "done",
+     "src": "v98.1567–1568"
+    },
+    {
+     "id": "c-paper-cards",
+     "w": 3,
+     "title": "การ์ดกระดาษแบบใหม่: แท็บ editor เสร็จ · ยังไม่ต่อเข้าสนามรบและสมุดการ์ด",
+     "status": 40,
+     "src": "v98.1619",
+     "est": true
+    },
+    {
+     "id": "c-hud-new",
+     "w": 3,
+     "title": "HUD สนามรบแบบใหม่ ออกแบบแล้ว ยังไม่เข้าเกม",
+     "status": 20,
+     "src": "แบบอนุมัติ 24 ธ.ค. 2026",
+     "est": true
     }
    ],
    "in_game": true
@@ -589,6 +692,14 @@
      "title": "หมอกดำ (พักไว้รอระบบ node)",
      "w": 1,
      "status": 0
+    },
+    {
+     "id": "w-3d-map",
+     "w": 4,
+     "title": "แผนที่โลก 3D ทำนอกเกมแล้ว ยังไม่ต่อเข้าเกม",
+     "status": 40,
+     "src": "tools/world-map-3d",
+     "est": true
     }
    ],
    "in_game": true
@@ -842,6 +953,27 @@
      "title": "เสียงเอฟเฟกต์จริงจาก Kenney CC0 (UI/เหรียญ/ก้าว/ต่อสู้/เวท) 159 ไฟล์ — เหลือเสียงสัตว์ ฟาร์ม ประตู และเลือกเสียงที่ไม่เข้า",
      "w": 2,
      "status": 65
+    },
+    {
+     "id": "a-vfx5",
+     "w": 3,
+     "title": "VFX เวท 5 ระดับทุกธาตุ",
+     "status": "done",
+     "src": "v98.1560"
+    },
+    {
+     "id": "a-title",
+     "w": 1,
+     "title": "หน้าเปิดเกมภาพ 3D ใหม่",
+     "status": "done",
+     "src": "v98.1579"
+    },
+    {
+     "id": "a-dmgnum",
+     "w": 1,
+     "title": "ตัวเลขดาเมจแบบใหม่",
+     "status": "done",
+     "src": "v98.1582"
     }
    ],
    "in_game": true
@@ -863,7 +995,8 @@
      "id": "r-u2",
      "title": "ทดสอบบนแท็บเล็ต/มือถือแนวนอน",
      "w": 3,
-     "todo": "U2"
+     "status": "closed",
+     "src": "พักจนสั่งพอร์ตมือถือ"
     },
     {
      "id": "r-k8",

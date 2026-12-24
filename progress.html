@@ -3,13 +3,12 @@
 <head><script src="js/editor-ui-memory.js?v=v98.1618"></script>
 <meta charset="utf-8"><link rel="icon" type="image/webp" href="assets/favicon.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quest Log · Progress</title>
+<title>Editor · Progress</title>
 <link rel="stylesheet" href="css/town-font.css">
 <style>
-:root{--bg:#14121c;--bg2:#1d1a29;--panel:#2a2438;--panel2:#352d47;--ink:#f3e9d2;--muted:#b9ad93;--gold:#e8c15a;--gold2:#a9822f;--line:#4a3f63;--ok:#7fd17f;--warn:#e8a64a;--bad:#c8584a;--blue:#7fb0e0}
+:root{--bg:#1a1510;--bg2:#241d15;--panel:#241d15;--panel2:#30271d;--ink:#f3e7cf;--muted:#bba57f;--gold:#f6d79b;--gold2:#7d5a2c;--line:#4a3b29;--ok:#7fd17f;--warn:#e8a64a;--bad:#c8584a;--blue:#7fb0e0}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 ProjectThai,Tahoma,system-ui,sans-serif}
-body{background:radial-gradient(1200px 500px at 50% -10%,#2b2342 0,transparent 70%),repeating-linear-gradient(45deg,#16131f 0 14px,#181522 14px 28px)}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
 /* pixel-ish frame: stepped corners made with box-shadow */
 .box{background:var(--panel);border:2px solid var(--gold2);box-shadow:0 0 0 2px #0008,inset 0 0 0 2px #0006,0 4px 0 #0007;border-radius:4px;padding:14px}
@@ -20,7 +19,7 @@ header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-conte
 /* hero card */
 .hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
 .lv{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;text-align:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),#0006 0);position:relative;box-shadow:0 0 0 3px #0008,0 0 24px #e8c15a44}
-.lv::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a3f63,#1d1a29);box-shadow:inset 0 0 0 2px var(--gold2)}
+.lv::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a3b29,#1a1510);box-shadow:inset 0 0 0 2px var(--gold2)}
 .lv b{position:relative;font-size:30px;color:var(--gold);line-height:1}.lv span{position:relative;display:block;font-size:11px;color:var(--muted)}
 .rank{font-size:18px;font-weight:700}.rank small{color:var(--muted);font-weight:400;font-size:12px;display:block}
 .xp{position:relative;margin:30px 0 4px;height:22px;background:#0009;border:2px solid #000;border-radius:3px;overflow:visible;box-shadow:inset 0 0 0 1px var(--gold2)}
@@ -34,7 +33,7 @@ header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-conte
 svg.map-svg{width:100%;min-width:760px;height:auto;display:block}
 .node{cursor:pointer}.node:focus{outline:none}
 .node .ring{fill:none;stroke-width:9;stroke-linecap:round}
-.node .disc{fill:#241f33;stroke:var(--gold2);stroke-width:3}
+.node .disc{fill:#2a2218;stroke:var(--gold2);stroke-width:3}
 .node.sel .disc{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 8px #fff8)}
 .node.done .disc{fill:#4a3a14;stroke:var(--gold)}
 .node.act .pulse{animation:pul 1.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
@@ -47,7 +46,7 @@ svg.map-svg{width:100%;min-width:760px;height:auto;display:block}
 .lh{display:flex;gap:12px;align-items:center}.lh .big{font-size:38px;line-height:1}.lh h3{margin:0;font-size:18px}.lh p{margin:0;color:var(--muted);font-size:12.5px}
 .bar{height:14px;background:#0009;border:2px solid #000;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{font:inherit;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:4px;padding:4px 12px;cursor:pointer}.tabs button.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px #e8c15a44}
-.q{display:grid;grid-template-columns:28px 1fr 130px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px dashed #4a3f6388}
+.q{display:grid;grid-template-columns:28px 1fr 130px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px dashed #4a3b2988}
 .q:last-child{border:0}.q .st{font-size:20px;text-align:center}.q .tt{line-height:1.35}.q small{color:var(--muted);font-size:11.5px}
 .q .stars{color:var(--gold);letter-spacing:1px;font-size:11px}.q.done .tt{color:#cdbf9a}.q .mini{height:9px;background:#0009;border-radius:2px;border:1px solid #000;overflow:hidden}.q .mini i{display:block;height:100%}
 .q .pp{font-size:11px;color:var(--muted);text-align:right}.est{color:var(--warn);font-size:10.5px;border:1px solid var(--warn);border-radius:8px;padding:0 5px;margin-left:5px}
@@ -58,10 +57,10 @@ svg.hist{width:100%;height:auto;display:block}
 
 /* v98.894 · review queue */
 .rq-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 10px}.rq-bar .meter{flex:1;min-width:220px;height:14px;border-radius:8px;background:#0006;border:1px solid var(--line);overflow:hidden;display:flex}.rq-bar .meter i{display:block;height:100%}
-.rq-tabs{display:flex;gap:6px;flex-wrap:wrap}.rq-tabs button,.rq-act button,#rqPush,#rqGh{font:inherit;color:var(--ink);background:#2f2842;border:1px solid var(--line);border-radius:8px;padding:4px 11px;cursor:pointer}.rq-tabs button.on{background:var(--gold);color:#241a07;border-color:var(--gold);font-weight:700}
-.rq-item{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#221c30;margin:8px 0}.rq-item .v{font-size:11px;color:var(--gold);background:#0006;border-radius:6px;padding:1px 7px;height:fit-content}
+.rq-tabs{display:flex;gap:6px;flex-wrap:wrap}.rq-tabs button,.rq-act button,#rqPush,#rqGh{font:inherit;color:var(--ink);background:#30271d;border:1px solid var(--line);border-radius:8px;padding:4px 11px;cursor:pointer}.rq-tabs button.on{background:var(--gold);color:#241a07;border-color:var(--gold);font-weight:700}
+.rq-item{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#2a2218;margin:8px 0}.rq-item .v{font-size:11px;color:var(--gold);background:#0006;border-radius:6px;padding:1px 7px;height:fit-content}
 .rq-item h3{margin:0;font-size:14px}.rq-item .chk{color:var(--muted);font-size:12.5px;grid-column:2}.rq-item .wh{color:#9fb7d9;font-size:12px;grid-column:2}
-.rq-act{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rq-act button.ok.on{background:#2f7a3f;border-color:#7fd17f}.rq-act button.fix.on{background:#8a3a2c;border-color:#ff9a80}.rq-act input{flex:1;min-width:180px;font:inherit;background:#14121c;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.rq-act{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rq-act button.ok.on{background:#2f7a3f;border-color:#7fd17f}.rq-act button.fix.on{background:#8a3a2c;border-color:#ff9a80}.rq-act input{flex:1;min-width:180px;font:inherit;background:#17120d;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
 .rq-item.s-ok{opacity:.75;border-color:#3f7a4f}.rq-item.s-fix{border-color:#c8584a}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.q{grid-template-columns:24px 1fr}.q .side{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.node.act .pulse{animation:none}}
@@ -69,10 +68,10 @@ svg.hist{width:100%;height:auto;display:block}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="logo">⚔ QUEST LOG<small>Agrenor: Paths Unwritten · บันทึกการเดินทางของการพัฒนาเกม</small></div><div class="ver" id="ver"></div></header>
+<header class="top"><div class="logo">ความคืบหน้าของเกม<small>Agrenor: Paths Unwritten · บันทึกการเดินทางของการพัฒนาเกม</small></div><div class="ver" id="ver"></div></header>
 
 <section class="box hero" id="hero"></section>
-<section class="box" style="margin-top:14px"><h2>🗺 แผนที่การเดินทาง — แต่ละเมืองคือหนึ่งเฟส (กดเพื่อเปิดสมุดภารกิจ)</h2><div class="map"><svg class="map-svg" id="mapsvg" viewBox="0 0 1100 430" role="img" aria-label="แผนที่เฟส"></svg></div></section>
+<section class="box" style="margin-top:14px"><h2>🗺 แผนที่การเดินทาง — แต่ละเมืองคือหนึ่งเฟส (กดเพื่อเปิดสมุดภารกิจ)</h2><div class="map"><svg class="map-svg" id="mapsvg" viewBox="0 88 1100 338" role="img" aria-label="แผนที่เฟส"></svg></div></section>
 
 <div class="grid2">
   <section class="box log" id="log"></section>
@@ -83,7 +82,7 @@ svg.hist{width:100%;height:auto;display:block}
  <div class="rq-bar"><div class="meter" id="rqMeter"></div><b id="rqNum"></b><span id="rqBtns"></span></div>
  <div class="rq-tabs" id="rqTabs"></div><div id="rqList"></div></section>
 <section class="box how" style="margin-top:14px"><h2>🔧 อัปเดตอย่างไร</h2>
- ตัวเลขทั้งหมดคำนวณจาก <code>data/master-plan.json</code> (รายการภารกิจ + น้ำหนัก) ร่วมกับสถานะใน <code>docs/TODO.md</code> (<code>[x]</code> เสร็จ 100% · <code>[~]</code> ครึ่งทาง · <code>[ ]</code> ยังไม่ทำ) — ติ๊กใน TODO แล้วรัน <code>node tools/update-progress.cjs</code> ตัวเลขและกราฟจะขยับ ทุกครั้งที่ขยับเวอร์ชันจะมีจุดใหม่ในกราฟ · ป้าย <span class="est">ประเมิน</span> คือค่าประมาณที่ยังไม่มีบรรทัดใน TODO รองรับ
+ ตัวเลขทั้งหมดคำนวณจาก <code>data/master-plan.json</code> (รายการภารกิจ + น้ำหนัก) ร่วมกับสถานะใน <code>docs/TODO.md</code> (<code>[x]</code> เสร็จ 100% · <code>[~]</code> ครึ่งทาง · <code>[ ]</code> ยังไม่ทำ · <code>[-]</code> ปิดแล้ว ไม่นับ) — ติ๊กใน TODO แล้วรัน <code>node tools/update-progress.cjs</code> ตัวเลขและกราฟจะขยับ ทุกครั้งที่ขยับเวอร์ชันจะมีจุดใหม่ในกราฟ · ป้าย <span class="est">ประเมิน</span> คือค่าประมาณที่ยังไม่มีบรรทัดใน TODO รองรับ
  <br>ค่า % นี้วัด "งานที่ทำแล้วตามน้ำหนัก" ซึ่งคนละอย่างกับ "ความรู้สึกพร้อมเล่น" ที่คุณประเมิน — ธงสีแดงบนแถบ XP คือค่าที่คุณให้ไว้
 </section>
 </div>
@@ -94,8 +93,8 @@ svg.hist{width:100%;height:auto;display:block}
 const P=window.PROGRESS, $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(!P){document.body.innerHTML='<p style="padding:20px">ไม่พบ data/progress.js — รัน <code>node tools/update-progress.cjs</code></p>';return}
 const RANKS=['ผู้เริ่มต้น','ลูกมือ','นักเดินทาง','นักผจญภัยฝึกหัด','นักผจญภัย','ผู้กล้า','อัศวินฝึกหัด','อัศวิน','ผู้พิทักษ์','วีรบุรุษ','ตำนาน'];
-const col=p=>p>=100?'#e8c15a':p>=60?'#7fd17f':p>=30?'#7fb0e0':p>0?'#b58aff':'#6a5f80';
-let sel=null,filter='open';
+const col=p=>p>=100?'#e8c15a':p>=60?'#7fd17f':p>=30?'#7fb0e0':p>0?'#c9893a':'#6a5a44';
+let sel=null,filter='open';const ORD={partial:0,todo:1,done:2,closed:3};
 const lvl=Math.floor(P.gameOverall/5)+1, rank=RANKS[Math.min(RANKS.length-1,Math.floor(P.gameOverall/10))];
 $('ver').innerHTML='เวอร์ชัน '+esc(P.generatedFor)+'<br>'+esc(P.date||'');
 /* hero */
@@ -103,14 +102,14 @@ $('hero').innerHTML=`<div class="lv" style="--p:${P.gameOverall}"><div><b>${lvl}
 <div><div class="rank">${rank}<small>ความคืบหน้าส่วนเกม (ไม่รวมเครื่องมือ) ${P.gameOverall}% · รวมเครื่องมือ ${P.overall}%</small></div>
 <div class="xp" aria-label="ความคืบหน้า ${P.gameOverall}%"><i style="width:${P.gameOverall}%"></i>${P.userRating?`<em style="left:${P.userRating.pct}%"><span>🚩 ผู้ใช้ประเมิน ${P.userRating.pct}%</span></em>`:''}</div>
 <div class="xpnum"><span>EXP ${P.gameOverall}/100</span><span>เลเวลถัดไปที่ ${Math.min(100,lvl*5)}%</span></div>
-<div class="chips"><span class="chip">✔ เสร็จ <b>${P.totals.done}</b></span><span class="chip">◐ ครึ่งทาง <b>${P.totals.partial}</b></span><span class="chip">○ ยังไม่ทำ <b>${P.totals.todo}</b></span><span class="chip">ภารกิจทั้งหมด <b>${P.totals.done+P.totals.partial+P.totals.todo}</b></span></div>
+<div class="chips"><span class="chip">✔ เสร็จ <b>${P.totals.done}</b></span><span class="chip">◐ ครึ่งทาง <b>${P.totals.partial}</b></span><span class="chip">○ ยังไม่ทำ <b>${P.totals.todo}</b></span><span class="chip">ภารกิจทั้งหมด <b>${P.totals.done+P.totals.partial+P.totals.todo}</b></span><span class="chip" title="คุณสั่งเลิกหรือพักไว้ ไม่นับในเปอร์เซ็นต์">— ปิดแล้ว ไม่นับ <b>${P.totals.closed||0}</b></span></div>
 ${P.userRating?`<p class="note">🚩 ${esc(P.userRating.note||'')} (${esc(P.userRating.date)})</p>`:''}</div>`;
 /* map */
 const N=P.phases.length, pts=P.phases.map((p,i)=>{const x=80+i*(940/(N-1)),y=i%2?310:150+ (i%4===0?0:20);return {x,y}});
 function drawMap(){
   let d='M'+pts.map(p=>p.x+' '+p.y).join(' S');
   let path='';for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],mx=(a.x+b.x)/2;path+=(i?'':'M'+a.x+' '+a.y)+' C'+mx+' '+a.y+' '+mx+' '+b.y+' '+b.x+' '+b.y+' '}
-  let s=`<defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#2d2745"/><stop offset="1" stop-color="#14121c"/></radialGradient></defs><rect x="0" y="0" width="1100" height="430" fill="url(#g)" rx="6"/>`;
+  let s=`<defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#3a2d1e"/><stop offset="1" stop-color="#17120d"/></radialGradient></defs><rect x="0" y="0" width="1100" height="430" fill="url(#g)" rx="6"/>`;
   for(let i=0;i<40;i++){s+=`<circle cx="${(i*277)%1100}" cy="${(i*131)%430}" r="${(i%3)+.6}" fill="#fff" opacity=".12"/>`}
   s+=`<path class="road" d="${path}"/><path class="road2" d="${path}"/>`;
   P.phases.forEach((p,i)=>{const {x,y}=pts[i],R=44,C=2*Math.PI*R,full=p.pct>=100,act=!full&&p.pct>0,off=C*(1-p.pct/100);
@@ -118,19 +117,19 @@ function drawMap(){
     ${act?`<circle class="pulse" r="${R+10}" fill="none" stroke="${p.color}" stroke-width="3"/>`:''}
     <circle class="disc" r="${R}"/><circle class="ring" r="${R}" stroke="#000a" style="stroke-width:9"/>
     <circle class="ring" r="${R}" stroke="${col(p.pct)}" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90)"/>
-    <text class="ico" y="10">${p.icon}</text><text class="pc" y="${R+22}">${p.pct}%</text><text class="nm" y="${R+40}">${esc(p.name.length>20?p.name.slice(0,19)+'…':p.name)}</text>${p.inGame?'':`<text class="nm" y="${R+55}" fill="#8a7fa8" font-size="11">เครื่องมือ</text>`}</g>`});
+    <text class="ico" y="10">${p.icon}</text><text class="pc" y="${R+22}">${p.pct}%</text><text class="nm" y="${R+40}">${esc(p.name.length>20?p.name.slice(0,19)+'…':p.name)}</text>${p.inGame?'':`<text class="nm" y="${R+55}" fill="#a08c68" font-size="11">เครื่องมือ</text>`}</g>`});
   $('mapsvg').innerHTML=s;
   $('mapsvg').querySelectorAll('.node').forEach(n=>{const go=()=>{sel=n.dataset.id;drawMap();drawLog()};n.onclick=go;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})
 }
 /* quest log */
 function drawLog(){
   const p=P.phases.find(x=>x.id===sel)||P.phases[0];if(!sel)sel=p.id;
-  const items=p.items.filter(i=>filter==='all'||(filter==='open'?i.st!=='done':i.st==='done')).sort((a,b)=>({partial:0,todo:1,done:2}[a.st]-{partial:0,todo:1,done:2}[b.st])||b.w-a.w);
+  const items=p.items.filter(i=>filter==='all'||(filter==='open'?i.st==='partial'||i.st==='todo':i.st===filter)).sort((a,b)=>(ORD[a.st]-ORD[b.st])||b.w-a.w);
   $('log').innerHTML=`<div class="lh"><div class="big">${p.icon}</div><div style="flex:1"><h3>${esc(p.name)} <small style="color:var(--gold)">${p.pct}%</small></h3><p>${esc(p.desc)}</p></div></div>
   <div class="bar"><i style="width:${p.pct}%;background:${col(p.pct)}"></i></div>
   <div class="note">เสร็จ ${p.counts.done} · ครึ่งทาง ${p.counts.partial} · ยังไม่ทำ ${p.counts.todo} · น้ำหนักรวม ${p.weight}</div>
-  <div class="tabs"><button data-f="open" class="${filter==='open'?'on':''}">ภารกิจที่เหลือ</button><button data-f="done" class="${filter==='done'?'on':''}">สำเร็จแล้ว</button><button data-f="all" class="${filter==='all'?'on':''}">ทั้งหมด</button></div>
-  <div>${items.map(i=>`<div class="q ${i.st}"><div class="st">${i.st==='done'?'✔':i.st==='partial'?'◐':'○'}</div><div class="tt">${esc(i.title)}${i.est?'<span class="est">ประเมิน</span>':''}<br><small>${esc(i.src)}</small></div><div class="side"><div class="stars" title="น้ำหนัก ${i.w}">${'★'.repeat(i.w)}</div><div class="mini"><i style="width:${i.pct}%;background:${col(i.pct)}"></i></div><div class="pp">${i.pct}%</div></div></div>`).join('')||'<p class="note">ไม่มีภารกิจในกลุ่มนี้</p>'}</div>`;
+  <div class="tabs"><button data-f="open" class="${filter==='open'?'on':''}">ภารกิจที่เหลือ</button><button data-f="done" class="${filter==='done'?'on':''}">สำเร็จแล้ว</button><button data-f="closed" class="${filter==='closed'?'on':''}">ปิดแล้ว</button><button data-f="all" class="${filter==='all'?'on':''}">ทั้งหมด</button></div>
+  <div>${items.map(i=>`<div class="q ${i.st}"><div class="st">${i.st==='done'?'✔':i.st==='partial'?'◐':i.st==='closed'?'—':'○'}</div><div class="tt">${esc(i.title)}${i.est?'<span class="est">ประเมิน</span>':''}<br><small>${esc(i.src)}</small></div><div class="side"><div class="stars" title="น้ำหนัก ${i.w}">${'★'.repeat(i.w)}</div><div class="mini"><i style="width:${i.pct}%;background:${col(i.pct)}"></i></div><div class="pp">${i.st==='closed'?'ไม่นับ':i.pct+'%'}</div></div></div>`).join('')||'<p class="note">ไม่มีภารกิจในกลุ่มนี้</p>'}</div>`;
   $('log').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;drawLog()})
 }
 /* history */
@@ -138,7 +137,7 @@ function drawHist(){
   const h=P.history||[],W=520,H=250,L=36,B=28,T=12,R=12;
   const x=i=>L+(h.length>1?i*(W-L-R)/(h.length-1):(W-L-R)/2),y=v=>H-B-(v/100)*(H-B-T);
   let s=`<svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟความคืบหน้า">`;
-  for(const g of [0,25,50,75,100])s+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="#4a3f63" stroke-dasharray="3 5"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" font-size="10" fill="#b9ad93">${g}</text>`;
+  for(const g of [0,25,50,75,100])s+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="#4a3b29" stroke-dasharray="3 5"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" font-size="10" fill="#b9ad93">${g}</text>`;
   if(P.userRating)s+=`<line x1="${L}" x2="${W-R}" y1="${y(P.userRating.pct)}" y2="${y(P.userRating.pct)}" stroke="#ff8a7a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${y(P.userRating.pct)-4}" text-anchor="end" font-size="10" fill="#ff9a8a">🚩 ผู้ใช้ ${P.userRating.pct}%</text>`;
   const line=k=>h.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p[k])).join(' ');
   s+=`<path d="${line('overall')}" fill="none" stroke="#7fb0e0" stroke-width="2.5"/><path d="${line('gameOverall')}" fill="none" stroke="#e8c15a" stroke-width="3"/>`;
@@ -156,7 +155,7 @@ drawMap();drawLog();drawHist();
   let tab='wait',snap=null;const st=id=>(rd()[id]||{}).s||'wait', take=()=>{snap=new Set(Q.filter(q=>tab==='all'||st(q.id)===tab).map(q=>q.id))};   /* the list is frozen until you change tab, so a rated item stays on screen (you can add its note) */
   function draw(){
     const R=rd(), n={wait:0,fix:0,ok:0};for(const q of Q)n[st(q.id)]++;
-    const T=Q.length||1;$('rqMeter').innerHTML=`<i style="width:${n.ok/T*100}%;background:#5fbf6f" title="พอใจ"></i><i style="width:${n.fix/T*100}%;background:#d6634f" title="ต้องแก้"></i><i style="width:${n.wait/T*100}%;background:#6a5f80" title="รอตรวจ"></i>`;
+    const T=Q.length||1;$('rqMeter').innerHTML=`<i style="width:${n.ok/T*100}%;background:#5fbf6f" title="พอใจ"></i><i style="width:${n.fix/T*100}%;background:#d6634f" title="ต้องแก้"></i><i style="width:${n.wait/T*100}%;background:#6a5a44" title="รอตรวจ"></i>`;
     $('rqNum').textContent=`พอใจแล้ว ${n.ok}/${Q.length} (${Math.round(n.ok/T*100)}%) · ต้องแก้ ${n.fix} · รอตรวจ ${n.wait}`;
     $('rqTabs').innerHTML=[['wait','⏳ รอตรวจ',n.wait],['fix','🔧 ต้องแก้',n.fix],['ok','✅ พอใจแล้ว',n.ok],['all','ทั้งหมด',Q.length]].map(([k,l,c])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l} ${c}</button>`).join('');
     if(!snap)take();const list=Q.filter(q=>snap.has(q.id));
