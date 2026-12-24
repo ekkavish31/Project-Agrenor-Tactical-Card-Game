@@ -64,10 +64,10 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/town-orbit.js?v=v98.1609"></script>
 <script src="js/shift-walk.js?v=v98.1528"></script>
 <script src="js/map-scale.js?v=v98.380"></script>
-<script src="js/character-scale-adjust-data.js?v=v98.1617"></script>
+<script src="js/character-scale-adjust-data.js?v=v98.1618"></script>
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
-<script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1617"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1617"></script>
-<script src="js/weapon-anchors.js?v=v98.1617"></script>
+<script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1618"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1466"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1618"></script>
+<script src="js/weapon-anchors.js?v=v98.1618"></script>
 <script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk.js?v=v98.1600"></script><script src="js/villager-draw.js?v=v98.1600"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1605"></script><script src="js/village-mind.js?v=v98.1482"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1281"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1600"></script><script src="js/town-npcs.js?v=v98.1609"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1609"></script>
 <script src="js/vendor/three-glb.js"></script>
@@ -94,6 +94,7 @@ import { loadR18, R18_DIR } from './js/town3d/r18.js';
 import { sculptPieces, clayUrl, PIECES } from './js/town3d/clay-sculpt.js';
 import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { makeScape } from './js/town3d/scape.js';
+import { winterPlan } from './js/town3d/realm-ground.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
@@ -124,6 +125,7 @@ const PLAN = Q.has('replan') || Q.has('seed') ? null : await get3d(planUrl, { as
 const FARM0 = R18 && PLAN && window.HomeFarm && window.Garden ? splitFarm(PLAN) : null;   // the home farm: what the player can change is drawn from the save (js/town3d/farm3d.js)
 if (R18 && PLAN && (!TM || PLAN.scape)) PLAN.lamps = [];   // the R18 plan has its own fountain and wrought lamps as models
 else if (PLAN) applyFountain(PLAN, TID); else if (fountainFor(TID)) K.fountain = fountainFor(TID).model;
+if (R18 && PLAN) winterPlan(PLAN);   // snow towns: gardens under snow
 const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].map(a => a.model).filter(Boolean))
   : new Set([...themeModels(TM ? { ...K, landmarks: [], villager: TLY.homes } : K), ...[...(lay?.fixed || []), ...(lay?.props || []), ...(lay?.pieces || []), ...(lay?.trees || []), ...(lay?.scape ? [{ model: 'kit-street-lamp' }] : [])].map(f => f.model).filter(Boolean),
     ...(lay?.fixed || []).flatMap(f => (f.yard || []).map(y => y[0])),   // a landmark's own yard decor and fence kind (temples, 20 Dec 2026)

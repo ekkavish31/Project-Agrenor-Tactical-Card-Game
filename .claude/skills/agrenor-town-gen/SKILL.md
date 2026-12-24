@@ -231,3 +231,10 @@ Every town except Fernvale gets its ground from `js/town3d/realm-ground.js`, at 
 - Laid yards (slate, sandstone, terracotta, tile) are set stone by stone by `layYards`, never a flat print. The central square's own stones win: nothing grows inside it.
 - `plantWild` puts plants in drifts, not evenly. Snow heaps go only on snow or wild ground, never on paving.
 - Check one map per look beside Fernvale at the same zoom, by day, and compare against `?ground=0`. Watch for blown-out snow and for green rims beside snowy roads.
+- Snow towns: `winterPlan(L)` swaps the green garden models for their `…-snow` twins (map `WINTER`). A new garden prop used in a snow town needs a twin there.
+
+## Small props in R20 (v98.1618)
+
+- Small props, walls and gates are sculpted in `tools/buildings/fernvale-r18d/builders/props_r20.py`: `SOLO` holds the hand-made ones, `WINTER` the snow twins, the rest run the old builder with its shapes patched.
+- Build with `rebuild-town.py` (list `PROPS` / `SNOWY`), make the clay GLB, publish to the assets repo, run `node tools/town/list-r18-models.cjs`, and add the name to `PIECES` in `js/town3d/clay-sculpt.js`.
+- Look at them side by side: `COLS=6 TILE=320 node tools/town/sheet-models.cjs out.jpg <model>…` (`OLD=1` shows the older model).

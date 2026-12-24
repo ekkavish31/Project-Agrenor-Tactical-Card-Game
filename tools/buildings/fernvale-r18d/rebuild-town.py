@@ -37,7 +37,14 @@ SPECIAL.update({n:('realms_r20',n.replace('building-',''),'Kit-'+n.replace('buil
 HOMES=['building-'+k for k in ('nir-boathouse nir-twin nir-lookout nir-corner nir-netloft nir-captain nir-cottage '
  'nol-watch nol-weaver nol-stable nol-potter nol-terrace nol-gatehome ura-corner ura-perch ura-vintner ura-twin ura-cook nul-watch nul-trapper nul-elbow nul-twin pal-row pal-fisher pal-ropemaker pal-lookout').split()]
 SPECIAL.update({n:('realms_r20',n[9:],'Kit-'+n[9:]) for n in HOMES})
-REDESIGNED={'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES,*HOMES}   # new pieces the game has no collision for yet
+# small props, fences and city walls of the other towns (24 Dec 2026, builders/props_r20.py)
+PROPS="""forge-anchor forge-buoy wall-city-wall garden-stone-planter market-haven-net-rack decor-laundry-line market-haven-lobster-pots market-haven-rope-coil market-palasa-pumpkins wall-palisade war-supply-crates shop-palasa-vine-arbour trade-fish-rack decor-rowboat market-nolasa-hay-bales forge-orepile mira-book-stack market-nolasa-caravan forge-wheels wall-city-wall-tower-round shop-haven-salt-barrels decor-canal-hand-pump forge-flag-nolasa war-brazier trade-goods-pallet decor-banner-pole mira-scroll-barrel kit-brazier decor-trail-bedroll-pack trade-crates-barrel war-army-tent wall-city-wall-tower trade-merchant-tent kit-statue forge-screen market-stall-cloth market-nolasa-trough shop-nolasa-spice-sacks trade-scales-table war-spear-stack market-haven-fish-crates wall-fence-wood-2 market-nulasa-sledge healer-willowshore-laundry-line street-town-gate-stone street-market-stall-red trade-sack-pile kit-ore-cart decor-festival-ribbon-pole
+ market-palasa-sack-stack war-weapon-rack market-palasa-wine-barrels market-stall-goods wall-village-gate gov-sentry-box decor-trail-tent shop-nirasa-buoy-post wall-watchtower shop-vinehollow-barrel-cradle war-barricade war-ballista garden-pond-lilies market-nirasa-bales temple-lake-obelisk shop-nulasa-fur-sled decor-festival-pennant-line decor-trail-milestone shop-haven-rope-crates decor-trail-map-shelter market-palasa-veg-cart shop-palasa-amphora-rack market-barrel wall-fence-wood-gate mira-fence market-nirasa-cargo-net market-nulasa-firewood market-nulasa-fur-frame market-nolasa-spice-sacks trade-caravan-wagon market-orange-crate decor-trail-cairn trade-veg-stand
+ decor-canal-waterwheel trade-stall-equipment trade-ore-trough healer-willowshore-wash-tub gov-boundary-stone decor-stepping-stones market-fruit-crate market-palasa-balance forge-trellis temple-frost-brazier temple-prayer-cairn gov-flagpole market-haven-rowboat decor-outdoor-stairs-ruin market-nirasa-hand-cart shop-willowshore-net-post shop-deepcairn-tool-rack trade-orders-board market-grain-sacks street-notice-board street-lamp-post market-nulasa-ingot-crates shop-nulasa-wind-screen
+ kit-bread-oven kit-sign-bakery decor-canal-sluice-gate shop-brookmere-cloth-rack wall-fence-iron-gate wall-gatehouse healer-northgate-supply-sled healer-northgate-sign decor-canal-mooring-posts healer-willowshore-sign wall-gate-mine shop-deepcairn-oil-barrels forge-ingots gov-law-stele street-market-stall-blue trade-money-changer market-lakenhold-flower-stand market-lakenhold-crate-cart market-lakenhold-crest-board shop-lakenhold-display-cart temple-lake-pool market-nirasa-jar-rack healer-nirasa-water-jars wall-gate-forest shop-thornwatch-pelt-rack""".split()
+SPECIAL.update({n:('props_r20',n,n) for n in PROPS})
+SNOWY=[k+'-snow' for k in 'garden-stone-planter garden-crop-cabbage-4 garden-crop-herb-4 garden-crop-potato-4 garden-raised-vegetable-bed kit-garden-bed hero-bush mira-planter garden-flower-box hero-flower-pot plant-hedge garden-flower-bed kit-flower-bed'.split()];SPECIAL.update({n:('props_r20',n,n) for n in SNOWY})
+REDESIGNED={*SNOWY,'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES,*HOMES}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
  if n.startswith('building-villager-'):return 'villager',n[9:],'Kit-'+n[9:]
@@ -77,7 +84,7 @@ def main():
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
  def build(n):
   s,arg,o=job(n)
-  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','scape_r20','hotel-r18') else ['r18_run.py',s]
+  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','scape_r20','props_r20','hotel-r18') else ['r18_run.py',s]
   q=subprocess.run([sys.executable,str(HERE/'builders'/cmd[0]),*cmd[1:]]+([arg] if arg else []),cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True)
   f=work/(o+'.glb')
   if q.returncode or not f.exists():return n+': FAILED '+q.stderr[-900:]
