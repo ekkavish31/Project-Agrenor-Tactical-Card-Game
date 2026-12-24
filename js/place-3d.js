@@ -10,7 +10,7 @@ import { makeCompass } from './town3d/compass.js';
 import { get3d } from './town3d/fetch3d.js';
 
 if (!document.querySelector('link[href*="hud-art.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/hud-art.css'; document.head.append(l) }   // compass buttons
-const P3 = window.Place3D, LAYOUT = { market: 'market-fernvale', forge: 'forge-fernvale', home: 'home-fernvale', guild: 'guild-fernvale', inn: 'inn-fernvale', temple: 'temple-fernvale' };
+const P3 = window.Place3D, LAYOUT = { market: 'market-fernvale', forge: 'forge-fernvale', home: 'home-fernvale', guild: 'guild-fernvale', inn: 'inn-fernvale', temple: 'temple-fernvale', shop: 'shop-fernvale' };
 const params = new URLSearchParams(location.search);
 
 /** Blocked cells of one piece, turned with it. */

@@ -188,7 +188,8 @@ async function build() {
   /* what stands on the cells */
   for (const c of CELLS.values()) { const x = cx(c.u), z = cx(c.v), y = c.level * LV, id = idOf(c.u, c.v, 1), s = c.seed, sp = { id, y, turn: 0, size: 1 };
     if (c.mat === 2) bridge(c, x, z, idOf(c.u, c.v)); else if (isPlank(c)) KIT.boards(x, z, CELL / 2, y - .01, true, idOf(c.u, c.v), T.yard ? .92 : 1);
-    if (c.prop === 'boulder') { reseed(1 + s * 1e5); const big = rr(.52, .66); put('rock', [x + rr(-.1, .1), y + big * .42, z + rr(-.1, .1)], [big * rr(.98, 1.14), big * rr(.74, 1.0), big * rr(.92, 1.08)], [rr(-.12, .12), rr(0, TAU), rr(-.12, .12)], tone(), id);
+    if (c.ch === 'o') { if (at(c.u - 1, c.v)?.ch !== 'o' && at(c.u, c.v - 1)?.ch !== 'o') millstone(x + CELL / 2, y, z + CELL / 2, id) }
+    else if (c.prop === 'boulder') { reseed(1 + s * 1e5); const big = rr(.52, .66); put('rock', [x + rr(-.1, .1), y + big * .42, z + rr(-.1, .1)], [big * rr(.98, 1.14), big * rr(.74, 1.0), big * rr(.92, 1.08)], [rr(-.12, .12), rr(0, TAU), rr(-.12, .12)], tone(), id);
       for (let i = 0; i < 3; i++) { const a = rr(0, TAU), q = rr(.16, .30); put('rock', [x + cos(a) * .58, y + q * .42, z + sin(a) * .58], [q * 1.15, q * .9, q], [0, rr(0, TAU), 0], tone(), id) } for (const [a, b] of [[1, 0], [0, 1]]) { const n = at(c.u + a, c.v + b); if (n && (n.prop === 'boulder' || n.level > c.level + 1)) { const q = rr(.36, .48); put('rock', [x + a * CELL * .5, y + q * .5, z + b * CELL * .5], [q * 1.1, q * rr(.8, 1.05), q * 1.05], [0, rr(0, TAU), 0], tone(), id) } } }
     else if (c.prop === 'barricade') { const run = linked(c, n => n.prop === 'barricade'), hold = linked(c, n => !walk(n) && n.prop !== 'barricade' && n.prop !== 'tent'); KIT.palisade(x, z, CELL / 2, run.length ? run : hold.length ? [hold[0], hold[0].map(q => -q)] : [], H, id, { h: T.yard ? .92 : 1.12 }) }
     else if (T.auto && wild(c, x, y, z, id, s, sp, linked)) { }
@@ -236,12 +237,27 @@ async function build() {
     if (!straight) { const h = dirs.length < 2 ? 1.75 : 2.25; for (let i = 0; i < 3; i++) put('block', [x, y + .13 + i * .24, z], [.30, .14, .30], [0, rr(-.1, .1), 0], tone(), id); KIT.bar('log', [x, y + .5, z], [x, y + h, z], .115, PR.mul(KIT.WOOD[2], .95), id); KIT.bar('stake', [x + .1, y + .5, z + .06], [x + .14, y + h * .82, z + .1], .075, KIT.WOOD[4], id); if (dirs.length > 1) { const [a, b] = dirs[0]; KIT.bar('log', [x - a * .2, y + h - .12, z - b * .2], [x + a * CELL * .92, y + h - .5, z + b * CELL * .92], .085, KIT.WOOD[1], id) } }
     for (let i = 0; i < 2; i++) { const a = rr(0, TAU), q = rr(.09, .17); put('block', [x + cos(a) * .55, y + q * .5, z + sin(a) * .55], [q * 1.3, q * .8, q], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(), id) }
   }
+  /* a millstone on its stone bed, with the post and the push beam (a cell 'o' block of 2×2) */
+  function millstone(x, y, z, id) {
+    const g = new PR.Geo(), bed = col('#8f8371').toArray(), top = col('#b3a68d').toArray(), ring = (y0, y1, r, c) => g.lathe(x, y + y0, z, [[r * .96, 0], [r, .08], [r, y1 - y0 - .08], [r * .95, y1 - y0], [0, y1 - y0]], (u, v) => PR.mul(c, .84 + .2 * sin(u * 31) * sin(u * 13 + v * 5) + (v > .7 ? .1 : 0)), 40);
+    ring(0, .62, CELL * .86, bed); ring(.66, 1.12, CELL * .70, top); place(g.build(PR.mat), 0, 0, { id, y: 0 });
+    for (let i = 0; i < 9; i++) { const a = i * TAU / 9; KIT.bar('log', [x + cos(a) * .42, y + 1.14, z + sin(a) * .42], [x + cos(a + .35) * CELL * .64, y + 1.14, z + sin(a + .35) * CELL * .64], .03, PR.mul(bed, .55), id) }
+    KIT.bar('log', [x, y + .9, z], [x, y + 2.3, z], .17, KIT.WOOD[2], id); KIT.bar('log', [x + .7, y + 1.62, z - .5], [x - CELL * 1.12, y + 1.62, z + CELL * .82], .10, KIT.WOOD[3], id);
+    place(model('kit-flour-sacks'), x + CELL * .5, z - CELL * .5, { id, y: y + 1.10, turn: .6, size: .5 });
+  }
+  /* a plank door set in the wall beside cell (u, v), the wall lying towards (a, b) */
+  function door(u, v, a, b) {
+    const x = cx(u) + a * (CELL / 2 - .04), z = cx(v) + b * (CELL / 2 - .04), y = lv(u, v) * LV, tx = abs(b), tz = abs(a), id = idOf(u, v, 1), slab = (o, yy, w, h, t, c, f = 0) => put('plank', [x + tx * o - a * f, y + yy, z + tz * o - b * f], [tx * w + tz * t, h, tz * w + tx * t], [0, 0, 0], c, id);
+    for (let i = 0; i < 4; i++) slab((i - 1.5) * .38, 1.0, .185, .98, .07, KIT.WOOD[i % 3], .10); for (const yy of [.45, 1.5]) slab(0, yy, .74, .10, .05, KIT.WOOD[4], .2);
+    for (const o of [-.92, .92]) slab(o, 1.1, .13, 1.12, .16, KIT.WOOD[2], .1); slab(0, 2.26, 1.14, .15, .18, KIT.WOOD[2], .1); const q = put; q('rock', [x + tx * .5 - a * .24, y + 1.0, z + tz * .5 - b * .24], [.06, .06, .06], [0, 0, 0], col('#c9a24a').toArray(), id);
+  }
   function growth(c, x, y, z, id, s) {
     if (COVER === 'mushrooms') { place(KIT.mushrooms(s), x, z, { id, y, size: 1.05 }); put('rock', [x - .35, y + .14, z - .3], [.34, .26, .28], [0, s * 6, 0], tone(), id) } else if (COVER === 'shards') { for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 6, q = rr(.17, .36); put('rock', [x + cos(a) * .36, y + q * .7, z + sin(a) * .36], [q * .72, q * 1.35, q * .7], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(1.05), id) } }
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
   if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands();
   for (const [u, v] of T.fires || []) { const c = at(u, v), y = (c?.level || 0) * LV, x = cx(u) + .52, z = cx(v) + .52; place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
+  for (const d of T.doors || []) door(...d);
   for (const [n, u, v, t, s] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, turn: t, size: s });
   if (T.crystals) for (const c of CELLS.values()) { const free = !c.prop && c.k === 'blocked', by = N4.some(([a, b]) => walk(at(c.u + a, c.v + b))); if (free && by && c.seed < .34 || c.ch === '#' && c.seed < .3) { const [a, b] = N4.find(([p, q]) => walk(at(c.u + p, c.v + q))) || [0, 0]; const o = KIT.crystals(c.seed, T.crystals), low = free && c.level > 1; o.traverse(q => { if (q.isMesh) { q.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, emissive: T.crystals, emissiveIntensity: .55, side: THREE.DoubleSide, flatShading: true }) } }); place(o, cx(c.u) + a * (low ? .2 : .55), cx(c.v) + b * (low ? .2 : .55), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 6, size: low ? .8 : .7 }) } }
   if (T.bones) { let n = 0; for (const c of CELLS.values()) if (!c.prop && c.ch === 'n' && c.seed < .12 && n++ < 3) place(KIT.bones(c.seed), cx(c.u), cx(c.v), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 9 }) }

@@ -50,6 +50,15 @@ const PLANS = { convoyPass: {
   'ตัดรากคู่หน้า แล้วโค่น + หลบ': { go: ['rootA', 'rootB', 'boss'], dodge: 1 },
   'ค้ำแทนราก เหนือ → กลาง → ใต้': [{ u: -1, v: -4, spot: 1 }, { u: 2, v: 0, spot: 1 }, { u: -1, v: 4, spot: 1 }, 'boss'],
   'ค้ำแทนราก กลางก่อน': [{ u: 2, v: 0, spot: 1 }, { u: -1, v: -4, spot: 1 }, { u: -1, v: 4, spot: 1 }, 'boss'] },
+ millStore: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกหัวหน้าทันที': ['boss'],
+  'บุกหัวหน้า ใช้การ์ดเงียบ': { go: ['boss'], quiet: 1 },
+  'พังแตรก่อน แล้วโค่น': ['horn', 'boss'],
+  'โม่ → หมา → ยาม → แตร → หัวหน้า': [{ u: -2, v: 1, bar: 1 }, 'd1', 'n1', 'horn', 'boss'],
+  'หมุนโม่ แล้วบุก': [{ u: -2, v: 1, bar: 1 }, 'boss'],
+  'ลงกลอนเหนือ → พังแตร → หัวหน้า': { go: [{ u: 3, v: -5, bar: 1 }, 'horn', 'boss'], quiet: 1 },
+  'ทางคุย: ลงกลอน 2 บาน แล้วพังแตร': { go: ['n1', { u: 3, v: -5, bar: 1 }, 'horn', { u: 3, v: 5, bar: 1 }, 'boss'], quiet: 1 } },
  shedSiege: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดประตูใต้': [{ u: 0, v: 0, wait: 7 }, '*'],
@@ -94,14 +103,14 @@ function start(lv, at) {
 function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
   const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st).filter(m => !m.prop)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
-  const goal = () => { if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
+  const goal = () => { if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
   for (let t = 0; t < 40 && !st.outcome; t++) {
     stuck++; const g0 = goal(), at0 = h.u + ',' + h.v; for (const a of B.allies(st)) a.order = P0.allies || (jam >= 2 /* boxed in by the companions: send them off, as a player would */ || g0 === '*' || (typeof g0 === 'string' && find(g0) && (find(g0).boss && plan.length > 1 || B.dist(find(g0), h) <= 4)) ? 'charge' : 'follow');
     const bad = (u, v) => P0.dodge && /^(lash|fall)$/.test(B.tileAt(st, u, v)?.k || '');   /* dodge: step off announced cells first, never walk onto them */
     if (bad(h.u, h.v)) { const m = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[a[0].id].move - D.MOVE[b[0].id].move)[0]; if (m) { B.playMove(st, m[1]); const foe = typeof g0 === 'string' && find(g0), safe = [...B.reach(st, h, st.mp).values()].filter(e => !bad(e.u, e.v)).sort((a, b) => foe ? B.dist(a, foe) - B.dist(b, foe) || a.cost - b.cost : a.cost - b.cost)[0]; if (safe) B.move(st, { u: safe.u, v: safe.v }) } }
     for (let k = 0; k < 8 && B.crystals(st) && !st.outcome; k++) {
       const g = goal(), foe = typeof g === 'string' ? find(g) : null; st.target = foe ? foe.id : null;
-      let best = -1, bv = 5; st.deck.combat.hand.forEach((c, i) => { if (!c || B.combatBlock(st, i)) return; const r = B.CARD[c.id]; let v; if (r.self) v = r.heal && h.hp < h.maxHp * .45 ? 60 : r.restore && h.stamina < 30 ? 25 : 1; else { const pv = B.preview(st, i); v = pv ? (pv.total || 0) * (pv.kill ? 1.6 : 1) : 0 } if (v > bv) { bv = v; best = i } });
+      let best = -1, bv = 5; st.deck.combat.hand.forEach((c, i) => { if (!c || B.combatBlock(st, i)) return; const r = B.CARD[c.id]; let v; if (r.self) v = r.heal && h.hp < h.maxHp * .45 ? 60 : r.restore && h.stamina < 30 ? 25 : 1; else { const pv = B.preview(st, i); v = pv ? (pv.total || 0) * (pv.kill ? 1.6 : 1) : 0; if (P0.quiet && SP.loud(r) && !(st.noise?.mill > 0) && (st.noise?.n || 0) >= SC.noise.max - 1 && B.monsters(st).some(m => m.kind === 'alarmHorn' && m.hp > 0)) v = 0 /* quiet: never the card that sounds the horn */ } if (v > bv) { bv = v; best = i } });
       if (best >= 0) { B.playCombat(st, best); continue }
       if (st.acted) break;
       const to = foe || g; if (!to || typeof to === 'string' || (h.u === to.u && h.v === to.v)) break;
