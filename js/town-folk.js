@@ -1,4 +1,4 @@
-/* v98.1629 · TOWN FOLK — the unnamed townspeople of Fernvale and Tal'Chor's towns. EMPTY FOR NOW: nobody walks from here until new pictures are approved.
+/* v98.1631 · TOWN FOLK — the unnamed townspeople of Fernvale and Tal'Chor's towns. EMPTY FOR NOW: nobody walks from here until new pictures are approved.
    The first set (v98.1600, folk01 … folk27) wore the heads and bodies of the named characters in other colours, so the streets looked full of copies; Arze had it taken out (24 Dec 2026).
    Its pictures are in the history of agrenor-assets (commit 1379a53b).
    The second set (v98.1624, tf01 … tf10) put shop-staff heads on those bodies; Arze found the proportions wrong and had it taken out the same day (commit aab22f5e; its generator tools/characters/townsfolk.py is in the history of this repository).
