@@ -1,6 +1,6 @@
 """Build the inside-map models (market hall and everything in it) as R18 GLB/site pairs with smooth normals.
   python3 tools/buildings/fernvale-r18d/inside-build.py [-o out folder] [part …]      (repo root, assets/ checked out)
-Parts: the PARTS tables of builders/inside_market.py + inside_hall.py, inside_forge.py, inside_home.py, inside_guild.py, inside_inn.py, inside_temple.py. Default output assets/village-town/inside-r18/."""
+Parts: the PARTS tables of builders/inside_market.py + inside_hall.py, inside_forge.py, inside_home.py, inside_guild.py, inside_inn.py, inside_temple.py, inside_shop.py. Default output assets/village-town/inside-r18/."""
 import sys,os,json,struct,gzip,subprocess,tempfile,shutil,re
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -40,7 +40,7 @@ def main():
  out.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp())
  for f in('paint','glow','relief','roughness'):shutil.copy(A/f'r18d-review/r18-atlas/{f}.png',work)
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
- file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home','inside_guild','inside_inn','inside_temple') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
+ file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home','inside_guild','inside_inn','inside_temple','inside_shop') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
  names=a or list(file)
  def build(n):
   q=subprocess.run([sys.executable,str(HERE/f'builders/{file[n]}.py'),n],cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True);g=work/f'inside-{n}.glb'
