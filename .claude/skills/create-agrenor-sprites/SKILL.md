@@ -28,7 +28,7 @@ Tools: read the points on an enlarged picture with a ruler grid, put them in `to
 
 After building, check:
 - Heights: a smaller head lowers the figure, so raise the person's size factor until the standing height is as agreed.
-- Unnamed townspeople share the size of named people (`js/town-folk.js` LIKE and SIZE). Give them their own key when only the named person changes.
+- Unnamed townspeople (`js/town-folk.js`, tf01 and up) have their own pictures and size factors since v98.1624, so a change to a named person does not touch them.
 - Mirrors: SE is SW mirrored and NW is NE mirrored, by the same file name. A standing picture must never land on a walk frame.
 - Weapon grips move with the body in battle pictures: use `moved()` of `pose-heads.py`.
 - Every changed picture needs a new `artRevision` in both manifests, or players keep the old one.
