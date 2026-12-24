@@ -185,7 +185,10 @@
       ['nol-tilehouse', 'low honey-tile hip · brick arcade porch']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'market'], style: ['noluth'], biome: ['plain', 'temperate'], note })),
     ...[['nir-clapboard', 'sea-green clapboard on sandstone · low upturned shingles · buoys'], ['nir-balcony', 'two storeys · iron-railed balcony'],
-      ['nir-pilehouse', 'raised on dark timber piles · long porch · stair']]
+      ['nir-pilehouse', 'raised on dark timber piles · long porch · stair'],
+      /* 24 Dec 2026 · more homes, each with its own shape, paint and trade (user: the houses outside Talchor look bland) */
+      ['nir-boathouse', 'boat builder · double gates in sandstone · dwelling above · lake blue'], ['nir-twin', 'two hulls side by side · cream · slate porch'], ['nir-lookout', 'pilot · three-storey watch tower + low wing · white'],
+      ['nir-corner', 'two hulls at right angles · planked porch in the angle · rust red'], ['nir-netloft', 'netmaker · long, low, bare boards · net loft over the door'], ['nir-captain', 'skipper · two storeys · full bay · railed porches · lake blue'], ['nir-cottage', 'ferryman · small ochre cottage · porch under the roof']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['nirtal'], biome: ['lake', 'coast', 'swamp', 'temperate'], note })),
     ...[['pal-narrow', 'three storeys · gable to the street · hoist beam · loading doors'], ['pal-warehouse-home', 'twin gables · loading arch · warehouse mark'],
       ['pal-corner', 'corner tower wing with hip roof + two-storey wing'], ['pal-merchant', 'white stepped gable · warm tile · merchant front'],

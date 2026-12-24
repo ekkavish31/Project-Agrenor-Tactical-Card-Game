@@ -13,7 +13,7 @@ const BAY = (() => { const at = a => [40 * Math.cos(a), 52 + 34 * Math.sin(a)], 
   const n = Math.round(L[N] / 4); let i = 0; return Array.from({ length: n }, (_, k) => { while (L[i] < L[N] * k / n) i++; return at(i / N * 2 * PI).map(v => +v.toFixed(2)) }) })();
 const B = 'building-';
 const PAL = ['pal-narrow', 'pal-merchant', 'pal-corner', 'pal-step', 'pal-warehouse-home', 'pal-captain'].map(m => B + m), NUL = ['nul-tall', 'nul-loghouse', 'nul-house', 'nul-granite', 'nul-porch'].map(m => B + m);
-const NIR = ['nir-balcony', 'nir-clapboard', 'nir-pilehouse'].map(m => B + m), NOL = ['nol-courtyard', 'nol-flat', 'nol-tilehouse'].map(m => B + m), URA = ['ura-twostorey', 'ura-veranda', 'ura-longhouse', 'ura-granary-home'].map(m => B + m);
+const NIR = ['nir-captain', 'nir-cottage', 'nir-lookout', 'nir-clapboard', 'nir-twin', 'nir-boathouse', 'nir-balcony', 'nir-netloft', 'nir-corner', 'nir-pilehouse'].map(m => B + m), NOL = ['nol-courtyard', 'nol-flat', 'nol-tilehouse'].map(m => B + m), URA = ['ura-twostorey', 'ura-veranda', 'ura-longhouse', 'ura-granary-home'].map(m => B + m);
 
 export const REALM_TOWNS = {
   // ================================================================ Palfren: one port, three quarters along the same sea front
