@@ -1,4 +1,4 @@
-/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6] [--place market|forge|home|guild|inn|temple]
+/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6|7] [--place market|forge|home|guild|inn|temple|shop]
    v98.1583 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the place's door, on a late save.
      I1 the place (all of them, or --place) opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
      I2 a model that fails to load → the 2D map is back, with its ground and stalls
@@ -6,6 +6,7 @@
      I4 the guild: a villager's conversation window opens, Kier can be recruited, the hero stands still meanwhile
      I5 the inn: the counter opens Marta's window, the board opens the party panel, a room costs 10 coins and brings the morning; people stand in their places
      I6 the temple: Orla stands by the altar, a prayer heals once a day, an offering costs 25 coins and gives holy water, her window opens
+     I7 the item shop: Vera is behind the counter, the shop window sells, a theft is an arrest or loot, an open case closes the shop, her window opens
    Software WebGL, about 1-4 minutes. Not in tools/run-tests.sh. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
@@ -23,7 +24,7 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
   const open = async view => { const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); p.er = []; p.on('console', m => /place-3d/.test(m.text()) && console.log('  ' + m.text().slice(0, 300))); p.on('crash', () => console.log('  page crashed')); p.on('pageerror', e => p.er.push(e.message.slice(0, 160))); p.got = []; p.on('request', q => { const f = q.frame?.()?.url?.() || ''; if (/village-place/.test(f)) p.got.push(q.url()) });
     await p.goto(BASE + 'tools/fixtures/saves/v98.1413-late.json'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, { ...SAVE.keys, 'fernvale-view-v1': view }); return p };
 
-  const PLACES = arg('--place') ? [arg('--place')] : ['market', 'forge', 'home', 'guild', 'inn', 'temple'];
+  const PLACES = arg('--place') ? [arg('--place')] : ['market', 'forge', 'home', 'guild', 'inn', 'temple', 'shop'];
   const inGame = async () => {
     const p = await open('3d'); await p.goto(BASE + 'index.html?skipTitle=1');
     const town = () => p.frames().find(f => /village-3d\.html/.test(f.url())), room = () => p.frames().find(f => /village-place\.html/.test(f.url()));
@@ -89,6 +90,24 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
     await p.evaluate(() => PlaceTalk.open(PlacePeople.actors().find(x => x.p.id === 'orla'))); ok(await p.evaluate(() => /ออร์ลา/.test(document.querySelector('.in-dlg h2')?.textContent || '')), 'I6 her window opens');
     ok(!p.er.length, 'I6 no page error ' + p.er.slice(0, 2));
   };
-  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk, inn, temple].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
+  const shop = async () => {
+    const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=shop&nogate=1');
+    if (!ok(!!await until(() => p.evaluate(() => window.PlaceTalk?.local && window.Law && !!window.PlacePeople), 40), 'I7 the shop opens')) return;
+    await p.evaluate(() => { const C = VillageClock, r = C.read; C.read = function () { return { ...r.apply(C, arguments), hour: 16 } }; const S = VillageLife.save(); S.gold = 200; S.potions = 1; S.food = 0; delete S.law; VillageLife.writeSave(S) });
+    if (!ok(!!await until(() => p.evaluate(() => PlacePeople.list().length > 1 && PlacePeople.list().includes('vera')), 20), 'I7 Vera and a customer are in at 16:00')) return;
+    ok(await p.evaluate(() => PlacePeople.actors().find(a => a.p.id === 'vera')?.spot.tag === 'work'), 'I7 she is behind the counter');
+    ok(await p.evaluate(() => PlacePeople.actors().every(a => a.spot && !blocked(a.u, a.v))), 'I7 everybody has a free place');
+    const read = () => p.evaluate(() => { const S = VillageLife.save(); return { gold: S.gold, potions: S.potions || 0, food: S.food || 0, fine: S.law?.fernvale?.fine || 0 } }), a = await read();
+    await p.evaluate(() => use(0, 'store')); ok(await p.evaluate(() => document.querySelectorAll('.lu-win .lu-li').length === 3), 'I7 the counter: the shop window with three goods');
+    await p.evaluate(() => document.querySelector('.lu-win .go').click()); const c = await read(); ok(c.potions === a.potions + 1 && c.gold < a.gold, 'I7 a potion is bought · ' + JSON.stringify([a, c]));
+    await p.keyboard.press('Escape'); ok(await p.evaluate(() => !document.querySelector('.lu-shade')), 'I7 Esc closes the shop window');
+    await p.evaluate(() => { Math.random = () => .01; use(1, 'steal') }); const d = await read(); ok(d.potions === c.potions + 1 && d.gold === c.gold, 'I7 a theft nobody sees');
+    await p.evaluate(() => { Math.random = () => .99; use(1, 'steal') }); ok(await p.evaluate(() => !!document.querySelector('#lawUI [data-a="run"]')), 'I7 caught: pay, cells or run');
+    await p.evaluate(() => document.querySelector('#lawUI [data-a="run"]').click()); await p.waitForTimeout(300); await p.evaluate(() => use(0, 'store')); ok(await p.evaluate(() => !document.querySelector('.lu-shade') && !Law.clean(VillageLife.save(), 'fernvale')), 'I7 with a case open the shop sells nothing');
+    await p.evaluate(() => use(0, 'keeper')); ok(await p.evaluate(() => /เวร่า/.test(document.querySelector('.in-dlg h2')?.textContent || '')), 'I7 her window opens');
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.keyboard.press('Escape'); await p.waitForTimeout(1500); await p.screenshot({ path: SHOTS + '/shop-2d.jpg', type: 'jpeg', quality: 88 }) }
+    ok(!p.er.length, 'I7 no page error ' + p.er.slice(0, 2));
+  };
+  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk, inn, temple, shop].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
   await b.close(); server.close(); console.log(fails ? fails + ' FAILED' : 'e2e-inside-3d: all passed'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

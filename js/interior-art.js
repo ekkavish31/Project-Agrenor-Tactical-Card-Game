@@ -68,16 +68,6 @@ window.INTERIOR_ART={
   "fy": 196,
   "k": 0.2906
  },
- "counter-shop": {
-  "src": "assets/interior/counter-shop.webp",
-  "w": 416,
-  "h": 331,
-  "fx": 208,
-  "fy": 227,
-  "k": 0.3269,
-  "stretch": 3,
-  "noShadow": true
- },
  "counter-healer": {
   "src": "assets/interior/counter-healer.webp",
   "w": 384,
@@ -817,38 +807,6 @@ window.INTERIOR_ART={
   "fy": 288,
   "k": 0.27
  },
- "armor-display": {
-  "src": "assets/interior/armor-display.webp",
-  "w": 253,
-  "h": 375,
-  "fx": 126,
-  "fy": 319,
-  "k": 0.22
- },
- "potion-display": {
-  "src": "assets/interior/potion-display.webp",
-  "w": 303,
-  "h": 305,
-  "fx": 151,
-  "fy": 235,
-  "k": 0.2
- },
- "jewel-case": {
-  "src": "assets/interior/jewel-case.webp",
-  "w": 354,
-  "h": 310,
-  "fx": 177,
-  "fy": 229,
-  "k": 0.25
- },
- "tool-stand": {
-  "src": "assets/interior/tool-stand.webp",
-  "w": 300,
-  "h": 382,
-  "fx": 150,
-  "fy": 316,
-  "k": 0.22
- },
  "cloth-shelf": {
   "src": "assets/interior/cloth-shelf.webp",
   "w": 392,
@@ -856,14 +814,6 @@ window.INTERIOR_ART={
   "fx": 196,
   "fy": 294,
   "k": 0.27
- },
- "rug-barrel": {
-  "src": "assets/interior/rug-barrel.webp",
-  "w": 315,
-  "h": 374,
-  "fx": 157,
-  "fy": 305,
-  "k": 0.2
  },
  "pack-rack": {
   "src": "assets/interior/pack-rack.webp",
@@ -897,46 +847,6 @@ window.INTERIOR_ART={
   "fy": 319,
   "k": 0.2291
  },
- "potion-display-b": {
-  "src": "assets/interior/potion-display-b.webp",
-  "w": 280,
-  "h": 310,
-  "fx": 140,
-  "fy": 245,
-  "k": 0.2164
- },
- "jewel-case-b": {
-  "src": "assets/interior/jewel-case-b.webp",
-  "w": 348,
-  "h": 323,
-  "fx": 174,
-  "fy": 243,
-  "k": 0.2543
- },
- "tool-stand-b": {
-  "src": "assets/interior/tool-stand-b.webp",
-  "w": 321,
-  "h": 394,
-  "fx": 160,
-  "fy": 323,
-  "k": 0.2056
- },
- "cloth-shelf-b": {
-  "src": "assets/interior/cloth-shelf-b.webp",
-  "w": 373,
-  "h": 400,
-  "fx": 186,
-  "fy": 314,
-  "k": 0.2838
- },
- "rug-barrel-b": {
-  "src": "assets/interior/rug-barrel-b.webp",
-  "w": 336,
-  "h": 390,
-  "fx": 168,
-  "fy": 316,
-  "k": 0.1875
- },
  "pack-rack-b": {
   "src": "assets/interior/pack-rack-b.webp",
   "w": 311,
@@ -944,14 +854,6 @@ window.INTERIOR_ART={
   "fx": 155,
   "fy": 319,
   "k": 0.1988
- },
- "till-scale-b": {
-  "src": "assets/interior/till-scale-b.webp",
-  "w": 270,
-  "h": 293,
-  "fx": 135,
-  "fy": 234,
-  "k": 0.1535
  },
  "barn": {
   "src": "assets/interior/barn.webp",
