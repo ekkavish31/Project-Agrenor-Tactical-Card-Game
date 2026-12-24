@@ -14,9 +14,9 @@
   const hash = (s, k) => { let h = 2166136261 ^ k; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296 };
   /* crowd size per map (one district of a capital is one map) — the standard asks a capital for "≥ 40 named + crowd": the crowd fills, the named people come from LOCALS */
   const COUNT = { village: 6, town: 8, city: 10 };
-  /* v98.1600 · Tal'Chor's towns: a busier, painted crowd (js/town-folk.js); the other realms wait for painted people in their own clothes */
+  /* Tal'Chor's towns: a painted crowd (js/town-folk.js); the other realms wait for painted people in their own clothes */
   const FOLK = realm => realm === 'aldren' ? root.TownFolk || null : null;
-  const count = (town, district) => { const S = root.Settlements?.SETTLEMENTS?.[town]; return (S && FOLK(S.realm)?.COUNT[S.size]) || COUNT[S?.size] || 6 };
+  const count = (town, district) => { const S = root.Settlements?.SETTLEMENTS?.[town]; return (S && FOLK(S.realm)?.COUNT[S.size]) ?? COUNT[S?.size] ?? 6 };
   /* the realm's trades (docs/ART-DIRECTION-SETTLEMENTS-TH.md R1–R6 "อาชีพเด่น") · where each trade likes to be (place kinds of the town map) */
   const CROWD = {
     aldren: [['ช่างเหล็ก', 'shop'], ['ชาวนา', 'square'], ['คนตัดไม้', 'square'], ['คนเลี้ยงสัตว์', 'square'], ['เสมียน', 'hall']]   /* ทหารเกณฑ์ · ผู้ลี้ภัยจากทางเหนือ (also on the sheet) are left out: they belong to the war stages (W6 / no speaking ahead) */,
