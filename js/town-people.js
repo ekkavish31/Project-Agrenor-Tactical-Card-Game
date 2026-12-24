@@ -14,7 +14,9 @@
   const hash = (s, k) => { let h = 2166136261 ^ k; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296 };
   /* crowd size per map (one district of a capital is one map) — the standard asks a capital for "≥ 40 named + crowd": the crowd fills, the named people come from LOCALS */
   const COUNT = { village: 6, town: 8, city: 10 };
-  const count = (town, district) => { const S = root.Settlements?.SETTLEMENTS?.[town]; return COUNT[S?.size] || 6 };
+  /* v98.1600 · Tal'Chor's towns: a busier, painted crowd (js/town-folk.js); the other realms wait for painted people in their own clothes */
+  const FOLK = realm => realm === 'aldren' ? root.TownFolk || null : null;
+  const count = (town, district) => { const S = root.Settlements?.SETTLEMENTS?.[town]; return (S && FOLK(S.realm)?.COUNT[S.size]) || COUNT[S?.size] || 6 };
   /* the realm's trades (docs/ART-DIRECTION-SETTLEMENTS-TH.md R1–R6 "อาชีพเด่น") · where each trade likes to be (place kinds of the town map) */
   const CROWD = {
     aldren: [['ช่างเหล็ก', 'shop'], ['ชาวนา', 'square'], ['คนตัดไม้', 'square'], ['คนเลี้ยงสัตว์', 'square'], ['เสมียน', 'hall']]   /* ทหารเกณฑ์ · ผู้ลี้ภัยจากทางเหนือ (also on the sheet) are left out: they belong to the war stages (W6 / no speaking ahead) */,
@@ -68,7 +70,8 @@
       const stops = [pick(fav, r(2)), 'square', ...(other.length && r(3) < .6 ? [pick(other, r(4))] : []), ...(of('link').length && r(5) < .35 ? [pick(of('link'), r(6))] : [])];
       const look = { coat: pick(LK.coat, r(7)), apron: pick(LK.apron, r(8)), hair: pick(HAIR, r(9)), hat: /ทหาร|รักษาการณ์/.test(role) ? 'helm' : pick(LK.hat, r(10)), hatCol: pick(LK.hatCol, r(11)), longHair: r(12) < .45, beard: r(13) < .25 ? pick(HAIR, r(14)) : undefined };
       if (look.apron === look.coat) look.apron = null;
-      out.push({ id: 'crowd-' + (tmap.district || 'main') + '-' + i, name: role, role, home, stops, stand: ['square', ...of('link').filter(x => x !== home)], look, speed: .8 + r(15) * .45, crowd: true, mute: true, lines: { morning: [], day: [], evening: [] } });
+      const folk = FOLK(realm); if (folk) Object.assign(look, folk.look(i, Math.floor(R(5) * folk.LOOKS.length)));
+      out.push({ id: 'crowd-' + (tmap.district || 'main') + '-' + i, name: role, role, home, stops, stand: ['square', ...of('link').filter(x => x !== home)], look, speed: .8 + r(15) * .45, crowd: true, folk: !!folk, mute: true, lines: { morning: [], day: [], evening: [] } });
     }
     return out;
   }
