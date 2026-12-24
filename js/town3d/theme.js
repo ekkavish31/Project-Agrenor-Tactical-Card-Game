@@ -142,7 +142,7 @@ export function themeFor(cat, town, seed = 1, over = {}) {
     plazaFeatures: ids({ kind: 'prop', place: 'plaza' }).filter(e => ['civic', 'sign', 'water'].includes(e.role) || e.id === 'kit-statue').map(e => e.id),
     gate: one({ role: 'gate', place: 'gate' }, null),
     wallSeg: ['town', 'capital'].includes(ctx.tier) ? one({ role: 'wall', place: 'perimeter', id: 'wall-city-wall' }, null) : one({ role: 'fence', place: 'perimeter' }, null),
-    roadside: ids({ kind: 'prop', place: 'roadside' }).filter(e => !['tree', 'gate', 'wall', 'fence'].includes(e.role)).map(e => e.id),
+    roadside: ids({ kind: 'prop', place: 'roadside' }).filter(e => !['tree', 'gate', 'wall', 'fence'].includes(e.role)).filter(e => ctx.style === 'talchor' || e.id !== 'wall-watchtower').map(e => e.id),
     fieldProps: ids({ kind: 'prop', place: 'farm' }).filter(e => /scarecrow|hay|cart|wheelbarrow/.test(e.id)).map(e => e.id),
     crops: snow ? ['soil', 'green', 'soil'] : ctx.biome === 'plain' ? ['wheat', 'wheat', 'wheat', 'green'] : ['wheat', 'wheat', 'green', 'soil'],
     ground: snow ? 'snow' : ctx.biome === 'mine' ? 'rock' : ctx.biome === 'plain' ? 'dry' : 'grass',

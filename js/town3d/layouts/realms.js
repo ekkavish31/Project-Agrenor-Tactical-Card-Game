@@ -12,8 +12,8 @@ const box = (x0, z0, x1, z1) => ({ poly: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]
 const BAY = (() => { const at = a => [40 * Math.cos(a), 52 + 34 * Math.sin(a)], N = 2000, L = [0]; for (let i = 1; i <= N; i++) { const p = at((i - 1) / N * 2 * PI), q = at(i / N * 2 * PI); L.push(L[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])) }
   const n = Math.round(L[N] / 4); let i = 0; return Array.from({ length: n }, (_, k) => { while (L[i] < L[N] * k / n) i++; return at(i / N * 2 * PI).map(v => +v.toFixed(2)) }) })();
 const B = 'building-';
-const PAL = ['pal-narrow', 'pal-merchant', 'pal-corner', 'pal-step', 'pal-warehouse-home', 'pal-captain'].map(m => B + m), NUL = ['nul-tall', 'nul-loghouse', 'nul-house', 'nul-granite', 'nul-porch'].map(m => B + m);
-const NIR = ['nir-captain', 'nir-cottage', 'nir-lookout', 'nir-clapboard', 'nir-twin', 'nir-boathouse', 'nir-balcony', 'nir-netloft', 'nir-corner', 'nir-pilehouse'].map(m => B + m), NOL = ['nol-courtyard', 'nol-flat', 'nol-tilehouse'].map(m => B + m), URA = ['ura-twostorey', 'ura-veranda', 'ura-longhouse', 'ura-granary-home'].map(m => B + m);
+const PAL = ['pal-narrow', 'pal-fisher', 'pal-merchant', 'pal-row', 'pal-corner', 'pal-lookout', 'pal-step', 'pal-ropemaker', 'pal-warehouse-home', 'pal-captain'].map(m => B + m), NUL = ['nul-tall', 'nul-trapper', 'nul-loghouse', 'nul-watch', 'nul-house', 'nul-elbow', 'nul-granite', 'nul-twin', 'nul-porch'].map(m => B + m);
+const NIR = ['nir-captain', 'nir-cottage', 'nir-lookout', 'nir-clapboard', 'nir-twin', 'nir-boathouse', 'nir-balcony', 'nir-netloft', 'nir-corner', 'nir-pilehouse'].map(m => B + m), NOL = ['nol-terrace', 'nol-courtyard', 'nol-weaver', 'nol-watch', 'nol-flat', 'nol-stable', 'nol-gatehome', 'nol-tilehouse', 'nol-potter'].map(m => B + m), URA = ['ura-twostorey', 'ura-vintner', 'ura-corner', 'ura-veranda', 'ura-twin', 'ura-perch', 'ura-longhouse', 'ura-cook', 'ura-granary-home'].map(m => B + m);
 
 export const REALM_TOWNS = {
   // ================================================================ Palfren: one port, three quarters along the same sea front
