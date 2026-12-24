@@ -29,7 +29,7 @@ html.touch #hud3dHelp,html.compact #hud3dHelp{display:none}
 #townMap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#06090cd9;backdrop-filter:blur(4px)}
 #townMap .tm-box{width:min(1700px,96vw);padding:12px 14px 14px;border-radius:16px;background:linear-gradient(#efe0bc,#d9c495);box-shadow:0 24px 60px #000c;color:#3a2810}
 #townMap .tm-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}#townMap .tm-head b{font:800 20px AgThai,Georgia,"Noto Sans Thai",serif}#townMap .tm-head small{color:#6a5030;flex:1}
-#townMap .tm-x{background:none;border:0;font-size:22px;cursor:pointer;color:#3a2810}#townMap .tm-2d{font:inherit;font-size:12px;background:#ead7aa;border:1px solid #94703a;color:#3a2810;border-radius:6px;padding:4px 10px;cursor:pointer}
+#townMap .tm-x{background:none;border:0;font-size:22px;cursor:pointer;color:#3a2810}
 #townMap .tm-pic{position:relative;border-radius:10px;overflow:hidden;border:3px solid #6a4a20;background:#2c3d2e;margin:0 auto;touch-action:none}
 #townMap .tm-pic.loading{min-height:50vh}#townMap .tm-pic.loading::after{content:'กำลังวาดแผนที่…';position:absolute;inset:0;display:grid;place-items:center;color:#f3e2b8;font-size:16px}
 #townMap .tm-inner{position:relative;transform-origin:0 0;cursor:grab}#townMap img.tm-img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
@@ -69,12 +69,11 @@ export function makeHud3D(page) {
     const old = $('townMap'); if (old) { old.remove(); return }
     { const why = (() => { try { return parent !== window ? parent.Story?.menuLock?.('map') || '' : '' } catch { return '' } })(); if (why) { try { parent.Story.sibBlock(why) } catch { } return } }   // prologue: the town map is not taught yet
     const d = el('div', { id: 'townMap' }); d.dataset.keyOwner = '1';
-    d.innerHTML = '<div class="tm-box"><div class="tm-head"><b></b><small>หมุนล้อเพื่อซูม ลากเพื่อเลื่อน คลิกป้ายเพื่อเดินไป</small><button class="tm-2d" type="button" title="กลับไปใช้แผนที่แบบ 2D">แผนที่ 2D</button><button class="tm-x" type="button">✕</button></div><div class="tm-body"><div class="tm-pic loading"><div class="tm-inner"><img class="tm-img" alt=""></div></div><aside class="tm-side"><h3>ไปที่ไหน</h3><div class="tm-places"></div><button class="lu-b go" type="button" disabled>เลือกสถานที่</button></aside></div></div>';
+    d.innerHTML = '<div class="tm-box"><div class="tm-head"><b></b><small>หมุนล้อเพื่อซูม ลากเพื่อเลื่อน คลิกป้ายเพื่อเดินไป</small><button class="tm-x" type="button">✕</button></div><div class="tm-body"><div class="tm-pic loading"><div class="tm-inner"><img class="tm-img" alt=""></div></div><aside class="tm-side"><h3>ไปที่ไหน</h3><div class="tm-places"></div><button class="lu-b go" type="button" disabled>เลือกสถานที่</button></aside></div></div>';
     d.querySelector('b').textContent = 'แผนที่ ' + page.title; document.body.append(d);
     const close = () => { d.remove(); removeEventListener('keydown', key, true) }, key = e => { if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') { e.preventDefault(); e.stopPropagation(); close() } };
     addEventListener('keydown', key, true);
     d.onclick = e => { if (e.target === d || e.target.closest?.('.tm-x')) close() };
-    d.querySelector('.tm-2d').onclick = () => { close(); page.view2d() };
     const pic = d.querySelector('.tm-pic'), inner = d.querySelector('.tm-inner'), img = d.querySelector('.tm-img');
     const shot = await page.mapShot(); if (!d.isConnected || !shot) return;
     img.src = shot.url; pic.classList.remove('loading');

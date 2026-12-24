@@ -1,12 +1,13 @@
-// A sub-map in 3D (village-place.html) · 23 Dec 2026: R20, and the way every computer opens it. LAYOUT lists the places that have a 3D room; the others stay 2D.
+// A sub-map in 3D (village-place.html) · 23 Dec 2026: R20, and the way every computer opens it. LAYOUT lists the places that have a 3D room; the others are not made in 3D yet.
 // User: the insides of places are remade in 3D, every piece set down where the 2D layout had it; the two far walls stand full height, the two near
 // ones are cut low and change over when the view turns; characters and HUD stay 2D (22 Dec) · all insides at R20 (23 Dec).
 //
 // The page keeps all its rules (walking, services, vendors, villagers, saves). This file swaps what is DRAWN and hands the page the tidied
 // layout (js/town3d/insides/<id>.json). The page asks window.Place3D for: blocked(u,v) · adopt(M) · frame(t, dt), and PLACE_VIEW for the projection.
-// Anything that fails here (no WebGL, a missing model, 90 s of loading) puts the 2D map back.
+// The room waits for its files. What fails for good (no WebGL, a missing model) is told by js/only-3d.js; the 2D map never stands in (user, 24 Dec 2026).
 import { openInside } from './town3d/inside.js';
 import { makeCompass } from './town3d/compass.js';
+import { get3d } from './town3d/fetch3d.js';
 
 if (!document.querySelector('link[href*="hud-art.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/hud-art.css'; document.head.append(l) }   // compass buttons
 const P3 = window.Place3D, LAYOUT = { market: 'market-fernvale', forge: 'forge-fernvale', home: 'home-fernvale', guild: 'guild-fernvale', inn: 'inn-fernvale', temple: 'temple-fernvale', shop: 'shop-fernvale' };
@@ -19,11 +20,10 @@ function footprint(o, size) {
 }
 
 async function start() {
-  const L = await fetch(`js/town3d/insides/${LAYOUT[PLACE]}.json`).then(r => r.json());
+  const L = await get3d(`js/town3d/insides/${LAYOUT[PLACE]}.json`, { as: 'json' });
   const canvas = document.createElement('canvas'); canvas.id = 'world3d'; canvas.style.cssText = 'position:fixed;inset:0;z-index:-1'; cv.before(canvas); cv.style.background = 'none';
   const nightNow = () => { const m = window.DayLight?.minutes?.() ?? 720; return m >= 1200 || m < 300 ? 1 : m >= 1080 ? (m - 1080) / 120 : m < 390 ? 1 - (m - 300) / 90 : 0 };   // the town's clock (village-3d.html)
-  const room = await openInside(canvas, L, { night: nightNow(), keep: params.has('shot') });
-  if (gaveUp) return;
+  const room = await openInside(canvas, L, { night: nightNow(), keep: params.has('shot'), onProgress: (d, n) => { window.Only3D.moved(); window.SceneLoad?.models(d, n) } });
 
   // ---- what blocks the way ----
   const F = L.floor, blocks = [...L.stations, ...(L.solid || []), ...L.props.filter(o => L.sizes[o.model])].map(o => footprint(o, o.size || L.sizes[o.model]));
@@ -98,15 +98,7 @@ async function start() {
     window.SceneLoad?.painted();
   };
   P3.room = room; P3.layout = L; P3.turn = turn; P3.still = q => { goal = q; setAngle(q); compass.sync(-q); focus(); look() };
-  size(); look(); P3.adopt(M); setup(); fitView(); look(); clearTimeout(late);
+  size(); look(); P3.adopt(M); setup(); fitView(); look();
 }
 
-let gaveUp = false;
-function back(e) {
-  if (gaveUp) return; gaveUp = true; clearTimeout(late); console.warn('[place-3d] back to the 2D map:', e);
-  window.Place3D = null; window.PLACE_VIEW = null; document.getElementById('world3d')?.remove(); document.getElementById('townCompass')?.remove(); cv.style.background = '';
-  window.PlacePaint?.textures?.();   // not downloaded while the place was 3D
-  all = loadAll(); M = withArt(withShop(all[PLACE] ? JSON.parse(JSON.stringify(all[PLACE])) : defaultMap(PLACE))); setup(); fitView(); dirty = true;   // the page's own layout again
-}
-const late = setTimeout(() => back('90 s of loading'), 90000);
-start().catch(back);
+start().catch(P3.fail);

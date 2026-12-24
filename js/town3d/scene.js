@@ -8,6 +8,7 @@
 import { buildRoads } from './roads3d.js';
 import { isClay, unpackClay } from './clay-pack.js';
 import { openGlb } from '../glb-pack.js';
+import { get3d } from './fetch3d.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
 // v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
 const PAVE = {
@@ -23,26 +24,27 @@ const PAVE = {
 export { buildRoads };
 
 // ---- models: urlOf(name) → { glb, site } URLs. A .gz file is unpacked in the browser.
-export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress) {
+// Every model must come, in its latest version (js/town3d/fetch3d.js waits and tries again); one that cannot be had stops the scene with an error, so the page
+// never shows a town with holes or older models. loose: tools and review pages that try out layouts, where a missing model is left out.
+export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress, { loose = false } = {}) {
   const loader = new GLTFLoader(), MODELS = {}, info = {}, MAT = {};
   let done = 0; const list = [...new Set(names)].filter(Boolean);
-  const bytes = async url => {
-    const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
-    return openGlb(await r.arrayBuffer());   // .glb, .glb.gz or the packed form of the website (js/glb-pack.js)
-  };
+  const bytes = async (url, fresh) => openGlb(await get3d(url, { fresh }));   // .glb, .glb.gz or the packed form of the website (js/glb-pack.js)
   // Every GLB can decode its own copy of the same atlas. Share materials before
   // fetching the next batch, preserving the original alphabetical first choice.
   list.sort();
   const load = async n => {
-    const { glb, site, alt } = urlOf(n);   // alt: the model to use when the first one is missing (a clay model's R18 version)
-    try {
-      const [buf, s] = await Promise.all([bytes(glb).catch(e => { if (alt) return bytes(alt); throw e }), site ? fetch(site).then(r => r.ok ? r.json() : null).catch(() => null) : null]);
+    const { glb, site } = urlOf(n);
+    const once = async fresh => {
+      const [buf, s] = await Promise.all([bytes(glb, fresh), site ? get3d(site, { as: 'json', optional: true, fresh }) : null]);   // a model may have no site file
       if (isClay(buf)) {   // packed clay (js/town3d/clay-pack.js); its cloth faces have numbers of their own
         const waves = (s?.fx || []).filter(o => o.type === 'cloth' && o.faces), { mesh, cloth } = unpackClay(THREE, buf, waves.length > 0);
         waves.forEach((o, i) => { if (cloth[i]) o.faces = cloth[i]; else delete o.faces }); MODELS[n] = new THREE.Group().add(mesh); MODELS[n].userData.clayPieces = true;
       } else MODELS[n] = (await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1))).scene;
       if (s) MODELS[n].userData.site = s;
-    } catch (e) { /* a missing model is left out; the generator skips it */ }
+    };
+    try { await once().catch(e => { if (e.name === 'Load3DError') throw e; return once(true) }) }   // a file that arrived broken is fetched anew, once
+    catch (e) { delete MODELS[n]; if (!loose) throw e }
     onProgress?.(++done, list.length);
   };
   const batchSize = 6;

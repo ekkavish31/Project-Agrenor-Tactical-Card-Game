@@ -71,8 +71,8 @@ function piecesMaterial(old) {
   m.customProgramCacheKey = () => old.customProgramCacheKey() + '|pieces'; return m;
 }
 
-/** where loadModels (scene.js) finds a model: the clay version if there is one, with the R18 model behind it */
-export const clayUrl = (n, url) => PIECES.includes(n) ? { ...url, glb: PIECES_DIR + n + '.clay.gz', alt: url.glb } : url;
+/** where loadModels (scene.js) finds a model: the clay version if there is one */
+export const clayUrl = (n, url) => PIECES.includes(n) ? { ...url, glb: PIECES_DIR + n + '.clay.gz' } : url;
 
 /** after r18.materials(): the clay models get the town's wall material in its clay form */
 export function sculptPieces(THREE, MODELS) {

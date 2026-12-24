@@ -13,7 +13,7 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn, t
 
 - All insides become 3D at **R20** (23 Dec). The bar is the R20 town and the R20 item shop. The 2D pictures are not a reference for the look.
 - **Every** piece of the 2D sub-map gets a 3D model, set down where the **original layout** has it.
-- When a place is 3D, take its old 2D out of the game: the 3D page must not download it, and a picture nobody else uses is deleted. Keep what the 2D fallback, the editor or another map still needs, and tell the user which.
+- When a place is 3D, take its old 2D out of the game: the 3D page must not download it, and a picture nobody else uses is deleted. Keep what the editor, the test suite or another map still needs (there is no 2D fallback for players since v98.1595), and tell the user which.
 - The two far walls (NW, NE) stand full height. The two near ones (SW, SE) are cut low. They change over when the view turns.
 - **Every place has its own walls**, in keeping with the building it is in (23 Dec). Do not reuse another room's walls with new decorations.
 - **The same kind of place differs from town to town**, following that town's master art (24 Dec): `references/town-differences.md`.
@@ -63,7 +63,7 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn, t
    The other insides (bakery, healer, villagers' houses) run on `place-interior.html`, which has no 3D switch yet.
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.
    `node tools/e2e-inside-3d.cjs --only 1 --place <id>` walks in from the real game (2 to 5 minutes without a graphics card, run one or two at a time).
-   Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. `?view=2d` must be unchanged.
+   Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. Players never get a 2D map or an older model in place of a 3D room (v98.1595): a file that is missing stops the room with the message of `js/only-3d.js`, so run `node tools/test-fetch3d.cjs` after changing a layout or models.
 8. **Take the 2D out.** List the pictures the 2D map loads that no other room, town, battle field or editor list uses, and delete them in the asset PR. Point the saved layout,
    the default map and `GONE_ART` in `village-place.html` at pictures that stay, so the emergency map (no WebGL) still works and asks for nothing missing.
 9. **Show the user** a day picture, a turned view and a night picture, with the 2D map beside them if the change is large.

@@ -34,7 +34,7 @@ canvas{display:block;touch-action:none}
 <script src="js/asset-manifest-play.js?v=v98.1597"></script><script src="js/animation-data.js"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/hero-motion.js"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout } from './js/town3d/towngen.js';
-import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js?v=v98.1581';
+import { loadModels, buildTown, townBlocks } from './js/town3d/scene.js?v=v98.1598';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { buildWind } from './js/town3d/wind3d.js';
 import { createToon } from './js/town3d/toon3d.js';
@@ -47,7 +47,7 @@ const names = new Set([...themeModels(K), ...[...(lay?.fixed || []), ...(lay?.pr
 const BASE = 'assets/village-town/3d/';
 const urlOf = n => { const x = lay?.files?.[n]; if (x) return { glb: 'assets/' + x.glb, site: 'assets/' + x.site };
   const e = CAT.byId(n), f = e?.file ? 'assets/' + e.file : BASE + n + (n.startsWith('building-') ? '.glb.gz' : '.glb'); return { glb: f, site: f.replace(/\.glb(\.gz)?$/, '.site.json') } };
-const { MODELS, info } = await loadModels(THREE, GLTFLoader, names, urlOf, (d, n) => { $('load').textContent = `กำลังโหลดโมเดล 3D ${d}/${n}…` });
+const { MODELS, info } = await loadModels(THREE, GLTFLoader, names, urlOf, (d, n) => { $('load').textContent = `กำลังโหลดโมเดล 3D ${d}/${n}…` }, { loose: true });
 const L = generate(seed, info, { theme: K, layout: lay });
 const tLoad = performance.now() - T0;
 

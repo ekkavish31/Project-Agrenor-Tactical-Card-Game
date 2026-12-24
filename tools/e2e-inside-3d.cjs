@@ -1,8 +1,8 @@
 /* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6|7] [--place market|forge|home|guild|inn|temple|shop]
    v98.1583 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the place's door, on a late save.
      I1 the place (all of them, or --place) opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
-     I2 a model that fails to load → the 2D map is back, with its ground and stalls
-     I3 the setting '2d' keeps the 2D map
+     I2 a model that fails to load → js/only-3d.js says so, no 2D map and no older model
+     I3 a test browser that asks for '2d' gets the 2D map (players never do: tools/e2e-only-3d.cjs)
      I4 the guild: a villager's conversation window opens, Kier can be recruited, the hero stands still meanwhile
      I5 the inn: the counter opens Marta's window, the board opens the party panel, a room costs 10 coins and brings the morning; people stand in their places
      I6 the temple: Orla stands by the altar, a prayer heals once a day, an offering costs 25 coins and gives holy water, her window opens
@@ -45,12 +45,11 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
   };
   const broken = async () => {
     const p = await open('3d'); await p.route(/inside-r(18|20)\/inside-equipment/, r => r.abort()); await p.goto(BASE + 'village-place.html?place=market');
-    ok(!!await until(() => p.evaluate(() => window.Place3D === null && !document.getElementById('world3d') && !window.PLACE_VIEW), 90), 'I2 a lost model puts the 2D map back');
-    await p.waitForTimeout(4000); const g = p.got.map(u => u.split("?")[0]);
-    ok(['market-stall-red.webp', 'market-stall-blue.webp', 'cobble.webp'].every(n => g.some(u => u.endsWith(n))), 'I2 the 2D map has its pictures'); ok(!p.er.length, 'I2 no page error' + p.er.slice(0, 2));
-    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: SHOTS + '/market-fallback-2d.jpg', type: 'jpeg', quality: 88 }) }
+    ok(!!await until(() => p.evaluate(() => !!document.getElementById('only3dFail') && !!window.Place3D), 120), 'I2 a lost model is told, the 2D map does not come back');
+    ok(!p.got.some(u => SCENERY.test(u) || /inside-r18\/.*glb/.test(u)), 'I2 no 2D scenery and no older model was asked for');
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: SHOTS + '/market-failed.jpg', type: 'jpeg', quality: 88 }) }
   };
-  const setting = async () => { const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=market'); await p.waitForTimeout(3000); ok(await p.evaluate(() => !window.Place3D && !window.PLACE_VIEW), "I3 the setting '2d' keeps the 2D map") };
+  const setting = async () => { const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=market'); await p.waitForTimeout(3000); ok(await p.evaluate(() => !window.Place3D && !window.PLACE_VIEW), "I3 a test browser that asks for '2d' gets the 2D map (players never do: tools/e2e-only-3d.cjs)") };
   const talk = async () => {   // the guild: the villager's window (js/place-talk.js) keeps what the older room had: chat, gifts, recruiting
     const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=guild&nogate=1');
     if (!ok(!!await until(() => p.evaluate(() => !!window.PlaceTalk && !!window.PlacePeople), 40), 'I4 the guild has the conversation window')) return;
