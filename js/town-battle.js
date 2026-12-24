@@ -129,8 +129,8 @@
   function loadScript(src) { return new Promise(res => { const s = document.createElement('script'); s.src = src + '?v=' + V; s.async = false; s.onload = () => res(true); s.onerror = () => res(false); document.head.append(s) }) }
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
-    loadCss('css/card-studio.css'); loadCss('css/battle-hud-art.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
+    loadCss('css/card-studio.css'); loadCss('css/card-face.css'); loadCss('css/battle-hud-art.css'); loadCss('css/battle-leather.css');
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
@@ -376,7 +376,7 @@
     kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
   }
   const CARD_W = 210;
-  function cardX() { return W < 820 ? 12 : Math.max(12, Math.round(W / 3 - CARD_W / 2)) }
+  function cardX() { if (window.BattleLeather?.on) return -CARD_W; return W < 820 ? 12 : Math.max(12, Math.round(W / 3 - CARD_W / 2)) }
   /* screen x offset during a cut-scene: push the pair right until it clears the card (but keep it on screen) */
   function cineOffset() {
     if (W < 820) return 0;
@@ -721,6 +721,7 @@
     { const a = document.getElementById('fbAuto'); a.disabled = noAuto(); a.title = noAuto() ? 'ปิดไว้ในบทฝึกต่อสู้' : ''; a.classList.toggle('on', auto); a.querySelector('span').textContent = auto ? 'หยุด Auto' : 'Auto'; window.BattleHudArt?.skinButton(a, auto ? 'stop' : 'auto', auto ? 'หยุด Auto' : 'Auto'); a.setAttribute('aria-pressed', String(auto)) }
     queueSync(); itemSync();
     { const off = busy || !!st.outcome || st.turn !== 'hero' || !left; document.getElementById('fbCrSt').disabled = off || FB.hero(st).stamina >= (FB.hero(st).stMax || 100); document.getElementById('fbCrDraw').disabled = off || !!st.redrawn }
+    window.BattleLeather?.sync();
     hud.querySelector('#fbLog').innerHTML = st.log.slice(-6).reverse().map(x => '<div>' + esc(x) + '</div>').join('');
   }
 
@@ -846,9 +847,11 @@
       tg = (alive(pickU) ? pickU : null) || (alive(st.units.find(u => u.id === st.target)) ? st.units.find(u => u.id === st.target) : null) || FB.pickTarget(st, r) || FB.monster(st);
     return W.tip(el, tg?.el);
   }
+  /* v98.1620 · the reason on the card itself, in a word or two */
+  const shortWhy = w => /ระยะ|ไกล/.test(w) ? 'ไกลไป' : /แรงไม่พอ/.test(w) ? 'แรงไม่พอ' : /คริสตัล/.test(w) ? 'คริสตัลหมด' : /โจมตีแล้ว/.test(w) ? 'โจมตีแล้ว' : w.length > 14 ? w.slice(0, 13) + '…' : w;
   function cardEl(group, c, i) {
     const why = st.turn === 'hero' ? cardBlock(group, i) : '';
-    return `<button class="fb-card ${why ? 'off' : ''}" data-group="${group}" data-i="${i}" data-uid="${esc(c.uid)}" data-id="${esc(c.id)}" title="${esc(cardName(group, c.id) + ' — ' + cardLine(group, c.id) + (elTip(group, c.id)?.text ? ' · ' + elTip(group, c.id).text : '') + (why ? ' · ' + why : ''))}">${(() => { const e = elTip(group, c.id); return e?.cls ? `<span class="fb-el ${e.cls}">${e.cls === 'adv' ? '▲' : '▼'}</span>` : '' })()}${group === 'combat' && loudCard(c.id) ? '<span title="ทำให้เกิดเสียง 1 ขีด" style="position:absolute;z-index:4;right:2px;top:2px;font-size:15px;line-height:1;padding:2px;border-radius:6px;background:#101a17d9">🔔</span>' : ''}<div class="face">${faceHTML(group, c.id, true)}</div><span class="fb-tag"><b>${esc(cardName(group, c.id))}</b>${esc(cardLine(group, c.id))}</span></button>`;
+    return `<button class="fb-card ${why ? 'off' : ''}" data-group="${group}" data-i="${i}" data-uid="${esc(c.uid)}" data-id="${esc(c.id)}" title="${esc(cardName(group, c.id) + ' — ' + cardLine(group, c.id) + (elTip(group, c.id)?.text ? ' · ' + elTip(group, c.id).text : '') + (why ? ' · ' + why : ''))}">${(() => { const e = elTip(group, c.id); return e?.cls ? `<span class="fb-el ${e.cls}">${e.cls === 'adv' ? '▲' : '▼'}</span>` : '' })()}${group === 'combat' && loudCard(c.id) ? '<span title="ทำให้เกิดเสียง 1 ขีด" style="position:absolute;z-index:4;right:2px;top:2px;font-size:15px;line-height:1;padding:2px;border-radius:6px;background:#101a17d9">🔔</span>' : ''}<div class="face">${faceHTML(group, c.id, true)}</div><span class="fb-tag"><b>${esc(cardName(group, c.id))}</b>${esc(cardLine(group, c.id))}</span>${why && !busy ? `<i class="bl-why">${esc(shortWhy(why))}</i>` : ''}</button>`;
   }
   function handSync() {
     if (!hand || !st) return;
@@ -856,6 +859,7 @@
     row('#fbMove', 'movement'); row('#fbCombat', 'combat');
     window.BattleHudArt?.syncPile(hand.querySelector('#fbDraw'), d.movement.draw.length + d.combat.draw.length);
     window.BattleHudArt?.syncPile(hand.querySelector('#fbDiscard'), d.movement.discard.length + d.combat.discard.length);
+    window.BattleLeather?.hand(hand); window.CardStudio?.fit(hand);
   }
 
   /* ---------- full card beside the action (never over the hero or the monster) ---------- */
@@ -883,9 +887,9 @@
       if (rr && (rr.push || rr.pull) && window.FieldHeight) { const h = FB.hero(st), tg = FB.pickTarget(st, rr); if (tg) { const dir = rr.push ? 1 : -1, du = tg.u - h.u, dv = tg.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), nu = tg.u + su * dir, nv = tg.v + sv * dir, drop = FB.lv(st, tg.u, tg.v) - FB.lv(st, nu, nv), free = cells.get(nu + ',' + nv) && cells.get(nu + ',' + nv) !== 'blocked' && !st.units.some(x => x.hp > 0 && x.u === nu && x.v === nv) && drop >= -1; pushShow = free ? { u: nu, v: nv, drop, dmg: drop >= 2 ? 5 * drop : 0 } : { u: nu, v: nv, stuck: true } } } }
     pv = document.createElement('div'); pv.className = 'fb-show';
     pv.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${group === 'combat' && FB.cardTags ? FB.cardTags(id).map(x => `<span class="fb-tag">${esc(x)}</span>`).join('') : ''}<br>${esc(cardLine(group, id))}${dmgShow ? `<br><b style="color:${dmgShow.kill ? '#ffe14d' : '#ffd0a0'}">≈ −${dmgShow.total}${dmgShow.kill ? ' · ล้ม!' : ''}</b> <small>${esc(dmgShow.target.name)}${dmgShow.notes.length ? ' · ' + esc(dmgShow.notes.join(', ')) : ''}</small>` : ''}${(() => { const e = elTip(group, id); return e?.text ? `<br><span style="color:${e.cls === 'adv' ? '#7fe08a' : e.cls === 'dis' ? '#ff9a8a' : '#cdbb92'}">${esc(e.text)}</span>` : '' })()}${why && st.turn === 'hero' ? '<br><span style="color:#ff9a8a">' + esc(why) + '</span>' : ''}</div>`;
-    document.body.append(pv); const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
+    document.body.append(pv); window.CardStudio?.fit(pv); if (window.BattleLeather?.on) { BattleLeather.above(pv, b); BattleLeather.cost(why ? null : group === 'movement' ? TD.MOVE[id]?.stamina : FB.cardRule(id)?.st || 0); return } const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
   }
-  function hidePreview() { pv?.remove(); pv = null; rangeShow = 0; pushShow = null; dmgShow = null }
+  function hidePreview() { if (pv) window.BattleLeather?.cost(null); pv?.remove(); pv = null; rangeShow = 0; pushShow = null; dmgShow = null }
   let rangeShow = 0, pushShow = null, dmgShow = null;
   const TONE = { movement: '#6fc3ff', attack: '#ff7a5c', self: '#7fe08a', magic: '#c39bff' };
   /* the played card pops up full size beside the fight, stays while the action plays, then flies into the discard pile */
@@ -894,15 +898,15 @@
     const r = FB.cardRule(id), tone = group === 'movement' ? TONE.movement : r?.self ? TONE.self : r?.range > 1 ? TONE.magic : TONE.attack;
     const el = document.createElement('div'); el.className = 'fb-show play'; el.style.setProperty('--tone', tone);
     el.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${text ? '<br>' + esc(text) : ''}</div>`;
-    document.body.append(el);
+    document.body.append(el); window.CardStudio?.fit(el); const BL = window.BattleLeather?.on ? window.BattleLeather : null;
     /* a combat card plays as a cut-scene: the card stands at about one third from the left and the camera keeps the pair to its right */
-    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; if (BL) BL.rest(el);   /* v98.1620 · beside the hero panel, never over the fighters */
     if (fromEl) { const a = fromEl.getBoundingClientRect(), fc = fromEl.querySelector('.face'), reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; fromEl.style.visibility = 'hidden';
       /* v98.1078 · the card flies up out of the hand row to where it is shown big (it used to just appear there: hard to see which hand card was used) */
       if (fc && a.width && !reduced) { el.style.visibility = 'hidden'; el.classList.remove('play'); void el.offsetWidth; const tgt = el.querySelector('.face').getBoundingClientRect(), f = document.createElement('div'); f.className = 'fb-fly fb-fly-up'; f.innerHTML = fc.outerHTML; f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; f.style.width = a.width + 'px'; f.querySelector('.face').style.width = '100%'; f.style.transformOrigin = '0 0'; f.style.transition = 'transform .34s cubic-bezier(.2,.8,.3,1)'; document.body.append(f);
         requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${tgt.left - a.left}px,${tgt.top - a.top}px) scale(${tgt.width / a.width}) rotate(0deg)` }));
         setTimeout(() => { f.remove(); el.style.visibility = ''; el.classList.add('play') }, 350) } }
-    return { el, done: async () => { const pile = hand.querySelector('#fbDiscard').getBoundingClientRect(), me = el.getBoundingClientRect(); el.style.setProperty('--tx', (pile.left + pile.width / 2 - me.left - me.width / 2) + 'px'); el.style.setProperty('--ty', (pile.top + pile.height / 2 - me.top - me.height / 2) + 'px'); el.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg'); el.classList.remove('play'); el.classList.add('out'); await wait(460); el.remove() } };
+    return { el, done: async () => { if (BL) return BL.throwAway(el, hand.querySelector('#fbDiscard')); const pile = hand.querySelector('#fbDiscard').getBoundingClientRect(), me = el.getBoundingClientRect(); el.style.setProperty('--tx', (pile.left + pile.width / 2 - me.left - me.width / 2) + 'px'); el.style.setProperty('--ty', (pile.top + pile.height / 2 - me.top - me.height / 2) + 'px'); el.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg'); el.classList.remove('play'); el.classList.add('out'); await wait(460); el.remove() } };
   }
   /* small copies of hand cards flying somewhere (discard pile) */
   async function flyTo(els, target) {
@@ -1083,14 +1087,14 @@
     if (why) { flash(why); return }
     if (group === 'movement') {
       const show = showPlay(group, id, cardLine(group, id), b), r = FB.playMove(st, i);
-      if (!r.ok) { show.el.remove(); b.style.visibility = ''; flash(r.reason); return }
+      if (!r.ok) { show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; flash(r.reason); return }
       busy = true; hudSync(); FB.hero(st).pose = 'idle'; sfx('cast', .35); floatText(FB.hero(st), 'MOVE +' + r.move, '#9fd4ff', true);
       try { await wait(650); await show.done() } finally { busy = false } refresh(); return;
     }
     const show = showPlay(group, id, cardLine(group, id), b), r = FB.playCombat(st, i);
     if (!r.ok && r.scold) {   /* v98.1007 · wrong-element card after the first time: the companion refuses, nothing is spent */
-      show.el.remove(); b.style.visibility = ''; busy = true; hudSync(); try { await runTalk(SCOLD_NO, FB.hero(st)) } finally { busy = false } refresh(); flash(r.reason); return }
-    if (!r.ok) { show.el.remove(); b.style.visibility = ''; flash(r.reason); return }
+      show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; busy = true; hudSync(); try { await runTalk(SCOLD_NO, FB.hero(st)) } finally { busy = false } refresh(); flash(r.reason); return }
+    if (!r.ok) { show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; flash(r.reason); return }
     STAT.cards[id] = (STAT.cards[id] || 0) + 1;
     busy = true; hudSync(); if (!r.self) walks = []; pend = null; markAuto();
     try { await heroAction(r); await show.done(); if (r.scoldFirst) await runTalk(SCOLD_FIRST, FB.hero(st)) } finally { busy = false }
@@ -1612,7 +1616,7 @@
     else if (k === 'a') setAuto(!auto)
     else if (k === 'tab') { e.preventDefault(); const ms = FB.monsters(st).filter(m => m.hp > 0); if (!ms.length) return; const i = ms.findIndex(m => m.id === (pend?.id || st.target)); pend = null; onEnemy(ms[(i + (e.shiftKey ? ms.length - 1 : 1)) % ms.length]) }
 
-    else if (/^[1-9]$/.test(k)) { const b = hand?.querySelectorAll('#fbCombat .fb-card')[+k - 1]; if (b) cardClick(b) }
+    else if (/^[1-9]$/.test(k)) { const b = hand && (window.BattleLeather ? window.BattleLeather.nth(hand, +k - 1) : hand.querySelectorAll('#fbCombat .fb-card')[+k - 1]); if (b) cardClick(b) }
   });
   function click(wp) {
     if (st && st.turn === 'ally' && !busy && !st.outcome && !facing) return allyClick(wp);
@@ -2592,7 +2596,7 @@
   function drawField(g, t0, mode) {
     if (!ready || typeof locations === 'undefined' || !locations.length) return;
     const t = now();
-    if (!st) { if (mode === 'rest') return; build(); hudMake(); handMake(); cam.set = false; focusCamera(true); warmThen(arenaReady); if (Q.get('warm') !== '1') startTurnShow(true) }
+    if (!st) { if (mode === 'rest') return; build(); hudMake(); handMake(); if (!EDIT) window.BattleLeather?.start({ st: () => st, FB: () => FB, faceFor, stIcon: k => stiHtml(k), resync: () => { hudSync(); handSync() } }); cam.set = false; focusCamera(true); warmThen(arenaReady); if (Q.get('warm') !== '1') startTurnShow(true) }
     if (mode !== 'rest') step(t);
     const h = FB.hero(st);
     if (mode !== 'rest') {

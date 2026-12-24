@@ -1,7 +1,7 @@
 // Card data and the card renderer of the game (the page that edits cards is card-tab.html + js/card-tab.js).
 // • STORE = card-design.js (permanent) + this browser's edits (localStorage 'card-studio-v1') + cards that are new in the game data.
 // • The face in the game today = ZONES (boxes on the silver frame) + ITEMS (each piece of card info); window.CardStudio.renderCard(id) / cardHTML(card, design).
-// • The new paper face is js/card-face.js; a design with face:'paper' (and that script on the page) switches every card to it.
+// • The new paper face is js/card-face.js: with that script on the page every card uses it (v98.1620); a design with face:'silver' keeps the old one.
 // • SYMBOLS replace words with pictures: {atk} in a text inserts one; words listed on a symbol with "auto" are replaced automatically.
 (function(){
 const KEY='card-studio-v1',FRAME='assets/cards/frame-silver.webp',RATIO=750/1101;
@@ -305,7 +305,7 @@ function itemHTML(k,it,c,d,z){let def=itemDef(k,it);if(!def)return '';let inner=
  if(it.align)st+=col?`text-align:${it.align};align-self:${{left:'flex-start',center:'center',right:'flex-end'}[it.align]};`:{left:'margin-right:auto;',center:'margin-inline:auto;',right:'margin-left:auto;'}[it.align];
  if(it.push)st+=col?'margin-top:auto;':'margin-left:auto;';
  return `<span class="g-it g-it-${k}${it.bg?' g-pill':''}${it.mini?' on-mini':''}" data-item="${k}"${tip?` data-tip="${esc(tip)}"`:''} style="${st}">${inner}</span>`}
-function cardHTML(c,d,opt={}){if(d?.face==='paper'&&window.CardFace)return CardFace.html(c,opt);upgradeUnitCardArt(c);retireUsageField(d);let TP=d.templates?.[templateKey(c)]||d.templates?.[GROUP_OF[c.family]||'play']||d.template,Z=TP.zones,I=TP.items||DEFAULT_ITEMS,r=d.rarities.find(x=>x.key===c.rarity)||d.rarities[0],a=c.art||{},src=a.data||a.src||opt.fallbackArt,tk=templateKey(c),rf=frameFor(c,tk)&&TP.framed?frameFor(c,tk):'',frame=rf||d.frame||d.template?.frame||FRAME;
+function cardHTML(c,d,opt={}){if(window.CardFace&&d?.face!=='silver'){upgradeUnitCardArt(c);return CardFace.html(c,opt)}upgradeUnitCardArt(c);retireUsageField(d);let TP=d.templates?.[templateKey(c)]||d.templates?.[GROUP_OF[c.family]||'play']||d.template,Z=TP.zones,I=TP.items||DEFAULT_ITEMS,r=d.rarities.find(x=>x.key===c.rarity)||d.rarities[0],a=c.art||{},src=a.data||a.src||opt.fallbackArt,tk=templateKey(c),rf=frameFor(c,tk)&&TP.framed?frameFor(c,tk):'',frame=rf||d.frame||d.template?.frame||FRAME;
  const box=(k,p)=>`left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.square?p.w*RATIO:p.h}%;`;
  const J={start:'flex-start',center:'center',end:'flex-end',between:'space-between'},TA={start:'left',center:'center',end:'right',between:'center'};
  let zones=Object.entries(Z).filter(([k])=>k!=='art').map(([k,z])=>{let items=Object.entries(I).filter(([,it])=>it.show!==false&&it.zone===k&&(!opt.mini||it.mini)).sort((a,b)=>a[1].order-b[1].order),groups=[];
@@ -320,7 +320,7 @@ function cardHTML(c,d,opt={}){if(d?.face==='paper'&&window.CardFace)return CardF
  <div class="g-artbox${opt.sel==='art'&&opt.zones?' sel':''}" data-zone="art" style="${box('art',Z.art)}">${img}${opt.sel==='art'&&opt.zones?'<span class="g-handle" data-handle></span>':''}</div>
  <img class="g-frame" src="${esc(frame)}" alt="" draggable="false"><div class="g-tint" style="-webkit-mask-image:url('${esc(frame)}');mask-image:url('${esc(frame)}')"></div>${zones}</div>`}
 // shrink text that does not fit its zone
-function fit(root){root.querySelectorAll('.g-zone').forEach(el=>{if(!el.offsetParent||el.dataset.zone==='orb')return;let f=parseFloat(getComputedStyle(el).fontSize),n=0;while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&f>4&&n++<45){f*=.93;el.style.fontSize=f+'px'}})}
+function fit(root){if(window.CardFace)CardFace.fit(root);root.querySelectorAll('.g-zone').forEach(el=>{if(!el.offsetParent||el.dataset.zone==='orb')return;let f=parseFloat(getComputedStyle(el).fontSize),n=0;while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&f>4&&n++<45){f*=.93;el.style.fontSize=f+'px'}})}
 // one floating tooltip for every [data-tip] (symbols, rarity, orb…) — usable in the game too
 let tipEl=null;function bindTips(){if(tipEl)return;tipEl=document.createElement('div');tipEl.id='gTip';tipEl.hidden=true;document.body.appendChild(tipEl);
  document.addEventListener('pointerover',e=>{let t=e.target.closest?.('.gcard [data-tip]');if(!t||t.closest('.edit-items')){tipEl.hidden=true;return}let r=t.getBoundingClientRect();tipEl.textContent=t.dataset.tip;tipEl.hidden=false;let w=tipEl.offsetWidth;tipEl.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tipEl.style.top=Math.max(6,r.top-tipEl.offsetHeight-6)+'px'});
