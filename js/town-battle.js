@@ -154,7 +154,7 @@
   }
   /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena (v98.1220: no short cap — the HUD must be complete before the fight is shown) */
   function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return }
-    if (window.FieldR18 && !FieldR18.settled) { if (!arenaReady._r) { arenaReady._r = 1; FieldR18.done.then(() => { FieldR18.settled = true; arenaReady() }) } return }   /* v98.1546 · an R18 field: the cover stays until its pictures are taken (or it gave up) */
+    if (window.FieldR18 && !FieldR18.settled) { if (!arenaReady._r) { arenaReady._r = 1; let had = 0; const beat = setInterval(() => { const k = FieldR18.progress || 0; prog(.85 + .14 * k); if (k > had) { had = k; window.Only3D?.moved() } if (veil0) veil0.textContent = 'กำลังโหลดสนามรบ 3D ' + Math.round(k * 100) + '%' }, 1000); FieldR18.done.then(() => { clearInterval(beat); FieldR18.settled = true; arenaReady() }) } return }   /* v98.1595 · the cover stays until the 3D place is ready, however long that takes; what cannot be made is told by js/only-3d.js · the beat keeps the cover of the page around it waiting too */
     prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
     /* v98.1331 · the veil fades AFTER the parent's cover has started to lift (it used to fade at the same moment: "PREPARING BATTLE…" flashed through the opening shards) */
     if (veil0) setTimeout(() => { if (!veil0) return; veil0.textContent = ''; veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) }, Q.get('warm') === '1' ? 0 : 700) }
@@ -688,6 +688,9 @@
     { const row = d.querySelector('#fbEnd').parentElement, acts = document.createElement('div'); acts.id = 'fbActions'; while (row.firstChild) acts.append(row.firstChild); row.remove(); document.body.append(acts); window.BattleHudArt?.mountControls(acts); gridSet(GRID);
       d.classList.remove('min'); try { localStorage.removeItem('projectA.fbHudMin') } catch (e) { } }   /* v98.1100 · no fold button: the HUD is compact already */
   }
+  const loudCard = id => !!SCENE?.noise && window.SetPieces.loud(FB.CARD[id]);
+  function noiseLine() { const S = SCENE?.noise; if (!S) return ''; const N = st.noise || { n: 0, mill: 0 }, dead = !st.units.some(u => u.kind === 'alarmHorn' && u.hp > 0);
+    return `<div id="fbNoise" style="margin-top:4px;font-size:13px;color:${!dead && !N.mill && N.n >= S.max ? '#ff9a8a' : '#ffe2a8'}">🔔 เสียง ${dead ? 'แตรพังแล้ว ไม่มีผล' : '●'.repeat(N.n) + '○'.repeat(S.max - N.n) + (N.mill ? ' · โม่กลบเสียง ' + N.mill + ' รอบ' : N.n >= S.max ? ' · แตรจะดังรอบหน้า' : '')}</div>` }
   function hudSync() { return withHeld(hudSyncNow) }
   function hudSyncNow() {
     if (!hud || !st) return;
@@ -710,7 +713,7 @@
     hud.querySelectorAll('#fbUnits [data-ctl]').forEach(e => e.onclick = () => { const u = st.units.find(x => x.id === e.dataset.ctl); if (!u) return; u.autoCtl = !u.autoCtl; floatText(u, u.autoCtl ? 'AI' : 'MANUAL', '#bfe8ff', true); hudSync() });
     hud.querySelectorAll('#fbUnits .mini[data-id^="monster"]').forEach(e => e.onclick = () => { if (st.turn === 'hero' && !busy) { FB.setTarget(st, e.dataset.id); hudSync(); handSync() } });
     hud.querySelector('#fbTurn').textContent = st.outcome ? (st.outcome === 'win' ? 'ชนะ!' : 'แพ้…') : st.turn === 'hero' ? `เทิร์น ${st.turns}${turnGoal()} · ตาคุณ · แต้มเดิน ${st.mp}` : st.turn === 'ally' && st.cur ? `เทิร์น ${st.turns}${turnGoal()} · ตาของ ${st.cur.name} · เดิน ${st.mp}` : `เทิร์น ${st.turns}${turnGoal()} · ตาศัตรู…`;
-    hud.querySelector('#fbTurn').title = goalLine(); hud.querySelector('#fbGoal').innerHTML = '<img class="bi" src="assets/icons/pack/target.webp" alt="" draggable="false">' + esc(FB.objText(st));
+    hud.querySelector('#fbTurn').title = goalLine(); hud.querySelector('#fbGoal').innerHTML = '<img class="bi" src="assets/icons/pack/target.webp" alt="" draggable="false">' + esc(FB.objText(st)) + noiseLine();
     const left = FB.crystals(st), max = st.crystalMax;
     hud.querySelector('#fbGems').innerHTML = '' + Array.from({ length: max }, (_, i) => `<img class="gemi" src="assets/ui/gem-${i < left ? 'on' : 'off'}.webp" alt="" draggable="false">`).join('');
     document.getElementById('fbEnd').disabled = busy || !!st.outcome || st.turn !== 'hero' || auto;
@@ -845,7 +848,7 @@
   }
   function cardEl(group, c, i) {
     const why = st.turn === 'hero' ? cardBlock(group, i) : '';
-    return `<button class="fb-card ${why ? 'off' : ''}" data-group="${group}" data-i="${i}" data-uid="${esc(c.uid)}" data-id="${esc(c.id)}" title="${esc(cardName(group, c.id) + ' — ' + cardLine(group, c.id) + (elTip(group, c.id)?.text ? ' · ' + elTip(group, c.id).text : '') + (why ? ' · ' + why : ''))}">${(() => { const e = elTip(group, c.id); return e?.cls ? `<span class="fb-el ${e.cls}">${e.cls === 'adv' ? '▲' : '▼'}</span>` : '' })()}<div class="face">${faceHTML(group, c.id, true)}</div><span class="fb-tag"><b>${esc(cardName(group, c.id))}</b>${esc(cardLine(group, c.id))}</span></button>`;
+    return `<button class="fb-card ${why ? 'off' : ''}" data-group="${group}" data-i="${i}" data-uid="${esc(c.uid)}" data-id="${esc(c.id)}" title="${esc(cardName(group, c.id) + ' — ' + cardLine(group, c.id) + (elTip(group, c.id)?.text ? ' · ' + elTip(group, c.id).text : '') + (why ? ' · ' + why : ''))}">${(() => { const e = elTip(group, c.id); return e?.cls ? `<span class="fb-el ${e.cls}">${e.cls === 'adv' ? '▲' : '▼'}</span>` : '' })()}${group === 'combat' && loudCard(c.id) ? '<span title="ทำให้เกิดเสียง 1 ขีด" style="position:absolute;z-index:4;right:2px;top:2px;font-size:15px;line-height:1;padding:2px;border-radius:6px;background:#101a17d9">🔔</span>' : ''}<div class="face">${faceHTML(group, c.id, true)}</div><span class="fb-tag"><b>${esc(cardName(group, c.id))}</b>${esc(cardLine(group, c.id))}</span></button>`;
   }
   function handSync() {
     if (!hand || !st) return;
@@ -2538,6 +2541,10 @@
     if (st.shore && SCENE?.shore) for (const c of SCENE.shore.spots) { const P = st.shore.props.find(x => x.u === c.u && x.v === c.v), pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
       OV(c.u, c.v, () => { polyC(g, c.u, c.v); if (!P) { g.fillStyle = `rgba(80,190,255,${.24 + .2 * pul})`; g.fill() } g.strokeStyle = '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
       if (P) { const i = im('assets/enemies/mine-timber.webp'), w = cellW(c.u, c.v) * 1.5; if (i) { g.save(); if (P.hp < SCENE.shore.wood) g.filter = 'brightness(.7) saturate(.7)'; g.drawImage(i, p.x - w / 2, p.y - w * .84, w, w); g.restore() } } }
+    /* v98.1594 · a guarded store (js/set-pieces.js sc.noise): the mill's lever and the two doors */
+    if (SCENE?.noise) for (const c of [{ ...SCENE.noise.lever, lever: 1 }, ...SCENE.noise.doors]) { const N = st.noise, done = c.lever ? N?.mill > 0 : N?.barred[c.id], pul = .5 + .5 * Math.sin(t * .005), p = project(c.u + .5, c.v + .5);
+      OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = done ? 'rgba(90,220,130,.22)' : `rgba(80,190,255,${.24 + .2 * pul})`; g.fill(); g.strokeStyle = done ? '#9df0b4' : '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
+      const s = c.lever ? (done ? 'โม่หมุน ' + N.mill : 'คันโม่') : (done ? 'ลงกลอนแล้ว' : c.name); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5) }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
     if (st.obj?.cells) for (const c of st.obj.cells) { const esc_ = st.obj.type === 'escape', pul = .5 + .5 * Math.sin(t * .005); polyC(g, c.u, c.v); g.fillStyle = esc_ ? `rgba(80,230,120,${.22 + .18 * pul})` : `rgba(255,200,60,${.25 + .2 * pul})`; g.fill(); g.strokeStyle = esc_ ? '#7dffa0' : '#ffd25a'; g.lineWidth = 2.5; g.stroke();

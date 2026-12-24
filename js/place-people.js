@@ -18,12 +18,13 @@
     if (PLACE === 'home') return at === 'home' || at === 'custom-mvqgnp43';
     return at === PLACE;
   }
-  /* v98.1589 · a map with M.spots seats people by the tag of their schedule (bar · stage · table …); the innkeeper works behind the counter. A benched companion rests at a table. */
+  /* v98.1589 · a map with M.spots seats people by the tag of their schedule (bar · stage · table …); the innkeeper works behind the counter, the priestess stands by the altar. A benched companion rests at a table. */
   function spotFor(p, hour, taken) {
     const all = root.PLACE_SPOTS?.() || []; if (!all.length) return null;
-    const tag = p.benched ? 'table' : p.id === 'marta' ? 'work' : (p.sched || []).find(([a, b]) => hour >= a && hour < b)?.[3], free = all.filter(s => !taken.has(s) && (s.tag === tag || !['work', 'stage'].includes(s.tag)));   /* nobody else behind the counter or on the stage */
+    const tag = p.benched ? 'table' : KEEPER[PLACE] === p.id ? 'work' : (p.sched || []).find(([a, b]) => hour >= a && hour < b)?.[3], free = all.filter(s => !taken.has(s) && (s.tag === tag || !['work', 'stage'].includes(s.tag)));   /* nobody else behind the counter or on the stage */
     const own = free.filter(s => s.tag === tag), from = own.length ? own : free; return from.length ? from[hash(p.id) % from.length] : null;
   }
+  const KEEPER = { inn: 'marta', temple: 'orla', shop: 'vera' };   /* who has the 'work' spot */
   const resting = S => PLACE === 'inn' ? (S.bench || []).filter(b => !root.Mind?.away?.(b.key)).map(b => ({ ...(L().P[b.key] || { id: b.key, name: b.name, role: 'เพื่อนร่วมทาง', look: { coat: '#5a6a8a', hair: '#3a2a1a', hat: 'none', weapon: 'sword' }, lines: { day: ['พักอยู่ที่โรงแรม พร้อมออกเดินทางเมื่อเจ้าเรียก'] } }), benched: true })) : [];
   function sync(blocked) {
     const Lf = L(), C = CLK(); if (!Lf || !C) return; const n = C.read(), S = Lf.save();

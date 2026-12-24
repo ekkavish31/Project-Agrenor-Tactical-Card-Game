@@ -3,7 +3,7 @@
    elsewhere a villager answers with a speech bubble. The Fernvale guild came first: its door used to lead to an interior.js room with this window. */
 (function (root) {
   'use strict';
-  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn'];
+  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn', 'temple', 'shop'];
   if (!PLACES.includes(KIND) || !root.PlaceServices) return;
   const L = root.VillageLife, CLK = root.VillageClock, MIND = root.Mind || null;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,10 +34,17 @@
     if (/^[1-9]$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) { const b = dlg.querySelectorAll('.acts button')[+e.key - 1]; if (b && !b.disabled) { e.preventDefault(); b.click() } }
   }, true);
   /* v98.1589 · services the place runs itself, asked for at a station (village-place.html use()) → true when it was one of them */
-  const LOCAL = KIND !== 'inn' ? {} : {
+  const LOCAL = ({ inn: {
     bar: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'marta'); if (a) root.PlaceTalk.open(a); else toast('มาร์ธาเข้านอนแล้ว กลับมาตอนเช้านะ (5:00)') },
     room: () => SV.rest(10), party: () => SV.partyPanel()
-  };
+  }, temple: {   /* v98.1594 · the rules and the price: js/place-services.js pray · offer */
+    pray: () => { S = L.save(); if ((S.prayDay || 0) === CLK.read().day) toast('วันนี้ภาวนาแล้ว พรุ่งนี้มาใหม่นะ'); else SV.service('pray') },
+    offer: () => { S = L.save(); if (!SV.keeperIn()) toast('ไม่มีใครอยู่รับของถวาย กลับมาตอนเช้านะ'); else SV.service('offer') }
+  }, shop: {   /* v98.1596 · the goods, prices and the law: js/place-services.js store · steal. Vera turns away a customer with an open case; a thief is not asked. */
+    store: () => { S = L.save(); if (root.Law && !root.Law.clean(S, 'fernvale')) toast('มีคดีค้าง ไปจ่ายค่าปรับที่บ้านยามดอร์กก่อนนะ'); else if (!SV.keeperIn()) toast('ร้านไม่มีคนขายตอนนี้ กลับมา 7:00–19:00 นะ'); else SV.service('store') },
+    keeper: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'vera'); if (a) root.PlaceTalk.open(a); else toast('เวร่าไม่อยู่ที่เคาน์เตอร์ตอนนี้') },
+    steal: () => { S = L.save(); SV.service('steal') }
+  } })[KIND] || {};
   const local = id => { if (!LOCAL[id]) return false; if (!dlg && !modalOpen) LOCAL[id](); return true };
   root.PlaceTalk = { local, has: id => !!LOCAL[id], open(a, h, face) { a.id = a.p.id; if (h) { hero.u = h.u; hero.v = h.v } if (face) faceOf = face; SV.talk(a) }, options: a => { a.id = a.p.id; return SV.personOptions(a) }, isOpen: () => !!dlg || modalOpen, talkingTo: () => talkingTo, close };
 })(globalThis);

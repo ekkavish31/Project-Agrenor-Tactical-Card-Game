@@ -15,7 +15,6 @@ window.openSettings=function(){let c=S();
  <label><span>${settingArt('audio')}เสียงเอฟเฟกต์</span> <input type="range" min="0" max="1" step=".05" value="${window.BattlePolish?.volume??.65}" oninput="BattlePolish.set('volume',+this.value)"></label>
  <label><span>${settingArt('audio')}เพลงพื้นหลัง</span> <input type="range" min="0" max="1" step=".05" value="${window.BattlePolish?.musicVolume??.24}" oninput="BattlePolish.set('musicVolume',+this.value)"></label>
  <label><span>${settingArt('help')}คำแนะนำครั้งแรก</span> <span><input type="checkbox" ${c.tips?'checked':''} onchange="GameSettings.set('tips',this.checked)"> แสดง <button onclick="GameSettings.resetTips()">ดูคำแนะนำอีกครั้ง</button></span></label>
- <label><span>${settingArt('graphics')}แผนที่หมู่บ้านเฟิร์นเวล (3D = ค่าเริ่มต้น · เลือก 2D ได้ถ้าเครื่องช้าหรือโหลดไม่ไหว)</span> <select onchange="FernvaleView.set(this.value)">${(()=>{const m=FernvaleView.get();return [['3d','3D'],['2d','2D (แบบเดิม)']].map(([v,n])=>`<option value="${v}" ${m===v?'selected':''}>${n}</option>`).join('')})()}</select></label>
  <label><span>${settingArt('graphics')}ลดความละเอียดอัตโนมัติเมื่อกระตุก (ภาพจะเบาลงเมื่อเครื่องช้า · ปกติปิดไว้)</span> <span><input type="checkbox" ${(()=>{try{return localStorage.getItem('projectA.autoRes')==='1'?'checked':''}catch(e){return ''}})()} onchange="try{localStorage.setItem('projectA.autoRes',this.checked?'1':'0')}catch(e){};GameSettings&&alert('มีผลเมื่อโหลดหน้าใหม่')"> เปิด</span></label>
  <p class="muted small">เดินด้วยจอยสติ๊กหรือแป้น W A S D / ลูกศร · ปุ่มใหญ่ (E หรือ Space) = คุย / เข้าประตู / ออก · เสียงและเพลงเริ่มหลังคลิกหรือกดปุ่มครั้งแรก · สำรอง/นำเข้าเซฟอยู่ท้ายหน้าเกม</p></div>`)};
 const TIPS={
@@ -25,9 +24,6 @@ const TIPS={
  deck:['จัดสำรับ','แต่ละตัวละครมีสำรับของตัวเอง: เคลื่อนที่ 10–30 ใบ แอ็กชัน 14–60 ใบ · ลองชุดสำเร็จรูปก่อนแล้วค่อยปรับ · เพื่อนแต่ละคนมีการ์ดเฉพาะตัว']};
 function tip(k){let c=S();if(!c.tips||typeof s==='undefined'||!s.village||/[?&]editor=/.test(location.search)||navigator.webdriver)return;let seen=s.village.tipsSeen||={};if(seen[k])return;seen[k]=1;save();
  let T=TIPS[k],el=document.createElement('div');el.className='game-tip';el.innerHTML=`<div><h4>💡 ${T[0]}</h4><p>${T[1]}</p><button>เข้าใจแล้ว</button></div>`;el.querySelector('button').onclick=()=>el.remove();document.body.appendChild(el)}
-/* v98.1515 · Fernvale 2D / 3D: village-town.html forwards to village-3d.html. Switching reloads the town frame unless it shows the world map.
-   v98.1523 · 3D is the default (no setting saved = 3D); '2d' is the way back. */
-window.FernvaleView={get(){try{return localStorage.getItem('fernvale-view-v1')==='2d'?'2d':'3d'}catch(e){return '3d'}},set(v){try{localStorage.setItem('fernvale-view-v1',v==='3d'?'3d':'2d')}catch(e){}const V=window.VillageTown;if(V&&V.frame&&!V.onWorld?.()){const gv=(window.GAME_VERSION||{}).v||'';V.frame.src=(v==='3d'?'village-3d.html':'village-town.html')+'?v='+gv}}};
 window.GameSettings={get:S,set(k,v){S()[k]=v;apply();save()},resetTips(){if(s.village)s.village.tipsSeen={};S().tips=true;save();tip('village')},tip,apply};
 apply();
 // hooks

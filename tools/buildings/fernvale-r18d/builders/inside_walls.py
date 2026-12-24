@@ -4,6 +4,10 @@
   hall_*     guild         walnut panels · ashlar, close studs, pointed windows, hammer brackets, green shingles
   inn_*      the inn       sandstone foot with an oak rail · ochre plaster, dark braced frame, round lattice windows with green shutters, hop garlands,
                            red roof tiles; gallery() = the upper floor with the guest-room doors, stairs() = the flight up to it
+  temple_*   temple        dado of coloured marble panels · pale marble, fluted half columns with gold capitals, tall stained-glass windows, a red
+                           frieze with gold suns, red dome tiles; apse() = the blind arch with the gold sun behind the altar
+  shop_*     item shop     blue painted panels on a pale stone foot · cream plaster, broad show windows of many small panes with goods on the sill,
+                           blue and cream striped pelmets, a painted frieze, round red pantiles
   cottage_*  hero's home   oak wainscot · plaster, curtained casements, low plate under the green shingles of its own roof
 Same frame as inside_hall.py: built along x, inside face y=0 looking to −y, thickness T behind it. *_low = up to .96 m, always shown · *_high = the rest,
 shown on the two far sides · *_corner(high). door = x of the opening or None."""
@@ -446,3 +450,223 @@ def stairs(x0,x1,part,gz=2.36,D=.98,n=11):
    turned(x,-D+.08,z,.70 if not lo else min(.70,.93-z))
  if lo:slab('W',TIM[0],x1+.04,-D+.08,.47,.17,.17,.94,.03);ball('W','9c6938',x1+.04,-D+.08,1.00,.10,1,12,7)
  else:beam3((x1-(cut/h-.4)*q,-D+.08,cut+.55),(x0+.05,-D+.08,gz+.74),.10,.08,'8a5530');beam3((x1-cut/h*q,-D+.04,cut-.02),(x0,-D+.04,gz-.10),.07,.20,TIM[0])
+# ---------- temple ----------
+MARB=['f0eadd','e4dccb','f6f1e6','dbd2c0'];PORPH=['8e4238','984c3f','853b33'];VERD=['5f7a63','688469','577059'];TROOF=['8e3a32','9a4238','86342c','a0463a']
+def temple_low(L,door=None):
+ for a,b in runs(L,door,1.38):
+  slab('S','cfc5b2',(a+b)/2,T/2,.43,b-a-.02,T-.12,.82,.01);n=max(1,round((b-a)/1.05));w=(b-a)/n
+  slab('S','cbbfa8',(a+b)/2,.0,.09,b-a,.16,.18,.04);slab('N',gold,(a+b)/2,-.045,.20,b-a,.05,.035,.012)
+  for i in range(n):   # coloured marble panels in pale frames
+   c=a+(i+.5)*w;slab('S',MARB[i%4],c,.02,.52,w-.012,.10,.62,.025);slab('N',gold,c,-.030,.52,w-.20,.03,.46,.012);slab('S',(PORPH,VERD)[i%2][i%3],c,-.056,.52,w-.25,.04,.41,.02)
+   lathe_dir('S',MARB[2],[(0,0),(.10,0),(.115,.012),(.09,.024),(0,.026)],(c,-.075,.52),(0,-1,0),16)
+  for r_ in range(2):
+   m=round((b-a)/.95);q=(b-a)/m
+   for i in range(m+1):
+    x0,x1=max(a,a+(i-(.5 if r_ else 0))*q),min(b,a+(i+1-(.5 if r_ else 0))*q)
+    if x1-x0>.06:slab('S',shade(pick(MARB),.96),(x0+x1)/2,T-.01,.215+r_*.42,x1-x0-.012,.12,.408,.035)
+ cap(L,door,['f3ecdf','e9e1d1','f7f2e8'],.18,.12)
+ if door is not None:jambs(door,MARB)
+def glasspic(kind,a,z):
+ """colour of the stained glass; a −1..1 across, z 0 (sill) … 1 (crown)"""
+ if abs(a)>.86 or z<.045:return ('b8443c','e6b84a')[int(z*22)%2]
+ d=hypot(a*.42,z-.76);t=atan2(z-.76,a*.42)
+ if d<.095:return 'fff0b0'
+ if d<.125:return 'f0a63a'
+ if d<.30 and int((t+pi)/tau*24)%2:return 'ffd564'
+ sky=('6fa8d8','86bbe2','5b93c8')[int(a*3+9+z*11)%3]
+ if kind==0:   # ears of wheat
+  for x,h in ((-.52,.50),(-.18,.58),(.18,.55),(.52,.47)):
+   if z<h and abs(a-x)<.035:return '8a9a3a'
+   if h-.20<z<h+.03 and abs(a-x)<.15-.10*abs((z-h+.09)/.12):return ('f2c24a','e0a236')[int(z*60)%2]
+  if z<.20+.05*sin(a*4):return ('6f9a48','5c863c')[int(a*4+8)%2]
+ elif kind==1:   # the hills
+  if z<.24+.06*sin(a*3+1):return ('6f9a48','5c863c')[int(a*4+8)%2]
+  if z<.50-.34*abs(a+.32) :return ('8a6a4a','9a7a56')[int(a*7+9)%2] if z<.42 else 'f3ede0'
+  if z<.40-.30*abs(a-.45):return ('7a5c44','876849')[int(a*7+9)%2]
+ else:   # the tree
+  if abs(a)<.07 and z<.42:return '7a5030'
+  if hypot(a*.50,z-.46)<.17:return ('5c963c','78b04c','4a8234')[int(a*8+20+z*26)%3] if int(a*9+z*31+40)%7 else 'd8483c'
+  if z<.14+.03*cos(a*3):return ('6f9a48','8a6a3a')[int(a*4+8)%2]
+ return sky
+def tallwin(cx,r,s,sp,kind):
+ """round-headed window: marble frame with a gold keystone, a stained-glass picture"""
+ slab('S',MARB[2],cx,-.05,s-.07,2*r+.52,.36,.14,.045);slab('N',gold,cx,-.20,s-.15,2*r+.30,.05,.035,.012)
+ for y in (-.04,T+.01):
+  pts=[(cx-r-.07,s),(cx-r-.07,sp)]+[(cx-(r+.07)*cos(t),sp+(r+.07)*sin(t)) for t in np.linspace(0,pi,17)][1:-1]+[(cx+r+.07,sp),(cx+r+.07,s)]
+  swept(ap,[(x,y,z) for x,z in pts],.17,.14,'d8c9ab')
+ slab('S',MARB[2],cx,-.09,sp+r+.09,.20,.20,.32,.04);lathe_dir('N',gold,[(0,0),(.055,0),(.06,.015),(0,.03)],(cx,-.19,sp+r+.10),(0,-1,0),12)
+ top=lambda x:sp+sqrt(max(0,r*r-(x-cx)**2));n=32;Hh=sp+r-s;m=round(Hh/.036)
+ for i in range(n):
+  x0,x1=cx-r+2*r*i/n,cx-r+2*r*(i+1)/n
+  for j in range(m):
+   z0,z1=s+Hh*j/m,s+Hh*(j+1)/m;q=[(x0,min(z0,top(x0))),(x1,min(z0,top(x1))),(x1,min(z1,top(x1))),(x0,min(z1,top(x0)))]
+   if max(z for _,z in q[2:])-min(z for _,z in q[:2])<.004:continue
+   col=glasspic(kind,((x0+x1)/2-cx)/r,(j+.5)/m)
+   for y,f in ((T*.45,False),(T*.45+.012,True)):p=[(x,y,z) for x,z in q];quad('G',col,p[::-1] if f else p)
+ for k in (-.5,0,.5):tube('N','3d3230',[(cx+k*r,T*.45-.012,s),(cx+k*r,T*.45-.012,top(cx+k*r))],.010,5)
+ for j in range(1,6):z=s+Hh*j/6;hw=sqrt(max(0,r*r-max(0,z-sp)**2));tube('N','3d3230',[(cx-hw,T*.45-.012,z),(cx+hw,T*.45-.012,z)],.010,5)
+def fluted(x,z0,z1,r=.17,y=-.06):
+ """half column: moulded base, flutes, a gold leaf capital"""
+ slab('S',MARB[1],x,y+.02,z0+.06,2*r+.18,2*r+.16,.12,.03)
+ lathe('S',MARB[2],[(r+.06,0),(r+.075,.03),(r+.04,.06),(r+.05,.09),(r+.01,.12)],x,y,z0+.12,24)
+ h=z1-z0-.62;N=28
+ def P(u,v):
+  a=u*tau;q=(r-.02*v)*(1-.055*(1+cos(a*14))/2);return (x+q*cos(a),y+q*sin(a),z0+.24+h*v)
+ grid('N',lambda u,v:shade('e4d8c0',.93+.09*(1-cos(u*tau*14))/2),P,N*2,4)
+ z=z0+.24+h;lathe('N',gold,[(r-.01,0),(r+.02,.02),(r-.01,.04)],x,y,z,20);lathe('N',goldd,[(r-.02,.04),(r-.01,.14),(r+.07,.26)],x,y,z,20)
+ for q in range(12):a=q*tau/12;leafblade(gold if q%2 else 'e6bb5c',(x+(r-.01)*cos(a),y+(r-.01)*sin(a),z+.04),a,1.25,.24,.10,.9,.2,4)
+ slab('S',MARB[2],x,y,z+.31,2*r+.20,2*r+.18,.10,.025)
+def sundisc(x,y,z,s,c=gold,rays=12):
+ lathe_dir('N',c,[(0,0),(.42*s,0),(.45*s,.05*s),(.30*s,.12*s),(0,.15*s)],(x,y,z),(0,-1,0),20)
+ for i in range(rays):
+  a=i*tau/rays;L=(1.0,.78)[i%2]*s;d=(cos(a),sin(a));n=(-d[1],d[0]);w=.085*s
+  A,B,E=[(x+d[0]*.50*s+k*n[0]*w,y-.01,z+d[1]*.50*s+k*n[1]*w) for k in (-1,1)]+[(x+d[0]*L,y-.01,z+d[1]*L)];M=(x+d[0]*.62*s,y-.05*s-.01,z+d[1]*.62*s)
+  for p in ((A,M,E),(M,B,E),(B,M,A)):quad('N',shade(c,1.05 if p[0]==A else .86),list(p)[::-1])
+def temple_high(L,n,skip=(),door=None,deco=None,kinds=(0,1,2)):
+ H=HALL.H;b=bays(L,n);w=L/n;R0,S0,SP=.62,1.26,2.42;wins=[(i,c) for i,c in enumerate(b) if i not in skip]
+ HALL.PLASTER='e6dac3';HALL.SKIN='N';HALL.ARCH=1.0;HALL.DOOR_R,HALL.DOOR_S=1.14,1.90;plaster(L,[(c,R0,S0,SP) for _,c in wins],door,.94,H-.08)
+ near=lambda x:door is not None and abs(x-door)<1.75
+ for i,c in enumerate(b):   # fine joints: the wall is of large blocks
+  for r_ in range(5):
+   z=1.44+r_*.40
+   for p,q in ((c-w/2,c-R0-.17),(c+R0+.17,c+w/2)) if i not in skip and z<SP+R0+.1 else ((c-w/2,c+w/2),):
+    if near((p+q)/2) or z>H-.6:continue
+    slab('N','c4b596',(p+q)/2,.0,z,q-p,.012,.014,.004)
+    slab('N','c4b596',p+(q-p)*(.35 if r_%2 else .68),.0,z-.20,.014,.012,.39,.004)
+ for k,(i,c) in enumerate(wins):tallwin(c,R0,S0,SP,kinds[k%len(kinds)])
+ for y in (-.02,T+.02):   # thin gold line and a pale string at sill height, broken by windows, door and the closed bays' pictures
+  for i,c in enumerate(b):
+   for p,q in ((c-w/2,c-R0-.27),(c+R0+.27,c+w/2)):
+    if not near((p+q)/2) and q-p>.05:slab('S',MARB[1],(p+q)/2,y,S0-.07,q-p,.07,.12,.025)
+ for i in range(n+1):
+  x=-L/2+i*w+(.24 if i==0 else -.24 if i==n else 0)
+  if door is not None and abs(x-door)<1.75:x=door+(1.78 if x>door else -1.78)
+  fluted(x,.96,H-.52);slab('S',MARB[1],x,T+.02,(H+.5)/2,.40,.14,H-1.4,.03)
+ for i in skip:
+  if deco and not(door is not None and abs(b[i]-door)<1.6):deco(i,b[i])
+ # entablature: pale beam, red frieze with gold suns, dentils, cornice
+ slab('S',MARB[2],0,-.10,H-.47,L-.02,.30,.10,.03);slab('S',PORPH[0],0,-.06,H-.29,L-.02,.24,.27,.015);slab('N',gold,0,-.19,H-.41,L-.04,.04,.030,.01)
+ m=round(L/.62)
+ for i in range(m):
+  x=-L/2+(i+.5)*L/m
+  if i%2:sundisc(x,-.18,H-.285,.115,gold,8)
+  else:lathe_dir('N',gold,[(0,0),(.035,0),(.04,.015),(0,.03)],(x,-.18,H-.285),(0,-1,0),10)
+ k=round(L/.17)
+ for i in range(k):slab('S',MARB[0],-L/2+(i+.5)*L/k,-.21,H-.11,.09,.10,.09,.018)
+ slab('S',MARB[2],0,-.10,H-.01,L-.02,.44,.12,.04);slab('S',MARB[1],0,T+.03,H-.04,L-.02,.24,.18,.04)
+ q=round(L/.26)
+ for r_ in (0,1):
+  for i in range(q):x=-L/2+(i+.5)*L/q;beam3((x,-.16,H+.27-.055*r_),(x+rr(-.008,.008),T+.10+.20*(1-r_),H+.05+.04*r_),L/q-.014,.05,pick(TROOF))
+ lathe_dir('C',TROOF[1],[(0,0),(.085,0),(.09,.02),(.09,L-.06),(0,L-.04)],(-L/2+.02,-.14,H+.27),(1,0,0),12)
+ for i in range(round(L/.8)):ball('N',gold,-L/2+(i+.5)*L/round(L/.8),-.14,H+.37,.05,1.1,9,6)
+ if door is not None:doorway(door);sundisc(door,-.13,H-.66,.20,gold,16)
+def apse(x,R0=1.22,SP=2.02):
+ """blind arch over the altar: deep blue mosaic with gold stars and the great sun, a marble frame"""
+ top=lambda a:SP+sqrt(max(0,R0*R0-a*a));n=26
+ for i in range(n):
+  a0,a1=-R0+2*R0*i/n,-R0+2*R0*(i+1)/n
+  for j in range(22):
+   z=lambda a,t:.98+(top(a)-.98)*t
+   t0,t1=j/22,(j+1)/22;quad('S',shade(('2f4a7e','365489','294272')[(i*5+j*3)%3],.95+.1*((i*7+j*11)%5)/5),[(x+a0,-.05,z(a0,t0)),(x+a1,-.05,z(a1,t0)),(x+a1,-.05,z(a1,t1)),(x+a0,-.05,z(a0,t1))])
+ g=R.Random(8)
+ for i in range(34):
+  a=g.uniform(-R0*.9,R0*.9);z=g.uniform(1.2,SP+R0)
+  if z<top(a)-.10 and hypot(a,z-2.42)>.92:star8(x+a,-.058,z,g.uniform(.035,.07),'f2cf74')
+ sundisc(x,-.06,2.42,.86,'e2b048',24);lathe_dir('G','ffe7a0',[(0,0),(.27,0),(.29,.02),(0,.05)],(x,-.19,2.42),(0,-1,0),24)
+ pts=[(x-R0-.08,1.0),(x-R0-.08,SP)]+[(x-(R0+.08)*cos(t),SP+(R0+.08)*sin(t)) for t in np.linspace(0,pi,25)][1:-1]+[(x+R0+.08,SP),(x+R0+.08,1.0)]
+ swept(ap,[(u,-.08,z) for u,z in pts],.20,.20,'d8c9ab');swept(ap,[(x+(u-x)*.93,-.15,z if z<=SP else SP+(z-SP)*.93) for u,z in pts],.045,.05,gold)
+def temple_corner(high_):
+ if not high_:
+  for i in range(3):slab('S',MARB[i],0,0,.15+i*.30,.68-.05*(i%2),.68-.05*((i+1)%2),.288,.05)
+  slab('S',MARB[2],0,0,.955,.76,.76,.13,.045)
+ else:
+  H=HALL.H;slab('S',MARB[1],0,0,(H+1.0)/2,.50,.50,H-1.0,.07);slab('N',gold,0,0,H-.41,.56,.56,.04,.015);slab('S',PORPH[0],0,0,H-.28,.54,.54,.26,.03);slab('S',MARB[2],0,0,H-.02,.70,.70,.16,.05)
+  lathe('C',TROOF[0],[(.30,.05),(.33,.10),(.30,.19),(.20,.27),(.07,.31),(0,.32)],0,0,H,20);ball('N',gold,0,0,H+.33,.055,1,12,7)
+
+# ---------- item shop ----------
+PALE=['cfc6b4','c2b8a5','d8d0bf','b8ae9b'];BLU=('4a72c0','4068b4','5880cc');BLUD='3c5c8c';CREAM='f0e6cc';SHT=('5c3622','664029','523020');PAN=('b04a30','a8412a','bc5638','9c3c28')
+def shop_low(L,door=None):
+ for a,b in runs(L,door,1.34):
+  slab('W',BLUD,(a+b)/2,T/2+.02,.56,b-a-.02,T-.10,.62,.01);m=max(1,round((b-a)/.62))
+  for i in range(m):slab('S',shade(pick(PALE),rr(.94,1.05)),a+(i+.5)*(b-a)/m,T/2,.125,(b-a)/m-.014,T+.14,.25,.045)
+  n=max(1,round((b-a)/.86));w=(b-a)/n
+  for i in range(n):   # raised panels, painted
+   x=a+(i+.5)*w
+   for y,k in ((-.005,-1),(T+.005,1)):slab('W',BLU[1],x,y,.55,w-.13,.06,.50,.022);slab('W',BLU[2],x,y+k*.03,.55,w-.30,.05,.33,.030)
+  for i in range(n+1):
+   for y in (-.012,T+.012):slab('W',BLU[0],min(max(a+i*w,a+.05),b-.05),y,.56,.10,.085,.62,.016)
+  for y in (-.02,T+.02):slab('W',BLU[0],(a+b)/2,y,.285,b-a,.09,.075,.018);slab('W',BLU[0],(a+b)/2,y,.815,b-a,.09,.07,.018)
+  q=max(1,round((b-a)/2.0))
+  for i in range(q):slab('W',pick(SHT),a+(i+.5)*(b-a)/q,T/2,.90,(b-a)/q-.008,T+.18,.11,.04)
+ if door is not None:jambs(door,PALE)
+def pelmet(cx,w,z,y=-.30,n=9,d=.30):
+ """a little striped awning over a window, as on the front of the shop"""
+ W=w/n
+ for i in range(n):
+  c=CREAM if i%2 else '3a5f94';x=cx-w/2+i*W;low=lambda s:.17*(.45+.55*sqrt(max(0,1-(2*s-1)**2)))
+  grid('N',lambda u,v,c=c:shade(c,1.02-.10*v),lambda u,v,x=x:(x+W*u,-.03+(y+.03)*v,z-d*v**1.25+.012*sin(pi*u)),4,6,two=True)
+  grid('N',lambda u,v,c=c:shade(c,.95-.06*v),lambda u,v,x=x:(x+W*u,y-.004-.01*v,z-d-low(u)*v),6,3,two=True)
+ tube('W',SHT[1],[(cx-w/2-.05,-.05,z+.02),(cx+w/2+.05,-.05,z+.02)],.034,8);tube('N',goldd,[(cx-w/2,y+.005,z-d+.006),(cx+w/2,y+.005,z-d+.006)],.014,6)
+ for k in (-1,1):tube('N',ironc,[(cx+k*w/2,-.03,z-.02),(cx+k*w/2,y+.01,z-d+.005)],.012,5);ball('N',gold,cx+k*(w/2+.07),-.05,z+.02,.046,1,9,6)
+def showwin(cx,r,s,sp,seed=0):
+ """broad window of small square panes in a blue painted frame, the sill set out with goods"""
+ y=T*.62;nx,nz=6,4;g=R.Random(seed)
+ for i in range(nx):
+  for j in range(nz):
+   a,b=cx-r+2*r*i/nx,cx-r+2*r*(i+1)/nx;z0,z1=s+(sp-s)*j/nz,s+(sp-s)*(j+1)/nz;c=g.choice(('ffe39a','ffdf8c','ffeab2','f8d680'))
+   for yy,f in ((y,False),(y+.012,True)):q=[(a,yy,z0),(b,yy,z0),(b,yy,z1),(a,yy,z1)];quad('G',c,q[::-1] if f else q)
+ for i in range(1,nx):slab('W',BLU[0],cx-r+2*r*i/nx,y,(s+sp)/2,.052 if i%2==0 else .030,.075,sp-s,.010)
+ for j in range(1,nz):slab('W',BLU[0],cx,y,s+(sp-s)*j/nz,2*r,.070,.030,.010)
+ for yy in (-.035,T+.01):
+  for k in (-1,1):slab('W',BLU[1],cx+k*(r+.07),yy,(s+sp)/2,.16,.13,sp-s+.20,.028);slab('W',BLU[2],cx+k*(r+.07),yy-(.05 if yy<0 else -.05),(s+sp)/2,.07,.06,sp-s-.10,.018)
+  slab('W',BLU[1],cx,yy,sp+.08,2*r+.36,.15,.17,.03)
+ slab('W',SHT[1],cx,.02,s-.045,2*r+.34,.46,.09,.03);slab('W',BLU[1],cx,-.06,s-.16,2*r+.16,.13,.15,.03)
+ for k in (-1,0,1):beam3((cx+k*r*.8,-.01,s-.34),(cx+k*r*.8,-.17,s-.09),.07,.07,BLU[0],-.03)
+ x=cx-r+.17
+ while x<cx+r-.12:   # what stands on the sill
+  q=g.randrange(5);Y=.02
+  if q==0:jar(x,Y,s,.085,g.uniform(.22,.30),g.choice(('a8562e','5f7a3c','9fb0c4','c9a86a')),.5,1);x+=.24
+  elif q==1:
+   for k in range(2):c=g.choice(('b8322b','3a6fa8','4f8a4a','8a5aa0'));lathe('N',c,[(0,0),(.05,.005),(.062,.06),(.045,.12),(.018,.16),(.018,.21),(.028,.22),(0,.235)],x+k*.13-.03,Y-.02*k,s,12)
+   x+=.31
+  elif q==2:folded(x+.05,Y,s,.24,.20,.17,g.choice(('a83a34','2f4a7a','4f6a3c','d9a838')));x+=.33
+  elif q==3:lathe('N','b8653a',[(0,0),(.06,0),(.085,.12),(.092,.125),(.075,.13),(0,.11)],x,Y,s,14);tufted(x,Y,s+.13,.10,.12,('4f6b2a','5f7d33','6d8a3c'),16,.13,.07,seed+int(x*9));daisy(x,Y-.05,s+.27,.05,g.choice(('d9534a','f0e6d0','e8b83a')));x+=.27
+  else:
+   for k in range(3):slab('P',g.choice(('7a2e2a','2f4a7a','35502f','8a6a24')),x+.02,Y,s+.025+k*.05,.22,.16,.046,.008,g.uniform(-.2,.2))
+   x+=.30
+def shop_high(L,n,skip=(),door=None,deco=None,hang=None,flat=()):
+ """flat = closed bays without a frieze shield"""
+ H=HALL.H;b=bays(L,n);w=L/n;R0,S0,SP=.92,1.42,2.50;wins=[(i,c) for i,c in enumerate(b) if i not in skip];near=lambda x,g=1.5:door is not None and abs(x-door)<g
+ HALL.PLASTER='ebdcb8';HALL.ARCH=0;HALL.DOOR_R,HALL.DOOR_S=1.14,2.36;plaster(L,[(c,R0,S0,SP) for _,c in wins],door,.94,H-.08);HALL.ARCH=.82
+ for i,c in wins:showwin(c,R0,S0,SP,i+int(L*7));pelmet(c,2*R0+.56,2.98)
+ for i in range(n+1):
+  x=-L/2+i*w+(.13 if i==0 else -.13 if i==n else 0)
+  if near(x):continue
+  slab('W',pick(SHT),x,-.045,(H+.94)/2,.23,.19,H-.96,.035);slab('W',pick(SHT),x,T,(H+.94)/2,.23,.13,H-.96,.03);slab('W',BLU[1],x,-.10,1.07,.29,.12,.16,.03);slab('W',BLU[1],x,-.10,H-.66,.31,.14,.10,.03)
+  for k in (-1,1):
+   if (i==0 and k<0) or (i==n and k>0):continue
+   beam3((x+k*.09,-.05,H-1.00),(x+k*.44,-.05,H-.60),.11,.11,pick(SHT),-.07)
+  if 0<i<n:
+   if hang:hang(i,x)
+   else:lantern(x,-.42,2.30,.90,(0,-.28))
+ for i in skip:
+  if deco and not near(b[i],1.6):deco(i,b[i])
+ for x0,x1 in zip([-L/2+(L/round(L/1.1))*k for k in range(round(L/1.1))],[-L/2+(L/round(L/1.1))*(k+1) for k in range(round(L/1.1))]):   # painted frieze: gold lozenges on blue, one in a cream field
+  x=(x0+x1)/2;slab('W',BLUD,x,-.08,H-.42,x1-x0-.01,.17,.36,.012);slab('N',CREAM,x,-.172,H-.42,.66,.025,.235,.012);slab('N','3a5f94',x,-.186,H-.42,.60,.02,.185,.010)
+  for k in (-1,0,1):q=.075 if k==0 else .045;c=x+k*.19;quad('N',gold,[(c,-.199,H-.42-q),(c+q,-.199,H-.42),(c,-.199,H-.42+q),(c-q,-.199,H-.42)])
+ slab('W',SHT[0],0,-.07,H-.17,L-.02,.26,.16,.04);slab('W',SHT[2],0,-.06,H-.64,L-.02,.17,.09,.025);slab('W',SHT[2],0,T/2,H,L-.02,T+.22,.14,.04)
+ m=round(L/.27);q=L/m
+ for r_ in (0,1):   # round pantiles in two courses
+  for i in range(m):x=-L/2+(i+.5)*q;lathe_dir('C',shade(pick(PAN),rr(.95,1.05)),[(0,0),(q*.50,0),(q*.53,.03),(q*.44,.42),(0,.42)],(x,T+.30-.30*r_,H+.05+.11*r_),(0,-1,.38),10)
+ lathe_dir('C',PAN[2],[(0,0),(.105,0),(.11,.02),(.11,L-.06),(0,L-.04)],(-L/2+.02,-.20,H+.31),(1,0,0),12)
+ if door is not None:
+  for k in (-1,1):slab('W',SHT[1],door+k*1.24,T/2,1.70,.24,T+.18,1.52,.035);slab('W',BLU[1],door+k*1.24,-.10,1.08,.30,.10,.18,.03);beam3((door+k*1.14,T/2,1.94),(door+k*.80,T/2,2.34),.13,.16,SHT[0],-.05)
+  slab('W',SHT[0],door,T/2,2.50,2.90,T+.24,.26,.045);pelmet(door,2.9,3.06,n=13)
+def shop_corner(high_):
+ if not high_:
+  for i,(z,h) in enumerate(((0,.30),(.30,.28),(.58,.27))):slab('S',PALE[i],0,0,z+h/2,.60-.06*(i%2),.60-.06*((i+1)%2),h-.012,.05)
+  slab('W',SHT[0],0,0,.90,.66,.66,.12,.04)
+ else:
+  H=HALL.H
+  for i in range(10):h=(H-.30-.96)/10;slab('S',shade(PALE[(i*3)%4],rr(.95,1.04)),0,0,.96+(i+.5)*h,.56-.07*(i%2),.56-.07*((i+1)%2),h-.012,.045)
+  slab('W',SHT[0],0,0,H-.12,.64,.64,.34,.05);slab('W',BLU[1],0,0,H-.34,.60,.60,.10,.03);lathe('C',PAN[0],[(.48,0),(.49,.03),(.30,.12),(0,.17)],0,0,H+.14,12);lathe('W',SHT[1],[(.09,0),(.12,.05),(.05,.10),(.10,.18),(.07,.27),(0,.32)],0,0,H+.28,12)

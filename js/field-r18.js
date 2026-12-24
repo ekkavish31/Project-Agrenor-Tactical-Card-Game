@@ -6,6 +6,7 @@
    After the photographs the 3D scene costs nothing per frame. If WebGL or a file fails, FieldR18.ready stays false and js/field-host.js draws the 2D field as before (same cells, same rules).
    js/field-host.js asks: ground(rot) · sprite(cell, rot) · scenery(rot). */
 import { loadModels } from './town3d/scene.js';
+import { texture3d } from './town3d/fetch3d.js';
 import { makeProps } from './field-r18-props.js';
 
 const L = window.FieldR18Layout, HW = 28 * window.FIELD_K, HH = HW / 2, CELL = 1.592, P = HW * Math.SQRT2 / CELL;   /* CELL = metres per battle cell, so that people and houses keep the size they have to each other in the 3D town · P = field px per metre */
@@ -57,7 +58,7 @@ function snap(x0, y0, w, h, ctx, dx, dy) {
 }
 
 /* ---------- materials ---------- */
-const TL = new THREE.TextureLoader(), tex = async (u, srgb, rep) => { const t = await TL.loadAsync(u); if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; else t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
+const tex = async (u, srgb, rep) => { const t = await texture3d(THREE, u); if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; else t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
 const F = n => '(' + Number(n).toFixed(3) + ')', cx = u => u * CELL;   /* middle of cell u, metres */
 const BED = L.beds.map(u => [cx(u) - CELL / 2, cx(u) + CELL / 2]).reduce((o, b) => { const p = o[o.length - 1]; if (p && Math.abs(p[1] - b[0]) < .01) p[1] = b[1]; else o.push([...b]); return o }, []);   /* neighbouring soil columns become one bed */
 const LANE = { x: -(EDGE + 4.1), w: 1.45 };   /* the cart lane beyond the west fence */

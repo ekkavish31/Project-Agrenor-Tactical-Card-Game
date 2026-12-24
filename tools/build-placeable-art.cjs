@@ -40,7 +40,7 @@ const INTERIOR = {
   'table-round': ['โต๊ะกลม', G.home], 'table-square': ['โต๊ะสี่เหลี่ยม', G.home], stool: ['เก้าอี้สตูล', G.home],
   chair: ['เก้าอี้พนักพิง', G.home], 'table-side': ['โต๊ะข้าง', G.home], 'table-barrel': ['โต๊ะถังไม้', G.inn],
   // sheet 2 · counters, desks, stage, stairs
-  'counter-bar': ['เคาน์เตอร์บาร์', G.inn], 'counter-bar-end': ['เคาน์เตอร์บาร์ (ปลาย)', G.inn], 'counter-shop': ['เคาน์เตอร์ร้านค้า', G.shop], 
+  'counter-bar': ['เคาน์เตอร์บาร์', G.inn], 'counter-bar-end': ['เคาน์เตอร์บาร์ (ปลาย)', G.inn],
   'counter-healer': ['เคาน์เตอร์หมอ', G.healer], 'desk-writing': ['โต๊ะเขียนหนังสือ (ลิ้นชัก)', G.home], 'counter-flap': ['เคาน์เตอร์ (ช่องเปิด)', G.shop],
   // sheet 3 · storage
   crate: ['ลังไม้', G.home], 'crate-stack': ['ลังไม้ซ้อน', G.home], basket: ['ตะกร้า', G.home], trunk: ['หีบเดินทาง', G.bed],
@@ -50,13 +50,13 @@ const INTERIOR = {
   'bench-smith': ['โต๊ะช่างตีเหล็ก', G.forge], 'coal-bin': ['ถังถ่านหิน', G.forge], 'forge-open': ['เตาเผาเปิด', G.forge],
   // sheet 4 · bedroom & rugs
   'bed-single': ['เตียงเดี่ยว', G.bed], 'bed-cot': ['เตียงผ้าใบ', G.bed], footlocker: ['หีบปลายเตียง', G.bed], wardrobe: ['ตู้เสื้อผ้า', G.bed],
-  'rug-3x3': ['พรม 3×3', G.bed], 'rug-4x3': ['พรม 4×3', G.bed], 'rug-runner': ['พรมทางเดิน', G.bed], 
+  'rug-3x3': ['พรม 3×3', G.bed], 'rug-4x3': ['พรม 4×3', G.bed], 'rug-runner': ['พรมทางเดิน', G.bed],
   // sheet 7 · temple
-  altar: ['แท่นบูชา', G.temple], statue: ['รูปปั้นเทพ', G.temple], pew: ['ม้านั่งโบสถ์', G.temple], candelabra: ['เชิงเทียนกิ่ง', G.temple], 'candle-stand': ['เสาเทียน', G.temple],
-  font: ['อ่างน้ำมนต์', G.temple], lectern: ['แท่นอ่านคัมภีร์', G.temple], 'offering-box': ['กล่องถวาย', G.temple], brazier: ['กระถางไฟ', G.temple],
+  statue: ['รูปปั้นเทพ', G.temple], pew: ['ม้านั่งโบสถ์', G.temple], 'candle-stand': ['เสาเทียน', G.temple],
+  'offering-box': ['กล่องถวาย', G.temple], brazier: ['กระถางไฟ', G.temple],
   // sheet 11A · doors & windows
   'door-open': ['ประตูเปิด', G.wall], 'door-closed': ['ประตูปิด', G.wall], 'door-double': ['ประตูคู่', G.wall], 'door-arch': ['ประตูโค้ง', G.wall],
-  'window-casement': ['หน้าต่างบานเปิด', G.wall], 'window-barred': ['หน้าต่างลูกกรง', G.wall], 'window-arched': ['หน้าต่างโค้ง', G.wall], 'window-stained': ['หน้าต่างกระจกสี', G.wall], 'window-shuttered': ['หน้าต่างบานเกล็ด', G.wall],
+  'window-casement': ['หน้าต่างบานเปิด', G.wall], 'window-barred': ['หน้าต่างลูกกรง', G.wall], 'window-arched': ['หน้าต่างโค้ง', G.wall], 'window-shuttered': ['หน้าต่างบานเกล็ด', G.wall],
   // sheet 11B · wall hangings
   'wall-shelf-jars': ['ชั้นแขวนโหล', G.wall], 'wall-shelf-books': ['ชั้นแขวนหนังสือ', G.wall], noticeboard: ['บอร์ดประกาศ (ผนัง)', G.wall], 'banner-long': ['ธงแขวนยาว', G.wall],
   'swords-shield': ['โล่ดาบไขว้', G.wall], antlers: ['เขากวางแขวน', G.wall], 'wall-torch': ['คบไฟผนัง', G.fire], painting: ['ภาพวาด', G.wall],
@@ -67,28 +67,28 @@ const INTERIOR = {
   loom: ['กี่ทอผ้า', G.craft], 'bread-oven': ['เตาอบขนมปัง', G.craft], 'carpenter-bench': ['โต๊ะช่างไม้', G.craft], 'log-pile': ['กองฟืน (ในร่ม)', G.craft], 'writing-desk': ['โต๊ะเขียนหนังสือ (ขนนก)', G.craft],
   'net-rack': ['ราวตากแห', G.craft], millstone: ['โม่หิน', G.craft], 'spinning-wheel': ['ล้อปั่นด้าย', G.craft], 'cook-hearth': ['เตาทำอาหาร', G.craft],
   // sheet 9 · market
-  
+
   'sack-pile': ['กองกระสอบ', G.shop], 'cheese-table': ['โต๊ะชีส', G.shop], 'price-post': ['ป้ายราคา', G.shop],
   // sheet 10 · adventurers' guild
-  'reg-desk': ['โต๊ะลงทะเบียน', G.guild], 'armor-stand': ['หุ่นชุดเกราะ', G.guild], 
-  'map-table': ['โต๊ะแผนที่', G.guild], 'training-dummy': ['หุ่นฝึก', G.guild], 
+  'reg-desk': ['โต๊ะลงทะเบียน', G.guild], 'armor-stand': ['หุ่นชุดเกราะ', G.guild],
+  'map-table': ['โต๊ะแผนที่', G.guild], 'training-dummy': ['หุ่นฝึก', G.guild],
   // sheet 5B · fireplaces & light
   'fireplace-stone': ['เตาผิงหิน', G.fire], 'fireplace-pot': ['เตาผิงแขวนหม้อ', G.fire], 'stove-iron': ['เตาเหล็ก', G.fire], 'fire-tools': ['ชุดเครื่องมือเตาผิง', G.fire],
   'log-basket': ['ตะกร้าฟืน', G.fire], 'fire-pit': ['หลุมไฟ', G.fire],
   // sheet 12 · small things & plants
-  'stew-pot': ['หม้อสตู', G.small], 
+  'stew-pot': ['หม้อสตู', G.small],
   'plant-large': ['ต้นไม้กระถางใหญ่', G.small], 'plant-fern': ['เฟิร์นกระถาง', G.small], 'flower-vase': ['แจกันดอกไม้', G.small],
   // sheet 15 · inn & kitchen
-  'roast-spit': ['เตาย่างหมุน', G.inn], 'kitchen-table': ['โต๊ะครัว', G.inn], 
-  'pot-rack': ['ราวแขวนหม้อ', G.inn], 
+  'roast-spit': ['เตาย่างหมุน', G.inn], 'kitchen-table': ['โต๊ะครัว', G.inn],
+  'pot-rack': ['ราวแขวนหม้อ', G.inn],
   // sheet 16 · library & sage
   'big-bookcase': ['ตู้หนังสือใหญ่', G.sage], 'reading-chair': ['เก้าอี้อ่านหนังสือ', G.sage], 'globe-stand': ['ลูกโลก', G.sage], telescope: ['กล้องดูดาว', G.sage], 'alchemy-table': ['โต๊ะเล่นแร่แปรธาตุ', G.sage],
   'scroll-rack': ['ชั้นม้วนคัมภีร์', G.sage], 'astrolabe-table': ['โต๊ะแอสโตรเลบ', G.sage], 'specimen-cabinet': ['ตู้ตัวอย่าง', G.sage], 'armchair-set': ['ชุดอาร์มแชร์', G.sage],
   // sheet 17 · shop displays (a = shop version, b = second version)
-  'weapon-display': ['ชั้นโชว์อาวุธ', G.shop], 'armor-display': ['ชั้นโชว์เกราะ', G.shop], 'potion-display': ['ชั้นโชว์ยา', G.shop], 'jewel-case': ['ตู้อัญมณี', G.shop], 'tool-stand': ['ขาตั้งเครื่องมือ', G.shop],
-  'cloth-shelf': ['ชั้นผ้า', G.shop], 'rug-barrel': ['ถังม้วนพรม', G.shop], 'pack-rack': ['ราวกระเป๋าเดินทาง', G.shop], 'till-scale': ['ตาชั่ง/ลิ้นชักเงิน', G.shop],
-  'weapon-display-b': ['ชั้นโชว์อาวุธ แบบ 2', G.shop], 'armor-display-b': ['ชั้นโชว์เกราะ แบบ 2', G.shop], 'potion-display-b': ['ชั้นโชว์ยา แบบ 2', G.shop], 'jewel-case-b': ['ตู้อัญมณี แบบ 2', G.shop],
-  'tool-stand-b': ['ขาตั้งเครื่องมือ แบบ 2', G.shop], 'cloth-shelf-b': ['ชั้นผ้า แบบ 2', G.shop], 'rug-barrel-b': ['ถังม้วนพรม แบบ 2', G.shop], 'pack-rack-b': ['ราวกระเป๋า แบบ 2', G.shop], 'till-scale-b': ['ตาชั่ง แบบ 2', G.shop],
+  'weapon-display': ['ชั้นโชว์อาวุธ', G.shop],
+  'cloth-shelf': ['ชั้นผ้า', G.shop], 'pack-rack': ['ราวกระเป๋าเดินทาง', G.shop], 'till-scale': ['ตาชั่ง/ลิ้นชักเงิน', G.shop],
+  'weapon-display-b': ['ชั้นโชว์อาวุธ แบบ 2', G.shop], 'armor-display-b': ['ชั้นโชว์เกราะ แบบ 2', G.shop],
+  'pack-rack-b': ['ราวกระเป๋า แบบ 2', G.shop],
   // sheet 13A · farm
   barn: ['ยุ้งฉาง', G.farm], scarecrow: ['หุ่นไล่กา', G.farm], compost: ['กองปุ๋ยหมัก', G.farm], 'water-trough': ['รางน้ำสัตว์', G.farm], 'hay-bale': ['ฟางอัดก้อน', G.farm],
   'farm-sign': ['ป้ายไร่', G.farm], 'chicken-coop': ['เล้าไก่', G.farm], beehives: ['รังผึ้ง', G.farm], 'farm-well': ['บ่อน้ำไร่', G.farm]
@@ -190,7 +190,7 @@ const OTHER = [
   // whole buildings already drawn for the village (sub-maps can place them as a backdrop)
   [V + 'forge', 'โรงตีเหล็ก', G.bld, 0, .86], [V + 'fountain', 'น้ำพุ', G.town, 0, .86], [V + 'garden-pond', 'สระในสวน', G.town, 0, .86],
   [V + 'healer', 'สถานพยาบาล', G.bld, 0, .86], [V + 'inn', 'โรงเตี๊ยม', G.bld, 0, .86], [V + 'market', 'ตลาด', G.bld, 0, .86],
-  
+
   [V + 'player-house', 'บ้านของเรา', G.bld, 0, .86], [V + 'shop', 'ร้านค้า', G.bld, 0, .86], [V + 'temple', 'วิหาร', G.bld, 0, .86]
 ];
 const CROPS = { cabbage: 'กะหล่ำ', carrot: 'แครอท', herb: 'สมุนไพร', lettuce: 'ผักกาด', potato: 'มันฝรั่ง', pumpkin: 'ฟักทอง', strawberry: 'สตรอว์เบอร์รี', tomato: 'มะเขือเทศ', wheat: 'ข้าวสาลี' };

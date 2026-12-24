@@ -14,6 +14,9 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 const IMG = /\/(assets|data)\/.+\.(png|webp|jpe?g|gif)$/i;
 const stamp = res => { const h = new Headers(res.headers); h.set('x-sw-v', V); return res.blob().then(b => new Response(b, { status: 200, statusText: 'OK', headers: h })) };
+/* v98.1595 · a picture of a 3D scene carries the fingerprint of its content (?v=<10 hex>, js/town3d/fetch3d.js): what is stored under that address is always right, a changed picture has
+   another address, and the copy of the older one is thrown away. A request that wants to ask the server (cache 'reload' or 'no-cache') is never answered from here. */
+const OWN = /[?&]v=[0-9a-f]{10}(&|$)/;
 async function refresh(c, r) {
   try {
     const res = await fetch(r.url, { cache: 'no-cache' });
@@ -28,12 +31,13 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== self.location.origin || !IMG.test(u.pathname)) return;
   e.respondWith((async () => {
-    const c = await caches.open(CACHE), hit = r.cache === 'reload' ? null : await c.match(r.url);   // keyed by URL only (a "?v=" on a picture is ignored by the match key below)
+    const c = await caches.open(CACHE), ask = r.cache === 'reload' || r.cache === 'no-cache', hit = ask ? null : await c.match(r.url);   // keyed by the whole address
     /* v98.866 · first ask under a NEW version: wait a moment for the re-check (usually a tiny 304) so a picture edited on another computer shows
        on THIS load, not the next one · slow network → the stored copy after 1.2 s (the re-check still finishes in the background) */
+    if (hit && OWN.test(u.search)) return hit;
     if (hit) { if (hit.headers.get('x-sw-v') === V) return hit; const p = refresh(c, r); e.waitUntil(p); const fresh = await Promise.race([p, new Promise(ok => setTimeout(() => ok(null), 1200))]); return fresh || hit }
     const res = await fetch(r);
-    if (res.ok && res.status === 200) e.waitUntil(stamp(res.clone()).then(s => c.put(r.url, s)).catch(() => {}));
+    if (res.ok && res.status === 200) e.waitUntil(stamp(res.clone()).then(async s => { if (OWN.test(u.search)) for (const k of await c.keys(u.origin + u.pathname, { ignoreSearch: true })) if (k.url !== r.url && OWN.test(new URL(k.url).search)) await c.delete(k); await c.put(r.url, s) }).catch(() => {}));
     return res
   })())
 });
