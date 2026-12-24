@@ -74,15 +74,55 @@ function piecesMaterial(old) {
   m.customProgramCacheKey = () => old.customProgramCacheKey() + '|pieces'; return m;
 }
 
+/** 24 Dec 2026 · user: "เฉดสีหลังคาและอาคาร ให้มีอาณาจักรละ 2-3 สี และแต่ละสีหลากเฉด เพื่อให้ดูหลากหลายแต่ไม่หลุดธีม". Every home of a realm outside
+    Talchor takes one of the realm's three roof colours (the first one most often), its walls one of three where the wall is one material (brick, logs,
+    lime-wash; painted boards and clay are coloured in the model), and then its own shade: lighter or darker, warmer or cooler. Two homes of one model
+    differ too. The choice comes from where the house stands, so it is the same on every visit. Public buildings keep the realm's first colour. */
+const HOUSE = {   // atlas parts: 0 paint and lime, 1 slate and tile, 2 stone and brick, 4 wood and straw
+  nul: { roof: ['52688a', '4a4849', '65786a'], on: 'float(part==1.)*up', wall: ['6b4c38', '9a7148', '85807a'], wallOn: 'float(part==4.)*smoothstep(.035,.06,l)*(1.-up)' },
+  nir: { roof: ['5f918b', '4f7690', '8a9478'], on: 'float(part==1.)*high' },
+  nol: { wall: ['c6a274', 'd6c5a4', 'b88a70'], wallOn: 'float(part==2.)' },
+  ura: { roof: ['e4c070', 'e8d8ac', 'ab9b7c'], on: 'float(part==4.)*high*smoothstep(.17,.24,l)' },
+  pal: { roof: ['5d7388', '52575e', '5f7c78'], on: 'float(part==1.)*up', wall: ['f1eee6', 'f0dcb0', 'cfdcdf'], wallOn: 'float(part==0.)*smoothstep(.45,.6,l)*(1.-up)' },
+};
+const LIGHT = { roof: [.18, .08], wall: [.10, .05] };   // ± light, ± warmth
+function shadeHouses(THREE, m, realm) {
+  const prior = m.onBeforeCompile, key = m.customProgramCacheKey(), H = HOUSE[realm] || {}, lum = c => c.r * .3 + c.g * .6 + c.b * .1;
+  // the colour of the part becomes the chosen one; light and dark inside it (each tile, the soft shade under the eaves) stays
+  const paint = (list, on, pick) => { if (!list) return ''; const C = list.map(h => new THREE.Color('#' + h)), mean = C.reduce((n, c) => n + lum(c), 0) / 3;
+    const v = c => { const k = (1 + (lum(c) / mean - 1) * .75) / lum(c); return `vec3(${[c.r * k, c.g * k, c.b * k].map(x => x.toFixed(4))})` };
+    return `{vec3 T=${pick}<-.1?${v(C[0])}:${pick}<.45?${v(C[1])}:${v(C[2])};diffuseColor.rgb*=mix(vec3(1.),T*l/max(vColor.rgb,vec3(.01)),.88*${on});}` };
+  m.onBeforeCompile = (sh, r) => {
+    prior.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vShade;varying vec2 vPick;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      {vec2 at=modelMatrix[3].xz;
+      #ifdef USE_INSTANCING
+       at+=instanceMatrix[3].xz;
+      #endif
+      vec2 k=mod(floor(at*2.+.5),289.);vShade=fract(sin(vec4(dot(k,vec2(12.99,78.23)),dot(k,vec2(39.35,11.13)),dot(k,vec2(73.16,52.24)),dot(k,vec2(27.17,61.83))))*4375.85)*2.-1.;
+      vPick=fract(sin(vec2(dot(k,vec2(17.31,43.77)),dot(k,vec2(58.09,23.41))))*3571.37)*2.-1.;}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vShade;varying vec2 vPick;')
+      .replace('vec3 base=diffuseColor.rgb,aged=base;', `{float l=dot(vColor.rgb,vec3(.3,.6,.1)),high=smoothstep(2.2,2.6,vPatina.y),up=high*smoothstep(-.05,.2,vPatinaN.y);
+        ${paint(H.roof, H.on, 'vPick.x')}${paint(H.wall, H.wallOn, 'vPick.y')}}
+      vec3 base=diffuseColor.rgb,aged=base;`)
+      .replace('#include <lights_physical_fragment>', `{
+      float roof=smoothstep(.12,.42,vPatinaN.y)*smoothstep(2.4,3.,vPatina.y),pale=smoothstep(.42,.72,dot(diffuseColor.rgb,vec3(.3,.6,.1)));
+      vec2 a=mix(vShade.zw*vec2(${LIGHT.wall}),vShade.xy*vec2(${LIGHT.roof}),roof)*(1.-.6*pale);
+      diffuseColor.rgb*=(1.+a.x)*vec3(1.+a.y,1.,1.-a.y);}
+      #include <lights_physical_fragment>`);
+  };
+  m.customProgramCacheKey = () => key + '|shade-' + realm; return m;
+}
+
 /** where loadModels (scene.js) finds a model: the clay version if there is one */
 export const clayUrl = (n, url) => PIECES.includes(n) ? { ...url, glb: PIECES_DIR + n + '.clay.gz', ...(REALM.includes(n) && { site: PIECES_DIR + n + '.site.json' }) } : url;   // a realm building has its chimneys, lanterns and banners in other places than its low-setting model; same walls and doors
 
 /** after r18.materials(): the clay models get the town's wall material in its clay form */
 export function sculptPieces(THREE, MODELS) {
-  let wall = null, clay = null; const all = Object.values(MODELS);
+  let wall = null, clay = null; const home = {}, realmOf = n => n.match(/^building-(nul|nir|nol|ura|pal)-/)?.[1] || 'town'; const all = Object.values(MODELS);
   for (const m of all) m.traverse(o => { if (o.isMesh && /^TalChor/.test(o.material.name)) wall ??= o.material });
   if (!wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) wall ??= o.material });   // a battle field can have clay models only
-  if (wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) o.material = clay ??= piecesMaterial(wall) });
+  if (wall) for (const [n, m] of Object.entries(MODELS)) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) o.material = REALM.includes(n) ? home[realmOf(n)] ??= shadeHouses(THREE, piecesMaterial(wall), realmOf(n)) : clay ??= piecesMaterial(wall) });
 }
 
 /** small pressed pieces: add(x, y, z, [rx, ry, rz], lean, turn, colour) … mesh(S) */

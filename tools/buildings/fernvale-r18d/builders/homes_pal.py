@@ -4,7 +4,7 @@ each home has its own shape, wash and slate tone, shutter paint and the things o
 from realm_pal import *
 import realm_pal as N
 WASH={'white':'f1eee6','cream':'f3e3bd','sea':'cfdde2','shell':'eecfbe','stone':'d9d3c4'}
-SLATE={'blue':('586b80 62768a 4f6175 6c8196 5d7084','4b5c6e 586b80 667a8f 3d4b5a'),'slate':('4d555e 58616b 434b53 656f79 525b64','3d454d 4d555e 58616b 2f363d'),'green':('5a736c 657f78 4f675f 728d85 5f7972','4a605a 5a736c 657f78 3b4d48'),'violet':('65647c 706f88 5a596f 7d7c96 6a6982','53526a 65647c 706f88 434256')}
+SLATE={'blue':('586b80 62768a 4f6175 6c8196 5d7084','4b5c6e 586b80 667a8f 3d4b5a'),'slate':('4d555e 58616b 434b53 656f79 525b64','3d454d 4d555e 58616b 2f363d'),'green':('587178 637d84 4d656c 708a91 5d767d','495e65 587178 637d84 3b4c52'),'violet':('5d667d 687189 525b70 757e97 626b82','4d566a 5d667d 687189 3f4656')}
 def coat(wash,slate_,shut):
  N.W=lime(WASH[wash])[0];slates(*SLATE[slate_]);BL[:]=paint(*shut);return N.W
 def footprint(*bs):

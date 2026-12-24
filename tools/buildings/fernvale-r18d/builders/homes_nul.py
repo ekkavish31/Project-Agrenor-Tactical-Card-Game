@@ -5,7 +5,7 @@ from realm_nul import *
 import realm_nul as N
 LOGS={'brown':('6b4c38','765540','604432','80604a'),'honey':('a87a4a','b58654','9a6e40','c09262'),'grey':('8c867c','989287','7f796f','a39d92'),'tar':('4a3a30','54433a','413228','5e4c42')}
 SLATE={'blue':('4c5560 565f6b 454d58 606a76 515a66','3e4650 4a535f 565f6b 303740'),'char':('45464a 505156 3c3d41 5b5c61 4a4b50','35363a 45464a 505156 2a2b2e'),
- 'plum':('5e5262 695c6d 534858 75677a 645768','4a4050 5e5262 695c6d 3a3240'),'moss':('566358 616e62 4c584e 6c7a6d 5b685c','445046 566358 616e62 343e36')}
+ 'plum':('53535f 5d5d6a 494a55 686876 585864','42434e 53535f 5d5d6a 34353e'),'moss':('505b5c 5a6666 475152 657171 556061','3f494a 505b5c 5a6666 323a3b')}
 def coat(log_,slate_,shut):LOG[:]=timber(*LOGS[log_]);slates(*SLATE[slate_]);CR[:]=paint(*shut)
 def footprint(*bs):
  axis()
