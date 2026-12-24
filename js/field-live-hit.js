@@ -14,6 +14,7 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
      light = colour of its light on the place · p = dark, middle, hot colour · spark = first and last colour · fall = pull on the sparks (below 0 they rise) · n = share of sparks, chips, dust */
   const ELEMENT = {
     fire: { how: 0, light: [6.4, 2.3, .42], p: [[.34, .02, .002], [1.5, .24, .015], [2.7, 1.55, .42]], spark: [[1, .66, .18], [1, .30, .02]], fall: 3.4, n: [1.35, 1, 1] },
+    blackfire: { how: 0, light: [2.6, .55, 3.6], p: [[.05, .004, .08], [.60, .10, 1.1], [1.7, .34, .60]], spark: [[.66, .34, 1], [1, .16, .10]], fall: 3.4, n: [1.35, 1, 1] },
     ice: { how: 1, light: [1.5, 3.3, 5.2], p: [[.10, .22, .38], [.36, .78, 1.2], [1.3, 1.8, 2.2]], spark: [[.86, .97, 1], [.40, .74, 1]], fall: 5, n: [1.2, .7, .7] },
     water: { how: 2, light: [.7, 2.1, 3.8], p: [[.02, .08, .16], [.12, .48, .9], [.9, 1.5, 1.9]], spark: [[.80, .95, 1], [.28, .62, .92]], fall: 9, n: [1.7, .45, .35] },
     lightning: { how: 3, light: [3.4, 3.9, 6.6], p: [[.10, .12, .4], [.7, .85, 2.2], [2.2, 2.3, 2.8]], spark: [[.94, .96, 1], [.46, .54, 1]], fall: 2.4, n: [1.5, 1.1, .8] },
@@ -28,7 +29,7 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
   };
   /* the people's own moves: [element, level of the answer] (js/vfx-sig-gl.js, js/vfx-ally-gl.js) */
   const OWN = { sigLightM: ['steel', 2], sigHeavyM: ['steel', 4], sigLightF: ['holy', 2], sigHeavyF: ['holy', 4], allyTwin: ['steel', 1], allyAxe: ['earth', 3], allyAim: ['steel', 2], allyShade: ['dark', 2], allySnare: ['nature', 2] };
-  const kindOf = e => { const o = OWN[e.kind], el = ELEMENT[o ? o[0] : e.kind]; return el && { el, F: LEVEL[o ? o[1] : e.level || 2] || LEVEL[2] } };
+  const kindOf = e => { const o = OWN[e.kind], el = ELEMENT[o ? o[0] : e.black ? 'blackfire' : e.kind]; return el && { el, F: LEVEL[o ? o[1] : e.level || 2] || LEVEL[2] } };
   Object.assign(u, { hit: { value: new THREE.Vector4() }, lev: { value: new THREE.Vector4(1, 3, 1, 1.2) }, col: { value: new THREE.Vector4() }, spread: { value: 0 }, how: { value: 0 }, lc: { value: new THREE.Vector3() }, p0: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() } });
   const COMMON = `uniform vec4 hit,lev,col;uniform float spread,how;uniform vec3 lc,p0,p1,p2;
     float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}

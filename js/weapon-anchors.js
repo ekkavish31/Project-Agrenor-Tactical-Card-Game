@@ -52,6 +52,12 @@
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
     if (sw) { const flipF = v => v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}; dirs.NW ||= {...sw}; dirs.NE ||= {...sw, x:1-sw.x, a:-sw.a, ...flipF(sw)}; }
   }
+  /* v98.1603 · Ren's own pictures hold a BOW in the front fist: upright, the string toward him (facing left the picture is turned round, as for the lead) — before, it floated over his head (user 24 Dec 2026: "ธนูแต่ไม่ถือธนู") */
+  { const B = (se, ne) => ({ SE: { x: se[0], y: se[1], a: 0, layer: 'over' }, SW: { x: 1 - se[0], y: se[1], a: 180, layer: 'over' }, NE: { x: ne[0], y: ne[1], a: 6, layer: 'under' }, NW: { x: 1 - ne[0], y: ne[1], a: 174, layer: 'under' } });
+    DEFAULTS.ren = { windup: B([.70, .45], [.69, .54]), strike: B([.765, .51], [.77, .33]) } }
+  /* v98.1603 · 'strike-point' = the strike picture with a weapon that is AIMED (staff, spear, rapier, knife), not swung: it runs on along the forearm.
+     The female lead's rear strike arm reaches up toward the enemy, and the slash angle (100) bent a staff down at the fist (user 24 Dec 2026: "ไม้เท้าเพี้ยน หักลงเฉย"). */
+  DEFAULTS['hero-female']['strike-point'] = { NE: { ...DEFAULTS['hero-female'].strike.NE, a: 70 } };
   let cache = null, raw = null;
   const user = () => { let r = null; try { r = localStorage.getItem(KEY) } catch (e) { } if (r !== raw || !cache) { raw = r; try { cache = JSON.parse(r || '{}') || {} } catch (e) { cache = {} } } return cache };
   const find = (src, c, p, d) => src?.[c]?.[p]?.[d];
