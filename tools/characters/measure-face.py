@@ -3,7 +3,7 @@
   python3 tools/characters/measure-face.py [id ...]          points come from face-points.json next to this file
 
 face-points.json: { id: { lead, body, eyes: [[x, y], [x, y]], chin: [x, y], cheek, ear, earMid: [x, y], whole? } }   unit = pixels at the size drawn in the game
-  lead    hero-male | hero-female, the one to compare with · body = slim | sturdy | muscular | dwarf (for the reader)
+  lead    hero-male | hero-female, the one to compare with · body = slim | sturdy | muscular | dwarf (for the reader) · null = not measured
   eyes    middle of the far eye (left in the picture), then of the near eye · chin = lowest point of the jaw (guess it under a beard)
   cheek   x of the far edge of the face at eye level · ear = x of the front edge of the near ear · earMid = middle of that ear
   whole   whole head (top of the hair to the chin) as a share of the standing height, e.g. 0.19 · null when a hat hides the top
