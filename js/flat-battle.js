@@ -193,19 +193,19 @@
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
   const monster = st => monsters(st).find(alive) || monsters(st)[0];
   const actor = st => st.turn === 'hero' ? hero(st) : (st.cur && alive(st.cur) ? st.cur : monster(st));
-  const opponents = (st, u) => st.units.filter(x => x.side !== u.side && alive(x));
+  const opponents = (st, u) => st.units.filter(x => x.side !== u.side && alive(x) && !(x.prop && u.id !== 'hero' && st.turn !== 'ally'));   /* v98.1587 · a standing roof timber (prop): only the player's own hands strike it */
   /* nearest living opponent (falls back to any opponent so old callers still get a unit) */
   const foe = (st, u) => opponents(st, u).sort((a, b) => dist(u, a) - dist(u, b))[0] || st.units.find(x => x.side !== u.side);
   /* v97.22 · win conditions beyond a rout (st.obj): survive N turns · escape (the hero reaches an exit cell) · defend a cell for N turns
      (a foe standing on it = lost) · leader (only the marked leader has to fall). A rout always wins too. */
   const OBJ_TEXT = { rout: 'ล้มศัตรูทั้งหมด', survive: 'อยู่รอดให้ครบ {n} เทิร์น', escape: 'พาตัวเอกไปถึงทางออก (ช่องเขียว)', defend: 'ป้องกันจุดสีทอง {n} เทิร์น', leader: 'ล้มหัวหน้า', boss: 'ล้ม{boss}' };
-  const objText = st => (OBJ_TEXT[st.obj?.type || 'rout'] || OBJ_TEXT.rout).replace('{n}', st.obj?.turns || '').replace('{boss}', st.units?.find(u => u.boss && u.side === 'monster')?.name || 'หัวหน้า');
+  const objText = st => st.obj?.text || (OBJ_TEXT[st.obj?.type || 'rout'] || OBJ_TEXT.rout).replace('{n}', st.obj?.turns || '').replace('{boss}', st.units?.find(u => u.boss && u.side === 'monster')?.name || 'หัวหน้า');
   function checkOutcome(st) {
     if (st.outcome) return st.outcome; const o = st.obj;
     if (!alive(hero(st))) st.outcome = 'lose';
     else if (o?.type === 'defend' && o.cells?.some(c => monsters(st).some(m => alive(m) && m.u === c.u && m.v === c.v))) st.outcome = 'lose';
     else if (o?.type === 'boss') { if (!monsters(st).some(m => m.boss && alive(m))) st.outcome = 'win' }   /* v98.492 · set-piece boss scenes: the boss falling ends it (its roots and wave units do not have to be cleared) */
-    else if (!monsters(st).some(m => alive(m) && !m.mystery) && !(st.rules?.pending?.(st))) st.outcome = 'win';   /* v98.573 · the odd goat (Mip) never has to be cleared */   /* v98.492 · a set-piece with waves still to come is not won yet */
+    else if (!monsters(st).some(m => alive(m) && !m.mystery && !m.prop) && !(st.rules?.pending?.(st))) st.outcome = 'win';   /* v98.573 · the odd goat (Mip) never has to be cleared */   /* v98.492 · a set-piece with waves still to come is not won yet */
     else if (o?.type === 'leader' && !monsters(st).some(m => m.leader && alive(m))) st.outcome = 'win';
     else if ((o?.type === 'survive' || o?.type === 'defend') && st.turns > o.turns) st.outcome = 'win';
     else if (o?.type === 'escape' && o.cells?.some(c => c.u === hero(st).u && c.v === hero(st).v)) st.outcome = 'win';
@@ -217,7 +217,7 @@
   /* v98.1322 · E5 field tiles (st.tiles 'u,v' → { k: 'fire' | 'ice' | 'stone', t: rounds left }): stone = a pillar (blocked) · ice = slippery (slow ground) · fire = burns whoever starts a turn on it.
      They count down at the start of every round (beginHeroTurn) and are gone at 0. */
   const tileAt = (st, u, v) => st.tiles?.[u + ',' + v] || null;
-  function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const T = st.tiles && st.tiles[u + ',' + v]; if (T) { if (T.k === 'stone') return 'blocked'; if (T.k === 'ice') return 'slow' } const k = st.kindAt(u, v); return KINDS[k] ? k : 'normal' }
+  function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const T = st.tiles && st.tiles[u + ',' + v]; if (T) { if (T.k === 'stone') return 'blocked'; if (T.k === 'ice') return 'slow'; if (T.k === 'rubble') return 'cover' } const k = st.kindAt(u, v); return KINDS[k] ? k : 'normal' }
   function setTile(st, u, v, k, t) { if (!insideCell(st, u, v) || st.kindAt(u, v) === 'blocked') return false; (st.tiles ||= {})[u + ',' + v] = { k, t }; return true }
   /* a block costs as much as its worst cell (any blocked cell blocks it) */
   const cost = (st, u, v, f = st.fp || 1) => { if (f < 2) return KINDS[kind(st, u, v)].cost; let c = 0; for (let i = 0; i < f; i++) for (let j = 0; j < f; j++) c = Math.max(c, KINDS[kind(st, u + i, v + j)].cost); return c };
@@ -459,7 +459,14 @@
   /* one AI unit (monster or companion): pick the opponent it can reach soonest (terrain-aware), walk toward it within its own move points
      (a ranged unit stops as soon as the target is in range), then hit it if in range. Returns animation steps. */
   /* หินถล่ม slows: the next move of a slowed unit is 2 points shorter */
-  function aiAct(st, u) { if (!u?.slowed) return aiActCore(st, u); const m = u.move; u.move = Math.max(1, m - 2); u.slowed = 0; try { return aiActCore(st, u) } finally { u.move = m } }
+  /* v98.1586 · a companion standing on ground that is about to be struck (scene warnings 'lash' / 'fall') steps off it first, to a cell it can still fight from if there is one */
+  const warned = (st, u, v) => { const k = tileAt(st, u, v)?.k; return k === 'lash' || k === 'fall' };
+  function stepClear(st, u) {
+    if (u.side !== 'hero' || !alive(u) || u.stun || !st.tiles || !warned(st, u.u, u.v)) return null; let best = null;
+    const r = reach(st, u, u.move); for (const e of r.values()) { if (e.cost === 0 || warned(st, e.u, e.v)) continue; const n = opponents(st, u).filter(t => dist(e, t) <= u.range).length, sc = e.cost - (n ? 6 : 0); if (!best || sc < best.sc) best = { sc, e } }
+    if (!best) return null; const path = pathTo(r, best.e), pv = path[path.length - 2] || u; u.face = faceOf(pv, best.e); u.u = best.e.u; u.v = best.e.v; return { unit: u, type: 'move', path } }
+  function aiAct(st, u) { const s = stepClear(st, u); if (!s) return aiAct0(st, u); const m = u.move; u.move = 0; try { return [s, ...aiAct0(st, u)] } finally { u.move = m } }
+  function aiAct0(st, u) { if (!u?.slowed) return aiActCore(st, u); const m = u.move; u.move = Math.max(1, m - 2); u.slowed = 0; try { return aiActCore(st, u) } finally { u.move = m } }
   function aiActCore(st, u) {
     const steps = [], opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
     if (u.stun) { u.stunBy = null; u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
@@ -524,7 +531,7 @@
        · else: ground slam (everyone within 2 cells, +30 % on lower ground) — when nothing fits, the boss just fights normally */
   function bossTurn(st, u, steps) {
     st.actor = u;
-    if (!u.enraged && u.hp <= u.maxHp * .5) { u.enraged = true; u.atk = Math.round(u.atk * 1.25); u.move = (u.move || 3) + 1; st.log.push(u.name + ' คลั่ง! พลังโจมตีเพิ่มขึ้น'); steps.push({ unit: u, type: 'phase' }) }
+    if (!u.enraged && u.hp <= u.maxHp * .5) { u.enraged = true; u.atk = Math.round(u.atk * 1.25); if (u.move !== 0) u.move = (u.move || 3) + 1;   /* 0 = rooted, stays put */ st.log.push(u.name + ' คลั่ง! พลังโจมตีเพิ่มขึ้น'); steps.push({ unit: u, type: 'phase' }) }
     u.bossT = (u.bossT || 0) + 1;
     if (u.bossT % 3 === 2) { st.log.push(u.name + ' กำลังรวบรวมพลัง…'); steps.push({ unit: u, type: 'charge' }); return false }
     if (u.bossT % 3 !== 0) return false;
@@ -969,7 +976,7 @@
   /* ---------- v97 · Auto: the next thing the hero should do this turn ({type:'combat'|'moveCard'|'walk'|'end', …}) ---------- */
   function autoPlan(st) {
     if (!st.cards || st.outcome || st.turn !== 'hero') return { type: 'end' };
-    const h = hero(st), foes = opponents(st, h); if (!foes.length) return { type: 'end' };
+    const h = hero(st), foes = opponents(st, h).filter(x => !x.prop); if (!foes.length) return { type: 'end' };
     const TD = deckLib(), left = crystals(st), hand = st.deck.combat.hand;
     { /* v98.1332 · staff team cards: buff before the hit when an ally stands close · team heal / shield when someone near is hurt */
       const near = r => st.units.filter(u => u.side === h.side && alive(u) && dist(u, h) <= r.aura.r), auraAt = test => hand.findIndex((c, k) => { const r = CARD[c.id]; return r?.aura && test(r, near(r)) && !combatBlock(st, k) });

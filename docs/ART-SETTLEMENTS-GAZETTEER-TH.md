@@ -131,7 +131,7 @@
 - **ภาพที่ต้องเจน:** `BUILDING: garrison barracks — town — long two-storey stone barracks with a slate roof, small windows, a covered weapon rack porch, blue banner, 4x2 tiles` · `BUILDING: supply depot — town — stone storehouse with wide doors and stacked crates, 3x2 tiles`
 
 ## ธอร์นวอตช์ — `thornwatch` · ค่ายสมาคม [C]
-- **ที่ตั้ง:** ปากช่องเขาตะวันออก จุดพักก่อนเข้าป่าใหญ่ [C] · biome `forest`
+- **ที่ตั้ง:** เชิงเขาตะวันออก หน้าปากอุโมงค์เหมืองโบราณ จุดพักก่อนเข้าป่าใหญ่ [C] · biome `forest`
 - **ผู้ปกครอง:** ผู้ดูแลค่ายของสมาคม [G] — สมาคมดูแลเฉพาะค่าย ไม่ได้เป็นเจ้าของป่า [G]
 - **คำหลัก:** ขอบโลกที่รู้จัก ผจญภัย ตื่นตัว
 - **layout:** `camp` · **ขอบ:** `palisade` [G "ค่ายรั้วไม้"] + หอดูมุม
