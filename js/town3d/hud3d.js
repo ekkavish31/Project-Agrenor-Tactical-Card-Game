@@ -40,7 +40,7 @@ export function makeHud3D(page) {
   const $ = id => document.getElementById(id), el = (tag, props) => Object.assign(document.createElement(tag), props);
   { const c = el('style', { id: 'hud3dCss', textContent: CSS }); document.head.append(c) }
   const title = el('header', { id: 'hud3dTitle', innerHTML: '<small></small><h1></h1>' }); title.querySelector('small').textContent = page.kicker; title.querySelector('h1').textContent = page.title; document.body.append(title);
-  const help = el('div', { id: 'hud3dHelp', textContent: 'คลิกถนนเพื่อเดิน · คลิกสถานที่เพื่อเดินไปทางเข้า · Q / R หมุนแผนที่ · หมุนล้อเพื่อซูม' }); document.body.append(help);
+  const help = el('div', { id: 'hud3dHelp', textContent: 'คลิกถนนเพื่อเดิน · คลิกสถานที่เพื่อเดินไปทางเข้า · ลากฉากเพื่อหมุนกล้อง · หมุนล้อเพื่อซูม' }); document.body.append(help);
   const cancel = el('button', { id: 'walkCancel', type: 'button', textContent: 'หยุดเดิน · Esc', hidden: true }); cancel.onclick = () => { page.stop(); page.status('หยุดเดินแล้ว'); cancel.hidden = true }; document.body.append(cancel);
   const toastEl = el('div', { id: 'townToast' }); document.body.append(toastEl);
   let toastTimer = 0;
