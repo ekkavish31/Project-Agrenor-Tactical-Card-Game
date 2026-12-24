@@ -42,6 +42,26 @@ const PLANS = { convoyPass: {
   'ยึดเวที': [{ u: 4, v: 1, wait: 5 }, '*'],
   'รอในซอกแผง': [{ u: -4, v: 2, wait: 5 }, '*'],
   'ล้มหมาก่อน': ['*wolf', '*'] },
+ rootHall: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกลำต้นทันที': ['boss'],
+  'โค่น + หลบแนวฟาด': { go: ['boss'], dodge: 1, allies: 'charge' },
+  'ตัดรากหน้า 1 เส้น แล้วโค่น + หลบ': { go: ['rootA', 'boss'], dodge: 1 },
+  'ตัดรากคู่หน้า แล้วโค่น + หลบ': { go: ['rootA', 'rootB', 'boss'], dodge: 1 },
+  'ค้ำแทนราก เหนือ → กลาง → ใต้': [{ u: -1, v: -4, spot: 1 }, { u: 2, v: 0, spot: 1 }, { u: -1, v: 4, spot: 1 }, 'boss'],
+  'ค้ำแทนราก กลางก่อน': [{ u: 2, v: 0, spot: 1 }, { u: -1, v: -4, spot: 1 }, { u: -1, v: 4, spot: 1 }, 'boss'] },
+ shedSiege: {
+  'ตีตัวใกล้สุด': ['*'],
+  'อุดประตูใต้': [{ u: 0, v: 0, wait: 7 }, '*'],
+  'อุดผนังตะวันออก': [{ u: 2, v: -1, wait: 7 }, '*'] },
+ mouthProp: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ค้ำใกล้ก่อน': { loop: 1, go: [{ u: 3, v: -3, spot: 1 }, { u: 3, v: 3, spot: 1 }, { u: -1, v: 3, spot: 1 }, { u: -1, v: -3, spot: 1 }, '*'] },
+  'ค้ำปากทางก่อน': { loop: 1, go: [{ u: -1, v: -3, spot: 1 }, { u: -1, v: 3, spot: 1 }, { u: 3, v: 3, spot: 1 }, { u: 3, v: -3, spot: 1 }, '*'] } },
+ railHall: {
+  'ตีตัวใกล้สุด': ['*'],
+  'หักไม้กลางโถงก่อน': { go: ['pA', '*'], dodge: 1 },
+  'ตั้งรับที่ปากทาง': { go: [{ u: -3, v: 0, wait: 4 }, '*'], dodge: 1 } },
  ruinHut: {
   'ตีตัวใกล้สุด': ['*'],
   'ตั้งรับในกระท่อม': [{ u: -2, v: 0, wait: 6 }, '*'],
@@ -50,7 +70,7 @@ const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดช่องประตู': [{ u: 0, v: 2, wait: 6 }, '*'],
   'ยืนบนเชิงเทิน': [{ u: -4, v: 3, wait: 6 }, '*'],
-  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[ID] || { 'ตีตัวใกล้สุด': ['*'] };
+  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;
@@ -66,16 +86,19 @@ function start(lv, at) {
   const st = B.create({ bounds: { u0: -SC.R, v0: -SC.R, u1: SC.R, v1: SC.R }, kindAt: (u, v) => SP.cell(SC, u, v).k, levelAt: (u, v) => SP.cell(SC, u, v).level, cards: true, ct: true, rng, deckConfig: deck(lv), objective: { ...SC.obj },
     hero: { ...SC.hero, hp: g.maxHp, maxHp: g.maxHp, el: 'earth', stamina: bh.st, stMax: bh.stMax, power: bh.power, spell: bh.spell, crit: bh.crit, armor: bh.armor },
     allies: ['kier', 'bram', 'luna'].slice(0, n).map((k, i) => { const a = ALLY[k], hp = a.hp + 4 * (lv - 2); return { key: k, name: k, hp, maxHp: hp, atk: a.atk + lv - 2, armor: a.def || 0, move: a.move, range: a.range, el: a.el, order: 'charge', ...SC.allies[i], ...(at?.[i] && SP.walk(SC, at[i].u, at[i].v) ? at[i] : {}) } }),
-    monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, hold: e.hold || 0, stay: !!e.stay, post: e.post || null })) });
+    monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null })) });
+  for (const e of SC.enemies) if (e.fp > 1) { const u = st.units.find(x => x.sceneId === e.id); if (u) u.fp = e.fp }   /* a boss drawn ≥ 1.5× fills a block in the game too (js/town-battle.js BIG_SCALE) */
   for (const u of st.units) if (u.side === 'monster') { u.speed = Math.max(5, Math.min(10, 5 + (u.move || 3))); u.ct = u.ct ?? u.speed * 3 } else if (u.id !== 'hero') { u.speed = 8; u.ct = 40 }
-  let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) });
+  let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) });
   return st }
 function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
-  const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
-  const goal = () => { for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
+  const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st).filter(m => !m.prop)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
+  const goal = () => { if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
   for (let t = 0; t < 40 && !st.outcome; t++) {
     stuck++; const g0 = goal(), at0 = h.u + ',' + h.v; for (const a of B.allies(st)) a.order = P0.allies || (jam >= 2 /* boxed in by the companions: send them off, as a player would */ || g0 === '*' || (typeof g0 === 'string' && find(g0) && (find(g0).boss && plan.length > 1 || B.dist(find(g0), h) <= 4)) ? 'charge' : 'follow');
+    const bad = (u, v) => P0.dodge && /^(lash|fall)$/.test(B.tileAt(st, u, v)?.k || '');   /* dodge: step off announced cells first, never walk onto them */
+    if (bad(h.u, h.v)) { const m = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[a[0].id].move - D.MOVE[b[0].id].move)[0]; if (m) { B.playMove(st, m[1]); const foe = typeof g0 === 'string' && find(g0), safe = [...B.reach(st, h, st.mp).values()].filter(e => !bad(e.u, e.v)).sort((a, b) => foe ? B.dist(a, foe) - B.dist(b, foe) || a.cost - b.cost : a.cost - b.cost)[0]; if (safe) B.move(st, { u: safe.u, v: safe.v }) } }
     for (let k = 0; k < 8 && B.crystals(st) && !st.outcome; k++) {
       const g = goal(), foe = typeof g === 'string' ? find(g) : null; st.target = foe ? foe.id : null;
       let best = -1, bv = 5; st.deck.combat.hand.forEach((c, i) => { if (!c || B.combatBlock(st, i)) return; const r = B.CARD[c.id]; let v; if (r.self) v = r.heal && h.hp < h.maxHp * .45 ? 60 : r.restore && h.stamina < 30 ? 25 : 1; else { const pv = B.preview(st, i); v = pv ? (pv.total || 0) * (pv.kill ? 1.6 : 1) : 0 } if (v > bv) { bv = v; best = i } });
@@ -84,13 +107,13 @@ function fight(lv, plan) {
       const to = foe || g; if (!to || typeof to === 'string' || (h.u === to.u && h.v === to.v)) break;
       const f = B.distField(st, to), d = e => f.get(e.u + ',' + e.v) ?? 1e6;
       if (st.mp < 2) { const m = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[b[0].id].move - D.MOVE[a[0].id].move)[0]; if (m && B.crystals(st)) B.playMove(st, m[1]) }
-      let pick = null; for (const e of B.reach(st, h, st.mp).values()) if (d(e) < d(pick || h)) pick = e;
+      let pick = null; for (const e of B.reach(st, h, st.mp).values()) if (d(e) < d(pick || h) && !bad(e.u, e.v)) pick = e;
       if (!pick) break; if (!B.move(st, { u: pick.u, v: pick.v })?.ok && h.u !== pick.u) break;
     }
     jam = h.u + ',' + h.v === at0 && !st.acted ? jam + 1 : 0; if (st.outcome) break; B.endTurnCT(st);
   }
-  if (process.env.DEBUG && !st.outcome) console.log(plan.toString(), JSON.stringify(goals[0]), st.units.filter(u => u.hp > 0).map(u => (u.sceneId || u.key || u.id) + '@' + u.u + ',' + u.v + ' hp' + u.hp + (u.order || '')).join(' '));
-  return { win: st.outcome === 'win', open: !st.outcome, t: st.turns, hp: Math.max(0, h.hp) / h.maxHp, down: B.allies(st).filter(a => a.hp <= 0).length, waves: st.units.filter(x => x.fromWave).length, left: st.units.filter(x => x.side === 'monster' && x.hp > 0).length } }
+  if (process.env.LOG) console.log(st.log.join('\n'), '\n----', st.outcome); if (process.env.DEBUG && !st.outcome) console.log(plan.toString(), JSON.stringify(goals[0]), st.units.filter(u => u.hp > 0).map(u => (u.sceneId || u.key || u.id) + '@' + u.u + ',' + u.v + ' hp' + u.hp + (u.order || '')).join(' '));
+  return { by: st.wonBy, buried: st.shore?.buried ? 1 : 0, win: st.outcome === 'win', open: !st.outcome, t: st.turns, hp: Math.max(0, h.hp) / h.maxHp, down: B.allies(st).filter(a => a.hp <= 0).length, waves: st.units.filter(x => x.fromWave).length, left: st.units.filter(x => x.side === 'monster' && x.hp > 0).length } }
 if (!B.distField) throw Error('flat-battle.js must export distField');
 const rows = []; for (const lv of LEVELS) for (const [name, plan] of Object.entries(PLANS)) { seed = 7; const r = Array.from({ length: RUNS }, () => fight(lv, plan)), avg = k => r.reduce((a, x) => a + x[k], 0) / RUNS;
   rows.push({ level: lv, plan: name, win: Math.round(avg('win') * 100) + '%', turns: avg('t').toFixed(1), heroHp: Math.round(avg('hp') * 100) + '%', alliesDown: avg('down').toFixed(1), reinforcements: avg('waves').toFixed(1), unfinished: r.filter(x => x.open).length }) }

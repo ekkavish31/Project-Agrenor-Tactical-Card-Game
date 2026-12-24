@@ -37,7 +37,7 @@
   const LOCAL = ({ inn: {
     bar: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'marta'); if (a) root.PlaceTalk.open(a); else toast('มาร์ธาเข้านอนแล้ว กลับมาตอนเช้านะ (5:00)') },
     room: () => SV.rest(10), party: () => SV.partyPanel()
-  }, temple: {   /* v98.1592 · the rules and the price: js/place-services.js pray · offer */
+  }, temple: {   /* v98.1593 · the rules and the price: js/place-services.js pray · offer */
     pray: () => { S = L.save(); if ((S.prayDay || 0) === CLK.read().day) toast('วันนี้ภาวนาแล้ว พรุ่งนี้มาใหม่นะ'); else SV.service('pray') },
     offer: () => { S = L.save(); if (!SV.keeperIn()) toast('ไม่มีใครอยู่รับของถวาย กลับมาตอนเช้านะ'); else SV.service('offer') }
   } })[KIND] || {};

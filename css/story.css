@@ -341,3 +341,8 @@ body.quest-announcement-open #storyTracker{visibility:hidden}
 #storyTracker.stk-stamped{animation:stkThump .32s .3s ease-out}
 @keyframes stkThump{0%{transform:none}30%{transform:translateY(3px) scale(.985)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){#storyTracker .stk-stamp,#storyTracker .stk-stamp-fx .cfx-aura,#storyTracker.stk-stamped{animation:none}#storyTracker .stk-cfx{display:none}}
+
+/* v98.1587 · side quest rows under the main story card */
+.stk-side{margin-top:10px;padding-top:8px;border-top:1px solid #b48a4a66}
+.stk-side small{display:block;font-size:12px;opacity:.75}
+.stk-side .stk-goal::before{background:linear-gradient(135deg,#bfe9ff,#3f93c8);box-shadow:0 0 6px #7fd0ff88}
