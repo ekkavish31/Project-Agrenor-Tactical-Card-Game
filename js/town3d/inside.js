@@ -53,7 +53,7 @@ export async function openInside(canvas, layout, opt = {}) {
     : clayUrl(n, { glb: R18_DIR + n + '.glb.gz', site: R18_DIR + n + '.site.json' });
   // fetched by hand: the game pages rewrite the address of every <img>
   const picture = async f => { const t = new THREE.Texture(await createImageBitmap(await get3d(f, { as: 'blob' }), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t };
-  const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, [...own, ...town], urlOf, opt.onProgress), loadR18(THREE, { sculpt: true, load: picture })]);
+  const [{ MODELS, info }, r18] = await Promise.all([loadModels(THREE, GLTFLoader, [...own, ...town], urlOf, opt.onProgress), loadR18(THREE, { sculpt: true, load: picture, town: L })]);
   const missing = [...own, ...items.map(nameOf)].filter(n => !MODELS[n]); if (missing.length) throw Error('missing inside models: ' + missing.join(', '));
   for (const I of Object.values(info)) if (I.blocks && !I.blocks.length) I.blocks = [{ role: 'floor' }];
   r18.materials(MODELS); sculptPieces(THREE, MODELS);
