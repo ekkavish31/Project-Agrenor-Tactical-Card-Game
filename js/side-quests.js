@@ -1,11 +1,17 @@
-/* v98.1587 · SIDE QUESTS — optional quests round one town (Phase 1 draft approved by the creator 23 Dec 2026: "ธอร์นวอตช์และอุโมงค์เหมืองเก่า").
+/* v98.1587 · SIDE QUESTS — optional quests round the towns. Phase 1 (approved by the creator 23 Dec 2026): "ธอร์นวอตช์และอุโมงค์เหมืองเก่า".
    Three quests open the old mine's tunnel, the tunnel ends at the old tree, and behind it stands Naera's school.
      names   ชื่อที่ไม่ได้ลงกลับ (Renald)  → map: guild | quiet     (guild = money, 2 timbers, but bandits in the rail hall)
      tracks  รอยที่ใหญ่เกินไป (Ivy)       → apes: fought | cleared  (cleared = the air shaft is a way round the rail hall)
      timbers ไม้ค้ำสี่ต้น (the surveyor)   → wood: living | fallen   (living = timbers hold 2 blows, the caretaker minds)
      tunnel  the dungeon                  → boss: fell | shore      (lasting; Phase 4 reads it)
      school  Naera's school               → schoolStudy + 1 ruinStudy (the endings count it as knowledge)
-   Nothing here blocks the main story. A lost fight keeps the step. NEW people (creator gives name + picture): surveyor · caretaker — shown by their role until then.
+   v98.1598 · Phase 2 set 1 (stories, choices and results approved by the creator 24 Dec 2026; the wording is a proposal): Fernvale and Brookmere. Offered after the prologue until the stage 'release'.
+     rice    กระสอบที่เบาลง (Oren)        → driver: caught | freed  (caught = food back at once, but the yard is alert · freed = the back door, no yard) · mill: fell | talk (how the boss ended; he lives) · millEnd: law | repay
+     letters จดหมายที่โจไม่ได้ส่ง (Joe)     → letters: sent | told    (sent = Greta visits Fernvale · told = Joe goes to see her)
+     bees    รังที่ย้ายหนี (Odric)         → hive: all | share       (all = honey ×.75 at the pedlar's · share = no bears round the hollow, calmNear)
+     seeds   เมล็ดพันธุ์สองหมู่บ้าน (Anna)   → convoy: chase | stay    (chase = every sack · stay = the driver counts the guards of the mill for you, seedsBack in its store)
+   A step's town: step.town (default thornwatch). villager: 'oren' | 'joe' = a Fernvale villager — ◆ over them in the village (js/story-quests.js), not on the town's list. step.location = the picture behind the talk (js/dialogue-backdrops.js).
+   Nothing here blocks the main story. A lost fight keeps the step. NEW people (creator gives name + picture): surveyor · caretaker · the cart driver · the seed driver · the head of the bandits — shown by their role until then.
    Pure, no DOM (tools/test-side-quests.cjs). Flags live in MainStory flags as sq_<key>.
    API: STEPS · steps(g) · inTown(g, town) · places(g) → [{id,key,name}] · locate(world, G, key) → hex · trackers(g) · play(g, step, ctx) · lines(g, name) · epilogue(g) · tunnel(g, ctx)
      ctx = { S, scene(title, pages), choose(title, text, options), battle(foe, dang, o) → 'win'|…, last() → the fight's result, passTime(h), toast, log, wood(n), area(o) } */
@@ -13,16 +19,25 @@
   'use strict';
   const MS = () => root.MainStory, num = x => Number.isFinite(+x) ? +x : 0;
   const fl = (g, k) => MS()?.flag(g, 'sq_' + k), set = (g, k, v) => MS()?.set(g, 'sq_' + k, v), at = (g, id) => !!MS()?.atLeast(g, id);
-  const TOWN = 'thornwatch', TOWN_NAME = 'ธอร์นวอตช์';
+  const TOWN = 'thornwatch', HOME = 'fernvale', TOWNS = { thornwatch: 'ธอร์นวอตช์', fernvale: 'เฟิร์นเวล', brookmere: 'บรู๊คเมียร์', willowshore: 'วิลโลว์ชอร์' };
+  const townOf = s => s.town || TOWN;
+  /* the first quests of the game are offered once the prologue is over, until the war moves (from 'release' on the crossroads granaryAsk / brookBees tell about the same people) */
+  const early = g => at(g, 'free') && !at(g, 'release');
+  /* Joe may be away with the army (js/village-life.js drafted) */
+  const joeHere = g => !root.VillageLife?.drafted?.('joe', g);
   /* who speaks: name on screen (no pictures yet) */
-  const SPEAKERS = { sqRenald: { name: 'เรนัลด์', color: '#d8c08a' }, sqIvy: { name: 'ไอวี', color: '#9fcf8f' }, sqSurveyor: { name: 'ช่างสำรวจ', color: '#e0b48a' }, sqKeeper: { name: 'ผู้ดูแลสำนัก', color: '#b8d8d0' } };
+  const SPEAKERS = { sqRenald: { name: 'เรนัลด์', color: '#d8c08a' }, sqIvy: { name: 'ไอวี', color: '#9fcf8f' }, sqSurveyor: { name: 'ช่างสำรวจ', color: '#e0b48a' }, sqKeeper: { name: 'ผู้ดูแลสำนัก', color: '#b8d8d0' },
+    sqAnna: { name: 'ผู้ใหญ่บ้านแอนนา', color: '#e6c87a' }, sqOdric: { name: 'ลุงโอดริก', color: '#e8b45a' }, sqGreta: { name: 'ป้ากรีตา', color: '#9fc8e0' }, sqCarter: { name: 'คนขับเกวียน', color: '#c9b090' }, sqSeedman: { name: 'คนขับเกวียนเมล็ดพันธุ์', color: '#c8d090' }, sqBoss: { name: 'หัวหน้าโจร', color: '#d89080' } };
   const say = (who, text) => ({ who, text }), tell = text => ({ who: null, text });
-  const GOLD = { guildMap: 180, pelts: 120, trackThanks: 40, names: 60 };
-  /* hexes from Thornwatch [columns east, rows south]; locate() takes the nearest free walkable hex */
-  const PLACES = { camp1: [4, -2], camp2: [9, 3], mouth: [14, 0], track1: [3, 4], track2: [8, 6], track3: [13, 3], grove: [5, 1] };
+  const GOLD = { guildMap: 180, pelts: 120, trackThanks: 40, names: 60, rice: 80, law: 120, letters: 30, bees: 40, seedsAll: 70, seedsHalf: 40 };
+  /* [columns east, rows south, the town it is counted from (default thornwatch)]; locate() takes the nearest free walkable hex */
+  const PLACES = { camp1: [4, -2], camp2: [9, 3], mouth: [14, 0], track1: [3, 4], track2: [8, 6], track3: [13, 3], grove: [5, 1],
+    cartTrack: [-3, -2, HOME], cartStop: [-7, 2, HOME], mill: [-10, 1, HOME], ambush: [-16, -1, HOME], hive: [-6, 6, 'brookmere'] };
+  /* the hex of a town; Fernvale is the map's home, not one of world.towns */
+  const base = (world, id) => id === HOME ? world?.home : (world?.towns || []).find(t => t.id === id);
   function locate(world, G, key) {
-    const tw = (world?.towns || []).find(t => t.id === TOWN), o = PLACES[key]; if (!tw || !o) return null;
-    const c0 = { c: tw.c + o[0], r: tw.r + o[1] }, ok = t => t && G.stepCost(t) < Infinity && !t.poi && !t.enc;
+    const o = PLACES[key], tw = o && base(world, o[2] || TOWN); if (!tw) return null;
+    const c0 = { c: tw.c + o[0], r: tw.r + o[1] }, ok = t => t && G.stepCost(t) < Infinity && !t.poi && !t.enc && !(t.c === world.home?.c && t.r === world.home?.r);
     for (let n = 0; n <= 5; n++) { const L = (n ? G.within(c0.c, c0.r, n) : [[c0.c, c0.r]]).map(([c, r]) => world.tiles[c + ',' + r]).filter(t => ok(t) && G.dist(c0, t) === n).sort((a, b) => a.c - b.c || a.r - b.r); if (L.length) return { c: L[0].c, r: L[0].r } }
     return null;
   }
@@ -157,7 +172,143 @@
       goal: '', hint: '',
       async play(g, ctx) {
         const v = await ctx.choose('อุโมงค์เหมืองเก่า', 'ไม้ค้ำยังยืนอยู่ครบ ลมจากอีกฟากพัดมาเบาๆ', [{ label: 'ลอดไปสำนักอีกฟากเขา', value: 'go', desc: 'ไปกลับ 6 ชั่วโมง พักที่สำนักได้' }]); if (v !== 'go') return 'skip';
-        ctx.passTime(6); ctx.rest(); await ctx.scene('สำนักอีกฟากเขา', [fl(g, 'greet') === 'closed' ? say('sqKeeper', 'กล้าไม้แถวหน้าติดดีแล้ว มารดน้ำสิ แล้วค่อยนั่งพัก') : say('sqKeeper', 'ชายังร้อนอยู่ นั่งก่อน บันทึกไม่หนีไปไหน'), tell('คุณได้พักจนหายเหนื่อย แล้วลอดอุโมงค์กลับมา')]); return 'done' } }
+        ctx.passTime(6); ctx.rest(); await ctx.scene('สำนักอีกฟากเขา', [fl(g, 'greet') === 'closed' ? say('sqKeeper', 'กล้าไม้แถวหน้าติดดีแล้ว มารดน้ำสิ แล้วค่อยนั่งพัก') : say('sqKeeper', 'ชายังร้อนอยู่ นั่งก่อน บันทึกไม่หนีไปไหน'), tell('คุณได้พักจนหายเหนื่อย แล้วลอดอุโมงค์กลับมา')]); return 'done' } },
+
+    /* ========== Phase 2 set 1 · Fernvale and Brookmere ========== */
+    /* ---------- rice · Oren ---------- */
+    { id: 'rice0', quest: 'กระสอบที่เบาลง', person: 'ผู้ใหญ่บ้านโอเรน', town: HOME, villager: 'oren', location: 'granary', on: g => early(g) && !num(fl(g, 'rice')), offer: true,
+      goal: 'คุยกับผู้ใหญ่บ้านโอเรนในเฟิร์นเวล', hint: 'โอเรนชั่งกระสอบข้าวใบเดิมเป็นรอบที่สาม',
+      async play(g, ctx) {
+        await ctx.scene('กระสอบที่เบาลง', [tell('โอเรนยกกระสอบขึ้นตาชั่ง อ่านตัวเลข แล้วยกลงมาชั่งใหม่ ในมือมีกระดาษที่จดเลขไว้สามแถว'),
+          say('elder', 'เดือนก่อนกระสอบนี้หนักกว่านี้ ไม่ได้หายทั้งใบ แค่เบาลงใบละกำมือสองกำมือ ถ้าไม่ชั่งก็ไม่มีใครรู้'), say('hero', 'หนูหรือเปล่า'),
+          say('elder', 'หนูไม่เย็บปากกระสอบคืนให้'), tell('รอยเย็บใหม่ใช้ด้ายคนละสี นอกประตูหลังยุ้งมีรอยล้อเกวียนแคบๆ มุ่งไปทางตะวันตก'),
+          say('elder', 'ข้าไม่อยากให้คนในหมู่บ้านมองหน้ากันเอง ตามรอยนั้นไปดูให้ที รู้แล้วค่อยกลับมาบอก')]);
+        set(g, 'rice', 1); return 'done' } },
+    { id: 'rice1', quest: 'กระสอบที่เบาลง', place: 'cartTrack', placeName: 'รอยล้อเกวียน', location: 'road', on: g => num(fl(g, 'rice')) === 1,
+      goal: 'ตามรอยล้อเกวียนออกไปทางตะวันตกของเฟิร์นเวล', hint: 'เดินไปที่เครื่องหมายสีฟ้า แล้วดูว่ารอยไหนคือเกวียนของคนขโมยข้าว',
+      async play(g, ctx) {
+        const ok = await stretch(g, ctx, 'ทางแยกรอยล้อ', 'รอยล้อหลายคันตัดกันตรงนี้ เกวียนที่ต้องการบรรทุกข้าวหนัก และออกจากยุ้งตอนกลางคืน', [
+          { label: 'รอยตื้น มีฟางหล่นตามทาง', value: 'hay', miss: 'รอยพาไปถึงกองฟางของคนเลี้ยงแกะ เขาโบกมือให้ คุณโบกตอบแล้วย้อนกลับมาที่เดิม' },
+          { label: 'รอยลึก มีรอยเท้าคนเดินนำหน้าล้อ', value: 'deep' }, { label: 'รอยลึก เลี้ยวกลับเข้าถนนใหญ่', value: 'road', miss: 'รอยขึ้นถนนใหญ่แล้วไปปนกับเกวียนพ่อค้าหลายสิบคัน คนที่ไม่อยากให้ใครเห็นคงไม่ไปทางนี้ คุณย้อนกลับมาที่เดิม' }],
+          { id: 'deep', text: 'มีคนเดินนำหน้าเกวียนเพื่อคลำทาง เพราะไม่กล้าจุดตะเกียง รอยเลี้ยวเข้าป่าทางตะวันตก ข้างทางมีเมล็ดข้าวหล่นอยู่สามเม็ด' });
+        if (!ok) return 'skip'; set(g, 'rice', 2); return 'done' } },
+    { id: 'rice2', quest: 'กระสอบที่เบาลง', place: 'cartStop', placeName: 'เกวียนในป่า', location: 'forest', on: g => num(fl(g, 'rice')) === 2,
+      goal: 'ตามรอยเข้าป่าทางตะวันตก หาเกวียนคันนั้น', hint: 'มีคนคุมเกวียนอยู่ เตรียมทีมก่อนไป',
+      async play(g, ctx) {
+        if (!fl(g, 'cartWon')) {
+          await ctx.scene('เกวียนในป่า', [tell('เกวียนจอดใต้ร่มไม้ ชายคนหนึ่งนั่งเย็บปากกระสอบด้วยด้ายสีแดง อีกสามคนยืนเร่งอยู่ข้างหลัง'), say('sqCarter', 'ข้าขับอย่างเดียว ข้าบอกแล้วว่าขอขับอย่างเดียว')]);
+          if (await ctx.battle('bandit', .3, { n: 3, obj: '', roster: ['bandit'] }) !== 'win') return 'lost'; set(g, 'cartWon', true);
+          await ctx.scene('', [tell('คนคุมเกวียนทิ้งอาวุธวิ่งหายเข้าป่า คนขับเกวียนยังนั่งอยู่ที่เดิม เข็มยังคาอยู่ในกระสอบ'),
+            say('sqCarter', 'ข้าวไปโรงสีเก่าบนเนิน ที่นั่นมีคนอยู่เป็นสิบ ข้าติดหนี้เขา เขาให้ใช้คืนเป็นเที่ยวเกวียน เหลืออีกหกเที่ยว')]) }
+        const v = await ctx.choose('คนขับเกวียน', 'เขาไม่ได้หนี และไม่ได้ขอร้อง แค่มองกระสอบที่เย็บค้างไว้', [
+          { label: 'จับส่งให้โอเรน พร้อมข้าวคันนี้', value: 'caught', desc: 'ข้าวคันนี้กลับถึงยุ้งทันที ได้เสบียง 6 ห่อ แต่พวกในโรงสีจะรู้ตัวว่าเกวียนไม่กลับมา' },
+          { label: 'ปล่อยเขาไป แลกกับทางเข้าหลังโรงสี', value: 'freed', desc: 'ข้าวคันนี้ยังไม่ได้คืน แต่ได้ทางเข้าที่ไม่มียาม ไม่ต้องผ่านลานเกวียน' }]);
+        if (!v) return 'skip'; set(g, 'driver', v);
+        if (v === 'caught') { ctx.passTime(4); ctx.S.food += 6; ctx.rep('village', 1, 'เอาข้าวคืนมาหนึ่งเกวียน'); ctx.toast('ข้าวหนึ่งเกวียนกลับถึงยุ้ง · เสบียง +6');
+          await ctx.scene('', [tell('โอเรนรับกระสอบคืนทีละใบ แล้วรับคนขับไว้เป็นใบสุดท้าย เขาหาชามข้าวต้มให้ก่อนจะถามอะไร'), say('elder', 'นั่งก่อน ข้าจะถามพรุ่งนี้ คืนนี้กินให้อิ่ม'), tell('บนเนินทางตะวันตก มีไฟดวงหนึ่งสว่างขึ้นหน้าโรงสี แล้วตามด้วยดวงที่สอง')]) }
+        else await ctx.scene('', [say('sqCarter', 'หลังโรงสีมีช่องเทแกลบ แผ่นไม้แผ่นที่สามไม่ได้ตอกตะปู ข้าเป็นคนถอนเอง เผื่อวันหนึ่งจะกล้าหนี'), tell('เขาปลดม้าออกจากเกวียน แล้วเดินจูงมันไปทางใต้ ไม่ได้ขี่ เหมือนยังไม่แน่ใจว่าตัวเองไปได้จริงๆ')]);
+        set(g, 'rice', 3); return 'done' } },
+    { id: 'rice3', quest: 'กระสอบที่เบาลง', place: 'mill', placeName: 'โรงสีเก่า', location: 'supply-warehouse', on: g => num(fl(g, 'rice')) === 3,
+      goal: 'บุกโรงสีเก่าบนเนินทางตะวันตกของเฟิร์นเวล', hint: 'เหมาะกับเลเวล 4 ขึ้นไป · การ์ดที่มีรูประฆังทำให้เกิดเสียง เสียงดังครบแล้วยามจะเรียกพวก',
+      async play(g, ctx) { const r = await millArea(g, ctx); return r === 'win' ? 'done' : r === 'lost' ? 'lost' : 'skip' } },
+    { id: 'rice4', quest: 'กระสอบที่เบาลง', place: 'mill', placeName: 'โรงสีเก่า', location: 'supply-warehouse', on: g => num(fl(g, 'rice')) === 4,
+      goal: 'ตัดสินใจเรื่องหัวหน้าโจรที่โรงสีเก่า', hint: 'เขานั่งรออยู่ในคลัง ไม่ได้หนีไปไหน',
+      async play(g, ctx) { return await millDecide(g, ctx) ? 'done' : 'skip' } },
+    { id: 'rice5', quest: 'กระสอบที่เบาลง', person: 'ผู้ใหญ่บ้านโอเรน', town: HOME, villager: 'oren', location: 'granary', on: g => num(fl(g, 'rice')) === 5,
+      goal: 'กลับไปบอกผู้ใหญ่บ้านโอเรนที่เฟิร์นเวล', hint: 'มองหา ◆ เหนือโอเรนในหมู่บ้าน',
+      async play(g, ctx) {
+        const law = fl(g, 'millEnd') === 'law', caught = fl(g, 'driver') === 'caught';
+        await ctx.scene('กระสอบที่เบาลง', [tell('โอเรนชั่งกระสอบใบเดิมอีกครั้ง คราวนี้เขาอ่านตัวเลขออกเสียงให้คนในยุ้งได้ยิน'),
+          say('elder', law ? 'ทหารรับตัวไปแล้ว ข้าเขียนในใบส่งตัวว่าไม่มีใครตาย จะได้ไม่ต้องมีใครตายเพิ่ม' : 'ให้เขาขนข้าวมาคืนเองหรือ… ถ้าเขามาครบเดือน ข้าจะเลิกนับกระสอบต่อหน้าเขา'),
+          say('elder', caught ? 'ส่วนคนขับ ข้าให้เขาอยู่ช่วยยุ้ง เขาเย็บปากกระสอบได้ดีกว่าใคร แต่ข้าเปลี่ยนด้ายให้เป็นสีเดียวกันแล้ว' : 'มีคนวางเข็มเย็บกระสอบกับด้ายแดงไว้หน้ายุ้งเมื่อเช้า ไม่มีชื่อ ข้าเดาว่าเจ้ารู้ว่าของใคร')]);
+        ctx.S.gold += GOLD.rice; ctx.S.food += 6; ctx.rep('village', 2, 'ตามข้าวคืนให้เฟิร์นเวล'); ctx.toast(`+${GOLD.rice} เหรียญ · เสบียง +6`); set(g, 'rice', 6); return 'done' } },
+
+    /* ---------- letters · Joe ---------- */
+    { id: 'letters0', quest: 'จดหมายที่โจไม่ได้ส่ง', person: 'โจ', town: HOME, villager: 'joe', location: 'square', on: g => early(g) && joeHere(g) && !num(fl(g, 'joe')), offer: true,
+      goal: 'คุยกับโจในเฟิร์นเวล', hint: 'โจเลิกเล่าเรื่องปลามาสองวันแล้ว',
+      async play(g, ctx) {
+        await ctx.scene('จดหมายที่โจไม่ได้ส่ง', [tell('โจหยิบกล่องเหยื่อขึ้นมาเปิด ข้างในไม่มีเหยื่อ มีจดหมายห้าฉบับผูกด้วยเอ็นตกปลา'), say('joe', 'ปีละฉบับ เขียนถึงป้ากรีตาที่วิลโลว์ชอร์ ไม่ได้ส่งสักฉบับ'), say('hero', 'ทำไมไม่ส่ง'),
+          say('joe', 'วันที่ข้าออกมา ข้าบอกป้าว่าจะกลับไปด้วยเรือของตัวเอง ป่านนี้ข้ายังยืมเรือคนอื่นอยู่เลย'), say('joe', 'ปลาตัวเท่าเรือน่ะข้าโม้ได้ แต่กับป้า ข้าโม้ไม่ออก เจ้าผ่านไปทางนั้นก็ช่วยเอาไปที จะให้หรือไม่ให้ เจ้าดูหน้าป้าก่อนแล้วกัน')]);
+        set(g, 'joe', 1); return 'done' } },
+    { id: 'letters1', quest: 'จดหมายที่โจไม่ได้ส่ง', person: 'ป้ากรีตา', town: 'willowshore', on: g => num(fl(g, 'joe')) === 1,
+      goal: 'เอาจดหมายของโจไปหาป้ากรีตาที่วิลโลว์ชอร์', hint: 'ป้ากรีตาขายปลาอยู่ที่วิลโลว์ชอร์',
+      async play(g, ctx) {
+        await ctx.scene('ป้ากรีตา', [tell('กรีตาขอดเกล็ดปลาไปคุยไป มีดหยุดกลางตัวปลาเมื่อได้ยินชื่อโจ'), say('sqGreta', 'เขายังกินข้าวตรงเวลาไหม'), say('hero', 'กินที่โรงแรมทุกเย็น กับเรื่องปลาที่ยาวขึ้นทุกวัน'), say('sqGreta', 'งั้นก็ยังเป็นคนเดิม… แล้วทำไมไม่กลับมาบ้าน')]);
+        const v = await ctx.choose('จดหมายห้าฉบับ', 'จดหมายอยู่ในกระเป๋า เอ็นที่ผูกไว้ยังไม่เคยแก้', [
+          { label: 'ยื่นจดหมายให้ทั้งห้าฉบับ', value: 'sent', desc: 'กรีตาจะได้อ่านคำของโจเอง แล้วเธอจะเป็นฝ่ายเดินทางไปเฟิร์นเวล' },
+          { label: 'เล่าให้ฟังเอง แล้วเอาจดหมายไปคืนโจ', value: 'told', desc: 'โจจะรู้ว่าป้าไม่ได้โกรธ แล้วเขาจะเป็นฝ่ายเดินทางมาหาเธอเอง' }]);
+        if (!v) return 'skip'; set(g, 'letters', v);
+        await ctx.scene('', v === 'sent' ? [tell('กรีตาเช็ดมือสองรอบก่อนรับ เธอไม่แก้เอ็น แต่ค่อยๆ ดึงฉบับแรกออกมาทั้งอย่างนั้น'), say('sqGreta', 'เรือหรือ… ห้าปีนี่เพราะเรือหรือ'), say('sqGreta', 'บอกเขาว่าไม่ต้องหาเรือแล้ว ข้าเดินเป็น')]
+          : [tell('คุณเล่าเรื่องกล่องเหยื่อ เรื่องเรือ และเรื่องห้าปี โดยไม่บอกว่าจดหมายอยู่ในกระเป๋า'), say('sqGreta', 'เด็กโง่ ข้าขายปลา ข้าไม่ได้ขาดเรือ'), say('sqGreta', 'เอาปลาแห้งนี่ไปให้เขา แล้วบอกว่าถ้าอยากกินสดๆ ต้องมาเอง')]);
+        if (v === 'told') { ctx.S.food += 2; ctx.toast('ปลาแห้งของกรีตา · เสบียง +2') } set(g, 'joe', 2); return 'done' } },
+    { id: 'letters2', quest: 'จดหมายที่โจไม่ได้ส่ง', person: 'โจ', town: HOME, villager: 'joe', location: 'square', on: g => num(fl(g, 'joe')) === 2 && joeHere(g),
+      goal: 'กลับไปบอกโจที่เฟิร์นเวล', hint: 'มองหา ◆ เหนือโจในหมู่บ้าน',
+      async play(g, ctx) {
+        await ctx.scene('จดหมายที่โจไม่ได้ส่ง', fl(g, 'letters') === 'sent' ? [say('hero', 'ป้าอ่านแล้ว ทั้งห้าฉบับ แล้วบอกว่าไม่ต้องหาเรือ ป้าเดินเป็น'), tell('โจอ้าปากจะเล่าเรื่องปลา แล้วก็หุบ เขานั่งลงบนลังเหมือนขาไม่ยอมฟัง'), say('joe', 'ป้าจะมาหรือ… บ้านข้ารกขนาดนี้ ข้าต้องกวาดบ้าน! กี่วัน เจ้าว่ากี่วันถึงจะถึง')]
+          : [tell('คุณวางจดหมายห้าฉบับคืนลงในกล่องเหยื่อ แล้ววางปลาแห้งทับข้างบน'), say('hero', 'ป้าบอกว่าถ้าอยากกินสดๆ ต้องไปเอง'), say('joe', 'ป้าไม่ถามเรื่องเรือหรือ'), say('hero', 'ป้าบอกว่าขายปลา ไม่ได้ขาดเรือ'), say('joe', 'งั้น… ข้าจะไปเช้านี้ ก่อนที่ข้าจะคิดออกว่ามีข้ออ้างอะไรอีก')]);
+        endLetters(g, ctx); return 'done' } },
+    /* the call-up took Joe before you were back: Oren sends word after him */
+    { id: 'letters2b', quest: 'จดหมายที่โจไม่ได้ส่ง', person: 'ผู้ใหญ่บ้านโอเรน', town: HOME, villager: 'oren', location: 'square', on: g => num(fl(g, 'joe')) === 2 && !joeHere(g),
+      goal: 'โจถูกเกณฑ์ไปแล้ว ฝากข่าวของป้ากรีตาไว้กับโอเรน', hint: 'มองหา ◆ เหนือโอเรนในหมู่บ้าน',
+      async play(g, ctx) {
+        await ctx.scene('จดหมายที่โจไม่ได้ส่ง', [tell('บ้านของโจปิดอยู่ กล่องเหยื่อวางอยู่หน้าประตู โอเรนยืนรออยู่ก่อนแล้ว'), say('elder', 'เขาไปกับพวกที่ถูกเรียกตัว ก่อนไปเขาฝากถามว่าเจ้ากลับมาหรือยัง'),
+          say('hero', fl(g, 'letters') === 'sent' ? 'ป้าอ่านครบทุกฉบับแล้ว บอกเขาว่าไม่ต้องหาเรือ' : 'บอกเขาว่าป้าไม่ได้รอเรือ ป้ารอเขา'), say('elder', 'ข้าจะเขียนตามนั้น แล้วส่งไปกับเกวียนพรุ่งนี้ ข่าวแบบนี้ไม่ควรอยู่ในกล่อง')]);
+        endLetters(g, ctx); return 'done' } },
+
+    /* ---------- bees · Odric ---------- */
+    { id: 'bees0', quest: 'รังที่ย้ายหนี', person: 'ลุงโอดริก', town: 'brookmere', location: 'wheat-field', on: g => early(g) && !num(fl(g, 'bees')), offer: true,
+      goal: 'คุยกับลุงโอดริกที่บรู๊คเมียร์', hint: 'โอดริกยืนฟังรังผึ้งที่ไม่มีเสียง',
+      async play(g, ctx) {
+        await ctx.scene('รังที่ย้ายหนี', [tell('โอดริกแนบหูกับรังไม้ แล้วเคาะเบาๆ ไม่มีอะไรตอบ เขาปิดฝาเหมือนปิดประตูห้องคนหลับ'), say('sqOdric', 'รังใหญ่สุดของข้า แยกฝูงไปเมื่อเช้า ไปทั้งหมดเลย ไม่เหลือไว้สักตัว'),
+          say('sqOdric', 'มันไปลงโพรงไม้ในป่าทางตะวันตกเฉียงใต้ ข้าเห็น แต่ข้าก็เห็นด้วยว่าใครนั่งอยู่หน้าโพรง ตัวใหญ่ ขนดำ และอารมณ์ไม่ดี'), say('sqOdric', 'เอากระบุงนี่ไป ถ้าได้นางพญากลับมา ที่เหลือจะตามมาเอง')]);
+        set(g, 'bees', 1); return 'done' } },
+    { id: 'bees1', quest: 'รังที่ย้ายหนี', place: 'hive', placeName: 'โพรงผึ้ง', location: 'forest', on: g => num(fl(g, 'bees')) === 1,
+      goal: 'ไปที่โพรงผึ้งในป่าทางตะวันตกเฉียงใต้ของบรู๊คเมียร์', hint: 'มีหมีเฝ้าโพรงอยู่ จะไล่หรือจะแบ่งก็ได้',
+      async play(g, ctx) {
+        await ctx.scene('โพรงผึ้ง', [tell('หมีนั่งพิงต้นไม้ อุ้งเท้าข้างหนึ่งบวมเพราะถูกต่อย มันเลียรวงผึ้งที่ตกพื้นช้าๆ แล้วเงยหน้ามองคุณ'), say('sib', 'มันไม่ได้หวงผึ้งหรอก มันหวงมื้อเย็น')]);
+        const v = await ctx.choose('หมีหน้าโพรง', 'ในโพรงมีรวงเต็ม นางพญาอยู่ลึกเข้าไปข้างใน', [
+          { label: 'ไล่หมีออกไป แล้วเอาไปทั้งรัง', value: 'all', desc: 'ต้องสู้กับหมี ได้น้ำผึ้งทั้งหมด น้ำผึ้งจากพ่อค้าเร่จะถูกลง' },
+          { label: 'รอให้มันอิ่ม แล้วแบ่งรวงไว้ให้ครึ่งหนึ่ง', value: 'share', desc: 'ใช้เวลา 8 ชั่วโมง ได้น้ำผึ้งครึ่งเดียว แต่หมีในป่านี้จะไม่ทำร้ายเราอีก' }]);
+        if (!v) return 'skip';
+        if (v === 'all') { if (await ctx.battle('forestBear', .4, { n: 1, obj: '', roster: ['forestBear'] }) !== 'win') return 'lost'; ctx.goods('energyDrink', 4);
+          await ctx.scene('', [tell('หมีถอยเข้าป่าไปทั้งที่ยังคาบรวงไว้ชิ้นหนึ่ง คุณตัดรวงที่เหลือลงกระบุงจนหมด โพรงว่างเปล่าเหมือนไม่เคยมีใครอยู่')]) }
+        else { ctx.passTime(8); ctx.goods('energyDrink', 2); await ctx.scene('', [tell('คุณนั่งรอใต้ลมจนแดดคล้อย หมีกินจนพอใจแล้วก็นอนลง คุณตัดรวงครึ่งหนึ่งลงกระบุง อีกครึ่งวางไว้ให้มันเห็น'), tell('ตอนเดินผ่าน มันลืมตาข้างหนึ่ง แล้วก็หลับต่อ')]) }
+        set(g, 'hive', v); set(g, 'bees', 2); ctx.toast('น้ำผึ้งป่าเข้มข้น ×' + (v === 'all' ? 4 : 2)); return 'done' } },
+    { id: 'bees2', quest: 'รังที่ย้ายหนี', person: 'ลุงโอดริก', town: 'brookmere', location: 'wheat-field', on: g => num(fl(g, 'bees')) === 2,
+      goal: 'เอานางพญากลับไปให้ลุงโอดริกที่บรู๊คเมียร์', hint: 'โอดริกเปิดฝารังรอไว้แล้ว',
+      async play(g, ctx) {
+        const all = fl(g, 'hive') === 'all';
+        await ctx.scene('รังที่ย้ายหนี', [tell('โอดริกปล่อยนางพญาลงรังด้วยมือเปล่า ไม่นานฝูงก็ตามมาเป็นเส้นยาวเหมือนควันไหลกลับเข้าปล่อง'),
+          say('sqOdric', all ? 'มาครบทั้งรวงทั้งฝูง ปีนี้ข้าขายถูกลงได้ แล้วหมีล่ะ… ช่างเถอะ ข้าจะเดินป่าเป็นเพื่อนใครสักคนไปก่อน' : 'ครึ่งเดียว แล้วอีกครึ่งให้หมีหรือ ฮะ ข้าเลี้ยงผึ้งมาทั้งชีวิต เพิ่งได้ยามเฝ้าป่าฟรีก็วันนี้'), say('sqOdric', 'เอานี่ไป ค่ากระบุงที่เจ้าถือมาให้ด้วย')]);
+        ctx.S.gold += GOLD.bees; ctx.rep('village', 1, 'พาผึ้งกลับบรู๊คเมียร์'); ctx.toast(`+${GOLD.bees} เหรียญ`); set(g, 'bees', 3); return 'done' } },
+
+    /* ---------- seeds · Anna ---------- */
+    { id: 'seeds0', quest: 'เมล็ดพันธุ์สองหมู่บ้าน', person: 'ผู้ใหญ่บ้านแอนนา', town: 'brookmere', location: 'wheat-field', on: g => early(g) && !fl(g, 'mill') && !num(fl(g, 'seeds')), offer: true,
+      goal: 'คุยกับผู้ใหญ่บ้านแอนนาที่บรู๊คเมียร์', hint: 'แอนนากำลังผูกถุงเมล็ดพันธุ์ขึ้นเกวียน',
+      async play(g, ctx) {
+        await ctx.scene('เมล็ดพันธุ์สองหมู่บ้าน', [tell('แอนนานับถุงบนเกวียนด้วยการแตะทีละใบ แปดใบ แต่ละใบผูกด้วยเชือกคนละปม'), say('sqAnna', 'ทุกต้นฤดูข้าส่งเมล็ดพันธุ์ให้โอเรน เขาส่งของเขากลับมา ข้าวสองทุ่งเลยไม่เคยป่วยพร้อมกัน'),
+          say('sqAnna', 'ปีนี้คนคุมเกวียนของข้าไม่ยอมไป เขาว่าถนนก่อนถึงเฟิร์นเวลมีคนดักอยู่ เกวียนจะออกล่วงหน้าเช้านี้ เจ้าตามไปสมทบก่อนถึงหมู่บ้านให้ที')]);
+        set(g, 'seeds', 1); return 'done' } },
+    { id: 'seeds1', quest: 'เมล็ดพันธุ์สองหมู่บ้าน', place: 'ambush', placeName: 'เกวียนเมล็ดพันธุ์', location: 'road', on: g => num(fl(g, 'seeds')) === 1,
+      goal: 'ไปสมทบกับเกวียนเมล็ดพันธุ์ ก่อนถึงเฟิร์นเวลทางตะวันตก', hint: 'เดินไปที่เครื่องหมายสีฟ้าข้างถนน',
+      async play(g, ctx) {
+        const late = !!fl(g, 'mill');
+        await ctx.scene('เกวียนเมล็ดพันธุ์', [tell('เกวียนจอดเอียงข้างทาง ถุงเมล็ดพันธุ์หายไปครึ่งหนึ่ง คนขับนั่งพิงล้อ กดแขนตัวเองไว้แน่น เลือดซึมผ่านนิ้ว'), say('sqSeedman', 'เพิ่งไปเมื่อกี้ สี่ใบ พวกมันวิ่งขึ้นเนินทางนั้น ถ้าเจ้าวิ่งตอนนี้ยังทัน'), tell('เขาพูดชัดดี แต่มือที่กดแขนเริ่มสั่น')]);
+        const v = await ctx.choose('บนถนนก่อนถึงเฟิร์นเวล', 'เสียงฝีเท้ายังได้ยินอยู่ แต่กำลังไกลออกไป', [
+          { label: 'ไล่ตามโจรไปเอาเมล็ดพันธุ์คืน', value: 'chase', desc: 'ต้องสู้ ได้เมล็ดพันธุ์คืนครบทุกถุง' },
+          { label: 'อยู่ทำแผลให้คนขับก่อน', value: 'stay', desc: late ? 'ใช้เวลา 4 ชั่วโมง เสียเมล็ดพันธุ์ครึ่งหนึ่ง' : 'ใช้เวลา 4 ชั่วโมง เสียเมล็ดพันธุ์ครึ่งหนึ่งไปก่อน แต่คนขับจำได้ว่าพวกนั้นมีกี่คน' }]);
+        if (!v) return 'skip';
+        if (v === 'chase') { if (await ctx.battle('bandit', .35, { n: 3, obj: '', roster: ['bandit'] }) !== 'win') return 'lost'; await ctx.scene('', [tell('โจรทิ้งถุงแล้ววิ่ง ใบสุดท้ายขาดเป็นรู คุณเดินเก็บเมล็ดย้อนกลับมาตามทางจนถึงเกวียน คนขับพันแผลเองเสร็จแล้วแบบหลวมๆ')]) }
+        else { ctx.passTime(4); await ctx.scene('', [tell('คุณล้างแผลแล้วพันให้แน่น คนขับหลับไปพักหนึ่ง ตื่นมาเห็นคุณยังอยู่ก็ทำหน้าแปลกใจ'),
+          say('sqSeedman', late ? 'ข้าคิดว่าเจ้าจะไปตามถุงเสียอีก… ขอบใจ' : 'เมื่อคืนข้าเห็นพวกมันที่โรงสีเก่า ลานหน้ามีสี่คน ห้องโม่สามคนกับหมา คลังกระสอบก็สามคนกับหมา ข้านับเพราะข้านอนไม่หลับ')]) }
+        set(g, 'convoy', v); set(g, 'seeds', 2); return 'done' } },
+    { id: 'seeds2', quest: 'เมล็ดพันธุ์สองหมู่บ้าน', person: 'ผู้ใหญ่บ้านโอเรน', town: HOME, villager: 'oren', location: 'granary', on: g => num(fl(g, 'seeds')) === 2,
+      goal: 'ส่งเกวียนเมล็ดพันธุ์ให้ผู้ใหญ่บ้านโอเรนที่เฟิร์นเวล', hint: 'มองหา ◆ เหนือโอเรนในหมู่บ้าน',
+      async play(g, ctx) {
+        const all = fl(g, 'convoy') === 'chase' || !!fl(g, 'seedsBack');
+        await ctx.scene('เมล็ดพันธุ์สองหมู่บ้าน', [tell('โอเรนแก้ปมเชือกแล้วดมเมล็ดในถุงก่อนจะยิ้ม แอนนาผูกปมไม่เหมือนใคร เขาว่าอย่างนั้น'),
+          say('elder', all ? 'แปดใบ ครบทุกปม ปีหน้าสองทุ่งจะสุกพร้อมกัน บอกแอนนาว่าของข้าจะออกไปกับเกวียนเที่ยวกลับ' : 'สี่ใบก็ปลูกได้ครึ่งทุ่ง อีกครึ่งใช้ของเก่าไปก่อน คนขับยังเดินได้ นั่นนับเป็นใบที่ห้า')]);
+        const n = all ? GOLD.seedsAll : GOLD.seedsHalf; ctx.S.gold += n; ctx.S.food += 4; ctx.rep('village', all ? 2 : 1, 'ส่งเมล็ดพันธุ์ระหว่างสองหมู่บ้าน'); ctx.toast(`+${n} เหรียญ · เสบียง +4`); set(g, 'seeds', 3); return 'done' } }
   ];
 
   /* what the caretaker says depends on two things you did: cut the living trees · felled the old tree */
@@ -205,26 +356,79 @@
     return ctx.area({ title: 'อุโมงค์เหมืองเก่า', sub: 'เชิงเขาตะวันออกของธอร์นวอตช์', biome: 'mine', seed: 7117, dang: .6, foes: ['kobold'], map: TUNNEL, spots, start: fl(g, 'rest') ? { c: 7, r: 4 } : null });
   }
 
+  function endLetters(g, ctx) { ctx.S.gold += GOLD.letters; ctx.rep('village', 1, 'พาข่าวของโจไปถึงป้ากรีตา'); ctx.toast(`+${GOLD.letters} เหรียญ`); set(g, 'joe', 3); set(g, 'joeEnd', fl(g, 'letters')) }
+
+  /* the old mill: the yard (or the back door the driver told of) → the grinding room → the sack store → the store under it. The fields: js/set-pieces.js millYard … millStore */
+  const MILL = ['#############', '#############', '###....######', '##.###..#####', '...####......', '##.###..#.###', '###....##.###', '#############', '#############'];
+  function millArea(g, ctx) {
+    const spots = [], caught = fl(g, 'driver') === 'caught', told = fl(g, 'convoy') === 'stay', count = (name, n) => name + (told ? ' · ' + n : ''), end = r => r === 'win' ? 'gone' : r === 'lose' ? 'finish:lost' : 'back';
+    const room = (key, c, r, name, n, scene, foe, after, o = {}) => { if (!fl(g, key)) spots.push({ c, r, icon: '⚔', foe: true, name: count(name, n), async run() {
+      const v = await ctx.battle(foe, .5, { n: 3, obj: '', scene, ...o }); if (v !== 'win') return end(v); set(g, key, ctx.last()?.wonBy === 'sealed' ? 'sealed' : 'clear'); await after(); return 'gone' } }) };
+    room('millYard', 5, 6, 'ลานเกวียน', 'ยาม 4' + (caught ? ' หมา 1' : ''), caught ? 'millYardAlert' : 'millYard', 'bandit', async () => { ctx.S.food += 2; ctx.say('ค้นเกวียนในลาน · เสบียง +2') });
+    if (!fl(g, 'millBack')) spots.push({ c: 5, r: 2, icon: '🚪', name: 'ช่องเทแกลบ', async run() {
+      if (caught) { ctx.say('ช่องเทแกลบถูกตอกไม้ปิดจากข้างใน ตะปูยังใหม่ พวกมันรู้ตัวแล้ว ต้องไปทางลานเกวียน'); return 'back' }
+      set(g, 'millBack', true); await ctx.scene('ช่องเทแกลบ', [tell('แผ่นไม้แผ่นที่สามหลุดออกมาอย่างที่คนขับบอก ข้างในมืดและมีแกลบสูงถึงเข่า เสียงคนคุยกันอยู่ฝั่งลานเกวียน ไม่มีใครหันมา')]); return 'gone' } });
+    room('millWheel', 8, 4, 'ห้องโม่', 'ยาม 3 หมา 1', 'millWheel', 'bandit', async () => { ctx.S.gold += 40; ctx.say('ใต้โม่มีถุงเงินเล็กๆ · <b>+40 เหรียญ</b>') }, { cave: true });
+    if (!fl(g, 'millRest')) spots.push({ c: 9, r: 6, icon: '⛺', name: 'ห้องเก็บแป้ง', async run() {
+      if (!fl(g, 'millRestSeen')) { await ctx.scene('ห้องเก็บแป้ง', [tell('ที่นอนฟางสิบกว่าที่ปูเรียงกัน บางที่เล็กเกินกว่าจะเป็นของผู้ใหญ่ แต่ฝุ่นจับหนาแล้ว ไม่มีใครนอนมานาน'), tell('บนผนังมีคนเขียนบัญชีไว้ด้วยถ่าน: "ค้างค่าแรง" ตามด้วยชื่อสิบสองชื่อ ไม่มีชื่อไหนถูกขีดออก')]); set(g, 'millRestSeen', true) }
+      const v = await ctx.choose('ห้องเก็บแป้ง', 'ประตูลงกลอนจากข้างในได้ พักที่นี่ได้ครั้งเดียว', [{ label: 'พักที่นี่ 6 ชั่วโมง', value: 'rest', desc: 'ใช้เสบียง 2 · ทีมฟื้นเต็ม', disabled: ctx.S.food < 2 }]);
+      if (v !== 'rest') return 'back'; ctx.S.food -= 2; ctx.passTime(6); ctx.rest(); set(g, 'millRest', true); ctx.say('พักเต็มอิ่ม ทีมฟื้นเต็ม'); return 'gone' } });
+    room('millSacks', 10, 4, 'คลังกระสอบ', 'ยาม 3 หมา 1', 'millSacks', 'bandit', async () => {
+      if (told && num(fl(g, 'seeds')) === 2 && !fl(g, 'seedsBack')) { set(g, 'seedsBack', true); await ctx.scene('คลังกระสอบ', [tell('หลังกองกระสอบมีถุงสี่ใบวางแยกไว้ ผูกเชือกคนละปม เมล็ดพันธุ์ของแอนนายังอยู่ครบ')]); ctx.toast('ได้เมล็ดพันธุ์ของแอนนาคืนครบ') }
+      else { ctx.S.potions += 1; ctx.say('หลังกองกระสอบมีกล่องยา · ยาฟื้นฟู +1') } }, { cave: true });
+    spots.push({ c: 12, r: 4, icon: '☠', foe: true, name: 'คลังใต้โรงสี', async run() {
+      if (!fl(g, 'millSeen')) { await ctx.scene('คลังใต้โรงสี', [tell('บันไดลงไปถึงห้องหินใต้โรงสี กระสอบวางเรียงเป็นระเบียบจนน่าแปลกใจ แต่ละใบมีป้ายชื่อหมู่บ้านติดไว้'), say('sqBoss', 'ข้าจดไว้หมดว่าเอามาจากใคร วันหนึ่งข้าจะคืน ข้าพูดแบบนี้มาสองปีแล้ว')]); set(g, 'millSeen', true) }
+      const r = await ctx.battle('bandit', .9, { boss: true, cave: true, scene: 'millStore' }); if (r !== 'win') return end(r);
+      const talk = ctx.last()?.wonBy === 'talk'; set(g, 'mill', talk ? 'talk' : 'fell'); set(g, 'rice', 4);
+      await ctx.scene('คลังใต้โรงสี', [tell(talk ? 'หัวหน้าโจรวางอาวุธลงบนกระสอบช้าๆ เหมือนกลัวว่ามันจะขาด แล้วนั่งลงข้างๆ' : 'หัวหน้าโจรล้มลงนั่งพิงกระสอบ หอบแต่ยังหายใจ เขาปัดอาวุธของตัวเองออกไปให้พ้นมือ'),
+        say('sqBoss', 'พวกข้าเคยรับจ้างโม่แป้งที่นี่ พอโรงสีปิด ค่าแรงก็ไม่มา คนแรกที่ขโมยคือข้า ที่เหลือแค่หิวแล้วเดินตาม')]);
+      await millDecide(g, ctx); return 'finish:win' } });
+    return ctx.area({ title: 'โรงสีเก่า', sub: 'บนเนินทางตะวันตกของเฟิร์นเวล', biome: 'hills', seed: 7118, dang: .5, foes: ['bandit'], map: MILL, spots, start: fl(g, 'millWheel') ? { c: 8, r: 4 } : fl(g, 'millYard') || fl(g, 'millBack') ? { c: 7, r: 4 } : null });
+  }
+  /* what becomes of the head of the bandits; it can wait (step rice4) */
+  async function millDecide(g, ctx) {
+    const v = await ctx.choose('หัวหน้าโจร', 'ข้าวส่วนใหญ่ยังอยู่ครบ คนของเขานั่งรวมกันอยู่ที่ลาน รอดูว่าคุณจะทำอะไร', [
+      { label: 'ส่งตัวให้ทางการ', value: 'law', desc: `ได้รางวัล ${GOLD.law} เหรียญ ราชสำนักพอใจ ข้าวกลับถึงสองหมู่บ้านในเที่ยวเดียว` },
+      { label: 'ให้เขาขนข้าวคืนทั้งสองหมู่บ้าน แล้วปล่อยไป', value: 'repay', desc: 'ไม่ได้รางวัล แต่ได้เสบียง 10 ห่อ และชาวบ้านทั้งสองหมู่บ้านนับถือเรามากขึ้น' }]);
+    if (!v) return false; set(g, 'millEnd', v);
+    if (v === 'law') { ctx.S.gold += GOLD.law; ctx.rep('crown', 2, 'ส่งตัวหัวหน้าโจรโรงสีเก่า'); ctx.toast(`+${GOLD.law} เหรียญ`); await ctx.scene('', [tell('ทหารมาถึงก่อนค่ำ หัวหน้าโจรส่งสมุดบัญชีข้าวให้คุณก่อนยื่นมือให้มัด'), say('sqBoss', 'ในนั้นมีชื่อหมู่บ้านกับจำนวน ช่วยส่งให้ถูกยุ้งด้วย')]) }
+    else { ctx.S.food += 10; ctx.rep('village', 3, 'ให้โจรขนข้าวคืนสองหมู่บ้าน'); ctx.toast('เสบียง +10'); await ctx.scene('', [tell('เกวียนคันแรกออกจากลานตอนเย็น หัวหน้าโจรขับเอง คนของเขาเดินตามหลังโดยไม่มีใครสั่ง'), say('sqBoss', 'บรู๊คเมียร์ก่อน ทางไกลกว่า ถ้าไปเฟิร์นเวลก่อน ข้าอาจเปลี่ยนใจกลางทาง')]) }
+    set(g, 'rice', 5); return true;
+  }
+
+  /* ---------- what stays changed in the world ---------- */
+  /* the pedlar's honey is cheaper once Odric has his whole hive back (js/bag.js) */
+  const price = (g, k, p) => k === 'energyDrink' && fl(g, 'hive') === 'all' && num(fl(g, 'bees')) >= 3 ? Math.round(p * .75) : p;
+  /* the bears round the hollow leave you alone after the shared honey (js/world-map.js) */
+  function calmNear(g, world, G, foe, hex) { if (foe !== 'forestBear' || fl(g, 'hive') !== 'share') return false; const h = locate(world, G, 'hive'); return !!h && G.dist(h, hex) <= 6 }
+
   /* ---------- reading ---------- */
   const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g)) } catch (e) { return [] } };
-  const inTown = (g, town) => town === TOWN ? steps(g).filter(s => s.person) : [];
+  const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && townOf(s) === town);
+  /* Fernvale villagers with something to say: the village draws ◆ over them; talking plays the step on the world map (V().sqRun) */
+  const villagers = g => steps(g).filter(s => s.villager);
   const places = g => steps(g).filter(s => s.place).map(s => ({ id: s.id, key: s.place, name: s.placeName, quiet: !!s.quiet, step: s }));
   /* the tracker lists quests that were taken; an offer shows only as a ◇ at the person in town */
-  const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, goal: s.goal, hint: s.hint, town: s.person ? TOWN : null, townName: s.person ? TOWN_NAME : null, place: s.place || null }));
+  const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
   async function play(g, step, ctx) { return step.play(g, ctx) }
 
   /* what Renald and Ivy say afterwards (they replace nothing, they join the lines of js/settlements.js) */
   function lines(g, name) {
     const b = fl(g, 'boss'), L = [];
+    if (name === 'ป้ากรีตา') { if (fl(g, 'joeEnd') === 'sent') L.push('ข้าไปเฟิร์นเวลมาแล้ว โจทำปลาไหม้ให้กิน ข้ากินหมดจาน', 'จดหมายทั้งห้าฉบับอยู่ในลิ้นชักนี้ ข้าอ่านวันละฉบับ จะได้ไม่หมดเร็ว'); if (fl(g, 'joeEnd') === 'told' && joeHere(g)) L.push('โจมาหาข้าเอง ยืนอยู่ที่ท่าตั้งนานกว่าจะเรียก ข้าเห็นตั้งแต่ก้าวแรกแล้ว', 'เรื่องเรือน่ะ ข้าลืมไปตั้งแต่ปีแรก ข้าไม่ได้ลืมแต่ตัวเขา') }
+    if (name === 'ลุงโอดริก' && num(fl(g, 'bees')) >= 3) { if (fl(g, 'hive') === 'all') L.push('รังกลับมาครบ น้ำผึ้งปีนี้ข้าขายถูกลงได้ พ่อค้าเร่มารับไปแล้ว', 'หมีตัวนั้นไม่กลับมาที่โพรงอีก ข้าก็ยังวางใจไม่ค่อยลง'); if (fl(g, 'hive') === 'share') L.push('หมีเฝ้าโพรงนั้นดีกว่าข้าเฝ้าเสียอีก ข้าไปเอารวงของข้า มันไม่เงยหน้าด้วยซ้ำ', 'น้ำผึ้งได้ครึ่งเดียว แต่ป่าแถวนั้นข้าเดินคนเดียวได้แล้ว') }
+    if (name === 'ผู้ใหญ่บ้านแอนนา') { if (fl(g, 'convoy') === 'chase' && num(fl(g, 'seeds')) >= 3) L.push('เมล็ดพันธุ์ถึงเฟิร์นเวลครบทุกถุง ปีหน้าทุ่งสองฝั่งจะสุกพร้อมกัน'); if (fl(g, 'convoy') === 'stay') L.push('คนขับของข้าเดินได้แล้ว เขาบอกว่าตื่นมาเห็นเจ้านั่งอยู่ ข้าไม่ลืมเรื่องนี้'); if (fl(g, 'millEnd') === 'repay') L.push('มีเกวียนข้าวมาส่งถึงหน้ายุ้ง คนขับไม่ยอมเงยหน้า ข้าเลยให้น้ำไปหนึ่งขัน'); if (fl(g, 'millEnd') === 'law') L.push('ถนนระหว่างสองหมู่บ้านเงียบดีแล้ว เกวียนของเราออกตอนเช้ามืดได้อีกครั้ง') }
     if (name === 'เรนัลด์') { if (num(fl(g, 'names')) >= 5) L.push('ช่างสำรวจลงชื่อกลับด้วยมือตัวเอง หน้านั้นข้าพับมุมไว้'); if (fl(g, 'map') === 'guild') L.push('สมาคมส่งใบเสร็จมาแล้ว ข่าวก็มาพร้อมกัน มีคนแปลกหน้าถามทางไปปากอุโมงค์สองรายแล้ว');
       if (b === 'fell') L.push('ตั้งแต่ต้นเฒ่าล้ม ลมจากอุโมงค์แรงขึ้น หมาในค่ายเห่าไปทางนั้นทุกคืน'); if (b === 'shore') L.push('ข้าลงชื่อต้นไม้นั่นไว้ในสมุดด้วย ช่องออก เขียนว่า ยังอยู่') }
     if (name === 'ไอวี') { if (fl(g, 'apes') === 'cleared') L.push('เช้านี้มีผลไม้วางอยู่หน้าเต็นท์ข้าสามลูก ข้าไม่ถามว่าใครวาง'); if (fl(g, 'apes') === 'fought') L.push('ป่าทางใต้เงียบดี เงียบจนข้าได้ยินเสียงตัวเองเดิน'); if (b === 'fell') L.push('รอยเท้าใหม่จากฝั่งตะวันออกลึกกว่าเดิม ตัวไหนก็ตามที่เดินมา มันกำลังหงุดหงิด') }
     return L;
   }
   function epilogue(g) {
-    const b = fl(g, 'boss'); if (!b) return [];
-    return [{ who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
+    const b = fl(g, 'boss'), m = fl(g, 'millEnd'), L = [];
+    if (m) L.push({ who: null, text: m === 'law' ? 'โรงสีเก่าทางตะวันตกของเฟิร์นเวลถูกเปิดหน้าต่างทุกบาน โอเรนกับแอนนาแบ่งกันโม่ข้าวคนละสัปดาห์' : 'ทุกต้นเดือนมีเกวียนข้าวจอดหน้ายุ้งของสองหมู่บ้าน คนที่ขนลงเคยขโมยมันขึ้นไป และไม่มีใครต้องเดินคุมเขาอีก' });
+    if (!b) return L;
+    return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, steps, inTown, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, flag: fl };
+  const api = { STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, villagers, price, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

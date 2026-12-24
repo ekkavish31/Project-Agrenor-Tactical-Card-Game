@@ -59,6 +59,21 @@ const PLANS = { convoyPass: {
   'หมุนโม่ แล้วบุก': [{ u: -2, v: 1, bar: 1 }, 'boss'],
   'ลงกลอนเหนือ → พังแตร → หัวหน้า': { go: [{ u: 3, v: -5, bar: 1 }, 'horn', 'boss'], quiet: 1 },
   'ทางคุย: ลงกลอน 2 บาน แล้วพังแตร': { go: ['n1', { u: 3, v: -5, bar: 1 }, 'horn', { u: 3, v: 5, bar: 1 }, 'boss'], quiet: 1 } },
+ millYard: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ล้มหัวหน้าเวรก่อน': ['cap', '*'],
+  'ตีทีละคน ใช้การ์ดเงียบ': { go: ['m1', 'cap', '*'], quiet: 1 },
+  'พังแตร แล้วลงกลอน': { go: ['m1', 'horn', { u: 0, v: -4, bar: 1 }, '*'], quiet: 1 } },
+ millWheel: {
+  'ตีตัวใกล้สุด': ['*'],
+  'หมุนโม่ แล้วตี': [{ u: -2, v: 1, bar: 1 }, '*'],
+  'หมุนโม่ → แตร → ลงกลอน': [{ u: -2, v: 1, bar: 1 }, 'd1', 'horn', { u: 4, v: -3, bar: 1 }, '*'],
+  'ล้มหัวหน้าเวรก่อน': ['cap', '*'] },
+ millSacks: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ตีทีละคน ใช้การ์ดเงียบ': { go: ['d1', 'n1', 's1', 'cap', '*'], quiet: 1 },
+  'พังแตร แล้วตี': { go: ['d1', 'horn', '*'], quiet: 1 },
+  'ลงกลอนเหนือ → แตร → ลงกลอนใต้': { go: ['n1', { u: 1, v: -4, bar: 1 }, 'horn', { u: 1, v: 4, bar: 1 }, '*'], quiet: 1 } },
  shedSiege: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดประตูใต้': [{ u: 0, v: 0, wait: 7 }, '*'],
@@ -79,7 +94,7 @@ const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดช่องประตู': [{ u: 0, v: 2, wait: 6 }, '*'],
   'ยืนบนเชิงเทิน': [{ u: -4, v: 3, wait: 6 }, '*'],
-  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
+  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;
