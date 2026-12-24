@@ -7,6 +7,7 @@ pose-heads.json: { picture: [ { box, head, whole, cell?, feet, mirror?, with? } 
   box    the head x, y, w, h (chin = lower edge), in pixels of the picture (or of the cell)
   head   the head is scaled evenly by this about the chin and fades into the shoulders · whole = the figure is scaled by this about the feet
   body   the body is made this much narrower (the head keeps its own even scale) · only with the creator's word
+  down   the head sits this many pixels lower, which makes the neck shorter
   cell   x, y, size of the cell in a sheet · mirror = picture that is this one mirrored · with = pictures (held things, grip guides) that take the same change
 """
 import json, os, sys
@@ -18,10 +19,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); A = os.environ.get('ASSETS', 
 def ss(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
-def source(X, Y, W, H, box, head, whole, feet, body=1, **_):
+def source(X, Y, W, H, box, head, whole, feet, body=1, down=0, **_):
     """where the pixel at X, Y comes from"""
     fx, fy = W / 2, H * feet; X, Y = fx + (X - fx) / whole / body, fy + (Y - fy) / whole
     x, y, w, h = box; xc, chin = x + w / 2, y + h
+    if down: Y = Y - down * (1 - ss(Y, chin + down, chin + down + 8))
     m = 1 - ss(np.hypot((X - xc) / (w * .54), (Y - (chin - h / 2)) / (h * .54)), .95, 1.75)
     return xc + (X - xc) * (1 + (body / head - 1) * m), chin + (Y - chin) * (1 + (1 / head - 1) * m)
 
