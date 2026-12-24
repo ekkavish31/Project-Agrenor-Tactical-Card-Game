@@ -230,11 +230,11 @@
        mark = where they sit on the real map (the lake south-west of Fernvale, the stony north, the foot of the eastern pass, the red southern plain) */
     { id: 'lakenhold', name: 'นครหลวงชอราซา', min: 8, max: 16, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [65, 71], icon: 'city' },
     { id: 'willowshore', name: 'หมู่บ้านวิลโลว์ชอร์', min: 5, max: 14, side: 'lake', biomes: ['grass', 'swamp', 'sand'], mark: [54, 71] },
-    { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [67, 31] },
+    { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [79, 35] },
     { id: 'thornwatch', name: 'ธอร์นวอตช์', min: 5, max: 14, side: 'east', biomes: ['hills', 'forest', 'stone'], mark: [81, 44] },
     { id: 'vinehollow', name: 'หมู่บ้านไวน์ฮอลโลว์', min: 4, max: 12, side: 'south', biomes: ['grass', 'hills'], mark: [74, 88] },
     /* v98.1318 · the neighbours' capitals (Canon M14/N2 · marks = js/realm-proposals.js cap_* base cells) — after the old towns so their spots stay */
-    { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [32, 85], icon: 'city' },
+    { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [49, 76], icon: 'city' },
     { id: 'nolasa', name: 'นครโนลาซา', min: 10, max: 40, side: 'west', biomes: ['grass', 'forest'], mark: [24, 54], icon: 'city' },
     { id: 'palasa', name: 'นครฟาลาซา', min: 10, max: 40, side: 'south', biomes: ['grass', 'forest'], mark: [75, 81], icon: 'city' },
     { id: 'nulasa', name: 'นครนูลาซา', min: 10, max: 40, side: 'north', biomes: ['grass', 'snow', 'hills'], mark: [17, 28], icon: 'city' }
@@ -253,7 +253,11 @@
   const pick = (R, a) => a[Math.floor(R() * a.length)];
   /* how deep into the fog a tile is: 0 at the village … 1 at the far rim (monsters get tougher) */
   /* the heights are dangerous however close they are: high slopes +0.2, snow +0.4 on the real map */
-  function danger(w, t) { return Math.min(1, dist(t, w.home) / (w.real ? 70 * SC : 14) + (w.real ? ({ highland: .2, snow: .4, stone: .05 }[t.biome] || 0) : 0)) }
+  /* v98.1593 · Fernvale moved next to the capital (lore v15): the northern towns are farther from it now, but no more dangerous than before —
+     a town counts as the distance it used to have */
+  const CALM = { thornwatch: 18, deepcairn: 44, northgate: 90 };
+  const deep = (w, t) => { let d = dist(t, w.home); if (w.real) for (const x of w.towns) if (CALM[x.id]) d = Math.min(d, dist(t, x) + CALM[x.id] * SC / 2); return d };
+  function danger(w, t) { return Math.min(1, deep(w, t) / (w.real ? 70 * SC : 14) + (w.real ? ({ highland: .2, snow: .4, stone: .05 }[t.biome] || 0) : 0)) }
 
   generate.real = NC ? 'norchorthal' : null;
   /* v98.1584 · every hex you can walk to from Fernvale (Nor'Qrad shuts some land off): a Set of keys, kept per world */
