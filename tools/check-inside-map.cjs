@@ -1,6 +1,7 @@
 // Checks an inside map in 3D (skill agrenor-inside-map): pieces past the floor edge or into each other, every service and the exit reached by
 // walking in all 4 camera directions, no floor cut off from the door, and pictures to look at.
 //   node tools/check-inside-map.cjs <place> [picture folder]      e.g. market /tmp/inside      (needs assets/)
+// a villager's home: "npc1&kind=house&owner=tom"
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const [, , place = 'market', shots] = process.argv, root = path.join(__dirname, '..');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
@@ -26,7 +27,7 @@ let bad = 0; const fail = (...a) => { bad++; console.log('FAIL', ...a) }, f2 = x
   console.log(list.length + ' pieces measured');
 
   await p.evaluate(() => { window.__got = []; if (window.PlaceTalk) PlaceTalk.local = id => PlaceTalk.has(id) && !!__got.push('local:' + id); addEventListener('message', e => { if (e.data?.source === 'project-a-place' && /action|leave/.test(e.data.type)) __got.push(e.data.type + ':' + (e.data.id || '')) }) });
-  const n = await p.evaluate(() => M.stations.length), start = await p.evaluate(() => { const { u, v, dir } = Place3D.layout.exit, d = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] }[dir]; return { u: u - d[0] * 3, v: v - d[1] * 3 } });
+  const n = await p.evaluate(() => M.stations.length), start = await p.evaluate(() => { const { u, v, dir, in: k = 3 } = Place3D.layout.exit, d = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] }[dir]; return { u: u - d[0] * k, v: v - d[1] * k } });
   for (let q = 0; q < 4; q++) for (let i = 0; i <= n; i++) {
     await p.evaluate(([q, i, n, s]) => { Place3D.still(q); PlacePeople.cancel(); Object.assign(hero, s); path = []; __got.length = 0; $('pick').hidden = true; i < n ? travel(i) : PlaceGuide.toExit() }, [q, i, n, start]);
     const name = await p.evaluate(i => M.stations[i]?.id || 'exit', i);

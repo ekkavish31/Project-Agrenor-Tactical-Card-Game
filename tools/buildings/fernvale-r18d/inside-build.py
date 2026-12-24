@@ -1,7 +1,8 @@
 """Build the inside-map models (market hall and everything in it) as R18 GLB/site pairs with smooth normals.
-  python3 tools/buildings/fernvale-r18d/inside-build.py [-o out folder] [part …]      (repo root, assets/ checked out)
-Parts: the PARTS tables of builders/inside_market.py + inside_hall.py, inside_forge.py, inside_home.py, inside_guild.py, inside_inn.py, inside_temple.py, inside_shop.py. Default output assets/village-town/inside-r18/."""
+  python3 tools/buildings/fernvale-r18d/inside-build.py [-o out folder] [part … or 'home-tom-*']      (repo root, assets/ checked out)
+Parts: the PARTS tables of builders/inside_market.py + inside_hall.py, inside_forge.py, inside_home.py, inside_guild.py, inside_inn.py, inside_temple.py, inside_shop.py, inside_bakery.py, inside_healer.py; the villagers' homes (home-<owner>-…) come from inside_house.py --list. Default output assets/village-town/inside-r18/."""
 import sys,os,json,struct,gzip,subprocess,tempfile,shutil,re
+from fnmatch import fnmatch
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -40,8 +41,9 @@ def main():
  out.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp())
  for f in('paint','glow','relief','roughness'):shutil.copy(A/f'r18d-review/r18-atlas/{f}.png',work)
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
- file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home','inside_guild','inside_inn','inside_temple','inside_shop') for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
- names=a or list(file)
+ file={m:('inside_market' if f=='inside_hall' else f) for f in('inside_market','inside_hall','inside_forge','inside_home','inside_guild','inside_inn','inside_temple','inside_shop','inside_bakery','inside_healer') if (HERE/f'builders/{f}.py').exists() for m in re.findall(r"'([a-z][a-z-]+)':(?:lambda|[a-z_]+)",(HERE/f'builders/{f}.py').read_text().split('PARTS={')[1])}   # part → the builder that is run for it
+ q=subprocess.run([sys.executable,str(HERE/'builders/inside_house.py'),'--list'],cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas'},capture_output=True,text=True,check=True);file.update((m,'inside_house') for m in q.stdout.split() if m.startswith('home-'))
+ names=[n for x in a for n in (file if '*' in x else [x]) if fnmatch(n,x)] or list(file)
  def build(n):
   q=subprocess.run([sys.executable,str(HERE/f'builders/{file[n]}.py'),n],cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True);g=work/f'inside-{n}.glb'
   if q.returncode or not g.exists():return n+': FAILED '+q.stderr[-900:]

@@ -60,7 +60,9 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn, t
 5. **Town outside.** Set `town.plan` to the town's plan and `town.at` to the building's x, z in it. `inside.js` crops the plan round the room and
    leaves out the building itself and whatever stands between the camera and the room, for each of the four turns.
 6. **Switch on.** Add the place to `LAYOUT` in `js/place-3d.js` and to `PLACES_3D` in `village-place.html`. It is then the default.
-   The other insides (bakery, healer, villagers' houses) run on `place-interior.html`, which has no 3D switch yet.
+   The other insides (bakery, healer) run on `place-interior.html`, which has no 3D switch yet.
+   Villagers' homes are one kind: `?place=<house id>&kind=house&owner=<villager>`, layout `insides/house-<owner>.json` (with its own `spots`), models `home-<owner>-*` from `inside_house.py`.
+   `homeRoom()` in `js/village-town-bridge.js` opens the room only while the owner is in; else the door page answers. Check: `node tools/check-inside-map.cjs "npc1&kind=house&owner=tom"`, `e2e-inside-3d.cjs --only 8|9`.
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.
    `node tools/e2e-inside-3d.cjs --only 1 --place <id>` walks in from the real game (2 to 5 minutes without a graphics card, run one or two at a time).
    Also run `test-place-camera`, `test-town-walk` and `test-station-actions`. Players never get a 2D map or an older model in place of a 3D room (v98.1595): a file that is missing stops the room with the message of `js/only-3d.js`, so run `node tools/test-fetch3d.cjs` after changing a layout or models.

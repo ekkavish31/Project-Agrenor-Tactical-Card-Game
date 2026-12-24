@@ -5,6 +5,8 @@
      game windows (confirm / alert: never says yes to a question that wipes something) · the quest announcement · cutscenes · NPC talk (sometimes asks a random topic)
      · item / victory / battle-talk / facing / condition screens (Enter) · lesson cards (เข้าใจแล้ว) · any choice list (a random choice) · a place card at a door (the highlighted button)
      · battles (TownBattle.dev.auto: the battle's own Auto, also in the tutorial fights) · free walking: the quest tracker's "เดินอัตโนมัติ", else TownQuest.guide().
+   v98.1574 · 3D town (village-3d.html), free battle camera and rooms: the bot looks around while it walks and fights (js/bench-drive.js), strolls when the quest gives no target
+     (a villager, then a building, then the next one) and walks out of a room again. DevWindow.assist() = only the answers (windows, talk, fights): js/auto-test.js does the walking.
    What it did is listed in the window (last 12 steps). Nothing is saved by this file; the game saves as it always does. */
 (function () {
   'use strict';
@@ -68,7 +70,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   /* ---------- the bot ---------- */
-  let mode = null, timer = 0, lastWalk = 0, lastAct = '', same = 0, battleOn = new WeakSet();
+  let mode = null, assist = false, timer = 0, lastWalk = 0, lastAct = '', same = 0, battleOn = new WeakSet();
   const log = [];
   function note(t) { if (t === lastAct) { same++; if (log[0]) log[0].n = same + 1; render(); return } lastAct = t; same = 0; log.unshift({ t, at: new Date(), n: 1 }); if (log.length > 12) log.pop(); render() }
 
@@ -128,7 +130,33 @@
     let tg = []; try { tg = w.TownQuest.targets() || [] } catch (e) { }
     const npc = tg.find(m => m.npc && m.npc.id); if (npc && w.TownNPC?.talk) { w.TownNPC.talk(npc.npc.id); return 'เดินไปคุยกับ ' + (npc.label || npc.npc.id) }
     try { if (w.TownQuest.guide()) return 'เดินไปเป้าเควส ◆' } catch (e) { }
-    return 'ไม่มีเป้าเควสในหมู่บ้าน · รอ';
+    return stroll(w) || 'ไม่มีเป้าเควสในหมู่บ้าน · รอ';
+  }
+  /* v98.1574 · the quest has nowhere to go: talk to somebody, visit a building, and so on in turn */
+  let strolls = 0;
+  function stroll(w) {
+    const n = strolls++;
+    if (n % 2 === 0) { const who = pick((w.TownNPC?.list?.() || []).filter(x => !x.inside && !x.hidden && !x.mute)); if (who) { w.TownNPC.talk(who.id); return 'เดินเล่น → ไปคุยกับ ' + (who.name || who.id) } }
+    const o = pick((w.Village25D?.getLocations?.() || []).filter(x => x.id !== 'square')); if (!o) return null;
+    const own = (w.locations || []).find(x => x.id === o.id) || o; w.Village25D.travel(own); return 'เดินเล่น → เข้า' + (o.name || o.id);
+  }
+  /* a room (place-interior.html): one talk, then out through its door */
+  const roomTalk = new WeakSet();
+  function roomStep(f) {
+    const w = f.w; if (!w.Interior || !w.Interactables || !frameShown(w)) return;
+    if (w.Interior.hero?.path?.length) { lastWalk = performance.now(); return 'ในอาคาร · กำลังเดิน' }
+    if (performance.now() - lastWalk < (mode === 'fast' ? 900 : 2200)) return 'รอ';
+    lastWalk = performance.now();
+    const who = !roomTalk.has(w) && pick([...w.Interior.people.keys()]); roomTalk.add(w);
+    if (who) { w.Interior.talk(who); return 'ในอาคาร → คุยกับ ' + who }
+    const out = w.Interactables.all().find(i => i.kind === 'exit'); if (out) { out.run(); return 'ในอาคาร → ออกไปข้างนอก' }
+  }
+  /* the camera is part of what a player does in 3D: a look to the side now and then, during walks and fights */
+  let lookAt = 0;
+  function look(fs) {
+    const t = performance.now(); if (!window.BenchDrive || t - lookAt < 5000) return; const f = fs.find(f => BenchDrive.is3d(f.w) && frameShown(f.w)); if (!f) return; lookAt = t;
+    const rad = (Math.random() < .5 ? -1 : 1) * (Math.PI / 4 + Math.random() * Math.PI / 4), t0 = t; let done = 0;
+    const go = now => { const k = Math.min(1, Math.max(0, now - t0) / 1200), at = rad * k * k * (3 - 2 * k); try { BenchDrive.turn(f.w, at - done) } catch (e) { return } done = at; if (k < 1 && mode) requestAnimationFrame(go) }; requestAnimationFrame(go);
   }
   /* v98.1483 · a sub-map (village-place.html · market / forge / house …): the tracker's "เดินอัตโนมัติ" walks up to the quest person inside, or to the gate */
   function placeStep(f) {
@@ -173,13 +201,14 @@
       if (tour) { if (performance.now() - (tick.tourAt || 0) > 3000) { tick.tourAt = performance.now(); tick.tourN = (tick.tourN || 0) + 1;   /* v98.1483 · Esc first; a tour that Esc does not close (a cutscene under it holds the keys) is clicked like a player does: its box = next */
         const bx = tour.w.document.querySelector('#gtour .box'); if (tick.tourN % 2 === 0 && bx && shown(bx)) { click(bx); note('บทสอน → คลิกที่กล่องข้อความ') } else { press(tour.w, 'Escape'); note('บทสอน → ข้าม (Esc)') } } else note('บทสอนกำลังเล่น · รอ'); timer = setTimeout(tick, mode === 'fast' ? 220 : 900); return }
       outer: for (const R of RULES) for (const f of fs) { const r = R(f); if (r) { did = r; break outer } }
-      if (!did) for (const f of fs) { const r = mapStep(f) || walkStep(f) || placeStep(f); if (r) { did = r; break } }
+      if (!assist) look(fs);
+      if (!did && !assist) for (const f of fs) { const r = mapStep(f) || walkStep(f) || placeStep(f) || roomStep(f); if (r) { did = r; break } }
     } catch (e) { did = '⚠ ' + e.message }
     note(did || 'ไม่เห็นสิ่งที่ต้องกด · รอ');
     timer = setTimeout(tick, mode === 'fast' ? 220 : 900);
   }
-  function setMode(m) {
-    clearTimeout(timer); mode = m || null;
+  function setMode(m, only) {
+    clearTimeout(timer); mode = m || null; assist = !!only;
     for (const f of frames()) { try { const B = f.w.TownBattle; if (B?.dev && !mode && B.dev.auto()) B.dev.auto(false) } catch (e) { } }
     note(mode === 'fast' ? '⏩ เริ่มเร่งเล่นแทน' : mode ? '▶ เริ่มเล่นแทน' : '⏹ หยุดเล่นแทน');
     if (mode) timer = setTimeout(tick, 300);
@@ -202,6 +231,7 @@
   const CSS = `#devWin{position:fixed;left:14px;top:96px;z-index:2147483000;width:340px;box-sizing:border-box;padding:4px 6px 6px;border:30px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill/30px stretch;filter:drop-shadow(0 12px 22px #000a);color:#4a2e12;font:13px/1.45 VillageThai,AgThai,"Noto Sans Thai",system-ui,sans-serif;user-select:none}
 #devWin[hidden],#devBadge[hidden]{display:none!important}#devWin .hd{display:flex;align-items:center;gap:6px;cursor:move;margin:-8px 0 8px;font-weight:800;font-size:15px}#devWin .hd small{font-weight:400;color:#7a5a2a}#devWin .hd .x{all:unset;margin-left:auto;font-size:18px;color:#7a3b22;cursor:pointer;padding:0 4px}
 #devWin .row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#devWin .row.two{grid-template-columns:1fr 1fr;margin-top:6px}
 #devWin .row button,#devWin .perf{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 6px;border:8px solid transparent;border-image:url(assets/ui/battle-btn.webp) 14 fill/8px stretch;color:#fff3d2;white-space:nowrap;font:700 13px/1 VillageThai,"Noto Sans Thai",AgThai,sans-serif;text-shadow:0 1px 0 #000a;transition:transform .12s,filter .12s}
 #devWin .row button.on,#devWin .perf{border-image-source:url(assets/ui/battle-btn-hot.webp);color:#2a1a05;text-shadow:none}#devWin .perf{width:100%;margin-top:6px}
 #devWin button:hover{filter:brightness(1.15);transform:translateY(-1px)}#devWin button:active{transform:translateY(1px)}#devWin button:focus-visible{outline:2px solid #ffd77a;outline-offset:2px}
@@ -215,11 +245,13 @@
     win.innerHTML = `<div class="hd"><span>🛠 Developer</span><small>Ctrl+Shift+D</small><button class="x" title="ปิดหน้าต่าง (เล่นแทนยังทำงานต่อ)" aria-label="ปิด">✕</button></div>
 <div class="row"><button data-m="play" title="ให้เกมเล่นแทนผู้เล่น ความเร็วปกติ">▶ เล่นแทน</button><button data-m="fast" title="เล่นแทนแบบเร่ง: กดเร็ว · ต่อสู้ ×3">⏩ เร่ง</button><button data-m="" title="หยุดเล่นแทน">⏹ หยุด</button></div>
 <button class="perf" title="วัด fps · การกระตุก · INP · เวลาโหลด · การ์ดจอ แล้วคัดลอกผลได้">📊 ตรวจประสิทธิภาพ</button>
-<div class="st" aria-live="polite"></div><div class="hint">เล่นแทน: กดบทสนทนา · เลือกตัวเลือกแบบสุ่ม · ต่อสู้ด้วย Auto · เดินตาม ◆ เควส</div>`;
+<div class="row two"><button data-go="perf" title="เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วสรุปว่าเครื่องนี้เล่นไหวไหม">ตรวจฉาก 3D</button><button data-go="loop" title="ให้เกมเดิน คุย เข้าอาคาร และสู้จนจบเอง บนสำเนาเซฟ">ทดสอบครบวงจร</button></div>
+<div class="st" aria-live="polite"></div><div class="hint">เล่นแทน: กดบทสนทนา · เลือกตัวเลือกแบบสุ่ม · ต่อสู้ด้วย Auto · เดินตาม ◆ เควส · ไม่มีเควสจะเดินเล่น คุย และเข้าอาคาร</div>`;
     document.body.append(win);
     win.querySelector('.x').onclick = () => toggle(false);
     win.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
     win.querySelector('.perf').onclick = perf;
+    win.querySelectorAll('[data-go]').forEach(b => b.onclick = () => PerfTools[b.dataset.go]());
     const h = win.querySelector('.hd'); let drag = null;
     h.onpointerdown = e => { if (e.target.closest('button')) return; const r = win.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; h.setPointerCapture(e.pointerId) };
     h.onpointermove = e => { if (!drag) return; win.style.left = Math.max(0, Math.min(innerWidth - 60, e.clientX - drag.dx)) + 'px'; win.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - drag.dy)) + 'px' };
@@ -237,5 +269,5 @@
     badge.hidden = !mode || !win.hidden; badge.querySelector('span').textContent = mode === 'fast' ? '⏩ กำลังเร่งเล่นแทน' : '▶ กำลังเล่นแทน';
   }
   function toggle(on) { build(); win.hidden = on == null ? !win.hidden : !on; render() }
-  window.DevWindow = { toggle, open: () => toggle(true), close: () => toggle(false), play: () => setMode('play'), fast: () => setMode('fast'), stop: () => setMode(null), perf, mode: () => mode, log: () => log.map(l => l.t) };
+  window.DevWindow = { toggle, open: () => toggle(true), close: () => toggle(false), play: () => setMode('play'), fast: () => setMode('fast'), assist: () => setMode('fast', true), stop: () => setMode(null), perf, mode: () => mode, log: () => log.map(l => l.t) };
 })();
