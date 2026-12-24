@@ -129,6 +129,11 @@ def to_new(c, r):           # base cell → nearest new cell
 marks = {k: to_new(*m) for k, m in old['marks'].items()}
 # v98.1308 · the rumoured abandoned stone mine (a quest place, not the story's Deepcairn) sat in Nuleth's snowfields after the crop — it moves to Talchor's northern hills (TODO §48.7 step 4)
 marks['mine'] = [116, 40]   # k2 cell: hills inside Talchor, ~50 km from the Nuleth line
+marks['den'] = [166, 127]
+# v98.1593 · Fernvale at the edge of a wood, with a low hill to the north for the prologue's old mine (lore v15)
+for c, r in [(140, 117), (141, 117), (140, 118), (141, 118), (142, 118), (140, 119), (141, 119), (140, 120), (141, 120), (140, 121), (141, 121), (142, 121), (141, 122)]:
+    if grid[r][c] in 'gh' and river[r][c] != '1': grid[r][c] = 'f'
+for c, r in [(138, 118), (139, 118)]: grid[r][c] = 'h'
 for k, (c, r) in marks.items():           # every mark stands on land
     if grid[r][c] in 'wmMv': grid[r][c] = 'g' if k != 'frost' else 'H'
 
