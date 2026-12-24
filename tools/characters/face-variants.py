@@ -1,13 +1,15 @@
 """Gives people who share a face their own look: hair, skin, iris, and the shape of eyes, brows, nose and mouth
-(docs/HANDOFF-CHARACTER-ART-TH.md section 2). SAMPLE stage: writes review sheets, changes no game picture.
+(docs/HANDOFF-CHARACTER-ART-TH.md section 2). Approved by Arze 24 Dec 2026.
 
-  ASSETS=../agrenor-assets python3 tools/characters/face-variants.py OUTDIR
+  ASSETS=../agrenor-assets python3 tools/characters/face-variants.py OUTDIR            before / after sheets, changes no game picture
+  ASSETS=../agrenor-assets python3 tools/characters/face-variants.py --build OUTDIR    every picture of these people, same paths as in the asset repo
+ASSETS must hold the pictures from before the change (asset repo commit ebef206).
 
 LOOK  = the design of one person, the same for every picture of them. Shapes are in units of u, the distance between the eyes.
-PIC   = where things are in one picture (own pixels): feature points, hair / skin outlines drawn by hand. Another pose needs its own.
+PIC   = where things are in one picture (own pixels): feature points, hair / skin outlines drawn by hand. Other pictures of the same drawing take them over by registration (register).
 Order: hair and skin colour -> iris -> marks (freckles, mole, wrinkles) -> shape. All from the untouched picture, never on top of a result.
 """
-import os, sys
+import glob, multiprocessing, os, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 import importlib.util
@@ -59,7 +61,8 @@ PIC = {
   P('82,170 82,145 95,133 100,130 107,145 122,163 135,166 148,161 140,148 142,130 152,115 161,104 166,120 180,140 200,148 212,155 218,165 215,185 204,200 210,216 228,214 236,205 236,190 245,177 258,171 271,178 275,195 268,215 250,229 235,228 226,232 228,255 240,268 262,266 290,256 310,228 330,200 338,160 332,90 285,40 250,10 230,0 160,0 110,25 55,28 50,65 18,92 0,135 20,180 38,215 55,240 80,245 102,254 101,235 97,205 88,185'),
   P('85,162 92,152 102,148 114,155 102,155'), P('152,148 158,139 170,136 184,141 183,146 166,144')]),
 }
-def spr(k, eyes, brows, nose, mouth, **o): PIC[k] = dict(file=os.path.relpath(rs.picture(k), A), sprite=k, eyes=eyes, brows=brows, nose=nose, mouth=mouth, **o)
+def back(k, pose, **o): PIC[f'{k}-ne-{pose}'] = dict(file=f'village-town/npc/{k}/ne-{pose}.webp', back=True, eyes=[], **({'brow': []} if 'hair' in o else {}), **o)
+def spr(k, eyes, brows, nose, mouth, name=None, path=None, **o): PIC[name or k] = dict(file=path or os.path.relpath(rs.picture(k), A), sprite=k, eyes=eyes, brows=brows, nose=nose, mouth=mouth, **o)
 spr('marta', [(175,109,3,4),(191,107,3.5,3.5)], [(173,101),(189,98)], (179,115), (184,119), hi=(56,70),
   hair=[P('170,82 180,79.5 190,80 200,84 207,90 211,98 215,108 216,115 214,120 211,124 214,127 220,131 222,126 228,125 233,122 235,118 245,118 249,128 245,134 247,142 236,147 231,143 222,138 214,134 208,131 204,126 204,118 208,118 213,113 213,107 210,105 205,109 204,114 200,118 197,114 199,110 196,102 195,99 186,96 186,92 184,90 180,91 173,93 170,98 170,104 169,112 171,118 172,122 170,134 160,132 162,122 156,118 157,110 151,108 152,98 156,90 161,84')], brow=[P('169.5,102.5 170.5,100 174,99.3 176,102.5'), P('182.5,102 183,99.5 187,97 193,98.5 194.5,101.5 188,100')])
 spr('vera', [(169,123,3.5,4.5),(188,122,4,4.5)], [(167,115),(184,114)], (175,131), (180,136), hi=(52,66),
@@ -80,6 +83,39 @@ spr('f1', [(170,128,3.5,5),(188,128,4.5,5)], [(169,118),(183,117)], (176,135), (
 spr('f2', [(171,127,3,4.5),(186,126,4,4.5)], [(169,119),(182,117)], (175,134), (180,139), hi=(52,66),
   hair=[P('163,99 171,93.7 179.7,92.7 189,95.8 197.6,102 206,111.6 212.4,121 214.5,127.4 214.5,138 220,150.6 227.5,151.8 229,140.5 241,141 246,147 249,158 258,163 257,173 252,176 254,185 247,194 242,188 236,177 231.3,165 222,153 214.5,146 201,147.4 195.5,150.6 197.6,144 193.4,138 194.5,131.6 196.6,125 190,119 185,112.7 182,108.5 168,109.5 166,113.7 165.5,123 167.6,131.6 168,138 170,146 164,153 158,144 149,134 148,123 154,102')], brow=[P('165.5,119.5 169,118 172.5,121'), P('177.5,118.5 183,115 188,116.5 190.5,120 184,118.5')], hairSkip=[P('208,123 209.5,128 207,134 202,136.5 201,134 204.5,131 206,127')])
 
+# seen from behind (NE): hair and skin only
+back('marta', 'stand', hi=(56, 70), hair=[P('204.9,75.9 210.2,75.6 215.7,78.1 218.7,83.3 223.4,84.7 226.3,90.2 225.0,95.5 226.1,102.9 220.2,109.3 218.4,101.9 217.1,98.9 212.8,98.5 209.7,99.7 208.1,104.0 201.7,110.3 203.3,117.7 197.5,120.9 200.1,112.4 196.4,106.6 192.2,106.9 190.1,109.8 190.6,114.6 193.3,119.9 196.4,123.0 197.5,125.7 193.3,129.4 190.1,131.5 185.9,138.9 179.5,141.0 178.4,148.4 168.9,156.0 159.4,155.3 155.2,151.6 147.8,153.2 144.6,149.5 149.9,147.4 140.9,140.0 141.9,133.6 139.3,128.3 141.9,122.0 148.3,122.0 149.3,116.1 152.5,116.1 172.1,119.9 177.4,120.4 181.6,118.8 190.1,109.3 197.5,94.5 203.8,79.6')], hairSkip=[P('155.2,131.5 156.2,125.1 162.6,118.8 168.9,119.9 173.2,119.9 180.6,123.0 183.2,128.3 179.5,140.0 170.0,129.4 170.0,124.1 164.7,129.4')])
+back('marta', 'walk1', hi=(56, 70), hair=[P('221.1,74.7 226.2,75.3 228.0,79.8 234.3,83.0 235.9,89.3 235.7,93.6 239.1,98.9 238.0,106.3 232.2,111.0 228.3,111.8 231.7,117.9 230.1,123.2 225.1,126.6 225.5,121.1 222.3,115.8 224.0,109.4 225.3,105.7 222.7,105.2 220.0,111.6 216.8,120.0 213.7,117.9 214.7,107.3 210.5,120.0 206.3,124.3 204.7,128.5 203.1,132.7 199.9,138.0 195.7,145.4 191.4,153.9 188.3,157.6 178.7,159.2 166.0,159.2 156.0,151.8 156.5,147.5 149.1,139.1 149.6,134.8 152.8,132.7 150.7,127.4 152.8,123.2 160.2,120.0 162.3,115.8 159.7,114.7 161.3,111.6 168.2,112.3 172.4,113.1 181.9,113.7 189.3,116.9 193.6,119.5 206.3,114.7 214.7,105.2 221.1,93.6 223.2,83.0')], hairSkip=[P('164.5,133.8 165.5,124.3 170.3,115.8 178.7,113.7 186.2,115.8 194.6,124.3 192.5,130.6 187.2,138.0 180.9,130.6 179.8,123.2 175.6,126.4')])
+back('vera', 'stand', hi=(56, 68), hair=[P('211.6,96.7 216.6,98.9 221.9,104.1 228.5,106.3 231.2,112.4 229.1,117.7 230.7,128.3 227.5,135.7 224.3,139.9 219.5,139.9 218.5,142.0 215.3,141.0 211.1,139.9 210.0,135.7 211.6,129.3 210.0,127.2 207.4,127.7 204.7,131.4 203.7,136.7 200.5,139.9 196.3,146.3 195.2,145.2 195.7,137.8 200.5,132.5 206.8,127.2 211.1,117.7 213.7,110.3 213.7,102.9'), P('147.1,141.5 156.0,139.9 161.3,134.6 167.7,135.1 168.7,133.6 173.0,134.1 177.2,134.6 179.3,138.9 184.6,141.0 189.9,147.3 192.0,150.5 189.9,151.6 187.8,156.8 182.5,161.1 176.2,164.2 167.7,165.8 159.2,162.7 153.4,162.3 149.2,154.7 146.5,146.3')])
+back('vera', 'walk1', hi=(56, 68), hair=[P('212.1,88.7 218.7,90.3 228.5,96.8 233.3,105.5 232.2,117.1 231.7,131.9 228.5,139.3 224.0,140.6 220.8,146.9 216.9,151.2 215.1,146.7 218.5,141.4 219.5,134.0 215.3,138.3 213.7,136.1 215.8,131.9 212.7,128.7 212.7,124.5 211.1,122.4 206.8,123.4 204.7,128.7 204.7,133.0 200.5,141.4 195.7,145.7 196.3,136.1 200.5,129.8 207.9,122.4 212.1,113.9 214.8,103.3 214.8,94.9'), P('138.6,136.1 147.6,135.1 155.0,130.9 161.3,129.8 167.7,129.8 173.0,130.9 183.6,139.3 189.9,144.6 192.0,146.7 187.8,147.8 185.7,154.1 181.4,158.4 171.9,160.5 161.3,161.5 152.3,158.4 150.2,153.1 141.8,148.8 140.2,144.6 141.8,141.4 137.5,138.3')])
+back('mira', 'stand', hi=(52, 66), hair=[P('204.5,65.7 211.6,66.7 217.4,72.7 223.5,75.8 226.7,82.4 225.7,89.8 228.8,97.2 225.7,102.5 224.3,104.8 220.0,103.6 221.7,99.3 220.1,96.2 218.6,94.0 217.5,85.6 216.4,82.4 215.6,88.7 213.5,93.0 207.1,98.3 205.0,103.6 199.7,111.0 205.0,112.0 199.7,114.1 198.7,107.8 196.6,100.9 193.4,99.9 190.7,102.5 190.7,109.9 193.4,116.3 194.4,118.4 190.2,124.7 183.9,129.0 179.6,136.4 175.4,139.5 171.2,145.0 162.7,145.4 154.2,145.4 145.2,139.5 141.5,134.2 145.2,129.0 141.0,122.6 143.1,118.4 156.3,115.2 162.7,109.9 172.2,111.0 179.6,108.9 189.1,99.3 196.6,88.7 201.8,78.2 204.0,70.8')], hairSkip=[P('138.3,118.4 141.5,112.0 150.0,106.7 158.5,107.8 166.9,109.9 172.2,113.1 175.4,120.5 171.7,131.1 163.7,124.7 160.6,119.4 157.4,114.7 143.6,120.0')],
+  skin=[P('189.1,83.5 220.9,83.5 223.0,109.9 216.7,129.0 199.7,129.0 182.8,130.0 191.3,120.5 189.1,107.8')])
+back('mira', 'walk1', hi=(52, 66), hair=[P('220.2,70.6 227.8,73.8 233.9,81.4 233.4,87.7 239.2,95.2 239.2,101.5 234.5,106.8 229.2,111.0 232.4,117.4 231.3,121.6 226.3,123.9 227.4,118.4 224.2,113.1 223.9,110.0 226.0,104.7 225.0,98.3 222.3,100.4 218.1,105.7 217.0,108.9 212.8,102.6 210.7,108.9 209.6,115.3 209.6,119.5 204.3,124.8 199.0,130.1 193.7,136.4 186.3,140.9 175.7,141.2 168.3,141.2 162.5,137.7 154.1,134.5 157.2,130.1 151.9,123.7 155.1,117.4 151.9,111.0 156.2,102.6 162.0,102.6 169.4,101.5 175.7,101.5 186.3,107.9 190.6,110.5 196.9,107.9 207.5,99.4 216.0,87.7 219.7,77.2')],
+  skin=[P('209.6,99.4 218.1,98.3 227.1,96.2 227.1,111.0 222.3,129.0 202.2,131.1 209.6,115.3')])
+back('joe', 'stand', hi=(46, 58), hair=[P('165.2,106.1 174.7,104.5 180.0,108.7 185.3,110.3 190.6,114.0 201.1,117.7 211.7,117.2 218.1,113.8 222.8,117.5 220.4,124.6 217.8,130.1 212.3,134.7 203.3,134.9 193.7,133.3 190.6,131.0 186.3,126.7 184.2,123.6 185.8,119.3 185.3,114.0 182.1,109.8 180.0,110.9 180.0,119.3 182.1,123.6 183.2,128.9 185.0,135.4 178.9,136.8 174.2,133.3 174.2,128.9 172.6,124.6 176.8,122.5 175.7,119.3 174.7,114.0 169.2,116.5 166.8,114.0 165.2,109.8')],
+  skin=[P('173.6,110.3 186.3,110.3 186.3,127.8 209.6,133.1 209.6,137.3 184.2,137.3 172.6,129.9')])
+back('joe', 'walk1', hi=(46, 58), hair=[P('208.6,94.0 217.0,94.7 226.0,99.6 223.6,105.9 218.1,104.2 214.9,104.0 213.8,109.3 217.5,114.6 216.7,124.1 211.9,127.7 205.4,127.0 206.4,119.9 208.6,113.6 208.6,104.0 206.4,100.9 204.3,101.9 203.3,109.3 201.1,116.7 196.9,122.0 190.6,125.2 181.0,127.5 174.5,124.5 169.9,121.0 168.3,115.7 166.2,110.4 171.5,107.2 178.9,109.9 189.5,109.3 199.0,104.0 206.4,97.7')],
+  skin=[P('203.3,99.8 218.1,104.0 218.1,116.7 207.5,126.8 180.0,128.9 180.0,124.1 201.1,118.9')])
+back('bryn', 'stand', hi=(48, 60), hair=[P('189.4,91.3 195.8,87.6 203.2,84.4 210.8,83.6 210.1,89.7 206.6,93.2 203.2,89.7 199.0,89.7 195.8,92.9 193.7,97.1 191.6,101.3 190.5,105.6 192.6,111.9 195.8,116.1 200.0,111.9 205.3,110.9 206.0,114.0 203.2,116.7 200.0,116.7 200.0,119.3 203.2,118.3 205.8,123.6 204.8,126.9 200.0,129.7 192.6,128.0 186.3,121.6 184.7,117.2 186.3,113.0 187.3,105.6 185.2,101.3 182.0,99.7 179.4,101.3 178.9,106.6 182.0,114.0 182.0,117.2 177.8,123.6 172.5,125.9 161.9,126.9 154.0,122.7 151.3,117.2 148.2,114.0 150.8,110.3 157.7,110.3 169.3,105.6 179.9,98.2'), P('197.4,97.1 200.0,93.9 204.8,93.9 205.3,96.6 201.1,96.0')])
+back('bryn', 'walk1', hi=(48, 60), hair=[P('210.0,92.8 215.3,89.9 220.6,90.5 220.1,97.0 216.9,99.5 214.8,98.1 212.1,102.3 210.5,97.0 209.0,102.3 209.0,109.7 211.1,116.1 213.7,113.8 213.7,119.3 214.2,124.6 211.4,129.0 205.8,129.6 200.3,126.9 202.6,119.3 203.7,115.0 205.8,105.5 204.7,102.3 200.5,104.4 199.4,109.7 200.0,115.0 196.3,119.3 192.0,122.4 179.3,126.9 170.9,127.0 165.0,122.4 161.9,118.2 159.2,112.9 162.4,111.1 173.0,114.5 183.6,111.9 196.3,105.5 204.7,99.2')])
+back('pim', 'stand', hi=(54, 68), hair=[P('180.3,152.0 202.6,153.6 220.5,165.8 220.5,178.5 215.2,187.4 210.0,188.5 207.3,188.0 206.8,191.7 203.6,196.4 202.6,193.3 202.6,186.9 199.4,189.0 199.4,194.3 200.4,199.6 195.1,202.8 190.9,207.2 181.4,208.6 172.9,206.5 163.4,199.6 156.0,193.3 154.9,177.4 163.4,162.6')])
+back('pim', 'walk1', hi=(54, 68), hair=[P('180.3,154.5 202.6,155.6 219.5,167.8 220.5,179.4 215.2,188.9 211.0,191.2 205.7,192.1 203.6,196.3 202.6,199.5 201.5,190.0 198.8,192.1 198.3,197.4 200.4,202.7 195.1,205.9 189.9,209.2 181.4,211.1 172.9,208.5 163.4,201.6 156.0,195.3 154.4,179.4 162.3,164.6')])
+back('ella', 'stand', hi=(52, 66), hair=[P('219.9,85.0 229.4,88.7 235.4,94.1 236.8,100.5 234.1,108.1 237.4,118.3 233.6,125.9 226.9,127.5 232.3,137.3 229.8,143.7 224.3,146.2 224.3,152.8 218.9,151.5 219.6,144.9 225.0,138.6 221.2,131.0 219.3,123.3 218.6,119.5 216.1,124.6 212.9,131.0 212.3,120.8 210.4,116.3 207.2,123.3 202.1,131.0 199.6,141.1 202.1,148.7 203.4,155.1 199.6,161.4 192.0,167.8 194.5,175.4 195.8,177.9 188.1,183.7 181.8,198.3 166.6,197.0 155.1,190.0 143.1,190.0 142.4,186.8 146.9,181.7 140.9,176.7 142.4,172.9 149.4,170.3 144.3,164.0 146.9,158.9 153.2,156.3 149.4,148.7 155.8,141.1 158.9,141.1 164.7,146.2 169.1,154.4 182.4,138.6 180.5,125.9 192.0,124.6 199.6,120.8 209.7,109.4 218.6,95.4')])
+back('ella', 'walk1', hi=(52, 66), hair=[P('217.8,94.7 223.1,97.2 230.5,108.4 228.2,116.0 231.8,123.6 228.6,128.7 223.5,130.2 224.4,136.3 222.3,140.1 218.2,141.0 222.3,145.2 217.6,145.5 215.5,140.1 218.8,133.8 216.5,128.7 216.5,122.4 212.7,119.8 208.9,124.9 208.3,130.0 205.1,122.4 202.6,123.6 200.7,132.5 198.8,138.9 200.0,145.2 197.5,151.6 192.4,156.7 189.9,164.3 195.6,171.9 188.6,177.0 189.9,179.5 182.3,182.0 181.0,188.4 170.8,189.7 163.2,182.0 158.1,179.5 151.8,177.0 152.4,171.9 151.1,171.9 155.6,165.5 153.7,159.2 159.4,154.1 158.8,147.8 163.2,144.0 169.6,145.9 182.9,131.3 184.8,124.9 193.7,122.4 205.1,116.0 214.0,107.1 217.8,99.5')])
+back('saf', 'stand', skin=[P('200.1,83.4 221.8,83.4 221.8,115.1 200.1,115.1')])
+back('saf', 'walk1', skin=[P('213.8,87.6 223.8,87.6 223.8,113.0 213.8,113.0')])
+spr('ella', [(160.3,115,2.5,4),(176.3,113.5,3.5,3.5)], [(157.5,107.5),(173,105)], (163,122), (170,129), hi=(52,66), name='ella-walk', path='village-town/npc/ella/sw-walk1.webp',
+  hair=[P('160.7,80.3 170.2,79.7 181.6,82.2 190.5,89.9 198.1,98.7 204.5,108.9 205.7,116.5 210.8,119.1 214.6,124.1 223.5,130.5 227.6,138.1 235.6,141.9 240.0,148.3 236.8,154.6 243.8,161.0 243.2,167.3 239.4,169.9 243.8,176.2 240.3,179.8 233.7,174.9 231.1,167.3 226.0,163.5 223.5,154.6 218.4,149.5 208.3,147.6 198.1,141.9 195.6,133.0 198.1,126.7 203.2,121.6 203.2,111.4 201.9,108.9 196.8,111.4 193.0,115.3 190.5,122.9 191.1,129.2 186.7,128.0 183.5,121.6 186.7,115.3 182.9,108.9 175.3,103.8 170.8,97.5 167.6,92.4 158.7,93.0 156.8,100.0 156.2,107.6 157.5,111.4 161.3,114.0 160.7,121.6 156.8,129.2 161.9,136.8 161.0,141.3 157.5,145.1 153.4,141.9 154.3,135.6 150.5,130.5 153.0,122.9 149.2,121.6 141.2,111.4 145.4,92.4 150.5,84.8')], brow=[P('165.7,107.0 171.4,102.9 178.0,105.1 180.8,108.7 172.7,106.1')])
+
+# brows and eyes that move with the mood: drawn by hand where the outlines of the calm picture no longer fit
+MOOD = {
+ 'marta-angry': dict(eyes=[(196,245,6,10),(240,236,7,9)], brow=[P('181,221 185,220 204,234 201,237 190,231 181,225'), P('216,230 221,226 236,214 245,207 257,208 258,211 247,212 232,224 222,232')]),
+ 'marta-worry': dict(eyes=[(191,256,7,10),(235,247,7,9)], brow=[P('172,235 184,225 188,226 188,231 181,235 173,238'), P('204,220 210,220 240,220 252,225 240,225 222,228 208,226')]),
+ 'pim-angry': dict(eyes=[(112,196,8,12),(173,189,10,12)], brow=[P('87,172 96,174 117,182 121,190 110,190 99,184 88,177'), P('146,176 160,167 175,158 188,154 196,157 188,161 176,169 160,180 150,180')]),
+ 'pim-worry': dict(eyes=[(111,190,8,14),(176,184,10,14)], brow=[P('89,163 96,154 110,146 113,149 104,157 92,164'), P('148,139 155,142 170,147 186,149 197,153 183,155 170,156 158,152 150,147')]),
+ 'marta-sw-walk1': dict(eyes=[(161,116.3,2.7,3.2),(175,115.5,3,3)], brow=[P('155,110.5 156.5,107.5 159.5,107.5 162,111'), P('168,110.5 170,106 175,105 181.5,108.5 178,110.5 174,108.5')]),
+ 'mira-angry': dict(eyes=[(216,245,6,8),(258,236,6,7)], brow=[P('199,225 206,226 219,232 223,239 210,236 200,230'), P('231,229 240,225 250,219 264,210 267,213 255,223 243,231 233,233')]),
+}
 def polymask(polys, size, S=4, soft=.8):
     M = Image.new('L', (size[0]*S, size[1]*S), 0); d = ImageDraw.Draw(M)
     for p in polys: d.polygon([(x*S, y*S) for x, y in p], fill=255)
@@ -89,13 +125,24 @@ def ell(sh, cx, cy, rx, ry, a=.75, b=1.1):
     y, x = np.mgrid[:sh[0], :sh[1]].astype(np.float32); return 1-ss(np.hypot((x-cx)/rx, (y-cy)/ry), a, b)
 def mix(o, n, w): return o*(1-w[..., None])+n*w[..., None]
 
-def make(key, look=None):
-    p = dict(PIC[key]); k = look or key.split('-')[0]; L = LOOK[k]
+def moved(p, M, **o):
+    """the outlines and feature points of picture p, carried over to another picture of the same drawing by the 2x3 matrix M"""
+    q = dict(p); T = lambda x, y: (float(M[0][0]*x+M[0][1]*y+M[0][2]), float(M[1][0]*x+M[1][1]*y+M[1][2])); z = float(np.sqrt(abs(M[0][0]*M[1][1]-M[0][1]*M[1][0])))
+    for k in ('hair', 'brow', 'hairSkip', 'skin'):
+        if k in p: q[k] = [[T(*c) for c in poly] for poly in p[k]]
+    q['eyes'] = [(*T(x, y), a*z, b*z) for x, y, a, b in p['eyes']]
+    if not p.get('back'): q['brows'] = [T(*c) for c in p['brows']]; q['nose'] = T(*p['nose']); q['mouth'] = T(*p['mouth'])
+    q.update(o); return q
+def make(key, look=None, pic=None):
+    p = dict(pic or PIC[key]); k = look or key.split('-')[0]; L = LOOK[k]
     im = Image.open(os.path.join(A, p['file'])).convert('RGBA'); a = np.array(im); sh = a.shape[:2]
     l = lab(a[..., :3].astype(np.float32)); o = l.copy(); L0, C = l[..., 0], np.hypot(l[..., 1], l[..., 2])
-    (fx, fy, _, _), (nx, ny, _, _) = p['eyes']; u = float(np.hypot(nx-fx, ny-fy)); w = np.zeros(sh, np.float32)
-    if L.get('hair'):
-        P0 = p['hair'] if 'brow' in p else p['hair'][:-2]; BR = p.get('brow') or p['hair'][-2:]; soft = .8 if u > 30 else .5
+    back = p.get('back')
+    if back: u = 17.
+    else: (fx, fy, _, _), (nx, ny, _, _) = p['eyes']; u = float(np.hypot(nx-fx, ny-fy))
+    w = np.zeros(sh, np.float32)
+    if L.get('hair') and 'hair' in p:
+        P0 = p['hair'] if 'brow' in p else p['hair'][:-2]; BR = p['brow'] if 'brow' in p else p['hair'][-2:]; soft = .8 if u > 30 else .5
         w = polymask(P0, im.size, soft=soft)
         if 'hairSkip' in p: w *= 1-polymask(p['hairSkip'], im.size, soft=soft)
         # skin inside the outline is bright; a bright spot that touches no other bright skin is a highlight, so it stays hair
@@ -108,14 +155,14 @@ def make(key, look=None):
         for (x, y, rx, ry) in p['eyes']: w *= 1-ell(sh, x, y, rx*1.7, ry*1.25, .9, 1.1)
         g, off, ta, tb = L['hair']; n = l.copy(); n[..., 0] = np.clip(L0*g+off*ss(L0, 4, 26)*(1-.55*browm), 0, 97)
         f = np.clip(n[..., 0]/45, .25, 1.25); n[..., 1] = ta*f; n[..., 2] = tb*f; hairc = n
-    if L.get('skin') and p.get('skin'):
+    if L.get('skin') and (p.get('skin') or 'limbs' in p):
         g, off, ca, cb = L['skin']; h = np.degrees(np.arctan2(l[..., 2], l[..., 1]))
         s = ss(L0, 30, 44)*ss(C, 16, 23)*ss(h, 26, 34)*(1-ss(h, 70, 77))
-        s = cv2.GaussianBlur(cv2.morphologyEx(s.astype(np.float32), cv2.MORPH_CLOSE, np.ones((5, 5))), (0, 0), .8)*polymask(p['skin'], im.size)
+        s = cv2.GaussianBlur(cv2.morphologyEx(s.astype(np.float32), cv2.MORPH_CLOSE, np.ones((5, 5))), (0, 0), .8)*np.maximum(polymask(p.get('skin', []), im.size), p.get('limbs', 0))
         for (x, y, rx, ry) in p['eyes']: s *= 1-ell(sh, x, y, rx*1.1, ry*1.0)*.9
         n = o.copy(); n[..., 0] = o[..., 0]*g+off; dk = ss(L0, 55, 74); n[..., 1] *= 1+(ca-1)*dk; n[..., 2] *= 1+(cb-1)*dk; o = mix(o, n, s)
-    if L.get('hair'): o = mix(o, hairc, w)
-    if L.get('iris') and (u > 30 or k not in ('joe', 'saf', 'mira')):   # brown eyes are too small to show in the village
+    if L.get('hair') and 'hair' in p: o = mix(o, hairc, w)
+    if L.get('iris') and not back and not p.get('shut') and (u > 30 or k not in ('joe', 'saf', 'mira')):   # brown eyes are too small to show in the village
         lift, ta, tb = L['iris']
         for (x, y, rx, ry) in p['eyes']:
             m = ell(sh, x, y, rx, ry, *((.75, 1.1) if u > 30 else (.45, 1.0)))*ss(L0, 8, 26)*(1-ss(L0, 62, 74)); n = o.copy(); n[..., 0] = L0*1.05+lift; f = np.clip(n[..., 0]/45, .3, 1.2); n[..., 1] = ta*f; n[..., 2] = tb*f; o = mix(o, n, m)
@@ -123,7 +170,9 @@ def make(key, look=None):
     if not big: marks = marks.replace('lips', '')
     def tone(m, dl, da, db):
         nonlocal o; n = o.copy(); n[..., 0] += dl; n[..., 1] += da; n[..., 2] += db; o = mix(o, n, m.astype(np.float32))
-    bx, by = p['nose']; mx, my = p['mouth']
+    
+    if back: marks = ''
+    else: bx, by = p['nose']; mx, my = p['mouth']
     if 'freckle' in marks:
         r = np.random.default_rng(7); m = np.zeros(sh, np.float32)
         for cx, cy, sx, c in ((nx+.02*u, ny+.48*u, .30, 13), (fx+.10*u, fy+.44*u, .10, 5)):
@@ -138,6 +187,7 @@ def make(key, look=None):
         q((.44, .02), (.54, .04), (.60, .09)); q((.42, .10), (.50, .15), (.55, .22))            # corner of the eye
         q((-.16, .28), (.0, .33), (.18, .29))                                                    # under the eye
         tone(np.array(M.resize((sh[1], sh[0]), Image.BOX)).astype(np.float32)/255, -20, 6, 4)
+    if back: out = np.dstack([unlab(o), a[..., 3]]).clip(0, 255).round().astype(np.uint8); return im, Image.fromarray(out)
     # shape: every feature is scaled / turned about its own centre and fades out before the next one
     yy, xx = np.mgrid[:sh[0], :sh[1]].astype(np.float32); dx = np.zeros(sh, np.float32); dy = np.zeros(sh, np.float32)
     def op(cx, cy, rx, ry, sx, sy, deg=0, up=0, top=None):
@@ -153,6 +203,74 @@ def make(key, look=None):
         warped = cv2.remap(pre.astype(np.float32), xx+dx, yy+dy, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE); mv = np.clip((np.abs(dx)+np.abs(dy))*20, 0, 1)[..., None]; pre = pre*(1-mv)+warped*mv
     out = np.clip(pre, 0, 255).round().astype(np.uint8); out[..., 3] = a[..., 3]
     return im, Image.fromarray(out)
+
+# ---- every picture of these people ----
+def grey(im):
+    b = Image.new('RGBA', im.size, (217, 216, 210, 255)); b.alpha_composite(im); return cv2.cvtColor(np.array(b)[..., :3], cv2.COLOR_RGB2GRAY)
+def register(p, im):
+    """the 2x3 matrix from the picture of p to another picture im of the same head: best size and place first, then a fine affine fit"""
+    R = grey(Image.open(os.path.join(A, p['file'])).convert('RGBA')); G = grey(im); pts = np.array([c for poly in (p.get('hair') or p['skin'])[:1] for c in poly]+[e[:2] for e in p['eyes']])
+    x0, y0 = np.maximum(pts.min(0)-4, 0).astype(int); x1, y1 = (pts.max(0)+4).astype(int)
+    if p['eyes']:
+        (ax, ay, _, _), (bx, by, _, _) = p['eyes']; y1 = min(y1, int(max(ay, by)+1.9*np.hypot(bx-ax, by-ay)))
+    t = R[y0:y1, x0:x1]; best = (-1, 1, (0, 0))
+    for z in (np.arange(.96, 1.05, .02) if im.width > 384 or im.height > 384 else np.arange(.8, 1.26, .02)):
+        q = cv2.resize(t, None, fx=z, fy=z, interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC)
+        if q.shape[0] > G.shape[0] or q.shape[1] > G.shape[1]: continue
+        _, v, _, at = cv2.minMaxLoc(cv2.matchTemplate(G, q, cv2.TM_CCOEFF_NORMED))
+        if v > best[0]: best = (v, z, at)
+    v, z, at = best; M = np.array([[z, 0, at[0]-z*x0], [0, z, at[1]-z*y0]], np.float32); m = np.zeros(R.shape, np.uint8); m[y0:y1, x0:x1] = 1
+    c, M = cv2.findTransformECC(R, G, M, cv2.MOTION_AFFINE, (3, 80, 1e-5), m, 3); return M, c
+LIMBS = {'mira-happy': (6, 9), 'mira-angry': (8, 9, 12, 13), 'mira-worry': (6, 9), 'saf-happy': (7, 8, 9, 10), 'saf-angry': (6, 8, 10), 'saf-worry': (8, 11)}   # numbered patches of skin colour in the talk pictures
+def limbs(im, who, pick=None):
+    """arms and hands: patches of skin colour, picked by number (talk pictures) or by how high they sit on the figure"""
+    a = np.array(im); l = lab(a[..., :3].astype(np.float32)); L_, X, Y = l[..., 0], l[..., 1], l[..., 2]; C = np.hypot(X, Y); h = np.degrees(np.arctan2(Y, X)); mi = who == 'mira'
+    if pick: m = (L_ > 62)&(C > 26)&(h > 38)&(h < 66)&(X > 12) if mi else (L_ > 52)&(C > 29)&(h > 40)&(h < 70)
+    else: m = (L_ > (52 if mi else 45))&(C > (36 if mi else 34))&(h > 38)&(h < 68)
+    m = cv2.morphologyEx((m&(a[..., 3] > 128)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))); n, lb, st, ce = cv2.connectedComponentsWithStats(m, connectivity=4)
+    x0, y0, x1, y1 = im.getbbox(); o = np.zeros(m.shape, np.uint8)
+    for i in range(1, n):
+        x, y = (ce[i][0]-x0)/(x1-x0), (ce[i][1]-y0)/(y1-y0); area = st[i][4]
+        if pick: ok = i in pick
+        elif mi: ok = area > 24 and .36 < y < .62 and not (y > .49 and x > .4)
+        else: ok = area > (45 if who == 'joe' else 60) and .3 < y < .565 and not (who == 'saf' and y > .45 and .45 < x < .68)
+        if ok: o[lb == i] = 1
+    k = 9 if pick else 5; return cv2.GaussianBlur(cv2.dilate(o, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))).astype(np.float32), (0, 0), .8)
+def jobs():
+    """(picture file, person, outlines to start from, options, file of the mirrored picture or None)"""
+    J = []; V = 'village-town/'; ex = lambda f: f if os.path.exists(os.path.join(A, f)) else None
+    for k in LOOK:
+        if k != 'vera' and k[0] != 'f':
+            for m in ('neutral', 'happy', 'angry', 'worry'): J.append((f'portraits/{k}-{m}.webp', k, k+'-neutral', dict(shut=m == 'happy' and k in ('marta', 'ella', 'joe', 'bryn')), None))
+        if k[0] == 'f':
+            for m in ('', '-give', '-idle2', '-offer', '-talk', '-wave', '-work1', '-work2'): J.append((f'{V}vendors/{k}-sw{m}.webp', k, k, dict(shut=m in ('-wave', '-work2')), f'{V}vendors/{k}-se{m}.webp'))
+            continue
+        for d, e in (('sw', 'se'), ('ne', 'nw')):
+            for m in ('stand', 'walk1'): J.append((f'{V}npc/{k}/{d}-{m}.webp', k, f'{k}-ne-{m}' if d == 'ne' else 'ella-walk' if (k, m) == ('ella', 'walk1') else k, {}, ex(f'{V}npc/{k}/{e}-{m}.webp')))
+    for k in ('mira', 'ella'):
+        for d, e in (('sw', 'se'), ('ne', 'nw')):
+            a, b = (sorted(glob.glob(os.path.join(A, f'tactics/imported/ally-{k}-walk-{q}-*/*.webp'))) for q in (d, e))
+            for f, g in zip(a, b): J.append((os.path.relpath(f, A), k, f'{k}-ne-walk1' if d == 'ne' else 'ella-walk' if k == 'ella' else k, {}, os.path.relpath(g, A)))
+    return J
+def derive(f, k, ref, opt):
+    p = PIC[ref]; c = 1.
+    if p['file'] == f: q = dict(p)
+    else: im = Image.open(os.path.join(A, f)).convert('RGBA'); M, c = register(p, im); q = moved(p, M, file=f)
+    q.update(opt)
+    n = os.path.basename(f)[:-5]; o = MOOD.get(n) or MOOD.get(f'{k}-{n}')
+    if o: q.update(o, brows=[tuple(np.mean(b, 0)) for b in o['brow']], hair=q['hair'] if 'brow' in p else q['hair'][:-2])
+    if LOOK[k].get('skin') and p['file'] != f or p.get('back') and LOOK[k].get('skin'):
+        name = os.path.basename(f)[:-5]
+        if not (k == 'joe' and 'portraits' in f): q['skin'] = q['skin'][:1]; q['limbs'] = limbs(Image.open(os.path.join(A, f)).convert('RGBA'), k, LIMBS.get(name))
+    return make(ref, k, q), c
+def one(job):
+    out, (f, k, ref, opt, twin) = job; cv2.setNumThreads(1); (_, r), c = derive(f, k, ref, opt)
+    for g, im in ((f, r), (twin, r.transpose(Image.FLIP_LEFT_RIGHT))):
+        if g: os.makedirs(os.path.dirname(os.path.join(out, g)), exist_ok=True); im.save(os.path.join(out, g), quality=92, method=4)
+    return f"{f} -> {twin or ''} {c:.2f} {'' if c > .8 else 'LOOK AT THIS ONE'}"
+def build(out, only=''):
+    with multiprocessing.Pool() as P:
+        for line in P.imap(one, [(out, j) for j in jobs() if only in j[0]]): print(line, flush=True)
 
 NAME = dict(rs.N)
 def crop(im, p, c, k=2.1):
@@ -183,8 +301,10 @@ def groups(path, res):
             z = im.width/384; q = im.crop((int(82*z), int(55*z), int(302*z), int(335*z))).resize((int(c*220/280*1.2), int(c*1.2)), Image.LANCZOS)
             W.paste(q, (i*c+(c-q.width)//2, r*(c+120)), q); n = NAME[k]; d.text((i*c+c/2-d.textlength(n, font=F(28))/2, r*(c+120)+c+72), n, font=F(28), fill='#1f7a4d' if k in res else '#555')
     W.save(path, quality=90)
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1] == '--build': build(*sys.argv[2:4])
+elif __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); res = {k: make(k) for k in PIC}
     for k, (b, r) in res.items():
+        if PIC[k].get('back'): continue
         W = Image.new('RGB', (1410, 700), 'white'); W.paste(crop(b, PIC[k], 700), (0, 0)); W.paste(crop(r, PIC[k], 700), (710, 0)); W.save(f'{out}/{k}.jpg', quality=92); r.save(f'{out}/{k}.png')
     sheet(f'{out}/faces-before-after.jpg', res); groups(f'{out}/faces-groups-after.jpg', res)
