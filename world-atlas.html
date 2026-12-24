@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>World Atlas · ทะเบียนโลก (dev)</title>
+<title>World Atlas · ทะเบียนโลก </title>
 <!-- v98.1462 · TODO §10 WE4 — Event Atlas: read-only view of data/world-registry.json (built by `node tools/world-registry.cjs --write`).
      Search · filter by type / lore status / readiness · what each entry depends on and what depends on it · references that point at nothing (gaps) · export the filtered list as JSON.
      The registry is GENERATED from the game's own data (adapters), so nothing is edited here: change the game data, rebuild the registry, commit.
      v98.1482 · 📥 คำขอเหตุการณ์ = the one thing saved from here: data/world-event-requests.json (js/world-event-requests.js · import never promotes a proposal). -->
+<link rel="stylesheet" href="css/thai-font.css?v=1">
 <style>
-  body { margin: 0; font: 14px/1.45 system-ui, 'Noto Sans Thai', sans-serif; background: #15171c; color: #e6e2d6 }
-  header { position: sticky; top: 0; background: #1d2027; padding: 10px 14px; border-bottom: 1px solid #333; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; z-index: 2 }
+  body { margin: 0; font: 14px/1.45 AgThai, system-ui, 'Noto Sans Thai', sans-serif; background: #1a1510; color: #f3e7cf }
+  header { position: sticky; top: 0; background: #241d15; padding: 10px 14px; border-bottom: 1px solid #4a3b29; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; z-index: 2 }
   header h1 { font-size: 16px; margin: 0 12px 0 0 }
-  input, select, button { font: inherit; background: #262a33; color: inherit; border: 1px solid #444; border-radius: 6px; padding: 4px 8px }
-  button { cursor: pointer } button:hover { background: #313643 }
+  input, select, button { font: inherit; background: #30271d; color: inherit; border: 1px solid #5a4833; border-radius: 6px; padding: 4px 8px }
+  button { cursor: pointer } button:hover { background: #3a2d1e }
   main { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.3fr); gap: 0; height: calc(100vh - 56px) }
-  #list { overflow: auto; border-right: 1px solid #333 }
-  #list div { padding: 5px 12px; cursor: pointer; border-bottom: 1px solid #22252c; display: flex; gap: 8px }
-  #list div:hover, #list div.on { background: #2a2f3a }
-  .ty { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #333; color: #bbb; white-space: nowrap }
-  .bad { color: #ff8a7a } .warn { color: #ffd27a } .ok { color: #9be39b } .mut { color: #8a8a8a }
+  #list { overflow: auto; border-right: 1px solid #4a3b29 }
+  #list div { padding: 5px 12px; cursor: pointer; border-bottom: 1px solid #2c241a; display: flex; gap: 8px }
+  #list div:hover, #list div.on { background: #4a3720 }
+  .ty { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #3f3220; color: #f6d79b; white-space: nowrap }
+  .bad { color: #ff8a7a } .warn { color: #ffd27a } .ok { color: #9be39b } .mut { color: #bba57f }
   #view { overflow: auto; padding: 14px 18px }
-  #view h2 { margin: 0 0 4px } #view a { color: #9cc8ff; cursor: pointer }
+  #view h2 { margin: 0 0 4px } #view a { color: #ffd27a; cursor: pointer }
   table { border-collapse: collapse } td { padding: 2px 10px 2px 0; vertical-align: top }
   #sum { font-size: 12px }
 </style>
@@ -48,23 +49,27 @@
   const E = R.entries || [], key = e => e.type + ':' + e.id, byKey = new Map(E.map(e => [key(e), e]));
   const depKey = d => typeof d === 'string' ? d : (d.type + ':' + d.id), usedBy = new Map();
   for (const e of E) for (const d of e.deps || []) { const k = depKey(d); if (!usedBy.has(k)) usedBy.set(k, []); usedBy.get(k).push(e) }
+  const TY = { realm: 'ดินแดน', place: 'เมือง/สถานที่', scene: 'ฉาก', monster: 'มอนสเตอร์', character: 'ตัวละคร', faction: 'ฝ่าย', item: 'ไอเทม', stage: 'ช่วงเรื่อง', event: 'เหตุการณ์' }, ty = t => TY[t] || t;
+  const LO = { unknown: 'ยังไม่ระบุ', canon: 'เป็นเนื้อเรื่องหลัก', proposal: 'ข้อเสนอ', proposed: 'ข้อเสนอ' }, lo = t => LO[t] || t;
+  const RE = { data: 'ข้อมูล', integrated: 'ต่อเข้าเกม', tested: 'ทดสอบ' }, val = v => v === true ? 'แล้ว' : v === false ? 'ยัง' : 'ไม่ทราบ';
   const gaps = e => (e.deps || []).filter(d => !byKey.has(depKey(d))).map(depKey);
   const notReady = e => Object.entries(e.readiness || {}).filter(([, v]) => v === false).map(([k]) => k);
-  for (const t of [...new Set(E.map(e => e.type))].sort()) $('#ty').append(new Option(t + ' (' + E.filter(e => e.type === t).length + ')', t));
-  for (const t of [...new Set(E.map(e => e.loreStatus || 'unknown'))].sort()) $('#lore').append(new Option(t, t));
+  for (const t of [...new Set(E.map(e => e.type))].sort()) $('#ty').append(new Option(ty(t) + ' (' + E.filter(e => e.type === t).length + ')', t));
+  for (const t of [...new Set(E.map(e => e.loreStatus || 'unknown'))].sort()) $('#lore').append(new Option(lo(t), t));
+  $('#lore').hidden = $('#lore').options.length < 3;   // one status only: nothing to choose
   let shown = [], sel = null;
   function filt() {
-    const q = $('#q').value.trim().toLowerCase(), ty = $('#ty').value, lo = $('#lore').value, g = $('#gapOnly').checked;
-    shown = E.filter(e => (!ty || e.type === ty) && (!lo || (e.loreStatus || 'unknown') === lo) && (!q || (e.id + ' ' + e.name).toLowerCase().includes(q)) && (!g || gaps(e).length || notReady(e).length));
-    $('#list').innerHTML = shown.map((e, i) => `<div data-i="${i}" class="${sel === e ? 'on' : ''}"><span class="ty">${esc(e.type)}</span><span>${esc(e.name || e.id)}</span>${gaps(e).length ? '<span class="bad">✗' + gaps(e).length + '</span>' : ''}${notReady(e).length ? '<span class="warn">⚠</span>' : ''}</div>`).join('');
-    $('#sum').textContent = `${shown.length}/${E.length} รายการ · registry v${R.schemaVersion} · สร้าง ${String(R.built || '').slice(0, 10)} · commit ${String(R.sourceCommit || '').slice(0, 7)}`;
+    const q = $('#q').value.trim().toLowerCase(), kind = $('#ty').value, lore = $('#lore').value, g = $('#gapOnly').checked;
+    shown = E.filter(e => (!kind || e.type === kind) && (!lore || (e.loreStatus || 'unknown') === lore) && (!q || (e.id + ' ' + e.name).toLowerCase().includes(q)) && (!g || gaps(e).length || notReady(e).length));
+    $('#list').innerHTML = shown.map((e, i) => `<div data-i="${i}" class="${sel === e ? 'on' : ''}"><span class="ty">${esc(ty(e.type))}</span><span>${esc(e.name || e.id)}</span>${gaps(e).length ? '<span class="bad">✗' + gaps(e).length + '</span>' : ''}${notReady(e).length ? '<span class="warn">⚠</span>' : ''}</div>`).join('');
+    $('#sum').textContent = `${shown.length}/${E.length} รายการ · ข้อมูลวันที่ ${String(R.built || '').slice(0, 10)}`;
   }
   const link = k => byKey.has(k) ? `<a data-k="${esc(k)}">${esc(byKey.get(k).name || k)}</a> <span class="mut">${esc(k)}</span>` : `<span class="bad">${esc(k)} (ไม่มีในทะเบียน)</span>`;
   function view(e) {
     sel = e; const k = key(e), ub = usedBy.get(k) || [], gp = gaps(e), nr = notReady(e);
     $('#view').innerHTML = `<h2>${esc(e.name || e.id)}</h2><p class="mut">${esc(k)}</p>
-      <table><tr><td>สถานะ lore</td><td>${esc(e.loreStatus || 'unknown')}</td></tr>
-      <tr><td>ความพร้อม</td><td>${Object.entries(e.readiness || {}).map(([a, v]) => `<span class="${v === true ? 'ok' : v === false ? 'bad' : 'mut'}">${esc(a)}: ${esc(v)}</span>`).join(' · ')}</td></tr>
+      <table><tr><td>สถานะ lore</td><td>${esc(lo(e.loreStatus || 'unknown'))}</td></tr>
+      <tr><td>ความพร้อม</td><td>${Object.entries(e.readiness || {}).map(([a, v]) => `<span class="${v === true ? 'ok' : v === false ? 'bad' : 'mut'}">${esc(RE[a] || a)}: ${esc(val(v))}</span>`).join(' · ')}</td></tr>
       <tr><td>ที่มา</td><td>${(e.sourceRefs || []).map(r => `<code>${esc(r.path)}</code> ${esc(r.symbol || '')}`).join('<br>')}</td></tr></table>
       <h3>ขึ้นกับ (${(e.deps || []).length})</h3>${(e.deps || []).map(d => '<div>' + link(depKey(d)) + '</div>').join('') || '<p class="mut">—</p>'}
       <h3>ถูกใช้โดย (${ub.length})</h3>${ub.map(x => '<div>' + link(key(x)) + '</div>').join('') || '<p class="mut">—</p>'}
@@ -95,7 +100,7 @@
           return [{ path: W.PATH, content: W.text(r.doc) }] }); note = '<span class="ok">ส่งแล้ว (หรืออยู่ในตะกร้า 🛒 รอ push)</span>' } catch (e) { note = '<span class="bad">' + esc(e.message) + '</span>' } reqView() };
   }
   $('#req').onclick = async () => { if (!REQ) await loadReq(); reqView() };
-  const want = new URLSearchParams(location.search).get('k'); filt(); if (want && byKey.has(want)) view(byKey.get(want));
+  const want = new URLSearchParams(location.search).get('k'); filt(); if (want && byKey.has(want)) view(byKey.get(want)); else if (shown[0]) view(shown[0]);
 })();
 </script>
 </body>

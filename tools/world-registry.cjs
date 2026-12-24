@@ -19,7 +19,7 @@ const E = [], add = (type, id, name, ref, deps = [], extra = {}) => E.push({ id:
 const R = (p, s) => ({ path: p, symbol: s });
 const SET = G.Settlements, STAGES = G.MainStory.STAGES.map(s => s.id);
 /* ---------- adapters ---------- */
-for (const [id, r] of Object.entries(SET.REALMS || {})) add('realm', id, r.name || r.th, R('js/settlements.js', 'Settlements.REALMS.' + id));
+for (const [id, r] of Object.entries(SET.REALMS || {})) add('realm', id, typeof r === 'string' ? r : r.name || r.th, R('js/settlements.js', 'Settlements.REALMS.' + id));
 for (const [id, t] of Object.entries(SET.SETTLEMENTS)) add('place', id, t.name, R('js/settlements.js', 'Settlements.SETTLEMENTS.' + id), t.realm ? [{ type: 'realm', id: t.realm, role: 'realm' }] : []);
 for (const [id, s] of Object.entries(G.SetPieces.SCENES)) add('scene', id, s.name, R('js/set-pieces.js', 'SetPieces.SCENES.' + id), (s.enemies || []).map(e => ({ type: 'monster', id: e.kind, role: e.boss ? 'boss' : 'enemy' })));
 for (const [id, name] of MON) add('monster', id, name, R('js/town-battle.js', 'MON.' + id));

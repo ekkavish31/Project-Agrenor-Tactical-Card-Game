@@ -4,35 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>แผนผังเส้นเรื่อง</title>
-<style>
-:root{--bg:#15131c;--panel:#1d1a27;--line:#3a3550;--ink:#ece8f6;--mut:#9a93b4;--ok:#5fbf7a;--wip:#e6b84d;--todo:#7f8aa8;--wait:#c77dff}
+<link rel="stylesheet" href="css/thai-font.css?v=1"><style>
+:root{--bg:#1a1510;--panel:#241d15;--line:#4a3b29;--ink:#f3e7cf;--mut:#bba57f;--ok:#5fbf7a;--wip:#e6b84d;--todo:#7f8aa8;--wait:#d98ac0}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 AgThai,system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
 #head{position:absolute;left:0;right:0;top:0;z-index:5}
-#bar{background:#100e17ee;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#bar{background:#1f1912ee;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 #bar button,#bar input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font:inherit}
-#bar button{cursor:pointer}#bar button:hover{border-color:#8a7fc0}
-#bar button.on{background:#3a3270;border-color:#9a8cff}
+#bar button{cursor:pointer}#bar button:hover{border-color:#a5834c}
+#bar button.on{background:#8a5a20;border-color:#c9893a}
 #bar input{width:170px}
 .grp{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.grp>span{color:var(--mut);font-size:12px}
-#stages{display:flex;border-bottom:1px solid var(--line);gap:0;padding:6px 12px;background:#100e17cc;overflow-x:auto}
-#stages button{flex:1 0 auto;min-width:92px;background:transparent;color:#cfc9e6;border:0;border-bottom:3px solid var(--line);padding:4px 8px;cursor:pointer;font:inherit;font-size:12px;position:relative}
+#stages{display:flex;border-bottom:1px solid var(--line);gap:0;padding:6px 12px;background:#1f1912cc;overflow-x:auto}
+#stages button{flex:1 0 auto;min-width:92px;background:transparent;color:#e6d5b0;border:0;border-bottom:3px solid var(--line);padding:4px 8px;cursor:pointer;font:inherit;font-size:12px;position:relative}
 #stages button.cur{color:#fff;border-bottom-color:#ffd166}
-#stages button.sel{color:#fff;border-bottom-color:#9a8cff;background:#2a2550}
+#stages button.sel{color:#fff;border-bottom-color:#c9893a;background:#3a2d1e}
 #stages button.cur::after{content:"● ตอนนี้ในเซฟ";display:block;font-size:9px;color:#ffd166}
 #view{position:absolute;inset:0;cursor:grab;touch-action:none}
 #view.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .node{position:absolute;width:var(--nw,208px);padding:7px 10px 7px 12px;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);cursor:pointer;user-select:none;transition:opacity .15s,box-shadow .15s}
-.node:hover{box-shadow:0 0 0 2px #9a8cff66}
+.node:hover{box-shadow:0 0 0 2px #c9893a66}
 .node.sel{box-shadow:0 0 0 3px #ffd166aa}
 .node b{display:block;font-size:13.5px;line-height:1.35;font-weight:600}
 .node small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
 .node .st{position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
 .node[data-s=ok]{--c:var(--ok)}.node[data-s=wip]{--c:var(--wip)}.node[data-s=todo]{--c:var(--todo)}.node[data-s=wait]{--c:var(--wait)}
-.node[data-k=root]{background:#2b2350;border-color:#9a8cff;font-size:15px;text-align:center}
-.node[data-k=line]{background:#232043;border-color:#6f64b8}
+.node[data-k=root]{background:#3f2c17;border-color:#c9893a;font-size:15px;text-align:center}
+.node[data-k=line]{background:#33271a;border-color:#7d5a2c}
 .node[data-k=choice]{background:#3a2a14;border:2px solid #ffb347;border-radius:22px}
 .node[data-k=choice] b::before{content:"⑂ ";color:#ffb347}
 .node[data-k=outcome]{background:#1b2a2a;border-color:#3f7f7f;border-style:solid}
@@ -40,13 +40,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 .node[data-k=end] b::before{content:"★ ";color:#ff7fb0}
 .node[data-k=sys]{background:#16263a;border-color:#4a86c9;border-radius:4px}
 .node[data-k=sys] b::before{content:"⚙ ";color:#4a86c9}
-.node[data-k=open]{background:#26192f;border:1.5px dashed var(--wait)}
+.node[data-k=open]{background:#2e1f28;border:1.5px dashed var(--wait)}
 .node[data-k=open] b::before{content:"🔒 "}
 .node.dim{opacity:.22}
-.tog{position:absolute;right:-11px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#100e17;border:1.5px solid #8a7fc0;color:#cfc6ff;font-size:11px;display:grid;place-items:center;cursor:pointer;z-index:2}
-.elab{position:absolute;font-size:11px;color:#ffc880;background:#15131cee;padding:0 5px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
-.xlab{position:absolute;font-size:10.5px;color:#7fd6ff;background:#15131cee;padding:0 5px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
-#info{position:absolute;right:12px;top:calc(var(--bh,86px) + 8px);width:340px;max-height:calc(100% - var(--bh,86px) - 24px);overflow:auto;background:#1d1a27f2;border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:6;display:none}
+.tog{position:absolute;right:-11px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#1f1912;border:1.5px solid #a5834c;color:#f6d79b;font-size:11px;display:grid;place-items:center;cursor:pointer;z-index:2}
+.elab{position:absolute;font-size:11px;color:#ffc880;background:#1a1510ee;padding:0 5px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.xlab{position:absolute;font-size:10.5px;color:#7fd6ff;background:#1a1510ee;padding:0 5px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+#info{position:absolute;right:12px;top:calc(var(--bh,86px) + 8px);width:340px;max-height:calc(100% - var(--bh,86px) - 24px);overflow:auto;background:#241d15f2;border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:6;display:none}
 #info h3{margin:0 0 6px;font-size:16px}
 #info .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 #info .tag{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
@@ -55,9 +55,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 #info .x{position:absolute;right:8px;top:6px;cursor:pointer;color:var(--mut)}
 #info h4{margin:10px 0 3px;font-size:12px;color:var(--mut);font-weight:600}
 #info a{color:#ffd166;cursor:pointer;display:block;margin:2px 0}
-#legend{position:absolute;left:12px;bottom:10px;z-index:5;background:#100e17ee;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:11.5px;color:var(--mut);display:flex;gap:6px 14px;flex-wrap:wrap;max-width:min(760px,70vw)}
+#legend{display:none;position:absolute;left:12px;bottom:10px;z-index:5;background:#1f1912ee;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:11.5px;color:var(--mut);gap:6px 14px;flex-wrap:wrap;max-width:min(760px,70vw)}
 #legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-#cast{position:absolute;right:366px;top:calc(var(--bh,86px) + 8px);width:min(420px,calc(100vw - 390px));max-height:calc(100% - var(--bh,86px) - 24px);overflow:auto;background:#1d1a27f7;border:1px solid #6f64b8;border-radius:12px;padding:10px 12px;z-index:7;display:none}
+#cast{position:absolute;right:366px;top:calc(var(--bh,86px) + 8px);width:min(420px,calc(100vw - 390px));max-height:calc(100% - var(--bh,86px) - 24px);overflow:auto;background:#241d15f7;border:1px solid #7d5a2c;border-radius:12px;padding:10px 12px;z-index:7;display:none}
 #cast h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 #cast .x{cursor:pointer;color:var(--mut)}
 .cgrid{display:flex;flex-wrap:wrap;gap:8px}
@@ -68,64 +68,64 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 .cc.on::after{background-image:url(assets/ui/frames/portrait-gem.webp)}
 .cc .fc{position:absolute;left:15.6%;top:14.1%;width:68.3%;height:61.5%;background-color:#1a2b26;background-repeat:no-repeat;border-radius:2px;display:grid;place-items:center;color:#8d86a8;font-size:26px}
 .cc b{position:absolute;left:6%;right:6%;bottom:5%;z-index:2;font-size:10.5px;line-height:12px;color:#f6e7c1;text-align:center;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cwhy{margin-top:10px;padding:8px 10px;border-radius:8px;background:#15131c;border:1px solid var(--line);font-size:13px;display:none}
+#cwhy{margin-top:10px;padding:8px 10px;border-radius:8px;background:#1a1510;border:1px solid var(--line);font-size:13px;display:none}
 #cwhy small{display:block;color:var(--mut);margin-top:3px}
-#cwhy button{margin-top:6px;background:#2a2550;color:var(--ink);border:1px solid #6f64b8;border-radius:7px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
-.cbtn{margin:8px 0 2px;background:#2a2550;color:var(--ink);border:1px solid #9a8cff;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;width:100%;text-align:left}
-.node .wh{position:absolute;right:6px;bottom:3px;font-size:10px;color:#cfc6ff}
+#cwhy button{margin-top:6px;background:#3a2d1e;color:var(--ink);border:1px solid #7d5a2c;border-radius:7px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
+.cbtn{margin:8px 0 2px;background:#3a2d1e;color:var(--ink);border:1px solid #c9893a;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;width:100%;text-align:left}
+.node .wh{position:absolute;right:6px;bottom:3px;font-size:10px;color:#f6d79b}
 #tl{position:absolute;left:0;right:0;bottom:0;top:var(--bh,86px);padding-top:0;overflow:auto;display:none;padding:12px 12px 90px}
 #tl .wrap{position:relative;display:grid;gap:8px 10px;min-width:max-content}
 #tl svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.tl-h{position:sticky;top:0;z-index:3;background:#15131cf0;text-align:center;font-size:12px;color:#cfc9e6;padding:5px 4px;border-bottom:3px solid var(--line);cursor:pointer}
-.tl-h.cur{border-bottom-color:#ffd166;color:#fff}.tl-h.sel{border-bottom-color:#9a8cff;background:#2a2550}
+.tl-h{position:sticky;top:0;z-index:3;background:#1a1510f0;text-align:center;font-size:12px;color:#e6d5b0;padding:5px 4px;border-bottom:3px solid var(--line);cursor:pointer}
+.tl-h.cur{border-bottom-color:#ffd166;color:#fff}.tl-h.sel{border-bottom-color:#c9893a;background:#3a2d1e}
 .tl-l{position:sticky;left:0;z-index:2;border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;display:flex;align-items:center;background:var(--lc);border:1.5px solid var(--lb);cursor:pointer}
 .tl-c{display:flex;flex-direction:column;gap:8px;padding:6px;min-height:40px;border-radius:10px;background:#ffffff05;position:relative;z-index:1}
 .tl-c .node{position:relative;width:auto;min-width:150px;max-width:200px}
 .tl-c .opts{margin-top:6px;border-top:1px dashed #ffb34788;padding-top:5px}
 .tl-c .opts i{display:block;font-style:normal;font-size:10.5px;color:#ffb347;margin-bottom:3px}
 .tl-c .opt{display:block;font-size:11.5px;line-height:1.3;padding:3px 7px;margin:3px 0;border-radius:7px;background:#1b2a2a;border:1px solid #3f7f7f;cursor:pointer;font-weight:400}
-.tl-c .opt[data-k=end]{background:#2e1d2a;border-color:#ff7fb0}.tl-c .opt[data-k=open]{border-style:dashed;border-color:var(--wait);background:#26192f}
+.tl-c .opt[data-k=end]{background:#2e1d2a;border-color:#ff7fb0}.tl-c .opt[data-k=open]{border-style:dashed;border-color:var(--wait);background:#2e1f28}
 .tl-c .opt:hover{outline:1px solid #ffd166}
 #mode{display:flex;gap:0}#mode button{border-radius:0}#mode button:first-child{border-radius:7px 0 0 7px}#mode button:last-child{border-radius:0 7px 7px 0}
-#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:62px;z-index:5;background:#2a2550f2;border:1px solid #9a8cff;border-radius:10px;padding:6px 14px;font-size:12.5px;max-width:min(900px,92vw);display:none}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:62px;z-index:5;background:#3a2d1ef2;border:1px solid #c9893a;border-radius:10px;padding:6px 14px;font-size:12.5px;max-width:min(900px,92vw);display:none}
 #mapv{position:absolute;left:0;right:0;bottom:0;top:var(--bh,86px);display:none;overflow:hidden;background:#07111f;cursor:grab;touch-action:none}
 #mapv.drag{cursor:grabbing}
 #mapw{position:absolute;left:0;top:0;width:1870px;height:841px;transform-origin:0 0}#worldimg,#closeimg{position:absolute;display:block;pointer-events:none;user-select:none;max-width:none!important}#worldimg{left:0;top:0;width:1870px;height:841px}#closeimg{opacity:0;transition:opacity .15s;border-radius:2px;box-shadow:0 0 30px #000a}#zonecv{position:absolute;left:0;top:0;width:1870px;height:841px;pointer-events:none}#zlabels{position:absolute;left:0;top:0;width:1870px;height:841px;pointer-events:none}.zl{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--iz,1)*.8));white-space:nowrap;font:700 15px "Noto Sans Thai",system-ui,sans-serif;paint-order:stroke;-webkit-text-stroke:3.5px #0b1626;text-shadow:0 0 14px #000;letter-spacing:1px;pointer-events:none}.zl.rg{font:italic 600 13px "Noto Sans Thai",system-ui,sans-serif;opacity:.75;-webkit-text-stroke:3px #0b1626}#mapw.nozone #zonecv,#mapw.nozone .zl:not(.rg){display:none}#mapw.lo .mk:not(.sel):not(.hit):not(.grey.kingdom) b{display:none}#mapw.lo .zl.rg{display:none}#geosvg{position:absolute;left:0;top:0;width:1870px;height:841px;pointer-events:none;z-index:1;overflow:visible}.geoedit #geosvg .hit,.geoedit #geosvg .vh{pointer-events:auto;cursor:pointer}#geosvg .gl{font:700 calc(13px*var(--iz,1)) "Noto Sans Thai",system-ui,sans-serif;paint-order:stroke;stroke:#0b1626;stroke-width:calc(3.5px*var(--iz,1));pointer-events:none}#geosvg .vh{fill:#fff;stroke:#222;stroke-width:calc(2px*var(--iz,1));r:calc(7px*var(--iz,1))}#geosvg .dr{fill:none;stroke:#fff;stroke-width:calc(2.5px*var(--iz,1));stroke-dasharray:calc(7px*var(--iz,1)) calc(5px*var(--iz,1))}
-#geopts .gpt{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--iz,1)*.72));display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.geoedit #geopts .gpt{pointer-events:auto;cursor:grab}#geopts .gpt i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#2a2d36e6;border:3px solid var(--gc,#fff)}#geopts .gpt.prop i{border-style:dashed}#geopts .gpt.sel i{box-shadow:0 0 0 6px #ffd16699}#geopts .gpt b{font-size:12px;background:#15131ce8;padding:1px 7px;border-radius:7px;margin-top:2px;white-space:nowrap;font-weight:600}
-#geopanel{position:absolute;left:10px;top:10px;width:306px;max-height:calc(100% - 92px);overflow:auto;z-index:8;background:#15131cf4;border:1px solid #fff3;border-radius:12px;padding:8px 10px;font-size:12.5px;display:none;box-shadow:0 8px 30px #000a}#geopanel h4{margin:8px 0 4px;font-size:12.5px;color:#ffd166}#geopanel .gt{display:flex;flex-wrap:wrap;gap:4px}#geopanel button{background:#2a2550;color:#f1ecd8;border:1px solid #fff3;border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer}#geopanel button.on{background:#5a4cc0}#geopanel button:hover{background:#3b3580}#geopanel input,#geopanel select,#geopanel textarea{width:100%;box-sizing:border-box;background:#0d0c14;color:#f1ecd8;border:1px solid #fff3;border-radius:6px;padding:3px 6px;font:inherit;margin:2px 0}#geopanel textarea{height:48px}#geopanel label{display:block;color:#aaa6bd;font-size:11.5px;margin-top:3px}
-#geopanel .nd{border:1px solid #fff2;border-radius:8px;margin:3px 0;padding:3px 6px;background:#0d0c1488}#geopanel .nd summary{cursor:pointer;display:flex;gap:6px;align-items:center}#geopanel .nd .bd{margin-left:auto;font-size:10.5px;border-radius:8px;padding:0 6px;white-space:nowrap}.bd.m{background:#4a2a30;color:#ff9a9a}.bd.p{background:#4a4020;color:#ffd166}.bd.d{background:#1f4a2c;color:#8fe8a0}.bd.s{background:#33333c;color:#aaa}#geopanel .nd small{color:#9d99b3;display:block;margin:2px 0}#geopanel .pg{height:7px;border-radius:4px;background:#2a2740;overflow:hidden;margin:3px 0}#geopanel .pg i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#8fe8a0)}
-#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #000b;z-index:3}#mapbtns{position:absolute;right:10px;top:10px;z-index:7;display:flex;gap:6px}#mapbtns button{background:#15131cee;color:#f1ecd8;border:1px solid #fff3;border-radius:9px;padding:6px 10px;font-size:12.5px;cursor:pointer}#mapbtns button:hover{background:#2a2550}#mapbtns button.on{background:#5a4cc0}.zlabel{font:700 calc(17px*var(--iz,1)) "Noto Sans Thai",system-ui,sans-serif;opacity:.9;paint-order:stroke;stroke:#0b1626;stroke-width:calc(4px*var(--iz,1));letter-spacing:1px;pointer-events:none}.rname{font:italic 600 calc(15px*var(--iz,1)) "Noto Sans Thai",system-ui,sans-serif;fill:#e8f0f8;opacity:.6;paint-order:stroke;stroke:#0b1626;stroke-width:calc(3px*var(--iz,1));pointer-events:none}#mapw.nozone .zone,#mapw.nozone .zlabel{display:none}.mk.grey{cursor:default;z-index:1}.mk.grey i{background:#4a4e58cc;border:3px dashed #9aa0ac;color:#d4d8e0;filter:grayscale(1)}.mk.grey.ph i{border-style:dotted;opacity:.8}.mk.grey b{background:#2a2d36d8;color:#b9bec9;font-weight:400}.mk.grey.ap i{border-color:#c9b36a}#zonelg{position:absolute;left:12px;bottom:74px;z-index:6;background:#15131cee;border:1px solid #fff3;border-radius:10px;padding:7px 10px;font-size:12px;max-width:300px;display:none}#zonelg label{display:flex;gap:6px;align-items:center;margin:2px 0}#zonelg i{width:14px;height:14px;border-radius:3px;display:inline-block;border:2px solid var(--c)}#zonelg .t{font-weight:700;margin-bottom:3px;cursor:pointer}#zonelg.fold label,#zonelg.fold div:not(.t){display:none}
+#geopts .gpt{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--iz,1)*.72));display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.geoedit #geopts .gpt{pointer-events:auto;cursor:grab}#geopts .gpt i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#2a2d36e6;border:3px solid var(--gc,#fff)}#geopts .gpt.prop i{border-style:dashed}#geopts .gpt.sel i{box-shadow:0 0 0 6px #ffd16699}#geopts .gpt b{font-size:12px;background:#1a1510e8;padding:1px 7px;border-radius:7px;margin-top:2px;white-space:nowrap;font-weight:600}
+#geopanel{position:absolute;left:10px;top:10px;width:306px;max-height:calc(100% - 92px);overflow:auto;z-index:8;background:#1a1510f4;border:1px solid #fff3;border-radius:12px;padding:8px 10px;font-size:12.5px;display:none;box-shadow:0 8px 30px #000a}#geopanel h4{margin:8px 0 4px;font-size:12.5px;color:#ffd166}#geopanel .gt{display:flex;flex-wrap:wrap;gap:4px}#geopanel button{background:#3a2d1e;color:#f1ecd8;border:1px solid #fff3;border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer}#geopanel button.on{background:#b8742c}#geopanel button:hover{background:#4a3a26}#geopanel input,#geopanel select,#geopanel textarea{width:100%;box-sizing:border-box;background:#17120d;color:#f1ecd8;border:1px solid #fff3;border-radius:6px;padding:3px 6px;font:inherit;margin:2px 0}#geopanel textarea{height:48px}#geopanel label{display:block;color:#bba57f;font-size:11.5px;margin-top:3px}
+#geopanel .nd{border:1px solid #fff2;border-radius:8px;margin:3px 0;padding:3px 6px;background:#17120d88}#geopanel .nd summary{cursor:pointer;display:flex;gap:6px;align-items:center}#geopanel .nd .bd{margin-left:auto;font-size:10.5px;border-radius:8px;padding:0 6px;white-space:nowrap}.bd.m{background:#4a2a30;color:#ff9a9a}.bd.p{background:#4a4020;color:#ffd166}.bd.d{background:#1f4a2c;color:#8fe8a0}.bd.s{background:#33333c;color:#aaa}#geopanel .nd small{color:#bba57f;display:block;margin:2px 0}#geopanel .pg{height:7px;border-radius:4px;background:#30271d;overflow:hidden;margin:3px 0}#geopanel .pg i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#8fe8a0)}
+#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #000b;z-index:3}#mapbtns{position:absolute;right:10px;top:10px;z-index:7;display:flex;gap:6px}#mapbtns button{background:#1a1510ee;color:#f1ecd8;border:1px solid #fff3;border-radius:9px;padding:6px 10px;font-size:12.5px;cursor:pointer}#mapbtns button:hover{background:#3a2d1e}#mapbtns button.on{background:#b8742c}.zlabel{font:700 calc(17px*var(--iz,1)) "Noto Sans Thai",system-ui,sans-serif;opacity:.9;paint-order:stroke;stroke:#0b1626;stroke-width:calc(4px*var(--iz,1));letter-spacing:1px;pointer-events:none}.rname{font:italic 600 calc(15px*var(--iz,1)) "Noto Sans Thai",system-ui,sans-serif;fill:#e8f0f8;opacity:.6;paint-order:stroke;stroke:#0b1626;stroke-width:calc(3px*var(--iz,1));pointer-events:none}#mapw.nozone .zone,#mapw.nozone .zlabel{display:none}.mk.grey{cursor:default;z-index:1}.mk.grey i{background:#4a4e58cc;border:3px dashed #9aa0ac;color:#d4d8e0;filter:grayscale(1)}.mk.grey.ph i{border-style:dotted;opacity:.8}.mk.grey b{background:#2a2d36d8;color:#b9bec9;font-weight:400}.mk.grey.ap i{border-color:#c9b36a}#zonelg{position:absolute;left:12px;bottom:74px;z-index:6;background:#1a1510ee;border:1px solid #fff3;border-radius:10px;padding:7px 10px;font-size:12px;max-width:300px;display:none}#zonelg label{display:flex;gap:6px;align-items:center;margin:2px 0}#zonelg i{width:14px;height:14px;border-radius:3px;display:inline-block;border:2px solid var(--c)}#zonelg .t{font-weight:700;margin-bottom:3px;cursor:pointer}#zonelg.fold label,#zonelg.fold div:not(.t){display:none}
 
 .mk{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--iz,1)*.78));display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2}
-.mk i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:#15131cdd;border:3px solid var(--rc,#6f64b8)}
-.mk b{font-size:12px;background:#15131ce8;padding:1px 8px;border-radius:8px;margin-top:3px;white-space:nowrap}
-.mk .bd{position:absolute;right:-8px;top:-8px;min-width:21px;height:21px;border-radius:11px;background:#ffb347;color:#15131c;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.mk i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:#1a1510dd;border:3px solid var(--rc,#7d5a2c)}
+.mk b{font-size:12px;background:#1a1510e8;padding:1px 8px;border-radius:8px;margin-top:3px;white-space:nowrap}
+.mk .bd{position:absolute;right:-8px;top:-8px;min-width:21px;height:21px;border-radius:11px;background:#ffb347;color:#1a1510;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 .mk.sub i{width:30px;height:30px;font-size:16px;border-style:dashed}.mk.sub b{font-size:10.5px}
 .mk.sel i{box-shadow:0 0 0 7px #ffd16688}
 .mk.pulse i{animation:mkp .9s 4}
 @keyframes mkp{0%{box-shadow:0 0 0 0 #ffd166cc}100%{box-shadow:0 0 0 22px #ffd16600}}
 .mk.dim{opacity:.35}
-#mapinfo{position:absolute;left:12px;top:calc(var(--bh,86px) + 10px);width:310px;max-height:calc(100% - var(--bh,86px) - 110px);overflow:auto;background:#1d1a27f2;border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:6;display:none}
+#mapinfo{position:absolute;left:12px;top:calc(var(--bh,86px) + 10px);width:310px;max-height:calc(100% - var(--bh,86px) - 110px);overflow:auto;background:#241d15f2;border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:6;display:none}
 #mapinfo h3{margin:0 0 4px;font-size:16px}#mapinfo h4{margin:10px 0 3px;font-size:12px;color:var(--mut);font-weight:600}
 #mapinfo a{display:block;margin:2px 0;color:#ffd166;cursor:pointer;font-size:13px}#mapinfo a.now{font-weight:700;color:#fff}
-#mapinfo .ppl{display:flex;flex-wrap:wrap;gap:6px}#mapinfo .ppl span{font-size:12px;background:#15131c;border:1px solid var(--line);border-radius:8px;padding:1px 8px}
-#maplg{position:absolute;right:12px;bottom:10px;z-index:5;background:#100e17ee;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--mut)}
+#mapinfo .ppl{display:flex;flex-wrap:wrap;gap:6px}#mapinfo .ppl span{font-size:12px;background:#1a1510;border:1px solid var(--line);border-radius:8px;padding:1px 8px}
+#maplg{position:absolute;right:12px;bottom:10px;z-index:5;background:#1f1912ee;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--mut)}
 #maplg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
 .mini{position:relative;width:100%;height:200px;overflow:hidden;border-radius:10px;border:1px solid var(--line);margin:8px 0 4px;cursor:pointer;background:#07111f}
 .mini .in{position:absolute}.mini img{width:100%;display:block}
 .mini .pin{position:absolute;transform:translate(-50%,-100%);font-size:22px;filter:drop-shadow(0 2px 3px #000)}
-.mini small{position:absolute;left:6px;bottom:4px;background:#15131ccc;padding:0 6px;border-radius:6px;font-size:10.5px;color:#cfc9e6}
-.pchip{display:inline-block;background:#2a2550;border:1px solid #6f64b8;border-radius:99px;padding:1px 10px;margin:2px 4px 2px 0;cursor:pointer;font-size:12px}
+.mini small{position:absolute;left:6px;bottom:4px;background:#1a1510cc;padding:0 6px;border-radius:6px;font-size:10.5px;color:#e6d5b0}
+.pchip{display:inline-block;background:#3a2d1e;border:1px solid #7d5a2c;border-radius:99px;padding:1px 10px;margin:2px 4px 2px 0;cursor:pointer;font-size:12px}
 body.split{--mapw:46%}
 body.split #view,body.split #tl{right:var(--mapw)}
-body.split #mapv{left:auto;width:var(--mapw);border-left:2px solid #6f64b8}
+body.split #mapv{left:auto;width:var(--mapw);border-left:2px solid #7d5a2c}
 body.split #info{right:calc(var(--mapw) + 12px)}
 body.split #cast{right:calc(var(--mapw) + 366px);width:min(420px,calc(100vw - var(--mapw) - 390px))}
 body.split #mapinfo{left:calc(100% - var(--mapw) + 10px);width:min(300px,calc(var(--mapw) - 20px))}
-body.split #hint{left:calc((100% - var(--mapw)) / 2)}
+body.split #hint{left:calc((100% - var(--mapw)) / 2);max-width:calc(100% - var(--mapw) - 24px)}
 body.split #legend{max-width:calc(100% - var(--mapw) - 30px)}
 #split{position:absolute;top:var(--bh,86px);bottom:0;width:10px;margin-right:-5px;cursor:col-resize;z-index:9;display:none;right:var(--mapw)}
-#split::after{content:"";position:absolute;left:4px;top:50%;height:48px;margin-top:-24px;width:3px;border-radius:2px;background:#9a8cff88}
+#split::after{content:"";position:absolute;left:4px;top:50%;height:48px;margin-top:-24px;width:3px;border-radius:2px;background:#c9893a88}
 body.split #split{display:block}
 .mk.hit i{border-color:#ffd166;box-shadow:0 0 0 7px #ffd16688}
 .mk.faded{opacity:.62}.mk.faded i{filter:saturate(.6)}.rd{stroke:#f1dc9a;stroke-width:2.2;stroke-dasharray:6 5;opacity:.75;fill:none}.rd.on{stroke:#ffd166;stroke-width:4.2;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 5px #ffd166)}.rd.dim{opacity:.22}#roads{position:absolute;left:0;top:0;width:1870px;height:841px;pointer-events:none;z-index:1}
@@ -137,8 +137,8 @@ body.split #split{display:block}
 <body>
 <div id="head"><div id="bar">
  <div class="grp" id="mode"><button id="mTree" class="on">🌳 มุมมองกิ่ง</button><button id="mTl">🛤 เดินคู่ขนาน</button><button id="mMap" class="on" title="แสดง/ซ่อนแผนที่โลกข้างแผนผัง">🗺 แผนที่ข้างกัน</button></div>
- <div class="grp"><button id="expAll">ขยายทั้งหมด</button><button id="colAll">ยุบเหลือเส้นหลัก</button><button id="fit">⤢ พอดีจอ</button></div>
- <div class="grp"><span>สถานะ</span><button data-f="ok" class="on">✅ ทำแล้ว</button><button data-f="wip" class="on">🟡 ทำบางส่วน</button><button data-f="todo" class="on">⚪ ยังไม่ทำ</button><button data-f="wait" class="on">🔒 รอเจ้าของเกม</button></div>
+ <div class="grp"><button id="expAll">ขยายทั้งหมด</button><button id="colAll">ยุบเหลือเส้นหลัก</button><button id="fit">⤢ พอดีจอ</button><button id="lgB" title="ความหมายของสีและสัญลักษณ์">สีหมายถึงอะไร</button></div>
+ <div class="grp" id="stf"><span>สถานะ</span><button data-f="ok" class="on">✅ ทำแล้ว</button><button data-f="wip" class="on">🟡 ทำบางส่วน</button><button data-f="todo" class="on">⚪ ยังไม่ทำ</button><button data-f="wait" class="on">🔒 รอเจ้าของเกม</button></div>
  <div class="grp"><button id="xl" class="on">เส้นเชื่อมข้ามเส้น</button><button id="onlyCh">เฉพาะจุดตัดสินใจ</button></div>
  <div class="grp"><input id="q" placeholder="ค้นหา…" type="search"></div>
  <span id="count"></span>
@@ -154,7 +154,7 @@ body.split #split{display:block}
 <div id="hint"></div>
 <div id="cast"><h4><span id="ct">👥 ตัวละครที่เกี่ยวข้อง</span><span class="x" id="cx">✕</span></h4><div class="cgrid" id="cg"></div><div id="cwhy"></div><p style="font-size:11px;color:var(--mut);margin:8px 0 0">กรอบทอง = ระบุไว้ใน Canon/Draft · กรอบน้ำเงิน = ข้อเสนอ (ยังไม่ใช่ Canon · ตรวจ NPC ก่อนใช้) · กรอบเทา = ยังไม่มีในเกม</p></div>
 <div id="legend">
- <span><i style="background:#9a8cff"></i>เส้นเรื่อง</span><span><i style="background:#ffb347;border-radius:8px"></i>⑂ จุดตัดสินใจ (แตกกิ่ง)</span><span><i style="background:#3f7f7f"></i>ผลของทางเลือก</span><span><i style="background:#ff7fb0"></i>★ ตอนจบ</span><span><i style="background:#4a86c9"></i>⚙ ระบบเกม</span><span><i style="border:1px dashed #c77dff"></i>🔒 ยังไม่ตัดสิน</span>
+ <span><i style="background:#c9893a"></i>เส้นเรื่อง</span><span><i style="background:#ffb347;border-radius:8px"></i>⑂ จุดตัดสินใจ (แตกกิ่ง)</span><span><i style="background:#3f7f7f"></i>ผลของทางเลือก</span><span><i style="background:#ff7fb0"></i>★ ตอนจบ</span><span><i style="background:#4a86c9"></i>⚙ ระบบเกม</span><span><i style="border:1px dashed #d98ac0"></i>🔒 ยังไม่ตัดสิน</span>
  <span><i style="background:#5fbf7a"></i>ทำแล้ว</span><span><i style="background:#e6b84d"></i>ทำบางส่วน</span><span><i style="background:#7f8aa8"></i>ยังไม่ทำ</span><span style="color:#7fd6ff">╌╌ เส้นเชื่อมข้ามเส้น</span>
 </div>
 <script src="js/editor-store.js?v=v98.1606"></script><script src="js/main-story.js"></script><script src="js/story-cast.js?v=v98.1552"></script><script src="js/code-portraits.js"></script><script src="js/crossroads.js"></script><script src="js/realm-cells.js?v=v98.1309"></script><script src="js/realm-proposals.js?v=v98.1593"></script><script src="js/story-map-world.js"></script><script src="js/story-map-geo.js"></script><script src="js/story-map-data.js?v=v98.1593"></script>
@@ -169,7 +169,7 @@ const all=Object.values(byId);
 let mapOn=false,hl=new Set(),mode='tree',castSel=null,collapsed=new Set(),filt={ok:1,wip:1,todo:1,wait:1},showX=true,onlyChoice=false,sel=null,stageSel=null,q='',curStage=null;
 /* ยุบตั้งต้น: แสดงถึงระดับ 2 (ชื่อเส้น + เหตุการณ์แรก) */
 function collapseDeep(d){collapsed=new Set();(function w(n,l){if(n.c.length&&l>=d)collapsed.add(n.id);n.c.forEach(k=>w(k,l+1))})(TREE,0)}
-collapseDeep(2);
+collapseDeep(1);   /* v98.1619 · start with the main lines only, big enough to read; press a number to open a line */
 /* เซฟปัจจุบัน (editor แชร์ localStorage กับเกม) */
 try{const s=JSON.parse(localStorage.getItem('three-card-forge-v4'));curStage=s?.village?.main?.stage||null}catch(e){}
 const stBar=$('stages');
@@ -255,13 +255,14 @@ $('ix').onclick=()=>{$('info').style.display='none';$('cast').style.display='non
 /* pan / zoom */
 let sc=.8,tx=40,ty=110;
 function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`}
-function fit(){const w=+svg.getAttribute('width')||800,h=+svg.getAttribute('height')||600,r=view.getBoundingClientRect(),top=($('head').offsetHeight||90)+12;sc=Math.min(1.1,(r.width-40)/w,(r.height-top-60)/h);tx=20;ty=top;apply()}
+function fit(){const w=+svg.getAttribute('width')||800,h=+svg.getAttribute('height')||600,r=view.getBoundingClientRect(),top=($('head').offsetHeight||90)+12;sc=Math.min(1.25,(r.width-40)/w,(r.height-top-90)/h);tx=20;ty=top;apply()}
 let drag=null;
 view.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;drag={x:e.clientX,y:e.clientY,tx,ty};view.classList.add('drag');view.setPointerCapture(e.pointerId)});
 view.addEventListener('pointermove',e=>{if(!drag)return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;apply()});
 view.addEventListener('pointerup',()=>{drag=null;view.classList.remove('drag')});
 view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=Math.exp(-e.deltaY*.0015),ns=Math.min(2,Math.max(.25,sc*k));tx=mx-(mx-tx)*ns/sc;ty=my-(my-ty)*ns/sc;sc=ns;apply()},{passive:false});
 /* controls */
+$('lgB').onclick=e=>{const L=$('legend'),on=L.style.display!=='flex';L.style.display=on?'flex':'none';e.target.classList.toggle('on',on)};
 $('expAll').onclick=()=>{collapsed=new Set();layout();fit()};
 $('colAll').onclick=()=>{collapseDeep(1);layout();fit()};
 $('fit').onclick=()=>{if(mapOn)mapFit();if(mode==='tree')fit()};
@@ -318,7 +319,7 @@ function renderMap(){
       const hub=D.PLACE[pl[0]]?.sub||pl[0];for(const t of pl.slice(1))for(const [x,y] of bfs(hub,D.PLACE[t]?.sub||t))route.add(x+'|'+y);
       if(pl.length===1){for(const [a,b] of D.ROADS)if(a===pl[0]||b===pl[0]||a===D.PLACE[pl[0]]?.sub||b===D.PLACE[pl[0]]?.sub)route.add(a+'|'+b)}}
     rs.innerHTML=D.ROADS.map(([a,b])=>{const A=posOf(a),B=posOf(b);if(!A||!B)return'';const on=route.has(a+'|'+b)||route.has(b+'|'+a);return`<line class="rd${on?' on':route.size?' dim':''}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`}).join('')}const sg=stageSel||curStage;
-  for(const [id,pc] of Object.entries(POS)){const P=D.PLACE[id],ns=nodesAt(id),inf=sg?infAt(id,sg):null,m=document.createElement('div');m.className='mk'+(P.sub?' sub':'')+(hl.has(id)?' hit':hl.size?' faded':'')+(mapSel===id?' sel':'')+((q&&!ns.some(matches))?' dim':'');m.dataset.id=id;const sp=posOf(id);m.style.left=sp[0]+'px';m.style.top=sp[1]+'px';m.style.setProperty('--rc',inf==null?'#6f64b8':RING[inf]);
+  for(const [id,pc] of Object.entries(POS)){const P=D.PLACE[id],ns=nodesAt(id),inf=sg?infAt(id,sg):null,m=document.createElement('div');m.className='mk'+(P.sub?' sub':'')+(hl.has(id)?' hit':hl.size?' faded':'')+(mapSel===id?' sel':'')+((q&&!ns.some(matches))?' dim':'');m.dataset.id=id;const sp=posOf(id);m.style.left=sp[0]+'px';m.style.top=sp[1]+'px';m.style.setProperty('--rc',inf==null?'#7d5a2c':RING[inf]);
     m.innerHTML=`<i>${P.ic}</i><b>${esc(P.n)}</b>${ns.length?`<span class="bd">${ns.length}</span>`:''}`;m.onclick=e=>{e.stopPropagation();mapSel=id;hl=new Set();renderMap();townPanel(id)};mw.append(m)}
   for(const g of SW.GREY){const m=document.createElement('div');m.className='mk grey'+(g.placeholder?' ph':'')+(g.loc==='approx'?' ap':'');m.className+=' '+g.kind;const gp=posOf(g.id,[g.x,g.y]);m.style.left=gp[0]+'px';m.style.top=gp[1]+'px';m.dataset.id=g.id;m.title=g.n+' — '+g.r+(g.placeholder?' [ตัวยึดตำแหน่ง · ยังไม่ใช่ canon]':'')+'\nที่มา: '+g.src;m.innerHTML=`<i>${g.ic}</i><b>${esc(g.n)}</b>`;mw.append(m)}
   { const zl=$('zonelg');if(!zl.dataset.on){zl.dataset.on=1;zl.classList.add('fold');zl.innerHTML='<div class="t" onclick="this.parentNode.classList.toggle(\'fold\')">🎨 โซนสีอาณาจักร (กดย่อ/ขยาย)</div>'+Object.entries(SW.ZONES).map(([k,z])=>`<label title="${esc(z.r)}"><i style="--c:${z.c};background:${z.c}55${z.dashed?';border-style:dashed':''}"></i>${esc(z.n)}</label>`).join('')+'<label><input type="checkbox" id="zoneOn" checked> แสดงโซนสี</label><div style="color:#9aa0ac;margin-top:3px">โหนดเทา = แค่กล่าวถึง (กดไม่ได้) · ขอบประ = ตัวยึดที่ยังไม่ตั้งชื่อ · ? = ไม่ทราบที่ตั้ง</div>';$('zoneOn').onchange=e=>$('mapw').classList.toggle('nozone',!e.target.checked)}zl.style.display='block'}
@@ -385,16 +386,16 @@ function renderGeo(){const sv=$('geosvg'),pt=$('geopts');if(!sv)return;const pts
 function gPanelRender(){const P=$('geopanel');if(!P)return;if(!gOn){P.style.display='none';return}P.style.display='block';const pr=GEO.progress(geo),sel=gSel&&gObj(gSel),tl=[['sel','☝ เลือก/ย้าย'],['zone','▱ โซน'],['route','⟋ เส้น'],['point','📍 จุด']];
   const ST={missing:['m','ยังไม่กำหนด'],proposed:['p','มีข้อเสนอ'],done:['d','ยืนยันแล้ว'],skip:['s','ไม่ใช้'],decided:['d','ตัดสินแล้ว']};
   let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b>🖊 กำหนดพื้นที่ · เส้น · จุด</b><button id="gClose" title="ปิด">✕</button></div><div class="gt" style="margin:5px 0">${tl.map(([k,n])=>`<button data-gt="${k}" class="${gTool===k?'on':''}">${n}</button>`).join('')}</div>
-  <small style="color:#9d99b3">${gTool==='zone'?'คลิกวางมุมรอบพื้นที่ · ดับเบิลคลิก/คลิกมุมแรก/Enter = ปิดรูป · Esc = ยกเลิก':gTool==='route'?'คลิกวางจุดตามทาง · ดับเบิลคลิก/Enter = จบเส้น · Esc = ยกเลิก':gTool==='point'?'คลิกบนแผนที่เพื่อวางจุด':'คลิกรูปร่าง/จุดเพื่อเลือก · ลากมุม/จุดเพื่อย้าย · ลากทั้งรูปที่เลือกอยู่ได้ · ลากพื้นที่ว่าง = เลื่อนแผนที่'}${gNeed?` <b style="color:#ffd166">· กำลังกำหนด: ${esc(GEO.NEEDS.find(n=>n.id===gNeed)?.label||'')}</b>`:''}</small>`;
+  <small style="color:#bba57f">${gTool==='zone'?'คลิกวางมุมรอบพื้นที่ · ดับเบิลคลิก/คลิกมุมแรก/Enter = ปิดรูป · Esc = ยกเลิก':gTool==='route'?'คลิกวางจุดตามทาง · ดับเบิลคลิก/Enter = จบเส้น · Esc = ยกเลิก':gTool==='point'?'คลิกบนแผนที่เพื่อวางจุด':'คลิกรูปร่าง/จุดเพื่อเลือก · ลากมุม/จุดเพื่อย้าย · ลากทั้งรูปที่เลือกอยู่ได้ · ลากพื้นที่ว่าง = เลื่อนแผนที่'}${gNeed?` <b style="color:#ffd166">· กำลังกำหนด: ${esc(GEO.NEEDS.find(n=>n.id===gNeed)?.label||'')}</b>`:''}</small>`;
   if(sel){const o=sel.o,ks=GEO.KINDS[sel.t],needs=GEO.NEEDS.filter(n=>n.type===sel.t);h+=`<h4>คุณสมบัติที่เลือก (${GEO.ICON[sel.t]} ${sel.t==='zone'?'โซน':sel.t==='route'?'เส้น':'จุด'})</h4><label>ชื่อ</label><input id="gN" value="${esc(o.n)}"><label>ชนิด</label><select id="gK">${Object.entries(ks).map(([k,v])=>`<option value="${k}" ${o.kind===k?'selected':''}>${v[0]}</option>`).join('')}</select><label>สี</label><input id="gC" type="color" value="${o.c.length===7?o.c:'#ffffff'}" style="height:26px;padding:1px"><label>สถานะ</label><select id="gS"><option value="proposed" ${o.status!=='confirmed'?'selected':''}>ข้อเสนอ (ยังไม่ใช่ canon · เส้นประ)</option><option value="confirmed" ${o.status==='confirmed'?'selected':''}>ยืนยันแล้ว (เจ้าของกำหนด)</option></select><label>ตอบรายการที่ต้องกำหนดข้อ</label><select id="gNd"><option value="">— ไม่ผูก —</option>${needs.map(n=>`<option value="${n.id}" ${o.need===n.id?'selected':''}>${esc(n.label)}</option>`).join('')}</select><label>บันทึก (ตัดสินใจ/เหตุผล/อีเวนต์ที่เกี่ยว)</label><textarea id="gNo">${esc(o.notes||'')}</textarea><div class="gt" style="margin-top:4px"><button id="gDel">🗑 ลบ</button><button id="gZoom">👁 ดู</button></div>`}
   h+=`<h4>📋 สิ่งที่ต้องกำหนด — ตั้งแล้ว ${pr.settled}/${pr.total} (ยืนยัน ${pr.done} · ข้อเสนอ ${pr.proposed} · ยังไม่ทำ ${pr.missing})</h4><div class="pg"><i style="width:${Math.round(pr.settled/pr.total*100)}%"></i></div>`;
   for(const [ty,tn] of [['zone','โซน / ขอบเขต'],['route','เส้นทาง'],['point','จุดสถานที่'],['decision','คำถามที่ต้องตัดสิน']]){if(!GEO.NEEDS.some(x=>x.type===ty))continue;h+=`<h4>${GEO.ICON[ty]} ${tn}</h4>`;for(const n of GEO.NEEDS.filter(x=>x.type===ty)){const st=GEO.needStatus(geo,n),[bc,bt]=ST[st],objs=GEO.find(geo,n.id);
     h+=`<details class="nd"><summary><span>${esc(n.label)}</span><span class="bd ${bc}">${bt}</span></summary><small>${esc(n.why)}</small><small>ที่มา: ${esc(n.src)}</small><div class="gt">${ty==='decision'?`<button data-nd="decide" data-id="${n.id}">${st==='decided'?'↩ ยังไม่ตัดสิน':'✔ ตัดสินแล้ว'}</button>`:`<button data-nd="draw" data-id="${n.id}">✎ ${objs.length?'วาดใหม่/เพิ่ม':n.hex?'วางจุดตั้งต้น':'วาด'}</button>${objs.length?`<button data-nd="view" data-id="${n.id}">👁 ดู</button>`:''}`}<button data-nd="skip" data-id="${n.id}">${st==='skip'?'↩ ใช้':'⊘ ไม่ใช้'}</button></div></details>`}}
   { const base=new Set(geo.zones.map(z=>z.base).filter(Boolean)),pins=[...Object.keys(POS).map(k=>[k,D.PLACE[k]?.n||k,D.PLACE[k]?.ic||'📍']),...SW.GREY.map(g=>[g.id,g.n,g.ic])],moved=pins.filter(([k])=>posOver[k]).length;
     h+=`<h4>✏ แก้ของเดิมทั้งหมดเอง</h4><details class="nd" open><summary><span>▱ โซนอาณาจักรเดิม (${Object.keys(SW.ZONES).length})</span><span class="bd ${base.size?'d':'m'}">${base.size?'นำมาแก้แล้ว '+base.size:'ยังเป็นค่าเดิม'}</span></summary><small>นำโซนเดิมมาเป็นรูปที่แก้ได้ → เลือกโซนแล้วลากมุม/ลากทั้งรูป/เปลี่ยนชื่อ-สี · โซนเดิมของโค้ดจะถูกซ่อน (ลบรูปเพื่อกลับค่าเดิม)</small><div class="gt"><button id="gZb">📥 นำโซนเดิมทั้งหมดมาแก้</button>${Object.entries(SW.ZONES).map(([k,z])=>{const o=geo.zones.find(x=>x.base===k);return o?`<button data-zb="${o.id}" style="border-color:${z.c}">👁 ${esc(z.n)}</button>`:''}).join('')}</div></details>
-    <details class="nd" open><summary><span>📍 หมุดเมือง/สถานที่เดิม (${pins.length})</span><span class="bd ${moved?'d':'m'}">${moved?'ย้ายแล้ว '+moved:'ยังเป็นค่าเดิม'}</span></summary><small>กด "✋ ลากหมุด" แล้วลากหมุดบนแผนที่ไปวางตามใจ · กดชื่อในรายการเพื่อซูมไปดู · ↺ = คืนค่าเดิม · ตำแหน่งทั้งหมดถูกรวมใน ⬇ ส่งออก JSON (ช่อง pos)</small><div class="gt"><button id="gPe" class="${editPos?'on':''}">✋ ลากหมุด ${editPos?'(เปิดอยู่)':''}</button><button id="gPr">↺ คืนหมุดทั้งหมด</button></div>${pins.map(([k,n,ic])=>{const p=posOf(k,(SW.GREY.find(g=>g.id===k)||{}).x?[SW.GREY.find(g=>g.id===k).x,SW.GREY.find(g=>g.id===k).y]:null);return `<small><a href="#" data-pf="${k}" style="color:${posOver[k]?'#7be08a':'#cfd6e4'}">${ic} ${esc(n)}</a> <span style="color:#9d99b3">${p?p[0]+','+p[1]:'-'}</span>${posOver[k]?` <a href="#" data-pr="${k}" title="คืนค่าเดิม">↺</a>`:''}</small>`}).join('')}</details>`}
+    <details class="nd" open><summary><span>📍 หมุดเมือง/สถานที่เดิม (${pins.length})</span><span class="bd ${moved?'d':'m'}">${moved?'ย้ายแล้ว '+moved:'ยังเป็นค่าเดิม'}</span></summary><small>กด "✋ ลากหมุด" แล้วลากหมุดบนแผนที่ไปวางตามใจ · กดชื่อในรายการเพื่อซูมไปดู · ↺ = คืนค่าเดิม · ตำแหน่งทั้งหมดถูกรวมใน ⬇ ส่งออก JSON (ช่อง pos)</small><div class="gt"><button id="gPe" class="${editPos?'on':''}">✋ ลากหมุด ${editPos?'(เปิดอยู่)':''}</button><button id="gPr">↺ คืนหมุดทั้งหมด</button></div>${pins.map(([k,n,ic])=>{const p=posOf(k,(SW.GREY.find(g=>g.id===k)||{}).x?[SW.GREY.find(g=>g.id===k).x,SW.GREY.find(g=>g.id===k).y]:null);return `<small><a href="#" data-pf="${k}" style="color:${posOver[k]?'#7be08a':'#cfd6e4'}">${ic} ${esc(n)}</a> <span style="color:#bba57f">${p?p[0]+','+p[1]:'-'}</span>${posOver[k]?` <a href="#" data-pr="${k}" title="คืนค่าเดิม">↺</a>`:''}</small>`}).join('')}</details>`}
   h+=`<details class="nd"><summary><span>🤖 ผมทำเอง (${GEO.DERIVED.length} เรื่อง · ไม่ต้องกำหนด)</span></summary>${GEO.DERIVED.map(d=>`<small><b>${esc(d.label)}</b> — ${esc(d.how)}</small>`).join('')}</details>`;
-  h+=`<div class="gt" style="margin-top:8px"><button id="gExp">⬇ ส่งออก JSON</button><button id="gImp">⬆ นำเข้า</button><button id="gClr">🗑 ล้างทั้งหมด</button></div><small style="color:#9d99b3">บันทึกในเบราว์เซอร์อัตโนมัติ · ส่งออก JSON ให้ผู้ดูแลใส่เข้าข้อมูลถาวรของเกม · ข้อเสนอ = เส้นประ · ยืนยัน = เส้นทึบ</small>`;
+  h+=`<div class="gt" style="margin-top:8px"><button id="gExp">⬇ ส่งออก JSON</button><button id="gImp">⬆ นำเข้า</button><button id="gClr">🗑 ล้างทั้งหมด</button></div><small style="color:#bba57f">บันทึกในเบราว์เซอร์อัตโนมัติ · ส่งออก JSON ให้ผู้ดูแลใส่เข้าข้อมูลถาวรของเกม · ข้อเสนอ = เส้นประ · ยืนยัน = เส้นทึบ</small>`;
   const keep=P.scrollTop;P.innerHTML=h;P.scrollTop=keep;
   P.querySelector('#gClose').onclick=()=>gToggle(false);P.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gTool=b.dataset.gt;gDraft=null;if(gTool!=='sel')gSel=null;gPanelRender();renderGeo()});
   const bind=(id,fn)=>{const e=P.querySelector('#'+id);if(e)e.oninput=e.onchange=()=>{fn(e.value);gSave();renderGeo();const q=P.querySelector('.pg');}};
@@ -439,6 +440,7 @@ function setMode(m){if(m==='map'){if(!mapOn)toggleMap(true);return}
 {const sp=$('split');let dr=false;sp.addEventListener('pointerdown',e=>{dr=true;sp.setPointerCapture(e.pointerId)});sp.addEventListener('pointermove',e=>{if(!dr)return;const w=Math.max(300,Math.min(innerWidth*.7,innerWidth-e.clientX));document.body.style.setProperty('--mapw',w+'px')});
  sp.addEventListener('pointerup',()=>{if(!dr)return;dr=false;try{localStorage.setItem('smMapW',getComputedStyle(document.body).getPropertyValue('--mapw'))}catch(e){}mapFit();if(mode==='tree')fit()})}
 $('mMap').onclick=()=>toggleMap(!mapOn);$('mTree').onclick=()=>setMode('tree');$('mTl').onclick=()=>setMode('tl');
+for(const b of document.querySelectorAll('#stf [data-f]')){const c=all.filter(n=>n.s===b.dataset.f).length;if(c)b.append(' '+c);else b.hidden=true}
 build();layout();fit();
 if(innerWidth>=900){try{const w=localStorage.getItem('smMapW');if(w)document.body.style.setProperty('--mapw',w.trim())}catch(e){}toggleMap(true);const hn=$('hint');hn.style.display='block';hn.innerHTML='🧭 <b>ซ้าย = เส้นเรื่อง · ขวา = แผนที่โลก</b> — กดอีเวนต์ฝั่งซ้าย แผนที่ฝั่งขวาจะเด้งไปเมืองที่เกิดเหตุ · กดเมืองเพื่อดูคน/สถานที่/เหตุการณ์ · ลากแถบกลางปรับความกว้าง';setTimeout(()=>hn.style.display='none',9000)}
 if(curStage)expandForStage(curStage),layout();
