@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4276 ไฟล์ (345.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4291 ไฟล์ (346.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -22,7 +22,7 @@
 | 🤝 เพื่อนร่วมทีม | 360 | 9.3 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 6 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 12.6 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
-| 🃏 การ์ด | 280 | 51.6 MB | `assets/cards` 278 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
+| 🃏 การ์ด | 295 | 52.6 MB | `assets/cards` 293 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 317 | 13.5 MB | `assets/icons` 138 · `assets/ui` 137 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 51 | 28.2 MB | `assets/village-town` 47 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 130 | 4.4 MB | `assets/interior` 130 | 0 | 0 |
@@ -74,7 +74,7 @@
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
-- กรอบ · การ์ดทั่วไป — 83
+- กรอบ · การ์ดทั่วไป — 98
 - การ์ด skills — 70
 - ภาพการ์ดยูนิต — 63
 - การ์ด item — 39

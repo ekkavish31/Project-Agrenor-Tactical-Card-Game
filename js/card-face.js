@@ -4,10 +4,15 @@
    CardFace.fit(root)                         → shrinks a name / text that does not fit its box (call it after the html is on the page)
    CardFace.stats(card) / extras(card)        → the numbers and rule words, read from the RULES of the game (js/flat-battle.js), never typed twice
    Pictures: assets/cards/paper/ (one paper per element, back, sym/) · boxes: measured on the 1500 × 2202 px paper, written here as px and turned into cqw / %.
+   Two looks: 'full' (v98.1628 · the picture fills the card, a big element orb in the middle, light words on a dark foot — the creator's pick of 24 Dec) and 'paper' (v98.1619). CardFace.look() reads it, ?card=paper / ?card=full in the address tries the other one.
    In a text: {atk} {target} {def} … puts that symbol in the line. Look: css/card-face.css. */
 (function (root) {
   'use strict';
   const DIR = 'assets/cards/paper/', PAPERS = ['fire', 'water', 'light', 'dark', 'wind', 'ice', 'earth', 'nature', 'chaos', 'fusion'];
+  /* the pictures that show the character of the card (tools/cards/full-face.html); a card whose picture was changed in the editor keeps its own */
+  const FULL = 'assets/cards/full/', CAST = { frost: () => 'art-frost', whirl: () => 'art-whirl', flame: () => 'art-flame-' + (sister() ? 'female' : 'male') };
+  const sister = () => { try { return (root.HeroVariant?.get?.() || localStorage.getItem('projectA.heroVariant')) === 'female' } catch (e) { return false } };
+  let LOOK = 'full'; try { const w = new URLSearchParams(root.location?.search).get('card'); if (w === 'paper' || w === 'full') LOOK = w } catch (e) { }
   const SYMBOLS = { atk: 'พลังโจมตี', target: 'ระยะ', def: 'ป้องกัน', heal: 'ฟื้นเลือด', bolt: 'ฟื้นแรง', speed: 'เดิน', push: 'ผลักถอย', pull: 'ดึงเข้าหา', behind: 'โบนัสตีจากหลัง', leap: 'กระโจนเข้าหา', evade: 'หลบ', burst: 'โดนหลายเป้า', fire: 'โอกาสติดไหม้', ice: 'โอกาสแช่แข็ง', skull: 'โอกาสติดพิษ', hp: 'พลังชีวิต' };
   const STATUS_SYM = { burn: 'fire', freeze: 'ice', poison: 'skull', toxin: 'skull' };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -90,14 +95,21 @@
   function html(c, opt = {}) {
     const el = element(c), paper = PAPERS.includes(el) ? el : 'plain', a = c.art || {}, src = a.data || a.src || opt.fallbackArt, k = cost(c), T = typeLine(c), L = lines(c);
     const fit = a.fit || (['enemy', 'unit'].includes(c.family) ? 'contain' : 'cover');
-    const pic = src ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy" style="object-fit:${fit};transform:translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale || 1) * (a.flipX ? -1 : 1)},${a.scale || 1})">` : `<span class="cf-noart">${opt.noArt || 'ยังไม่มีภาพ'}</span>`;
+    const full = LOOK === 'full', cast = full && c.family === 'action' && CAST[c.ref], shown = cast && src === `assets/cards/tactic-${c.ref}.webp` ? FULL + cast() + '.webp' : src;
+    const pic = src ? `<img src="${esc(shown)}" alt="" draggable="false" loading="lazy" style="object-fit:${fit};transform:translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale || 1) * (a.flipX ? -1 : 1)},${a.scale || 1})">` : `<span class="cf-noart">${opt.noArt || 'ยังไม่มีภาพ'}</span>`;
+    if (full) {
+      const row = stats(c), one = ([s, v]) => `<b>${sym(s)}${esc(v)}</b>`, side = row.length > 1 ? row.slice(0, 2) : [];
+      return `<div class="cface full${opt.mini ? ' mini' : ''}${side.length ? ' sides' : ''}" data-card="${esc(c.id)}" data-el="${paper}"><div class="cf-art">${pic}</div><img class="cf-paper" src="${FULL + paper}.webp" alt="" draggable="false">${paper !== 'plain' ? `<img class="cf-seal" src="assets/cards/elements/${el}.webp" alt="" draggable="false">` : ''}
+ <div class="cf-name"><span>${esc(c.name)}</span></div>${k === '' || k == null || opt.mini && !+k ? '' : `<div class="cf-cost" title="แรงที่ใช้">${esc(k)}</div>`}${side.map((x, i) => `<div class="cf-side s${i}"><span>${one(x)}</span></div>`).join('')}
+ <div class="cf-stats"><span>${row.map(one).join('')}</span></div><div class="cf-text"><div>${L.map(x => `<p>${rich(x)}</p>`).join('')}</div></div><div class="cf-type"><span>${esc(T)}</span></div></div>`;
+    }
     return `<div class="cface${opt.mini ? ' mini' : ''}" data-card="${esc(c.id)}"><div class="cf-art">${pic}</div><img class="cf-paper" src="${DIR + paper}.webp" alt="" draggable="false">${PAPERS.includes(el) ? `<img class="cf-seal" src="assets/cards/elements/${el}.webp" alt="" draggable="false">` : ''}
  <div class="cf-name"><span>${esc(c.name)}</span></div>${k === '' || k == null || opt.mini && !+k ? '' : `<div class="cf-cost" title="แรงที่ใช้">${esc(k)}</div>`}<div class="cf-type"><span>${esc(T)}</span></div>
  <div class="cf-stats"><span>${stats(c).map(([s, v]) => `<b>${sym(s)}${esc(v)}</b>`).join('')}</span></div><div class="cf-text"><div>${L.map(x => `<p>${rich(x)}</p>`).join('')}</div></div></div>`;
   }
   const back = () => `<div class="cface cf-back"><img class="cf-paper" src="${DIR}back.webp" alt="หลังการ์ด" draggable="false"></div>`;
   function fit(el) {
-    el.querySelectorAll('.cf-name,.cf-type,.cf-stats,.cf-text').forEach(b => { const x = b.firstElementChild; if (!x || !b.clientWidth) return; b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize), n = 0; while ((x.scrollWidth > b.clientWidth + 1 || x.offsetHeight > b.clientHeight + 1) && n++ < 30) { f *= .95; b.style.fontSize = f + 'px' } b.dataset.shrunk = n });
+    el.querySelectorAll('.cf-name,.cf-type,.cf-side,.cf-stats,.cf-text').forEach(b => { const x = b.firstElementChild; if (!x || !b.clientWidth) return; b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize), n = 0; while ((x.scrollWidth > b.clientWidth + 1 || x.offsetHeight > b.clientHeight + 1) && n++ < 30) { f *= .95; b.style.fontSize = f + 'px' } b.dataset.shrunk = n });
   }
   /* v98.1622 · every face that comes onto the page is fitted by itself, and again when its size changes (a closed window has no size yet), so the many places that print a card need no extra call */
   if (root.MutationObserver && root.ResizeObserver) {
@@ -105,6 +117,6 @@
     const look = () => { due = false; document.querySelectorAll('.cface:not([data-fit])').forEach(e => { e.dataset.fit = 1; ro.observe(e) }) };
     new MutationObserver(M => { if (!due && M.some(m => m.addedNodes.length)) { due = true; requestAnimationFrame(look) } }).observe(document, { childList: true, subtree: true });
   }
-  const api = { html, back, fit, stats, extras, element, cost, text, baseText, sym, SYMBOLS, ruleOf };
+  const api = { html, back, fit, look: () => LOOK, stats, extras, element, cost, text, baseText, sym, SYMBOLS, ruleOf };
   root.CardFace = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
