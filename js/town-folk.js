@@ -7,7 +7,7 @@
    Pure (no DOM): tools/test-town-folk.cjs.  API: TownFolk.{ LOOKS, sprite, look, roster, line, emoji, COUNT } */
 (function (root) {
   'use strict';
-  const LOOKS = [12, 9, 12, 12, 12, 12, 12, 12, 12, 12].map((ne, i) => { const id = 'tf' + String(i + 1).padStart(2, '0'); return { id, like: id, old: false, ne } });
+  const LOOKS = [12, 9, 12, 12, 12, 12, 12, 12, 12, 12].map((ne, i) => { const id = 'tf' + String(i + 1).padStart(2, '0'); return { id, size: id, old: false, ne } });
   const COUNT = { fernvale: 10, village: 8, town: 10, city: 10 };   /* per map, at most LOOKS.length · with the named people it stays under the 48 characters js/town3d/actors3d.js draws */
   const LINES = {
     morning: ['สวัสดีตอนเช้า', 'สายแล้ว ๆ', 'ขนมปังร้อน ๆ หอมจัง'],

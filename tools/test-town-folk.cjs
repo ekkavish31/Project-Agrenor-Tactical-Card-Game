@@ -6,6 +6,7 @@ require(R('js/settlements.js')); require(R('js/town-services.js')); require(R('j
 const F = require(R('js/town-folk.js')), TM = require(R('js/town-maps.js')), TP = require(R('js/town-people.js'));
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ };
 for (const L of F.LOOKS) for (const d of ['sw', 'ne']) for (const k of ['stand', ...Array.from({ length: d === 'ne' ? L.ne : 12 }, (_, i) => 'walk' + (i + 1))]) ok(fs.existsSync(R(`assets/village-town/npc/${L.id}/${d}-${k}.webp`)), `${L.id} ${d}-${k} is missing`);
+require(R('js/character-scale-adjust-data.js')); for (const L of F.LOOKS) ok(CHARACTER_SCALE_ADJUST.global[L.size] > 1, `${L.id}: no size factor ${L.size}`);
 const fv = F.roster();
 ok(F.LOOKS.length && Object.values(F.COUNT).every(c => c <= F.LOOKS.length), 'never more people on a map than looks'); ok(fv.length === F.COUNT.fernvale && new Set(fv.map(p => p.look.sprite)).size === fv.length, 'Fernvale: nobody shares a look');
 ok(fv.every(p => p.mute && p.crowd && p.folk), 'townspeople have no talk window');
