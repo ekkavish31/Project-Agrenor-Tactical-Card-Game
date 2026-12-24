@@ -101,16 +101,17 @@ void main(){
  float sm=smoothstep(u_end+.12,u_end+.5,a)*(1.-smoothstep(u_end+.8,u_end+1.8,a));
  if(sm>.001&&u_g<=0.){float n=fbm(vec3(q.x*.010,q.y*.012+t*.85,t*.25));vec2 h=(q+vec2(0.,120.+90.*b))/vec2(230.,170.+60.*b);
   float d=smoothstep(.46,.78,n)*(1.-smoothstep(.45,1.1,length(h)))*sm*.50;color=mix(color,vec3(.17,.15,.15)+vec3(.30,.10,.02)*exp(-b*2.6),d);}
- gl_FragColor=vec4(finish(color,bg0),1.);
+ color=finish(color,bg0);if(u_black>.5)color=blackFire(color,bg0,px,t);
+ gl_FragColor=vec4(color,1.);
 }
 `;
   const PAL = { u_deep: [.62, .035, .004, 1], u_mid: [3.0, .46, .03, 1], u_hot: [5.4, 2.7, .52, 1], u_rock: [0, 0, 0, 1] };
   let P = null;
-  const program = () => P || (root.EvolveGL?.HEAD && root.VfxGL ? P = root.VfxGL.make({ frag: root.EvolveGL.HEAD + FRAG }) : null);
+  const program = () => P || (root.EvolveGL?.HEAD && root.VfxGL ? P = root.VfxGL.make({ frag: root.EvolveGL.HEAD + 'uniform float u_black;\n' + root.FireballGL.BLACK + FRAG }) : null);
   /* the light of the scene is drawn away while the spell gathers and while the whirl stands */
   function dim(g, k) { if (k <= .005) return; if (root.FieldImpact) root.FieldImpact.dim = k; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; g.fillStyle = '#0b0610'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore() }
   /* embers thrown up by the finishing burst, falling slowly over the whole area */
-  function embers(g, b, T, s, n) {
+  function embers(g, b, T, s, n, black) {
     if (b <= 0) return;
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(T.x, T.y); g.scale(s, s); g.lineCap = 'round';
     for (let i = 0; i < n; i++) {
@@ -119,23 +120,23 @@ void main(){
       const at = d => { const k = (1 - Math.exp(-(age - d) * 2.8)) / 2.8; return [vx * k + Math.sin(i + (age - d) * 5) * 9, y0 + vy * k + 150 * (age - d) * (age - d)] };
       const [x, y] = at(0), [x1, y1] = at(.03), fade = (1 - age / life) ** 1.2 * (.65 + .35 * Math.sin(age * 23 + i));
       if (slow <= 0 || y > (hash(i + 51) - .5) * 200 + 40) continue;
-      g.globalAlpha = clamp(fade); g.strokeStyle = i % 3 ? '#ff8a35' : '#ffc777'; g.lineWidth = 1.6 + hash(i + 61) * 2.4; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x, y); g.stroke();
+      g.globalAlpha = clamp(fade); g.strokeStyle = black ? i % 3 ? '#8a45ff' : '#ff3b2e' : i % 3 ? '#ff8a35' : '#ffc777'; g.lineWidth = 1.6 + hash(i + 61) * 2.4; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x, y); g.stroke();
     }
     g.restore();
   }
   /* the light of the falling rock grows on the ground under it */
-  function warn(g, T, s, k) {
+  function warn(g, T, s, k, black) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(T.x, T.y); g.scale(s, s * .4); const R = 120 + 240 * k, q = g.createRadialGradient(0, 0, 0, 0, 0, R);
-    q.addColorStop(0, `rgba(255,150,50,${.75 * k * k})`); q.addColorStop(.5, `rgba(255,80,16,${.35 * k * k})`); q.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fill(); g.restore();
+    q.addColorStop(0, `rgba(${black ? '150,70,255' : '255,150,50'},${.75 * k * k})`); q.addColorStop(.5, `rgba(${black ? '190,20,40' : '255,80,16'},${.35 * k * k})`); q.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fill(); g.restore();
   }
   function draw(g, o) {
     const p = program(); if (!p?.ready()) return false;
     const { r, cast, hit, s, caster: C, target: T, big: B } = o, END = B.end, a = r - hit, gather = r < cast;
     dim(g, B.dim * ease(.04, cast * .7, r) * (1 - ease(hit + END, hit + END + .5, r)));
-    if (!gather && a < 0) { if (B.crack) warn(g, T, s, (r - cast) / (hit - cast)); return true }
+    if (!gather && a < 0) { if (B.crack) warn(g, T, s, (r - cast) / (hit - cast), o.black); return true }
     const F = gather ? C : T, w = gather ? 520 : 640;
-    p.draw(g, { t: gather ? r : a, s, caster: F, target: F, feet: F, pad: { l: w, r: w, t: gather ? 300 : 740, b: gather ? 260 : 330 }, mask: o.mask, res: o.low ? .7 : 1.2, u: { u_g: gather ? Math.max(.001, r / cast) : 0, u_end: END, u_open: B.open, u_whirl: B.whirl || 0, u_crack: B.crack || 0, u_h: 250, u_h1: 250, u_seed: .37 }, vec4: PAL });
-    if (B.whirl) embers(g, a - END, T, s, (o.low ? 45 : 110) * (B.crack ? 1.6 : 1));
+    p.draw(g, { t: gather ? r : a, s, caster: F, target: F, feet: F, pad: { l: w, r: w, t: gather ? 300 : 740, b: gather ? 260 : 330 }, mask: o.mask, res: o.low ? .7 : 1.2, u: { u_black: o.black ? 1 : 0, u_g: gather ? Math.max(.001, r / cast) : 0, u_end: END, u_open: B.open, u_whirl: B.whirl || 0, u_crack: B.crack || 0, u_h: 250, u_h1: 250, u_seed: .37 }, vec4: PAL });
+    if (B.whirl) embers(g, a - END, T, s, (o.low ? 45 : 110) * (B.crack ? 1.6 : 1), o.black);
     return true;
   }
   root.FireBigGL = { draw, ready: () => !!program()?.ready() };

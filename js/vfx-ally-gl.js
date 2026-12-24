@@ -8,7 +8,7 @@
     SHADE = [[.20, .02, .30], [1.25, .24, 1.05], [2.7, 1.7, 2.5], [.10, .06, .16]], ROPE = [[.45, .20, .04], [1.7, 1.0, .34], [2.6, 2.2, 1.4], [.46, .30, .15]];
   /* the flight of a shot from the hand to the chest: `along` it and `across` it, `head` = how far it has come */
   const SHOT = `
- vec2 hand=u_caster,chest=u_target+vec2(0.,-118.),d0=chest-hand;float D=max(length(d0),1.);vec2 dir=d0/D,nor=vec2(-dir.y,dir.x),zh=px-hand,zc=px-chest;float along=dot(zh,dir),across=dot(zh,nor);
+ vec2 hand=u_caster,chest=u_target+vec2(0.,-u_chest),d0=chest-hand;float D=max(length(d0),1.);vec2 dir=d0/D,nor=vec2(-dir.y,dir.x),zh=px-hand,zc=px-chest;float along=dot(zh,dir),across=dot(zh,nor);
  float k0=sat((u_t-u_cast)/max(u_hit-u_cast,.01)),head=k0*D;
 `;
   const BODY = {
