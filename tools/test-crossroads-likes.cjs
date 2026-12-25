@@ -1,4 +1,4 @@
-/* v98.1644 · node tools/test-crossroads-likes.cjs — js/crossroads-likes.js: every choice has its likes and dislikes, closeness moves, the cap for talk and gifts, the two open 4th choices */
+/* v98.1646 · node tools/test-crossroads-likes.cjs — js/crossroads-likes.js: every choice has its likes and dislikes, closeness moves, the cap for talk and gifts, the two open 4th choices */
 'use strict';
 global.window = global; const mem = {}; global.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } };
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m) } };

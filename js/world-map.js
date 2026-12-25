@@ -783,7 +783,7 @@
   function closeModal() { if (modalEl) { modalEl.remove(); modalEl = null; modalOpen = false; const r = modalResolve; modalResolve = null; r?.(null) } }
 
   /* ---------- v94.02 · drops: goods for the market (bag) and materials for the forge, by monster and land ---------- */
-  const DROPS = { hunger: ['crystalShard', 'boneCharm'], murk: ['boneCharm', 'crystalShard'], bat: ['batWing'], gull: ['driftwood'], wolf: ['wolfFang'], shadowWolf: ['wolfFang', 'boneCharm'], bandit: ['oldCoin', 'herb'], slime: ['swampHerb', 'crystalShard'], kobold: ['crystalShard'], golem: ['crystalShard', 'crystalShard'], sporeCap: ['sporeCap'], webSpinner: ['spiderSilk'], forestBear: ['bearPelt'], charger: ['boarTusk'], iceStag: ['antlerIce'], swampCroc: ['crocHide'], thornHog: ['quill'], leech: ['leechSkin'], sandCrab: ['crabClaw'], sandCentipede: ['centipedeShell'], gladeStag: ['gladeCore'], bogMother: ['bogCore'], rockApe: ['rockBit'], stoneScorpion: ['scorpionTail'], wisp: ['wispAsh'], snowOwl: ['owlFeather'], frostWolf: ['frostFang', 'frostFur'], snowKobold: ['koboldLamp', 'crystalShard'], yeti: ['yetiHorn', 'iceCore'] };   /* v98.1438 · MA5: snow foes' own drops (yeti also gives iceCore — the frostPlate armour needs it and nothing dropped it) */
+  const DROPS = { blightWolf: ['wolfFang', 'boneCharm'], blightBat: ['batWing'], blightApe: ['rockBit'], blightBeetle: ['boneCharm'], hunger: ['crystalShard', 'boneCharm'], murk: ['boneCharm', 'crystalShard'], bat: ['batWing'], gull: ['driftwood'], wolf: ['wolfFang'], shadowWolf: ['wolfFang', 'boneCharm'], bandit: ['oldCoin', 'herb'], slime: ['swampHerb', 'crystalShard'], kobold: ['crystalShard'], golem: ['crystalShard', 'glowCrystal'], sporeCap: ['sporeCap'], webSpinner: ['spiderSilk'], forestBear: ['bearPelt'], charger: ['boarTusk'], iceStag: ['antlerIce'], swampCroc: ['crocHide'], thornHog: ['quill'], leech: ['leechSkin'], sandCrab: ['crabClaw'], sandCentipede: ['centipedeShell'], gladeStag: ['gladeCore'], bogMother: ['bogCore'], rockApe: ['rockBit'], stoneScorpion: ['scorpionTail'], wisp: ['wispAsh'], snowOwl: ['owlFeather'], frostWolf: ['frostFang', 'frostFur'], snowKobold: ['koboldLamp', 'crystalShard'], yeti: ['yetiHorn', 'iceCore'] };   /* v98.1438 · MA5: snow foes' own drops (yeti also gives iceCore — the frostPlate armour needs it and nothing dropped it) */
   const LAND = { forest: ['herb', 'wood'], grass: ['herb'], hills: ['iron', 'coal'], swamp: ['swampHerb'], snow: ['frostFur'], sand: ['pearl', 'driftwood'] };
   const MATS = ['iron', 'coal', 'wood', 'food'];
   function dropLoot(foe, biome, dang, boss, evolved) {
@@ -833,7 +833,7 @@
     }
     return pageSeq0(title, pages);
   }
-  /* v98.1644 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
+  /* v98.1646 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
      o = {lines:[told first], who, text:(the question), options:[{label,desc,hint,why,disabled,value,marks,quiet}], card, ctx} → the value, or null when put off · without the game page around it: the old window */
   async function askScene(title, o) {
     const CS = topCutscene();
