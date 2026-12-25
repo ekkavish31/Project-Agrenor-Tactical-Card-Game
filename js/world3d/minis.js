@@ -7,7 +7,7 @@ import { hash, noise, hexXZ, smooth, MIST, ROW } from './land.js';
 
 const DIR = 'assets/village-town/3d-world/', TREES = ['tree-oak', 'tree-round', 'tree-round-b', 'tree-birch', 'tree-pine', 'tree-pine-b'], CELL = 16;
 const STAND = new Set(['hamlet', 'outpost', 'tower', 'ruins', 'shrine', 'camp', 'merchant']);
-export const reachOf = p => p.city ? 6.2 : p.town ? 5.2 : 1.5;
+export const reachOf = p => p.city ? 6.2 : p.at ? 4.4 : p.town ? 5.2 : 1.5;
 
 export async function loadMinis(THREE) {
   const [T, places, day, night] = await Promise.all([get3d('data/world-r20/minis.json', { as: 'json' }), get3d('data/world-r20/places.json', { as: 'json' }), texture3d(THREE, DIR + 'minis-day.webp'), texture3d(THREE, DIR + 'minis-night.webp')]);
@@ -51,14 +51,14 @@ export function makeMinis(THREE, S, { land, data, places, gone, stands, small = 
 
   // ---- places: big buildings at the back, homes round them, everything off the road and out of the water
   const near = (x, z, r) => places.some(p => Math.hypot(x - p.x, z - p.z) < p.r + r), fixed = [];
-  const spotFor = (p, key, k, want, room, taken) => { let best = null, bs = 1e9; for (let i = 0; i < 90; i++) { const a = hash(k * 97 + i, key, 5) * 6.283, d = Math.sqrt(hash(k * 97 + i, key, 6)) * p.r * .92, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d * .94; if (p.r > 3 && (land.roadAt(x, z) < .5 + room * .42 || land.mask.water(x, z) > .25)) continue; let c = want(x - p.x, z - p.z, d); if (p.r > 3) { const dx = Math.abs(x - p.x), dz = z - p.z; if (d < .9 + room * .5) c += 14; if (room > 1.2 && dz > 0 && dz < 4.4 && dx < .5 + room * .5) c += 10 }   // the square where the hero stands, and the view into it, stay open
+  const spotFor = (p, key, k, want, room, taken) => { let best = null, bs = 1e9; for (let i = 0; i < 90; i++) { const a = hash(k * 97 + i, key, 5) * 6.283, d = Math.sqrt(hash(k * 97 + i, key, 6)) * p.r * .92, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d * .94; if (p.r > 3 && (land.roadAt(x, z) < .5 + room * .42 || land.mask.water(x, z) > .25)) continue; let c = want(x - p.x, z - p.z, d); if (p.r > 3) { const dx = Math.abs(x - p.x), dz = z - p.z; if (d < .9 + room * .5) c += 14; if (room > 1.2 && dz > 0 && dz < 4.4 && dx < .5 + room * .5) c += p.few ? 40 : 10 }   // the square where the hero stands, and the view into it, stay open
       for (const t of taken) { const g = Math.hypot(x - t.x, (z - t.z) * 1.25) - (room + t.room) * .5; if (g < 0) c += 6 - g * 9 } if (c < bs) { bs = c; best = { x, z, room } } } return best };
   for (const p of places) {
     const [big, homes, bits] = data.places[p.id] || [[], [], []], taken = [], key = Math.round(p.x * 31 + p.z * 17), cold = land.mask.snow(p.x, p.z) > .4 ? .55 : 0;
     const put = (n, k, room, want, flip) => { const q = spotFor(p, key, k, want, room, taken); if (!q) return; taken.push(q); const s = Math.min(room / data.wide(n) * 1.12, .42); fixed.push({ n, x: q.x, y: land.heightAt(q.x, q.z) - .03, z: q.z, s, flip, cold }) };
     if (p.r < 3) { big.forEach((n, i) => put(n, i, i ? 1.3 : 2.1, (x, z) => Math.hypot(x - i * 1.1, z + .7))); bits.forEach((n, i) => put(n, 20 + i, .8, (x, z) => Math.hypot(x, z - .7) * .4)); continue }
     big.forEach((n, i) => put(n, i, i ? 3 : p.city ? 4.2 : 3.6, (x, z, d) => Math.abs(d - (i ? p.r * .55 : p.r * .4)) + (i ? 0 : Math.max(0, z + 1) * .8)));
-    const many = p.city ? 17 : 10; for (let i = 0; i < many; i++) put(homes[i % homes.length], 40 + i, 2.35, (x, z, d) => Math.abs(d - p.r * (i % 3 ? .82 : .5)) * .5, hash(key, i, 8) < .5);
+    const many = p.city ? 17 : p.few ? 3 : 10; for (let i = 0; i < many; i++) put(homes[i % homes.length], 40 + i, 2.35, (x, z, d) => Math.abs(d - p.r * (i % 3 ? .82 : .5)) * .5, hash(key, i, 8) < .5);
     bits.concat(bits.slice(0, 1)).forEach((n, i) => put(n, 80 + i, .95, (x, z, d) => d * .3));
   }
   const fixedMesh = fixed.length ? mesh(fixed) : null; if (fixedMesh) S.add(fixedMesh);

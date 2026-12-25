@@ -264,6 +264,9 @@ async function build() {
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
   if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands();
+  if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
+    for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, size: 1.15 }) }
+    API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = !!on; FieldLive.ver++ } } }
   for (const [u, v] of T.fires || []) { const c = at(u, v), y = (c?.level || 0) * LV, x = cx(u) + .52, z = cx(v) + .52; place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
   for (const d of T.doors || []) door(...d);
   for (const [n, u, v, t, s] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, turn: t, size: s });

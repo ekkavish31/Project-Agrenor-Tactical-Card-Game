@@ -1,4 +1,4 @@
-/* v98.1638 · TOWN FOLK KIT — puts an unnamed townsperson together from parts: a body (with its walk), a head (front and back) and colours.
+/* v98.1639 · TOWN FOLK KIT — puts an unnamed townsperson together from parts: a body (with its walk), a head (front and back) and colours.
    Parts: assets/village-town/folk-kit/<body-…|head-…>.webp = the colours that stay (apron, leather, face) and …-mask.webp = grey rows under each other:
    body: dress · skin · light and dark; head: hair · scarf · light and dark · the shadow it throws on the body · (men, `tone` in the data) skin. Positions and colour ramps: js/town-folk-kit-data.js
    (both made by tools/characters/townsfolk/kit.py). A ramp = the colour at the lightness steps of STOPS.
