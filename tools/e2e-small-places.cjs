@@ -1,4 +1,4 @@
-/* v98.1636 · node tools/e2e-small-places.cjs [map | walk <town> | tin] — the small places of the living world (fort Talmir and two hamlets):
+/* v98.1636 · node tools/e2e-small-places.cjs [map | walk <town> | tin | ask] — the small places of the living world (fort Talmir and two hamlets):
    map  = world-map.html: walk there from Fernvale by the guide, the town menu opens, the inn and the shop work, and one can walk home again
    walk = index.html: the town menu's walk button opens the 3D town, which has its inn, shop, hall and people. 
    tin  = the paint tin of 'รอยแดงที่หายทุกคืน' is handed over in the streets. SP=<dir> saves screenshots. */
@@ -30,9 +30,16 @@ async function walk(b, B, er, id, tin) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => er.push(e.message.slice(0, 160)));
   await p.addInitScript(() => { try { localStorage.setItem('fernvale-view-v1', '3d') } catch (e) { } });   /* the real 3D town, also for an automated browser */
   await p.goto(B + 'world-map.html'); await p.waitForFunction(() => window.WorldMap && window.Settlements, null, { timeout: 40000 }); await ready(p); await p.evaluate(() => WorldState.commit());   /* the prologue is over */
+  await p.goto(B + 'index.html?skipTitle=1', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => { try { return !!s.village } catch (e) { return false } }, null, { timeout: 40000 });   /* the game page's own save: no opening scenes over the test */
+  await p.evaluate(() => { s.village.story = Object.assign(s.village.story || {}, { mode: 'done', closed: false }); save() });
   await p.goto(B + 'index.html?skipTitle=1'); await p.waitForFunction(() => window.VillageTown?.resumeWorld, null, { timeout: 40000 }); await p.waitForTimeout(3000); await p.evaluate(() => VillageTown.resumeWorld());
   let W; for (let i = 0; i < 40 && !W; i++) { const f = p.frames().find(f => /world-map\.html/.test(f.url())); if (f && await f.evaluate(() => !!window.WorldMap?.townVisit).catch(() => false)) W = f; else await p.waitForTimeout(500) }
-  await ready(W); const name = await W.evaluate(i => WorldMap.world().towns.find(x => x.id === i)?.name, id); if (tin) await W.evaluate(() => { const g = WorldState.game(); MainStory.set(g, 'sq_red', 3.5); WorldState.commit() });
+  await ready(W); const name = await W.evaluate(i => WorldMap.world().towns.find(x => x.id === i)?.name, id);
+  if (tin === 'ask') {   /* a side quest's choice is answered in the talk scene with portraits of the game page (js/world-map.js askScene) */
+    await W.evaluate(() => { const g = WorldState.game(); MainStory.set(g, 'sq_winch', 1); WMSide(SideQuests.inTown(g, 'talmir').find(q => q.id === 'winch1'), 'talmir') });
+    let seen = null; for (let i = 0; i < 60 && !seen; i++) { await p.waitForTimeout(500); seen = await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && /วันที่ไม่ตรงกัน/.test(x.textContent))?.textContent.trim()); if (!seen) await p.keyboard.press('Space') }
+    ok(!!seen && !await W.evaluate(() => !!document.querySelector('.wm-modal')), 'the choice is inside the talk scene, no window: ' + seen); if (SPD) await p.screenshot({ path: SPD + '/small-ask.png', timeout: 90000 }); return }
+  if (tin) await W.evaluate(() => { const g = WorldState.game(); MainStory.set(g, 'sq_red', 3.5); WorldState.commit() });
   W.evaluate(a => { WorldMap.townVisit({ town: a[0], name: a[1] }) }, [id, name]).catch(() => { });
   if (!tin) ok(await menu(W, 'เดินในเมือง'), id + ': the menu offers a walk'); if (!tin) await press(W, 'เดินในเมือง');
   let F; for (let i = 0; i < 120 && !F; i++) { F = p.frames().find(f => /village-3d\.html/.test(f.url()) && f.url().includes('town=' + id)); if (!F) await p.waitForTimeout(500) }
@@ -51,6 +58,6 @@ async function walk(b, B, er, id, tin) {
 }
 (async () => {
   await new Promise(r => server.listen(0, r)); const B = 'http://localhost:' + server.address().port + '/', b = await require('playwright').chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), er = [];
-  try { if (MODE === 'walk') await walk(b, B, er, process.argv[3] || 'logham'); else if (MODE === 'tin') await walk(b, B, er, 'logham', true); else await map(b, B, er) } catch (e) { er.push('test: ' + e.message.slice(0, 300)) }
+  try { if (MODE === 'walk') await walk(b, B, er, process.argv[3] || 'logham'); else if (MODE === 'ask') await walk(b, B, er, 'talmir', 'ask'); else if (MODE === 'tin') await walk(b, B, er, 'logham', true); else await map(b, B, er) } catch (e) { er.push('test: ' + e.message.slice(0, 300)) }
   ok(!er.length, 'no page errors / missing files' + (er.length ? ' — ' + [...new Set(er)].slice(0, 5).join(' | ') : '')); await b.close(); server.close(); console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
 })();
