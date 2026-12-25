@@ -69,7 +69,7 @@
     if (off) return false; const v = vol(); if (!v) return false;
     try { const a = new Audio(file); a.volume = Math.min(1, v * 1.1 * gain); a.playbackRate = Math.max(.5, Math.min(3, rate)); try { a.preservesPitch = true } catch (e) { } const p = a.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
   }
-  /* v98.1655 · the blow itself (assets/audio/sfx/vfx/imp-<name>.mp3): decoded beforehand and set on the clock of the sound card, so it falls on the contact to the millisecond (an Audio element starts 20 – 60 ms late).
+  /* v98.1656 · the blow itself (assets/audio/sfx/vfx/imp-<name>.mp3): decoded beforehand and set on the clock of the sound card, so it falls on the contact to the millisecond (an Audio element starts 20 – 60 ms late).
      name = element or steel · wait = ms from now · gain = by the level of the spell · rate = lower for a heavier one; each blow differs a little, so the same card played twice does not sound copied */
   const IMP = {}, IMPS = ['fire', 'ice', 'water', 'lightning', 'wind', 'earth', 'holy', 'dark', 'arcane', 'nature', 'chaos', 'steel']; let press = null;
   function strikeLoad(n) { return IMP[n] ||= fetch('assets/audio/sfx/vfx/imp-' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => { const a = ctx(); if (!a) return no(); a.decodeAudioData(b, ok, no) })).then(b => (IMP[n].buf = b), () => { delete IMP[n] }) }

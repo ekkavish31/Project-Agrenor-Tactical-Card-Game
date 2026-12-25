@@ -3,6 +3,7 @@
    This page stands where the game's page does: window.GameHost = the save, window.Story = the event of the town (js/town-quest.js asks it). The save is a COPY (js/bench-probe.js, data-bench): nothing here reaches the real one.
    Extra people: TownNPC.guest (js/town-npcs.js) in the street, PlacePeople.guest (js/place-people.js) in a room.
    Events are the game's: a town's event of the day (js/town-events.js) and the story's crossroads (js/crossroads.js), which stand in their person at the place the game gives them.
+   Ready-made events (js/town-presets.js): one button sets everything; another town chosen after it plays the same event there. ?preset=
    ?town= &dist= &spot= &event= &walker= &mode= &time= &n= open one set-up · TownLife = the console's way in */
 (function (root) {
   'use strict';
@@ -15,7 +16,7 @@
   const HOUSES = { npc1: 'tom', lin: 'lin', npc3: 'ken', npc4: 'berg', mira: 'mira', npc6: 'joe', npc7: 'shep', npc8: 'ella', npc9: 'saf', npc10: 'oren', npc11: 'gus', npc12: 'dork', npc13: 'hilda', npc14: 'bryn', npc15: 'kier' }, HOUSE_ID = { lin: 'npc2', mira: 'npc5' };
   const roomName = k => ROOMS[k] || 'บ้าน' + nameOf(HOUSES[k]);
 
-  const S = { town: HOME, dist: '', spot: '', event: '', walker: 'male', mode: 'auto', guests: [] };
+  const S = { town: HOME, dist: '', spot: '', event: '', walker: 'male', mode: 'auto', preset: '', guests: [] };
   let frame = null, src = '', up = false, turn = 0, serial = 0, ev = null;
   const win = () => up ? frame?.contentWindow : null, inside = () => S.spot.startsWith('in:'), room = () => S.spot.slice(3);
   const post = m => frame?.contentWindow?.postMessage({ source: 'project-a-game', ...m }, '*'), say = t => { $('note').textContent = t };
@@ -60,8 +61,27 @@
   async function apply() {
     const my = ++turn, w = frame.contentWindow; if (!await wait(() => my !== turn || (inside() ? w.Place3D?.room && w.PlacePeople : w.V3D && w.TownNPC?.list())) || my !== turn) return;
     $('busy').hidden = true; hook(w); fillSpots(w); hud(); own(); people(w).unguest(); if (!$('stage').matches(':focus-within') && S.mode === 'hand') w.focus();
-    stand(w); startEvent(w); for (const g of S.guests) put(w, g); listGuests(); say(title());
+    stand(w); if (S.preset) { if (!await compose(w, my)) return } else strike(w); startEvent(w); for (const g of S.guests) put(w, g); own(); listGuests(); say(title() + (S.preset ? ' · ' + PRESETS[S.preset].name : ''));
   }
+
+  /* ---------- ready-made events (js/town-presets.js) ---------- */
+  const PRESETS = root.TownPresets.LIST;
+  /* the people and things of the event in the open town; the camera keeps the scene in view until somebody walks */
+  async function compose(w, my) {
+    let O; say('กำลังจัดฉาก ' + PRESETS[S.preset].name); try { if (!inside()) await w.V3D.stage([]); if (my !== turn) return false; O = root.TownPresets.build(S.preset, w); if (!inside()) await w.V3D.stage(O.props) } catch (e) { console.error(e); S.preset = ''; say('จัดฉากนี้ไม่สำเร็จ: ' + e.message); showPreset(); return true }
+    if (my !== turn) return false; S.guests = O.cast.slice(0, MOST).map(c => ({ ...c, id: 'life-' + ++serial })); if (inside()) return true;
+    const V = w.V3D, t0 = w.performance.now(), base = V.basePpu(); V.look({ ppu: Math.min(base, w.innerWidth / O.wide, w.innerHeight / O.wide * 1.75) }); V.turnTo(0, undefined, true);
+    const eye = () => { if (my !== turn || S.walker !== 'none' || S.mode !== 'stay') return; const p = typeof O.eye === 'function' ? O.eye(clockOf(w) ?? (w.performance.now() - t0) / 1000) : O.eye; V.H.x = p[0]; V.H.z = p[1]; w.requestAnimationFrame(eye) }; eye(); return true;
+  }
+  const clockOf = w => { const g = S.guests.find(g => g.drill); return g && g.at ? g.at.t : null };   /* the people's own seconds: on a slow computer they fall behind the wall clock */
+  function strike(w) { if (inside() || !w.V3D.staged()) return; w.V3D.stage([]); w.V3D.look({ ppu: w.V3D.basePpu() }) }
+  function preset(id, town) {
+    const E = PRESETS[id]; S.preset = id; S.town = town || E.town; S.dist = ''; S.event = ''; S.spot = E.room ? 'in:' + E.room : 'square'; S.guests = []; S.walker = $('walker').value = 'none'; S.mode = 'stay'; $('own').checked = !!E.room; $('speed').value = '0'; WS.setTime(WS.game().day, E.time);
+    fillTown(); mode(); listGuests(); showPreset(); clock(); open();
+  }
+  function showPreset() { for (const b of $('presets').children) b.setAttribute('aria-pressed', b.dataset.p === S.preset); $('presetAbout').hidden = !S.preset; $('presetAbout').textContent = S.preset ? PRESETS[S.preset].about : '' }
+  const unset = () => { if (!S.preset) return; S.preset = ''; S.guests = []; $('own').checked = true; $('speed').value = '1'; showPreset() };
+  $('presets').append(...Object.entries(PRESETS).map(([k, E]) => { const b = document.createElement('button'); b.dataset.p = k; b.textContent = E.name; b.title = E.about + ' · ' + SET[E.town].name; b.onclick = () => preset(k); return b }));
   const people = w => inside() ? w.PlacePeople : w.TownNPC, own = () => { const w = win(); if (w) people(w)?.own($('own').checked, [S.walker, ...S.guests.map(g => g.pic)]) };   /* nobody is in two places */
   /* the chosen person is drawn where the game draws the hero, in the same map pixels as every villager */
   const picture = (id, w) => /^folk/.test(id) ? w.TownFolk?.LOOKS[+id.slice(4)]?.id : spriteOf(id);
@@ -117,7 +137,10 @@
     if (!n) return; n = Math.min(n, MOST - S.guests.length); if (n <= 0) return say('เสกได้มากสุด ' + MOST + ' คน'); const w = win();
     for (let i = 0; i < n; i++) { const pic = PEOPLE.includes(who) ? who : folkOf(who), g = { id: 'life-' + ++serial, pic, name: /^folk/.test(pic) ? folkName(pic) : nameOf(pic) }; S.guests.push(g); if (w) put(w, g) } own(); listGuests();
   }
-  function put(w, g) { const folk = /^folk/.test(g.pic); people(w).guest({ id: g.id, name: g.name, look: { sprite: picture(g.pic, w), small: !!P[g.pic]?.look?.small }, as: folk ? 'folkkit' : g.pic, crowd: folk, speed: .85 + Math.random() * .4 }, near(w, 2, inside() ? 5 : 11)) }
+  function put(w, g) {
+    const folk = /^folk/.test(g.pic), more = !S.preset || !g.drill && !g.at ? null : g.drill ? { phase: g.phase, quiet: true, crowd: true, drill: t => { g.at.t = t; return g.drill(t) } } : { stay: true, face: g.face }; if (g.drill) { const p = g.drill(0), T = w.V3DShim; g.at = { u: T.toU(p.x), v: T.toV(p.z), t: 0 } }
+    people(w).guest({ id: g.id, name: g.name, look: { sprite: picture(g.pic, w), small: !!P[g.pic]?.look?.small }, as: folk ? 'folkkit' : g.pic, crowd: folk, speed: .85 + Math.random() * .4, ...more }, g.at || near(w, 2, inside() ? 5 : 11));
+  }
   function listGuests() {
     $('count').textContent = 'เสกแล้ว ' + S.guests.length + ' คน'; $('clear').disabled = !S.guests.length;
     $('guests').replaceChildren(...S.guests.map(g => { const li = document.createElement('li'), b = document.createElement('button'); li.append(g.name, b); b.textContent = '✕'; b.setAttribute('aria-label', 'เอา' + g.name + 'ออก'); b.onclick = () => { S.guests = S.guests.filter(x => x !== g); const w = win(); if (w) people(w).unguest([g.id]); own(); listGuests() }; return li }));
@@ -153,8 +176,9 @@
   function hud() { const d = frame?.contentDocument; if (!d?.head) return; let s = d.getElementById('lifeHud'); if (!s) { s = d.createElement('style'); s.id = 'lifeHud'; d.head.append(s) } s.textContent = $('hud').checked ? '' : HIDE }
   const HIDE = '#townGameMenu,#townGameHud>*,#status,#walkCancel,#hud,#title,#subtitle{display:none!important}';
   let held = false; function clock() { const g = WS.game(), h = String(Math.floor(g.minutes / 60)).padStart(2, '0') + ':' + String(Math.floor(g.minutes % 60)).padStart(2, '0'); $('clock').textContent = 'วันที่ ' + g.day + ' · ' + h; if (!held) $('time').value = g.minutes }
-  function keep() { const q = { town: S.town, dist: S.dist, spot: S.spot, event: S.event, walker: S.walker, mode: S.mode }; for (const k in q) if (!q[k]) delete q[k]; history.replaceState(null, '', '?' + new URLSearchParams(q)) }
+  function keep() { const q = { town: S.town, dist: S.dist, spot: S.spot, event: S.event, walker: S.walker, mode: S.mode, preset: S.preset }; for (const k in q) if (!q[k]) delete q[k]; history.replaceState(null, '', '?' + new URLSearchParams(q)) }
   function random() {
+    unset();
     const towns = Object.keys(SET); S.town = Math.random() < .25 ? HOME : any(towns); S.dist = any(['', ...districts().filter(d => !d.main).map(d => d.id)]); S.event = '';
     const rooms = [...Object.keys(ROOMS), ...Object.keys(HOUSES)], M = S.town === HOME ? null : root.TownMaps.get(S.town, S.dist || undefined);
     S.spot = S.town === HOME ? any([() => 'in:' + any(rooms), () => 'p:' + any(rooms), () => 'square'])() : any(['square', ...M.base.filter(b => b[0] !== 'square').map(b => 'p:' + b[0])]);
@@ -163,17 +187,17 @@
     const old = win(); up = up && urlOf() === src; add('all', 5 + Math.floor(Math.random() * 14)); if (old && up) people(old).unguest();
     $('walker').value = S.walker; fillTown(); mode(); open();
   }
-  $('town').onchange = e => { S.town = e.target.value; S.dist = ''; S.spot = 'square'; fillTown(); open() }; $('dist').onchange = e => { S.dist = e.target.value; S.spot = 'square'; fillTown(); open() };
-  $('spot').onchange = e => { S.spot = e.target.value; open() }; $('event').onchange = e => { S.event = e.target.value; keep(); startEvent(win()) }; $('replay').onclick = () => startEvent(win());
+  $('town').onchange = e => { if (S.preset && !PRESETS[S.preset].room) return preset(S.preset, e.target.value); unset(); S.town = e.target.value; S.dist = ''; S.spot = 'square'; fillTown(); open() }; $('dist').onchange = e => { unset(); S.dist = e.target.value; S.spot = 'square'; fillTown(); open() };
+  $('spot').onchange = e => { unset(); S.spot = e.target.value; open() }; $('event').onchange = e => { const was = S.preset; unset(); S.event = e.target.value; keep(); if (was) apply(); else startEvent(win()) }; $('replay').onclick = () => startEvent(win());
   $('walker').onchange = e => { S.walker = e.target.value; keep(); const w = win(); if (w) hook(w); own() }; $('mode').onclick = e => { if (!e.target.dataset.m) return; S.mode = e.target.dataset.m; keep(); mode(); if (S.mode === 'hand') win()?.focus() };
-  $('spawn').onclick = e => { if (e.target.dataset.n) add($('who').value, +e.target.dataset.n) }; $('clear').onclick = () => { S.guests = []; const w = win(); if (w) { people(w).unguest(); if (S.event) startEvent(w) } own(); listGuests() };
+  $('spawn').onclick = e => { if (e.target.dataset.n) add($('who').value, +e.target.dataset.n) }; $('clear').onclick = () => { if (S.preset) { unset(); keep(); if (win()) apply(); return } S.guests = []; const w = win(); if (w) { people(w).unguest(); if (S.event) startEvent(w) } own(); listGuests() };
   $('own').onchange = own; $('hud').onchange = hud; $('random').onclick = random; $('time').onpointerdown = () => { held = true }; $('time').onchange = () => { held = false }; $('time').oninput = e => { WS.setTime(WS.game().day, +e.target.value); clock() };
   $('link').onclick = async () => { const u = new URL(location.href); u.searchParams.set('time', Math.floor(WS.game().minutes)); if (S.guests.length) u.searchParams.set('n', S.guests.length); try { await navigator.clipboard.writeText(u.href); say('คัดลอกลิงก์แล้ว') } catch (e) { say('เบราว์เซอร์ไม่ให้คัดลอก ใช้ลิงก์จากแถบที่อยู่แทน') } };
 
   /* ---------- a picture or a video of the scene (js/check-capture.js) ---------- */
   const layers = () => { const d = win()?.document; return !d ? [] : inside() ? [d.getElementById('world3d'), d.getElementById('world')] : [d.getElementById('world'), d.getElementById('ov')] };   /* the 3D picture, then names and speech over it */
   const shown = () => { if (up && $('busy').hidden && layers()[0]) return true; say('รอฉากโหลดเสร็จก่อน แล้วกดถ่ายอีกครั้ง'); return false };
-  const shotName = () => title() + ($('event').value && !inside() ? ' · ' + $('event').selectedOptions[0].text : '');
+  const shotName = () => title() + ($('event').value && !inside() ? ' · ' + $('event').selectedOptions[0].text : '') + (S.preset ? ' · ' + PRESETS[S.preset].name : '');
   $('still').onclick = async () => { if (!shown()) return; try { say('บันทึกแล้ว ' + await root.CheckCapture.still(await root.CheckCapture.grab(win(), layers), shotName())) } catch (e) { say('ถ่ายภาพไม่สำเร็จ: ' + e.message) } };
   $('film').onclick = () => { if (root.CheckCapture.on()) { root.CheckCapture.stop(); return } if (!shown()) return; try { say('กำลังถ่ายวิดีโอ กดหยุดเมื่อพอแล้ว'); root.CheckCapture.live({ win: win(), layers, name: shotName(), button: $('film') }).then(n => say('บันทึกแล้ว ' + n), e => say('ถ่ายวิดีโอไม่สำเร็จ: ' + e.message)) } catch (e) { say(e.message) } };
 
@@ -181,6 +205,6 @@
   if (SET[Q.get('town')]) S.town = Q.get('town'); S.dist = Q.get('dist') || ''; S.event = Q.get('event') || ''; S.spot = Q.get('spot') || 'square'; if (inside() && (S.town !== HOME || !ROOMS[room()] && !HOUSES[room()])) S.spot = 'square';
   $('speed').value = '1'; $('walker').value = Q.get('walker') || 'male'; if ($('walker').selectedIndex < 0) $('walker').value = 'male'; S.walker = $('walker').value; if (['auto', 'hand', 'stay'].includes(Q.get('mode'))) S.mode = Q.get('mode');
   WS.setTime(WS.game().day, Q.has('time') ? Math.min(1439, Math.max(0, +Q.get('time') || 0)) : 600);
-  add('all', Math.min(MOST, Math.max(0, parseInt(Q.get('n') || 0, 10) || 0))); fillTown(); listGuests(); mode(); clock(); open();
-  root.TownLife = { S, random, add, win, event: () => ev, ready: () => up && !!frame.contentWindow.__life, errors: () => root.__AG_BENCH.errors };
+  add('all', Math.min(MOST, Math.max(0, parseInt(Q.get('n') || 0, 10) || 0))); fillTown(); listGuests(); mode(); clock(); if (PRESETS[Q.get('preset')]) preset(Q.get('preset'), SET[Q.get('town')] && Q.get('town')); else open();
+  root.TownLife = { S, random, preset, add, win, event: () => ev, ready: () => up && !!frame.contentWindow.__life, errors: () => root.__AG_BENCH.errors };
 })(window);

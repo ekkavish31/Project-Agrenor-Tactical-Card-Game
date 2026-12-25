@@ -1,4 +1,4 @@
-/* v98.1655 · THE WEIGHT OF A HIT, for every effect of the battle (user, 25 Dec 2026: more impact, richer light and colour, "โดยยังคุมเรื่องความแรงของแต่ละระดับสกิล").
+/* v98.1656 · THE WEIGHT OF A HIT, for every effect of the battle (user, 25 Dec 2026: more impact, richer light and colour, "โดยยังคุมเรื่องความแรงของแต่ละระดับสกิล").
    One layer drawn over the element's own picture, on the same clock, so the five levels stand in one order whatever the element is:
      before the contact (levels 3–5)  the light around is drawn in for a tenth of a second
      the contact                      a torn flash · light on the ground and along the edge of the body · the scene bends as the pressure passes · long fast streaks, then sparks that fall and skid (js/vfx-gl.js o.spray)

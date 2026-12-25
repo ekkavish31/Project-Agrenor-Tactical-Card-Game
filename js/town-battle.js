@@ -428,7 +428,7 @@
   function SPD() { const t = performance.now(); if (t - spdAt > 500) { spdAt = t; let v = 1; try { v = +window.WorldState?.game?.()?.village?.settings?.speed || 1 } catch (e) { } try { const q = +Q.get('speed'); if (q > 0) v = q } catch (e) { } try { const d = +window.top.__devBattleSpeed?.(); if (d > 0) v = d } catch (e) { } spdV = Math.max(.5, Math.min(3, v)) } return spdV }
   let gc = 0, gl = performance.now(), stopTo = 0;
   function now() { const t = performance.now(); if (t < stopTo) { gl = t; return gc } gc += (t - gl) * SPD(); gl = t; return gc }
-  function hitStop(ms) { if (!CINE || !ms) return; const t = performance.now(), to = t + ms / SPD(); now(); if (to > stopTo) stopTo = to }   /* v98.1655 · two reasons to hold the same moment: the longer one counts */
+  function hitStop(ms) { if (!CINE || !ms) return; const t = performance.now(), to = t + ms / SPD(); now(); if (to > stopTo) stopTo = to }   /* v98.1656 · two reasons to hold the same moment: the longer one counts */
   function bars(on) {
     let top = document.getElementById('fbLbTop'), bot = document.getElementById('fbLbBot');
     if (!top) { for (const id of ['fbLbTop', 'fbLbBot']) { const d = document.createElement('div'); d.id = id; d.className = 'fb-lb'; document.body.append(d) } top = document.getElementById('fbLbTop'); bot = document.getElementById('fbLbBot') }
@@ -1013,6 +1013,10 @@
       async evolve(id) { const u = st.units.find(x => x.id === id), E = u && EVOLVE[u.kind], N = E && MON[E[0]]; if (!N || busy) return 'no'; u.evo = { kind: E[0], tier: E[1], line: N.el, name: N.name, hp: N.hp, atk: N.atk, move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 }; const steps = []; FB.evolveNow(st, u, steps); busy = true; try { await playSteps0(steps) } finally { busy = false } refresh(); return 'ok' },
       /* v98.1548 · one effect on a unit, as the battle plays it (recording / checks) */
       fx(kind, toId, fromId, o = {}) { const t = st.units.find(u => u.id === toId), a = st.units.find(u => u.id === fromId) || t; if (!t) return false; if (o.pose) a.pose = o.pose; fx(kind, t, a, o); if (kind !== 'heal' || a === t) impact(t, kind, kind === 'heal' || kind === 'shield' ? false : { from: a }); return true },
+      /* v98.1655 · the ready-made events of the check (js/battle-presets.js): walk(id, u, v, speed) = straight to a cell, no rule asked · clash([[from, to, damage], …], gap) = blows that fall together, gap ms apart · fell(id) */
+      async walk(id, u, v, speed = 2.4) { const x = st.units.find(q => q.id === id); if (!x || x.hp <= 0) return 'no'; const from = { u: x.u, v: x.v }; x.u = u; x.v = v; x.pose = 'idle'; await walkAnim(x, [from, { u, v }], speed); x.walking = false; x.face = x.frontDir = x.dir; return 'ok' },
+      async clash(list, gap = 100) { if (busy) return 'busy'; busy = true; try { await Promise.all(list.map(async ([aId, tId, dmg = 6], i) => { await wait(i * gap); const a = st.units.find(q => q.id === aId), t = st.units.find(q => q.id === tId); if (!a || !t || a.hp <= 0 || t.hp <= 0) return; const d = Math.min(t.hp, dmg); t.hp -= d; await unitAttack(a, t, { damage: Math.min(d, 12), notes: [], crit: false }); if (a.hp > 0) a.pose = 'idle'; if (t.hp > 0) t.pose = 'idle' })) } finally { busy = false } refresh(); return 'ok' },
+      fell(id) { const x = st.units.find(q => q.id === id); if (x && x.hp > 0) { x.hp = x.shown = 0; x.pose = 'hit'; x.deadAt = now(); refresh() } return !!x },
       /* v98.1562 · a companion's own skill, and a boss's great skill, through the real turn code (recording / checks) */
       async skill(id, targetId) { const a = st.units.find(u => u.id === id); if (!a || busy) return 'no'; a.cd = 0; st.spent = 0; st.turn = 'hero'; if (targetId) st.target = targetId; const why = FB.skillBlock(st, a); if (why) return why; await allySkillAct(id); return 'ok' },
       async boss(id, turn = 0) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2 + 3 * turn; /* v98.1643 · turn: which of its specials */ const steps = []; if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
@@ -1262,7 +1266,7 @@
     u.flashUntil = now() + (big ? 190 : 120);
     if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: black ? 'blackfire' : kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
     glows.push({ u: u.vu, v: u.vv, col, r: UNIT * (enhanced ? .65 : big ? 1.8 : 1.2), t0: now(), dur: big ? 620 : 420 });
-    if (o.sound !== false) { hitSound(kind, { big, crit: o.crit, kill: o.kill }); if (KFX_MELEE.has(kind) || kind === 'arrow') { const n = o.kill ? .8 : o.crit ? .62 : big ? .42 : 0; if (n) window.Sfx?.strike?.('steel', 0, n, 1.06 - .16 * n) } }   /* v98.1655 · a heavy, critical or last blow of a weapon carries the weight of steel */
+    if (o.sound !== false) { hitSound(kind, { big, crit: o.crit, kill: o.kill }); if (KFX_MELEE.has(kind) || kind === 'arrow') { const n = o.kill ? .8 : o.crit ? .62 : big ? .42 : 0; if (n) window.Sfx?.strike?.('steel', 0, n, 1.06 - .16 * n) } }   /* v98.1656 · a heavy, critical or last blow of a weapon carries the weight of steel */
     if (kind === 'heal' || kind === 'shield' && !o.from) return;
     if (!enhanced && CINE) burst(u, col, big ? 30 : 16, o.from, big);
     if (o.from && CINE) knock(u, o.from, big ? 16 : 9);
@@ -1834,7 +1838,7 @@
     const sp = SPECIAL_ART[kind], c = sp ? sp[1] + (1 - sp[1]) * (K?.contactOf?.(sp[0], false) ?? .12) : K?.contactOf ? K.contactOf(kind, travel) : .3;
     return Math.round(dur * Math.max(0, Math.min(1, c)));
   }
-  /* v98.1655 · THE WEIGHT OF A HIT that is not on the picture: sound, the shaking of the field, the held moment, the light on the edge of the screen. All of it grows with the level of the spell (js/vfx-blast-gl.js level), never with the element. */
+  /* v98.1656 · THE WEIGHT OF A HIT that is not on the picture: sound, the shaking of the field, the held moment, the light on the edge of the screen. All of it grows with the level of the spell (js/vfx-blast-gl.js level), never with the element. */
   const HIT_GAIN = [0, .24, .42, .64, .82, 1.26], HIT_SHAKE = [null, [3, 160], [7, 260], [14, 430], [21, 640], [30, 940]], HIT_HOLD = [0, 0, 60, 130, 180, 240], HIT_EDGE = [0, 0, 0, .10, .18, .28];
   function strikeWeight(kind, to, from, o, tm, hitMs) {
     const blade = KFX_MELEE.has(kind), lv = blade || kind === 'shield' || kind === 'parry' || kind === 'heal' ? 0 : window.BlastGL?.level({ kind, level: o.level }) || 0, own = window.SigGL?.has(kind);
@@ -1954,7 +1958,7 @@
       /* v98.1603 · an effect is as big as the place it stands on, like the fighters (near3d), and a weapon's blow lands on the middle of the BODY: before, both kept the flat size, so on the 3D field a cut landed at the shins (user, 24 Dec 2026) */
       const k3 = p.s || 1; if (e.h && k3 !== 1) { e.h0 ??= e.h; e.h = e.h0 * k3 }
       const hitP = BODY_FX.has(e.kind) && e.h ? { ...p, y: p.y - Math.max(-.35 * UNIT * k3, e.h * .5 - UNIT * k3 * .65) } : p;
-      if (window.VfxGL && isGL(e.kind)) window.VfxGL.mood = window.BlastGL?.mood(e) || null;   /* v98.1655 · the light of an effect spreads, by its level (js/vfx-gl.js glow) */
+      if (window.VfxGL && isGL(e.kind)) window.VfxGL.mood = window.BlastGL?.mood(e) || null;   /* v98.1656 · the light of an effect spreads, by its level (js/vfx-gl.js glow) */
       g.save(); let ok = specialArt(g, e, t, p, a);
       if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, hitP, a, g, { w: UNIT * k3, h: UNIT * k3 / 2 }) } catch (err) { ok = false }
       if (!ok) { g.globalAlpha = 1 - t; g.strokeStyle = e.color || '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .6, Math.max(0, UNIT * (.3 + t * .6)), Math.max(0, UNIT * (.18 + t * .35)), 0, 0, 7); g.stroke() }

@@ -11,7 +11,7 @@ const cards = api.CARD || {}; for (const id of Object.keys(api.SPELL_LEVEL)) ok(
 for (const id of Object.keys(api.ITEM_LEVEL)) ok(api.ITEM[id], 'ITEM_LEVEL names a real item: ' + id);
 ok(Object.keys(cards).filter(id => api.isSpell(id)).every(id => { const n = api.spellLevel(id); return n >= 1 && n <= 5 }), 'every spell card has a level');
 const tb = rd('js/town-battle.js'); for (const f of ['vfx-fire-big-gl.js', 'vfx-great-gl.js']) ok(tb.includes("'js/" + f + "'"), 'the battle loads ' + f);
-/* v98.1655 · the weight of a hit grows with the level, whatever the element: light, sparks, bend, sound, shaking (js/vfx-blast-gl.js · js/town-battle.js strikeWeight) */
+/* v98.1656 · the weight of a hit grows with the level, whatever the element: light, sparks, bend, sound, shaking (js/vfx-blast-gl.js · js/town-battle.js strikeWeight) */
 require('../js/vfx-blast-gl.js'); const B = globalThis.BlastGL, up = a => a.every((x, i) => !i || x >= a[i - 1]) && a[4] > a[1] && a[1] > a[0];
 for (const k of ['size', 'light', 'flash', 'bend', 'n', 'speed', 'life', 'glow']) ok(up([1, 2, 3, 4, 5].map(l => B.LEVEL[l][k])), 'the hit of a higher level is never weaker: ' + k);
 for (const k of looks) { ok(B.KIND[k], 'the element has its own sparks: ' + k); ok([1, 2, 3, 4, 5].every(l => B.level({ kind: k, level: l }) === l), 'and all five levels: ' + k) }

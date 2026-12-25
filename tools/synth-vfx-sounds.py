@@ -571,7 +571,7 @@ def allies():   # the weapon companions' signature skills, on the clock of js/vf
     for j in range(5): n = int(.13 * SR); k = np.arange(n) / SR; put(out, band(np.sign(np.sin(6.283 * (62 + 9 * j) * k * (1 + .5 * k))) * np.sin(3.1416 * np.arange(n) / n), 250, 1500), H + .35 + .20 * j, .10)
     finish(room(out, .18, .9), 'ally-snare', .74)
 
-# ------------------------------------------------------------ THE WEIGHT OF A HIT (v98.1655): imp-<element>.mp3 starts ON the contact (t = 0) and is laid over the element's recording by Sfx.strike (js/sfx.js), louder and lower
+# ------------------------------------------------------------ THE WEIGHT OF A HIT (v98.1656): imp-<element>.mp3 starts ON the contact (t = 0) and is laid over the element's recording by Sfx.strike (js/sfx.js), louder and lower
 # with the level; lv1 – lv5 lie under both from the start of the spell. Every one is built in layers: a click that is over in 4 ms, a body that falls in pitch, the matter of the element, a wide tail.
 def drive(x, k=1.6):   # presses the peaks together, so a short blow is heard as loud as it is
     return np.tanh(x / (np.abs(x).max() + 1e-9) * k)
