@@ -14,6 +14,10 @@ test('the ground shows the problem: a river really has water and a plank bridge,
     for (const p of ['choke', 'road', 'bridge', 'mud']) { const c = TF.get(p, s, 2, 'grass'); assert(c.trail[(c.hero.v + c.R) * (2 * c.R + 1) + c.hero.u + c.R], p + ' ' + s) } }
   assert(!TF.get('ring', 3, 2, 'grass').trail.some(Boolean));
 });
+test('every own thing and cliff face named for a land is modelled', () => {
+  const scenes = fs.readFileSync(J('field-r19-scenes.js'), 'utf8'), lands = fs.readFileSync(J('field-r19-lands.js'), 'utf8'), names = [...scenes.matchAll(/\b(?:things|big): \[([^\]]*)\]/g)].flatMap(m => m[1].match(/\w+/g)), faces = [...scenes.matchAll(/face: '(\w+)'/g)].map(m => m[1]);
+  assert(names.length > 20 && faces.length >= 8); for (const k of new Set(names)) if (k !== 'rock') assert(new RegExp('^    ' + k + '\\(x, y, z', 'm').test(lands), k); for (const f of faces) assert(['strata', 'slab', 'basalt', 'bank'].includes(f), f);
+});
 test('the same seed gives the same field; seeds differ', () => { const a = TF.get('choke', 5, 2).map.join(), b = TF.get('choke', 5, 3).map.join(); assert.equal(a, b); assert.ok(new Set(Array.from({ length: 60 }, (_, i) => TF.get('choke', i + 1).map.join())).size > 50) });
 test('?tf= is read, and nonsense gives no field', () => { const q = s => TF.fromQuery(new URLSearchParams(s)); assert.equal(q('tf=ledge:7:3').edge, 3); for (const s of ['', 'tf=', 'tf=xx:1:1', 'tf=choke:a']) assert.equal(q(s), null) });
 test('teams: the met foe is in and first, only monsters of the forest, every size 2–5', () => {

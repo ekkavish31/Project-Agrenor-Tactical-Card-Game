@@ -24,7 +24,7 @@
   ];
   const PIECES = {
     choke: {
-      name: 'ช่องแคบกลางป่า', hint: 'ช่องกลางสั้นแต่มีตัวเฝ้า · ทางอ้อมไกลกว่า แต่เข้าหลังตัวยิงได้',
+      name: 'ช่องแคบ', hint: 'ช่องกลางสั้นแต่มีตัวเฝ้า · ทางอ้อมไกลกว่า แต่เข้าหลังตัวยิงได้',
       back: [
         ['#..J.......J..#', '#....1111....K#', '#.K..12O1..+..#', '....+1111+.....'],
         ['#.K...+..1221J#', '#.......112O1.#', '#..J..+..1221.#', '.....K...111...'],
@@ -37,7 +37,7 @@
       ]
     },
     ledge: {
-      name: 'ขอบผาในป่า', hint: 'ทางบนผาสั้นแต่ถูกผลักตกได้ · ทางล่างไกลกว่า มีที่กำบัง',
+      name: 'ขอบผา', hint: 'ทางบนผาสั้นแต่ถูกผลักตกได้ · ทางล่างไกลกว่า มีที่กำบัง',
       whole: [   /* back and problem belong together: the shelf runs through both */
         ['#.J.K.K.12O1.J#', '#..+111..111..#', 'Tx##222..+...##', 'xx##2G2.#...+Tx', 'Tx##222.#~~..xx', 'xx##222..~~+..#', '..+.111....#...'],
         ['#.J..K12O1K..J#', '#..+..111..+..#', '#~..#.222..#..#', '#~..#.2G2.+..Tx', '#~+.#.222.#..xx', '##..+.222..+..#', '......111......'],
@@ -76,7 +76,7 @@
   /* what each land puts for a big tree (T) and for a rock (#) · letters of js/set-pieces.js TILE · no big = a heap of the small ones */
   const LAND = {
     forest: { big: 'A', small: ['#', 'a', 'a', 'e'] }, grass: { big: 'A', small: ['#', 'a', 'e', 'e'] }, hills: { big: 'A', small: ['#', '#', 'a'] }, swamp: { big: 'D', small: ['a', '#', 'b', 'e'] }, snow: { big: 'Q', small: ['i', 'a', '#'] },
-    sand: { small: ['#', 'a', 'j'] }, ash: { small: ['#', '#', 'a', 'b'] }, stone: { small: ['#', '#', 'a'] }, highland: { big: 'Q', small: ['#', '#', 'a'] }
+    sand: { small: ['#', 'a', 'a'] }, ash: { small: ['#', '#', 'a', 'b'] }, stone: { small: ['#', '#', 'a'] }, highland: { big: 'Q', small: ['#', '#', 'a'] }
   };
   const BASE = { P: '.', G: '.', K: '.', J: '+', O: '2' }, HIGH_G = { ledge: '2' };
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
