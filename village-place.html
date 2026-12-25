@@ -1794,6 +1794,7 @@ window.Place25D = {
  })),
  travel,
  route,
+ walk: p => { target = null; path = route(hero, p); return path.length },   /* v98.1650 · just walk there, nothing is used on arrival (js/town-life.js) */
  blocked,
  project,
  setHero: p => {

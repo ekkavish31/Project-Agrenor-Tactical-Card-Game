@@ -247,11 +247,12 @@
 <button class="perf" title="วัด fps · การกระตุก · INP · เวลาโหลด · การ์ดจอ แล้วคัดลอกผลได้">📊 ตรวจประสิทธิภาพ</button>
 <div class="row two"><button data-go="perf" title="เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วสรุปว่าเครื่องนี้เล่นไหวไหม">ตรวจฉาก 3D</button><button data-go="loop" title="ให้เกมเดิน คุย เข้าอาคาร และสู้จนจบเอง บนสำเนาเซฟ">ทดสอบครบวงจร</button></div>
 <button class="perf" data-open="battle-check.html" title="ดูทุกตัว ทุกท่า ทุกอาวุธ และทุก VFX ของสนามรบทีละเฟรม เปิดในแท็บใหม่ ไม่แตะเซฟ">ตรวจแอนิเมชันการต่อสู้</button>
+<button class="perf" data-open="town-life.html" title="เลือกเมือง จุด อีเวนต์ และคนเดิน แล้วเสกชาวเมืองออกมา เปิดในแท็บใหม่ ไม่แตะเซฟ">จำลองชีวิตเมือง</button>
 <div class="st" aria-live="polite"></div><div class="hint">เล่นแทน: กดบทสนทนา · เลือกตัวเลือกแบบสุ่ม · ต่อสู้ด้วย Auto · เดินตาม ◆ เควส · ไม่มีเควสจะเดินเล่น คุย และเข้าอาคาร</div>`;
     document.body.append(win);
     win.querySelector('.x').onclick = () => toggle(false);
     win.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
-    win.querySelector('.perf').onclick = perf; win.querySelector('[data-open]').onclick = e => window.open(e.currentTarget.dataset.open, 'battle-check');
+    win.querySelector('.perf').onclick = perf; win.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(b.dataset.open, 'agrenor-check'));
     win.querySelectorAll('[data-go]').forEach(b => b.onclick = () => PerfTools[b.dataset.go]());
     const h = win.querySelector('.hd'); let drag = null;
     h.onpointerdown = e => { if (e.target.closest('button')) return; const r = win.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; h.setPointerCapture(e.pointerId) };
