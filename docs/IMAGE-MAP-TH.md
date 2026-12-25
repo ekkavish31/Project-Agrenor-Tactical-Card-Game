@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4550 ไฟล์ (352.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4367 ไฟล์ (352.2 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -18,13 +18,13 @@
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 987 | 25.0 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 20 |
-| 👥 ชาวบ้าน / NPC | 794 | 15.4 MB | `assets/village-town` 793 · `assets/generated-village` 1 | 453 | 32 |
+| 👥 ชาวบ้าน / NPC | 537 | 11.1 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 32 |
 | 🤝 เพื่อนร่วมทีม | 360 | 8.8 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 6 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 12.0 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
 | 🃏 การ์ด | 295 | 52.6 MB | `assets/cards` 293 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 317 | 13.5 MB | `assets/icons` 138 · `assets/ui` 137 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
-| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 53 | 31.5 MB | `assets/village-town` 49 · `assets/objects` 4 | 3 | 2 |
+| 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 127 | 35.2 MB | `assets/village-town` 123 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 130 | 4.4 MB | `assets/interior` 130 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 79 | 6.2 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 | 13 | 0 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
@@ -48,7 +48,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 👥 ชาวบ้าน / NPC
-- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 793
+- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 536
 - พนักงานร้านและกิลด์ (atlas) — 1
 
 ### 🤝 เพื่อนร่วมทีม
@@ -90,7 +90,7 @@
 - UI / เคอร์เซอร์ — 5
 
 ### 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง
-- ภาพหมู่บ้านอื่น ๆ — 32
+- ภาพหมู่บ้านอื่น ๆ — 106
 - ของตกแต่ง — 12
 - วัตถุ · รั้ว · บ้านจาก Workshop — 4
 - อาคาร — 3

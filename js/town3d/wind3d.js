@@ -16,7 +16,7 @@ export function buildWind(THREE, S, L, opt = {}) {
   const wd = new THREE.Vector2(...(opt.wind || [0.8, 0.45])).normalize();
   const U = { uTime: { value: 0 }, uWind: { value: wd }, uHero: { value: new THREE.Vector3(1e5, 0, 1e5) }, uHeroMove: { value: 0 } };
   const mats = new Set();
-  S.traverse(o => { if (o.isMesh && o.material?.name === FOLIAGE) mats.add(o.material) });
+  S.traverse(o => { if (o.isMesh && (o.material?.name === FOLIAGE || o.material?.name === 'Agrenor | flora')) mats.add(o.material) });
   for (const m of mats) {
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.call(m) || '';   // scene.js leaf-card fade runs first
     m.onBeforeCompile = (sh, r) => {

@@ -82,7 +82,7 @@ export function makeScape(L) {
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(idx);
     ground.geometry.dispose(); ground.geometry = G;
     // ---- everything placed so far stands on it
-    const m4 = new THREE.Matrix4(), done = new Set(), deck = /^(scape-(pier|bridge|quay|barge|ferry|lilies|bollard|nir-|pal-seasteps|ura-raft|ura-hotspring)|building-nir-pilehouse|decor-rowboat|decor-canal|market-haven-rowboat)/;   // these keep their own level at the water
+    const m4 = new THREE.Matrix4(), done = new Set(), deck = /^(scape-(pier|bridge|quay|barge|ferry|lilies|bollard|nir-|pal-seasteps|ura-raft|ura-hotspring)|building-nir-pilehouse|decor-rowboat|decor-canal|market-haven-rowboat|flora-(waterlily|lotus))/;   // these keep their own level at the water
     S.updateMatrixWorld(true);
     S.traverse(o => {
       if (o === ground || !o.geometry || o.isSprite) return;

@@ -5,16 +5,24 @@ globalThis.window = globalThis;
 require(R('js/settlements.js')); require(R('js/town-services.js')); require(R('js/placeable-art.js')); const TW = require(R('js/town-walk-maps.js')), TB = require(R('js/town-builder.js')); TB.install(TW);
 const F = require(R('js/town-folk.js')), TM = require(R('js/town-maps.js')), TP = require(R('js/town-people.js'));
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ };
-for (const L of F.LOOKS) for (const d of ['sw', 'ne']) for (const k of ['stand', ...Array.from({ length: d === 'ne' ? L.ne : 12 }, (_, i) => 'walk' + (i + 1))]) ok(fs.existsSync(R(`assets/village-town/npc/${L.id}/${d}-${k}.webp`)), `${L.id} ${d}-${k} is missing`);
-require(R('js/character-scale-adjust-data.js')); for (const L of F.LOOKS) ok(CHARACTER_SCALE_ADJUST.global[L.size] > 1, `${L.id}: no size factor ${L.size}`);
-const fv = F.roster();
-ok(F.LOOKS.length && Object.values(F.COUNT).every(c => c <= F.LOOKS.length), 'never more people on a map than looks'); ok(fv.length === F.COUNT.fernvale && new Set(fv.map(p => p.look.sprite)).size === fv.length, 'Fernvale: nobody shares a look');
+const K = require(R('js/town-folk-kit-data.js')), Kit = require(R('js/town-folk-kit.js'));
+/* the parts: every recipe uses a body, a head and colours that exist, and the sheets are there */
+for (const [k, list] of [['body', K.bodies], ['head', K.heads]]) for (const id of Object.keys(list)) for (const m of ['', '-mask']) ok(fs.existsSync(R(`assets/village-town/folk-kit/${k}-${id}${m}.webp`)), `${k}-${id}${m} is missing`);
+for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]), L.id + ': colours'); ok(r.head !== 'vera', L.id + ": never Vera's head"); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }
+ok(new Set(F.LOOKS.map(L => JSON.stringify(L.recipe))).size === F.LOOKS.length, 'no two looks are the same');
+ok(Object.values(F.COUNT).every(c => c <= F.PAIRS.length), 'a map never has more people than pairs');
+/* colouring: full weight = the ramp, no weight = the part's own colour, clear pixels stay clear */
+{ const T = Kit.table(K.cloth.blue), px = Kit.mix(new Uint8ClampedArray([9, 9, 9, 255, 9, 9, 9, 255, 9, 9, 9, 0]), [255, 0, 255], [0, 0, 0], [255, 255, 255], T, T); ok('#' + [...px.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('') === '#' + K.cloth.blue[6] && px[4] === 9 && px[8] === 9, 'colouring') }
+{ const px = Kit.retone(new Uint8ClampedArray([100, 100, 100, 255, 100, 100, 100, 255]), [255, 0], [200, 200], Kit.table(K.tone.fair), Kit.table(K.tone.deep)); ok(px[0] < 100 && px[4] === 100, 'another skin colour only on skin') }
+const pairOf = p => p.look.sprite.split('-')[1], fv = F.roster();
+ok(fv.length === F.COUNT.fernvale && new Set(fv.map(pairOf)).size === fv.length, 'Fernvale: nobody shares a look');
+{ const men = l => l.filter(p => F.LOOKS.find(L => L.id === p.look.sprite).recipe.tone).length; ok(men(fv) >= 8 && fv.length - men(fv) >= 8, 'Fernvale: men and women') }
 ok(fv.every(p => p.mute && p.crowd && p.folk), 'townspeople have no talk window');
 for (const [per, l] of Object.entries(F.LINES)) ok(l.length && l.every(t => t && t.length <= 30), per + ': short lines');
 for (const per of ['morning', 'day', 'evening', 'night']) for (let r = 0; r < 1; r += .1) ok(F.line(per, r), per + ' always has a line');
 let tal = 0, other = 0;
 for (const id of Object.keys(TM.TOWNS || Settlements.SETTLEMENTS)) { const m = TM.get(id); if (!m) continue; const c = TP.roster(m, id).filter(p => p.crowd), S = Settlements.SETTLEMENTS[id]; if (!S) continue; if (!c.length) continue;
-  if (S.realm === 'aldren') { tal++; ok(c.length === F.COUNT[S.size], id + ' crowd size ' + c.length); ok(c.every(p => p.folk && F.LOOKS.some(L => L.id === p.look.sprite)), id + ': painted crowd'); ok(new Set(c.map(p => p.look.sprite)).size === c.length, id + ': nobody shares a look') }
+  if (S.realm === 'aldren') { tal++; ok(c.length === F.COUNT[S.size], id + ' crowd size ' + c.length); ok(c.every(p => p.folk && F.LOOKS.some(L => L.id === p.look.sprite)), id + ': painted crowd'); ok(new Set(c.map(pairOf)).size === c.length, id + ': nobody shares a body and head') }
   else { other++; ok(c.every(p => !p.folk && !p.look.sprite), id + ': keeps its realm clothes') } }
 ok(tal >= 5 && other >= 3, 'towns checked: ' + tal + ' + ' + other);
 console.log(`town folk: ${n} checks passed (${tal} Tal'Chor towns, ${other} others)`);

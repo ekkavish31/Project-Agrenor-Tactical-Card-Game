@@ -31,7 +31,11 @@ for(let d of ['SW','SE','NE','NW']){
    assert.equal(pose.held.src,pose.src.replace('.webp','-grip.webp'));
    assert(fs.existsSync(pose.held.src.split('?')[0]));
    assert.equal(H.action('male',focus,'cast',frame,d).src,pose.src);
-   assert.equal(H.action('female',null,'cast',frame,d,card),null);
+   const heroine=H.action('female',null,'cast',frame,d,card);
+   assert(heroine.src.includes('hero-female/') && fs.existsSync(heroine.src.split('?')[0]));
+   assert.equal(heroine.flip,d!==base);
+   assert(fs.existsSync(heroine.held.src.split('?')[0]));
+   assert(Number.isFinite(H.palmOf(heroine).x));
    assert.equal(H.action('male','staff','cast',frame,d,card).src.split('?')[0],A.file(17+frame,base));
    assert.equal(H.action('male','tome','cast',frame,d,card).src.split('?')[0],A.file(21,base));
   }
@@ -41,17 +45,17 @@ for(let d of ['SW','SE','NE','NW']){
  assert.equal(seen.size,6);
  for(let k of [null,'sword','bow','hammer','staff','tome']){
   const f=H.pick('male',k,d);assert(A.sample(f.src,0));const ready=H.pick('female',k,d);
-  if([null,'sword','hammer','staff'].includes(k)){
+  if(k==='tome'){assert(ready.held && !ready.anchor)}else{
    assert.equal(ready.flip,d!==base);
    assert(ready.src.includes('hero-female/stance/'+f.group+'-'+base.toLowerCase()+'.webp'));
    assert(fs.existsSync(ready.src.split('?')[0]));
    if(k){
-    assert(fs.existsSync(ready.grip.src.split('?')[0]));
+    if(k!=='bow')assert(fs.existsSync(ready.grip.src.split('?')[0]));
     const a=H.pick('female',k,base).anchor;
     assert.equal(ready.anchor.x,d===base?a.x:1-a.x);
-    assert.equal(ready.anchor.a,d===base?a.a:-a.a);
+    assert.equal(ready.anchor.a,d===base?a.a:k==='bow'?180-a.a:-a.a);
    }else assert(!ready.grip && !ready.anchor);
-  }else assert.equal(ready,null);
+  }
   if(k==='tome'){assert.equal(f.anchor,null);assert.equal(f.held.src,f.src.replace('.webp','-grip.webp'));assert(fs.existsSync(f.held.src.split('?')[0]))}
   if(k&&k!=='tome'){const a=H.ANCHOR[f.group+':'+base];assert.equal(f.anchor.x,d===base?a.x:1-a.x)}
  }
@@ -84,7 +88,7 @@ for(const dir of ['SW','SE','NE','NW']){
   const f=H.waiting('male',dir,A.waitPhase(unit,t));
   assert.equal(f.src.split('?')[0],A.file(base==='NE'||phase%3===0?17:27+phase%3,base));
   assert.equal(f.flip,dir!==base);
-  const idle=H.waiting('female',dir,phase%3);assert(idle.src.includes('hero-female/idle/weight-shift-'));assert.equal(idle.flip,dir!==base);
+  const idle=H.waiting('female',dir,phase%3);assert(idle.src.includes('hero-female/idle/'+(base==='NE'||phase%3===0?'weight-shift':phase===1?'look-left':'look-right')+'-'));assert.equal(idle.flip,dir!==base);
  }
  A.resetShift(unit);assert(!A.shift(unit,60000));assert.equal(A.waitPhase(unit,60000),0);
 }

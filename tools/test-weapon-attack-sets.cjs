@@ -9,6 +9,7 @@ for (const file of ['attack-profiles.js', 'hero-attacks.js', 'weapon-anchors.js'
 }
 const { HeroAttacks: attacks, WeaponAnchors: anchors, AttackProfiles: profiles } = context;
 for (const [char, weapon, name] of [
+  ['female','bow','bowdraw'], ['female','tome','read'], ['female','hammer','slash2'],
   ['female', 'sword', 'slash'], ['female', 'spear', 'thrust2'],
   ['kier', 'sword', 'slash'], ['kier', 'spear', 'thrust2'],
   ['bram', 'hammer', 'slash2'], ['luna', 'staff', 'thrust2'], ['mil', 'knife', 'thrust'],
