@@ -93,7 +93,7 @@
     (f) => { const g = $(f.d, '#gameDialog'); if (!g) return; const msg = label(g.querySelector('p') || g); const no = g.querySelector('[data-no]'), ok = g.querySelector('[data-ok]');
       if (no && RISKY.test(msg)) { click(no); return 'ตอบ "ยกเลิก": ' + msg.slice(0, 40) } click(ok); return 'ตอบ "ตกลง": ' + msg.slice(0, 40) },
     (f) => { const q = $(f.d, '#questAnnouncement'); if (!q) return; const b = btns(q).filter(b => !isCancel(b)).pop(); if (b) click(b); else press(f.w, 'Enter'); return 'ประกาศเควส → ถัดไป' },
-    (f) => { const c = $(f.d, '#cutscene'); if (!c) return; press(f.w, 'Enter'); return 'ฉากเนื้อเรื่อง → ถัดไป' },
+    (f) => { const c = $(f.d, '#cutscene'); if (!c) return; const opt = [...c.querySelectorAll('.cs-ask .cs-opt:not(.quiet)')].filter(b => !b.disabled); if (opt.length) { const b = pick(opt); b.click(); return 'ฉากสนทนา → เลือกแบบสุ่ม: "' + b.innerText.split('\n')[0].slice(0, 30) + '"' } press(f.w, 'Enter'); return 'ฉากเนื้อเรื่อง → ถัดไป' },
     (f) => { const t = $(f.d, '#npcTalk'); if (!t) return; const ask = btns(t.querySelector('[data-ask]') || t).filter(b => t.querySelector('[data-ask]')?.contains(b));
       if (ask.length && Math.random() < .25 && !t.dataset.devAsked) { t.dataset.devAsked = '1'; const b = pick(ask); click(b); return 'คุยกับ NPC → ถามเรื่อง "' + label(b).slice(0, 24) + '" (สุ่ม)' }
       const n = t.querySelector('.nt-next'); if (n && onTop(n)) click(n); else press(f.w, 'Enter'); return 'คุยกับ NPC → ถัดไป' },
