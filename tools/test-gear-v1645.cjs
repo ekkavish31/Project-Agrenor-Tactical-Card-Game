@@ -1,4 +1,4 @@
-/* node tools/test-gear-v1643.cjs — v98.1643 · new weapons, armour, trinkets, cards and team items: registered everywhere, makeable, and their rules work */
+/* node tools/test-gear-v1645.cjs — v98.1645 · new weapons, armour, trinkets, cards and team items: registered everywhere, makeable, and their rules work */
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'); global.window = global;
 const D = require('../js/tactics-decks.js'); require('../js/elements.js'); const B = require('../js/flat-battle.js'), P = require('../js/progression.js');
 const read = f => fs.readFileSync(path.join(R, f), 'utf8'); let n = 0; const test = (name, fn) => { try { fn(); n++ } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1 } };

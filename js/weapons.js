@@ -11,7 +11,7 @@ const ADD={
  tome:{name:'คัมภีร์แสง',kind:'tome',level:3,cost:{iron:1,coal:2,wood:2},sell:55,xp:32}};
 if(typeof RECIPES!=='undefined')for(let [k,r] of Object.entries(ADD))RECIPES[k]||=r;
 // The recipe identifies the heirloom; generic knives keep their own art. Accept a kind or an inventory item / { kind, recipe }.
-// v98.1643 · a recipe with art:1 has its own picture assets/weapons/<recipe>.webp: looked for once, used as soon as the file exists, the kind's picture until then.
+// v98.1645 · a recipe with art:1 has its own picture assets/weapons/<recipe>.webp: looked for once, used as soon as the file exists, the kind's picture until then.
 const OWN={};
 function own(id,dir){if(OWN[id]===undefined){OWN[id]='';const im=new Image(),src=dir+id+'.webp';im.onload=()=>{OWN[id]=src;document.querySelectorAll('[data-own="'+id+'"]').forEach(e=>{if(e.tagName==='IMG')e.src=src;else e.innerHTML='<img src="'+src+'" alt="" style="width:100%;border-radius:8px">'})};im.src=src}return OWN[id]}
 function ownArt(id){return id&&typeof RECIPES!=='undefined'&&RECIPES[id]?.art?own(id,'assets/weapons/'):''}

@@ -71,7 +71,7 @@ for (const [k, r] of Object.entries(P.ZONE_RECIPES)) {
     ok(!r.star, `armour recipe ${k} has no weapon star`);
   } else if (r.kind !== 'trinket') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
 }
-{ const A = Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'armor'); ok(A.length >= 14, 'armour: 8 of phase 1 + 8 of v98.1643'); }
+{ const A = Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'armor'); ok(A.length >= 14, 'armour: 8 of phase 1 + 8 of v98.1645'); }
 /* v98.1428 · armour (phase 1) and trinkets (phase 2) are not star-tiered weapons: they need a level, a price, and give only their own values (no element) */
 for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind === 'armor' || r.kind === 'trinket') ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst || r.tspell), `gear recipe ${k} has a level, a price and a value`);
 { const g = { inventory: [{ id: 1, kind: 'trinket', recipe: 'owlPin' }, { id: 2, kind: 'armor', recipe: 'chainMail' }], village: { character: { level: 1, xp: 0, points: 0, stats: {} }, party: [{ key: 'bram', hp: 40, max: 40 }] } };
