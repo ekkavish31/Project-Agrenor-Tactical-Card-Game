@@ -56,6 +56,7 @@
     set($('blTeam'), FB.allies(st).map(u => `<button type="button" class="${u.hp > 0 ? '' : 'down'}" title="${esc(u.name)} · ${Math.max(0, Math.round(u.shown ?? u.hp))}/${u.maxHp} · คลิกเพื่อสั่งการทีม"><span class="bl-por ally" style="${face(u)}"></span><span class="bl-bar hp"><i style="width:${pct(u.shown ?? u.hp, u.maxHp)}%"></i></span></button>`).join(''));
     const left = FB.crystals(st); set($('blGems'), Array.from({ length: st.crystalMax }, (_, i) => `<img src="assets/ui/gem-${i < left ? 'on' : 'off'}.webp" alt="">`).join(''));
     $('fbEnd')?.classList.toggle('ready', !left && !$('fbEnd').disabled);
+    const goal = $('fbHud'); if (goal && !goal.dataset.open) html.style.setProperty('--bl-goal', Math.round(goal.getBoundingClientRect().bottom / k + 8) + 'px');   /* v98.1643 · the field rules button sits under the goal card, however many lines it has */
   };
   /* what a card would cost, shown on the stamina bar while it is pointed at */
   BL.cost = n => { if (!BL.on) return; const st = C.st(), h = st && C.FB().hero(st), u = $('blEnBar')?.querySelector('u'); if (!u) return; const max = h.stMax || 100, w = Math.min(n || 0, h.stamina); u.style.left = pct(h.stamina - w, max) + '%'; u.style.width = pct(w, max) + '%'; $('blGems')?.classList.toggle('use', n != null) };

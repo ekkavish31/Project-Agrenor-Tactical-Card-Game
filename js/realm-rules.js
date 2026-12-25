@@ -22,6 +22,7 @@
     if (to === 'frostmere' && war >= 1) return { kind: 'enemy', ask: true, msg: 'ข้างหน้าคือแดนนูเลท — สงครามยังไม่จบ ทหารลาดตระเวนของฝ่ายเหนือจะไม่ถามว่าเจ้ามาจากไหน', toll: road ? TOLL.frostmere : 0 };
     if (to === 'aldren') return { kind: 'home', msg: 'กลับเข้าเขตทาลชอร์' + (road ? ' — ทหารด่านโบกให้ผ่าน คนของราชอาณาจักรไม่เสียค่าผ่าน' : ''), toll: 0 };   /* the hero is from Fernvale: Talchor's own posts let them through */
     if (!road) return { kind: 'enter', msg: 'เข้าเขต' + NAME[to] + ' ทางป่า — ไม่ผ่านด่าน', toll: 0 };
+    if (ctx.free) return { kind: 'enter', msg: 'เข้าเขต' + NAME[to] + ' — ด่านนี้ไม่เก็บค่าผ่านแล้ว', toll: 0 };   /* v98.1639 · js/side-quests.js noToll */
     const toll = TOLL[to] ?? 6;
     return { kind: 'post', msg: '🏰 ด่านของ' + NAME[to] + ' — ค่าผ่าน ' + toll + ' 💰', toll };
   }

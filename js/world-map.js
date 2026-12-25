@@ -525,6 +525,7 @@
     if (window.Bounties) for (const b of Bounties.active(S)) { if (b.state !== 'open' || b.c == null || !isKnown(b.c + ',' + b.r)) continue; const p = center(b.c, b.r), y = p.y - 8 + Math.sin(now * .005 + b.c) * 2; at(p, () => {   /* v97.73 · wanted */
       g.save(); g.fillStyle = 'rgba(140,25,20,.9)'; g.beginPath(); g.arc(p.x, y, 14, 0, 7); g.fill(); g.strokeStyle = '#ffd27a'; g.lineWidth = 2; g.stroke(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('☠', p.x, y + 1); { const im = bountyPic(b); if (im) { const h = 46, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, p.x - w / 2, y - 14 - h, w, h) } } g.restore(); label(g, b.name, p.x, y + 26, '#ffb0a0', 11) }) }
     for (const q of sqSpots()) { if (!isKnown(K(q.c, q.r))) continue; const p = center(q.c, q.r), y = p.y - 8 + (q.quiet ? 0 : Math.sin(now * .005) * 2);   /* v98.1587 · side quest spots */ at(p, () => {
+      if (q.secret) return;   /* v98.1639 · an empty tower stands there (start3d), nothing says that it matters */
       if (q.key === 'mouth' && LMIMG.mine?.complete && LMIMG.mine.naturalWidth) poiIcon(g, { icon: 'mine' }, p.x, p.y + 6, 1);
       if (!q.quiet) { g.save(); g.translate(p.x, y - (q.key === 'mouth' ? 26 : 0)); g.rotate(Math.PI / 4); g.fillStyle = '#7fd0ff'; g.strokeStyle = '#f4fbff'; g.lineWidth = 2; g.beginPath(); g.rect(-9, -9, 18, 18); g.fill(); g.stroke(); g.restore() } label(g, q.name, p.x, p.y + 26, '#bfe6ff', 12) }, 0, .2) }
     for (const tv of travellers()) { if (!isKnown(tv.c + ',' + tv.r)) continue; const p = center(tv.c, tv.r), y = p.y - 6 + Math.sin(now * .006 + tv.c) * 1.5; at(p, () => {   /* v97.90 · W2 */
@@ -636,7 +637,7 @@
   }
   /* the land is made behind a curtain; the panels of the game already work in front of it */
   async function start3d() {
-    const W3 = window.World3D, stands = new Map(hamletList.map(h => [K(h.c, h.r), 'hamlet'])); for (const o of placeList) stands.set(K(o.c, o.r), o.kind === 'fort' ? 'tower' : 'hamlet');
+    const W3 = window.World3D, stands = new Map(hamletList.map(h => [K(h.c, h.r), 'hamlet'])); for (const o of placeList) stands.set(K(o.c, o.r), o.kind === 'fort' ? 'tower' : 'hamlet'); for (const k of window.SideQuests?.TOWERS || []) { const o = SideQuests.locate(world, G, k); if (o) stands.set(K(o.c, o.r), 'tower') }
     const v = await W3.make({ world, G, stands, gone: t => !!S.cleared[K(t.c, t.r)] }); v.resize(W, H); v.borders(bordSegs, bord, WW, WH); V3 = v; fogDirty = true; mist3d(true); await v.settle(cam); cv.style.background = 'none'; requestAnimationFrame(() => W3.shown(v));
   }
 
@@ -845,7 +846,7 @@
         const v = await CS.play(sc); return v === undefined ? null : v;
       } catch (e) { console.warn('[world] ask scene', e) }
     }
-    return modal(`<h2>${esc(title)}</h2>${faceBox(o.who)}${(o.lines || []).map(l => `<p>${esc(l.text)}</p>`).join('')}<p>${esc(o.text || '')}</p><div style="clear:both"></div>${o.options.filter(x => x.desc).map(x => `<p><b>${esc(x.label)}</b><br><small>${esc(x.desc)}</small></p>`).join('')}`,
+    return modal(`<h2>${esc(title)}</h2>${faceBox(/^[BS]$/.test(o.who || '') ? null : o.who)}${(o.lines || []).map(l => `<p>${esc(l.text)}</p>`).join('')}<p>${esc(o.text || '')}</p><div style="clear:both"></div>${o.options.filter(x => x.desc).map(x => `<p><b>${esc(x.label)}</b><br><small>${esc(x.desc)}</small></p>`).join('')}`,
       o.options.map(x => ({ label: x.label + (x.hint ? ' · ' + x.hint : '') + (x.why ? ' (' + x.why + ')' : '') + (x.marks?.length ? ' ' + x.marks.map(m => m.name + m.mark).join(' ') : ''), value: x.value, disabled: x.disabled, ghost: x.quiet || x.ghost })));
   }
   async function pageSeq0(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
@@ -1000,9 +1001,10 @@
       scene: (title, pages) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return pageSeq(title, pages.map(p => CS ? { ...p, who: role[p.who] || p.who } : SQ.SPEAKERS[p.who] ? { ...p, who: null, text: SQ.SPEAKERS[p.who].name + ': ' + p.text } : p)) },
       choose: (title, text, options, o = {}) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return askScene(title, { text, card: null, ...o, who: role[o.who] || o.who, lines: (o.lines || []).map(p => ({ ...p, who: role[p.who] || p.who })), options: [...options, { label: 'ยังก่อน', value: null, quiet: true }] }) },
       battle: async (foe, dang, o = {}) => { const at0 = { ...S.pos }, r = await battle(foe, dang, { ambush: false, ...o }); if (r === 'flee') { S.pos = at0; const p = center(at0.c, at0.r); token.x = p.x; token.y = p.y } return r },
+      reveal: (keys, n) => { for (const k of keys) { const h = SQ.locate(world, G, k); if (h) revealArea(h.c, h.r, n) } },
       area: o => areaExplore({ ...o, ctx }) };
     const r = await atDialogue({ ...(id ? { town: id } : {}), ...(step.location || step.place === 'mouth' ? { location: step.location || 'deep-mine' } : {}) }, () => SQ.play(g, step, ctx));
-    if (r === 'done') { log('◇ ' + step.quest + ': ' + (step.goal || step.placeName)); }
+    if (r === 'done') { if (!step.secret) log('◇ ' + step.quest + ': ' + (step.goal || step.placeName)); }
     bossGear(); sqReveal(); WS.commit(); save(); hudSync(); return r;
   }
   /* v98.1331 · TODO §48.14 B1: main-story news for the village mind (js/village-mind.js · lines js/village-lines.js STORY_REACT) · plus the two big changes noticed by flag: Mip gone · the ending */
@@ -1021,7 +1023,7 @@
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
     const map = TW.mapOf(id), acts = opts.filter(o => o && o.value).map(o => ({ id: String(o.value), name: o.label, reason: o.disabled ? 'ยังใช้ไม่ได้' : '', with: [TW.anchor(String(o.value), id, map)] }));
     { const mq = (() => { try { return window.MainQuests?.stepAt(WS.game(), id) } catch (e) { return null } })(); if (mq?.at) { const f = mq.who && window.StoryCast?.face(mq.who); acts.unshift({ id: 'mq:' + mq.id, name: '◆ ' + mq.title, reason: '', with: [mq.at], quest: true, ...(f?.src ? { face: f.src, faceName: mq.whoName || '' } : {}) }) } }   /* v98.1328 · TODO §48.13 */
-    for (const q of (() => { try { return window.SideQuests?.inTown(WS.game(), id) || [] } catch (e) { return [] } })()) acts.unshift({ id: 'sq:' + q.id, name: '◇ ' + q.quest + ' · ' + q.person, reason: '', with: [q.inn ? TW.anchor('inn', id, map) : TW.person(null, q.person, id, map)], quest: true });   /* v98.1587 */
+    for (const q of (() => { try { return window.SideQuests?.inTown(WS.game(), id) || [] } catch (e) { return [] } })()) acts.unshift({ id: 'sq:' + q.id, name: '◇ ' + (q.walk ? q.goal : q.quest + ' · ' + q.person), reason: '', with: [q.inn ? TW.anchor('inn', id, map) : TW.person(null, q.person, id, map)], quest: true });   /* v98.1587 */
     { const e = (() => { try { return window.Crossroads?.pick(WS.game(), S, id) } catch (x) { return null } })(); if (e) { const f = e.who && window.StoryCast?.face(e.who, e.mood || window.StoryCast?.mood?.(e.text)); acts.unshift({ id: 'cr:' + e.id, name: '⑂ ' + e.title + (e.cast ? ' · ' + e.cast : ''), reason: '', with: [e.who ? TW.person(e.who, e.cast, id, map) : TW.anchor('people', id, map)], quest: true, ...(e.who ? { who: e.who } : {}), ...(f?.src ? { face: f.src, faceName: topCutscene()?.speakers?.[e.who]?.name || e.cast || '' } : {}) }) } }   /* v98.1331 · TODO §48.14 C */
     talkers.forEach((p, i) => acts.push({ id: 'talk:' + i, name: '💬 ' + p.n + ' · ' + p.role, reason: '', with: [TW.person(p.pid, p.n, id, map)], ...(p.pid ? { who: p.pid } : {}) }));   /* v98.1284 · §48.5d */
     acts.push({ id: 'people', name: '👥 คุยกับคนในเมือง', reason: '', with: [TW.anchor('people', id, map)] });
@@ -1057,24 +1059,27 @@
       if (crWalk) { walking = true; questWalk = true }
       if (mq && mq.at && walkable && window.TownWalkMaps.mapOf(id)?.stations?.some(st => (st.actions || []).includes(mq.at))) { walking = true; questWalk = true }
       else if (mq) await playQuest(mq, id) }   /* v98.486 · ทางแยกของเนื้อเรื่องหลัก (js/crossroads.js) */   /* v97.68 · T8 events: the toll is paid at the gate */
+    let sqWalk = '';
     for (;;) {
+      /* v98.1641 · a side quest answered by walking up to somebody (step.walk): straight into the streets, once — leaving them shows the menu as usual */
+      try { const w = (window.SideQuests?.inTown(WS.game(), id) || []).filter(q => q.walk).map(q => q.id).join(); if (w && w !== sqWalk && window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown) walking = true; sqWalk = w } catch (e) { }
       const folk = townsfolk(id), per = window.WorldState?.period(S.hour) || 'day';
       const people = folk.length ? folk.map(p => { const ls = p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…']; return `<p>👤 <b>${esc(p.name)}</b> <small>${esc(p.role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>` }).join('') : '<p style="opacity:.7">ไม่เจอคนรู้จักที่นี่ตอนนี้</p>';
       /* v97.43 · T1: prices by what the town makes and lacks, and by your standing with whoever rules it (js/settlements.js) */
       /* v97.52 · T3: wanted here → the gate guards stop you first */
       if (window.Law && Law.file(S, id).wanted) { const a = await Law.arrest(S, id, 'ยามที่ประตู' + poi.name + 'จำหน้าคุณได้ — คุณถูกหมายจับที่นี่'); if (a === 'jail') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to) } save(); hudSync(); if (a === 'run') { log('🏃 หนีออกจาก' + poi.name); break } }
-      const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood0 = ST ? ST.price(id, 'food', 10) : 10, pFood = window.SideQuests?.townPrice?.(WS.game(), id, 'food', pFood0) ?? pFood0 /* v98.1632 · Greta's nets */, pPot = ST ? ST.price(id, 'potion', 18) : 18;
+      const ST = window.Settlements, pInn0 = ST ? ST.price(id, 'inn', 12) : 12, pInn = window.SideQuests?.townPrice?.(WS.game(), id, 'inn', pInn0) ?? pInn0, pFood0 = ST ? ST.price(id, 'food', 10) : 10, pFood = window.SideQuests?.townPrice?.(WS.game(), id, 'food', pFood0) ?? pFood0 /* v98.1632 · Greta's nets */, pPot = ST ? ST.price(id, 'potion', 18) : 18;
       const tev = window.TownEvents?.card(S, id);
       const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */
       const talkers = [...localsRaw.map(([n, role, ls, pid]) => ({ n, role, ls, pid, lid: pid || window.Settlements?.localId?.(id, n) || null })), ...folk.map(p => ({ n: p.name, role: p.role, ls: p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…'], pid: p.id }))];
       const locals = localsRaw.map(([n, role, ls, pid]) => `<p>${faceBox(pid, 42, 48)}👤 <b>${esc(n)}</b> <small>${esc(role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>`).join('');
-      const opts = [...(tev?.button ? [tev.button] : []), ...(window.TownServices ? TownServices.list(S, id).map(o => ({ label: o.label + (o.disabled && o.title ? ' (' + o.title + ')' : ''), value: 'svc:' + o.key, disabled: o.disabled })) : []), { label: '🛏 พักโรงเตี๊ยม · ' + pInn + ' 💰', value: 'inn', disabled: S.gold < pInn }, { label: 'เสบียง 4 ห่อ · ' + pFood + ' 💰', value: 'food', disabled: S.gold < pFood }, { label: 'ยาฟื้นฟู · ' + pPot + ' 💰', value: 'pot', disabled: S.gold < pPot }, ...(ST ? [{ label: '🛒 ซื้อขายสินค้า', value: 'trade' }] : []), ...(window.Estates || ST || window.Offices ? [{ label: '🏛 ศาลากลาง', value: 'hall' }] : []), { label: '📜 ฟังข่าวลือ', value: 'rumor' }];
+      const opts = [...(tev?.button ? [tev.button] : []), ...(window.TownServices ? TownServices.list(S, id).map(o => ({ label: o.label + (o.disabled && o.title ? ' (' + o.title + ')' : ''), value: 'svc:' + o.key, disabled: o.disabled })) : []), { label: '🛏 พักโรงเตี๊ยม · ' + (pInn ? pInn + ' 💰' : 'ไม่เสียเงิน'), value: 'inn', disabled: S.gold < pInn }, { label: 'เสบียง 4 ห่อ · ' + pFood + ' 💰', value: 'food', disabled: S.gold < pFood }, { label: 'ยาฟื้นฟู · ' + pPot + ' 💰', value: 'pot', disabled: S.gold < pPot }, ...(ST ? [{ label: '🛒 ซื้อขายสินค้า', value: 'trade' }] : []), ...(window.Estates || ST || window.Offices ? [{ label: '🏛 ศาลากลาง', value: 'hall' }] : []), { label: '📜 ฟังข่าวลือ', value: 'rumor' }];
       const canWalk = !!(window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown);
       let v;
       if (walking && canWalk) { v = await walkTown(id, opts, talkers); if (v === 'leave') { if (questWalk) break; walking = false; continue } }   /* v98.1328 · came in for a quest: the exit leaves the town (no menu in between) */
       else v = await modal(`${CITY_ART.has(id) ? `<img src="assets/world/settlements/${id}.webp" alt="${esc(poi.name)}" style="display:block;width:min(100%,420px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 12px">` : TOWN_PIC[id] ? `<img src="assets/village-town/decor/gate-${TOWN_PIC[id]}.webp" alt="" style="float:right;width:150px;margin:-6px 0 4px 10px;filter:drop-shadow(0 4px 8px #0006)">` : ''}<h2>${ST?.SETTLEMENTS?.[id]?.capital ? '🏰' : '🏘'} ${esc(poi.name)}</h2>${ST?.realmOf?.(id) ? `<p style="margin:-4px 0 6px;font-size:13px;opacity:.8">🏳 ${esc(ST.realmOf(id))}</p>` : ''}<p>${esc(TOWN_TEXT[id] || '')}</p>${ST ? ST.card(id) : ''}${tev ? tev.html : ''}${locals ? '<h3 style="margin:8px 0 2px;font-size:14px">ผู้คนที่นี่</h3>' + locals : ''}${folk.length || !locals ? '<h3 style="margin:8px 0 2px;font-size:14px">คนรู้จักจากเฟิร์นเวล</h3>' + people : ''}<p style="font-size:12px;opacity:.75">💰 ${S.gold} · 🍞 ${S.food} · 🧪 ${S.potions} · HP ${S.hp}/${S.maxHp}</p>`,
-        [...(canWalk ? [{ label: '🚶 เดินในเมือง', value: 'walk' }] : []), ...(() => { try { return (window.SideQuests?.inTown(WS.game(), id) || []).map(q => ({ label: '◇ ' + q.quest + ' · ' + q.person, value: 'sq:' + q.id })) } catch (e) { return [] } })(), ...opts, { label: 'ออกเดินทางต่อ', value: null, ghost: true }]);
+        [...(canWalk ? [{ label: '🚶 เดินในเมือง', value: 'walk' }] : []), ...(() => { try { return (window.SideQuests?.inTown(WS.game(), id) || []).filter(q => !(q.walk && canWalk)).map(q => ({ label: '◇ ' + q.quest + ' · ' + q.person, value: 'sq:' + q.id })) } catch (e) { return [] } })(), ...opts, { label: 'ออกเดินทางต่อ', value: null, ghost: true }]);
       if (v === 'walk') { walking = true; continue }
       if (typeof v === 'string' && v.startsWith('cr:')) { const e = window.Crossroads?.pick(WS.game(), S, id); if (e && e.id === v.slice(3)) await crossroadsAt(id); continue }   /* v98.1331 · walked up to the person of the crossroad */
       if (typeof v === 'string' && v.startsWith('mq:')) { const mq = window.MainQuests?.stepAt(WS.game(), id); if (mq && mq.id === v.slice(3)) await playQuest(mq, id); continue }   /* v98.1328 · the ◆ station */
@@ -1179,7 +1184,7 @@
   async function step(to) {
     /* v98.1308 · crossing a border (js/realm-rules.js): a post on the road takes a toll; Nuleth at war asks first */
     if (window.RealmRules && realmMap) { const t0 = tile(to.c, to.r), a = realmMap.get(K(S.pos.c, S.pos.r)), b = realmMap.has(K(to.c, to.r)) ? realmMap.get(K(to.c, to.r)) : undefined;
-      if (a !== undefined && b !== undefined && a !== b) { const x = RealmRules.crossing(a, b, { road: !!(t0?.road && tile(S.pos.c, S.pos.r)?.road), war: warNow() });
+      if (a !== undefined && b !== undefined && a !== b) { const x = RealmRules.crossing(a, b, { road: !!(t0?.road && tile(S.pos.c, S.pos.r)?.road), war: warNow(), free: sideFree(b, to) });
         if (x) {
           if (x.ask) { const v = await modal(`<h2>⚔ แดนข้าศึก</h2><p>${esc(x.msg)}</p>${x.toll ? `<p>ด่านบนถนนเก็บ ${x.toll} 💰 จากคนต่างแดน — ทางป่าไม่มีด่าน แต่มีหน่วยลาดตระเวน</p>` : ''}`, [{ label: 'เข้าไป', value: 'go' }, { label: 'ถอยกลับ', value: null, ghost: true }]); if (v !== 'go') return true }
           if (x.toll) { if ((S.gold || 0) < x.toll) { log('ด่านไม่ให้ผ่าน: ไม่มีค่าผ่าน ' + x.toll + ' 💰'); toast('🏰 ไม่มีค่าผ่านด่าน (' + x.toll + ' 💰) — ลองอ้อมทางป่า'); return true } S.gold -= x.toll; log(x.msg); toast(x.msg); hudSync() }
@@ -1192,7 +1197,7 @@
     token.walking = false;
     S.prev = { ...S.pos }; S.pos = { c: to.c, r: to.r }; S.steps++; const k = K(to.c, to.r); if (S.trail.at(-1) !== k) S.trail.push(k); if (S.trail.length > 200) S.trail.shift();
     const wasNight = nightness() > .6;
-    passTime(cost + (wasNight ? 1 / SCx : 0));   /* v98.1301 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
+    passTime((cost + (wasNight ? 1 / SCx : 0)) * sideTime(to));   /* v98.1301 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
        /* v97.35 · R3 projects */
     /* v95.26 · the heights are cold: walking there tires you faster and eats more */
     if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = t.biome === 'snow' ? 1 : .5;  S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }
@@ -1206,7 +1211,7 @@
     if (t.poi?.id === 'home') { await arriveHome(); return true }
     if (t.poi?.town) { await townVisit(t.poi); return true }
     const mine = storyMine(); if (mine && mine.c === to.c && mine.r === to.r) { await mineFight(); return true }
-    { const q = sqSpots().find(x => x.c === to.c && x.r === to.r); if (q && (!q.quiet || walkGoal && walkGoal.c === to.c && walkGoal.r === to.r)) { await playSide(q.step); return true } }   /* v98.1587 */
+    { const q = sqSpots().find(x => x.c === to.c && x.r === to.r); if (q && (!q.quiet || q.secret || walkGoal && walkGoal.c === to.c && walkGoal.r === to.r)) { await playSide(q.step); return true } }   /* v98.1587 */
     if (await plotRaid()) return true;   /* v97.49 · T5 */
     { let tv = null; for (let h = S.hour; h >= S.hour - 4 && !tv; h -= .25) tv = travellers(h).find(x => G.dist(x, to) <= SCx && (S.metTv?.[x.p.id] !== S.day));   /* a step takes hours and they keep walking: crossing their way in that time counts */ if (tv) { await meetTraveller(tv) } }   /* v98.1390 · §48.16b: a word in passing — the walk goes on */   /* v97.90 · W2 */
     { const b = window.Bounties?.at(S, to.c, to.r); if (b) {   /* v97.73 · T3: the wanted one is here */
@@ -1236,6 +1241,7 @@
   }
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
   const calmBears = (list, t) => { try { return list.includes('forestBear') && window.SideQuests?.calmNear(WS.game(), world, G, 'forestBear', t) ? list.filter(k => k !== 'forestBear') : list } catch (e) { return list } };   /* v98.1598 · the bears near Odric's hollow, after the shared honey */
+  const sideFree = (realm, t) => { try { return !!window.SideQuests?.noToll?.(WS.game(), world, G, realm, t) } catch (e) { return false } }, sideTime = t => { try { return window.SideQuests?.wayTime?.(WS.game(), world, G, t) ?? 1 } catch (e) { return 1 } };   /* v98.1639 · the river chain of Talmir, the new raft landing */
   const sideCalm = t => { try { return window.SideQuests?.calmRoad?.(WS.game(), world, G, t) ?? 1 } catch (e) { return 1 } };   /* v98.1634 · Bodil's long road · the old fort without its leader */
   const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); const k = a[Math.floor(Math.random() * a.length)]; return k === 'yeti' && Math.random() < .7 ? 'frostWolf' : k };   /* a yeti is a rare meeting (approved 24 Dec 2026) */
 
