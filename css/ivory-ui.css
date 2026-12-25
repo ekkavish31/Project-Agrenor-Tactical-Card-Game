@@ -9,10 +9,11 @@ html body #storyTracker{
  background:transparent!important;border:18px solid transparent!important;border-image:var(--ivory-art) 12% fill / 18px / 0 stretch!important;border-radius:0!important;color:var(--ivory-ink)!important;box-shadow:none!important;filter:drop-shadow(0 5px 8px #22150960)!important;text-shadow:none!important
 }
 html body #storyTracker :is(small,.stk-hint,.stk-night,.stk-goal,.stk-head b),html body #npcTalk :is(p,small,h3){color:var(--ivory-muted)!important;text-shadow:none!important}
-html body #storyTracker .stk-acts button.txt,html body #fbPick button.pk,html body #fbActions button{
+/* v98.1653 · not under html.bl: there each icon is a button of its own (css/battle-leather.css), a paper frame behind it made a flat square */
+html body #storyTracker .stk-acts button.txt,html body #fbPick button.pk,html:where(:not(.bl)) body #fbActions button{
  background:transparent!important;border:8px solid transparent!important;border-image:var(--ivory-art) 12% fill / 8px / 0 stretch!important;border-radius:0!important;color:var(--ivory-ink)!important;text-shadow:none!important;box-shadow:none;filter:drop-shadow(0 2px 2px #3d241c40)
 }
-html body #storyTracker .stk-acts button.txt:hover:not(:disabled),html body #fbActions button:hover:not(:disabled){filter:brightness(1.05) drop-shadow(0 0 3px #ad7c34)}
+html body #storyTracker .stk-acts button.txt:hover:not(:disabled),html:where(:not(.bl)) body #fbActions button:hover:not(:disabled){filter:brightness(1.05) drop-shadow(0 0 3px #ad7c34)}
 html body #storyTracker .stk-acts button.ib{color:var(--ivory-ink);text-shadow:none}
 html body #storyTracker .stk-head{border-bottom-color:#97713e66}
 html body #storyTracker .stk-head .stk-fold{color:#7a552b}

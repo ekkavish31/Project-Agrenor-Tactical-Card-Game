@@ -12,21 +12,26 @@ html.bl .bl-pay{position:absolute;left:50%;bottom:-9px;z-index:2;transform:trans
 
 /* ---------- controls ---------- */
 html.bl body #fbActions{position:static;display:contents}
-html.bl body #fbActions button{position:relative;display:block;box-sizing:border-box;flex:none;width:50px;height:50px;min-width:0;min-height:0;padding:0;border:0;border-image:none;border-radius:12px;background:none;box-shadow:none;color:#4a2c12;text-shadow:none;filter:drop-shadow(0 4px 5px #0008);cursor:pointer;transition:transform .14s,filter .14s}
-html.bl body #fbActions button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08) drop-shadow(0 5px 6px #0009)}html.bl body #fbActions button:active:not(:disabled){transform:translateY(1px)}
-html.bl body #fbActions button:focus-visible,html.bl #blTeam button:focus-visible{outline:2px solid #ffe19c;outline-offset:3px}
-html.bl body #fbActions button:disabled{opacity:1;filter:grayscale(.55) brightness(.68) drop-shadow(0 3px 4px #0008);cursor:default}
-html.bl #fbActions .fb-control-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}html.bl #fbActions .fb-control-label{display:none}
-html.bl #blTop{position:fixed;right:20px;top:20px;z-index:42;display:flex;gap:12px}
-html.bl body #blView{display:grid!important;place-items:center;border-radius:12px!important;background:var(--paper) center/200px!important;box-shadow:0 0 0 2px #d9ae5b,0 0 0 3.5px #6b3c14!important}html.bl #blView svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-html.bl body #fbActions #fbAuto.on{filter:brightness(1.1) drop-shadow(0 0 6px #ffd25a)}html.bl body #fbActions #gridBtn:not(.on) .fb-control-art{filter:grayscale(.5) brightness(.8)}
+/* v98.1653 · each icon is a raised key: a domed face (light on top, shade at the foot), a thick bronze side (--d) and a soft shadow well below it, so it floats over the field. Pointed at = it rises; pressed = it sinks into its side */
+html.bl body :is(#fbActions,#blSwap) button{--d:4px;--lift:0px;position:relative;display:block;box-sizing:border-box;flex:none;width:56px;height:56px;min-width:0;min-height:0;padding:0;border:0;border-image:none;border-radius:16%;background:none;box-shadow:none;color:#4a2c12;text-shadow:none;transform:translateY(calc(var(--lift)*-1));filter:drop-shadow(0 calc(7px + var(--lift)) 5px #0009);cursor:pointer;transition:transform .14s,filter .14s}
+html.bl :is(#fbActions,#blSwap) .fb-control-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 var(--d) 0 #8f5519) drop-shadow(0 1.5px 0 #3f1f0a);transition:filter .1s}
+html.bl :is(#fbActions,#blSwap) .fb-art-button::after{content:'';position:absolute;inset:7% 6.5% 7.5%;z-index:1;border-radius:14%;pointer-events:none;background:radial-gradient(120% 62% at 50% -8%,#ffffff8c,#ffffff24 68%,#fff0 70%);box-shadow:inset 0 2px 2px #fffbe6d9,inset 0 -5px 7px #6b340c66,inset 3px 0 4px #fff4d040,inset -3px 0 4px #6b340c33}
+html.bl :is(#fbActions,#blSwap) .fb-control-label{display:none}
+html.bl body :is(#fbActions,#blSwap) button:hover:not(:disabled){--lift:4px;filter:brightness(1.07) drop-shadow(0 calc(7px + var(--lift)) 6px #0009)}
+html.bl body :is(#fbActions,#blSwap) button:active:not(:disabled){--d:1px;--lift:-3px;filter:brightness(.97) drop-shadow(0 3px 3px #000a)}
+html.bl body :is(#fbActions,#blSwap) button:focus-visible,html.bl #blTeam button:focus-visible{outline:2px solid #ffe19c;outline-offset:3px}
+html.bl body :is(#fbActions,#blSwap) button:disabled{--d:2px;opacity:1;filter:grayscale(.55) brightness(.68) drop-shadow(0 4px 4px #0008);cursor:default}
+html.bl body #fbActions #fbMenu.ico{width:56px;min-width:0;height:56px;background:none}
+html.bl :is(#fbActions,#blSwap) .bl-key{right:-7px;bottom:-9px}html.bl :is(#fbActions,#blSwap) .bl-pay{bottom:-12px}
+html.bl #blTop{position:fixed;right:22px;top:18px;z-index:42;display:flex;gap:12px}
+html.bl body #fbActions #fbAuto.on{filter:brightness(1.1) drop-shadow(0 0 6px #ffd25a) drop-shadow(0 7px 5px #0009)}html.bl body #fbActions #gridBtn:not(.on) .fb-control-art{filter:grayscale(.5) brightness(.8) drop-shadow(0 var(--d) 0 #6a4a26) drop-shadow(0 1.5px 0 #3f1f0a)}
 html.bl #fieldViews{display:none}
 html.bl #blSpend{position:fixed;left:178px;bottom:170px;z-index:41}
-html.bl #blSwap{position:absolute;left:0;bottom:104px;z-index:2}html.bl body #blSwap button{position:relative;display:block;width:50px;height:50px;padding:0;border:0;background:none;filter:drop-shadow(0 4px 5px #0008);cursor:pointer}html.bl #blSwap .fb-control-art{width:100%;height:100%;object-fit:contain;display:block}html.bl #blSwap .fb-control-label{display:none}html.bl #blSwap button:hover:not(:disabled){filter:brightness(1.08) drop-shadow(0 5px 6px #0009)}html.bl #blSwap button:disabled{filter:grayscale(.55) brightness(.68) drop-shadow(0 3px 4px #0008);cursor:default}
+html.bl #blSwap{position:absolute;left:0;bottom:104px;z-index:2}
 html.bl #blTurn{position:fixed;right:34px;bottom:56px;z-index:41;width:182px;height:182px}
-html.bl #blTurn>button{position:absolute!important}html.bl body #fbActions #fbUndo{left:0;top:12px}html.bl body #fbActions #fbItemBtn{left:0;top:78px}
-html.bl body #fbActions #fbEnd{right:0;bottom:0;width:112px;height:112px;border-radius:18px;filter:drop-shadow(0 6px 8px #000b)}
-html.bl #fbActions #fbEnd .fb-control-label{display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font:700 18px/1.3 AgThai,system-ui,sans-serif;color:#fff3d2;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000a}
+html.bl #blTurn>button{position:absolute!important}html.bl body #fbActions #fbUndo{left:0;top:8px}html.bl body #fbActions #fbItemBtn{left:0;top:78px}
+html.bl body #fbActions #fbEnd{right:0;bottom:0;--d:8px;width:116px;height:116px}
+html.bl #fbActions #fbEnd .fb-control-label{display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:9px;font:700 18px/1.3 AgThai,system-ui,sans-serif;color:#fff3d2;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000a}
 html.bl body #fbActions #fbEnd.ready::before{content:'';position:absolute;inset:-14px;z-index:-1;border-radius:30px;background:radial-gradient(closest-side,#ffe28acc 55%,#ffd25a00);animation:blGlow 1.5s ease-in-out infinite alternate}@keyframes blGlow{from{opacity:.55}to{opacity:1}}
 html.bl #blGems{position:absolute;right:0;top:0;width:112px;display:flex;justify-content:center;gap:2px}html.bl #blGems img{width:38px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 3px #0009)}html.bl #blGems.use img[src*="gem-on"]:last-of-type{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px #7fe9ff)}
 
