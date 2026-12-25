@@ -39,7 +39,7 @@ assert(!source.includes("gb.id = 'gridBtn'"), 'no second floating grid control')
 assert(!source.includes('#gridBtn{position:fixed'), 'no fixed grid overlay over cards');
 const manifest = JSON.parse(read('data/asset-manifest.json'));
 for (const a of manifest.assets.filter(a => a.id.startsWith('ui-battle-'))) assert(fs.existsSync(path.join(root, a.file)), a.file);
-/* v98.1653 · the old paper frame must stay off the leather HUD: each icon is a floating button of its own */
+/* v98.1654 · the old paper frame must stay off the leather HUD: each icon is a floating button of its own */
 for (const m of read('css/ivory-ui.css').matchAll(/[^,{}]*#fbActions button/g)) assert(m[0].includes(':not(.bl)'), 'ivory frame reaches the leather HUD: ' + m[0]);
 { const v = element('blView'); A.skinButton(v, 'view', 'มุมกล้อง'); assert(v.innerHTML.includes('battle-actions/view.webp')); assert(fs.existsSync(path.join(root, 'assets/ui/battle-actions/view.webp'))) }
 console.log('PASS painted buttons/auto state, live pile counts, responsive hand clearance, cleanup and grid toggle placement');

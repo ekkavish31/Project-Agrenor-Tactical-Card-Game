@@ -37,7 +37,7 @@
   };
   function open() {
     const u = urlOf(); keep(); if (u === src && up) return apply(); if (u === src) return;   /* still loading: apply() follows by itself */
-    src = u; up = false; turn++; frame?.remove(); frame = document.createElement('iframe'); frame.title = 'ฉากในเกม'; frame.allow = 'fullscreen'; frame.src = u; $('stage').append(frame);
+    root.CheckCapture.stop().then(n => { if (n) say('บันทึกแล้ว ' + n) }, () => { }); src = u; up = false; turn++; frame?.remove(); frame = document.createElement('iframe'); frame.title = 'ฉากในเกม'; frame.allow = 'fullscreen'; frame.src = u; $('stage').append(frame);
     $('busy').hidden = !inside(); $('busy').textContent = 'กำลังเปิด' + (inside() ? roomName(room()) : 'เมือง'); say('กำลังโหลด ' + title());
   }
   const title = () => SET[S.town].name + (S.dist ? ' · ' + (districts().find(d => d.id === S.dist)?.name || '') : '') + (inside() ? ' · ใน' + roomName(room()) : '');
@@ -169,6 +169,13 @@
   $('spawn').onclick = e => { if (e.target.dataset.n) add($('who').value, +e.target.dataset.n) }; $('clear').onclick = () => { S.guests = []; const w = win(); if (w) { people(w).unguest(); if (S.event) startEvent(w) } own(); listGuests() };
   $('own').onchange = own; $('hud').onchange = hud; $('random').onclick = random; $('time').onpointerdown = () => { held = true }; $('time').onchange = () => { held = false }; $('time').oninput = e => { WS.setTime(WS.game().day, +e.target.value); clock() };
   $('link').onclick = async () => { const u = new URL(location.href); u.searchParams.set('time', Math.floor(WS.game().minutes)); if (S.guests.length) u.searchParams.set('n', S.guests.length); try { await navigator.clipboard.writeText(u.href); say('คัดลอกลิงก์แล้ว') } catch (e) { say('เบราว์เซอร์ไม่ให้คัดลอก ใช้ลิงก์จากแถบที่อยู่แทน') } };
+
+  /* ---------- a picture or a video of the scene (js/check-capture.js) ---------- */
+  const layers = () => { const d = win()?.document; return !d ? [] : inside() ? [d.getElementById('world3d'), d.getElementById('world')] : [d.getElementById('world'), d.getElementById('ov')] };   /* the 3D picture, then names and speech over it */
+  const shown = () => { if (up && $('busy').hidden && layers()[0]) return true; say('รอฉากโหลดเสร็จก่อน แล้วกดถ่ายอีกครั้ง'); return false };
+  const shotName = () => title() + ($('event').value && !inside() ? ' · ' + $('event').selectedOptions[0].text : '');
+  $('still').onclick = async () => { if (!shown()) return; try { say('บันทึกแล้ว ' + await root.CheckCapture.still(await root.CheckCapture.grab(win(), layers), shotName())) } catch (e) { say('ถ่ายภาพไม่สำเร็จ: ' + e.message) } };
+  $('film').onclick = () => { if (root.CheckCapture.on()) { root.CheckCapture.stop(); return } if (!shown()) return; try { say('กำลังถ่ายวิดีโอ กดหยุดเมื่อพอแล้ว'); root.CheckCapture.live({ win: win(), layers, name: shotName(), button: $('film') }).then(n => say('บันทึกแล้ว ' + n), e => say('ถ่ายวิดีโอไม่สำเร็จ: ' + e.message)) } catch (e) { say(e.message) } };
 
   /* ---------- start ---------- */
   if (SET[Q.get('town')]) S.town = Q.get('town'); S.dist = Q.get('dist') || ''; S.event = Q.get('event') || ''; S.spot = Q.get('spot') || 'square'; if (inside() && (S.town !== HOME || !ROOMS[room()] && !HOUSES[room()])) S.spot = 'square';
