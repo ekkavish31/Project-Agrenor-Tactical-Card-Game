@@ -1,4 +1,4 @@
-/* v98.1650 · the owner's test room (user, 25 Dec 2026: the move checker and the town simulator as one tool, "แยก หมวดกันซะ"): two pages, one header.
+/* v98.1651 · the owner's test room (user, 25 Dec 2026: the move checker and the town simulator as one tool, "แยก หมวดกันซะ"): two pages, one header.
    Each page is a top page of its own (the sandbox and the clock of js/bench-probe.js and js/check-clock.js live on window.top), so the categories are links, not frames.
    A new category = one line in PAGES and this script at the end of its page. */
 (function () {

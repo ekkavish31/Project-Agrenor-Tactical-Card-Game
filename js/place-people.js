@@ -43,7 +43,7 @@
       return { p, u, v, face: ['SE', 'SW', 'NE', 'NW'][hash(p.id) % 4], phase: i * 1.7, goal: null, wait: 1 + (hash(p.id) % 5) };
     }).concat(guests);
   }
-  /* v98.1650 · the town life tool (js/town-life.js) puts extra people in the room, as TownNPC.guest does in the street: they stroll, nobody talks to them, nothing is saved */
+  /* v98.1651 · the town life tool (js/town-life.js) puts extra people in the room, as TownNPC.guest does in the street: they stroll, nobody talks to them, nothing is saved */
   const guest = (d, at) => { people.push({ p: { look: {}, ...d }, u: at.u, v: at.v, face: d.face || 'SW', phase: Math.random() * 20, goal: null, wait: d.stay ? 1e9 : Math.random() * 3, guest: true }); return true };
   const unguest = ids => { people = people.filter(a => !a.guest || ids && !ids.includes(a.p.id)) }, own = (on, skip = []) => { ownOn = on; skipped = skip; lastSync = 0 };
   /* v94.03 · they move: stroll to a free spot or to a work station (stations from village-place.html: window.PLACE_STATIONS), pause, repeat */

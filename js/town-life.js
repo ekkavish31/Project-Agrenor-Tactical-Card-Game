@@ -1,4 +1,4 @@
-/* v98.1650 · town-life.html: the life of a town or of a room, set up by hand or at random (user, 25 Dec 2026: "ขอ เครื่องมือ จำลองชีวิตเมือง, ชีวิตในสถานที่ … เลือกเมือง, จุดที่ต้องการ, เลือก event เมือง (ถ้ามี), เลือกตัวเดิน, เสก npc ชาวเมือง ออกมาเดิน").
+/* v98.1651 · town-life.html: the life of a town or of a room, set up by hand or at random (user, 25 Dec 2026: "ขอ เครื่องมือ จำลองชีวิตเมือง, ชีวิตในสถานที่ … เลือกเมือง, จุดที่ต้องการ, เลือก event เมือง (ถ้ามี), เลือกตัวเดิน, เสก npc ชาวเมือง ออกมาเดิน").
    The stage is the game's own page (village-3d.html · village-place.html) in a frame, spoken to with the messages of js/village-town-bridge.js, so what is seen here is what the game does.
    This page stands where the game's page does: window.GameHost = the save, window.Story = the event of the town (js/town-quest.js asks it). The save is a COPY (js/bench-probe.js, data-bench): nothing here reaches the real one.
    Extra people: TownNPC.guest (js/town-npcs.js) in the street, PlacePeople.guest (js/place-people.js) in a room.
