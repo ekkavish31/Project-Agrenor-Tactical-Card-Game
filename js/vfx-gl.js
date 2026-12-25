@@ -51,7 +51,7 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
     }
   }
-  /* ---------------------------------------------------------------- LIGHT THAT SPREADS (v98.1654) ----------------------------------------------------------------
+  /* ---------------------------------------------------------------- LIGHT THAT SPREADS (v98.1655) ----------------------------------------------------------------
      While VfxGL.mood is set (js/town-battle.js fxDraw: {k: strength by the level of the spell, hue: colour of the element}) the finished picture of an effect goes through a real glow:
      what the effect added over the scene is taken at a quarter of the size, blurred near and wide, and laid back. Without a mood (status auras, menus) nothing changes and nothing is paid. */
   const GLOW = { fail: false, set: null };
@@ -101,7 +101,7 @@ void main(){vec3 c=texture2D(u_src,v_uv*u_part).rgb,b=texture2D(u_bg,v_uv).rgb,n
     go(PASS.blur, S.a, pn, S.d, 16, [2 / S.a.w, 0]); go(PASS.blur, S.d, pw, S.c, 16, [0, 1.2 / S.c.h]); go(PASS.blur, S.c, pw, S.d, 16, [1.6 / S.c.w, 0]);
     go(PASS.lay, S.full, full, null, 1, [0, 0], P => { gl.uniform3f(uni(P, 'u_hue'), ...hue); gl.uniform1i(uni(P, 'u_mask'), 3); gl.uniform1f(uni(P, 'u_hasMask'), hasMask ? 1 : 0); gl.uniform1f(uni(P, 'u_add'), add ? 1 : 0); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, S.a.tex); gl.uniform1i(uni(P, 'u_near'), 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, S.d.tex); gl.uniform1i(uni(P, 'u_wide'), 6); gl.uniform2f(uni(P, 'u_pn'), ...pn); gl.uniform2f(uni(P, 'u_pw'), ...pw); gl.uniform1f(uni(P, 'u_k'), mood.k); gl.uniform4f(uni(P, 'u_edge'), ...edge) });
   }
-  /* ---------------------------------------------------------------- SPARKS (v98.1654) ----------------------------------------------------------------
+  /* ---------------------------------------------------------------- SPARKS (v98.1655) ----------------------------------------------------------------
      o.spray (a list, all in one pass): hundreds of sparks thrown out of one point, each a small quad placed by the graphics card (the older sparks are loops over every pixel: 78 of them cost more than 300 of these).
      They fly in the space of the field (x, height, depth), fall, touch the ground and skid, and those that fly away from the viewer pass behind the body.
      {n, t: seconds since the burst, at: [x, height] of the point, fly: [out, up, pull down, drag], look: [size, life s, streak, shape], aim: [x, depth, how much], late: seconds over which the last ones start, pal: {u_deep, u_mid, u_hot}, k: brightness, seed}
@@ -385,7 +385,7 @@ void main(){
   // Preserve masonry and figure detail in the broad orange bounce.
   vec2 lightQ=(px-target-vec2(0.,40.*size))/(vec2(378.,257.)*size);
   float light=bell(lightQ)*(.84*exp(-elapsed*5.4)+.23*exp(-elapsed*2.4));
-  bg=bg*(1.+vec3(1.75,.62,.08)*light)+vec3(.17,.040,.006)*light;   // v98.1654 · less of a wash: the ground is lit, the fire keeps its shape against it
+  bg=bg*(1.+vec3(1.75,.62,.08)*light)+vec3(.17,.040,.006)*light;   // v98.1655 · less of a wash: the ground is lit, the fire keeps its shape against it
  }
  if(elapsed>=0.&&elapsed<1.25&&abs(px.x-target.x)<270.*size&&px.y>target.y-235.-45.*size&&px.y<target.y+160.+40.*size+190.*max(0.,size-1.)){
   // Back-to-front depth layers. Rising floor pockets and airborne ejecta share
@@ -581,7 +581,7 @@ void main(){
   float edge=fbm(vec3(q*3.8,elapsed*4.));
   float white=1.-smoothstep(.53,1.23,length(q)+(edge-.5)*.40);
   sum+=vec3(7.4,4.5,2.3)*white*flash*min(1.,1.18/size);   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
-  sum+=vec3(1.9,.36,.055)*bell(q*.95)*exp(-elapsed*10.);   // v98.1654 · round the hit only: the whole field was orange
+  sum+=vec3(1.9,.36,.055)*bell(q*.95)*exp(-elapsed*10.);   // v98.1655 · round the hit only: the whole field was orange
   float down=sat((px.y-target.y)/(floorAt.y-target.y));
   vec2 axis=vec2((px.x-target.x)/(32.+41.*down),0.);
   float bridge=bell(axis*1.55)*smoothstep(0.,.22,down)*(1.-smoothstep(.94,1.07,(px.y-target.y)/141.));

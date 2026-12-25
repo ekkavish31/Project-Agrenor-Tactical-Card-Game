@@ -29,7 +29,8 @@
   function enable() {
     if (BL.on || !$('fbActions') || !$('fbHud')) return; BL.on = true; html.classList.add('bl');
     const acts = $('fbActions'); acts.classList.remove('fb-art-controls');
-    acts.insertAdjacentHTML('beforeend', '<div id="blTop"><button id="blView" type="button" title="เปลี่ยนมุมกล้อง (V)" aria-label="เปลี่ยนมุมกล้อง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500h4l1.600-2.500h6.800L17 8.500h4V19H3z"/><circle cx="12" cy="13.300" r="3.600"/></svg></button></div><div id="blTurn"><div id="blGems"></div></div><div id="blSpend"></div>');
+    acts.insertAdjacentHTML('beforeend', '<div id="blTop"><button id="blView" type="button" title="เปลี่ยนมุมกล้อง (V)" aria-label="เปลี่ยนมุมกล้อง"></button></div><div id="blTurn"><div id="blGems"></div></div><div id="blSpend"></div>');
+    root.BattleHudArt?.skinButton($('blView'), 'view', 'มุมกล้อง');
     $('blView').onclick = () => { const b = [...doc.querySelectorAll('#fieldViews button')], i = b.findIndex(x => x.classList.contains('on')); b[(i + 1) % b.length]?.click() };
     const me = doc.createElement('div'); me.id = 'blMe'; doc.body.append(me); const tm = doc.createElement('div'); tm.id = 'blTeam'; doc.body.append(tm);
     const open = sec => { const h = $('fbHud'); if (h) { if (h.dataset.open === sec) delete h.dataset.open; else h.dataset.open = sec } };

@@ -1,4 +1,4 @@
-"""v98.1654 · is a higher level of a spell heard as heavier? Mixes what the battle plays for every element and level (element recording + lvN + imp-<element>, with the gains of js/town-battle.js HIT_GAIN) and prints
+"""v98.1655 · is a higher level of a spell heard as heavier? Mixes what the battle plays for every element and level (element recording + lvN + imp-<element>, with the gains of js/town-battle.js HIT_GAIN) and prints
    the loudest 400 ms after the contact (dB) and its share below 120 Hz. Exit 1 when a level is not louder than the one below it.   python3 tools/measure-spell-loudness.py   (numpy, ffmpeg) """
 import subprocess, numpy as np, os, re, sys
 SR = 22050; ROOT = os.path.join(os.path.dirname(__file__), '..'); D = os.path.join(ROOT, 'assets', 'audio', 'sfx', 'vfx')

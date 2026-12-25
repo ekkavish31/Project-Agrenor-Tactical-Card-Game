@@ -104,7 +104,7 @@ void main(){
  if(el>=0.){
   float flare=exp(-el*16.)*.9+.18*exp(-pow((el-.11)/.05,2.))+.1*exp(-pow((el-.24)/.05,2.));
   vec2 fd=(px-target)/(vec2(340.,300.)*size);float fall=exp(-dot(fd,fd));
-  bg*=1.+vec3(.45,.60,1.5)*flare*.42*fall;sum+=vec3(.55,.62,1.5)*flare*.05*fall;   // v98.1654 · the bolt is the white thing, not the field round it
+  bg*=1.+vec3(.45,.60,1.5)*flare*.42*fall;sum+=vec3(.55,.62,1.5)*flare*.05*fall;   // v98.1655 · the bolt is the white thing, not the field round it
   vec2 lq=(px-target-vec2(0.,40.*size))/(vec2(330.,250.)*size);
   float light=bell(lq)*(.9*exp(-el*6.)+.22*exp(-el*2.2));
   bg=bg*(1.+vec3(.34,.72,1.7)*light)+vec3(.01,.04,.12)*light;
