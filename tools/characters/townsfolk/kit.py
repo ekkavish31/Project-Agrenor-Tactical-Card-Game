@@ -1,5 +1,5 @@
 # Makes the parts the game puts together (js/town-folk-kit.js): one sheet pair per body and per head + positions and colour ramps.
-#   python3 tools/characters/townsfolk/kit.py <out folder>   → body-*.webp, head-*.webp (copy to agrenor-assets/village-town/folk-kit/) + kit.json (= the data in js/town-folk-kit-data.js, without `people`)
+#   python3 tools/characters/townsfolk/kit.py <out folder>   → body-*.webp, head-*.webp (copy to agrenor-assets/village-town/folk-kit/) + kit.json (= the women's half of js/town-folk-kit-data.js, without `people`; the men's half comes from men.py)
 # mix.py / mix2.py = the standing front pictures (SET, SET2: the ten approved people) · cls.py = which pixels are dress, cream, skin, leather · parts.py = walking and back pictures without their head · walks.py, track.py = frames and head movement
 from parts import *
 import json,sys,os
@@ -54,10 +54,10 @@ def headset(hd):
     out['ne']=(*lay(X,H,Q),half(sh(H,Q,bq)),an);al=np.max([out[d][1]+(out[d][2]>.004) for d in out],0);ys,xs=np.where(al>.02);x0,y0=xs.min()//2*2,ys.min()//2*2
     return hd,out,tgt,(int(x0),int(y0),int(xs.max()+2-x0),int(ys.max()+2-y0))
 def save(OUT,name,F,box):   # F = rows of (X,a[,shadow])
-    x0,y0,w,h=box;W=max(len(r) for r in F);H_=len(F);k=4 if len(F[0][0])>2 else 3;C=np.zeros((H_*h,W*w,4),np.uint8);M=np.zeros((H_*h*k,W*w),np.uint8)
+    x0,y0,w,h=box;W=max(len(r) for r in F);H_=len(F);k=1+len(F[0][0]);C=np.zeros((H_*h,W*w,4),np.uint8);M=np.zeros((H_*h*k,W*w),np.uint8)
     for r,row in enumerate(F):
         for c,f in enumerate(row):
-            X,a=f[0],f[1];s=np.s_[y0:y0+h,x0:x0+w];C[r*h:r*h+h,c*w:c*w+w,:3]=X[s][...,:3].clip(0,255).round();C[r*h:r*h+h,c*w:c*w+w,3]=(a[s]*255).round();pl=[X[s][...,3],X[s][...,4],X[s][...,5]]+([f[2][s]*255] if k==4 else [])
+            X,a=f[0],f[1];s=np.s_[y0:y0+h,x0:x0+w];C[r*h:r*h+h,c*w:c*w+w,:3]=X[s][...,:3].clip(0,255).round();C[r*h:r*h+h,c*w:c*w+w,3]=(a[s]*255).round();pl=[X[s][...,3],X[s][...,4],X[s][...,5]]+[e[s]*255 for e in f[2:]]
             for j,p in enumerate(pl):y=(r*k+j)*h;M[y:y+h,c*w:c*w+w]=p.clip(0,255).round()
     Image.fromarray(C).save(f'{OUT}/{name}.webp',quality=88,method=4);Image.fromarray(M).convert('RGB').save(f'{OUT}/{name}-mask.webp',quality=86,method=4)
 if __name__=='__main__':
