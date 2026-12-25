@@ -230,7 +230,7 @@ void main(){
    float pressure=exp(-e2*e2)*exp(-el*4.),inside=(1.-smoothstep(Rs*.85,Rs,rr))*exp(-el*3.);
    vec2 nrm=rv/max(rr,1.);vec2 deflect=vec2(nrm.x,-nrm.y)*(pressure*24.+inside*11.*rr/max(Rs,1.))*sk/u_size;
    bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=vec3(.3,.9,1.7)*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))+vec3(.06,.3,.6)*inside*(.5+.5*fbm(vec3(rv*.04,el*2.)));
+   sum+=vec3(.3,.9,1.7)*.40*smoothstep(.32,.68,fbm(vec3(normalize(rv+.01)*1.9+u_seed*9.,el*4.)))*pressure*(.4+.6*pow(abs(dot(nrm,vec2(.81,-.58))),3.))+vec3(.06,.3,.6)*inside*smoothstep(.35,.75,fbm(vec3(rv*.03,el*2.)));
   }
   vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
   float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));

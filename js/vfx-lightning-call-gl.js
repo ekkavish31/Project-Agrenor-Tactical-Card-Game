@@ -115,7 +115,7 @@ void main(){
   vec2 normal=delta/max(dist,.01);float edge=(dist-front)/(size*16.),pressure=exp(-edge*edge)*exp(-el*8.);
   vec2 deflect=vec2(normal.x,-normal.y)*pressure*20.*size/u_size;
   bg=vec3(texture2D(u_bg,v_uv-deflect*1.17).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.80).b);
-  sum+=vec3(.35,.85,1.9)*pressure*(.45+.55*pow(abs(dot(normal,vec2(.81,-.58))),3.));
+  sum+=vec3(.35,.85,1.9)*.30*smoothstep(.35,.70,fbm(vec3(normalize(delta+.01)*1.9+4.7,el*4.)))*pressure*(.45+.55*pow(abs(dot(normal,vec2(.81,-.58))),3.));
  }
  // ---- charge at the palm: orb, crawling arcs, inward motes, seal on the ground ----
  if(charge>.5){
@@ -211,7 +211,7 @@ void main(){
    vec2 normal=delta/max(dist,.01);float e2=(dist-front)/(sk*17.),pressure=exp(-e2*e2)*exp(-el*9.);
    vec2 deflect=vec2(normal.x,-normal.y)*pressure*24.*sk/u_size;
    bg=vec3(texture2D(u_bg,v_uv-deflect*1.25).r,texture2D(u_bg,v_uv-deflect).g,texture2D(u_bg,v_uv-deflect*.75).b);
-   sum+=vec3(.35,.9,1.8)*pressure*(.4+.6*pow(abs(dot(normal,vec2(.81,-.58))),3.));
+   sum+=vec3(.35,.9,1.8)*.30*smoothstep(.35,.70,fbm(vec3(normalize(delta+.01)*1.9+4.7,el*4.)))*pressure*(.4+.6*pow(abs(dot(normal,vec2(.81,-.58))),3.));
   }
   // the whole scene goes cold and dim around the strike
   vec2 fd=(px-target)/(vec2(420.,340.)*sk);float fall=exp(-dot(fd,fd));

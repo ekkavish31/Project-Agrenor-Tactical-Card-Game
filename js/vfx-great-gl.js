@@ -136,7 +136,9 @@ void main(){
   float val=0.,j=n3(vec3(px*.9,t*9.))*.1,tall=u_g>0.?min(TALL,60.):TALL;
   float n=fbm(vec3(px.x*.030,px.y*.017+t*RISEV,t*.7)),sway=(n3(vec3(px.x*.012,px.y*.012+t*1.7,2.))-.5)*52.;
   for(int k=0;k<9;k++){float h=float(k)*.11+j;vec2 p=q+vec2(sway*h,h*tall);val=max(val,field(p/vec2(1.,TILT),a,t)*(1.-h*.92)*(p.y<-5.?hidden:1.));}
-  float m=val*1.30-(1.-n)*.98,sh=smoothstep(-.03,.40,m);lay(sh,sat(m*1.15+.08),n);
+  float m=val*1.30-(1.-n)*.98;
+  if(u_g>0.){float f=fbm(vec3(px.x*.045,px.y*.075+t*4.2,t*1.3));n=smoothstep(.32,.70,mix(n,f,.55));m=val*.88-(1.-n)*.74;}   // v98.1656 · what streams in is torn and has depth: it was one flat band
+  float sh=smoothstep(-.03,.40,m);lay(sh,sat(m*1.15+.08),n);
 #ifdef STORM
   float arc=pow(1.-abs(2.*fbm(vec3(e0*.017,floor(t*22.)*.37))-1.),16.);sum+=u_hot.rgb*arc*sat(val*1.3)*1.5;
 #endif
