@@ -375,12 +375,12 @@
     const tg = frameTarget(), k = instant || !cam.set || PROBE?.cam ? 1 : 1 - Math.exp(-dt * (cine ? cine.speed : 3.5));
     cam.x += (tg.x - cam.x) * k; cam.y += (tg.y - cam.y) * k; cam.z += (tg.z - cam.z) * k; cam.set = true;
     zoom = cam.z;
-    let sx = 0, sy = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7 } }
+    let sx = 0, sy = 0, grow = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7; if (LIVE()) grow = 2.1 * kick.shake * f * Math.max(1 / W, .7 / H) } }   /* v98.1656 · the live field is a picture of the screen's size: it comes a little closer while it shakes, so no empty strip shows at its edges */
     const narrow = W < 820; ox += ((PROBE?.cam ? 0 : cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
     if (LIVE()) { LIVE().aim(cam.x, cam.y + UNIT * .5, ox, narrow ? 30 : -10); pan = { x: sx, y: sy } } else
     pan = { x: -(cam.x - WORLD_W / 2) * scale * zoom + ox + sx, y: -(cam.y - WORLD_H / 2) * scale * zoom + (PROBE?.cam ? 0 : narrow ? 30 : -40) + sy };
     light += ((cine ? (cine.soft ? .4 : 1) : 0) - light) * Math.min(1, dt * 6);
-    kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
+    kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 || grow > .0005 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + grow + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
   }
   const CARD_W = 210;
   function cardX() { if (window.BattleLeather?.on) return -CARD_W; return W < 820 ? 12 : Math.max(12, Math.round(W / 3 - CARD_W / 2)) }
