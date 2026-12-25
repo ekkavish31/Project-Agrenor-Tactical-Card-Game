@@ -51,7 +51,7 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
     }
   }
-  /* ---------------------------------------------------------------- LIGHT THAT SPREADS (v98.1652) ----------------------------------------------------------------
+  /* ---------------------------------------------------------------- LIGHT THAT SPREADS (v98.1654) ----------------------------------------------------------------
      While VfxGL.mood is set (js/town-battle.js fxDraw: {k: strength by the level of the spell, hue: colour of the element}) the finished picture of an effect goes through a real glow:
      what the effect added over the scene is taken at a quarter of the size, blurred near and wide, and laid back. Without a mood (status auras, menus) nothing changes and nothing is paid. */
   const GLOW = { fail: false, set: null };
@@ -67,13 +67,15 @@
  c+=(texture2D(u_src,clamp(u+u_px*3.29,vec2(0.),top)).rgb+texture2D(u_src,clamp(u-u_px*3.29,vec2(0.),top)).rgb)*.094;
  c+=(texture2D(u_src,clamp(u+u_px*5.18,vec2(0.),top)).rgb+texture2D(u_src,clamp(u-u_px*5.18,vec2(0.),top)).rgb)*.0103;gl_FragColor=vec4(c,1.);}`),
     /* near and wide glow over the picture; the light that is already full stays as it is, the colour of the added light is a little deeper · u_edge: sides where the window ends inside the screen */
-    lay: pass(`uniform sampler2D u_near;uniform sampler2D u_wide;uniform vec2 u_pn;uniform vec2 u_pw;uniform float u_k;uniform vec4 u_edge;uniform vec3 u_hue;
+    lay: pass(`uniform sampler2D u_near;uniform sampler2D u_wide;uniform vec2 u_pn;uniform vec2 u_pw;uniform float u_k;uniform vec4 u_edge;uniform vec3 u_hue;uniform sampler2D u_mask;uniform float u_hasMask;uniform float u_add;
 void main(){vec3 c=texture2D(u_src,v_uv*u_part).rgb,b=texture2D(u_bg,v_uv).rgb,n=texture2D(u_near,v_uv*u_pn).rgb,w=texture2D(u_wide,v_uv*u_pw).rgb;
  vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.16),vec4(v_uv.x,1.-v_uv.x,v_uv.y,1.-v_uv.y)),u_edge);float in_=e.x*e.y*e.z*e.w;
  n=n/(1.+n*.9);w=w/(1.+w*1.6);vec3 g=(n*.50+w*.80)*u_k;
  /* where everything around is already bright the eye closes a little: white-out turns back into the colour of the element and its drawing shows */
- float full=smoothstep(.16,.42,max(w.r,max(w.g,w.b)));c=mix(c,c*mix(vec3(.94),u_hue*u_hue,.62),full*smoothstep(.05,.4,max(c.r-b.r,max(c.g-b.g,c.b-b.b))));g*=1.-.45*full;float add=clamp(max(c.r-b.r,max(c.g-b.g,c.b-b.b))*1.6,0.,1.),l=dot(c,vec3(.3,.55,.15));
- c=max(vec3(0.),mix(vec3(l),c,1.+.20*add*u_k));c+=g*(1.-c*.80);float hi=max(c.r,max(c.g,c.b));if(hi>1.)c=mix(c/hi,vec3(1.),min(.30,(hi-1.)*.30));gl_FragColor=vec4(mix(b,c,in_),1.);}`)
+ float full=smoothstep(.12,.36,max(w.r,max(w.g,w.b))),lit=max(c.r-b.r,max(c.g-b.g,c.b-b.b));
+ float core=smoothstep(.30,.62,max(n.r,max(n.g,n.b))-.55*max(w.r,max(w.g,w.b)));c=mix(c,c*mix(vec3(.92),u_hue*u_hue,.60),full*smoothstep(.05,.4,lit)*(1.-.75*core));g*=(1.-.50*full)*(1.-.60*texture2D(u_mask,v_uv).a*u_hasMask);   /* the glow stays off the body: the one who is hit is seen */
+ float add=clamp(max(c.r-b.r,max(c.g-b.g,c.b-b.b))*1.6,0.,1.),l=dot(c,vec3(.3,.55,.15));
+ c=max(vec3(0.),mix(vec3(l),c,1.+.20*add*u_k));c+=g*(1.-c*.80);float hi=max(c.r,max(c.g,c.b));if(hi>1.)c=mix(c/hi,vec3(1.),min(.30,(hi-1.)*.30));gl_FragColor=vec4(u_add>.5?max(c-b,0.)*in_:mix(b,c,in_),1.);}`)
   };
   function glowOff() { GLOW.set = null; for (const k in PASS) { PASS[k].p = null; PASS[k].loc = {} } }
   function glowOn(w, h) {
@@ -86,7 +88,7 @@ void main(){vec3 c=texture2D(u_src,v_uv*u_part).rgb,b=texture2D(u_bg,v_uv).rgb,n
       for (const k in PASS) if (!PASS[k].p) link(PASS[k]); return GLOW.set = S;
     } catch (_) { GLOW.fail = true; GLOW.set = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); return null }
   }
-  function shine(S, w, h, mood, edge) {
+  function shine(S, w, h, mood, edge, hasMask, add) {
     const part = (b, d) => [Math.ceil(w / d) / b.w, Math.ceil(h / d) / b.h], full = [w / S.full.w, h / S.full.h];
     const go = (P, src, sp, to, d, px, more) => {
       gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fb : null); gl.viewport(0, 0, to ? Math.ceil(w / d) : w, to ? Math.ceil(h / d) : h);
@@ -97,10 +99,10 @@ void main(){vec3 c=texture2D(u_src,v_uv*u_part).rgb,b=texture2D(u_bg,v_uv).rgb,n
     go(PASS.pick, S.full, full, S.a, 4, [1 / S.full.w, 1 / S.full.h], P => gl.uniform3f(uni(P, 'u_hue'), ...hue));
     go(PASS.blur, S.a, pn, S.b, 4, [1 / S.a.w, 0]); go(PASS.blur, S.b, pn, S.a, 4, [0, 1 / S.a.h]);
     go(PASS.blur, S.a, pn, S.d, 16, [2 / S.a.w, 0]); go(PASS.blur, S.d, pw, S.c, 16, [0, 1.2 / S.c.h]); go(PASS.blur, S.c, pw, S.d, 16, [1.6 / S.c.w, 0]);
-    go(PASS.lay, S.full, full, null, 1, [0, 0], P => { gl.uniform3f(uni(P, 'u_hue'), ...hue); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, S.a.tex); gl.uniform1i(uni(P, 'u_near'), 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, S.d.tex); gl.uniform1i(uni(P, 'u_wide'), 6); gl.uniform2f(uni(P, 'u_pn'), ...pn); gl.uniform2f(uni(P, 'u_pw'), ...pw); gl.uniform1f(uni(P, 'u_k'), mood.k); gl.uniform4f(uni(P, 'u_edge'), ...edge) });
+    go(PASS.lay, S.full, full, null, 1, [0, 0], P => { gl.uniform3f(uni(P, 'u_hue'), ...hue); gl.uniform1i(uni(P, 'u_mask'), 3); gl.uniform1f(uni(P, 'u_hasMask'), hasMask ? 1 : 0); gl.uniform1f(uni(P, 'u_add'), add ? 1 : 0); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, S.a.tex); gl.uniform1i(uni(P, 'u_near'), 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, S.d.tex); gl.uniform1i(uni(P, 'u_wide'), 6); gl.uniform2f(uni(P, 'u_pn'), ...pn); gl.uniform2f(uni(P, 'u_pw'), ...pw); gl.uniform1f(uni(P, 'u_k'), mood.k); gl.uniform4f(uni(P, 'u_edge'), ...edge) });
   }
-  /* ---------------------------------------------------------------- SPARKS (v98.1652) ----------------------------------------------------------------
-     o.spray: hundreds of sparks thrown out of one point, each a small quad placed by the graphics card (the older sparks are loops over every pixel: 78 of them cost more than 300 of these).
+  /* ---------------------------------------------------------------- SPARKS (v98.1654) ----------------------------------------------------------------
+     o.spray (a list, all in one pass): hundreds of sparks thrown out of one point, each a small quad placed by the graphics card (the older sparks are loops over every pixel: 78 of them cost more than 300 of these).
      They fly in the space of the field (x, height, depth), fall, touch the ground and skid, and those that fly away from the viewer pass behind the body.
      {n, t: seconds since the burst, at: [x, height] of the point, fly: [out, up, pull down, drag], look: [size, life s, streak, shape], aim: [x, depth, how much], late: seconds over which the last ones start, pal: {u_deep, u_mid, u_hot}, k: brightness, seed}
      shape: 0 spark · 1 cut splinter that turns and glints · 2 drop · 3 ember that wavers and rises */
@@ -184,9 +186,9 @@ void main(){float hide=1.-texture2D(u_mask,scr).a*u_hasMask*mix(.25,1.,back),o,h
         for (const k in o.u) gl.uniform1f(uni(P, k), o.u[k]);
         for (const k in o.vec4 || {}) gl.uniform4fv(uni(P, k), o.vec4[k]);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        if (o.spray) spray(o.spray, [sizeX, sizeY], [offX, offY], F.x / s, F.y / s, hasMask);
-        if (glow) shine(glow, w, h, mood, [minX * s * m.a + m.e < x0 ? 0 : 1, maxX * s * m.a + m.e > x1 ? 0 : 1, maxY * s * m.d + m.f > y1 ? 0 : 1, minY * s * m.d + m.f < y0 ? 0 : 1]);
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;
+        for (const S of o.spray || []) if (S) spray(S, [sizeX, sizeY], [offX, offY], F.x / s, F.y / s, hasMask);
+        if (glow) shine(glow, w, h, mood, [minX * s * m.a + m.e < x0 ? 0 : 1, maxX * s * m.a + m.e > x1 ? 0 : 1, maxY * s * m.d + m.f > y1 ? 0 : 1, minY * s * m.d + m.f < y0 ? 0 : 1], hasMask, o.add);
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = glow && o.add ? 'lighter' : 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;   /* o.add: only the light is laid over, so the scene keeps its full sharpness under a small, cheap picture */
         g.drawImage(glc, 0, GH - h, w, h, x0, y0, cwid, chei); g.restore();
         return true;
       } catch (err) { P.broken = true; try { console.warn('VfxGL', err.message || err) } catch (_) { } return false }
@@ -377,13 +379,13 @@ void main(){
   bg=vec3(texture2D(u_bg,v_uv-deflect*1.17).r,texture2D(u_bg,v_uv-deflect).g,
           texture2D(u_bg,v_uv-deflect*.80).b);
   float glint=(.45+.55*pow(abs(dot(normal,vec2(.81,-.58))),3.));
-  sum+=vec3(1.38,.50,.17)*pressure*glint;
+  sum+=vec3(.62,.22,.07)*pressure*glint;
  }
  if(elapsed>=0.){
   // Preserve masonry and figure detail in the broad orange bounce.
   vec2 lightQ=(px-target-vec2(0.,40.*size))/(vec2(378.,257.)*size);
   float light=bell(lightQ)*(.84*exp(-elapsed*5.4)+.23*exp(-elapsed*2.4));
-  bg=bg*(1.+vec3(2.9,1.0,.11)*light)+vec3(.64,.145,.021)*light;
+  bg=bg*(1.+vec3(1.75,.62,.08)*light)+vec3(.17,.040,.006)*light;   // v98.1654 · less of a wash: the ground is lit, the fire keeps its shape against it
  }
  if(elapsed>=0.&&elapsed<1.25&&abs(px.x-target.x)<270.*size&&px.y>target.y-235.-45.*size&&px.y<target.y+160.+40.*size+190.*max(0.,size-1.)){
   // Back-to-front depth layers. Rising floor pockets and airborne ejecta share
@@ -579,13 +581,13 @@ void main(){
   float edge=fbm(vec3(q*3.8,elapsed*4.));
   float white=1.-smoothstep(.53,1.23,length(q)+(edge-.5)*.40);
   sum+=vec3(7.4,4.5,2.3)*white*flash*min(1.,1.18/size);   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
-  sum+=vec3(3.5,.62,.095)*bell(q*.52)*exp(-elapsed*10.);
+  sum+=vec3(1.9,.36,.055)*bell(q*.95)*exp(-elapsed*10.);   // v98.1654 · round the hit only: the whole field was orange
   float down=sat((px.y-target.y)/(floorAt.y-target.y));
   vec2 axis=vec2((px.x-target.x)/(32.+41.*down),0.);
   float bridge=bell(axis*1.55)*smoothstep(0.,.22,down)*(1.-smoothstep(.94,1.07,(px.y-target.y)/141.));
   sum+=vec3(5.2,2.1,.45)*bridge*exp(-elapsed*13.);
   vec2 reflected=(px-floorAt)/vec2(230.*size,72.*size);
-  bg+=vec3(1.7,.39,.06)*bell(reflected)*exp(-elapsed*7.);
+  bg*=1.+vec3(1.5,.42,.05)*bell(reflected)*exp(-elapsed*7.);
  }
  vec2 floorP=(px-vec2(lightPos.x,lightPos.y+141.))/vec2(145.,47.);
  bg+=vec3(.58,.18,.022)*exp(-dot(floorP,floorP)*1.8)*intensity;

@@ -398,6 +398,7 @@
     const P = window.BattlePolish; if (!P) return;
     try { if (kind === 'slash') P.sample('slash', s); else if (kind === 'swing') P.swing('sword'); else if (kind === 'step') P.footstep('stone'); else if (kind === 'victory') P.victory(true); else if (kind === 'lose') P.victory(false); else P.sound(kind, s) } catch (e) { }
   }
+  try { window.Sfx?.strikeReady?.() } catch (e) { }
   try { window.Sfx?.preload(['page', 'card-slide', 'card-fan', 'mg-cast', 'mg-magic', 'mg-heal', 'mg-lightning', 'mg-fire', 'mg-earth', 'mg-shield', 'victory', 'defeat', 'hit-glass', 'hit-metal', 'hit-metal-light', 'draw-knife', 'knife', 'hit-wood-heavy', 'hit-plate', 'hit-metal-heavy', 'hit-punch', 'hit-soft', 'cloth', 'step-stone', 'hit-generic', 'chop', 'hit-punch-heavy']) } catch (e) { }
   /* v98.304 · ONE size for a monster: the ⚖ Scale Lineup measures the STATIC picture (figure height ÷ picture height). The animation frames are different pictures (other canvas, the figure fills more of it), so each monster's frames are scaled by
      (figure fill of the static picture) ÷ (figure fill of its first idle frame) × MON.k-style base — measured once per monster from the pixels, then every frame (walk, strike, down …) uses the same factor. Without this the animated bandit stood ~1.4× taller than the lineup says. */
@@ -427,7 +428,7 @@
   function SPD() { const t = performance.now(); if (t - spdAt > 500) { spdAt = t; let v = 1; try { v = +window.WorldState?.game?.()?.village?.settings?.speed || 1 } catch (e) { } try { const q = +Q.get('speed'); if (q > 0) v = q } catch (e) { } try { const d = +window.top.__devBattleSpeed?.(); if (d > 0) v = d } catch (e) { } spdV = Math.max(.5, Math.min(3, v)) } return spdV }
   let gc = 0, gl = performance.now(), stopTo = 0;
   function now() { const t = performance.now(); if (t < stopTo) { gl = t; return gc } gc += (t - gl) * SPD(); gl = t; return gc }
-  function hitStop(ms) { if (!CINE || !ms) return; const t = performance.now(), to = t + ms / SPD(); now(); if (to > stopTo) stopTo = to }   /* v98.1652 · two reasons to hold the same moment: the longer one counts */
+  function hitStop(ms) { if (!CINE || !ms) return; const t = performance.now(), to = t + ms / SPD(); now(); if (to > stopTo) stopTo = to }   /* v98.1654 · two reasons to hold the same moment: the longer one counts */
   function bars(on) {
     let top = document.getElementById('fbLbTop'), bot = document.getElementById('fbLbBot');
     if (!top) { for (const id of ['fbLbTop', 'fbLbBot']) { const d = document.createElement('div'); d.id = id; d.className = 'fb-lb'; document.body.append(d) } top = document.getElementById('fbLbTop'); bot = document.getElementById('fbLbBot') }
@@ -1261,7 +1262,7 @@
     u.flashUntil = now() + (big ? 190 : 120);
     if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: black ? 'blackfire' : kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
     glows.push({ u: u.vu, v: u.vv, col, r: UNIT * (enhanced ? .65 : big ? 1.8 : 1.2), t0: now(), dur: big ? 620 : 420 });
-    if (o.sound !== false) hitSound(kind, { big, crit: o.crit, kill: o.kill });
+    if (o.sound !== false) { hitSound(kind, { big, crit: o.crit, kill: o.kill }); if (KFX_MELEE.has(kind) || kind === 'arrow') { const n = o.kill ? .8 : o.crit ? .62 : big ? .42 : 0; if (n) window.Sfx?.strike?.('steel', 0, n, 1.06 - .16 * n) } }   /* v98.1654 · a heavy, critical or last blow of a weapon carries the weight of steel */
     if (kind === 'heal' || kind === 'shield' && !o.from) return;
     if (!enhanced && CINE) burst(u, col, big ? 30 : 16, o.from, big);
     if (o.from && CINE) knock(u, o.from, big ? 16 : 9);
@@ -1833,8 +1834,8 @@
     const sp = SPECIAL_ART[kind], c = sp ? sp[1] + (1 - sp[1]) * (K?.contactOf?.(sp[0], false) ?? .12) : K?.contactOf ? K.contactOf(kind, travel) : .3;
     return Math.round(dur * Math.max(0, Math.min(1, c)));
   }
-  /* v98.1652 · THE WEIGHT OF A HIT that is not on the picture: sound, the shaking of the field, the held moment, the light on the edge of the screen. All of it grows with the level of the spell (js/vfx-blast-gl.js level), never with the element. */
-  const HIT_GAIN = [0, .24, .42, .66, .86, 1.12], HIT_SHAKE = [null, [3, 160], [7, 260], [14, 430], [21, 640], [30, 940]], HIT_HOLD = [0, 0, 60, 130, 180, 240], HIT_EDGE = [0, 0, 0, .10, .18, .28];
+  /* v98.1654 · THE WEIGHT OF A HIT that is not on the picture: sound, the shaking of the field, the held moment, the light on the edge of the screen. All of it grows with the level of the spell (js/vfx-blast-gl.js level), never with the element. */
+  const HIT_GAIN = [0, .24, .42, .64, .82, 1.26], HIT_SHAKE = [null, [3, 160], [7, 260], [14, 430], [21, 640], [30, 940]], HIT_HOLD = [0, 0, 60, 130, 180, 240], HIT_EDGE = [0, 0, 0, .10, .18, .28];
   function strikeWeight(kind, to, from, o, tm, hitMs) {
     const blade = KFX_MELEE.has(kind), lv = blade || kind === 'shield' || kind === 'parry' || kind === 'heal' ? 0 : window.BlastGL?.level({ kind, level: o.level }) || 0, own = window.SigGL?.has(kind);
     if (!lv || !tm.cast && !own) return; const key = own ? window.BlastGL.OWN[kind]?.[0] : kind, name = kind === 'fire' && isBlackFire(from) ? 'dark' : key, small = o.scale && o.scale < 1 ? .6 : 1;
@@ -1953,7 +1954,7 @@
       /* v98.1603 · an effect is as big as the place it stands on, like the fighters (near3d), and a weapon's blow lands on the middle of the BODY: before, both kept the flat size, so on the 3D field a cut landed at the shins (user, 24 Dec 2026) */
       const k3 = p.s || 1; if (e.h && k3 !== 1) { e.h0 ??= e.h; e.h = e.h0 * k3 }
       const hitP = BODY_FX.has(e.kind) && e.h ? { ...p, y: p.y - Math.max(-.35 * UNIT * k3, e.h * .5 - UNIT * k3 * .65) } : p;
-      if (window.VfxGL && isGL(e.kind)) window.VfxGL.mood = window.BlastGL?.mood(e) || null;   /* v98.1652 · the light of an effect spreads, by its level (js/vfx-gl.js glow) */
+      if (window.VfxGL && isGL(e.kind)) window.VfxGL.mood = window.BlastGL?.mood(e) || null;   /* v98.1654 · the light of an effect spreads, by its level (js/vfx-gl.js glow) */
       g.save(); let ok = specialArt(g, e, t, p, a);
       if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, hitP, a, g, { w: UNIT * k3, h: UNIT * k3 / 2 }) } catch (err) { ok = false }
       if (!ok) { g.globalAlpha = 1 - t; g.strokeStyle = e.color || '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .6, Math.max(0, UNIT * (.3 + t * .6)), Math.max(0, UNIT * (.18 + t * .35)), 0, 0, 7); g.stroke() }

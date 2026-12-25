@@ -104,10 +104,10 @@ void main(){
  if(el>=0.){
   float flare=exp(-el*16.)*.9+.18*exp(-pow((el-.11)/.05,2.))+.1*exp(-pow((el-.24)/.05,2.));
   vec2 fd=(px-target)/(vec2(340.,300.)*size);float fall=exp(-dot(fd,fd));
-  bg*=1.+vec3(.45,.60,1.5)*flare*.8*fall;sum+=vec3(.55,.62,1.5)*flare*.25*fall;
+  bg*=1.+vec3(.45,.60,1.5)*flare*.42*fall;sum+=vec3(.55,.62,1.5)*flare*.05*fall;   // v98.1654 · the bolt is the white thing, not the field round it
   vec2 lq=(px-target-vec2(0.,40.*size))/(vec2(330.,250.)*size);
   float light=bell(lq)*(.9*exp(-el*6.)+.22*exp(-el*2.2));
-  bg=bg*(1.+vec3(.55,1.35,3.4)*light)+vec3(.03,.12,.36)*light;
+  bg=bg*(1.+vec3(.34,.72,1.7)*light)+vec3(.01,.04,.12)*light;
  }
  // ---- pressure front: a refractive ring leaving the strike ----
  if(el>=0.&&el<.5){
@@ -196,11 +196,11 @@ void main(){
   vec2 q=(px-target-vec2(0.,14.+11.*lift))/vec2(150.*sk,125.*sk);
   float edgeN=fbm(vec3(q*3.8,el*4.));
   float white=1.-smoothstep(.40,1.15,length(q)+(edgeN-.5)*.45);
-  sum+=vec3(9.,12.,17.)*white*flash*1.2+vec3(.5,1.6,4.5)*bell(q*.5)*exp(-el*6.5);
+  sum+=vec3(9.,12.,17.)*white*white*flash*.55+vec3(.32,.70,2.1)*bell(q*.8)*exp(-el*7.5);
   // radial rays and a zoom blur of the scene towards the strike
   float an=atan(rv.y,rv.x);
   float rays=pow(sat(fbm(vec3(cos(an)*2.7,sin(an)*2.7,floor(el*26.)*.7))*1.6-.25),2.0);
-  sum+=vec3(2.2,4.6,9.)*rays*exp(-rr/(170.*sk))*exp(-el*4.5)*1.3;
+  sum+=vec3(2.2,4.6,9.)*rays*exp(-rr/(120.*sk))*exp(-el*7.)*.45;
   if(el<.45){
    vec3 acc=bg;float bl=.07*exp(-el*7.)*smoothstep(380.*sk,40.*sk,rr);
    for(int i=1;i<=6;i++){vec2 uv=v_uv-normalize(vec2(rv.x,-rv.y)+vec2(.001))*vec2(1.,1.)*bl*float(i)/6./vec2(u_size.x/u_size.y,1.)*.55;acc+=texture2D(u_bg,uv).rgb;}
@@ -217,7 +217,7 @@ void main(){
   vec2 fd=(px-target)/(vec2(420.,340.)*sk);float fall=exp(-dot(fd,fd));
   bg=mix(bg*(1.-.20*exp(-el*2.6)),bg*vec3(.55,.85,1.3)+vec3(.01,.04,.10),fall*.75*exp(-el*2.6));
   // floor: reflected glow, ring, scorch, crawling currents
-  vec2 refl=(px-floorAt)/vec2(230.*sk,72.*sk);bg+=vec3(.25,.7,2.)*bell(refl)*exp(-el*5.);
+  vec2 refl=(px-floorAt)/vec2(230.*sk,72.*sk);bg*=1.+vec3(.35,.8,2.)*bell(refl)*exp(-el*5.);
   vec2 rq=(px-floorAt)/vec2(1.,.33);float rd=length(rq),rf=sk*(40.+190.*(1.-exp(-el*7.)));
   sum+=vec3(.7,1.7,3.6)*exp(-pow((rd-rf)/(9.*sk),2.))*exp(-el*5.)*.9*farB;
   vec2 sq=(px-floorAt)/vec2(95.*sk,30.*sk);bg*=1.-.5*exp(-dot(sq,sq)*1.6)*sat(el*4.)*(1.-smoothstep(2.0,3.3,el));

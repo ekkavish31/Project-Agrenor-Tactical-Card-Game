@@ -571,7 +571,7 @@ def allies():   # the weapon companions' signature skills, on the clock of js/vf
     for j in range(5): n = int(.13 * SR); k = np.arange(n) / SR; put(out, band(np.sign(np.sin(6.283 * (62 + 9 * j) * k * (1 + .5 * k))) * np.sin(3.1416 * np.arange(n) / n), 250, 1500), H + .35 + .20 * j, .10)
     finish(room(out, .18, .9), 'ally-snare', .74)
 
-# ------------------------------------------------------------ THE WEIGHT OF A HIT (v98.1652): imp-<element>.mp3 starts ON the contact (t = 0) and is laid over the element's recording by Sfx.strike (js/sfx.js), louder and lower
+# ------------------------------------------------------------ THE WEIGHT OF A HIT (v98.1654): imp-<element>.mp3 starts ON the contact (t = 0) and is laid over the element's recording by Sfx.strike (js/sfx.js), louder and lower
 # with the level; lv1 – lv5 lie under both from the start of the spell. Every one is built in layers: a click that is over in 4 ms, a body that falls in pitch, the matter of the element, a wide tail.
 def drive(x, k=1.6):   # presses the peaks together, so a short blow is heard as loud as it is
     return np.tanh(x / (np.abs(x).max() + 1e-9) * k)
@@ -598,7 +598,7 @@ def impacts():
     o = new(1.7); put(o, click(2.), 0); put(o, hp(noise(int(.16 * SR)), 900) * env_ad(int(.16 * SR), .0003, .030, 2), 0, 1.7); put(o, boom(130, 36, .8), .004, 1.2)
     n = int(1.5 * SR); w = np.arange(n) / SR; put(o, lp(noise(n), 420) * (.5 + .5 * np.abs(lp(noise(n), 9)) / .02).clip(0, 1.6) * np.exp(-w * 2.4), .05, 1.1)
     for at in (.07, .13, .24): put(o, hp(noise(int(.05 * SR)), 2200) * env_ad(int(.05 * SR), .0004, .010, 2), at, .75)
-    master(o, 'imp-lightning', k=2.1, wet=.28, rt=1.5)
+    master(-o, 'imp-lightning', k=2.1, wet=.28, rt=1.5)
     o = new(1.3); put(o, boom(120, 46, .40), 0, .9); put(o, sweep_noise(int(.22 * SR), 700, 6400, .5) * env_ad(int(.22 * SR), .004, .07, 2), 0, 1.4); put(o, sweep_noise(int(1.1 * SR), 3400, 420, .35) * env_ad(int(1.1 * SR), .05, .32, 2), .02, 1.2); put(o, swish(.18, 6000, 1500), .09, .7); put(o, swish(.18, 5000, 1300), .19, .5); master(o, 'imp-wind')
     o = new(1.7); put(o, click(.8), 0); put(o, boom(110, 30, .95), 0, 1.6); put(o, hiss(.34, 90, 1100, .001), 0, 1.5); grains(o, 34, .01, .22, 500, 2400, .035, .9, 1.2); grains(o, 26, .22, 1.2, 260, 1500, .05, .7); master(o, 'imp-earth', k=2.0)
     o = new(1.8); put(o, click(.6), 0); put(o, boom(150, 56, .5), 0, .95); put(o, hiss(.5, 2500, 9000, .002), 0, .5)

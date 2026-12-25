@@ -1,4 +1,4 @@
-/* v98.1652 · THE WEIGHT OF A HIT, for every effect of the battle (user, 25 Dec 2026: more impact, richer light and colour, "โดยยังคุมเรื่องความแรงของแต่ละระดับสกิล").
+/* v98.1654 · THE WEIGHT OF A HIT, for every effect of the battle (user, 25 Dec 2026: more impact, richer light and colour, "โดยยังคุมเรื่องความแรงของแต่ละระดับสกิล").
    One layer drawn over the element's own picture, on the same clock, so the five levels stand in one order whatever the element is:
      before the contact (levels 3–5)  the light around is drawn in for a tenth of a second
      the contact                      a torn flash · light on the ground and along the edge of the body · the scene bends as the pressure passes · long fast streaks, then sparks that fall and skid (js/vfx-gl.js o.spray)
@@ -25,7 +25,7 @@
     lightning: E([[.18, .16, .95], [.72, .80, 1.6], [1.4, 1.4, 1.6]], 0, 360, 260, 4.6, 2.8, .060, .46, 1.3, 1, [.74, .80, 1]),
     wind: E([[.10, .34, .26], [.50, 1.05, .80], [1.1, 1.4, 1.2]], 0, 260, 60, 2.0, 2.4, .085, .62, .75, .2, [.76, 1, .88]),
     earth: E([[.40, .14, .02], [1.3, .70, .20], [1.5, 1.2, .72]], 0, 640, 1500, 1.5, 3.8, .022, .85, 1.0, .7, [1, .84, .58]),
-    arcane: E([[.16, .06, .70], [.90, .36, 1.45], [1.4, 1.1, 1.6]], 1, 380, 40, 2.6, 3.8, .03, .95, .95, .5, [.88, .70, 1]),
+    arcane: E([[.16, .06, .70], [.90, .36, 1.45], [1.4, 1.1, 1.6]], 1, 380, 40, 2.6, 3.8, .03, .95, .95, .5, [.80, .68, 1], .6),
     holy: E([[.56, .30, .05], [1.5, 1.05, .40], [1.6, 1.45, 1.0]], 0, 560, -60, 2.8, 3.0, .046, 1.0, 1.0, .25, [1, .92, .66]),
     dark: E([[.16, .02, .44], [.66, .18, 1.35], [1.2, .72, 1.6]], 3, 330, -140, 2.6, 7.0, .02, 1.1, .85, 1, [.66, .50, 1], .55),
     nature: E([[.06, .24, .02], [.56, 1.15, .18], [1.3, 1.55, .72]], 1, 420, 320, 2.2, 4.2, .02, 1.05, .9, .5, [.80, 1, .52]),
@@ -74,22 +74,28 @@ void main(){
   let P = null; const prog = () => P || (root.EvolveGL?.HEAD && root.VfxGL ? P = root.VfxGL.make({ frag: root.EvolveGL.HEAD + BODY }) : null);
   const ready = () => !root.matchMedia?.('(prefers-reduced-motion: reduce)').matches && root.BattlePolish?.quality !== 'low' && !!prog()?.ready();
   function blow(g, r, L, t, at, e, cw, k, scale, seed) {
-    const s = cw / 217 * scale, K = r.K, Z = L.size, chest = e.h ? clamp(e.h / s * .5, 60, 240) : 118, x = at.x - (at.a?.x ?? at.x), y = at.y - (at.a?.y ?? at.y), len = Math.hypot(x, y) || 1, way = r.weapon ? [x / len, y / len] : [0, 0], late = t > .42, w = Math.min(Z * 2.1, late ? Z * 1.5 : 1e4);
-    const o = { t, s, caster: at, target: at, feet: at, pad: { l: w, r: w, t: w * .95 + chest, b: w * .62 }, mask: e.maskCv, res: late ? .6 : .85, vec4: K.pal,
-      u: { u_lv: r.lv, u_size0: Z, u_light: L.light * K.lit * k, u_flash: L.flash * k, u_bend: t > .34 ? 0 : L.bend * k, u_pull: L.pull, u_chest: chest, u_torn: K.torn, u_h: 250, u_h1: 250, u_seed: seed } };
-    if (t > 0) o.spray = { n: L.n * K.n * k, t, at: [0, chest], fly: [L.speed * (r.weapon ? .8 : 1), K.up * (.55 + .16 * r.lv), K.fall, K.drag], look: [K.size * (.8 + .16 * r.lv), K.life * (.72 + .14 * r.lv), K.streak, K.shape], aim: r.weapon ? [way[0], way[1] / .42, .8] : [0, 0, 0], late: .05, pal: K.pal, k: 1.05, seed };
+    const s = cw / 217 * scale, K = r.K, Z = L.size, chest = e.h ? clamp(e.h / s * .5, 60, 240) : 118, x = at.x - (at.a?.x ?? at.x), y = at.y - (at.a?.y ?? at.y), len = Math.hypot(x, y) || 1, way = r.weapon ? [x / len, y / len] : [0, 0], late = t > .42, bends = t < .34 && r.lv > 1, w = Math.min(Z * 2.1, late ? Z * 1.5 : 1e4);
+    const o = { t, s, caster: at, target: at, feet: at, pad: { l: w, r: w, t: w * .95 + chest, b: w * .62 }, mask: e.maskCv, res: bends ? 1.25 : .7, add: !bends, vec4: K.pal,
+      u: { u_lv: r.lv, u_size0: Z, u_light: L.light * K.lit * k, u_flash: L.flash * k, u_bend: !bends ? 0 : L.bend * k, u_pull: L.pull, u_chest: chest, u_torn: K.torn, u_h: 250, u_h1: 250, u_seed: seed } };
+    if (t > 0) {
+      const all = { t, at: [0, chest], aim: r.weapon ? [way[0], way[1] / .42, .55] : [0, 0, 0], pal: K.pal, seed }, big = r.weapon ? 1.5 : 1;   /* a blade throws fewer but thicker sparks, seen on bright ground */
+      o.spray = [
+        { ...all, n: L.n * K.n * k, fly: [L.speed * (r.weapon ? .8 : 1), K.up * (.55 + .16 * r.lv), K.fall, K.drag], look: [K.size * big * (.8 + .16 * r.lv), K.life * (.72 + .14 * r.lv), K.streak, K.shape], late: .05, k: 1.05 * big },
+        /* the first tenth of a second: a few very fast, long streaks, each its own way */
+        t < .24 && { ...all, n: 5 + r.lv * 7 * k, fly: [L.speed * 3.1, K.up * (1.1 + .2 * r.lv), 0, 9], look: [K.size * big * (.9 + .10 * r.lv), .20, .11, 0], late: .025, k: 1.25 * big, seed: seed + .13 },
+        /* what stays in the air */
+        t > .1 && L.motes && k > .8 && { ...all, n: L.motes, t: t - .1, fly: [Z * .95, 190 + 46 * r.lv, -70, 1.7], look: [6.5 + r.lv, L.life / 1000 * .62, .01, 3], aim: [0, 0, 0], late: L.life / 1000 * .30, k: .85, seed: seed + .31 }
+      ];
+    }
     prog().draw(g, o);
-    /* the first tenth of a second: a few very fast, long streaks, each its own way */
-    if (t > 0 && t < .24) prog().draw(g, { ...o, t: 9, res: .85, u: { ...o.u, u_light: 0, u_flash: 0, u_bend: 0, u_lv: 1 }, spray: { ...o.spray, n: 5 + r.lv * 7 * k, fly: [L.speed * 3.1, K.up * (1.1 + .2 * r.lv), 0, 9], look: [K.size * (.9 + .10 * r.lv), .20, .11, 0], late: .025, k: 1.25, seed: seed + .13 } });
-    if (t > .1 && L.motes && k > .8) prog().draw(g, { ...o, res: .35, u: { ...o.u, u_light: 0, u_flash: 0, u_bend: 0, u_lv: 1 }, t: 9, spray: { ...o.spray, n: L.motes, t: t - .1, fly: [Z * .95, 190 + 46 * r.lv, -70, 1.7], look: [6.5 + r.lv, L.life / 1000 * .62, .01, 3], aim: [0, 0, 0], late: L.life / 1000 * .30, k: .85, seed: seed + .31 } });
   }
   function draw(g, e, ms, p, a, cw) {
     if (e.reducedMotion || !ready()) return; const r = read(e); if (!r || r.quiet) return;
     const T = r.weapon ? { hit: 0, cast: 0 } : root.VfxKit?.timingOf?.(e.kind, e.level); if (!T) return;
     const L = LEVEL[r.lv], t = (ms - T.hit) / 1000, seed = (((e.seed || 7) * .6180339) % 1 + 1) % 1, at = { x: p.x, y: p.y, a: a || p }, scale = (r.weapon ? .74 : 1) * (e.scale && e.scale < 1 ? e.scale : 1);
     /* the spell leaves the hand: a short kick of sparks backward from the palm */
-    if (T.cast && e.palm && r.lv > 1) { const c = (ms - T.cast) / 1000; if (c >= 0 && c < .26) { const s = cw / 217, d = p.x < e.palm.x ? 1 : -1; prog().draw(g, { t: 9, s, caster: e.palm, target: e.palm, feet: e.palm, pad: { l: 190, r: 190, t: 170, b: 150 }, res: .8, vec4: r.K.pal, u: { u_lv: 1, u_size0: 60, u_light: 0, u_flash: 0, u_bend: 0, u_pull: 0, u_chest: 0, u_torn: 0, u_h: 250, u_h1: 250, u_seed: seed },
-      spray: { n: 8 + 9 * r.lv, t: c, at: [0, 0], fly: [230 + 60 * r.lv, 150, 200, 5], look: [2.6 + .3 * r.lv, .20, .035, 0], aim: [d, .1, .55], pal: r.K.pal, k: 1, seed } }) } }
+    if (T.cast && e.palm && r.lv > 1) { const c = (ms - T.cast) / 1000; if (c >= 0 && c < .26) { const s = cw / 217, d = p.x < e.palm.x ? 1 : -1; prog().draw(g, { t: 9, s, caster: e.palm, target: e.palm, feet: e.palm, pad: { l: 190, r: 190, t: 170, b: 150 }, res: .8, add: true, vec4: r.K.pal, u: { u_lv: 1, u_size0: 60, u_light: 0, u_flash: 0, u_bend: 0, u_pull: 0, u_chest: 0, u_torn: 0, u_h: 250, u_h1: 250, u_seed: seed },
+      spray: [{ n: 8 + 9 * r.lv, t: c, at: [0, 0], fly: [230 + 60 * r.lv, 150, 200, 5], look: [2.6 + .3 * r.lv, .20, .035, 0], aim: [d, .1, .55], pal: r.K.pal, k: 1, seed }] }) } }
     if (t > -.12 * (L.pull ? 1 : 0) && t < L.life / 1000) blow(g, r, L, t, at, e, cw, 1, scale, seed);
     if (T.end) { const b = (ms - T.end) / 1000; if (b > 0 && b < .9) blow(g, r, L, b, at, e, cw, .62, scale * 1.08, seed + .47) }
   }

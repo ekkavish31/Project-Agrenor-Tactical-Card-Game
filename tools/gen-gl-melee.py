@@ -155,13 +155,12 @@ IMPACT = HEAD + '''
  if(T>.5){float Rs=sk*pw*(16.+130.*(1.-exp(-e*11.))),e2=(rr-Rs)/(sk*10.*pw),pr=exp(-e2*e2)*exp(-e*7.);
   vec2 nrm=rv/max(rr,1.);vec2 dfl=vec2(nrm.x,-nrm.y)*pr*16.*sk*pw/u_size;
   bg=vec3(texture2D(u_bg,v_uv-dfl*1.2).r,texture2D(u_bg,v_uv-dfl).g,texture2D(u_bg,v_uv-dfl*.8).b);sum+=vec3(1.,.9,.7)*tint*pr*.6;}
- if(T>1.5){   // critical / finisher: a star and rays
-  sum+=vec3(6.,5.,3.6)*tint*(exp(-abs(rv.x)/(2.*sk)-abs(rv.y)/(90.*sk*pw))+exp(-abs(rv.y)/(2.*sk)-abs(rv.x)/(130.*sk*pw)))*exp(-e*9.);
-  float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(e*20.)*.7))*1.6-.25),2.);sum+=vec3(3.,2.2,1.2)*tint*rays*exp(-rr/(110.*sk*pw))*exp(-e*6.);
+ if(T>1.5){   // critical / finisher: the heart of the hit, torn (v98.1654: was a thin cross and rays, read as a lens flare)
+  float hn=fbm(vec3(rv*.030/(sk*pw)+sdd,e*8.));sum+=vec3(5.,3.9,2.4)*tint*smoothstep(1.,.1,rr/(74.*sk*pw)+(hn-.5)*1.5)*exp(-e*13.);
  }
  if(T>2.5){   // finisher: a ring over the floor and a slower afterglow
   vec2 fp=(px-floorAt)/vec2(1.,.33);float fr=length(fp),Rg=sk*(20.+230.*(1.-exp(-e*5.)));
-  sum+=vec3(2.,1.6,1.)*exp(-pow((fr-Rg)/(9.*sk),2.))*exp(-e*3.)*farB;sum+=vec3(.8,.6,.3)*bell(rv/(120.*sk))*exp(-e*3.);
+  float tn=fbm(vec3(fp*.030/sk+sdd,e*2.));sum+=vec3(1.7,1.15,.55)*exp(-pow((fr-Rg*(.80+.4*tn))/(20.*sk),2.))*smoothstep(.36,.68,tn)*exp(-e*4.)*farB;sum+=vec3(.8,.6,.3)*bell(rv/(120.*sk))*exp(-e*3.);
  }
  for(int k=0;k<24;k++){
   float fi=float(k);if(fi>8.+T*5.)break;

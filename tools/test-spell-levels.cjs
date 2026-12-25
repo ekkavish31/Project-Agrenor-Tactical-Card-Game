@@ -11,4 +11,12 @@ const cards = api.CARD || {}; for (const id of Object.keys(api.SPELL_LEVEL)) ok(
 for (const id of Object.keys(api.ITEM_LEVEL)) ok(api.ITEM[id], 'ITEM_LEVEL names a real item: ' + id);
 ok(Object.keys(cards).filter(id => api.isSpell(id)).every(id => { const n = api.spellLevel(id); return n >= 1 && n <= 5 }), 'every spell card has a level');
 const tb = rd('js/town-battle.js'); for (const f of ['vfx-fire-big-gl.js', 'vfx-great-gl.js']) ok(tb.includes("'js/" + f + "'"), 'the battle loads ' + f);
+/* v98.1654 · the weight of a hit grows with the level, whatever the element: light, sparks, bend, sound, shaking (js/vfx-blast-gl.js · js/town-battle.js strikeWeight) */
+require('../js/vfx-blast-gl.js'); const B = globalThis.BlastGL, up = a => a.every((x, i) => !i || x >= a[i - 1]) && a[4] > a[1] && a[1] > a[0];
+for (const k of ['size', 'light', 'flash', 'bend', 'n', 'speed', 'life', 'glow']) ok(up([1, 2, 3, 4, 5].map(l => B.LEVEL[l][k])), 'the hit of a higher level is never weaker: ' + k);
+for (const k of looks) { ok(B.KIND[k], 'the element has its own sparks: ' + k); ok([1, 2, 3, 4, 5].every(l => B.level({ kind: k, level: l }) === l), 'and all five levels: ' + k) }
+ok(['light', 'heavy', 'critical', 'finisher'].every((tier, i) => B.level({ kind: 'impactCore', of: 'sword', tier }) === i + 1), 'a weapon hit is as heavy as it landed'); ok(!B.level({ kind: 'impactCore', of: 'fire', tier: 'heavy' }), 'a spell is not given two hits');
+ok(tb.includes("'js/vfx-blast-gl.js'"), 'the battle loads vfx-blast-gl.js');
+const nums = n => tb.match(new RegExp(n + ' = \\[([^\\]]+)\\]'))[1].split(',').map(Number).slice(1); for (const n of ['HIT_GAIN', 'HIT_HOLD', 'HIT_EDGE']) { const a = nums(n); ok(a.length === 5 && a.every((x, i) => !i || x >= a[i - 1]) && a[4] > a[2], 'grows with the level: ' + n) }
+const snd = path.join(root, 'assets/audio/sfx/vfx'); if (fs.existsSync(snd)) { for (const l of [1, 2, 3, 4, 5]) ok(fs.existsSync(path.join(snd, `lv${l}.mp3`)), `sound of the level: lv${l}`); for (const k of [...looks, 'steel']) ok(fs.existsSync(path.join(snd, `imp-${k}.mp3`)), 'sound of the blow: ' + k) }
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
