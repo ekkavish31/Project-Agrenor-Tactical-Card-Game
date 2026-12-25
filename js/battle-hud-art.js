@@ -3,7 +3,7 @@
   'use strict';
   const BASE = 'assets/ui/battle-actions/', ICONS = {
     end: 'end-turn', undo: 'undo-move', auto: 'auto-play', stop: 'auto-stop',
-    absorb: 'crystal-absorb', redraw: 'crystal-redraw', menu: 'menu', grid: 'grid'
+    absorb: 'crystal-absorb', redraw: 'crystal-redraw', menu: 'menu', grid: 'grid', view: 'view'
   };
   const src = key => key === 'items' ? 'assets/icons/menu/v2-items.webp' : BASE + ICONS[key] + '.webp';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
