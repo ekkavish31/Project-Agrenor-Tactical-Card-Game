@@ -104,7 +104,7 @@ def make(b,hd,dress,hair,ker,cream=(.55,4),skin=None,seam=(0,0),trim=None):
     ds=l.copy();ds[...,0]=cv2.bilateralFilter(l[...,0],11,9,7)*.75+l[...,0]*.25
     o=o*(1-D[...,None])+soft(ds,np.ones_like(D),*dress)*D[...,None]
     if trim:o=o*(1-tr[...,None])+soft(l,np.ones_like(D),*trim)*tr[...,None]
-    LAST['b']=(l,a,dict(q),np.array(bs),ds[...,0].copy());bc=rgb(o);old=pm(*(OLD[b] if b in OLD else HEAD[b][1]));old=np.maximum(old,cv2.dilate(q['r'],np.ones((5,5)))) if 'r' in q else old;old=np.maximum(old,bl(pm(REM[b]),.7)) if b in REM else old;ba=a*(1-old)
+    LAST['b']=(l,a,dict(s=S,d=D,c=cr,k=lea,t=tr),np.array(bs),ds[...,0].copy());bc=rgb(o);old=pm(*(OLD[b] if b in OLD else HEAD[b][1]));old=np.maximum(old,cv2.dilate(q['r'],np.ones((5,5)))) if 'r' in q else old;old=np.maximum(old,bl(pm(REM[b]),.7)) if b in REM else old;ba=a*(1-old)
     if 'r' in q:   # thin leftovers of the old hair
         e=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11));m=(ba>.4).astype(np.uint8);op=cv2.dilate(cv2.erode(m,e),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15)));near=cv2.dilate((q['r']>.3).astype(np.uint8),np.ones((41,41)));ba=ba*(1-bl(near*(1-op),.15))
         n_,lb,st,_=cv2.connectedComponentsWithStats((ba>.1).astype(np.uint8));ba=ba*(lb==1+np.argmax(st[1:,4]))

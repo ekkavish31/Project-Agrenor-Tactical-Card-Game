@@ -29,6 +29,8 @@ def stand(b):   # the approved standing front body, without its head
     ws=S*(1-cr)*(1-lea)*(1-D)*(1-tr if kw.get('trim') else 1);g=(D*dl+ws*l[...,0]*75/bs[0])/np.maximum(D+ws,1e-3);X=np.dstack([rgb(o),D*255,ws*255,(g*2.55).clip(0,255)]).astype(np.float32)
     G_=[np.zeros((N,N,6),np.float32),np.zeros((N,N),np.float32)]
     for m,w1 in und:put(G_,np.array([170,140,120,255*(w1=='d'),255*(w1!='d'),(42 if w1=='d' else 66)*2.55],np.float32),bl(m,.3))
+    if b=='hilda':   # pin holes where the old braid crossed the sleeve
+        c_=cv2.morphologyEx((ba>.6).astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))*(np.mgrid[:N,:N][0]>104*Z);v=bl(ba,1.5);put(G_,cv2.GaussianBlur(X*ba[...,None],(0,0),1.5*Z)/np.maximum(v,1e-3)[...,None],bl(c_,.2)*a)
     put(G_,np.array([170,120,100,0,255,60*2.55],np.float32),nm);put(G_,X,ba)
     if b in SMO:m=bl(pm(SMO[b]),1.2)[...,None];G_[0]=G_[0]*(1-m)+cv2.GaussianBlur(G_[0],(0,0),1.8*Z)*m
     return lay(*G_,Z),HEAD[b][0]
