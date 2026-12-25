@@ -84,7 +84,8 @@ export const FOLIAGE = 'Agrenor | foliage atlas';
 // conifers are built in layers: needle sprigs lie along each branch, tipped a little up (user, 19 Dec 2026: "why do the
 // pine's leaf sheets stand up, it looks odd" once they were billboards). Their cards keep the shape they were built with
 // and only fade out when edge-on, like the fallen leaves.
-const LAYERED = /pine|fir|conifer|cypress|spruce/;
+// (25 Dec 2026: larch too; the cypress is a column of upright sprays that turn to the camera, and umbrella and windswept pines have round crowns)
+const LAYERED = /^tree-(snow-)?(pine|fir|conifer|spruce|larch)/;
 function cardFade(THREE, mesh, layered = false) {
   const g = mesh.geometry;
   if (!g.attributes.aCard) {
@@ -97,7 +98,8 @@ function cardFade(THREE, mesh, layered = false) {
       A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); D.fromBufferAttribute(P, i + 3);
       M.copy(A).add(B).add(C).add(D).multiplyScalar(0.25);
       const w = A.distanceTo(B), h = B.distanceTo(C), flat = layered || (Math.abs(N.getY(i)) > 0.97 && M.y < 0.3);   // fallen leaves on the ground
-      const tw = (Math.sin(M.x * 12.9898 + M.y * 78.233 + M.z * 37.719) * 43758.5453 % 1) * 0.5, c = Math.cos(tw), sn = Math.sin(tw);
+      const upright = (D.y - A.y) > h * 0.995;   // hanging willow boughs, cypress sprays and reeds are built straight up: they stay plumb
+      const tw = upright ? 0 : (Math.sin(M.x * 12.9898 + M.y * 78.233 + M.z * 37.719) * 43758.5453 % 1) * 0.5, c = Math.cos(tw), sn = Math.sin(tw);
       for (let k = 0; k < 4; k++) {
         const v = i + k, [cx, cy] = CORNER[k], x = cx * w / 2, y = cy * h / 2;
         card[v] = flat ? 1 : 2; ctr.set([M.x, M.y, M.z], v * 3); cor.set([x * c - y * sn, x * sn + y * c], v * 2);
