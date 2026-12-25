@@ -1,4 +1,4 @@
-/* node tools/test-boss-gear.cjs — v98.1647 · gear and cards from the bosses (js/boss-gear.js) */
+/* node tools/test-boss-gear.cjs — v98.1648 · gear and cards from the bosses (js/boss-gear.js) */
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'); global.window = global;
 const F = {}; global.SideQuests = { flag: (g, k) => F[k] };
 const D = require('../js/tactics-decks.js'); require('../js/elements.js'); const B = require('../js/flat-battle.js'), P = global.Progression = require('../js/progression.js'), G = require('../js/boss-gear.js'), Z = P.ZONE_RECIPES;

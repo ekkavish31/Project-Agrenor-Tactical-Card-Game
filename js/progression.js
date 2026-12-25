@@ -81,7 +81,7 @@
     pebbleRing: { name: 'แหวนหินกลม', kind: 'trinket', armor: 1, level: 1, cost: { iron: 1 }, goods: { rockBit: 4 }, sell: 35, xp: 15, zone: 'เนินเขา (ลิงหิน)' },
     driftKnot: { name: 'เครื่องรางไม้ทะเล', kind: 'trinket', tst: 5, ahp: 3, level: 1, cost: { wood: 1 }, goods: { driftwood: 3 }, sell: 35, xp: 15, zone: 'หาดทราย' },
     lampCharm: { name: 'ตะเกียงโคโบลด์ซ่อม', kind: 'trinket', tspell: 1, level: 2, cost: { iron: 1 }, goods: { koboldLamp: 2 }, sell: 60, xp: 22, zone: 'ทุ่งหิมะ (โคโบลด์หิมะ)' },
-    /* v98.1647 · gear from the bosses (js/boss-gear.js hands it over). reward:1 = never in the pattern book · story:'root' = shown once the old tree fell · tpow on a weapon = weapon cards +N */
+    /* v98.1648 · gear from the bosses (js/boss-gear.js hands it over). reward:1 = never in the pattern book · story:'root' = shown once the old tree fell · tpow on a weapon = weapon cards +N */
     rootStaff: { story: 'root', name: 'ไม้เท้ารากเฒ่า', kind: 'staff', art: 1, tspell: 3, level: 3, cost: { wood: 3, coal: 1 }, goods: { oldHeart: 1 }, sell: 180, xp: 55, star: 3, zone: 'อุโมงค์เหมืองเก่า (เจ้าไม้เฒ่า)' },
     rootBow: { story: 'root', name: 'ธนูรากเฒ่า', kind: 'bow', art: 1, tcrit: .05, level: 3, cost: { wood: 3, iron: 1 }, goods: { oldHeart: 1 }, sell: 180, xp: 55, star: 3, zone: 'อุโมงค์เหมืองเก่า (เจ้าไม้เฒ่า)' },
     oldSprig: { reward: 1, name: 'กิ่งอ่อนเจ้าไม้เฒ่า', kind: 'trinket', ahp: 12, level: 99, cost: {}, sell: 90, xp: 0, zone: 'อุโมงค์เหมืองเก่า' },

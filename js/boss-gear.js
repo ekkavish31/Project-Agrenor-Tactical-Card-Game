@@ -1,4 +1,4 @@
-/* v98.1647 · GEAR AND CARDS FROM THE BOSSES (values: proposal doc set 2 and 3, approved by the owner 25 Dec 2026 "ตามที่เสนอเลย").
+/* v98.1648 · GEAR AND CARDS FROM THE BOSSES (values: proposal doc set 2 and 3, approved by the owner 25 Dec 2026 "ตามที่เสนอเลย").
    What a boss leaves depends on how the fight ended: each ending gives something of about the same worth, so nobody has to kill for loot.
    Read from flags only (js/side-quests.js 'sq_…' · the ice queen's lair), never from the fight itself: a save that finished a quest before this version gets its piece too.
    v.bossGear[key] = 1 once handed over, so nothing comes twice (also when the piece was sold).

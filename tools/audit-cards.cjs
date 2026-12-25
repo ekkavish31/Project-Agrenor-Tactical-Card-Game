@@ -42,7 +42,7 @@ for (const { f, src: s, dev } of JS) { if (dev) continue;
   for (const m of s.matchAll(/group:\s*'(combat|movement)'\s*,\s*id:\s*'(\w+)'/g)) { const k = (m[1] === 'combat' ? 'c:' : 'm:') + m[2], at = f + ':' + lineOf(s, m.index); refs.push({ k, at }); addSrc(k, f === 'js/progression.js' ? 'เลเวลอัป' : 'รางวัลในเกม', at) }
   if (f === 'js/card-sources.js') { const blocks = { TIER: 'ร้านการ์ด', TRAINERS: 'ครูสอนท่า', BOSS_CARD: 'รังบอส' };
     for (const [b, how] of Object.entries(blocks)) { const i = s.indexOf('const ' + b + ' = {'), e = s.indexOf('\n  };', i) > 0 && b !== 'BOSS_CARD' ? s.indexOf('\n  };', i) : s.indexOf('\n', i); for (const m of s.slice(i, e).matchAll(/'([cm]):(\w+)'/g)) { const at = f + ':' + lineOf(s, i + m.index); refs.push({ k: m[1] + ':' + m[2], at }); addSrc(m[1] + ':' + m[2], how, at) } } }
-  if (f === 'js/boss-gear.js') for (const m of s.matchAll(/card:\s*'(\w+)'/g)) { const at = f + ':' + lineOf(s, m.index); refs.push({ k: 'c:' + m[1], at }); addSrc('c:' + m[1], 'ดันเจี้ยนเควสรอง', at) }   /* v98.1647 */
+  if (f === 'js/boss-gear.js') for (const m of s.matchAll(/card:\s*'(\w+)'/g)) { const at = f + ':' + lineOf(s, m.index); refs.push({ k: 'c:' + m[1], at }); addSrc('c:' + m[1], 'ดันเจี้ยนเควสรอง', at) }   /* v98.1648 */
   if (f === 'js/chaos.js') for (const m of s.matchAll(/\{\s*at:\s*\d+\s*,\s*id:\s*'(\w+)'/g)) { const at = f + ':' + lineOf(s, m.index); refs.push({ k: 'c:' + m[1], at }); addSrc('c:' + m[1], 'พลังโกลาหล', at) } }
 const cardRow = {};
 for (const c of cards) {

@@ -985,7 +985,7 @@
   }
   /* v98.1587 · side quests (js/side-quests.js): people in Thornwatch + spots on this map; the same cutscene player, fights and area walker as the main story */
   let lastRes = null;
-  /* v98.1647 · what the bosses leave (js/boss-gear.js), told once each; also run at the start, for a save that beat them before */
+  /* v98.1648 · what the bosses leave (js/boss-gear.js), told once each; also run at the start, for a save that beat them before */
   function bossGear() { try { const got = window.BossGear?.settle(WS.game(), { queen: (world.dests || []).some(d => d.boss === 'frostQueen' && S.done[d.id]) }) || []; for (const x of got) { log('🎁 ได้ ' + x.name + ' · ' + x.text); toast('🎁 ได้ ' + x.name) } if (got.length) WS.commit(); return got } catch (e) { console.warn('[world] boss gear', e); return [] } }
   const sqSpots = () => { try { return (window.SideQuests?.places(WS.game()) || []).map(p => ({ ...p, ...(SideQuests.locate(world, G, p.key) || {}) })).filter(p => p.c != null) } catch (e) { return [] } };
   /* the way to a new spot is told by the person who sends you: the hexes along it leave the fog */

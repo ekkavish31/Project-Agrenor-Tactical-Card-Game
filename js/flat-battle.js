@@ -195,7 +195,7 @@
     iceRam: { range: 1, dmg: 12, st: 12, push: 1, guardAfter: 6, fx: 'ice' },
     boltRod: { range: 3, dmg: 12, st: 14, fx: 'lightning' },
     vineLash: { range: 3, dmg: 11, st: 12, pull: 1, fx: 'nature' },
-    /* v98.1647 · cards found in the dungeons of the side quests (js/boss-gear.js) · push with aoe 'self' pushes everyone it hits */
+    /* v98.1648 · cards found in the dungeons of the side quests (js/boss-gear.js) · push with aoe 'self' pushes everyone it hits */
     propRoot: { range: 3, dmg: 8, st: 16, seed: 1, pillar: 1, fx: 'nature' }, sackSwing: { range: 2, dmg: 12, st: 12, slow: 1, fx: 'blunt' },
     gateWave: { range: 3, dmg: 11, st: 16, push: 3, fx: 'water' }, yardGust: { range: 1, dmg: 10, st: 14, aoe: 'self', push: 1, fx: 'ice' },
     guardCut: { range: 1, dmg: 15, st: 14, guardAfter: 8, weapon: ['sword'], fx: 'sword' },
@@ -987,7 +987,7 @@
           if (rule.bounce && behind && alive(behind)) { const r2 = hurt(st, behind, rule.bounce); out.hits.push({ target: behind, damage: r2.damage, notes: ['โดนชนกระดอน', ...r2.notes], crit: false, splash: true }); out.bounce = { unit: behind, damage: r2.damage } } }
         break }
       out.moved = steps > 0; if (steps) out.pushSteps = steps; if (out.moved) { const drop = lv(st, fu, fv) - lv(st, t.u, t.v); if (drop >= 2 && !t.fly) { const fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.hp -= fd; out.fall = { drop, damage: fd }; st.log.push(t.name + ' ตกลง ' + drop + ' ระดับ −' + fd) } } }
-    if (rule.push && rule.aoe === 'self') { out.pulled = []; for (const o of new Set(out.hits.filter(x => x.splash).map(x => x.target))) { if (!alive(o)) continue; const from = { u: o.u, v: o.v }, sv = shove(st, o, h, 1); if (sv) out.pulled.push({ unit: o, from }); else if (sv === false) bump(st, o, out) } }   /* v98.1647 */
+    if (rule.push && rule.aoe === 'self') { out.pulled = []; for (const o of new Set(out.hits.filter(x => x.splash).map(x => x.target))) { if (!alive(o)) continue; const from = { u: o.u, v: o.v }, sv = shove(st, o, h, 1); if (sv) out.pulled.push({ unit: o, from }); else if (sv === false) bump(st, o, out) } }   /* v98.1648 */
     if (rule.slow && alive(t)) { t.slowed = 1; out.slowed = t }
     if (rule.retreat) { const from = { u: h.u, v: h.v }; let k = 0; for (; k < rule.retreat; k++) if (!shove(st, h, t, 1)) break; if (k) out.retreat = { from, to: { u: h.u, v: h.v } } }
     if (CARD_STATUS[id] && out.hits.some(x => x.target === t && x.damage > 0)) { const k = inflict(st, t, CARD_STATUS[id][0], statusP(h, CARD_STATUS[id][1])); if (k) out.status = { unit: t, kind: k } }   /* v97.19 */
