@@ -43,7 +43,7 @@
   const BOSS = { frostQueen: ['พายุน้ำแข็ง'], byrexael: ['ลมหายใจไฟดำ', 'เสียงคร่ำครวญ', 'หางฟาด'], hunger: ['กลืนกิน', 'หนวดกวาด'] }, BIG = ['golem', 'yeti', 'pumpkinBoss', 'treant', 'gladeStag', 'bogMother', 'stoneScorpion'];
   const PROPS = ['dummy', 'mineProp', 'soulCore', 'alarmHorn', 'oldRoot', 'hungerRoot'], FAR = ['luna', 'olwen', 'ren', 'berg'];
 
-  const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), KEY = 'battle-check-v1';
+  const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), PLAIN = navigator.webdriver && Q.get('plain') === '1' /* a sweep by a test machine without a graphics chip; people always see the 3D field */, KEY = 'battle-check-v1';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })(); const MARK = saved.mark || {}, AUTO = saved.auto || {}, NAMES = saved.names || {};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ mark: MARK, auto: AUTO, names: NAMES })) } catch (e) { say('พื้นที่เก็บของเบราว์เซอร์เต็ม ผลที่จดจะหายเมื่อปิดหน้านี้') } };
   const S = { tab: TABS[Q.get('tab')] ? Q.get('tab') : 'pose', item: null, show: 'all', frames: [], at: 0, playing: false, cell: null }; let W = null, items = {}, job = 0, line = Promise.resolve();
@@ -54,9 +54,9 @@
   /* ---------- the battle in its hidden frame ---------- */
   async function open(lead) {
     W = null; const over = new Map([['projectA.heroVariant', lead]]); root.__AG_BENCH = { local: over, session: new Map(), errors: [], clock: true };
-    const f = document.createElement('iframe'); f.tabIndex = -1; f.src = 'battle-field.html?battle=1&embed=1&sandbox=1&nosave=1&dbg=1&cine=0&r=7&night=0&noflee=1&biome=grass&seed=5&ms=dummy'; $('stage').replaceChildren(f);
-    for (let i = 0; ; i++) { await sleep(100); const w = f.contentWindow; if (w?.CheckClock && w.__SANDBOX?.ready() && w.WeaponAnchors && w.VfxKit && w.FlatBattle && w.CompanionAttacks) { W = w; break } if (i > 600) throw Error('เปิดสนามรบไม่สำเร็จ ลองโหลดหน้านี้ใหม่') }
-    const B = W.__SANDBOX; W.TownBattle.floatText = () => { }; B.probe(true); B.clear(); B.god(true); await sleep(600); W.CheckClock.hold(); findRoom(); B.mark(); return W;
+    const f = document.createElement('iframe'); f.tabIndex = -1; f.src = 'battle-field.html?battle=1&embed=1&sandbox=1&nosave=1&dbg=1&cine=0&r=7&night=0&noflee=1&biome=grass&seed=5&ms=dummy' + (PLAIN ? '' : '&look=r19'); $('stage').replaceChildren(f);
+    for (let i = 0; ; i++) { await sleep(100); const w = f.contentWindow; if (w?.CheckClock && w.__SANDBOX?.ready() && w.WeaponAnchors && w.VfxKit && w.FlatBattle && w.CompanionAttacks && (PLAIN || w.FieldLive?.on)) { W = w; break } if (w?.Only3D?.failed) throw Error('โหลดสนาม 3D ไม่ได้ ลองโหลดหน้านี้ใหม่'); if (i > 1800) throw Error('โหลดนานเกินไป ลองโหลดหน้านี้ใหม่') }
+    const B = W.__SANDBOX; W.TownBattle.floatText = () => { }; B.probe(true); B.clear(); B.god(true); await sleep(600); if (!PLAIN) W.FieldLive.view($('cam').value === W.FieldLive.mode ? '' : $('cam').value); await sleep(900); W.CheckClock.hold(); findRoom(); B.mark(); return W;
   }
   const units = () => W.TownBattle.units(), unit = id => units().find(u => u.id === id);
   /* a cell with four free, level cells on every side: the move can be turned to all four directions */
@@ -73,14 +73,14 @@
 
   /* puts the fighters of a move on the field → { actor, target, run } */
   async function stageOf(it, o) {
-    const B = W.__SANDBOX, h = await calm(), [du, dv] = STEP[o.dir], at = k => [mid.u + du * k, mid.v + dv * k], park = () => put(h, mid.u - du * 3 - dv * 3, mid.v - dv * 3 - du * 3);
+    const B = W.__SANDBOX, h = await calm(), [du, dv] = STEP[o.dir], at = k => [mid.u + du * k, mid.v + dv * k], park = () => put(h, mid.u - dv * 4, mid.v - du * 4);
     const foe = (n, kind = 'dummy') => B.spawnMon(kind, ...at(n), 60).id, ally = key => { park(); const u = unit(B.spawnAlly(key, ...at(0)).id); if (o.weapon) u.weapon = o.weapon; B.god(true); return u }, hurtAll = () => { for (const u of units()) if (u.side === 'hero') u.hp = u.shown = Math.ceil(u.maxHp * .5) };
     const face = u => { u.dir = u.face = u.frontDir = o.dir }, [type, id, sub] = it.id.split(':'); let actor = h, target = null, run;
     if (type === 'strike') { actor = ally(id); target = foe(FAR.includes(id) || ['bow', 'tome', 'staff'].includes(actor.weapon) ? 3 : 1); run = () => B.strike(actor.id, target) }
     else if (type === 'skill') { W.FlatBattle.setSignature(2, o.lead === 'female'); actor = ally(id); target = foe(FAR.includes(id) ? 3 : 1, 'wolf'); hurtAll(); run = () => B.skill(actor.id, target) }
     else if (type === 'card') { const R = W.FlatBattle.cardRule(id); B.setWeapon(o.weapon || it.weapon); target = foe(Math.max(1, Math.min(R.range || 1, R.range > 1 ? 3 : 1)), 'wolf'); hurtAll(); run = () => B.play(id, target) }
     else if (type === 'mon' || type === 'boss' || type === 'evolve') {
-      const u = B.spawnMon(id, ...at(0), 1); put(h, ...at(type === 'boss' ? 2 : u.range > 1 ? 3 : 1)); actor = u; target = h.id; u.hp = u.maxHp *= 60;
+      const u = B.spawnMon(id, ...at(0), 1); { const far = type === 'boss' ? 2 : u.range > 1 ? 3 : 1; for (let n = 1; n < 7; n++) { const was = [h.u, h.v]; put(h, u.u + du * n, u.v + dv * n); if (n > 1 && W.FlatBattle.dist(h, u) > far) { put(h, ...was); break } } } /* a big one covers more than its own cell */ actor = u; target = h.id; u.hp = u.maxHp *= 60;
       run = type === 'mon' ? () => B.strike(u.id, h.id) : type === 'evolve' ? () => B.evolve(u.id) : async () => { await B.charge(u.id, 900); return B.boss(u.id, +sub || 0) };
     }
     else if (type === 'fx') { B.setWeapon('staff'); const self = ['heal', 'shield', 'parry'].includes(id); target = self ? h.id : foe(['sword', 'knife', 'blunt', 'rapier', 'spear'].includes(id) ? 1 : 3, 'wolf'); run = async () => { B.fx(id, target, h.id, { level: o.level, pose: self ? 'guard' : 'strike' }) } }
@@ -108,14 +108,14 @@
   /* ---------- the table of poses ---------- */
   async function takePoses(it, o, mine, cell) {
     const C = W.CheckClock, B = W.__SANDBOX, cv = W.document.getElementById('world'), h = await calm(), [type, id] = it.id.split(':'); let u = h;
-    if (type === 'ally') { put(h, mid.u - 4, mid.v - 4); u = unit(B.spawnAlly(id, mid.u, mid.v).id); if (o.weapon) u.weapon = o.weapon } else if (type === 'foe') { put(h, mid.u - 4, mid.v - 4); u = unit(B.spawnMon(id, mid.u, mid.v, 1).id) } else B.setWeapon(o.weapon || 'sword');
+    if (type === 'ally') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnAlly(id, mid.u, mid.v).id); if (o.weapon) u.weapon = o.weapon } else if (type === 'foe') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnMon(id, mid.u, mid.v, 1).id) } else B.setWeapon(o.weapon || 'sword');
     const armed = armedOf(u); B.aim([u.id], type === 'foe' ? 1.1 : 1.9);
     const set = (p, d) => { B.pose(u.id, p, d) };
     try {
     for (const d in DIRS) for (const p of ['idle', 'walk', 'windup', 'strike', 'guard', 'hit', 'down']) { set(p, d); await C.step(40) } await pictures();
     for (const d in DIRS) for (const [p, ms, name] of MOMENTS) {
       if (mine !== job) return; set('idle', d); await C.step(320); set(p, d); C.draw(); for (let e = ms; e > 0; e -= 80) await C.step(Math.min(80, e));
-      const wp = B.look(u.id)?.wp, k = cv.width / cv.clientWidth, side = 400 * k, x = (cv.width - side) / 2, y = (cv.height - side) / 2, at = q => q && { x: (q.x - x) / side, y: (q.y - y) / side };
+      const wp = B.look(u.id)?.wp, k = cv.width / cv.clientWidth, side = 400 * k, feet = B.screen(u.id), x = feet.x * k - side / 2, y = feet.y * k - side * .76, at = q => q && { x: (q.x - x) / side, y: (q.y - y) / side };
       cell({ dir: d, pose: p, ms, name, cv, x, y, side, bad: judgePose(p, wp, armed), wp: wp?.how === 'hand' ? { fist: at(wp.fist), tip: at(wp.tip) } : null });
     }
     } finally { B.pose(u.id, 'idle', 'SW'); await calm() }
@@ -223,7 +223,8 @@
   $('runAll').onclick = () => sweep(); $('find').oninput = drawList; $('again').onclick = () => { for (const k of primed) if (k.startsWith(S.item.key)) primed.delete(k); show() };
   $('copy').onclick = async () => { const t = report(); if (!t) return say('ยังไม่มีรายการที่ต้องแก้'); try { await navigator.clipboard.writeText(t); say('คัดลอกแล้ว วางส่งในแชตได้เลย') } catch (e) { say('เบราว์เซอร์ไม่ให้คัดลอก ลองคลิกที่หน้านี้แล้วกดอีกครั้ง') } };
   for (const id of ['weapon', 'dir', 'level']) $(id).onchange = show;
-  $('lead').onchange = () => { job++; stop(); busy('กำลังเปลี่ยนตัวเอก'); line = line.then(() => open($('lead').value)).then(show, e => busy('เปิดสนามรบไม่สำเร็จ', e.message)) };
+  $('lead').onchange = () => { job++; stop(); busy('กำลังเปลี่ยนตัวเอก'); line = line.then(() => open($('lead').value)).then(() => { show() }, e => busy('เปิดสนามรบไม่สำเร็จ', e.message)) };
+  $('cam').onchange = () => { const mine = ++job; stop(); line = line.then(async () => { if (mine !== job) return; const L = W.FieldLive; if (L?.on && L.mode !== $('cam').value) { L.view($('cam').value); for (let i = 0; i < 12; i++) await W.CheckClock.step(80) } }).then(() => { show() }) };
   $('marks').onchange = () => { if (S.item.tab === 'pose') { S.cells?.forEach(paint); side() } else see(S.at) };
   $('go').onclick = () => S.playing ? stop() : start(); $('prev').onclick = () => { stop(); see(S.at - 1) }; $('next').onclick = () => { stop(); see(S.at + 1) }; $('at').oninput = e => { stop(); see(+e.target.value) };
   document.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => mark(b.dataset.m) }); $('note').onchange = e => { const t = target(); if (!t?.key) return; MARK[t.key] = { m: MARK[t.key]?.m || 'fix', note: e.target.value.trim() }; NAMES[t.key] = t.name; keep(); side(); drawList() };

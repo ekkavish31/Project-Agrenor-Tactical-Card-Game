@@ -51,7 +51,7 @@ dialog h2{margin:0 0 8px;font-size:18px;color:#fff0c7}dialog p{margin:0 0 10px;l
 <script src="js/injury.js"></script>
 <script src="js/world-state.js"></script>
 <!-- v98.1523 · phase 2: the 2D village's people / quest / party / joystick code, answered by the 3D town (js/town3d/village-shim.js) -->
-<script src="js/only-3d.js?v=v98.1643"></script>
+<script src="js/only-3d.js?v=v98.1598"></script>
 <script>/* v98.1595 · the town waits for its 3D files and never goes back to the 2D village; what cannot be loaded or drawn is told by js/only-3d.js */
 Only3D.watch({done:function(){return !!window.__townDrawnAt},step:function(t){var e=document.getElementById('loadText');if(e)e.textContent=t},
  leave:parent!==window&&new URLSearchParams(location.search).get('town')?function(){parent.postMessage({source:'project-a-town',type:'action',id:'leave'},'*')}:null,leaveText:'กลับแผนที่โลก'});

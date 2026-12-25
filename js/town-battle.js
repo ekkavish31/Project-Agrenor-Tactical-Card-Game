@@ -329,7 +329,7 @@
     /* v98.244 · second layer: where the farthest move card in hand would take you */
     if (inspectU && (inspectU.hp <= 0 || !st.units.includes(inspectU))) inspectU = null; inspectMap = inspectU && !st.outcome ? FB.reach(st, inspectU, inspectU.move ?? 4) : null; inspectSync();
     /* v98.1078 · two layers: green = the best ONE walking step (a move card, or the emergency step) · yellow = the best TWO steps (two move cards, or a card + the emergency step) */
-    { const P = st.turn === 'hero' && FB.movePlan ? FB.movePlan(st) : null, a = FB.actor(st); farInfo = null; farMap = P?.one ? FB.reach(st, a, st.mp + P.one.move) : null; farMap2 = P?.two ? FB.reach(st, a, st.mp + P.two.move) : null } allyBar(); hudSync(); handSync() }
+    { const P = !PROBE && st.turn === 'hero' && FB.movePlan ? FB.movePlan(st) : null, a = FB.actor(st); farInfo = null; farMap = P?.one ? FB.reach(st, a, st.mp + P.one.move) : null; farMap2 = P?.two ? FB.reach(st, a, st.mp + P.two.move) : null } allyBar(); hudSync(); handSync() }
   /* ---------- camera director ----------
      cam = world point at the screen centre + zoom. Normal: frame both fighters (shifted right/up so the HUD and the hand don't cover them).
      Cinematic: push in on attacker + target. Shake and roll kick are added on top. */
@@ -833,7 +833,7 @@
   function queueSync() {
     const q = document.getElementById('fbQueue'); if (!q || !st) return;
     if (!q._wired) { q._wired = true; q.addEventListener('click', e => { const c = e.target.closest('.qc'); if (!c) return; const u = st.units.find(x => x.id === c.dataset.id); if (u) setInspect(u) }) }
-    if (st.outcome) { q.innerHTML = ''; return }
+    if (st.outcome || !st.units.some(u => u.hp > 0)) { q.innerHTML = ''; return }
     const list = FB.queue(st, 14).filter(u => !u.prop).slice(0, 9), act = actUnit && actUnit.hp > 0 ? actUnit : list[0], rest = list.filter(u => u !== act).slice(0, 8), chip = (u, on) => {
       const E = window.ElementWheel?.info(u.el), pct = Math.max(0, Math.min(100, u.hp / u.maxHp * 100)), side = u.side === 'monster' ? 'foe' : u === FB.hero(st) ? 'hero' : 'ally';
       const face = faceFor(u);
@@ -2296,7 +2296,7 @@
     if (!o.aw) { if (PAINTED[u.key]) u._wp = { how: 'painted', pose: u.pose, dir: u.dir }; return }
     const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
     const fist = [A.hx ?? A.x, A.hy ?? A.y], long = o.stance || o.wk === 'staff' || o.wk === 'spear', along = k => [fist[0] + Math.sin(r) * L * k, fist[1] - Math.cos(r) * L * k], reach = long ? [-.4, -.2, 0, .2, .4, .6] : [0];   /* a shaft is held somewhere along its length */
-    u._wp = { how: 'hand', pose: u.pose, dir: u.dir, wk: o.wk, fist: px(...fist), tip: px(A.x + Math.sin(r) * L, A.y - Math.cos(r) * L), on: o.img ? reach.some(k => PROBE.body(o.img, o.flip ? 1 - along(k)[0] : along(k)[0], along(k)[1])) : null };
+    u._wp = { how: 'hand', pose: u.pose, dir: u.dir, wk: o.wk, fist: px(...fist), tip: px(A.x + Math.sin(r) * L, A.y - Math.cos(r) * L), on: o.img && !o.live /* the living stance draws the arm that holds the weapon by itself */ ? reach.some(k => PROBE.body(o.img, o.flip ? 1 - along(k)[0] : along(k)[0], along(k)[1])) : null };
   }
   function notePalm(g, u, o) {
     if (PROBE) probeHold(g, u, o);
@@ -2343,7 +2343,7 @@
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
     const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: (atk.keyBase || atk.name) + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
-    notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, stance: !!stW, wk: u.weapon, img: i, flip: !!f.flipImage });
+    notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, stance: !!stW, live: !!live, wk: u.weapon, img: i, flip: !!f.flipImage });
     jobAura(g, u, p, size, t, false);
     if (stW) window.HeroStances.drawUnder(g, stance, stW, W, size, heldLeft, heldTop);
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
