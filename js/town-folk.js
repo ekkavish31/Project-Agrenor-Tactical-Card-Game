@@ -1,4 +1,4 @@
-/* v98.1640 · TOWN FOLK — the unnamed townspeople of Fernvale and Tal'Chor's towns. Nobody has a finished picture: the game puts each one together from parts (js/town-folk-kit.js).
+/* v98.1643 · TOWN FOLK — the unnamed townspeople of Fernvale and Tal'Chor's towns. Nobody has a finished picture: the game puts each one together from parts (js/town-folk-kit.js).
    A person = a recipe: body · head · dress colour · hair colour · scarf colour. PAIRS = the body + head pairs that were looked at and fit; never put a body and a head together that are not in this list.
    WOMEN and MEN take turns in PAIRS. VARIANTS = the same people in other colours, one variant per town, so towns do not look alike. Variant 0 = the colours Arze approved (Fernvale). Within a map nobody shares a body + head pair.
    To add a person: a new line in PAIRS (after looking at it), new parts with tools/characters/townsfolk/ (kit.py = women, men.py = men). Rules from Arze: women pale, a little pastel, never grey-black · men dark but faded, never bright or pastel, and skin, hair and hats varied so they do not look like the main characters · every new main NPC also gives its body and head · never Vera's head · short necks (seam = how far the head is moved, in pixels).
@@ -17,7 +17,12 @@
     { body: 'tess', head: 'hilda', dress: 'butter', hair: 'brown' },
     { body: 'ella', head: 'may', dress: 'teal', hair: 'umber', scarf: 'cream', seam: [0, 4] },
     { body: 'mother', head: 'ella', dress: 'lilac', hair: 'raven', scarf: 'straw', seam: [-1, 6] },
-    { body: 'mira', head: 'ash', dress: 'salmon', hair: 'ginger', scarf: 'mint' }
+    { body: 'mira', head: 'ash', dress: 'salmon', hair: 'ginger', scarf: 'mint' },
+    { body: 'hilda', head: 'marta', dress: 'rose', scarf: 'cream', seam: [0, 3] },
+    { body: 'ella', head: 'ash', dress: 'lilac', hair: 'brown', scarf: 'cream', seam: [0, 3] },
+    { body: 'mother', head: 'mira', dress: 'sage', hair: 'black', scarf: 'straw', seam: [0, 6] },
+    { body: 'mira', head: 'hilda', dress: 'blue', hair: 'chestnut' },
+    { body: 'tess', head: 'ella', dress: 'peach', hair: 'umber', scarf: 'mint', seam: [0, 3] }
   ];
   const MEN = [   /* tone = skin; scarf = hat */
     { body: 'joe', head: 'berg-shaved', dress: 'stone', tone: 'tan', hair: 'm-dark' },
@@ -33,13 +38,13 @@
     { body: 'shep', head: 'gus', dress: 'slate', tone: 'tan', hair: 'm-ginger' },
     { body: 'ken', head: 'shep', dress: 'stone', tone: 'tan', hair: 'm-brown' }
   ];
-  const PAIRS = MEN.flatMap((m, i) => WOMEN[i] ? [WOMEN[i], m] : [m]);
+  const PAIRS = WOMEN.flatMap((w, i) => MEN[i] ? [w, MEN[i]] : [w]);
   const DRESS = ['blue', 'mint', 'rose', 'lavender', 'peach', 'sage', 'butter', 'teal', 'lilac', 'salmon'], HAIR = ['gold', 'chestnut', 'brown', 'copper', 'umber'], SCARF = ['cream', 'straw', 'sky', 'pink', 'mint'], VARIANTS = 4;
   const CLOTH_M = ['navy', 'olive', 'umberc', 'forest', 'wine', 'slate', 'ochre', 'rust', 'petrol', 'stone'], HAIR_M = ['m-dark', 'm-brown', 'm-auburn', 'm-black'], TONE = ['tan', 'olive', 'ruddy', 'brown', 'deep'], HAT_M = ['slate', 'umberc', 'stone', 'olive', 'navy'];
   const man = (P, p, v) => ({ ...P, dress: CLOTH_M[(p + v * 3) % CLOTH_M.length], tone: TONE[(p + v * 2) % TONE.length], ...(P.hair && !['m-grey', 'm-ash'].includes(P.hair) ? { hair: HAIR_M[(p + v) % HAIR_M.length] } : {}), ...(P.scarf ? { scarf: HAT_M[(p + v) % HAT_M.length] } : {}) });
   const recipe = (p, v) => { const P = PAIRS[p], i = (P.tone ? MEN : WOMEN).indexOf(P); return !v ? P : P.tone ? man(P, i, v) : { ...P, dress: DRESS[(i + v * 3) % DRESS.length], ...(P.hair && !['raven', 'black'].includes(P.hair) ? { hair: HAIR[(i + v * 2) % HAIR.length] } : {}), ...(P.scarf ? { scarf: SCARF[(i + v) % SCARF.length] } : {}) } };
   const LOOKS = Array.from({ length: VARIANTS * PAIRS.length }, (_, i) => ({ id: `kit${Math.floor(i / PAIRS.length)}-${i % PAIRS.length + 1}`, size: 'folkkit', recipe: recipe(i % PAIRS.length, Math.floor(i / PAIRS.length)) }));   /* size = key of the size factor in js/character-scale-adjust-data.js */
-  const COUNT = { fernvale: 22, village: 16, town: 18, city: 20 };   /* people per map · never more than PAIRS · js/town3d/actors3d.js draws at most 48 characters on the screen at once */
+  const COUNT = { fernvale: 27, village: 16, town: 18, city: 20 };   /* people per map · never more than PAIRS · js/town3d/actors3d.js draws at most 48 characters on the screen at once */
   const LINES = {
     morning: ['สวัสดีตอนเช้า', 'สายแล้ว ๆ', 'ขนมปังร้อน ๆ หอมจัง'],
     day: ['ขอทางหน่อยจ้า!', 'วันนี้อากาศดีจัง', 'ลืมซื้อเกลืออีกแล้ว', 'เดี๋ยวแวะน้ำพุก่อน', 'ใครเห็นแมวข้าบ้าง?', 'วันนี้คนเยอะจริง ๆ'],
