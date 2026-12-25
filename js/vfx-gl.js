@@ -12,7 +12,7 @@
   const url = path => { if (!SRC) return path; const u = new URL('../' + path, SRC), v = new URL(SRC).searchParams.get('v'); if (v) u.searchParams.set('v', v); return u.href };
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) };
   const VERT = 'attribute vec2 a;varying vec2 v_uv;void main(){v_uv=(a+1.)*.5;gl_Position=vec4(a,0.,1.);}';
-  let gl = null, glc = null, failed = false, noiseTex = null, buf = null, stage = null, sg = null, stage2 = null, sg2 = null, GW = 0, GH = 0;
+  let gl = null, glc = null, failed = false, noiseTex = null, buf = null, stage = null, sg = null, stage2 = null, sg2 = null, GW = 0, GH = 0, fitAt = 0;
   const images = {}, texs = {}, progs = [];
   function init() {
     if (gl || failed) return !!gl;
@@ -20,7 +20,7 @@
       glc = document.createElement('canvas'); glc.width = glc.height = 256;
       gl = glc.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
       if (!gl) throw Error('no webgl');
-      glc.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; progs.forEach(p => p.p = null); for (const k in texs) delete texs[k]; noiseTex = null; buf = null });
+      glc.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; progs.forEach(p => p.p = null); for (const k in texs) delete texs[k]; noiseTex = null; buf = null; glowOff(); sprayP = null });
       stage = document.createElement('canvas'); sg = stage.getContext('2d'); stage2 = document.createElement('canvas'); sg2 = stage2.getContext('2d');
       GW = GH = 256;
     } catch (_) { failed = true; gl = null; return false }
@@ -51,6 +51,90 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
     }
   }
+  /* ---------------------------------------------------------------- LIGHT THAT SPREADS (v98.1656) ----------------------------------------------------------------
+     While VfxGL.mood is set (js/town-battle.js fxDraw: {k: strength by the level of the spell, hue: colour of the element}) the finished picture of an effect goes through a real glow:
+     what the effect added over the scene is taken at a quarter of the size, blurred near and wide, and laid back. Without a mood (status auras, menus) nothing changes and nothing is paid. */
+  const GLOW = { fail: false, set: null };
+  const POST = `precision mediump float;varying vec2 v_uv;uniform sampler2D u_src;uniform sampler2D u_bg;uniform vec2 u_part;uniform vec2 u_px;\n`;
+  const pass = (frag, name) => ({ frag: POST + frag, loc: {}, p: null, name });
+  const PASS = {
+    /* u_part = the used corner of the picture it reads */
+    pick: pass(`uniform vec3 u_hue;void main(){vec2 u=v_uv*u_part;vec3 s=vec3(0.);
+ for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 c=texture2D(u_src,min(u+o*u_px,u_part-u_px)).rgb,d=c-texture2D(u_bg,v_uv).rgb;float m=max(d.r,max(d.g,d.b));s+=c*u_hue*smoothstep(.10,.62,m);}
+ s*=.25;float l=dot(s,vec3(.3,.55,.15));gl_FragColor=vec4(max(vec3(0.),mix(vec3(l),s,1.35)),1.);}`),
+    blur: pass(`void main(){vec2 u=v_uv*u_part,top=u_part-abs(u_px)*.5;vec3 c=texture2D(u_src,u).rgb*.196;
+ c+=(texture2D(u_src,clamp(u+u_px*1.41,vec2(0.),top)).rgb+texture2D(u_src,clamp(u-u_px*1.41,vec2(0.),top)).rgb)*.297;
+ c+=(texture2D(u_src,clamp(u+u_px*3.29,vec2(0.),top)).rgb+texture2D(u_src,clamp(u-u_px*3.29,vec2(0.),top)).rgb)*.094;
+ c+=(texture2D(u_src,clamp(u+u_px*5.18,vec2(0.),top)).rgb+texture2D(u_src,clamp(u-u_px*5.18,vec2(0.),top)).rgb)*.0103;gl_FragColor=vec4(c,1.);}`),
+    /* near and wide glow over the picture; the light that is already full stays as it is, the colour of the added light is a little deeper · u_edge: sides where the window ends inside the screen */
+    lay: pass(`uniform sampler2D u_near;uniform sampler2D u_wide;uniform vec2 u_pn;uniform vec2 u_pw;uniform float u_k;uniform vec4 u_edge;uniform vec3 u_hue;uniform sampler2D u_mask;uniform float u_hasMask;uniform float u_add;
+void main(){vec3 c=texture2D(u_src,v_uv*u_part).rgb,b=texture2D(u_bg,v_uv).rgb,n=texture2D(u_near,v_uv*u_pn).rgb,w=texture2D(u_wide,v_uv*u_pw).rgb;
+ vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.16),vec4(v_uv.x,1.-v_uv.x,v_uv.y,1.-v_uv.y)),u_edge);float in_=e.x*e.y*e.z*e.w;
+ n=n/(1.+n*.9);w=w/(1.+w*1.6);vec3 g=(n*.50+w*.80)*u_k;
+ /* where everything around is already bright the eye closes a little: white-out turns back into the colour of the element and its drawing shows */
+ float full=smoothstep(.12,.36,max(w.r,max(w.g,w.b))),lit=max(c.r-b.r,max(c.g-b.g,c.b-b.b));
+ float core=smoothstep(.30,.62,max(n.r,max(n.g,n.b))-.55*max(w.r,max(w.g,w.b)));c=mix(c,c*mix(vec3(.92),u_hue*u_hue,.60),full*smoothstep(.05,.4,lit)*(1.-.75*core));g*=(1.-.50*full)*(1.-.60*texture2D(u_mask,v_uv).a*u_hasMask);   /* the glow stays off the body: the one who is hit is seen */
+ float add=clamp(max(c.r-b.r,max(c.g-b.g,c.b-b.b))*1.6,0.,1.),l=dot(c,vec3(.3,.55,.15));
+ c=max(vec3(0.),mix(vec3(l),c,1.+.20*add*u_k));c+=g*(1.-c*.80);float hi=max(c.r,max(c.g,c.b));if(hi>1.)c=mix(c/hi,vec3(1.),min(.30,(hi-1.)*.30));gl_FragColor=vec4(u_add>.5?max(c-b,0.)*in_:mix(b,c,in_),1.);}`)
+  };
+  function glowOff() { GLOW.set = null; for (const k in PASS) { PASS[k].p = null; PASS[k].loc = {} } }
+  function glowOn(w, h) {
+    if (GLOW.fail || root.BattlePolish?.quality === 'low') return null;
+    let S = GLOW.set; if (S && S.w === GW && S.h === GH) return S;
+    try {
+      if (S) for (const b of S.all) { gl.deleteFramebuffer(b.fb); gl.deleteTexture(b.tex) }
+      const board = (w, h) => { const tex = texture(4, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw Error('glow'); return { tex, fb, w, h } };
+      const q = (n, d) => Math.max(4, Math.ceil(n / d)); S = { w: GW, h: GH, full: board(GW, GH), a: board(q(GW, 4), q(GH, 4)), b: board(q(GW, 4), q(GH, 4)), c: board(q(GW, 16), q(GH, 16)), d: board(q(GW, 16), q(GH, 16)) }; S.all = [S.full, S.a, S.b, S.c, S.d];
+      for (const k in PASS) if (!PASS[k].p) link(PASS[k]); return GLOW.set = S;
+    } catch (_) { GLOW.fail = true; GLOW.set = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); return null }
+  }
+  function shine(S, w, h, mood, edge, hasMask, add) {
+    const part = (b, d) => [Math.ceil(w / d) / b.w, Math.ceil(h / d) / b.h], full = [w / S.full.w, h / S.full.h];
+    const go = (P, src, sp, to, d, px, more) => {
+      gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fb : null); gl.viewport(0, 0, to ? Math.ceil(w / d) : w, to ? Math.ceil(h / d) : h);
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform1i(uni(P, 'u_src'), 4); gl.uniform1i(uni(P, 'u_bg'), 0); gl.uniform2f(uni(P, 'u_part'), ...sp); gl.uniform2f(uni(P, 'u_px'), ...px); more?.(P);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); const al = gl.getAttribLocation(P.p, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    const pn = part(S.a, 4), pw = part(S.c, 16), hue = mood.hue || [1, 1, 1];
+    go(PASS.pick, S.full, full, S.a, 4, [1 / S.full.w, 1 / S.full.h], P => gl.uniform3f(uni(P, 'u_hue'), ...hue));
+    go(PASS.blur, S.a, pn, S.b, 4, [1 / S.a.w, 0]); go(PASS.blur, S.b, pn, S.a, 4, [0, 1 / S.a.h]);
+    go(PASS.blur, S.a, pn, S.d, 16, [2 / S.a.w, 0]); go(PASS.blur, S.d, pw, S.c, 16, [0, 1.2 / S.c.h]); go(PASS.blur, S.c, pw, S.d, 16, [1.6 / S.c.w, 0]);
+    go(PASS.lay, S.full, full, null, 1, [0, 0], P => { gl.uniform3f(uni(P, 'u_hue'), ...hue); gl.uniform1i(uni(P, 'u_mask'), 3); gl.uniform1f(uni(P, 'u_hasMask'), hasMask ? 1 : 0); gl.uniform1f(uni(P, 'u_add'), add ? 1 : 0); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, S.a.tex); gl.uniform1i(uni(P, 'u_near'), 5); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, S.d.tex); gl.uniform1i(uni(P, 'u_wide'), 6); gl.uniform2f(uni(P, 'u_pn'), ...pn); gl.uniform2f(uni(P, 'u_pw'), ...pw); gl.uniform1f(uni(P, 'u_k'), mood.k); gl.uniform4f(uni(P, 'u_edge'), ...edge) });
+  }
+  /* ---------------------------------------------------------------- SPARKS (v98.1656) ----------------------------------------------------------------
+     o.spray (a list, all in one pass): hundreds of sparks thrown out of one point, each a small quad placed by the graphics card (the older sparks are loops over every pixel: 78 of them cost more than 300 of these).
+     They fly in the space of the field (x, height, depth), fall, touch the ground and skid, and those that fly away from the viewer pass behind the body.
+     {n, t: seconds since the burst, at: [x, height] of the point, fly: [out, up, pull down, drag], look: [size, life s, streak, shape], aim: [x, depth, how much], late: seconds over which the last ones start, pal: {u_deep, u_mid, u_hot}, k: brightness, seed}
+     shape: 0 spark · 1 cut splinter that turns and glints · 2 drop · 3 ember that wavers and rises */
+  const MANY = 420; let sprayP = null, sprayB = null;
+  const SPRAY_V = `attribute vec3 v;uniform vec2 u_size,u_off,u_feet,u_at;uniform float u_t,u_late,u_seed;uniform vec4 u_fly,u_look;uniform vec3 u_aim;varying vec2 q,scr;varying float age,id,back;
+float h(float n){return fract(sin((v.x+1.)*n+u_seed*61.7)*43758.5453);}
+void main(){float r=h(3.17),late=h(8.31);late=late*late*u_late,id=r;float life=u_look.y*(.35+.95*h(5.71)*h(9.13)+.25*r),a=u_t-late;age=a/life;q=v.yz;back=0.;scr=vec2(0.);if(a<=0.||age>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ float an=h(1.93)*6.2832,sp=u_fly.x*(.25+1.1*h(7.77)*h(2.41)+.35*r),k=u_fly.w;vec3 d=vec3(cos(an),0.,sin(an));d.xz=mix(d.xz,normalize(u_aim.xy+.0001)*(.55+.9*h(4.4))+d.xz*.42,u_aim.z);
+ vec3 s=vec3(d.x*sp,u_fly.y*(h(6.13)*1.5-.22),d.z*sp);float e=(1.-exp(-k*a))/k,f=exp(-k*a);vec3 p=vec3(0.,u_at.y,0.)+s*e;p.y-=.5*u_fly.z*a*a;vec3 now=s*f;now.y-=u_fly.z*a;
+ if(p.y<0.){p.y=min(abs(p.y)*.22,16.*(1.-age));now.y*=-.2;now.xz*=.5;}
+ if(u_look.w>2.5){p.x+=sin(a*(3.+4.*r)+r*40.)*14.*a;p.y+=0.;}
+ vec2 c=u_feet+vec2(u_at.x+p.x,p.z*.42-p.y),m=vec2(now.x,now.z*.42-now.y);back=step(p.z,-8.);
+ float z=u_look.x*(.45+1.25*h(3.9)*h(2.2))*(1.-.45*age),L=length(m);vec2 ax=L>1.?m/L:vec2(0.,1.),nx=vec2(-ax.y,ax.x);vec2 o;
+ if(u_look.w>.5&&u_look.w<1.5){float w=a*(4.+16.*r)+r*40.;o=mat2(cos(w),sin(w),-sin(w),cos(w))*(q*vec2(.55+.45*abs(sin(w*.7)),1.7)*z*1.5);}
+ else o=nx*q.x*z*1.6+ax*q.y*(z*1.6+min(L*.5*u_look.z,190.));
+ c+=o;vec2 uv=(c-u_off)/u_size;scr=vec2(uv.x,1.-uv.y);gl_Position=vec4(uv.x*2.-1.,1.-uv.y*2.,0.,1.);}`;
+  const SPRAY_F = `precision highp float;varying vec2 q,scr;varying float age,id,back;uniform sampler2D u_mask;uniform float u_hasMask,u_k;uniform vec4 u_look;uniform vec3 u_deep,u_mid,u_hot;
+void main(){float hide=1.-texture2D(u_mask,scr).a*u_hasMask*mix(.25,1.,back),o,hot;
+ if(u_look.w>.5&&u_look.w<1.5){float d=abs(q.x)+abs(q.y);o=(1.-smoothstep(.80,1.,d));hot=.35+.65*step(0.,q.x)+.5*exp(-d*5.);}
+ else{float w=exp(-q.x*q.x*5.5),head=smoothstep(-1.,.75,q.y)*(1.-smoothstep(.75,1.,q.y));o=w*head;hot=exp(-q.x*q.x*30.)*smoothstep(.1,.8,q.y);if(u_look.w>1.5&&u_look.w<2.5)hot=hot*.7+.2;if(u_look.w>2.5){o=exp(-dot(q,q)*4.);hot=exp(-dot(q,q)*16.);}}
+ float die=1.-age;die*=die<.0?0.:1.;float fl=u_look.w>2.5?.6+.4*sin(age*30.+id*90.):1.;vec3 c=mix(mix(u_deep,u_mid,smoothstep(0.,.55,die)),u_hot,clamp(hot*smoothstep(.15,.8,die),0.,1.));gl_FragColor=vec4(c*o*u_k*smoothstep(0.,.35,die)*fl*hide*smoothstep(0.,.03,min(min(scr.x,1.-scr.x),min(scr.y,1.-scr.y))),1.);}`;
+  function spray(S, size, off, fx, fy, hasMask) {
+    if (!sprayP) {
+      const P = { loc: {} }, p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, SPRAY_V)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, SPRAY_F)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); P.p = p;
+      const d = new Float32Array(MANY * 18); for (let i = 0; i < MANY; i++) [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]].forEach((c, j) => d.set([i, ...c], (i * 6 + j) * 3)); sprayB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sprayB); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); sprayP = P;
+    }
+    const P = sprayP; gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, sprayB); const al = gl.getAttribLocation(P.p, 'v'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 3, gl.FLOAT, false, 0, 0);
+    gl.uniform1i(uni(P, 'u_mask'), 3); gl.uniform1f(uni(P, 'u_hasMask'), hasMask ? 1 : 0); gl.uniform2f(uni(P, 'u_size'), ...size); gl.uniform2f(uni(P, 'u_off'), ...off); gl.uniform2f(uni(P, 'u_feet'), fx, fy);
+    gl.uniform2f(uni(P, 'u_at'), ...S.at); gl.uniform4f(uni(P, 'u_fly'), ...S.fly); gl.uniform4f(uni(P, 'u_look'), ...S.look); gl.uniform3f(uni(P, 'u_aim'), ...(S.aim || [0, 0, 0])); for (const [k, v] of Object.entries({ u_t: S.t, u_late: S.late || 0, u_seed: S.seed || 0, u_k: S.k ?? 1 })) gl.uniform1f(uni(P, k), v);
+    for (const k of ['u_deep', 'u_mid', 'u_hot']) gl.uniform3f(uni(P, k), ...S.pal[k].slice(0, 3));
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, Math.min(MANY, Math.round(S.n)) * 6); gl.disable(gl.BLEND);
+  }
   function make(def) {
     const P = { frag: def.frag, atlas: def.atlas, p: null, loc: {}, atlasTex: null, atlasOf: null, broken: false };
     if (def.atlas && typeof Image !== 'undefined') try { image(def.atlas) } catch (e) { }   /* v98.1455 §46 · start loading the atlas now (this file is loaded when a battle opens), so the first fire spell already has its flames */
@@ -68,7 +152,9 @@
         x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(cvs.width, x1); y1 = Math.min(cvs.height, y1);
         const cwid = x1 - x0, chei = y1 - y0; if (cwid < 8 || chei < 8) return true;
         const res = Math.min(o.res || 1, Math.sqrt(520000 / (cwid * chei)), 2.2), w = Math.max(8, Math.round(cwid * res)), h = Math.max(8, Math.round(chei * res));
-        if (w > GW || h > GH || (GW > 2 * w + 64 && GH > 2 * h + 64)) { GW = Math.ceil(w / 32) * 32; GH = Math.ceil(h / 32) * 32; glc.width = GW; glc.height = GH }
+        /* several effects of different sizes share this canvas in one frame: it grows at once and shrinks only after two seconds without a large one (resizing twice a frame cost more than the effects) */
+        const tick = performance.now(); if (GW <= 2 * w + 64 || GH <= 2 * h + 64) fitAt = tick;
+        if (w > GW || h > GH || tick - fitAt > 2000) { GW = Math.ceil(Math.max(w, tick - fitAt > 2000 ? 0 : GW) / 32) * 32; GH = Math.ceil(Math.max(h, tick - fitAt > 2000 ? 0 : GH) / 32) * 32; glc.width = GW; glc.height = GH; fitAt = tick }
         if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h }
         sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cvs, x0, y0, cwid, chei, 0, 0, w, h);
         shared(); gl.useProgram(P.p);
@@ -87,6 +173,7 @@
           if (!P.atlasTex || P.atlasOf !== images[P.atlas]) { P.atlasTex = texture(2, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[P.atlas]); P.atlasOf = images[P.atlas] }
           gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, P.atlasTex);
         }
+        const mood = root.VfxGL.mood, glow = mood && glowOn(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, glow ? glow.full.fb : null);
         gl.viewport(0, 0, w, h);
         gl.bindBuffer(gl.ARRAY_BUFFER, buf); const al = gl.getAttribLocation(P.p, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
         gl.uniform1i(uni(P, 'u_bg'), 0); gl.uniform1i(uni(P, 'u_noise'), 1); gl.uniform1i(uni(P, 'u_flames'), 2);
@@ -99,7 +186,9 @@
         for (const k in o.u) gl.uniform1f(uni(P, k), o.u[k]);
         for (const k in o.vec4 || {}) gl.uniform4fv(uni(P, k), o.vec4[k]);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;
+        for (const S of o.spray || []) if (S) spray(S, [sizeX, sizeY], [offX, offY], F.x / s, F.y / s, hasMask);
+        if (glow) shine(glow, w, h, mood, [minX * s * m.a + m.e < x0 ? 0 : 1, maxX * s * m.a + m.e > x1 ? 0 : 1, maxY * s * m.d + m.f > y1 ? 0 : 1, minY * s * m.d + m.f < y0 ? 0 : 1], hasMask, o.add);
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = glow && o.add ? 'lighter' : 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;   /* o.add: only the light is laid over, so the scene keeps its full sharpness under a small, cheap picture */
         g.drawImage(glc, 0, GH - h, w, h, x0, y0, cwid, chei); g.restore();
         return true;
       } catch (err) { P.broken = true; try { console.warn('VfxGL', err.message || err) } catch (_) { } return false }
@@ -290,13 +379,13 @@ void main(){
   bg=vec3(texture2D(u_bg,v_uv-deflect*1.17).r,texture2D(u_bg,v_uv-deflect).g,
           texture2D(u_bg,v_uv-deflect*.80).b);
   float glint=(.45+.55*pow(abs(dot(normal,vec2(.81,-.58))),3.));
-  sum+=vec3(1.38,.50,.17)*pressure*glint;
+  sum+=vec3(.62,.22,.07)*pressure*glint;
  }
  if(elapsed>=0.){
   // Preserve masonry and figure detail in the broad orange bounce.
   vec2 lightQ=(px-target-vec2(0.,40.*size))/(vec2(378.,257.)*size);
   float light=bell(lightQ)*(.84*exp(-elapsed*5.4)+.23*exp(-elapsed*2.4));
-  bg=bg*(1.+vec3(2.9,1.0,.11)*light)+vec3(.64,.145,.021)*light;
+  bg=bg*(1.+vec3(1.75,.62,.08)*light)+vec3(.17,.040,.006)*light;   // v98.1656 · less of a wash: the ground is lit, the fire keeps its shape against it
  }
  if(elapsed>=0.&&elapsed<1.25&&abs(px.x-target.x)<270.*size&&px.y>target.y-235.-45.*size&&px.y<target.y+160.+40.*size+190.*max(0.,size-1.)){
   // Back-to-front depth layers. Rising floor pockets and airborne ejecta share
@@ -352,7 +441,7 @@ void main(){
   float radius=charge>.5?mix(3.,13.,ch)*sqrt(u_ball/2.1):13.;
   vec2 q=(px-center)/radius;
   // All flight geometry is evaluated in distance from the palm, including the soft ends.
-  vec2 dir=normalize(target-caster),normal=vec2(-dir.y,dir.x);
+  vec2 dir=normalize(target-caster+vec2(.0001,0.)),normal=vec2(-dir.y,dir.x);
   float fromPalm=plane(px-caster,dir),traveled=length(center-caster);
    float big=flight>.5?u_ball:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger (level 2), so the shot reads at battle zoom */
   float lag=(traveled-fromPalm)/big,side=dot(px-center,normal)/big;
@@ -492,13 +581,13 @@ void main(){
   float edge=fbm(vec3(q*3.8,elapsed*4.));
   float white=1.-smoothstep(.53,1.23,length(q)+(edge-.5)*.40);
   sum+=vec3(7.4,4.5,2.3)*white*flash*min(1.,1.18/size);   /* v98.1542 · was (13,10,7.8): warmer and a little lower, the figure stays readable */
-  sum+=vec3(3.5,.62,.095)*bell(q*.52)*exp(-elapsed*10.);
+  sum+=vec3(1.9,.36,.055)*bell(q*.95)*exp(-elapsed*10.);   // v98.1656 · round the hit only: the whole field was orange
   float down=sat((px.y-target.y)/(floorAt.y-target.y));
   vec2 axis=vec2((px.x-target.x)/(32.+41.*down),0.);
   float bridge=bell(axis*1.55)*smoothstep(0.,.22,down)*(1.-smoothstep(.94,1.07,(px.y-target.y)/141.));
   sum+=vec3(5.2,2.1,.45)*bridge*exp(-elapsed*13.);
   vec2 reflected=(px-floorAt)/vec2(230.*size,72.*size);
-  bg+=vec3(1.7,.39,.06)*bell(reflected)*exp(-elapsed*7.);
+  bg*=1.+vec3(1.5,.42,.05)*bell(reflected)*exp(-elapsed*7.);
  }
  vec2 floorP=(px-vec2(lightPos.x,lightPos.y+141.))/vec2(145.,47.);
  bg+=vec3(.58,.18,.022)*exp(-dot(floorP,floorP)*1.8)*intensity;
@@ -616,6 +705,6 @@ void main(){
   }
   /* v98.1544 · where a spell gathers and leaves from: the hand (or staff head) of the caster's drawn picture, given by the battle as e.palm · without one (a monster, a preview page) the chest, as before */
   const palmOf = (e, a, cw) => e.palm || { x: a.x, y: a.y - cw * .65 };
-  root.VfxGL = { make, palmOf, ready: () => init() };
+  root.VfxGL = { make, palmOf, mood: null, ready: () => init(), check: () => !GLOW.fail };
   root.FireballGL = { BLACK, draw, ready: () => FB.ready(), timing, TIMING: timing(2) };
 })(globalThis);

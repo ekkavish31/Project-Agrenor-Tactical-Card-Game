@@ -518,23 +518,6 @@ def rush(d, f0, f1, g=1.):   # the wave that runs out over the ground
     n = int(d * SR); t = t_of(d); return sweep_noise(n, f0, f1, .45) * np.minimum(1, t / .03) * np.exp(-t * 3 / d) * g
 def drawn(d, g=1.):          # power drawn in: grows and is cut off at the release
     n = int(d * SR); k = np.arange(n) / n; return (sweep_noise(n, 120, 900, .5) * k ** 2.2 + lp(noise(n), 110) * k * .9) * np.minimum(1, (1 - k) * 30) * g
-def lv3():
-    out = np.zeros(int(2.4 * SR)); H = .80
-    put(out, boom(95, 38, .9), H); put(out, rush(.9, 900, 180), H + .03, .5); finish(room(out, .2, 1.1), 'lv3', .62)
-def lv4():
-    out = np.zeros(int(3.6 * SR)); H = 1.04; E = H + 1.05
-    put(out, drawn(.78), 0, .7); put(out, boom(105, 32, 1.3), H, 1.1); put(out, rush(1.1, 1000, 150), H + .03, .5)
-    n = int(1.05 * SR); w = np.arange(n) / SR; put(out, band(noise(n), 140, 700) * (.55 + .45 * np.sin(2 * np.pi * 5.2 * w)) * np.minimum(1, w / .2), H + .08, .42)   # the turning shape
-    put(out, boom(85, 34, 1.2), E, .8); put(out, rush(1.1, 1400, 200), E + .02, .5); finish(room(out, .26, 1.5), 'lv4', .72)
-def lv5():
-    out = np.zeros(int(4.6 * SR)); H = 1.30; E = H + 1.5
-    put(out, drawn(.80), 0, .6); n = int(.5 * SR); k = np.arange(n) / n
-    put(out, sweep_noise(n, 2600, 320, .3) * k ** 1.6 * 1.3 + lp(noise(n), 160) * k ** 2, .80, .9)   # it falls from the sky
-    put(out, boom(120, 27, 1.9), H, 1.35); put(out, boom(60, 24, 2.2), H + .06, .7); put(out, rush(1.4, 1100, 120), H + .03, .6)
-    n = int(1.6 * SR); w = np.arange(n) / SR; put(out, lp(noise(n), 190) * np.exp(-w * .9) * np.minimum(1, w / .08), H + .1, .9)
-    for j in range(8): put(out, boom(150 + 12 * j, 60, .42), H + .28 + .135 * j, .34)                 # what breaks out of the ground, one after another
-    put(out, boom(95, 30, 1.6), E, 1.0); put(out, rush(1.4, 1600, 180), E + .02, .55); finish(room(out, .3, 1.9), 'lv5', .82)
-
 # ------------------------------------------------------------ THE SIGNATURE MOVES (v98.1562), on the clock of js/vfx-sig-gl.js TIME
 def swish(d, f0, f1, g=1.):   # a blade through the air: rises fast, thins out
     n = int(d * SR); k = np.arange(n) / n; return (sweep_noise(n, f0, f1, .35) + .35 * hp(noise(n), 5200)) * np.minimum(1, k * 9) * np.exp(-k * 4.6) * g
@@ -588,17 +571,78 @@ def allies():   # the weapon companions' signature skills, on the clock of js/vf
     for j in range(5): n = int(.13 * SR); k = np.arange(n) / SR; put(out, band(np.sign(np.sin(6.283 * (62 + 9 * j) * k * (1 + .5 * k))) * np.sin(3.1416 * np.arange(n) / n), 250, 1500), H + .35 + .20 * j, .10)
     finish(room(out, .18, .9), 'ally-snare', .74)
 
+# ------------------------------------------------------------ THE WEIGHT OF A HIT (v98.1656): imp-<element>.mp3 starts ON the contact (t = 0) and is laid over the element's recording by Sfx.strike (js/sfx.js), louder and lower
+# with the level; lv1 – lv5 lie under both from the start of the spell. Every one is built in layers: a click that is over in 4 ms, a body that falls in pitch, the matter of the element, a wide tail.
+def drive(x, k=1.6):   # presses the peaks together, so a short blow is heard as loud as it is
+    return np.tanh(x / (np.abs(x).max() + 1e-9) * k)
+def master(x, name, peak=.92, k=1.6, wet=.22, rt=1.1):   # the blow in the middle, the room to both sides
+    x = drive(x, k); n = int(rt * SR); out = []
+    for _ in range(2):
+        ir = noise(n) * np.exp(-np.arange(n) / SR / (rt / 5.5)); ir = hp(lp(ir, 6200), 140); ir[:int(.006 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum()) + 1e-9; out.append(x + signal.fftconvolve(x, ir)[:len(x)] * wet * 1.6)
+    st = np.stack(out, 1); f = int(.06 * SR); st[-f:] *= np.linspace(1, 0, f)[:, None]; st = st / np.abs(st).max() * peak
+    tmp = f'/tmp/{name}.raw'; (st * 32767).astype(np.int16).tofile(tmp); path = os.path.join(os.path.dirname(__file__), '..', 'assets', 'audio', 'sfx', 'vfx', name + '.mp3')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', tmp, '-codec:a', 'libmp3lame', '-b:a', '112k', path], check=True); print(name, round(len(x) / SR, 2), 's', os.path.getsize(path) // 1024, 'KB')
+def click(g=1.): n = int(.012 * SR); return hp(noise(n), 1800) * np.exp(-np.arange(n) / 70) * g
+def hiss(d, lo, hi, at=.002, g=1.): n = int(d * SR); return band(noise(n), lo, hi) * env_ad(n, at, d * .30, 1.6) * g
+def grains(o, n, at, span, f0, f1, d, g, p=1.6):   # many small pieces, thick at first and thinning out
+    for _ in range(n): t = rng.random() ** p; f = rng.uniform(f0, f1); m = int(d * rng.uniform(.5, 1.5) * SR); put(o, band(noise(m), f * .7, f * 1.6) * np.exp(-np.arange(m) / m * 5), at + t * span, g * (1 - .65 * t) * rng.uniform(.5, 1))
+def impacts():
+    def new(L): return np.zeros(int(L * SR))
+    o = new(1.5); put(o, click(), 0); put(o, boom(150, 40, .75), 0, 1.25); put(o, hiss(.9, 180, 1500), 0, 1.0); put(o, sweep_noise(int(.8 * SR), 2600, 260, .5) * env_ad(int(.8 * SR), .015, .25, 2), .01, 1.1); grains(o, 60, .06, 1.1, 1400, 5200, .014, .55); master(o, 'imp-fire')
+    o = new(1.4); put(o, click(1.4), 0); put(o, hp(noise(int(.09 * SR)), 2600) * env_ad(int(.09 * SR), .0005, .018, 2), 0, 1.0); put(o, boom(190, 60, .40), 0, .95)
+    for _ in range(34): put(o, ping(rng.uniform(1700, 7400), rng.uniform(.03, .16), n=int(.5 * SR)), rng.random() ** 2.2 * .55, rng.uniform(.08, .26))
+    grains(o, 26, .10, .9, 3200, 8000, .010, .35); master(o, 'imp-ice', wet=.30)
+    o = new(1.4); put(o, click(.6), 0); put(o, boom(170, 52, .42), 0, 1.1); put(o, hiss(.30, 500, 5200, .001), 0, 1.3); put(o, sweep_noise(int(.9 * SR), 3800, 700, .6) * env_ad(int(.9 * SR), .03, .28, 2), .02, 1.0)
+    for _ in range(30): t = t_of(.07); f = rng.uniform(380, 1300); put(o, np.sin(6.283 * np.cumsum(f * (1 + 1.6 * t / .07)) / SR) * np.exp(-t * 46), .10 + rng.random() ** 1.4 * .85, rng.uniform(.10, .30))
+    master(o, 'imp-water')
+    o = new(1.7); put(o, click(2.), 0); put(o, hp(noise(int(.16 * SR)), 900) * env_ad(int(.16 * SR), .0003, .030, 2), 0, 1.7); put(o, boom(130, 36, .8), .004, 1.2)
+    n = int(1.5 * SR); w = np.arange(n) / SR; put(o, lp(noise(n), 420) * (.5 + .5 * np.abs(lp(noise(n), 9)) / .02).clip(0, 1.6) * np.exp(-w * 2.4), .05, 1.1)
+    for at in (.07, .13, .24): put(o, hp(noise(int(.05 * SR)), 2200) * env_ad(int(.05 * SR), .0004, .010, 2), at, .75)
+    master(-o, 'imp-lightning', k=2.1, wet=.28, rt=1.5)
+    o = new(1.3); put(o, boom(120, 46, .40), 0, .9); put(o, sweep_noise(int(.22 * SR), 700, 6400, .5) * env_ad(int(.22 * SR), .004, .07, 2), 0, 1.4); put(o, sweep_noise(int(1.1 * SR), 3400, 420, .35) * env_ad(int(1.1 * SR), .05, .32, 2), .02, 1.2); put(o, swish(.18, 6000, 1500), .09, .7); put(o, swish(.18, 5000, 1300), .19, .5); master(o, 'imp-wind')
+    o = new(1.7); put(o, click(.8), 0); put(o, boom(110, 30, .95), 0, 1.6); put(o, hiss(.34, 90, 1100, .001), 0, 1.5); grains(o, 34, .01, .22, 500, 2400, .035, .9, 1.2); grains(o, 26, .22, 1.2, 260, 1500, .05, .7); master(o, 'imp-earth', k=2.0)
+    o = new(1.8); put(o, click(.6), 0); put(o, boom(150, 56, .5), 0, .95); put(o, hiss(.5, 2500, 9000, .002), 0, .5)
+    for f, g in ((523.3, .55), (784, .45), (1046.5, .5), (1568, .30), (2093, .20)): put(o, ping(f, .55, n=int(1.7 * SR), inh=(1, 2.0, 3.01, 4.2)), 0, g)
+    master(o, 'imp-holy', k=1.3, wet=.34, rt=1.6)
+    o = new(1.8); put(o, boom(92, 27, 1.2), 0, 1.6); put(o, hiss(.5, 120, 900, .004), 0, 1.0); t = t_of(1.3); put(o, lp(np.sin(6.283 * 58 * t + 3.5 * np.sin(6.283 * 31 * t)), 700) * np.exp(-t * 3), 0, .8)
+    n = int(1.2 * SR); put(o, sweep_noise(n, 1500, 200, .5) * env_ad(n, .08, .35, 2) * (.6 + .4 * np.sin(6.283 * 13 * np.arange(n) / SR)), .03, .8); master(o, 'imp-dark', k=1.9, wet=.32, rt=1.6)
+    o = new(1.5); put(o, click(), 0); put(o, boom(180, 58, .45), 0, .95); t = t_of(.5); put(o, np.sin(6.283 * np.cumsum(420 + 2600 * np.exp(-t * 16)) / SR + 4 * np.exp(-t * 9) * np.sin(6.283 * 690 * t)) * np.exp(-t * 8), 0, .75)
+    for i, f in enumerate((1174.7, 1568, 1864.7, 2349.3, 3136)): put(o, ping(f, .22, n=int(.9 * SR), inh=(1, 2.4, 4.1)), .03 + i * .035, .28)
+    put(o, hiss(.6, 2600, 8000, .01), .02, .35); master(o, 'imp-arcane', wet=.30, rt=1.3)
+    o = new(1.3); put(o, click(1.2), 0); put(o, boom(170, 62, .40), 0, 1.0)
+    for at in (0, .035, .085): put(o, band(noise(int(.06 * SR)), 500, 3400) * env_ad(int(.06 * SR), .0005, .012, 2), at, 1.1)   # wood that snaps
+    grains(o, 60, .04, .95, 1900, 6400, .030, .42); put(o, swish(.16, 900, 4600), .05, .6); master(o, 'imp-nature')
+    o = new(1.4); t = t_of(.9); c = sum(np.sign(np.sin(6.283 * f * t * (1 + .10 * np.exp(-t * 7)))) for f in (77, 109.3, 163.1)) * np.exp(-t * 5.5); put(o, lp(np.round(c * 3) / 3, 3200), 0, .5); put(o, click(1.4), 0); put(o, boom(140, 38, .7), 0, 1.2)
+    for at in (0, .05, .09, .17, .28, .31): put(o, sweep_noise(int(.045 * SR), rng.uniform(700, 5000), rng.uniform(700, 5000), .4), at, .9)
+    master(o, 'imp-chaos', k=2.4)
+    o = new(1.1); put(o, click(1.6), 0); put(o, boom(200, 58, .34), 0, 1.25); put(o, hiss(.14, 900, 5600, .0005), 0, 1.0); put(o, ring(1240, .22), 0, .22); put(o, ring(2110, .16), 0, .16); put(o, flesh(1.1), .004, .8); master(o, 'imp-steel', k=1.9, wet=.16, rt=.8)
+def levels():
+    """each level is heard to be heavier than the one below: longer, lower, wider (tools/measure-spell-loudness.py)"""
+    o = np.zeros(int(.9 * SR)); H = .40; put(o, click(.8), H); put(o, boom(210, 92, .20), H, .8); put(o, swish(.13, 1400, 4200), H - .12, .35); master(o, 'lv1', .30, 1.2, .10, .5)
+    o = np.zeros(int(1.6 * SR)); H = .66; put(o, swish(.24, 700, 3600), H - .23, .32); put(o, click(), H); put(o, boom(165, 58, .45), H, 1.1); put(o, rush(.5, 1500, 260), H + .01, .35); master(o, 'lv2', .46, 1.4, .16, .8)
+    o = np.zeros(int(2.4 * SR)); H = .80; put(o, drawn(.54), 0, .28); put(o, swish(.26, 500, 3200), H - .25, .40); put(o, click(), H); put(o, boom(135, 42, .9), H, 1.35); put(o, rush(.9, 1200, 180), H + .02, .55); grains(o, 18, H + .12, .8, 300, 1400, .04, .28); master(o, 'lv3', .62, 1.7, .22, 1.2)
+    o = np.zeros(int(3.6 * SR)); H = 1.04; E = H + 1.05; put(o, drawn(.78), 0, .60); put(o, swish(.26, 300, 2600), H - .25, .45); put(o, click(1.3), H); put(o, boom(120, 33, 1.3), H, 1.6); put(o, boom(62, 29, 1.5), H + .03, .7); put(o, rush(1.1, 1300, 150), H + .02, .6)
+    n = int(1.05 * SR); w = np.arange(n) / SR; put(o, band(noise(n), 120, 760) * (.55 + .45 * np.sin(6.283 * (4.2 + 3 * w) * w)) * np.minimum(1, w / .2) * (.5 + .7 * w), H + .08, .50); put(o, click(), E); put(o, boom(105, 32, 1.3), E, 1.2); put(o, rush(1.1, 1700, 200), E + .01, .60); master(o, 'lv4', .80, 1.9, .26, 1.6)
+    o = np.zeros(int(4.9 * SR)); H = 1.30; E = H + 1.5; put(o, drawn(.80), 0, .55); n = int(.5 * SR); k = np.arange(n) / n; put(o, sweep_noise(n, 3000, 300, .3) * k ** 1.6 * 1.4 + lp(noise(n), 160) * k ** 2, .80, .95)
+    o[int((H - .045) * SR):int(H * SR)] *= .12   # a held breath: the last moment before it lands is almost silent
+    put(o, click(1.6), H); put(o, boom(135, 26, 2.0), H, 2.0); put(o, boom(58, 23, 2.4), H + .04, 1.0); put(o, hiss(.7, 90, 1600, .001), H, .9); put(o, rush(1.5, 1500, 120), H + .02, .75)
+    n = int(1.7 * SR); w = np.arange(n) / SR; put(o, lp(noise(n), 210) * np.exp(-w * .8) * np.minimum(1, w / .08), H + .1, 1.2)
+    for j in range(8): put(o, boom(165 + 14 * j, 58, .42), H + .28 + .135 * j, .42); grains(o, 5, H + .28 + .135 * j, .1, 400, 1900, .04, .35)
+    put(o, click(1.2), E); put(o, boom(115, 27, 1.8), E, 1.5); put(o, rush(1.5, 2000, 170), E + .01, .75); master(o, 'lv5', .97, 2.2, .30, 2.0)
+
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'impacts':
+    impacts(); sys.exit()
+if len(sys.argv) > 1 and sys.argv[1] == 'levels':
+    levels(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'allies':
     allies(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'signature':
     signature(); sys.exit()
-if len(sys.argv) > 1 and sys.argv[1] == 'levels':
-    lv3(); lv4(); lv5(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'encounters':
     encounter_boss(); encounter_ambush(); encounter_night(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'nature-chaos':
     nature(); chaos(); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == 'melee':
     melee_and_status(); sys.exit()
-lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); lv3(); lv4(); lv5(); signature(); allies()
+lightning(); ice(); water(); wind(); ice2(); water2(); encounter(); earth(); holy(); dark(); arcane(); heal(); melee_and_status(); nature(); chaos(); levels(); impacts(); signature(); allies()

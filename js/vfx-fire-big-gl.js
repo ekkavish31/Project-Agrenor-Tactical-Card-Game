@@ -67,6 +67,7 @@ void main(){
    val=max(val,fuel(p/vec2(1.,TILT),a,t)*(1.-h*.92)*(p.y<-5.?hidden:1.));
   }
   float m=val*1.30-(1.-n)*.98;
+  if(u_g>0.){float f=fbm(vec3(px.x*.045,px.y*.075+t*4.2,t*1.3));n=smoothstep(.32,.70,mix(n,f,.55));m=val*.88-(1.-n)*.74;}   // v98.1656 · what streams in is torn and has depth: it was one flat band
   float shape=smoothstep(-.03,.40,m);
   sum+=pal(sat(m*1.15+.10))*shape*(.35+.9*sat(m*1.6));bg*=1.-.55*shape;
  }

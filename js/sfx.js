@@ -69,7 +69,18 @@
     if (off) return false; const v = vol(); if (!v) return false;
     try { const a = new Audio(file); a.volume = Math.min(1, v * 1.1 * gain); a.playbackRate = Math.max(.5, Math.min(3, rate)); try { a.preservesPitch = true } catch (e) { } const p = a.play(); if (p && p.catch) p.catch(() => { }); return true } catch (e) { return false }
   }
-  const api = root.Sfx = { V, ALIAS, BATTLE, encounter, recording, gainOf, mix, MIXKEY, play, back, hover, battle, walk, preload, has: n => !!V[n], ready, set(p) { Object.assign(cfg, p); try { localStorage.setItem('project-a-sfx', JSON.stringify(cfg)) } catch (e) { } }, off: v => { off = !!v } };
+  /* v98.1656 · the blow itself (assets/audio/sfx/vfx/imp-<name>.mp3): decoded beforehand and set on the clock of the sound card, so it falls on the contact to the millisecond (an Audio element starts 20 – 60 ms late).
+     name = element or steel · wait = ms from now · gain = by the level of the spell · rate = lower for a heavier one; each blow differs a little, so the same card played twice does not sound copied */
+  const IMP = {}, IMPS = ['fire', 'ice', 'water', 'lightning', 'wind', 'earth', 'holy', 'dark', 'arcane', 'nature', 'chaos', 'steel']; let press = null;
+  function strikeLoad(n) { return IMP[n] ||= fetch('assets/audio/sfx/vfx/imp-' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => { const a = ctx(); if (!a) return no(); a.decodeAudioData(b, ok, no) })).then(b => (IMP[n].buf = b), () => { delete IMP[n] }) }
+  function strike(n, ms = 0, gain = 1, rate = 1) {
+    if (off || !IMPS.includes(n)) return false; const v = vol(), a = v && ctx(); if (!a || a.state !== 'running') return false; const at = a.currentTime + Math.max(0, ms) / 1000;
+    const go = b => { if (!b || a.currentTime > at + .06) return; if (!press) { press = a.createDynamicsCompressor(); press.threshold.value = -9; press.ratio.value = 5; press.attack.value = .004; press.release.value = .14; press.connect(a.destination) }
+      const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate * (.97 + Math.random() * .06); g.gain.value = v * 1.1 * gain; s.connect(g).connect(press); s.start(Math.max(a.currentTime, at)) };
+    if (IMP[n]?.buf) go(IMP[n].buf); else strikeLoad(n)?.then(go); return true;
+  }
+  const strikeReady = () => IMPS.forEach(strikeLoad);
+  const api = root.Sfx = { strike, strikeReady, V, ALIAS, BATTLE, encounter, recording, gainOf, mix, MIXKEY, play, back, hover, battle, walk, preload, has: n => !!V[n], ready, set(p) { Object.assign(cfg, p); try { localStorage.setItem('project-a-sfx', JSON.stringify(cfg)) } catch (e) { } }, off: v => { off = !!v } };
 
   /* ---- automatic UI sounds ---- */
   const HIT = 'button,[role=button],a[href],summary,select,input[type=checkbox],input[type=radio],.btn,label.chk,[data-a],[data-act]';
