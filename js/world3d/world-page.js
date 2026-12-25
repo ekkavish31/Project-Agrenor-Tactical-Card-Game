@@ -1,4 +1,4 @@
-// Starts the 3D world map for world-map.html · v98.1631. js/world-map.js keeps the rules and asks here for the picture:
+// Starts the 3D world map for world-map.html · v98.1633. js/world-map.js keeps the rules and asks here for the picture:
 //   World3D.make({ world, G, … }) → the view (js/world3d/view.js) · World3D.shown(view) lifts the curtain · World3D.fail(error) says what went wrong (js/only-3d.js)
 import { makeView } from './view.js';
 

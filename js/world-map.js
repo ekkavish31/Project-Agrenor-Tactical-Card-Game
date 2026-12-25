@@ -16,7 +16,7 @@
   const R = 36, HW = Math.sqrt(3) * R, VS = 1.5 * R;                              // hex radius, width, row step
   const WW = Math.ceil(HW * (G.COLS + .5)) + 8, WH = Math.ceil(VS * (G.ROWS - 1) + 2 * R) + 8;
   const cv = document.getElementById('wm'); let g = cv.getContext('2d');
-  /* v98.1631 · the map players see is 3D (js/world3d/view.js, loaded by js/world3d/world-page.js): V3 draws the land, the towns and the walkers, this file keeps every rule and draws
+  /* v98.1633 · the map players see is 3D (js/world3d/view.js, loaded by js/world3d/world-page.js): V3 draws the land, the towns and the walkers, this file keeps every rule and draws
      the signs over it. The painted 2D map is left for the lore preview and for automated test browsers that do not ask for 3D (?view=3d). window.World3D is set in world-map.html. */
   const IN3D = !!window.World3D && !LORE && SCx === 2 && !!G.generate.real; let V3 = null;
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));

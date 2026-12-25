@@ -1,4 +1,4 @@
-/* node tools/test-world-3d.cjs · v98.1631 · the 3D world map (js/world3d/) has all it needs, without a browser:
+/* node tools/test-world-3d.cjs · v98.1633 · the 3D world map (js/world3d/) has all it needs, without a browser:
    heights unpack and cover the hexes, every town and place of the game has models, every model has a picture, and the page starts it. */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), assert = require('assert'), root = path.join(__dirname, '..'), at = f => path.join(root, f), json = f => JSON.parse(fs.readFileSync(at(f), 'utf8'));
 global.window = global; global.location = { search: '' };

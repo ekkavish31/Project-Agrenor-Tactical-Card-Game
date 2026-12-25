@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4550 ไฟล์ (353.8 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4550 ไฟล์ (352.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,11 +17,11 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 987 | 25.2 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 22 |
-| 👥 ชาวบ้าน / NPC | 794 | 15.5 MB | `assets/village-town` 793 · `assets/generated-village` 1 | 453 | 34 |
-| 🤝 เพื่อนร่วมทีม | 360 | 9.0 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 6 |
+| 🧑‍🎤 ตัวเอก | 987 | 25.0 MB | `assets/tactics` 752 · `assets/characters` 230 · `assets/adventurer-sword-idle.webp` 1 · `assets/adventurer-unarmed-idle.webp` 1 | 971 | 20 |
+| 👥 ชาวบ้าน / NPC | 794 | 15.4 MB | `assets/village-town` 793 · `assets/generated-village` 1 | 453 | 32 |
+| 🤝 เพื่อนร่วมทีม | 360 | 8.8 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 6 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 12.3 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 12.0 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
 | 🃏 การ์ด | 295 | 52.6 MB | `assets/cards` 293 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 317 | 13.5 MB | `assets/icons` 138 · `assets/ui` 137 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 53 | 31.5 MB | `assets/village-town` 49 · `assets/objects` 4 | 3 | 2 |
@@ -147,15 +147,15 @@
 - 0.1 MB เสียไปกับสำเนา 3 ไฟล์: `assets/tactics/imported/ally-bram-walk-ne-mw4dxp9h/frame-02.webp`, `assets/village-town/npc/bram/ne-walk10.webp`, `assets/village-town/npc/bram/ne-walk2.webp`
 - 0.0 MB เสียไปกับสำเนา 3 ไฟล์: `assets/tactics/imported/ally-bram-walk-ne-mw4dxp9h/frame-03.webp`, `assets/village-town/npc/bram/ne-walk11.webp`, `assets/village-town/npc/bram/ne-walk3.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-se-mw4eioms/frame-01.webp`, `assets/village-town/npc/bram/se-walk1.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-sw-mw4eigzq/frame-05.webp`, `assets/village-town/npc/bram/sw-walk5.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-se-mw4eioms/frame-05.webp`, `assets/village-town/npc/bram/se-walk2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_sw_idle.webp`, `assets/village-town/npc/luna/sw-stand.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_se_idle.webp`, `assets/village-town/npc/luna/se-stand.webp`
+- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-sw-mw4eigzq/frame-05.webp`, `assets/village-town/npc/bram/sw-walk5.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-nw-mw2x6viy/frame-01.webp`, `assets/village-town/npc/bram/nw-walk1.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-berg-walk-se/frame-11.webp`, `assets/tactics/imported/ally-berg-walk-se/frame-12.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-sw-mw4eigzq/frame-08.webp`, `assets/village-town/npc/bram/sw-walk8.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-sw-mw4eigzq/frame-07.webp`, `assets/village-town/npc/bram/sw-walk7.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-sw-mw4eigzq/frame-06.webp`, `assets/village-town/npc/bram/sw-walk6.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_sw_idle.webp`, `assets/village-town/npc/bram/sw-stand.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_se_idle.webp`, `assets/village-town/npc/bram/se-stand.webp`
+- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_sw_idle.webp`, `assets/village-town/npc/bram/sw-stand.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-ne-mw4dxp9h/frame-05.webp`, `assets/village-town/npc/bram/ne-walk5.webp`
+- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/imported/ally-bram-walk-ne-mw4dxp9h/frame-06.webp`, `assets/village-town/npc/bram/ne-walk6.webp`
