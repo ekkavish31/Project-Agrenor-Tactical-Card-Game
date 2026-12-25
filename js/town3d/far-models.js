@@ -45,7 +45,7 @@ export function farModels(THREE, S, { skip = () => false } = {}) {
   S.traverse(o => { if (o.isInstancedMesh && o.geometry.index && o.count && !skip(o.name) && !Array.isArray(o.material)) { if (!o.boundingSphere) o.computeBoundingSphere(); const b = o.boundingSphere; if (b.radius < 40) list.push({ o, full: o.geometry, x: b.center.x, y: b.center.y, z: b.center.z, r: b.radius, at: 0 }) } });
   const todo = [...new Set(list.map(e => e.full))].map(g => { const e = list.find(q => q.full === g); e.o.getMatrixAt(0, M); const s = [0, 1, 2].map(c => V.setFromMatrixColumn(M, c).length()); return [g, s] }); stats.todo = todo.length;
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(() => f({ timeRemaining: () => 8 }), 60);
-  // v98.1655 · one list at a time (a big house's three together held the page up)
+  // v98.1656 · one list at a time (a big house's three together held the page up)
   const work = d => { do { const j = todo[0]; if (!j) return; let l = j[2] ||= []; try { l.push(lighter(THREE, j[0], j[1], LEVELS[l.length])); if (l.length < LEVELS.length) continue; todo.shift(); if (l[2]) { l[1] ||= l[2]; l[0] ||= j[0]; light.set(j[0], l); stats.saved += (j[0].index.count - l[1].index.count) / 3 } } catch (e) { if (todo[0] === j) todo.shift(); console.warn('[far models]', e) } stats.made++ } while (d.timeRemaining() > 6); if (todo.length) idle(work) };
   let next = 0; const put = (e, at) => { e.at = at; e.o.geometry = at ? light.get(e.full)[at - 1] : e.full };   // at: 0 = in full
   return {

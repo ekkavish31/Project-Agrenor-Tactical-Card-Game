@@ -1,4 +1,4 @@
-/* v98.1655 · is a full-screen card fight lying over this page?
+/* v98.1656 · is a full-screen card fight lying over this page?
    A story, training or duel fight opens in a frame ON TOP of the town or the room (js/story-quests.js, js/battle-launcher.js); the page under it is not hidden, so the 3D town
    went on being drawn in every frame of the fight although nobody saw it (first report from a real graphics card, 25 Dec 2026: 10.6 fps in the goat fight). The 2D village had
    its own check for this since v98.1480 (fightCover in village-town.html).

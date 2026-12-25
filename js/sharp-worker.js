@@ -1,4 +1,4 @@
-/* v98.1655 · shrinks and sharpens pictures away from the main thread, for js/sharp-pic.js. The two rules are the ones of js/texel.js and js/town-art.js (their own code is
+/* v98.1656 · shrinks and sharpens pictures away from the main thread, for js/sharp-pic.js. The two rules are the ones of js/texel.js and js/town-art.js (their own code is
    still used where a worker cannot read the picture): halving steps with high-quality smoothing, then the mild unsharp mask.
    in: { id, url (or from: an ImageBitmap), rule: 'texel' | 'town', sx, sy, sw, sh, w, h, amt } · out: { id, bitmap } or { id, error } */
 'use strict';

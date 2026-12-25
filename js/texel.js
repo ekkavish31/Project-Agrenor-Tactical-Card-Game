@@ -23,7 +23,7 @@
   /* v98.1073 · FPS: a new copy is no longer built INSIDE the frame that first needs it (one big picture = 100–200 ms → the jerk when a decoration walks into view;
      the old 4 ms budget was only checked before a build, so a single build could still take the whole frame). Builds are queued and done when the browser is idle:
      the shrink steps first, then the sharpening in row slices that stop when the idle time runs out. Until a copy is ready the picture is drawn as it is. */
-  const jobs = new Map(), away = new Set(); let pumping = false;   /* away: being made in a worker (js/sharp-pic.js, v98.1655); jobs: what the worker cannot read */
+  const jobs = new Map(), away = new Set(); let pumping = false;   /* away: being made in a worker (js/sharp-pic.js, v98.1656); jobs: what the worker cannot read */
   const idleRun = f => (root.requestIdleCallback ? root.requestIdleCallback(f, { timeout: 800 }) : setTimeout(() => f(null), 16));
   const late = dl => !!(dl && dl.timeRemaining) && dl.timeRemaining() < 3;
   function finish(key, c) { jobs.delete(key); builds++; cache.set(key, c); bytes += c.width * c.height * 4;

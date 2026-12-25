@@ -1,4 +1,4 @@
-// v98.1655 · long building work cut into slices, so the page keeps answering while a town loads (speed report of 25 Dec 2026: 18.9 s held up while loading, a click waited 2.2 s).
+// v98.1656 · long building work cut into slices, so the page keeps answering while a town loads (speed report of 25 Dec 2026: 18.9 s held up while loading, a click waited 2.2 s).
 // The work is a generator that says `yield` wherever it may be put down for a moment; what it makes is the same either way.
 //   run(gen)        all of it now
 //   ease(gen, ms)   in slices of about ms; the browser may draw and answer between them

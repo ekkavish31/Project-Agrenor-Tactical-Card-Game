@@ -94,7 +94,7 @@ function materials(MODELS){
   const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(1.75,1.62,1.3);o.material=m});
 }
 
-// v98.1655 · dress: all at once · dressEased: the same in slices, the page stays awake (js/town3d/ease.js)
+// v98.1656 · dress: all at once · dressEased: the same in slices, the page stays awake (js/town3d/ease.js)
 function* dressSteps({S,L,MODELS,info,W:blockers,ground,low=false,roofMoss=true}){
 let s17=0x7398ab5d;
 const rnd=()=>{s17^=s17<<13;s17^=s17>>>17;s17^=s17<<5;return(s17>>>0)/4294967296};

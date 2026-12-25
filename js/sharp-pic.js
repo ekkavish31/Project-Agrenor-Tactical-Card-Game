@@ -1,4 +1,4 @@
-/* v98.1655 · SharpPic(im, job) → a promise of the shrunk and sharpened copy (ImageBitmap) made in js/sharp-worker.js, or null when the caller has to make it itself.
+/* v98.1656 · SharpPic(im, job) → a promise of the shrunk and sharpened copy (ImageBitmap) made in js/sharp-worker.js, or null when the caller has to make it itself.
    Until now js/town-art.js and js/texel.js made these copies in the page's idle time; on a real graphics card reading the pixels back held the page up for 45 ms at a time
    (speed report of 25 Dec 2026). A picture the worker cannot read is answered with null from then on, so the old way takes over.
    job: { rule: 'texel' | 'town', sx, sy, sw, sh, w, h, amt } */

@@ -8,7 +8,7 @@ export const isClay = b => { const u = new Uint8Array(b, 0, 4); return u[0] === 
 
 export const unpackClay = (THREE, buf, metres = false) => clayMesh(THREE, decodeClay(buf, metres), metres);
 
-// v98.1655 · the same, unpacked in a worker (js/town3d/clay-worker.js): a town has some 200 models and each held the page up for up to a third of a second. Without workers it is done here.
+// v98.1656 · the same, unpacked in a worker (js/town3d/clay-worker.js): a town has some 200 models and each held the page up for up to a third of a second. Without workers it is done here.
 let crew = null, turn = 0, asked = 0, home = 0; const waiting = new Map();
 function dismiss() { for (const w of crew || []) w.terminate(); crew = []; for (const w of waiting.values()) w(null); waiting.clear() }
 export async function clayAway(THREE, buf, metres = false) {

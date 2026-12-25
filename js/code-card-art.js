@@ -63,6 +63,6 @@ function paint(id){const[el,kind]=LOOK[id]||['earth','burst'],p=PAL[el]||PAL.ear
  let url='';try{url=c.toDataURL('image/webp',.86)}catch{}if(!/^data:image\/webp/.test(url))url=c.toDataURL('image/png');return url}
 const made=[];
 for(const [group,prefix] of [[T.MOVE,'m'],[T.COMBAT,'a']])for(const id of Object.keys(group)){const key='tactic-card-'+id;if(has(key)||!LOOK[id])continue;
- try{let file='';/* v98.1655 · painted when somebody asks for it: ten pictures held the page up for half a second at every start */M.assets=M.assets.filter(a=>a.id!==key);M.assets.push({id:key,get file(){return file||(file=paint(id))},status:'temp',category:'tactic-cards',subject:'ภาพชั่วคราววาดด้วยโค้ด',generated:true});made.push(id)}catch(e){console.warn('[code-card-art]',id,e)}}
+ try{let file='';/* v98.1656 · painted when somebody asks for it: ten pictures held the page up for half a second at every start */M.assets=M.assets.filter(a=>a.id!==key);M.assets.push({id:key,get file(){return file||(file=paint(id))},status:'temp',category:'tactic-cards',subject:'ภาพชั่วคราววาดด้วยโค้ด',generated:true});made.push(id)}catch(e){console.warn('[code-card-art]',id,e)}}
 root.CodeCardArt={made,paint};
 })(globalThis);

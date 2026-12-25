@@ -1,4 +1,4 @@
-/* v98.1655 · what must not cost anything during a fight or hold up the page while loading:
+/* v98.1656 · what must not cost anything during a fight or hold up the page while loading:
    1) fightOver() (js/fight-cover.js) knows a full-screen fight frame, in this page or a page above it, and nothing else   2) every 3D page under a fight asks it
    3) a town made in slices (js/town3d/ease.js) is the same as one made at once   4) the fight remembers its own quality step */
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), { pathToFileURL } = require('node:url');

@@ -71,7 +71,7 @@ export function live(X) {
   const copy = to => { if (to.width !== w || to.height !== h) { to.width = w; to.height = h } const g = to.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(RR.domElement, 0, 0) };
   const IM = window.FieldImpact = impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size: () => [w, h], rock: T.rock });
   function pieces() { u.fin.value = fin.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } show(blit); copy(pic); show(cover); copy(cov) }
-  /* v98.1655 · a computer that cannot keep up gets fewer dots of the place, then fewer blur samples (js/town3d/quality.js); fighters, cards and words stay as sharp as before.
+  /* v98.1656 · a computer that cannot keep up gets fewer dots of the place, then fewer blur samples (js/town3d/quality.js); fighters, cards and words stay as sharp as before.
      pace(t) is called in every animation frame, also those that draw nothing. Test browsers draw in software and are never judged */
   const QT = makeQuality(() => { ver = -1 }, { last: 'projectA.quality3dFight' }), easy = { n: 0, at: 0, from: 0 }; let smooth = 4;
   const api = {

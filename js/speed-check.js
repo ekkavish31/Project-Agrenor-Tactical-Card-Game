@@ -190,7 +190,7 @@
     if ((S.T['วาดวัตถุ'] || 0) / S.n > 8) bad.push('ใน drawSorted:');
     show(txt, true, bad); running = false; try { console.log(txt) } catch (e) { }
   }
-  /* v98.1655 · the pages of the game that are open now (town, room, fight …): the page this runs in and the frames inside it */
+  /* v98.1656 · the pages of the game that are open now (town, room, fight …): the page this runs in and the frames inside it */
   function pages() { const out = [], walk = w => { try { w.document; out.push(w); for (let i = 0; i < w.frames.length; i++) walk(w.frames[i]) } catch (e) { } }; walk(window); return out }
   const fightPage = () => pages().find(w => { if (!/battle-field\.html/.test(w.location.pathname)) return false; const f = w.frameElement; if (!f) return true; const r = f.getBoundingClientRect(); return r.width > 40 && r.height > 40 && f.ownerDocument.defaultView.getComputedStyle(f).visibility !== 'hidden' });
   function scene() { let s = location.pathname.split('/').pop() || 'index.html'; try { if (fightPage() || document.getElementById('tacticsLayer')?.classList.contains('fullbattle')) s += ' (มีฉากต่อสู้)' } catch (e) { } return s }

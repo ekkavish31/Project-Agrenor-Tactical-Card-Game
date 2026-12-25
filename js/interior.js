@@ -556,7 +556,7 @@
     draw(t);
   }
   function draw(t) {
-    if (window.fightOver?.()) return;   /* v98.1655 · a duel lies over the room */
+    if (window.fightOver?.()) return;   /* v98.1656 · a duel lies over the room */
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#120e0a'; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(dpr * Z, 0, 0, dpr * Z, dpr * CX, dpr * CY);
     drawWalls(t); drawFloor(t);
