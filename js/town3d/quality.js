@@ -13,14 +13,15 @@ const FIXED = { high: 0, mid: 2, low: 3 }, KEY = 'projectA.quality3d', LAST = 'p
 const read = k => { try { return localStorage.getItem(k) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
 
 /** apply(step) is called whenever the step changes. tick(fps) every half second of real play */
-export function makeQuality(apply, { fixed = null } = {}) {
+/** last: where the automatic step is remembered (a fight keeps its own: another scene, another load) */
+export function makeQuality(apply, { fixed = null, last = LAST } = {}) {
   let mode = null, i = 0, slow = 0, fast = 0, ceiling = 0, ready = false;   // ready: the page's lens does not exist yet while this is made; the page applies the first step itself
   const q = {
     get step() { return STEPS[i] }, get index() { return i }, get mode() { return mode },
     /** pixels per CSS pixel within this step's budget */
     ratio: (w, h, dpr) => Math.min(dpr, 2, Math.sqrt(STEPS[i].px / Math.max(1, w * h))),
-    set(n) { n = Math.max(0, Math.min(STEPS.length - 1, n)); if (n === i) return; i = n; slow = fast = 0; if (mode === 'auto') write(LAST, String(i)); apply(STEPS[i]) },
-    read() { const m = fixed || read(KEY) || 'auto'; if (m === mode) return; mode = m in FIXED ? m : 'auto'; const n = mode === 'auto' ? Math.max(0, Math.min(STEPS.length - 1, +read(LAST) || 0)) : FIXED[mode]; ceiling = 0; slow = fast = 0; if (n !== i) { i = n; if (ready) apply(STEPS[i]) } },
+    set(n) { n = Math.max(0, Math.min(STEPS.length - 1, n)); if (n === i) return; i = n; slow = fast = 0; if (mode === 'auto') write(last, String(i)); apply(STEPS[i]) },
+    read() { const m = fixed || read(KEY) || 'auto'; if (m === mode) return; mode = m in FIXED ? m : 'auto'; const n = mode === 'auto' ? Math.max(0, Math.min(STEPS.length - 1, +read(last) || 0)) : FIXED[mode]; ceiling = 0; slow = fast = 0; if (n !== i) { i = n; if (ready) apply(STEPS[i]) } },
     /** under 45 fps for 3 s: one step lighter (at once under 15) · over 57 for 20 s: one step back, but never again to a step that was too slow in this visit */
     tick(fps) {
       if (mode !== 'auto') return;

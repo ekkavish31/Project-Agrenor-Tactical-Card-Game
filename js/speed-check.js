@@ -111,7 +111,7 @@
     }
     show('⏱ กำลังวัด… (ประมาณ 10 วินาที) อย่าสลับแท็บ'); await wait(300);
     const b2 = median([bench2d(), bench2d(), bench2d()]); const gl = benchGL(); const glMs = gl ? median([benchGL().ms, gl.ms, benchGL().ms]) : null;
-    const S = await sample(5000);
+    const town0 = townDrawn(), S = await sample(5000), line3d = scenes3d(town0, S.secs);
     const big = lt.filter(x => x[1] > 300), blocked = big.reduce((a, x) => a + x[1], 0) / 1000, lastEnd = (big.length ? Math.max(...big.map(x => x[0] + x[1])) : 0) / 1000, drawn = (window.__townDrawnAt || 0) / 1000;
     const dts = S.dts.slice().sort((a, b) => a - b), pct = q => dts.length ? dts[Math.min(dts.length - 1, Math.floor(dts.length * q))] : 0, worst = pct(0.99), jank = dts.filter(x => x > 50).length;
     /* v98.104 · experiments: the same fps with the CSS effects hidden, to see whether the compositor (not our JS) is the limit */
@@ -168,6 +168,7 @@
       'การตอบสนอง (INP): ' + (IN ? IN.ms.toFixed(0) + ' ms จาก ' + IN.n + ' ครั้งที่คลิก/กด · ช้าสุด "' + IN.worst.n + '" ' + IN.worst.d.toFixed(0) + ' ms' : 'ยังไม่มีการคลิก/กดให้วัด (คลิกในเกมสักครั้งก่อนตรวจ)'),
       'ความกระตุก: เฟรมช้าสุด ' + (dts.length ? dts[dts.length - 1].toFixed(0) : '—') + ' ms · 1% ที่แย่สุด ≥ ' + worst.toFixed(0) + ' ms (≈' + (worst ? (1000 / worst).toFixed(0) : '—') + ' fps) · มัธยฐาน ' + pct(0.5).toFixed(1) + ' ms · เฟรมกระตุก (>50 ms) ' + jank + ' จาก ' + dts.length,
       'ฉาก: ' + scene() + ' · ' + extra(),
+      line3d,
       (() => { const rows = Object.entries(D).map(([k, v]) => [k, v[0] / S.n, v[1] / S.n]).sort((a, b) => b[1] - a[1]), sum = rows.reduce((a, r) => a + r[1], 0), tot = (S.T['วาดวัตถุ'] || 0) / S.n; return 'ใน drawSorted: ทั้งหมด ' + tot.toFixed(1) + ' ms/เฟรม · วาดจริง (draw ของแต่ละชิ้น) ' + sum.toFixed(1) + ' ms · จัดกลุ่ม/เรียง/อื่นๆ ' + (tot - sum).toFixed(1) + ' ms · วัตถุที่ส่งมา ~' + (NN.frames ? Math.round(NN.objs / NN.frames) : '?') + ' ชิ้น/เฟรม\n   แพงสุด: ' + (rows.slice(0, 8).map(r => r[0] + ' ' + r[1].toFixed(1) + 'ms (' + r[2].toFixed(0) + ' ชิ้น)').join(' · ') || '—') })(),
       anatomy,
       expTxt,
@@ -189,7 +190,17 @@
     if ((S.T['วาดวัตถุ'] || 0) / S.n > 8) bad.push('ใน drawSorted:');
     show(txt, true, bad); running = false; try { console.log(txt) } catch (e) { }
   }
-  function scene() { const p = location.pathname.split('/').pop() || 'index.html'; let s = p; try { if (window.TacticsCore || document.getElementById('tacticsLayer')?.classList.contains('fullbattle')) s += ' (มีฉากต่อสู้)' } catch (e) { } return s }
+  /* v98.1655 · the pages of the game that are open now (town, room, fight …): the page this runs in and the frames inside it */
+  function pages() { const out = [], walk = w => { try { w.document; out.push(w); for (let i = 0; i < w.frames.length; i++) walk(w.frames[i]) } catch (e) { } }; walk(window); return out }
+  const fightPage = () => pages().find(w => { if (!/battle-field\.html/.test(w.location.pathname)) return false; const f = w.frameElement; if (!f) return true; const r = f.getBoundingClientRect(); return r.width > 40 && r.height > 40 && f.ownerDocument.defaultView.getComputedStyle(f).visibility !== 'hidden' });
+  function scene() { let s = location.pathname.split('/').pop() || 'index.html'; try { if (fightPage() || document.getElementById('tacticsLayer')?.classList.contains('fullbattle')) s += ' (มีฉากต่อสู้)' } catch (e) { } return s }
+  const townDrawn = () => { try { return pages().find(w => w.V3D?.drawn)?.V3D.drawn() ?? null } catch (e) { return null } };
+  function scenes3d(before, secs) {   // what the 3D pages did while the frames were counted
+    const o = [], n = townDrawn(); try { const w = pages().find(w => w.V3D?.QT); if (n != null && before != null) o.push('เมืองวาด ' + n1((n - before) / secs) + ' ครั้ง/วิ' + (w ? ' (คุณภาพ ' + w.V3D.QT.name() + ')' : '')) } catch (e) { }
+    try { const L = fightPage()?.FieldLive, g = L?.on && L.gl; if (g) o.push('สนามต่อสู้ ' + n1(g.stats.fps || 0) + ' fps · ' + Math.round((g.stats.tris || 0) / 1000) + ' พันสามเหลี่ยม · ' + g.stats.calls + ' ชิ้น · ' + g.picture().width + '×' + g.picture().height + ' จุด · คุณภาพ ' + g.quality.name()) } catch (e) { }
+    return 'ฉาก 3D: ' + (o.join(' · ') || '—');
+  }
+  const n1 = x => (Math.round(x * 10) / 10).toFixed(1);
   function extra() {   // render settings that decide the cost of a frame
     const o = [], cv = [...document.querySelectorAll('canvas')].filter(c => c.width > 300).slice(0, 3).map(c => c.width + '×' + c.height);
     o.push('perf-lite ' + (document.documentElement.classList.contains('perf-lite') || document.body.classList.contains('perf-lite') ? 'เปิด' : 'ปิด')); if (cv.length) o.push('แคนวาส ' + cv.join(', '));

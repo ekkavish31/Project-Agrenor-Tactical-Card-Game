@@ -147,6 +147,12 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
         ta = new THREE.WebGLRenderTarget(w2, h2, o); tb = new THREE.WebGLRenderTarget(w2, h2, o); for (const s of [TA, TB]) s.children[0].material.uniforms.grid.value.set(1 / w2, 1 / h2); TB.children[0].material.uniforms.from.value = ta.texture; u.tiles.value = tb.texture }
       u.src.value = rt.texture; u.depth.value = rt.depthTexture; u.px.value.set(1 / a, 1 / b);
     },
+    /** v98.1655 · before the first picture: the graphics card builds the shaders while the page stays awake (they used to be built inside the first frame) */
+    async warm(S, C) {
+      if (!rt) return; const mask = C.layers.mask, to = R.getRenderTarget(); C.layers.set(0); R.setRenderTarget(rt); let done;
+      try { done = R.compileAsync(S, C) } finally { C.layers.mask = mask; R.setRenderTarget(to) }
+      await Promise.race([done, new Promise(r => setTimeout(r, 8000))]);
+    },
     /** ppm = device px per metre */
     render(S, C, ppm, night) {
       if (!lens.on || !rt) { R.setRenderTarget(null); R.render(S, C); return }
