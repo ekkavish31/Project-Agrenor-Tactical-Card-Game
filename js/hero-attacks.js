@@ -16,6 +16,14 @@
     const base = char === 'female' ? 'assets/characters/hero-female/attack/' : `assets/tactics/companion-attacks/${char}/`;
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
   }
+  const heroine = 'assets/characters/hero-female/attack/';
+  for (const name of available.female) {
+    SETS.female[name].backSrcs = sequence(heroine, name+'-ne');
+    SETS.female[name].backKey = name+'-ne';
+  }
+  for (const name of ['bowdraw','read']) {
+    SETS.female[name] = { srcs:[heroine+name+'.webp'], backSrcs:[heroine+name+'-ne.webp'], backKey:name+'-ne' };
+  }
   const bramBase = 'assets/tactics/companion-attacks/bram/';
   for (const name of ['slash', 'slash2']) SETS.bram[name].backSrcs = sequence(bramBase, name + '-ne');
   const castFrames = dir => ['ready', 'ready', 'release', 'release'].map(phase => bramBase + 'cast-' + phase + '-' + dir + '.webp');
@@ -33,7 +41,9 @@
     return false;
   }
   const hasBack = set => !set.checkBack || set.backSrcs.map(probe).every(Boolean);
-  const backFiles = () => Object.values(SETS.male).filter(s => s.checkBack).flatMap(s => s.backSrcs.flatMap(f => [f, gripOf(f)]));
+  const backFiles = () => Object.values(SETS.male).filter(s => s.checkBack)
+    .flatMap(s => s.backSrcs.flatMap(f => [f, gripOf(f)]))
+    .concat(Object.values(SETS.female).flatMap(s => s.backSrcs));
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
   const SET_OF_WEAPON = { spear: 'thrust2', staff: 'thrust2', hammer: 'slash2', log: 'slash2', axe: 'slash2', bow: 'bowdraw', tome: 'read' };

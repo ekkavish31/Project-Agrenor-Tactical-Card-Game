@@ -20,13 +20,16 @@
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1616', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1641', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
   function files() { const out = []; for (const g of ['unarmed', ...new Set(Object.values(GROUP))]) for (const d of ['sw', 'ne']) { out.push(BASE + g + '-' + d + '.webp'); if (g !== 'unarmed') out.push(BASE + g + '-' + d + '-grip.webp') } return out }
   // Rear-view grips use independent coordinates. The spear pivot lies behind the cape on the shaft line.
   const FEMALE_READY = {
+    'bow:SW': {x:.20,y:.346,a:180}, 'bow:NE': {x:.744,y:.326,a:0},
+    'tome:SW': null, 'tome:NE': null, 'wand:SW': null, 'wand:NE': null,
+    'orb:SW': null, 'orb:NE': null,
     'unarmed:SW': null,
     'one-hand:SW': {x:.3165,y:.4547,a:-29.8},
     'heavy:SW': {x:.4593,y:.4301,a:-37.1},
@@ -39,7 +42,7 @@
   function femaleReadyFiles() {
     return Object.keys(FEMALE_READY).flatMap(key => {
       const [group,dir] = key.split(':'), file = HEROINE+'stance/'+group+'-'+dir.toLowerCase();
-      return FEMALE_READY[key] ? [file+'.webp',file+'-grip.webp'] : [file+'.webp'];
+      return FEMALE_READY[key] && group !== 'bow' ? [file+'.webp',file+'-grip.webp'] : [file+'.webp'];
     });
   }
   function preload() { files().concat(femaleReadyFiles()).forEach(pic) }
@@ -51,7 +54,9 @@
     if (female && !Object.hasOwn(FEMALE_READY,key)) return null;
     const folder = female ? HEROINE+'stance/' : BASE;
     const src = folder + g + '-' + base.toLowerCase() + '.webp', body = pic(src); if (!ok(body)) return null;
-    const grip = g === 'unarmed' ? null : pic(src.replace('.webp','-grip.webp')), flip = !!MIR[dir];
+    const flip = !!MIR[dir];
+    if (female && ['tome','wand','orb'].includes(g)) return femaleFocus(src, body, flip, g);
+    const grip = g === 'unarmed' || (female && g === 'bow') ? null : pic(src.replace('.webp','-grip.webp'));
     if (female && grip && !ok(grip)) return null;
     // The open book overlay already includes the correct cover/pages and finger cutouts.
     if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src: rev(src), body, held:grip, flip, anchor:null } : null;
@@ -95,8 +100,10 @@
   // Grip center and angle measured on her victory art, independently of Arz.
   const FEMALE_WIN = {SW:{x:.2932,y:.1264,a:24}, NE:{x:.6628,y:.1266,a:29}};
   function femaleBattleFiles(){
-    return ['sw','ne'].flatMap(d=>['idle/weight-shift-'+d,'idle/item-use-'+d,
-      'victory/victory-'+d+'-1','victory/victory-'+d+'-2','victory/victory-'+d+'-2-grip'].map(f=>HEROINE+f+'.webp'));
+    return glances.map(name => HEROINE+name+'-sw.webp').concat(['sw','ne'].flatMap(d=>[
+      'cast/cast-'+d+'-1','cast/cast-'+d+'-2','cast/tome-cast-'+d,'cast/wand-cast-'+d,'cast/orb-cast-'+d,
+      'idle/weight-shift-'+d,'idle/item-use-'+d,
+      'victory/victory-'+d+'-1','victory/victory-'+d+'-2','victory/victory-'+d+'-2-grip'].map(f=>HEROINE+f+'.webp')));
   }
   const ACTION = { cast: { file: 'cast/cast-{d}-{n}', frames: 2, holds: 'long' }, victory: { file: 'victory/victory-{d}-{n}', frames: 2, holds: 'one-hand' } };
   const ACT_ANCHOR = {
@@ -111,9 +118,37 @@
     'cast/cast-sw-1': [0.3492, 0.3186], 'cast/cast-ne-1': [0.703, 0.315], 'cast/cast-sw-2': [0.152, 0.3465], 'cast/cast-ne-2': [0.8717, 0.3033],
     'cast/tome-cast-sw': [.290, .268], 'cast/tome-cast-ne': [.748, .206]
   };
+  // Share the original item-only layers. Offsets are measured in the unmirrored 384px frame.
+  const focusOffsets = {
+    'stance/tome-sw': [-.015,.025], 'stance/tome-ne': [-.015,.04],
+    'stance/orb-sw': [.01,.025], 'stance/orb-ne': [.02,.018],
+    'stance/wand-sw': [.016,.065], 'stance/wand-ne': [-.005,-.016],
+    'cast/tome-cast-sw': [-.046,.018], 'cast/tome-cast-ne': [.011,.071],
+    'cast/orb-cast-sw': [.025,.018], 'cast/orb-cast-ne': [-.023,.014],
+    'cast/wand-cast-sw': [.055,.014], 'cast/wand-cast-ne': [-.052,.018]
+  };
+  const femaleCast = {
+    'cast-1:SW': {x:.348,y:.36,a:-30}, 'cast-2:SW': {x:.215,y:.36,a:-68},
+    'cast-1:NE': {x:.66,y:.33,a:30}, 'cast-2:NE': {x:.784,y:.32,a:68}
+  };
+  function femaleFocus(src, body, flip, group) {
+    const key = src.slice(HEROINE.length,-5);
+    const shared = HERO + key + '.webp';
+    const held = pic(key.startsWith('stance/') ? shared.replace('.webp','-grip.webp') : overlay(shared));
+    if (!ok(body) || !ok(held)) return null;
+    return { group, src:rev(src), body, held, heldOffset:focusOffsets[key], flip, anchor:null, act:key.startsWith('cast/') ? group : undefined };
+  }
   /* the point as it appears on screen (mirrored with the picture) or null */
-  function palmOf(pose) { const m = /hero-male\/(.+)\.webp/.exec(pose?.src || ''), p = m && PALM[m[1]]; return p ? { x: pose.flip ? 1 - p[0] : p[0], y: p[1] } : null }
-  const actFile = (kind, d, n) => HERO + ACTION[kind].file.replace('{d}', d).replace('{n}', n) + '.webp';
+  function palmOf(pose) {
+    const m = /hero-(female|male)\/(.+)\.webp/.exec(pose?.src || '');
+    if (!m || !PALM[m[2]]) return null;
+    const cast = m[1] === 'female' && /^cast\/cast-(sw|ne)-(\d)$/.exec(m[2]);
+    const hand = cast && femaleCast['cast-'+cast[2]+':'+cast[1].toUpperCase()];
+    const [dx,dy] = pose.heldOffset || [0,0];
+    const x = hand ? hand.x : PALM[m[2]][0]+dx;
+    return {x:pose.flip ? 1-x : x, y:hand ? hand.y : PALM[m[2]][1]+dy};
+  }
+  const actFile = (kind, d, n, folder = HERO) => folder + ACTION[kind].file.replace('{d}', d).replace('{n}', n) + '.webp';
   function actionFiles() { const out = []; for (const k of Object.keys(ACTION)) for (const d of ['sw', 'ne']) for (let n = 1; n <= ACTION[k].frames; n++) { const f = actFile(k, d, n); out.push(f, f.replace(/\.webp$/, '-grip.webp')) } return out }
   const extras = ['cast/wand-cast','cast/orb-cast','idle/weight-shift','idle/item-use','cast/tome-cast'];
   function extraFiles(){
@@ -128,10 +163,11 @@
   function extra(look,kind,dir){
     const base=MIR[dir]||dir;
     if(!['SW','NE'].includes(base)||!extras.includes(kind))return null;
-    if(look==='female' && (kind==='idle/weight-shift'||kind==='idle/item-use')){
-      // Her flask is painted directly into this frame, including the overlapping fingers.
-      const src=HEROINE+kind+'-'+base.toLowerCase()+'.webp',body=pic(src);
-      return ok(body)?{src:rev(src),body,held:null,flip:!!MIR[dir],anchor:null,act:kind}:null;
+    if (look === 'female') {
+      const src = HEROINE+kind+'-'+base.toLowerCase()+'.webp', body = pic(src);
+      if (kind.startsWith('cast/')) return femaleFocus(src, body, !!MIR[dir], kind);
+      // Her flask is painted directly into the item-use frame.
+      return ok(body) ? {src:rev(src),body,held:null,flip:!!MIR[dir],anchor:null,act:kind} : null;
     }
     if(look!=='male')return null;
     const src=HERO+kind+'-'+base.toLowerCase()+'.webp',body=pic(src);
@@ -155,14 +191,14 @@
     }
     if(kind==='drink')return extra(look,'idle/item-use',dir);
     if(kind==='cast'&&weapon==='tome')return extra(look,'cast/tome-cast',dir);
-    const A = ACTION[kind], female = look === 'female' && kind === 'victory';
+    const A = ACTION[kind], female = look === 'female';
     if ((!female && look !== 'male') || !A) return null;
     const base = MIR[dir] || dir; if (!['SW', 'NE'].includes(base)) return null;
     const g = groupOf(weapon), holds = g === A.holds; let n = Math.max(1, Math.min(A.frames, frame || 1));
     if (kind === 'victory') n = holds ? 2 : 1;
-    const src = female ? HEROINE+'victory/victory-'+base.toLowerCase()+'-'+n+'.webp' : actFile(kind, base.toLowerCase(), n), body = pic(src); if (!ok(body)) return null;
-    const flip = !!MIR[dir]; let anchor = holds ? (female ? FEMALE_WIN[base] : ACT_ANCHOR[kind + '-' + n + ':' + base]) || null : null;
-    const grip = anchor ? pic(src.replace(/\.webp$/, '-grip.webp')) : null;
+    const src = actFile(kind, base.toLowerCase(), n, female ? HEROINE : HERO), body = pic(src); if (!ok(body)) return null;
+    const flip = !!MIR[dir]; let anchor = holds ? (female && kind === 'victory' ? FEMALE_WIN[base] : (female ? femaleCast : ACT_ANCHOR)[kind + '-' + n + ':' + base]) || null : null;
+    const grip = anchor && !(female && kind === 'cast') ? pic(src.replace(/\.webp$/, '-grip.webp')) : null;
     if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: -anchor.a };
     return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor, act: kind };
   }
@@ -171,9 +207,9 @@
   const gazeFiles = glances.map(p => HERO + p + '-sw.webp');
   function waiting(look, dir, phase) {
     const kind = glances[phase - 1];
-    if (look === 'female' || !kind || (MIR[dir] || dir) !== 'SW') return extra(look, 'idle/weight-shift', dir);
-    if (look !== 'male') return null;
-    const src = gazeFiles[phase - 1], body = pic(src);
+    if (!kind || (MIR[dir] || dir) !== 'SW') return extra(look, 'idle/weight-shift', dir);
+    if (!['male','female'].includes(look)) return null;
+    const src = look === 'female' ? HEROINE+kind+'-sw.webp' : gazeFiles[phase-1], body = pic(src);
     return ok(body) ? {src:rev(src), body, held:null, flip:!!MIR[dir], anchor:null, act:kind} : null;
   }
   function preloadActions() {
