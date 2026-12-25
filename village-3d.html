@@ -68,7 +68,7 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
 <script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1642"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1648"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1641"></script>
 <script src="js/weapon-anchors.js?v=v98.1650"></script>
-<script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk-kit-data.js?v=v98.1640"></script><script src="js/town-folk-kit.js?v=v98.1640"></script><script src="js/town-folk.js?v=v98.1643"></script><script src="js/villager-draw.js?v=v98.1647"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1646"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1624"></script><script src="js/town-npcs.js?v=v98.1651"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk-kit-data.js?v=v98.1640"></script><script src="js/town-folk-kit.js?v=v98.1640"></script><script src="js/town-folk.js?v=v98.1643"></script><script src="js/villager-draw.js?v=v98.1647"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1646"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1624"></script><script src="js/town-npcs.js?v=v98.1655"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1636"></script>
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
@@ -220,9 +220,10 @@ const SHADOW = LOW ? null : stillShadow(THREE, R, S, sun);   // the still town's
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
 LAND?.build(THREE, S, { ground: built.ground, low: LOW });   // terraces, water, cliffs (js/town3d/scape.js)
-if (LENS) { const seen = new Set(); S.traverse(o => { const m = o.material; if (m?.blending !== THREE.AdditiveBlending) return; if (!DEEP) { LENS.late.push(o); return }
+const seenGlow = new Set(), photograph = root => { const seen = seenGlow; root.traverse(o => { const m = o.material; if (m?.blending !== THREE.AdditiveBlending) return; if (!DEEP) { LENS.late.push(o); return }
   // the deep lens photographs the lamp glow too (drawn later, it would cut sharp lamps into the soft picture); its colours were written for the screen, the photograph wants them linear
-  if (m.isShaderMaterial && !seen.has(m)) { seen.add(m); m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.rgb=pow(max(gl_FragColor.rgb/max(gl_FragColor.a,.001),0.),vec3(2.2))*gl_FragColor.a*1.25;}'); m.needsUpdate = true } }) }
+  if (m.isShaderMaterial && !seen.has(m)) { seen.add(m); m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.rgb=pow(max(gl_FragColor.rgb/max(gl_FragColor.a,.001),0.),vec3(2.2))*gl_FragColor.a*1.25;}'); m.needsUpdate = true } }) };
+if (LENS) photograph(S);
 const DOORS = makeDoorGlow(THREE, S, PLACES, { y: r18 ? 0.12 : 0.08, macro: MACRO, ground: W.ground });   // v98.1564 · the light at every way in (js/town3d/doorglow.js)
 if (LENS && DOORS) LENS.late.push(...DOORS.meshes);
 const DAY = { sky: new THREE.Color(0x4f6a35), hs: new THREE.Color(0xffeccc), hg: new THREE.Color(0x4a3a24), sun: new THREE.Color(0xffdcae) },
@@ -666,7 +667,7 @@ function frame(t) {
   if (townActive && !document.hidden) FARM?.update(dt);
   if (townActive && !document.hidden && !busy()) padLook(dt);
   { const k = 1 - Math.exp(-dt * 18); yawShow += (yaw - yawShow) * k; tiltShow += (tilt - tiltShow) * k }
-  { let k = 0; try { k = nightFix ?? nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
+  { let k = 0; try { k = nightFix ?? nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }); stageSet?.fx.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
   // v98.1563 · no card and no highlight on the building under the mouse: the light at its door brightens (also for the door walked to or stood at)
   { const quiet = busy(), to = path.length ? destination : null; DOORS?.update(t / 1000, dt, P => !quiet && (P === hoverP || to && P.loc === to || !to && Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), ppu * PR, nightShow, DEEP ? H : null) }
   H.y += (W.ground(H.x, H.z) - H.y) * Math.min(1, raw * 6);
@@ -691,6 +692,26 @@ let nightFix = null;
 // look(yaw, tilt) turns the camera the way a hand does (js/bench-drive.js)
 const look = (o, t, now) => { if (typeof o === 'number') return turnTo(o, t, now); if (o.x != null) { H.x = o.x; H.z = o.z; H.y = W.ground(H.x, H.z); path = []; destination = null } if (o.turn != null) turnTo(-o.turn * Math.PI / 2, TILT, true); if (o.ppu) ppu = o.ppu; if (o.night != null) nightFix = nightShow = o.night };
 window.V3D = { look, dressed, zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, placeAt, walkTo, turnTo, view: () => ({ yaw, tilt, yawShow, tiltShow }), askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
+// v98.1655 · things set out for an event of the owner's test room (js/town-life.js): stage([{ model, x, z, rot, s }]) puts them where they are asked for, stage([]) takes them away.
+// The same models, clay and lights as the town's own; people walk round them. Only that page calls it: in play nothing is loaded or changed.
+let stageSet = null, stageJob = 0; const stageModels = {};
+async function stage(list) {
+  const my = ++stageJob, want = [...new Set(list.map(p => p.model))].filter(n => !stageModels[n]);
+  if (want.length) {
+    const got = await loadModels(THREE, GLTFLoader, want, urlOf), clay = (() => { for (const [n, m] of Object.entries(MODELS)) if (m.userData.clayPieces && !n.startsWith('building-')) { let x = null; m.traverse(o => { if (o.isMesh && !/foliage|flora/i.test(o.material.name)) x ??= o.material }); if (x) return x } return null })();
+    if (clay) for (const m of Object.values(got.MODELS)) m.traverse(o => { if (o.isMesh) o.material = clay }); else { r18?.materials(got.MODELS); if (SCULPT) sculptPieces(THREE, got.MODELS) }
+    prepareCloth(THREE, got.MODELS); Object.assign(stageModels, got.MODELS); for (const n in got.info) info[n] ??= got.info[n];
+  }
+  if (my !== stageJob) return false;
+  const around = set => { for (const p of set) NAV.refresh(p.x - 4, p.z - 4, p.x + 4, p.z + 4) };
+  if (stageSet) { S.remove(stageSet.root); stageSet.root.traverse(o => { if (o.isPoints) o.geometry.dispose() }); if (LENS) LENS.late = LENS.late.filter(o => { let q = o; while (q.parent) q = q.parent; return q === S }); W.drop(stageSet.walls); around(stageSet.list); stageSet = null }
+  if (!list.length) return true;
+  const root = new THREE.Group(), walls = [];
+  for (const p of list) { const o = stageModels[p.model].clone(); o.position.set(p.x, W.ground(p.x, p.z), p.z); o.rotation.y = p.rot || 0; o.scale.setScalar(p.s || 1); root.add(o); walls.push(...W.add(p.model, p.x, p.z, p.rot || 0, p.s || 1)) }
+  const fx = buildFX(THREE, root, { buildings: [], props: list.map(p => ({ ...p, rot: p.rot || 0, y: 0 })) }, stageModels, { oneFire: true, ...(r18 ? { poolY: 0.1, poolGain: 0.45 } : {}) }); if (LENS) photograph(root);
+  S.add(root); stageSet = { root, walls, list, fx }; around(list); return true;
+}
+Object.assign(window.V3D, { stage, staged: () => stageSet?.list.length || 0, basePpu: () => ppu2D() });
 window.V3D.quality = QUAL;   // the quality step in use (js/auto-test.js reports it)
 Object.assign(window.V3D, { LENS, SHADOW, FAR, QT, drawn: () => drawn });
 renderList(); hud();

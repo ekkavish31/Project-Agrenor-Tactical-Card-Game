@@ -21,6 +21,14 @@ assert.deepEqual(judge([f(hand()), f(hand({ on: false })), f(hand({ on: false })
   /* ---- the wiring ---- */
   const tool = read('js/battle-check.js'), battle = read('js/town-battle.js'), box = battle.slice(battle.indexOf('window.__SANDBOX = (() =>'), battle.indexOf('let mysteryBusy'));
   for (const [, m] of tool.matchAll(/\bB\.(\w+)\(/g)) assert.match(box, new RegExp('\\b' + m + '(:|\\()'), '__SANDBOX.' + m + ' is gone');
+  /* ---- the ready-made events ---- */
+  const { LIST } = require('../js/battle-presets.js'), monsters = battle.slice(battle.indexOf('const MON = {'), battle.indexOf('const ALLY = {')), friends = battle.slice(battle.indexOf('const ALLY = {'), battle.indexOf('const ALLY_ART')) + read('js/village-life.js').split('ALLY_STATS')[1]; assert.ok(Object.keys(LIST).length >= 8);
+  for (const [id, E] of Object.entries(LIST)) {
+    const marks = E.cast.map(c => c[4]), done = new Set(); assert.equal(new Set(marks).size, marks.length, id + ': a mark is used twice'); assert.equal(new Set(E.cast.map(c => c[1] + ',' + c[2])).size, marks.length, id + ': two fighters on one cell'); assert.ok(tool.includes(E.place.includes('+') ? `'${E.place}':` : E.place + ':'), id + ': its place'); assert.ok(E.name && E.about && E.zoom > 0);
+    for (const [who, u, v, dir] of E.cast) { assert.ok(who === 'hero' || new RegExp('\\b' + who.replace('ally:', '') + ': \\{').test(who.startsWith('ally:') ? friends : monsters), id + ': ' + who); assert.ok(Math.abs(u) <= 7 && Math.abs(v) <= 7 && /^(SE|SW|NE|NW)$/.test(dir), id) }
+    const know = m => [].concat(m).forEach(x => assert.ok(marks.includes(x), `${id}: nobody is marked ${x}`)), K = { wait: async () => { }, all: p => marks.filter(m => m.startsWith(p)), hit: async l => l.forEach(([a, t]) => { know(a); know(t); done.add('hit') }) };
+    for (const n of ['walk', 'go', 'pose', 'face', 'skill', 'boss', 'fell']) K[n] = async m => { know(m); done.add(n) }; K.fx = async (k, t, a) => { know(t); know(a); done.add('fx') }; await E.run(K); assert.ok(done.size, id + ': nothing happens');
+  }
   const html = read('battle-check.html'); for (const [, id] of tool.matchAll(/\$\('(\w+)'\)/g)) assert.ok(html.includes('id="' + id + '"'), '#' + id);
   const field = read('battle-field.html'); assert.ok(field.indexOf('js/bench-probe.js') < field.indexOf('js/check-clock.js') && field.indexOf('js/check-clock.js') < field.indexOf('js/ui-preload-list.js'), 'the clock comes before every script that keeps time');
   assert.match(battle, /let PROBE = null;/); assert.ok(read('js/dev-window.js').includes('battle-check.html'), 'the way in');

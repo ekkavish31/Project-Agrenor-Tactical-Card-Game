@@ -91,10 +91,11 @@ export function buildFX(THREE, S, L, MODELS, opt = {}) {
     if (!fx?.some(o => o.type === 'glow') && (b.lamp || /lamp|lantern/.test(model)) && !/line/.test(model))   // a lamp model built without markers: light at its top
       fx = [...(fx || []), { type: 'glow', x: 0, y: 0, z: topOf(model) - 0.35, r: 0.5 }];
     if (!fx) return;
+    let first = true;
     for (const o of fx) {
       const p = place(b, o.x, o.y, o.z), r = (o.r || 0.4) * (b.s || 1);
       if (o.type === 'smoke') smoke.push({ p, r });
-      else if (o.type === 'fire') fire.push({ p, r });
+      else if (o.type === 'fire') { fire.push({ p, r, first }); first = false }
       else if (o.type === 'glow') glow.push({ p, r });
       else if (o.type === 'fall') { const [dx, dz] = dirOf(b, o.v[0], o.v[1]); falls.push({ p, v: [dx, o.v[2], dz], g: o.g, z1: o.z1, w: o.w }) }
       else if (o.type === 'ripple') { for (const [hx, hy] of o.hits || []) ripples.push({ p: place(b, hx, hy, o.z), ring: 0 }); ripples.push({ p, ring: 1, r0: o.r0, r1: o.r1 }) }
@@ -119,7 +120,7 @@ export function buildFX(THREE, S, L, MODELS, opt = {}) {
       vec3 c=mix(vec3(.86,.84,.81),vec3(.42,.42,.5),uNight)*(.86+.2*(-q.x-q.y)*.3); gl_FragColor=vec4(c,a); }`)));
 
   // fire: 14 flame particles per fire (short life, rising, hot → red) + 6 sparks
-  if (fire.length) add(new THREE.Points(cloud(THREE, fire, 20, (o, k) => [Math.random(), Math.random(), o.r, k < 14 ? 0 : 1]), pointsMat(THREE,
+  if (fire.length) add(new THREE.Points(cloud(THREE, fire, 20, (o, k) => [Math.random(), Math.random(), o.r * (opt.oneFire && o.first ? 1.8 : 1), k < 14 ? 0 : 1]), pointsMat(THREE,
     POINT_VS_HEAD + `void main(){ float spark=aSeed.w; float life=spark>.5?1.6:.75; float a=fract(uT/life+aSeed.x);
      float ang=aSeed.y*6.283; vec3 p=position+vec3(cos(ang)*aSeed.z*.45*(1.-a*.6), a*(spark>.5?2.2:aSeed.z*2.), sin(ang)*aSeed.z*.45*(1.-a*.6));
      if(spark>.5)p.xz+=vec2(sin(uT*3.+aSeed.y*30.),cos(uT*2.+aSeed.y*20.))*.25*a;
@@ -130,8 +131,9 @@ export function buildFX(THREE, S, L, MODELS, opt = {}) {
       vec3 c=mix(vec3(1.,.93,.6),vec3(1.,.5,.12),smoothstep(.1,.5,vK)); c=mix(c,vec3(.8,.18,.05),smoothstep(.55,1.,vK)); if(vC.x>.5)c=vec3(1.,.75,.35);
       gl_FragColor=vec4(c*a,a); }`, { add: true })));
 
-  // lamp + fire halo in the air (stronger at night)
-  const halos = [...glow.map(o => ({ ...o, k: 1 })), ...fire.map(o => ({ p: [o.p[0], o.p[1] + o.r * .6, o.p[2]], r: o.r * 1.6, k: 1.3 }))];
+  // lamp + fire halo in the air (stronger at night) · opt.oneFire: a pile with several flames throws the light of one, or people beside it vanish in the glare; its first flame stands higher than the logs
+  const lit = opt.oneFire ? fire.filter(o => o.first) : fire;
+  const halos = [...glow.map(o => ({ ...o, k: 1 })), ...lit.map(o => ({ p: [o.p[0], o.p[1] + o.r * .6, o.p[2]], r: o.r * (opt.oneFire ? 1.1 : 1.6), k: opt.oneFire ? .6 : 1.3 }))];
   if (halos.length) add(new THREE.Points(cloud(THREE, halos, 1, o => [Math.random(), Math.random(), o.r, o.k]), pointsMat(THREE,
     POINT_VS_HEAD + `void main(){ float fl=1.+.07*sin(uT*1.7+aSeed.y*40.)+.04*sin(uT*7.3+aSeed.y*13.);
      vA=(.18+.7*uNight)*fl*aSeed.w; vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=aSeed.z*(3.+9.*uNight)*fl*uPx; }`,
@@ -139,7 +141,7 @@ export function buildFX(THREE, S, L, MODELS, opt = {}) {
       vec3 c=mix(vec3(1.,.82,.5),vec3(1.,.52,.2),smoothstep(0.,.5,r)); gl_FragColor=vec4(c*a,a); }`, { add: true })));
 
   // lamp pools on the ground: soft gold → amber, only at night (one instanced quad per lamp / fire)
-  const pools = [...glow, ...fire].map(o => ({ x: o.p[0], z: o.p[2], r: Math.max(4.5, Math.min(9, 2.5 + o.p[1] * 1.5)) * (o.r > .55 ? 1.3 : 1) }));
+  const pools = [...glow, ...lit].map(o => ({ x: o.p[0], z: o.p[2], r: Math.max(4.5, Math.min(9, 2.5 + o.p[1] * 1.5)) * (o.r > .55 ? 1.3 : 1) }));
   let poolMat = null;
   if (pools.length) {
     poolMat = new THREE.ShaderMaterial({ uniforms: { uNight: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,

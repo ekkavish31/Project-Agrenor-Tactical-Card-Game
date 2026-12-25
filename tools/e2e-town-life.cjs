@@ -1,8 +1,9 @@
-/* node tools/e2e-town-life.cjs [--only town|event|random|room] [--shots <dir>]
+/* node tools/e2e-town-life.cjs [--only town|event|random|room|preset] [--shots <dir>]
    v98.1651 · the town life tool (town-life.html · js/town-life.js) in a browser, on the real 3D pages:
      town    Fernvale opens · guests come, walk and leave · the town's own people can be sent away · nobody is in two places · another walker · the clock stops and runs · the player's save is not touched
      event   a town of the world map: the event of the day is played to its end · a crossroad's person stands there
      random  "สุ่มฉาก" five times: every set-up opens (rooms are left to "room")
+     preset  the ready-made events (js/town-presets.js): the festival stands with its people and things, another town plays it too, a hand-made change ends it · every event composes in its own town
      room    a villager's home and the inn: guests in the room, the way out leads to its door
    Software WebGL, 1-4 minutes a part. Not in tools/run-tests.sh. */
 'use strict';
@@ -45,6 +46,13 @@ let fails = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if
     await p.click('#spawn [data-n="1"]'); ok((await list()).filter(a => a.guest).length === 5, 'room: one more'); await p.uncheck('#own'); ok(await until(p, () => TownLife.win().PlacePeople.actors().every(a => a.guest), null, 40), 'room: only the guests'); await p.check('#own');
     const h = await p.evaluate(() => TownLife.win().Place25D.getHero()); ok(await until(p, a => { const n = TownLife.win().Place25D.getHero(); return Math.hypot(n.u - a.u, n.v - a.v) > .4 }, h, 60), 'room: the walker walks'); await shot(p, 'room'); await errors(p, 'room');
     await p.evaluate(() => TownLife.win().eval("send('leave')")); ok(await until(p, () => TownLife.S.spot === 'p:npc11') && await ready(p), 'room: out to its door');
+  }, async preset() {
+    const p = await open('preset=festival'); const up = async n => await until(p, n => TownLife.S.preset === n && TownLife.S.guests.length > 5 && new RegExp(TownPresets.LIST[n].name).test(document.getElementById('note').textContent) && !/กำลัง/.test(document.getElementById('note').textContent), n, 200), here = () => p.evaluate(() => ({ people: TownLife.win().TownNPC?.list().filter(n => n.guest).length, own: TownLife.win().TownNPC?.list().filter(n => !n.guest).length, things: TownLife.win().V3D?.staged(), town: TownLife.S.town }));
+    if (!ok(await up('festival'), 'preset: the festival opens from its link')) return; await p.evaluate(() => TownLife.win().V3D.lite(true)); let h = await here(); ok(h.people >= 15 && h.things >= 6 && !h.own, 'preset: its people and things, nobody else ' + JSON.stringify(h));
+    const a = await guests(p); ok(await until(p, a => TownLife.win().TownNPC.list().filter(n => n.guest).filter((n, i) => Math.hypot(n.u - a[i].u, n.v - a[i].v) > .05).length >= 5, a, 60), 'preset: the dancers go round');
+    for (const id of await p.evaluate(() => Object.keys(TownPresets.LIST).filter(k => !['festival', 'tavern'].includes(k)))) { await p.click(`#presets [data-p="${id}"]`); const y = await up(id); await p.evaluate(() => TownLife.win().V3D?.lite(true)); h = await here(); ok(y && h.people >= 6, `preset: ${id} ` + JSON.stringify(h)) }
+    await p.selectOption('#town', 'brookmere'); ok(await until(p, () => TownLife.S.town === 'brookmere' && TownLife.S.preset === 'patrol' && TownLife.S.guests.length === 6 && TownLife.ready() && document.getElementById('busy').hidden, null, 200), 'preset: the same event in another town');
+    await p.click('#clear'); ok(await until(p, () => !TownLife.S.preset && !TownLife.win().V3D.staged() && !TownLife.win().TownNPC.list().some(n => n.guest), null, 30), 'preset: all taken away'); await errors(p, 'preset');
   } };
   for (const k of ONLY ? [ONLY] : Object.keys(part)) try { await part[k]() } catch (e) { ok(false, k + ': ' + e.message.split('\n')[0]) }
   await b.close(); server.close(); console.log(fails ? fails + ' failed' : 'PASS town life'); process.exit(fails ? 1 : 0);

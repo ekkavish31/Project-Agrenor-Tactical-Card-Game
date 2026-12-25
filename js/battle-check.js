@@ -3,6 +3,7 @@
    (window.__AG_BENCH, js/bench-probe.js): the save and the settings are read, never written.
      ท่าถืออาวุธ = a table: one row per direction, one column per moment of the pictures
      จัดฉากต่อสู้ = a fighter, one of his moves and an opponent, chosen by hand or thrown together by สุ่มฉาก · the place and the opponent can be chosen in every tab
+     เหตุการณ์ = ready-made events with many fighters (js/battle-presets.js): one click sets the place, the people and what they do
      the other tabs = one move, taken from its first moment until its last effect has gone, then played back from the pictures at any speed
    judge() is the automatic check. It can tell where the weapon is, not whether the move is beautiful: that is what the marks are for.
    ?tab= &item= &move= &foe= &place= &weapon= &dir= &lead= open one view · BattleCheck.sweep() runs a tab (tools/test-battle-check.cjs). */
@@ -38,7 +39,7 @@
   const WEAPONS = { sword: 'ดาบ', axe: 'ขวาน', hammer: 'ค้อน', log: 'ท่อนไม้', staff: 'ไม้เท้า', spear: 'หอก', knife: 'มีด', rapier: 'เรเปียร์', bow: 'ธนู', tome: 'คัมภีร์' };
   const DIRS = { SW: 'ซ้ายล่าง', SE: 'ขวาล่าง', NW: 'ซ้ายบน', NE: 'ขวาบน' }, STEP = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] };
   const MOMENTS = [['idle', 60, 'ยืน'], ['walk', 200, 'เดิน'], ['windup', 80, 'เริ่มง้าง'], ['windup', 400, 'ง้างสุด'], ['strike', 80, 'เริ่มฟาด'], ['strike', 400, 'ฟาดสุด'], ['guard', 300, 'กัน'], ['hit', 200, 'โดนตี'], ['down', 900, 'ล้ม']];
-  const TABS = { duel: 'จัดฉากต่อสู้', pose: 'ท่าถืออาวุธ', skill: 'โจมตีและสกิล', monster: 'มอนสเตอร์', card: 'การ์ด', vfx: 'VFX' };
+  const TABS = { duel: 'จัดฉากต่อสู้', scene: 'เหตุการณ์', pose: 'ท่าถืออาวุธ', skill: 'โจมตีและสกิล', monster: 'มอนสเตอร์', card: 'การ์ด', vfx: 'VFX' };
   const FXN = { sword: 'ดาบ', knife: 'มีด', blunt: 'ทุบ', spear: 'หอก', rapier: 'เรเปียร์', arrow: 'ธนู', shield: 'โล่', parry: 'ปัดป้อง', fire: 'ไฟ', ice: 'น้ำแข็ง', lightning: 'สายฟ้า', wind: 'ลม', water: 'น้ำ', earth: 'ดิน', holy: 'แสงศักดิ์สิทธิ์', dark: 'ความมืด', arcane: 'อาร์เคน', nature: 'ธรรมชาติ', chaos: 'เคออส', heal: 'รักษา', impact: 'แรงปะทะ', death: 'ล้ม' };
   const STS = { burn: 'ไหม้', poison: 'พิษ', freeze: 'แช่แข็ง', shock: 'ช็อต', weak: 'อ่อนแรง', silence: 'ใบ้', sleep: 'หลับ', bind: 'เถาวัลย์รัด' };
   const BOSS = { frostQueen: ['พายุน้ำแข็ง'], byrexael: ['ลมหายใจไฟดำ', 'เสียงคร่ำครวญ', 'หางฟาด'], hunger: ['กลืนกิน', 'หนวดกวาด'] }, BIG = ['golem', 'yeti', 'pumpkinBoss', 'treant', 'gladeStag', 'bogMother', 'stoneScorpion'];
@@ -73,9 +74,25 @@
   async function calm() { const C = W.CheckClock, B = W.__SANDBOX; for (const u of units()) if (u.hp <= 0 || u.walking) { u.hp = u.shown = u.maxHp; u.deadAt = 0; u.walking = false } for (let i = 0; i < 80 && B.running(); i++) await C.step(100); B.clear(); B.rewind(); B.clear(); B.heal(); const h = units()[0]; put(h, mid.u, mid.v); B.state().mp = 0; h.sts = {}; h.pose = 'idle'; h.guard = 0; h._keep = null; return h }
   const armedOf = u => u.side === 'hero' && !!u.weapon;
 
+  /* ---------- ready-made events (js/battle-presets.js) ---------- */
+  const EVENTS = root.BattlePresets.LIST;
+  /* the middle of the scene: where most of its cells are free and level */
+  function clearing(cast) {
+    const st = W.__SANDBOX.state(), F = W.FlatBattle, b = st.bounds, h = units()[0]; let best = { u: 0, v: 0, cost: 1e9 };
+    for (let u = -4; u <= 4; u++) for (let v = -4; v <= 4; v++) { const L = F.lv(st, u, v); let cost = Math.hypot(u, v) * .1; for (const [, a, c] of cast) { const x = u + a, y = v + c; if (x < b.u0 || x > b.u1 || y < b.v0 || y > b.v1) cost += 4; else if (!F.free(st, x, y, h) || F.lv(st, x, y) !== L) cost += 1 } for (let a = -4; a <= 4; a++) for (let c = -3; c <= 3; c++) if (!F.free(st, u + a, v + c, h) || F.lv(st, u + a, v + c) !== L) cost += .3; if (cost < best.cost) best = { u, v, cost } }
+    return best;
+  }
+  function sceneOf(it, o, h, live) {
+    const E = EVENTS[it.id.slice(6)], B = W.__SANDBOX, c = clearing(E.cast), id = new Map(), here = m => { if (!live()) throw Error('หยุดแล้ว'); return unit(id.get(m)) }, each = (m, f) => [].concat(m).map(x => { const u = here(x); return u && u.hp > 0 ? f(u, x) : null }), b = B.state().bounds, inside = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+    for (const [who, u, v, dir, mark] of E.cast) { const at = [inside(c.u + u, b.u0, b.u1), inside(c.v + v, b.v0, b.v1)]; let x = h; if (who === 'hero') put(h, ...at); else x = who.startsWith('ally:') ? B.spawnAlly(who.slice(5), ...at) : B.spawnMon(who, ...at, 1); if (!x) continue; id.set(mark, x.id); x = unit(x.id); x.dir = x.face = x.frontDir = dir }
+    B.god(true); const later = p => p.then(r => { if (!live()) throw Error('หยุดแล้ว'); return r }), to = (u, a, d, s) => later(B.walk(u.id, inside(a, b.u0, b.u1), inside(d, b.v0, b.v1), s));
+    const K = { wait: ms => later(new Promise(r => W.setTimeout(r, ms))), walk: (m, du, dv, s) => Promise.all(each(m, u => to(u, u.u + du, u.v + dv, s))), go: (m, u, v, s) => Promise.all(each(m, x => to(x, c.u + u, c.v + v, s))), hit: (list, gap) => later(B.clash(list.map(([a, t, d]) => [id.get(a), id.get(t), d]), gap)),
+      pose: (m, p) => { each(m, u => { u.pose = p }) }, face: (m, d) => { each(m, u => { u.dir = u.face = u.frontDir = d }) }, fx: (k, t, a, level) => { here(t); B.fx(k, id.get(t), id.get(a), { level, pose: 'strike' }) }, skill: (m, t) => later(B.skill(id.get(m), id.get(t))), boss: async (m, n = 0) => { await later(B.charge(id.get(m), 900)); const r = await later(B.boss(id.get(m), n)); if (/^no/.test(r)) throw Error('บอสใช้ท่าไม่ได้'); return r }, fell: m => { each(m, u => { B.fell(u.id) }) }, all: p => E.cast.map(x => x[4]).filter(m => m.startsWith(p) && id.has(m)) };
+    B.aim([...id.values()], E.zoom); return { actor: h, target: null, run: () => E.run(K), watch: false };
+  }
   /* puts the fighters of a move on the field → { actor, target, run } */
-  async function stageOf(it, o) {
-    const B = W.__SANDBOX, h = await calm(), F = W.FlatBattle, [du, dv] = STEP[o.dir], at = k => [mid.u + du * k, mid.v + dv * k], park = () => put(h, mid.u - dv * 4, mid.v - du * 4);
+  async function stageOf(it, o, live) {
+    const B = W.__SANDBOX, h = await calm(); if (it.id.startsWith('scene:')) return sceneOf(it, o, h, live); const F = W.FlatBattle, [du, dv] = STEP[o.dir], at = k => [mid.u + du * k, mid.v + dv * k], park = () => put(h, mid.u - dv * 4, mid.v - du * 4);
     const foe = (n, kind = 'dummy') => { const m = B.spawnMon(o.foe || kind, ...at(n), 60); m.passive = false; return m.id }, ally = key => { park(); const u = unit(B.spawnAlly(key, ...at(0)).id); if (o.weapon) u.weapon = o.weapon; B.god(true); return u }, hurtAll = () => { for (const u of units()) if (u.side === 'hero') u.hp = u.shown = Math.ceil(u.maxHp * .5) };
     const face = u => { u.dir = u.face = u.frontDir = o.dir }, [type, id, sub] = it.id.split(':'); let actor = h, target = null, run;
     if (type === 'strike') { actor = ally(id); target = foe(FAR.includes(id) || ['bow', 'tome', 'staff'].includes(actor.weapon) ? 3 : 1); run = () => B.strike(actor.id, target) }
@@ -93,15 +110,15 @@
   /* a card thrown from above needs a step down in front of it */
   function highPlace(range) { const F = W.FlatBattle, st = W.__SANDBOX.state(), b = st.bounds, all = []; for (let u = b.u0; u <= b.u1; u++) for (let v = b.v0; v <= b.v1; v++) if (F.free(st, u, v, units()[0])) all.push({ u, v, l: F.lv(st, u, v) });
     let best = null; for (const a of all) for (const c of all) { const d = F.dist(a, c); if (a.l > c.l && d > 1 && d <= range && (!best || d > best.d)) best = { a, b: c, d } } return best }
-  const TICK = 40, LONGEST = 220;
-  const primed = new Set();
+  const TICK = 40, LONGEST = 220, SCENE_LONG = 350;
+  const primed = new Set(); let takes = 0;
   /* plays a move once → frames with the note of the actor · picture(canvas, frame) is called on every frame when given */
   async function take(it, o, mine, picture) {
     const C = W.CheckClock, B = W.__SANDBOX, cv = W.document.getElementById('world'), id = it.key + JSON.stringify(o);
     for (const real of primed.has(id) ? [true] : [false, true]) {   /* the first time it is played once unseen, so every picture it needs is there */
-      const T = await stageOf(it, o); await C.step(300); await pictures(); let done = false, res = 'ok'; T.run().then(v => { res = v ?? 'ok'; done = true }, e => { res = 'ผิดพลาด: ' + e.message; done = true });
+      const my = ++takes, T = await stageOf(it, o, () => my === takes && mine === job), long = it.tab === 'scene' ? SCENE_LONG : LONGEST; await C.step(300); await pictures(); let done = false, res = 'ok'; T.run().then(v => { res = v ?? 'ok'; done = true }, e => { res = 'ผิดพลาด: ' + e.message; done = true });
       const frames = [], tick = !real ? 120 : picture ? TICK : TICK * 2, scale = cv.width / cv.clientWidth; let quiet = 0;
-      for (let i = 0; i < (real ? LONGEST * TICK / tick : 80); i++) {
+      for (let i = 0; i < (real ? long * TICK / tick : long * TICK / 110); i++) {
         if (mine !== job) return null; await C.step(i ? tick : 1); const L = B.look(T.actor.id), f = { t: i * tick, look: L ? { ...L, wp: L.wp && { ...L.wp, fist: norm(L.wp.fist, cv), tip: norm(L.wp.tip, cv) } } : null }; frames.push(f); if (real && picture) await picture(cv, f, i);
         if (done && !B.running() && !(T.still && i < 60)) { if (++quiet > 6) break } else quiet = 0;
       }
@@ -131,6 +148,7 @@
     const B = W.__SANDBOX, allies = B.allyKeys(), kinds = B.kinds().filter(k => k.key !== 'dummy'), R = W.FlatBattle, mk = (tab, id, name, head, more) => ({ tab, id, key: tab + '/' + id, name, head, ...more });
     const boss = k => (BOSS[k] || ['ทุบพื้น']).map((n, i) => [k, i, n]), nm = k => kinds.find(x => x.key === k)?.name || k;
     items = {
+      scene: Object.entries(EVENTS).map(([k, E]) => mk('scene', 'scene:' + k, E.name, 'เหตุการณ์สำเร็จรูป', { place: E.place, about: E.about })),
       pose: [mk('pose', 'lead:hero', 'ตัวเอก', 'ฝ่ายเรา', { arms: true }), ...allies.map(a => mk('pose', 'ally:' + a.key, a.name, 'ฝ่ายเรา', { arms: true })), ...kinds.map(k => mk('pose', 'foe:' + k.key, k.name, 'มอนสเตอร์'))],
       duel: [mk('duel', 'who:hero', 'ตัวเอก', 'ฝ่ายเรา'), ...allies.map(a => mk('duel', 'who:' + a.key, a.name, 'ฝ่ายเรา')), mk('duel', 'who:sib', 'พี่น้อง', 'ฝ่ายเรา'), ...kinds.filter(k => !PROPS.includes(k.key)).map(k => mk('duel', 'who:' + k.key, k.name, 'มอนสเตอร์'))],
       skill: [...allies.map(a => mk('skill', 'strike:' + a.key, a.name + ' · โจมตี', 'โจมตีธรรมดา', { arms: true })), ...[...allies, { key: 'sib', name: 'พี่น้อง' }].map(a => mk('skill', 'skill:' + a.key, a.name + ' · ' + (a.key === 'sib' ? 'ท่าประจำตัว' : R.ALLY_SKILL[a.key]?.name || 'สกิล'), 'สกิล', { arms: true }))],
@@ -143,8 +161,8 @@
   const movesOf = it => { const k = it.id.slice(4); return k === 'hero' ? items.card : [...items.skill, ...items.monster].filter(x => x.id.split(':')[1] === k) };
   const real = it => it.tab === 'duel' ? movesOf(it).find(x => x.id === $('move').value) || movesOf(it)[0] : it;
   const mine = it => /^(mon|boss|evolve)/.test(it.id);
-  const opt = it => ({ place: $('place').value, foe: it.tab === 'pose' || it.tab === 'vfx' || $('foeL').hidden ? '' : $('foe').value, lead: $('lead').value, dir: $('dir').value, weapon: it.arms ? $('weapon').value : '', level: it.levels ? +$('level').value : 0 });
-  const viewKey = (it, o) => [it.key, o.lead === 'female' && (/^(lead|card|fx)/.test(it.id) || it.id === 'skill:sib') ? 'female' : '', o.weapon, it.levels ? 'lv' + o.level : '', it.tab === 'pose' ? '' : o.dir].join('|') + (o.foe || o.place !== 'grass' ? '|' + o.place + '|' + o.foe : '');   /* place and opponent: only when they are not the usual ones */
+  const opt = it => ({ place: $('place').value, foe: it.tab === 'pose' || it.tab === 'vfx' || $('foeL').hidden ? '' : $('foe').value, lead: $('lead').value, dir: it.tab === 'scene' ? 'SE' : $('dir').value, weapon: it.arms ? $('weapon').value : '', level: it.levels ? +$('level').value : 0 });
+  const viewKey = (it, o) => [it.key, o.lead === 'female' && (/^(lead|card|fx|scene)/.test(it.id) || it.id === 'skill:sib') ? 'female' : '', o.weapon, it.levels ? 'lv' + o.level : '', it.tab === 'pose' ? '' : o.dir].join('|') + (o.foe || o.place !== 'grass' ? '|' + o.place + '|' + o.foe : '');   /* place and opponent: only when they are not the usual ones */
   const of = (T, it) => Object.keys(T).filter(k => k.startsWith(it.key + '|')).map(k => T[k]);
   const badge = it => { if (it.tab === 'duel') { const all = movesOf(it).map(badge).filter(Boolean); return all.find(b => b[0] === 'fix') || all.find(b => b[0] === 'warn') || all[0] || null } const m = of(MARK, it), fix = m.filter(x => x.m === 'fix').length, n = of(AUTO, it).reduce((s, x) => s + x.length, 0); return fix ? ['fix', 'ต้องแก้ ' + fix] : n ? ['warn', 'ธง ' + n] : m.some(x => x.m === 'ok') ? ['ok', 'ผ่าน'] : null };
   const seen = () => { const q = $('find').value.trim().toLowerCase(); return items[S.tab].filter(it => { const b = badge(it)?.[0]; return (!q || (it.name + ' ' + it.id).toLowerCase().includes(q)) && (S.show === 'all' || (S.show === 'left' ? !b : b === 'fix' || b === 'warn')) }) };
@@ -161,14 +179,15 @@
   /* ---------- one view ---------- */
   const names = list => list.map(([k, n]) => new Option(n, k));
   function fill(sel, groups) { const was = sel.value; sel.replaceChildren(...groups.map(([n, list]) => { if (!n) return names(list); const g = document.createElement('optgroup'); g.label = n; g.append(...names(list)); return g }).flat()); if ([...sel.options].some(x => x.value === was)) sel.value = was; else sel.selectedIndex = 0 }
+  let shownScene = null;   /* an event goes to its own place when it is chosen; the place can be changed after that */
   function pick(who, move) {
     if (!who) return; S.item = who; S.cell = null; const duel = who.tab === 'duel'; $('moveL').hidden = !duel;
     if (duel) { const by = new Map(); for (const m of movesOf(who)) { if (!by.has(m.head)) by.set(m.head, []); by.get(m.head).push([m.id, m.name.replace(who.name + ' · ', '')]) } fill($('move'), [...by]); if (move) $('move').value = move; if (!$('move').value) $('move').selectedIndex = 0 }
-    const it = real(who), arms = $('weapon'), was = arms.value, B = W.__SANDBOX; $('foeL').hidden = it.tab === 'pose' || it.tab === 'vfx' || /^evolve/.test(it.id);
+    const it = real(who), arms = $('weapon'), was = arms.value, B = W.__SANDBOX; $('foeL').hidden = it.tab === 'pose' || it.tab === 'vfx' || it.tab === 'scene' || /^evolve/.test(it.id);
     fill($('foe'), mine(it) ? [['', [['', 'ตัวเอก']]], ['สหาย', B.allyKeys().map(a => [a.key, a.name])]] : [['', [['', 'ตามปกติ']]], ['มอนสเตอร์', B.kinds().filter(k => !PROPS.includes(k.key) || k.key === 'dummy').map(k => [k.key, k.name])]]);
     const own = it.tab === 'card' ? 'ตามการ์ด (' + (WEAPONS[it.weapon] || it.weapon) + ')' : it.id === 'lead:hero' ? 'ดาบ' : 'ประจำตัว', list = it.only || Object.keys(WEAPONS);
     arms.replaceChildren(new Option(own, ''), ...list.map(k => new Option(WEAPONS[k] || k, k)), ...(it.tab === 'pose' && it.arms ? [new Option('ทุกอาวุธ', '*')] : [])); arms.value = [...arms.options].some(x => x.value === was) ? was : '';
-    arms.parentElement.hidden = !it.arms; $('dirL').hidden = it.tab === 'pose'; $('levelL').hidden = !it.levels; if (S.hush) return; drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); show();
+    arms.parentElement.hidden = !it.arms; $('dirL').hidden = it.tab === 'pose' || it.tab === 'scene'; $('levelL').hidden = !it.levels; if (S.hush) { shownScene = undefined; return } drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); if (it.place && it !== shownScene && it.place !== $('place').value && !(shownScene === null && Q.get('place'))) { shownScene = it; $('place').value = it.place; another('กำลังไปสถานที่ของเหตุการณ์') } else { shownScene = it.place ? it : undefined; show() }
   }
   /* one take at a time: a new choice ends the running one (job) and waits for it to let go of the battle */
   function show() { const mine = ++job, it = real(S.item), o = opt(it); stop(); return line = line.then(() => mine === job && (it.tab === 'pose' ? table(it, o, mine) : film(it, o, mine))).catch(e => { console.error(e); busy('ถ่ายท่านี้ไม่สำเร็จ', e.message) }) }
@@ -207,8 +226,8 @@
     $('grid').hidden = true; $('play').hidden = false; S.key = null; busy('กำลังถ่ายท่า', label(it, o)); const pics = [];
     const r = await take(it, o, mine, async (cv, f, i) => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; c.getContext('2d').drawImage(cv, 0, 0, 960, 720); const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)), img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); pics.push(img); if (i % 5 === 0) busy('กำลังถ่ายท่า', label(it, o) + ' ' + (f.t / 1000).toFixed(1) + ' วินาที') });
     if (!r || mine !== job) { pics.forEach(p => URL.revokeObjectURL(p.src)); return }
-    S.frames.forEach(f => URL.revokeObjectURL(f.pic.src)); S.frames = r.frames.map((f, i) => ({ ...f, pic: pics[i] })); S.bad = judge(r.frames, r.armed); S.armed = r.armed; S.key = viewKey(it, o); S.name = label(it, o, DIRS[o.dir]);
-    const okd = !/^(no|busy|ผิดพลาด|ต้อง|ไม่)/.test(r.res), secs = (r.frames.length * TICK / 1000).toFixed(1); S.res = okd ? `หัน${DIRS[o.dir]} · ยาว ${secs} วินาที` : 'เล่นท่านี้ไม่ได้: ' + r.res; if (!okd) S.bad = [{ text: 'เล่นท่านี้ไม่ได้ (' + r.res + ')', at: [] }];
+    S.frames.forEach(f => URL.revokeObjectURL(f.pic.src)); S.frames = r.frames.map((f, i) => ({ ...f, pic: pics[i] })); S.bad = judge(r.frames, r.armed); S.armed = r.armed; S.key = viewKey(it, o); S.name = label(it, o, it.tab === 'scene' ? '' : DIRS[o.dir]);
+    const okd = !/^(no|busy|ผิดพลาด|ต้อง|ไม่)/.test(r.res), secs = (r.frames.length * TICK / 1000).toFixed(1); S.res = okd ? `${it.about || 'หัน' + DIRS[o.dir]} · ยาว ${secs} วินาที` : 'เล่นท่านี้ไม่ได้: ' + r.res; if (!okd) S.bad = [{ text: 'เล่นท่านี้ไม่ได้ (' + r.res + ')', at: [] }];
     setAuto(S.key, S.bad.map(b => b.text), S.name); keep(); busy('');
     const bad = new Set(S.bad.flatMap(b => b.at)), n = Math.max(1, Math.round(S.frames.length / 16)); $('strip').replaceChildren(...S.frames.flatMap((f, i) => { if (i % n) return []; const c = document.createElement('canvas'); c.width = 256; c.height = 192; c.getContext('2d').drawImage(f.pic, 0, 0, 256, 192); c.dataset.i = i; c.title = f.t + ' ms'; for (let k = i; k < i + n; k++) if (bad.has(k)) c.className = 'bad'; c.onclick = () => { stop(); see(i) }; return [c] }));
     $('at').max = S.frames.length - 1; see(S.bad[0]?.at[0] || 0); side(); drawList(); if (!S.bad.length) start();
@@ -220,7 +239,7 @@
   /* ---------- the whole tab, without pictures ---------- */
   let sweeping = false; const size = k => { const f = $('stage').firstElementChild; f.style.width = 960 * k + 'px'; f.style.height = 720 * k + 'px'; W.dispatchEvent(new W.Event('resize')) };   /* nobody looks at a sweep: a small screen is drawn faster */
   async function sweep(ids) {
-    if (sweeping) { sweeping = false; job++; return } sweeping = true; stop(); const mine = ++job, list = ids ? items[S.tab].filter(i => ids.includes(i.id)) : seen(), dirs = ids || S.tab !== 'vfx' ? Object.keys(DIRS) : [$('dir').value], out = []; $('runAll').textContent = 'หยุดตรวจ'; await line; let n = 0;
+    if (sweeping) { sweeping = false; job++; return } sweeping = true; stop(); const mine = ++job, list = ids ? items[S.tab].filter(i => ids.includes(i.id)) : seen(), dirs = S.tab === 'scene' ? ['SE'] : ids || S.tab !== 'vfx' ? Object.keys(DIRS) : [$('dir').value], out = []; $('runAll').textContent = 'หยุดตรวจ'; await line; let n = 0;
     line = (async () => { size(.5); try { for (const it of list) {
       const o = opt(it); if (o.weapon === '*') o.weapon = ''; busy(`ตรวจอัตโนมัติ ${++n} จาก ${list.length}`, it.name);
       if (it.tab === 'pose') await takePoses(it, o, mine, c => { setAuto(viewKey(it, o) + '|' + c.dir + '|' + c.name, c.bad, label(it, o, c.name + ' · ' + DIRS[c.dir])); if (c.bad.length) out.push([it.id, c.dir, c.name, ...c.bad]) });
