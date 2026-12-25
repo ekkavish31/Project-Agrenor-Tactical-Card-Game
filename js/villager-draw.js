@@ -1,7 +1,7 @@
 /* v97.37 · look.sprite draws a picture set instead of the code figure (see spriteDraw). v92.17 · Code-drawn people (no image needed): villagers, inn regulars and recruits. Shared by the place interiors and the battle
    (companions without their own picture). look = { coat, apron, hair, hat: none|cap|hood|scarf|straw|helm|bandana|hat, hatCol, skin,
    beard, cape, weapon: sword|axe|bow|staff|dagger|lute|mug|broom|hammer|book, small, tall }.
-   VillagerDraw(g, look, x, y, t, { walking, face: SE|SW|NE|NW, scale, phase, act }) — feet at (x, y). */
+   VillagerDraw(g, look, x, y, t, { walking, face: SE|SW|NE|NW, scale, phase, act, gait: walk cycles done so far, for legs that follow the ground }) — feet at (x, y). */
 (function (root) {
   'use strict';
   function weapon(g, w, s, sw, back) {
@@ -75,7 +75,7 @@
     // remains for the code fallback, but must not shrink these pictures again.
     const s = (o.scale || 1) * (L.small && !info.ageScaleBaked ? .72 : 1) * (L.spriteScale || 1), k = s * 84 / 330 * (LINEUP_ALLY.has(L.sprite) ? allyK() : 1) * (o.poseAdj && root.CharScaleAdjust ? root.CharScaleAdjust.poseFactor(L.sprite, walking && act === '' ? 'walk' : 'idle', null, o.face || 'SE') : 1);   /* v98.1004 · the size set for this pose in 📐 เรียงท่า (walk@SW …) — only for callers that ask (poseAdj): village, sub-maps, rooms */
     let wn = dn(info, d), wsrc = d, wflip = false; if (dn(info, MIR[d]) > wn) { wn = dn(info, MIR[d]); wsrc = MIR[d]; wflip = true }
-    let procKey = null; if (walking && act === '' && wn) { const p = t * .012 + ph, N = wn >= 4 ? wn : 4, f = S.ms && S.ms[wsrc] && wn >= 4 ? Math.floor((t + ph * 1000) / S.ms[wsrc]) % wn : ((Math.round(p / (Math.PI * 2 / N)) % N) + N) % N; procKey = 'allywalk:' + L.sprite + ':' + wsrc.toUpperCase(); const _u = 0, key = wn >= 4 ? 'walk' + (f + 1) : wn === 1 ? (f % 2 === 0 ? 'walk1' : 'stand') : f === 0 ? 'walk1' : f === 2 ? 'walk2' : 'stand', W = pic(S, wsrc, key); if (W) { P = wflip ? { im: W.im, flip: !W.flip } : W; full = wn >= 8 } }
+    let procKey = null; if (walking && act === '' && wn) { const p = t * .012 + ph, N = wn >= 4 ? wn : 4, f = o.gait != null && wn >= 4 ? Math.floor((o.gait + ph) * wn) % wn : S.ms && S.ms[wsrc] && wn >= 4 ? Math.floor((t + ph * 1000) / S.ms[wsrc]) % wn : ((Math.round(p / (Math.PI * 2 / N)) % N) + N) % N; procKey = 'allywalk:' + L.sprite + ':' + wsrc.toUpperCase(); const _u = 0, key = wn >= 4 ? 'walk' + (f + 1) : wn === 1 ? (f % 2 === 0 ? 'walk1' : 'stand') : f === 0 ? 'walk1' : f === 2 ? 'walk2' : 'stand', W = pic(S, wsrc, key); if (W) { P = wflip ? { im: W.im, flip: !W.flip } : W; full = wn >= 8 } }
     const proc = procKey && root.ProcMotion && (root.ProcMotion.config ? root.ProcMotion.config(procKey, { frames: wn, pose: 'walk', npc: true }) : root.ProcMotion.raw && root.ProcMotion.raw(procKey));   /* v98.646 · no saved setting → the default (single-frame walk = bob 0.3× / 0.6×) */   /* the studio's ขยับในเกม setting of that walk set (e.g. bob 0.3 / 0.6) replaces the built-in bob */
     const bob = proc ? 0 : walking ? Math.abs(Math.sin(t * .012 + ph)) * (full ? .6 : 4) * s : act === 'play' ? Math.abs(Math.sin(t * .008 + ph)) * 2 * s : Math.sin(t * .002 + ph) * .8;
     if (!root.UnitGround?.feet(g, { img: P.im, x, y: y + (act === 'sit' ? 8 * s : 0), left: -192 * k, top: -CharSize.FEET_Y * k, w: 384 * k, h: 384 * k, flip: P.flip })) contactShadow(g, x, y, s * (info.ageScaleBaked ? .72 : 1));   /* v98.1550 · a contact spot under each foot (js/unit-ground.js) */
