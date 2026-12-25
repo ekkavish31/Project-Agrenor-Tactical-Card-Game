@@ -783,7 +783,7 @@
   function closeModal() { if (modalEl) { modalEl.remove(); modalEl = null; modalOpen = false; const r = modalResolve; modalResolve = null; r?.(null) } }
 
   /* ---------- v94.02 · drops: goods for the market (bag) and materials for the forge, by monster and land ---------- */
-  const DROPS = { hunger: ['crystalShard', 'boneCharm'], murk: ['boneCharm', 'crystalShard'], bat: ['batWing'], gull: ['driftwood'], wolf: ['wolfFang'], shadowWolf: ['wolfFang', 'boneCharm'], bandit: ['oldCoin', 'herb'], slime: ['swampHerb', 'crystalShard'], kobold: ['crystalShard'], golem: ['crystalShard', 'crystalShard'], sporeCap: ['sporeCap'], webSpinner: ['spiderSilk'], forestBear: ['bearPelt'], charger: ['boarTusk'], iceStag: ['antlerIce'], swampCroc: ['crocHide'], thornHog: ['quill'], leech: ['leechSkin'], sandCrab: ['crabClaw'], sandCentipede: ['centipedeShell'], gladeStag: ['gladeCore'], bogMother: ['bogCore'], rockApe: ['rockBit'], stoneScorpion: ['scorpionTail'], wisp: ['wispAsh'], snowOwl: ['owlFeather'], frostWolf: ['frostFang', 'frostFur'], snowKobold: ['koboldLamp', 'crystalShard'], yeti: ['yetiHorn', 'iceCore'] };   /* v98.1438 · MA5: snow foes' own drops (yeti also gives iceCore — the frostPlate armour needs it and nothing dropped it) */
+  const DROPS = { blightWolf: ['wolfFang', 'boneCharm'], blightBat: ['batWing'], blightApe: ['rockBit'], blightBeetle: ['boneCharm'], hunger: ['crystalShard', 'boneCharm'], murk: ['boneCharm', 'crystalShard'], bat: ['batWing'], gull: ['driftwood'], wolf: ['wolfFang'], shadowWolf: ['wolfFang', 'boneCharm'], bandit: ['oldCoin', 'herb'], slime: ['swampHerb', 'crystalShard'], kobold: ['crystalShard'], golem: ['crystalShard', 'glowCrystal'], sporeCap: ['sporeCap'], webSpinner: ['spiderSilk'], forestBear: ['bearPelt'], charger: ['boarTusk'], iceStag: ['antlerIce'], swampCroc: ['crocHide'], thornHog: ['quill'], leech: ['leechSkin'], sandCrab: ['crabClaw'], sandCentipede: ['centipedeShell'], gladeStag: ['gladeCore'], bogMother: ['bogCore'], rockApe: ['rockBit'], stoneScorpion: ['scorpionTail'], wisp: ['wispAsh'], snowOwl: ['owlFeather'], frostWolf: ['frostFang', 'frostFur'], snowKobold: ['koboldLamp', 'crystalShard'], yeti: ['yetiHorn', 'iceCore'] };   /* v98.1438 · MA5: snow foes' own drops (yeti also gives iceCore — the frostPlate armour needs it and nothing dropped it) */
   const LAND = { forest: ['herb', 'wood'], grass: ['herb'], hills: ['iron', 'coal'], swamp: ['swampHerb'], snow: ['frostFur'], sand: ['pearl', 'driftwood'] };
   const MATS = ['iron', 'coal', 'wood', 'food'];
   function dropLoot(foe, biome, dang, boss, evolved) {
@@ -833,6 +833,21 @@
     }
     return pageSeq0(title, pages);
   }
+  /* v98.1646 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
+     o = {lines:[told first], who, text:(the question), options:[{label,desc,hint,why,disabled,value,marks,quiet}], card, ctx} → the value, or null when put off · without the game page around it: the old window */
+  async function askScene(title, o) {
+    const CS = topCutscene();
+    if (CS) {
+      try {
+        CS.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; for (const [k, p] of Object.entries(window.VillageLife?.P || {})) if (p?.name) CS.speakers[k] ||= { name: p.name, color: '#3d6b6b' };
+        const here = tile(S.pos.c, S.pos.r), sc = storyScene(title, o.lines || [], o.ctx || dialogueContext || { town: here?.poi?.id, biome: here?.biome }); if (o.card !== undefined) sc.card = o.card; if (o.bg) sc.bg = o.bg;
+        sc.lines.push({ who: o.who ? WHO_CS[o.who] || o.who : null, text: o.text || 'จะทำอย่างไร', ...(o.mood ? { face: o.mood } : {}), ask: { options: o.options.map(x => ({ label: x.label, hint: [x.desc, x.hint].filter(Boolean).join(' · '), why: x.why || '', disabled: !!x.disabled, value: x.value, quiet: !!(x.quiet || x.ghost), marks: x.marks || [] })) } });
+        const v = await CS.play(sc); return v === undefined ? null : v;
+      } catch (e) { console.warn('[world] ask scene', e) }
+    }
+    return modal(`<h2>${esc(title)}</h2>${faceBox(o.who)}${(o.lines || []).map(l => `<p>${esc(l.text)}</p>`).join('')}<p>${esc(o.text || '')}</p><div style="clear:both"></div>${o.options.filter(x => x.desc).map(x => `<p><b>${esc(x.label)}</b><br><small>${esc(x.desc)}</small></p>`).join('')}`,
+      o.options.map(x => ({ label: x.label + (x.hint ? ' · ' + x.hint : '') + (x.why ? ' (' + x.why + ')' : '') + (x.marks?.length ? ' ' + x.marks.map(m => m.name + m.mark).join(' ') : ''), value: x.value, disabled: x.disabled, ghost: x.quiet || x.ghost })));
+  }
   async function pageSeq0(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
   /* v98.1242 · จุดตัดสินใจเรื่องปลอกคอช่วงกลางเกม (หมุด release · js/endings.js) — ปลดได้ครั้งเดียว · "ยังก่อน" ไม่มีโทษ */
   async function collarScene() {
@@ -840,7 +855,7 @@
     const g = WS.game(), E = window.Endings, M = window.MainStory; if (!E || !E.collarDecisionReady(g)) return;
     if (!M.flag(g, 'serrienNamed')) { await pageSeq('⛓ เสียงในปลอกคอ', E.collarRevealPages(g)); M.set(g, 'serrienNamed', true); WS.commit(); save() }
     const ro = E.collarOptions(g);
-    const rel = await modal(`<h2>⑂ ปลอกคอของเซอร์เรียน</h2>${faceBox('mage')}<p>เซอร์เรียนรอคำตอบ — ไม่ได้เร่ง</p>${ro.map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}${o.ok ? '' : ' · ' + esc(o.why)}</small></p>`).join('')}<div style="clear:both"></div>`, ro.map(o => ({ label: o.label, value: o.id, disabled: !o.ok })));
+    const rel = await askScene('⑂ ปลอกคอของเซอร์เรียน', { who: 'mage', text: 'เซอร์เรียนรอคำตอบ ไม่ได้เร่ง', card: null, options: ro.map(o => ({ label: o.label, desc: o.desc, why: o.ok ? '' : o.why, value: o.id, disabled: !o.ok })) });
     if (rel == null || rel === 'wait') { M.set(g, 'collarOffered', true); WS.commit(); save(); if (rel === 'wait') log('⛓ ยังไม่ปลดปลอกคอ — กลับมาคุยได้เสมอ'); hudSync(); return }
     if (!E.releaseCollar(g, rel)) return;
     WS.commit(); save(); await pageSeq('⛓ ปลอกคอ', E.earlyReleasePages(g, rel));
@@ -862,7 +877,7 @@
     if (!rel) {
       await pageSeq('⚑ ปากเหมืองชั้นล่าง', E.openingPages(g));
       const ro = E.releaseOptions(g);
-      rel = await modal(`<h2>⑂ ปลอกคอของเซอร์เรียน</h2>${faceBox('mage')}<p>ถึงเวลาตัดสินว่าจะทำอย่างไรกับปลอกคอที่กดเงาไว้ใน Mip</p>${ro.map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}${o.ok ? '' : ' · 🔒 ' + esc(o.why)}</small></p>`).join('')}<div style="clear:both"></div>`, ro.map(o => ({ label: o.label, value: o.id, disabled: !o.ok })));
+      rel = await askScene('⑂ ปลอกคอของเซอร์เรียน', { who: 'mage', text: 'ถึงเวลาตัดสินว่าจะทำอย่างไรกับปลอกคอที่กดเงาไว้ใน Mip', card: null, options: [...ro.map(o => ({ label: o.label, desc: o.desc, why: o.ok ? '' : o.why, value: o.id, disabled: !o.ok })), { label: 'ถอยออกมาก่อน', value: null, quiet: true }] });
       if (rel == null) return;
       E.releaseCollar(g, rel); await pageSeq('⚑ ปลอกคอ', E.releasePages(g, rel)); WS.commit(); save();
     }
@@ -878,7 +893,7 @@
     }
     /* ขั้น 3 · คำตัดสินสุดท้าย (อ่านแนวโน้ม) */
     const so = E.sideOptions(g);
-    const side = await modal(`<h2>⑂ จุดตัดสินใจสุดท้าย</h2><p>ทุกฝ่ายยืนอยู่ปากเหมือง — คุณเลือกทางไหน? <small>(ทางที่ล็อกแปลว่าสิ่งที่คุณทำมาตลอดทางยังไม่ถึงพอ)</small></p>${so.map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}${o.ok ? '' : ' · 🔒 ' + esc(o.why)}</small></p>`).join('')}`, so.map(o => ({ label: o.label, value: o.id, disabled: !o.ok })));
+    const side = await askScene('⑂ จุดตัดสินใจสุดท้าย', { text: 'ทุกฝ่ายยืนอยู่ปากเหมือง คุณเลือกทางไหน', options: [...so.map(o => ({ label: o.label, desc: o.desc, why: o.ok ? '' : o.why, value: o.id, disabled: !o.ok })), { label: 'ขอคิดดูก่อน', value: null, quiet: true }] });
     if (side == null) return;
     const res = E.run(g, S, { release: rel, side }); if (!res) return; WS.commit(); save();
     await pageSeq('⚑ ' + res.name, res.pages);
@@ -902,10 +917,10 @@
     await pageSeq('⚑ มังกรดำจ้าววิญญาณ', [{ who: null, text: 'มังกรทรุดลงบนที่สูงโดยไม่ครางสักเสียง รอยแตกเรืองส้มบนหลังเริ่มหรี่ลงช้า ๆ ตาที่เคยเป็นสีไฟมองคุณเหมือนเพิ่งจำใครบางคนได้ — มันไม่ได้ลุกขึ้นอีก แต่มันก็ยังไม่ตาย' }]);
     const know = Math.max(+M.flag(g, 'ruinStudy') || 0, 0), sig = +M.flag(g, 'faithSignal') || 0, plan = M.flag(g, 'dragonPlan');
     const canSeal = know >= 2 || plan === 'old', canEase = sig >= 1 || !!M.flag(g, 'dragonSediment') || ally;
-    const fate = await modal(`<h2>⑂ มังกรที่หมดแรง</h2><p>คนสมัยก่อนไม่รบกับสัตว์ระดับนี้จนตาย — พวกเขาเลือกวิธีที่ไม่ทิ้งตะกอนไว้ไม่มีใครดูแล คุณเลือกอะไร?</p>`, [
+    const fate = await askScene('⑂ มังกรที่หมดแรง', { text: 'คนสมัยก่อนไม่รบกับสัตว์ระดับนี้จนตาย พวกเขาเลือกวิธีที่ไม่ทิ้งตะกอนไว้ไม่มีใครดูแล คุณเลือกอะไร', options: [
       { label: '⚔ ปลิดชีพมัน (ได้เกล็ดและทรัพย์ แต่ตะกอนรอบปล่องจะไม่มีใครรับ)', value: 'slain' },
       { label: '🕯 ผนึกให้หลับ' + (canSeal ? '' : ' (ต้องมีความรู้จากจารึกสำนักชายป่า)'), value: 'sealed', disabled: !canSeal },
-      { label: '🌫 ช่วยระบายตะกอนแล้วปล่อยให้มันหลับเอง' + (canEase ? '' : ' (ต้องเข้าใจเรื่องตะกอน/ฟังเสียงที่ศาล หรือมีเมียร์ริสไปด้วย)'), value: 'eased', disabled: !canEase }]);
+      { label: '🌫 ช่วยระบายตะกอนแล้วปล่อยให้มันหลับเอง' + (canEase ? '' : ' (ต้องเข้าใจเรื่องตะกอน/ฟังเสียงที่ศาล หรือมีเมียร์ริสไปด้วย)'), value: 'eased', disabled: !canEase }, { label: 'ขอคิดดูก่อน', value: null, quiet: true }] });
     if (fate == null) { toast('มังกรยังหายใจอยู่ — กลับมาตัดสินที่ปุ่ม 🔥 ได้'); M.set(g, 'dragonDown', true); WS.commit(); save(); hudSync(); return }
     M.set(g, 'dragonFate', fate); WS.commit();
     const TXT = { slain: ['ดาบสุดท้ายลงโดยไม่มีเสียงตอบ เกล็ดดำหลุดเป็นแผ่นเหมือนแก้วภูเขาไฟ แสงในรอยแตกดับหมด — ปล่องเงียบลงทันที แต่เถ้าสีม่วงจาง ๆ ยังลอยขึ้นจากก้นปล่องไม่หยุด และไม่มีใครรับมันไว้อีกแล้ว', 'ได้เกล็ดมังกรดำ +250 💰'], sealed: ['คุณวางสามวงตามที่เมียร์ริสวาดไว้ รอบตัวมันด้วยเถ้าและน้ำค้าง มังกรหลับตาลงช้า ๆ รอยแตกบนหลังกลายเป็นสีเทาเงิน — ปล่องยังอุ่น แต่ไม่ขยับอีก', 'ได้ ผงเถ้าผนึก (ราคาดี) +120 💰 · ชื่อเสียงผู้เฝ้าแสง +'], eased: ['คุณช่วยกันเบี่ยงธารเถ้าและยกแก่นตะกอนที่แตกออกไปไว้ห่างปล่อง ลมหายใจของมังกรช้าลงทีละน้อยจนเหมือนคนหลับสนิท รอยแตกบนหลังหรี่เป็นสีส้มอ่อนที่ไม่เคยดับสนิท — มันยังอยู่ และจะตื่นเมื่อมีใครมาปลุกอีกครั้ง', 'ผู้เฝ้าแสงและชาวไร่ชายฝั่งต่างได้ยินข่าวนี้ ชื่อเสียงเพิ่ม'] }[fate];
@@ -924,17 +939,12 @@
     const e = C.pick(g, S, id); if (!e) return;
     return atDialogue({ town: id, event: e.id }, async () => {
     /* v98.585 · the team speaks first: the follower and companions lean toward a choice by their nature (js/crossroads.js voices) */
-    const vs = (() => { try { return C.voices?.(g, S, e) || [] } catch (x) { return [] } })(), backs = i => vs.filter(v => v.pick === i).map(v => v.name);
-    const vface = v => v.who === 'sib' ? `<img src="assets/portraits/hero-${window.HeroVariant?.get?.() === 'female' ? 'male' : 'female'}-neutral.webp" alt="" style="width:40px;height:40px;object-fit:cover;object-position:50% 8%;border-radius:8px;border:1px solid #b49a5a;flex:none">` : `<span style="flex:none">${faceBox(v.who, 40, 40)}</span>`;
-    const vhtml = vs.length ? `<div style="margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:#00000018">${vs.map(v => `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">${vface(v)}<span><b>${esc(v.name)}</b>: ${esc(v.text)}</span></div>`).join('')}</div>` : '';
-    /* v98.1274 · TODO §48.2: the situation is TOLD first in the prologue's cutscene player (backdrop of this place · title card · the speaker's face), then the choice window shows only the choices */
-    const CSx = topCutscene(); let told = false;
-    if (CSx) { try { CSx.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; const sc = storyScene(e.icon + ' ' + e.title, [{ who: null, text: e.text }], { town: id, event: e.id }); sc.card = { kicker: e.cast || '', title: e.title }; await CSx.play(sc); told = true } catch (x) { told = false } }
-    const lab = (c, i) => c.label + (C.hint(g, S, e, i) ? ' · ' + C.hint(g, S, e, i) : '') + (C.why(g, S, e, i) ? ' (' + C.why(g, S, e, i) + ')' : '') + (backs(i).length ? ' · 💬 ' + backs(i).join(', ') : '');
-    const art = e.localeArt;
-    const illustration = art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}" style="display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%;border-radius:8px;margin-bottom:12px">` : '';
-    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${illustration}${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
-      [...e.choices.map((c, i) => ({ label: lab(c, i), value: i, disabled: !!C.why(g, S, e, i) })), { label: 'ยังไม่ตัดสินใจ', value: -1, ghost: true }]);
+    const CSx = topCutscene(), LK = window.CrossroadsLikes;
+    const sibSays = (() => { try { return (C.voices?.(g, S, e) || []).filter(v => v.who === 'sib') } catch (x) { return [] } })();   /* the sibling says it in the talk; companions answer with their faces (js/crossroads-likes.js) */
+    const place = { town: id, event: e.id }, who = e.who || null;
+    const v = await askScene(e.icon + ' ' + e.title, { ctx: place, bg: e.localeArt?.file, card: { kicker: LK?.big(e) ? 'เรื่องนี้จะเปลี่ยนเส้นทาง' : e.cast || '', title: e.title }, who, mood: who ? e.mood || window.StoryCast?.mood?.(e.text) : null,
+      lines: [{ who: null, text: e.text }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: 'จะทำอย่างไร',
+      options: [...e.choices.map((c, i) => ({ label: c.label, hint: C.hint(g, S, e, i) || '', why: C.why(g, S, e, i) || '', disabled: !!C.why(g, S, e, i), value: i, marks: LK ? LK.of(S, e, i).map(x => ({ key: x.key, name: x.name, d: x.d, mark: x.mark, why: x.why, pos: LK.FACE[x.key] })) : [] })), { label: 'ขอคิดดูก่อน', value: -1, quiet: true }] });
     if (v == null || v < 0) return;
     const L0 = (() => { try { return { ...C.leans(g) } } catch (x) { return {} } })();   /* v98.1331 · what this choice leaned toward → the village hears it that way */
     const b = C.begin(g, S, e, v, { passTime });
@@ -947,6 +957,7 @@
       const sp = b.pending; outcome = await battle(sp.foe, sp.dang ?? .6, { n: sp.n, obj: sp.obj ?? '', ambush: true, scene: sp.scene });
       const r = C.settle(g, S, e, v, outcome === 'win' ? 'win' : outcome === 'flee' ? 'flee' : 'lose', { passTime }); lines = b.checkFailed ? [b.lines[0], ...r.lines] : r.lines;
     }
+    { const L = LK ? LK.apply(S, e, v) : []; if (L.length) lines = [...lines, '✦ ความสนิท: ' + LK.line(L)] }
     { let kind = 'none', best = 0; try { const L1 = C.leans(g); for (const k of Object.keys(L1)) { const d = (L1[k] || 0) - (L0[k] || 0); if (d > best) { best = d; kind = k } } } catch (x) { } storyEv('story:cross', { event: e.title, destName: townName(id), kind }) }
     log(e.icon + ' ' + e.title + ' — ' + (b.choice || '') + (outcome ? ' (' + ({ win: 'ชนะ', flee: 'หนี' })[outcome] + (outcome === 'win' || outcome === 'flee' ? '' : 'แพ้') + ')' : '')); WS.commit();
     /* v98.536 · the speaker answers with a face that fits how it went: won / safe → happy · lost / fled / failed check → worry · else from the words of the result */
@@ -985,7 +996,7 @@
     const ctx = { S, toast, log, passTime, goods, wood: n => goods('wood', n), rest: () => { S.fatigue = 0; S.hp = S.maxHp; healParty(1) }, last: () => lastRes, say: () => { },
       rep: (f, n, why) => { try { window.Factions?.add?.(f, n, why) } catch (e) { } },
       scene: (title, pages) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return pageSeq(title, pages.map(p => CS ? { ...p, who: role[p.who] || p.who } : SQ.SPEAKERS[p.who] ? { ...p, who: null, text: SQ.SPEAKERS[p.who].name + ': ' + p.text } : p)) },
-      choose: (title, text, options) => modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p>${options.filter(o => o.desc).map(o => `<p><b>${esc(o.label)}</b><br><small>${esc(o.desc)}</small></p>`).join('')}`, [...options, { label: 'ยังก่อน', value: null, ghost: true }]),
+      choose: (title, text, options, o = {}) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return askScene(title, { text, card: null, ...o, who: role[o.who] || o.who, lines: (o.lines || []).map(p => ({ ...p, who: role[p.who] || p.who })), options: [...options, { label: 'ยังก่อน', value: null, quiet: true }] }) },
       battle: async (foe, dang, o = {}) => { const at0 = { ...S.pos }, r = await battle(foe, dang, { ambush: false, ...o }); if (r === 'flee') { S.pos = at0; const p = center(at0.c, at0.r); token.x = p.x; token.y = p.y } return r },
       area: o => areaExplore({ ...o, ctx }) };
     const r = await atDialogue({ ...(id ? { town: id } : {}), ...(step.location || step.place === 'mouth' ? { location: step.location || 'deep-mine' } : {}) }, () => SQ.play(g, step, ctx));

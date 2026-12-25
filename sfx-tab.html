@@ -1,6 +1,6 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor · เสียง</title>
 <!-- v98.1619 · Editor › 🔊 เสียง: ฟังทุกเสียงของ js/sfx.js · ปรับความดัง/ความทุ้มแหลม/ปิดรายตัว · เลือกว่าท่าต่อสู้แต่ละท่าใช้เสียงไหน · ค่าเก็บใน project-a-sfx-mix-v1 แล้ว Push ผ่าน Cart ได้ -->
-<link rel="stylesheet" href="css/thai-font.css?v=1"><style>
+<link rel="stylesheet" href="css/thai-font.css?v=v98.1646"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#1a1510;color:#f3e7cf;font:14px/1.45 AgThai,system-ui,"Noto Sans Thai",sans-serif}
 body{display:grid;grid-template-rows:auto minmax(0,1fr)}
 button,select,input[type=search]{font:inherit;color:#f3e7cf;background:#30271d;border:1px solid #5a4833;border-radius:8px;padding:5px 10px}button,select{cursor:pointer}button:hover{border-color:#c9893a}button:disabled{opacity:.4;cursor:default}
@@ -17,7 +17,7 @@ h3{margin:18px 0 4px;font-size:14px;color:#f6d79b}
 </style></head><body>
 <div id="top"><input id="q" type="search" placeholder="ค้นหาเสียงหรือท่า"><label>ความดังตอนลองฟัง <input id="vol" type="range" min="0" max="1" step=".05" value=".65"></label><span class="sp"></span><span id="status">แก้แล้วบันทึกเอง · เกมเห็นเมื่อรีโหลดหน้าเกม · ให้ทุกเครื่องเห็น กด Push ที่ Cart</span><button id="reset">ล้างค่าที่แก้ทั้งหมด</button></div>
 <main><section><h2>ท่าต่อสู้ใช้เสียงอะไร<small>มีหลายเสียง = สุ่มเล่นทีละเสียง</small></h2><div id="kinds"></div></section><section><h2>เสียงทั้งหมด</h2><div id="cat"></div></section></main>
-<script src="js/editor-store.js?v=v98.1643"></script><script src="js/sfx.js?v=v98.1468"></script><script>
+<script src="js/editor-store.js?v=v98.1647"></script><script src="js/sfx.js?v=v98.1468"></script><script>
 (function(){
 const S=window.Sfx,$=id=>document.getElementById(id);let mixc;
 /* Thai names (the id stays under the name, it is what the code and the files use) */
