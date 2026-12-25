@@ -177,15 +177,9 @@ def planter():
   box(0,e*(D/2-.08),.42,W+.04,.20,.08,STONE[1]);box(e*(W/2-.08),0,.42,.20,D-.36,.08,STONE[1])
  box(0,0,.36,W-.3,D-.3,.06,'5a4a2a')
  if SNOW:
-  for x,r in((-.45,.29),(.42,.26)):shrub(x,0,.36,r,('45624c','52694a','3c5541','607151'),110)
   T=lambda k:lambda u,v:(k*0+(-.90+1.8*u),k*(.27+.20*v),.472+.055*sin(pi*v)**.6*(.7+.3*sin(u*11+k)))
   for k in(-1,1):f=T(k);cloth((lambda u,v,f=f:f(u,v)) if k<0 else (lambda u,v,f=f:f(1-u,v)),24,5,lambda u,v:'f3f7fb',.02)
-  cloth(lambda u,v:(-.72+1.44*u,-.28+.56*v,.385+.05*sin(u*13)*sin(v*3)),16,6,lambda u,v:'eef3f8',.02)
-  return
- for x,r in((-.45,.29),(.42,.26)):shrub(x,.03,.36,r,n=100,bloom=['fff4ee','f6d9e0'] if x<0 else None)
- for i in range(74):
-  a=rr(0,tau);x,y=.74*cos(a)*rr(.2,1.04),.31*sin(a)*rr(.3,1.08);leaf((x,y,.40),a+rr(-.5,.5),rr(.15,.24),rr(.045,.065),pick(['5d7a30','6b8434','7a9440','86a04a']),rr(-.2,1.0))
- for i in range(16):x,y=rr(-.72,.72),pick([-1,1])*rr(.20,.34);c=pick(['e8b43a','f4e6c0','c8506a','d87a8a']);turned(FLAT(x,y,.42+rr(.03,.10)),[(0,-.02),(.03,.0),(.05,.03),(.022,.024),(0,.036)],c,7)
+ fill(1.46,.56,.40)
 def pumpkins():
  axis();place('pots',.1,.2,1.1,.9)
  for x,y,r,c in((-.35,0,.29,'d8782a'),(.27,.03,.33,'e08a30'),(-.02,.46,.24,'c86a24'),(.50,.50,.20,'d9a13a')):
@@ -880,34 +874,6 @@ def w_potato():
  axis();mound(0,0,.42,.30,'c9a75a')
  for i in range(40):a=rr(0,tau);r=rr(.20,.42);z=.30*(1-(r/.46)**2)+.02;bar([(r*cos(a),r*sin(a),z),((r+.12)*cos(a+.1),(r+.12)*sin(a+.1),max(.01,z-.09))],.014,.014,pick(STRAWS))
  snowcap(0,0,.235,.29,.12);mound(.34,.22,.16,.07)
-def w_bed(W,D,n):
- axis();place('bed',0,0,W,D);H=.36
- for k in(-1,1):
-  for j in range(2):box(0,k*(D/2-.03),H*(j+.5)/2,W-.10,.055,H/2-.012,pick(OAKB));box(k*(W/2-.03),0,H*(j+.5)/2,.055,D-.10,H/2-.012,pick(OAKB))
-  for e in(-1,1):box(k*(W/2-.04),e*(D/2-.04),.22,.10,.10,.44,wood);snowcap(k*(W/2-.04),e*(D/2-.04),.44,.075,.05)
- P_=[((i-(n-1)/2)*(W-.35)/n*1.05,e*D*.22) for i in range(n) for e in(-1,1)];blanket(-W/2+.06,W/2-.06,-D/2+.06,D/2-.06,H-.09,.08,P_)
- for i,(x,y) in enumerate(P_):kale(x,y,H-.02,.21) if (i*7)%3 else stalks(x,y,H-.03,4,.32,.08)
- for k in(-1,1):cloth(lambda u,v,k=k:(-(W/2-.10)+(W-.20)*u,k*(D/2-.03)-.05+.10*v,H+.012+.035*sin(pi*v)**.6*(.7+.3*sin(u*12+k))),16,4,lambda u,v:WHITE,.01)
-def w_shrub(kind):
- axis();c=('45624c','52694a','3c5541','607151')
- if kind=='bush':mound(0,0,.52,.10);shrub(.04,-.02,.02,.46,c,130);shrub(.36,.20,.0,.24,c,60)
- elif kind=='pot':jar_=[(0,0),(.24,0),(.27,.10),(.33,.38),(.36,.41),(.36,.47),(.31,.47),(.30,.40),(0,.40)];turned(FLAT(0,0,0),jar_,'b85f39',24);shrub(0,0,.36,.27,c,90)
- elif kind=='box':
-  for k in(-1,1):
-   for j in range(3):box(0,k*.30,.075+.15*j,.96,.05,.138,pick(OAKB));box(k*.46,0,.075+.15*j,.05,.60,.138,pick(OAKB))
-   for e in(-1,1):box(k*.46,e*.30,.24,.08,.08,.48,wood)
-  blanket(-.43,.43,-.27,.27,.34,.06);shrub(0,0,.36,.33,c,110)
- elif kind=='trough':
-  for k in(-1,1):
-   for j in range(2):box(0,k*.27,.10+.18*j,1.56,.05,.165,pick(OAKB));box(k*.76,0,.10+.18*j,.05,.54,.165,pick(OAKB))
-   for e in(-1,1):box(k*.76,e*.27,.21,.08,.08,.44,wood)
-  blanket(-.73,.73,-.24,.24,.27,.06);[shrub(x,0,.27,.22,c,70) for x in(-.46,.02,.48)]
- elif kind=='hedge':
-  for i in range(7):x=-1.92+.64*i;sphere(x,rr(-.03,.03),.48,.52,c[i%4],.98)
-  for i in range(420):
-   a=rr(-1.2,pi+1.2);x=rr(-2.3,2.3);r=.54;q=(x,r*cos(a),.50+r*sin(a))
-   if q[2]>.03:leaf(q,rr(0,tau),rr(.14,.22),rr(.04,.06),pick(c),rr(-.2,.6))
-  p=rr(0,6);cloth(lambda u,v:(-2.38+4.76*u,(v-.5)*(1.02+.16*sin(u*15+p)),1.10-.95*abs(v-.5)**2.0*1.4+.03*sin(u*21+p)-.25*max(0,abs(2*u-1)-.93)/.07),44,10,lambda u,v:WHITE,.03)
 def w_round(stones):
  axis();R_=1.0
  if stones:
@@ -917,14 +883,80 @@ def w_round(stones):
   for i in range(n):a0,a1=i*tau/n+.02,(i+1)*tau/n-.02;q=lambda z:[(r_*cos(a),r_*sin(a),z) for r_,a in((.82,a0),(1.02,a0),(1.02,a1),(.82,a1))];ap.solid(q(0),q(.30),pick(STONE))
   turned(FLAT(0,0,.30),[(1.0,-.02),(.99,.05),(.92,.08),(.85,.05),(.84,-.02)],WHITE,36,lambda a,h:1+.012*sin(5*a))
  z=.0 if stones else .20;turned(lambda u,v,h:(u,v*(.78 if stones else 1),z+h),smooth([(.96,0),(.85,.09),(.5,.15),(0,.17)],2),WHITE,30,lambda a,h:1+.03*sin(4*a))
- for i in range(11):
-  a=i*2.4;d=.66*sqrt((i+.4)/11);x,y=d*cos(a),d*sin(a)*(.75 if stones else 1)
-  if i%3==0:kale(x,y,z+.12,.24)
-  elif i%3==1:stalks(x,y,z+.08,5,.48,.12)
-  else:   # winter heather
-   for k in range(16):g=rr(0,tau);l=rr(.05,.17);e=(x+l*cos(g),y+l*sin(g),z+.13+rr(.10,.24));bar([(x,y,z+.10),e],.012,.012,'5f6b4c');turned(FLAT(*e),[(0,-.05),(.026,-.02),(.022,.03),(0,.06)],pick(['a8709c','8f5a88','c49ab8']),7)
-WINTER={'garden-crop-cabbage-4':w_cabbage,'garden-crop-herb-4':w_herb,'garden-crop-potato-4':w_potato,'garden-raised-vegetable-bed':lambda:w_bed(1.90,1.20,4),'kit-garden-bed':lambda:w_bed(1.70,1.10,3),'hero-bush':lambda:w_shrub('bush'),'mira-planter':lambda:w_shrub('box'),
- 'garden-flower-box':lambda:w_shrub('trough'),'hero-flower-pot':lambda:w_shrub('pot'),'plant-hedge':lambda:w_shrub('hedge'),'garden-flower-bed':lambda:w_round(True),'kit-flower-bed':lambda:w_round(False)}
+WINTER={'garden-crop-cabbage-4':w_cabbage,'garden-crop-herb-4':w_herb,'garden-crop-potato-4':w_potato,
+ 'garden-flower-bed':lambda:w_round(True),'kit-flower-bed':lambda:w_round(False)}
+# ---------------------------------------------------------------- what holds plants, empty (25 Dec 2026): the plants are models of their own,
+# tools/buildings/flora-r20 'flora-in-…', put in by loadModels (js/town3d/scene.js · POTS in js/town3d/flora3d.js)
+EARTH='5a3c28'
+def crumbs(x0,x1,y0,y1,z,n=40):
+ """raked earth: soft waves and crumbs"""
+ p=rr(0,6);cloth(lambda u,v:(x0+(x1-x0)*u,y0+(y1-y0)*v,z+.018*sin(u*(x1-x0)*17+p)*sin(v*3+p)+.012*sin(v*19)),max(6,round((x1-x0)/.09)),max(4,round((y1-y0)/.09)),lambda u,v:pick([EARTH,'54371f','62432e']),.02)
+ for i in range(n):q=rr(.012,.028);turned(FLAT(rr(x0+.03,x1-.03),rr(y0+.03,y1-.03),z+.008),[(q,-q*.4),(q*.8,q*.5),(0,q*.8)],pick([EARTH,'6b4a32','4c3220']),6)
+def boards(W,D,H,rows,posts=.09):
+ """nailed trough of single boards with a post at every corner, open on top"""
+ for j in range(rows):
+  h=H/rows;z=h*(j+.5)+.02
+  for k in(-1,1):box(rr(-.006,.006),k*(D/2-.03),z,W-.04,.055,h-.012,pick(OAKB));box(k*(W/2-.03),0,z,.055,D-.12,h-.012,pick(OAKB))
+ for a in(-1,1):
+  for b in(-1,1):box(a*(W/2-.02),b*(D/2-.02),(H+.05)/2,posts,posts,H+.05,wood);snowcap(a*(W/2-.02),b*(D/2-.02),H+.05,posts*.72,.045) if SNOW else turned(FLAT(a*(W/2-.02),b*(D/2-.02),H+.045),[(posts*.62,0),(posts*.60,.02),(0,.045)],OAKB[1],10)
+ if SNOW:
+  for k in(-1,1):cloth(lambda u,v,k=k:(-(W/2-.08)+(W-.16)*u,k*(D/2-.03)-.045+.09*v,H+.022+.032*sin(pi*v)**.6*(.7+.3*sin(u*12+k))),14,4,lambda u,v:WHITE,.01)
+def fill(W,D,z):blanket(-W/2,W/2,-D/2,D/2,z-.02,.06) if SNOW else crumbs(-W/2,W/2,-D/2,D/2,z,round(W*D*60))
+def clay_pot(x,y,z,r,h,c=None,saucer=False,band=True):
+ """thrown pot with a rolled rim, open, earth inside"""
+ c=c or pick(POTS);T=FLAT(x,y,z);p=rr(0,6);n=26 if r>.2 else 18
+ turned(T,smooth([(0,0),(.66*r,0),(.72*r,.05*h),(.88*r,.55*h),(.95*r,.80*h)],2)+[(1.06*r,.82*h),(1.10*r,.88*h),(1.09*r,.97*h),(1.02*r,1.0*h),(.92*r,.99*h),(.88*r,.90*h)],c,n,lambda a,q:1+.012*sin(2*a+p))
+ if band and r>.12:hoop(T,.86*r,.46*h,.012,'8f4a30',n)
+ heap(x,y,z+.88*h,.90*r,.07*r+.01,WHITE if SNOW else EARTH)
+ if saucer:turned(T,[(0,-.0),(.9*r,.0),(1.02*r,.05),(.96*r,.055),(.7*r,.03)],c,n)
+def bare_planter():axis();place('planter',0,0,.9,.6);boards(.92,.62,.44,3);[box(k*.20,-.325,.235,.055,.03,.42,OAKB[2]) for k in(-1,1)];fill(.80,.50,.36)
+def bare_box():axis();place('planter',0,0,1.4,.5);boards(1.52,.54,.36,2);[box(k*.38,-.285,.19,.05,.03,.35,iron) for k in(-1,1)];fill(1.40,.42,.29)
+def bare_pot():axis();place('pot',0,0,.3);clay_pot(0,0,0,.33,.46,'b85f39')
+def bare_bed(W,D):axis();place('bed',0,0,W,D);boards(W,D,.34,2,.10);fill(W-.12,D-.12,.27)
+def bare_herbs():
+ axis();place('pots',0,0,1.1,.7)
+ for x,y,r,h in((-.36,.02,.21,.34),(.06,.18,.17,.42),(.40,-.05,.22,.30),(.0,-.24,.14,.22)):clay_pot(x,y,0,r,h)
+def bare_barrel():
+ """half a wine barrel, open, with iron hoops"""
+ axis();place('barrel',0,0,.42);T=FLAT(0,0,0);r=.44;H=.66;cs=[pick([OAKB[0],OAKB[2],OAKB[3],'a56c38']) for i in range(26)]
+ turned(T,[(0,0),(.36,0),(.385,.03),(.425,.20),(.445,.40),(.435,.60),(.43,H),(.385,H),(.38,H-.09)],lambda i,j:cs[i],26,lambda a,q:1-.012*(abs(sin(13*a))<.25));[hoop(T,q,h,.020,IR,26) for h,q in((.10,.400),(.32,.442),(.56,.440))]
+ heap(0,0,H-.09,.385,.05,WHITE if SNOW else EARTH)
+def bare_stand():
+ """flower seller's steps: three boards on two cheeks, a dozen pots"""
+ axis();place('stand',0,0,1.5,.85)
+ for j in range(3):box(0,-.25+j*.25,.28+j*.30,1.42,.26,.05,pick(OAKB));box(0,-.37+j*.25,.24+j*.30,1.42,.03,.07,OAKB[1])
+ for k in(-1,1):
+  bar([(k*.70,-.36,0),(k*.70,.33,1.04)],.07,.07,wood,(0,-1,0));bar([(k*.70,.36,0),(k*.70,.36,1.08)],.07,.07,wood);[bar([(k*.70,-.34+j*.25,.235+j*.30),(k*.70,.36,.235+j*.30)],.05,.05,wood) for j in range(3)]
+ for j in range(3):[clay_pot(-.51+i*.34,-.25+j*.25,.305+j*.30,.115,.17,band=False) for i in range(4)]
+def bare_arbour():
+ """vine arbour over a bench: round posts, pegged beams"""
+ axis()
+ for x in(-1.0,1.0):
+  for y in(-.6,.6):turned(FLAT(x,y,0),smooth([(.085,0),(.075,.1),(.062,.8),(.066,1.5),(.060,2.22)],2)+[(0,2.23)],pick(OAKB),12);place('post',x,y,.2,.2)
+  bar([(x,-.6,1.72),(x*.96,-.3,2.12)],.05,.05,wood)
+ for y in(-.6,.6):bar([(-1.22,y,2.20),(0,y,2.24),(1.22,y,2.20)],.10,.10,wood);[bar([(k*1.0,y,1.72),(k*.62,y,2.17)],.055,.055,wood) for k in(-1,1)]
+ for i in range(6):x=-1.0+i*.4;bar([(x,-.80,2.29),(x+rr(-.02,.02),0,2.31),(x,.80,2.29)],.06,.07,pick(OAKB))
+ for k in(-.10,.10):box(0,k,.46,1.42,.17,.05,pick(OAKB))
+ for k in(-1,1):box(k*.55,0,.22,.08,.34,.44,wood)
+ box(0,0,.20,1.06,.05,.07,wood)
+def bare_pond():
+ """garden pond: river stones laid close round still water"""
+ axis();place('water',0,0,2.6,1.7);rx,ry=1.22,.78;a=0
+ cloth(lambda u,v:(rx*1.02*(2*v-1)*cos(0)*sqrt(max(0,1-(2*u-1)**2)),ry*1.02*(2*u-1),.075),14,12,lambda u,v:'2f6e74' if (2*u-1)**2+(2*v-1)**2*max(.02,1-(2*u-1)**2)<.45 else '418e8a',.02)
+ while a<tau-.12:
+  w=rr(.13,.20);x,y=1.10*rx*cos(a),1.10*ry*sin(a);stone(x,y,0,w,pick(STONE));a+=w*1.75/hypot(rx*1.1*sin(a),ry*1.1*cos(a))
+ for i in range(18):g=rr(0,tau);q=rr(.05,.09);turned(FLAT(1.28*rx*cos(g)*rr(.98,1.06),1.32*ry*sin(g)*rr(.98,1.06),0),smooth([(q*.9,0),(q,q*.35),(q*.7,q*.8),(0,q*.95)],2),pick(STONE),9)
+def bare_healer():
+ """healer's raised bed: two courses of field stones, flat coping"""
+ axis();place('bed',0,0,1.9,.95)
+ for j in range(2):
+  for e in(-1,1):
+   for i in range(5):box(-.76+i*.38+(.06 if j else 0)*e,e*.40,.12+.22*j,.36,.16,.21,pick(STONE))
+   for i in range(2):box(e*.88,-.17+.34*i,.12+.22*j,.16,.32,.21,pick(STONE))
+ for e in(-1,1):[box(-.75+i*.5,e*.42,.485,.48,.20,.07,pick(STONE)) for i in range(4)];box(e*.90,0,.485,.20,.62,.07,pick(STONE))
+ fill(1.62,.66,.44)
+SOLO_BARE={'healer-fernvale-herb-planter':bare_healer,'mira-planter':bare_planter,'garden-flower-box':bare_box,'hero-flower-pot':bare_pot,'garden-raised-vegetable-bed':lambda:bare_bed(1.90,1.20),'kit-garden-bed':lambda:bare_bed(1.70,1.10),'kit-herb-pots':bare_herbs,'shop-flower-barrel':bare_barrel,
+ 'market-lakenhold-flower-stand':bare_stand,'shop-palasa-vine-arbour':bare_arbour,'garden-pond-lilies':bare_pond}
 def anchor():
  """Nirasa: a great ship's anchor against its trestle, a heap of new chain"""
  axis();place('anchor',0,0,.8);K='45434a';y=.02
@@ -962,6 +994,7 @@ def old(n):
  if a=='temple':return 'temples',['prop',b]
  return {'garden':'garden','street':'street','wall':'walls','trade':'trade','gov':'gov','war':'war','mira':'mira_house','market':'market','decor':'decor3' if b.startswith(('canal','outdoor','stepping','chopping','laundry','rowboat','banner')) else 'decor2','kit':'kit'}[a],[b]
 if __name__=='__main__':
- if SNOW and BASE in WINTER:WINTER[BASE]();ap.emit(ME,'Agrenor R20 prop · '+ME)
+ if BASE in SOLO_BARE:SOLO_BARE[BASE]();ap.emit(ME,'Agrenor R20 prop · '+ME)
+ elif SNOW and BASE in WINTER:WINTER[BASE]();ap.emit(ME,'Agrenor R20 prop · '+ME)
  elif BASE in SOLO:SOLO[BASE]();ap.emit(ME,'Agrenor R20 prop · '+ME)
  else:rr18.NAME='';rr18.DRESS=False;settle=rr18.settle;rr18.settle=(lambda m:None) if BASE.startswith('market-') else settle;rr18.run(*old(BASE))
