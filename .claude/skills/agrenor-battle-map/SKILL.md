@@ -27,6 +27,7 @@ Ten scenes are done. Before starting, read the one nearest to yours: `convoyPass
 | `js/set-pieces.js` | the map, the units, the rules; `validate(scene)`; `SCENES` lists every scene |
 | `js/field-r19-scenes.js` | how each scene is dressed: `LANDS` (ground, rock, growth) and `S[id]` (light, paths, far view, decor); the on/off rule |
 | `js/field-r19-kit.js` | sculpted pieces: rock, wall, palisade, boards, column, tent, canopy, crystals, bones, brazier … |
+| `js/field-r19-lands.js` | random fields: the cliff face and the own things of each land (`face`, `things`, `big`, `yonder` in `WILD`) |
 | `js/field-r19.js` | builds the place; `js/field-live-gl.js` draws it live for the free camera of `js/field-live.js` |
 | `js/town3d/clay.js` | the clay surface, shared with the 3D town. Do not change it for one battle |
 | `js/field-host.js`, `js/town-battle.js` | draw the fight on top; the plain code-drawn field is the fallback |

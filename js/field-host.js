@@ -53,11 +53,12 @@ function center() { return { u: 0, v: 0 } }
 
 /* ---------- field generation ---------- */
 /* v98.492 · ?scene=<id> (js/set-pieces.js): a FIXED field — the map is drawn by hand, no random props, no random heights */
-const SCENE = window.SetPieces && FQ.get('scene') ? window.SetPieces.get(FQ.get('scene')) : null;
+const SCENE = window.SetPieces && FQ.get('scene') ? window.SetPieces.get(FQ.get('scene')) : window.TacticFields?.fromQuery(FQ) || null;   /* v98.1635 · ?tf= a random field built round a problem (js/tactic-fields.js) */
 const LAY = !SCENE && window.FieldR18Layout || null;   /* v98.1546 · a hand-laid R18 field (js/field-r18-layouts.js, trial: ?look=r18): its own size and cells, its ground and props photographed from a 3D scene (js/field-r18.js) */
 const POI = FQ.get('poi') || SCENE?.poi || null;   /* v98.570 · a set-piece can dress its own ground (poi 'town' = cobbled street) */
 const FIELD = (function () {
-  const biome = ['forest', 'grass', 'hills', 'swamp', 'snow', 'sand'].includes(FQ.get('biome')) ? FQ.get('biome') : 'grass';
+  const LIKE = { ash: 'hills', volcano: 'hills', stone: 'hills', highland: 'hills' }, asked = LIKE[FQ.get('biome')] || FQ.get('biome');   /* v98.1635 · lands shaped like the hills; their own look is in js/field-r19-scenes.js WILD */
+  const biome = ['forest', 'grass', 'hills', 'swamp', 'snow', 'sand'].includes(asked) ? asked : 'grass';
   let a = (+FQ.get('seed') || (Math.random() * 1e9) | 0) >>> 0; window.FieldSeed = a;   /* v98.340 · the battle snapshot (town-battle.js) keeps the seed so a resumed fight gets the same field */
   const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   /* share of cells: small blocking prop (1×1), big trees (share of the field COVERED by 2×2 trees), slow ground, cover */
@@ -138,7 +139,7 @@ window.FieldHeight = (function () {
   const fseed = 'field:' + (FQ.get('seed') || Math.floor(FIELD.rnd() * 1e9)) + ':' + FIELD.biome;
   const blocked = (lu, lv) => { const c = FIELD.cells.get(FIELD.key(lu - R, lv - R)); return !c || c.k === 'blocked' };
   const map = T.forScene({ w: n, h: n, seed: fseed, biome: poi === 'patch' ? .08 : SEV[zone] ?? .5, blocked, entries: [{ u: R - S, v: R + S }, { u: R + S, v: R - S }] });
-  if (SCENE) { for (let i = 0; i < n * n; i++) { const c = window.SetPieces.cell(SCENE, (i % n) - R, ((i / n) | 0) - R); map.levels[i] = (c.level || 0) * ST; if (map.ramp) map.ramp[i] = 0; if (map.stair) map.stair[i] = 0; if (map.water) map.water[i] = 0; if (map.mat) map.mat[i] = 0; map.flat[i] = c.level ? 0 : 1 } if (Array.isArray(SCENE.ground) && SCENE.ground.length === n * n) map.ground = SCENE.ground.slice(); if (Array.isArray(SCENE.water) && map.water) for (let i = 0; i < n * n; i++) if (SCENE.water[i]) map.water[i] = 1 }   /* v98.492 · fixed heights from the scene map · v98.1301 · + per-cell ground pictures / water (the Editor play-test's lab chunk) */
+  if (SCENE) { for (let i = 0; i < n * n; i++) { const c = window.SetPieces.cell(SCENE, (i % n) - R, ((i / n) | 0) - R); map.levels[i] = (c.level || 0) * ST; if (map.ramp) map.ramp[i] = 0; if (map.stair) map.stair[i] = 0; if (map.water) map.water[i] = 0; if (map.mat) map.mat[i] = 0; map.flat[i] = c.level ? 0 : 1 } if (Array.isArray(SCENE.ground) && SCENE.ground.length === n * n) map.ground = SCENE.ground.slice(); if (Array.isArray(SCENE.mat)) map.mat = SCENE.mat.map(x => x || 0); if (SCENE.tactic && !map.water) map.water = Array(n * n).fill(0); if (Array.isArray(SCENE.water) && map.water) for (let i = 0; i < n * n; i++) if (SCENE.water[i]) map.water[i] = 1 }   /* v98.492 · fixed heights from the scene map · v98.1301 · + per-cell ground pictures / water (the Editor play-test's lab chunk) */
   if (poi === 'patch') { const bed = (lu, lv) => lu % 3 !== 2 && lu > 0 && lu < n - 1 && lv > 0 && lv < n - 1; for (let i = 0; i < n * n; i++) { map.levels[i] = 0; if (map.ramp) map.ramp[i] = 0; if (map.stair) map.stair[i] = 0; map.flat[i] = bed(i % n, (i / n) | 0) ? 1 : 0 } }   /* v98.332 · a dead-flat garden: soil beds (planting rows) between grass walkways, no random heights */
   map.origin = { u: -R, v: -R };                        // local lattice → field cells (−R … R)
   const cellAt = i => FIELD.cells.get(FIELD.key((i % n) - R, ((i / n) | 0) - R));
