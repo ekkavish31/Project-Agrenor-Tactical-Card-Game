@@ -15,7 +15,10 @@
   const SCx = G.SCALE || 1;   /* v98.613 · 2 = the finer-grid world (js/world-scale.js): TWICE as many hexes each way, but a hex is drawn at the same size next to the characters as before — so the world itself is twice as wide and tall (the camera can zoom out further) */
   const R = 36, HW = Math.sqrt(3) * R, VS = 1.5 * R;                              // hex radius, width, row step
   const WW = Math.ceil(HW * (G.COLS + .5)) + 8, WH = Math.ceil(VS * (G.ROWS - 1) + 2 * R) + 8;
-  const cv = document.getElementById('wm'), g = cv.getContext('2d');
+  const cv = document.getElementById('wm'); let g = cv.getContext('2d');
+  /* v98.1633 · the map players see is 3D (js/world3d/view.js, loaded by js/world3d/world-page.js): V3 draws the land, the towns and the walkers, this file keeps every rule and draws
+     the signs over it. The painted 2D map is left for the lore preview and for automated test browsers that do not ask for 3D (?view=3d). window.World3D is set in world-map.html. */
+  const IN3D = !!window.World3D && !LORE && SCx === 2 && !!G.generate.real; let V3 = null;
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let bord = null, bordSegs = [], bordNames = [], hamletList = [], placeList = [], realmMap = null, frontierD = new Map(), frontD = new Map();   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
@@ -133,11 +136,11 @@
     water: ['#3f6f96', '#4a7ba3', '#365f84'], swamp: ['#5b6b45', '#66764d', '#4d5c3b'], snow: ['#dfe7ee', '#eef3f7', '#cfd9e2'], sand: ['#d8c48f', '#e2cf9c', '#cbb680'], ash: ['#4a3a34', '#5a463e', '#3c2f2a'], stone: ['#8f8470', '#9c917c', '#7e7462'], highland: ['#6f665c', '#7c7368', '#615950'], volcano: ['#6a2a1a', '#8a3a1a', '#4a1e14'] };
   let terr = null;
   /* v98.51 · hand-painted hills / mountains / rocks (assets/world): drawn standing on the hex, bottom-centre on the lower middle; the code-drawn shapes below stay as the fallback while they load */
-  const WART = {}, WART_NAMES = ['hill-small', 'hill-large', 'mountain', 'mountain-snow', 'mountain-range', 'boulders', 'ice-spires', 'mesa-cliff', 'marsh-mound'];
+  const WART = {}, WART_NAMES = IN3D ? [] : ['hill-small', 'hill-large', 'mountain', 'mountain-snow', 'mountain-range', 'boulders', 'ice-spires', 'mesa-cliff', 'marsh-mound'];
   const wart = n => { const im = WART[n]; return im && im.complete && im.naturalWidth ? im : null };
   for (const n of WART_NAMES) { const im = WART[n] = new Image(); im.onload = () => { if (WART_NAMES.every(k => wart(k)) && !WART.repainted) { WART.repainted = true; if (terr) { try { paint(); paintFog?.() } catch (e) { } } } }; im.src = 'assets/world/' + n + '.webp' }
   /* v98.53 · whole-hex ground tiles (sheet W4): the picture is feathered at its hexagon edge so neighbouring tiles melt into one painted map; skipped on road / river / settlement hexes so those stay visible */
-  const TILE_NAMES = ['grassland', 'flower-meadow', 'forest-light', 'forest-dark', 'pine-forest', 'snow-forest', 'autumn-forest', 'swamp', 'sand-dunes'], TILEC = {};
+  const TILE_NAMES = IN3D ? [] : ['grassland', 'flower-meadow', 'forest-light', 'forest-dark', 'pine-forest', 'snow-forest', 'autumn-forest', 'swamp', 'sand-dunes'], TILEC = {};
   for (const n of TILE_NAMES) { const im = new Image(); im.onload = () => { try { const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
       x.globalCompositeOperation = 'destination-in'; x.filter = 'blur(7px)'; x.fillStyle = '#fff'; const i = 9; x.beginPath(); x.moveTo(w / 2, i); x.lineTo(w - i, h * .25 + i * .3); x.lineTo(w - i, h * .75 - i * .3); x.lineTo(w / 2, h - i); x.lineTo(i, h * .75 - i * .3); x.lineTo(i, h * .25 + i * .3); x.closePath(); x.fill(); TILEC[n] = c;
     } catch (e) { } }; im.src = 'assets/world/tile-' + n + '.webp' }
@@ -169,6 +172,11 @@
     let near = null; for (const o of homes) { const d = G.dist(o, t) * km; if (near == null || d < near) near = d }
     return { realm: z, frontier: frontierD.has(k) ? frontierD.get(k) * km / (12 * KR) : 99, nearTown: near, war: warNow(), front: frontD.has(k) ? frontD.get(k) * km : 999, kr: KR };
   }
+  /* runs draw() with the map's own pixels lying at the right spot of the 3D picture; the size stays readable. In 2D it just draws. up = units above the ground */
+  const at = (p, draw, up = 0, near = .3) => { if (!V3) { draw(); return } const q = V3.spot(p.x, p.y, up); if (!q.on || q.k < near) return; const k = Math.max(.9, Math.min(1.25, q.k * .8)); g.save(); g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (q.x - k * p.x), dpr * (q.y - k * p.y)); draw(); g.restore() };
+  /* names on the 3D map: the first one written keeps its place, one that would lie over it is left out */
+  let written = [];
+  function sign(p, txt, col, size, up, near = 0) { const q = V3.spot(p.x, p.y, up); if (!q.on || q.k < near) return; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.font = `700 ${size}px VillageThai,system-ui,sans-serif`; const w = g.measureText(txt).width / 2 + 4, b = [q.x - w, q.y - size, q.x + w, q.y + 5]; if (!written.some(o => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1])) { written.push(b); label(g, txt, q.x, q.y, col, size) } g.restore() }
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH);
     /* v98.1301 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
@@ -198,9 +206,42 @@
     g.restore();
   }
   function wsprite(t, n, x, y, wd, a = 1) { const im = wart(n); if (!im) return false; const s = wd / im.naturalWidth, h = im.naturalHeight * s; t.save(); t.globalAlpha = a; t.fillStyle = 'rgba(0,0,0,.14)'; t.beginPath(); t.ellipse(x, y - 2, wd * .36, wd * .1, 0, 0, 7); t.fill(); t.drawImage(im, x - wd / 2, y - h, wd, h); t.restore(); return true }
+  function realms(all, TS) {
+    /* v98.1295 · borders of Nor'Chorthal's polities (MAIN-STORY-CANON §M · js/story-map-world.js ZONES): a faint tint per realm and a dashed line on the
+       land edges where the realm changes (no line along coasts). Painted on its own layer (bord) drawn over the tile pictures and under the fog, so a border shows where the map is explored. */
+    bord = null; bordSegs = []; bordNames = []; if (world.real && window.StoryMapWorld?.realmAtCell) {
+      bord = document.createElement('canvas'); bord.width = terr.width; bord.height = terr.height; const t = bord.getContext('2d'); t.scale(TS, TS);   /* drawn over the tile pictures (frame) */
+      const SW = window.StoryMapWorld, gk = window.WorldScale?.geo || { k: window.NORCHORTAL?.scale || 1, o: [0, 0] }, land = h => h && h.biome !== 'water', realm = new Map();
+      const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
+      for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
+      hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
+      /* v98.1308 · step 4 (js/realm-rules.js): who holds each hex + how far it is from the frontier and from the Talchor–Nuleth war line */
+      realmMap = new Map(); for (const [h, z] of realm) realmMap.set(K(h.c, h.r), z);
+      { const bfs = seed => { const d = new Map(), q = []; for (const h of seed) { d.set(K(h.c, h.r), 0); q.push(h) } for (let i = 0; i < q.length; i++) { const h = q[i], dd = d.get(K(h.c, h.r)); if (dd >= 40) continue; for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r), k = K(c, r); if (!land(n) || d.has(k)) continue; d.set(k, dd + 1); q.push(n) } } return d };
+        const nb = h => G.neighbors(h.c, h.r).map(([c, r]) => tile(c, r)).filter(land);
+        frontierD = bfs(all.filter(h => land(h) && nb(h).some(n => realm.get(n) !== realm.get(h))));
+        frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
+      /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Mirnul is already a town */
+      placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
+      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
+      const col = z => (SW.ZONES[z]?.c || '#cccccc');
+      t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
+      const segs = [];
+      for (const [h, z] of realm) { const p = center(h.c, h.r);
+        for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r); if (!land(n) || K(c, r) < K(h.c, h.r)) continue; const zn = realm.get(n); if (zn === z || (!z && !zn)) continue;
+          const q = center(c, r), cs = []; for (let i = 0; i < 6; i++) { const ang = Math.PI / 180 * (60 * i - 30); cs.push({ x: p.x + R * Math.cos(ang), y: p.y + R * Math.sin(ang) }) }
+          cs.sort((u, v) => Math.hypot(u.x - q.x, u.y - q.y) - Math.hypot(v.x - q.x, v.y - q.y)); segs.push([cs[0], cs[1], z || zn]) } }
+      /* lines and names are drawn every frame as vectors (drawBorders) so they keep their width at every zoom */
+      const sum = {}; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r), o = sum[z] || (sum[z] = { x: 0, y: 0, n: 0 }); o.x += p.x; o.y += p.y; o.n++ }
+      const NAME = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐฟาลเฟรน', autoNE: 'เท็กเซีย · นูลคอร์', autoE: 'เท็กเซีย · คอรัล์ม', autoSE: 'เท็กเซีย · ไดคอร์' };
+      bordSegs = segs.map(([a0, b0, z]) => [a0.x, a0.y, b0.x, b0.y, col(z)]);
+      bordNames = Object.entries(sum).filter(([, o]) => o.n >= 6).map(([z, o]) => ({ t: NAME[z] || z, x: o.x / o.n, y: o.y / o.n, c: col(z), n: o.n }));
+    }
+  }
   function paint() {
     /* v95.22: the real Nor'Chorthal map is big — paint it at half resolution (it is drawn scaled up) */
     const TS = world.real ? .4 : 1;
+    if (IN3D) { terr = { width: Math.ceil(WW * TS), height: Math.ceil(WH * TS) }; realms(Object.values(world.tiles), TS); return }
     terr = document.createElement('canvas'); terr.width = Math.ceil(WW * TS); terr.height = Math.ceil(WH * TS); const t = terr.getContext('2d'), rnd = G.rng(world.seed ^ 0xabc); t.scale(TS, TS);
     t.fillStyle = '#2a2f2a'; t.fillRect(0, 0, WW, WH);
     const all = Object.values(world.tiles); TILELIST = [];
@@ -258,36 +299,7 @@
       else if (h.biome === 'swamp') for (let i = 0; i < 4; i++) reed(t, p.x + (rnd() - .5) * HW * .7, p.y + (rnd() - .5) * R, rnd);
       else if (h.biome === 'grass' && rnd() < .5) { t.strokeStyle = 'rgba(60,90,40,.5)'; t.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const x = p.x + (rnd() - .5) * 40, y = p.y + (rnd() - .5) * 30; t.beginPath(); t.moveTo(x - 3, y); t.lineTo(x - 1, y - 5); t.moveTo(x, y); t.lineTo(x + 1, y - 6); t.moveTo(x + 3, y); t.lineTo(x + 3, y - 4); t.stroke() } }
     }
-    /* v98.1295 · borders of Nor'Chorthal's polities (MAIN-STORY-CANON §M · js/story-map-world.js ZONES): a faint tint per realm and a dashed line on the
-       land edges where the realm changes (no line along coasts). Painted on its own layer (bord) drawn over the tile pictures and under the fog, so a border shows where the map is explored. */
-    bord = null; bordSegs = []; bordNames = []; if (world.real && window.StoryMapWorld?.realmAtCell) {
-      bord = document.createElement('canvas'); bord.width = terr.width; bord.height = terr.height; const t = bord.getContext('2d'); t.scale(TS, TS);   /* drawn over the tile pictures (frame) */
-      const SW = window.StoryMapWorld, gk = window.WorldScale?.geo || { k: window.NORCHORTAL?.scale || 1, o: [0, 0] }, land = h => h && h.biome !== 'water', realm = new Map();
-      const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
-      for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
-      hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
-      /* v98.1308 · step 4 (js/realm-rules.js): who holds each hex + how far it is from the frontier and from the Talchor–Nuleth war line */
-      realmMap = new Map(); for (const [h, z] of realm) realmMap.set(K(h.c, h.r), z);
-      { const bfs = seed => { const d = new Map(), q = []; for (const h of seed) { d.set(K(h.c, h.r), 0); q.push(h) } for (let i = 0; i < q.length; i++) { const h = q[i], dd = d.get(K(h.c, h.r)); if (dd >= 40) continue; for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r), k = K(c, r); if (!land(n) || d.has(k)) continue; d.set(k, dd + 1); q.push(n) } } return d };
-        const nb = h => G.neighbors(h.c, h.r).map(([c, r]) => tile(c, r)).filter(land);
-        frontierD = bfs(all.filter(h => land(h) && nb(h).some(n => realm.get(n) !== realm.get(h))));
-        frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
-      /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Mirnul is already a town */
-      placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
-      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
-      const col = z => (SW.ZONES[z]?.c || '#cccccc');
-      t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
-      const segs = [];
-      for (const [h, z] of realm) { const p = center(h.c, h.r);
-        for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r); if (!land(n) || K(c, r) < K(h.c, h.r)) continue; const zn = realm.get(n); if (zn === z || (!z && !zn)) continue;
-          const q = center(c, r), cs = []; for (let i = 0; i < 6; i++) { const ang = Math.PI / 180 * (60 * i - 30); cs.push({ x: p.x + R * Math.cos(ang), y: p.y + R * Math.sin(ang) }) }
-          cs.sort((u, v) => Math.hypot(u.x - q.x, u.y - q.y) - Math.hypot(v.x - q.x, v.y - q.y)); segs.push([cs[0], cs[1], z || zn]) } }
-      /* lines and names are drawn every frame as vectors (drawBorders) so they keep their width at every zoom */
-      const sum = {}; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r), o = sum[z] || (sum[z] = { x: 0, y: 0, n: 0 }); o.x += p.x; o.y += p.y; o.n++ }
-      const NAME = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐฟาลเฟรน', autoNE: 'เท็กเซีย · นูลคอร์', autoE: 'เท็กเซีย · คอรัล์ม', autoSE: 'เท็กเซีย · ไดคอร์' };
-      bordSegs = segs.map(([a0, b0, z]) => [a0.x, a0.y, b0.x, b0.y, col(z)]);
-      bordNames = Object.entries(sum).filter(([, o]) => o.n >= 6).map(([z, o]) => ({ t: NAME[z] || z, x: o.x / o.n, y: o.y / o.n, c: col(z), n: o.n }));
-    }
+    realms(all, TS);
     /* hex grid, faint */
     /* v97.94 · no hex grid lines */
     /* paper grain + vignette */
@@ -372,10 +384,10 @@
   }
   function drawTalk(now) {
     if (!talkB || now > talkB.until) return; const a = Math.min(1, (talkB.until - now) / 400, (now - talkB.until + 3200) / 200);
-    g.save(); g.globalAlpha = Math.max(0, a); g.font = '600 12px VillageThai,"Noto Sans Thai",system-ui'; const t = talkB.who + ': ' + talkB.text, w = Math.min(300, g.measureText(t).width + 18), x = token.x - w / 2, y = token.y - 104;
+    at(token, () => { g.save(); g.globalAlpha = Math.max(0, a); g.font = '600 12px VillageThai,"Noto Sans Thai",system-ui'; const t = talkB.who + ': ' + talkB.text, w = Math.min(300, g.measureText(t).width + 18), x = token.x - w / 2, y = token.y - 104;
     g.fillStyle = 'rgba(250,240,215,.95)'; g.strokeStyle = '#6a4a20'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x, y, w, 24, 10); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(token.x - 6, y + 24); g.lineTo(token.x, y + 32); g.lineTo(token.x + 6, y + 24); g.fill();
-    g.fillStyle = '#3a2810'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.length > 46 ? t.slice(0, 45) + '…' : t, token.x, y + 12.5); g.restore();
+    g.fillStyle = '#3a2810'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.length > 46 ? t.slice(0, 45) + '…' : t, token.x, y + 12.5); g.restore() }, 0, 0);
   }
   const VP = id => !!window.VillageProjects?.has(id);
   /* v97.54 · T6 phase 2: a loaded wagon draws bandits (up to ×1.5), an escort keeps them off (×0.6) */
@@ -392,7 +404,7 @@
     s *= window.CharScaleAdjust?.heroPose?.(walk0, face, look) || 1;   /* v98.944 · the size set for this pose in 📐 เรียงท่า */
     if (!f || !f.src) return false; const im0 = motionPic(f.src); if (!im0.complete || !im0.naturalWidth) return false;
     const a = MOT.anchor || [.5, .9375], im = LOOK && !motArg ? JobLook.pic(im0, f.src, LOOK) : im0, ap = { x: 0, y: 0 };
-    if (!window.UnitGround?.draw(g, { img: im0, x: T.x, y: T.y + 4, left: -s * a[0], top: -s * a[1], w: s, h: s, flip: !!f.flipImage, sun: 1 - nightness(), a: .75 })) tokenOval(T.x, T.y);   /* v98.1550 · its own outline as shadow (js/unit-ground.js) */
+    if (!V3 && !window.UnitGround?.draw(g, { img: im0, x: T.x, y: T.y + 4, left: -s * a[0], top: -s * a[1], w: s, h: s, flip: !!f.flipImage, sun: 1 - nightness(), a: .75 })) tokenOval(T.x, T.y);   /* v98.1550 · its own outline as shadow (js/unit-ground.js) */
     g.save(); g.translate(T.x, T.y + 4);
     const live=!walk0&&!motArg&&window.HeroVariant?.get?.()==='male'&&window.ArzLiving?.frame(im,f.src,now);
     if(!live) try { window.ProcMotion?.apply(g, 'tactics.' + (walk0 ? 'walk' : 'idle') + '.' + face.toLowerCase(), { frames: walk0 ? (MOT.directions?.[face]?.walk?.length || 1) : 1, pose: walk0 ? 'walk' : 'idle' }, now, s, 'town-hero') } catch (e) { }
@@ -406,12 +418,15 @@
     g.restore(); return true;
   }
   /* v98.233 · the other hero (the sibling) walks one body length behind the party token */
-  function drawFollower(now) {
+  function followers(now) {
     const sz = CharSize.WORLD_HERO_PX * (window.MapScale ? MapScale.get('world') : 1) * (window.CharScaleAdjust?.factor('world', 'hero') || 1);
-    for (const o of window.HeroFollower?.objects({ u: token.x, v: token.y }, null, now, { show: true, project: (u, v) => ({ x: u, y: v }), size: sz * .9, face: (du, dv, pd) => { if (Math.abs(du) < .01 && Math.abs(dv) < .01) return pd; const k = ((Math.round(Math.atan2(dv, du) / (Math.PI / 4)) % 8) + 8) % 8; return ['SE', 'SE', 'SE', 'SW', 'SW', 'NW', 'NE', 'NE'][k] },   /* v98.345 · E→SE · SE→SE · S→SE · SW→SW · W→SW · NW→NW · N→NE · NE→NE */ drawFn: (p, dir, walking, mot, ph, look) => { return drawTokenMotion(now, sz, p, dir === 'SW' || dir === 'NW' ? 'SW' : 'SE', walking, mot, look) } }) || []) o.draw();
+    return [...(window.HeroFollower?.objects({ u: token.x, v: token.y }, null, now, { show: true, project: (u, v) => ({ x: u, y: v }), size: sz * .9, face: (du, dv, pd) => { if (Math.abs(du) < .01 && Math.abs(dv) < .01) return pd; const k = ((Math.round(Math.atan2(dv, du) / (Math.PI / 4)) % 8) + 8) % 8; return ['SE', 'SE', 'SE', 'SW', 'SW', 'NW', 'NE', 'NE'][k] },   /* v98.345 · E→SE · SE→SE · S→SE · SW→SW · W→SW · NW→NW · N→NE · NE→NE */ drawFn: (p, dir, walking, mot, ph, look) => { return drawTokenMotion(now, sz, p, dir === 'SW' || dir === 'NW' ? 'SW' : 'SE', walking, mot, look) } }) || [])];
+  }
+  function drawFollower(now) { for (const o of followers(now)) o.draw()
   }
   function drawToken(now) {
     const set = token.walking ? walkImgs : heroImgs, im0 = set[Math.floor(now / (token.walking ? 110 : 260)) % set.length], im = LOOK ? JobLook.pic(im0, im0.src, LOOK) : im0, s = CharSize.WORLD_HERO_PX * (window.MapScale ? MapScale.get('world') : 1) * (window.CharScaleAdjust?.factor('world', 'hero') || 1);   /* v98.139 · one multiplier for the world map */
+    if (V3) { if (!drawTokenMotion(now, s) && im0.complete && im0.naturalWidth) { g.save(); g.translate(token.x, token.y + 4); if ((token.face < 0) !== im0.flip) g.scale(-1, 1); g.drawImage(im, -s / 2, -s * .94, s, s); g.restore() } return }   /* the 3D map gives it light and shadow */
     const night = nightness(), lr = 70 + Math.sin(now * .004) * 4;
     const lg = g.createRadialGradient(token.x, token.y - 8, 4, token.x, token.y - 8, lr); lg.addColorStop(0, `rgba(255,210,130,${.18 + night * .25})`); lg.addColorStop(1, 'rgba(255,210,130,0)');
     g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = lg; g.beginPath(); g.arc(token.x, token.y - 8, lr, 0, 7); g.fill(); g.restore();
@@ -442,14 +457,14 @@
       const d = world.dests.find(x => x.id === G0.id) || world.dests.find(x => x.icon === G0.id); return d ? { ...d, id: 'story:' + d.id, name: G0.label || d.name } : null } catch (e) { return null }
   }
   function drawBeacon(now) {
-    const d = guideOf() || destOf(); if (!d) return; const p = center(d.c, d.r), pulse = (Math.sin(now * .003) + 1) / 2;
+    const d = guideOf() || destOf(); if (!d) return; const p = center(d.c, d.r), pulse = (Math.sin(now * .003) + 1) / 2; at(p, () => {
     g.save(); g.globalCompositeOperation = 'lighter';
     const col = S.done[d.id] ? '140,255,170' : '255,200,110', gr = g.createLinearGradient(p.x, p.y - 260, p.x, p.y); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(1, `rgba(${col},${.35 + pulse * .15})`);
     g.fillStyle = gr; g.beginPath(); g.moveTo(p.x - 10, p.y - 260); g.lineTo(p.x + 10, p.y - 260); g.lineTo(p.x + 22, p.y); g.lineTo(p.x - 22, p.y); g.closePath(); g.fill();
     for (let k = 0; k < 2; k++) { const e = ((now * .0006 + k * .5) % 1); g.strokeStyle = `rgba(${col},${(1 - e) * .7})`; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y + 4, 14 + e * 30, (14 + e * 30) * .45, 0, 0, 7); g.stroke() }
     g.restore();
-    if (d.near || !(LMIMG[lmName(d)] && LMIMG[lmName(d)].complete && LMIMG[lmName(d)].naturalWidth)) poiIcon(g, d, p.x, p.y + 6, 1);
-    label(g, (S.done[d.id] ? '✔ ' : '') + d.name, p.x, p.y + 30, S.done[d.id] ? '#bfffd0' : '#ffe2a8');
+    if (V3 ? d.near : d.near || !(LMIMG[lmName(d)] && LMIMG[lmName(d)].complete && LMIMG[lmName(d)].naturalWidth)) poiIcon(g, d, p.x, p.y + 6, 1);
+    label(g, (S.done[d.id] ? '✔ ' : '') + d.name, p.x, p.y + 30, S.done[d.id] ? '#bfffd0' : '#ffe2a8') }, 0, 0);
   }
   function label(ctx, txt, x, y, col = '#f6e7c1', size = 13) { ctx.save(); ctx.font = `700 ${size}px VillageThai,system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,10,5,.85)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); ctx.restore() }
   /* v98.1019 · painted markers shared by world and area exploration. */
@@ -488,8 +503,8 @@
   /* v97.84 · the target's own picture stands over its wanted mark */
   const bountyImgs = {}, bountyPic = b => { const src = Bounties.picOf(b); let im = bountyImgs[src]; if (!im) { im = bountyImgs[src] = new Image(); im.src = src } return im.complete && im.naturalWidth ? im : null };
   function drawMarks(now) {
-    if (window.Estates) for (const p of Estates.list(S)) { if (!p.at.startsWith('tile:')) continue; const [c, r] = p.at.slice(5).split(',').map(Number), q = center(c, r); g.save(); g.font = '18px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.fillText(p.kind ? Estates.KINDS[p.kind].icon : '🚩', q.x + 14, q.y - 14); if (p.kind === 'farm' && p.garden && window.Garden) { const st = Garden.status(p.garden); if (st.ripe || st.thirsty) { g.font = '11px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.fillText((st.ripe ? '🧺' : '') + (st.thirsty ? '💧' : ''), q.x + 14, q.y - 30) } }   /* v97.86 · what the farm needs */ g.restore() }   /* v97.49 · your plots */
-    for (const k in world.tiles) {
+    if (window.Estates) for (const p of Estates.list(S)) { if (!p.at.startsWith('tile:')) continue; const [c, r] = p.at.slice(5).split(',').map(Number), q = center(c, r); at(q, () => { g.save(); g.font = '18px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.fillText(p.kind ? Estates.KINDS[p.kind].icon : '🚩', q.x + 14, q.y - 14); if (p.kind === 'farm' && p.garden && window.Garden) { const st = Garden.status(p.garden); if (st.ripe || st.thirsty) { g.font = '11px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.fillText((st.ripe ? '🧺' : '') + (st.thirsty ? '💧' : ''), q.x + 14, q.y - 30) } }   /* v97.86 · what the farm needs */ g.restore() }) }   /* v97.49 · your plots */
+    if (V3) marks3d(now); else for (const k in world.tiles) {
       const h = world.tiles[k]; if (!isKnown(k)) continue;
       const p = center(h.c, h.r);
       if (h.poi && h.poi.id !== 'home' && S.done[h.poi.id] && h.poi.id !== S.dest) { if (!(LMIMG[lmName(h.poi)] && LMIMG[lmName(h.poi)].complete)) poiIcon(g, h.poi, p.x, p.y + 6, .8); label(g, '✔ ' + h.poi.name, p.x, p.y + 28, '#bfffd0', 11) }
@@ -507,14 +522,14 @@
       g.font = '13px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; { const im = encImg(h.enc.type); if (im) g.drawImage(im, x - 11, y - 11, 22, 22); else g.fillText(ENC_ICON[h.enc.type] || '?', x, y + 1) } g.restore();
       if (lmk && visible.has(k)) label(g, h.enc.name, x, y + 24, '#ffe6b0', 11);
     }
-    if (window.Bounties) for (const b of Bounties.active(S)) { if (b.state !== 'open' || b.c == null || !isKnown(b.c + ',' + b.r)) continue; const p = center(b.c, b.r), y = p.y - 8 + Math.sin(now * .005 + b.c) * 2;   /* v97.73 · wanted */
-      g.save(); g.fillStyle = 'rgba(140,25,20,.9)'; g.beginPath(); g.arc(p.x, y, 14, 0, 7); g.fill(); g.strokeStyle = '#ffd27a'; g.lineWidth = 2; g.stroke(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('☠', p.x, y + 1); { const im = bountyPic(b); if (im) { const h = 46, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, p.x - w / 2, y - 14 - h, w, h) } } g.restore(); label(g, b.name, p.x, y + 26, '#ffb0a0', 11) }
-    for (const q of sqSpots()) { if (!isKnown(K(q.c, q.r))) continue; const p = center(q.c, q.r), y = p.y - 8 + (q.quiet ? 0 : Math.sin(now * .005) * 2);   /* v98.1587 · side quest spots */
+    if (window.Bounties) for (const b of Bounties.active(S)) { if (b.state !== 'open' || b.c == null || !isKnown(b.c + ',' + b.r)) continue; const p = center(b.c, b.r), y = p.y - 8 + Math.sin(now * .005 + b.c) * 2; at(p, () => {   /* v97.73 · wanted */
+      g.save(); g.fillStyle = 'rgba(140,25,20,.9)'; g.beginPath(); g.arc(p.x, y, 14, 0, 7); g.fill(); g.strokeStyle = '#ffd27a'; g.lineWidth = 2; g.stroke(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('☠', p.x, y + 1); { const im = bountyPic(b); if (im) { const h = 46, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, p.x - w / 2, y - 14 - h, w, h) } } g.restore(); label(g, b.name, p.x, y + 26, '#ffb0a0', 11) }) }
+    for (const q of sqSpots()) { if (!isKnown(K(q.c, q.r))) continue; const p = center(q.c, q.r), y = p.y - 8 + (q.quiet ? 0 : Math.sin(now * .005) * 2);   /* v98.1587 · side quest spots */ at(p, () => {
       if (q.key === 'mouth' && LMIMG.mine?.complete && LMIMG.mine.naturalWidth) poiIcon(g, { icon: 'mine' }, p.x, p.y + 6, 1);
-      if (!q.quiet) { g.save(); g.translate(p.x, y - (q.key === 'mouth' ? 26 : 0)); g.rotate(Math.PI / 4); g.fillStyle = '#7fd0ff'; g.strokeStyle = '#f4fbff'; g.lineWidth = 2; g.beginPath(); g.rect(-9, -9, 18, 18); g.fill(); g.stroke(); g.restore() } label(g, q.name, p.x, p.y + 26, '#bfe6ff', 12) }
-    for (const tv of travellers()) { if (!isKnown(tv.c + ',' + tv.r)) continue; const p = center(tv.c, tv.r), y = p.y - 6 + Math.sin(now * .006 + tv.c) * 1.5;   /* v97.90 · W2 */
-      g.save(); g.fillStyle = 'rgba(40,60,90,.88)'; g.beginPath(); g.arc(p.x - 16, y, 11, 0, 7); g.fill(); g.strokeStyle = '#cfe6ff'; g.lineWidth = 1.5; g.stroke(); g.font = '12px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; if (!window.VillagePaintedArt?.draw(g, 'traveller', p.x - 16, y + 8, 22)) g.fillText('🧳', p.x - 16, y + 1); g.restore(); label(g, tv.p.name, p.x - 16, y + 22, '#cfe6ff', 10) }
-    const hp = center(world.home.c, world.home.r); label(g, 'หมู่บ้านเฟิร์นเวล', hp.x, hp.y + 32, '#f6e7c1', 12);
+      if (!q.quiet) { g.save(); g.translate(p.x, y - (q.key === 'mouth' ? 26 : 0)); g.rotate(Math.PI / 4); g.fillStyle = '#7fd0ff'; g.strokeStyle = '#f4fbff'; g.lineWidth = 2; g.beginPath(); g.rect(-9, -9, 18, 18); g.fill(); g.stroke(); g.restore() } label(g, q.name, p.x, p.y + 26, '#bfe6ff', 12) }, 0, .2) }
+    for (const tv of travellers()) { if (!isKnown(tv.c + ',' + tv.r)) continue; const p = center(tv.c, tv.r), y = p.y - 6 + Math.sin(now * .006 + tv.c) * 1.5; at(p, () => {   /* v97.90 · W2 */
+      g.save(); g.fillStyle = 'rgba(40,60,90,.88)'; g.beginPath(); g.arc(p.x - 16, y, 11, 0, 7); g.fill(); g.strokeStyle = '#cfe6ff'; g.lineWidth = 1.5; g.stroke(); g.font = '12px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; if (!window.VillagePaintedArt?.draw(g, 'traveller', p.x - 16, y + 8, 22)) g.fillText('🧳', p.x - 16, y + 1); g.restore(); label(g, tv.p.name, p.x - 16, y + 22, '#cfe6ff', 10) }) }
+    if (V3) return; const hp = center(world.home.c, world.home.r); label(g, 'หมู่บ้านเฟิร์นเวล', hp.x, hp.y + 32, '#f6e7c1', 12);
     for (const tw of world.towns || []) if (isKnown(K(tw.c, tw.r))) { const q = center(tw.c, tw.r); label(g, tw.name, q.x, q.y + 32, '#d8f0ff', 12) }
   }
   /* v98.52 · landmarks (sheet W3): hand-painted hex tiles for the village, towns and destinations, standing out with a pulsing halo, rising sparkles, a gentle breathing scale and a pop when the hero is near.
@@ -522,7 +537,7 @@
   const LM = {"village": [369, 377, 184, 188, 358], "town": [384, 410, 192, 213, 373], "harbor": [368, 381, 184, 190, 357], "watchtower": [361, 387, 180, 207, 350], "ruins": [376, 365, 188, 182, 365], "mine": [365, 366, 182, 182, 354], "den": [365, 360, 182, 180, 354], "frost-camp": [372, 364, 186, 182, 361], "standing-stones": [368, 358, 184, 178, 357]}, LMIMG = {};
   const CITY_ART = new Set(['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow', 'nirasa', 'nolasa', 'palasa', 'nulasa', 'brookmere']);
   for (const id of CITY_ART) LM[id] = [1024, 1024, 512, 512, 960];
-  for (const n in LM) { const im = LMIMG[n] = new Image(); im.src = 'assets/world/' + (CITY_ART.has(n) ? 'settlements/' : '') + n + '.webp' }
+  if (!IN3D) for (const n in LM) { const im = LMIMG[n] = new Image(); im.src = 'assets/world/' + (CITY_ART.has(n) ? 'settlements/' : '') + n + '.webp' }
   const LM_COL = { village: '255,214,120', town: '140,200,255', harbor: '120,220,255', mine: '255,190,110', den: '255,120,100', 'frost-camp': '190,230,255', ruins: '190,255,190', watchtower: '255,200,120', 'standing-stones': '210,170,255' };
   const lmName = (poi, tw) => poi.id === 'home' ? 'village' : tw ? (CITY_ART.has(tw.id) ? tw.id : tw.icon === 'city' ? 'town' : tw.side === 'lake' || tw.side === 'coast' ? 'harbor' : 'village') : ({ mine: 'mine', ruin: 'ruins' }[poi.icon] || (poi.id === 'frost' ? 'frost-camp' : 'den'));
   function drawLandmark(now, c, r, name, done, label2) {
@@ -544,14 +559,17 @@
     const hp = world.home; if (isKnown(K(hp.c, hp.r))) drawLandmark(now, hp.c, hp.r, 'village', false);
     for (const tw of world.towns || []) if (isKnown(K(tw.c, tw.r))) drawLandmark(now, tw.c, tw.r, lmName({ id: 'town:' + tw.id }, tw), false);
     for (const d of world.dests || []) if (isKnown(K(d.c, d.r)) || S.done[d.id]) drawLandmark(now, d.c, d.r, lmName(d), !!S.done[d.id]);
+    drawGoals(now);
+  }
+  function drawGoals(now) {
     /* v98.1274 · TODO §48.4: a gold ◆ over the town the main story points at (js/milestone-scenes.js goal) — like the ◆ guide of the prologue */
-    try { const gid = window.MilestoneScenes?.goal(WS.game()), tw = gid && (world.towns || []).find(t => t.id === gid); if (tw && isKnown(K(tw.c, tw.r))) { const p = center(tw.c, tw.r), y = p.y - 52 + Math.sin(now * .004) * 4; const mk = window.MarkerGL?.diamond('gold', MK_GOLD); if (mk) MarkerGL.draw(g, mk, p.x, y); else { g.save(); g.shadowColor = 'rgba(255,210,90,.9)'; g.shadowBlur = 12; g.fillStyle = '#ffd35a'; g.strokeStyle = '#5a3a08'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, y - 10); g.lineTo(p.x + 8, y); g.lineTo(p.x, y + 10); g.lineTo(p.x - 8, y); g.closePath(); g.fill(); g.stroke(); g.restore() } } } catch (e) { }   /* v98.1396 · WebGL (js/marker-gl.js) · the 2D path is the fallback */
+    try { const gid = window.MilestoneScenes?.goal(WS.game()), tw = gid && (world.towns || []).find(t => t.id === gid); if (tw && isKnown(K(tw.c, tw.r))) { const p = center(tw.c, tw.r), y = p.y - 52 + Math.sin(now * .004) * 4; at(p, () => { const mk = window.MarkerGL?.diamond('gold', MK_GOLD); if (mk) MarkerGL.draw(g, mk, p.x, y); else { g.save(); g.shadowColor = 'rgba(255,210,90,.9)'; g.shadowBlur = 12; g.fillStyle = '#ffd35a'; g.strokeStyle = '#5a3a08'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, y - 10); g.lineTo(p.x + 8, y); g.lineTo(p.x, y + 10); g.lineTo(p.x - 8, y); g.closePath(); g.fill(); g.stroke(); g.restore() } }, 2.4, 0) } } catch (e) { }   /* v98.1396 · WebGL (js/marker-gl.js) · the 2D path is the fallback */
     /* v98.1391 · TODO 48.16 e: the GUILD CONTRACT on the map — a pale-blue ◆ (a little to the right of the story's gold one) over the nearest known hunting ground while the contract is open, and over the home village once it is finished (walk to the officer's desk to hand it in); "k/n" under it */
     try { const gc = S.guild?.active; if (gc) { const k = Math.max(0, (S.kills || 0) - gc.base), done = k >= gc.n; let tgt = null;
       if (done) tgt = (world.towns || []).find(t => t.c === world.home.c && t.r === world.home.r) || world.home;
       else { let bd = 1e9; for (const d of world.dests || []) { if (S.done[d.id] || !isKnown(K(d.c, d.r))) continue; const dd = G.dist(S.pos, d); if (dd < bd) { bd = dd; tgt = d } } }
-      if (tgt && isKnown(K(tgt.c, tgt.r))) { const p = center(tgt.c, tgt.r), x = p.x + 16, y = p.y - 52 + Math.sin(now * .004 + 1.3) * 4; g.save(); const mk = window.MarkerGL?.diamond('guild', MK_GUILD); if (mk) MarkerGL.draw(g, mk, x, y); else { g.shadowColor = 'rgba(140,210,255,.9)'; g.shadowBlur = 12; g.fillStyle = '#9fdcff'; g.strokeStyle = '#123a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x + 8, y); g.lineTo(x, y + 10); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.stroke(); g.shadowBlur = 0 }
-        g.font = '700 11px AgThai,system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0b2438'; g.fillStyle = '#e8f7ff'; const t = done ? '📜 ส่งงาน' : '📜 ' + k + '/' + gc.n; g.strokeText(t, x, y - 16); g.fillText(t, x, y - 16); g.restore() } } } catch (e) { }
+      if (tgt && isKnown(K(tgt.c, tgt.r))) { const p = center(tgt.c, tgt.r), x = p.x + 16, y = p.y - 52 + Math.sin(now * .004 + 1.3) * 4; at(p, () => { g.save(); const mk = window.MarkerGL?.diamond('guild', MK_GUILD); if (mk) MarkerGL.draw(g, mk, x, y); else { g.shadowColor = 'rgba(140,210,255,.9)'; g.shadowBlur = 12; g.fillStyle = '#9fdcff'; g.strokeStyle = '#123a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x + 8, y); g.lineTo(x, y + 10); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.stroke(); g.shadowBlur = 0 }
+        g.font = '700 11px AgThai,system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0b2438'; g.fillStyle = '#e8f7ff'; const t = done ? '📜 ส่งงาน' : '📜 ' + k + '/' + gc.n; g.strokeText(t, x, y - 16); g.fillText(t, x, y - 16); g.restore() }, 2.4, 0) } } } catch (e) { }
   }
   function drawTrail() {
     if (S.trail.length < 2) return; g.save(); g.setLineDash([2, 7]); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,226,150,.9)'; g.lineWidth = 3;
@@ -574,7 +592,7 @@
   }
   /* arrow on the screen edge pointing at the destination when it is off screen */
   function drawCompass() {
-    const d = guideOf() || destOf(); if (!d || S.done[d.id]) return; const p = center(d.c, d.r), s = toScreen(p.x, p.y), m = 46;
+    const d = guideOf() || destOf(); if (!d || S.done[d.id]) return; const p = center(d.c, d.r), s = V3 ? edge3d(p) : toScreen(p.x, p.y), m = 46;
     if (d.id.startsWith('story:')) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); label(g, '📍 เป้าหมายตอนนี้: ' + d.name + ' — เดินไปทางลูกศรสีทองที่ขอบจอ', W / 2, H - 28, '#ffe2a8', 15); g.restore() }
     if (s.x > m && s.x < W - m && s.y > m && s.y < H - m) return;
     const cx = W / 2, cy = H / 2, ang = Math.atan2(s.y - cy, s.x - cx), k = Math.min((W / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(ang) || 1e-6)), x = cx + Math.cos(ang) * k, y = cy + Math.sin(ang) * k;
@@ -582,14 +600,55 @@
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); label(g, d.name + ' · ' + (world.real ? kmOf(G.dist(S.pos, d)) + ' กม.' : G.dist(S.pos, d) + ' ช่อง'), x - Math.cos(ang) * 40, y - Math.sin(ang) * 26, '#ffe2a8', 12); g.restore();
   }
 
+  /* ---------- the 3D map ---------- */
+  let MARKS = null;
+  /* camps, shrines, chests … : the big ones stand there as models, so they only get a small sign over the roof */
+  function marks3d(now) {
+    MARKS ??= Object.values(world.tiles).filter(h => (h.poi && h.poi.id !== 'home') || (h.enc && !/battle|trap/.test(h.enc.type)));
+    for (const h of MARKS) {
+      const k = K(h.c, h.r); if (h.poi || !h.enc || S.cleared[k] || !isKnown(k)) continue; const e = h.enc, p = center(h.c, h.r), y = p.y - 8 + Math.sin(now * .004 + h.c) * 2, stands = !/chest|oldmap/.test(e.type);
+      at(p, () => { const x = p.x; if (e.type === 'chest' && drawExploreIcon(g, 'chest', x, y, 34)) { }
+        else { g.save(); g.fillStyle = e.landmark ? 'rgba(70,50,20,.85)' : 'rgba(25,30,40,.75)'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.strokeStyle = e.landmark ? '#ffd27a' : '#e8d8a8'; g.lineWidth = 1.5; g.stroke(); g.font = '12px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; const im = encImg(e.type); if (im) g.drawImage(im, x - 10, y - 10, 20, 20); else g.fillText(ENC_ICON[e.type] || '?', x, y + 1); g.restore() }
+        if (e.landmark && visible.has(k)) label(g, e.name, x, y + 24, '#ffe6b0', 11) }, stands ? 2 : 0, .55) }
+  }
+  function names3d() {
+    written = []; const d = guideOf() || destOf(), far = cam.z < .45;
+    if (d) { const q = V3.spot(...Object.values(center(d.c, d.r)), 0); if (q.on) written.push([q.x - 60, q.y + 10, q.x + 60, q.y + 40]) }
+    sign(center(world.home.c, world.home.r), 'หมู่บ้านเฟิร์นเวล', '#f6e7c1', far ? 13 : 15, 3.4);
+    for (const tw of world.towns || []) if (isKnown(K(tw.c, tw.r))) sign(center(tw.c, tw.r), tw.name, '#d8f0ff', far ? 13 : 15, tw.icon === 'city' ? 4.4 : 3.4);
+    for (const o of world.dests) if (S.done[o.id] || (isKnown(K(o.c, o.r)) && o.id !== d?.id)) sign(center(o.c, o.r), (S.done[o.id] ? '✔ ' : '') + o.name, S.done[o.id] ? '#bfffd0' : '#ffe6b0', 13, 2.6);
+    for (const o of placeList) if (isKnown(K(o.c, o.r))) { const p = center(o.c, o.r); at(p, () => placeBadge(o.kind, p.x, p.y, 16), 2.4, .14); sign(p, placeName(o), '#f2e2b8', 12, 1.6, .3) }
+    if (cam.z < .5) for (const o of bordNames) { const t = pixelToHex(o.x, o.y); if (t && (isKnown(K(t.c, t.r)) || cam.z < .12)) sign(o, o.t, o.c, 15, 0) }
+  }
+  function trail3d() { if (S.trail.length < 2) return; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.setLineDash([2, 7]); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,226,150,.8)'; g.lineWidth = 3; g.beginPath(); let on = false; for (const k of S.trail) { const [c, r] = k.split(',').map(Number), p = center(c, r), q = V3.spot(p.x, p.y); if (q.on) { on ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y) } on = q.on } g.stroke(); g.restore() }
+  /* where the arrow at the edge should point when the goal is out of sight, also behind the camera */
+  function edge3d(p) { const q = V3.spot(p.x, p.y); if (q.on) return q; const s = Math.sin(V3.V.el * Math.PI / 180); return { x: W / 2 + (p.x - cam.x) * cam.z * 3, y: H / 2 + (p.y - cam.y) * cam.z * s * 3 } }
+  const KEYS = []; function mist3d(now) { if (!fogDirty) return; fogDirty = false; const d = destOf(), near = d ? new Set(G.within(d.c, d.r, 2).map(([c, r]) => K(c, r))) : null; if (!KEYS.length) for (let r = 0; r < G.ROWS; r++) for (let c = 0; c < G.COLS; c++) KEYS.push(K(c, r)); V3.known((c, r) => { const k = KEYS[r * G.COLS + c]; return visible.has(k) ? 1 : S.known[k] || near?.has(k) ? .66 : 0 }, now) }
+  const dusk = h => (h >= 16 && h < 20) ? 1 - Math.abs(h - 18) / 2 : (h >= 5 && h < 8) ? 1 - Math.abs(h - 6.5) / 1.5 : 0;
+  const onSheet = draw => ctx => { const own = g; g = ctx; try { draw() } finally { g = own } };
+  function frame3d(now, dt, gap) {
+    mist3d(); if (hover && !modalOpen) { const h = tile(hover.c, hover.r); V3.hover(hover, h && (G.dist(S.pos, hover) === 1 || isKnown(K(hover.c, hover.r))) && G.stepCost(h) < Infinity ? 0xffdb80 : 0xff5a40) } else V3.hover(null);
+    const s = CharSize.WORLD_HERO_PX * (window.MapScale ? MapScale.get('world') : 1) * (window.CharScaleAdjust?.factor('world', 'hero') || 1), list = [{ key: 'hero', x: token.x, y: token.y, size: s, paint: onSheet(() => drawToken(now)) }];
+    followers(now).forEach((o, i) => list.push({ key: 'f' + i, x: o.at?.x ?? o.x, y: o.at?.y ?? o.y, size: s, paint: onSheet(() => o.draw()) }));
+    V3.actors(list); V3.render(now, { cam, dt, night: nightness(), dusk: dusk(S.hour), gap: document.hidden ? 0 : gap });
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    trail3d(); drawMarks(now); names3d(); drawGoals(now); drawBeacon(now); drawTalk(now); drawCompass();
+  }
+  /* the land is made behind a curtain; the panels of the game already work in front of it */
+  async function start3d() {
+    const W3 = window.World3D, stands = new Map(hamletList.map(h => [K(h.c, h.r), 'hamlet'])); for (const o of placeList) stands.set(K(o.c, o.r), o.kind === 'fort' ? 'tower' : 'hamlet');
+    const v = await W3.make({ world, G, stands, gone: t => !!S.cleared[K(t.c, t.r)] }); v.resize(W, H); v.borders(bordSegs, bord, WW, WH); V3 = v; fogDirty = true; mist3d(true); await v.settle(cam); cv.style.background = 'none'; requestAnimationFrame(() => W3.shown(v));
+  }
+
   /* ---------- frame ---------- */
   let last = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
+    const gap = now - last, dt = Math.min(.1, gap / 1000 || .016); last = now;
     if (cam.tx != null) { const k = 1 - Math.exp(-dt * 4); cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; if (cam.tz) cam.z += (cam.tz - cam.z) * k }
     if (world?.real && cam.z <= minZoom() * 1.08) { const k = 1 - Math.exp(-dt * 6); cam.x += (WW / 2 - cam.x) * k; cam.y += (WH / 2 - cam.y) * k }   /* v98.1309 · fully zoomed out: the whole map sits in the middle */
     token.bob += dt * 12;
+    if (IN3D) { if (V3 && !document.querySelector('#wmBattle.on, .wm-area')) frame3d(now, dt, gap); return }   /* a fight or an area map covers it: the graphics card rests */
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080c'; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z));
     if (terr) g.drawImage(terr, 0, 0, WW, WH);
@@ -597,22 +656,25 @@
     drawFog(now); drawBeacon(now);
     drawSky(); drawCompass();
   }
-  function resize() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cam.z = Math.max(minZoom(), Math.min(1.4, cam.z)) }
+  function resize() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cam.z = Math.max(minZoom(), Math.min(IN3D ? 2.6 : 1.4, cam.z)); V3?.resize(W, H) }
   /* v98.1309 · zoom out far enough to see the whole map at once (the cropped k = 2 map is wider than the old limit allowed) */
   function minZoom() { return world?.real ? Math.min(.18 / SCx, .96 * Math.min(W / WW, H / WH)) : .55 }
   addEventListener('resize', resize);
-  function follow(z) { const p = center(S.pos.c, S.pos.r); cam.tx = p.x; cam.ty = p.y; if (z) cam.tz = z }
+  const NEAR = IN3D ? 1.6 : 1;   /* the 3D camera stands lower and closer */
+  function follow(z) { const p = center(S.pos.c, S.pos.r); cam.tx = p.x; cam.ty = p.y; if (z) cam.tz = z * NEAR }
+
+  const hexAt = (x, y) => { if (V3) return V3.under(x, y); const w = toWorld(x, y); return pixelToHex(w.x, w.y) };
 
   /* ---------- input ---------- */
   let drag = null;
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; try { cv.setPointerCapture(e.pointerId) } catch (_) { }   /* v98.1012 · a stale pointer id threw here and left `drag` set */ });
   cv.addEventListener('pointermove', e => {
-    const w = toWorld(e.clientX, e.clientY); hover = pixelToHex(w.x, w.y); tip(e, hover);
+    if (IN3D && !V3) return; hover = drag?.moved ? null : hexAt(e.clientX, e.clientY); tip(e, hover);
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
-    if (drag.moved) { cv.classList.add('drag'); cam.tx = null; cam.tz = null; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z }
+    if (drag.moved) { cv.classList.add('drag'); cam.tx = null; cam.tz = null; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z / (V3 ? Math.sin(V3.V.el * Math.PI / 180) * 1.155 : 1); if (V3) { cam.x = Math.max(0, Math.min(WW, cam.x)); cam.y = Math.max(0, Math.min(WH, cam.y)) } }
   });
-  cv.addEventListener('pointerup', e => { const d = drag; drag = null; cv.classList.remove('drag'); if (d && !d.moved) { const w = toWorld(e.clientX, e.clientY), h = pixelToHex(w.x, w.y); if (h) clickHex(h) } });
-  cv.addEventListener('wheel', e => { e.preventDefault(); cam.tz = null; cam.z = Math.max(minZoom(), Math.min(2, cam.z * (e.deltaY < 0 ? 1.12 : .89))) }, { passive: false });
+  cv.addEventListener('pointerup', e => { const d = drag; drag = null; cv.classList.remove('drag'); if (d && !d.moved && !(IN3D && !V3)) { const h = hexAt(e.clientX, e.clientY); if (h) clickHex(h) } });
+  cv.addEventListener('wheel', e => { e.preventDefault(); cam.tz = null; cam.z = Math.max(minZoom(), Math.min(IN3D ? 2.6 : 2, cam.z * (e.deltaY < 0 ? 1.12 : .89))) }, { passive: false });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal() });
 
   /* ---------- UI (HUD, tooltip, modal, toast) ---------- */
@@ -1068,7 +1130,7 @@
   async function chooseDest(id) {
     setTimeout(warm, 2500);
     S.dest = id; const d = destOf(); log('รับภารกิจ: ' + d.name); S.leftDay = S.day; ev('journey:start', { dest: d.id, destName: d.name }); save(); fogDirty = true; hudSync();
-    busy = true; const p = center(d.c, d.r); cam.tx = p.x; cam.ty = p.y; cam.tz = 1.1; toast('จุดหมาย: ' + d.name); try { await wait(1700); follow(1); await wait(900) } finally { busy = false; hudSync() }
+    busy = true; const p = center(d.c, d.r); cam.tx = p.x; cam.ty = p.y; cam.tz = 1.1 * NEAR; toast('จุดหมาย: ' + d.name); try { await wait(1700); follow(1); await wait(900) } finally { busy = false; hudSync() }
   }
 
   /* ---------- travel ---------- */
@@ -1184,13 +1246,13 @@
     if (t.enc.landmark) return await landmark(t, k);
     const e = t.enc, dang = G.danger(world, t);
     if (e.type === 'battle') { const r = await battle(e.foe, dang, {}); if (r === 'win') S.cleared[k] = true; return true }
-    S.cleared[k] = true; let quiet = false;   /* v98.1390 · §48.16b: a told-only event (chest · shrine · old map · trap) does not stop the walk */
+    S.cleared[k] = true; V3?.used(t); let quiet = false;   /* v98.1390 · §48.16b: a told-only event (chest · shrine · old map · trap) does not stop the walk */
     if (e.type === 'chest') {
       const gold = Math.round(15 + Math.random() * 25 + dang * 40), pot = Math.random() < .35; S.gold += gold; if (pot) S.potions++;
       const loot = dropLoot('', t.biome, dang * .5, false, []);   /* + a thing of this land (materials / goods — same table as the fights' drops) */
       log('เปิดหีบ +' + gold + ' 💰' + (pot ? ' +ยา 1' : '') + (loot ? ' · ' + loot : '')); ev('chest:found', { gold, biome: t.biome }); try { window.Sfx?.play('item-get') } catch (e) { } say('🎁 หีบสมบัติ', `ใต้รากไม้มีหีบเก่าถูกฝังไว้ ข้างในมี <b>${gold} เหรียญ</b>${pot ? ' และ <b>ยาฟื้นฟู 1 ขวด</b>' : ''}${loot ? ' · ' + esc(loot) : ''}`); quiet = true;
     } else if (e.type === 'camp') {
-      S.cleared[k] = false;   /* v98.1390 · §48.16b: the safe camp stays on the map — the walk stops here and ⛺ (bottom bar) camps without the ambush risk / question */
+      S.cleared[k] = false; V3?.used(t);   /* v98.1390 · §48.16b: the safe camp stays on the map — the walk stops here and ⛺ (bottom bar) camps without the ambush risk / question */
       say('⛺ จุดพักแรมปลอดภัย', 'ซากกองไฟเก่ากับเพิงหินกันลม ที่นี่ปลอดภัยพอจะพักได้หนึ่งคืน · กด <b>⛺ พักแรม</b> ตรงนี้ = ไม่มีใครซุ่มโจมตี', 6000);
     } else if (e.type === 'shrine') {
       revealArea(t.c, t.r, 3); const d = destOf(); let hint = ''; if (d && !S.done[d.id]) { const p = G.path(world, t, d); if (p) { p.slice(0, 7 * SCx).forEach(x => S.known[K(x.c, x.r)] = 1); hint = ' และเห็นทางช่วงต่อไปสู่ ' + d.name } }
@@ -1235,7 +1297,7 @@
       const v = meant ? 'go' : await modal(`<h2>🏛 ${esc(e.name)}</h2><p>ซากหินที่ถูกเถาวัลย์กลืน ดูเหมือนข้างในยังมีทางเดินลึกเข้าไป อาจมีของมีค่า… หรือมีอะไรอาศัยอยู่</p>`, [{ label: 'เข้าไปสำรวจ', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
       if (v === 'go') {
         const r = await areaExplore({ title: e.name, sub: 'สำรวจซากปรักหักพัง · หาห้องสมบัติให้เจอ', biome: t.biome, seed: world.seed ^ (t.c * 977 + t.r * 131), dang, foes: G.FOES[t.biome] || G.FOES.grass, prize: { gold: Math.round(40 + dang * 120), potion: 1 } });
-        if (r === 'done') { S.cleared[k] = true; ev('ruins:explored', { place: e.name, biome: t.biome }) }
+        if (r === 'done') { S.cleared[k] = true; V3?.used(t); ev('ruins:explored', { place: e.name, biome: t.biome }) }
       }
     }
     hudSync(); save(); return true;
@@ -1572,13 +1634,13 @@
 
   /* ---------- start ---------- */
   load(); resize(); paint();
-  { const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; cam.x = p.x; cam.y = p.y; cam.z = innerWidth < 700 ? .9 : 1.25 }
+  { const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; cam.x = p.x; cam.y = p.y; cam.z = IN3D ? 1.9 : innerWidth < 700 ? .9 : 1.25 }
   try { if (window.Bounties) { for (const m of Bounties.expire(S)) log(m); Bounties.place(S, world, G); save() } } catch (e) { }   /* v97.73 · bounties get their hex */
-  sqReveal(); hudSync(); requestAnimationFrame(frame);
+  sqReveal(); hudSync(); requestAnimationFrame(frame); if (IN3D) start3d().catch(e => window.World3D.fail(e));
   /* v98.340 · temporary save: the world map was left in the middle of a fight → open the same fight again at the saved moment (js/resume.js sets the flag) */
   try { if (sessionStorage.getItem('projectA.wmResume') === '1') { sessionStorage.removeItem('projectA.wmResume'); const rec = JSON.parse(localStorage.getItem('projectA.wmFight') || 'null'), sn = JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null');
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
   setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
-  window.WorldMap = { goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center };
+  window.WorldMap = { goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center, view3d: () => V3, cam };
 })();
