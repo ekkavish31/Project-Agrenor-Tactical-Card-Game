@@ -689,6 +689,9 @@
   .wm-modal-bg{position:fixed;inset:0;z-index:20;background:radial-gradient(#0008,#000c);display:flex;align-items:center;justify-content:center;animation:wmFade .25s}
   .wm-modal{max-width:min(860px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px #000c,inset 0 0 0 2px #8a6a3a,inset 0 0 0 6px #f3e6c6,inset 0 0 0 7px #8a6a3a66}
   .wm-modal h2{margin:0 0 6px;font-size:22px;color:#5a2e10}.wm-modal p{margin:6px 0;line-height:1.55}.wm-modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+  /* v98.1638 · crossroads: one choice per row with the companions' marks under it */
+  .wm-modal:has(.cr-likes) .acts{flex-direction:column;align-items:stretch}.wm-modal:has(.cr-likes) .acts{gap:6px;margin-top:8px}.wm-modal:has(.cr-likes) p{margin:3px 0}.wm-modal:has(.cr-likes) .acts button{text-align:left;padding:7px 12px}.cr-likes{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:4px}.cr-likes small{flex-basis:100%;opacity:.95}
+  .cr-like{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px;border-radius:14px;background:#f3e6c6;color:#3a2a14;font-size:13px}.cr-like i{width:24px;height:24px;border-radius:50%;flex:none}.cr-like b{letter-spacing:-1px}.cr-like.up b{color:#2c6a2f}.cr-like.down b{color:#a5281e}
   .wm-quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
   .wm-q{background:#fff7e3;border:1px solid #b89a62;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 10px #0002}
   .wm-q h3{margin:0;font-size:17px;color:#6a3010}.wm-q .meta{font-size:12px;color:#7a5a30}.wm-q .stars{color:#c0392b;letter-spacing:2px}.wm-q.done{opacity:.55}
@@ -776,7 +779,7 @@
     const bg = document.createElement('div'); bg.className = 'wm-modal-bg';
     const here = tile(S.pos.c, S.pos.r), shot = window.DialogueBackdrops?.resolve(dialogueContext || { town: here?.poi?.id, biome: here?.biome });
     if (shot) { bg.dataset.dialogueLocation = shot.key; bg.style.background = `linear-gradient(#08101838,#08101880),url("${shot.src}") center/cover no-repeat`; }
-    bg.innerHTML = `<div class="wm-modal">${html}<div class="acts">${buttons.map((b, i) => `<button data-i="${i}" class="${b.ghost ? 'ghost' : ''}" ${b.disabled ? 'disabled' : ''}>${esc(b.label)}</button>`).join('')}</div></div>`;
+    bg.innerHTML = `<div class="wm-modal">${html}<div class="acts">${buttons.map((b, i) => `<button data-i="${i}" class="${b.ghost ? 'ghost' : ''}" ${b.disabled ? 'disabled' : ''}>${esc(b.label)}${b.html || ''}</button>`).join('')}</div></div>`;
     document.body.append(bg); modalEl = bg;
     return new Promise(res => { modalResolve = res; const done = v => { modalResolve = null; closeModal(); res(v) }; bg.querySelectorAll('.acts button').forEach(b => b.onclick = () => done(buttons[+b.dataset.i].value)); bg.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => done(b.dataset.pick)) });
   }
@@ -924,17 +927,22 @@
     const e = C.pick(g, S, id); if (!e) return;
     return atDialogue({ town: id, event: e.id }, async () => {
     /* v98.585 · the team speaks first: the follower and companions lean toward a choice by their nature (js/crossroads.js voices) */
-    const vs = (() => { try { return C.voices?.(g, S, e) || [] } catch (x) { return [] } })(), backs = i => vs.filter(v => v.pick === i).map(v => v.name);
+    const vs = (() => { try { return (C.voices?.(g, S, e) || []).filter(v => v.who === 'sib' || !window.CrossroadsLikes)   /* v98.1638 · companions answer with the ▲▼ marks under each choice instead */ } catch (x) { return [] } })(), backs = i => vs.filter(v => v.pick === i).map(v => v.name);
     const vface = v => v.who === 'sib' ? `<img src="assets/portraits/hero-${window.HeroVariant?.get?.() === 'female' ? 'male' : 'female'}-neutral.webp" alt="" style="width:40px;height:40px;object-fit:cover;object-position:50% 8%;border-radius:8px;border:1px solid #b49a5a;flex:none">` : `<span style="flex:none">${faceBox(v.who, 40, 40)}</span>`;
     const vhtml = vs.length ? `<div style="margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:#00000018">${vs.map(v => `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">${vface(v)}<span><b>${esc(v.name)}</b>: ${esc(v.text)}</span></div>`).join('')}</div>` : '';
     /* v98.1274 · TODO §48.2: the situation is TOLD first in the prologue's cutscene player (backdrop of this place · title card · the speaker's face), then the choice window shows only the choices */
     const CSx = topCutscene(); let told = false;
     if (CSx) { try { CSx.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; const sc = storyScene(e.icon + ' ' + e.title, [{ who: null, text: e.text }], { town: id, event: e.id }); sc.card = { kicker: e.cast || '', title: e.title }; await CSx.play(sc); told = true } catch (x) { told = false } }
     const lab = (c, i) => c.label + (C.hint(g, S, e, i) ? ' · ' + C.hint(g, S, e, i) : '') + (C.why(g, S, e, i) ? ' (' + C.why(g, S, e, i) + ')' : '') + (backs(i).length ? ' · 💬 ' + backs(i).join(', ') : '');
+    /* v98.1638 · before answering: who likes or dislikes each choice (js/crossroads-likes.js) — marks only, no numbers · the reason shows once that person is a friend */
+    const LK = window.CrossroadsLikes, seen = new Set(), likesHtml = i => { const L = LK ? LK.of(S, e, i) : []; if (!L.length) return ''; L.forEach(x => seen.add(x.key));
+      return `<span class="cr-likes">${L.map(x => `<span class="cr-like ${x.d > 0 ? 'up' : 'down'}"><i style="background:url('assets/portraits/${x.key}-neutral.webp') ${LK.FACE[x.key]}/220% no-repeat #cbb98a"></i>${esc(x.name)} <b>${x.mark}</b></span>`).join('')}${L.filter(x => x.why).map(x => `<small>${esc(x.name)}: ${esc(x.why)}</small>`).join('')}</span>` };
+    const choiceBtns = e.choices.map((c, i) => ({ label: lab(c, i), html: likesHtml(i), value: i, disabled: !!C.why(g, S, e, i) }));
+    const likesNote = (LK?.big(e) ? `<p><b>⚑ เรื่องนี้จะเปลี่ยนเส้นทาง</b><small>${(S.bench || []).length ? ' · สหายที่รออยู่ที่หมู่บ้านจะได้ยินเรื่องนี้ด้วย' : ''}</small></p>` : '') + (seen.size ? '<p><small>▲▲ ชอบมาก · ▲ ชอบ · ▼ ไม่ชอบ · ▼▼ ไม่ชอบมาก</small></p>' : '');
     const art = e.localeArt;
     const illustration = art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}" style="display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%;border-radius:8px;margin-bottom:12px">` : '';
-    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${illustration}${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><small>(เรื่องที่เพิ่งเห็น — กด L ในฉากเพื่อย้อนอ่านได้)</small></p><p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>`,
-      [...e.choices.map((c, i) => ({ label: lab(c, i), value: i, disabled: !!C.why(g, S, e, i) })), { label: 'ยังไม่ตัดสินใจ', value: -1, ghost: true }]);
+    const v = await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${illustration}${faceBox(e.who, 84, 96, e.mood || window.StoryCast?.mood?.(e.text))}<p><small>${esc(e.cast || '')}</small></p>${told ? '<p><b>จะทำอย่างไร?</b></p>' : `<p>${esc(e.text)}</p>`}<div style="clear:both"></div>${vhtml}<p><small>ทุกทางเลือกมีราคา — ⚔ = ต่อสู้จริง · 🎲 = ทอยตามสเตตัสของคุณ · 🎒 = ใช้ของจริง</small></p>${likesNote}`,
+      [...choiceBtns, { label: 'ยังไม่ตัดสินใจ', value: -1, ghost: true }]);
     if (v == null || v < 0) return;
     const L0 = (() => { try { return { ...C.leans(g) } } catch (x) { return {} } })();   /* v98.1331 · what this choice leaned toward → the village hears it that way */
     const b = C.begin(g, S, e, v, { passTime });
@@ -947,6 +955,7 @@
       const sp = b.pending; outcome = await battle(sp.foe, sp.dang ?? .6, { n: sp.n, obj: sp.obj ?? '', ambush: true, scene: sp.scene });
       const r = C.settle(g, S, e, v, outcome === 'win' ? 'win' : outcome === 'flee' ? 'flee' : 'lose', { passTime }); lines = b.checkFailed ? [b.lines[0], ...r.lines] : r.lines;
     }
+    { const L = LK ? LK.apply(S, e, v) : []; if (L.length) lines = [...lines, '✦ ความสนิท: ' + LK.line(L)] }
     { let kind = 'none', best = 0; try { const L1 = C.leans(g); for (const k of Object.keys(L1)) { const d = (L1[k] || 0) - (L0[k] || 0); if (d > best) { best = d; kind = k } } } catch (x) { } storyEv('story:cross', { event: e.title, destName: townName(id), kind }) }
     log(e.icon + ' ' + e.title + ' — ' + (b.choice || '') + (outcome ? ' (' + ({ win: 'ชนะ', flee: 'หนี' })[outcome] + (outcome === 'win' || outcome === 'flee' ? '' : 'แพ้') + ')' : '')); WS.commit();
     /* v98.536 · the speaker answers with a face that fits how it went: won / safe → happy · lost / fled / failed check → worry · else from the words of the result */
