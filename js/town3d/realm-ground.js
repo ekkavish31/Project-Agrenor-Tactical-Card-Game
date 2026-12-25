@@ -39,7 +39,7 @@ const LOOKS = {
     leaf: pal('#7c8a3c', '#94983e', '#5f7a38', '#a8a24a', '#6c8a44'), petal: pal('#e2583a', '#f0b040', '#f4e6c8', '#d0609a', '#e88848'),
     wild: [['goldgrass', 5], ['fern', 4], ['marigold', 5], ['iris', 3], ['poppy', 3], ['seedgrass', 3]], drifts: 1109, litter: .3, fallen: pal('#c05a2c', '#d08a3a', '#a04028', '#8a6a34') },
 };
-const OF = { brookmere: 'talchor', willowshore: 'talchor', lakenhold: 'talchor', thornwatch: 'forest', deepcairn: 'mine', northgate: 'snow', nulasa: 'snow', haven: 'coast', nirasa: 'lake', nolasa: 'steppe', palasa: 'river', vinehollow: 'river' };
+const OF = { brookmere: 'talchor', willowshore: 'talchor', lakenhold: 'talchor', thornwatch: 'forest', deepcairn: 'mine', northgate: 'snow', nulasa: 'snow', haven: 'coast', nirasa: 'lake', nolasa: 'steppe', palasa: 'river', vinehollow: 'river', talmir: 'talchor', logham: 'forest', raftham: 'talchor' };
 
 /** the look of a drawn town, or null for Fernvale (it keeps exactly the ground the user approved) · ?ground=0 = as before, for comparing only */
 export function realmLook(L) {

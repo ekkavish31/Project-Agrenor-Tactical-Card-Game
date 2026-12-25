@@ -274,7 +274,7 @@
         frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
       /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Mirnul is already a town */
       placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
-      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
+      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r) || (world.towns || []).some(tw => tw.c === c && tw.r === r)) continue;   /* v98.1636 · a fort that can be entered is drawn as a town */ placeList.push({ ...o, c, r }) }
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
       t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
       const segs = [];
@@ -524,7 +524,7 @@
   for (const id of CITY_ART) LM[id] = [1024, 1024, 512, 512, 960];
   for (const n in LM) { const im = LMIMG[n] = new Image(); im.src = 'assets/world/' + (CITY_ART.has(n) ? 'settlements/' : '') + n + '.webp' }
   const LM_COL = { village: '255,214,120', town: '140,200,255', harbor: '120,220,255', mine: '255,190,110', den: '255,120,100', 'frost-camp': '190,230,255', ruins: '190,255,190', watchtower: '255,200,120', 'standing-stones': '210,170,255' };
-  const lmName = (poi, tw) => poi.id === 'home' ? 'village' : tw ? (CITY_ART.has(tw.id) ? tw.id : tw.icon === 'city' ? 'town' : tw.side === 'lake' || tw.side === 'coast' ? 'harbor' : 'village') : ({ mine: 'mine', ruin: 'ruins' }[poi.icon] || (poi.id === 'frost' ? 'frost-camp' : 'den'));
+  const lmName = (poi, tw) => poi.id === 'home' ? 'village' : tw ? (CITY_ART.has(tw.id) ? tw.id : window.Settlements?.SETTLEMENTS?.[tw.id]?.fort ? 'watchtower' : tw.icon === 'city' ? 'town' : tw.side === 'lake' || tw.side === 'coast' ? 'harbor' : 'village') : ({ mine: 'mine', ruin: 'ruins' }[poi.icon] || (poi.id === 'frost' ? 'frost-camp' : 'den'));
   function drawLandmark(now, c, r, name, done, label2) {
     const im = LMIMG[name], m = LM[name]; if (!im || !im.complete || !im.naturalWidth) return false;
     const p = center(c, r), near = G.dist(S.pos, { c, r }) <= 2 * SCx, breathe = 1 + Math.sin(now * .002 + c * 1.7) * .012, pop = near ? 1.1 : 1;
