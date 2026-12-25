@@ -36,17 +36,17 @@ export function clayMaterial(THREE, o = {}) {
 /** made by tools/buildings/clay/claypieces.py, every tile and beam rounded by itself, the painted atlas kept as scraped, washed detail */
 // Trees stay as in R19: the user finds them prettier than both clay versions (23 Dec 2026).
 export const PIECES_DIR = 'assets/village-town/3d-clay2/';
-export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-lupins', 'mira-planter',
+export const PIECES = ['building-shop-fv', 'plaza-tree-ring', 'street-well', 'street-bench', 'garden-flower-box', 'kit-street-lamp', 'gov-proclamation-board', 'hero-flower-pot', 'mira-planter',
   'shop-barrels', 'shop-basket', 'shop-display-table', 'shop-flower-barrel', 'shop-goods-crate', 'wall-fence-iron', 'wall-fence-iron-1', 'wall-fence-iron-2', 'wall-fence-iron-post',
   // 23 Dec 2026 · the forge and its yard
   'building-forge-fv', 'forge-anvil', 'forge-bench', 'forge-quench', 'forge-grindstone', 'forge-coal', 'forge-weapons', 'kit-anvil-stand', 'kit-quench-barrel', 'kit-sign-forge', 'street-woodpile', 'street-wheelbarrow', 'trade-trade-chest',
-  'hero-barrel', 'hero-crate', 'hero-crate-stack', 'hero-sack', 'hero-bush', 'mira-flower-bush', 'wall-fence-wood', 'wall-fence-wood-1', 'wall-fence-wood-post',
+  'hero-barrel', 'hero-crate', 'hero-crate-stack', 'hero-sack', 'wall-fence-wood', 'wall-fence-wood-1', 'wall-fence-wood-post',
   // 23 Dec 2026 · the rest of Fernvale
   'building-villager-1', 'building-villager-2', 'building-villager-3', 'building-villager-4', 'building-villager-5', 'building-villager-6', 'building-villager-7', 'building-villager-8', 'building-cottage-green', 'building-cottage-timber',
   'building-house-tall-half', 'building-house-plaster-green', 'building-farmhouse-long', 'building-log-hut', 'building-brookmere-watermill', 'building-fernvale-mill-granary', 'building-bakery-a', 'building-house-hero-a', 'building-house-hero-b', 'building-house-mira-a', 'building-house-mira-b', 'building-fountain-a', 'building-temple-a', 'building-market-fv', 'building-healer-fv', 'hotel-v5', 'guild-v1', 'street-town-gate-timber',
   'decor-chopping-block', 'farm-barn', 'farm-barn-ruin', 'farm-bin', 'farm-boulder', 'farm-bramble', 'farm-branches', 'farm-compost', 'farm-coop', 'farm-coop-ruin', 'farm-fence-broken-a', 'farm-fence-broken-b',
-  'farm-gate', 'farm-log', 'farm-pond', 'farm-rocks', 'farm-snag', 'farm-stump', 'farm-trough', 'farm-weeds', 'garden-chicken-coop', 'garden-flower-bed', 'garden-raised-vegetable-bed', 'garden-scarecrow',
-  'hero-awning', 'hero-chopping-stumps', 'hero-lean-to', 'hero-weapon-rack', 'hero-woodshed', 'hero-workbench', 'kit-display-table', 'kit-flour-sacks', 'kit-flower-bed', 'kit-garden-bed', 'kit-herb-pots',
+  'farm-gate', 'farm-log', 'farm-pond', 'farm-rocks', 'farm-snag', 'farm-stump', 'farm-trough', 'farm-weeds', 'garden-chicken-coop', 'garden-raised-vegetable-bed', 'garden-scarecrow',
+  'hero-awning', 'hero-chopping-stumps', 'hero-lean-to', 'hero-weapon-rack', 'hero-woodshed', 'hero-workbench', 'kit-display-table', 'kit-flour-sacks', 'kit-garden-bed', 'kit-herb-pots',
   'kit-herb-rack', 'kit-sign-healer', 'kit-sign-market', 'market-chalkboard', 'market-stall-produce', 'mira-garden-bench', 'mira-sign-post', 'street-cart', 'street-hay-bales', 'street-rain-barrel', 'street-signpost', 'wall-fence-picket',
   'wall-fence-picket-1', 'wall-fence-picket-2', 'wall-fence-picket-post', 'wall-fence-rail', 'wall-fence-rail-1', 'wall-fence-rail-2', 'wall-fence-rail-gate', 'wall-fence-rail-post', 'wall-stone-wall-low', 'wall-stone-wall-low-1', 'wall-stone-wall-low-2', 'wall-stone-wall-low-gate',
   'wall-stone-wall-low-post', 'war-archery-target', 'war-training-dummy',

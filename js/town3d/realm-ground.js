@@ -39,7 +39,7 @@ const LOOKS = {
     leaf: pal('#7c8a3c', '#94983e', '#5f7a38', '#a8a24a', '#6c8a44'), petal: pal('#e2583a', '#f0b040', '#f4e6c8', '#d0609a', '#e88848'),
     wild: [['goldgrass', 5], ['fern', 4], ['marigold', 5], ['iris', 3], ['poppy', 3], ['seedgrass', 3]], drifts: 1109, litter: .3, fallen: pal('#c05a2c', '#d08a3a', '#a04028', '#8a6a34') },
 };
-const OF = { brookmere: 'talchor', willowshore: 'talchor', lakenhold: 'talchor', thornwatch: 'forest', deepcairn: 'mine', northgate: 'snow', nulasa: 'snow', haven: 'coast', nirasa: 'lake', nolasa: 'steppe', palasa: 'river', vinehollow: 'river' };
+const OF = { brookmere: 'talchor', willowshore: 'talchor', lakenhold: 'talchor', thornwatch: 'forest', deepcairn: 'mine', northgate: 'snow', nulasa: 'snow', haven: 'coast', nirasa: 'lake', nolasa: 'steppe', palasa: 'river', vinehollow: 'river', talmir: 'talchor', logham: 'forest', raftham: 'talchor' };
 
 /** the look of a drawn town, or null for Fernvale (it keeps exactly the ground the user approved) · ?ground=0 = as before, for comparing only */
 export function realmLook(L) {
@@ -149,8 +149,8 @@ export function layYards({ L, look, blockers, roadDist, pavingStone, rnd, choose
 }
 
 /** what grows and lies about, in drifts of one or two kinds: thick in the middle, thin at the rim, most of them along houses, fences, trees and water */
-export function plantWild({ THREE, S, L, look, blockers, roadDist, inField, rnd, choose, leaf, tuft, rosette, bloom, mossClump, tri, flower, pebbles, bushes, low, zone }) {
-  const rand = (a, b) => a + (b - a) * rnd(), H = L.half - 1, kinds = look.wild.flatMap(([k, n]) => Array(n).fill(k)), snow = [];
+export function plantWild({ THREE, S, L, look, garden, only, blockers, roadDist, inField, rnd, choose, leaf, tuft, rosette, bloom, mossClump, tri, flower, pebbles, bushes, low, zone }) {
+  const rand = (a, b) => a + (b - a) * rnd(), H = L.half - 1, kinds = [...look.wild, ...(garden?.more || [])].flatMap(([k, n]) => Array(n).fill(k)), snow = [];   // garden: the modelled plants (flora3d.js) · only: nothing but the drifts (Fernvale)
   const all = yards(L), at = finder(all), beds = finder(L.beds || [], .1), plots = finder(L.plots || [], .1), wet = blockers.wet || (() => -9);
   const GREEN = new Set(['lawn', 'meadow', 'dry', 'snow']), paths = L.paths.flatMap(p => p.pts.slice(1).map((b, i) => [p.pts[i], b, p.w / 2 + .22]));
   const onPath = (x, z) => paths.some(([a, b, w]) => { if (Math.min(a[0], b[0]) - w > x || Math.max(a[0], b[0]) + w < x || Math.min(a[1], b[1]) - w > z || Math.max(a[1], b[1]) + w < z) return false; const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < w });
@@ -189,17 +189,18 @@ export function plantWild({ THREE, S, L, look, blockers, roadDist, inField, rnd,
     snowdrop: (x, z) => { grass(x, z, .13, L1, 5); for (let k = 0; k < 3; k++) bloom(x + rand(-.1, .1), z + rand(-.1, .1), rand(.8, 1.15), choose(P)) },
     snowheap: (x, z) => heap(x, z, rand(.35, .95), rand(.08, .22)),
   };
-  const count = {}, plant = (kind, x, z, c, s) => { const soft = s === 'wild' || GREEN.has(s); if (!soft && !(s === 'sand' && /beachgrass|agave|thrift|rocks/.test(kind)) && !((s === 'earth' || s === 'mulch') && rnd() < .3)) return false; PLANT[kind](x, z, c); count[kind] = (count[kind] || 0) + 1; return true };
+  const count = {}, plant = (kind, x, z, c, s, as) => { const soft = s === 'wild' || GREEN.has(s); if (!soft && !(s === 'sand' && /beachgrass|agave|thrift|rocks/.test(kind)) && !((s === 'earth' || s === 'mulch') && rnd() < .3)) return false; if (as) { garden.add(as, x, z, rand(.95, 1.5)); if (/berrytwig/.test(as)) heap(x, z, rand(.2, .32), .07) } else if (PLANT[kind]) PLANT[kind](x, z, c); else return false; count[kind] = (count[kind] || 0) + 1; return true };
 
   // where drifts begin: beside houses, fences, trees and props more often than out in the open
   const by = [...L.buildings.map(b => [b.x, b.z, 7]), ...L.props.filter((_, i) => i % 3 === 0).map(p => [p.x, p.z, 1.6]), ...L.trees.map(t => [t.x, t.z, 2.2])], K = low ? .35 : 1;
   for (let k = 0, done = 0; done < look.drifts * K && k < look.drifts * 9; k++) {
     let x, z; if (rnd() < .6) { const [X, Z, r] = choose(by), a = rand(0, 6.28), d = r * rand(.35, 1.1); x = X + Math.cos(a) * d; z = Z + Math.sin(a) * d } else { x = rand(-H, H); z = rand(-H, H) }
     if (!soil(x, z)) continue;
-    const one = choose(kinds), two = choose(kinds), c = choose(P), n = Math.round(rand(8, 20)), R = rand(.6, 1.7); let put = 0;
-    for (let i = 0; i < n; i++) { const a = rand(0, 6.28), d = R * Math.sqrt(rnd()) * rand(.4, 1), X = x + Math.cos(a) * d * 1.3, Z = z + Math.sin(a) * d, big = /rocks|agave|snowheap|fern/.test(one), s = soil(X, Z, .12); if (s && (!big || i < 5)) put += plant(rnd() < .8 ? one : two, X, Z, c, s) }
-    if (put) { done++; if (rnd() < .22 && look.land !== 'snow' && !zone?.(x, z) && soil(x, z, .3)) bushes.push([x, z, rand(.2, .34), rand(0, 6.28), rnd() < .5 ? 'plant-bush-flowers' : 'plant-bush']) }
+    const one = choose(kinds), two = choose(kinds), m1 = garden?.of(one), m2 = garden?.of(two), c = choose(P), n = Math.round(rand(8, 20) * (m1 ? .55 : 1)), R = rand(.6, 1.7); let put = 0;
+    for (let i = 0; i < n; i++) { const a = rand(0, 6.28), d = R * Math.sqrt(rnd()) * rand(.4, 1), X = x + Math.cos(a) * d * 1.3, Z = z + Math.sin(a) * d, big = /rocks|agave|snowheap|fern/.test(one), s = soil(X, Z, .12); if (s && (!big || i < 5)) { const main = rnd() < .8; put += plant(main ? one : two, X, Z, c, s, main ? m1 : m2) } }
+    if (put) { done++; if (rnd() < .22 && look.land !== 'snow' && !zone?.(x, z) && soil(x, z, .3)) { const as = garden?.on ? garden.shrub() : null; if (as?.startsWith('flora')) garden.add(as, x, z, rand(.75, 1.15)); else bushes.push([x, z, rand(.2, .34), rand(0, 6.28), as || (rnd() < .5 ? 'plant-bush-flowers' : 'plant-bush')]) } }
   }
+  if (only) return count;
   // short grass over every lawn and the open land, thick in some places and thin in others, so no lawn is a bare sheet: one triangle a blade
   if (look.land !== 'snow') for (let k = 0; k < H * H * (look.land === 'rock' ? 8 : 16) * K; k++) {
     const x = rand(-H, H), z = rand(-H, H), m = nnoise(x * .28 + 9, z * .28) * .65 + nnoise(x * .9, z * .9 + 5) * .35; if (rnd() > (m - .26) * 2.1) continue;
@@ -216,7 +217,11 @@ export function plantWild({ THREE, S, L, look, blockers, roadDist, inField, rnd,
       const h = rand(.1, .26); if (rnd() < .5) small(X, Z, h, rand(.035, .06), rnd() < .72 ? A : B); else for (let b = 0; b < 4; b++) { const t = rand(0, 6.28), l = h * rand(1, 1.7), e = l * .4, c = dim(rnd() < .25 ? choose(straw) : choose(L1), rand(1, 1.4)), p = Math.cos(t) * .03, q = Math.sin(t) * .03; tri([X - q, 0, Z + p], [X + q, 0, Z - p], [X + Math.cos(t) * e, l, Z + Math.sin(t) * e], [dim(c, .6), dim(c, .6), dim(c, 1.25)]) } } }
   // the water's edge: reeds and stones (not along a quay)
   let reeds = 0; if (blockers.wet) for (let k = 0; k < H * H * 2.6; k++) { const x = rand(-H, H), z = rand(-H, H), d = wet(x, z); if (d < -.75 || d > .12 || blockers.stony?.(x, z) || roadDist(x, z) < .5 || inField(x, z, .3)) continue; if (nnoise(x * .22, z * .22) < .52) { if (rnd() < .2) pebbles.push([x, z, rand(.08, .24), rand(.7, 1.3), 1]); continue }
-    reeds++; const n = 4 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) { const X = x + rand(-.18, .18), Z = z + rand(-.18, .18), h = rand(.5, 1.05), a = rand(0, 6.28); leaf(X, -.1, Z, a, h, .034, h * rand(.08, .3), undefined, choose(L1)); if (i === 0 && rnd() < .55) { stalk(X, Z, h * 1.05, .02, a, L1[2], .018); for (let s = 0; s < 4; s++) { const g = s * 1.571, r = .027, p = (m, y) => [X + .015 + Math.cos(m) * r, y, Z + Math.sin(m) * r]; tri(p(g + 1.571, h * .78), p(g, h * .78), p(g, h), hex('#6a4426')); tri(p(g + 1.571, h * .78), p(g, h), p(g + 1.571, h), hex('#7a5230')) } } } }
+    reeds++; if (garden?.on && look.land !== 'snow' && d > -.6 && rnd() < .16) { garden.add('flora-cattail', x, z, rand(.7, 1.1), -.12); continue }
+    const n = 4 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) { const X = x + rand(-.18, .18), Z = z + rand(-.18, .18), h = rand(.5, 1.05), a = rand(0, 6.28); leaf(X, -.1, Z, a, h, .034, h * rand(.08, .3), undefined, choose(L1)); if (i === 0 && rnd() < .55) { stalk(X, Z, h * 1.05, .02, a, L1[2], .018); for (let s = 0; s < 4; s++) { const g = s * 1.571, r = .027, p = (m, y) => [X + .015 + Math.cos(m) * r, y, Z + Math.sin(m) * r]; tri(p(g + 1.571, h * .78), p(g, h * .78), p(g, h), hex('#6a4426')); tri(p(g + 1.571, h * .78), p(g, h), p(g + 1.571, h), hex('#7a5230')) } } } }
+  // water lilies and lotus in the still corners, clear of piers and boats
+  if (garden?.water.length && blockers.wet) { const at2 = []; for (let k = 0; k < H * H * .8 && at2.length < 60; k++) { const x = rand(-H, H), z = rand(-H, H), d = wet(x, z); if (d < .8 || d > 3.2 || nnoise(x * .16 + 40, z * .16) < .55 || blockers.floor?.(x, z) > .05 || at2.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.7) || L.props.some(p => Math.hypot(p.x - x, p.z - z) < 2.4)) continue;
+    at2.push([x, z]); garden.add(garden.water[Math.floor(nnoise(x * .07, z * .07 + 9) * garden.water.length) % garden.water.length], x, z, rand(.8, 1.25), -.35) } count.lilies = at2.length }
   // fallen leaves under the trees
   if (look.fallen) for (const t of L.trees) for (let i = 0; i < (low ? 8 : 34); i++) { const a = rand(0, 6.28), d = rand(.2, 2.6), x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d; if (wet(x, z) > -.8 || blockers.hit(x, z, .02)) continue; const y = roadDist(x, z) < 0 ? .085 : .025, g = rand(0, 6.28), r = rand(.045, .09), e = rand(.004, .03), c = choose(look.fallen), p = (m, q, u) => [x + Math.cos(m) * q, y + u, z + Math.sin(m) * q]; tri(p(g + 2, r * .55, e), p(g, r, 0), p(g + 3.14, r, e), c); tri(p(g + 4.28, r * .55, 0), p(g + 3.14, r, e), p(g, r, 0), dim(c, .86)) }
   // snow lies against walls, fences and road edges

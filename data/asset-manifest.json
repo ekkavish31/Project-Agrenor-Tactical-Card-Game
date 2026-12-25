@@ -5548,7 +5548,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-right (SE), pose \"idle\" (standing ready), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1642",
    "view": "SE",
    "pose": "idle"
   },
@@ -5566,7 +5566,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-left (SW), pose \"idle\" (standing ready), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1642",
    "view": "SW",
    "pose": "idle"
   },
@@ -5584,7 +5584,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-right (SE), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-sw-windup",
@@ -5600,7 +5600,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-left (SW), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-se-strike",
@@ -5616,7 +5616,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-right (SE), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-sw-strike",
@@ -5632,7 +5632,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-left (SW), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-se-guard",
@@ -5648,7 +5648,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-right (SE), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-sw-guard",
@@ -5664,7 +5664,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-left (SW), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-se-hit",
@@ -5680,7 +5680,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-right (SE), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-sw-hit",
@@ -5696,7 +5696,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-left (SW), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-se-down",
@@ -5712,7 +5712,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-right (SE), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-sw-down",
@@ -5728,7 +5728,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing down-left (SW), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-ne-idle",
@@ -5744,7 +5744,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-right (NE, back view), pose \"idle\" (standing ready), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก NW (v97.69) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1642",
    "view": "NE",
    "pose": "idle"
   },
@@ -5762,7 +5762,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-left (NW, back view), pose \"idle\" (standing ready), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-nw-idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "วาดจริง (v97.69) · ทิศ NE กลับด้านจากภาพนี้",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1642",
    "view": "NW",
    "pose": "idle"
   },
@@ -5780,7 +5780,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-right (NE, back view), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก NW (v97.69) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-nw-windup",
@@ -5796,7 +5796,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-left (NW, back view), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-nw-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "วาดจริง (v97.69) · ทิศ NE กลับด้านจากภาพนี้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-ne-strike",
@@ -5812,7 +5812,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-right (NE, back view), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก NW (v97.69) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-nw-strike",
@@ -5828,7 +5828,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-left (NW, back view), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-nw-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "วาดจริง (v97.69) · ทิศ NE กลับด้านจากภาพนี้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-ne-guard",
@@ -5844,7 +5844,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-right (NE, back view), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก NW (v97.69) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-nw-guard",
@@ -5860,7 +5860,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-left (NW, back view), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-nw-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "วาดจริง (v97.69) · ทิศ NE กลับด้านจากภาพนี้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-ne-hit",
@@ -5876,7 +5876,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-right (NE, back view), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก NW (v97.69) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-nw-hit",
@@ -5892,7 +5892,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-left (NW, back view), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-nw-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "วาดจริง (v97.69) · ทิศ NE กลับด้านจากภาพนี้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-ne-down",
@@ -5908,7 +5908,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-right (NE, back view), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "ภาพกลับด้านจาก NW (v97.69) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-bram-nw-down",
@@ -5924,7 +5924,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Bram, a stocky young warrior with sturdy leather armour, grid-battle sprite facing up-left (NW, back view), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-nw-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม bram ในสนาม",
    "note": "วาดจริง (v97.69) · ทิศ NE กลับด้านจากภาพนี้",
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "tactics-kier-se-idle",
@@ -45364,7 +45364,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-2",
@@ -45391,7 +45391,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-3",
@@ -45418,7 +45418,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-4",
@@ -45445,7 +45445,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-5",
@@ -45472,7 +45472,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-6",
@@ -45499,7 +45499,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-7",
@@ -45526,7 +45526,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-8",
@@ -45553,7 +45553,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-nw-walk-mw2x6viy-9",
@@ -54112,7 +54112,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-2",
@@ -54139,7 +54139,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-3",
@@ -54166,7 +54166,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-4",
@@ -54193,7 +54193,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-5",
@@ -54220,7 +54220,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-6",
@@ -54247,7 +54247,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-7",
@@ -54274,7 +54274,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-8",
@@ -54301,7 +54301,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-ne-walk-mw4dxp9h-9",
@@ -54436,7 +54436,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-2",
@@ -54463,7 +54463,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-3",
@@ -54490,7 +54490,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-4",
@@ -54517,7 +54517,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-5",
@@ -54544,7 +54544,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-6",
@@ -54571,7 +54571,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-7",
@@ -54598,7 +54598,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-8",
@@ -54625,7 +54625,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-sw-walk-mw4eigzq-9",
@@ -54760,7 +54760,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-2",
@@ -54787,7 +54787,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-3",
@@ -54814,7 +54814,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-4",
@@ -54841,7 +54841,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-5",
@@ -54868,7 +54868,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-6",
@@ -54895,7 +54895,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-7",
@@ -54922,7 +54922,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-8",
@@ -54949,7 +54949,7 @@
     "name": "Bram",
     "group": "characters"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "studio-ally-bram-se-walk-mw4eioms-9",
@@ -108964,7 +108964,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash-sw-2",
@@ -108987,7 +108987,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash-sw-3",
@@ -109010,7 +109010,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash-sw-4",
@@ -109033,7 +109033,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash2-sw-1",
@@ -109056,7 +109056,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash2-sw-2",
@@ -109079,7 +109079,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash2-sw-3",
@@ -109102,7 +109102,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-bram-slash2-sw-4",
@@ -109125,7 +109125,7 @@
    "studioOwner": {
     "id": "bram"
    },
-   "artRevision": "v98.1632"
+   "artRevision": "v98.1642"
   },
   {
    "id": "weapon-luna-thrust-sw-1",
@@ -117378,6 +117378,1014 @@
     "group": "characters"
    },
    "variant": "female"
+  },
+  {
+   "id": "hero-female-stance-bow-sw",
+   "file": "assets/characters/hero-female/stance/bow-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-bow (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "stance-bow",
+   "animPlan": "hero-female",
+   "animKey": "stance-bow",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-tome-sw",
+   "file": "assets/characters/hero-female/stance/tome-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-tome (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "stance-tome",
+   "animPlan": "hero-female",
+   "animKey": "stance-tome",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-wand-sw",
+   "file": "assets/characters/hero-female/stance/wand-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-wand (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "stance-wand",
+   "animPlan": "hero-female",
+   "animKey": "stance-wand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-orb-sw",
+   "file": "assets/characters/hero-female/stance/orb-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-orb (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "stance-orb",
+   "animPlan": "hero-female",
+   "animKey": "stance-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-bow-ne",
+   "file": "assets/characters/hero-female/stance/bow-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-bow (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "stance-bow",
+   "animPlan": "hero-female",
+   "animKey": "stance-bow",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-tome-ne",
+   "file": "assets/characters/hero-female/stance/tome-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-tome (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "stance-tome",
+   "animPlan": "hero-female",
+   "animKey": "stance-tome",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-wand-ne",
+   "file": "assets/characters/hero-female/stance/wand-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-wand (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "stance-wand",
+   "animPlan": "hero-female",
+   "animKey": "stance-wand",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-stance-orb-ne",
+   "file": "assets/characters/hero-female/stance/orb-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, stance-orb (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "stance-orb",
+   "animPlan": "hero-female",
+   "animKey": "stance-orb",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-cast-sw-1",
+   "file": "assets/characters/hero-female/cast/cast-sw-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-cast-1 (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "cast-cast-1",
+   "animPlan": "hero-female",
+   "animKey": "cast-cast-1",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-cast-sw-2",
+   "file": "assets/characters/hero-female/cast/cast-sw-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-cast-2 (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "cast-cast-2",
+   "animPlan": "hero-female",
+   "animKey": "cast-cast-2",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-wand-cast-sw",
+   "file": "assets/characters/hero-female/cast/wand-cast-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-wand-cast (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "cast-wand-cast",
+   "animPlan": "hero-female",
+   "animKey": "cast-wand-cast",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-cast-ne-1",
+   "file": "assets/characters/hero-female/cast/cast-ne-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-cast-1 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "cast-cast-1",
+   "animPlan": "hero-female",
+   "animKey": "cast-cast-1",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-cast-ne-2",
+   "file": "assets/characters/hero-female/cast/cast-ne-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-cast-2 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "cast-cast-2",
+   "animPlan": "hero-female",
+   "animKey": "cast-cast-2",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-wand-cast-ne",
+   "file": "assets/characters/hero-female/cast/wand-cast-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-wand-cast (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "cast-wand-cast",
+   "animPlan": "hero-female",
+   "animKey": "cast-wand-cast",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-orb-cast-sw",
+   "file": "assets/characters/hero-female/cast/orb-cast-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-orb-cast (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "cast-orb-cast",
+   "animPlan": "hero-female",
+   "animKey": "cast-orb-cast",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-tome-cast-sw",
+   "file": "assets/characters/hero-female/cast/tome-cast-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-tome-cast (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "cast-tome-cast",
+   "animPlan": "hero-female",
+   "animKey": "cast-tome-cast",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-idle-look-left-sw",
+   "file": "assets/characters/hero-female/idle/look-left-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, idle-look-left (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "idle-look-left",
+   "animPlan": "hero-female",
+   "animKey": "idle-look-left",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-orb-cast-ne",
+   "file": "assets/characters/hero-female/cast/orb-cast-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-orb-cast (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "cast-orb-cast",
+   "animPlan": "hero-female",
+   "animKey": "cast-orb-cast",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-cast-tome-cast-ne",
+   "file": "assets/characters/hero-female/cast/tome-cast-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, cast-tome-cast (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "cast-tome-cast",
+   "animPlan": "hero-female",
+   "animKey": "cast-tome-cast",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-idle-look-right-sw",
+   "file": "assets/characters/hero-female/idle/look-right-sw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, idle-look-right (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "idle-look-right",
+   "animPlan": "hero-female",
+   "animKey": "idle-look-right",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-bowdraw",
+   "file": "assets/characters/hero-female/attack/bowdraw.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-bowdraw (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "attack-bowdraw",
+   "animPlan": "hero-female",
+   "animKey": "attack-bowdraw",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-read",
+   "file": "assets/characters/hero-female/attack/read.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-read (SW)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "SW",
+   "pose": "attack-read",
+   "animPlan": "hero-female",
+   "animKey": "attack-read",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-windup-ne",
+   "file": "assets/characters/hero-female/attack/windup-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-windup (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-windup",
+   "animPlan": "hero-female",
+   "animKey": "attack-windup",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-bowdraw-ne",
+   "file": "assets/characters/hero-female/attack/bowdraw-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-bowdraw (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-bowdraw",
+   "animPlan": "hero-female",
+   "animKey": "attack-bowdraw",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-read-ne",
+   "file": "assets/characters/hero-female/attack/read-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-read (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-read",
+   "animPlan": "hero-female",
+   "animKey": "attack-read",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-strike-ne",
+   "file": "assets/characters/hero-female/attack/strike-ne.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-strike (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-strike",
+   "animPlan": "hero-female",
+   "animKey": "attack-strike",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash-ne-1",
+   "file": "assets/characters/hero-female/attack/slash-ne-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash-1 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash-1",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash-1",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash-ne-2",
+   "file": "assets/characters/hero-female/attack/slash-ne-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash-2 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash-2",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash-2",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash-ne-3",
+   "file": "assets/characters/hero-female/attack/slash-ne-3.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash-3 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash-3",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash-3",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash-ne-4",
+   "file": "assets/characters/hero-female/attack/slash-ne-4.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash-4 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash-4",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash-4",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash2-ne-1",
+   "file": "assets/characters/hero-female/attack/slash2-ne-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash2-1 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash2-1",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash2-1",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash2-ne-2",
+   "file": "assets/characters/hero-female/attack/slash2-ne-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash2-2 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash2-2",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash2-2",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash2-ne-3",
+   "file": "assets/characters/hero-female/attack/slash2-ne-3.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash2-3 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash2-3",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash2-3",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-slash2-ne-4",
+   "file": "assets/characters/hero-female/attack/slash2-ne-4.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-slash2-4 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-slash2-4",
+   "animPlan": "hero-female",
+   "animKey": "attack-slash2-4",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust-ne-1",
+   "file": "assets/characters/hero-female/attack/thrust-ne-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust-1 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust-1",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust-1",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust-ne-2",
+   "file": "assets/characters/hero-female/attack/thrust-ne-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust-2 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust-2",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust-2",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust-ne-3",
+   "file": "assets/characters/hero-female/attack/thrust-ne-3.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust-3 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust-3",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust-3",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust-ne-4",
+   "file": "assets/characters/hero-female/attack/thrust-ne-4.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust-4 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust-4",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust-4",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust2-ne-1",
+   "file": "assets/characters/hero-female/attack/thrust2-ne-1.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust2-1 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust2-1",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust2-1",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust2-ne-2",
+   "file": "assets/characters/hero-female/attack/thrust2-ne-2.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust2-2 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust2-2",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust2-2",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust2-ne-3",
+   "file": "assets/characters/hero-female/attack/thrust2-ne-3.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust2-3 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust2-3",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust2-3",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
+  },
+  {
+   "id": "hero-female-attack-thrust2-ne-4",
+   "file": "assets/characters/hero-female/attack/thrust2-ne-4.webp",
+   "category": "anim-hero-female",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "subject": "Agrenor heroine, attack-thrust2-4 (NE)",
+   "usedIn": "สนามรบ · ตัวเอกหญิง",
+   "view": "NE",
+   "pose": "attack-thrust2-4",
+   "animPlan": "hero-female",
+   "animKey": "attack-thrust2-4",
+   "studioOwner": {
+    "id": "hero",
+    "name": "ตัวหลัก · Hero",
+    "group": "characters"
+   },
+   "variant": "female",
+   "artRevision": "v98.1641"
   }
  ],
  "studioReviews": {

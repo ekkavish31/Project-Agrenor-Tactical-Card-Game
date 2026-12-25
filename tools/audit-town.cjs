@@ -72,7 +72,7 @@ for (const id of ids) {
   row('settlement', !!s, s ? `${s.size} · ${s.realm} · ผู้ปกครอง ${s.ruler} · ${s.leader || '—'}` : 'ไม่มีใน SETTLEMENTS', s ? at('js/settlements.js', new RegExp('^\\s+' + id + ': \\{')) : 'js/settlements.js:17');
   row('realm', !!ST.realmOf?.(id), ST.realmOf?.(id) || 'ไม่มีดินแดน', 'js/settlements.js REALMS', '⚠');
   if (!r.home) {
-    row('worldgen', !!wg, wg ? `side ${wg.side} · ${wg.biomes.join('/')}${wg.mark ? ' · mark ' + wg.mark.join(',') : ''}${wg.icon ? ' · ' + wg.icon : ''}` : 'ไม่มีใน WorldGen.TOWNS → ไม่อยู่บนแผนที่โลก', wg ? at('js/world-gen.js', "id: '" + id + "'") : 'js/world-gen.js:213');
+    row('worldgen', !!wg, wg ? wg.at ? `hex ${wg.at.join(",")}` : `side ${wg.side} · ${wg.biomes.join('/')}${wg.mark ? ' · mark ' + wg.mark.join(',') : ''}${wg.icon ? ' · ' + wg.icon : ''}` : 'ไม่มีใน WorldGen.TOWNS → ไม่อยู่บนแผนที่โลก', wg ? at('js/world-gen.js', "id: '" + id + "'") : 'js/world-gen.js:213');
     const placed = realW.map(w => w.towns.some(t => t.id === id)), np = placed.filter(Boolean).length;
     row('placed', !wg || np === realW.length, `วางบนแผนที่จริง ${np}/${realW.length} seed`, 'js/world-gen.js:164-166 (แผนที่จริง: ช่องที่ snap ไม่ได้/มี poi แล้ว = หายเงียบ)');
   }

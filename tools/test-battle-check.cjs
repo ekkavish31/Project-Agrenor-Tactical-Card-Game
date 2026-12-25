@@ -1,4 +1,4 @@
-// v98.1641 · the battle animation check (battle-check.html): what its automatic check calls wrong, the hand-turned clock, and that everything it asks the battle for is there.   node tools/test-battle-check.cjs
+// v98.1643 · the battle animation check (battle-check.html): what its automatic check calls wrong, the hand-turned clock, and that everything it asks the battle for is there.   node tools/test-battle-check.cjs
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), { judge, judgePose, hold } = require('../js/battle-check.js');
 /* ---- the automatic check ---- */

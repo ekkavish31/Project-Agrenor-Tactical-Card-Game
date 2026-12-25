@@ -34,11 +34,12 @@
     may: { dirs: ['sw', 'ne'], walk: 1 }, tom: { dirs: ['sw', 'ne'], walk: 1 }, lin: { dirs: ['sw', 'ne'], walk: 1 }, guard: { dirs: ['sw', 'ne'], walk: 1 }, bram: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1, wn: { sw: 12 } }, luna: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, kier: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 0, wn: { sw: 12, ne: 12 } },
     /* v98.86 · recruits (front view = SW; NE is the front picture mirrored for now, replace ne-stand.webp when the back view exists). No walk frames yet: the standing picture bobs. */
     ren: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, nadia: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, sigrid: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, orla: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, olwen: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 } }, FOLK = root.TownFolk?.LOOKS || [], dn = (info, d) => (info.wn && info.wn[d] != null ? info.wn[d] : info.walk), SPR = {}, MIR = { se: 'sw', sw: 'se', ne: 'nw', nw: 'ne' };
-  /* v98.1600 · the unnamed townspeople (js/town-folk.js): 12 walking pictures SW + NE; `like` = the named character of the same body, whose size settings they share */
-  for (const f of FOLK) SPR_INFO[f.id] = { dirs: ['sw', 'ne'], walk: 12, wn: { ne: f.ne, nw: f.ne }, ms: f.old ? 200 : 100, like: f.like };
+  /* v98.1638 · the unnamed townspeople (js/town-folk.js) are put together from parts by js/town-folk-kit.js: standing + walking pictures SW + NE, made the first time they are drawn */
+  for (const f of FOLK) { const n = d => root.TownFolkKit?.walks(f.recipe.body, d) || 0; SPR_INFO[f.id] = { dirs: ['sw', 'ne'], walk: n('sw'), wn: { ne: n('ne'), nw: n('ne') }, ms: 100, recipe: f.recipe } }
   /* Use the Asset Studio walk sets and tactical idle sprites. A finalized villageStand entry overrides the tactical idle in village scenes. */
   function sprites(name) {
     let S = SPR[name]; if (S) return S; S = SPR[name] = {}; const base = SPR_INFO[name]; if (!base || typeof Image === 'undefined') return S;
+    if (base.recipe) { S = SPR[name] = root.TownFolkKit.pictures(base.recipe); const k = d => base.wn[d] ?? base.walk; S.info = base; S.ms = Object.fromEntries(['sw', 'se', 'ne', 'nw'].map(d => [d, k(d) < 12 ? base.ms * .8 : base.ms])); return S }
     const M = root.ASSET_MANIFEST || {}, W = (M.studioAllyWalks || {})[name] || {}, A = new Map((M.assets || []).map(a => [a.id, a])), info = { ...base, wn: { ...(base.wn || {}) } }, ms = {};
     const load = src => { const im = new Image(); im.src = src; return im };
     for (const d of ['sw', 'se', 'ne', 'nw']) {
@@ -57,7 +58,7 @@
       }
     }
     for (const d of base.dirs) for (const k of ['stand', ...Array.from({ length: dn(base, d) }, (_, n) => 'walk' + (n + 1))]) if (!S[d + '-' + k] && !(k !== 'stand' && info.wn[d] != null && ms[d])) S[d + '-' + k] = load('assets/village-town/npc/' + name + '/' + d + '-' + k + '.webp');
-    if (base.ms) for (const d of ['sw', 'se', 'ne', 'nw']) ms[d] ??= dn(base, d) < 12 ? base.ms * .8 : base.ms; S.info = info; S.ms = ms; return S;
+    S.info = info; S.ms = ms; return S;
   }
   const ready = im => im && im.complete && im.naturalWidth > 0;
   /* v98.261 · feet on the ground + size as the ⚖ Scale Lineup shows it. (1) the picture's own lowest opaque row is put on the ground (Luna's pictures end at y=360, not 372, so she floated);
@@ -72,7 +73,7 @@
     let P = pic(S, d, 'stand'), full = false; if (!P) return false;
     // Pim/Pip are smaller in the image itself, matching the lineup. L.small
     // remains for the code fallback, but must not shrink these pictures again.
-    const s = (o.scale || 1) * (L.small && !info.ageScaleBaked ? .72 : 1) * (L.spriteScale || 1), k = s * 84 / 330 * (LINEUP_ALLY.has(L.sprite) ? allyK() : 1) * (o.poseAdj && root.CharScaleAdjust ? root.CharScaleAdjust.poseFactor(info.like || L.sprite, walking && act === '' ? 'walk' : 'idle', null, o.face || 'SE') : 1);   /* v98.1004 · the size set for this pose in 📐 เรียงท่า (walk@SW …) — only for callers that ask (poseAdj): village, sub-maps, rooms */
+    const s = (o.scale || 1) * (L.small && !info.ageScaleBaked ? .72 : 1) * (L.spriteScale || 1), k = s * 84 / 330 * (LINEUP_ALLY.has(L.sprite) ? allyK() : 1) * (o.poseAdj && root.CharScaleAdjust ? root.CharScaleAdjust.poseFactor(L.sprite, walking && act === '' ? 'walk' : 'idle', null, o.face || 'SE') : 1);   /* v98.1004 · the size set for this pose in 📐 เรียงท่า (walk@SW …) — only for callers that ask (poseAdj): village, sub-maps, rooms */
     let wn = dn(info, d), wsrc = d, wflip = false; if (dn(info, MIR[d]) > wn) { wn = dn(info, MIR[d]); wsrc = MIR[d]; wflip = true }
     let procKey = null; if (walking && act === '' && wn) { const p = t * .012 + ph, N = wn >= 4 ? wn : 4, f = S.ms && S.ms[wsrc] && wn >= 4 ? Math.floor((t + ph * 1000) / S.ms[wsrc]) % wn : ((Math.round(p / (Math.PI * 2 / N)) % N) + N) % N; procKey = 'allywalk:' + L.sprite + ':' + wsrc.toUpperCase(); const _u = 0, key = wn >= 4 ? 'walk' + (f + 1) : wn === 1 ? (f % 2 === 0 ? 'walk1' : 'stand') : f === 0 ? 'walk1' : f === 2 ? 'walk2' : 'stand', W = pic(S, wsrc, key); if (W) { P = wflip ? { im: W.im, flip: !W.flip } : W; full = wn >= 8 } }
     const proc = procKey && root.ProcMotion && (root.ProcMotion.config ? root.ProcMotion.config(procKey, { frames: wn, pose: 'walk', npc: true }) : root.ProcMotion.raw && root.ProcMotion.raw(procKey));   /* v98.646 · no saved setting → the default (single-frame walk = bob 0.3× / 0.6×) */   /* the studio's ขยับในเกม setting of that walk set (e.g. bob 0.3 / 0.6) replaces the built-in bob */

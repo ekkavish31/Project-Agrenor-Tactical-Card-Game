@@ -27,6 +27,7 @@ const TF_PLANS = {
   'อ้อมทางยาวแล้วตีจากด้านข้าง': w => ({ go: [mid(w.long, .6), '*'], allies: 'charge' }),
   'ยันหน้าทางเข้า ให้พวกมันออกมา': w => ({ go: [{ ...mid(w.short, .15), wait: 2 }, '*'], allies: 'charge' }) };
 /* goals: 'id' = kill it · '*' = the nearest foe · '*kind' = every one of that kind, nearest first · {u,v} = walk there · {u,v,hold:1} = stand there to the end · {u,v,wait:n} = stand there until round n · {u,v,regroup:1} = wait there for the companions
+   {u,v,pull:1} = stand on a lever of sc.tide until it is pulled · lure: {u,v} = while the boss is on dry ground, wait there
    allies (default: follow while walking, charge at a target): 'guard' = they stay where they start · 'charge' = always */
 const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
@@ -77,6 +78,40 @@ const PLANS = { convoyPass: {
   'หมุนโม่ แล้วบุก': [{ u: -2, v: 1, bar: 1 }, 'boss'],
   'ลงกลอนเหนือ → พังแตร → หัวหน้า': { go: [{ u: 3, v: -5, bar: 1 }, 'horn', 'boss'], quiet: 1 },
   'ทางคุย: ลงกลอน 2 บาน แล้วพังแตร': { go: ['n1', { u: 3, v: -5, bar: 1 }, 'horn', { u: 3, v: 5, bar: 1 }, 'boss'], quiet: 1 } },
+ sluiceHall: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกผู้เฝ้าทันที': ['boss'],
+  'ฆ่าปลิงก่อน แล้วล่อลงแอ่ง': { go: ['*leech', 'boss'], lure: { u: -2, v: 0 }, wait: { u: -4, v: 0 }, allies: 'charge' },
+  'คันโยก เหนือ → ประตู → ใต้': { go: [{ u: 0, v: -5, pull: 1 }, { u: 5, v: 0, pull: 1 }, { u: 0, v: 5, pull: 1 }, 'boss'] },
+  'คันโยก เหนือ → ใต้ → ประตู': { go: [{ u: 0, v: -5, pull: 1 }, { u: 0, v: 5, pull: 1 }, { u: 5, v: 0, pull: 1 }, 'boss'] },
+  'คันโยก ประตูก่อน': { go: [{ u: 5, v: 0, pull: 1 }, { u: 0, v: -5, pull: 1 }, { u: 0, v: 5, pull: 1 }, 'boss'] },
+  'ดึงเหนือ แล้วล่อลงแอ่ง': { go: [{ u: 0, v: -5, pull: 1 }, 'boss'], lure: { u: 0, v: -3 }, wait: { u: 0, v: -5 }, allies: 'charge' } },
+ sunkStair: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ลุยแอ่งไปหาตัวใหญ่': ['big', '*'],
+  'รอบนขั้นแห้ง': [{ u: -4, v: 0, wait: 4 }, '*'] },
+ pillarRoom: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกรูปสลักทันที': ['stone', '*'],
+  'ฆ่าปลิงก่อน แล้วล่อรูปสลักลงแอ่ง': { go: ['*leech', 'stone'], lure: { u: -2, v: -2 }, wait: { u: -4, v: -2 }, allies: 'charge' } },
+ leverRoom: {
+  'ตีตัวใกล้สุด': ['*'],
+  'คันโยก ตะวันตก → เหนือ → ใต้': [{ u: -3, v: 4, pull: 1 }, { u: 3, v: -4, pull: 1 }, { u: 3, v: 4, pull: 1 }, '*'],
+  'คันโยก เหนือ → ใต้ → ตะวันตก': [{ u: 3, v: -4, pull: 1 }, { u: 3, v: 4, pull: 1 }, { u: -3, v: 4, pull: 1 }, '*'] },
+ leverRoomKnown: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ดึงคันโยกเหนือ': [{ u: 3, v: -4, pull: 1 }, '*'] },
+ fortWall: { 'ตีตัวใกล้สุด': ['*'], 'จุดไฟก่อน': [{ u: 3, v: 4, fire: 'wall' }, '*'], 'ล้มหมาป่าก่อน': ['*frostWolf', '*frostWolf', '*'] },
+ fortYard: { 'ตีตัวใกล้สุด': ['*'], 'บุกเยติก่อน': ['y1', '*'], 'จุดไฟสองกอง': { loop: 1, go: [{ u: 0, v: -3, fire: 'north' }, { u: 0, v: 3, fire: 'south' }] }, 'ล้มหมาป่าก่อน แล้วจุดไฟ': { first: ['w1', 'w2'], loop: 1, go: [{ u: 0, v: -3, fire: 'north' }, { u: 0, v: 3, fire: 'south' }] } },
+ fortTower: { 'ตีตัวใกล้สุด': ['*'], 'จุดไฟสัญญาณ': { loop: 1, go: [{ u: 2, v: 0, fire: 'top' }] }, 'ล้มสองตัวหน้า แล้วจุดไฟ': { first: ['k1', 'k2'], loop: 1, go: [{ u: 2, v: 0, fire: 'top' }] } },
+ snowFort: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกเยติทันที': ['boss'],
+  'ล้มหมาป่าก่อน แล้วโค่น': ['*frostWolf', 'boss'],
+  'ไฟ เหนือ → ใต้ → ตะวันออก': { loop: 1, go: [{ u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }, { u: 4, v: 0, fire: 'gate' }] },
+  'ไฟ ตะวันออกก่อน': { loop: 1, go: [{ u: 4, v: 0, fire: 'gate' }, { u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }] },
+  'ล้มลูกฝูงก่อน แล้วจุดไฟ': { first: ['*frostWolf', '*snowKobold'], loop: 1, go: [{ u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }, { u: 4, v: 0, fire: 'gate' }] },
+  'จุดไฟหนึ่งกอง แล้วสู้ข้างไฟ': [{ u: 1, v: -3, fire: 'north' }, '*'] },
  millYard: {
   'ตีตัวใกล้สุด': ['*'],
   'ล้มหัวหน้าเวรก่อน': ['cap', '*'],
@@ -112,7 +147,7 @@ const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดช่องประตู': [{ u: 0, v: 2, wait: 6 }, '*'],
   'ยืนบนเชิงเทิน': [{ u: -4, v: 3, wait: 6 }, '*'],
-  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
+  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard', sunkStairFew: 'sunkStair', pillarRoomFew: 'pillarRoom', leverRoomFew: 'leverRoom', leverRoomKnownFew: 'leverRoomKnown' }[ID] || ID.replace(/^((?:snow)?[fF]ort(?:Wall|Yard|Tower)?)(Early|Men)?(Far)?$/, '$1')] || { 'ตีตัวใกล้สุด': ['*'] };
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;
@@ -136,7 +171,9 @@ function start(lv, at) {
 function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
   const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st).filter(m => !m.prop)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
-  const goal = () => { if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
+  /* the tide (sc.tide): the boss is on dry ground → wait on our bank while the basin is dry, step down when the water is about to rise, so that he follows into it */
+  const lureTo = foe => !P0.lure || !(foe?.boss || SC.tide?.stone?.includes(foe?.sceneId)) || st.rules.wet(st, foe.u, foe.v) ? null : st.tide?.high || st.tide?.left === 1 ? P0.lure : P0.wait || P0.lure;
+  const goal = () => { if (P0.first) { const f = P0.first.find(find); if (f) return f } if (P0.loop && SC.wind) { const aim = SC.wind.fires.find(f => f.id === st.wind?.aim); return P0.go.find(g => !st.wind?.lit[g.fire]) || (aim ? P0.go.find(g => g.fire === aim.id) : '*') } if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.pull) { const L = SC.tide.levers.find(d => d.u === g.u && d.v === g.v); if (!st.tide?.pulled[L.id]) break } else if (g.fire) { if (!st.wind?.lit[g.fire]) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
   for (let t = 0; t < 40 && !st.outcome; t++) {
     stuck++; const g0 = goal(), at0 = h.u + ',' + h.v; for (const a of B.allies(st)) a.order = P0.allies || (jam >= 2 /* boxed in by the companions: send them off, as a player would */ || g0 === '*' || (typeof g0 === 'string' && find(g0) && (find(g0).boss && plan.length > 1 || B.dist(find(g0), h) <= 4)) ? 'charge' : 'follow');
     const bad = (u, v) => P0.dodge && /^(lash|fall)$/.test(B.tileAt(st, u, v)?.k || '');   /* dodge: step off announced cells first, never walk onto them */
@@ -146,7 +183,7 @@ function fight(lv, plan) {
       let best = -1, bv = 5; st.deck.combat.hand.forEach((c, i) => { if (!c || B.combatBlock(st, i)) return; const r = B.CARD[c.id]; let v; if (r.self) v = r.heal && h.hp < h.maxHp * .45 ? 60 : r.restore && h.stamina < 30 ? 25 : 1; else { const pv = B.preview(st, i); v = pv ? (pv.total || 0) * (pv.kill ? 1.6 : 1) : 0; if (P0.quiet && SP.loud(r) && !(st.noise?.mill > 0) && (st.noise?.n || 0) >= SC.noise.max - 1 && B.monsters(st).some(m => m.kind === 'alarmHorn' && m.hp > 0)) v = 0 /* quiet: never the card that sounds the horn */ } if (v > bv) { bv = v; best = i } });
       if (best >= 0) { B.playCombat(st, best); continue }
       if (st.acted) break;
-      const to = foe || g; if (!to || typeof to === 'string' || (h.u === to.u && h.v === to.v)) break;
+      const to = lureTo(foe) || foe || g; if (!to || typeof to === 'string' || (h.u === to.u && h.v === to.v)) break;
       const f = B.distField(st, to), d = e => f.get(e.u + ',' + e.v) ?? 1e6;
       if (st.mp < 2) { const m = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[b[0].id].move - D.MOVE[a[0].id].move)[0]; if (m && B.crystals(st)) B.playMove(st, m[1]) }
       let pick = null; for (const e of B.reach(st, h, st.mp).values()) if (d(e) < d(pick || h) && !bad(e.u, e.v)) pick = e;

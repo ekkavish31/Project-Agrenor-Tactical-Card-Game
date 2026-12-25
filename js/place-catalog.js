@@ -26,6 +26,9 @@
     { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', icon: '⛏', places: [['mine', 'ปากเหมืองดีปแคร์น']] },
     { id: 'thornwatch', name: 'ธอร์นวอตช์', icon: '🧭', places: [['guide', 'ที่พักพรานนำทาง'], ['tales', 'กองไฟเล่าเรื่อง']] },
     { id: 'vinehollow', name: 'หมู่บ้านไวน์ฮอลโลว์', icon: '♨', places: [['spring', 'บ่อน้ำร้อน']] },
+    { id: 'talmir', name: 'ป้อมทาลมีร์', icon: '🏰', places: [] },
+    { id: 'logham', name: 'บ้านรอยขวาน', icon: '🪓', places: [] },
+    { id: 'raftham', name: 'บ้านแพสองฝั่ง', icon: '⛵', places: [] },
     { id: 'outside', name: 'นอกเมือง · จุดบนแผนที่โลก', icon: '🌍', places: [['deepmine', 'เหมืองลึก (ใกล้ดีปแคร์น)'], ['ruinsite', 'ซากสำนัก (ใกล้ธอร์นวอตช์)']], noSquare: true }
   ];
   const norm = s => String(s || '').replace(/^ภายใน\s*/, '').replace(/\s+/g, '').toLowerCase();

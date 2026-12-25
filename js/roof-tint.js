@@ -12,7 +12,7 @@
   const PALETTES = { terra: null, slate: { h: 215, s: .42, v: .9, n: 'หินชนวนน้ำเงิน' }, moss: { h: 105, s: .55, v: .85, n: 'มอสเขียว' }, umber: { h: 22, s: .5, v: .6, n: 'น้ำตาลเข้ม' }, stone: { h: 40, s: .1, v: .95, n: 'เทาหิน' } };
   /* realm → palettes it likes (the first is the most common) · towns of the same realm look related, neighbours look different */
   const BY_TOWN = { fernvale: ['terra'], brookmere: ['terra', 'umber'], lakenhold: ['terra', 'stone'], willowshore: ['terra', 'slate'], haven: ['slate', 'stone', 'terra'], deepcairn: ['stone', 'umber'], northgate: ['stone', 'slate'], thornwatch: ['umber', 'moss'],
-    vinehollow: ['terra', 'moss'], nirasa: ['slate', 'terra'], nolasa: ['umber', 'terra', 'stone'], palasa: ['moss', 'terra'], nulasa: ['stone', 'slate'] };
+    vinehollow: ['terra', 'moss'], nirasa: ['slate', 'terra'], nolasa: ['umber', 'terra', 'stone'], palasa: ['moss', 'terra'], nulasa: ['stone', 'slate'], talmir: ['stone', 'terra'], logham: ['umber', 'moss'], raftham: ['terra', 'slate'] };
   const hash = s => { let h = 7; for (const c of String(s)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return (h >>> 0) / 4294967296 };
   const paletteFor = (town, seed) => { const l = BY_TOWN[town] || ['terra']; return l[Math.floor(hash(town + '|' + seed) * l.length) % l.length] };
   const valid = (zone, im) => !!(zone && Array.isArray(zone.poly) && zone.poly.length >= 3 && im && im.naturalWidth && zone.w === im.naturalWidth && zone.h === im.naturalHeight);

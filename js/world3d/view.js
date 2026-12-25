@@ -15,7 +15,7 @@ const STEPS = [{ pr: 1.5, samples: 4, blur: 1 }, { pr: 1, samples: 4, blur: 1 },
 /** world, G = js/world-gen.js · canvas = where to draw · gone(tile) = this camp or shrine is used up · stands = 'c,r' → what else stands there (a hamlet, a fort) · step(text, 0…1) */
 export async function makeView({ world, G, canvas, gone = () => false, stands = new Map(), step = () => { } }) {
   const { THREE } = window.THREE3, breath = () => new Promise(r => setTimeout(r));
-  const places = [{ ...world.home, id: 'home', town: true }, ...world.towns.map(t => ({ ...t, town: true, city: t.icon === 'city' })), ...world.dests].map(p => { const [x, z] = hexXZ(p.c, p.r); return { id: p.id, icon: p.icon, name: p.name, town: p.town, city: p.city, x, z, r: reachOf(p) } });
+  const places = [{ ...world.home, id: 'home', town: true }, ...world.towns.map(t => ({ ...t, town: true, city: t.icon === 'city' })), ...world.dests].map(p => { const [x, z] = hexXZ(p.c, p.r); return { id: p.id, icon: p.icon, name: p.name, town: p.town, city: p.city, few: !!p.at, x, z, r: reachOf(p) } });
   for (const p of places) for (const q of places) if (p !== q && p.r > 3 && q.r > 3) { const d = Math.hypot(p.x - q.x, p.z - q.z); if (p.r + q.r > d - 1) { const k = (d - 1) / (p.r + q.r); p.r *= k; q.r *= k } }   // two towns side by side share the room
   step('กำลังโหลดแผนที่', .05); const [heights, data] = await Promise.all([loadHeights(), loadMinis(THREE)]), sky = makeSky(THREE);
   for (const p of places) if (!data.places[p.id]) p.id = data.places[p.icon] ? p.icon : p.town ? 'home' : 'ruin';

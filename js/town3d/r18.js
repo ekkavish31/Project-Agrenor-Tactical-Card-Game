@@ -10,6 +10,7 @@ import { thinFoliage } from './scene.js';
 import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
 import { realmLook, groundShader, lotMasks, layYards, plantWild } from './realm-ground.js';   // the other towns' own ground and plants
+import { isFlora, floraMaterial, gardener } from './flora3d.js';   // the modelled plants
 import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
 import { makeSky } from './sky.js';
@@ -85,11 +86,11 @@ vPatinaN=normal;
 
 function materials(MODELS){
  const walls=new Set(),foliage=new Set();
- for(const model of Object.values(MODELS))model.traverse(o=>{if(!o.isMesh)return;(o.material.name===FOLIAGE?foliage:walls).add(o.material)});
+ for(const model of Object.values(MODELS))model.traverse(o=>{if(!o.isMesh)return;if(isFlora(o.material)){floraMaterial(THREE,o.material);return}(o.material.name===FOLIAGE?foliage:walls).add(o.material)});
  for(const m of walls){weatherHouse(m);clayWalls(THREE,m);m.map=paint;m.normalMap=relief;m.normalScale.set(.68,.68);m.roughnessMap=rough;m.emissiveMap=glow;m.roughness=Math.max(.90,m.roughness);m.emissiveIntensity=.11;m.userData.emi0=.11;m.needsUpdate=true}
  for(const m of foliage){m.map=leaves;m.color.multiplyScalar(1.28);m.roughness=1;clayLeaves(THREE,m)}
- for(const [name,model] of Object.entries(MODELS))if(/^tree-(cypress|pine|fir|conifer|spruce)/.test(name))model.traverse(o=>{if(!o.isMesh||!foliage.has(o.material))return;
-  const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(.66,.64,.49);o.material=m});
+ for(const [name,model] of Object.entries(MODELS))if(/^tree-(snow-)?(pine|fir|conifer|spruce|larch)/.test(name))model.traverse(o=>{if(!o.isMesh||!foliage.has(o.material))return;
+  const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(1.75,1.62,1.3);o.material=m});
 }
 
 function dress({S,L,MODELS,info,W:blockers,ground,low=false,roofMoss=true}){
@@ -181,6 +182,7 @@ const stoneMat=new THREE.MeshStandardMaterial({map:paint,normalMap:relief,normal
 clayWalls(THREE,stoneMat,sculpt?{lean:0,calm:1,lump:.75,sheen:.68,mip:6}:{lean:0,calm:.85,lump:.42});if(sculpt)stoneMat.normalScale.set(.12,.12);
 const bits=sculpt?makeBlobs(THREE,L.scape?.zone):null,soft=(c,k)=>c.map(v=>Math.min(1,v*k));
 const plantMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),soilMat=new THREE.MeshStandardMaterial({map:dirt,roughness:1,vertexColors:true,side:THREE.DoubleSide});
+const garden=gardener(low?{}:MODELS,LOOK,rnd);   // the modelled plants (flora3d.js); the low setting keeps the drawn ones
 // ---- plants
 const greenPal=LOOK?LOOK.leaf:[0x667742,0x87924c,0x4c633b,0x344b2c,0x9c9d50,0x6c783e,0x546435].map(v=>new THREE.Color(v).toArray());
 function leaf(x,y,z,a,h,w,bend,geo=greenGeo,col=choose(greenPal)){
@@ -356,6 +358,10 @@ for(const f of L.beds||[]){
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const A=H[i][j],B=H[i+1][j],C=H[i+1][j+1],D=H[i][j+1],c=soil.map(q=>q*rand(.78,1.12));fieldGeo.tri(P(A),P(B),P(C),c,[uv(A),uv(B),uv(C)]);fieldGeo.tri(P(A),P(C),P(D),c,[uv(A),uv(C),uv(D)])}
  const rimN=Math.round((a+b)*4/.27);for(let i=0;i<rimN;i++){let t=i/rimN*(a+b)*4,x,z;if(t<2*a){x=-a+t;z=-b}else if((t-=2*a)<2*b){x=a;z=-b+t}else if((t-=2*b)<2*a){x=a-t;z=b}else{x=-a;z=b-(t-2*a)}
   if(rnd()<.93){const q=loc(x*.985+rand(-.03,.03),z*(1-.28*Math.abs(x/a)**(a/b*3))+rand(-.03,.03));borderStones.push([...q,rand(.085,.145),rand(.75,1.25)])}}
+ if(garden.on){   // modelled plants in three rows, each a few steps of one kind
+  for(const [z,k,gap,s0,s1] of [[b*.5,0,.38,.95,1.25],[b*.04,1,.37,1,1.3],[-b*.46,2,.37,.95,1.25]]){let kind=garden.row(k),left=2+Math.floor(rnd()*3);
+   for(let x=-a+.22;x<a-.14;x+=gap){if(left--<1){kind=garden.row(k);left=2+Math.floor(rnd()*3)}const q=loc(x+rand(-.06,.06),z+rand(-.06,.06));if(kind&&!blockers.hit(...q,.05))garden.add(kind,...q,rand(s0,s1),.04)}}
+  continue}
  const pal=[choose(petalPal),choose(petalPal),choose(petalPal)];
  for(let x=-a+.18;x<a-.1;x+=.24){const g=pal[Math.floor((x+a)/1.3)%3];
   for(const [z,k] of [[b*.52,0],[b*.08,1],[-b*.42,2]]){const q=loc(x+rand(-.08,.08),z+rand(-.07,.07));if(blockers.hit(...q,.05))continue;
@@ -382,16 +388,17 @@ for(const [x,z] of seeds.values()){
  tuft(x,z,rand(.52,.90));if(rnd()<.28)mossClump(x,z,rand(.6,.9));
 }
 const extraStones=[];
-const grown=LOOK?plantWild({THREE,S,L,look:LOOK,blockers,roadDist,inField,rnd,choose,leaf,tuft,rosette,bloom,mossClump,low,pebbles:extraStones,bushes:decorBushes,zone:bits?.in,tri:(a,b,c,col)=>greenGeo.tri(a,b,c,col),flower:(a,b,c,col)=>flowerGeo.tri(a,b,c,col)}):null;
+const wildArgs={THREE,S,L,garden,blockers,roadDist,inField,rnd,choose,leaf,tuft,rosette,bloom,mossClump,low,pebbles:extraStones,bushes:decorBushes,zone:bits?.in,tri:(a,b,c,col)=>greenGeo.tri(a,b,c,col),flower:(a,b,c,col)=>flowerGeo.tri(a,b,c,col)};
+const grown=LOOK?plantWild({...wildArgs,look:LOOK}):garden.on?plantWild({...wildArgs,only:true,look:{id:'fernvale',land:'grass',leaf:greenPal,petal:petalPal,wild:[],drifts:L.half*L.half*.07}}):null;
 // phones: shrubs keep a share of their leaf cards, as the trees do in buildTown
-if(low)for(const n of ['plant-bush','plant-bush-flowers','hero-bush','mira-flower-bush','plant-hedge','plant-hedge-1','plant-hedge-2'])MODELS[n]?.traverse(o=>{if(o.isMesh)thinFoliage(o.geometry,.35)});
+if(low)for(const n of ['plant-bush','plant-bush-flowers','plant-hedge','plant-hedge-1','plant-hedge-2'])MODELS[n]?.traverse(o=>{if(o.isMesh)thinFoliage(o.geometry,.35)});
 {const groups=new Map();
- for(const p of decorBushes){const k=[p[4],Math.floor(p[0]/24),Math.floor(p[1]/24)].join('|');(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
+ for(const p of [...decorBushes,...garden.put]){const k=[p[4],Math.floor(p[0]/24),Math.floor(p[1]/24)].join('|');(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
  const q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),scale=new THREE.Vector3(),mx=new THREE.Matrix4();
  for(const [k,group] of groups){const type=k.split('|')[0],model=MODELS[type];if(!model)continue;
   model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;
    const m=new THREE.InstancedMesh(o.geometry,o.material,group.length);m.name=type;
-   group.forEach(([x,z,s,a],i)=>{q.setFromAxisAngle(up,a);mx.compose(v.set(x,-.015,z),q,scale.set(s,s,s)).multiply(o.matrixWorld);m.setMatrixAt(i,mx)});m.castShadow=!low;m.receiveShadow=true;m.computeBoundingSphere();S.add(m);
+   group.forEach(([x,z,s,a,,y=-.015],i)=>{q.setFromAxisAngle(up,a);mx.compose(v.set(x,y,z),q,scale.set(s,s,s)).multiply(o.matrixWorld);m.setMatrixAt(i,mx)});m.castShadow=!low&&group[0][6]!==false;m.receiveShadow=true;m.computeBoundingSphere();S.add(m);
   });
  }}
 // raised moss on the roofs: sampled on faces whose texture lies in the clay part of the atlas

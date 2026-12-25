@@ -41,6 +41,17 @@
   rows('hero-female', 'thrust', 'SW', [[.413,.448,-90], [.3,.41,-90], [.193,.405,-90], [.373,.455,-90]]);
   rows('hero-female', 'slash2', 'SW', [[.345,.239,-10,[[.334,.295]]], [.405,.447,-40], [.323,.58,-110,[[.35,.572]]], [.318,.67,-140,[[.345,.66]]]]);
   rows('hero-female', 'thrust2', 'SW', [[.375,.443,-73,[[.643,.523]]], [.255,.436,-76,[[.66,.539]]], [.175,.427,-76,[[.66,.545]]], [.323,.47,-77,[[.63,.539]]]], { s: .36 });
+  // Rear-view heroine frames have their own grip positions. G mirrors the NW grip.
+  rows('hero-female', 'slash-ne', 'NE', [[.72,.26,53],[.68,.16,12],[.752,.374,96],[.72,.47,141]]);
+  rows('hero-female', 'slash2-ne', 'NE', [[.65,.174,43],[.71,.45,58],[.714,.57,141],[.69,.554,152]]);
+  rows('hero-female', 'thrust-ne', 'NE', [[.676,.277,74],[.616,.34,78],[.774,.33,80],[.765,.29,84]]);
+  rows('hero-female', 'thrust2-ne', 'NE', [[.60,.49,62],[.714,.393,58],[.764,.417,57],[.79,.405,59]], {layer:'under',s:.30});
+  G('hero-female','bowdraw','SW',.245,.32,180);
+  G('hero-female','bowdraw-ne','NE',.72,.32,0,{layer:'under'});
+  DEFAULTS['hero-female'].bowdraw.SE.a = 0;
+  DEFAULTS['hero-female']['bowdraw-ne'].NW.a = 180;
+  G('hero-female','read','SW',.421,.428,0);
+  G('hero-female','read-ne','NE',.69,.33,0,{layer:'under'});
   rows('bram', 'slash', 'SW', [[0.5977,0.4468,68], [0.6054,0.1243,-8], [0.613,0.5875,-125], [0.507,0.544,-90]]);
   rows('bram', 'slash', 'NE', [[0.5894,0.4698,-60], [0.7371,0.1002,26], [0.8068,0.5361,115], [0.7931,0.5869,132]], { layer: 'under' });
   rows('bram', 'slash2', 'SW', [[.61,.06,28], [.6366,.1972,42], [0.6673,0.5769,-127], [.489,.511,-100]]);
@@ -52,7 +63,7 @@
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
     if (sw) { const flipF = v => v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}; dirs.NW ||= {...sw}; dirs.NE ||= {...sw, x:1-sw.x, a:-sw.a, ...flipF(sw)}; }
   }
-  /* v98.1640 · THE COMPANIONS' OWN PICTURES (assets/tactics/<key>_<dir>_<windup|strike|guard|hit>.webp): the leading fist of every one, read off the picture, so whatever they carry stays IN the hand
+  /* v98.1643 · THE COMPANIONS' OWN PICTURES (assets/tactics/<key>_<dir>_<windup|strike|guard|hit>.webp): the leading fist of every one, read off the picture, so whatever they carry stays IN the hand
      (user 25 Dec 2026: "จุดจับอาวุธของสหาย … ปลายอาวุธไม่ชี้ถูกทาง"). Before, Orla's staff and Berg's bow lay across the top of the head pointing backwards, Luna's staff went into her own head seen from behind,
      and a block or a hit left the weapon hanging in the air beside every one of them.
      HOLD[key] = [SE, NE] × [windup, strike, guard, hit] · SW / NW = the mirror, unless that side has a different picture (FIST_OWN).
@@ -67,7 +78,7 @@
     nadia: [[[.69, .517], [.76, .454], [.63, .358], [.69, .417]], [[.6875, .406], [.77, .29], [.673, .25], [.74, .379]]],
     orla: [[[.552, .565], [.72, .42], [.64, .365], [.594, .535]], [[.7125, .358], [.76, .233], [.677, .254], [.74, .3646]]],
     berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427]]],
-    /* v98.1641 · the two leads: their blows have their own places (above), only the block and the hit had none (found by battle-check.html: the weapon hung in the air beside them) */
+    /* v98.1643 · the two leads: their blows have their own places (above), only the block and the hit had none (found by battle-check.html: the weapon hung in the air beside them) */
     'hero-male': [[null, null, [.65, .33], [.67, .41]], [null, null, [.63, .27], [.735, .43]]],
     'hero-female': [[null, null, [.65, .334], [.65, .43]], [null, null, [.65, .335], [.72, .43]]]
   };

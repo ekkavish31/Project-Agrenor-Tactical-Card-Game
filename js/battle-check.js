@@ -1,4 +1,4 @@
-/* v98.1641 · battle-check.html: every fighter, move, weapon and effect of the battle, taken frame by frame from the REAL battle page (user 25 Dec 2026: "ขอ tool สำหรับตรวจ animation การต่อสู้ ทั้งหมด").
+/* v98.1643 · battle-check.html: every fighter, move, weapon and effect of the battle, taken frame by frame from the REAL battle page (user 25 Dec 2026: "ขอ tool สำหรับตรวจ animation การต่อสู้ ทั้งหมด").
    The battle runs in a hidden frame of battle-field.html?sandbox=1 (window.__SANDBOX in js/town-battle.js) on a clock this page turns (js/check-clock.js), over a copy of the browser's storage
    (window.__AG_BENCH, js/bench-probe.js): the save and the settings are read, never written.
      ท่าถืออาวุธ = a table: one row per direction, one column per moment of the pictures

@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))
-SRC=ROOT+'/assets/village-town/r18d-review/';DST=ROOT+'/assets/village-town/3d-r18/';LIVE=ROOT+'/assets/village-town/3d/'
+SRC=os.environ.get('AGRENOR_MODELS',ROOT+'/assets/village-town/r18d-review')+'/';DST=ROOT+'/assets/village-town/3d-r18/';LIVE=ROOT+'/assets/village-town/3d/'
 CROPS=[f'garden-crop-{k}-{s}' for k in 'lettuce carrot potato wheat tomato strawberry pumpkin herb cabbage'.split() for s in(1,2,3,4)]   # js/town3d/farm3d.js draws the home farm's crops at every stage
 CT={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32,5120:np.int8,5122:np.int16};NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4,MAT4=16)
 def pack(name):
@@ -77,6 +77,9 @@ if __name__=='__main__':
   names|={o['model'] for k in('buildings','props','trees') for o in L[k] if o.get('model')}
   json.dump(L,open(f'{ROOT}/js/town3d/layouts/fernvale-r18-{st}.json','w'),separators=(',',':'),ensure_ascii=False)
  names|={'plant-bush','plant-bush-flowers',*CROPS};todo=[n for n in sys.argv[1:]] or sorted(names)
+ if not sys.argv[1:]:   # newer than the review town since 25 Dec 2026: trees (trees.py) and plants (tools/buildings/flora-r20)
+  sys.path.insert(0,ROOT+'/tools/buildings/flora-r20');from species import SPECIES;todo=[n for n in todo if n not in SPECIES and not n.startswith('tree-')]
  with ProcessPoolExecutor() as ex:R=list(ex.map(pack,todo))
  t=[sum(r[i] for r in R)/1e6 for i in(1,2,3,4)];print(len(R),'models · gz %.1f → %.1f MB · unpacked %.1f → %.1f MB'%tuple(t))
- for n,q in(('glow',92),('paint',93),('relief',95),('roughness',90),('foliage',93)):Image.open(f'{SRC}r18-atlas/{n}.png').save(DST+f'r18-atlas/{n}.webp',quality=q,method=6,alpha_quality=100,exact=True)
+ if 'AGRENOR_MODELS' not in os.environ:   # foliage.webp is made by tools/buildings/foliage-r20/atlas.py since 25 Dec 2026, not from the review's picture
+  for n,q in(('glow',92),('paint',93),('relief',95),('roughness',90)):Image.open(f'{SRC}r18-atlas/{n}.png').save(DST+f'r18-atlas/{n}.webp',quality=q,method=6,alpha_quality=100,exact=True)

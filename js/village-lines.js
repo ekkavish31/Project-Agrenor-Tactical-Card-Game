@@ -697,7 +697,10 @@
     'nolasa.damien': { voice: 'gruff', gossip: 2 }, 'nolasa.lis': { voice: 'cheerful', gossip: 1 },
     'nulasa.ingvar': { voice: 'formal', gossip: 1 }, 'nulasa.signe': { voice: 'warm', gossip: 2 }, 'nulasa.brann': { voice: 'gruff', gossip: 1 }, 'nulasa.sanna': { voice: 'cheerful', gossip: 2 },
     'palasa.edrin': { voice: 'formal', gossip: 2 }, 'palasa.meril': { voice: 'warm', gossip: 2 },
-    'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 }
+    'vinehollow.benedict': { voice: 'gentle', gossip: 1 }, 'vinehollow.sabine': { voice: 'warm', gossip: 2 },
+    'talmir.warden': { voice: 'formal', gossip: 1 }, 'talmir.wharf': { voice: 'gruff', gossip: 1 },
+    'logham.foreman': { voice: 'gruff', gossip: 1 }, 'logham.granny': { voice: 'gentle', gossip: 2 },
+    'raftham.elder': { voice: 'warm', gossip: 1 }, 'raftham.rafter': { voice: 'cheerful', gossip: 2 }
   };
   root.VillageLines = { SERIALS, REPEAT, CROSS_FOLLOW, LOCAL_L0, BEATS, TOWN_REACT, VOICE_NEWS, GATES, MEMORY, BOND, STORY_REACT, INF_TALK, WAR_TALK, EVENTS, BIOME, FOE, V, PERSONAL, GOSSIP, PAIR, SCENES, WANTS, JOBS, JOB_HURT, JOB_RISK, JOB_HURT_WAR, WORK_BLOCK, PATIENT, WORKERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VillageLines;

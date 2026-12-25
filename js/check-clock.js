@@ -1,4 +1,4 @@
-/* v98.1641 · the hand-turned clock of the battle animation check (battle-check.html · js/battle-check.js). Second script of battle-field.html.
+/* v98.1643 · the hand-turned clock of the battle animation check (battle-check.html · js/battle-check.js). Second script of battle-field.html.
    In normal play it finds no check session (window.top.__AG_BENCH.clock) and returns at once: nothing is wrapped.
    With one, performance.now, Date.now, setTimeout / setInterval and requestAnimationFrame of this frame run on a clock the check page turns:
      CheckClock.hold() stops it · CheckClock.run() lets it follow real time again (pictures still load in real time either way)
