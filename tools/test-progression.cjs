@@ -63,6 +63,8 @@ ok(/crystalShard|ผลึก/.test(P.recipeMissing(g.village, P.ZONE_RECIPES.cr
 P.spendRecipe(g.village, P.ZONE_RECIPES.fangBlade);
 ok(g.village.materials.iron === 3 && !g.village.bag.wolfFang, 'spending removes materials and goods');
 for (const [k, r] of Object.entries(P.ZONE_RECIPES)) {
+  // v98.1648 · boss rewards (reward:1, js/boss-gear.js) are handed over, never forged: no goods, and never open in the pattern book
+  if (r.reward) { ok(!r.goods && !P.recipeOpen(r, game()) && r.sell > 0 && (r.kind !== 'armor' || (r.armor >= 1 && r.armor <= 4 && !r.star)), `boss reward ${k} is never forged and has sane stats`); continue }
   if (r.kind === 'armor') {
     // v98.1429 · armour phase 1 (docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md): its own rule — +1..+3 armour (cap from the proposal),
     // anything above level 2 or from a wild zone needs zone goods; smithy-only pieces (zone 'ช่างตี…') may use plain materials

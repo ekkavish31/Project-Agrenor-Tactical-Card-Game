@@ -79,6 +79,7 @@ const GOODS={
  frostFang:{name:'เขี้ยวน้ำแข็ง',element:'ice',rarity:'common',use:'ขาย',price:18,text:'เขี้ยวจ่าฝูงที่มีน้ำแข็งเกาะไม่ยอมละลาย'},
  koboldLamp:{name:'ตะเกียงโคโบลด์แตก',element:'ice',rarity:'common',use:'ขาย',price:14,text:'ตะเกียงใบเล็กที่โคโบลด์หิมะถือส่องทาง'},
  yetiHorn:{name:'เขาเยติ',element:'ice',rarity:'good',use:'ขาย',price:40,text:'เขาโค้งหนักจากเยติ ช่างทำเครื่องมือชอบ'},
+ oldHeart:{name:'แก่นไม้เฒ่า',element:'nature',rarity:'rare',use:'สะสม',price:60,text:'แก่นไม้จากเจ้าไม้เฒ่าในอุโมงค์เก่า หนักกว่าที่ขนาดบอก ช่างตีทำได้ชิ้นเดียว'},
  relic:{name:'ตราประทับหัวหน้า',element:'chaos',rarity:'rare',use:'เควส',price:60,text:'หลักฐานการปราบหัวหน้าพื้นที่'}};
 /* v98.478 · ชิ้นส่วนหายากของมอนแต่ละชนิด (Canon D): ชื่อม่วง + สัญลักษณ์ ❖ แทนคำว่า "(มายา)" · ขายได้ ส่งเควสได้ และ Mip กินแล้วหาย (maya:true) */
 const MAYA_OF={hunger:'mayaHunger',murk:'mayaMurk',wolf:'mayaWolf',shadowWolf:'mayaShadowWolf',frostWolf:'mayaFrostWolf',yeti:'mayaYeti',bat:'mayaBat',gull:'mayaGull',bandit:'mayaBandit',slime:'mayaSlime',kobold:'mayaKobold',snowKobold:'mayaSnowKobold',golem:'mayaGolem',sporeCap:'mayaSporeCap',webSpinner:'mayaWebSpinner',forestBear:'mayaBear',charger:'mayaBoar',iceStag:'mayaIceStag',swampCroc:'mayaCroc',thornHog:'mayaQuill',gladeStag:'mayaGlade',bogMother:'mayaBog',leech:'mayaLeech',sandCrab:'mayaCrab',sandCentipede:'mayaCentipede',rockApe:'mayaRockApe',stoneScorpion:'mayaScorpion',wisp:'mayaWisp',snowOwl:'mayaOwl'};
