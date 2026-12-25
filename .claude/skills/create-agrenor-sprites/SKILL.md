@@ -30,6 +30,8 @@ After building, check:
 - Heights: a smaller head lowers the figure, so raise the person's size factor until the standing height is as agreed.
 - Unnamed townspeople (`js/town-folk.js`, tf01 and up) have their own pictures and size factors since v98.1624, so a change to a named person does not touch them.
 - Women: use the creator's locked common set first (docs/ART-MASTER-TH.md, "ชุดผู้หญิงทั้งกลุ่ม"): eye level by group, head judged by the gap from chin to shoulder line, long faces get more height. Values for every pose are in `tools/characters/women-set.json`.
+- Men: the locked set is "ชุดผู้ชายทั้งกลุ่ม" in the same file: head equal to or bigger than the male lead's as fits the body, head/body ratio = the lead's. Values in `tools/characters/men-set.json`.
+- Weapon grips: a wider body or a scaled head moves the fists. Work out the new grip with `moved()` in `pose-heads.py` and update `js/companion-attacks.js` and `js/weapon-anchors.js`.
 - Neck: a larger head can leave the neck looking long. Lower the head with `down` in `pose-heads.json`.
 - Walks against standing: compare the heights of both, in every folder (`npc/<id>` and `tactics/imported/ally-<id>-walk-*` may be drawn at different sizes).
 - Mirrors: SE is SW mirrored and NW is NE mirrored, by the same file name. A standing picture must never land on a walk frame.
