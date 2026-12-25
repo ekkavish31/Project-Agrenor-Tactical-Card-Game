@@ -66,14 +66,14 @@ for (const [k, r] of Object.entries(P.ZONE_RECIPES)) {
   if (r.kind === 'armor') {
     // v98.1429 · armour phase 1 (docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md): its own rule — +1..+3 armour (cap from the proposal),
     // anything above level 2 or from a wild zone needs zone goods; smithy-only pieces (zone 'ช่างตี…') may use plain materials
-    ok(r.armor >= 1 && r.armor <= 3 && r.ahp >= 0 && r.level >= 1 && r.sell > 0, `armour recipe ${k} has sane stats`);
+    ok(r.armor >= 1 && r.armor <= 4 && r.ahp >= 0 && r.level >= 1 && r.sell > 0, `armour recipe ${k} has sane stats`);
     ok(/^ช่างตี/.test(r.zone) || (r.goods && Object.keys(r.goods).length), `armour recipe ${k} from a zone needs zone goods`);
     ok(!r.star, `armour recipe ${k} has no weapon star`);
   } else if (r.kind !== 'trinket') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
 }
-{ const A = Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'armor'); ok(A.length >= 6 && A.length <= 8, 'armour phase 1 has 6–8 pieces'); }
+{ const A = Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'armor'); ok(A.length >= 14, 'armour: 8 of phase 1 + 8 of v98.1641'); }
 /* v98.1428 · armour (phase 1) and trinkets (phase 2) are not star-tiered weapons: they need a level, a price, and give only their own values (no element) */
-for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind === 'armor' || r.kind === 'trinket') ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst), `gear recipe ${k} has a level, a price and a value`);
+for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind === 'armor' || r.kind === 'trinket') ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst || r.tspell), `gear recipe ${k} has a level, a price and a value`);
 { const g = { inventory: [{ id: 1, kind: 'trinket', recipe: 'owlPin' }, { id: 2, kind: 'armor', recipe: 'chainMail' }], village: { character: { level: 1, xp: 0, points: 0, stats: {} }, party: [{ key: 'bram', hp: 40, max: 40 }] } };
   const c0 = P.heroCombat(g).crit; g.equippedTrinket = 1; ok(Math.abs(P.heroCombat(g).crit - c0 - .04) < 1e-9, 'trinket adds its crit');
   ok(P.wearArmor(g, 'bram', 2) && g.village.party[0].armor === 2 && P.wornBy(g, 2) === 'bram', 'a companion wears armour');

@@ -1,0 +1,22 @@
+/* node tools/test-gear-v1641.cjs — v98.1641 · new weapons, armour, trinkets, cards and team items: registered everywhere, makeable, and their rules work */
+const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'); global.window = global;
+const D = require('../js/tactics-decks.js'); require('../js/elements.js'); const B = require('../js/flat-battle.js'), P = require('../js/progression.js');
+const read = f => fs.readFileSync(path.join(R, f), 'utf8'); let n = 0; const test = (name, fn) => { try { fn(); n++ } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1 } };
+const ART = Object.entries(P.ZONE_RECIPES).filter(([, r]) => r.art), hero = (r, k, q = 1) => ({ maxStamina: 100, inventory: [{ id: 1, kind: r.kind, recipe: k, quality: q }], equipped: 1, village: { character: { level: 1, xp: 0, points: 0, stats: {} } } });
+test('every weapon kind has a tier above the basic one', () => { for (const k of ['knife', 'axe', 'spear', 'rapier', 'bow', 'staff', 'tome']) assert.ok(ART.some(([, r]) => r.kind === k), k) });
+test('every new recipe uses goods that exist and drop on the world map', () => { const goods = read('js/adventure-data.js'), drops = read('js/world-map.js').match(/const DROPS = \{[^\n]*/)[0] + read('js/world-map.js').match(/const LAND = \{[^\n]*/)[0];
+  for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (!r.chaos) for (const g of Object.keys(r.goods || {})) { assert.ok(goods.includes(' ' + g + ':{name') || goods.includes('},' + g + ':{name'), k + ' ' + g); assert.ok(drops.includes("'" + g + "'"), k + ' ' + g + ' never drops') } });
+test('no weapon goes over +8 base at quality 5', () => { for (const [k, r] of ART) assert.ok(P.heroCombat(hero(r, k, 5)).weapon <= 8, k) });
+test('a weapon gives its own values; staff and tome lend half their bonus to spells', () => { const Z = P.ZONE_RECIPES, c = k => P.heroCombat(hero(Z[k], k));
+  assert.equal(c('tuskAxe').hpMod, 6); assert.equal(c('stingRapier').crit, .04); assert.equal(c('clawSpear').armor, 1); assert.equal(c('wispStaff').spell, 2 + 1); assert.equal(c('frostBlade').spell, 0) });
+const mk = (w, o = {}) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: () => 'normal', cards: true, rng: () => .3, hero: { u: 2, v: 2, hp: 30, maxHp: 60, weapon: w }, allies: [{ u: 2, v: 3, hp: 10, maxHp: 40 }], monster: { u: 3, v: 2, hp: 99, maxHp: 99, ...o } });
+const NEW = ['whirlpool', 'rootLine', 'shadowPierce', 'iceRam', 'boltRod', 'vineLash', 'guardCut', 'plateCrack', 'quickSlit', 'fencerTouch', 'logSplit', 'spearLine'];
+for (const id of NEW) test(id + ': plays, and is written everywhere', () => { const st = mk((D.WEAPON_ONLY[id] || ['sword'])[0]); st.deck.combat.hand[0] = { id, uid: id, used: false }; const r = B.playCombat(st, 0); assert.ok(r.ok && r.hits[0].damage > 0, r.reason);
+  assert.ok(read('js/card-lore.js').includes("'t-" + id + "'")); assert.ok(read('js/card-studio.js').includes(id + ":['")); assert.ok(read('js/code-card-art.js').includes(id + ":['")); assert.ok(read('js/card-sources.js').includes("'c:" + id + "'") || Object.values(P.LEVEL_CARDS).flat().some(c => c.id === id), 'no source') });
+const use = (k, f) => { const st = mk('sword'); st.bag = { [k]: 1 }; st.itemHand = [k]; f?.(st); return [B.useItem(st, 0), st] };
+test('shareBrew heals the hero and the ally next to him', () => { const [r, st] = use('shareBrew'); assert.ok(r.ok); assert.equal(st.units[0].hp, 42); assert.equal(st.units[1].hp, 22) });
+test('shareBrew is refused when nobody is hurt · teamTonic when nobody is ill', () => { assert.ok(!use('shareBrew', st => { for (const u of st.units) u.hp = u.maxHp })[0].ok); assert.ok(!use('teamTonic')[0].ok) });
+test('teamTonic cures the ally', () => { const [r, st] = use('teamTonic', st => { st.units[1].sts = { poison: 2 } }); assert.ok(r.ok && !st.units[1].sts) });
+test('rallyHorn: next hit ×1.25', () => { const [, st] = use('rallyHorn'); assert.equal(st.units[1].ambush, 1.25) });
+test('groundNail: a yeti-like push neither moves nor stuns, and it wears off', () => { const [, st] = use('groundNail'), h = st.units[0]; assert.equal(h.brace, 2); st.turn = 'monster'; assert.equal(B.shove(st, h, st.units[2], 1), null); assert.equal(h.u, 2); h.brace = 0; assert.ok(B.shove(st, h, st.units[2], 1)) });
+console.log(n + ' ok');

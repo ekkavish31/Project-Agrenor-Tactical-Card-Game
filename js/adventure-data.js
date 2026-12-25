@@ -47,6 +47,10 @@ const CONSUMABLES={
  wardTag:{name:'ป้ายเครื่องรางม่านกัน',element:'light',rarity:'rare',kind:'เสริมพลัง',use:'ต่อสู้',price:38,text:'ในสนามรบ: หลบการโจมตีครั้งถัดไป ทั้งตัวเองและเพื่อนที่ยืนติดตัว'},
  trapSpike:{name:'กับดักหนามพื้น',element:'earth',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:2,range:3,price:30,text:'วางใต้ศัตรูในระยะ 3 ช่อง: ตอนมันเริ่มเทิร์นบนช่องนั้น −12 และติดเถาวัลย์ (อยู่ 3 รอบ)'},
  flareStone:{name:'หินส่องแสงวาบ',element:'light',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:26,text:'ในสนามรบ: ศัตรูในรัศมี 2 ช่องรอบตัวอ่อนแรง (ตีเบาลง 25%)'},
+ shareBrew:{name:'ยาหม้อแบ่งกันดื่ม',element:'nature',rarity:'good',kind:'ฟื้นฟู',use:'ต่อสู้',price:40,text:'ในสนามรบ: ฟื้น HP 12 ให้ตัวเองและเพื่อนที่ยืนติดตัว'},
+ teamTonic:{name:'ยาล้างพิษหม้อใหญ่',element:'nature',rarity:'good',kind:'ฟื้นฟู',use:'ต่อสู้',price:34,text:'ในสนามรบ: ล้างสถานะผิดปกติให้ตัวเองและเพื่อนที่ยืนติดตัว'},
+ rallyHorn:{name:'แตรปลุกใจ',element:'wind',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:42,text:'ในสนามรบ: ตัวเองและเพื่อนในระยะ 2 ช่อง ตีครั้งถัดไปแรงขึ้น ×1.25'},
+ groundNail:{name:'ตะปูยึดพื้น',element:'earth',rarity:'common',kind:'เสริมพลัง',use:'ต่อสู้',price:28,text:'ในสนามรบ: ไม่ถูกผลักหรือดึง 2 รอบ'},
  flashPowder:{name:'ผงแสงวาบ',element:'light',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:6,range:3,price:24,text:'ในระยะ 3 ช่อง ความเสียหาย 6 · ทำให้ศัตรูตาพร่าพลาดเทิร์นถัดไป'}
 };
 // ---------- goods: sell at the market or hand in for quests ----------

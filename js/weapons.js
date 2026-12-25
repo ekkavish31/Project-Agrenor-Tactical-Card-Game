@@ -10,7 +10,13 @@ const ADD={
  rapier:{name:'เรเปียร์',kind:'rapier',level:3,cost:{iron:3,coal:2},sell:60,xp:32},
  tome:{name:'คัมภีร์แสง',kind:'tome',level:3,cost:{iron:1,coal:2,wood:2},sell:55,xp:32}};
 if(typeof RECIPES!=='undefined')for(let [k,r] of Object.entries(ADD))RECIPES[k]||=r;
-// The recipe identifies the heirloom; generic knives keep their own art. Accept a kind or an inventory item.
-window.weaponImg=value=>{const k=typeof value==='object'&&value?(value.kind==='knife'&&value.recipe==='oldKnife'?'oldKnife':value.kind):value;return k==='sword'||k==='hammer'?'assets/'+k+'.webp':'assets/weapons/'+(k||'sword')+'.webp'};
+// The recipe identifies the heirloom; generic knives keep their own art. Accept a kind or an inventory item / { kind, recipe }.
+// v98.1641 · a recipe with art:1 has its own picture assets/weapons/<recipe>.webp: looked for once, used as soon as the file exists, the kind's picture until then.
+const OWN={};
+function own(id,dir){if(OWN[id]===undefined){OWN[id]='';const im=new Image(),src=dir+id+'.webp';im.onload=()=>{OWN[id]=src;document.querySelectorAll('[data-own="'+id+'"]').forEach(e=>{if(e.tagName==='IMG')e.src=src;else e.innerHTML='<img src="'+src+'" alt="" style="width:100%;border-radius:8px">'})};im.src=src}return OWN[id]}
+function ownArt(id){return id&&typeof RECIPES!=='undefined'&&RECIPES[id]?.art?own(id,'assets/weapons/'):''}
+// armour and trinkets: assets/cards/item/<recipe>.webp when that picture exists, '' = the emoji
+window.gearImg=id=>{const r=typeof RECIPES!=='undefined'&&RECIPES[id];return r&&(r.kind==='armor'||r.kind==='trinket')?own(id,'assets/cards/item/'):''};
+window.weaponImg=value=>{const o=typeof value==='object'&&value,mine=o?ownArt(value.recipe):'';if(mine)return mine;const k=o?(value.kind==='knife'&&value.recipe==='oldKnife'?'oldKnife':value.kind):value;return k==='sword'||k==='hammer'?'assets/'+k+'.webp':'assets/weapons/'+(k||'sword')+'.webp'};
 window.weaponName=x=>!x?'':(typeof RECIPES!=='undefined'&&RECIPES[x.recipe||x.kind]?.name)||{sword:'ดาบเหล็ก',hammer:'ค้อนเหล็ก'}[x.kind]||x.kind;
 })();

@@ -22,10 +22,15 @@
     7: [{ group: 'combat', id: 'dive', n: 1 }],
     8: [{ group: 'combat', id: 'backstab', n: 1 }],
     9: [{ group: 'combat', id: 'tide', n: 1 }],
-    10: [{ group: 'combat', id: 'twin', n: 1 }, { group: 'combat', id: 'wall', n: 1 }]
+    10: [{ group: 'combat', id: 'twin', n: 1 }, { group: 'combat', id: 'wall', n: 1 }],
+    /* v98.1641 · the deep mine starts at Lv.11 and the climax is at Lv.12–14 */
+    11: [{ group: 'combat', id: 'whirlpool', n: 1 }],
+    12: [{ group: 'combat', id: 'rootLine', n: 1 }],
+    13: [{ group: 'combat', id: 'shadowPierce', n: 1 }],
+    14: [{ group: 'combat', id: 'iceRam', n: 1 }]
   };
   /* weapon base ATK by kind (the father's knife is the weakest) */
-  const KIND_ATK = { knife: 0, hammer: 1, sword: 2, axe: 2, bow: 1, staff: 1 };
+  const KIND_ATK = { knife: 0, hammer: 1, sword: 2, axe: 2, spear: 2, rapier: 1, bow: 1, staff: 1, tome: 1 };
   /* zone recipes: added to the forge's RECIPES by the game page; `goods` are bag items (world-map drops) */
   const ZONE_RECIPES = {
     fangBlade: { name: 'ดาบเขี้ยวหมาป่า', kind: 'sword', level: 2, cost: { iron: 2, coal: 1, wood: 1 }, goods: { wolfFang: 2 }, sell: 70, xp: 30, star: 2, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
@@ -49,6 +54,33 @@
     silkCord: { name: 'สายรัดใยแมงมุม', kind: 'trinket', tst: 8, level: 2, cost: { wood: 1 }, goods: { spiderSilk: 4 }, sell: 45, xp: 20, zone: 'ป่าลึก (แมงมุม)' },
     pearlBand: { name: 'กำไลไข่มุก', kind: 'trinket', ahp: 8, level: 3, cost: { iron: 1, coal: 1 }, goods: { pearl: 2 }, sell: 85, xp: 35, zone: 'หาดทราย' },
     glowChain: { name: 'สร้อยผลึกเรืองแสง', kind: 'trinket', armor: 1, tst: 4, level: 3, cost: { iron: 2, coal: 1 }, goods: { glowCrystal: 2, crystalShard: 1 }, sell: 95, xp: 40, zone: 'เนินเขา · บึง' },
+    /* v98.1641 · zone weapons for the seven kinds that only had a basic one (values: proposal doc, Arze 25 Dec 2026 "ตามที่เสนอเลย x2").
+       A weapon may carry: ahp HP · armor · tcrit critical · tst battle stamina · tspell element cards · art: own picture assets/weapons/<key>.webp once it exists (js/weapons.js) */
+    tuskAxe: { name: 'ขวานงาหมูป่า', kind: 'axe', art: 1, ahp: 6, level: 3, cost: { iron: 3, coal: 2 }, goods: { boarTusk: 2 }, sell: 95, xp: 40, star: 2, zone: 'ทุ่งหญ้า (หมูป่า)' },
+    shellSpear: { name: 'หอกปล้องตะขาบ', kind: 'spear', art: 1, tst: 6, level: 3, cost: { iron: 2, wood: 2 }, goods: { centipedeShell: 2 }, sell: 95, xp: 40, star: 2, zone: 'หาดทราย (ตะขาบทราย)' },
+    stingRapier: { name: 'เรเพียร์เหล็กไน', kind: 'rapier', art: 1, tcrit: .04, level: 3, cost: { iron: 3, coal: 2 }, goods: { scorpionTail: 2, quill: 2 }, sell: 110, xp: 40, star: 2, zone: 'แมงป่องหิน · เม่นหนาม' },
+    antlerBow: { name: 'ธนูเขากวางหิมะ', kind: 'bow', art: 1, tcrit: .03, level: 3, cost: { wood: 2 }, goods: { antlerIce: 1, spiderSilk: 2 }, sell: 100, xp: 40, star: 2, zone: 'ทุ่งหิมะ (กวางน้ำแข็ง) · ป่าลึก (แมงมุม)' },
+    wispStaff: { name: 'ไม้เท้าเถ้าพราย', kind: 'staff', art: 1, tspell: 2, level: 3, cost: { wood: 3, coal: 1 }, goods: { wispAsh: 3 }, sell: 95, xp: 40, star: 2, zone: 'บึง (ดวงไฟพราย)' },
+    crocTome: { name: 'ตำราปกหนังจระเข้', kind: 'tome', art: 1, tspell: 1, armor: 1, level: 3, cost: { wood: 2, iron: 1 }, goods: { crocHide: 1, batWing: 2 }, sell: 95, xp: 40, star: 2, zone: 'บึง (จระเข้) · เหมือง (ค้างคาว)' },
+    boneKnife: { name: 'มีดกระดูกราตรี', kind: 'knife', art: 1, tcrit: .05, level: 3, cost: { iron: 2, coal: 1 }, goods: { boneCharm: 2, batWing: 2 }, sell: 90, xp: 40, star: 2, zone: 'หมาป่าเงา · ค้างคาว' },
+    hornAxe: { name: 'ขวานเขาหิมะถล่ม', kind: 'axe', art: 1, ahp: 10, level: 4, cost: { iron: 4, coal: 2 }, goods: { yetiHorn: 1, frostFur: 1 }, sell: 170, xp: 55, star: 3, zone: 'ทุ่งหิมะ (เยติ)' },
+    clawSpear: { name: 'หอกก้ามปูยักษ์', kind: 'spear', art: 1, armor: 1, tst: 4, level: 4, cost: { iron: 3, wood: 2 }, goods: { crabClaw: 3, pearl: 1 }, sell: 165, xp: 55, star: 3, zone: 'หาดทราย (ปูทราย)' },
+    fangRapier: { name: 'เรเพียร์เขี้ยวน้ำแข็ง', kind: 'rapier', art: 1, tcrit: .06, level: 4, cost: { iron: 3, coal: 2 }, goods: { frostFang: 2, iceCore: 1 }, sell: 175, xp: 55, star: 3, zone: 'ทุ่งหิมะ (จ่าฝูงน้ำแข็ง เยติ)' },
+    owlBow: { name: 'ธนูปีกเค้าเงียบ', kind: 'bow', art: 1, tcrit: .05, level: 4, cost: { wood: 4, iron: 1 }, goods: { owlFeather: 3, spiderSilk: 2 }, sell: 165, xp: 55, star: 3, zone: 'ทุ่งหิมะ (นกเค้า) · ป่าลึก (แมงมุม)' },
+    shardStaff: { name: 'ไม้เท้าผลึกพราย', kind: 'staff', art: 1, tspell: 3, level: 4, cost: { wood: 3, coal: 2 }, goods: { crystalShard: 3, wispAsh: 2 }, sell: 175, xp: 55, star: 3, zone: 'เนินเขา · บึง' },
+    boneTome: { name: 'ตำราปกกระดูก', kind: 'tome', art: 1, tspell: 2, ahp: 6, level: 4, cost: { wood: 2, iron: 1 }, goods: { boneCharm: 2, leechSkin: 2 }, sell: 165, xp: 55, star: 3, zone: 'หมาป่าเงา · บึง (ปลิง)' },
+    /* v98.1641 · armour and trinkets from drops that had no use */
+    bearCoat: { name: 'เสื้อหนังหมี', kind: 'armor', armor: 1, ahp: 10, level: 2, cost: { iron: 1 }, goods: { bearPelt: 2 }, sell: 65, xp: 28, zone: 'ป่า (หมี)' },
+    leechCoat: { name: 'เสื้อหนังปลิงกันน้ำ', kind: 'armor', armor: 1, ahp: 8, level: 2, cost: { wood: 1 }, goods: { leechSkin: 4 }, sell: 55, xp: 25, zone: 'บึง (ปลิง)' },
+    crocMail: { name: 'เกราะหนังจระเข้', kind: 'armor', armor: 2, ahp: 10, level: 3, cost: { iron: 2 }, goods: { crocHide: 2 }, sell: 105, xp: 40, zone: 'บึง (จระเข้)' },
+    quillVest: { name: 'เสื้อหนามเม่น', kind: 'armor', armor: 2, ahp: 8, level: 3, cost: { iron: 2 }, goods: { quill: 4, bearPelt: 1 }, sell: 105, xp: 40, zone: 'เม่นหนาม · หมี' },
+    sporeCloak: { name: 'ผ้าคลุมสปอร์', kind: 'armor', armor: 1, ahp: 4, tspell: 1, level: 3, cost: { wood: 1 }, goods: { sporeCap: 4, spiderSilk: 2 }, sell: 95, xp: 38, zone: 'ป่าลึก (เห็ดพิษ แมงมุม)' },
+    crabPlate: { name: 'เกราะกระดองปู', kind: 'armor', armor: 3, ahp: 8, level: 4, cost: { iron: 3, coal: 2 }, goods: { crabClaw: 3 }, sell: 160, xp: 55, zone: 'หาดทราย (ปูทราย)' },
+    shellPlate: { name: 'เกราะปล้องตะขาบ', kind: 'armor', armor: 3, ahp: 5, tst: 5, level: 4, cost: { iron: 3, coal: 2 }, goods: { centipedeShell: 4 }, sell: 160, xp: 55, zone: 'หาดทราย (ตะขาบทราย)' },
+    packPlate: { name: 'เกราะเขี้ยวจ่าฝูง', kind: 'armor', armor: 4, ahp: 8, level: 5, cost: { iron: 4, coal: 3 }, goods: { frostFang: 3, yetiHorn: 1, iceCore: 1 }, sell: 230, xp: 75, zone: 'ทุ่งหิมะ (จ่าฝูงน้ำแข็ง เยติ)' },
+    pebbleRing: { name: 'แหวนหินกลม', kind: 'trinket', armor: 1, level: 1, cost: { iron: 1 }, goods: { rockBit: 4 }, sell: 35, xp: 15, zone: 'เนินเขา (ลิงหิน)' },
+    driftKnot: { name: 'เครื่องรางไม้ทะเล', kind: 'trinket', tst: 5, ahp: 3, level: 1, cost: { wood: 1 }, goods: { driftwood: 3 }, sell: 35, xp: 15, zone: 'หาดทราย' },
+    lampCharm: { name: 'ตะเกียงโคโบลด์ซ่อม', kind: 'trinket', tspell: 1, level: 2, cost: { iron: 1 }, goods: { koboldLamp: 2 }, sell: 60, xp: 22, zone: 'ทุ่งหิมะ (โคโบลด์หิมะ)' },
     frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
     /* v98.1466 · เฟส D R2 (ผู้สร้างสั่ง "เปิด" 14 ธ.ค. 2026): สูตรผสมแร่ Xyriel ที่กัสได้มาจากคำสั่งกองทัพ — เปิดเมื่อช่วยกัสที่โรงตีหรือขอดูวิธีผสม (ทางแยก gusOrders · ธง r2Gus help/learn)
        ค่าเทียบของเดิม: เกราะ = เกราะผลึกแร่ (armor 3 · Lv.3) + HP 6 (เบากว่า · น้อยกว่าเกราะน้ำค้าง Lv.4 ที่ HP 10) · ดาบ = ระดับเดียวกับดาบน้ำค้างแข็ง (★3 · Lv.4) */
@@ -138,9 +170,13 @@
   function jobCombat(g) { const id = jobsOf(g).job, J = JOBS[id] || JOBS.adventurer; return { id, mods: J.mods || {}, pass: J.pass || {}, look: J.look, icon: J.icon, col: J.col, name: J.name, lv: jobLevel(g, id) } }
   /* what the card battle uses (js/flat-battle.js): bonus damage on weapon cards / element cards, crit chance, armour, stamina cap */
   /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
-  function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0 } }
+  function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0, st: r?.tst || 0, spell: r?.tspell || 0 } }
+  /* v98.1641 · what the weapon in hand gives besides its bonus damage */
+  function weaponBonus(g, recipes) { const it = equipped(g), r = it ? recipeOf(it, recipes) : null; return { crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
+  /* one short line of what a recipe gives (the smith's book) */
+  function recipeText(r) { return r ? [r.armor && 'เกราะ +' + r.armor, r.ahp && 'HP +' + r.ahp, r.tpow && 'การ์ดอาวุธ +' + r.tpow, r.tspell && 'การ์ดธาตุ +' + r.tspell, r.tcrit && 'คริติคอล +' + Math.round(r.tcrit * 100) + '%', r.tst && 'แรงในสนามรบ +' + r.tst].filter(Boolean).join(' · ') : '' }
   /* v98.1428 · เฟส 2: เครื่องประดับ (g.equippedTrinket) + เกราะของเพื่อนร่วมทีม (s.village.party[i].armor = inventory id · ชิ้นหนึ่งสวมได้คนเดียว) */
-  function trinketBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedTrinket && x.kind === 'trinket'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, power: r?.tpow || 0, crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0 } }
+  function trinketBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedTrinket && x.kind === 'trinket'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, power: r?.tpow || 0, crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
   function allyArmor(g, m, recipes) { const it = m?.armor != null ? (g.inventory || []).find(x => x.id === m.armor && x.kind === 'armor') : null; const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0 } }
   /* who wears this inventory piece: 'hero' · the companion's key · null */
   function wornBy(g, id) { if (id == null) return null; if (g.equipped === id || g.equippedArmor === id || g.equippedTrinket === id) return 'hero'; const m = (g.village?.party || []).find(p => p.armor === id); return m ? m.key : null }
@@ -153,9 +189,12 @@
   }
   function allyGear(g, recipes) { const o = {}; for (const m of g.village?.party || []) { const A = allyArmor(g, m, recipes); if (A.item) o[m.key] = { armor: A.armor, hp: A.hp } } return o }
   function heroCombat(g, recipes) {
-    const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes); AB.armor += TB.armor; AB.hp += TB.hp;
+    const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes), WB = weaponBonus(g, recipes);
+    AB.armor += TB.armor + WB.armor; AB.hp += TB.hp + WB.hp; TB.crit += WB.crit; TB.st += WB.st + AB.st;
     const lv = heroLevel(g), w = equipped(g), wb = weaponAtk(w, recipes);
-    const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2), spell = Math.floor(stat(g, 'knowledge') / 2) + Math.floor((lv - 1) / 3);
+    const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2), 
+      /* v98.1641 · a staff or a tome also lends half its bonus to the element cards, so its quality is worth something to a caster */
+      spell = Math.floor(stat(g, 'knowledge') / 2) + Math.floor((lv - 1) / 3) + AB.spell + TB.spell + WB.spell + (['staff', 'tome'].includes(w?.kind) ? Math.floor(wb / 2) : 0);
     const armor = Math.floor((lv - 1) / 3), stMax = (g.maxStamina || heroMaxStamina(lv)) + 4 * stat(g, 'endurance');
     const J = jobCombat(g).mods;   /* v97.18: the job's stat changes */
     const TM = root.Titles?.mods(g) || {};   /* v98.41: equipped titles (js/titles.js) */
@@ -191,7 +230,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
