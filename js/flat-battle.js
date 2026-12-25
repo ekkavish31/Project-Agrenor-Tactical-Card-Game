@@ -569,13 +569,31 @@
   /* ---------- v97.01 · monster tactics by intelligence (u.iq): 0 brute (nearest foe) · 1 hunts the weak and finishes kills · 2 goes for supports,
      the hero when he is low, focuses wounded foes, keeps out of crossfire, ranged units kite, flees when almost dead · 3 also protects its own
      weak/ranged friends with its body, trades on threat, flees earlier and recovers while out of reach ---------- */
+  /* v98.1632 · monsters of a tactic field (js/tactic-fields.js) carry a role and play together; monsters without one act as before
+       combo    a foe that is held, asleep or frozen is hit first: the others follow up on what the web or the owl did
+       ground   a heavy one looks for the side from which its blow sends the foe off a ledge (or into something hard)
+       gate     the guard does not leave its gap (2 cells) unless somebody hurts it from out of its reach
+       lookout  the shooter keeps its high place while there is anyone to shoot from it */
+  const held = o => !!(o.stun || o.sts?.bind || o.sts?.sleep);
+  function blowOff(st, u, e, o) {   /* what a push from cell e does to o: levels fallen, or −1 = it hits something */
+    const n = u.shove ? 1 : MON_PUSH[u.kind] || 0; if (n < 1 || o.fly || isBig(st, o) || dist(e, o) !== 1) return 0;
+    const a = o.u + Math.sign(o.u - e.u), b = o.v + (o.u === e.u ? Math.sign(o.v - e.v) : 0), drop = inside(st, a, b) ? lv(st, o.u, o.v) - lv(st, a, b) : 0;
+    if (free(st, a, b, o)) return drop >= 2 ? drop : 0; return MON_PUSH[u.kind] > 0 ? -1 : 0;
+  }
+  function roleCells(st, u, cells, canHit, opp) {
+    if (!u.role) return cells; u.home ||= { u: u.u, v: u.v };
+    if (u.role === 'gate') { const near = cells.filter(e => dist(e, u.home) <= 2), hits = near.some(e => opp.some(o => canHit(e, o))); if (hits || u.hp >= u.maxHp) return near.length ? near : cells }
+    if (u.role === 'lookout') { const top = lv(st, u.home.u, u.home.v), high = cells.filter(e => lv(st, e.u, e.v) >= top); if (high.some(e => opp.some(o => canHit(e, o)))) return high }
+    return cells;
+  }
   const FLEE_AT = { 2: .22, 3: .35 }, FLANK = { 1: [5, 2], 2: [14, 6], 3: [22, 9] };
   function smartAct(st, u, steps) {
     const iq = u.iq | 0, opp = opponents(st, u), friends = st.units.filter(f => f.side === u.side && alive(f) && f !== u), W = EW();
-    const reachMap = reach(st, u, u.move), cells = [...reachMap.values()], fields = new Map(opp.map(o => [o, distField(st, o)]));
+    const reachMap = reach(st, u, u.move), all = [...reachMap.values()], fields = new Map(opp.map(o => [o, distField(st, o)]));
     const exposure = (e, except) => opp.reduce((n, o) => n + (o !== except && dist(o, e) <= (o.move || 4) + (o.range || 1) ? 1 : 0), 0);
     const est = (o, e) => { const raw = u.atk * heightMult(st, { u: e.u, v: e.v }, o) * (W && u.el ? W.mult(u.el, elOf(o)) : 1) * (SIDE[sideOf(o, e)] || 1); return Math.max(1, Math.round(raw) - (o.armor || 0) - Math.min(o.guard || 0, Math.round(raw) - 1)) };
     const canHit = (e, o) => dist(e, o) <= u.range && (u.range > 1 || Math.abs(lv(st, e.u, e.v) - lv(st, o.u, o.v)) <= (u.fly || o.fly ? 3 : 1));
+    const cells = roleCells(st, u, all, canHit, opp);
     const move = e => { if (e.u === u.u && e.v === u.v) return; const path = pathTo(reachMap, e), pv = path[path.length - 2] || u; u.face = faceOf(pv, e); u.u = e.u; u.v = e.v; st.log.push(u.name + ' เดิน'); steps.push({ unit: u, type: 'move', path }) };
     const hpF = u.hp / u.maxHp, fleeAt = FLEE_AT[Math.min(3, iq)] || 0;
     /* 1. almost dead and clever: get out of every foe's reach, then catch a breath */
@@ -603,6 +621,7 @@
     for (const o of opp) for (const e of cells) {
       if (!canHit(e, o)) continue;
       let sc = want(o, e) - e.cost * .1;
+      if (u.role) { if (held(o)) sc += 30; const b = blowOff(st, u, e, o); if (b) sc += b < 0 ? 12 : 20 + 10 * b }
       if (iq >= 2) { sc -= exposure(e, o) * 2.5; if (kind(st, e.u, e.v) === 'cover') sc += 3; sc += (lv(st, e.u, e.v) - lv(st, o.u, o.v)) * 2.5 }
       /* v97.14 · flanking by intelligence: 1 takes the back when it is about as easy · 2 walks round for it · 3 even more (back ×1.2, side ×1.1) */
       { const sd = sideOf(o, e); sc += (FLANK[Math.min(3, iq)] || [0, 0])[sd === 'back' ? 0 : sd === 'side' ? 1 : 2] || 0 }

@@ -220,7 +220,7 @@
         pool.push({ u, v, w: .4 + Math.min(room, 6) + Math.random() * 3 }) }
       if (!pool.length) return null; pool.sort((a, b) => b.w - a.w); const top = pool.slice(0, Math.max(3, Math.ceil(pool.length * .35))), at = top[Math.floor(Math.random() * top.length)];
       taken.add(at.u + ',' + at.v); return { u: at.u, v: at.v } };
-    const mons = SCENE ? sceneMons() : GROUP.map((g, i) => { const T = MON[g.kind], sz0 = (T.scale || 1) >= 1.3 ? 4 : (T.scale || 1) >= 1.0 ? 3 : 2, at = TFP?.[i] ? SP(TFP[i]) : (i === 0 && TITLE.startsWith('บอส')) ? ms : (scatter(sz0) || (i ? near(ms, sz0) : ms)); if (!at) return null; const boss = i === 0 && TITLE.startsWith('บอส'); const EV = EVOLVE[g.kind], N = !boss && EV && MON[EV[0]], evo = N ? { kind: EV[0], tier: EV[1], line: N.el, name: N.name, hp: Math.round(N.hp * g.mult), atk: Math.round(N.atk * ATKX), move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 } : null; return { ...at, evo, variant: boss ? null : NIGHT && ATKX > 1 ? 'fierce' : i === 0 && TITLE.startsWith('ยอดฝีมือ') ? 'elite' : null, kind: g.kind, name: (i === 0 && TITLE ? TITLE + ' ' : '') + T.name + (NIGHT && ATKX > 1 ? ' (ดุร้าย)' : ''), hp: Math.round(T.hp * g.mult), maxHp: Math.round(T.hp * g.mult), atk: Math.round(T.atk * ATKX * (boss ? 1.15 : 1)), move: T.move, boss, iq: Math.min(3, (T.iq || 0) + (boss ? 1 : 0)), shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: T.evoGroup || null , range: T.range || 1, hold: TFP?.[i]?.hold || 0, post: TFP?.[i]?.post || null } }).filter(Boolean);
+    const mons = SCENE ? sceneMons() : GROUP.map((g, i) => { const T = MON[g.kind], sz0 = (T.scale || 1) >= 1.3 ? 4 : (T.scale || 1) >= 1.0 ? 3 : 2, at = TFP?.[i] ? SP(TFP[i]) : (i === 0 && TITLE.startsWith('บอส')) ? ms : (scatter(sz0) || (i ? near(ms, sz0) : ms)); if (!at) return null; const boss = i === 0 && TITLE.startsWith('บอส'); const EV = Q.get('evo') === '0' ? null : EVOLVE[g.kind], N = !boss && EV && MON[EV[0]], evo = N ? { kind: EV[0], tier: EV[1], line: N.el, name: N.name, hp: Math.round(N.hp * g.mult), atk: Math.round(N.atk * ATKX), move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 } : null; return { ...at, evo, variant: boss ? null : NIGHT && ATKX > 1 ? 'fierce' : i === 0 && TITLE.startsWith('ยอดฝีมือ') ? 'elite' : null, kind: g.kind, name: (i === 0 && TITLE ? TITLE + ' ' : '') + T.name + (NIGHT && ATKX > 1 ? ' (ดุร้าย)' : ''), hp: Math.round(T.hp * g.mult), maxHp: Math.round(T.hp * g.mult), atk: Math.round(T.atk * ATKX * (boss ? 1.15 : 1)), move: T.move, boss, iq: Math.min(3, (T.iq || 0) + (boss ? 1 : 0)), shove: !!T.shove, el: T.el, fly: !!T.fly, passive: !!T.passive, evoGroup: T.evoGroup || null , range: T.range || 1, hold: TFP?.[i]?.hold || 0, post: TFP?.[i]?.post || null, role: TFP?.[i]?.role || null } }).filter(Boolean);
     /* v97.22: battle objective from the world map (?obj=survive:5 | escape | defend:4 | leader) */
     const objective = SCENE ? { ...SCENE.obj } : (() => { const [type, n] = (Q.get('obj') || '').split(':');
       if (type === 'survive') return { type, turns: Math.max(2, +n || 5) };
@@ -252,7 +252,7 @@
     try { const ks = [...new Set((st.units || []).filter(u => u.side === 'monster' && u.kind).map(u => u.kind))]; let w = window; for (let i = 0; i < 4 && ks.length; i++) { if (w.CodexUI) { w.CodexUI.see('mon', ks); break } if (w.parent === w) break; w = w.parent } } catch (e) { }
     texts = []; anims = []; effects = []; busy = false; seenUids.clear();
     if (Q.get('resume') === '1') applyResume(); else makeFlee();
-    if (SCENE) attachScene(); else if (TF && Q.get('resume') !== '1') setTimeout(() => { try { toast('🌲 ' + TF.name + ': ' + TF.hint) } catch (e) { } }, 5200);
+    if (SCENE) attachScene(); else if (TF && (TF.edge < 3 || auto) && Q.get('resume') !== '1') setTimeout(() => { try { toast(TF.name + ': ' + TF.hint) } catch (e) { } }, 5200);
   }
   if (EDIT) { const sx = document.createElement('style'); sx.textContent = '#fbBar,.fb-show,.fb-fly,.fb-banner,.fb-toast,#fbHand,#fbActions,#fbAlly,#fbHint,#fbIntro,#fbInspect,#fbDuel,#fbItems,#fbQueue,#fbLbTop,#fbLbBot,#fbFace,#fbCoach,#fbHud,#fbPause,#menuBtn{display:none!important}'; document.head.append(sx) }   /* v98.311 · BG editor: no game HUD */
   /* ---------- v98.492 · set-piece rules: the scene's functions (they live in js/set-pieces.js; the battle state keeps only plain data, so a resumed fight re-attaches them) ---------- */
@@ -1030,17 +1030,41 @@
   }
   async function battleIntro() {
     const d = document.createElement('div'); d.id = 'fbIntro';
-    d.innerHTML = `<small>${esc(({ forest: 'ป่า', grass: 'ทุ่งหญ้า', hills: 'เนินเขา', swamp: 'บึง', snow: 'ทุ่งหิมะ', sand: 'หาดทราย' })[Q.get('biome')] || 'สนามรบ')}${Q.get('night') === '1' ? ' · กลางคืน' : ''}</small><b>${esc(TITLE || FB.monster(st)?.name || 'การต่อสู้')}</b><span>${esc(goalLine())}</span>`;
+    d.innerHTML = `<small>${esc(({ forest: 'ป่า', grass: 'ทุ่งหญ้า', hills: 'เนินเขา', swamp: 'บึง', snow: 'ทุ่งหิมะ', sand: 'หาดทราย', ash: 'ทุ่งเถ้า', stone: 'ลานดินหิน', highland: 'เขาสูง' })[Q.get('biome')] || 'สนามรบ')}${Q.get('night') === '1' ? ' · กลางคืน' : ''}</small><b>${esc(TITLE || FB.monster(st)?.name || 'การต่อสู้')}</b><span>${esc(goalLine())}</span>`;
     document.body.append(d); sfx('cast', .3);
     const m = FB.monsters(st).find(u => u.hp > 0); if (m) await cinematic(m, m, () => wait(1900), { z: 1.45, lead: 260, tail: 160 }); else await wait(2000);
     /* v97.22 · show where the exits / the banner are before the first turn */
     const gc = st.obj?.cells; if (gc?.length) { const at = { vu: gc.reduce((a, c) => a + c.u, 0) / gc.length + .5, vv: gc.reduce((a, c) => a + c.v, 0) / gc.length + .5 }; d.querySelector('b').textContent = st.obj.type === 'escape' ? 'ทางออก' : 'จุดที่ต้องป้องกัน'; await cinematic(at, at, () => wait(1500), { z: 1.3, lead: 260, tail: 160 }) }
     d.classList.add('out'); setTimeout(() => d.remove(), 600);
   }
+  /* ---------- v98.1632 · placing the team before a hard random fight (approved by the user 24 Dec 2026) ----------
+     Only on a tactic field with the most advantage for the monsters (edge 3): the player sees every foe first, then moves the party about inside the gold cells
+     round the start. Click a friend, click a cell (an occupied one swaps them), then the button. Auto play skips it. */
+  let deploy = null;
+  function deployZone() {
+    const h = FB.hero(st), foes = FB.monsters(st), team = [h, ...FB.allies(st).filter(a => a.hp > 0)], out = [];
+    for (const [key, k] of cells) { if (k === 'blocked') continue; const [u, v] = key.split(',').map(Number), c = { u, v }; if (st.flee?.cells?.some(f => f.u === u && f.v === v)) continue;
+      if (team.some(t => t.u === u && t.v === v) || Math.min(...team.map(t => FB.dist(t, c))) <= 2 && foes.every(m => FB.dist(m, c) >= 6) && FB.lv(st, u, v) === FB.lv(st, h.u, h.v)) out.push(c) }
+    return out }
+  function deployClick(wp) {
+    const g0 = inv(wp.x, wp.y), at = { u: Math.floor(g0.u), v: Math.floor(g0.v) }, who = deploy.team.find(t => t.u === at.u && t.v === at.v), inZone = deploy.cells.some(c => c.u === at.u && c.v === at.v);
+    const put = (t, c) => { t.u = c.u; t.v = c.v; t.vu = t.u + OF(t); t.vv = t.v + OF(t); t.idle0 = { u: t.u, v: t.v, face: t.face } };
+    if (!deploy.pick) { if (who) { deploy.pick = who; pickU = who; sfx('cast', .15); say2() } return }
+    if (who === deploy.pick) { deploy.pick = null; say2(); return }
+    if (!inZone && !who) { toast('วางได้เฉพาะช่องสีทอง'); return }
+    const from = { u: deploy.pick.u, v: deploy.pick.v }; if (who) put(who, from); put(deploy.pick, at); deploy.pick = null; pickU = null; sfx('cast', .15); say2() }
+  const say2 = () => { const p = document.querySelector('#fbDeploy p'); if (p) p.textContent = deploy.pick ? 'ย้าย ' + deploy.pick.name + ' ไปช่องสีทองช่องไหน' : 'คลิกคนในทีม แล้วคลิกช่องสีทองที่จะให้ยืน' };
+  function deployStage() {
+    return new Promise(done => {
+      deploy = { team: [FB.hero(st), ...FB.allies(st).filter(a => a.hp > 0)], cells: deployZone(), pick: null };
+      const d = document.createElement('div'); d.id = 'fbDeploy'; d.style.cssText = 'position:fixed;left:50%;top:128px;transform:translateX(-50%);z-index:70;width:min(520px,90vw);padding:12px 18px;border-radius:14px;background:linear-gradient(#2a2234f2,#171320f2);border:2px solid #b49a5a;color:#f2e6c8;text-align:center;font-family:AgThai,system-ui,sans-serif;box-shadow:0 12px 40px #000a';
+      d.innerHTML = `<b style="font-size:17px;color:#ffd98a">จัดตำแหน่งทีม · ${esc(TF.name)}</b><div style="font-size:13.5px;margin:4px 0;color:#d8cba8">${esc(TF.hint)}</div><p style="font-size:14px;margin:6px 0 10px"></p><button style="padding:7px 24px;border-radius:10px;border:2px solid #d8b46a;background:#c28a2c;color:#fff;font:700 15px AgThai,system-ui,sans-serif;cursor:pointer">เริ่มสู้</button>`;
+      document.body.append(d); say2(); d.querySelector('button').onclick = () => { d.remove(); deploy = null; pickU = null; done() } }) }
   async function startTurnShow(first) {
     walks = []; pend = null;
     if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { await battleIntro() } finally { busy = false } }
     if (first && Q.get('warm') !== '1' && Q.get('resume') !== '1') { busy = true; hudSync(); try { await openingTalk() } finally { busy = false } }   /* v98.573 · the opening conversation (Disgaea-style window over the field) */
+    if (first && TF?.edge === 3 && !auto && !TUT && !st.placed && Q.get('warm') !== '1' && Q.get('resume') !== '1') { st.placed = 1; busy = true; hudSync(); try { await deployStage() } finally { busy = false } }
     if (first) { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'start') }
     if (first && !TUT && Q.get('warm') !== '1') battleTip();   /* v97.93 · C10: one new rule per battle, the first few battles after the prologue */
     if (!first) { busy = true; try { await mysteryCheck(); await eventTalk() } finally { busy = false } }
@@ -2634,6 +2658,7 @@
       OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = done ? 'rgba(90,220,130,.22)' : `rgba(80,190,255,${.24 + .2 * pul})`; g.fill(); g.strokeStyle = done ? '#9df0b4' : '#a8e4ff'; g.lineWidth = 2.5; g.stroke() });
       const s = c.lever ? (done ? 'โม่หมุน ' + N.mill : 'คันโม่') : (done ? 'ลงกลอนแล้ว' : c.name); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5) }
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
+    if (deploy) for (const c of deploy.cells) OV(c.u, c.v, () => { const on = deploy.pick && deploy.pick.u === c.u && deploy.pick.v === c.v; polyC(g, c.u, c.v); g.fillStyle = on ? 'rgba(255,236,160,.62)' : 'rgba(240,190,70,.30)'; g.fill(); g.strokeStyle = '#ffe2a0'; g.lineWidth = 2; g.stroke() });
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
     if (st.obj?.cells) for (const c of st.obj.cells) { const esc_ = st.obj.type === 'escape', pul = .5 + .5 * Math.sin(t * .005); polyC(g, c.u, c.v); g.fillStyle = esc_ ? `rgba(80,230,120,${.22 + .18 * pul})` : `rgba(255,200,60,${.25 + .2 * pul})`; g.fill(); g.strokeStyle = esc_ ? '#7dffa0' : '#ffd25a'; g.lineWidth = 2.5; g.stroke();
       const p = project(c.u + .5, c.v + .5); g.font = '16px AgThai,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.fillText(esc_ ? '⇲' : '🚩', p.x, p.y + 5 - 3 * pul) }
@@ -2874,7 +2899,7 @@
     cv.addEventListener('pointermove', e => { if (!st || e.pointerType === 'touch') return; const u = unitAt(world(e)); if (u !== hoverU) { hoverU = u; cv.style.cursor = u ? 'pointer' : ''; inspectSync() } });
     cv.addEventListener('pointerleave', () => { if (hoverU) { hoverU = null; inspectSync() } });
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || !st) return; const u = unitAt(world(e)); if (u && u !== pickU) { pickU = u; sfx('cast', .15); inspectSync(); if (u.side === 'monster' && u.hp > 0) { try { FB.setTarget(st, u.id) } catch (e) { } } handSync() } else if (!u && pickU && !hoverU) { /* clicking the ground keeps the mark: it clears when that unit acts or falls */ } }, true);
-    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (LIVE()?.moved()) { /* the view was turned */ } else if (moved && !LIVE()) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else click(world(e)) } }, true);
+    cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (LIVE()?.moved()) { /* the view was turned */ } else if (moved && !LIVE()) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else if (deploy) deployClick(world(e)); else click(world(e)) } }, true);
     cv.addEventListener('wheel', () => { if (LIVE()) return; userCam = true; try { follow = false } catch (e) { } }, true) }
   /* runs before the frame's camera transform: TownUX re-centres on the village hero every frame, so the arena has to win after it */
   function pre() { if (st && userCam) { try { follow = false } catch (e) { } }   /* v98.354 · zoom / drag: the village must not pull the camera back to the hero's house */

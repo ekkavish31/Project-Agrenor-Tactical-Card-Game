@@ -8,13 +8,15 @@ global.window = global;
 const D = require(J('tactics-decks.js')); require(J('elements.js'));
 const B = require(J('flat-battle.js')), P = require(J('progression.js')), SP = require(process.env.MAPS ? path.resolve(process.env.MAPS) : J('set-pieces.js'));
 const ID = process.argv[2] || 'convoyPass', RUNS = +process.argv[3] || 12, LEVELS = (process.argv[4] || '8,12').split(',').map(Number);
-/* tf:choke / tf:ledge = the random forest fields of js/tactic-fields.js: a new field and a new team every fight · DANG=.5 the danger of the place · N=4 foes (default: what the world map sends) */
+/* tf:choke / tf:ledge = the random fields of js/tactic-fields.js: a new field and a new team every fight · BIOME=forest the land · DANG=.5 the danger of the place · N=4 foes (default: what the world map sends) */
 const TF = ID.startsWith('tf:') && require(J('tactic-fields.js')), DANG = +(process.env.DANG || .5);
 let SC = TF ? null : SP.get(ID);
+const BIOME = process.env.BIOME || 'forest';
 function nextField(problem, k) {
   let s = 1000 + k * 7919; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) r();
-  const all = ['wolf', 'bandit', 'bat', 'sporeCap', 'webSpinner', 'forestBear'], n = +process.env.N || Math.max(2, Math.min(5, 2 + Math.round(DANG * 2))); let t; do t = TF.plan({ biome: 'forest', foe: all[Math.floor(r() * all.length)], n, allowed: all, dang: DANG, rnd: r }); while (!t.tf.startsWith(problem));
-  const [p, seed, edge] = t.tf.split(':'), sc = TF.get(p, +seed, +edge), at = TF.place(sc, t.kinds); TF.check(sc); const [one, two] = sc.ways;
+  global.document ||= { getElementById: () => null }; const all = require(J('world-gen.js')).FOES?.[BIOME] || global.WorldGen.FOES[BIOME], n = +process.env.N || Math.max(2, Math.min(5, 2 + Math.round(DANG * 2))); let t;
+  for (let i = 0; i < 4000; i++) { t = TF.plan({ biome: BIOME, foe: all[Math.floor(r() * all.length)], n, allowed: all, dang: DANG, rnd: r, river: problem === 'bridge', road: problem === 'road', ambush: problem === 'ring' }); if (t.tf.startsWith(problem)) break } if (!t.tf.startsWith(problem)) throw Error(problem + ' is not used in ' + BIOME);
+  const [p, seed, edge] = t.tf.split(':'), sc = TF.get(p, +seed, +edge, BIOME), at = TF.place(sc, t.kinds); const bad = TF.check(sc); if (bad.length) throw Error(bad.join() + sc.map.join('\n')); const [one, two] = sc.ways;
   SC = { ...sc, enemies: t.kinds.map((kind, i) => ({ id: at[i].role + i, kind, ...at[i], hp: i ? 1.2 + DANG * .6 : (1.4 + DANG * .8) * .85, range: MON[kind].range || 1 })) }; return { short: one, long: two } }
 const mid = (path, q) => { const c = path[Math.floor(path.length * q)]; return { u: c.u, v: c.v } }, shooter = () => { const l = SC.enemies.find(e => e.role === 'lookout'); return l ? [l.id] : [] }, gate = () => { const l = SC.enemies.find(e => e.role === 'gate'); return l ? [l.id] : [] };
 const TF_PLANS = {
@@ -126,7 +128,7 @@ function start(lv, at) {
   const st = B.create({ bounds: { u0: -SC.R, v0: -SC.R, u1: SC.R, v1: SC.R }, kindAt: (u, v) => SP.cell(SC, u, v).k, levelAt: (u, v) => SP.cell(SC, u, v).level, cards: true, ct: true, rng, deckConfig: deck(lv), objective: { ...SC.obj },
     hero: { ...SC.hero, hp: g.maxHp, maxHp: g.maxHp, el: 'earth', stamina: bh.st, stMax: bh.stMax, power: bh.power, spell: bh.spell, crit: bh.crit, armor: bh.armor },
     allies: ['kier', 'bram', 'luna'].slice(0, n).map((k, i) => { const a = ALLY[k], hp = a.hp + 4 * (lv - 2); return { key: k, name: k, hp, maxHp: hp, atk: a.atk + lv - 2, armor: a.def || 0, move: a.move, range: a.range, el: a.el, order: 'charge', ...SC.allies[i], ...(at?.[i] && SP.walk(SC, at[i].u, at[i].v) ? at[i] : {}) } }),
-    monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null })) });
+    monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, role: e.role || null })) });
   for (const e of SC.enemies) if (e.fp > 1) { const u = st.units.find(x => x.sceneId === e.id); if (u) u.fp = e.fp }   /* a boss drawn ≥ 1.5× fills a block in the game too (js/town-battle.js BIG_SCALE) */
   for (const u of st.units) if (u.side === 'monster') { u.speed = Math.max(5, Math.min(10, 5 + (u.move || 3))); u.ct = u.ct ?? u.speed * 3 } else if (u.id !== 'hero') { u.speed = 8; u.ct = 40 }
   let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) });

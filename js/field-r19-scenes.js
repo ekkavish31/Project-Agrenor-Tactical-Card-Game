@@ -14,6 +14,9 @@
     swamp: { ground: ['swamp', 'moss', 'mud-wet'], tint: [.98, .98, .84], rock: ['#7c7a6a', '#8b8875', '#6c6b5e', '#85806c'], moss: ['#5f7638', .95], grass: 1.5, beyond: '#262f24', haze: '#7f8a72', cover: 'fern', slow: 'mud', water: 'swamp', waterTint: '#5f7352', leaf: 0xb8c08a, leafIn: 0xc4c8a4 },
     snow: { ground: ['snow-thin', 'snow-deep', 'snow-trampled'], tint: [1.0, 1.02, 1.05], rock: ['#8b93a0', '#9aa2ae', '#7c8492', '#969daa'], moss: ['#dfe9f4', 1.15], grass: .22, beyond: '#5a6878', haze: '#c3d0dc', cover: 'grass', slow: 'snow', snow: 1, dirt: 'snow-trampled', waterTint: '#7fa6bc', leaf: 0xe2dcc8 },
     sand: { ground: ['sand-coarse', 'clay-cracked', 'sand-ripple'], tint: [1.06, .98, .82], rock: ['#c09a6c', '#cda97c', '#ad885c', '#c6a072'], moss: ['#dcc08c', .55], grass: .16, beyond: '#6b5638', haze: '#d9c49a', cover: 'grass', slow: 'sand', dirt: 'dirt-orange', leaf: 0xd8c07c, leafIn: 0xcfc08a },
+    ash: { ground: ['ash', 'basalt', 'scree'], tint: [1.12, 1.03, .98], rock: ['#6b5d60', '#7a6b6b', '#5d5257', '#857473'], moss: ['#a39a94', .5], grass: .06, beyond: '#3a3132', haze: '#8d7f7a', cover: 'shards', slow: 'mud', dirt: 'scree', leaf: 0xb8a488 },
+    stone: { ground: ['clay-cracked', 'scree', 'dirt'], tint: [1.02, .97, .88], rock: ['#a39787', '#b3a695', '#8f8577', '#aa9d8b'], moss: ['#8b8a5a', .3], grass: .3, beyond: '#4d463a', cover: 'grass', slow: 'mud', leaf: 0xd8c890 },
+    highland: { ground: ['grass-worn', 'scree', 'grass-dry'], tint: [.94, .96, .92], rock: ['#8b8f94', '#9aa0a6', '#7b8087', '#959aa0'], moss: ['#c9d2d8', .6], grass: .7, beyond: '#3f4a50', haze: '#a9b6bf', cover: 'grass', slow: 'mud', leaf: 0xc4cfa8 },
     crater: { ground: ['basalt', 'ash', 'scree'], tint: [1.02, .93, .90], rock: ['#5d5257', '#6b5d60', '#4c4449', '#746263'], moss: ['#8d8480', .45], grass: 0, beyond: '#140c0f', cover: 'shards', slow: 'ember' }
   };
   const S = {
@@ -42,11 +45,11 @@
   };
   root.FieldR19Scenes = S;
   /* random fields: how each land of js/field-host.js is dressed · the place of a boss (?poi=) changes it */
-  const WILD = { grass: { land: 'grass', far: 'meadow' }, forest: { land: 'forest', far: 'forest', leaf: 0xc2c284 }, hills: { land: 'hills', far: 'pines', leaf: 0xf0d890 }, swamp: { land: 'swamp', far: 'swamp' }, snow: { land: 'snow', far: 'snow' }, sand: { land: 'sand', far: 'desert' } };
+  const WILD = { grass: { land: 'grass', far: 'meadow' }, forest: { land: 'forest', far: 'forest', leaf: 0xc2c284 }, hills: { land: 'hills', far: 'pines', leaf: 0xf0d890 }, swamp: { land: 'swamp', far: 'swamp' }, snow: { land: 'snow', far: 'snow', cover: 'drift', leaf: [2.6, 1.5, 3.2] }, sand: { land: 'sand', far: 'desert', leaf: [2.7, 1.35, 1.9] }, ash: { land: 'ash', far: 'desert' }, volcano: { land: 'ash', far: 'desert' }, stone: { land: 'stone', far: 'desert', leaf: [2.0, 1.1, 1.4] }, highland: { land: 'highland', far: 'pines' } };
   function wild(q, map) {
     const biome = WILD[q.get('biome')] ? q.get('biome') : 'grass', poi = q.get('poi') || map?.poi, T = { ...WILD[biome], light: q.get('night') === '1' || map?.night ? 'night' : 'day', auto: 1 };
     const road = (u, v) => { const F = root.FieldHeight, i = (v + F.R) * F.n + u + F.R; return u >= -F.R && u <= F.R && v >= -F.R && v <= F.R && !!F.map.flat[i] && !F.map.water?.[i] };
-    T.paved = (u, v) => poi === 'town'; if (biome !== 'snow' || poi) T.path = road;
+    T.paved = (u, v) => poi === 'town'; if (biome !== 'snow' || poi) T.path = map?.trail && biome !== 'sand' ? (u, v) => !!map.trail[(v + map.R) * (2 * map.R + 1) + u + map.R] && Math.abs(u) <= map.R && Math.abs(v) <= map.R : road;   /* a tactic field: only the short way is trodden, the rest keeps the ground of its land (a beach is sand all over) */
     if (poi === 'mine') Object.assign(T, { land: 'mine', light: 'mine', far: 'cave', pillar: 'mine', crystals: '#8d5bd0', path: road, lights: [[0, 0, 2.2, 'warm'], [-5, 5, 1.6, 'warm'], [5, -5, 1.6, 'violet'], [-6, -6, 1.6, 'violet'], [6, 6, 1.6, 'warm']] });
     if (poi === 'ruin') T.pillar = 'shrine'; if (poi === 'town') T.far = 'houses';
     if (poi === 'patch') T.path = (u, v) => { const R = root.FieldR; return (u + R) % 3 !== 2 && Math.abs(u) < R && Math.abs(v) < R };

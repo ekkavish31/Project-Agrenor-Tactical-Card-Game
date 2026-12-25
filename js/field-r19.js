@@ -89,7 +89,7 @@ async function groundMat() {
 /* ---------- building ---------- */
 const things = [];   /* town models and single sculptures: { o, far } */
 let PR, KIT, MODELS;
-function place(o, x, z, { id = NOID, y, turn = 0, size = 1, far = false, shade } = {}) { const g = new THREE.Group(); o.scale.multiplyScalar(size); o.rotation.y += turn; g.add(o); g.position.set(x, y ?? H(x, z), z); g.traverse(q => { if (q.isMesh) { q.userData.id = id; if (shade) { q.material = q.material.clone(); q.material.color.multiply(col(shade)) } } }); root.add(g); things.push({ o: g, far, x, z }); return g }
+function place(o, x, z, { id = NOID, y, turn = 0, size = 1, far = false, shade } = {}) { const g = new THREE.Group(); o.scale.multiplyScalar(size); o.rotation.y += turn; g.add(o); g.position.set(x, y ?? H(x, z), z); g.traverse(q => { if (q.isMesh) { q.userData.id = id; if (shade) { q.material = q.material.clone(); q.material.color.multiply(Array.isArray(shade) ? new THREE.Color(...shade) : col(shade)) } } }); root.add(g); things.push({ o: g, far, x, z }); return g }
 const model = n => { if (!MODELS[n]) throw Error('missing ' + n); return MODELS[n].clone() };
 
 function terrain(mat) {
@@ -171,7 +171,7 @@ const HOUSES = ['building-house-tall-half', 'building-cottage-timber', 'building
 
 async function build() {
   const used = new Set([...CELLS.values()].map(c => c.prop).filter(Boolean)), need = new Set(), want = (...a) => a.forEach(n => need.add(n));
-  const COVER = T.cover; if (COVER === 'grass' || COVER === 'fern') want('plant-tall-grass', 'plant-bush');
+  const COVER = T.cover; if (COVER === 'grass' || COVER === 'fern' || COVER === 'drift') want('plant-tall-grass', 'plant-bush');
   if (T.auto) for (const c of CELLS.values()) { if (['tree', 'pine', 'deadtree'].includes(c.prop)) want(infield(c)[0]); else if (c.prop === 'rock' && litter(c).startsWith('farm')) want(litter(c)); else if (c.prop === 'wagon') want('street-cart'); else if (c.prop === 'fallentree') want('farm-log', 'farm-branches'); else if (c.prop === 'bush') want('plant-bush', 'plant-bush-flowers'); else if (c.prop === 'fence') want('wall-fence-picket') }
   if (used.has('crates')) want('hero-crate-stack', 'hero-crate'); if (used.has('barrel')) want('hero-barrel'); if (used.has('sacks')) want('kit-flour-sacks'); if (used.has('cart')) want('street-wheelbarrow'); if (used.has('hay')) want('street-hay-bales'); if (used.has('lamp')) want('kit-street-lamp'); if (used.has('well')) want('street-well'); if (used.has('bench')) want('street-bench'); if (used.has('flowerbox')) want('garden-flower-box'); if (used.has('vegstand')) want('market-stall-produce'); if (used.has('stallR') || used.has('stallB')) want('shop-display-table', 'shop-basket', 'hero-crate');
   if (TREES[T.far]) TREES[T.far].forEach(t => want(t[0])), want('plant-bush', 'plant-bush-flowers'); if (T.far === 'houses') want(...HOUSES); if (T.yard) want('war-archery-target', 'hero-weapon-rack', 'war-training-dummy'); for (const d of T.decor || []) want(d[0]); if (T.pillar === 'hut') want('farm-log', 'farm-stump'); if (TREES[T.far] && T.far !== 'houses') want('farm-log', 'farm-stump'); if (T.id === 'campDefense') want('hero-crate', 'hero-barrel', 'street-woodpile');
@@ -252,6 +252,7 @@ async function build() {
     for (const o of [-.92, .92]) slab(o, 1.1, .13, 1.12, .16, KIT.WOOD[2], .1); slab(0, 2.26, 1.14, .15, .18, KIT.WOOD[2], .1); const q = put; q('rock', [x + tx * .5 - a * .24, y + 1.0, z + tz * .5 - b * .24], [.06, .06, .06], [0, 0, 0], col('#c9a24a').toArray(), id);
   }
   function growth(c, x, y, z, id, s) {
+    if (COVER === 'drift') { for (let i = 0; i < 4; i++) { const a = i * 1.7 + s * 6, q = rr(.34, .52); put('rock', [x + cos(a) * .36, y + q * .34, z + sin(a) * .36], [q * 1.25, q * .8, q * 1.1], [rr(-.12, .12), rr(0, 3), rr(-.12, .12)], col('#f4f8fd').toArray(), id) } place(model('plant-tall-grass'), x, z, { id, y, turn: s * 6, size: .85, shade: T.leaf }); return }   /* snow heaped over dry stalks: cover in the snow */
     if (COVER === 'mushrooms') { place(KIT.mushrooms(s), x, z, { id, y, size: 1.05 }); put('rock', [x - .35, y + .14, z - .3], [.34, .26, .28], [0, s * 6, 0], tone(), id) } else if (COVER === 'shards') { for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 6, q = rr(.17, .36); put('rock', [x + cos(a) * .36, y + q * .7, z + sin(a) * .36], [q * .72, q * 1.35, q * .7], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(1.05), id) } }
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
