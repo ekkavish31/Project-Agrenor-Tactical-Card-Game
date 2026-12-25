@@ -346,3 +346,18 @@ body.quest-announcement-open #storyTracker{visibility:hidden}
 .stk-side{margin-top:10px;padding-top:8px;border-top:1px solid #b48a4a66}
 .stk-side small{display:block;font-size:12px;opacity:.75}
 .stk-side .stk-goal::before{background:linear-gradient(135deg,#bfe9ff,#3f93c8);box-shadow:0 0 6px #7fd0ff88}
+
+/* v98.1638 · choices inside the talk: strips over the talk box, between the two busts */
+.cs-ask{position:absolute;left:50%;transform:translateX(-50%);z-index:5;width:min(46vw,900px);display:flex;flex-direction:column;gap:.5vw;animation:csAskIn .35s ease-out}
+@keyframes csAskIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
+.cs-opt{display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:.65vw 1.1vw;border:0;border-left:3px solid rgba(232,201,138,.45);border-radius:.3vw;cursor:pointer;text-align:left;font:inherit;font-size:max(13px,1.25vw);line-height:1.4;color:#f6ecd4;
+ background:linear-gradient(90deg,rgba(20,14,8,.9),rgba(20,14,8,.72));transition:transform .18s,background .18s,border-color .18s}
+.cs-opt.on{transform:translateX(.6vw);border-left-color:#ffd98a;background:#f7e8c0;color:#3a2a14;outline:none}
+.cs-opt:disabled{opacity:.55;cursor:default}.cs-opt.quiet{align-self:center;padding:.35vw 1.1vw;border-left-color:transparent;font-size:max(12px,1vw);opacity:.85}
+.cs-opt-t{min-width:0}.cs-opt small{display:block;font-size:max(11px,.92vw);color:#e2c78f}.cs-opt-why{color:#f0a890}
+.cs-marks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25vw .5vw;flex:0 1 auto;max-width:48%}
+.cs-mark{display:inline-flex;align-items:center;gap:.15vw}.cs-mark i{width:max(20px,1.8vw);height:max(20px,1.8vw);border-radius:50%;border:1px solid rgba(232,201,138,.7)}
+.cs-mark b{font-size:max(10px,.85vw);letter-spacing:-1px}.cs-mark.up b{color:#8fe08a}.cs-mark.down b{color:#ff8d78}
+.cs-opt.on .cs-mark.up b{color:#2c6a2f}.cs-opt.on .cs-mark.down b{color:#a5281e}.cs-opt.on small{color:#6a4a1e}.cs-opt.on .cs-opt-why{color:#a5281e}
+.cs-asking .cs-next,.cs-asking .cs-skip,.cs-asking .cut-tools{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.cs-ask{animation:none}.cs-opt{transition:none}}

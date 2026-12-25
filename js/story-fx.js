@@ -3,6 +3,8 @@
    scene = {mode:'F'|'S' (F = full backdrop · S = semi: the live map is the backdrop, portraits only), bg, pan:'in'|'out'|'left'|'right', tint:'dawn'|'day'|'dusk'|'night'|'cave'|'warm',
             fx:['motes','rays','orb','embers','lanterns','fireflies','crystals','stars','mist','dust','leaves'],
             card:{kicker,title} (chapter card shown first), lines:[{who,text,fx,bg,tint,shake,flash,burst}]}
+            a line may ASK: {who,text,ask:{options:[{label,hint,why,disabled,value,quiet,marks:[{key,name,d,mark,pos,why}]}]}} → the choices stand over the talk box between the two busts,
+            the companion who feels most about the choice in focus steps in with that face, and play() resolves with the chosen value (v98.1638)
    Speakers come from Cutscene.speakers[who] = {name, portrait?, color?}. Text may use {hero}.
    Everything is drawn in code (canvas particles + CSS light layers); backgrounds reuse existing scene art. */
 (function(root){'use strict';
@@ -110,6 +112,24 @@ function showLine(group){const line=group[0],box=$('.cs-box'),sp=speaker(line.wh
  T.load(group.map(g=>fill(g.text)));T.start()}
 function finishTyping(){return !!T&&T.finish()}
 
+/* ---------------- choices inside the scene (v98.1638) ---------------- */
+/* The player answers in the talk itself (never in a web-like window). Mouse, ↑ ↓ + Enter, or 1-9. */
+let asking=null;
+function openAsk(ask,done){const old=$('.cs-ask');old?.remove();const w=document.createElement('div');w.className='cs-ask';w.setAttribute('role','group');w.setAttribute('aria-label','เลือกคำตอบ');
+ const O=ask.options;w.innerHTML=O.map((o,i)=>`<button type="button" class="cs-opt${o.quiet?' quiet':''}" data-i="${i}" ${o.disabled?'disabled':''}><span class="cs-opt-t">${esc(fill(o.label))}${o.hint?`<small>${esc(o.hint)}</small>`:''}${o.why?`<small class="cs-opt-why">${esc(o.why)}</small>`:''}</span>${(o.marks||[]).length?`<span class="cs-marks">${o.marks.map(m=>`<span class="cs-mark ${m.d>0?'up':'down'}" title="${esc(m.name)}" aria-label="${esc(m.name)} ${m.d>0?'ชอบ':'ไม่ชอบ'}"><i style="background:url('assets/portraits/${esc(m.key)}-neutral.webp') ${esc(m.pos)}/220% no-repeat #cbb98a"></i><b>${esc(m.mark)}</b></span>`).join('')}</span>`:''}</button>`).join('');
+ el.insertBefore(w,$('.cs-box'));const place=()=>{w.style.bottom=(el.clientHeight-$('.cs-box').offsetTop+12)+'px'};place();const ro=root.ResizeObserver?new ResizeObserver(place):null;ro?.observe($('.cs-box'));
+ const btns=[...w.querySelectorAll('button')];let at=-1;
+ const focus=i=>{if(i===at||!O[i]||O[i].disabled)return;at=i;btns.forEach((b,k)=>b.classList.toggle('on',k===i));btns[i].focus({preventScroll:true});finishTyping();
+  const m=[...(O[i].marks||[])].sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+  if(!m)return;const sp=speaker(m.key),face=m.d>0?'happy':m.d<-1?'angry':'worry',pt=$('.cs-portrait'),fp=root.StoryActors?.facePic?.(m.key,sp,face);root.StoryActors?.line(el,{who:m.key,face,text:'',mood:'calm'},sp);
+  T?.stop();$('.cs-box').classList.remove('cs-narr');$('.cs-name').textContent=m.name;$('.cs-text').textContent=m.why||(m.d>1?'ยิ้มกว้าง ดูจะอยากให้เลือกทางนี้':m.d>0?'พยักหน้าเห็นด้วย':m.d<-1?'ส่ายหน้าแรง ไม่อยากให้เลือกทางนี้':'ดูไม่ค่อยสบายใจกับทางนี้');
+  if(fp){pt.hidden=false;pt.classList.add('cs-face');pt.innerHTML=`<img src="${esc(fp)}" alt="">`;pt.style.setProperty('--pc',sp.color)}};
+ const pick=i=>{if(!O[i]||O[i].disabled||asking!==api)return;asking=null;ro?.disconnect();w.remove();root.removeEventListener('resize',place);history.push({name:'',text:'▸ '+fill(O[i].label)});done(O[i].value)};
+ const step=d=>{let i=at;for(let k=0;k<O.length;k++){i=(i+d+O.length)%O.length;if(!O[i].disabled)break}focus(i)};
+ const api={pick,step,enter:()=>{if(at>=0)pick(at);else step(1)}};
+ btns.forEach((b,i)=>{b.onpointerenter=()=>focus(i);b.onfocus=()=>focus(i);b.onclick=e=>{e.stopPropagation();pick(i)}});root.addEventListener('resize',place);
+ el.classList.add('cs-asking');return asking=api}
+
 /* ---------------- play ---------------- */
 async function showCard(card){const c=$('.cs-card');c.querySelector('small').textContent=fill(card.kicker||'');c.querySelector('h2').textContent=fill(card.title||'');c.hidden=false;c.classList.remove('cs-in');void c.offsetWidth;c.classList.add('cs-in');await wait(reduced()?900:2300);c.classList.add('cs-out');await wait(reduced()?0:500);c.hidden=true;c.classList.remove('cs-out')}
 function applyLine(line){line=root.VillagePaintedArt?.scene(line)||line;if(line.art)setArt(line.art);else if(line.bg){setArt(null);setBg(line.bg,line.pan)}if(line.tint!=null||line.fx)setLook({tint:line.tint,fx:line.fx??[...parts.kinds]});if(line.flash)flash(line.flash===true?null:line.flash);if(line.shake)shake(line.shake==='big');if(line.burst)burst(line.burst===true?{}:line.burst)}
@@ -121,19 +141,20 @@ function play(scene){if(!scene)return Promise.resolve();scene=root.VillagePainte
   el.classList.toggle('cs-semi',scene.mode==='S');
   el.hidden=false;root.StoryActors?.begin(el);document.body.classList.add('cs-open');parts.size();parts.start();
   setArt(scene.art);setBg(scene.bg,scene.pan,true);setLook({tint:scene.tint||'',fx:scene.fx||[]});$('.cs-box').hidden=true;
-  requestAnimationFrame(()=>el.classList.add('cs-live'));
-  const end=async()=>{if(done)return;done=true;T?.stop();T=null;el.classList.remove('cs-live');el.classList.add('cs-leaving');await wait(reduced()?0:520);el.hidden=true;el.classList.remove('cs-leaving');parts.stop();setArt(null);root.StoryActors?.end();document.body.classList.remove('cs-open');$('.cs-box').hidden=true;
+  requestAnimationFrame(()=>el.classList.add('cs-live'));let answer;
+  const end=async()=>{if(done)return;done=true;asking=null;$('.cs-ask')?.remove();el.classList.remove('cs-asking');T?.stop();T=null;el.classList.remove('cs-live');el.classList.add('cs-leaving');await wait(reduced()?0:520);el.hidden=true;el.classList.remove('cs-leaving');parts.stop();setArt(null);root.StoryActors?.end();document.body.classList.remove('cs-open');$('.cs-box').hidden=true;
    const st=$('.cut-stage');st.dataset.tint='';st.className='cut-stage';el.querySelectorAll('.cs-bg').forEach(b=>{b.dataset.src='';b.style.backgroundImage=''});
-   el.classList.remove('cs-semi');el.onclick=null;document.removeEventListener('keydown',key,true);document.removeEventListener('keyup',keyUp,true);curNext=null;ff(false);clearTimeout(autoT);playing=null;resolve()};
+   el.classList.remove('cs-semi');el.onclick=null;document.removeEventListener('keydown',key,true);document.removeEventListener('keyup',keyUp,true);curNext=null;ff(false);clearTimeout(autoT);playing=null;resolve(answer)};
   /* v98.16 · "ข้ามฉาก" skips only to the next part of a scene (a line marked seg:true) — e.g. the opening narration → the talk with mum; the last part ends the scene */
-  const skip=()=>{if(done)return;let j=-1;for(let k=i+1;k<lines.length;k++)if(lines[k].seg){j=k;break}if(j<0){end();return}if(busy)return;T?.stop();T=null;clearTimeout(autoT);i=j-1;next()};
-  const next=async()=>{if(done||busy)return;if(finishTyping())return;if(T&&T.hasMore()){T.nextPage();return}i++;if(i>=lines.length)return end();const line=lines[i];applyLine(line);
+  const skip=()=>{if(done||asking)return;let j=-1;for(let k=i+1;k<lines.length;k++)if(lines[k].seg||lines[k].ask){j=k;break}if(j<0){end();return}if(busy)return;T?.stop();T=null;clearTimeout(autoT);i=j-1;next()};
+  const next=async()=>{if(done||busy)return;if(finishTyping()||asking)return;if(T&&T.hasMore()){T.nextPage();return}i++;if(i>=lines.length)return end();const line=lines[i];applyLine(line);
    if(line.wait){busy=true;$('.cs-box').hidden=true;try{await wait(reduced()?150:line.wait)}finally{busy=false}if(!line.text)return next()}
-   if(line.text){const group=[line],plain=l=>l&&l.text&&!(l.bg||l.art||l.pan||l.tint!=null||l.fx||l.flash||l.shake||l.burst||l.wait||l.seg||l.card);while(plain(line)&&plain(lines[i+1])&&(lines[i+1].who||'')===(line.who||''))group.push(lines[++i]);showLine(group)}else next()};
+   if(line.text){const group=[line],plain=l=>l&&l.text&&!(l.bg||l.art||l.pan||l.tint!=null||l.fx||l.flash||l.shake||l.burst||l.wait||l.seg||l.card||l.ask);while(plain(line)&&plain(lines[i+1])&&(lines[i+1].who||'')===(line.who||''))group.push(lines[++i]);showLine(group);if(line.ask){ff(false);openAsk(line.ask,v=>{answer=v;end()})}}else next()};
   const key=e=>{if(el.hidden)return;const logOpen=!$('.cs-log').hidden;
    if(e.key==='Control'){if(!e.repeat)ff(true);return}
    if(e.key==='l'||e.key==='L'){e.preventDefault();e.stopPropagation();logToggle();return}
    if(logOpen){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();logToggle(false)}return}
+   if(asking){const n=+e.key;if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Enter'||e.key===' '||n>0){e.preventDefault();e.stopPropagation();if(n>0)asking.pick(n-1);else if(e.key.startsWith('Arrow'))asking.step(e.key==='ArrowDown'?1:-1);else asking.enter()}return}
    if(e.key==='a'||e.key==='A'){e.preventDefault();e.stopPropagation();setAuto(!autoOn);return}
    if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();next()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();skip()}};
   const keyUp=e=>{if(e.key==='Control')ff(false)};document.addEventListener('keyup',keyUp,true);

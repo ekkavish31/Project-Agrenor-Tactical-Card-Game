@@ -20,7 +20,7 @@ description: Required checklist for Project A (Agrenor) whenever you CREATE a ne
 | ทางเลือก | `label cost ok run need mood` · `ok(g,S)` คืนเหตุผลที่กดไม่ได้ · **ทางเลือกตามอาชีพ (`jobOnly`) ต้องเป็นทางเลือกสุดท้ายเสมอ** (`:16` · `tools/test-crossroads.cjs`) |
 | กลไก | `MECH[id][i]` (`:483`): `fight` (ศัตรู/จำนวน/เป้าหมาย → win/lose/flee) · `check` (สเตตัส vs dc · `failFight`) · `need` (ของ/วัตถุดิบ) · **ผลแพ้ต้องมีราคาที่เห็นได้** |
 | API | `pick` `:555` (วันละ 1 · `crDay`) · `begin`/`settle`/`resolve` · `expire` `:582` (หน้าต่างปิด → `fallback` + ข่าว · **ไม่มี fallback = ข่าวว่าง**) · `leans` · `voices` `:612` (พี่/น้อง + สหายเลือกตามนิสัย) · `hint` · `why` · `record`: ธง `cr_<id>` = i+1 / `'fb'` · `crDay` · `Titles.log 'cr.<id>'` · `lean_*` |
-| ผู้เล่นเจอที่ไหน | `js/world-map.js` `crossroadsAt` `:813` (เล่าในเครื่องเล่นฉาก → หน้าต่างเลือก → สู้ → ผล) · เมืองที่เดินได้: คนรอที่จุด ◆ (`:883` `TW.person`) · เฟิร์นเวล `:1300` |
+| ผู้เล่นเจอที่ไหน | `js/world-map.js` `crossroadsAt` `:813` (เล่าและเลือกในฉากสนทนาเดียวกันด้วย `askScene` → สู้ → ผล · **ห้ามหน้าต่างเลือกแบบเว็บ** ผู้ใช้สั่ง 25 ธ.ค. 2026 · ถ้าเลือกด้วยการเดิน/สู้/วางของได้ ให้ใช้ทางนั้นก่อน) · เมืองที่เดินได้: คนรอที่จุด ◆ (`:883` `TW.person`) · เฟิร์นเวล `:1300` |
 | ใครอ่านผล | `StoryCast.REACT` / `NEWS` `cr('<id>', n)` (`js/story-cast.js:80`) · ธงที่ผลเขียน (อ่านใน `when` ของทางแยกอื่น · บทคน · ระบบ) · `js/endings.js:146-150` (บทส่งท้ายเท่านั้น) · หมู่บ้านได้ยิน `STORY_REACT.cross[lean]` (`js/village-lines.js:436` · คำนวณ `js/world-map.js:842`) · **VillageMind ไม่อ่านธง `cr_`** (`js/village-mind.js:188`) |
 | ตัวกรองความรู้ | `js/village-lines.js:496` `GATES` (ancient/hunger → mine · serrien → release · rangers/north/supply → reveal · draft → war 2 · blight → ติดเชื้อ 1) |
 
