@@ -17,6 +17,9 @@
     willowshore: { type: 'picket', basis: 'proposal', note: 'หมู่บ้านประมง' },
     vinehollow: { type: 'stone-fence', basis: 'proposal', note: 'ไร่องุ่น ดินแดง' },
     brookmere: { type: 'hedge', basis: 'proposal', note: 'หมู่บ้านเกษตรริมลำธาร' },
+    talmir: { type: 'stone-high', basis: 'proposal', note: 'ป้อมด่านหอคู่ริมน้ำ' },
+    logham: { type: 'fence', basis: 'proposal', note: 'หมู่บ้านคนตัดไม้ในป่า' },
+    raftham: { type: 'fence', basis: 'proposal', note: 'หมู่บ้านท่าแพริมแม่น้ำ' },
     fernvale: { type: 'none', basis: 'proposal', note: 'ผู้สร้างสั่ง 3 ธ.ค. 2026: เฟิร์นเวลมีป่าล้อมอยู่แล้ว ไม่ต้องมีรั้ว · ลดความหนาแน่นป่าลง' }
   };
   const BY_TIER = { hamlet: 'fence', village: 'fence', town: 'stone-low', capital: 'stone-high' };

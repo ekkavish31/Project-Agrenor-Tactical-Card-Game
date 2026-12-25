@@ -553,6 +553,7 @@
     vinehollow: { style: 'urathal', biome: 'plain', tier: 'village' }, palasa: { style: 'urathal', biome: 'plain', tier: 'capital' },
     nirasa: { style: 'nirtal', biome: 'lake', tier: 'capital' }, nolasa: { style: 'noluth', biome: 'plain', tier: 'capital' },
     nulasa: { style: 'nuleth', biome: 'snow', tier: 'capital' },
+    logham: { style: 'talchor', biome: 'forest', tier: 'hamlet' }, raftham: { style: 'talchor', biome: 'temperate', tier: 'hamlet' },
     talmir: { style: 'talchor', biome: 'temperate', tier: 'town' },   /* river-ford border forts (js/realm-proposals.js fort_* 'Talmir') */
   };
   /* biome 'mine' and 'snow' are both cold hills: snow-only trees may stand in a mine village, not the other way round */

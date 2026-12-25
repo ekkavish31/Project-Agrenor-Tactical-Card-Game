@@ -12,7 +12,7 @@
   const FERN = town('fernvale', 'เฟิร์นเวล'), WORLD = { id: 'world', name: 'แผนที่โลก', kind: 'world', url: 'world-map.html?bench=1' };
   const PLAN = {
     quick: [FERN, town('lakenhold', 'นครหลวงชอราซา'), battle('grass', 'สนามรบทุ่งหญ้า', '&biome=grass'), battle('pass', 'สนามรบช่องเขา', '&scene=convoyPass'), WORLD],
-    full: [FERN, ...[['thornwatch', 'ธอร์นวอตช์'], ['willowshore', 'วิลโลว์ชอร์'], ['brookmere', 'บรู๊คเมียร์'], ['vinehollow', 'ไวน์ฮอลโลว์'], ['lakenhold', 'นครหลวงชอราซา'], ['northgate', 'ด่านเมียร์นูล'], ['deepcairn', 'ดีปแคร์น'], ['haven', 'ท่าเรือฟาลเฟรน'], ['nirasa', 'นครเนียราซา'], ['nolasa', 'นครโนลาซา'], ['palasa', 'นครฟาลาซา'], ['nulasa', 'นครนูลาซา']].map(t => town(...t)),
+    full: [FERN, ...[['thornwatch', 'ธอร์นวอตช์'], ['willowshore', 'วิลโลว์ชอร์'], ['brookmere', 'บรู๊คเมียร์'], ['vinehollow', 'ไวน์ฮอลโลว์'], ['lakenhold', 'นครหลวงชอราซา'], ['northgate', 'ด่านเมียร์นูล'], ['deepcairn', 'ดีปแคร์น'], ['haven', 'ท่าเรือฟาลเฟรน'], ['nirasa', 'นครเนียราซา'], ['nolasa', 'นครโนลาซา'], ['palasa', 'นครฟาลาซา'], ['nulasa', 'นครนูลาซา'], ['talmir', 'ป้อมทาลมีร์'], ['logham', 'บ้านรอยขวาน'], ['raftham', 'บ้านแพสองฝั่ง']].map(t => town(...t)),
       ...[['grass', 'ทุ่งหญ้า'], ['forest', 'ป่า'], ['snow', 'หิมะ'], ['sand', 'ทราย'], ['swamp', 'หนองน้ำ']].map(([b, n]) => battle(b, 'สนามรบ' + n, '&biome=' + b)), battle('pass', 'สนามรบช่องเขา', '&scene=convoyPass'), battle('festival', 'สนามรบงานเทศกาล', '&scene=festivalRaid'), WORLD]
   };
   let frame = null, stopped = false, report = null;
