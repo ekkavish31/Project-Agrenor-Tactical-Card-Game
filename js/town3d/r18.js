@@ -7,6 +7,7 @@
 // Layouts: js/town3d/layouts/fernvale-r18-*.json · models: assets/village-town/3d-r18 (tools/buildings/fernvale-r18d/publish.py).
 // Everything is laid from a fixed seed, so the town looks the same at every visit.
 import { thinFoliage } from './scene.js';
+import { run, ease } from './ease.js';
 import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
 import { realmLook, groundShader, lotMasks, layYards, plantWild, isWorn, courtDist } from './realm-ground.js';   // the other towns' own ground and plants
@@ -93,12 +94,13 @@ function materials(MODELS){
   const old=o.material,m=old.clone();m.onBeforeCompile=old.onBeforeCompile;m.customProgramCacheKey=()=>old.customProgramCacheKey()+'|conifer';m.color.setRGB(1.75,1.62,1.3);o.material=m});
 }
 
-function dress({S,L,MODELS,info,W:blockers,ground,low=false,roofMoss=true}){
+// v98.1656 · dress: all at once · dressEased: the same in slices, the page stays awake (js/town3d/ease.js)
+function* dressSteps({S,L,MODELS,info,W:blockers,ground,low=false,roofMoss=true}){
 let s17=0x7398ab5d;
 const rnd=()=>{s17^=s17<<13;s17^=s17>>>17;s17^=s17<<5;return(s17>>>0)/4294967296};
 const rand=(a,b)=>a+(b-a)*rnd(),choose=a=>a[Math.floor(rnd()*a.length)],mix=(a,b,t)=>a+(b-a)*t;
 const HALF=L.half-1,[PX0,PX1,PZ0,PZ1]=[-HALF,HALF,-HALF,HALF],KEEP=(low?.28:1)*(L.ground==='snow'?.10:L.ground==='rock'?.55:1);   // KEEP: share of the small grass that phones get
-for(const o of S.children){
+yield;for(const o of S.children){yield;
  if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(...(LOOK?LOOK.road:[.45,.42,.35]));o.material.polygonOffset=false;o.material.needsUpdate=true}
  if(o.name==='roads-kerb'){o.material.color.setRGB(...(LOOK?LOOK.kerb:[.50,.45,.36]));clayWalls(THREE,o.material,{lean:0,lump:.8})}
  if(o.name==='roads-dirt'||o.name==='roads-square')o.visible=false;   // the ground shader draws the lanes, set stones the square
@@ -110,8 +112,8 @@ const dirtSegs=[];for(const o of L.roads)if(o.type==='dirt'){const q=o.pts.filte
 const SPAN=2*L.half,MN=low?1024:2048;let md=new Uint8Array(MN*MN*4).fill(255);
 const lay=(ch,x0,x1,z0,z1,fn)=>{const c=v=>Math.max(0,Math.min(MN-1,Math.floor((v/SPAN+.5)*MN)));for(let j=c(z0-1);j<=c(z1+1);j++)for(let i=c(x0-1);i<=c(x1+1);i++){const k=(j*MN+i)*4+ch,d=Math.max(0,Math.min(255,(fn(((i+.5)/MN-.5)*SPAN,((j+.5)/MN-.5)*SPAN)+1.6)*100));if(d<md[k])md[k]=d}};
 const layBox=(ch,f)=>{const [u,v]=f.ax,[a,b]=f.h,[cx,cz]=f.c,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b;if(isWorn(f)){lay(ch,cx-ex-2,cx+ex+2,cz-ez-2,cz+ez+2,(x,z)=>courtDist(f,x,z));return}lay(ch,cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>Math.max(Math.abs((x-cx)*u[0]+(z-cz)*u[1])-a,Math.abs((x-cx)*v[0]+(z-cz)*v[1])-b))};
-for(const f of L.fields)if(!f.tiles)layBox(0,f);for(const f of L.lots)if(f.surf==='earth')layBox(1,f);for(const f of gravelLots)layBox(2,f);
-for(const [a,b,w] of dirtSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(3,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
+yield;for(const f of L.fields)if(!f.tiles)layBox(0,f);for(const f of L.lots)if(f.surf==='earth')layBox(1,f);for(const f of gravelLots)layBox(2,f);
+yield;for(const [a,b,w] of dirtSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(3,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const masks=new THREE.DataTexture(md,MN,MN,THREE.RGBAFormat);masks.magFilter=masks.minFilter=THREE.LinearFilter;masks.needsUpdate=true;
 let lots2=null;if(LOOK){md=new Uint8Array(MN*MN*4).fill(255);lotMasks(L,layBox);
  if(LOOK.land==='snow')for(const o of L.roads){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1),w=o.w/2;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(2,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}}
@@ -258,15 +260,15 @@ const SQ=L.square||null;if(SQ)pavedLots.push({c:SQ.c,h:SQ.h,ax:[[1,0],[0,1]],sur
 const inRing=(x,z,g=0)=>!!SQ&&Math.hypot(x-SQ.c[0],z-SQ.c[1])<SQ.r+g;
 // signed distance to the nearest paving (< 0 on it). Looked up per 4 m cell; farther than 2 m reads as 9.
 const near=new Map(),nk=(i,j)=>i*1000+j,file=(x0,x1,z0,z1,fn)=>{for(let i=Math.floor((x0-2)/4);i<=Math.floor((x1+2)/4);i++)for(let j=Math.floor((z0-2)/4);j<=Math.floor((z1+2)/4);j++){const k=nk(i,j);(near.get(k)||near.set(k,[]).get(k)).push(fn)}};
-for(const f of pavedLots){const [u,v]=f.ax,[a,b]=f.h,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b,[cx,cz]=f.c;file(cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>{const dx=x-cx,dz=z-cz;return Math.max(Math.abs(dx*u[0]+dz*u[1])-a,Math.abs(dx*v[0]+dz*v[1])-b)})}
-for(const [a,b,w] of pavedSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;file(Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
+yield;for(const f of pavedLots){const [u,v]=f.ax,[a,b]=f.h,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b,[cx,cz]=f.c;file(cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>{const dx=x-cx,dz=z-cz;return Math.max(Math.abs(dx*u[0]+dz*u[1])-a,Math.abs(dx*v[0]+dz*v[1])-b)})}
+yield;for(const [a,b,w] of pavedSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;file(Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const roadDist=(x,z)=>{let m=9;for(const fn of near.get(nk(Math.floor(x/4),Math.floor(z/4)))||[]){const d=fn(x,z);if(d<m)m=d}return m};
 const step=.48,seeds=new Map(),key=(i,j)=>i+','+j;
 const PAVE=L.scape?L.half+14:HALF;   // a drawn town's roads run on to the edge of the ground
-for(let j=Math.floor(-PAVE/step);j<=PAVE/step;j++)for(let i=Math.floor(-PAVE/step);i<=PAVE/step;i++){
+yield;for(let j=Math.floor(-PAVE/step);j<=PAVE/step;j++)for(let i=Math.floor(-PAVE/step);i<=PAVE/step;i++){yield;
  const x=i*step+rand(-.17,.17),z=j*step+rand(-.17,.17);if(roadDist(x,z)<.95)seeds.set(key(i,j),[x,z,i,j]);
 }
-for(const [x,z,i,j] of seeds.values()){
+yield;for(const [x,z,i,j] of seeds.values()){yield;
  if(roadDist(x,z)>-.10||inRing(x,z,.16)||blockers.hit(x,z,.03))continue;
  let poly=[[x-.75,z-.75],[x+.75,z-.75],[x+.75,z+.75],[x-.75,z+.75]];
  for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){
@@ -284,7 +286,7 @@ if(SQ){const [cx,cz]=SQ.c;let r=4.3;
   r+=w;});
 }
 // R18 individually set warm clay bricks on original brick lot, same blocker mask and original axes.
-for(const f of L.lots.filter(f=>f.surf==='brick')){
+yield;for(const f of L.lots.filter(f=>f.surf==='brick')){yield;
  const [cx,cz]=f.c,[w,d]=f.h,[u,v]=f.ax;
  const loc=(x,z,y)=>[cx+u[0]*x+v[0]*z,y,cz+u[1]*x+v[1]*z];
  let row=0;for(let z=-d+.145;z<d-.12;z+=.30,row++){
@@ -322,7 +324,7 @@ function vineyard(f,loc,a,b){
     for(let k=0;k<4;k++){const [m,n]=t[k],[o,e]=t[(k+1)%4],A=[q[0]+m,q[1]+h,q[2]+n],B=[q[0]+o,q[1]+h,q[2]+e];greenGeo.tri(B,A,[q[0],q[1],q[2]],c.map(v=>v*(1-.12*k)));greenGeo.tri(A,B,[q[0],q[1]+h*1.25,q[2]],c.map(v=>v*1.2))}}
   }}
 }
-for(const f of fields){
+yield;for(const f of fields){yield;
  if(f.tiles)continue;   // the home farm's own tiles (farm3d.js)
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax;
  const loc=(x,z,y)=>[cx+u[0]*x+v[0]*z,y,cz+u[1]*x+v[1]*z];
@@ -351,7 +353,7 @@ if(LOOK)layYards({L,look:LOOK,blockers,roadDist,pavingStone,rnd,choose});
 stoneGeo.mesh(stoneMat,'r18-paving',false);
 const inField=(x,z,g)=>fields.some(f=>{const d=[x-f.c[0],z-f.c[1]];return Math.abs(d[0]*f.ax[0][0]+d[1]*f.ax[0][1])<f.h[0]+g&&Math.abs(d[0]*f.ax[1][0]+d[1]*f.ax[1][1])<f.h[1]+g});
 // ---- planted beds along the plot edges (L.beds): a low mound of soil, a rim of small stones, leaves behind, drifts of flowers in front
-for(const f of L.beds||[]){
+yield;for(const f of L.beds||[]){yield;
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax,loc=(p,q)=>[cx+u[0]*p+v[0]*q,cz+u[1]*p+v[1]*q],soil=new THREE.Color(0x6b523b).toArray();
  const nx=Math.max(3,Math.round(a/.22)),nz=5,H=[];for(let i=0;i<=nx;i++){H.push([]);for(let j=0;j<=nz;j++){const s=2*i/nx-1,t=2*j/nz-1,rim=Math.max(Math.abs(s)**(a/b*2.2),Math.abs(t)**2.4);H[i].push([...loc(s*a,t*b*(1-.28*Math.abs(s)**(a/b*3))),.012+.11*Math.max(0,1-rim)*rand(.75,1.2)])}}
  const P=q=>[q[0],q[2],q[1]],uv=q=>[q[0]/1.1,q[1]/1.1];
@@ -373,7 +375,7 @@ for(const f of L.beds||[]){
 
 fieldGeo.mesh(soilMat,'r18-soil',false);
 // ---- growth along walls and paving edges
-for(const b of L.buildings){
+yield;for(const b of L.buildings){yield;
  const box=info[b.model];if(!box)continue;
  for(let k=0;k<100;k++){
   let a=rand(0,6.28),rx=(box.max[0]-box.min[0])*.5*(b.s||1)+rand(.3,1.1),rz=(box.max[1]-box.min[1])*.5*(b.s||1)+rand(.3,1.1);
@@ -383,7 +385,7 @@ for(const b of L.buildings){
   tuft(x,z,rand(.7,1.3));if(k%3===0)rosette(x,z,rand(.8,1.4));if(k%7===0)bloom(x,z,rand(.75,1.1));
  }
 }
-for(const [x,z] of seeds.values()){
+yield;for(const [x,z] of seeds.values()){yield;
  const d=roadDist(x,z);if(d<.10||d>.55||rnd()>.56*KEEP||blockers.hit(x,z,.20))continue;
  tuft(x,z,rand(.52,.90));if(rnd()<.28)mossClump(x,z,rand(.6,.9));
 }
@@ -402,7 +404,7 @@ const grown=LOOK?plantWild({...wildArgs,look:LOOK}):garden.on?plantWild({...wild
  }}
 // raised moss on the roofs: sampled on faces whose texture lies in the clay part of the atlas
 if(!low&&roofMoss){
-for(const b of L.buildings){
+yield;for(const b of L.buildings){yield;
  const model=MODELS[b.model];if(!model)continue;model.updateMatrixWorld(true);
  const A=b.rot||0,sc=b.s||1;
  model.traverse(o=>{
@@ -427,7 +429,7 @@ for(const b of L.buildings){
 roofGeo.mesh(plantMat,'r18-roof-moss',false);
 }
 // ---- lawns, and ankle-high growth over the abandoned farm
-for(let k=0;k<Math.round(4*HALF*HALF/16*KEEP);k++){
+yield;for(let k=0;k<Math.round(4*HALF*HALF/16*KEEP);k++){yield;
  const x=rand(PX0,PX1),z=rand(PZ0,PZ1);if(roadDist(x,z)<1.25||blockers.hit(x,z,.55)||inField(x,z,.55)||Math.sin(x*.7+z*.23)*Math.cos(z*.55)<.25)continue;
  for(let i=0;i<4;i++){const xx=x+rand(-.38,.38),zz=z+rand(-.38,.38);tuft(xx,zz,rand(.6,1.2));if(i===0&&rnd()<.32)bloom(xx,zz,.82)}
 }
@@ -436,8 +438,8 @@ if(L.farm?.state==='wild'){const [[X0,Z0],[X1,Z1]]=L.farm.fence;for(let k=0;k<52
 greenGeo.mesh(plantMat,'r18-green',false);flowerGeo.mesh(plantMat,'r18-flowers',false);
 // ---- small stones: bed rims, gravel lots, lanes
 const pebbles=[...borderStones,...extraStones];
-for(const f of gravelLots){const [a,b]=f.h,[u,v]=f.ax;const worn=isWorn(f),A=a+(worn?2:0),B=b+(worn?2:0);for(let i=0;i<a*b*28*KEEP;i++){const x=rand(-A,A),z=rand(-B,B),X=f.c[0]+u[0]*x+v[0]*z,Z=f.c[1]+u[1]*x+v[1]*z,e=worn?courtDist(f,X,Z):-1;if(e>.5)continue;if(worn&&e>-1&&i%5===0&&roadDist(X,Z)>.4&&!blockers.hit(X,Z,.2)){pebbles.push([X,Z,rand(.08,.2),rand(.7,1.3)]);continue}if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.03))pebbles.push([X,Z,rand(.035,.085),rand(.7,1.3)])}}
-for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i=0;i<n*5*KEEP;i++){const t=rnd(),off=(rnd()<.5?-1:1)*w*Math.sqrt(rand(.25,1.35)),X=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/n*off,Z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/n*off;if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.05))pebbles.push([X,Z,rand(.03,.11),rand(.6,1.3)])}}
+yield;for(const f of gravelLots){const [a,b]=f.h,[u,v]=f.ax;const worn=isWorn(f),A=a+(worn?2:0),B=b+(worn?2:0);for(let i=0;i<a*b*28*KEEP;i++){const x=rand(-A,A),z=rand(-B,B),X=f.c[0]+u[0]*x+v[0]*z,Z=f.c[1]+u[1]*x+v[1]*z,e=worn?courtDist(f,X,Z):-1;if(e>.5)continue;if(worn&&e>-1&&i%5===0&&roadDist(X,Z)>.4&&!blockers.hit(X,Z,.2)){pebbles.push([X,Z,rand(.08,.2),rand(.7,1.3)]);continue}if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.03))pebbles.push([X,Z,rand(.035,.085),rand(.7,1.3)])}}
+yield;for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i=0;i<n*5*KEEP;i++){const t=rnd(),off=(rnd()<.5?-1:1)*w*Math.sqrt(rand(.25,1.35)),X=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/n*off,Z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/n*off;if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.05))pebbles.push([X,Z,rand(.03,.11),rand(.6,1.3)])}}
 {const cells=new Map(),geo=new THREE.DodecahedronGeometry(1,0),mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),d=new THREE.Object3D(),tones=[0x908066,0xada18a,0x79796a,0x9e987d].map(c=>new THREE.Color(c));
  for(const p of pebbles){const k=Math.floor(p[0]/24)*1000+Math.floor(p[1]/24);(cells.get(k)||cells.set(k,[]).get(k)).push(p)}
  for(const list of cells.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,z,r,sc],i)=>{d.position.set(x,r*.25,z);d.scale.set(r,r*.5,r*sc);d.rotation.set(rand(-.2,.2),rand(0,6.283),rand(-.2,.2));d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,choose(tones))});m.name='r18-pebbles';m.receiveShadow=true;m.computeBoundingSphere();S.add(m)}}
@@ -447,5 +449,5 @@ return {grown,soil:soilMat,tris:S.children.reduce((n,o)=>n+(/^r18-/.test(o.name)
 }
 
 const sky=makeSky(THREE);   // js/town3d/sky.js
-return {materials,dress,sky};
+return {materials,dress:o=>run(dressSteps(o)),dressEased:o=>ease(dressSteps(o)),sky};
 }

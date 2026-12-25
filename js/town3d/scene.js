@@ -7,7 +7,8 @@
 
 import { isWorn, courtDist } from './realm-ground.js';
 import { buildRoads } from './roads3d.js';
-import { isClay, unpackClay } from './clay-pack.js';
+import { isClay, clayAway } from './clay-pack.js';
+import { run, ease } from './ease.js';
 import { openGlb } from '../glb-pack.js';
 import { get3d } from './fetch3d.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
@@ -40,7 +41,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress, { 
     const once = async fresh => {
       const [buf, s] = await Promise.all([bytes(glb, fresh), site ? get3d(site, { as: 'json', optional: true, fresh }) : null]);   // a model may have no site file
       if (isClay(buf)) {   // packed clay (js/town3d/clay-pack.js); its cloth faces have numbers of their own
-        const waves = (s?.fx || []).filter(o => o.type === 'cloth' && o.faces), { mesh, cloth } = unpackClay(THREE, buf, waves.length > 0);
+        const waves = (s?.fx || []).filter(o => o.type === 'cloth' && o.faces), { mesh, cloth } = await clayAway(THREE, buf, waves.length > 0);
         waves.forEach((o, i) => { if (cloth[i]) o.faces = cloth[i]; else delete o.faces }); MODELS[n] = new THREE.Group().add(mesh); MODELS[n].userData.clayPieces = true;
       } else MODELS[n] = (await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1))).scene;
       if (s) MODELS[n].userData.site = s;
@@ -140,7 +141,9 @@ if (vCard > 0.5 && vCard < 1.5) {   // a card that keeps its shape (fallen leaf,
 }
 
 // ---- ground texture + every placed model. opt: { N (texture size), seed }
-export function buildTown(THREE, S, L, MODELS, opt = {}) {
+// buildTown: all at once · buildTownEased: the same town, but the page stays awake while it is made (js/town3d/ease.js)
+export const buildTown = (...a) => run(townSteps(...a)), buildTownEased = (...a) => ease(townSteps(...a));
+function* townSteps(THREE, S, L, MODELS, opt = {}) {
   const HALF = L.half + 16, N = opt.N || 4096, seed = opt.seed || 1;
   const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   const px = v => (v + HALF) / (2 * HALF) * N, PM = N / (2 * HALF);
@@ -158,10 +161,11 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   g.globalAlpha = 1;
   const patchOver = GD ? paintGrass(g, N, px, PM, rnd, D) : null;   // patches of darker / drier / lusher grass, bare earth, clover, flower drifts
   const stroke = (pts, w, col, a = 1, blur = 0) => { g.save(); g.globalAlpha = a; g.filter = blur ? `blur(${blur * sc}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * PM; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); g.restore() };
-  const stones = (pts, w, cols, size, dens) => {
+  yield;
+  const stones = function* (pts, w, cols, size, dens) {
     for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], Ln = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!Ln) continue; const n = [-(b[1] - a[1]) / Ln, (b[0] - a[0]) / Ln];
-      for (let k = 0; k < Ln * dens * w; k++) { const t = rnd(), u = (rnd() - 0.5) * w * 0.92, x = a[0] + (b[0] - a[0]) * t + n[0] * u, z = a[1] + (b[1] - a[1]) * t + n[1] * u;
-        g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.beginPath(); g.ellipse(px(x), px(z), size * PM * (0.7 + rnd() * 0.5), size * PM * (0.55 + rnd() * 0.4), rnd() * 3, 0, 7); g.fill() } }
+      for (let k = 0; k < Ln * dens * w; k++) { if (k % 300 === 299) yield; const t = rnd(), u = (rnd() - 0.5) * w * 0.92, x = a[0] + (b[0] - a[0]) * t + n[0] * u, z = a[1] + (b[1] - a[1]) * t + n[1] * u;
+        g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.beginPath(); g.ellipse(px(x), px(z), size * PM * (0.7 + rnd() * 0.5), size * PM * (0.55 + rnd() * 0.4), rnd() * 3, 0, 7); g.fill() } yield }
   };
   const box = (o, fill) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const x = c[0] + u[0] * h[0] * a + v[0] * h[1] * b, z = c[1] + u[1] * h[0] * a + v[1] * h[1] * b; i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z)) }); g.closePath(); g.fillStyle = fill; g.fill() };
   const rows = (o, step, w, col, a) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * PM; for (let t = -h[1] + step / 2; t < h[1]; t += step) { g.beginPath(); for (const e of [-1, 1]) { const x = c[0] + u[0] * h[0] * e * 0.96 + v[0] * t, z = c[1] + u[1] * h[0] * e * 0.96 + v[1] * t; e < 0 ? g.moveTo(px(x), px(z)) : g.lineTo(px(x), px(z)) } g.stroke() } g.restore() };
@@ -171,22 +175,23 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
     rows(F, 0.9, 0.38, { wheat: '#d6bf68', green: '#86b048', soil: '#5f4329', vine: '#75603f' }[F.crop], 0.8);
   }
   if (GD) paintWear(g, px, PM, rnd, D, F, L);   // worn earth round building bases and along road verges (paved lots and paths cover it)
+  yield;
   const LP = lotPainter(g, px, PM, rnd, patchOver);
-  for (const T of L.lots || []) { LP.surf(T, T.surf); if (T.apron) LP.surf({ ...T.apron, ax: T.ax }, T.apron.surf) }   // land plots: yard surface, front strip
+  for (const T of L.lots || []) { yield* LP.surf(T, T.surf); if (T.apron) yield* LP.surf({ ...T.apron, ax: T.ax }, T.apron.surf) }   // land plots: yard surface, front strip
   for (const P of L.plots || []) {   // back gardens: mown lawn, or dug soil under the beds
     box(P, P.kind === 'veg' ? '#6d5236' : P.kind === 'yard' ? '#8f8058' : '#7fa04a');
     if (P.kind === 'orchard' || P.kind === 'flower') rows(P, 0.7, 0.25, '#8aac52', 0.5);
   }
   for (const T of L.lots || []) LP.edge(T);   // lot edges over the gardens, under the footpaths
   for (const p of L.paths) {   // footpaths under the roads, so their ends tuck under the road edge (a lot's path has its own material)
-    if (p.mat && LP.path(p)) continue;
-    stroke(p.pts, p.w + 0.7, '#6d7a3c', 0.5, 5); stroke(p.pts, p.w, '#b39a70', 0.95, 2); stones(p.pts, p.w * 0.8, ['#c2ab84', '#a18660'], 0.14, 3) }
+    yield; if (p.mat && (yield* LP.path(p))) continue;
+    stroke(p.pts, p.w + 0.7, '#6d7a3c', 0.5, 5); stroke(p.pts, p.w, '#b39a70', 0.95, 2); yield* stones(p.pts, p.w * 0.8, ['#c2ab84', '#a18660'], 0.14, 3) }
   for (const r of L.roads) stroke(r.pts, r.w + 1.8, '#5d6b33', 0.45, 10);   // trodden grass edge
   for (const r of L.roads) stroke(r.pts, r.w + 0.6, r.type === 'cobble' ? '#9c8a6a' : '#9a7e55', 0.9, 6);
   const side = (r, k) => r.pts.map((p, i, a) => { const q = a[Math.min(i + 1, a.length - 1)], o = a[Math.max(i - 1, 0)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [p[0] - (q[1] - o[1]) / l * k, p[1] + (q[0] - o[0]) / l * k] });
   for (const r of L.roads) {
-    if (r.type === 'cobble') { stroke(r.pts, r.w, '#a8977a'); stones(r.pts, r.w, ['#b9a888', '#a08d6e', '#c4b496', '#8f7d61', '#b0a084'], 0.17, 9) }
-    else { stroke(r.pts, r.w, '#ad9067'); stones(r.pts, r.w, ['#9b7f57', '#bca27a', '#8d7350'], 0.09, 5); for (const s of [-1, 1]) stroke(side(r, s * r.w * 0.24), 0.35, '#8a6f4a', 0.55, 2) }
+    if (r.type === 'cobble') { stroke(r.pts, r.w, '#a8977a'); yield* stones(r.pts, r.w, ['#b9a888', '#a08d6e', '#c4b496', '#8f7d61', '#b0a084'], 0.17, 9) }
+    else { stroke(r.pts, r.w, '#ad9067'); yield* stones(r.pts, r.w, ['#9b7f57', '#bca27a', '#8d7350'], 0.09, 5); for (const s of [-1, 1]) stroke(side(r, s * r.w * 0.24), 0.35, '#8a6f4a', 0.55, 2) }
   }
   for (const r of L.roads) for (const sd of [-1, 1]) stroke(side(r, sd * r.w / 2), 0.28, r.type === 'cobble' ? '#7d7062' : '#8a7553', 0.85);   // kerb keeps the street line crisp
   // v98.1530 · each town's plaza has its own paving round its fountain (js/town3d/fountains.js: pave, edge)
@@ -210,8 +215,8 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   if (PV.ring) { g.strokeStyle = PV.ring; g.lineWidth = 0.35 * PM; g.beginPath(); g.arc(c0, c0, 6.4 * PM, 0, 7); g.stroke() }
   g.restore();
   g.strokeStyle = L.plaza.edge || PV.edge; g.lineWidth = 0.32 * PM; g.beginPath(); if (sq) g.rect(c0 - pr, c0 - pr, 2 * pr, 2 * pr); else g.arc(c0, c0, pr, 0, 7); g.stroke();
-  opt.paint?.(g, px, PM);   // river beds and rock floors (scape.js)
-  if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
+  yield; opt.paint?.(g, px, PM);   // river beds and rock floors (scape.js)
+  yield; if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
@@ -219,10 +224,10 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; far.name = 'far'; S.add(far) }
 
   // 3D road surfaces over the painted ground (js/town3d/roads3d.js, 18 Dec 2026): relief cobbles + kerbs, dirt lanes, flagstones
-  let draws = 0;
+  let draws = 0; yield;
   if (opt.roads3d !== false) draws += buildRoads(THREE, S, L, { size: N >= 4096 ? 1024 : 512 }).draws;
 
-  if (GD) draws += buildTufts(THREE, S, L, F, D, offTiles(L, grassMask(cv, HALF, F)), rnd, { max: opt.tufts ?? (N >= 4096 ? 9000 : 4500), clumps: N >= 4096 ? 700 : 350 }).draws;   // 3D grass tufts, one draw
+  yield; if (GD) draws += buildTufts(THREE, S, L, F, D, offTiles(L, grassMask(cv, HALF, F)), rnd, { max: opt.tufts ?? (N >= 4096 ? 9000 : 4500), clumps: N >= 4096 ? 700 : 350 }).draws;   // 3D grass tufts, one draw
 
   // ---- every placement, grouped by model → instanced meshes
   // grouped by model and by a 24 m ground cell, so the camera skips the cells it cannot see (a walk view shows a few)
@@ -237,7 +242,7 @@ export function buildTown(THREE, S, L, MODELS, opt = {}) {
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
   // v98.1523 · phones (opt.foliage < 1): trees keep that share of their leaf cards, each a little bigger, so a crown stays full with far fewer triangles
   if (opt.foliage < 1) for (const n of new Set([...byModel.keys()].map(k => k.split('|')[0]))) if (/^tree-/.test(n)) MODELS[n].traverse(o => { if (o.isMesh) thinFoliage(o.geometry, opt.foliage) });
-  for (const [k, list] of byModel) {
+  for (const [k, list] of byModel) { yield;
     const root = MODELS[k.split('|')[0]]; root.updateMatrixWorld(true);
     const P = list.map(([x, z, a, s, y]) => new THREE.Matrix4().compose(V.set(x, y || 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s, s, s)));
     root.traverse(o => {
@@ -369,7 +374,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
   const wander = o => { const [u, v] = o.ax, ex = Math.abs(u[0]) * o.h[0] + Math.abs(v[0]) * o.h[1] + 2.4, ez = Math.abs(u[1]) * o.h[0] + Math.abs(v[1]) * o.h[1] + 2.4, st = .25; g.beginPath();
     for (let z = o.c[1] - ez; z < o.c[1] + ez; z += st) { let from = null; for (let x = o.c[0] - ex; x <= o.c[0] + ex + st; x += st) { const on = x <= o.c[0] + ex && courtDist(o, x + st / 2, z + st / 2) < 0; if (on) from ??= x; else if (from != null) { g.rect(px(from), px(z), px(x) - px(from), px(z + st) - px(z)); from = null } } } };
   const pickc = l => l[Math.floor(rnd() * l.length)];
-  function surf(o, name) {
+  function* surf(o, name) {
     const F = frame(o), [hu, hv] = F.h; if (hu < 0.05 || hv < 0.05) return;
     const worn = isWorn(o) && o.surf === name;
     g.save(); worn ? wander(o) : clip(F); g.clip();
@@ -378,7 +383,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
       const area = 4 * hu * hv;
       if (pat === 'stripe') { for (let b = -hv, k = 0; b < hv; b += 0.8, k++) { g.globalAlpha = 0.6; g.fillStyle = tints[k % 2]; quad(F, -hu, b, hu, b + 0.8); g.fill() } g.globalAlpha = 1 }
       const dots = pat === 'pebble' ? 70 : pat === 'flowers' ? 26 : 30;
-      for (let i = 0; i < area * dots; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillStyle = pickc(tints); g.globalAlpha = pat === 'drift' ? 0.35 : 0.8;
+      for (let i = 0; i < area * dots; i++) { if (i % 300 === 299) yield; const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillStyle = pickc(tints); g.globalAlpha = pat === 'drift' ? 0.35 : 0.8;
         const r = (pat === 'pebble' ? 0.05 + rnd() * 0.05 : pat === 'drift' ? 0.2 + rnd() * 0.4 : 0.04 + rnd() * 0.04) * PM; g.beginPath(); g.ellipse(x, y, r, r * 0.75, rnd() * 3, 0, 7); g.fill() }
       if (patchOver && (name === 'lawn' || name === 'meadow' || name === 'dry')) patchOver(name === 'lawn' ? 0.5 : 0.8);   // ground3d.js: the town's grass patches run on through the lot
       if (pat === 'flowers') for (let i = 0; i < area * 5; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.globalAlpha = 0.95; g.fillStyle = pickc(['#f4f0e0', '#f1d24a', '#c48ad8', '#e8889a']); g.beginPath(); g.arc(x, y, 0.06 * PM, 0, 7); g.fill() }
@@ -386,7 +391,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
     } else if (LAID[name]) {
       const T = LAID[name], [sw, sd] = T.size; g.fillStyle = T.joint; g.fill();
       const gap = Math.max(0.03, 1.2 / PM);   // joints at least ~1 px
-      for (let b = -hv, row = 0; b < hv; row++) {
+      for (let b = -hv, row = 0; b < hv; row++) { yield;
         const d = T.rand ? sd * (0.8 + rnd() * 0.45) : sd;
         let a = -hu - (T.bond || T.rand ? (row % 2) * sw * 0.5 + (T.rand ? rnd() * sw * 0.3 : 0) : 0), col = 0;
         while (a < hu) {
@@ -425,7 +430,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
     g.restore();
   }
   // footpath in its lot's material: a border, then slabs / bricks / tiles / stepping stones across its width
-  function path(p) {
+  function* path(p) {
     const m = p.mat, w = p.w; if (!m) return false;
     for (let i = 1; i < p.pts.length; i++) {
       const a = p.pts[i - 1], b = p.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) continue;
@@ -434,7 +439,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
           g.fillStyle = '#3a3628'; g.globalAlpha = 0.35; g.beginPath(); g.ellipse(x + 1, y + 1.5, 0.3 * PM, 0.24 * PM, 0, 0, 7); g.fill(); g.globalAlpha = 1;
           g.fillStyle = pickc(['#c3b9a2', '#b0a68f', '#cfc6b0']); g.beginPath(); g.ellipse(x, y, 0.3 * PM, 0.24 * PM, rnd() * 3, 0, 7); g.fill() } continue }
       g.save(); g.globalAlpha = 0.45; g.strokeStyle = '#3e4426'; g.lineWidth = (w + 0.3) * PM; g.lineCap = 'round'; g.beginPath(); g.moveTo(px(a[0]), px(a[1])); g.lineTo(px(b[0]), px(b[1])); g.stroke(); g.restore();
-      surf(o, LAID[m] || LOOSE[m] ? m : 'gravel');
+      yield* surf(o, LAID[m] || LOOSE[m] ? m : 'gravel');
     }
     return true;
   }
