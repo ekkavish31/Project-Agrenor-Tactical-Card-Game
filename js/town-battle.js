@@ -1140,11 +1140,11 @@
   function settle(u, since = Infinity) {
     if (u.side === 'hero' && u.hp > 0 && !u.walking && !st.outcome && ['strike', 'guard'].includes(u.pose)) {
       const t = now(); let until = t + 450; for (const e of effects) if (e.by === u || !e.by && e.start >= since) until = Math.max(until, e.start + e.duration);
-      u._hold = { pose: u.pose, dir: u.dir, act: u._act?.kind === 'cast' ? { ...u._act } : null, until: Math.min(until, t + 4500) };
+      u._keep = { pose: u.pose, dir: u.dir, act: u._act?.kind === 'cast' ? { ...u._act } : null, until: Math.min(until, t + 4500) };
     }
     u.pose = 'idle';
   }
-  const holding = u => { const H = u._hold; if (H && (now() >= H.until || u.hp <= 0 || u.walking || u._act || u.pose && u.pose !== 'idle')) u._hold = null; return u._hold || null };
+  const holding = u => { const H = u._keep; if (H && (now() >= H.until || u.hp <= 0 || u.walking || u._act || u.pose && u.pose !== 'idle')) u._keep = null; return u._keep || null };
   /* v98.958 · a monster's attack reads idle → CHARGE (windup held, body trembles and squats, a gold ring fills) → strike: every monster attack now has that visible build-up
      (650 ms · 800 ms when it is a full cut-scene hit · 900 ms for a boss or a hit of 20+), never shorter than the monster's own windup clip. */
   const isBlackFire = u => u?.side === 'monster' && u.kind === 'byrexael';   /* v98.1603 · the black dragon breathes black fire: js/vfx-gl.js blackFire */
