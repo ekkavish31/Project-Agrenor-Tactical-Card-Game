@@ -133,7 +133,7 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/card-face.css'); loadCss('css/battle-hud-art.css'); loadCss('css/battle-leather.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-blast-gl.js': 'BlastGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
@@ -427,7 +427,7 @@
   function SPD() { const t = performance.now(); if (t - spdAt > 500) { spdAt = t; let v = 1; try { v = +window.WorldState?.game?.()?.village?.settings?.speed || 1 } catch (e) { } try { const q = +Q.get('speed'); if (q > 0) v = q } catch (e) { } try { const d = +window.top.__devBattleSpeed?.(); if (d > 0) v = d } catch (e) { } spdV = Math.max(.5, Math.min(3, v)) } return spdV }
   let gc = 0, gl = performance.now(), stopTo = 0;
   function now() { const t = performance.now(); if (t < stopTo) { gl = t; return gc } gc += (t - gl) * SPD(); gl = t; return gc }
-  function hitStop(ms) { if (!CINE) return; const t = performance.now(); if (t < stopTo) return; now(); stopTo = t + ms / SPD() }
+  function hitStop(ms) { if (!CINE || !ms) return; const t = performance.now(), to = t + ms / SPD(); now(); if (to > stopTo) stopTo = to }   /* v98.1652 · two reasons to hold the same moment: the longer one counts */
   function bars(on) {
     let top = document.getElementById('fbLbTop'), bot = document.getElementById('fbLbBot');
     if (!top) { for (const id of ['fbLbTop', 'fbLbBot']) { const d = document.createElement('div'); d.id = id; d.className = 'fb-lb'; document.body.append(d) } top = document.getElementById('fbLbTop'); bot = document.getElementById('fbLbBot') }
@@ -1833,13 +1833,23 @@
     const sp = SPECIAL_ART[kind], c = sp ? sp[1] + (1 - sp[1]) * (K?.contactOf?.(sp[0], false) ?? .12) : K?.contactOf ? K.contactOf(kind, travel) : .3;
     return Math.round(dur * Math.max(0, Math.min(1, c)));
   }
+  /* v98.1652 · THE WEIGHT OF A HIT that is not on the picture: sound, the shaking of the field, the held moment, the light on the edge of the screen. All of it grows with the level of the spell (js/vfx-blast-gl.js level), never with the element. */
+  const HIT_GAIN = [0, .24, .42, .66, .86, 1.12], HIT_SHAKE = [null, [3, 160], [7, 260], [14, 430], [21, 640], [30, 940]], HIT_HOLD = [0, 0, 60, 130, 180, 240], HIT_EDGE = [0, 0, 0, .10, .18, .28];
+  function strikeWeight(kind, to, from, o, tm, hitMs) {
+    const blade = KFX_MELEE.has(kind), lv = blade || kind === 'shield' || kind === 'parry' || kind === 'heal' ? 0 : window.BlastGL?.level({ kind, level: o.level }) || 0, own = window.SigGL?.has(kind);
+    if (!lv || !tm.cast && !own) return; const key = own ? window.BlastGL.OWN[kind]?.[0] : kind, name = kind === 'fire' && isBlackFire(from) ? 'dark' : key, small = o.scale && o.scale < 1 ? .6 : 1;
+    if (!own) window.Sfx?.recording?.('assets/audio/sfx/vfx/lv' + lv + '.mp3', SPD(), small);   /* the weight of the level, under the element's own recording */
+    window.Sfx?.strike?.(name, hitMs / SPD(), HIT_GAIN[lv] * (own ? .7 : 1) * small, 1.08 - .035 * lv);
+    if (small < 1) return;   /* those caught by the edge of it do not shake the field again */
+    wait(hitMs).then(() => { shake(...HIT_SHAKE[lv]); hitStop(HIT_HOLD[lv]); if (CINE && HIT_EDGE[lv]) screenFlash(FXCOL[name] || '255,230,170', HIT_EDGE[lv], 260 + 60 * lv) });
+    if (tm.end) wait(tm.end).then(() => { shake(HIT_SHAKE[lv][0] * .6, 460); window.Sfx?.strike?.(name, 0, HIT_GAIN[lv] * .55, .86) });   /* a great spell closes with a second, smaller blow */
+  }
   function fx(kind, to, from, o = {}) {
     const tm = !o.duration && (from && from !== to || kind === 'heal') && window.VfxKit?.timingOf?.(kind, o.level);   /* heal: also when the healer heals himself */
     if (tm) { const rec = window.VfxKit?.soundOf?.(kind, o.level); const late = window.VfxKit?.soundWait?.(kind, o.level) || 0; if (rec && late) { recMute[kind] = now() + tm.life; wait(late).then(() => window.Sfx?.recording?.(rec, SPD())) } else if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + tm.life }   /* a look with its own timeline plays for tm.life; the fight waits only until the contact (tm.hit) */
     const dur = o.duration || (tm ? tm.life : kind === 'shield' ? 1150 : kind === 'heal' ? 900 : 650), hitMs = fxHit(kind, to, from, o);
     if (!tm && !o.duration) { const rec = window.VfxKit?.soundOf?.(kind, o.level); if (rec && window.Sfx?.recording?.(rec, SPD())) recMute[kind] = now() + dur + 250 }   /* v98.1262 · the ordinary attacks: the weapon's own recording, its strike on the same ms as the picture */
-    if (tm?.shake) window.Sfx?.recording?.('assets/audio/sfx/vfx/lv' + o.level + '.mp3', SPD());   /* the weight of the level, under the element's own recording */
-    if (tm?.shake) { wait(hitMs).then(() => shake(...tm.shake)); if (tm.end) wait(tm.end).then(() => shake(tm.shake[0] * .6, 460)) }   /* v98.1560 · a great spell shakes the field when it lands and once more when it ends */
+    if (tm) strikeWeight(kind, to, from, o, tm, hitMs);
     if (from && from !== to) { const act = duel.a; if (from === act) { duel.t = to; duel.tAt = now() } else if (to === act) { duel.t = from; duel.tAt = now() } }
     if (kind === 'heal' || kind === 'shield') { to.mood = kind === 'heal' ? 'heal' : 'guard'; to.moodUntil = now() + 1100 }
     effects.push({ kind, of: o.of, tier: o.tier, level: o.level, drop: o.drop, reducedMotion: o.reducedMotion, seed: (Math.random() * 1e6) | 0, scale: o.scale || 1, h: to._mh, color: o.color, to: { x: to.vu, y: to.vv }, from: from && from !== to ? { x: from.vu, y: from.vv } : null, by: from && from !== to ? from : null, black: kind === 'fire' && isBlackFire(from), start: now(), duration: dur });
@@ -1943,10 +1953,11 @@
       /* v98.1603 · an effect is as big as the place it stands on, like the fighters (near3d), and a weapon's blow lands on the middle of the BODY: before, both kept the flat size, so on the 3D field a cut landed at the shins (user, 24 Dec 2026) */
       const k3 = p.s || 1; if (e.h && k3 !== 1) { e.h0 ??= e.h; e.h = e.h0 * k3 }
       const hitP = BODY_FX.has(e.kind) && e.h ? { ...p, y: p.y - Math.max(-.35 * UNIT * k3, e.h * .5 - UNIT * k3 * .65) } : p;
+      if (window.VfxGL && isGL(e.kind)) window.VfxGL.mood = window.BlastGL?.mood(e) || null;   /* v98.1652 · the light of an effect spreads, by its level (js/vfx-gl.js glow) */
       g.save(); let ok = specialArt(g, e, t, p, a);
       if (!ok && HEIGHT_FX[e.kind]) { HEIGHT_FX[e.kind](g, e, t, p, a); ok = true } if (!ok) try { ok = window.BattleVFX?.draw(e, t, hitP, a, g, { w: UNIT * k3, h: UNIT * k3 / 2 }) } catch (err) { ok = false }
       if (!ok) { g.globalAlpha = 1 - t; g.strokeStyle = e.color || '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .6, Math.max(0, UNIT * (.3 + t * .6)), Math.max(0, UNIT * (.18 + t * .35)), 0, 0, 7); g.stroke() }
-      g.restore();
+      g.restore(); if (isGL(e.kind)) window.BlastGL?.draw(g, e, now - e.start, p, a, UNIT * k3); if (window.VfxGL) window.VfxGL.mood = null;
     }
   }
 
