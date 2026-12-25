@@ -862,7 +862,7 @@
       if (r.ward) { out.warded = st.units.filter(u => u.side === h.side && alive(u) && (u === h || dist(u, h) <= 1)); for (const u of out.warded) u.evade = 1 }
       if (r.aura) { const A = r.aura; out.aura = auraUnits(st, A.r); for (const u of out.aura) { if (A.heal) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + A.heal); if (u === h) out.heal = u.hp - b } if (A.amp) u.ambush = Math.max(u.ambush || 0, A.amp); if (A.cure) { delete u.sts; u.stun = 0; u.slowed = 0 } } }
       if (r.brace) { h.brace = r.brace; out.brace = r.brace }
-      if (r.blast) { out.pulled = []; for (const o of opponents(st, h)) { if (dist(o, h) > 1 || !alive(o)) continue; const from = { u: o.u, v: o.v }, o2 = {}, sv = shove(st, o, h, 1); if (sv) out.pulled.push({ unit: o, from }); else if (sv === false) { bump(st, o, o2, 6); if (o2.bump) (out.bumps ||= []).push(o2.bump) } } }
+      if (r.blast) { out.pushed = []; for (const o of opponents(st, h)) { if (dist(o, h) > 1 || !alive(o)) continue; const from = { u: o.u, v: o.v }, o2 = {}, sv = shove(st, o, h, 1); if (sv) out.pushed.push({ unit: o, from }); else if (sv === false) { bump(st, o, o2, 6); if (o2.bump) (out.bumps ||= []).push(o2.bump) } } }
       if (r.flare) { out.statuses = []; for (const o of opponents(st, h)) if (alive(o) && dist(o, h) <= r.flare) { const k2 = inflict(st, o, 'weak', 1); if (k2) out.statuses.push({ unit: o, kind: k2 }) } }
       st.log.push(h.name + ' ใช้' + name + (out.heal ? ' ฟื้น ' + out.heal : '') + (out.restore ? ' แรง +' + out.restore : '') + (out.guard ? ' ป้องกัน ' + out.guard : '') + (out.cured ? ' · รักษาสถานะ' : ''));
       return out;
