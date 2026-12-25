@@ -55,6 +55,22 @@ class Mesh:
    s.P.append(add(o,add(mul(right,i*w/2),mul(up,j*h/2))));s.N.append(nrm)
    s.T.append((cx+.25*(i+1)/2*.99+.001,cy+(1-(j+1)/2)*.99/ROWS+.0007));s.C.append(tint);s.kind.append(1)
   s.I+=[base,base+1,base+2,base,base+2,base+3]
+ def quad(s,pts,uv,cols,nrm,cell):
+  """leaf card with free corners (stem left, stem right, tip right, tip left): uv = its part of the cell (u0,v0,u1,v1; v from the stem up), one tint per corner"""
+  cx,cy=(CELL[cell]%4)*.25,(CELL[cell]//4)/ROWS;base=len(s.P);u0,v0,u1,v1=uv
+  for p,(u,v),c in zip(pts,[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],cols):
+   s.P.append(p);s.N.append(nrm);s.T.append((cx+.25*u*.99+.001,cy+(1-v)*.99/ROWS+.0007));s.C.append(c);s.kind.append(1)
+  s.I+=[base,base+1,base+2,base,base+2,base+3]
+ def ball(s,c,r,tint,nu=6,nv=4,sq=1.0):
+  """fruit: a small solid ball in one colour"""
+  uv=white_uv();base=len(s.P)
+  for j in range(nv+1):
+   for i in range(nu):
+    a,b=i/nu*tau+j*.4,j/nv*math.pi;n=(math.sin(b)*math.cos(a),math.sin(b)*math.sin(a),math.cos(b))
+    s.P.append(add(c,(n[0]*r,n[1]*r,n[2]*r*sq)));s.N.append(norm(add(n,(0,0,.25))));k=.8+.2*n[2];s.T.append(uv);s.C.append(mul(tint,k));s.kind.append(1)
+  for j in range(nv):
+   for i in range(nu):
+    a,b=base+j*nu+i,base+j*nu+(i+1)%nu;s.I+=[a,a+nu,b+nu,a,b+nu,b]
 _WHITE=None
 def white_uv():
  """uv of a solid white, opaque spot inside the snow-needles cell (snow lumps sample one texel area of it)"""
@@ -71,26 +87,24 @@ def white_uv():
   assert best,'no white spot in the snow cell'
   _WHITE=((best[0]+.5)/W,(best[1]+.5)/H)
  return _WHITE
-def snow_lump(M,c,fl,rx,ry,rz,tint=1.0):
- """flattened half-dome of snow lying on a branch: fl = branch direction (horizontal)"""
- side=norm(cross((0,0,1),fl));uv=white_uv();base=len(M.P);nu,nv=8,3
- for j in range(nv+1):
-  ph=j/nv*math.pi/2
-  for i in range(nu):
-   a=i/nu*tau;dx,dy,dz=math.cos(a)*math.cos(ph),math.sin(a)*math.cos(ph),math.sin(ph)
-   M.P.append(add(c,add(add(mul(fl,dx*rx),mul(side,dy*ry)),(0,0,dz*rz-.03))))
-   M.N.append(norm(add(add(mul(fl,dx),mul(side,dy)),(0,0,dz*1.6+.4))));M.T.append(uv);M.C.append((tint*.94,tint*.98,tint*1.08));M.kind.append(0)
- for j in range(nv):
-  for i in range(nu):
-   a,b=base+j*nu+i,base+j*nu+(i+1)%nu;c_,d=b+nu,a+nu
-   M.I+=[a,b,c_,a,c_,d]
+def snow_ridge(M,rnd,pts,w,h,tint=1.0,round_=5):
+ """snow lying along a branch: one soft ridge that follows the points, lumpy, thin at both ends (25 Dec 2026, in place of the separate egg-shaped lumps)"""
+ uv=white_uv();base=len(M.P);n=len(pts);ph=rnd.uniform(0,tau)
+ for k,p in enumerate(pts):
+  t=k/(n-1);d=norm(sub(pts[min(n-1,k+1)],pts[max(0,k-1)]));side=norm(cross(d,(0,0,1)));e=math.sin(math.pi*(.06+.9*t))**.55*(1+.24*math.sin(ph+t*11))
+  for i in range(round_):
+   a=math.pi*i/(round_-1);x,z=math.cos(a),math.sin(a)
+   M.P.append(add(p,add(mul(side,x*w*e),(0,0,z*h*e-.02))));M.N.append(norm(add(mul(side,x*.8),(0,0,z+.45))));M.T.append(uv);k_=.86+.14*z;M.C.append((tint*.95*k_,tint*.98*k_,tint*1.06*k_));M.kind.append(1)
+ for k in range(n-1):
+  for i in range(round_-1):
+   a=base+k*round_+i;M.I+=[a,a+1,a+round_+1,a,a+round_+1,a+round_]
 # ---------------------------------------------------------------- broadleaf skeleton
 def broadleaf(M,rnd,sp,origin=(0,0,0)):
  """trunk + recursive limbs; leaf clumps on the last two orders; returns the trunk radius and crown (centre, radii)"""
  H,r0=sp['trunk'],sp['r']
  LX,LY=sp.get('lean',(0,0))   # windswept trees (20 Dec 2026): trunk and crown lean downwind; 0 for every older species
  crown_c=add(origin,(LX*sp['crown_z'],LY*sp['crown_z'],sp['crown_z']));crown_r=sp['crown']
- tips=[]
+ tips=[];snowy=sp['_segs']=[]
  # roots: flared buttresses that dive into the ground
  for i in range(sp.get('roots',5)):
   a=i*tau/sp.get('roots',5)+rnd.uniform(-.3,.3);L=r0*rnd.uniform(1.5,2.3)
@@ -113,7 +127,9 @@ def broadleaf(M,rnd,sp,origin=(0,0,0)):
    # tropism: limbs bend up (or droop for old oaks) and away from the trunk axis
    d=norm(add(d,(rnd.uniform(-.18,.18),rnd.uniform(-.18,.18),sp.get('up',.08)-.05*depth)))
    nq=add(q,mul(d,L/segs));rr=r*(1-.45*(k+1)/segs)
-   v=M.limb(q,nq,r*(1-.45*k/segs),rr,sp['bark'],8 if r>.12 else 6 if r>.04 else 4,v);q=nq
+   v=M.limb(q,nq,r*(1-.45*k/segs),rr,sp['bark'],8 if r>.12 else 6 if r>.04 else 4,v)
+   if rr>.018 and d[2]<.9:snowy.append((q,nq,rr))
+   q=nq
   if depth>=sp['depth'] or r<.025:tips.append((q,d,depth));return
   if depth>=sp['depth']-1:tips.append((q,d,depth))
   kids=rnd.randint(*sp['kids'])
@@ -134,11 +150,14 @@ def broadleaf(M,rnd,sp,origin=(0,0,0)):
 # g = 0 (deep shade) … 1 (full light) picks a tint along RAMP and, for the brightest cards, the lighter twin cell.
 SUN=(-.42,-.5,.76)            # builder frame: the light comes over the lower-left (−y) face and from above, like the paintings
 RAMP={'green':((.26,.42,.5),(.7,.8,.7),(.98,.97,.66)),'warm':((.5,.42,.5),(.86,.82,.84),(1.0,.98,.9)),
- 'pink':((.62,.48,.62),(.9,.84,.9),(1.0,.98,.96)),
+ 'pink':((.70,.52,.64),(.98,.88,.93),(1.0,1.0,1.0)),
  # 20 Dec 2026 · regional variants: the same painted cells, tinted for each species (older species never use these)
  'lime':((.3,.44,.38),(.8,.88,.6),(1.0,1.0,.58)),'dark':((.2,.33,.42),(.55,.68,.6),(.84,.9,.62)),
- 'silver':((.4,.48,.52),(.78,.86,.84),(.97,1.0,.9)),'copper':((.26,.13,.2),(.46,.24,.32),(.7,.4,.42)),
- 'gold':((.6,.48,.22),(1.0,.88,.3),(1.0,.98,.42))}
+ 'silver':((.4,.48,.52),(.78,.86,.84),(.97,1.0,.9)),'copper':((.40,.26,.36),(.62,.42,.46),(.88,.62,.56)),
+ 'gold':((.6,.48,.22),(1.0,.88,.3),(1.0,.98,.42)),
+ # 25 Dec 2026 · for the photographed R20 cells, which carry their own light: quieter tints, near the olive of the oaks
+ 'leaf':((.40,.46,.50),(.80,.82,.74),(1.0,.98,.80)),'linden':((.36,.44,.46),(.74,.80,.62),(.98,.98,.70)),'alder':((.32,.42,.50),(.62,.72,.72),(.88,.92,.76)),
+ 'needle':((.36,.46,.54),(.74,.84,.86),(.98,1.0,.86)),'cypress':((.42,.52,.52),(.92,.98,.86),(1.0,1.0,.84)),'willow':((.36,.42,.40),(.78,.80,.66),(1.0,.98,.80))}
 LIT_CELL={'broad-green':'round-green','bush':'round-green','birch':'round-green','apple':'apple','maple':'maple','autumn':'autumn','blossom':'blossom','round-green':'round-green'}
 def ramp(sp,g):
  r=RAMP[sp.get('ramp','green')];g=max(0.,min(1.,g))
@@ -204,80 +223,92 @@ def ground_leaves(M,rnd,cell,R,n):
   b=rnd.uniform(0,tau);right=(math.cos(b),math.sin(b),0);up=(-math.sin(b),math.cos(b),0)
   t=rnd.uniform(.7,.95);M.card(c,right,up,.5,.5,cell,(t,t,t),(0,0,1),'center')
 # ---------------------------------------------------------------- conifer
-def conifer(M,rnd,sp,origin=(0,0,0)):
- H,r0,R=sp['height'],sp['r'],sp['crown']
- v=rnd.random();n=6;p=origin
- for i in range(4):
-  a=i*tau/4+rnd.uniform(-.3,.3);M.limb(add(origin,(0,0,r0*1.2)),add(origin,(math.cos(a)*r0*2.4,math.sin(a)*r0*2.4,-.1)),r0*.5,r0*.1,sp['bark'],6)
+def bough(M,rnd,sp,p0,az,L,W,droop,g0,g1,cell,snow=0,n=0):
+ """one bough: a needle spray bent along the branch, hanging in the middle and lifting at its tip, folded down a little on both sides of the twig"""
+ d=(math.cos(az),math.sin(az),0);s=(math.sin(az),-math.cos(az),0);n=n or(3 if L>1.5 else 2);fold=sp.get('fold',.30);mid=[]
+ for k in range(n+1):
+  t=k/n;mid.append(add(p0,add(mul(d,L*t*(1-.06*droop)),(0,0,L*(-droop*t+droop*.55*t*t*t+.05)))))
+ br=sp.get('paint_bright',1.0);wh=cell=='snow-needles'
+ def tint(t,k):
+  if wh:q=(.92+.08*t,.95+.05*t,1.0)
+  else:q=ramp(sp,g0+(g1-g0)*t)
+  return tuple(min(1.0,v*br*k) for v in q)
  for k in range(n):
-  q=add(origin,(rnd.uniform(-.03,.03),rnd.uniform(-.03,.03),H*(k+1)/n))
-  v=M.limb(p,q,r0*(1-.9*k/n),r0*(1-.9*(k+1)/n)+.01,sp['bark'],10,v);p=q
- z=sp['bare'];cell=sp['cell'];step=sp.get('whorl',.42)
- paint=sp.get('paint',False);pcell=sp.get('paint_cell','pine-paint');pside=sp.get('cell_side') and pcell=='pine-paint' and 'fir-paint' or pcell
- while z<H-.3:
-  t=(z-sp['bare'])/(H-sp['bare']);L=R*(1-t)**sp.get('shape',.95)*rnd.uniform(.85,1.1)+.35
-  k=rnd.randint(5,7);phase=rnd.uniform(0,tau)
+  a,b=mid[k],mid[k+1];ta,tb=k/n,(k+1)/n;along=norm(sub(b,a))
+  for sd in(-1,1):
+   j=rnd.uniform(.94,1.06);out=mul(s,sd*W/2);dz=(0,0,-W*fold);A,B=add(a,add(out,dz)),add(b,add(out,dz))
+   nr=norm(add(add(mul(s,sd*.34),mul(d,.42)),(0,0,.95)))
+   if sd<0:M.quad([A,a,b,B],(0,ta,.5,tb),[tint(ta,j),tint(ta,j),tint(tb,j),tint(tb,j)],nr,cell)
+   else:M.quad([a,A,B,b],(.5,ta,1,tb),[tint(ta,j),tint(ta,j),tint(tb,j),tint(tb,j)],nr,cell)
+ if snow:
+  q=[];N=6
+  for k in range(N):
+   t=.14+.74*k/(N-1);x=t*n;i=min(n-1,int(x));q.append(add(mid[i],mul(sub(mid[i+1],mid[i]),x-i)))
+  snow_ridge(M,rnd,q,W*.17*snow,W*.15*snow,1.0)
+ return mid
+def conifer(M,rnd,sp,origin=(0,0,0)):
+ """fir, spruce, pine: whorls of boughs like overlapping shelves, long and hanging below, short and rising near the top (R20, 25 Dec 2026)"""
+ H,r0,R=sp['height'],sp['r'],sp['crown'];v=rnd.random();n=6;p=origin
+ for i in range(5):
+  a=i*tau/5+rnd.uniform(-.3,.3);pm=add(origin,(math.cos(a)*r0*1.1,math.sin(a)*r0*1.1,r0*.5));q=M.limb(add(origin,(math.cos(a)*r0*.3,math.sin(a)*r0*.3,r0*1.9)),pm,r0*.55,r0*.32,sp['bark'],8)
+  M.limb(pm,add(origin,(math.cos(a)*r0*2.5,math.sin(a)*r0*2.5,-.08)),r0*.32,r0*.08,sp['bark'],6,q)
+ for k in range(n):
+  q=add(origin,(rnd.uniform(-.03,.03),rnd.uniform(-.03,.03),(H-.4)*(k+1)/n));v=M.limb(p,q,r0*(1-.95*k/n),r0*(1-.95*(k+1)/n)+.004,sp['bark'],12,v);p=q
+ z=sp['bare'];step=sp.get('whorl',.42);cell=sp['paint_cell'];under=sp.get('cell_side','fir-needles');snow=sp.get('snow',0);w=sp.get('bough',.62);lay=0
+ while z<H-.55:
+  t=(z-sp['bare'])/(H-sp['bare']);shelf=1+sp.get('shelf',.10)*(1 if lay%2 else -1);L=(R*(1-t)**sp.get('shape',.95)*shelf+.28)*rnd.uniform(.95,1.05)
+  k=max(5,min(9,round(5+L*1.1)));phase=lay*1.1+rnd.uniform(-.2,.2);dr=sp.get('droop',.3)*(1-t)**.6-.22*t
   for i in range(k):
-   a=phase+i*tau/k+rnd.uniform(-.25,.25);droop=sp.get('droop',.25)*(1-t)+rnd.uniform(-.05,.1)
-   d=norm((math.cos(a),math.sin(a),-droop));p0=add(origin,(0,0,z));p1=add(p0,mul(d,L))
-   M.limb(p0,p1,max(.02,r0*.35*(1-t)),.01,sp['bark'],4)
-   right=norm((-math.sin(a),math.cos(a),0))
-   # sprigs along the branch, flat and slightly tipped up, plus one standing card for depth
-   m=max(2,int(L/.55))
-   for j in range(m):
-    f=(j+.6)/m;c=add(p0,mul(d,L*f*.95));s=(.85+.6*(1-f))*sp.get('card',1.0)*min(1.3,.5+L*.35)
-    tip=norm(add(d,(0,0,rnd.uniform(.05,.3))));side=norm(cross(tip,(0,0,1)))
-    w=s*rnd.uniform(.9,1.2);up_n=norm(cross(side,tip))
-    tt=(.82+.18*t)*rnd.uniform(.92,1.05)*sp.get('bright',1.0)
-    if paint:
-     # painted tiers (18 Dec 2026): each whorl is a lit skirt, bright toward its tips and the top of the tree, dark at the trunk
-     q=ramp(sp,.12+.55*f+.3*t+rnd.uniform(-.1,.1));tt3=tuple(v*rnd.uniform(.95,1.05)*sp.get('paint_bright',1.0) for v in q)
-    else:tt3=(tt,tt,tt)
-    M.card(add(c,mul(tip,-s*.45)),side,tip,w,s,pcell if paint and rnd.random()<sp.get('snow_mix',1.0) else cell if rnd.random()<sp.get('snow_mix',1.0) else sp.get('cell_side',cell),tt3,norm(add(add(up_n,mul((math.cos(a),math.sin(a),0),.8)),(0,0,.6))))
-    if sp.get('snow_pads') and j==min(1,m-2):
-     # heavy snow load lying flat on the branch (seen from the game camera as the painted white pads)
-     fl=norm((d[0],d[1],0));sz=s*(.6+.3*(1-t))
-     snow_lump(M,add(c,mul(fl,L*.12)),fl,L*.42,sz*.42,sz*.2,rnd.uniform(1.35,1.5))
-    if j%2==0:
-     M.card(add(c,mul(tip,-s*.4)),(0,0,1),tip,s*.7,s*.9,pside if paint else sp.get('cell_side',cell),tuple(v*.62 for v in tt3) if paint else (tt*.9,tt*.9,tt*.9),norm((math.cos(a),math.sin(a),.9)))
-  z+=step*rnd.uniform(.8,1.2)
- # leader at the top
- for i in range(4):
-  b=i*tau/4;c=add(origin,(0,0,H-.9));M.card(c,(math.cos(b),math.sin(b),0),(0,0,1),.9,1.5,pcell if paint else sp.get('cell_side',cell),ramp(sp,.9) if paint else (1,1,1),norm((math.cos(b+tau/4),math.sin(b+tau/4),.5)))
+   a=phase+i*tau/k+rnd.uniform(-.13,.13);l=L*rnd.uniform(.86,1.1);W=max(.5,l*w)*rnd.uniform(.92,1.1);g=dot((math.cos(a),math.sin(a),.35),SUN)*.22+rnd.uniform(-.06,.06)
+   p0=add(origin,(0,0,z+rnd.uniform(-.06,.06)))
+   s=snow and rnd.random()<snow
+   m=bough(M,rnd,sp,p0,a,l,W,dr+rnd.uniform(-.05,.07),.02+.16*t+g,.52+.34*t+g,'snow-needles' if s else cell,rnd.uniform(.75,1.15) if s and rnd.random()<.8 else 0)
+   if l>1.5:   # long boughs carry a side spray on each hand, half way out
+    for sd in(-1,1):
+     s2=snow and rnd.random()<snow;b=m[1];bough(M,rnd,sp,add(b,(0,0,.03)),a+sd*rnd.uniform(.5,.72),l*.52,W*.62,dr+.1,.14+g,.5+.3*t+g,'snow-needles' if s2 else cell,.8 if s2 and rnd.random()<.3 else 0,2)
+   if t<.93:   # the dark spray below keeps the shelf thick
+    bough(M,rnd,sp,add(p0,(0,0,-.16)),a+rnd.uniform(-.2,.2),l*.84,W*1.05,dr+.24,-.1+g*.5,.16+g*.5,under,0,1)
+  z+=step*rnd.uniform(.9,1.1)*(1-.25*t);lay+=1
+ for ring,(k,l,zz,dr) in enumerate([(5,.62,H-.72,-.55),(4,.5,H-.42,-.95),(3,.42,H-.16,-1.7)]):   # the leader: short boughs closing upward to a point
+  for i in range(k):bough(M,rnd,sp,add(origin,(0,0,zz)),ring*.7+i*tau/k,l*(.55 if ring==2 else .8),.34,dr,.55,.95,'snow-needles' if snow and rnd.random()<snow*.8 else cell)
+ for i in range(3):   # and an upright tuft round its tip, so no bare stick shows
+  b=i*tau/6+.3;M.card(add(origin,(0,0,H-1.15)),(math.cos(b),math.sin(b),0),(0,0,1),.62,1.2,cell,tuple(min(1.0,v*sp.get('paint_bright',1.0)) for v in ramp(sp,.72)),norm((math.cos(b+tau/4)*.4,math.sin(b+tau/4)*.4,.9)))
  return R,H
-# ---------------------------------------------------------------- willow strands
-def willow_strands(M,rnd,tips,crown_c,crown_r,n_per):
- for q,d,depth in tips:
-  for i in range(n_per):
-   a=rnd.uniform(0,tau);right=(math.cos(a),math.sin(a),0);L=rnd.uniform(2.2,3.8)*min(1,(q[2]-.3)/3.5)
-   top=add(q,(rnd.gauss(0,.3),rnd.gauss(0,.3),rnd.uniform(-.1,.25)))
-   e=sub(top,crown_c);out=norm((e[0],e[1],max(e[2],0)+.3))
-   t=rnd.uniform(.85,1.05)*(.7+.3*min(1,math.hypot(e[0],e[1])/crown_r[0]))
-   M.card(add(top,(0,0,-L)),right,(0,0,1),rnd.uniform(.45,.7),L,'willow',(t,t,t),out)
+def column(M,rnd,sp,origin=(0,0,0)):
+ """cypress, poplar: a slim column of upright sprays, full to the ground, closing in a soft point"""
+ H,r0,R=sp['height'],sp['r'],sp['crown'];v=rnd.random();p=origin
+ for k in range(4):
+  q=add(origin,(0,0,H*.8*(k+1)/4));v=M.limb(p,q,r0*(1-.8*k/4)*(1.25 if k==0 else 1),r0*(1-.8*(k+1)/4),sp['bark'],10,v);p=q
+ for i in range(4):
+  a=i*tau/4+.4;M.limb(add(origin,(math.cos(a)*r0*.3,math.sin(a)*r0*.3,r0*1.5)),add(origin,(math.cos(a)*r0*2.2,math.sin(a)*r0*2.2,-.06)),r0*.5,r0*.1,sp['bark'],7)
+ z=sp['bare'];j=0;sz=sp['card']
+ while z<H-sz*.55:
+  t=(z-sp['bare'])/(H-sp['bare']);rr=R*min(1,(t*5+.55))*max(0,1-t**2.2)**.72+.03;k=max(3,round(rr*6.2/sz*sp.get('dense',1.0)))
+  for i in range(k):
+   a=j*.9+i*tau/k+rnd.uniform(-.2,.2);o=(math.cos(a),math.sin(a),0);lump=math.sin(a*3+z*1.7)*math.sin(z*2.6+a);wob=1+.16*lump;c=add(origin,(o[0]*rr*.72*wob,o[1]*rr*.72*wob,z))
+   g=.42+.5*dot(o,SUN)+.18*(t-.4)+.28*lump+rnd.uniform(-.16,.16);q=mul(ramp(sp,g),sp.get('bright',1.0)*rnd.uniform(.95,1.05));s=sz*rnd.uniform(.85,1.15)*(1-.3*t);b=a+tau/4
+   M.card(add(c,(0,0,-s*.12)),(math.cos(b),math.sin(b),0),(0,0,1),s*sp.get('slim',.85),s*1.25,sp['cell'],tuple(min(1.0,x) for x in q),norm(add(o,(0,0,.55))))
+  if j%2==0:M.card(add(origin,(0,0,z)),(1,0,0),(0,0,1),rr*1.3,sz*1.2,sp['cell'],ramp(sp,-.1),(0,0,1))
+  z+=sz*.36;j+=1
+ for i in range(3):M.card(add(origin,(0,0,H-sz*(1.1-.12*i))),(math.cos(i*2.1),math.sin(i*2.1),0),(0,0,1),sz*.5,sz*1.05,sp['cell'],ramp(sp,.85),norm((math.cos(i*2.1+1.5),math.sin(i*2.1+1.5),.8)))
+ return R,H
+def fruits(M,rnd,sp,cc,cr):
+ """apples one by one, rowan berries in flat bunches, on the outside of the crown"""
+ kind,n=sp['fruit'];pal={'apple':[(.86,.16,.10),(.80,.24,.10),(.92,.42,.14),(.72,.10,.09)],'berry':[(.90,.20,.08),(.84,.13,.07),(.95,.32,.10)]}[kind]
+ for i in range(n):
+  z=1-1.45*(i+.5)/n;a=i*2.39996+rnd.uniform(-.3,.3);rad=math.sqrt(max(0,1-z*z));k=.88;b=sp.get('lobe_r',1.25)*rnd.uniform(1.0,1.18);c=add(cc,((cr[0]*k+b)*rad*math.cos(a),(cr[1]*k+b)*rad*math.sin(a),(cr[2]*k+b)*z-.1));t=rnd.choice(pal)
+  if kind=='apple':M.ball(c,rnd.uniform(.15,.19),t,7,5,.92)
+  else:
+   for j in range(6):b=j*2.39996;q=.12*math.sqrt(j);M.ball(add(c,(q*math.cos(b),q*math.sin(b),-.02*j)),.105,mul(t,rnd.uniform(.85,1.05)),5,2)
+# ---------------------------------------------------------------- willow boughs
 def willow_clumps(M,rnd,sp,cc,cr):
- """the painted willow is tiers of rounded clumps, each with a fringe of strands that bow out and then hang;
- lower tiers hang longer, so the tree reads as stacked umbrellas instead of one straight curtain"""
- K=sp.get('cascades',14);per=sp['strands']//K
- for c_ in range(K):
-  tier=c_%3;z=(.75,.35,-.05)[tier]+rnd.uniform(-.08,.08);a0=c_*2.39996+rnd.uniform(-.2,.2)
-  rad=math.sqrt(max(0,1-z*z))*(.82+.12*tier)
-  lc=add(cc,(cr[0]*rad*math.cos(a0),cr[1]*rad*math.sin(a0),cr[2]*z))
-  foliage_cards(M,rnd,dict(sp,cell='willow',cell2=sp['cell'],mix=.45,lobes=0,cards=0),[],lc,(1.3,1.3,.8))
-  for _ in range(18):
-   d=norm((rnd.gauss(0,1),rnd.gauss(0,1),abs(rnd.gauss(0,1))*.6));p=add(lc,mul(d,rnd.uniform(.4,1.1)))
-   up=norm(add(d,(0,0,.6)));right=norm(cross(up,(0,0,1)))
-   t=rnd.uniform(.9,1.05);M.card(add(p,mul(up,-.4)),right,up,1.0,1.0,'willow' if rnd.random()<.6 else sp['cell'],(t,t,t),norm(add(d,(0,0,.8))))
-  for i in range(per):
-   a=a0+rnd.gauss(0,.55);r0=rnd.uniform(.6,1.25)
-   top=add(lc,(r0*math.cos(a),r0*math.sin(a),rnd.uniform(-.35,.15)))
-   outd=(math.cos(a),math.sin(a),0);right=(-math.sin(a),math.cos(a),0)
-   e=sub(top,cc);out=norm((e[0],e[1],max(e[2],0)+.4))
-   t=rnd.uniform(.85,1.05)*(.78+.1*tier+.12*(1-tier/2))
-   # bow: a short card leaning out and down from the clump
-   b=.55;bow_up=norm((-outd[0]*.8,-outd[1]*.8,1));M.card(add(top,mul(bow_up,-b)),right,bow_up,rnd.uniform(.4,.6),b,'willow',(t,t,t),out)
-   # hang: longer straight-down card below the bow; low tiers longer
-   L=rnd.uniform(1.0,1.9)*(1+.35*tier)*min(1,(top[2]-.4)/3.0)
-   if L>.3:M.card(add(add(top,(outd[0]*b*.8,outd[1]*b*.8,-b*.6)),(0,0,-L)),right,(0,0,1),rnd.uniform(.4,.62),L,'willow',(t*.96,t*.96,t*.96),out)
+ """weeping crown (R20, 25 Dec 2026): hanging boughs laid over a wide dome like a thatched roof, short on top, longest at the rim; dark ones inside"""
+ n=sp['strands']
+ for i in range(n):
+  inner=i>=n*.8;z=1-1.12*((i%(n*.8))+.5)/(n*.8);a=i*2.39996+rnd.uniform(-.2,.2);rad=math.sqrt(max(0,1-z*z));k=.6 if inner else rnd.uniform(.86,1.06);lump=1+.09*math.sin(a*4+z*3)
+  o=(rad*math.cos(a),rad*math.sin(a),z);top=add(cc,(cr[0]*o[0]*k*lump,cr[1]*o[1]*k*lump,cr[2]*z*k+.35));L=min(top[2]-.35,rnd.uniform(1.5,1.9)*(1+1.0*(1-max(0,z))**1.5));w=rnd.uniform(1.25,1.6)
+  g=(-.05 if inner else .34+.4*dot(norm(o),SUN)+.22*z)+rnd.uniform(-.1,.1);q=mul(ramp(sp,g),rnd.uniform(.94,1.05)*sp.get('bright',1.0));b=a+tau/4
+  M.card(add(top,(0,0,-L)),(math.cos(b),math.sin(b),0),(0,0,1),w,L,'willow',tuple(min(1.0,x) for x in q),norm(add(mul(o,.8),(0,0,.6))))
 def hedge_box(M,rnd,sp):
  """clipped hedge: a solid rounded block of leaf cards laid flat on its top and four sides, plus a few tufts"""
  X,Y,Z=sp['crown'];X*=1.0;Y*=.75;Z*=1.25
@@ -311,71 +342,65 @@ SPECIES={
  'round-b':dict(OAKB,src='nature/tree-round-2.webp',seed=15,cell='round-green',r=.44,trunk=2.2,crown_z=5.0,crown=(3.5,3.5,3.0),limb_len=2.1,
   limb_angle=(.4,.75),cards=2,card=1.3,lobes=22,per_lobe=40,roots=5),
  'autumn':dict(OAKB,paint_cell='autumn',paint_lit='autumn',ramp='warm',src='nature/w1-autumn-tree.webp',seed=16,cell='autumn',r=.5,trunk=2.6,crown_z=5.6,crown=(3.8,3.8,2.9),ground='autumn'),
- 'blossom':dict(OAKB,paint_cell='blossom',paint_lit='blossom',ramp='pink',src='nature/tree-blossom.webp',seed=17,cell='blossom',bright=.95,tint=(1.0,.84,.9),r=.42,trunk=2.0,crown_z=4.6,crown=(3.4,3.4,2.9),limb_len=2.0,
+ 'blossom':dict(OAKB,paint_cell='blossom',paint_lit='blossom',ramp='pink',src='nature/tree-blossom.webp',seed=17,cell='blossom',bright=.95,tint=(1.0,.93,.96),r=.42,trunk=2.0,crown_z=4.6,crown=(3.4,3.4,2.9),limb_len=2.0,
   limb_angle=(.45,.8),cards=2,card=1.25,lobes=24,per_lobe=40,ground='blossom'),
  'dead':dict(OAKB,src='nature/w1-dead-tree.webp',seed=18,bark='dead',r=.7,trunk=3.0,crown_z=6.0,crown=(3.6,3.6,3.0),limbs=4,limb_angle=(.35,.8),
   limb_len=3.0,depth=5,kids=(2,3),spread=(.5,1.0),cards=0,lobes=0,roots=7),
  'grove':dict(OAKB,src='nature/w1-oak-grove.webp',seed=19,grove=[(0,0,1.0),(-3.4,2.2,.8),(3.0,1.8,.75)]),
- 'willow':dict(OAKB,paint=False,src='nature/w1-swamp-willow.webp',seed=20,bark='willow',cell='round-green',r=.7,trunk=2.2,crown_z=5.8,crown=(4.4,4.4,2.4),
-  limbs=6,limb_angle=(.5,.85),limb_len=3.2,up=.14,depth=3,cards=1,lobes=6,per_lobe=10,card=1.0,strands=900,cascades=15,roots=7),
- 'pine':dict(kind='conifer',paint=True,src='nature/pine.webp',seed=21,bark='pine',cell='pine-needles',height=10.5,r=.34,crown=3.4,bare=1.6,whorl=.4,shape=.9,droop=.15,card=1.3),
- 'pine-b':dict(kind='conifer',paint=True,paint_cell='fir-paint',paint_bright=1.3,src='props/pine-tree.webp',seed=22,bark='pine',cell='pine-needles',height=10.0,r=.3,crown=3.1,bare=1.1,whorl=.38,shape=1.0,bright=1.1,card=1.25),
- 'conifer':dict(kind='conifer',paint=True,paint_cell='fir-paint',src='nature/tree-conifer.webp',seed=23,bark='pine',cell='fir-needles',height=10.0,r=.3,crown=3.3,bare=.7,whorl=.32,shape=1.0,card=1.35,bright=1.35),
- 'fir':dict(kind='conifer',paint=True,paint_cell='fir-paint',src='nature/w1-fir-tree.webp',seed=24,bark='pine',cell='fir-needles',height=11.5,r=.32,crown=3.0,bare=.9,whorl=.32,shape=1.05,droop=.35,bright=1.25,card=1.25),
- 'snow-pine':dict(kind='conifer',src='nature/w1-snow-pine.webp',seed=25,bark='pine',cell='snow-needles',cell_side='fir-needles',snow_mix=.25,snow_pads=True,height=10.0,r=.32,crown=3.2,bare=.8,whorl=.34,shape=1.0,droop=.3,bright=1.3,card=1.3),
+ 'willow':dict(OAKB,paint=False,ramp='willow',src='nature/w1-swamp-willow.webp',seed=20,bark='willow',cell='round-green',r=.7,trunk=2.2,crown_z=5.6,crown=(4.3,4.3,2.3),limbs=6,limb_angle=(.5,.85),limb_len=3.0,up=.14,depth=3,cards=0,lobes=0,strands=430,roots=7),
+ 'pine':dict(kind='conifer',src='nature/pine.webp',seed=21,bark='pine',paint_cell='pine-paint',cell_side='pine-paint',paint_bright=1.0,height=10.5,r=.34,crown=3.4,bare=1.6,whorl=.62,shape=.85,droop=.12,shelf=.16,bough=.66),
+ 'pine-b':dict(kind='conifer',src='props/pine-tree.webp',seed=22,bark='pine',paint_cell='fir-paint',paint_bright=1.12,height=10.0,r=.3,crown=3.1,bare=1.1,whorl=.55,shape=.95,droop=.3),
+ 'conifer':dict(kind='conifer',src='nature/tree-conifer.webp',seed=23,bark='pine',paint_cell='fir-paint',height=10.0,r=.3,crown=3.3,bare=.7,whorl=.5,shape=.95,droop=.38,bough=.66),
+ 'fir':dict(kind='conifer',src='nature/w1-fir-tree.webp',seed=24,bark='pine',paint_cell='fir-paint',paint_bright=.95,height=11.5,r=.32,crown=3.0,bare=.9,whorl=.52,shape=1.0,droop=.28,shelf=.14),
+ 'snow-pine':dict(kind='conifer',src='nature/w1-snow-pine.webp',seed=25,bark='pine',paint_cell='fir-paint',snow=.72,height=10.0,r=.32,crown=3.2,bare=.8,whorl=.58,shape=.95,droop=.36,bough=.66),
  # no 2D picture: species that widen the choice per biome (src None)
  'maple':dict(OAKB,paint_cell='maple',paint_lit='maple',ramp='warm',src=None,seed=31,cell='maple',bark='maple',r=.46,trunk=2.8,crown_z=5.8,crown=(3.9,3.9,3.0),ground='maple',lobes=26,per_lobe=38),
- 'birch':dict(OAKB,paint_cell='birch',paint_lit='birch',src=None,seed=32,cell='birch',bark='birch',r=.24,trunk=4.2,crown_z=7.0,crown=(2.5,2.5,3.4),limbs=5,limb_angle=(.25,.55),limb_len=2.2,
+ 'birch':dict(OAKB,paint_cell='birch',paint_lit='birch',ramp='leaf',bright=.9,src=None,seed=32,cell='birch',bark='birch',r=.24,trunk=4.2,crown_z=7.0,crown=(2.5,2.5,3.4),limbs=5,limb_angle=(.25,.55),limb_len=2.2,
   up=.14,card=1.05,lobes=22,per_lobe=30,roots=3),
- 'cypress':dict(kind='conifer',src=None,seed=33,bark='cypress',cell='cypress',height=9.0,r=.26,crown=1.35,bare=.35,whorl=.26,shape=.55,droop=-.45,card=1.05,bright=1.25),
- 'apple':dict(OAKB,paint_cell='apple',paint_lit='apple',src=None,seed=34,cell='apple',cell2='broad-green',mix=.35,r=.3,trunk=1.5,crown_z=3.5,crown=(2.6,2.6,1.9),limbs=4,limb_angle=(.7,1.1),
+ 'cypress':dict(kind='column',src=None,seed=33,bark='cypress',cell='cypress',ramp='cypress',height=9.0,r=.26,crown=1.25,bare=.3,card=.95,slim=.95,dense=1.25,bright=1.15),
+ 'apple':dict(OAKB,paint_cell='apple',paint_lit='apple',src=None,seed=34,cell='apple',ramp='leaf',fruit=('apple',30),r=.3,trunk=1.5,crown_z=3.5,crown=(2.6,2.6,1.9),limbs=4,limb_angle=(.7,1.1),
   limb_len=1.9,depth=3,card=1.15,lobes=18,per_lobe=30,roots=3),
  'sapling':dict(OAKB,src=None,seed=35,r=.13,trunk=1.7,crown_z=3.0,crown=(1.4,1.4,1.3),limbs=3,limb_len=1.0,depth=3,card=.9,lobes=10,per_lobe=24,roots=0),
  # 20 Dec 2026 · regional variants (user: "more tree variants for variety that still suit each town's style"): no 2D picture;
  # each reuses the painted cells of atlas v3 with its own shape, bark and colour ramp, so the foliage atlas is unchanged
  # temperate (Talchor heartland)
- 'linden':dict(OAKB,paint_lit='round-clump',ramp='lime',src=None,seed=51,r=.5,trunk=3.2,crown_z=6.6,crown=(3.3,3.3,3.9),limbs=5,limb_angle=(.3,.6),
+ 'linden':dict(OAKB,paint_cell='birch',paint_lit='birch',cell='birch',ramp='linden',src=None,seed=51,r=.5,trunk=3.2,crown_z=6.6,crown=(3.3,3.3,3.9),limbs=5,limb_angle=(.3,.6),
   limb_len=2.6,up=.12,lobes=28,per_lobe=36),
- 'beech':dict(OAKB,ramp='dark',src=None,seed=52,bark='dead',bark_tint=(1.25,1.25,1.3),r=.55,trunk=3.4,crown_z=7.0,crown=(4.5,4.5,3.5),limbs=5,
+ 'beech':dict(OAKB,paint_cell='apple',paint_lit='apple',cell='apple',ramp='leaf',src=None,seed=52,bark='dead',bark_tint=(1.25,1.25,1.3),r=.55,trunk=3.4,crown_z=7.0,crown=(4.5,4.5,3.5),limbs=5,
   limb_angle=(.45,.8),limb_len=3.0,up=.1,lobes=32,per_lobe=36),
  'copper-beech':dict(OAKB,paint_cell='maple',paint_lit='maple',ramp='copper',src=None,seed=53,bark='dead',bark_tint=(1.25,1.25,1.3),r=.52,trunk=3.0,
   crown_z=6.4,crown=(4.0,4.0,3.2),limbs=5,limb_angle=(.45,.85),limb_len=2.8,lobes=28,per_lobe=36,bright=.82),
  'elm':dict(OAKB,src=None,seed=54,r=.5,trunk=3.6,crown_z=8.0,crown=(5.0,5.0,2.1),limbs=6,limb_angle=(.3,.55),limb_len=3.9,up=.16,
   spread=(.35,.7),lobe_r=1.05,lobes=30,per_lobe=32),
- 'hazel':dict(OAKB,src=None,seed=55,ramp='lime',r=.13,trunk=1.1,crown_z=2.5,crown=(1.7,1.7,1.5),limbs=3,limb_angle=(.25,.55),limb_len=1.1,depth=3,
+ 'hazel':dict(OAKB,paint_cell='birch',paint_lit='birch',cell='birch',src=None,seed=55,ramp='linden',r=.13,trunk=1.1,crown_z=2.5,crown=(1.7,1.7,1.5),limbs=3,limb_angle=(.25,.55),limb_len=1.1,depth=3,
   card=.95,lobes=11,per_lobe=26,roots=0,grove=[(0,0,1.0),(.9,.4,.85),(-.6,.8,.8)]),
- 'blossom-b':dict(OAKB,paint_cell='blossom',paint_lit='blossom',ramp='pink',src=None,seed=56,cell='blossom',bright=.97,tint=(1.0,.88,.94),r=.4,trunk=1.8,
+ 'blossom-b':dict(OAKB,paint_cell='blossom',paint_lit='blossom',ramp='pink',src=None,seed=56,cell='blossom',bright=.97,tint=(1.0,.96,.99),r=.4,trunk=1.8,
   crown_z=4.0,crown=(4.0,4.0,2.2),limbs=5,limb_angle=(.75,1.15),limb_len=2.4,up=.03,card=1.2,lobes=26,per_lobe=36,ground='blossom'),
  'autumn-gold':dict(OAKB,paint_cell='birch',paint_lit='birch',cell2='autumn',mix=.5,ramp='gold',src=None,seed=57,cell='autumn',r=.5,trunk=2.9,crown_z=6.0,crown=(3.7,3.7,3.2),
   limb_angle=(.4,.8),lobes=26,ground='autumn'),
  'birch-gold':dict(OAKB,paint_cell='birch',paint_lit='birch',ramp='gold',src=None,seed=58,cell='birch',bark='birch',r=.24,trunk=4.2,crown_z=7.0,
   crown=(2.4,2.4,3.4),limbs=5,limb_angle=(.25,.55),limb_len=2.2,up=.14,card=1.05,lobes=22,per_lobe=30,roots=3,ground='autumn'),
  # lake shore and wet ground
- 'alder':dict(OAKB,ramp='dark',src=None,seed=59,bark='willow',r=.36,trunk=3.0,crown_z=6.0,crown=(2.7,2.7,3.6),limbs=5,limb_angle=(.35,.65),limb_len=2.2,
+ 'alder':dict(OAKB,paint_cell='apple',paint_lit='apple',cell='apple',ramp='alder',src=None,seed=59,bark='willow',r=.36,trunk=3.0,crown_z=6.0,crown=(2.7,2.7,3.6),limbs=5,limb_angle=(.35,.65),limb_len=2.2,
   up=.1,card=1.2,lobes=24,per_lobe=34,roots=4),
- 'poplar':dict(kind='conifer',src=None,seed=60,bark='birch',cell='round-green',cell_side='bush',height=12.5,r=.3,crown=1.7,bare=1.6,whorl=.3,
-  shape=.45,droop=-.6,card=1.25,bright=1.05),   # Lombardy poplar: a leafy column (upswept branches), lighter and taller than the cypress
+ 'poplar':dict(kind='column',src=None,seed=60,bark='birch',cell='birch',ramp='leaf',height=12.5,r=.3,crown=1.55,bare=1.3,card=1.35,slim=1.0),
  # warm south and west (Urathal river farms, Noluth plains, Palfren coast)
  'olive':dict(OAKB,paint_cell='birch',paint_lit='birch',ramp='silver',src=None,seed=61,bark='dead',bark_tint=(1.1,1.08,1.05),r=.5,trunk=2.1,crown_z=4.4,
   crown=(3.2,3.2,1.7),lobe_r=1.0,bright=.88,limbs=5,limb_angle=(.6,1.05),limb_len=2.2,up=.02,card=1.05,lobes=24,per_lobe=32,roots=6),
- 'umbrella-pine':dict(OAKB,paint_cell='pine-paint',paint_lit='pine-paint',src=None,seed=62,bark='pine',bark_tint=(1.2,1.1,1.05),r=.42,trunk=5.4,
+ 'umbrella-pine':dict(OAKB,paint_cell='pine-needles',paint_lit='pine-needles',cell='pine-needles',ramp='leaf',src=None,seed=62,bark='pine',bark_tint=(1.2,1.1,1.05),r=.42,trunk=5.4,
   crown_z=8.0,crown=(4.4,4.4,1.3),limbs=5,limb_angle=(.55,.95),limb_len=3.0,up=.12,card=1.4,lobes=26,per_lobe=32,roots=4),
  'holm-oak':dict(OAKB,paint_lit='oak-clump',ramp='dark',src=None,seed=63,r=.5,trunk=2.2,crown_z=5.0,crown=(3.4,3.4,2.9),limb_len=2.3,limb_angle=(.45,.85),
   card=1.3,lobes=26,per_lobe=40,roots=5),
- 'windswept-pine':dict(OAKB,paint_cell='pine-paint',paint_lit='pine-paint',ramp='dark',src=None,seed=64,bark='pine',bark_tint=(1.2,1.1,1.05),r=.38,
+ 'windswept-pine':dict(OAKB,paint_cell='pine-needles',paint_lit='pine-needles',cell='pine-needles',ramp='needle',src=None,seed=64,bark='pine',bark_tint=(1.2,1.1,1.05),r=.38,
   trunk=4.2,crown_z=6.2,crown=(3.6,2.4,1.5),lean=(.32,.06),limbs=5,limb_angle=(.6,1.0),limb_len=2.6,up=.06,card=1.35,lobes=22,per_lobe=32,roots=4),
  # cold north (Nuleth, mines, northern forest)
- 'spruce':dict(kind='conifer',paint=True,paint_cell='fir-paint',src=None,seed=65,bark='pine',cell='fir-needles',height=13.0,r=.34,crown=2.5,bare=.6,
-  whorl=.3,shape=1.0,droop=.45,bright=1.0,paint_bright=.9,card=1.15),
- 'larch':dict(kind='conifer',paint=True,paint_cell='pine-paint',paint_bright=1.12,src=None,seed=66,bark='pine',cell='pine-needles',height=11.5,r=.3,
-  crown=3.0,bare=1.4,whorl=.5,shape=.95,droop=.3,card=1.1),
- 'snow-spruce':dict(kind='conifer',src=None,seed=67,bark='pine',cell='snow-needles',cell_side='fir-needles',snow_mix=.3,snow_pads=True,height=12.0,r=.32,
-  crown=2.4,bare=.6,whorl=.3,shape=1.0,droop=.4,bright=1.15,card=1.15),
- 'snow-fir-young':dict(kind='conifer',src=None,seed=68,bark='pine',cell='snow-needles',cell_side='fir-needles',snow_mix=.3,snow_pads=True,height=5.2,
-  r=.17,crown=1.8,bare=.35,whorl=.3,shape=1.0,droop=.3,bright=1.3,card=.95),
+ 'spruce':dict(kind='conifer',src=None,seed=65,bark='pine',paint_cell='fir-paint',paint_bright=.88,height=13.0,r=.34,crown=2.5,bare=.6,whorl=.5,shape=1.0,droop=.5,bough=.6),
+ 'larch':dict(kind='conifer',src=None,seed=66,bark='pine',paint_cell='pine-paint',cell_side='pine-paint',ramp='lime',paint_bright=1.12,height=11.5,r=.3,crown=2.9,bare=1.4,whorl=.72,shape=.9,droop=.05,shelf=.2,bough=.5),
+ 'snow-spruce':dict(kind='conifer',src=None,seed=67,bark='pine',paint_cell='fir-paint',snow=.78,height=12.0,r=.32,crown=2.4,bare=.6,whorl=.54,shape=1.0,droop=.48,bough=.62),
+ 'snow-fir-young':dict(kind='conifer',src=None,seed=68,bark='pine',paint_cell='fir-paint',snow=.7,height=5.2,r=.17,crown=1.8,bare=.35,whorl=.42,shape=.95,droop=.3,bough=.72),
  'birch-winter':dict(OAKB,src=None,seed=69,bark='birch',r=.24,trunk=4.2,crown_z=7.0,crown=(2.5,2.5,3.4),limbs=5,limb_angle=(.25,.55),limb_len=2.2,
-  up=.14,depth=5,cards=0,lobes=0,roots=3,tufts=False,snow_tips=.3),
- 'rowan':dict(OAKB,paint_cell='apple',paint_lit='apple',src=None,seed=70,cell='apple',cell2='broad-green',mix=.4,r=.26,trunk=2.0,crown_z=4.2,
+  up=.14,depth=5,cards=0,lobes=0,roots=3,tufts=False,snow_tips=.8),
+ 'rowan':dict(OAKB,paint_cell='apple',paint_lit='apple',src=None,seed=70,cell='apple',ramp='leaf',fruit=('berry',26),r=.26,trunk=2.0,crown_z=4.2,
   crown=(2.3,2.3,2.2),limbs=4,limb_angle=(.4,.8),limb_len=1.8,depth=3,card=1.1,lobes=18,per_lobe=30,roots=3),
  # low plants (plant-*): no trunk to speak of
  'bush':dict(kind='bush',src='nature/bush-small.webp',seed=41,cell='bush',cell2='broad-green',mix=.35,crown=(1.1,1.1,.8),card=.95,lobes=9,per_lobe=34),
@@ -385,7 +410,7 @@ SPECIES={
  'hedge-1':dict(kind='bush',src='decor/hedge-row.webp',seed=47,cell='round-green',cell2='bush',mix=.3,crown=(.5,.6,.8),card=.9,density=240,box=True),
  # hedge gate: two clipped stubs either side of a 1.6 m opening joined by a leafy arch over it (17 Dec 2026, fence plan)
  'hedge-gate':dict(kind='arch',src='decor/hedge-row.webp',seed=48,cell='round-green',cell2='bush',mix=.3,crown=(.35,.6,.8),card=.9,density=240,box=True,gap=1.6,top=2.35),
- 'juniper':dict(kind='bush',src=None,seed=49,cell='fir-needles',cell2='pine-needles',mix=.35,crown=(.8,.8,1.1),card=.85,lobes=9,per_lobe=34),
+ 'juniper':dict(kind='bush',src=None,seed=49,cell='pine-needles',crown=(.8,.8,1.1),card=.75,lobes=9,per_lobe=34),
  'reeds':dict(kind='tuft',src='nature/w1-reeds.webp',seed=44,cell='reeds',r=1.0,h=1.8,n=46),
  'tall-grass':dict(kind='tuft',src='nature/tall-grass.webp',seed=45,cell='grass',r=.85,h=1.0,n=40),
 }
@@ -435,6 +460,8 @@ def build(name,seed=None):
   tuft(M,rnd,sp);canopy=dict(r=sp['r'],z0=0,z1=sp['h'])
  elif sp.get('kind')=='conifer':
   R,H=conifer(M,rnd,sp);blocks.append(dict(role='trunk',x=0,y=0,r=round(sp['r']+.15,3)));canopy=dict(r=R,z0=sp['bare'],z1=H)
+ elif sp.get('kind')=='column':
+  R,H=column(M,rnd,sp);blocks.append(dict(role='trunk',x=0,y=0,r=round(sp['r']+.15,3)));canopy=dict(r=R,z0=sp['bare'],z1=H)
  else:
   for gx,gy,k in sp.get('grove',[(0,0,1.0)]):
    s=dict(sp);s.update(r=sp['r']*k,trunk=sp['trunk']*(.8+.2*k),crown_z=sp['crown_z']*(.75+.25*k),crown=tuple(c*k for c in sp['crown']),limb_len=sp['limb_len']*k,
@@ -442,16 +469,16 @@ def build(name,seed=None):
    tips,cc,cr=broadleaf(M,rnd,s,(gx,gy,0))
    if s.get('paint',True) and s.get('roots',5) and s.get('tufts',True):base_tufts(M,rnd,s['r'],(gx,gy,0))
    if s.get('lobes',26):foliage_cards(M,rnd,s,tips,cc,cr)
+   if s.get('fruit'):fruits(M,rnd,s,cc,cr)
    if s.get('strands'):
     # strands hang in separate cascades (like the painting), not as one even curtain round the crown
     willow_clumps(M,rnd,s,cc,cr)
    blocks.append(dict(role='trunk',x=gx,y=gy,r=round(s['r']+.15,3)))
    if s.get('snow_tips'):
     # bare winter tree (20 Dec 2026): snow lies in small pads on the twig ends
-    for q,d,depth in tips:
+    for q,e,r in s['_segs']:
      if rnd.random()<s['snow_tips']:
-      fl=norm((d[0],d[1],0)) if abs(d[2])<.97 else (1,0,0);k_=rnd.uniform(.7,1.1)
-      snow_lump(M,add(q,(0,0,.02)),fl,.24*k_,.11*k_,.07*k_,rnd.uniform(1.3,1.45))
+      up=(0,0,r*.55);w=r*.95+.012;snow_ridge(M,rnd,[add(add(q,mul(sub(e,q),t/3)),up) for t in range(4)],w*rnd.uniform(1.1,1.6),w*1.4+.02,1.0,4)
   canopy=dict(r=max(sp['crown'][0],4),z0=sp['trunk'],z1=sp['crown_z']+sp['crown'][2])
   if sp.get('ground'):ground_leaves(M,rnd,sp['ground'],sp['crown'][0]*.9,40)
  return M,dict(version=1,axes='GLB XZ ground, Y up. Gameplay local (u,v,h) maps to GLB (u,h,-v).',blocks=blocks,floors=[],doors=[],
