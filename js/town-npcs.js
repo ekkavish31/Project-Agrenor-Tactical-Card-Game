@@ -63,11 +63,11 @@ function figCache(g,n,p,t,walking,face){try{const k=(window.VillageAssetEdit?.ch
  const bob=walking?0:Math.sin(t*.002+n.phase)*.6;g.drawImage(c,p.x-FIG.FX,p.y-FIG.FY+bob,FIG.W,FIG.H);return true}catch(e){return false}}
 /* v98.1600 · townspeople have their own size factor (TownFolk.LOOKS size) */
 const sizeKey=n=>'npc:'+(FOLK_LIKE[n.look?.sprite]||n.id),FOLK_LIKE=Object.fromEntries((root.TownFolk?.LOOKS||[]).map(f=>[f.id,f.size]));
-function drawVillager(g,n,p,t,walking,face){const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';
+function drawVillager(g,n,p,t,walking,face){if(walking&&n.gait!=null)t=n.gait*GAIT_MS;const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';
  if(!root.VillagerDraw||art[n.id]){g.fillStyle='rgba(20,30,20,.38)';g.beginPath();g.ellipse(p.x,p.y,15*sc,6*sc,0,0,Math.PI*2);g.fill()}
  if(root.VillageAssetEdit?.drawChar?.('npc:'+n.id,g,{x:p.x,y:p.y-bob},face,h))return;const im=art[n.id+(back?'-back':'')]||art[n.id];if(im){const w=h*im.naturalWidth/im.naturalHeight*1.15;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);root.TownArt.draw(g,im,null,[-w/2,-h*1.15,w,h*1.15],null);g.restore();return}
  if(TP&&root.VillagerDraw&&!n.look?.sprite&&figCache(g,n,p,t,walking,face))return;   /* v98.1484 · TB6: the town people are drawn from a small picture cache (the code figure every frame cost ~⅓ of the frame rate in town) */
- if(root.VillagerDraw){const k=(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1);root.VillagerDraw(g,n.look||{},p.x,p.y,t,{walking,face,phase:n.phase,scale:k,poseAdj:true});return}
+ if(root.VillagerDraw){const k=(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1);root.VillagerDraw(g,n.look||{},p.x,p.y,t,{walking,face,phase:n.phase,gait:walking?n.gait:null,scale:k,poseAdj:true});return}
  const L=n.look,s=sc;g.save();g.translate(p.x,p.y-bob);if(flip)g.scale(-1,1);
  const step=walking?Math.sin(t*.012+n.phase)*5*s:0;g.strokeStyle='#3a2a1e';g.lineWidth=5*s;g.lineCap='round';g.beginPath();g.moveTo(-5*s,-22*s);g.lineTo(-5*s+step,-2*s);g.moveTo(5*s,-22*s);g.lineTo(5*s-step,-2*s);g.stroke();
  // body
@@ -133,6 +133,9 @@ function folkStep(n,dt,hour,fs0){const night=hour>=21||hour<6,home=night&&folkSl
  if(n.path.length){walkStep(n,dt);if(!n.path.length){if(n.enter){n.inside=n.enter;n.enter=null;n.wait=4+Math.random()*10}else n.wait=Math.random()<.6?.2+Math.random()*.8:2+Math.random()*5}return}
  n.wait-=dt;if(n.wait>0)return;if(performance.now()-fs0>10){n.wait=.04;return}   /* same limit as the villagers: one frame never plans many walks */
  const q=folkSpot(n);if(!q){n.wait=1;return}n.path=V().findPath({u:n.u,v:n.v},q);n.enter=n.path.length&&(q.room||home)?q.room||null:null;n.lost=!n.path.length;if(n.lost)n.wait=2+Math.random()*2}   /* no way there (the hero is outside the wall, on another bank …): next time around the square, and not at once — a failed search is the dear one */
+/* v98.1644 · legs follow the ground: a walker's step cycle (two steps) covers STRIDE metres, however fast he goes. n.gait = cycles walked so far; drawVillager turns it into the time the walk pictures ask for. */
+const STRIDE=1.25,GAIT_MS=Math.PI*2/.012;
+function gaits(dt){const m=root.V3DShim?.CELL||.57;for(const n of npcs||[]){const d=n._gu==null?0:Math.hypot(n.u-n._gu,n.v-n._gv)*m;n._gu=n.u;n._gv=n.v;if(n.path.length&&d<dt*8+.05)n.gait=(n.gait||0)+d/(STRIDE*(n.small?.7:1))}}
 function walkStep(n,dt){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells({id:n.id,speed:1.9})*n.speed/1.9:n.speed)*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);if(len<=st){n.u=b.u;n.v=b.v;n.path.shift()}else{n.u+=du/len*st;n.v+=dv/len*st}}
 function lifeInit(){const v=V();if(!v)return false;const hour=clockHour();lifeSave=LIFE.save();
  npcs=ROSTER.map((n,i)=>{if(n.folk){const night=hour>=21||hour<6,s=folkSpot({u:1e6,v:1e6})||target('square')||{u:0,v:0};return {...n,inside:night&&folkSleeps(n)?'square':null,hidden:false,enter:null,alpha:0,u:s.u,v:s.v,path:[],wait:Math.random()*2.5,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}}
@@ -181,7 +184,7 @@ function crowd(dt){const C=root.CrowdSep,vv=V();if(!C||!npcs||!vv)return;
  for(const n of npcs){if(n.inside||n.hidden||n.alpha<.3)continue;const b={id:n.id,u:n.u,v:n.v,kind:n.small?'small':'adult',set:(u,v)=>{n.u=u;n.v=v}};if(n===talking){b.pin=true;pins.push(b)}else mv.push(b)}
  try{for(const g of root.TownQuest?.bodies?.()||[])mv.push(g)}catch(e){}
  C.run(dt,{movers:mv,pins,blocked:(u,v)=>{try{return !!vv.blocked(u,v)}catch(e){return false}}})}
-function objects(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(root.VillageAssetEdit?.frozen?.()){if(!npcs)(LIFE?lifeInit:init)()}else{(LIFE?lifeUpdate:update)(dt);crowd(dt)}chase(performance.now());emoteTick(performance.now());if(!npcs)return[];const v=V();
+function objects(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(root.VillageAssetEdit?.frozen?.()){if(!npcs)(LIFE?lifeInit:init)()}else{(LIFE?lifeUpdate:update)(dt);crowd(dt);gaits(dt)}chase(performance.now());emoteTick(performance.now());if(!npcs)return[];const v=V();
  return npcs.filter(n=>n.alpha>.02).map(n=>{const p=v.project(n.u,n.v);return {x:p.x,y:p.y,z:root.VillageAssetEdit?.heroLayer?.(n.u,n.v)||0,npc:n,draw:g=>{g.save();g.globalAlpha=Math.max(0,Math.min(1,n.alpha));if(root.Interactables?.isActive('npc:'+n.id)&&'filter' in g)g.filter=OUTLINE_FX;drawVillager(g,n,p,t,n.path.length>0&&n!==talking,root.V3DShim?.api()?.viewFace?.(n.face,n) || n.face);if('filter' in g)g.filter='none';/* v98.606 · the outline glow filter used to wash the name plate out too */if((hover===n||talking===n)&&!(n.say&&performance.now()<n.say.until))tag(g,n,p);/* v98.1093 · a speaking villager's bubble already carries the name: no second plate under it */g.restore()}}})}
 /* v98.1600 · the people of the story near the hero carry their name, so they are found in a crowd (the unnamed never do); the quest's gold ◆ stays the sign of who to talk to */
 const NAME_NEAR=11;
