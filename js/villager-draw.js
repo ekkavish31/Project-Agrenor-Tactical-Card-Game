@@ -34,7 +34,7 @@
     may: { dirs: ['sw', 'ne'], walk: 1 }, tom: { dirs: ['sw', 'ne'], walk: 1 }, lin: { dirs: ['sw', 'ne'], walk: 1 }, guard: { dirs: ['sw', 'ne'], walk: 1 }, bram: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1, wn: { sw: 12 } }, luna: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, kier: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 0, wn: { sw: 12, ne: 12 } },
     /* v98.86 · recruits (front view = SW; NE is the front picture mirrored for now, replace ne-stand.webp when the back view exists). No walk frames yet: the standing picture bobs. */
     ren: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, nadia: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, sigrid: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, orla: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 }, olwen: { dirs: ['se', 'sw', 'ne', 'nw'], walk: 1 } }, FOLK = root.TownFolk?.LOOKS || [], dn = (info, d) => (info.wn && info.wn[d] != null ? info.wn[d] : info.walk), SPR = {}, MIR = { se: 'sw', sw: 'se', ne: 'nw', nw: 'ne' };
-  /* v98.1634 · the unnamed townspeople (js/town-folk.js) are put together from parts by js/town-folk-kit.js: standing + walking pictures SW + NE, made the first time they are drawn */
+  /* v98.1638 · the unnamed townspeople (js/town-folk.js) are put together from parts by js/town-folk-kit.js: standing + walking pictures SW + NE, made the first time they are drawn */
   for (const f of FOLK) { const n = d => root.TownFolkKit?.walks(f.recipe.body, d) || 0; SPR_INFO[f.id] = { dirs: ['sw', 'ne'], walk: n('sw'), wn: { ne: n('ne'), nw: n('ne') }, ms: 100, recipe: f.recipe } }
   /* Use the Asset Studio walk sets and tactical idle sprites. A finalized villageStand entry overrides the tactical idle in village scenes. */
   function sprites(name) {

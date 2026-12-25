@@ -1,4 +1,4 @@
-/* v98.1634 · TOWN FOLK — the unnamed townspeople of Fernvale and Tal'Chor's towns. Nobody has a finished picture: the game puts each one together from parts (js/town-folk-kit.js).
+/* v98.1638 · TOWN FOLK — the unnamed townspeople of Fernvale and Tal'Chor's towns. Nobody has a finished picture: the game puts each one together from parts (js/town-folk-kit.js).
    A person = a recipe: body · head · dress colour · hair colour · scarf colour. PAIRS = the body + head pairs that were looked at and fit; never put a body and a head together that are not in this list.
    VARIANTS = the same ten people in other colours, one variant per town, so towns do not look alike. Variant 0 = the colours Arze approved (Fernvale). Within a map nobody shares a body + head pair.
    To add a person: a new line in PAIRS (after looking at it), new parts with tools/characters/townsfolk/kit.py. Rules from Arze: pale, a little pastel, never grey-black · never Vera's head · short necks (seam = how far the head is moved, in pixels).
