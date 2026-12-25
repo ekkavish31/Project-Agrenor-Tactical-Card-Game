@@ -391,7 +391,6 @@ const extraStones=[];
 const wildArgs={THREE,S,L,garden,blockers,roadDist,inField,rnd,choose,leaf,tuft,rosette,bloom,mossClump,low,pebbles:extraStones,bushes:decorBushes,zone:bits?.in,tri:(a,b,c,col)=>greenGeo.tri(a,b,c,col),flower:(a,b,c,col)=>flowerGeo.tri(a,b,c,col)};
 const grown=LOOK?plantWild({...wildArgs,look:LOOK}):garden.on?plantWild({...wildArgs,only:true,look:{id:'fernvale',land:'grass',leaf:greenPal,petal:petalPal,wild:[],drifts:L.half*L.half*.07}}):null;
 // phones: shrubs keep a share of their leaf cards, as the trees do in buildTown
-if(low)for(const n of ['plant-bush','plant-bush-flowers','plant-hedge','plant-hedge-1','plant-hedge-2'])MODELS[n]?.traverse(o=>{if(o.isMesh)thinFoliage(o.geometry,.35)});
 {const groups=new Map();
  for(const p of [...decorBushes,...garden.put]){const k=[p[4],Math.floor(p[0]/24),Math.floor(p[1]/24)].join('|');(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
  const q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),scale=new THREE.Vector3(),mx=new THREE.Matrix4();

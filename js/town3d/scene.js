@@ -10,6 +10,7 @@ import { isClay, unpackClay } from './clay-pack.js';
 import { openGlb } from '../glb-pack.js';
 import { get3d } from './fetch3d.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
+import { potOf } from './flora3d.js';
 // v98.1530 · plaza paving looks (L.plaza.pave, from js/town3d/fountains.js) · kinds: grid slab brick tile sand radial mosaic
 const PAVE = {
   flag: { kind: 'grid', f: 0.9, base: '#9a8a6c', cols: ['#c9b994', '#b8a783', '#d2c39f', '#ae9d7a'], edge: '#7d7062' },
@@ -34,7 +35,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress, { 
   // fetching the next batch, preserving the original alphabetical first choice.
   list.sort();
   const load = async n => {
-    const { glb, site } = urlOf(n);
+    const { pot, fill } = potOf(n), { glb, site } = urlOf(pot);   // a planter: clay container + the plants in it
     const once = async fresh => {
       const [buf, s] = await Promise.all([bytes(glb, fresh), site ? get3d(site, { as: 'json', optional: true, fresh }) : null]);   // a model may have no site file
       if (isClay(buf)) {   // packed clay (js/town3d/clay-pack.js); its cloth faces have numbers of their own
@@ -42,6 +43,7 @@ export async function loadModels(THREE, GLTFLoader, names, urlOf, onProgress, { 
         waves.forEach((o, i) => { if (cloth[i]) o.faces = cloth[i]; else delete o.faces }); MODELS[n] = new THREE.Group().add(mesh); MODELS[n].userData.clayPieces = true;
       } else MODELS[n] = (await loader.parseAsync(buf, glb.slice(0, glb.lastIndexOf('/') + 1))).scene;
       if (s) MODELS[n].userData.site = s;
+      if (fill && MODELS[n].userData.clayPieces) MODELS[n].add((await loader.parseAsync(await bytes(urlOf(fill).glb, fresh), '')).scene);   // the R18 containers of the low setting have their plants in them
     };
     try { await once().catch(e => { if (e.name === 'Load3DError') throw e; return once(true) }) }   // a file that arrived broken is fetched anew, once
     catch (e) { delete MODELS[n]; if (!loose) throw e }

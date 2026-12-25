@@ -4,6 +4,7 @@ import sys, os, json, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 from species import SPECIES
+from pots import PIECES; SPECIES.update(PIECES)   # plants of the pots and beds, hedges, the older plant-… models
 from concurrent.futures import ProcessPoolExecutor
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../assets/village-town/3d-r18/')
 def build(name):
