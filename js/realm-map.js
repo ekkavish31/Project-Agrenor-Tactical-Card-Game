@@ -26,7 +26,8 @@
     const dB = new Map(), q = [];
     for (const [t, z] of poly) if (nb(t).some(n => poly.get(n) !== z)) { dB.set(t, 0); q.push(t) }
     for (let h = 0; h < q.length; h++) { const t = q[h], d = dB.get(t); if (d >= band) continue; for (const n of nb(t)) if (!dB.has(n)) { dB.set(n, d + 1); q.push(n) } }
-    const pins = new Map(); for (const p of [...(world.towns || []), ...(world.home ? [world.home] : [])]) { const t = T[key(p.c, p.r)]; if (land(t)) pins.set(t, poly.get(t)) }
+    const pins = new Map(); for (const p of [...(world.towns || []).filter(t => !t.at), ...(world.home ? [world.home] : [])]) {   /* v98.1636 · a small place (`at`) lies in whatever realm holds the ground: it never pulls the border */
+      const t = T[key(p.c, p.r)]; if (land(t)) pins.set(t, poly.get(t)) }
     /* a small realm with no interior (Palfren) keeps all of its zone */
     const inner = {}; for (const [t, z] of poly) if (!dB.has(t) || dB.get(t) >= band) inner[z] = (inner[z] || 0) + 1;
     for (const [t, z] of poly) if (z && (inner[z] || 0) < 12 * g.k * g.k) pins.set(t, z);
@@ -67,7 +68,7 @@
   const hash = (c, r, s) => { let h = (c * 374761393 + r * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 };
   function hamlets(world, geo, R) {
     if (!world?.tiles) return []; const g = geo || root.WorldScale?.geo || { k: 1, o: [0, 0] }, k = g.k, T = world.tiles; R = R || realms(world, g);
-    const centres = [...(world.towns || []).map(t => ({ c: t.c, r: t.r, w: t.icon === 'city' ? 1.6 : 1 })), ...(world.home ? [{ c: world.home.c, r: world.home.r, w: 1 }] : [])];
+    const centres = [...(world.towns || []).filter(t => !t.at).map(t => ({ c: t.c, r: t.r, w: t.icon === 'city' ? 1.6 : 1 })), ...(world.home ? [{ c: world.home.c, r: world.home.r, w: 1 }] : [])];
     /* a realm with no town in the game yet gets a core at its label so it is not empty (density only — not a canon place) */
     const SW = root.StoryMapWorld, conv = root.WorldScale?.convertCell;
     for (const z of SW?.POLITICAL || []) { if (/^auto/.test(z) || centres.some(o => R.get(key(o.c, o.r)) === z)) continue; const lab = SW.ZONES[z]?.lab; if (!lab || !conv) continue; const [c, r] = conv(lab[0], lab[1], 1, g); if (R.get(key(c, r)) === z) centres.push({ c, r, w: .8 }) }
