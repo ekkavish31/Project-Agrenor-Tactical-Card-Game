@@ -4,7 +4,7 @@
             fx:['motes','rays','orb','embers','lanterns','fireflies','crystals','stars','mist','dust','leaves'],
             card:{kicker,title} (chapter card shown first), lines:[{who,text,fx,bg,tint,shake,flash,burst}]}
             a line may ASK: {who,text,ask:{options:[{label,hint,why,disabled,value,quiet,marks:[{key,name,d,mark,pos,why}]}]}} → the choices stand over the talk box between the two busts,
-            the companion who feels most about the choice in focus steps in with that face, and play() resolves with the chosen value (v98.1638)
+            the companion who feels most about the choice in focus steps in with that face, and play() resolves with the chosen value (v98.1640)
    Speakers come from Cutscene.speakers[who] = {name, portrait?, color?}. Text may use {hero}.
    Everything is drawn in code (canvas particles + CSS light layers); backgrounds reuse existing scene art. */
 (function(root){'use strict';
@@ -112,7 +112,7 @@ function showLine(group){const line=group[0],box=$('.cs-box'),sp=speaker(line.wh
  T.load(group.map(g=>fill(g.text)));T.start()}
 function finishTyping(){return !!T&&T.finish()}
 
-/* ---------------- choices inside the scene (v98.1638) ---------------- */
+/* ---------------- choices inside the scene (v98.1640) ---------------- */
 /* The player answers in the talk itself (never in a web-like window). Mouse, ↑ ↓ + Enter, or 1-9. */
 let asking=null;
 function openAsk(ask,done){const old=$('.cs-ask');old?.remove();const w=document.createElement('div');w.className='cs-ask';w.setAttribute('role','group');w.setAttribute('aria-label','เลือกคำตอบ');

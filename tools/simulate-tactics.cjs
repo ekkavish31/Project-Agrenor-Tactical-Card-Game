@@ -7,8 +7,27 @@ const path = require('path'), J = f => path.join(__dirname, '..', 'js', f);
 global.window = global;
 const D = require(J('tactics-decks.js')); require(J('elements.js'));
 const B = require(J('flat-battle.js')), P = require(J('progression.js')), SP = require(process.env.MAPS ? path.resolve(process.env.MAPS) : J('set-pieces.js'));
-const ID = process.argv[2] || 'convoyPass', RUNS = +process.argv[3] || 12, LEVELS = (process.argv[4] || '8,12').split(',').map(Number), SC = SP.get(ID);
+const ID = process.argv[2] || 'convoyPass', RUNS = +process.argv[3] || 12, LEVELS = (process.argv[4] || '8,12').split(',').map(Number);
+/* tf:choke / tf:ledge = the random fields of js/tactic-fields.js: a new field and a new team every fight · BIOME=forest the land · DANG=.5 the danger of the place · N=4 foes (default: what the world map sends) */
+const TF = ID.startsWith('tf:') && require(J('tactic-fields.js')), DANG = +(process.env.DANG || .5);
+let SC = TF ? null : SP.get(ID);
+const BIOME = process.env.BIOME || 'forest';
+function nextField(problem, k) {
+  let s = 1000 + k * 7919; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) r();
+  global.document ||= { getElementById: () => null }; const all = require(J('world-gen.js')).FOES?.[BIOME] || global.WorldGen.FOES[BIOME], n = +process.env.N || Math.max(2, Math.min(5, 2 + Math.round(DANG * 2))); let t;
+  for (let i = 0; i < 4000; i++) { t = TF.plan({ biome: BIOME, foe: all[Math.floor(r() * all.length)], n, allowed: all, dang: DANG, rnd: r, river: problem === 'bridge', road: problem === 'road', ambush: problem === 'ring' }); if (t.tf.startsWith(problem)) break } if (!t.tf.startsWith(problem)) throw Error(problem + ' is not used in ' + BIOME);
+  const [p, seed, edge] = t.tf.split(':'), sc = TF.get(p, +seed, +edge, BIOME), at = TF.place(sc, t.kinds); const bad = TF.check(sc); if (bad.length) throw Error(bad.join() + sc.map.join('\n')); const [one, two] = sc.ways;
+  SC = { ...sc, enemies: t.kinds.map((kind, i) => ({ id: at[i].role + i, kind, ...at[i], hp: i ? 1.2 + DANG * .6 : (1.4 + DANG * .8) * .85, range: MON[kind].range || 1 })) }; return { short: one, long: two } }
+const mid = (path, q) => { const c = path[Math.floor(path.length * q)]; return { u: c.u, v: c.v } }, shooter = () => { const l = SC.enemies.find(e => e.role === 'lookout'); return l ? [l.id] : [] }, gate = () => { const l = SC.enemies.find(e => e.role === 'gate'); return l ? [l.id] : [] };
+const TF_PLANS = {
+  'ตีตัวใกล้สุด': () => ['*'],
+  'ล้มตัวเฝ้าก่อน': () => [...gate(), '*'],
+  'เก็บตัวยิงก่อน': () => ({ go: [...shooter(), '*'], allies: 'charge' }),
+  'อ้อมทางยาว รวมพลแล้วเก็บตัวยิง': w => [{ ...mid(w.long, .5), regroup: 1 }, ...shooter(), '*'],
+  'อ้อมทางยาวแล้วตีจากด้านข้าง': w => ({ go: [mid(w.long, .6), '*'], allies: 'charge' }),
+  'ยันหน้าทางเข้า ให้พวกมันออกมา': w => ({ go: [{ ...mid(w.short, .15), wait: 2 }, '*'], allies: 'charge' }) };
 /* goals: 'id' = kill it · '*' = the nearest foe · '*kind' = every one of that kind, nearest first · {u,v} = walk there · {u,v,hold:1} = stand there to the end · {u,v,wait:n} = stand there until round n · {u,v,regroup:1} = wait there for the companions
+   {u,v,pull:1} = stand on a lever of sc.tide until it is pulled · lure: {u,v} = while the boss is on dry ground, wait there
    allies (default: follow while walking, charge at a target): 'guard' = they stay where they start · 'charge' = always */
 const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
@@ -59,6 +78,40 @@ const PLANS = { convoyPass: {
   'หมุนโม่ แล้วบุก': [{ u: -2, v: 1, bar: 1 }, 'boss'],
   'ลงกลอนเหนือ → พังแตร → หัวหน้า': { go: [{ u: 3, v: -5, bar: 1 }, 'horn', 'boss'], quiet: 1 },
   'ทางคุย: ลงกลอน 2 บาน แล้วพังแตร': { go: ['n1', { u: 3, v: -5, bar: 1 }, 'horn', { u: 3, v: 5, bar: 1 }, 'boss'], quiet: 1 } },
+ sluiceHall: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกผู้เฝ้าทันที': ['boss'],
+  'ฆ่าปลิงก่อน แล้วล่อลงแอ่ง': { go: ['*leech', 'boss'], lure: { u: -2, v: 0 }, wait: { u: -4, v: 0 }, allies: 'charge' },
+  'คันโยก เหนือ → ประตู → ใต้': { go: [{ u: 0, v: -5, pull: 1 }, { u: 5, v: 0, pull: 1 }, { u: 0, v: 5, pull: 1 }, 'boss'] },
+  'คันโยก เหนือ → ใต้ → ประตู': { go: [{ u: 0, v: -5, pull: 1 }, { u: 0, v: 5, pull: 1 }, { u: 5, v: 0, pull: 1 }, 'boss'] },
+  'คันโยก ประตูก่อน': { go: [{ u: 5, v: 0, pull: 1 }, { u: 0, v: -5, pull: 1 }, { u: 0, v: 5, pull: 1 }, 'boss'] },
+  'ดึงเหนือ แล้วล่อลงแอ่ง': { go: [{ u: 0, v: -5, pull: 1 }, 'boss'], lure: { u: 0, v: -3 }, wait: { u: 0, v: -5 }, allies: 'charge' } },
+ sunkStair: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ลุยแอ่งไปหาตัวใหญ่': ['big', '*'],
+  'รอบนขั้นแห้ง': [{ u: -4, v: 0, wait: 4 }, '*'] },
+ pillarRoom: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกรูปสลักทันที': ['stone', '*'],
+  'ฆ่าปลิงก่อน แล้วล่อรูปสลักลงแอ่ง': { go: ['*leech', 'stone'], lure: { u: -2, v: -2 }, wait: { u: -4, v: -2 }, allies: 'charge' } },
+ leverRoom: {
+  'ตีตัวใกล้สุด': ['*'],
+  'คันโยก ตะวันตก → เหนือ → ใต้': [{ u: -3, v: 4, pull: 1 }, { u: 3, v: -4, pull: 1 }, { u: 3, v: 4, pull: 1 }, '*'],
+  'คันโยก เหนือ → ใต้ → ตะวันตก': [{ u: 3, v: -4, pull: 1 }, { u: 3, v: 4, pull: 1 }, { u: -3, v: 4, pull: 1 }, '*'] },
+ leverRoomKnown: {
+  'ตีตัวใกล้สุด': ['*'],
+  'ดึงคันโยกเหนือ': [{ u: 3, v: -4, pull: 1 }, '*'] },
+ fortWall: { 'ตีตัวใกล้สุด': ['*'], 'จุดไฟก่อน': [{ u: 3, v: 4, fire: 'wall' }, '*'], 'ล้มหมาป่าก่อน': ['*frostWolf', '*frostWolf', '*'] },
+ fortYard: { 'ตีตัวใกล้สุด': ['*'], 'บุกเยติก่อน': ['y1', '*'], 'จุดไฟสองกอง': { loop: 1, go: [{ u: 0, v: -3, fire: 'north' }, { u: 0, v: 3, fire: 'south' }] }, 'ล้มหมาป่าก่อน แล้วจุดไฟ': { first: ['w1', 'w2'], loop: 1, go: [{ u: 0, v: -3, fire: 'north' }, { u: 0, v: 3, fire: 'south' }] } },
+ fortTower: { 'ตีตัวใกล้สุด': ['*'], 'จุดไฟสัญญาณ': { loop: 1, go: [{ u: 2, v: 0, fire: 'top' }] }, 'ล้มสองตัวหน้า แล้วจุดไฟ': { first: ['k1', 'k2'], loop: 1, go: [{ u: 2, v: 0, fire: 'top' }] } },
+ snowFort: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกเยติทันที': ['boss'],
+  'ล้มหมาป่าก่อน แล้วโค่น': ['*frostWolf', 'boss'],
+  'ไฟ เหนือ → ใต้ → ตะวันออก': { loop: 1, go: [{ u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }, { u: 4, v: 0, fire: 'gate' }] },
+  'ไฟ ตะวันออกก่อน': { loop: 1, go: [{ u: 4, v: 0, fire: 'gate' }, { u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }] },
+  'ล้มลูกฝูงก่อน แล้วจุดไฟ': { first: ['*frostWolf', '*snowKobold'], loop: 1, go: [{ u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }, { u: 4, v: 0, fire: 'gate' }] },
+  'จุดไฟหนึ่งกอง แล้วสู้ข้างไฟ': [{ u: 1, v: -3, fire: 'north' }, '*'] },
  millYard: {
   'ตีตัวใกล้สุด': ['*'],
   'ล้มหัวหน้าเวรก่อน': ['cap', '*'],
@@ -94,7 +147,7 @@ const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'อุดช่องประตู': [{ u: 0, v: 2, wait: 6 }, '*'],
   'ยืนบนเชิงเทิน': [{ u: -4, v: 3, wait: 6 }, '*'],
-  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard' }[ID] || ID] || { 'ตีตัวใกล้สุด': ['*'] };
+  'ออกประตูเล็กไปตีขนาบ': [{ u: 6, v: 0 }, '*'] } }[{ mouthPropHard: 'mouthProp', railHallLeak: 'railHall', rootHallSoft: 'rootHall', millYardAlert: 'millYard', sunkStairFew: 'sunkStair', pillarRoomFew: 'pillarRoom', leverRoomFew: 'leverRoom', leverRoomKnownFew: 'leverRoomKnown' }[ID] || ID.replace(/^((?:snow)?[fF]ort(?:Wall|Yard|Tower)?)(Early|Men)?(Far)?$/, '$1')] || { 'ตีตัวใกล้สุด': ['*'] };
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;
@@ -110,7 +163,7 @@ function start(lv, at) {
   const st = B.create({ bounds: { u0: -SC.R, v0: -SC.R, u1: SC.R, v1: SC.R }, kindAt: (u, v) => SP.cell(SC, u, v).k, levelAt: (u, v) => SP.cell(SC, u, v).level, cards: true, ct: true, rng, deckConfig: deck(lv), objective: { ...SC.obj },
     hero: { ...SC.hero, hp: g.maxHp, maxHp: g.maxHp, el: 'earth', stamina: bh.st, stMax: bh.stMax, power: bh.power, spell: bh.spell, crit: bh.crit, armor: bh.armor },
     allies: ['kier', 'bram', 'luna'].slice(0, n).map((k, i) => { const a = ALLY[k], hp = a.hp + 4 * (lv - 2); return { key: k, name: k, hp, maxHp: hp, atk: a.atk + lv - 2, armor: a.def || 0, move: a.move, range: a.range, el: a.el, order: 'charge', ...SC.allies[i], ...(at?.[i] && SP.walk(SC, at[i].u, at[i].v) ? at[i] : {}) } }),
-    monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null })) });
+    monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, role: e.role || null })) });
   for (const e of SC.enemies) if (e.fp > 1) { const u = st.units.find(x => x.sceneId === e.id); if (u) u.fp = e.fp }   /* a boss drawn ≥ 1.5× fills a block in the game too (js/town-battle.js BIG_SCALE) */
   for (const u of st.units) if (u.side === 'monster') { u.speed = Math.max(5, Math.min(10, 5 + (u.move || 3))); u.ct = u.ct ?? u.speed * 3 } else if (u.id !== 'hero') { u.speed = 8; u.ct = 40 }
   let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) });
@@ -118,7 +171,9 @@ function start(lv, at) {
 function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
   const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st).filter(m => !m.prop)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
-  const goal = () => { if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
+  /* the tide (sc.tide): the boss is on dry ground → wait on our bank while the basin is dry, step down when the water is about to rise, so that he follows into it */
+  const lureTo = foe => !P0.lure || !(foe?.boss || SC.tide?.stone?.includes(foe?.sceneId)) || st.rules.wet(st, foe.u, foe.v) ? null : st.tide?.high || st.tide?.left === 1 ? P0.lure : P0.wait || P0.lure;
+  const goal = () => { if (P0.first) { const f = P0.first.find(find); if (f) return f } if (P0.loop && SC.wind) { const aim = SC.wind.fires.find(f => f.id === st.wind?.aim); return P0.go.find(g => !st.wind?.lit[g.fire]) || (aim ? P0.go.find(g => g.fire === aim.id) : '*') } if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.pull) { const L = SC.tide.levers.find(d => d.u === g.u && d.v === g.v); if (!st.tide?.pulled[L.id]) break } else if (g.fire) { if (!st.wind?.lit[g.fire]) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
   for (let t = 0; t < 40 && !st.outcome; t++) {
     stuck++; const g0 = goal(), at0 = h.u + ',' + h.v; for (const a of B.allies(st)) a.order = P0.allies || (jam >= 2 /* boxed in by the companions: send them off, as a player would */ || g0 === '*' || (typeof g0 === 'string' && find(g0) && (find(g0).boss && plan.length > 1 || B.dist(find(g0), h) <= 4)) ? 'charge' : 'follow');
     const bad = (u, v) => P0.dodge && /^(lash|fall)$/.test(B.tileAt(st, u, v)?.k || '');   /* dodge: step off announced cells first, never walk onto them */
@@ -128,7 +183,7 @@ function fight(lv, plan) {
       let best = -1, bv = 5; st.deck.combat.hand.forEach((c, i) => { if (!c || B.combatBlock(st, i)) return; const r = B.CARD[c.id]; let v; if (r.self) v = r.heal && h.hp < h.maxHp * .45 ? 60 : r.restore && h.stamina < 30 ? 25 : 1; else { const pv = B.preview(st, i); v = pv ? (pv.total || 0) * (pv.kill ? 1.6 : 1) : 0; if (P0.quiet && SP.loud(r) && !(st.noise?.mill > 0) && (st.noise?.n || 0) >= SC.noise.max - 1 && B.monsters(st).some(m => m.kind === 'alarmHorn' && m.hp > 0)) v = 0 /* quiet: never the card that sounds the horn */ } if (v > bv) { bv = v; best = i } });
       if (best >= 0) { B.playCombat(st, best); continue }
       if (st.acted) break;
-      const to = foe || g; if (!to || typeof to === 'string' || (h.u === to.u && h.v === to.v)) break;
+      const to = lureTo(foe) || foe || g; if (!to || typeof to === 'string' || (h.u === to.u && h.v === to.v)) break;
       const f = B.distField(st, to), d = e => f.get(e.u + ',' + e.v) ?? 1e6;
       if (st.mp < 2) { const m = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[b[0].id].move - D.MOVE[a[0].id].move)[0]; if (m && B.crystals(st)) B.playMove(st, m[1]) }
       let pick = null; for (const e of B.reach(st, h, st.mp).values()) if (d(e) < d(pick || h) && !bad(e.u, e.v)) pick = e;
@@ -139,6 +194,11 @@ function fight(lv, plan) {
   if (process.env.LOG) console.log(st.log.join('\n'), '\n----', st.outcome); if (process.env.DEBUG && !st.outcome) console.log(plan.toString(), JSON.stringify(goals[0]), st.units.filter(u => u.hp > 0).map(u => (u.sceneId || u.key || u.id) + '@' + u.u + ',' + u.v + ' hp' + u.hp + (u.order || '')).join(' '));
   return { by: st.wonBy, buried: st.shore?.buried ? 1 : 0, win: st.outcome === 'win', open: !st.outcome, t: st.turns, hp: Math.max(0, h.hp) / h.maxHp, down: B.allies(st).filter(a => a.hp <= 0).length, waves: st.units.filter(x => x.fromWave).length, left: st.units.filter(x => x.side === 'monster' && x.hp > 0).length } }
 if (!B.distField) throw Error('flat-battle.js must export distField');
-const rows = []; for (const lv of LEVELS) for (const [name, plan] of Object.entries(PLANS)) { seed = 7; const r = Array.from({ length: RUNS }, () => fight(lv, plan)), avg = k => r.reduce((a, x) => a + x[k], 0) / RUNS;
+/* FIELDS=40 with tf: = does reading the field pay? On every field the best plan is chosen from one half of the fights and scored on the other half, against "hit the nearest" on the same field */
+if (TF && process.env.FIELDS) { for (const lv of LEVELS) { const names = Object.keys(TF_PLANS), F = +process.env.FIELDS, sum = { near: 0, best: 0, use: {} };
+    for (let k = 0; k < F; k++) { const w = nextField(ID.slice(3), k), s = names.map((nm, i) => { const r = []; for (let j = 0; j < RUNS; j++) { seed = 7 + j * 101 + k * 13; r.push(fight(lv, TF_PLANS[nm](w)).win ? 1 : 0) } const h = RUNS >> 1, av = l => l.reduce((a, b) => a + b, 0) / l.length; return { nm, a: av(r.slice(0, h)) - i * 1e-6, b: av(r.slice(h)) } });
+      const best = s.slice().sort((x, y) => y.a - x.a)[0]; sum.near += s[0].b; sum.best += best.b; sum.use[best.nm] = (sum.use[best.nm] || 0) + 1 }
+    console.log(ID, 'danger', DANG, 'L' + lv, '· nearest', Math.round(sum.near / F * 100) + '%', '· best plan of the field', Math.round(sum.best / F * 100) + '%', JSON.stringify(sum.use)) } process.exit() }
+const rows = []; for (const lv of LEVELS) for (const [name, plan] of Object.entries(TF ? TF_PLANS : PLANS)) { seed = 7; const r = Array.from({ length: RUNS }, (_, k) => { if (!TF) return fight(lv, plan); const w = nextField(ID.slice(3), k); return fight(lv, plan(w)) }), avg = k => r.reduce((a, x) => a + x[k], 0) / RUNS;
   rows.push({ level: lv, plan: name, win: Math.round(avg('win') * 100) + '%', turns: avg('t').toFixed(1), heroHp: Math.round(avg('hp') * 100) + '%', alliesDown: avg('down').toFixed(1), reinforcements: avg('waves').toFixed(1), unfinished: r.filter(x => x.open).length }) }
 if (process.env.BRIEF) { console.log(ID + ' ' + (process.env.MAPS ? 'old' : 'new')); for (const r of rows) console.log(' L' + r.level + ' ' + r.win.padStart(4) + ' t' + r.turns + ' hp' + r.heroHp + ' down' + r.alliesDown + ' +' + r.reinforcements + (r.unfinished ? ' ∞' + r.unfinished : '') + '  ' + r.plan) } else console.table(rows);

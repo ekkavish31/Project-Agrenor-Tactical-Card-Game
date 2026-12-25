@@ -223,7 +223,7 @@
         frontD = bfs(all.filter(h => land(h) && ((realm.get(h) === 'aldren' && nb(h).some(n => realm.get(n) === 'frostmere')) || (realm.get(h) === 'frostmere' && nb(h).some(n => realm.get(n) === 'aldren'))))) }
       /* v98.1307 · approved capitals / ports / forts (MAIN-STORY-CANON §M14 · js/realm-proposals.js) — unnamed places on the map; Mirnul is already a town */
       placeList = []; const K2 = { k: 2, o: window.NORCHORTAL_K2?.origin || [0, 8], cols: window.NORCHORTAL_K2?.cols, rows: window.NORCHORTAL_K2?.rows };
-      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r)) continue; placeList.push({ ...o, c, r }) }
+      for (const o of window.REALM_PROPOSALS || []) { if (!o.approved || o.type === 'existing' || (o.kind === 'capital' && (world.towns || []).some(tw => tw.id === { frostmere: 'nulasa', westPlains: 'nolasa', lakeState: 'nirasa', riverConf: 'palasa' }[o.realm]))) continue;   /* a capital that is a town now is drawn as the town */ const [c, r] = window.WorldScale ? WorldScale.convertCell(o.c, o.r, K2, gk) : [o.c, o.r]; if (!tile(c, r) || (world.towns || []).some(tw => tw.c === c && tw.r === r)) continue;   /* v98.1636 · a fort that can be entered is drawn as a town */ placeList.push({ ...o, c, r }) }
       const col = z => (SW.ZONES[z]?.c || '#cccccc');
       t.save(); t.globalAlpha = .13; for (const [h, z] of realm) { if (!z) continue; const p = center(h.c, h.r); hexPath(t, p.x, p.y, R + 1); t.fillStyle = col(z); t.fill() } t.restore();
       const segs = [];
@@ -539,7 +539,7 @@
   for (const id of CITY_ART) LM[id] = [1024, 1024, 512, 512, 960];
   if (!IN3D) for (const n in LM) { const im = LMIMG[n] = new Image(); im.src = 'assets/world/' + (CITY_ART.has(n) ? 'settlements/' : '') + n + '.webp' }
   const LM_COL = { village: '255,214,120', town: '140,200,255', harbor: '120,220,255', mine: '255,190,110', den: '255,120,100', 'frost-camp': '190,230,255', ruins: '190,255,190', watchtower: '255,200,120', 'standing-stones': '210,170,255' };
-  const lmName = (poi, tw) => poi.id === 'home' ? 'village' : tw ? (CITY_ART.has(tw.id) ? tw.id : tw.icon === 'city' ? 'town' : tw.side === 'lake' || tw.side === 'coast' ? 'harbor' : 'village') : ({ mine: 'mine', ruin: 'ruins' }[poi.icon] || (poi.id === 'frost' ? 'frost-camp' : 'den'));
+  const lmName = (poi, tw) => poi.id === 'home' ? 'village' : tw ? (CITY_ART.has(tw.id) ? tw.id : window.Settlements?.SETTLEMENTS?.[tw.id]?.fort ? 'watchtower' : tw.icon === 'city' ? 'town' : tw.side === 'lake' || tw.side === 'coast' ? 'harbor' : 'village') : ({ mine: 'mine', ruin: 'ruins' }[poi.icon] || (poi.id === 'frost' ? 'frost-camp' : 'den'));
   function drawLandmark(now, c, r, name, done, label2) {
     const im = LMIMG[name], m = LM[name]; if (!im || !im.complete || !im.naturalWidth) return false;
     const p = center(c, r), near = G.dist(S.pos, { c, r }) <= 2 * SCx, breathe = 1 + Math.sin(now * .002 + c * 1.7) * .012, pop = near ? 1.1 : 1;
@@ -833,7 +833,7 @@
     }
     return pageSeq0(title, pages);
   }
-  /* v98.1638 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
+  /* v98.1640 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
      o = {lines:[told first], who, text:(the question), options:[{label,desc,hint,why,disabled,value,marks,quiet}], card, ctx} → the value, or null when put off · without the game page around it: the old window */
   async function askScene(title, o) {
     const CS = topCutscene();
@@ -1061,7 +1061,7 @@
       /* v97.43 · T1: prices by what the town makes and lacks, and by your standing with whoever rules it (js/settlements.js) */
       /* v97.52 · T3: wanted here → the gate guards stop you first */
       if (window.Law && Law.file(S, id).wanted) { const a = await Law.arrest(S, id, 'ยามที่ประตู' + poi.name + 'จำหน้าคุณได้ — คุณถูกหมายจับที่นี่'); if (a === 'jail') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to) } save(); hudSync(); if (a === 'run') { log('🏃 หนีออกจาก' + poi.name); break } }
-      const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood = ST ? ST.price(id, 'food', 10) : 10, pPot = ST ? ST.price(id, 'potion', 18) : 18;
+      const ST = window.Settlements, pInn = ST ? ST.price(id, 'inn', 12) : 12, pFood0 = ST ? ST.price(id, 'food', 10) : 10, pFood = window.SideQuests?.townPrice?.(WS.game(), id, 'food', pFood0) ?? pFood0 /* v98.1632 · Greta's nets */, pPot = ST ? ST.price(id, 'potion', 18) : 18;
       const tev = window.TownEvents?.card(S, id);
       const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */
@@ -1218,7 +1218,7 @@
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
     const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Nuleth at war */
-    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)));
+    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)) * sideCalm(t));
     if (mine) return false;   /* v98.1580 · the way to the prologue's mine is quiet: its fight waits at the mouth of the cave */
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(blightFoe(t, window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t)), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
@@ -1234,7 +1234,8 @@
   }
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
   const calmBears = (list, t) => { try { return list.includes('forestBear') && window.SideQuests?.calmNear(WS.game(), world, G, 'forestBear', t) ? list.filter(k => k !== 'forestBear') : list } catch (e) { return list } };   /* v98.1598 · the bears near Odric's hollow, after the shared honey */
-  const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); return a[Math.floor(Math.random() * a.length)] };
+  const sideCalm = t => { try { return window.SideQuests?.calmRoad?.(WS.game(), world, G, t) ?? 1 } catch (e) { return 1 } };   /* v98.1634 · Bodil's long road · the old fort without its leader */
+  const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); const k = a[Math.floor(Math.random() * a.length)]; return k === 'yeti' && Math.random() < .7 ? 'frostWolf' : k };   /* a yeti is a rare meeting (approved 24 Dec 2026) */
 
   /* ---------- encounters ---------- */
   /* ---------- v94.03 · event cards from the bag, used out here (they were tied to the old area maps) ---------- */
@@ -1479,7 +1480,7 @@
     const here = tile(S.pos.c, S.pos.r), night = nightness() > .6;
     /* after dark: fierce night monsters (shadow wolves in open land, enraged ones elsewhere) */
     const RS = o.resume || null;   /* v98.340 · a fight resumed from the temporary save: the random parts come from the record */
-    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome)) foe = 'shadowWolf' }
+    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome) && Math.random() < 1 / 3) foe = 'shadowWolf' /* v98.1635 · 45 % → 15 % of the nights (approved 24 Dec 2026) */ }
     /* v98.1325 · area MINIBOSSES (proposal §4, the owner asked for them 24 Nov): deep in a forest / swamp, now and then the group is led by the land's miniboss instead */
     const mini = RS ? RS.mini || null : (!o.boss && !o.scene && !o.roster && !o.n && MINIBOSS[here.biome] && dang > .5 && Math.random() < .07) ? MINIBOSS[here.biome] : null; if (mini) foe = mini;
     const elite = RS ? RS.elite : !o.boss && (!!mini || (dang > .65 && Math.random() < .5)), base = MON_HP[foe] || 34;
@@ -1497,10 +1498,13 @@
     /* a group: more monsters deeper in the fog, at night and in ambushes; the boss brings two of the local monsters */
     const n = o.n ? o.n : o.boss ? 3 : Math.max(2, Math.min(5, 2 + Math.round(dang * 2) + (night ? 1 : 0) + (o.ambush ? 1 : 0)));   // a party of four meets 2–5 monsters
     const group = RS ? RS.group.slice() : [foe + '*' + (n > 1 && !o.boss ? Math.round(mult * .85 * 10) / 10 : mult)];
-    /* v98.250 · a varied group: kinds not yet in the group come first, no kind appears more than twice, and now and then a wanderer from a neighbouring land joins (it used to be 60 % the leader's kind again) */
-    const roster = [...new Set(o.roster || calmBears(G.FOES[here.biome] || G.FOES.grass, here))], wander = o.roster ? [] : ['bandit', 'wolf', 'bat', 'kobold', 'slime'].filter(k => !roster.includes(k)), used = { [foe]: 1 };
-    for (let i = 1; !RS && i < n; i++) { let cand = roster.slice(); if (wander.length && Math.random() < .3) cand = cand.concat(wander);
-      cand = cand.filter(k => (used[k] || 0) < 2); if (!cand.length) cand = roster.slice(); cand.sort((a, b) => ((used[a] || 0) - (used[b] || 0)) || (Math.random() - .5));
+    /* v98.250 · a varied group: kinds not yet in the group come first, no kind appears more than twice, (v98.1635: no more wanderers from other lands) · one yeti at most */
+    /* v98.1635 · an ordinary fight: a field with a problem and a team that belongs to it (js/tactic-fields.js). Bosses, minibosses, fixed quest groups, caves, camp raids and the prologue keep the old way */
+    const tac = RS || o.boss || o.scene || o.roster || o.n || o.camp || o.cave || o.obj != null || mini || WS.game().village?.story?.tut ? null : window.TacticFields?.plan({ biome: here.biome, foe, n, dang, river: here.river, road: !!here.road, ambush: o.ambush, allowed: calmBears(G.FOES[here.biome] || [], here) }) || null;
+    if (tac) for (const k of tac.kinds.slice(1)) group.push(k + '*' + Math.round((1.2 + dang * .6) * (k === 'shadowWolf' ? .8 : 1) * fs.hp * 10) / 10);
+    const roster = [...new Set(o.roster || calmBears(G.FOES[here.biome] || G.FOES.grass, here))], used = { [foe]: 1 };
+    for (let i = 1; !RS && !tac && i < n; i++) { let cand = roster.slice();
+      cand = cand.filter(k => (used[k] || 0) < (k === 'yeti' ? 1 : 2)); if (!cand.length) cand = roster.slice(); cand.sort((a, b) => ((used[a] || 0) - (used[b] || 0)) || (Math.random() - .5));
       const k = cand[0]; used[k] = (used[k] || 0) + 1; group.push(k + '*' + Math.round((1.2 + dang * .6) * (k === 'shadowWolf' ? .8 : 1) * fs.hp * 10) / 10) }
     const party = S.party.filter(p => p.hp > 0).map(p => p.key + ':' + p.hp + ':' + p.max + ':' + (p.order || 'charge') + ':' + (p.level || 1) + ':' + ((p.level || 1) >= CONTROL_LV ? 1 : 0)).join(',');   /* v97.15: Lv.3+ companions are commanded by the player */
     const hp0 = S.hp;   /* v98.41 · for titles: was the win flawless / a close call */
@@ -1508,9 +1512,9 @@
     const tut = RS ? '' : (() => { try { const st = WS.game().village.story; const k = st?.tut; if (k) { delete st.tut; WS.commit() } return k ? '&tut=' + k : '' } catch (e) { return '' } })();   /* v97.16: the prologue's first fights coach the player */
     /* v97.22 · battle objectives: a night camp raid → hold the camp banner · an ambush → sometimes break out to the map edge
        · an elite group → bring down its leader · now and then: just hold out. The prologue and bosses always fight to the end. */
-    const obj = RS ? RS.obj : o.obj != null ? o.obj : tut || o.boss ? '' : o.camp ? 'defend:4' : o.ambush && Math.random() < .35 ? 'escape' : elite && n > 2 && Math.random() < .6 ? 'leader' : Math.random() < .15 ? 'survive:5' : '';
+    const obj = RS ? RS.obj : o.obj != null ? o.obj : tut || o.boss ? '' : tac ? (elite && n > 2 && Math.random() < .6 ? 'leader' : '') : o.camp ? 'defend:4' : o.ambush && Math.random() < .35 ? 'escape' : elite && n > 2 && Math.random() < .6 ? 'leader' : Math.random() < .15 ? 'survive:5' : '';
     const OBJ_GOLD = { defend: 1.3, escape: .8, leader: 1.25, survive: 1.2 }, OBJ_NAME = { defend: 'ป้องกันค่าย', escape: 'ฝ่าวงล้อม', leader: 'ล้มหัวหน้า', survive: 'ยื้อไว้' };
-    fr.src = `battle-field.html?battle=1&embed=1${tut}${obj ? '&obj=' + obj : ''}&r=7&biome=${({ ash: 'hills', volcano: 'hills', stone: 'hills', highland: 'hills' })[here.biome] || here.biome}&poi=${poi}&night=${night ? 1 : 0}${o.scene ? '&scene=' + o.scene : ''}&m=${foe}&ms=${encodeURIComponent(group.join(','))}&party=${encodeURIComponent(party)}&hp=${mult}&atk=${atk}&hst=${hst}&hhp=${S.hp}&hmax=${S.maxHp}${heroQ}&title=${encodeURIComponent(title)}`;
+    fr.src = `battle-field.html?battle=1&embed=1${tut}${obj ? '&obj=' + obj : ''}&r=7&biome=${here.biome}${!tut && !o.boss && dang < .65 ? '&evo=0' : ''}&poi=${poi}&night=${night ? 1 : 0}${o.scene ? '&scene=' + o.scene : ''}${tac ? '&tf=' + tac.tf : ''}&m=${foe}&ms=${encodeURIComponent(group.join(','))}&party=${encodeURIComponent(party)}&hp=${mult}&atk=${atk}&hst=${hst}&hhp=${S.hp}&hmax=${S.maxHp}${heroQ}&title=${encodeURIComponent(title)}`;
     /* v98.340 · remember this fight (the temporary save re-opens it); a resumed one loads the same field from the snapshot's URL */
     { const sn = (() => { try { return JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null') } catch (e) { return null } })(), src0 = RS ? RS.src : fr.src;
       if (!RS) { try { localStorage.removeItem('projectA.battleSnap') } catch (e) { } } else fr.src = (RS.snapOk && sn ? sn.page + sn.search : RS.src) + '&resume=1';

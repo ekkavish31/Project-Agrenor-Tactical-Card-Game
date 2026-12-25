@@ -173,6 +173,7 @@
       t.biome = d.biome; t.river = false; t.poi = { ...d }; w.dests.push({ ...d, c: t.c, r: t.r });
     }
     for (const d of TOWNS) {
+      if (d.at) continue;   /* after everything else, so a saved world keeps its roadside places */
       const m = NC.marks[d.id] || (d.mark && (SC > 1 && root.WorldScale ? root.WorldScale.convertCell(d.mark[0], d.mark[1], 1, root.WorldScale.geo || SC) : d.mark)); if (!m) continue; const t = snap(m, d.biomes); if (!t || t.poi) continue;
       t.poi = { id: 'town:' + d.id, town: d.id, name: d.name, icon: d.icon || 'town' }; t.river = false; w.towns.push({ ...d, c: t.c, r: t.r });
     }
@@ -216,6 +217,11 @@
     w.landmarks = lm.map(t => ({ c: t.c, r: t.r, type: t.enc.type, name: t.enc.name }));
     const extras = ['battle', 'battle', 'chest', 'chest', 'shrine', 'merchant', 'trap', 'oldmap', 'camp'];
     for (const t of Object.values(tiles)) { if (!BIOME[t.biome].pass || occupied(t) || R() > .03) continue; const type = pick(R, extras); t.enc = type === 'battle' ? { type, foe: pick(R, FOES[t.biome] || FOES.grass), hidden: R() < .4 } : { type } }
+    /* v98.1636 · the small places (TOWNS `at`): their own hex, then a lane to the nearest road — with no random numbers, so nothing else on the map moves */
+    if (SC === 2) for (const d of TOWNS) { const t = d.at && T(d.at[0], d.at[1]); if (!t || t.poi) continue;
+      if (!BIOME[t.biome].pass) t.biome = 'grass'; t.river = false; t.enc = null; const p = path(w, home, t); if (!p) continue;
+      for (const q of p) { const x = T(q.c, q.r); if (!x.road) { x.road = 'lane'; if (x.enc && !x.enc.landmark) x.enc = null } }
+      t.poi = { id: 'town:' + d.id, town: d.id, name: d.name, icon: 'town' }; w.towns.push({ ...d, c: t.c, r: t.r }) }
     return w;
   }
 
@@ -237,12 +243,15 @@
     { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [49, 76], icon: 'city' },
     { id: 'nolasa', name: 'นครโนลาซา', min: 10, max: 40, side: 'west', biomes: ['grass', 'forest'], mark: [24, 54], icon: 'city' },
     { id: 'palasa', name: 'นครฟาลาซา', min: 10, max: 40, side: 'south', biomes: ['grass', 'forest'], mark: [75, 81], icon: 'city' },
-    { id: 'nulasa', name: 'นครนูลาซา', min: 10, max: 40, side: 'north', biomes: ['grass', 'snow', 'hills'], mark: [17, 28], icon: 'city' }
+    { id: 'nulasa', name: 'นครนูลาซา', min: 10, max: 40, side: 'north', biomes: ['grass', 'snow', 'hills'], mark: [17, 28], icon: 'city' },
+    /* v98.1636 · small places of the living world, on a hex of their own (real map only): the river fort where js/realm-proposals.js has it, and two hamlets */
+    { id: 'talmir', name: 'ป้อมทาลมีร์', at: [131, 130] }, { id: 'logham', name: 'บ้านรอยขวาน', at: [134, 127] }, { id: 'raftham', name: 'บ้านแพสองฝั่ง', at: [142, 117] }
   ];
   function placeTowns(w, seed) {
     const R = rng(seed ^ 0x70b5), T = (c, r) => w.tiles[key(c, r)], home = w.home; w.towns = [];
     const nearWater = t => neighbors(t.c, t.r).some(([c, r]) => T(c, r).biome === 'water');
     for (const d of TOWNS) {
+      if (d.at) continue;   /* only on the real map (below) */
       const score = t => (d.side === 'west' ? t.c - home.c : d.side === 'north' ? t.r - home.r : d.side === 'east' ? home.c - t.c : d.side === 'south' ? home.r - t.r : nearWater(t) ? -20 : 0) + (d.biomes.includes(t.biome) ? -3 : 0) + R() * 2;
       const cands = Object.values(w.tiles).filter(t => !t.poi && BIOME[t.biome].pass && dist(t, home) >= d.min && dist(t, home) <= d.max && w.dests.every(o => dist(o, t) >= 3) && w.towns.every(o => dist(o, t) >= 4)).sort((a, b) => score(a) - score(b));
       const spot = cands.slice(0, 20).find(t => path(w, home, t)); if (!spot) continue;

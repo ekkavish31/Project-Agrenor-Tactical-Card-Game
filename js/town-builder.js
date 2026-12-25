@@ -25,9 +25,9 @@
   /* style (realm look) → code-drawn stand-in colours */
   const STYLE = { common: { wall: '#e3d0a2', side: '#c9b383', roof: '#b5532f', roofD: '#8f3f22' }, stone: { wall: '#a39d90', side: '#857f73', roof: '#6b7078', roofD: '#555a62' }, timber: { wall: '#8d6a45', side: '#755736', roof: '#6a4a34', roofD: '#503625' },
     snow: { wall: '#9d9a94', side: '#807d77', roof: '#e8eef3', roofD: '#c4ced6' }, port: { wall: '#ece6d8', side: '#cfc8b6', roof: '#5d7390', roofD: '#475a74' }, river: { wall: '#9a7d58', side: '#7d6445', roof: '#5f8a52', roofD: '#486c3f' } };
-  const STYLE_OF = { fernvale: 'common', brookmere: 'timber', lakenhold: 'stone', willowshore: 'port', deepcairn: 'stone', northgate: 'snow', thornwatch: 'timber', haven: 'port', vinehollow: 'river', nirasa: 'port', nolasa: 'timber', palasa: 'river', nulasa: 'snow' };
-  const BIOME_OF = { northgate: 'snow', deepcairn: 'snow', nulasa: 'snow', thornwatch: 'forest', brookmere: 'forest', willowshore: 'coast', haven: 'coast', nirasa: 'coast', lakenhold: 'any' };
-  const LAYOUT_OF = { haven: 'waterfront', willowshore: 'waterfront', northgate: 'avenue', deepcairn: 'hillside', nirasa: 'waterfront', thornwatch: 'camp', palasa: 'plaza', nolasa: 'avenue' };
+  const STYLE_OF = { fernvale: 'common', brookmere: 'timber', lakenhold: 'stone', willowshore: 'port', deepcairn: 'stone', northgate: 'snow', thornwatch: 'timber', haven: 'port', vinehollow: 'river', nirasa: 'port', nolasa: 'timber', palasa: 'river', nulasa: 'snow', talmir: 'stone', logham: 'timber', raftham: 'port' };
+  const BIOME_OF = { northgate: 'snow', deepcairn: 'snow', nulasa: 'snow', thornwatch: 'forest', brookmere: 'forest', willowshore: 'coast', haven: 'coast', nirasa: 'coast', lakenhold: 'any', logham: 'forest', raftham: 'coast' };
+  const LAYOUT_OF = { haven: 'waterfront', willowshore: 'waterfront', northgate: 'avenue', deepcairn: 'hillside', nirasa: 'waterfront', thornwatch: 'camp', palasa: 'plaza', nolasa: 'avenue', raftham: 'waterfront', logham: 'camp' };
   const hash = (a, b, c) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 };
   const strSeed = s => { let h = 7; for (const c of String(s)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h };
   const strSeed2 = strSeed;
