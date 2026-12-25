@@ -60,6 +60,11 @@ export function winterPlan(L) {
 // ---- the ground's shader: `gA` and `gB` are the look's two pictures, `lots2` tells sand (r), shingle (g), mulch (b) and laid yards (a) as distances in metres
 export const groundShader = look => ({
   head: 'uniform sampler2D gA,gB,lots2;',
+  // yards of gravel and earth: finer and coarser stuff in patches, darker where it stays damp
+  yard: c => `{float y1=nn(wp*.29+21.)*.72+nn(wp*1.1+6.)*.28,y2=nn(wp*.43+63.)*.7+nn(wp*1.6)*.3;
+   ${c}=mix(${c},texture2D(gB,wp/2.7).rgb*${look.land === 'snow' ? 'vec3(.80,.78,.74)' : 'vec3(.92,.88,.80)'},smoothstep(.44,.62,y1)*.80);
+   ${look.land === 'snow' ? '' : `${c}=mix(${c},texture2D(${look.land === 'rock' ? 'gA,q/2.9' : 'g4,wp/2.6'}).rgb*vec3(.98,.93,.82),smoothstep(.54,.70,y2)*.75);`}
+   ${c}*=mix(.74,1.08,smoothstep(.22,.52,nn(wp*.37+88.)));}`,
   body: `
   {vec4 E=texture2D(lots2,wp/maskSpan+.5)*2.55-1.6;float wob=(med-.5)*.42+(fine-.5)*.16,hue=orig.g/max(orig.r,.004);
    vec3 tA=texture2D(gA,q/${{ snow: '4.6', dry: '2.3', rock: '2.9' }[look.land] || '3.2'}).rgb,tB=texture2D(gB,wp/2.7).rgb;
@@ -106,6 +111,16 @@ const YARD = { slate: [.86, .58, .42, [[.78, .88, 1], [.88, .94, 1], [.70, .80, 
   glaze: [.52, .52, 0, [[.62, .80, .98], [.95, .98, 1], [.52, .72, .88]], [.72, .95]],
   brick: [.50, .27, 0, [[.92, .52, .34], [.80, .43, .29], [.98, .62, .42], [.72, .40, .30]], [.60, .86]] };
 
+// ---- a town's open yards of gravel and earth: nobody lays those along a string. The edge wanders in and out, the corners are worn round, and islands of
+// the land's own ground show through. courtDist: metres to the edge (< 0 = on the yard); the picture (scene.js), the shader's mask, the pebbles (r18.js) and the plants all ask it
+export const isWorn = f => f.mood === 'court' && (f.surf === 'gravel' || f.surf === 'earth');
+export function courtDist(f, x, z) {
+  const dx = x - f.c[0], dz = z - f.c[1], r = Math.min(3.2, Math.min(...f.h) * .55), a = Math.abs(dx * f.ax[0][0] + dz * f.ax[0][1]) - f.h[0] + r, b = Math.abs(dx * f.ax[1][0] + dz * f.ax[1][1]) - f.h[1] + r;
+  const box = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; if (box > 2.4) return box;
+  const edge = box - .35 - (nnoise(x * .17 + 31, z * .17) - .5) * 3.4 - (nnoise(x * .62, z * .62 + 17) - .5) * 1.3;
+  return Math.max(edge, (nnoise(x * .24 + 57, z * .24 + 9) * .78 + nnoise(x * .8, z * .8 + 41) * .22 - .70) * 7);
+}
+
 const strips = L => L.paths.filter(p => YARD[p.mat] || LOOSE2[p.mat] !== undefined).flatMap(p => p.pts.slice(1).map((b, i) => { const a = p.pts[i], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = [(b[0] - a[0]) / n, (b[1] - a[1]) / n];
   return { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], h: [n / 2 + .08, p.w / 2], ax: [t, [-t[1], t[0]]], surf: p.mat, path: true } })).filter(o => o.h[0] > .15);
 const yards = L => [...L.lots.flatMap(f => [f, ...(f.apron ? [{ ...f.apron, ax: f.ax, apron: null, over: true }] : [])]), ...strips(L)];
@@ -120,9 +135,9 @@ const inBox = (f, x, z, g = 0) => { const dx = x - f.c[0], dz = z - f.c[1]; retu
 /** a quick "which of these rectangles is this spot in" */
 function finder(list, g = 0) {
   const cells = new Map(), K = (i, j) => i * 1000 + j;
-  for (const f of list) { const ex = Math.abs(f.ax[0][0]) * f.h[0] + Math.abs(f.ax[1][0]) * f.h[1] + g, ez = Math.abs(f.ax[0][1]) * f.h[0] + Math.abs(f.ax[1][1]) * f.h[1] + g;
+  for (const f of list) { const ex = Math.abs(f.ax[0][0]) * f.h[0] + Math.abs(f.ax[1][0]) * f.h[1] + g + (isWorn(f) ? 2.4 : 0), ez = Math.abs(f.ax[0][1]) * f.h[0] + Math.abs(f.ax[1][1]) * f.h[1] + g + (isWorn(f) ? 2.4 : 0);
     for (let i = Math.floor((f.c[0] - ex) / 4); i <= Math.floor((f.c[0] + ex) / 4); i++) for (let j = Math.floor((f.c[1] - ez) / 4); j <= Math.floor((f.c[1] + ez) / 4); j++) (cells.get(K(i, j)) || cells.set(K(i, j), []).get(K(i, j))).push(f) }
-  return (x, z) => { const l = cells.get(K(Math.floor(x / 4), Math.floor(z / 4))); let hit = null; if (l) for (const f of l) if (inBox(f, x, z, g)) hit = f; return hit };
+  return (x, z) => { const l = cells.get(K(Math.floor(x / 4), Math.floor(z / 4))); let hit = null; if (l) for (const f of l) if (isWorn(f) ? courtDist(f, x, z) < g : inBox(f, x, z, g)) hit = f; return hit };
 }
 
 export function layYards({ L, look, blockers, roadDist, pavingStone, rnd, choose }) {

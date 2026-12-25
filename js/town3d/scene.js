@@ -5,6 +5,7 @@
 // Each model is drawn as instanced meshes (one draw per model part and 24 m cell however many times it is placed), so a
 // town of ~500 props and ~500 trees costs a few hundred draws, and the camera culls the cells it does not see.
 
+import { isWorn, courtDist } from './realm-ground.js';
 import { buildRoads } from './roads3d.js';
 import { isClay, unpackClay } from './clay-pack.js';
 import { openGlb } from '../glb-pack.js';
@@ -364,10 +365,14 @@ function lotPainter(g, px, PM, rnd, patchOver) {
   const frame = o => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; return { c, h, u, v, at: (a, b) => [px(c[0] + u[0] * a + v[0] * b), px(c[1] + u[1] * a + v[1] * b)] } };
   const clip = F => { g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const [x, y] = F.at(a * F.h[0], b * F.h[1]); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
   const quad = (F, a0, b0, a1, b1) => { g.beginPath(); [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].forEach(([a, b], i) => { const [x, y] = F.at(a, b); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
+  // an open yard of gravel or earth: the clip is rows of 25 cm where realm-ground.js says the yard is
+  const wander = o => { const [u, v] = o.ax, ex = Math.abs(u[0]) * o.h[0] + Math.abs(v[0]) * o.h[1] + 2.4, ez = Math.abs(u[1]) * o.h[0] + Math.abs(v[1]) * o.h[1] + 2.4, st = .25; g.beginPath();
+    for (let z = o.c[1] - ez; z < o.c[1] + ez; z += st) { let from = null; for (let x = o.c[0] - ex; x <= o.c[0] + ex + st; x += st) { const on = x <= o.c[0] + ex && courtDist(o, x + st / 2, z + st / 2) < 0; if (on) from ??= x; else if (from != null) { g.rect(px(from), px(z), px(x) - px(from), px(z + st) - px(z)); from = null } } } };
   const pickc = l => l[Math.floor(rnd() * l.length)];
   function surf(o, name) {
     const F = frame(o), [hu, hv] = F.h; if (hu < 0.05 || hv < 0.05) return;
-    g.save(); clip(F); g.clip();
+    const worn = isWorn(o) && o.surf === name;
+    g.save(); worn ? wander(o) : clip(F); g.clip();
     if (LOOSE[name]) {
       const [base, tints, pat] = LOOSE[name]; g.fillStyle = base; g.fill();
       const area = 4 * hu * hv;
@@ -396,6 +401,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
       g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let i = 0; i < 4 * hu * hv * 4; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillRect(x, y, 1.5, 1.5) } g.globalAlpha = 1;   // wear
     } else { g.fillStyle = '#7fa04a'; g.fill() }
     g.restore();
+    if (worn) return;
     // a soft rim so the lot sits in the grass instead of floating on it
     g.save(); g.globalAlpha = 0.25; g.strokeStyle = '#3e4a26'; g.lineWidth = 0.12 * PM; clip(F); g.stroke(); g.restore();
   }

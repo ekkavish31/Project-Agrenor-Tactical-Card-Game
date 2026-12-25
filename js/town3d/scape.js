@@ -2,7 +2,7 @@
 //   scape = { water: [{ line: [[x, z] …], w } | { ell: [cx, cz, rx, rz] } | { poly: [[x, z] …] }],   hard: true = a walled edge (quay), else a sloping bank
 //             far: ['w'],                      sides where the water runs on past the map
 //             terr: [{ z, h, x0, x1, ramps: [[x, half width, length]] }],   a retaining wall along x at z: the ground north of it stands h higher
-//             mouth: [x, z, width, height]     a tunnel's dark opening, looking +z
+//             mouth: [x, z, width, height]     a mine tunnel dug into the cliff, looking +z: rock walls, pit props, rails, lamps, a bend into the dark
 //             cliffs: [[[x, z] …] …], snow }   rock the town leans on: no way through
 //   const LAND = makeScape(L)                  null without a scape block
 //   LAND.height(x, z)                          the ground: terraces and river beds (0 = the town's level)
@@ -11,6 +11,7 @@
 //   LAND.build(THREE, S, { ground, low })      after everything is placed: the ground takes its shape, all that stands on it follows, water and rocks are laid
 import { clayMaterial } from './clay-sculpt.js';
 
+const DIG = 15, BEND = .034, RAIL = .42, bend = d => d > 4 ? (d - 4) ** 2 * BEND : 0;   // the mine tunnel: its depth, half its rails' gauge, how far it has turned aside at a depth
 export const LEVEL = -0.35;   // the water's surface
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t) };
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z !== f > z && x < (e - a) * (z - b) / (f - b) + a) c = !c } return c };
@@ -94,8 +95,7 @@ export function makeScape(L) {
       const E = 1000, H = HALF, sh = new THREE.Shape([[-E, -E], [E, -E], [E, E], [-E, E]].map(p => new THREE.Vector2(...p))); sh.holes.push(new THREE.Path([[-H, -H], [-H, H], [H, H], [H, -H]].map(p => new THREE.Vector2(...p)))); far.geometry.dispose(); far.geometry = new THREE.ShapeGeometry(sh) }
     if (water.length) layWater(THREE, S);
     if (cliffs.length) layRocks(THREE, S, low);
-    if (D.mouth) { const [x, z, w, h] = D.mouth, sh = new THREE.Shape(); sh.moveTo(-w / 2, -.5); sh.lineTo(-w / 2, h * .55); sh.quadraticCurveTo(-w * .42, h, 0, h); sh.quadraticCurveTo(w * .42, h, w / 2, h * .55); sh.lineTo(w / 2, -.5);   // a tunnel into the rock: the dark behind its frame
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 12), new THREE.MeshBasicMaterial({ color: 0x0b0806 })); m.position.set(x, base(x, z), z); m.name = 'scape-mouth'; S.add(m) }
+    if (D.mouth) digMine(THREE, S, low);
   }
 
   // ---- water as in a built miniature: clear, deep-coloured, glossy, with a pale edge; it moves a little
@@ -143,24 +143,70 @@ export function makeScape(L) {
         const y = P.getY(i), up = clamp((q[1] / l - .62) / .2, 0, 1) * clamp((y + .1) / .4, 0, 1), band = .86 + .22 * noise(y * 5.5 + 3, 1.5) + .12 * noise(P.getX(i) * 6, P.getZ(i) * 6 + y * 6), a = stone[0]; C.push(...a.map((c, k) => c * band * (1 - up) + cap[k] * up)) }
       g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g };
     const kinds = Array.from({ length: 5 }, crag), put = kinds.map(() => []), d = new THREE.Object3D(), inside = HALF + 4;
-    const lay = (x, z, r, y, sy) => put[Math.floor(rnd() * 5)].push([x, y, z, r, r * sy, r * rr(.8, 1.2), rr(0, 6.283), rr(.82, 1.14)]);
+    const M = D.mouth, lay = (x, z, r, y, sy) => put[Math.floor(rnd() * 5)].push([x, y, z, r, r * sy, r * rr(.8, 1.2), rr(0, 6.283), rr(.82, 1.14)]);
+    // the tunnel is cut out of crags and hill: what of them lies inside it is not drawn (digMine lays the rock walls there)
+    const dug = m => { if (!M) return m; const before = m.onBeforeCompile, f = v => v.toFixed(3); m.onBeforeCompile = (sh, r) => { before(sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        {float d=${f(M[1])}-vClay.z,t=clamp(d/${f(DIG)},0.,1.),k=max(d-4.,0.);vec2 q=vec2(abs(vClay.x-${f(M[0])}-k*k*${BEND})/(${f(M[2] / 2)}*(1.-.16*t)),max(vClay.y-${f(base(M[0], M[1]))},0.)/(${f(M[3])}*(1.-.14*t)));
+         if(d<${f(DIG)}&&d>-6.&&pow(q.x,2.78)+pow(q.y,3.22)<1.)discard;}`) };
+      const key = m.customProgramCacheKey?.bind(m); m.customProgramCacheKey = () => (key ? key() : '') + 'mine'; return m };
+    // boulders set round the mouth like a frame, so the rock closes on the tunnel
+    const frame = () => { for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10, c = -Math.cos(a), r = i < 2 || i > 8 ? rr(.95, 1.2) : rr(1.1, 1.5), x = M[0] + Math.sign(c) * Math.abs(c) ** .72 * (M[2] / 2 + r * .85), y = Math.sin(a) ** .62 * (M[3] + r * .62); put[Math.floor(rnd() * 5)].push([x, base(M[0], M[1]) + y, M[1] - rr(-.1, .5), r, r * (Math.abs(c) > .8 ? rr(1.1, 1.4) : rr(.72, .85)), r * rr(.9, 1.2), rr(0, 6.283), rr(.82, 1.05)]) } };
     const top = d0 => d0 <= 0 ? 0 : (D.peak || 11) * (1 - Math.exp(-d0 / 5));
     for (const { poly, f } of cliffs) {
       for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], L0 = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L0, nz = (b[0] - a[0]) / L0, sg = f((a[0] + b[0]) / 2 + nx, (a[1] + b[1]) / 2 + nz) > 0 ? 1 : -1;
         for (const [back, r0, r1, tall] of [[1.7, 1.5, 2.3, 1.5], [3.9, 2.4, 3.5, 1.6], [7.4, 3.2, 4.8, 1.5], [12, 4, 6, 1.3]]) for (let t = rr(0, r0); t < L0; t += rr(r0, r1) * 1.25) {
           const x = a[0] + (b[0] - a[0]) * t / L0 + nx * sg * (back + rr(-.4, .5)), z = a[1] + (b[1] - a[1]) * t / L0 + nz * sg * (back + rr(-.4, .5)); if (Math.max(Math.abs(x), Math.abs(z)) > inside || f(x, z) < back * .55) continue;
           const r = rr(r0, r1); lay(x, z, r, base(x, z) + top(back) - r * tall * .62, tall) }
-        for (let t = rr(0, 3); t < L0; t += rr(2, 5)) { const x = a[0] + (b[0] - a[0]) * t / L0 + nx * sg * .35, z = a[1] + (b[1] - a[1]) * t / L0 + nz * sg * .35; if (Math.max(Math.abs(x), Math.abs(z)) < inside && f(x, z) > .1) lay(x, z, rr(.35, .8), base(x, z) + .1, .8) } }
+        for (let t = rr(0, 3); t < L0; t += rr(2, 5)) { const x = a[0] + (b[0] - a[0]) * t / L0 + nx * sg * .35, z = a[1] + (b[1] - a[1]) * t / L0 + nz * sg * .35; if (Math.max(Math.abs(x), Math.abs(z)) < inside && f(x, z) > .1 && !(M && Math.abs(x - M[0]) < M[2] / 2 + .6 && Math.abs(z - M[1]) < 3)) lay(x, z, rr(.35, .8), base(x, z) + .1, .8) } }
       // the hill behind
       const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]), st = 2, x0 = Math.max(-HALF - 40, Math.min(...xs)), x1 = Math.min(HALF + 40, Math.max(...xs)), z0 = Math.max(-HALF - 40, Math.min(...zs)), z1 = Math.min(HALF + 40, Math.max(...zs)), W = Math.ceil((x1 - x0) / st), Z = Math.ceil((z1 - z0) / st), pos = [], col = [], idx = [];
       for (let j = 0; j <= Z; j++) for (let i = 0; i <= W; i++) { const x = x0 + i * st, z = z0 + j * st, q = depthOf({ poly, hard: true })(x, z) - 3.5, y = q <= 0 ? -1.5 : base(x, z) + top(q + 2) + (noise(x * .13, z * .13) - .4) * Math.min(q, 12) * .7 - .8; pos.push(x, y, z); const k = noise(x * .4, z * .4), c = cap.map((v, a) => v * (.82 + .3 * k) * (D.snow || a < 3 ? 1 : 1)); col.push(...c) }
       for (let j = 0; j < Z; j++) for (let i = 0; i < W; i++) { const q = j * (W + 1) + i; idx.push(q, q + W + 1, q + 1, q + 1, q + W + 1, q + W + 2) }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, clayMaterial(THREE, { roughness: .9 })); m.name = 'scape-hill'; m.receiveShadow = true; S.add(m);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, dug(clayMaterial(THREE, { roughness: .9 }))); m.name = 'scape-hill'; m.receiveShadow = true; S.add(m);
     }
-    const mat = clayMaterial(THREE, { roughness: .82 }), tint = new THREE.Color();
+    if (M) frame();
+    const mat = dug(clayMaterial(THREE, { roughness: .82 })), tint = new THREE.Color();
     put.forEach((all, k) => { const cells = new Map(); for (const p of all) { const c = Math.floor(p[0] / 48) + ',' + Math.floor(p[2] / 48); (cells.get(c) || cells.set(c, []).get(c)).push(p) }
       for (const list of cells.values()) { const m = new THREE.InstancedMesh(kinds[k], mat, list.length); m.name = 'scape-rock';
         list.forEach(([x, y, z, a, b, c, t, v], i) => { d.position.set(x, y, z); d.scale.set(a, b, c); d.rotation.set(0, t, 0); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, tint.setRGB(v, v * .99, v * .97)) }); m.castShadow = !low; m.receiveShadow = true; m.computeBoundingSphere(); S.add(m) } });
+  }
+
+  // ---- the mine: a tunnel of rough rock that bends away into the dark. Its light is in the colours of the rock (daylight fades from the mouth, each lamp warms what is near), so it costs no lamp of the scene
+  function digMine(THREE, S, low) {
+    const [mx, mz, w, h] = D.mouth, Y = base(mx, mz), N = low ? 14 : 30, K = low ? 16 : 44, G = new THREE.Group(); G.name = 'scape-mine';
+    const at = d => [mx + bend(d), mz - d], lamps = [3.4, 7.2, 11].map((d, i) => { const s = i % 2 ? 1 : -1, [x, z] = at(d); return [x + s * (w * .5 - 1.05), Y + h * .60, z + .34] });
+    const light = (x, y, z, d) => { const day = .016 + .42 * Math.exp(-Math.max(0, d) / 1.3); let l = 0; for (const [a, b, c] of lamps) l += .95 * Math.exp(-((x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2) / 2.2); return [day * .92 + l * 1.5, day * .92 + l * .80, day * .98 + l * .30] };
+    const mesh = (pos, col, idx, name) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, clayMaterial(THREE, { roughness: .9, side: THREE.DoubleSide })); m.name = name; m.receiveShadow = true; G.add(m); return m };
+    // walls and roof: rings from the left foot over the arch to the right foot, wider at the mouth where they meet the crags
+    let pos = [], col = [], idx = [];
+    for (let k = 0; k <= K; k++) { const d = DIG * (k / K) ** 1.2 - .25, [cx, z] = at(d), t0 = Math.max(0, d) / DIG, hw = w / 2 * (1.015 - .16 * t0), hh = h * (1.015 - .14 * t0), rough = ease((d + .1) / 1.6);
+      for (let i = 0; i <= N; i++) { const a = Math.PI * i / N, c = -Math.cos(a), s = Math.sin(a), n = -(noise(i * .42 + 3, d * .75) * .85 + noise(i * 1.1 + 40, d * 1.9) * .38) * rough, r = 1 + n / hw;
+        const x = cx + Math.sign(c) * Math.abs(c) ** .72 * hw * r, y = Y - .15 + s ** .62 * hh * (1 + n / hh * .6), q = light(x, y, z, d), t = .78 + .5 * noise(i * .8, d * 1.3 + 9); pos.push(x, y, z); [.34, .29, .235].forEach((v, j) => col.push(v * t * q[j])) } }
+    for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { const q = k * (N + 1) + i; idx.push(q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1) }
+    mesh(pos, col, idx, 'scape-mine-rock').castShadow = !low;
+    // the floor: trodden grit with ore dust
+    pos = []; col = []; idx = []; const F = 14;
+    for (let k = 0; k <= K; k++) { const d = -.6 + (DIG + .6) * k / K, [cx, z] = at(d); for (let i = 0; i <= F; i++) { const x = cx + (i / F * 2 - 1) * (w / 2 + .5), y = Y + .02 + Math.max(0, d) / DIG * .05 + (noise(x * 1.7, z * 1.7) - .4) * .10 * Math.min(1, Math.max(0, d)), q = light(x, y, z, d), t = .72 + .6 * noise(x * 2.3, z * 2.3 + 4); pos.push(x, y, z); [.30, .255, .20].forEach((v, j) => col.push(v * t * q[j])) } }
+    for (let k = 0; k < K; k++) for (let i = 0; i < F; i++) { const q = k * (F + 1) + i; idx.push(q, q + 1, q + F + 1, q + 1, q + F + 2, q + F + 1) }
+    mesh(pos, col, idx, 'scape-mine-floor');
+    // pit props, rails and sleepers, boxes with the same light
+    pos = []; col = []; idx = [];
+    const beam = (a, b, t, u, rgb) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), dir = B.clone().sub(A).normalize(), side = new THREE.Vector3().crossVectors(dir, Math.abs(dir.y) > .8 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(t / 2), up = new THREE.Vector3().crossVectors(side, dir).normalize().multiplyScalar(u / 2);
+      const c = [A, B].flatMap(p => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([m, n]) => p.clone().addScaledVector(side, m).addScaledVector(up, n)));
+      for (const f of [[0, 1, 2, 3], [5, 4, 7, 6], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]) { const o = pos.length / 3; for (const i of f) { const p = c[i], q = light(p.x, p.y, p.z, mz - p.z), v = .85 + .3 * noise(p.x * 3 + i, p.z * 3); pos.push(p.x, p.y, p.z); rgb.forEach((k, j) => col.push(k * v * q[j])) } idx.push(o, o + 1, o + 2, o, o + 2, o + 3) } };
+    const wood = [.36, .20, .105], iron = [.21, .20, .20];
+    for (const d of [3, 6.8, 10.6]) { const [x, z] = at(d), a = w / 2 - .62, H = h * .74; beam([x - a, Y - .1, z], [x - a + .22, Y + H, z], .42, .42, wood); beam([x + a, Y - .1, z], [x + a - .22, Y + H, z], .42, .42, wood); beam([x - a - .25, Y + H + .16, z], [x + a + .25, Y + H + .2, z], .46, .44, wood);
+      for (const s of [-1, 1]) beam([x + s * (a - .2), Y + H - 1.1, z], [x + s * (a - 1.2), Y + H, z], .22, .22, wood) }
+    for (let d = .4; d < DIG; d += .67) { const [x, z] = at(d); beam([x - .68, Y + .05, z], [x + .68, Y + .05, z], .20, .10, wood) }
+    for (const s of [-1, 1]) for (let d = -.2; d < DIG - .5; d += 1) { const [x, z] = at(d), [x1, z1] = at(d + 1.02); beam([x + s * RAIL, Y + .13, z], [x1 + s * RAIL, Y + .13, z1], .08, .10, iron) }
+    mesh(pos, col, idx, 'scape-mine-props').castShadow = !low;
+    // lamps on the props, ore that shines a little, and the dark at the end
+    const glow = new THREE.MeshBasicMaterial({ color: 0xffc56a }), blue = new THREE.MeshBasicMaterial({ color: 0x3f8fc4 }), box = new THREE.BoxGeometry(.24, .34, .24), gem = new THREE.OctahedronGeometry(1);
+    for (const p of lamps) { const m = new THREE.Mesh(box, glow); m.position.set(...p); G.add(m) }
+    for (const [d, s, y, r] of [[5, -1, .5, .2], [5.3, -1, .25, .3], [5.7, -1, .45, .16], [8.6, 1, .4, .3], [9, 1, .2, .2], [9.3, 1, .6, .15]]) { const [x, z] = at(d), m = new THREE.Mesh(gem, blue); m.position.set(x + s * (w / 2 - .75), Y + y, z); m.scale.set(r * .5, r * 1.5, r * .5); m.rotation.set(s * .3, d, s * .35); G.add(m) }
+    const [ex, ez] = at(DIG - .1), end = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.6, h * 1.6), new THREE.MeshBasicMaterial({ color: 0x050403 })); end.position.set(ex, Y + h / 2, ez); G.add(end);
+    S.add(G);
   }
   return { height, base, wet, rock, walk, paint, build };
 }
