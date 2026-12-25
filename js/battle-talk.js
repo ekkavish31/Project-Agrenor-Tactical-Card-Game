@@ -66,11 +66,12 @@
 @keyframes btL{from{transform:translateX(-60px);opacity:0}}@keyframes btR{from{transform:translateX(60px);opacity:0}}
 #btTalk .bt-pic img,#btTalk .bt-pic .bt-sprite{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2px #0009) drop-shadow(0 18px 28px #0008)}
 /* v98.1141 · a full-body SPRITE speaker (Mip) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
-/* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % */
+/* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % · v98.1640 · −30 % (creator 25 Dec: the 256-px picture broke up) → 47.6 % */
 #btTalk .bt-pic:has(.bt-sprite){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
-#btTalk .bt-pic .bt-sprite{width:min(100%,68vh);aspect-ratio:1/1;background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat}
+#btTalk .bt-pic .bt-sprite{width:min(100%,47.6vh);aspect-ratio:1/1;background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat}
 #btTalk .bt-pic .bt-icon{font-size:min(18vh,150px);filter:drop-shadow(0 6px 10px #000c);margin-bottom:10%}
-#btTalk .bt-pic.dim{filter:brightness(.45) saturate(.7);transform:scale(.94)}
+#btTalk .bt-pic.dim{filter:brightness(.45) saturate(.7)}
+#btTalk .bt-pic img.fit{position:absolute;left:0;right:0;margin:0 auto;width:auto;max-width:none;max-height:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
 #btTalk .bt-pic.R.shake img,#btTalk .bt-pic.L.shake img{animation:btShake .3s}@keyframes btShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #btTalk .bt-box{position:relative;z-index:2;width:min(72vw,1500px);min-height:0;margin:0 0 .9vw;padding:1.15vw 1.6vw 1.3vw;box-sizing:border-box;border-radius:1vw;background:linear-gradient(180deg,rgba(28,22,14,.86),rgba(14,10,6,.92));border:1px solid rgba(232,201,138,.45);box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,190,.15);color:#f6ead0;pointer-events:auto}
 #btTalk .bt-name{position:static;display:block;padding:0;margin:0 0 .3vw;border:0;border-radius:0;background:none;box-shadow:none;color:#f0c977;font:400 max(15px,1.75vw)/1.4 AgThai,VillageThai,system-ui,sans-serif;letter-spacing:.04em}
@@ -112,7 +113,7 @@
         }
         const src = portrait(w, l.emo);
         if (src === 'mip') p.innerHTML = '<div class="bt-sprite"></div>';
-        else if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ const pk = window.PortraitScale ? PortraitScale.k(w) : 1; if (pk < 1) im.style.maxHeight = Math.round(100 * pk) + '%'; p.replaceChildren(im) }
+        else if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1640 */ p.replaceChildren(im) }
         else p.innerHTML = '<span class="bt-icon">' + (bossKind(w) ? (BOSS_ID[bossKind(w)]?.[1] || '👁') : (ICONS[w] || '💬')) + '</span>';
         p.classList.remove('dim'); if (l.shake) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake') }
         setTimeout(() => p.classList.remove('in'), 340);

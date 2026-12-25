@@ -3,4 +3,8 @@
 @font-face{font-family:AgThai;font-style:normal;font-weight:100 500;font-display:swap;src:url('../assets/fonts/noto-sans-thai-400.woff2') format('woff2');unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
 @font-face{font-family:AgThai;font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/noto-sans-thai-600.woff2') format('woff2');unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
 @font-face{font-family:AgThai;font-style:normal;font-weight:700 900;font-display:swap;src:url('../assets/fonts/noto-sans-thai-700.woff2') format('woff2');unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
+/* v98.1640 · VillageThai is asked for by the story scenes and many windows but was only defined in town-hud.css: on the other pages the OS's looped Thai font showed instead */
+@font-face{font-family:VillageThai;font-style:normal;font-weight:100 500;font-display:swap;src:url('../assets/fonts/noto-sans-thai-400.woff2') format('woff2');unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
+@font-face{font-family:VillageThai;font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/noto-sans-thai-600.woff2') format('woff2');unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
+@font-face{font-family:VillageThai;font-style:normal;font-weight:700 900;font-display:swap;src:url('../assets/fonts/noto-sans-thai-700.woff2') format('woff2');unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
 :where(html,body,button,input,select,textarea,option){font-family:AgThai,system-ui,sans-serif}
