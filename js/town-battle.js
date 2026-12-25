@@ -996,6 +996,8 @@
       /* v98.1562 · a companion's own skill, and a boss's great skill, through the real turn code (recording / checks) */
       async skill(id, targetId) { const a = st.units.find(u => u.id === id); if (!a || busy) return 'no'; a.cd = 0; st.spent = 0; st.turn = 'hero'; if (targetId) st.target = targetId; const why = FB.skillBlock(st, a); if (why) return why; await allySkillAct(id); return 'ok' },
       async boss(id) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2; const steps = []; if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
+      /* v98.1640 · a unit gathers its blow (the light at the hand / tip / mouth), no strike follows (recording / checks) */
+      async charge(id, ms = 900) { const u = st.units.find(x => x.id === id); if (!u) return 'no'; await (u.side === 'monster' ? monsterCharge : chargeAttack)(u, ms); u.pose = 'idle'; return 'ok' },
       screen: id => { const u = st.units.find(x => x.id === id); return u ? screenOf(u) : null },
       setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; FB.applyWeapon?.(st); refresh(); return h.weapon },
       /* dest: 'hand' (now) · 'top' (drawn next) · 'deck' (shuffled into the draw pile) */
@@ -1104,15 +1106,25 @@
   async function chargeAttack(unit, duration = 560) {
     unit.pose = 'windup';
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) glows.push({ u: unit.vu, v: unit.vv, col: isBlackFire(unit) ? '150,80,255' : '255,210,110', r: UNIT * 1.2, charge: true, t0: now(), dur: duration });
+    if (!reduced) glows.push({ by: unit, u: unit.vu, v: unit.vv, col: isBlackFire(unit) ? '150,80,255' : '255,210,110', r: UNIT * 1.2, charge: true, t0: now(), dur: duration });
     await wait(reduced ? Math.min(220, duration) : duration);
   }
+  /* v98.1640 · THE WEAPON STAYS OUT UNTIL THE MOVE IS OVER (user 25 Dec 2026: "hit ปุปเก็บอาวุธเลย ดูแปลกๆ"). The turn goes on as before, but the fighter keeps the last picture of the blow — weapon in hand —
+     until the effects he started have run out (at least 450 ms); drawUnit shows it. A step, a hit, a new action or a fall ends it at once. since = when the action began (effects a healer lays on others carry no sender). */
+  function settle(u, since = Infinity) {
+    if (u.side === 'hero' && u.hp > 0 && !u.walking && !st.outcome && ['strike', 'guard'].includes(u.pose)) {
+      const t = now(); let until = t + 450; for (const e of effects) if (e.by === u || !e.by && e.start >= since) until = Math.max(until, e.start + e.duration);
+      u._hold = { pose: u.pose, dir: u.dir, act: u._act?.kind === 'cast' ? { ...u._act } : null, until: Math.min(until, t + 4500) };
+    }
+    u.pose = 'idle';
+  }
+  const holding = u => { const H = u._hold; if (H && (now() >= H.until || u.hp <= 0 || u.walking || u._act || u.pose && u.pose !== 'idle')) u._hold = null; return u._hold || null };
   /* v98.958 · a monster's attack reads idle → CHARGE (windup held, body trembles and squats, a gold ring fills) → strike: every monster attack now has that visible build-up
      (650 ms · 800 ms when it is a full cut-scene hit · 900 ms for a boss or a hit of 20+), never shorter than the monster's own windup clip. */
   const isBlackFire = u => u?.side === 'monster' && u.kind === 'byrexael';   /* v98.1603 · the black dragon breathes black fire: js/vfx-gl.js blackFire */
   async function monsterCharge(u, duration) {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; u.pose = 'windup';
-    if (!reduced) { u._chg = { t0: now(), dur: duration }; glows.push({ u: u.vu, v: u.vv, col: isBlackFire(u) ? '150,80,255' : '255,190,90', r: UNIT * 1.2, charge: true, t0: now(), dur: duration }) }
+    if (!reduced) { u._chg = { t0: now(), dur: duration }; glows.push({ by: u, u: u.vu, v: u.vv, col: isBlackFire(u) ? '150,80,255' : '255,190,90', r: UNIT * 1.2, charge: true, t0: now(), dur: duration }) }
     try { await wait(reduced ? Math.min(220, duration) : duration) } finally { u._chg = null }
   }
   async function heroAction(r) {
@@ -1166,8 +1178,8 @@
       if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
       if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
       if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
-      if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { al.pose = 'idle' }, 420) }
-      if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else { await wait(260); h._act = null } h.pose = 'idle';   /* v98.1544 · the casting pose stays to the end: clearing it first showed the old strike picture for a quarter second */
+      if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { if (al.pose === 'strike') settle(al) }, 420) }
+      if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else { await wait(260); settle(h); h._act = null } h.pose = 'idle';   /* v98.1544 · the casting pose stays to the end: clearing it first showed the old strike picture for a quarter second */
     }, { z: heavy ? 1.95 : 1.75 });
   }
   /* effect text is English; the log keeps the Thai notes */
@@ -1237,7 +1249,7 @@
       /* v98.1539 · contact = the monster clip's impact frame / the companion's swing reaching out (profile strikeMs) · the effect starts early enough to touch on that ms, the hit lands with it */
       const contact = isMon ? Math.min(600, ts?.impactMs ?? 160) : (PA?.strikeMs ?? 110), fxKind = guarded ? 'parry' : fxk, fxo = { color: isMon ? '#ffb36a' : '#9fd4ff', level: a.boss ? 4 : s.damage >= 14 ? 3 : a.maxHp <= 26 ? 1 : 2 }, lead = s.evaded ? 0 : fxHit(fxKind, t, a, fxo);
       await wait(Math.max(0, contact - lead - (s.evaded ? 90 : 0)));   /* v98.1566 · the dodge starts just before the blow arrives */
-      if (s.evaded) { const len = Math.hypot(t.vu - a.vu, t.vv - a.vv) || 1, away = dodgeAnim(t, (t.vu - a.vu) / len * .38, (t.vv - a.vv) / len * .38); fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await away; a.pose = 'idle'; return }
+      if (s.evaded) { const len = Math.hypot(t.vu - a.vu, t.vv - a.vv) || 1, away = dodgeAnim(t, (t.vu - a.vu) / len * .38, (t.vv - a.vv) / len * .38); fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await away; settle(a); return }
       fx(fxKind, t, a, fxo); await wait(lead); impact(t, fxKind, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || !FB.monsters(st).some(u => u.hp > 0)), from: a });
       if (isHero && s.damage && CINE) screenFlash('255,30,20', s.crit || down ? .38 : .22, 320);
       t.pose = guarded ? 'guard' : 'hit'; t.hitUntil = now() + 420;
@@ -1249,7 +1261,7 @@
       if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, a.hp <= 0); t._far = a._far; t._hitAt = 60; t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); fx('sword', a, t, {}); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = a.hp; hudSync(); if (a.hp <= 0) a.deadAt = now() + 300; await wait(420) }
       if (s.knock && t.hp > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, s.knock.bump ? 'bump' : true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } t.shown = t.hp; hudSync() }   /* v98.1323 */
       if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, 'fall'); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); t.shown = t.hp; hudSync() }   /* v94: knocked off a ledge */
-      a.pose = 'idle'; if (t.hp > 0) t.pose = 'idle';
+      settle(a); if (t.hp > 0) { if (s.counter) settle(t); t.pose = 'idle' }
     }, full ? { z: 1.7 } : { z: 1.4, bars: false, lead: 170, tail: 90 });
     await mysteryCheck();
   }
@@ -1264,9 +1276,9 @@
   async function playSkill(r) {
     const a = r.ally; sfx('cast', .5); toast(a.name + ' · ' + r.name);
     if (r.heals) {
-      await cinematic(a, a, async () => { a.pose = 'guard'; await wait(200); for (const x of r.heals) { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); fx('heal', x.unit, x.unit, { color: '#7fe08a' }); impact(x.unit, 'heal', false); x.unit.flashUntil = 0; floatText(x.unit, '+' + x.heal, '#7fe08a'); x.unit.shown = x.unit.hp; hudSync(); await wait(140) } await wait(500); a.pose = 'idle' }, { z: 1.4, bars: false, lead: 220, tail: 120 });
+      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); for (const x of r.heals) { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); fx('heal', x.unit, x.unit, { color: '#7fe08a' }); impact(x.unit, 'heal', false); x.unit.flashUntil = 0; floatText(x.unit, '+' + x.heal, '#7fe08a'); x.unit.shown = x.unit.hp; hudSync(); await wait(140) } await wait(500); settle(a, t0) }, { z: 1.4, bars: false, lead: 220, tail: 120 });
     } else if (r.shielded.length) {
-      await cinematic(a, a, async () => { a.pose = 'guard'; await wait(200); for (const x of r.shielded) { fx('shield', x.unit, x.unit, {}); impact(x.unit, 'shield', false); floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true); await wait(140) } shake(6, 220); await wait(500); a.pose = 'idle' }, { z: 1.5, bars: false, lead: 220, tail: 120 });
+      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); for (const x of r.shielded) { fx('shield', x.unit, x.unit, {}); impact(x.unit, 'shield', false); floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true); await wait(140) } shake(6, 220); await wait(500); settle(a, t0) }, { z: 1.5, bars: false, lead: 220, tail: 120 });
     } else {
       const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0); holdHp(r.hits.map(x => x.target)); holdSts({ status: r.stun && { unit: r.stun, kind: 'freeze' }, statuses: r.statuses });   /* v98.1562 · the ice or the bonds appear with the blow, not before it */
       await cinematic(a, t, async () => {
@@ -1286,7 +1298,7 @@
         for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
         if (r.stun && r.stun.hp > 0) { floatText(r.stun, r.fx === 'ice' ? 'FROZEN' : 'ตรึง', r.fx === 'ice' ? '#bfe8ff' : '#ffe0a0', true); if (r.fx === 'ice') glows.push({ u: r.stun.vu, v: r.stun.vv, col: '150,220,255', r: UNIT * 1.4, t0: now(), dur: 700 }) }
         for (const x of r.hits) x.target.shown = x.target.hp; hudSync();
-        if (last) { const hv = FB.hero(st); if (hv && hv.hp > 0) hv._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(300); a.pose = 'idle';
+        if (last) { const hv = FB.hero(st); if (hv && hv.hp > 0) hv._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(300); settle(a);
       }, { z: 1.75 });
     }
   }
@@ -1394,7 +1406,7 @@
       else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a', false, false, { dot: s.kind }); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
       else if (s.type === 'evolve') await playEvolve(s)
       else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
-      else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,210,90', r: UNIT * 1.5, t0: now(), dur: 1100 }); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await wait(700) }
+      else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
       else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit'); if (s.fx === 'fire') holdSts({ statuses: s.hits.filter(x => x.target.sts?.burn).map(x => ({ unit: x.target, kind: 'burn' })) });   /* v98.1603 · the burning starts with the blow, not before it */
         await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = f.hp; f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
@@ -1407,7 +1419,7 @@
       else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
       else if (s.type === 'spawn') { const nu = s.unit; nu.shown = nu.hp; nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
-      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); s.unit.pose = 'idle' }
+      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); settle(s.unit) }
       else if (s.type === 'hold') { s.unit.pose = 'guard'; setTimeout(() => { if (s.unit.pose === 'guard') s.unit.pose = 'idle' }, 700) }
     }
     for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); if (u.face && u.hp > 0) u.dir = u.face }   /* v97.14: a unit that turned at the end (clever monsters) shows it */
@@ -2235,7 +2247,7 @@
     let at = o.at; const left = ['SW', 'NW'].includes(u.dir), R = o.img ? reachOf(o.img, left !== !!(o.flip || o.mir)) : null, M = o.T0.inverse().multiply(g.getTransform());
     const shown = q => ({ x: o.flip ? 1 - q.x : q.x, y: q.y }), world = q => { const w = M.transformPoint(new DOMPoint(o.left + q.x * o.size, o.top + q.y * o.size)); return { x: w.x - o.p.x, y: w.y - o.p.y } };
     u._feet = R?.feet ? world(shown(R.feet)) : null;
-    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, long = ['staff', 'spear'].includes(o.wk), L = long ? (W.fixed ? W.scale : A.h || W.scale || .63) * W.pivot[1] : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
+    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, tip = !['bow', 'tome'].includes(o.wk), L = tip ? (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94 : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
     if (!at && R?.hand) at = shown(R.hand);
     u._palm = at ? world(at) : null;
   }
@@ -2326,14 +2338,15 @@
     const WA = window.WeaponAnchors, dead = u.hp <= 0 && pose === 'down';   /* v98.1283 · also the HIT pose and the FALL pose (the weapon lying on the floor beside the body) when an anchor was set in Editor › A.Studio › Animation › ⚔ โจมตี */
     if (OLDPOSE || !WA || !A0 || !wk || (u.hp <= 0 && !dead) || (!dead && (u._rdy || u.walking)) || !['windup', 'strike', 'guard', 'hit', 'down'].includes(pose) || (!dead && !FLOATPOSE.includes(actState(u, t).act))) return null;
     const aimed = pose === 'strike' && ['staff', 'spear', 'rapier', 'knife', 'oldKnife'].includes(wk) && WA.get(char, 'strike-point', dirKey);
-    const an = (o && o.cur ? WA.get(char, o.cur, dirKey) : aimed || WA.get(char, pose, dirKey)), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
-    const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR && !(o && o.direct) ? WA.get(char, (o && o.wind) || 'windup', dirKey) : null, S0 = actState(u, t); let cur = an, ghosts = null;
+    const an = (o && o.cur ? WA.get(char, o.cur, dirKey) : aimed || WA.get(char, pose, dirKey, wk)), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
+    const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR && !(o && o.direct) ? WA.get(char, (o && o.wind) || 'windup', dirKey, wk) : null, S0 = actState(u, t); let cur = an, ghosts = null;
     if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } } }
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
       const own = x => ({ ...x, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose) : { an: own(an), ghosts: null };
       cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped(x, Wd)) || null }
+    if (an.s && !(o && o.direct)) { const near = x => WA.gripped({ ...x, s: an.s }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1640 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
@@ -2410,6 +2423,8 @@
     if (an.layer === 'over') { WA.draw(g, wi, W, an, size, left, top); WA.fistDraw(g, pic, !!f.flip, an, size, left, top) }
     g.restore(); bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0'); return true;
   }
+  /* v98.1640 · Olwen's own pictures have his staff PAINTED in the hand: no second weapon beside it · [SE, NE] = its head, where his spells gather (SW / NW mirrored) */
+  const PAINTED = { olwen: { windup: [[.66, .21], [.68, .19]], strike: [[.82, .60], [.80, .295]], guard: [[.70, .44], [.75, .38]] } };
   const FRONT_DOWN = new Set(['kier']);
   function drawAlly(g, u, t) {
     let anchoredW = null;
@@ -2436,8 +2451,9 @@
     shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, lift: u.lift });
     const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
-    anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (rear ? 'NE' : 'SE') : dirPic, pose);
-    notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
+    const painted = PAINTED[u.key], head = painted?.[pose]?.[back ? 1 : 0];
+    anchoredW = painted ? null : anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (rear ? 'NE' : 'SE') : dirPic, pose);
+    notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, at: head && { x: flip && !useFlip ? 1 - head[0] : head[0], y: head[1] }, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
     const stowK = !OLDPOSE && u.hp > 0 && sprites() && (u.weapon || ALLYW[u.key]) && (u.walking || u._rdy || !FLOATPOSE.includes(actState(u, t).act)) ? (u.weapon || ALLYW[u.key]) : null, aAway = ['NE', 'NW'].includes(u.dir);   /* v98.1131 · the class weapon is stowed on the back unless the ally is really attacking */
     if (stowK && !aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, -size / 2, -size * .94) }); g.restore() }   /* v98.1192 · smear: faint copies of the weapon a few ms behind */
@@ -2445,12 +2461,12 @@
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94);
     g.drawImage(i, -size / 2, -size * .94, size, size);
     if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; g.drawImage(i, -size / 2, -size * .94, size, size); g.drawImage(i, -size / 2, -size * .94, size, size) }
-    if (anchoredW && anchoredW.an.layer === 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94);
+    if (anchoredW && anchoredW.an.layer === 'over') { window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94); if (u.weapon !== 'tome' && !useFlip) window.WeaponAnchors.fistDraw(g, i, false, anchoredW.an, size, -size / 2, -size * .94) }   /* v98.1640 · fingers round the handle, like the attack sets */
     if (anchoredW) window.WeaponAnchors.coverDraw(g, i, false, u.key, pose, useFlip ? (back ? 'NE' : 'SE') : u.dir, size, -size / 2, -size * .94);
     if (stowK && aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     g.restore();
-    { const A = sprites(), wk = u.weapon || ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */
-      if (!OLDPOSE && A && wk && u.hp > 0 && !u._rdy && FLOATPOSE.includes(actState(u, t).act)) { g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); if (!anchoredW) { actionWeapon(g, u, t, wk, A, 0, -size * .94, size); actionTrail(g, u, t, wk, 0, -size * .94, size, 0, .56) } g.restore(); if (anchoredW?.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) } }
+    { const A = sprites(), wk = painted ? null : u.weapon || ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */
+      if (!OLDPOSE && A && wk && u.hp > 0 && !u._rdy && FLOATPOSE.includes(actState(u, t).act)) { g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); if (!anchoredW) actionWeapon(g, u, t, wk, A, 0, -size * .94, size); if (!anchoredW || pose === 'guard') actionTrail(g, u, t, wk, 0, -size * .94, size, 0, .56); g.restore(); if (anchoredW?.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) } }
     if (u.hp > 0) bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0');
   }
   function frozenMark(g, u, t) { if (!u.stun || u.stunBy || u.hp <= 0) return; const p = project(u.vu, u.vv); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(140,210,255,.28)'; g.beginPath(); g.ellipse(p.x, p.y, UNIT * .38, UNIT * .16, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(200,240,255,.8)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + t * .0005, x = p.x + Math.cos(a) * UNIT * .3, y = p.y + Math.sin(a) * UNIT * .12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 4, y - 14 - (i % 3) * 5); g.stroke() } g.restore(); g.save(); g.font = '18px AgThai,system-ui'; g.textAlign = 'center'; g.fillText('❄', p.x, p.y - UNIT * 1.7); g.restore() }
@@ -2476,6 +2492,15 @@
     frostQueen: { 'se-windup': [[.40, .165], [.39, .16]], 'se-strike': [[.865, .69]], 'ne-windup': [[.86, .185], [.82, .13]], 'ne-strike': [[.82, .13], [.875, .285]] },   /* head of the staff */
     treant: { 'se-windup': [[.67, .55], [.70, .40]], 'se-strike': [[.76, .55], [.72, .64]], 'ne-windup': [[.69, .62], [.71, .61]], 'ne-strike': [[.75, .29], [.73, .61]] },   /* the reaching hand */
     frostWolf: { 'se-windup': [[.90, .655], [.84, .87]], 'se-strike': [[.84, .87], [.92, .605]], 'ne-windup': [[.98, .29], [.885, .325]], 'ne-strike': [[.885, .325], [.90, .42]] },   /* muzzle */
+    /* v98.1640 · the common ones too: the farthest point of a wolf was its brow or its nape, of a soldier the shield */
+    wolf: { 'se-windup': [[.80, .71], [.76, .80]], 'se-strike': [[.75, .75], [.76, .76]], 'ne-windup': [[.82, .48], [.80, .58]], 'ne-strike': [[.91, .32], [.93, .32]] },   /* mouth */
+    shadowWolf: { 'se-windup': [[.67, .79], [.68, .81]], 'se-strike': [[.71, .82], [.67, .83]], 'ne-windup': [[.69, .48], [.685, .49]], 'ne-strike': [[.70, .43], [.70, .51]] },
+    murk: { 'se-windup': [[.84, .48]], 'se-strike': [[.85, .62]], 'ne-windup': [[.86, .28]], 'ne-strike': [[.93, .36]] },
+    golem: { 'se-windup': [[.67, .76], [.37, .48]], 'se-strike': [[.69, .64], [.63, .76]], 'ne-windup': [[.66, .62], [.63, .45]], 'ne-strike': [[.67, .48], [.64, .74]] },   /* the fist that strikes */
+    soldier: { 'se-windup': [[.24, .75]], 'se-strike': [[.77, .58]], 'ne-windup': [[.76, .46]], 'ne-strike': [[.82, .15]] },   /* tip of the sword */
+    nulethSoldier: { se: [[.075, .83]], ne: [[.90, .825]] },
+    kobold: { 'se-windup': [[.86, .58], [.38, .28]], 'se-strike': [[.83, .82], [.40, .46]], 'ne-windup': [[.86, .52], [.38, .30]], 'ne-strike': [[.85, .58], [.74, .40]] },   /* head of the pick */
+    snowKobold: { 'se-windup': [[.92, .56], [.30, .15]], 'se-strike': [[.30, .15], [.93, .52]], 'ne-windup': [[.90, .50], [.60, .07]], 'ne-strike': [[.60, .07], [.55, .36]] },
     iceStag: { se: [[.83, .44]], ne: [[.81, .43]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]] },   /* muzzle · one still picture per side */
     sporeCap: { 'se-windup': [[.65, .47]], 'se-strike': [[.80, .47]], 'ne-windup': [[.70, .44]], 'ne-strike': [[.76, .45]] },   /* front edge of the cap */
     wisp: { 'se-windup': [[.55, .75]], 'se-strike': [[.72, .81]], 'ne-windup': [[.43, .75]], 'ne-strike': [[.27, .81]] },   /* the bright core */
@@ -2726,7 +2751,8 @@
       if (d.add) { main.globalCompositeOperation = 'screen'; main.globalAlpha = k * d.addA; main.drawImage(tintCv, bx, by, bw, bh, bx, by, bw, bh) }
       main.restore();
     };
-    const drawUnit = u => { const ld = u.dir, rdy = isReady(u), lp = u.pose, fsh = frontShown(u); if (rdy) { u.pose = 'windup'; u._rdy = true } if (fsh) { let sd = window.viewDir ? viewDir(u.frontDir) : u.frontDir; if (sd === 'NE') sd = 'SE'; else if (sd === 'NW') sd = 'SW';
+    const drawUnit = u => { const ld = u.dir, H = holding(u), rdy = !H && isReady(u), lp = u.pose, la = u._act, fsh = !H && frontShown(u); if (H) { u.pose = H.pose; u.dir = H.dir; u._act = H.act }   /* v98.1640 · still holding the blow (settle) */
+      if (rdy) { u.pose = 'windup'; u._rdy = true } if (fsh) { let sd = window.viewDir ? viewDir(u.frontDir) : u.frontDir; if (sd === 'NE') sd = 'SE'; else if (sd === 'NW') sd = 'SW';
         /* v98.1121 · the opening pose faces the ENEMY on screen: SW when the nearest opponent stands to the left of this unit on the screen, SE when to the right (only these two, never the backs) */
         try { const opp = FB.opponents(st, u).filter(o => o.hp > 0).sort((a, b) => FB.dist(u, a) - FB.dist(u, b))[0]; if (opp) { const dx = project(opp.vu, opp.vv).x - project(u.vu, u.vv).x; if (Math.abs(dx) > 2) sd = dx < 0 ? 'SW' : 'SE' } } catch (e) { }
         u.dir = sd } else if (window.viewDir) u.dir = viewDir(u.dir);   /* v98.1109 · the opening pose is chosen ON SCREEN: with the camera turned (saved view rotation) the old order (front dir → viewDir) showed the backs (NE / NW) — now always SW / SE */
@@ -2734,7 +2760,7 @@
       if (sp && !stGLon()) SFX.back(g, u, sp.x, sp.y, sh, t);
       const ch = u._chg && u.side === 'monster' && u.hp > 0 ? u._chg : null, pp = ch ? project(u.vu, u.vv) : null;   /* v98.958 · the charge before a monster strikes: tremble + squat that grows */
       if (ch) { const k = Math.min(1, Math.max(0, (now() - ch.t0) / Math.max(1, ch.dur))); g.save(); g.translate(pp.x + Math.sin(t * .09) * (.6 + 2.6 * k), pp.y); g.scale(1 + .035 * k, 1 - .07 * k); g.translate(-pp.x, -pp.y) }
-      try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (rdy) { u.pose = lp; u._rdy = false } }
+      try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (H) { u.pose = lp; u._act = la } if (rdy) { u.pose = lp; u._rdy = false } }
       if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
     if (!LIVE()) groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
@@ -2779,7 +2805,7 @@
     for (const u of st.units) { if (u.hp <= 0 || window.BattleText?.busy(texts, u, t)) continue; const ic = [u.leader ? '👑' : '', ...Object.keys(u.sts || {}).map(k => stiSrc(k) ? { k } : FB.STATUS[k]?.icon), u.stun ? { k: 'stun' } : '', u.slowed ? { k: 'slowed' } : ''].filter(Boolean); if (!ic.length) continue;
       const q = project(u.vu, u.vv), y = q.y - UNIT * 1.95 + Math.sin(t * .004) * 2, w = ic.length * 18 + 6; g.fillStyle = 'rgba(10,14,20,.7)'; g.beginPath(); g.roundRect?.(q.x - w / 2, y - 14, w, 20, 9); g.fill(); ic.forEach((x, k) => { const cx = q.x - w / 2 + 12 + k * 18; if (typeof x === 'string') g.fillText(x, cx, y + 1); else { const pic = im(stiSrc(x.k)); if (pic) g.drawImage(pic, cx - 8, y - 9, 17, 17); else g.fillText('•', cx, y + 1) } }) }
     g.restore();
-    { const rest = () => { partDraw(g, t); boltDraw(g, t) }; if (LIVE() && window.FieldImpact) { effects = effects.filter(e => t < e.start + e.duration); FieldImpact.wrap(g, effects, t, list => fxDraw(g, t, list), rest) } else { fxDraw(g, t); rest() } }   /* the 3D place stops the effect where it stands higher, and answers it (js/field-live-hit.js) */
+    { const rest = () => { chargeDraw(g, t); partDraw(g, t); boltDraw(g, t) }; if (LIVE() && window.FieldImpact) { effects = effects.filter(e => t < e.start + e.duration); FieldImpact.wrap(g, effects, t, list => fxDraw(g, t, list), rest) } else { fxDraw(g, t); rest() } }   /* the 3D place stops the effect where it stands higher, and answers it (js/field-live-hit.js) */
     if (CINE) { speedDraw(g, t); atmosphere(g, t0); flashDraw(g) }
     if (texts.length && window.BattleText) {
       const T = g.getTransform(), dpr = devicePixelRatio || 1, bird = LIVE()?.bird() > .5;
@@ -2818,9 +2844,23 @@
   function glowDraw(g, t) {
     glows = glows.filter(x => t - x.t0 < x.dur);
     for (const x of glows) {
+      if (x.by) continue;   /* v98.1640 · a charge gathers in the hand / at the weapon's tip / in the mouth: chargeDraw, over the fighters */
       const progress = (t - x.t0) / x.dur, p = project(x.u, x.v), a = x.charge ? .15 + progress * .85 : 1 - progress, r = x.r * (x.charge ? 1.3 - progress * .65 : .7 + .5 * progress);
       g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(p.x, p.y - UNIT * .2, 0, p.x, p.y - UNIT * .2, r);
       gr.addColorStop(0, `rgba(${x.col},${.55 * a})`); gr.addColorStop(1, `rgba(${x.col},0)`); g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y - UNIT * .2, Math.max(0, r), Math.max(0, r * .55), 0, 0, 7); g.fill(); g.restore();
+    }
+  }
+  /* v98.1640 · THE LIGHT OF A CHARGE (user 25 Dec 2026: "ให้เกิดที่ปลายมือถ้ามือยื่นออกไป หรือปากมอนสเตอร์ หรือปลายอาวุธที่ยื่นออกไป"): it gathers at the point the fighter's picture holds out (u._palm: notePalm / noteCast)
+     — before, a flat glow lay round the feet. It closes in and brightens until the blow leaves. */
+  function chargeDraw(g, t) {
+    for (const x of glows) {
+      const u = x.by, h = u?._palm; if (!h || u.hp <= 0 || u.pose !== 'windup') continue;
+      const e = t - x.t0, k = Math.min(1, Math.max(0, e / x.dur)), p = project(u.vu, u.vv), o = kbOff(u, t), s = p.s || 1, X = p.x + o.x + h.x * s, Y = p.y + o.y + h.y * s, R = UNIT * s;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const orb = (r, a, col) => { const q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill() };
+      orb(R * (.62 - .26 * k), .2 + .4 * k, x.col); orb(R * (.05 + .1 * k) * (1 + .12 * Math.sin(e * .03)), .35 + .6 * k, '255,248,225');
+      g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const q = (e / 420 + i / 9) % 1, a = i * 2.4, r0 = R * .62 * (1 - q), r1 = r0 + R * .09 * (1 - q); g.strokeStyle = `rgba(${x.col},${Math.sin(Math.PI * q) * (.35 + .5 * k)})`; g.lineWidth = 1.8 * s; g.beginPath(); g.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); g.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); g.stroke() }   /* streaks drawn in */
+      g.restore();
     }
   }
   function partDraw(g, t) {

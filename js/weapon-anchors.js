@@ -52,9 +52,37 @@
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
     if (sw) { const flipF = v => v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}; dirs.NW ||= {...sw}; dirs.NE ||= {...sw, x:1-sw.x, a:-sw.a, ...flipF(sw)}; }
   }
-  /* v98.1603 · Ren's own pictures hold a BOW in the front fist: upright, the string toward him (facing left the picture is turned round, as for the lead) — before, it floated over his head (user 24 Dec 2026: "ธนูแต่ไม่ถือธนู") */
-  { const B = (se, ne) => ({ SE: { x: se[0], y: se[1], a: 0, layer: 'over' }, SW: { x: 1 - se[0], y: se[1], a: 180, layer: 'over' }, NE: { x: ne[0], y: ne[1], a: 6, layer: 'under' }, NW: { x: 1 - ne[0], y: ne[1], a: 174, layer: 'under' } });
-    DEFAULTS.ren = { windup: B([.70, .45], [.69, .54]), strike: B([.765, .51], [.77, .33]) } }
+  /* v98.1640 · THE COMPANIONS' OWN PICTURES (assets/tactics/<key>_<dir>_<windup|strike|guard|hit>.webp): the leading fist of every one, read off the picture, so whatever they carry stays IN the hand
+     (user 25 Dec 2026: "จุดจับอาวุธของสหาย … ปลายอาวุธไม่ชี้ถูกทาง"). Before, Orla's staff and Berg's bow lay across the top of the head pointing backwards, Luna's staff went into her own head seen from behind,
+     and a block or a hit left the weapon hanging in the air beside every one of them.
+     HOLD[key] = [SE, NE] × [windup, strike, guard, hit] · SW / NW = the mirror, unless that side has a different picture (FIST_OWN).
+     TURN = how a kind of weapon lies in that fist, degrees clockwise from "tip up", facing right: a long shaft and a bow are aimed at the target, a blade is swung. */
+  const HOLD = {
+    bram: [[[.59, .565], [.79, .365], [.62, .275], [.695, .37]], [[.6875, .375], [.823, .204], [.65, .233], [.75, .38]]],
+    kier: [[[.604, .277], [.665, .655], [.635, .406], [.656, .458]], [[.615, .25], [.667, .5875], [.604, .427], [.708, .469]]],
+    mil: [[[.70, .517], [.745, .49], [.64, .44], [.677, .45]], [[.656, .44], [.767, .383], [.63, .40], [.698, .448]]],
+    luna: [[[.63, .417], [.73, .412], [.583, .375], [.645, .375]], [[.70, .427], [.76, .323], [.646, .298], [.72, .417]]],
+    sigrid: [[[.625, .075], [.677, .573], [.677, .30], [.72, .395]], [[.64, .15], [.78, .365], [.66, .3375], [.708, .452]]],
+    ren: [[[.683, .442], [.754, .525], [.62, .417], [.73, .47]], [[.683, .54], [.775, .329], [.73, .4125], [.73, .479]]],
+    nadia: [[[.69, .517], [.76, .454], [.63, .358], [.69, .417]], [[.6875, .406], [.77, .29], [.673, .25], [.74, .379]]],
+    orla: [[[.552, .565], [.72, .42], [.64, .365], [.594, .535]], [[.7125, .358], [.76, .233], [.677, .254], [.74, .3646]]],
+    berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427]]]
+  };
+  const FIST_OWN = { mil: { SW: { windup: [.35, .525] } }, berg: { NW: { windup: [.29, .49], strike: [.20, .33], guard: [.28, .305], hit: [.29, .43] } } };
+  const HAND_POSES = ['windup', 'strike', 'guard', 'hit'];
+  const TURN = {   /* [SE, NE] × HAND_POSES */
+    blade: [[-20, 118, 18, 40], [-10, 100, 18, 40]], heavy: [[-35, 128, 10, 45], [-25, 112, 10, 45]], shaft: [[60, 97, 10, 24], [45, 62, 10, 24]],
+    point: [[80, 98, 25, 50], [62, 68, 25, 50]], bow: [[0, 0, 0, 8], [6, 6, 4, 8]], tome: [[0, 0, 0, 0], [0, 0, 0, 0]]
+  };
+  const TURN_OF = { sword: 'blade', axe: 'heavy', hammer: 'heavy', log: 'heavy', staff: 'shaft', spear: 'shaft', knife: 'point', oldKnife: 'point', rapier: 'point', bow: 'bow', tome: 'tome' };
+  const CLASS_WEAPON = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff', sigrid: 'axe', ren: 'bow', nadia: 'knife', orla: 'staff', berg: 'bow' };
+  /* the hold of weapon wk in the companion's own picture · null = not one of those pictures */
+  function hold(char, pose, dir, wk) {
+    const n = HAND_POSES.indexOf(pose), H = HOLD[char]; if (n < 0 || !H || !MIR[dir]) return null;
+    const back = dir === 'NE' || dir === 'NW', left = dir === 'SW' || dir === 'NW', kind = TURN_OF[wk || CLASS_WEAPON[char]] || 'blade', own = FIST_OWN[char]?.[dir]?.[pose], [fx, fy] = own || H[back ? 1 : 0][n], t = TURN[kind][back ? 1 : 0][n];
+    return { x: left && !own ? 1 - fx : fx, y: fy, a: left ? (kind === 'bow' ? 180 - t : -t) : t, layer: back ? 'under' : 'over', ...(kind === 'shaft' ? { s: .16 } : {}) };   /* a bow facing left is turned round (the string toward the archer), never mirrored */
+  }
+  for (const char of Object.keys(HOLD)) for (const pose of HAND_POSES) (DEFAULTS[char] ||= {})[pose] = Object.fromEntries(Object.keys(MIR).map(d => [d, hold(char, pose, d)]));
   /* v98.1603 · 'strike-point' = the strike picture with a weapon that is AIMED (staff, spear, rapier, knife), not swung: it runs on along the forearm.
      The female lead's rear strike arm reaches up toward the enemy, and the slash angle (100) bent a staff down at the fist (user 24 Dec 2026: "ไม้เท้าเพี้ยน หักลงเฉย"). */
   DEFAULTS['hero-female']['strike-point'] = { NE: { ...DEFAULTS['hero-female'].strike.NE, a: 70 } };
@@ -66,7 +94,8 @@
   const PLACED = (c, p) => /^thrust2:/.test(p) || (c === 'hero-male' && /^(slash2?|thrust):|^(bowdraw|read)(-ne)?$|^(slash|slash2|thrust)-ne:/.test(p));
   const oldPlace = (c, p, a) => a && !a.v2 && PLACED(c, p);
   function lookup(c, p, d) { let a = find(user(), c, p, d); if (oldPlace(c, p, a)) a = undefined; return a !== undefined ? a : find(DEFAULTS, c, p, d) }
-  function get(char, pose, dir) {
+  function get(char, pose, dir, wk) {   /* wk (optional): the weapon in the hand — the companions' own pictures turn each kind its own way */
+    const own = wk && HOLD[char] && HAND_POSES.includes(pose) && !find(user(), char, pose, dir) && !find(user(), char, pose, MIR[dir]); if (own) return hold(char, pose, dir, wk);
     const a = lookup(char, pose, dir); if (a) return a.off ? null : a;
     const m = lookup(char, pose, MIR[dir]); if (m && !m.off) return { ...m, x: m.rel ? -m.x : 1 - m.x, a: -m.a, ...(m.f ? { f: m.f.map(([p, q]) => [1 - p, q]) } : {}), mirrored: true };
     return null;
@@ -199,5 +228,5 @@
       g.drawImage(e.c, x0, y0, size, size);
     } catch (er) { }
   }
-  root.WeaponAnchors = { gripped, fistDraw, SCALE, sized, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  root.WeaponAnchors = { hold, gripped, fistDraw, SCALE, sized, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);
