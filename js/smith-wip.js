@@ -10,7 +10,7 @@ function box(){if(el)return el;setTimeout(()=>{if(el){el.addEventListener('click
 const atForge=()=>root.VillageTown?.getScene?.()==='place:forge'&&!root.VillageTown.host?.hidden;
 const blocked=()=>!!document.querySelector('dialog[open]')||root.Cutscene?.isPlaying?.()||document.body.classList.contains('tactics-open')||!!document.querySelector('.ck-reveal');
 function stage(w){if(!w.started)return 0;if(w.shape>=100)return 3;if(w.heat<40&&w.shape===0)return 1;return 2}
-function art(w,r,st,finished){if(finished||st===0)return root.weaponImg?.(r.kind)||'assets/sword.webp';return w.shape>=50?'assets/wip-shaped.webp':'assets/wip-hot.webp'}
+function art(w,r,st,finished){if(finished||st===0)return root.weaponImg?.({kind:r.kind,recipe:w.recipe})||'assets/sword.webp';return w.shape>=50?'assets/wip-shaped.webp':'assets/wip-hot.webp'}
 function quality(w){const v=V(),r=RECIPES[w.recipe];try{return Math.min(5,1+Math.floor((v.smith.level-1)/2)+Math.floor(stat('precision')/3)+(w.recipe==='tempered'?1:0))}catch{return 1}}
 function cardHtml(w,r,st,finished){const S=root.CardStudio,base=S?.cardById('e-'+r.kind)||S?.cardById('e-sword');if(!base)return `<div class="sw-plain"><img src="${esc(art(w,r,st,finished))}" alt=""></div>`;
  if(!design||performance.now()-designAt>15000){design=S.design();designAt=performance.now()}
