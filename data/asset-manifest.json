@@ -5156,7 +5156,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"idle\" (standing ready), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261224-080000",
+   "artRevision": "v98.1643",
    "view": "SE",
    "pose": "idle"
   },
@@ -5174,7 +5174,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"idle\" (standing ready), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261224-080000",
+   "artRevision": "v98.1643",
    "view": "SW",
    "pose": "idle"
   },
@@ -5192,7 +5192,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-sw-windup",
@@ -5208,7 +5208,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-se-strike",
@@ -5224,7 +5224,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-sw-strike",
@@ -5240,7 +5240,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-se-guard",
@@ -5256,7 +5256,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-sw-guard",
@@ -5272,7 +5272,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"guard\" (guarding, braced), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-guard. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-se-hit",
@@ -5288,7 +5288,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-sw-hit",
@@ -5304,7 +5304,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"hit\" (recoiling from a hit), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-hit. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-se-down",
@@ -5320,7 +5320,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-right (SE), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-se-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "20261106-133227"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-sw-down",
@@ -5336,7 +5336,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Luna, a young female mage with a violet hood, grid-battle sprite facing down-left (SW), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-sw-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม luna ในสนาม",
    "note": "ภาพกลับด้านจาก SE (v97.65) · วาดทิศนี้จริงแล้วให้แทนไฟล์นี้ได้",
-   "artRevision": "20261106-133227"
+   "artRevision": "v98.1643"
   },
   {
    "id": "tactics-luna-ne-idle",
@@ -45688,7 +45688,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-2",
@@ -45715,7 +45715,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-3",
@@ -45742,7 +45742,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-4",
@@ -45769,7 +45769,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-5",
@@ -45796,7 +45796,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-6",
@@ -45823,7 +45823,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-7",
@@ -45850,7 +45850,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-8",
@@ -45877,7 +45877,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-9",
@@ -45904,7 +45904,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-10",
@@ -45931,7 +45931,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-11",
@@ -45958,7 +45958,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-sw-walk-mw2xcjy3-12",
@@ -45985,7 +45985,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-1",
@@ -46012,7 +46012,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-2",
@@ -46039,7 +46039,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-3",
@@ -46066,7 +46066,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-4",
@@ -46093,7 +46093,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-5",
@@ -46120,7 +46120,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-6",
@@ -46147,7 +46147,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-7",
@@ -46174,7 +46174,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-8",
@@ -46201,7 +46201,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-9",
@@ -46228,7 +46228,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-10",
@@ -46255,7 +46255,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-11",
@@ -46282,7 +46282,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-se-walk-mw2xcorg-12",
@@ -46309,7 +46309,7 @@
     "name": "Luna",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "studio-ally-luna-ne-walk-mw2xcv5u-1",
@@ -109148,7 +109148,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust-sw-2",
@@ -109171,7 +109171,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust-sw-3",
@@ -109194,7 +109194,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust-sw-4",
@@ -109217,7 +109217,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust2-sw-1",
@@ -109240,7 +109240,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust2-sw-2",
@@ -109263,7 +109263,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust2-sw-3",
@@ -109286,7 +109286,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-luna-thrust2-sw-4",
@@ -109309,7 +109309,7 @@
    "studioOwner": {
     "id": "luna"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1643"
   },
   {
    "id": "weapon-mil-slash-sw-1",
