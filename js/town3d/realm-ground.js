@@ -49,11 +49,12 @@ export function realmLook(L) {
 
 // ---- a snow town's gardens in winter: the plan keeps its places, the green pieces change to the same piece under snow (tools/buildings/fernvale-r18d/builders/props_r20.py, WINTER)
 const WINTER = { 'garden-crop-cabbage': 'garden-crop-cabbage-4', 'garden-crop-herb': 'garden-crop-herb-4', 'mira-flower-bush': 'hero-bush', 'mira-lupins': 'hero-bush', 'garden-crop': 'garden-crop-potato-4',
-  ...Object.fromEntries(['garden-stone-planter', 'garden-raised-vegetable-bed', 'kit-garden-bed', 'hero-bush', 'mira-planter', 'garden-flower-box', 'hero-flower-pot', 'plant-hedge', 'garden-flower-bed', 'kit-flower-bed'].map(n => [n, n])) };
+  ...Object.fromEntries(['garden-stone-planter', 'garden-raised-vegetable-bed', 'kit-garden-bed', 'hero-bush', 'mira-planter', 'garden-flower-box', 'hero-flower-pot', 'garden-flower-bed', 'kit-flower-bed'].map(n => [n, n])) };
 /** changes the models of a baked plan in place; call it before the models are loaded */
 export function winterPlan(L) {
   if (realmLook(L)?.land !== 'snow') return;
-  for (const o of L.props) { const m = o.model || '', to = WINTER[m] || WINTER[m.replace(/-\d$/, '')] || (m.startsWith('garden-crop-') && WINTER['garden-crop']); if (to) o.model = to + '-snow' }
+  for (const o of L.props) { const m = o.model || ''; if (m.startsWith('plant-hedge')) { if (!m.includes('snow')) o.model = m.replace('hedge', 'hedge-snow'); continue }
+    const to = WINTER[m] || WINTER[m.replace(/-\d$/, '')] || (m.startsWith('garden-crop-') && WINTER['garden-crop']); if (to) o.model = to + '-snow' }
 }
 
 // ---- the ground's shader: `gA` and `gB` are the look's two pictures, `lots2` tells sand (r), shingle (g), mulch (b) and laid yards (a) as distances in metres
