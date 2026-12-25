@@ -1263,7 +1263,7 @@
     const h0 = FB.actor(st), from = { u: h0.u, v: h0.v }, face = h0.face, dir = h0.dir;
     const mv = FB.move(st, to); if (!mv.ok) { flash(st.mp > 0 ? mv.reason : 'ใช้ไพ่เดินก่อน'); return }
     walks.push({ from, face, dir, cost: mv.cost }); coachState.moved = true;
-    busy = true; hudSync(); try { await walkAnim(h0, mv.path) } finally { busy = false } refresh();
+    busy = true; hudSync(); try { await walkAnim(h0, mv.path) } finally { busy = false } refresh(); if (st.outcome) finish();   /* v98.1643 · a step can be the answer (sc.touch: the raft) */
   }
   /* any AI attack (monster on hero/companion, companion on monster). Full cut-scene when the hero is hit, on crits, knock-outs and bosses;
      a quick push-in without bars otherwise so a big fight keeps moving */
