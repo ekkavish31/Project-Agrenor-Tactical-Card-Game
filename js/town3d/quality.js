@@ -1,0 +1,35 @@
+// Picture quality of the 3D towns and rooms (25 Dec 2026, user: "the game stutters, the blur is gone, find ways to lighten the load").
+// The clay look (lens: blur, warm tones, soft shade in the corners) and the shadows are NEVER switched off any more. What gives way on a slow computer is the number
+// of dots drawn, then the number of blur samples and how near the far models start; one step at a time.
+//   localStorage 'projectA.quality3d' = auto (default) | high | mid | low      Settings → คุณภาพภาพ 3D
+export const STEPS = [
+  { px: 3.7e6, samples: 4, taps: 80, far: 34 },
+  { px: 2.3e6, samples: 4, taps: 80, far: 28 },
+  { px: 1.5e6, samples: 4, taps: 56, far: 24 },
+  { px: 1.0e6, samples: 2, taps: 40, far: 20 },
+  { px: .7e6, samples: 2, taps: 28, far: 16 },
+];
+const FIXED = { high: 0, mid: 2, low: 3 }, KEY = 'projectA.quality3d', LAST = 'projectA.quality3dStep';
+const read = k => { try { return localStorage.getItem(k) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
+
+/** apply(step) is called whenever the step changes. tick(fps) every half second of real play */
+export function makeQuality(apply, { fixed = null } = {}) {
+  let mode = null, i = 0, slow = 0, fast = 0, ceiling = 0, ready = false;   // ready: the page's lens does not exist yet while this is made; the page applies the first step itself
+  const q = {
+    get step() { return STEPS[i] }, get index() { return i }, get mode() { return mode },
+    /** pixels per CSS pixel within this step's budget */
+    ratio: (w, h, dpr) => Math.min(dpr, 2, Math.sqrt(STEPS[i].px / Math.max(1, w * h))),
+    set(n) { n = Math.max(0, Math.min(STEPS.length - 1, n)); if (n === i) return; i = n; slow = fast = 0; if (mode === 'auto') write(LAST, String(i)); apply(STEPS[i]) },
+    read() { const m = fixed || read(KEY) || 'auto'; if (m === mode) return; mode = m in FIXED ? m : 'auto'; const n = mode === 'auto' ? Math.max(0, Math.min(STEPS.length - 1, +read(LAST) || 0)) : FIXED[mode]; ceiling = 0; slow = fast = 0; if (n !== i) { i = n; if (ready) apply(STEPS[i]) } },
+    /** under 45 fps for 3 s: one step lighter (at once under 15) · over 57 for 20 s: one step back, but never again to a step that was too slow in this visit */
+    tick(fps) {
+      if (mode !== 'auto') return;
+      if (fps < 45) { fast = 0; slow += fps < 15 ? 3 : 1; if (slow >= 6 && i < STEPS.length - 1) { ceiling = i + 1; q.set(i + 1) } }
+      else { slow = 0; if (fps > 57 && i > ceiling) { if (++fast >= 40) q.set(i - 1) } else fast = 0 }
+    },
+    rest() { slow = fast = 0 },
+    name: () => ({ auto: 'อัตโนมัติ', high: 'สูง', mid: 'กลาง', low: 'เบา' })[mode] + ' ขั้น ' + (i + 1) + '/' + STEPS.length,
+  };
+  q.read(); ready = true; addEventListener('storage', e => { if (e.key === KEY) q.read() });
+  return q;
+}

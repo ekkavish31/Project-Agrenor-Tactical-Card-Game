@@ -9,7 +9,7 @@
      Day / night follows the game clock (lamps, smoke, water, cloth: js/town3d/fx3d.js). Phase 2 (NPCs, companions, quest ◆, cutscenes) is not here yet. Other towns and battles stay on the 2D page.
      Query: ?seed= · ?q=low (half texture, no shadows) · standalone (not in the game frame) it runs on the local save. -->
 <link rel="stylesheet" href="css/hud-art.css">
-<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1570"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1575"><script src="js/bench-probe.js?v=v98.1606"></script><script src="js/leather-ui.js?v=v98.1575"></script>
+<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1570"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1575"><script src="js/bench-probe.js?v=v98.1606"></script><script src="js/frame-size.js?v=v98.1652"></script><script src="js/leather-ui.js?v=v98.1575"></script>
 <link rel="stylesheet" href="css/town-status.css?v=v98.1575"><script src="js/town-status.js?v=v98.1575"></script>
 <link rel="stylesheet" href="css/thai-font.css?v=v98.1646">
 <style>
@@ -58,7 +58,7 @@ Only3D.watch({done:function(){return !!window.__townDrawnAt},step:function(t){va
 if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Error('WebGL 2'))})</script>
 <!-- v98.1526 · every other town in 3D (?town=<id>[&district=<d>]): the same town plan as the 2D page (js/town-maps.js · must load before js/town-npcs.js) -->
 <script src="js/settlements.js?v=v98.1636"></script><script src="js/town-services.js"></script><script src="js/town-walk-maps.js"></script><script src="js/town-builder.js"></script><script src="js/town-maps.js?v=v98.1620"></script>
-<script src="js/town3d/village-shim.js?v=v98.1644"></script>
+<script src="js/town3d/village-shim.js?v=v98.1647"></script>
 <script src="js/ui-preload-list.js?v=v98.1575"></script><script src="js/ui-preload.js?v=v98.1575"></script>
 <script src="js/game-cursor.js?v=v98.1234"></script>
 <script src="js/town-orbit.js?v=v98.1609"></script>
@@ -68,7 +68,7 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
 <script src="js/sfx.js?v=v98.1468"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1642"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1648"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1641"></script>
 <script src="js/weapon-anchors.js?v=v98.1650"></script>
-<script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk-kit-data.js?v=v98.1640"></script><script src="js/town-folk-kit.js?v=v98.1640"></script><script src="js/town-folk.js?v=v98.1643"></script><script src="js/villager-draw.js?v=v98.1644"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1646"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1624"></script><script src="js/town-npcs.js?v=v98.1651"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/door-glow.js?v=v98.1578"></script><script src="js/town-art.js?v=v98.1609"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1567"></script><script src="js/town-folk-kit-data.js?v=v98.1640"></script><script src="js/town-folk-kit.js?v=v98.1640"></script><script src="js/town-folk.js?v=v98.1643"></script><script src="js/villager-draw.js?v=v98.1647"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1646"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1624"></script><script src="js/town-npcs.js?v=v98.1651"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1636"></script>
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
@@ -83,7 +83,7 @@ import { roadSpeed } from './js/town3d/road-speed.js';
 import { makeCompass } from './js/town3d/compass.js?v=v98.1609';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1578';
-import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1609';
+import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1652';
 import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1609';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { R20_TOWNS } from './js/town3d/layouts/talchor.js';
@@ -93,13 +93,16 @@ import { applyFountain, fountainFor } from './js/town3d/fountains.js';
 import { loadR18, R18_DIR } from './js/town3d/r18.js';
 import { sculptPieces, clayUrl, PIECES } from './js/town3d/clay-sculpt.js';
 import { makeLens, seeThrough } from './js/town3d/clay.js';
+import { makeQuality } from './js/town3d/quality.js';
+import { stillShadow } from './js/town3d/still-shadow.js';
+import { farModels } from './js/town3d/far-models.js';
 import { makeScape } from './js/town3d/scape.js';
 import { winterPlan, realmLook } from './js/town3d/realm-ground.js';
 import { floraPlan, floraModels } from './js/town3d/flora3d.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
-const seed = +(Q.get('seed') || 17), LOW = Q.get('q') === 'low' || matchMedia('(max-width:820px)').matches && Q.get('q') !== 'high';
+const seed = +(Q.get('seed') || 17), LOW = Q.get('q') === 'low' || innerWidth <= 820 && Q.get('q') !== 'high';   // innerWidth: the game window's own while this frame is hidden (js/frame-size.js) · matchMedia said "phone" there
 const EMBED = parent !== window;
 const sendGame = (type, data = {}) => { if (EMBED) parent.postMessage({ source: 'project-a-town', type, ...data }, '*') };
 const progress = (d, n) => { Only3D.moved(); $('loadText').textContent = `กำลังโหลดเมือง 3D ${d}/${n}`; $('load').querySelector('i').style.width = (d / n * 100).toFixed(0) + '%' };
@@ -190,15 +193,19 @@ for (const P of PLACES) if (P.walkOnly) P.loc = { id: P.key, name: P.name }; els
 PLACES.filter(P => P.gate).forEach(P => { const i = TM ? 4 : P.ids[0] === 'exit:gate1' ? 1 : 4; P.loc = { id: P.ids[0], name: P.name }; EXITS3D[i] = { ...uvOf(P.stand), name: P.name } });
 
 // ---- renderer, scene, town
-const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const R = new THREE.WebGLRenderer({ antialias: !R18 || Q.get('lens') === '0' /* the lens smooths the edges in its own picture */, powerPreference: 'high-performance' });
 // 22 Dec 2026 · phones drew the town at one pixel per CSS px without smoothing and the screen blew it up 2–3 times: broken edges, blurred people (user).
 // Now up to 2 device px per CSS px everywhere, within a pixel budget that a phone's screen fits in.
-const fitPR = () => Math.min(devicePixelRatio, 2, LOW ? Math.max(1.5, Math.sqrt(1.7e6 / (innerWidth * innerHeight))) : 2);
+// 25 Dec 2026 · a computer draws within the dots its quality step allows (js/town3d/quality.js); the clay look and the shadows stay on at every step
+const QT = LOW ? null : makeQuality(() => applyQuality(), { fixed: Q.get('quality') || (Q.has('bench') ? 'high' : null) });
+const fitPR = () => QT ? QT.ratio(innerWidth, innerHeight, devicePixelRatio) : Math.min(devicePixelRatio, 2, Math.max(1.5, Math.sqrt(1.7e6 / (innerWidth * innerHeight))));
 let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
 const DEEP = R18 && Q.get('lens') !== '0' && Q.get('dof') !== '0', MACRO = DEEP && Q.get('dof') !== '1', TILT = MACRO ? (+Q.get('el') || 24) * Math.PI / 180 : Math.atan(Math.tan(Math.PI / 6) * Math.SQRT2);   // 23 Dec 2026 (user: "24 degrees fits very well"): a low camera with perspective and blur by true distance, like a macro photograph · ?dof=0 the flat camera of before · dof=1 only the new blur
 const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW, deep: DEEP }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
+function applyQuality() { PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); if (LENS && QT) { LENS.samples = QT.step.samples; LENS.u.taps.value = QT.step.taps } LENS?.size(innerWidth, innerHeight, PR) }
+if (QT) applyQuality();
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 r18?.materials(MODELS); if (SCULPT) sculptPieces(THREE, MODELS);
 prepareCloth(THREE, MODELS);   // banners / hanging signs wave (js/town3d/fx3d.js)
@@ -209,6 +216,7 @@ const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normalize();   // fixed in the world: the light does not follow the camera
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
+const SHADOW = LOW ? null : stillShadow(THREE, R, S, sun);   // the still town's shadow is kept, not drawn anew every frame (js/town3d/still-shadow.js)
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
 LAND?.build(THREE, S, { ground: built.ground, low: LOW });   // terraces, water, cliffs (js/town3d/scape.js)
@@ -314,7 +322,7 @@ function camera() {
     HERO_VIEW.value.set(H.x, 1 + H.y, H.z).applyMatrix4(C.matrixWorldInverse) }
   const w = innerWidth, h = innerHeight; if (!MACRO) { C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix() }
   RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));
-  sun.target.position.set(H.x, 0, H.z); sun.position.set(H.x, 0, H.z).addScaledVector(sunDir, 120);
+  if (!SHADOW) { sun.target.position.set(H.x, 0, H.z); sun.position.set(H.x, 0, H.z).addScaledVector(sunDir, 120) }
 }
 const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z); if (MACRO && v.clone().applyMatrix4(C.matrixWorldInverse).z > -C.near) return [-9999, -9999];   // behind the camera
   v.project(C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
@@ -468,7 +476,8 @@ addEventListener('wheel', e => {
   ppu = ppu2D() * zoomRatio;
 }, { passive: true });
 addEventListener('resize', () => {
-  R.setSize(innerWidth, innerHeight); LENS?.size(innerWidth, innerHeight, PR);
+  if (!innerWidth || !innerHeight) return;
+  PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); LENS?.size(innerWidth, innerHeight, PR);
   if (!Q.has('ppu') || zoomRatio !== 1) ppu = ppu2D() * zoomRatio;
 });
 document.addEventListener('keydown', () => sendGame('input'), { capture: true });
@@ -626,22 +635,24 @@ HUD = makeHud3D({ title: TM ? TM.name || TM.id : 'หมู่บ้านเฟ
 $('status').textContent = 'เลือกสถานที่ หรือคลิกพื้นเพื่อลองเดิน';
 
 // ---- loop
-// v98.1523 · a device that cannot keep up (under 24 fps for ~4 s of walking in the town) drops shadows, then sharpness — once each, never back up
-// during the visit (a phone keeps the lighter setting). ?fps (or localStorage projectA.fps3d = 1) shows fps / triangles in the status bar.
+// a computer that cannot keep up gets fewer dots, step by step (js/town3d/quality.js). Until 25 Dec 2026 it lost the shadows and then the lens, and with the lens the blur and the clay tones.
+// ?fps (or localStorage projectA.fps3d = 1) shows fps / triangles in the status bar.
 const SHOWFPS = Q.has('fps') || (() => { try { return localStorage.getItem('projectA.fps3d') === '1' } catch { return false } })();
-let QUAL = LOW ? 'เบา' : 'เต็ม', slow = 0;
 function autoQuality() {
-  if (navigator.webdriver || Q.has('bench') || !townActive || document.hidden || busy() || performance.now() - T0 < 8000) { slow = 0; return }   // test browsers render in software: never judge them
-  slow = fps < 24 ? slow + 1 : 0; if (slow < 8) return; slow = 0;
-  if (R.shadowMap.enabled) { R.shadowMap.enabled = false; sun.castShadow = false; S.traverse(o => { if (o.material) o.material.needsUpdate = true }); QUAL = 'ไม่มีเงา' }
-  else if (LENS?.on) { LENS.on = false; QUAL = 'ไม่มีเงา · ไม่มีเลนส์' }
-  else if (PR > 1.3) { PR = Math.max(1.3, PR * .75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); QUAL = 'ไม่มีเงา · ความคมปกติ' }
+  if (navigator.webdriver || Q.has('bench') || !townActive || document.hidden || busy() || performance.now() - shownAt < 6000) { QT?.rest(); return }   // test browsers render in software: never judge them
+  QT?.tick(fps);
 }
+const QUAL = () => LOW ? 'เบา (มือถือ)' : QT.name() + ' · ' + R.domElement.width + '×' + R.domElement.height;
+const FAR = LOW || Q.get('far') === '0' ? null : farModels(THREE, S, { skip: n => /^(farm-|wind-|r18-green)/.test(n) });
+// a frame that nobody sees is not drawn: behind the title and the prologue, a fight, the world map, inside a place. The first WARM frames are drawn all the same, so the shaders are ready when the town appears
+const WARM = 3; let drawn = 0, shownAt = performance.now(), covered = false;
 let last = performance.now(), frames = 0, acc = 0, fps = 0;
 const label = $('label');
 function frame(t) {
   // inside a place the game hides this frame, but the browser keeps calling it: drawing the town there would starve the 3D room
-  if (EMBED && window.frameElement?.hidden && !SHOTQ.length) { last = t; requestAnimationFrame(frame); return }
+  if (EMBED && !window.frameShown() && drawn >= WARM && !SHOTQ.length) { last = t; covered = true; requestAnimationFrame(frame); return }
+  if (covered) { covered = false; shownAt = performance.now(); frames = acc = 0; if (R.domElement.clientWidth !== innerWidth || R.domElement.clientHeight !== innerHeight) dispatchEvent(new Event('resize')) }
+  drawn++;
   const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.1, raw); last = t;
   if (townActive && !document.hidden) {
     if (questFrozen()) { path = []; destination = null }
@@ -664,12 +675,13 @@ function frame(t) {
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
   if (townActive && !document.hidden) paintHero(t);
   if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, pull: PULL, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
-  if (SHOTQ.length) { runShots(); camera() }
+  SHADOW?.update(H.x, H.z, sunDir);
+  if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far);
   if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
   overlay(t);
   HUD.tick();
   frames++; acc += raw; if (acc >= 0.5) { fps = frames / acc; frames = 0; acc = 0; autoQuality() }
-  if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${(LENS?.on && LENS.stats || R.info.render).triangles ?? LENS.stats.tris} สามเหลี่ยม · ${(LENS?.on && LENS.stats || R.info.render).calls} draw · ${QUAL}`;
+  if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${(LENS?.on && LENS.stats || R.info.render).triangles ?? LENS.stats.tris} สามเหลี่ยม · ${(LENS?.on && LENS.stats || R.info.render).calls} draw · ${QUAL()}`;
   requestAnimationFrame(frame);
 }
 // test hook: lite(true) hides the town's models (logic, collision and characters unchanged) so a software-WebGL test browser plays at a normal speed
@@ -679,13 +691,15 @@ let nightFix = null;
 // look(yaw, tilt) turns the camera the way a hand does (js/bench-drive.js)
 const look = (o, t, now) => { if (typeof o === 'number') return turnTo(o, t, now); if (o.x != null) { H.x = o.x; H.z = o.z; H.y = W.ground(H.x, H.z); path = []; destination = null } if (o.turn != null) turnTo(-o.turn * Math.PI / 2, TILT, true); if (o.ppu) ppu = o.ppu; if (o.night != null) nightFix = nightShow = o.night };
 window.V3D = { look, dressed, zoomK: () => ppu2D() / ppuTown(), lite, S, R, C, H, heroSp, PLACES, ACT, setMotion, L, W, NAV, goPlace, placeAt, walkTo, turnTo, view: () => ({ yaw, tilt, yawShow, tiltShow }), askEntry, FARM, toScreen, sim: s => { for (let i = 0; i < s * 30 && !busy(); i++) step(1 / 30) }, info: () => ({ fps, calls: LENS?.on && LENS.stats ? LENS.stats.calls : R.info.render.calls, tris: LENS?.on && LENS.stats ? LENS.stats.tris : R.info.render.triangles, load: tLoad, places: PLACES.length }) };
-window.V3D.quality = () => QUAL;   // what autoQuality() has switched off so far (js/auto-test.js reports it)
+window.V3D.quality = QUAL;   // the quality step in use (js/auto-test.js reports it)
+Object.assign(window.V3D, { LENS, SHADOW, FAR, QT, drawn: () => drawn });
 renderList(); hud();
 await window.UIPreload?.ready();
 $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
 $('townGameMenu').hidden = false; status($('status').textContent);
 R.domElement.focus();
 requestAnimationFrame(frame);
+FAR?.start();
 sendGame('ready');
 window.__townDrawnAt = performance.now();
 </script></body></html>

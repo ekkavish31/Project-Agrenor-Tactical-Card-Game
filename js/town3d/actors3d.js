@@ -22,7 +22,7 @@ export function sunCard(THREE, S, tex, opt = {}) {
   const geo = new THREE.PlaneGeometry(1, 1), top = opt.top ?? 1;   // top: leave out what floats above the head (the hero's arrow is in his picture)
   for (let i = 0; i < 4; i++) { const up = geo.attributes.uv.getY(i) > 0.5 ? top : 0; geo.attributes.uv.setY(i, up); geo.attributes.position.setY(i, up - (opt.foot ?? 0.2)) }
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, colorWrite: false, depthWrite: false }));
-  m.castShadow = true; m.frustumCulled = false; m.visible = false; m.name = 'sun-card'; m.raycast = () => { }; m.layers.set(opt.layer || 0); S.add(m);
+  m.castShadow = true; m.frustumCulled = false; m.visible = false; m.name = 'sun-card'; m.raycast = () => { }; m.layers.set(opt.layer || 0); S.add(m); (S.userData.sunCards ||= []).push(m);   // js/town3d/still-shadow.js draws them into the shadow map
   const flat = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: 0, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false }));
   flat.matrixAutoUpdate = false; flat.frustumCulled = false; flat.visible = false; flat.renderOrder = 1; flat.name = 'sun-flat'; flat.raycast = () => { }; flat.layers.set(opt.layer || 0); S.add(flat);
   const LIFT = 0.1;   // above the raised paving stones, moved along the view so that it still lies at the feet on screen

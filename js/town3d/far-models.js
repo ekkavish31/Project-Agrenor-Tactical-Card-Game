@@ -1,0 +1,55 @@
+// Lighter models for what stands far from the hero (25 Dec 2026). A house 34 m away is behind the lens' blur and one of its small clay edges is thinner than a dot of the screen,
+// yet it cost as many triangles as the house beside the hero. A second, lighter list of triangles is made for every big model, in the browser's spare time after the town is shown
+// (no files, no change to the models): corners within `cell` metres of each other (under 2 dots of the screen at that distance) become one, and triangles
+// that vanish by it are left out. Leaf cards: fewer of them, grown. Three such lists,
+// the lighter the farther. What stands between the camera and the hero is always in full.
+//   const FAR = farModels(THREE, S, { skip: name => … });   FAR.update(camera, metres from the camera to the hero, from)   FAR.near() = everything in full (pictures of the town map)
+const LEVELS = [{ cell: .055, keep: .7, plus: -18 }, { cell: .09, keep: .5, plus: 0 }, { cell: .16, keep: .3, plus: 22 }], MIN = 1200;   // plus: metres from the line given to update()
+const reader = a => a.isInterleavedBufferAttribute ? [a.data.array, a.data.stride, a.offset] : [a.array, a.itemSize, 0];
+
+export function merged(THREE, geo, cell, ix = geo.index?.array) {
+  const [P, ps, po] = reader(geo.attributes.position), n = geo.attributes.position.count; if (!ix) return null;
+  const nor = geo.attributes.normal, [N, ns, no] = nor ? reader(nor) : [], size = 1 << Math.ceil(Math.log2(n * 2)), T = new Int32Array(size).fill(-1), box = new Int32Array(n), rep = new Int32Array(n), K = new Int32Array(n * 3);
+  const T2 = new Int32Array(size).fill(-1), side = new Uint8Array(n); let boxes = 0;
+  const facing = i => { if (!N) return 0; const a = N[i * ns + no], b = N[i * ns + no + 1], c = N[i * ns + no + 2], A = Math.abs(a), B = Math.abs(b), C = Math.abs(c); return A > B && A > C ? (a > 0 ? 1 : 2) : B > C ? (b > 0 ? 3 : 4) : c > 0 ? 5 : 6 };
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(P[i * ps + po] / cell[0]), y = Math.round(P[i * ps + po + 1] / cell[1]), z = Math.round(P[i * ps + po + 2] / cell[2]); K[i * 3] = x; K[i * 3 + 1] = y; K[i * 3 + 2] = z;
+    let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0 & size - 1;
+    for (; ; h = h + 1 & size - 1) { const j = T[h]; if (j < 0) { T[h] = i; box[i] = boxes++; break } if (K[j * 3] === x && K[j * 3 + 1] === y && K[j * 3 + 2] === z) { box[i] = box[j]; break } }
+    const s = side[i] = facing(i), k = box[i] * 7 + s; h = Math.imul(k, 2654435761) >>> 0 & size - 1;   // a corner keeps one point per side it faces: its light stays right
+    for (; ; h = h + 1 & size - 1) { const j = T2[h]; if (j < 0) { T2[h] = rep[i] = i; break } if (box[j] === box[i] && side[j] === s) { rep[i] = j; break } }
+  }
+  const out = new ix.constructor(ix.length); let m = 0;
+  for (let k = 0; k < ix.length; k += 3) { const a = ix[k], b = ix[k + 1], c = ix[k + 2]; if (box[a] === box[b] || box[b] === box[c] || box[a] === box[c]) continue; out[m++] = rep[a]; out[m++] = rep[b]; out[m++] = rep[c] }
+  return out.slice(0, m);
+}
+/** leaf cards (scene.js cardFade): four corners each, laid out in the shader from aCenter + aCorner */
+function fewerCards(THREE, geo, KEEP, cell) {
+  const A = geo.attributes, C = A.aCenter.array, card = A.aCard.array, ix = geo.index.array, cor = A.aCorner.array.slice(), grow = 1 / Math.sqrt(KEEP), out = [], wood = [];
+  const keep = v => { const h = Math.sin(C[v * 3] * 91.7 + C[v * 3 + 1] * 47.3 + C[v * 3 + 2] * 13.1) * 43758.5453; return h - Math.floor(h) < KEEP };
+  for (let k = 0; k < ix.length; k += 3) { const to = !card[ix[k]] ? wood : card[ix[k]] < 1.5 || keep(ix[k]) ? out : null; to?.push(ix[k], ix[k + 1], ix[k + 2]) }
+  for (const i of merged(THREE, geo, cell, new ix.constructor(wood))) out.push(i);   // trunk and branches
+  for (let i = 0; i < cor.length; i++) cor[i] *= grow;
+  return { index: new ix.constructor(out), aCorner: new THREE.BufferAttribute(cor, 2) };
+}
+export function lighter(THREE, geo, scale, L) {
+  const n = geo.index?.count / 3 || 0; if (n < MIN) return null; let index, more = {};
+  const cell = scale.map(s => L.cell / (s || 1));
+  if (geo.attributes.aCard) { const r = fewerCards(THREE, geo, L.keep, cell); index = r.index; more.aCorner = r.aCorner } else index = merged(THREE, geo, cell);
+  if (!index || index.length / 3 > n * .8) return null;
+  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, more[k] || geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(index, 1)); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.name = geo.name; g.userData = geo.userData; return g;
+}
+
+export function farModels(THREE, S, { skip = () => false } = {}) {
+  const list = [], light = new Map(), M = new THREE.Matrix4(), V = new THREE.Vector3(), stats = { made: 0, todo: 0, saved: 0 };
+  S.traverse(o => { if (o.isInstancedMesh && o.geometry.index && o.count && !skip(o.name) && !Array.isArray(o.material)) { if (!o.boundingSphere) o.computeBoundingSphere(); const b = o.boundingSphere; if (b.radius < 40) list.push({ o, full: o.geometry, x: b.center.x, y: b.center.y, z: b.center.z, r: b.radius, at: 0 }) } });
+  const todo = [...new Set(list.map(e => e.full))].map(g => { const e = list.find(q => q.full === g); e.o.getMatrixAt(0, M); const s = [0, 1, 2].map(c => V.setFromMatrixColumn(M, c).length()); return [g, s] }); stats.todo = todo.length;
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(() => f({ timeRemaining: () => 8 }), 60);
+  const work = d => { do { const j = todo.shift(); if (!j) return; try { const l = LEVELS.map(L => lighter(THREE, ...j, L)); if (l[2]) { l[1] ||= l[2]; l[0] ||= j[0]; light.set(j[0], l); stats.saved += (j[0].index.count - l[1].index.count) / 3 } } catch (e) { console.warn('[far models]', e) } stats.made++ } while (d.timeRemaining() > 6); if (todo.length) idle(work) };
+  let next = 0; const put = (e, at) => { e.at = at; e.o.geometry = at ? light.get(e.full)[at - 1] : e.full };   // at: 0 = in full
+  return {
+    list, stats, start() { idle(work) }, finish() { while (todo.length) work({ timeRemaining: () => 0 }) },
+    update(C, base, from) { const t = performance.now(); if (t < next) return; next = t + 250; for (const e of list) { if (!light.has(e.full)) continue; const p = C.position, d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) - e.r - base; let at = 0; for (const [i, L] of LEVELS.entries()) if (d > from + L.plus - (e.at > i ? 3 : 0)) at = i + 1; if (at !== e.at) put(e, at) } },
+    near() { next = 0; for (const e of list) if (e.at) put(e, 0) },
+  };
+}
