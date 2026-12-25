@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><base href="/"><title>world map minis</title><script src="/js/only-3d.js"></script><script src="/js/vendor/three-glb.js"></script>
+<script type="module">
+// Takes each R20 model's picture for the world map: 3 heights of the camera, lit by the town's own day and night light (js/town3d/r18.js sky).
+import { loadModels } from '/js/town3d/scene.js';
+import { loadR18, R18_DIR } from '/js/town3d/r18.js';
+import { clayUrl, sculptPieces } from '/js/town3d/clay-sculpt.js';
+import { R18_MODELS } from '/js/town3d/r18-models.js';
+const { THREE, GLTFLoader } = window.THREE3, BASE = 'assets/village-town/3d/';
+const url = n => { const r = n.startsWith('scape-') || n.startsWith('tree-') || R18_MODELS.has(n), d = r ? R18_DIR : BASE, g = d + n + (r || n.startsWith('building-') ? '.glb.gz' : '.glb'); return clayUrl(n, { glb: g, site: d + n + '.site.json' }) };
+const R = new THREE.WebGLRenderer({ alpha: true }); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const r18 = await loadR18(THREE, { sculpt: true });
+const S = new THREE.Scene(), hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight(), sd = new THREE.Vector3(); S.add(hemi, sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.bias = -.0005;   // one scene: r18.sky adds its fill lights once
+window.shoot = async (n, { cell, yaws, pitches, sheen }) => {
+  const { MODELS, info } = await loadModels(THREE, GLTFLoader, [n], url, () => { }); r18.materials(MODELS); sculptPieces(THREE, MODELS);
+  const M = MODELS[n], out = [], K = 2, N = cell * K, rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.FloatType, samples: 4 });
+  const front = info[n].door ? Math.atan2(info[n].door.nx, info[n].door.nz) : 0;
+  for (const yaw of yaws) {
+    const g = new THREE.Group(); g.add(M); g.rotation.y = -front + yaw; S.add(g); g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, 0, -c.z); g.updateMatrixWorld(true); box.setFromObject(g);
+    const rad = Math.hypot(...box.getSize(new THREE.Vector3()).toArray()) / 2 + .5; Object.assign(sun.shadow.camera, { left: -rad, right: rad, top: rad, bottom: -rad, near: 1, far: 4 * rad + 40 }); sun.shadow.camera.updateProjectionMatrix(); sun.target.position.set(0, box.max.y / 2, 0);
+    g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true });
+    for (const p of pitches) {
+      const e = p * Math.PI / 180, up = new THREE.Vector3(0, Math.cos(e), -Math.sin(e)), dir = new THREE.Vector3(0, Math.sin(e), Math.cos(e));
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3(); g.traverse(o => { if (!o.isMesh) return; const q = o.geometry.attributes.position, s = Math.max(1, q.count / 6000 | 0); for (let i = 0; i < q.count; i += s) { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); const a = v.x, b = v.dot(up); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b) } });
+      const w = Math.max(x1 - x0, y1 - y0) * 1.06, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, C = new THREE.OrthographicCamera(mx - w / 2, mx + w / 2, my + w / 2, my - w / 2, 1, 400); C.position.copy(dir).multiplyScalar(150); C.up.copy(up); C.lookAt(0, 0, 0); C.updateMatrixWorld();
+      const pics = [];
+      for (const k of [0, 1]) {
+        S.background = new THREE.Color(); r18.sky(k, { S, R, hemi, sun, sunDir: sd }); S.background = null; sun.position.copy(sun.target.position).addScaledVector(sd, 2 * rad + 10); M.traverse(o => { if (o.isMesh && o.material.emissiveMap) o.material.emissiveIntensity = .11 + 1.1 * k });
+        R.setRenderTarget(rt); R.clear(); R.render(S, C); const f = new Float32Array(N * N * 4); R.readRenderTargetPixels(rt, 0, 0, N, N, f); R.setRenderTarget(null);
+        const o = new Uint8Array(cell * cell * 4);   // light is kept as (v / 2) ^ (1 / 2.2)
+        for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) { let r = 0, gg = 0, b = 0, a = 0; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const q = ((N - 1 - (y * K + j)) * N + x * K + i) * 4, t = Math.min(1, Math.max(0, f[q + 3])); r += Math.min(4, Math.max(0, f[q] || 0)); gg += Math.min(4, Math.max(0, f[q + 1] || 0)); b += Math.min(4, Math.max(0, f[q + 2] || 0)); a += t } const t = (y * cell + x) * 4, m = a || 1; [r, gg, b].forEach((c, i) => { o[t + i] = Math.min(255, Math.pow(Math.min(1, c / m / 2), 1 / 2.2) * 255 + .5) }); o[t + 3] = a / (K * K) * 255 + .5 }
+        let s = ''; for (let i = 0; i < o.length; i += 32768) s += String.fromCharCode(...o.subarray(i, i + 32768)); pics.push(btoa(s));
+      }
+      out.push({ n, yaw, pitch: p, w, ax: .5 - mx / w, ay: .5 - my / w, pics });   // w: metres across the cell · ax, ay: where the foot stands (0,0 = lower left)
+    }
+    S.remove(g); g.remove(M);
+  }
+  rt.dispose(); return { size: info[n].hgt, out };
+};
+window.ready = true;
+</script>

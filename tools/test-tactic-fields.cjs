@@ -1,4 +1,4 @@
-/* v98.1632 · node tools/test-tactic-fields.cjs — random fields with a problem (js/tactic-fields.js) and the three rules they lean on: vines hold, the crocodile drags, ranged monsters keep their range */
+/* v98.1635 · node tools/test-tactic-fields.cjs — random fields with a problem (js/tactic-fields.js) and the three rules they lean on: vines hold, the crocodile drags, ranged monsters keep their range */
 const path = require('path'), fs = require('fs'), assert = require('assert/strict'), J = f => path.join(__dirname, '..', 'js', f);
 const SP = globalThis.SetPieces = require(J('set-pieces.js')) || globalThis.SetPieces, TF = require(J('tactic-fields.js')), B = require(J('flat-battle.js'));
 let n = 0; const test = (name, f) => { f(); n++; console.log('ok ', name) }, FOREST = ['wolf', 'bandit', 'bat', 'sporeCap', 'webSpinner', 'forestBear'];

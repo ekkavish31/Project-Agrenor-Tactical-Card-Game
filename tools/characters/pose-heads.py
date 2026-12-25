@@ -1,8 +1,8 @@
 """Makes single poses as big as the same person's standing picture (docs/ART-MASTER-TH.md, section 2). Approved by the creator 24 Dec 2026.
 
-  ASSETS=../agrenor-assets python3 tools/characters/pose-heads.py OUTDIR [women-set.json]
+  ASSETS=../agrenor-assets python3 tools/characters/pose-heads.py OUTDIR [women-set.json | men-set.json]
 ASSETS must hold the pictures from before the change: asset repo commit 70660e4 for pose-heads.json, 6bb10a9 for women-set.json (the women's
-common set, locked by the creator 24 Dec 2026; it is applied on top of pose-heads.json). Writes the changed files to OUTDIR under the same paths.
+common set, locked by the creator 24 Dec 2026; it is applied on top of pose-heads.json), 5c0a2cd8 for men-set.json (the men's common set, locked the same day). Writes the changed files to OUTDIR under the same paths.
 
 pose-heads.json: { picture: [ { box, head, whole, cell?, feet, mirror?, with? } ] }
   box    the head x, y, w, h (chin = lower edge), in pixels of the picture (or of the cell)

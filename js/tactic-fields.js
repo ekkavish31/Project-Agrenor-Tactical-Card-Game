@@ -1,4 +1,4 @@
-/* v98.1632 · random fights with a PROBLEM (design: docs/TODO.md §48.17 · approved by the user 24 Dec 2026). Every land of the world map has its own look, problems and teams.
+/* v98.1635 · random fights with a PROBLEM (design: docs/TODO.md §48.17 · approved by the user 24 Dec 2026). Every land of the world map has its own look, problems and teams.
    A tactic field is 15×15 cells, put together from hand-drawn pieces (front · problem · back), then mirrored / turned and dressed by a seed: many fields, always the same kind of question.
      choke = a tree line with one short guarded gap and one longer way round (mud or a detour)
      ledge = a short road on a shelf two levels up, where a heavy foe can knock you off, and a longer low road with cover

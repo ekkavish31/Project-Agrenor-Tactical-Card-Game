@@ -329,12 +329,12 @@
   const MON_STATUS = { gladeStag: ['bind', .5], bogMother: ['weak', .35], sandCrab: ['bind', .35], sandCentipede: ['poison', .4],  hunger: ['weak', .35], murk: ['poison', .25], pumpkinBoss: ['bind', .9],  slime: ['poison', .3], wolf: ['poison', .2], bat: ['sleep', .2], shadowWolf: ['sleep', .2], golem: ['weak', .3], frostWolf: ['freeze', .2], yeti: ['freeze', .25], frostQueen: ['freeze', .35], snowKobold: ['silence', .2], sporeCap: ['poison', .5], webSpinner: ['bind', .35], rockApe: ['weak', .15], stoneScorpion: ['poison', .35], wisp: ['burn', .5], snowOwl: ['sleep', .4], kobold: ['silence', .15], bandit: ['weak', .15] };
   function inflict(st, t, k, chance = 1, notes) {
     if (!st.cards || !alive(t) || !STATUS[k] || (st.rng || Math.random)() >= chance) return null;
-    if (k === 'bind' && t.bindSafe) return null;   /* v98.1632 · just freed: one free turn before the next vines */
+    if (k === 'bind' && t.bindSafe) return null;   /* v98.1635 · just freed: one free turn before the next vines */
     if (k === 'freeze') t.stunBy = null; if (k === 'freeze') t.stun = 1; else if (k === 'shock') t.slowed = 1; else (t.sts ||= {})[k] = STATUS[k].turns;
     if (st.actor && st.actor !== t) (t.stsBy ||= {})[k] = st.actor.id;   /* v98.1482 · §37: who put the status on (poison / burn damage is credited to them in the report) */
     st.log.push(t.name + ' ติดสถานะ' + STATUS[k].name); notes?.push(STATUS[k].icon + ' ' + STATUS[k].name); return k;
   }
-  /* v98.1632 · vines hold through ONE whole turn of the bound unit (they used to be ticked off as that turn began, so they never held anyone in a CT fight).
+  /* v98.1635 · vines hold through ONE whole turn of the bound unit (they used to be ticked off as that turn began, so they never held anyone in a CT fight).
      Called when a unit's turn is over: the vines let go, and the unit cannot be bound again before it has had a free turn. */
   function letGo(u) { if (!u) return; if (!u.sts?.bind) { u.bindSafe = 0; return } delete u.sts.bind; if (!Object.keys(u.sts).length) delete u.sts; u.bindSafe = 1 }
   /* start of a unit's own turn: damage over time, count down; true = asleep (skip the turn) */
@@ -569,7 +569,7 @@
   /* ---------- v97.01 · monster tactics by intelligence (u.iq): 0 brute (nearest foe) · 1 hunts the weak and finishes kills · 2 goes for supports,
      the hero when he is low, focuses wounded foes, keeps out of crossfire, ranged units kite, flees when almost dead · 3 also protects its own
      weak/ranged friends with its body, trades on threat, flees earlier and recovers while out of reach ---------- */
-  /* v98.1632 · monsters of a tactic field (js/tactic-fields.js) carry a role and play together; monsters without one act as before
+  /* v98.1635 · monsters of a tactic field (js/tactic-fields.js) carry a role and play together; monsters without one act as before
        combo    a foe that is held, asleep or frozen is hit first: the others follow up on what the web or the owl did
        ground   a heavy one looks for the side from which its blow sends the foe off a ledge (or into something hard)
        gate     the guard does not leave its gap (2 cells) unless somebody hurts it from out of its reach
