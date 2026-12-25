@@ -22,7 +22,7 @@ const { pack } = require('./glb-pack.cjs'), MODEL = r => r.startsWith('assets/vi
 const packed = f => { const b = fs.readFileSync(f), p = pack(b); return p && p.length < b.length ? p : b };
 const SKIP_IN_ASSETS = new Set(['.git', 'README.md']);   /* the asset repo's own files */
 /* v98.1595 · the fingerprint of every file a 3D scene loads goes into js/town3d/fetch3d.js, so a player always gets the latest one whatever a cache still holds */
-const OF_3D = r => /^assets\/(village-town\/(3d|inside-r|battle-r18|hotel-v5|guild-v1)|terrain\/ground\/)/.test(r), prints = {}, PRINT_LINE = 'const VERSIONS = null;';
+const OF_3D = r => /^data\/world-r20\//.test(r) || /^assets\/(village-town\/(3d|inside-r|battle-r18|hotel-v5|guild-v1)|terrain\/ground\/)/.test(r), prints = {}, PRINT_LINE = 'const VERSIONS = null;';
 let files = 0, bytes = 0; const big = [];
 function walk(dir, rel) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
