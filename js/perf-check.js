@@ -1,6 +1,6 @@
 /* v98.1574 · perf-check.html: opens the real game pages one after another, measures each and writes the report (js/perf-advice.js).
    Per scene: open (timed) → let it settle → stand still → walk and turn the camera → what it holds in memory. A 3D scene that stays under 30 fps on the first
-   town is measured once more in the town page's light look (?q=low), so the report can say whether a lighter setting would be enough.
+   town is measured once more in the town page's light quality (?quality=low), so the report can say whether a lighter setting would be enough.
    ?run=quick | full starts at once · the last 5 reports stay in localStorage 'projectA.perfReports' (js/settings.js reads them). */
 (function () {
   'use strict';
@@ -69,7 +69,7 @@
     for (const [i, sc] of list.entries()) {
       const step = t => { $('runName').textContent = sc.name + ' ' + (i + 1) + '/' + list.length; $('runStep').textContent = t; $('runBar').style.width = (i / list.length * 100) + '%' };
       const o = await measure(sc, step); if (stopped) break; R.scenes.push(o); if (o.hz) R.screen.hz = Math.max(R.screen.hz, o.hz);
-      if (sc === FERN && o.ok && !R.gpu.soft && A.level(o.move) === 'bad') { step('ลองแบบเบา'); try { const { w } = await open(sc, '&q=low'); await wait(SETTLE); o.lite = slim(await moving(w, sc)) } catch (e) { } await close() }
+      if (sc === FERN && o.ok && !R.gpu.soft && A.level(o.move) === 'bad') { step('ลองแบบเบา'); try { const { w } = await open(sc, '&quality=low'); await wait(SETTLE); o.lite = slim(await moving(w, sc)) } catch (e) { } await close() }
     }
     await close(); $('run').hidden = true; $('home').hidden = false; if (!R.scenes.length) return;
     report = R; keep(R); show(R); console.log(A.text(R));

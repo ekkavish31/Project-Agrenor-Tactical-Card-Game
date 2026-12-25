@@ -8,6 +8,7 @@
 import { openInside } from './town3d/inside.js';
 import { makeCompass } from './town3d/compass.js';
 import { get3d } from './town3d/fetch3d.js';
+import { makeQuality } from './town3d/quality.js';
 
 if (!document.querySelector('link[href*="hud-art.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/hud-art.css'; document.head.append(l) }   // compass buttons
 const P3 = window.Place3D, LAYOUT = { market: 'market-fernvale', forge: 'forge-fernvale', home: 'home-fernvale', guild: 'guild-fernvale', inn: 'inn-fernvale', temple: 'temple-fernvale', shop: 'shop-fernvale' };
@@ -67,12 +68,12 @@ async function start() {
   const page = g;
   /** a 2D character as a piece standing in the room */
   const actor = (o, u, v, more) => { const p = project(u, v); return { x: p.x, y: p.y, u, v, ...more, draw: ctx => { g = ctx; try { o.follower ? o.draw(ctx) : o.draw() } finally { g = page } } } };
-  const size = () => { const r = Math.min(2, devicePixelRatio || 1); if (size.w !== W || size.h !== H || size.r !== r) { size.w = W; size.h = H; size.r = r; room.size(W, H, r) } };
-
-  // a computer that cannot keep up (under 24 fps for about 4 s) drops the shadows, then the lens, as the town does; test browsers draw in software and are never judged
-  const easy = { n: 0, at: 0, slow: 0, from: performance.now() };
+  // a computer that cannot keep up gets fewer dots, step by step, as the town does (js/town3d/quality.js); the blur, the clay tones and the shadows stay. Test browsers draw in software and are never judged
+  const QT = makeQuality(q => { room.quality(q); size.r = 0 }); room.quality(QT.step);
+  const size = () => { const r = QT.ratio(W, H, devicePixelRatio || 1); if (size.w !== W || size.h !== H || size.r !== r) { size.w = W; size.h = H; size.r = r; room.size(W, H, r) } };
+  const easy = { n: 0, at: 0, from: performance.now() };
   const keepUp = t => { easy.n++; if (t - easy.at < 500) return; const fps = easy.n * 1000 / (t - easy.at), gap = t - easy.at > 1500; easy.n = 0; easy.at = t; P3.fps = fps;
-    if (navigator.webdriver || gap || t - easy.from < 8000) { easy.slow = 0; return } easy.slow = fps < 24 ? easy.slow + 1 : 0; if (easy.slow >= 8) { easy.slow = 0; room.lighter() } };
+    if (gap) easy.from = t; if (navigator.webdriver || gap || t - easy.from < 6000) { QT.rest(); return } QT.tick(fps) };
   P3.frame = (t, dt) => {
     size(); keepUp(t);
     if (angle !== goal) { const k = 1 - Math.exp(-dt * 9); setAngle(Math.abs(goal - angle) < 0.004 ? goal : angle + (goal - angle) * k); focus() }   // the hero stays in the middle while the room turns

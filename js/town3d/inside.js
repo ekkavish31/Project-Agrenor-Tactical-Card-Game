@@ -14,6 +14,7 @@ import { loadModels, buildTown, townBlocks } from './scene.js';
 import { loadR18, R18_DIR } from './r18.js';
 import { clayUrl, sculptPieces } from './clay-sculpt.js';
 import { makeLens } from './clay.js';
+import { stillShadow } from './still-shadow.js';
 import { get3d } from './fetch3d.js';
 import { makeActors } from './actors3d.js';
 
@@ -95,7 +96,9 @@ export async function openInside(canvas, layout, opt = {}) {
   // ---- light: the town's own (r18.sky), turned with the view so that a full wall never shades the room ----
   const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight(), sunDir = new THREE.Vector3(); S.add(hemi, sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
-  Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 300 });
+  Object.assign(sun.shadow.camera, { near: 1, far: 300 });
+  // the room and the houses round it stand still: their shadow is drawn anew only when a wall rises or sinks, the view turns or the light changes
+  const SHADOW = stillShadow(THREE, R, S, sun, { half: 34, size: 4096, extra: () => [...Object.values(walls), ...corners].reduce((n, w) => n * 7 + Math.round(w.k * 40), 0) });
   // lamps: the lamp posts, plus the lanterns the models say they carry (site.fx glow)
   const glowOf = (model, x, z, rot, s = 1) => (MODELS[model].userData.site?.fx || []).filter(f => f.type === 'glow').map(f => { const c = Math.cos(rot), n = Math.sin(rot); return [x + (c * f.x - n * f.y) * s, f.z * s, z + (-n * f.x - c * f.y) * s] });
   const lampAt = [...layout.props.filter(o => o.model === 'lamp-post').map(o => [X(o.u), 2.55, Z(o.v)]), ...(layout.lights || []).map(([u, y, v]) => [X(u), y, Z(v)])];
@@ -121,13 +124,10 @@ export async function openInside(canvas, layout, opt = {}) {
   let Wd = 1, Hh = 1, dpr = 1, night = -1, view = { u: 0, v: 0, ppu: 60, angle: 0 }, quarter = -9, last = 0;
   const toward = new THREE.Vector3(), right = new THREE.Vector3(), v3 = new THREE.Vector3(), at = new THREE.Vector3(), RAY = new THREE.Raycaster();
   const room = {
-    R, S, C, LENS, MODELS, toward, floorY: top,
+    R, S, C, LENS, SHADOW, MODELS, toward, floorY: top,
     size(w, h, ratio = 1) { Wd = w; Hh = h; dpr = ratio; R.setPixelRatio(ratio); R.setSize(w, h, false); LENS.size(w, h, ratio) },
-    /** lighter picture for a slow computer, one step at a time → false when nothing is left to drop */
-    lighter() {
-      if (R.shadowMap.enabled) { R.shadowMap.enabled = sun.castShadow = false; S.traverse(o => { if (o.material) o.material.needsUpdate = true }); return true }
-      if (LENS.on) { LENS.on = false; return true } return false;
-    },
+    /** a step of js/town3d/quality.js: fewer dots come through size(); here the smoothing and the blur samples */
+    quality(q) { LENS.samples = q.samples; LENS.u.taps.value = q.taps; LENS.size(Wd, Hh, dpr) },
     setNight(k) {
       if (Math.abs(k - night) < .002) return; night = k; quarter = -9;
       r18.sky(k, { S, R, hemi, sun, sunDir }); for (const m of glass) m.emissiveIntensity = (m.userData.emi0 ?? .11) * (1 + 1.2 * k);
@@ -159,10 +159,10 @@ export async function openInside(canvas, layout, opt = {}) {
         quarter = q; clear(q); for (const g of halo) if (g.at) g.h.visible = !inWay(g.at.x, g.at.z, g.tall, 1, q);
       }
       const a = view.angle * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), d = v3.set(sunDir.x * c + sunDir.z * s, sunDir.y, -sunDir.x * s + sunDir.z * c).clone();
-      sun.target.position.set(OX, 0, OZ); sun.position.set(OX, 0, OZ).addScaledVector(d, 120);
       fires.forEach((l, i) => l.intensity = (9 + 13 * night) * (1 + .10 * Math.sin(t * .011 + i) + .07 * Math.sin(t * .027 + 2 * i)));
       const go = .5 + .5 * Math.sin(t * .0042); arrow.position.x = X(E.u - DIR[0] * (1.35 - .25 * go)); arrow.position.z = Z(E.v - DIR[1] * (1.35 - .25 * go)); door.material.opacity = .32 + .05 * Math.sin(t * .0021);
       actors.draw(list, { k, ppu: view.ppu, feet: o => [X(o.u), Z(o.v), top], toward, right, size, sharp: Math.max(2, dpr * 1.5), native: 4, sun: { dir: d, k: 1 - night * .85, mapped: R.shadowMap.enabled } });
+      SHADOW.update(OX, OZ, d);
       LENS.render(S, C, view.ppu * dpr, night); room.stats = LENS.on ? LENS.stats : { calls: R.info.render.calls, tris: R.info.render.triangles };
     },
     actorCtx: () => actors.ctx(),
