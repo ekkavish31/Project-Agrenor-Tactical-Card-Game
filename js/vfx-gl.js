@@ -441,7 +441,7 @@ void main(){
   float radius=charge>.5?mix(3.,13.,ch)*sqrt(u_ball/2.1):13.;
   vec2 q=(px-center)/radius;
   // All flight geometry is evaluated in distance from the palm, including the soft ends.
-  vec2 dir=normalize(target-caster),normal=vec2(-dir.y,dir.x);
+  vec2 dir=normalize(target-caster+vec2(.0001,0.)),normal=vec2(-dir.y,dir.x);
   float fromPalm=plane(px-caster,dir),traveled=length(center-caster);
    float big=flight>.5?u_ball:1.;   /* v98.1542 · the ball and its wake are drawn 2.1× larger (level 2), so the shot reads at battle zoom */
   float lag=(traveled-fromPalm)/big,side=dot(px-center,normal)/big;

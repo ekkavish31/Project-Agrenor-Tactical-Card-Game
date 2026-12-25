@@ -72,7 +72,7 @@ void main(){
  float farB=(px.y<floorAt.y)?behindW:1.;   /* the FAR half of anything on the floor is behind the body */
  vec3 bg=texture2D(u_bg,v_uv).rgb,bg0=bg,sum=vec3(0.),wc=vec3(0.);float wa=0.;
  float size=sqrt(u_blastScale/.40);
- vec2 dir=normalize(target-caster),nor=vec2(-dir.y,dir.x);
+ vec2 dir=normalize(target-caster+vec2(.0001,0.)),nor=vec2(-dir.y,dir.x);
  // ---- lens collapsing on the palm before the release ----
  if(t>=.64&&t<.90){
   float phase=sat((t-.64)/.26),radius=mix(78.,2.,smoothstep(0.,1.,phase));

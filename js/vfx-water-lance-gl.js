@@ -100,7 +100,7 @@ void main(){
  float farB=(px.y<floorAt.y)?behindW:1.;   /* the FAR half of anything on the floor is behind the body */
  vec3 bg=texture2D(u_bg,v_uv).rgb,bg0=bg,sum=vec3(0.),wc=vec3(0.);float wa=0.;
  float size=sqrt(u_blastScale/.40),sk=size;
- vec2 dir=normalize(target-caster),nor=vec2(-dir.y,dir.x);
+ vec2 dir=normalize(target-caster+vec2(.0001,0.)),nor=vec2(-dir.y,dir.x);
  // ---- lens collapsing on the palm before the release ----
  if(t>=.64&&t<.90){
   float phase=sat((t-.64)/.26),radius=mix(78.,2.,smoothstep(0.,1.,phase));
@@ -222,10 +222,9 @@ void main(){
   vec2 q=(px-c0)/vec2(110.*sk,95.*sk);
   float edgeN=fbm(vec3(q*3.8,el*4.));
   float white=1.-smoothstep(.45,1.15,length(q)+(edgeN-.5)*.4);
-  sum+=vec3(5.6,8.2,10.6)*white*flash+vec3(.4,1.5,3.2)*bell(q*.6)*exp(-el*5.5);
-  sum+=vec3(2.6,5.,8.)*exp(-abs(rv.y)/(3.*sk)-abs(rv.x)/(170.*sk))*exp(-el*6.5)*.8;
+  sum+=vec3(5.6,8.2,10.6)*white*white*flash*.6+vec3(.25,.80,1.7)*bell(q*.9)*exp(-el*6.5);   // v98.1656 · the water keeps its shape: the hit no longer whitens the field
   float rays=pow(sat(fbm(vec3(cos(an)*2.8,sin(an)*2.8,floor(el*20.)*.7))*1.6-.25),2.);
-  sum+=vec3(1.6,4.2,7.5)*rays*exp(-rr/(140.*sk))*exp(-el*4.8)*.9;
+  sum+=vec3(1.6,4.2,7.5)*rays*exp(-rr/(110.*sk))*exp(-el*7.)*.40;
   if(el<.7){   // an expanding dome of water: a refractive bubble
    float Rs=sk*(30.+200.*(1.-exp(-el*7.))),e2=(rr-Rs)/(sk*15.);
    float pressure=exp(-e2*e2)*exp(-el*4.),inside=(1.-smoothstep(Rs*.85,Rs,rr))*exp(-el*3.);
@@ -235,7 +234,7 @@ void main(){
   }
   vec2 lq=(px-target-vec2(0.,40.*sk))/(vec2(320.,240.)*sk);
   float light=bell(lq)*(.8*exp(-el*5.)+.2*exp(-el*2.));
-  bg=bg*(1.+vec3(.2,.9,1.8)*light)+vec3(.01,.08,.2)*light;
+  bg=bg*(1.+vec3(.14,.55,1.0)*light)+vec3(.0,.03,.07)*light;
   // ---- THE FLOOD: an uneven sheet of water spreads over the floor (off-centre, lobed), waves run out of it, rivulets creep along, drops land and ring ----
   float sdd=u_seed*43.7;
   vec2 fc=floorAt+vec2((hash(sdd)-.5)*50.*sk,(hash(sdd+1.)-.5)*10.*sk);
