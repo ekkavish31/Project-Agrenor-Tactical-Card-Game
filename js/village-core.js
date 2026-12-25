@@ -10,7 +10,7 @@ const ORDERS=[{id:'guard',name:'ดาบสำหรับยามหมู่
    an order you took stays on the board until you deliver it · the 3 prototype orders above stay as one-time jobs */
 const ORDER_WHO=[['ยามหมู่บ้าน','สำหรับเวรยามคืนนี้'],['นายพราน','ไว้ล่าหมาป่าที่ลงมาจากเขา'],['คาราวานพ่อค้า','ขายต่อที่เมืองใต้'],['ช่างไม้','เครื่องมือหักกลางงาน'],['ทหารรับจ้าง','ก่อนออกเดินทางพรุ่งนี้'],['ชาวไร่','ไล่สัตว์ป่าออกจากไร่']];
 function dailyOrders(){let v=s.village,d=s.day||1;v.daily||={day:0,list:[]};if(v.daily.day!==d){let keep=v.daily.list.filter(o=>v.orders[o.id]==='active');for(const o of v.daily.list)if(!keep.includes(o))delete v.orders[o.id];
-  let seed=d*7919+13,rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,keys=Object.keys(RECIPES).filter(k=>RECIPES[k].sell&&RECIPES[k].kind!=='armor'&&RECIPES[k].kind!=='trinket'&&!RECIPES[k].story),list=[];
+  let seed=d*7919+13,rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,keys=Object.keys(RECIPES).filter(k=>RECIPES[k].sell&&RECIPES[k].kind!=='armor'&&RECIPES[k].kind!=='trinket'&&!RECIPES[k].story&&!RECIPES[k].reward),list=[];
   for(let i=0;i<3&&keys.length;i++){let k=keys[Math.floor(rnd()*keys.length)],R=RECIPES[k],q=1+Math.floor(rnd()*rnd()*3),[who,why]=ORDER_WHO[Math.floor(rnd()*ORDER_WHO.length)];list.push({id:'d'+d+'-'+i,name:R.name+' · '+who,note:why,recipe:k,quality:q,reward:Math.round(R.sell*(1.3+.3*(q-1))),xp:Math.round((R.xp||20)*.6),daily:true})}
   v.daily={day:d,list:[...keep,...list]}}return v.daily.list}
 const allOrders=()=>[...ORDERS,...dailyOrders()];

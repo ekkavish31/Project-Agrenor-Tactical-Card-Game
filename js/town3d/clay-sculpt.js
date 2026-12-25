@@ -3,6 +3,7 @@
 //   sculptPieces(THREE, MODELS)                    after r18.materials(): gives the clay models their material
 //   makeBlobs(THREE)                               grass, leaves and flowers on the ground as small pressed pieces (used by r18.js)
 import { lumpTexture } from './clay.js';
+import { isFlora } from './flora3d.js';
 
 export const ZONE = { x: -13, z: 1, r: 25 };   // the sample's ground, metres
 
@@ -75,7 +76,7 @@ PIECES.push(
   'decor-canal-sluice-gate', 'shop-brookmere-cloth-rack', 'wall-fence-iron-gate', 'wall-gatehouse', 'healer-northgate-supply-sled', 'healer-northgate-sign', 'decor-canal-mooring-posts', 'healer-willowshore-sign', 'wall-gate-mine', 'shop-deepcairn-oil-barrels',
   'forge-ingots', 'gov-law-stele', 'street-market-stall-blue', 'trade-money-changer', 'market-lakenhold-flower-stand', 'market-lakenhold-crate-cart', 'market-lakenhold-crest-board', 'shop-lakenhold-display-cart', 'temple-lake-pool',
   'market-nirasa-jar-rack', 'healer-nirasa-water-jars', 'wall-gate-forest', 'shop-thornwatch-pelt-rack', 'garden-stone-planter-snow',
-  'garden-crop-cabbage-4-snow', 'garden-crop-herb-4-snow', 'garden-crop-potato-4-snow', 'garden-raised-vegetable-bed-snow', 'kit-garden-bed-snow', 'hero-bush-snow', 'mira-planter-snow', 'garden-flower-box-snow', 'hero-flower-pot-snow', 'plant-hedge-snow', 'garden-flower-bed-snow', 'kit-flower-bed-snow');
+  'garden-raised-vegetable-bed-snow', 'kit-garden-bed-snow', 'mira-planter-snow', 'garden-flower-box-snow', 'hero-flower-pot-snow', 'garden-flower-bed-snow', 'kit-flower-bed-snow', 'healer-fernvale-herb-planter');
 
 /** from the town's wall material (its atlas pictures and weathering stay): colour calm like kneaded clay, the painted lines as a dark wash in the grooves, deeper relief */
 function piecesMaterial(old) {
@@ -137,8 +138,8 @@ export const clayUrl = (n, url) => PIECES.includes(n) ? { ...url, glb: PIECES_DI
 export function sculptPieces(THREE, MODELS) {
   let wall = null, clay = null; const home = {}, realmOf = n => n.match(/^building-(nul|nir|nol|ura|pal)-/)?.[1] || 'town'; const all = Object.values(MODELS);
   for (const m of all) m.traverse(o => { if (o.isMesh && /^TalChor/.test(o.material.name)) wall ??= o.material });
-  if (!wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) wall ??= o.material });   // a battle field can have clay models only
-  if (wall) for (const [n, m] of Object.entries(MODELS)) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh) o.material = REALM.includes(n) ? home[realmOf(n)] ??= shadeHouses(THREE, piecesMaterial(wall), realmOf(n)) : clay ??= piecesMaterial(wall) });
+  if (!wall) for (const m of all) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh && !isFlora(o.material)) wall ??= o.material });   // a battle field can have clay models only
+  if (wall) for (const [n, m] of Object.entries(MODELS)) if (m.userData.clayPieces) m.traverse(o => { if (o.isMesh && !isFlora(o.material)) o.material = REALM.includes(n) ? home[realmOf(n)] ??= shadeHouses(THREE, piecesMaterial(wall), realmOf(n)) : clay ??= piecesMaterial(wall) });
 }
 
 /** small pressed pieces: add(x, y, z, [rx, ry, rz], lean, turn, colour) … mesh(S) */

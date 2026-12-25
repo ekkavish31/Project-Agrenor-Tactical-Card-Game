@@ -81,6 +81,19 @@
     pebbleRing: { name: 'แหวนหินกลม', kind: 'trinket', armor: 1, level: 1, cost: { iron: 1 }, goods: { rockBit: 4 }, sell: 35, xp: 15, zone: 'เนินเขา (ลิงหิน)' },
     driftKnot: { name: 'เครื่องรางไม้ทะเล', kind: 'trinket', tst: 5, ahp: 3, level: 1, cost: { wood: 1 }, goods: { driftwood: 3 }, sell: 35, xp: 15, zone: 'หาดทราย' },
     lampCharm: { name: 'ตะเกียงโคโบลด์ซ่อม', kind: 'trinket', tspell: 1, level: 2, cost: { iron: 1 }, goods: { koboldLamp: 2 }, sell: 60, xp: 22, zone: 'ทุ่งหิมะ (โคโบลด์หิมะ)' },
+    /* v98.1648 · gear from the bosses (js/boss-gear.js hands it over). reward:1 = never in the pattern book · story:'root' = shown once the old tree fell · tpow on a weapon = weapon cards +N */
+    rootStaff: { story: 'root', name: 'ไม้เท้ารากเฒ่า', kind: 'staff', art: 1, tspell: 3, level: 3, cost: { wood: 3, coal: 1 }, goods: { oldHeart: 1 }, sell: 180, xp: 55, star: 3, zone: 'อุโมงค์เหมืองเก่า (เจ้าไม้เฒ่า)' },
+    rootBow: { story: 'root', name: 'ธนูรากเฒ่า', kind: 'bow', art: 1, tcrit: .05, level: 3, cost: { wood: 3, iron: 1 }, goods: { oldHeart: 1 }, sell: 180, xp: 55, star: 3, zone: 'อุโมงค์เหมืองเก่า (เจ้าไม้เฒ่า)' },
+    oldSprig: { reward: 1, name: 'กิ่งอ่อนเจ้าไม้เฒ่า', kind: 'trinket', ahp: 12, level: 99, cost: {}, sell: 90, xp: 0, zone: 'อุโมงค์เหมืองเก่า' },
+    banditAxe: { reward: 1, name: 'ขวานหัวหน้าโจร', kind: 'axe', art: 1, tpow: 1, ahp: 6, level: 99, cost: {}, sell: 150, xp: 0, star: 3, zone: 'โรงสีเก่า' },
+    millerVest: { reward: 1, name: 'เสื้อหนังช่างโม่', kind: 'armor', armor: 2, ahp: 10, level: 99, cost: {}, sell: 110, xp: 0, zone: 'โรงสีเก่า' },
+    keeperMaul: { reward: 1, name: 'ค้อนข้อหินผู้เฝ้า', kind: 'hammer', art: 1, ahp: 12, level: 99, cost: {}, sell: 170, xp: 0, star: 3, zone: 'โถงใต้ทะเลสาบ' },
+    calmCrystal: { reward: 1, name: 'ผลึกที่ไม่ดับ', kind: 'trinket', tspell: 2, level: 99, cost: {}, sell: 120, xp: 0, zone: 'โถงใต้ทะเลสาบ' },
+    yetiPike: { reward: 1, name: 'หอกเขาเยติ', kind: 'spear', art: 1, tst: 10, level: 99, cost: {}, sell: 180, xp: 0, star: 3, zone: 'ป้อมหิมะเก่า' },
+    fireCloak: { reward: 1, name: 'ผ้าคลุมผู้เฝ้าไฟ', kind: 'armor', armor: 2, ahp: 14, level: 99, cost: {}, sell: 140, xp: 0, zone: 'ป้อมหิมะเก่า' },
+    shrineRapier: { reward: 1, name: 'เรเพียร์ศาลหิมะ', kind: 'rapier', art: 1, tspell: 1, tcrit: .04, level: 99, cost: {}, sell: 200, xp: 0, star: 3, zone: 'ศาลโบราณในถ้ำเขาหิมะ' },
+    gladeChain: { name: 'สร้อยแก่นป่า', kind: 'trinket', ahp: 6, tst: 6, level: 3, cost: { iron: 1 }, goods: { gladeCore: 1 }, sell: 100, xp: 40, zone: 'ป่า (เจ้าป่ากวางงาม)' },
+    rotRing: { name: 'แหวนแก่นหนอง', kind: 'trinket', armor: 1, tcrit: .02, level: 3, cost: { iron: 1 }, goods: { bogCore: 1 }, sell: 100, xp: 40, zone: 'บึง (แม่ปลิงบึง)' },
     frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
     /* v98.1466 · เฟส D R2 (ผู้สร้างสั่ง "เปิด" 14 ธ.ค. 2026): สูตรผสมแร่ Xyriel ที่กัสได้มาจากคำสั่งกองทัพ — เปิดเมื่อช่วยกัสที่โรงตีหรือขอดูวิธีผสม (ทางแยก gusOrders · ธง r2Gus help/learn)
        ค่าเทียบของเดิม: เกราะ = เกราะผลึกแร่ (armor 3 · Lv.3) + HP 6 (เบากว่า · น้อยกว่าเกราะน้ำค้าง Lv.4 ที่ HP 10) · ดาบ = ระดับเดียวกับดาบน้ำค้างแข็ง (★3 · Lv.4) */
@@ -88,8 +101,8 @@
     xyrielBlade: { story: 'xyriel', name: 'ดาบผสมแร่ Xyriel', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { crystalShard: 3 }, sell: 150, xp: 55, star: 3, zone: 'สูตรของกัส (คำสั่งเกราะกองทัพ) · ผลึกแร่จากเนินเขา/บึง' }
   };
   /* v98.1466 · a story recipe shows / can be chosen only after the story opened it (no story field = always open) */
-  const STORY_RECIPE = { xyriel: g => { try { return ['help', 'learn'].includes(root.MainStory?.flag(g, 'r2Gus')) } catch (e) { return false } } };
-  function recipeOpen(r, g) { return !r?.story || !!STORY_RECIPE[r.story]?.(g) }
+  const STORY_RECIPE = { xyriel: g => { try { return ['help', 'learn'].includes(root.MainStory?.flag(g, 'r2Gus')) } catch (e) { return false } }, root: g => !!g?.village?.bossGear?.oldHeart };
+  function recipeOpen(r, g) { return !r?.reward && (!r?.story || !!STORY_RECIPE[r.story]?.(g)) }
 
   const ch = g => { const v = g.village ||= {}; const c = v.character ||= { level: 1, xp: 0, points: 0, stats: {} }; c.level ||= 1; c.xp ||= 0; c.points ??= 0; return c };
   const heroLevel = g => ch(g).level;
@@ -172,7 +185,7 @@
   /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
   function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0, st: r?.tst || 0, spell: r?.tspell || 0 } }
   /* v98.1645 · what the weapon in hand gives besides its bonus damage */
-  function weaponBonus(g, recipes) { const it = equipped(g), r = it ? recipeOf(it, recipes) : null; return { crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
+  function weaponBonus(g, recipes) { const it = equipped(g), r = it ? recipeOf(it, recipes) : null; return { power: r?.tpow || 0, crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
   /* one short line of what a recipe gives (the smith's book) */
   function recipeText(r) { return r ? [r.armor && 'เกราะ +' + r.armor, r.ahp && 'HP +' + r.ahp, r.tpow && 'การ์ดอาวุธ +' + r.tpow, r.tspell && 'การ์ดธาตุ +' + r.tspell, r.tcrit && 'คริติคอล +' + Math.round(r.tcrit * 100) + '%', r.tst && 'แรงในสนามรบ +' + r.tst].filter(Boolean).join(' · ') : '' }
   /* v98.1428 · เฟส 2: เครื่องประดับ (g.equippedTrinket) + เกราะของเพื่อนร่วมทีม (s.village.party[i].armor = inventory id · ชิ้นหนึ่งสวมได้คนเดียว) */
@@ -192,7 +205,7 @@
     const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes), WB = weaponBonus(g, recipes);
     AB.armor += TB.armor + WB.armor; AB.hp += TB.hp + WB.hp; TB.crit += WB.crit; TB.st += WB.st + AB.st;
     const lv = heroLevel(g), w = equipped(g), wb = weaponAtk(w, recipes);
-    const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2), 
+    const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2) + WB.power, 
       /* v98.1645 · a staff or a tome also lends half its bonus to the element cards, so its quality is worth something to a caster */
       spell = Math.floor(stat(g, 'knowledge') / 2) + Math.floor((lv - 1) / 3) + AB.spell + TB.spell + WB.spell + (['staff', 'tome'].includes(w?.kind) ? Math.floor(wb / 2) : 0);
     const armor = Math.floor((lv - 1) / 3), stMax = (g.maxStamina || heroMaxStamina(lv)) + 4 * stat(g, 'endurance');
@@ -206,7 +219,7 @@
     const c = heroCombat(g, recipes);
     const j = jobCombat(g);   /* v97.18: job id, passive and look go into the battle (the arena page does not load this file) */
     const gear = equipped(g), wk = gear?.kind;   /* v98.332 · the lead fights with what he carries: the father's knife until he forges something else */
-    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, allyGear: allyGear(g, recipes), ...j.pass, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
+    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(gear, recipes)?.art ? gear.recipe : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, allyGear: allyGear(g, recipes), ...j.pass, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
   }
   const battleParam = (g, recipes) => 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes)));
   /* missing materials for a recipe (materials in v.materials, goods in v.bag) — '' when enough */
