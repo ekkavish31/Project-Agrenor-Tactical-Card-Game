@@ -31,10 +31,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
     let cs = false; for (let i = 0; i < 40 && !cs; i++) { await p.waitForTimeout(500); cs = await p.evaluate(() => !!Cutscene.isPlaying()) }
     ok(cs, 'the crossroad is told in the cutscene player');
     if (process.env.SP) await p.screenshot({ path: process.env.SP + '/fernvale-cr-scene.png' });
-    for (let i = 0; i < 30 && await p.evaluate(() => Cutscene.isPlaying()); i++) { await p.mouse.click(720, 600); await p.waitForTimeout(500) }
+    for (let i = 0; i < 30 && await p.evaluate(() => Cutscene.isPlaying() && !document.querySelector('.cs-ask')); i++) { await p.mouse.click(720, 700); await p.waitForTimeout(500) }
     W = p.frames().find(f => /world-map\.html/.test(f.url()));
-    const chose = W && await W.evaluate(() => { const bt = [...document.querySelectorAll('.wm-modal button')].find(x => !x.disabled && !x.classList.contains('ghost')); if (bt) { bt.click(); return bt.innerText } return null });
-    ok(!!chose, 'the choice window offers the choices: ' + chose);
+    const chose = await p.evaluate(() => { const bt = [...document.querySelectorAll('.cs-ask button')].find(x => !x.disabled && !x.classList.contains('quiet')); if (bt) { bt.click(); return bt.innerText } return null });
+    ok(!!chose, 'the talk scene itself offers the choices: ' + chose);
     for (let i = 0; i < 60; i++) { await p.waitForTimeout(500); if (await p.evaluate(() => Cutscene.isPlaying())) { await p.mouse.click(720, 600); continue } const Wn = p.frames().find(f => /world-map\.html/.test(f.url())); if (!Wn) break; await Wn.evaluate(() => { const bt = [...document.querySelectorAll('.wm-modal button')][0]; if (bt) bt.click() }).catch(() => { }) }
     await p.waitForTimeout(6000);
     const after = await p.evaluate(() => ({ world: VillageTown.onWorld(), home: s.village.crHome || null, run: s.village.crRun || null, T: Story.questTargets() }));

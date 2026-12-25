@@ -74,8 +74,10 @@ window.TownUX = {
 };
 window.Village25D = {
   isEditing: () => false, getLocations: () => locations.map(o => ({ ...o })), getHero: () => ({ u: hero.u, v: hero.v, dir: hero.dir, dir8: hero.dir8 }),
-  /* 19 Dec 2026 · ground speed (main road ×1.5 · lane ×1.25 · else ×1, js/town3d/road-speed.js): villagers walk faster on roads too */
-  speedAt: (u, v) => { const A = V3DShim.api(); return A ? A.nav.speedOf(V3DShim.toX(u), V3DShim.toZ(v)) : 1 },
+  /* villagers' walking speed (only js/town-npcs.js asks). Their own speed is in cells of the old 2D village (1 cell ≈ 0.57 m, usual person 1.9 cells/s), but a cell here is 1.19 m (Fernvale)
+     or 2.6 m (other towns): unscaled they ran at 2.3–7.4 m/s. v98.1644: the usual person walks NPC_WALK metres a second in every town, a little faster on roads (not ×1.5 like the hero, who jogs). */
+  NPC_WALK: 1.25,
+  speedAt: (u, v) => { const A = V3DShim.api(), g = A ? A.nav.speedOf(V3DShim.toX(u), V3DShim.toZ(v)) : 1; return window.Village25D.NPC_WALK / (1.9 * V3DShim.CELL) * (1 + (g - 1) * .3) },
   findPath: (a, b) => findPath(a, b, 'npc'), door, blocked, blockedBase: blocked, travel, project, facing8,
   getPath: () => path.map(p => ({ ...p })), getRoads: () => [], getRoadCells: () => [], getExits: exitDoors, isOnRoad: () => true,
   getCamera: () => ({ W, H, scale, zoom, pan }), worldSize: () => ({ width: WORLD_W, height: WORLD_H }),

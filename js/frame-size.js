@@ -1,4 +1,4 @@
-/* v98.1644 · the real size of the game window for a page that is still hidden.
+/* v98.1647 · the real size of the game window for a page that is still hidden.
    The game opens the town in a frame that is hidden (display: none) while the title, the prologue or a fight is on screen. In there innerWidth / innerHeight are 0, so the 3D town
    took a desktop computer for a phone (no shadows, thin trees) and its camera looked at the whole town at once. Until the frame is laid out, the parent's size is the answer. */
 (function () {
