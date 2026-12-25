@@ -1,0 +1,45 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>จำลองชีวิตเมือง · Agrenor</title>
+<script src="js/bench-probe.js?v=v98.1606" data-bench></script>
+<link rel="stylesheet" href="css/thai-font.css?v=v98.1646"><link rel="stylesheet" href="css/town-life.css?v=v98.1651"></head><body>
+<header>
+ <h1>จำลองชีวิตเมือง</h1>
+ <span id="note" role="status"></span>
+ <button id="random" class="main" title="สุ่มเมือง จุด อีเวนต์ คนเดิน เวลา และชาวเมืองให้ทั้งหมด">สุ่มฉาก</button>
+ <button id="link" title="คัดลอกลิงก์ที่เปิดเมือง จุด อีเวนต์ คนเดิน และเวลาชุดนี้">คัดลอกลิงก์</button>
+</header>
+<main>
+ <aside>
+  <section><h2>เมืองและจุด</h2>
+   <label>เมือง<select id="town"></select></label>
+   <label id="distL" hidden>ย่าน<select id="dist"></select></label>
+   <label>จุด<select id="spot"></select></label>
+  </section>
+  <section><h2>อีเวนต์</h2>
+   <label>อีเวนต์เมือง<select id="event"></select></label>
+   <div id="about" hidden><p></p><ol></ol><button id="replay">เริ่มอีเวนต์ใหม่</button></div>
+  </section>
+  <section><h2>ตัวเดิน</h2>
+   <label>เลือกตัว<select id="walker"></select></label>
+   <div class="seg" id="mode" role="group" aria-label="วิธีเดิน"><button data-m="auto">เดินเอง</button><button data-m="hand">ผมบังคับ</button><button data-m="stay">ยืนนิ่ง</button></div>
+   <label class="tick"><input id="follow" type="checkbox" checked> มีคนเดินตาม</label>
+  </section>
+  <section><h2>ชาวเมือง</h2>
+   <label>เสกใคร<select id="who"></select></label>
+   <div class="seg" id="spawn" role="group" aria-label="จำนวนที่เสก"><button data-n="1">เสก 1</button><button data-n="5">เสก 5</button><button data-n="10">เสก 10</button></div>
+   <label class="tick"><input id="own" type="checkbox" checked> คนเดิมของที่นี่</label>
+   <div class="row"><b id="count"></b><button id="clear">เอาที่เสกออก</button></div>
+   <ul id="guests"></ul>
+  </section>
+ </aside>
+ <div id="work">
+  <div id="stage"></div><div id="busy" role="status" hidden></div>
+  <div class="bar">
+   <output id="clock"></output><input id="time" type="range" min="0" max="1439" step="5" aria-label="เวลา">
+   <label>เวลาเดิน<select id="speed"><option value="0">หยุด</option><option value="1">ปกติ</option><option value="10">เร็ว 10 เท่า</option><option value="60">เร็ว 60 เท่า</option></select></label>
+   <label class="tick"><input id="hud" type="checkbox"> แสดงปุ่มของเกม</label>
+  </div>
+ </div>
+</main>
+<script src="js/world-state.js?v=v98.1455"></script><script src="js/settlements.js?v=v98.1636"></script><script src="js/town-services.js"></script><script src="js/town-walk-maps.js"></script><script src="js/town-builder.js"></script><script src="js/town-maps.js?v=v98.1620"></script>
+<script src="js/town-events.js"></script><script src="js/crossroads.js"></script><script src="js/town-folk.js?v=v98.1643"></script><script src="js/village-life.js?v=v98.1608"></script>
+<script src="js/town-life.js?v=v98.1651"></script><script src="js/check-nav.js?v=v98.1651"></script></body></html>

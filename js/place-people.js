@@ -8,7 +8,7 @@
   const Q = new URLSearchParams(location.search), L = () => root.VillageLife, CLK = () => root.VillageClock;
   const PLACE = Q.get('kind') || Q.get('place') || '';
   const HOME = PLACE === 'house' ? Q.get('owner') : '';   /* a villager's home: whose */
-  let people = [], lastSync = 0, bubble = null;
+  let people = [], lastSync = 0, bubble = null, ownOn = true, skipped = [];
   const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h };
   /* is p in this place now? */
   function here(p, day, hour, S) {
@@ -30,8 +30,9 @@
   const resting = S => PLACE === 'inn' ? (S.bench || []).filter(b => !root.Mind?.away?.(b.key)).map(b => ({ ...(L().P[b.key] || { id: b.key, name: b.name, role: 'เพื่อนร่วมทาง', look: { coat: '#5a6a8a', hair: '#3a2a1a', hat: 'none', weapon: 'sword' }, lines: { day: ['พักอยู่ที่โรงแรม พร้อมออกเดินทางเมื่อเจ้าเรียก'] } }), benched: true })) : [];
   function sync(blocked) {
     const Lf = L(), C = CLK(); if (!Lf || !C) return; const n = C.read(), S = Lf.save();
-    const seats = (root.PLACE_SPOTS?.() || []).length, rest = resting(S), want = [...rest, ...Object.values(Lf.P).filter(p => here(p, n.day, n.hour, S) && !rest.some(b => b.id === p.id))].slice(0, seats ? 14 : 8);
+    const seats = (root.PLACE_SPOTS?.() || []).length, rest = resting(S), want = !ownOn ? [] : [...rest, ...Object.values(Lf.P).filter(p => here(p, n.day, n.hour, S) && !rest.some(b => b.id === p.id))].filter(p => !skipped.includes(p.id)).slice(0, seats ? 14 : 8);
     const taken = new Set(people.filter(a => want.some(p => p.id === a.p.id)).map(a => a.spot).filter(Boolean));
+    const guests = people.filter(a => a.guest);
     people = want.map((p, i) => {
       const old = people.find(x => x.p.id === p.id); if (old) return old;
       const seat = spotFor(p, n.hour, taken); if (seat) { taken.add(seat); return { p, u: seat.u, v: seat.v, face: seat.face || 'SW', act: seat.act || '', spot: seat, phase: i * 1.7, goal: null, wait: 1e9, pinned: true } }
@@ -40,8 +41,11 @@
       const pin = (root.PLACE_NPC_SPOTS?.() || {})[p.id]; if (pin) return { p, u: pin.u, v: pin.v, face: pin.face || 'SW', phase: i * 1.7, goal: null, wait: 1e9, pinned: true };
       let u = 0, v = 0; for (let k = 0; k < 40; k++) { const h = hash(p.id + k), a = (h % 360) / 57.3, r = 1.5 + (h % 7) * .6; u = Math.round(Math.cos(a) * r * 2) / 2; v = Math.round(Math.sin(a) * r * 2) / 2; if (!blocked?.(u, v)) break }
       return { p, u, v, face: ['SE', 'SW', 'NE', 'NW'][hash(p.id) % 4], phase: i * 1.7, goal: null, wait: 1 + (hash(p.id) % 5) };
-    });
+    }).concat(guests);
   }
+  /* v98.1651 · the town life tool (js/town-life.js) puts extra people in the room, as TownNPC.guest does in the street: they stroll, nobody talks to them, nothing is saved */
+  const guest = (d, at) => { people.push({ p: { look: {}, ...d }, u: at.u, v: at.v, face: d.face || 'SW', phase: Math.random() * 20, goal: null, wait: d.stay ? 1e9 : Math.random() * 3, guest: true }); return true };
+  const unguest = ids => { people = people.filter(a => !a.guest || ids && !ids.includes(a.p.id)) }, own = (on, skip = []) => { ownOn = on; skipped = skip; lastSync = 0 };
   /* v94.03 · they move: stroll to a free spot or to a work station (stations from village-place.html: window.PLACE_STATIONS), pause, repeat */
   let lastT = 0;
   function walk(a, dt, blocked, hero) {
@@ -74,7 +78,7 @@
       const a = people[pi], moving = mv[pi], pt = project(a.u, a.v);
       out.push({ y: pt.y, wu: a.u, wv: a.v, npc: a.p.id, draw: () => {
         g.fillStyle = 'rgba(20,30,20,.35)'; g.beginPath(); g.ellipse(pt.x, pt.y, 14, 6, 0, 0, 7); g.fill();
-        root.VillagerDraw(g, a.p.look || {}, pt.x, pt.y, t, { walking: moving, face: root.PLACE_VIEW ? root.PLACE_VIEW.face(a.face) : a.face, phase: a.phase, act: a.act || '', poseAdj: true, scale: castScale('npc:' + a.p.id) });
+        root.VillagerDraw(g, a.p.look || {}, pt.x, pt.y, t, { walking: moving, face: root.PLACE_VIEW ? root.PLACE_VIEW.face(a.face) : a.face, phase: a.phase, act: a.act || '', poseAdj: true, scale: castScale('npc:' + (a.p.as || a.p.id)) });
         if (questNpc(a.p.id)) mark(g, pt, t, castScale('npc:' + a.p.id));
 
       } });
@@ -102,7 +106,7 @@
   function click(wp, project, ctx) {
     if (ctx) CTX = ctx; approach = null;
     for (const a of people) {
-      const pt = project(a.u, a.v); if (Math.abs(wp.x - pt.x) > 22 || wp.y > pt.y + 8 || wp.y < pt.y - 100) continue;
+      if (a.guest) continue; const pt = project(a.u, a.v); if (Math.abs(wp.x - pt.x) > 22 || wp.y > pt.y + 8 || wp.y < pt.y - 100) continue;
       if (CTX && Math.hypot(CTX.hero.u - a.u, CTX.hero.v - a.v) > REACH) { approach = { a, next: 0 }; CTX.go(a.u, a.v); return true }
       talkTo(a); return true;
     }
@@ -126,9 +130,9 @@
     }
   }
   /* v98.1021 · the pointer is over a villager you can talk to (same test as click) — js/game-cursor.js shows the speech-bubble cursor */
-  function hoverAt(wp, project) { for (const a of people) { const pt = project(a.u, a.v); if (Math.abs(wp.x - pt.x) <= 22 && wp.y <= pt.y + 8 && wp.y >= pt.y - 100) return a } return null }
+  function hoverAt(wp, project) { for (const a of people) { if (a.guest) continue; const pt = project(a.u, a.v); if (Math.abs(wp.x - pt.x) <= 22 && wp.y <= pt.y + 8 && wp.y >= pt.y - 100) return a } return null }
   /* v98.1483 · walk up to a villager of this place by id and talk (the quest tracker's "เดินอัตโนมัติ" and the developer autoplay bot) */
   function approachId(id, ctx) { const a = people.find(x => x.p.id === id); if (!a) return false; if (ctx) CTX = ctx; if (!CTX) return false;
     if (Math.hypot(CTX.hero.u - a.u, CTX.hero.v - a.v) > REACH) { approach = { a, next: 0 }; CTX.go(a.u, a.v) } else { approach = null; talkTo(a) } return true }
-  root.PlacePeople = { refresh: () => { people = []; lastSync = 0 }, cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), actors: () => people, state: () => people.map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
+  root.PlacePeople = { refresh: () => { people = []; lastSync = 0 }, cancel: () => { approach = null }, approachId, drawTop, objects, click, hoverAt, list: () => people.map(a => a.p.id), guest, unguest, own, actors: () => people, state: () => people.filter(a => !a.guest).map(a => ({ id: a.p.id, u: a.u, v: a.v, steps: a.path?.length || 0 })) };
 })(globalThis);
