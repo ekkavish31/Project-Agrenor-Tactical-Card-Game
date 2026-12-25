@@ -1,5 +1,5 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตรวจแอนิเมชันการต่อสู้ · Agrenor</title>
-<link rel="stylesheet" href="css/thai-font.css?v=v98.1646"><link rel="stylesheet" href="css/battle-check.css?v=v98.1647"></head><body>
+<link rel="stylesheet" href="css/thai-font.css?v=v98.1646"><link rel="stylesheet" href="css/battle-check.css?v=v98.1650"></head><body>
 <header>
  <h1>ตรวจแอนิเมชันการต่อสู้</h1>
  <nav id="tabs" role="tablist" aria-label="หมวด"></nav>
@@ -11,13 +11,16 @@
  <aside id="left"><input id="find" type="search" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ"><div class="filt" id="filt" role="group" aria-label="กรอง"></div><ul id="list"></ul></aside>
  <section id="work">
   <div class="opts">
+   <label>สถานที่ <select id="place"></select></label>
+   <label id="moveL">ท่า <select id="move"></select></label>
+   <label id="foeL">คู่ต่อสู้ <select id="foe"></select></label>
    <label>ตัวเอก <select id="lead"><option value="male">ชาย</option><option value="female">หญิง</option></select></label>
    <label>อาวุธ <select id="weapon"></select></label>
    <label id="dirL">ทิศ <select id="dir"><option value="SW">ซ้ายล่าง (SW)</option><option value="SE">ขวาล่าง (SE)</option><option value="NW">ซ้ายบน (NW)</option><option value="NE">ขวาบน (NE)</option></select></label>
    <label id="levelL">ระดับ <select id="level"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
    <label>กล้อง <select id="cam"><option value="low">24° (ปกติ)</option><option value="high">36°</option><option value="bird">จากด้านบน</option></select></label>
    <label class="tick"><input id="marks" type="checkbox"> แสดงจุดจับและปลายอาวุธ</label>
-   <button id="again">ถ่ายใหม่</button>
+   <button id="dice" title="สุ่มสถานที่ ตัวละคร ท่า อาวุธ คู่ต่อสู้ และทิศ แล้วเล่นให้ดู">สุ่มฉาก</button><button id="again">ถ่ายใหม่</button>
   </div>
   <div id="view">
    <div id="play" hidden>

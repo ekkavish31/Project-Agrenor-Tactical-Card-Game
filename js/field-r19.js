@@ -21,7 +21,7 @@ const { abs, min, max, hypot, floor, round, sin, cos, pow } = Math, cx = u => u 
 const CELLS = new Map(), kk = (u, v) => u + ',' + v;
 /* a random field (T.auto): cells and heights come from js/field-host.js, half levels, slopes, water, bridges and forts included · mat: 1 cobbles · 2 bridge · 3 fort or ruined wall · 4 fort stair */
 if (T.auto) { const M = window.FieldHeight?.map, n = 2 * R + 1, ST = window.TerrainHeight.STEP; for (const c of FIELD.cells.values()) { const i = (c.v + R) * n + c.u + R, g = k => M?.[k]?.[i] || 0; CELLS.set(kk(c.u, c.v), { u: c.u, v: c.v, k: c.k, prop: c.prop || null, big: c.big || null, level: g('levels') / ST, ramp: g('ramp'), stair: g('stair'), water: g('water'), mat: g('mat'), road: g('flat'), seed: c.seed }) } }
-else for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const c = window.SetPieces.cell(T.map, u, v); CELLS.set(kk(u, v), { u, v, k: c.k, prop: c.prop || null, big: c.big || null, level: c.level || 0, ch: T.map.map[v + R]?.[u + R], seed: ((u * 73856093 ^ v * 19349663) >>> 0) % 9973 / 9973 }) }
+else for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const c = window.SetPieces.cell(T.map, u, v); CELLS.set(kk(u, v), { u, v, k: c.k, prop: c.prop || null, big: c.big || null, level: c.level || 0, ch: T.map.map[v + R]?.[u + R], water: T.river && c.ch === 'W' ? 1 : 0, mat: T.river && c.ch === '=' ? 2 : 0, seed: ((u * 73856093 ^ v * 19349663) >>> 0) % 9973 / 9973 }) }
 const at = (u, v) => CELLS.get(kk(u, v)), cl2 = q => max(-R, min(R, q)), near = (u, v) => at(cl2(u), cl2(v)), lv = (u, v) => near(u, v).level, inside = (u, v) => abs(u) <= R && abs(v) <= R, walk = c => c && c.k !== 'blocked', N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const hs = (x, y) => { const s = sin(x * 127.1 + y * 311.7) * 43758.5453; return s - floor(s) }, nz = (x, y) => { const i = floor(x), j = floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return (hs(i, j) * (1 - a) + hs(i + 1, j) * a) * (1 - b) + (hs(i, j + 1) * (1 - a) + hs(i + 1, j + 1) * a) * b };
 const isPlank = c => c.mat === 2 || !!T.plank && c.level >= T.plank && walk(c), isWet = c => !!c.water, isPaved = c => c.mat ? c.mat !== 2 : !!T.paved?.(c.u, c.v, c.level) && c.ch !== 'x' && c.ch !== '~' && !isPlank(c);
@@ -192,7 +192,7 @@ async function build() {
   sculptPieces(THREE, MODELS);   /* R20: what the town has as sculpted clay is the same model here */
   PR = makeProps(THREE, 4102); KIT = makeKit(THREE, PR, { rock: rockT }); KIT.rock.moss.value.set(T.moss[0]); KIT.rock.mossK.value = T.moss[1]; LANDS = makeLands(THREE, PR, KIT, { tone, model, place, land: T });
   const { rr, rnd, reseed, cover } = PR, { put } = KIT; reseed(R * 7 + T.id.length);
-  terrain(await groundMat()); if (T.paved) paving(); edges(); if (T.auto) await waters();
+  terrain(await groundMat()); if (T.paved) paving(); edges(); if (T.auto || T.river) await waters();
   const linked = (c, same) => N4.filter(([a, b]) => { const n = at(c.u + a, c.v + b); return n && same(n) });
 
   /* what stands on the cells */
@@ -256,6 +256,31 @@ async function build() {
     KIT.bar('log', [x, y + .9, z], [x, y + 2.3, z], .17, KIT.WOOD[2], id); KIT.bar('log', [x + .7, y + 1.62, z - .5], [x - CELL * 1.12, y + 1.62, z + CELL * .82], .10, KIT.WOOD[3], id);
     place(model('kit-flour-sacks'), x + CELL * .5, z - CELL * .5, { id, y: y + 1.10, turn: .6, size: .5 });
   }
+  /* a winch: two posts, a drum with chain on it and a crank at each end (sc.chain) */
+  function winch(u, v, dir) {
+    const x = cx(u), z = cx(v), y = lv(u, v) * LV, id = idOf(u, v, 1), iron = col('#4d4a48').toArray();
+    for (const e of [-1, 1]) { KIT.bar('log', [x, y, z + e * .5], [x, y + 1.25, z + e * .5], .11, KIT.WOOD[2], id); KIT.bar('log', [x - dir * .5, y + .02, z + e * .5], [x, y + .85, z + e * .5], .07, KIT.WOOD[1], id); KIT.bar('log', [x, y + 1.0, z + e * .5], [x, y + 1.0, z + e * .74], .05, iron, id); KIT.bar('log', [x, y + 1.0, z + e * .74], [x + .34, y + 1.24, z + e * .74], .045, iron, id) }
+    KIT.bar('log', [x, y + 1.0, z - .46], [x, y + 1.0, z + .46], .2, KIT.WOOD[3], id); for (let i = -3; i <= 3; i++) KIT.bar('log', [x, y + 1.0, z + i * .1 - .035], [x, y + 1.0, z + i * .1 + .035], .25, PR.mul(iron, i % 2 ? .8 : 1.15), id);
+  }
+  /* the post in the river that carries the middle of the chain: an iron collar, and the pin that lets it go (sc.chain.pin) */
+  function pinPost(u, v) {
+    const x = cx(u), z = cx(v) + CELL * .3, id = idOf(u, v, 1), iron = col('#4d4a48').toArray(), top = LV + 1.35;
+    KIT.bar('log', [x, -.6, z], [x, top, z], .17, KIT.WOOD[2], id); KIT.bar('log', [x - .5, -.5, z - .3], [x, top - .5, z], .08, KIT.WOOD[1], id); KIT.bar('log', [x, top - .42, z], [x, top - .16, z], .22, iron, id);
+    KIT.bar('log', [x - .34, top - .29, z + .12], [x + .34, top - .29, z + .12], .05, PR.mul(iron, 1.5), id); KIT.bar('log', [x + .3, top - .29, z + .12], [x + .42, top - .29, z + .12], .1, col('#b0562c').toArray(), id);
+  }
+  /* a builder's corner on the deck: spare planks, a hammer lying on them, a bucket of nails (sc.touch.work) */
+  function workTools(u, v) {
+    const x = cx(u) + .42, z = cx(v) + .5, y = lv(u, v) * LV, id = idOf(u, v, 1), iron = col('#5a5754').toArray();
+    for (let i = 0; i < 4; i++) put('plank', [x + (i % 2 ? .04 : -.03), y + .05 + i * .075, z - .02 * i], [.62, .035, .13], [0, (i % 2 ? 1 : -1) * .06, 0], KIT.WOOD[i % 3], id);
+    KIT.bar('log', [x - .3, y + .39, z + .02], [x + .22, y + .39, z - .04], .035, KIT.WOOD[4], id); KIT.bar('log', [x + .2, y + .4, z - .16], [x + .2, y + .4, z + .08], .075, iron, id);
+    KIT.bar('log', [x - .72, y, z + .05], [x - .72, y + .28, z + .05], .15, KIT.WOOD[1], id); KIT.bar('log', [x - .72, y + .2, z + .05], [x - .72, y + .24, z + .05], .165, iron, id);
+  }
+  /* the river chain between the two winches: one hanging in the water, one pulled tight; the fight shows one of them */
+  function riverChain([[u0, v0], [u1, v1]]) {
+    const a = [cx(u0) + .2, lv(u0, v0) * LV + 1.0, cx(v0)], b = [cx(u1) - .2, lv(u1, v1) * LV + 1.0, cx(v1)], n = 64, link = new THREE.TorusGeometry(.13, .042, 6, 10), mat = new THREE.MeshStandardMaterial({ color: '#5b5552', roughness: .55, metalness: .35 }), out = {};
+    for (const [name, sag] of [['slack', 1.9], ['tight', .22]]) { const m = new THREE.InstancedMesh(link, mat, n), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { const f = (i + .5) / n, s = 4 * sag * f * (1 - f), slope = -4 * sag * (1 - 2 * f) / (b[0] - a[0]); o.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - s, a[2]); o.rotation.set(i % 2 ? Math.PI / 2 : 0, 0, Math.atan(slope), 'ZYX'); o.scale.set(1.35, 1, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } m.castShadow = true; m.userData.noid = true; m.frustumCulled = false; root.add(m); out[name] = m }
+    out.tight.visible = false; API.chain = on => { if (out.tight.visible !== !!on) { out.tight.visible = !!on; out.slack.visible = !on; FieldLive.ver++ } };
+  }
   /* a plank door set in the wall beside cell (u, v), the wall lying towards (a, b) */
   function door(u, v, a, b) {
     const x = cx(u) + a * (CELL / 2 - .04), z = cx(v) + b * (CELL / 2 - .04), y = lv(u, v) * LV, tx = abs(b), tz = abs(a), id = idOf(u, v, 1), slab = (o, yy, w, h, t, c, f = 0) => put('plank', [x + tx * o - a * f, y + yy, z + tz * o - b * f], [tx * w + tz * t, h, tz * w + tx * t], [0, 0, 0], c, id);
@@ -272,6 +297,8 @@ async function build() {
   if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
     for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, size: 1.15 }) }
     API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = !!on; FieldLive.ver++ } } }
+  if (T.winches) { for (const w of T.winches) winch(...w); riverChain(T.winches); if (T.pin) pinPost(...T.pin) }
+  if (T.tools) workTools(...T.tools);
   for (const [u, v] of T.fires || []) { const c = at(u, v), y = (c?.level || 0) * LV, x = cx(u) + .52, z = cx(v) + .52; place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
   for (const d of T.doors || []) door(...d);
   for (const [n, u, v, t, s] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, turn: t, size: s });
@@ -281,7 +308,7 @@ async function build() {
 }
 /* a town field ends at a low wall: it follows the edge between open and closed cells, with a post at every corner and end */
 function rim() {
-  const X = [...CELLS.values()].filter(c => c.ch === 'x'); if (!X.length) return; const open = (u, v) => { const c = at(u, v); return c && c.ch !== 'x' }, posts = new Map(), I = .24;
+  const X = [...CELLS.values()].filter(c => c.ch === 'x' && !T.winches?.some(w => w[0] === c.u && w[1] === c.v)); if (!X.length) return; const open = (u, v) => { const c = at(u, v); return c && c.ch !== 'x' }, posts = new Map(), I = .24;
   for (const c of X) for (const [a, b] of N4) { if (!open(c.u + a, c.v + b)) continue; const tx = abs(b), tz = abs(a), ox = cx(c.u) + a * (CELL / 2 - I), oz = cx(c.v) + b * (CELL / 2 - I), id = idOf(c.u, c.v, 1);
     const end = e => { const q = at(c.u + tx * e, c.v + tz * e), go = q && q.ch === 'x' && open(c.u + tx * e + a, c.v + tz * e + b); if (go) return CELL / 2; const inner = !(q && q.ch === 'x'), l = inner ? CELL / 2 - I : CELL / 2 + I, px = ox + tx * e * l, pz = oz + tz * e * l; posts.set(px.toFixed(1) + ',' + pz.toFixed(1), [px, pz, id]); return l };
     const e0 = end(-1), e1 = end(1); KIT.wall([ox - tx * e0, oz - tz * e0], [ox + tx * e1, oz + tz * e1], () => c.level * LV, () => .5, .155, ROCK, id, { cap: true, course: .24 }) }
