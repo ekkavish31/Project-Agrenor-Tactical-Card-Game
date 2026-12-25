@@ -2,6 +2,7 @@
 // colours it by hand, so these models carry no picture. Their one material is named 'Agrenor | flora'.
 //   isFlora(material)              is it the plants' material?
 //   floraMaterial(THREE, m)        matte clay, lit from both sides as the leaf's own direction says (a leaf seen from behind is not black)
+//   potOf(name)                    'mira-planter+planter-tulip' → the clay container and the plants that go into it (loadModels in scene.js puts them together)
 //   floraPlan(L, look)             BEFORE the models load: the flowering bushes of a plan become the shrubs of its land, a different one here and there
 
 export const FLORA = 'Agrenor | flora';
@@ -29,12 +30,37 @@ export const SHRUBS = {
   river: { bush: F('smokebush azalea rose-red barberry hydrangea-pink rosemary'), rose: F('rose-yellow rose-red azalea mira-flower-bush'), tall: F('mira-lupins delphinium'), wild: F('smokebush barberry berry plant-bush') },
   snow: { bush: F('holly-snow spruce-snow dogwood-snow hero-bush'), rose: F('holly-snow dogwood-snow'), tall: F('dogwood-snow holly-snow'), wild: F('dogwood-snow spruce-snow holly-snow') },
 };
+// ---- pots, boxes and beds: the container is clay without plants, what grows in it is a model 'flora-in-<look>' (tools/buildings/flora-r20/pots.py).
+// First look of `any` = what stands in it where no plan chose (battles, rooms). A look is taken only where its land has it.
+const P = (any, land = {}) => ({ any: any.split(' '), ...Object.fromEntries(Object.entries(land).map(([k, v]) => [k, v.split(' ')])) });
+export const POTS = {
+  'mira-planter': P('planter planter-tulip planter-lavender planter-hydrangea planter-box', { snow: 'planter-snow planter-spruce-snow', steppe: 'planter-grass planter-lavender planter', coast: 'planter-hydrangea planter-grass planter-lavender', mine: 'planter-grass planter planter-box', river: 'planter planter-tulip planter-grass' }),
+  'garden-flower-box': P('box box-meadow box-lavender box-herbs', { snow: 'box-snow', steppe: 'box-herbs box box-lavender' }),
+  'hero-flower-pot': P('pot pot-rose pot-lavender pot-tree pot-bloomtree pot-fern', { snow: 'pot-snow pot-holly-snow', steppe: 'pot-agave pot pot-lavender pot-tree', coast: 'pot-lavender pot-bloomtree pot-tree pot', forest: 'pot-fern pot-tree pot-rose', river: 'pot pot-bloomtree pot-agave pot-rose' }),
+  'garden-raised-vegetable-bed': P('veg veg-tomato veg-herbs', { snow: 'veg-snow' }), 'kit-garden-bed': P('bed bed-cabbage bed-flowers', { snow: 'bed-snow' }),
+  'garden-stone-planter': P('stone stone-flowers', { snow: 'stone-snow', steppe: 'stone-dry', coast: 'stone-flowers stone-dry', river: 'stone-flowers stone stone-dry' }),
+  'healer-fernvale-herb-planter': P('herbbed'), 'kit-herb-pots': P('herbs', { snow: 'herbs-snow' }), 'shop-flower-barrel': P('barrel barrel-hydrangea barrel-sun', { snow: 'barrel-snow' }), 'market-lakenhold-flower-stand': P('stand'), 'shop-palasa-vine-arbour': P('arbour'), 'garden-pond-lilies': P('pond'),
+  'garden-flower-bed-snow': P('ovalbed-snow'), 'kit-flower-bed-snow': P('roundbed-snow'),
+};
+const WHITE = ['mira-planter', 'garden-flower-box', 'hero-flower-pot', 'garden-raised-vegetable-bed', 'kit-garden-bed', 'garden-stone-planter'];   // these have a container under snow too
+export function potOf(name) {
+  const [pot, look] = name.split('+'), own = POTS[pot] || (pot.endsWith('-snow') ? POTS[pot.slice(0, -5)]?.snow && { any: POTS[pot.slice(0, -5)].snow } : null);
+  return { pot, fill: look ? 'flora-in-' + look : own ? 'flora-in-' + own.any[0] : null };
+}
+// the clipped hedge of a land; one town keeps one or two kinds, a lot keeps one
+const HEDGES = { fernvale: ['', '', 'bloom'], talchor: ['', 'bloom', 'copper'], forest: ['yew', ''], mine: ['yew', 'copper'], coast: ['olive', 'bloom'], lake: ['bloom', ''], steppe: ['olive'], river: ['copper', 'bloom', ''] };
 const SLOT = { 'hero-bush': 'bush', 'mira-flower-bush': 'rose', 'mira-lupins': 'tall' };
 const hash = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v) };
 export function floraPlan(L, look) {
   const K = SHRUBS[look?.id || 'fernvale'];
   // neighbours (one garden, 9 m) mostly share a kind, so a hedge of bushes stays a hedge
-  for (const o of L.props || []) { const s = SLOT[o.model]; if (!s) continue; const one = hash(o.x, o.z) < .7 ? hash(Math.floor(o.x / 9), Math.floor(o.z / 9) + .5) : hash(o.z, o.x); const to = K[s][Math.floor(one * K[s].length)]; o.model = look?.land === 'snow' && to === 'hero-bush' ? 'hero-bush-snow' : to }
+  const white = look?.land === 'snow', id = white ? 'snow' : look?.id || 'fernvale', hedges = HEDGES[id];
+  for (const o of L.props || []) {
+    const pot = POTS[o.model], hedge = !white && /^plant-hedge(-1|-2|-gate)?$/.exec(o.model || '');
+    if (pot) { const l = pot[id] || pot.any; o.model += (white && WHITE.includes(o.model) ? '-snow' : '') + '+' + l[Math.floor(hash(o.x, o.z) * l.length)]; continue }
+    if (hedge) { const k = hedges[Math.floor(hash(Math.floor(o.x / 26), Math.floor(o.z / 26) + .3) * hedges.length)]; if (k) o.model = 'flora-hedge-' + k + (hedge[1] || ''); continue }
+    const s = SLOT[o.model]; if (!s) continue; const one = hash(o.x, o.z) < .7 ? hash(Math.floor(o.x / 9), Math.floor(o.z / 9) + .5) : hash(o.z, o.x); const to = K[s][Math.floor(one * K[s].length)]; o.model = white && to === 'hero-bush' ? 'hero-bush-snow' : to;
+  }
 }
 
 // ---- wild flowers, grasses and water plants. KIND: a plant of realm-ground.js' lists → the models that stand for it (one is taken per drift)
