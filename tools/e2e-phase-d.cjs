@@ -138,9 +138,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       ok(await p.evaluate(() => Story.talked('gus')), 'C4 talking to Gus is taken by the story');
       let cs = false; for (let i = 0; i < 40 && !cs; i++) { await wait(500); cs = await p.evaluate(() => !!Cutscene.isPlaying()) }
       ok(cs, 'C5 the crossroad is told in the cutscene player');
-      for (let i = 0; i < 40 && await p.evaluate(() => Cutscene.isPlaying()); i++) { await p.mouse.click(720, 600); await wait(500) }
+      for (let i = 0; i < 40 && await p.evaluate(() => Cutscene.isPlaying() && !document.querySelector('.cs-ask')); i++) { await p.mouse.click(720, 700); await wait(500) }
       W = p.frames().find(f => /world-map\.html/.test(f.url()));
-      const chose = W && await W.evaluate(() => { const bt = [...document.querySelectorAll('.wm-modal button')].find(x => !x.disabled && /ช่วยกัส/.test(x.innerText)); if (bt) { bt.click(); return bt.innerText } return [...document.querySelectorAll('.wm-modal button')].map(x => x.innerText).join(' / ') || null });
+      const chose = await p.evaluate(() => { const bt = [...document.querySelectorAll('.cs-ask button')].find(x => !x.disabled && /ช่วยกัส/.test(x.innerText)); if (bt) { bt.click(); return bt.innerText } return [...document.querySelectorAll('.cs-ask button')].map(x => x.innerText).join(' / ') || null });
       ok(/ช่วยกัส/.test(chose || ''), 'C6 the choice window offers "ช่วยกัส…" and it is picked: ' + chose);
       for (let i = 0; i < 60; i++) { await wait(500); if (await p.evaluate(() => Cutscene.isPlaying())) { await p.mouse.click(720, 600); continue } const Wn = p.frames().find(f => /world-map\.html/.test(f.url())); if (!Wn) break; await Wn.evaluate(() => { const bt = [...document.querySelectorAll('.wm-modal button')].find(x => !x.disabled); bt?.click() }).catch(() => { }) }
       await wait(6000);
