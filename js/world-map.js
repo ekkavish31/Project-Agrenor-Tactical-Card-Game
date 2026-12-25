@@ -833,7 +833,7 @@
     }
     return pageSeq0(title, pages);
   }
-  /* v98.1640 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
+  /* v98.1643 · ผู้สร้างสั่ง 25 ธ.ค. 2026: a story choice is never a web-like window — it is answered inside the talk scene with portraits (Cutscene line `ask`).
      o = {lines:[told first], who, text:(the question), options:[{label,desc,hint,why,disabled,value,marks,quiet}], card, ctx} → the value, or null when put off · without the game page around it: the old window */
   async function askScene(title, o) {
     const CS = topCutscene();

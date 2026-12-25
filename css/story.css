@@ -347,7 +347,7 @@ body.quest-announcement-open #storyTracker{visibility:hidden}
 .stk-side small{display:block;font-size:12px;opacity:.75}
 .stk-side .stk-goal::before{background:linear-gradient(135deg,#bfe9ff,#3f93c8);box-shadow:0 0 6px #7fd0ff88}
 
-/* v98.1640 · choices inside the talk: strips over the talk box, between the two busts */
+/* v98.1643 · choices inside the talk: strips over the talk box, between the two busts */
 .cs-ask{position:absolute;left:50%;transform:translateX(-50%);z-index:5;width:min(46vw,900px);display:flex;flex-direction:column;gap:.5vw;animation:csAskIn .35s ease-out}
 @keyframes csAskIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
 .cs-opt{display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:.65vw 1.1vw;border:0;border-left:3px solid rgba(232,201,138,.45);border-radius:.3vw;cursor:pointer;text-align:left;font:inherit;font-size:max(13px,1.25vw);line-height:1.4;color:#f6ecd4;

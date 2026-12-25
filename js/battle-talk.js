@@ -66,7 +66,7 @@
 @keyframes btL{from{transform:translateX(-60px);opacity:0}}@keyframes btR{from{transform:translateX(60px);opacity:0}}
 #btTalk .bt-pic img,#btTalk .bt-pic .bt-sprite{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2px #0009) drop-shadow(0 18px 28px #0008)}
 /* v98.1141 · a full-body SPRITE speaker (Mip) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
-/* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % · v98.1640 · −30 % (creator 25 Dec: the 256-px picture broke up) → 47.6 % */
+/* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % · v98.1643 · −30 % (creator 25 Dec: the 256-px picture broke up) → 47.6 % */
 #btTalk .bt-pic:has(.bt-sprite){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
 #btTalk .bt-pic .bt-sprite{width:min(100%,47.6vh);aspect-ratio:1/1;background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat}
 #btTalk .bt-pic .bt-icon{font-size:min(18vh,150px);filter:drop-shadow(0 6px 10px #000c);margin-bottom:10%}
@@ -113,7 +113,7 @@
         }
         const src = portrait(w, l.emo);
         if (src === 'mip') p.innerHTML = '<div class="bt-sprite"></div>';
-        else if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1640 */ p.replaceChildren(im) }
+        else if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1643 */ p.replaceChildren(im) }
         else p.innerHTML = '<span class="bt-icon">' + (bossKind(w) ? (BOSS_ID[bossKind(w)]?.[1] || '👁') : (ICONS[w] || '💬')) + '</span>';
         p.classList.remove('dim'); if (l.shake) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake') }
         setTimeout(() => p.classList.remove('in'), 340);
