@@ -41,8 +41,8 @@
 |---|---|---|---|
 | ไอคอนเกราะ 7 ชิ้น | `assets/cards/item/<key>.webp` · `clothVest` เสื้อบุผ้าช่างฝึก · `wolfJerkin` เสื้อหนังหมาป่า · `chainMail` เกราะโซ่ช่างตี · `scorpionScale` เกราะเกล็ดแมงป่องหิน · `snowCloak` เสื้อคลุมขนหิมะ · `crystalMail` เกราะผลึกแร่ · `frostPlate` เกราะน้ำค้างแข็งหนา | อีโมจิ 🛡 | ชี้หน้าตัวละคร/โรงตีเหล็กให้อ่านภาพนี้ (ยังไม่มีโค้ดอ่าน) |
 | ไอคอนเครื่องประดับ 5 ชิ้น | `assets/cards/item/<key>.webp` · `fangCharm` จี้เขี้ยวหมาป่า · `owlPin` เข็มกลัดขนนกเค้า · `silkCord` สายรัดใยแมงมุม · `pearlBand` กำไลไข่มุก · `glowChain` สร้อยผลึกเรืองแสง | อีโมจิ 💍 | เหมือนเกราะ |
-| อาวุธ เกราะ เครื่องประดับ ของใช้ ชุด v98.1641 (28 ภาพ) | อาวุธ `assets/weapons/<key>.webp` · เกราะและเครื่องประดับ `assets/cards/item/<key>.webp` · prompt ครบ 7 ชีทใน `docs/PROMPTS-ITEM-SHEETS-TH.md` | ภาพของชนิดเดียวกัน / อีโมจิ | อาวุธ เกราะ เครื่องประดับ: วางไฟล์แล้วโรงตีเหล็กใช้เอง (`js/weapons.js`) · ของใช้ 4 ชิ้น: ลงทะเบียนใน manifest |
-| การ์ดต่อสู้ใหม่ 12 ใบ (v98.1641) | `assets/cards/skills/<id>.webp` 700×500 · `whirlpool` `rootLine` `shadowPierce` `iceRam` `boltRod` `vineLash` `guardCut` `plateCrack` `quickSlit` `fencerTouch` `logSplit` `spearLine` | ภาพวาดด้วยโค้ด | ลงทะเบียน `tactic-card-<id>` ใน manifest |
+| อาวุธ เกราะ เครื่องประดับ ของใช้ ชุด v98.1643 (28 ภาพ) | อาวุธ `assets/weapons/<key>.webp` · เกราะและเครื่องประดับ `assets/cards/item/<key>.webp` · prompt ครบ 7 ชีทใน `docs/PROMPTS-ITEM-SHEETS-TH.md` | ภาพของชนิดเดียวกัน / อีโมจิ | อาวุธ เกราะ เครื่องประดับ: วางไฟล์แล้วโรงตีเหล็กใช้เอง (`js/weapons.js`) · ของใช้ 4 ชิ้น: ลงทะเบียนใน manifest |
+| การ์ดต่อสู้ใหม่ 12 ใบ (v98.1643) | `assets/cards/skills/<id>.webp` 700×500 · `whirlpool` `rootLine` `shadowPierce` `iceRam` `boltRod` `vineLash` `guardCut` `plateCrack` `quickSlit` `fencerTouch` `logSplit` `spearLine` | ภาพวาดด้วยโค้ด | ลงทะเบียน `tactic-card-<id>` ใน manifest |
 | NPC มิลและเคียร์ | เฟรมเดินในหมู่บ้านของ `mil` และ `kier` | โฟลเดอร์ของทั้งคู่มีท่ายืนสี่ทิศแล้ว | ตรวจ fallback เดินกับตัวละครจริงก่อนทำชุด |
 
 ## ตัวเลือก/ทีหลัง (เกมเล่นได้แล้ว ไม่บล็อก)

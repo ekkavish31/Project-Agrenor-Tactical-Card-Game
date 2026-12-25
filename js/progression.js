@@ -23,7 +23,7 @@
     8: [{ group: 'combat', id: 'backstab', n: 1 }],
     9: [{ group: 'combat', id: 'tide', n: 1 }],
     10: [{ group: 'combat', id: 'twin', n: 1 }, { group: 'combat', id: 'wall', n: 1 }],
-    /* v98.1641 · the deep mine starts at Lv.11 and the climax is at Lv.12–14 */
+    /* v98.1643 · the deep mine starts at Lv.11 and the climax is at Lv.12–14 */
     11: [{ group: 'combat', id: 'whirlpool', n: 1 }],
     12: [{ group: 'combat', id: 'rootLine', n: 1 }],
     13: [{ group: 'combat', id: 'shadowPierce', n: 1 }],
@@ -54,7 +54,7 @@
     silkCord: { name: 'สายรัดใยแมงมุม', kind: 'trinket', tst: 8, level: 2, cost: { wood: 1 }, goods: { spiderSilk: 4 }, sell: 45, xp: 20, zone: 'ป่าลึก (แมงมุม)' },
     pearlBand: { name: 'กำไลไข่มุก', kind: 'trinket', ahp: 8, level: 3, cost: { iron: 1, coal: 1 }, goods: { pearl: 2 }, sell: 85, xp: 35, zone: 'หาดทราย' },
     glowChain: { name: 'สร้อยผลึกเรืองแสง', kind: 'trinket', armor: 1, tst: 4, level: 3, cost: { iron: 2, coal: 1 }, goods: { glowCrystal: 2, crystalShard: 1 }, sell: 95, xp: 40, zone: 'เนินเขา · บึง' },
-    /* v98.1641 · zone weapons for the seven kinds that only had a basic one (values: proposal doc, Arze 25 Dec 2026 "ตามที่เสนอเลย x2").
+    /* v98.1643 · zone weapons for the seven kinds that only had a basic one (values: proposal doc, Arze 25 Dec 2026 "ตามที่เสนอเลย x2").
        A weapon may carry: ahp HP · armor · tcrit critical · tst battle stamina · tspell element cards · art: own picture assets/weapons/<key>.webp once it exists (js/weapons.js) */
     tuskAxe: { name: 'ขวานงาหมูป่า', kind: 'axe', art: 1, ahp: 6, level: 3, cost: { iron: 3, coal: 2 }, goods: { boarTusk: 2 }, sell: 95, xp: 40, star: 2, zone: 'ทุ่งหญ้า (หมูป่า)' },
     shellSpear: { name: 'หอกปล้องตะขาบ', kind: 'spear', art: 1, tst: 6, level: 3, cost: { iron: 2, wood: 2 }, goods: { centipedeShell: 2 }, sell: 95, xp: 40, star: 2, zone: 'หาดทราย (ตะขาบทราย)' },
@@ -69,7 +69,7 @@
     owlBow: { name: 'ธนูปีกเค้าเงียบ', kind: 'bow', art: 1, tcrit: .05, level: 4, cost: { wood: 4, iron: 1 }, goods: { owlFeather: 3, spiderSilk: 2 }, sell: 165, xp: 55, star: 3, zone: 'ทุ่งหิมะ (นกเค้า) · ป่าลึก (แมงมุม)' },
     shardStaff: { name: 'ไม้เท้าผลึกพราย', kind: 'staff', art: 1, tspell: 3, level: 4, cost: { wood: 3, coal: 2 }, goods: { crystalShard: 3, wispAsh: 2 }, sell: 175, xp: 55, star: 3, zone: 'เนินเขา · บึง' },
     boneTome: { name: 'ตำราปกกระดูก', kind: 'tome', art: 1, tspell: 2, ahp: 6, level: 4, cost: { wood: 2, iron: 1 }, goods: { boneCharm: 2, leechSkin: 2 }, sell: 165, xp: 55, star: 3, zone: 'หมาป่าเงา · บึง (ปลิง)' },
-    /* v98.1641 · armour and trinkets from drops that had no use */
+    /* v98.1643 · armour and trinkets from drops that had no use */
     bearCoat: { name: 'เสื้อหนังหมี', kind: 'armor', armor: 1, ahp: 10, level: 2, cost: { iron: 1 }, goods: { bearPelt: 2 }, sell: 65, xp: 28, zone: 'ป่า (หมี)' },
     leechCoat: { name: 'เสื้อหนังปลิงกันน้ำ', kind: 'armor', armor: 1, ahp: 8, level: 2, cost: { wood: 1 }, goods: { leechSkin: 4 }, sell: 55, xp: 25, zone: 'บึง (ปลิง)' },
     crocMail: { name: 'เกราะหนังจระเข้', kind: 'armor', armor: 2, ahp: 10, level: 3, cost: { iron: 2 }, goods: { crocHide: 2 }, sell: 105, xp: 40, zone: 'บึง (จระเข้)' },
@@ -171,7 +171,7 @@
   /* what the card battle uses (js/flat-battle.js): bonus damage on weapon cards / element cards, crit chance, armour, stamina cap */
   /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
   function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0, st: r?.tst || 0, spell: r?.tspell || 0 } }
-  /* v98.1641 · what the weapon in hand gives besides its bonus damage */
+  /* v98.1643 · what the weapon in hand gives besides its bonus damage */
   function weaponBonus(g, recipes) { const it = equipped(g), r = it ? recipeOf(it, recipes) : null; return { crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
   /* one short line of what a recipe gives (the smith's book) */
   function recipeText(r) { return r ? [r.armor && 'เกราะ +' + r.armor, r.ahp && 'HP +' + r.ahp, r.tpow && 'การ์ดอาวุธ +' + r.tpow, r.tspell && 'การ์ดธาตุ +' + r.tspell, r.tcrit && 'คริติคอล +' + Math.round(r.tcrit * 100) + '%', r.tst && 'แรงในสนามรบ +' + r.tst].filter(Boolean).join(' · ') : '' }
@@ -193,7 +193,7 @@
     AB.armor += TB.armor + WB.armor; AB.hp += TB.hp + WB.hp; TB.crit += WB.crit; TB.st += WB.st + AB.st;
     const lv = heroLevel(g), w = equipped(g), wb = weaponAtk(w, recipes);
     const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2), 
-      /* v98.1641 · a staff or a tome also lends half its bonus to the element cards, so its quality is worth something to a caster */
+      /* v98.1643 · a staff or a tome also lends half its bonus to the element cards, so its quality is worth something to a caster */
       spell = Math.floor(stat(g, 'knowledge') / 2) + Math.floor((lv - 1) / 3) + AB.spell + TB.spell + WB.spell + (['staff', 'tome'].includes(w?.kind) ? Math.floor(wb / 2) : 0);
     const armor = Math.floor((lv - 1) / 3), stMax = (g.maxStamina || heroMaxStamina(lv)) + 4 * stat(g, 'endurance');
     const J = jobCombat(g).mods;   /* v97.18: the job's stat changes */
