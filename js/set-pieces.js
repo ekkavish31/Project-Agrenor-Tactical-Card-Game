@@ -934,10 +934,13 @@
   /* ===================================================================================================
      v98.1639 · the bridge of fort Talmir (side quest "กว้านสองด้าม"): the river chain (sc.chain).
      Whoever of ours stands at a winch when a round starts, with no foe right beside it, holds the chain tight for that round: nothing climbs out of the river, but the one turning cannot attack.
-     Both winches held in the same round pull the chain up one notch; chain.keep notches = the chain is home and the river is quiet (st.wonBy = 'chain'). Or drive everything off: the river sends chain.climbs groups, and a tight chain turns a group away for good.
+     Two ways to end it, and the way IS the player's answer (choices by playing, Arze 25 Dec 2026):
+       both winches held in the same round pull the chain up one notch; chain.keep notches = the chain stays up (st.wonBy = 'chain');
+       standing at the pin on the mid-bridge post knocks it loose; pin.keep rounds = the chain sinks for good (st.wonBy = 'drop'). The chain hangs slack meanwhile, so the river keeps sending.
+     The river sends chain.climbs groups, and a tight chain turns a group away for good. Everything driven off = nobody is in the way: one round at a winch or at the pin settles it; chain.quiet rounds without an answer = st.wonBy 'clear' (the quest asks in the talk).
      =================================================================================================== */
   const winchBridge = {
-    id: 'winchBridge', name: 'สะพานป้อมทาลมีร์', R: 7, biome: 'hills', noFlee: true, obj: { type: 'rout', text: 'ล้มสัตว์น้ำให้หมด หรือดึงโซ่ให้สุด' },
+    id: 'winchBridge', name: 'สะพานป้อมทาลมีร์', R: 7, biome: 'hills', noFlee: true, obj: { type: 'rout', text: 'ยกโซ่ขึ้นให้สุด หรือปลดโซ่ทิ้ง' },
     map: [
       'nnnnWWWWWWWnnnn',
       'nM##WWWWWWW##Mn',
@@ -961,15 +964,53 @@
       { id: 'l1', kind: 'leech', u: 0, v: -1, ct: 20 },
       { id: 'l2', kind: 'leech', u: 0, v: 1, ct: 20 }
     ],
-    chain: { every: 2, climbs: 3, per: 2, cap: 5, keep: 3, kind: 'leech', winches: [{ id: 'west', name: 'กว้านฝั่งทาลชอร์', u: -4, v: -3, at: { u: -4, v: -4 } }, { id: 'east', name: 'กว้านฝั่งอูราทาล', u: 4, v: -3, at: { u: 4, v: -4 } }], mouths: [{ u: -1, v: -1 }, { u: 3, v: 1 }, { u: 4, v: 3 }, { u: -4, v: 3 }] },
+    chain: { every: 2, climbs: 3, per: 2, cap: 5, keep: 3, kind: 'leech', winches: [{ id: 'west', name: 'กว้านฝั่งทาลชอร์', u: -4, v: -3, at: { u: -4, v: -4 } }, { id: 'east', name: 'กว้านฝั่งอูราทาล', u: 4, v: -3, at: { u: 4, v: -4 } }], mouths: [{ u: -1, v: -1 }, { u: 3, v: 1 }, { u: 4, v: 3 }, { u: -4, v: 3 }],
+      pin: { id: 'pin', name: 'สลักโซ่', u: 0, v: -1, at: { u: 0, v: -2 }, keep: 3 }, quiet: 6, up: 'ยกโซ่ขึ้น: ศัตรูรอบป้อมน้อยลง พักที่ป้อมฟรี', down: 'ปลดโซ่ทิ้ง: เข้าอูราทาลไม่เสียค่าผ่านด่าน เสบียงถูกลง' },
     intro: [{ who: null, text: 'โซ่หย่อนลงไปในน้ำ แล้วกระตุกเอง มีอะไรบางอย่างเกาะมันขึ้นมา ราวสะพานเปียกเป็นรอยยาว กว้านสองตัวอยู่คนละฝั่ง และไม่มีใครยืนอยู่ที่ตัวไหนเลย' }],
     hints: [
-      'ชนะได้สองทาง: ล้มสัตว์น้ำให้หมด หรือยืนหมุนกว้านพร้อมกันสองฝั่งให้ครบ 3 รอบ',
+      'โซ่จะอยู่หรือไป ตัดสินกันตรงนี้: หมุนกว้านพร้อมกันสองฝั่ง 3 รอบเพื่อยกโซ่ หรือยืนตอกสลักกลางสะพาน 3 รอบเพื่อปลดทิ้ง',
       'หมุนกว้าน: ยืนบนช่องสีฟ้าข้างกว้านจนขึ้นรอบใหม่ โดยไม่มีศัตรูยืนติด · รอบนั้นโซ่ตึง ไม่มีอะไรปีนขึ้นสะพาน แต่คนหมุนโจมตีไม่ได้',
-      'สัตว์น้ำขึ้นมาอีก 3 ฝูง ทุก 2 รอบ · ฝูงที่เจอโซ่ตึงจะว่ายหนีไปเลย หมุนฝั่งเดียวก็พอ',
+      'สัตว์น้ำขึ้นมาอีก 3 ฝูง ทุก 2 รอบ · ฝูงที่เจอโซ่ตึงจะว่ายหนีไปเลย หมุนฝั่งเดียวก็พอ · ล้มหมดแล้วทำทางไหนก็ใช้แค่รอบเดียว',
       'สั่งเพื่อนไปยืนที่กว้านได้ด้วยปุ่ม 🎮 แล้วสั่งตั้งรับ 🛡 ให้อยู่ตรงนั้น'
     ]
   };
+  /* ===================================================================================================
+     v98.1641 · the half-built landing (side quest "แพที่กลับมาเอง"): a place where you choose by touching a thing (sc.touch).
+     The foes sleep at the end of the pier and the companions keep still until they wake. touch.leave = step on it and you go (st.wonBy = its id), nobody has to fight.
+     touch.work = the hammer: taking it up wakes them; with every foe down, standing there does the work (st.wonBy = its id). Foes down and touch.quiet rounds without an answer = 'clear' (the quest asks in the talk).
+     =================================================================================================== */
+  const raftLanding = {
+    id: 'raftLanding', name: 'ท่าน้ำครึ่งเดียว', R: 6, biome: 'forest', obj: { type: 'rout', text: 'หยิบค้อนต่อท่าให้เสร็จ หรือลงแพไปรับผู้ใหญ่ท่าแพ' },
+    map: [
+      'nnnnnnWWWWWWW',
+      'n#.e..WWWWWWW',
+      'n....aWWWWWWW',
+      'n.k...WWWWWWW',
+      'n.....WWWWWWW',
+      'n.....====WWW',
+      'n.....====WWW',   // v 0 · the pier
+      'n.....WWWWWWW',
+      'n..+..WWWWWWW',
+      'n.....WWWWWWW',
+      'ne....WWWWWWW',   // v 4 · the raft lies here
+      'n#.a..WWWWWWW',
+      'nnnnnnWWWWWWW'
+    ],
+    hero: { u: -4, v: 1 }, allies: [{ u: -5, v: 0 }, { u: -5, v: 2 }, { u: -5, v: 1 }],
+    enemies: [
+      { id: 'l1', kind: 'leech', u: 3, v: 0, ct: 22, hold: 2, post: 'pier' },
+      { id: 'l2', kind: 'leech', u: 3, v: -1, ct: 22, hold: 2, post: 'pier' },
+      { id: 'l3', kind: 'leech', u: 2, v: -1, ct: 22, hold: 2, post: 'pier' }
+    ],
+    touch: { quiet: 6,
+      work: { id: 'build', name: 'ค้อน', u: 0, v: 0, text: 'ต่อท่าคืนนี้: ใช้ไม้ 4 ต้องสู้ เดินทางรอบท่าแพเร็วขึ้นเท่าตัว' },
+      leave: { id: 'raft', name: 'ลงแพ', u: -1, v: 4, text: 'พาผู้ใหญ่ท่าแพมาดู: ไม่ต้องสู้ โรงเตี๊ยมและเสบียงที่นั่นถูกลง' } },
+    hints: [
+      'เลือกด้วยการเดินไปหา: ค้อนอยู่บนท่า แพจอดอยู่ริมฝั่งด้านล่าง',
+      'ตัวที่เกาะปลายท่ายังหลับอยู่ มันตื่นเมื่อเข้าใกล้หรือหยิบค้อน'
+    ]
+  };
+  const raftLandingPoor = { ...raftLanding, id: 'raftLandingPoor', look: 'raftLanding', touch: { ...raftLanding.touch, work: { ...raftLanding.touch.work, name: 'ค้อน (ไม้ไม่พอ)', off: 'ไม้ไม่พอ ต้องมีไม้ 4 ถึงจะต่อท่าได้' } } };
   /* v98.1634 · the rooms before the leader: the same wind, no snowballs. Won by clearing the room, or with every brazier of it burning for wind.keep rounds (st.wonBy = 'fire').
      …Early = the party did not turn back with the patrol and is there before the storm: no gust before round 4. …Far = seen from the third beacon: the gust after the next one is known too. …Men = two soldiers on the wall hold their shields before the fires: the first two snowballs that nobody blocks do nothing. */
   const WIND_HINT = 'ทุกต้นรอบลมผลักทุกคน 2 ช่อง รวมทั้งศัตรู · ลูกศรบอกทิศของรอบถัดไป · หลังหิน กำแพง หรือข้างกองไฟ ไม่โดนลม', FIRE_HINT = 'จุดไฟ: ยืนบนช่องข้างเตาจนขึ้นรอบใหม่ โดยไม่มีศัตรูยืนติดอยู่';
@@ -1061,7 +1102,7 @@
   const early = sc => windKin(sc, 'Early', { start: 4 }, 'มาถึงก่อนพายุ: ลมเริ่มพัดในรอบที่ 4'), far = sc => windKin(sc, 'Far', { far: true }, 'เห็นแนวหิมะจากหอสัญญาณที่สาม: รู้ทิศลมล่วงหน้า 2 รอบ'), men = sc => windKin(sc, 'Men', { men: 2 }, 'ทหารสองคนถือโล่อยู่บนกำแพง ช่วยบังหิมะให้กองไฟได้ 2 ครั้ง');
   const fortWallEarly = early(fortWall), fortWallFar = far(fortWall), fortWallEarlyFar = far(fortWallEarly), fortYardEarly = early(fortYard), fortYardFar = far(fortYard), fortYardEarlyFar = far(fortYardEarly), fortTowerFar = far(fortTower), snowFortMen = men(snowFort), snowFortFar = far(snowFort), snowFortMenFar = far(snowFortMen);
   const rootHallSoft = { ...rootHall, id: 'rootHallSoft', shore: { ...rootHall.shore, wood: 1 }, hints: rootHall.hints.map(h => h.replace('ไม้ 1 ต้นรับได้ 2 ครั้ง', 'ไม้ล้มที่เก็บมารับได้ครั้งเดียว')) };
-  const SCENES = { hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  const SCENES = { raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1186,19 +1227,35 @@
       else if (N.left === 1) steps.push({ type: 'say', unit: hu, text: N.high ? 'รอบหน้าน้ำจะลง' : 'รอบหน้าน้ำจะขึ้น' });
     }
     /* v98.1639 · the river chain of fort Talmir (sc.chain) */
-    const chainOf = st => st.chain = st.chain || { by: [], taut: false, notch: 0, sent: 0, left: sc.chain.every, at: 0 };
+    const chainOf = st => st.chain = st.chain || { by: [], taut: false, notch: 0, pin: 0, still: 0, sent: 0, left: sc.chain.every, at: 0 };
     function chainTurn(st, r, steps) {
       const S = sc.chain, N = chainOf(st), hu = st.units.find(u => u.side === 'hero'); if (r < 2) return;
       const man = d => st.units.find(x => x.side === 'hero' && api.alive(x) && !x.stun && x.u === d.u && x.v === d.v), beset = d => st.units.some(x => x.side === 'monster' && api.alive(x) && Math.abs(x.u - d.u) + Math.abs(x.v - d.v) <= 1);
       const held = []; for (const w of S.winches) { const x = man(w); if (!x) continue; if (beset(w)) { st.log.push(x.name + ' ถูกขวาง หมุนกว้านไม่ได้'); steps.push({ type: 'say', unit: x, text: 'มีตัวขวางอยู่ หมุนกว้านไม่ได้' }) } else held.push(x) }
       N.by = held.map(x => x.id); N.taut = held.length > 0;
-      if (held.length === S.winches.length) { N.notch++; st.log.push('โซ่ขึ้น ' + N.notch + '/' + S.keep); if (N.notch >= S.keep) { st.outcome = 'win'; st.wonBy = 'chain'; steps.push({ type: 'say', unit: hu, text: 'โซ่เข้าที่แล้ว สัตว์น้ำปล่อยมือแล้วจมหายไป', big: true }); return } steps.push({ type: 'say', unit: hu, text: 'สองฝั่งหมุนพร้อมกัน โซ่ขึ้น ' + N.notch + '/' + S.keep, big: true }) }
+      const calm = N.sent >= S.climbs && !st.units.some(x => x.side === 'monster' && api.alive(x) && !x.prop), P = S.pin, px = P && man(P);
+      if (px) { if (beset(P)) { st.log.push(px.name + ' ถูกขวาง ตอกสลักไม่ได้'); steps.push({ type: 'say', unit: px, text: 'มีตัวขวางอยู่ ตอกสลักไม่ได้' }) } else { N.by.push(px.id); N.pin = calm ? P.keep : N.pin + 1; st.log.push('สลักขยับ ' + N.pin + '/' + P.keep);
+        if (N.pin >= P.keep) { st.outcome = 'win'; st.wonBy = 'drop'; N.taut = false; steps.push({ type: 'say', unit: px, text: 'สลักหลุดแล้ว โซ่จมลงไปพร้อมกับทุกอย่างที่เกาะมันอยู่', big: true }); return } steps.push({ type: 'say', unit: px, text: 'สลักขยับ ' + N.pin + '/' + P.keep, big: true }) } }
+      if (calm && !held.length && !px && ++N.still >= S.quiet) { st.outcome = 'win'; st.wonBy = 'clear'; return }
+      if (calm && !held.length && N.still === 1) steps.push({ type: 'say', unit: hu, text: 'ไม่มีอะไรขวางแล้ว ไปที่กว้านเพื่อยกโซ่ หรือไปที่สลักเพื่อปลดทิ้ง', big: true });
+      if (held.length === S.winches.length || calm && held.length) { N.notch = calm ? S.keep : N.notch + 1; st.log.push('โซ่ขึ้น ' + N.notch + '/' + S.keep); if (N.notch >= S.keep) { st.outcome = 'win'; st.wonBy = 'chain'; steps.push({ type: 'say', unit: hu, text: 'โซ่เข้าที่แล้ว สัตว์น้ำปล่อยมือแล้วจมหายไป', big: true }); return } steps.push({ type: 'say', unit: hu, text: 'สองฝั่งหมุนพร้อมกัน โซ่ขึ้น ' + N.notch + '/' + S.keep, big: true }) }
       if (N.sent >= S.climbs) return;
       if (--N.left > 0) { if (N.left === 1 && !N.taut) steps.push({ type: 'say', unit: hu, text: 'มีเสียงขูดโซ่ใต้สะพาน รอบหน้าจะมีตัวปีนขึ้นมา' }); return }
       N.left = S.every; N.sent++;
       if (N.taut) { st.log.push('โซ่ตึง ฝูงที่ ' + N.sent + ' ปีนไม่ได้'); steps.push({ type: 'say', unit: held[0], text: 'โซ่ตึง ฝูงนี้ปีนไม่ขึ้น ว่ายหนีไปแล้ว', big: true }); return }
       let room = S.cap - st.units.filter(u => u.side === 'monster' && api.alive(u)).length;
       for (let i = 0; i < S.per; i++) { const m = S.mouths[N.at++ % S.mouths.length], p = room > 0 && nearestFree(st, m), nu = p && api.mk(S.kind, p, { fromWave: r }); if (!nu) continue; st.units.push(nu); room--; st.log.push('ปลิงปีนโซ่ขึ้นมา'); steps.push({ type: 'spawn', unit: nu, text: 'ปลิงปีนโซ่ขึ้นมา!' }) }
+    }
+    /* v98.1641 · things to touch (sc.touch) */
+    const touchOf = st => st.touch = st.touch || { awake: false, still: 0, done: null };
+    const answer = (st, id) => { touchOf(st).done = id; st.outcome = 'win'; st.wonBy = id };
+    function touchTurn(st, r, steps) {
+      const S = sc.touch, N = touchOf(st), foes = st.units.filter(x => x.side === 'monster' && api.alive(x)), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), at = hu.u === S.work.u && hu.v === S.work.v;
+      if (at && S.work.off) { steps.push({ type: 'say', unit: hu, text: S.work.off, big: true }) }
+      else if (at && !foes.length) { answer(st, S.work.id); return }
+      else if (at && !N.awake) { steps.push({ type: 'say', unit: hu, text: 'ตอกตะปูตัวแรก ใต้ท่ามีอะไรขยับ พวกมันตื่นแล้ว!', big: true }); for (const x of foes) x.woke = true }
+      if (foes.some(x => x.woke)) N.awake = true;
+      if (!foes.length) { if (N.still++ === 0) steps.push({ type: 'say', unit: hu, text: 'ท่าโล่งแล้ว ' + (S.work.off ? 'ลงแพได้เลย' : 'หยิบค้อนต่อท่า หรือลงแพก็ได้'), big: true }); if (N.still > S.quiet) answer(st, 'clear') }
     }
     /* v98.1634 · the old snow fort: the wind (sc.wind). Everyone who is not in the lee, by a fire or as heavy as the boss is blown along; the arrow of the next round is known */
     const WIND = { E: [1, 0, 'ตะวันออก'], W: [-1, 0, 'ตะวันตก'], S: [0, 1, 'ใต้'], N: [0, -1, 'เหนือ'] };
@@ -1237,8 +1294,10 @@
       /* the tide: which cells are under water now · fire does not burn in it (js/flat-battle.js kind · combatBlock · skillBlock · itemBlock) */
       wet: (st, u, v) => wetAt(st, u, v),
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
-      busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id)),
-      fireBlock(st, rule, from, to) { if (to && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
+      busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
+      /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
+      onStep(st, u) { const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
+      fireBlock(st, rule, from, to) { if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
         if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
@@ -1247,7 +1306,7 @@
       /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
       shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
-      pending(st) { if (sc.shore?.all) return true; if (sc.chain && (st.chain?.sent || 0) < sc.chain.climbs) return true; const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
+      pending(st) { if (sc.shore?.all) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */
       onHeroTurn(st) {
         const steps = [], r = st.round = (st.round || 0) + 1, b = boss(st), rs = roots(st), hu = st.units.find(u => u.side === 'hero'), who = b || hu;
@@ -1271,6 +1330,7 @@
         if (sc.noise) { noiseTurn(st, b || st.units.find(u => u.sceneId && u.sceneId === sc.noise.caller && api.alive(u)) || null, r, steps); if (st.outcome) return steps }
         if (sc.tide) { tideTurn(st, b, r, steps); if (st.outcome) return steps }
         if (sc.chain) { chainTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.touch) { touchTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.wind) { windTurn(st, b, r, steps); if (st.outcome) return steps }
         /* คลื่นสัตว์ทมิฬ: ประกาศก่อน 1 รอบ */
         const W = sc.waves; if (W && !(W.needAnchor && !rs.length) && (!W.count || (st.waveN || 0) < W.count)) {
@@ -1300,7 +1360,8 @@
     for (const e of sc.enemies) if (!vis.has(key(e.u, e.v)) && !e.boss) err.push('enemy ' + e.id + ' unreachable from the hero start');
     if (sc.noise) for (const p of [sc.noise.lever, ...sc.noise.doors].filter(Boolean)) if (!vis.has(key(p.u, p.v))) err.push('noise spot unreachable ' + p.u + ',' + p.v);
     if (sc.tide) for (const p of [...sc.tide.levers, ...sc.tide.mouths]) if (!vis.has(key(p.u, p.v))) err.push('tide spot unreachable ' + p.u + ',' + p.v);
-    if (sc.chain) for (const p of [...sc.chain.winches, ...sc.chain.mouths]) if (!vis.has(key(p.u, p.v))) err.push('chain spot unreachable ' + p.u + ',' + p.v);
+    if (sc.touch) for (const p of [sc.touch.work, sc.touch.leave]) if (!vis.has(key(p.u, p.v))) err.push('thing to touch unreachable ' + p.u + ',' + p.v);
+    if (sc.chain) for (const p of [...sc.chain.winches, ...(sc.chain.pin ? [sc.chain.pin] : []), ...sc.chain.mouths]) if (!vis.has(key(p.u, p.v))) err.push('chain spot unreachable ' + p.u + ',' + p.v);
     if (sc.wind) for (const f of sc.wind.fires) { if (!vis.has(key(f.u, f.v))) err.push('fire spot unreachable ' + f.u + ',' + f.v); if (walk(sc, f.at.u, f.at.v) || Math.abs(f.at.u - f.u) + Math.abs(f.at.v - f.v) !== 1) err.push('brazier ' + f.id + ' must be a wall cell beside its spot') }
     const boss = sc.enemies.find(e => e.boss);
     if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);

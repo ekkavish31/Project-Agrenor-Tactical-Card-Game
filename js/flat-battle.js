@@ -288,7 +288,7 @@
   function move(st, to) {
     const c = canMove(st, to); if (!c.ok) return c;
     const u = actor(st), pv = c.path[c.path.length - 2] || u; u.face = faceOf(pv, to); u.u = to.u; u.v = to.v; st.mp -= c.cost;
-    st.log.push(u.name + ' เดิน ' + c.cost + ' แต้ม'); if (st.obj?.type === 'escape' && u === hero(st)) checkOutcome(st);
+    st.log.push(u.name + ' เดิน ' + c.cost + ' แต้ม'); if (st.obj?.type === 'escape' && u === hero(st)) checkOutcome(st); st.rules?.onStep?.(st, u);
     return { ok: true, path: c.path, cost: c.cost };
   }
   /* facing on the lattice (+u = SE, +v = SW, −u = NW, −v = NE) — used by แทงข้างหลัง */

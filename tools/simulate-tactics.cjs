@@ -113,11 +113,18 @@ const PLANS = { convoyPass: {
   'ไฟ ตะวันออกก่อน': { loop: 1, go: [{ u: 4, v: 0, fire: 'gate' }, { u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }] },
   'ล้มลูกฝูงก่อน แล้วจุดไฟ': { first: ['*frostWolf', '*snowKobold'], loop: 1, go: [{ u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }, { u: 4, v: 0, fire: 'gate' }] },
   'จุดไฟหนึ่งกอง แล้วสู้ข้างไฟ': [{ u: 1, v: -3, fire: 'north' }, '*'] },
+ raftLanding: {
+  'ค้อนทันที': { go: [{ u: 0, v: 0, hold: 1 }], allies: 'charge' },
+  'ล้มที่ปลายท่า แล้วค้อน': { first: ['*leech', '*leech', '*leech'], go: [{ u: 0, v: 0, hold: 1 }], allies: 'charge' },
+  'ลงแพ': { go: [{ u: -1, v: 4, hold: 1 }], allies: 'guard' } },
  winchBridge: {
   'ตีตัวใกล้สุด': ['*'],
   'บุกปูก่อน': ['crab', '*'],
   'ตัวเอกหมุนกว้านใกล้ เพื่อนคุมสะพาน': { go: [{ u: -4, v: -3, hold: 1 }], allies: 'charge', until: 'climbs' },
   'เพื่อนหมุนกว้านใกล้ ตัวเอกตี': { go: ['*'], allies: 'charge', until: 'climbs', send: { 0: { u: -4, v: -3 } } },
+  'ตอกสลักทันที เพื่อนคุม': { go: [{ u: 0, v: -1, hold: 1 }], allies: 'charge' },
+  'ล้มชุดแรก แล้วตอกสลัก': { first: ['crab', 'l1', 'l2'], go: [{ u: 0, v: -1, hold: 1 }], allies: 'charge' },
+  'เพื่อนหมุนใกล้ ตัวเอกตอกสลัก': { go: [{ u: 0, v: -1, hold: 1 }], allies: 'charge', send: { 0: { u: -4, v: -3 } } },
   'ล้มชุดแรก แล้วหมุนสองฝั่ง': { first: ['crab', 'l1', 'l2'], go: [{ u: 4, v: -3, hold: 1 }], allies: 'charge', send: { 0: { u: -4, v: -3 } } } },
  millYard: {
   'ตีตัวใกล้สุด': ['*'],
