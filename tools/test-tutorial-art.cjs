@@ -10,9 +10,10 @@ const s = { console, performance: { now: () => 0 }, Image, ASSET_MANIFEST: manif
   document: { createElement() { throw new Error('Real cards must not request generated canvas art'); } } };
 s.window = s; s.globalThis = s; vm.createContext(s);
 for (const file of ['js/tactics-decks.js', 'js/code-card-art.js', 'js/monster-animation.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), s, { filename: file });
-assert.equal(s.CodeCardArt.made.length, 0);
+// v98.1656: a stand-in is only painted when its file is asked for, so nothing was painted above (createElement throws), and no stand-in may take the place of a real picture
+for (const id of s.CodeCardArt.made) { const list = manifest.assets.filter(a => a.id === 'tactic-card-' + id); assert.equal(list.length, 1); assert(list[0].generated); assert.throws(() => list[0].file, /must not request/) }
 const cardIds = ['thunder', 'backstab', 'dive', 'tide', 'formation', 'counter', 'evade', 'firstAid', 'ambush', 'rockfall', 'perch', 'climb', 'chaosBolt', 'chaosRend', 'chaosWard'];
-for (const id of cardIds) { const a = manifest.assets.find(a => a.id === 'tactic-card-' + id); assert.equal(a.status, 'final'); assert(fs.existsSync(path.join(root, a.file))); }
+for (const id of cardIds) { assert(!s.CodeCardArt.made.includes(id), id); const a = manifest.assets.find(a => a.id === 'tactic-card-' + id); assert.equal(a.status, 'final'); assert(fs.existsSync(path.join(root, a.file))); }
 (async () => {
   let count = 0;
   for (const kind of ['pumpkin', 'pumpkinBoss', 'pest', 'goat']) {

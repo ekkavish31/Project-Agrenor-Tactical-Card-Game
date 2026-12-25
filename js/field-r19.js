@@ -341,7 +341,7 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1620'), gl = live({ THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
+  const { live } = await import('./field-live-gl.js?v=v98.1656'), gl = live({ THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; throw Error('live drawing failed') }
   API.ready = true; API.settle(true);
 } catch (e) { console.warn('field-r19', e); API.failed = String(e?.message || e); API.ready = false; RR.dispose(); window.Only3D?.fail(e) }

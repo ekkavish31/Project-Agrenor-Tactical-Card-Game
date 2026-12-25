@@ -5,6 +5,7 @@
    The place never moves, so a still camera costs nothing but copying pictures.
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
 import { impact } from './field-live-hit.js?v=v98.1620';
+import { makeQuality } from './town3d/quality.js';
 export function live(X) {
   const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
@@ -43,8 +44,8 @@ export function live(X) {
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
   const [fin, lit] = [0, 1].map(() => new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, colorSpace: THREE.NoColorSpace }));   // the finished picture · the same with the light of a spell on it
   const lvl = (() => { const n = 2 * R + 3, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i - R - 1, v = j - R - 1; d.set([floorAt(u, v)[0], inside(u, v) ? 1 : 0, floorAt(u, v)[1], floorAt(u, v)[2]], (j * n + i) * 4) } const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return { t, n } })();
-  const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() } };
-  const HEAD = `varying vec2 v;uniform sampler2D src,dep,fin,lvl;uniform vec2 px,nf,side;uniform float ppm,foc,field,fdist,soft,warm,gain;uniform vec3 haze,eye,fwd,mid;uniform mat4 inv;uniform vec4 at,box;
+  const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, taps: { value: 44 }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() } };
+  const HEAD = `varying vec2 v;uniform sampler2D src,dep,fin,lvl;uniform vec2 px,nf,side;uniform int taps;uniform float ppm,foc,field,fdist,soft,warm,gain;uniform vec3 haze,eye,fwd,mid;uniform mat4 inv;uniform vec4 at,box;
     float d(vec2 q){float r=texture2D(dep,q).r;return nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);}
     vec3 place(vec2 q){vec4 a=inv*vec4(q*2.-1.,1.,1.);vec3 r=a.xyz/a.w-eye;return eye+r*(d(q)/dot(r,fwd));}`;
   const quad = (frag, blend) => { const s = new THREE.Scene(), m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, transparent: !!blend, blending: THREE.NoBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: HEAD + frag }); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return s }, PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -53,7 +54,7 @@ export function live(X) {
     float coc(float z){return (.42*(1.-exp(-max(z-foc-field,0.)*.07))+.34*smoothstep(field*.72,field*1.5,foc-z))*ppm*soft;}
     vec3 pick(vec2 q,float l){vec3 s=textureLod(src,q,l).rgb;return vec3(s.r>=0.?min(s.r,5.):0.,s.g>=0.?min(s.g,5.):0.,s.b>=0.?min(s.b,5.):0.);}
     void main(){float z=d(v),me=coc(z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),top=.42*ppm*soft;vec3 c=pick(v,0.);
-      if(top>1.){float n=1./max(1.,me*me*.02);vec3 sum=c*n;for(int i=0;i<44;i++){float a=float(i)*2.39996+turn,t=sqrt((float(i)+.5)/44.)*top;vec2 q=v+vec2(cos(a),sin(a))*t*px;float zq=d(q),k=coc(zq);if(zq>z)k=min(k,me*1.4);float w=smoothstep(t-1.5,t+.5,k);if(w<=0.)continue;w/=max(1.,k*k*.02);sum+=pick(q,log2(max(1.,k*.3)))*w;n+=w;}c=sum/n;}
+      if(top>1.){float n=1./max(1.,me*me*.02);vec3 sum=c*n;for(int i=0;i<taps;i++){float a=float(i)*2.39996+turn,t=sqrt((float(i)+.5)/float(taps))*top;vec2 q=v+vec2(cos(a),sin(a))*t*px;float zq=d(q),k=coc(zq);if(zq>z)k=min(k,me*1.4);float w=smoothstep(t-1.5,t+.5,k);if(w<=0.)continue;w*=44./float(taps)/max(1.,k*k*.02);sum+=pick(q,log2(max(1.,k*.3)))*w;n+=w;}c=sum/n;}
       float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.12,.12),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.12,.12),occ=0.,wide=0.,pm=ppm*fdist/z;
       for(int j=0;j<20;j++){float a=float(j)*2.39996,t=sqrt((float(j)+.5)/20.);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+pm*.16*t),w=o*(4.+pm*.36*t);float s=z+dx*p.x+dy*p.y-d(v+p*px),q=z+dx*w.x+dy*w.y-d(v+w*px);occ+=smoothstep(.02,.16,s)*(1.-smoothstep(.6,1.5,s));wide+=smoothstep(.1,.8,q)*(1.-smoothstep(2.2,4.5,q));}
       float far=1.-smoothstep(1.,6.,me);c*=mix(vec3(1.),vec3(.50,.39,.34),clamp(occ/9.,0.,1.)*.62*far);c*=mix(vec3(1.),vec3(.55,.47,.48),clamp(wide/11.,0.,1.)*.5*far);
@@ -70,10 +71,16 @@ export function live(X) {
   const copy = to => { if (to.width !== w || to.height !== h) { to.width = w; to.height = h } const g = to.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(RR.domElement, 0, 0) };
   const IM = window.FieldImpact = impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size: () => [w, h], rock: T.rock });
   function pieces() { u.fin.value = fin.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } show(blit); copy(pic); show(cover); copy(cov) }
+  /* v98.1656 · a computer that cannot keep up gets fewer dots of the place, then fewer blur samples (js/town3d/quality.js); fighters, cards and words stay as sharp as before.
+     pace(t) is called in every animation frame, also those that draw nothing. Test browsers draw in software and are never judged */
+  const QT = makeQuality(() => { ver = -1 }, { last: 'projectA.quality3dFight' }), easy = { n: 0, at: 0, from: 0 }; let smooth = 4;
   const api = {
-    stats: {},
+    stats: {}, quality: QT,
+    pace(t) { easy.n++; if (t - easy.at < 500) return; const fps = easy.n * 1000 / (t - easy.at), gap = t - easy.at > 1500; easy.n = 0; easy.at = t; api.stats.fps = fps;
+      if (gap || document.hidden) easy.from = t; if (navigator.webdriver || gap || t - easy.from < 6000) QT.rest(); else QT.tick(fps) },
     scene() {
-      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(3.4e6 / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); if (ver === L.ver && nw === w && nh === h) { if (!IM.tick()) return false; pieces(); return true }
+      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(Math.min(3.4e6, QT.step.px) / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); if (ver === L.ver && nw === w && nh === h) { if (!IM.tick()) return false; pieces(); return true }
+      const q = QT.step; u.taps.value = Math.round(q.taps * .55); if (smooth !== q.samples) { rt.samples = smooth = q.samples; rt.dispose() }
       ver = L.ver; if (nw !== w || nh !== h) { w = nw; h = nh; rt.setSize(w, h); fin.setSize(w, h); lit.setSize(w, h); RR.setSize(w, h, false); u.px.value.set(1 / w, 1 / h) }
       cam.fov = B.fov * 180 / Math.PI; cam.aspect = B.W / B.H; cam.setViewOffset(B.W, B.H, -B.ox, -B.oy, B.W, B.H);
       cam.matrix.set(B.right[0], B.up[0], -B.fwd[0], B.pos[0], 0, B.up[1], -B.fwd[1], B.pos[1], B.right[2], B.up[2], -B.fwd[2], B.pos[2], 0, 0, 0, 1); cam.matrix.decompose(cam.position, cam.quaternion, cam.scale); cam.updateMatrixWorld(true);

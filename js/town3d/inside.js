@@ -10,7 +10,7 @@
 //
 // Walls: a wall is a low stone dado (always there) + a high part. The two walls on the far side of the camera are full height, the two near
 // ones are cut down to the dado; turning the view raises and lowers them. Houses and trees that would stand between camera and room are left out.
-import { loadModels, buildTown, townBlocks } from './scene.js';
+import { loadModels, buildTownEased, townBlocks } from './scene.js';
 import { loadR18, R18_DIR } from './r18.js';
 import { clayUrl, sculptPieces } from './clay-sculpt.js';
 import { makeLens } from './clay.js';
@@ -60,9 +60,9 @@ export async function openInside(canvas, layout, opt = {}) {
   r18.materials(MODELS); sculptPieces(THREE, MODELS);
 
   // ---- the town round the room ----
-  const built = buildTown(THREE, S, L, MODELS, { seed: 17, N: 2048 }), W = townBlocks(L, info), hit = W.hit;
+  const built = await buildTownEased(THREE, S, L, MODELS, { seed: 17, N: 2048 }), W = townBlocks(L, info), hit = W.hit;
   W.hit = (x, z, r) => Math.abs(x - OX) < half[0] + r && Math.abs(z - OZ) < half[1] + r || hit(x, z, r);   // no paving stone and no grass comes up through the floor
-  r18.dress({ S, L, MODELS, info, W, ground: built.ground, roofMoss: false });   // moss is one mesh for many houses: it would stay in the air where a house is left out
+  await r18.dressEased({ S, L, MODELS, info, W, ground: built.ground, roofMoss: false });   // moss is one mesh for many houses: it would stay in the air where a house is left out
   // what would stand between the camera and the room, for each quarter turn
   const inWay = (x, z, h, r, q) => {
     const a = Math.PI / 4 + q * Math.PI / 2, dx = x - OX, dz = z - OZ, to = dx * Math.sin(a) + dz * Math.cos(a), side = Math.abs(dx * Math.cos(a) - dz * Math.sin(a)), edge = (half[0] + half[1]) / Math.SQRT2;
