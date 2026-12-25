@@ -9,6 +9,7 @@
   'use strict';
   if (root.Only3D) return;
   let can, failed = false, last = performance.now();
+  const checking = (() => { try { return !!root.top.__AG_BENCH?.clock } catch (e) { return false } })();   /* v98.1641 · battle-check.html looks at the fighters, not at the place: the plain field, the same on every machine */
   const webgl = () => { if (can == null) try { const g = document.createElement('canvas').getContext('webgl2'); can = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext() } catch (e) { can = false } return can };
   function reason(e) {
     if (!webgl()) return ['เบราว์เซอร์นี้เปิดภาพ 3D ไม่ได้', 'เกมต้องใช้ WebGL 2 ให้เปิด "การเร่งด้วยฮาร์ดแวร์" (Hardware acceleration) ในการตั้งค่าเบราว์เซอร์ หรืออัปเดตเบราว์เซอร์และไดรเวอร์การ์ดจอ แล้วกดลองใหม่'];
@@ -39,5 +40,5 @@
       if (hurt && now - Math.max(hurt.at, last) > quiet) fail(hurt.e, o); else if (now - last > 20000) step('ยังโหลดฉาก 3D อยู่ ถ้าเน็ตช้าอาจใช้เวลาสักครู่') }, 500);
   }
   const moved = () => { last = performance.now() };
-  root.Only3D = { webgl, fail, watch, moved, get failed() { return failed }, test2d: asked => !!navigator.webdriver && !asked };
+  root.Only3D = { webgl, fail, watch, moved, get failed() { return failed }, test2d: asked => (!!navigator.webdriver || checking) && !asked };
 })(window);

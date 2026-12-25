@@ -66,7 +66,10 @@
     ren: [[[.683, .442], [.754, .525], [.62, .417], [.73, .47]], [[.683, .54], [.775, .329], [.73, .4125], [.73, .479]]],
     nadia: [[[.69, .517], [.76, .454], [.63, .358], [.69, .417]], [[.6875, .406], [.77, .29], [.673, .25], [.74, .379]]],
     orla: [[[.552, .565], [.72, .42], [.64, .365], [.594, .535]], [[.7125, .358], [.76, .233], [.677, .254], [.74, .3646]]],
-    berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427]]]
+    berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427]]],
+    /* v98.1641 · the two leads: their blows have their own places (above), only the block and the hit had none (found by battle-check.html: the weapon hung in the air beside them) */
+    'hero-male': [[null, null, [.65, .33], [.67, .41]], [null, null, [.63, .27], [.735, .43]]],
+    'hero-female': [[null, null, [.65, .334], [.65, .43]], [null, null, [.65, .335], [.72, .43]]]
   };
   const FIST_OWN = { mil: { SW: { windup: [.35, .525] } }, berg: { NW: { windup: [.29, .49], strike: [.20, .33], guard: [.28, .305], hit: [.29, .43] } } };
   const HAND_POSES = ['windup', 'strike', 'guard', 'hit'];
@@ -79,10 +82,10 @@
   /* the hold of weapon wk in the companion's own picture · null = not one of those pictures */
   function hold(char, pose, dir, wk) {
     const n = HAND_POSES.indexOf(pose), H = HOLD[char]; if (n < 0 || !H || !MIR[dir]) return null;
-    const back = dir === 'NE' || dir === 'NW', left = dir === 'SW' || dir === 'NW', kind = TURN_OF[wk || CLASS_WEAPON[char]] || 'blade', own = FIST_OWN[char]?.[dir]?.[pose], [fx, fy] = own || H[back ? 1 : 0][n], t = TURN[kind][back ? 1 : 0][n];
+    const back = dir === 'NE' || dir === 'NW', left = dir === 'SW' || dir === 'NW', kind = TURN_OF[wk || CLASS_WEAPON[char]] || 'blade', own = FIST_OWN[char]?.[dir]?.[pose], fist = own || H[back ? 1 : 0][n]; if (!fist) return null; const [fx, fy] = fist, t = TURN[kind][back ? 1 : 0][n];
     return { x: left && !own ? 1 - fx : fx, y: fy, a: left ? (kind === 'bow' ? 180 - t : -t) : t, layer: back ? 'under' : 'over', ...(kind === 'shaft' ? { s: .16 } : {}) };   /* a bow facing left is turned round (the string toward the archer), never mirrored */
   }
-  for (const char of Object.keys(HOLD)) for (const pose of HAND_POSES) (DEFAULTS[char] ||= {})[pose] = Object.fromEntries(Object.keys(MIR).map(d => [d, hold(char, pose, d)]));
+  for (const char of Object.keys(HOLD)) for (const pose of HAND_POSES) if (HOLD[char][0][HAND_POSES.indexOf(pose)]) (DEFAULTS[char] ||= {})[pose] = Object.fromEntries(Object.keys(MIR).map(d => [d, hold(char, pose, d)]));
   /* v98.1603 · 'strike-point' = the strike picture with a weapon that is AIMED (staff, spear, rapier, knife), not swung: it runs on along the forearm.
      The female lead's rear strike arm reaches up toward the enemy, and the slash angle (100) bent a staff down at the fist (user 24 Dec 2026: "ไม้เท้าเพี้ยน หักลงเฉย"). */
   DEFAULTS['hero-female']['strike-point'] = { NE: { ...DEFAULTS['hero-female'].strike.NE, a: 70 } };
@@ -95,7 +98,7 @@
   const oldPlace = (c, p, a) => a && !a.v2 && PLACED(c, p);
   function lookup(c, p, d) { let a = find(user(), c, p, d); if (oldPlace(c, p, a)) a = undefined; return a !== undefined ? a : find(DEFAULTS, c, p, d) }
   function get(char, pose, dir, wk) {   /* wk (optional): the weapon in the hand — the companions' own pictures turn each kind its own way */
-    const own = wk && HOLD[char] && HAND_POSES.includes(pose) && !find(user(), char, pose, dir) && !find(user(), char, pose, MIR[dir]); if (own) return hold(char, pose, dir, wk);
+    const own = wk && HOLD[char] && HAND_POSES.includes(pose) && !find(user(), char, pose, dir) && !find(user(), char, pose, MIR[dir]) && hold(char, pose, dir, wk); if (own) return own;
     const a = lookup(char, pose, dir); if (a) return a.off ? null : a;
     const m = lookup(char, pose, MIR[dir]); if (m && !m.off) return { ...m, x: m.rel ? -m.x : 1 - m.x, a: -m.a, ...(m.f ? { f: m.f.map(([p, q]) => [1 - p, q]) } : {}), mirrored: true };
     return null;

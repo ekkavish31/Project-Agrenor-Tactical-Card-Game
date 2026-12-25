@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1640';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1641';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -119,6 +119,7 @@
   const STI = { burn: 'burn', poison: 'poison', freeze: 'freeze', stun: 'stun', shock: 'shock', slowed: 'slow', weak: 'weak', sleep: 'sleep', silence: 'silence', bind: 'root' };
   const stiSrc = k => STI[k] ? 'assets/ui/status/' + STI[k] + '.webp' : null;
   const stiHtml = (k, title) => { const s = stiSrc(k); return s ? `<img class="sti" src="${s}" alt="" draggable="false"${title ? ` title="${title}"` : ''}>` : `<span${title ? ` title="${title}"` : ''}>${(FB.STATUS[k] || {}).icon || ''}</span>` };
+  let PROBE = null;   /* v98.1641 · battle-check.html is watching (probeHold, __SANDBOX.probe). Null in play */
   let FB = null, TD = null, ready = false, userCam = false, st = null, cells = null, busy = false, reachMap = null, farMap = null, farMap2 = null, farInfo = null, inspectU = null, inspectMap = null, hoverU = null, pickU = null;   /* v98.358 · hoverU: the unit under the pointer (white edge + info window) · pickU: the unit last clicked (grey crystal over its head) */
   let texts = [], anims = [], effects = [], hud = null, hand = null, seenUids = new Set();
   const wait = ms => new Promise(r => setTimeout(r, ms / SPD()));
@@ -321,7 +322,7 @@
       if (rec.coach) coachState.i = rec.coach; return true;
     } catch (e) { return false }
   }
-  function refresh() { if (pickEl && (busy || !st || st.turn !== 'hero' || st.outcome)) closePick(); snapSoon(); if (TUT && !coachState.t0 && st) coachState.t0 = st.turns || 1; setTimeout(coach, 0); reachMap = (st.turn === 'hero' || st.turn === 'ally') && !st.acted && !st.outcome && st.mp > 0 ? FB.reach(st, FB.actor(st)) : null;
+  function refresh() { if (pickEl && (busy || !st || st.turn !== 'hero' || st.outcome)) closePick(); snapSoon(); if (TUT && !coachState.t0 && st) coachState.t0 = st.turns || 1; setTimeout(coach, 0); reachMap = !PROBE && (st.turn === 'hero' || st.turn === 'ally') && !st.acted && !st.outcome && st.mp > 0 ? FB.reach(st, FB.actor(st)) : null;
     /* v98.244 · second layer: where the farthest move card in hand would take you */
     if (inspectU && (inspectU.hp <= 0 || !st.units.includes(inspectU))) inspectU = null; inspectMap = inspectU && !st.outcome ? FB.reach(st, inspectU, inspectU.move ?? 4) : null; inspectSync();
     /* v98.1078 · two layers: green = the best ONE walking step (a move card, or the emergency step) · yellow = the best TWO steps (two move cards, or a card + the emergency step) */
@@ -344,6 +345,7 @@
   const PROJ = (u, v) => project(u, v);
   function frameTarget() {
     const project = (u, v) => LIVE() ? LIVE().mapP(u, v) : PROJ(u, v);
+    if (PROBE?.cam) { const q = PROBE.cam.on.map(u => project(u.vu, u.vv)); return { x: q.reduce((a, p) => a + p.x, 0) / q.length, y: q.reduce((a, p) => a + p.y, 0) / q.length - UNIT * .55, z: PROBE.cam.z } }   /* v98.1641 · battle-check.html */
     if (inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: closeZ(1.2) } }   /* v98.253 · a unit picked in the queue is centred and closer */
     if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .75, z: closeZ(cine.z) } }
     const pts = st.units.filter(u => u.hp > 0 || u.side === 'hero').map(u => project(u.vu, u.vv)), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -367,13 +369,13 @@
   }
   function focusCamera(instant) {
     const now = performance.now(), dt = Math.min(.1, (now - lastPre) / 1000 || .016); lastPre = now;
-    const tg = frameTarget(), k = instant || !cam.set ? 1 : 1 - Math.exp(-dt * (cine ? cine.speed : 3.5));
+    const tg = frameTarget(), k = instant || !cam.set || PROBE?.cam ? 1 : 1 - Math.exp(-dt * (cine ? cine.speed : 3.5));
     cam.x += (tg.x - cam.x) * k; cam.y += (tg.y - cam.y) * k; cam.z += (tg.z - cam.z) * k; cam.set = true;
     zoom = cam.z;
     let sx = 0, sy = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7 } }
-    const narrow = W < 820; ox += ((cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
+    const narrow = W < 820; ox += ((PROBE?.cam ? 0 : cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
     if (LIVE()) { LIVE().aim(cam.x, cam.y + UNIT * .5, ox, narrow ? 30 : -10); pan = { x: sx, y: sy } } else
-    pan = { x: -(cam.x - WORLD_W / 2) * scale * zoom + ox + sx, y: -(cam.y - WORLD_H / 2) * scale * zoom + (narrow ? 30 : -40) + sy };
+    pan = { x: -(cam.x - WORLD_W / 2) * scale * zoom + ox + sx, y: -(cam.y - WORLD_H / 2) * scale * zoom + (PROBE?.cam ? 0 : narrow ? 30 : -40) + sy };
     light += ((cine ? (cine.soft ? .4 : 1) : 0) - light) * Math.min(1, dt * 6);
     kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
   }
@@ -997,9 +999,19 @@
       fx(kind, toId, fromId, o = {}) { const t = st.units.find(u => u.id === toId), a = st.units.find(u => u.id === fromId) || t; if (!t) return false; if (o.pose) a.pose = o.pose; fx(kind, t, a, o); if (kind !== 'heal' || a === t) impact(t, kind, kind === 'heal' || kind === 'shield' ? false : { from: a }); return true },
       /* v98.1562 · a companion's own skill, and a boss's great skill, through the real turn code (recording / checks) */
       async skill(id, targetId) { const a = st.units.find(u => u.id === id); if (!a || busy) return 'no'; a.cd = 0; st.spent = 0; st.turn = 'hero'; if (targetId) st.target = targetId; const why = FB.skillBlock(st, a); if (why) return why; await allySkillAct(id); return 'ok' },
-      async boss(id) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2; const steps = []; if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
+      async boss(id, turn = 0) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2 + 3 * turn; /* v98.1641 · turn: which of its specials */ const steps = []; if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
       /* v98.1640 · a unit gathers its blow (the light at the hand / tip / mouth), no strike follows (recording / checks) */
       async charge(id, ms = 900) { const u = st.units.find(x => x.id === id); if (!u) return 'no'; await (u.side === 'monster' ? monsterCharge : chargeAttack)(u, ms); u.pose = 'idle'; return 'ok' },
+      /* v98.1641 · the battle animation check (js/battle-check.js) — probe(on): note how every weapon is drawn · look(id): that note + what the unit is doing · aim(ids, z): keep the camera on these units · pose(id, pose, dir) */
+      probe(on) { const seen = new WeakMap(); PROBE = on ? { cam: null, body(img, x, y) {
+        let d = seen.get(img); if (!d) { try { const c = document.createElement('canvas'); c.width = c.height = 96; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0, 96, 96); d = q.getImageData(0, 0, 96, 96).data } catch (e) { return null } seen.set(img, d) }
+        for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const X = Math.round(x * 96) + i, Y = Math.round(y * 96) + j; if (X >= 0 && Y >= 0 && X < 96 && Y < 96 && d[(Y * 96 + X) * 4 + 3] > 90) return true } return false } } : null; return !!on },
+      aim(ids, z) { if (PROBE) PROBE.cam = ids ? { on: ids.map(id => st.units.find(u => u.id === id)).filter(Boolean), z: z || baseZoom() } : null },
+      look(id) { const u = st.units.find(x => x.id === id); if (!u) return null; const t = now(); return { pose: u.pose, dir: u.dir, hp: u.hp, walking: !!u.walking, wp: u._wp || null, fx: effects.filter(e => e.by === u && t < e.start + e.duration).length, charging: glows.some(x => x.by === u && x.charge && t < x.t0 + x.dur), palm: !!u._palm } },
+      running: () => { const t = now(); return effects.some(e => t < e.start + e.duration) || st.units.some(u => holding(u) || u._act || u.walking) },
+      pose(id, pose, dir) { const u = st.units.find(x => x.id === id); if (!u) return; if (PROBE) PROBE.walk = null; u.walking = false; if (pose === 'walk') { if (PROBE) PROBE.walk = u; pose = 'idle' } u.idle0 = null; u._keep = null; u._act = null; u.face = u.dir = u.frontDir = dir; if (pose === 'down') u.hp = 0; else { u.hp = u.shown = u.maxHp; u.deadAt = 0 } u.pose = pose },
+      status(id, k) { const u = st.units.find(x => x.id === id); if (u) { u.sts = k ? { [k]: 99 } : {}; refresh() } return !!u },
+      evolves: () => Object.keys(EVOLVE), state: () => st,
       screen: id => { const u = st.units.find(x => x.id === id); return u ? screenOf(u) : null },
       setWeapon(w) { const h = FB.hero(st); h.weapon = w; h.weaponArt = null; FB.applyWeapon?.(st); refresh(); return h.weapon },
       /* dest: 'hand' (now) · 'top' (drawn next) · 'deck' (shuffled into the draw pile) */
@@ -2150,7 +2162,7 @@
     else if (act === 'hit') { const k = Math.exp(-e / 170); x = .2 - .08 * k; y = .42 + .03 * k; a = 20 - 40 * k }
     return { x, y: y + Math.sin(t * .004) * .008, a, glow };
   }
-  function actionWeapon(g, u, t, wkey, A, cx, top, size) {
+  function actionWeapon(g, u, t, wkey, A, cx, top, size) { if (PROBE) u._wp = { how: 'float', pose: u.pose, dir: u.dir };
     const W = wkey && weaponDef(A, wkey, u), i = W && im(W.src); if (!i) return;
     const S = actState(u, t), P = floatPos(S, t), h = size * (W.scale || .63), w = h * W.size[0] / W.size[1], x = cx + S.fs * size * P.x, y = top + size * P.y;
     g.save();
@@ -2240,7 +2252,7 @@
   }
   /* v98.1131 · a weapon that is not in the hand is stowed on the BACK: facing the camera (SE / SW) it sits behind the body, peeking out beside the shoulder; facing away (NE / NW) the back is toward us, so it is drawn over the body.
      The caller draws it BEFORE the body for SE / SW and AFTER it for NE / NW. (Used for the lead, the sibling and the class weapon of every ally.) */
-  function stowWeapon(g, u, A, wk, left, top, size, img, dirSrc, flipped) {
+  function stowWeapon(g, u, A, wk, left, top, size, img, dirSrc, flipped) { if (PROBE) u._wp ||= { how: 'stow', pose: u.pose, dir: u.dir };
     const W = wk && weaponDef(A, wk, u, true); if (!W) return;
     /* v98.1194 · BODY-RELATIVE anchor (js/weapon-anchors.js): follows the figure of the picture that is drawn, frame by frame (idle + every walk frame) · layer: facing the camera = under the body · facing away = over it */
     if (window.WeaponAnchors && img) { const i3 = im(W.src), an = i3 && window.WeaponAnchors.stow(u.key || 'hero', wk, dirSrc || u.dir, W, img, !!flipped); if (an) { window.WeaponAnchors.draw(g, i3, W, an, size, left, top); return } } const away = ['NE', 'NW'].includes(u.dir), side = ['SE', 'NE'].includes(u.dir) ? -1 : 1, i2 = im(W.src); if (!i2) return;
@@ -2268,7 +2280,15 @@
     }
     return { hand: faceLeft ? r.l : r.r, feet: r.f };
   }
+  /* v98.1641 · battle-check.html: how the weapon was really drawn this frame (u._wp), read by __SANDBOX.look. Off (null) in play. */
+  function probeHold(g, u, o) {
+    if (!o.aw) { if (PAINTED[u.key]) u._wp = { how: 'painted', pose: u.pose, dir: u.dir }; return }
+    const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
+    const fist = [A.hx ?? A.x, A.hy ?? A.y], long = o.stance || o.wk === 'staff' || o.wk === 'spear', along = k => [fist[0] + Math.sin(r) * L * k, fist[1] - Math.cos(r) * L * k], reach = long ? [-.4, -.2, 0, .2, .4, .6] : [0];   /* a shaft is held somewhere along its length */
+    u._wp = { how: 'hand', pose: u.pose, dir: u.dir, wk: o.wk, fist: px(...fist), tip: px(A.x + Math.sin(r) * L, A.y - Math.cos(r) * L), on: o.img ? reach.some(k => PROBE.body(o.img, o.flip ? 1 - along(k)[0] : along(k)[0], along(k)[1])) : null };
+  }
   function notePalm(g, u, o) {
+    if (PROBE) probeHold(g, u, o);
     if (u.hp <= 0 || !['windup', 'strike', 'cast', 'guard'].includes(u.pose)) { u._palm = u._feet = null; return }
     let at = o.at; const left = ['SW', 'NW'].includes(u.dir), R = o.img ? reachOf(o.img, left !== !!(o.flip || o.mir)) : null, M = o.T0.inverse().multiply(g.getTransform());
     const shown = q => ({ x: o.flip ? 1 - q.x : q.x, y: q.y }), world = q => { const w = M.transformPoint(new DOMPoint(o.left + q.x * o.size, o.top + q.y * o.size)); return { x: w.x - o.p.x, y: w.y - o.p.y } };
@@ -2307,7 +2327,7 @@
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
     const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: (atk.keyBase || atk.name) + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
-    notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, wk: u.weapon, img: i, flip: !!f.flipImage });
+    notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, stance: !!stW, wk: u.weapon, img: i, flip: !!f.flipImage });
     jobAura(g, u, p, size, t, false);
     if (stW) window.HeroStances.drawUnder(g, stance, stW, W, size, heldLeft, heldTop);
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
@@ -2366,7 +2386,9 @@
     const aimed = pose === 'strike' && ['staff', 'spear', 'rapier', 'knife', 'oldKnife'].includes(wk) && WA.get(char, 'strike-point', dirKey);
     const an = (o && o.cur ? WA.get(char, o.cur, dirKey) : aimed || WA.get(char, pose, dirKey, wk)), Wd = an && weaponDef(A0, wk, u), wi = Wd && im(Wd.src); if (!an || !Wd || !wi) return null;
     const AP = window.AttackProfiles, PR = profOf(u), a0 = pose === 'strike' && AP && PR && !(o && o.direct) ? WA.get(char, (o && o.wind) || 'windup', dirKey, wk) : null, S0 = actState(u, t); let cur = an, ghosts = null;
-    if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } } }
+    if (a0 && PR) { const h0 = { ...a0, h: a0.h || Wd.scale || .63 }, h1 = { ...an, h: an.h || Wd.scale || .63 }; cur = AP.solve(PR, h0, h1, S0.e, S0.fs); if (S0.e < PR.strikeMs + 60) { ghosts = []; for (let j = 1; j <= PR.smear; j++) { const ee = S0.e - j * 15; if (ee >= 0) ghosts.push(AP.solve(PR, h0, h1, ee, S0.fs)) } }
+      /* v98.1641 · the picture of the blow is there at once: the weapon turns IN its fist instead of travelling to it from where the wind-up held it (Kier's sword flew loose beside him seen from behind) */
+      if (u.key && u.key !== 'sib') { const inFist = x => ({ ...x, x: an.x, y: an.y }); cur = inFist(cur); ghosts = ghosts?.map(inFist) || null } }
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
@@ -2778,7 +2800,7 @@
       if (d.add) { main.globalCompositeOperation = 'screen'; main.globalAlpha = k * d.addA; main.drawImage(tintCv, bx, by, bw, bh, bx, by, bw, bh) }
       main.restore();
     };
-    const drawUnit = u => { const ld = u.dir, H = holding(u), rdy = !H && isReady(u), lp = u.pose, la = u._act, fsh = !H && frontShown(u); if (H) { u.pose = H.pose; u.dir = H.dir; u._act = H.act }   /* v98.1640 · still holding the blow (settle) */
+    const drawUnit = u => { if (PROBE) { u._wp = null; if (PROBE.walk === u) u.walking = true } const ld = u.dir, H = holding(u), rdy = !H && isReady(u), lp = u.pose, la = u._act, fsh = !H && frontShown(u); if (H) { u.pose = H.pose; u.dir = H.dir; u._act = H.act }   /* v98.1640 · still holding the blow (settle) */
       if (rdy) { u.pose = 'windup'; u._rdy = true } if (fsh) { let sd = window.viewDir ? viewDir(u.frontDir) : u.frontDir; if (sd === 'NE') sd = 'SE'; else if (sd === 'NW') sd = 'SW';
         /* v98.1121 · the opening pose faces the ENEMY on screen: SW when the nearest opponent stands to the left of this unit on the screen, SE when to the right (only these two, never the backs) */
         try { const opp = FB.opponents(st, u).filter(o => o.hp > 0).sort((a, b) => FB.dist(u, a) - FB.dist(u, b))[0]; if (opp) { const dx = project(opp.vu, opp.vv).x - project(u.vu, u.vv).x; if (Math.abs(dx) > 2) sd = dx < 0 ? 'SW' : 'SE' } } catch (e) { }
