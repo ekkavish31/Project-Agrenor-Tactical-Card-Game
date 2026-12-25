@@ -1,4 +1,4 @@
-/* v98.1643 · CrossroadsLikes: which companion likes or dislikes each choice of a crossroad (js/crossroads.js EVENTS).
+/* v98.1644 · CrossroadsLikes: which companion likes or dislikes each choice of a crossroad (js/crossroads.js EVENTS).
    Approved by the creator 25 Dec 2026 (https://claude.ai/artifact/GbEtCvJD8Aosz7ru1vNivM).
    LIKES[event id] = one string per choice, same order as EVENTS[].choices: "name++ name+ name- name--" (++ = +2 closeness … -- = −2). A name that is absent does not mind.
    Rules (tools/test-crossroads-likes.cjs): every event and every choice is listed · no choice pleases everyone: each has at least one name that dislikes it ·

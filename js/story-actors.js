@@ -135,7 +135,7 @@
   .cs-actor.L{left:max(0px,calc(50% - 700px));transform:translateX(-60px);transform-origin:50% 100%}
   .cs-actor.R{right:max(0px,calc(50% - 700px));transform:translateX(60px);transform-origin:50% 100%}
   .cs-actor.in{opacity:1}.cs-actor.in.L,.cs-actor.in.R{transform:translateX(0)}
-  .cs-actor.on{filter:none;z-index:2}.cs-actor.on.L,.cs-actor.on.R{transform:translateX(0)}   /* v98.1643 · the listener is only dimmed, not shrunk: a smaller listener broke the height comparison */
+  .cs-actor.on{filter:none;z-index:2}.cs-actor.on.L,.cs-actor.on.R{transform:translateX(0)}   /* v98.1644 · the listener is only dimmed, not shrunk: a smaller listener broke the height comparison */
   .cs-actor .art>img.fit{position:absolute;left:0;right:0;margin:0 auto;width:auto;max-width:none;max-height:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
   .cs-actor .mip{width:min(100%,47.6vh);aspect-ratio:1/1;margin-bottom:max(9vh,calc(20vh - 4vh));background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat;filter:drop-shadow(0 12px 18px #0008)}
   .cs-actor .art{position:relative;height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;animation:csBreath 3.6s ease-in-out infinite}
@@ -193,14 +193,14 @@
     if (!cur || cur.who !== who) { art.innerHTML = ''; cur = slots[side] = { who, face: null, el: null, look: lookOf(who, sp) }; st.classList.remove('in'); void st.offsetWidth; requestAnimationFrame(() => st.classList.add('in')) }
     if (cur.face === face && cur.el) return cur;
     cur.face = face;
-    if (who === 'mip') {   /* v98.1643 · Mip is a small creature: its own picture, not a code-drawn person */
+    if (who === 'mip') {   /* v98.1644 · Mip is a small creature: its own picture, not a code-drawn person */
       if (!cur.el) { art.innerHTML = '<div class="mip"></div>'; cur.el = art.firstChild }
     } else if (P) {
       const f = Array.isArray(P[1]) ? (P[1].includes(face) ? face : 'neutral') : (P[1][face] || P[1].neutral), src = portraitFile(P[0], f);
       if (!cur.el || cur.el.tagName !== 'IMG') { art.innerHTML = ''; cur.el = new Image(); cur.el.alt = ''; art.append(cur.el) }
       if (!cur.el.src.endsWith(src)) { cur.el.style.opacity = '0'; cur.el.onload = () => { cur.el.style.transition = 'opacity .18s'; cur.el.style.opacity = '1' }; cur.el.src = src; if (cur.el.complete && cur.el.naturalWidth) cur.el.onload() }   /* v98.336 · the picture fades in once loaded (no empty stage with an emote floating over it) */
       cur.el.dataset.flip = (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((FACING[P[0]] || 'left') === (side === 'L' ? 'left' : 'right'))) ? '1' : '0';   /* v98.595 · the face direction of EACH picture (js/portrait-facing.js) decides the mirror, not one guess per character */
-      window.PortraitScale?.apply(cur.el, src);   /* v98.1643 · both speakers stand at their battle heights (js/portrait-scale.js) */
+      window.PortraitScale?.apply(cur.el, src);   /* v98.1644 · both speakers stand at their battle heights (js/portrait-scale.js) */
     } else {
       if (!cur.el || cur.el.tagName !== 'CANVAS') { art.innerHTML = ''; cur.el = document.createElement('canvas'); cur.el.width = 300; cur.el.height = 420; art.append(cur.el) }
       drawBust(cur.el, cur.look, face, false);

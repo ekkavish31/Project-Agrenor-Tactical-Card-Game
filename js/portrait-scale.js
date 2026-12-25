@@ -1,4 +1,4 @@
-/* v98.1643 · ผู้สร้างสั่ง 25 ธ.ค. 2026: two people who talk stand at the heights they have in battle.
+/* v98.1644 · ผู้สร้างสั่ง 25 ธ.ค. 2026: two people who talk stand at the heights they have in battle.
    P[set] = [eye height in battle, picture size, eye row in the picture (%), {mood: its own eye row}]
      eye height   px from the ground to the eyes in the battle line-up (the male lead = 278) · read by eye from the standing pictures at their battle size, about ±3 px
                   corvin mierris lorrik serrien vik irene clerk torben boss have no battle picture: an estimate
