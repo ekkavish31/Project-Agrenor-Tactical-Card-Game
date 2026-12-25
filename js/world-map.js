@@ -974,6 +974,8 @@
   }
   /* v98.1587 · side quests (js/side-quests.js): people in Thornwatch + spots on this map; the same cutscene player, fights and area walker as the main story */
   let lastRes = null;
+  /* v98.1647 · what the bosses leave (js/boss-gear.js), told once each; also run at the start, for a save that beat them before */
+  function bossGear() { try { const got = window.BossGear?.settle(WS.game(), { queen: (world.dests || []).some(d => d.boss === 'frostQueen' && S.done[d.id]) }) || []; for (const x of got) { log('🎁 ได้ ' + x.name + ' · ' + x.text); toast('🎁 ได้ ' + x.name) } if (got.length) WS.commit(); return got } catch (e) { console.warn('[world] boss gear', e); return [] } }
   const sqSpots = () => { try { return (window.SideQuests?.places(WS.game()) || []).map(p => ({ ...p, ...(SideQuests.locate(world, G, p.key) || {}) })).filter(p => p.c != null) } catch (e) { return [] } };
   /* the way to a new spot is told by the person who sends you: the hexes along it leave the fog */
   function sqReveal() { try { let n = 0; const far = (SideQuests.trackers(WS.game()) || []).filter(q => q.town && q.town !== SideQuests.HOME && q.town !== SideQuests.TOWN).map(q => ({ id: q.id, from: SideQuests.HOME, ...(SideQuests.base(world, q.town) || {}) })).filter(q => q.c != null);   /* v98.1598 · sent to a person in another town: the way there */
@@ -990,7 +992,7 @@
       area: o => areaExplore({ ...o, ctx }) };
     const r = await atDialogue({ ...(id ? { town: id } : {}), ...(step.location || step.place === 'mouth' ? { location: step.location || 'deep-mine' } : {}) }, () => SQ.play(g, step, ctx));
     if (r === 'done') { log('◇ ' + step.quest + ': ' + (step.goal || step.placeName)); }
-    sqReveal(); WS.commit(); save(); hudSync(); return r;
+    bossGear(); sqReveal(); WS.commit(); save(); hudSync(); return r;
   }
   /* v98.1331 · TODO §48.14 B1: main-story news for the village mind (js/village-mind.js · lines js/village-lines.js STORY_REACT) · plus the two big changes noticed by flag: Mip gone · the ending */
   const townName = tid => (world.towns || []).find(t => t.id === tid)?.name || (window.MainQuests?.TOWN?.[tid]) || '';
@@ -1633,6 +1635,7 @@
     S.done[d.id] = true; S.gold += d.reward; ev('boss:win', { dest: d.id, destName: d.name, biome: d.biome }); revealArea(d.c, d.r, 2); log('พิชิต ' + d.name + '! +' + d.reward + ' 💰'); save(); hudSync();
     /* v95.10 · F3: a boss leaves a card the hero does not own yet (js/card-sources.js in the game page) */
     try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(BOSS_NAME[d.boss] || d.boss) } catch (e) { }
+    bossGear(); save();
     toast('🏆 พิชิต ' + d.name + ' · +' + d.reward + ' 💰 · ข่าวลือกลายเป็นตำนาน');   /* v98.1390 · §48.16a: the fight's own victory screen already showed the rewards — no second window; the player walks on or home (🏠) themselves */
   }
 
@@ -1640,7 +1643,7 @@
   load(); resize(); paint();
   { const p = center(S.pos.c, S.pos.r); token.x = p.x; token.y = p.y; cam.x = p.x; cam.y = p.y; cam.z = IN3D ? 1.9 : innerWidth < 700 ? .9 : 1.25 }
   try { if (window.Bounties) { for (const m of Bounties.expire(S)) log(m); Bounties.place(S, world, G); save() } } catch (e) { }   /* v97.73 · bounties get their hex */
-  sqReveal(); hudSync(); requestAnimationFrame(frame); if (IN3D) start3d().catch(e => window.World3D.fail(e));
+  sqReveal(); setTimeout(bossGear, 1500); hudSync(); requestAnimationFrame(frame); if (IN3D) start3d().catch(e => window.World3D.fail(e));
   /* v98.340 · temporary save: the world map was left in the middle of a fight → open the same fight again at the saved moment (js/resume.js sets the flag) */
   try { if (sessionStorage.getItem('projectA.wmResume') === '1') { sessionStorage.removeItem('projectA.wmResume'); const rec = JSON.parse(localStorage.getItem('projectA.wmFight') || 'null'), sn = JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null');
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }

@@ -43,6 +43,8 @@
 | ไอคอนเครื่องประดับ 5 ชิ้น | `assets/cards/item/<key>.webp` · `fangCharm` จี้เขี้ยวหมาป่า · `owlPin` เข็มกลัดขนนกเค้า · `silkCord` สายรัดใยแมงมุม · `pearlBand` กำไลไข่มุก · `glowChain` สร้อยผลึกเรืองแสง | อีโมจิ 💍 | เหมือนเกราะ |
 | อาวุธ เกราะ เครื่องประดับ ของใช้ ชุด v98.1645 (28 ภาพ) | อาวุธ `assets/weapons/<key>.webp` · เกราะและเครื่องประดับ `assets/cards/item/<key>.webp` · prompt ครบ 7 ชีทใน `docs/PROMPTS-ITEM-SHEETS-TH.md` | ภาพของชนิดเดียวกัน / อีโมจิ | อาวุธ เกราะ เครื่องประดับ: วางไฟล์แล้วโรงตีเหล็กใช้เอง (`js/weapons.js`) · ของใช้ 4 ชิ้น: ลงทะเบียนใน manifest |
 | การ์ดต่อสู้ใหม่ 12 ใบ (v98.1645) | `assets/cards/skills/<id>.webp` 700×500 · `whirlpool` `rootLine` `shadowPierce` `iceRam` `boltRod` `vineLash` `guardCut` `plateCrack` `quickSlit` `fencerTouch` `logSplit` `spearLine` | ภาพวาดด้วยโค้ด | ลงทะเบียน `tactic-card-<id>` ใน manifest |
+| ของรางวัลบอส 12 ชิ้น และการ์ดดันเจี้ยน 4 ใบ (v98.1647) | อาวุธ `assets/weapons/<key>.webp` · เกราะและเครื่องประดับ `assets/cards/item/<key>.webp` · การ์ด `assets/cards/skills/<id>.webp` · prompt ใน `docs/PROMPTS-CARDS-BOSS-TH.md` | ภาพของชนิดเดียวกัน / อีโมจิ / ภาพวาดด้วยโค้ด | ไอเทม: วางไฟล์แล้วใช้เอง · การ์ด: ลงทะเบียน `tactic-card-<id>` |
+| อาวุธตอนถือในสนามรบ รายเล่ม | `assets/tactics/<key>.webp` โปร่งใส ตั้งตรง ขนาดกรอบเท่าภาพของชนิดเดียวกัน | ภาพของชนิดเดียวกัน | วางไฟล์แล้วใช้เอง (`weaponDef` ใน `js/town-battle.js`) |
 | NPC มิลและเคียร์ | เฟรมเดินในหมู่บ้านของ `mil` และ `kier` | โฟลเดอร์ของทั้งคู่มีท่ายืนสี่ทิศแล้ว | ตรวจ fallback เดินกับตัวละครจริงก่อนทำชุด |
 
 ## ตัวเลือก/ทีหลัง (เกมเล่นได้แล้ว ไม่บล็อก)

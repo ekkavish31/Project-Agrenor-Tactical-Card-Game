@@ -3,22 +3,22 @@
 > สร้างโดย `node tools/audit-cards.cjs --write` · 2026-12-25 · รายงานอย่างเดียว ไม่แก้ข้อมูลเกม · skill `.claude/skills/card-authoring/SKILL.md` · ✗ = ต้องแก้ · ⚠ = ผู้สร้าง/คนอ่านตัดสิน
 
 ## สรุป
-- การ์ด 131 (ต่อสู้ 121 · เดิน 10) · มีภาพจริง 119 · ไม่พบทางได้ 0 · มอนสเตอร์ 49 · ไอเทม 123
-- **✗ 0** · ⚠ 209
+- การ์ด 135 (ต่อสู้ 125 · เดิน 10) · มีภาพจริง 119 · ไม่พบทางได้ 0 · มอนสเตอร์ 49 · ไอเทม 124
+- **✗ 0** · ⚠ 179
 
 | หมวด | ✗ | ⚠ |
 |---|---|---|
 | C1 กติกาในสนาม | 0 | 0 |
 | C2 ชื่อการ์ด | 0 | 0 |
-| C3 ข้อความ/เรื่อง | 0 | 118 |
-| C4 ภาพการ์ด | 0 | 12 |
+| C3 ข้อความ/เรื่อง | 0 | 122 |
+| C4 ภาพการ์ด | 0 | 16 |
 | C5 ทางได้ | 0 | 0 |
 | C6 id ที่ไม่มีจริง | 0 | 0 |
 | M1 ชื่อมอนสเตอร์ | 0 | 0 |
-| M2 ภาพมอนสเตอร์ | 0 | 39 |
+| M2 ภาพมอนสเตอร์ | 0 | 0 |
 | M3 ที่เกิด | 0 | 0 |
 | I1 ชื่อไอเทม | 0 | 0 |
-| I2 เรื่องไอเทม | 0 | 40 |
+| I2 เรื่องไอเทม | 0 | 41 |
 | I3 ทางได้/ใช้ไอเทม | 0 | 0 |
 
 ## C · การ์ด (หนึ่งแถวต่อใบ)
@@ -147,6 +147,10 @@
 | `c:fencerTouch` | แทงแล้วเบี่ยง | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ร้านการ์ด |
 | `c:logSplit` | ผ่าลงกลางลำ | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ร้านการ์ด · ครูสอนท่า |
 | `c:spearLine` | หอกกันระยะ | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ร้านการ์ด · ครูสอนท่า |
+| `c:propRoot` | รากค้ำยัน | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ดันเจี้ยนเควสรอง |
+| `c:sackSwing` | เหวี่ยงกระสอบ | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ดันเจี้ยนเควสรอง |
+| `c:gateWave` | คลื่นประตูน้ำ | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ดันเจี้ยนเควสรอง |
+| `c:yardGust` | ลมกวาดลาน | ✓ | ✓ (t-) ไม่มี use | ✓ | โค้ด | ดันเจี้ยนเควสรอง |
 | `m:step` | ก้าวระวัง | ✓ | ✓ ไม่มี use | ✓ | final | สำรับเริ่มต้น |
 | `m:walk` | เดินหน้า | ✓ | ✓ ไม่มี use | ✓ | final | สำรับเริ่มต้น |
 | `m:run` | วิ่ง | ✓ | ✓ ไม่มี use | ✓ | final | สำรับเริ่มต้น |
@@ -161,55 +165,55 @@
 ## M · มอนสเตอร์ (js/town-battle.js MON)
 | id | ชื่อ | ภาพ | ถูกอ้างใน |
 |---|---|---|---|
-| `bandit` | โจรป่า | ✗ | js/adventure-data.js · js/battle-launcher.js · js/battle-portrait.js · js/battle-talk.js … |
-| `wolf` | หมาป่า | ✗ | js/adventure-data.js · js/auto-test.js · js/battle-portrait.js · js/battle-talk.js … |
-| `slime` | สไลม์แร่ | ✗ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/bounties.js … |
-| `kobold` | โคโบลด์ขุดแร่ | ✗ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/bounties.js … |
-| `golem` | โกเล็มหิน | ✗ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/endings.js … |
-| `bat` | ค้างคาวถ้ำ | ✗ | js/adventure-data.js · js/bounties.js · js/endings.js · js/monster-dex.js … |
-| `gull` | นกนางนวลยักษ์ | ✗ | js/adventure-data.js · js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `frostWolf` | หมาป่าน้ำแข็ง | ✗ | js/adventure-data.js · js/monster-dex.js · js/set-pieces.js · js/side-quests.js … |
-| `snowKobold` | โคโบลด์หิมะ | ✗ | js/adventure-data.js · js/monster-dex.js · js/set-pieces.js · js/side-quests.js … |
-| `yeti` | เยติ | ✗ | js/adventure-data.js · js/monster-dex.js · js/set-pieces.js · js/side-quests.js … |
-| `frostQueen` | ราชินีน้ำแข็ง | ✗ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/flat-battle.js … |
-| `shadowWolf` | หมาป่าเงา | ✗ | js/adventure-data.js · js/crossroads.js · js/monster-dex.js · js/town-battle.js … |
-| `goat` | แพะของปิ๊บ | โค้ด | js/code-monsters.js · js/interior.js · js/monster-dex.js · js/set-pieces.js … |
-| `pumpkin` | ฟักทองในไร่ | โค้ด | js/code-monsters.js · js/field-r18-layouts.js · js/monster-dex.js · js/story-quests.js … |
-| `pumpkinBoss` | บอสฟักทอง | โค้ด | js/battle-portrait.js · js/battle-talk.js · js/code-monsters.js · js/flat-battle.js … |
-| `pest` | ด้วงกินใบ | โค้ด | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `murk` | สัตว์ทมิฬ | โค้ด | js/code-monsters.js · js/crossroads.js · js/endings.js · js/flat-battle.js … |
-| `mipDark` | Mip (ติดรอยทมิฬ) | ✗ | js/monster-dex.js · js/set-pieces.js |
-| `alarmHorn` | แตรสัญญาณ | โค้ด | js/code-monsters.js · js/monster-dex.js · js/set-pieces.js · js/town-battle.js |
-| `byrexael` | มังกรดำจ้าววิญญาณ | โค้ด | js/battle-portrait.js · js/battle-talk.js · js/code-monsters.js · js/flat-battle.js … |
-| `soulCore` | แก่นตะกอนวิญญาณ | โค้ด | js/code-monsters.js · js/monster-dex.js · js/set-pieces.js |
-| `treant` | เจ้าไม้เฒ่า | ✗ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/monster-dex.js … |
-| `mineProp` | ไม้ค้ำเก่า | ✗ | js/monster-dex.js · js/set-pieces.js |
-| `oldRoot` | รากค้ำเพดาน | ✗ | js/monster-dex.js · js/set-pieces.js |
-| `hungerRoot` | ปมหิว | โค้ด | js/code-monsters.js · js/monster-dex.js · js/set-pieces.js |
-| `hunger` | ก้อนหิว | โค้ด | js/battle-portrait.js · js/battle-talk.js · js/code-monsters.js · js/endings.js … |
-| `soldier` | ทหารหลวง | ✗ | js/crossroads.js · js/monster-dex.js · js/tactics-core.js |
-| `nulethSoldier` | ทหารลาดตระเวนนูเลท | ✗ | js/monster-dex.js · js/realm-rules.js |
-| `blightWolf` | หมาป่าทมิฬ | ✗ | js/main-quests.js · js/monster-dex.js · js/set-pieces.js · js/world-map.js |
-| `blightBat` | ค้างคาวทมิฬ | ✗ | js/monster-dex.js · js/world-map.js |
-| `blightApe` | ลิงทมิฬ | ✗ | js/monster-dex.js · js/world-map.js |
-| `blightBeetle` | ด้วงทมิฬ | ✗ | js/crossroads.js · js/monster-dex.js · js/world-map.js |
-| `sporeCap` | เห็ดพิษเดิน | ✗ | js/monster-dex.js · js/set-pieces.js · js/tactic-fields.js · js/world-gen.js … |
-| `webSpinner` | แมงมุมป่า | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `rockApe` | ลิงขว้างหิน | ✗ | js/monster-dex.js · js/set-pieces.js · js/side-quests.js · js/tactic-fields.js … |
-| `forestBear` | หมีป่า | ✗ | js/monster-dex.js · js/side-quests.js · js/tactic-fields.js · js/world-gen.js … |
-| `charger` | หมูป่าพุ่งชน | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `iceStag` | กวางหิมะเขาน้ำแข็ง | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `swampCroc` | จระเข้บึง | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `thornHog` | เม่นหนามเหล็ก | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `leech` | ปลิงยักษ์ | ✗ | js/monster-dex.js · js/set-pieces.js · js/side-quests.js · js/tactic-fields.js … |
-| `sandCrab` | ปูก้ามยักษ์ | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `sandCentipede` | ตะขาบทราย | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `gladeStag` | เจ้าป่ากวางงาม | ✗ | js/monster-dex.js · js/world-map.js |
-| `bogMother` | แม่ปลิงบึง | ✗ | js/monster-dex.js · js/world-map.js |
-| `stoneScorpion` | แมงป่องหิน | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `wisp` | ไฟพราย | ✗ | js/adventure-data.js · js/monster-dex.js · js/tactic-fields.js · js/tactics-core.js … |
-| `snowOwl` | นกเค้าหิมะ | ✗ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
-| `dummy` | หุ่นฟาง | ✗ | js/monster-dex.js · js/set-pieces.js · js/tactics-core.js · js/village-ui.js |
+| `bandit` | โจรป่า | ไฟล์ | js/adventure-data.js · js/battle-launcher.js · js/battle-portrait.js · js/battle-talk.js … |
+| `wolf` | หมาป่า | ไฟล์ | js/adventure-data.js · js/auto-test.js · js/battle-portrait.js · js/battle-talk.js … |
+| `slime` | สไลม์แร่ | ไฟล์ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/bounties.js … |
+| `kobold` | โคโบลด์ขุดแร่ | ไฟล์ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/bounties.js … |
+| `golem` | โกเล็มหิน | ไฟล์ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/endings.js … |
+| `bat` | ค้างคาวถ้ำ | ไฟล์ | js/adventure-data.js · js/bounties.js · js/endings.js · js/monster-dex.js … |
+| `gull` | นกนางนวลยักษ์ | ไฟล์ | js/adventure-data.js · js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `frostWolf` | หมาป่าน้ำแข็ง | ไฟล์ | js/adventure-data.js · js/monster-dex.js · js/set-pieces.js · js/side-quests.js … |
+| `snowKobold` | โคโบลด์หิมะ | ไฟล์ | js/adventure-data.js · js/monster-dex.js · js/set-pieces.js · js/side-quests.js … |
+| `yeti` | เยติ | ไฟล์ | js/adventure-data.js · js/monster-dex.js · js/set-pieces.js · js/side-quests.js … |
+| `frostQueen` | ราชินีน้ำแข็ง | ไฟล์ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/flat-battle.js … |
+| `shadowWolf` | หมาป่าเงา | ไฟล์ | js/adventure-data.js · js/crossroads.js · js/monster-dex.js · js/town-battle.js … |
+| `goat` | แพะของปิ๊บ | ไฟล์ | js/code-monsters.js · js/interior.js · js/monster-dex.js · js/set-pieces.js … |
+| `pumpkin` | ฟักทองในไร่ | ไฟล์ | js/code-monsters.js · js/field-r18-layouts.js · js/monster-dex.js · js/story-quests.js … |
+| `pumpkinBoss` | บอสฟักทอง | ไฟล์ | js/battle-portrait.js · js/battle-talk.js · js/code-monsters.js · js/flat-battle.js … |
+| `pest` | ด้วงกินใบ | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `murk` | สัตว์ทมิฬ | ไฟล์ | js/code-monsters.js · js/crossroads.js · js/endings.js · js/flat-battle.js … |
+| `mipDark` | Mip (ติดรอยทมิฬ) | ไฟล์ | js/monster-dex.js · js/set-pieces.js |
+| `alarmHorn` | แตรสัญญาณ | ไฟล์ | js/code-monsters.js · js/monster-dex.js · js/set-pieces.js · js/town-battle.js |
+| `byrexael` | มังกรดำจ้าววิญญาณ | ไฟล์ | js/battle-portrait.js · js/battle-talk.js · js/code-monsters.js · js/flat-battle.js … |
+| `soulCore` | แก่นตะกอนวิญญาณ | ไฟล์ | js/code-monsters.js · js/monster-dex.js · js/set-pieces.js |
+| `treant` | เจ้าไม้เฒ่า | ไฟล์ | js/adventure-data.js · js/battle-portrait.js · js/battle-talk.js · js/monster-dex.js … |
+| `mineProp` | ไม้ค้ำเก่า | ไฟล์ | js/monster-dex.js · js/set-pieces.js |
+| `oldRoot` | รากค้ำเพดาน | ไฟล์ | js/monster-dex.js · js/set-pieces.js |
+| `hungerRoot` | ปมหิว | ไฟล์ | js/code-monsters.js · js/monster-dex.js · js/set-pieces.js |
+| `hunger` | ก้อนหิว | ไฟล์ | js/battle-portrait.js · js/battle-talk.js · js/code-monsters.js · js/endings.js … |
+| `soldier` | ทหารหลวง | ไฟล์ | js/crossroads.js · js/monster-dex.js · js/tactics-core.js |
+| `nulethSoldier` | ทหารลาดตระเวนนูเลท | ไฟล์ | js/monster-dex.js · js/realm-rules.js |
+| `blightWolf` | หมาป่าทมิฬ | ไฟล์ | js/main-quests.js · js/monster-dex.js · js/set-pieces.js · js/world-map.js |
+| `blightBat` | ค้างคาวทมิฬ | ไฟล์ | js/monster-dex.js · js/world-map.js |
+| `blightApe` | ลิงทมิฬ | ไฟล์ | js/monster-dex.js · js/world-map.js |
+| `blightBeetle` | ด้วงทมิฬ | ไฟล์ | js/crossroads.js · js/monster-dex.js · js/world-map.js |
+| `sporeCap` | เห็ดพิษเดิน | ไฟล์ | js/monster-dex.js · js/set-pieces.js · js/tactic-fields.js · js/world-gen.js … |
+| `webSpinner` | แมงมุมป่า | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `rockApe` | ลิงขว้างหิน | ไฟล์ | js/monster-dex.js · js/set-pieces.js · js/side-quests.js · js/tactic-fields.js … |
+| `forestBear` | หมีป่า | ไฟล์ | js/monster-dex.js · js/side-quests.js · js/tactic-fields.js · js/world-gen.js … |
+| `charger` | หมูป่าพุ่งชน | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `iceStag` | กวางหิมะเขาน้ำแข็ง | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `swampCroc` | จระเข้บึง | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `thornHog` | เม่นหนามเหล็ก | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `leech` | ปลิงยักษ์ | ไฟล์ | js/monster-dex.js · js/set-pieces.js · js/side-quests.js · js/tactic-fields.js … |
+| `sandCrab` | ปูก้ามยักษ์ | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `sandCentipede` | ตะขาบทราย | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `gladeStag` | เจ้าป่ากวางงาม | ไฟล์ | js/monster-dex.js · js/world-map.js |
+| `bogMother` | แม่ปลิงบึง | ไฟล์ | js/monster-dex.js · js/world-map.js |
+| `stoneScorpion` | แมงป่องหิน | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `wisp` | ไฟพราย | ไฟล์ | js/adventure-data.js · js/monster-dex.js · js/tactic-fields.js · js/tactics-core.js … |
+| `snowOwl` | นกเค้าหิมะ | ไฟล์ | js/monster-dex.js · js/tactic-fields.js · js/world-gen.js |
+| `dummy` | หุ่นฟาง | ไฟล์ | js/monster-dex.js · js/set-pieces.js · js/tactics-core.js · js/village-ui.js |
 
 ## I · ไอเทม (js/adventure-data.js)
 | กลุ่ม | id | ชื่อ | เรื่อง | ถูกอ้างใน |
@@ -295,6 +299,7 @@
 | ของขาย/วัตถุดิบ | `frostFang` | เขี้ยวน้ำแข็ง | ✓ | js/world-map.js |
 | ของขาย/วัตถุดิบ | `koboldLamp` | ตะเกียงโคโบลด์แตก | ✓ | js/world-map.js |
 | ของขาย/วัตถุดิบ | `yetiHorn` | เขาเยติ | ✓ | js/world-map.js |
+| ของขาย/วัตถุดิบ | `oldHeart` | แก่นไม้เฒ่า | — | js/boss-gear.js · js/progression.js |
 | ของขาย/วัตถุดิบ | `relic` | ตราประทับหัวหน้า | ✓ | js/world-map.js |
 | ของขาย/วัตถุดิบ | `mayaWolf` | ❖ เขี้ยวเรืองรอง | ✓ | js/adventure-data.js |
 | ของขาย/วัตถุดิบ | `mayaShadowWolf` | ❖ ขนเงาไม่สะท้อนแสง | ✓ | js/adventure-data.js |
@@ -448,6 +453,10 @@
 - ⚠ `c:fencerTouch` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
 - ⚠ `c:logSplit` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
 - ⚠ `c:spearLine` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
+- ⚠ `c:propRoot` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
+- ⚠ `c:sackSwing` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
+- ⚠ `c:gateWave` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
+- ⚠ `c:yardGust` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
 - ⚠ `m:step` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
 - ⚠ `m:walk` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
 - ⚠ `m:run` — มีเรื่องแต่ไม่มีบรรทัดกติกา (use) — ฉากได้การ์ดแสดงช่องกติกาว่าง · `js/card-lore.js`
@@ -472,47 +481,10 @@
 - ⚠ `c:fencerTouch` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-fencerTouch`
 - ⚠ `c:logSplit` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-logSplit`
 - ⚠ `c:spearLine` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-spearLine`
-
-### M2 ภาพมอนสเตอร์
-- ⚠ `bandit` — ไม่มีภาพ assets/enemies/bandit.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:32`
-- ⚠ `wolf` — ไม่มีภาพ assets/enemies/wolf.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:33`
-- ⚠ `slime` — ไม่มีภาพ assets/enemies/slime.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:34`
-- ⚠ `kobold` — ไม่มีภาพ assets/enemies/kobold.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:35`
-- ⚠ `golem` — ไม่มีภาพ assets/enemies/golem.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:36`
-- ⚠ `bat` — ไม่มีภาพ assets/enemies/bat.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:37`
-- ⚠ `gull` — ไม่มีภาพ assets/enemies/gull.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:38`
-- ⚠ `frostWolf` — ไม่มีภาพ assets/enemies/frost-wolf.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:40`
-- ⚠ `snowKobold` — ไม่มีภาพ assets/enemies/snow-kobold.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:41`
-- ⚠ `yeti` — ไม่มีภาพ assets/enemies/yeti.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:42`
-- ⚠ `frostQueen` — ไม่มีภาพ assets/enemies/frost-queen.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:43`
-- ⚠ `shadowWolf` — ไม่มีภาพ assets/enemies/shadow-wolf.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:44`
-- ⚠ `mipDark` — ไม่มีภาพ assets/enemies/mipDark.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:54`
-- ⚠ `treant` — ไม่มีภาพ assets/enemies/treant.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:58`
-- ⚠ `mineProp` — ไม่มีภาพ assets/enemies/mine-timber.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:59`
-- ⚠ `oldRoot` — ไม่มีภาพ assets/enemies/oldRoot.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:60`
-- ⚠ `soldier` — ไม่มีภาพ assets/enemies/soldier.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:64`
-- ⚠ `nulethSoldier` — ไม่มีภาพ assets/enemies/nulethSoldier.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:65`
-- ⚠ `blightWolf` — ไม่มีภาพ assets/enemies/blightWolf.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:68`
-- ⚠ `blightBat` — ไม่มีภาพ assets/enemies/blightBat.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:69`
-- ⚠ `blightApe` — ไม่มีภาพ assets/enemies/blightApe.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:70`
-- ⚠ `blightBeetle` — ไม่มีภาพ assets/enemies/blightBeetle.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:71`
-- ⚠ `sporeCap` — ไม่มีภาพ assets/enemies/sporeCap.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:72`
-- ⚠ `webSpinner` — ไม่มีภาพ assets/enemies/webSpinner.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:73`
-- ⚠ `rockApe` — ไม่มีภาพ assets/enemies/rockApe.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:74`
-- ⚠ `forestBear` — ไม่มีภาพ assets/enemies/forestBear.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:76`
-- ⚠ `charger` — ไม่มีภาพ assets/enemies/charger.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:77`
-- ⚠ `iceStag` — ไม่มีภาพ assets/enemies/iceStag.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:78`
-- ⚠ `swampCroc` — ไม่มีภาพ assets/enemies/swampCroc.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:79`
-- ⚠ `thornHog` — ไม่มีภาพ assets/enemies/thornHog.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:81`
-- ⚠ `leech` — ไม่มีภาพ assets/enemies/leech.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:82`
-- ⚠ `sandCrab` — ไม่มีภาพ assets/enemies/sandCrab.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:83`
-- ⚠ `sandCentipede` — ไม่มีภาพ assets/enemies/sandCentipede.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:84`
-- ⚠ `gladeStag` — ไม่มีภาพ assets/enemies/gladeStag.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:86`
-- ⚠ `bogMother` — ไม่มีภาพ assets/enemies/bogMother.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:87`
-- ⚠ `stoneScorpion` — ไม่มีภาพ assets/enemies/stoneScorpion.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:88`
-- ⚠ `wisp` — ไม่มีภาพ assets/enemies/wisp.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:89`
-- ⚠ `snowOwl` — ไม่มีภาพ assets/enemies/snowOwl.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:90`
-- ⚠ `dummy` — ไม่มีภาพ assets/enemies/../scarecrow.webp และไม่มีภาพวาดด้วยโค้ด · `js/town-battle.js:91`
+- ⚠ `c:propRoot` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-propRoot`
+- ⚠ `c:sackSwing` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-sackSwing`
+- ⚠ `c:gateWave` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-gateWave`
+- ⚠ `c:yardGust` — ไม่มีภาพการ์ด — ใช้ภาพแทนที่วาดด้วยโค้ด (js/code-card-art.js) · `manifest tactic-card-yardGust`
 
 ### I2 เรื่องไอเทม
 - ⚠ `CONSUMABLES:antiShock` — ไม่มีเรื่องในสมุด (js/card-lore.js "c-antiShock") · `js/adventure-data.js:30`
@@ -555,6 +527,7 @@
 - ⚠ `GOODS:scorpionTail` — ไม่มีเรื่องในสมุด (js/card-lore.js "g-scorpionTail") · `js/adventure-data.js:75`
 - ⚠ `GOODS:wispAsh` — ไม่มีเรื่องในสมุด (js/card-lore.js "g-wispAsh") · `js/adventure-data.js:76`
 - ⚠ `GOODS:owlFeather` — ไม่มีเรื่องในสมุด (js/card-lore.js "g-owlFeather") · `js/adventure-data.js:77`
+- ⚠ `GOODS:oldHeart` — ไม่มีเรื่องในสมุด (js/card-lore.js "g-oldHeart") · `js/adventure-data.js:82`
 
 ## ⏸ ยังไม่ได้ตรวจ / ตรวจไม่ได้ด้วยเครื่องมือนี้
 - ทางได้แบบไดนามิก (ร้านสุ่มรายวัน · CardForge รางวัล · ของที่ประกอบ id จากตัวแปร) — C5/I3 "ไม่พบ" ต้องอ่านโค้ดยืนยันก่อนสรุปว่าได้ไม่ได้
