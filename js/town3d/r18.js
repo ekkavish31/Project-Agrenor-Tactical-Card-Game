@@ -9,7 +9,7 @@
 import { thinFoliage } from './scene.js';
 import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
-import { realmLook, groundShader, lotMasks, layYards, plantWild } from './realm-ground.js';   // the other towns' own ground and plants
+import { realmLook, groundShader, lotMasks, layYards, plantWild, isWorn, courtDist } from './realm-ground.js';   // the other towns' own ground and plants
 import { isFlora, floraMaterial, gardener } from './flora3d.js';   // the modelled plants
 import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
@@ -109,14 +109,14 @@ const gravelLots=L.lots.flatMap(f=>[f,...(f.apron?[{...f.apron,ax:f.ax}]:[])]).f
 const dirtSegs=[];for(const o of L.roads)if(o.type==='dirt'){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1);for(let i=1;i<q.length;i++)dirtSegs.push([q[i-1],q[i],o.w/2])}
 const SPAN=2*L.half,MN=low?1024:2048;let md=new Uint8Array(MN*MN*4).fill(255);
 const lay=(ch,x0,x1,z0,z1,fn)=>{const c=v=>Math.max(0,Math.min(MN-1,Math.floor((v/SPAN+.5)*MN)));for(let j=c(z0-1);j<=c(z1+1);j++)for(let i=c(x0-1);i<=c(x1+1);i++){const k=(j*MN+i)*4+ch,d=Math.max(0,Math.min(255,(fn(((i+.5)/MN-.5)*SPAN,((j+.5)/MN-.5)*SPAN)+1.6)*100));if(d<md[k])md[k]=d}};
-const layBox=(ch,f)=>{const [u,v]=f.ax,[a,b]=f.h,[cx,cz]=f.c,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b;lay(ch,cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>Math.max(Math.abs((x-cx)*u[0]+(z-cz)*u[1])-a,Math.abs((x-cx)*v[0]+(z-cz)*v[1])-b))};
+const layBox=(ch,f)=>{const [u,v]=f.ax,[a,b]=f.h,[cx,cz]=f.c,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b;if(isWorn(f)){lay(ch,cx-ex-2,cx+ex+2,cz-ez-2,cz+ez+2,(x,z)=>courtDist(f,x,z));return}lay(ch,cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>Math.max(Math.abs((x-cx)*u[0]+(z-cz)*u[1])-a,Math.abs((x-cx)*v[0]+(z-cz)*v[1])-b))};
 for(const f of L.fields)if(!f.tiles)layBox(0,f);for(const f of L.lots)if(f.surf==='earth')layBox(1,f);for(const f of gravelLots)layBox(2,f);
 for(const [a,b,w] of dirtSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(3,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const masks=new THREE.DataTexture(md,MN,MN,THREE.RGBAFormat);masks.magFilter=masks.minFilter=THREE.LinearFilter;masks.needsUpdate=true;
 let lots2=null;if(LOOK){md=new Uint8Array(MN*MN*4).fill(255);lotMasks(L,layBox);
  if(LOOK.land==='snow')for(const o of L.roads){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1),w=o.w/2;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;lay(2,Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}}
  lots2=new THREE.DataTexture(md,MN,MN,THREE.RGBAFormat);lots2.magFilter=lots2.minFilter=THREE.LinearFilter;lots2.needsUpdate=true}
-const REALM=LOOK?groundShader(LOOK):{head:'',body:''};
+const REALM=LOOK?groundShader(LOOK):{head:'',body:'',yard:()=>''};
 const ff=L.fields.find(f=>f.fallow&&!f.tiles),fallow=ff?new THREE.Vector4(ff.c[0],ff.c[1],Math.abs(ff.ax[0][0])*ff.h[0]+Math.abs(ff.ax[1][0])*ff.h[1]+.6,Math.abs(ff.ax[0][1])*ff.h[0]+Math.abs(ff.ax[1][1])*ff.h[1]+.6):new THREE.Vector4(0,0,-1,-1);
 const gmat=ground.material;
 gmat.onBeforeCompile=sh=>{
@@ -142,12 +142,12 @@ gmat.onBeforeCompile=sh=>{
  if(D.r<.55){float fmask=1.-smoothstep(-.40,.28,D.r+(med-.5)*.42);
   if(abs(wp.x-fallow.x)<fallow.z&&abs(wp.y-fallow.y)<fallow.w)fmask*=smoothstep(.50,.66,nn(wp*.42+7.))*.8;   // grass has taken most of the old rows
   result=mix(gr,dt*vec3(.66,.52,.38)*mix(.80,1.1,broad),fmask);}
- if(D.g<.2){float ed=D.g+(med-.50)*.24;vec3 dirtLot=mix(dt,texture2D(g4,q/2.7).rgb,.20)*vec3(.96,.86,.72)*mix(.76,1.11,broad);
+ if(D.g<.2){float ed=D.g+(med-.50)*.24;vec3 dirtLot=mix(dt,texture2D(g4,q/2.7).rgb,.20)*vec3(.96,.86,.72)*mix(.76,1.11,broad);${REALM.yard('dirtLot')}
   result=mix(result,dirtLot*clamp(baseLum/.19,.68,1.25),(1.-smoothstep(-.42,.18,ed))*.87);}
  float gravelD=D.b,laneD=D.a;
  float fine=nn(wp*9.),grit=nn(wp*21.);
  vec3 crushed=mix(dt*vec3(1.02,.93,.80),vec3(.40,.355,.275),.55)*mix(.66,1.22,grit)*mix(.86,1.12,fine)*mix(.9,1.08,broad);
-${REALM.body}
+${REALM.body}${REALM.yard('crushed')}
  result=mix(result,crushed,1.-smoothstep(-.35,.10,gravelD+(med-.5)*.35));
  float lane=1.-smoothstep(-.45,.22,laneD+(med-.5)*.75+(fine-.5)*.22);
  float track=smoothstep(.34,.05,abs(laneD+.72));
@@ -436,7 +436,7 @@ if(L.farm?.state==='wild'){const [[X0,Z0],[X1,Z1]]=L.farm.fence;for(let k=0;k<52
 greenGeo.mesh(plantMat,'r18-green',false);flowerGeo.mesh(plantMat,'r18-flowers',false);
 // ---- small stones: bed rims, gravel lots, lanes
 const pebbles=[...borderStones,...extraStones];
-for(const f of gravelLots){const [a,b]=f.h,[u,v]=f.ax;for(let i=0;i<a*b*28*KEEP;i++){const x=rand(-a,a),z=rand(-b,b),X=f.c[0]+u[0]*x+v[0]*z,Z=f.c[1]+u[1]*x+v[1]*z;if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.03))pebbles.push([X,Z,rand(.035,.085),rand(.7,1.3)])}}
+for(const f of gravelLots){const [a,b]=f.h,[u,v]=f.ax;const worn=isWorn(f),A=a+(worn?2:0),B=b+(worn?2:0);for(let i=0;i<a*b*28*KEEP;i++){const x=rand(-A,A),z=rand(-B,B),X=f.c[0]+u[0]*x+v[0]*z,Z=f.c[1]+u[1]*x+v[1]*z,e=worn?courtDist(f,X,Z):-1;if(e>.5)continue;if(worn&&e>-1&&i%5===0&&roadDist(X,Z)>.4&&!blockers.hit(X,Z,.2)){pebbles.push([X,Z,rand(.08,.2),rand(.7,1.3)]);continue}if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.03))pebbles.push([X,Z,rand(.035,.085),rand(.7,1.3)])}}
 for(const [a,b,w] of dirtSegs){const n=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let i=0;i<n*5*KEEP;i++){const t=rnd(),off=(rnd()<.5?-1:1)*w*Math.sqrt(rand(.25,1.35)),X=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/n*off,Z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/n*off;if(roadDist(X,Z)>.05&&!blockers.hit(X,Z,.05))pebbles.push([X,Z,rand(.03,.11),rand(.6,1.3)])}}
 {const cells=new Map(),geo=new THREE.DodecahedronGeometry(1,0),mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),d=new THREE.Object3D(),tones=[0x908066,0xada18a,0x79796a,0x9e987d].map(c=>new THREE.Color(c));
  for(const p of pebbles){const k=Math.floor(p[0]/24)*1000+Math.floor(p[1]/24);(cells.get(k)||cells.set(k,[]).get(k)).push(p)}
