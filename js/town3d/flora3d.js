@@ -61,7 +61,7 @@ export function floraModels(look) {
 }
 /** the ground's gardener: what to plant, and the list of what was planted (r18.js draws it, one instanced mesh per model and 24 m) */
 export function gardener(MODELS, look, rnd) {
-  const id = look?.id || 'fernvale', on = !!MODELS['flora-grass-blue'] || !!MODELS['flora-daisy'], put = [], choose = a => a[Math.floor(rnd() * a.length)], have = a => a.filter(n => MODELS[n]);
+  const id = look?.id || 'fernvale', on = list(BEDS[id].join(' ')).some(n => MODELS[n]), put = [], choose = a => a[Math.floor(rnd() * a.length)], have = a => a.filter(n => MODELS[n]);
   const rows = BEDS[id].map(r => have(list(r))), water = have((WATER[id] || []).map(n => 'flora-' + n)), wild = have(SHRUBS[id].wild);
   const small = n => /^flora-/.test(n) && !SHRUBS[id].wild.includes(n) && !/pampas|sunflower|cattail|fern-tall/.test(n);
   return { on, put, water, more: on ? MORE[id] : [], shrub: () => choose(wild), of: kind => { const l = on && KIND[kind] ? have(KIND[kind]) : []; return l.length ? choose(l) : null }, row: k => rows[k].length ? choose(rows[k]) : null,
