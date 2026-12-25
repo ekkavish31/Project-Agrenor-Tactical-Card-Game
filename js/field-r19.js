@@ -9,6 +9,7 @@ import { sculptPieces, clayUrl } from './town3d/clay-sculpt.js';
 import { isFlora, floraMaterial, FIELD } from './town3d/flora3d.js';
 import { makeProps } from './field-r18-props.js';
 import { makeKit } from './field-r19-kit.js';
+import { makeLands, OWN_MODELS } from './field-r19-lands.js';
 
 const T = window.FieldR19, API = window.FieldR18, { THREE, GLTFLoader } = window.THREE3;
 const HW = 28 * window.FIELD_K, CELL = 1.592, P = HW * Math.SQRT2 / CELL, R = T.map.R, EDGE = (R + .5) * CELL, OUT = 10;
@@ -89,8 +90,8 @@ async function groundMat() {
 
 /* ---------- building ---------- */
 const things = [];   /* town models and single sculptures: { o, far } */
-let PR, KIT, MODELS;
-function place(o, x, z, { id = NOID, y, turn = 0, size = 1, far = false, shade } = {}) { const g = new THREE.Group(); o.scale.multiplyScalar(size); o.rotation.y += turn; g.add(o); g.position.set(x, y ?? H(x, z), z); g.traverse(q => { if (q.isMesh) { q.userData.id = id; if (shade) { q.material = q.material.clone(); q.material.color.multiply(col(shade)) } } }); root.add(g); things.push({ o: g, far, x, z }); return g }
+let PR, KIT, LANDS, MODELS;
+function place(o, x, z, { id = NOID, y, turn = 0, size = 1, far = false, shade } = {}) { const g = new THREE.Group(); o.scale.multiplyScalar(size); o.rotation.y += turn; g.add(o); g.position.set(x, y ?? H(x, z), z); g.traverse(q => { if (q.isMesh) { q.userData.id = id; if (shade) { q.material = q.material.clone(); q.material.color.multiply(Array.isArray(shade) ? new THREE.Color(...shade) : col(shade)) } } }); root.add(g); things.push({ o: g, far, x, z }); return g }
 const model = n => { if (!MODELS[n]) throw Error('missing ' + n); return MODELS[n].clone() };
 
 function terrain(mat) {
@@ -111,6 +112,7 @@ function edges() {
     for (const [a, b] of N4) { const ex = cx(u) + a * CELL / 2, ez = cx(v) + b * CELL / 2, L = topAt(u, v, ex, ez), n = topAt(u + a, v + b, ex, ez), D = L - n; if (D <= .06) continue; const o = near(u + a, v + b), tx = -b, tz = a, yaw = Math.atan2(-tz, tx), y0 = n * LV;
       if (o.water || o.mat === 2) { if (c.mat > 2 || L > .6) { let s = -CELL / 2; while (s < CELL / 2 - .1) { const w = rr(.2, .34), m = s + w; put('block', [ex - a * .12 + tx * m, (y0 + L * LV) / 2, ez - b * .12 + tz * m], [w * 1.05, D * LV * .52, .24], [0, yaw + rr(-.1, .1), 0], tone(), id); s += 2 * w } } else for (let i = 0; i < 4; i++) { if (rnd() < .4) continue; const m = rr(-.75, .75), q = rr(.09, .24); put('rock', [ex + a * rr(-.12, .16) + tx * m, WET * LV + rr(-.1, .06), ez + b * rr(-.12, .16) + tz * m], [q * 1.25, q * .8, q], [0, rr(0, 3), 0], tone(.86), NOID) } continue }
       if (D < .8) { for (let i = 0; i < 3; i++) { if (rnd() < .45) continue; const m = rr(-.72, .72), q = rr(.08, .20); put('rock', [ex + a * .02 + tx * m, y0 + q * .3, ez + b * .02 + tz * m], [q * 1.3, q * .8, q], [0, rr(0, 3), 0], tone(.95), id) } continue }
+      if (T.face && c.mat < 3 && D >= .8) { LANDS.cliff(T.face, { ex, ez, a, b, tx, tz, yaw, y0, h: D * LV, half: CELL / 2, id, none: NOID }); continue }   /* a random field: the rock of its land */
       if (D > 1.2 && !ashlar(c)) { const top = D * LV; let s = -CELL / 2 + rr(-.1, .05); while (s < CELL / 2 - .12) { const w = rr(.26, .46), m = min(CELL / 2, s + w), hh = top * rr(.80, 1.03), two = hh > 1 && rnd() < .55, cut = two ? hh * rr(.45, .62) : hh, base = (q, r0) => [ex - a * q + tx * m, y0 + r0, ez - b * q + tz * m];
           put(rnd() < .5 ? 'block' : 'rock', base(.13, cut / 2 - .06), [w * 1.16, cut / 2 * 1.08, rr(.26, .34)], [rr(-.08, .08), yaw + rr(-.28, .28), rr(-.09, .09)], tone(.92), id); if (two) put('rock', base(.26, (cut + hh) / 2), [w * rr(.95, 1.15), (hh - cut) / 2 * 1.2, rr(.24, .32)], [rr(-.1, .1), yaw + rr(-.35, .35), rr(-.1, .1)], tone(1.03), id); s += w * 1.72 }
         for (let i = 0; i < 3; i++) { const m = rr(-.75, .75), q = rr(.09, .24); put('rock', [ex + a * rr(.02, .2) + tx * m, y0 + q * .4, ez + b * rr(.02, .2) + tz * m], [q * 1.2, q, q], [0, rr(0, 3), 0], tone(.9), NOID) }
@@ -171,13 +173,16 @@ const landOf = () => FIELD[T.snow ? 'snow' : T.far] || FIELD.pines, shrub = s =>
 const infield = c => { const l = c.prop === 'pine' ? (T.far === 'snow' ? INFIELD.snowpine : INFIELD.pine) : c.prop === 'deadtree' ? [['farm-snag', .92]] : INFIELD.tree[T.far] || INFIELD.tree.meadow; return l[floor(c.seed * 997) % l.length] };
 /* what a small stone cell shows, by land */
 const LITTER = { forest: ['rock', 'rock', 'mushrooms', 'farm-log', 'farm-stump'], swamp: ['rock', 'farm-log', 'farm-stump', 'rock'], grass: ['rock', 'rock', 'farm-stump'] }, litter = c => { const l = LITTER[T.land] || ['rock']; return l[floor(c.seed * 997) % l.length] };
+/* a land's own thing on a closed cell (js/field-r19-lands.js), or null for the plain stone */
+const ownThing = c => { if (!T.auto) return null; const l = c.prop === 'rock' || c.prop === 'cactus' && T.land === 'sand' ? T.things : c.prop === 'boulder' ? T.big : null, k = l && l[floor(c.seed * 991) % l.length]; return k && k !== 'rock' ? k : null };
 const HOUSES = ['building-house-tall-half', 'building-cottage-timber', 'building-bakery-a'];
 
 async function build() {
   const used = new Set([...CELLS.values()].map(c => c.prop).filter(Boolean)), need = new Set(), want = (...a) => a.forEach(n => need.add(n));
   if (T.snow) want(...FIELD.snow.bush);
-  const COVER = T.cover; if (COVER === 'grass' || COVER === 'fern') want('plant-tall-grass', 'plant-bush');
+  const COVER = T.cover; if (COVER === 'grass' || COVER === 'fern' || COVER === 'drift') want('plant-tall-grass', 'plant-bush');
   if (T.auto) for (const c of CELLS.values()) { if (['tree', 'pine', 'deadtree'].includes(c.prop)) want(infield(c)[0]); else if (c.prop === 'rock' && litter(c).startsWith('farm')) want(litter(c)); else if (c.prop === 'wagon') want('street-cart'); else if (c.prop === 'fallentree') want('farm-log', 'farm-branches'); else if (c.prop === 'bush') want('plant-bush', 'plant-bush-flowers', shrub(c.seed)); else if (c.prop === 'tuft') want(blooms(c.seed)); else if (c.prop === 'fence') want('wall-fence-picket') }
+  for (const c of CELLS.values()) { const k = ownThing(c); if (k && OWN_MODELS[k]) want(...OWN_MODELS[k]) } for (const [n] of T.yonder || []) want(n);
   if (used.has('crates')) want('hero-crate-stack', 'hero-crate'); if (used.has('barrel')) want('hero-barrel'); if (used.has('sacks')) want('kit-flour-sacks'); if (used.has('cart')) want('street-wheelbarrow'); if (used.has('hay')) want('street-hay-bales'); if (used.has('lamp')) want('kit-street-lamp'); if (used.has('well')) want('street-well'); if (used.has('bench')) want('street-bench'); if (used.has('flowerbox')) want('garden-flower-box'); if (used.has('vegstand')) want('market-stall-produce'); if (used.has('stallR') || used.has('stallB')) want('shop-display-table', 'shop-basket', 'hero-crate');
   if (TREES[T.far]) TREES[T.far].forEach(t => want(t[0])), want('plant-bush', 'plant-bush-flowers'); if (T.far === 'houses') want(...HOUSES); if (T.yard) want('war-archery-target', 'hero-weapon-rack', 'war-training-dummy'); for (const d of T.decor || []) want(d[0]); if (T.pillar === 'hut') want('farm-log', 'farm-stump'); if (TREES[T.far] && T.far !== 'houses') want('farm-log', 'farm-stump'); if (T.id === 'campDefense') want('hero-crate', 'hero-barrel', 'street-woodpile');
   THREE.DefaultLoadingManager.setURLModifier(u => /r18-atlas\/\w+\.png$/.test(u) ? u.replace(/\.png$/, '.webp') : u);
@@ -185,7 +190,7 @@ async function build() {
   const [paint, relief, rough, glowT, leafs, rockT] = await Promise.all([...[['paint', 1], ['relief'], ['roughness'], ['glow', 1], ['foliage', 1]].map(([n, s]) => tex(DIR + 'r18-atlas/' + n + '.webp', !!s)), GT('mountain-rock')]);
   const seen = new Set(); for (const [nm, m] of Object.entries(MODELS)) m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const q = o.material; if (seen.has(q)) return; seen.add(q); if (isFlora(q)) return void floraMaterial(THREE, q); if (/foliage/.test(q.name)) { q.map = leafs; q.roughness = 1; q.color.setRGB(1.5, 1.42, 1.08); clayLeaves(THREE, q); q.alphaToCoverage = false; q.userData.leaf = true } else { q.map = paint; q.normalMap = relief; q.normalScale?.set(.68, .68); q.roughnessMap = rough; q.emissiveMap = glowT; q.emissiveIntensity = T.light === 'night' ? 1.5 : .2; q.roughness = max(.9, q.roughness); q.metalness = 0; clayWalls(THREE, q, { lean: 0 }) } q.needsUpdate = true });
   sculptPieces(THREE, MODELS);   /* R20: what the town has as sculpted clay is the same model here */
-  PR = makeProps(THREE, 4102); KIT = makeKit(THREE, PR, { rock: rockT }); KIT.rock.moss.value.set(T.moss[0]); KIT.rock.mossK.value = T.moss[1];
+  PR = makeProps(THREE, 4102); KIT = makeKit(THREE, PR, { rock: rockT }); KIT.rock.moss.value.set(T.moss[0]); KIT.rock.mossK.value = T.moss[1]; LANDS = makeLands(THREE, PR, KIT, { tone, model, place, land: T });
   const { rr, rnd, reseed, cover } = PR, { put } = KIT; reseed(R * 7 + T.id.length);
   terrain(await groundMat()); if (T.paved) paving(); edges(); if (T.auto) await waters();
   const linked = (c, same) => N4.filter(([a, b]) => { const n = at(c.u + a, c.v + b); return n && same(n) });
@@ -194,6 +199,7 @@ async function build() {
   for (const c of CELLS.values()) { const x = cx(c.u), z = cx(c.v), y = c.level * LV, id = idOf(c.u, c.v, 1), s = c.seed, sp = { id, y, turn: 0, size: 1 };
     if (c.mat === 2) bridge(c, x, z, idOf(c.u, c.v)); else if (isPlank(c)) KIT.boards(x, z, CELL / 2, y - .01, true, idOf(c.u, c.v), T.yard ? .92 : 1);
     if (c.ch === 'o') { if (at(c.u - 1, c.v)?.ch !== 'o' && at(c.u, c.v - 1)?.ch !== 'o') millstone(x + CELL / 2, y, z + CELL / 2, id) }
+    else if (ownThing(c)) LANDS.thing(ownThing(c), x, y, z, id, s, sp, k => linked(c, n => ownThing(n) === k));
     else if (c.prop === 'boulder') { reseed(1 + s * 1e5); const big = rr(.52, .66); put('rock', [x + rr(-.1, .1), y + big * .42, z + rr(-.1, .1)], [big * rr(.98, 1.14), big * rr(.74, 1.0), big * rr(.92, 1.08)], [rr(-.12, .12), rr(0, TAU), rr(-.12, .12)], tone(), id);
       for (let i = 0; i < 3; i++) { const a = rr(0, TAU), q = rr(.16, .30); put('rock', [x + cos(a) * .58, y + q * .42, z + sin(a) * .58], [q * 1.15, q * .9, q], [0, rr(0, TAU), 0], tone(), id) } for (const [a, b] of [[1, 0], [0, 1]]) { const n = at(c.u + a, c.v + b); if (n && (n.prop === 'boulder' || n.level > c.level + 1)) { const q = rr(.36, .48); put('rock', [x + a * CELL * .5, y + q * .5, z + b * CELL * .5], [q * 1.1, q * rr(.8, 1.05), q * 1.05], [0, rr(0, TAU), 0], tone(), id) } } }
     else if (c.prop === 'barricade') { const run = linked(c, n => n.prop === 'barricade'), hold = linked(c, n => !walk(n) && n.prop !== 'barricade' && n.prop !== 'tent'); KIT.palisade(x, z, CELL / 2, run.length ? run : hold.length ? [hold[0], hold[0].map(q => -q)] : [], H, id, { h: T.yard ? .92 : 1.12 }) }
@@ -257,6 +263,8 @@ async function build() {
     for (const o of [-.92, .92]) slab(o, 1.1, .13, 1.12, .16, KIT.WOOD[2], .1); slab(0, 2.26, 1.14, .15, .18, KIT.WOOD[2], .1); const q = put; q('rock', [x + tx * .5 - a * .24, y + 1.0, z + tz * .5 - b * .24], [.06, .06, .06], [0, 0, 0], col('#c9a24a').toArray(), id);
   }
   function growth(c, x, y, z, id, s) {
+    if (COVER === 'reeds') return LANDS.reeds(x, y, z, id, s);
+    if (COVER === 'drift') { for (let i = 0; i < 4; i++) { const a = i * 1.7 + s * 6, q = rr(.34, .52); put('rock', [x + cos(a) * .36, y + q * .34, z + sin(a) * .36], [q * 1.25, q * .8, q * 1.1], [rr(-.12, .12), rr(0, 3), rr(-.12, .12)], col('#f4f8fd').toArray(), id) } place(model('plant-tall-grass'), x, z, { id, y, turn: s * 6, size: .85, shade: T.leaf }); return }   /* snow heaped over dry stalks: cover in the snow */
     if (COVER === 'mushrooms') { place(KIT.mushrooms(s), x, z, { id, y, size: 1.05 }); put('rock', [x - .35, y + .14, z - .3], [.34, .26, .28], [0, s * 6, 0], tone(), id) } else if (COVER === 'shards') { for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 6, q = rr(.17, .36); put('rock', [x + cos(a) * .36, y + q * .7, z + sin(a) * .36], [q * .72, q * 1.35, q * .7], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(1.05), id) } }
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
@@ -279,7 +287,9 @@ function rim() {
 }
 /* beyond the field · far things show only while they are behind it, so nothing tall ever stands between the player and the fight */
 function outskirts() {
-  const { rr, rnd, reseed, pick } = PR, far = (o, x, z, opt) => place(o, x, z, { far: true, ...opt }); reseed(91);
+  const { rr, rnd, reseed, pick } = PR, far = (o, x, z, opt) => place(o, x, z, { far: true, ...opt });
+  (T.yonder || []).forEach(([n, size], i) => { reseed(700 + i + round(at(0, 0).seed * 999)); const t = rr(-.7, .7) * EDGE, d = EDGE + 2.3, [x, z] = [[t, -d], [-d, t], [d, t], [t, d]][floor(rnd() * 4)]; far(model(n), x, z, { turn: rr(0, 6.28), size }) });   /* what travellers left beyond the field */
+  reseed(91);
   if (T.far === 'houses') { let i = 0; const D = EDGE + 3.9; for (let side = 0; side < 4; side++) for (const t of R > 5 ? [-.62, .06, .72] : [-.55, .5]) { const a = side * Math.PI / 2, lx = t * EDGE, x = side === 0 ? lx : side === 1 ? D : side === 2 ? -lx : -D, z = side === 0 ? -D : side === 1 ? lx : side === 2 ? D : -lx, n = HOUSES[i++ % HOUSES.length], door = n === 'building-house-tall-half' ? -Math.PI / 2 : 0; far(model(n), x, z, { y: 0, turn: -a + door, size: .86 }); if (NIGHT) { const g = side === 0 ? [x, z + 3.6] : side === 1 ? [x - 3.6, z] : side === 2 ? [x, z - 3.6] : [x + 3.6, z]; if (i % 2) glow(g[0], 2, g[1], 'warm', .7) } } }
   const set = TREES[T.far]; if (set?.length) { let n = 0; for (let k = 0; k < 400 && n < (T.far === 'forest' ? 54 : T.far === 'houses' ? 12 : 36); k++) { const x = rr(-EDGE - 8, EDGE + 8), z = rr(-EDGE - 8, EDGE + 8), o = max(abs(x), abs(z)) - EDGE; if (o < (T.far === 'houses' ? 7.6 : 1.1) || o > 7 || things.some(t => t.far && hypot(t.x - x, t.z - z) < (T.far === 'forest' ? 2.3 : 2.9))) continue; const [m, s] = pick(set); far(model(m), x, z, { turn: rr(0, TAU), size: s * rr(.8, 1.12), shade: NIGHT ? 0xb8c4d8 : undefined }); n++ }
     for (let k = 0; k < 46; k++) { const x = rr(-EDGE - 7, EDGE + 7), z = rr(-EDGE - 7, EDGE + 7), o = max(abs(x), abs(z)) - EDGE; if (o < .9 || o > 7 || T.cliff === 'ashlar' && near(round(x / CELL), round(z / CELL)).level > 1) continue; place(MODELS[rnd() < .35 ? 'plant-bush-flowers' : 'plant-bush'].clone(), x, z, { turn: rr(0, 6), size: rr(.36, .62), far: o < 2.2 }) } }
