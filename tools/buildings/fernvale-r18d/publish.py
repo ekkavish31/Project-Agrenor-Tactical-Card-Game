@@ -77,6 +77,8 @@ if __name__=='__main__':
   names|={o['model'] for k in('buildings','props','trees') for o in L[k] if o.get('model')}
   json.dump(L,open(f'{ROOT}/js/town3d/layouts/fernvale-r18-{st}.json','w'),separators=(',',':'),ensure_ascii=False)
  names|={'plant-bush','plant-bush-flowers',*CROPS};todo=[n for n in sys.argv[1:]] or sorted(names)
+ if not sys.argv[1:]:   # newer than the review town since 25 Dec 2026: trees (trees.py) and plants (tools/buildings/flora-r20)
+  sys.path.insert(0,ROOT+'/tools/buildings/flora-r20');from species import SPECIES;todo=[n for n in todo if n not in SPECIES and not n.startswith('tree-')]
  with ProcessPoolExecutor() as ex:R=list(ex.map(pack,todo))
  t=[sum(r[i] for r in R)/1e6 for i in(1,2,3,4)];print(len(R),'models · gz %.1f → %.1f MB · unpacked %.1f → %.1f MB'%tuple(t))
  if 'AGRENOR_MODELS' not in os.environ:   # foliage.webp is made by tools/buildings/foliage-r20/atlas.py since 25 Dec 2026, not from the review's picture

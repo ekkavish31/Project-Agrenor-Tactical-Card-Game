@@ -6,7 +6,7 @@ import { loadModels } from './town3d/scene.js';
 import { texture3d } from './town3d/fetch3d.js';
 import { clayWalls, clayLeaves } from './town3d/clay.js';
 import { sculptPieces, clayUrl } from './town3d/clay-sculpt.js';
-import { isFlora, floraMaterial, FIELD } from './town3d/flora3d.js';
+import { isFlora, floraMaterial, FIELD_PLANTS } from './town3d/flora3d.js';
 import { makeProps } from './field-r18-props.js';
 import { makeKit } from './field-r19-kit.js';
 import { makeLands, OWN_MODELS } from './field-r19-lands.js';
@@ -169,7 +169,7 @@ function paving() {
 const TREES = { meadow: [['tree-oak', .5], ['tree-broadleaf', .5], ['tree-round', .52], ['tree-birch', .5]], swamp: [['farm-snag', .95], ['farm-snag', .8], ['tree-oak', .5], ['tree-cypress', .6]], snow: [['tree-snow-pine', .6], ['tree-snow-spruce', .54], ['tree-pine-b', .6]], desert: [], pines: [['tree-pine', .62], ['tree-pine-b', .6], ['tree-birch', .5]], forest: [['tree-oak', .72], ['tree-pine', .62], ['tree-birch', .58], ['tree-round', .62]], houses: [['tree-round', .55], ['tree-birch', .5]] };
 /* trees that stand inside a random field: 2×2 cells, small enough to see the fight behind */
 const INFIELD = { tree: { meadow: [['tree-oak', .40], ['tree-broadleaf', .40], ['tree-round', .42], ['tree-birch', .42]], forest: [['tree-oak', .42], ['tree-broadleaf', .42], ['tree-birch', .44]], pines: [['tree-birch', .42], ['tree-pine-b', .44]], swamp: [['farm-snag', .9]], snow: [['tree-snow-pine', .44]], desert: [['farm-snag', .8]], cave: [['farm-snag', .8]] }, pine: [['tree-pine', .46], ['tree-pine-b', .47]], snowpine: [['tree-snow-pine', .46], ['tree-snow-fir-young', .84], ['tree-pine-b', .47]] };   // 25 Dec 2026: snow fields have trees under snow
-const landOf = () => FIELD[T.snow ? 'snow' : T.far] || FIELD.pines, shrub = s => landOf().bush[floor(s * 613) % landOf().bush.length], blooms = s => landOf().bloom[floor(s * 389) % landOf().bloom.length];   // the modelled plants of this land (town3d/flora3d.js)
+const landOf = () => FIELD_PLANTS[T.snow ? 'snow' : T.far] || FIELD_PLANTS.pines, shrub = s => landOf().bush[floor(s * 613) % landOf().bush.length], blooms = s => landOf().bloom[floor(s * 389) % landOf().bloom.length];   // the modelled plants of this land (town3d/flora3d.js)
 const infield = c => { const l = c.prop === 'pine' ? (T.far === 'snow' ? INFIELD.snowpine : INFIELD.pine) : c.prop === 'deadtree' ? [['farm-snag', .92]] : INFIELD.tree[T.far] || INFIELD.tree.meadow; return l[floor(c.seed * 997) % l.length] };
 /* what a small stone cell shows, by land */
 const LITTER = { forest: ['rock', 'rock', 'mushrooms', 'farm-log', 'farm-stump'], swamp: ['rock', 'farm-log', 'farm-stump', 'rock'], grass: ['rock', 'rock', 'farm-stump'] }, litter = c => { const l = LITTER[T.land] || ['rock']; return l[floor(c.seed * 997) % l.length] };
@@ -179,7 +179,7 @@ const HOUSES = ['building-house-tall-half', 'building-cottage-timber', 'building
 
 async function build() {
   const used = new Set([...CELLS.values()].map(c => c.prop).filter(Boolean)), need = new Set(), want = (...a) => a.forEach(n => need.add(n));
-  if (T.snow) want(...FIELD.snow.bush);
+  if (T.snow || TREES[T.far]) want(...landOf().bush);
   const COVER = T.cover; if (COVER === 'grass' || COVER === 'fern' || COVER === 'drift') want('plant-tall-grass', 'plant-bush');
   if (T.auto) for (const c of CELLS.values()) { if (['tree', 'pine', 'deadtree'].includes(c.prop)) want(infield(c)[0]); else if (c.prop === 'rock' && litter(c).startsWith('farm')) want(litter(c)); else if (c.prop === 'wagon') want('street-cart'); else if (c.prop === 'fallentree') want('farm-log', 'farm-branches'); else if (c.prop === 'bush') want('plant-bush', 'plant-bush-flowers', shrub(c.seed)); else if (c.prop === 'tuft') want(blooms(c.seed)); else if (c.prop === 'fence') want('wall-fence-picket') }
   for (const c of CELLS.values()) { const k = ownThing(c); if (k && OWN_MODELS[k]) want(...OWN_MODELS[k]) } for (const [n] of T.yonder || []) want(n);
@@ -292,7 +292,7 @@ function outskirts() {
   reseed(91);
   if (T.far === 'houses') { let i = 0; const D = EDGE + 3.9; for (let side = 0; side < 4; side++) for (const t of R > 5 ? [-.62, .06, .72] : [-.55, .5]) { const a = side * Math.PI / 2, lx = t * EDGE, x = side === 0 ? lx : side === 1 ? D : side === 2 ? -lx : -D, z = side === 0 ? -D : side === 1 ? lx : side === 2 ? D : -lx, n = HOUSES[i++ % HOUSES.length], door = n === 'building-house-tall-half' ? -Math.PI / 2 : 0; far(model(n), x, z, { y: 0, turn: -a + door, size: .86 }); if (NIGHT) { const g = side === 0 ? [x, z + 3.6] : side === 1 ? [x - 3.6, z] : side === 2 ? [x, z - 3.6] : [x + 3.6, z]; if (i % 2) glow(g[0], 2, g[1], 'warm', .7) } } }
   const set = TREES[T.far]; if (set?.length) { let n = 0; for (let k = 0; k < 400 && n < (T.far === 'forest' ? 54 : T.far === 'houses' ? 12 : 36); k++) { const x = rr(-EDGE - 8, EDGE + 8), z = rr(-EDGE - 8, EDGE + 8), o = max(abs(x), abs(z)) - EDGE; if (o < (T.far === 'houses' ? 7.6 : 1.1) || o > 7 || things.some(t => t.far && hypot(t.x - x, t.z - z) < (T.far === 'forest' ? 2.3 : 2.9))) continue; const [m, s] = pick(set); far(model(m), x, z, { turn: rr(0, TAU), size: s * rr(.8, 1.12), shade: NIGHT ? 0xb8c4d8 : undefined }); n++ }
-    for (let k = 0; k < 46; k++) { const x = rr(-EDGE - 7, EDGE + 7), z = rr(-EDGE - 7, EDGE + 7), o = max(abs(x), abs(z)) - EDGE; if (o < .9 || o > 7 || T.cliff === 'ashlar' && near(round(x / CELL), round(z / CELL)).level > 1) continue; place(MODELS[rnd() < .35 ? 'plant-bush-flowers' : 'plant-bush'].clone(), x, z, { turn: rr(0, 6), size: rr(.36, .62), far: o < 2.2 }) } }
+    for (let k = 0; k < 46; k++) { const x = rr(-EDGE - 7, EDGE + 7), z = rr(-EDGE - 7, EDGE + 7), o = max(abs(x), abs(z)) - EDGE; if (o < .9 || o > 7 || T.cliff === 'ashlar' && near(round(x / CELL), round(z / CELL)).level > 1) continue; const own = T.snow || rnd() < .4, n = own ? shrub(rnd()) : rnd() < .35 ? 'plant-bush-flowers' : 'plant-bush'; place(model(n), x, z, { turn: rr(0, 6), size: own ? rr(1.0, 1.7) : rr(.36, .62), far: o < 2.2 }) } }
   if (T.far !== 'houses') for (let k = 0; k < 90; k++) { const x = rr(-EDGE - 8, EDGE + 8), z = rr(-EDGE - 8, EDGE + 8), o = max(abs(x), abs(z)) - EDGE, q = rr(.18, T.far === 'cave' ? 1.0 : .62); if (o < q + .5) continue; KIT.put('rock', [x, H(x, z) + q * .35, z], [q * 1.2, q * rr(.7, 1.1), q], [rr(-.1, .1), rr(0, 6), rr(-.1, .1)], tone(), NOID) }
   if (T.yard) { const y = R - .1; far(model('war-archery-target'), cx(-2), -EDGE + .8, { turn: 0, size: 1, y: 0 }); far(model('war-archery-target'), cx(2), -EDGE + .8, { turn: 0, size: 1, y: 0 }); far(model('hero-weapon-rack'), -EDGE + .8, cx(-1), { turn: 1.57, size: .9, y: 0 }); far(model('war-training-dummy'), -EDGE + .8, cx(2), { turn: 1.57, size: .9, y: 0 }) }
 }
