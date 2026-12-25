@@ -214,7 +214,7 @@
     $('at').max = S.frames.length - 1; see(S.bad[0]?.at[0] || 0); side(); drawList(); if (!S.bad.length) start();
   }
   function see(i) { const f = S.frames[S.at = Math.max(0, Math.min(S.frames.length - 1, i))]; if (!f) return; const g = $('screen').getContext('2d'); g.drawImage(f.pic, 0, 0); if (f.look?.wp?.how === 'hand') dots(g, f.look.wp, 960, 720); $('at').value = S.at; $('time').textContent = (f.t / 1000).toFixed(2) + ' วินาที'; let on = null; for (const c of $('strip').children) { c.classList.remove('on'); if (+c.dataset.i <= S.at) on = c } on?.classList.add('on') }
-  function stop() { S.playing = false; $('go').textContent = 'เล่น' }
+  function stop() { S.playing = false; root.CheckCapture.stop(); $('go').textContent = 'เล่น' }
   function start() { if (!S.frames.length || S.playing) return; S.playing = true; $('go').textContent = 'หยุด'; let last = performance.now(), acc = 0; const go = t => { if (!S.playing) return; acc += (t - last) * +$('speed').value; last = t; const n = Math.floor(acc / TICK); if (n) { acc -= n * TICK; see(S.at + n >= S.frames.length ? 0 : S.at + n) } requestAnimationFrame(go) }; requestAnimationFrame(go) }
 
   /* ---------- the whole tab, without pictures ---------- */
@@ -241,6 +241,22 @@
     S.hush = true; try { const who = any(Math.random() < .5 ? items.duel.filter(i => i.head === 'ฝ่ายเรา') : items.duel); pick(who, any(movesOf(who)).id); anyOf($('foe')); anyOf($('weapon')); anyOf($('dir')) } finally { S.hush = false }
     drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); if ($('place').value !== was) another('กำลังไปสถานที่ใหม่'); else show();
   }
+
+  /* ---------- a picture or a video of what is shown (js/check-capture.js) ---------- */
+  const shown = () => { if (!$('busy').classList.contains('on') && (S.item?.tab === 'pose' ? S.cells?.length : S.frames.length)) return true; say('รอถ่ายท่านี้ให้เสร็จก่อน แล้วกดอีกครั้ง'); return false };
+  /* the whole table as one picture */
+  function sheet() {
+    const w = 256, side = 96, top = 34, cap = 44, by = [...$('grid').querySelectorAll('table')].map(T => ({ name: T.caption.textContent, rows: [...T.rows].slice(1) })), c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = side + MOMENTS.length * w; c.height = by.reduce((n, T) => n + cap + top + T.rows.length * w, 0); g.fillStyle = '#f3e6c6'; g.fillRect(0, 0, c.width, c.height); g.textBaseline = 'middle'; const font = getComputedStyle(document.body).fontFamily; let y = 0;
+    for (const T of by) { g.fillStyle = '#6b2418'; g.textAlign = 'left'; g.font = '700 24px ' + font; g.fillText(T.name, 12, y + cap / 2); y += cap; g.fillStyle = '#4a2e12'; g.textAlign = 'center'; g.font = '700 18px ' + font; MOMENTS.forEach((m, i) => g.fillText(m[2], side + (i + .5) * w, y + top / 2)); y += top;
+      for (const r of T.rows) { g.fillText(r.cells[0].textContent, side / 2, y + w / 2); [...r.querySelectorAll('canvas')].forEach((p, i) => g.drawImage(p, side + i * w, y, w, w)); y += w } }
+    return c;
+  }
+  $('still').onclick = async () => { if (!shown()) return; const pose = S.item.tab === 'pose'; if (!pose) stop(); try { say('บันทึกแล้ว ' + await root.CheckCapture.still(pose ? sheet() : $('screen'), pose ? S.item.name + ' · ท่าถืออาวุธ' : S.name + ' · ' + (S.frames[S.at].t / 1000).toFixed(2) + 's')) } catch (e) { say('ถ่ายภาพไม่สำเร็จ: ' + e.message) } };
+  $('film').onclick = () => {
+    if (root.CheckCapture.on()) { root.CheckCapture.stop(); return } if (!shown()) return; if (S.item.tab === 'pose') return say('ตารางท่าเป็นภาพนิ่ง ใช้ปุ่มถ่ายภาพนิ่ง');
+    stop(); const v = +$('speed').value; try { root.CheckCapture.clip({ canvas: $('screen'), ms: S.frames.length * TICK / v, draw: t => see(Math.floor(t * v / TICK)), name: S.name, button: $('film') }).then(n => say('บันทึกแล้ว ' + n), e => say('ถ่ายวิดีโอไม่สำเร็จ: ' + e.message)) } catch (e) { say(e.message) }
+  };
 
   /* ---------- controls ---------- */
   $('runAll').onclick = () => sweep(); $('find').oninput = drawList; $('again').onclick = () => { for (const k of primed) if (k.startsWith(real(S.item).key)) primed.delete(k); show() };
