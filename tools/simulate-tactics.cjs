@@ -28,6 +28,7 @@ const TF_PLANS = {
   'ยันหน้าทางเข้า ให้พวกมันออกมา': w => ({ go: [{ ...mid(w.short, .15), wait: 2 }, '*'], allies: 'charge' }) };
 /* goals: 'id' = kill it · '*' = the nearest foe · '*kind' = every one of that kind, nearest first · {u,v} = walk there · {u,v,hold:1} = stand there to the end · {u,v,wait:n} = stand there until round n · {u,v,regroup:1} = wait there for the companions
    {u,v,pull:1} = stand on a lever of sc.tide until it is pulled · lure: {u,v} = while the boss is on dry ground, wait there
+   send: { 0: {u,v} } = the first companion walks to that winch of sc.chain and stays · until: 'climbs' = only as long as something may still climb out of the river
    allies (default: follow while walking, charge at a target): 'guard' = they stay where they start · 'charge' = always */
 const PLANS = { convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
@@ -112,6 +113,12 @@ const PLANS = { convoyPass: {
   'ไฟ ตะวันออกก่อน': { loop: 1, go: [{ u: 4, v: 0, fire: 'gate' }, { u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }] },
   'ล้มลูกฝูงก่อน แล้วจุดไฟ': { first: ['*frostWolf', '*snowKobold'], loop: 1, go: [{ u: 1, v: -3, fire: 'north' }, { u: 1, v: 3, fire: 'south' }, { u: 4, v: 0, fire: 'gate' }] },
   'จุดไฟหนึ่งกอง แล้วสู้ข้างไฟ': [{ u: 1, v: -3, fire: 'north' }, '*'] },
+ winchBridge: {
+  'ตีตัวใกล้สุด': ['*'],
+  'บุกปูก่อน': ['crab', '*'],
+  'ตัวเอกหมุนกว้านใกล้ เพื่อนคุมสะพาน': { go: [{ u: -4, v: -3, hold: 1 }], allies: 'charge', until: 'climbs' },
+  'เพื่อนหมุนกว้านใกล้ ตัวเอกตี': { go: ['*'], allies: 'charge', until: 'climbs', send: { 0: { u: -4, v: -3 } } },
+  'ล้มชุดแรก แล้วหมุนสองฝั่ง': { first: ['crab', 'l1', 'l2'], go: [{ u: 4, v: -3, hold: 1 }], allies: 'charge', send: { 0: { u: -4, v: -3 } } } },
  millYard: {
   'ตีตัวใกล้สุด': ['*'],
   'ล้มหัวหน้าเวรก่อน': ['cap', '*'],
@@ -173,9 +180,11 @@ function fight(lv, plan) {
   const near = L => L.filter(B.alive).sort((a, b) => B.dist(h, a) - B.dist(h, b))[0], find = g => g === '*' ? near(B.monsters(st).filter(m => !m.passive)) || near(B.monsters(st).filter(m => !m.prop)) : g[0] === '*' ? near(B.monsters(st).filter(m => m.kind === g.slice(1))) : st.units.find(x => x.sceneId === g && x.hp > 0);
   /* the tide (sc.tide): the boss is on dry ground → wait on our bank while the basin is dry, step down when the water is about to rise, so that he follows into it */
   const lureTo = foe => !P0.lure || !(foe?.boss || SC.tide?.stone?.includes(foe?.sceneId)) || st.rules.wet(st, foe.u, foe.v) ? null : st.tide?.high || st.tide?.left === 1 ? P0.lure : P0.wait || P0.lure;
-  const goal = () => { if (P0.first) { const f = P0.first.find(find); if (f) return f } if (P0.loop && SC.wind) { const aim = SC.wind.fires.find(f => f.id === st.wind?.aim); return P0.go.find(g => !st.wind?.lit[g.fire]) || (aim ? P0.go.find(g => g.fire === aim.id) : '*') } if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.pull) { const L = SC.tide.levers.find(d => d.u === g.u && d.v === g.v); if (!st.tide?.pulled[L.id]) break } else if (g.fire) { if (!st.wind?.lit[g.fire]) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
+  const goal = () => { if (P0.until && (st.chain?.sent || 0) >= SC.chain.climbs) return '*'; if (P0.first) { const f = P0.first.find(find); if (f) return f } if (P0.loop && SC.wind) { const aim = SC.wind.fires.find(f => f.id === st.wind?.aim); return P0.go.find(g => !st.wind?.lit[g.fire]) || (aim ? P0.go.find(g => g.fire === aim.id) : '*') } if (P0.loop) return P0.go.find(g => !st.shore?.props.some(p => p.u === g.u && p.v === g.v)) || '*'; for (; goals.length > 1; goals.shift()) { const g = goals[0]; if (typeof g === 'string') { if (g === '*' || find(g)) break } else if (g.bar) { const N = st.noise, dr = SC.noise.doors.find(d => d.u === g.u && d.v === g.v); if (!(dr ? N?.barred[dr.id] : N?.mill > 0)) break } else if (g.pull) { const L = SC.tide.levers.find(d => d.u === g.u && d.v === g.v); if (!st.tide?.pulled[L.id]) break } else if (g.fire) { if (!st.wind?.lit[g.fire]) break } else if (g.spot) { if (!st.shore?.props.some(p => p.u === g.u && p.v === g.v)) break } else if (g.wait ? (st.round || 0) < g.wait : g.regroup ? stuck < 8 && B.allies(st).some(x => x.hp > 0 && B.dist(x, h) > 3) || B.dist(h, g) > 1 && stuck < 6 : B.dist(h, g) > 1 && stuck < 6) break; stuck = 0 } return goals[0] };
   for (let t = 0; t < 40 && !st.outcome; t++) {
     stuck++; const g0 = goal(), at0 = h.u + ',' + h.v; for (const a of B.allies(st)) a.order = P0.allies || (jam >= 2 /* boxed in by the companions: send them off, as a player would */ || g0 === '*' || (typeof g0 === 'string' && find(g0) && (find(g0).boss && plan.length > 1 || B.dist(find(g0), h) <= 4)) ? 'charge' : 'follow');
+    if (P0.send) for (const [i, to] of Object.entries(P0.send)) { const x = B.allies(st)[i]; if (!x || x.hp <= 0) continue; if (P0.until && (st.chain?.sent || 0) >= SC.chain.climbs) { x.order = 'charge'; continue }   /* the player walks this companion to a winch and leaves it there on guard */
+      x.order = 'guard'; const f = B.distField(st, to), d = e => f.get(e.u + ',' + e.v) ?? 1e6; let e = null; for (const c of B.reach(st, x, x.move).values()) if (d(c) < d(e || x)) e = c; if (e) { x.u = e.u; x.v = e.v } }
     const bad = (u, v) => P0.dodge && /^(lash|fall)$/.test(B.tileAt(st, u, v)?.k || '');   /* dodge: step off announced cells first, never walk onto them */
     if (bad(h.u, h.v)) { const m = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => c && D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[a[0].id].move - D.MOVE[b[0].id].move)[0]; if (m) { B.playMove(st, m[1]); const foe = typeof g0 === 'string' && find(g0), safe = [...B.reach(st, h, st.mp).values()].filter(e => !bad(e.u, e.v)).sort((a, b) => foe ? B.dist(a, foe) - B.dist(b, foe) || a.cost - b.cost : a.cost - b.cost)[0]; if (safe) B.move(st, { u: safe.u, v: safe.v }) } }
     for (let k = 0; k < 8 && B.crystals(st) && !st.outcome; k++) {

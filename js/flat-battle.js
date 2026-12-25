@@ -475,6 +475,7 @@
   function aiActCore(st, u) {
     const steps = [], opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
     if (u.stun) { u.stunBy = null; u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
+    if (u.side === 'hero' && st.rules?.busy?.(st, u)) { steps.push({ unit: u, type: 'hold' }); return steps }   /* v98.1639 · turning a winch (js/set-pieces.js sc.chain) */
     if (u.side === 'monster' && (u.hold || u.stay) && guardPost(st, u, steps)) return steps;   /* v98.1554 */
     if (u.boss && u.side === 'monster' && bossTurn(st, u, steps)) return steps;   /* v97.20 */
     /* a healer companion mends the most hurt friend in reach (walking closer if needed) instead of attacking */
