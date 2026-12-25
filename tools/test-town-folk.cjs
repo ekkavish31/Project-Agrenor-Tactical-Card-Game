@@ -10,6 +10,7 @@ const K = require(R('js/town-folk-kit-data.js')), Kit = require(R('js/town-folk-
 for (const [k, list] of [['body', K.bodies], ['head', K.heads]]) for (const id of Object.keys(list)) for (const m of ['', '-mask']) ok(fs.existsSync(R(`assets/village-town/folk-kit/${k}-${id}${m}.webp`)), `${k}-${id}${m} is missing`);
 for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]), L.id + ': colours'); ok(r.head !== 'vera', L.id + ": never Vera's head"); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }
 ok(new Set(F.LOOKS.map(L => JSON.stringify(L.recipe))).size === F.LOOKS.length, 'no two looks are the same');
+{ const gcd = (a, b) => b ? gcd(b, a % b) : a; ok(gcd(7, F.PAIRS.length) === 1 && F.PAIRS.every(Boolean), 'steps of 7 reach every pair') }
 ok(Object.values(F.COUNT).every(c => c <= F.PAIRS.length), 'a map never has more people than pairs');
 /* colouring: full weight = the ramp, no weight = the part's own colour, clear pixels stay clear */
 { const T = Kit.table(K.cloth.blue), px = Kit.mix(new Uint8ClampedArray([9, 9, 9, 255, 9, 9, 9, 255, 9, 9, 9, 0]), [255, 0, 255], [0, 0, 0], [255, 255, 255], T, T); ok('#' + [...px.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('') === '#' + K.cloth.blue[6] && px[4] === 9 && px[8] === 9, 'colouring') }
