@@ -1224,7 +1224,7 @@
   function passTime(h) { S.hour += h; let nd = false; while (S.hour >= 24) { S.hour -= 24; S.day++; nd = true; log('— วันที่ ' + S.day + ' —') } if (nd && window.Estates) for (const m of Estates.tickAll(S)) { log(m); toast(m) } if (nd && window.Offices) for (const m of Offices.settle(S)) { log(m); toast(m) } if (nd && window.Settlements?.councilSettle) for (const m of Settlements.councilSettle()) { log(m); toast(m) } if (nd && window.Bounties) for (const m of Bounties.expire(S)) { log(m); toast(m) } }
   const calmBears = (list, t) => { try { return list.includes('forestBear') && window.SideQuests?.calmNear(WS.game(), world, G, 'forestBear', t) ? list.filter(k => k !== 'forestBear') : list } catch (e) { return list } };   /* v98.1598 · the bears near Odric's hollow, after the shared honey */
   const sideCalm = t => { try { return window.SideQuests?.calmRoad?.(WS.game(), world, G, t) ?? 1 } catch (e) { return 1 } };   /* v98.1634 · Bodil's long road · the old fort without its leader */
-  const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); return a[Math.floor(Math.random() * a.length)] };
+  const pickFoe = t => { const a = calmBears(G.FOES[t.biome] || G.FOES.grass, t); const k = a[Math.floor(Math.random() * a.length)]; return k === 'yeti' && Math.random() < .7 ? 'frostWolf' : k };   /* a yeti is a rare meeting (approved 24 Dec 2026) */
 
   /* ---------- encounters ---------- */
   /* ---------- v94.03 · event cards from the bag, used out here (they were tied to the old area maps) ---------- */
@@ -1469,7 +1469,7 @@
     const here = tile(S.pos.c, S.pos.r), night = nightness() > .6;
     /* after dark: fierce night monsters (shadow wolves in open land, enraged ones elsewhere) */
     const RS = o.resume || null;   /* v98.340 · a fight resumed from the temporary save: the random parts come from the record */
-    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome)) foe = 'shadowWolf' }
+    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome) && Math.random() < 1 / 3) foe = 'shadowWolf' /* v98.1635 · 45 % → 15 % of the nights (approved 24 Dec 2026) */ }
     /* v98.1325 · area MINIBOSSES (proposal §4, the owner asked for them 24 Nov): deep in a forest / swamp, now and then the group is led by the land's miniboss instead */
     const mini = RS ? RS.mini || null : (!o.boss && !o.scene && !o.roster && !o.n && MINIBOSS[here.biome] && dang > .5 && Math.random() < .07) ? MINIBOSS[here.biome] : null; if (mini) foe = mini;
     const elite = RS ? RS.elite : !o.boss && (!!mini || (dang > .65 && Math.random() < .5)), base = MON_HP[foe] || 34;
@@ -1487,10 +1487,13 @@
     /* a group: more monsters deeper in the fog, at night and in ambushes; the boss brings two of the local monsters */
     const n = o.n ? o.n : o.boss ? 3 : Math.max(2, Math.min(5, 2 + Math.round(dang * 2) + (night ? 1 : 0) + (o.ambush ? 1 : 0)));   // a party of four meets 2–5 monsters
     const group = RS ? RS.group.slice() : [foe + '*' + (n > 1 && !o.boss ? Math.round(mult * .85 * 10) / 10 : mult)];
-    /* v98.250 · a varied group: kinds not yet in the group come first, no kind appears more than twice, and now and then a wanderer from a neighbouring land joins (it used to be 60 % the leader's kind again) */
-    const roster = [...new Set(o.roster || calmBears(G.FOES[here.biome] || G.FOES.grass, here))], wander = o.roster ? [] : ['bandit', 'wolf', 'bat', 'kobold', 'slime'].filter(k => !roster.includes(k)), used = { [foe]: 1 };
-    for (let i = 1; !RS && i < n; i++) { let cand = roster.slice(); if (wander.length && Math.random() < .3) cand = cand.concat(wander);
-      cand = cand.filter(k => (used[k] || 0) < 2); if (!cand.length) cand = roster.slice(); cand.sort((a, b) => ((used[a] || 0) - (used[b] || 0)) || (Math.random() - .5));
+    /* v98.250 · a varied group: kinds not yet in the group come first, no kind appears more than twice, (v98.1635: no more wanderers from other lands) · one yeti at most */
+    /* v98.1635 · an ordinary fight: a field with a problem and a team that belongs to it (js/tactic-fields.js). Bosses, minibosses, fixed quest groups, caves, camp raids and the prologue keep the old way */
+    const tac = RS || o.boss || o.scene || o.roster || o.n || o.camp || o.cave || o.obj != null || mini || WS.game().village?.story?.tut ? null : window.TacticFields?.plan({ biome: here.biome, foe, n, dang, river: here.river, road: !!here.road, ambush: o.ambush, allowed: calmBears(G.FOES[here.biome] || [], here) }) || null;
+    if (tac) for (const k of tac.kinds.slice(1)) group.push(k + '*' + Math.round((1.2 + dang * .6) * (k === 'shadowWolf' ? .8 : 1) * fs.hp * 10) / 10);
+    const roster = [...new Set(o.roster || calmBears(G.FOES[here.biome] || G.FOES.grass, here))], used = { [foe]: 1 };
+    for (let i = 1; !RS && !tac && i < n; i++) { let cand = roster.slice();
+      cand = cand.filter(k => (used[k] || 0) < (k === 'yeti' ? 1 : 2)); if (!cand.length) cand = roster.slice(); cand.sort((a, b) => ((used[a] || 0) - (used[b] || 0)) || (Math.random() - .5));
       const k = cand[0]; used[k] = (used[k] || 0) + 1; group.push(k + '*' + Math.round((1.2 + dang * .6) * (k === 'shadowWolf' ? .8 : 1) * fs.hp * 10) / 10) }
     const party = S.party.filter(p => p.hp > 0).map(p => p.key + ':' + p.hp + ':' + p.max + ':' + (p.order || 'charge') + ':' + (p.level || 1) + ':' + ((p.level || 1) >= CONTROL_LV ? 1 : 0)).join(',');   /* v97.15: Lv.3+ companions are commanded by the player */
     const hp0 = S.hp;   /* v98.41 · for titles: was the win flawless / a close call */
@@ -1498,9 +1501,9 @@
     const tut = RS ? '' : (() => { try { const st = WS.game().village.story; const k = st?.tut; if (k) { delete st.tut; WS.commit() } return k ? '&tut=' + k : '' } catch (e) { return '' } })();   /* v97.16: the prologue's first fights coach the player */
     /* v97.22 · battle objectives: a night camp raid → hold the camp banner · an ambush → sometimes break out to the map edge
        · an elite group → bring down its leader · now and then: just hold out. The prologue and bosses always fight to the end. */
-    const obj = RS ? RS.obj : o.obj != null ? o.obj : tut || o.boss ? '' : o.camp ? 'defend:4' : o.ambush && Math.random() < .35 ? 'escape' : elite && n > 2 && Math.random() < .6 ? 'leader' : Math.random() < .15 ? 'survive:5' : '';
+    const obj = RS ? RS.obj : o.obj != null ? o.obj : tut || o.boss ? '' : tac ? (elite && n > 2 && Math.random() < .6 ? 'leader' : '') : o.camp ? 'defend:4' : o.ambush && Math.random() < .35 ? 'escape' : elite && n > 2 && Math.random() < .6 ? 'leader' : Math.random() < .15 ? 'survive:5' : '';
     const OBJ_GOLD = { defend: 1.3, escape: .8, leader: 1.25, survive: 1.2 }, OBJ_NAME = { defend: 'ป้องกันค่าย', escape: 'ฝ่าวงล้อม', leader: 'ล้มหัวหน้า', survive: 'ยื้อไว้' };
-    fr.src = `battle-field.html?battle=1&embed=1${tut}${obj ? '&obj=' + obj : ''}&r=7&biome=${({ ash: 'hills', volcano: 'hills', stone: 'hills', highland: 'hills' })[here.biome] || here.biome}&poi=${poi}&night=${night ? 1 : 0}${o.scene ? '&scene=' + o.scene : ''}&m=${foe}&ms=${encodeURIComponent(group.join(','))}&party=${encodeURIComponent(party)}&hp=${mult}&atk=${atk}&hst=${hst}&hhp=${S.hp}&hmax=${S.maxHp}${heroQ}&title=${encodeURIComponent(title)}`;
+    fr.src = `battle-field.html?battle=1&embed=1${tut}${obj ? '&obj=' + obj : ''}&r=7&biome=${here.biome}${!tut && !o.boss && dang < .65 ? '&evo=0' : ''}&poi=${poi}&night=${night ? 1 : 0}${o.scene ? '&scene=' + o.scene : ''}${tac ? '&tf=' + tac.tf : ''}&m=${foe}&ms=${encodeURIComponent(group.join(','))}&party=${encodeURIComponent(party)}&hp=${mult}&atk=${atk}&hst=${hst}&hhp=${S.hp}&hmax=${S.maxHp}${heroQ}&title=${encodeURIComponent(title)}`;
     /* v98.340 · remember this fight (the temporary save re-opens it); a resumed one loads the same field from the snapshot's URL */
     { const sn = (() => { try { return JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null') } catch (e) { return null } })(), src0 = RS ? RS.src : fr.src;
       if (!RS) { try { localStorage.removeItem('projectA.battleSnap') } catch (e) { } } else fr.src = (RS.snapOk && sn ? sn.page + sn.search : RS.src) + '&resume=1';
