@@ -26,6 +26,7 @@
     [/^assets\/cards\/(elements|event|item|skills|src)\//, 'card', m => 'การ์ด ' + m[1]],
     [/^assets\/cards\//, 'card', 'กรอบ · การ์ดทั่วไป'],
     [/^assets\/characters\/hero/, 'hero', 'ลุคตัวเอก (ชาย/หญิง)'],
+    [/^assets\/source-hd\/heroine-offhand\//, 'hero', 'ท่ามือรองตัวเอกหญิง (ต้นฉบับ รอระบบมือรอง)'],   /* v98.1643 */
     [/^assets\/(hero|adventurer)[^/]*\.webp$/, 'hero', 'ตัวเอก (เดิม)'],
     [/^assets\/tactics\/imported\/[^/]*(hero|mwcast|mw)/, 'hero', 'ท่าตัวเอกที่นำเข้าจากสตูดิโอ'],
     [/^assets\/tactics\/(bram|luna|kier|mil|ren|nadia|sigrid|orla|olwen)[_-]/, 'ally', m => 'ท่าของ ' + m[1]],
