@@ -36,6 +36,8 @@ const src = {}; const addSrc = (k, how, at) => { (src[k] ||= []).push({ how, at 
 for (const [g, list] of [['combat', TD.STARTER?.combat], ['movement', TD.STARTER?.movement]]) for (const id of Object.keys(list || {})) addSrc((g === 'combat' ? 'c:' : 'm:') + id, 'สำรับเริ่มต้น', 'js/tactics-decks.js STARTER');
 for (const [ally, id] of Object.entries(TD.SIGNATURE || {})) addSrc('c:' + id, 'ท่าประจำตัว ' + ally, 'js/tactics-decks.js SIGNATURE');
 for (const c of cards) if (c.c.look || c.c.owner) addSrc(c.k, 'ท่าประจำตัวตัวเอก (' + (c.c.look || c.c.owner) + ')', 'js/starter-kit.js unlockSignature');
+/* v98.1675 · cards taught by a job line (js/progression.js JOBS · Lv.2, 4, 5, 7) */
+{ const s = read('js/progression.js'), i = s.indexOf('const JOBS = {'); for (const m of s.slice(i, s.indexOf('\n  };', i)).matchAll(/name: '([^']+)'.*?cards: \[([^\]]*)\]/g)) for (const c of m[2].matchAll(/'(\w+)'/g)) addSrc('c:' + c[1], 'อาชีพ ' + m[1], 'js/progression.js:' + lineOf(s, i + m.index)) }
 /* every {group:'combat'|'movement', id:'x'} written in a game file (StarterKit.unlock lists · LEVEL_CARDS · rewards) */
 const refs = [];
 for (const { f, src: s, dev } of JS) { if (dev) continue;

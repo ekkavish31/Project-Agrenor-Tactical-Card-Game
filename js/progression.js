@@ -154,33 +154,49 @@
   function equipped(g) { return (g.inventory || []).find(x => x.id === g.equipped) || null }
   const stat = (g, k) => Math.max(0, ch(g).stats?.[k] || 0);
   /* ---------- v97.18 · jobs (docs/TODO.md "อาชีพและอาวุธ"): any weapon in any job · a job changes stats, gives one passive and teaches
-     two cards (job Lv.2 and Lv.4, kept when you change job). The look comes from the same hero picture: outfit colour (hue/sat/light of the
+     its cards (kept when you change job; v98.1675: Lv.2, 4, 5, 7). The look comes from the same hero picture: outfit colour (hue/sat/light of the
      green cloak), an aura and an emblem. Base jobs open when the prologue is over; rogue and guardian need Lv.3 in ranger / warrior. ---------- */
   const JOBS = {
     adventurer: { name: 'นักผจญภัย', icon: '✦', col: '#8a9a6a', desc: 'ยังไม่เลือกทาง · ทุกอย่างสมดุล', passive: 'ไม่มี', mods: {}, look: null, cards: [] },
-    warrior: { name: 'นักรบ', icon: '⚔', col: '#c8402e', desc: 'ประชิดตัว ทนทาน', passive: 'การ์ดโจมตีประชิด +3', mods: { power: 2, armor: 1, hp: 8 }, pass: { meleePlus: 3 }, look: { hue: 4, sat: .5, light: 0, aura: 'ember' }, cards: ['skill', 'whirl'] },
-    ranger: { name: 'นักล่า', icon: '➶', col: '#3f8f3a', desc: 'ระยะไกล แม่นยำ', passive: 'การ์ดระยะไกล ระยะ +1', mods: { crit: .06 }, pass: { rangePlus: 1 }, look: { hue: 105, sat: .42, light: .02, aura: 'leaf' }, cards: ['aimed', 'dive'] },
-    mage: { name: 'จอมเวท', icon: '✶', col: '#7a4fd0', desc: 'พลังธาตุ ตัวบาง', passive: 'การ์ดธาตุแรงขึ้น ×1.15', mods: { spell: 3, hp: -6 }, pass: { spellMult: 1.15 }, look: { hue: 272, sat: .55, light: .02, aura: 'spark' }, cards: ['thunder', 'frost'] },
-    cleric: { name: 'นักบวช', icon: '✚', col: '#d8c06a', desc: 'ฟื้นฟูและปกป้อง', passive: 'การ์ดฟื้นฟู/ป้องกัน ได้ผล ×1.4', mods: { spell: 1, hp: 4 }, pass: { supportMult: 1.4 }, look: { hue: 44, sat: .22, light: .5, aura: 'halo' }, cards: ['mend', 'wall'] },
-    rogue: { name: 'นักฉวย', icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, pass: { flankPlus: 1.15 }, look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush'], need: ['ranger', 3] },
-    guardian: { name: 'อัศวินโล่', icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, pass: { guardPlus: 4 }, look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation'], need: ['warrior', 3] }
+    warrior: { name: 'นักรบ', icon: '⚔', col: '#c8402e', desc: 'ประชิดตัว ทนทาน', passive: 'การ์ดโจมตีประชิด +3', mods: { power: 2, armor: 1, hp: 8 }, tiers: [{ meleePlus: 3 }, { meleePlus: 5 }, { meleePlus: 8 }], tierText: ['การ์ดประชิด +3', 'การ์ดประชิด +5', 'การ์ดประชิด +8'], look: { hue: 4, sat: .5, light: 0, aura: 'ember' }, cards: ['skill', 'whirl', 'riposteCut', 'stormBlade'] },
+    ranger: { name: 'นักล่า', icon: '➶', col: '#3f8f3a', desc: 'ระยะไกล แม่นยำ', passive: 'การ์ดระยะไกล ระยะ +1', mods: { crit: .06 }, tiers: [{ rangePlus: 1 }, { rangePlus: 1, rangedMult: 1.15 }, { rangePlus: 2, rangedMult: 1.25 }], tierText: ['การ์ดไกล ระยะ +1', 'ไกล ระยะ +1 แรง +15%', 'ไกล ระยะ +2 แรง +25%'], look: { hue: 105, sat: .42, light: .02, aura: 'leaf' }, cards: ['snipe', 'dive', 'arrowRain', 'sunfall'] },
+    mage: { name: 'จอมเวท', icon: '✶', col: '#7a4fd0', desc: 'พลังธาตุ ตัวบาง', passive: 'การ์ดธาตุแรงขึ้น ×1.15', mods: { spell: 3, hp: -6 }, tiers: [{ spellMult: 1.15 }, { spellMult: 1.25 }, { spellMult: 1.4 }], tierText: ['การ์ดธาตุ ×1.15', 'การ์ดธาตุ ×1.25', 'การ์ดธาตุ ×1.4'], look: { hue: 272, sat: .55, light: .02, aura: 'spark' }, cards: ['thunder', 'frost', 'chainCast', 'spellCollapse'] },
+    cleric: { name: 'นักบวช', icon: '✚', col: '#d8c06a', desc: 'ฟื้นฟูและปกป้อง', passive: 'การ์ดฟื้นฟู/ป้องกัน ได้ผล ×1.4', mods: { spell: 1, hp: 4 }, tiers: [{ supportMult: 1.4 }, { supportMult: 1.6 }, { supportMult: 2 }], tierText: ['ฟื้นฟู/ป้องกัน ×1.4', 'ฟื้นฟู/ป้องกัน ×1.6', 'ฟื้นฟู/ป้องกัน ×2'], look: { hue: 44, sat: .22, light: .5, aura: 'halo' }, cards: ['mend', 'bless', 'cleanseLight', 'dawnWard'] },
+    rogue: { name: 'นักฉวย', icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, tiers: [{ flankPlus: 1.15 }, { flankPlus: 1.25 }, { flankPlus: 1.4 }], tierText: ['ตีข้าง/หลัง ×1.15', 'ตีข้าง/หลัง ×1.25', 'ตีข้าง/หลัง ×1.4'], look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush', 'shadowFlip', 'moonless'], need: ['ranger', 3] },
+    guardian: { name: 'อัศวินโล่', icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, tiers: [{ guardPlus: 4 }, { guardPlus: 6 }, { guardPlus: 10 }], tierText: ['การ์ดป้องกัน +4', 'การ์ดป้องกัน +6', 'การ์ดป้องกัน +10'], look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation', 'coverShield', 'lastRampart'], need: ['warrior', 3] }
   };
-  const JOB_MAX = 5, jobNeed = lv => 50 * lv;
-  const jobsOf = g => { const c = ch(g); c.jobs ||= {}; c.job ||= 'adventurer'; return c };
+  /* v98.1675 · job tiers (owner 26 Dec): every line has 9 levels — Basic 1–3 · Advance 4–6 · Expert 7–9. One line alone climbs to Expert;
+     or 2–3 Advance lines are mixed (c.job = main line, c.mix = the others): 2 lines use the Advance values, 3 lines the Basic values but keep every line's cards.
+     Job points go to the main line. Changing is free outside a battle. */
+  const JOB_MAX = 9, JOB_ADV = 4, JOB_EXPERT = 7, MIX_MAX = 3, CARD_LV = [2, 4, 5, 7], jobNeed = lv => 50 * lv, TIER_TH = ['Basic', 'Advance', 'Expert'];
+  const tierOf = lv => lv >= JOB_EXPERT ? 2 : lv >= JOB_ADV ? 1 : 0;
+  const teach = (g, id, lv) => { const n = CARD_LV.indexOf(lv), cid = n >= 0 && JOBS[id]?.cards[n]; if (cid) (g.village.levelUnlocks ||= []).push({ level: 'job', job: id, cards: [{ group: 'combat', id: cid, n: 1 }] }) };
+  function climb(j) { const ups = []; while (j.lv < JOB_MAX && j.jp >= jobNeed(j.lv)) { j.jp -= jobNeed(j.lv); j.lv++; ups.push(j.lv) } return ups }
+  /* saves from the 5-level system: a line already at Lv.5 gets the Advance card it would have learned there, and the points saved up at the old top count */
+  function jobsOf(g) {
+    const c = ch(g); c.jobs ||= {}; c.job ||= 'adventurer'; c.mix ||= [];
+    if (c.jobRev !== 2) { c.jobRev = 2; for (const id of Object.keys(c.jobs)) { const j = c.jobs[id]; if (!JOBS[id] || !(j?.lv >= 5)) continue; teach(g, id, 5); j.jp ||= 0; for (const lv of climb(j)) teach(g, id, lv) } }
+    return c }
   function jobLevel(g, id) { return jobsOf(g).jobs[id]?.lv || 1 }
   function jobOpen(g, id) { const J = JOBS[id]; if (!J) return false; if (id === 'adventurer') return true; const st = g.village?.story; if (st && st.mode === 'active') return false;   // the prologue comes first
     return !J.need || jobLevel(g, J.need[0]) >= J.need[1] }
   function jobWhy(g, id) { const J = JOBS[id]; if (!J) return 'ไม่มีอาชีพนี้'; if (g.village?.story?.mode === 'active' && id !== 'adventurer') return 'เปิดหลังจบบทนำ'; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) return JOBS[J.need[0]].name + ' Lv.' + J.need[1]; return '' }
-  function setJob(g, id) { if (!jobOpen(g, id)) return false; jobsOf(g).job = id; return true }
-  /* job points from a won fight: the current job levels up (max 5) and teaches its cards at Lv.2 and Lv.4 (queued like level cards) */
+  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
+  /* why line `id` cannot be mixed in now ('' = it can) */
+  function mixWhy(g, id) { const c = jobsOf(g), w = jobWhy(g, id); if (id === 'adventurer' || !JOBS[id]) return 'ผสมไม่ได้'; if (w) return w; if (c.job === id) return 'เป็นสายหลักอยู่แล้ว'; if (c.mix.includes(id)) return 'ผสมอยู่แล้ว';
+    if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; return '' }
+  function addMix(g, id) { if (mixWhy(g, id)) return false; jobsOf(g).mix.push(id); return true }
+  function dropMix(g, id) { const c = jobsOf(g), n = c.mix.indexOf(id); if (n < 0) return false; c.mix.splice(n, 1); return true }
+  /* the lines worn now, the tier their passives work at, and whether the Expert card may be played */
+  function jobLines(g) { const c = jobsOf(g); return c.job === 'adventurer' ? [] : [c.job, ...c.mix.filter(id => JOBS[id] && id !== c.job)].slice(0, MIX_MAX) }
+  function jobTier(g) { const L = jobLines(g); return !L.length ? 0 : L.length === 1 ? tierOf(jobLevel(g, L[0])) : L.length === 2 ? 1 : 0 }
+  /* job points from a won fight: the main line levels up (max 9) and teaches its cards at Lv.2, 4, 5 and 7 (queued like level cards) */
   function gainJob(g, jp) {
-    const c = jobsOf(g), id = c.job; if (id === 'adventurer') return { id, ups: [] }; const j = c.jobs[id] ||= { lv: 1, jp: 0 }, ups = [];
-    j.jp += Math.max(0, Math.round(jp || 0)); while (j.lv < JOB_MAX && j.jp >= jobNeed(j.lv)) { j.jp -= jobNeed(j.lv); j.lv++; ups.push(j.lv) }
-    const card = lv => JOBS[id].cards[lv === 2 ? 0 : lv === 4 ? 1 : -1];
-    for (const lv of ups) { const cid = card(lv); if (cid) (g.village.levelUnlocks ||= []).push({ level: 'job', job: id, cards: [{ group: 'combat', id: cid, n: 1 }] }) }
+    const c = jobsOf(g), id = c.job; if (id === 'adventurer') return { id, ups: [] }; const j = c.jobs[id] ||= { lv: 1, jp: 0 };
+    j.jp = (j.jp || 0) + Math.max(0, Math.round(jp || 0)); const ups = climb(j); for (const lv of ups) teach(g, id, lv);
     return { id, ups };
   }
-  function jobCombat(g) { const id = jobsOf(g).job, J = JOBS[id] || JOBS.adventurer; return { id, mods: J.mods || {}, pass: J.pass || {}, look: J.look, icon: J.icon, col: J.col, name: J.name, lv: jobLevel(g, id) } }
+  function jobCombat(g) { const id = jobsOf(g).job, J = JOBS[id] || JOBS.adventurer, L = jobLines(g), tier = jobTier(g); return { id, mods: J.mods || {}, pass: J.tiers?.[tier] || {}, passes: L.length > 1 ? L.map(k => ({ line: k, ...JOBS[k].tiers[tier] })) : null, lines: L, tier, look: J.look, icon: J.icon, col: J.col, name: J.name, lv: jobLevel(g, id) } }
   /* what the card battle uses (js/flat-battle.js): bonus damage on weapon cards / element cards, crit chance, armour, stamina cap */
   /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
   function armorBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedArmor && x.kind === 'armor'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0, st: r?.tst || 0, spell: r?.tspell || 0 } }
@@ -219,7 +235,7 @@
     const c = heroCombat(g, recipes);
     const j = jobCombat(g);   /* v97.18: job id, passive and look go into the battle (the arena page does not load this file) */
     const gear = equipped(g), wk = gear?.kind;   /* v98.332 · the lead fights with what he carries: the father's knife until he forges something else */
-    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(gear, recipes)?.art ? gear.recipe : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, allyGear: allyGear(g, recipes), ...j.pass, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
+    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(gear, recipes)?.art ? gear.recipe : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, lines: j.lines, tier: j.tier, allyGear: allyGear(g, recipes), ...(j.passes ? { passes: j.passes } : j.pass), look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
   }
   const battleParam = (g, recipes) => 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes)));
   /* missing materials for a recipe (materials in v.materials, goods in v.bag) — '' when enough */
@@ -243,7 +259,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
@@ -263,6 +279,6 @@
     const q = s?.village?.levelUnlocks; if (showing || !q?.length || document.hidden || busyNow() || !root.StarterKit?.unlock) return;   /* v98.1429 · R3: a level-up card waits until the player is looking (tab / screen back) */
     const next = q.shift(); showing = true; try { save() } catch (e) { }
     const CH = next.level === 'chaos', J = next.level === 'job' && JOBS[next.job];   /* v97.18: a job level teaches its card */
-    Promise.resolve(root.StarterKit.unlock(next.cards, CH ? { kicker: '✷ แก่นโกลาหล · Grat', title: 'การ์ดธาตุโกลาหล', text: 'สะสมแก่นจากมอนวิวัฒน์ครบตามกำหนด · ความโกลาหลตอบรับคุณ' } : J ? { kicker: 'อาชีพ ' + J.icon + ' ' + J.name, title: 'ทักษะประจำอาชีพ', text: 'เรียนแล้วติดตัว ใช้ได้แม้เปลี่ยนอาชีพ' } : { kicker: 'เลเวลอัป · Lv.' + next.level, title: 'การ์ดใหม่จากประสบการณ์', text: 'HP สูงสุด ' + heroMaxHp(next.level) + ' · แรงสูงสุด ' + heroMaxStamina(next.level) })).finally(() => { showing = false });
+    Promise.resolve(root.StarterKit.unlock(next.cards, CH ? { kicker: '✷ แก่นโกลาหล · Grat', title: 'การ์ดธาตุโกลาหล', text: 'สะสมแก่นจากมอนวิวัฒน์ครบตามกำหนด · ความโกลาหลตอบรับคุณ' } : J ? { kicker: 'อาชีพ ' + J.icon + ' ' + J.name, title: next.cards.some(c => root.TacticsDecks?.JOB_LINE?.[c.id]?.[1] === 2) ? 'ท่าไม้ตาย Expert' : 'ทักษะประจำอาชีพ', text: ({ 1: 'ใช้ได้เมื่อใส่สาย' + J.name + ' ทั้งแบบสายเดียวและแบบผสม', 2: 'ใช้ได้เมื่อเป็น Expert สาย' + J.name + ' สายเดียว · ครั้งเดียวต่อการต่อสู้' })[root.TacticsDecks?.JOB_LINE?.[next.cards[0]?.id]?.[1]] || 'เรียนแล้วติดตัว ใช้ได้แม้เปลี่ยนอาชีพ' } : { kicker: 'เลเวลอัป · Lv.' + next.level, title: 'การ์ดใหม่จากประสบการณ์', text: 'HP สูงสุด ' + heroMaxHp(next.level) + ' · แรงสูงสุด ' + heroMaxStamina(next.level) })).finally(() => { showing = false });
   }, 1500);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

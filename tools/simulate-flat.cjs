@@ -81,6 +81,42 @@ function fight(lv, dang) {
   return { win: st.outcome === 'win', turns: st.turns, hp: Math.max(0, h.hp) / h.maxHp, down: B.allies(st).filter(a => !B.alive(a)).length };
 }
 
+/* v98.1675 · job lines: SIM_JOBS=1 [CT=1] node tools/simulate-flat.cjs [runs] → Expert (one line, Lv.7) · 2 Advance lines · 3 Advance lines (Lv.5 each), every combination and every main line.
+   Same hero level, same foes (SIM_HARD makes them tougher); the deck is 4 attacks, 2 guards, 2 rests + the lines' own cards. The player weighs real damage (preview), splash, healing and guard. */
+if (process.env.SIM_JOBS) {
+  const LINES = ['warrior', 'ranger', 'mage', 'cleric', 'rogue', 'guardian'], WPN = { warrior: 'sword', ranger: 'bow', mage: 'staff', cleric: 'staff', rogue: 'knife', guardian: 'sword' }, LV = +process.env.SIM_LV || 8, HARD = +process.env.SIM_HARD || 1.9;
+  const setup = lines => { const g = heroSave(LV), solo = lines.length === 1; g.village.character.jobs = Object.fromEntries(lines.map(l => [l, { lv: solo ? P.JOB_EXPERT : 5, jp: 0 }])); Object.assign(g.village.character, { job: lines[0], mix: lines.slice(1), jobRev: 2 });
+    const stats = g.village.character.stats, w = WPN[lines[0]]; if (w === 'staff') { stats.knowledge = stats.strength; stats.strength = 0 } g.inventory[0].kind = w; P.sync(g);
+    const combat = { attack: 4, guard: 2, rest: 2 }; for (const l of lines) P.JOBS[l].cards.forEach((id, n) => { if (n === 3 && !solo || !D.styleOk(w, id)) return; combat[id] = n === 3 ? 1 : 2 });
+    return { g, w, deck: D.validate({ movement: D.STARTER.movement, combat }) } };
+  const worth = (st, h, i) => { const id = st.deck.combat.hand[i].id, r = B.CARD[id], foes = B.monsters(st).filter(B.alive), near = foes.filter(m => B.dist(m, h) <= 3).length;
+    if (r.self) { B.wearLine(st, h, id, null); const A = r.aura || {}, us = r.aura ? st.units.filter(u => u.side === h.side && B.alive(u) && B.dist(u, h) <= A.r) : [h], heal = (r.heal || A.heal || 0) * (h.supportMult || 1), guard = ((r.guard || A.guard || 0) + (r.guard || A.guard ? h.guardPlus || 0 : 0)) * (h.supportMult || 1);
+      return us.reduce((a, u) => a + Math.min(u.maxHp - u.hp, heal) * (u === h ? 1.2 : .8) + (near && !(u.guard > 0) ? guard * (u === h ? .6 : .3) : 0), 0) + (r.restore && h.stamina < 35 ? 25 : 0) + (r.ambush && !h.ambush ? 9 : 0) + (r.counter && near ? 6 : 0) }
+    const pv = B.preview(st, i); if (!pv) return 0; const t = pv.target, one = pv.perHit, more = r.aoe ? foes.filter(m => m !== t && B.dist(m, r.aoe === 'self' ? h : t) <= 1).length : 0;
+    return Math.min(pv.total, t.hp) + (pv.kill ? 12 : 0) + more * one * .85 + (B.CARD_STATUS[id] ? 6 * B.CARD_STATUS[id][1] : 0) + (r.guardAfter || 0) * .5 + (r.counterAfter ? 6 : 0) + (r.evadeAfter ? 8 : 0) + (r.focusAfter ? 3 : 0) + (r.slowAll ? 2 : 0) - r.st * .15 };
+  const jobFight = B0 => { const { g, w, deck } = B0, bh = P.battleHero(g, P.ZONE_RECIPES), fs = P.foeScale(LV), hp = g.maxHp + bh.hpMod;
+    const allies = ['kier', 'luna'].map((k, i) => { const a = ALLY[k]; return { u: 1, v: 4 + i, key: k, name: k, hp: a.hp + 4 * (LV - 2), maxHp: a.hp + 4 * (LV - 2), atk: a.atk + LV - 2, armor: a.def || 0, move: a.move, range: a.range, el: a.el, order: 'charge' } });
+    const monsters = Array.from({ length: +process.env.SIM_N || 5 }, (_, i) => { const k = pick(FOES), T = MON[k], m = HARD * fs.hp; return { u: 8 + i % 2, v: 2 + i * 1.5 | 0, name: k, hp: Math.round(T.hp * m), maxHp: Math.round(T.hp * m), atk: Math.round(T.atk * fs.atk * (+process.env.SIM_ATK || 1)), move: T.move, el: T.el, fly: !!T.fly, iq: IQ[k] || 0 } });
+    const st = B.create({ bounds: { u0: 0, v0: 0, u1: 10, v1: 9 }, kindAt: () => 'normal', cards: true, ct: !!process.env.CT, rng, deckConfig: deck, hero: { ...bh, u: 2, v: 5, weapon: w, hp, maxHp: hp, el: 'earth', stamina: bh.st }, allies, monsters }), h = B.hero(st); let dealt = 0, switched = 0;
+    for (let turn = 0; turn < 40 && !st.outcome; turn++) {
+      for (let n = 0; n < 8 && B.crystals(st) && !st.outcome; n++) {
+        let best = -1, bv = 5; st.deck.combat.hand.forEach((c, i) => { if (B.combatBlock(st, i)) return; const v = worth(st, h, i); if (v > bv) { bv = v; best = i } });
+        if (best >= 0) { const r = B.playCombat(st, best); dealt += r.hits.reduce((a, x) => a + x.damage, 0); if (r.switched) switched++; continue }
+        const R = w === 'bow' || w === 'staff' ? 3 : 1; if (B.targets(st, h, R).length) break;
+        const mv = st.deck.movement.hand.map((c, i) => [c, i]).filter(([c]) => D.MOVE[c.id].stamina <= h.stamina).sort((a, b) => D.MOVE[b[0].id].move - D.MOVE[a[0].id].move)[0]; if (mv && st.mp < 3) B.playMove(st, mv[1]);
+        let to = null, bd = 1e9; const foes = B.monsters(st).filter(B.alive); for (const e of B.reach(st, h, st.mp).values()) { const d = Math.abs(Math.min(...B.monsters(st).filter(B.alive).map(m => B.dist(e, m))) - R) - (R === 1 ? foes.reduce((a, m) => Math.max(a, B.dist(e, m) === 1 ? { back: .5, side: .25 }[B.sideOf(m, e)] || 0 : 0), 0) : 0); if (d < bd) { bd = d; to = e } }
+        if (!to || (to.u === h.u && to.v === h.v)) break; B.move(st, { u: to.u, v: to.v }) }
+      if (st.outcome) break; if (process.env.CT) { B.endTurnCT(st); continue } B.alliesTurn(st); if (st.outcome) break; B.endTurn(st); B.monsterTurn(st) }
+    return { win: st.outcome === 'win', turns: st.turns, hp: Math.max(0, h.hp) / h.maxHp, dealt, switched } };
+  const builds = []; for (const a of LINES) { builds.push([a]); for (const b of LINES) { if (b === a) continue; builds.push([a, b]); for (const c of LINES) if (c !== a && LINES.indexOf(c) > LINES.indexOf(b)) builds.push([a, b, c]) } }
+  if (process.env.SIM_MAIN) builds.splice(0, builds.length, ...builds.filter(L => process.env.SIM_MAIN.split(',').includes(L[0])));
+  const all = builds.map(L => { const S = setup(L), o = { n: L.length, lines: L.join('+'), win: 0, turns: 0, hp: 0, dealt: 0, sw: 0 }; for (let i = 0; i < RUNS; i++) { const r = jobFight(S); o.win += r.win; o.turns += r.turns; o.hp += r.hp; o.dealt += r.dealt / r.turns; o.sw += r.switched } for (const k of ['turns', 'hp', 'dealt', 'sw', 'win']) o[k] = +(o[k] / RUNS).toFixed(2); return o });
+  const mean = (L, k) => +(L.reduce((a, x) => a + x[k], 0) / L.length).toFixed(3), row = (name, L) => ({ path: name, builds: L.length, win: mean(L, 'win'), turns: mean(L, 'turns'), hpLeft: mean(L, 'hp'), dmgPerTurn: mean(L, 'dealt'), switches: mean(L, 'sw') });
+  console.table([1, 2, 3].map(n => row(['Expert', 'Advance x2', 'Advance x3'][n - 1], all.filter(x => x.n === n))));
+  console.table(LINES.filter(l => all.some(x => x.lines.split('+')[0] === l)).flatMap(l => [1, 2, 3].map(n => row(l + ' main x' + n, all.filter(x => x.n === n && x.lines.split('+')[0] === l)))));
+  if (process.env.SIM_SHOW) console.table(all); process.exit(0);
+}
+
 const rows = [];
 for (const lv of [1, 2, 3, 5, 7, 10]) for (const dang of [.1, .4, .7, 1]) {
   let w = 0, t = 0, hp = 0, down = 0;

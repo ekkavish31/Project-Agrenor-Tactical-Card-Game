@@ -305,4 +305,28 @@ test('v98.1482 · §37: poison / burn remembers who put it on and the damage ste
   assert.equal(steps[0].type, 'dot'); assert.equal(steps[0].by, h.id, 'the hero gets the poison damage');
   st.actor = null; B.inflict(st, m, 'burn', 1); const s2 = []; B.tickStatus(st, m, s2); assert.equal(s2.find(x => x.kind === 'burn').by, undefined, 'no actor known: nobody is credited');
 });
+test('v98.1675 · job line cards: worn line needed · Expert only alone · once per battle · new rule keys', () => {
+  const mk = (o, foes, al = []) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: () => 'normal', cards: true, rng: () => .5, hero: { u: 4, v: 4, weapon: 'sword', stamina: 100, stMax: 100, ...o }, allies: al, monsters: foes || [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }] });
+  const put = (st, id) => { const h = st.deck.combat.hand; h[0] = { id, uid: 'x' + Math.random() }; return 0 };
+  let st = mk({}); assert.match(B.combatBlock(st, put(st, 'riposteCut')), /นักรบ/, 'no line worn');
+  st = mk({ lines: ['warrior'], tier: 1 }); assert.equal(B.combatBlock(st, put(st, 'riposteCut')), ''); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Expert/);
+  st = mk({ lines: ['warrior', 'mage'], tier: 2 }); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Expert/, 'never in a mix');
+  st = mk({ lines: ['warrior'], tier: 2 }, [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }, { u: 4, v: 5, hp: 200, maxHp: 200, atk: 5 }]);
+  let r = B.playCombat(st, put(st, 'stormBlade')); assert.equal(r.hits.length, 2, 'everyone around'); assert.equal(st.units[1].u, 6, 'pushed one cell'); assert.equal(st.units[2].v, 6);
+  assert.ok(!st.deck.combat.discard.some(c => c.id === 'stormBlade'), 'gone for this battle'); st.spent = 0; st.units[1].u = 5; assert.match(B.combatBlock(st, put(st, 'stormBlade')), /ครั้งเดียว/);
+  st = mk({ lines: ['warrior'], tier: 1 }); B.playCombat(st, put(st, 'riposteCut')); assert.equal(B.hero(st).counter, 1, 'stands ready to strike back');
+  st = mk({ lines: ['mage'], tier: 1 }); B.playCombat(st, put(st, 'chainCast')); assert.equal(B.hero(st).focus, 1.2);
+  st = mk({ lines: ['ranger'], tier: 1, weapon: 'bow' }, [{ u: 6, v: 4, hp: 90, maxHp: 90, atk: 5 }, { u: 6, v: 5, hp: 90, maxHp: 90, atk: 5 }]); B.playCombat(st, put(st, 'arrowRain')); assert.ok(st.units[1].slowed && st.units[2].slowed, 'both are slowed');
+  st = mk({ lines: ['cleric'], tier: 1, hp: 20, maxHp: 60 }, null, [{ u: 3, v: 4, hp: 10, maxHp: 40, atk: 5, name: 'a' }]); st.units[1].sts = { burn: 2 }; r = B.playCombat(st, put(st, 'cleanseLight')); assert.equal(st.units[1].hp, 18); assert.ok(!st.units[1].sts.burn); assert.equal(r.doused.length, 1);
+  st = mk({ lines: ['guardian'], tier: 2 }); B.playCombat(st, put(st, 'lastRampart')); assert.equal(B.hero(st).guard, 18); assert.equal(B.hero(st).counter, 1);
+});
+test('v98.1675 · mixed lines: one card takes the bonus of one line only · switching lines gives stamina back', () => {
+  const passes = [{ line: 'mage', spellMult: 1.25 }, { line: 'rogue', flankPlus: 1.25 }];
+  const mk = o => { const st = B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: () => 'normal', cards: true, rng: () => .5, hero: { u: 3, v: 4, weapon: 'sword', stamina: 60, stMax: 100, ...o }, allies: [], monsters: [{ u: 5, v: 4, hp: 300, maxHp: 300, atk: 5 }] }); st.units[1].face = 'SE'; return st };
+  const cast = (o, id = 'spell') => { const st = mk(o); st.deck.combat.hand[0] = { id, uid: 'x' }; return B.playCombat(st, 0).hits[0].damage };
+  assert.equal(cast({ passes }), cast({ spellMult: 1.25 }), 'a spell from behind: x1.25 once, not twice'); assert.ok(cast({ spellMult: 1.25, flankPlus: 1.25 }) > cast({ passes }));
+  const far = mk({ u: 0, passes: [{ line: 'mage', spellMult: 1.25 }, { line: 'ranger', rangePlus: 1, rangedMult: 1.15 }] }); far.deck.combat.hand[0] = { id: 'spell', uid: 'y' }; const r0 = B.playCombat(far, 0); assert.equal(r0.line, 'ranger', 'only his reach gets there');
+  const st = mk({ passes: [{ line: 'mage', spellMult: 1.25 }, { line: 'warrior', meleePlus: 5 }], u: 4 }), h = B.hero(st); st.crystalMax = 9; const play = id => { st.deck.combat.hand[0] = { id, uid: 'z' + Math.random() }; const s0 = h.stamina, r = B.playCombat(st, 0); return h.stamina - s0 + B.CARD[id].st + 0 * r.hits.length };
+  assert.equal(play('spell'), 0, 'first card: nothing'); assert.equal(play('attack'), 3, 'mage → warrior: +3'); assert.equal(play('attack'), 0, 'same line again: nothing');
+});
 console.log('flat battle: ' + n + ' tests passed');
