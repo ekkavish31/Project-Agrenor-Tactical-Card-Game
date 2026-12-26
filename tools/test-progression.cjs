@@ -107,5 +107,10 @@ ok(Math.ceil(100 / win) >= 3 && Math.ceil(100 / win) <= 4, 'level 2 after 3–4 
   ok(bh(g).meleePlus === undefined && P.jobCombat(g).mods.power === 2, 'stats only from the main line'); ok(P.addMix(g, 'ranger') && P.jobTier(g) === 0 && bh(g).passes[2].rangePlus === 1 && !bh(g).passes[2].rangedMult, 'three lines: Basic values'); ok(!P.addMix(g, 'cleric'), 'three lines at most');
   P.setJob(g, 'mage'); ok(P.jobLines(g).join() === 'mage,warrior,ranger', 'a mixed line trades places with the main one'); P.dropMix(g, 'warrior'); ok(P.jobLines(g).length === 2); P.setJob(g, 'cleric'); ok(P.jobLines(g).join() === 'cleric', 'another line starts alone');
   g = mk({ mage: { lv: 5, jp: 0 }, cleric: { lv: 4, jp: 10 } }); delete g.village.character.jobRev; delete g.village.levelUnlocks; P.jobsOf(g); P.jobsOf(g); ok(P.jobTier(g) === 1 && g.village.levelUnlocks.length === 1 && g.village.levelUnlocks[0].cards[0].id === 'chainCast', 'old save at Lv.5: Advance, and its new card once'); }
+/* v98.1676 · a name for every form of the job system */
+{ const M = Object.values(P.MIX), J = Object.entries(P.JOBS).filter(([id]) => id !== 'adventurer').map(x => x[1]), names = [...J.flatMap(j => j.titles), ...M.map(m => m.name)];
+  ok(names.length === 53 && new Set(names).size === 53, '53 different names'); ok(new Set(M.map(P.traitText)).size === 35 && M.every(m => !/undefined|NaN/.test(P.traitText(m))), '35 different traits');
+  const g = game(); P.sync(g); Object.assign(g.village.character, { jobRev: 2, job: 'mage', mix: ['warrior'], jobs: { mage: { lv: 4, jp: 0 }, warrior: { lv: 4, jp: 0 } } }); ok(P.className(g) === P.MIX.mixWM.name, 'the order of the lines does not matter');
+  const h = P.battleHero(g, P.ZONE_RECIPES); ok(h.trait.card === 'mixWM' && h.cls === P.MIX.mixWM.name, 'sent into the battle'); P.dropMix(g, 'warrior'); ok(P.className(g) === P.JOBS.mage.titles[1] && !P.battleHero(g, P.ZONE_RECIPES).trait, 'alone: the title of the tier') }
 console.log(`progression: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

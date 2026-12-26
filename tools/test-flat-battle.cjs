@@ -329,4 +329,15 @@ test('v98.1675 · mixed lines: one card takes the bonus of one line only · swit
   const st = mk({ passes: [{ line: 'mage', spellMult: 1.25 }, { line: 'warrior', meleePlus: 5 }], u: 4 }), h = B.hero(st); st.crystalMax = 9; const play = id => { st.deck.combat.hand[0] = { id, uid: 'z' + Math.random() }; const s0 = h.stamina, r = B.playCombat(st, 0); return h.stamina - s0 + B.CARD[id].st + 0 * r.hits.length };
   assert.equal(play('spell'), 0, 'first card: nothing'); assert.equal(play('attack'), 3, 'mage → warrior: +3'); assert.equal(play('attack'), 0, 'same line again: nothing');
 });
+test('v98.1676 · mixed jobs: every mix has its own card and trait that work', () => {
+  const P = require('../js/progression.js'), mk = (o, foes) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: () => 'normal', cards: true, rng: () => .1, hero: { u: 4, v: 4, hp: 40, maxHp: 60, weapon: 'sword', stamina: 60, stMax: 100, ...o }, allies: [{ u: 3, v: 4, hp: 20 }], monsters: foes || [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }] });
+  for (const [id, m] of Object.entries(P.MIX)) { const st = mk({ lines: m.lines, tier: 1, passes: m.lines.map(line => ({ line })), trait: { card: id, name: m.name, on: m.on, do: m.do } });
+    assert.ok([...st.deck.combat.hand, ...st.deck.combat.draw.slice(-3)].some(c => c.id === id), id + ': handed out early'); st.deck.combat.hand[0] = { id, uid: 'q' }; const r = B.playCombat(st, 0); assert.ok(r.ok, id + ' ' + r.reason); assert.ok(B.CARD[id].self ? r.self : r.hits.length && r.hits[0].damage > 0, id + ' hits');
+    const st2 = mk({ lines: m.lines.slice(1), tier: 1 }); st2.deck.combat.hand[0] = { id, uid: 'q' }; assert.match(B.combatBlock(st2, 0), /ต้องผสมสาย/, id + ': only in its own mix') }
+  const tr = (on, d) => ({ card: 'mixWG', name: 'x', on, do: d }); let st = mk({ trait: tr('start', { counter: 1, guard: 8 }) }); assert.equal(B.hero(st).guard, 8); assert.equal(B.hero(st).counter, 1);
+  st = mk({ trait: tr('turn', { guard: 4 }) }); assert.equal(B.hero(st).guard, 4); B.endTurn(st); B.endTurn(st); assert.equal(B.hero(st).guard, 4, 'again each turn, not added up');
+  st = mk({ hp: 20, trait: tr('low', { heal: 6 }) }); assert.equal(B.hero(st).hp, 20); B.endTurn(st); B.endTurn(st); assert.equal(B.hero(st).hp, 26); 
+  st = mk({ trait: tr('kill', { st: 10 }) }, [{ u: 5, v: 4, hp: 1 }, { u: 9, v: 9, hp: 50 }]); st.deck.combat.hand[0] = { id: 'attack', uid: 'q' }; const r = B.playCombat(st, 0); assert.deepEqual(r.trait, ['แรง +10']);
+  st = mk({ trait: tr('kill', { st: 10 }) }); st.deck.combat.hand[0] = { id: 'attack', uid: 'q' }; assert.equal(B.playCombat(st, 0).trait, undefined, 'nobody fell');
+});
 console.log('flat battle: ' + n + ' tests passed');
