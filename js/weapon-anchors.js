@@ -134,6 +134,14 @@
   const SCALE = { knife: .24, oldKnife: .22, 'oldKnife-sheathed': .22, sword: .43, rapier: .48, axe: .47, hammer: .45, log: .45, spear: .84, staff: .63, bow: .52, tome: .26 };
   const sized = (key, def) => def && SCALE[key] != null ? { ...def, scale: SCALE[key], fixed: true } : def;
   const defFor = (wk, A) => sized(wk, (A?.equipment?.[wk]) || (WEXTRA[wk] ? { src: `assets/tactics/${wk}.webp`, ...WEXTRA[wk] } : null));
+  /* v98.1677 · a recipe's own picture (assets/tactics/<recipe>.webp) is drawn on its kind's frame, but the frame may be WIDER (the same extra on both sides: broad axe heads)
+     or TALLER at the bottom (TALL × the kind's height: a long pommel, the knife's hanging charm) → the kind's numbers for that picture: same grip, same length */
+  const TALL = { boneKnife: 1.25, stingRapier: 1.05, fangRapier: 1.05, shrineRapier: 1.05 };
+  function ownDef(def, id, img) {
+    const nw = img?.naturalWidth || img?.width, nh = img?.naturalHeight || img?.height, src = `assets/tactics/${id}.webp`; if (!nw || !nh) return { ...def, src };
+    const k = TALL[id] || 1, [W, H] = def.size, h = H * k, w = h * nw / nh;
+    return { ...def, src, size: [w, h], pivot: [(def.pivot[0] * W + (w - W) / 2) / w, def.pivot[1] / k], scale: (def.scale || .63) * k };
+  }
   /* draw the weapon picture `img` (def = {pivot,size,scale}) held at `a` in a frame of `size` px whose top-left is (x0, y0) in the current canvas transform */
   function draw(g, img, def, a, size, x0, y0) {
     const h = size * (def.fixed ? def.scale * (a.k || 1) : (a.h || def.scale || .63)), w = h * def.size[0] / def.size[1];
@@ -242,5 +250,5 @@
       g.drawImage(e.c, x0, y0, size, size);
     } catch (er) { }
   }
-  root.WeaponAnchors = { hold, gripped, fistDraw, SCALE, sized, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  root.WeaponAnchors = { hold, gripped, fistDraw, SCALE, sized, ownDef, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);
