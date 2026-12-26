@@ -164,7 +164,7 @@
       when: g => war(g) >= 3,
       text: 'โบดิลลากคุณไปหลังโรงเก็บเครื่องมือ มือสั่นขณะคลี่กระดาษยับ ๆ ที่เขียนชื่อไว้สิบกว่าชื่อ "คนงานของข้า… หายไปจากกะกลางคืนเป็นครั้งคราว ไม่มีใครบอกว่าไปไหน ถ้าเจ้าลงไปข้างล่างเมื่อไร ข้าขอให้เจ้ามองหาชื่อพวกนี้ด้วย"',
       choices: [
-        { label: 'รับรายชื่อไว้และสัญญาว่าจะมองหา', run: c => { setf(c.g, 'listKept', true); rep('village', 1, 'รับรายชื่อคนงานที่หาย'); lean(c.g, 'village'); bump(c.g, 'mineInfo'); return ['โบดิลกุมมือคุณแน่น "แค่รู้ว่ามีคนมองหา… ก็พอแล้ว"', '✦ ได้ข้อมูลเรื่องเหมืองเพิ่ม (กะที่คนหายไป ตรงกับเวลาที่เสียงขุดดัง)'] } },
+        { label: 'รับรายชื่อไว้และสัญญาว่าจะมองหา', run: c => { setf(c.g, 'listKept', true); rep('village', 1, 'รับรายชื่อคนงานที่หาย'); lean(c.g, 'village'); bump(c.g, 'mineInfo'); return ['โบดิลกุมมือคุณแน่น "แค่รู้ว่ามีคนมองหา… ก็พอแล้ว" ข้างชื่อแต่ละชื่อ เขาเขียนไว้ว่าคนนั้นชอบทำอะไร', '✦ ได้ข้อมูลเรื่องเหมืองเพิ่ม (กะที่คนหายไป ตรงกับเวลาที่เสียงขุดดัง)'] } },
         { label: 'ให้เงินช่วยครอบครัวของพวกเขา (20 💰)', cost: 20, ok: (g, S) => need(S, 20), run: c => { gold(c.S, -20); rep('village', 2, 'ช่วยครอบครัวคนงานที่หาย'); setf(c.g, 'familiesHelped', true); return ['โบดิลไม่ถามว่าทำไม เขาแค่พยักหน้าแล้วเดินไปแจกให้ครอบครัวทีละบ้าน'] } },
         { label: 'บอกว่ายังไม่ใช่ธุระของคุณ', run: c => { rep('crown', 1, 'ไม่ยุ่งเรื่องคนงานที่หาย'); return ['โบดิลพับกระดาษเก็บ "ข้าเข้าใจ… ทุกคนมีเรื่องของตัวเอง" เขาหันไปจัดเครื่องมือโดยไม่พูดอีก'] } }
       ],
@@ -744,9 +744,13 @@
   const done = (g, id) => flag(g, key(id)) !== undefined;
   const day = g => num(g.day, 1);
   const eligible = (g, S, town, e) => !done(g, e.id) && at(g, e.from) && (!e.until || !past(g, e.until)) && (!e.towns || e.towns.includes(town)) && (!e.when || !!e.when(g, S, town));
-  /* วันละไม่เกิน 1 อีเวนต์ · เรียงตาม rank แล้วตามลำดับในรายการ */
-  function pick(g, S, town) { if (!MS() || !g) return null; if (num(flag(g, 'crDay')) === day(g)) return null; let best = null; for (const e of EVENTS) if (eligible(g, S, town, e) && (!best || rank(e) < rank(best))) best = e; return best }
-  function record(g, e, i, label) { setf(g, key(e.id), i); setf(g, 'crDay', day(g)); try { T()?.log(g, 'cr.' + e.id, e.icon + ' ' + e.title + ' — ' + label) } catch (er) { } }
+  /* v98.1669 · (approved by the creator 26 Dec 2026) one NEW scene a day, but the next chapter of something the player already decided does not use up the day, and may open on a day that already had one.
+     A chapter counts only when the scene before it was really answered (a number), not when its window closed. */
+  const AFTER = { gravenWar: 'armySupply', gravenPartner: 'armySupply', gravenCart: 'gravenPartner', supplyLedger: 'gravenCart', gusOrders: 'armor', darrenArmor: 'armor', lightNews: 'lightPass', shadowTrail: 'scent', dragonWell: 'dragonName', n9Mine: 'n9Ask', n9Shrine: 'n9Ask', n9Swamp: 'n9Ask' };
+  const follows = (g, e) => !!AFTER[e.id] && num(flag(g, key(AFTER[e.id]))) >= 1;
+  /* วันละไม่เกิน 1 อีเวนต์ใหม่ (ภาคต่อไม่นับ) · เรียงตาม rank แล้วตามลำดับในรายการ */
+  function pick(g, S, town) { if (!MS() || !g) return null; const used = num(flag(g, 'crDay')) === day(g); let best = null; for (const e of EVENTS) if (eligible(g, S, town, e) && (!used || follows(g, e)) && (!best || rank(e) < rank(best))) best = e; return best }
+  function record(g, e, i, label) { setf(g, key(e.id), i); if (!follows(g, e)) setf(g, 'crDay', day(g)); try { T()?.log(g, 'cr.' + e.id, e.icon + ' ' + e.title + ' — ' + label) } catch (er) { } }
   /* ขั้น 1: ตรวจเงื่อนไข/ใช้ของ/ทอย — ถ้าต้องสู้คืน pending (ผู้เรียกเปิดสนามรบแล้วเรียก settle) */
   const modeLabel = { win: ' (ชนะ)', lose: ' (แพ้)', flee: ' (หนี)' };
   function begin(g, S, e, i, ctx = {}) {
@@ -817,7 +821,7 @@
     }
     return out;
   }
-  const api = { NEEDS, textOf, hoursOf, voices, why, MECH, STAT_NAME, chanceOf, statOf, hint, modeOf, needWhy, begin, settle, EVENTS, byId, pick, resolve, expire, leans, done, mayaHeld, eligible };
+  const api = { NEEDS, AFTER, follows, textOf, hoursOf, voices, why, MECH, STAT_NAME, chanceOf, statOf, hint, modeOf, needWhy, begin, settle, EVENTS, byId, pick, resolve, expire, leans, done, mayaHeld, eligible };
   root.Crossroads = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

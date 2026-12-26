@@ -120,4 +120,9 @@ const num0 = x => Number.isFinite(+x) ? +x : 0;
     const before = num0(M.flag(g, 'mineInfo')) + num0(M.flag(g, 'faithHeard')) + num0(M.flag(g, 'ruinStudy')); C.resolve(g, S, e, i, {}); const after = num0(M.flag(g, 'mineInfo')) + num0(M.flag(g, 'faithHeard')) + num0(M.flag(g, 'ruinStudy'));
     ok(after > before, `R3(${id}): gives the same kind of evidence the other ways give`); ok(flagv == null || M.flag(g, id === 'knightWatch' ? 'knightWatch' : 'priestChant') === flagv, `R3(${id}): flag set`);
     const g2 = game('release'); g2.village.character = { job: 'warrior', level: 9 }; ok(e.choices.slice(0, 3).every((c, k) => !C.why(g2, S0({ gold: 100 }), e, k) || !!c.cost || !!c.ok), `R3(${id}): the three normal choices are unchanged`); } }
+/* v98.1669 · one NEW scene a day: the follow-up of something already chosen does not use the day up, and is not held back by it */
+{ for (const [k, v] of Object.entries(C.AFTER)) ok(C.byId[k] && C.byId[v], `AFTER: ${k} follows ${v}, both exist`);
+  const g = game('mine'), e = C.byId.dragonWell; ok(!C.follows(g, e), 'not a follow-up before the first part was chosen'); M.set(g, 'cr_dragonName', 'fb'); ok(!C.follows(g, e), 'a missed first part does not open the day'); M.set(g, 'cr_dragonName', 1); ok(C.follows(g, e), 'a follow-up once the first part was chosen');
+  C.resolve(g, S0(), e, 0, {}); ok(M.flag(g, 'crDay') === undefined, 'a follow-up leaves the day free'); C.resolve(g, S0(), C.byId.dragonName, 0, {}); const d = M.flag(g, 'crDay'); ok(d !== undefined, 'a new scene uses the day');
+  for (const t of ['thornwatch', 'deepcairn', 'graven', 'brookmere']) { const p = C.pick(g, S0(), t); ok(!p || C.follows(g, p), `a used day offers only follow-ups (${t}: ${p ? p.id : 'none'})`) } }
 console.log(`${pass} ok · ${fail} fail`); process.exit(fail ? 1 : 0);
