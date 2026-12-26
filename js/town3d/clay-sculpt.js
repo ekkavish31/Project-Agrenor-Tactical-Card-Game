@@ -97,7 +97,7 @@ function piecesMaterial(old) {
 }
 
 /** 24 Dec 2026 · user: "เฉดสีหลังคาและอาคาร ให้มีอาณาจักรละ 2-3 สี และแต่ละสีหลากเฉด เพื่อให้ดูหลากหลายแต่ไม่หลุดธีม". Every home of a realm outside
-    Talchor takes one of the realm's three roof colours (the first one most often), its walls one of three where the wall is one material (brick, logs,
+    Talchor takes one of the realm's three or four roof colours (the first one most often), its walls one of three to five where the wall is one material (brick, logs,
     lime-wash; painted boards and clay are coloured in the model), and then its own shade: lighter or darker, warmer or cooler. Two homes of one model
     differ too. The choice comes from where the house stands, so it is the same on every visit. Public buildings keep the realm's first colour. */
 const HOUSE = {   // atlas parts: 0 paint and lime, 1 slate and tile, 2 stone and brick, 4 wood and straw
@@ -105,15 +105,16 @@ const HOUSE = {   // atlas parts: 0 paint and lime, 1 slate and tile, 2 stone an
   nir: { roof: ['5f918b', '4f7690', '8a9478'], on: 'float(part==1.)*high' },
   nol: { wall: ['c6a274', 'd6c5a4', 'b88a70'], wallOn: 'float(part==2.)' },
   ura: { roof: ['e4c070', 'e8d8ac', 'ab9b7c'], on: 'float(part==4.)*high*smoothstep(.17,.24,l)' },
-  pal: { roof: ['5d7388', '52575e', '5f7c78'], on: 'float(part==1.)*up', wall: ['f1eee6', 'f0dcb0', 'cfdcdf'], wallOn: 'float(part==0.)*smoothstep(.45,.6,l)*(1.-up)' },
+  pal: { roof: ['4a6d94', '4b5058', '76a094', '806250'], on: 'float(part==1.)*up', wall: ['f1eee6', 'e8bd70', '9cc0cc', 'de9f88', 'bac79a'], wallOn: 'float(part==0.)*smoothstep(.45,.6,l)*(1.-up)' },
 };
+const CUT = { 3: [-.1, .45], 4: [-.3, .2, .6], 5: [-.4, -.02, .32, .66] };   // where pick (−1 … 1) passes on to the next colour: the first one is the commonest
 const LIGHT = { roof: [.18, .08], wall: [.10, .05] };   // ± light, ± warmth
 function shadeHouses(THREE, m, realm) {
   const prior = m.onBeforeCompile, key = m.customProgramCacheKey(), H = HOUSE[realm] || {}, lum = c => c.r * .3 + c.g * .6 + c.b * .1;
   // the colour of the part becomes the chosen one; light and dark inside it (each tile, the soft shade under the eaves) stays
-  const paint = (list, on, pick) => { if (!list) return ''; const C = list.map(h => new THREE.Color('#' + h)), mean = C.reduce((n, c) => n + lum(c), 0) / 3;
+  const paint = (list, on, pick) => { if (!list) return ''; const C = list.map(h => new THREE.Color('#' + h)), mean = C.reduce((n, c) => n + lum(c), 0) / C.length;
     const v = c => { const k = (1 + (lum(c) / mean - 1) * .75) / lum(c); return `vec3(${[c.r * k, c.g * k, c.b * k].map(x => x.toFixed(4))})` };
-    return `{vec3 T=${pick}<-.1?${v(C[0])}:${pick}<.45?${v(C[1])}:${v(C[2])};diffuseColor.rgb*=mix(vec3(1.),T*l/max(vColor.rgb,vec3(.01)),.88*${on});}` };
+    return `{vec3 T=${C.slice(0, -1).map((c, i) => `${pick}<${(CUT[C.length][i]).toFixed(2)}?${v(c)}:`).join('')}${v(C[C.length - 1])};diffuseColor.rgb*=mix(vec3(1.),T*l/max(vColor.rgb,vec3(.01)),.88*${on});}` };
   m.onBeforeCompile = (sh, r) => {
     prior.call(m, sh, r);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vShade;varying vec2 vPick;').replace('#include <begin_vertex>', `#include <begin_vertex>
