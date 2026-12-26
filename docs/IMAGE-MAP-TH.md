@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4603 ไฟล์ (366.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4607 ไฟล์ (365.6 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,11 +17,11 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 1036 | 28.5 MB | `assets/tactics` 752 · `assets/characters` 272 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
+| 🧑‍🎤 ตัวเอก | 1036 | 28.2 MB | `assets/tactics` 752 · `assets/characters` 272 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
 | 👥 ชาวบ้าน / NPC | 537 | 11.3 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 22 |
 | 🤝 เพื่อนร่วมทีม | 360 | 9.7 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 446 | 14.4 MB | `assets/tactics` 445 · `assets/generated-village` 1 | 357 | 2 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 450 | 14.2 MB | `assets/tactics` 449 · `assets/generated-village` 1 | 357 | 2 |
 | 🃏 การ์ด | 329 | 55.0 MB | `assets/cards` 327 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 262 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 318 | 13.5 MB | `assets/icons` 138 · `assets/ui` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
@@ -71,7 +71,7 @@
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
-- ท่าต่อสู้ · อาวุธในมือ — 122
+- ท่าต่อสู้ · อาวุธในมือ — 126
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
