@@ -6,9 +6,12 @@ require(R('js/settlements.js')); require(R('js/town-services.js')); require(R('j
 const F = require(R('js/town-folk.js')), TM = require(R('js/town-maps.js')), TP = require(R('js/town-people.js'));
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ };
 const K = require(R('js/town-folk-kit-data.js')), Kit = require(R('js/town-folk-kit.js'));
+/* Arze, 26 Dec 2026: townspeople never wear the face of a named person — these heads were made for the crowd (tools/characters/townsfolk/atlas.py) */
+const CROWD_HEADS = new Set(['braids', 'silver', 'curls', 'buns', 'plait', 'bow', 'turban', 'fringe', 'bonnet', 'blond', 'beanie', 'fedora', 'bucket', 'beard', 'moustache', 'topknot', 'flatcap', 'goatee']);
+{ const n = {}; for (const p of F.PAIRS) n[p.head] = (n[p.head] || 0) + 1; ok([...CROWD_HEADS].every(h => n[h] >= 1 && n[h] <= 2), 'a face is in at most two pairs') }
 /* the parts: every recipe uses a body, a head and colours that exist, and the sheets are there */
 for (const [k, list] of [['body', K.bodies], ['head', K.heads]]) for (const id of Object.keys(list)) for (const m of ['', '-mask']) ok(fs.existsSync(R(`assets/village-town/folk-kit/${k}-${id}${m}.webp`)), `${k}-${id}${m} is missing`);
-for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]) && (!r.stripe || K.cloth[r.stripe]), L.id + ': colours'); ok(r.head !== 'vera', L.id + ": never Vera's head"); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }
+for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]) && (!r.stripe || K.cloth[r.stripe]), L.id + ': colours'); ok(CROWD_HEADS.has(r.head), L.id + ': never the face of a named person'); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }
 ok(new Set(F.LOOKS.map(L => JSON.stringify(L.recipe))).size === F.LOOKS.length, 'no two looks are the same');
 { const gcd = (a, b) => b ? gcd(b, a % b) : a; ok(gcd(7, F.PAIRS.length) === 1 && F.PAIRS.every(Boolean), 'steps of 7 reach every pair') }
 ok(Object.values(F.COUNT).every(c => c <= F.PAIRS.length), 'a map never has more people than pairs');
