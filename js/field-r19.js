@@ -342,8 +342,8 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1667'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
-  API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1667 · a graphics chip that cannot draw the weather still gets the field on the next try */
+  const { live } = await import('./field-live-gl.js?v=v98.1671'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
+  API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1671 · a graphics chip that cannot draw the weather still gets the field on the next try */
     throw Error('live drawing failed') }
   API.ready = true; API.settle(true);
 } catch (e) { console.warn('field-r19', e); API.failed = String(e?.message || e); API.ready = false; RR.dispose(); window.Only3D?.fail(e) }

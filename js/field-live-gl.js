@@ -78,7 +78,7 @@ export function live(X) {
   const smaller = () => small ||= { rt: Object.assign(rt.clone(), { samples: 2, depthTexture: new THREE.DepthTexture(16, 16, THREE.UnsignedIntType) }), fin: fin.clone() };
   const slide = () => { const now = [[.5, .5], [.5 - R, .5], [.5, .5 + R]].map(([a, b]) => L.px(a, b)), d = spots ? Math.max(...now.map((p, i) => Math.hypot(p.x - spots[i].x, p.y - spots[i].y))) : 0; spots = now; return d };   // CSS px the picture went since the last drawing
   let shown = fin;   // the finished picture in use
-  /* v98.1667 · the wind, the water and the weather over the finished picture (js/field-live-air.js) */
+  /* v98.1671 · the wind, the water and the weather over the finished picture (js/field-live-air.js) */
   const NAT = ALIVE ? nature({ THREE, RR, S, root, L, T, u, show, cam, sizes: () => [w, h], things, extra: wood, floorAt, inside, isWet: (a, b) => isWet(X.at(a, b)), CELL, WET: X.WET * LV, R, EDGE, NIGHT,
     quad: frag => quad(WAVE + frag) }) : null;
   function pieces() { laid++; u.fin.value = shown.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } NAT?.life(performance.now(), !light); show(blit); copy(pic); show(cover); copy(cov) }

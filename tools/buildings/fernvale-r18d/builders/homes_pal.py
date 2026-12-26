@@ -28,7 +28,7 @@ def pal_row():
   lime_house(b,F[:n],H,{'E':[(D,0)]+[(x,i) for i in range(1,n) for x in (-.75,.75)],'W':[-.7,.7],**({'S':[-1.4,1.0]} if y0<-4 else {'N':[-1.0,1.4]} if y1>4 else {})},{'E':[(dx-.6,dx+.6)]})
   p=slate_roof(b,H,1,1.40,.02);t=p.height(1,0,0);stacks(p,.0,1.3 if n==3 else -1.2,.8,1);stepgable(b,'E',H,t,4 if n==2 else 5,True,n==3);stepgable(b,'W',H,t,4 if n==2 else 5);side(b,'E');housedoor(dx)
   if n==3:trigger('main',dx,-.62);hoist(H+2.08,F[1]+2.6,0,1.30,False)
-  lantern(dx-.95 if dx>0 else dx+.95,-.34,2.35)
+  lantern(dx-1.04 if dx>0 else dx+1.04,-.34,2.35)
  finish()
 def pal_fisher():
  """Palfren · a fisher's cottage: one storey and an attic, sea-blue wash, broad side to the street, boat on its trestles, fish drying under the eave"""
@@ -119,14 +119,14 @@ def pal_broker():
  lime_house(b,F,H,{'E':[(-3.55,0),(3.6,0),(-3.5,1),(-1.35,1),(1.35,1),(3.5,1)]+[(x,2) for x in (-3.35,-2.25,-1.15,1.15,2.25,3.35)],'S':[-1.4,0,1.4],'N':[-1.4,0,1.4],'W':[-3.3,-1.1,1.1,3.3]},{'E':[(-1.3,1.3),(1.75,2.95)]})
  for q in (-1,1):
   c=(-2.7,2.1,min(0,q*4.5),max(0,q*4.5));p=slate_roof(c,H,1,1.40);t=p.height(1,0,0);stepgable(c,'E',H,t,5,True,q>0);stepgable(c,'W',H,t,5);middle(c,1);stacks(p,-q*.9,-1.3,.8,1)
- axis();box(-.3,0,H+.10,4.6,.5,.24,CP[1]);side(b,'E');bigarch(0,2.1,2.62);housedoor(2.35);trigger('main',2.35,-.62);lantern(1.42,-.34,2.35);lantern(-1.55,-.34,2.35)
+ axis();box(-.3,0,H+.10,4.6,.5,.24,CP[1]);side(b,'E');bigarch(0,2.1,2.62);housedoor(2.35);trigger('main',2.35,-.62);lantern(1.36,-.34,2.35);lantern(-1.55,-.34,2.35)
  box(0,-.10,4.5,1.5,.14,1.3,BL[1]);frame(0,4.5,1.5,1.3,.10,CP[0],-.12,.18);box(0,-.22,4.75,1.0,.05,.06,BRASS);box(0,-.22,4.5,.06,.05,.85,BRASS);[turned(FRONT(k*.42,-.20,4.35),[(0,0),(.20,0),(.16,.08),(0,.10)],BRASS,14) for k in (-1,1)];[bar([(k*.45,-.22,4.73),(k*.42,-.22,4.38)],.025,.025,BRASS) for k in (-1,1)]
  for x in (-2.25,2.25):anchor(x,F[1]-.45,.30)
  crates(-2.6,-.45,0,3,.52);finish()
 def pal_smokehouse():
  """Palfren · smokehouse: a low sea-washed home and a tarred smoke tower with slatted vents, herring on racks under the eave, split wood by the door"""
  coat('sea','slate',('c67f30','d08a3a','da9646'));a=(-2.6,1.9,-4.4,1.0);t_=(-2.2,1.5,1.0,4.3);F=(.62,);H=3.35;HT=6.3;footprint(a,t_)
- lime_house(a,F,H,{'S':[-1.2,1.2],'E':[-1.9,-.4],'W':[-1.6,0,1.6]},{'E':[(.65,1.85)]});p=slate_roof(a,H,0,1.30);stacks(p,-.9,-1.2,.8,1);stepgable(a,'S',H,p.height(1,0,0),5);side(a,'E');housedoor(1.25);trigger('main',1.25,-.62);lantern(.42,-.34,2.35)
+ lime_house(a,F,H,{'S':[-1.2,1.2],'E':[-1.9,-.4],'W':[-1.6,0,1.6]},{'E':[(.65,1.85)]});p=slate_roof(a,H,0,1.30);stacks(p,-.9,-1.2,.8,1);stepgable(a,'S',H,p.height(1,0,0),5);side(a,'E');housedoor(1.25);trigger('main',1.25,-.62);lantern(.26,-.34,2.35)
  lime_house(t_,F,3.6,{'N':[0],'W':[0]},{'E':[(-.75,.75)]},corner=True);body((-2.15,1.45,1.05,4.25),3.6,HT,SH[2]);TAR=timber('3a332d','443b33','2f2924')
  for f in 'SENW':
   L=side(t_,f);n=round(L/.24);box(0,-.08,3.62,L+.2,.26,.16,SH[0])
