@@ -84,6 +84,8 @@ function registered() {
     /* v98.1444 · the male lead's battle stances by weapon group (js/hero-stances.js builds the file names) */
     delete require.cache[require.resolve('../js/hero-stances.js')]; require('../js/hero-stances.js');
     for (const src of global.HeroStances?.files?.() || []) add(src, 'เขียนไว้ใน: ท่ายืนสู้ตามอาวุธ (js/hero-stances.js)');
+    delete require.cache[require.resolve('../js/offhand.js')]; require('../js/offhand.js');
+    for (const src of global.OffHand?.files?.() || []) add(src, 'เขียนไว้ใน: ของมือรองในสนามรบ (js/offhand.js)');
   } catch (e) { console.error('registered(): ' + e.message) }
 }
 
