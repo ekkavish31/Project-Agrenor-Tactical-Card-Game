@@ -2,7 +2,7 @@
    Parts: assets/village-town/folk-kit/<body-…|head-…>.webp = the colours that stay (apron, leather, face) and …-mask.webp = grey rows under each other:
    body: dress · skin · light and dark; head: hair · scarf · light and dark · the shadow it throws on the body · (men, `tone` in the data) skin. Positions and colour ramps: js/town-folk-kit-data.js
    (both made by tools/characters/townsfolk/kit.py). A ramp = the colour at the lightness steps of STOPS.
-   recipe = { body, head, dress, hair?, scarf?, seam?, tone? } — no hair / scarf colour = the part's own colour. A picture is made the first time it is drawn and then kept.
+   recipe = { body, head, dress, stripe?, hair?, scarf?, seam?, tone? } — no hair / scarf colour = the part's own colour. A picture is made the first time it is drawn and then kept.
    API: TownFolkKit.{ walks(body, dir), pictures(recipe) → { 'sw-stand': canvas | null, 'sw-walk1': … }, table(ramp), mix(…) } (table and mix are pure) */
 (function (root) {
   'use strict';
@@ -25,6 +25,15 @@
     }
     return px;
   }
+  /* a striped shirt: bands of a second ramp over the cloth of `mix`, sagging a little towards the middle of the body · top = height of the part's first row on the picture */
+  const BAND = 11;
+  function stripes(px, m, grey, w, B, top = 0) {
+    for (let i = 0, p = 0; i < m.length; i++, p += 4) {
+      if (!px[p + 3] || !m[i]) continue; const x = i % w / w * 2 - 1, y = (i / w | 0) + top + 5 * x * x, t = Math.abs((y / BAND % 1) - .5) * BAND, k = Math.max(0, Math.min(1, t - 2.6)) * m[i] / 255; if (!k) continue;
+      const g = grey[i] * 3; for (let j = 0; j < 3; j++) px[p + j] += (B[g + j] - px[p + j]) * k;
+    }
+    return px;
+  }
   /* another skin colour on a painted face: moves every skin pixel by the difference of the two skin ramps, so the drawing stays */
   function retone(px, m, grey, from, to) {
     for (let i = 0, p = 0; i < m.length; i++, p += 4) { if (!px[p + 3] || !m[i]) continue; const g = grey[i] * 3, w = m[i] / 255; for (let j = 0; j < 3; j++) px[p + j] = Math.max(0, Math.min(255, px[p + j] + (to[g + j] - from[g + j]) * w)) }
@@ -40,20 +49,20 @@
   function read(im, x, y, w, h) { work ||= canvas(1, 1).getContext('2d', { willReadFrequently: true }); if (work.canvas.width < w || work.canvas.height < h) { work.canvas.width = Math.max(w, work.canvas.width); work.canvas.height = Math.max(h, work.canvas.height) } work.clearRect(0, 0, w, h); work.drawImage(im, x, y, w, h, 0, 0, w, h); return work.getImageData(0, 0, w, h) }
   const plane = d => { const a = new Uint8ClampedArray(d.width * d.height); for (let i = 0; i < a.length; i++) a[i] = d.data[i * 4]; return a };
   /* a part cut out of its sheet and coloured → { cv, shade } */
-  function part(name, col, row, rows, box, A, B, shade, tone) {
+  function part(name, col, row, rows, box, A, B, shade, tone, bands) {
     const S = sheet(name), [, , w, h] = box, n = (shade ? 4 : 3) + (tone ? 1 : 0), img = read(S.im, col * w, row * h, w, h), pl = k => plane(read(S.mk, col * w, (row * n + k) * h, w, h));
-    mix(img.data, pl(0), pl(1), pl(2), A, B); if (tone?.to) retone(img.data, pl(4), pl(2), tone.from, tone.to); const cv = canvas(w, h); cv.getContext('2d').putImageData(img, 0, 0);
+    mix(img.data, pl(0), pl(1), pl(2), A, B); if (bands) stripes(img.data, pl(0), pl(2), w, bands, box[1]); if (tone?.to) retone(img.data, pl(4), pl(2), tone.from, tone.to); const cv = canvas(w, h); cv.getContext('2d').putImageData(img, 0, 0);
     let sh = null; if (shade) { const s = pl(3), d = new ImageData(w, h); for (let i = 0; i < s.length; i++) d.data[i * 4 + 3] = s[i]; sh = canvas(w, h); sh.getContext('2d').putImageData(d, 0, 0) }
     return { cv, sh };
   }
   const walks = (body, dir) => (data()?.bodies[body]?.neck[dir]?.length || 1) - 1;
   function pictures(R) {
     const D = data(), b = D?.bodies[R.body], h = D?.heads[R.head]; if (!b || !h) return {};
-    const cloth = n => n && D.cloth[n] ? table(D.cloth[n]) : null, dress = cloth(R.dress), scarf = cloth(R.scarf), hair = R.hair && D.hair[R.hair] ? table(D.hair[R.hair]) : null, tone = h.tone && R.tone && D.tone?.[R.tone] ? table(D.tone[R.tone]) : null, skin = tone || table(h.skin), heads = {}, out = {}, seam = R.seam || [0, 0];
+    const cloth = n => n && D.cloth[n] ? table(D.cloth[n]) : null, dress = cloth(R.dress), scarf = cloth(R.scarf), bands = cloth(R.stripe), hair = R.hair && D.hair[R.hair] ? table(D.hair[R.hair]) : null, tone = h.tone && R.tone && D.tone?.[R.tone] ? table(D.tone[R.tone]) : null, skin = tone || table(h.skin), heads = {}, out = {}, seam = R.seam || [0, 0];
     const bn = 'body-' + R.body, hn = 'head-' + R.head; sheet(bn); sheet(hn);
     const make = (dir, i) => {
       if (!sheet(bn).ok || !sheet(hn).ok) return null;
-      const row = dir === 'sw' ? 0 : 1, H = heads[dir] ||= part(hn, 0, row, 2, h.box, hair, scarf, true, h.tone ? { from: table(h.skin), to: tone } : null), P = part(bn, i, row, 2, b.box, dress, skin, false), cv = canvas(SIZE, SIZE), g = cv.getContext('2d');
+      const row = dir === 'sw' ? 0 : 1, H = heads[dir] ||= part(hn, 0, row, 2, h.box, hair, scarf, true, h.tone ? { from: table(h.skin), to: tone } : null), P = part(bn, i, row, 2, b.box, dress, skin, false, null, bands), cv = canvas(SIZE, SIZE), g = cv.getContext('2d');
       const k = i || row ? .6 : 1, at = b.neck[dir][i], x = h.box[0] + at[0] - h.neck[dir][0] + seam[0] * k * (i || row ? 0 : 1), y = h.box[1] + at[1] - h.neck[dir][1] + seam[1] * k;
       g.drawImage(P.cv, b.box[0], b.box[1]); g.globalCompositeOperation = 'source-atop'; g.drawImage(H.sh, x, y); g.globalCompositeOperation = 'source-over'; g.drawImage(H.cv, x, y);
       cv.complete = true; cv.naturalWidth = cv.naturalHeight = SIZE; return cv;   /* read like a loaded picture (js/villager-draw.js) */
@@ -61,6 +70,6 @@
     for (const dir of ['sw', 'ne']) for (let i = 0; i <= walks(R.body, dir); i++) { let kept = null; Object.defineProperty(out, dir + '-' + (i ? 'walk' + i : 'stand'), { enumerable: true, get: () => kept ||= make(dir, i) }) }
     return out;
   }
-  root.TownFolkKit = { STOPS, table, mix, retone, walks, pictures };
+  root.TownFolkKit = { STOPS, table, mix, stripes, retone, walks, pictures };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TownFolkKit;
 })(typeof window !== 'undefined' ? window : globalThis);

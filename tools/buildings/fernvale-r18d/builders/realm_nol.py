@@ -1,5 +1,6 @@
 """Noluth · Nolasa · R20"""
 from realm_kit import *
+from windows import kind,plate,trough,propped,baybox,hoop,puff
 B=stone('c8955a','d0a066','bd8a50','c99a60');B2=stone('a9733f','9c6838','b37c46');LI=lime('fbf0da','f4e7cc');RED=paint('b23a2a','a83425');lime('b23a2b','d9822b','7fa6c2','c9a878');BM=timber('6b4a2e','5f4128');DO=timber('7a4c2c','85552f','6e4326')
 def arch(x,z,w,rise,h=.30,d=.26,n=9):
  """flat arch of bricks in two colours"""
@@ -15,6 +16,46 @@ def pierced(x,z,w=.74,h=1.08):
   box(x,-.09,z-h/2+j*h/m,w,.09,.045,LI[0])
  for k in (-1,1):box(x+k*(w/2+.08),-.08,z,.16,.20,h+.04,pick(B2))
  box(x,-.13,z-h/2-.07,w+.44,.30,.13,LI[0]);arch(x,z+h/2,w,.12,.25,.22,7)
+# relatives of the pierced window (windows.py says who wears them): same bricks in two colours, lime, door paint
+def lattice(w,h,n=None):
+ """turned wooden lattice"""
+ box(0,-.02,0,w,.05,h,LIT);n=n or max(2,round(w/.17));m=round(h/.17)
+ for i in range(n+1):box(-w/2+i*w/n,-.07,0,.035,.05,h,DO[1])
+ for j in range(m+1):box(0,-.075,-h/2+j*h/m,w,.05,.035,DO[0])
+ for i in range(n):
+  for j in range(m):
+   if (i+j)%2:diamond(-w/2+(i+.5)*w/n,-h/2+(j+.5)*h/m,.055,DO[2%len(DO)],-.075,.04)
+def mash(x,z):
+ """a lattice box on brick corbels: see out, stay cool"""
+ baybox(x,z+.04,1.12,1.30,.52,DO[1],DO[0],lambda w,h,n=None:lattice(w,h),None,None,knee=False);box(x,-.33,z+.77,1.40,.70,.12,LI[0]);box(x,-.31,z+.87,1.24,.60,.09,B2[0])
+ for k in (-1,1):
+  for j in range(3):box(x+k*.36,-.10-j*.09,z-.98+j*.13,.22,.20+j*.18,.125,B2[j%3])
+def slots(x,z):
+ """three air slits, each with a lime sill"""
+ for k in (-1,0,1):h=1.05 if k==0 else .84;box(x+k*.30,-.02,z,.13,.05,h,LIT);[box(x+k*.30+e*.105,-.07,z,.09,.16,h+.06,pick(B2)) for e in (-1,1)];box(x+k*.30,-.10,z+h/2+.09,.32,.24,.13,LI[0] if k else RED[0])
+ box(x,-.12,z-.60,1.10,.28,.13,LI[0])
+def rose(x,z):
+ """a round of two-colour bricks round a pierced star"""
+ disc(x,z,.44,LIT,-.04);hoop(x,z,.42,.20,16,[LI[0],RED[0]],.02,-.22)
+ for i in range(4):a=i*pi/4;bar([(x-.43*cos(a),-.10,z-.43*sin(a)),(x+.43*cos(a),-.10,z+.43*sin(a))],.05,.07,LI[1],(0,1,0))
+ ring(x,z,.22,.06,LI[0],-.11,16,.08);diamond(x,z,.12,RED[0],-.15,.06)
+def leaf(x,z):
+ """boarded leaves in the paint of the door, folded back"""
+ pierced(x,z,.62,1.04)
+ for k in (-1,1):
+  planks(x+k*.62,z-.52,.34,1.04,DO,-.20,2)
+  for v in (-.30,.30):box(x+k*.62,-.26,z+v,.36,.03,.06,BRASS)
+def twin(x,z):
+ """two lights with a lime column between, one brick arch"""
+ for k in (-1,1):s=shift(x+k*.25,0);lift(z,lattice,.36,1.06,2);axis(*s)
+ turned(FLAT(x,-.12,z-.53),[(.11,0),(.11,.10),(.07,.16),(.07,.88),(.11,.96),(.12,1.06),(0,1.06)],LI[0],10)
+ for k in (-1,1):box(x+k*.51,-.08,z,.16,.20,1.10,pick(B2))
+ box(x,-.13,z-.61,1.34,.32,.13,LI[0]);arch(x,z+.54,1.02,.10,.25,.24,9)
+def potsill(x,z):
+ """herbs in three pots on a deep sill"""
+ pierced(x,z);box(x,-.27,z-.63,1.12,.46,.10,LI[0])
+ for k in (-1,0,1):turned(FLAT(x+k*.32,-.33,z-.58),[(.07,0),(.11,.17),(.12,.20),(0,.18)],['b0653a','c98562','a05d40'][k+1],10);[puff(x+k*.32+.06*e,-.33+.04*g,z-.32+.05*g,.085,pick(['6f8f3a','7f9d48','5f7f3a'])) for e,g in ((-1,0),(1,0),(0,1))]
+PANES=dict(mash=mash,slots=slots,rose=rose,leaf=leaf,twin=twin,pot=potsill)
 def beams(L,z,skip=()):
  for x in np.arange(-L/2+.55,L/2-.4,.70):
   if any(abs(x-s)<w for s,w in skip):continue
@@ -29,7 +70,7 @@ def storey(bb,z0,z1,f,wins,door=None):
   if any(p-.3<x<q+.3 for p,q,_,_ in holes):continue
   for i,(du,dv) in enumerate(((-.2,0),(.2,.0),(0,.19),(.36,.19),(-.05,-.19))):box(x+du,-.005,z+dv,.36,.07,.17,pick(B))
  quoins(L,z0,z1,B2,.33,.52,.34,.20);beams(L,z1-.30,[(door,1.0)] if door is not None else [])
- for x,z in wins:pierced(x,z)
+ for m,(x,z) in enumerate(wins):i='0' if z0<1 else '1' if z0<4.4 else '2';k=kind(m,f+i,i);PANES[k](x,z) if k else pierced(x,z)
 def parapet(bb,z,h=.50):
  x0,x1,y0,y1=bb;axis();core((x0+x1)/2,(y0+y1)/2,z+.04,x1-x0-.2,y1-y0-.2,.10,'c9a878')
  for f in 'SENW':

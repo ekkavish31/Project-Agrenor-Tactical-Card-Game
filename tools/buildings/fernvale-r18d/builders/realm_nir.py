@@ -1,8 +1,34 @@
 """Nirtal · Nirasa · R20"""
 from realm_kit import *
+from windows import kind,plate,trough,propped,baybox,hoop
 SA=stone('8c8a72','98967e','a3a189','85836b');GR=paint('b4dccf','bde3d6','abd4c6','c4e8dc');WH=paint('ece9dc','e4e0d0','f1eee2');DECK=timber('8f7756','9b8261','846d4e');IR='37433f'
 slates('628f8a 6c9b94 5a8581 76a59d 679690','5f8b85 6c9990 7aa99c 456963')
 W=WH[0]
+# the long window's relatives (windows.py says who wears them): same white trim, brass and shingles; w = the width the wall leaves
+def bow(x,z,w):
+ """a glazed bay, shingled like the roof"""
+ w=min(w,2.0)+.16;baybox(x,z+.02,w,1.34,.50,GR[2],W,lambda a,h,n=None:(pane(0,-.10,a,h*.72,-.02,n or max(3,round(a/.42)),1,W,.05),pane(0,h*.38,a,h*.20,-.02,(n or max(3,round(a/.42)))*2,1,W,.04),box(0,-.05,h*.24,a,.07,.07,W)),ap.red,W,.24)
+def portlight(x,z,w):
+ """big brass portholes instead of a long pane"""
+ n=2 if w>1.75 else 1
+ for i in range(n):u=x+(i-(n-1)/2)*1.08;disc(u,z,.42,LIT,-.10);ring(u,z,.40,.13,W,-.15,22,.14);ring(u,z,.38,.06,BRASS,-.23,22,.05);box(u,-.15,z,.80,.05,.05,W);box(u,-.15,z,.05,.05,.80,W);[ball(u+.465*cos(a),-.24,z+.465*sin(a),.03,BRASS) for a in np.arange(.4,6.6,1.05)]
+def sash(x,z,w):
+ """a rank of tall narrow sashes under one board"""
+ n=max(2,round(w/.62));e=w/n
+ for i in range(n):u=x-w/2+(i+.5)*e;pane(u,z+.02,e-.20,1.16,-.06,1,3,W,.05);frame(u,z+.02,e-.20,1.16,.10,W,-.14,.13)
+ box(x,-.20,z+.76,w+.36,.28,.11,W);box(x,-.21,z-.68,w+.34,.30,.09,W)
+def shutters(x,z,w):
+ """a shorter pane between boarded shutters in the colour of the door"""
+ a=max(.62,w-.86);long(x,z,a)
+ for k in (-1,1):
+  planks(x+k*(a/2+.32),z-.55,.36,1.10,DOOR or GR[1:3],-.19,2)
+  for v in (-.32,.32):box(x+k*(a/2+.32),-.25,z+v,.38,.04,.09,W)
+def longbox(x,z,w):long(x,z,w);trough(x,z-.64,w*.88,[W,WH[1]],-.42)
+def storm(x,z,w):
+ """a weather board hinged above, propped out over the glass"""
+ a=min(w,1.7);long(x,z,a);propped(x,z+.72,a+.34,.86,DOOR or GR[1:3],W,-.20,.86,max(4,round(a/.3)))
+PANES=dict(bow=bow,port=portlight,sash=sash,shut=shutters,box=longbox,hung=storm)
+def glaze(m,f,i,x,z,w):k=kind(m,f+str(i),str(i));PANES[k](x,z,w) if k else long(x,z,w)
 def long(x,z,w,h=1.12):
  n=max(2,round(w/.46));pane(x,z-h*.13,w,h*.72,-.06,n,1,W,.06);pane(x,z+h*.37,w,h*.23,-.06,n*2,1,W,.05);box(x,-.12,z+h*.24,w,.10,.07,W);frame(x,z,w,h,.12,W,-.14,.13)
  box(x,-.21,z-h/2-.15,w+.50,.30,.09,W);box(x,-.20,z+h/2+.17,w+.52,.26,.10,W)
@@ -22,7 +48,8 @@ def nir_balcony():
   hole=[(x-w/2-.1,x+w/2+.1,z-.66,z+.66) for x,z,w in lo+hi]
   if f=='E':hole+=[(-1.5,-.3,Z,Z+2.2),(-1.75,-.55,H1,H1+2.25)]
   boards(L,Z+.05,H1,GR,hole);boards(L,H1,H+.1,GR,hole)
-  for x,z,w in lo+hi:long(x,z,w)
+  for i,ws in enumerate((lo,hi)):
+   for x,z,w in ws:glaze(0,f,i,x,z,w)
   for k in (-1,1):box(k*(L/2-.02),-.10,(Z+H)/2+.05,.26,.16,H-Z,W)
   box(0,-.13,H1,L+.10,.16,.20,W);box(0,-.12,H-.05,L+.10,.16,.24,W)
  side(b,'E');door(-.9,Z);trigger('main',-.9,-.62)
@@ -75,9 +102,9 @@ def painted(b,floors,H,wins,gaps={},Z=.70,foot=True,trim=True,cols=GR):
  for f in 'SENW':
   L=side(b,f)
   if foot:courses(L,0,Z-.06,.32,.62,SA,[],.24,-.05);box(0,-.10,Z-.02,L+.30,.32,.12,SA[2])
-  ws=[(x,floors[i]+(1.55 if i==0 else 1.32),w) for x,i,w in wins.get(f,[])];hole=[(x-w/2-.1,x+w/2+.1,z-.66,z+.66) for x,z,w in ws]+gaps.get(f,[])
+  ws=[(x,floors[i]+(1.55 if i==0 else 1.32),w) for x,i,w in wins.get(f,[])];fi=[i for _,i,_ in wins.get(f,[])];hole=[(x-w/2-.1,x+w/2+.1,z-.66,z+.66) for (x,z,w),i in zip(ws,fi) if kind(0,f+str(i),str(i)) not in ('port','shut')]+gaps.get(f,[])
   for i,(p,q) in enumerate(zip(fl,fl[1:])):boards(L,p+(.05 if i==0 else 0),q,cols,hole)
-  for x,z,w in ws:long(x,z,w)
+  for m,((x,z,w),i) in enumerate(zip(ws,fi)):glaze(m,f,i,x,z,w)
   for k in (-1,1):box(k*(L/2-.02),-.10,(Z+H)/2+.05,.26,.16,H-Z,W)
   for z in floors[1:]:box(0,-.13,z,L+.10,.16,.20,W)
   box(0,-.12,H-.05,L+.10,.16,.24,W)

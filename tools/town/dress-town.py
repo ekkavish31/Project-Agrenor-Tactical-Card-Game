@@ -198,6 +198,8 @@ CAN=raster(lambda D:[D.ellipse([*px((t['x']-2.2,t['z']-2.2)),*px((t['x']+2.2,t['
 for b in B:
  if b.get('door'):
   d,f=np.array(b['door']),np.array(b['face'],float);t=np.array([-f[1],f[0]]);OCC|=raster(lambda D:D.polygon([px(p) for p in(d-.4*f+.9*t,d+2.4*f+.9*t,d+2.4*f-.9*t,d-.4*f-.9*t)],fill=1))
+  if not any(np.hypot(*(np.array(q)-d))<2 for pp in L['paths'] for q in (pp['pts'][0],pp['pts'][-1])):   # no path of its own (a hall on its square): the way out through the gate stays free
+   OCC|=raster(lambda D:D.polygon([px(p) for p in(d+t,d+8*f+t,d+8*f-t,d-t)],fill=1))
 DIST,NEAR=nd.distance_transform_edt(~HOUSE,return_indices=True)
 box={}
 def dims(m):
@@ -235,6 +237,21 @@ YARD={k:HAVE(v) for k,v in {'grass':['garden-raised-vegetable-bed','mira-flower-
  'city':['garden-raised-vegetable-bed','mira-flower-bush','garden-stone-planter','hero-bush','mira-garden-bench','garden-flower-bed','mira-lupins','kit-flower-bed','mira-planter','hero-bush']}.items()}[LOOK]
 GREEN={k:HAVE(v) for k,v in {'grass':['mira-flower-bush','hero-bush','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush'],'mine':['hero-bush','street-woodpile','hero-bush','street-bench','forge-orepile'],
  'camp':['hero-bush','hero-bush','street-woodpile','mira-lupins'],'snow':['street-woodpile','hero-crate-stack','street-bench'],'coast':['hero-bush','market-haven-net-rack','mira-flower-bush','street-bench','hero-bush'],'steppe':['hero-bush','hero-bush','street-hay-bales','street-bench'],'river':['hero-bush','mira-flower-bush','street-bench','hero-bush'],'city':['mira-flower-bush','garden-stone-planter','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush']}.items()}[LOOK]
+if town=='haven':   # the harbour's own goods (goods_pal.py) lean on the houses and stand in the yards
+ WALL=['scape-pal-brine-row','garden-flower-box','market-haven-fish-crates','scape-pal-marked-cases','market-haven-rope-coil','kit-herb-pots','street-rain-barrel','market-haven-lobster-pots','hero-flower-pot','shop-haven-salt-barrels','mira-planter']
+ YARD=['market-haven-net-rack','scape-pal-salt-bay','hero-bush','trade-fish-rack','garden-raised-vegetable-bed','scape-pal-marked-cases','decor-laundry-line','mira-flower-bush','market-haven-rowboat','scape-pal-brine-row','kit-flower-bed','market-haven-lobster-pots','mira-garden-bench']
+ GREEN=['hero-bush','market-haven-net-rack','mira-flower-bush','scape-pal-marked-cases','street-bench','hero-bush']
+OWN={   # the other realms' own goods (goods_nul, goods_nir, goods_nol, goods_ura): against the walls, in the yards, on the greens
+ 'nulasa':(['street-woodpile','scape-nul-loaded-sledge','hero-barrel','market-nulasa-fur-frame','hero-crate','street-rain-barrel','hero-sack','market-nulasa-firewood','hero-crate-stack','decor-chopping-block','market-nulasa-ingot-crates'],
+  ['street-woodpile','scape-nul-fur-stand','market-nulasa-sledge','hero-bush','decor-chopping-block','scape-nul-loaded-sledge','market-nulasa-fur-frame','street-bench','market-nulasa-firewood','kit-brazier','hero-bush','shop-nulasa-fur-sled','street-wheelbarrow'],['hero-bush','street-woodpile','market-nulasa-sledge','street-bench','hero-bush']),
+ 'nirasa':(['garden-flower-box','market-nirasa-bales','hero-flower-pot','market-haven-rope-coil','kit-herb-pots','healer-nirasa-water-jars','street-rain-barrel','mira-planter','market-nirasa-cargo-net','shop-haven-salt-barrels','hero-barrel'],
+  ['scape-nir-net-bench','hero-bush','garden-raised-vegetable-bed','scape-nir-boat-rack','mira-flower-bush','decor-laundry-line','trade-fish-rack','scape-nir-buoy-tree','kit-flower-bed','market-nirasa-hand-cart','mira-garden-bench','market-haven-rowboat','hero-bush'],['hero-bush','scape-nir-net-bench','mira-flower-bush','street-bench','hero-bush']),
+ 'nolasa':(['market-nolasa-spice-sacks','hero-flower-pot','hero-barrel','kit-herb-pots','hero-sack','shop-nolasa-spice-sacks','street-rain-barrel','shop-basket','forge-wheels','market-nolasa-hay-bales','mira-planter'],
+  ['scape-nol-rug-stand','market-nolasa-hay-bales','hero-bush','decor-laundry-line','scape-nol-wheel-stack','garden-raised-vegetable-bed','farm-trough','scape-nol-water-jars','hero-bush','mira-garden-bench','kit-garden-bed','market-nolasa-caravan','street-wheelbarrow'],['hero-bush','market-nolasa-hay-bales','scape-nol-wheel-stack','street-bench','hero-bush']),
+ 'palasa':(['market-palasa-sack-stack','kit-herb-pots','street-rain-barrel','shop-basket','market-palasa-pumpkins','hero-flower-pot','garden-flower-box','market-palasa-wine-barrels','shop-palasa-amphora-rack','hero-barrel','mira-planter'],
+  ['scape-ura-rice-mats','garden-raised-vegetable-bed','hero-bush','scape-ura-jar-row','shop-palasa-vine-arbour','market-palasa-pumpkins','decor-laundry-line','mira-flower-bush','scape-ura-wine-press','kit-garden-bed','market-palasa-veg-cart','mira-garden-bench','hero-bush'],['hero-bush','scape-ura-rice-mats','mira-flower-bush','street-bench','hero-bush'])}
+OWN['vinehollow']=OWN['palasa']
+if town in OWN:WALL,YARD,GREEN=OWN[town]
 WORK={'smith','market','farm','work'}
 for k,l in enumerate(lots):
  if l['of']=='court':continue

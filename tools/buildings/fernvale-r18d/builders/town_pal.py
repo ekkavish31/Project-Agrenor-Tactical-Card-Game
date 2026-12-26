@@ -54,3 +54,4 @@ def forge_haven():
  axis(2.7,2.2,0);tools(1.7,1.95);side(b,'E');s=shift(-1.6,0);anchor(0,1.55,.72,IRON,-.20);axis(*s);axis()
  for i in range(9):a=i*tau/9;link((3.0+.42*cos(a),-3.5+.42*sin(a),.10),(3.0+.42*cos(a+.7),-3.5+.42*sin(a+.7),.10),.10,.045,IRON,i%2)
  side(b,'S');lantern(-.05,-.34,2.35);finish()
+from goods_pal import *   # the street goods of the squares and yards

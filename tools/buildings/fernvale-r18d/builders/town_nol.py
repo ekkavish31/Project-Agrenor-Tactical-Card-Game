@@ -82,3 +82,4 @@ def forge_nolasa():
  for i in range(20):box(1.1+i*.38,.1,h+.18,.33,5.5,.07,pick(['c9a878','ede3cf','b98a5a']))
  smithy(6.6,1.75,B,5.0);place('hearth',6.6,1.75,2.1,1.4);anvil(5.0,-.4);place('anvil',5.0,-.4,.42);tub(7.7,-.6);place('tub',7.7,-.6,.42);axis(3.2,2.5,0);tools(2.4,1.95)
  axis();wheel(1.35,-1.6,.78,.72,BM,1);wheel(1.62,-1.5,.78,.72,BM,1);place('wheels',1.5,-1.6,.6,1.6);bar([(3.0+.62*cos(a),-1.6+.62*sin(a),.16) for a in np.linspace(0,tau,19)],.05,.12,STEEL,(0,0,1));pole(-3.95,-2.65,H+.9,2.6,['b23a2b','d9822b']);side(b,'S');lantern(.45,-.34,2.35);finish()
+from goods_nol import *   # the street goods of the squares and yards
