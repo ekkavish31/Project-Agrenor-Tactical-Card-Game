@@ -1,4 +1,4 @@
-/* v98.1678 · slanted ink-and-gold look (user's pick, 26 Dec 2026, after the menus of Persona and Expedition 33): the lead's portrait cuts in bottom left, an upright card row, the pointed card opens whole in its place, a name band at each attack.
+/* v98.1680 · slanted ink-and-gold look (user's pick, 26 Dec 2026, after the menus of Persona and Expedition 33): the lead's portrait cuts in bottom left, an upright card row, the pointed card opens whole in its place, a name band at each attack.
    v98.1622 · battle HUD, "book and leather" (user's pick, 23–24 Dec 2026): goal top left · turn order top centre · view / menu top right · team and hero bottom left · hand bottom centre · actions and end turn bottom right · crystals beside the bars.
    It only re-seats the live controls of js/town-battle.js (same ids, same handlers) and draws the parts that show the hero and the team. Desktop windows only: a small screen keeps the older rows of css/battle-hud-art.css.
    The look is css/battle-leather.css under html.bl; everything is laid out for 1600 × 900 and scaled with --bk. */
@@ -58,13 +58,14 @@
     set($('blTeam'), FB.allies(st).map(u => `<button type="button" class="${u.hp > 0 ? '' : 'down'}" title="${esc(u.name)} · ${Math.max(0, Math.round(u.shown ?? u.hp))}/${u.maxHp} · คลิกเพื่อสั่งการทีม"><span class="bl-por ally" style="${face(u)}"></span><span class="bl-bar hp"><i style="width:${pct(u.shown ?? u.hp, u.maxHp)}%"></i></span></button>`).join(''));
     const left = FB.crystals(st); set($('blGems'), Array.from({ length: st.crystalMax }, (_, i) => `<img src="assets/ui/gem-${i < left ? 'on' : 'off'}.webp" alt="">`).join(''));
     $('fbEnd')?.classList.toggle('ready', !left && !$('fbEnd').disabled);
-    const goal = $('fbHud'); if (goal && !goal.dataset.open) html.style.setProperty('--bl-goal', Math.round(goal.getBoundingClientRect().height / k + 26) + 'px');   /* v98.1643 · the field rules button sits under the goal card, however many lines it has */
+    const goal = $('fbHud'), under = () => { const gh = goal.dataset.open ? 0 : goal.getBoundingClientRect().height; if (gh) html.style.setProperty('--bl-goal', Math.round(gh / k + 26) + 'px') };   /* 0 = the HUD is hidden for a cut-scene: keep the last place */
+    if (goal) { under(); if (!goal._size) (goal._size = new ResizeObserver(under)).observe(goal) }   /* v98.1643 · the field rules button sits under the goal card, however many lines it has */
   };
   /* what a card would cost, shown on the stamina bar while it is pointed at */
   BL.cost = n => { if (!BL.on) return; const st = C.st(), h = st && C.FB().hero(st), u = $('blEnBar')?.querySelector('u'); if (!u) return; const max = h.stMax || 100, w = Math.min(n || 0, h.stamina); u.style.left = pct(h.stamina - w, max) + '%'; u.style.width = pct(w, max) + '%'; $('blGems')?.classList.toggle('use', n != null) };
 
   /* ---------- the hand: equal cards lie in one pile, the row stands upright (user, 26 Dec 2026) ----------
-     v98.1678 · measures of the row (px of 1600 × 900): a fight card takes ROW, a walk card WALK, the card that is pointed at WIDE; more piles than fit slide over each other */
+     v98.1680 · measures of the row (px of 1600 × 900): a fight card takes ROW, a walk card WALK, the card that is pointed at WIDE; more piles than fit slide over each other */
   const ROW = 97, WALK = 80, WIDE = 218, FREE = 958;
   BL.hand = hand => {
     if (!BL.on) { hand.querySelectorAll('.bl-x').forEach(e => e.remove()); return }

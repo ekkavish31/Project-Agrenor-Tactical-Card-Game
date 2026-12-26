@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1679';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1680';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -920,7 +920,7 @@
     el.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${text ? '<br>' + esc(text) : ''}</div>`;
     document.body.append(el); window.CardStudio?.fit(el); const BL = window.BattleLeather?.on ? window.BattleLeather : null;
     /* a combat card plays as a cut-scene: the card stands at about one third from the left and the camera keeps the pair to its right */
-    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; /* v98.1678 · an attack: the name band (portrait, name of the move, card) slams in and stays until the blow lands · other cards rest beside the hero panel as before */
+    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; /* v98.1680 · an attack: the name band (portrait, name of the move, card) slams in and stays until the blow lands · other cards rest beside the hero panel as before */
     const band = BL && fromEl && group === 'combat' && !r?.self; if (band) { fromEl.style.visibility = 'hidden'; BL.band(el, big || fromEl.getBoundingClientRect(), cardName(group, id), faceFor(FB.hero(st)).src); return { el, done: () => BL.bandEnd(hand.querySelector('#fbDiscard')) } }
     if (BL) BL.rest(el);   /* v98.1622 · beside the hero panel, never over the fighters */
     if (fromEl) { const a = fromEl.getBoundingClientRect(), fc = fromEl.querySelector('.face'), reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; fromEl.style.visibility = 'hidden';
@@ -1202,7 +1202,7 @@
     holdHp(r.hits.map(x => x.target || m)); holdSts(r);   /* v98.1539 · the rules already took the HP: the targets LOOK unhurt (and standing) until the blow lands */
     await cinemaIf(heavy || last || r.hits.some(x => x.crit || x.down || x.dead || (x.hp ?? 1) <= 0), h, m, async () => {
       if (r.leap) { const from = { vu: h.vu, vv: h.vv }; h.pose = 'windup'; await wait(160); const at = { vu: r.leap.to.u + OF(h), vv: r.leap.to.v + OF(h), _mh: h._mh }; if (window.SigGL?.ready('diveTrail')) { fx('diveTrail', at, from); await leapAnim(h, r.leap.to) } else { await leapAnim(h, r.leap.to); fx('diveTrail', m, from) } shake(9, 260) }
-      h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } const band = !!window.BattleLeather?.banded?.(); if (heavy) await chargeAttack(h, band ? 900 : 560); else await wait(band ? 760 : 280);   /* v98.1678 · with the name band the wind-up lasts long enough to read the name */
+      h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } const band = !!window.BattleLeather?.banded?.(); if (heavy) await chargeAttack(h, band ? 900 : 560); else await wait(band ? 760 : 280);   /* v98.1680 · with the name band the wind-up lasts long enough to read the name */
       const PH = profOf(h); { h.pose = 'strike'; if (h._act) h._act.frame = 2; sfx(PH?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(h, m) * (heavy ? 2.2 : 1.3) * (PH ? PH.roll / 1.4 : 1)); if (PH?.shake) shake(PH.shake, 140) }
       /* v98.1539 · ONE contact moment: a weapon blow lands when the swing / thrust reaches the target (profile strikeMs, the moment the strike picture shows the blade out),
          so its effect starts early enough to touch on that same ms; a spell / item lands when its own picture arrives. The flash, the number, the HP bar and the fall all wait for it —
@@ -1274,7 +1274,7 @@
     if (o.from && CINE) knock(u, o.from, big ? 16 : 9);
     if (!CINE) return;
     zoomPunch(big ? .24 : .12);
-    /* v98.1678 · speed lines only where they mean something (user, 26 Dec 2026): a great skill = the full burst · a critical or a knock-out = a few thin ones · an ordinary hit = none. One set at a time, only at the blow */
+    /* v98.1680 · speed lines only where they mean something (user, 26 Dec 2026): a great skill = the full burst · a critical or a knock-out = a few thin ones · an ordinary hit = none. One set at a time, only at the blow */
     const great = o.great || /^sigHeavy/.test(kind); if ((great || o.crit || o.kill) && !speed.length) lines(u, great ? 520 : 380, !great);
     if (big && !enhanced) screenFlash('255,255,255', o.crit || o.kill ? .6 : .35, 150);
   }

@@ -6,7 +6,7 @@ new Function(fs.readFileSync(path.join(ROOT, 'js/battle-text.js'), 'utf8')).call
 const B = globalThis.BattleText, foe = { side: 'monster', vu: 0, vv: 0 }, us = { side: 'hero', vu: 0, vv: 0 };
 assert.deepEqual([B.read(foe, '−16', {}).kind, B.read(foe, '−16', { crit: true }).kind, B.read(us, '−16', {}).kind, B.read(us, '+8', {}).kind, B.read(foe, '🔥 −4', { dot: 'burn' }).kind, B.read(foe, '☠ −3', { dot: 'poison' }).kind], ['hit', 'crit', 'hurt', 'heal', 'burn', 'poison']);
 assert.deepEqual([B.read(foe, 'FALL −10', {}).n, B.read(foe, 'FALL −10', {}).word], [10, 'ตกจากที่สูง']);
-/* v98.1678 · multipliers and bonuses are a symbol and a number */
+/* v98.1680 · multipliers and bonuses are a symbol and a number */
 globalThis.ElementWheel = { info: id => ({ ice: { k: 'Nytha' }, chaos: { k: 'Grat' } })[id] };
 const sg = s => { const x = B.read(foe, s, {}).sym; return x && [x.pic.startsWith('data:') ? 'drawn' : x.pic.split('/').pop(), x.txt, x.down] };
 assert.deepEqual(sg('Nytha ชนะ Fren ×1.3'), ['ice.webp', '×1.3', false]); assert.deepEqual(sg('Grat แพ้ Fren ×0.7'), ['chaos.webp', '×0.7', true]);
