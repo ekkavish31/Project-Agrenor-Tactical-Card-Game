@@ -666,7 +666,7 @@
   }
 
   /* หน้าตัวละคร (CT-style frame) — ภาพจริงถ้ามี · ไม่มี = ภาพวาดด้วยโค้ด (js/code-portraits.js) */
-  const CARD_FACE = ['bram', 'kier', 'luna', 'mil'];
+  const CARD_FACE = ['kier', 'mil'];
   const ALIAS = { third: 'corvin', mage: 'serrien' };
   function face(id, emotion = 'neutral') {
     id = ALIAS[id] || id;
