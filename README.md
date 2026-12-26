@@ -5,7 +5,7 @@
 เปิดเกม: `index.html` (ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ เช่น `node tools/dev-server.cjs --port 8810`)
 
 ## ทดสอบและขึ้นเว็บ
-- รันเทสต์ทั้งหมด: `bash tools/run-tests.sh` (`tools/test-*.cjs` · CI รันให้ทุก PR เข้า `main` ผ่าน `.github/workflows/tests.yml`)
+- รันเทสต์ทั้งหมด: `bash tools/run-tests.sh` (`tools/test-*.cjs` · รันบน GitHub ครั้งเดียวต่อรอบ merge โดยสั่ง `.github/workflows/tests.yml` เอง · กติกาอยู่ใน `AGENTS.md`)
 - ตรวจค่าฐานของเครื่องมือ audit: `node tools/test-audit-baselines.cjs` · Master Audit ทั้งเกม: `.claude/skills/master-audit/SKILL.md`
 - หลัง merge: `node tools/sync-asset-versions.cjs` ให้ `?v=` ตรงกัน
 - เล่น: https://agrenor.ekkavish31.workers.dev
