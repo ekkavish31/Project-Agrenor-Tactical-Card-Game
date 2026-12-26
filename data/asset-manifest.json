@@ -118313,6 +118313,286 @@
    },
    "variant": "female",
    "artRevision": "v98.1641"
+  },
+  {
+   "id": "tactic-card-whirlpool",
+   "file": "assets/cards/skills/whirlpool.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "น้ำวนคืนแรง",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-rootLine",
+   "file": "assets/cards/skills/rootLine.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "รากผุดทั้งแถบ",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-shadowPierce",
+   "file": "assets/cards/skills/shadowPierce.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "เงาทะลุร่าง",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-iceRam",
+   "file": "assets/cards/skills/iceRam.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "เกราะน้ำแข็งกระแทก",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-boltRod",
+   "file": "assets/cards/skills/boltRod.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "สายฟ้าปักพื้น",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-vineLash",
+   "file": "assets/cards/skills/vineLash.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "เถาวัลย์ตวัดดึง",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-propRoot",
+   "file": "assets/cards/skills/propRoot.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "รากค้ำยัน",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-gateWave",
+   "file": "assets/cards/skills/gateWave.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "คลื่นประตูน้ำ",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-guardCut",
+   "file": "assets/cards/skills/guardCut.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "ฟันปัดป้อง",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-plateCrack",
+   "file": "assets/cards/skills/plateCrack.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "ทุบเกราะแตก",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-quickSlit",
+   "file": "assets/cards/skills/quickSlit.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "ปาดเร็วแล้วถอย",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-fencerTouch",
+   "file": "assets/cards/skills/fencerTouch.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "แทงแล้วเบี่ยง",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-logSplit",
+   "file": "assets/cards/skills/logSplit.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "ผ่าลงกลางลำ",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-spearLine",
+   "file": "assets/cards/skills/spearLine.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "หอกกันระยะ",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-sackSwing",
+   "file": "assets/cards/skills/sackSwing.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "เหวี่ยงกระสอบ",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "tactic-card-yardGust",
+   "file": "assets/cards/skills/yardGust.webp",
+   "status": "final",
+   "category": "tactic-cards",
+   "subject": "ลมกวาดลาน",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "generated": true
+  },
+  {
+   "id": "item-shareBrew",
+   "file": "assets/cards/item/shareBrew.webp",
+   "status": "final",
+   "category": "items",
+   "subject": "ยาหม้อแบ่งกันดื่ม",
+   "size": [
+    593,
+    593
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "usedIn": "ของใช้ · ยาหม้อแบ่งกันดื่ม"
+  },
+  {
+   "id": "item-teamTonic",
+   "file": "assets/cards/item/teamTonic.webp",
+   "status": "final",
+   "category": "items",
+   "subject": "ยาล้างพิษหม้อใหญ่",
+   "size": [
+    593,
+    593
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "usedIn": "ของใช้ · ยาล้างพิษหม้อใหญ่"
+  },
+  {
+   "id": "item-rallyHorn",
+   "file": "assets/cards/item/rallyHorn.webp",
+   "status": "final",
+   "category": "items",
+   "subject": "แตรปลุกใจ",
+   "size": [
+    593,
+    593
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "usedIn": "ของใช้ · แตรปลุกใจ"
+  },
+  {
+   "id": "item-groundNail",
+   "file": "assets/cards/item/groundNail.webp",
+   "status": "final",
+   "category": "items",
+   "subject": "ตะปูยึดพื้น",
+   "size": [
+    593,
+    593
+   ],
+   "transparent": false,
+   "artRevision": "v98.1677",
+   "usedIn": "ของใช้ · ตะปูยึดพื้น"
   }
  ],
  "studioReviews": {

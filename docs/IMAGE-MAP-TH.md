@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4532 ไฟล์ (359.6 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4603 ไฟล์ (366.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -21,15 +21,15 @@
 | 👥 ชาวบ้าน / NPC | 537 | 11.3 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 22 |
 | 🤝 เพื่อนร่วมทีม | 360 | 9.7 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 13.6 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
-| 🃏 การ์ด | 292 | 51.6 MB | `assets/cards` 290 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 242 | 5 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 446 | 14.4 MB | `assets/tactics` 445 · `assets/generated-village` 1 | 357 | 2 |
+| 🃏 การ์ด | 329 | 55.0 MB | `assets/cards` 327 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 262 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 318 | 13.5 MB | `assets/icons` 138 · `assets/ui` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
-| ⛰ ภูมิประเทศ · แผนที่โลก | 79 | 6.2 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 | 13 | 0 |
+| ⛰ ภูมิประเทศ · แผนที่โลก | 79 | 7.2 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 | 13 | 0 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
 | ✨ เอฟเฟกต์ | 95 | 21.0 MB | `assets/fx` 95 | 8 | 0 |
-| 🎒 ไอเทม · อาวุธ · พืชผล | 65 | 5.7 MB | `assets/crops` 36 · `assets/weapons` 12 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 25 | 1 |
+| 🎒 ไอเทม · อาวุธ · พืชผล | 80 | 6.8 MB | `assets/crops` 36 · `assets/weapons` 27 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 25 | 1 |
 | 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 31.5 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 18 | 7.7 MB | `docs/img` 6 · `docs/asset-fit` 3 · `art-production/bram` 2 · `art-production/facing-arrows-4.png` 1 | 0 | 0 |
@@ -71,14 +71,14 @@
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
-- ท่าต่อสู้ · อาวุธในมือ — 103
+- ท่าต่อสู้ · อาวุธในมือ — 122
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
 - กรอบ · การ์ดทั่วไป — 98
-- การ์ด skills — 70
+- การ์ด skills — 86
+- การ์ด item — 60
 - ภาพการ์ดยูนิต — 60
-- การ์ด item — 39
 - การ์ด event — 12
 - การ์ด elements — 10
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
@@ -114,8 +114,8 @@
 
 ### 🎒 ไอเทม · อาวุธ · พืชผล
 - พืชผล — 36
+- อาวุธ — 27
 - ไอเทม · ท่า (ไอคอน) — 15
-- อาวุธ — 12
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 📖 เปิดเรื่อง · อินโทร · ฉาก
