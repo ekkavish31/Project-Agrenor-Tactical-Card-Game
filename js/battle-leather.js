@@ -1,4 +1,5 @@
-/* v98.1622 · battle HUD, "book and leather" (user's pick, 23–24 Dec 2026): goal top left · turn order top centre · view / menu top right · team and hero bottom left · hand bottom centre · crystals and end turn bottom right.
+/* v98.1680 · slanted ink-and-gold look (user's pick, 26 Dec 2026, after the menus of Persona and Expedition 33): the lead's portrait cuts in bottom left, an upright card row, the pointed card opens whole in its place, a name band at each attack.
+   v98.1622 · battle HUD, "book and leather" (user's pick, 23–24 Dec 2026): goal top left · turn order top centre · view / menu top right · team and hero bottom left · hand bottom centre · actions and end turn bottom right · crystals beside the bars.
    It only re-seats the live controls of js/town-battle.js (same ids, same handlers) and draws the parts that show the hero and the team. Desktop windows only: a small screen keeps the older rows of css/battle-hud-art.css.
    The look is css/battle-leather.css under html.bl; everything is laid out for 1600 × 900 and scaled with --bk. */
 (function (root) {
@@ -11,7 +12,7 @@
   const scale = () => { k = Math.max(.6, Math.min(1.6, Math.min(root.innerWidth / 1600, root.innerHeight / 900))); html.style.setProperty('--bk', k.toFixed(3)) };
 
   /* ---------- seats ---------- */
-  const SEAT = { blTop: ['fbAuto', 'blView', 'gridBtn', 'fbMenu'], blTurn: ['fbUndo', 'fbItemBtn', 'fbEnd'], blSpend: ['fbCrSt'], blSwap: ['fbCrDraw'] };
+  const SEAT = { blTop: ['fbAuto', 'blView', 'gridBtn', 'fbMenu'], blTurn: ['fbCrSt', 'fbCrDraw', 'fbItemBtn', 'fbUndo', 'fbEnd'] };
   const KEY = { fbAuto: 'A', blView: 'V', gridBtn: 'G', fbMenu: 'Esc', fbUndo: 'Z' }, COST = ['fbItemBtn', 'fbCrSt', 'fbCrDraw'];
   const HOME = ['fbEnd', 'fbUndo', 'fbAuto', 'fbCrSt', 'fbCrDraw', 'fbItemBtn', 'gridBtn', 'fbMenu'];
   function seat() {
@@ -29,19 +30,18 @@
   function enable() {
     if (BL.on || !$('fbActions') || !$('fbHud')) return; BL.on = true; html.classList.add('bl');
     const acts = $('fbActions'); acts.classList.remove('fb-art-controls');
-    acts.insertAdjacentHTML('beforeend', '<div id="blTop"><button id="blView" type="button" title="เปลี่ยนมุมกล้อง (V)" aria-label="เปลี่ยนมุมกล้อง"></button></div><div id="blTurn"><div id="blGems"></div></div><div id="blSpend"></div>');
+    acts.insertAdjacentHTML('beforeend', '<div id="blTop"><button id="blView" type="button" title="เปลี่ยนมุมกล้อง (V)" aria-label="เปลี่ยนมุมกล้อง"></button></div><div id="blTurn"></div>');
     root.BattleHudArt?.skinButton($('blView'), 'view', 'มุมกล้อง');
     $('blView').onclick = () => { const b = [...doc.querySelectorAll('#fieldViews button')], i = b.findIndex(x => x.classList.contains('on')); b[(i + 1) % b.length]?.click() };
-    const me = doc.createElement('div'); me.id = 'blMe'; doc.body.append(me); const tm = doc.createElement('div'); tm.id = 'blTeam'; doc.body.append(tm);
+    const sh = doc.createElement('div'); sh.id = 'blShade'; doc.body.append(sh); const me = doc.createElement('div'); me.id = 'blMe'; doc.body.append(me); const tm = doc.createElement('div'); tm.id = 'blTeam'; doc.body.append(tm);
     const open = sec => { const h = $('fbHud'); if (h) { if (h.dataset.open === sec) delete h.dataset.open; else h.dataset.open = sec } };
     tm.onclick = e => { if (e.target.closest('button')) open('team') };
-    const draw = $('fbDraw'); if (draw) draw.insertAdjacentHTML('beforebegin', '<div id="blSwap"></div>');
     seat();
   }
   function disable() {
     if (!BL.on) return; BL.on = false; html.classList.remove('bl'); const acts = $('fbActions');
     for (const id of HOME) { const e = $(id); if (e) { e.querySelectorAll('.bl-key,.bl-pay').forEach(x => x.remove()); acts.append(e) } }
-    ['blTop', 'blTurn', 'blSpend', 'blSwap', 'blMe', 'blTeam'].forEach(id => $(id)?.remove()); acts.classList.add('fb-art-controls');
+    BL.bandEnd(); BL.low(); ['blTop', 'blTurn', 'blShade', 'blMe', 'blTeam'].forEach(id => $(id)?.remove()); acts.classList.add('fb-art-controls');
   }
   /* called once the HUD and the hand are in the page */
   BL.start = ctx => { C = ctx; scale(); if (wide()) enable(); root.addEventListener('resize', () => { scale(); if (wide() !== BL.on) { wide() ? enable() : disable(); C.resync() } }) };
@@ -53,50 +53,76 @@
   BL.sync = () => {
     if (!BL.on || !C) return; const st = C.st(); if (!st) return; const FB = C.FB(), h = FB.hero(st), max = h.stMax || 100; seat();
     const sts = Object.keys(h.sts || {}).map(x => `<span title="${esc(FB.STATUS[x].name)} ${h.sts[x]} เทิร์น">${C.stIcon(x)}<b>${h.sts[x]}</b></span>`).join('') + (h.guard ? `<span title="ป้องกัน ${h.guard}"><img src="assets/ui/status/guard.webp" alt=""><b>${h.guard}</b></span>` : '');
-    set($('blMe'), `<span class="bl-por ally" style="${face(h)}"></span><div class="bl-row"><b>เลือด</b><span>${Math.round(h.shown ?? h.hp)}<small> / ${h.maxHp}</small></span></div><div class="bl-bar hp"><i style="width:${pct(h.shown ?? h.hp, h.maxHp)}%"></i></div><div class="bl-row"><b>แรง</b><span id="blEn">${h.stamina}<small> / ${max}</small></span></div><div class="bl-bar en" id="blEnBar"><u></u><i style="width:${pct(h.stamina, max)}%"></i></div>${sts ? `<div class="bl-sts">${sts}</div>` : ''}`);
+    const hp = h.shown ?? h.hp, bar = (cls, name, id, v, m, extra) => `<div class="bl-stat"><span>${name}</span><div class="bl-bar ${cls}" ${id ? `id="${id}Bar"` : ''}>${extra}<i style="width:${pct(v, m)}%"></i></div><b ${id ? `id="${id}"` : ''}>${Math.round(v)}<small>/${m}</small></b></div>`;
+    set($('blMe'), `<div class="bl-cut"><i class="c1"></i><i class="c2"></i><i class="c3"><img src="${esc(C.faceFor(h).src.replace('-neutral.', '-angry.'))}" alt=""></i></div><div class="bl-plate">${bar('hp', 'เลือด', '', hp, h.maxHp, '')}${bar('en', 'แรง', 'blEn', h.stamina, max, '<u></u>')}<div id="blGems"></div></div>${sts ? `<div class="bl-sts">${sts}</div>` : ''}`);
     set($('blTeam'), FB.allies(st).map(u => `<button type="button" class="${u.hp > 0 ? '' : 'down'}" title="${esc(u.name)} · ${Math.max(0, Math.round(u.shown ?? u.hp))}/${u.maxHp} · คลิกเพื่อสั่งการทีม"><span class="bl-por ally" style="${face(u)}"></span><span class="bl-bar hp"><i style="width:${pct(u.shown ?? u.hp, u.maxHp)}%"></i></span></button>`).join(''));
     const left = FB.crystals(st); set($('blGems'), Array.from({ length: st.crystalMax }, (_, i) => `<img src="assets/ui/gem-${i < left ? 'on' : 'off'}.webp" alt="">`).join(''));
     $('fbEnd')?.classList.toggle('ready', !left && !$('fbEnd').disabled);
-    const goal = $('fbHud'); if (goal && !goal.dataset.open) html.style.setProperty('--bl-goal', Math.round(goal.getBoundingClientRect().bottom / k + 8) + 'px');   /* v98.1643 · the field rules button sits under the goal card, however many lines it has */
+    const goal = $('fbHud'), under = () => { const gh = goal.dataset.open ? 0 : goal.getBoundingClientRect().height; if (gh) html.style.setProperty('--bl-goal', Math.round(gh / k + 26) + 'px') };   /* 0 = the HUD is hidden for a cut-scene: keep the last place */
+    if (goal) { under(); if (!goal._size) (goal._size = new ResizeObserver(under)).observe(goal) }   /* v98.1643 · the field rules button sits under the goal card, however many lines it has */
   };
   /* what a card would cost, shown on the stamina bar while it is pointed at */
   BL.cost = n => { if (!BL.on) return; const st = C.st(), h = st && C.FB().hero(st), u = $('blEnBar')?.querySelector('u'); if (!u) return; const max = h.stMax || 100, w = Math.min(n || 0, h.stamina); u.style.left = pct(h.stamina - w, max) + '%'; u.style.width = pct(w, max) + '%'; $('blGems')?.classList.toggle('use', n != null) };
 
-  /* ---------- the hand: equal cards lie in one pile, the row is a gentle fan ---------- */
+  /* ---------- the hand: equal cards lie in one pile, the row stands upright (user, 26 Dec 2026) ----------
+     v98.1680 · measures of the row (px of 1600 × 900): a fight card takes ROW, a walk card WALK, the card that is pointed at WIDE; more piles than fit slide over each other */
+  const ROW = 97, WALK = 80, WIDE = 218, FREE = 958;
   BL.hand = hand => {
     if (!BL.on) { hand.querySelectorAll('.bl-x').forEach(e => e.remove()); return }
-    let n = 0;
+    const n = {};
     for (const id of ['#fbMove', '#fbCombat']) {
       const seen = new Map();
       for (const b of hand.querySelectorAll(id + ' .fb-card')) { const s = seen.get(b.dataset.id); if (s) { s.n++; b.classList.add('bl-dup') } else seen.set(b.dataset.id, { b, n: 1 }) }
-      for (const { b, n } of seen.values()) if (n > 1) { b.classList.add('bl-stk'); b.insertAdjacentHTML('beforeend', `<i class="bl-x">×${n}</i>`) }
-      n += seen.size;
-      if (id === '#fbCombat') { let i = 0; for (const { b } of seen.values()) b.insertAdjacentHTML('beforeend', `<i class="bl-key">${++i}</i>`) }
+      let i = 0; for (const { b, n } of seen.values()) { if (n > 1) b.insertAdjacentHTML('beforeend', `<i class="bl-x">×${n}</i>`); const key = id === '#fbCombat' ? (i < 9 ? i + 1 : '') : 'QWE'[i] || ''; i++; if (key) b.insertAdjacentHTML('beforeend', `<i class="bl-key">${key}</i>`) }
+      n[id] = seen.size;
     }
-    const list = [...hand.querySelectorAll('.fb-card:not(.bl-dup)')], mid = (list.length - 1) / 2;
-    list.forEach((b, i) => { const r = (i - mid) * 1.9; b.style.setProperty('--r', r.toFixed(2) + 'deg'); b.style.setProperty('--y', (r * r * .16).toFixed(1) + 'px') });
-    html.style.setProperty('--bh', list.length > 9 ? (9 / list.length).toFixed(3) : 1);
+    const want = n['#fbMove'] * WALK + n['#fbCombat'] * ROW; html.style.setProperty('--hf', Math.min(1, (FREE - 16 - (WIDE - ROW)) / Math.max(1, want)).toFixed(3));
   };
-  /* number keys follow the piles that are seen */
-  BL.nth = (hand, n) => hand.querySelectorAll('#fbCombat .fb-card' + (BL.on ? ':not(.bl-dup)' : ''))[n];
+  /* number keys (Q W E for the walk cards) follow the piles that are seen */
+  BL.nth = (hand, n, row = '#fbCombat') => hand.querySelectorAll(row + ' .fb-card' + (BL.on ? ':not(.bl-dup)' : ''))[n];
 
   /* ---------- the full card ---------- */
-  const FW = 256, FH = 376;
-  /* above the hand card that is pointed at, inside the window */
-  BL.above = (el, b) => { const f = b.getBoundingClientRect(), w = FW * k; el.classList.add('bl-full'); const h = el.offsetHeight * (el.currentCSSZoom || 1); const top = Math.max(8, f.top - h - 22 * k); let x = Math.max(10, Math.min(root.innerWidth - w - 10, f.left + f.width / 2 - w / 2));
-    /* v98.1670 · an open lesson card (#fbCoach) stays readable and so does the card: the card steps to the nearer free side of the lesson */
-    const c = document.getElementById('fbCoach'), r = c && getComputedStyle(c).visibility !== 'hidden' && c.getBoundingClientRect();
-    if (r && r.width && x < r.right && x + w > r.left && top < r.bottom && top + h > r.top) { const L = r.left - w - 12, R = r.right + 12, okL = L >= 10, okR = R + w <= root.innerWidth - 10; if (okL || okR) x = okR && (!okL || Math.abs(R - x) <= Math.abs(L - x)) ? R : L }
-    el.style.left = x / k + 'px'; el.style.top = top / k + 'px' };
-  /* a played card rests beside the hero panel, away from the fighters; the hand sinks until it is thrown */
-  BL.rest = el => { el.classList.add('bl-full', 'bl-rest'); el.style.left = '384px'; el.style.top = (root.innerHeight / k - FH - 18) + 'px'; html.classList.add('bl-play') };
+  const FH = 376, CARD = 206, CARD_H = CARD * 2202 / 1500;
+  const tone = el => { const f = el.querySelector('.cface'), c = f && root.getComputedStyle(f); return c ? `--d:${c.getPropertyValue('--d') || '#2a1d13'};--m:${c.getPropertyValue('--m') || '#7a5a36'}` : '' };
+  /* the card that is pointed at opens to its full size in its own place in the row; the cards after it move aside, those before it stay, so the pointer never loses it.
+     info = { hit: the forecast of the blow, why: the reason it can't be played } → a slanted label beside it: number, target, multipliers as symbols */
+  BL.above = (el, b, info = {}) => {
+    BL.low(); b.classList.add('bl-on'); el.classList.add('bl-full', 'bl-big'); const r = b.getBoundingClientRect(), x = r.left / k + 2; el.style.cssText += ';' + tone(el);
+    el.style.left = x + 'px'; el.style.top = (r.bottom / k - CARD_H) + 'px'; el.insertAdjacentHTML('afterbegin', '<i class="bl-slab"></i>');
+    const key = b.querySelector('.bl-key'); if (key) el.append(key.cloneNode(true));
+    const say = el.querySelector('.say'), h = info.hit; if (!say) return; say.className = 'say bl-say' + (x < 850 ? ' right' : '');
+    const sym = (h?.notes || []).map(t => { const s = root.BattleText?.sym?.(t); return s ? `<span class="bl-sym ${s.down ? 'down' : ''}" title="${esc(t)}"><img class="${s.seal ? 'seal' : ''}" src="${s.pic}" alt="">${esc(s.txt)}</span>` : '' }).join('');
+    say.innerHTML = info.why ? `<span class="why">${esc(info.why)}</span>` : h ? `<b>−${h.total}</b><span><em>${h.kill ? '<img src="assets/cards/paper/sym/skull.webp" class="seal" alt="ล้ม" title="ล้ม">' : ''}${esc(h.target.name)}</em>${sym ? `<span class="bl-syms">${sym}</span>` : ''}</span>` : '';
+  };
+  BL.low = () => doc.querySelectorAll('#fbHand .bl-on').forEach(e => e.classList.remove('bl-on'));
+  /* a card that is no attack rests beside the hero panel, away from the fighters; the hand sinks until it is thrown */
+  BL.rest = el => { el.classList.add('bl-full', 'bl-rest'); el.style.left = '440px'; el.style.top = (root.innerHeight / k - FH - 18) + 'px'; html.classList.add('bl-play') };
+
+  /* ---------- the name band of an attack ---------- */
+  let band = null, bandT = 0;
+  BL.banded = () => !!band;
+  BL.band = (el, from, name, face) => {
+    BL.bandEnd(); el.classList.remove('play'); el.classList.add('bl-full', 'bl-bandcard'); el.querySelector('.say')?.remove(); el.style.cssText = tone(el);
+    band = doc.createElement('div'); band.className = 'bl-band'; band.style.cssText = tone(el);
+    band.innerHTML = `<div class="bw"><i class="b0"></i><i class="b1"></i><i class="b2"><img src="${esc(face.replace('-neutral.', '-angry.'))}" alt=""></i></div><div class="nm">${esc(name)}</div>`;
+    band._card = el; el.before(band); html.classList.add('bl-strike');
+    if (!reduced()) { const a = el.getBoundingClientRect(), w = el.offsetWidth * k, dx = (from.left + from.width / 2 - a.left - a.width / 2) / k, dy = (from.top + from.height / 2 - a.top - a.height / 2) / k;
+      el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${(from.width / w).toFixed(3)})` }, { transform: `translate(${dx / 2}px,${dy / 2 - 70}px) rotate(5deg) scale(1)`, offset: .5 }, { transform: 'rotate(8deg)' }], { duration: 270, easing: 'cubic-bezier(.3,.1,.3,1)' }) }
+    bandT = root.setTimeout(() => BL.bandEnd(), 12000);   /* never left on the screen */
+  };
+  /* the band leaves just before the blow lands, so the blow is seen whole */
+  BL.bandOut = () => { if (band) for (const e of [band, band._card]) e.classList.add('out') };
+  BL.bandEnd = async pile => {
+    root.clearTimeout(bandT); if (band) { band._card.remove(); band.remove(); band = null } html.classList.remove('bl-strike');
+    if (pile) { pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit'); await new Promise(r => root.setTimeout(r, reduced() ? 0 : 200)) }
+  };
   /* it turns over, shows its back, and is thrown face down on the discard pile. Resolves when the pile has it */
   BL.throwAway = (el, pile) => new Promise(done => {
     const f = el.querySelector('.face'), land = () => { el.remove(); html.classList.remove('bl-play'); pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit'); done() };
     if (!f || reduced()) return land();
     el.classList.remove('play'); el.classList.add('bl-turn'); el.querySelector('.say')?.remove();
     f.insertAdjacentHTML('afterend', '<div class="bl-back"></div>');
-    const a = el.getBoundingClientRect(), p = pile.getBoundingClientRect(), sink = 230 * k, dx = (p.left + p.width / 2 - a.left - a.width / 2) / k, dy = (p.top - (html.classList.contains('bl-play') ? sink : 0) + p.height / 2 - a.top - a.height / 2) / k, s = Math.min(.24, p.width / a.width);
+    const a = el.getBoundingClientRect(), p = pile.getBoundingClientRect(), sink = 330 * k, dx = (p.left + p.width / 2 - a.left - a.width / 2) / k, dy = (p.top - (html.classList.contains('bl-play') ? sink : 0) + p.height / 2 - a.top - a.height / 2) / k, s = Math.min(.24, p.width / a.width);
     const P = 'perspective(1100px) ', an = el.animate([
       { transform: P + 'translate(0,0) rotateY(0deg) rotateZ(-3deg) scale(1)', offset: 0, easing: 'cubic-bezier(.4,0,.4,1)' },
       { transform: P + 'translate(40px,-44px) rotateY(180deg) rotateZ(0deg) scale(1.04)', offset: .33, easing: 'ease-in-out' },
@@ -105,6 +131,6 @@
     root.setTimeout(() => html.classList.remove('bl-play'), 1060);   // the hand rises to meet the card
     an.onfinish = land; an.oncancel = land; root.setTimeout(() => { if (el.isConnected) land() }, 2600);
   });
-  BL.clear = () => html.classList.remove('bl-play');
+  BL.clear = () => { html.classList.remove('bl-play'); BL.bandEnd() };
   root.BattleLeather = BL;
 })(window);

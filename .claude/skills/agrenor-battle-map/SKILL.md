@@ -66,6 +66,7 @@ Add `S[id]` in `js/field-r19-scenes.js`. The comment at the top of that file exp
 
 - `land` picks ground and rock: `hills forest grass town mine crater`. Add a new land only for a new kind of ground (snow, sand and swamp do not exist yet).
 - `path(u,v)` and `paved(u,v,level)` say where people have walked. Follow the routes of the layout, so the ground shows the way.
+- Square edges are softened by js/field-r19.js on its own (v98.1685): paving ends in a worn line, outer corners of natural ground are round, rims and banks wander. Laid walls (`cliff: 'ashlar'`) keep their corners. Cells and heights never change. Compare with `?soft=0`.
 - `light`: `day night mine ember`. Dark scenes need `fires` or `lights` where the fight happens, or people and cells cannot be read.
 - `far`: `pines forest houses cave`. Far things show only while they are behind the field.
 - `decor` stands on blocked cells or the rim, **never on a cell people can enter**.
