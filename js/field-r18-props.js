@@ -1,4 +1,4 @@
-/* v98.1546 · sculpted 3D props of the R18 battle fields (js/field-r18.js): pumpkin plants, vines, scarecrow, grass, flowers, wheat, clods.
+/* v98.1546 · sculpted 3D props of the battle fields (js/field-r19.js): pumpkin plants, vines, scarecrow, grass, flowers, wheat, clods.
    Everything is built from lathes, tubes and bent sheets, never boxes, with smooth normals and painted vertex colours. 1 unit = 1 town metre; a grown-up is about 1.9 units tall. */
 export function makeProps(THREE, seed0 = 1) {
   let a = seed0 >>> 0;

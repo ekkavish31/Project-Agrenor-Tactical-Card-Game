@@ -1,5 +1,5 @@
 /* FREE BATTLE CAMERA (user, 23 Dec 2026: three views like Disgaea — 24° · 36° · bird's eye with portraits on the grid — and a view turned by hand instead of the ⟲ ⟳ buttons).
-   The camera of every battle whose place js/field-r19.js could build (fixed scenes and random fields). A machine without a graphics chip, or ?look=2d, keeps the plain field of js/field-host.js.
+   The camera of every battle whose place js/field-r19.js could build (fixed scenes and random fields). There is no other look: a machine that cannot draw 3D gets the message of js/only-3d.js.
    The place is not photographed four times any more: js/field-live-gl.js draws it for the camera below. The fight itself stays what it was, a 2D canvas on top —
    js/field-host.js asks this file where a point of the lattice is (project, world, inv, depth), so rules, cards, effects and HUD need no 3D of their own.
      FieldLive.on             the 3D place is ready and drawn live

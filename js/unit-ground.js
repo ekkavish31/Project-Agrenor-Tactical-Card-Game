@@ -1,11 +1,11 @@
 /* v98.1550 · UNIT GROUND — what makes a flat 2D character stand ON the ground instead of floating over it (owner 22 Dec 2026: R18 field first, then "ทำให้หมดเลย"):
    1) a small dark contact spot under EACH foot, where the drawn picture really touches the ground (the old single oval lay between and below the boots),
-   2) a soft shadow of the character's own outline, thrown the same way as the shadows of the field's fence, plants and trees (the sun of js/field-r18.js).
+   2) a soft shadow of the character's own outline, thrown the same way as the shadows of the field's fence, plants and trees.
       Outdoors by day only; at night, in a mine and indoors there is no sun: feet() = the contact spots over a faint wide oval. The 3D towns cast the second one with their own sun (js/town3d/actors3d.js).
    Everything is read from the picture that is being drawn, once per picture, so walk frames and attack poses need no data of their own.
    UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1) } */
 (() => {
-  /* the sun of field-r18.js stands at (-26, 62, 34), the camera at 45° / 30°: one px of height throws UP px of shadow, one px of width lies along SIDE */
+  /* the sun stands at (-26, 62, 34), the camera at 45° / 30°: one px of height throws UP px of shadow, one px of width lies along SIDE */
   const SUN = { up: [.79, -.053], side: [.13, .5] }, INK = '24,20,12', N = 96;
   const cache = new WeakMap();
   function read(s) {

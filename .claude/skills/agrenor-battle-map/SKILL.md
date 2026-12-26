@@ -85,14 +85,14 @@ so all ten scenes were made without one new asset file.
 - Does the edge fade into the colour of the place, with no black or square patches?
 - In the fight picture: do people stand on the ground, and pass behind things that are in front of them?
 
-Then run `test-set-pieces`, `test-flat-ai`, `test-flat-heights` and `test-field-tiles`, and open the fight once with `&look=2d`: that field must still be playable.
+Then run `test-set-pieces`, `test-flat-ai`, `test-flat-heights` and `test-field-tiles`.
 
 ## Switches
 
-The live 3D look is on for every battle, fixed scenes (`S[id]`) and random fields (`WILD` by biome and `?poi=`), on machines with a graphics chip. `&look=2d` shows the plain field drawn by code, `&look=r19` forces 3D.
+The live 3D look is on for every battle, fixed scenes (`S[id]`) and random fields (`WILD` by biome and `?poi=`). There is no 2D field any more (v98.1662, user 26 Dec 2026); never draw one again. A test browser (Playwright) must add `&look=r19`, otherwise it gets a blank dark ground.
 Random fields are checked with `node tools/check-battle-scene.cjs wild:<biome>[:<poi>][:<seed>]`.
 Higher ground stops spells and answers them (`js/field-live-hit.js`, skill `spell-vfx-levels`): stone colours come from the scene's `rock`.
-If the place is not ready in 12 seconds the fight starts in 2D and changes over when it is. Any failure keeps 2D without a message on screen, so read the console.
+The fight waits behind its cover until the place is ready. A failure shows the message of `js/only-3d.js`.
 
 ## Traps
 
