@@ -85,3 +85,37 @@ def ura_cook():
  axis(-1.33,-4.6,1);box(0,-.05,.72,.56,.30,.46,'2a1d18');box(0,-.12,.60,.40,.22,.20,LIT);axis();fx('smoke',-2.2,-4.6,2.0,r=.25)
  for i in range(4):jar(2.45,1.0+i*.42,Z,.5+.16*(i%2),['a9553a','b8664a','d8a070'][i%3])
  basket(2.3,-3.2,Z,'d9803a',.9);basket(1.7,-3.45,Z,'5e7a3a',.8);finish()
+# ================================================================ more trades (26 Dec 2026 · user: more kinds of buildings and windows, the town's theme kept)
+def ura_stilts():
+ """Urathal · a raftsman's home on tall posts: the river may come and go beneath it, a long boat sleeps between the posts, a stair and a landing to the street"""
+ h=coat('red','new',('6f9a86','7aa692'),'2f6a5c');b=(-2.7,1.0,-3.2,3.2);Z,H=2.05,4.95;clay(b,Z,H,{'S':[0],'E':[-1.2],'N':[0],'W':[-1.1,1.1]},{'S':[-.95,.95],'E':[-2.15,1.95],'N':[-.95,.95],'W':[-2.1,0,2.1]},True,False);axis()
+ for x in (-2.55,-.85,.85,2.25):
+  for y in (-3.05,-1.05,1.05,3.05):turned(FLAT(x,y,0),[(.34,0),(.30,.22),(.17,.30)],pick(RV),12);bar([(x,y,.2),(x,y,Z-.1)],.24,.24,pick(T),(1,0,0));place('prop',x,y,.4,.4)
+ for y in (-3.05,-1.05,1.05,3.05):box(-.15,y,Z-.14,5.2,.22,.24,T[0])
+ s=shift(1.75,0,1);boardfloor(-3.3,3.3,-.75,.75,Z);axis(*s);s=shift(-.85,0,1);boardfloor(-3.3,3.3,-1.9,1.9,Z-.03);axis(*s);axis(2.38,0,1);[cpost(x,0,Z,H-.15) for x in (-3.1,-1.1,1.1,3.1)];box(0,0,H-.15,6.5,.20,.20,T[0]);vine(6.3,H-.15,-.13);crossrail(-3.0,-1.2,Z);crossrail(1.2,3.0,Z);box(0,.02,Z-.12,6.6,.16,.26,T[1])
+ for i in range(7):
+  z=Z-(i+1)*Z/7.6;box(0,-.22-i*.29,z,1.5,.33,.10,pick(BO));place('step',2.6+i*.29,0,.32,1.5,z)
+ for k in (-1,1):bar([(k*.78,-.05,Z-.08),(k*.78,-2.15,.06)],.10,.20,T[0],(1,0,0));bar([(k*.78,-.05,Z+.85),(k*.78,-2.0,.95)],.08,.08,T[1],(1,0,0));bar([(k*.78,-2.0,0),(k*.78,-2.0,1.0)],.12,.12,T[0])
+ side(b,'E');leafdoor(-.1,Z);trigger('main',-.1,-3.7);lantern(.85,-.34,Z+2.0);axis(-.15,0,0);top=straw(3.75,4.3,1.6,3.2,2.55,H,horn=h);jarpot(-1.3,1.4,top(-1.3,1.4))
+ axis(.2,.2,0);drift(0,0,.35,.55,2.6,.42,LV[0]);turned(lambda u,v,q:(u*.58,v*2.68,.34+q),[(.90,0),(1,0),(1,.09),(.90,.09)],T[0],18);axis();[bar([(.95+i*.16,-2.6,.12),(.95+i*.16,1.2,.30)],.07,.07,BO[i],(1,0,0)) for i in range(2)];jar(2.0,2.75,Z,.7,'b8664a');basket(2.0,-2.7,Z,'5e7a3a',.9);floodpost(2.9,-3.4,3.0);finish()
+def ura_loom():
+ """Urathal · a weaver's home: half of the house is an open bay under the brim with the great loom in it, dyed lengths hung to the street"""
+ h=coat('rose','gold',('b0506a','bb5d76'),'8a3a5a');b=(-2.6,1.4,-4.3,.4);o=(-2.6,1.4,.4,4.3);Z,H=.70,3.75;footprint(b);place('wall',-2.45,2.35,.3,3.9);clay(b,Z,H,{'S':[0],'E':[-.3],'W':[0]},{'S':[-1.0,1.0],'E':[-1.35],'W':[-1.1,1.1]})
+ axis();box(-.6,2.35,Z/2,4.0,3.9,Z-.08,RV[2]);L=side(o,'E');rivers(L,0,Z-.08,RV);L=side(o,'N');rivers(L,0,Z-.08,RV);L=side(o,'W');rivers(L,0,Z,RV);body((-2.6,-2.35,.4,4.3),Z,H,N.CL);box(0,-.10,H-.40,L+.16,.24,.24,T[0]);louvre2(0,'W',0,Z+1.42)
+ side(o,'E');boardfloor(-1.95,1.95,.0,3.9,Z);place('floor',-.6,2.35,4.0,3.9,Z);[cpost(x,.16,Z,H-.15) for x in (-.15,1.80)];box(0,.16,H-.15,3.9,.22,.22,T[0]);side(o,'N');[cpost(x,.16,Z,H-.15) for x in (-.1,)];box(0,.16,H-.15,3.9,.22,.22,T[0]);crossrail(-1.8,1.7,Z,.16)
+ # the loom, its warp and the cloth growing on it
+ axis(-.6,2.3,1)
+ for k in (-1,1):box(k*1.05,0,Z+1.05,.14,1.5,.12,T[1]);[box(k*1.05,q*.68,Z+1.0,.14,.14,2.0,T[0]) for q in (-1,1)]
+ for y,z in ((-.68,1.0),(.68,1.0),(.68,1.95),(-.68,1.95)):bar([(-1.1,y,Z+z),(1.1,y,Z+z)],.12,.12,T[2])
+ for i in range(20):bar([(-.85+i*.09,-.6,Z+1.02),(-.85+i*.09,.66,Z+1.05),(-.85+i*.09,.66,Z+1.9)],.018,.018,'f1e3c4',(1,0,0))
+ for i,c in enumerate(('b0506a','e0b64c','f1e3c4','2f6a5c')):box(0,-.56+i*.14,Z+1.06,1.72,.135,.03,c)
+ cloth(0,Z+1.0,1.72,.75,'b0506a','e0b64c',-.78);side(b,'E');leafdoor(.95,Z,1.15);trigger('main',.95,-.62);riversteps(.95,Z+.1,-.10,1.4);[place('step',.95,-.29-i*.38,1.4,.4,Z-(i+1)*Z/3.5) for i in range(3)];lantern(-.05,-.34,Z+2.0)
+ axis(-.6,0,0);top=straw(3.35,5.35,2.6,3.2,2.0,H,horn=h);jarpot(-1.2,-1.8,top(-1.2,-1.8));axis();[bar([(2.35,y,0),(2.35,y,2.75)],.12,.12,T[0]) for y in (.7,4.1)];bar([(2.35,.5,2.7),(2.35,4.3,2.7)],.09,.09,T[1],(1,0,0));axis(2.35,2.4,1);[cloth(-1.2+i*.8,2.66,.62,1.75,c,None,0) for i,c in enumerate(('b0506a','e0b64c','2f6a5c','d9803a'))];axis();place('prop',2.35,2.4,.3,3.8)
+ basket(1.0,3.9,Z,'b0506a',.9);basket(.4,4.0,Z,'e0b64c',.9);finish()
+def ura_tiered():
+ """Urathal · the elder's house: a small upper room with a hat of its own rises through the great brim below, a veranda along the street"""
+ h=coat('amber','gold',('6a2f48','763852'),'6a2f48');b=(-3.0,1.2,-3.6,3.6);u=(-2.2,.4,-1.9,1.9);Z,H,H1,H2=.70,3.55,5.15,6.95;footprint(b)
+ clay(b,Z,H,{'S':[0],'E':[-1.15,1.15],'N':[0],'W':[-1.2,1.2]},{'S':[-1.05,1.05],'E':[-2.35,2.35],'N':[-1.05,1.05],'W':[-2.4,0,2.4]});body(u,H,H1,T[1]);clay(u,H1-.35,H2,{},{'S':[0],'E':[-.95,.95],'N':[0],'W':[0]},True,False)
+ side(b,'E');leafdoor(0,Z,1.3);trigger('main',0,-.62);lantern(-.95,-.34,Z+2.0);lantern(.95,-.34,Z+2.0);axis(-.9,0,0);top=straw(3.65,5.1,1.5,2.35,2.1,H,horn=h,crown=False);q=under_hat(top,[(3.45,3.4),(3.45,-3.4),(3.45,0)])
+ deck(b,Z,-3.5,3.5,1.45,0,[(-3.3,-1.0),(1.0,3.3)],(-3.35,-1.0,1.0,3.35),q);axis(-.9,0,0);t2=straw(2.35,3.0,.8,2.35,1.3,H2,horn=h);jarpot(-.9,.7,t2(-.9,.7))
+ axis();jar(2.0,-3.1,Z,.8,'b8664a');jar(2.0,-2.6,Z,.6,'a9553a');basket(2.0,2.9,Z,'6a2f48',.9);side(u,'E');drying(0,H2-.55,.42,['6a2f48','e0b64c','6a2f48'],-.45);floodpost(2.95,-3.9);finish()

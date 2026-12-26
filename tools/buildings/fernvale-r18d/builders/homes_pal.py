@@ -66,3 +66,81 @@ def pal_lookout():
  for z in (.55,.95):bar([(-1.6,-1.05,F[3]+z),(1.6,-1.05,F[3]+z)],.05,.05,IRON);[bar([(k*1.6,-1.05,F[3]+z),(k*1.6,-.05,F[3]+z)],.05,.05,IRON,(1,0,0)) for k in (-1,1)]
  for x in np.linspace(-1.6,1.6,6):bar([(x,-1.05,F[3]+.1),(x,-1.05,F[3]+.97)],.05,.05,IRON)
  lantern(1.6,-1.05,F[3]+1.25);axis();coil(1.9,2.6,0);finish()
+# ================================================================ more trades (26 Dec 2026 · user: more kinds of buildings and windows, the town's theme kept)
+def canvas(x,L,z,dep,cols):
+ """striped sailcloth awning on iron arms"""
+ n=max(4,round(L/.28))
+ for i in range(n):
+  a,c=[x-L/2+(i+e)*L/n for e in (0,1)];col=cols[i%len(cols)];Q=lambda u,t:(u,-.08-dep*t,z-.45*dep*t-.05*sin(pi*t))
+  for s,e in ((0,.5),(.5,1)):face(col,Q(a,e),Q(c,e),Q(c,s),Q(a,s));face(col,*[(q[0],q[1],q[2]-.03) for q in (Q(a,s),Q(c,s),Q(c,e),Q(a,e))])
+  y,h=Q(a,1)[1:];solid(*[[(a,y+k,h),(a,y+k,h-.18),(c,y+k,h-.18),(c,y+k,h)] for k in (.015,-.015)],col)
+ for k in (-1,1):u=x+k*(L/2-.05);bar([(u,-.05,z-.87),(u,-dep-.06,z-.50*dep)],.05,.05,IRON,(1,0,0))
+def bundle(x,y,z,c,n=5):
+ """herbs hung heads down"""
+ bar([(x,y,z),(x,y,z-.16)],.02,.02,'cdb585')
+ for i in range(n):a=i*tau/n;bar([(x,y,z-.12),(x+.09*cos(a),y+.09*sin(a),z-.42)],.045,.045,c)
+def crossgable(b,x,w,H,h,pitch=1.2,steps=3,k=None,door=False,back=2.4):
+ """a stepped wall dormer standing on the street wall (face E) at x along it"""
+ y=(b[2]+b[3])/2+x;c=(b[1]-1.9,b[1],y-w/2,y+w/2);body(c,H-.1,H+h,N.W);v=slate_roof((b[1]-back,b[1],y-w/2,y+w/2),H+h,1,pitch,.2);stepgable(c,'E',H+h,v.height(1,0,0)-.1,steps,False);side(b,'E')
+ if door:loading(x,H+.02,.92,1.45)
+ else:tall(x,H+h*.52,.60,min(1.0,h*.8),k is None,k)
+def pal_chandler():
+ """Palfren · ship's chandler: shop windows either side of the door under striped sailcloth, sail loft above with two stepped dormers, a wheel for a sign"""
+ coat('cream','slate',('3f6a78','3a626f','487684'));b=(-2.7,2.0,-3.9,3.9);F=(.62,3.15);H=5.45;footprint(b)
+ lime_house(b,F,H,{'S':[-1.4,0,1.4],'N':[-1.4,0,1.4],'W':[-2.6,-.9,.9,2.6],'E':[(-2.9,1),(-1.45,1),(0,1),(1.45,1),(2.9,1)]},{'E':[(-.6,.6)]});p=slate_roof(b,H,0,1.35);t=p.height(1,0,0);stacks(p,-1.0,2.2,.8);stepgable(b,'S',H,t,5);stepgable(b,'N',H,t,5)
+ for x in (-1.95,1.95):crossgable(b,x,2.1,H,1.35)
+ side(b,'E');housedoor(0,1.0,2.05);trigger('main',0,-.62)
+ for x in (-2.15,2.15):shelfwindow(x,1.72,1.75,1.35,WT,CP[0]);canvas(x,2.35,2.95,.95,['3f6a78','f1eadb'])
+ lantern(-.88,-.34,2.35);bar([(0,-.02,3.55),(0,-.80,3.55)],.08,.08,IRON,(1,0,0));s=shift(0,-.62,1);ring(0,3.05,.32,.08,SH[1],0,18,.08);disc(0,3.05,.09,BRASS,0,.12);[bar([(.08*cos(a),0,3.05+.08*sin(a)),(.48*cos(a),0,3.05+.48*sin(a))],.05,.05,SH[0],(0,1,0)) for a in np.arange(0,tau,pi/4)];axis(*s)
+ coil(-1.0,-.52,0);cask(3.45,-.55,0,.8);crates(-3.5,-.45,0,3,.5);finish()
+def pal_apothecary():
+ """Palfren · apothecary: a tall shell-washed gable with two glazed bays, jars in the shop window, a glass lean-to where the herbs grow, bundles drying"""
+ coat('shell','green',('4f7a68','578472','477060'));b=(-2.6,1.9,-4.1,1.1);g=(-2.2,1.6,1.1,4.1);F=(.62,3.15,5.5);H=7.7;footprint(b,g)
+ lime_house(b,F,H,{'E':[(-1.25,1),(1.25,1),(-1.45,2),(0,2),(1.45,2)],'S':[-1.2,1.2],'W':[-1.5,0,1.5],'N':[(-1.0,2),(1.0,2)]},{'E':[(.45,1.65)]});p=slate_roof(b,H,1,1.40);t=p.height(1,0,0);stacks(p,-1.1,-.9,.8);stepgable(b,'E',H,t,5);stepgable(b,'W',H,t,5)
+ side(b,'E');housedoor(1.05);trigger('main',1.05,-.62);shelfwindow(-1.0,1.70,1.95,1.40,WT,CP[0]);lantern(.22,-.34,2.4)
+ bar([(-1.9,-.42,2.92),(-.1,-.42,2.92)],.05,.05,SH[1]);[bar([(x,-.02,2.92),(x,-.42,2.92)],.05,.05,SH[1],(1,0,0)) for x in (-1.85,-.15)];[bundle(-1.65+i*.33,-.42,2.90,['6f8f5a','8aa06a','9a7fae','5f7d4a','c0a34e'][i]) for i in range(5)]
+ # the glasshouse: white bars on a stone foot, a glass slope under thin ribs
+ for f,L0 in (('E',3.0),('N',3.8),('W',3.0)):
+  L=side(g,f);courses(L,0,.75,.31,.62,ST,[],.24,-.05);box(0,-.08,.80,L+.2,.30,.10,CP[0]);n=round(L/.62)
+  for i in range(n+1):box(-L/2+i*L/n,-.05,1.70,.08,.10,1.75,WT)
+  for z in (.92,1.70,2.55):box(0,-.05,z,L,.10,.08,WT)
+  box(0,.03,1.70,L-.05,.04,1.6,'dfe9c9');[puffs(-L/2+(i+.5)*L/9,1.05+.35*(i%3)) for i in range(9)]
+ axis();y0,y1=1.1,4.25;x0,x1=-2.35,1.75
+ solid([(x0,y0,3.55),(x0,y1,2.55),(x1,y1,2.55),(x1,y0,3.55)][::-1],[(x0,y0,3.62),(x0,y1,2.62),(x1,y1,2.62),(x1,y0,3.62)][::-1],'cfe0d4')
+ for x in np.linspace(x0,x1,8):bar([(x,y0,3.65),(x,y1+.05,2.64)],.07,.07,WT,(1,0,0))
+ for q in (.33,.66,1):box((x0+x1)/2,y0+(y1-y0)*q,3.64-q,x1-x0,.06,.05,WT)
+ side(g,'E');[turned(FLAT(x,-.48,0),[(.15,0),(.23,.32),(.25,.36),(0,.32)],'b0653a',12) or puffy(x,-.48,.52,.21,c) for x,c in ((-1.0,'8aa06a'),(-.45,'9a7fae'),(.85,'6f8f5a'))];finish()
+def puffy(x,y,z,r,c):
+ for i in range(5):a=i*tau/5;ball(x+r*.55*cos(a),y+r*.55*sin(a),z+.05*(i%2),r*.62,c)
+def puffs(x,z):ball(x,-.01,z,.16,pick(['5f7d45','6f8c4e','7f9a5a']))
+def pal_broker():
+ """Palfren · broker's counting house: one broad front of three storeys with two stepped gables, a cart passage in the middle, bays for watching the quay, brass scales over the arch"""
+ coat('stone','blue',('7a3a3e','703438','854348'));b=(-2.7,2.1,-4.5,4.5);F=(.62,3.15,5.5);H=7.7;footprint(b)
+ lime_house(b,F,H,{'E':[(-3.55,0),(3.6,0),(-3.5,1),(-1.35,1),(1.35,1),(3.5,1)]+[(x,2) for x in (-3.35,-2.25,-1.15,1.15,2.25,3.35)],'S':[-1.4,0,1.4],'N':[-1.4,0,1.4],'W':[-3.3,-1.1,1.1,3.3]},{'E':[(-1.3,1.3),(1.75,2.95)]})
+ for q in (-1,1):
+  c=(-2.7,2.1,min(0,q*4.5),max(0,q*4.5));p=slate_roof(c,H,1,1.40);t=p.height(1,0,0);stepgable(c,'E',H,t,5,True,q>0);stepgable(c,'W',H,t,5);middle(c,1);stacks(p,-q*.9,-1.3,.8,1)
+ axis();box(-.3,0,H+.10,4.6,.5,.24,CP[1]);side(b,'E');bigarch(0,2.1,2.62);housedoor(2.35);trigger('main',2.35,-.62);lantern(1.42,-.34,2.35);lantern(-1.55,-.34,2.35)
+ box(0,-.10,4.5,1.5,.14,1.3,BL[1]);frame(0,4.5,1.5,1.3,.10,CP[0],-.12,.18);box(0,-.22,4.75,1.0,.05,.06,BRASS);box(0,-.22,4.5,.06,.05,.85,BRASS);[turned(FRONT(k*.42,-.20,4.35),[(0,0),(.20,0),(.16,.08),(0,.10)],BRASS,14) for k in (-1,1)];[bar([(k*.45,-.22,4.73),(k*.42,-.22,4.38)],.025,.025,BRASS) for k in (-1,1)]
+ for x in (-2.25,2.25):anchor(x,F[1]-.45,.30)
+ crates(-2.6,-.45,0,3,.52);finish()
+def pal_smokehouse():
+ """Palfren · smokehouse: a low sea-washed home and a tarred smoke tower with slatted vents, herring on racks under the eave, split wood by the door"""
+ coat('sea','slate',('c67f30','d08a3a','da9646'));a=(-2.6,1.9,-4.4,1.0);t_=(-2.2,1.5,1.0,4.3);F=(.62,);H=3.35;HT=6.3;footprint(a,t_)
+ lime_house(a,F,H,{'S':[-1.2,1.2],'E':[-1.9,-.4],'W':[-1.6,0,1.6]},{'E':[(.65,1.85)]});p=slate_roof(a,H,0,1.30);stacks(p,-.9,-1.2,.8,1);stepgable(a,'S',H,p.height(1,0,0),5);side(a,'E');housedoor(1.25);trigger('main',1.25,-.62);lantern(.42,-.34,2.35)
+ lime_house(t_,F,3.6,{'N':[0],'W':[0]},{'E':[(-.75,.75)]},corner=True);body((-2.15,1.45,1.05,4.25),3.6,HT,SH[2]);TAR=timber('3a332d','443b33','2f2924')
+ for f in 'SENW':
+  L=side(t_,f);n=round(L/.24);box(0,-.08,3.62,L+.2,.26,.16,SH[0])
+  if f!='S':
+   for i in range(n):box(-L/2+(i+.5)*L/n,.0,4.95,L/n-.02,.10,2.6,pick(TAR))
+  for j in range(5):box(0,-.10,5.05+j*.21,L*.52,.10,.10,TAR[1],0);box(0,-.05,5.15+j*.21,L*.50,.04,.08,'140f0c')
+  for k in (-1,1):box(k*L*.29,-.11,5.47,.12,.12,1.25,SH[1])
+ q=slate_roof(t_,HT,1,1.05,.34,-.30);middle(t_,1)
+ for f in 'EW':L=side(t_,f);infill(L,HT,under(q,0,.10),TAR[0])
+ middle(t_,1);z=q.height(1,0,0);[box(0,k*.7,z+.25,.70,.75,.75,TAR[1]) or box(0,k*.7,z+.70,.95,1.0,.12,CP[0]) for k in (-1,1)];fx('smoke',0,0,z+.9,r=.5)
+ side(t_,'E');bigarch(0,1.4,2.45,TAR);side(a,'E');bar([(-2.6,-.42,2.92),(.05,-.42,2.92)],.07,.07,SH[1]);[bar([(k,-.02,2.92),(k,-.42,2.92)],.06,.06,SH[1],(1,0,0)) for k in (-2.55,0)]
+ for i in range(10):
+  x=-2.42+i*.255;solid(*[[(x+u,-.42+d,2.87-v) for u,v in ((0,0),(.07,.16),(.05,.38),(.09,.52),(-.09,.52),(-.05,.38),(-.07,.16))] for d in (.02,-.02)],pick(['c08a4a','b07a3e','cf9c5c']))
+ side(t_,'E')
+ for i in range(4):
+  for j in range(5-i):x=1.02+j*.21+i*.10;turned(FRONT(x,-.12,.12+i*.19),[(0,0),(.10,0),(.10,.55),(0,.55)],pick(['a5794a','8f683f','b78a58']),8) if x<1.95 else None
+ cask(-1.25,-.55,0,.8);finish()

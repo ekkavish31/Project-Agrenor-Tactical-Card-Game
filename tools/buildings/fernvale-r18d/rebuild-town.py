@@ -31,11 +31,17 @@ REALM+=[f'{k}-{t}' for k in ('inn','shop','market','hall') for t in 'nulasa nira
 SPECIAL.update({'building-'+k:('realms_r20',k,'Kit-'+k) for k in REALM})
 # what the drawn plans outside Talchor needed new (24 Dec 2026, builders/town_*.py): town centres, landmarks, the forges with their hearths
 TOWNPIECES=['scape-'+k for k in 'nul-belltower nul-granary nul-barracks nul-palacewing pal-signal pal-seasteps nir-tolltower nir-chain-inner nir-chain-brass nol-scales nol-gate nol-wagonshed ura-ricebarn ura-floodmark ura-raft ura-hotspring ura-shrine'.split()]
+TOWNPIECES+=['scape-pal-'+k for k in 'anchor-monument hoist-frame marked-cases salt-bay brine-row auction-table harbour-desk physic-stall foreign-goods crest-stand dock-lamp'.split()]   # street goods of Haven (26 Dec 2026)
+TOWNPIECES+=['scape-'+k for k in ('nul-fire-bowl nul-broth-stall nul-fur-stand nul-loaded-sledge nul-granite-lamp nul-hand-bell '
+ 'nir-toll-desk nir-boat-rack nir-buoy-tree nir-chain-heap nir-net-bench nir-lake-lamp '
+ 'nol-spice-table nol-rug-stand nol-water-jars nol-contract-post nol-wheel-stack nol-brick-lamp '
+ 'ura-wine-press ura-jar-row ura-rice-mats ura-fruit-stall ura-flood-drum ura-paper-lamp ').split()]   # and of the other four realms
 TOWNPIECES+=['building-council-palasa']+['building-forge-'+t for t in 'nulasa nirasa nolasa palasa vinehollow haven'.split()]
 SPECIAL.update({n:('realms_r20',n.replace('building-',''),'Kit-'+n.replace('building-','')) for n in TOWNPIECES})
 # more homes per realm, each with its own silhouette, paint, roof tone and trade (24 Dec 2026, builders/homes_*.py)
 HOMES=['building-'+k for k in ('nir-boathouse nir-twin nir-lookout nir-corner nir-netloft nir-captain nir-cottage '
- 'nol-watch nol-weaver nol-stable nol-potter nol-terrace nol-gatehome ura-corner ura-perch ura-vintner ura-twin ura-cook nul-watch nul-trapper nul-elbow nul-twin pal-row pal-fisher pal-ropemaker pal-lookout').split()]
+ 'nol-watch nol-weaver nol-stable nol-potter nol-terrace nol-gatehome ura-corner ura-perch ura-vintner ura-twin ura-cook nul-watch nul-trapper nul-elbow nul-twin pal-row pal-fisher pal-ropemaker pal-lookout '
+ 'pal-chandler pal-apothecary pal-broker pal-smokehouse nul-gallery nul-storehouse nul-ringer nir-row nir-sailloft nir-chandlery nol-arcade nol-dovecote nol-waterhouse ura-stilts ura-loom ura-tiered').split()]   # last two lines: 26 Dec 2026
 SPECIAL.update({n:('realms_r20',n[9:],'Kit-'+n[9:]) for n in HOMES})
 # small props, fences and city walls of the other towns (24 Dec 2026, builders/props_r20.py)
 PROPS="""forge-anchor forge-buoy wall-city-wall garden-stone-planter market-haven-net-rack decor-laundry-line market-haven-lobster-pots market-haven-rope-coil market-palasa-pumpkins wall-palisade war-supply-crates shop-palasa-vine-arbour trade-fish-rack decor-rowboat market-nolasa-hay-bales forge-orepile mira-book-stack market-nolasa-caravan forge-wheels wall-city-wall-tower-round shop-haven-salt-barrels decor-canal-hand-pump forge-flag-nolasa war-brazier trade-goods-pallet decor-banner-pole mira-scroll-barrel kit-brazier decor-trail-bedroll-pack trade-crates-barrel war-army-tent wall-city-wall-tower trade-merchant-tent kit-statue forge-screen market-stall-cloth market-nolasa-trough shop-nolasa-spice-sacks trade-scales-table war-spear-stack market-haven-fish-crates wall-fence-wood-2 market-nulasa-sledge healer-willowshore-laundry-line street-town-gate-stone street-market-stall-red trade-sack-pile kit-ore-cart decor-festival-ribbon-pole

@@ -263,11 +263,12 @@
 | ฟาลเฟรน | น้ำเงิน · เทาเข้ม · เขียวเทา | ปูนขาว · ครีม · ฟ้าอ่อน |
 
 5. สีบานประตูเลือกจากตารางของแดนในไฟล์ `homes_<แดน>.py` เท่านั้น ห้ามใช้สีเด่นของแดนอื่นทั้งหลัง
+6. **หน้าต่างหลากหลายในธีม** (ผู้ใช้สั่ง 26 ธ.ค. 2026): หน้าต่างหลักของแดนยังเป็นแบบที่เห็นมากที่สุด แล้วเติมแบบญาติกันได้ 5–7 แบบต่อแดน (เช่น ฟาลเฟรนมีบานสูง บานคู่ กลม ยื่น กระบะดอกไม้) สีกรอบและบานใช้ตารางเดิม · แบบไหนอยู่หลังไหนอยู่ในตาราง `LOOKS` ของ `tools/buildings/fernvale-r18d/builders/windows.py`
 
 | แดน | บ้านที่เพิ่ม (เจ้าของ) |
 |---|---|
-| เนียราซา | `nir-boathouse` ช่างต่อเรือ · `nir-twin` ครอบครัวใหญ่ · `nir-lookout` คนนำร่อง · `nir-corner` · `nir-netloft` ช่างทำแห · `nir-captain` นายเรือ · `nir-cottage` คนแจวเรือ |
-| โนลาซา | `nol-watch` นายกอง · `nol-weaver` คนทอผ้า · `nol-stable` คนต้อนสัตว์ · `nol-potter` ช่างปั้นหม้อ · `nol-terrace` ครอบครัวพ่อค้า · `nol-gatehome` สองพี่น้อง |
-| ฟาลาซา ไวน์ฮอลโลว์ | `ura-corner` · `ura-perch` คนเฝ้าน้ำ · `ura-vintner` คนทำไวน์ · `ura-twin` สองพี่น้อง · `ura-cook` คนครัว |
-| นูลาซา | `nul-watch` ทหารยาม · `nul-trapper` พรานดักสัตว์ · `nul-elbow` ช่างทำถัง · `nul-twin` สองรุ่นอยู่ด้วยกัน |
-| ฟาลเฟรน | `pal-row` สามครอบครัว · `pal-fisher` ชาวประมง · `pal-ropemaker` ช่างฟั่นเชือก · `pal-lookout` คนนำร่อง |
+| เนียราซา | `nir-boathouse` ช่างต่อเรือ · `nir-twin` ครอบครัวใหญ่ · `nir-lookout` คนนำร่อง · `nir-corner` · `nir-netloft` ช่างทำแห · `nir-captain` นายเรือ · `nir-cottage` คนแจวเรือ · `nir-row` บ้านแถวริมน้ำ · `nir-sailloft` ช่างเย็บใบเรือ · `nir-chandlery` ร้านเครื่องเรือ |
+| โนลาซา | `nol-watch` นายกอง · `nol-weaver` คนทอผ้า · `nol-stable` คนต้อนสัตว์ · `nol-potter` ช่างปั้นหม้อ · `nol-terrace` ครอบครัวพ่อค้า · `nol-gatehome` สองพี่น้อง · `nol-arcade` พ่อค้าเครื่องเทศ · `nol-dovecote` คนเลี้ยงนกส่งสาร · `nol-waterhouse` คนดูแลบ่อน้ำ |
+| ฟาลาซา ไวน์ฮอลโลว์ | `ura-corner` · `ura-perch` คนเฝ้าน้ำ · `ura-vintner` คนทำไวน์ · `ura-twin` สองพี่น้อง · `ura-cook` คนครัว · `ura-stilts` คนถ่อแพ · `ura-loom` คนทอผ้า · `ura-tiered` ผู้อาวุโส |
+| นูลาซา | `nul-watch` ทหารยาม · `nul-trapper` พรานดักสัตว์ · `nul-elbow` ช่างทำถัง · `nul-twin` สองรุ่นอยู่ด้วยกัน · `nul-gallery` คนทำหนังขนสัตว์ · `nul-storehouse` คนเฝ้ายุ้ง · `nul-ringer` ช่างหล่อระฆัง |
+| ฟาลเฟรน | `pal-row` สามครอบครัว · `pal-fisher` ชาวประมง · `pal-ropemaker` ช่างฟั่นเชือก · `pal-lookout` คนนำร่อง · `pal-chandler` คนทำเทียน · `pal-apothecary` คนปรุงยา · `pal-broker` นายหน้า · `pal-smokehouse` คนรมควันปลา |
