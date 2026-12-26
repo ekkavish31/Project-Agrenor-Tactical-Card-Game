@@ -32,7 +32,9 @@
   const named = g => paper(g) ? out(g).map(p => p.name) : [];
   const FREED = 3, freed = g => out(g).length >= FREED;
   /* the last fight reads what was done: brought out ≥ 3 → Freed · how the collar was opened: free → Voice (he helps once) · trade → Seal (he is gone) · broke by itself → the plain scene */
-  const sceneId = g => 'hungerPit' + (freed(g) ? 'Freed' : '') + ({ free: 'Voice', trade: 'Seal' }[fl(g, 'finaleRelease')] || '') + (root.Endings?.helpers?.(g) || []).map(h => '.' + h).join('');   /* + who comes down with you (js/endings.js helpers) */
+  /* v98.1682 · the armour of the dull metal: whoever delivered it, and never let the smith or the list of names know, meets it again on Darren's men */
+  const tired = g => !!fl(g, 'armorSupplied') && !['gus', 'list'].includes(fl(g, 'r2Told'));
+  const sceneId = g => 'hungerPit' + (freed(g) ? 'Freed' : '') + ({ free: 'Voice', trade: 'Seal' }[fl(g, 'finaleRelease')] || '') + (root.Endings?.helpers?.(g) || []).map(h => '.' + (h === 'crown' && tired(g) ? 'crownTired' : h)).join('');   /* + who comes down with you (js/endings.js helpers) */
 
   async function deliver(g, ctx) {
     const L = following(g); if (!L.length) return false; for (const p of L) set(g, 'dm_' + p.id, 'out');
@@ -80,7 +82,8 @@
   function spots(g, ctx) {
     const L = PEOPLE.filter(p => !st(g, p.id)).map(p => ({ c: p.c, r: p.r, icon: '👤', name: p.spot, run: () => meet(g, p, ctx) }));
     L.push({ c: 0, r: 4, icon: '🏮', name: 'บันไดขึ้น', quiet: true, async run() { if (!await deliver(g, ctx)) ctx.say?.('🏮 แสงจากหัวบันได · พาคนงานมาที่นี่แล้วพวกเขาจะปลอดภัย'); return 'stay' } });
-    for (const [c, r, foe] of FOES) L.push({ c, r, kind: 'foe', foe });
+    for (const [c, r, foe] of FOES) if (!(fl(g, 'convoyFollowed') && c === 5)) L.push(   /* who followed the convoy saw from the hill where the guards of the first gallery stand */
+      { c, r, kind: 'foe', foe });
     L.push({ c: 6, r: 1, kind: 'chest' }, { c: 10, r: 2, kind: 'spring' }, { c: 6, r: 7, kind: 'lore' }, { c: 12, r: 4, kind: 'lair' });
     return L;
   }
@@ -92,6 +95,6 @@
     if (r === 'win') for (const p of following(g)) set(g, 'dm_' + p.id, 'out'); else await deliver(g, ctx);   /* ↩ out = up the stairs, with whoever follows */
     return r;
   }
-  const api = { PEOPLE, MAP, FREED, run, meet, deliver, spots, out, following, named, freed, sceneId, beforeLair, status };
+  const api = { tired, PEOPLE, MAP, FREED, run, meet, deliver, spots, out, following, named, freed, sceneId, beforeLair, status };
   root.DeepMine = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

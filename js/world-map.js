@@ -885,6 +885,7 @@
     /* ขั้น 2 · ดันเจี้ยนเหมืองชั้นล่าง + บอสก้อนหิว (ถอยออกมาแล้วกลับลงใหม่ได้) */
     if (!M.flag(g, 'finaleWon')) {
       await pageSeq('⚑ ลงชั้นล่าง', E.DUNGEON.intro);
+      { const G1 = window.StoryWalks?.gift(g); if (G1) { S.food += G1.food; S.potions += G1.potions; await pageSeq('⚑ หัวบันได', G1.pages); toast('🎁 เสบียง +' + G1.food + ' · ยา +' + G1.potions); WS.commit(); save() } }   /* v98.1682 · from the people you sheltered */
       const D = E.DUNGEON;   /* v98.1390 · §48.16a: no "go down / not yet" window after the intro — ↩ in the area climbs back out (progress in the deep level is not kept; the collar choice is) */
       toast('⛏ ' + D.title + ' · ↩ ออกจากพื้นที่ = ถอยกลับขึ้นมาได้');
       const dctx = { scene: pageSeq, ask: (t, o) => askScene(t, { card: null, ...o }), battle: (f, d, o) => battle(f, d, o), passTime, toast, log, area: o => areaExplore({ ...o, ctx: dctx }) };   /* v98.1669 · the missing miners (js/deep-mine.js) */
@@ -944,14 +945,17 @@
     const CSx = topCutscene(), LK = window.CrossroadsLikes;
     const sibSays = (() => { try { return (C.voices?.(g, S, e) || []).filter(v => v.who === 'sib') } catch (x) { return [] } })();   /* the sibling says it in the talk; companions answer with their faces (js/crossroads-likes.js) */
     const place = { town: id, event: e.id }, who = e.who || null;
-    const v = await askScene(e.icon + ' ' + e.title, { ctx: place, bg: e.localeArt?.file, card: { kicker: LK?.big(e) ? 'เรื่องนี้จะเปลี่ยนเส้นทาง' : e.cast || '', title: e.title }, who, mood: who ? e.mood || window.StoryCast?.mood?.(e.text) : null,
-      lines: [{ who: null, text: C.textOf(e, id) }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: 'จะทำอย่างไร',
-      options: [...e.choices.map((c, i) => ({ label: c.label, hint: C.hint(g, S, e, i) || '', why: C.why(g, S, e, i) || '', disabled: !!C.why(g, S, e, i), value: i, marks: LK ? LK.of(S, e, i).map(x => ({ key: x.key, name: x.name, d: x.d, mark: x.mark, why: x.why, pos: LK.FACE[x.key] })) : [] })), { label: 'ขอคิดดูก่อน', value: -1, quiet: true }] });
-    if (v == null || v < 0) return;
+    const SW = window.StoryWalks, walk = !!SW?.has(e.id), marksOf = i => LK ? LK.of(S, e, i).map(x => ({ key: x.key, name: x.name, d: x.d, mark: x.mark, why: x.why, pos: LK.FACE[x.key] })) : [];   /* v98.1682 · these are chosen by walking (js/story-walks.js), not from the list */
+    let v = await askScene(e.icon + ' ' + e.title, { ctx: place, bg: e.localeArt?.file, card: { kicker: LK?.big(e) ? 'เรื่องนี้จะเปลี่ยนเส้นทาง' : e.cast || '', title: e.title }, who, mood: who ? e.mood || window.StoryCast?.mood?.(e.text) : null,
+      lines: [{ who: null, text: C.textOf(e, id) }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: walk ? 'ไปดูด้วยกันไหม' : 'จะทำอย่างไร',
+      options: walk ? [{ label: 'ไป', value: 'walk' }, { label: 'ขอคิดดูก่อน', value: -1, quiet: true }] : [...e.choices.map((c, i) => ({ label: c.label, hint: C.hint(g, S, e, i) || '', why: C.why(g, S, e, i) || '', disabled: !!C.why(g, S, e, i), value: i, marks: marksOf(i) })), { label: 'ขอคิดดูก่อน', value: -1, quiet: true }] });
+    if (v == null || v < 0) return; let how = {}, note = '';
+    if (v === 'walk') { const wctx = { scene: pageSeq, ask: (t, o) => askScene(t, { card: null, ...o }), passTime, toast, area: o => areaExplore({ ...o, ctx: wctx }) }, r = await SW.play(e.id, { g, S, ctx: wctx, why: i => C.why(g, S, e, i) || '', marks: marksOf });
+      if (!r) return; v = r.v; note = r.note || ''; how = { clean: !!r.clean, ...(r.seen != null ? { walked: !r.seen } : {}) } }
     const L0 = (() => { try { return { ...C.leans(g) } } catch (x) { return {} } })();   /* v98.1331 · what this choice leaned toward → the village hears it that way */
-    const b = C.begin(g, S, e, v, { passTime });
+    const b = C.begin(g, S, e, v, { passTime, ...how });
     if (b.blocked) { toast(b.lines[0]); return }
-    let lines = b.lines, outcome = null;
+    let lines = note ? [note, ...b.lines] : b.lines, outcome = null;
     if (b.pending) {
       /* v98.1328 · TODO §48.13: the lead-in is told in the cutscene player and the fight starts — no extra "⚔ สู้" button */
       let toldFight = false; if (CSx) { try { const sc = storyScene('', [{ who: null, text: '▸ ' + (b.choice || '') }, ...b.lines.map(l => ({ who: null, text: l })), { who: null, shake: true, text: '⚔ เข้าสู่การต่อสู้' }], { town: id, event: e.id }); sc.card = null; await CSx.play(sc); toldFight = true } catch (x) { } }
@@ -1352,6 +1356,8 @@
       if (!o.spots) spots[KK(lair.c, lair.r)] = { c: lair.c, r: lair.r, kind: o.boss ? 'lair' : 'prize' };
       const seen = new Set(), look = (c, r) => { for (const k in cells) { const x = cells[k]; if (Math.abs(x.c - c) + Math.abs(x.r - r) <= 3) seen.add(k) } };
       let pos = { ...(o.start || entry) }, prev = null, walking = false, acting = false, done = false; look(pos.c, pos.r); if (o.lit) for (const k in cells) seen.add(k);   /* v98.1679 · o.lit = an open place, nothing hidden */
+      /* v98.1682 · things that move with your steps: kind 'mark' = drawn, never entered */
+      const live = { drop(id) { for (const k in spots) if (spots[k].id === id) delete spots[k] }, put(id, c, r, x) { this.drop(id); if (!spots[KK(c, r)]) spots[KK(c, r)] = { ...x, id, kind: 'mark', c, r } } };
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
@@ -1409,11 +1415,11 @@
         /* shortest way over walkable cells (unknown cells count as walkable so you can head into the fog) */
         const start = KK(pos.c, pos.r), goal = KK(best.c, best.r);
         /* v98.1587 · go round a spot already in sight when there is another way (a shut passage must not catch you again and again) */
-        const find = skip => { const from = new Map([[start, null]]), qq = [[pos.c, pos.r]]; while (qq.length) { const [c, r] = qq.shift(); if (KK(c, r) === goal) break; for (const [a, b] of nb(c, r)) { const kk = KK(a, b); if (from.has(kk) || cells[kk].block || skip && kk !== goal && spots[kk] && seen.has(kk)) continue; from.set(kk, KK(c, r)); qq.push([a, b]) } } return from };
+        const find = skip => { const from = new Map([[start, null]]), qq = [[pos.c, pos.r]]; while (qq.length) { const [c, r] = qq.shift(); if (KK(c, r) === goal) break; for (const [a, b] of nb(c, r)) { const kk = KK(a, b); if (from.has(kk) || cells[kk].block || skip && kk !== goal && spots[kk] && spots[kk].kind !== 'mark' && seen.has(kk)) continue; from.set(kk, KK(c, r)); qq.push([a, b]) } } return from };
         let from = find(true); if (!from.has(goal)) from = find(false);
         if (!from.has(goal)) return; const path = []; for (let k = goal; k && k !== start; k = from.get(k)) path.unshift(k);
         walking = true;
-        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); status(); await wait(170); if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k]) { walking = false; acting = true; try { await arrive(spots[k]) } finally { acting = false } if (done) return; break }   /* v98.1669 · acting: a click while a fight was still opening started a second one on top of it, and the game stood still */ }
+        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); { const q = o.onStep?.(pos, live); status(); await wait(170); if (typeof q === 'string' && q.startsWith('finish:')) { walking = false; finish(q.slice(7)); return } if (q === 'stop' && !(spots[k] && spots[k].kind !== 'mark')) { walking = false; save(); return } }   /* v98.1682 · o.onStep: the place answers every step (js/story-walks.js) */ if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k] && spots[k].kind !== 'mark') { walking = false; acting = true; try { await arrive(spots[k]) } finally { acting = false } if (done) return; break }   /* v98.1669 · acting: a click while a fight was still opening started a second one on top of it, and the game stood still */ }
         walking = false; save();
       });
     });

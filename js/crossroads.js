@@ -753,15 +753,16 @@
   function record(g, e, i, label) { setf(g, key(e.id), i); if (!follows(g, e)) setf(g, 'crDay', day(g)); try { T()?.log(g, 'cr.' + e.id, e.icon + ' ' + e.title + ' — ' + label) } catch (er) { } }
   /* ขั้น 1: ตรวจเงื่อนไข/ใช้ของ/ทอย — ถ้าต้องสู้คืน pending (ผู้เรียกเปิดสนามรบแล้วเรียก settle) */
   const modeLabel = { win: ' (ชนะ)', lose: ' (แพ้)', flee: ' (หนี)' };
+  /* v98.1682 · a walked crossroad (js/story-walks.js) has already shown how it went: ctx.clean = nobody noticed, no fight · ctx.walked true | false = the roll is decided by the steps, no dice */
   function begin(g, S, e, i, ctx = {}) {
     const ch = e.choices[i]; if (!ch) return { lines: [] }; const m = mechOf(e, i);
     const w = ch.ok?.(g, S) || (m?.need ? needWhy(g, S, m.need) : ''); if (w) return { lines: [w], blocked: true };
     const c = { g, S, ctx };
     if (m?.need) needTake(g, m.need);
-    if (m?.fight) return { pending: m.fight, lines: [m.fight.intro], choice: ch.label };
-    if (m?.check) { const chance = chanceOf(g, S, m.check), roll = Math.round(((ctx.rng || Math.random)()) * 100), win = roll < chance, info = '🎲 ' + STAT_NAME[m.check.stat] + ' ' + statOf(g, S, m.check.stat) + ' / ต้อง ' + m.check.dc + ' — โอกาส ' + chance + '% → ' + (win ? 'สำเร็จ' : 'พลาด');
-      if (!win && m.check.failFight) return { pending: m.check.failFight, lines: [info, m.check.failFight.intro], choice: ch.label, checkFailed: true };
-      const fn = win ? m.check.win : m.check.lose, lines = [info, ...((fn === 'run' ? ch.run(c) : fn(c)) || [])]; record(g, e, i + 1, ch.label + (win ? ' (สำเร็จ)' : ' (พลาด)')); return { lines, choice: ch.label, roll: { chance, win } } }
+    if (m?.fight && !ctx.clean) return { pending: m.fight, lines: [m.fight.intro], choice: ch.label };
+    if (m?.check) { const chance = chanceOf(g, S, m.check), roll = Math.round(((ctx.rng || Math.random)()) * 100), win = ctx.walked != null ? !!ctx.walked : roll < chance, info = ctx.walked != null ? '' : '🎲 ' + STAT_NAME[m.check.stat] + ' ' + statOf(g, S, m.check.stat) + ' / ต้อง ' + m.check.dc + ' — โอกาส ' + chance + '% → ' + (win ? 'สำเร็จ' : 'พลาด');
+      if (!win && m.check.failFight) return { pending: m.check.failFight, lines: [info, m.check.failFight.intro].filter(Boolean), choice: ch.label, checkFailed: true };
+      const fn = win ? m.check.win : m.check.lose, lines = [...(info ? [info] : []), ...((fn === 'run' ? ch.run(c) : fn(c)) || [])]; record(g, e, i + 1, ch.label + (win ? ' (สำเร็จ)' : ' (พลาด)')); return { lines, choice: ch.label, roll: { chance, win } } }
     const lines = ch.run(c) || []; record(g, e, i + 1, ch.label); return { lines, choice: ch.label };
   }
   /* ขั้น 2: ผลการต่อสู้ ('win' | 'lose' | 'flee') */
