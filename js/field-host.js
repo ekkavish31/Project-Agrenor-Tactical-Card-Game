@@ -315,7 +315,7 @@ function frameLive(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = window.FieldR18?.fill || BLANK; g.fillRect(0, 0, cv.width, cv.height); lay(L.gl.picture());
   world_(); window.TownBattle?.draw?.(g, t, 'ground'); lay(L.gl.cover()); world_(); window.TownBattle?.draw?.(g, t, 'rest');
   g.setTransform(1, 0, 0, 1, 0, 0); if (window.FieldDiorama) FieldDiorama.grade(g, cv.width, cv.height, FIELD.biome, FIELD.night); if (FIELD.night) { g.fillStyle = 'rgba(14,20,55,.16)'; g.fillRect(0, 0, cv.width, cv.height) }
-  { const o = L.gl.overcast?.() || 0, a = L.gl.air?.(); if (o > .02) { g.fillStyle = `rgba(52,66,88,${(o * .10).toFixed(3)})`; g.fillRect(0, 0, cv.width, cv.height) } if (a) lay(a) }   /* v98.1671 · rain, snow and leaves in front of the fighters (js/field-live-air.js) */
+  { const o = L.gl.overcast?.() || 0, a = L.gl.air?.(); if (o > .02) { g.fillStyle = `rgba(52,66,88,${(o * .10).toFixed(3)})`; g.fillRect(0, 0, cv.width, cv.height) } if (a) lay(a) }   /* v98.1679 · rain, snow and leaves in front of the fighters (js/field-live-air.js) */
   panel(t);
 }
 function frame(t) {

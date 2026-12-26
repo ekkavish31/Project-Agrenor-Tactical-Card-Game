@@ -1,4 +1,4 @@
-/* v98.1671 · WEATHER (user, 26 Dec 2026: wind, falling leaves, rain, snow and mist, moving the way nature does, in the towns and on the battlefields).
+/* v98.1679 · WEATHER (user, 26 Dec 2026: wind, falling leaves, rain, snow and mist, moving the way nature does, in the towns and on the battlefields).
    One place that says what the sky does. It only changes the picture: no rule of a fight, a farm or a road reads it.
      Weather.at(land, day, minutes, { dry }) → { kind, name, wind, rain, snow, fog, cloud, dust, ash, leaf, dir: [x, z] }      every number 0 … 1 (leaf 0 … 2.5), and they slide from one hour to the next
      Weather.town(id)      → the weather over a town now, by the game's own clock      Weather.field(land) → over a battlefield
