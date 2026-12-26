@@ -123,7 +123,7 @@
     arrowRain: { weapon: ['bow'], range: 4, dmg: 10, st: 16, aoe: 'splash', slowAll: 1, arc: true, fx: 'arrow' }, sunfall: { weapon: ['bow'], range: 6, dmg: 38, st: 24, pierce: 2, pierceAll: true, once: 1, fx: 'arrow', big: 1.7 },
     chainCast: { range: 4, dmg: 12, st: 14, focusAfter: 1.2, fx: 'arcane' }, spellCollapse: { range: 4, dmg: 28, st: 24, aoe: 'splash', statusAll: 1, once: 1, fx: 'arcane', big: 1.7 },
     cleanseLight: { self: true, aura: { r: 2, heal: 8, douse: 1 }, st: 12, fx: 'heal' }, dawnWard: { self: true, aura: { r: 4, heal: 24, guard: 10 }, st: 24, once: 1, fx: 'heal', big: 1.6 },
-    shadowFlip: { weapon: MELEE_W, range: 3, dmg: 12, st: 14, leap: true, turnAway: 1, fx: 'knife' }, moonless: { weapon: MELEE_W, range: 4, dmg: 26, st: 24, leap: true, behind: 20, evadeAfter: 1, once: 1, fx: 'knife', big: 1.7 },
+    shadowFlip: { weapon: MELEE_W, range: 3, dmg: 12, st: 14, leap: true, turnAway: 1, evadeAfter: 1, fx: 'knife' }, moonless: { weapon: MELEE_W, range: 4, dmg: 34, st: 24, leap: true, behind: 20, evadeAfter: 1, once: 1, fx: 'knife', big: 1.7 },
     coverShield: { self: true, aura: { r: 1, guard: 10 }, st: 10, fx: 'shield' }, lastRampart: { self: true, aura: { r: 3, guard: 18 }, counter: true, st: 24, once: 1, fx: 'shield', big: 1.6 },
     /* v98.1676 · signature cards of the 35 mixed jobs (js/progression.js MIX) */
     mixWR: { range: 3, dmg: 20, st: 18, leap: true, slow: 1, fx: 'sword', big: 1.35 },

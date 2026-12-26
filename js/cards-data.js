@@ -123,7 +123,7 @@ const DEFAULT_CARD_CONFIG = {
       "id": "rest",
       "name": "พักหายใจ",
       "kind": "rest",
-      "image": "assets/breath.webp",
+      "image": "assets/camp.webp",
       "rarity": "ธรรมดา",
       "type": "ฟื้นฟู",
       "tags": "พักผ่อน",

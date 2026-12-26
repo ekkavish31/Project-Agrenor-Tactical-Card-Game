@@ -38,7 +38,7 @@
 #jobsUI .ju-path{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:6px}#jobsUI .ju-path span{padding:2px 12px 3px;border-radius:999px;background:#1c1424cc;border:1px solid #8b6a3a;color:#cdbb96;font-size:12.5px}#jobsUI .ju-path span.on{background:linear-gradient(#ffe9aa,#dfae4c);border-color:#fff0c0;color:#3e2408;font-weight:700}
 #jobsUI .ju-card{border:1px solid #a5804b88;border-radius:8px;background:#fff5d588;padding:9px 12px}#jobsUI .ju-card h4{margin:0 0 4px;font-size:14px;color:#6a4620}
 #jobsUI .ju-row{display:flex;gap:10px;align-items:center}#jobsUI .ju-grow{flex:1;min-width:0}
-#jobsUI .ju-medal{flex:none;width:58px;height:58px;filter:drop-shadow(0 2px 3px #0006)}#jobsUI .ju-medal.s{width:26px;height:26px}#jobsUI .ju-medal.off{filter:grayscale(1) brightness(.8)}
+#jobsUI .ju-medal{flex:none;width:66px;height:66px;filter:drop-shadow(0 2px 3px #0006)}#jobsUI .ju-medal.s{width:38px;height:38px;margin:0 -3px}#jobsUI .ju-medal.off{filter:grayscale(1) brightness(.8)}
 #jobsUI .ju-bar{height:9px;border-radius:5px;background:#5a3c1a33;border:1px solid #8b6a3a77;overflow:hidden}#jobsUI .ju-bar i{display:block;height:100%;background:var(--c,#d49a30)}
 #jobsUI .ju-muted{color:#765a36;font-size:13px;line-height:1.4}
 #jobsUI .ju-chip{display:inline-flex;gap:6px;align-items:baseline;margin:2px 4px 2px 0;padding:2px 9px;border-radius:999px;border:1px solid #ad874d;background:linear-gradient(#fff3d6,#ead5aa);font-size:13px}#jobsUI .ju-chip b{color:#3e2913;font-size:14.5px}#jobsUI .ju-chip.up b{color:#2f6a22}#jobsUI .ju-chip.dn b{color:#9b3a1c}
@@ -51,7 +51,7 @@
 #jobsUI .ju-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;align-items:center;flex-wrap:wrap}
 #jobsUI .ju-tabs{display:flex;gap:6px;margin-bottom:8px}#jobsUI .ju-tabs button{flex:1;padding:5px 8px;border:1px solid #ad874d;border-radius:8px;background:linear-gradient(#fff3d6dd,#ead5aaa6);font:inherit;font-size:14px;color:inherit;cursor:pointer}#jobsUI .ju-tabs button.on{background:linear-gradient(#ffe9aa,#e7c47c);box-shadow:inset 0 -3px #8a5222;font-weight:700}
 #jobsUI .ju-book{max-height:min(520px,calc(100dvh - 230px));overflow:auto;padding-right:4px;display:grid;gap:5px}#jobsUI .ju-book h4{margin:6px 0 0;font-size:14px;color:#6a4620}
-#jobsUI .ju-mix{display:flex;gap:9px;align-items:center;padding:5px 8px;border:1px solid #ad874d88;border-radius:8px;background:#fff5d588}#jobsUI .ju-mix.on{background:linear-gradient(#ffe9aa,#e7c47c);border-color:#8a5222}#jobsUI .ju-mix .ms{flex:none;width:84px;display:flex;gap:2px;justify-content:center}#jobsUI .ju-mix img.c{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover;border:2px solid #6b4a1e}#jobsUI .ju-mix p{margin:0;font-size:12.5px;line-height:1.35;color:#765a36}#jobsUI .ju-mix b{font-size:15px}
+#jobsUI .ju-mix{display:flex;gap:9px;align-items:center;padding:5px 8px;border:1px solid #ad874d88;border-radius:8px;background:#fff5d588}#jobsUI .ju-mix.on{background:linear-gradient(#ffe9aa,#e7c47c);border-color:#8a5222}#jobsUI .ju-mix .ms{flex:none;width:104px;display:flex;gap:0;justify-content:center}#jobsUI .ju-mix img.c{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover;border:2px solid #6b4a1e}#jobsUI .ju-mix p{margin:0;font-size:12.5px;line-height:1.35;color:#765a36}#jobsUI .ju-mix b{font-size:15px}
 #jobsUI .ju-btn{border:8px solid transparent;border-image:url(assets/ui/battle-btn.webp) 14 fill/8px stretch;background:none;color:#fff3d6;font:700 15px/1.3 inherit;padding:6px 16px;cursor:pointer;text-shadow:0 1px 2px #000a}
 #jobsUI .ju-btn.hot{border-image-source:url(assets/ui/battle-btn-hot.webp);color:#3a2408;text-shadow:0 1px #fff7}#jobsUI .ju-btn:disabled{opacity:.5;cursor:default}
 @media(prefers-reduced-motion:reduce){#jobsUI *{animation:none!important}}
@@ -66,7 +66,7 @@
   let book = false;
   /* v98.1677 · the lead in the battle-ready stance with the weapon in hand now: the battle's own pictures and grips (js/hero-stances.js · js/weapon-anchors.js, loaded when the page opens).
      The canvas is wider and taller than the 384 frame so a spear or a raised sword is not cut; the feet are at (320, 523) of 640 × 640. */
-  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1677', PIC = {};
+  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1681', PIC = {};
   const need = src => { const i = PIC[src] ||= Object.assign(new Image(), { src }); return i.complete ? i : null };
   const kit = () => ['js/weapon-anchors.js', 'js/hero-stances.js'].forEach((src, n) => { if (window[['WeaponAnchors', 'HeroStances'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
   function paintHero(cv, P, g, tries = 0) {
