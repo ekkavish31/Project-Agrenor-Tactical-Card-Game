@@ -1,4 +1,4 @@
-/* v98.1558 · the ten fixed battle scenes (js/set-pieces.js) in the R19 look (user, 22 Dec 2026). On for ?scene=<id> wherever the machine has a real graphics chip · ?look=2d keeps the old pictures · ?look=r19 forces it. This file says how each place is dressed; js/field-r19.js builds and photographs it,
+/* v98.1558 · the ten fixed battle scenes (js/set-pieces.js) in the R19 look (user, 22 Dec 2026). The only look of a battle (v98.1662: the 2D field is gone). A test browser (navigator.webdriver) must ask for it with ?look=r19, else it gets a blank ground. This file says how each place is dressed; js/field-r19.js builds and photographs it,
    js/field-r19-kit.js holds the sculpted pieces. The map itself (cells, heights, cover) always comes from SetPieces.get(id), so a scene redrawn in the Editor is redrawn here too. Rules, people and HUD do not change.
    ground = textures [main, patches] · tint · path = trodden or paved ground (cells) · slow = what '~' is · rock = stone colours · moss = what settles on stone · grass = growth per square metre
    pillar = shrine | hut | mine · step = colour of the stair stones · cliff = rough | ashlar (laid city wall) · plank = levels that are wooden boards · light = day | dusk | night | mine | ember
@@ -75,10 +75,10 @@
   /* a scene told apart only by its rules (SetPieces look) wears the clothes of the one it comes from */
   for (const [k, sc] of Object.entries(root.SetPieces?.SCENES || {})) if (sc.look && S[sc.look]) S[k] ||= S[sc.look];
   const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
-  const O3 = root.Only3D; if (q.get('look') === 'r18' || q.get('edit') === '1' || O3.test2d(q.get('look') === 'r19')) return;   /* the editor, and test browsers that did not ask for 3D, keep the plain field */
+  const O3 = root.Only3D; if (O3.test2d(q.get('look') === 'r19')) return;   /* test browsers that did not ask for 3D: a blank ground, quick to draw */
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
-  let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* same questions and answers as the R18 field (js/field-r18.js), so js/field-host.js has one way in */
+  let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* what js/town-battle.js waits for before it lifts the cover */
   const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1637';
   addEventListener('DOMContentLoaded', () => { if (!O3.webgl()) { A.failed = 'webgl'; O3.fail(Error('WebGL 2')); return } add('js/vendor/three-glb.js' + v).then(() => add('js/field-r19.js' + v, true)).catch(e => { A.failed = 'script'; O3.fail(Object.assign(Error('js/field-r19.js'), { name: 'Load3DError', status: 0 })) }) });
-  O3.watch({ done: () => A.ready || !!A.failed });   /* 24 Dec 2026 (user): the fight waits for its 3D place however slow the line is, and never opens on the 2D field */
+  O3.watch({ done: () => A.ready || !!A.failed });   /* 24 Dec 2026 (user): the fight waits for its 3D place however slow the line is */
 })(window);

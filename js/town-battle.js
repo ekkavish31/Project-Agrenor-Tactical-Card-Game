@@ -2807,7 +2807,7 @@
     const selUnit = inspectU || (st.turn === 'ally' && st.cur ? st.cur : st.turn === 'hero' ? h : null);
     /* v98.732 · ONE RULE: units (hero, allies, monsters — any character) are placed against props ONLY by the props' order frames (DepthStyle.walkerInFront), never by a layer number */
     if (window.DepthStyle?.fixWalkers && window.FieldRot && !/[?&]depthfix=0/.test(location.search)) { try { DepthStyle.fixWalkers(order, e => { if (!e.unit) return null; const r = FieldRot(e.unit.vu, e.unit.vv); return { u: r.u, v: r.v } }, e => e.fp || null) } catch (err) { } }
-    window.__fieldOrder = order;   /* v98.284 · read by tools/check-field-occlusion.cjs */
+    window.__fieldOrder = order;
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
     /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */

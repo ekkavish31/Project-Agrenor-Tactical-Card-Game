@@ -3,7 +3,7 @@
      town    first tries of many files fail → the town still comes up in 3D, with the clay models, never through the 2D page
      lost    a model that is not there → the message, on the 3D page; the older model is not asked for
      place   the same for the inside of a place, with a way back to the town
-     fight   a fight opens on its 3D field without asking for it (?look= is not given), also when a file is lost: the message, not the 2D field
+     fight   a fight opens on its 3D field without asking for it (?look= is not given), also when a file is lost: the message, also with the old ?look=2d in the address
      slow    a fight whose files take 16 s waits behind its cover (it used to open in 2D after 12 s)
      webgl   a browser without WebGL 2 → the message in the town, in a place and in a fight
      game    in the real game: a place that fails lifts the cover, "กลับหมู่บ้าน" leads back, the next visit loads it anew
@@ -47,7 +47,7 @@ const CLAY = /3d-clay2\/building-shop-fv\.clay\.gz/, FIGHT = 'battle-field.html?
     },
     async fight() {
       const p = await open(); await p.goto(BASE + FIGHT); ok(!!await until(() => p.evaluate(() => window.__ready), 170), 'fight: opens'); ok(await p.evaluate(() => !!FieldR18.ready && !!FieldLive.on), 'fight: on the 3D field, asked for by nobody'); await shot(p, 'fight');
-      const q = await open(); await q.route(/3d-(clay2|r18)\/.*\.gz/, r => r.fulfill({ status: 404 })); await q.goto(BASE + FIGHT + '&look=2d'); ok(!!await until(() => failed(q), 120), 'fight: a lost file is told'); ok(await q.evaluate(() => !FieldR18.settled), 'fight: it did not open on the 2D field');
+      const q = await open(); await q.route(/3d-(clay2|r18)\/.*\.gz/, r => r.fulfill({ status: 404 })); await q.goto(BASE + FIGHT + '&look=2d'); ok(!!await until(() => failed(q), 120), 'fight: a lost file is told'); ok(await q.evaluate(() => !FieldR18.settled), 'fight: it did not open without its place');
     },
     async slow() {
       const p = await open(), t0 = Date.now(); await p.route(/3d-(clay2|r18)\/.*\.gz/, async r => { const left = 16000 - (Date.now() - t0); if (left > 0) await new Promise(k => setTimeout(k, left)); await r.continue().catch(() => { }) });

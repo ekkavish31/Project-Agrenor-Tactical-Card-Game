@@ -150,22 +150,6 @@ test('setLevel: raising a cell slopes its neighbours (pyramid), keeps roads flat
   assert.deepEqual(T.setLevel(c2, 99, 99, 1), [], 'outside the map');
 });
 
-test('renderer: draws every cell, walls only where the ground drops, and hitTest finds the lifted cell under a point', () => {
-  global.TerrainHeight = T;
-  const A = require('../js/terrain-height-art.js');
-  const m = T.generate({ w: 4, h: 4, seed: 'r', zone: 'town' });
-  T.setLevel(m, 1, 1, 4, { cliff: true });
-  const calls = { fill: 0, polys: 0 }, g = { beginPath() { calls.polys++; }, moveTo() {}, lineTo() {}, closePath() {}, fill() { calls.fill++; }, stroke() {}, save() {}, restore() {}, fillText() {} };
-  A.draw(g, m, {});
-  assert(calls.fill >= 16 + 2, 'sixteen tops plus the walls of the raised cell: ' + calls.fill);
-  const b = A.bounds(m); assert(b.x1 > b.x0 && b.y1 > b.y0);
-  // the centre of the raised cell's lifted top (level 2 -> 36 px up) must hit that cell, not the cell behind it
-  const px = 2240 + (1.5 - 1.5) * 28, py = 1232 + (1.5 + 1.5) * 14 - 4 * T.LEVEL_PX;
-  assert.deepEqual(A.hitTest(m, px, py), { u: 1, v: 1 });
-  assert.equal(A.hitTest(m, -9999, -9999), null);
-  delete global.TerrainHeight;
-});
-
 test('half steps and ramps: odd sub-levels appear, ramps slope from level-1 to level+1, surfaceAt follows them', () => {
   let odd = 0, ramps = 0;
   for (let s = 0; s < 20; s++) { const m = gen('hills', 'half' + s); odd += m.levels.filter(l => l % 2).length; ramps += m.ramp.filter(Boolean).length; assert(T.validate(m).ok);

@@ -28,7 +28,7 @@
         let w, up = false; try { w = f.contentWindow; if (stopped) return end(no, Error('หยุดกลางคัน'));
           if (sc.kind === 'town') { if (/village-town/.test(w.location.pathname)) return end(no, Error('เปิดเมือง 3D ไม่ได้ เกมถอยไปใช้ 2D')); up = !!w.__townDrawnAt }
           else if (sc.kind === 'battle') up = battleReady && (!w.FieldR18 || w.FieldR18.ready); else up = !!w.WorldMap;
-          if (battleReady && w.FieldR18?.failed) return end(no, Error('สนามรบ 3D เปิดไม่ขึ้น เกมใช้ 2D แทน')) } catch (e) { }
+          if (battleReady && w.FieldR18?.failed) return end(no, Error('สนามรบ 3D เปิดไม่ขึ้น')) } catch (e) { }
         const ms = performance.now() - t0; if (up) end(ok, { w, load: ms / 1000 }); else if (ms > OPEN_MAX) end(no, Error('ไม่เสร็จใน ' + OPEN_MAX / 1000 + ' วินาที'));
       }, 50);
     });

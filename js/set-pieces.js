@@ -1110,7 +1110,7 @@
 
   /* ---------- ข้อมูลช่อง ---------- */
   /* v98.1436 · TODO §61 B4 (S3): a prop takes as many cells as its picture covers at the 1.6× battle cell (FIELD_K 2.4 ÷ FIELD_ART_K 1.5).
-     Measured drawn width ÷ cell width (window.FieldPropBox): market stalls 1.7–2.0 · veg stand 2.0 · trees / wagon / fallen tree / broken wall 2.1–2.9 → a 2×2 block;
+     Measured drawn width ÷ cell width: market stalls 1.7–2.0 · veg stand 2.0 · trees / wagon / fallen tree / broken wall 2.1–2.9 → a 2×2 block;
      everything else 0.5–1.3 → one cell. The letter in the map is the block's ANCHOR (its smallest u and v); the block covers u..u+1 × v..v+1 and is drawn at its centre
      (same 2×2 "big" block as the random maps' trees, js/field-host.js · js/bg-field.js). A covered cell's own letter is ignored (validate() reports it). */
   const FOOT = { stallR: 2, stallB: 2, vegstand: 2, tree: 2, pine: 2, deadtree: 2, wagon: 2, fallentree: 2, brokenwall: 2 };

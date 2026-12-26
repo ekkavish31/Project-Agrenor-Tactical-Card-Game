@@ -53,7 +53,6 @@
     else if (o.t === 'prop-del') clearProp({ kind: o.kind, big: o.big, u: o.at[0], v: o.at[1] });
     else if (o.t === 'prop-add') putProp({ kind: o.kind, big: o.big, seed: o.seed, u: o.at[0], v: o.at[1] });
     else if (o.t === 'unit') { const x = (stateOf()?.units || []).find(y => y.id === o.id); if (x) { x.u = o.to.u; x.v = o.to.v; x.vu = o.to.u + .5; x.vv = o.to.v + .5; x.dir = o.to.dir; x.walking = false } }
-    root.__feDirtyGround?.();
   }
 
   /* ---------- fingerprint of the generated field (cells + heights), taken BEFORE any asset op ---------- */
