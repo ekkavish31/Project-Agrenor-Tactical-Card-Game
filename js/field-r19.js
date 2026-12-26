@@ -91,8 +91,8 @@ async function groundMat() {
 /* ---------- building ---------- */
 const things = [];   /* town models and single sculptures: { o, far } */
 let PR, KIT, LANDS, MODELS;
-function place(o, x, z, { id = NOID, y, turn = 0, size = 1, far = false, shade } = {}) { const g = new THREE.Group(); o.scale.multiplyScalar(size); o.rotation.y += turn; g.add(o); g.position.set(x, y ?? H(x, z), z); g.traverse(q => { if (q.isMesh) { q.userData.id = id; if (shade) { q.material = q.material.clone(); q.material.color.multiply(Array.isArray(shade) ? new THREE.Color(...shade) : col(shade)) } } }); root.add(g); things.push({ o: g, far, x, z }); return g }
-const model = n => { if (!MODELS[n]) throw Error('missing ' + n); return MODELS[n].clone() };
+function place(o, x, z, { id = NOID, y, turn = 0, size = 1, far = false, shade } = {}) { const g = new THREE.Group(); o.scale.multiplyScalar(size); o.rotation.y += turn; g.add(o); g.position.set(x, y ?? H(x, z), z); g.traverse(q => { if (q.isMesh) { q.userData.id = id; if (shade) { q.material = q.material.clone(); q.material.color.multiply(Array.isArray(shade) ? new THREE.Color(...shade) : col(shade)) } } }); root.add(g); things.push({ o: g, far, x, z, model: o.name }); return g }
+const model = n => { if (!MODELS[n]) throw Error('missing ' + n); const o = MODELS[n].clone(); o.name = n; return o };
 
 function terrain(mat) {
   const ts = [0, .035, .075, .115, .155, .2, .27, .38, .5, .62, .73, .8, .845, .885, .925, .965, 1], n = ts.length, tc = [0, .25, .5, .75, 1], p = [], nn = [], ids = [], ix = [], E = .02;
@@ -330,18 +330,20 @@ function outskirts() {
 function garlands() { const { Geo } = PR, HUES = ['#e8693a', '#f0b43c', '#d84a5a', '#5a9a8a'].map(h => col(h).toArray()); for (let side = 0; side < 4; side++) { const g = new Geo(), f = new Geo(), n = 4, D = EDGE - .5, Pp = t => side === 0 ? [t, -D] : side === 1 ? [D, t] : side === 2 ? [-t, D] : [-D, -t]; for (let i = 0; i <= n; i++) { const [x, z] = Pp(-D + 2 * D * i / n); g.tube([[x, 0, z], [x, 1.6, z], [x, 3.3, z]], t => .065 - .015 * t, col('#7a5636').toArray(), 5, 8); if (i === n) continue; const [X, Z] = Pp(-D + 2 * D * (i + 1) / n), pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, y = 3.22 - .75 * sin(t * Math.PI); pts.push([x + (X - x) * t, y, z + (Z - z) * t]) } g.tube(pts, .016, col('#4a3a2c').toArray(), 0, 5); for (let k = 1; k < 12; k += 2) { const q = pts[k], c = HUES[(k + i) % 4]; f.lathe(q[0], q[1] - .36, q[2], [[.05, 0], [.12, .06], [.145, .15], [.12, .24], [.05, .30], [0, .31]], (w, v) => PR.mul(c, .8 + .6 * sin(v * 3.1)), 12) } } const o = new THREE.Group(), a = g.build(PR.mat), b = f.build(new THREE.MeshBasicMaterial({ vertexColors: true })); b.material.color.setScalar(1.05); b.castShadow = false; o.add(a, b); place(o, 0, 0, { far: true, y: 0 }).userData.side = side; things[things.length - 1].x = Pp(0)[0]; things[things.length - 1].z = Pp(0)[1]; const [gx, gz] = Pp(0); glow(gx * .92, 2.6, gz * .92, 'warm', 1.1) } }
 /* small growth and pebbles, thick on open ground and against every stone, none on roads, paving or mud */
 function littles() {
-  const { Geo, rr, rnd, reseed, cover, pick } = PR, g = new Geo(); reseed(303); const A = EDGE + 5.5, n = round(4 * A * A * 3.4);
+  const { Geo, rr, rnd, reseed, cover, pick } = PR, g = new Geo(), grow = new Geo(); reseed(303); const A = EDGE + 5.5, n = round(4 * A * A * 3.4);
   for (let i = 0; i < n; i++) { const x = rr(-A, A), z = rr(-A, A), u = round(x / CELL), v = round(z / CELL), c = near(u, v), out = !inside(u, v), L = c.level; if (!out && (c.k === 'slow' || isPaved(c) || isPlank(c)) || isWet(c) || c.mat === 2 || c.ramp && c.stair) continue; const y = H(x, z); if (abs(y - topAt(u, v, x, z) * LV) > .12) continue; const path = T.path?.(u, v), k = rnd(), edge = c.k === 'blocked' || out;
-    if (!T.grass) { if (k < .4) cover.stone(g, x, y, z, rr(.02, .07)); continue } if (path) { if (k < .22) cover.stone(g, x, y, z, rr(.02, .06)); else if (k < .27) cover.tuft(g, x, y, z, rr(.4, .7)); continue }
-    if (k > T.grass * (edge ? .95 : .62)) continue; const s = edge ? 1.25 : .82; if (k < .5) cover.tuft(g, x, y, z, rr(.6, 1.05) * s); else if (k < .66) cover.clover(g, x, y, z, rr(.7, 1.1) * s); else if (k < .75) cover.bloom(g, x, y, z, rr(.7, 1) * s); else cover.stone(g, x, y, z, rr(.03, .08)) }
-  if (!g.p.length) return; const m = g.build(PR.mat); m.userData.noid = true; m.castShadow = !NIGHT; land.add(m);
+    if (!T.grass) { if (k < .4) cover.stone(g, x, y, z, rr(.02, .07)); continue } if (path) { if (k < .22) cover.stone(g, x, y, z, rr(.02, .06)); else if (k < .27) cover.tuft(grow, x, y, z, rr(.4, .7)); continue }
+    if (k > T.grass * (edge ? .95 : .62)) continue; const s = edge ? 1.25 : .82; if (k < .5) cover.tuft(grow, x, y, z, rr(.6, 1.05) * s); else if (k < .66) cover.clover(grow, x, y, z, rr(.7, 1.1) * s); else if (k < .75) cover.bloom(grow, x, y, z, rr(.7, 1) * s); else cover.stone(g, x, y, z, rr(.03, .08)) }
+  // what grows is a piece of its own: it moves in the wind (js/field-live-air.js)
+  for (const [q, green] of [[g, 0], [grow, 1]]) { if (!q.p.length) continue; const m = q.build(green ? PR.mat.clone() : PR.mat); m.userData.noid = true; m.userData.growth = green; m.castShadow = !NIGHT; land.add(m) }
 }
 
 /* the picture is drawn by js/field-live-gl.js for whatever way the player looks */
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1665'), gl = live({ THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
-  API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; throw Error('live drawing failed') }
+  const { live } = await import('./field-live-gl.js?v=v98.1679'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
+  API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1679 · a graphics chip that cannot draw the weather still gets the field on the next try */
+    throw Error('live drawing failed') }
   API.ready = true; API.settle(true);
 } catch (e) { console.warn('field-r19', e); API.failed = String(e?.message || e); API.ready = false; RR.dispose(); window.Only3D?.fail(e) }
