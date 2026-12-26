@@ -184,7 +184,10 @@
       ['ura-perch', 'river watcher · small and tall on a man-high stone foot'],
       ['ura-vintner', 'vintner · cellar doors in the foot · grape arbour · smoked straw'],
       ['ura-twin', 'two hats, tall and low, joined by an open porch · rose clay'],
-      ['ura-cook', 'cook · one great peaked hat · veranda on two sides · bread oven']]
+      ['ura-cook', 'cook · one great peaked hat · veranda on two sides · bread oven'],
+      ['ura-stilts', 'raftsman · house on tall posts, boat below'],
+      ['ura-loom', 'weaver · open loom bay under the brim · dyed lengths'],
+      ['ura-tiered', 'elder · small upper hat rising through the great one']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'farm'], style: ['urathal'], biome: ['plain', 'temperate', 'lake', 'swamp'], note })),
     ...[['nol-courtyard', 'honey brick + lime-wash · flat roof · walled court with a wagon arch · pennant'], ['nol-flat', 'two storeys stepped back · roof terrace · vigas'],
       ['nol-tilehouse', 'low honey-tile hip · brick arcade porch'],
@@ -193,13 +196,19 @@
       ['nol-stable', 'drover · long and low · open stable bay · hay on the roof'],
       ['nol-potter', 'potter · rosy brick · great domed kiln · pots'],
       ['nol-terrace', 'outside stair to a shaded roof terrace · blue'],
-      ['nol-gatehome', 'two towers joined over a cart passage']]
+      ['nol-gatehome', 'two towers joined over a cart passage'],
+      ['nol-arcade', 'spice dealer · three open arches · lattice rooms above'],
+      ['nol-dovecote', 'message keeper · tall brick tower of nest holes'],
+      ['nol-waterhouse', 'water keeper · limed cistern on arches · trough']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home', 'market'], style: ['noluth'], biome: ['plain', 'temperate'], note })),
     ...[['nir-clapboard', 'sea-green clapboard on sandstone · low upturned shingles · buoys'], ['nir-balcony', 'two storeys · iron-railed balcony'],
       ['nir-pilehouse', 'raised on dark timber piles · long porch · stair'],
       /* 24 Dec 2026 · more homes, each with its own shape, paint and trade (user: the houses outside Talchor look bland) */
       ['nir-boathouse', 'boat builder · double gates in sandstone · dwelling above · lake blue'], ['nir-twin', 'two hulls side by side · cream · slate porch'], ['nir-lookout', 'pilot · three-storey watch tower + low wing · white'],
-      ['nir-corner', 'two hulls at right angles · planked porch in the angle · rust red'], ['nir-netloft', 'netmaker · long, low, bare boards · net loft over the door'], ['nir-captain', 'skipper · two storeys · full bay · railed porches · lake blue'], ['nir-cottage', 'ferryman · small ochre cottage · porch under the roof']]
+      ['nir-corner', 'two hulls at right angles · planked porch in the angle · rust red'], ['nir-netloft', 'netmaker · long, low, bare boards · net loft over the door'], ['nir-captain', 'skipper · two storeys · full bay · railed porches · lake blue'], ['nir-cottage', 'ferryman · small ochre cottage · porch under the roof'],
+      ['nir-row', 'three narrow hulls side by side, three paints'],
+      ['nir-sailloft', 'sailmaker · upper gable all glass · barn doors · sail drying'],
+      ['nir-chandlery', 'lake grocer · counter hatch under a shingled hood · coloured lamps']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'yard-home'], style: ['nirtal'], biome: ['lake', 'coast', 'swamp', 'temperate'], note })),
     ...[['pal-narrow', 'three storeys · gable to the street · hoist beam · loading doors'], ['pal-warehouse-home', 'twin gables · loading arch · warehouse mark'],
       ['pal-corner', 'corner tower wing with hip roof + two-storey wing'], ['pal-merchant', 'white stepped gable · warm tile · merchant front'],
@@ -207,7 +216,11 @@
       ['pal-row', 'three narrow homes in a row · three washes, heights and doors'],
       ['pal-fisher', 'fisher · low, sea-blue wash, green slates · boat and drying fish'],
       ['pal-ropemaker', 'ropemaker · slim gable + open rope walk · cream'],
-      ['pal-lookout', 'harbour pilot · four storeys on a tiny plot · railed platform']]
+      ['pal-lookout', 'harbour pilot · four storeys on a tiny plot · railed platform'],
+      ['pal-chandler', "ship's chandler · shop windows under striped sailcloth · two stepped dormers"],
+      ['pal-apothecary', 'apothecary · two glazed bays · herb glasshouse'],
+      ['pal-broker', 'counting house · two stepped gables · cart passage · brass scales'],
+      ['pal-smokehouse', 'smokehouse · low home + tarred smoke tower']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'waterfront', 'market'], style: ['palfren'], biome: ['coast', 'lake'], tier: ['village', 'town', 'capital'], note })),
     ...[['nul-granite', 'granite + log upper · very steep snowy slate · wind porch'], ['nul-loghouse', 'long two storeys · snow dormers · woodpile shelter'],
       ['nul-porch', 'single storey granite · steep slate down low · gabled wind porch'],
@@ -215,7 +228,10 @@
       ['nul-watch', 'wall guard · slim granite tower, log top room · dark slates'],
       ['nul-trapper', 'trapper · honey logs to the ground · pelts · mossy slates'],
       ['nul-elbow', 'cooper · two roofs at right angles · open workshop bay · plum slates'],
-      ['nul-twin', 'two generations · tall and low gable · blue shutters']]
+      ['nul-twin', 'two generations · tall and low gable · blue shutters'],
+      ['nul-gallery', 'furrier · log gallery along the upper floor · display window'],
+      ['nul-storehouse', 'grain keeper · granite house + log store on stone mushrooms'],
+      ['nul-ringer', 'bell founder · granite to the eaves · bell on the ridge']]
       .map(([n, note]) => ({ id: 'building-' + n, role: 'house', group: 'house', place: ['street', 'yard-home'], style: ['nuleth'], biome: ['snow', 'mine'], note })),
     { id: 'building-tal-semi', role: 'house', group: 'house', place: ['street', 'yard-home'], biome: ['temperate', 'forest', 'plain', 'lake', 'coast'], tier: ['village', 'town', 'capital'], note: 'semi-detached pair cottage · two doors · red tile' },
     { id: 'building-tal-bay', role: 'house', group: 'house', place: ['street', 'garden'], biome: ['temperate', 'forest', 'plain', 'lake'], note: 'stone + half-timber · two-storey bay window · green tile hip' },

@@ -86,3 +86,4 @@ def forge_nulasa():
  q=steep((1.35,7.1,-2.2,2.3),h,1,1.15,(.7,.55),False,'E');axis();smithy(5.4,1.45,G,q.height(1,0,0)+.9);place('hearth',5.4,1.45,2.1,1.4)
  anvil(4.0,-.5);place('anvil',4.0,-.5,.42);tub(6.6,-.6);place('tub',6.6,-.6,.42);side((1.3,7.15,-2.2,2.05),'N');s=shift(1.7,0);tools(2.2,1.95);axis(*s)
  axis();side(b,'S');disc(.45,1.75,.40,'7a2430',-.16,.08);ring(.45,1.75,.38,.07,IRON,-.18,20,.10);axis();drift(-3.2,-3.0,0,.7,.34,.34,M.S);finish()
+from goods_nul import *   # the street goods of the squares and yards

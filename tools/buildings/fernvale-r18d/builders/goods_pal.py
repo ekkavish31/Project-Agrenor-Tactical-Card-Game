@@ -1,6 +1,7 @@
 """Haven's own street goods (26 Dec 2026): what fills the squares and yards of a Palfren harbour town.
 Front = −y. Warehouse marks are shapes (ring, triangle, anchor), never letters. Loaded through town_pal."""
 from town_kit import *
+from goods_kit import *
 from realm_pal import *
 SIDE=lambda x,y,z:(lambda u,v,h:(x+h,y+u,z+v))
 PALE=timber('a5794a','b0855a','96693e');SALT=lime('f4f1ea','e9e5db','fbf9f4');OCHRE='d9a441';RED='b8463a';NAVY='2f4a63';FISH=['8fa3ad','a9b9bf','c98a72'];PAPER='efe4c8'
@@ -24,27 +25,11 @@ def case(x,y,z,s,kind,c=NAVY,a=0,h=.86):
   for q in (.05,H-.05):box(0,i*w,z+q,s,.07,.09,SH[1]);box(i*w,0,z+q,.07,s,.09,SH[1])
  for d in (0,1):r=shift(0,0,d);mark(kind,z+H/2,s,-w-.015,c);axis(*r)
  axis(*o)
-def awning(x0,x1,y0,z0,y1,z1,cols,drop=.24):
- """a striped canvas as solid strips from (y0,z0) at the front to (y1,z1) at the back, with a hanging hem"""
- n=max(4,round((x1-x0)/.42));w=(x1-x0)/n
- for i in range(n):
-  a,b=x0+i*w,x0+(i+1)*w;c=cols[i%len(cols)];S=lambda t:(y0+(y1-y0)*t,z0+(z1-z0)*t-.10*sin(pi*t))
-  for t,u in ((0,.34),(.34,.67),(.67,1)):
-   (p,q),(r,s)=S(t),S(u);solid([(a,p,q-.05),(b,p,q-.05),(b,r,s-.05),(a,r,s-.05)],[(a,p,q),(b,p,q),(b,r,s),(a,r,s)],c)
-  box((a+b)/2,y0,z0-drop/2,w-.01,.06,drop,c);disc((a+b)/2,z0-drop,w*.46,c,y0,.06)
 def posts(xs,y,z,t=.13):
  for x in xs:box(x,y,z/2,t,t,z,SH[0]);box(x,y,.08,t+.12,t+.12,.16,CP[0])
-def jar(x,y,z,r,h,c,lid='c9a878'):turned(FLAT(x,y,z),[(0,0),(.70*r,0),(r,h*.30),(.98*r,h*.58),(.55*r,h*.82),(.62*r,h*.90)],c,14);turned(FLAT(x,y,z+h*.88),[(.66*r,0),(.62*r,h*.10),(0,h*.14)],lid,14)
-def roll(x,y,z,r,L,c,core='c9a878'):
- """a roll of cloth lying along y"""
- turned(lambda u,v,h:(x+u,y+L/2-h,z+v),[(0,0),(r,0),(r*1.03,L*.5),(r,L),(0,L)],c,14);turned(lambda u,v,h:(x+u,y+L/2+.05-h,z+v),[(0,0),(.05,0),(.05,L+.1),(0,L+.1)],core,8)
 def fishy(x,y,z,s=1.,a=0):
  """one fish lying along x"""
  c=pick(FISH);turned(lambda p,q,r:(x+(r-.22)*s*cos(a)-p*.6*s*sin(a),y+(r-.22)*s*sin(a)+p*.6*s*cos(a),z+.05*s+q*.55*s),[(0,0),(.08,.09),(.10,.20),(.035,.37),(.10,.46),(0,.45)],c,8)
-def lamphead(x,y,z,s=1.):
- turned(FLAT(x,y,z),[(0,0),(.17*s,0),(.13*s,.06*s)],IRON,8);turned(FLAT(x,y,z+.05*s),[(.13*s,0),(.17*s,.30*s),(0,.30*s)],LIT,8)
- for i in range(4):a=i*pi/2+pi/4;bar([(x+.14*s*cos(a),y+.14*s*sin(a),z+.04*s),(x+.18*s*cos(a),y+.18*s*sin(a),z+.36*s)],.03,.03,IRON)
- turned(FLAT(x,y,z+.35*s),[(.25*s,0),(.12*s,.14*s),(.05*s,.20*s),(.06*s,.26*s),(0,.30*s)],IRON,8);lamps.append(pt(x,y,z+.2*s))
 def scoop(x,y,z):bar([(x,y,z),(x+.25,y-.35,z+1.15)],.05,.05,SH[1]);box(x-.03,y+.05,z-.05,.26,.10,.32,WORN)
 
 def anchor_monument():
@@ -121,7 +106,7 @@ def auction_table():
  """Haven · the fish auction: sloping trays of the morning's catch under a striped canvas, scales and the auction bell"""
  axis();place('stall',0,.1,4.4,1.6);posts((-2.1,2.1),-.75,2.45);posts((-2.1,2.1),.95,2.95)
  for y,z in ((-.75,2.42),(.95,2.92)):box(0,y,z-.13,4.4,.12,.13,SH[1])
- awning(-2.3,2.3,-1.05,2.42,1.10,3.02,['5c7c99','efece2'])
+ stripes(-2.3,2.3,-1.05,2.42,1.10,3.02,['5c7c99','efece2'])
  for x in (-1.9,0,1.9):
   for y in (-.45,.55):box(x,y,.40,.13,.13,.80,SH[0])
  box(0,.05,.80,4.2,1.25,.10,PALE[2])
@@ -157,7 +142,7 @@ def harbour_desk():
  lantern(1.05,-1.0,2.10);cask(-.55,.45,0,.85);finish()
 def physic_stall():
  """Haven · medicine from the sea trade: rows of stoppered jars, drying herbs and a mortar under a white and teal canvas"""
- axis();place('stall',0,0,2.8,1.5);posts((-1.3,1.3),-.65,2.30);posts((-1.3,1.3),.75,2.80);box(0,.75,2.60,2.75,.11,.12,SH[1]);box(0,-.65,2.14,2.75,.11,.12,SH[1]);awning(-1.45,1.45,-.95,2.30,.90,2.88,['efece2','4f8f86'])
+ axis();place('stall',0,0,2.8,1.5);posts((-1.3,1.3),-.65,2.30);posts((-1.3,1.3),.75,2.80);box(0,.75,2.60,2.75,.11,.12,SH[1]);box(0,-.65,2.14,2.75,.11,.12,SH[1]);stripes(-1.45,1.45,-.95,2.30,.90,2.88,['efece2','4f8f86'])
  for i in range(8):box(-1.13+i*.323,-.42,.46,.305,.07,.88,pick(BL))
  box(0,-.20,.94,2.7,.74,.09,PALE[2]);box(0,.62,1.30,2.6,.34,.08,SH[1]);box(0,.66,1.84,2.6,.28,.08,SH[1]);box(0,.80,1.3,2.55,.06,1.6,SH[2])
  C=['4f8f86','c9a243','8a4a6a','efece2','2f4a63','b5633a']
@@ -171,7 +156,7 @@ def physic_stall():
  jar(1.05,-.95,0,.26,.58,'4f8f86');finish()
 def foreign_goods():
  """Haven · goods from across the water: bolts of cloth, painted jars, a carpet over the counter under an ochre canvas"""
- axis();place('stall',0,0,3.4,1.6);posts((-1.6,1.6),-.70,2.35);posts((-1.6,1.6),.80,2.85);box(0,.80,2.66,3.35,.11,.12,SH[1]);box(0,-.70,2.20,3.35,.11,.12,SH[1]);awning(-1.75,1.75,-1.0,2.35,.95,2.93,[OCHRE,'efece2',RED,'efece2'])
+ axis();place('stall',0,0,3.4,1.6);posts((-1.6,1.6),-.70,2.35);posts((-1.6,1.6),.80,2.85);box(0,.80,2.66,3.35,.11,.12,SH[1]);box(0,-.70,2.20,3.35,.11,.12,SH[1]);stripes(-1.75,1.75,-1.0,2.35,.95,2.93,[OCHRE,'efece2',RED,'efece2'])
  box(0,-.10,.44,3.1,.95,.80,SH[1]);box(0,-.10,.88,3.25,1.12,.09,PALE[2])
  # carpet: bands of colour hanging over the front
  for i,c in enumerate((NAVY,OCHRE,RED,OCHRE,NAVY)):box(-.62,-.69,.80-i*.14,1.15,.06,.145,c)

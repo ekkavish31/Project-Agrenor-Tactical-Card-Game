@@ -1,5 +1,6 @@
 """Urathal · Palasa · R20"""
 from realm_kit import *
+from windows import kind,plate,trough,propped,baybox,hoop
 HAT=[(0,1),(.12,.915),(.25,.80),(.40,.645),(.55,.465),(.68,.305),(.78,.205),(.88,.125),(1,.04)]
 def hat(t):
  x,y=zip(*HAT);return float(np.interp(t,x,y))
@@ -18,6 +19,26 @@ def louvre(x,z,w=.84,h=1.12):
   for e in (.03,.97):u,v=P(s*e);box(u,v,z,.06,.06,h,T[0])
   for j in range(8):a,c=P(s*.05),P(s*.95);zz=z-h/2+.08+j*(h-.16)/7;solid([(a[0],a[1],zz-.045),(c[0],c[1],zz-.045),(c[0],c[1]+.03,zz-.045),(a[0],a[1]+.03,zz-.045)][::k],[(a[0],a[1]-.02,zz+.045),(c[0],c[1]-.02,zz+.045),(c[0],c[1]+.03,zz+.045),(a[0],a[1]+.03,zz+.045)][::k],pick(LV))
  box(x,-.15,z+h/2+.18,w+.55,.20,.20,T[0]);box(x,-.17,z-h/2-.11,w+.36,.28,.12,T[0])
+# relatives of the louvred window (windows.py says who wears them): same carved timber, leaf paint, clay and straw
+def rods(w,h,n=None):
+ box(0,-.02,0,w,.05,h,LIT);n=n or max(3,round(w/.15))
+ for i in range(n):bar([(-w/2+(i+.5)*w/n,-.08,-h/2),(-w/2+(i+.5)*w/n,-.08,h/2)],.05,.05,T[i%2])
+ for v in (-.2,.2):box(0,-.11,v*h,w,.04,.05,T[2])
+def bay(x,z):
+ """a window seat with rods all round under a brim of straw"""
+ baybox(x,z,1.20,1.16,.50,T[1],T[0],lambda w,h,n=None:rods(w,h),TH,CUT[0],.20)
+def moon(x,z):
+ """a round opening in the clay, rods and a carved ring"""
+ disc(x,z,.50,LIT,-.05);[bar([(x+u,-.11,z-sqrt(.24-u*u)),(x+u,-.11,z+sqrt(.24-u*u))],.045,.045,T[0]) for u in (-.36,-.18,0,.18,.36)];ring(x,z,.47,.13,T[2],-.13,24,.18);ring(x,z,.60,.04,WI,-.16,24,.08);box(x,-.12,z,.96,.05,.06,T[1])
+def bars(x,z):
+ """a broad opening behind a rank of turned rods, one long sill"""
+ s=shift(x,0);lift(z,rods,1.22,.94,8);axis(*s);frame(x,z,1.22,.94,.11,T[1],-.10,.18);box(x,-.16,z+.62,1.62,.22,.16,T[0]);box(x,-.18,z-.62,1.58,.30,.11,T[0])
+def mat(x,z):
+ """a woven mat on a frame, propped out for shade"""
+ s=shift(x,0);lift(z,rods,.90,1.02,5);axis(*s);frame(x,z,.90,1.02,.10,T[1],-.10,.16);box(x,-.17,z-.65,1.24,.28,.12,T[0]);propped(x,z+.66,1.16,.92,LV,T[0],-.16,.84,7)
+def herbs(x,z):louvre(x,z);trough(x,z-.62,1.0,[T[0],T[1]],-.34,['d9803a','f1e3c4','b0506a','e0b64c'])
+PANES=dict(bay=bay,moon=moon,bars=bars,hung=mat,box=herbs)
+def louvre2(m,f,x,z):k=kind(m,f);PANES[k](x,z) if k else louvre(x,z)
 def straw(RX,RY,E,rise,wall,H,TH=TH,horn=WI,crown=True):
  """the hat, ridge along y in the current frame: bundles of straw in courses over a dark underside; RX, RY to the brim, E half the ridge; it clears a wall `wall` from the ridge that is H high. Returns z(x,y)"""
  z0=H+.12-rise*hat(wall/RX);cx=0;rim=CUT if TH is not TILE else TILERIM
@@ -64,7 +85,7 @@ def ura_veranda():
   L=side(b,f)
   for x in ([-L/2+.06,0,L/2-.06] if f in 'SN' else [-L/2+.06,-1.12,.92,L/2-.06] if f=='E' else [-L/2+.06,-1,1,L/2-.06]):box(x,-.08,(Z+H)/2,.22,.20,H-Z,pick(T))
   box(0,-.10,Z+.07,L+.16,.24,.17,T[1]);box(0,-.10,H-.40,L+.16,.24,.24,T[0]);vine(L,H-.40,-.24)
-  for x in ([-1.03,1.03] if f in 'SN' else [-2.05,1.95] if f=='E' else [-2,0,2]):louvre(x,Z+1.42)
+  for m,x in enumerate([-1.03,1.03] if f in 'SN' else [-2.05,1.95] if f=='E' else [-2,0,2]):louvre2(m,f,x,Z+1.42)
  side(b,'E');w,h=1.24,2.02
  for k in (-1,1):
   planks(-.1+k*w/4,Z+.10,w/2-.02,h,LV,-.08,3)
@@ -116,7 +137,7 @@ def clay(b,Z,H,posts,wins,vines=True,foot=True):
   for x in [-L/2+.06,L/2-.06]+list(posts.get(f,[])):box(x,-.08,(Z+H)/2,.22,.20,H-Z,pick(T))
   box(0,-.10,Z+.07,L+.16,.24,.17,T[1]);box(0,-.10,H-.40,L+.16,.24,.24,T[0])
   if vines:vine(L,H-.40,-.24)
-  for x in wins.get(f,[]):louvre(x,Z+1.42)
+  for m,x in enumerate(wins.get(f,[])):louvre2(m,f,x,Z+1.42)
 def leafdoor(x,Z,w=1.24,h=2.02):
  """two boarded leaves with carved chevrons"""
  for k in (-1,1):

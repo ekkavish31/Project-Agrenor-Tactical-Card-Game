@@ -115,3 +115,33 @@ def nir_cottage():
   for k in (-1,1):
    if abs(x+k*.6)<2.1:bar([(x+k*.08,0,H-.75),(x+k*.55,0,H-.15)],.10,.10,W)
  box(0,0,H-.05,4.5,.22,.22,W);rail(2.0,Z,.12,4,1.0);p=hull(o,H,1,.98,(.50,.55));middle(o,1);pipe(p,-1.0,1.2);side(b,'E');lantern(.25,-.30,2.55,BRASS);axis();bigpot(3.0,1.7,'4f7f86');side(b,'S');oars(-1.5,.1,2);buoys(1.45,2.5,3);finish()
+# ================================================================ more trades (26 Dec 2026 · user: more kinds of buildings and windows, the town's theme kept)
+def nir_row():
+ """Nirtal · three narrow hulls moored side by side, each with its own paint, height and door"""
+ Z=.70
+ for (y0,y1),wall,rf,leaf_,H,n,dx in (((-4.8,-1.65),'cream','teal',('6a9fb8','5f93ac'),3.55,1,-.65),((-1.65,1.55),'lake','deep',('eec06a','e4b45e'),6.0,2,.65),((1.55,4.8),'rust','moss',('b4dccf','a9d2c5'),3.95,1,.60)):
+  coat(wall,rf,leaf_);b=(-2.5,2.1,y0,y1);footprint(b);F=[Z,3.35][:n]
+  painted(b,F,H,{'E':[(-dx*1.15,0,1.1)]+([(0,1,1.9)] if n==2 else []),'W':[(0,i,1.6) for i in range(n)],**({'S':[(-1.0,0,1.4),(1.0,0,1.4)]} if y0<-4 else {'N':[(-1.0,0,1.4),(1.0,0,1.4)]} if y1>4 else {})},{'E':[(dx-.6,dx+.6,Z,Z+2.2)]},Z)
+  p=hull(b,H,1,.98,(.16,.66));middle(b,1);pipe(p,-.6,-1.0);side(b,'E')
+  if n==2:entry(dx,Z);lantern(-.12,-.30,2.75,BRASS);buoys(-1.42,2.9,4)
+  else:door(dx,Z);sandsteps(dx,Z,1.4);lantern(dx-.92*(1 if dx>0 else -1),-.30,2.75,BRASS)
+ finish()
+def nir_sailloft():
+ """Nirtal · a sailmaker's loft: the whole upper gable is one rank of glass, barn doors below, a finished sail hung from the prow to dry"""
+ coat('white','deep',('4f7690','587f99'));b=(-2.9,2.0,-3.1,3.1);H1=3.2;H=6.0;footprint(b);stonefloor(b,H1,{'S':[(-1.1,1.5),(1.1,1.5)],'N':[(-1.1,1.5),(1.1,1.5)],'W':[(0,1.7)]},{'E':[(-2.35,.15,0,2.7),(1.0,2.2,.3,2.5)]});u=(-2.9,2.35,-3.2,3.2)
+ side(b,'E');[planks(-1.10+k*.62,.08,1.20,2.5,N.DOOR,-.08,6) or [box(-1.10+k*.62,-.15,z,1.20,.07,.14,W) for z in (.45,1.35,2.25)] for k in (-1,1)];box(-1.10,-.16,2.70,2.8,.30,.26,W);entry(1.6,.36,w=1.4,n=2);lantern(.62,-.30,2.5,BRASS)
+ painted(u,[H1],H,{'E':[(-1.55,0,2.6),(1.55,0,2.6)],'S':[(-1.2,0,1.8),(1.2,0,1.8)],'N':[(-1.2,0,1.8),(1.2,0,1.8)],'W':[(-1.4,0,1.8),(1.4,0,1.8)]},{},H1,False)
+ p=hull(u,H,1,.92);middle(u,1);pipe(p,-1.4,1.6);side(u,'E');bar([(-1.9,-.55,H+.15),(1.9,-.55,H+.15)],.11,.11,DECK[1]);[bar([(k*1.7,-.05,H+.05),(k*1.7,-.6,H+.12)],.10,.10,W,(1,0,0)) for k in (-1,1)]
+ side(b,'S');P=lambda i,j:(-1.7+3.4*i/6*(1-j/6*.85),-.42-.16*sin(pi*i/6)*sin(pi*j/6),.15+2.5*j/6)
+ axis();s=shift(1.0,-3.75);bar([(-1.95,0,0),(-1.95,0,3.9)],.13,.13,DECK[1]);bar([(-1.95,0,.55),(1.3,0,.55)],.09,.09,DECK[2]);Q=lambda i,j:(-1.88+3.0*i/6*(1-j/7),.16*sin(pi*i/6),.62+3.1*j/7)
+ for i in range(6):
+  for j in range(7):q=[Q(i,j),Q(i+1,j),Q(i+1,j+1),Q(i,j+1)];c='f1eadb' if j%3 else 'c8553a';face(c,*q);face(c,*[(a,d+.02,e) for a,d,e in q[::-1]])
+ axis(*s);place('prop',.7,-3.75,3.6,.4);side(b,'N');oars(-.2,.1,2);finish()
+def nir_chandlery():
+ """Nirtal · a lake grocer's: a low shop with a counter hatch under a broad shingled hood, a row of coloured lamps, jars and floats, the living room under the hull behind"""
+ coat('sea','weathered',('c8553a','ba4c33'));b=(-2.7,1.7,-4.0,4.0);Z=.45;H=3.35;footprint(b)
+ painted(b,[Z],H,{'S':[(0,0,2.0)],'N':[(0,0,2.0)],'W':[(-2.4,0,1.5),(0,0,1.5),(2.4,0,1.5)],'E':[(3.1,0,1.0)]},{'E':[(-3.5,-.3,1.2,2.6),(.75,1.95,Z,Z+2.2)]},Z);p=hull(b,H,0,1.0,(.65,.70));middle(b);pipe(p,-1.0,-2.2);middle(b);hulldormer(p,1,-1.8,1.5,1.4,.9);middle(b);hulldormer(p,1,1.6,1.5,1.4,.9)
+ side(b,'E');shelfwindow(-1.9,1.92,2.9,1.30,W,WH[1]);entry(1.35,Z,n=2);axis();L=side(b,'E');lift(.0,counter,-3.45,-.35,-.62,N.DOOR,DECK[1],1.12,.55,False,['ece9dc','d9a83c','4f7690']);shed(-3.75,-.05,3.25,1.45,2.78,ROOF['weathered'][0].split(),W,.36,0,W)
+ for x in (-3.6,-.2):box(x,-1.36,1.38,.13,.13,2.75,W)
+ for i in range(6):x=-3.35+i*.59;c=['c8553a','d9a83c','6a9fb8','7d9a5a','ece9dc','b0506a'][i];bar([(x,-1.42,2.72),(x,-1.42,2.55)],.02,.02,IR);turned(FLAT(x,-1.42,2.25),[(.05,0),(.12,.06),(.13,.18),(.06,.28),(0,.30)],c,10)
+ buoys(2.32,2.7,3);cask(-4.0,-1.0,0,.85);crates(3.3,-.45,0,2,.5);side(b,'S');net(-1.9,-1.15,2.6,1.5);finish()

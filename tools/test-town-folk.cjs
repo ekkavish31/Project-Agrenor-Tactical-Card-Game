@@ -30,5 +30,5 @@ for (const id of Object.keys(TM.TOWNS || Settlements.SETTLEMENTS)) { const m = T
   if (S.realm === 'aldren') { tal++; ok(c.length === F.COUNT[S.size], id + ' crowd size ' + c.length); ok(c.every(p => p.folk && F.LOOKS.some(L => L.id === p.look.sprite)), id + ': painted crowd'); ok(new Set(c.map(pairOf)).size === c.length, id + ': nobody shares a body and head') }
   else if (F.REALMS[S.realm]) { tal++; ok(c.length === F.COUNT[S.size] && c.every(p => F.LOOKS.find(L => L.id === p.look.sprite)?.id.startsWith('kit-' + S.realm) && F.LOOKS.find(L => L.id === p.look.sprite).role === p.role), id + ': painted crowd in the clothes of its realm'); ok(new Set(c.map(p => p.look.sprite)).size === c.length, id + ': nobody twice') }
   else { other++; ok(c.every(p => !p.folk && !p.look.sprite), id + ': keeps its realm clothes') } }
-ok(tal >= 5 && other >= 3, 'towns checked: ' + tal + ' + ' + other);
+ok(tal >= 16 && other === 0, 'towns checked: ' + tal + ' + ' + other);
 console.log(`town folk: ${n} checks passed (${tal} painted towns, ${other} others)`);
