@@ -1,7 +1,7 @@
 // The wind in everything that grows (18 Dec 2026, user: "trees and bushes sway with the wind, a leaf falls now and then, low bushes shake when you walk through";
 // 26 Dec 2026: also in the game's own towns, in grass and flowers, with gusts that walk over the land, stronger or weaker with the weather of js/weather.js).
 //   sway     leaves (trees.py GLBs 'Agrenor | foliage atlas') and plants ('Agrenor | flora') bend with height: whole crowns lean and come back as a gust passes,
-//            leaf cards flutter fast and small; each tree has its own beat (from its place)
+//            leaf cards only shimmer; each tree has its own beat (from its place)
 //   grass    'grass-tufts', 'r18-green', 'r18-flowers': the tips bow in the same gusts. The merged ones need markGrass(S) BEFORE the land takes its shape (scape.js build)
 //   brush    what is lower than 1.8 m within 1.3 m of the hero is pushed aside, and shivers while the hero keeps moving
 //   leaves   js/town3d/air3d.js: off the crowns, more in a gust, over the ground, floating on water
@@ -41,21 +41,22 @@ uniform float uTime,uW,uHeroMove;uniform vec2 uWind;uniform vec3 uHero;${grass =
   off.xz = (uWind * (0.30 * gust + 0.10 * b * (0.35 + gust)) + vec2(-uWind.y, uWind.x) * 0.07 * c * (0.3 + gust)) * k; off.y = -dot(off.xz, off.xz) * 0.9;` : `float ph = base.x * 0.37 + base.z * 0.23;
   // the crown leans with the square of its height (a 9 m tree about 0.3 m at the top in a good wind) and swings back through
   float k = h * h / (1.0 + h * 0.12) * 0.0062;
-  vec2 lean = uWind * k * (gust * 0.72 + (0.12 + 0.32 * gust) * sin(uTime * 1.25 + ph)) + vec2(-uWind.y, uWind.x) * k * (0.08 + 0.26 * gust) * sin(uTime * 0.93 + ph * 1.7);
-  // boughs work against each other inside the crown, leaves flutter fast and small, nothing at the foot of the trunk
-  float fl = smoothstep(0.25, 2.5, h) * (0.010 + 0.040 * gust), bo = smoothstep(1.0, 4.0, h) * (0.016 + 0.055 * gust);
-  vec3 q = wp * 0.85; off = vec3(sin(uTime * 1.9 + q.y * 1.3 + q.z), sin(uTime * 1.6 + q.x + q.z * 1.2) * 0.7, sin(uTime * 2.1 + q.x * 1.2 + q.y)) * bo
-    + vec3(sin(uTime * 5.1 + dot(wp, vec3(1.7, 2.3, 1.1))), sin(uTime * 4.3 + dot(wp, vec3(2.1, 1.3, 1.9))) * 0.6, sin(uTime * 4.7 + dot(wp, vec3(1.1, 2.9, 1.5)))) * fl;
+  vec2 lean = uWind * k * (gust * 0.70 + (0.07 + 0.20 * gust) * sin(uTime * 0.72 + ph)) + vec2(-uWind.y, uWind.x) * k * (0.04 + 0.10 * gust) * sin(uTime * 0.51 + ph * 1.7);
+  // the crown moves as one: boughs only lag a little behind each other, along the wind, and leaves shimmer by a finger's breadth.
+  // (Boughs that pull against each other made the tree look alive in a frightening way: user, 26 Dec 2026.)
+  float fl = smoothstep(0.25, 2.5, h) * (0.003 + 0.007 * gust), bo = smoothstep(1.0, 4.0, h) * (0.006 + 0.020 * gust);
+  off.xz = uWind * bo * sin(uTime * 0.95 + ph - dot(wp.xz - base.xz, uWind) * 0.35 - wp.y * 0.12);
+  off += vec3(sin(uTime * 2.7 + dot(wp, vec3(1.7, 2.3, 1.1))), 0.5 * sin(uTime * 2.3 + dot(wp, vec3(2.1, 1.3, 1.9))), sin(uTime * 2.5 + dot(wp, vec3(1.1, 2.9, 1.5)))) * fl;
   off.xz += lean; off.y -= (abs(lean.x) + abs(lean.y)) * 0.15;
   // low plants: a bush of one metre trembles more than the square of its height says
-  off.xz += uWind * smoothstep(0.05, 0.9, h) * (1.0 - smoothstep(1.6, 3.0, h)) * gust * (0.022 + 0.030 * sin(uTime * 3.1 + wp.x * 1.7 + wp.z * 1.3));`}
+  off.xz += uWind * smoothstep(0.05, 0.9, h) * (1.0 - smoothstep(1.6, 3.0, h)) * gust * (0.024 + 0.016 * sin(uTime * 1.5 + ph + wp.x * 0.5 + wp.z * 0.4));`}
   // brush: near the hero low growth bends away and shivers while the hero walks
   vec2 d = wp.xz - uHero.xz; float r = length(d), near = (1.0 - smoothstep(0.2, ${grass ? '0.8' : '1.3'}, r)) * (1.0 - smoothstep(1.2, 1.9, h));
   if (near > 0.0) { off.xz += (r > 0.001 ? d / r : vec2(0.0)) * near * 0.28 * clamp(h / 1.1, ${grass ? '0.0' : '0.2'}, 1.0) + vec2(sin(uTime * 19.0 + wp.x * 9.0), cos(uTime * 17.0 + wp.z * 7.0)) * near * ${grass ? '0.05 * min(1.0, h * 4.0)' : '0.07'} * uHeroMove; off.y -= near * ${grass ? 'h * 0.25' : '0.06'}; }
   transformed += (off * R) / s2;   // from the world back to the model's own turn and size (its axes are square and of one length)
 }`);
     };
-    m.customProgramCacheKey = () => 'agrenor-wind-2' + grass + '|' + prevKey; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'agrenor-wind-3' + grass + '|' + prevKey; m.needsUpdate = true;
   }
 
   const land = opt.land || (() => ({ y: 0, wet: false })), LEAF = fallingLeaves(THREE, A, (L.trees || []).map(t => ({ x: t.x, z: t.z, y: land(t.x, t.z).y, s: t.s, model: t.model })), land, { n: opt.share < 1 ? 60 : 130, rate: opt.share, blown: .35 }); S.add(LEAF.mesh);

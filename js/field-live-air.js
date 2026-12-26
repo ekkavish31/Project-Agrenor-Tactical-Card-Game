@@ -18,7 +18,7 @@ export function nature({ THREE, RR, S, root, L, T, u, quad, show, cam, sizes, th
          GM=modelMatrix*instanceMatrix;
         #endif
         float gh=${grass ? '.10' : 'max((GM*vec4(transformed,1.)).y-(GM*vec4(0.,0.,0.,1.)).y,0.)'};vGive=${grass ? '.075' : 'gh*gh/(1.+gh*.12)*.0062+smoothstep(.05,.9,gh)*.050'};}`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGive;uniform float giving;uniform sampler2D dep;uniform vec2 nf,mpx;').replace(/\}\s*$/, `if(giving>.5){float r=texture2D(dep,gl_FragCoord.xy*mpx).r,z=nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);gl_FragColor=vec4(vGive*step(vViewPosition.z-.5,z),0.,0.,1.);}}`) };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGive;uniform float giving;uniform sampler2D dep;uniform vec2 nf,mpx;').replace(/\}\s*$/, `if(giving>.5){float r=texture2D(dep,gl_FragCoord.xy*mpx).r,z=nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);gl_FragColor=vec4(vec2(1.,${grass ? '1.' : '0.'})*vGive*step(vViewPosition.z-.5,z),0.,1.);}}`) };
     m.customProgramCacheKey = () => key + '|give' + (grass ? 1 : 0); m.needsUpdate = true };
   u.mpx = { value: new THREE.Vector2(1, 1) }; let green = 0;
   root.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, leaf = m.userData.leaf || /foliage atlas|\| flora$/.test(m.name); if (!leaf && !o.userData.growth) return; give(m, !leaf); o.layers.enable(LAYER); green++ }); S.traverse(o => { if (o.isLight) o.layers.enable(LAYER) });
@@ -69,7 +69,7 @@ export function nature({ THREE, RR, S, root, L, T, u, quad, show, cam, sizes, th
 }
 /** the lines cover() and fronts() share with the living picture · off when there is no weather */
 export const shiftOf = on => on ? `uniform sampler2D mask;uniform float sway;${GUST}
-    vec2 shift(vec2 q){if(sway<=0.)return q;float g=textureLod(mask,q,1.).r*.5+textureLod(mask,q,2.6).r*.5;if(g<.0015)return q;vec3 w=place(q);float t=aT,G=gustAt(w.xz,aWind,t,aW),ph=w.x*.37+w.z*.23;
-      vec2 l=aWind*(G*.55*sin(t*.8+ph*.6)+(.12+.32*G)*sin(t*1.25+ph))+vec2(-aWind.y,aWind.x)*(.10+.26*G)*sin(t*.93+ph*1.7);float f=.16+.55*G;
-      vec3 m=vec3(l.x,0.,l.y)*g*1.5+vec3(sin(t*1.9+w.y*1.8+w.z*1.3),.6*sin(t*2.3+w.x*1.7+w.z),sin(t*2.1+w.x*1.5+w.y))*min(g,.09)*f*.42+vec3(sin(t*4.7+w.y*5.+w.x*4.),.7*sin(t*5.3+w.x*5.+w.z*4.),0.)*min(g,.05)*f*.30;
+    vec2 shift(vec2 q){if(sway<=0.)return q;vec2 k=textureLod(mask,q,1.).rg*.5+textureLod(mask,q,2.6).rg*.5;float g=k.r;if(g<.0015)return q;vec3 w=place(q);float t=aT,G=gustAt(w.xz,aWind,t,aW),ph=w.x*.07+w.z*.05;
+      vec2 l=aWind*(G*.40*sin(t*.55+ph*.6)+(.08+.22*G)*sin(t*.78+ph))+vec2(-aWind.y,aWind.x)*(.04+.10*G)*sin(t*.51+ph*1.7);float f=.16+.55*G;
+      vec3 m=vec3(l.x,0.,l.y)*g*1.5+vec3(sin(t*1.9+w.y*1.8+w.z*1.3),.6*sin(t*2.3+w.x*1.7+w.z),sin(t*2.1+w.x*1.5+w.y))*min(k.g,.09)*f*.42+vec3(sin(t*4.7+w.y*5.+w.x*4.),.7*sin(t*5.3+w.x*5.+w.z*4.),0.)*min(k.g,.05)*f*.30;   // only grass blades move each for itself
       vec4 a=pv*vec4(w-m,1.);vec2 o=a.xy/a.w*.5+.5;return q+clamp(o-q,vec2(-.02),vec2(.02))*sway;}` : 'vec2 shift(vec2 q){return q;}';
