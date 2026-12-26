@@ -29,7 +29,7 @@
   function sideOptions(g) {
     const L = leans(g), neutral = Math.abs(L.light - L.shadow) <= 2;
     /* v98.1251 · TODO §47 4.1 (Handoff §05): the negotiated end needs EVIDENCE of forced labour and WITNESSES from both sides — the community (lean village) and the gate (the crown side: a knight helped or reported · Corvin worked with · a crown lean). Talchor stays the open fallback. */
-    const laborEv = !!(flag(g, 'listKept') || flag(g, 'laborEvidence') || flag(g, 'convoyFollowed') || num(flag(g, 'infectedHelped')) >= 1 || (root.DeepMine?.out(g) || []).length), gateWit = L.crown >= 1 || ['carried', 'reported', 'talked'].includes(flag(g, 'knightWatch')) || flag(g, 'r2Told') === 'list' || !!flag(g, 'corvinHelped'),
+    const laborEv = !!(flag(g, 'listKept') || flag(g, 'laborEvidence') || flag(g, 'convoyFollowed') || num(flag(g, 'infectedHelped')) >= 1 || (root.DeepMine?.out(g) || []).length), gateWit = L.crown >= 1 || ['carried', 'reported', 'talked'].includes(flag(g, 'knightWatch')) || flag(g, 'r2Told') === 'list' || flag(g, 'sq_cartEnd') === 'darren' || !!flag(g, 'corvinHelped'),
       third = neutral && L.village >= 1 && knowledge(g) >= 2 && helped(g) >= 2 && laborEv && gateWit;
     return [
       { id: 'third', label: 'ทางที่สาม — เจรจาและปิดเหมือง', desc: 'ไม่เข้าข้างแสงหรือเงา · สงบศึกเปราะบาง · คนสั่งขุดไม่ถูกลงโทษ และดีปแคร์นเสียงานเหมือง · ผู้เฝ้าแสงและนักล่าเงากลับป่า', ok: third,
@@ -38,6 +38,35 @@
       { id: 'shadow', label: 'เข้าข้างนักล่าเงา', desc: 'หยุดด้วยกำลัง · Duum\'Lorien ได้พลังเพิ่ม · มืด เปิดภาคต่อ', ok: L.shadow >= 1, why: 'นักล่าเงายังไม่ไว้ใจคุณ (แลกข้อมูลหรือช่วยพวกเขาหาต้นตอ)' },
       { id: 'aldren', label: 'ช่วยทาลชอร์ชนะก่อน', desc: 'ชนะแต่เสียหายหนัก · ผู้เฝ้าแสงเป็นศัตรู · ขม', ok: true, why: '' }
     ].map(o => ({ ...o, ok: !!o.ok, why: o.ok ? '' : o.why }));
+  }
+  /* v98.1679 · THE LAST FIGHT IS MADE OF WHAT YOU DID: up to two groups come down with you (js/set-pieces.js pitHelp). Points = the leaning toward them + 2 for each thing really done for them; under 2 nobody comes.
+     The northern leaning opens no ending of its own (decided 26 Dec 2026): it brings people here and a line in the epilogue. */
+  function helpers(g) {
+    const L = leans(g), w = c => c ? 2 : 0, P = {
+      north: num(L.north) + w(flag(g, 'sq_cartEnd') === 'helga') + w(flag(g, 'convoyFollowed')),
+      crown: num(L.crown) + w(flag(g, 'sq_cartEnd') === 'darren') + w(flag(g, 'knightWatch') === 'carried'),
+      light: num(L.light), shadow: num(L.shadow),
+      village: num(L.village) + w(num(flag(g, 'campHelped')) >= 2) };
+    return Object.keys(P).filter(k => P[k] >= 2).sort((a, b) => P[b] - P[a]).slice(0, 2);
+  }
+  /* v98.1679 · the last decision is a place to stand (js/world-map.js finaleScene): the four sides wait round the mouth of the mine, you walk to one of them.
+     ctx = { scene, ask, area, say } → the side's id, or null when the player walks away to think */
+  const STAND = [
+    { id: 'third', c: 9, r: 4, icon: '📜', name: 'โต๊ะที่ยังไม่มีใครนั่ง', who: null, text: 'มีคนยกโต๊ะจากโรงเก็บมาตั้งไว้กลางลาน กระดาษเปล่าหนึ่งแผ่น ปากกาหนึ่งด้าม ทุกฝ่ายมองเห็นมัน และทุกฝ่ายยืนห่างจากมันเท่ากัน' },
+    { id: 'light', c: 6, r: 1, icon: '🕯', name: 'ผู้เฝ้าแสง', who: 'mierris', text: 'เมียร์ริสขยับให้มีที่ว่างข้างตัวหนึ่งคน "ถ้าเจ้ายืนตรงนี้ เราจะปิดที่นี่ และจะไม่ถามใครอีกว่ายอมหรือไม่"' },
+    { id: 'shadow', c: 6, r: 7, icon: '🌑', name: 'นักล่าเงา', who: 'lorrik', text: 'ลอร์ริกไม่ได้ขยับ แต่เงาข้างตัวเขาเหลือที่ไว้พอดีหนึ่งคน "ฝั่งนี้ไม่มีคำสวยให้ฟัง มีแต่เรื่องที่ต้องทำให้จบ"' },
+    { id: 'aldren', c: 11, r: 2, icon: '⚔', name: 'ธงทาลชอร์', who: 'third', text: 'คอร์วินยืนใต้ธงที่เปียกจนไม่สะบัด "ยืนตรงนี้แล้วเราจะชนะ ข้าสัญญาได้แค่นั้น ข้าไม่ได้สัญญาว่าจะชอบมัน"' }
+  ];
+  const CAME = { north: ['🔥', 'คนของเฮลกา', 'ผู้แสวงบุญที่ลงไปกับคุณนั่งผิงไฟ มือยังสั่นอยู่ แต่ไม่มีใครขอกลับก่อน'], crown: ['🛡', 'อัศวินของดาร์เรน', 'อัศวินสองคนถอดหมวกวางบนพื้น โล่ของพวกเขามีรอยบุบใหม่ที่คุณจำได้ว่าควรเป็นของคุณ'], light: ['✨', 'แสงที่ลงไปด้วยกัน', 'ผู้เฝ้าแสงคนหนึ่งยังถือตะเกียงดวงที่ส่องให้คุณข้างล่าง น้ำมันหมดไปแล้ว'], shadow: ['🐾', 'รอยเท้าที่กลับขึ้นมา', 'มีรอยเท้าเปื้อนทมิฬเดินขึ้นจากเหมืองก่อนคุณ เจ้าของรอยเท้าไม่ได้รอคำขอบคุณ'], village: ['🧺', 'ตะกร้าจากเฟิร์นเวล', 'ผ้าพันแผลที่เหลือถูกพับเก็บเรียบร้อย ข้างใต้มีขนมปังก้อนหนึ่ง เขียนชื่อคุณไว้บนกระดาษห่อ'] };
+  const SIDE_MAP = ['#############', '#####...#####', '###.......#..', '#............', '.............', '#............', '###.......#..', '#####...#####', '#############'];
+  async function standWith(g, ctx) {
+    const SO = sideOptions(g), L = STAND.map(s => { const o = SO.find(x => x.id === s.id); return { c: s.c, r: s.r, icon: s.icon, name: s.name, async run() {
+      if (!o.ok) { await ctx.scene(s.name, [{ who: s.who, text: s.text }, { who: null, text: 'คุณยังยืนตรงนี้ไม่ได้ · ' + o.why }]); return 'back' }
+      const v = await ctx.ask(s.name, { who: s.who, text: s.text, options: [{ label: 'ยืนตรงนี้', desc: o.label + ' · ' + o.desc, value: s.id }, { label: 'เดินไปดูทางอื่นก่อน', value: null, quiet: true }] });
+      return v === s.id ? 'finish:' + s.id : 'back' } } });
+    helpers(g).forEach((h, i) => { const [icon, name, text] = CAME[h]; L.push({ c: 3, r: i ? 6 : 2, icon, name, async run() { ctx.say?.(icon + ' ' + text, 5200); return 'stay' } }) });
+    const r = await ctx.area({ title: 'ปากเหมืองดีปแคร์น', sub: 'ทุกฝ่ายรออยู่ · เดินไปยืนข้างคนที่คุณเลือก', biome: 'hills', seed: 7122, dang: 0, foes: ['murk'], map: SIDE_MAP, lit: true, spots: L });
+    return STAND.some(s => s.id === r) ? r : null;
   }
   /* ชะตา Mip (Draft §6 + Canon A11): ชำระได้เฉพาะทางที่สาม/ผู้เฝ้าแสง และต้องมีความรู้ครบ + Mip ไม่ดำเกิน + ไม่ปล่อยให้ปลอกคอแตกเอง */
   function mipFate(g, side, rel) {
@@ -166,6 +195,7 @@
     if (f('studyShared')) L.push({ who: null, text: 'สำเนาจารึกที่คุณแบ่งให้ราชสำนักถูกจัดแสดงที่พิพิธภัณฑ์ใต้ป้ายชื่อของคุณ โอเดตต์เขียนข้างล่างว่า "ผู้ที่เลือกแบ่งปัน"' });
     else if (f('studyKept')) L.push({ who: null, text: 'ร่องรอยสำนักชายป่ายังเงียบเหมือนเดิม — เพียงแต่มีเทียนวางที่โต๊ะเรียนเก่าทุกเช้า ไม่มีใครรู้ว่าใครวาง' });
     try { L.unshift(...(root.SideQuests?.epilogue(g) || [])) } catch (e) { }   /* v98.1587 · the old tree under the mountain */
+    if (helpers(g).includes('north')) L.push({ who: 'helga', text: 'เฮลกาส่งก้อนหินจากช่องเขามาให้หนึ่งก้อน ผู้แสวงบุญทุกคนที่ลงเหมืองกับคุณมีคนละก้อน "ปีหน้าเอามาวางคืนที่เดิม จะได้รู้ว่าใครยังเดินทางอยู่"' });
     if (f('lightShownRuin')) L.push({ who: 'mierris', text: 'เมียร์ริสกลับมาที่กระท่อมเก่าก่อนกลับป่า พร้อมกับเมล็ดต้นไม้จากเมืองของเธอหนึ่งกำมือ "ปลูกตรงนี้… ให้คนที่เรียนต่อมีร่มเงา"' });
     /* v98.1668 · was cut at 8 lines from the end of the list, which is where the companions' lines are: a player who helped many people lost exactly those.
        Now up to EPI lines, and when there are more the ones without a speaker go first, never a companion's */
@@ -236,7 +266,7 @@
     return true;
   }
   const mineWarning = g => ({ title: '⛓ ปลอกคอสั่น', text: 'ปลอกคอของ Mip สั่นแรงจนได้ยินเสียง เซอร์เรียนพูดเร็วกว่าที่เคย "ใกล้เกินไปแล้ว… ถ้าลงไปตอนนี้ ข้าคุมไม่อยู่" — ถ้าลงไป ปลอกคอจะแตกเองและ Mip จะหนีลงไปก่อน (การชำระ Mip จะยากขึ้น)' });
-  const api = { endPages, clashPages, collarHeld, collarListen, collarDecisionReady, collarRevealPages, collarOptions, earlyReleasePages, releaseCollar, mineWarning, COLLAR_VOICE, epilogue, afterLines, AFTER, DUNGEON, ready, done, releaseOptions, sideOptions, mipFate, openingPages, releasePages, run, ENDINGS, MIP, CLASH, knowledge, helped };
+  const api = { helpers, standWith, STAND, SIDE_MAP, endPages, clashPages, collarHeld, collarListen, collarDecisionReady, collarRevealPages, collarOptions, earlyReleasePages, releaseCollar, mineWarning, COLLAR_VOICE, epilogue, afterLines, AFTER, DUNGEON, ready, done, releaseOptions, sideOptions, mipFate, openingPages, releasePages, run, ENDINGS, MIP, CLASH, knowledge, helped };
   root.Endings = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

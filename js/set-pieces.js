@@ -1115,6 +1115,23 @@
     hints: [...sc.hints, 'เซอร์เรียนจับเส้นที่ผูก Mip ไว้: ร่างดำของ Mip แตกง่ายกว่าเดิม'] });
   const pitSeal = sc => pitKin(sc, 'Seal', { talk: { ...sc.talk, reveal: [sc.talk.reveal[0], { who: null, text: 'ตราในมือคุณอุ่นขึ้นมาเอง ไม่มีเสียงใครบอกว่าทำถูกหรือผิด มีแต่แสงจางๆ ที่ชี้ไปตามเส้นสีดำ' }, sc.talk.reveal[2]] } });
   const hungerPitFreed = pitFreed(hungerPit), hungerPitVoice = pitVoice(hungerPit), hungerPitSeal = pitSeal(hungerPit), hungerPitFreedVoice = pitVoice(hungerPitFreed), hungerPitFreedSeal = pitSeal(hungerPitFreed);
+  /* v98.1679 · who comes down with the hero (js/endings.js helpers · scene id 'hungerPitFreed.north.village'): each group does ONE thing, once it is there nobody has to command it.
+       crown = Darren's shields hold the tunnels: the beasts come two waves later · light = the lamps thin the feeding: the shielded boss takes more · shadow = the hunters cut the veins at night: a root feeds less
+       north = the pilgrims throw from the stairs every third round · village = bandages from Fernvale every fourth round */
+  const PIT_HELP = {
+    crown: sc => ({ waves: { ...sc.waves, first: sc.waves.first + sc.waves.everyRounds * 2 }, says: { who: 'darren', text: 'ข้าพาโล่มาสองบาน จะยันปากอุโมงค์ไว้ให้นานที่สุด ข้างหลังเจ้าจะเงียบไปอีกพักใหญ่' }, hint: 'อัศวินของดาร์เรนยันอุโมงค์ไว้: สัตว์ทมิฬมาช้าลงสองระลอก' }),
+    light: () => ({ rootShield: .65, says: { who: 'mierris', text: 'ตะเกียงของเราทำให้มันกินไม่ถนัด ฟันมันตอนนี้ยังไม่ดีที่สุด แต่ก็ไม่เสียเปล่าแล้ว' }, hint: 'ตะเกียงของผู้เฝ้าแสง: ก้อนหิวเจ็บมากขึ้นแม้ปมยังอยู่ (ลด 35% แทน 50%)' }),
+    shadow: () => ({ rootHeal: 2, says: { who: 'lorrik', text: 'เราลงมาก่อนแล้วเมื่อคืน เส้นที่ป้อนมันขาดไปครึ่งหนึ่ง อีกครึ่งเจ้าจัดการเอง' }, hint: 'นักล่าเงาตัดเส้นเลี้ยงไว้: ปมหิวป้อนเลือดก้อนหิวน้อยลง' }),
+    north: () => ({ aid: { kind: 'throw', first: 3, every: 3, part: .2, text: 'ผู้แสวงบุญขว้างหินจากบันได' }, says: { who: 'helga', text: 'พวกเราสู้ไม่เป็น แต่ขว้างหินเป็นทุกคน เจ้าอย่ายืนบังบันไดก็แล้วกัน' }, hint: 'คนของเฮลกาขว้างหินใส่ศัตรูที่อ่อนแรงที่สุดทุก 3 รอบ (ไม่โดนก้อนหิวและ Mip)' }),
+    village: () => ({ aid: { kind: 'mend', first: 4, every: 4, part: .15, text: 'ผ้าพันแผลจากเฟิร์นเวล' }, says: { who: null, text: 'ก่อนลงมา มีคนวางตะกร้าไว้ที่หัวบันได ผ้าพันแผลม้วนเรียบร้อยทุกม้วน แบบที่คนเฟิร์นเวลม้วน' }, hint: 'ผ้าพันแผลจากเฟิร์นเวล: ทุก 4 รอบ ทีมฟื้นเลือดเล็กน้อย' })
+  };
+  const helped = {};
+  function pitHelp(id) {
+    if (helped[id]) return helped[id]; const [b, ...L] = id.split('.'), sc = SCENES[b]; if (!sc || sc.look !== 'hungerPit' && b !== 'hungerPit' || !L.length || L.some(h => !PIT_HELP[h])) return null;
+    let o = { ...sc, look: 'hungerPit' }; const aids = [];
+    for (const h of L) { const { says, hint, aid, ...x } = PIT_HELP[h](o); if (aid) aids.push(aid); o = { ...o, ...x, intro: [...o.intro, says], hints: [...o.hints, hint] } }
+    return helped[id] = { ...o, id, aids };
+  }
   const SCENES = { hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
@@ -1334,6 +1351,11 @@
         for (const P of sc.pulses || []) if (P.rounds.includes(r)) { const hit = st.units.filter(u => u.side === 'monster' && api.alive(u) && Math.max(Math.abs(u.u - P.at.u), Math.abs(u.v - P.at.v)) <= P.radius); for (const u of hit) u.hp = Math.max(0, u.hp - P.dmg); steps.push({ type: 'say', unit: who, text: P.text + (hit.length ? ' (โดน ' + hit.length + ' ตัว −' + P.dmg + ')' : ' (ไม่มีศัตรูในรัศมี)'), big: true, hits: hit }); st.log.push(P.text + ' −' + P.dmg + ' x' + hit.length) }
         if (sc.pulses && r === Math.min(...sc.pulses.flatMap(x => x.rounds)) - 1) steps.push({ type: 'say', unit: who, text: sc.pulses[0].warn || sc.hints[3] });
         if (sc.rootHeal === undefined && !sc.rootShield) { /* scenes without a shield: nothing to feed */ }
+        /* v98.1679 · the people who came down with the hero (sc.aids, PIT_HELP): they never touch the boss, an anchor or a mystery (Mip) */
+        for (const A of sc.aids || []) if (r >= A.first && (r - A.first) % A.every === 0) {
+          if (A.kind === 'throw') { const t = st.units.filter(u => u.side === 'monster' && api.alive(u) && !u.boss && !u.mystery && !u.prop && !isRoot(u)).sort((p, q) => p.hp - q.hp)[0]; if (t) { const d = Math.min(t.hp, Math.max(1, Math.round(t.maxHp * A.part))); t.hp -= d; st.log.push(A.text + ' ' + t.name + ' −' + d); steps.push({ type: 'say', unit: t, text: A.text + ' −' + d, big: true, hits: [t] }) } }
+          else { let sum = 0; for (const u of st.units) if (u.side === 'hero' && api.alive(u)) { const h = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * A.part)); if (h > 0) { u.hp += h; sum += h } } if (sum) { st.log.push(A.text + ' +' + sum); steps.push({ type: 'say', unit: hu, text: A.text + ' ทีมฟื้นเลือด', big: true, heal: Math.round(hu.maxHp * A.part) }) } }
+        }
         /* ปมป้อนบอส */
         if (b && rs.length && r > 1 && sc.rootHeal) { const h = Math.min(b.maxHp - b.hp, sc.rootHeal * rs.length); if (h > 0) { b.hp += h; st.log.push((sc.anchorName || 'ปมหิว') + ' ' + rs.length + ' จุดป้อน' + (sc.bossName || 'ก้อนหิว') + ' +' + h); steps.push({ type: 'say', unit: b, text: '🩸 ' + (sc.anchorName || 'ปมหิว') + ' ' + rs.length + ' จุดป้อน' + (sc.bossName || 'ก้อนหิว') + ' +' + h, heal: h }) } }
         /* ตัดปมครบ: บอสเสียหลัก 1 ตา */
@@ -1386,11 +1408,11 @@
   const EDIT_KEY = 'set-piece-edits-v1';
   const edits = () => { try { const o = JSON.parse(root.localStorage?.getItem(EDIT_KEY) || '{}'); return o && typeof o === 'object' ? o : {} } catch (e) { return {} } };
   const FIELDS = ['R', 'map', 'hero', 'allies', 'enemies'];
-  function merged(id) { const b = SCENES[id]; if (!b) return null; const e = edits()[id]; if (!e || typeof e !== 'object') return b; const o = { ...b };
+  function merged(id) { if (String(id).includes('.')) return pitHelp(id); const b = SCENES[id]; if (!b) return null; const e = edits()[id]; if (!e || typeof e !== 'object') return b; const o = { ...b };
     for (const f of FIELDS) if (e[f] != null) o[f] = e[f];
     /* an edit that does not describe a valid square map is ignored (never break the fight for a bad draft) */
     const n = 2 * o.R + 1; if (!Array.isArray(o.map) || o.map.length !== n || o.map.some(r => typeof r !== 'string' || r.length !== n)) return b; return o }
-  const api = { SCENES, lowCell, get: merged, base: id => SCENES[id] || null, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, loud, validate, makeGrid, TILE, FOOT };
+  const api = { SCENES, lowCell, get: merged, base: id => SCENES[id] || null, PIT_HELP, edits, EDIT_KEY, FIELDS, cell, walk, units, rules, loud, validate, makeGrid, TILE, FOOT };
   root.SetPieces = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

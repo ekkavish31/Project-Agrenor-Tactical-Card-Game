@@ -894,8 +894,8 @@
       await atDialogue({ location: 'deep-mine-inner' }, () => pageSeq('⚑ ก้อนหิว', E.clashPages ? E.clashPages(g) : E.CLASH));
     }
     /* ขั้น 3 · คำตัดสินสุดท้าย (อ่านแนวโน้ม) */
-    const so = E.sideOptions(g);
-    const side = await askScene('⑂ จุดตัดสินใจสุดท้าย', { text: 'ทุกฝ่ายยืนอยู่ปากเหมือง คุณเลือกทางไหน', options: [...so.map(o => ({ label: o.label, desc: o.desc, why: o.ok ? '' : o.why, value: o.id, disabled: !o.ok })), { label: 'ขอคิดดูก่อน', value: null, quiet: true }] });
+    /* v98.1679 · no list of endings: the four sides wait round the mouth of the mine and you walk to the one you stand with (js/endings.js standWith) */
+    const sctx = { scene: pageSeq, ask: (t, o) => askScene(t, { card: null, ...o }), area: o => areaExplore({ ...o, ctx: sctx }) }, side = await E.standWith(g, sctx);
     if (side == null) return;
     const res = E.run(g, S, { release: rel, side }); if (!res) return; WS.commit(); save();
     await pageSeq('⚑ ' + res.name, res.pages);
@@ -1351,7 +1351,7 @@
       else for (const x of free) { if (!kinds.length) break; if (Object.values(spots).some(s => Math.abs(s.c - x.c) + Math.abs(s.r - x.r) < 3)) continue; const kind = kinds.shift(); spots[KK(x.c, x.r)] = { c: x.c, r: x.r, kind, foe: kind === 'foe' ? o.foes[Math.floor(rnd() * o.foes.length)] : null } }
       if (!o.spots) spots[KK(lair.c, lair.r)] = { c: lair.c, r: lair.r, kind: o.boss ? 'lair' : 'prize' };
       const seen = new Set(), look = (c, r) => { for (const k in cells) { const x = cells[k]; if (Math.abs(x.c - c) + Math.abs(x.r - r) <= 3) seen.add(k) } };
-      let pos = { ...(o.start || entry) }, prev = null, walking = false, acting = false, done = false; look(pos.c, pos.r);
+      let pos = { ...(o.start || entry) }, prev = null, walking = false, acting = false, done = false; look(pos.c, pos.r); if (o.lit) for (const k in cells) seen.add(k);   /* v98.1679 · o.lit = an open place, nothing hidden */
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;

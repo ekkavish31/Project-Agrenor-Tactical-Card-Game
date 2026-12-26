@@ -32,7 +32,7 @@
   const named = g => paper(g) ? out(g).map(p => p.name) : [];
   const FREED = 3, freed = g => out(g).length >= FREED;
   /* the last fight reads what was done: brought out ≥ 3 → Freed · how the collar was opened: free → Voice (he helps once) · trade → Seal (he is gone) · broke by itself → the plain scene */
-  const sceneId = g => 'hungerPit' + (freed(g) ? 'Freed' : '') + ({ free: 'Voice', trade: 'Seal' }[fl(g, 'finaleRelease')] || '');
+  const sceneId = g => 'hungerPit' + (freed(g) ? 'Freed' : '') + ({ free: 'Voice', trade: 'Seal' }[fl(g, 'finaleRelease')] || '') + (root.Endings?.helpers?.(g) || []).map(h => '.' + h).join('');   /* + who comes down with you (js/endings.js helpers) */
 
   async function deliver(g, ctx) {
     const L = following(g); if (!L.length) return false; for (const p of L) set(g, 'dm_' + p.id, 'out');
