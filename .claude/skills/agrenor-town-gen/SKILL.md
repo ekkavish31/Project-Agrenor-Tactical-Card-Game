@@ -234,6 +234,8 @@ Every town except Fernvale gets its ground from `js/town3d/realm-ground.js`, at 
 - Pots, boxes, beds and hedges (v98.1647): the container is a clay model without plants (`bare_…` in `fernvale-r18d/builders/props_r20.py`, then `clay/claypieces.py`, needs scipy, scikit-image and fast-simplification), what grows in it is `flora-in-<look>` (`tools/buildings/flora-r20/pots.py`). `POTS` in `flora3d.js` says which looks a container has and in which land; a plan's prop becomes `mira-planter+planter-tulip` and `loadModels` puts the two together. A plain `mira-planter` gets the first look. `HEDGES` picks the hedge of a land (box, bloom, copper, olive, yew; snow has its own). Keep a fill under about 12,000 triangles, hedges near 1,300 per metre.
 - Check one map per look beside Fernvale at the same zoom, by day, and compare against `?ground=0`. Watch for blown-out snow and for green rims beside snowy roads.
 - Snow towns: `winterPlan(L)` swaps the green garden models for their `…-snow` twins (map `WINTER`). A new garden prop used in a snow town needs a twin there.
+- Streets per town (v98.1673): table `STREET` in `realm-ground.js` (ashlar, setts, boards, pebbles, brickearth), laid by `layStreets` instead of the common cobbles; a town not in the table keeps the cobbles. Compare with `?streets=0`.
+- Garden walls and fences per realm (v98.1673): `js/town3d/realm-fences.js` swaps the plan's low stone wall and clipped hedge, lot by lot, for `scape-fence-<realm>-<a|b>` (builder `fences_r20.py`, five pieces each: 4, 2, 1 m, post, gate). A new design keeps the footprint of the stone wall. Compare with `?fences=0`.
 
 ## Small props in R20 (v98.1620)
 
