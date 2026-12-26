@@ -198,6 +198,8 @@ CAN=raster(lambda D:[D.ellipse([*px((t['x']-2.2,t['z']-2.2)),*px((t['x']+2.2,t['
 for b in B:
  if b.get('door'):
   d,f=np.array(b['door']),np.array(b['face'],float);t=np.array([-f[1],f[0]]);OCC|=raster(lambda D:D.polygon([px(p) for p in(d-.4*f+.9*t,d+2.4*f+.9*t,d+2.4*f-.9*t,d-.4*f-.9*t)],fill=1))
+  if not any(np.hypot(*(np.array(q)-d))<2 for pp in L['paths'] for q in (pp['pts'][0],pp['pts'][-1])):   # no path of its own (a hall on its square): the way out through the gate stays free
+   OCC|=raster(lambda D:D.polygon([px(p) for p in(d+t,d+8*f+t,d+8*f-t,d-t)],fill=1))
 DIST,NEAR=nd.distance_transform_edt(~HOUSE,return_indices=True)
 box={}
 def dims(m):
@@ -235,6 +237,10 @@ YARD={k:HAVE(v) for k,v in {'grass':['garden-raised-vegetable-bed','mira-flower-
  'city':['garden-raised-vegetable-bed','mira-flower-bush','garden-stone-planter','hero-bush','mira-garden-bench','garden-flower-bed','mira-lupins','kit-flower-bed','mira-planter','hero-bush']}.items()}[LOOK]
 GREEN={k:HAVE(v) for k,v in {'grass':['mira-flower-bush','hero-bush','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush'],'mine':['hero-bush','street-woodpile','hero-bush','street-bench','forge-orepile'],
  'camp':['hero-bush','hero-bush','street-woodpile','mira-lupins'],'snow':['street-woodpile','hero-crate-stack','street-bench'],'coast':['hero-bush','market-haven-net-rack','mira-flower-bush','street-bench','hero-bush'],'steppe':['hero-bush','hero-bush','street-hay-bales','street-bench'],'river':['hero-bush','mira-flower-bush','street-bench','hero-bush'],'city':['mira-flower-bush','garden-stone-planter','mira-lupins','garden-flower-bed','street-bench','kit-flower-bed','hero-bush']}.items()}[LOOK]
+if town=='haven':   # the harbour's own goods (goods_pal.py) lean on the houses and stand in the yards
+ WALL=['scape-pal-brine-row','garden-flower-box','market-haven-fish-crates','scape-pal-marked-cases','market-haven-rope-coil','kit-herb-pots','street-rain-barrel','market-haven-lobster-pots','hero-flower-pot','shop-haven-salt-barrels','mira-planter']
+ YARD=['market-haven-net-rack','scape-pal-salt-bay','hero-bush','trade-fish-rack','garden-raised-vegetable-bed','scape-pal-marked-cases','decor-laundry-line','mira-flower-bush','market-haven-rowboat','scape-pal-brine-row','kit-flower-bed','market-haven-lobster-pots','mira-garden-bench']
+ GREEN=['hero-bush','market-haven-net-rack','mira-flower-bush','scape-pal-marked-cases','street-bench','hero-bush']
 WORK={'smith','market','farm','work'}
 for k,l in enumerate(lots):
  if l['of']=='court':continue

@@ -67,7 +67,7 @@ if __name__=='__main__':
     D={'bodies':{},'heads':{},'cloth':{},'hair':{},'people':[]}
     for b,F,P,box in bs:save(OUT,'body-'+b,[F['sw'],F['ne']],box);D['bodies'][b]=dict(box=box,neck={d:[rd(v) for v in P[d]] for d in P})
     for h,o,t,box in hs:save(OUT,'head-'+h,[[o['sw'][:3]],[o['ne'][:3]]],box);D['heads'][h]=dict(box=box,neck={d:rd(o[d][3]) for d in o},skin=skinr(t))
-    CN=dict(blue=BLUE,mint=MINT,rose=ROSE,lavender=LAV,peach=PEACH,sage=SAGE,butter=YEL,teal=TEAL,lilac=LILAC,salmon=SALMON,cream=CREAM,sky=SKY,pink=PINK,straw=BUTTER)
+    CN=dict(blue=BLUE,mint=MINT,rose=ROSE,lavender=LAV,peach=PEACH,sage=SAGE,butter=YEL,teal=TEAL,lilac=LILAC,salmon=SALMON,cream=CREAM,sky=SKY,pink=PINK,straw=BUTTER,coral=(66,27,17))
     D['cloth']={k:cloth(v) for k,v in CN.items()};HN_=['gold','black','ash','','chestnut','copper','brown','umber','raven','ginger'];nm=lambda v:next(k for k,c in CN.items() if c==v)
     for n,(b,h,d,hr,k,kw) in enumerate(SET):
         if hr:D['hair'][HN_[n]]=hairr(hr)

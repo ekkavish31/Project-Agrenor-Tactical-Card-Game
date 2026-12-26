@@ -8,7 +8,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ };
 const K = require(R('js/town-folk-kit-data.js')), Kit = require(R('js/town-folk-kit.js'));
 /* the parts: every recipe uses a body, a head and colours that exist, and the sheets are there */
 for (const [k, list] of [['body', K.bodies], ['head', K.heads]]) for (const id of Object.keys(list)) for (const m of ['', '-mask']) ok(fs.existsSync(R(`assets/village-town/folk-kit/${k}-${id}${m}.webp`)), `${k}-${id}${m} is missing`);
-for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]), L.id + ': colours'); ok(r.head !== 'vera', L.id + ": never Vera's head"); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }
+for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]) && (!r.stripe || K.cloth[r.stripe]), L.id + ': colours'); ok(r.head !== 'vera', L.id + ": never Vera's head"); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }
 ok(new Set(F.LOOKS.map(L => JSON.stringify(L.recipe))).size === F.LOOKS.length, 'no two looks are the same');
 { const gcd = (a, b) => b ? gcd(b, a % b) : a; ok(gcd(7, F.PAIRS.length) === 1 && F.PAIRS.every(Boolean), 'steps of 7 reach every pair') }
 ok(Object.values(F.COUNT).every(c => c <= F.PAIRS.length), 'a map never has more people than pairs');
@@ -21,9 +21,14 @@ ok(fv.length === F.COUNT.fernvale && new Set(fv.map(pairOf)).size === fv.length,
 ok(fv.every(p => p.mute && p.crowd && p.folk), 'townspeople have no talk window');
 for (const [per, l] of Object.entries(F.LINES)) ok(l.length && l.every(t => t && t.length <= 30), per + ': short lines');
 for (const per of ['morning', 'day', 'evening', 'night']) for (let r = 0; r < 1; r += .1) ok(F.line(per, r), per + ' always has a line');
+/* stripes: whole bands of the second colour, only on the cloth */
+{ const w = 3, h = 40, px = new Uint8ClampedArray(w * h * 4).fill(9), m = new Uint8ClampedArray(w * h).fill(255); m[0] = 0; for (let i = 3; i < px.length; i += 4) px[i] = 255; Kit.stripes(px, m, m, w, Kit.table(K.cloth.navy)); const on = Array.from({ length: h }, (_, y) => px[(y * w + 1) * 4] !== 9); ok(px[0] === 9 && on.includes(true) && on.includes(false), 'stripes') }
+/* another realm's clothes: the same pairs, a trade for everyone */
+for (const [id, r] of Object.entries(F.REALMS)) { ok(r.women.length + r.men.length === F.PAIRS.length, id + ': every pair is dressed'); ok([...r.women, ...r.men].every(p => TP.CROWD[id].some(t => t[0] === p.role)), id + ': trades of the realm'); ok(F.LINES.day.length && ['morning', 'day', 'evening'].every(k => r.lines[k].includes(F.line(k, .1, id))), id + ': its own small talk') }
 let tal = 0, other = 0;
 for (const id of Object.keys(TM.TOWNS || Settlements.SETTLEMENTS)) { const m = TM.get(id); if (!m) continue; const c = TP.roster(m, id).filter(p => p.crowd), S = Settlements.SETTLEMENTS[id]; if (!S) continue; if (!c.length) continue;
   if (S.realm === 'aldren') { tal++; ok(c.length === F.COUNT[S.size], id + ' crowd size ' + c.length); ok(c.every(p => p.folk && F.LOOKS.some(L => L.id === p.look.sprite)), id + ': painted crowd'); ok(new Set(c.map(pairOf)).size === c.length, id + ': nobody shares a body and head') }
+  else if (F.REALMS[S.realm]) { tal++; ok(c.length === F.COUNT[S.size] && c.every(p => F.LOOKS.find(L => L.id === p.look.sprite)?.id.startsWith('kit-' + S.realm) && F.LOOKS.find(L => L.id === p.look.sprite).role === p.role), id + ': painted crowd in the clothes of its realm'); ok(new Set(c.map(p => p.look.sprite)).size === c.length, id + ': nobody twice') }
   else { other++; ok(c.every(p => !p.folk && !p.look.sprite), id + ': keeps its realm clothes') } }
 ok(tal >= 5 && other >= 3, 'towns checked: ' + tal + ' + ' + other);
-console.log(`town folk: ${n} checks passed (${tal} Tal'Chor towns, ${other} others)`);
+console.log(`town folk: ${n} checks passed (${tal} painted towns, ${other} others)`);

@@ -31,6 +31,7 @@ REALM+=[f'{k}-{t}' for k in ('inn','shop','market','hall') for t in 'nulasa nira
 SPECIAL.update({'building-'+k:('realms_r20',k,'Kit-'+k) for k in REALM})
 # what the drawn plans outside Talchor needed new (24 Dec 2026, builders/town_*.py): town centres, landmarks, the forges with their hearths
 TOWNPIECES=['scape-'+k for k in 'nul-belltower nul-granary nul-barracks nul-palacewing pal-signal pal-seasteps nir-tolltower nir-chain-inner nir-chain-brass nol-scales nol-gate nol-wagonshed ura-ricebarn ura-floodmark ura-raft ura-hotspring ura-shrine'.split()]
+TOWNPIECES+=['scape-pal-'+k for k in 'anchor-monument hoist-frame marked-cases salt-bay brine-row auction-table harbour-desk physic-stall foreign-goods crest-stand dock-lamp'.split()]   # street goods of Haven (26 Dec 2026)
 TOWNPIECES+=['building-council-palasa']+['building-forge-'+t for t in 'nulasa nirasa nolasa palasa vinehollow haven'.split()]
 SPECIAL.update({n:('realms_r20',n.replace('building-',''),'Kit-'+n.replace('building-','')) for n in TOWNPIECES})
 # more homes per realm, each with its own silhouette, paint, roof tone and trade (24 Dec 2026, builders/homes_*.py)

@@ -61,6 +61,8 @@ const REALM = ['building-council-palasa', 'building-forge-haven', 'building-forg
 PIECES.push(...REALM,
   // the pieces of their centres
   'scape-nir-chain-brass', 'scape-nir-chain-inner', 'scape-nir-tolltower', 'scape-nol-gate', 'scape-nol-scales', 'scape-nol-wagonshed', 'scape-nul-barracks', 'scape-nul-belltower', 'scape-nul-granary', 'scape-nul-palacewing', 'scape-pal-seasteps', 'scape-pal-signal', 'scape-ura-floodmark', 'scape-ura-hotspring', 'scape-ura-raft', 'scape-ura-ricebarn', 'scape-ura-shrine');
+// 26 Dec 2026 · Haven's own street goods (tools/buildings/fernvale-r18d/builders/goods_pal.py)
+PIECES.push('scape-pal-anchor-monument', 'scape-pal-hoist-frame', 'scape-pal-marked-cases', 'scape-pal-salt-bay', 'scape-pal-brine-row', 'scape-pal-auction-table', 'scape-pal-harbour-desk', 'scape-pal-physic-stall', 'scape-pal-foreign-goods', 'scape-pal-crest-stand', 'scape-pal-dock-lamp');
 // 24 Dec 2026 · the small props, fences and city walls of the other towns (props_r20.py) · -snow = as it stands in the snow towns
 PIECES.push(
   'forge-anchor', 'forge-buoy', 'wall-city-wall', 'garden-stone-planter', 'market-haven-net-rack', 'decor-laundry-line', 'market-haven-lobster-pots', 'market-haven-rope-coil', 'market-palasa-pumpkins', 'wall-palisade', 'war-supply-crates', 'shop-palasa-vine-arbour',

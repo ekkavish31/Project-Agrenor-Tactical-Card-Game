@@ -232,7 +232,7 @@ if __name__=='__main__':
     for b,F,P,box,sc in bs:save(OUT,'body-'+b,[F['sw'],F['ne']],box);D['bodies'][b]=dict(box=box,neck={d:[rd(v) for v in P[d]] for d in P});print(b,sc,P['sw'],P['ne'])
     for h,o,t,box in hs:save(OUT,'head-'+h,[[(*o[d][:3],o[d][4])] for d in('sw','ne')],box);D['heads'][h]=dict(box=box,neck={d:rd(o[d][3]) for d in o},skin=skinr(t),tone=1)
     # the men's cloth: dark and quiet, never bright, never pastel (Arze 25 Dec). (L of the middle tone, a, b)
-    DARK=dict(navy=(44,-1,-8),olive=(47,-3,13),umberc=(46,5,11),forest=(44,-6,6),wine=(43,10,7),slate=(50,-1,-5),ochre=(52,5,19),rust=(47,12,14),petrol=(45,-5,-4),stone=(55,1,8))   # worn out: darkish, little colour
+    DARK=dict(navy=(44,-1,-8),olive=(47,-3,13),umberc=(46,5,11),forest=(44,-6,6),wine=(43,10,7),slate=(50,-1,-5),ochre=(52,5,19),rust=(47,12,14),petrol=(45,-5,-4),stone=(55,1,8),linen=(64,1,7),madder=(42,22,14))   # worn out: darkish, little colour
     def dk(L,a,b):
         l=np.float32([0,L*.22,L*.5,L*.96,L*1.38,min(82,L*1.75),min(92,L*2.1)]);c=np.float32([.2,.6,.9,1,.95,.75,.5]);return [('%02x%02x%02x'%tuple(int(v) for v in p.round().clip(0,255))) for p in rgb(np.dstack([l,a*c,b*c]).reshape(1,7,3).astype(np.float32))[0]]
     D['cloth']={k:dk(*v) for k,v in DARK.items()};print(D['cloth'])

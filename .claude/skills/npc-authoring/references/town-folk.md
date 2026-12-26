@@ -65,3 +65,7 @@
 3. ทำตารางหัวใหม่กับทุกตัว และตัวใหม่กับทุกหัว แล้วดูด้วยตา: คอไม่ยาว รอยต่อเนียน สีไม่ปน · คู่ที่ไม่ผ่านห้ามใส่
 4. เพิ่มสูตรของคู่ที่ผ่านลงใน `WOMEN` หรือ `MEN` ของ `js/town-folk.js` · สีเสื้อผ้า: หญิงซีดพาสเทล ไม่เทาดำ · ชายโทนเข้มแต่ไม่สด ห้ามพาสเทล (ผู้สร้างสั่ง 25 ธ.ค. 2026) · รัน `node tools/test-town-folk.cjs`
 5. ชิ้นส่วนไหนใช้แล้วไม่เนียน (เช่น หัวเวร่า) ให้จดไว้ที่ §1 และไม่ใช้
+
+## Another realm's clothes (v98.1664)
+
+`REALMS` in `js/town-folk.js` dresses the same body + head pairs for a realm outside Talchor (first: `saltHaven`). One line per woman and per man, in the order of `WOMEN` / `MEN`: `dress`, `scarf`, `hair`, `tone`, `stripe` (bands of a second cloth, a sailor's shirt) and `role` (a trade of `TownPeople.CROWD`), plus `lines` for the small talk. An entry switches the realm's towns from code-drawn people to these, at Talchor's crowd size. Keep the skin tone approved for shaved heads (`bryn-shaved` ruddy, `graven-shaved` tan): other tones show a patch on the jaw. Look at the front, back and walking pictures of all 27, then run `tools/test-town-folk.cjs`.
