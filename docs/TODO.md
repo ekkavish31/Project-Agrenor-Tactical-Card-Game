@@ -114,7 +114,7 @@
 
 **ผู้ใช้และวิธีทำงาน**
 - ตอบเป็นภาษาไทยเสมอ
-- ผู้ใช้ไม่ต้องการขั้นทดสอบยาว ให้ทำแค่ `node --check js/*.js` กับ `bash tools/run-tests.sh` (รัน `tools/test-*.cjs` ทุกไฟล์) แล้ว push ได้เลย ผู้ใช้จะเล่นทดสอบเองแล้วส่งบั๊กกลับมา
+- ผู้ใช้ไม่ต้องการขั้นทดสอบยาว ให้รันเฉพาะเทสต์ที่เกี่ยวกับไฟล์ที่แก้ แล้ว push ได้เลย (กฎเต็ม: `AGENTS.md` หัวข้อ "กติกาการรันเทสต์" · 26 ธ.ค. 2026) ผู้ใช้จะเล่นทดสอบเองแล้วส่งบั๊กกลับมา
 - เขียนโค้ดเสร็จให้ commit แล้ว push ขึ้น**บรานช์ของ session** (ไม่ใช่ `main`) ใส่บรรทัด attribution ตามที่ระบบกำหนด
   - merge เข้า `main` เฉพาะเมื่อผู้ใช้พิมพ์ **PMM** (Push Merge Main · กฎเต็มอยู่ใน `AGENTS.md`) · **PMD** = PMM แล้วสั่ง `deploy-cloudflare.yml` ต่อทันที (ผู้ใช้สั่งเปลี่ยน 23 ธ.ค. 2026) · ถ้าผู้ใช้ไม่ได้สั่ง ให้ push แค่บรานช์แล้วถาม
 - ถ้าผู้ใช้สั่งหยุด ให้ถามก่อน push งานที่ค้าง
@@ -161,6 +161,7 @@
 
 **เทสต์อัตโนมัติ**
 - `tools/test-*.cjs` มี 137 ไฟล์ (13 ธ.ค. 2026) · รันทั้งหมดด้วย `bash tools/run-tests.sh` (เปิดเซิร์ฟเวอร์พอร์ต 8765 8767 8768 8810 ให้เอง · เทสต์ภาพต้องมี `@napi-rs/canvas` ดูหัวไฟล์) · บน GitHub สั่งรันชุดเดียวกันได้ที่ Actions → Run game tests → Run workflow (`.github/workflows/tests.yml`)
+- [ ] **เทสต์ที่แดงบน main** (จดจากรอบ v98.1652–1653 · 25 ธ.ค. 2026 · ยังไม่ได้รันซ้ำบน v98.1658): `test-asset-catalog-3d` · `test-fence-plan` · `test-sot-keys` (`card-tab-last-v1`) · `test-weapon-attack-sets` ผ่านทุกข้อแต่ถูกฆ่าเพราะแรมบนเครื่องของเธรด · `e2e-narrow-battle` 3 ข้อที่ 1280x800 (ยังตรวจ HUD เก่า · ไม่อยู่ในชุดเต็ม) · แก้ตัวไหนเขียวแล้วให้ลบออกจากรายการ
 - ชุดกันถอยของ Master Audit: `node tools/test-audit-baselines.cjs` (+ `--browser` สำหรับตัวตรวจเบราว์เซอร์ที่ช้า) · ตัวจำลองสมดุลสนามรบ: `node tools/simulate-flat.cjs [รอบ]` (อัตราชนะ/เทิร์น/HP ที่เหลือ ตามเลเวล × ความอันตราย)
 - ไฟล์หลัก: `test-flat-battle`, `test-flat-heights` (14), `test-village-mind` (645), `test-world-gen`, `test-height-cards`, `test-rules-v32`, `test-terrain-height`
 
