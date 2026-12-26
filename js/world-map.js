@@ -955,7 +955,7 @@
     const L0 = (() => { try { return { ...C.leans(g) } } catch (x) { return {} } })();   /* v98.1331 · what this choice leaned toward → the village hears it that way */
     const b = C.begin(g, S, e, v, { passTime, ...how });
     if (b.blocked) { toast(b.lines[0]); return }
-    let lines = note ? [note, ...b.lines] : b.lines, outcome = null;
+    let lines = note ? [...b.lines, note] : b.lines, outcome = null;
     if (b.pending) {
       /* v98.1328 · TODO §48.13: the lead-in is told in the cutscene player and the fight starts — no extra "⚔ สู้" button */
       let toldFight = false; if (CSx) { try { const sc = storyScene('', [{ who: null, text: '▸ ' + (b.choice || '') }, ...b.lines.map(l => ({ who: null, text: l })), { who: null, shake: true, text: '⚔ เข้าสู่การต่อสู้' }], { town: id, event: e.id }); sc.card = null; await CSx.play(sc); toldFight = true } catch (x) { } }
@@ -1020,7 +1020,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMCross = crossroadsAt; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */

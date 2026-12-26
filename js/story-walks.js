@@ -79,7 +79,7 @@
 
   /* ---------- เตาของกัสไม่ว่าง ---------- */
   const FORGE = ['#############', '###..###..###', '##.........##', '#...........#', '......#......', '#...........#', '##.........##', '###..###..###', '#############'];
-  const FIRE = 11;
+  const FIRE = 14;   /* 36 or fewer steps in all: no coal = the fire dies at least once, coal at the right time = never */
   async function gusOrders(p) {
     let fire = FIRE, hand = false, done = 0;
     const onStep = () => { if (--fire === 4) p.ctx.say?.('🔥 ไฟในเตาเริ่มแดงคล้ำ · เติมถ่านก่อนมันดับ'); if (fire > 0) return null; fire = FIRE; p.ctx.passTime(2); p.ctx.say?.('เตาดับ กัสจุดใหม่โดยไม่บ่นสักคำ ซึ่งแย่กว่าบ่น · เสียไป 2 ชั่วโมง', 4200); return 'stop' };
