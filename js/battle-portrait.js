@@ -105,7 +105,7 @@
     const alias = ({ elder: 'oren', graven: 'grev' })[u.key];
     if (alias) u = { ...u, key: alias };
     if (!o.code && REAL_SET[u.key]) return { src: `assets/portraits/${u.key}-${(WORRY_SET[u.key] && NPC_EXPR[m] === 'surprised') ? 'worry' : (NPC_EXPR[m] || 'neutral')}.webp`, pos: u.key === 'bram' ? '48% 30%' : '50% 8%', size: '200%', kind: 'real' };   /* Bram's picture leaves a third of its height empty above the head */
-    if (!o.code && ['kier', 'bram', 'luna', 'mil'].includes(u.key)) return { src: `assets/cards/portraits/u-${u.key}.webp`, pos: '50% 22%', size: '165%', kind: 'still' };
+    if (!o.code && ['kier', 'mil'].includes(u.key)) return { src: `assets/cards/portraits/u-${u.key}.webp`, pos: '50% 22%', size: '165%', kind: 'still' };
     const spec = specFor(u); if (isHero || isSib) { spec.skin = '#e0b894'; spec.hair = '#4a3226'; spec.cloth = '#5a6a8a'; spec.job = j || 'adventurer' }
     const src = bust(spec, m);
     return src ? { src, pos: '50% 50%', size: '100%', kind: 'code' } : { src: `assets/village-town/npc/${u.key}/se-stand.webp`, pos: '50% 9%', size: '285%', kind: 'still' };
