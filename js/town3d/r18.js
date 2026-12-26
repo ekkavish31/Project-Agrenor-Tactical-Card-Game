@@ -10,7 +10,7 @@ import { thinFoliage } from './scene.js';
 import { run, ease } from './ease.js';
 import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
-import { realmLook, groundShader, lotMasks, layYards, plantWild, isWorn, courtDist } from './realm-ground.js';   // the other towns' own ground and plants
+import { realmLook, groundShader, lotMasks, layYards,layStreets, plantWild, isWorn, courtDist } from './realm-ground.js';   // the other towns' own ground and plants
 import { isFlora, floraMaterial, gardener } from './flora3d.js';   // the modelled plants
 import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
@@ -101,14 +101,15 @@ const rnd=()=>{s17^=s17<<13;s17^=s17>>>17;s17^=s17<<5;return(s17>>>0)/4294967296
 const rand=(a,b)=>a+(b-a)*rnd(),choose=a=>a[Math.floor(rnd()*a.length)],mix=(a,b,t)=>a+(b-a)*t;
 const HALF=L.half-1,[PX0,PX1,PZ0,PZ1]=[-HALF,HALF,-HALF,HALF],KEEP=(low?.28:1)*(L.ground==='snow'?.10:L.ground==='rock'?.55:1);   // KEEP: share of the small grass that phones get
 yield;for(const o of S.children){yield;
- if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(...(LOOK?LOOK.road:[.45,.42,.35]));o.material.polygonOffset=false;o.material.needsUpdate=true}
+ if(o.name==='roads-cobble'){o.material.map=flag;o.material.normalMap=null;o.material.color.setRGB(...(LOOK?LOOK.road:[.45,.42,.35]));o.material.polygonOffset=false;o.material.needsUpdate=true;if(LOOK?.street?.lay==='brickearth')o.visible=false}
  if(o.name==='roads-kerb'){o.material.color.setRGB(...(LOOK?LOOK.kerb:[.50,.45,.36]));clayWalls(THREE,o.material,{lean:0,lump:.8})}
  if(o.name==='roads-dirt'||o.name==='roads-square')o.visible=false;   // the ground shader draws the lanes, set stones the square
 }
 // ---- ground: real grass, moss, soil and gravel textures over the painted ground. Four signed distances (m, −1.6 … 0.95) in one
 // texture say where things are: R crop fields · G earth lots · B gravel lots · A dirt lanes
 const gravelLots=L.lots.flatMap(f=>[f,...(f.apron?[{...f.apron,ax:f.ax}]:[])]).filter(f=>f.surf==='gravel');
-const dirtSegs=[];for(const o of L.roads)if(o.type==='dirt'){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1);for(let i=1;i<q.length;i++)dirtSegs.push([q[i-1],q[i],o.w/2])}
+const dirtSegs=[];const EARTH=LOOK?.street?.lay==='brickearth';   // packed earth between brick edges: the ground shader draws it like a lane
+for(const o of L.roads)if(o.type==='dirt'||EARTH){const q=o.pts.filter((_,i)=>i%6===0||i===o.pts.length-1);for(let i=1;i<q.length;i++)dirtSegs.push([q[i-1],q[i],o.w/2])}
 const SPAN=2*L.half,MN=low?1024:2048;let md=new Uint8Array(MN*MN*4).fill(255);
 const lay=(ch,x0,x1,z0,z1,fn)=>{const c=v=>Math.max(0,Math.min(MN-1,Math.floor((v/SPAN+.5)*MN)));for(let j=c(z0-1);j<=c(z1+1);j++)for(let i=c(x0-1);i<=c(x1+1);i++){const k=(j*MN+i)*4+ch,d=Math.max(0,Math.min(255,(fn(((i+.5)/MN-.5)*SPAN,((j+.5)/MN-.5)*SPAN)+1.6)*100));if(d<md[k])md[k]=d}};
 const layBox=(ch,f)=>{const [u,v]=f.ax,[a,b]=f.h,[cx,cz]=f.c,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b;if(isWorn(f)){lay(ch,cx-ex-2,cx+ex+2,cz-ez-2,cz+ez+2,(x,z)=>courtDist(f,x,z));return}lay(ch,cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>Math.max(Math.abs((x-cx)*u[0]+(z-cz)*u[1])-a,Math.abs((x-cx)*v[0]+(z-cz)*v[1])-b))};
@@ -237,18 +238,19 @@ function pavingStone(x,z,pol,set=null){   // set: another kind of stone { rgb, t
  const center=[pol.reduce((a,p)=>a+p[0],0)/pol.length,pol.reduce((a,p)=>a+p[1],0)/pol.length];
  // Truncate each angular corner, then bevel the top perimeter; the carved slab is an actual mesh.
  const trim=(p,q,f)=>[mix(p[0],q[0],f),mix(p[1],q[1],f)];
- const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=set?rand(.07,.13):sculpt?rand(.20,.30):rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
+ const ring=[];for(let i=0;i<pol.length;i++){const q=pol[i],a=pol[(i-1+pol.length)%pol.length],b=pol[(i+1)%pol.length];const k=set?.trim?set.trim*rand(.9,1.1):set?rand(.07,.13):sculpt?rand(.20,.30):rand(.08,.18);ring.push(trim(q,a,k),trim(q,b,k))}
  const shrink=rand(.943,.975),h=rand(.018,.037)+.034,tone=rand(...(set?set.tone:[.52,.80])),rgb=choose(set?set.rgb:LOOK?LOOK.cobble:COBBLE),warm=set?set.warm:WARM;
  const damp=.92+.08*Math.sin(x*.38+z*.27)*Math.cos(z*.61-x*.22);const col=rgb.map((v,i)=>v*tone*damp*(i===1?1.018:1)*(sculpt?warm[i]:1)),uScale=rand(.135,.205),vScale=rand(.25,.37),ux=rand(.505,.744-uScale),uy=rand(.015,.485-vScale);
  const P=(p,t,y)=>[mix(center[0],p[0],t),y,mix(center[1],p[1],t)];
- const uv=ring.map(p=>[ux+uScale*(.5+(p[0]-center[0])/(w+.001)),uy+vScale*(.5+(p[1]-center[1])/(d+.001))]);
+ const wood=set?.cell==='wood',[ax,az]=set?.along||[1,0],wu=rand(.01,.09),wv=rand(.52,.86);   // a board: the grain picture (first cell of the lower row) runs along it
+ const uv=ring.map(p=>{const X=p[0]-center[0],Z=p[1]-center[1];return wood?[wu+.07*(1+(X*ax+Z*az)/2.6),wv+.05*(1+(Z*ax-X*az)/.2)]:[ux+uScale*(.5+X/(w+.001)),uy+vScale*(.5+Z/(d+.001))]});
  const bot=ring.map(p=>P(p,shrink,.031)),mid=ring.map(p=>P(p,shrink,.039)),top=ring.map(p=>P(p,shrink*.968,h+rand(-.005,.007)));
- const peak=[center[0]+rand(-.015,.015),h+rand(.004,.010),center[1]+rand(-.014,.014)];
+ const peak=[center[0]+rand(-.015,.015),h+rand(.004,.010)+(set?.dome||0),center[1]+rand(-.014,.014)];
  const round=ring.map(p=>{const x=p[0]-center[0],z=p[1]-center[1],l=Math.hypot(x,z)||1,k=sculpt?1.05:.62;return[x/l*k,1,z/l*k]});   // pillow-shaped, like a pressed lump of clay
  for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;const side=col.map(v=>v*.9);
  
  if(!low){stoneGeo.tri(mid[i],top[i],top[j],side,[uv[i],uv[i],uv[j]]);stoneGeo.tri(mid[i],top[j],mid[j],side,[uv[i],uv[j],uv[j]]);}
- stoneGeo.tri(top[j],top[i],peak,col,[uv[j],uv[i],[ux+uScale*.5,uy+vScale*.5]],[round[j],round[i],[0,1,0]]);
+ stoneGeo.tri(top[j],top[i],peak,col,[uv[j],uv[i],wood?[wu+.07,wv+.05]:[ux+uScale*.5,uy+vScale*.5]],[round[j],round[i],[0,1,0]]);
  }
  
 }
@@ -263,13 +265,14 @@ const near=new Map(),nk=(i,j)=>i*1000+j,file=(x0,x1,z0,z1,fn)=>{for(let i=Math.f
 yield;for(const f of pavedLots){const [u,v]=f.ax,[a,b]=f.h,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b,[cx,cz]=f.c;file(cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>{const dx=x-cx,dz=z-cz;return Math.max(Math.abs(dx*u[0]+dz*u[1])-a,Math.abs(dx*v[0]+dz*v[1])-b)})}
 yield;for(const [a,b,w] of pavedSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;file(Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const roadDist=(x,z)=>{let m=9;for(const fn of near.get(nk(Math.floor(x/4),Math.floor(z/4)))||[]){const d=fn(x,z);if(d<m)m=d}return m};
+yield;const laid=LOOK?layStreets({L,look:LOOK,blockers,pavingStone,rnd}):null;   // a realm's own streets; the cobbles below fill what is left
 const step=.48,seeds=new Map(),key=(i,j)=>i+','+j;
 const PAVE=L.scape?L.half+14:HALF;   // a drawn town's roads run on to the edge of the ground
 yield;for(let j=Math.floor(-PAVE/step);j<=PAVE/step;j++)for(let i=Math.floor(-PAVE/step);i<=PAVE/step;i++){yield;
  const x=i*step+rand(-.17,.17),z=j*step+rand(-.17,.17);if(roadDist(x,z)<.95)seeds.set(key(i,j),[x,z,i,j]);
 }
 yield;for(const [x,z,i,j] of seeds.values()){yield;
- if(roadDist(x,z)>-.10||inRing(x,z,.16)||blockers.hit(x,z,.03))continue;
+ if(roadDist(x,z)>-.10||laid?.(x,z)||inRing(x,z,.16)||blockers.hit(x,z,.03))continue;
  let poly=[[x-.75,z-.75],[x+.75,z-.75],[x+.75,z+.75],[x-.75,z+.75]];
  for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){
   if(!di&&!dj)continue;let p=seeds.get(key(i+di,j+dj));if(!p)continue;
