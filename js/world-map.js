@@ -887,7 +887,8 @@
       await pageSeq('⚑ ลงชั้นล่าง', E.DUNGEON.intro);
       const D = E.DUNGEON;   /* v98.1390 · §48.16a: no "go down / not yet" window after the intro — ↩ in the area climbs back out (progress in the deep level is not kept; the collar choice is) */
       toast('⛏ ' + D.title + ' · ↩ ออกจากพื้นที่ = ถอยกลับขึ้นมาได้');
-      const r = await areaExplore({ title: D.title, sub: D.sub, biome: D.biome, seed: world.seed ^ 0x7a1e, dang: .95, foes: D.foes, roster: D.roster, kinds: D.kinds, boss: D.boss, loreText: D.loreText, lairText: D.lairText });
+      const dctx = { scene: pageSeq, ask: (t, o) => askScene(t, { card: null, ...o }), battle: (f, d, o) => battle(f, d, o), passTime, toast, log, area: o => areaExplore({ ...o, ctx: dctx }) };   /* v98.1669 · the missing miners (js/deep-mine.js) */
+      const r = await window.DeepMine.run(g, D, dctx, world.seed ^ 0x7a1e); WS.commit(); save();
       if (r !== 'win') { toast(r === 'left' ? 'ถอยออกจากเหมือง — กลับลงใหม่ได้ที่ปุ่ม ⚑' : 'ยังไม่ชนะก้อนหิว — พักแล้วกลับมาใหม่ได้'); hudSync(); return }
       M.set(g, 'finaleWon', true); WS.commit(); save(); log('☠ ก้อนหิวล้มลง (ยังไม่ตาย) — รอคำตัดสิน');
       await atDialogue({ location: 'deep-mine-inner' }, () => pageSeq('⚑ ก้อนหิว', E.clashPages ? E.clashPages(g) : E.CLASH));
@@ -944,7 +945,7 @@
     const sibSays = (() => { try { return (C.voices?.(g, S, e) || []).filter(v => v.who === 'sib') } catch (x) { return [] } })();   /* the sibling says it in the talk; companions answer with their faces (js/crossroads-likes.js) */
     const place = { town: id, event: e.id }, who = e.who || null;
     const v = await askScene(e.icon + ' ' + e.title, { ctx: place, bg: e.localeArt?.file, card: { kicker: LK?.big(e) ? 'เรื่องนี้จะเปลี่ยนเส้นทาง' : e.cast || '', title: e.title }, who, mood: who ? e.mood || window.StoryCast?.mood?.(e.text) : null,
-      lines: [{ who: null, text: e.text }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: 'จะทำอย่างไร',
+      lines: [{ who: null, text: C.textOf(e, id) }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: 'จะทำอย่างไร',
       options: [...e.choices.map((c, i) => ({ label: c.label, hint: C.hint(g, S, e, i) || '', why: C.why(g, S, e, i) || '', disabled: !!C.why(g, S, e, i), value: i, marks: LK ? LK.of(S, e, i).map(x => ({ key: x.key, name: x.name, d: x.d, mark: x.mark, why: x.why, pos: LK.FACE[x.key] })) : [] })), { label: 'ขอคิดดูก่อน', value: -1, quiet: true }] });
     if (v == null || v < 0) return;
     const L0 = (() => { try { return { ...C.leans(g) } } catch (x) { return {} } })();   /* v98.1331 · what this choice leaned toward → the village hears it that way */
@@ -1015,7 +1016,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
@@ -1346,11 +1347,11 @@
       const free = [...reach].map(k => cells[k]).filter(x => x.c >= 2 && x.c <= AW - 3);
       for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[free[i], free[j]] = [free[j], free[i]] }
       const spots = {}, kinds = o.kinds ? o.kinds.slice() : ['foe', 'foe', 'chest', rnd() < .5 ? 'lore' : 'spring'];
-      if (o.spots) for (const s of o.spots) spots[KK(s.c, s.r)] = { ...s, kind: 'event' };   /* v98.1587 · a hand-made place: o.map (9 rows × 13, '#' = rock) + o.spots [{c, r, icon, name, foe, run() → 'gone' | 'back' | 'finish:<v>'}] + o.start */
+      if (o.spots) for (const s of o.spots) spots[KK(s.c, s.r)] = { ...s, kind: s.kind || 'event' };   /* v98.1587 · a hand-made place: o.map (9 rows × 13, '#' = rock) + o.spots [{c, r, icon, name, foe, run() → 'gone' | 'back' | 'finish:<v>'}] + o.start */
       else for (const x of free) { if (!kinds.length) break; if (Object.values(spots).some(s => Math.abs(s.c - x.c) + Math.abs(s.r - x.r) < 3)) continue; const kind = kinds.shift(); spots[KK(x.c, x.r)] = { c: x.c, r: x.r, kind, foe: kind === 'foe' ? o.foes[Math.floor(rnd() * o.foes.length)] : null } }
       if (!o.spots) spots[KK(lair.c, lair.r)] = { c: lair.c, r: lair.r, kind: o.boss ? 'lair' : 'prize' };
       const seen = new Set(), look = (c, r) => { for (const k in cells) { const x = cells[k]; if (Math.abs(x.c - c) + Math.abs(x.r - r) <= 3) seen.add(k) } };
-      let pos = { ...(o.start || entry) }, prev = null, walking = false, done = false; look(pos.c, pos.r);
+      let pos = { ...(o.start || entry) }, prev = null, walking = false, acting = false, done = false; look(pos.c, pos.r);
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
@@ -1366,7 +1367,7 @@
       fit(); addEventListener('resize', fit);
       const ctr = (c, r) => ({ x: ox + (c + .5 * (r & 1)) * AHW * sc, y: oy + r * AVS * sc });
       const ICON = { foe: '⚔', chest: '🎁', lore: '🪨', spring: '💧', lair: '☠', prize: '💎' };
-      const status = () => st.textContent = `${S.hp}/${S.maxHp} HP · ${String(Math.floor(S.hour)).padStart(2, '0')}:${String(Math.round((S.hour % 1) * 60)).padStart(2, '0')}`;
+      const status = () => st.textContent = `${S.hp}/${S.maxHp} HP · ${String(Math.floor(S.hour)).padStart(2, '0')}:${String(Math.round((S.hour % 1) * 60)).padStart(2, '0')}` + (o.status?.() || '');
       function frame(now) {
         if (done) return; const d = devicePixelRatio || 1; gA.setTransform(d, 0, 0, d, 0, 0);
         const bg = gA.createLinearGradient(0, 0, 0, innerHeight); bg.addColorStop(0, '#1a1e24'); bg.addColorStop(1, '#07080c'); gA.fillStyle = bg; gA.fillRect(0, 0, innerWidth, innerHeight);
@@ -1380,29 +1381,30 @@
           if (!seen.has(KK(c, r))) { gA.save(); gA.translate(p.x, p.y); gA.scale(sc, sc); hexPath(gA, 0, 0, RAD + 1); gA.fillStyle = 'rgba(5,6,10,.88)'; gA.fill(); gA.restore() }
         }
         for (const k in spots) { if (!seen.has(k)) continue; const s = spots[k], p = ctr(s.c, s.r), bob = Math.sin(now * .004 + s.c) * 3 * sc; gA.save(); gA.fillStyle = s.kind === 'foe' || s.kind === 'lair' || s.foe && s.kind === 'event' ? 'rgba(150,30,25,.85)' : 'rgba(25,30,40,.75)'; gA.beginPath(); gA.arc(p.x, p.y - 8 * sc + bob, 15 * sc, 0, 7); gA.fill(); gA.font = `${18 * sc}px AgThai,system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif`; gA.textAlign = 'center'; gA.textBaseline = 'middle'; if (!drawExploreIcon(gA, s.kind, p.x, p.y - 7 * sc + bob, 34 * sc)) gA.fillText(s.icon || ICON[s.kind], p.x, p.y - 7 * sc + bob); if (s.name) { gA.font = `700 ${12 * sc}px VillageThai,system-ui`; gA.lineWidth = 3 * sc; gA.strokeStyle = '#0b0d12'; gA.fillStyle = '#e8d8a8'; gA.strokeText(s.name, p.x, p.y + 20 * sc); gA.fillText(s.name, p.x, p.y + 20 * sc) } gA.restore() }
-        const pe = ctr(entry.c, entry.r); gA.save(); gA.font = `700 ${12 * sc}px VillageThai,system-ui`; gA.fillStyle = '#e8d8a8'; gA.textAlign = 'center'; gA.fillText('ทางเข้า', pe.x, pe.y + 26 * sc); gA.restore();
+        const pe = ctr(entry.c, entry.r); gA.save(); gA.font = `700 ${12 * sc}px VillageThai,system-ui`; gA.fillStyle = '#e8d8a8'; gA.textAlign = 'center'; if (!spots[KK(entry.c, entry.r)]?.name) gA.fillText('ทางเข้า', pe.x, pe.y + 26 * sc); gA.restore();
         const pp = ctr(pos.c, pos.r), im = heroImgs[Math.floor(now / 160) % heroImgs.length]; if (im && im.complete && im.naturalWidth) { const h = 70 * sc, w = h * im.naturalWidth / im.naturalHeight; gA.drawImage(im, pp.x - w / 2, pp.y - h + 10 * sc, w, h) } else { gA.fillStyle = '#ffd36a'; gA.beginPath(); gA.arc(pp.x, pp.y - 10, 8, 0, 7); gA.fill() }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame); status();
-      box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking, cv: cvA };   /* tools/e2e-area-explore.cjs */
+      box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking || acting, cv: cvA };   /* tools/e2e-area-explore.cjs */
       if (o.ctx) o.ctx.say = say;
       const finish = v => { done = true; removeEventListener('resize', fit); box.remove(); busy = false; hudSync(); save(); resolve(v) };
-      box.querySelector('header button').onclick = () => { if (!walking && !modalOpen) finish('left') };
+      box.querySelector('header button').onclick = () => { if (!walking && !acting && !modalOpen) finish('left') };
       async function arrive(s) {
         const k = KK(s.c, s.r);
-        if (s.kind === 'event') { walking = true; const v = await s.run().catch(e => { console.warn('[world] area event', e); return 'back' }) || 'back'; walking = false; if (v.startsWith('finish:')) { finish(v.slice(7)); return } if (v === 'gone') delete spots[k]; else if (prev) pos = { ...prev } }
+        if (s.kind === 'event') { walking = true; const v = await s.run().catch(e => { console.warn('[world] area event', e); return 'back' }) || 'back'; walking = false; if (v.startsWith('finish:')) { finish(v.slice(7)); return } if (v === 'gone') delete spots[k]; else if (v !== 'stay' && prev) pos = { ...prev } }
         else if (s.kind === 'foe') { const r = await battle(s.foe, o.dang, o.roster ? { roster: o.roster } : {}); if (r === 'win') delete spots[k]; else if (prev) pos = { ...prev } }
         else if (s.kind === 'chest') { const gold = Math.round(12 + Math.random() * 20 + o.dang * 40); S.gold += gold; delete spots[k]; const loot = dropLoot('', o.biome, o.dang * .5, false, []); log('พบหีบใน ' + o.title + ' +' + gold + (loot ? ' · ' + loot : '')); try { window.Sfx?.play('item-get') } catch (e) { } say(`🎁 หีบเก่า · <b>+${gold} 💰</b>${loot ? ' · ' + esc(loot) : ''}`) }   /* + one thing of this land (materials / trade goods, the same table as the fights' drops) */
         else if (s.kind === 'spring') { S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(.3); delete spots[k]; say('💧 ตาน้ำใส · น้ำเย็นชื่นใจ ทีมฟื้น <b>HP 30%</b>') }
         else if (s.kind === 'lore') { delete spots[k]; say('🪨 <b>ศิลาจารึก</b> · ' + esc(o.loreText || 'ตัวอักษรเก่าเลือนจนอ่านไม่ออก มีเพียงรูปแสงที่แตกออกเป็นหลายสายสลักอยู่ตรงกลาง… เหมือนนิทานที่ผู้เฒ่าเคยเล่า'), 9000); log('อ่านศิลาจารึกใน ' + o.title) }
         else if (s.kind === 'prize') { const P = o.prize || {}; S.gold += P.gold || 0; S.potions += P.potion || 0; delete spots[k]; log('พบห้องสมบัติใน ' + o.title + ' +' + (P.gold || 0)); try { window.Sfx?.play('item-get') } catch (e) { } say(`💎 ห้องสมบัติ · <b>${P.gold || 0} เหรียญ</b>${P.potion ? ' และยาฟื้นฟู ' + P.potion + ' ขวด' : ''} — เดินออกจากที่นี่`, 2600); walking = true; await wait(2400); finish('done'); return }
         /* the lair: walking in IS the choice (the exit button / walking away is the retreat) — a story lair tells its words first, any other starts with the encounter sting */
-        else if (s.kind === 'lair') { if (o.lairText) await pageSeq('☠ ' + (o.boss.name || o.title), [{ who: null, text: o.lairText }]); else await encounterFx('☠ ' + (o.boss.name || o.title)); const r = await battle(o.boss.foe, 1, { boss: true, scene: o.boss.scene, ...(o.roster ? { roster: o.roster } : {}) }); if (r === 'win') { finish('win'); return } if (prev) pos = { ...prev } }
+        else if (s.kind === 'lair') { if (o.boss.before) { walking = true; const go = await o.boss.before().catch(e => { console.warn('[world] area lair', e); return true }); walking = false; if (!go) { if (prev) pos = { ...prev }; hudSync(); status(); return } }   /* v98.1669 · js/deep-mine.js */
+          if (o.lairText) await pageSeq('☠ ' + (o.boss.name || o.title), [{ who: null, text: o.lairText }]); else await encounterFx('☠ ' + (o.boss.name || o.title)); const r = await battle(o.boss.foe, 1, { boss: true, scene: typeof o.boss.scene === 'function' ? o.boss.scene() : o.boss.scene, ...(o.roster ? { roster: o.roster } : {}) }); if (r === 'win') { finish('win'); return } if (prev) pos = { ...prev } }
         hudSync(); status();
       }
       cvA.addEventListener('click', async e => {
-        if (walking || modalOpen || done) return; let best = null, bd = 1e9; for (const k in cells) { const x = cells[k], p = ctr(x.c, x.r), d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; best = x } }
+        if (walking || acting || modalOpen || done) return; let best = null, bd = 1e9; for (const k in cells) { const x = cells[k], p = ctr(x.c, x.r), d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; best = x } }
         if (!best || bd > RAD * sc || best.block) return;
         /* shortest way over walkable cells (unknown cells count as walkable so you can head into the fog) */
         const start = KK(pos.c, pos.r), goal = KK(best.c, best.r);
@@ -1411,7 +1413,7 @@
         let from = find(true); if (!from.has(goal)) from = find(false);
         if (!from.has(goal)) return; const path = []; for (let k = goal; k && k !== start; k = from.get(k)) path.unshift(k);
         walking = true;
-        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); status(); await wait(170); if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k]) { walking = false; await arrive(spots[k]); if (done) return; break } }
+        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(.25); status(); await wait(170); if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k]) { walking = false; acting = true; try { await arrive(spots[k]) } finally { acting = false } if (done) return; break }   /* v98.1669 · acting: a click while a fight was still opening started a second one on top of it, and the game stood still */ }
         walking = false; save();
       });
     });
