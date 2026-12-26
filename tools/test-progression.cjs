@@ -112,5 +112,13 @@ ok(Math.ceil(100 / win) >= 3 && Math.ceil(100 / win) <= 4, 'level 2 after 3–4 
   ok(names.length === 53 && new Set(names).size === 53, '53 different names'); ok(new Set(M.map(P.traitText)).size === 35 && M.every(m => !/undefined|NaN/.test(P.traitText(m))), '35 different traits');
   const g = game(); P.sync(g); Object.assign(g.village.character, { jobRev: 2, job: 'mage', mix: ['warrior'], jobs: { mage: { lv: 4, jp: 0 }, warrior: { lv: 4, jp: 0 } } }); ok(P.className(g) === P.MIX.mixWM.name, 'the order of the lines does not matter');
   const h = P.battleHero(g, P.ZONE_RECIPES); ok(h.trait.card === 'mixWM' && h.cls === P.MIX.mixWM.name, 'sent into the battle'); P.dropMix(g, 'warrior'); ok(P.className(g) === P.JOBS.mage.titles[1] && !P.battleHero(g, P.ZONE_RECIPES).trait, 'alone: the title of the tier') }
+/* v98.1681 · the job page: paths stay ??? until walked, and one step wears a whole path */
+{ const mk = c => { const g = game(); P.sync(g); Object.assign(g.village.character, { jobRev: 2, job: 'adventurer', mix: [], jobs: {} }, c); return g }, lv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { lv: v, jp: 0 }]));
+  let g = mk({}); ok(P.foundCount(g).n === 6 && P.foundCount(g).all === 53, 'a new save knows the six Basic names only'); ok(!P.wearPath(g, ['rogue']) && P.pathNeeds(g, ['rogue'])[0].line === 'ranger', 'a closed line says what opens it');
+  g = mk({ job: 'warrior', jobs: lv({ warrior: 5, mage: 4, ranger: 3 }) }); ok(P.tierFound(g, 'warrior', 1) && !P.tierFound(g, 'warrior', 2) && !P.mixFound(g, 'mixWM'), 'tiers by level, a mix only once worn');
+  ok(!P.wearPath(g, ['warrior', 'ranger']) && P.jobLines(g).join() === 'warrior' && !P.mixFound(g, 'mixWR'), 'a refused path changes nothing'); let r = P.wearPath(g, ['mage', 'warrior']); ok(r.fresh && r.mix.id === 'mixWM' && P.jobLines(g).join() === 'mage,warrior' && P.mixFound(g, 'mixWM'), 'found, first line = main line');
+  P.wearPath(g, ['warrior']); ok(P.mixFound(g, 'mixWM') && !P.wearPath(g, ['warrior', 'mage']).fresh, 'stays found after taking it off'); ok(JSON.parse(JSON.stringify(g)).village.character.found.join() === 'mixWM', 'kept in the save');
+  g = mk({ job: 'cleric', mix: ['mage'], jobs: lv({ cleric: 4, mage: 4 }) }); ok(P.mixFound(g, 'mixMC'), 'an older save knows the mix it is wearing'); ok(!P.wearPath(g, ['cleric', 'cleric']) && !P.wearPath(g, []), 'no doubled or empty path');
+  g = mk({ jobs: lv({ warrior: 9 }) }); g.village.story = { ...(g.village.story || {}), mode: 'active' }; ok(!P.wearPath(g, ['warrior']), 'closed during the prologue') }
 console.log(`progression: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

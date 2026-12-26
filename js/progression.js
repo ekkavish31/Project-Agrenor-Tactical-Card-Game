@@ -176,6 +176,8 @@
   function jobsOf(g) {
     const c = ch(g); c.jobs ||= {}; c.job ||= 'adventurer'; c.mix ||= [];
     if (c.jobRev !== 2) { c.jobRev = 2; for (const id of Object.keys(c.jobs)) { const j = c.jobs[id]; if (!JOBS[id] || !(j?.lv >= 5)) continue; teach(g, id, 5); j.jp ||= 0; for (const lv of climb(j)) teach(g, id, lv) } }
+    /* v98.1681 · the mixes this save has worn at least once (js/jobs-ui.js shows the rest as ???); the one worn now always counts, so older saves keep it */
+    const now = mixOf([c.job, ...c.mix])?.id; c.found = Array.isArray(c.found) ? c.found : []; if (now && !c.found.includes(now)) c.found.push(now);
     return c }
   function jobLevel(g, id) { return jobsOf(g).jobs[id]?.lv || 1 }
   function jobOpen(g, id) { const J = JOBS[id]; if (!J) return false; if (id === 'adventurer') return true; const st = g.village?.story; if (st && st.mode === 'active') return false;   // the prologue comes first
@@ -187,6 +189,14 @@
     if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; return '' }
   function addMix(g, id) { if (mixWhy(g, id)) return false; jobsOf(g).mix.push(id); return true }
   function dropMix(g, id) { const c = jobsOf(g), n = c.mix.indexOf(id); if (n < 0) return false; c.mix.splice(n, 1); return true }
+  /* v98.1681 · the paths of the job page: a single line has one name per tier (known once the line is that high; Basic is known from the start), a mix is known once worn */
+  const mixFound = (g, id) => jobsOf(g).found.includes(id), tierFound = (g, line, n) => tierOf(jobLevel(g, line)) >= n;
+  function foundCount(g) { const L = Object.keys(JOBS).filter(k => JOBS[k].titles); return { n: L.reduce((a, k) => a + 1 + tierOf(jobLevel(g, k)), 0) + Object.keys(MIX).filter(id => mixFound(g, id)).length, all: L.length * 3 + Object.keys(MIX).length } }
+  /* what lines `L` (first = main) need before they can be worn together: [{ line, lv, now, ok }] · the prologue gate is told by jobWhy */
+  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id]; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: jobLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) out.push({ line: id, lv: JOB_ADV, now: jobLevel(g, id), ok: jobLevel(g, id) >= JOB_ADV }) } return out }
+  const pathOpen = (g, L) => L.length > 0 && L.length <= MIX_MAX && new Set(L).size === L.length && L.every(id => JOBS[id]?.titles && jobOpen(g, id)) && pathNeeds(g, L).every(n => n.ok);
+  /* wear a whole path in one step; `fresh` = a mix worn for the first time */
+  function wearPath(g, L) { if (!pathOpen(g, L)) return null; const c = jobsOf(g), m = mixOf(L), fresh = !!m && !c.found.includes(m.id); c.job = L[0]; c.mix = L.slice(1); jobsOf(g); return { mix: m, fresh } }
   /* the lines worn now, the tier their passives work at, and whether the Expert card may be played */
   function jobLines(g) { const c = jobsOf(g); return c.job === 'adventurer' ? [] : [c.job, ...c.mix.filter(id => JOBS[id] && id !== c.job)].slice(0, MIX_MAX) }
   function jobTier(g) { const L = jobLines(g); return !L.length ? 0 : L.length === 1 ? tierOf(jobLevel(g, L[0])) : L.length === 2 ? 1 : 0 }
@@ -305,7 +315,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
