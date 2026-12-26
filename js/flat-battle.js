@@ -114,13 +114,14 @@
   const heroActed = st => { if (st.cards && st.turn === 'hero') { st.attacks = (st.attacks || 0) + 1; return } st.acted = true; st.mp = 0 };   /* st.attacks = hits/items this turn: a walk can be undone only before the first one */
   function deckLib() { return root.TacticsDecks || (typeof require === 'function' ? require('./tactics-decks.js') : null) }
   /* flat versions of the old combat cards: range in cells, raw damage, stamina cost (numbers from tactics-core cardInfo, sword) */
+  const MELEE_W = ['sword', 'knife', 'rapier', 'spear', 'axe', 'hammer', 'log'];
   const CARD = {
     /* v98.1675 · job line cards (js/progression.js JOBS · who may play them: TacticsDecks.JOB_LINE) · once = one time per battle */
-    riposteCut: { range: 1, dmg: 18, st: 20, counterAfter: 1, fx: 'sword' }, stormBlade: { range: 1, dmg: 30, st: 24, aoe: 'self', push: 1, once: 1, fx: 'sword', big: 1.7 },
-    arrowRain: { range: 4, dmg: 10, st: 16, aoe: 'splash', slowAll: 1, arc: true, fx: 'arrow' }, sunfall: { range: 6, dmg: 38, st: 24, pierce: 2, pierceAll: true, once: 1, fx: 'arrow', big: 1.7 },
+    riposteCut: { weapon: MELEE_W, range: 1, dmg: 18, st: 20, counterAfter: 1, fx: 'sword' }, stormBlade: { weapon: MELEE_W, range: 1, dmg: 30, st: 24, aoe: 'self', push: 1, once: 1, fx: 'sword', big: 1.7 },
+    arrowRain: { weapon: ['bow'], range: 4, dmg: 10, st: 16, aoe: 'splash', slowAll: 1, arc: true, fx: 'arrow' }, sunfall: { weapon: ['bow'], range: 6, dmg: 38, st: 24, pierce: 2, pierceAll: true, once: 1, fx: 'arrow', big: 1.7 },
     chainCast: { range: 4, dmg: 12, st: 14, focusAfter: 1.2, fx: 'arcane' }, spellCollapse: { range: 4, dmg: 28, st: 24, aoe: 'splash', statusAll: 1, once: 1, fx: 'arcane', big: 1.7 },
     cleanseLight: { self: true, aura: { r: 2, heal: 8, douse: 1 }, st: 12, fx: 'heal' }, dawnWard: { self: true, aura: { r: 4, heal: 24, guard: 10 }, st: 24, once: 1, fx: 'heal', big: 1.6 },
-    shadowFlip: { range: 3, dmg: 12, st: 14, leap: true, turnAway: 1, fx: 'knife' }, moonless: { range: 4, dmg: 26, st: 24, leap: true, behind: 20, evadeAfter: 1, once: 1, fx: 'knife', big: 1.7 },
+    shadowFlip: { weapon: MELEE_W, range: 3, dmg: 12, st: 14, leap: true, turnAway: 1, fx: 'knife' }, moonless: { weapon: MELEE_W, range: 4, dmg: 26, st: 24, leap: true, behind: 20, evadeAfter: 1, once: 1, fx: 'knife', big: 1.7 },
     coverShield: { self: true, aura: { r: 1, guard: 10 }, st: 10, fx: 'shield' }, lastRampart: { self: true, aura: { r: 3, guard: 18 }, counter: true, st: 24, once: 1, fx: 'shield', big: 1.6 },
     attack: { range: 1, dmg: 18, st: 12, fx: 'sword' }, skill: { range: 1, dmg: 30, st: 22, fx: 'sword', big: 1.45 },
     spell: { range: 4, dmg: 14, st: 12, fx: 'arcane' }, thunder: { range: 4, dmg: 14, st: 14, fx: 'lightning' }, frost: { range: 4, dmg: 13, st: 12, fx: 'ice' },
