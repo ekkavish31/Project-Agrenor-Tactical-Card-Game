@@ -1,6 +1,7 @@
 """Palfren · harbour district · R20"""
 from realm_kit import *
 from windows import kind,plate,trough,propped,baybox,hoop
+from nuance import next_door,next_chimney,furnish
 ST=stone('5f5e5a','6b6a66','767570','565550',cell=1);W=lime('f1eee6','f1eee6')[0];CP=stone('4f4e4b','5a5955',cell=1);SH=timber('4a3a2c','54432f','3f3226');BL=paint('5c7c99','547390','6585a2');WT=paint('efece2')[0];lime('e6e2d6')
 slates('586b80 62768a 4f6175 6c8196 5d7084','4b5c6e 586b80 667a8f 3d4b5a')
 def tall(x,z,w=.50,h=1.12,sh=True,k=None):
@@ -51,15 +52,11 @@ def pal_narrow():
   for z in F:
    for m,x in enumerate([-2.0,0,2.0] if f in 'EW' else [-.85,.85]):tall(x,z+1.38,k=kind(m,f+str(F.index(z)),str(F.index(z))))
  # street front
- side(b,'S');x=-.8;planks(x,.05,.92,2.05,BL,-.07,5);box(x,-.04,2.30,.92,.05,.34,LIT)
- for i in range(1,4):box(x-.46+i*.23,-.08,2.30,.04,.05,.34,WT)
- box(x,-.09,2.10,.96,.10,.07,WT);ball(x+.32,-.14,1.05,.05,BRASS)
- for k in (-1,1):
-  for j in range(6):box(x+k*.56,-.08,.21+j*.42,.20 if j%2 else .25,.24,.40,pick(CP))
- box(x,-.09,2.62,1.45,.24,.23,CP[1]);box(x,-.30,.06,1.3,.46,.13,CP[0]);trigger('main',x,-.62)
+ side(b,'S');housedoor(-.8);trigger('main',-.8,-.62)
  tall(.98,F[0]+1.30,.62);loading(.12,F[1]+.18);loading(.12,F[2]+.18)
  for z in F[1:]:tall(-1.22,z+1.30,.36);tall(1.36,z+1.30,.32,1.12,False)
  axis();p=roof_on(Plain,3.8+.62,6.35,1.9,H,1.50,.34,(CP[1],CP[0],CP[0],SH[2],IRON))
+ furnish(p,SH)
  # stepped gables, street and yard: they stand above the slates and carry dark coping
  top=p.height(1,0,0);n=5
  for f in 'SN':
@@ -105,7 +102,7 @@ def lime_house(b,floors,H,wins,gaps={},doors={},corner=True,shut=True):
   for x,i in doors.get(f,[]):loading(x,F[i]+.18)
 def slate_roof(b,H,a=0,s=1.50,over=.31,back=.2):
  """plain straight slates between the stepped gables; leaves the frame on the roof"""
- Wd,D=middle(b,a);return roof_on(Plain,Wd+2*over,D-2*back,Wd/2,H,s,.34,(CP[1],CP[0],CP[0],SH[2],IRON))
+ Wd,D=middle(b,a);p=roof_on(Plain,Wd+2*over,D-2*back,Wd/2,H,s,.34,(CP[1],CP[0],CP[0],SH[2],IRON));furnish(p,SH);return p
 def stepgable(b,f,H,top,n=5,win=True,door=False,ring_=None):
  """the stepped gable on face f, standing above the slates with dark coping"""
  L=side(b,f);w0=L+.12;dz=(top+.62-H)/n
@@ -126,17 +123,80 @@ def hoist(z,down,x=0,out=1.38,load=True):
   for u in (-1,1):
    for v in (-1,1):box(x+u*.30,y-.17+v*.30,c,.09,.09,.66,SH[1]);box(x,y-.17+v*.31,c+u*.27,.62,.06,.09,SH[1]);box(x+v*.31,y-.17,c+u*.27,.06,.62,.09,SH[1])
    bar([(x+u*.31,y-.17,c+.32),(x,y-.17,c+.66)],.04,.04,'cdb585')
-def housedoor(x,w=.92,h=2.05,col=BL):
- """blue boarded door with a glazed light over it"""
- planks(x,.05,w,h,col,-.07,5);box(x,-.04,h+.25,w,.05,.34,LIT)
- for i in range(1,4):box(x-w/2+i*w/4,-.08,h+.25,.04,.05,.34,WT)
- box(x,-.09,h+.05,w+.04,.10,.07,WT);ball(x+w*.35,-.14,1.05,.05,BRASS)
+def jambs(x,w,h):
  for k in (-1,1):
-  for j in range(6):box(x+k*(w/2+.10),-.08,.21+j*.42,.20 if j%2 else .25,.24,.40,pick(CP))
- box(x,-.09,h+.57,w+.53,.24,.23,CP[1]);box(x,-.30,.06,w+.38,.46,.13,CP[0])
+  for j in range(6):box(x+k*(w/2+.10),-.08,.21+j*.42*h/2.05,.20 if j%2 else .25,.24,.40,pick(CP))
+def housedoor(x,w=.92,h=2.05,col=None):
+ """the street door: leaf, head and step come from nuance.py; the boarded leaf under a glazed light is the harbour's own"""
+ leaf,head,step=next_door();col=col or BL
+ if leaf=='arch':
+  bigarch(x,w+.12,2.42,col,False);box(x,-.12,1.72,.34,.05,.34,LIT)
+  for i in range(3):box(x-.10+i*.10,-.16,1.72,.03,.04,.36,IRON)
+  frame(x,1.72,.34,.34,.05,IRON,-.14,.07);ball(x+w*.33,-.14,1.05,.05,BRASS)
+ else:LEAVES[leaf](x,w,h,col);jambs(x,w,h)
+ if head in ('light','hood'):
+  box(x,-.04,h+.25,w,.05,.34,LIT)
+  for i in range(1,4):box(x-w/2+i*w/4,-.08,h+.25,.04,.05,.34,WT)
+  box(x,-.09,h+.05,w+.04,.10,.07,WT)
+ if head=='light':box(x,-.09,h+.57,w+.53,.24,.23,CP[1])
+ if head=='hood':
+  box(x,-.07,h+.50,w+.40,.18,.13,WT);shed(x-w/2-.34,x+w/2+.34,h+1.00,.72,h+.62,ap.red,CP[0],.24)
+  for k in (-1,1):bar([(x+k*(w/2+.22),-.03,h+.10),(x+k*(w/2+.22),-.25,h+.34),(x+k*(w/2+.22),-.60,h+.56)],.10,.10,SH[0],(1,0,0))
+ if head in ('crest','plain'):box(x,-.10,h+.17,w+.55,.26,.24,CP[1])
+ if head=='crest':   # the stepped gable once more, in small
+  for i,q in enumerate((1.12,.72,.32)):box(x,-.07,h+.38+i*.19,q*(w+.1),.18,.19,W);box(x,-.09,h+.48+i*.19,q*(w+.1)+.12,.24,.07,CP[i%2])
+  ring(x,h+.45,.07,.045,BRASS,-.20,14,.05)
+ y0=-.30
+ if step=='half':turned(lambda u,v,q:(x+u*(w/2+.32),min(0,v*.72),q),[(1,0),(1,.10),(.95,.13),(0,.13)],CP[0],22)
+ else:box(x,y0,.06,w+.38,.46,.13,CP[0])
+ if step=='two':box(x,-.52,.035,w+.86,.62,.07,CP[1])
+ if step=='mat':
+  box(x,-.36,.135,w*.72,.32,.035,'c9ad74')
+  for i in range(4):box(x-w*.36+(i+.5)*w*.18,-.36,.155,.03,.30,.02,'a88a52')
+  u=x+w/2+.36;[bar([(u+k*.13,-.30,0),(u+k*.13,-.30,.24)],.03,.03,IRON) for k in (-1,1)];box(u,-.30,.17,.26,.02,.07,IRON)
+ if step=='pots':
+  for k in (-1,1):
+   u=x+k*(w/2+.40);turned(FLAT(u,-.34,0),[(0,0),(.14,0),(.20,.30),(.23,.33),(.23,.38),(0,.36)],'b0653a',12)
+   for i in range(7):a=i*tau/7;ball(u+.12*cos(a),-.34+.12*sin(a),.46+.09*(i%2),.105,pick(['5f7d45','6f8c4e','7f9a5a']))
+   ball(u,-.34,.62,.12,'6f8c4e');[ball(u+.13*cos(a),-.34+.13*sin(a),.62+.05*sin(a*2),.045,pick(['c8553a','f3efe2','d9a83c'])) for a in np.arange(0,tau,tau/6)]
+def strap(x,z,w):box(x,-.13,z,w,.04,.075,IRON)
+def plankleaf(x,w,h,c):planks(x,.05,w,h,c,-.07,5);ball(x+w*.35,-.14,1.05,.05,BRASS)
+def stableleaf(x,w,h,c):
+ """cut across the middle, so that the upper half stands open on a fine day"""
+ m=1.10;planks(x,.05,w,m-.05,c,-.07,4);planks(x,m+.06,w,h-m-.01,c,-.09,4);box(x,-.17,m+.02,w+.02,.20,.07,SH[0])
+ bar([(x-w*.40,-.125,.18),(x+w*.40,-.125,.96)],.09,.045,c[2],(0,1,0))
+ for z in (.17,.98,m+.17,h-.10):box(x,-.125,z,w-.05,.045,.10,c[2])
+ z=(m+h)/2+.05;box(x,-.14,z,.36,.04,.32,LIT);frame(x,z,.36,.32,.05,c[1],-.16,.06);box(x,-.17,z,.03,.03,.32,c[1]);box(x,-.17,z,.36,.03,.03,c[1]);ball(x+w*.38,-.17,.86,.045,BRASS)
+def panelleaf(x,w,h,c):
+ """a joiner's door: six raised panels, brass knocker and letter plate"""
+ box(x,-.05,.05+h/2,w,.08,h,SH[2])
+ for k in (-1,0,1):box(x+k*(w/2-.06),-.10,.05+h/2,.12,.06,h,c[0])
+ for z in (.14,.80,1.42,h-.02):box(x,-.10,z,w,.06,.15,c[0])
+ for k in (-1,1):
+  for a,b in ((.27,.68),(.92,1.30),(1.54,h-.14)):box(x+k*(w/4-.015),-.11,(a+b)/2,w/2-.24,.07,b-a,c[1])
+ ring(x,1.52,.055,.03,BRASS,-.17,12,.04);ball(x,-.17,1.60,.035,BRASS);box(x,-.15,.80,.24,.03,.055,BRASS);ball(x+w*.40,-.17,1.05,.05,BRASS)
+def glazedleaf(x,w,h,c):
+ """a shop door: glass above, two panels below, a brass bar to push"""
+ box(x,-.05,.05+h/2,w,.08,h,c[1]);z=1.50;q=w-.26;pane(x,z,q,.94,-.10,3,4,WT,.035);frame(x,z,q,.94,.06,c[2],-.13,.07)
+ for k in (-1,1):box(x+k*w*.22,-.11,.52,w*.34,.06,.62,c[2]);box(x+k*w*.22,-.14,.52,w*.24,.04,.48,c[0])
+ bar([(x-q/2,-.19,1.05),(x+q/2,-.19,1.05)],.045,.045,BRASS)
+def pairleaf(x,w,h,c):
+ """two narrow leaves with a ship's light in each"""
+ for k in (-1,1):
+  u=x+k*w/4;planks(u,.05,w/2-.02,h,c,-.07,3);disc(u,1.58,.12,LIT,-.13,.05);ring(u,1.58,.115,.04,IRON,-.15,16,.07);box(u,-.165,1.58,.24,.02,.025,IRON);box(u,-.165,1.58,.025,.02,.24,IRON)
+  for z in (.32,1.18,h-.12):strap(u,z,w/2-.07)
+  ball(x+k*.07,-.16,1.02,.04,BRASS)
+ box(x,-.12,.05+h/2,.04,.06,h,c[2])
+LEAVES=dict(plank=plankleaf,stable=stableleaf,panel=panelleaf,glazed=glazedleaf,pair=pairleaf)
 def stacks(p,x,y,h=.95,n=2):
  """white stacks with two slates leaning together, x, y in the frame of roof p"""
- z=p.height(1,min(1,abs(x)/p.r),y);t=p.height(1,0,0)+h
+ kind=next_chimney();z=p.height(1,min(1,abs(x)/p.r),y);t=p.height(1,0,0)+h
+ leaning=lambda u,v,e:[solid(*[[(u+q*.27,v+d,t+.10),(u+q*.33,v+d,t+.10),(u+q*.03,v+d,t+.52),(u-q*.03,v+d,t+.50)][::(q if d<0 else -q)] for d in (e,-e)],ap.red[1]) for q in (-1,1)]
+ if kind=='broad':   # one long stack along the ridge, its flues under a row of leaning slates
+  box(x,y,(z-.4+t)/2,.68,1.42,t-z+.4,W);box(x,y,z+.18,.78,1.52,.14,CP[1]);box(x,y,t-.24,.76,1.50,.09,CP[0]);box(x,y,t+.03,.84,1.58,.13,CP[0]);[leaning(x,y+v,.19) for v in (-.48,0,.48)];fx('smoke',x,y,t+.9,r=.3);return
+ if kind=='cowl':   # a single stack banded with dark stone, an iron cowl that turns its back to the sea wind
+  box(x,y,(z-.4+t)/2,.70,.74,t-z+.4,W);box(x,y,z+.18,.80,.84,.13,CP[1]);box(x,y,(z+t)/2+.12,.77,.81,.10,CP[0]);box(x,y,t+.03,.86,.90,.13,CP[0])
+  turned(FLAT(x,y,t+.08),[(.20,0),(.20,.08),(.14,.12),(.14,.42),(.19,.44),(.19,.50),(0,.50)],IRON,14);drift(x,y+.02,t+.56,.27,.31,.27,IRON);box(x,y-.02,t+.60,.50,.55,.05,IRON);bar([(x,y-.26,t+.78),(x,y-.52,t+.90)],.03,.20,IRON,(1,0,0));fx('smoke',x,y,t+1.0,r=.3);return
  for k in range(n):
   u=x+(k-(n-1)/2)*.66;box(u,y,(z-.3+t)/2,.60,.74,t-z+.3,W);box(u,y,t+.03,.72,.86,.12,CP[0]);box(u,y,z+.18,.68,.82,.12,CP[1])
   for q in (-1,1):solid(*[[(u+q*.27,y+e,t+.10),(u+q*.33,y+e,t+.10),(u+q*.03,y+e,t+.52),(u-q*.03,y+e,t+.50)][::(q if e<0 else -q)] for e in (.34,-.34)],ap.red[1])
@@ -145,13 +205,14 @@ def anchor(x,z,s=.5,c=IRON,y=-.12):
  """wall anchor: the iron tie of a warehouse, shaped as the harbour's sign"""
  bar([(x,y,z-s),(x,y,z+s)],.07,.07,c);box(x,y,z+s*.62,s*.8,.06,.07,c);ring(x,z+s*1.12,.07,.05,c,y,12,.06)
  pts=[(x+s*.62*sin(a),y,z-s*.42-s*.55*cos(a)) for a in np.linspace(-1.35,1.35,9)];bar(pts,.07,.07,c)
-def bigarch(x,w,h,cols=SH):
+def bigarch(x,w,h,cols=SH,seam=True):
  """ground-floor loading arch with a round stone head"""
  n=round(w/.19);r=w/2;z0=h-r*.62
  for i in range(n):
   u=x-r+(i+.5)*w/n;q=(u-x)/r;t=z0+r*.62*sqrt(max(0,1-q*q));box(u,-.05,t/2,w/n-.014,.08,t,pick(cols))
  for z in (.45,z0-.15):box(x,-.11,z,w-.06,.05,.11,IRON)
- box(x,-.11,h/2-.1,.05,.06,h-.3,'33241a');m=11
+ m=11
+ if seam:box(x,-.11,h/2-.1,.05,.06,h-.3,'33241a')
  for i in range(m):
   a,c=pi*i/m,pi*(i+.94)/m;P=lambda t,e:(x+(r+e)*cos(t),z0+(r*.62+e)*sin(t));q=[P(a,.02),P(a,.32),P(c,.32),P(c,.02)];solid(*[[(s,y,t) for s,t in q] for y in (.0,-.24)],pick(CP))
  for k in (-1,1):
@@ -160,12 +221,12 @@ def bigarch(x,w,h,cols=SH):
 def pal_warehouse_home():
  """Palfren · warehouse and home side by side: two stepped gables, a cart arch, the hoist over it"""
  b=(-3.4,3.4,-2.6,2.6);F=(.62,3.15);H=5.75
- lime_house(b,F,H,{'S':[(.75,0),(-2.75,1),(.75,1),(2.65,1)],'E':[-1.3,1.3],'N':[-2.4,-.8,.8,2.4],'W':[-1.3,1.3]},{'S':[(-2.95,-.45),(1.1,2.3)]},{'S':[(-1.7,1)]})
+ lime_house(b,F,H,{'S':[(.40,0),(-2.75,1),(.75,1),(2.65,1)],'E':[-1.3,1.3],'N':[-2.4,-.8,.8,2.4],'W':[-1.3,1.3]},{'S':[(-2.95,-.45),(1.1,2.3)]},{'S':[(-1.7,1)]})
  for q in (-1.7,1.7):
   c=(q-1.7,q+1.7,-2.6,2.6);p=slate_roof(c,H,0,1.35);t=p.height(1,0,0)
   if q>0:stacks(p,.75,1.1,.9)
   stepgable(c,'S',H,t,4,True,q<0);stepgable(c,'N',H,t,4)
- side(b,'S');bigarch(-1.7,2.0,2.55);shift(-1.7,0);hoist(H+2.08,F[1]+1.5);side(b,'S');housedoor(1.7);lantern(2.55,-.34,2.35);anchor(0,F[1]+1.35,.42);axis();box(0,0,H+.10,.5,5.0,.24,CP[1])
+ side(b,'S');bigarch(-1.7,2.0,2.55);shift(-1.7,0);hoist(H+2.08,F[1]+1.5);side(b,'S');housedoor(1.7);lantern(2.76,-.34,2.35);anchor(0,F[1]+1.35,.42);axis();box(0,0,H+.10,.5,5.0,.24,CP[1])
  side(b,'E');crates(-1.5,-.42,0,3,.52);finish()
 def pal_corner():
  """Palfren · corner house: a three-storey hoist tower on the corner, two lower wings with stepped gables"""
@@ -175,7 +236,7 @@ def pal_corner():
  p=slate_roof(w,HW,1,1.30);q=p.height(1,0,0);stacks(p,-.55,1.9,.9);stepgable(w,'E',HW,q,4);stepgable(w,'W',HW,q,4)
  p=slate_roof((-3.0,-.2,-3.0,1.6),HW,0,1.30);stepgable(v,'S',HW,q,4)
  p=slate_roof(t,HT,0,1.45);q=p.height(1,0,0);stepgable(t,'S',HT,q,5,True,True);stepgable(t,'N',HT,q,5)
- side(t,'S');hoist(HT+2.08,F[1]+1.42);side(t,'E');housedoor(-.8);lantern(.0,-.34,2.35);side(w,'E');anchor(.05,F[1]+1.35,.42);finish()
+ side(t,'S');hoist(HT+2.08,F[1]+1.42);side(t,'E');housedoor(-.8);lantern(.12,-.34,2.35);side(w,'E');anchor(.05,F[1]+1.35,.42);finish()
 def pal_merchant():
  """Palfren · merchant's house, broad side to the street: a stepped cross gable over the door, warm lamps, blue shutters"""
  b=(-3.5,3.5,-2.9,2.9);F=(.62,3.15);H=5.6
