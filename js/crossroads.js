@@ -46,7 +46,7 @@
         { label: 'ให้เขาหลบไปก่อน', run: c => { rep('village', 1, 'ช่วยผู้ถูกเกณฑ์หลบ'); rep('garrison', -2, 'ช่วยผู้ถูกเกณฑ์หลบ'); lean(c.g, 'village'); return ['คุณชี้ทางเก่าไปทางป่าให้ หนุ่มคนนั้นพยักหน้าเงียบ ๆ แล้วหายไป — ต่อไปคงต้องระวังทหารตรวจ'] } }
       ],
       fallback: c => { rep('garrison', 1, 'ผู้ถูกเกณฑ์ถูกรับตัวไป'); return ['หนุ่มคนนั้นถูกรับตัวไปเมื่อเช้า ไม่มีเสียงขัดขืน ไม่มีใครมาส่ง'] } },
-    { id: 'firstSick', icon: '🩺', title: 'ผู้ติดเชื้อรายแรก', towns: ['willowshore', 'deepcairn', 'thornwatch'], from: 'release', until: 'climax',   /* v98.1253 · S2 (Canon A7) — was 'mine': the knight of knightWatch was ill before the "first" case */ who: 'irene', cast: 'ชาวบ้านที่มีอาการรอยทมิฬ',
+    { id: 'firstSick', icon: '🩺', title: 'ผู้ติดเชื้อรายแรก', towns: ['willowshore', 'deepcairn', 'thornwatch'], from: 'release', until: 'climax',   /* v98.1253 · S2 (Canon A7) — was 'mine': the knight of knightWatch was ill before the "first" case */ who: null,   /* v98.1668 · was Irene's face: she is not in this scene (she speaks in the result of choice 2) */ cast: 'ชาวบ้านที่มีอาการรอยทมิฬ',
       when: (g, S, t) => inf(g, t) >= 1 && war(g) >= 3,
       text: 'ชายวัยกลางคนนั่งหลังโรงน้ำชา ตาขุ่นเหมือนมีควันดำลอยอยู่ข้างใน มือของเขาเย็นเฉียบ "เมื่อคืนข้าไปเก็บฟืนทางโพรงหินแล้วเจอสัตว์ตัวหนึ่ง… มันไม่ได้โจมตี มันแค่มองข้า" นี่คือรอยทมิฬ ระยะแรก',
       choices: [
@@ -229,6 +229,7 @@
       localeArt: { file: 'assets/generated-village/events/salt-haven-medicine-quay.webp', alt: 'รอกขนของ เกวียนยา และตราคลังที่ท่าฟาลเฟรน', line: 'เกรเวนชี้รอกหน้าโกดัง “หมุนรอกยกลังขึ้นเกวียน แล้วคนเฝ้าคลังก็ประทับตราตอนนับเสร็จ ยาที่ส่งไปจะได้ครบตามบัญชี”' },
       when: g => war(g) >= 3,
       text: 'ที่ท่าฟาลเฟรน เกรเวนชี้เกวียนสองเล่มที่บรรทุกยาและเกลือ "ของพวกนี้หมอไอรีนที่วิลโลว์ชอร์สั่งไว้ เตียงมีแล้ว แต่ยายังอยู่ฝั่งนี้" ทางตรงถูกด่านรั้งไว้ให้เกวียนของกองทัพผ่านก่อน "เส้นข้างไม่มีทหารคุม โจรชุก… จะคุ้มกันไปเอง จ้างคน หรือรู้ทางอ้อมก็บอกมา"',
+      textAt: { willowshore: 'เกรเวนยืนรอคุณหน้าเรือนพยาบาลที่วิลโลว์ชอร์พร้อมใบส่งของที่ยังไม่มีใครเซ็นรับ "ยาที่หมอไอรีนสั่งไว้ยังอยู่บนเกวียนสองเล่มที่ท่าฟาลเฟรน เตียงมีแล้ว แต่ยายังอยู่ฝั่งโน้น" ทางตรงถูกด่านรั้งไว้ให้เกวียนของกองทัพผ่านก่อน "เส้นข้างไม่มีทหารคุม โจรชุก… จะไปคุ้มกันมาเอง จ้างคน หรือรู้ทางอ้อมก็บอกมา"' },
       choices: [
         { label: 'คุ้มกันเกวียนยาไปเอง', run: c => { gold(c.S, 45); setf(c.g, 'caravan', 'escort'); setf(c.g, 'clinicMeds', 'ontime'); rep('merchants', 2, 'คุ้มกันเกวียนยา'); rep('village', 1, 'ส่งยาถึงเรือนพยาบาล'); lean(c.g, 'village'); return ['เกวียนถึงวิลโลว์ชอร์ตอนค่ำ หมอไอรีนเปิดลังยาเดี๋ยวนั้นและส่งคนวิ่งไปที่เตียงริมหน้าต่าง — เกรเวนนับส่วนของคุณเสร็จก่อนนับของตัวเองด้วยซ้ำ'] } },
         { label: 'จ้างทหารรับจ้างช่วยคุ้มกัน (−30 💰)', cost: 30, ok: (g, S) => need(S, 30), run: c => { gold(c.S, -30); setf(c.g, 'caravan', 'hired'); setf(c.g, 'clinicMeds', 'ontime'); rep('merchants', 1, 'จัดคุ้มกันเกวียนยา'); rep('garrison', 1, 'จ้างทหารรับจ้าง'); return ['เกวียนยาผ่านเส้นอันตรายโดยไม่เสียแรงของคุณ ไอรีนได้ยาทันเวลา — แต่ทหารรับจ้างขอแบ่งเกลือหนึ่งกระสอบเป็นค่าเหนื่อย'] } },
@@ -243,12 +244,12 @@
         { label: 'ร่วมหุ้นกับเกรเวน (+50 💰)', run: c => { gold(c.S, 50); setf(c.g, 'gravenWay', 'partner'); bump(c.g, 'greed'); rep('merchants', 2, 'ร่วมหุ้นผู้ค้าสงคราม'); rep('village', -2, 'ร่วมหุ้นผู้ค้าสงคราม'); return ['กำไรเข้ามาง่ายเกินไปจนรู้สึกผิดปกติ — เมื่อคุณเดินผ่านแผงเปล่า เงาของคุณยาวกว่าเงาของเกวียนข้าง ๆ'] } },
         { label: 'แจ้งผู้ตรวจการเสบียงให้ตรวจโกดัง', run: c => { setf(c.g, 'gravenWay', 'expose'); rep('crown', 2, 'เปิดโปงโกดังกักตุน'); rep('supply', 1, 'เปิดโปงโกดังกักตุน'); rep('merchants', -3, 'เปิดโปงเกรเวน'); lean(c.g, 'crown'); return ['ทหารตรวจโกดังตอนรุ่งสาง ข้าวถูกยึดไปแจกครึ่งหนึ่ง เกรเวนไม่ได้ถูกจับ แต่เขาไม่ทักทายคุณอีกในตลาด'] } }
       ],
-      fallback: c => { setf(c.g, 'gravenWay', 'partner'); bump(c.g, 'greed'); return ['เกรเวนขายข้าวในโกดังตอนราคาสูงสุด — ตลาดโวยแต่ไม่มีใครมีเรี่ยวแรงทำอะไร']; } },
+      fallback: c => { setf(c.g, 'gravenWay', 'none'); return ['เกรเวนขายข้าวในโกดังตอนราคาสูงสุด — ตลาดโวยแต่ไม่มีใครมีเรี่ยวแรงทำอะไร']; } },
     { id: 'farmLabor', icon: '🌾', title: 'ไร่ขาดแรง', towns: ['fernvale'], from: 'signs', until: 'release', who: 'oren', cast: 'ผู้ใหญ่บ้านโอเรน',
       when: g => war(g) >= 2,
       text: 'โอเรนยืนที่หัวไร่ถือรายชื่อที่ทหารทิ้งไว้ "เกณฑ์ไปเก้าคนจากหมู่บ้านเรา… ข้าวสาลียังไม่ได้เกี่ยวครึ่งเลย" เขาไม่ได้ขออะไรตรง ๆ แต่มองคุณนานกว่าปกติ "ทหารรับปากว่าจะไม่แตะคนในบ้านเจ้ากับคนที่ช่วยหมู่บ้านมาตลอด… แต่ไร่เจ้าจะไม่มีใครช่วยเหมือนกัน"',
       choices: [
-        { label: 'ลงไร่ช่วยเก็บเกี่ยวสามวัน', run: c => { c.ctx.passTime?.(24); gold(c.S, 10); setf(c.g, 'farmWay', 'help'); bump(c.g, 'bond_fernvale'); rep('village', 2, 'ช่วยเก็บเกี่ยวยามขาดแรง'); lean(c.g, 'village'); return ['มือพองแต่ไร่เก็บทันก่อนฝน แม่ยืนมองจากหน้าบ้านแล้วหัวเราะเบา ๆ "เหมือนตอนเด็ก…" คนหนึ่งในหมู่บ้านทิ้งผลแอปเปิลสุกไว้ให้หนึ่งตะกร้า'] } },
+        { label: 'ลงไร่ช่วยเก็บเกี่ยวหนึ่งวันเต็ม', run: c => { c.ctx.passTime?.(24); gold(c.S, 10); setf(c.g, 'farmWay', 'help'); bump(c.g, 'bond_fernvale'); rep('village', 2, 'ช่วยเก็บเกี่ยวยามขาดแรง'); lean(c.g, 'village'); return ['มือพองแต่ไร่เก็บทันก่อนฝน แม่ยืนมองจากหน้าบ้านแล้วหัวเราะเบา ๆ "เหมือนตอนเด็ก…" คนหนึ่งในหมู่บ้านทิ้งผลแอปเปิลสุกไว้ให้หนึ่งตะกร้า'] } },
         { label: 'จ้างคนงานจากบรู๊คเมียร์ (−30 💰)', cost: 30, ok: (g, S) => need(S, 30), run: c => { gold(c.S, -30); setf(c.g, 'farmWay', 'hire'); rep('village', 1, 'จ้างคนมาเก็บเกี่ยว'); rep('merchants', 1, 'จ้างคนงานจากบรู๊คเมียร์'); return ['คนงานจากบรู๊คเมียร์มาถึงเช้าวันรุ่งขึ้นพร้อมเคียวของตัวเอง ไร่เก็บทัน แต่ชาวบ้านบางคนกระซิบว่า "เงินซื้อแรงได้ ซื้อใจไม่ได้"'] } },
         { label: 'ขอให้โอเรนต่อรองลดโควตาเกณฑ์กับทหาร', run: c => { setf(c.g, 'farmWay', 'bargain'); rep('village', 2, 'ช่วยโอเรนต่อรองโควตาเกณฑ์'); rep('crown', -1, 'ต่อรองลดโควตาเกณฑ์'); lean(c.g, 'village'); return ['ทหารตกลงลดโควตาไปสามคนโดยบ่นว่า "สงครามไม่รอใคร" โอเรนจับมือคุณแน่น "สามคนก็คือสามบ้านที่ยังมีพ่อ"'] } }
       ],
@@ -270,12 +271,12 @@
       choices: [
         { label: 'ให้กองทัพตามที่ขอ', run: c => { setf(c.g, 'granary', 'give'); rep('crown', 2, 'ให้ข้าวจากยุ้งฉาง'); rep('garrison', 1, 'ให้ข้าวจากยุ้งฉาง'); rep('village', -2, 'ยุ้งฉางพร่อง'); lean(c.g, 'crown'); return ['ทหารยกกระสอบขึ้นเกวียนอย่างเรียบร้อย ไม่มีใครถูกขู่ แต่ชาวบ้านเดินกลับบ้านเงียบ ๆ เหมือนคนเพิ่งจ่ายสิ่งที่ไม่เคยสัญญา'] } },
         { label: 'ซ่อนส่วนหนึ่งไว้ใต้ลานนวดข้าว', run: c => { setf(c.g, 'granary', 'hide'); rep('village', 3, 'ซ่อนข้าวไว้ให้ชาวบ้าน'); rep('crown', -2, 'ซ่อนข้าวจากทหาร'); lean(c.g, 'village'); return ['คืนนั้นทั้งหมู่บ้านหิ้วกระสอบเข้าไปในหลุมใต้ลานนวดโดยไม่มีใครพูดสักคำ — ทหารตรวจนับแล้วได้ตามจำนวนที่ "แจ้ง" ไม่มีใครรู้ว่าตัวเลขมาจากไหน'] } },
-        { label: 'ขอแบ่งครึ่งตามข้อเสนอของโอเรน', run: c => { setf(c.g, 'granary', 'half'); rep('crown', 1, 'แบ่งข้าวครึ่งหนึ่ง'); rep('village', 1, 'แบ่งข้าวครึ่งหนึ่ง'); return ['ทหารต่อรองอยู่นาน ก่อนจะตกลงเอาไปครึ่งหนึ่งโดยเซ็นใบรับของจริง — ไม่ถูกใจใครทั้งคู่ แต่ไม่มีใครโกรธ'] } }
+        { label: 'ขอลดเหลือครึ่งหนึ่งของที่ขอ ตามข้อเสนอของโอเรน', run: c => { setf(c.g, 'granary', 'half'); rep('crown', 1, 'แบ่งข้าวครึ่งหนึ่ง'); rep('village', 1, 'แบ่งข้าวครึ่งหนึ่ง'); return ['ทหารต่อรองอยู่นาน ก่อนจะยอมเอาไปแค่ครึ่งเดียวของที่ขอ แล้วเซ็นใบรับของจริง — ไม่ถูกใจใครทั้งคู่ แต่ไม่มีใครโกรธ'] } }
       ],
       fallback: c => { setf(c.g, 'granary', 'give'); rep('village', -1, 'ทหารเอาข้าวจากยุ้งฉางเอง'); return ['ทหารเอาข้าวจากยุ้งฉางไปตามจำนวนที่เขียนไว้โดยไม่รอใคร — โอเรนต้องไปเซ็นรับทราบทีหลัง']; } },
-    { id: 'leafBeetle', icon: '🪲', title: 'ด้วงกินใบ', towns: ['fernvale'], from: 'mine', until: 'climax', who: 'oren', cast: 'ชาวไร่ที่เฟิร์นเวล',
+    { id: 'leafBeetle', icon: '🪲', title: 'ด้วงกินใบ', towns: ['fernvale'], from: 'mine', until: 'climax', who: 'oren', cast: 'ผู้ใหญ่บ้านโอเรนกับชาวไร่',
       when: g => inf(g, 'fernvale') >= 1,
-      text: 'ใบสาลีขอบดำเหมือนถูกไฟลวก หลังใบมีด้วงตัวโตผิดปกติเกาะเป็นกลุ่ม ผิวมีเงาม่วงจาง ๆ "ปีก่อนไม่เคยเจอแบบนี้" ชาวไร่ถือมันขึ้นมาบนฝ่ามือแล้วมันกัดไม่ปล่อย "ตัวเล็กนะ… แต่ข้ากลัวว่ามันเป็นอย่างเดียวกับที่คนข้างล่างเหมืองพูดถึง"',
+      text: 'ใบสาลีขอบดำเหมือนถูกไฟลวก หลังใบมีด้วงตัวโตผิดปกติเกาะเป็นกลุ่ม ผิวมีเงาม่วงจาง ๆ "ปีก่อนไม่เคยเจอแบบนี้" โอเรนถือมันขึ้นมาบนฝ่ามือแล้วมันกัดไม่ปล่อย "ตัวเล็กนะ… แต่ข้ากลัวว่ามันเป็นอย่างเดียวกับที่คนข้างล่างเหมืองพูดถึง"',
       choices: [
         { label: 'กำจัดด้วงด้วยกำลังก่อนลามไร่', run: c => { setf(c.g, 'beetle', 'killed'); bump(c.g, 'mineInfo'); rep('village', 2, 'กำจัดด้วงกินใบ'); return ['ด้วงตัวสุดท้ายถูกเหยียบแหลกเสียงเหมือนแก้วแตก ไร่รอดทั้งแปลง แต่เศษซากของมันยังมีเงาม่วงอยู่นานกว่าที่ควร'] } },
         { label: 'ใช้สมุนไพรลดอาการใบ', run: c => { setf(c.g, 'beetle', 'treated'); bump(c.g, 'mineInfo'); rep('village', 2, 'รักษาไร่จากด้วง'); lean(c.g, 'village'); return ['น้ำสมุนไพรทำให้ใบฟื้นภายในสองวัน ด้วงทิ้งตัวร่วงลงดินเหมือนง่วงนอน — ไอรีนที่ผ่านมาเห็นเข้าแล้วจดอะไรบางอย่างลงสมุด'] } },
@@ -301,7 +302,7 @@
         { label: 'รับฟังคำสารภาพแบบนักบวช', ok: jobOnly('นักบวช', 'cleric'), run: c => { setf(c.g, 'priestChant', 'heard'); bump(c.g, 'faithHeard'); rep('north', 2, 'รับฟังนักบวชที่ถูกคุมตัวแบบนักบวช'); return ['คุณไม่ซักไซ้ — นั่งฟังเขาเหมือนที่คุณเคยฟังคนมาสารภาพ เขาสวดบทที่ไม่ได้จดไว้ในสมุดใคร และบอกว่าเมื่อคืนก่อนถูกคุมตัว เขาเห็นแสงบนเนินเหนือด่านขยับตามเสียงสวดของทหารทั้งสองฝั่ง ไม่ใช่ตามเสียงสวดของเขา', '✦ ได้บทสวดและคำให้การครบกว่าทางอื่น'] } }
       ],
       fallback: c => { setf(c.g, 'priestChant', 'left'); return ['ทหารย้ายนักบวชไปที่อื่นก่อนรุ่งสาง — เหลือแค่ฟางเปียกชื้นและกลิ่นธูปจาง ๆ ในห้องที่เคยขัง']; } },
-    { id: 'godAnswers', icon: '🌿', title: 'เทพตอบอย่างไร', towns: ['vinehollow', 'thornwatch'], from: 'chase', until: 'climax', who: 'hugo', cast: 'ฮิวโก้ที่ศาลริมบ่อน้ำร้อน',
+    { id: 'godAnswers', icon: '🌿', title: 'เทพตอบอย่างไร', towns: ['vinehollow'], from: 'chase', until: 'climax', who: 'hugo', cast: 'ฮิวโก้ที่ศาลริมบ่อน้ำร้อน',
       when: g => !!flag(g, 'faithView') && flag(g, 'faithView') !== 'none',
       text: 'ฮิวโก้นั่งอยู่หน้าศาลตอนพลบค่ำ มองดวงจันทร์สีม่วงขึ้นเหนือไร่องุ่น "ข้าเริ่มคิดว่าเทพไม่ตอบเป็นคำ… ป่าเปลี่ยนสี น้ำร้อนบางวันเย็น จันทร์ม่วงเต็มทุกครั้งที่คนแถวนี้ทะเลาะกัน และบางอย่างที่เคยเรียบกลับบิดเบี้ยว" เขาตบพื้นข้างตัว "นั่งสิ ลองฟังดู"',
       choices: [
@@ -319,16 +320,17 @@
         { label: 'ชี้นำความศรัทธาไปช่วยคนเจ็บในค่าย', run: c => { setf(c.g, 'manGod', 'guide'); bump(c.g, 'infectedHelped'); rep('village', 2, 'ชี้นำศรัทธาไปช่วยคนเจ็บ'); rep('temple', 1, 'ชี้นำศรัทธาไปช่วยคนเจ็บ'); lean(c.g, 'village'); return ['คุณชี้ไปที่เต็นท์พยาบาลแทนท้องฟ้า — คนทยอยลุกไปช่วยกันยกผ้าห่มและน้ำ แสงเหนือค่ายค่อย ๆ ลดความสูงลงมาเหลือแค่เปลวเทียนเล็ก ๆ ที่ลอยอยู่ใกล้พื้น'] } }
       ],
       fallback: c => { setf(c.g, 'manGod', 'grow'); return ['ไม่มีใครหยุดมัน — เสียงสวดทั้งค่ายก่อรูปแสงที่สูงขึ้นทุกคืน ทหารบางคนเริ่มเรียกมันว่า "ท่านผู้ฟัง" โดยไม่มีใครรู้ว่าเริ่มเรียกตั้งแต่เมื่อไหร่']; } },
-    { id: 'dragonTale', icon: '🐉', title: 'เรื่องเล่ามังกรไฟดำ', towns: ['haven', 'vinehollow', 'thornwatch'], from: 'signs', until: 'chase', who: null, cast: 'ลูกเรือเฒ่าที่ท่าเรือ',
+    { id: 'dragonTale', icon: '🐉', title: 'เรื่องเล่ามังกรไฟดำ', towns: ['haven', 'vinehollow', 'thornwatch'], from: 'signs', until: 'chase', who: null, cast: 'ลูกเรือเฒ่า',
       when: g => war(g) >= 2,
       text: 'ลูกเรือเฒ่าเล่าเสียงแผ่วริมกองไฟที่ท่าเรือ "ใต้ภูเขาไฟทางใต้มีมังกรหลับอยู่ ตัวสีดำ ไฟในท้องไม่เคยดับ… เก่ากว่าอาณาจักรทุกแห่งที่เจ้าเคยได้ยินชื่อ ผู้เฒ่าบอกว่าเป็นหนึ่งในสัตว์ปฐมกาลที่เกิดพร้อมโลก" เขาถุยน้ำลายลงกองไฟ "หรือเป็นแค่นิทานเรือ ข้าก็ไม่เคยเห็นกับตา"',
+      textAt: { vinehollow: 'ลูกเรือเฒ่าที่ขึ้นฝั่งมาไกลจากทะเลเล่าเสียงแผ่วข้างเตาไฟโรงเตี๊ยม "ใต้ภูเขาไฟทางใต้มีมังกรหลับอยู่ ตัวสีดำ ไฟในท้องไม่เคยดับ… เก่ากว่าอาณาจักรทุกแห่งที่เจ้าเคยได้ยินชื่อ ผู้เฒ่าบอกว่าเป็นหนึ่งในสัตว์ปฐมกาลที่เกิดพร้อมโลก" เขาเขี่ยถ่านในเตา "หรือเป็นแค่นิทานเรือ ข้าก็ไม่เคยเห็นกับตา"', thornwatch: 'ลูกเรือเฒ่าที่ขึ้นฝั่งมาไกลจากทะเลเล่าเสียงแผ่วข้างเตาไฟโรงเตี๊ยม "ใต้ภูเขาไฟทางใต้มีมังกรหลับอยู่ ตัวสีดำ ไฟในท้องไม่เคยดับ… เก่ากว่าอาณาจักรทุกแห่งที่เจ้าเคยได้ยินชื่อ ผู้เฒ่าบอกว่าเป็นหนึ่งในสัตว์ปฐมกาลที่เกิดพร้อมโลก" เขาเขี่ยถ่านในเตา "หรือเป็นแค่นิทานเรือ ข้าก็ไม่เคยเห็นกับตา"' },
       choices: [
         { label: 'จดเรื่องเล่าไว้และถามรายละเอียด', run: c => { setf(c.g, 'dragonLore', 2); rep('guild', 1, 'จดตำนานจากลูกเรือ'); return ['คุณจดคำของเขาลงสมุด: เกล็ดดำร้อน หลับนานนับร้อยปี ตื่นเมื่อความร้อนใต้ดินแรงเกินพอดี — ลูกเรือบอกชื่อที่คนเรียกมัน แต่เสียงลมกลบจนคุณจดไม่ทัน'] } },
         { label: 'ซื้อเรื่องเล่ากับแผนที่เก่าของเขา (−15 💰)', cost: 15, ok: (g, S) => need(S, 15), run: c => { gold(c.S, -15); setf(c.g, 'dragonLore', 2); setf(c.g, 'dragonMap', true); return ['แผนที่หนังเก่าขาดแต่ยังเห็นเส้นทางผ่านเนินเถ้าทางใต้ มีวงกลมสีแดงจางที่ปล่องภูเขาไฟกลางเกาะ — ข้างวงมีตัวอักษรที่คุณอ่านไม่ออก']; } },
         { label: 'หัวเราะว่าเป็นนิทานเรือ', run: c => { setf(c.g, 'dragonLore', 1); return ['ลูกเรือหัวเราะตามแล้วดื่มรอบถัดไป — แต่หัวเราะของเขาจบเร็วกว่าของคุณ และเขาหันไปมองทางใต้ตอนที่ไม่มีใครมอง']; } }
       ],
       fallback: c => { setf(c.g, 'dragonLore', 1); return ['เรื่องมังกรไฟดำกลายเป็นนิทานปากต่อปากในท่าเรือ — ใครเล่าก็แต่งเพิ่มเอง จนไม่เหลือส่วนที่เป็นเรื่องจริงให้แยก']; } },
-    { id: 'dragonAsh', icon: '🌋', title: 'เถ้าดำเหนือไร่องุ่น', towns: ['vinehollow', 'haven'], from: 'chase', until: 'climax', who: null, cast: 'ชาวไร่องุ่นที่ไวน์ฮอลโลว์',
+    { id: 'dragonAsh', icon: '🌋', title: 'เถ้าดำเหนือไร่องุ่น', towns: ['vinehollow'], from: 'chase', until: 'climax', who: null, cast: 'ชาวไร่องุ่นที่ไวน์ฮอลโลว์',
       when: g => war(g) >= 3,
       text: 'เถ้าสีดำละเอียดตกบนใบองุ่นตั้งแต่เช้า น้ำพุร้อนที่เคยอุ่นพอดีกลายเป็นร้อนจนลวกมือ และสัตว์ในไร่เริ่มวิ่งขึ้นเหนือเป็นฝูง ชาวไร่ชี้ไปทางใต้ที่ขอบฟ้าแดงจาง ๆ "ภูเขาไฟพึมพำมาสามสัปดาห์แล้ว คนแก่บอกว่ามัน…ขยับตัว"',
       choices: [
@@ -416,7 +418,7 @@
       when: g => war(g) >= 2,
       text: 'แอนนายืนกลางทุ่งข้าวสาลีที่สุกเต็มที่ "คนรับจ้างเกี่ยวข้าวของเราไปกับใบเรียกพลครึ่งหนึ่ง อีกครึ่งเกี่ยวไม่ทันก่อนฝน" ลมพัดรวงข้าวเอนไปทางเดียวกันหมด',
       choices: [
-        { label: 'ลงทุ่งช่วยเกี่ยวสองวัน', run: c => { c.ctx.passTime?.(16); gold(c.S, 8); setf(c.g, 'brookWay', 'help'); rep('village', 2, 'ช่วยบรู๊คเมียร์เกี่ยวข้าว'); lean(c.g, 'village'); return ['มือพองแต่ข้าวเข้ายุ้งทันฝนแรก — แอนนาแบ่งค่าแรงให้แม้คุณไม่ได้ขอ', '✦ +8 💰'] } },
+        { label: 'ลงทุ่งช่วยเกี่ยวจนข้ามคืน', run: c => { c.ctx.passTime?.(16); gold(c.S, 8); setf(c.g, 'brookWay', 'help'); rep('village', 2, 'ช่วยบรู๊คเมียร์เกี่ยวข้าว'); lean(c.g, 'village'); return ['มือพองแต่ข้าวเข้ายุ้งทันฝนแรก — แอนนาแบ่งค่าแรงให้แม้คุณไม่ได้ขอ', '✦ +8 💰'] } },
         { label: 'ชวนคนเฟิร์นเวลมาช่วยแลกเมล็ดพันธุ์', run: c => { setf(c.g, 'brookWay', 'trade'); bump(c.g, 'bond_fernvale'); rep('village', 1, 'เชื่อมบรู๊คเมียร์กับเฟิร์นเวล'); return ['โอเรนส่งคนมาหกคน แลกกับเมล็ดสาลีพันธุ์ดีของบรู๊คเมียร์ — สองหมู่บ้านคุ้นกันมากขึ้น'] } },
         { label: 'แนะให้ขายข้าวที่ยังไม่เกี่ยวให้ฝ่ายเสบียงไปเกี่ยวเอง', run: c => { gold(c.S, 5); setf(c.g, 'brookWay', 'army'); rep('crown', 1, 'ส่งข้าวบรู๊คเมียร์ให้ฝ่ายเสบียง'); rep('village', -1, 'ข้าวบรู๊คเมียร์ไปกองทัพ'); return ['ทหารฝ่ายเสบียงเกี่ยวเร็ว แต่ไม่เหลือข้าวไว้ในหมู่บ้าน — แอนนาไม่พูดอะไร'] } }
       ],
@@ -710,10 +712,30 @@
   };
   /* MECH ผูกเข้ากับทางเลือก: win:'run' = ใช้ผลเดิม */
   for (const e of EVENTS) for (const [i, m] of Object.entries(MECH[e.id] || {})) if (e.choices[+i]) e.choices[+i].mech = m;
+  /* v98.1668 · a window that closes tells its fallback only to a player the scene could have reached. Without the need below it is skipped in silence —
+     before this a mage heard Irene say "I saw you stand at the door and leave" about the cleric's day, and Mip was "quieter than usual" after it had run away. */
+  const held = g => !!flag(g, 'mipJoined') && !flag(g, 'finaleRelease');
+  const NEEDS = {
+    jobWatch: g => jobIs(g, 'warrior', 'guardian'), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
+    n9Ask: g => num(flag(g, 'vaelari')) >= 3, n9Mine: g => !!flag(g, 'n9Asked'), n9Shrine: g => !!flag(g, 'n9Asked'), n9Swamp: g => !!flag(g, 'n9Asked'),
+    supplyLedger: g => !!flag(g, 'r1Ledger'), lightNews: g => num(flag(g, 'cr_lightPass')) >= 1, sickRefugee: g => num(flag(g, 'campHelped')) >= 1,
+    languageLeaf: g => num(flag(g, 'ruinStudy')) >= 1, corvinInvite: held, moonRite: held
+  };
+  /* v98.1668 · which scene comes first when several wait in one town (one a day). The list order starved the scenes that were added last: the ends of Graven's line, the class scenes and the
+     inscriptions almost never opened. Now: 1 the first sick man (others speak of him) · 2 scenes that continue an earlier choice, carry evidence for the endings, or belong to a companion / a class · 3 the rest.
+     Inside a group the window that closes sooner goes first, then the list order. */
+  const FIRST = new Set(['convoy', 'prisonerLedger', 'boudilList', 'knightWatch', 'lightPass', 'corvinInvite', 'armor', 'languageLeaf', 'gravenPartner', 'gravenCart', 'supplyLedger', 'gravenWar', 'gusOrders', 'darrenArmor', 'lightNews', 'shadowTrail',
+    'rangersMeet', 'scent', 'moonRite', 'dragonName', 'dragonWell', 'n9Ask', 'n9Mine', 'n9Shrine', 'n9Swamp', 'jobWatch', 'jobHunt', 'jobMagus', 'jobWarden', 'jobEye']);
+  const stageAt = id => { const i = (MS()?.STAGES || []).findIndex(x => x.id === id); return i < 0 ? 99 : i };
+  const rank = e => (e.id === 'firstSick' ? 0 : FIRST.has(e.id) || e.companion ? 1 : 2) * 100 + stageAt(e.until);
+  const textOf = (e, town) => e.textAt?.[town] || e.text;   /* v98.1668 · the same scene told for the town it opens in */
   const mechOf = (e, i) => e.choices[i]?.mech || null;
   const modeOf = m => m ? (m.fight ? 'fight' : m.check ? 'check' : m.need ? 'need' : '') : '';
   /* ข้อความบนปุ่ม: ⚔ ต่อสู้ · 🎲 โอกาส % (สเตตัส) · 🎒 ใช้ของ */
-  function hint(g, S, e, i) { const m = mechOf(e, i); if (!m) return ''; if (m.fight) return '⚔ ต่อสู้ ' + (m.fight.obj ? '(' + ({ defend: 'ป้องกัน', escape: 'ฝ่าวงล้อม', leader: 'ล้มหัวหน้า' })[m.fight.obj.split(':')[0]] + ')' : ''); if (m.check) return '🎲 ' + chanceOf(g, S, m.check) + '% (' + STAT_NAME[m.check.stat] + (m.check.failFight ? ' · พลาด = สู้' : '') + ')'; if (m.need) return '🎒 ใช้ ' + needText(m.need); return '' }
+  function mechHint(g, S, e, i) { const m = mechOf(e, i); if (!m) return ''; if (m.fight) return '⚔ ต่อสู้ ' + (m.fight.obj ? '(' + ({ defend: 'ป้องกัน', escape: 'ฝ่าวงล้อม', leader: 'ล้มหัวหน้า' })[m.fight.obj.split(':')[0]] + ')' : ''); if (m.check) return '🎲 ' + chanceOf(g, S, m.check) + '% (' + STAT_NAME[m.check.stat] + (m.check.failFight ? ' · พลาด = สู้' : '') + ')'; if (m.need) return '🎒 ใช้ ' + needText(m.need); return '' }
+  /* v98.1668 · the hours a choice takes are part of its price: shown on the choice unless the label already says it */
+  const hoursOf = (e, i) => { const m = /passTime\?\.\((\d+)\)/.exec(String(e.choices[i]?.run || '')); return m ? +m[1] : 0 };
+  function hint(g, S, e, i) { const h = hoursOf(e, i), told = /ชม\.|เสียหนึ่งวัน/.test(e.choices[i]?.label || ''); return [mechHint(g, S, e, i), h && !told ? '⌛ ' + h + ' ชม.' : ''].filter(Boolean).join(' · ') }
 
   const byId = Object.fromEntries(EVENTS.map(e => [e.id, e]));
 
@@ -722,8 +744,8 @@
   const done = (g, id) => flag(g, key(id)) !== undefined;
   const day = g => num(g.day, 1);
   const eligible = (g, S, town, e) => !done(g, e.id) && at(g, e.from) && (!e.until || !past(g, e.until)) && (!e.towns || e.towns.includes(town)) && (!e.when || !!e.when(g, S, town));
-  /* วันละไม่เกิน 1 อีเวนต์ · เรียงตามลำดับในรายการ */
-  function pick(g, S, town) { if (!MS() || !g) return null; if (num(flag(g, 'crDay')) === day(g)) return null; return EVENTS.find(e => eligible(g, S, town, e)) || null }
+  /* วันละไม่เกิน 1 อีเวนต์ · เรียงตาม rank แล้วตามลำดับในรายการ */
+  function pick(g, S, town) { if (!MS() || !g) return null; if (num(flag(g, 'crDay')) === day(g)) return null; let best = null; for (const e of EVENTS) if (eligible(g, S, town, e) && (!best || rank(e) < rank(best))) best = e; return best }
   function record(g, e, i, label) { setf(g, key(e.id), i); setf(g, 'crDay', day(g)); try { T()?.log(g, 'cr.' + e.id, e.icon + ' ' + e.title + ' — ' + label) } catch (er) { } }
   /* ขั้น 1: ตรวจเงื่อนไข/ใช้ของ/ทอย — ถ้าต้องสู้คืน pending (ผู้เรียกเปิดสนามรบแล้วเรียก settle) */
   const modeLabel = { win: ' (ชนะ)', lose: ' (แพ้)', flee: ' (หนี)' };
@@ -755,6 +777,7 @@
     for (const e of EVENTS) {
       if (done(g, e.id) || !e.until || !past(g, e.until) || !at(g, e.from)) continue;
       if (e.companion && !inParty(S, e.companion)) { setf(g, key(e.id), 'skip'); continue }
+      if (NEEDS[e.id] && !NEEDS[e.id](g)) { setf(g, key(e.id), 'skip'); continue }
       if (e.when && !e.when(g, S, null) && !e.fallback) { setf(g, key(e.id), 'skip'); continue }
       const lines = e.fallback ? (e.fallback({ g, S, ctx: {} }) || []) : [];
       setf(g, key(e.id), 'fb'); try { T()?.log(g, 'cr.' + e.id, e.icon + ' ' + e.title + ' — ไม่ได้ตัดสินใจ: ' + (lines[0] || 'เรื่องผ่านไปเอง')) } catch (er) { }
@@ -794,7 +817,7 @@
     }
     return out;
   }
-  const api = { voices, why, MECH, STAT_NAME, chanceOf, statOf, hint, modeOf, needWhy, begin, settle, EVENTS, byId, pick, resolve, expire, leans, done, mayaHeld, eligible };
+  const api = { NEEDS, textOf, hoursOf, voices, why, MECH, STAT_NAME, chanceOf, statOf, hint, modeOf, needWhy, begin, settle, EVENTS, byId, pick, resolve, expire, leans, done, mayaHeld, eligible };
   root.Crossroads = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

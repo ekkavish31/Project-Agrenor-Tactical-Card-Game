@@ -125,6 +125,7 @@ for (const e of EVENTS) {
       /* the real path: the window closes (one stage past `until`) → Crossroads.expire. Other crossroads are marked done so only this one fires. */
       if (!e.until) { r.dead = true; r.lines = []; er.outs.push(r); rows.push({ e, ...r }); continue }
       const next = STAGES[idx(e.until) + 1] || 'end'; g = stock(gAt(next)); for (const x of CR.EVENTS) if (x !== e) M.set(g, 'cr_' + x.id, 'skip');
+      if (!XS.reach(CR, M, e, g)) errs.push(e.id + '#fb: XS.reach does not meet Crossroads.NEEDS');
       const f0 = XS.flagsOf(g), L0 = CR.leans(g), orig = e.fallback; let fbLines = null; if (orig) e.fallback = c => (fbLines = orig(c));
       let news = []; try { news = CR.expire(g, S) } catch (x) { errs.push(e.id + '#fb: ' + x.message) } finally { e.fallback = orig }
       r.news = news; lines = fbLines || []; r.stageAt = next; r.flags = XS.diff(f0, XS.flagsOf(g)); r.kind = XS.leanKind(L0, CR.leans(g)); r.crv = M.flag(g, 'cr_' + e.id);
@@ -203,7 +204,7 @@ for (const e of EVENTS) {
   if (e.who) {
     const c = castOf(e.who), p = P[e.who];
     if (!c && !p && e.who !== 'sib') find(e, '✗', 4, 'who-missing', `who '${e.who}' ไม่มีใน StoryCast.CAST / VillageLife.P`);
-    let face = null; try { face = SC.face(e.who) } catch (x) { } if (!face?.src || !fs.existsSync(path.join(ROOT, face.src))) find(e, '⚠', 4, 'face', `who '${e.who}' ไม่มีภาพหน้า (${face?.src || 'StoryCast.face ไม่คืนภาพ'})`);
+    let face = null; try { face = SC.face(e.who) } catch (x) { } if (!face?.src || (fs.existsSync(path.join(ROOT, 'assets')) && !fs.existsSync(path.join(ROOT, face.src)))) find(e, '⚠', 4, 'face', `who '${e.who}' ไม่มีภาพหน้า (${face?.src || 'StoryCast.face ไม่คืนภาพ'})`);
     if (c && c.from && idx(c.from) > idx(stage)) find(e, '✗', 4, 'cast-from', `${c.n} เข้าเรื่องที่ช่วง ${c.from} แต่หน้าต่างเปิดตั้งแต่ ${stage}`);
     const home = c?.town || (p ? (e.companion === e.who ? null : p.from || 'fernvale') : null);
     for (const t of towns) if (home && t !== home && !mentions(e.who, scene)) g4.push(t);

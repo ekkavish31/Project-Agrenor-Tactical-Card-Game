@@ -944,7 +944,7 @@
     const sibSays = (() => { try { return (C.voices?.(g, S, e) || []).filter(v => v.who === 'sib') } catch (x) { return [] } })();   /* the sibling says it in the talk; companions answer with their faces (js/crossroads-likes.js) */
     const place = { town: id, event: e.id }, who = e.who || null;
     const v = await askScene(e.icon + ' ' + e.title, { ctx: place, bg: e.localeArt?.file, card: { kicker: LK?.big(e) ? 'เรื่องนี้จะเปลี่ยนเส้นทาง' : e.cast || '', title: e.title }, who, mood: who ? e.mood || window.StoryCast?.mood?.(e.text) : null,
-      lines: [{ who: null, text: e.text }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: 'จะทำอย่างไร',
+      lines: [{ who: null, text: C.textOf(e, id) }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: 'จะทำอย่างไร',
       options: [...e.choices.map((c, i) => ({ label: c.label, hint: C.hint(g, S, e, i) || '', why: C.why(g, S, e, i) || '', disabled: !!C.why(g, S, e, i), value: i, marks: LK ? LK.of(S, e, i).map(x => ({ key: x.key, name: x.name, d: x.d, mark: x.mark, why: x.why, pos: LK.FACE[x.key] })) : [] })), { label: 'ขอคิดดูก่อน', value: -1, quiet: true }] });
     if (v == null || v < 0) return;
     const L0 = (() => { try { return { ...C.leans(g) } } catch (x) { return {} } })();   /* v98.1331 · what this choice leaned toward → the village hears it that way */
