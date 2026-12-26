@@ -8,8 +8,9 @@
 //   LAND.height(x, z)                          the ground: terraces and river beds (0 = the town's level)
 //   LAND.walk(W)                               the town's walk blocks (scene.js townBlocks) with water, cliffs and heights added
 //   LAND.paint(g, px, PM)                      beds and rock floors on the ground picture (scene.js buildTown opt.paint)
-//   LAND.build(THREE, S, { ground, low })      after everything is placed: the ground takes its shape, all that stands on it follows, water and rocks are laid
+//   LAND.build(THREE, S, { ground, low, air })      after everything is placed: the ground takes its shape, all that stands on it follows, water and rocks are laid
 import { clayMaterial } from './clay-sculpt.js';
+import { AIR } from './air3d.js';
 
 const DIG = 15, BEND = .034, RAIL = .42, bend = d => d > 4 ? (d - 4) ** 2 * BEND : 0;   // the mine tunnel: its depth, half its rails' gauge, how far it has turned aside at a depth
 export const LEVEL = -0.35;   // the water's surface
@@ -72,7 +73,7 @@ export function makeScape(L) {
     g.restore();
   }
 
-  function build(THREE, S, { ground, low = false } = {}) {
+  function build(THREE, S, { ground, low = false, air = null } = {}) {
     // ---- the ground itself: 4 m squares, cut fine only where the land is not level
     const T = 4, n = Math.ceil(HALF * 2 / T), F = low ? 5 : 8, pos = [], uv = [], nor = [], idx = [];
     const vert = (x, z) => { const y = height(x, z), e = .3, a = height(x + e, z) - height(x - e, z), b = height(x, z + e) - height(x, z - e), l = Math.hypot(a, 2 * e, b); pos.push(x, -z, y); nor.push(-a / l, b / l, 2 * e / l); uv.push((x + HALF) / (2 * HALF), 1 - (z + HALF) / (2 * HALF)); return pos.length / 3 - 1 };
@@ -93,13 +94,13 @@ export function makeScape(L) {
     });
     const far = S.getObjectByName('far'); if (far) {   // the land past the map: a frame, so it does not lie over the water
       const E = 1000, H = HALF, sh = new THREE.Shape([[-E, -E], [E, -E], [E, E], [-E, E]].map(p => new THREE.Vector2(...p))); sh.holes.push(new THREE.Path([[-H, -H], [-H, H], [H, H], [H, -H]].map(p => new THREE.Vector2(...p)))); far.geometry.dispose(); far.geometry = new THREE.ShapeGeometry(sh) }
-    if (water.length) layWater(THREE, S);
+    if (water.length) layWater(THREE, S, air);
     if (cliffs.length) layRocks(THREE, S, low);
     if (D.mouth) digMine(THREE, S, low);
   }
 
   // ---- water as in a built miniature: clear, deep-coloured, glossy, with a pale edge; it moves a little
-  function layWater(THREE, S) {
+  function layWater(THREE, S, air) {
     const st = .7, pos = [], dep = [], idx = [], ids = new Map(), N = Math.ceil(HALF * 2 / st), id = (i, j) => { const k = j * (N + 1) + i; let v = ids.get(k); if (v == null) { const x = -HALF + i * st, z = -HALF + j * st; v = pos.length / 3; ids.set(k, v); pos.push(x, LEVEL + base(x, z), z); dep.push(LEVEL - bed(x, z)) } return v };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { if (wet(-HALF + (i + .5) * st, -HALF + (j + .5) * st) < -.5) continue; const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1); idx.push(a, c, b, b, c, d) }
     // past the map the water lies a little higher (over the far land): a slope of 6 m leads up to it, so no dark line shows at the edge
@@ -110,23 +111,26 @@ export function makeScape(L) {
       s === 'w' ? far(-E, -E, -H, E) : s === 'e' ? far(H, -E, E, E) : s === 'n' ? far(-E, -E, E, -H) : far(-E, H, E, E) }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aDeep', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); g.computeVertexNormals();
     const uT = { value: 0 }, m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .16, metalness: 0 });
-    m.onBeforeCompile = sh => { sh.uniforms.uT = uT;
+    m.onBeforeCompile = sh => { sh.uniforms.uT = uT; if (air) Object.assign(sh.uniforms, air.U);   // the weather: wind on the water, rings where the rain falls (js/town3d/air3d.js)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDeep;varying float vDeep;varying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeep=aDeep;vW=position.xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         varying float vDeep;varying vec2 vW;uniform float uT;
         float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
         float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}
-        float wave(vec2 p){return wn(p*1.3+vec2(uT*.22,uT*.13))*.6+wn(p*3.1-vec2(uT*.31,uT*.17))*.28+wn(p*7.3+vec2(uT*.2,-uT*.4))*.12;}`)
+        float wave(vec2 p){return wn(p*1.3+vec2(uT*.22,uT*.13))*.6+wn(p*3.1-vec2(uT*.31,uT*.17))*.28+wn(p*7.3+vec2(uT*.2,-uT*.4))*.12;}
+        ${air ? AIR : ''}`)
       .replace('#include <color_fragment>', `float dp=min(vDeep,.74)+(wn(vW*2.1)-.5)*.10;
         vec3 wc=mix(vec3(.19,.28,.20),vec3(.050,.165,.165),smoothstep(.02,.42,dp));wc=mix(wc,vec3(.016,.080,.100),smoothstep(.34,.80,dp));
         float net=abs(wn(vW*1.9+vec2(uT*.16,-uT*.1))-.5)+abs(wn(vW*2.3-vec2(uT*.12,uT*.15)+7.)-.5);wc+=vec3(.10,.17,.14)*smoothstep(.13,.0,net)*(1.-smoothstep(.2,1.,dp)*.75);
         float edge=smoothstep(.085,.015,dp-.03*sin(uT*.8+wn(vW*.8)*9.));wc=mix(wc,vec3(.72,.80,.74),edge*.62*smoothstep(.25,.6,wn(vW*5.+uT*.2)+.2));
+        ${air ? `{float cat=smoothstep(.45,.85,ab(vec2(dot(vW,aWind)*.16-aT*(.25+aW*.7),dot(vW,vec2(-aWind.y,aWind.x))*.42)));wc=mix(wc,wc*1.5+vec3(.020,.034,.036),cat*aW*.8);   // a gust darkens and roughens the water in streaks that run with the wind
+         wc+=vec3(.30,.36,.38)*ringsOf(vW,aRain);wc=mix(wc,vec3(.16,.20,.21),aRain*.35);}` : ''}
         diffuseColor.rgb=wc;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        {float e=.09,h0=wave(vW),hx=wave(vW+vec2(e,0.)),hz=wave(vW+vec2(0.,e));vec3 wnr=normalize(vec3((h0-hx)/e*.085,1.,(h0-hz)/e*.085));normal=normalize(mat3(viewMatrix)*wnr);}`)
+        {float e=.09,h0=wave(vW),hx=wave(vW+vec2(e,0.)),hz=wave(vW+vec2(0.,e));vec3 wnr=normalize(vec3((h0-hx)/e*${air ? '(.05+.09*aW)' : '.085'},1.,(h0-hz)/e*${air ? '(.05+.09*aW)' : '.085'}));normal=normalize(mat3(viewMatrix)*wnr);}`)
       .replace('#include <opaque_fragment>', `{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=(ambientLightColor*.16+vec3(.02,.03,.04))*fr;}
         #include <opaque_fragment>`) };
-    m.customProgramCacheKey = () => 'scape-water'; const mesh = new THREE.Mesh(g, m); mesh.name = 'scape-water'; mesh.receiveShadow = true; mesh.onBeforeRender = () => { uT.value = performance.now() / 1000 % 3600 }; S.add(mesh);
+    m.customProgramCacheKey = () => 'scape-water' + (air ? '-air' : ''); const mesh = new THREE.Mesh(g, m); mesh.name = 'scape-water'; mesh.receiveShadow = true; mesh.onBeforeRender = () => { uT.value = performance.now() / 1000 % 3600 }; S.add(mesh);
   }
 
   // ---- cliffs: crags cut by flat planes with worn edges, big ones at the foot, stacked back and up; a rough hill fills in behind
