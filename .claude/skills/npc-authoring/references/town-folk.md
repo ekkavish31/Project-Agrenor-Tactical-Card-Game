@@ -9,7 +9,7 @@
 | กิจวัตร เดินตามเวลา เข้าออกอาคาร ผู้มาเยือน | [มีในเกม] ชาวเฟิร์นเวลและผู้มาเยือน 35 คน | `js/village-life.js` · `js/town-npcs.js` · เมือง 3D เรียกผ่าน `js/town3d/village-shim.js` |
 | ความจำ ข่าวลือ ไม่พูดซ้ำ ความสนิท คำขอ งาน | [มีในเกม] | `js/village-mind.js` (เซฟ `agrenor-mind-v1`) · `js/village-lines.js` |
 | คนมีชื่อในเมืองอื่น | [มีในเกม] ความจำผ่าน `Mind.talkLocal` แต่ไม่มีตารางรายชั่วโมงแบบเฟิร์นเวล | `js/settlements.js` `LOCALS` · `js/town-people.js` |
-| ฝูงชนไม่มีชื่อ | [มีในเกม v98.1640] หญิง 18 แบบ ชาย 18 แบบ เกมประกอบจากชิ้นส่วน (ตัว หัว สี) ตามสูตร · เฟิร์นเวล 27 คน เมืองทัลคอร์อื่น 16–20 คน · ใช้ได้เฉพาะคู่หัวกับตัวใน `PAIRS` ที่ตรวจแล้ว · หญิงสีซีดพาสเทล ไม่เทาดำ · ชายโทนเข้มแบบผ้าเก่า ไม่สด ห้ามพาสเทล และต้องต่างจากตัวหลักด้วยสีผิว ผม หมวก · ห้ามใช้หน้าตัวละครมีชื่อ · คอต้องไม่ยาว | `PAIRS` `COUNT` ใน `js/town-folk.js` · `js/town-folk-kit.js` · `tools/characters/townsfolk/` (`kit.py` หญิง `men.py` ชาย `atlas.py` แผ่นฉากเขียว) · `folkStep`/`folkSay` ใน `js/town-npcs.js` |
+| ฝูงชนไม่มีชื่อ | [มีในเกม v98.1640] หญิง 21 แบบ ชาย 21 แบบ เกมประกอบจากชิ้นส่วน (ตัว หัว สี) ตามสูตร · เฟิร์นเวล 27 คน เมืองทัลคอร์อื่น 16–20 คน · ใช้ได้เฉพาะคู่หัวกับตัวใน `PAIRS` ที่ตรวจแล้ว · หญิงสีซีดพาสเทล ไม่เทาดำ · ชายโทนเข้มแบบผ้าเก่า ไม่สด ห้ามพาสเทล และต้องต่างจากตัวหลักด้วยสีผิว ผม หมวก · ห้ามใช้หน้าตัวละครมีชื่อ · คอต้องไม่ยาว | `PAIRS` `COUNT` ใน `js/town-folk.js` · `js/town-folk-kit.js` · `tools/characters/townsfolk/` (`kit.py` หญิง `men.py` ชาย `atlas.py` แผ่นฉากเขียว) · `folkStep`/`folkSay` ใน `js/town-npcs.js` |
 | ฝูงชนนอกทัลคอร์ | [มีในเกม] 6–10 คนต่อแผนที่ ยังวาดด้วยโค้ด รอภาพชุดประจำดินแดน | `CROWD` `REALM_LOOK` ใน `js/town-people.js` |
 | โป่งคำพูดและอีโมจิ | [มีในเกม] | `js/npc-emote.js` (`SIZE`) · `HEAD`/`LIFT` ใน `js/town-npcs.js` |
 
@@ -59,7 +59,7 @@
 **เกณฑ์ผ่านรอบทดลอง:** ปิดเปิดเกมแล้วยังจำผู้เล่นได้ · คุย 5 ครั้งไม่ซ้ำประโยคติดกัน · คนมีบทยังหาเจอตามกฎ §2 · เซฟเก่าโหลดได้ · fps ไม่ลดลงอย่างวัดได้บนเครื่องที่มีการ์ดจอ
 
 ## 5. เพิ่มชิ้นส่วนจากตัวละครหลักใหม่ [ผู้สร้างสั่ง 25 ธ.ค. 2026 · แก้ 26 ธ.ค. 2026]
-ทุกครั้งที่มีตัวละครหลักใหม่ ให้เอา**เฉพาะชุด (ตัว)** เข้าระบบประกอบชาวเมือง · **ชาวเมืองห้ามใช้หน้าของตัวละครมีชื่อ (ผู้สร้างสั่ง 26 ธ.ค. 2026)** หัวใหม่มาจากแผ่นภาพข้อ 6 เท่านั้น (18 หัว · รายชื่ออยู่ใน `tools/test-town-folk.cjs`) · ไฟล์หัวเดิมของตัวละครมีชื่อยังอยู่แต่ห้ามใส่ใน `PAIRS`
+ทุกครั้งที่มีตัวละครหลักใหม่ ให้เอา**เฉพาะชุด (ตัว)** เข้าระบบประกอบชาวเมือง · **ชาวเมืองห้ามใช้หน้าของตัวละครมีชื่อ (ผู้สร้างสั่ง 26 ธ.ค. 2026)** หัวใหม่มาจากแผ่นภาพข้อ 6 เท่านั้น (42 หัว · รายชื่ออยู่ใน `tools/test-town-folk.cjs`) · ไฟล์หัวเดิมของตัวละครมีชื่อยังอยู่แต่ห้ามใส่ใน `PAIRS`
 1. รอให้ขนาดตัวละครผ่านมาตรฐาน `docs/ART-MASTER-TH.md` ก่อน เพราะหัวสลับกันได้ด้วยการเลื่อนอย่างเดียวเมื่อเส้นตา คาง และไหล่ตรงกัน
 2. ตัดตัวด้วย `kit.py` (หญิง) หรือ `men.py` (ชาย) ใน `tools/characters/townsfolk/` ครบท่ายืน เดิน และด้านหลัง · ขีดเส้นบอกว่าส่วนไหนเป็นผ้า ผิว ผม หรือของที่คงสีเดิม
 3. ทำตารางตัวใหม่กับทุกหัว แล้วดูด้วยตา: คอไม่ยาว รอยต่อเนียน สีไม่ปน · คู่ที่ไม่ผ่านห้ามใส่
@@ -68,11 +68,12 @@
 
 ## Another realm's clothes (v98.1664)
 
-`REALMS` in `js/town-folk.js` dresses the same body + head pairs for a realm outside Talchor (`saltHaven`, `frostmere`, `lakeState`, `westPlains`, `riverConf`). One line per woman and per man, in the order of `WOMEN` / `MEN`: `dress`, `scarf`, `hair`, `tone`, `stripe` (bands of a second cloth, a sailor's shirt) and `role` (a trade of `TownPeople.CROWD`), plus `lines` for the small talk. An entry switches the realm's towns from code-drawn people to these, at Talchor's crowd size. Look at the front, back and walking pictures of all 36, then run `tools/test-town-folk.cjs`.
+`REALMS` in `js/town-folk.js` dresses the same body + head pairs for a realm outside Talchor (`saltHaven`, `frostmere`, `lakeState`, `westPlains`, `riverConf`). One line per woman and per man, in the order of `WOMEN` / `MEN`: `dress`, `scarf`, `hair`, `tone`, `stripe` (bands of a second cloth, a sailor's shirt) and `role` (a trade of `TownPeople.CROWD`), plus `lines` for the small talk. An entry switches the realm's towns from code-drawn people to these, at Talchor's crowd size. Look at the front, back and walking pictures of all 42, then run `tools/test-town-folk.cjs`.
 
 ## 6. เพิ่มจากแผ่นภาพฉากเขียว (v98.1674)
 แผ่นตัวไม่มีหัว 1536×1024: 2 ตัวต่อแผ่น แถวละ 4 ท่า (หน้า เดินหน้า หลัง เดินหลัง) · แผ่นหัว: หน้าและหลังคู่กัน · **ส่วนที่ต้องเปลี่ยนสีวาดเป็นสีม่วง** (ผ้า หมวก ริบบิ้น) เกมแยกให้เอง
 1. ใส่ชื่อแผ่นใน `SHEETS` ของ `tools/characters/townsfolk/atlas.py` และเพิ่มบรรทัดใน `BODIES` / `HEADS`
 2. ลากเส้นรอบผิว (`SKIN` แขน มือ คอ · `FACE` หน้า) เป็นพิกัดบนแผ่น · ผมสีใกล้ผิวให้ใส่ `near`
 3. รัน `python3 tools/characters/townsfolk/atlas.py <โฟลเดอร์แผ่น> assets/village-town/folk-kit` แล้วเพิ่มสูตรใน `WOMEN` / `MEN` และเสื้อผ้าทุกดินแดนใน `REALMS` (ลำดับเดียวกัน)
-4. จำนวนคู่ทั้งหมดต้องไม่หารด้วย 7 ลงตัว · แต่ละหัวใช้ 2 คู่ เพื่อให้หน้าซ้ำไม่เกิน 2 คนต่อเมือง · ตัว `vera` `may` `hilda` `ella` `tess` ยังไม่ใช้ เพราะด้านหลังมีรอยปะจากผมหรือหน้าเจ้าของเดิม · หัว `curls` ห้ามใช้กับ `mother` `marta` · หัว `bucket` ผมส้มติดคิ้ว ใช้กับผิวอ่อนเท่านั้น · หัวผมขาวหรือเทา (`moustache` `flatcap` `goatee`) ไม่ต้องใส่ `hair`
+4. จำนวนคู่ทั้งหมดต้องไม่มีตัวหารร่วมกับ `STEP` (5) · แต่ละหัวใช้คู่เดียว จึงไม่มีหน้าซ้ำในเมืองเดียวกัน · ตัว `vera` `may` `hilda` `ella` `tess` ยังไม่ใช้ เพราะด้านหลังมีรอยปะจากผมหรือหน้าเจ้าของเดิม · หัว `curls` ห้ามใช้กับ `mother` `marta` · หัวใน `LIGHT` (`bucket` `baker` `bandana` `redbeard`) ผมส้มหรือทองติดคิ้ว ใช้กับผิวอ่อนเท่านั้น · หัวผมขาวหรือเทา (เช่น `moustache` `flatcap` `goatee` `wisps` `knitcap`) และหัวที่มีผมสองสี (`updo` `redbeard` `boatcap`) ไม่ต้องใส่ `hair`
+5. **หัวโตกับตัวผอม (ผู้สร้างสั่ง 26 ธ.ค. 2026):** `tools/characters/townsfolk/fit.py` วัดขนาดหน้า (`face`) และความกว้างตัว (`build`) ของทุกชิ้นส่วน · `atlas.py` เรียกให้เอง หลังใช้ `kit.py` หรือ `men.py` ต้องรันเอง · ตอนประกอบ `fit()` ใน `js/town-folk-kit.js` ปรับหัวเท่ากันทุกด้าน 86–104% ไม่บีบหน้า · ถ้า `over` เกิน `OVER_MAX` เทสต์จะบอกให้ย้ายหัวไปตัวที่หนากว่า: หน้าอ้วน (`updo` `silvercrop` `baker` `beanie` `blond`) คู่กับ `potter` `mother` `bryn` `ken` · หน้าเล็กคู่กับ `tailor` `librarian` `sweeper` `lamplighter`
