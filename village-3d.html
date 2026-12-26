@@ -50,6 +50,7 @@ dialog h2{margin:0 0 8px;font-size:18px;color:#fff0c7}dialog p{margin:0 0 10px;l
 <script src="js/game-settings.js"></script>
 <script src="js/injury.js"></script>
 <script src="js/world-state.js"></script>
+<script src="js/weather.js?v=v98.1679"></script>
 <!-- v98.1523 · phase 2: the 2D village's people / quest / party / joystick code, answered by the 3D town (js/town3d/village-shim.js) -->
 <script src="js/only-3d.js?v=v98.1598"></script>
 <script>/* v98.1595 · the town waits for its 3D files and never goes back to the 2D village; what cannot be loaded or drawn is told by js/only-3d.js */
@@ -101,6 +102,8 @@ import { makeScape } from './js/town3d/scape.js';
 import { winterPlan, realmLook } from './js/town3d/realm-ground.js';
 import { floraPlan, floraModels } from './js/town3d/flora3d.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
+import { buildWind, markGrass } from './js/town3d/wind3d.js';
+import { airState, atmosphere, fall, splashes } from './js/town3d/air3d.js';
 const T0 = performance.now(), Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const { THREE, GLTFLoader } = window.THREE3, CAT = window.AssetCatalog3D, WS = () => window.WorldState;
 const seed = +(Q.get('seed') || 17), LOW = Q.get('q') === 'low' || innerWidth <= 820 && Q.get('q') !== 'high';   // innerWidth: the game window's own while this frame is hidden (js/frame-size.js) · matchMedia said "phone" there
@@ -220,7 +223,9 @@ Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, n
 const SHADOW = LOW ? null : stillShadow(THREE, R, S, sun);   // the still town's shadow is kept, not drawn anew every frame (js/town3d/still-shadow.js)
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
-LAND?.build(THREE, S, { ground: built.ground, low: LOW });   // terraces, water, cliffs (js/town3d/scape.js)
+// 26 Dec 2026 · wind, leaves, rain, snow, mist, clouds: the sky of js/weather.js (Settings: ลมและสภาพอากาศ · ?nature=0 without · ?wx=rain holds one weather)
+const AIR = window.Weather?.on ? airState(THREE) : null; if (AIR) markGrass(THREE, S);
+LAND?.build(THREE, S, { ground: built.ground, low: LOW, air: AIR });   // terraces, water, cliffs (js/town3d/scape.js)
 const seenGlow = new Set(), photograph = root => { const seen = seenGlow; root.traverse(o => { const m = o.material; if (m?.blending !== THREE.AdditiveBlending) return; if (!DEEP) { LENS.late.push(o); return }
   // the deep lens photographs the lamp glow too (drawn later, it would cut sharp lamps into the soft picture); its colours were written for the screen, the photograph wants them linear
   if (m.isShaderMaterial && !seen.has(m)) { seen.add(m); m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.rgb=pow(max(gl_FragColor.rgb/max(gl_FragColor.a,.001),0.),vec3(2.2))*gl_FragColor.a*1.25;}'); m.needsUpdate = true } }) };
@@ -315,6 +320,23 @@ function reface() { hero.dir = hero.dir8 = H.dir = screenDirection(H.fx, H.fz, H
 function heroFaces(dx, dz) { H.fx = dx; H.fz = dz; reface() }
 const HERO_VIEW = { value: new THREE.Vector3() };
 if (MACRO) { const done = new Set(); S.traverse(o => { const m = o.material; if (m?.name === 'Agrenor | foliage atlas' && !done.has(m)) { done.add(m); seeThrough(m, HERO_VIEW) } }) }
+// ---- what moves with the weather. The mist and the puddles lie over the photograph; drops and flakes are drawn sharp after it, among the people
+const SKY = AIR && (() => {
+  const landAt = (x, z) => { const wet = !!LAND && LAND.wet(x, z) > .1; return { y: wet ? LAND.base(x, z) - .35 : W.ground(x, z), wet } };
+  const WIND = buildWind(THREE, S, L, { air: AIR, land: landAt, share: LOW ? .4 : 1 }), FALL = fall(THREE, AIR, { share: LOW ? .4 : 1 }), HITS = splashes(THREE, AIR, (x, z) => W.hit(x, z, .05) ? null : landAt(x, z).wet ? null : W.ground(x, z)), MIST = LENS?.on ? atmosphere(THREE, AIR) : null;
+  const over = [...FALL.group.children, HITS.mesh, ...(MIST ? [MIST.mesh] : [])]; S.add(FALL.group, HITS.mesh); if (MIST) S.add(MIST.mesh); if (LENS) LENS.late.push(...over);
+  const town = TM ? TM.id : 'fernvale'; let now = null, asked = -9;
+  return { WIND, FALL, HITS, MIST, over, get weather() { return now },
+    update(t, dt) {
+      if (!now || t - asked > .5) { asked = t; now = window.Weather.town(town) }
+      AIR.set(now, t, dt, nightShow); WIND.update(t, dt, { x: H.x, z: H.z, moving: H.walking }); HITS.update(t, dt, H.x, H.z);
+      FALL.at(H.x, H.y, H.z); FALL.update(1 / (ppu * PR * eyeFar()), 1);
+      if (MIST) { MIST.dist(eyeFar()); MIST.update(C, LENS.depth, H.y) }
+    },
+    /** under clouds the sun is weaker and cooler and the shadows softer; the sky gives a little more */
+    light() { const c = AIR.U.aCloud.value, o = Math.max(0, c - .5) * 2, w = AIR.U.aRain.value; sun.intensity *= 1 - .52 * o - .12 * w; sun.color.lerp(GREY, .45 * o); hemi.intensity *= 1 + .10 * o - .10 * w; hemi.color.lerp(GREY, .30 * o) } };
+})(), GREY = new THREE.Color(0xc4cfdc);
+const eyeFar = () => MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300;   // metres from the camera to the hero
 function camera() {
   const a = Math.PI / 4 + yawShow; TOWARD.copy(camDir(yawShow, tiltShow));
   // a quad leans back with the camera: the steeper the view, the further it comes forward, or the head would sink into the wall behind
@@ -598,7 +620,8 @@ function takeShot({ setup, w, h }) {
   const cv = R.domElement, pr = R.getPixelRatio(); w = Math.min(w, cv.width); h = Math.min(h, cv.height);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000); const after = setup(cam, w / h);
   R.setScissorTest(true); R.setScissor(0, 0, w / pr, h / pr); R.setViewport(0, 0, w / pr, h / pr);
-  R.render(S, cam); if (typeof after === 'function') after();
+  const airy = SKY ? SKY.over.filter(o => o.visible) : []; for (const o of airy) o.visible = false;   // no weather on the place cards
+  R.render(S, cam); for (const o of airy) o.visible = true; if (typeof after === 'function') after();
   R.setScissorTest(false); R.setViewport(0, 0, innerWidth, innerHeight);
   const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
   return { canvas: out, cam, w, h };
@@ -682,7 +705,7 @@ function frame(t) {
   if (townActive && !document.hidden) FARM?.update(dt);
   if (townActive && !document.hidden && !busy()) padLook(dt);
   { const k = 1 - Math.exp(-dt * 18); yawShow += (yaw - yawShow) * k; tiltShow += (tilt - tiltShow) * k }
-  { let k = 0; try { k = nightFix ?? nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }); stageSet?.fx.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
+  { let k = 0; try { k = nightFix ?? nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); SKY?.light(); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }); stageSet?.fx.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
   // v98.1563 · no card and no highlight on the building under the mouse: the light at its door brightens (also for the door walked to or stood at)
   { const quiet = busy(), to = path.length ? destination : null; DOORS?.update(t / 1000, dt, P => !quiet && (P === hoverP || to && P.loc === to || !to && Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), ppu * PR, nightShow, DEEP ? H : null) }
   H.y += (W.ground(H.x, H.z) - H.y) * Math.min(1, raw * 6);
@@ -691,7 +714,7 @@ function frame(t) {
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
   if (townActive && !document.hidden) paintHero(t);
   if (townActive && !document.hidden) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, pull: PULL, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
-  SHADOW?.update(H.x, H.z, sunDir);
+  SHADOW?.update(H.x, H.z, sunDir); SKY?.update(t / 1000, dt);
   if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far);
   if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
   if (drawn === WARM && QT?.fresh && !navigator.webdriver) trial();
@@ -729,7 +752,7 @@ async function stage(list) {
 }
 Object.assign(window.V3D, { stage, staged: () => stageSet?.list.length || 0, basePpu: () => ppu2D() });
 window.V3D.quality = QUAL;   // the quality step in use (js/auto-test.js reports it)
-Object.assign(window.V3D, { LENS, SHADOW, FAR, QT, drawn: () => drawn });
+Object.assign(window.V3D, { SKY, AIR, LENS, SHADOW, FAR, QT, drawn: () => drawn });
 renderList(); hud();
 await window.UIPreload?.ready();
 await LENS?.warm(S, C).catch(e => console.warn('warm', e));
