@@ -19,6 +19,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* runs in every page and frame before its scripts */
 function light() {
   if (top === window) { try { localStorage.setItem('fernvale-view-v1', '3d') } catch (e) { } }
+  /* a 3D room (village-place.html): the picture is off in the same way, the rules go on */
+  if (location.pathname.endsWith('/village-place.html')) { const t = setInterval(() => { const R = window.Place3D?.room; if (!R?.frame) return; clearInterval(t); const draw = R.frame; R.frame = (...a) => { if (top.__draw) return draw(...a) } }, 200); return }
   if (!location.pathname.endsWith('/village-3d.html')) return;
   const u = new URL(location.href); if (u.searchParams.get('q') !== 'low') { u.searchParams.set('q', 'low'); history.replaceState(null, '', u) }
   const bitmap = window.createImageBitmap.bind(window); window.createImageBitmap = (img, ...a) => img instanceof Blob && a.length <= 1 ? bitmap(img, { ...a[0], resizeWidth: 64, resizeHeight: 64 }) : bitmap(img, ...a);
@@ -52,7 +54,7 @@ function quick(fake) {
     if (await sceneOf() !== 'town') { await p.evaluate(() => VillageTown.open()); await wait(1200) }
     if (!await town().evaluate(key => { const P = V3D.PLACES.find(P => P.key === key || P.loc?.id === key); if (!P) return false; path = []; V3D.H.x = P.stand[0]; V3D.H.z = P.stand[1]; V3D.askEntry(P); setTimeout(() => { if (document.getElementById('confirm')?.open) document.getElementById('entryYes').click() }, 500); return true }, key)) return 'no place ' + key;
     for (let i = 0; i < 12; i++) { await wait(400); if (await sceneOf() !== 'town') { await wait(900); return '' } } return 'closed: ' + await p.evaluate(() => (document.querySelector('#gtour')?.innerText || '').replace(/\s+/g, ' ').slice(0, 160)) };
-  const room = () => p.frames().find(f => /place-interior/.test(f.url())), press = (f, t) => f?.evaluate(t => { const b = [...document.querySelectorAll('button')].find(b => b.offsetWidth > 10 && !b.disabled && b.innerText.includes(t)); b?.click(); return !!b }, t);
+  const room = () => p.frames().find(f => /place-interior/.test(f.url())), room3d = () => p.frames().find(f => /village-place/.test(f.url())), press = (f, t) => f?.evaluate(t => { const b = [...document.querySelectorAll('button')].find(b => b.offsetWidth > 10 && !b.disabled && b.innerText.includes(t)); b?.click(); return !!b }, t);
   const go = async key => { const sc = await sceneOf(); if (sc === 'place:' + key || sc === 'place:in:' + key) return true; const why = await enter(key); if (why) console.log('   ' + key + ' — ' + why); return !why };
   const buy = short => p.evaluate(short => short.map(k => { let ok; for (let i = 0; i < 3; i++) ok = buyMaterial(k); return k + (ok ? ' ✓' : ' ✗') }).join(' '), short);
   let asked = 0, slept = 0;
@@ -68,9 +70,9 @@ function quick(fake) {
     async sleep2() { if (Date.now() - slept > 15000 && await go('home')) { slept = Date.now(); await p.evaluate(() => runPlaceAction('sleep')) } },
     async sell() { if (await go('market')) await p.evaluate(() => { const x = s.inventory.find(x => x.id !== s.equipped); if (x) sellItem(x.id); else SellCards.sell('material', 'iron') }) },
     async raid() { await p.evaluate(() => [...document.querySelectorAll('#storyTracker button')].find(b => /ปกป้อง/.test(b.innerText))?.click()) },
-    async potions() { if (await go('shop')) await press(room(), 'ซื้อยา') },
+    async potions() { if (await go('healer')) { await wait(2500); await room3d()?.evaluate(() => use(0, 'potion')) } },
     async prep() { if (await go('market')) await buy(['food']) },
-    async hospital() { if (await go('healer')) { await press(room(), 'ห้องผู้ป่วย'); await wait(700); await press(room(), 'ฝากรักษา') } }
+    async hospital() { if (await go('healer')) { await wait(2500); const f = room3d(); await f?.evaluate(() => use(1, 'ward')); await wait(700); await press(f, 'ฝากรักษา') } }
   };
   HAND.sibSword = HAND.craft; HAND.sellLoot = HAND.sell; HAND.rest = HAND.sleep1 = HAND.sleep2;
   const t0 = Date.now(); let last = '', at = Date.now(), esc = 0, stuck = '', tries = 0; const bot = on => p.evaluate(on => { if (!!DevWindow.mode() !== on) on ? DevWindow.fast() : DevWindow.stop() }, on);

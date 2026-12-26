@@ -7,7 +7,7 @@ description: สร้างหรือปรับภายในสถาน�
 
 An inside map is a sub-map of `village-place.html?place=<id>`: the hero walks in it, uses services and leaves by the door.
 This skill replaces what is **drawn** with an R20 3D room. The page keeps every rule: walking, services, vendors, villagers, saves.
-The finished examples are the Fernvale market, forge, hero's home, guild, inn, temple and item shop: `village-place.html?place=market|forge|home|guild|inn|temple|shop`. Read their files before starting another.
+The finished examples are the Fernvale market, forge, hero's home, guild, inn, temple, item shop and infirmary: `village-place.html?place=market|forge|home|guild|inn|temple|shop|healer`. Read their files before starting another.
 
 ## Rules the user set (22-23 Dec 2026)
 
@@ -60,7 +60,7 @@ The finished examples are the Fernvale market, forge, hero's home, guild, inn, t
 5. **Town outside.** Set `town.plan` to the town's plan and `town.at` to the building's x, z in it. `inside.js` crops the plan round the room and
    leaves out the building itself and whatever stands between the camera and the room, for each of the four turns.
 6. **Switch on.** Add the place to `LAYOUT` in `js/place-3d.js` and to `PLACES_3D` in `village-place.html`. It is then the default.
-   The other insides (bakery, healer) run on `place-interior.html`, which has no 3D switch yet.
+   The last other inside (the bakery) runs on `place-interior.html`, which has no 3D switch yet.
    Villagers' homes are one kind: `?place=<house id>&kind=house&owner=<villager>`, layout `insides/house-<owner>.json` (with its own `spots`), models `home-<owner>-*` from `inside_house.py`.
    `homeRoom()` in `js/village-town-bridge.js` opens the room only while the owner is in; else the door page answers. Check: `node tools/check-inside-map.cjs "npc1&kind=house&owner=tom"`, `e2e-inside-3d.cjs --only 8|9`.
 7. **Check.** `node tools/check-inside-map.cjs <id> /tmp/inside`, then look at all five pictures yourself.

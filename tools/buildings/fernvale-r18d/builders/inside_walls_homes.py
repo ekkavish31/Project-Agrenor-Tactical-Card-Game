@@ -300,6 +300,19 @@ def wardwin(cx,r,s,sp,k):
  P=[(cx-r-.07,s)]+[(cx-(r+.07)+2*(r+.07)*t,sp+(hh+.09)*(1-abs(2*t-1)**1.7)) for t in np.linspace(0,1,21)]+[(cx+r+.07,s)]
  for yy in (-.02,T):swept(ap,[(u,yy,z) for u,z in P],.17,.16,WHT[2])
  swept(ap,[(cx+(u-cx)*.93,-.07,s+(z-s)*.985) for u,z in P],.04,.05,gold);slab('S',WHT[2],cx,-.03,s-.06,2*r+.46,.36,.12,.04);lathe('N',gold,[(.045,0),(.06,.03),(.02,.07),(.045,.11),(.01,.22),(0,.24)],cx,-.06,sp+hh+.12,10)
+def wardroof(L,H):
+ """two courses of blue slates with cut corners under a gilt ridge, as on the house"""
+ m=round(L/.26);q=L/m
+ for r_ in (0,1):[slab('N',shade(pick(SLATE),rr(.92,1.06)),-L/2+(i+.5)*q,T*.30+.17*(1-r_)*1.4-.06,H+.13+.07*r_,q-.014,.42,.050,.014,0) for i in range(m)]
+ lathe_dir('N',shade(SLATE[2],.85),[(0,0),(.085,0),(.09,.02),(.09,L-.04),(0,L-.02)],(-L/2+.01,-.05,H+.25),(1,0,0),12);tube('N',goldd,[(-L/2+.02,-.05,H+.345),(L/2-.02,-.05,H+.345)],.016,5)
+def warddoor(x):
+ """round-headed doorway: jambs and voussoirs of the pale stone, a gold sprig on the keystone"""
+ r,sp=1.12,1.95;n=13
+ for k in (-1,1):[slab('N',shade(WHT[i%4],.95),x+k*(r+.17),T/2,1.10+i*.27,.34-.06*(i%2),T+.16,.255,.04) for i in range(4)]
+ for i in range(n):
+  a0,a1=pi*i/n+.010,pi*(i+1)/n-.010;e=.40 if i==n//2 else .33;P=[(x-q*cos(t),sp+q*.82*sin(t)) for q,t in ((r,a0),(r,a1),(r+e,a1),(r+e,a0))];F,B=[(u,-.09,v) for u,v in P],[(u,T+.08,v) for u,v in P];c=shade(WHT[(i*3)%4],.97 if i!=n//2 else 1.02)
+  quad('N',c,F[::-1]);quad('N',c,B);[quad('N',shade(c,.88),[F[j-1],F[j],B[j],B[j-1]]) for j in range(4)]
+ lathe_dir('N',gold,[(0,0),(.085,0),(.09,.012),(0,.03)],(x,-.10,sp+(r+.20)*.82),(0,-1,0),16)
 def ward_high(L,n,skip=(),door=None,deco=None,breast=None):
  H=HALL.H;b=bays(L,n);w=L/n;R0,S0,SP=.54,1.20,2.26;wins=[(i,c) for i,c in enumerate(b) if i not in skip];free=lambda x,g=0:not((door is not None and abs(x-door)<1.55+g) or (breast is not None and abs(x-breast)<1.2+g))
  hole=lambda z:0 if z<S0-.08 else R0+.13 if z<SP else (R0+.13)*max(0,1-(z-SP)/(R0*1.35+.1))**(1/1.7);holes=[(hole,c) for _,c in wins]+([(opening(1.20,0,1.95,.86),door)] if door is not None else [])
@@ -308,7 +321,7 @@ def ward_high(L,n,skip=(),door=None,deco=None,breast=None):
   h=min(.30,H-.44-z);x=-L/2-(.45 if r_%2 else 0)
   while x<L/2:
    a,e=max(x,-L/2),min(x+.90,L/2);x+=.90
-   for u,v in cuts(a,e,holes,z+h/2) if e-a>.05 else ():slab('S',shade(pick(WHT),rr(.96,1.03)),(u+v)/2,T/2,z+h/2,v-u-.009,T,h-.009,.022)
+   for u,v in cuts(a,e,holes,z+h/2) if e-a>.05 else ():slab('N',shade(pick(WHT),rr(.88,.98)),(u+v)/2,T/2,z+h/2,v-u-.012,T,h-.012,.026)
   z+=h;r_+=1
  for i,c in wins:wardwin(c,R0,S0,SP,i)
  for i in range(n+1):   # slender shafts with leaf capitals carry the ribs
@@ -326,16 +339,16 @@ def ward_high(L,n,skip=(),door=None,deco=None,breast=None):
   if k%2:[quad('N',('8fc08a','a8d09a')[s>0],[(x,-.130,H-.385),(x+s*.075,-.130,H-.33),(x+s*.035,-.130,H-.235),(x,-.130,H-.28)][::s]) for s in (-1,1)]
   else:lathe_dir('N','e8eef4',[(0,0),(.045,0),(.05,.012),(.02,.025),(0,.027)],(x,-.125,H-.32),(0,-1,0),12);quad('N','e8eef4',[(x-.04,-.130,H-.30),(x+.04,-.130,H-.30),(x,-.130,H-.225)])
  slab('S',WHT[2],0,-.08,H-.10,L-.02,.38,.15,.05);slab('S',WHT[1],0,T/2,H,L-.02,T+.22,.14,.04)
- roofedge(L,H,dict(tile=SLATE,ridge='c9a24a',flat=True))
+ wardroof(L,H)
  for x,q in pieces(L,round(L/1.3)):lathe('N',gold,[(.05,0),(.06,.03),(.025,.07),(.045,.12),(.008,.28),(0,.30)],x,-.15,H+.34,10)
  for i in skip:
   if deco and free(b[i],.15):deco(i,b[i])
- if door is not None:doorway(door)
+ if door is not None:warddoor(door)
 def ward_corner(high_):
  if not high_:
   for i,(z,h) in enumerate(((0,.32),(.32,.27),(.59,.24))):slab('S',WHT[i],0,0,z+h/2,.66-.05*(i%2),.66-.05*((i+1)%2),h-.012,.05)
   slab('S',WHT[2],0,0,.89,.74,.74,.13,.045)
  else:
   H=HALL.H
-  for i in range(9):h=(H-1.25)/9;slab('S',WHT[(i*3)%4],0,0,.96+(i+.5)*h,.56-.06*(i%2),.56-.06*((i+1)%2),h-.012,.045)
+  for i in range(9):h=(H-1.25)/9;slab('N',shade(WHT[(i*3)%4],.94),0,0,.96+(i+.5)*h,.56-.06*(i%2),.56-.06*((i+1)%2),h-.012,.045)
   slab('S',LAP,0,0,H-.30,.60,.60,.25,.03);slab('S',WHT[2],0,0,H-.08,.72,.72,.18,.05);lathe('N',SLATE[1],[(.40,0),(.41,.03),(.20,.16),(.05,.26),(0,.27)],0,0,H+.0,8);lathe('N',gold,[(.05,0),(.065,.04),(.025,.08),(.05,.14),(.008,.32),(0,.34)],0,0,H+.22,10)

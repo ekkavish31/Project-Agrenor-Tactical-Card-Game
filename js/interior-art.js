@@ -68,16 +68,6 @@ window.INTERIOR_ART={
   "fy": 196,
   "k": 0.2906
  },
- "counter-healer": {
-  "src": "assets/interior/counter-healer.webp",
-  "w": 384,
-  "h": 319,
-  "fx": 192,
-  "fy": 223,
-  "k": 0.3542,
-  "stretch": 3,
-  "noShadow": true
- },
  "desk-writing": {
   "src": "assets/interior/desk-writing.webp",
   "w": 326,
@@ -415,70 +405,6 @@ window.INTERIOR_ART={
   "h": 348,
   "wall": [17, 343, 292, 277, 283.5],
   "ww": 0.9
- },
- "mortar-table": {
-  "src": "assets/interior/mortar-table.webp",
-  "w": 364,
-  "h": 367,
-  "fx": 182,
-  "fy": 276,
-  "k": 0.2
- },
- "potion-table": {
-  "src": "assets/interior/potion-table.webp",
-  "w": 255,
-  "h": 353,
-  "fx": 127,
-  "fy": 289,
-  "k": 0.19
- },
- "herb-cabinet": {
-  "src": "assets/interior/herb-cabinet.webp",
-  "w": 333,
-  "h": 421,
-  "fx": 166,
-  "fy": 338,
-  "k": 0.21
- },
- "drawer-cabinet": {
-  "src": "assets/interior/drawer-cabinet.webp",
-  "w": 344,
-  "h": 370,
-  "fx": 172,
-  "fy": 284,
-  "k": 0.2
- },
- "doctor-chair": {
-  "src": "assets/interior/doctor-chair.webp",
-  "w": 244,
-  "h": 369,
-  "fx": 122,
-  "fy": 315,
-  "k": 0.22
- },
- "bandage-basket": {
-  "src": "assets/interior/bandage-basket.webp",
-  "w": 267,
-  "h": 217,
-  "fx": 133,
-  "fy": 150,
-  "k": 0.17
- },
- "folding-screen": {
-  "src": "assets/interior/folding-screen.webp",
-  "w": 317,
-  "h": 379,
-  "fx": 158,
-  "fy": 316,
-  "k": 0.3
- },
- "wash-stand": {
-  "src": "assets/interior/wash-stand.webp",
-  "w": 243,
-  "h": 330,
-  "fx": 121,
-  "fy": 272,
-  "k": 0.2
  },
  "herb-drying-rack": {
   "src": "assets/interior/herb-drying-rack.webp",
