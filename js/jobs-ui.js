@@ -33,7 +33,7 @@
 #jobsUI .ju-line.worn img{filter:drop-shadow(0 0 7px #ffdf7a) drop-shadow(0 0 16px #ffb93a99);animation:juBob 1.6s ease-in-out infinite alternate}#jobsUI .ju-line.sel img{filter:brightness(1.1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff)}
 #jobsUI .ju-line:focus-visible{outline:2px solid #ffe9a0;outline-offset:2px}
 #jobsUI .ju-tag{position:absolute;transform:translate(-50%,0);padding:1px 9px 2px;border-radius:999px;background:#2a1c10e6;border:1px solid #d9a441;color:#fff3d6;font-size:12.5px;line-height:1.35;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #000}#jobsUI .ju-tag.worn{background:linear-gradient(#a8331f,#7a1f12);border-color:#ffe29a}#jobsUI .ju-tag.lock{opacity:.7}#jobsUI .ju-tag b{color:#ffe29a}
-#jobsUI .ju-hero{position:absolute;height:33%;transform:translate(-50%,-94.6%);pointer-events:none;filter:drop-shadow(0 5px 3px #0007)}
+#jobsUI .ju-hero{position:absolute;height:55%;transform:translate(-50%,-81.7%);pointer-events:none;filter:drop-shadow(0 5px 3px #0007)}
 #jobsUI .ju-name{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2}#jobsUI .ju-name b{display:block;min-width:270px;padding:8px 52px 13px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:24px;line-height:1.35;text-shadow:0 2px 2px #4a1208}#jobsUI .ju-name small{display:inline-block;margin-top:2px;padding:0 12px 1px;border-radius:999px;background:#1c1424d9;color:#ffe9b8;font-size:12.5px}
 #jobsUI .ju-path{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:6px}#jobsUI .ju-path span{padding:2px 12px 3px;border-radius:999px;background:#1c1424cc;border:1px solid #8b6a3a;color:#cdbb96;font-size:12.5px}#jobsUI .ju-path span.on{background:linear-gradient(#ffe9aa,#dfae4c);border-color:#fff0c0;color:#3e2408;font-weight:700}
 #jobsUI .ju-card{border:1px solid #a5804b88;border-radius:8px;background:#fff5d588;padding:9px 12px}#jobsUI .ju-card h4{margin:0 0 4px;font-size:14px;color:#6a4620}
@@ -64,15 +64,30 @@
   const PROP = { warrior: [27.58, 17.64, 15.56, 35.63, 39.01], ranger: [58.79, 16.23, 16.61, 64.37, 39.01], guardian: [9.84, 29.72, 15, 18.41, 53.62], rogue: [74.92, 30.57, 13.95, 81.59, 53.62], mage: [22.1, 45.47, 19.68, 32.46, 71.44], cleric: [59.35, 45.19, 17.58, 67.54, 71.44] };
   const FRONT = ['mage', 'cleric'], medal = (id, c = '') => `<img class="ju-medal ${c}" src="assets/ui/jobs/medal-${id}.webp" alt="">`;
   let book = false;
+  /* v98.1677 · the lead in the battle-ready stance with the weapon in hand now: the battle's own pictures and grips (js/hero-stances.js · js/weapon-anchors.js, loaded when the page opens).
+     The canvas is wider and taller than the 384 frame so a spear or a raised sword is not cut; the feet are at (320, 523) of 640 × 640. */
+  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1677', PIC = {};
+  const need = src => { const i = PIC[src] ||= Object.assign(new Image(), { src }); return i.complete ? i : null };
+  const kit = () => ['js/weapon-anchors.js', 'js/hero-stances.js'].forEach((src, n) => { if (window[['WeaponAnchors', 'HeroStances'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
+  function paintHero(cv, P, g, tries = 0) {
+    if (!cv?.isConnected) return; const again = () => { if (tries < 80) setTimeout(() => paintHero(cv, P, g, tries + 1), 100) }, HS = window.HeroStances, WA = window.WeaponAnchors; if (!HS || !WA) return again();
+    const b = P.battleHero(g, P.recipes), look = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male', wk = b.weapon || 'knife', st = HS.pick(look, wk, 'SW'); if (!st) return again();
+    let def = null, wi = null;
+    if (st.anchor) { const A = typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null; def = b.weaponArt === 'oldKnife' && WA.defFor('oldKnife', A) || WA.defFor(wk, A); if (!def) return;
+      const own = b.weaponArt && b.weaponArt !== 'oldKnife' ? need('assets/tactics/' + b.weaponArt + '.webp') : false; if (own === null) return again(); if (own && own.naturalWidth) def = { ...def, src: 'assets/tactics/' + b.weaponArt + '.webp' };
+      wi = need(def.src); if (!wi) return again(); if (!wi.naturalWidth) wi = null }
+    const c = cv.getContext('2d'), k = cv.width / HERO_W, S = FRAME * k, x = HX * k, y = HY * k, flat = (i, dx = 0, dy = 0) => { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } c.drawImage(i, x + dx * S, y + dy * S, S, S); c.restore() };
+    c.clearRect(0, 0, cv.width, cv.height); if (wi) HS.drawUnder(c, st, wi, def, S, x, y); flat(st.body); if (wi) HS.drawOver(c, st, wi, def, S, x, y); if (st.held) flat(st.held, ...(st.heldOffset || [0, 0])); cv.dataset.ready = wk;
+  }
   function stageHtml(P, g, L) {
-    const lv = id => P.jobLevel(g, id), c = P.jobsOf(g), f = window.HeroVariant?.get?.() === 'female', m = P.mixOf(L);
+    const lv = id => P.jobLevel(g, id), m = P.mixOf(L);
     const prop = id => { const [x, y, w] = PROP[id], why = P.jobWhy(g, id); return `<button class="ju-line ${why ? 'lock' : L.includes(id) ? 'worn' : 'off'} ${id === sel ? 'sel' : ''}" data-sel="${id}" style="left:${x}%;top:${y}%;width:${w}%" aria-label="${esc(P.JOBS[id].name)}" title="${esc(P.JOBS[id].name + (why ? ' · ' + why : ' · Lv.' + lv(id)))}"><img src="assets/ui/jobs/line-${id}.webp" alt=""></button>` };
     const tag = id => { const [, , , x, y] = PROP[id], why = P.jobWhy(g, id); return `<span class="ju-tag ${why ? 'lock' : L.includes(id) ? 'worn' : ''}" style="left:${x}%;top:${y + 1.8}%">${why ? '🔒 ' : ''}${esc(P.JOBS[id].name)}${why ? '' : ' <b>Lv.' + lv(id) + '</b>'}</span>` };
     const px = id => [PROP[id][3] * 12.4, PROP[id][4] * 10.6], all = Object.keys(PROP);
     const to = L.length === 1 ? [[px(L[0]), [620, 566]]] : L.length === 2 ? [[px(L[0]), px(L[1])]] : L.length === 3 ? [[px(L[0]), px(L[1])], [px(L[1]), px(L[2])], [px(L[2]), px(L[0])]] : [];
     const d = to.map(([a, b]) => `M${a.map(Math.round)}L${b.map(Math.round)}`).join('');
-    return `<div class="ju-stage"><img class="bg" src="assets/ui/jobs/stage.webp" alt="">${d ? `<svg viewBox="0 0 1240 1060"><path class="g" d="${d}"/><path class="l" d="${d}"/></svg>` : ''}${all.filter(k => !FRONT.includes(k)).map(prop).join('')}
-      <img class="ju-hero" style="left:50%;top:53.4%" src="assets/characters/hero-${f ? 'female' : 'male'}/idle/weight-shift-sw.webp" alt="">${FRONT.map(prop).join('')}${all.map(tag).join('')}
+    return `<div class="ju-stage"><img class="bg" src="assets/ui/jobs/stage.webp" alt="">${d ? `<svg viewBox="0 0 1240 1060"><path class="g" d="${d}"/><path class="l" d="${d}"/></svg>` : ''}${all.filter(k => !FRONT.includes(k)).map(k => prop(k)).join('')}${['warrior', 'ranger'].map(tag).join('')}
+      <canvas class="ju-hero" width="${HERO_W * 2}" height="${HERO_H * 2}" style="left:50%;top:53.4%"></canvas>${FRONT.map(prop).join('')}${['guardian', 'rogue', ...FRONT].map(tag).join('')}
       <div class="ju-name"><b>${esc(P.className(g))}</b><small>${m ? esc(L.map(k => P.JOBS[k].name).join(' + ')) : L.length ? 'สาย' + esc(P.JOBS[L[0]].name) + ' · ' + P.TIER_TH[P.tierOf(lv(L[0]))] : 'ยังไม่เลือกสาย'}</small></div>
       <div class="ju-path">${['สายเดียว → Expert', 'ผสม 2 สาย', 'ผสม 3 สาย'].map((x, n) => `<span class="${L.length === n + 1 ? 'on' : ''}">${x}</span>`).join('')}</div></div>`;
   }
@@ -108,7 +123,7 @@
       <div class="ju-foot">${cur === 'adventurer' ? '' : `<button class="ju-btn" data-go="adventurer">วางสายทั้งหมด</button>`}${isCur || why || cur === 'adventurer' ? '' : mixed ? `<button class="ju-btn" data-drop="${sel}">ถอดออกจากการผสม</button>` : `<button class="ju-btn" data-mix="${sel}" ${mw ? 'disabled title="' + esc(mw) + '"' : ''}>ผสมสายนี้</button>`}<button class="ju-btn hot" data-go="${sel}" ${isCur || why ? 'disabled' : ''}>${isCur ? '✓ สายหลัก' : why ? '🔒 ' + esc(why) : mixed ? 'ตั้งเป็นสายหลัก' : 'เปลี่ยนเป็น' + esc(J.name)}</button></div>`;
     d.innerHTML = `<div class="ju-pn" role="dialog" aria-label="อาชีพ"><button class="ju-x" data-x="1" title="ปิด (Esc)">✕</button><div class="ju-rib"><b>อาชีพ</b></div>
       <div class="ju-body"><div class="ju-left">${stageHtml(P, g, L)}${ownHtml(P, g, L, D)}</div><div class="ju-card"><div class="ju-tabs"><button data-book="0" class="${book ? '' : 'on'}">สายที่เลือก</button><button data-book="1" class="${book ? 'on' : ''}">ทำเนียบอาชีพ</button></div>${book ? bookHtml(P, g, L, D) : detail}</div></div></div>`;
-    document.body.append(d); { const b = d.querySelector('.ju-book'); if (b) b.scrollTop = top0 }
+    document.body.append(d); kit(); paintHero(d.querySelector('.ju-hero'), P, g); { const b = d.querySelector('.ju-book'); if (b) b.scrollTop = top0 }
     const close = () => { removeEventListener('keydown', key, true); d.remove() }, key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } };
     addEventListener('keydown', key, true);
     d.onclick = e => { const t = e.target; if (t === d || t.closest('[data-x]')) return close();
