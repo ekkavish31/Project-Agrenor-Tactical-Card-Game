@@ -30,7 +30,7 @@
     moving = step / Math.max(dt, 1e-3) > .35 ? 1 : (moving > 0 ? moving - dt * 6 : 0);
     const p = o.project(pos.u, pos.v); if (lastX != null && Math.abs(p.x - lastX) > .4 && (!o.cell || step > 1e-3)) flipRight = p.x > lastX; lastX = p.x;
     const px = Math.max(24, (o.size || 90) * .5), g0 = o.g;
-    return [{ x: p.x, y: p.y, uv: pos.u + pos.v, mobile: true, follower: true, z: o.layer ? (o.layer(pos.u, pos.v) || 0) : 0, draw: gg => draw(gg || g0, p, t, px, moving > 0) }];
+    return [{ x: p.x, y: p.y, uv: pos.u + pos.v, mobile: true, follower: true, key: 'mip', look: String(!!flipRight) + (moving > 0), moving: moving > 0, calm: 64, z: o.layer ? (o.layer(pos.u, pos.v) || 0) : 0, draw: gg => draw(gg || g0, p, t, px, moving > 0) }];
   }
   function draw(g, p, t, px, walking) {
     if (!g) return; const im = sheet(), M = root.MainStory, dark = Math.max(0, Math.min(1, (M?.mip?.(game())?.dark || 0) / 100));

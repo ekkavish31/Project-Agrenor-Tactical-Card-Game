@@ -11,6 +11,8 @@
 //   · same draw order as the hero (renderOrder 2 for both): three.js sorts them back to front, so a follower standing behind the lead is
 //     drawn behind him (was always on top).
 //   · the party (d.follower) gets the see-through aura behind buildings, like the hero (auraMaterial).
+// v98.1665 · a character with d.key keeps his picture until it can look different: a new picture 30 times a second while d.moving, d.calm ms apart (100) while he stands, at once when d.look
+//   (where he faces, walking or not …) or his size changes. Where he stands is the quad's place, so he still glides at the full rate. Without d.key he is drawn in every frame, as before.
 //   const A = makeActors(THREE, scene, { aura: true });   A.draw(drawables, { k, ppu, feet, toward, sharp, native, onScreen, sun, right })
 // v98.1550 · the sun's shadow of a 2D character (user, 22 Dec 2026: "เงาแบบนี้ สวยมาก ทำให้หมดเลย"): an upright card with the character's own
 // picture, turned square to the sun, that is not drawn itself but is seen by the scene's shadow map. So the shadow has the character's
@@ -41,7 +43,7 @@ export function sunCard(THREE, S, tex, opt = {}) {
 }
 export function makeActors(THREE, S, opt = {}) {
   const SW = 150, SH = 210, FOOT = 0.8, MAX = 48;   // slot size in map px at the old raster (feet sit 80 % down the slot)
-  const slots = [];
+  const slots = [], WALK = 32;
   function slot(i) {
     if (slots[i]) return slots[i];
     const cv = document.createElement('canvas'); cv.width = cv.height = 2;
@@ -65,12 +67,18 @@ export function makeActors(THREE, S, opt = {}) {
     const MS = o.size || Math.max(0.2, window.MapScale.get('village')), EW = SW * MS / 1.45, EH = SH * MS / 1.45;
     const res = Math.max(0.5, Math.min(o.native || 6, o.k * (o.sharp || 1.5)));   // texture px per map px
     const w = Math.ceil(EW * res), h = Math.ceil(EH * res);
-    let k = 0;
+    let k = 0; const now = performance.now(), here = new Set();
+    // a person keeps his own slot although the order of the list (nearest first) changes all the time
+    for (const d of list) if (d.key) here.add(d.key);
+    const own = new Map(), free = []; slots.forEach((s, i) => { s.on = false; if (s.key && here.has(s.key) && !own.has(s.key)) own.set(s.key, i); else free.push(i) });
     for (const d of list) {
       if (k >= MAX) break;
       const at = o.feet(d); if (!at) continue;
       if (o.onScreen && !o.onScreen(at)) continue;
-      const s = slot(k++); cur = s.g;
+      let i = d.key ? own.get(d.key) : undefined; if (i === undefined) i = free.length ? free.shift() : slots.length; else own.delete(d.key);
+      const s = slot(i), look = d.key ? d.key + '|' + (d.look ?? '') + '|' + res.toFixed(3) : null; k++; s.on = true; s.key = d.key || null; cur = s.g;
+      if (!look || s.look !== look || s.w !== w || s.h !== h || now - s.at >= (d.moving ? WALK : d.calm || 100)) {
+      s.look = look; s.at = now; draw.painted++;
       if (s.w !== w || s.h !== h) {   // a new size (zoom / resize): a new GPU picture (three.js keeps the old size otherwise)
         s.cv.width = w; s.cv.height = h; s.w = w; s.h = h; s.tex.dispose();
         if (s.aura) s.aura.material.userData.aura.auraStep.value.set(1 / w, 1 / h);
@@ -80,16 +88,18 @@ export function makeActors(THREE, S, opt = {}) {
       s.g.globalAlpha = 1; s.g.filter = 'none';
       try { d.draw(s.g) } catch (e) { }
       s.tex.needsUpdate = true;
+      }
       const sx = EW * o.k / o.ppu, sy = EH * o.k / o.ppu;
       s.sp.visible = true; s.sp.position.set(at[0] + o.toward.x * pull, (at[2] || 0) + o.toward.y * pull, at[1] + o.toward.z * pull); s.sp.scale.set(sx, sy, 1);
       s.sp.material.opacity = d.alpha ?? 1;
       if (o.sun && (d.alpha ?? 1) > 0.5) s.card.set(at[0], at[1], sx, sy, o.sun, o.right, o.toward, at[2]); else s.card.hide();
       if (s.aura) { s.aura.visible = !!d.follower; if (d.follower) { s.aura.position.copy(s.sp.position); s.aura.scale.copy(s.sp.scale) } }
     }
-    for (let i = k; i < used; i++) { slots[i].sp.visible = false; slots[i].card.hide(); if (slots[i].aura) slots[i].aura.visible = false }
+    for (const s of slots) if (!s.on) { s.sp.visible = false; s.card.hide(); if (s.aura) s.aura.visible = false; s.look = null }
     used = k; cur = null;
     return k;
   }
+  draw.painted = 0;   // pictures painted so far (tests)
   return { draw, count: () => used, ctx: () => cur };
 }
 
