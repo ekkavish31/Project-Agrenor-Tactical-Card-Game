@@ -201,20 +201,6 @@
    "usedIn": "ตัวละครในฉาก/การ์ด"
   },
   {
-   "id": "char-adventurer-unarmed-idle",
-   "file": "assets/adventurer-unarmed-idle.webp",
-   "category": "characters",
-   "status": "final",
-   "size": [
-    900,
-    900
-   ],
-   "transparent": true,
-   "subject": "adventurer unarmed idle",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: adventurer unarmed idle. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "ตัวละครในฉาก/การ์ด"
-  },
-  {
    "id": "card-armor-burn",
    "file": "assets/armor-burn.webp",
    "category": "cards",
@@ -226,20 +212,6 @@
    "transparent": false,
    "subject": "red-hot glowing armour plates with heat cracks",
    "prompt": "Square fantasy RPG action illustration, warm amber forge lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: red-hot glowing armour plates with heat cracks.",
-   "usedIn": "ภาพในการ์ด"
-  },
-  {
-   "id": "card-breath",
-   "file": "assets/breath.webp",
-   "category": "cards",
-   "status": "final",
-   "size": [
-    900,
-    600
-   ],
-   "transparent": false,
-   "subject": "a young adventurer sitting on a rock catching his breath under a blue sky",
-   "prompt": "Square fantasy RPG action illustration, warm amber forge lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a young adventurer sitting on a rock catching his breath under a blue sky.",
    "usedIn": "ภาพในการ์ด"
   },
   {
@@ -7660,21 +7632,6 @@
    "artRevision": "v20"
   },
   {
-   "id": "card-hero",
-   "file": "assets/cards/portraits/u-hero.webp",
-   "category": "unit-card-art",
-   "status": "final",
-   "size": [
-    1200,
-    900
-   ],
-   "transparent": false,
-   "subject": "hero — ภาพการ์ด",
-   "prompt": "Use case: identity-preserve. Reference is exact identity/costume. Preserve young male spiky brown hair, amber eyes, short green cloak, cream rolled sleeves, brown leather armor/bracers/belt/boots, olive trousers, original proportions and high quality painted anime style. NEW premium trading card illustration, landscape 4:3 artwork with full bleed atmospheric forest background. Same hero in dramatic diagonal sword slash, determined confident face, vivid warm rim light and sweeping green cloak. Close dynamic medium shot from thighs up, character fills 85% of image, sword foreshortening, crisp painted anime fantasy details. No card frame, no text, no UI, no logo. This is card illustration, not a cutout or sprite.",
-   "usedIn": "Card Studio / การ์ดยูนิต (แยกจากสไปรต์สนาม)",
-   "artRevision": "v20"
-  },
-  {
    "id": "card-u-mil",
    "file": "assets/cards/portraits/u-mil.webp",
    "category": "unit-card-art",
@@ -7704,36 +7661,6 @@
    "usedIn": "Card Studio / การ์ดยูนิต (แยกจากสไปรต์สนาม)",
    "artRevision": "v98.1314",
    "reference": "assets/tactics/kier_sw_idle.webp"
-  },
-  {
-   "id": "card-u-bram",
-   "file": "assets/cards/portraits/u-bram.webp",
-   "category": "unit-card-art",
-   "status": "final",
-   "size": [
-    1200,
-    900
-   ],
-   "transparent": false,
-   "subject": "bram — ภาพการ์ด",
-   "prompt": "Use case: stylized-concept. Asset type: full-bleed premium fantasy RPG unit card artwork, landscape 4:3. Reference image specifies exact identity, clothing, colors and creature design; preserve these recognizably, upgrade composition and rendering. Stout blond warrior bracing round shield toward camera while raising heavy hammer to strike, confident protective expression. Painted anime fantasy art, rich material texture, striking silhouette, expressive motion, cinematic lighting. Subject large and close, face and principal weapon readable, fill 85–95% of frame with figure/action, crop lower legs if needed, no tiny full-body cutout. Background: atmospheric woodland adventurer setting with layered depth integrated edge to edge. Keep face and main torso inside central 75% safe crop. One featured subject. No card frame, no typography, no logo, no UI, no watermark. Not a sprite sheet.",
-   "usedIn": "Card Studio / การ์ดยูนิต (แยกจากสไปรต์สนาม)",
-   "artRevision": "v20"
-  },
-  {
-   "id": "card-u-luna",
-   "file": "assets/cards/portraits/u-luna.webp",
-   "category": "unit-card-art",
-   "status": "final",
-   "size": [
-    1200,
-    900
-   ],
-   "transparent": false,
-   "subject": "luna — ภาพการ์ด",
-   "prompt": "Use case: stylized-concept. Asset type: full-bleed premium fantasy RPG unit card artwork, landscape 4:3. Reference image specifies exact identity, clothing, colors and creature design; preserve these recognizably, upgrade composition and rendering. Reserved violet-haired mage raising crystalline staff and weaving a luminous blue-violet arcane spell with free hand, purple hood framing face. Painted anime fantasy art, rich material texture, striking silhouette, expressive motion, cinematic lighting. Subject large and close, face and principal weapon readable, fill 85–95% of frame with figure/action, crop lower legs if needed, no tiny full-body cutout. Background: atmospheric woodland adventurer setting with layered depth integrated edge to edge. Keep face and main torso inside central 75% safe crop. One featured subject. No card frame, no typography, no logo, no UI, no watermark. Not a sprite sheet.",
-   "usedIn": "Card Studio / การ์ดยูนิต (แยกจากสไปรต์สนาม)",
-   "artRevision": "v20"
   },
   {
    "id": "card-en-dummy",
@@ -133285,7 +133212,12 @@
   "assets/characters/hero-male/village/source-hd/look-left_look-right-ne.webp",
   "assets/characters/hero-male/village/source-hd/look-left_look-right-sw.webp",
   "assets/characters/hero-male/village/source-hd/stretch_yawn-ne.webp",
-  "assets/characters/hero-male/village/source-hd/stretch_yawn-sw.webp"
+  "assets/characters/hero-male/village/source-hd/stretch_yawn-sw.webp",
+  "assets/adventurer-unarmed-idle.webp",
+  "assets/breath.webp",
+  "assets/cards/portraits/u-bram.webp",
+  "assets/cards/portraits/u-hero.webp",
+  "assets/cards/portraits/u-luna.webp"
  ],
  "studioWalks": {},
  "studioWalkMirrors": {},
