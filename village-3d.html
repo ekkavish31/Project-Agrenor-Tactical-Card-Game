@@ -68,7 +68,7 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
 <script src="js/sfx.js?v=v98.1658"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1642"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1591"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1648"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=97.32"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1641"></script>
 <script src="js/weapon-anchors.js?v=v98.1650"></script>
-<script src="js/door-glow.js?v=v98.1578"></script><script src="js/sharp-pic.js?v=v98.1656"></script><script src="js/town-art.js?v=v98.1656"></script><script src="js/hero-follower.js?v=v98.1609"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1609"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1662"></script><script src="js/town-folk-kit-data.js?v=v98.1664"></script><script src="js/town-folk-kit.js?v=v98.1664"></script><script src="js/town-folk.js?v=v98.1664"></script><script src="js/villager-draw.js?v=v98.1647"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1646"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1664"></script><script src="js/town-npcs.js?v=v98.1664"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
+<script src="js/door-glow.js?v=v98.1578"></script><script src="js/sharp-pic.js?v=v98.1656"></script><script src="js/town-art.js?v=v98.1656"></script><script src="js/hero-follower.js?v=v98.1665"></script><script src="js/main-story.js?v=v98.1466"></script><script src="js/mip-follower.js?v=v98.1665"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1389"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1421"></script><script src="js/unit-ground.js?v=v98.1662"></script><script src="js/town-folk-kit-data.js?v=v98.1664"></script><script src="js/town-folk-kit.js?v=v98.1664"></script><script src="js/town-folk.js?v=v98.1664"></script><script src="js/villager-draw.js?v=v98.1647"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/story-actors.js?v=v98.1646"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1664"></script><script src="js/town-npcs.js?v=v98.1665"></script><script src="js/monster-animation.js?v=v98.444"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1609"></script><script src="js/proc-motion.js?v=v98.1011"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1636"></script>
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
@@ -83,7 +83,8 @@ import { roadSpeed } from './js/town3d/road-speed.js';
 import { makeCompass } from './js/town3d/compass.js?v=v98.1609';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1578';
-import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1652';
+import { makePace } from './js/town3d/pace.js?v=v98.1665';
+import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1665';
 import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1609';
 import { townLayout } from './js/town3d/layouts/town.js';
 import { R20_TOWNS } from './js/town3d/layouts/talchor.js';
@@ -253,14 +254,16 @@ const heroSp = new THREE.Sprite(heroMat), ghost = new THREE.Sprite(ghostMat);
 heroSp.renderOrder = 2;   // the same order as the other characters (js/town3d/actors3d.js): three.js sorts them back to front, so a follower behind the hero is drawn behind him
 ghost.renderOrder = 10;
 for (const sp of [heroSp,ghost]) { sp.center.set(.5, .125); sp.layers.set(1); S.add(sp) }   // layer 1 = characters: the town's own pictures (place card, town map) leave them out
+let heroLook = '', heroAt = 0;   // v98.1665 · the lead's picture: 30 a second are enough (his steps are 14 pictures a second), at once when he turns, starts or stops
 function paintHero(t) {
   const size = CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero');
   const px = 384 / size, p = {x:0,y:0};
+  const now = performance.now(), look = H.dir + H.walking + size; if (look !== heroLook || now - heroAt >= 32) { heroLook = look; heroAt = now;
   heroCtx.resetTransform(); heroCtx.clearRect(0,0,576,672);
   heroCtx.setTransform(px,0,0,px,288,588);
   TownArt.begin(heroCtx,p);
   TownArt.hero(heroCtx,p,H.dir,t,H.walking,size,H.dir);
-  skin.needsUpdate = true;
+  skin.needsUpdate = true; }
   const unit = scale * zoom / (ppu * px);
   for (const sp of [heroSp,ghost]) {
     sp.scale.set(576 * unit,672 * unit,1);
@@ -524,7 +527,7 @@ function actors(t, dt) {
   const list = [], g = null, size = CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero');
   try { list.push(...(window.TownNPC?.objects?.(t) || [])) } catch (e) { console.warn('[3d people]', e) }
   try { list.push(...(window.TownQuest?.sorted?.(t) || [])) } catch (e) { }
-  for (const n of townCastSpots()) { const p = project(n.u, n.v); list.push({ x: p.x, y: p.y, wu: n.u, wv: n.v, npc: { u: n.u, v: n.v }, draw: gg => window.VillagerDraw?.(gg, { sprite: n.who }, p.x, p.y, t, { face: viewFace('SW'), poseAdj: true, scale: VillageAssetEdit.charScale('npc:'+n.who) }) }) }
+  for (const n of townCastSpots()) { const p = project(n.u, n.v); list.push({ x: p.x, y: p.y, wu: n.u, wv: n.v, npc: { u: n.u, v: n.v }, key: 'cast:' + n.who, look: viewFace('SW'), draw: gg => window.VillagerDraw?.(gg, { sprite: n.who }, p.x, p.y, t, { face: viewFace('SW'), poseAdj: true, scale: VillageAssetEdit.charScale('npc:'+n.who) }) }) }
   try { list.push(...(FARM?.animals(dt, t) || [])) } catch (e) { }
   try { if (window.MipFollower?.visible?.()) list.push(...(window.MipFollower.objects(hero, dt, t, { g, layer: () => 0, show: true, project, size, cell: cellPx() }) || [])) } catch (e) { }
   { const fp = window.HeroFollower?.pos?.(); if (fp && !(Number.isFinite(fp.u) && Number.isFinite(fp.v))) window.HeroFollower.reset() }
@@ -639,14 +642,21 @@ $('status').textContent = 'เลือกสถานที่ หรือค�
 // a computer that cannot keep up gets fewer dots, step by step (js/town3d/quality.js). Until 25 Dec 2026 it lost the shadows and then the lens, and with the lens the blur and the clay tones.
 // ?fps (or localStorage projectA.fps3d = 1) shows fps / triangles in the status bar.
 const SHOWFPS = Q.has('fps') || (() => { try { return localStorage.getItem('projectA.fps3d') === '1' } catch { return false } })();
+// v98.1665 · the first visit on this computer: two pictures of the finished town are timed (reading one dot back waits for the graphics card) and the quality starts where they say
+function trial() {
+  const gl = R.getContext(), dot = new Uint8Array(4), wait = () => { R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot) }; let ms = 1e9; wait();
+  for (let i = 0; i < 2; i++) { const t0 = performance.now(); if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C); wait(); ms = Math.min(ms, performance.now() - t0) }
+  QT.begin(ms);
+}
 function autoQuality() {
-  if (navigator.webdriver || Q.has('bench') || !townActive || document.hidden || busy() || performance.now() - shownAt < 6000) { QT?.rest(); return }   // test browsers render in software: never judge them
+  if (navigator.webdriver || Q.has('bench') || !townActive || document.hidden || busy() || PACE?.idle || performance.now() - shownAt < 6000) { QT?.rest(); return }   // test browsers render in software: never judge them
   QT?.tick(fps);
 }
 const QUAL = () => LOW ? 'เบา (มือถือ)' : QT.name() + ' · ' + R.domElement.width + '×' + R.domElement.height;
 const FAR = LOW || Q.get('far') === '0' ? null : farModels(THREE, S, { skip: n => /^(farm-|wind-|r18-green)/.test(n) });
 // a frame that nobody sees is not drawn: behind the title and the prologue, a fight, the world map, inside a place. The first WARM frames are drawn all the same, so the shaders are ready when the town appears
 const WARM = 3; let drawn = 0, shownAt = performance.now(), covered = false;
+const PACE = Q.has('bench') ? null : makePace(); let wasIdle = false;   // v98.1665 · js/town3d/pace.js (the speed check measures without it)
 let last = performance.now(), frames = 0, acc = 0, fps = 0;
 const label = $('label');
 function frame(t) {
@@ -655,6 +665,8 @@ function frame(t) {
   const under = EMBED && window.fightOver();
   if (EMBED && (under || !window.frameShown()) && drawn >= WARM && !SHOTQ.length) { if (under && townActive && !document.hidden && !$('confirm').open) try { WS()?.tick(Math.min(.1, Math.max(0, t - last) / 1000)) } catch (e) { }
     last = t; covered = true; requestAnimationFrame(frame); return }
+  if (PACE && !SHOTQ.length && drawn >= WARM && PACE.skip(t, last, H.walking || path.length > 0 || Math.abs(yaw - yawShow) + Math.abs(tilt - tiltShow) > .002)) { requestAnimationFrame(frame); return }
+  if (PACE && PACE.idle !== wasIdle) { wasIdle = PACE.idle; frames = acc = 0 }
   if (covered) { covered = false; shownAt = performance.now(); frames = acc = 0; if (R.domElement.clientWidth !== innerWidth || R.domElement.clientHeight !== innerHeight) dispatchEvent(new Event('resize')) }
   drawn++;
   const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.1, raw); last = t;
@@ -682,6 +694,7 @@ function frame(t) {
   SHADOW?.update(H.x, H.z, sunDir);
   if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far);
   if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
+  if (drawn === WARM && QT?.fresh && !navigator.webdriver) trial();
   overlay(t);
   HUD.tick();
   frames++; acc += raw; if (acc >= 0.5) { fps = frames / acc; frames = 0; acc = 0; autoQuality() }

@@ -70,36 +70,53 @@ export function live(X) {
   const show = (s, target = null) => { RR.setRenderTarget(target); RR.setScissorTest(false); if (!target) RR.setViewport(0, 0, w, h); RR.clear(); RR.render(s, PC) };
   const copy = to => { if (to.width !== w || to.height !== h) { to.width = w; to.height = h } const g = to.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(RR.domElement, 0, 0) };
   const IM = window.FieldImpact = impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size: () => [w, h], rock: T.rock });
-  function pieces() { u.fin.value = fin.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } show(blit); copy(pic); show(cover); copy(cov) }
+  /* v98.1665 · while the camera moves the whole place is drawn anew in every frame (4.7 million triangles, blur over the whole screen). The eye cannot see fine detail in a picture that slides, so
+     a moving place is drawn into its own smaller targets (half the dots, fewer blur samples) and laid on the same canvas; as soon as the camera rests it is drawn once in full.
+     Not at the fixed "high" quality, and not while a spell burns on the stones (js/field-live-hit.js counts in the dots of the full picture). */
+  const LIGHT_DOTS = .5, REST = 90; let small = null, light = false, movedAt = -1e9, spots = null, laid = 0;
+  const smaller = () => small ||= { rt: Object.assign(rt.clone(), { samples: 2, depthTexture: new THREE.DepthTexture(16, 16, THREE.UnsignedIntType) }), fin: fin.clone() };
+  const slide = () => { const now = [[.5, .5], [.5 - R, .5], [.5, .5 + R]].map(([a, b]) => L.px(a, b)), d = spots ? Math.max(...now.map((p, i) => Math.hypot(p.x - spots[i].x, p.y - spots[i].y))) : 0; spots = now; return d };   // CSS px the picture went since the last drawing
+  let shown = fin;   // the finished picture in use
+  function pieces() { laid++; u.fin.value = shown.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } show(blit); copy(pic); show(cover); copy(cov) }
   /* v98.1656 · a computer that cannot keep up gets fewer dots of the place, then fewer blur samples (js/town3d/quality.js); fighters, cards and words stay as sharp as before.
      pace(t) is called in every animation frame, also those that draw nothing. Test browsers draw in software and are never judged */
   const QT = makeQuality(() => { ver = -1 }, { last: 'projectA.quality3dFight' }), easy = { n: 0, at: 0, from: 0 }; let smooth = 4;
+  let kept = null;
   const api = {
     stats: {}, quality: QT,
     pace(t) { easy.n++; if (t - easy.at < 500) return; const fps = easy.n * 1000 / (t - easy.at), gap = t - easy.at > 1500; easy.n = 0; easy.at = t; api.stats.fps = fps;
       if (gap || document.hidden) easy.from = t; if (navigator.webdriver || gap || t - easy.from < 6000) QT.rest(); else QT.tick(fps) },
     scene() {
-      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(Math.min(3.4e6, QT.step.px) / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); if (ver === L.ver && nw === w && nh === h) { if (!IM.tick()) return false; pieces(); return true }
+      const B = L.basis, dpr = window.devicePixelRatio || 1; pr = Math.min(dpr, Math.sqrt(Math.min(3.4e6, QT.step.px) / (B.W * B.H))); const nw = Math.round(B.W * pr), nh = Math.round(B.H * pr); const now = performance.now();
+      if (ver === L.ver && nw === w && nh === h) { if (!light) { if (!IM.tick()) return false; pieces(); return true } if (now - movedAt < REST && !IM.on) return false }
       const q = QT.step; u.taps.value = Math.round(q.taps * .55); if (smooth !== q.samples) { rt.samples = smooth = q.samples; rt.dispose() }
-      ver = L.ver; if (nw !== w || nh !== h) { w = nw; h = nh; rt.setSize(w, h); fin.setSize(w, h); lit.setSize(w, h); RR.setSize(w, h, false); u.px.value.set(1 / w, 1 / h) }
+      const ver0 = ver; ver = L.ver; if (nw !== w || nh !== h) { w = nw; h = nh; spots = null; rt.setSize(w, h); fin.setSize(w, h); lit.setSize(w, h); RR.setSize(w, h, false); u.px.value.set(1 / w, 1 / h) }
       cam.fov = B.fov * 180 / Math.PI; cam.aspect = B.W / B.H; cam.setViewOffset(B.W, B.H, -B.ox, -B.oy, B.W, B.H);
       cam.matrix.set(B.right[0], B.up[0], -B.fwd[0], B.pos[0], 0, B.up[1], -B.fwd[1], B.pos[1], B.right[2], B.up[2], -B.fwd[2], B.pos[2], 0, 0, 0, 1); cam.matrix.decompose(cam.position, cam.quaternion, cam.scale); cam.updateMatrixWorld(true);
       CD.value.set(B.near[0], B.near[1]).multiplyScalar(Math.min(1, Math.max(0, (80 - B.el * 57.3) / 12))); if (B.el > 1.35) CD.value.multiplyScalar(.0);
       u.inv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.eye.value.fromArray(B.pos); u.fwd.value.fromArray(B.fwd); u.ppm.value = B.f / B.D * pr; u.fdist.value = B.D;
       /* the field's middle is the focus: from there to its far corner everything is sharp */
       u.foc.value = -(B.pos[0] * B.fwd[0] + B.pos[1] * B.fwd[1] + B.pos[2] * B.fwd[2]); u.field.value = EDGE * 1.05 * Math.cos(B.el) + 1; u.soft.value = Math.min(1, Math.max(0, (60 - B.el * 57.3) / 20));
-      const t0 = performance.now(); RR.setRenderTarget(rt); RR.setScissorTest(false); RR.clear(); RR.render(S, cam); api.stats.calls = RR.info.render.calls; api.stats.tris = RR.info.render.triangles;
-      show(photo, fin); IM.tick(); pieces(); CD.value.set(B.near[0], B.near[1]); api.stats.ms = performance.now() - t0; return true;
+      const went = ver0 === L.ver ? 0 : slide(); if (went > .6) movedAt = now;
+      light = went > (light ? .6 : 2) && QT.mode !== 'high' && !IM.on; let to = rt; shown = fin;
+      if (light) { const k = Math.sqrt(LIGHT_DOTS), a = Math.max(1, Math.round(w * k)), b = Math.max(1, Math.round(h * k)); to = smaller().rt; shown = small.fin; if (to.width !== a || to.height !== b) { to.setSize(a, b); shown.setSize(a, b) } u.px.value.set(1 / a, 1 / b); u.ppm.value *= k; u.taps.value = Math.round(u.taps.value * .6) }
+      u.src.value = to.texture; u.dep.value = to.depthTexture; api.stats.light = light;
+      const t0 = performance.now(); RR.setRenderTarget(to); RR.setScissorTest(false); RR.clear(); RR.render(S, cam); api.stats.calls = RR.info.render.calls; api.stats.tris = RR.info.render.triangles;
+      show(photo, shown); u.px.value.set(1 / w, 1 / h); IM.tick(); pieces(); CD.value.set(B.near[0], B.near[1]); api.stats.ms = performance.now() - t0; return true;
     },
     picture: () => pic, cover: () => cov, pr: () => pr,
     /* list: { x, y, w, h (css px on the screen), foot: [x, y, z] } → where each piece lies in RR.domElement */
     fronts(list) {
+      // v98.1665 · nobody moved, the camera rests, no spell on the stones: the pieces are still on the canvas from the last frame
+      const same = laid + '|' + L.ver + '|' + list.map(q => [q.x, q.y, q.w, q.h, ...q.foot].map(n => n.toFixed(2)).join()).join(';'); if (kept?.same === same) return kept; api.stats.fronts = (api.stats.fronts || 0) + 1;
       RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, w, h); RR.clear(); RR.setScissorTest(true); let X0 = 0, Y0 = 0, row = 0; const out = [];
       for (const q of list) {
         const a = Math.max(8, Math.round(q.w * pr)), b = Math.max(8, Math.round(q.h * pr)); if (X0 + a > w) { X0 = 0; Y0 += row + 2; row = 0 } if (Y0 + b > h || a > w) { out.push(null); continue }
         u.box.value.set(q.x * pr / w, 1 - (q.y * pr + b) / h, a / w, b / h); u.at.value.set(q.foot[0], q.foot[1], q.foot[2], 1); RR.setViewport(X0, h - Y0 - b, a, b); RR.setScissor(X0, h - Y0 - b, a, b); RR.render(front, PC); out.push({ x: X0, y: Y0, w: a, h: b }); X0 += a + 2; row = Math.max(row, b) }
-      RR.setScissorTest(false); return { pic: RR.domElement, out };
-    }
+      RR.setScissorTest(false); return kept = { pic: RR.domElement, out, same };
+    },
+    /* v98.1665 · the first fight on this computer: two pictures of the place are timed, and the quality starts where they say (js/town3d/quality.js) */
+    trial() { if (navigator.webdriver || !QT.fresh) return; const gl = RR.getContext(), dot = new Uint8Array(4), wait = () => { RR.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot) }; let ms = 1e9; wait(); for (let i = 0; i < 2; i++) { const t = performance.now(); ver = -1; api.scene(); wait(); ms = Math.min(ms, performance.now() - t) } QT.begin(ms) }
   };
   const blit = quad('void main(){gl_FragColor=vec4(texture2D(fin,v).rgb,1.);}');
   return api;

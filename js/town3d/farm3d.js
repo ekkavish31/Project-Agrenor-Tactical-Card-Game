@@ -260,7 +260,7 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
       const [x0, z0, x1, z1] = areaOf(a.kind), sp = () => [x0 + Math.random() * (x1 - x0), z0 + Math.random() * (z1 - z0)], h = herd[i] ||= { p: sp(), to: sp(), wait: Math.random() * 3 }; h.a = a;
       const dx = h.to[0] - h.p[0], dz = h.to[1] - h.p[1], d = Math.hypot(dx, dz); if ((h.wait -= dt) <= 0) { if (d < .1) { h.to = sp(); h.wait = 1 + Math.random() * 4 } else { const s = Math.min(d, dt * .7); h.p[0] += dx / d * s; h.p[1] += dz / d * s } }
       const uv = uvOf(h.p), p = project(uv.u, uv.v), q = project(...Object.values(uvOf(h.to))), right = q.x >= p.x, size = { chicken: 22, sheep: 38 }[a.kind] || 48;
-      return { x: p.x, y: p.y, wu: uv.u, wv: uv.v, npc: uv, draw: g => window.VillagePaintedArt?.draw(g, a.kind, p.x, p.y, size, { flip: right }) };
+      return { x: p.x, y: p.y, wu: uv.u, wv: uv.v, npc: uv, key: 'animal:' + i, look: a.kind + right, calm: 250, draw: g => window.VillagePaintedArt?.draw(g, a.kind, p.x, p.y, size, { flip: right }) };
     });
   }
 

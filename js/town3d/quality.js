@@ -28,6 +28,11 @@ export function makeQuality(apply, { fixed = null, last = LAST } = {}) {
       if (fps < 45) { fast = 0; slow += fps < 15 ? 3 : 1; if (slow >= 6 && i < STEPS.length - 1) { ceiling = i + 1; q.set(i + 1) } }
       else { slow = 0; if (fps > 57 && i > ceiling) { if (++fast >= 40) q.set(i - 1) } else fast = 0 }
     },
+    /** v98.1665 · no step is remembered on this computer yet */
+    get fresh() { return mode === 'auto' && read(last) == null },
+    /** ms = one picture at the present step. The first step whose picture fits a frame is where this computer starts, instead of stuttering down to it one step at a time.
+        About a third of the work (triangles, orders) does not shrink with the dots. A guess too low climbs back by itself (tick) */
+    begin(ms) { if (!q.fresh) return; const at = STEPS[i].px; let n = i; while (n < STEPS.length - 1 && ms * (.35 + .65 * STEPS[n].px / at) > 15) n++; if (n !== i) q.set(n); else write(last, String(i)) },
     rest() { slow = fast = 0 },
     name: () => ({ auto: 'อัตโนมัติ', high: 'สูง', mid: 'กลาง', low: 'เบา' })[mode] + ' ขั้น ' + (i + 1) + '/' + STEPS.length,
   };
