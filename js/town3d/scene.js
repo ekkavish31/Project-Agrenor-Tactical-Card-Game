@@ -6,6 +6,7 @@
 // town of ~500 props and ~500 trees costs a few hundred draws, and the camera culls the cells it does not see.
 
 import { isWorn, courtDist } from './realm-ground.js';
+import { ringOf } from './soft-edges.js';
 import { buildRoads } from './roads3d.js';
 import { isClay, clayAway } from './clay-pack.js';
 import { run, ease } from './ease.js';
@@ -167,8 +168,8 @@ function* townSteps(THREE, S, L, MODELS, opt = {}) {
       for (let k = 0; k < Ln * dens * w; k++) { if (k % 300 === 299) yield; const t = rnd(), u = (rnd() - 0.5) * w * 0.92, x = a[0] + (b[0] - a[0]) * t + n[0] * u, z = a[1] + (b[1] - a[1]) * t + n[1] * u;
         g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.beginPath(); g.ellipse(px(x), px(z), size * PM * (0.7 + rnd() * 0.5), size * PM * (0.55 + rnd() * 0.4), rnd() * 3, 0, 7); g.fill() } yield }
   };
-  const box = (o, fill) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const x = c[0] + u[0] * h[0] * a + v[0] * h[1] * b, z = c[1] + u[1] * h[0] * a + v[1] * h[1] * b; i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z)) }); g.closePath(); g.fillStyle = fill; g.fill() };
-  const rows = (o, step, w, col, a) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * PM; for (let t = -h[1] + step / 2; t < h[1]; t += step) { g.beginPath(); for (const e of [-1, 1]) { const x = c[0] + u[0] * h[0] * e * 0.96 + v[0] * t, z = c[1] + u[1] * h[0] * e * 0.96 + v[1] * t; e < 0 ? g.moveTo(px(x), px(z)) : g.lineTo(px(x), px(z)) } g.stroke() } g.restore() };
+  const box = (o, fill) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.beginPath(); if (o.soft) ringOf(o).forEach(([x, z], i) => i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z))); else [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const x = c[0] + u[0] * h[0] * a + v[0] * h[1] * b, z = c[1] + u[1] * h[0] * a + v[1] * h[1] * b; i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z)) }); g.closePath(); g.fillStyle = fill; g.fill() };
+  const rows = (o, step, w, col, a) => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; g.save(); if (o.soft) { g.beginPath(); ringOf(o, .3).forEach(([x, z], i) => i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z))); g.closePath(); g.clip() } g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * PM; for (let t = -h[1] + step / 2; t < h[1]; t += step) { g.beginPath(); for (const e of [-1, 1]) { const x = c[0] + u[0] * h[0] * e * 0.96 + v[0] * t, z = c[1] + u[1] * h[0] * e * 0.96 + v[1] * t; e < 0 ? g.moveTo(px(x), px(z)) : g.lineTo(px(x), px(z)) } g.stroke() } g.restore() };
   for (const F of L.fields || []) { if (F.tiles) continue;   // tiles: the home farm draws its own (farm3d.js)
    // crop strips: soil base, rows along the long side
     box(F, { wheat: '#b8a052', green: '#6e9a3a', soil: '#7a5a3a', vine: '#8d8350' }[F.crop]);
@@ -231,12 +232,12 @@ function* townSteps(THREE, S, L, MODELS, opt = {}) {
 
   // ---- every placement, grouped by model → instanced meshes
   // grouped by model and by a 24 m ground cell, so the camera skips the cells it cannot see (a walk view shows a few)
-  const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1, y = 0) => {
+  const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1, y = 0, len = 1) => {
     if (!MODELS[m]) return false; const k = m + '|' + Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
-    (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y]); return true };
+    (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y, len]); return true };
   const SINK = GD ? -0.04 : 0;   // buildings sit 4 cm into the ground, so the plinth line meets the grass with no gap
   for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1, SINK);   // s: a fixed plan's building shrunk into its 2D land plot
-  for (const p of L.props) add(p.model, p.x, p.z, p.rot, p.s || 1, p.y || 0);
+  for (const p of L.props) add(p.model, p.x, p.z, p.rot, p.s || 1, p.y || 0, p.len);   // len: a quay stone cut shorter on a bend (soft-edges.js)
   const loose = [];
   for (const t of L.trees) if (!(t.model && add(t.model, t.x, t.z, t.a, t.s))) loose.push(t);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), COL = new THREE.Color();
@@ -244,7 +245,7 @@ function* townSteps(THREE, S, L, MODELS, opt = {}) {
   if (opt.foliage < 1) for (const n of new Set([...byModel.keys()].map(k => k.split('|')[0]))) if (/^tree-/.test(n)) MODELS[n].traverse(o => { if (o.isMesh) thinFoliage(o.geometry, opt.foliage) });
   for (const [k, list] of byModel) { yield;
     const root = MODELS[k.split('|')[0]]; root.updateMatrixWorld(true);
-    const P = list.map(([x, z, a, s, y]) => new THREE.Matrix4().compose(V.set(x, y || 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s, s, s)));
+    const P = list.map(([x, z, a, s, y, len]) => new THREE.Matrix4().compose(V.set(x, y || 0, z), Q.setFromEuler(E.set(0, a, 0)), SC.set(s * len, s, s)));
     root.traverse(o => {
       if (!o.isMesh) return;
       const im = new THREE.InstancedMesh(o.geometry, o.material, P.length);
@@ -367,7 +368,7 @@ const LAID = { flag: { size: [0.9, 0.6], cols: ['#c7b691', '#b9a882', '#d2c29d',
   whitetile: { size: [0.5, 0.5], cols: ['#ece6da', '#e2dbcd', '#f3eee4', '#d9d1c1'], joint: '#a9a092', accent: '#5f86b0' },
   glaze: { size: [0.45, 0.45], cols: ['#e9eef2', '#3f6f9e'], joint: '#c7d0d6', check: true } };
 function lotPainter(g, px, PM, rnd, patchOver) {
-  const frame = o => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; return { c, h, u, v, at: (a, b) => [px(c[0] + u[0] * a + v[0] * b), px(c[1] + u[1] * a + v[1] * b)] } };
+  const frame = o => { const [c, h, [u, v]] = [o.c, o.h, o.ax]; return { o, c, h, u, v, at: (a, b) => [px(c[0] + u[0] * a + v[0] * b), px(c[1] + u[1] * a + v[1] * b)] } };
   const clip = F => { g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const [x, y] = F.at(a * F.h[0], b * F.h[1]); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
   const quad = (F, a0, b0, a1, b1) => { g.beginPath(); [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].forEach(([a, b], i) => { const [x, y] = F.at(a, b); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath() };
   // an open yard of gravel or earth: the clip is rows of 25 cm where realm-ground.js says the yard is
@@ -376,7 +377,7 @@ function lotPainter(g, px, PM, rnd, patchOver) {
   const pickc = l => l[Math.floor(rnd() * l.length)];
   function* surf(o, name) {
     const F = frame(o), [hu, hv] = F.h; if (hu < 0.05 || hv < 0.05) return;
-    const worn = isWorn(o) && o.surf === name;
+    const worn = isWorn(o);
     g.save(); worn ? wander(o) : clip(F); g.clip();
     if (LOOSE[name]) {
       const [base, tints, pat] = LOOSE[name]; g.fillStyle = base; g.fill();
@@ -406,12 +407,13 @@ function lotPainter(g, px, PM, rnd, patchOver) {
       g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let i = 0; i < 4 * hu * hv * 4; i++) { const [x, y] = F.at((rnd() * 2 - 1) * hu, (rnd() * 2 - 1) * hv); g.fillRect(x, y, 1.5, 1.5) } g.globalAlpha = 1;   // wear
     } else { g.fillStyle = '#7fa04a'; g.fill() }
     g.restore();
+    if (o.soft && worn) { g.save(); g.globalAlpha = .22; g.strokeStyle = '#3e4a26'; g.lineWidth = .16 * PM; g.beginPath(); ringOf(o).forEach(([x, z], i) => i ? g.lineTo(px(x), px(z)) : g.moveTo(px(x), px(z))); g.closePath(); g.stroke(); g.restore() }
     if (worn) return;
     // a soft rim so the lot sits in the grass instead of floating on it
     g.save(); g.globalAlpha = 0.25; g.strokeStyle = '#3e4a26'; g.lineWidth = 0.12 * PM; clip(F); g.stroke(); g.restore();
   }
   // a line inset `k` m inside the lot rim: each side as [a, b] in pixels
-  const sides = (F, k) => { const [hu, hv] = [F.h[0] - k, F.h[1] - k], P = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([a, b]) => F.at(a, b)); return [0, 1, 2, 3].map(i => [P[i], P[(i + 1) % 4]]) };
+  const sides = (F, k) => { if (F.o?.soft) { const R = ringOf(F.o, k, .5).map(p => [px(p[0]), px(p[1])]); return R.map((p, i) => [p, R[(i + 1) % R.length]]) } const [hu, hv] = [F.h[0] - k, F.h[1] - k], P = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([a, b]) => F.at(a, b)); return [0, 1, 2, 3].map(i => [P[i], P[(i + 1) % 4]]) };
   const dash = ([a, b], step, fn) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / (step * PM))); for (let i = 0; i < n; i++) fn(a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, Math.atan2(b[1] - a[1], b[0] - a[0]), L / n) };
   function edge(T) {
     const F = frame(T), e = T.edge; if (!e || F.h[0] < 0.4 || F.h[1] < 0.4) return;

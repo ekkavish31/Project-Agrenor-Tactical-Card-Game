@@ -128,8 +128,9 @@ const YARD = { slate: [.86, .58, .42, [[.78, .88, 1], [.88, .94, 1], [.70, .80, 
 
 // ---- a town's open yards of gravel and earth: nobody lays those along a string. The edge wanders in and out, the corners are worn round, and islands of
 // the land's own ground show through. courtDist: metres to the edge (< 0 = on the yard); the picture (scene.js), the shader's mask, the pebbles (r18.js) and the plants all ask it
-export const isWorn = f => f.mood === 'court' && (f.surf === 'gravel' || f.surf === 'earth');
+export const isWorn = f => !!f.soft || f.mood === 'court' && (f.surf === 'gravel' || f.surf === 'earth');   // soft: any other yard or field, with the outline soft-edges.js gave it
 export function courtDist(f, x, z) {
+  if (f.soft) return f.soft(x, z);
   const dx = x - f.c[0], dz = z - f.c[1], r = Math.min(3.2, Math.min(...f.h) * .55), a = Math.abs(dx * f.ax[0][0] + dz * f.ax[0][1]) - f.h[0] + r, b = Math.abs(dx * f.ax[1][0] + dz * f.ax[1][1]) - f.h[1] + r;
   const box = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; if (box > 2.4) return box;
   const edge = box - .35 - (nnoise(x * .17 + 31, z * .17) - .5) * 3.4 - (nnoise(x * .62, z * .62 + 17) - .5) * 1.3;

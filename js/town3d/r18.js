@@ -262,7 +262,7 @@ const SQ=L.square||null;if(SQ)pavedLots.push({c:SQ.c,h:SQ.h,ax:[[1,0],[0,1]],sur
 const inRing=(x,z,g=0)=>!!SQ&&Math.hypot(x-SQ.c[0],z-SQ.c[1])<SQ.r+g;
 // signed distance to the nearest paving (< 0 on it). Looked up per 4 m cell; farther than 2 m reads as 9.
 const near=new Map(),nk=(i,j)=>i*1000+j,file=(x0,x1,z0,z1,fn)=>{for(let i=Math.floor((x0-2)/4);i<=Math.floor((x1+2)/4);i++)for(let j=Math.floor((z0-2)/4);j<=Math.floor((z1+2)/4);j++){const k=nk(i,j);(near.get(k)||near.set(k,[]).get(k)).push(fn)}};
-yield;for(const f of pavedLots){const [u,v]=f.ax,[a,b]=f.h,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b,[cx,cz]=f.c;file(cx-ex,cx+ex,cz-ez,cz+ez,(x,z)=>{const dx=x-cx,dz=z-cz;return Math.max(Math.abs(dx*u[0]+dz*u[1])-a,Math.abs(dx*v[0]+dz*v[1])-b)})}
+yield;for(const f of pavedLots){const [u,v]=f.ax,[a,b]=f.h,ex=Math.abs(u[0])*a+Math.abs(v[0])*b,ez=Math.abs(u[1])*a+Math.abs(v[1])*b,[cx,cz]=f.c;file(cx-ex,cx+ex,cz-ez,cz+ez,f.soft||((x,z)=>{const dx=x-cx,dz=z-cz;return Math.max(Math.abs(dx*u[0]+dz*u[1])-a,Math.abs(dx*v[0]+dz*v[1])-b)}))}
 yield;for(const [a,b,w] of pavedSegs){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1;file(Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w,Math.min(a[1],b[1])-w,Math.max(a[1],b[1])+w,(x,z)=>{const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-w})}
 const roadDist=(x,z)=>{let m=9;for(const fn of near.get(nk(Math.floor(x/4),Math.floor(z/4)))||[]){const d=fn(x,z);if(d<m)m=d}return m};
 yield;const laid=LOOK?layStreets({L,look:LOOK,blockers,pavingStone,rnd}):null;   // a realm's own streets; the cobbles below fill what is left
@@ -294,7 +294,7 @@ yield;for(const f of L.lots.filter(f=>f.surf==='brick')){yield;
  const loc=(x,z,y)=>[cx+u[0]*x+v[0]*z,y,cz+u[1]*x+v[1]*z];
  let row=0;for(let z=-d+.145;z<d-.12;z+=.30,row++){
   for(let x=-w+.25+(row%2)*.25;x<w-.23;x+=.50){
-   const c=loc(x,z,.05);if(blockers.hit(c[0],c[2],.20))continue;
+   const c=loc(x,z,.05);if(blockers.hit(c[0],c[2],.20)||f.soft?.(c[0],c[2])>-.1)continue;
    const hx=rand(.225,.24),hz=rand(.125,.14),h=rand(.048,.071);
    const border=[[-hx+.035,-hz],[hx-.035,-hz],[hx,-hz+.035],[hx,hz-.035],[hx-.035,hz],[-hx+.035,hz],[-hx,hz-.035],[-hx,-hz+.035]];
    const rgb=choose([[.46,.29,.17],[.53,.34,.20],[.50,.35,.23],[.58,.42,.27],[.41,.28,.18]]).map(q=>q*rand(.84,1.13));
@@ -318,9 +318,10 @@ function vineyard(f,loc,a,b){
   side(p(x0,w,y0),p(x1,w,y0),p(x1,w,y1),p(x0,w,y1),1);side(p(x1,-w,y0),p(x0,-w,y0),p(x0,-w,y1),p(x1,-w,y1),.75);side(p(x1,w,y0),p(x1,-w,y0),p(x1,-w,y1),p(x1,w,y1),.88);side(p(x0,-w,y0),p(x0,w,y0),p(x0,w,y1),p(x0,-w,y1),.88);side(p(x0,w,y1),p(x1,w,y1),p(x1,-w,y1),p(x0,-w,y1),1.12)};
  const rows=Math.max(1,Math.round((2*b-1)/2.1)),span=(2*a-1)/Math.max(1,Math.round((2*a-1)/3));
  for(let r=0;r<rows;r++){const z=-b+(r+.5)*2*b/rows;
-  for(let x=-a+.5;x<a-.4;x+=span){bar(x-.055,x+.055,z,0,1.45,.055,wood)}
-  if(!low)for(const y of [.72,1.26])bar(-a+.5,a-.5,z,y,y+.022,.011,wire);
-  for(let x=-a+.7;x<a-.6;x+=low?.5:.27){const thick=.7+.3*Math.sin(x*4.1+r);
+  const out=x=>{const p=loc(x,z,0);return f.soft?.(p[0],p[2])>-.3};let xa=-a+.5,xb=a-.5;while(xa<xb&&out(xa))xa+=.3;while(xb>xa&&out(xb))xb-=.3;if(xb-xa<2)continue;   // each row as long as the field is there
+  for(let x=-a+.5;x<a-.4;x+=span)if(x>=xa-.01&&x<=xb+.01){bar(x-.055,x+.055,z,0,1.45,.055,wood)}
+  if(!low)for(const y of [.72,1.26])bar(xa,xb,z,y,y+.022,.011,wire);
+  for(let x=-a+.7;x<a-.6;x+=low?.5:.27){if(x<xa+.1||x>xb-.1)continue;const thick=.7+.3*Math.sin(x*4.1+r);
    if(Math.abs((x+a)%1.35)<.27)bar(x-.03,x+.03,z,0,.75,.03,stem);
    for(let k=0;k<(low?4:8);k++){const q=loc(x+rand(-.18,.18),z+rand(-.15,.15),rand(.5,1.24));leaf(...q,rand(0,6.28),rand(.2,.38)*thick,rand(.24,.37),rand(.14,.3),greenGeo,choose(vine))}
    if(rnd()<.34){const s=rnd()<.5?1:-1,q=loc(x,z+s*rand(.13,.2),rand(.5,.72)),c=choose(grape),w=.062,h=.2,t=[[w,0],[0,w],[-w,0],[0,-w]];
@@ -337,6 +338,7 @@ yield;for(const f of fields){yield;
   let w=rand(.19,.25),h=rand(.055,.12);
   for(let x=-a+.23;x<a-.24;x+=.65){
    if(f.fallow&&fallowNoise(...loc(x+.3,z,0))<.60)continue;
+   if(f.soft?.(...loc(x+.3,z,0).filter((_,i)=>i!==1))>-.25)continue;
    const e=Math.min(a-.22,x+.65);let z1=z+rand(-.035,.035),y=h*rand(.82,1.15);
    const A=loc(x,z1-w,.007),B=loc(e,z1-w,.007),C=loc(e,z1,y),D=loc(x,z1,y),E=loc(x,z1+w,.007),F=loc(e,z1+w,.007);
    const c=new THREE.Color(tone).multiplyScalar(rand(.65,1.0)).toArray(),uv=(p)=>[p[0]/1.2,p[2]/1.2];
@@ -354,7 +356,7 @@ yield;for(const f of fields){yield;
 
 if(LOOK)layYards({L,look:LOOK,blockers,roadDist,pavingStone,rnd,choose});
 stoneGeo.mesh(stoneMat,'r18-paving',false);
-const inField=(x,z,g)=>fields.some(f=>{const d=[x-f.c[0],z-f.c[1]];return Math.abs(d[0]*f.ax[0][0]+d[1]*f.ax[0][1])<f.h[0]+g&&Math.abs(d[0]*f.ax[1][0]+d[1]*f.ax[1][1])<f.h[1]+g});
+const inField=(x,z,g)=>fields.some(f=>{if(f.soft)return f.soft(x,z)<g;const d=[x-f.c[0],z-f.c[1]];return Math.abs(d[0]*f.ax[0][0]+d[1]*f.ax[0][1])<f.h[0]+g&&Math.abs(d[0]*f.ax[1][0]+d[1]*f.ax[1][1])<f.h[1]+g});
 // ---- planted beds along the plot edges (L.beds): a low mound of soil, a rim of small stones, leaves behind, drifts of flowers in front
 yield;for(const f of L.beds||[]){yield;
  const [cx,cz]=f.c,[a,b]=f.h,[u,v]=f.ax,loc=(p,q)=>[cx+u[0]*p+v[0]*q,cz+u[1]*p+v[1]*q],soil=new THREE.Color(0x6b523b).toArray();

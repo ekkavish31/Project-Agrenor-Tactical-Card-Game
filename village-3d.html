@@ -101,6 +101,7 @@ import { farModels } from './js/town3d/far-models.js';
 import { makeScape } from './js/town3d/scape.js';
 import { winterPlan, realmLook } from './js/town3d/realm-ground.js';
 import { realmFences } from './js/town3d/realm-fences.js';
+import { softLots, softWater, softPiers } from './js/town3d/soft-edges.js';
 import { floraPlan, floraModels } from './js/town3d/flora3d.js';
 import { splitFarm, makeFarm } from './js/town3d/farm3d.js';
 import { buildWind, markGrass } from './js/town3d/wind3d.js';
@@ -135,6 +136,7 @@ const FARM0 = R18 && PLAN && window.HomeFarm && window.Garden ? splitFarm(PLAN) 
 if (R18 && PLAN && (!TM || PLAN.scape)) PLAN.lamps = [];   // the R18 plan has its own fountain and wrought lamps as models
 else if (PLAN) applyFountain(PLAN, TID); else if (fountainFor(TID)) K.fountain = fountainFor(TID).model;
 if (R18 && PLAN) realmFences(PLAN);   // the realm's own garden walls and fences
+if (R18 && PLAN) { softWater(PLAN); softPiers(PLAN); softLots(PLAN) }   // no ruler-straight yards, quays and piers
 if (R18 && PLAN && Q.get('flora') !== '0') floraPlan(PLAN, realmLook(PLAN));   // 25 Dec 2026: the shrubs of the land, more than one kind · ?flora=0 = the plan's own three, for comparing only
 if (R18 && PLAN) winterPlan(PLAN);   // snow towns: gardens under snow
 const names = PLAN ? new Set([...PLAN.buildings, ...PLAN.props, ...PLAN.trees].map(a => a.model).filter(Boolean))

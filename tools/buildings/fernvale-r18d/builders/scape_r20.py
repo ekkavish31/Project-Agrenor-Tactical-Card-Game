@@ -20,20 +20,22 @@ def pile(x,y,z0,z1,r=.11):
 def rope(a,b,sag=.18,w=.045):bar([(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t-sag*4*t*(1-t)) for t in np.linspace(0,1,9)],w,w,'b08a55')
 def pier(W):
  """4 m of pier along y"""
- axis();planks(-W/2,W/2,-2,2,.16,'y')
+ axis();n=14;w=4/n   # boards of many lengths: the edge of the deck is never a ruled line
+ for i in range(n):a,b=(W/2+rr(-.16,.12)-(rr(.1,.22) if rr(0,1)<.2 else 0) for _ in(0,1));box((b-a)/2,-2+(i+.5)*w,.16+rr(-.01,.01),a+b,w-.022,.07,pick(DECK))
  for x in(-W/2+.22,0,W/2-.22):box(x,0,.07,.13,3.98,.13,pick(POST))
  for y in(-1.5,1.5):
   box(0,y,-.02,W+.1,.15,.12,pick(POST))
-  for x in(-W/2-.02,W/2+.02):pile(x,y,-1.3,.62 if y<0 else .30)
+  for x in(-W/2-.06,W/2+.06):pile(x+rr(-.04,.04),y+rr(-.12,.12),-1.3,(.62 if y<0 else .30)+rr(-.12,.22),.11+rr(-.015,.025))
  place('floor',0,0,W,4,.2)
 def rail_side(xs,y,zf,h=.92):
  """posts at xs, two rails, along x at depth y; zf(x) = deck height"""
  for x in xs:bar([(x,y,zf(x)-.25),(x,y,zf(x)+h)],.13,.13,pick(POST));turned(FLAT(x,y,zf(x)+h),[(.085,0),(.10,.03),(.07,.09),(0,.11)],pick(POST),10)
  for k in(.45,.84):bar([(x,y,zf(x)+k*h) for x in np.linspace(xs[0],xs[-1],9)],.085,.07,pick(DECK))
 def bridge_timber(L,W):
- """timber bridge along x: a low bow, joists, handrails"""
- axis();f=lambda x:.10+.34*(1-(2*x/L)**2)
- planks(-L/2,L/2,-W/2,W/2,0,'x',.08,lambda t:f(t-L/2)-.04)
+ """timber bridge along x: a clear bow, joists, handrails"""
+ axis();f=lambda x:.10+.82*(1-(2*x/L)**2)
+ n=round(L/.29);w=L/n
+ for i in range(n):x=-L/2+(i+.5)*w;box(x,rr(-.05,.05),f(x)-.04+rr(-.006,.006),w-.016,W+rr(-.14,.12),.08,pick(DECK))
  for y in(-W/2+.25,0,W/2-.25):bar([(x,y,f(x)-.17) for x in np.linspace(-L/2+.1,L/2-.1,11)],.2,.2,pick(POST))
  for x in(-L*.24,L*.24):
   box(x,0,f(x)-.32,.22,W+.2,.18,pick(POST))
