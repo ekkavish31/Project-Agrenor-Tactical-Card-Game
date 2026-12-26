@@ -1360,7 +1360,7 @@
       const sayEl = box.querySelector('.say'); let sayT = 0, warned = false;
       const say = (html, ms = 3200) => { sayEl.innerHTML = html; sayEl.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), ms) };
       let sc = 1, ox = 0, oy = 0;
-      /* v98.1667 · the quest panel of the main page lies over the left edge: the map moves right, out from under it (as far as the screen lets it) */
+      /* v98.1670 · the quest panel of the main page lies over the left edge: the map moves right, out from under it (as far as the screen lets it) */
       const questR = () => { try { const e = parent !== window && parent.document.getElementById('storyTracker'), r = e && e.getBoundingClientRect(), f = window.frameElement?.getBoundingClientRect(); return r && r.width && r.left < innerWidth / 3 ? r.right - (f?.left || 0) : 0 } catch (e) { return 0 } };
       const fit = () => { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1; cvA.width = w * d; cvA.height = h * d; cvA.style.width = w + 'px'; cvA.style.height = h + 'px'; sc = Math.min(w / (AHW * (AW + .5) + 60), (h - 90) / (AVS * (AH - 1) + 2 * RAD + 40)); ox = (w - AHW * (AW + .5) * sc) / 2 + AHW * .5 * sc; ox += Math.max(0, Math.min(questR() + 14 - (ox - AHW * .5 * sc), w - 12 - (ox - AHW * .5 * sc + AHW * (AW + .5) * sc))); oy = 70 + (h - 70 - (AVS * (AH - 1) + 2 * RAD) * sc) / 2 + RAD * sc };
       fit(); addEventListener('resize', fit);

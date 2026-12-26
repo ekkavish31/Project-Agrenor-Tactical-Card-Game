@@ -84,7 +84,7 @@
   const FW = 256, FH = 376;
   /* above the hand card that is pointed at, inside the window */
   BL.above = (el, b) => { const f = b.getBoundingClientRect(), w = FW * k; el.classList.add('bl-full'); const h = el.offsetHeight * (el.currentCSSZoom || 1); const top = Math.max(8, f.top - h - 22 * k); let x = Math.max(10, Math.min(root.innerWidth - w - 10, f.left + f.width / 2 - w / 2));
-    /* v98.1667 · an open lesson card (#fbCoach) stays readable and so does the card: the card steps to the nearer free side of the lesson */
+    /* v98.1670 · an open lesson card (#fbCoach) stays readable and so does the card: the card steps to the nearer free side of the lesson */
     const c = document.getElementById('fbCoach'), r = c && getComputedStyle(c).visibility !== 'hidden' && c.getBoundingClientRect();
     if (r && r.width && x < r.right && x + w > r.left && top < r.bottom && top + h > r.top) { const L = r.left - w - 12, R = r.right + 12, okL = L >= 10, okR = R + w <= root.innerWidth - 10; if (okL || okR) x = okR && (!okL || Math.abs(R - x) <= Math.abs(L - x)) ? R : L }
     el.style.left = x / k + 'px'; el.style.top = top / k + 'px' };
