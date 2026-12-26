@@ -1237,7 +1237,7 @@
       if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
       if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
       if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { if (al.pose === 'strike') settle(al) }, 420) }
-      if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else { await wait(260); settle(h); h._act = null } h.pose = 'idle';   /* v98.1544 · the casting pose stays to the end: clearing it first showed the old strike picture for a quarter second */
+      if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; victoryView(); banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else { await wait(260); settle(h); h._act = null } h.pose = 'idle';   /* v98.1544 · the casting pose stays to the end: clearing it first showed the old strike picture for a quarter second */
     }, { z: heavy ? 1.95 : 1.75 });
   }
   /* effect text is English; the log keeps the Thai notes */
@@ -1356,7 +1356,7 @@
         for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
         if (r.stun && r.stun.hp > 0) { floatText(r.stun, r.fx === 'ice' ? 'FROZEN' : 'ตรึง', r.fx === 'ice' ? '#bfe8ff' : '#ffe0a0', true); if (r.fx === 'ice') glows.push({ u: r.stun.vu, v: r.stun.vv, col: '150,220,255', r: UNIT * 1.4, t0: now(), dur: 700 }) }
         for (const x of r.hits) x.target.shown = x.target.hp; hudSync();
-        if (last) { const hv = FB.hero(st); if (hv && hv.hp > 0) hv._act = { kind: 'victory' }; banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(300); settle(a);
+        if (last) { const hv = FB.hero(st); if (hv && hv.hp > 0) hv._act = { kind: 'victory' }; victoryView(); banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else await wait(300); settle(a);
       }, { z: 1.75 });
     }
   }
@@ -1539,7 +1539,23 @@
     return new Promise(res => { let on = true; const go = () => { if (!on) return; on = false; removeEventListener('keydown', key, true); d.remove(); res() }, key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); go() } }; addEventListener('keydown', key, true); d.querySelector('button').onclick = go; d.querySelector('button').focus({ preventScroll: true }) });
   }
   function report(outcome) { if (reported || !EMBED) return; reported = true; try { localStorage.removeItem(SNAP_KEY) } catch (e) { } try { parent.postMessage({ type: 'agrenor-battle', outcome, hp: FB.hero(st).hp, kills: FB.monsters(st).filter(m => m.hp <= 0 && !m.prop).length, wonBy: st.wonBy || null, buried: !!st.shore?.buried, party: FB.allies(st).map(a => ({ key: a.key, hp: a.hp, order: a.order || 'charge' })), used: st.itemsUsed || {}, goal: (() => { try { return FB.objText(st) } catch (e) { return '' } })(), turns: st.turns, stat: statOut(), evolved: FB.monsters(st).filter(m => m.evolved).map(m => ({ from: m.evoFrom, kind: m.kind, tier: m.evoTier || 1, line: m.evoLine || m.el, dead: m.hp <= 0 })) }, '*') } catch (e) { } }
+  /* v98.1666 · the victory picture: a companion who stands in front of the hero on the screen (or is hidden by the hero) walks to the nearest free cell beside, and an open lesson card leaves the scene.
+     The fight is over, so the step changes no rule. Called at the last blow and again by finish(), for fights that end another way. */
+  function victoryView() {
+    if (st.outcome !== 'win') return; document.getElementById('tipCard')?.remove();
+    const h = FB.hero(st); if (!h || h.hp <= 0) return;
+    const hp = project(h.vu, h.vv), e = project(h.vu + 1, h.vv), s = project(h.vu, h.vv + 1), w = Math.max(Math.abs(e.x - hp.x), Math.abs(s.x - hp.x)), t = Math.max(Math.abs(e.y - hp.y), Math.abs(s.y - hp.y));   // one cell on the screen, whichever way the camera looks
+    const over = (u, v) => { const p = project(u, v); return Math.abs(p.x - hp.x) < w * .9 && Math.abs(p.y - hp.y) < t * 3 };
+    for (const a of FB.allies(st)) {
+      if (a.hp <= 0 || a.walking || anims.some(x => x.unit === a) || !over(a.vu, a.vv)) continue;
+      const off = { u: a.vu - a.u, v: a.vv - a.v }, seen = new Set([a.u + ',' + a.v]), queue = [[{ u: a.u, v: a.v }]]; let way = null;
+      while (queue.length && !way) { const q = queue.shift(), c = q[q.length - 1]; if (q.length > 4) break;
+        for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = { u: c.u + du, v: c.v + dv }, k = n.u + ',' + n.v; if (seen.has(k) || !FB.free(st, n.u, n.v, a)) continue; seen.add(k); if (!over(n.u + off.u, n.v + off.v)) { way = [...q, n]; break } queue.push([...q, n]) } }
+      if (way) { a.u = way[way.length - 1].u; a.v = way[way.length - 1].v; walkAnim(a, way, 5) }
+    }
+  }
   function finish() {
+    victoryView();
     if (st.outcome === 'win') { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'win') }
     if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => conditionCheck(st.outcome)).then(() => report(st.outcome)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
   function flash(msg) { floatText(FB.hero(st), msg) }

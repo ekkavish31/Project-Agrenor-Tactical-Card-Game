@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4422 ไฟล์ (358.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4413 ไฟล์ (358.4 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -19,13 +19,13 @@
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 1037 | 28.6 MB | `assets/tactics` 752 · `assets/characters` 272 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1013 | 2 |
 | 👥 ชาวบ้าน / NPC | 537 | 11.3 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 22 |
-| 🤝 เพื่อนร่วมทีม | 360 | 9.7 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 6 |
+| 🤝 เพื่อนร่วมทีม | 360 | 9.7 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 427 | 13.6 MB | `assets/tactics` 426 · `assets/generated-village` 1 | 357 | 2 |
 | 🃏 การ์ด | 295 | 52.6 MB | `assets/cards` 293 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 245 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 318 | 13.5 MB | `assets/icons` 138 · `assets/ui` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 127 | 35.2 MB | `assets/village-town` 123 · `assets/objects` 4 | 3 | 2 |
-| 🏠 ภายในอาคาร | 130 | 4.4 MB | `assets/interior` 130 | 0 | 0 |
+| 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 79 | 6.2 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 | 13 | 0 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
 | ✨ เอฟเฟกต์ | 95 | 21.0 MB | `assets/fx` 95 | 8 | 0 |
@@ -98,7 +98,7 @@
 - พื้น — 2
 
 ### 🏠 ภายในอาคาร
-- เฟอร์นิเจอร์ · ของในห้อง — 130
+- เฟอร์นิเจอร์ · ของในห้อง — 121
 
 ### ⛰ ภูมิประเทศ · แผนที่โลก
 - ภูมิประเทศ (สนามรบ) — 39
@@ -155,6 +155,7 @@
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk10.webp`, `assets/village-town/npc/bram/ne-walk2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/portraits/en-pumpkinBoss.webp`, `assets/enemies/pumpkinBoss.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk11.webp`, `assets/village-town/npc/bram/ne-walk3.webp`
+- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/allies/kier.webp`, `assets/tactics/kier_sw_idle.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/portraits/en-pumpkin.webp`, `assets/enemies/pumpkin.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/action-chest.webp`, `assets/icons/menu/treasure.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/favicon.webp`, `assets/icons/menu/map.webp`

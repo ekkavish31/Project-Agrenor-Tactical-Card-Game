@@ -42,12 +42,15 @@ let bad = 0; const fail = (...a) => { bad++; console.log('FAIL', ...a) }, f2 = x
 
   if (shots) {
     fs.mkdirSync(shots, { recursive: true });
-    const shoot = async (q, name, tod) => {
+    const shoot = async (turns, name, tod) => {   // one page per time of day: opening the room is the slow part
       const p = await open(tod);
-      await p.evaluate(q => { zoom = .95; Object.assign(hero, { u: 0, v: 1 }); path = []; Place3D.still(q); active = true; window.__n = 0; Place3D.room.frame = (...a) => { __draw(...a); if (++__n >= 5) { active = false; Place3D.room.frame = () => {} } } }, q);
-      await p.waitForFunction('__n >= 5', null, { timeout: 120000 }); await p.screenshot({ path: path.join(shots, name + '.jpg'), type: 'jpeg', quality: 88, timeout: 60000 });
+      for (const q of turns) {
+        await p.evaluate(q => { zoom = .95; Object.assign(hero, { u: 0, v: 1 }); path = []; Place3D.still(q); active = true; window.__n = 0; Place3D.room.frame = (...a) => { __draw(...a); if (++__n >= 5) { active = false; Place3D.room.frame = () => {} } } }, q);
+        await p.waitForFunction('__n >= 5', null, { timeout: 120000 }); await p.screenshot({ path: path.join(shots, `${name}-${q}.jpg`), type: 'jpeg', quality: 88, timeout: 60000 });
+      }
+      await p.close();
     };
-    await p.close(); await Promise.all([0, 1, 2, 3].map(q => shoot(q, `day-${q}`, 720)).concat(shoot(0, 'night-0', 1260))); console.log('pictures in ' + shots);
+    await p.close(); await Promise.all([shoot([0, 1, 2, 3], 'day', 720), shoot([0], 'night', 1260)]); console.log('pictures in ' + shots);
   }
   await b.close(); server.close(); console.log(bad ? bad + ' problems' : 'PASS'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL', e.message); process.exit(1) });

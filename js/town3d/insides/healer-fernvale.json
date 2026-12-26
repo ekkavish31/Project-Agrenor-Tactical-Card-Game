@@ -1,0 +1,50 @@
+{
+ "id": "healer-fernvale",
+ "note": "The infirmary of Fernvale, indoor 3D map (fields: see market-fernvale.json). Where people stand: spots of the page's map (village-place.html).",
+ "cell": 0.787,
+ "center": [0, 0.5],
+ "floor": {"w": 8, "d": 9},
+ "hall": "healer-hall",
+ "dir": "village-town/inside-r20/",
+ "source": "village-town/inside-r18/",
+ "town": {"plan": "fernvale-r18-wild", "at": [-2.5, -37.4]},
+ "exit": {"u": 0, "v": 9.9, "dir": "SW"},
+ "fires": [],
+ "lights": [[-1.6, 1.7, -5.4], [5.6, 1.6, -7.2], [0, 2.4, 1.6], [6.6, 1.7, -1.4], [-6.6, 1.8, 1.0]],
+ "sizes": {"healer-drawers": [2.4, 0.75], "healer-linen": [2.1, 0.75], "healer-bed-a": [1.6, 2.7], "healer-bed-b": [1.6, 2.7], "healer-bed-c": [1.6, 2.7], "healer-screen": [2.4, 0.5], "healer-bedside": [0.8, 0.8], "healer-wash": [1.7, 0.8], "healer-rack": [2.2, 0.8], "healer-chair": [0.9, 1.3], "healer-bandages": [1.3, 0.8], "healer-bench": [2.5, 0.8], "healer-teatable": [1.5, 1.5], "healer-stool": [0.5, 0.5], "healer-trough": [2.4, 0.8], "plant-large": [0.8, 0.8]},
+ "walls": [
+   {"side": "NE", "at": [0, -9], "rot": 0},
+   {"side": "NW", "at": [-8, 0.5], "rot": 90},
+   {"side": "SW", "at": [0, 10], "rot": 180},
+   {"side": "SE", "at": [8, 0.5], "rot": -90}
+  ],
+ "stations": [
+   {"id": "counter", "model": "healer-counter", "u": 0, "v": -5.3, "rot": 0, "size": [6.0, 1.35], "door": [0, -3.6], "face": "SW"},
+   {"id": "ward", "model": "healer-bed-b", "u": -6.5, "v": 1.0, "rot": 90, "size": [1.6, 2.7], "door": [-4.4, 1.0], "face": "SE"}
+  ],
+ "props": [
+   {"model": "healer-drawers", "u": -1.6, "v": -8.55},
+   {"model": "healer-linen", "u": 1.2, "v": -8.55},
+   {"model": "healer-wash", "u": -5.2, "v": -8.5},
+   {"model": "healer-brew", "u": 5.6, "v": -8.4, "size": [2.5, 1.0]},
+   {"model": "healer-bed-a", "u": -6.5, "v": -3.2, "rot": 90},
+   {"model": "healer-bed-c", "u": -6.5, "v": 5.2, "rot": 90},
+   {"model": "healer-screen", "u": -6.6, "v": -1.1},
+   {"model": "healer-screen", "u": -6.6, "v": 3.1},
+   {"model": "healer-bedside", "u": -7.4, "v": -4.6},
+   {"model": "healer-bedside", "u": -7.4, "v": 2.35},
+   {"model": "healer-bedside", "u": -7.4, "v": 6.6},
+   {"model": "healer-bandages", "u": -7.4, "v": -6.4, "rot": 90},
+   {"model": "healer-rack", "u": 7.4, "v": -5.4, "rot": -90},
+   {"model": "healer-desk", "u": 7.3, "v": -1.6, "rot": -90, "size": [2.0, 1.0]},
+   {"model": "healer-chair", "u": 5.0, "v": -1.6, "rot": 90},
+   {"model": "healer-bench", "u": 7.4, "v": 3.4, "rot": -90},
+   {"model": "healer-teatable", "u": 5.2, "v": 5.6},
+   {"model": "healer-stool", "u": 3.9, "v": 5.6},
+   {"model": "healer-stool", "u": 5.2, "v": 6.9},
+   {"model": "healer-trough", "u": -4.9, "v": 9.4, "rot": 180},
+   {"model": "plant-large", "u": 2.9, "v": 9.2},
+   {"model": "plant-large", "u": 7.15, "v": 9.2},
+   {"model": "plant-large", "u": -7.15, "v": 9.2}
+  ]
+}

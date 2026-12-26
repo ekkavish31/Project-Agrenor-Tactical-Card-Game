@@ -41,7 +41,7 @@ const INTERIOR = {
   chair: ['เก้าอี้พนักพิง', G.home], 'table-side': ['โต๊ะข้าง', G.home], 'table-barrel': ['โต๊ะถังไม้', G.inn],
   // sheet 2 · counters, desks, stage, stairs
   'counter-bar': ['เคาน์เตอร์บาร์', G.inn], 'counter-bar-end': ['เคาน์เตอร์บาร์ (ปลาย)', G.inn],
-  'counter-healer': ['เคาน์เตอร์หมอ', G.healer], 'desk-writing': ['โต๊ะเขียนหนังสือ (ลิ้นชัก)', G.home], 'counter-flap': ['เคาน์เตอร์ (ช่องเปิด)', G.shop],
+  'desk-writing': ['โต๊ะเขียนหนังสือ (ลิ้นชัก)', G.home], 'counter-flap': ['เคาน์เตอร์ (ช่องเปิด)', G.shop],
   // sheet 3 · storage
   crate: ['ลังไม้', G.home], 'crate-stack': ['ลังไม้ซ้อน', G.home], basket: ['ตะกร้า', G.home], trunk: ['หีบเดินทาง', G.bed],
   'shelf-store': ['ชั้นวางของร้าน', G.shop], 'shelf-books': ['ชั้นหนังสือ', G.sage], 'rack-weapons': ['ชั้นวางอาวุธ', G.forge], 'rack-tools': ['ชั้นแขวนเครื่องมือช่าง', G.forge],
@@ -61,8 +61,7 @@ const INTERIOR = {
   'wall-shelf-jars': ['ชั้นแขวนโหล', G.wall], 'wall-shelf-books': ['ชั้นแขวนหนังสือ', G.wall], noticeboard: ['บอร์ดประกาศ (ผนัง)', G.wall], 'banner-long': ['ธงแขวนยาว', G.wall],
   'swords-shield': ['โล่ดาบไขว้', G.wall], antlers: ['เขากวางแขวน', G.wall], 'wall-torch': ['คบไฟผนัง', G.fire], painting: ['ภาพวาด', G.wall],
   // sheet 8 · healer
-  'mortar-table': ['โต๊ะบดยา', G.healer], 'potion-table': ['โต๊ะปรุงยา', G.healer], 'herb-cabinet': ['ตู้สมุนไพร', G.healer], 'drawer-cabinet': ['ตู้ลิ้นชัก', G.healer],
-  'doctor-chair': ['เก้าอี้ตรวจ', G.healer], 'bandage-basket': ['ตะกร้าผ้าพันแผล', G.healer], 'folding-screen': ['ฉากกั้น', G.healer], 'wash-stand': ['อ่างล้างมือ', G.healer], 'herb-drying-rack': ['ราวตากสมุนไพร', G.healer],
+  'herb-drying-rack': ['ราวตากสมุนไพร', G.healer],
   // sheet 6 · home crafts
   loom: ['กี่ทอผ้า', G.craft], 'bread-oven': ['เตาอบขนมปัง', G.craft], 'carpenter-bench': ['โต๊ะช่างไม้', G.craft], 'log-pile': ['กองฟืน (ในร่ม)', G.craft], 'writing-desk': ['โต๊ะเขียนหนังสือ (ขนนก)', G.craft],
   'net-rack': ['ราวตากแห', G.craft], millstone: ['โม่หิน', G.craft], 'spinning-wheel': ['ล้อปั่นด้าย', G.craft], 'cook-hearth': ['เตาทำอาหาร', G.craft],

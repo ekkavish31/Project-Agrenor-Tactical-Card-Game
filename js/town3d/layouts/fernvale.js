@@ -124,7 +124,8 @@ export const FERNVALE = {
   tidy: 30, gateEnds: [[0, 0], [5, 1]],   // the two gates of the 2D village (EXIT_ON): south-west (16 %, 94 %) and north-east (92 %, 10 %)   // a few more cottages along the roads than the 2D village has
   // west of the heroes' home (screen left = −x, +z): kept free for a farm later, a light wood for now (user, 17 Dec)
   // (18 Dec: east edge moved 6 m west so the home's own yard, wood shed and awning of the painting, fits beside it)
-  reserve: [{ at: [-73.45, 32.05], h: [10.5, 20], wood: 0.45 }],
+  // (26 Dec: the guild's walled training yard, GUILD_YARD, is kept free too, or an extra cottage takes the room of its wall)
+  reserve: [{ at: [-73.45, 32.05], h: [10.5, 20], wood: 0.45 }, { at: [-40.9, 60.4], h: [4.7, 3.2] }],
   roads,
   fixed: P2D.map(([id, kind, model, facing, rect]) => { const P = plotOf(rect);
     return { id, kind, model, at: P.at, plot: P.size, face: facing === 'SE' ? SE : SW, exact: true, ...(FENCES[id] ? { fence: FENCES[id] } : {}), ...(id === 'home' ? { yard: HERO_YARD } : {}), ...(id === 'shop' ? { yard: SHOP_YARD } : {}), ...(id === 'forge' ? { yard: FORGE_YARD } : {}), ...(id === 'temple' ? { yard: TEMPLE_YARD } : {}), ...(id === 'guild' ? { yard: GUILD_YARD, lot: { surf: 'earth', mood: 'rustic' } } : {}), ...(id === 'healer' ? { yard: HEALER_YARD } : {}), ...(id === 'market' ? { yard: MARKET_YARD.fernvale } : {}) } }),

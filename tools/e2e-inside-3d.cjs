@@ -1,4 +1,4 @@
-/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6|7|8|9] [--place market|forge|home|guild|inn|temple|shop]
+/* node tools/e2e-inside-3d.cjs [--shots <dir>] [--only 1|2|3|4|5|6|7|8|9|10] [--place market|forge|home|guild|inn|temple|shop|healer]
    v98.1583 · the 3D insides (js/place-3d.js) in the REAL game: index.html → 3D Fernvale → the place's door, on a late save.
      I1 the place (all of them, or --place) opens as a 3D room · no 2D scenery is downloaded for it · every stall keeps its actions · back to the town
      I2 a model that fails to load → js/only-3d.js says so, no 2D map and no older model
@@ -9,6 +9,7 @@
      I7 the item shop: Vera is behind the counter, the shop window sells, a theft is an arrest or loot, an open case closes the shop, her window opens
      I8 the villagers' homes: the 15 owners at their work place, their services, their window
      I9 in the real game: the door of a home leads into its 3D room while the owner is in, to the door page (nobody answers) when not
+     I10 the infirmary: Saf is behind the counter, treatment and potions cost what the rules say, a wounded hero gets a bed and is taken home, an open case is turned away
    Software WebGL, about 1-4 minutes. Not in tools/run-tests.sh. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
@@ -26,7 +27,7 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
   const open = async view => { const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); p.er = []; p.on('console', m => /place-3d/.test(m.text()) && console.log('  ' + m.text().slice(0, 300))); p.on('crash', () => console.log('  page crashed')); p.on('pageerror', e => p.er.push(e.message.slice(0, 160))); p.got = []; p.on('request', q => { const f = q.frame?.()?.url?.() || ''; if (/village-place/.test(f)) p.got.push(q.url()) });
     await p.goto(BASE + 'tools/fixtures/saves/v98.1413-late.json'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, { ...SAVE.keys, 'fernvale-view-v1': view }); return p };
 
-  const PLACES = arg('--place') ? [arg('--place')] : ['market', 'forge', 'home', 'guild', 'inn', 'temple', 'shop'];
+  const PLACES = arg('--place') ? [arg('--place')] : ['market', 'forge', 'home', 'guild', 'inn', 'temple', 'shop', 'healer'];
   const inGame = async () => {
     const p = await open('3d'); await p.goto(BASE + 'index.html?skipTitle=1');
     const town = () => p.frames().find(f => /village-3d\.html/.test(f.url())), room = () => p.frames().find(f => /village-place\.html/.test(f.url()));
@@ -141,6 +142,26 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
     await enter('hilda', 13); ok(!!await until(() => !!doorPage(), 30), 'I9 Hilda is out: the door page, nobody answers');
     ok(!p.er.length, 'I9 no page error' + (p.er.length ? ': ' + p.er.slice(0, 3).join(' | ') : ''));
   };
-  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk, inn, temple, shop, homes, homeDoor].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
+  const healer = async () => {
+    const p = await open('2d'); await p.goto(BASE + 'village-place.html?place=healer&nogate=1');
+    if (!ok(!!await until(() => p.evaluate(() => window.PlaceTalk?.local && window.Law && !!window.PlacePeople), 40), 'I10 the infirmary opens')) return;
+    await p.evaluate(() => { const C = VillageClock, r = C.read; C.read = function () { return { ...r.apply(C, arguments), hour: 10 } }; const S = VillageLife.save(); S.gold = 200; S.potions = 0; S.hp = 20; delete S.law; VillageLife.writeSave(S) });
+    if (!ok(!!await until(() => p.evaluate(() => PlacePeople.list().includes('saf')), 20), 'I10 Saf is in at 10:00')) return;
+    ok(await p.evaluate(() => PlacePeople.actors().find(a => a.p.id === 'saf')?.spot.tag === 'work'), 'I10 behind the counter');
+    ok(await p.evaluate(() => PlacePeople.actors().every(a => a.spot && !blocked(a.u, a.v))), 'I10 everybody has a free place');
+    const read = () => p.evaluate(() => { const S = VillageLife.save(); return { gold: S.gold, hp: S.hp, max: S.maxHp || 60, potions: S.potions || 0 } }), a = await read();
+    await p.evaluate(() => use(0, 'heal')); const c = await read(); ok(c.hp === c.max && c.gold < a.gold, 'I10 the party is treated · ' + JSON.stringify([a, c]));
+    await p.evaluate(() => use(0, 'heal')); ok((await read()).gold === c.gold, 'I10 nobody pays when all are well');
+    await p.evaluate(() => use(0, 'potion')); const d = await read(); ok(d.potions === 1 && d.gold < c.gold, 'I10 a potion is bought');
+    await p.evaluate(() => { const g = WorldState.game(); Injury.force(g, 'hero', Object.keys(Injury.PARTS)[0], 'heavy'); WorldState.commit?.(); use(1, 'ward') });
+    const bed = () => p.evaluate(() => !!Injury.of(WorldState.game(), 'hero')?.bed);
+    await p.evaluate(() => document.querySelector('.in-dlg-bg [data-a="admit"]')?.click()); ok(await bed(), 'I10 the ward: the wounded hero gets a bed');
+    await p.evaluate(() => document.querySelector('.in-dlg-bg [data-a="out"]')?.click()); ok(!await bed(), 'I10 and is taken home');
+    await p.keyboard.press('Escape'); await p.evaluate(() => use(0, 'keeper')); ok(await p.evaluate(() => /ซาฟ/.test(document.querySelector('.in-dlg h2')?.textContent || '')), 'I10 his window opens'); await p.keyboard.press('Escape');
+    await p.evaluate(() => { const S = VillageLife.save(); S.gold = 200; S.law = { fernvale: { fine: 30 } }; VillageLife.writeSave(S) }); const g0 = await read();
+    if (ok(await p.evaluate(() => !Law.clean(VillageLife.save(), 'fernvale')), 'I10 a case is open')) { await p.evaluate(() => use(0, 'potion')); ok((await read()).gold === g0.gold, 'I10 with a case open he sells nothing') }
+    ok(!p.er.length, 'I10 no page error ' + p.er.slice(0, 2));
+  };
+  const ONLY = arg('--only'); await Promise.all([inGame, broken, setting, talk, inn, temple, shop, homes, homeDoor, healer].filter((f, i) => !ONLY || +ONLY === i + 1).map(f => f()));
   await b.close(); server.close(); console.log(fails ? fails + ' FAILED' : 'e2e-inside-3d: all passed'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

@@ -3,7 +3,7 @@
    elsewhere a villager answers with a speech bubble. The Fernvale guild came first: its door used to lead to an interior.js room with this window. */
 (function (root) {
   'use strict';
-  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn', 'temple', 'shop', 'house'], OWNER = KIND === 'house' ? Q.get('owner') : null;
+  const Q = new URLSearchParams(location.search), KIND = Q.get('kind') || Q.get('place') || '', PLACES = ['guild', 'inn', 'temple', 'shop', 'healer', 'house'], OWNER = KIND === 'house' ? Q.get('owner') : null;
   if (!PLACES.includes(KIND) || !root.PlaceServices) return;
   const L = root.VillageLife, CLK = root.VillageClock, MIND = root.Mind || null;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,6 +46,8 @@
     const work = M.stations.find(s => s.id === 'work'); if (work && svc.length) work.actions = svc.map(([k]) => k);
     return out;
   }
+  /* the doctor is in and serves this customer (healer) */
+  const sees = () => { S = L.save(); const why = root.Law && !root.Law.clean(S, 'fernvale') ? 'มีคดีค้าง ไปจ่ายค่าปรับที่บ้านยามดอร์กก่อนนะ' : SV.keeperIn() ? '' : 'หมอซาฟไม่อยู่ตอนนี้ กลับมา 6:00–20:00 นะ'; if (why) toast(why); return !why };
   const LOCAL = ({ house: KIND === 'house' ? house() : null, inn: {
     bar: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'marta'); if (a) root.PlaceTalk.open(a); else toast('มาร์ธาเข้านอนแล้ว กลับมาตอนเช้านะ (5:00)') },
     room: () => SV.rest(10), party: () => SV.partyPanel()
@@ -56,6 +58,11 @@
     store: () => { S = L.save(); if (root.Law && !root.Law.clean(S, 'fernvale')) toast('มีคดีค้าง ไปจ่ายค่าปรับที่บ้านยามดอร์กก่อนนะ'); else if (!SV.keeperIn()) toast('ร้านไม่มีคนขายตอนนี้ กลับมา 7:00–19:00 นะ'); else SV.service('store') },
     keeper: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'vera'); if (a) root.PlaceTalk.open(a); else toast('เวร่าไม่อยู่ที่เคาน์เตอร์ตอนนี้') },
     steal: () => { S = L.save(); SV.service('steal') }
+  }, healer: {   /* v98.1666 · the infirmary: treatment, potions and the ward are the rules of js/place-services.js. Saf turns away a customer with an open case; the ward is open to everybody, day and night. */
+    heal: () => { if (!sees()) return; if (!SV.missing()) toast('ทุกคนแข็งแรงดี ยังไม่ต้องรักษา'); else if (S.gold < SV.healCost()) toast('ค่ารักษา ' + SV.healCost() + '💰 เงินยังไม่พอ'); else SV.service('heal') },
+    potion: () => { if (!sees()) return; if (S.gold < SV.PRICE.potion) toast('ยาขวดละ ' + SV.PRICE.potion + '💰 เงินยังไม่พอ'); else SV.service('potion') },
+    keeper: () => { const a = (root.PlacePeople?.actors?.() || []).find(x => x.p.id === 'saf'); if (a) root.PlaceTalk.open(a); else toast('หมอซาฟไม่อยู่ตอนนี้ กลับมา 6:00–20:00 นะ') },
+    ward: () => SV.openWard()
   } })[KIND] || {};
   const local = id => { if (!LOCAL[id]) return false; if (!dlg && !modalOpen) LOCAL[id](); return true };
   root.PlaceTalk = { local, has: id => !!LOCAL[id], open(a, h, face) { a.id = a.p.id; if (h) { hero.u = h.u; hero.v = h.v } if (face) faceOf = face; SV.talk(a) }, options: a => { a.id = a.p.id; return SV.personOptions(a) }, isOpen: () => !!dlg || modalOpen, talkingTo: () => talkingTo, close };

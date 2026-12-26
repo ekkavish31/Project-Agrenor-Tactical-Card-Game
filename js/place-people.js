@@ -26,7 +26,7 @@
     const tag = p.benched ? 'table' : KEEPER[PLACE] === p.id ? 'work' : (p.sched || []).find(([a, b]) => hour >= a && hour < b)?.[3], free = all.filter(s => !taken.has(s) && (s.tag === tag || !['work', 'stage'].includes(s.tag)));   /* nobody else behind the counter or on the stage */
     const own = free.filter(s => s.tag === tag), from = own.length ? own : free; return from.length ? from[hash(p.id) % from.length] : null;
   }
-  const KEEPER = { inn: 'marta', temple: 'orla', shop: 'vera' };   /* who has the 'work' spot */
+  const KEEPER = { inn: 'marta', temple: 'orla', shop: 'vera', healer: 'saf' };   /* who has the 'work' spot */
   const resting = S => PLACE === 'inn' ? (S.bench || []).filter(b => !root.Mind?.away?.(b.key)).map(b => ({ ...(L().P[b.key] || { id: b.key, name: b.name, role: 'เพื่อนร่วมทาง', look: { coat: '#5a6a8a', hair: '#3a2a1a', hat: 'none', weapon: 'sword' }, lines: { day: ['พักอยู่ที่โรงแรม พร้อมออกเดินทางเมื่อเจ้าเรียก'] } }), benched: true })) : [];
   function sync(blocked) {
     const Lf = L(), C = CLK(); if (!Lf || !C) return; const n = C.read(), S = Lf.save();
