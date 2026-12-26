@@ -25,4 +25,4 @@ body.arpg #world{cursor:crosshair!important}body.arpg #world.turning{cursor:grab
 .aTag{position:absolute;left:0;top:0;width:52px;margin-left:-26px;text-align:center;font-size:12px;color:#fff1cc;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}.aTag span{display:block;margin:0 -50px}.aTag .aBar{width:48px;height:5px;margin:0;border-width:1px;border-radius:3px}
 #aFps{position:absolute;right:20px;bottom:14px;font-size:12px;color:#fff1cc;text-shadow:0 1px 2px #000}
 #arpg #aBig.pane{top:26%;padding:10px 34px 16px;color:#7a2a12;text-shadow:none}#arpg #aBig.pane small{color:#3b2412}
-canvas:focus{outline:none}
+#world:focus,#world:focus-visible,canvas:focus-visible{outline:none!important}
