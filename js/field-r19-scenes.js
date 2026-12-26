@@ -50,10 +50,10 @@
     mouthPropHard: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
     shedSiege: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u) < 1.6 && v > 0, far: 'forest' },
     dragonLair: { land: 'crater', light: 'ember', path: () => false, far: 'cave', bones: 1, crystals: '#d0532c', lights: [[-7, -3, 1.1, 'ember'], [6, -3, 1.1, 'ember'], [0, 6, 1.5, 'ember'], [0, -7, 1.6, 'ember'], [-4, 3, 1.2, 'ember'], [4, 3, 1.2, 'ember']] },
-    campDefense: { land: 'grass', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 4 && Math.abs(v) < 5 || Math.abs(u) < 1.5 || Math.abs(v) < 1.5, far: 'pines', fires: [[-3, 2], [3, -2]], tent: 'sand', lights: [] },
+    campDefense: { calm: 1, land: 'grass', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 4 && Math.abs(v) < 5 || Math.abs(u) < 1.5 || Math.abs(v) < 1.5, far: 'pines', fires: [[-3, 2], [3, -2]], tent: 'sand', lights: [] },
     moonGuard: { land: 'hills', light: 'night', beyond: '#1a1f2a', pillar: 'shrine', paved: (u, v, l) => l > 0 || Math.abs(u) < 1.5 && v > 1 || Math.abs(v) < 1 && Math.abs(u) > 3, far: 'pines', tint: [.82, .88, .84], fires: [[-5, 6], [5, 6]], lights: [[0, 0, 2.6, 'moon']] },
-    festivalRaid: { land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, plank: 1, far: 'houses', garlands: 1, lights: [] },
-    trainingYard: { land: 'town', light: 'day', path: () => true, plank: 2, far: 'houses', yard: 1 },
+    festivalRaid: { calm: 1, land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, plank: 1, far: 'houses', garlands: 1, lights: [] },
+    trainingYard: { calm: 1, land: 'town', light: 'day', path: () => true, plank: 2, far: 'houses', yard: 1 },
     ruinHut: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u + 2) < 1.6 && v > 2, far: 'forest' },
     wallFront: { land: 'hills', light: 'day', cliff: 'ashlar', leaf: 0xf0d890, paved: (u, v, l) => l > 1, path: (u, v) => v > -5 && v < 3 && Math.abs(u) < 5, far: 'pines', rock: ['#b7a88c', '#c5b698', '#a5967c', '#b0a084'] },
     goatStreet: { land: 'town', light: 'day', paved: () => true, far: 'houses' }
