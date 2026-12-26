@@ -1,18 +1,19 @@
 // Card artwork and CT crops.
 window.UNIT_CARD_ART={
   "u-hero": {
-    "src": "assets/cards/portraits/u-hero.webp",
+    "src": "assets/portraits/hero-male-neutral.webp",
     "legacy": [
       "assets/adventurer-sword-idle.webp",
-      "assets/hero.webp"
+      "assets/hero.webp",
+      "assets/cards/portraits/u-hero.webp"
     ],
     "ctCrop": [
-      0.63,
-      0.28,
+      0.5,
+      0.2,
       0.5
     ],
     "ctSize": [
-      1200,
+      760,
       900
     ]
   },
@@ -47,33 +48,35 @@ window.UNIT_CARD_ART={
     ]
   },
   "u-bram": {
-    "src": "assets/cards/portraits/u-bram.webp",
+    "src": "assets/portraits/bram-neutral.webp",
     "legacy": [
-      "assets/allies/bram.webp"
+      "assets/allies/bram.webp",
+      "assets/cards/portraits/u-bram.webp"
     ],
     "ctCrop": [
-      0.6,
-      0.35,
-      0.51
-    ],
-    "ctSize": [
-      1200,
-      900
-    ]
-  },
-  "u-luna": {
-    "src": "assets/cards/portraits/u-luna.webp",
-    "legacy": [
-      "assets/allies/luna.webp"
-    ],
-    "ctCrop": [
-      0.58,
-      0.36,
+      0.5,
+      0.2,
       0.5
     ],
     "ctSize": [
-      1200,
-      900
+      512,
+      768
+    ]
+  },
+  "u-luna": {
+    "src": "assets/portraits/luna-neutral.webp",
+    "legacy": [
+      "assets/allies/luna.webp",
+      "assets/cards/portraits/u-luna.webp"
+    ],
+    "ctCrop": [
+      0.5,
+      0.2,
+      0.5
+    ],
+    "ctSize": [
+      512,
+      768
     ]
   },
   "en-dummy": {

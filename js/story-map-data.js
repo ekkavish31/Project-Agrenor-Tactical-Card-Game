@@ -179,7 +179,7 @@
     olwen: npc('olwen', 'โอลเวน', 'จอมเวทเกษียณ · คนแคระ'), mira: npc('mira', 'ครูมิรา', 'ครูประจำหมู่บ้าน'), saf: npc('saf', 'หมอยาซาฟ', 'หมอยาสมุนไพร'),
     oren: npc('oren', 'ผู้ใหญ่โอเรน', 'ผู้ใหญ่บ้าน'), may: npc('may', 'ป้าเมย์', 'คนทำขนมปัง'), marta: npc('marta', 'มาร์ธา', 'เจ้าของโรงแรม'),
     ren: npc('ren', 'เรน', 'นักธนูหนุ่ม'), berg: { ...npc('berg', 'นายพรานเบิร์ก', 'นายพราน'), src: 'assets/village-town/npc/berg/sw-walk1.webp' },   /* berg has walk frames only (no sw-stand) */
-    bram: card('bram', 'บรัม', 'นักรบค้อนรับจ้าง (อดีตยามเมืองหลวง)'), luna: card('luna', 'ลูน่า', 'นักเวทศึกษาซากโบราณ'), kier: card('kier', 'เคียร์', 'นักดาบหนุ่ม เพื่อนสมัยเด็ก'),
+    bram: { n: 'บรัม', r: 'นักรบค้อนรับจ้าง (อดีตยามเมืองหลวง)', src: 'assets/portraits/bram-neutral.webp', pos: '48% 30%', size: '200%' }, luna: { n: 'ลูน่า', r: 'นักเวทศึกษาซากโบราณ', src: 'assets/portraits/luna-neutral.webp', pos: '50% 8%', size: '200%' }, kier: card('kier', 'เคียร์', 'นักดาบหนุ่ม เพื่อนสมัยเด็ก'),
     mage: { n: 'เซอร์เรียน', r: 'วิญญาณจอมเวทที่ถูกกักใน Mip (ชื่อตั้งแล้ว §H)', gone: true, src: 'assets/portraits/story/serrien-neutral.webp', pos: '50% 4%', size: '200%' }, light: { n: 'ผู้เฝ้าแสง', r: 'Elu\'Mierwaa · ranger จากนครแห่งแสง', gone: true },
     shadow: { n: 'นักล่าเงา', r: 'Duum\'Lorien · ranger จากหกเมือง', gone: true }, naera: { n: 'สำนัก Naera', r: 'ร่องรอยสำนักชายป่า + ศิษย์สืบทอด (Naera ล่วงลับแล้วตาม Lore)', gone: true },
     third: { n: 'คอร์วิน แธเรล', r: 'นายพล ผู้ตรวจการเสบียงหลวง', src: 'assets/portraits/story/corvin-neutral.webp', pos: '50% 4%', size: '200%' }
