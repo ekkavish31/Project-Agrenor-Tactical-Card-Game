@@ -1,110 +1,68 @@
-// Agrenor 3D town wind (18 Dec 2026, user: "trees and bushes sway with the wind, a leaf falls now and then, low bushes
-// shake when you walk through"). Everything moves on the GPU except a small pool of falling leaves.
-//   sway     the shared foliage material (trees.py GLBs, 'Agrenor | foliage atlas') bends with height: whole crowns lean
-//            and recover in gusts, leaf cards flutter fast and small; each tree has its own phase (from its position)
-//   brush    vertices lower than 1.8 m within 1.3 m of the hero are pushed aside, and shiver while the hero keeps moving
-//   leaves   now and then a leaf (green, autumn orange, blossom pink by species) drops from a crown near the hero,
-//            tumbles and drifts down, lies on the ground a few seconds and fades. Pool of 40, one draw.
-// buildWind(THREE, S, L, opt) → { update(t, dt, hero:{x, z, moving}), uniforms }. opt.wind = [x, z] direction, opt.leafEvery (s).
+// The wind in everything that grows (18 Dec 2026, user: "trees and bushes sway with the wind, a leaf falls now and then, low bushes shake when you walk through";
+// 26 Dec 2026: also in the game's own towns, in grass and flowers, with gusts that walk over the land, stronger or weaker with the weather of js/weather.js).
+//   sway     leaves (trees.py GLBs 'Agrenor | foliage atlas') and plants ('Agrenor | flora') bend with height: whole crowns lean and come back as a gust passes,
+//            leaf cards flutter fast and small; each tree has its own beat (from its place)
+//   grass    'grass-tufts', 'r18-green', 'r18-flowers': the tips bow in the same gusts. The merged ones need markGrass(S) BEFORE the land takes its shape (scape.js build)
+//   brush    what is lower than 1.8 m within 1.3 m of the hero is pushed aside, and shivers while the hero keeps moving
+//   leaves   js/town3d/air3d.js: off the crowns, more in a gust, over the ground, floating on water
+// buildWind(THREE, S, L, { air, land, share, leafEvery }) → { update(t, dt, hero: { x, z, moving }), uniforms }. air = airState() (one of its own without it: a mild day).
+import { GUST, airState, leaves as fallingLeaves } from './air3d.js';
 
-const FOLIAGE = 'Agrenor | foliage atlas';
+const FOLIAGE = 'Agrenor | foliage atlas', FLORA = 'Agrenor | flora', GRASS = /^(grass-tufts|r18-green|r18-flowers)$/;
 // the sway goes after scene.js has moved billboard cards to their centre (its marker), else right after begin_vertex
 const BEGIN = sh => sh.vertexShader.includes('// agrenor:begin-done') ? '// agrenor:begin-done' : '#include <begin_vertex>';
-const BARE = /pine|fir|conifer|cypress|dead|sapling-bare/;
+
+/** remembers how high every blade of the merged grass stands above its own ground */
+export function markGrass(THREE, S) {
+  S.traverse(o => { if (!GRASS.test(o.name) || o.isInstancedMesh || o.geometry.attributes.aUp) return; const P = o.geometry.attributes.position, a = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) a[i] = Math.max(0, Math.min(255, P.getY(i) * 255)); o.geometry.setAttribute('aUp', new THREE.BufferAttribute(a, 1, true)) });
+}
 
 export function buildWind(THREE, S, L, opt = {}) {
-  const wd = new THREE.Vector2(...(opt.wind || [0.8, 0.45])).normalize();
-  const U = { uTime: { value: 0 }, uWind: { value: wd }, uHero: { value: new THREE.Vector3(1e5, 0, 1e5) }, uHeroMove: { value: 0 } };
-  const mats = new Set();
-  S.traverse(o => { if (o.isMesh && (o.material?.name === FOLIAGE || o.material?.name === 'Agrenor | flora')) mats.add(o.material) });
-  for (const m of mats) {
+  const A = opt.air || airState(THREE), own = !opt.air, mild = { wind: .45, rain: 0, snow: 0, fog: 0, cloud: 0, dust: 0, ash: 0, leaf: opt.leafEvery ? 2.2 / opt.leafEvery : 1, dir: opt.wind || [.87, .49] };
+  const U = { uTime: A.U.aT, uWind: A.U.aWind, uW: A.U.aW, uHero: { value: new THREE.Vector3(1e5, 0, 1e5) }, uHeroMove: { value: 0 } };
+  const mats = new Map();   // material → grass?
+  S.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material; if (m.name === FOLIAGE || m.name === FLORA) { if (!mats.has(m)) mats.set(m, 0) } else if (GRASS.test(o.name)) { if (o.isInstancedMesh) mats.set(m, 1); else if (o.geometry.attributes.aUp) { if (!m.userData.windGrass) { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.userData.windGrass = true; m.userData.windCopy ??= q } o.material = m.userData.windCopy || m; mats.set(o.material, 2) } } });
+  for (const [m, grass] of mats) {
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.call(m) || '';   // scene.js leaf-card fade runs first
     m.onBeforeCompile = (sh, r) => {
-      prev?.call(m, sh, r);
-      Object.assign(sh.uniforms, U);
+      prev?.call(m, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-uniform float uTime; uniform vec2 uWind; uniform vec3 uHero; uniform float uHeroMove;`).replace(BEGIN(sh), `${BEGIN(sh)}
+uniform float uTime,uW,uHeroMove;uniform vec2 uWind;uniform vec3 uHero;${grass === 2 ? 'attribute float aUp;' : ''}${GUST}`).replace(BEGIN(sh), `${BEGIN(sh)}
 {
-  float h = max(transformed.y, 0.0);
   #ifdef USE_INSTANCING
-    vec3 base = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-    vec3 wp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+    mat4 MW = modelMatrix * instanceMatrix;
   #else
-    vec3 base = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-    vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    mat4 MW = modelMatrix;
   #endif
-  float ph = base.x * 0.37 + base.z * 0.23;
-  float gust = 0.55 + 0.45 * sin(uTime * 0.45 + dot(base.xz, uWind) * 0.04) * sin(uTime * 0.17 + ph * 0.3);
-  // crown lean: grows with the square of height (a 9 m tree moves ~0.2 m at the top), slow sway around a mean lean
-  float k = h * h * 0.0026;
-  vec2 lean = uWind * k * gust * (0.65 + 0.35 * sin(uTime * 1.25 + ph)) + vec2(-uWind.y, uWind.x) * k * 0.25 * sin(uTime * 0.9 + ph * 1.7);
-  // leaf flutter: fast and small, every card on its own phase, nothing at the trunk foot
-  float fl = smoothstep(0.25, 2.5, h) * (0.025 + 0.03 * gust);
-  vec3 flut = vec3(sin(uTime * 5.1 + dot(wp, vec3(1.7, 2.3, 1.1))), sin(uTime * 4.3 + dot(wp, vec3(2.1, 1.3, 1.9))) * 0.6, sin(uTime * 4.7 + dot(wp, vec3(1.1, 2.9, 1.5)))) * fl;
-  // brush: low leaves near the hero bend away from him and shiver while he walks
-  vec2 d = wp.xz - uHero.xz; float r = length(d), near = (1.0 - smoothstep(0.2, 1.3, r)) * (1.0 - smoothstep(1.2, 1.9, h));
-  vec2 push = (r > 0.001 ? d / r : vec2(0.0)) * near * 0.28 * clamp(h / 1.1, 0.2, 1.0);
-  push += vec2(sin(uTime * 19.0 + wp.x * 9.0), cos(uTime * 17.0 + wp.z * 7.0)) * near * 0.07 * uHeroMove;
-  vec2 off = lean + flut.xz + push;
-  // the offset is in world space; bring it back to the model's local frame (instance turn and scale)
-  #ifdef USE_INSTANCING
-    mat3 R = mat3(modelMatrix * instanceMatrix);
-  #else
-    mat3 R = mat3(modelMatrix);
-  #endif
-  transformed += inverse(R) * vec3(off.x, flut.y - (abs(lean.x) + abs(lean.y)) * 0.15 - near * 0.06, off.y);
+  vec3 wp = (MW * vec4(transformed, 1.0)).xyz, base = ${grass === 2 ? 'wp' : '(MW * vec4(0.0, 0.0, 0.0, 1.0)).xyz'}; mat3 R = mat3(MW); float s2 = max(dot(R[0], R[0]), 1e-6); vec3 off = vec3(0.0);
+  float h = ${grass === 2 ? 'aUp' : 'max(transformed.y, 0.0) * sqrt(s2)'}, gust = gustAt(base.xz, uWind, uTime, uW);   // h: metres above its own root
+  ${grass ? `// a blade bows and springs back; neighbours a hand apart are a little out of step
+  float k = ${grass === 2 ? 'h * h * 3.4 / (0.16 + h)' : 'h * h * 2.2 / (0.25 + h)'}, b = sin(uTime * 2.6 + wp.x * 1.9 + wp.z * 1.3), c = sin(uTime * 4.4 + wp.x * 3.7 - wp.z * 2.9);
+  off.xz = (uWind * (0.30 * gust + 0.10 * b * (0.35 + gust)) + vec2(-uWind.y, uWind.x) * 0.07 * c * (0.3 + gust)) * k; off.y = -dot(off.xz, off.xz) * 0.9;` : `float ph = base.x * 0.37 + base.z * 0.23;
+  // the crown leans with the square of its height (a 9 m tree about 0.3 m at the top in a good wind) and swings back through
+  float k = h * h / (1.0 + h * 0.12) * 0.0062;
+  vec2 lean = uWind * k * (gust * 0.72 + (0.12 + 0.32 * gust) * sin(uTime * 1.25 + ph)) + vec2(-uWind.y, uWind.x) * k * (0.08 + 0.26 * gust) * sin(uTime * 0.93 + ph * 1.7);
+  // boughs work against each other inside the crown, leaves flutter fast and small, nothing at the foot of the trunk
+  float fl = smoothstep(0.25, 2.5, h) * (0.010 + 0.040 * gust), bo = smoothstep(1.0, 4.0, h) * (0.016 + 0.055 * gust);
+  vec3 q = wp * 0.85; off = vec3(sin(uTime * 1.9 + q.y * 1.3 + q.z), sin(uTime * 1.6 + q.x + q.z * 1.2) * 0.7, sin(uTime * 2.1 + q.x * 1.2 + q.y)) * bo
+    + vec3(sin(uTime * 5.1 + dot(wp, vec3(1.7, 2.3, 1.1))), sin(uTime * 4.3 + dot(wp, vec3(2.1, 1.3, 1.9))) * 0.6, sin(uTime * 4.7 + dot(wp, vec3(1.1, 2.9, 1.5)))) * fl;
+  off.xz += lean; off.y -= (abs(lean.x) + abs(lean.y)) * 0.15;
+  // low plants: a bush of one metre trembles more than the square of its height says
+  off.xz += uWind * smoothstep(0.05, 0.9, h) * (1.0 - smoothstep(1.6, 3.0, h)) * gust * (0.022 + 0.030 * sin(uTime * 3.1 + wp.x * 1.7 + wp.z * 1.3));`}
+  // brush: near the hero low growth bends away and shivers while the hero walks
+  vec2 d = wp.xz - uHero.xz; float r = length(d), near = (1.0 - smoothstep(0.2, ${grass ? '0.8' : '1.3'}, r)) * (1.0 - smoothstep(1.2, 1.9, h));
+  if (near > 0.0) { off.xz += (r > 0.001 ? d / r : vec2(0.0)) * near * 0.28 * clamp(h / 1.1, ${grass ? '0.0' : '0.2'}, 1.0) + vec2(sin(uTime * 19.0 + wp.x * 9.0), cos(uTime * 17.0 + wp.z * 7.0)) * near * ${grass ? '0.05 * min(1.0, h * 4.0)' : '0.07'} * uHeroMove; off.y -= near * ${grass ? 'h * 0.25' : '0.06'}; }
+  transformed += (off * R) / s2;   // from the world back to the model's own turn and size (its axes are square and of one length)
 }`);
     };
-    m.customProgramCacheKey = () => 'agrenor-wind-1|' + prevKey;
-    m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'agrenor-wind-2' + grass + '|' + prevKey; m.needsUpdate = true;
   }
 
-  // ---- falling leaves
-  const N = 40, every = opt.leafEvery ?? 2.2;
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
-  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(4, 32); g.quadraticCurveTo(30, 2, 60, 32); g.quadraticCurveTo(30, 62, 4, 32); g.fill();
-  g.strokeStyle = '#bbb'; g.lineWidth = 2; g.beginPath(); g.moveTo(6, 32); g.lineTo(56, 32); g.stroke();
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-  const geo = new THREE.PlaneGeometry(0.2, 0.2);
-  const leaves = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ map: tx, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }), N);
-  leaves.instanceMatrix.setUsage(THREE.DynamicDrawUsage); leaves.frustumCulled = false; leaves.castShadow = false; leaves.name = 'wind-leaves';
-  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color();
-  const P = Array.from({ length: N }, () => ({ live: 0 }));
-  for (let i = 0; i < N; i++) { leaves.setMatrixAt(i, M4.makeScale(0, 0, 0)); leaves.setColorAt(i, C.set(0x88aa44)) }
-  S.add(leaves);
-  const trees = (L.trees || []).filter(t => t.model && !BARE.test(t.model));
-  const colours = m => /autumn|maple/.test(m) ? ['#d9772a', '#e8a33a', '#b8452a', '#c9602c'] : /blossom/.test(m) ? ['#f2a7c4', '#f7c4d8', '#e98bb0'] : ['#8fae3e', '#a9bf4e', '#6f8f34', '#c4b24a'];
-  let next = 1 + Math.random() * every, rs = 12345;
-  const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
-  function spawn(hero) {
-    const near = trees.filter(t => Math.abs(t.x - hero.x) < 26 && Math.abs(t.z - hero.z) < 26); if (!near.length) return;
-    const t = near[Math.floor(rnd() * near.length)], s = t.s || 1, slot = P.find(p => !p.live); if (!slot) return;
-    const a = rnd() * 6.283, rr = rnd() * 2.6 * s;
-    Object.assign(slot, { live: 1, x: t.x + Math.cos(a) * rr, y: (4.2 + rnd() * 2.5) * s, z: t.z + Math.sin(a) * rr, vy: -(0.55 + rnd() * 0.35), ph: rnd() * 6.283, spin: 1.5 + rnd() * 2.5, rest: 0, age: 0 });
-    leaves.setColorAt(P.indexOf(slot), C.set(colours(t.model)[Math.floor(rnd() * 4) % colours(t.model).length])); leaves.instanceColor.needsUpdate = true;
-  }
-
+  const land = opt.land || (() => ({ y: 0, wet: false })), LEAF = fallingLeaves(THREE, A, (L.trees || []).map(t => ({ x: t.x, z: t.z, y: land(t.x, t.z).y, s: t.s, model: t.model })), land, { n: opt.share < 1 ? 60 : 130, rate: opt.share, blown: .35 }); S.add(LEAF.mesh);
   let moveK = 0;
   function update(t, dt, hero) {
-    U.uTime.value = t;
-    if (hero) { U.uHero.value.set(hero.x, 0, hero.z); moveK += ((hero.moving ? 1 : 0) - moveK) * Math.min(1, dt * 6); U.uHeroMove.value = moveK }
-    if (hero && (next -= dt) <= 0) { spawn(hero); next = every * (0.5 + rnd()) }
-    let dirty = false;
-    P.forEach((p, i) => {
-      if (!p.live) return; dirty = true; p.age += dt;
-      if (p.y > 0.03) {
-        // falling: drift with the wind, swing side to side, tumble
-        p.y = Math.max(0.03, p.y + p.vy * dt);
-        p.x += (wd.x * 0.5 + Math.cos(p.age * 2.2 + p.ph) * 0.6) * dt; p.z += (wd.y * 0.5 + Math.sin(p.age * 1.7 + p.ph) * 0.6) * dt;
-        Q.setFromEuler(E.set(Math.sin(p.age * p.spin) * 1.2, p.age * p.spin * 0.7 + p.ph, Math.cos(p.age * p.spin * 0.8) * 0.9)); SC.setScalar(1);
-      } else {
-        // on the ground: lie flat, fade (shrink) after 5 s
-        p.rest += dt; Q.setFromEuler(E.set(-Math.PI / 2, 0, p.ph)); SC.setScalar(Math.max(0, 1 - Math.max(0, p.rest - 5) / 1.5));
-        if (p.rest > 6.5) { p.live = 0; leaves.setMatrixAt(i, M4.makeScale(0, 0, 0)); return }
-      }
-      leaves.setMatrixAt(i, M4.compose(V.set(p.x, p.y, p.z), Q, SC));
-    });
-    if (dirty) leaves.instanceMatrix.needsUpdate = true;
+    if (own) A.set(mild, t, dt);
+    if (!hero) return; U.uHero.value.set(hero.x, 0, hero.z); moveK += ((hero.moving ? 1 : 0) - moveK) * Math.min(1, dt * 6); U.uHeroMove.value = moveK; LEAF.update(t, dt, hero.x, hero.z);
   }
-  return { update, uniforms: U, leaves, materials: mats.size };
+  return { update, uniforms: U, leaves: LEAF.mesh, LEAF, air: A, materials: mats.size };
 }

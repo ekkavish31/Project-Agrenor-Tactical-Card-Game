@@ -138,7 +138,7 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
   const TA = deep && new THREE.Scene().add(tileQuad(false)), TB = deep && new THREE.Scene().add(tileQuad(true)); let ta = null, tb = null; if (deep) for (const s of [TA, TB]) s.children[0].frustumCulled = false;
   let rt = null, W = 0, H = 0, samples = 4;
   const lens = {
-    on: true, u, set samples(n) { if (n !== samples) { samples = n; W = H = 0 } }, get samples() { return samples }, focus: null /* deep: the point that is sharp */, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
+    on: true, u, get depth() { return rt?.depthTexture || null }, set samples(n) { if (n !== samples) { samples = n; W = H = 0 } }, get samples() { return samples }, focus: null /* deep: the point that is sharp */, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
     size(w, h, pr) {
       const a = Math.round(w * pr), b = Math.round(h * pr); if (a === W && b === H) return; W = a; H = b; rt?.depthTexture.dispose(); rt?.dispose();
       rt = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples }); if (deep) { rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter }   // wide circles read a coarser picture: smooth blur from few samples
