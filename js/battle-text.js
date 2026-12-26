@@ -17,11 +17,27 @@
   const STARTS = [[/^AMBUSH /, 'ซุ่มโจมตี '], [/^FOCUS /, 'เพ่งสมาธิ '], [/^MARK /, 'ตรา '], [/^MOVE \+/, 'เดินเพิ่ม '], [/^STAMINA \+/, 'แรง +'], [/^GUARD /, 'ตั้งรับ '], [/ ATK (\d)/, ' พลังโจมตี $1'], [/^ATK (\d)/, 'พลังโจมตี $1'], [/ATK ↑/, 'พลังโจมตีเพิ่ม'], [/^ป้องกัน −/, 'กันไว้ '], [/^กำบัง /, 'ที่กำบัง '], [/^เกราะ −/, 'เกราะลดไป ']];
   const HARM = { FALL: 'ตกจากที่สูง', 'ชน': 'กระแทก', BOUNCE: 'กระดอน', 'กระดอน': 'กระดอน', THORNS: 'โดนหนาม' };   /* "word −n": the number is damage, the word is the reason */
   const PICS = [['burn', /ไหม้/], ['poison', /พิษ/], ['freeze', /แข็ง/], ['stun', /สตันท์/], ['shock', /^ชา$/], ['weak', /อ่อนแรง/], ['sleep', /หลับ/], ['silence', /ใบ้|ผนึก/], ['root', /เถาวัลย์|ติดราก|ตรึง/], ['armor', /เกราะ/], ['guard', /กันได้|กันไว้|ตั้งรับ|กำบัง/], ['haste', /หลบ|เดินเพิ่ม|เดินฉุกเฉิน/], ['regen', /เมล็ด/], ['attack-up', /พลังโจมตี|สวนกลับ/], ['aim', /เป้าหมาย|ตรา/]];
+  /* v98.1678 · a multiplier or a bonus is a symbol and its number, never a sentence (user, 26 Dec 2026). The rules (js/flat-battle.js notes) keep their Thai wording for the log.
+     Dark ink symbols of the cards sit on a cream seal; the three missing ones (flank, higher, lower) are drawn here in the same flat ink. */
+  const ink = d => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">${d}</svg>`), CARD_SYM = k => 'assets/cards/paper/sym/' + k + '.webp', PACK = k => 'assets/icons/pack/' + k + '.webp';
+  const SIDE = ink('<g fill="#54235f"><circle cx="48" cy="22" r="13"/><path d="M29 84V60a19 19 0 0 1 38 0v24z"/><path d="M4 36l18 18L4 72zM92 36L74 54l18 18z"/></g>');
+  const HIGH = ink('<g fill="#1d6b52"><path d="M6 88V70h26V54h26V38h32v50z"/><path d="M28 6l20 22H36v18H20V28H8z"/></g>'), LOW = ink('<g fill="#8a4a12"><path d="M90 88V70H64V54H38V38H6v50z"/><path d="M68 46L48 24h12V6h16v18h12z"/></g>');
+  const SIGNS = [[/^(ด้านหลัง|ข้างหลัง) /, CARD_SYM('behind'), 1], [/^ด้านข้าง /, SIDE, 1], [/^(ที่สูง|ขึ้นสูง) /, HIGH, 1], [/^ต่ำกว่า /, LOW, 1], [/^กำบัง /, CARD_SYM('def'), 1], [/^(กระโจนจากที่สูง|ระดับเดียวกัน) /, CARD_SYM('leap'), 1], [/^(ต่อยอด|แรงส่ง) /, CARD_SYM('evade'), 1], [/^ดูดเลือด /, CARD_SYM('heal'), 1],
+    [/^ป้องกัน −/, ICON('guard')], [/^เกราะ(แตก)? /, ICON('armor')], [/^เสริมพลัง /, ICON('attack-up')], [/^ตรา ×/, ICON('aim')], [/^(ไม้เท้า|สมาธิ) /, PACK('magic')], [/^ซุ่ม /, PACK('eye')]];
+  const ELS = ['fire', 'water', 'light', 'dark', 'wind', 'ice', 'earth', 'nature', 'chaos'], elPic = name => { const W = root.ElementWheel; return 'assets/cards/elements/' + (ELS.find(id => W?.info(id)?.k === name) || 'fusion') + '.webp' };
+  /* 'ด้านข้าง ×1.1' → { pic, seal, txt: '×1.1', down } · null = not a number note */
+  function sym(raw) {
+    const s = String(raw); let m;
+    if ((m = /^(.+?) (ชนะ|แพ้) .+ ×([\d.]+)$/.exec(s))) return { pic: elPic(m[1]), seal: false, txt: '×' + m[3], down: +m[3] < 1 };
+    if (!(m = /([×+−])([\d.]+)(%?)$/.exec(s))) return null; const e = SIGNS.find(([re]) => re.test(s)); if (!e) return null;
+    return { pic: e[1], seal: !!e[2], txt: m[0], down: m[1] === '−' || m[1] === '×' && +m[2] < 1 };
+  }
   const strip = s => s.replace(/[\p{Extended_Pictographic}\uFE0F✦☠☣⚡❄⬇]/gu, '').replace(/\s+/g, ' ').trim();
   function thai(s) { s = strip(s); if (WORDS[s]) return WORDS[s]; for (const [re, to] of STARTS) if (re.test(s)) return s.replace(re, to); return s }
   const picOf = s => PICS.find(([, re]) => re.test(s))?.[0] || null;
   /* a raw battle text → { n, kind, word } */
   function read(unit, raw, o) {
+    const sg = sym(raw); if (sg) return { kind: 'word', sym: sg };
     const s = strip(String(raw)); let m; const ours = unit.side !== 'monster';
     if ((m = /^(?:(.+?) )?−(\d+)$/.exec(s)) && (!m[1] || HARM[m[1]])) return { n: +m[2], kind: o.dot ? (o.dot === 'burn' ? 'burn' : 'poison') : o.crit ? 'crit' : ours ? 'hurt' : 'hit', word: m[1] ? HARM[m[1]] : null, pic: o.dot ? picOf(thai(root.FlatBattle?.STATUS?.[o.dot]?.name || '')) : null };
     if ((m = /^\+(\d+)$/.exec(s))) return { n: +m[1], kind: 'heal' };
@@ -112,7 +128,7 @@ void main(){vec4 s=texture2D(t,q);float d=(s.r*255.-128.)/3.,n=N(q*vec2(9.,14.)+
   async function preload() {
     if (state !== 'none') return; state = 'loading';
     face('KanitBattle', 'assets/fonts/kanit-thai-600.woff2', { weight: '600', unicodeRange: 'U+0E00-0E7F' }).catch(() => { }); face('KanitBattle', 'assets/fonts/kanit-latin-600.woff2', { weight: '600', unicodeRange: 'U+0-FF,U+2000-22FF' }).catch(() => { });
-    for (const [k] of PICS) pic(ICON(k)); pic(ROSE);
+    for (const [k] of PICS) pic(ICON(k)); pic(ROSE); for (const [, p] of SIGNS) pic(p); for (const e of [...ELS, 'fusion']) pic('assets/cards/elements/' + e + '.webp');
     try {
       await face('AgrenorNum', NUM_FONT, { style: 'italic', weight: '800' }); for (const c of DIGITS) { atlas[c] = buildGlyph(c); await new Promise(r => setTimeout(r)) }   /* one digit at a time, so loading never stalls */
       cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); if (!gl) throw Error('no WebGL');
@@ -138,28 +154,30 @@ void main(){vec4 s=texture2D(t,q);float d=(s.r*255.-128.)/3.,n=N(q*vec2(9.,14.)+
   }
 
   /* ---------- blocks (sizes in px of a 1920 × 1080 screen) ---------- */
-  const SIZE = { hit: 50, crit: 80, hurt: 50, heal: 48, burn: 38, poison: 38 }, BURN = 330, TAIL = 420, JOIN = 700, TINT = { 'หลบพ้น': '#f1ede2', 'กันได้หมด': '#cfe6fa' };
+  const SY = 32, SIZE = { hit: 50, crit: 80, hurt: 50, heal: 48, burn: 38, poison: 38 }, BURN = 330, TAIL = 420, JOIN = 700, TINT = { 'หลบพ้น': '#f1ede2', 'กันได้หมด': '#cfe6fa' };
   const still = root.matchMedia?.('(prefers-reduced-motion:reduce)');
   const live = (b, t) => t < b.end - BURN;
   function layout(b) {
     const s = b.size = b.hits.length ? SIZE[b.kind] : 0; b.str = b.hits.length ? (b.kind === 'heal' ? '+' : '') + b.hits.reduce((a, x) => a + x, 0) : ''; b.numH = s * 1.17;
     const big = b.big && !s, sz = big ? 34 : s ? 22 : 25;
     b.lines = b.words.slice(0, 3).flatMap((w, n) => { const z = big && n ? 22 : sz; return wrap(w, FT(z), 225).map(x => (b.made[x + z] ||= line(x, z, TINT[w]))) }).slice(0, 4); let top = 0; b.lineY = b.lines.map(l => { const y = top + l.size * .67; top += l.size * 1.34; return y });
+    b.rows = []; b.syms.slice(0, 6).forEach((x, i) => { if (i % 3 === 0) b.rows.push({ w: -12, L: [] }); const r = b.rows[b.rows.length - 1], l = b.made['s' + x.txt + x.down] ||= line(x.txt, 25, x.down ? '#ffb9a6' : '#ffe08a'); r.L.push({ ...x, l }); r.w += SY + 5 + l.adv + 12 }); b.symH = b.rows.length * (SY + 6);
     b.many = b.hits.length > 1 && b.kind !== 'heal' ? 28 : 0; b.crit = b.kind === 'crit' ? (b.critLine ||= line('คริติคอล', 24, '#ffc65a')) : null;
     b.iw = b.pic ? (b.lines.length > 1 ? 48 : big ? 38 : b.lines.length ? 30 : 34) : 0; b.txtW = Math.max(0, ...b.lines.map(l => l.adv)) + (b.lines.length && b.iw ? b.iw + 8 : 0); b.txtH = top;
-    b.w = Math.max(s ? numW(b.str, s) + (b.iw && !b.lines.length ? b.iw + 8 : 0) : 0, b.txtW, 40); b.h = b.numH + b.many + b.txtH + (b.crit ? 34 : 0);
+    b.w = Math.max(s ? numW(b.str, s) + (b.iw && !b.lines.length ? b.iw + 8 : 0) : 0, b.txtW, 40, ...b.rows.map(r => r.w)); b.h = b.numH + b.many + b.symH + b.txtH + (b.crit ? 34 : 0);
   }
-  const hold = b => Math.min(2600, Math.max(b.kind === 'crit' ? 1500 : 1050, 900 + b.words.join('').length * 38 + (b.hits.length > 1 ? 250 : 0)));
+  const hold = b => Math.min(2600, Math.max(b.kind === 'crit' ? 1500 : 1050, 900 + (b.words.join('').length + b.syms.length * 7) * 38 + (b.hits.length > 1 ? 250 : 0)));
   /* the same fighter within a moment: hits add up, words go under the number */
   function push(list, unit, raw, o = {}) {
     const t = o.t, r = read(unit, raw, o); if (!r) return null; const harm = r.n != null && r.kind !== 'heal';
     let b = null; for (let i = list.length - 1; i >= 0 && !b; i--) if (list[i].unit === unit && live(list[i], t)) b = list[i];
     if (b && t - b.last > JOIN) b = null;
     const dot = k => k === 'burn' || k === 'poison';
-    if (b && harm && (!b.hits.length || b.kind === 'heal' || dot(b.kind) !== dot(r.kind))) b = null; if (b && r.kind === 'heal' && (b.kind !== 'heal' || !b.hits.length)) b = null; if (b && r.n == null && (b.words.length >= 3 || !!r.big)) b = null;
-    if (!b) { b = { unit, kind: r.kind, hits: [], words: [], made: {}, t0: t, u: unit.vu, v: unit.vv, dx: null, lift: 0, seed: t % 97 }; list.push(b) }
+    if (b && harm && (!b.hits.length || b.kind === 'heal' || dot(b.kind) !== dot(r.kind))) b = null; if (b && r.kind === 'heal' && (b.kind !== 'heal' || !b.hits.length)) b = null; if (b && r.n == null && !r.sym && (b.words.length >= 3 || !!r.big)) b = null;
+    if (!b) { b = { unit, kind: r.kind, hits: [], words: [], syms: [], made: {}, t0: t, u: unit.vu, v: unit.vv, dx: null, lift: 0, seed: t % 97 }; list.push(b) }
     if (r.n != null) { b.hits.push(r.n); b.hitAt = t; if (r.kind === 'crit') b.kind = 'crit' }
     if (r.word && !b.words.includes(r.word)) { b.words.push(r.word); b.wordAt ??= t } b.big ||= r.big; b.pic ||= r.pic || (r.word ? picOf(r.word) : null);
+    if (r.sym && !b.syms.some(x => x.pic === r.sym.pic && x.txt === r.sym.txt)) { b.syms.push(r.sym); b.symAt ??= t }
     b.last = t; b.at = b.at || {}; layout(b); b.end = Math.max(b.end || 0, t + hold(b)); b.dx = null; return b;
   }
 
@@ -190,6 +208,15 @@ void main(){vec4 s=texture2D(t,q);float d=(s.r*255.-128.)/3.,n=N(q*vec2(9.,14.)+
       } else { const col = MET[b.kind][crit ? 1 : 0], l = b.made[b.str + b.kind] ||= line(b.str, s, col); g.save(); g.globalAlpha = fade; g.drawImage(l.c, X - l.w / 2, y - s * .3, l.w, l.h); g.restore() }
       if (b.crit) { const q = out3((e - 110) / 180); g.save(); g.globalAlpha = q * fade; g.drawImage(b.crit.c, X - b.crit.w / 2, y0 - 43 + 8 * (1 - q), b.crit.w, b.crit.h); g.restore() }
     }
+    if (b.rows.length && left > 0) {   /* the multipliers: symbol and number, side by side under the blow */
+      const t1 = t - b.symAt - (s ? 150 : 0), y1 = Y - b.txtH - b.symH; let n = 0;
+      b.rows.forEach((r, ri) => { let x = X - r.w / 2; const cy = y1 + ri * (SY + 6) + SY / 2 + 3; for (const q of r.L) {
+        const a = cl((t1 - n++ * 70) / 150); if (a) { const z = calm ? 1 : back(a, 1.8), i = pic(q.pic); g.save(); g.globalAlpha = a * fade;
+          if (q.seal) { g.fillStyle = '#3a1c0c'; g.beginPath(); g.arc(x + SY / 2, cy, (SY / 2 + 1.5) * z, 0, 7); g.fill(); g.fillStyle = '#d8a64a'; g.beginPath(); g.arc(x + SY / 2, cy, SY / 2 * z, 0, 7); g.fill(); g.fillStyle = '#f6e7c4'; g.beginPath(); g.arc(x + SY / 2, cy, (SY / 2 - 1.8) * z, 0, 7); g.fill() }
+          if (i) { const k = (q.seal ? SY * .66 : SY) * z / Math.max(i.width, i.height); g.drawImage(i, x + SY / 2 - i.width * k / 2, cy - i.height * k / 2, i.width * k, i.height * k) }
+          g.drawImage(q.l.c, x + SY + 5 - 12, cy - q.l.h / 2 + 2, q.l.w, q.l.h); g.restore() }
+        x += SY + 5 + q.l.adv + 12 } });
+    }
     if (b.lines.length && left > 0) {
       const t1 = t - (b.wordAt ?? b.t0) - (s ? 150 : 0), xl = X - b.txtW / 2, yt = Y - b.txtH; if (t1 > 0) {
         g.save(); g.globalAlpha = fade; const i = b.iw && pic(ICON(b.pic)); if (i) { const z = b.iw * (calm ? 1 : back(t1 / 200, 1.8)) / Math.max(i.width, i.height); g.drawImage(i, xl + b.iw / 2 - i.width * z / 2, yt + b.txtH / 2 - i.height * z / 2, i.width * z, i.height * z) }
@@ -209,5 +236,5 @@ void main(){vec4 s=texture2D(t,q);float d=(s.r*255.-128.)/3.,n=N(q*vec2(9.,14.)+
     }
     return list;
   }
-  root.BattleText = { push, draw, preload, read, wrap, thai, state: () => state, busy: (list, unit, t) => list.some(b => b.unit === unit && live(b, t)) };
+  root.BattleText = { push, draw, preload, read, sym, wrap, thai, state: () => state, busy: (list, unit, t) => list.some(b => b.unit === unit && live(b, t)) };
 })(globalThis);
