@@ -156,6 +156,7 @@
     // 19 Dec 2026 · each guild town its own guild (create-agrenor-building scripts/guild.py recipes; Fernvale keeps Guild V1)
     { id: 'building-guild-lakenhold', role: 'guild', group: 'guild-hq', place: ['plaza'], biome: ['lake', 'temperate'], tier: ['capital'], max: 1, only: ['lakenhold'], note: 'guild headquarters · pale ashlar + plaster · blue slate hip roofs · bell tower · symmetric' },
     { id: 'building-guild-thornwatch', role: 'guild', group: 'guild-lodge', place: ['camp', 'plaza'], biome: ['forest'], tier: ['hamlet', 'village', 'camp'], max: 1, only: ['thornwatch'], note: 'guild lodge · round logs · shingle roof · porch · antlers · watchtower' },
+    { id: 'building-council-palasa', role: 'hall', group: 'council', place: ['plaza'], style: ['urathal'], biome: ['plain'], tier: ['capital'], only: ['palasa'], max: 1, note: 'the council house in the middle of the palasa~hall district · urathal master art' },
     { id: 'building-lakenhold-museum', role: 'hall', group: 'museum', place: ['plaza'], biome: ['lake', 'temperate'], tier: ['capital'], max: 1, note: 'column portico · hip roofs · cupola' },
     { id: 'building-thornwatch-inn', role: 'inn', group: 'inn-log', biome: ['forest'], tier: ['hamlet', 'village', 'camp'], note: 'log walls · porch' },
     { id: 'building-thornwatch-log-home', role: 'house', group: 'house-log', place: ['street', 'yard-home', 'forest-edge', 'camp'], biome: ['forest', 'snow'], tier: ALL_TIERS },

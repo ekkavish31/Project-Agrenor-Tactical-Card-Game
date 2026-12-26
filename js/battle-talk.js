@@ -77,11 +77,13 @@
 #btTalk .bt-name{position:static;display:block;padding:0;margin:0 0 .3vw;border:0;border-radius:0;background:none;box-shadow:none;color:#f0c977;font:400 max(15px,1.75vw)/1.4 AgThai,VillageThai,system-ui,sans-serif;letter-spacing:.04em}
 #btTalk .bt-name.R{left:auto;right:auto}#btTalk .bt-name:empty{display:none}
 #btTalk .bt-text{margin:0;font:max(13px,1.55vw)/1.65 AgThai,VillageThai,system-ui,sans-serif;min-height:3.3em;white-space:pre-wrap}
-#btTalk .bt-narr{text-align:center}#btTalk .bt-narr .bt-text{font-style:italic;color:#efe4cc}
+/* v98.1663 · the skip button sits in the box's top right corner (at the screen's corner it covered the end-turn button and the enemy's name); narration keeps clear of it · a lesson card waits under the talk */
+body:has(#btTalk) #fbCoach{visibility:hidden}
+#btTalk .bt-narr{text-align:center;padding-top:calc(clamp(26px,4.6vh,40px) + .8vw)}#btTalk .bt-narr .bt-text{font-style:italic;color:#efe4cc}
 #btTalk .bt-next{position:absolute;right:1.3vw;bottom:.7vw;font-size:max(11px,.9vw);color:#f0c977;animation:btBob 1s ease-in-out infinite;opacity:0}#btTalk.more .bt-next{opacity:1}
 @keyframes btBob{50%{transform:translateY(4px)}}
-#btTalk .bt-skip{position:absolute;z-index:3;right:.8vw;bottom:.8vw;top:auto;display:inline-flex;align-items:center;gap:6px;height:clamp(28px,6.5vh,52px);padding:0 8px 0 0;border:0;border-radius:5px;background:transparent;color:#f6e6c2;font:600 clamp(11px,.85vw,16px)/1 VillageThai,AgThai,system-ui,sans-serif;text-shadow:0 1px 3px #000;cursor:pointer;pointer-events:auto;white-space:nowrap}
-#btTalk .bt-skip img{width:clamp(28px,6.5vh,52px);height:clamp(28px,6.5vh,52px);object-fit:contain;pointer-events:none}
+#btTalk .bt-skip{position:absolute;z-index:3;right:1vw;top:.6vw;display:inline-flex;align-items:center;gap:6px;height:clamp(26px,4.6vh,40px);padding:0 6px 0 0;border:0;border-radius:5px;background:transparent;color:#f6e6c2;font:600 clamp(11px,.85vw,16px)/1 VillageThai,AgThai,system-ui,sans-serif;text-shadow:0 1px 3px #000;cursor:pointer;pointer-events:auto;white-space:nowrap}
+#btTalk .bt-skip img{width:clamp(26px,4.6vh,40px);height:clamp(26px,4.6vh,40px);object-fit:contain;pointer-events:none}
 #btTalk .bt-skip:hover{color:#fff;transform:translateY(-1px)}
 @media(max-width:640px){#btTalk .bt-box{width:calc(100% - 20px);padding:12px 14px 16px;border-radius:12px;margin-bottom:8px}#btTalk .bt-name{font-size:17px}#btTalk .bt-text{font-size:15px}#btTalk .bt-pic{width:52vw}#btTalk .bt-row{height:58vh}}`;
     document.head.append(s);
@@ -96,7 +98,7 @@
     const pre = Promise.race([probe.then(() => Promise.all([...new Set((lines || []).map(l => l.who && portrait(l.who, l.emo)).filter(x => x && x !== 'mip'))].map(src => { const im = new Image(); im.src = src; return im.decode ? im.decode().catch(() => { }) : Promise.resolve() }))), new Promise(r => setTimeout(r, 1200))]);
     running = pre.then(() => new Promise(resolve => {
       el = document.createElement('div'); el.id = 'btTalk';
-      el.innerHTML = '<button type="button" class="bt-skip" title="ข้ามบทสนทนา (Esc)"><img src="assets/ui/story-controls/skip-scene.webp" alt="" draggable="false"><span>ข้ามฉาก</span></button><div class="bt-row"></div><div class="bt-box"><div class="bt-name"></div><div class="bt-text"></div><div class="bt-next">▼</div></div>';
+      el.innerHTML = '<div class="bt-row"></div><div class="bt-box"><button type="button" class="bt-skip" title="ข้ามบทสนทนา (Esc)"><img src="assets/ui/story-controls/skip-scene.webp" alt="" draggable="false"><span>ข้ามฉาก</span></button><div class="bt-name"></div><div class="bt-text"></div><div class="bt-next">▼</div></div>';
       document.body.append(el);
       const row = el.querySelector('.bt-row'), box = el.querySelector('.bt-box'), nm = el.querySelector('.bt-name'), tx = el.querySelector('.bt-text');
       const measure = () => { try { el.style.setProperty('--bt-box-h', box.offsetHeight + 'px') } catch (e) { } }; measure(); try { new ResizeObserver(measure).observe(box) } catch (e) { }   /* v98.1141 · the sprite speaker stands on the box */
