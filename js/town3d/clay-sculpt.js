@@ -66,6 +66,8 @@ PIECES.push(...REALM,
 // 26 Dec 2026 · Haven's own street goods (tools/buildings/fernvale-r18d/builders/goods_pal.py)
 PIECES.push('scape-pal-anchor-monument', 'scape-pal-hoist-frame', 'scape-pal-marked-cases', 'scape-pal-salt-bay', 'scape-pal-brine-row', 'scape-pal-auction-table', 'scape-pal-harbour-desk', 'scape-pal-physic-stall', 'scape-pal-foreign-goods', 'scape-pal-crest-stand', 'scape-pal-dock-lamp',
   'scape-nul-fire-bowl', 'scape-nul-broth-stall', 'scape-nul-fur-stand', 'scape-nul-loaded-sledge', 'scape-nul-granite-lamp', 'scape-nul-hand-bell', 'scape-nir-toll-desk', 'scape-nir-boat-rack', 'scape-nir-buoy-tree', 'scape-nir-chain-heap', 'scape-nir-net-bench', 'scape-nir-lake-lamp', 'scape-nol-spice-table', 'scape-nol-rug-stand', 'scape-nol-water-jars', 'scape-nol-contract-post', 'scape-nol-wheel-stack', 'scape-nol-brick-lamp', 'scape-ura-wine-press', 'scape-ura-jar-row', 'scape-ura-rice-mats', 'scape-ura-fruit-stall', 'scape-ura-flood-drum', 'scape-ura-paper-lamp');
+// 26 Dec 2026 · garden walls and fences per realm (builders/fences_r20.py, placed by realm-fences.js)
+for (const r of ['nul', 'nir', 'nol', 'ura', 'pal']) for (const k of ['a', 'b']) for (const p of ['', '-2', '-1', '-post', '-gate']) PIECES.push(`scape-fence-${r}-${k}${p}`);
 // 24 Dec 2026 · the small props, fences and city walls of the other towns (props_r20.py) · -snow = as it stands in the snow towns
 PIECES.push(
   'forge-anchor', 'forge-buoy', 'wall-city-wall', 'garden-stone-planter', 'market-haven-net-rack', 'decor-laundry-line', 'market-haven-lobster-pots', 'market-haven-rope-coil', 'market-palasa-pumpkins', 'wall-palisade', 'war-supply-crates', 'shop-palasa-vine-arbour',

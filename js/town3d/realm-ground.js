@@ -5,6 +5,7 @@
 //   groundShader(look)              the shader lines for snow, dry steppe, rock, sand, shingle and fallen leaves (used by r18.js in the ground's shader)
 //   lotMasks(look, L, box, lay)     where the sand, shingle, mulch and laid yards are
 //   layYards({ … })                 yards and footpaths of slate, sandstone, terracotta, limestone tile and glaze, stone by stone
+//   layStreets({ … })              the main streets in the realm's own way: slabs, boards, setts, brick-edged earth, river stones (26 Dec 2026)
 //   plantWild({ … })                drifts of the land's own plants, reeds by the water, heaps of snow, fallen leaves, stones
 // Nothing here blocks a walker, and everything comes from r18.js' fixed seed. Pictures: assets/terrain/ground (they were there already).
 
@@ -41,10 +42,24 @@ const LOOKS = {
 };
 const OF = { brookmere: 'talchor', willowshore: 'talchor', lakenhold: 'talchor', thornwatch: 'forest', deepcairn: 'mine', northgate: 'snow', nulasa: 'snow', haven: 'coast', nirasa: 'lake', nolasa: 'steppe', palasa: 'river', vinehollow: 'river', talmir: 'talchor', logham: 'forest', raftham: 'talchor' };
 
+// how a realm lays its main streets (docs/ART-MASTER-REALMS-TH.md, column "พื้น"). Towns left out keep set field cobbles, Talchor's own way.
+// lay: ashlar = big sawn slabs in courses · boards = a boardwalk, planks across · setts = small squared stones in rows across, a gutter line each side ·
+//      brickearth = packed earth between brick edges, a brick band now and then · pebbles = round river stones, a flat stone track for wheels
+// rgb / tone: colours of the pieces · look: what changes in the town's look (road = under the pieces, kerb)
+const WOOD = [[.62, .43, .27], [.70, .50, .32], [.55, .39, .26], [.66, .49, .34], [.58, .45, .34]], BRICK = [[.86, .50, .30], [.94, .60, .38], [.78, .43, .27], [.98, .68, .44]];
+const STREET = {
+  nulasa: { lay: 'ashlar', rgb: [[.70, .84, 1], [.80, .90, 1.04], [.60, .72, .90], [.76, .82, .92]], tone: [.52, .74] },
+  haven: { lay: 'setts', rgb: [[1, .97, .90], [.94, .95, .96], [.86, .90, .95], [1, .93, .80]], tone: [.54, .80], line: [[.50, .56, .64], [.44, .50, .58]] },
+  nirasa: { lay: 'boards', rgb: WOOD, tone: [.72, 1.02], look: { road: [.13, .10, .08], kerb: [.42, .30, .20] } },
+  nolasa: { lay: 'brickearth', rgb: BRICK, tone: [.62, .88], look: { kerb: [.62, .36, .22] } },
+  palasa: { lay: 'pebbles', rgb: [[.92, .86, .78], [.74, .72, .70], [1, .92, .78], [.80, .66, .56], [.62, .62, .62]], tone: [.56, .86], flat: [[.80, .72, .62], [.88, .80, .70]] },
+  vinehollow: { lay: 'pebbles', rgb: [[.80, .70, .60], [.66, .62, .56], [.88, .78, .64], [.72, .56, .46]], tone: [.50, .78], flat: [[.70, .60, .50], [.78, .68, .56]] },
+};
+
 /** the look of a drawn town, or null for Fernvale (it keeps exactly the ground the user approved) · ?ground=0 = as before, for comparing only */
 export function realmLook(L) {
   if (!L?.scape || !L.town || typeof location !== 'undefined' && new URLSearchParams(location.search).get('ground') === '0') return null;
-  const id = OF[L.town.split('~')[0]], k = LOOKS[id]; return k ? { id, land: L.ground, ...k } : null;
+  const town = L.town.split('~')[0], id = OF[town], k = LOOKS[id], way = STREET[town]; return k ? { id, land: L.ground, ...k, ...(way && new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('streets') !== '0' && { street: way, ...way.look }) } : null;
 }
 
 // ---- a snow town's gardens in winter: the plan keeps its places, the green pieces change to the same piece under snow (tools/buildings/fernvale-r18d/builders/props_r20.py, WINTER)
@@ -138,6 +153,48 @@ function finder(list, g = 0) {
   for (const f of list) { const ex = Math.abs(f.ax[0][0]) * f.h[0] + Math.abs(f.ax[1][0]) * f.h[1] + g + (isWorn(f) ? 2.4 : 0), ez = Math.abs(f.ax[0][1]) * f.h[0] + Math.abs(f.ax[1][1]) * f.h[1] + g + (isWorn(f) ? 2.4 : 0);
     for (let i = Math.floor((f.c[0] - ex) / 4); i <= Math.floor((f.c[0] + ex) / 4); i++) for (let j = Math.floor((f.c[1] - ez) / 4); j <= Math.floor((f.c[1] + ez) / 4); j++) (cells.get(K(i, j)) || cells.set(K(i, j), []).get(K(i, j))).push(f) }
   return (x, z) => { const l = cells.get(K(Math.floor(x / 4), Math.floor(z / 4))); let hit = null; if (l) for (const f of l) if (isWorn(f) ? courtDist(f, x, z) < g : inBox(f, x, z, g)) hit = f; return hit };
+}
+
+/** lays the main streets piece by piece, following their bends; gives back which spots are laid, so that r18.js sets no cobbles there */
+export function layStreets({ L, look, blockers, pavingStone, rnd }) {
+  const way = look?.street; if (!way) return null;
+  const rand = (a, b) => a + (b - a) * rnd(), SQ = L.square, streets = L.roads.filter(r => r.type === 'cobble').sort((a, b) => b.w - a.w), cells = new Map(), K = (i, j) => i * 1000 + j;
+  streets.forEach((r, n) => { for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], w = r.w / 2, s = [a, b, w, n];
+    for (let x = Math.floor((Math.min(a[0], b[0]) - w) / 4); x <= Math.floor((Math.max(a[0], b[0]) + w) / 4); x++) for (let z = Math.floor((Math.min(a[1], b[1]) - w) / 4); z <= Math.floor((Math.max(a[1], b[1]) + w) / 4); z++) (cells.get(K(x, z)) || cells.set(K(x, z), []).get(K(x, z))).push(s) } });
+  // the first street that has this spot, at least g inside its edge (−1: none); the wider street runs through, the other one ends at it
+  const owner = (x, z, g = 0) => { let o = -1; for (const [a, b, w, n] of cells.get(K(Math.floor(x / 4), Math.floor(z / 4))) || []) { if (o >= 0 && n >= o) continue;
+    const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < w - g) o = n } return o };
+  const square = (x, z) => !!SQ && (Math.hypot(x - SQ.c[0], z - SQ.c[1]) < SQ.r + .1 || SQ.h && Math.abs(x - SQ.c[0]) < SQ.h[0] && Math.abs(z - SQ.c[1]) < SQ.h[1]);
+  streets.forEach((r, n) => {
+    const at = [0]; for (let i = 1; i < r.pts.length; i++) at.push(at[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+    const len = at[at.length - 1], W = r.w / 2, dir = i => { const a = r.pts[Math.max(0, i - 1)], b = r.pts[Math.min(r.pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }, D = r.pts.map((_, i) => dir(i));
+    let k = 0; const P = (s, q) => { while (k < at.length - 2 && at[k + 1] < s) k++; while (k > 0 && at[k] > s) k--; const t = (s - at[k]) / (at[k + 1] - at[k] || 1), a = r.pts[k], b = r.pts[k + 1], u = D[k], v = D[k + 1], dx = u[0] + (v[0] - u[0]) * t, dz = u[1] + (v[1] - u[1]) * t, l = Math.hypot(dx, dz) || 1; return [a[0] + (b[0] - a[0]) * t - dz / l * q, a[1] + (b[1] - a[1]) * t + dx / l * q, dx / l, dz / l] };
+    /** one piece from s0 to s1 along the street and q0 to q1 across it */
+    const put = (s0, s1, q0, q1, rgb, o = {}) => {
+      const c = P((s0 + s1) / 2, (q0 + q1) / 2); if (square(c[0], c[1]) || blockers.hit(c[0], c[1], .03)) return;
+      const g = o.gap ?? .014, j = o.jit ?? .012, e = () => rand(-j, j), pol = [[s0 + g, q0 + g], [s1 - g, q0 + g], [s1 - g, q1 - g], [s0 + g, q1 - g]].map(([s, q]) => P(s + e(), q + e()));
+      if (pol.some(p => { const w = owner(p[0], p[1], .06); return w >= 0 && w < n })) return;
+      pavingStone(c[0], c[1], pol, { rgb, tone: o.tone || way.tone, warm: o.warm || [1, 1, 1], ...o.set });
+    };
+    const across = (size, vary, fn) => { const m = Math.max(1, Math.round(2 * W / size)), cut = [-W]; for (let i = 1; i < m; i++) cut.push(-W + (i + rand(-vary, vary)) * 2 * W / m); cut.push(W); for (let i = 0; i < m; i++) fn(cut[i], cut[i + 1], i, m) };
+    if (way.lay === 'ashlar') across(.86, .10, (a, b, i) => { let s = -rand(0, .9); while (s < len) { const l = rand(.85, 1.65); put(Math.max(0, s), Math.min(len, s + l), a, b, way.rgb, { gap: .02 }); s += l } });
+    if (way.lay === 'setts') {
+      const G = .30; for (const e of [-1, 1]) for (let s = 0; s < len; s += .46) put(s, Math.min(len, s + .46), e > 0 ? W - G : -W, e > 0 ? W : -W + G, way.line);
+      for (let s = 0, row = 0; s < len; row++) { const d = rand(.30, .36); let q = -W + G - (row % 2 ? .22 : 0); while (q < W - G - .08) { const w = rand(.40, .52), a = Math.max(-W + G, q), b = Math.min(W - G, q + w); if (b - a > .14) put(s, Math.min(len, s + d), a, b, way.rgb); q += w } s += d }
+    }
+    if (way.lay === 'boards') for (let s = 0, row = 0; s < len; row++) {   // planks over the whole width, two lengths to a row, their joint in turn left and right of the middle
+      const d = rand(.27, .35), m = (row % 4 < 2 ? -1 : 1) * W * .24 + rand(-.02, .02), c = P(s, 0), set = { cell: 'wood', along: [-c[3], c[2]], trim: .035 }; for (const [a, b] of [[-W - rand(0, .07), m], [m, W + rand(0, .07)]]) put(s, Math.min(len, s + d), a, b, way.rgb, { gap: .016, jit: .006, set }); s += d }
+    if (way.lay === 'brickearth') {
+      for (const e of [-1, 1]) { for (let s = 0; s < len; s += .19) put(s, Math.min(len, s + .19), e > 0 ? W - .40 : -W, e > 0 ? W : -W + .40, way.rgb, { gap: .010, jit: .006 }); for (let s = 0; s < len; s += .40) put(s, Math.min(len, s + .40), e > 0 ? W - .60 : -W + .41, e > 0 ? W - .41 : -W + .60, way.rgb, { gap: .010, jit: .006 }) }
+      for (let s = 3; s < len - 1; s += 5.2) for (let row = 0; row < 3; row++) for (let q = -W + .62 - (row % 2 ? .20 : 0); q < W - .62; q += .40) { const a = Math.max(q, -W + .62), b = Math.min(q + .40, W - .62); if (b - a > .13 && rnd() > .06) put(s + row * .20, s + row * .20 + .20, a, b, way.rgb, { gap: .010, jit: .008 }) }
+    }
+    if (way.lay === 'pebbles') {
+      const T = Math.min(W * .5, .86), F = .27, free = q => Math.abs(Math.abs(q) - T) > F;   // two lines of flat stones where the wheels run
+      for (const e of [-1, 1]) for (let s = -rand(0, .5); s < len;) { const l = rand(.55, .95); put(Math.max(0, s), Math.min(len, s + l), e * T - F, e * T + F, way.flat, { gap: .02 }); s += l }
+      for (const [a, b] of [[-W, -T - F], [-T + F, T - F], [T + F, W]]) { const m = Math.max(1, Math.round((b - a) / .33)), w = (b - a) / m; for (let i = 0; i < m; i++) for (let s = (i % 2) * .16; s < len;) { const l = rand(.28, .42); put(s, Math.min(len, s + l), a + i * w, a + (i + 1) * w, way.rgb, { gap: .012, jit: .03, set: { trim: .29, dome: .022 } }); s += l } }
+    }
+  });
+  return (x, z) => owner(x, z, 0) >= 0 && !square(x, z);
 }
 
 export function layYards({ L, look, blockers, roadDist, pavingStone, rnd, choose }) {
