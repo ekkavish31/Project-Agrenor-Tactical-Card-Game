@@ -1,11 +1,48 @@
 """Nuleth · Nulasa · R20"""
 from realm_kit import *
+from windows import kind,plate,trough,propped,baybox,hoop
 G=stone('7e848a','8a9096','747a80','90969b',cell=1);G2=stone('a3a8ac','979da2',cell=1);S='eef2f5';lime(S);LOG=timber('6b4c38','765540','604432','80604a');DK=timber('3a2920')[0];CUT=timber('b48a5c')[0];CR=paint('7a2430','862a36');lime('7a2431','c9b27a')
 slates('4c5560 565f6b 454d58 606a76 515a66','3e4650 4a535f 565f6b 303740')
 def deep(x,z,w=.52,h=.86):
  pane(x,z,w,h,-.02)
  for k in (-1,1):box(x+k*(w/2+.12),-.11,z,.24,.28,h+.06,pick(G2));solid(*[[(x+k*u,y,z+h/2+v) for u,v in ((-.02,.36),(-.02,.60),(w/2+.36,.21),(w/2+.36,-.03))][::(k if y<0 else -k)] for y in (.02,-.30)],G2[0])
  box(x,-.16,z-h/2-.10,w+.62,.36,.18,pick(G2))
+# relatives of the two windows (windows.py says who wears them): same dressed granite, logs, shutter paint, slates and snow
+def two(x,z):
+ """two lights with a granite post between, one gabled lintel"""
+ for k in (-1,1):pane(x+k*.26,z,.36,.92,-.02,1,3);box(x+k*.55,-.11,z,.22,.28,.98,pick(G2))
+ box(x,-.13,z,.15,.26,.96,G2[1]);plate([(x-.82,z+.46),(x+.82,z+.46),(x+.82,z+.64),(x,z+.88),(x-.82,z+.64)],.02,-.30,G2[0]);box(x,-.16,z-.55,1.46,.36,.18,pick(G2))
+def slit(x,z):
+ """a guard's slit in splayed blocks"""
+ box(x,-.02,z,.24,.05,1.10,LIT);box(x,-.06,z,.24,.05,.05,'33241a')
+ for k in (-1,1):
+  for j in range(3):box(x+k*(.30 if j%2 else .34),-.10,z-.37+j*.37,.34 if j%2 else .42,.26,.355,pick(G2))
+ box(x,-.13,z+.68,1.0,.32,.26,G2[0]);box(x,-.13,z-.64,.86,.30,.17,G2[1])
+def round_(x,z):
+ """a round light in cut granite"""
+ disc(x,z,.33,LIT,-.05);hoop(x,z,.31,.22,9,G2,.02,-.26);box(x,-.12,z,.60,.05,.06,DK);box(x,-.12,z,.06,.05,.60,DK)
+def shutstone(x,z):
+ """the deep window with boarded winter shutters folded back on the stone"""
+ deep(x,z,.50,.84)
+ for k in (-1,1):
+  planks(x+k*.70,z-.44,.36,.88,CR,-.27,2)
+  for v in (-.26,.26):box(x+k*.70,-.325,z+v,.38,.03,.07,IRON)
+def rowlog(x,z):
+ """three small square lights under one notched board"""
+ for k in (-1,0,1):pane(x+k*.38,z,.27,.52,-.10,1,2)
+ for u in (-.62,-.19,.19,.62):box(x+u,-.20,z,.12,.20,.62,DK)
+ box(x,-.24,z+.40,1.48,.28,.18,LOG[3]);box(x,-.24,z-.36,1.44,.28,.14,DK);n=8
+ for i in range(n):u=x-.70+(i+.5)*1.40/n;plate([(u-.08,z+.31),(u,z+.20),(u+.08,z+.31)],-.36,-.40,LOG[1])
+def baylog(x,z):
+ """a boarded window seat over the street, slates and snow of its own"""
+ baybox(x,z,1.14,1.12,.52,LOG[0],DK,lambda w,h,n=3:pane(0,0,w,h,-.02,n,2),ap.red,DK);planks(x,z-.54,1.10,.26,CR,-.54,6);drift(x,-.34,z+.76,.62,.20,.12,S)
+def hunglog(x,z):
+ """a storm shutter hinged above, propped on sticks, snow lying on it"""
+ pane(x,z,.62,.72,-.10,2,2);frame(x,z,.62,.72,.12,DK,-.20,.18);propped(x,z+.50,.88,.80,CR,DK,-.24);drift(x,-.50,z+.30,.36,.16,.09,S)
+def headlog(x,z):
+ """carved gable board above, shutters, a box of fir sprigs and red berries below"""
+ lightlog(x,z);plate([(x-.66,z+.52),(x+.66,z+.52),(x+.50,z+.66),(x,z+.92),(x-.50,z+.66)],-.10,-.32,LOG[3]);diamond(x,z+.68,.10,CUT,-.34,.05);trough(x,z-.46,.92,[LOG[1],DK],-.34,['a8323a','c04a44','eef2f5'],('3f5a44','4c6a50'))
+GWIN=dict(two=two,slit=slit,round=round_,shut=shutstone);LWIN=dict(row=rowlog,bay=baylog,hung=hunglog,head=headlog);WIDE=dict(row=.70,bay=.54,hung=.46)
 def lightlog(x,z,w=.52,h=.80,shut=True):
  pane(x,z,w,h,-.10);frame(x,z,w,h,.12,DK,-.20,.18)
  if shut:
@@ -21,11 +58,11 @@ def nul_granite():
   if f=='E':xs=[-1.55]
   holes=[(x-.5,x+.5,1.15,2.55) for x in xs]
   courses(L,0,.42,.42,.95,G2,[],.30,-.08);courses(L,.42,H1,.39,.74,G,holes,.18,-.04);quoins(L,.42,H1,G2)
-  for x in xs:deep(x,1.80)
+  for i,x in enumerate(xs):k=kind(i,'g');GWIN[k](x,1.80) if k else deep(x,1.80)
   box(0,-.10,H1+.07,L+.42,.40,.17,G2[1])
   L=side(up,f);xs=[-1.3,1.3] if f in 'EW' else [-1.05,1.05];holes=[(x-.36,x+.36,H1+.62,H1+1.62) for x in xs]
   logwall(L,H1+.16,H+.1,LOG,CUT,holes,.34,'SENW'.index(f)%2)
-  for x in xs:lightlog(x,H1+1.12)
+  for i,x in enumerate(xs):k=kind(i,'l');LWIN[k](x,H1+1.12) if k else lightlog(x,H1+1.12)
  axis();p=roof_on(Kick,5.0+1.75,5.4+1.5,2.5,H,1.60,.36,(DK,LOG[1],timber('7a5a40')[0],DK,IRON))
  for f in 'SN':
   L=side(up,f);t=under(p,2.7);infill(L,H,t,DK);logwall(L,H+.1,H+3.6,LOG,CUT,[(-.36,.36,H+.62,H+1.62)],0,0,half(under(p,2.7,.24),L));lightlog(0,H+1.12,.48,.80,False)
@@ -65,16 +102,16 @@ def granite(b,H1,wins,gaps={},w=.52,h=.86,cap=True):
  """ground storey; wins: face → x of the deep windows; gaps: face → [(x0,x1,top)] left open for doors"""
  body(b,0,H1,G[0])
  for f in 'SENW':
-  L=side(b,f);xs=wins.get(f,[]);gp=gaps.get(f,[]);holes=[(x-w/2-.24,x+w/2+.24,1.80-h/2-.22,1.80+h/2+.32) for x in xs]+[(p,q,0,t) for p,q,t in gp]
+  L=side(b,f);xs=wins.get(f,[]);gp=gaps.get(f,[]);K=[kind(i,'g'+f,'g') for i in range(len(xs))];holes=[(x-w/2-(.40 if k=='two' else .24),x+w/2+(.40 if k=='two' else .24),1.80-h/2-.22,1.80+h/2+.32) for x,k in zip(xs,K)]+[(p,q,0,t) for p,q,t in gp]
   courses(L,0,.42,.42,.95,G2,[(p,q,0,.42) for p,q,_ in gp],.30,-.08);courses(L,.42,H1,.39,.74,G,holes,.18,-.04);quoins(L,.42,H1,G2)
-  for x in xs:deep(x,1.80,w,h)
+  for x,k in zip(xs,K):GWIN[k](x,1.80) if k else deep(x,1.80,w,h)
   if cap:box(0,-.10,H1+.07,L+.42,.40,.17,G2[1])
 def logs(b,z0,H,wins,gaps={},shut=True):
  """log storey(s) above; wins: face → [(x, z of the middle)]"""
  body((b[0]+.05,b[1]-.05,b[2]+.05,b[3]-.05),z0,H,DK)
  for i,f in enumerate('SENW'):
-  L=side(b,f);w=wins.get(f,[]);logwall(L,z0+.16,H+.1,LOG,CUT,[(x-.36,x+.36,z-.5,z+.5) for x,z in w]+gaps.get(f,[]),.34,i%2)
-  for x,z in w:lightlog(x,z,shut=shut)
+  L=side(b,f);w=wins.get(f,[]);K=[kind(j,'l'+f,'l') for j in range(len(w))];logwall(L,z0+.16,H+.1,LOG,CUT,[(x-WIDE.get(k,.36),x+WIDE.get(k,.36),z-.5,z+.5) for (x,z),k in zip(w,K)]+gaps.get(f,[]),.34,i%2)
+  for (x,z),k in zip(w,K):LWIN[k](x,z) if k else lightlog(x,z,shut=shut)
 def steep(b,H,a=0,s=1.60,over=(.875,.75),attic=True,sides=None,drifts=True,beam=True,tile=.36):
  """the straight 58° slates with the snow-kick eave, log gables, snow and the notched ridge beam; ridge along y (a = 0) or x (1). Leaves the frame on the roof"""
  W,D=middle(b,a);p=roof_on(Kick,W+2*over[0],D+2*over[1],W/2,H,s,tile,(DK,LOG[1],LOG[3],DK,IRON))

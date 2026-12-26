@@ -126,3 +126,44 @@ def nol_gatehome():
  for x in (-1.6,-.6,.4,1.3):
   for y in (-.9,0,.9):box(x,y,.03,.96,.86,.06,pick(['d8bf93','cfb385','e0c9a0','c9ab7b']))
  pole(-1.7,-4.0,H+3.5,2.3,k);pole(1.3,4.2,H+.9,2.3,k[::-1]);pot(.9,2.2,H+.08,.6);side(c,'E');wheel(-1.15,-.34,0,.52);axis();sacks(2.2,3.6,0,3);place('prop',2.4,3.7,.9,.9);finish()
+# ================================================================ more trades (26 Dec 2026 · user: more kinds of buildings and windows, the town's theme kept)
+def arcade(b,f,H,n,d=.44):
+ """a row of flat arches on brick piers along face f of block b"""
+ L=side(b,f);e=(L-.4)/n
+ for i in range(n+1):
+  x=-L/2+.2+i*e
+  for j in range(8):box(x,.22,.14+j*.27,.46 if j%2 else .42,.46 if j%2 else .42,.255,B2[j%3])
+  box(x,.22,2.24,.56,.56,.12,LI[0])
+ for i in range(n):arch(-L/2+.2+(i+.5)*e,2.18,e-.62,.22,.34,.46,9)
+def nol_arcade():
+ """Noluth · a spice dealer's house: three open arches of sacks and trays on the street, lattice rooms above, a striped roof shade"""
+ k=coat('honey',('8a3a5a','7e3452'),('8a4a6a','965572'),['c9622a','e0a13c']);b=(-2.8,.5,-3.9,3.9);a=(.5,2.3,-3.9,3.9);H=3.2;footprint(b);place('wall',1.4,-3.7,1.8,.4);place('wall',1.4,3.7,1.8,.4);box_of(b,0,H,{'S':[0],'N':[0],'W':[-2.2,0,2.2]},{'E':0})
+ axis();box(1.4,0,.05,1.9,7.7,.10,B2[1]);core(1.4,0,2.98,1.7,7.6,.44,LI[0]);arcade(a,'E',H,3)
+ for f in 'SN':L=side(a,f);courses(L,0,2.8,.255,.5,B,[],.18,-.02);body((.55,2.2,-3.88,-3.6) if f=='S' else (.55,2.2,3.6,3.88),0,2.9,B[0])
+ L=side(a,'E');courses(L,2.70,H,.17,.46,B,[],.12,.0);beams(L,2.92);whole=(-2.8,2.3,-3.9,3.9);parapet(whole,H);u=(-2.7,1.2,-3.8,.6);box_of(u,H+.1,H+2.7,{'E':[-1.05,1.05],'S':[0],'N':[0],'W':[-1,1]})
+ side(b,'E');cartdoor(0,1.25);trigger('main',0,-2.4);side(a,'E')
+ for x in (-2.45,2.45):lift(.1,counter,x-.95,x+.95,.35,DO,BM[0],.80,.62,False,[k[0],'f4ead2'])
+ for i,c in enumerate(('d9622a','e0b13c','8a3a2a','6f8f3a')):turned(FLAT(-3.3+i*.55 if i<2 else 2.2+(i-2)*.6,-.42,0),[(0,0),(.24,.02),(.28,.30),(.25,.34),(.02,.56),(0,.56)],lambda p,q,c=c:c if q>=3 else 'd8c39a',12)
+ lantern(-1.2,-.34,2.35);lantern(1.2,-.34,2.35);shade(-1.9,1.9,1.1,3.5,H+.1,2.0,[k[0],'f4ead2',k[1],'f4ead2']);kiln(-2.1,-3.0,H+2.7,1.1,.66);axis();pole(1.9,3.5,H+.9,2.4,k);pot(1.8,-3.3,H+.08,.7);sacks(1.5,.9,H+.08,2);finish()
+def nol_dovecote():
+ """Noluth · a message keeper's home: a low limed house and a tall brick tower pierced with nest holes, perches all round, doves on the ledge"""
+ k=coat('rose',('4f7fa0','487694'),('4f7fa0','5a8aab'),['4f7fa0','fbf0da'],('fffaf0','f8f1e2'));b=(-2.7,2.0,-3.9,.6);t=(-2.1,.9,.6,3.6);H=3.15;footprint(b,t);box_of(b,0,H,{'S':[-1.1,1.1],'E':[-1.35],'W':[-1.1,1.1]},{'E':.85})
+ HT=7.9;body(t,0,HT,B[0])
+ for f in 'SENW':
+  L=side(t,f);nest=[(-L/2+.62+i*.44,3.75+j*.62) for j in range(6) for i in range(round((L-.8)/.44))];courses(L,0,HT,.255,.50,B,[(x-.11,x+.11,z-.13,z+.13) for x,z in nest],.14,-.03);quoins(L,0,HT,B2,.33,.52,.34,.20)
+  for x,z in nest:box(x,-.03,z,.22,.05,.26,'2a1d18');box(x,-.18,z-.17,.30,.22,.06,LI[0])
+  box(0,-.12,3.40,L+.2,.24,.14,LI[0]);beams(L,HT-.28)
+ parapet(t,HT,.42);side(t,'E');rose(0,2.0);D=['f3efe6','dcd6cc','b9b4ae']
+ for x,y,z in ((-.8,-.32,3.50),(.1,-.32,3.50),(.75,-.26,5.0),(-.4,-.10,HT+.62),(.5,-.05,HT+.62)):ball(x,y,z+.10,.11,D[0]);ball(x+.10,y,z+.22,.065,D[1]);box(x-.14,y,z+.09,.16,.08,.04,D[2])
+ side(b,'E');entry(.85,1.25);awning(-1.35,1.7,2.85,.95);lantern(1.75,-.34,2.35);kiln(-2.0,-3.2,H,1.2,.7);axis();pole(1.6,-3.5,H+.9,2.3,k);pot(.9,-1.0,H+.08,.7);pot(1.3,-.5,H+.08,.5);sacks(1.5,2.4,0,3);place('prop',1.7,2.6,.9,.9);finish()
+def nol_waterhouse():
+ """Noluth · the water keeper's house: a great limed cistern on brick arches over the yard, a clay pipe down to a tiled trough, the dwelling stepping up behind"""
+ k=coat('sand',('4f8a8c','488082'),('4f8a8c','5a9698'),['4f8a8c','e0a13c']);b=(-2.7,1.9,-4.2,.3);u=(-2.6,.4,-4.1,-1.0);c=(-2.3,1.5,.6,4.2);H=3.2;footprint(b);place('wall',-.4,2.4,3.8,3.6)
+ box_of(b,0,H,{'S':[-1.1,1.1],'E':[-1.35],'W':[0]},{'E':.75});box_of(u,H+.1,H+2.65,{f:[0] for f in 'SENW'});axis();box(-.4,2.4,.05,3.8,3.6,.10,B2[1]);body((-2.0,1.0,1.0,3.9),0,2.9,'7a5636')
+ for f in 'ENW':arcade(c,f,2.9,2)
+ L=side(c,'S');core(0,.1,1.4,L,.2,2.8,LI[0]);axis();core(-.4,2.4,2.95,3.75,3.55,.34,LI[0]);z=3.1
+ turned(FLAT(-.4,2.4,z),[(1.66,0),(1.72,.10),(1.66,.20),(1.66,1.55),(1.76,1.62),(1.76,1.80),(1.48,1.80),(1.46,1.50),(0,1.50)],lambda i,j:'5f93a6' if j==7 else LI[j%2],24)
+ for i in range(24):a=i*tau/24;s=shift(-.4+1.70*cos(a),2.4+1.70*sin(a));turned(FLAT(0,0,z+.95),[(0,-.14),(.10,0),(0,.14)],RED[0] if i%2 else 'fbf0da',6);axis(*s)
+ bar([(1.35,2.4,z+.35),(1.85,2.4,z+.30),(1.90,2.4,z-.1),(1.90,2.4,1.15),(2.05,2.4,1.0)],.17,.17,'b0653a',(0,1,0))
+ s=shift(2.45,2.4,1);[box(0,q*.36,.34,2.1,.14,.60,LI[0]) or box(q*1.0,0,.34,.14,.80,.60,LI[0]) for q in (-1,1)];box(0,0,.52,1.9,.62,.04,'6fa3b4');[diamond(-.85+i*.34,.36,.13,RED[0] if i%2 else 'e0a13c',-.44,.05) for i in range(6)];axis(*s);place('prop',2.45,2.4,.95,2.2)
+ side(b,'E');entry(.75,1.25);awning(-1.35,1.7,2.92,.95);lantern(1.62,-.34,2.35);kiln(.9,-3.4,H,1.2,.7);axis();pole(1.5,-.2,H+.9,2.4,k);[pot(2.35+.1*(i%2),.2+i*.42,0,.55+.12*(i%2)) for i in range(2)];finish()

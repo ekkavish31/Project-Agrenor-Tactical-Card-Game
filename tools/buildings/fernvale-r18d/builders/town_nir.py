@@ -45,3 +45,4 @@ def forge_nirasa():
  for y in (-2.2,2.2):box(4.0,y,h-.05,5.3,.26,.26,W)
  side(q,'N');courses(5.0,0,.62,.31,.62,SA,[],.22,-.05);boards(5.0,.62,h,GR);place('wall',0,0,5.2,.35);v=hull((1.5,6.5,-2.2,2.2),h,1,.62,(.6,.5),True,'E',True,GR);axis();smithy(5.2,1.4,SA,v.height(1,0,0)+.8);place('hearth',5.2,1.4,2.1,1.4);anvil(3.8,-.5);place('anvil',3.8,-.5,.42);tub(6.0,-.6);place('tub',6.0,-.6,.42)
  side(q,'N');s=shift(1.6,0,2);axis(*s);axis(2.7,2.2,0);tools(1.8,1.95);side(b,'S');buoys(.15,2.9,4);side(b,'E');chain(-1.8,.6,2.6,-.2,.5);finish()
+from goods_nir import *   # the street goods of the quays and yards

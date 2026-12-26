@@ -1,13 +1,39 @@
 """Palfren · harbour district · R20"""
 from realm_kit import *
+from windows import kind,plate,trough,propped,baybox,hoop
 ST=stone('5f5e5a','6b6a66','767570','565550',cell=1);W=lime('f1eee6','f1eee6')[0];CP=stone('4f4e4b','5a5955',cell=1);SH=timber('4a3a2c','54432f','3f3226');BL=paint('5c7c99','547390','6585a2');WT=paint('efece2')[0];lime('e6e2d6')
 slates('586b80 62768a 4f6175 6c8196 5d7084','4b5c6e 586b80 667a8f 3d4b5a')
-def tall(x,z,w=.50,h=1.12,sh=True):
+def tall(x,z,w=.50,h=1.12,sh=True,k=None):
+ if k:return PANES[k](x,z)
  pane(x,z,w,h,-.02,2,4,WT,.04);frame(x,z,w,h,.07,WT,-.07,.10);box(x,-.08,z+h/2+.19,w+.36,.20,.22,CP[0]);box(x,-.12,z+h/2+.20,.17,.22,.29,CP[1]);box(x,-.11,z-h/2-.13,w+.34,.26,.12,CP[0])
  if sh:
   for k in (-1,1):
    box(x+k*(w/2+.21),-.10,z,.26,.07,h+.06,pick(BL))
    for v in (-.40,-.2,0,.2,.40):box(x+k*(w/2+.21),-.145,z+v*h,.21,.03,.07,BL[2])
+# the tall window's relatives (windows.py says who wears them): same white bars, harbour-stone lintels, shutter paint and slates
+def pair(x,z):
+ """two narrow lights under one lintel"""
+ for k in (-1,1):pane(x+k*.27,z,.34,1.12,-.02,1,4,WT,.04);frame(x+k*.27,z,.34,1.12,.06,WT,-.07,.10)
+ box(x,-.09,z,.13,.20,1.24,CP[0]);box(x,-.09,z+.76,1.28,.22,.24,CP[1]);box(x,-.12,z-.69,1.22,.26,.12,CP[0])
+def port(x,z):
+ """a ship's porthole set in stone"""
+ disc(x,z,.36,LIT,-.05);hoop(x,z,.34,.19,10,CP);ring(x,z,.30,.07,BRASS,-.24,20,.05);box(x,-.13,z,.64,.05,.05,WT);box(x,-.13,z,.05,.05,.64,WT)
+def bay(x,z):
+ """a glazed box over the street under its own slates"""
+ baybox(x,z,1.16,1.36,.46,W,WT,lambda w,h,n=3:pane(0,0,w,h,-.02,n,4,WT,.04),ap.red,CP[0]);box(x,-.24,z-.56,1.18,.50,.20,BL[0])
+def flowerbox(x,z):tall(x,z);trough(x,z-.60,1.02,BL)
+def grid(x,z):
+ """low window of a store: iron bars before the glass, a heavy frame"""
+ z-=.02;pane(x,z,.66,.74,-.02,2,2,WT,.04)
+ for i in range(4):box(x-.255+i*.17,-.13,z,.04,.04,.80,IRON)
+ for v in (-.17,.17):box(x,-.14,z+v,.72,.03,.05,IRON)
+ for k in (-1,1):
+  for j in range(3):box(x+k*.45,-.08,z-.29+j*.29,.26 if j%2 else .20,.22,.275,pick(CP))
+ box(x,-.09,z+.53,1.18,.24,.24,CP[1]);box(x,-.12,z-.50,1.10,.28,.14,CP[0])
+def hung(x,z):
+ """top-hung storm shutter, propped open"""
+ pane(x,z,.72,1.0,-.02,3,3,WT,.04);frame(x,z,.72,1.0,.07,WT,-.07,.10);box(x,-.08,z+.68,1.06,.20,.18,CP[0]);box(x,-.11,z-.63,1.02,.26,.12,CP[0]);propped(x,z+.60,.86,.88,BL,SH[0])
+PANES=dict(pair=pair,port=port,bay=bay,box=flowerbox,grid=grid,hung=hung)
 def loading(x,z,w=.98,h=1.62):
  for k in (-1,1):
   planks(x+k*w/4,z,w/2-.015,h,SH,-.07,3)
@@ -23,7 +49,7 @@ def pal_narrow():
   for z in F[1:]:box(0,-.03,z,L-.5,.10,.13,'e6e2d6')
   if f=='S':continue
   for z in F:
-   for x in ([-2.0,0,2.0] if f in 'EW' else [-.85,.85]):tall(x,z+1.38)
+   for m,x in enumerate([-2.0,0,2.0] if f in 'EW' else [-.85,.85]):tall(x,z+1.38,k=kind(m,f+str(F.index(z)),str(F.index(z))))
  # street front
  side(b,'S');x=-.8;planks(x,.05,.92,2.05,BL,-.07,5);box(x,-.04,2.30,.92,.05,.34,LIT)
  for i in range(1,4):box(x-.46+i*.23,-.08,2.30,.04,.05,.34,WT)
@@ -73,9 +99,9 @@ def lime_house(b,floors,H,wins,gaps={},doors={},corner=True,shut=True):
   for p,q in spans(-L/2-.12,L/2+.12,0,1,[(p,q,0,1) for p,q in gaps.get(f,[])]):box((p+q)/2,-.08,F[0]+.04,q-p,.30,.10,CP[0])
   if corner:quoins(L,F[0]+.09,H,ST,.40,.40,.24,.13)
   for z in F[1:]:box(0,-.03,z,L-.5,.10,.13,'e6e2d6')
-  for q in wins.get(f,[]):
+  for m,q in enumerate(wins.get(f,[])):
    x,fl=q if isinstance(q,tuple) else (q,range(len(F)))
-   for i in ([fl] if isinstance(fl,int) else fl):tall(x,F[i]+(1.30 if i==0 else 1.38),sh=shut)
+   for i in ([fl] if isinstance(fl,int) else fl):tall(x,F[i]+(1.30 if i==0 else 1.38),sh=shut,k=kind(m,f+str(i),str(i)))
   for x,i in doors.get(f,[]):loading(x,F[i]+.18)
 def slate_roof(b,H,a=0,s=1.50,over=.31,back=.2):
  """plain straight slates between the stepped gables; leaves the frame on the roof"""

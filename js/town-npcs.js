@@ -38,6 +38,7 @@ const ROSTER=[
   lines:{morning:['ประตูตะวันออกเปิดแล้ว ถ้าจะออกไป ข้าแค่ขอให้กลับมาครบสามสิบสองนะ'],day:['ทางออกแต่ละทางมีอันตรายต่างกัน — ป่า เหมือง บึง ชายฝั่ง หิมะ ซากวิหาร เลือกให้ดีล่ะ','ถ้าเรี่ยวแรงต่ำ อย่าเพิ่งออกไป พักให้เต็มก่อน'],evening:['เลยหกโมงเย็นแล้ว ข้าไม่แนะนำให้ออกไปตอนนี้']}}];
 /* v98.1484 · TODO 48.15 TB6: on a TOWN map (village-town.html?town=<id>) the people are the town's own (js/town-people.js: its named locals + an unnamed crowd) — never Fernvale's villagers / NPC Life */
 const TP=root.TownMaps?.on&&root.TownPeople?(()=>{try{return root.TownPeople.roster(root.TownMaps.get(),root.TownMaps.id)}catch(e){console.warn('[town-people]',e);return []}})():null;
+const TOWN_REALM=TP&&root.Settlements?.SETTLEMENTS?.[root.TownMaps.id]?.realm||'';
 const LIFE=TP?null:root.VillageLife,MIND=()=>TP?null:root.Mind;
 if(TP){ROSTER.length=0;ROSTER.push(...TP)}
 if(LIFE){ROSTER.length=0;for(const p of Object.values(LIFE.P))ROSTER.push({id:p.id,name:p.name,role:p.role,home:LIFE.homeOf(p)||'inn',stops:[],look:p.look||{},small:!!p.look?.small,speed:p.age>75?.6:p.age<13?1.3:1,life:p});
@@ -170,7 +171,7 @@ function sayBubble(g,n,p,placed){const top=p.y-HEAD(n)-LIFT,E=root.NpcEmote;if(E
 let folkSayAt=0;
 function folkSay(now){const F=root.TownFolk;if(!F||now<folkSayAt)return;folkSayAt=now+2200+Math.random()*2600;const h=V().getHero(),near=npcs.filter(n=>n.crowd&&!n.quiet&&!n.inside&&!n.hidden&&n.alpha>.5&&Math.hypot(n.u-h.u,n.v-h.v)<12);
  if(near.filter(n=>n.say&&now<n.say.until).length>=3)return;const idle=near.filter(n=>!(n.say&&now<n.say.until+9000)),n=idle[Math.floor(Math.random()*idle.length)];if(!n)return;
- const said=near.map(x=>x.say?.txt),txt=F.line(root.VillageClock?.period(clockHour())||'day');if(!said.includes(txt)){n.say={txt,until:now+3200};n.emote=null}}
+ const said=near.map(x=>x.say?.txt),txt=F.line(root.VillageClock?.period(clockHour())||'day',Math.random(),TOWN_REALM);if(!said.includes(txt)){n.say={txt,until:now+3200};n.emote=null}}
 /* a villager who is not speaking now and then shows a small emoji (hums, thinks, waves at the hero) */
 let emoteAt=0;
 function emoteTick(now){if(now<emoteAt||!npcs||!root.NpcEmote)return;folkSay(now);emoteAt=now+(npcs.some(n=>n.folk||n.crowd)?1100+Math.random()*1300:2600+Math.random()*2600);const h=V().getHero(),per=root.VillageClock?.period(clockHour())||'day';const near=npcs.filter(n=>!n.quiet&&!n.inside&&!n.hidden&&n!==talking&&n.alpha>.5&&!(n.say&&now<n.say.until)&&!(n.emote&&now<n.emote.until)&&Math.hypot(n.u-h.u,n.v-h.v)<13);const n=near[Math.floor(Math.random()*near.length)];if(!n)return;
