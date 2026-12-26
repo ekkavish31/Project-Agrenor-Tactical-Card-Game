@@ -377,7 +377,7 @@
     zoom = cam.z;
     let sx = 0, sy = 0, grow = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7; if (LIVE()) grow = 2.1 * kick.shake * f * Math.max(1 / W, .7 / H) } }   /* v98.1656 · the live field is a picture of the screen's size: it comes a little closer while it shakes, so no empty strip shows at its edges */
     const narrow = W < 820; ox += ((PROBE?.cam ? 0 : cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
-    if (LIVE()) { LIVE().aim(cam.x, cam.y + UNIT * .5, ox, narrow ? 30 : -10); pan = { x: sx, y: sy } } else
+    if (LIVE()) { LIVE().aim(cam.x, cam.y + UNIT * .5, ox, narrow ? 30 : !cine && window.BattleLeather?.on ? -46 : -10); pan = { x: sx, y: sy } } else
     pan = { x: -(cam.x - WORLD_W / 2) * scale * zoom + ox + sx, y: -(cam.y - WORLD_H / 2) * scale * zoom + (PROBE?.cam ? 0 : narrow ? 30 : -40) + sy };
     light += ((cine ? (cine.soft ? .4 : 1) : 0) - light) * Math.min(1, dt * 6);
     kick.roll *= Math.exp(-dt * 7); cv.style.transform = Math.abs(kick.roll) > .02 || grow > .0005 ? `rotate(${kick.roll.toFixed(3)}deg) scale(${(1 + grow + Math.abs(kick.roll) * .03).toFixed(4)})` : '';
@@ -911,20 +911,22 @@
       if (rr && (rr.push || rr.pull) && window.FieldHeight) { const h = FB.hero(st), tg = FB.pickTarget(st, rr); if (tg) { const dir = rr.push ? 1 : -1, du = tg.u - h.u, dv = tg.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), nu = tg.u + su * dir, nv = tg.v + sv * dir, drop = FB.lv(st, tg.u, tg.v) - FB.lv(st, nu, nv), free = cells.get(nu + ',' + nv) && cells.get(nu + ',' + nv) !== 'blocked' && !st.units.some(x => x.hp > 0 && x.u === nu && x.v === nv) && drop >= -1; pushShow = free ? { u: nu, v: nv, drop, dmg: drop >= 2 ? 5 * drop : 0 } : { u: nu, v: nv, stuck: true } } } }
     pv = document.createElement('div'); pv.className = 'fb-show';
     pv.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${group === 'combat' && FB.cardTags ? FB.cardTags(id).map(x => `<span class="fb-tag">${esc(x)}</span>`).join('') : ''}<br>${esc(cardLine(group, id))}${dmgShow ? `<br><b style="color:${dmgShow.kill ? '#ffe14d' : '#ffd0a0'}">≈ −${dmgShow.total}${dmgShow.kill ? ' · ล้ม!' : ''}</b> <small>${esc(dmgShow.target.name)}${dmgShow.notes.length ? ' · ' + esc(dmgShow.notes.join(', ')) : ''}</small>` : ''}${(() => { const e = elTip(group, id); return e?.text ? `<br><span style="color:${e.cls === 'adv' ? '#7fe08a' : e.cls === 'dis' ? '#ff9a8a' : '#cdbb92'}">${esc(e.text)}</span>` : '' })()}${why && st.turn === 'hero' ? '<br><span style="color:#ff9a8a">' + esc(why) + '</span>' : ''}</div>`;
-    document.body.append(pv); window.CardStudio?.fit(pv); if (window.BattleLeather?.on) { BattleLeather.above(pv, b); BattleLeather.cost(why ? null : group === 'movement' ? TD.MOVE[id]?.stamina : FB.cardRule(id)?.st || 0); return } const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
+    document.body.append(pv); window.CardStudio?.fit(pv); if (window.BattleLeather?.on) { BattleLeather.above(pv, b, { hit: dmgShow, why: why && st.turn === 'hero' ? why : '' }); BattleLeather.cost(why ? null : group === 'movement' ? TD.MOVE[id]?.stamina : FB.cardRule(id)?.st || 0); return } const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
   }
-  function hidePreview() { if (pv) window.BattleLeather?.cost(null); pv?.remove(); pv = null; rangeShow = 0; pushShow = null; dmgShow = null }
+  function hidePreview() { if (pv) { window.BattleLeather?.cost(null); window.BattleLeather?.low() } pv?.remove(); pv = null; rangeShow = 0; pushShow = null; dmgShow = null }
   let rangeShow = 0, pushShow = null, dmgShow = null;
   const TONE = { movement: '#6fc3ff', attack: '#ff7a5c', self: '#7fe08a', magic: '#c39bff' };
   /* the played card pops up full size beside the fight, stays while the action plays, then flies into the discard pile */
   function showPlay(group, id, text, fromEl) {
-    hidePreview(); try { window.Sfx?.play('page', { vol: .9, rate: 1.1 }); setTimeout(() => window.Sfx?.play('card-slide', { vol: .5 }), 120) } catch (e) { }   /* v98.1165 · playing a card = a paper flip + a soft slide (was a table thud) */
+    const big = pv && window.BattleLeather?.on ? pv.querySelector('.face').getBoundingClientRect() : null; hidePreview(); try { window.Sfx?.play('page', { vol: .9, rate: 1.1 }); setTimeout(() => window.Sfx?.play('card-slide', { vol: .5 }), 120) } catch (e) { }   /* v98.1165 · playing a card = a paper flip + a soft slide (was a table thud) */
     const r = FB.cardRule(id), tone = group === 'movement' ? TONE.movement : r?.self ? TONE.self : r?.range > 1 ? TONE.magic : TONE.attack;
     const el = document.createElement('div'); el.className = 'fb-show play'; el.style.setProperty('--tone', tone);
     el.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${text ? '<br>' + esc(text) : ''}</div>`;
     document.body.append(el); window.CardStudio?.fit(el); const BL = window.BattleLeather?.on ? window.BattleLeather : null;
     /* a combat card plays as a cut-scene: the card stands at about one third from the left and the camera keeps the pair to its right */
-    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; if (BL) BL.rest(el);   /* v98.1622 · beside the hero panel, never over the fighters */
+    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; /* v98.1680 · an attack: the name band (portrait, name of the move, card) slams in and stays until the blow lands · other cards rest beside the hero panel as before */
+    const band = BL && fromEl && group === 'combat' && !r?.self; if (band) { fromEl.style.visibility = 'hidden'; BL.band(el, big || fromEl.getBoundingClientRect(), cardName(group, id), faceFor(FB.hero(st)).src); return { el, done: () => BL.bandEnd(hand.querySelector('#fbDiscard')) } }
+    if (BL) BL.rest(el);   /* v98.1622 · beside the hero panel, never over the fighters */
     if (fromEl) { const a = fromEl.getBoundingClientRect(), fc = fromEl.querySelector('.face'), reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; fromEl.style.visibility = 'hidden';
       /* v98.1078 · the card flies up out of the hand row to where it is shown big (it used to just appear there: hard to see which hand card was used) */
       if (fc && a.width && !reduced) { el.style.visibility = 'hidden'; el.classList.remove('play'); void el.offsetWidth; const tgt = el.querySelector('.face').getBoundingClientRect(), f = document.createElement('div'); f.className = 'fb-fly fb-fly-up'; f.innerHTML = fc.outerHTML; f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; f.style.width = a.width + 'px'; f.querySelector('.face').style.width = '100%'; f.style.transformOrigin = '0 0'; f.style.transition = 'transform .34s cubic-bezier(.2,.8,.3,1)'; document.body.append(f);
@@ -1205,20 +1207,20 @@
     holdHp(r.hits.map(x => x.target || m)); holdSts(r);   /* v98.1539 · the rules already took the HP: the targets LOOK unhurt (and standing) until the blow lands */
     await cinemaIf(heavy || last || r.hits.some(x => x.crit || x.down || x.dead || (x.hp ?? 1) <= 0), h, m, async () => {
       if (r.leap) { const from = { vu: h.vu, vv: h.vv }; h.pose = 'windup'; await wait(160); const at = { vu: r.leap.to.u + OF(h), vv: r.leap.to.v + OF(h), _mh: h._mh }; if (window.SigGL?.ready('diveTrail')) { fx('diveTrail', at, from); await leapAnim(h, r.leap.to) } else { await leapAnim(h, r.leap.to); fx('diveTrail', m, from) } shake(9, 260) }
-      h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } if (heavy) await chargeAttack(h); else await wait(280);
-      const PH = profOf(h); { h.pose = 'strike'; if (h._act) h._act.frame = 2; sfx(PH?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(h, m) * (heavy ? 2.2 : 1.3) * (PH ? PH.roll / 1.4 : 1)); if (PH?.shake) shake(PH.shake, 140); lines(m, 220) }
+      h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } const band = !!window.BattleLeather?.banded?.(); if (heavy) await chargeAttack(h, band ? 900 : 560); else await wait(band ? 760 : 280);   /* v98.1680 · with the name band the wind-up lasts long enough to read the name */
+      const PH = profOf(h); { h.pose = 'strike'; if (h._act) h._act.frame = 2; sfx(PH?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(h, m) * (heavy ? 2.2 : 1.3) * (PH ? PH.roll / 1.4 : 1)); if (PH?.shake) shake(PH.shake, 140) }
       /* v98.1539 · ONE contact moment: a weapon blow lands when the swing / thrust reaches the target (profile strikeMs, the moment the strike picture shows the blade out),
          so its effect starts early enough to touch on that same ms; a spell / item lands when its own picture arrives. The flash, the number, the HP bar and the fall all wait for it —
          before, the number came at a fixed 45 % of the effect (up to 320 ms): after the swing for a blade, BEFORE the bolt arrived for a slow spell. */
       const lv = FB.spellLevel?.(r.card, r.item), fxo = { scale: r.big, level: lv, color: r.fx === 'arcane' ? '#b49ae8' : '#7cc5db' }, blade = !h._act && !r.item && PH && KFX_MELEE.has(r.fx) && r.card !== 'rockfall';
       if (blade) await wait(Math.max(0, PH.strikeMs - fxHit(r.fx, m, h, fxo)));
       const hitIn = r.card === 'rockfall' && !window.VfxKit?.timingOf?.('earth', 3)?.shake ? fx('rockfall', m) : fx(r.fx, m, h, r.card === 'rockfall' ? { ...fxo, drop: true } : fxo);
-      await wait(hitIn);
+      if (band) { const OUT = 220; await wait(Math.max(0, hitIn - OUT)); BattleLeather.bandOut(); await wait(Math.min(OUT, hitIn)) } else await wait(hitIn);
       for (const [n, x] of r.hits.entries()) {
         const tu = x.target || m, lastHit = n === r.hits.length - 1, fin = kill && lastHit, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
         if (x.splash) fx(r.fx, tu, h, { scale: .8, level: 1 });
         tally(h, tu, x, down); if (r.item) { const A0 = statId(h); STAT.itemDmg[A0] = (STAT.itemDmg[A0] || 0) + Math.max(0, x.damage | 0) }   /* v98.1467 · §37: attack-item damage counted per fighter */
-        impact(tu, r.fx, { big: heavy, crit: x.crit, kill: fin || down, from: h }); tu.hitUntil = now() + 460;
+        impact(tu, r.fx, { big: heavy, crit: x.crit, kill: fin || down, from: h, great: lv >= 5 }); tu.hitUntil = now() + 460;
         if (fin) { hitStop(380); if (cine) cine.z = 2.3; shake(20, 600) } else if (down) { hitStop(240); shake(14, 420) } else if (x.crit) { hitStop(210); shake(17, 460) } else { hitStop(heavy ? 140 : 100); shake(heavy ? 13 : 8, heavy ? 380 : 280) }
         if (down) tu.deadAt = now() + 380;
         floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : heavy ? '#ffd27a' : '#ff9a8a', false, heavy || x.crit, { crit: x.crit }); floatNotes(tu, x.notes);
@@ -1277,7 +1279,9 @@
     if (!enhanced && CINE) burst(u, col, big ? 30 : 16, o.from, big);
     if (o.from && CINE) knock(u, o.from, big ? 16 : 9);
     if (!CINE) return;
-    zoomPunch(big ? .24 : .12); lines(u, big ? 460 : 280);
+    zoomPunch(big ? .24 : .12);
+    /* v98.1680 · speed lines only where they mean something (user, 26 Dec 2026): a great skill = the full burst · a critical or a knock-out = a few thin ones · an ordinary hit = none. One set at a time, only at the blow */
+    const great = o.great || /^sigHeavy/.test(kind); if ((great || o.crit || o.kill) && !speed.length) lines(u, great ? 520 : 380, !great);
     if (big && !enhanced) screenFlash('255,255,255', o.crit || o.kill ? .6 : .35, 150);
   }
   let glows = [], parts = [], speed = [], flashes = [];
@@ -1291,7 +1295,7 @@
   function knock(u, from, px) { const a = project(from.vu, from.vv), b = project(u.vu, u.vv), d = Math.hypot(b.x - a.x, b.y - a.y) || 1; u.kb = { x: (b.x - a.x) / d * px, y: (b.y - a.y) / d * px * .6, t0: now() } }
   function kbOff(u, t) { const k = u.kb; if (!k) return { x: 0, y: 0 }; const e = (t - k.t0) / 300; if (e >= 1) { u.kb = null; return { x: 0, y: 0 } } const f = e < .2 ? e / .2 : 1 - (e - .2) / .8; return { x: k.x * f, y: k.y * f } }
   function zoomPunch(a) { cam.z += a }
-  function lines(u, ms) { speed.push({ u, t0: now(), dur: ms }) }
+  function lines(u, ms, thin) { speed.push({ u, t0: now(), dur: ms, thin }) }
   function screenFlash(col, a, ms) { flashes.push({ col, a, t0: performance.now(), dur: ms }) }
   function banner(text, cls = '') { if (!CINE && cls !== 'win') return; const d = document.createElement('div'); d.className = 'fb-banner ' + cls; d.innerHTML = `<span>${esc(text)}</span>`; document.body.append(d); setTimeout(() => d.remove(), cls === 'win' ? 2600 : 1100) }
   async function heroMove(to) {
@@ -1309,7 +1313,7 @@
     const isHero = t === FB.hero(st), down = t.hp <= 0, guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, down); holdHp(s.counter ? [t, a] : [t]);
     await cinemaIf(s.crit || s.damage >= 20 || a.boss || (down && isHero), a, t, async () => {
       a.pose = 'windup'; if (cine) { cine.z += .12; cine.speed = 4 } if (isMon) await monsterCharge(a, Math.max(a.boss || s.damage >= 20 ? 900 : full ? 800 : 650, tw?.duration || 0)); else if (a.boss || s.damage >= 20) await chargeAttack(a, Math.max(560, Math.min(900, tw?.duration || 0))); else await wait(full ? 300 : 200);
-      const PA = profOf(a); { a._hitAt = isMon ? Math.min(600, ts?.impactMs ?? 160) : 0; a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140); lines(t, 200) } }
+      const PA = profOf(a); { a._hitAt = isMon ? Math.min(600, ts?.impactMs ?? 160) : 0; a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140) } }
       /* v98.1539 · contact = the monster clip's impact frame / the companion's swing reaching out (profile strikeMs) · the effect starts early enough to touch on that ms, the hit lands with it */
       const contact = isMon ? Math.min(600, ts?.impactMs ?? 160) : (PA?.strikeMs ?? 110), fxKind = guarded ? 'parry' : fxk, fxo = { color: isMon ? '#ffb36a' : '#9fd4ff', level: a.boss ? 4 : s.damage >= 14 ? 3 : a.maxHp <= 26 ? 1 : 2 }, lead = s.evaded ? 0 : fxHit(fxKind, t, a, fxo);
       await wait(Math.max(0, contact - lead - (s.evaded ? 90 : 0)));   /* v98.1566 · the dodge starts just before the blow arrives */
@@ -1346,11 +1350,11 @@
     } else {
       const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0); holdHp(r.hits.map(x => x.target)); holdSts({ status: r.stun && { unit: r.stun, kind: 'freeze' }, statuses: r.statuses });   /* v98.1562 · the ice or the bonds appear with the blow, not before it */
       await cinematic(a, t, async () => {
-        a.dir = dirTo(a, t); a.pose = 'windup'; if (cine) { cine.z += .15; cine.speed = 4 } await chargeAttack(a); const PA = profOf(a); { a.pose = 'strike'; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(a, t) * 1.6 * (PA ? PA.roll / 1.4 : 1)); if (PA?.shake) shake(PA.shake, 140); } lines(t, 220);
+        a.dir = dirTo(a, t); a.pose = 'windup'; if (cine) { cine.z += .15; cine.speed = 4 } await chargeAttack(a); const PA = profOf(a); { a.pose = 'strike'; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(a, t) * 1.6 * (PA ? PA.roll / 1.4 : 1)); if (PA?.shake) shake(PA.shake, 140) }
         { const fxo = { scale: 1.2, level: 5, color: '#9fd4ff' }, look = r.look && window.SigGL?.ready(r.look) ? r.look : r.fx, lead = fxHit(look, t, a, fxo); if (PA && KFX_MELEE.has(r.fx)) await wait(Math.max(0, PA.strikeMs - lead)); fx(look, t, a, fxo); await wait(lead) }   /* v98.1539 · the hit lands on the effect's contact */
         for (const [n, x] of r.hits.entries()) {
           const tu = x.target, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
-          if (tu !== t) fx(r.fx, tu, a, { level: 1 }); impact(tu, r.fx, { big: true, crit: x.crit, kill: down && last, from: a }); tu.hitUntil = now() + 440;
+          if (tu !== t) fx(r.fx, tu, a, { level: 1 }); impact(tu, r.fx, { big: true, crit: x.crit, kill: down && last, from: a, great: true }); tu.hitUntil = now() + 440;
           if (down) { tu.deadAt = now() + 380; hitStop(240); shake(14, 420) } else { hitStop(120); shake(10, 320) }
           floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : '#ffe0a0', false, true, { crit: x.crit }); tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 240 : 200);
         }
@@ -1477,7 +1481,7 @@
           if (s.heal) { a.shown = a.hp; floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }
           const look = window.VfxKit?.timingOf?.(s.fx) ? s.fx : 'earth';   /* v98.1560 · a boss's great skill = level 5 on the first target, its wave reaches the others; the blows land with it */
           if (s.hits[0]) await wait(fx(look, s.hits[0].target, a, { scale: 1.2, level: 5 }));
-          for (const [n, h] of s.hits.entries()) { if (n) fx(look, h.target, a, { level: 1 }); impact(h.target, s.fx === 'ice' ? 'ice' : s.fx === 'fire' && isBlackFire(a) ? 'dark' : 'blunt', { big: true, from: a }); h.target._holdSts = null; h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
+          for (const [n, h] of s.hits.entries()) { if (n) fx(look, h.target, a, { level: 1 }); impact(h.target, s.fx === 'ice' ? 'ice' : s.fx === 'fire' && isBlackFire(a) ? 'dark' : 'blunt', { big: true, from: a, great: true }); h.target._holdSts = null; h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
           await wait(380); a.pose = 'idle' }, { z: 1.5 }) }
       else if (s.type === 'talk') await runTalk(s.lines, s.unit)
       else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
@@ -1709,6 +1713,7 @@
     else if (k === 'a') setAuto(!auto)
     else if (k === 'tab') { e.preventDefault(); const ms = FB.monsters(st).filter(m => m.hp > 0); if (!ms.length) return; const i = ms.findIndex(m => m.id === (pend?.id || st.target)); pend = null; onEnemy(ms[(i + (e.shiftKey ? ms.length - 1 : 1)) % ms.length]) }
 
+    else if (/^[qwe]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey && window.BattleLeather?.on) { const b = hand && window.BattleLeather.nth(hand, 'qwe'.indexOf(k), '#fbMove'); if (b) cardClick(b) }
     else if (/^[1-9]$/.test(k)) { const b = hand && (window.BattleLeather ? window.BattleLeather.nth(hand, +k - 1) : hand.querySelectorAll('#fbCombat .fb-card')[+k - 1]); if (b) cardClick(b) }
   });
   function click(wp) {
@@ -3023,8 +3028,10 @@
     g.save(); g.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0);
     for (const s of speed) {
       const a = 1 - (t - s.t0) / s.dur, p = project(s.u.vu, s.u.vv), cx = (p.x - WORLD_W / 2) * scale * zoom + W / 2 + pan.x, cy = (p.y - UNIT * .75 - WORLD_H / 2) * scale * zoom + H / 2 + pan.y, R = Math.hypot(W, H);
-      const r0 = 110 + (1 - a) * 60; g.fillStyle = `rgba(255,255,255,${.5 * a})`;
-      for (let i = 0; i < 40; i++) { const an = (i / 40) * Math.PI * 2 + ((i * 7919) % 13) * .03, w = .006 + ((i * 31) % 7) * .002, r1 = r0 + ((i * 53) % 9) * 14; g.beginPath(); g.moveTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); g.lineTo(cx + Math.cos(an - w) * R, cy + Math.sin(an - w) * R); g.lineTo(cx + Math.cos(an + w) * R, cy + Math.sin(an + w) * R); g.closePath(); g.fill() }
+      const r0 = (s.thin ? 390 : 150) + (1 - a) * 60, wide = s.thin ? .45 : 1; g.fillStyle = `rgba(255,255,255,${(s.thin ? .34 : .5) * a})`;
+      /* thin lines leave the fighters clear: a line that would cross one is not drawn */
+      const keep = s.thin ? st.units.filter(u => u !== s.u && u.hp > 0).map(u => { const q = project(u.vu, u.vv), dx = (q.x - WORLD_W / 2) * scale * zoom + W / 2 + pan.x - cx, dy = (q.y - UNIT * .75 - WORLD_H / 2) * scale * zoom + H / 2 + pan.y - cy; return { an: Math.atan2(dy, dx), half: Math.atan2(UNIT * .95 * scale * zoom, Math.hypot(dx, dy)) } }) : [];
+      for (let i = 0; i < 40; i++) { const an = (i / 40) * Math.PI * 2 + ((i * 7919) % 13) * .03, w = (.006 + ((i * 31) % 7) * .002) * wide; if (keep.some(k => Math.abs(Math.atan2(Math.sin(an - k.an), Math.cos(an - k.an))) < k.half)) continue; const r1 = r0 + ((i * 53) % 9) * 14; g.beginPath(); g.moveTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); g.lineTo(cx + Math.cos(an - w) * R, cy + Math.sin(an - w) * R); g.lineTo(cx + Math.cos(an + w) * R, cy + Math.sin(an + w) * R); g.closePath(); g.fill() }
     }
     g.restore();
   }
