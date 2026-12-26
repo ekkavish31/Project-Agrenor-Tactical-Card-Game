@@ -422,10 +422,12 @@ void main(){
   const pm = () => PM || (PM = root.VfxGL?.make({ frag: FRAG_MELEE })), pi = () => PI || (PI = root.VfxGL?.make({ frag: FRAG_IMPACT }));
   const seedOf = e => (((e.seed || 7) * 0.6180339) % 1 + 1) % 1;
   function base(cw, p, a) { const s = cw / 217; a = a || p; return { s, C: { x: a.x, y: a.y - cw * .65 }, T: { x: p.x, y: p.y - cw * .65 } } }
+  /* where a blow would come from that goes half the way the blade points, half the way from body to body */
+  function along(C, T, q) { const D = Math.hypot(T.x - C.x, T.y - C.y) || 1, x = (T.x - C.x) / D + q.dx, y = (T.y - C.y) / D + q.dy, n = Math.hypot(x, y); return n < .3 ? C : { x: T.x - x / n * D, y: T.y - y / n * D } }
   function draw(g, e, t01, p, a, cw) {
     if (e.kind === 'shield' || e.kind === 'parry') return !!root.AidGL && root.AidGL.draw(g, e, t01, p, a, cw);   /* v98.1548 · js/vfx-aid-gl.js */
     const k = KIND[e.kind]; if (k == null) return false; const pr = pm(); if (!pr) return false;
-    const [life0, hit] = TIME[e.kind], life = e.duration || life0, { s, C: C0, T } = base(cw, p, a), C = (k === 3 || k === 5) && e.palm ? e.palm : C0,   /* a spear and an arrow leave the hands; the short weapons reach the target already, so their way is body to body */
+    const [life0, hit] = TIME[e.kind], life = e.duration || life0, { s, C: C0, T } = base(cw, p, a), C = k === 3 && e.grip ? e.grip : k === 4 && e.grip ? along(C0, T, e.grip) : k === 5 && e.palm ? e.palm : C0,   /* a spear drives along the line hand → target (from its POINT, already beside the target, the light stood almost upright: 26 Dec 2026), a rapier the way its blade points, an arrow leaves the bow; the other short weapons reach the target already, so their way is body to body */
        t = clamp(t01) * life / 1000;
     return pr.draw(g, { t, s, caster: C, target: T, pad: { l: 300, r: 300, t: 300, b: 260 }, mask: e.maskCv, res: root.BattlePolish?.quality === 'low' ? .7 : 1.25, u: { u_hit: hit / 1000, u_blastScale: .4 * (e.scale || 1), u_seed: seedOf(e), u_kind: k, u_claw: e.by?.side === 'monster' ? 1 : 0, u_dist: life / 1000 } });
   }
