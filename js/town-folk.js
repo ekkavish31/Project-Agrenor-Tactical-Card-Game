@@ -10,25 +10,25 @@
   const WOMEN = [
     { body: 'librarian', head: 'buns', dress: 'blue' },
     { body: 'dairymaid', head: 'plait', dress: 'rose', scarf: 'straw' },
-    { body: 'potter', head: 'snood', dress: 'teal', hair: 'brown', scarf: 'cream' },
+    { body: 'laundress', head: 'snood', dress: 'teal', hair: 'brown', scarf: 'cream' },
     { body: 'gardener', head: 'turban', dress: 'lilac', hair: 'umber', scarf: 'sky' },
     { body: 'tailor', head: 'fringe', dress: 'peach', hair: 'chestnut' },
     { body: 'picker', head: 'ringlets', dress: 'sage', hair: 'umber' },
     { body: 'marta', head: 'braids', dress: 'butter', scarf: 'pink', seam: [0, 3] },
     { body: 'mother', head: 'silvercrop', dress: 'rose', seam: [0, 6] },
     { body: 'mira', head: 'curls', dress: 'lavender', hair: 'umber' },
-    { body: 'librarian', head: 'bow', dress: 'salmon', hair: 'copper', scarf: 'mint' },
+    { body: 'fiddler', head: 'bow', dress: 'salmon', hair: 'copper', scarf: 'mint' },
     { body: 'dairymaid', head: 'ribbon', dress: 'mint', scarf: 'pink' },
     { body: 'potter', head: 'updo', dress: 'sage' },
     { body: 'gardener', head: 'boater', dress: 'blue', hair: 'brown', scarf: 'straw' },
     { body: 'tailor', head: 'rose', dress: 'lilac', hair: 'umber', scarf: 'coral' },
     { body: 'picker', head: 'cloche', dress: 'mint', scarf: 'cream' },
-    { body: 'mother', head: 'silver', dress: 'butter', seam: [0, 6] },
+    { body: 'lacemaker', head: 'silver', dress: 'butter' },
     { body: 'librarian', head: 'hairpin', dress: 'mint' },
-    { body: 'dairymaid', head: 'wrap', dress: 'peach', scarf: 'straw' },
-    { body: 'gardener', head: 'undercut', dress: 'butter' },
-    { body: 'tailor', head: 'bonnet', dress: 'sky', hair: 'brown', scarf: 'straw' },
-    { body: 'picker', head: 'puffs', dress: 'rose' }
+    { body: 'laundress', head: 'wrap', dress: 'peach', scarf: 'straw' },
+    { body: 'carrier', head: 'undercut', dress: 'butter' },
+    { body: 'carrier', head: 'bonnet', dress: 'sky', hair: 'brown', scarf: 'straw' },
+    { body: 'fiddler', head: 'puffs', dress: 'rose' }
   ];
   const MEN = [   /* tone = skin; scarf = hat; no hair colour = the grey, white or ginger it was painted in */
     { body: 'cobbler', head: 'moustache', dress: 'navy', tone: 'tan' },
@@ -38,20 +38,20 @@
     { body: 'carpenter', head: 'flatcap', dress: 'wine', tone: 'deep', scarf: 'umberc' },
     { body: 'lamplighter', head: 'goatee', dress: 'slate', tone: 'olive' },
     { body: 'ken', head: 'bandana', dress: 'stone', tone: 'tan', scarf: 'madder' },
-    { body: 'bryn', head: 'baker', dress: 'ochre', tone: 'ruddy', scarf: 'linen' },
+    { body: 'cook', head: 'baker', dress: 'ochre', tone: 'ruddy', scarf: 'linen' },
     { body: 'joe', head: 'knitcap', dress: 'umberc', tone: 'tan', scarf: 'navy' },
     { body: 'shep', head: 'mane', dress: 'umberc', tone: 'ruddy', hair: 'm-brown' },
     { body: 'tom', head: 'scallop', dress: 'navy', tone: 'ruddy', hair: 'm-auburn', scarf: 'stone' },
     { body: 'gus', head: 'boatcap', dress: 'petrol', tone: 'deep', scarf: 'slate' },
     { body: 'sweeper', head: 'youth', dress: 'stone', tone: 'fair', hair: 'm-brown' },
-    { body: 'cobbler', head: 'beard', dress: 'forest', tone: 'brown', hair: 'm-black' },
-    { body: 'carpenter', head: 'longbraid', dress: 'rust', tone: 'tan' },
+    { body: 'mason', head: 'beard', dress: 'forest', tone: 'brown', hair: 'm-black' },
+    { body: 'collier', head: 'longbraid', dress: 'rust', tone: 'tan' },
     { body: 'lamplighter', head: 'aviator', dress: 'wine', tone: 'olive', hair: 'm-dark', scarf: 'umberc' },
     { body: 'courier', head: 'bucket', dress: 'slate', tone: 'ruddy', scarf: 'olive' },
     { body: 'scribe', head: 'fedora', dress: 'umberc', tone: 'tan', hair: 'm-grey', scarf: 'olive' },
-    { body: 'ken', head: 'blond', dress: 'navy', tone: 'ruddy', hair: 'm-blond' },
+    { body: 'cooper', head: 'blond', dress: 'navy', tone: 'ruddy', hair: 'm-blond' },
     { body: 'bryn', head: 'beanie', dress: 'forest', tone: 'tan', hair: 'm-dark', scarf: 'rust' },
-    { body: 'gus', head: 'redbeard', dress: 'wine', tone: 'ruddy' }
+    { body: 'cooper', head: 'redbeard', dress: 'wine', tone: 'ruddy' }
   ];
   const PAIRS = WOMEN.flatMap((w, i) => MEN[i] ? [w, MEN[i]] : [w]);
   const DRESS = ['blue', 'mint', 'rose', 'lavender', 'peach', 'sage', 'butter', 'teal', 'lilac', 'salmon'], HAIR = ['gold', 'chestnut', 'brown', 'copper', 'umber'], SCARF = ['cream', 'straw', 'sky', 'pink', 'mint'], VARIANTS = 4;

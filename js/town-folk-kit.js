@@ -41,7 +41,7 @@
   }
   function sheet(name) {
     if (SHEETS[name]) return SHEETS[name];
-    const S = SHEETS[name] = { ok: false }, im = new Image(), mk = new Image(), done = () => { if (im.naturalWidth && mk.naturalWidth) S.ok = true };
+    const S = SHEETS[name] = { ok: false }, im = new Image(), mk = new Image(), done = () => { if (im.complete && mk.complete && im.naturalWidth && mk.naturalWidth) S.ok = true };   /* complete: a picture knows its width before all of it is there */
     im.onload = mk.onload = done; im.src = DIR + name + '.webp'; mk.src = DIR + name + '-mask.webp'; S.im = im; S.mk = mk; return S;
   }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };

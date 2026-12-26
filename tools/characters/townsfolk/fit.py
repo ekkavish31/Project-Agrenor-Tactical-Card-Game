@@ -11,6 +11,7 @@ DATA=HERE+'/../../../js/town-folk-kit-data.js'
 EYES=dict(f=80,m=55)      # rows of the 384 picture for a head on its usual place
 BEARD=(69,95)             # rows where a man's hair between his cheeks is a beard
 CHEST=dict(f=(126,152),m=(108,134))
+LOAD=dict(collier=245)     # a load on the back starts right of this column and is not the body
 def load(): s=open(DATA).read();a=s.index('{"bodies"');b=s.index('; if (typeof module',a);return s,a,b,json.loads(s[a:b])
 def face(folder,name,h):
     x0,y0,w,H=h['box'];a=np.array(Image.open(f'{folder}/head-{name}.webp').convert('RGBA'))[:H,:w,3]/255;M=np.array(Image.open(f'{folder}/head-{name}-mask.webp').convert('L'));plane=lambda k:M[k*H:k*H+H,:w]/255
@@ -18,9 +19,9 @@ def face(folder,name,h):
     if man:xs=np.where(on.sum(0)>2)[0];beard=(plane(0)>.5)&(a>.5);beard[:BEARD[0]-y0]=0;beard[BEARD[1]-y0:]=0;beard[:,:xs[0]]=0;beard[:,xs[-1]+1:]=0;on|=beard
     return round(float(on.sum())**.5,1)
 def build(folder,name,b):
-    x0,y0,w,H=b['box'];a=np.array(Image.open(f'{folder}/body-{name}.webp').convert('RGBA'))[:H,:w,3]>128;nx,ny=b['neck']['sw'][0];n=int(nx-x0);r=[]
+    x0,y0,w,H=b['box'];a=np.array(Image.open(f'{folder}/body-{name}.webp').convert('RGBA'))[:H,:w,3]>128;nx,ny=b['neck']['sw'][0];n=int(nx-x0);r=[];w=min(w,LOAD.get(name,9999)-x0)
     for y in range(*CHEST['f' if ny>90 else 'm']):
-        gap=np.where(~a[y-y0])[0];l=gap[gap<n];q=gap[gap>n];r.append((q[0] if len(q) else w)-(l[-1]+1 if len(l) else 0))
+        gap=np.where(~a[y-y0][:w])[0];l=gap[gap<n];q=gap[gap>n];r.append((q[0] if len(q) else w)-(l[-1]+1 if len(l) else 0))
     return round(float(np.median(r)),1)
 def main(folder):
     s,a,b,K=load();sex=lambda k:'m' if k else 'f';F={'f':[],'m':[]};B={'f':[],'m':[]}
