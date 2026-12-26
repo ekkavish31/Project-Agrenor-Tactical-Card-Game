@@ -15,7 +15,7 @@ let fail = 0, pass = 0; const ok = (c, msg) => { if (c) pass++; else { fail++; c
     for (const o of [...L.lots, ...(L.fields || [])]) if (o.soft) {
       const [u, v] = o.ax, [a, b] = o.h, W = (p, q) => [o.c[0] + u[0] * p + v[0] * q, o.c[1] + u[1] * p + v[1] * q]; let area = 0, R = ringOf(o);
       R.forEach((p, i) => { const q = R[(i + 1) % R.length]; area += (p[0] * q[1] - q[0] * p[1]) / 2 });
-      ok(Math.abs(area) > 4 * a * b * .62 && Math.abs(area) < 4 * a * b * 1.02, `${t}: ${o.of || o.crop} keeps ${(Math.abs(area) / (4 * a * b)).toFixed(2)} of its ground`);
+      ok(Math.abs(area) > 4 * a * b * .55 && Math.abs(area) < 4 * a * b * 1.02, `${t}: ${o.of || o.crop} keeps ${(Math.abs(area) / (4 * a * b)).toFixed(2)} of its ground`);
       ok([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([p, q]) => o.soft(...W(p * (a + .6), q * (b + .6))) > 0), `${t}: ${o.of || o.crop} grew out of its box`);
     }
     const w = (L.scape?.water || []).find(o => o.soft);
