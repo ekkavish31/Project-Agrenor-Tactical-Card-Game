@@ -25,13 +25,13 @@
     { body: 'tess', head: 'ella', dress: 'peach', hair: 'umber', scarf: 'mint', seam: [0, 3] }
   ];
   const MEN = [   /* tone = skin; scarf = hat */
-    { body: 'joe', head: 'berg-shaved', dress: 'stone', tone: 'tan', hair: 'm-dark' },
+    { body: 'joe', head: 'berg-shaved', dress: 'stone', tone: 'tan', hair: 'm-dark', seam: [0, 11] },
     { body: 'bryn', head: 'hugo', dress: 'olive', tone: 'olive', hair: 'm-grey' },
     { body: 'gus', head: 'bryn-shaved', dress: 'navy', tone: 'ruddy', hair: 'm-auburn', scarf: 'slate' },
     { body: 'ken', head: 'graven-shaved', dress: 'forest', tone: 'tan', hair: 'm-dark', scarf: 'umberc' },
     { body: 'tom', head: 'joe', dress: 'slate', tone: 'deep', scarf: 'stone' },
     { body: 'shep', head: 'berg', dress: 'umberc', tone: 'brown', hair: 'm-black' },
-    { body: 'gus', head: 'oren', dress: 'wine', tone: 'tan', hair: 'm-brown' },
+    { body: 'gus', head: 'oren', dress: 'wine', tone: 'tan', hair: 'm-brown', seam: [0, 11] },
     { body: 'bryn', head: 'ken', dress: 'petrol', tone: 'brown', hair: 'm-black' },
     { body: 'joe', head: 'tom', dress: 'rust', tone: 'fair', scarf: 'navy' },
     { body: 'tom', head: 'pell', dress: 'ochre', tone: 'ruddy', hair: 'm-ash', scarf: 'olive' },
