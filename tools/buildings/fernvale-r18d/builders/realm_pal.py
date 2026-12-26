@@ -1,7 +1,7 @@
 """Palfren · harbour district · R20"""
 from realm_kit import *
 from windows import kind,plate,trough,propped,baybox,hoop
-from nuance import next_door,next_chimney,furnish
+from nuance import next_door,next_chimney,furnish,gable_kind,shaped,skin,dress
 ST=stone('5f5e5a','6b6a66','767570','565550',cell=1);W=lime('f1eee6','f1eee6')[0];CP=stone('4f4e4b','5a5955',cell=1);SH=timber('4a3a2c','54432f','3f3226');BL=paint('5c7c99','547390','6585a2');WT=paint('efece2')[0];lime('e6e2d6')
 slates('586b80 62768a 4f6175 6c8196 5d7084','4b5c6e 586b80 667a8f 3d4b5a')
 def tall(x,z,w=.50,h=1.12,sh=True,k=None):
@@ -96,6 +96,8 @@ def lime_house(b,floors,H,wins,gaps={},doors={},corner=True,shut=True):
   for p,q in spans(-L/2-.12,L/2+.12,0,1,[(p,q,0,1) for p,q in gaps.get(f,[])]):box((p+q)/2,-.08,F[0]+.04,q-p,.30,.10,CP[0])
   if corner:quoins(L,F[0]+.09,H,ST,.40,.40,.24,.13)
   for z in F[1:]:box(0,-.03,z,L-.5,.10,.13,'e6e2d6')
+  if skin():
+   at=[(q if isinstance(q,tuple) else (q,range(len(F)))) for q in wins.get(f,[])];dress(f,L,F,H,[(x,F[i]+(1.30 if i==0 else 1.38)) for x,fl in at for i in ([fl] if isinstance(fl,int) else fl)],[(x,F[i]+.18) for x,i in doors.get(f,[])],gaps.get(f,[]),CP[0])
   for m,q in enumerate(wins.get(f,[])):
    x,fl=q if isinstance(q,tuple) else (q,range(len(F)))
    for i in ([fl] if isinstance(fl,int) else fl):tall(x,F[i]+(1.30 if i==0 else 1.38),sh=shut,k=kind(m,f+str(i),str(i)))
@@ -105,7 +107,13 @@ def slate_roof(b,H,a=0,s=1.50,over=.31,back=.2):
  Wd,D=middle(b,a);p=roof_on(Plain,Wd+2*over,D-2*back,Wd/2,H,s,.34,(CP[1],CP[0],CP[0],SH[2],IRON));furnish(p,SH);return p
 def stepgable(b,f,H,top,n=5,win=True,door=False,ring_=None):
  """the stepped gable on face f, standing above the slates with dark coping"""
- L=side(b,f);w0=L+.12;dz=(top+.62-H)/n
+ L=side(b,f)
+ if gable_kind()!='step' and L>2.4:
+  shaped(gable_kind(),L,H,top,W,CP)
+  if door:loading(0,H+.30,.92,1.45)
+  elif win:s=shift(0,-.10);tall(0,H+1.10,.46,1.0,False);axis(*s)
+  return
+ w0=L+.12;dz=(top+.62-H)/n
  for i in range(n):
   w=w0*(1-i/(n+.25));z=H+i*dz;nx=w0*(1-(i+1)/(n+.25)) if i<n-1 else 0
   s=keep();u,v,_=pt(0,.12,0);q=s[2]%2;axis();core(u,v,z+dz/2,.44 if q else w,w if q else .44,dz+.02,W,.4);axis(*s)
