@@ -94,10 +94,10 @@
     shrineRapier: { reward: 1, name: 'เรเพียร์ศาลหิมะ', kind: 'rapier', art: 1, tspell: 1, tcrit: .04, level: 99, cost: {}, sell: 200, xp: 0, star: 3, zone: 'ศาลโบราณในถ้ำเขาหิมะ' },
     /* v98.1673 · ของมือรอง (kind 'offhand' · hold = ท่าถือ) — ค่าตามร่างที่ผู้สร้างเลือก 26 ธ.ค. 2026 · ใช้คู่กับอาวุธมือเดียวเท่านั้น (offhandOk) */
     rimShield: { name: 'โล่ไม้ขอบเหล็ก', kind: 'offhand', hold: 'shield', gplus: 2, level: 1, cost: { iron: 1, wood: 3 }, sell: 35, xp: 15, zone: 'ช่างตีเหล็ก' },
-    clawShield: { name: 'โล่ก้ามปู', kind: 'offhand', hold: 'shield', armor: 1, gplus: 2, level: 3, cost: { iron: 2 }, goods: { crabClaw: 3 }, sell: 95, xp: 40, zone: 'หาดทราย (ปู)' },
-    crystalShield: { name: 'โล่ผลึกแร่', kind: 'offhand', hold: 'shield', armor: 2, gplus: 3, level: 4, cost: { iron: 4, coal: 2 }, goods: { crystalShard: 3 }, sell: 165, xp: 60, zone: 'เนินเขา · บึง' },
-    wispOrb: { name: 'ลูกแก้วพราย', kind: 'offhand', hold: 'orb', tspell: 1, level: 2, cost: { coal: 1 }, goods: { wispAsh: 2, glowCrystal: 1 }, sell: 60, xp: 22, zone: 'บึง (พรายไฟ) · เนินเขา' },
-    iceOrb: { name: 'ลูกแก้วแก่นน้ำแข็ง', kind: 'offhand', hold: 'orb', tspell: 3, level: 4, cost: { coal: 2 }, goods: { iceCore: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
+    clawShield: { name: 'โล่ก้ามปู', kind: 'offhand', hold: 'shield', art: 1, armor: 1, gplus: 2, level: 3, cost: { iron: 2 }, goods: { crabClaw: 3 }, sell: 95, xp: 40, zone: 'หาดทราย (ปู)' },
+    crystalShield: { name: 'โล่ผลึกแร่', kind: 'offhand', hold: 'shield', art: 1, armor: 2, gplus: 3, level: 4, cost: { iron: 4, coal: 2 }, goods: { crystalShard: 3 }, sell: 165, xp: 60, zone: 'เนินเขา · บึง' },
+    wispOrb: { name: 'ลูกแก้วพราย', kind: 'offhand', hold: 'orb', art: 1, tspell: 1, level: 2, cost: { coal: 1 }, goods: { wispAsh: 2, glowCrystal: 1 }, sell: 60, xp: 22, zone: 'บึง (พรายไฟ) · เนินเขา' },
+    iceOrb: { name: 'ลูกแก้วแก่นน้ำแข็ง', kind: 'offhand', hold: 'orb', art: 1, tspell: 3, level: 4, cost: { coal: 2 }, goods: { iceCore: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
     gladeChain: { name: 'สร้อยแก่นป่า', kind: 'trinket', ahp: 6, tst: 6, level: 3, cost: { iron: 1 }, goods: { gladeCore: 1 }, sell: 100, xp: 40, zone: 'ป่า (เจ้าป่ากวางงาม)' },
     rotRing: { name: 'แหวนแก่นหนอง', kind: 'trinket', armor: 1, tcrit: .02, level: 3, cost: { iron: 1 }, goods: { bogCore: 1 }, sell: 100, xp: 40, zone: 'บึง (แม่ปลิงบึง)' },
     frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
@@ -211,6 +211,10 @@
     const half = Math.max(1, Math.floor(weaponAtk(it, recipes) / 2)); return it.kind === 'tome' ? { ...o, hold: 'tome', spell: half } : { ...o, hold: 'dual', power: half };
   }
   const offhandBonus = (g, recipes) => offhandGives(offhandItem(g), recipes);
+  /* the recipe id when the piece has its own picture (assets/tactics/<recipe>.webp) */
+  const artOf = (it, recipes) => it?.kind === 'knife' && it.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(it, recipes)?.art ? it.recipe : null;
+  /* what is seen in the left hand: hold = dual | shield | tome | orb · wk = the weapon kind in it · art = its own picture */
+  function offhandLook(g, recipes) { const O = offhandBonus(g, recipes); return O.hold ? { hold: O.hold, wk: O.item.kind === 'offhand' ? O.hold : O.item.kind, art: artOf(O.item, recipes) } : null }
   const offhandText = o => [o.armor && 'เกราะ +' + o.armor, o.power && 'การ์ดอาวุธ +' + o.power, o.spell && 'การ์ดธาตุ +' + o.spell, o.guard && 'การ์ดป้องกัน +' + o.guard].filter(Boolean).join(' · ');
   /* who wears this inventory piece: 'hero' · the companion's key · null */
   function wornBy(g, id) { if (id == null) return null; if (g.equipped === id || g.equippedArmor === id || g.equippedTrinket === id || offhandItem(g)?.id === id) return 'hero'; const m = (g.village?.party || []).find(p => p.armor === id); return m ? m.key : null }
@@ -239,9 +243,8 @@
   function battleHero(g, recipes) {
     const c = heroCombat(g, recipes);
     const j = jobCombat(g);   /* v97.18: job id, passive and look go into the battle (the arena page does not load this file) */
-    const O = offhandBonus(g, recipes), artOf = it => it?.kind === 'knife' && it.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(it, recipes)?.art ? it.recipe : null;   /* v98.1673 · the off hand: hold = dual | shield | tome | orb, wk = the weapon kind in it, art = its own picture */
     const gear = equipped(g), wk = gear?.kind;   /* v98.332 · the lead fights with what he carries: the father's knife until he forges something else */
-    return { weaponArt: artOf(gear), offhand: O.hold ? { hold: O.hold, wk: O.item.kind === 'offhand' ? O.hold : O.item.kind, art: artOf(O.item) } : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, allyGear: allyGear(g, recipes), ...j.pass, guardPlus: c.guard || undefined, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
+    return { weaponArt: artOf(gear, recipes), offhand: offhandLook(g, recipes), weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, allyGear: allyGear(g, recipes), ...j.pass, guardPlus: c.guard || undefined, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
   }
   const battleParam = (g, recipes) => 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes)));
   /* missing materials for a recipe (materials in v.materials, goods in v.bag) — '' when enough */
@@ -265,7 +268,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandText, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandLook, artOf, offhandText, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 

@@ -87,6 +87,9 @@ for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (['armor', 'trinket', 'o
   c = wear(6); ok(c.power === c0.power + 1 && c.atk === c0.atk + 1 && P.battleHero(g).offhand.art === 'oldKnife', 'a second blade lends at least 1');
   ok(!P.wearOffhand(g, 1) && !P.wearOffhand(g, 2) && !P.wearOffhand(g, 7) && !P.wearOffhand(g, 99) && g.equippedOff === 6, 'not the main weapon itself, a two-handed one, armour or a missing item');
   g.equipped = 2; ok(P.offhandItem(g) === null && P.wornBy(g, 6) === null && P.battleHero(g).offhand === null && !P.wearOffhand(g, 3), 'a two-handed main weapon leaves no hand free');
+  { const q = { inventory: [{ id: 1, kind: 'sword', recipe: 'sword' }, { id: 2, kind: 'offhand', recipe: 'clawShield' }, { id: 3, kind: 'offhand', recipe: 'rimShield' }], equipped: 1, equippedOff: 2, village: {} }, L = P.offhandLook(q);
+    ok(L.hold === 'shield' && L.art === 'clawShield' && P.artOf(q.inventory[2]) === null, 'the picture in the left hand: its own when the piece has one, the wooden shield otherwise');
+    for (const [id, r] of Object.entries(P.ZONE_RECIPES || {})) if (r.kind === 'offhand' && r.art) ok(require('fs').existsSync(path.join(__dirname, '..', 'assets/tactics', id + '.webp')), id + ' has its picture'); }
   g.equipped = null; ok(P.offhandItem(g) === null, 'bare hands: no off hand'); g.equipped = 6; ok(P.offhandItem(g) === null, 'the off-hand blade moved to the main hand counts once');
   g.equipped = 1; ok(P.wearOffhand(g, null) && P.heroCombat(g).power === c0.power, 'taken off');
   g.village.character.job = 'guardian'; P.wearOffhand(g, 3); ok(P.battleHero(g).guardPlus === 7, 'the guardian passive adds to the shield');

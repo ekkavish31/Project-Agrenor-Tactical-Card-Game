@@ -49,7 +49,7 @@
   const MIR = { SE: 'SW', NW: 'NE' }, away = dir => dir === 'NE' || dir === 'NW';
   /* the thing itself: its height on the 384 frame · how far its middle sits from the hand · tools/build-offhand-art.py makes orb and shield-back */
   const THING = { shield: { h: .278, src: 'assets/tactics/shield.webp', back: 'assets/tactics/shield-back.webp', up: .01 }, tome: { h: .19, src: 'assets/tactics/tome.webp', up: .05 }, orb: { h: .09, src: 'assets/tactics/orb.webp', up: .055 } };
-  const PICS = {}, ready = src => { const i = PICS[src] || (PICS[src] = Object.assign(new Image(), { src: src + '?v=v98.1673' })); return i.complete && i.naturalWidth ? i : null };
+  const PICS = {}, ready = src => { const i = PICS[src] || (PICS[src] = Object.assign(new Image(), { src: src + '?v=v98.1680' })); return i.complete && i.naturalWidth ? i : null };
   const file = (look, hold, base) => `assets/characters/hero-${look}/stance/${FILE[hold]}-${base.toLowerCase()}.webp`;
   const files = () => ['male', 'female'].flatMap(l => Object.keys(FILE).flatMap(k => ['SW', 'NE'].map(d => file(l, k, d)))).concat('assets/tactics/shield.webp', 'assets/tactics/shield-back.webp', 'assets/tactics/orb.webp', 'assets/tactics/tome.webp');
   const mirror = (p, flip) => flip ? { ...p, x: 1 - p.x, a: -p.a } : p;
@@ -58,7 +58,7 @@
   function stance(look, off, dir) {
     if (!valid(off)) return null; const base = MIR[dir] || dir, S = STANCE[look]?.[off.hold + ':' + base]; if (!S) return null;
     const src = file(look, off.hold, base), body = ready(src); if (!body) return null; const flip = !!MIR[dir];
-    const [x, y, a] = S.m, [ox, oy, oa] = S.o; return { group: 'one-hand', src: src + '?v=v98.1673', body, grip: null, flip, over: true, anchor: mirror({ x, y, a }, flip), off: { ...mirror({ x: ox, y: oy, a: oa }, flip), set: true, over: !away(dir) } };
+    const [x, y, a] = S.m, [ox, oy, oa] = S.o; return { group: 'one-hand', src: src + '?v=v98.1680', body, grip: null, flip, over: true, anchor: mirror({ x, y, a }, flip), off: { ...mirror({ x: ox, y: oy, a: oa }, flip), set: true, over: !away(dir) } };
   }
   /* where it is in the picture that is drawn now: o = { look, dir, stance, atk (HeroAttacks.pick), walk (address of the walk picture), hit } → { x, y, a, over } | null */
   function at(off, o) {
@@ -74,7 +74,7 @@
   function draw(g, off, p, c) {
     const WA = root.WeaponAnchors, { size, left, top } = c;
     if (off.hold === 'dual') { if (!c.blade?.img || !WA) return; if (p.stow) p = c.stow; WA.draw(g, c.blade.img, c.blade.def, p, size, left, top); if (p.over && p !== c.stow) WA.fistDraw(g, c.img, c.flip, { ...p, layer: 'over' }, size, left, top); return }
-    const T = THING[off.hold], i = (p.over ? c.own : null) || ready(p.over || !T.back ? T.src : T.back); if (!i) return;
+    const T = THING[off.hold], i = (p.over || !T.back ? c.own : null) || ready(p.over || !T.back ? T.src : T.back); if (!i) return;
     const h = T.h * size / (c.k || 1), w = h * i.naturalWidth / i.naturalHeight; g.save(); g.translate(left + p.x * size, top + p.y * size); if (c.mirror) g.scale(-1, 1); g.drawImage(i, -w / 2, -h / 2, w, h); g.restore();
     /* the fingers in front of the book and the orb; a shield covers the hand that holds it */
     if (p.over && off.hold !== 'shield' && p.hand && WA) WA.fistDraw(g, c.img, c.flip, { ...p.hand, layer: 'over' }, size, left, top);

@@ -6589,7 +6589,7 @@
         "price": 0
       },
       "art": {
-        "src": "assets/cards/portraits/u-hero.webp",
+        "src": "assets/portraits/hero-male-neutral.webp",
         "x": 0,
         "y": 0,
         "scale": 1,
@@ -6635,7 +6635,7 @@
         "price": 60
       },
       "art": {
-        "src": "assets/cards/portraits/u-luna.webp",
+        "src": "assets/portraits/luna-neutral.webp",
         "x": 0,
         "y": 0,
         "scale": 1,
@@ -6681,7 +6681,7 @@
         "price": 55
       },
       "art": {
-        "src": "assets/cards/portraits/u-bram.webp",
+        "src": "assets/portraits/bram-neutral.webp",
         "x": 0,
         "y": 0,
         "scale": 1,

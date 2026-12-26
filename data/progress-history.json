@@ -1342,5 +1342,21 @@
    "art": 90,
    "release": 26.3
   }
+ },
+ {
+  "v": "v98.1678",
+  "date": "2026-12-26",
+  "overall": 68.5,
+  "gameOverall": 65.9,
+  "phases": {
+   "foundation": 82.9,
+   "story": 65.8,
+   "village": 80.7,
+   "combat": 85.5,
+   "world": 25.9,
+   "systems": 60,
+   "art": 90,
+   "release": 26.3
+  }
  }
 ]
