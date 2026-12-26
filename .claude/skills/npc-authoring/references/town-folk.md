@@ -9,7 +9,7 @@
 | กิจวัตร เดินตามเวลา เข้าออกอาคาร ผู้มาเยือน | [มีในเกม] ชาวเฟิร์นเวลและผู้มาเยือน 35 คน | `js/village-life.js` · `js/town-npcs.js` · เมือง 3D เรียกผ่าน `js/town3d/village-shim.js` |
 | ความจำ ข่าวลือ ไม่พูดซ้ำ ความสนิท คำขอ งาน | [มีในเกม] | `js/village-mind.js` (เซฟ `agrenor-mind-v1`) · `js/village-lines.js` |
 | คนมีชื่อในเมืองอื่น | [มีในเกม] ความจำผ่าน `Mind.talkLocal` แต่ไม่มีตารางรายชั่วโมงแบบเฟิร์นเวล | `js/settlements.js` `LOCALS` · `js/town-people.js` |
-| ฝูงชนไม่มีชื่อ | [มีในเกม v98.1640] หญิง 15 คน ชาย 12 คน เกมประกอบจากชิ้นส่วน (ตัว หัว สี) ตามสูตร · เฟิร์นเวล 27 คน เมืองทัลคอร์อื่น 16–20 คน · ใช้ได้เฉพาะคู่หัวกับตัวใน `PAIRS` ที่ตรวจแล้ว · หญิงสีซีดพาสเทล ไม่เทาดำ · ชายโทนเข้มแบบผ้าเก่า ไม่สด ห้ามพาสเทล และต้องต่างจากตัวหลักด้วยสีผิว ผม หมวก · ห้ามใช้หัวเวร่า · คอต้องไม่ยาว | `PAIRS` `COUNT` ใน `js/town-folk.js` · `js/town-folk-kit.js` · `tools/characters/townsfolk/` (`kit.py` หญิง `men.py` ชาย) · `folkStep`/`folkSay` ใน `js/town-npcs.js` |
+| ฝูงชนไม่มีชื่อ | [มีในเกม v98.1640] หญิง 21 คน ชาย 18 คน เกมประกอบจากชิ้นส่วน (ตัว หัว สี) ตามสูตร · เฟิร์นเวล 27 คน เมืองทัลคอร์อื่น 16–20 คน · ใช้ได้เฉพาะคู่หัวกับตัวใน `PAIRS` ที่ตรวจแล้ว · หญิงสีซีดพาสเทล ไม่เทาดำ · ชายโทนเข้มแบบผ้าเก่า ไม่สด ห้ามพาสเทล และต้องต่างจากตัวหลักด้วยสีผิว ผม หมวก · ห้ามใช้หัวเวร่า · คอต้องไม่ยาว | `PAIRS` `COUNT` ใน `js/town-folk.js` · `js/town-folk-kit.js` · `tools/characters/townsfolk/` (`kit.py` หญิง `men.py` ชาย `atlas.py` แผ่นฉากเขียว) · `folkStep`/`folkSay` ใน `js/town-npcs.js` |
 | ฝูงชนนอกทัลคอร์ | [มีในเกม] 6–10 คนต่อแผนที่ ยังวาดด้วยโค้ด รอภาพชุดประจำดินแดน | `CROWD` `REALM_LOOK` ใน `js/town-people.js` |
 | โป่งคำพูดและอีโมจิ | [มีในเกม] | `js/npc-emote.js` (`SIZE`) · `HEAD`/`LIFT` ใน `js/town-npcs.js` |
 
@@ -68,4 +68,11 @@
 
 ## Another realm's clothes (v98.1664)
 
-`REALMS` in `js/town-folk.js` dresses the same body + head pairs for a realm outside Talchor (`saltHaven`, `frostmere`, `lakeState`, `westPlains`, `riverConf`). One line per woman and per man, in the order of `WOMEN` / `MEN`: `dress`, `scarf`, `hair`, `tone`, `stripe` (bands of a second cloth, a sailor's shirt) and `role` (a trade of `TownPeople.CROWD`), plus `lines` for the small talk. An entry switches the realm's towns from code-drawn people to these, at Talchor's crowd size. Keep the skin tone approved for shaved heads (`bryn-shaved` ruddy, `graven-shaved` tan): other tones show a patch on the jaw. Look at the front, back and walking pictures of all 27, then run `tools/test-town-folk.cjs`.
+`REALMS` in `js/town-folk.js` dresses the same body + head pairs for a realm outside Talchor (`saltHaven`, `frostmere`, `lakeState`, `westPlains`, `riverConf`). One line per woman and per man, in the order of `WOMEN` / `MEN`: `dress`, `scarf`, `hair`, `tone`, `stripe` (bands of a second cloth, a sailor's shirt) and `role` (a trade of `TownPeople.CROWD`), plus `lines` for the small talk. An entry switches the realm's towns from code-drawn people to these, at Talchor's crowd size. Keep the skin tone approved for shaved heads (`bryn-shaved` ruddy, `graven-shaved` tan): other tones show a patch on the jaw. Look at the front, back and walking pictures of all 39, then run `tools/test-town-folk.cjs`.
+
+## 6. เพิ่มจากแผ่นภาพฉากเขียว (v98.1674)
+แผ่นตัวไม่มีหัว 1536×1024: 2 ตัวต่อแผ่น แถวละ 4 ท่า (หน้า เดินหน้า หลัง เดินหลัง) · แผ่นหัว: หน้าและหลังคู่กัน · **ส่วนที่ต้องเปลี่ยนสีวาดเป็นสีม่วง** (ผ้า หมวก ริบบิ้น) เกมแยกให้เอง
+1. ใส่ชื่อแผ่นใน `SHEETS` ของ `tools/characters/townsfolk/atlas.py` และเพิ่มบรรทัดใน `BODIES` / `HEADS`
+2. ลากเส้นรอบผิว (`SKIN` แขน มือ คอ · `FACE` หน้า) เป็นพิกัดบนแผ่น · ผมสีใกล้ผิวให้ใส่ `near`
+3. รัน `python3 tools/characters/townsfolk/atlas.py <โฟลเดอร์แผ่น> assets/village-town/folk-kit` แล้วเพิ่มสูตรใน `WOMEN` / `MEN` และเสื้อผ้าทุกดินแดนใน `REALMS` (ลำดับเดียวกัน)
+4. จำนวนคู่ทั้งหมดต้องไม่หารด้วย 7 ลงตัว · หัว `curls` ห้ามใช้กับตัว `mother` `vera` `marta` (เห็นเศษคอด้านหลัง)
