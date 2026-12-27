@@ -14,7 +14,10 @@ window.PerfTools={
  perf(){PerfTools.leave('perf-check.html')},last(){PerfTools.leave('perf-check.html?last=1')},loop(){PerfTools.leave('index.html?skipTitle=1&sandbox=1')},
  play(m){document.querySelector('#panel[open]')?.close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());m?DevWindow[m]():DevWindow.stop()},
  has(){try{return !!JSON.parse(localStorage.getItem('projectA.perfReports')||'[]').length}catch(e){return false}},
- rows(art){const m=window.DevWindow?.mode?.();return `<label><span>${art('graphics')}ตรวจประสิทธิภาพ 3D (เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วบอกว่าเครื่องนี้เล่นไหวไหม)</span> <span><button onclick="PerfTools.perf()">เริ่มตรวจ</button>${PerfTools.has()?' <button onclick="PerfTools.last()">ดูผลล่าสุด</button>':''}</span></label>
+ /* v98.1701 · the developer window and the two preview pages, without a key */
+ dev(){document.querySelector('#panel[open]')?.close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());DevWindow.open()},
+ rows(art){const m=window.DevWindow?.mode?.();return `<label><span>${art('controls')}เครื่องมือผู้พัฒนา (กด F2 ได้ทุกหน้าในเกม)</span> <span><button onclick="PerfTools.dev()">เปิดหน้าต่าง</button> <button onclick="window.open('battle-check.html','agrenor-check')">พรีวิวท่าและ VFX</button> <button onclick="window.open('town-life.html','agrenor-check')">ชีวิตเมือง</button></span></label>
+ <label><span>${art('graphics')}ตรวจประสิทธิภาพ 3D (เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วบอกว่าเครื่องนี้เล่นไหวไหม)</span> <span><button onclick="PerfTools.perf()">เริ่มตรวจ</button>${PerfTools.has()?' <button onclick="PerfTools.last()">ดูผลล่าสุด</button>':''}</span></label>
  <label><span>${art('controls')}เล่นแทน (เกมเดินตามเควส คุย และสู้ให้เอง · ใช้เซฟจริง)</span> <span>${m?'<button onclick="PerfTools.play()">หยุดเล่นแทน</button>':'<button onclick="PerfTools.play(\'play\')">เริ่ม</button> <button onclick="PerfTools.play(\'fast\')">เริ่มแบบเร่ง</button>'}</span></label>
  <label><span>${art('skills')}ทดสอบเล่นครบวงจร (เดิน คุย เข้าออกอาคาร สู้จนจบ บนสำเนาเซฟ เซฟจริงไม่เปลี่ยน)</span> <button onclick="PerfTools.loop()">เริ่มทดสอบ</button></label>`}};
 window.openSettings=function(){let c=S();

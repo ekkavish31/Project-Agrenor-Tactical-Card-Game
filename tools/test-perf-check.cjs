@@ -12,7 +12,9 @@ assert.equal(A.judge(report([scene('ก', { fps: 60, low1: 50 })], 'llvmpipe (LL
 assert.match(A.text(report([scene('ก', { fps: 60, low1: 50 })])), /เฉลี่ย 60 fps/);
 /* the counters must wrap WebGL before a page makes its first canvas, so the probe is the first script of every page the check opens */
 for (const f of ['index.html', 'village-town.html', 'village-3d.html', 'village-place.html', 'place-interior.html', 'battle-field.html', 'world-map.html', 'perf-check.html']) { const t = read(f), first = t.match(/<script[^>]*src="(js\/(?!perf-check)[^"?]+)/)?.[1]; assert.equal(first, 'js/bench-probe.js', f + ' loads ' + first + ' first') }
-const settings = read('js/settings.js'); for (const t of ['PerfTools.perf()', 'PerfTools.play(', 'PerfTools.loop()']) assert.ok(settings.includes(t), 'Settings has ' + t);
+/* v98.1701 · F2 is heard only where js/dev-window.js is loaded: every page the game shows in a frame needs it (the 3D town and the world map had none) */
+for (const f of ['index.html', 'village-3d.html', 'village-town.html', 'village-place.html', 'place-interior.html', 'battle-field.html', 'world-map.html']) assert.ok(read(f).includes('js/dev-window.js?v='), f + ' loads the developer window key');
+const settings = read('js/settings.js'); for (const t of ['PerfTools.dev()', 'PerfTools.perf()', 'PerfTools.play(', 'PerfTools.loop()']) assert.ok(settings.includes(t), 'Settings has ' + t);
 /* every town of the game is in the full check, with the name the game shows */
 const names = [...read('js/perf-check.js').matchAll(/\['([a-z]+)', '([^']+)'\]/g)].map(m => [m[1], m[2]]), S0 = read('js/settlements.js');
 for (const id of ['thornwatch', 'willowshore', 'brookmere', 'vinehollow', 'lakenhold', 'northgate', 'deepcairn', 'haven', 'nirasa', 'nolasa', 'palasa', 'nulasa']) { const mine = names.find(n => n[0] === id)?.[1], game = S0.match(new RegExp('\\b' + id + ": \\{ name: '([^']+)'"))?.[1]; assert.ok(mine && game && game.includes(mine), id + ': ' + mine + ' / ' + game) }
