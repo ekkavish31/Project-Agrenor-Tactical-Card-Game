@@ -1,4 +1,6 @@
-/* v98.1473 · Developer window — Ctrl+Shift+D anywhere in the game (the village / place / battle frames hand the key to the top page).
+/* v98.1701 · F2 opens / closes it (one key; Ctrl+Shift+D still works), and so does ตั้งค่า → เครื่องมือผู้พัฒนา (js/settings.js). Every game page must load this file: the 3D town and
+   the 3D world map did not, so the key was lost while one of them had the keyboard focus (user, 27 Dec 2026: "CTRL SHIFT D แล้วมันไม่เรียก").
+   v98.1473 · Developer window — Ctrl+Shift+D anywhere in the game (the village / place / battle frames hand the key to the top page).
    Buttons: ▶ เล่นแทน (the game plays itself at normal pace) · ⏩ เร่ง (the same, fast: short pauses, battle speed ×3, cutscenes fast-forward)
             ⏹ หยุด · 📊 ตรวจประสิทธิภาพ (js/speed-check.js · SpeedCheck.start() in the visible game frame — its only trigger since v98.1473).
    The autoplay bot does what a player does, one step per tick, looking at every same-origin frame (deepest first):
@@ -10,12 +12,12 @@
    What it did is listed in the window (last 12 steps). Nothing is saved by this file; the game saves as it always does. */
 (function () {
   'use strict';
-  const isChord = e => e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyD' || e.key === 'D' || e.key === 'd');
+  const isChord = e => (e.key === 'F2' && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey) || e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyD' || e.key === 'D' || e.key === 'd');
   let TOP = window;
   try { if (window.top !== window && window.top.document) TOP = window.top } catch (e) { TOP = window }
-  /* key-ok: Ctrl+Shift+D only (developer window) — no game key uses that chord */
+  /* key-ok: F2 and Ctrl+Shift+D (developer window) — no game key uses them */
   addEventListener('keydown', e => {
-    if (!isChord(e)) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (!isChord(e)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
     try { (TOP.DevWindow || window.DevWindow)?.toggle() } catch (x) { }
   }, true);
   if (TOP !== window) return;   // inside a game frame: only the key forwarder above
@@ -242,11 +244,11 @@
     if (win) return win;
     const s = document.createElement('style'); s.id = 'devWinCss'; s.textContent = CSS; document.head.append(s);
     win = document.createElement('section'); win.id = 'devWin'; win.hidden = true; win.setAttribute('aria-label', 'หน้าต่างนักพัฒนา');
-    win.innerHTML = `<div class="hd"><span>🛠 Developer</span><small>Ctrl+Shift+D</small><button class="x" title="ปิดหน้าต่าง (เล่นแทนยังทำงานต่อ)" aria-label="ปิด">✕</button></div>
+    win.innerHTML = `<div class="hd"><span>🛠 Developer</span><small>F2</small><button class="x" title="ปิดหน้าต่าง (เล่นแทนยังทำงานต่อ)" aria-label="ปิด">✕</button></div>
 <div class="row"><button data-m="play" title="ให้เกมเล่นแทนผู้เล่น ความเร็วปกติ">▶ เล่นแทน</button><button data-m="fast" title="เล่นแทนแบบเร่ง: กดเร็ว · ต่อสู้ ×3">⏩ เร่ง</button><button data-m="" title="หยุดเล่นแทน">⏹ หยุด</button></div>
 <button class="perf" title="วัด fps · การกระตุก · INP · เวลาโหลด · การ์ดจอ แล้วคัดลอกผลได้">📊 ตรวจประสิทธิภาพ</button>
 <div class="row two"><button data-go="perf" title="เปิดเมือง สนามรบ และแผนที่โลกทีละฉาก แล้วสรุปว่าเครื่องนี้เล่นไหวไหม">ตรวจฉาก 3D</button><button data-go="loop" title="ให้เกมเดิน คุย เข้าอาคาร และสู้จนจบเอง บนสำเนาเซฟ">ทดสอบครบวงจร</button></div>
-<button class="perf" data-open="battle-check.html" title="ดูทุกตัว ทุกท่า ทุกอาวุธ และทุก VFX ของสนามรบทีละเฟรม เปิดในแท็บใหม่ ไม่แตะเซฟ">ตรวจแอนิเมชันการต่อสู้</button>
+<button class="perf" data-open="battle-check.html" title="พรีวิว: ดูทุกตัว ทุกท่า ทุกอาวุธ และทุก VFX ของสนามรบทีละเฟรม เปิดในแท็บใหม่ ไม่แตะเซฟ">พรีวิวท่าและ VFX</button>
 <button class="perf" data-open="town-life.html" title="เลือกเมือง จุด อีเวนต์ และคนเดิน แล้วเสกชาวเมืองออกมา เปิดในแท็บใหม่ ไม่แตะเซฟ">จำลองชีวิตเมือง</button>
 <div class="st" aria-live="polite"></div><div class="hint">เล่นแทน: กดบทสนทนา · เลือกตัวเลือกแบบสุ่ม · ต่อสู้ด้วย Auto · เดินตาม ◆ เควส · ไม่มีเควสจะเดินเล่น คุย และเข้าอาคาร</div>`;
     document.body.append(win);
