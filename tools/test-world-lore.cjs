@@ -62,7 +62,7 @@ ok(share > .1 && share < .22, 'impassable mountain is ' + (share * 100).toFixed(
 /* 3 · the game with and without ?world=lore */
 const run = m => { const r = cp.spawnSync(process.execPath, [__filename, '--mode', m], { encoding: 'utf8', maxBuffer: 1 << 24 }); if (r.status) { console.log(r.stderr); return null } return JSON.parse(r.stdout) };
 const N0 = run('normal'), N1 = run('lore');
-ok(N0 && !N0.lore && N0.KM === OLD.km && N0.SCALE === 2 && N0.grassHours === 1, 'without ?world=lore the game map is unchanged (' + N0?.KM + ' km a hex · grass 1 h a hex)');
+ok(N0 && !N0.lore && N0.KM === 8.7 && N0.SCALE === 2 && Math.abs(N0.grassHours - 1.45) < 1e-9, 'without ?world=lore the game has its own map on the same scale (' + N0?.KM + ' km a hex · grass ' + N0?.grassHours + ' h a hex)');
 ok(N0?.ws && !N0.ws.lore && N0.ws.KEY === 'three-card-forge-v4' && N0.ws.WORLD === 'agrenor-world-v1', 'without ?world=lore the game uses the real saves');
 ok(N1 && N1.lore === true && N1.KM === 8.7 && N1.SCALE === 2 && N1.cols === L.cols, 'with ?world=lore the world is the lore map (' + N1?.KM + ' km a hex)');
 ok(N1 && Math.abs(N1.grassHours - 1.45) < 1e-9, 'a grass hex takes ×1.45 the hours (' + N1?.grassHours + ' h · creator: walking speed stays)');

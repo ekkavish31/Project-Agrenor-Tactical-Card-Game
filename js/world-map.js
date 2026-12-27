@@ -57,7 +57,7 @@
   function healParty(f) { for (const p of S.party) p.hp = Math.min(p.max, f >= 1 ? p.max : p.hp + Math.round(p.max * f)) }
   function fresh(seed) {
     world = G.generate(seed);
-    S = WS.bind({ placeRev: 2, worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
+    S = WS.bind({ placeRev: 3, worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
     reveal(); save();
   }
   /* v98.612 · a save made at another hex scale (S.worldScale, 1 when missing) is converted: position, previous hex, trail, cleared fights and the explored hexes (a new hex counts as explored when the
@@ -89,9 +89,11 @@
   /* v98.1593 · Fernvale, Deepcairn, Nirasa and the wolf den moved on the map (lore v15 · creator 23 Dec 2026). A save from before: whoever stood in one of
      them still stands in it, places already found are shown again at their new spot, and a way being walked is dropped. */
   const MOVED = { home: [154, 90], den: [135, 51], deepcairn: [132, 46], nirasa: [66, 154] };
+  /* revision 3 · Deepcairn and Nirasa moved on to their spots of the main world map (creator 27 Dec 2026) */
+  const MOVED3 = { deepcairn: [160, 54], nirasa: [98, 136] };
   function movePlaces() {
-    if (S.placeRev === 2) return; S.placeRev = 2; if (world.real !== 'norchorthal' || window.WorldScale?.geo?.k !== 2 || window.WorldScale.lore) return;
-    for (const [id, [c, r]] of Object.entries(MOVED)) {
+    if (S.placeRev === 3) return; const was = S.placeRev === 2 ? MOVED3 : MOVED; S.placeRev = 3; if (world.real !== 'norchorthal' || window.WorldScale?.geo?.k !== 2 || window.WorldScale.lore) return;
+    for (const [id, [c, r]] of Object.entries(was)) {
       const to = id === 'home' ? world.home : [...world.dests, ...world.towns].find(t => t.id === id); if (!to) continue;
       if (S.known?.[K(c, r)]) for (const [a, b] of G.within(to.c, to.r, 3 * SCx)) S.known[K(a, b)] = 1;
       if (S.pos.c === c && S.pos.r === r) { S.pos = { c: to.c, r: to.r }; S.prev = null; S.trail = [K(to.c, to.r)] }
@@ -127,8 +129,8 @@
   }
   const isKnown = k => !!S.known[k] || visible.has(k);
   function revealArea(c, r, n) { for (const [a, b] of G.within(c, r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true }   /* v98.1309 · n in base-hex steps */
-  /* v98.1488 · km for a number of hexes on the real map, rounded for labels (a k2 hex is 6 km · 8.7 km in the lore-scale preview) ·
-     KR = how much longer a hex is than the 12-km base hex the distance rules were tuned on (1 · 1.45 in the preview), so those rules keep covering the same hexes */
+  /* v98.1488 · km for a number of hexes on the real map, rounded for labels (a k2 hex is 8.7 km, the lore scale, since 27 Dec 2026) ·
+     KR = how much longer a hex is than the 12-km base hex the distance rules were tuned on (1.45), so those rules keep covering the same hexes */
   const kmOf = n => Math.round(n * (G.KM || 1)), KR = ((G.KM || 6) * (G.SCALE || 1)) / 12
 
   /* ---------- terrain painting (once per world) ---------- */
@@ -1198,7 +1200,7 @@
     const t = tile(to.c, to.r), cost = G.stepCost(t), from = center(S.pos.c, S.pos.r), dst = center(to.c, to.r);
     token.walking = true; token.face = dst.x >= from.x ? 1 : -1;
     try { const b = t.biome, sf = b === 'snow' ? 'snow' : /hills|stone|ash|volcano|highland|ruins/.test(b) ? 'stone' : 'grass'; window.Sfx?.play('step-' + sf, { vol: .9 }) } catch (e) { }   /* v98.298 · a footstep per tile */
-    const dur = 260 + cost * 90, t0 = performance.now();
+    const dur = 260 + cost / (G.TIME || 1) * 90, t0 = performance.now();
     await new Promise(res => { const tick = () => { const e = Math.min(1, (performance.now() - t0) / dur); token.x = from.x + (dst.x - from.x) * e; token.y = from.y + (dst.y - from.y) * e; cam.tx = token.x; cam.ty = token.y; if (e < 1) requestAnimationFrame(tick); else res() }; tick() });
     token.walking = false;
     S.prev = { ...S.pos }; S.pos = { c: to.c, r: to.r }; S.steps++; const k = K(to.c, to.r); if (S.trail.at(-1) !== k) S.trail.push(k); if (S.trail.length > 200) S.trail.shift();
@@ -1206,8 +1208,8 @@
     passTime((cost + (wasNight ? 1 / SCx : 0)) * sideTime(to));   /* v98.1301 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
        /* v97.35 · R3 projects */
     /* v95.26 · the heights are cold: walking there tires you faster and eats more */
-    if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = t.biome === 'snow' ? 1 : .5;  S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }
-    /* v95.23: on the real map a hex is ~12 km — a ration lasts 12 hours of walking, not one hex */
+    if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = (t.biome === 'snow' ? 1 : .5) * (t.road ? .5 : 1);   /* v98.1693 · a cleared road costs half as much: the new snow covers most of the way north */ S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }
+    /* v95.23: a ration lasts 12 hours of walking, not one hex */
     let eat = !t.road && !t.poi; if (world.real) { S.trek = (S.trek || 0) + cost; eat = S.trek >= 12; if (eat) S.trek -= 12 }
     if (eat) { if (S.food > 0) S.food--; else { S.hp = Math.max(1, S.hp - 5); log('เสบียงหมด! หิวโหย −5 HP'); toast('เสบียงหมด −5 HP') } }
     if (S.fatigue >= 80) { S.hp = Math.max(1, S.hp - 2); if (S.fatigue >= 100 || Math.random() < .3) toast('เหนื่อยล้า! ควรพักแรม (−2 HP ต่อช่อง)') }

@@ -749,7 +749,7 @@
 
   /* v97 · FFT turn queue (top centre): who acts next, the acting unit highlighted, with its HP */
   /* v98.253 · the face picture of a fighter (queue chips + inspect card) */
-  /* v98.1693 · card pictures that show the whole creature in action: where its face is */
+  /* v98.1694 · card pictures that show the whole creature in action: where its face is */
   const CARD_FACE = { mipDark: { pos: '0% 57%', size: '190%' }, murk: { pos: '23% 35%', size: '190%' }, snowOwl: { pos: '20% 58%', size: '190%' } };
   function faceFor(u) {
     if (window.BattlePortrait?.bossPortrait(u)) return BattlePortrait.face(u, 'idle');
