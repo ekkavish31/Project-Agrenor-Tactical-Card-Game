@@ -4,7 +4,7 @@
 // that vanish by it are left out. Leaf cards: fewer of them, grown. Four such lists,
 // the lighter the farther.
 // 27 Dec 2026 (user: 10 frames a second in Fernvale on a small Radeon): the lists start much nearer. Behind the hero the lens softens everything by true distance (js/town3d/clay.js coc:
-// a circle of 8 cm at 20 m, 11 cm at 30 m, 13 cm at 40 m since v98.1707, half of what it was), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
+// a circle of 8 cm at 20 m, 11 cm at 30 m, 13 cm at 40 m since v98.1713, half of what it was), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
 // Left in full (skip): shop signs, whose painted face lies so close to the board that a coarse list mixes the two.
 // The plants never got a lighter list: their corners are stored as shares of the model's size, and the cells were not. What stands between the camera and the hero is in full
 // where it is sharp; a roof or a crown so near the camera that the lens blurs it (more than `front` metres before the hero) is drawn lighter too.
