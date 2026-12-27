@@ -10,7 +10,7 @@ export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => 
 export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) };
 export const hash = (x, y, s = 0) => { let h = Math.imul(x * 374761393 + y * 668265263 + s * 1274126177 | 0, 1103515245); h = Math.imul(h ^ h >>> 15, 0x2c1b3c6d); return ((h ^ h >>> 13) >>> 0) / 4294967296 };
 export function noise(x, y, s = 0) { const i = Math.floor(x), j = Math.floor(y), u = smooth(0, 1, x - i), v = smooth(0, 1, y - j); return mix(mix(hash(i, j, s), hash(i + 1, j, s), u), mix(hash(i, j + 1, s), hash(i + 1, j + 1, s), u), v) }
-const TALL = .5, UP = TALL / 4.3575;   // mountains stand at half their height: they hide less of the road
+const TALL = .5, UP = TALL / 4.3575, RANGE = 1;   // mountains stand at half their height: they hide less of the road
 
 /** the packed heights → { near, far }, v in 0.01 of a map height */
 export async function loadHeights() {
@@ -68,7 +68,7 @@ export async function makeLand(THREE, { world, neighbors, places, heights, lands
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = X(i), z = Z(j), u = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), px = ax + dx * u, pz = az + dz * u; fn(j * w + i, Math.hypot(x - px, z - pz), px, pz) } } };
   trace(streams, 3, (k, d) => { if (d < WD[k]) WD[k] = d }); await breath();
   // ---- heights
-  const H = new Float32Array(n), W = M.water = new Float32Array(n), snowy = new Float32Array(n); for (let k = 0; k < n; k++) H[k] = Math.max(near.v[k] * UP, .3);
+  const H = new Float32Array(n), W = M.water = new Float32Array(n), snowy = new Float32Array(n); for (let k = 0; k < n; k++) H[k] = Math.max(near.v[k] * UP * (lands ? 1 + RANGE * lands.range[k] : 1), .3);   // with the main map's lands the great range has its full height of v6.9, everything else half
   const calm = blur(H, w, h, 4), L = new Float32Array(n); for (let k = 0; k < n; k++) L[k] = calm[k] - .22; await breath();
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) { const x = X(i), z = Z(j), lake = M.lake[k];
     W[k] = Math.max(lake + (noise(x * .8, z * .8, 3) - .5) * .34 * smooth(.1, .5, lake) * smooth(1, .7, lake), 1 - smooth(.2, 1.15, WD[k] + (noise(x * .7, z * .7, 13) - .5) * .5));
