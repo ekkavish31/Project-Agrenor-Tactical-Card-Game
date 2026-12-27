@@ -71,28 +71,28 @@
   /* v98.1643 · THE COMPANIONS' OWN PICTURES (assets/tactics/<key>_<dir>_<windup|strike|guard|hit>.webp): the leading fist of every one, read off the picture, so whatever they carry stays IN the hand
      (user 25 Dec 2026: "จุดจับอาวุธของสหาย … ปลายอาวุธไม่ชี้ถูกทาง"). Before, Orla's staff and Berg's bow lay across the top of the head pointing backwards, Luna's staff went into her own head seen from behind,
      and a block or a hit left the weapon hanging in the air beside every one of them.
-     HOLD[key] = [SE, NE] × [windup, strike, guard, hit] · SW / NW = the mirror, unless that side has a different picture (FIST_OWN).
+     HOLD[key] = [SE, NE] × [windup, strike, guard, hit, victory (the raised fist, <key>_<sw|ne>_victory.webp, tools/cut-victory-poses.py)] · SW / NW = the mirror, unless that side has a different picture (FIST_OWN).
      TURN = how a kind of weapon lies in that fist, degrees clockwise from "tip up", facing right: a long shaft and a bow are aimed at the target, a blade is swung. */
   const HOLD = {
-    bram: [[[.59, .565], [.79, .365], [.62, .275], [.695, .37]], [[.6875, .375], [.823, .204], [.65, .233], [.75, .38]]],
-    kier: [[[.604, .277], [.665, .655], [.635, .406], [.656, .458]], [[.641, .331], [.815, .357], [.604, .427], [.708, .469]]],
-    mil: [[[.70, .517], [.745, .49], [.64, .44], [.677, .45]], [[.656, .44], [.767, .383], [.63, .40], [.698, .448]]],
-    luna: [[[.63, .417], [.73, .412], [.583, .375], [.645, .375]], [[.70, .427], [.76, .323], [.646, .298], [.72, .417]]],
-    sigrid: [[[.625, .075], [.677, .573], [.677, .30], [.72, .395]], [[.64, .15], [.78, .365], [.66, .3375], [.708, .452]]],
-    ren: [[[.683, .442], [.754, .525], [.62, .417], [.73, .47]], [[.683, .54], [.775, .329], [.73, .4125], [.73, .479]]],
-    nadia: [[[.69, .517], [.76, .454], [.63, .358], [.69, .417]], [[.6875, .406], [.77, .29], [.673, .25], [.74, .379]]],
-    orla: [[[.552, .565], [.72, .42], [.64, .365], [.594, .535]], [[.7125, .358], [.76, .233], [.677, .254], [.74, .3646]]],
-    berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427]]],
-    olwen: [[[.721, .372], [.654, .594], [.578, .594], [.8125, .495]], [[.727, .333], [.672, .409], [.682, .539], [.753, .424]]],   /* v98.1690 · the staff painted into his pictures is gone: he holds the one he has equipped */
+    bram: [[[.59, .565], [.79, .365], [.62, .275], [.695, .37], [.63, .243]], [[.6875, .375], [.823, .204], [.65, .233], [.75, .38], [.627, .244]]],
+    kier: [[[.604, .277], [.665, .655], [.635, .406], [.656, .458], [.63, .335]], [[.641, .331], [.815, .357], [.604, .427], [.708, .469], [.592, .335]]],
+    mil: [[[.70, .517], [.745, .49], [.64, .44], [.677, .45], [.638, .266]], [[.656, .44], [.767, .383], [.63, .40], [.698, .448], [.669, .265]]],
+    luna: [[[.63, .417], [.73, .412], [.583, .375], [.645, .375], [.637, .274]], [[.70, .427], [.76, .323], [.646, .298], [.72, .417], [.625, .268]]],
+    sigrid: [[[.625, .075], [.677, .573], [.677, .30], [.72, .395], [.65, .233]], [[.64, .15], [.78, .365], [.66, .3375], [.708, .452], [.638, .233]]],
+    ren: [[[.683, .442], [.754, .525], [.62, .417], [.73, .47], [.644, .231]], [[.683, .54], [.775, .329], [.73, .4125], [.73, .479], [.638, .231]]],
+    nadia: [[[.69, .517], [.76, .454], [.63, .358], [.69, .417], [.639, .276]], [[.6875, .406], [.77, .29], [.673, .25], [.74, .379], [.597, .269]]],
+    orla: [[[.552, .565], [.72, .42], [.64, .365], [.594, .535], [.653, .267]], [[.7125, .358], [.76, .233], [.677, .254], [.74, .3646], [.657, .265]]],
+    berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469], [.607, .342]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427], [.615, .337]]],
+    olwen: [[[.721, .372], [.654, .594], [.578, .594], [.8125, .495], [.697, .289]], [[.727, .333], [.672, .409], [.682, .539], [.753, .424], [.622, .282]]],   /* v98.1690 · the staff painted into his pictures is gone: he holds the one he has equipped */
     /* v98.1643 · the two leads: their blows have their own places (above), only the block and the hit had none (found by battle-check.html: the weapon hung in the air beside them) */
     'hero-male': [[null, null, [.65, .33], [.67, .41]], [null, null, [.63, .27], [.735, .43]]],
     'hero-female': [[null, null, [.65, .334], [.65, .43]], [null, null, [.65, .335], [.72, .43]]]
   };
   const FIST_OWN = { mil: { SW: { windup: [.35, .525] } }, berg: { NW: { windup: [.29, .49], strike: [.20, .33], guard: [.28, .305], hit: [.29, .43] } } };
-  const HAND_POSES = ['windup', 'strike', 'guard', 'hit'];
+  const HAND_POSES = ['windup', 'strike', 'guard', 'hit', 'victory'];
   const TURN = {   /* [SE, NE] × HAND_POSES */
-    blade: [[-20, 118, 18, 40], [-10, 100, 18, 40]], heavy: [[-35, 128, 10, 45], [-25, 112, 10, 45]], shaft: [[60, 97, 10, 24], [45, 62, 10, 24]],
-    point: [[80, 98, 25, 50], [62, 68, 25, 50]], bow: [[0, 0, 0, 8], [6, 6, 4, 8]], tome: [[0, 0, 0, 0], [0, 0, 0, 0]]
+    blade: [[-20, 118, 18, 40, 16], [-10, 100, 18, 40, 16]], heavy: [[-35, 128, 10, 45, 14], [-25, 112, 10, 45, 14]], shaft: [[60, 97, 10, 24, 14], [45, 62, 10, 24, 14]],
+    point: [[80, 98, 25, 50, 18], [62, 68, 25, 50, 18]], bow: [[0, 0, 0, 8, 8], [6, 6, 4, 8, 8]], tome: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
   };
   const TURN_OF = { sword: 'blade', axe: 'heavy', hammer: 'heavy', log: 'heavy', staff: 'shaft', spear: 'shaft', knife: 'point', oldKnife: 'point', rapier: 'point', bow: 'bow', tome: 'tome' };
   const CLASS_WEAPON = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff', sigrid: 'axe', ren: 'bow', nadia: 'knife', orla: 'staff', berg: 'bow', olwen: 'staff' };

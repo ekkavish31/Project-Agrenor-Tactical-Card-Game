@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 5106 ไฟล์ (392.3 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 5126 ไฟล์ (392.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -19,9 +19,9 @@
 | 🗣 ภาพสนทนา (portrait) | 488 | 39.8 MB | `assets/portraits` 485 · `assets/generated-village` 3 | 127 | 4 |
 | 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.3 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
-| 🤝 เพื่อนร่วมทีม | 360 | 9.4 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
+| 🤝 เพื่อนร่วมทีม | 378 | 9.9 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 605 | 81.1 MB | `assets/enemies` 605 | 564 | 0 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 468 | 14.7 MB | `assets/tactics` 467 · `assets/generated-village` 1 | 361 | 2 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 470 | 14.7 MB | `assets/tactics` 469 · `assets/generated-village` 1 | 361 | 2 |
 | 🃏 การ์ด | 491 | 64.2 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 352 | 19.4 MB | `assets/ui` 172 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
@@ -54,15 +54,15 @@
 
 ### 🤝 เพื่อนร่วมทีม
 - ภาพหมู่บ้านอื่น ๆ — 160
-- ท่าของ bram — 24
-- ท่าของ kier — 24
-- ท่าของ luna — 24
-- ท่าของ mil — 24
-- ท่าของ nadia — 20
-- ท่าของ olwen — 20
-- ท่าของ orla — 20
-- ท่าของ ren — 20
-- ท่าของ sigrid — 20
+- ท่าของ bram — 26
+- ท่าของ kier — 26
+- ท่าของ luna — 26
+- ท่าของ mil — 26
+- ท่าของ nadia — 22
+- ท่าของ olwen — 22
+- ท่าของ orla — 22
+- ท่าของ ren — 22
+- ท่าของ sigrid — 22
 - ภาพทีม — 4
 
 ### 👹 มอนสเตอร์
@@ -71,7 +71,7 @@
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
-- ท่าต่อสู้ · อาวุธในมือ — 144
+- ท่าต่อสู้ · อาวุธในมือ — 146
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
