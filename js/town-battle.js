@@ -1837,12 +1837,13 @@
     pend = null; sfx('cast', .2); floatText(h, 'UNDO', '#bfe8ff', true); refresh();
   }
   /* ---------- v97.08 · FFT end of turn: pick where the hero faces (hits from behind ×1.2, from the side ×1.1) ---------- */
+  const FACE_TIP = .87;   /* where the tip of a facing arrow ends, in cells from the fighter (its base is at .5) · was 1.1, too big */
   const FACES = [['SE', 1, 0], ['SW', 0, 1], ['NW', -1, 0], ['NE', 0, -1]];
   function faceNearest(u) { let best = null, bd = 1e9; for (const o of FB.opponents(st, u)) { const d = FB.dist(u, o); if (d < bd) { bd = d; best = o } } if (best) { u.face = u.dir = FB.faceOf(u, best) } }
   /* v98.632 · the facing marker = the user's 3D teal/gold arrow block (assets/fx/facing/<dir>-normal|selected.webp, anchors in facing-arrows.json). Its short base sits half a cell in front of the fighter, the sharp tip points along the cell edge (placed on the battle lattice and projected with the same camera as the units, so it scales with zoom). It slides in/out along its own axis by 20 % of its length, and the one being pointed at (the next choice) gets a pulsing gold aura + the 'selected' picture. */
   const FBLK = { NW: { b: [.6543, .6060], t: [.2600, .4089] }, NE: { b: [.3457, .6060], t: [.7400, .4089] }, SW: { b: [.6543, .4517], t: [.2600, .6489] }, SE: { b: [.3457, .4517], t: [.7400, .6489] } };
   function facingWedge(h, du, dv, f) {
-    const at = (a, b) => screenOf({ vu: h.vu + du * a - dv * b, vv: h.vv + dv * a + du * b }), A = at(.5, 0), B = at(1.1, 0), mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    const at = (a, b) => screenOf({ vu: h.vu + du * a - dv * b, vv: h.vv + dv * a + du * b }), A = at(.5, 0), B = at(FACE_TIP, 0), mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
     /* v98.921 · the arrow PICTURE follows where the arrow really sits on the SCREEN (B − A), not the lattice name: on a map whose camera is turned the names no longer match the screen, and every arrow pointed one step counter-clockwise */
     if (LIVE()) {   /* v98.1657 · a solid block seen through the fight's own camera (js/facing-arrow-gl.js) */
       const L = LIVE(), r = cv.getBoundingClientRect(), foot = { u: h.vu, v: h.vv, y: window.FieldHeight ? liveY(FieldHeight.liftAt(h.vu, h.vv)) : 0 }, n = FacingArrowGL.make(L, foot, du, dv, false), s = n && FacingArrowGL.make(L, foot, du, dv, true);
@@ -1859,7 +1860,7 @@
     if (LIVE()) { const k = scale * zoom; for (const b of fd.btns || []) { if (!b.back || !b.pics) continue; const w = -Math.cos((performance.now() - fd.t0) / 1100 * Math.PI) * .1 * b.cell * .08 / .2, n = b.raw;   /* the block slides along its own axis, as the front ones do */
       g.drawImage(b.pics[fd.on === b.f ? 1 : 0], (n.x + Math.cos(b.ang) * w - W / 2) / k + WORLD_W / 2, (n.y + Math.sin(b.ang) * w - H / 2) / k + WORLD_H / 2, n.w / k, n.h / k) } return }
     for (const [f, du, dv] of FACES) {
-      const at = (a, b) => project(h.vu + du * a - dv * b, h.vv + dv * a + du * b), A = at(.5, 0), B = at(1.1, 0); if (B.y - A.y >= 0) continue;
+      const at = (a, b) => project(h.vu + du * a - dv * b, h.vv + dv * a + du * b), A = at(.5, 0), B = at(FACE_TIP, 0); if (B.y - A.y >= 0) continue;
       const sk = 'N' + (B.x - A.x < 0 ? 'W' : 'E'), K = FBLK[sk], vx = (K.t[0] - K.b[0]) * 128, vy = (K.t[1] - K.b[1]) * 128, s = Math.hypot(B.x - A.x, B.y - A.y) / Math.hypot(vx, vy), len = Math.hypot(vx, vy) * s, size = 128 * s;
       const ox = (.5 - (K.b[0] + K.t[0]) / 2) * size, oy = (.5 - (K.b[1] + K.t[1]) / 2) * size, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, ang = Math.atan2(vy, vx), nud = Math.sin(t / 1100 * Math.PI * 2 / 2) * .1 * len, on = fd.on === f;
       const pic = im('assets/fx/facing/' + sk.toLowerCase() + (on ? '-selected' : '-normal') + '.webp'); if (!pic) continue;
