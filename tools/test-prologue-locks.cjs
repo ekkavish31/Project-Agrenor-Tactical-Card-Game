@@ -34,4 +34,5 @@ ok(/Object\.keys\(g\.injuries/.test(src('place-services.js')), 'ward: lists ever
 { const at = id => { set(ST.steps.findIndex(x => x.id === id)); return ST.worldGuide()?.id }; ok(at('cave') === 'mine' && at('caveBack') === 'home' && at('return') === 'home', 'world map: both walks home have the golden beacon on the village') }
 ok(!/destOf\(\) \|\| guideOf\(\)/.test(src('world-map.js')), 'world map: the walk home comes before a chosen destination');
 ok(/data-join/.test(src('town-npcs.js')) && VillageLife.RECRUIT.kier.kind === 'friend', 'Kier can be invited out in the village');
+ok(/kicker:'ของจากแม่',[^}]*full:true/.test(src('story-quests.js')), 'mother\'s three gifts at the start open the full card scene, not the corner card');
 console.log(bad ? `FAIL ${bad}` : 'PASS'); process.exit(bad ? 1 : 0);
