@@ -4,7 +4,7 @@
 // that vanish by it are left out. Leaf cards: fewer of them, grown. Four such lists,
 // the lighter the farther.
 // 27 Dec 2026 (user: 10 frames a second in Fernvale on a small Radeon): the lists start much nearer. Behind the hero the lens softens everything by true distance (js/town3d/clay.js coc:
-// a circle of 8 cm at 20 m, 11 cm at 30 m, 13 cm at 40 m since v98.1713, half of what it was), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
+// from 14 m on; a circle of 5 cm at 20 m, 11 cm at 30 m, 15 cm at 40 m since v98.1713), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
 // Left in full (skip): shop signs, whose painted face lies so close to the board that a coarse list mixes the two.
 // The plants never got a lighter list: their corners are stored as shares of the model's size, and the cells were not. What stands between the camera and the hero is in full
 // where it is sharp; a roof or a crown so near the camera that the lens blurs it (more than `front` metres before the hero) is drawn lighter too.
@@ -13,17 +13,34 @@ const LEVELS = [{ cell: .06, keep: .7, plus: -4 }, { cell: .10, keep: .5, plus: 
 const unit = a => a.normalized ? { Int16Array: 32767, Uint16Array: 65535, Int8Array: 127, Uint8Array: 255 }[(a.isInterleavedBufferAttribute ? a.data.array : a.array).constructor.name] || 1 : 1;   // what the stored number 1.0 is
 const reader = a => a.isInterleavedBufferAttribute ? [a.data.array, a.data.stride, a.offset] : [a.array, a.itemSize, 0];
 
+// which separate piece (a pane, a bar, a tile) every corner belongs to: corners at the same place or in one triangle are one piece
+const PIECES = new WeakMap();
+function pieces(P, ps, po, n, ix) {
+  let up = PIECES.get(ix); if (up) return up;
+  up = new Int32Array(n); for (let i = 0; i < n; i++) up[i] = i;
+  const top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i }, join = (a, b) => { a = top(a); b = top(b); if (a !== b) up[a > b ? a : b] = a > b ? b : a };
+  const size = 1 << Math.ceil(Math.log2(n * 2)), T = new Int32Array(size).fill(-1), F = new Float32Array(3), I = new Int32Array(F.buffer);
+  for (let i = 0; i < n; i++) {
+    const k = i * ps + po; F[0] = P[k]; F[1] = P[k + 1]; F[2] = P[k + 2]; let h = Math.imul(I[0], 73856093) ^ Math.imul(I[1], 19349663) ^ Math.imul(I[2], 83492791); h = (h ^ h >>> 15) >>> 0 & size - 1;
+    for (; ; h = h + 1 & size - 1) { const j = T[h]; if (j < 0) { T[h] = i; break } const q = j * ps + po; if (P[q] === P[k] && P[q + 1] === P[k + 1] && P[q + 2] === P[k + 2]) { join(i, j); break } }
+  }
+  for (let k = 0; k < ix.length; k += 3) { join(ix[k], ix[k + 1]); join(ix[k], ix[k + 2]) }
+  for (let i = 0; i < n; i++) up[i] = top(i);
+  PIECES.set(ix, up); return up;
+}
+
 export function merged(THREE, geo, cell, ix = geo.index?.array) {
   const [P, ps, po] = reader(geo.attributes.position), n = geo.attributes.position.count; if (!ix) return null;
   const nor = geo.attributes.normal, [N, ns, no] = nor ? reader(nor) : [], size = 1 << Math.ceil(Math.log2(n * 2)), T = new Int32Array(size).fill(-1), box = new Int32Array(n), rep = new Int32Array(n), K = new Int32Array(n * 3);
+  const of = pieces(P, ps, po, n, ix);
   const T2 = new Int32Array(size).fill(-1), side = new Uint8Array(n); let boxes = 0;
   const facing = i => { if (!N) return 0; const a = N[i * ns + no], b = N[i * ns + no + 1], c = N[i * ns + no + 2], A = Math.abs(a), B = Math.abs(b), C = Math.abs(c); return A > B && A > C ? (a > 0 ? 1 : 2) : B > C ? (b > 0 ? 3 : 4) : c > 0 ? 5 : 6 };
   for (let i = 0; i < n; i++) {
     const x = Math.round(P[i * ps + po] / cell[0]), y = Math.round(P[i * ps + po + 1] / cell[1]), z = Math.round(P[i * ps + po + 2] / cell[2]); K[i * 3] = x; K[i * 3 + 1] = y; K[i * 3 + 2] = z;
     let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0 & size - 1;
     for (; ; h = h + 1 & size - 1) { const j = T[h]; if (j < 0) { T[h] = i; box[i] = boxes++; break } if (K[j * 3] === x && K[j * 3 + 1] === y && K[j * 3 + 2] === z) { box[i] = box[j]; break } }
-    const s = side[i] = facing(i), k = box[i] * 7 + s; h = Math.imul(k, 2654435761) >>> 0 & size - 1;   // a corner keeps one point per side it faces: its light stays right
-    for (; ; h = h + 1 & size - 1) { const j = T2[h]; if (j < 0) { T2[h] = rep[i] = i; break } if (box[j] === box[i] && side[j] === s) { rep[i] = j; break } }
+    const s = side[i] = facing(i), k = box[i] * 7 + s; h = (Math.imul(k, 2654435761) ^ Math.imul(of[i], 40503)) >>> 0 & size - 1;   // a corner keeps one point per side it faces: its light stays right · and per piece (v98.1713): a window pane that borrowed a corner of its frame broke into splinters
+    for (; ; h = h + 1 & size - 1) { const j = T2[h]; if (j < 0) { T2[h] = rep[i] = i; break } if (box[j] === box[i] && side[j] === s && of[j] === of[i]) { rep[i] = j; break } }
   }
   const out = new ix.constructor(ix.length); let m = 0;
   for (let k = 0; k < ix.length; k += 3) { const a = ix[k], b = ix[k + 1], c = ix[k + 2]; if (box[a] === box[b] || box[b] === box[c] || box[a] === box[c]) continue; out[m++] = rep[a]; out[m++] = rep[b]; out[m++] = rep[c] }

@@ -350,7 +350,7 @@ function camera() {
   // a quad leans back with the camera: the steeper the view, the further it comes forward, or the head would sink into the wall behind
   PULL = Math.max(.5, .5 + 1.35 * (tiltShow - MAP_TILT) / (TILT_MAX - MAP_TILT) * .56);
   C.position.set(H.x, H.y, H.z).addScaledVector(TOWARD, 300); C.up.set(0, 1, 0); C.lookAt(H.x, H.y, H.z);
-  if (DEEP && LENS) { LENS.focus = new THREE.Vector3(H.x, 1 + H.y, H.z); LENS.u.focus.value = +Q.get('blur') || 1; LENS.u.back.value.fromArray((Q.get('back') || '.16,6,.05').split(',').map(Number)) }
+  if (DEEP && LENS) { LENS.focus = new THREE.Vector3(H.x, 1 + H.y, H.z); LENS.u.focus.value = +Q.get('blur') || 1; LENS.u.back.value.fromArray((Q.get('back') || '.20,14,.05').split(',').map(Number)) }
   if (MACRO) { const e = tiltShow, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5 + H.y, H.z).addScaledVector(TOWARD, far); C.lookAt(H.x, 1.5 + H.y, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld();
     const top = C.position.y, low = e + Math.PI / 12; LENS.u.front.value = far - top / Math.sin(low) * Math.cos(Math.PI / 12);   // metres from the hero to the ground at the bottom edge, along the view
     HERO_VIEW.value.set(H.x, 1 + H.y, H.z).applyMatrix4(C.matrixWorldInverse) }

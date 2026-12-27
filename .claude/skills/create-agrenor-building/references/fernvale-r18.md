@@ -78,7 +78,7 @@ R20 is R19 plus a low camera, blur by true distance, readable leaves, and models
 Camera and blur (`village-3d.html`, `makeLens` in `js/town3d/clay.js`):
 
 - The camera looks down 24° with a 30° perspective lens (`TILT`, `MACRO`). The R19 camera was about 39° and flat. 18° shows more depth, but trees hide the hero.
-- Blur follows the distance from the hero, not the height on the screen. Behind: sharp for 6 m, then slowly softer, at most 0.16 m (`LENS.u.back`, v98.1713; it was 3 m and 0.30 m, and the user found the view too near while walking. Rooms keep the old values). In front: only what stands nearer than the ground at the bottom edge of the screen (a roof or crown that gets in the way). All ground one can walk on stays sharp, or the game is hard to play.
+- Blur follows the distance from the hero, not the height on the screen. Behind: sharp for 14 m, then slowly softer, at most 0.20 m (`LENS.u.back`, v98.1713; it was 3 m and 0.30 m, and the user found the view too near while walking. Rooms keep the old values). In front: only what stands nearer than the ground at the bottom edge of the screen (a roof or crown that gets in the way). All ground one can walk on stays sharp, or the game is hard to play.
 - Characters stay 2D and sharp. Leaves in front of the hero open a hole (`seeThrough`). Lamp glow is drawn inside the photograph.
 
 Leaves (`clayLeaves`): never blur the leaf cards into each other. The leaf's shape is what tells the trees apart. The picture's own light and dark becomes relief, with a dark seam between leaves. Do not sculpt crowns: melted lumps and leaf-by-leaf models were both tried, looked worse than the cards and cost far more.

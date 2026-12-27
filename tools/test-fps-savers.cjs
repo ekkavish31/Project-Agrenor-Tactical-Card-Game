@@ -45,7 +45,11 @@ const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, se
     assert.equal(frame(folk('a', null), folk('b', 'step2')), 1, 'who shines or fades is painted by himself'); assert.deepEqual(shown(), ['a himself', 'step2']);
     for (let i = 0; i < 40; i++) frame(folk('a', 'p' + i)); assert(A.kept().bytes <= 2.5e6 && gone > 10, 'old pictures leave the graphics card'); A.forget(); assert.equal(A.kept().n, 0) }
 
-  /* v98.1703 · plants store their corners as shares of the model's size (Int16, normalized): the cells of the far lists have to know */
+  /* v98.1713 · plants store their corners as shares of the model's size (Int16, normalized): the cells of the far lists have to know */
+  /* v98.1713 · a pane 1 cm behind its frame: both share cells, yet no triangle of the pane may borrow a corner of the frame */
+  { const { merged } = await load('js/town3d/far-models.js'), P = [], I = []; for (const z of [0, .01]) { const f = P.length / 3; for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) P.push(i * .05, j * .05, z); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const a = f + j * 9 + i; I.push(a, a + 1, a + 9, a + 1, a + 10, a + 9) } }
+    const r = merged({}, { attributes: { position: { array: new Float32Array(P), itemSize: 3, count: P.length / 3 } }, index: { array: new Uint16Array(I) } }, [.1, .1, .1]); assert(r.length && r.length < I.length / 2);
+    for (let k = 0; k < r.length; k += 3) assert(new Set([r[k], r[k + 1], r[k + 2]].map(v => v >= 81)).size === 1, 'pieces do not mix'); assert(r.some(v => v < 81) && r.some(v => v >= 81), 'both pieces stay') }
   { const { merged, lighter } = await load('js/town3d/far-models.js'), attr = (array, normalized) => ({ array, itemSize: 3, count: array.length / 3, normalized });
     class G { attributes = {}; setAttribute(k, v) { this.attributes[k] = v } setIndex(i) { this.index = i } } const THREE = { BufferGeometry: G, BufferAttribute: class { constructor(a) { this.array = a; this.count = a.length } } };
     const N = 20, P = [], I = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) P.push(i / N, 0, j / N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; I.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1) }
