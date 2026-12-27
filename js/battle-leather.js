@@ -88,7 +88,7 @@
      info = { hit: the forecast of the blow, why: the reason it can't be played } → a slanted label beside it: number, target, multipliers as symbols */
   BL.above = (el, b, info = {}) => {
     BL.low(); b.classList.add('bl-on'); el.classList.add('bl-full', 'bl-big'); const r = b.getBoundingClientRect(), x = r.left / k + 2; el.style.cssText += ';' + tone(el);
-    el.style.left = x + 'px'; el.style.top = (r.bottom / k - CARD_H) + 'px'; el.insertAdjacentHTML('afterbegin', '<i class="bl-slab"></i>');
+    el.style.left = x + 'px'; el.style.top = (r.bottom / k - CARD_H) + 'px';
     const key = b.querySelector('.bl-key'); if (key) el.append(key.cloneNode(true));
     /* v98.1690 · beside the card, above the row: the words of the card at a size that can be read (the ones printed on it are 7–10 px at 1600 × 900), and over them the label of the blow */
     const side = doc.createElement('div'), words = el.querySelector('.cf-text > div')?.innerHTML || ''; side.className = 'bl-side' + (x < 850 ? ' right' : ''); el.append(side);
