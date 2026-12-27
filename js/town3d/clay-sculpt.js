@@ -66,6 +66,8 @@ PIECES.push(...REALM,
 // 26 Dec 2026 · Haven's own street goods (tools/buildings/fernvale-r18d/builders/goods_pal.py)
 PIECES.push('scape-pal-anchor-monument', 'scape-pal-hoist-frame', 'scape-pal-marked-cases', 'scape-pal-salt-bay', 'scape-pal-brine-row', 'scape-pal-auction-table', 'scape-pal-harbour-desk', 'scape-pal-physic-stall', 'scape-pal-foreign-goods', 'scape-pal-crest-stand', 'scape-pal-dock-lamp',
   'scape-nul-fire-bowl', 'scape-nul-broth-stall', 'scape-nul-fur-stand', 'scape-nul-loaded-sledge', 'scape-nul-granite-lamp', 'scape-nul-hand-bell', 'scape-nir-toll-desk', 'scape-nir-boat-rack', 'scape-nir-buoy-tree', 'scape-nir-chain-heap', 'scape-nir-net-bench', 'scape-nir-lake-lamp', 'scape-nol-spice-table', 'scape-nol-rug-stand', 'scape-nol-water-jars', 'scape-nol-contract-post', 'scape-nol-wheel-stack', 'scape-nol-brick-lamp', 'scape-ura-wine-press', 'scape-ura-jar-row', 'scape-ura-rice-mats', 'scape-ura-fruit-stall', 'scape-ura-flood-drum', 'scape-ura-paper-lamp');
+// 26 Dec 2026 · garden walls and fences per realm (builders/fences_r20.py, placed by realm-fences.js)
+for (const r of ['nul', 'nir', 'nol', 'ura', 'pal']) for (const k of ['a', 'b']) for (const p of ['', '-2', '-1', '-post', '-gate']) PIECES.push(`scape-fence-${r}-${k}${p}`);
 // 24 Dec 2026 · the small props, fences and city walls of the other towns (props_r20.py) · -snow = as it stands in the snow towns
 PIECES.push(
   'forge-anchor', 'forge-buoy', 'wall-city-wall', 'garden-stone-planter', 'market-haven-net-rack', 'decor-laundry-line', 'market-haven-lobster-pots', 'market-haven-rope-coil', 'market-palasa-pumpkins', 'wall-palisade', 'war-supply-crates', 'shop-palasa-vine-arbour',
@@ -97,14 +99,16 @@ function piecesMaterial(old) {
 }
 
 /** 24 Dec 2026 · user: "เฉดสีหลังคาและอาคาร ให้มีอาณาจักรละ 2-3 สี และแต่ละสีหลากเฉด เพื่อให้ดูหลากหลายแต่ไม่หลุดธีม". Every home of a realm outside
-    Talchor takes one of the realm's three or four roof colours (the first one most often), its walls one of three to five where the wall is one material (brick, logs,
+    Talchor takes one of the realm's four roof colours (the first one most often), its walls one of three to five where the wall is one material (brick, logs,
     lime-wash; painted boards and clay are coloured in the model), and then its own shade: lighter or darker, warmer or cooler. Two homes of one model
     differ too. The choice comes from where the house stands, so it is the same on every visit. Public buildings keep the realm's first colour. */
 const HOUSE = {   // atlas parts: 0 paint and lime, 1 slate and tile, 2 stone and brick, 4 wood and straw
-  nul: { roof: ['52688a', '4a4849', '65786a'], on: 'float(part==1.)*up', wall: ['6b4c38', '9a7148', '85807a'], wallOn: 'float(part==4.)*smoothstep(.035,.06,l)*(1.-up)' },
-  nir: { roof: ['5f918b', '4f7690', '8a9478'], on: 'float(part==1.)*high' },
-  nol: { wall: ['c6a274', 'd6c5a4', 'b88a70'], wallOn: 'float(part==2.)' },
-  ura: { roof: ['e4c070', 'e8d8ac', 'ab9b7c'], on: 'float(part==4.)*high*smoothstep(.17,.24,l)' },
+  nul: { roof: ['52688a', '4a4849', '65786a', '7a4f46'], on: 'float(part==1.)*up', wall: ['6b4c38', '9a7148', '85807a', '8a3b2e', '3d3532'], wallOn: 'float(part==4.)*smoothstep(.035,.06,l)*(1.-up)' },
+  nir: { roof: ['5f918b', '4f7690', '8a9478', '9fb0b4'], on: 'float(part==1.)*high',   // boards: the shade under the eaves leaves them dark in the model, so they are lifted; white trim, red cloth and brass stay
+    wall: ['ecd09a', '86b6dc', 'f0efe6', 'a9d8c8', 'e0a48c'], wallLight: '(.17+1.25*l)', wallOn: 'float(part==0.)*(1.-smoothstep(.35,.65,abs(vPatinaN.y)))*smoothstep(.012,.025,l)*(1.-smoothstep(.26,.36,l))*(1.-smoothstep(1.5,2.,vColor.r/max(vColor.b,.01)))' },
+  nol: { wall: ['c6a274', 'd6c5a4', 'b88a70', 'efe3cd', '94664a'], wallOn: 'float(part==2.)' },
+  ura: { roof: ['e4c070', 'e8d8ac', 'ab9b7c', 'a87c54'], on: 'float(part==4.)*high*smoothstep(.17,.24,l)',
+    wall: ['c9694a', 'e0a04c', 'f0e0c4', 'd98a8a'], wallLight: '(.09+1.1*l)', wallOn: 'float(part==0.)*(1.-smoothstep(.35,.65,abs(vPatinaN.y)))*step(2.4*vColor.b,vColor.r)*step(1.5*vColor.g,vColor.r)*step(vColor.r,14.*vColor.b)' },
   pal: { roof: ['4a6d94', '4b5058', '76a094', '806250'], on: 'float(part==1.)*up', wall: ['f1eee6', 'e8bd70', '9cc0cc', 'de9f88', 'bac79a'], wallOn: 'float(part==0.)*smoothstep(.45,.6,l)*(1.-up)' },
 };
 const CUT = { 3: [-.1, .45], 4: [-.3, .2, .6], 5: [-.4, -.02, .32, .66] };   // where pick (−1 … 1) passes on to the next colour: the first one is the commonest
@@ -112,9 +116,9 @@ const LIGHT = { roof: [.18, .08], wall: [.10, .05] };   // ± light, ± warmth
 function shadeHouses(THREE, m, realm) {
   const prior = m.onBeforeCompile, key = m.customProgramCacheKey(), H = HOUSE[realm] || {}, lum = c => c.r * .3 + c.g * .6 + c.b * .1;
   // the colour of the part becomes the chosen one; light and dark inside it (each tile, the soft shade under the eaves) stays
-  const paint = (list, on, pick) => { if (!list) return ''; const C = list.map(h => new THREE.Color('#' + h)), mean = C.reduce((n, c) => n + lum(c), 0) / C.length;
+  const paint = (list, on, pick, light = 'l') => { if (!list) return ''; const C = list.map(h => new THREE.Color('#' + h)), mean = C.reduce((n, c) => n + lum(c), 0) / C.length;
     const v = c => { const k = (1 + (lum(c) / mean - 1) * .75) / lum(c); return `vec3(${[c.r * k, c.g * k, c.b * k].map(x => x.toFixed(4))})` };
-    return `{vec3 T=${C.slice(0, -1).map((c, i) => `${pick}<${(CUT[C.length][i]).toFixed(2)}?${v(c)}:`).join('')}${v(C[C.length - 1])};diffuseColor.rgb*=mix(vec3(1.),T*l/max(vColor.rgb,vec3(.01)),.88*${on});}` };
+    return `{vec3 T=${C.slice(0, -1).map((c, i) => `${pick}<${(CUT[C.length][i]).toFixed(2)}?${v(c)}:`).join('')}${v(C[C.length - 1])};diffuseColor.rgb*=mix(vec3(1.),T*${light}/max(vColor.rgb,vec3(.01)),.88*${on});}` };
   m.onBeforeCompile = (sh, r) => {
     prior.call(m, sh, r);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vShade;varying vec2 vPick;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -126,7 +130,7 @@ function shadeHouses(THREE, m, realm) {
       vPick=fract(sin(vec2(dot(k,vec2(17.31,43.77)),dot(k,vec2(58.09,23.41))))*3571.37)*2.-1.;}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vShade;varying vec2 vPick;')
       .replace('vec3 base=diffuseColor.rgb,aged=base;', `{float l=dot(vColor.rgb,vec3(.3,.6,.1)),high=smoothstep(2.2,2.6,vPatina.y),up=high*smoothstep(-.05,.2,vPatinaN.y);
-        ${paint(H.roof, H.on, 'vPick.x')}${paint(H.wall, H.wallOn, 'vPick.y')}}
+        ${paint(H.roof, H.on, 'vPick.x')}${paint(H.wall, H.wallOn, 'vPick.y', H.wallLight)}}
       vec3 base=diffuseColor.rgb,aged=base;`)
       .replace('#include <lights_physical_fragment>', `{
       float roof=smoothstep(.12,.42,vPatinaN.y)*smoothstep(2.4,3.,vPatina.y),pale=smoothstep(.42,.72,dot(diffuseColor.rgb,vec3(.3,.6,.1)));

@@ -1,6 +1,7 @@
 """Nirtal · Nirasa · R20"""
 from realm_kit import *
 from windows import kind,plate,trough,propped,baybox,hoop
+import nuance_realms as nr
 SA=stone('8c8a72','98967e','a3a189','85836b');GR=paint('b4dccf','bde3d6','abd4c6','c4e8dc');WH=paint('ece9dc','e4e0d0','f1eee2');DECK=timber('8f7756','9b8261','846d4e');IR='37433f'
 slates('628f8a 6c9b94 5a8581 76a59d 679690','5f8b85 6c9990 7aa99c 456963')
 W=WH[0]
@@ -34,7 +35,10 @@ def long(x,z,w,h=1.12):
  box(x,-.21,z-h/2-.15,w+.50,.30,.09,W);box(x,-.20,z+h/2+.17,w+.52,.26,.10,W)
 DOOR=[]   # a house's own door colour (homes_nir.py); empty = the wall paint
 def door(x,z,w=1.0,h=2.05):
- planks(x,z,w,h,DOOR or GR[1:3],-.09,5);disc(x,z+h*.68,.22,LIT,-.13,.06);ring(x,z+h*.68,.20,.10,BRASS,-.17);ball(x+w*.36,-.20,z+h*.42,.055,BRASS);box(x,-.14,z+.22,w-.06,.03,.20,BRASS)
+ d=nr.next_dress();planks(x,z,w,h,DOOR or GR[1:3],-.09,5)
+ if d:nr.dress_door(d,x,z,w,h,-.15,W)
+ else:disc(x,z+h*.68,.22,LIT,-.13,.06);ring(x,z+h*.68,.20,.10,BRASS,-.17)
+ ball(x+w*.36,-.20,z+h*.42,.055,BRASS);box(x,-.14,z+.22,w-.06,.03,.20,BRASS)
  for k in (-1,1):box(x+k*(w/2+.07),-.13,z+h/2,.14,.15,h+.10,W)
  box(x,-.14,z+h+.09,w+.44,.19,.17,W)
 def buoy(x,y,z,c,s=1):turned(FLAT(x,y,z),[(0,-.27*s),(.10*s,-.22*s),(.17*s,-.05*s),(.17*s,.05*s),(.11*s,.20*s),(0,.25*s)],lambda i,j:c if j<2 else W if j==2 else c,14)
@@ -89,6 +93,7 @@ def nir_balcony():
  axis(-.3,0,0)
  for k in (-1,1):   # bow and stern
   x,y,z=p.point(1,0,k*p.D);bar([(0,y-k*.35,z+.12),(0,y+k*.22,z+.42),(0,y+k*.50,z+.95)],.18,.18,W,(1,0,0));ball(0,y+k*.53,z+1.08,.17,BRASS)
+ nr.roofwork(p,DECK,W,[ap.red[0],BRASS])
  cx,cy=-1.3,-1.6;z=p.height(-1,1.3/p.r,cy);t=p.height(1,0,0)+.85;turned(FLAT(cx,cy,0),[(.24,z-.15),(.24,z+.14),(.15,z+.20),(.15,t),(0,t)],'4c4f50',14)
  for q in (z+.45,t-.35):turned(FLAT(cx,cy,q),[(.15,0),(.19,.01),(.19,.10),(.15,.11)],BRASS,14)
  for i in range(3):a=i*tau/3;box(cx+.13*cos(a),cy+.13*sin(a),t+.10,.03,.03,.22,'4c4f50')
@@ -122,10 +127,16 @@ def hull(b,H,a=0,s=.86,over=(.675,.75),port=True,only=None,prows=True,cols=GR,wa
  middle(b,a)
  if prows:
   for k in (-1,1):x,y,z=p.point(1,0,k*p.D);bar([(0,y-k*.35,z+.12),(0,y+k*.22,z+.42),(0,y+k*.50,z+.95)],.18,.18,W,(1,0,0));ball(0,y+k*.53,z+1.08,.17,BRASS)
+ nr.roofwork(p,DECK,W,[ap.red[0],BRASS])
  return p
 def pipe(p,x,y,h=.85,r=.15):
  """slender iron stovepipe with a cone hat and brass bands, x, y in the frame of roof p"""
- c='4c4f50';z=p.height(1,min(1,abs(x)/p.r),y);t=p.height(1,0,0)+h;turned(FLAT(x,y,0),[(r+.09,z-.15),(r+.09,z+.14),(r,z+.20),(r,t),(0,t)],c,14)
+ c='4c4f50';z=p.height(1,min(1,abs(x)/p.r),y);t=p.height(1,0,0)+h;k=nr.next_chimney()
+ if k=='brick':
+  blocks_stack(x,y,z-.3,t,.72,stone('b5694a','a65c3e','c27a58'),.22);box(x,y,t+.05,.90,.90,.13,W);[turned(FLAT(x,y+e*.16,t+.10),[(.12,0),(.10,.40),(.13,.46),(.08,.46)],c,12) for e in (-1,1)];fx('smoke',x,y,t+.7,r=.3);return
+ if k=='bent':
+  turned(FLAT(x,y,0),[(r+.09,z-.15),(r+.09,z+.14),(r,z+.20),(r,t-.1)],c,14);bar([(x,y,t-.2),(x,y,t+.12),(x,y-.14,t+.34),(x,y-.46,t+.42)],.30,.30,c,(1,0,0));bar([(x,y-.40,t+.41),(x,y-.52,t+.43)],.38,.38,BRASS,(1,0,0));fx('smoke',x,y-.6,t+.7,r=.3);return
+ turned(FLAT(x,y,0),[(r+.09,z-.15),(r+.09,z+.14),(r,z+.20),(r,t),(0,t)],c,14)
  for q in (z+.45,t-.35):turned(FLAT(x,y,q),[(r,0),(r+.04,.01),(r+.04,.10),(r,.11)],BRASS,14)
  for i in range(3):a=i*tau/3;box(x+r*.87*cos(a),y+r*.87*sin(a),t+.10,.03,.03,.22,c)
  turned(FLAT(x,y,t+.18),[(r*2.4,0),(r*2.3,.04),(.06,.32),(0,.34)],c,16);fx('smoke',x,y,t+.7,r=.3)

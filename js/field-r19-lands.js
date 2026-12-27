@@ -12,8 +12,8 @@ export function makeLands(THREE, PR, KIT, { tone, model, place, land }) {
 
   /* ---------- the face of a drop ---------- */
   /* e: middle of the edge (ex, ez) · (a, b) points down the drop · (tx, tz) along it · y0 foot · h height · half = half a cell */
-  function cliff(style, { ex, ez, a, b, tx, tz, yaw, y0, h, half, id, none }) {
-    const at = (m, inset) => [ex - a * inset + tx * m, ez - b * inset + tz * m];
+  function cliff(style, { warp, ex, ez, a, b, tx, tz, yaw, y0, h, half, id, none }) {
+    const at = (m, inset) => { const p = [ex - a * inset + tx * m, ez - b * inset + tz * m]; return warp ? warp(...p) : p };
     if (style === 'basalt') {
       for (const [row, r0, k] of [[.20, .21, 1.02], [.0, .17, .9]]) for (let s = -half + r0 * .6 - row * .5; s < half; s += r0 * 1.78) { const [x, z] = at(s, row), short = row ? rr(.97, 1.06) : rnd() < .3 ? rr(.35, .6) : rr(.80, .97); hex(x, y0 - .12, z, r0 * rr(.95, 1.12), h * short + .12, k, id, .02) }
     } else if (style === 'bank') {

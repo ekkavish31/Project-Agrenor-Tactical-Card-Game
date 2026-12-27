@@ -51,7 +51,9 @@ PROPS="""forge-anchor forge-buoy wall-city-wall garden-stone-planter market-have
 PROPS+=' mira-planter garden-flower-box hero-flower-pot garden-raised-vegetable-bed kit-garden-bed kit-herb-pots shop-flower-barrel healer-fernvale-herb-planter'.split()   # what holds plants (25 Dec 2026), empty: flora-r20 fills it
 SPECIAL.update({n:('props_r20',n,n) for n in PROPS})
 SNOWY=[k+'-snow' for k in 'garden-stone-planter garden-crop-cabbage-4 garden-crop-herb-4 garden-crop-potato-4 garden-raised-vegetable-bed kit-garden-bed mira-planter garden-flower-box hero-flower-pot garden-flower-bed kit-flower-bed'.split()];SPECIAL.update({n:('props_r20',n,n) for n in SNOWY})
-REDESIGNED={*SNOWY,'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES,*HOMES}   # new pieces the game has no collision for yet
+# garden walls and fences per realm (26 Dec 2026, builders/fences_r20.py)
+FENCES=[f'scape-fence-{r}-{k}{p}' for r in 'nul nir nol ura pal'.split() for k in 'ab' for p in ('','-2','-1','-post','-gate')];SPECIAL.update({n:('fences_r20',n,n) for n in FENCES})
+REDESIGNED={*SNOWY,*FENCES,'plaza-tree-ring',*FARM,*SCAPE,*TOWNPIECES,*HOMES}   # new pieces the game has no collision for yet
 def job(n):
  if n in SPECIAL:return SPECIAL[n]
  if n.startswith('building-villager-'):return 'villager',n[9:],'Kit-'+n[9:]
@@ -91,7 +93,7 @@ def main():
  subprocess.run(['g++','-O3','-fPIC','-shared',str(HERE/'builders/ao.cpp'),'-o',str(work/'ao.so')],check=True)
  def build(n):
   s,arg,o=job(n)
-  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','scape_r20','props_r20','hotel-r18') else ['r18_run.py',s]
+  cmd=[s+'.py' if s!='flora' else 'flora_r18.py'] if s in('flora','temple_r18','plaza_r18','decor_r18','farm_r18','scape_r20','props_r20','fences_r20','hotel-r18') else ['r18_run.py',s]
   q=subprocess.run([sys.executable,str(HERE/'builders'/cmd[0]),*cmd[1:]]+([arg] if arg else []),cwd=work,env={**os.environ,'AGRENOR_ATLAS':'/r18-atlas','OMP_NUM_THREADS':'1','PYTHONHASHSEED':'0'},capture_output=True,text=True)
   f=work/(o+'.glb')
   if q.returncode or not f.exists():return n+': FAILED '+q.stderr[-900:]

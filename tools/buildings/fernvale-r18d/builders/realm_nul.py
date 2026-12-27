@@ -1,6 +1,7 @@
 """Nuleth · Nulasa · R20"""
 from realm_kit import *
 from windows import kind,plate,trough,propped,baybox,hoop
+import nuance_realms as nr
 G=stone('7e848a','8a9096','747a80','90969b',cell=1);G2=stone('a3a8ac','979da2',cell=1);S='eef2f5';lime(S);LOG=timber('6b4c38','765540','604432','80604a');DK=timber('3a2920')[0];CUT=timber('b48a5c')[0];CR=paint('7a2430','862a36');lime('7a2431','c9b27a')
 slates('4c5560 565f6b 454d58 606a76 515a66','3e4650 4a535f 565f6b 303740')
 def deep(x,z,w=.52,h=.86):
@@ -75,6 +76,7 @@ def nul_granite():
   y=k*D;box(0,y,rz+.18,.24,.24,1.45,DK)
   for z in (-.16,.38):box(0,y,rz+z,.66,.15,.15,LOG[3])
   solid([(-.02,y-.02,rz+.86),(.02,y-.02,rz+.86),(.02,y+.02,rz+.86),(-.02,y+.02,rz+.86)],[(-.21,y-.21,rz+1.10),(.21,y-.21,rz+1.10),(.21,y+.21,rz+1.10),(-.21,y+.21,rz+1.10)],LOG[3]);solid([(-.21,y-.21,rz+1.10),(.21,y-.21,rz+1.10),(.21,y+.21,rz+1.10),(-.21,y+.21,rz+1.10)],[(-.02,y-.02,rz+1.36),(.02,y-.02,rz+1.36),(.02,y+.02,rz+1.36),(-.02,y+.02,rz+1.36)],LOG[3])
+ nr.roofwork(p,LOG[1:],LOG[3],[DK,LOG[1]])
  # granite stack, a flat slab on four stubs
  cx,cy=-1.2,1.4;t=rz+.35;blocks_stack(cx,cy,H+1.3,t,.98,G);box(cx,cy,t+.07,1.14,1.14,.15,G2[0])
  for i in (-1,1):
@@ -85,7 +87,7 @@ def nul_granite():
  for f in 'SN':L=side(q,f);courses(L,0,2.42,.39,.7,G,[],.18,-.02)
  L=side(q,'E');courses(L,0,2.42,.39,.5,G2,[(-.52,.52,0,2.5)],.24,-.03);planks(0,.06,.98,2.02,CR,-.06,5);trigger('main',0,-.62)
  for z in (.45,1.05,1.65):box(0,-.125,z,.94,.04,.09,IRON)
- ball(.34,-.16,1.1,.05,BRASS)
+ ball(.34,-.16,1.1,.05,BRASS);nr.dress_door(nr.next_dress(),0,.06,.98,2.02,-.14,LOG[3])
  for k in (-1,1):solid(*[[(k*u,y,v) for u,v in ((-.02,2.40),(-.02,2.66),(.86,2.24),(.86,1.98))][::(k if y<0 else -k)] for y in (.02,-.26)],G2[0])
  box(0,-.42,.06,1.5,.62,.13,G2[1])
  axis(3.2,.8,1);v=roof_on(Kick,1.9+.95,2.15,.95,2.42,1.55,.32,(DK,LOG[1],LOG[3],DK,IRON))
@@ -123,6 +125,7 @@ def steep(b,H,a=0,s=1.60,over=(.875,.75),attic=True,sides=None,drifts=True,beam=
  if drifts:
   for k in (-1,1):snow(p,k,.80,1.035,.13,S)
  if beam:ridgebeam(p)
+ nr.roofwork(p,LOG[1:],LOG[3],[DK,LOG[1]])   # the main roofs, not the small ones over a porch
  return p
 def ridgebeam(p,h=1.45):
  rz=p.height(1,0,0)+.30;D=p.D+.22;box(0,0,rz,.26,2*D,.36,DK);n=round(2*D/.42);q=h/1.45
@@ -133,8 +136,19 @@ def ridgebeam(p,h=1.45):
   t=rz+.18+h/2-.045;sq=lambda e,z:[(-e,y-e,z),(e,y-e,z),(e,y+e,z),(-e,y+e,z)]
   solid(sq(.02,t),sq(.21*q,t+.24*q),LOG[3]);solid(sq(.21*q,t+.24*q),sq(.02,t+.50*q),LOG[3])
 def stack(x,y,z0,t,s=.98):
- """granite chimney at world (x,y): a flat slab on four stubs, snow on top"""
- axis();blocks_stack(x,y,z0,t,s,G);box(x,y,t+.07,s+.16,s+.16,.15,G2[0])
+ """granite chimney at world (x,y): a flat slab on four stubs, snow on top; or a round fieldstone one, or two clay pots on the stack"""
+ axis();k=nr.next_chimney()
+ if k=='round':
+  r=s*.52;n=round((t+.35-z0)/.28)
+  for i in range(n):
+   m=9;zz=z0+(i+.5)*(t+.35-z0)/n
+   for j in range(m):e=(j+(i%2)*.5)*tau/m;ball(x+r*.86*cos(e),y+r*.86*sin(e),zz,.20,pick(G+G2))
+  turned(FLAT(x,y,z0),[(r*.85,0),(r*.85,t+.35-z0)],G[0],14);turned(FLAT(x,y,t+.30),[(r+.24,0),(r+.24,.10),(.10,.62),(0,.64)],pick(ap.red),14);turned(FLAT(x,y,t+.46),[(r+.10,0),(r*.72,.28),(.06,.56),(0,.56)],S,14);fx('smoke',x,y,t+1.1,r=.3);return
+ if k=='pots':
+  blocks_stack(x,y,z0,t,s,G);box(x,y,t+.08,s+.22,s+.22,.18,G2[0])
+  for e in (-1,1):turned(FLAT(x+e*s*.25,y,t+.16),[(.17,0),(.15,.10),(.13,.62),(.18,.68),(.18,.78),(.11,.78),(.10,.5)],lime('b5633f','a4562f')[0],14)
+  drift(x,y-s*.3,t+.17,s*.5,.16,.10,S);fx('smoke',x-s*.25,y,t+1.0,r=.25);return
+ blocks_stack(x,y,z0,t,s,G);box(x,y,t+.07,s+.16,s+.16,.15,G2[0])
  for i in (-1,1):
   for j in (-1,1):box(x+i*s*.39,y+j*s*.39,t+.29,.22,.22,.30,G2[1])
  box(x,y,t+.53,s+.32,s+.32,.19,G2[0]);drift(x,y,t+.61,s*.61,s*.61,.15,S);fx('smoke',x,y,t+.9,r=.3)
@@ -142,6 +156,7 @@ def crimson_door(x,w=.98,h=2.02,y=-.06):
  planks(x,.06,w,h,CR,y,5 if w<1.3 else 8)
  for z in (.45,1.05,1.65):box(x,y-.065,z,w-.04,.04,.09,IRON)
  for k in ((1,) if w<1.3 else (-1,1)):ball(x+(k*.34 if w<1.3 else k*.12),y-.10,1.1,.05,BRASS)
+ if w<1.3:nr.dress_door(nr.next_dress(),x,.06,w,h,y-.08,LOG[3])
 def lintel(x,w,z,y=-.26,c=0):
  for k in (-1,1):solid(*[[(x+k*u,v,t) for u,t in ((-.02,z),(-.02,z+.26),(w,z-.16),(w,z-.42))][::(k if v<0 else -k)] for v in (.02,y)],G2[c])
 def wind(b,f,x,w=1.9,dep=1.4,bell=True,dw=.98,H0=2.42):
