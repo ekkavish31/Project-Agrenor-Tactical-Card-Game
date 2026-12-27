@@ -32,5 +32,7 @@ const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, se
     let n = 0; for (let i = 0; i < 60; i++) n += frame(1000 / 60, who('b')); assert(n >= 8 && n <= 11, 'standing: about 10 a second, was 60: ' + n); n = 0; for (let i = 0; i < 60; i++) n += frame(1000 / 60, who('b', { moving: true })); assert(n >= 29 && n <= 31, 'walking: 30 a second: ' + n) }
 
   const live = fs.readFileSync(path.join(ROOT, 'js/field-live-gl.js'), 'utf8'); assert(/kept\?\.same === same\) return kept/.test(live) && /QT\.mode !== 'high' && !IM\.on/.test(live), 'the fight: pieces kept, light only while the camera moves');
+  /* v98.1696 · a spell cut by the ground draws on the canvas that keeps the pieces: without this the fighters stood behind white blocks until the camera moved */
+  const hit = fs.readFileSync(path.join(ROOT, 'js/field-live-hit.js'), 'utf8'); assert(/drawn\+\+; show\(mask\)/.test(hit) && /get drawn\(\)/.test(hit) && /const same = laid \+ '\|' \+ IM\.drawn/.test(live), 'the fight: pieces are drawn again after a spell used their canvas');
   console.log('✓ pace · first quality step · people painted when they change');
 })().catch(e => { console.error(e); process.exit(1) });

@@ -4,7 +4,7 @@
      fronts(list) for each fighter only what stands between the camera and that fighter, thinned out round the body
    The place never moves, so a still camera costs nothing but copying pictures.
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
-import { impact } from './field-live-hit.js?v=v98.1620';
+import { impact } from './field-live-hit.js?v=v98.1696';
 import { makeQuality } from './town3d/quality.js';
 import { nature, shiftOf } from './field-live-air.js';
 export function live(X) {
@@ -112,8 +112,8 @@ export function live(X) {
     picture: () => pic, cover: () => cov, pr: () => pr,
     /* list: { x, y, w, h (css px on the screen), foot: [x, y, z] } → where each piece lies in RR.domElement */
     fronts(list) {
-      // v98.1665 · nobody moved, the camera rests, no spell on the stones: the pieces are still on the canvas from the last frame
-      const same = laid + '|' + L.ver + '|' + list.map(q => [q.x, q.y, q.w, q.h, ...q.foot].map(n => n.toFixed(2)).join()).join(';'); if (kept?.same === same) return kept; api.stats.fronts = (api.stats.fronts || 0) + 1;
+      // v98.1665 · nobody moved, the camera rests, no spell on the stones and none cut by the ground (IM.drawn): the pieces are still on the canvas from the last frame
+      const same = laid + '|' + IM.drawn + '|' + L.ver + '|' + list.map(q => [q.x, q.y, q.w, q.h, ...q.foot].map(n => n.toFixed(2)).join()).join(';'); if (kept?.same === same) return kept; api.stats.fronts = (api.stats.fronts || 0) + 1;
       RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, w, h); RR.clear(); RR.setScissorTest(true); let X0 = 0, Y0 = 0, row = 0; const out = [];
       for (const q of list) {
         const a = Math.max(8, Math.round(q.w * pr)), b = Math.max(8, Math.round(q.h * pr)); if (X0 + a > w) { X0 = 0; Y0 += row + 2; row = 0 } if (Y0 + b > h || a > w) { out.push(null); continue }
