@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1702';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1703';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -334,6 +334,21 @@
      cam = world point at the screen centre + zoom. Normal: frame both fighters (shifted right/up so the HUD and the hand don't cover them).
      Cinematic: push in on attacker + target. Shake and roll kick are added on top. */
   const cam = { x: 0, y: 0, z: 1.05, set: false }, kick = { shake: 0, shakeT: 0, shakeDur: 1, roll: 0 };
+  /* v98.1702 · the camera glides to whoever acts next and stays with them (user, 27 Dec 2026).
+     lookU = the unit whose step is being shown (the rules run ahead: st.active is already the next player turn) · shot = the pair of an ordinary blow · held = a unit picked in the queue holds the view until the next turn
+     userZ = the zoom the player chose with the wheel (× the normal one): it stays when the camera moves on · vel = the speed of the glide */
+  let lookU = null, shot = null, held = false, userZ = 1, wheeled = false; const vel = { x: 0, y: 0, z: 0 };
+  /* the player's own view (drag / wheel) is given back to the director, from exactly where it is now, so nothing jumps */
+  function camBack() {
+    held = false; if (!userCam) return; userCam = false; if (wheeled) { userZ = zoom / baseZoom(); wheeled = false }
+    const L = LIVE(); if (L) { const c = L.cam, p = L.mapP(c.u, c.v); cam.x = p.x; cam.y = p.y - UNIT * .5 } else { const k = scale * zoom; cam.x = WORLD_W / 2 - (pan.x - ox) / k; cam.y = WORLD_H / 2 - (pan.y + (W < 820 ? -30 : 40)) / k }
+    cam.z = zoom; vel.x = vel.y = vel.z = 0;
+  }
+  /* go to a unit and wait until it is (nearly) in the middle: at least `min` ms, never longer than 1500 */
+  async function camTo(u, min = 0) {
+    camBack(); lookU = u; if (min) await wait(min); if (!cam.set || PROBE?.cam || EDIT) return;
+    for (let i = 0; i < 25 - min / 60; i++) { const q = frameTarget(), k = scale * zoom; if (Math.hypot(q.x - cam.x, q.y - cam.y) * k < W * .05) return; await wait(60) }
+  }
   let cine = null, lastPre = 0, light = 0, ox = 120;            // light: 0 normal … 1 full spotlight
   /* v98.1449 · the normal battle zoom = the one that draws the hero's picture as big on screen as the village map does (CharSize.heroScreenPx · same ⚖ factor, battle map multiplier MAPK) */
   function baseZoom() {
@@ -349,8 +364,9 @@
   function frameTarget() {
     const project = (u, v) => LIVE() ? LIVE().mapP(u, v) : PROJ(u, v);
     if (PROBE?.cam) { const q = PROBE.cam.on.map(u => project(u.vu, u.vv)); return { x: q.reduce((a, p) => a + p.x, 0) / q.length, y: q.reduce((a, p) => a + p.y, 0) / q.length - UNIT * .55, z: PROBE.cam.z } }   /* v98.1643 · battle-check.html */
-    if (inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: closeZ(1.2) } }   /* v98.253 · a unit picked in the queue is centred and closer */
-    if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .75, z: closeZ(cine.z) } }
+    if (held && inspectU && inspectU.hp > 0 && !cine) { const p = project(inspectU.vu, inspectU.vv); return { x: p.x, y: p.y - UNIT * .5, z: closeZ(1.2) } }   /* v98.253 · a unit picked in the queue is centred and closer */
+    if (cine) { const a = project(cine.a.vu, cine.a.vv), b = project(cine.b.vu, cine.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (cine.lift || UNIT * .75), z: closeZ(cine.z) } }
+    if (shot) { const a = project(shot.a.vu, shot.a.vv), b = project(shot.b.vu, shot.b.vv); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - UNIT * .5, z: baseZoom() * userZ } }
     const pts = st.units.filter(u => u.hp > 0 || u.side === 'hero').map(u => project(u.vu, u.vv)), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     /* v98.253 · the zoom must not change when the view is turned: the fit uses the WORST extent over the four camera turns (a 90° turn maps the basis (a,b) to (b,−a)) */
@@ -362,18 +378,21 @@
     const CR = Math.max(1, (window.FIELD_K || 1) / (window.FIELD_ART_K || window.FIELD_K || 1));
     /* v98.1449 · creator 12 Dec: the fight shows people as big as the village does (CharSize.heroScreenPx) instead of zooming out to fit everyone (old fit: clamp .4/.6 … 1.35).
        The frame centres between everyone when they fit on screen, and slides toward the one whose turn it is when they don't; drag / wheel still look around */
-    const narrow = W < 820, z = EDIT ? editFitZoom(ex / CR + UNIT * 3, ey / CR + UNIT * 3) : baseZoom(), k = scale * z;
+    const narrow = W < 820, z = EDIT ? editFitZoom(ex / CR + UNIT * 3, ey / CR + UNIT * 3) : baseZoom() * userZ, k = scale * z;
     const fit = Math.min(1, (W - (narrow ? 20 : 330)) / Math.max(1, (ex + UNIT * 2) * k), (H - (narrow ? 330 : 240)) / Math.max(1, (ey + UNIT * 2) * k));
     let mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     if (deploy) { const q = deploy.team.map(t => project(t.u + .5, t.v + .5)), n = q.length; return { x: q.reduce((s, p) => s + p.x, 0) / n, y: q.reduce((s, p) => s + p.y, 0) / n - UNIT, z } }   /* placing the team: look at the party */
-    const a = (st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st)), pull = Math.max(0, Math.min(1 / CR, fit));
+    const a = lookU || ((st.turn === 'ally' && st.cur && st.cur.hp > 0) ? st.cur : (st.active && st.active.hp > 0 ? st.active : FB.hero(st))), pull = EDIT ? Math.max(0, Math.min(1 / CR, fit)) : lookU ? 0 : Math.max(0, Math.min(.3, fit));   /* v98.1702 · the one who acts is in the middle; while the player thinks, the frame leans a little toward the others */
     if (a && pull < 1) { const q = project(a.vu, a.vv); mx = q.x + (mx - q.x) * pull; my = q.y + (my - q.y) * pull }
     return { x: mx, y: my - UNIT * (H < 500 ? .62 : .5), z };   /* v98.1449 · short (phone landscape) screens look a little higher so the bigger hero's name plate stays on screen */
   }
   function focusCamera(instant) {
     const now = performance.now(), dt = Math.min(.1, (now - lastPre) / 1000 || .016); lastPre = now;
-    const tg = frameTarget(), k = instant || !cam.set || PROBE?.cam ? 1 : 1 - Math.exp(-dt * (cine ? cine.speed : 3.5));
-    cam.x += (tg.x - cam.x) * k; cam.y += (tg.y - cam.y) * k; cam.z += (tg.z - cam.z) * k; cam.set = true;
+    const tg = frameTarget(), snap = instant || !cam.set || PROBE?.cam, k = snap ? 1 : 1 - Math.exp(-dt * (cine ? cine.speed : 3.5));
+    if (snap || cine) { for (const q of ['x', 'y', 'z']) { cam[q] += (tg[q] - cam[q]) * k; vel[q] = 0 } }
+    else { const v = SPD(), w = 8 * v, e = Math.exp(-w * dt), most = 2.4 * W / (scale * zoom) * v * 2 / w, far = Math.hypot(tg.x - cam.x, tg.y - cam.y), part = far > most ? most / far : 1;   /* a glide: starts softly, stops softly, never overshoots, and crosses a big field at a speed the eye can follow */
+      for (const q of ['x', 'y', 'z']) { const d = (cam[q] - tg[q]) * (q === 'z' ? 1 : part), goal = cam[q] - d, c = vel[q] + w * d; cam[q] = goal + (d + c * dt) * e; vel[q] = (vel[q] - w * c * dt) * e } }
+    cam.set = true;
     zoom = cam.z;
     let sx = 0, sy = 0, grow = 0; if (kick.shake > 0) { const e = now - kick.shakeT, f = Math.max(0, 1 - e / kick.shakeDur); if (f <= 0) kick.shake = 0; else { sx = (Math.random() * 2 - 1) * kick.shake * f; sy = (Math.random() * 2 - 1) * kick.shake * f * .7; if (LIVE()) grow = 2.1 * kick.shake * f * Math.max(1 / W, .7 / H) } }   /* v98.1656 · the live field is a picture of the screen's size: it comes a little closer while it shakes, so no empty strip shows at its edges */
     const narrow = W < 820; ox += ((PROBE?.cam ? 0 : cine ? cineOffset() : narrow ? 0 : 120) - ox) * k;
@@ -437,11 +456,13 @@
   /* run an action as a short cut-scene: bars in, push in on the pair, play, ease back out */
   /* v98.602 · the attack close-up zoom is only for STRONG hits (critical · a kill · big damage · bosses); ordinary attacks play at the normal camera. ?zoom=all brings the old behaviour back */
   const ZOOM_ALL = Q.get('zoom') === 'all';
-  const cinemaIf = (cond, a, b, run, o) => (cond || ZOOM_ALL) ? cinematic(a, b, run, o) : run();
+  const cinemaIf = (cond, a, b, run, o) => (cond || ZOOM_ALL) ? cinematic(a, b, run, o) : pairShot(a, b, run);
+  /* v98.1702 · an ordinary blow keeps the normal zoom: the camera only slides between the two, so the one who is hit is seen too */
+  async function pairShot(a, b, run) { camBack(); const me = shot = { a, b }; try { return await run() } finally { if (shot === me) shot = null } }
   async function cinematic(a, b, run, o = {}) {
-    if (!CINE) return run();
-    cine = { a, b, z: Math.min(2.1, (o.z || 1.75)), speed: 7, soft: o.bars === false }; if (o.bars !== false) bars(true); hidePreview(); await wait(o.lead ?? 380);
-    try { await run() } finally { await wait(o.tail ?? 220); cine = null; if (o.bars !== false) bars(false); userCam = false }
+    if (!CINE) return pairShot(a, b, run);
+    camBack(); cine = { a, b, lift: o.lift, z: Math.min(2.1, (o.z || 1.75)), speed: 7, soft: o.bars === false }; if (o.bars !== false) bars(true); hidePreview(); await wait(o.lead ?? 380);
+    try { await run() } finally { await wait(o.tail ?? 220); cine = null; if (o.bars !== false) bars(false); camBack() }
   }
   /* lattice → screen direction: +u = SE, +v = SW, −u = NW, −v = NE */
   function dirTo(a, b) { const du = b.u - a.u, dv = b.v - a.v; return Math.abs(du) >= Math.abs(dv) ? (du >= 0 ? 'SE' : 'NW') : (dv > 0 ? 'SW' : 'NE') }
@@ -774,7 +795,7 @@
       : { src: `assets/village-town/npc/${u.key}/se-stand.webp`, pos: '50% 9%', size: '285%' };   /* recruits have no card portrait: the head of their standing picture */
   }
   /* click a chip of the queue: the camera goes to that fighter, a small detail card opens, a grey crystal turns over its head and its cells for the NEXT turn are shown; click again / Esc / ✕ to close */
-  function setInspect(u) { inspectU = (!u || u === inspectU || u.hp <= 0) ? null : u; userCam = false; cam.set = true; refresh(); queueSync() }
+  function setInspect(u) { inspectU = (!u || u === inspectU || u.hp <= 0) ? null : u; camBack(); held = !!inspectU; cam.set = true; refresh(); queueSync() }
   function inspectSync() {
     let d = document.getElementById('fbInspect');
     const U = hoverU && hoverU.hp > 0 ? hoverU : inspectU;
@@ -1067,6 +1088,7 @@
     mysteryBusy = true; try { await mysteryReveal(u, false) } finally { mysteryBusy = false }
   }
   async function mysteryReveal(u, soft) {
+    await camTo(u, 120);   /* v98.1702 · the disguise falls in the middle of the screen, and the camera follows the run */
     u._rev = true; u.immortal = false; u.pose = 'idle'; u.mipForm = true; u.shown = 0; sfx('cast', .5); screenFlash('159,216,255', .35, 420);
     glows.push({ u: u.vu, v: u.vv, col: '159,216,255', r: UNIT * 1.8, t0: now(), dur: 1100 }); floatText(u, '✦', '#9fd8ff', false, true); hudSync();
     await wait(500); await runTalk((SCENE?.talk && (soft ? SCENE.talk.soft : SCENE.talk.reveal)) || [], u);
@@ -1074,7 +1096,7 @@
     const h = FB.hero(st), du = Math.sign(u.u - h.u) || 1, dv = Math.sign(u.v - h.v) || -1, far = SCENE ? SCENE.R + 3 : 9;
     const to = Math.abs(u.u - h.u) >= Math.abs(u.v - h.v) ? { u: du * far, v: u.v } : { u: u.u, v: dv * far };
     u.dir = dirTo(u, to); u.walking = true; setTimeout(() => { u.deadAt = now() }, 450);
-    await walkAnim(u, [{ u: u.u, v: u.v }, to], 7.5, 'run'); u.walking = false;
+    await walkAnim(u, [{ u: u.u, v: u.v }, to], 7.5, 'run'); u.walking = false; lookU = null;
     u.hp = 0; try { FB.checkOutcome(st) } catch (e) { }
     refresh(); hudSync();
   }
@@ -1111,7 +1133,7 @@
       d.innerHTML = `<style>#tipCard{display:none!important}</style><b style="font-size:17px;color:#ffd98a">จัดตำแหน่งทีม · ${esc(TF.name)}</b><div style="font-size:13.5px;margin:4px 0;color:#d8cba8">${esc(TF.hint)}</div><p style="font-size:14px;margin:6px 0 10px"></p><button style="padding:7px 24px;border-radius:10px;border:2px solid #d8b46a;background:#c28a2c;color:#fff;font:700 15px AgThai,system-ui,sans-serif;cursor:pointer">เริ่มสู้</button>`;
       document.body.append(d); say2(); d.querySelector('button').onclick = () => { d.remove(); deploy = null; pickU = null; done() } }) }
   async function startTurnShow(first) {
-    walks = []; pend = null;
+    walks = []; pend = null; lookU = null; camBack();
     if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { await battleIntro() } finally { busy = false } }
     if (first && Q.get('warm') !== '1' && Q.get('resume') !== '1') { busy = true; hudSync(); try { await openingTalk() } finally { busy = false } }   /* v98.573 · the opening conversation (Disgaea-style window over the field) */
     if (first && TF?.edge === 3 && !auto && !TUT && !st.placed && Q.get('warm') !== '1' && Q.get('resume') !== '1') { st.placed = 1; busy = true; hudSync(); try { await deployStage() } finally { busy = false } }
@@ -1202,7 +1224,7 @@
   }
   async function heroAction(r) {
     const h = FB.hero(st), m = r.target || FB.monster(st), jl = !r.item && jobOfCard(h, r.card); if (jl) h._crest = { id: jl, t0: now(), last: now() + 500 }; h._far = !r.leap && !!m && m !== h && FB.dist(h, m) > (h.weapon === 'spear' ? 2 : 1); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
-    if (r.self) {
+    if (r.self) { camBack();
       const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card);
       if(drink) h._act={kind:'drink'};
       try {
@@ -1310,7 +1332,7 @@
   async function heroMove(to) {
     const h0 = FB.actor(st), from = { u: h0.u, v: h0.v }, face = h0.face, dir = h0.dir;
     const mv = FB.move(st, to); if (!mv.ok) { flash(st.mp > 0 ? mv.reason : 'ใช้ไพ่เดินก่อน'); return }
-    walks.push({ from, face, dir, cost: mv.cost }); coachState.moved = true;
+    camBack(); walks.push({ from, face, dir, cost: mv.cost }); coachState.moved = true;
     busy = true; hudSync(); try { await walkAnim(h0, mv.path) } finally { busy = false } refresh(); if (st.outcome) finish();   /* v98.1643 · a step can be the answer (sc.touch: the raft) */
   }
   /* any AI attack (monster on hero/companion, companion on monster). Full cut-scene when the hero is hit, on crits, knock-outs and bosses;
@@ -1444,6 +1466,8 @@
     hint('⚠ ' + s.to.name + ' วิวัฒน์แล้ว! พลังเพิ่มขึ้นมาก');
     await until(G.LIFE - 900);
   }
+  /* v98.1702 · a change of form (evolving, a boss enraged) is a close-up of that one unit: h = its height once changed, so the whole of it fits however big it becomes */
+  const formShot = (u, h, run) => cinematic(u, u, run, { z: Math.min(1.5, H * .56 / (h * scale * closeZ(1))), lift: Math.max(UNIT * .75, h * .5), lead: 420, tail: 260 });
   async function playEvolve(s) {
     const u = s.unit; actUnit = u; u.pose = 'idle'; u.evoCharge = now();
     hint('…ตัวนี้ผิดปกติ');
@@ -1470,19 +1494,22 @@
     await wait(500);
   }
   async function playSteps(steps) { try { await playSteps0(steps); await mysteryCheck() } finally { talkCheck() } }
-  async function playSteps0(steps) {
+  async function playSteps0(steps) { try { await playSteps1(steps) } finally { lookU = null } }
+  const LOOK = new Set(['move', 'attack', 'stun', 'dot', 'sleep', 'heal', 'charge', 'bossSkill', 'phase', 'evolve']);   /* steps a unit does or suffers in its own turn */
+  async function playSteps1(steps) {
     for (const s of steps) if (s.type === 'evolve') s.unit.evoShow = s.from.kind;   /* v98.58: keep showing the old form until the flash */
     for (const s of steps) {
       if (st.outcome && s.type !== 'attack') continue;
       if (s.type === 'control') continue;
-      if (s.type === 'turn') { actUnit = s.unit; hudSync(); if (s.unit !== FB.hero(st)) await wait(260); continue }
+      if (s.type === 'turn') { actUnit = s.unit; hudSync(); if (s.unit !== FB.hero(st)) await camTo(s.unit, 260); else { camBack(); lookU = null } continue }
+      if (LOOK.has(s.type) && s.unit && s.unit !== lookU) await camTo(s.unit);   /* fights without a turn queue, and what bites before the turn begins */
       if (s.type === 'bossSkill') s.unit._far = true;   /* a great skill is cast from where the boss stands: no drive at the target (monsterMotion) */
       if (s.type === 'move') await walkAnim(s.unit, s.path);
       else if (s.type === 'attack') await unitAttack(s.unit, s.target, s);
       else if (s.type === 'stun') { floatText(s.unit, 'FROZEN — SKIP', '#bfe8ff', true); await wait(420) }
       else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a', false, false, { dot: s.kind }); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
-      else if (s.type === 'evolve') await playEvolve(s)
-      else if (s.type === 'phase') { actUnit = s.unit; banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }
+      else if (s.type === 'evolve') await formShot(s.unit, evoH({ ...s.unit, _mh: 0, evoShow: null }), () => playEvolve(s))
+      else if (s.type === 'phase') { actUnit = s.unit; await formShot(s.unit, evoH(s.unit), async () => { banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
       else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit'); if (s.fx === 'fire') holdSts({ statuses: s.hits.filter(x => x.target.sts?.burn).map(x => ({ unit: x.target, kind: 'burn' })) });   /* v98.1603 · the burning starts with the blow, not before it */
         await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
@@ -1708,7 +1735,7 @@
       if (a === 'resume') pauseMenu(); else if (a === 'log' || a === 'help') { pauseMenu(); if (hud) hud.dataset.open = a } else if (a === 'el') { pauseMenu(); window.ElementWheel?.showChart() } else if (a === 'keys') d.querySelector('.keys').hidden = !d.querySelector('.keys').hidden;
       else if (a === 'opt') d.querySelector('.opt').hidden = !d.querySelector('.opt').hidden;
       else if (a === 'flee') { const b = e.target.closest('button'); if (b.dataset.sure) { pauseMenu(); if (!busy && st.turn === 'hero' && !st.outcome) report('flee') } else { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อหนี' } }
-      else if (a === 'new') { const b = e.target.closest('button'); if (b.dataset.sure) { pauseMenu(); document.querySelectorAll('.fb-show,.fb-fly,#fbBar').forEach(x => x.remove()); build(); userCam = false; cam.set = false; startTurnShow(true) } else { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อเริ่มใหม่' } } };
+      else if (a === 'new') { const b = e.target.closest('button'); if (b.dataset.sure) { pauseMenu(); document.querySelectorAll('.fb-show,.fb-fly,#fbBar').forEach(x => x.remove()); build(); userCam = wheeled = held = false; lookU = shot = null; userZ = 1; cam.set = false; startTurnShow(true) } else { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อเริ่มใหม่' } } };
   }
   addEventListener('keydown', e => {
     if (EDIT || !ON || !st || facing || e.target.closest?.('input,textarea') || e.repeat) return;
@@ -3124,7 +3151,7 @@
     cv.addEventListener('pointerleave', () => { if (hoverU) { hoverU = null; inspectSync() } });
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || !st) return; const u = unitAt(world(e)); if (u && u !== pickU) { pickU = u; sfx('cast', .15); inspectSync(); if (u.side === 'monster' && u.hp > 0) { try { FB.setTarget(st, u.id) } catch (e) { } } handSync() } else if (!u && pickU && !hoverU) { /* clicking the ground keeps the mark: it clears when that unit acts or falls */ } }, true);
     cv.addEventListener('pointerup', e => { if (e.button !== 0 || !down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (LIVE()?.moved()) { /* the view was turned */ } else if (moved && !LIVE()) { userCam = true; try { follow = false } catch (e) { } } else if (!EDIT) { if (window.__SANDBOX?.armed) window.__SANDBOX.clickCell(inv(world(e).x, world(e).y)); else if (deploy) deployClick(world(e)); else click(world(e)) } }, true);
-    cv.addEventListener('wheel', () => { if (LIVE()) return; userCam = true; try { follow = false } catch (e) { } }, true) }
+    cv.addEventListener('wheel', () => { if (LIVE()) return; userCam = wheeled = true; try { follow = false } catch (e) { } }, true) }
   /* runs before the frame's camera transform: TownUX re-centres on the village hero every frame, so the arena has to win after it */
   function pre() { if (st && userCam) { try { follow = false } catch (e) { } }   /* v98.354 · zoom / drag: the village must not pull the camera back to the hero's house */
     if (st && (!userCam || cine)) focusCamera(); else if (kick.roll) { kick.roll = 0; cv.style.transform = '' } }
@@ -3163,6 +3190,6 @@
     return o;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
-  window.TownBattle = { floatText, dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, userCam: () => { userCam = true }, refocus: () => { cam.set = false; userCam = false }, tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
+  window.TownBattle = { floatText, dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, userCam: zoomed => { userCam = true; if (zoomed) wheeled = true }, refocus: () => { cam.set = false; userCam = wheeled = false; userZ = 1 }, camera: () => ({ on: held ? inspectU : cine ? cine.b : shot ? shot.b : lookU || FB.actor(st), user: userCam, close: !!cine, zoom: cam.z / baseZoom() }), tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && Math.abs(vel.x) + Math.abs(vel.y) < 6 && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
     act: { undo: undoWalk, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();
